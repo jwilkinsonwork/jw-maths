@@ -9,8 +9,8 @@ html,body{margin:0;height:100%;font-family:"IBM Plex Sans",system-ui,sans-serif;
 .home .t{background:#0F3D45;color:#fff;border:1px solid #0F3D45} .home .s{background:#fff;color:#0B1F24;border:1px solid #C9D3D6}
 .foot{color:#5B6E73;font-size:12px;margin-top:40px}
 </style></head><body>
-<div class="home"><h1>📚 Maths books</h1><div class="line"></div><p>Every lesson handed in becomes a chapter in that student's book for the unit: the questions, every answer with the time, the working and the teacher's marking.</p>
-<button type="button" class="s" id="me">Open my book</button><button type="button" class="t" id="tc">Teacher: bookshelf</button><div class="foot">© J. Wilkinson 2026 · All rights reserved</div></div>
+<div class="home"><h1>📚 My maths work</h1><div class="line"></div><p>Every lesson you hand in is kept here, unit by unit: the questions, your answers, your working, your teacher's marking, and what to work on next.</p>
+<button type="button" class="s" id="me">Open my work</button><button type="button" class="t" id="tc">Teacher: bookshelf</button><div class="foot">© J. Wilkinson 2026 · All rights reserved</div></div>
 <script>window.BOOKS_URL = "https://script.google.com/macros/s/AKfycbx-tl0PShy6reyBB2uDzr3ZH8914NP3MgEzGuEXHmgfPf1QzQOYESF49XF8YTOZTMh6/exec";
 // ===BOOKS_START===
 // ---------- Student books: every hand-in is a chapter in the student's book for that unit ----------
@@ -149,43 +149,88 @@ const BOOKS = (() => {
     o.tools.querySelector("[data-print]").onclick = () => printDoc(`<h2 style="font-family:Arial">Book codes</h2>${Object.keys(by).sort().map((c) => by[c].sort((a, b) => a.name.localeCompare(b.name)).map((r) => `<div style="display:inline-block;width:46%;margin:0 2% 10px 0;padding:10px 12px;border:1px dashed #999;font-family:Arial;page-break-inside:avoid"><div style="font-size:11pt">${E(r.name)} · ${E(c)}</div><div style="font-size:9pt;color:#555">My maths book code</div><div style="font:bold 18pt monospace">${E(r.code)}</div></div>`).join("")).join("")}`, "Book codes");
   }
 
-  // ---- a student opens their own book ----
+  // ---- a student opens their own work: class, then name, then their book code ----
   async function mine(prefill) {
-    if (!url()) return alertBox("Books need your teacher's live class link.");
-    const o = overlay("My book", "");
+    if (!url()) return alertBox("Your work needs your teacher's live class link.");
+    const o = overlay("My work", "");
     let saved = ""; try { saved = localStorage.getItem("jw-book-code") || ""; } catch (e) { /* none */ }
-    const p = prefill || {};
-    o.body.innerHTML = `<div class="bk-msg"><h2>Open my book</h2>Your book has every lesson you've handed in for the unit, with your teacher's marking.<label for="bkC">Class</label><input id="bkC" value="${E(p.cls || "")}" placeholder="e.g. 8X2"><label for="bkN">Name</label><input id="bkN" value="${E(p.name || "")}" placeholder="Your name as your teacher wrote it"><label for="bkK">Book code</label><input id="bkK" value="${E(saved)}" placeholder="e.g. owl-47" autocomplete="off"><button type="button" class="bk-go" data-go>Open my book</button><div data-m></div></div>`;
+    const p = prefill || {}; busy(o.body);
+    let lists = {}; try { const j = await get({ t: "classes" }); if (j.ok) lists = j.classes || {}; } catch (e) { /* type instead */ }
+    const has = Object.keys(lists).length, cs = Object.keys(lists).sort(), pc = String(p.cls || "").toUpperCase();
+    o.body.innerHTML = `<div class="bk-msg"><h2>My work</h2>Every lesson you've handed in, with your teacher's marking and what to work on next.
+      <label for="bkC">Class</label>${has ? `<select id="bkC"><option value="">Choose your class</option>${cs.map((c) => `<option${c === pc ? " selected" : ""}>${E(c)}</option>`).join("")}</select>` : `<input id="bkC" value="${E(p.cls || "")}" placeholder="e.g. 8X2">`}
+      <label for="bkN">Name</label>${has ? `<select id="bkN"></select>` : `<input id="bkN" value="${E(p.name || "")}" placeholder="Your name as your teacher wrote it">`}
+      <label for="bkK">Book code</label><input id="bkK" type="password" value="${E(p.code || saved)}" placeholder="e.g. owl-47" autocomplete="off"><button type="button" class="bk-go" data-go>Open my work</button><div data-m></div></div>`;
+    const cSel = o.body.querySelector("#bkC"), nSel = o.body.querySelector("#bkN");
+    if (has) { const names = () => { const l = lists[cSel.value] || []; nSel.innerHTML = `<option value="">${cSel.value ? "Choose your name" : "Choose your class first"}</option>` + l.map((n) => `<option${n === p.name ? " selected" : ""}>${E(n)}</option>`).join(""); nSel.disabled = !cSel.value; }; names(); cSel.onchange = names; }
     const go = async () => {
-      const cls = o.body.querySelector("#bkC").value.trim(), name = o.body.querySelector("#bkN").value.trim(), code = o.body.querySelector("#bkK").value.trim(), m = o.body.querySelector("[data-m]");
-      if (!cls || !name || !code) { m.innerHTML = `<div class="bk-err">Fill in your class, name and book code.</div>`; return; }
+      const cls = cSel.value.trim(), name = nSel.value.trim(), code = o.body.querySelector("#bkK").value.trim(), m = o.body.querySelector("[data-m]");
+      if (!cls || !name || !code) { m.innerHTML = `<div class="bk-err">Choose your class and name, and type your book code.</div>`; return; }
       m.innerHTML = "<p>Opening…</p>";
       try { const j = await get({ t: "mybooks", cls, name, code }); if (!j.ok) { m.innerHTML = `<div class="bk-err">That name and book code don't match. Check your code, or ask your teacher.</div>`; return; }
         try { localStorage.setItem("jw-book-code", code); } catch (e) { /* not kept */ }
-        const units = {}; j.rows.forEach((r) => { (units[r[1]] = units[r[1]] || { title: r[2], n: new Set() }).n.add(r[5]); });
-        const ks = Object.keys(units).sort((a, b) => lnum(a) - lnum(b));
-        if (!ks.length) { m.innerHTML = `<p>You haven't handed in a lesson yet. Hand one in and it will appear here.</p>`; return; }
-        if (ks.length === 1) return book({ unit: ks[0], cls, name, code });
-        m.innerHTML = `<p>Choose a book:</p>${ks.map((u) => `<button type="button" class="bk-unit" style="width:100%;margin:0 0 8px" data-u="${E(u)}">📘 ${E(unitName(u, units[u].title))}<span class="n">${units[u].n.size} lesson${units[u].n.size === 1 ? "" : "s"}</span></button>`).join("")}`;
-        m.querySelectorAll("[data-u]").forEach((b) => (b.onclick = () => book({ unit: b.dataset.u, cls, name, code })));
+        home({ cls, name, code }, j.rows);
       } catch (e) { m.innerHTML = `<div class="bk-err">Couldn't reach your teacher's book store. Try again in a moment.</div>`; }
     };
-    o.body.querySelector("[data-go]").onclick = go; o.body.querySelectorAll("input").forEach((i) => (i.onkeydown = (e) => { if (e.key === "Enter") go(); }));
+    o.body.querySelector("[data-go]").onclick = go; o.body.querySelector("#bkK").onkeydown = (e) => { if (e.key === "Enter") go(); };
+  }
+  // a student's home: each unit's book, and every lesson in it, to open by unit or by lesson
+  function home(q, rows) {
+    const o = overlay(q.name, q.cls);
+    const units = {}; rows.forEach((r) => { const u = units[r[1]] || (units[r[1]] = { title: r[2], lessons: {} }); const l = u.lessons[r[5]]; if (!l || r[0] > l.at) u.lessons[r[5]] = { title: r[6], at: r[0] }; });
+    const ks = Object.keys(units).sort((a, b) => lnum(a) - lnum(b));
+    o.body.innerHTML = ks.length ? `<div style="max-width:900px;margin:0 auto">${ks.map((u) => { const ls = Object.keys(units[u].lessons).sort((a, b) => lnum(a) - lnum(b));
+      return `<section class="bk-cls"><h3>📘 ${E(unitName(u, units[u].title))}</h3><div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px"><button type="button" class="bk-go" style="margin:0" data-u="${E(u)}" data-at="0">What to work on</button><button type="button" class="bk-alt" data-u="${E(u)}" data-at="1">The whole book</button></div><div class="bk-grid">${ls.map((l, i) => `<button type="button" class="bk-unit" data-u="${E(u)}" data-at="${i + 2}">${E(l)} ${E(units[u].lessons[l].title)}<span class="n">${E(day(units[u].lessons[l].at))}</span></button>`).join("")}</div></section>`; }).join("")}</div>`
+      : `<div class="bk-msg">You haven't handed in a lesson yet. Hand one in and it will appear here.</div>`;
+    o.body.querySelectorAll("[data-u]").forEach((b) => (b.onclick = () => book(Object.assign({ unit: b.dataset.u }, q), () => home(q, rows), +b.dataset.at)));
+  }
+
+  // ---- "What to work on": each objective from each lesson, judged from the questions and the exit ticket ----
+  function verdict(o, ex) {
+    const rate = o && o.tried ? o.first / o.tried : null;
+    if (ex && ex.res === 1 && (rate === null || rate >= 0.6)) return ["secure", "Secure"];
+    if ((ex && ex.res === 3) || (o && o.tried >= 2 && rate < 0.4)) return ["work", "Needs work"];
+    if ((!o || !o.tried) && (!ex || !ex.res)) return ["none", "Not enough work yet"];
+    return ["dev", "Getting there"];
+  }
+  const CHIP = { secure: "background:#E6F4EC;color:#1F6B45", dev: "background:#FDF3DC;color:#8A5A00", work: "background:#FBE9E5;color:#B0362A", none: "background:#EEF3F4;color:#5B6E73" };
+  function progressHTML(b, you) {
+    const Y = you ? "you" : "they", Yr = you ? "your" : "their";
+    const items = [], revisit = [], fbs = [];
+    b.chapters.forEach((c) => { const s = c.stats; if (!s) return;
+      (s.los || []).forEach((o) => { const ex = (s.exit || []).find((x) => x.lo === o.n); const [k, label] = verdict(o, ex); items.push({ c, o, ex, k, label }); });
+      (s.dn || []).forEach((d) => { if (d.res > 1 && d.look) revisit.push({ c, d }); });
+      (s.fb || []).forEach((f) => { if (f.words || f.marks) fbs.push({ c, f }); }); });
+    if (!items.length) return `<p>No lessons with progress information yet. Lessons handed in from now on will show it here.</p>`;
+    const n = (k) => items.filter((x) => x.k === k).length;
+    const exLine = (ex) => !ex || !ex.res ? "Exit ticket: not done." : `Exit ticket: ${ex.res === 1 ? "right first time" : ex.res === 2 ? "right after another try" : "not right"}${ex.conf ? ` (${["", "guessing", "fairly sure", "certain"][ex.conf]})` : ""}.`;
+    const qLine = (o) => !o.tried ? "No questions tried." : `Questions: ${o.first} of ${o.tried} right first time${o.later ? `, ${o.later} right after more tries` : ""}${o.not ? `, ${o.not} not right yet` : ""}.`;
+    const look = (x) => `<li style="margin:4px 0">${E(x.q)}<br><span style="color:#5B6E73">${x.gave ? `${you ? "You" : "They"} put: ${E(x.gave)} · ` : ""}Answer: ${E(x.a)}</span></li>`;
+    const next = items.filter((x) => x.k === "work").concat(items.filter((x) => x.k === "dev"));
+    return `<div class="bk-ph"><h2>What to work on</h2><span>${E(unitName(b.unit, b.unitTitle))}</span></div>
+      <p style="margin:0 0 12px;line-height:1.5">Across ${b.chapters.length} lesson${b.chapters.length === 1 ? "" : "s"}: <b style="${CHIP.secure};padding:2px 8px;border-radius:6px">${n("secure")} secure</b> <b style="${CHIP.dev};padding:2px 8px;border-radius:6px">${n("dev")} getting there</b> <b style="${CHIP.work};padding:2px 8px;border-radius:6px">${n("work")} need work</b></p>
+      ${next.length ? `<h3 style="margin:16px 0 6px">${you ? "Your next steps" : "Next steps"}</h3><ol style="margin:0 0 6px;padding-left:22px;line-height:1.6">${next.map((x) => `<li><b>${E(x.o.head)}</b> <span style="color:#5B6E73">(${E(x.c.lesson)}, L.O.${x.o.n})</span> <span style="${CHIP[x.k]};padding:1px 7px;border-radius:6px;font-size:12px;font-weight:600">${x.label}</span></li>`).join("")}</ol>` : `<p style="color:#1F6B45;font-weight:600">Every objective so far is secure.</p>`}
+      ${revisit.length ? `<h3 style="margin:16px 0 6px">Earlier topics to revisit</h3><p style="margin:0 0 4px;color:#5B6E73">From Do Now questions ${Y} didn't get right first time.</p><ul style="margin:0;padding-left:22px">${revisit.map((r) => `<li style="margin:4px 0"><b>${E(r.d.topic || r.d.when)}</b> <span style="color:#5B6E73">(${E(r.d.when.toLowerCase())}, in ${E(r.c.lesson)})</span><br>${E(r.d.look.q)} <span style="color:#5B6E73">Answer: ${E(r.d.look.a)}</span></li>`).join("")}</ul>` : ""}
+      ${fbs.length ? `<h3 style="margin:16px 0 6px">${you ? "What your teacher said" : "Teacher feedback"}</h3><ul style="margin:0;padding-left:22px">${fbs.map((x) => `<li style="margin:4px 0"><span style="color:#5B6E73">${E(x.c.lesson)} · ${E(x.f.where)}:</span> ${x.f.marks ? `<b style="color:#1E8E3E">${E(x.f.marks)}</b> ` : ""}<span style="color:#1E5E2E">${E(x.f.words)}</span></li>`).join("")}</ul>` : ""}
+      <h3 style="margin:20px 0 6px">Objective by objective</h3>
+      ${items.map((x) => `<div style="border:1px solid #E1E8EA;border-radius:10px;padding:10px 14px;margin:0 0 10px"><div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap"><span style="${CHIP[x.k]};padding:2px 8px;border-radius:6px;font-size:13px;font-weight:700">${x.label}</span><b>${E(x.o.head)}</b><span style="color:#5B6E73;font-size:13px">${E(x.c.lesson)} ${E(x.c.title)} · L.O.${x.o.n}</span></div>
+        <p style="margin:6px 0 0;color:#3E5A60">${exLine(x.ex)} ${qLine(x.o)}${x.o.shown ? ` Answers shown: ${x.o.shown}.` : ""}${x.o.help ? ` Help used: ${x.o.help}.` : ""}${x.ex && x.ex.conf === 3 && x.ex.res === 3 ? ` <b style="color:#B0362A">${you ? "You were" : "They were"} certain but wrong: worth talking through.</b>` : ""}</p>
+        ${x.k !== "secure" && (x.o.look.length || (x.ex && x.ex.look)) ? `<div style="margin-top:6px"><b style="font-size:14px">Look at these again</b><ul style="margin:2px 0 0;padding-left:22px;font-size:14px">${[...(x.ex && x.ex.look ? [x.ex.look] : []), ...x.o.look].slice(0, 3).map(look).join("")}</ul></div>` : ""}</div>`).join("")}`;
   }
 
   // ---- reading a book: cover, then one lesson per page ----
-  async function book(q, back) {
-    const o = overlay(q.name, `${q.cls} · ${unitName(q.unit, "")}`, `${back ? `<button type="button" data-back>← Bookshelf</button>` : ""}<button type="button" class="gold" data-pdf>⬇ Download book (PDF)</button>`);
+  async function book(q, back, startAt) {
+    const o = overlay(q.name, `${q.cls} · ${unitName(q.unit, "")}`, `${back ? `<button type="button" data-back>← ${q.key ? "Bookshelf" : "My work"}</button>` : ""}<button type="button" class="gold" data-pdf>⬇ Download book (PDF)</button>`);
     if (back) o.tools.querySelector("[data-back]").onclick = back;
     busy(o.body, "Opening the book…");
     let b; try { b = await get(Object.assign({ t: "book" }, q)); if (!b.ok) throw new Error(b.error); } catch (e) { o.body.innerHTML = `<div class="bk-msg">Couldn't open this book.</div>`; return; }
     o.sub.textContent = `${b.cls} · ${unitName(b.unit, b.unitTitle)}`;
-    const ch = b.chapters, pages = ["cover", ...ch.map((_, i) => i)];
+    const ch = b.chapters, pages = ["progress", "cover", ...ch.map((_, i) => i)], you = !q.key;
     const cover = () => `<div class="bk-cover"><div class="k">${E(unitName(b.unit, b.unitTitle))}</div><h1>${E(b.name)}</h1><div class="k">${E(b.cls)}</div><div class="line"></div>
       <p style="margin:0;color:#3E5A60;line-height:1.5">This book holds the work handed in for each lesson of the unit, in lesson order. Each chapter is the record made from the student's own answers: the questions, every answer given with the time, their working and the teacher's marking.</p>
       <table><tr><th>Lesson</th><th>Title</th><th>Handed in</th><th>Summary</th></tr>${ch.map((c, i) => `<tr><td><a href="#" data-pg="${i + 1}">${E(c.lesson)}</a></td><td>${E(c.title)}</td><td>${E(dt(c.at))}${c.times.length > 1 ? `<br><span style="color:#5B6E73;font-size:12px">${c.times.length} hand-ins: latest shown</span>` : ""}</td><td>${E(c.summary)}</td></tr>`).join("")}</table>
       ${ch.length ? "" : "<p>No lessons handed in yet.</p>"}</div>`;
-    o.body.innerHTML = `<div class="bk-book"><nav class="bk-toc" aria-label="Contents"><button type="button" data-p="0">Cover<span>Contents</span></button>${ch.map((c, i) => `<button type="button" data-p="${i + 1}">${E(c.lesson)} ${E(c.title)}<span>${E(day(c.at))}</span></button>`).join("")}</nav><div><div class="bk-page" data-page></div><div class="bk-nav"><button type="button" class="bk-alt" data-prev>← Previous</button><span data-pn style="color:#5B6E73;font-size:14px"></span><button type="button" class="bk-alt" data-next>Next →</button></div></div></div>`;
+    o.body.innerHTML = `<div class="bk-book"><nav class="bk-toc" aria-label="Contents"><button type="button" data-p="0">What to work on<span>Gaps and next steps</span></button><button type="button" data-p="1">Contents<span>Every lesson</span></button>${ch.map((c, i) => `<button type="button" data-p="${i + 2}">${E(c.lesson)} ${E(c.title)}<span>${E(day(c.at))}</span></button>`).join("")}</nav><div><div class="bk-page" data-page></div><div class="bk-nav"><button type="button" class="bk-alt" data-prev>← Previous</button><span data-pn style="color:#5B6E73;font-size:14px"></span><button type="button" class="bk-alt" data-next>Next →</button></div></div></div>`;
     const pg = o.body.querySelector("[data-page]");
     let at = 0;
     const show = (i) => {
@@ -193,8 +238,9 @@ const BOOKS = (() => {
       o.body.querySelectorAll("[data-p]").forEach((x) => x.classList.toggle("on", +x.dataset.p === at));
       o.body.querySelector("[data-pn]").textContent = `Page ${at + 1} of ${pages.length}`;
       o.body.querySelector("[data-prev]").disabled = at === 0; o.body.querySelector("[data-next]").disabled = at === pages.length - 1;
-      if (at === 0) { pg.innerHTML = cover(); pg.querySelectorAll("[data-pg]").forEach((a) => (a.onclick = (e) => { e.preventDefault(); show(+a.dataset.pg); })); }
-      else { const c = ch[at - 1];
+      if (at === 0) pg.innerHTML = progressHTML(b, you);
+      else if (at === 1) { pg.innerHTML = cover(); pg.querySelectorAll("[data-pg]").forEach((a) => (a.onclick = (e) => { e.preventDefault(); show(+a.dataset.pg + 1); })); }
+      else { const c = ch[at - 2];
         pg.innerHTML = `<div class="bk-ph"><h2>${E(c.lesson)} ${E(c.title)}</h2><span>Handed in ${E(dt(c.at))}${c.times.length > 1 ? ` · handed in ${c.times.length} times, latest shown` : ""}</span></div><iframe title="${E(c.lesson)} record" sandbox="allow-same-origin"></iframe>`;
         const fr = pg.querySelector("iframe"); fr.srcdoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;font-family:Arial,sans-serif;font-size:11pt;color:#222}img{max-width:100%}h2{font-size:16pt}h3{font-size:13pt}</style></head><body>${clean(c.html)}</body></html>`;
         fr.onload = () => { try { fr.style.height = fr.contentDocument.documentElement.scrollHeight + 20 + "px"; } catch (e) { fr.style.height = "70vh"; } };
@@ -205,15 +251,15 @@ const BOOKS = (() => {
     o.body.querySelector("[data-prev]").onclick = () => show(at - 1); o.body.querySelector("[data-next]").onclick = () => show(at + 1);
     const keys = (e) => { if (!document.body.contains(o.ov)) return removeEventListener("keydown", keys); if (e.target.closest("input, textarea, select")) return; if (e.key === "ArrowRight") show(at + 1); if (e.key === "ArrowLeft") show(at - 1); };
     addEventListener("keydown", keys);
-    o.tools.querySelector("[data-pdf]").onclick = () => printDoc(`<div style="font-family:Arial,sans-serif"><div style="padding-top:40mm"><div style="color:#555;font-weight:bold">${E(unitName(b.unit, b.unitTitle))}</div><h1 style="font-size:34pt;margin:8px 0">${E(b.name)}</h1><div style="color:#555">${E(b.cls)}</div><table style="border-collapse:collapse;width:100%;margin-top:30px">${ch.map((c) => `<tr><td style="border-bottom:1px solid #ccc;padding:6px">${E(c.lesson)} ${E(c.title)}</td><td style="border-bottom:1px solid #ccc;padding:6px">${E(dt(c.at))}</td><td style="border-bottom:1px solid #ccc;padding:6px">${E(c.summary)}</td></tr>`).join("")}</table></div>${ch.map((c) => `<div style="page-break-before:always"><h2 style="border-bottom:2px solid #0F3D45;padding-bottom:4px">${E(c.lesson)} ${E(c.title)} <span style="font-size:10pt;color:#555;font-weight:normal">· handed in ${E(dt(c.at))}</span></h2>${clean(c.html)}</div>`).join("")}</div>`, `${b.name} ${b.cls} ${unitName(b.unit, "")}`);
-    show(0);
+    o.tools.querySelector("[data-pdf]").onclick = () => printDoc(`<div style="font-family:Arial,sans-serif"><div style="page-break-after:always">${progressHTML(b, you)}</div><div style="padding-top:40mm"><div style="color:#555;font-weight:bold">${E(unitName(b.unit, b.unitTitle))}</div><h1 style="font-size:34pt;margin:8px 0">${E(b.name)}</h1><div style="color:#555">${E(b.cls)}</div><table style="border-collapse:collapse;width:100%;margin-top:30px">${ch.map((c) => `<tr><td style="border-bottom:1px solid #ccc;padding:6px">${E(c.lesson)} ${E(c.title)}</td><td style="border-bottom:1px solid #ccc;padding:6px">${E(dt(c.at))}</td><td style="border-bottom:1px solid #ccc;padding:6px">${E(c.summary)}</td></tr>`).join("")}</table></div>${ch.map((c) => `<div style="page-break-before:always"><h2 style="border-bottom:2px solid #0F3D45;padding-bottom:4px">${E(c.lesson)} ${E(c.title)} <span style="font-size:10pt;color:#555;font-weight:normal">· handed in ${E(dt(c.at))}</span></h2>${clean(c.html)}</div>`).join("")}</div>`, `${b.name} ${b.cls} ${unitName(b.unit, "")}`);
+    show(Math.min(startAt || 0, pages.length - 1));
   }
   function printDoc(inner, title) {
     if (typeof printCopy === "function" && printCopy(inner, title, "")) return;
     const w = window.open("", "_blank"); if (!w) return alertBox("Printing is blocked here. Open the page in its own tab and try again.");
     w.document.open(); w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${E(title)}</title></head><body>${inner}<script>setTimeout(function(){print()},400)<\/script></body></html>`); w.document.close();
   }
-  return { shelf, mine, book };
+  return { shelf, mine, book, home };
 })();
 // ===BOOKS_END===
 
