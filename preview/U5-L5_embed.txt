@@ -6101,7 +6101,7 @@ const BOARD = (() => {
     const lay = (n) => S.L[n] || (S.L[n] = []);
     const myLayer = () => (T ? target : "s:" + me);
     const nameOf = (id) => { const m = members.find((x) => x.id === id); return m ? m.name : String(id).split("|")[1] || id; };
-    const first = (id) => esc(nameOf(id).split(" ")[0]);
+    const first = (id) => { const n = nameOf(id), i = n.indexOf(","); return esc((i >= 0 ? n.slice(i + 1) : n).trim().split(" ")[0] || n); }; // "Cole, Nia" → Nia
     const ov = document.createElement("div"); ov.className = "sb-ov";
     ov.innerHTML = `<div class="sb-win" role="dialog" aria-label="Shared board"><div class="sb-head"><b data-title>${esc(title)}</b><span class="st" data-st>Connecting…</span><span data-hc></span>${T ? `<button type="button" data-min title="Hide the board and go back to the Live class. It stays open on the students' screens.">— Hide</button><button type="button" data-end>✕ Close for everyone</button>` : `<button type="button" data-hide>✕ Close</button>`}</div>
       <div class="sb-tools"><button type="button" data-t="pen" class="on">✏️ Pen</button><button type="button" data-t="rub">🧽 Rubber</button>${T ? `<button type="button" data-t="move">✋ Move / resize</button>` : ""}<button type="button" data-u>↶ Undo</button><button type="button" data-clr>🗑 Clear my writing</button>
@@ -6775,11 +6775,11 @@ const BOOKS = (() => {
 
   // ---- class lists: one name per line; book codes are made for new names ----
   function lists(roster) {
-    const o = overlay("Class lists", "One name per line. Students choose from these when they join a lesson.", `<button type="button" data-back>← Bookshelf</button>`);
+    const o = overlay("Class lists", "One student per line, surname first: Cole, Nia. Students choose from these when they join a lesson.", `<button type="button" data-back>← Bookshelf</button>`);
     o.tools.querySelector("[data-back]").onclick = () => shelf();
     const by = {}; roster.forEach((r) => (by[r.cls] = by[r.cls] || []).push(r.name));
     let local = {}; try { local = (JSON.parse(localStorage.getItem("jw-class-lists") || "{}").list) || {}; } catch (e) { /* none */ }
-    const block = (c, names) => `<div class="bk-cl" style="margin:0 0 16px"><label>Class</label><input data-cn value="${E(c)}" placeholder="e.g. 8X2" style="max-width:200px"><label>Names</label><textarea data-cs placeholder="One name per line">${E(names.join("\n"))}</textarea></div>`;
+    const block = (c, names) => `<div class="bk-cl" style="margin:0 0 16px"><label>Class</label><input data-cn value="${E(c)}" placeholder="e.g. 8X2" style="max-width:200px"><label>Names</label><textarea data-cs placeholder="One student per line, e.g.&#10;Cole, Nia&#10;Khan, Amir">${E(names.join("\n"))}</textarea></div>`;
     o.body.innerHTML = `<div class="bk-msg" style="max-width:760px"><h2>Class lists</h2><p style="margin:0;color:#5B6E73">Use the same spelling as students will recognise, for example “Nia Cole”. Taking a name off a list doesn't delete their book.</p><div data-blocks style="margin-top:12px">${(Object.keys(by).length ? Object.keys(by).sort() : [""]).map((c) => block(c, (by[c] || []).sort())).join("")}</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="bk-alt" data-add>+ Add a class</button>${Object.keys(local).length ? `<button type="button" class="bk-alt" data-local>Copy my name-picker lists (${Object.keys(local).length})</button>` : ""}</div>
       <button type="button" class="bk-go" data-save>Save class lists</button><div data-m></div></div>`;
@@ -6787,7 +6787,7 @@ const BOOKS = (() => {
     o.body.querySelector("[data-add]").onclick = () => { blocks.insertAdjacentHTML("beforeend", block("", [])); blocks.lastElementChild.querySelector("[data-cn]").focus(); };
     const lb = o.body.querySelector("[data-local]"); if (lb) lb.onclick = () => { Object.keys(local).forEach((c) => { const ex = [...blocks.querySelectorAll(".bk-cl")].find((b) => b.querySelector("[data-cn]").value.trim().toUpperCase() === c.toUpperCase()); if (ex) return; blocks.insertAdjacentHTML("beforeend", block(c, local[c] || [])); }); };
     o.body.querySelector("[data-save]").onclick = async () => {
-      const classes = {}; blocks.querySelectorAll(".bk-cl").forEach((b) => { const c = b.querySelector("[data-cn]").value.trim().toUpperCase(); if (!c) return; classes[c] = (classes[c] || []).concat(b.querySelector("[data-cs]").value.split(/\n|,/).map((x) => x.trim()).filter(Boolean)); });
+      const classes = {}; blocks.querySelectorAll(".bk-cl").forEach((b) => { const c = b.querySelector("[data-cn]").value.trim().toUpperCase(); if (!c) return; classes[c] = (classes[c] || []).concat(b.querySelector("[data-cs]").value.split(/\n/).map((x) => x.trim()).filter(Boolean)); });
       const m = o.body.querySelector("[data-m]"); m.innerHTML = `<p>Saving…</p>`;
       try { const j = await post({ t: "classes", key: tkey(), classes }); if (!j.ok) throw new Error(j.error);
         try { const d = JSON.parse(localStorage.getItem("jw-class-lists") || "{}"); d.list = Object.assign(d.list || {}, classes); localStorage.setItem("jw-class-lists", JSON.stringify(d)); } catch (e) { /* the name picker keeps its own lists */ }
