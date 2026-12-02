@@ -5592,7 +5592,7 @@ function handinSection() {
   const msg = (t) => { d.querySelector("[data-msg]").textContent = t; };
   if (LIVE.url) { const b = d.querySelector("[data-pdf]"); b.textContent = "Hand in and save as PDF"; b.classList.add("primary"); }
   async function codeStillGood() { // the teacher may have given this student a new book code since they joined
-    try { const j = await (await fetch(`${LIVE.url}?` + new URLSearchParams({ t: "check", cls: state.cls, name: state.name, code: state.code || "" }))).json(); return !!j.ok; } catch (e) { return true; } }
+    try { const j = await (await fetch(`${LIVE.url}?` + new URLSearchParams({ t: "check", cls: state.cls, name: state.name, code: state.code || "" }))).json(); return !!j.ok && !j.hello; } catch (e) { return true; } }
   function askNewCode(d, then) {
     const m = d.querySelector("[data-msg]");
     m.innerHTML = `<div class="lvb-new">Your teacher has given you a new book code. Type it here to hand in: <input type="password" data-nc autocomplete="off" placeholder="New book code"> <button type="button" data-ncgo>Hand in</button> <span data-ncerr style="color:#B0362A"></span></div>`;
@@ -6522,7 +6522,7 @@ function liveBar() {
       if (!cl.value) return cl.focus(); if (!nm.value) return nm.focus(); if (!code.value.trim()) return code.focus();
       err.textContent = "Checking…";
       try { const r = await fetch(`${LIVE.url}?${new URLSearchParams({ t: "check", cls: cl.value, name: nm.value, code: code.value.trim() })}`), j = await r.json();
-        if (!j.ok) { err.textContent = "That code doesn't match that name. Check your code, or ask your teacher."; code.value = ""; code.focus(); return; } }
+        if (!j.ok || j.hello) { err.textContent = "That code doesn't match that name. Check your code, or ask your teacher."; code.value = ""; code.focus(); return; } }
       catch (e) { err.textContent = "Couldn't check your code. Try again in a moment."; return; }
       state.name = nm.value; state.cls = cl.value; state.code = code.value.trim(); state.verified = true; restoreMarked(); save(); delete box.dataset.edit; liveBar();
       document.dispatchEvent(new CustomEvent("joined"));
@@ -6673,7 +6673,8 @@ const BOOKS = (() => {
   const url = () => (typeof LIVE !== "undefined" && LIVE.url) || window.BOOKS_URL || "";
   const tkey = () => { try { return localStorage.getItem("jw-live-key") || ""; } catch (e) { return ""; } };
   const setKey = (k) => { try { localStorage.setItem("jw-live-key", k); } catch (e) { /* storage not available */ } };
-  const get = async (q) => (await fetch(url() + "?" + new URLSearchParams(q))).json();
+  // an older copy of the script answers every request with "hello": treat that as out of date, not as success
+  const get = async (q) => { const j = await (await fetch(url() + "?" + new URLSearchParams(q))).json(); if (j && j.hello) throw new Error("old-script"); return j; };
   const post = async (b) => (await fetch(url(), { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(b) })).json();
   const E = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const day = (t) => new Date(+t).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
@@ -6745,7 +6746,7 @@ const BOOKS = (() => {
     busy(o.body);
     let rows, roster;
     try { const [a, b] = await Promise.all([get({ t: "shelf", key: tkey() }), get({ t: "codes", key: tkey() })]); if (!a.ok || !b.ok) { if (a.error === "key" || b.error === "key") { setKey(""); o.close(); return askKey(() => shelf(), "That key wasn't right."); } throw new Error("server"); } rows = a.rows; roster = b.rows; }
-    catch (e) { o.body.innerHTML = `<div class="bk-msg">Couldn't reach your live class script. Check the internet connection, and that you've deployed the latest version of the script.</div>`; return; }
+    catch (e) { o.body.innerHTML = e.message === "old-script" ? `<div class="bk-msg"><h2>Your script needs updating</h2>The live class script that's running is an older version, so it doesn't have student books yet.<ol style="text-align:left;line-height:1.6"><li>Open the script, select everything in Code.gs and paste the new version over it. Put your teacher key back in on line 8.</li><li>Save (Ctrl+S).</li><li>Deploy → Manage deployments → the pencil icon → Version: <b>New version</b> → Deploy.</li></ol>Don't use "New deployment": that makes a new link the lessons don't know about.</div>` : `<div class="bk-msg">Couldn't reach your live class script. Check the internet connection and try again.</div>`; return; }
     const people = {}; // class|name → { cls, name, units: { unit: { title, lessons:Set, last } } }
     const who = (c, n) => people[c + "|" + n.toLowerCase()] || (people[c + "|" + n.toLowerCase()] = { cls: c, name: n, units: {} });
     roster.forEach((r) => who(r.cls, r.name));
@@ -6837,7 +6838,7 @@ const BOOKS = (() => {
       try { const j = await get({ t: "mybooks", cls, name, code }); if (!j.ok) { m.innerHTML = `<div class="bk-err">That name and book code don't match. Check your code, or ask your teacher.</div>`; return; }
         try { localStorage.setItem("jw-book-code", code); } catch (e) { /* not kept */ }
         home({ cls, name, code }, j.rows);
-      } catch (e) { m.innerHTML = `<div class="bk-err">Couldn't reach your teacher's book store. Try again in a moment.</div>`; }
+      } catch (e) { m.innerHTML = `<div class="bk-err">${e.message === "old-script" ? "Your teacher needs to update the live class script before this page works." : "Couldn't reach your teacher's book store. Try again in a moment."}</div>`; }
     };
     o.body.querySelector("[data-go]").onclick = go; o.body.querySelector("#bkK").onkeydown = (e) => { if (e.key === "Enter") go(); };
   }
