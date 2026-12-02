@@ -2094,6 +2094,11 @@ const L = {
    }
   },
   "notes": "Zeros at the start only show how small the number is (where the 3 sits). The middle zero is a real digit: 0.0306 is not 0.036. Link: 'round to its first digit' in L4 was rounding to 1 significant figure."
+ },
+ "work": {
+  "dn0": true,
+  "dn2": true,
+  "dn3": true
  }
 };
 const LID = String(L.id || "L9").toLowerCase(); // storage keys are kept per lesson
@@ -3885,6 +3890,19 @@ function fit() {
 const SAVE = `${LID}-student`;
 let state = {};
 try { state = JSON.parse(localStorage.getItem(SAVE) || "{}"); } catch (e) { state = {}; }
+// The teacher's marking can't be removed by the student. "Clear everything" puts the marked pages aside,
+// and they come back as soon as the same student joins again (another student on this Chromebook doesn't see them).
+const markedWho = () => String(state.cls || "").trim().toUpperCase() + "|" + String(state.name || "").trim().toLowerCase();
+function keepMarked() {
+  const fb = state.npFb || {}, ks = Object.keys(fb).filter((k) => fb[k] && ((fb[k].s || []).length || (fb[k].w || []).length)); if (!ks.length) return;
+  const m = { who: markedWho(), np: {}, npFb: {} }; ks.forEach((k) => { m.npFb[k] = fb[k]; if (state.np && state.np[k]) m.np[k] = state.np[k]; });
+  try { const old = JSON.parse(localStorage.getItem(SAVE + "-marked") || "null"); if (old && old.who === m.who) { m.np = Object.assign({}, old.np, m.np); m.npFb = Object.assign({}, old.npFb, m.npFb); } localStorage.setItem(SAVE + "-marked", JSON.stringify(m)); } catch (e) { /* storage full */ }
+}
+function restoreMarked() {
+  try { const m = JSON.parse(localStorage.getItem(SAVE + "-marked") || "null"); if (!m || !state.name || m.who !== markedWho()) return;
+    state.np = Object.assign({}, m.np, state.np || {}); state.npFb = Object.assign({}, m.npFb, state.npFb || {}); localStorage.removeItem(SAVE + "-marked"); } catch (e) { /* nothing kept */ }
+}
+restoreMarked();
 function setHash(h) { try { if (location.hash !== h) history.replaceState(null, "", h); } catch (e) { /* not allowed inside some embeds: ignore */ } }
 // Student-only copy: no teacher view (built by build.py as a separate file).
 const STUDENT_ONLY = /*STUDENT_ONLY*/false;
@@ -3971,6 +3989,14 @@ function openDrawQ(key) {
   ov.querySelector("[data-x]").onclick = close; ov.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
 }
 document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-drawq]"); if (!b) return; e.preventDefault(); e.stopPropagation(); gather(); openDrawQ(b.dataset.drawq); }, true);
+// Questions that need a calculation: the student can't check an answer (or reveal it) until their working is in the notepad.
+// Opt-in from U5-L5 on: the lesson data lists them ("work": { "dn0": true, "a0-yellow-*": true, ... }); anything not listed is free.
+function workNeeded(key) {
+  const base = String(key).split("~")[0], o = (L && L.work) || null; if (!o) return false;
+  if (Object.prototype.hasOwnProperty.call(o, base)) return !!o[base];
+  for (const p of Object.keys(o)) if (p.endsWith("*") && base.startsWith(p.slice(0, -1))) return !!o[p];
+  return false;
+}
 function qCard(key, num, numCol, qText, model, parts, extra = "", retry = null) {
   const st = state[key] || (state[key] = { v: [], tries: 0 });
   QTEXT[key] = { q: qText, parts: parts || null };
@@ -3984,8 +4010,9 @@ function qCard(key, num, numCol, qText, model, parts, extra = "", retry = null) 
     return `<div class="part" data-p="${i}">${lab}<input type="text" placeholder="${ph}" aria-label="${esc(p.label || "Answer")}"><span class="res"></span></div>`;
   }).join("");
   const ladder = !/^ex[AB]/.test(key) && (LIVE.url || (retry && (retry.hint || retry.how)));
+  const needWork = workNeeded(key);
   const dl = drawLinesIn(qText), drawn = dl.length && st.dr && dl.every((_, i) => st.dr[i] && st.dr[i].ok);
-  el.innerHTML = `<div class="qt"><button type="button" class="npbtn" data-np="${esc(key)}">📝 Notepad</button>${dl.length ? `<button type="button" class="npbtn drawbtn${drawn ? " has" : ""}" data-drawq="${esc(key)}">📈 ${drawn ? "Drawn ✓" : "Draw it"}</button>` : ""}${ladder ? `<button type="button" class="askhelp" data-ladder title="Get help with this question">💡 Help</button>` : ""}<span class="qn" style="background:${numCol}">${num}</span>${retry && retry.look ? texLook(qText, retry.look) : tex(qText)}${retry ? `<span class="wrongs" aria-live="polite"></span>` : ""}</div>${extra && retry && retry.lookGraph ? extra.replace('class="svgwrap"', 'class="svgwrap lookg"') : extra}${parts ? inputs : `<textarea aria-label="Your working"></textarea>`}
+  el.innerHTML = `<div class="qt"><button type="button" class="npbtn" data-np="${esc(key)}">📝 Notepad</button>${needWork ? `<span class="wk-tag" title="Write your working in the notepad before you check your answer">✏️ Working needed</span>` : ""}${dl.length ? `<button type="button" class="npbtn drawbtn${drawn ? " has" : ""}" data-drawq="${esc(key)}">📈 ${drawn ? "Drawn ✓" : "Draw it"}</button>` : ""}${ladder ? `<button type="button" class="askhelp" data-ladder title="Get help with this question">💡 Help</button>` : ""}<span class="qn" style="background:${numCol}">${num}</span>${retry && retry.look ? texLook(qText, retry.look) : tex(qText)}${retry ? `<span class="wrongs" aria-live="polite"></span>` : ""}</div>${extra && retry && retry.lookGraph ? extra.replace('class="svgwrap"', 'class="svgwrap lookg"') : extra}${parts ? inputs : `<textarea aria-label="Your working"></textarea>`}
     <div class="qactions">${parts ? `<button class="primary" data-check>Check</button>` : ""}<button data-show ${parts ? "hidden" : ""}>Show the answer</button>${retry ? `<button class="primary" data-new hidden>Try a similar question</button>` : ""}<span class="fb small"></span></div>${retry ? `<div class="model hint hidden"><b>Hint:</b> ${tex(retry.hint)}${retry.look || retry.lookGraph ? ` <span class="small" style="color:var(--amber)">Look at the highlighted part of the question.</span>` : ""}</div>` : ""}<div class="helpbox" hidden></div>
     <div class="model hidden">${tex(model)}${parts ? "" : `<div class="qactions"><button data-self="1">I got it</button><button data-self="0">Not yet</button></div>`}</div>`;
   const parts$ = el.querySelectorAll(".part");
@@ -4002,6 +4029,13 @@ function qCard(key, num, numCol, qText, model, parts, extra = "", retry = null) 
   const wta = el.querySelector('textarea[aria-label="Your working"]'); // self-marked questions: keep what they write
   if (wta) { wta.value = st.work || ""; wta.oninput = () => { st.work = wta.value; save(); }; }
   const showModel = () => el.querySelector(".model:not(.hint)").classList.remove("hidden");
+  // no working, no checking: point them to the notepad
+  const workDone = () => !needWork || NP.hasWork(key) || String(st.work || "").replace(/\s/g, "").length >= 3;
+  function askWork() {
+    const f = el.querySelector(".fb"); f.style.color = "var(--coral)";
+    f.innerHTML = `Show your working in the notepad first, then ${parts ? "press Check" : "look at the answer"}. <button type="button" class="wk-go" data-np="${esc(key)}">📝 Open the notepad</button>`;
+    const nb = el.querySelector(".qt .npbtn"); if (nb) { nb.classList.remove("wk-need"); void nb.offsetWidth; nb.classList.add("wk-need"); }
+  }
   function mark(silent) {
     let all = true;
     parts$.forEach((pe, i) => {
@@ -4037,9 +4071,9 @@ function qCard(key, num, numCol, qText, model, parts, extra = "", retry = null) 
     return all;
   }
   const chk = el.querySelector("[data-check]");
-  if (chk) chk.onclick = () => { if (retry && parts$.length && [...parts$].some((pe, i) => st.v[i] === undefined || st.v[i] === "")) { el.querySelector(".fb").textContent = "Answer every part first."; el.querySelector(".fb").style.color = "var(--coral)"; return; } st.tries++; if (retry && !parts.every((p, i) => checkPart(p, st.v[i]))) st.wrongN = (st.wrongN || 0) + 1; mark(false); save(); el.dispatchEvent(new CustomEvent("checked", { bubbles: true })); };
-  el.querySelector("[data-show]").onclick = () => { showModel(); st.shown = true; save(); };
-  el.querySelectorAll("[data-self]").forEach((b) => (b.onclick = () => { st.ok = b.dataset.self === "1"; save(); b.parentElement.querySelectorAll("button").forEach((x) => x.classList.toggle("sel", x === b)); }));
+  if (chk) chk.onclick = () => { if (!workDone()) return askWork(); if (retry && parts$.length && [...parts$].some((pe, i) => st.v[i] === undefined || st.v[i] === "")) { el.querySelector(".fb").textContent = "Answer every part first."; el.querySelector(".fb").style.color = "var(--coral)"; return; } st.tries++; if (retry && !parts.every((p, i) => checkPart(p, st.v[i]))) st.wrongN = (st.wrongN || 0) + 1; mark(false); save(); el.dispatchEvent(new CustomEvent("checked", { bubbles: true })); };
+  el.querySelector("[data-show]").onclick = () => { if (!workDone()) return askWork(); showModel(); st.shown = true; save(); };
+  el.querySelectorAll("[data-self]").forEach((b) => (b.onclick = () => { if (!workDone()) return askWork(); st.ok = b.dataset.self === "1"; save(); b.parentElement.querySelectorAll("button").forEach((x) => x.classList.toggle("sel", x === b)); }));
   if (retry) { const nb = el.querySelector("[data-new]"); nb.onclick = retry.onNew; }
   const lb = el.querySelector("[data-ladder]");
   if (lb) {
@@ -5439,7 +5473,7 @@ function handinSection() {
   const clr = d.querySelector("[data-clear]");
   clr.onclick = () => {
     if (!clr.dataset.armed) { clr.dataset.armed = 1; clr.textContent = "Click again to clear everything"; return; }
-    state = {}; try { localStorage.removeItem(SAVE); } catch (e) { /* storage not available */ }
+    keepMarked(); state = {}; try { localStorage.removeItem(SAVE); } catch (e) { /* storage not available */ }
     location.hash = "#student-donow"; location.reload();
   };
   render();
@@ -5459,9 +5493,16 @@ const NP = (() => {
   const set = () => Object.assign({}, DEF, state.npSet || {});
   const pad = (key) => state.np && state.np[key];
   const has = (key) => { const d = pad(key); return !!(d && ((d.s && d.s.length) || (d.t && d.t.trim()))); };
+  // enough on the page to count as working: a real pen stroke or a few typed characters
+  const hasWork = (key) => { const d = pad(key); return !!(d && ((d.s || []).some((st) => st.p && st.p.length >= 8) || (d.t || "").replace(/\s/g, "").length >= 3)); };
+  const hasFb = (key) => { const f = state.npFb && state.npFb[key]; return !!(f && (((f.s || []).length) || ((f.w || []).length))); };
   (() => { const st = document.createElement("style"); st.textContent = `
 .npbtn { float: right; margin: -2px 0 4px 8px; font: 800 13px var(--body); padding: 4px 10px; border-radius: 20px; border: 2px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; position: relative; }
 .npbtn.has { background: #EEF3FF; border-color: var(--blue); }
+.wk-tag { float: right; margin: 0 0 4px 8px; font: 800 12px var(--body); padding: 4px 9px; border-radius: 20px; background: #FFF4D6; color: #7A5200; border: 2px dashed #C98A00; }
+.npbtn.wk-need { animation: wkpulse .9s ease 2; } @keyframes wkpulse { 50% { box-shadow: 0 0 0 6px rgba(201,138,0,.35); background: #FFF4D6; } }
+.wk-go { font: 800 13px var(--body); padding: 3px 10px; border-radius: 16px; border: 2px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; margin-left: 4px; }
+@media (prefers-reduced-motion: reduce) { .npbtn.wk-need { animation: none; outline: 3px solid #C98A00; } }
 .npbtn .dot { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--red); color: #fff; font: 800 11px/18px var(--body); padding: 0 4px; }
 .np-ov { position: fixed; inset: 0; z-index: 9500; background: rgba(20,24,40,.6); display: flex; justify-content: center; align-items: stretch; padding: 14px; }
 .np-win { width: min(980px, 100%); min-width: 0; max-width: 100%; display: flex; flex-direction: column; background: #EEE9DA; border: 2px solid var(--ink); border-radius: 12px; box-shadow: 6px 6px 0 var(--ink); overflow: hidden; }
@@ -5501,6 +5542,8 @@ const NP = (() => {
 .np-page.mode-type textarea { z-index: 3; cursor: text; } .np-page.mode-type canvas.ink { pointer-events: none; }
 .np-page:not(.mode-type) textarea { pointer-events: none; }
 .np-more { display: block; margin: 14px auto 0; font: 800 14px var(--body); padding: 7px 14px; border-radius: 8px; border: 2px dashed var(--ink2); background: transparent; cursor: pointer; }
+.np-prev { max-width: 860px; margin: 0 auto 14px; } .np-prev img { width: 100%; display: block; border: 2px solid #1E8E3E; border-radius: 6px; }
+.np-prevh { font: 700 14px/1.35 var(--body); color: #1E6B34; background: #EEF8F0; border: 2px solid #1E8E3E; border-bottom: 0; border-radius: 6px 6px 0 0; padding: 6px 10px; }
 .np-fb { margin: 0 auto 14px; max-width: 860px; border: 2px solid #1E8E3E; background: #EEF8F0; border-radius: 8px; padding: 10px 12px; font: 600 16px/1.4 var(--body); }
 .np-fb b { color: #1E8E3E; }
 .np-send { background: #1E8E3E !important; border-color: #1E8E3E !important; color: #fff !important; }
@@ -5563,7 +5606,7 @@ const NP = (() => {
     return Math.min(d.h || 1000, Math.max(300, y + S.gap * 1.5));
   }
   function image(key, scale = 0.6, type = "image/jpeg", gone = false) { // for the hand-in PDF (the teacher's copy shows rubbed-out work faded)
-    const d = pad(key); if (!d) return null; const cv = document.createElement("canvas"), h = used(gone ? Object.assign({}, d, { s: [...d.s, ...(d.gone || []).flatMap((g) => g.s)] }) : d, state.npFb && state.npFb[key]); cv.width = W * scale; cv.height = h * scale;
+    const d = pad(key) || (hasFb(key) ? { s: [], t: "", h: 1000 } : null); if (!d) return null; const cv = document.createElement("canvas"), h = used(gone ? Object.assign({}, d, { s: [...d.s, ...(d.gone || []).flatMap((g) => g.s)] }) : d, state.npFb && state.npFb[key]); cv.width = W * scale; cv.height = h * scale;
     paint(cv.getContext("2d"), d, scale, { paper: true, text: true, set: state.npSet, fb: state.npFb && state.npFb[key], gone }); return cv.toDataURL(type, 0.8);
   }
 
@@ -5578,7 +5621,7 @@ const NP = (() => {
       <div class="np-q">${qHTML || ""}</div>
       <div class="np-tools"><button type="button" data-tool="pen">✏️ Pen</button><button type="button" data-tool="type">⌨ Type</button><button type="button" data-tool="erase">🧽 Rubber</button><button type="button" data-tool="scroll" title="Move the page with your finger">✋ Scroll</button>
         <span data-sw></span><button type="button" data-undo>↶ Undo</button><button type="button" data-clear>🗑 Clear</button><span class="sp"></span><button type="button" data-set>⚙ Settings</button></div>
-      <div class="np-scroll"><div class="np-fbnote" data-fbnote ${fb ? "" : "hidden"}>✏️ Your teacher has written on this page in green.</div><div class="np-page"><canvas class="fbl"></canvas><canvas class="ink"></canvas><textarea aria-label="Type your working" spellcheck="false"></textarea></div><button type="button" class="np-more" data-more>＋ More paper</button></div>
+      <div class="np-scroll">${earlier(key)}<div class="np-fbnote" data-fbnote ${fb ? "" : "hidden"}>✏️ Your teacher has written on this page in green.</div><div class="np-page"><canvas class="fbl"></canvas><canvas class="ink"></canvas><textarea aria-label="Type your working" spellcheck="false"></textarea></div><button type="button" class="np-more" data-more>＋ More paper</button></div>
     </div>`;
     document.body.appendChild(ov);
     if (fb && !fb.seen) { fb.seen = Date.now(); save(); badges(); }
@@ -5641,7 +5684,7 @@ const NP = (() => {
     function swatches() { const S2 = set(); ov.querySelector("[data-sw]").innerHTML = PENS.map((c) => `<button type="button" class="sw${c === S2.pen ? " on" : ""}" data-pen="${c}" style="background:${c}" aria-label="Pen colour"></button>`).join(""); ov.querySelectorAll("[data-pen]").forEach((b) => (b.onclick = () => { state.npSet = Object.assign(set(), { pen: b.dataset.pen }); save(); swatches(); ta.style.color = b.dataset.pen; if (tool === "erase") setTool("pen"); })); }
     ov.querySelectorAll("[data-tool]").forEach((b) => (b.onclick = () => setTool(b.dataset.tool)));
     ov.querySelector("[data-undo]").onclick = () => { const h = hist.pop(); if (!h) return; const o = JSON.parse(h); d.s = o.s; d.t = o.t; ta.value = d.t; render(); persist(); };
-    ov.querySelector("[data-clear]").onclick = () => { if (!d.s.length && !d.t) return; if (!confirmIn(ov, "Clear everything on this notepad?", () => { push(); d.s = []; d.t = ""; ta.value = ""; render(); persist(); })) return; };
+    ov.querySelector("[data-clear]").onclick = () => { if (!d.s.length && !d.t) return; if (!confirmIn(ov, fbNow() ? "Clear your writing on this notepad? Your teacher's marking stays." : "Clear everything on this notepad?", () => { push(); d.s = []; d.t = ""; ta.value = ""; render(); persist(); })) return; };
     ov.querySelector("[data-more]").onclick = () => { d.h += 500; layout(); persist(); ov.querySelector(".np-scroll").scrollBy({ top: 400, behavior: "smooth" }); };
     ov.querySelector("[data-set]").onclick = () => settings(ov, () => { layout(); swatches(); });
     const close = () => { clearTimeout(saveT); save(); sync(key); badges(); ov.remove(); removeEventListener("resize", layout); if (openPad && openPad.key === key) openPad = null; };
@@ -5649,6 +5692,11 @@ const NP = (() => {
     ov.querySelector("[data-close]").onclick = close; ov.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
     addEventListener("resize", layout); swatches(); setTool(d.t && !d.s.length ? "type" : "pen"); requestAnimationFrame(layout);
     return { close, d };
+  }
+  // the teacher's marking on earlier versions of this question (before "try a similar question") stays in the notepad, read-only
+  function earlier(key) {
+    const base = key.split("~")[0], ks = Object.keys(state.npFb || {}).filter((k) => k !== key && k.split("~")[0] === base && hasFb(k));
+    return ks.map((k) => `<div class="np-prev"><div class="np-prevh">✏️ Your teacher marked your earlier attempt${k.includes("~") ? ` (version ${+k.split("~")[1] + 1})` : " (version 1)"}. It stays here so you can look back at it.</div><img src="${image(k, 0.6)}" alt="Earlier attempt with your teacher's marking"></div>`).join("");
   }
   // a small yes/no box inside the notepad, instead of a browser dialog (those are blocked inside Google Sites)
   function confirmIn(ov, msg, yes) {
@@ -5724,7 +5772,7 @@ const NP = (() => {
     p.querySelector("[data-x]").onclick = () => { p.remove(); if (writing) pillOff[k] = true; };
     p.querySelector("[data-o]").onclick = () => { p.remove(); goToQuestion(k); const b = document.querySelector(`[data-np="${CSS.escape(k)}"]`); if (b) { b.closest(".q") && b.closest(".q").scrollIntoView({ block: "center" }); b.click(); } else open(k, QLABEL[k] || QLABEL[k.split("~")[0]] || "Question", QTEXT[k] ? tex(QTEXT[k].q) : ""); };
   }
-  return { open, paint, image, has, badges, sync, index, pullFeedback, watched, W, pad, set, PAPERS, used, fbBottom, extent: NP_fbExtent };
+  return { open, paint, image, has, hasWork, hasFb, badges, sync, index, pullFeedback, watched, W, pad, set, PAPERS, used, fbBottom, extent: NP_fbExtent };
 })();
 // show the tab a question is on (the notepad alert can come in while the student is somewhere else)
 function goToQuestion(k) {
@@ -6307,7 +6355,7 @@ function liveBar() {
     window.__live.start(); helpPill(); return;
   }
   box.innerHTML = `<div class="lvb"><span>👋 Type your name and class to join the lesson:</span><input type="text" placeholder="Your name" aria-label="Your name" value="${esc(state.name || "")}"><input class="c" type="text" placeholder="Class" aria-label="Your class" value="${esc(state.cls || "")}"><button type="button">Join</button></div>`;
-  const [nm, cl] = box.querySelectorAll("input"), go = () => { if (!nm.value.trim()) return nm.focus(); if (!cl.value.trim()) return cl.focus(); state.name = nm.value.trim(); state.cls = cl.value.trim().toUpperCase(); save(); delete box.dataset.edit; liveBar(); const h = document.querySelector("#hiName"), c = document.querySelector("#hiClass"); if (h) h.value = state.name; if (c) c.value = state.cls; };
+  const [nm, cl] = box.querySelectorAll("input"), go = () => { if (!nm.value.trim()) return nm.focus(); if (!cl.value.trim()) return cl.focus(); state.name = nm.value.trim(); state.cls = cl.value.trim().toUpperCase(); restoreMarked(); save(); delete box.dataset.edit; liveBar(); const h = document.querySelector("#hiName"), c = document.querySelector("#hiClass"); if (h) h.value = state.name; if (c) c.value = state.cls; };
   box.querySelector("button").onclick = go; [nm, cl].forEach((i) => i.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); }));
 }
 
@@ -6319,9 +6367,17 @@ function goneNote(d) {
   return `<p style="margin:2px 0 4px;font-size:9.5pt;color:#8A5A00">🗑 Removed from this page ${g.length} time${g.length === 1 ? "" : "s"} (last at ${tm(g[g.length - 1].at)}). Removed writing is shown faded.${d.goneCut ? " The oldest removals were too big to keep." : ""}</p>${typed.map((x) => `<p style="margin:0 0 4px;font-size:9.5pt;color:#8A5A00">Deleted typing at ${tm(x.at)}: “${esc(x.t.slice(0, 400))}”</p>`).join("")}`;
 }
 function boardsHTML() { const b = state.boards || []; return b.length ? `<h3 style="margin:18px 0 6px">Working with my teacher (shared board)</h3>` + b.map((x) => `<div style="page-break-inside:avoid;margin:0 0 14px"><p style="margin:4px 0" class="small">${new Date(x.at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</p><img src="${x.img}" alt="Shared board" style="width:100%;max-width:640px;border:1px solid #ccc"></div>`).join("") : ""; }
+// the teacher's comments, listed in words at the top of the hand-in, so the feedback can't be missed
+function fbSummaryHTML() {
+  const ks = Object.keys(state.npFb || {}).filter((k) => NP.hasFb(k)); if (!ks.length) return "";
+  return `<h3 style="margin:18px 0 6px;color:#1E6B34">Feedback from my teacher (${ks.length} question${ks.length === 1 ? "" : "s"})</h3>` + ks.map((k) => { const f = state.npFb[k], w = f.w || [];
+    const marks = w.filter((x) => x.k).map((x) => x.s).join(" "), words = w.filter((x) => !x.k).map((x) => x.s);
+    return `<div style="page-break-inside:avoid;margin:0 0 8px;padding:4px 10px;border-left:4px solid #1E8E3E;background:#F3FAF5"><b>${esc(QLABEL[k] || QLABEL[k.split("~")[0]] || k)}</b>${marks ? ` <span style="color:#1E8E3E;font-weight:800">${esc(marks)}</span>` : ""}${words.length ? words.map((t) => `<div style="color:#1E5E2E">${esc(t)}</div>`).join("") : `<div style="color:#1E5E2E">Marked in green on the page below.</div>`}</div>`; }).join("");
+}
 function padsHTML(plain) {
-  gather(); const keys = Object.keys(state.np || {}).filter((k) => NP.has(k)); if (!keys.length) return boardsHTML();
-  return `<h3 style="margin:18px 0 6px">Written working (${keys.length} notepad${keys.length === 1 ? "" : "s"})</h3>` + keys.map((k) => { const f = state.npFb && state.npFb[k];
+  gather(); const keys = Object.keys(state.np || {}).filter((k) => NP.has(k)); Object.keys(state.npFb || {}).forEach((k) => { if (NP.hasFb(k) && !keys.includes(k)) keys.push(k); });
+  if (!keys.length) return boardsHTML();
+  return fbSummaryHTML() + `<h3 style="margin:18px 0 6px">Written working (${keys.length} notepad${keys.length === 1 ? "" : "s"})</h3>` + keys.map((k) => { const f = NP.hasFb(k);
     return `<div style="page-break-inside:avoid;margin:0 0 14px"><p style="margin:4px 0"><b>${esc(QLABEL[k] || QLABEL[k.split("~")[0]] || k)}</b>${f ? ` · <span style="color:#1E8E3E">marked by the teacher (in green on the page)</span>` : ""}</p>${plain ? goneNote(state.np[k]) : ""}<img src="${NP.image(k, plain ? 0.5 : 0.6, "image/jpeg", !!plain)}" alt="Notepad" style="width:${plain ? "15cm" : "100%"};max-width:640px;border:1px solid #ccc"></div>`; }).join("") + boardsHTML();
 }
 // a plain page for the PDF in the teacher's Drive (Google's converter ignores scripts and most styling)
@@ -6379,6 +6435,12 @@ function drawThumb(items, lines, size = 260) {
 
 // the teacher writes on a student's notepad in green. Everything shows on the student's screen as it is written;
 // "Finished" tells the student it's done and closes the alert for that question.
+// a permanent copy of a marked page (the student's work with the teacher's green marking) for the hand-ins folder in Drive
+function sendMarked(s, k, label, d, fb, h) {
+  if (!((fb.s || []).length || (fb.w || []).length)) return;
+  try { const c = npCanvas(Object.assign({}, d, { h }), fb, 800, true, true), words = (fb.w || []).filter((x) => !x.k).map((x) => x.s), marks = (fb.w || []).filter((x) => x.k).map((x) => x.s).join(" ");
+    livePost({ t: "marked", id: s.cls + "|" + s.name, name: s.name, cls: s.cls, q: k, label: label || QLABEL[k] || k, marks, words, img: c.toDataURL("image/jpeg", 0.82) }).catch(() => {}); } catch (e) { /* the student's own hand-in still has it */ }
+}
 function npTeacherOne(s, k, o = {}) {
   const id = s.cls + "|" + s.name, fb = { s: (o.fb && o.fb.s) || [], w: (o.fb && o.fb.w) || [] };
   let d = o.pad && o.pad.data ? JSON.parse(o.pad.data) : { s: [], t: "", h: 1000 }, lastData = o.pad ? o.pad.data : "", extra = 0;
@@ -6455,7 +6517,7 @@ function npTeacherOne(s, k, o = {}) {
   }
   const shut = async () => { alive = false; clearTimeout(pushT); ov.remove(); if (dirty) await push(false); try { await liveGet({ t: "watch", id, q: k, stop: 1 }); } catch (e) { /* it runs out by itself */ } if (o.onClose) o.onClose(); };
   ov.querySelector("[data-x]").onclick = shut;
-  ov.querySelector("[data-fin]").onclick = async () => { const t = host.querySelector(".np-tin"); if (t) t.blur(); status("Finishing…"); if (await push(true)) { alive = false; ov.remove(); if (o.onFinish) o.onFinish(); if (o.onClose) o.onClose(); } };
+  ov.querySelector("[data-fin]").onclick = async () => { const t = host.querySelector(".np-tin"); if (t) t.blur(); status("Finishing…"); if (await push(true)) { alive = false; ov.remove(); sendMarked(s, k, o.label, d, fb, H()); if (o.onFinish) o.onFinish(); if (o.onClose) o.onClose(); } };
   ov.addEventListener("keydown", (e) => { if (e.key === "Escape" && !e.target.closest(".np-tin")) shut(); });
   requestAnimationFrame(() => { draw(); follow(); });
   if (o.onOpen) o.onOpen();
