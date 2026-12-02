@@ -5591,13 +5591,23 @@ function handinSection() {
   d.querySelector("[data-send]").onclick = (e) => { if (!(nm.value.trim() && cl.value.trim())) { e.preventDefault(); nm.focus(); } else { state.sent = Date.now(); save(); } };
   const msg = (t) => { d.querySelector("[data-msg]").textContent = t; };
   if (LIVE.url) { const b = d.querySelector("[data-pdf]"); b.textContent = "Hand in and save as PDF"; b.classList.add("primary"); }
+  async function codeStillGood() { // the teacher may have given this student a new book code since they joined
+    try { const j = await (await fetch(`${LIVE.url}?` + new URLSearchParams({ t: "check", cls: state.cls, name: state.name, code: state.code || "" }))).json(); return !!j.ok; } catch (e) { return true; } }
+  function askNewCode(d, then) {
+    const m = d.querySelector("[data-msg]");
+    m.innerHTML = `<div class="lvb-new">Your teacher has given you a new book code. Type it here to hand in: <input type="password" data-nc autocomplete="off" placeholder="New book code"> <button type="button" data-ncgo>Hand in</button> <span data-ncerr style="color:#B0362A"></span></div>`;
+    const inp = m.querySelector("[data-nc]"), go = async () => { const code = inp.value.trim().toLowerCase(); if (!code) return;
+      const was = state.code; state.code = code; if (await codeStillGood()) { save(); m.innerHTML = ""; then(); } else { state.code = was; m.querySelector("[data-ncerr]").textContent = "That code doesn't match. Ask your teacher."; } };
+    m.querySelector("[data-ncgo]").onclick = go; inp.onkeydown = (e) => { if (e.key === "Enter") go(); }; inp.focus();
+  }
   d.querySelector("[data-pdf]").onclick = async () => {
     if (!nm.value.trim()) { msg("Type your name first."); nm.focus(); return; } render();
     if (LIVE.url) {
       if (!cl.value.trim()) { msg("Type your class first."); cl.focus(); return; }
       const b = d.querySelector("[data-pdf]"); b.disabled = true; msg("Handing in…");
       try {
-        if (hasLists() && !state.verified) { msg("Join the lesson at the top of the page first: choose your class and name and type your book code."); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+        if (hasLists() && !state.verified) { b.disabled = false; msg("Join the lesson at the top of the page first: choose your class and name and type your book code."); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+        if (hasLists() && !(await codeStillGood())) { b.disabled = false; askNewCode(d, () => d.querySelector("[data-pdf]").click()); return; }
         const j = await liveHandin(nm.value.trim(), cl.value.trim(), d.querySelector("[data-score] b").textContent);
         state.sent = Date.now(); save(); b.disabled = false;
         d.querySelector("[data-msg]").innerHTML = `✓ Handed in. Your teacher has it. <a href="${esc(j.url)}" target="_blank" rel="noopener">Open your PDF</a> to save or print your own copy.`;
@@ -5813,7 +5823,7 @@ const NP = (() => {
     });
     cv.addEventListener("pointermove", (e) => {
       if (erasing) { const [x, y] = pos(e); eraseAt(x, y); return; }
-      if (!cur) return; const [x, y] = pos(e), n = cur.p.length; if ((cur.p[n - 2] - x) ** 2 + (cur.p[n - 1] - y) ** 2 > 2) { cur.p.push(x, y); render(); }
+      if (!cur) return; const [x, y] = pos(e), n = cur.p.length; if ((cur.p[n - 2] - x) ** 2 + (cur.p[n - 1] - y) ** 2 > 2) { cur.p.push(x, y); paint(ctx, { s: [{ c: cur.c, w: cur.w, p: cur.p.slice(-4) }] }, (window.devicePixelRatio || 1) * u); }
     });
     const end = () => { if (erasing) { erasing = false; persist(); return; } if (!cur) return; d.s.push(cur); cur = null; render(); persist(); };
     cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
@@ -5901,7 +5911,7 @@ const NP = (() => {
     while (watching[k] > Date.now()) {
       try { const r = await fetch(`${LIVE.url}?t=fbget&lesson=${encodeURIComponent(L.id)}&id=${encodeURIComponent(String(state.cls).toUpperCase() + "|" + state.name)}&q=${encodeURIComponent(k)}`), j = await r.json();
         if (j && j.ok) { if (j.fb) got(k, j.fb); if (j.until) watching[k] = Math.max(+j.until + (j.now ? Date.now() - j.now : 0), Date.now() - 1); } } catch (e) { /* keep trying */ }
-      await new Promise((res) => setTimeout(res, 2000));
+      await new Promise((res) => setTimeout(res, 1000));
     }
     polling[k] = false;
   }
@@ -6128,13 +6138,13 @@ const BOARD = (() => {
           else if (r && r.error === "big") status(T ? "This board is full. Clear some writing to keep sending." : "Your board is full. Rub out or clear some writing.", "#D93A3A");
           else if (r && r.error === "ended") status("This board has ended.", "#8A93A8");
           else throw new Error("no"); }
-        catch (e) { status("Can't reach the live server. Trying again…", "#D93A3A"); pushT[n] = setTimeout(() => push(n), 2000); } }, 300);
+        catch (e) { status("Can't reach the live server. Trying again…", "#D93A3A"); pushT[n] = setTimeout(() => push(n), 2000); } }, 120);
     }
     ink.addEventListener("pointerdown", (e) => { if (tool === "move") return; e.preventDefault(); ink.setPointerCapture(e.pointerId); snap(); const [x, y] = pos(e);
       if (tool === "rub") { cur = { rub: true }; const o = eraseIn(lay(myLayer()), x, y, size * 3 + 14); if (o) { S.L[myLayer()] = o; inkDraw(); } return; }
-      cur = { c: pen, w: size, p: [x, y] }; inkDraw(); });
-    ink.addEventListener("pointermove", (e) => { if (!cur) return; const [x, y] = pos(e); if (cur.rub) { const o = eraseIn(lay(myLayer()), x, y, size * 3 + 14); if (o) { S.L[myLayer()] = o; inkDraw(); } return; } const n = cur.p.length; if ((cur.p[n - 2] - x) ** 2 + (cur.p[n - 1] - y) ** 2 > 4) { cur.p.push(x, y); inkDraw(); } });
-    const up = () => { if (!cur) return; if (!cur.rub && cur.p.length >= 2) lay(myLayer()).push(cur); cur = null; inkDraw(); push(myLayer()); };
+      cur = { c: pen, w: size, p: [x, y] }; strokes(ink.getContext("2d"), [cur], k); });
+    ink.addEventListener("pointermove", (e) => { if (!cur) return; const [x, y] = pos(e); if (cur.rub) { const o = eraseIn(lay(myLayer()), x, y, size * 3 + 14); if (o) { S.L[myLayer()] = o; inkDraw(); } return; } const n = cur.p.length; if ((cur.p[n - 2] - x) ** 2 + (cur.p[n - 1] - y) ** 2 > 4) { cur.p.push(x, y); strokes(ink.getContext("2d"), [{ c: cur.c, w: cur.w, p: cur.p.slice(-4) }], k); } });
+    const up = () => { if (!cur) return; const was = cur; cur = null; if (!was.rub && was.p.length >= 2) lay(myLayer()).push(was); push(myLayer()); }; // the line is already on the screen: no need to redraw the board
     ink.addEventListener("pointerup", up); ink.addEventListener("pointercancel", up);
     // teacher: move, resize and delete objects
     function bindObjs() {
@@ -6296,7 +6306,7 @@ const BOARD = (() => {
             if (!j.on) { if (!T) { shut(); opts.onEnd && opts.onEnd(); break; } status("This board has ended.", "#8A93A8"); }
             else {
               if (j.me && j.me !== me) { const o2 = "s:" + me, n2 = "s:" + j.me; if (S.L[o2]) { S.L[n2] = S.L[o2]; delete S.L[o2]; if (wrote.has(o2)) wrote.add(n2); } me = j.me; }
-              every = T ? (j.n > 15 ? 2000 : 1500) : (j.n > 8 ? 2500 : 1500);
+              every = T ? (j.n > 15 ? 2000 : j.n > 6 ? 1500 : 1000) : (j.n > 8 ? 2000 : 1000);
               let redraw = false, refit = false;
               let again = false; if (j.mode && j.mode !== mode && !T) { mode = j.mode; head(); redraw = true; again = true; } // a new mode can show older writing: fetch everything once more
               if (T && j.mem) { const was = members.map((m) => m.id + (m.here === false ? "-" : "")).join(","); members = j.mem.map((m) => Object.assign({}, members.find((x) => x.id === m.id) || {}, m)); if (members.map((m) => m.id + (m.here === false ? "-" : "")).join(",") !== was) { if (view && !members.find((m) => m.id === view)) view = ""; head(); side(); banner(); } }
@@ -6788,8 +6798,21 @@ const BOOKS = (() => {
     const o = overlay("Book codes", "Each student uses their code to open their own book.", `<button type="button" data-back>← Bookshelf</button><button type="button" class="gold" data-print>🖨 Print slips</button>`);
     o.tools.querySelector("[data-back]").onclick = () => shelf();
     const by = {}; roster.forEach((r) => (by[r.cls] = by[r.cls] || []).push(r));
-    const html = Object.keys(by).sort().map((c) => `<h3 style="margin:18px 0 8px">${E(c)}</h3><table><tr><th>Name</th><th>Book code</th></tr>${by[c].sort((a, b) => a.name.localeCompare(b.name)).map((r) => `<tr><td>${E(r.name)}</td><td><code>${E(r.code)}</code></td></tr>`).join("")}</table>`).join("");
-    o.body.innerHTML = `<div class="bk-msg bk-codes" style="max-width:640px"><h2>Book codes</h2><p style="margin:0;color:#5B6E73">Print the slips, cut them up and have students stick theirs in the back of their exercise book.</p>${html || "<p>No class lists yet.</p>"}</div>`;
+    const html = Object.keys(by).sort().map((c) => `<h3 style="margin:18px 0 8px">${E(c)}</h3><table><tr><th>Name</th><th>Book code</th><th></th></tr>${by[c].sort((a, b) => a.name.localeCompare(b.name)).map((r) => `<tr data-row="${E(r.cls)}|${E(r.name)}"><td>${E(r.name)}</td><td><code>${E(r.code)}</code></td><td style="text-align:right"><button type="button" class="bk-alt" style="padding:4px 10px;font-size:13px" data-chg>Change</button></td></tr>`).join("")}</table>`).join("");
+    o.body.innerHTML = `<div class="bk-msg bk-codes" style="max-width:640px"><h2>Book codes</h2><p style="margin:0;color:#5B6E73">Print the slips, cut them up and have students stick theirs in the back of their exercise book. If a student forgets their code or someone else finds it out, press Change to give them a new one: the old code stops working straight away.</p>${html || "<p>No class lists yet.</p>"}</div>`;
+    // change one student's code: type one, or have one made up
+    o.body.querySelectorAll("[data-chg]").forEach((btn) => (btn.onclick = () => {
+      const tr = btn.closest("tr"), [cls, name] = tr.dataset.row.split("|"), cell = tr.children[1], was = cell.innerHTML;
+      cell.innerHTML = `<input data-nc placeholder="Type a code, or leave blank" style="width:190px;padding:5px 8px;border:1px solid #C9D3D6;border-radius:6px;font:inherit"> <button type="button" class="bk-go" style="margin:0;padding:5px 10px;font-size:13px" data-ok>Save</button> <button type="button" class="bk-alt" style="padding:5px 10px;font-size:13px" data-no>Cancel</button><div data-e style="color:#B0362A;font-size:13px"></div>`;
+      btn.hidden = true; const inp = cell.querySelector("[data-nc]"); inp.focus();
+      cell.querySelector("[data-no]").onclick = () => { cell.innerHTML = was; btn.hidden = false; };
+      const save = async () => { const code = inp.value.trim().toLowerCase(), e = cell.querySelector("[data-e]");
+        if (code && !/^[a-z0-9-]{4,20}$/.test(code)) { e.textContent = "Use 4 to 20 letters, numbers or dashes."; return; }
+        e.textContent = "Saving…";
+        try { const j = await post({ t: "setcode", key: tkey(), cls, name, code }); if (!j.ok) { e.textContent = j.error === "taken" ? "Another student has that code. Try a different one." : "Couldn't save that code."; return; } codes(j.rows); }
+        catch (err) { e.textContent = "Couldn't reach the book store. Try again."; } };
+      cell.querySelector("[data-ok]").onclick = save; inp.onkeydown = (ev) => { if (ev.key === "Enter") save(); };
+    }));
     o.tools.querySelector("[data-print]").onclick = () => printDoc(`<h2 style="font-family:Arial">Book codes</h2>${Object.keys(by).sort().map((c) => by[c].sort((a, b) => a.name.localeCompare(b.name)).map((r) => `<div style="display:inline-block;width:46%;margin:0 2% 10px 0;padding:10px 12px;border:1px dashed #999;font-family:Arial;page-break-inside:avoid"><div style="font-size:11pt">${E(r.name)} · ${E(c)}</div><div style="font-size:9pt;color:#555">My maths book code</div><div style="font:bold 18pt monospace">${E(r.code)}</div></div>`).join("")).join("")}`, "Book codes");
   }
 
@@ -7016,7 +7039,7 @@ function npTeacherOne(s, k, o = {}) {
     <div class="np-scroll"><div class="np-gone" data-gone hidden></div><div class="np-thelp">Everything you write appears on ${esc(s.name)}'s screen as you write it. Press <b>✅ Finished</b> when you're done: it closes the alert for this question. Use <b>✋ Scroll</b> to move up and down with a finger.</div><div data-pg style="position:relative;max-width:860px;margin:0 auto"></div><button type="button" class="np-more" data-more>＋ More paper</button></div></div>`;
   document.body.appendChild(ov);
   const host = ov.querySelector("[data-pg]"), st = ov.querySelector("[data-st]"), scroller = ov.querySelector(".np-scroll");
-  let cv, tool = "pen", cur = null, hist = [], tcol = TPENS[1], alive = true, pushT = null, dirty = false, busy = false, hideGone = false;
+  let cv, tool = "pen", cur = null, hist = [], tcol = TPENS[1], alive = true, pushT = null, dirty = false, busy = false, hideGone = false, shownH = 0;
   const goneBox = ov.querySelector("[data-gone]");
   function goneInfo() { // what the student has rubbed out, undone or cleared: shown faded on the page, typing listed here
     const g = d.gone || []; goneBox.hidden = !g.length; if (!g.length) return;
@@ -7028,13 +7051,13 @@ function npTeacherOne(s, k, o = {}) {
   const status = (t, c) => { st.textContent = t; st.style.color = c || ""; };
   const snap = () => hist.push(JSON.stringify(fb));
   async function push(final) { // send the teacher's layer; the student sees it within a couple of seconds
-    clearTimeout(pushT); dirty = false; busy = true;
+    clearTimeout(pushT); pushT = null; dirty = false; busy = true;
     try { const j = await livePost({ t: "fb", id, q: k, fb, label: o.label || "", final: final ? 1 : 0 }); if (!j.ok) throw new Error(j.error); status(final ? "✓ Finished" : "● Live on their screen", "#1F9D55"); return true; }
     catch (e) { status("Couldn't reach the live server. Trying again…", "#D93A3A"); dirty = true; pushT = setTimeout(() => push(false), 3000); return false; }
-    finally { busy = false; }
+    finally { busy = false; if (dirty && alive && !pushT) push(false); }
   }
-  const changed = () => { dirty = true; status("Sending…", "#B8860B"); clearTimeout(pushT); pushT = setTimeout(() => push(false), 500); };
-  const draw = () => { const w = host.clientWidth; host.querySelectorAll("canvas").forEach((c) => c.remove()); cv = npCanvas(Object.assign({}, d, { h: H() }), fb, w, false, hideGone); goneInfo(); cv.style.touchAction = tool === "scroll" ? "pan-y" : "none"; cv.style.cursor = tool === "type" ? "text" : tool === "scroll" ? "grab" : "crosshair"; host.prepend(cv); bind(); };
+  const changed = () => { dirty = true; status("Sending…", "#B8860B"); clearTimeout(pushT); pushT = setTimeout(function go() { if (busy) { pushT = setTimeout(go, 120); return; } push(false); }, 150); };
+  const draw = () => { const w = host.clientWidth; host.querySelectorAll("canvas").forEach((c) => c.remove()); shownH = H(); cv = npCanvas(Object.assign({}, d, { h: shownH }), fb, w, false, hideGone); goneInfo(); cv.style.touchAction = tool === "scroll" ? "pan-y" : "none"; cv.style.cursor = tool === "type" ? "text" : tool === "scroll" ? "grab" : "crosshair"; host.prepend(cv); bind(); };
   const pos = (e) => { const r = cv.getBoundingClientRect(); return [Math.round(((e.clientX - r.left) / r.width) * NP.W), Math.round(((e.clientY - r.top) / r.height) * H())]; };
   const STAMP = { ok: "✓", half: "½", no: "✗" };
   function words(x, y) { // a box on the page to write a comment in; Enter or tapping away puts it on the page
@@ -7053,7 +7076,9 @@ function npTeacherOne(s, k, o = {}) {
       if (STAMP[tool]) { snap(); fb.w.push({ x: x - 14, y: y + 16, s: STAMP[tool], c: tcol, z: 46, k: 1 }); changed(); return draw(); }
       cv.setPointerCapture(e.pointerId); snap(); if (tool === "rub") { rub(x, y); cur = { rub: 1 }; return; } cur = { c: tcol, w: 3, p: [x, y] }; };
     cv.onpointermove = (e) => { if (!cur) return; const [x, y] = pos(e); if (cur.rub) return rub(x, y); cur.p.push(x, y); const ctx = cv.getContext("2d"), k2 = cv.width / NP.W; NP.paint(ctx, { s: [{ c: cur.c, w: cur.w, p: cur.p.slice(-4) }] }, k2); };
-    cv.onpointerup = cv.onpointercancel = () => { if (cur && !cur.rub && cur.p.length > 1) { fb.s.push(cur); changed(); } cur = null; draw(); };
+    cv.onpointerup = cv.onpointercancel = () => { const c = cur; cur = null; if (!c) return; if (c.rub) return draw();
+      if (c.p.length > 1) { fb.s.push(c); changed(); if (c.p.length === 2) NP.paint(cv.getContext("2d"), { s: [c] }, cv.width / NP.W); }
+      if (H() > shownH + 1) { const top = scroller.scrollTop; draw(); scroller.scrollTop = top; } }; // only rebuild when the page has to grow
   }
   function rub(x, y) { // rubs out the teacher's own marks only; the student's work can't be touched
     const n = fb.s.length + fb.w.length;

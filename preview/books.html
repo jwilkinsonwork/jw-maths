@@ -144,8 +144,21 @@ const BOOKS = (() => {
     const o = overlay("Book codes", "Each student uses their code to open their own book.", `<button type="button" data-back>← Bookshelf</button><button type="button" class="gold" data-print>🖨 Print slips</button>`);
     o.tools.querySelector("[data-back]").onclick = () => shelf();
     const by = {}; roster.forEach((r) => (by[r.cls] = by[r.cls] || []).push(r));
-    const html = Object.keys(by).sort().map((c) => `<h3 style="margin:18px 0 8px">${E(c)}</h3><table><tr><th>Name</th><th>Book code</th></tr>${by[c].sort((a, b) => a.name.localeCompare(b.name)).map((r) => `<tr><td>${E(r.name)}</td><td><code>${E(r.code)}</code></td></tr>`).join("")}</table>`).join("");
-    o.body.innerHTML = `<div class="bk-msg bk-codes" style="max-width:640px"><h2>Book codes</h2><p style="margin:0;color:#5B6E73">Print the slips, cut them up and have students stick theirs in the back of their exercise book.</p>${html || "<p>No class lists yet.</p>"}</div>`;
+    const html = Object.keys(by).sort().map((c) => `<h3 style="margin:18px 0 8px">${E(c)}</h3><table><tr><th>Name</th><th>Book code</th><th></th></tr>${by[c].sort((a, b) => a.name.localeCompare(b.name)).map((r) => `<tr data-row="${E(r.cls)}|${E(r.name)}"><td>${E(r.name)}</td><td><code>${E(r.code)}</code></td><td style="text-align:right"><button type="button" class="bk-alt" style="padding:4px 10px;font-size:13px" data-chg>Change</button></td></tr>`).join("")}</table>`).join("");
+    o.body.innerHTML = `<div class="bk-msg bk-codes" style="max-width:640px"><h2>Book codes</h2><p style="margin:0;color:#5B6E73">Print the slips, cut them up and have students stick theirs in the back of their exercise book. If a student forgets their code or someone else finds it out, press Change to give them a new one: the old code stops working straight away.</p>${html || "<p>No class lists yet.</p>"}</div>`;
+    // change one student's code: type one, or have one made up
+    o.body.querySelectorAll("[data-chg]").forEach((btn) => (btn.onclick = () => {
+      const tr = btn.closest("tr"), [cls, name] = tr.dataset.row.split("|"), cell = tr.children[1], was = cell.innerHTML;
+      cell.innerHTML = `<input data-nc placeholder="Type a code, or leave blank" style="width:190px;padding:5px 8px;border:1px solid #C9D3D6;border-radius:6px;font:inherit"> <button type="button" class="bk-go" style="margin:0;padding:5px 10px;font-size:13px" data-ok>Save</button> <button type="button" class="bk-alt" style="padding:5px 10px;font-size:13px" data-no>Cancel</button><div data-e style="color:#B0362A;font-size:13px"></div>`;
+      btn.hidden = true; const inp = cell.querySelector("[data-nc]"); inp.focus();
+      cell.querySelector("[data-no]").onclick = () => { cell.innerHTML = was; btn.hidden = false; };
+      const save = async () => { const code = inp.value.trim().toLowerCase(), e = cell.querySelector("[data-e]");
+        if (code && !/^[a-z0-9-]{4,20}$/.test(code)) { e.textContent = "Use 4 to 20 letters, numbers or dashes."; return; }
+        e.textContent = "Saving…";
+        try { const j = await post({ t: "setcode", key: tkey(), cls, name, code }); if (!j.ok) { e.textContent = j.error === "taken" ? "Another student has that code. Try a different one." : "Couldn't save that code."; return; } codes(j.rows); }
+        catch (err) { e.textContent = "Couldn't reach the book store. Try again."; } };
+      cell.querySelector("[data-ok]").onclick = save; inp.onkeydown = (ev) => { if (ev.key === "Enter") save(); };
+    }));
     o.tools.querySelector("[data-print]").onclick = () => printDoc(`<h2 style="font-family:Arial">Book codes</h2>${Object.keys(by).sort().map((c) => by[c].sort((a, b) => a.name.localeCompare(b.name)).map((r) => `<div style="display:inline-block;width:46%;margin:0 2% 10px 0;padding:10px 12px;border:1px dashed #999;font-family:Arial;page-break-inside:avoid"><div style="font-size:11pt">${E(r.name)} · ${E(c)}</div><div style="font-size:9pt;color:#555">My maths book code</div><div style="font:bold 18pt monospace">${E(r.code)}</div></div>`).join("")).join("")}`, "Book codes");
   }
 
