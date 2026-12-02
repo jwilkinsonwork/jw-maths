@@ -2460,7 +2460,7 @@ function openPrint() {
     if (b.classList.contains("pr-go")) {
       if (!inEmbed()) { try { window.print(); } catch (err) { /* printing blocked here */ } }
       else if (!printCopy(`<div class="pr-wrap" style="position:static;display:block"><div class="pr-page">${page.innerHTML}</div></div>`, document.title, "printing"))
-        alert("Printing is blocked here. Open the lesson in its own tab and press Ctrl + P.");
+        uiNote("Printing is blocked here. Open the lesson in its own tab and press Ctrl + P.");
     }
     if (b.classList.contains("pr-x")) { w.remove(); document.body.classList.remove("printing"); }
   });
@@ -5147,11 +5147,33 @@ document.addEventListener("click", (e) => {
 // ---------- shared board: the teacher interrupts one student; both write on the same board at once ----------
 // Logical board is 1600 × 1000. The teacher owns the paper and the objects (grids, dot paper, tables);
 // each person owns their own writing (the teacher's layer "t", the student's layer "s").
+// In-page "Are you sure?" box and notices. Browser pop-ups (confirm, alert) are blocked inside
+// Google Sites embeds and silently answer "no", so the lesson never relies on them.
+function uiAsk(msg, yes = "Yes", no = "Cancel") {
+  return new Promise((res) => {
+    const d = document.createElement("div"); d.className = "ui-ask"; d.setAttribute("role", "alertdialog"); d.setAttribute("aria-modal", "true");
+    d.innerHTML = `<div class="ui-ask-box"><p>${esc(msg)}</p><div class="ui-ask-b">${no ? `<button type="button" data-n>${esc(no)}</button>` : ""}<button type="button" data-y class="y">${esc(yes)}</button></div></div>`;
+    const k = (e) => { if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); done(false); } };
+    const done = (v) => { d.remove(); removeEventListener("keydown", k, true); res(v); };
+    d.querySelector("[data-y]").onclick = () => done(true);
+    if (no) d.querySelector("[data-n]").onclick = () => done(false);
+    d.onclick = (e) => { if (e.target === d) done(false); };
+    addEventListener("keydown", k, true);
+    document.body.appendChild(d); d.querySelector("[data-y]").focus();
+  });
+}
+const uiNote = (msg) => uiAsk(msg, "OK", "");
 const BOARD = (() => {
   const BW = 1600, BH = 1000, G = 40;
   const PAPERS = [["plain", "Plain"], ["lined", "Lined"], ["squared", "Squared"], ["dots", "Square dots"], ["iso", "Isometric dots"]];
   const TPEN = ["#0B5D2A", "#1E8E3E", "#7CC242", "#111111", "#1565C0", "#C62828"], SPEN = ["#1D2C7A", "#111111", "#1565C0", "#7A2BB5", "#B0186E", "#B05A00"];
   const css = document.createElement("style"); css.textContent = `
+.ui-ask { position: fixed; inset: 0; z-index: 10050; background: rgba(20,24,44,.5); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.ui-ask-box { background: #fff; border: 2px solid var(--ink); border-radius: 14px; padding: 20px 22px 16px; width: min(460px, 100%); box-shadow: 0 12px 36px rgba(0,0,0,.3); }
+.ui-ask-box p { margin: 0 0 16px; font: 700 18px/1.4 var(--body); color: var(--ink); }
+.ui-ask-b { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+.ui-ask-b button { font: 800 15px var(--body); padding: 8px 16px; border: 2px solid var(--ink); border-radius: 10px; background: #fff; color: var(--ink); cursor: pointer; }
+.ui-ask-b button.y { background: var(--ink); color: #fff; }
 .sb-ov { position: fixed; inset: 0; z-index: 9800; background: rgba(20,24,44,.55); display: flex; align-items: center; justify-content: center; padding: 10px; }
 .sb-win { width: 100%; height: 100%; max-width: 1500px; background: #fff; border-radius: 14px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,.35); position: relative; }
 .sb-head { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 2px solid var(--ink); flex-wrap: wrap; }
@@ -5286,7 +5308,7 @@ const BOARD = (() => {
     const nameOf = (id) => { const m = members.find((x) => x.id === id); return m ? m.name : String(id).split("|")[1] || id; };
     const first = (id) => esc(nameOf(id).split(" ")[0]);
     const ov = document.createElement("div"); ov.className = "sb-ov";
-    ov.innerHTML = `<div class="sb-win" role="dialog" aria-label="Shared board"><div class="sb-head"><b data-title>${esc(title)}</b><span class="st" data-st>Connecting…</span><span data-hc></span>${T ? `<button type="button" data-min title="Hide the board and go back to the Live class. It stays open on the students' screens.">— Hide</button><button type="button" data-end>✕ End for everyone</button>` : `<button type="button" data-hide>✕ Close</button>`}</div>
+    ov.innerHTML = `<div class="sb-win" role="dialog" aria-label="Shared board"><div class="sb-head"><b data-title>${esc(title)}</b><span class="st" data-st>Connecting…</span><span data-hc></span>${T ? `<button type="button" data-min title="Hide the board and go back to the Live class. It stays open on the students' screens.">— Hide</button><button type="button" data-end>✕ Close for everyone</button>` : `<button type="button" data-hide>✕ Close</button>`}</div>
       <div class="sb-tools"><button type="button" data-t="pen" class="on">✏️ Pen</button><button type="button" data-t="rub">🧽 Rubber</button>${T ? `<button type="button" data-t="move">✋ Move / resize</button>` : ""}<button type="button" data-u>↶ Undo</button><button type="button" data-clr>🗑 Clear my writing</button>
         <span class="sep"></span><span data-sw></span>${T ? `<span class="sep"></span><button type="button" data-add="grid">➕ Coordinate grid</button><button type="button" data-add="sq">➕ Square dots</button><button type="button" data-add="iso">➕ Isometric dots</button><button type="button" data-add="table">➕ Table</button>` : ""}<span class="sep"></span><button type="button" data-set>⚙ Settings</button></div>
       <div class="sb-view" data-view></div>
@@ -5416,7 +5438,7 @@ const BOARD = (() => {
     q("[data-set]").onclick = settings;
     ov.querySelectorAll("[data-add]").forEach((b) => (b.onclick = () => (b.dataset.add === "table" ? tableAsk() : b.dataset.add === "grid" ? gridAsk() : add(b.dataset.add))));
     const shut = () => { alive = false; ov.remove(); removeEventListener("resize", fit); removeEventListener("keydown", keys); };
-    if (T) { q("[data-end]").onclick = () => { if (members.length > 1 && !confirm(`End the board for all ${members.length} students?`)) return; shut(); opts.onEnd && opts.onEnd(); };
+    if (T) { q("[data-end]").onclick = async () => { if (members.length > 1 && !(await uiAsk(`Close the board for all ${members.length} students? It closes on their screens too.`, "Close the board"))) return; shut(); opts.onEnd && opts.onEnd(); };
       q("[data-min]").onclick = () => { ov.style.display = "none"; opts.onMin && opts.onMin(); }; }
     else q("[data-hide]").onclick = () => { ov.style.display = "none"; opts.onHide && opts.onHide(); };
 
@@ -5429,7 +5451,7 @@ const BOARD = (() => {
       q("[data-hc]").querySelectorAll("[data-mode]").forEach((b) => (b.onclick = async () => { if (b.dataset.mode === mode) return; const was = mode; mode = b.dataset.mode; head(); banner(); drawAll(); members.forEach((m) => dirty.add(m.id)); tiles();
         try { const r = await opts.ctl.setMode(mode); if (!r || !r.ok) throw new Error("no"); } catch (e) { mode = was; head(); banner(); drawAll(); status("Couldn't change it. Try again.", "#D93A3A"); } }));
       q("[data-addst]").onclick = async () => { const got = await opts.ctl.add(members.map((m) => m.id)); if (got && got.length) { got.forEach((m) => { if (!members.find((x) => x.id === m.id)) members.push(m); }); if (members.length > 1 && view && target === "t") target = "p:" + view; head(); side(); banner(); status(liveMsg(), "#1F9D55"); } };
-      q(".sb-side").hidden = !many; q("[data-end]").textContent = many ? "✕ End for everyone" : "✕ End for both of us"; requestAnimationFrame(fit);
+      q(".sb-side").hidden = !many; q("[data-end]").textContent = many ? "✕ Close for everyone" : "✕ Close for both of us"; requestAnimationFrame(fit);
     }
     function setView(id) {
       view = id || ""; target = view && members.length > 1 ? "p:" + view : "t"; if (tool === "rub" && !view) setTool("pen");
@@ -5445,7 +5467,7 @@ const BOARD = (() => {
         const step = (d) => { const j = (i + d + members.length) % members.length; setView(members[j].id); };
         v.querySelector("[data-prev]").onclick = () => step(-1); v.querySelector("[data-next]").onclick = () => step(1);
         v.querySelector("[data-back]").onclick = () => setView("");
-        v.querySelector("[data-wipe]").onclick = async () => { const id = view; if (!confirm(`Clear everything ${nameOf(id)} has written on the board?`)) return; S.L["s:" + id] = []; touch("s:" + id); inkDraw(); tiles(); try { await opts.ctl.wipe(id); } catch (e) { status("Couldn't clear it. Try again.", "#D93A3A"); } }; }
+        v.querySelector("[data-wipe]").onclick = async () => { const id = view; if (!(await uiAsk(`Clear everything ${nameOf(id)} has written on the board?`, "Clear it"))) return; S.L["s:" + id] = []; touch("s:" + id); inkDraw(); tiles(); try { await opts.ctl.wipe(id); } catch (e) { status("Couldn't clear it. Try again.", "#D93A3A"); } }; }
       const ab = v.querySelector("[data-allb]"); if (ab) ab.onclick = seeAll;
     }
     // live thumbnails of every student's board
@@ -5458,7 +5480,7 @@ const BOARD = (() => {
     const tileHTML = (m, big) => `<div class="sb-tile${m.id === view ? " on" : ""}" data-id="${esc(m.id)}" role="button" tabindex="0" title="Look at ${esc(m.name)}'s board"><canvas width="${big ? 480 : 320}" height="${big ? 300 : 200}"></canvas><div class="nm"><b>${esc(m.name)}</b>${m.here === false ? `<span class="gone">closed it</span>` : `<span class="ws"></span>`}${big ? "" : `<button type="button" class="rm" data-rm title="Take ${esc(m.name)} off the board">✕</button>`}</div></div>`;
     function bindTiles(root, after) {
       root.querySelectorAll(".sb-tile").forEach((t) => { const go = () => { setView(t.dataset.id); after && after(); }; t.onclick = (e) => { if (e.target.closest("[data-rm]")) return; go(); }; t.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
-        const rm = t.querySelector("[data-rm]"); if (rm) rm.onclick = async (e) => { e.stopPropagation(); const id = t.dataset.id; if (!confirm(`Take ${nameOf(id)} off the board? It closes on their screen.`)) return; try { const r = await opts.ctl.remove(id); if (!r || !r.ok) throw new Error("no"); members = members.filter((m) => m.id !== id); if (view === id) setView(""); head(); side(); banner(); } catch (er) { status("Couldn't take them off. Try again.", "#D93A3A"); } }; });
+        const rm = t.querySelector("[data-rm]"); if (rm) rm.onclick = async (e) => { e.stopPropagation(); const id = t.dataset.id; if (!(await uiAsk(`Take ${nameOf(id)} off the board? It closes on their screen.`, "Take them off"))) return; try { const r = await opts.ctl.remove(id); if (!r || !r.ok) throw new Error("no"); members = members.filter((m) => m.id !== id); if (view === id) setView(""); head(); side(); banner(); } catch (er) { status("Couldn't take them off. Try again.", "#D93A3A"); } }; });
     }
     function side() {
       const el = q(".sb-side"); if (!el) return;
@@ -5742,7 +5764,7 @@ function npTeacherDoc(s, data) { // every notepad, in question order, as one doc
     box.appendChild(npCanvas(d, fb, w, true)); box.querySelector("button").onclick = () => npTeacherOne(s, k, { label: p.label, pad: p, fb, q: (QTEXT[k] || QTEXT[k.split("~")[0]] || {}).q, onClose: () => { ov.remove(); npFetch(s.cls + "|" + s.name).then((j) => npTeacherDoc(s, j)); } });
     list.appendChild(box); });
   ov.querySelector("[data-x]").onclick = () => ov.remove();
-  ov.querySelector("[data-p]").onclick = () => { const html = `<h2>${esc(L.id)} · ${esc(s.name)} · ${esc(s.cls)}</h2>` + [...list.children].map((b) => { const c = b.querySelector("canvas"); return c ? `<div style="page-break-inside:avoid;margin-bottom:14px"><p><b>${esc(b.querySelector("b").textContent)}</b></p><img src="${c.toDataURL("image/jpeg", 0.85)}" style="width:100%"></div>` : ""; }).join(""); if (!printCopy(html, `${L.id} ${s.name}`, "")) alert("Printing is blocked here."); };
+  ov.querySelector("[data-p]").onclick = () => { const html = `<h2>${esc(L.id)} · ${esc(s.name)} · ${esc(s.cls)}</h2>` + [...list.children].map((b) => { const c = b.querySelector("canvas"); return c ? `<div style="page-break-inside:avoid;margin-bottom:14px"><p><b>${esc(b.querySelector("b").textContent)}</b></p><img src="${c.toDataURL("image/jpeg", 0.85)}" style="width:100%"></div>` : ""; }).join(""); if (!printCopy(html, `${L.id} ${s.name}`, "")) uiNote("Printing is blocked here. Open the lesson in its own tab and press Ctrl + P."); };
 }
 const TPENS = ["#0B5D2A", "#1E8E3E", "#34B05C", "#7CC242", "#00897B"]; // the teacher's greens: students' pens have none
 const liveKey = () => { try { return localStorage.getItem("jw-live-key") || ""; } catch (e) { return ""; } };
@@ -5870,11 +5892,11 @@ function teacherBoard(b, mode, members, title) {
   TB = { b, h }; try { localStorage.setItem(TBK(), b); } catch (e) { /* storage not available */ } boardBtns();
 }
 async function startBoard(list, mode) {
-  if (TB && TB.h && TB.h.alive) { if (!confirm(`You already have a shared board open with ${TB.h.count} student${TB.h.count === 1 ? "" : "s"}. End it and start this one?`)) return TB.h.show(); TB.h.close(); livePost({ t: "gb", op: "end", b: TB.b }).catch(() => {}); TB = null; }
+  if (TB && TB.h && TB.h.alive) { if (!(await uiAsk(`You already have a shared board open with ${TB.h.count} student${TB.h.count === 1 ? "" : "s"}. Close it and start this one?`, "Close it and start this one", "Keep the open board"))) return TB.h.show(); TB.h.close(); livePost({ t: "gb", op: "end", b: TB.b }).catch(() => {}); TB = null; }
   const b = "b" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   let j; try { j = await livePost({ t: "gb", op: "start", b, mode, ids: list.map((x) => x.id) }); } catch (e) { j = null; }
-  if (!j || !j.ok) return alert(j && j.error === "key" ? "Your teacher key wasn't right." : "Couldn't reach the live server. Check your key and try again.");
-  const mem = list.filter((x) => j.mem.includes(x.id)); if (!mem.length) return alert("Those students aren't connected any more.");
+  if (!j || !j.ok) return uiNote(j && j.error === "key" ? "Your teacher key wasn't right." : "Couldn't reach the live server. Check your key and try again.");
+  const mem = list.filter((x) => j.mem.includes(x.id)); if (!mem.length) return uiNote("Those students aren't connected any more.");
   teacherBoard(b, mode, mem, mem.length === 1 ? `🖐 Shared board with ${mem[0].name} (${mem[0].cls})` : `🖐 Shared board`);
 }
 // after a page reload: the board is still on the students' screens, so offer to go back to it
@@ -6004,7 +6026,7 @@ function openLive() {
       <table class="lv-qs"><tr><th>Section</th><th>Question</th><th>So far</th><th>Their answer</th><th></th></tr>${labels.map(([sec, lab], i) => { const b = keysByLabel[i], a = b && an[b], hasPad = !!npKey(s, b), open = openRows.has(i);
         return `<tr class="lv-qr${open ? " open" : ""}" data-row="${i}"><td>${esc(sec)}</td><td>${esc(lab)}</td><td>${res(i)}${a && a.w ? ` <span class="small muted">(${a.w} wrong)</span>` : a && a.t > 1 && a.ok === 1 ? ` <span class="small muted">(${a.t} tries)</span>` : ""}</td><td class="lv-ans">${a && a.a ? esc(a.a) : a && a.dr ? "📈 graph" : ""}</td><td>${hasPad ? "📝" : ""}${looking.has(`${id}|${i}`) ? " 👀" : ""}</td></tr>${open ? `<tr class="lv-qx"><td colspan="5">${rowDetail(s, i, a)}</td></tr>` : ""}`; }).join("")}</table>`;
     det.scrollTop = top;
-    if (det.querySelector("[data-all]")) det.querySelector("[data-all]").onclick = async () => { try { npTeacherDoc(s, await npFetch(id)); } catch (e) { alert("Couldn't load the notepads."); } };
+    if (det.querySelector("[data-all]")) det.querySelector("[data-all]").onclick = async () => { try { npTeacherDoc(s, await npFetch(id)); } catch (e) { uiNote("Couldn't load the notepads."); } };
     det.querySelectorAll("[data-row]").forEach((r) => (r.onclick = () => { const i = +r.dataset.row; openRows.has(i) ? openRows.delete(i) : openRows.add(i); detail(); }));
     det.querySelectorAll("[data-pad]").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); openPad(s, +b.dataset.pad); }));
     det.querySelector("[data-sb]").onclick = () => sharedBoard(s);
@@ -6020,7 +6042,7 @@ function openLive() {
   // interrupt one student: a board over their screen that you both write on
   // a student's detail → board with just them (or add them to the board that's open)
   async function sharedBoard(s) {
-    if (TB && TB.h.alive) { if (confirm(`You have a shared board open with ${TB.h.count} student${TB.h.count === 1 ? "" : "s"}. Add ${s.name} to it?`)) { try { await livePost({ t: "gb", op: "add", b: TB.b, ids: [sid(s)] }); } catch (e) { /* the board shows its own errors */ } TB.h.show(); } return; }
+    if (TB && TB.h.alive) { if (await uiAsk(`You have a shared board open with ${TB.h.count} student${TB.h.count === 1 ? "" : "s"}. Add ${s.name} to it?`, "Add them", "Not now")) { try { await livePost({ t: "gb", op: "add", b: TB.b, ids: [sid(s)] }); } catch (e) { /* the board shows its own errors */ } TB.h.show(); } return; }
     startBoard([{ id: sid(s), name: s.name, cls: s.cls }], "copy");
   }
   // every student's latest notepad at a glance, refreshing every few seconds; click one to open it
