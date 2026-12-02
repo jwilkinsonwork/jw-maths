@@ -3257,7 +3257,7 @@ function wireCloze(root, onCheck) {
       blanks.forEach((b, i) => { const ok = fill[i] === answers[i]; b.classList.toggle("ok", ok); b.classList.toggle("bad", !ok); if (ok) right++; });
       if (right === blanks.length) { msg.className = "cz-msg win"; msg.textContent = "Correct!"; checkBtn.disabled = true; checkBtn.textContent = "Check"; }
       else { checked = true; msg.innerHTML = `<b>${right} of ${blanks.length}</b> correct. The red gaps are wrong.`; checkBtn.textContent = "Try again"; checkBtn.disabled = false; }
-      if (onCheck) onCheck({ tries, ok: right === blanks.length });
+      if (onCheck) onCheck({ tries, ok: right === blanks.length, fill: fill.slice(), answers: answers.slice() });
     };
     const reset = () => {
       fill.fill(null); sel = null; checked = false; msg.className = "cz-msg"; checkBtn.textContent = "Check";
@@ -3329,7 +3329,7 @@ function studentMCQ(m, key, num) {
     el.querySelector(".smc-big").textContent = i === undefined ? "?" : letters[i];
     el.querySelector(".smc-show").classList.toggle("set", i !== undefined);
   };
-  el.querySelectorAll(".smc-opt").forEach((b) => (b.onclick = () => { if (el.classList.contains("rev")) return; const i = +b.dataset.i; state[key] = { pick: i }; if (m.__id) { state.mcp = state.mcp || {}; state.mcp[m.__id] = [i, Date.now()]; } save(); pick(i); if (window.__live) window.__live.beatSoon(400); }));
+  el.querySelectorAll(".smc-opt").forEach((b) => (b.onclick = () => { if (el.classList.contains("rev")) return; const i = +b.dataset.i; const o = state[key] || {}; o.pick = i; (o.log || (o.log = [])).push({ t: Date.now(), i }); state[key] = o; if (m.__id) { state.mcp = state.mcp || {}; state.mcp[m.__id] = [i, Date.now()]; } save(); pick(i); if (window.__live) window.__live.beatSoon(400); }));
   pick(st.pick); markReveal(el, m);
   return el;
 }
@@ -4123,6 +4123,8 @@ function workNeeded(key) {
 function qCard(key, num, numCol, qText, model, parts, extra = "", retry = null) {
   const st = state[key] || (state[key] = { v: [], tries: 0 });
   QTEXT[key] = { q: qText, parts: parts || null };
+  // kept with the answers so the hand-in can show the exact question (each "similar question" has its own numbers)
+  st.q = qText; st.a = model; if (parts) st.pl = parts.map((p) => p.label || "");
   const el = document.createElement("div");
   el.className = "q"; el.dataset.key = key;
   const inputs = (parts || []).map((p, i) => {
@@ -4155,7 +4157,7 @@ function qCard(key, num, numCol, qText, model, parts, extra = "", retry = null) 
   // no working, no checking: point them to the notepad
   const workDone = () => !needWork || NP.hasWork(key) || String(st.work || "").replace(/\s/g, "").length >= 3;
   function askWork() {
-    const f = el.querySelector(".fb"); f.style.color = "var(--coral)";
+    st.noWork = (st.noWork || 0) + 1; save(); const f = el.querySelector(".fb"); f.style.color = "var(--coral)";
     f.innerHTML = `Show your working in the notepad first, then ${parts ? "press Check" : "look at the answer"}. <button type="button" class="wk-go" data-np="${esc(key)}">📝 Open the notepad</button>`;
     const nb = el.querySelector(".qt .npbtn"); if (nb) { nb.classList.remove("wk-need"); void nb.offsetWidth; nb.classList.add("wk-need"); }
   }
@@ -4194,9 +4196,9 @@ function qCard(key, num, numCol, qText, model, parts, extra = "", retry = null) 
     return all;
   }
   const chk = el.querySelector("[data-check]");
-  if (chk) chk.onclick = () => { if (!workDone()) return askWork(); if (retry && parts$.length && [...parts$].some((pe, i) => st.v[i] === undefined || st.v[i] === "")) { el.querySelector(".fb").textContent = "Answer every part first."; el.querySelector(".fb").style.color = "var(--coral)"; return; } st.tries++; if (retry && !parts.every((p, i) => checkPart(p, st.v[i]))) st.wrongN = (st.wrongN || 0) + 1; mark(false); save(); el.dispatchEvent(new CustomEvent("checked", { bubbles: true })); };
-  el.querySelector("[data-show]").onclick = () => { if (!workDone()) return askWork(); showModel(); st.shown = true; save(); };
-  el.querySelectorAll("[data-self]").forEach((b) => (b.onclick = () => { if (!workDone()) return askWork(); st.ok = b.dataset.self === "1"; save(); b.parentElement.querySelectorAll("button").forEach((x) => x.classList.toggle("sel", x === b)); }));
+  if (chk) chk.onclick = () => { if (!workDone()) return askWork(); if (retry && parts$.length && [...parts$].some((pe, i) => st.v[i] === undefined || st.v[i] === "")) { el.querySelector(".fb").textContent = "Answer every part first."; el.querySelector(".fb").style.color = "var(--coral)"; return; } st.tries++; const okNow = parts.every((p, i) => checkPart(p, st.v[i])); (st.log || (st.log = [])).push({ t: Date.now(), v: parts.map((p, i) => ansText(p, st.v[i])), ok: okNow }); if (retry && !okNow) st.wrongN = (st.wrongN || 0) + 1; mark(false); if (retry && !okNow && (st.wrongN || 0) >= 2 && !st.hintAt) st.hintAt = Date.now(); if (retry && !okNow && (st.wrongN || 0) >= 3 && !st.ansAt) st.ansAt = Date.now(); save(); el.dispatchEvent(new CustomEvent("checked", { bubbles: true })); };
+  el.querySelector("[data-show]").onclick = () => { if (!workDone()) return askWork(); showModel(); st.shown = true; st.shownAt = st.shownAt || Date.now(); save(); };
+  el.querySelectorAll("[data-self]").forEach((b) => (b.onclick = () => { if (!workDone()) return askWork(); st.ok = b.dataset.self === "1"; st.selfAt = Date.now(); save(); b.parentElement.querySelectorAll("button").forEach((x) => x.classList.toggle("sel", x === b)); }));
   if (retry) { const nb = el.querySelector("[data-new]"); nb.onclick = retry.onNew; }
   const lb = el.querySelector("[data-ladder]");
   if (lb) {
@@ -4222,6 +4224,7 @@ function qCard(key, num, numCol, qText, model, parts, extra = "", retry = null) 
       e.stopPropagation();
       const cur = st.helpLvl || 0, next = levels[cur];
       if (!next) return;
+      (st.helpLog || (st.helpLog = [])).push({ t: Date.now(), what: next });
       if (next === "teacher") { gather(); askHelp(QLABEL[key] || QLABEL[key.split("~")[0]] || "a question"); st.helpLvl = cur + 1; save(); showUpTo(st.helpLvl); return; }
       st.helpLvl = cur + 1; save(); showUpTo(st.helpLvl);
       if (next === "steps") hb.scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -4269,7 +4272,7 @@ function buildStudent() {
     kw() {
       const d = document.createElement("div");
       d.innerHTML = `<h2>Key Words: Match the Definitions</h2><p class="intro">Click a word, then click its definition. When every word is joined, your matches are checked.</p><div class="st-match"></div>`;
-      openMatch(d.querySelector(".st-match"), { inline: true, onCheck: (r) => { const st = state.kwmatch || (state.kwmatch = { tries: 0 }); st.tries++; st.ok = st.ok || r.ok; save(); } });
+      openMatch(d.querySelector(".st-match"), { inline: true, onCheck: (r) => { const st = state.kwmatch || (state.kwmatch = { tries: 0 }); st.tries++; st.ok = st.ok || r.ok; (st.log || (st.log = [])).push({ t: Date.now(), ok: !!r.ok }); save(); } });
       return d;
     },
     explore() {
@@ -4348,7 +4351,7 @@ function buildStudent() {
       const c = document.createElement("div"); c.className = "q";
       c.innerHTML = `<div class="qt"><span class="qn" style="background:var(--amber)">Concept check</span>Drag each word into a gap, or click a word and then click a gap. Then press Check.</div>${clozeHTML(cy.cloze)}`;
       d.appendChild(c);
-      wireCloze(c, (r) => { const st = state[`cc${ci}`] || (state[`cc${ci}`] = {}); st.tries = r.tries; st.ok = st.ok || r.ok; save(); });
+      wireCloze(c, (r) => { const st = state[`cc${ci}`] || (state[`cc${ci}`] = {}); st.tries = r.tries; st.ok = st.ok || r.ok; (st.log || (st.log = [])).push({ t: Date.now(), fill: r.fill, ok: r.ok }); st.answers = r.answers; save(); });
     }
     cy.mcqs.forEach((m, mi) => d.appendChild(studentMCQ(m, `mc${ci}-${mi}`, mi + 1)));
     cy.miscons.forEach((m, mi) => {
@@ -4357,7 +4360,7 @@ function buildStudent() {
       pr.innerHTML = `<div class="qt"><span class="qn" style="background:var(--pink)">Peer review</span>${tex(m.task)}</div>${m.graph ? `<div class="svgwrap" style="max-width:280px">${graph(m.graph, 280)}</div>` : ""}<div class="work"><div class="who">${esc(m.who)}'s working: tap the first line that is wrong</div>${m.lines.map((l, i) => `<div class="wline clickline" data-i="${i}" tabindex="0" role="button"><span class="n">${i + 1}</span>${esc(l)}<span class="mk"></span></div>`).join("")}</div><div class="fb small" style="margin-top:6px"></div><div class="model hidden"><b>Line ${m.wrong + 1}:</b> ${tex(m.why)}<br><b>Correct working:</b> ${(Array.isArray(m.fix) ? m.fix : [m.fix]).map(tex).join("<br>")}</div>`;
       const pick = (i) => {
         if (st.first === undefined) st.first = i;
-        st.pick = i; save();
+        st.pick = i; (st.log || (st.log = [])).push({ t: Date.now(), i }); save();
         pr.querySelectorAll(".wline").forEach((w) => { const k = +w.dataset.i; w.classList.toggle("bad", k === i && i !== m.wrong); w.querySelector(".mk").textContent = k === i ? (i === m.wrong ? "✓" : "✗") : ""; w.querySelector(".mk").style.color = i === m.wrong ? "var(--teal)" : "var(--coral)"; });
         const fb = pr.querySelector(".fb");
         if (i === m.wrong) { fb.textContent = "Yes: that is the first wrong line."; fb.style.color = "var(--teal)"; pr.querySelector(".model").classList.remove("hidden"); }
@@ -5462,7 +5465,10 @@ const QLABEL = {}; // question key → "Part 1 · Activity Q2", filled in by gat
 function gather() {
   const rows = [];
   const add = (sec, label, key, total, kind) => {
-    QLABEL[key] = `${sec} · ${label}`;
+    QLABEL[key] = `${sec} · ${label}`; const n0 = rows.length;
+    try { return add0(sec, label, key, total, kind); } finally { for (let j = n0; j < rows.length; j++) { rows[j].key = key; rows[j].kind = kind || ""; } }
+  };
+  const add0 = (sec, label, key, total, kind) => {
     if (/^a\d/.test(key)) {
       const base = state[key] || {}, ver = base.ver || 0, cur = state[ver ? `${key}~${ver}` : key] || {};
       const runs = [...(base.hist || []), { ok: !!cur.ok, wrong: cur.wrongN || 0, tried: !!cur.tries }].filter((r) => r.tried);
@@ -5494,11 +5500,11 @@ function gather() {
     rows.push({ sec, label, status, cls, ok: cls === "ok", tried: !!(st && st.tries), note, wrong: st && !st.ok ? st.tries || 0 : 0 });
   };
   L.doNow.forEach((_, i) => add("Do Now", `Q${i + 1}`, `dn${i}`));
-  add("Key Words", "Match the definitions", "kwmatch");
+  add("Key words", "Match the definitions", "kwmatch");
   L.cycles.forEach((cy, ci) => {
-    if (typeof BUILDUP === "object" && BUILDUP && BUILDUP[ci]) { const b = state[`bu${ci}`], n = BUILDUP[ci].cards.length, k = (b && b.done) || 0; rows.push({ sec: `L.O.${ci + 1}`, label: "Build it up", status: k ? `${k} of ${n} cards done` : "Not tried", cls: k >= n ? "ok" : k ? "no" : "", ok: k >= n, tried: k > 0, note: "" }); }
+    if (typeof BUILDUP === "object" && BUILDUP && BUILDUP[ci]) { const b = state[`bu${ci}`], n = BUILDUP[ci].cards.length, k = (b && b.done) || 0; rows.push({ sec: `L.O.${ci + 1}`, label: "Build it up", status: k ? `${k} of ${n} cards done` : "Not tried", cls: k >= n ? "ok" : k ? "no" : "", ok: k >= n, tried: k > 0, note: "", key: `bu${ci}`, kind: "bu" }); }
     if (cy.cloze) add(`L.O.${ci + 1}`, "Concept check", `cc${ci}`);
-    cy.mcqs.forEach((_, mi) => { const st = state[`mc${ci}-${mi}`]; rows.push({ sec: `L.O.${ci + 1}`, label: `Multiple choice ${mi + 1}`, status: st && st.pick !== undefined ? `Chose ${letters[st.pick]}` : "Not tried", cls: "", ok: false, tried: !!st }); });
+    cy.mcqs.forEach((_, mi) => { const st = state[`mc${ci}-${mi}`]; rows.push({ sec: `L.O.${ci + 1}`, label: `Multiple choice ${mi + 1}`, status: st && st.pick !== undefined ? `Chose ${letters[st.pick]}` : "Not tried", cls: "", ok: false, tried: !!st, key: `mc${ci}-${mi}`, kind: "mc", ci, mi }); });
     cy.miscons.forEach((m, mi) => add(`L.O.${ci + 1}`, `Peer review: ${m.who}`, `peer${ci}-${mi}`, m.wrong, "peer"));
     let n = 0;
     ["green", "yellow", "red"].forEach((t) => cy.activity.tiers[t].forEach((_, i) => { n++; add(`L.O.${ci + 1}`, `Activity Q${n} (${t})`, `a${ci}-${t}-${i}`); }));
@@ -5549,7 +5555,7 @@ function handinSection() {
     const score = `Exit A ${exitScore} · Do Now ${part((r) => r.sec === "Do Now")} · L.O.1 ${part((r) => r.sec === "L.O.1")} · L.O.2 ${part((r) => r.sec === "L.O.2")}${state.ext && state.ext.tried ? ` · Extension ${state.ext.correct} correct` : ""}`;
     d.querySelector("[data-score]").innerHTML = `<b>${esc(score)}</b><br><span class="small">${rows.filter((r) => r.tried).length} of ${rows.length} questions tried</span>`;
     d.querySelector("[data-who]").textContent = `${nm.value || "(no name)"} · ${cl.value || "(no class)"} · ${new Date().toLocaleString("en-GB")}`;
-    d.querySelector("[data-pads]").innerHTML = padsHTML();
+    d.querySelector("[data-pads]").innerHTML = recordSummary() + workbookHTML(false);
     d.querySelector("tbody").innerHTML = rows.map((r) => `<tr><td>${esc(r.sec)}</td><td>${esc(r.label)}</td><td class="${r.cls}">${esc(r.status)}${r.note ? `<br><span class="small muted">Their answer: ${esc(r.note)}</span>` : ""}</td></tr>`).join("");
     // compact text for the form: one line per section, wrong items listed with the typed answer
     const secs = [...new Set(rows.filter((r) => !r.ext).map((r) => r.sec))];
@@ -6489,6 +6495,130 @@ function goneNote(d) {
   const tm = (t) => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), typed = g.filter((x) => x.t).slice(-3);
   return `<p style="margin:2px 0 4px;font-size:9.5pt;color:#8A5A00">🗑 Removed from this page ${g.length} time${g.length === 1 ? "" : "s"} (last at ${tm(g[g.length - 1].at)}). Removed writing is shown faded.${d.goneCut ? " The oldest removals were too big to keep." : ""}</p>${typed.map((x) => `<p style="margin:0 0 4px;font-size:9.5pt;color:#8A5A00">Deleted typing at ${tm(x.at)}: “${esc(x.t.slice(0, 400))}”</p>`).join("")}`;
 }
+// ---------- the hand-in record: what the student actually did, question by question, like their exercise book ----------
+const SUPM = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "-": "⁻", "−": "⁻", "+": "⁺", "n": "ⁿ", "(": "⁽", ")": "⁾" };
+function mathPlain(x) {
+  let s = String(x);
+  for (let i = 0; i < 4; i++) s = s.replace(/\\[td]?frac\{([^{}]*)\}\{([^{}]*)\}/g, (m, a, b) => `${a.length > 1 ? "(" + a + ")" : a}/${b.length > 1 ? "(" + b + ")" : b}`);
+  s = s.replace(/\\sqrt\{([^{}]*)\}/g, "√($1)").replace(/\^\{([^{}]*)\}|\^(.)/g, (m, a, b) => [...(a !== undefined ? a : b)].map((c) => SUPM[c] || c).join(""))
+    .replace(/_\{([^{}]*)\}/g, "$1").replace(/\\(text|mathrm|mathbf|textbf|operatorname|mathit)\{([^{}]*)\}/g, "$2")
+    .replace(/\\times/g, "×").replace(/\\div/g, "÷").replace(/\\cdot/g, "·").replace(/\\pm/g, "±").replace(/\\leq?\b/g, "≤").replace(/\\geq?\b/g, "≥").replace(/\\neq/g, "≠")
+    .replace(/\\approx/g, "≈").replace(/\\pi/g, "π").replace(/\\lt/g, "<").replace(/\\gt/g, ">").replace(/\\(left|right|quad|qquad)/g, " ").replace(/\\[,;!]/g, " ")
+    .replace(/\{,\}/g, ",").replace(/\\%/g, "%").replace(/\\[a-zA-Z]+/g, "").replace(/[{}]/g, "").replace(/(^|[^a-z])-/gi, "$1−");
+  return s.replace(/\s+/g, " ").trim();
+}
+function texPlain(t) { return String(t == null ? "" : t).replace(/\$\$?([^$]+)\$\$?/g, (m, x) => mathPlain(x)).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(); }
+function ansText(p, v) {
+  if (v === undefined || v === null || v === "") return "(left blank)";
+  if (p && p.t === "yn") return v === true || v === "true" ? "Yes" : "No";
+  if (p && p.t === "choice") return texPlain(p.opts[v]);
+  return String(v);
+}
+const hm = (t) => (t ? new Date(t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "");
+const RS = { blk: "page-break-inside:avoid;margin:0 0 12px;padding:8px 12px;border:1px solid #C9D3D6;border-radius:6px", h: "margin:0 0 4px;font-size:11pt", q: "margin:2px 0 6px",
+  sm: "color:#555;font-size:9pt", ok: "color:#1a7f37;font-weight:bold", no: "color:#c62828;font-weight:bold", mid: "color:#9A6A0C;font-weight:bold", tb: "border-collapse:collapse;width:100%;margin:4px 0 6px",
+  td: "border:1px solid #ccc;padding:3px 6px;font-size:10pt;text-align:left;vertical-align:top", th: "border:1px solid #ccc;padding:3px 6px;font-size:9pt;text-align:left;background:#EEF3F4" };
+function attemptsTable(rows, cols) {
+  return `<table style="${RS.tb}"><tr>${cols.map((c) => `<th style="${RS.th}">${c}</th>`).join("")}</tr>${rows.map((r) => `<tr>${r.map((c) => `<td style="${RS.td}">${c}</td>`).join("")}</tr>`).join("")}</table>`;
+}
+const mk = (ok) => (ok ? `<span style="${RS.ok}">✓ right</span>` : `<span style="${RS.no}">✗ wrong</span>`);
+function workHTML(k, plain) { // the notepad page for this question, with the teacher's marking on it
+  if (!(NP.has(k) || NP.hasFb(k))) return "";
+  const f = NP.hasFb(k) && state.npFb[k], w = f ? (f.w || []).filter((x) => !x.k).map((x) => x.s) : [];
+  return `<div style="margin:6px 0 0"><div style="${RS.sm}">Working in the notepad${f ? ` · <span style="color:#1E8E3E">marked by the teacher in green</span>` : ""}</div>${plain ? goneNote(state.np && state.np[k]) : ""}` +
+    `<img src="${NP.image(k, plain ? 0.5 : 0.6, "image/jpeg", !!plain)}" alt="Notepad" style="width:${plain ? "14cm" : "100%"};max-width:600px;border:1px solid #ccc">` +
+    (w.length ? `<div style="margin:4px 0;padding:4px 8px;border-left:4px solid #1E8E3E;background:#F3FAF5;color:#1E5E2E"><b>Teacher:</b> ${w.map(esc).join("<br>")}</div>` : "") + `</div>`;
+}
+function blk(title, result, body) { return `<div style="${RS.blk}"><p style="${RS.h}"><b>${esc(title)}</b>${result ? ` · ${result}` : ""}</p>${body}</div>`; }
+// a question with an answer box (Do Now, activities, problem solving, practice, exit tickets)
+function qRecord(k, title, plain) {
+  const st = state[k] || {}, Q = QTEXT[k] || {}, q = st.q || Q.q || "", self = !st.pl && !Q.parts;
+  const tried = st.tries || st.shown || st.ok !== undefined || (st.log && st.log.length) || NP.has(k) || NP.hasFb(k) || (st.work && st.work.trim());
+  if (!tried) return "";
+  const ev = [], log = st.log || [];
+  let result = "", body = `<p style="${RS.q}">${esc(texPlain(q))}</p>`;
+  if (self) {
+    if (st.work && st.work.trim()) body += `<div style="${RS.sm}">Written in the answer box</div><div style="border:1px solid #ccc;padding:4px 8px;white-space:pre-wrap;font-family:'Courier New',monospace;font-size:10pt">${esc(st.work)}</div>`;
+    if (st.shownAt || st.shown) ev.push(`Looked at the answer${st.shownAt ? ` at ${hm(st.shownAt)}` : ""}`);
+    result = st.ok === true ? `<span style="${RS.ok}">Marked it themselves: got it${st.selfAt ? ` (${hm(st.selfAt)})` : ""}</span>` : st.ok === false ? `<span style="${RS.no}">Marked it themselves: not yet${st.selfAt ? ` (${hm(st.selfAt)})` : ""}</span>` : st.shown ? `<span style="${RS.mid}">Looked at the answer, didn't mark it</span>` : `<span style="${RS.mid}">Working only</span>`;
+  } else if (log.length) {
+    body += attemptsTable(log.map((x, i) => [String(i + 1), hm(x.t), x.v.map((v, j) => `${st.pl && st.pl[j] ? `<span style="${RS.sm}">${esc(st.pl[j])}:</span> ` : ""}${esc(v)}`).join("<br>"), mk(x.ok)]), ["Check", "Time", "Answer given", "Marked"]);
+    const firstOk = log.findIndex((x) => x.ok);
+    result = firstOk === 0 ? `<span style="${RS.ok}">Correct first time</span>` : firstOk > 0 ? `<span style="${RS.ok}">Correct on check ${firstOk + 1}</span>` : st.ansAt ? `<span style="${RS.no}">Not correct: answer shown after 3 wrong</span>` : `<span style="${RS.no}">Not correct yet (${log.length} check${log.length === 1 ? "" : "s"})</span>`;
+  } else if (st.tries) { // answered before the lesson kept a record of each check
+    body += `<p style="${RS.q}"><span style="${RS.sm}">Final answer:</span> ${esc((st.v || []).map((v, j) => ansText(Q.parts && Q.parts[j], v)).join(" | "))}</p>`;
+    result = st.ok ? `<span style="${RS.ok}">Correct${st.tries > 1 ? ` after ${st.tries} checks` : " first time"}</span>` : `<span style="${RS.no}">Not correct (${st.tries} checks)</span>`;
+  } else result = st.shown ? `<span style="${RS.mid}">Looked at the answer without answering</span>` : `<span style="${RS.mid}">Working only, not checked</span>`;
+  if (st.hintAt) ev.push(`Hint shown at ${hm(st.hintAt)} (after 2 wrong)`);
+  if (st.ansAt) ev.push(`Answer shown at ${hm(st.ansAt)} (after 3 wrong)`);
+  if (!self && st.shown) ev.push(`Pressed "Show the answer"${st.shownAt ? ` at ${hm(st.shownAt)}` : ""}`);
+  (st.helpLog || []).forEach((h) => ev.push(`${h.what === "teacher" ? "Asked the teacher for help" : h.what === "steps" ? "Opened the step-by-step reminder" : "Opened the hint"} at ${hm(h.t)}`));
+  if (st.noWork) ev.push(`Tried to check without working ${st.noWork} time${st.noWork === 1 ? "" : "s"} (stopped until working was written)`);
+  if (st.conf) ev.push(`How sure: ${st.conf} (${["", "guessing", "fairly sure", "certain"][st.conf]})${st.conf === 3 && st.ok === false ? " · certain but wrong: check for a misconception" : st.conf === 1 && st.ok ? " · right but guessing" : ""}`);
+  if (ev.length) body += `<p style="${RS.sm};margin:2px 0">${ev.map(esc).join(" · ")}</p>`;
+  if (st.a !== undefined && st.a !== "") body += `<p style="${RS.q}"><span style="${RS.sm}">Correct answer:</span> ${esc(texPlain(st.a))}</p>`;
+  return blk(title, result, body + workHTML(k, plain));
+}
+function mcRecord(ci, mi, title) {
+  const m = L.cycles[ci].mcqs[mi], st = state[`mc${ci}-${mi}`]; if (!st || st.pick === undefined) return "";
+  const ai = letters.indexOf(m.ans), opt = (i) => `${letters[i]} (${esc(texPlain(m.opts[i]))})`;
+  const picks = (st.log && st.log.length ? st.log : [{ i: st.pick }]).map((x) => [hm(x.t) || "–", opt(x.i), mk(x.i === ai)]);
+  return blk(title, st.pick === ai ? `<span style="${RS.ok}">Final choice right</span>` : `<span style="${RS.no}">Final choice wrong</span>`,
+    `<p style="${RS.q}">${esc(texPlain(m.q))}</p>` + attemptsTable(picks, ["Time", "Chose", "Marked"]) + `<p style="${RS.q}"><span style="${RS.sm}">Correct answer:</span> ${opt(ai)}</p>`);
+}
+function peerRecord(ci, mi, title) {
+  const m = L.cycles[ci].miscons[mi], st = state[`peer${ci}-${mi}`]; if (!st || st.first === undefined) return "";
+  const lines = m.lines.map((l, i) => `${i + 1}. ${esc(texPlain(l))}`).join("<br>");
+  const picks = (st.log && st.log.length ? st.log : [{ i: st.first }]).map((x) => [hm(x.t) || "–", `Line ${x.i + 1}`, mk(x.i === m.wrong)]);
+  return blk(title, st.first === m.wrong ? `<span style="${RS.ok}">Found the wrong line first time</span>` : `<span style="${RS.no}">Wrong line picked first</span>`,
+    `<p style="${RS.q}">${esc(texPlain(m.task))}</p><p style="${RS.q};font-family:'Courier New',monospace;font-size:10pt">${lines}</p>` + attemptsTable(picks, ["Time", "Picked", "Marked"]) + `<p style="${RS.q}"><span style="${RS.sm}">The first wrong line is line ${m.wrong + 1}:</span> ${esc(texPlain(m.why))}</p>`);
+}
+function clozeRecord(ci, title) {
+  const c = L.cycles[ci].cloze, st = state[`cc${ci}`]; if (!st || !st.tries) return "";
+  const ans = st.answers || [], text = texPlain(String(c.text || "").replace(/\{[^}]*\}/g, "_____"));
+  const rows = (st.log || []).map((x) => [hm(x.t), x.fill.map((w, i) => (w === ans[i] ? esc(w || "(empty)") : `<span style="${RS.no}">${esc(w || "(empty)")}</span>`)).join(", "), mk(x.ok)]);
+  return blk(title, st.ok ? `<span style="${RS.ok}">All gaps right${st.tries > 1 ? ` on check ${st.tries}` : " first time"}</span>` : `<span style="${RS.no}">Not all right (${st.tries} checks)</span>`,
+    `<p style="${RS.q}">${esc(text)}</p>` + (rows.length ? attemptsTable(rows, ["Time", "Words put in the gaps, in order", "Marked"]) : "") + (ans.length ? `<p style="${RS.q}"><span style="${RS.sm}">Correct words:</span> ${esc(ans.join(", "))}</p>` : ""));
+}
+function workbookHTML(plain) {
+  const rows = gather(), secs = [];
+  rows.forEach((r) => { let s = secs.find((x) => x.name === r.sec); if (!s) secs.push((s = { name: r.sec, rows: [] })); s.rows.push(r); });
+  const used = new Set();
+  const body = secs.map((s) => {
+    const missed = [], blocks = s.rows.map((r) => {
+      const title = `${r.sec} · ${r.label}`; let h = "";
+      if (r.kind === "mc") h = mcRecord(r.ci, r.mi, title);
+      else if (r.kind === "peer") { const m = r.key.match(/peer(\d+)-(\d+)/); h = peerRecord(+m[1], +m[2], title); }
+      else if (r.kind === "bu") h = r.tried ? blk(title, r.ok ? `<span style="${RS.ok}">${esc(r.status)}</span>` : `<span style="${RS.mid}">${esc(r.status)}</span>`, `<p style="${RS.sm}">Step-by-step cards, each checked as they go.</p>`) : "";
+      else if (r.key && /^cc\d/.test(r.key)) h = clozeRecord(+r.key.slice(2), title);
+      else if (r.key === "kwmatch") { const st = state.kwmatch; h = st && st.tries ? blk(title, st.ok ? `<span style="${RS.ok}">All matched${st.tries > 1 ? ` on check ${st.tries}` : " first time"}</span>` : `<span style="${RS.no}">Not all matched (${st.tries} checks)</span>`, (st.log || []).length ? attemptsTable(st.log.map((x, i) => [String(i + 1), hm(x.t), mk(x.ok)]), ["Check", "Time", "Marked"]) : "") : ""; }
+      else if (r.ext) h = blk(title, `<span style="${RS.ok}">${esc(r.status)}</span>`, "");
+      else if (r.key && /^a\d/.test(r.key)) {
+        const ver = (state[r.key] || {}).ver || 0;
+        h = Array.from({ length: ver + 1 }, (_, v) => { const k = v ? `${r.key}~${v}` : r.key; used.add(k); return qRecord(k, v ? `${title} · similar question ${v + 1} (new numbers)` : title, plain); }).join("");
+      } else if (r.key) { used.add(r.key); h = qRecord(r.key, title, plain); }
+      if (r.key) used.add(r.key);
+      if (!h) missed.push(r.label);
+      return h;
+    }).join("");
+    const lo = /^L\.O\.(\d+)$/.exec(s.name), head = lo && L.objectives[+lo[1] - 1] ? `${s.name}: ${texPlain(L.objectives[+lo[1] - 1].head)}` : s.name;
+    return `<h3 style="margin:16px 0 6px;padding-bottom:3px;border-bottom:2px solid #0F3D45">${esc(head)}</h3>` + blocks + (missed.length ? `<p style="${RS.sm}">Not attempted: ${esc(missed.join(", "))}</p>` : "");
+  }).join("");
+  const other = Object.keys(state.np || {}).filter((k) => (NP.has(k) || NP.hasFb(k)) && !used.has(k)).concat(Object.keys(state.npFb || {}).filter((k) => NP.hasFb(k) && !used.has(k) && !(state.np || {})[k]));
+  const otherH = other.length ? `<h3 style="margin:16px 0 6px;padding-bottom:3px;border-bottom:2px solid #0F3D45">Other working</h3>` + [...new Set(other)].map((k) => blk(QLABEL[k] || QLABEL[k.split("~")[0]] || k, "", workHTML(k, plain))).join("") : "";
+  return fbSummaryHTML() + `<h2 style="margin:18px 0 4px">Question by question</h2><p style="${RS.sm}">Every time the student pressed Check is listed with the answer they gave and the time. Working is the student's notepad page for that question; anything they rubbed out is shown faded on the teacher's copy.</p>` + body + otherH + boardsHTML();
+}
+// first and last answer times, and the counts at the top of the record
+function recordSummary() {
+  const ts = [], cnt = { q: 0, first: 0, later: 0, not: 0, shown: 0, help: 0, pads: 0 };
+  Object.keys(state).forEach((k) => { const st = state[k]; if (!st || typeof st !== "object" || !/^(dn|a\d|prob|tp-|ex[AB]|mc|peer|cc|kwmatch)/.test(k)) return;
+    (st.log || []).forEach((x) => x.t && ts.push(x.t)); if (st.selfAt) ts.push(st.selfAt);
+    if (st.log && st.log.length && st.pl) { cnt.q++; const f = st.log.findIndex((x) => x.ok); if (f === 0) cnt.first++; else if (f > 0) cnt.later++; else cnt.not++; }
+    if (st.ansAt || st.shown) cnt.shown++; cnt.help += (st.helpLog || []).filter((h) => h.what === "teacher").length; });
+  cnt.pads = Object.keys(state.np || {}).filter((k) => NP.has(k)).length;
+  const lo = ts.length ? Math.min(...ts) : 0, hi = ts.length ? Math.max(...ts) : 0;
+  return `<p style="margin:2px 0 8px">${lo ? `Answering from <b>${hm(lo)}</b> to <b>${hm(hi)}</b> on ${new Date(lo).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}. ` : ""}${cnt.q} answer-box questions checked: <b>${cnt.first}</b> right first time, <b>${cnt.later}</b> right after more tries, <b>${cnt.not}</b> not right yet. Answers revealed: ${cnt.shown}. Asked the teacher for help: ${cnt.help}. Notepad pages of working: ${cnt.pads}.</p>`;
+}
 function boardsHTML() { const b = state.boards || []; return b.length ? `<h3 style="margin:18px 0 6px">Working with my teacher (shared board)</h3>` + b.map((x) => `<div style="page-break-inside:avoid;margin:0 0 14px"><p style="margin:4px 0" class="small">${new Date(x.at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</p><img src="${x.img}" alt="Shared board" style="width:100%;max-width:640px;border:1px solid #ccc"></div>`).join("") : ""; }
 // the teacher's comments, listed in words at the top of the hand-in, so the feedback can't be missed
 function fbSummaryHTML() {
@@ -6507,9 +6637,9 @@ function padsHTML(plain) {
 function handinHTML(name, cls, score) {
   const rows = gather(), plain = (t) => String(t || "").replace(/\$|\\[a-z]+|[{}]/gi, "");
   return `<html><head><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;font-size:11pt;color:#222}h1{font-size:16pt;margin:0 0 4px}p{margin:2px 0 8px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:4px 6px;text-align:left;font-size:10pt}th{background:#eee}.ok{color:#1a7f37;font-weight:bold}.no{color:#c62828;font-weight:bold}.small{color:#666;font-size:9pt}</style></head><body>` +
-    `<h1>${esc(L.id)} ${esc(plain(L.title))}</h1><p><b>${esc(name)}</b> · ${esc(cls)} · ${esc(new Date().toLocaleString("en-GB"))}</p><p><b>${esc(score)}</b><br><span class="small">${rows.filter((r) => r.tried).length} of ${rows.length} questions tried</span></p>` +
-    `<table><tr><th>Section</th><th>Question</th><th>Result</th></tr>${rows.map((r) => `<tr><td>${esc(r.sec)}</td><td>${esc(r.label)}</td><td class="${r.cls}">${esc(r.status)}${r.note ? `<br><span class="small">Their answer: ${esc(r.note)}</span>` : ""}</td></tr>`).join("")}</table>` +
-    padsHTML(true) + `<p class="small">© J. Wilkinson 2026 · All rights reserved</p></body></html>`;
+    `<h1>${esc(L.id)} ${esc(texPlain(L.title))}</h1><p><b>${esc(name)}</b> · ${esc(cls)} · ${esc(new Date().toLocaleString("en-GB"))}</p><p><b>${esc(score)}</b><br><span class="small">${rows.filter((r) => r.tried).length} of ${rows.length} questions tried</span></p>` +
+    recordSummary() + `<h2 style="margin:14px 0 4px">Overview</h2><table><tr><th>Section</th><th>Question</th><th>Result</th></tr>${rows.map((r) => `<tr><td>${esc(r.sec)}</td><td>${esc(r.label)}</td><td class="${r.cls}">${esc(r.status)}</td></tr>`).join("")}</table>` +
+    workbookHTML(true) + `<p class="small" style="margin-top:14px">This record was made by the lesson page from the student's own answers on their device, at ${esc(new Date().toLocaleString("en-GB"))}. Times are from the student's device clock. Every Check press is listed; nothing is left out or merged. © J. Wilkinson 2026 · All rights reserved</p></body></html>`;
 }
 async function liveHandin(name, cls, score) {
   const res = await fetch(LIVE.url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ t: "handin", lesson: L.id, name, cls, score, html: handinHTML(name, cls, score) }) });
