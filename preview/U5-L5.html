@@ -722,6 +722,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 #student input { border-width: 1.5px !important; }
 #student button.on, #student .wb-tools button.on { background: var(--pet); color: #fff; border-color: var(--pet) !important; }
 #student .bu [class*="bu-"], .slide .bu [class*="bu-"] { box-shadow: none !important; }
+.lvb select { font: 600 15px var(--body); height: 36px; padding: 0 10px; border: 1px solid var(--rule2); border-radius: 8px; background: #fff; min-width: 120px; }
+.lvb select[data-nm] { min-width: 200px; }
+.lvb .lvb-typed { border: 0; background: transparent; color: var(--muted); text-decoration: underline; font-weight: 500; font-size: 13px; padding: 4px; }
 /*THEME_END*/
 </style>
 </head>
@@ -3800,6 +3803,7 @@ function setMenu() {
       (teacher ? `<div class="set-row"><div><b>🎲 Pick a name</b><span>Random name picker for your class lists</span></div><button type="button" data-a="names">Open</button></div>` +
         `<div class="set-sub set-subsw"><span>Names button on the main page</span><button type="button" class="set-sw${namesBtnOn() ? " on" : ""}" data-a="namesbtn" role="switch" aria-checked="${namesBtnOn()}"><i></i>${namesBtnOn() ? "On" : "Off"}</button></div>` +
         (LIVE.url ? `<div class="set-row"><div><b>📡 Live class</b><span>See who's working, idle or on another tab</span></div><button type="button" data-a="live">Open</button></div>` : "") +
+        (LIVE.url ? `<div class="set-row"><div><b>📚 Student books</b><span>Each student's work for a unit, lesson by lesson; class lists and book codes</span></div><button type="button" data-a="books">Open</button></div>` : "") +
         `<div class="set-row"><div><b>🖨 Print</b><span>Student worksheet or answer key</span></div><button type="button" data-a="print">Open</button></div>` : "") +
       (teacher ? `<div class="set-row"><div><b>Pace tracker</b><span>Shows if you're ahead or behind the planned timings</span></div><button type="button" class="set-sw${p.on ? " on" : ""}" data-a="pace" role="switch" aria-checked="${!!p.on}"><i></i>${p.on ? "On" : "Off"}</button></div>` +
         (p.on ? `<div class="set-sub">Lesson clock <b class="set-clock"></b><button type="button" data-a="pause">${p.paused ? "▶ Carry on" : "❚❚ Pause"}</button><button type="button" data-a="restart">↺ Restart</button></div>` : "") : "") +
@@ -3820,6 +3824,7 @@ function setMenu() {
     if (a === "namesbtn") { try { localStorage.setItem("jw-names-btn", namesBtnOn() ? "0" : "1"); } catch (err) { /* storage not available */ } namesBtnSync(); draw(); }
     if (a === "names") { mn.remove(); btn.setAttribute("aria-expanded", "false"); openPicker(); }
     if (a === "live") { mn.remove(); btn.setAttribute("aria-expanded", "false"); openLive(); return; }
+    if (a === "books") { mn.remove(); btn.setAttribute("aria-expanded", "false"); BOOKS.shelf(); return; }
     if (a === "print") { mn.remove(); btn.setAttribute("aria-expanded", "false"); openPrint(); }
     if (a === "tr") { mn.remove(); trPanel(); }
     if (a === "english") { TR.on = false; trRevertAll(); btn.classList.remove("on"); draw(); }
@@ -5541,11 +5546,12 @@ function handinSection() {
   d.innerHTML = `<h2>Hand in your work</h2><p class="intro noprint">Type your name and class, check your results, then send them to your teacher.</p>
     <div class="noprint"><label for="hiName">Your name</label><input type="text" id="hiName" autocomplete="name"><label for="hiClass">Your class</label><input type="text" id="hiClass" placeholder="e.g. 8X2"></div>
     <div id="handinSheet"><div class="printhead"><h2>${esc(L.id)} ${tex(L.title)}</h2><p data-who></p></div><div class="summary" data-score></div><table class="htable"><thead><tr><th>Section</th><th>Question</th><th>Result</th></tr></thead><tbody></tbody></table><div data-pads></div></div>
-    <div class="hbtns noprint"><a class="primary" data-send target="_blank" rel="noopener" role="button">Send to my teacher</a><button data-pdf>Save as PDF</button><button data-copy>Copy my results</button><span class="fb small" data-msg></span></div>
+    <div class="hbtns noprint"><a class="primary" data-send target="_blank" rel="noopener" role="button">Send to my teacher</a><button data-pdf>Save as PDF</button><button data-copy>Copy my results</button>${LIVE.url ? `<button data-mybook>📚 My book</button>` : ""}<span class="fb small" data-msg></span></div>
     <p class="small muted noprint" data-sendnote></p>
     <details class="noprint" style="margin-top:22px"><summary class="small">Finished and handed in? Clear this device for the next person</summary><p class="small">This removes every answer saved on this device for this lesson.</p><button data-clear>Clear my answers</button></details>`;
   const nm = d.querySelector("#hiName"), cl = d.querySelector("#hiClass");
   nm.value = state.name || ""; cl.value = state.cls || "";
+  const mb = d.querySelector("[data-mybook]"); if (mb) mb.onclick = () => BOOKS.mine({ cls: cl.value || state.cls, name: nm.value || state.name });
   const render = () => {
     const rows = gather();
     const part = (f) => { const r = rows.filter(f); return `${r.filter((x) => x.ok).length}/${r.length}`; };
@@ -6475,13 +6481,31 @@ function helpPill() {
 }
 
 // the bar at the top of the student page: join with a name and class, and always shows that the teacher can see progress
+// class lists from the teacher's live script: students pick their class and name, so every lesson goes in the same book
+let CLASSLISTS = (() => { try { return JSON.parse(localStorage.getItem("jw-class-pick") || "null"); } catch (e) { return null; } })(), clFetched = false;
+function loadClassLists() {
+  if (clFetched || !LIVE.url) return; clFetched = true;
+  fetch(`${LIVE.url}?t=classes`).then((r) => r.json()).then((j) => { if (!j || !j.ok) return; CLASSLISTS = j.classes || {}; try { localStorage.setItem("jw-class-pick", JSON.stringify(CLASSLISTS)); } catch (e) { /* storage not available */ } liveBar(); }).catch(() => {});
+}
+const hasLists = () => !!(CLASSLISTS && Object.keys(CLASSLISTS).length);
 function liveBar() {
   const box = document.getElementById("livebar"); if (!box || !window.__live) return;
+  loadClassLists();
   const on = !!(String(state.name || "").trim() && String(state.cls || "").trim());
   if (on && !box.dataset.edit) {
     box.innerHTML = `<div class="lvb on"><span class="lvdot"></span><span>Live: your teacher can see your progress and your notepads, ${esc(state.name)} · ${esc(state.cls)}.</span><button type="button" data-me>Not you?</button><span style="flex:1"></span><button type="button" class="askhelp" data-help="general" style="float:none;margin:0;text-decoration:none">✋ I need help</button></div>`;
     box.querySelector("[data-me]").onclick = () => { box.dataset.edit = "1"; liveBar(); };
     window.__live.start(); helpPill(); return;
+  }
+  if (hasLists() && !box.dataset.typed) {
+    const cs = Object.keys(CLASSLISTS).sort(), cur = cs.includes(String(state.cls || "").toUpperCase()) ? String(state.cls).toUpperCase() : "";
+    box.innerHTML = `<div class="lvb"><span>👋 Choose your class and your name to join the lesson:</span><select aria-label="Your class" data-cls><option value="">Class</option>${cs.map((c) => `<option${c === cur ? " selected" : ""}>${esc(c)}</option>`).join("")}</select><select aria-label="Your name" data-nm></select><button type="button" data-join>Join</button><button type="button" class="lvb-typed" data-typed>My name isn't on the list</button></div>`;
+    const cl = box.querySelector("[data-cls]"), nm = box.querySelector("[data-nm]");
+    const names = () => { const l = CLASSLISTS[cl.value] || []; nm.innerHTML = `<option value="">${cl.value ? "Your name" : "Choose your class first"}</option>` + l.map((n) => `<option${n === state.name ? " selected" : ""}>${esc(n)}</option>`).join(""); nm.disabled = !cl.value; };
+    names(); cl.onchange = names;
+    box.querySelector("[data-typed]").onclick = () => { box.dataset.typed = "1"; liveBar(); };
+    box.querySelector("[data-join]").onclick = () => { if (!cl.value) return cl.focus(); if (!nm.value) return nm.focus(); state.name = nm.value; state.cls = cl.value; state.listed = true; restoreMarked(); save(); delete box.dataset.edit; liveBar(); const h = document.querySelector("#hiName"), c = document.querySelector("#hiClass"); if (h) h.value = state.name; if (c) c.value = state.cls; };
+    return;
   }
   box.innerHTML = `<div class="lvb"><span>👋 Type your name and class to join the lesson:</span><input type="text" placeholder="Your name" aria-label="Your name" value="${esc(state.name || "")}"><input class="c" type="text" placeholder="Class" aria-label="Your class" value="${esc(state.cls || "")}"><button type="button">Join</button></div>`;
   const [nm, cl] = box.querySelectorAll("input"), go = () => { if (!nm.value.trim()) return nm.focus(); if (!cl.value.trim()) return cl.focus(); state.name = nm.value.trim(); state.cls = cl.value.trim().toUpperCase(); restoreMarked(); save(); delete box.dataset.edit; liveBar(); const h = document.querySelector("#hiName"), c = document.querySelector("#hiClass"); if (h) h.value = state.name; if (c) c.value = state.cls; };
@@ -6619,6 +6643,211 @@ function recordSummary() {
   const lo = ts.length ? Math.min(...ts) : 0, hi = ts.length ? Math.max(...ts) : 0;
   return `<p style="margin:2px 0 8px">${lo ? `Answering from <b>${hm(lo)}</b> to <b>${hm(hi)}</b> on ${new Date(lo).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}. ` : ""}${cnt.q} answer-box questions checked: <b>${cnt.first}</b> right first time, <b>${cnt.later}</b> right after more tries, <b>${cnt.not}</b> not right yet. Answers revealed: ${cnt.shown}. Asked the teacher for help: ${cnt.help}. Notepad pages of working: ${cnt.pads}.</p>`;
 }
+// ===BOOKS_START===
+// ---------- Student books: every hand-in is a chapter in the student's book for that unit ----------
+// The teacher opens the bookshelf (teacher key); a student opens their own book with their book code.
+const BOOKS = (() => {
+  const url = () => (typeof LIVE !== "undefined" && LIVE.url) || window.BOOKS_URL || "";
+  const tkey = () => { try { return localStorage.getItem("jw-live-key") || ""; } catch (e) { return ""; } };
+  const setKey = (k) => { try { localStorage.setItem("jw-live-key", k); } catch (e) { /* storage not available */ } };
+  const get = async (q) => (await fetch(url() + "?" + new URLSearchParams(q))).json();
+  const post = async (b) => (await fetch(url(), { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(b) })).json();
+  const E = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const day = (t) => new Date(+t).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  const dt = (t) => new Date(+t).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  const unitName = (u, t) => `${String(u).replace(/^U(\d+)$/i, "Unit $1")}${t ? ": " + t : ""}`;
+  const lnum = (l) => { const m = String(l).match(/(\d+)\D*$/); return m ? +m[1] : 0; };
+  // chapters come from students' devices: strip anything that could run before showing or printing them
+  function clean(html) {
+    const d = new DOMParser().parseFromString(`<div>${html}</div>`, "text/html");
+    d.querySelectorAll("script, iframe, object, embed, link, meta, base, form").forEach((x) => x.remove());
+    d.querySelectorAll("*").forEach((x) => [...x.attributes].forEach((a) => { if (/^on/i.test(a.name) || /^\s*javascript:/i.test(a.value) || (a.name === "src" && !/^data:image\/(jpeg|png);/i.test(a.value) && !/^https:/i.test(a.value))) x.removeAttribute(a.name); }));
+    return d.body.firstChild.innerHTML;
+  }
+  (() => { const st = document.createElement("style"); st.textContent = `
+.bk-ov { position: fixed; inset: 0; z-index: 9900; background: #F4F7F8; display: flex; flex-direction: column; font-family: "IBM Plex Sans", system-ui, sans-serif; color: #0B1F24; }
+.bk-top { flex: none; height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 20px; background: #0F3D45; color: #fff; }
+.bk-top b { font-size: 17px; font-weight: 600; white-space: nowrap; } .bk-top .sub { font-size: 14px; color: #BFD3D6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bk-top input, .bk-top select { font: 500 14px inherit; font-family: inherit; height: 34px; border-radius: 8px; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.1); color: #fff; padding: 0 10px; }
+.bk-top input::placeholder { color: #BFD3D6; } .bk-top select option { color: #0B1F24; }
+.bk-top button, .bk-btn { font: 600 13px inherit; font-family: inherit; height: 34px; padding: 0 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,.3); background: transparent; color: #fff; cursor: pointer; white-space: nowrap; }
+.bk-top button.gold { background: #F2B33D; color: #0B1F24; border-color: #F2B33D; }
+.bk-body { flex: 1; min-height: 0; overflow: auto; padding: 22px 24px 40px; }
+.bk-msg { max-width: 640px; margin: 40px auto; background: #fff; border: 1px solid #E1E8EA; border-radius: 14px; padding: 24px 28px; font-size: 16px; line-height: 1.5; }
+.bk-msg h2 { margin: 0 0 8px; font-size: 24px; } .bk-msg label { display: block; font-weight: 600; font-size: 14px; margin: 12px 0 4px; }
+.bk-msg input, .bk-msg select, .bk-msg textarea { font: 500 16px inherit; font-family: inherit; width: 100%; height: 42px; border: 1.5px solid #C9D3D6; border-radius: 8px; padding: 0 12px; box-sizing: border-box; }
+.bk-msg textarea { height: 180px; padding: 8px 12px; line-height: 1.4; }
+.bk-go { font: 600 15px inherit; font-family: inherit; height: 42px; padding: 0 18px; border-radius: 8px; border: 1px solid #0F3D45; background: #0F3D45; color: #fff; cursor: pointer; margin-top: 14px; }
+.bk-alt { font: 600 14px inherit; font-family: inherit; height: 38px; padding: 0 14px; border-radius: 8px; border: 1px solid #C9D3D6; background: #fff; color: #0B1F24; cursor: pointer; }
+.bk-err { color: #C2412D; font-weight: 600; margin-top: 10px; }
+.bk-cls { margin: 0 0 22px; } .bk-cls h3 { margin: 0 0 10px; font-size: 18px; padding-bottom: 6px; border-bottom: 2px solid #0F3D45; }
+.bk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.bk-st { background: #fff; border: 1px solid #E1E8EA; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.bk-st b { font-size: 16px; } .bk-st .none { font-size: 13px; color: #8A9A9E; }
+.bk-unit { display: flex; align-items: center; gap: 8px; text-align: left; font: 500 14px inherit; font-family: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid #C9D3D6; background: #EEF3F4; color: #0B1F24; cursor: pointer; }
+.bk-unit:hover { border-color: #0F3D45; } .bk-unit .n { margin-left: auto; font-size: 12px; color: #5B6E73; white-space: nowrap; }
+.bk-book { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 20px; max-width: 1240px; margin: 0 auto; }
+.bk-toc { position: sticky; top: 0; align-self: start; background: #fff; border: 1px solid #E1E8EA; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 2px; }
+.bk-toc button { text-align: left; font: 500 14px inherit; font-family: inherit; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; color: #3E5A60; cursor: pointer; line-height: 1.3; }
+.bk-toc button span { display: block; font-size: 12px; color: #8A9A9E; } .bk-toc button.on { background: #EEF3F4; color: #0B1F24; font-weight: 700; box-shadow: inset 4px 0 0 #F2B33D; }
+.bk-page { background: #fff; border: 1px solid #E1E8EA; border-radius: 6px; box-shadow: 0 10px 30px rgba(11,31,36,.08); padding: 34px 44px; min-height: 70vh; }
+.bk-page iframe { width: 100%; border: 0; display: block; min-height: 300px; }
+.bk-ph { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; border-bottom: 2px solid #0F3D45; padding-bottom: 8px; margin-bottom: 14px; }
+.bk-ph h2 { margin: 0; font-size: 26px; } .bk-ph span { color: #5B6E73; font-size: 14px; }
+.bk-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 0 0; }
+.bk-cover h1 { font-size: 40px; line-height: 1.1; margin: 10px 0 6px; letter-spacing: -0.01em; } .bk-cover .k { color: #5B6E73; font-weight: 600; }
+.bk-cover .line { width: 72px; height: 6px; border-radius: 3px; background: #F2B33D; margin: 14px 0 18px; }
+.bk-cover table { border-collapse: collapse; width: 100%; margin-top: 14px; } .bk-cover td, .bk-cover th { text-align: left; border-bottom: 1px solid #E1E8EA; padding: 8px 6px; font-size: 14px; vertical-align: top; } .bk-cover th { color: #5B6E73; font-size: 13px; }
+.bk-codes table { border-collapse: collapse; width: 100%; } .bk-codes td, .bk-codes th { border-bottom: 1px solid #E1E8EA; padding: 6px 8px; text-align: left; font-size: 15px; } .bk-codes code { font: 600 16px ui-monospace, monospace; }
+@media (max-width: 800px) { .bk-book { grid-template-columns: 1fr; } .bk-toc { position: static; } .bk-page { padding: 18px; } }
+`; document.head.appendChild(st); })();
+
+  function overlay(title, sub, tools) {
+    document.querySelectorAll(".bk-ov").forEach((x) => x.remove());
+    const ov = document.createElement("div"); ov.className = "bk-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", title);
+    ov.innerHTML = `<div class="bk-top"><b>📚 ${E(title)}</b><span class="sub" data-sub>${E(sub || "")}</span><span style="flex:1"></span><span data-tools style="display:flex;gap:8px;align-items:center">${tools || ""}</span><button type="button" data-x>✕ Close</button></div><div class="bk-body" data-b></div>`;
+    document.body.appendChild(ov);
+    const close = () => { ov.remove(); removeEventListener("keydown", keys, true); };
+    const keys = (e) => { if (e.key === "Escape" && !e.target.closest("textarea, input")) { e.stopPropagation(); close(); } };
+    addEventListener("keydown", keys, true); ov.querySelector("[data-x]").onclick = close;
+    return { ov, body: ov.querySelector("[data-b]"), tools: ov.querySelector("[data-tools]"), sub: ov.querySelector("[data-sub]"), close };
+  }
+  const busy = (b, t) => (b.innerHTML = `<div class="bk-msg">${E(t || "Loading…")}</div>`);
+
+  // ---- the teacher's bookshelf ----
+  async function shelf() {
+    if (!url()) return alertBox("Student books need the live class link. Set it up in Settings first.");
+    if (!tkey()) return askKey(() => shelf());
+    const o = overlay("Student books", "", `<input type="search" placeholder="Search a name" aria-label="Search a name" data-q style="width:200px"><select aria-label="Class" data-c><option value="">All classes</option></select><button type="button" data-lists>Class lists</button><button type="button" data-codes>Book codes</button>`);
+    busy(o.body);
+    let rows, roster;
+    try { const [a, b] = await Promise.all([get({ t: "shelf", key: tkey() }), get({ t: "codes", key: tkey() })]); if (!a.ok || !b.ok) { if (a.error === "key" || b.error === "key") { setKey(""); o.close(); return askKey(() => shelf(), "That key wasn't right."); } throw new Error("server"); } rows = a.rows; roster = b.rows; }
+    catch (e) { o.body.innerHTML = `<div class="bk-msg">Couldn't reach your live class script. Check the internet connection, and that you've deployed the latest version of the script.</div>`; return; }
+    const people = {}; // class|name → { cls, name, units: { unit: { title, lessons:Set, last } } }
+    const who = (c, n) => people[c + "|" + n.toLowerCase()] || (people[c + "|" + n.toLowerCase()] = { cls: c, name: n, units: {} });
+    roster.forEach((r) => who(r.cls, r.name));
+    rows.forEach((r) => { const p = who(r[3], r[4]), u = p.units[r[1]] || (p.units[r[1]] = { title: r[2], lessons: new Set(), last: 0 }); u.lessons.add(r[5]); u.last = Math.max(u.last, r[0]); });
+    const classes = [...new Set(Object.values(people).map((p) => p.cls))].sort(), cSel = o.tools.querySelector("[data-c]"), qIn = o.tools.querySelector("[data-q]");
+    cSel.innerHTML += classes.map((c) => `<option>${E(c)}</option>`).join("");
+    const draw = () => {
+      const q = qIn.value.trim().toLowerCase(), c = cSel.value, list = Object.values(people).filter((p) => (!c || p.cls === c) && (!q || p.name.toLowerCase().includes(q)));
+      if (!Object.keys(people).length) { o.body.innerHTML = `<div class="bk-msg"><h2>No books yet</h2>Add your class lists first (Class lists, top right). Students then pick their name when they join a lesson, and each lesson they hand in becomes a chapter in their book for that unit.</div>`; return; }
+      if (!list.length) { o.body.innerHTML = `<div class="bk-msg">No student matches “${E(qIn.value)}”.</div>`; return; }
+      const byC = {}; list.forEach((p) => (byC[p.cls] = byC[p.cls] || []).push(p));
+      o.body.innerHTML = Object.keys(byC).sort().map((k) => `<section class="bk-cls"><h3>${E(k)} <span style="font-weight:500;color:#5B6E73;font-size:14px">${byC[k].length} student${byC[k].length === 1 ? "" : "s"}</span></h3><div class="bk-grid">${byC[k].sort((a, b) => a.name.localeCompare(b.name)).map((p) => `<div class="bk-st"><b>${E(p.name)}</b>${Object.keys(p.units).length ? Object.keys(p.units).sort((a, b) => lnum(a) - lnum(b)).map((u) => `<button type="button" class="bk-unit" data-u="${E(u)}" data-c="${E(p.cls)}" data-n="${E(p.name)}">📘 ${E(unitName(u, ""))}<span class="n">${p.units[u].lessons.size} lesson${p.units[u].lessons.size === 1 ? "" : "s"} · ${day(p.units[u].last)}</span></button>`).join("") : `<span class="none">Nothing handed in yet</span>`}</div>`).join("")}</div></section>`).join("");
+      o.body.querySelectorAll("[data-u]").forEach((b) => (b.onclick = () => book({ unit: b.dataset.u, cls: b.dataset.c, name: b.dataset.n, key: tkey() }, () => shelf())));
+    };
+    qIn.oninput = draw; cSel.onchange = draw; draw(); setTimeout(() => qIn.focus(), 0);
+    o.tools.querySelector("[data-lists]").onclick = () => lists(roster);
+    o.tools.querySelector("[data-codes]").onclick = () => codes(roster);
+  }
+  function askKey(then, err) {
+    const o = overlay("Student books", "Teacher only");
+    o.body.innerHTML = `<div class="bk-msg"><h2>Your teacher key</h2>Type the key you use for the Live class view.<label for="bkKey">Teacher key</label><input id="bkKey" type="password" autocomplete="off">${err ? `<div class="bk-err">${E(err)}</div>` : ""}<button type="button" class="bk-go" data-go>Open the bookshelf</button></div>`;
+    const go = () => { const v = o.body.querySelector("#bkKey").value.trim(); if (!v) return; setKey(v); o.close(); then(); };
+    o.body.querySelector("[data-go]").onclick = go; o.body.querySelector("#bkKey").onkeydown = (e) => { if (e.key === "Enter") go(); }; setTimeout(() => o.body.querySelector("#bkKey").focus(), 0);
+  }
+  function alertBox(t) { const o = overlay("Student books", ""); o.body.innerHTML = `<div class="bk-msg">${E(t)}</div>`; }
+
+  // ---- class lists: one name per line; book codes are made for new names ----
+  function lists(roster) {
+    const o = overlay("Class lists", "One name per line. Students choose from these when they join a lesson.", `<button type="button" data-back>← Bookshelf</button>`);
+    o.tools.querySelector("[data-back]").onclick = () => shelf();
+    const by = {}; roster.forEach((r) => (by[r.cls] = by[r.cls] || []).push(r.name));
+    let local = {}; try { local = (JSON.parse(localStorage.getItem("jw-class-lists") || "{}").list) || {}; } catch (e) { /* none */ }
+    const block = (c, names) => `<div class="bk-cl" style="margin:0 0 16px"><label>Class</label><input data-cn value="${E(c)}" placeholder="e.g. 8X2" style="max-width:200px"><label>Names</label><textarea data-cs placeholder="One name per line">${E(names.join("\n"))}</textarea></div>`;
+    o.body.innerHTML = `<div class="bk-msg" style="max-width:760px"><h2>Class lists</h2><p style="margin:0;color:#5B6E73">Use the same spelling as students will recognise, for example “Nia Cole”. Taking a name off a list doesn't delete their book.</p><div data-blocks style="margin-top:12px">${(Object.keys(by).length ? Object.keys(by).sort() : [""]).map((c) => block(c, (by[c] || []).sort())).join("")}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="bk-alt" data-add>+ Add a class</button>${Object.keys(local).length ? `<button type="button" class="bk-alt" data-local>Copy my name-picker lists (${Object.keys(local).length})</button>` : ""}</div>
+      <button type="button" class="bk-go" data-save>Save class lists</button><div data-m></div></div>`;
+    const blocks = o.body.querySelector("[data-blocks]");
+    o.body.querySelector("[data-add]").onclick = () => { blocks.insertAdjacentHTML("beforeend", block("", [])); blocks.lastElementChild.querySelector("[data-cn]").focus(); };
+    const lb = o.body.querySelector("[data-local]"); if (lb) lb.onclick = () => { Object.keys(local).forEach((c) => { const ex = [...blocks.querySelectorAll(".bk-cl")].find((b) => b.querySelector("[data-cn]").value.trim().toUpperCase() === c.toUpperCase()); if (ex) return; blocks.insertAdjacentHTML("beforeend", block(c, local[c] || [])); }); };
+    o.body.querySelector("[data-save]").onclick = async () => {
+      const classes = {}; blocks.querySelectorAll(".bk-cl").forEach((b) => { const c = b.querySelector("[data-cn]").value.trim().toUpperCase(); if (!c) return; classes[c] = (classes[c] || []).concat(b.querySelector("[data-cs]").value.split(/\n|,/).map((x) => x.trim()).filter(Boolean)); });
+      const m = o.body.querySelector("[data-m]"); m.innerHTML = `<p>Saving…</p>`;
+      try { const j = await post({ t: "classes", key: tkey(), classes }); if (!j.ok) throw new Error(j.error);
+        try { const d = JSON.parse(localStorage.getItem("jw-class-lists") || "{}"); d.list = Object.assign(d.list || {}, classes); localStorage.setItem("jw-class-lists", JSON.stringify(d)); } catch (e) { /* the name picker keeps its own lists */ }
+        m.innerHTML = `<p style="color:#1F8A5B;font-weight:600">✓ Saved: ${j.rows.length} students in ${Object.keys(classes).length} class${Object.keys(classes).length === 1 ? "" : "es"}. Each new student has a book code (Book codes, top right).</p>`; roster.splice(0, roster.length, ...j.rows); }
+      catch (e) { m.innerHTML = `<div class="bk-err">Couldn't save. ${e.message === "key" ? "Your teacher key wasn't right." : "Check the connection and that the latest script is deployed."}</div>`; }
+    };
+  }
+  function codes(roster) {
+    const o = overlay("Book codes", "Each student uses their code to open their own book.", `<button type="button" data-back>← Bookshelf</button><button type="button" class="gold" data-print>🖨 Print slips</button>`);
+    o.tools.querySelector("[data-back]").onclick = () => shelf();
+    const by = {}; roster.forEach((r) => (by[r.cls] = by[r.cls] || []).push(r));
+    const html = Object.keys(by).sort().map((c) => `<h3 style="margin:18px 0 8px">${E(c)}</h3><table><tr><th>Name</th><th>Book code</th></tr>${by[c].sort((a, b) => a.name.localeCompare(b.name)).map((r) => `<tr><td>${E(r.name)}</td><td><code>${E(r.code)}</code></td></tr>`).join("")}</table>`).join("");
+    o.body.innerHTML = `<div class="bk-msg bk-codes" style="max-width:640px"><h2>Book codes</h2><p style="margin:0;color:#5B6E73">Print the slips, cut them up and have students stick theirs in the back of their exercise book.</p>${html || "<p>No class lists yet.</p>"}</div>`;
+    o.tools.querySelector("[data-print]").onclick = () => printDoc(`<h2 style="font-family:Arial">Book codes</h2>${Object.keys(by).sort().map((c) => by[c].sort((a, b) => a.name.localeCompare(b.name)).map((r) => `<div style="display:inline-block;width:46%;margin:0 2% 10px 0;padding:10px 12px;border:1px dashed #999;font-family:Arial;page-break-inside:avoid"><div style="font-size:11pt">${E(r.name)} · ${E(c)}</div><div style="font-size:9pt;color:#555">My maths book code</div><div style="font:bold 18pt monospace">${E(r.code)}</div></div>`).join("")).join("")}`, "Book codes");
+  }
+
+  // ---- a student opens their own book ----
+  async function mine(prefill) {
+    if (!url()) return alertBox("Books need your teacher's live class link.");
+    const o = overlay("My book", "");
+    let saved = ""; try { saved = localStorage.getItem("jw-book-code") || ""; } catch (e) { /* none */ }
+    const p = prefill || {};
+    o.body.innerHTML = `<div class="bk-msg"><h2>Open my book</h2>Your book has every lesson you've handed in for the unit, with your teacher's marking.<label for="bkC">Class</label><input id="bkC" value="${E(p.cls || "")}" placeholder="e.g. 8X2"><label for="bkN">Name</label><input id="bkN" value="${E(p.name || "")}" placeholder="Your name as your teacher wrote it"><label for="bkK">Book code</label><input id="bkK" value="${E(saved)}" placeholder="e.g. owl-47" autocomplete="off"><button type="button" class="bk-go" data-go>Open my book</button><div data-m></div></div>`;
+    const go = async () => {
+      const cls = o.body.querySelector("#bkC").value.trim(), name = o.body.querySelector("#bkN").value.trim(), code = o.body.querySelector("#bkK").value.trim(), m = o.body.querySelector("[data-m]");
+      if (!cls || !name || !code) { m.innerHTML = `<div class="bk-err">Fill in your class, name and book code.</div>`; return; }
+      m.innerHTML = "<p>Opening…</p>";
+      try { const j = await get({ t: "mybooks", cls, name, code }); if (!j.ok) { m.innerHTML = `<div class="bk-err">That name and book code don't match. Check your code, or ask your teacher.</div>`; return; }
+        try { localStorage.setItem("jw-book-code", code); } catch (e) { /* not kept */ }
+        const units = {}; j.rows.forEach((r) => { (units[r[1]] = units[r[1]] || { title: r[2], n: new Set() }).n.add(r[5]); });
+        const ks = Object.keys(units).sort((a, b) => lnum(a) - lnum(b));
+        if (!ks.length) { m.innerHTML = `<p>You haven't handed in a lesson yet. Hand one in and it will appear here.</p>`; return; }
+        if (ks.length === 1) return book({ unit: ks[0], cls, name, code });
+        m.innerHTML = `<p>Choose a book:</p>${ks.map((u) => `<button type="button" class="bk-unit" style="width:100%;margin:0 0 8px" data-u="${E(u)}">📘 ${E(unitName(u, units[u].title))}<span class="n">${units[u].n.size} lesson${units[u].n.size === 1 ? "" : "s"}</span></button>`).join("")}`;
+        m.querySelectorAll("[data-u]").forEach((b) => (b.onclick = () => book({ unit: b.dataset.u, cls, name, code })));
+      } catch (e) { m.innerHTML = `<div class="bk-err">Couldn't reach your teacher's book store. Try again in a moment.</div>`; }
+    };
+    o.body.querySelector("[data-go]").onclick = go; o.body.querySelectorAll("input").forEach((i) => (i.onkeydown = (e) => { if (e.key === "Enter") go(); }));
+  }
+
+  // ---- reading a book: cover, then one lesson per page ----
+  async function book(q, back) {
+    const o = overlay(q.name, `${q.cls} · ${unitName(q.unit, "")}`, `${back ? `<button type="button" data-back>← Bookshelf</button>` : ""}<button type="button" class="gold" data-pdf>⬇ Download book (PDF)</button>`);
+    if (back) o.tools.querySelector("[data-back]").onclick = back;
+    busy(o.body, "Opening the book…");
+    let b; try { b = await get(Object.assign({ t: "book" }, q)); if (!b.ok) throw new Error(b.error); } catch (e) { o.body.innerHTML = `<div class="bk-msg">Couldn't open this book.</div>`; return; }
+    o.sub.textContent = `${b.cls} · ${unitName(b.unit, b.unitTitle)}`;
+    const ch = b.chapters, pages = ["cover", ...ch.map((_, i) => i)];
+    const cover = () => `<div class="bk-cover"><div class="k">${E(unitName(b.unit, b.unitTitle))}</div><h1>${E(b.name)}</h1><div class="k">${E(b.cls)}</div><div class="line"></div>
+      <p style="margin:0;color:#3E5A60;line-height:1.5">This book holds the work handed in for each lesson of the unit, in lesson order. Each chapter is the record made from the student's own answers: the questions, every answer given with the time, their working and the teacher's marking.</p>
+      <table><tr><th>Lesson</th><th>Title</th><th>Handed in</th><th>Summary</th></tr>${ch.map((c, i) => `<tr><td><a href="#" data-pg="${i + 1}">${E(c.lesson)}</a></td><td>${E(c.title)}</td><td>${E(dt(c.at))}${c.times.length > 1 ? `<br><span style="color:#5B6E73;font-size:12px">${c.times.length} hand-ins: latest shown</span>` : ""}</td><td>${E(c.summary)}</td></tr>`).join("")}</table>
+      ${ch.length ? "" : "<p>No lessons handed in yet.</p>"}</div>`;
+    o.body.innerHTML = `<div class="bk-book"><nav class="bk-toc" aria-label="Contents"><button type="button" data-p="0">Cover<span>Contents</span></button>${ch.map((c, i) => `<button type="button" data-p="${i + 1}">${E(c.lesson)} ${E(c.title)}<span>${E(day(c.at))}</span></button>`).join("")}</nav><div><div class="bk-page" data-page></div><div class="bk-nav"><button type="button" class="bk-alt" data-prev>← Previous</button><span data-pn style="color:#5B6E73;font-size:14px"></span><button type="button" class="bk-alt" data-next>Next →</button></div></div></div>`;
+    const pg = o.body.querySelector("[data-page]");
+    let at = 0;
+    const show = (i) => {
+      at = Math.max(0, Math.min(pages.length - 1, i));
+      o.body.querySelectorAll("[data-p]").forEach((x) => x.classList.toggle("on", +x.dataset.p === at));
+      o.body.querySelector("[data-pn]").textContent = `Page ${at + 1} of ${pages.length}`;
+      o.body.querySelector("[data-prev]").disabled = at === 0; o.body.querySelector("[data-next]").disabled = at === pages.length - 1;
+      if (at === 0) { pg.innerHTML = cover(); pg.querySelectorAll("[data-pg]").forEach((a) => (a.onclick = (e) => { e.preventDefault(); show(+a.dataset.pg); })); }
+      else { const c = ch[at - 1];
+        pg.innerHTML = `<div class="bk-ph"><h2>${E(c.lesson)} ${E(c.title)}</h2><span>Handed in ${E(dt(c.at))}${c.times.length > 1 ? ` · handed in ${c.times.length} times, latest shown` : ""}</span></div><iframe title="${E(c.lesson)} record" sandbox="allow-same-origin"></iframe>`;
+        const fr = pg.querySelector("iframe"); fr.srcdoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;font-family:Arial,sans-serif;font-size:11pt;color:#222}img{max-width:100%}h2{font-size:16pt}h3{font-size:13pt}</style></head><body>${clean(c.html)}</body></html>`;
+        fr.onload = () => { try { fr.style.height = fr.contentDocument.documentElement.scrollHeight + 20 + "px"; } catch (e) { fr.style.height = "70vh"; } };
+      }
+      o.body.scrollTop = 0;
+    };
+    o.body.querySelectorAll("[data-p]").forEach((x) => (x.onclick = () => show(+x.dataset.p)));
+    o.body.querySelector("[data-prev]").onclick = () => show(at - 1); o.body.querySelector("[data-next]").onclick = () => show(at + 1);
+    const keys = (e) => { if (!document.body.contains(o.ov)) return removeEventListener("keydown", keys); if (e.target.closest("input, textarea, select")) return; if (e.key === "ArrowRight") show(at + 1); if (e.key === "ArrowLeft") show(at - 1); };
+    addEventListener("keydown", keys);
+    o.tools.querySelector("[data-pdf]").onclick = () => printDoc(`<div style="font-family:Arial,sans-serif"><div style="padding-top:40mm"><div style="color:#555;font-weight:bold">${E(unitName(b.unit, b.unitTitle))}</div><h1 style="font-size:34pt;margin:8px 0">${E(b.name)}</h1><div style="color:#555">${E(b.cls)}</div><table style="border-collapse:collapse;width:100%;margin-top:30px">${ch.map((c) => `<tr><td style="border-bottom:1px solid #ccc;padding:6px">${E(c.lesson)} ${E(c.title)}</td><td style="border-bottom:1px solid #ccc;padding:6px">${E(dt(c.at))}</td><td style="border-bottom:1px solid #ccc;padding:6px">${E(c.summary)}</td></tr>`).join("")}</table></div>${ch.map((c) => `<div style="page-break-before:always"><h2 style="border-bottom:2px solid #0F3D45;padding-bottom:4px">${E(c.lesson)} ${E(c.title)} <span style="font-size:10pt;color:#555;font-weight:normal">· handed in ${E(dt(c.at))}</span></h2>${clean(c.html)}</div>`).join("")}</div>`, `${b.name} ${b.cls} ${unitName(b.unit, "")}`);
+    show(0);
+  }
+  function printDoc(inner, title) {
+    if (typeof printCopy === "function" && printCopy(inner, title, "")) return;
+    const w = window.open("", "_blank"); if (!w) return alertBox("Printing is blocked here. Open the page in its own tab and try again.");
+    w.document.open(); w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${E(title)}</title></head><body>${inner}<script>setTimeout(function(){print()},400)<\/script></body></html>`); w.document.close();
+  }
+  return { shelf, mine, book };
+})();
+// ===BOOKS_END===
+
 function boardsHTML() { const b = state.boards || []; return b.length ? `<h3 style="margin:18px 0 6px">Working with my teacher (shared board)</h3>` + b.map((x) => `<div style="page-break-inside:avoid;margin:0 0 14px"><p style="margin:4px 0" class="small">${new Date(x.at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</p><img src="${x.img}" alt="Shared board" style="width:100%;max-width:640px;border:1px solid #ccc"></div>`).join("") : ""; }
 // the teacher's comments, listed in words at the top of the hand-in, so the feedback can't be missed
 function fbSummaryHTML() {
@@ -6641,8 +6870,11 @@ function handinHTML(name, cls, score) {
     recordSummary() + `<h2 style="margin:14px 0 4px">Overview</h2><table><tr><th>Section</th><th>Question</th><th>Result</th></tr>${rows.map((r) => `<tr><td>${esc(r.sec)}</td><td>${esc(r.label)}</td><td class="${r.cls}">${esc(r.status)}</td></tr>`).join("")}</table>` +
     workbookHTML(true) + `<p class="small" style="margin-top:14px">This record was made by the lesson page from the student's own answers on their device, at ${esc(new Date().toLocaleString("en-GB"))}. Times are from the student's device clock. Every Check press is listed; nothing is left out or merged. © J. Wilkinson 2026 · All rights reserved</p></body></html>`;
 }
+// this lesson as a chapter of the student's book for the unit
+const UNIT = { id: L.unitId || ((/^U\d+/i.exec(L.id) || [])[0] || "").toUpperCase() || "Unit", title: String(L.unit || "").replace(/^Year\s*\d+\s*·\s*/i, "") };
+function bookChapter(score) { return { unit: UNIT.id, unitTitle: UNIT.title, title: texPlain(L.title), summary: score, html: recordSummary() + workbookHTML(true) }; }
 async function liveHandin(name, cls, score) {
-  const res = await fetch(LIVE.url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ t: "handin", lesson: L.id, name, cls, score, html: handinHTML(name, cls, score) }) });
+  const res = await fetch(LIVE.url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ t: "handin", lesson: L.id, name, cls, score, html: handinHTML(name, cls, score), chapter: bookChapter(score) }) });
   const j = await res.json(); if (!j || !j.ok) throw new Error((j && j.error) || "failed"); return j;
 }
 
