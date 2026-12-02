@@ -3501,7 +3501,7 @@ const NAMES_KEY = "jw-class-lists", ABSENT = {};
 function loadClasses() { let d; try { d = JSON.parse(localStorage.getItem(NAMES_KEY)) || { cur: "", list: {} }; } catch (e) { d = { cur: "", list: {} }; }
   d.list = d.list || {}; Object.keys(d.list).forEach((c) => { const v = d.list[c]; if (Array.isArray(v)) d.list[c] = { names: v, used: [] }; else if (!v || !Array.isArray(v.names)) d.list[c] = { names: [], used: [] }; else if (!Array.isArray(v.used)) v.used = []; });
   return SHEET_PICKER ? withSheetLists(d) : d; }
-const SHEET_PICKER = LID !== "u5-l5"; // from U5-L6: the picker also loads the Class lists saved in your records spreadsheet
+const SHEET_PICKER = true; // the picker loads the Class lists saved in your records spreadsheet (each Google Sites page keeps its own browser storage, so it can't rely on that)
 // the classes saved in Class lists (your records spreadsheet) are used on every computer; names read first-name first for calling out
 function withSheetLists(d) {
   let s = null; try { s = JSON.parse(localStorage.getItem("jw-class-pick") || "null"); } catch (e) { /* none */ }
