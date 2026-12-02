@@ -6364,7 +6364,7 @@ const SBOARD = (() => {
 
 // ---------- Live class: progress to the teacher's laptop, and hand-in to the teacher's Drive ----------
 // LIVE.url is the teacher's Google Apps Script web app (see the setup notes). Without it, none of this runs.
-const LIVE = {"url": "https://script.google.com/macros/s/AKfycbx-tl0PShy6reyBB2uDzr3ZH8914NP3MgEzGuEXHmgfPf1QzQOYESF49XF8YTOZTMh6/exec"};
+const LIVE = {"url": "https://script.google.com/macros/s/AKfycbxW8AnIA09oX_ah8CICjAockfJD67rDUxPj0BhLV6TXI-c6hOMXl1qXwzTSty5GjXc/exec"};
 const LIVE_IDLE = 90; // seconds without touching the lesson before a student shows as idle
 (() => { const st = document.createElement("style"); st.textContent = `
 #livebar { margin: 0 0 12px; }
