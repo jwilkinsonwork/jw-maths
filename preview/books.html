@@ -131,12 +131,12 @@ const BOOKS = (() => {
       <button type="button" class="bk-go" data-save>Save class lists</button><div data-m></div></div>`;
     const blocks = o.body.querySelector("[data-blocks]");
     o.body.querySelector("[data-add]").onclick = () => { blocks.insertAdjacentHTML("beforeend", block("", [])); blocks.lastElementChild.querySelector("[data-cn]").focus(); };
-    const lb = o.body.querySelector("[data-local]"); if (lb) lb.onclick = () => { Object.keys(local).forEach((c) => { const ex = [...blocks.querySelectorAll(".bk-cl")].find((b) => b.querySelector("[data-cn]").value.trim().toUpperCase() === c.toUpperCase()); if (ex) return; blocks.insertAdjacentHTML("beforeend", block(c, local[c] || [])); }); };
+    const lb = o.body.querySelector("[data-local]"); if (lb) lb.onclick = () => { Object.keys(local).forEach((c) => { const ex = [...blocks.querySelectorAll(".bk-cl")].find((b) => b.querySelector("[data-cn]").value.trim().toUpperCase() === c.toUpperCase()); if (ex) return; const v = local[c]; blocks.insertAdjacentHTML("beforeend", block(c, Array.isArray(v) ? v : (v && v.names) || [])); }); };
     o.body.querySelector("[data-save]").onclick = async () => {
       const classes = {}; blocks.querySelectorAll(".bk-cl").forEach((b) => { const c = b.querySelector("[data-cn]").value.trim().toUpperCase(); if (!c) return; classes[c] = (classes[c] || []).concat(b.querySelector("[data-cs]").value.split(/\n/).map((x) => x.trim()).filter(Boolean)); });
       const m = o.body.querySelector("[data-m]"); m.innerHTML = `<p>Saving…</p>`;
       try { const j = await post({ t: "classes", key: tkey(), classes }); if (!j.ok) throw new Error(j.error);
-        try { const d = JSON.parse(localStorage.getItem("jw-class-lists") || "{}"); d.list = Object.assign(d.list || {}, classes); localStorage.setItem("jw-class-lists", JSON.stringify(d)); } catch (e) { /* the name picker keeps its own lists */ }
+        try { const d = JSON.parse(localStorage.getItem("jw-class-lists") || "{}"); d.list = d.list || {}; Object.keys(classes).forEach((c) => { const was = d.list[c] || {}; d.list[c] = { names: classes[c], used: (was.used || []).filter((x) => classes[c].includes(x)) }; }); localStorage.setItem("jw-class-lists", JSON.stringify(d)); } catch (e) { /* the name picker keeps its own lists */ }
         roster.splice(0, roster.length, ...j.rows); lists(roster); // show the lists as saved (surname first, in order)
         const m2 = document.querySelector(".bk-ov [data-m]") || m; m2.innerHTML = `<p style="color:#1F8A5B;font-weight:600">✓ Saved: ${j.rows.length} students in ${Object.keys(classes).length} class${Object.keys(classes).length === 1 ? "" : "es"}. Each new student has a book code (Book codes, top right).</p>`; }
       catch (e) { m.innerHTML = `<div class="bk-err">Couldn't save. ${e.message === "key" ? "Your teacher key wasn't right." : "Check the connection and that the latest script is deployed."}</div>`; }

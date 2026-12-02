@@ -3498,11 +3498,24 @@ function openTally(slideEl, ti) {
 }
 // ---------- teacher: random name picker (class lists stay in this browser only) ----------
 const NAMES_KEY = "jw-class-lists", ABSENT = {};
-function loadClasses() { try { return JSON.parse(localStorage.getItem(NAMES_KEY)) || { cur: "", list: {} }; } catch (e) { return { cur: "", list: {} }; } }
+function loadClasses() { let d; try { d = JSON.parse(localStorage.getItem(NAMES_KEY)) || { cur: "", list: {} }; } catch (e) { d = { cur: "", list: {} }; }
+  d.list = d.list || {}; Object.keys(d.list).forEach((c) => { const v = d.list[c]; if (Array.isArray(v)) d.list[c] = { names: v, used: [] }; else if (!v || !Array.isArray(v.names)) d.list[c] = { names: [], used: [] }; else if (!Array.isArray(v.used)) v.used = []; });
+  return SHEET_PICKER ? withSheetLists(d) : d; }
+const SHEET_PICKER = LID !== "u5-l5"; // from U5-L6: the picker also loads the Class lists saved in your records spreadsheet
+// the classes saved in Class lists (your records spreadsheet) are used on every computer; names read first-name first for calling out
+function withSheetLists(d) {
+  let s = null; try { s = JSON.parse(localStorage.getItem("jw-class-pick") || "null"); } catch (e) { /* none */ }
+  if (s && Object.keys(s).length) { d.list = d.list || {}; Object.keys(s).forEach((c) => { const names = s[c].map((n) => { const i = n.indexOf(","); return i < 0 ? n : (n.slice(i + 1).trim() + " " + n.slice(0, i).trim()).trim(); }), was = d.list[c] || {};
+    d.list[c] = { names, used: (was.used || []).filter((x) => names.includes(x)) }; }); if (!d.cur || !d.list[d.cur]) d.cur = Object.keys(d.list)[0] || ""; }
+  return d;
+}
 function saveClasses(d) { try { localStorage.setItem(NAMES_KEY, JSON.stringify(d)); } catch (e) { /* storage not available */ } }
 function openPicker() {
   if (document.querySelector(".np-panel")) return;
   const D = loadClasses();
+  if (SHEET_PICKER && typeof LIVE !== "undefined" && LIVE.url) fetch(`${LIVE.url}?t=classes`).then((r) => r.json()).then((j) => { if (!j || !j.ok || j.hello || !j.classes) return; // pick up the latest Class lists
+    try { localStorage.setItem("jw-class-pick", JSON.stringify(j.classes)); } catch (e) { /* storage not available */ }
+    withSheetLists(D); if (document.body.contains(md)) draw(); }).catch(() => {});
   const md = document.createElement("div"); md.className = "kw-modal fixed";
   md.innerHTML = `<div class="np-panel" role="dialog" aria-label="Pick a name"><div class="mt-head"><b>Pick a name</b><select class="np-class" aria-label="Class"></select><button type="button" class="np-edit">✎ Edit classes</button><button class="kw-close" aria-label="Close">✕</button></div><div class="np-main"><div class="np-name" aria-live="polite"></div><div class="np-btns"><button type="button" class="np-go primary">🎲 Pick a name</button><button type="button" class="np-reset">Start again</button></div><div class="np-left"></div><div class="np-chips"></div></div><div class="np-editor" hidden><label>Class name <input class="np-cn" placeholder="e.g. 8X2"></label><label>Names, one per line<textarea class="np-ta" rows="10" placeholder="Aisha&#10;Ben&#10;Chloe"></textarea></label><div class="np-btns"><button type="button" class="np-save primary">Save class</button><button type="button" class="np-new">+ New class</button><button type="button" class="np-del">Delete class</button><button type="button" class="np-cancel">Cancel</button></div><p class="muted small">Names are saved in this browser on this computer only. They are not sent anywhere.</p></div></div>`;
   document.body.appendChild(md); titleCase(md);
@@ -6785,12 +6798,12 @@ const BOOKS = (() => {
       <button type="button" class="bk-go" data-save>Save class lists</button><div data-m></div></div>`;
     const blocks = o.body.querySelector("[data-blocks]");
     o.body.querySelector("[data-add]").onclick = () => { blocks.insertAdjacentHTML("beforeend", block("", [])); blocks.lastElementChild.querySelector("[data-cn]").focus(); };
-    const lb = o.body.querySelector("[data-local]"); if (lb) lb.onclick = () => { Object.keys(local).forEach((c) => { const ex = [...blocks.querySelectorAll(".bk-cl")].find((b) => b.querySelector("[data-cn]").value.trim().toUpperCase() === c.toUpperCase()); if (ex) return; blocks.insertAdjacentHTML("beforeend", block(c, local[c] || [])); }); };
+    const lb = o.body.querySelector("[data-local]"); if (lb) lb.onclick = () => { Object.keys(local).forEach((c) => { const ex = [...blocks.querySelectorAll(".bk-cl")].find((b) => b.querySelector("[data-cn]").value.trim().toUpperCase() === c.toUpperCase()); if (ex) return; const v = local[c]; blocks.insertAdjacentHTML("beforeend", block(c, Array.isArray(v) ? v : (v && v.names) || [])); }); };
     o.body.querySelector("[data-save]").onclick = async () => {
       const classes = {}; blocks.querySelectorAll(".bk-cl").forEach((b) => { const c = b.querySelector("[data-cn]").value.trim().toUpperCase(); if (!c) return; classes[c] = (classes[c] || []).concat(b.querySelector("[data-cs]").value.split(/\n/).map((x) => x.trim()).filter(Boolean)); });
       const m = o.body.querySelector("[data-m]"); m.innerHTML = `<p>Saving…</p>`;
       try { const j = await post({ t: "classes", key: tkey(), classes }); if (!j.ok) throw new Error(j.error);
-        try { const d = JSON.parse(localStorage.getItem("jw-class-lists") || "{}"); d.list = Object.assign(d.list || {}, classes); localStorage.setItem("jw-class-lists", JSON.stringify(d)); } catch (e) { /* the name picker keeps its own lists */ }
+        try { const d = JSON.parse(localStorage.getItem("jw-class-lists") || "{}"); d.list = d.list || {}; Object.keys(classes).forEach((c) => { const was = d.list[c] || {}; d.list[c] = { names: classes[c], used: (was.used || []).filter((x) => classes[c].includes(x)) }; }); localStorage.setItem("jw-class-lists", JSON.stringify(d)); } catch (e) { /* the name picker keeps its own lists */ }
         roster.splice(0, roster.length, ...j.rows); lists(roster); // show the lists as saved (surname first, in order)
         const m2 = document.querySelector(".bk-ov [data-m]") || m; m2.innerHTML = `<p style="color:#1F8A5B;font-weight:600">✓ Saved: ${j.rows.length} students in ${Object.keys(classes).length} class${Object.keys(classes).length === 1 ? "" : "es"}. Each new student has a book code (Book codes, top right).</p>`; }
       catch (e) { m.innerHTML = `<div class="bk-err">Couldn't save. ${e.message === "key" ? "Your teacher key wasn't right." : "Check the connection and that the latest script is deployed."}</div>`; }
