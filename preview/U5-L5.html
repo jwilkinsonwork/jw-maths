@@ -5545,7 +5545,7 @@ function answersNow() {
 function handinSection() {
   const d = document.createElement("div");
   d.className = "handin";
-  d.innerHTML = `<h2>Hand in your work</h2><p class="intro noprint">Type your name and class, check your results, then send them to your teacher.</p>
+  d.innerHTML = `<h2>Hand in your work</h2><p class="intro noprint">${hasLists() ? "Check your results, then send them to your teacher." : "Type your name and class, check your results, then send them to your teacher."}</p>
     <div class="noprint"><label for="hiName">Your name</label><input type="text" id="hiName" autocomplete="name"><label for="hiClass">Your class</label><input type="text" id="hiClass" placeholder="e.g. 8X2"></div>
     <div id="handinSheet"><div class="printhead"><h2>${esc(L.id)} ${tex(L.title)}</h2><p data-who></p></div><div class="summary" data-score></div><table class="htable"><thead><tr><th>Section</th><th>Question</th><th>Result</th></tr></thead><tbody></tbody></table><div data-pads></div></div>
     <div class="hbtns noprint"><a class="primary" data-send target="_blank" rel="noopener" role="button">Send to my teacher</a><button data-pdf>Save as PDF</button><button data-copy>Copy my results</button>${LIVE.url ? `<button data-mybook>📚 My work</button>` : ""}<span class="fb small" data-msg></span></div>
@@ -5553,7 +5553,7 @@ function handinSection() {
     <details class="noprint" style="margin-top:22px"><summary class="small">Finished and handed in? Clear this device for the next person</summary><p class="small">This removes every answer saved on this device for this lesson.</p><button data-clear>Clear my answers</button></details>`;
   const nm = d.querySelector("#hiName"), cl = d.querySelector("#hiClass");
   nm.value = state.name || ""; cl.value = state.cls || "";
-  const lockWho = () => { if (!hasLists()) return; nm.readOnly = cl.readOnly = true; nm.value = state.verified ? state.name || "" : ""; cl.value = state.verified ? state.cls || "" : ""; nm.placeholder = cl.placeholder = "Join at the top of the page first"; };
+  const lockWho = () => { if (!hasLists()) return; nm.readOnly = cl.readOnly = true; nm.style.background = cl.style.background = "#EEF3F4"; nm.title = cl.title = "This is the name you joined the lesson with"; nm.value = state.verified ? state.name || "" : ""; cl.value = state.verified ? state.cls || "" : ""; nm.placeholder = cl.placeholder = "Join at the top of the page first"; };
   lockWho(); document.addEventListener("joined", () => { lockWho(); render(); });
   const mb = d.querySelector("[data-mybook]"); if (mb) mb.onclick = () => BOOKS.mine({ cls: state.cls || cl.value, name: state.name || nm.value, code: state.code || "" });
   const render = () => {
@@ -6775,12 +6775,12 @@ const BOOKS = (() => {
 
   // ---- class lists: one name per line; book codes are made for new names ----
   function lists(roster) {
-    const o = overlay("Class lists", "One student per line, surname first: Cole, Nia. Students choose from these when they join a lesson.", `<button type="button" data-back>← Bookshelf</button>`);
+    const o = overlay("Class lists", "One student per line. Students choose from these when they join a lesson.", `<button type="button" data-back>← Bookshelf</button>`);
     o.tools.querySelector("[data-back]").onclick = () => shelf();
     const by = {}; roster.forEach((r) => (by[r.cls] = by[r.cls] || []).push(r.name));
     let local = {}; try { local = (JSON.parse(localStorage.getItem("jw-class-lists") || "{}").list) || {}; } catch (e) { /* none */ }
-    const block = (c, names) => `<div class="bk-cl" style="margin:0 0 16px"><label>Class</label><input data-cn value="${E(c)}" placeholder="e.g. 8X2" style="max-width:200px"><label>Names</label><textarea data-cs placeholder="One student per line, e.g.&#10;Cole, Nia&#10;Khan, Amir">${E(names.join("\n"))}</textarea></div>`;
-    o.body.innerHTML = `<div class="bk-msg" style="max-width:760px"><h2>Class lists</h2><p style="margin:0;color:#5B6E73">Use the same spelling as students will recognise, for example “Nia Cole”. Taking a name off a list doesn't delete their book.</p><div data-blocks style="margin-top:12px">${(Object.keys(by).length ? Object.keys(by).sort() : [""]).map((c) => block(c, (by[c] || []).sort())).join("")}</div>
+    const block = (c, names) => `<div class="bk-cl" style="margin:0 0 16px"><label>Class</label><input data-cn value="${E(c)}" placeholder="e.g. 8X2" style="max-width:200px"><label>Names</label><textarea data-cs placeholder="One student per line, e.g.&#10;Nia Cole&#10;Amir Khan">${E(names.join("\n"))}</textarea></div>`;
+    o.body.innerHTML = `<div class="bk-msg" style="max-width:760px"><h2>Class lists</h2><p style="margin:0;color:#5B6E73;line-height:1.5">Type names as normal, one per line: “Nia Cole” is saved as “Cole, Nia”, so lists are in surname order. If a surname is more than one word, type it surname first with a comma yourself, for example “De Souza, Ana”. To correct a name or move a student to another class, use Rename on the Book codes page: they keep their code and their book. Taking a name off a list doesn't delete their book.</p><div data-blocks style="margin-top:12px">${(Object.keys(by).length ? Object.keys(by).sort() : [""]).map((c) => block(c, (by[c] || []).sort())).join("")}</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="bk-alt" data-add>+ Add a class</button>${Object.keys(local).length ? `<button type="button" class="bk-alt" data-local>Copy my name-picker lists (${Object.keys(local).length})</button>` : ""}</div>
       <button type="button" class="bk-go" data-save>Save class lists</button><div data-m></div></div>`;
     const blocks = o.body.querySelector("[data-blocks]");
@@ -6791,7 +6791,8 @@ const BOOKS = (() => {
       const m = o.body.querySelector("[data-m]"); m.innerHTML = `<p>Saving…</p>`;
       try { const j = await post({ t: "classes", key: tkey(), classes }); if (!j.ok) throw new Error(j.error);
         try { const d = JSON.parse(localStorage.getItem("jw-class-lists") || "{}"); d.list = Object.assign(d.list || {}, classes); localStorage.setItem("jw-class-lists", JSON.stringify(d)); } catch (e) { /* the name picker keeps its own lists */ }
-        m.innerHTML = `<p style="color:#1F8A5B;font-weight:600">✓ Saved: ${j.rows.length} students in ${Object.keys(classes).length} class${Object.keys(classes).length === 1 ? "" : "es"}. Each new student has a book code (Book codes, top right).</p>`; roster.splice(0, roster.length, ...j.rows); }
+        roster.splice(0, roster.length, ...j.rows); lists(roster); // show the lists as saved (surname first, in order)
+        const m2 = document.querySelector(".bk-ov [data-m]") || m; m2.innerHTML = `<p style="color:#1F8A5B;font-weight:600">✓ Saved: ${j.rows.length} students in ${Object.keys(classes).length} class${Object.keys(classes).length === 1 ? "" : "es"}. Each new student has a book code (Book codes, top right).</p>`; }
       catch (e) { m.innerHTML = `<div class="bk-err">Couldn't save. ${e.message === "key" ? "Your teacher key wasn't right." : "Check the connection and that the latest script is deployed."}</div>`; }
     };
   }
@@ -6799,12 +6800,25 @@ const BOOKS = (() => {
     const o = overlay("Book codes", "Each student uses their code to open their own book.", `<button type="button" data-back>← Bookshelf</button><button type="button" class="gold" data-print>🖨 Print slips</button>`);
     o.tools.querySelector("[data-back]").onclick = () => shelf();
     const by = {}; roster.forEach((r) => (by[r.cls] = by[r.cls] || []).push(r));
-    const html = Object.keys(by).sort().map((c) => `<h3 style="margin:18px 0 8px">${E(c)}</h3><table><tr><th>Name</th><th>Book code</th><th></th></tr>${by[c].sort((a, b) => a.name.localeCompare(b.name)).map((r) => `<tr data-row="${E(r.cls)}|${E(r.name)}"><td>${E(r.name)}</td><td><code>${E(r.code)}</code></td><td style="text-align:right"><button type="button" class="bk-alt" style="padding:4px 10px;font-size:13px" data-chg>Change</button></td></tr>`).join("")}</table>`).join("");
-    o.body.innerHTML = `<div class="bk-msg bk-codes" style="max-width:640px"><h2>Book codes</h2><p style="margin:0;color:#5B6E73">Print the slips, cut them up and have students stick theirs in the back of their exercise book. If a student forgets their code or someone else finds it out, press Change to give them a new one: the old code stops working straight away.</p>${html || "<p>No class lists yet.</p>"}</div>`;
+    const html = Object.keys(by).sort().map((c) => `<h3 style="margin:18px 0 8px">${E(c)}</h3><table><tr><th>Name</th><th>Book code</th><th></th></tr>${by[c].sort((a, b) => a.name.localeCompare(b.name)).map((r) => `<tr data-row="${E(r.cls)}|${E(r.name)}"><td>${E(r.name)}</td><td style="white-space:nowrap"><code>${E(r.code)}</code></td><td style="text-align:right;white-space:nowrap"><button type="button" class="bk-alt" style="padding:4px 10px;font-size:13px" data-ren>Rename</button> <button type="button" class="bk-alt" style="padding:4px 10px;font-size:13px" data-chg>Change code</button></td></tr>`).join("")}</table>`).join("");
+    o.body.innerHTML = `<div class="bk-msg bk-codes" style="max-width:860px"><h2>Book codes</h2><p style="margin:0;color:#5B6E73">Print the slips, cut them up and have students stick theirs in the back of their exercise book. If a student forgets their code or someone else finds it out, press Change code to give them a new one: the old code stops working straight away. Rename corrects a name or moves a student to another class; they keep their code and their book.</p>${html || "<p>No class lists yet.</p>"}</div>`;
+    // rename a student or move them to another class: same code, same book
+    o.body.querySelectorAll("[data-ren]").forEach((btn) => (btn.onclick = () => {
+      const tr = btn.closest("tr"), [cls, name] = tr.dataset.row.split("|"), cell = tr.children[0], was = cell.innerHTML;
+      cell.innerHTML = `<input data-rn value="${E(name)}" aria-label="Name" style="width:200px;padding:5px 8px;border:1px solid #C9D3D6;border-radius:6px;font:inherit"> <input data-rc value="${E(cls)}" aria-label="Class" style="width:70px;padding:5px 8px;border:1px solid #C9D3D6;border-radius:6px;font:inherit"> <button type="button" class="bk-go" style="margin:0;padding:5px 12px;font-size:13px;height:auto;background:#0F3D45;color:#fff;border-color:#0F3D45" data-ok>Save</button> <button type="button" class="bk-alt" style="padding:5px 10px;font-size:13px" data-no>Cancel</button><div data-e style="color:#B0362A;font-size:13px"></div>`;
+      tr.querySelectorAll("[data-ren],[data-chg]").forEach((b) => (b.hidden = true)); const inp = cell.querySelector("[data-rn]"); inp.focus(); inp.select();
+      cell.querySelector("[data-no]").onclick = () => { cell.innerHTML = was; tr.querySelectorAll("[data-ren],[data-chg]").forEach((b) => (b.hidden = false)); };
+      const save = async () => { const to = inp.value.trim(), toCls = cell.querySelector("[data-rc]").value.trim().toUpperCase(), e = cell.querySelector("[data-e]");
+        if (!to || !toCls) { e.textContent = "Type a name and a class."; return; }
+        e.textContent = "Saving…";
+        try { const j = await post({ t: "rename", key: tkey(), cls, name, to, toCls }); if (!j.ok) { e.textContent = j.error === "taken" ? "There's already a student with that name in that class." : "Couldn't rename them."; return; } codes(j.rows); }
+        catch (err) { e.textContent = "Couldn't reach the book store. Try again."; } };
+      cell.querySelector("[data-ok]").onclick = save; cell.querySelectorAll("input").forEach((x) => (x.onkeydown = (ev) => { if (ev.key === "Enter") save(); }));
+    }));
     // change one student's code: type one, or have one made up
     o.body.querySelectorAll("[data-chg]").forEach((btn) => (btn.onclick = () => {
       const tr = btn.closest("tr"), [cls, name] = tr.dataset.row.split("|"), cell = tr.children[1], was = cell.innerHTML;
-      cell.innerHTML = `<input data-nc placeholder="Type a code, or leave blank" style="width:190px;padding:5px 8px;border:1px solid #C9D3D6;border-radius:6px;font:inherit"> <button type="button" class="bk-go" style="margin:0;padding:5px 10px;font-size:13px" data-ok>Save</button> <button type="button" class="bk-alt" style="padding:5px 10px;font-size:13px" data-no>Cancel</button><div data-e style="color:#B0362A;font-size:13px"></div>`;
+      cell.innerHTML = `<input data-nc placeholder="Type a code, or leave blank" style="width:190px;padding:5px 8px;border:1px solid #C9D3D6;border-radius:6px;font:inherit"> <button type="button" class="bk-go" style="margin:0;padding:5px 12px;font-size:13px;height:auto;background:#0F3D45;color:#fff;border-color:#0F3D45" data-ok>Save</button> <button type="button" class="bk-alt" style="padding:5px 10px;font-size:13px" data-no>Cancel</button><div data-e style="color:#B0362A;font-size:13px"></div>`;
       btn.hidden = true; const inp = cell.querySelector("[data-nc]"); inp.focus();
       cell.querySelector("[data-no]").onclick = () => { cell.innerHTML = was; btn.hidden = false; };
       const save = async () => { const code = inp.value.trim().toLowerCase(), e = cell.querySelector("[data-e]");
