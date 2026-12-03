@@ -788,6 +788,17 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .cc-host { display: block; position: relative; width: 100%; height: 170px; overflow: hidden; background: #F3F6F7; }
 .cc-big { position: absolute; inset: 0; width: auto; height: auto; background: transparent; }
 .mon-size { display: flex; gap: 4px; } .mon-size button { min-width: 34px; font-size: 18px !important; line-height: 1; padding: 4px 8px !important; }
+/* the slide whiteboard */
+.sbw-btn { position: absolute; top: 96px; right: 48px; z-index: 6; font: 600 17px var(--body); background: var(--gold, #F2B33D); color: #0B1F24; border: 1px solid #D99A1E; border-radius: 10px; padding: 8px 14px; cursor: pointer; }
+.sbw-btn:hover { background: #FFC95C; }
+.sb-slide { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; pointer-events: none; }
+.sb-slide:empty { display: none; }
+.sb-slide .slide { position: absolute; inset: 0; display: flex; box-shadow: none; border-radius: 0; }
+.sb-board canvas.ink { position: absolute; }
+.sb-tile .nom { border: 1px solid #C9D3D6; background: #fff; border-radius: 6px; padding: 1px 6px; cursor: pointer; font-size: 13px; margin-left: auto; }
+.sb-tile .nom.on { background: var(--gold, #F2B33D); border-color: #D99A1E; }
+.sb-view.at { background: #FDF0D5; color: #5A4300; }
+.sb-view.at button { margin-left: 6px; }
 /*THEME_END*/
 </style>
 </head>
@@ -3104,7 +3115,7 @@ function buildSlides() {
     if (typeof BUILDUP === "object" && BUILDUP && BUILDUP[ci]) slide("build", `Build it up: ${BUILDUP[ci].title}`, head("build", `Build it up: ${BUILDUP[ci].title}`) + `<div class="bu-host" style="flex:1;min-height:0" data-buildup="${ci}"></div>`);
     cy.pairs.forEach((p, pi) => {
       const side = (lab, s, colr) => `<div class="col"><span class="chip" style="background:${colr};align-self:flex-start">${lab}</span><div class="big" style="font-weight:800">${tex(s.q)}</div>${s.graph ? `<div class="svgwrap" style="width:430px;align-self:center">${graph(s.graph, 430)}</div>` : ""}<div style="flex:1"></div></div>`;
-      slide("ido", `I do, we do ${pi + 1}`, head("ido", `I do, we do ${pi + 1}`) + `<div class="sbody">${side("I do", p.ido, "var(--coral)")}<div style="width:2px;background:var(--line)"></div>${side("We do", p.wedo, "var(--teal)")}</div>`, { notes: `I do: ${p.ido.steps.join("; ")}. We do: ${p.wedo.steps.join("; ")}` });
+      slide("ido", `I do, we do ${pi + 1}`, `<button type="button" class="sbw-btn" data-slideboard title="Write on this slide, and give the We do to the whole class to try">✏️ Whiteboard</button>` + head("ido", `I do, we do ${pi + 1}`) + `<div class="sbody">${side("I do", p.ido, "var(--coral)")}<div style="width:2px;background:var(--line)"></div>${side("We do", p.wedo, "var(--teal)")}</div>`, { notes: `I do: ${p.ido.steps.join("; ")}. We do: ${p.wedo.steps.join("; ")}` });
       if (p.method) slide("how", `How to: ${p.method.title}`, head("how", `How to: ${p.method.title.charAt(0).toLowerCase() + p.method.title.slice(1)}`) + `<div class="muted shown-on" style="margin-bottom:12px;font-size:21px;line-height:1.4"><b>Shown on the I do example:</b> ${tex(p.ido.qText || p.ido.q)}</div><div class="fit how-fit" style="display:flex;flex-direction:column;gap:.55em">${p.method.steps.map(([a, b], i) => `<div class="howrow step"><div class="s"><span><b style="color:var(--coral);margin-right:12px">${i + 1}</b>${tex(a)}</span></div><div class="e"><span>${tex(b)}</span></div></div>`).join("")}</div>`);
     });
     if (cy.cloze) slide("cc", `Concept check: ${cy.title.toLowerCase()}`, head("cc", `Concept check: ${cy.title.toLowerCase()}`) + `<div class="small muted" style="margin:-8px 0 10px"><i>Drag each word into a gap, or click a word and then click a gap. Then press Check.</i></div>${clozeHTML(cy.cloze, true)}`);
@@ -6073,7 +6084,7 @@ const BOARD = (() => {
 .sb-tools .sep { width: 1px; align-self: stretch; background: var(--line); margin: 0 4px; }
 .sb-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; background: #E9ECF3; position: relative; }
 .sb-board { position: relative; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.15); touch-action: none; }
-.sb-board canvas, .sb-board svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sb-board > canvas, .sb-board > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .sb-board svg { pointer-events: none; } .sb-board.moving svg { pointer-events: auto; }
 .sb-obj { cursor: move; } .sb-obj.sel rect.frame { stroke: var(--blue); stroke-width: 4; stroke-dasharray: 10 6; }
 .sb-pop { position: absolute; top: 96px; right: 14px; z-index: 5; width: min(360px, calc(100% - 28px)); max-height: calc(100% - 110px); overflow: auto; background: #fff; border: 2px solid var(--ink); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.2); padding: 0 14px 12px; }
@@ -6189,9 +6200,10 @@ const BOARD = (() => {
     let me = "", mode = opts.mode || "copy", members = opts.members || [], view = "", target = "t";
     let pen = (T ? TPEN : SPEN)[T ? 1 : 0], size = 4, tool = "pen", cur = null, hist = [], sel = null, alive = true, pushT = {}, last = {}, since = 0, every = 1500;
     const seenAt = {}, wrote = new Set(), act = {}, dirty = new Set();
-    let wipeSeen = "", objImg = null, allOpen = false;
+    let wipeSeen = "", objImg = null, allOpen = false, bgKey = String(opts.bg || ""), nominated = false, noms = [], slideImg = null;
+    const cLayers = () => Object.keys(S.L).filter((n) => n.startsWith("c:"));
     const lay = (n) => S.L[n] || (S.L[n] = []);
-    const myLayer = () => (T ? target : "s:" + me);
+    const myLayer = () => (T ? target : (nominated ? "c:" : "s:") + me);
     const nameOf = (id) => { const m = members.find((x) => x.id === id); return m ? m.name : String(id).split("|")[1] || id; };
     const first = (id) => { const n = nameOf(id), i = n.indexOf(","); return esc((i >= 0 ? n.slice(i + 1) : n).trim().split(" ")[0] || n); }; // "Cole, Nia" → Nia
     const ov = document.createElement("div"); ov.className = "sb-ov";
@@ -6199,18 +6211,24 @@ const BOARD = (() => {
       <div class="sb-tools"><button type="button" data-t="pen" class="on">✏️ Pen</button><button type="button" data-t="rub">🧽 Rubber</button>${T ? `<button type="button" data-t="move">✋ Move / resize</button>` : ""}<button type="button" data-u>↶ Undo</button><button type="button" data-clr>🗑 Clear my writing</button>
         <span class="sep"></span><span data-sw></span>${T ? `<span class="sep"></span><button type="button" data-add="grid">➕ Coordinate grid</button><button type="button" data-add="sq">➕ Square dots</button><button type="button" data-add="iso">➕ Isometric dots</button><button type="button" data-add="table">➕ Table</button>` : ""}<span class="sep"></span><button type="button" data-set>⚙ Settings</button></div>
       <div class="sb-view" data-view></div>
-      <div class="sb-body"><div class="sb-stage"><div class="sb-board"><canvas class="bg"></canvas><svg viewBox="0 0 ${BW} ${BH}" preserveAspectRatio="none"></svg><canvas class="ink"></canvas></div></div>${T ? `<aside class="sb-side" data-side hidden></aside>` : ""}</div></div>`;
+      <div class="sb-body"><div class="sb-stage"><div class="sb-board"><canvas class="bg"></canvas><div class="sb-slide" aria-hidden="true"></div><svg viewBox="0 0 ${BW} ${BH}" preserveAspectRatio="none"></svg><canvas class="ink"></canvas></div></div>${T ? `<aside class="sb-side" data-side hidden></aside>` : ""}</div></div>`;
     document.body.appendChild(ov);
     const q = (x) => ov.querySelector(x), board = q(".sb-board"), bg = q("canvas.bg"), ink = q("canvas.ink"), svg = q("svg"), stage = q(".sb-stage");
     const status = (t, c) => { q("[data-st]").textContent = t; q("[data-st]").style.color = c || ""; };
     const liveMsg = () => (T ? (members.length === 1 ? "● Live on their screen" : `● Live on ${members.length} screens`) : "● Live with your teacher");
     let k = 1;
-    function fit() { const r = stage.getBoundingClientRect(), sc = Math.max(0.05, Math.min((r.width - 16) / BW, (r.height - 16) / BH)); board.style.width = BW * sc + "px"; board.style.height = BH * sc + "px"; const d = window.devicePixelRatio || 1; k = sc * d; [bg, ink].forEach((c) => { c.width = BW * k; c.height = BH * k; }); drawAll(); }
+    function slideBg() { // the slide (I do and We do) behind everyone's writing
+      const box = q(".sb-slide"); box.innerHTML = ""; slideImg = null; if (!bgKey) return;
+      const sl = document.querySelector(`#stage .slide[data-i="${CSS.escape(bgKey)}"]`); if (!sl) return;
+      const c = sl.cloneNode(true); c.classList.add("active"); c.querySelectorAll("[data-slideboard], .timer, .tmr").forEach((x) => x.remove()); box.appendChild(c);
+      slideImage(bgKey).then((img) => { slideImg = img; members.forEach((m) => dirty.add(m.id)); if (T) tiles(); });
+    }
+    function fit() { const r = stage.getBoundingClientRect(), sc = Math.max(0.05, Math.min((r.width - 16) / BW, (r.height - 16) / BH)); board.style.width = BW * sc + "px"; board.style.height = BH * sc + "px"; q(".sb-slide").style.transform = `scale(${(BW * sc) / 1280})`; const d = window.devicePixelRatio || 1; k = sc * d; [bg, ink].forEach((c) => { c.width = BW * k; c.height = BH * k; }); drawAll(); }
     // which layers this screen shows, bottom to top
     function visible() {
-      const out = ["t"];
+      const out = ["t", ...cLayers()]; // "c:<id>": students called to the board write here, in front of everyone
       if (T) { if (mode === "collab") members.forEach((m) => out.push("s:" + m.id)); else if (view) out.push("s:" + view); if (view) out.push("p:" + view); }
-      else { if (mode === "collab") Object.keys(S.L).forEach((n) => { if (n.startsWith("s:") && n !== "s:" + me) out.push(n); }); out.push("p:" + me, "s:" + me); }
+      else { if (nominated) return out; if (mode === "collab") Object.keys(S.L).forEach((n) => { if (n.startsWith("s:") && n !== "s:" + me) out.push(n); }); out.push("p:" + me, "s:" + me); }
       return out;
     }
     function drawAll() { paper(bg.getContext("2d"), S.paper, k); svg.innerHTML = S.objs.map((o) => objSVG(o, T && tool === "move" && sel === o.id)).join(""); inkDraw(); bindObjs(); }
@@ -6331,6 +6349,8 @@ const BOARD = (() => {
 
     // ---- the teacher: mode, who is on the board, and whose board you are looking at ----
     function head() {
+      if (!T && nominated) { q("[data-title]").textContent = "🙋 You're at the board"; const v = q("[data-view]"); v.className = "sb-view at"; v.textContent = "Everyone can see what you write now, on your teacher's screen and theirs. Your own board is kept: you'll go back to it when your teacher is done."; return; }
+      if (!T && bgKey) { q("[data-title]").textContent = "✏️ " + (opts.title || "Whiteboard") + ": your turn"; const v = q("[data-view]"); v.className = "sb-view copy"; v.textContent = "Do the We do on this board. Your teacher can see it, and it goes in your book when you hand in."; return; }
       if (!T) { q("[data-title]").textContent = mode === "collab" ? "🤝 Class board: everyone writes together" : "🖐 Your teacher's board";
         const v = q("[data-view]"); v.className = "sb-view " + mode; v.textContent = mode === "collab" ? "Everyone on this board can see what you write." : "Your teacher's writing appears here. What you write stays on your board: only your teacher can see it."; return; }
       const many = members.length > 1;
@@ -6338,14 +6358,19 @@ const BOARD = (() => {
       q("[data-hc]").querySelectorAll("[data-mode]").forEach((b) => (b.onclick = async () => { if (b.dataset.mode === mode) return; const was = mode; mode = b.dataset.mode; head(); banner(); drawAll(); members.forEach((m) => dirty.add(m.id)); tiles();
         try { const r = await opts.ctl.setMode(mode); if (!r || !r.ok) throw new Error("no"); } catch (e) { mode = was; head(); banner(); drawAll(); status("Couldn't change it. Try again.", "#D93A3A"); } }));
       q("[data-addst]").onclick = async () => { const got = await opts.ctl.add(members.map((m) => m.id)); if (got && got.length) { got.forEach((m) => { if (!members.find((x) => x.id === m.id)) members.push(m); }); if (members.length > 1 && view && target === "t") target = "p:" + view; head(); side(); banner(); status(liveMsg(), "#1F9D55"); } };
-      q(".sb-side").hidden = !many; q("[data-end]").textContent = many ? "✕ Close for everyone" : "✕ Close for both of us"; requestAnimationFrame(fit);
+      q(".sb-side").hidden = !many && !bgKey; q("[data-end]").textContent = many ? "✕ Close for everyone" : "✕ Close for both of us"; requestAnimationFrame(fit);
     }
     function setView(id) {
       view = id || ""; target = view && members.length > 1 ? "p:" + view : "t"; if (tool === "rub" && !view) setTool("pen");
       banner(); drawAll(); ov.querySelectorAll(".sb-tile").forEach((t) => t.classList.toggle("on", t.dataset.id === view)); const t = q(`.sb-side .sb-tile[data-id="${CSS.escape(view)}"]`); if (t) t.scrollIntoView({ block: "nearest" });
     }
+    async function callUp(id) { // "come to the board" (or back to their own board)
+      const on = !noms.includes(id); noms = on ? [...noms, id] : noms.filter((x) => x !== id); side(); banner();
+      try { const r = await opts.ctl.nominate(id, on); if (!r || !r.ok) throw new Error("no"); noms = r.nom || noms; side(); banner(); } catch (e) { status("Couldn't change that. Try again.", "#D93A3A"); }
+    }
     function banner() {
       const v = q("[data-view]"); if (!T) return head();
+      if (noms.length && !view) { v.className = "sb-view at"; v.innerHTML = `<span>🙋 <b>At the board:</b> ${noms.map((id) => esc(nameOf(id))).join(", ")}. Everyone can see what they write.</span><span class="sp"></span>${noms.map((id) => `<button type="button" data-unnom="${esc(id)}">Send ${first(id)} back</button>`).join("")}`; v.querySelectorAll("[data-unnom]").forEach((b) => (b.onclick = () => callUp(b.dataset.unnom))); return; }
       if (members.length <= 1) { v.className = "sb-view"; v.innerHTML = members[0] ? `<span>👀 You and <b>${esc(nameOf(members[0].id))}</b> both see everything on this board.</span>` : ""; return; }
       if (!view) { v.className = "sb-view all"; v.innerHTML = `<span>🧑‍🏫 <b>Your board.</b> What you write goes on all ${members.length} boards. ${mode === "collab" ? "Everyone's writing is shown." : "Students' writing stays on their own boards:"} <b>click a student</b> to look at theirs.</span><span class="sp"></span><button type="button" data-allb>⊞ See all boards</button>`; }
       else { const i = members.findIndex((m) => m.id === view);
@@ -6359,14 +6384,15 @@ const BOARD = (() => {
     }
     // live thumbnails of every student's board
     function drawTile(cv, id) {
-      const kk = cv.width / BW, c = cv.getContext("2d"); paper(c, S.paper, kk);
+      const kk = cv.width / BW, c = cv.getContext("2d"); paper(c, S.paper, kk); if (slideImg) c.drawImage(slideImg, 0, 0, BW * kk, BW * kk * 720 / 1280);
       if (S.objs.length) { if (!objImg) { objImg = new Image(); objImg.onload = () => { members.forEach((m) => dirty.add(m.id)); tiles(); }; objImg.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${BW} ${BH}">${S.objs.map((o) => objSVG(o, false)).join("").replace(/var\(--[a-z]+\)/g, "#2F5BD3")}</svg>`); } else if (objImg.complete) c.drawImage(objImg, 0, 0, cv.width, cv.height); }
-      ["t", ...(mode === "collab" ? members.map((m) => "s:" + m.id) : ["s:" + id]), "p:" + id].forEach((n) => strokes(c, S.L[n], kk));
+      ["t", ...cLayers(), ...(mode === "collab" ? members.map((m) => "s:" + m.id) : ["s:" + id]), "p:" + id].forEach((n) => strokes(c, S.L[n], kk));
     }
     const tileState = (id) => { const t = act[id] || 0, n = (S.L["s:" + id] || []).length; return Date.now() - t < 6000 ? ["writing", "✏️ writing now"] : n ? ["done", "✓ has written"] : ["none", "nothing yet"]; };
-    const tileHTML = (m, big) => `<div class="sb-tile${m.id === view ? " on" : ""}" data-id="${esc(m.id)}" role="button" tabindex="0" title="Look at ${esc(m.name)}'s board"><canvas width="${big ? 480 : 320}" height="${big ? 300 : 200}"></canvas><div class="nm"><b>${esc(m.name)}</b>${m.here === false ? `<span class="gone">closed it</span>` : `<span class="ws"></span>`}${big ? "" : `<button type="button" class="rm" data-rm title="Take ${esc(m.name)} off the board">✕</button>`}</div></div>`;
+    const tileHTML = (m, big) => `<div class="sb-tile${m.id === view ? " on" : ""}" data-id="${esc(m.id)}" role="button" tabindex="0" title="Look at ${esc(m.name)}'s board"><canvas width="${big ? 480 : 320}" height="${big ? 300 : 200}"></canvas><div class="nm"><b>${esc(m.name)}</b>${m.here === false ? `<span class="gone">closed it</span>` : `<span class="ws"></span>`}${big ? "" : `<button type="button" class="nom${noms.includes(m.id) ? " on" : ""}" data-nom title="${noms.includes(m.id) ? `Send ${esc(m.name)} back to their own board` : `Call ${esc(m.name)} to the board: everyone sees what they write`}">🙋</button><button type="button" class="rm" data-rm title="Take ${esc(m.name)} off the board">✕</button>`}</div></div>`;
     function bindTiles(root, after) {
-      root.querySelectorAll(".sb-tile").forEach((t) => { const go = () => { setView(t.dataset.id); after && after(); }; t.onclick = (e) => { if (e.target.closest("[data-rm]")) return; go(); }; t.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
+      root.querySelectorAll(".sb-tile").forEach((t) => { const go = () => { setView(t.dataset.id); after && after(); }; t.onclick = (e) => { if (e.target.closest("[data-rm], [data-nom]")) return; go(); };
+        const nb = t.querySelector("[data-nom]"); if (nb) nb.onclick = (e) => { e.stopPropagation(); callUp(t.dataset.id); }; t.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
         const rm = t.querySelector("[data-rm]"); if (rm) rm.onclick = async (e) => { e.stopPropagation(); const id = t.dataset.id; if (!(await uiAsk(`Take ${nameOf(id)} off the board? It closes on their screen.`, "Take them off"))) return; try { const r = await opts.ctl.remove(id); if (!r || !r.ok) throw new Error("no"); members = members.filter((m) => m.id !== id); if (view === id) setView(""); head(); side(); banner(); } catch (er) { status("Couldn't take them off. Try again.", "#D93A3A"); } }; });
     }
     function side() {
@@ -6401,11 +6427,14 @@ const BOARD = (() => {
               every = T ? (j.n > 15 ? 2000 : j.n > 6 ? 1500 : 1000) : (j.n > 8 ? 2000 : 1000);
               let redraw = false, refit = false;
               let again = false; if (j.mode && j.mode !== mode && !T) { mode = j.mode; head(); redraw = true; again = true; } // a new mode can show older writing: fetch everything once more
+              if (j.bg && j.bg !== bgKey) { bgKey = j.bg; if (j.title) opts.title = j.title; slideBg(); head(); }
+              if (!T && "nom" in j && !!j.nom !== nominated) { nominated = !!j.nom; head(); redraw = true; }
+              if (T && Array.isArray(j.nom) && j.nom.join() !== noms.join()) { noms = j.nom.slice(); side(); banner(); }
               if (T && j.mem) { const was = members.map((m) => m.id + (m.here === false ? "-" : "")).join(","); members = j.mem.map((m) => Object.assign({}, members.find((x) => x.id === m.id) || {}, m)); if (members.map((m) => m.id + (m.here === false ? "-" : "")).join(",") !== was) { if (view && !members.find((m) => m.id === view)) view = ""; head(); side(); banner(); } }
               if (j.now) since = again ? 0 : Math.max(0, j.now - 3000);
               Object.entries(j.L || {}).forEach(([n, v]) => {
                 const i = v.indexOf("|"), at = v.slice(0, i), data = v.slice(i + 1); if (seenAt[n] === at) return; seenAt[n] = at;
-                const mine2 = T ? n === "t" || n === "o" || n.startsWith("p:") : n === "s:" + me;
+                const mine2 = T ? n === "t" || n === "o" || n.startsWith("p:") : n === "s:" + me || n === "c:" + me;
                 if (mine2 && wrote.has(n)) { if (!T && at[0] === "w" && at !== wipeSeen) { wipeSeen = at; S.L[n] = []; last[n] = "[]"; redraw = true; } return; } // I'm the one writing this; only a teacher's "clear" overrides it
                 if (n === "o") { try { const o = JSON.parse(data || "{}"); S.paper = o.paper || "squared"; S.objs = o.objs || []; objImg = null; } catch (e) { /* ignore */ } refit = true; touch("o"); return; }
                 try { S.L[n] = JSON.parse(data || "[]"); } catch (e) { return; }
@@ -6420,14 +6449,15 @@ const BOARD = (() => {
         await new Promise((r) => setTimeout(r, every));
       }
     }
-    addEventListener("resize", fit); swatches(); head(); if (T) { side(); setView(members.length === 1 ? members[0].id : ""); }
+    addEventListener("resize", fit); swatches(); head(); slideBg(); if (T) { side(); setView(members.length === 1 && !bgKey ? members[0].id : ""); }
     requestAnimationFrame(() => { fit(); follow(); });
     return {
       show() { ov.style.display = ""; fit(); },
       close: shut,
       get alive() { return alive; },
       get count() { return members.length; },
-      image() { const c = document.createElement("canvas"), kk = 0.5; c.width = BW * kk; c.height = BH * kk; const x = c.getContext("2d"); paper(x, S.paper, kk); const ink2 = () => visible().forEach((n) => strokes(x, S.L[n], kk));
+      get bg() { return bgKey; }, get title() { return opts.title || ""; },
+      image() { const c = document.createElement("canvas"), kk = 0.5; c.width = BW * kk; c.height = BH * kk; const x = c.getContext("2d"); paper(x, S.paper, kk); if (slideImg) x.drawImage(slideImg, 0, 0, BW * kk, BW * kk * 720 / 1280); const ink2 = () => [...new Set([...visible(), "s:" + me, "p:" + me])].forEach((n) => strokes(x, S.L[n], kk));
         const img = new Image(); return new Promise((res) => { img.onload = () => { x.drawImage(img, 0, 0, c.width, c.height); ink2(); res(c.toDataURL("image/jpeg", 0.75)); }; img.onerror = () => { ink2(); res(c.toDataURL("image/jpeg", 0.75)); };
           img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${BW} ${BH}">${S.objs.map((o) => objSVG(o, false)).join("").replace(/var\(--[a-z]+\)/g, "#2F5BD3")}</svg>`); }); },
     };
@@ -6439,7 +6469,7 @@ const BOARD = (() => {
 const SBOARD = (() => {
   let b = null, pill = null, active = "";
   const mk = (bid) => ({
-    send: async (who, data) => (await fetch(LIVE.url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ t: "gbw", lesson: L.id, b: bid, name: state.name, cls: state.cls, data }) })).json(),
+    send: async (who, data) => (await fetch(LIVE.url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ t: "gbw", lesson: L.id, b: bid, name: state.name, cls: state.cls, who: String(who).startsWith("c:") ? "c" : "s", data }) })).json(),
     poll: async (since) => (await fetch(`${LIVE.url}?` + new URLSearchParams({ t: "gb", lesson: L.id, b: bid, cls: state.cls || "", name: state.name || "", since: since || 0 }))).json(),
   });
   const showPill = (on) => { if (!on) { if (pill) pill.remove(); pill = null; return; } if (pill) return; pill = document.createElement("div"); pill.className = "sb-pill"; pill.innerHTML = `<span>🖐 Your teacher's board is open</span><button type="button">Open it</button>`; document.body.appendChild(pill); pill.querySelector("button").onclick = () => { showPill(false); b && b.show(); }; };
@@ -6447,8 +6477,11 @@ const SBOARD = (() => {
     if (b) { b.close(); showPill(false); }
     active = bid; const me = String(state.cls || "").toUpperCase() + "|" + state.name;
     const h = BOARD.open("s", "🖐 Your teacher's board", mk(bid), { me, onHide: () => showPill(true),
-      onEnd: async () => { if (active === bid) { active = ""; b = null; showPill(false); } try { const img = await h.image(); state.boards = (state.boards || []).slice(-2); state.boards.push({ at: Date.now(), img }); save(); } catch (e) { /* the picture isn't essential */ } } });
+      onEnd: async () => { if (active === bid) { active = ""; b = null; showPill(false); } clearInterval(keepT); await keep(); } });
     b = h;
+    // the board goes in the student's book: kept every so often while it's open, and when it ends
+    async function keep() { try { const img = await h.image(); const list = (state.boards || []).filter((x) => x.id !== bid); list.push({ id: bid, at: Date.now(), img, title: h.title || "" }); state.boards = list.slice(-8); save(); } catch (e) { /* the picture isn't essential */ } }
+    const keepT = setInterval(() => { if (h.alive) keep(); else clearInterval(keepT); }, 45000);
   }
   // the heartbeat says which board (if any) the teacher has put this student on
   return { check(bid) { if (typeof bid === "string" && bid && bid !== active) start(bid); }, get active() { return !!active; } };
@@ -6619,7 +6652,7 @@ RT.ready.then((ok) => { if (!ok) return;
   RTS = {
     start() { if (me) return presence(); me = true; RT.gone(pbase() + "/gone", RT.TS); RT.update(pbase(), { gone: null }); presence();
       setInterval(() => { if (me) RT.update(pbase(), { at: RT.TS }); }, 15000);
-      RT.on(RT.root() + "/mon", (m) => { const on = !!(m && m.on && Math.abs(RT.now() - (m.at || 0)) < 60000); if (on === monOn) return; monOn = on; if (on) everything(); else RT.set(base(), null); });
+      let lastB = ""; RT.on(RT.root() + "/mon", (m) => { if (m && m.b && m.b !== lastB) { lastB = m.b; if (window.__live) window.__live.beatSoon(30); } const on = !!(m && m.on && Math.abs(RT.now() - (m.at || 0)) < 60000); if (on === monOn) return; monOn = on; if (on) everything(); else RT.set(base(), null); });
       setInterval(() => { RT.once(RT.root() + "/mon").then((m) => { const on = !!(m && m.on && Math.abs(RT.now() - (m.at || 0)) < 60000); if (!on && monOn) { monOn = false; RT.set(base(), null); } }).catch(() => {}); }, 30000);
       RT.on(RT.root() + "/fb/" + RT.uid, (o) => Object.entries(o || {}).forEach(([ek, s]) => { try { NP.got(RT.dec(ek), JSON.parse(s)); } catch (e) { /* skip */ } }));
       ["scroll", "resize"].forEach((ev) => addEventListener(ev, view, { passive: true })); document.addEventListener("visibilitychange", view); addEventListener("focus", view); addEventListener("blur", view);
@@ -7144,7 +7177,7 @@ const BOOKS = (() => {
 })();
 // ===BOOKS_END===
 
-function boardsHTML() { const b = state.boards || []; return b.length ? `<h3 style="margin:18px 0 6px">Working with my teacher (shared board)</h3>` + b.map((x) => `<div style="page-break-inside:avoid;margin:0 0 14px"><p style="margin:4px 0" class="small">${new Date(x.at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</p><img src="${x.img}" alt="Shared board" style="width:100%;max-width:640px;border:1px solid #ccc"></div>`).join("") : ""; }
+function boardsHTML() { const b = state.boards || []; return b.length ? `<h3 style="margin:18px 0 6px">Working with my teacher (boards)</h3>` + b.map((x) => `<div style="page-break-inside:avoid;margin:0 0 14px"><p style="margin:4px 0" class="small">${x.title ? `<b>${esc(x.title)}</b> · ` : ""}${new Date(x.at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</p><img src="${x.img}" alt="Shared board" style="width:100%;max-width:640px;border:1px solid #ccc"></div>`).join("") : ""; }
 // the teacher's comments, listed in words at the top of the hand-in, so the feedback can't be missed
 function fbSummaryHTML() {
   const ks = Object.keys(state.npFb || {}).filter((k) => NP.hasFb(k)); if (!ks.length) return "";
@@ -7341,17 +7374,50 @@ function liveStatus(s, now) {
 let TB = null; // the board the teacher has open: { b, h }
 const TBK = () => `jw-board-${L.id}`;
 function boardBtns() { document.querySelectorAll(".lv-h [data-gb]").forEach((x) => { const on = TB && TB.h.alive; x.textContent = on ? `🖐 Back to the board (${TB.h.count})` : TB && TB.pending ? "🖐 Back to the board" : "🖐 Shared board"; x.classList.toggle("hot", !!(on || (TB && TB.pending))); }); }
-function teacherBoard(b, mode, members, title) {
+function teacherBoard(b, mode, members, title, extra = {}) {
   const ctl = {
+    nominate: (id, on) => livePost({ t: "gb", op: "nom", b, ids: [id], on: on ? 1 : 0 }),
     setMode: (m) => livePost({ t: "gb", op: "mode", b, mode: m }),
     add: async (have) => { const got = await pickStudents({ exclude: have, adding: true }); if (!got) return []; const r = await livePost({ t: "gb", op: "add", b, ids: got.list.map((x) => x.id) }); return r && r.ok ? got.list.filter((x) => r.mem.includes(x.id)) : []; },
     remove: (id) => livePost({ t: "gb", op: "remove", b, ids: [id] }),
     wipe: (id) => livePost({ t: "gb", op: "wipe", b, ids: [id] }),
   };
   const io = { send: (n, data) => livePost({ t: "gbw", b, who: n, data }), poll: (since) => liveGet({ t: "gb", b, since: since || 0 }) };
-  const h = BOARD.open("t", title, io, { mode, members, ctl, onMin: boardBtns,
-    onEnd: () => { livePost({ t: "gb", op: "end", b }).catch(() => {}); TB = null; try { localStorage.removeItem(TBK()); } catch (e) { /* storage not available */ } boardBtns(); } });
-  TB = { b, h }; try { localStorage.setItem(TBK(), b); } catch (e) { /* storage not available */ } boardBtns();
+  const h = BOARD.open("t", title, io, { mode, members, ctl, onMin: boardBtns, bg: extra.bg || "", title: extra.title || "",
+    onEnd: () => { livePost({ t: "gb", op: "end", b }).catch(() => {}); if (extra.bg) RT.teacher().then((ok) => ok && RT.update(RT.root() + "/mon", { b: null })); TB = null; try { localStorage.removeItem(TBK()); } catch (e) { /* storage not available */ } boardBtns(); } });
+  TB = { b, h, bg: extra.bg || "" }; try { localStorage.setItem(TBK(), b); } catch (e) { /* storage not available */ } boardBtns();
+}
+// ---------- the slide whiteboard: write on an I do / We do slide; the whole class gets the slide to do the We do ----------
+async function startSlideBoard(i) {
+  const title = (slides[i] && slides[i].title) || "Whiteboard";
+  if (!LIVE.url) return uiNote("The whiteboard needs the live class link.");
+  if (!liveKey()) return uiNote("Open Live class first (⚙ Settings → Live class) and type your teacher key. Then press Whiteboard again.");
+  if (TB && TB.h && TB.h.alive) { if (TB.bg === String(i)) return TB.h.show();
+    if (!(await uiAsk("You already have a board open. Close it for everyone and open the whiteboard for this slide?", "Close it and open this one", "Keep the open board"))) return TB.h.show();
+    TB.h.close(); livePost({ t: "gb", op: "end", b: TB.b }).catch(() => {}); TB = null; }
+  let list = [];
+  try { const j = await liveGet({ t: "live" }); if (j && j.error === "key") return uiNote("Your teacher key wasn't right. Type it again in Live class.");
+    const now = (j && j.now) || Date.now(); list = Object.entries((j && j.students) || {}).filter(([, s]) => !s.left && now - s.at < 120000).map(([id, s]) => ({ id, name: s.name, cls: s.cls })); } catch (e) { /* the board still opens; students who join are added */ }
+  const b = "w" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  let j; try { j = await livePost({ t: "gb", op: "start", b, mode: "copy", ids: list.map((x) => x.id), bg: String(i), title, all: 1 }); } catch (e) { j = null; }
+  if (!j || !j.ok) return uiNote(j && j.error === "key" ? "Your teacher key wasn't right." : "Couldn't reach the live server. Check your key and try again.");
+  teacherBoard(b, "copy", list.filter((x) => j.mem.includes(x.id)), `✏️ ${title}: whiteboard`, { bg: String(i), title });
+  RT.teacher().then((ok) => ok && RT.update(RT.root() + "/mon", { b, bat: RT.TS })); // with the live database, students' screens switch at once
+}
+document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-slideboard]"); if (!b) return; e.preventDefault(); e.stopPropagation(); const sl = b.closest(".slide"); if (sl) startSlideBoard(+sl.dataset.i); }, true);
+const SLIDEIMG = {};
+function slideImage(i) { // a picture of a slide, for board thumbnails and students' books
+  if (SLIDEIMG[i]) return SLIDEIMG[i];
+  return (SLIDEIMG[i] = new Promise((res) => {
+    try {
+      const sl = document.querySelector(`#stage .slide[data-i="${CSS.escape(String(i))}"]`); if (!sl) return res(null);
+      const c = sl.cloneNode(true); c.classList.add("active"); c.querySelectorAll("[data-slideboard], .timer, .tmr").forEach((x) => x.remove());
+      c.setAttribute("style", (c.getAttribute("style") || "") + ";position:relative;inset:auto;display:flex;width:1280px;height:720px;box-shadow:none;border-radius:0;margin:0");
+      let css = ""; [...document.styleSheets].forEach((sh) => { try { [...sh.cssRules].forEach((r) => (css += r.cssText + "\n")); } catch (e) { /* not readable */ } });
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720"><foreignObject width="1280" height="720"><div xmlns="http://www.w3.org/1999/xhtml" style="width:1280px;height:720px"><style>${css.replace(/</g, "\\3c ")}</style>${new XMLSerializer().serializeToString(c)}</div></foreignObject></svg>`;
+      const img = new Image(); img.onload = () => res(img); img.onerror = () => res(null); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    } catch (e) { res(null); }
+  }));
 }
 async function startBoard(list, mode) {
   if (TB && TB.h && TB.h.alive) { if (!(await uiAsk(`You already have a shared board open with ${TB.h.count} student${TB.h.count === 1 ? "" : "s"}. Close it and start this one?`, "Close it and start this one", "Keep the open board"))) return TB.h.show(); TB.h.close(); livePost({ t: "gb", op: "end", b: TB.b }).catch(() => {}); TB = null; }
@@ -7558,7 +7624,7 @@ function openWall(cls0) {
   let alive = true, focus = "", size = 300, monT = null, offP = null, loopT = null; const W = {}, dirty = new Map();
   const wantCls = () => sel.value || "";
   const ids = () => Object.keys(RTT.p).filter((u) => { const p = RTT.p[u]; return p.name && (!wantCls() || String(p.cls || "").toUpperCase() === wantCls()) && RT.now() - (p.at || 0) < 3 * 3600e3; }).sort((a, b) => String(RTT.p[a].name).localeCompare(String(RTT.p[b].name)));
-  function tellStudents() { if (!alive) return; RT.set(RT.root() + "/mon", { on: 1, at: RT.TS }); clearTimeout(monT); monT = setTimeout(tellStudents, 20000); }
+  function tellStudents() { if (!alive) return; RT.update(RT.root() + "/mon", { on: 1, at: RT.TS }); clearTimeout(monT); monT = setTimeout(tellStudents, 20000); }
   function mark(uid, what) { const d = dirty.get(uid) || {}; d[what] = 1; dirty.set(uid, d); if (!loopT) loopT = setTimeout(flush, 100); }
   function flush() {
     loopT = null; const t = Date.now(), gap = Object.keys(W).length > 12 ? 700 : 400;
@@ -7640,7 +7706,7 @@ function openWall(cls0) {
   function setSize(d) { size = Math.max(200, Math.min(640, size + d * 80)); grid.style.setProperty("--cc", size + "px"); }
   function close() {
     alive = false; clearTimeout(monT); clearTimeout(loopT); ro.disconnect(); if (offP) offP(); Object.keys(W).forEach(detach);
-    RT.set(RT.root() + "/mon", { on: 0, at: RT.TS }); removeEventListener("keydown", keys, true); ov.remove();
+    RT.update(RT.root() + "/mon", { on: 0, at: RT.TS }); removeEventListener("keydown", keys, true); ov.remove();
   }
   function keys(e) {
     if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); if (focus) show(""); else close(); }
