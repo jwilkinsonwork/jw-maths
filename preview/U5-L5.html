@@ -6532,7 +6532,9 @@ function inView() {
   document.querySelectorAll("#student .q[data-key]").forEach((q) => { const r = q.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight || !r.height) return; const d = Math.abs((r.top + r.bottom) / 2 - mid); if (d < bd) { bd = d; best = q.dataset.key; } });
   const npo = document.querySelector(".np-ov"), ae = document.activeElement;
   const ty = ae && /INPUT|TEXTAREA/.test(ae.tagName) && ae.closest && ae.closest("#student .q[data-key]") ? String(ae.value || "").slice(0, 60) : "";
-  return { vq: npo ? npo.dataset.k || best : best, ty, npo: npo ? npo.dataset.k || "" : "" };
+  const k = npo ? npo.dataset.k || best : best, qe = k && document.querySelector(`#student .q[data-key="${CSS.escape(k)}"] .qt`);
+  let vqt = ""; if (qe) { const c = qe.cloneNode(true); c.querySelectorAll("button, .wk-tag, .katex-mathml, .np-badge, [data-help], .qn, .wrongs").forEach((x) => x.remove()); vqt = c.textContent.replace(/\s+/g, " ").trim().slice(0, 100); }
+  return { vq: k, vqt, ty, npo: npo ? npo.dataset.k || "" : "" };
 }
 window.__live = (() => {
   if (!LIVE.url) return null;
@@ -7325,7 +7327,7 @@ function openMonitor(cls0) {
     const [k, txt] = status(s), r = String(s.r || ""), done = (r.match(/1/g) || []).length, tried = (r.match(/[12]/g) || []).length, lab = (s.vq ? QLABEL[s.vq] || QLABEL[s.vq.split("~")[0]] || "" : "").replace(new RegExp("^" + String(s.sec || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + " · "), "");
     return `<button type="button" class="mon-tile st-${k}" data-id="${esc(id)}"><span class="mon-tn"><b>${esc(s.name)}</b><span class="mon-st">${txt}</span></span>
       <span class="mon-sec">${esc(s.sec || "Not started")}${s.npo ? " · 📝 notepad open" : ""}</span>
-      <span class="mon-q">${lab ? `<b>${esc(lab)}</b> ${esc(qText(s.vq).slice(0, 90))}` : "&nbsp;"}</span>
+      <span class="mon-q">${lab ? `<b>${esc(lab)}</b> ${esc((s.vqt || qText(s.vq)).slice(0, 90))}` : "&nbsp;"}</span>
       <span class="mon-ty">${s.ty ? `Typing: <b>${esc(s.ty)}</b>` : "&nbsp;"}</span>
       <span class="mon-bar"><i style="width:${r.length ? Math.round((100 * done) / r.length) : 0}%"></i></span><span class="mon-meta">${done} right of ${tried} tried${s.help ? " · ✋ asked for help" : ""}</span></button>`;
   }
