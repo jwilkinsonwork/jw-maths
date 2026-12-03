@@ -6549,6 +6549,17 @@ const RT = (() => {
 const LIVE_IDLE = 90; // seconds without touching the lesson before a student shows as idle
 (() => { const st = document.createElement("style"); st.textContent = `
 #livebar { margin: 0 0 12px; }
+#student.gated .tabs, #student.gated #secs { display: none !important; }
+#student.gated #livebar { margin: 40px auto; max-width: 760px; background: #fff; border: 2px solid var(--rule2, #C9D3D6); border-radius: 14px; padding: 22px 24px; box-shadow: 0 6px 24px rgba(20, 40, 50, .08); }
+#student.gated #livebar .lvb { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; flex-wrap: wrap; gap: 10px; }
+#student.gated #livebar .lvb > span:first-child { flex-basis: 100%; }
+.gate-h { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.gate-h b { font: 700 24px/1.2 var(--display, var(--body)); }
+.gate-h span { color: var(--muted, #5B6E73); font-size: 16px; }
+.gate-h button { align-self: flex-start; margin-top: 6px; font: 700 15px var(--body); padding: 6px 14px; border-radius: 8px; border: 2px solid var(--ink, #12343B); background: var(--ink, #12343B); color: #fff; cursor: pointer; }
+.gate-t { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--rule2, #DCE2E4); font-size: 14px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.gate-t input { font: 600 15px var(--body); padding: 5px 9px; border: 1.5px solid var(--rule2, #C9D3D6); border-radius: 6px; width: 160px; }
+.gate-t [data-tkw] > button { font: 700 14px var(--body); padding: 5px 12px; border-radius: 6px; border: 2px solid var(--ink, #12343B); background: #fff; cursor: pointer; }
 .askhelp { float: right; margin: -2px 0 4px 10px; font: 800 13px var(--body); padding: 4px 10px; border-radius: 20px; border: 2px solid var(--amber); background: #FFF6DA; color: var(--ink); cursor: pointer; }
 .askhelp:hover { background: #FFE9A8; }
 .helpbox { margin-top: 10px; border: 2px dashed var(--amber); border-radius: 8px; background: #FFFBEE; padding: 10px 12px; }
@@ -6802,13 +6813,42 @@ function helpPill() {
 let CLASSLISTS = (() => { try { return JSON.parse(localStorage.getItem("jw-class-pick") || "null"); } catch (e) { return null; } })(), clFetched = false;
 function loadClassLists() {
   if (clFetched || !LIVE.url) return; clFetched = true;
-  fetch(`${LIVE.url}?t=classes`).then((r) => r.json()).then((j) => { if (!j || !j.ok) return; CLASSLISTS = j.classes || {}; if (state.verified && !KEEP.checked) setTimeout(() => KEEP.restore(state.owner || ""), 0); try { localStorage.setItem("jw-class-pick", JSON.stringify(CLASSLISTS)); } catch (e) { /* storage not available */ } liveBar(); }).catch(() => {});
+  clFail = false;
+  fetch(`${LIVE.url}?t=classes`).then((r) => r.json()).then((j) => { if (!j || !j.ok) throw new Error("no lists"); clGot = true; CLASSLISTS = j.classes || {}; if (state.verified && !KEEP.checked) setTimeout(() => KEEP.restore(state.owner || ""), 0); try { localStorage.setItem("jw-class-pick", JSON.stringify(CLASSLISTS)); } catch (e) { /* storage not available */ } liveBar(); }).catch(() => { clFail = true; clFetched = false; liveBar(); setTimeout(() => { if (clFail && !hasLists()) { clFail = false; liveBar(); } }, 15000); });
 }
+let clGot = false, clFail = false, codeRechecked = false;
+// the student page stays locked until the student signs in to their own book, or the teacher key has been accepted on this computer
+const keyOK = () => { const k = liveKey(); try { return !!k && localStorage.getItem("jw-key-ok") === k; } catch (e) { return false; } };
+const markKeyOK = (k) => { try { localStorage.setItem("jw-key-ok", k); } catch (e) { /* storage not available */ } };
+const gated = () => !MIRROR && !!LIVE.url && !!window.__live && !state.verified && !keyOK();
+function recheckCode() { // a student signed in on an earlier visit: if the teacher has since changed their code, they must sign in again
+  if (codeRechecked || !state.verified || !state.code || !LIVE.url) return; codeRechecked = true;
+  fetch(`${LIVE.url}?${new URLSearchParams({ t: "check", cls: state.cls, name: state.name, code: state.code })}`).then((r) => r.json()).then((j) => {
+    if (j && !j.hello && j.ok === false) { state.verified = false; state.code = ""; save(); const b = document.getElementById("livebar"); if (b) b.dataset.changed = "1"; liveBar(); }
+  }).catch(() => {});
+}
+function teacherUnlock(box) {
+  const t = box.querySelector("[data-tk]"); if (!t) return;
+  t.onclick = () => {
+    const w = box.querySelector("[data-tkw]"); w.hidden = false; t.hidden = true; const i = w.querySelector("input"), e = w.querySelector("[data-tke]"); i.focus();
+    const go = async () => {
+      const k = i.value.trim(); if (!k) return i.focus(); e.textContent = "Checking…";
+      const was = liveKey(); try { localStorage.setItem("jw-live-key", k); } catch (x) { /* storage not available */ }
+      try { const j = await liveGet({ t: "live" }); if (j && j.ok) { markKeyOK(k); liveBar(); return; } e.textContent = "That isn't the teacher key."; }
+      catch (x) { e.textContent = "Couldn't check the key. Try again in a moment."; }
+      try { if (was) localStorage.setItem("jw-live-key", was); else localStorage.removeItem("jw-live-key"); } catch (x) { /* storage not available */ }
+      i.value = ""; i.focus();
+    };
+    w.querySelector("button").onclick = go; i.addEventListener("keydown", (ev) => { if (ev.key === "Enter") go(); });
+  };
+}
+const GATE_TEACHER = `<div class="gate-t"><button type="button" class="lvb-typed" data-tk>I'm the teacher</button><span data-tkw hidden><input type="password" placeholder="Teacher key" aria-label="Teacher key" autocomplete="off"> <button type="button">Unlock</button> <span class="lvb-err" data-tke role="alert"></span></span></div>`;
 const hasLists = () => !!(CLASSLISTS && Object.keys(CLASSLISTS).length);
 function liveBar() {
   const box = document.getElementById("livebar"); if (!box || !window.__live) return;
-  loadClassLists();
-  const on = !!(String(state.name || "").trim() && String(state.cls || "").trim()) && (!hasLists() || state.verified);
+  if (!clFail) loadClassLists(); recheckCode();
+  const G = gated(), sv = document.getElementById("student"); if (sv) sv.classList.toggle("gated", G);
+  const on = !G && !!(String(state.name || "").trim() && String(state.cls || "").trim()) && (!hasLists() || state.verified);
   if (on && !box.dataset.edit) {
     box.innerHTML = `<div class="lvb on"><span class="lvdot"></span><span>Live: your teacher can see your progress, your notepads and your screen in this lesson, ${esc(state.name)} · ${esc(state.cls)}.</span><button type="button" data-me>Not you?</button><span style="flex:1"></span><button type="button" class="askhelp" data-help="general" style="float:none;margin:0;text-decoration:none">✋ I need help</button></div>`;
     box.querySelector("[data-me]").onclick = () => { box.dataset.edit = "1"; state.verified = false; state.code = ""; save(); liveBar(); };
@@ -6816,7 +6856,9 @@ function liveBar() {
   }
   if (hasLists()) {
     const cs = Object.keys(CLASSLISTS).sort(), cur = cs.includes(String(state.cls || "").toUpperCase()) ? String(state.cls).toUpperCase() : "";
-    box.innerHTML = `<div class="lvb"><span>👋 Join the lesson: choose your class and your name, then type your book code.</span><select aria-label="Your class" data-cls><option value="">Class</option>${cs.map((c) => `<option${c === cur ? " selected" : ""}>${esc(c)}</option>`).join("")}</select><select aria-label="Your name" data-nm></select><input type="password" data-code placeholder="Book code" aria-label="Your book code" autocomplete="off" style="width:130px"><button type="button" data-join>Join</button><span class="lvb-err" data-err role="alert"></span></div>`;
+    const gh = !G ? "" : `<div class="gate-h"><b>🔒 Sign in to your book to start this lesson</b><span>${box.dataset.changed ? "Your teacher has given you a new book code. Sign in again with it." : "Your work today is saved in your book as you go. The lesson opens once you have signed in."}</span></div>`;
+    box.innerHTML = `${gh}<div class="lvb"><span>👋 ${G ? "Choose" : "Join the lesson: choose"} your class and your name, then type your book code.</span><select aria-label="Your class" data-cls><option value="">Class</option>${cs.map((c) => `<option${c === cur ? " selected" : ""}>${esc(c)}</option>`).join("")}</select><select aria-label="Your name" data-nm></select><input type="password" data-code placeholder="Book code" aria-label="Your book code" autocomplete="off" style="width:130px"><button type="button" data-join>Join</button><span class="lvb-err" data-err role="alert"></span></div>${G ? GATE_TEACHER : ""}`;
+    if (G) teacherUnlock(box);
     const cl = box.querySelector("[data-cls]"), nm = box.querySelector("[data-nm]"), code = box.querySelector("[data-code]"), err = box.querySelector("[data-err]");
     const names = () => { const l = CLASSLISTS[cl.value] || []; nm.innerHTML = `<option value="">${cl.value ? "Your name" : "Choose your class first"}</option>` + l.map((n) => `<option${n === state.name ? " selected" : ""}>${esc(n)}</option>`).join(""); nm.disabled = !cl.value; };
     names(); cl.onchange = names;
@@ -6827,10 +6869,16 @@ function liveBar() {
         if (!j.ok || j.hello) { err.textContent = "That code doesn't match that name. Check your code, or ask your teacher."; code.value = ""; code.focus(); return; } }
       catch (e) { err.textContent = "Couldn't check your code. Try again in a moment."; return; }
       const before = state.owner || (state.name ? String(state.cls || "").trim().toUpperCase() + "|" + String(state.name).trim() : "");
-      state.name = nm.value; state.cls = cl.value; state.code = code.value.trim(); state.verified = true; restoreMarked(); save(); delete box.dataset.edit; liveBar();
+      state.name = nm.value; state.cls = cl.value; state.code = code.value.trim(); state.verified = true; restoreMarked(); save(); delete box.dataset.edit; delete box.dataset.changed; liveBar();
       document.dispatchEvent(new CustomEvent("joined")); KEEP.restore(before);
     };
     box.querySelector("[data-join]").onclick = join; code.addEventListener("keydown", (e) => { if (e.key === "Enter") join(); });
+    return;
+  }
+  if (G) { // no class lists yet: students can't sign in to a book, so say why
+    const why = clFail ? "Couldn't reach your class list. Check you're online, then press Try again." : clGot ? "Your class hasn't been set up yet. Ask your teacher." : "Loading your class list…";
+    box.innerHTML = `<div class="gate-h"><b>🔒 Sign in to your book to start this lesson</b><span>${why}</span>${clFail ? `<button type="button" data-retry>Try again</button>` : ""}</div>${GATE_TEACHER}`;
+    teacherUnlock(box); const r = box.querySelector("[data-retry]"); if (r) r.onclick = () => { clFail = false; loadClassLists(); liveBar(); };
     return;
   }
   box.innerHTML = `<div class="lvb"><span>👋 Type your name and class to join the lesson:</span><input type="text" placeholder="Your name" aria-label="Your name" value="${esc(state.name || "")}"><input class="c" type="text" placeholder="Class" aria-label="Your class" value="${esc(state.cls || "")}"><button type="button">Join</button></div>`;
@@ -6977,7 +7025,7 @@ const BOOKS = (() => {
   const tkey = () => { try { return localStorage.getItem("jw-live-key") || ""; } catch (e) { return ""; } };
   const setKey = (k) => { try { localStorage.setItem("jw-live-key", k); } catch (e) { /* storage not available */ } };
   // an older copy of the script answers every request with "hello": treat that as out of date, not as success
-  const get = async (q) => { const j = await (await fetch(url() + "?" + new URLSearchParams(q))).json(); if (j && j.hello) throw new Error("old-script"); return j; };
+  const get = async (q) => { const j = await (await fetch(url() + "?" + new URLSearchParams(q))).json(); if (j && j.hello) throw new Error("old-script"); if (j && j.ok && q.key && (q.t === "codes" || q.t === "shelf")) { try { localStorage.setItem("jw-key-ok", q.key); } catch (e) { /* storage not available */ } } return j; };
   const post = async (b) => (await fetch(url(), { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(b) })).json();
   const E = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const day = (t) => new Date(+t).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
@@ -7334,7 +7382,7 @@ function npTeacherDoc(s, data) { // every notepad, in question order, as one doc
 }
 const TPENS = ["#0B5D2A", "#1E8E3E", "#34B05C", "#7CC242", "#00897B"]; // the teacher's greens: students' pens have none
 const liveKey = () => { try { return localStorage.getItem("jw-live-key") || ""; } catch (e) { return ""; } };
-async function liveGet(params) { const r = await fetch(`${LIVE.url}?` + new URLSearchParams(Object.assign({ lesson: L.id, key: liveKey() }, params))); return r.json(); }
+async function liveGet(params) { const k = liveKey(), r = await fetch(`${LIVE.url}?` + new URLSearchParams(Object.assign({ lesson: L.id, key: k }, params))), j = await r.json(); if (params.t === "live" && k && j && j.ok && !j.hello) { markKeyOK(k); const sv = document.getElementById("student"); if (sv && sv.classList.contains("gated")) liveBar(); } return j; }
 async function livePost(body) { const r = await fetch(LIVE.url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(Object.assign({ lesson: L.id, key: liveKey() }, body)) }); return r.json(); }
 
 // a student's graph, drawn small for the teacher: their lines and points on a grid, and the right line faintly behind
