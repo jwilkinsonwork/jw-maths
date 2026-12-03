@@ -727,6 +727,54 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .lvb .lvb-typed { border: 0; background: transparent; color: var(--muted); text-decoration: underline; font-weight: 500; font-size: 13px; padding: 4px; }
 .lvb .lvb-err { color: var(--red); font-weight: 600; font-size: 14px; }
 .lvb input[type=password] { font: 600 15px var(--body); height: 36px; padding: 0 10px; border: 1px solid var(--rule2); border-radius: 8px; }
+/* key word cards: a clear edge and a tinted front so each card stands out from the page */
+.kw-face { border: 1.5px solid #8FAAB0 !important; box-shadow: 0 2px 8px rgba(15,61,69,.14) !important; }
+.kw-front { background: #E4EEF0 !important; }
+.kw-back { background: #fff !important; }
+.kwcard:hover .kw-face { border-color: var(--pet, #0F3D45) !important; }
+/* Live screens: every student's lesson at a glance, and one large */
+.mon-ov { position: fixed; inset: 0; z-index: 9800; background: #F3F6F7; display: flex; flex-direction: column; font-family: var(--body); color: var(--text, #0B1F24); }
+.mon-h { display: flex; align-items: center; gap: 10px; padding: 10px 18px; background: var(--pet, #0F3D45); color: #fff; flex-wrap: wrap; }
+.mon-h b.t { font: 700 19px var(--body); }
+.mon-h .mon-who { font-size: 16px; display: flex; align-items: center; gap: 8px; }
+.mon-h label { color: #fff; font-weight: 600; display: flex; gap: 6px; align-items: center; }
+.mon-h select { font: 600 14px var(--body); padding: 5px 8px; border-radius: 6px; border: 0; }
+.mon-sp { flex: 1; }
+.mon-h [hidden] { display: none !important; }
+.mon-h button { font: 600 14px var(--body); padding: 7px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,.55); background: transparent; color: #fff; cursor: pointer; }
+.mon-h button:hover { background: rgba(255,255,255,.12); }
+.mon-h .mon-x { background: var(--gold, #F2B33D); color: #0B1F24; border-color: var(--gold, #F2B33D); font-weight: 700; }
+.mon-h .mon-x:hover { background: #FFC95C; }
+.mon-grid { flex: 1; overflow: auto; padding: 16px 18px; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; align-content: start; }
+.mon-grid[hidden] { display: none; }
+.mon-empty { grid-column: 1 / -1; padding: 40px; text-align: center; color: #5B6E73; font-size: 17px; }
+.mon-tile { text-align: left; background: #fff; border: 1.5px solid #C9D3D6; border-left: 6px solid #9AA9AD; border-radius: 10px; padding: 10px 12px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; font: 14px var(--body); color: inherit; min-height: 150px; }
+.mon-tile:hover { border-color: var(--pet, #0F3D45); box-shadow: 0 2px 10px rgba(15,61,69,.15); }
+.mon-tile.st-on { border-left-color: #1F8A5B; } .mon-tile.st-idle { border-left-color: #C98A00; } .mon-tile.st-away { border-left-color: #C0392B; background: #FFF6F4; } .mon-tile.st-off { opacity: .6; }
+.mon-tn { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; } .mon-tn b { font-size: 16px; }
+.mon-st { font-size: 12px; font-weight: 700; color: #5B6E73; } .st-on .mon-st { color: #1F8A5B; } .st-idle .mon-st { color: #9A6A00; } .st-away .mon-st { color: #C0392B; }
+.mon-sec { font-weight: 700; color: var(--pet, #0F3D45); }
+.mon-q { color: #3E5A60; font-size: 13px; line-height: 1.35; max-height: 3.9em; overflow: hidden; }
+.mon-ty { font-size: 13px; color: #5B6E73; }
+.mon-bar { height: 6px; background: #E1E8EA; border-radius: 3px; overflow: hidden; margin-top: auto; } .mon-bar i { display: block; height: 100%; background: #1F8A5B; }
+.mon-meta { font-size: 12px; color: #5B6E73; }
+.mon-focus { flex: 1; display: flex; min-height: 0; gap: 12px; padding: 12px; }
+.mon-focus[hidden] { display: none; }
+.mon-stage { flex: 1; position: relative; overflow: hidden; background: #DDE5E7; border-radius: 10px; }
+.mon-frame { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; background: #fff; box-shadow: 0 4px 18px rgba(0,0,0,.18); pointer-events: none; }
+.mon-msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 30px; color: #3E5A60; font-size: 18px; }
+.mon-msg[hidden] { display: none; }
+.mon-away { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); z-index: 3; background: #C0392B; color: #fff; font-weight: 700; padding: 10px 18px; border-radius: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.25); font-size: 16px; max-width: 90%; text-align: center; }
+.mon-away[hidden] { display: none; }
+.mon-list { width: 210px; overflow: auto; display: flex; flex-direction: column; gap: 4px; }
+.mon-li { text-align: left; display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 8px; border: 1px solid #C9D3D6; background: #fff; cursor: pointer; font: 600 14px var(--body); color: inherit; }
+.mon-li i { width: 10px; height: 10px; border-radius: 50%; background: #9AA9AD; flex: none; }
+.mon-li.st-on i { background: #1F8A5B; } .mon-li.st-idle i { background: #C98A00; } .mon-li.st-away i { background: #C0392B; }
+.mon-li.on { background: var(--pet, #0F3D45); color: #fff; border-color: var(--pet, #0F3D45); }
+.mon-chip { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: rgba(255,255,255,.18); }
+.mon-chip.st-away { background: #C0392B; } .mon-chip.st-on { background: #1F8A5B; } .mon-chip.st-idle { background: #C98A00; }
+.mon-note { padding: 8px 18px 12px; font-size: 13px; color: #5B6E73; }
+@media (max-width: 800px) { .mon-list { display: none; } }
 /*THEME_END*/
 </style>
 </head>
@@ -748,6 +796,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 <div id="teacher"><div id="stage"></div></div>
 <div id="student" class="hidden"></div>
 
+<script>window.__BODY0 = document.body.innerHTML; // the page before anything is built: used to show a student's lesson as they see it</script>
 <script>const MF = (function () { const module = { exports: {} };
 // LaTeX-style maths in editable text: splits a string into runs so that maths is set in
 // STIX Two Text (a Times-like maths face, free on Google Fonts), variables are italic,
@@ -5778,7 +5827,7 @@ const NP = (() => {
     const S = set(); state.np = state.np || {};
     const d = state.np[key] || (state.np[key] = { s: [], t: "", h: 1000, v: 0 });
     const fbNow = () => state.npFb && state.npFb[key], fb = fbNow();
-    const ov = document.createElement("div"); ov.className = "np-ov";
+    const ov = document.createElement("div"); ov.className = "np-ov"; ov.dataset.k = key;
     ov.innerHTML = `<div class="np-win${S.left ? " left" : ""}" role="dialog" aria-label="Notepad">
       <div class="np-head"><b>📝 Notepad · ${esc(label)}</b><span class="np-saved" data-saved>Saved</span><button type="button" data-close>✓ Done</button></div>
       <div class="np-q">${qHTML || ""}</div>
@@ -6378,6 +6427,8 @@ const SBOARD = (() => {
 // ---------- Live class: progress to the teacher's laptop, and hand-in to the teacher's Drive ----------
 // LIVE.url is the teacher's Google Apps Script web app (see the setup notes). Without it, none of this runs.
 const LIVE = {"url": "https://script.google.com/macros/s/AKfycbxW8AnIA09oX_ah8CICjAockfJD67rDUxPj0BhLV6TXI-c6hOMXl1qXwzTSty5GjXc/exec"};
+const MIRROR = !!window.__MIRROR; // this copy is a teacher's view of a student's screen: nothing is sent or saved
+if (MIRROR) LIVE.url = "";
 const LIVE_IDLE = 90; // seconds without touching the lesson before a student shows as idle
 (() => { const st = document.createElement("style"); st.textContent = `
 #livebar { margin: 0 0 12px; }
@@ -6454,6 +6505,35 @@ const LIVE_IDLE = 90; // seconds without touching the lesson before a student sh
 .lv-note { padding: 8px 18px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); }
 `; document.head.appendChild(st); })();
 
+// while the teacher has this student's screen open: what they see, every second or so (only while it changes)
+const MIRRORSEND = (() => {
+  let on = false, tm = null, last = "", lastAt = 0;
+  function view() {
+    const ov = document.querySelector(".np-ov"), k = ov ? ov.dataset.k || "" : "", sc = ov && ov.querySelector(".np-scroll");
+    return { w: innerWidth, h: innerHeight, y: Math.round(scrollY), sec: state.sec || "", np: k, npy: sc ? Math.round(sc.scrollTop) : 0, away: document.hidden || !document.hasFocus() };
+  }
+  function snap(k) { // the student's lesson, without their book code and without notepads other than the open one
+    const st = Object.assign({}, state); delete st.code; delete st.np;
+    if (k && state.np && state.np[k]) { const p = JSON.stringify(state.np[k]); if (p.length < 70000) st.np = { [k]: state.np[k] }; }
+    return st;
+  }
+  async function tick() {
+    if (!on) return;
+    const v = view(), st = snap(v.np), s = JSON.stringify([v, st]);
+    if (s !== last || Date.now() - lastAt > 5000) { last = s; lastAt = Date.now();
+      try { await fetch(LIVE.url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ t: "mv", lesson: L.id, name: state.name, cls: state.cls, v, st }) }); } catch (e) { /* try again */ } }
+    if (on) tm = setTimeout(tick, 1200);
+  }
+  return { set(x) { if (x && !on) { on = true; last = ""; tick(); } else if (!x && on) { on = false; clearTimeout(tm); } } };
+})();
+// the question nearest the middle of the student's screen, and what they're typing
+function inView() {
+  let best = "", bd = 1e9; const mid = innerHeight / 2;
+  document.querySelectorAll("#student .q[data-key]").forEach((q) => { const r = q.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight || !r.height) return; const d = Math.abs((r.top + r.bottom) / 2 - mid); if (d < bd) { bd = d; best = q.dataset.key; } });
+  const npo = document.querySelector(".np-ov"), ae = document.activeElement;
+  const ty = ae && /INPUT|TEXTAREA/.test(ae.tagName) && ae.closest && ae.closest("#student .q[data-key]") ? String(ae.value || "").slice(0, 60) : "";
+  return { vq: npo ? npo.dataset.k || best : best, ty, npo: npo ? npo.dataset.k || "" : "" };
+}
 window.__live = (() => {
   if (!LIVE.url) return null;
   let lastInput = Date.now(), timer = null, soon = null, started = false, lastAns = "", ansN = 0;
@@ -6467,18 +6547,20 @@ window.__live = (() => {
     const bu = typeof BUILDUP === "object" && BUILDUP ? Object.keys(BUILDUP).map((ci) => `${(state["bu" + ci] && state["bu" + ci].done) || 0}/${BUILDUP[ci].cards.length}`).join(" ") : "";
     let ans; try { const a = JSON.stringify(answersNow()); if (a !== lastAns || ++ansN % 5 === 0) { ans = a.length < 90000 ? JSON.parse(a) : undefined; lastAns = a; } } catch (e) { /* answers are optional */ }
     const npl = state.npLast && state.np && state.np[state.npLast] && NP.has(state.npLast) ? { k: state.npLast, at: state.np[state.npLast].upd || 0 } : undefined;
-    return { t, ans, npl, mc: state.mcp || {}, lesson: L.id, name: String(state.name || "").trim(), cls: String(state.cls || "").trim(), vis: document.hidden ? "hidden" : "visible", focus: document.hasFocus(), idle: Math.round((Date.now() - lastInput) / 1000), sec: btn ? btn.textContent.trim() : "", bu, r: rows.map((r) => (r.ok ? "1" : r.tried ? "2" : "0")).join(""), w: rows.map((r) => Math.min(9, r.wrong || 0)).join(""), help: state.help && !state.help.seen ? state.help : null, np: NP.index() };
+    return { t, ans, npl, ...inView(), mc: state.mcp || {}, lesson: L.id, name: String(state.name || "").trim(), cls: String(state.cls || "").trim(), vis: document.hidden ? "hidden" : "visible", focus: document.hasFocus(), idle: Math.round((Date.now() - lastInput) / 1000), sec: btn ? btn.textContent.trim() : "", bu, r: rows.map((r) => (r.ok ? "1" : r.tried ? "2" : "0")).join(""), w: rows.map((r) => Math.min(9, r.wrong || 0)).join(""), help: state.help && !state.help.seen ? state.help : null, np: NP.index() };
   }
   function send(t) {
     if (!started) return; const p = payload(t); if (!p.name) return; const body = JSON.stringify(p);
     if (t === "bye" && navigator.sendBeacon) { try { if (navigator.sendBeacon(LIVE.url, new Blob([body], { type: "text/plain" }))) return; } catch (e) { /* fall through */ } }
     try {
       fetch(LIVE.url, { method: "POST", headers: { "Content-Type": "text/plain" }, body, keepalive: true })
-        .then((r) => r.json()).then((j) => { if (j && j.ack && state.help && !state.help.seen && j.ack >= state.help.at) { state.help.seen = Date.now(); save(); helpPill(); } if (j && j.fb) NP.pullFeedback(j.fb); if (j && j.wt) NP.watched(j.wt, j.now); if (j && j.rev) applyReveals(j.rev); if (j && j.int) SBOARD.check(j.int); })
+        .then((r) => r.json()).then((j) => { if (j && j.ack && state.help && !state.help.seen && j.ack >= state.help.at) { state.help.seen = Date.now(); save(); helpPill(); } if (j && j.fb) NP.pullFeedback(j.fb); if (j && "mon" in j) { speed(!!(j.mon && j.mon.on)); MIRRORSEND.set(!!(j.mon && j.mon.me)); } if (j && j.wt) NP.watched(j.wt, j.now); if (j && j.rev) applyReveals(j.rev); if (j && j.int) SBOARD.check(j.int); })
         .catch(() => fetch(LIVE.url, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body }).catch(() => {}));
     } catch (e) { /* offline */ }
   }
   function beatSoon(ms = 1500) { if (!started) return; clearTimeout(soon); soon = setTimeout(() => send("beat"), ms); }
+  let fast = false; // every 4 seconds while the teacher has Live screens open, otherwise every 8
+  function speed(f) { if (f === fast || !started) return; fast = f; clearInterval(timer); timer = setInterval(() => send("beat"), f ? 4000 : 8000); }
   function start() { if (started) return beatSoon(100); started = true; send("beat"); Object.keys(state.np || {}).forEach((k) => NP.sync(k)); timer = setInterval(() => send("beat"), 8000); addEventListener("pagehide", () => send("bye")); }
   return { start, beatSoon, send };
 })();
@@ -6521,7 +6603,7 @@ function liveBar() {
   loadClassLists();
   const on = !!(String(state.name || "").trim() && String(state.cls || "").trim()) && (!hasLists() || state.verified);
   if (on && !box.dataset.edit) {
-    box.innerHTML = `<div class="lvb on"><span class="lvdot"></span><span>Live: your teacher can see your progress and your notepads, ${esc(state.name)} · ${esc(state.cls)}.</span><button type="button" data-me>Not you?</button><span style="flex:1"></span><button type="button" class="askhelp" data-help="general" style="float:none;margin:0;text-decoration:none">✋ I need help</button></div>`;
+    box.innerHTML = `<div class="lvb on"><span class="lvdot"></span><span>Live: your teacher can see your progress, your notepads and your screen in this lesson, ${esc(state.name)} · ${esc(state.cls)}.</span><button type="button" data-me>Not you?</button><span style="flex:1"></span><button type="button" class="askhelp" data-help="general" style="float:none;margin:0;text-decoration:none">✋ I need help</button></div>`;
     box.querySelector("[data-me]").onclick = () => { box.dataset.edit = "1"; state.verified = false; state.code = ""; save(); liveBar(); };
     window.__live.start(); helpPill(); return;
   }
@@ -7212,10 +7294,112 @@ function pickStudents(o = {}) {
     list();
   });
 }
+// ---------- Live screens: every student's lesson at a glance; click one to see their lesson as they see it ----------
+function mirrorTemplate() { // this lesson as it was before anything was built, ready to be filled with a student's work
+  if (mirrorTemplate.t) return mirrorTemplate.t;
+  const strip = (h) => h.replace(/<script\b[\s\S]*?<\/script>/gi, "");
+  const scripts = [...document.querySelectorAll("body > script")].filter((s) => !s.src && s.textContent.trim()).map((s) => "<scr" + "ipt>" + s.textContent + "</scr" + "ipt>").join("\n");
+  mirrorTemplate.t = ["<!doctype html><html lang=\"en\"><head>" + document.head.innerHTML + "</head><body>", strip(window.__BODY0 || "") + scripts + "</body></html>"];
+  return mirrorTemplate.t;
+}
+function mirrorDoc(st, v) {
+  const t = mirrorTemplate(), seed = JSON.stringify({ store: { [SAVE]: JSON.stringify(st) }, v }).replace(/</g, "\\u003c");
+  return t[0] + "<scr" + "ipt>window.__MIRROR=" + seed + ";(function(){var m=window.__MIRROR.store,P=Storage.prototype;P.getItem=function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null};P.setItem=function(k,v){m[k]=String(v)};P.removeItem=function(k){delete m[k]};P.clear=function(){};})();</scr" + "ipt>" + t[1];
+}
+function openMonitor(cls0) {
+  if (document.querySelector(".mon-ov")) return;
+  if (!studentBuilt) { studentBuilt = true; buildStudent(); }
+  const ov = document.createElement("div"); ov.className = "mon-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Live screens");
+  ov.innerHTML = `<div class="mon-h"><b class="t">🖥 Live screens · ${esc(L.id)}</b><span class="mon-who" data-who></span><label class="small" data-clsw>Class <select data-cls><option value="">All</option></select></label><span class="mon-sp"></span>
+    <button type="button" data-back hidden>← All students</button><button type="button" data-prev hidden title="Previous student (← key)">◀</button><button type="button" data-next hidden title="Next student (→ key)">▶</button><button type="button" class="mon-x" data-x>✕ Close live screens</button></div>
+    <div class="mon-grid"><div class="mon-empty">Connecting…</div></div>
+    <div class="mon-focus" hidden><div class="mon-stage" data-stage><div class="mon-msg" data-msg>Waiting for their screen. It appears within a few seconds.</div><div class="mon-away" data-away hidden></div></div><div class="mon-list" data-list></div></div>
+    <div class="mon-note">Click a student to see their lesson large, as they see it, a second or two behind. You see this lesson only, not other websites: “Not on the lesson” means they have switched to another tab or window. Students are told on their screen that you can see it. <b>Esc</b> goes back; <b>✕ Close live screens</b> closes this.</div>`;
+  document.body.appendChild(ov);
+  const $ = (q) => ov.querySelector(q), grid = $(".mon-grid"), focusEl = $(".mon-focus"), stage = $("[data-stage]"), sel = $("[data-cls]");
+  let alive = true, data = {}, now = Date.now(), focus = "", pollT = null, monT = null, mvT = null, frames = [], shownSt = "", building = false, pending = null, lastV = null, lastAt = 0;
+  const qText = (k) => { const b = (k || "").split("~")[0], Q = QTEXT[k] || QTEXT[b]; const d = document.createElement("div"); d.innerHTML = Q && Q.q ? Q.q : ""; d.querySelectorAll(".katex-mathml").forEach((x) => x.remove()); return d.textContent.replace(/\s+/g, " ").trim(); };
+  const status = (s) => s.left ? ["off", "Left the lesson"] : now - s.at > 25000 ? ["off", "Not connected"] : s.vis === "hidden" || !s.focus ? ["away", "Not on the lesson"] : s.idle > LIVE_IDLE ? ["idle", "Idle"] : ["on", "On the lesson"];
+  const list = () => Object.entries(data).filter(([, s]) => !sel.value || s.cls === sel.value).sort((a, b) => a[1].name.localeCompare(b[1].name));
+  function tile([id, s]) {
+    const [k, txt] = status(s), r = String(s.r || ""), done = (r.match(/1/g) || []).length, tried = (r.match(/[12]/g) || []).length, lab = (s.vq ? QLABEL[s.vq] || QLABEL[s.vq.split("~")[0]] || "" : "").replace(new RegExp("^" + String(s.sec || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + " · "), "");
+    return `<button type="button" class="mon-tile st-${k}" data-id="${esc(id)}"><span class="mon-tn"><b>${esc(s.name)}</b><span class="mon-st">${txt}</span></span>
+      <span class="mon-sec">${esc(s.sec || "Not started")}${s.npo ? " · 📝 notepad open" : ""}</span>
+      <span class="mon-q">${lab ? `<b>${esc(lab)}</b> ${esc(qText(s.vq).slice(0, 90))}` : "&nbsp;"}</span>
+      <span class="mon-ty">${s.ty ? `Typing: <b>${esc(s.ty)}</b>` : "&nbsp;"}</span>
+      <span class="mon-bar"><i style="width:${r.length ? Math.round((100 * done) / r.length) : 0}%"></i></span><span class="mon-meta">${done} right of ${tried} tried${s.help ? " · ✋ asked for help" : ""}</span></button>`;
+  }
+  function draw() {
+    const L2 = list();
+    const cs = [...new Set(Object.values(data).map((s) => s.cls))].sort(), cur = sel.value || cls0 || "";
+    sel.innerHTML = `<option value="">All</option>` + cs.map((c) => `<option${c === cur ? " selected" : ""}>${esc(c)}</option>`).join(""); cls0 = "";
+    if (!focus) grid.innerHTML = L2.length ? L2.map(tile).join("") : `<div class="mon-empty">No students have joined this lesson yet.</div>`;
+    else { $("[data-list]").innerHTML = L2.map(([id, s]) => `<button type="button" class="mon-li st-${status(s)[0]}${id === focus ? " on" : ""}" data-id="${esc(id)}"><i></i>${esc(s.name)}</button>`).join("");
+      const s = data[focus]; $("[data-who]").innerHTML = s ? `<b>${esc(s.name)}</b> <span class="mon-chip st-${status(s)[0]}">${status(s)[1]}</span>` : ""; away(); }
+    ov.querySelectorAll("[data-id]").forEach((b) => (b.onclick = () => show(b.dataset.id)));
+  }
+  async function poll() {
+    if (!alive) return;
+    try { const j = await liveGet({ t: "live" }); if (j && j.ok) { data = j.students || {}; now = j.now || Date.now(); draw(); } else if (j && j.error === "key") { grid.innerHTML = `<div class="mon-empty">Your teacher key wasn't accepted. Close this and type it again in Live class (🔑 Key).</div>`; } }
+    catch (e) { /* next time */ }
+    if (alive) pollT = setTimeout(poll, focus ? 4000 : 3000);
+  }
+  async function tellStudents() { // students check in faster while this is open; the one you're looking at sends their screen
+    if (!alive) return; try { await livePost({ t: "mon", on: 1, focus }); } catch (e) { /* next time */ }
+    clearTimeout(monT); monT = setTimeout(tellStudents, 10000);
+  }
+  function fit() {
+    if (!lastV) return; const W = stage.clientWidth, H = stage.clientHeight, sc = Math.min(W / lastV.w, H / lastV.h);
+    frames.forEach((f) => { f.style.width = lastV.w + "px"; f.style.height = lastV.h + "px"; f.style.transform = `scale(${sc})`; f.style.left = Math.max(0, (W - lastV.w * sc) / 2) + "px"; });
+  }
+  function apply(f, v) { try { f.contentWindow.__mirrorApply && f.contentWindow.__mirrorApply(v); } catch (e) { /* still loading */ } }
+  function away() {
+    const s = data[focus], a = $("[data-away]"), off = s && status(s)[0], gone = (lastV && lastV.away) || off === "away";
+    a.hidden = !(focus && (gone || off === "off")); if (!a.hidden) a.textContent = off === "off" ? `${s ? s.name : "This student"} isn't connected to the lesson right now.` : `${s.name} isn't on the lesson right now: they've switched to another tab or window.`;
+  }
+  function build(st, v) { // a fresh copy of their lesson, swapped in once it's ready, so the picture never flickers
+    if (building) { pending = [st, v]; return; } building = true;
+    const f = document.createElement("iframe"); f.className = "mon-frame"; f.setAttribute("aria-label", "The student's lesson screen"); f.tabIndex = -1; f.style.visibility = "hidden";
+    f.onload = () => setTimeout(() => {
+      if (!alive) return; apply(f, lastV || v); frames.filter((x) => x !== f).forEach((x) => x.remove()); frames = [f]; f.style.visibility = "visible"; $("[data-msg]").hidden = true; building = false;
+      if (pending) { const p = pending; pending = null; build(p[0], p[1]); }
+    }, 350);
+    frames.push(f); stage.appendChild(f); fit(); f.srcdoc = mirrorDoc(st, v);
+  }
+  async function pullScreen() {
+    if (!alive || !focus) return; const me = focus;
+    try { const j = await liveGet({ t: "mv", id: focus });
+      if (me === focus && j && j.ok && j.mv && j.mv.v) { const v = j.mv.v, st = j.mv.st || {};
+        if (v.np && !(st.np && st.np[v.np])) { try { const p = await liveGet({ t: "pad", id: focus, q: v.np }); if (p && p.pad) st.np = { [v.np]: p.pad }; } catch (e) { /* the page shows without it */ } }
+        lastV = v; lastAt = j.mv.at || 0; fit(); away();
+        const key = JSON.stringify(st); if (key !== shownSt) { shownSt = key; build(st, v); } else frames.forEach((f) => apply(f, v)); }
+      else if (me === focus && !frames.length) { const s = data[focus]; $("[data-msg]").textContent = s && status(s)[0] !== "off" ? `Waiting for ${s.name}'s screen. It appears within a few seconds.` : "This student isn't connected to the lesson, so there's no screen to show."; }
+    } catch (e) { /* next time */ }
+    if (alive && focus === me) mvT = setTimeout(pullScreen, 1200);
+  }
+  function show(id) {
+    focus = id || ""; frames.forEach((f) => f.remove()); frames = []; shownSt = ""; lastV = null; pending = null; building = false; clearTimeout(mvT);
+    grid.hidden = !!focus; focusEl.hidden = !focus; ["[data-back]", "[data-prev]", "[data-next]"].forEach((q) => ($(q).hidden = !focus)); $("[data-clsw]").hidden = !!focus; $("[data-who]").innerHTML = "";
+    $("[data-msg]").hidden = false; $("[data-msg]").textContent = "Waiting for their screen. It appears within a few seconds."; $("[data-away]").hidden = true;
+    draw(); tellStudents(); if (focus) pullScreen();
+  }
+  function step(d) { const ids = list().map(([id]) => id), i = ids.indexOf(focus); if (ids.length) show(ids[(i + d + ids.length) % ids.length]); }
+  function close() {
+    alive = false; clearTimeout(pollT); clearTimeout(monT); clearTimeout(mvT); removeEventListener("keydown", keys, true); removeEventListener("resize", fit);
+    livePost({ t: "mon", on: 0 }).catch(() => {}); ov.remove();
+  }
+  function keys(e) {
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); if (focus) show(""); else close(); }
+    else if (focus && (e.key === "ArrowRight" || e.key === "ArrowLeft")) { e.preventDefault(); e.stopPropagation(); step(e.key === "ArrowRight" ? 1 : -1); }
+  }
+  addEventListener("keydown", keys, true); addEventListener("resize", fit);
+  $("[data-x]").onclick = close; $("[data-back]").onclick = () => show(""); $("[data-prev]").onclick = () => step(-1); $("[data-next]").onclick = () => step(1); sel.onchange = draw;
+  poll(); tellStudents();
+}
 function openLive() {
   if (!studentBuilt) { studentBuilt = true; buildStudent(); } // so every question's text is known here too
   const ov = document.createElement("div"); ov.className = "lv-ov";
-  ov.innerHTML = `<div class="lv-p" role="dialog" aria-label="Live class"><div class="lv-h"><b class="t">📡 Live class · ${esc(L.id)}</b><label class="small">Class <select data-cls><option value="">All</option></select></label><label class="snd"><input type="checkbox" data-snd checked> 🔔 Sound</label><button type="button" data-gb title="Put a board on several students' screens, or the whole class">🖐 Shared board</button><button type="button" data-wall>📝 Notepads wall</button><button type="button" data-key>🔑 Key</button><button type="button" data-x>✕ Close</button></div><div class="lv-counts"></div><div class="lv-alerts" aria-live="polite"></div><div class="lv-grid"><div class="lv-empty">Connecting…</div></div><div class="lv-det" hidden></div><div class="lv-note">✋ = a student asked for help. ⚠️ = 3 wrong answers in a row on the same question. Click a name in an alert to open their work for that question; ✕ hides an alert. Click a student, then any question, to see their answer and write on their notepad. Updates every 5 seconds.</div></div>`;
+  ov.innerHTML = `<div class="lv-p" role="dialog" aria-label="Live class"><div class="lv-h"><b class="t">📡 Live class · ${esc(L.id)}</b><label class="small">Class <select data-cls><option value="">All</option></select></label><label class="snd"><input type="checkbox" data-snd checked> 🔔 Sound</label><button type="button" data-gb title="Put a board on several students' screens, or the whole class">🖐 Shared board</button><button type="button" data-wall>📝 Notepads wall</button><button type="button" data-mon title="Every student's lesson screen, live">🖥 Live screens</button><button type="button" data-key>🔑 Key</button><button type="button" data-x>✕ Close</button></div><div class="lv-counts"></div><div class="lv-alerts" aria-live="polite"></div><div class="lv-grid"><div class="lv-empty">Connecting…</div></div><div class="lv-det" hidden></div><div class="lv-note">✋ = a student asked for help. ⚠️ = 3 wrong answers in a row on the same question. Click a name in an alert to open their work for that question; ✕ hides an alert. Click a student, then any question, to see their answer and write on their notepad. Updates every 5 seconds.</div></div>`;
   document.body.appendChild(ov);
   const grid = ov.querySelector(".lv-grid"), counts = ov.querySelector(".lv-counts"), det = ov.querySelector(".lv-det"), sel = ov.querySelector("[data-cls]"), alerts = ov.querySelector(".lv-alerts");
   const seenAlerts = new Set(); let firstPoll = true, ac = null, title0 = document.title;
@@ -7356,6 +7540,7 @@ function openLive() {
     tick();
   }
   ov.querySelector("[data-wall]").onclick = () => { if (!liveKey()) return askKey(); openWall(); };
+  ov.querySelector("[data-mon]").onclick = () => { if (!liveKey()) return askKey(); openMonitor(sel.value); };
   ov.querySelector("[data-gb]").onclick = async () => { if (!liveKey()) return askKey(); if (TB && TB.h.alive) return TB.h.show(); if (await rejoinBoard()) return; const got = await pickStudents({ cls: sel.value }); if (got) startBoard(got.list, got.mode); };
   boardBtns(); rejoinBoard(true);
   sel.onchange = draw;
@@ -7808,7 +7993,20 @@ if (STUDENT_ONLY) {
 }
 // open in the view last used on this device; a new device (a student's) opens in the student view
 let lastMode = null; try { lastMode = localStorage.getItem(`${LID}-mode`); } catch (e) { /* storage not available */ }
-setMode(location.hash.startsWith("#student") ? "student" : location.hash.startsWith("#teacher") ? "teacher" : lastMode || "student");
+setMode(MIRROR ? "student" : location.hash.startsWith("#student") ? "student" : location.hash.startsWith("#teacher") ? "teacher" : lastMode || "student");
+if (MIRROR) {
+  document.documentElement.classList.add("mirror");
+  const ms = document.createElement("style"); ms.textContent = "html.mirror body::after{content:'';position:fixed;inset:0;z-index:2147483647} html.mirror #livebar{display:none!important} html.mirror{scroll-behavior:auto!important}"; document.head.appendChild(ms);
+  window.__mirrorApply = (v) => {
+    v = v || {};
+    if (v.sec && state.sec !== v.sec) { const b = document.querySelector(`#student .tabs button[data-sec="${CSS.escape(v.sec)}"]`); if (b) b.click(); }
+    const open = document.querySelector(".np-ov");
+    if (v.np) { if (!open || open.dataset.k !== v.np) { if (open) open.remove(); const b = document.querySelector(`#student [data-np="${CSS.escape(v.np)}"]`); if (b) b.click(); } }
+    else if (open) open.remove();
+    window.scrollTo(0, v.y || 0);
+    const sc = document.querySelector(".np-ov .np-scroll"); if (sc) sc.scrollTop = v.npy || 0;
+  };
+}
 document.fonts && document.fonts.ready.then(() => { fit(); fitSlides(); });
 </script>
 </body>
