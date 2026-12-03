@@ -7114,13 +7114,15 @@ const BOOKS = (() => {
   const busy = (b, t) => (b.innerHTML = `<div class="bk-msg">${E(t || "Loading…")}</div>`);
 
   // ---- the teacher's bookshelf ----
-  async function shelf() {
+  async function shelf(opt) {
+    opt = opt || {}; const ADM = !!opt.admin; // an admin (read-only): no class lists or book codes
     if (!url()) return alertBox("Student books need the live class link. Set it up in Settings first.");
-    if (!tkey()) return askKey(() => shelf());
+    if (!tkey()) return askKey(() => shelf(opt));
     const o = overlay("Student books", "", `<input type="search" placeholder="Search a name" aria-label="Search a name" data-q style="width:200px"><select aria-label="Class" data-c><option value="">All classes</option></select><button type="button" data-lists>Class lists</button><button type="button" data-codes>Book codes</button>`);
     busy(o.body);
     let rows, roster;
-    try { const [a, b] = await Promise.all([get({ t: "shelf", key: tkey() }), get({ t: "codes", key: tkey() })]); if (!a.ok || !b.ok) { if (a.error === "key" || b.error === "key") { setKey(""); o.close(); return askKey(() => shelf(), "That key wasn't right."); } throw new Error("server"); } rows = a.rows; roster = b.rows; }
+    if (ADM) o.tools.querySelectorAll("[data-lists],[data-codes]").forEach((b) => b.remove());
+    try { const [a, b] = await Promise.all([get({ t: "shelf", key: tkey() }), ADM ? get({ t: "classes" }).then((j) => ({ ok: j.ok, rows: Object.keys(j.classes || {}).flatMap((c) => j.classes[c].map((n) => ({ cls: c, name: n }))) })) : get({ t: "codes", key: tkey() })]); if (!a.ok || !b.ok) { if (a.error === "key" || b.error === "key") { setKey(""); o.close(); return askKey(() => shelf(opt), "That key wasn't right."); } throw new Error("server"); } rows = a.rows; roster = b.rows; }
     catch (e) { o.body.innerHTML = e.message === "old-script" ? `<div class="bk-msg"><h2>Your script needs updating</h2>The live class script that's running is an older version, so it doesn't have student books yet.<ol style="text-align:left;line-height:1.6"><li>Open the script, select everything in Code.gs and paste the new version over it. Put your teacher key back in on line 8.</li><li>Save (Ctrl+S).</li><li>Deploy → Manage deployments → the pencil icon → Version: <b>New version</b> → Deploy.</li></ol>Don't use "New deployment": that makes a new link the lessons don't know about.</div>` : `<div class="bk-msg">Couldn't reach your live class script. Check the internet connection and try again.</div>`; return; }
     const people = {}; // class|name → { cls, name, units: { unit: { title, lessons:Set, last } } }
     const who = (c, n) => people[c + "|" + n.toLowerCase()] || (people[c + "|" + n.toLowerCase()] = { cls: c, name: n, units: {} });
@@ -7134,11 +7136,10 @@ const BOOKS = (() => {
       if (!list.length) { o.body.innerHTML = `<div class="bk-msg">No student matches “${E(qIn.value)}”.</div>`; return; }
       const byC = {}; list.forEach((p) => (byC[p.cls] = byC[p.cls] || []).push(p));
       o.body.innerHTML = Object.keys(byC).sort().map((k) => `<section class="bk-cls"><h3>${E(k)} <span style="font-weight:500;color:#5B6E73;font-size:14px">${byC[k].length} student${byC[k].length === 1 ? "" : "s"}</span></h3><div class="bk-grid">${byC[k].sort((a, b) => a.name.localeCompare(b.name)).map((p) => `<div class="bk-st"><b>${E(p.name)}</b>${Object.keys(p.units).length ? Object.keys(p.units).sort((a, b) => lnum(a) - lnum(b)).map((u) => `<button type="button" class="bk-unit" data-u="${E(u)}" data-c="${E(p.cls)}" data-n="${E(p.name)}">📘 ${E(unitName(u, ""))}<span class="n">${p.units[u].lessons.size} lesson${p.units[u].lessons.size === 1 ? "" : "s"} · ${day(p.units[u].last)}</span></button>`).join("") : `<span class="none">Nothing handed in yet</span>`}</div>`).join("")}</div></section>`).join("");
-      o.body.querySelectorAll("[data-u]").forEach((b) => (b.onclick = () => book({ unit: b.dataset.u, cls: b.dataset.c, name: b.dataset.n, key: tkey() }, () => shelf())));
+      o.body.querySelectorAll("[data-u]").forEach((b) => (b.onclick = () => book({ unit: b.dataset.u, cls: b.dataset.c, name: b.dataset.n, key: tkey() }, () => shelf(opt))));
     };
     qIn.oninput = draw; cSel.onchange = draw; draw(); setTimeout(() => qIn.focus(), 0);
-    o.tools.querySelector("[data-lists]").onclick = () => lists(roster);
-    o.tools.querySelector("[data-codes]").onclick = () => codes(roster);
+    if (!ADM) { o.tools.querySelector("[data-lists]").onclick = () => lists(roster); o.tools.querySelector("[data-codes]").onclick = () => codes(roster); }
   }
   function askKey(then, err) {
     const o = overlay("Student books", "Teacher only");
@@ -7277,12 +7278,12 @@ const BOOKS = (() => {
 
   // ---- reading a book: cover, then one lesson per page ----
   async function book(q, back, startAt) {
-    const o = overlay(q.name, `${q.cls} · ${unitName(q.unit, "")}`, `${back ? `<button type="button" data-back>← ${q.key ? "Bookshelf" : "My work"}</button>` : ""}<button type="button" class="gold" data-pdf>⬇ Download book (PDF)</button>`);
+    const o = overlay(q.name, `${q.cls} · ${unitName(q.unit, "")}`, `${back ? `<button type="button" data-back>← ${q.key ? "Bookshelf" : q.pcode ? "Their work" : "My work"}</button>` : ""}<button type="button" class="gold" data-pdf>⬇ Download book (PDF)</button>`);
     if (back) o.tools.querySelector("[data-back]").onclick = back;
     busy(o.body, "Opening the book…");
     let b; try { b = await get(Object.assign({ t: "book" }, q)); if (!b.ok) throw new Error(b.error); } catch (e) { o.body.innerHTML = `<div class="bk-msg">Couldn't open this book.</div>`; return; }
     o.sub.textContent = `${b.cls} · ${unitName(b.unit, b.unitTitle)}`;
-    const ch = b.chapters, pages = ["progress", "cover", ...ch.map((_, i) => i)], you = !q.key;
+    const ch = b.chapters, pages = ["progress", "cover", ...ch.map((_, i) => i)], you = !q.key && !q.pcode;
     const cover = () => `<div class="bk-cover"><div class="k">${E(unitName(b.unit, b.unitTitle))}</div><h1>${E(b.name)}</h1><div class="k">${E(b.cls)}</div><div class="line"></div>
       <p style="margin:0;color:#3E5A60;line-height:1.5">This book holds the work handed in for each lesson of the unit, in lesson order. Each chapter is the record made from the student's own answers: the questions, every answer given with the time, their working and the teacher's marking.</p>
       <table><tr><th>Lesson</th><th>Title</th><th>Handed in</th><th>Summary</th></tr>${ch.map((c, i) => `<tr><td><a href="#" data-pg="${i + 1}">${E(c.lesson)}</a></td><td>${E(c.title)}</td><td>${E(dt(c.at))}${c.times.length > 1 ? `<br><span style="color:#5B6E73;font-size:12px">${c.times.length} hand-ins: latest shown</span>` : ""}</td><td>${E(c.summary)}</td></tr>`).join("")}</table>
@@ -7392,7 +7393,19 @@ function chapterStats() {
   const exit = L.exitA.map((_, i) => { const st = state[`exA${i}`] || {}; return { lo: i + 1, res: firstOk(`exA${i}`), conf: st.conf || 0, look: firstOk(`exA${i}`) > 1 ? ex(`exA${i}`) : null }; });
   const dn = L.doNow.map((q, i) => ({ topic: String(q.tag || "").replace(/^[A-Z ]+·\s*/, ""), when: String(q.tag || "").split("·")[0].trim(), res: firstOk(`dn${i}`), look: firstOk(`dn${i}`) > 1 ? ex(`dn${i}`) : null }));
   const fb = Object.keys(state.npFb || {}).filter((k) => NP.hasFb(k)).map((k) => ({ where: QLABEL[k] || QLABEL[k.split("~")[0]] || k, words: (state.npFb[k].w || []).filter((x) => !x.k).map((x) => x.s).join(" ").slice(0, 300), marks: (state.npFb[k].w || []).filter((x) => x.k).map((x) => x.s).join(" ") }));
-  return { los, exit, dn, fb };
+  // for the department view: how far each student got through green, yellow and red; the options they chose in multiple choice
+  // and hinge questions (and the misconception behind a wrong one); exit ticket B; extra practice; and when they were working
+  const tiers = L.cycles.map((cy, ci) => { const o = {}; ["green", "yellow", "red"].forEach((t) => { const r = { n: cy.activity.tiers[t].length, tried: 0, first: 0, later: 0, not: 0 };
+    cy.activity.tiers[t].forEach((_, i) => { const x = firstOk(`a${ci}-${t}-${i}`); if (!x) return; r.tried++; if (x === 1) r.first++; else if (x === 2) r.later++; else r.not++; }); o[t] = r; }); return o; });
+  const mc = []; const mcRow = (m, st, lo, kind, n) => { if (!st || !st.log || !st.log.length || !m) return; const a = letters.indexOf(m.ans), f = st.log[0].i;
+    mc.push({ lo, kind, n, q: texPlain(m.q).slice(0, 140), ans: m.ans, first: letters[f] || "", last: letters[st.pick] || "", ok: f === a, why: f !== a && m.why ? texPlain(m.why[f] || "").slice(0, 160) : "" }); };
+  L.cycles.forEach((cy, ci) => { cy.mcqs.forEach((m, mi) => mcRow(m, state[`mc${ci}-${mi}`], ci + 1, "mc", mi + 1)); if (cy.hinge) mcRow(cy.hinge, state[`hinge${ci}`], ci + 1, "hinge", 1); });
+  const exitB = L.exitB.map((_, i) => (state[`exB${i}`] ? { lo: i + 1, res: firstOk(`exB${i}`), conf: (state[`exB${i}`] || {}).conf || 0 } : null)).filter(Boolean);
+  const ts = []; Object.keys(state).forEach((k) => { const st = state[k]; if (st && typeof st === "object" && Array.isArray(st.log)) st.log.forEach((x) => x && x.t && ts.push(x.t)); });
+  const time = ts.length ? { from: Math.min(...ts), to: Math.max(...ts), answers: ts.length } : null;
+  const ext = state.ext ? { tried: state.ext.tried || 0, correct: state.ext.correct || 0, best: state.ext.best || 0 } : null;
+  const help = Object.keys(state).reduce((n, k) => n + (((state[k] || {}).helpLog || []).filter((h) => h.what === "teacher").length), 0);
+  return { v: 2, los, exit, dn, fb, tiers, mc, exitB, time, ext, help, pads: Object.keys(state.np || {}).filter((k) => NP.has(k)).length };
 }
 async function liveHandin(name, cls, score) {
   const res = await fetch(LIVE.url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ t: "handin", lesson: L.id, name, cls, score, html: handinHTML(name, cls, score), code: state.code || "", chapter: bookChapter(score) }) });
