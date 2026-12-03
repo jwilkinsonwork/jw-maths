@@ -3446,15 +3446,15 @@ function mountBoard() {
   const redraw = () => { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.restore(); WB.forEach(drawStroke); };
   let lastW = 0, lastH = 0, pend = 0;
   const size_ = () => { const r = area.getBoundingClientRect(), d = window.devicePixelRatio || 1; if (!r.width || (Math.round(r.width) === lastW && Math.round(r.height) === lastH)) return; lastW = Math.round(r.width); lastH = Math.round(r.height); cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); cv.style.width = r.width + "px"; cv.style.height = r.height + "px"; ctx.setTransform(d, 0, 0, d, 0, 0); redraw(); };
-  const store = () => { try { localStorage.setItem(SAVE + "-wb", JSON.stringify(WB)); } catch (e) { /* too big or storage not available: keep it in memory */ } };
+  const store = () => { try { localStorage.setItem(SAVE + "-wb", JSON.stringify(WB)); } catch (e) { /* too big or storage not available: keep it in memory */ } if (RTS) RTS.wb(); if (KEEP) KEEP.changed(); };
   const at = (e) => { const r = cv.getBoundingClientRect(); return [Math.round((e.clientX - r.left) * 10) / 10, Math.round((e.clientY - r.top) * 10) / 10]; };
   cv.addEventListener("pointerdown", (e) => { if (e.button > 0) return; e.preventDefault(); cv.setPointerCapture(e.pointerId); cur = { tool, col, size, pts: [at(e)] }; WB.push(cur); drawStroke(cur); });
   cv.addEventListener("pointermove", (e) => {
     if (!cur) return;
     for (const ev of e.getCoalescedEvents ? e.getCoalescedEvents() : [e]) { const q = at(ev), l = cur.pts[cur.pts.length - 1]; if (Math.hypot(q[0] - l[0], q[1] - l[1]) >= 1.5) cur.pts.push(q); }
-    const p = cur.pts, n = p.length; if (n < 2) return; style(cur); ctx.beginPath(); ctx.moveTo(p[Math.max(0, n - 3)][0], p[Math.max(0, n - 3)][1]); for (let i = Math.max(1, n - 2); i < n; i++) ctx.lineTo(p[i][0], p[i][1]); ctx.stroke();
+    const p = cur.pts, n = p.length; if (n < 2) return; style(cur); ctx.beginPath(); ctx.moveTo(p[Math.max(0, n - 3)][0], p[Math.max(0, n - 3)][1]); for (let i = Math.max(1, n - 2); i < n; i++) ctx.lineTo(p[i][0], p[i][1]); ctx.stroke(); if (RTS) RTS.wbCur(cur);
   });
-  const end = () => { if (!cur) return; cur = null; redraw(); store(); };
+  const end = () => { if (!cur) return; cur = null; redraw(); if (RTS) RTS.wbCur(null); store(); };
   cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
   const tools = wrap.querySelector(".wb-tools");
   tools.addEventListener("click", (e) => {
@@ -4138,7 +4138,9 @@ function setHash(h) { try { if (location.hash !== h) history.replaceState(null, 
 // Student-only copy: no teacher view (built by build.py as a separate file).
 const STUDENT_ONLY = /*STUDENT_ONLY*/false;
 let RENDERING = false; // true while the teacher's page draws a student's screen from their work: nothing is saved
-const save = () => { if (RENDERING) return; try { localStorage.setItem(SAVE, JSON.stringify(state)); } catch (e) { /* storage not available */ } if (window.__live) window.__live.beatSoon(); if (RTS) RTS.stateChanged(); };
+var KEEP = null; // set below: the copy of the student's work on the teacher's Drive
+let userAt = 0; ["pointerdown", "keydown", "input", "change", "drop"].forEach((ev) => document.addEventListener(ev, () => (userAt = Date.now()), true));
+const save = () => { if (RENDERING) return; if (Date.now() - userAt < 4000) { state.savedAt = Date.now(); if (KEEP) KEEP.changed(); } try { localStorage.setItem(SAVE, JSON.stringify(state)); } catch (e) { /* storage not available */ } if (window.__live) window.__live.beatSoon(); if (RTS) RTS.stateChanged(); };
 
 function parseNum(s) {
   let t = String(s).trim().replace(/[−–]/g, "-").replace(/\s+/g, "").replace(/^(-?)£/, "$1").replace(/(\d),(?=\d{3}(\D|$))/g, "$1").replace(/(\d)(p|cm|mm|km|kg|g|m|ml|l|s|m²|cm²|people)$/i, "$1");
@@ -6632,12 +6634,71 @@ const MIRRORSEND = (() => {
   }
   return { set(x) { if (RT.ok) return; if (x && !on) { on = true; last = ""; tick(); } else if (!x && on) { on = false; clearTimeout(tm); } }, view };
 })();
+// ---------- each student's lesson is kept on the teacher's Drive as they go, and comes back when they join again (any Chromebook) ----------
+KEEP = (() => {
+  let dirty = false, tm = null, busy = false, draftAt = Date.now(), draftDirty = false, checked = false, restoring = false, leaving = false;
+  const who = () => String(state.cls || "").trim().toUpperCase() + "|" + String(state.name || "").trim();
+  const ok = () => !MIRROR && LIVE.url && hasLists() && state.verified && state.code && state.name && state.cls;
+  const wb = () => { if (WB) return JSON.stringify(WB); try { return localStorage.getItem(SAVE + "-wb") || "[]"; } catch (e) { return "[]"; } };
+  const body = () => JSON.stringify({ t: "save", lesson: L.id, cls: state.cls, name: state.name, code: state.code, at: state.savedAt || Date.now(), st: JSON.stringify(state), wb: wb() });
+  const post = (b) => fetch(LIVE.url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: b }).then((r) => r.json());
+  async function push() {
+    if (!dirty || busy || leaving || !ok()) return; busy = true; dirty = false;
+    try { const j = await post(body()); if (!j || !j.ok) dirty = true; } catch (e) { dirty = true; } finally { busy = false; }
+    if (dirty && !tm) tm = setTimeout(() => { tm = null; push(); }, 20000);
+    if (draftDirty && Date.now() - draftAt > 180000) draft();
+  }
+  async function draft() { // the book chapter for this lesson, marked "In progress", every few minutes while they work
+    if (!ok()) return; draftAt = Date.now(); draftDirty = false;
+    try { await post(JSON.stringify({ t: "draft", lesson: L.id, cls: state.cls, name: state.name, code: state.code, chapter: bookChapter("In progress") })); } catch (e) { draftDirty = true; }
+  }
+  function changed() { dirty = true; draftDirty = true; if (!tm && checked) tm = setTimeout(() => { tm = null; push(); }, 20000); }
+  function now() { // leaving or refreshing: send what's there straight away
+    if (!ok() || !dirty || !checked || leaving) return;
+    try { if (navigator.sendBeacon(LIVE.url, new Blob([body()], { type: "text/plain" }))) dirty = false; else push(); } catch (e) { push(); }
+  }
+  addEventListener("pagehide", now); document.addEventListener("visibilitychange", () => { if (document.hidden) now(); });
+  async function restore(before) { // just joined (or opened the page): bring back the saved copy if it's newer, or if this Chromebook had someone else's work
+    if (!ok() || restoring || leaving) return; restoring = true; const me = who(), mine = !before || before.toLowerCase() === me.toLowerCase();
+    let j = null; try { j = await (await fetch(`${LIVE.url}?` + new URLSearchParams({ t: "load", lesson: L.id, cls: state.cls, name: state.name, code: state.code }))).json(); } catch (e) { j = null; }
+    restoring = false;
+    if (!j || !j.ok) { if (!mine) return adopt(null, me); checked = true; return; }
+    if (j.sv && (!mine || !state.owner || (j.sv.at || 0) > (state.savedAt || 0) + 1000)) return adopt(j.sv, me); // a Chromebook that hasn't kept this student's work yet takes the saved copy
+    if (!j.sv && !mine) return adopt(null, me);
+    checked = true; state.owner = me; dirty = true; push();
+  }
+  function adopt(sv, me) {
+    leaving = true; dirty = false; clearTimeout(tm); // nothing from this page is sent now: the saved copy takes over
+    const keep = { name: state.name, cls: state.cls, code: state.code, verified: true, owner: me };
+    let st = {}; if (sv && sv.st) { try { st = JSON.parse(sv.st) || {}; } catch (e) { st = {}; } }
+    const next = Object.assign(st, keep, { savedAt: sv ? sv.at || Date.now() : Date.now() });
+    try { localStorage.setItem(SAVE, JSON.stringify(next)); localStorage.setItem(SAVE + "-wb", sv && sv.wb ? sv.wb : "[]"); } catch (e) { return; }
+    try { sessionStorage.setItem("jw-restored", sv ? "1" : "0"); } catch (e) { /* none */ }
+    location.reload();
+  }
+  return { changed, restore, push, now, draft, get checked() { return checked; } };
+})();
 var RTS = null; // set below once the live database is ready
 RT.ready.then((ok) => { if (!ok) return;
   let me = false, monOn = false, lastP = "", pT = null, vT = null, sT = null, nT = {}, cT = null, cur = null, sent = {}, padSent = {}, lastV = "";
   const base = () => RT.root() + "/s/" + RT.uid, pbase = () => RT.root() + "/p/" + RT.uid;
   function presence() { if (!me) return; clearTimeout(pT); pT = setTimeout(() => { const p = window.__live && window.__live.payload("beat"); if (!p || !p.name) return; delete p.ans; const s = JSON.stringify(p); if (s === lastP) return; lastP = s; RT.set(pbase(), { p: s, at: RT.TS, pt: RT.TS }); }, 300); }
-  function view() { if (!monOn) return; clearTimeout(vT); vT = setTimeout(() => { const v = JSON.stringify(Object.assign(MIRRORSEND.view(), { sec: state.sec || "" })); if (v !== lastV) { lastV = v; RT.set(base() + "/v", v); } }, 200); }
+  function anchor() { // the part of the page at the top of their screen, so the teacher's copy lines up exactly (pixel heights can differ)
+    const secs = document.querySelector("#student #secs"); if (!secs || document.querySelector(".np-ov")) return null;
+    const tb = document.querySelector(".topbar"), y = Math.max(0, tb ? tb.getBoundingClientRect().bottom : 0) + 6;
+    let el = null; for (const dy of [0, 30, 60, 120]) { const e = document.elementFromPoint(innerWidth / 2, y + dy); if (e && e !== secs && secs.contains(e)) { el = e; break; } }
+    if (!el) return null; const path = []; let e = el; while (e && e !== secs) { path.unshift([...e.parentElement.children].indexOf(e)); e = e.parentElement; }
+    const p = path.slice(0, 4); let t = secs; for (const i of p) t = t.children[i]; return { p, r: Math.round(t.getBoundingClientRect().top) };
+  }
+  function view() { if (!monOn) return; clearTimeout(vT); vT = setTimeout(() => { const x = Object.assign(MIRRORSEND.view(), { sec: state.sec || "", a: anchor() }), area = document.querySelector("#student .wb-area");
+    if (area) { const r = area.getBoundingClientRect(); x.wbw = Math.round(r.width); x.wbh = Math.round(r.height); }
+    const v = JSON.stringify(x); if (v !== lastV) { lastV = v; RT.set(base() + "/v", v); } }, 200); }
+  let wbSent = -1, wbFirst = "", wT = null, wcT = null, wcur = null;
+  function wbSend() { if (!monOn) return; clearTimeout(wT); wT = setTimeout(() => { const s = WB || [], first = s.length ? JSON.stringify(s[0]) : "", up = {};
+    if (wbSent >= 0 && s.length >= wbSent && first === wbFirst) { for (let i = wbSent; i < s.length; i++) up["wb/" + i] = JSON.stringify(s[i]); }
+    else { const all = {}; s.forEach((x, i) => (all[i] = JSON.stringify(x))); up.wb = s.length ? all : null; }
+    wbSent = s.length; wbFirst = first; if (Object.keys(up).length) RT.update(base(), up); }, 200); }
+  function wbCur(c) { if (!monOn) return; wcur = c ? { tool: c.tool, col: c.col, size: c.size, pts: c.pts } : null; if (!c) { clearTimeout(wcT); wcT = null; RT.set(base() + "/wbc", null); return; } if (wcT) return; wcT = setTimeout(() => { wcT = null; if (wcur) RT.set(base() + "/wbc", JSON.stringify(wcur)); }, 150); }
   function stateChanged() { if (!monOn) return; clearTimeout(sT); sT = setTimeout(() => { const st = Object.assign({}, state), up = {}; delete st.np; delete st.code;
     Object.keys(st).forEach((k) => { const s = JSON.stringify(st[k]); if (s !== undefined && sent[k] !== s) { sent[k] = s; up["st/" + RT.enc(k)] = s; } });
     Object.keys(sent).forEach((k) => { if (!(k in st)) { delete sent[k]; up["st/" + RT.enc(k)] = null; } });
@@ -6648,7 +6709,7 @@ RT.ready.then((ok) => { if (!ok) return;
     else { const all = {}; s.forEach((x, i) => (all[i] = JSON.stringify(x))); up[ek] = { m, s: all }; }
     padSent[k] = { n: s.length, m, first }; if (Object.keys(up).length) RT.update(base(), up); }, 250); }
   function stroke(k, c) { if (!monOn) return; cur = c ? { k, c: c.c, w: c.w, p: c.p } : null; if (!c) { clearTimeout(cT); cT = null; RT.set(base() + "/cur", null); return; } if (cT) return; cT = setTimeout(() => { cT = null; if (cur) RT.set(base() + "/cur", JSON.stringify(cur)); }, 150); }
-  function everything() { sent = {}; padSent = {}; lastV = ""; RT.set(base(), null).then(() => { view(); stateChanged(); Object.keys(state.np || {}).forEach(pad); }); }
+  function everything() { sent = {}; padSent = {}; lastV = ""; wbSent = -1; RT.set(base(), null).then(() => { view(); stateChanged(); Object.keys(state.np || {}).forEach(pad); wbSend(); }); }
   RTS = {
     start() { if (me) return presence(); me = true; RT.gone(pbase() + "/gone", RT.TS); RT.update(pbase(), { gone: null }); presence();
       setInterval(() => { if (me) RT.update(pbase(), { at: RT.TS }); }, 15000);
@@ -6658,7 +6719,7 @@ RT.ready.then((ok) => { if (!ok) return;
       ["scroll", "resize"].forEach((ev) => addEventListener(ev, view, { passive: true })); document.addEventListener("visibilitychange", view); addEventListener("focus", view); addEventListener("blur", view);
       new MutationObserver(view).observe(document.body, { childList: true });
       document.addEventListener("scroll", (e) => { if (e.target.classList && e.target.classList.contains("np-scroll")) view(); }, { capture: true, passive: true }); },
-    presence, view, stateChanged, pad, stroke };
+    presence, view, stateChanged, pad, stroke, wb: wbSend, wbCur };
   if (window.__live && window.__live.started()) RTS.start();
 });
 // the question nearest the middle of the student's screen, and what they're typing
@@ -6732,7 +6793,7 @@ function helpPill() {
 let CLASSLISTS = (() => { try { return JSON.parse(localStorage.getItem("jw-class-pick") || "null"); } catch (e) { return null; } })(), clFetched = false;
 function loadClassLists() {
   if (clFetched || !LIVE.url) return; clFetched = true;
-  fetch(`${LIVE.url}?t=classes`).then((r) => r.json()).then((j) => { if (!j || !j.ok) return; CLASSLISTS = j.classes || {}; try { localStorage.setItem("jw-class-pick", JSON.stringify(CLASSLISTS)); } catch (e) { /* storage not available */ } liveBar(); }).catch(() => {});
+  fetch(`${LIVE.url}?t=classes`).then((r) => r.json()).then((j) => { if (!j || !j.ok) return; CLASSLISTS = j.classes || {}; if (state.verified && !KEEP.checked) setTimeout(() => KEEP.restore(state.owner || ""), 0); try { localStorage.setItem("jw-class-pick", JSON.stringify(CLASSLISTS)); } catch (e) { /* storage not available */ } liveBar(); }).catch(() => {});
 }
 const hasLists = () => !!(CLASSLISTS && Object.keys(CLASSLISTS).length);
 function liveBar() {
@@ -6756,8 +6817,9 @@ function liveBar() {
       try { const r = await fetch(`${LIVE.url}?${new URLSearchParams({ t: "check", cls: cl.value, name: nm.value, code: code.value.trim() })}`), j = await r.json();
         if (!j.ok || j.hello) { err.textContent = "That code doesn't match that name. Check your code, or ask your teacher."; code.value = ""; code.focus(); return; } }
       catch (e) { err.textContent = "Couldn't check your code. Try again in a moment."; return; }
+      const before = state.owner || (state.name ? String(state.cls || "").trim().toUpperCase() + "|" + String(state.name).trim() : "");
       state.name = nm.value; state.cls = cl.value; state.code = code.value.trim(); state.verified = true; restoreMarked(); save(); delete box.dataset.edit; liveBar();
-      document.dispatchEvent(new CustomEvent("joined"));
+      document.dispatchEvent(new CustomEvent("joined")); KEEP.restore(before);
     };
     box.querySelector("[data-join]").onclick = join; code.addEventListener("keydown", (e) => { if (e.key === "Enter") join(); });
     return;
@@ -7177,7 +7239,16 @@ const BOOKS = (() => {
 })();
 // ===BOOKS_END===
 
-function boardsHTML() { const b = state.boards || []; return b.length ? `<h3 style="margin:18px 0 6px">Working with my teacher (boards)</h3>` + b.map((x) => `<div style="page-break-inside:avoid;margin:0 0 14px"><p style="margin:4px 0" class="small">${x.title ? `<b>${esc(x.title)}</b> · ` : ""}${new Date(x.at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</p><img src="${x.img}" alt="Shared board" style="width:100%;max-width:640px;border:1px solid #ccc"></div>`).join("") : ""; }
+function myBoardHTML() { // the Whiteboard tab, as a picture, so it's in the hand-in and the book
+  let s = WB; if (!s) { try { s = JSON.parse(localStorage.getItem(SAVE + "-wb") || "[]"); } catch (e) { s = []; } }
+  s = (s || []).filter((x) => x && x.pts && x.pts.length); if (!s.length) return "";
+  let w = 0, h = 0; s.forEach((x) => x.pts.forEach((p) => { w = Math.max(w, p[0]); h = Math.max(h, p[1]); }));
+  const c = document.createElement("canvas"); c.width = Math.ceil(w + 30); c.height = Math.ceil(h + 30); const x = c.getContext("2d");
+  const ink = document.createElement("canvas"); ink.width = c.width; ink.height = c.height; s.forEach((st) => wbStroke(ink.getContext("2d"), st));
+  x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(ink, 0, 0);
+  return `<h3 style="margin:18px 0 6px">My whiteboard</h3><img src="${c.toDataURL("image/jpeg", 0.85)}" alt="The student's whiteboard" style="max-width:100%;border:1px solid #ccc;border-radius:6px">`;
+}
+function boardsHTML() { const b = state.boards || []; return myBoardHTML() + (b.length ? `<h3 style="margin:18px 0 6px">Working with my teacher (boards)</h3>` + b.map((x) => `<div style="page-break-inside:avoid;margin:0 0 14px"><p style="margin:4px 0" class="small">${x.title ? `<b>${esc(x.title)}</b> · ` : ""}${new Date(x.at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</p><img src="${x.img}" alt="Shared board" style="width:100%;max-width:640px;border:1px solid #ccc"></div>`).join("")  : ""); }
 // the teacher's comments, listed in words at the top of the hand-in, so the feedback can't be missed
 function fbSummaryHTML() {
   const ks = Object.keys(state.npFb || {}).filter((k) => NP.hasFb(k)); if (!ks.length) return "";
@@ -7601,6 +7672,11 @@ function wallSheet() { // every style of the lesson, shared by all the little sc
   css += `.scr{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;background:${getComputedStyle(document.body).backgroundColor}} .scr-page{position:absolute;left:0;top:0;right:0} .scr #student{display:block} .scr-np .np-ov{position:absolute;inset:0} .scr-np .np-page{position:relative} .scr-cur{position:absolute;left:0;top:0} .scr *{pointer-events:none!important;animation:none!important;transition:none!important} .scr-wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#5B6E73;font:600 14px var(--body);text-align:center;padding:10px}`;
   WALLSHEET = new CSSStyleSheet(); WALLSHEET.replaceSync(css); return WALLSHEET;
 }
+function wbStroke(c, s) { // one line from a student's whiteboard tab
+  if (!s || !s.pts || !s.pts.length) return; c.globalCompositeOperation = s.tool === "eraser" ? "destination-out" : "source-over"; c.strokeStyle = c.fillStyle = s.col; c.lineWidth = s.tool === "eraser" ? s.size * 4 : s.size; c.lineCap = c.lineJoin = "round";
+  const p = s.pts; if (p.length === 1) { c.beginPath(); c.arc(p[0][0], p[0][1], c.lineWidth / 2, 0, Math.PI * 2); c.fill(); return; }
+  c.beginPath(); c.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length - 1; i++) c.quadraticCurveTo(p[i][0], p[i][1], (p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2); c.lineTo(p[p.length - 1][0], p[p.length - 1][1]); c.stroke(); c.globalCompositeOperation = "source-over";
+}
 function renderSec(st, sec) { // one part of the lesson, built exactly as the student's own page builds it, from their work
   const keep = state; RENDERING = true;
   try { state = st; const f = SECMAKE && SECMAKE[sec]; const el = f ? f() : document.createElement("div"); if (!f) el.innerHTML = `<h2>${esc(sec)}</h2>`; titleCase(el); return el; }
@@ -7620,7 +7696,7 @@ function openWall(cls0) {
   const $ = (q) => ov.querySelector(q), grid = $(".cc-grid"), focusEl = $(".mon-focus"), big = $(".cc-big"), sel = $("[data-cls]");
   const topHTML = (() => { const t = document.querySelector(".topbar"); if (!t) return ""; const c = t.cloneNode(true); c.querySelectorAll("#nav, #pickBtn, #goto").forEach((x) => x.remove()); const mt = c.querySelector("#mTeacher"), ms = c.querySelector("#mStudent"); if (mt) mt.setAttribute("aria-pressed", "false"); if (ms) ms.setAttribute("aria-pressed", "true"); return c.outerHTML; })();
   const tabsHTML = (sec) => { const t = document.querySelector("#student .tabs"); if (!t) return ""; const c = t.cloneNode(true); c.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.sec === sec ? "true" : "false")); return c.outerHTML; };
-  const HEAVY = new Set(["explore", "game", "board", "draw", "ext"]); // parts with moving pictures: drawn again only when the student moves to them
+  const HEAVY = new Set(["explore", "game", "board", "draw", "ext", "wb"]); // parts with moving pictures: drawn again only when the student moves to them
   let alive = true, focus = "", size = 300, monT = null, offP = null, loopT = null; const W = {}, dirty = new Map();
   const wantCls = () => sel.value || "";
   const ids = () => Object.keys(RTT.p).filter((u) => { const p = RTT.p[u]; return p.name && (!wantCls() || String(p.cls || "").toUpperCase() === wantCls()) && RT.now() - (p.at || 0) < 3 * 3600e3; }).sort((a, b) => String(RTT.p[a].name).localeCompare(String(RTT.p[b].name)));
@@ -7635,6 +7711,8 @@ function openWall(cls0) {
     if (W[uid]) return W[uid]; const w = W[uid] = { uid, v: null, st: {}, pads: {}, cur: null, hosts: new Set(), offs: [] }, b = RT.root() + "/s/" + uid;
     w.offs.push(RT.on(b + "/v", (raw) => { try { w.v = raw ? JSON.parse(raw) : null; } catch (e) { w.v = null; } mark(uid, "view"); }));
     w.offs.push(RT.on(b + "/cur", (raw) => { try { w.cur = raw ? JSON.parse(raw) : null; } catch (e) { w.cur = null; } mark(uid, "cur"); }));
+    w.offs.push(RT.on(b + "/wb", (val) => { const s = !val ? [] : Array.isArray(val) ? val : Object.keys(val).sort((a, c) => a - c).map((i) => val[i]); w.wb = s.filter(Boolean).map((x) => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean); mark(uid, "wb"); }));
+    w.offs.push(RT.on(b + "/wbc", (raw) => { try { w.wbc = raw ? JSON.parse(raw) : null; } catch (e) { w.wbc = null; } mark(uid, "wb"); }));
     w.offs.push(RT.kids(b + "/st", (ek, raw) => { const k = RT.dec(ek); if (raw == null) delete w.st[k]; else { try { w.st[k] = JSON.parse(raw); } catch (e) { /* skip */ } } mark(uid, "full"); }));
     w.offs.push(RT.kids(b + "/np", (ek, val) => { const k = RT.dec(ek); if (!val) delete w.pads[k]; else { let m = {}; try { m = JSON.parse(val.m || "{}"); } catch (e) { /* skip */ } const s = val.s ? (Array.isArray(val.s) ? val.s : Object.keys(val.s).sort((a, c) => a - c).map((i) => val.s[i])) : []; m.s = s.filter(Boolean).map((x) => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean); w.pads[k] = m; } mark(uid, "np"); }));
     return w;
@@ -7660,7 +7738,16 @@ function openWall(cls0) {
       }
       host._sec = sec;
     }
-    r.querySelector(".scr-page").style.transform = `translateY(${-(v.y || 0)}px)`;
+    const area = r.querySelector("#secs .wb-area"); // their whiteboard tab: the same size as theirs, with their drawing
+    if (area) {
+      if (!area._mine) { const old = area.querySelector("canvas"); if (old) old.replaceWith(old.cloneNode(false)); area._mine = 1; }
+      if (v.wbh) area.style.height = v.wbh + "px";
+      const cv = area.querySelector("canvas"), W2 = v.wbw || area.clientWidth || 600, H2 = v.wbh || area.clientHeight || 400;
+      if (cv) { if (cv.width !== W2 || cv.height !== H2) { cv.width = W2; cv.height = H2; cv.style.width = W2 + "px"; cv.style.height = H2 + "px"; } const c = cv.getContext("2d"); c.clearRect(0, 0, W2, H2); (w.wb || []).forEach((s) => wbStroke(c, s)); if (w.wbc) wbStroke(c, w.wbc); }
+    }
+    let ty = -(v.y || 0); const pg = r.querySelector(".scr-page");
+    if (v.a && v.a.p && host.offsetParent) { let t = r.querySelector("#secs"); for (const i of v.a.p) t = t && t.children[i]; if (t) { pg.style.transform = "none"; ty = v.a.r - (t.getBoundingClientRect().top - pg.getBoundingClientRect().top) / sc; } }
+    pg.style.transform = `translateY(${ty}px)`;
     const npBox = r.querySelector(".scr-np");
     if (v.np) {
       if (host._np !== v.np || d.np || d.full) {
@@ -8318,6 +8405,7 @@ if (STUDENT_ONLY) {
 // open in the view last used on this device; a new device (a student's) opens in the student view
 let lastMode = null; try { lastMode = localStorage.getItem(`${LID}-mode`); } catch (e) { /* storage not available */ }
 setMode(MIRROR ? "student" : location.hash.startsWith("#student") ? "student" : location.hash.startsWith("#teacher") ? "teacher" : lastMode || "student");
+try { const back = sessionStorage.getItem("jw-restored"); if (back !== null) { sessionStorage.removeItem("jw-restored"); if (back === "1") setTimeout(() => uiNote("✓ Your work from earlier is back, just as you left it."), 700); } } catch (e) { /* none */ }
 if (MIRROR) {
   document.documentElement.classList.add("mirror");
   const ms = document.createElement("style"); ms.textContent = "html.mirror body::after{content:'';position:fixed;inset:0;z-index:2147483647} html.mirror #livebar{display:none!important} html.mirror{scroll-behavior:auto!important}"; document.head.appendChild(ms);
