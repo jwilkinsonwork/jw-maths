@@ -6556,6 +6556,7 @@ const LIVE_IDLE = 90; // seconds without touching the lesson before a student sh
 .gate-h { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
 .gate-h b { font: 700 24px/1.2 var(--display, var(--body)); }
 .gate-h span { color: var(--muted, #5B6E73); font-size: 16px; }
+.gate-h .gate-site { color: var(--pet, #0F3D45); font-weight: 600; font-size: 15px; }
 .gate-h button { align-self: flex-start; margin-top: 6px; font: 700 15px var(--body); padding: 6px 14px; border-radius: 8px; border: 2px solid var(--ink, #12343B); background: var(--ink, #12343B); color: #fff; cursor: pointer; }
 .gate-t { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--rule2, #DCE2E4); font-size: 14px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .gate-t input { font: 600 15px var(--body); padding: 5px 9px; border: 1.5px solid var(--rule2, #C9D3D6); border-radius: 6px; width: 160px; }
@@ -6685,7 +6686,7 @@ KEEP = (() => {
     if (!j || !j.ok) { if (!mine) return adopt(null, me); checked = true; return; }
     if (j.sv && (!mine || !state.owner || (j.sv.at || 0) > (state.savedAt || 0) + 1000)) return adopt(j.sv, me); // a Chromebook that hasn't kept this student's work yet takes the saved copy
     if (!j.sv && !mine) return adopt(null, me);
-    checked = true; state.owner = me; dirty = true; push();
+    checked = true; state.owner = me; save(); dirty = true; push(); // keep the owner on this device, so a quick refresh doesn't fetch the copy again
   }
   function adopt(sv, me) {
     leaving = true; dirty = false; clearTimeout(tm); // nothing from this page is sent now: the saved copy takes over
@@ -6827,6 +6828,31 @@ function recheckCode() { // a student signed in on an earlier visit: if the teac
     if (j && !j.hello && j.ok === false) { state.verified = false; state.code = ""; save(); const b = document.getElementById("livebar"); if (b) b.dataset.changed = "1"; liveBar(); }
   }).catch(() => {});
 }
+function signedIn(cls, name, code) { // the student is who they say: the lesson opens, and their saved work comes back
+  const box = document.getElementById("livebar"), before = state.owner || (state.name ? String(state.cls || "").trim().toUpperCase() + "|" + String(state.name).trim() : "");
+  state.name = name; state.cls = cls; state.code = code; state.verified = true; state.signedAt = Date.now(); restoreMarked(); save();
+  if (box) { delete box.dataset.edit; delete box.dataset.changed; delete box.dataset.site; } liveBar();
+  document.dispatchEvent(new CustomEvent("joined")); KEEP.restore(before);
+}
+// signed in on the JW Maths home page (or another lesson) today: sign in here too. Signed out there since: sign out here too.
+let siteAsked = false;
+function siteSignin() {
+  if (siteAsked || MIRROR || !LIVE.url || typeof SIGNIN === "undefined") return; siteAsked = true;
+  const box = () => document.getElementById("livebar");
+  if (!state.verified && box()) { box().dataset.site = "wait"; }
+  SIGNIN.read().then(async (m) => {
+    const b = box(); if (b && b.dataset.site === "wait") delete b.dataset.site;
+    if (!m || !m.ok) return liveBar();
+    const s = m.s;
+    if (s && s.code && !(state.verified && SIGNIN.same(s, state))) {
+      if (b) b.dataset.site = "in"; liveBar();
+      try { const j = await (await fetch(`${LIVE.url}?${new URLSearchParams({ t: "check", cls: s.cls, name: s.name, code: s.code })}`)).json(); if (j && j.ok && !j.hello) return signedIn(s.cls, s.name, s.code); } catch (e) { /* sign in here instead */ }
+      if (b) delete b.dataset.site; return liveBar();
+    }
+    if (!s && m.out && state.verified && (state.signedAt || 0) < m.out) { state.verified = false; state.code = ""; save(); }
+    liveBar();
+  });
+}
 function teacherUnlock(box) {
   const t = box.querySelector("[data-tk]"); if (!t) return;
   t.onclick = () => {
@@ -6846,17 +6872,17 @@ const GATE_TEACHER = `<div class="gate-t"><button type="button" class="lvb-typed
 const hasLists = () => !!(CLASSLISTS && Object.keys(CLASSLISTS).length);
 function liveBar() {
   const box = document.getElementById("livebar"); if (!box || !window.__live) return;
-  if (!clFail) loadClassLists(); recheckCode();
+  if (!clFail) loadClassLists(); recheckCode(); siteSignin();
   const G = gated(), sv = document.getElementById("student"); if (sv) sv.classList.toggle("gated", G);
   const on = !G && !!(String(state.name || "").trim() && String(state.cls || "").trim()) && (!hasLists() || state.verified);
   if (on && !box.dataset.edit) {
     box.innerHTML = `<div class="lvb on"><span class="lvdot"></span><span>Live: your teacher can see your progress, your notepads and your screen in this lesson, ${esc(state.name)} · ${esc(state.cls)}.</span><button type="button" data-me>Not you?</button><span style="flex:1"></span><button type="button" class="askhelp" data-help="general" style="float:none;margin:0;text-decoration:none">✋ I need help</button></div>`;
-    box.querySelector("[data-me]").onclick = () => { box.dataset.edit = "1"; state.verified = false; state.code = ""; save(); liveBar(); };
+    box.querySelector("[data-me]").onclick = () => { box.dataset.edit = "1"; state.verified = false; state.code = ""; save(); liveBar(); SIGNIN.out(); };
     window.__live.start(); helpPill(); return;
   }
   if (hasLists()) {
     const cs = Object.keys(CLASSLISTS).sort(), cur = cs.includes(String(state.cls || "").toUpperCase()) ? String(state.cls).toUpperCase() : "";
-    const gh = !G ? "" : `<div class="gate-h"><b>🔒 Sign in to your book to start this lesson</b><span>${box.dataset.changed ? "Your teacher has given you a new book code. Sign in again with it." : "Your work today is saved in your book as you go. The lesson opens once you have signed in."}</span></div>`;
+    const gh = !G ? "" : `<div class="gate-h"><b>🔒 Sign in to your book to start this lesson</b><span>${box.dataset.changed ? "Your teacher has given you a new book code. Sign in again with it." : "Your work today is saved in your book as you go. The lesson opens once you have signed in."}</span>${box.dataset.site === "in" ? `<span class="gate-site">Signing you in from the JW Maths home page…</span>` : box.dataset.site === "wait" ? `<span class="gate-site">Checking whether you've signed in on the JW Maths home page…</span>` : ""}</div>`;
     box.innerHTML = `${gh}<div class="lvb"><span>👋 ${G ? "Choose" : "Join the lesson: choose"} your class and your name, then type your book code.</span><select aria-label="Your class" data-cls><option value="">Class</option>${cs.map((c) => `<option${c === cur ? " selected" : ""}>${esc(c)}</option>`).join("")}</select><select aria-label="Your name" data-nm></select><input type="password" data-code placeholder="Book code" aria-label="Your book code" autocomplete="off" style="width:130px"><button type="button" data-join>Join</button><span class="lvb-err" data-err role="alert"></span></div>${G ? GATE_TEACHER : ""}`;
     if (G) teacherUnlock(box);
     const cl = box.querySelector("[data-cls]"), nm = box.querySelector("[data-nm]"), code = box.querySelector("[data-code]"), err = box.querySelector("[data-err]");
@@ -6868,9 +6894,7 @@ function liveBar() {
       try { const r = await fetch(`${LIVE.url}?${new URLSearchParams({ t: "check", cls: cl.value, name: nm.value, code: code.value.trim() })}`), j = await r.json();
         if (!j.ok || j.hello) { err.textContent = "That code doesn't match that name. Check your code, or ask your teacher."; code.value = ""; code.focus(); return; } }
       catch (e) { err.textContent = "Couldn't check your code. Try again in a moment."; return; }
-      const before = state.owner || (state.name ? String(state.cls || "").trim().toUpperCase() + "|" + String(state.name).trim() : "");
-      state.name = nm.value; state.cls = cl.value; state.code = code.value.trim(); state.verified = true; restoreMarked(); save(); delete box.dataset.edit; delete box.dataset.changed; liveBar();
-      document.dispatchEvent(new CustomEvent("joined")); KEEP.restore(before);
+      signedIn(cl.value, nm.value, code.value.trim()); SIGNIN.set({ cls: cl.value, name: nm.value, code: code.value.trim() }); // signs them in across the site too
     };
     box.querySelector("[data-join]").onclick = join; code.addEventListener("keydown", (e) => { if (e.key === "Enter") join(); });
     return;
@@ -7293,6 +7317,27 @@ const BOOKS = (() => {
     w.document.open(); w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${E(title)}</title></head><body>${inner}<script>setTimeout(function(){print()},400)<\/script></body></html>`); w.document.close();
   }
   return { shelf, mine, book, home };
+})();
+// ---- one sign-in for the whole JW Maths site ----
+// Each Google Sites embed has storage of its own, so the sign-in is kept by a small page from the live class script.
+// The home page and every lesson open it out of sight: it says who is signed in on this device today, or stores a new sign-in.
+const SIGNIN = (() => {
+  const url = () => (typeof LIVE !== "undefined" && LIVE.url) || window.BOOKS_URL || "";
+  const wait = {}; let n = 0;
+  addEventListener("message", (e) => { const d = e.data; if (!d || !d.jwSignin || !wait[d.rid]) return; const w = wait[d.rid]; delete wait[d.rid]; clearTimeout(w.t); w.f.remove(); w.done(d); });
+  function ask(op, extra) {
+    return new Promise((done) => {
+      if (!url() || !document.body) return done(null);
+      const rid = "r" + Date.now().toString(36) + n++, f = document.createElement("iframe");
+      f.setAttribute("aria-hidden", "true"); f.tabIndex = -1; f.title = "Sign-in"; f.style.cssText = "position:absolute;left:-9999px;top:0;width:1px;height:1px;border:0;opacity:0";
+      f.src = url() + "?" + new URLSearchParams(Object.assign({ t: "auth", op, rid }, extra || {}));
+      wait[rid] = { f, done, t: setTimeout(() => { delete wait[rid]; f.remove(); done(null); }, 20000) };
+      document.body.appendChild(f);
+    });
+  }
+  const endOfDay = () => { const d = new Date(); d.setHours(23, 59, 0, 0); return d.getTime(); }; // signed in until midnight, or until they sign out
+  const same = (a, b) => !!a && !!b && String(a.cls || "").toUpperCase() === String(b.cls || "").toUpperCase() && String(a.name || "").trim().toLowerCase() === String(b.name || "").trim().toLowerCase();
+  return { read: () => ask("read"), set: (s) => ask("set", { cls: s.cls, name: s.name, code: s.code, until: endOfDay() }), out: () => ask("out"), same };
 })();
 // ===BOOKS_END===
 
