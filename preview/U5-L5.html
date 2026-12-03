@@ -7049,8 +7049,10 @@ const BOOKS = (() => {
   const tkey = () => { try { return localStorage.getItem("jw-live-key") || ""; } catch (e) { return ""; } };
   const setKey = (k) => { try { localStorage.setItem("jw-live-key", k); } catch (e) { /* storage not available */ } };
   // an older copy of the script answers every request with "hello": treat that as out of date, not as success
-  const get = async (q) => { const j = await (await fetch(url() + "?" + new URLSearchParams(q))).json(); if (j && j.hello) throw new Error("old-script"); if (j && j.ok && q.key && (q.t === "codes" || q.t === "shelf")) { try { localStorage.setItem("jw-key-ok", q.key); } catch (e) { /* storage not available */ } } return j; };
-  const post = async (b) => (await fetch(url(), { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(b) })).json();
+  const tuser = () => { try { return localStorage.getItem("jw-live-user") || ""; } catch (e) { return ""; } }; // the home page's staff sign-in (lessons use the key alone)
+  const withUser = (o) => (o && o.key && tuser() && !o.user ? Object.assign({ user: tuser() }, o) : o);
+  const get = async (q) => { q = withUser(q); const j = await (await fetch(url() + "?" + new URLSearchParams(q))).json(); if (j && j.hello) throw new Error("old-script"); if (j && j.ok && q.key && (q.t === "codes" || q.t === "shelf")) { try { localStorage.setItem("jw-key-ok", q.key); } catch (e) { /* storage not available */ } } return j; };
+  const post = async (b) => (await fetch(url(), { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(withUser(b)) })).json();
   const E = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const day = (t) => new Date(+t).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
   const dt = (t) => new Date(+t).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -7165,11 +7167,11 @@ const BOOKS = (() => {
     o.body.querySelector("[data-save]").onclick = async () => {
       const classes = {}; blocks.querySelectorAll(".bk-cl").forEach((b) => { const c = b.querySelector("[data-cn]").value.trim().toUpperCase(); if (!c) return; classes[c] = (classes[c] || []).concat(b.querySelector("[data-cs]").value.split(/\n/).map((x) => x.trim()).filter(Boolean)); });
       const m = o.body.querySelector("[data-m]"); m.innerHTML = `<p>Saving…</p>`;
-      try { const j = await post({ t: "classes", key: tkey(), classes }); if (!j.ok) throw new Error(j.error);
+      try { const j = await post({ t: "classes", key: tkey(), classes }); if (!j.ok) throw new Error(j.error === "taken" ? "taken:" + (j.classes || []).join(", ") : j.error);
         try { const d = JSON.parse(localStorage.getItem("jw-class-lists") || "{}"); d.list = d.list || {}; Object.keys(classes).forEach((c) => { const was = d.list[c] || {}; d.list[c] = { names: classes[c], used: (was.used || []).filter((x) => classes[c].includes(x)) }; }); localStorage.setItem("jw-class-lists", JSON.stringify(d)); } catch (e) { /* the name picker keeps its own lists */ }
         roster.splice(0, roster.length, ...j.rows); lists(roster); // show the lists as saved (surname first, in order)
         const m2 = document.querySelector(".bk-ov [data-m]") || m; m2.innerHTML = `<p style="color:#1F8A5B;font-weight:600">✓ Saved: ${j.rows.length} students in ${Object.keys(classes).length} class${Object.keys(classes).length === 1 ? "" : "es"}. Each new student has a book code (Book codes, top right).</p>`; }
-      catch (e) { m.innerHTML = `<div class="bk-err">Couldn't save. ${e.message === "key" ? "Your teacher key wasn't right." : "Check the connection and that the latest script is deployed."}</div>`; }
+      catch (e) { m.innerHTML = `<div class="bk-err">Couldn't save. ${/^taken:/.test(e.message) ? `${E(e.message.slice(6))} already belong${e.message.includes(",") ? "" : "s"} to someone else. Use a different class name, or ask the owner to give it to you (Accounts).` : e.message === "key" ? "Your teacher key wasn't right." : "Check the connection and that the latest script is deployed."}</div>`; }
     };
   }
   function codes(roster) {
