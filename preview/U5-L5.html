@@ -5876,7 +5876,7 @@ const NP = (() => {
       <div class="np-q">${qHTML || ""}</div>
       <div class="np-tools"><button type="button" data-tool="pen">✏️ Pen</button><button type="button" data-tool="type">⌨ Type</button><button type="button" data-tool="erase">🧽 Rubber</button><button type="button" data-tool="scroll" title="Move the page with your finger">✋ Scroll</button>
         <span data-sw></span><button type="button" data-undo>↶ Undo</button><button type="button" data-clear>🗑 Clear</button><span class="sp"></span><button type="button" data-set>⚙ Settings</button></div>
-      <div class="np-scroll">${earlier(key)}<div class="np-fbnote" data-fbnote ${fb ? "" : "hidden"}>✏️ Your teacher has written on this page in green.</div><div class="np-page"><canvas class="fbl"></canvas><canvas class="ink"></canvas><textarea aria-label="Type your working" spellcheck="false"></textarea></div><button type="button" class="np-more" data-more>＋ More paper</button></div>
+      <div class="np-scroll">${earlier(key)}<div class="np-fbnote" data-fbnote ${fb ? "" : "hidden"}>✏️ Your teacher has written on this page in green. The work they marked is locked: write your correction underneath it.</div><div class="np-page"><canvas class="fbl"></canvas><canvas class="ink"></canvas><textarea aria-label="Type your working" spellcheck="false"></textarea></div><button type="button" class="np-more" data-more>＋ More paper</button></div>
     </div>`;
     document.body.appendChild(ov);
     if (fb && !fb.seen) { fb.seen = Date.now(); save(); badges(); }
@@ -5913,9 +5913,10 @@ const NP = (() => {
       if (cur && cur.p.length) paint(ctx, { s: [cur] }, k);
     }
     const pos = (e) => { const r = cv.getBoundingClientRect(); return [Math.round(((e.clientX - r.left) / r.width) * W * 2) / 2, Math.round(((e.clientY - r.top) / r.height) * d.h * 2) / 2]; };
+    let hintT = 0; function lockHint() { if (Date.now() - hintT < 4000) return; hintT = Date.now(); const n = ov.querySelector("[data-fbnote]"); if (!n) return; const was = n.textContent; n.hidden = false; n.textContent = "🔒 The work your teacher marked can't be rubbed out. Write your correction underneath it."; setTimeout(() => { n.textContent = was; n.hidden = !fbNow(); }, 4000); }
     function eraseAt(x, y) { // rub out only the bits under the rubber, so work can be amended rather than restarted
       const R2 = (set().size * 3 + 10) ** 2; let changed = false; const out = [];
-      for (const s of d.s) { let seg = []; const p = s.p;
+      for (const s of d.s) { if (s.lk) { out.push(s); if (!changed) { const p = s.p; for (let i = 0; i < p.length; i += 2) if ((p[i] - x) ** 2 + (p[i + 1] - y) ** 2 <= R2) { lockHint(); break; } } continue; } let seg = []; const p = s.p;
         for (let i = 0; i < p.length; i += 2) { if ((p[i] - x) ** 2 + (p[i + 1] - y) ** 2 <= R2) { changed = true; if (seg.length > 2) out.push({ c: s.c, w: s.w, p: seg }); seg = []; } else seg.push(p[i], p[i + 1]); }
         if (seg.length >= 2) out.push({ c: s.c, w: s.w, p: seg }); }
       if (changed) { d.s = out; render(); }
@@ -5932,18 +5933,21 @@ const NP = (() => {
     });
     const end = () => { if (erasing) { erasing = false; persist(); return; } if (!cur) return; d.s.push(cur); cur = null; render(); persist(); if (RTS) { RTS.stroke(key, null); RTS.pad(key); } };
     cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
-    let typing = null; ta.addEventListener("input", () => { if (!typing) push(); clearTimeout(typing); typing = setTimeout(() => (typing = null), 1200); d.t = ta.value; d.tc = set().pen;
+    let typing = null; ta.addEventListener("input", () => { if (d.tl && !ta.value.startsWith(d.tl)) { ta.value = d.t && d.t.startsWith(d.tl) ? d.t : d.tl; ta.setSelectionRange(ta.value.length, ta.value.length); lockHint(); return; }
+      if (!typing) push(); clearTimeout(typing); typing = setTimeout(() => (typing = null), 1200); d.t = ta.value; d.tc = set().pen;
       // keep adding paper while they type
       if (ta.scrollHeight > ta.clientHeight + 2) { d.h += 400; layout(); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } persist(); });
     function setTool(t) { tool = t; ov.querySelectorAll("[data-tool]").forEach((b) => b.classList.toggle("on", b.dataset.tool === t)); page.classList.toggle("mode-type", t === "type"); cv.style.cursor = t === "erase" ? "cell" : t === "scroll" ? "grab" : "crosshair"; cv.style.touchAction = page.style.touchAction = t === "scroll" ? "pan-y" : "none"; if (t === "type") ta.focus(); }
     function swatches() { const S2 = set(); ov.querySelector("[data-sw]").innerHTML = PENS.map((c) => `<button type="button" class="sw${c === S2.pen ? " on" : ""}" data-pen="${c}" style="background:${c}" aria-label="Pen colour"></button>`).join(""); ov.querySelectorAll("[data-pen]").forEach((b) => (b.onclick = () => { state.npSet = Object.assign(set(), { pen: b.dataset.pen }); save(); swatches(); ta.style.color = b.dataset.pen; if (tool === "erase") setTool("pen"); })); }
     ov.querySelectorAll("[data-tool]").forEach((b) => (b.onclick = () => setTool(b.dataset.tool)));
-    ov.querySelector("[data-undo]").onclick = () => { const h = hist.pop(); if (!h) return; const o = JSON.parse(h); d.s = o.s; d.t = o.t; ta.value = d.t; render(); persist(); };
-    ov.querySelector("[data-clear]").onclick = () => { if (!d.s.length && !d.t) return; if (!confirmIn(ov, fbNow() ? "Clear your writing on this notepad? Your teacher's marking stays." : "Clear everything on this notepad?", () => { push(); d.s = []; d.t = ""; ta.value = ""; render(); persist(); })) return; };
+    const keepLocked = (s) => { const have = new Set(s.map((x) => JSON.stringify(x.p))); return [...d.s.filter((x) => x.lk && !have.has(JSON.stringify(x.p))), ...s]; };
+    ov.querySelector("[data-undo]").onclick = () => { const h = hist.pop(); if (!h) return; const o = JSON.parse(h); d.s = keepLocked(o.s); if (!d.tl || String(o.t || "").startsWith(d.tl)) d.t = o.t; ta.value = d.t; render(); persist(); };
+    ov.querySelector("[data-clear]").onclick = () => { if (!d.s.length && !d.t) return; if (!confirmIn(ov, fbNow() ? "Clear your writing on this notepad? Your teacher's marking stays." : "Clear everything on this notepad?", () => { push(); d.s = d.s.filter((x) => x.lk); d.t = d.tl || ""; ta.value = d.t; render(); persist(); if (d.s.length || d.t) lockHint(); })) return; };
     ov.querySelector("[data-more]").onclick = () => { d.h += 500; layout(); persist(); ov.querySelector(".np-scroll").scrollBy({ top: 400, behavior: "smooth" }); };
     ov.querySelector("[data-set]").onclick = () => settings(ov, () => { layout(); swatches(); });
     const close = () => { clearTimeout(saveT); save(); sync(key); badges(); ov.remove(); removeEventListener("resize", layout); if (openPad && openPad.key === key) openPad = null; };
-    openPad = { key, refresh: () => { const f = fbNow(); ov.querySelector("[data-fbnote]").hidden = !f; if (f && !f.seen) { f.seen = Date.now(); save(); badges(); } const top = ov.querySelector(".np-scroll").scrollTop; if (!cur) layout(); ov.querySelector(".np-scroll").scrollTop = top; } };
+    if (fbNow() && !d.s.some((x) => x.lk) && !d.tl) { (d.s || []).forEach((s) => (s.lk = 1)); if ((d.t || "").trim()) d.tl = d.t; }
+    openPad = { key, lock: () => { render(); }, refresh: () => { const f = fbNow(); ov.querySelector("[data-fbnote]").hidden = !f; if (f && !f.seen) { f.seen = Date.now(); save(); badges(); } const top = ov.querySelector(".np-scroll").scrollTop; if (!cur) layout(); ov.querySelector(".np-scroll").scrollTop = top; } };
     ov.querySelector("[data-close]").onclick = close; ov.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
     addEventListener("resize", layout); swatches(); setTool(d.t && !d.s.length ? "type" : "pen"); requestAnimationFrame(layout);
     return { close, d };
@@ -5999,9 +6003,14 @@ const NP = (() => {
         if (j && j.ok && j.fb) got(k, j.fb); } catch (e) { /* try next time */ }
     }
   }
+  function lockMarked(k) { // the teacher has marked this page: what the student wrote up to now stays, so the marking always has its working beside it
+    const d = state.np && state.np[k]; if (!d) return; (d.s || []).forEach((s) => (s.lk = 1)); if ((d.t || "").trim()) d.tl = d.t;
+    if (openPad && openPad.key === k && openPad.lock) openPad.lock();
+  }
   function got(k, f) { // new writing from the teacher on notepad k
     const mine = state.npFb && state.npFb[k]; if (mine && mine.at === f.at && !!mine.final === !!f.final) return;
     state.npFb = state.npFb || {}; const isOpen = openPad && openPad.key === k;
+    if ((f.s && f.s.length) || (f.w && f.w.length)) lockMarked(k);
     state.npFb[k] = Object.assign(f, { seen: isOpen ? Date.now() : 0 }); save(); badges();
     if (isOpen) openPad.refresh(); else if (f.final || !pillOff[k]) fbPill(k, !f.final);
   }
