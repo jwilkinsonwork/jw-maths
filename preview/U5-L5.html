@@ -6657,7 +6657,7 @@ const MIRRORSEND = (() => {
   return { set(x) { if (RT.ok) return; if (x && !on) { on = true; last = ""; tick(); } else if (!x && on) { on = false; clearTimeout(tm); } }, view };
 })();
 // ---------- error reports: anything that goes wrong is sent to the live class script, so the teacher sees what failed, where and on which device ----------
-const BUILD = "2026-12-04 00:43";
+const BUILD = "2026-12-04 01:36";
 const REPORT = (() => {
   const seen = {}; let n = 0;
   function send(msg, detail) {
@@ -6858,7 +6858,8 @@ function siteSignin() {
   if (siteAsked || MIRROR || !LIVE.url || typeof SIGNIN === "undefined") return; siteAsked = true;
   const box = () => document.getElementById("livebar");
   if (!state.verified && box()) { box().dataset.site = "wait"; }
-  SIGNIN.read().then(async (m) => {
+  const hs = (() => { try { const v = JSON.parse(localStorage.getItem("jw-home-session") || "null"); return v && v.until > Date.now() ? v : null; } catch (e) { return null; } })(); // opened inside the home page
+  (hs ? Promise.resolve({ ok: true, s: hs.s || null, staff: hs.staff || null, out: hs.out || 0 }) : SIGNIN.read()).then(async (m) => {
     const b = box(); if (b && b.dataset.site === "wait") delete b.dataset.site;
     if (!m || !m.ok) return liveBar();
     try { // your teacher key comes with you from the home page, and goes when you sign out there
@@ -7358,13 +7359,16 @@ const SIGNIN = (() => {
   const url = () => (typeof LIVE !== "undefined" && LIVE.url) || window.BOOKS_URL || "";
   const wait = {}; let n = 0;
   addEventListener("message", (e) => { const d = e.data; if (!d || !d.jwSignin || !wait[d.rid]) return; const w = wait[d.rid]; delete wait[d.rid]; clearTimeout(w.t); w.f.remove(); w.done(d); });
+  // if the sign-in page doesn't answer (some school setups block it), stop asking for the rest of the day rather than keep everyone waiting
+  const off = () => { try { return +(localStorage.getItem("jw-signin-off") || 0) > Date.now(); } catch (e) { return false; } };
+  const giveUp = () => { try { localStorage.setItem("jw-signin-off", String(Date.now() + 6 * 3600000)); } catch (e) { /* storage not available */ } };
   function ask(op, extra) {
     return new Promise((done) => {
-      if (!url() || !document.body) return done(null);
+      if (!url() || !document.body || (op === "read" && off())) return done(null);
       const rid = "r" + Date.now().toString(36) + n++, f = document.createElement("iframe");
       f.setAttribute("aria-hidden", "true"); f.tabIndex = -1; f.title = "Sign-in"; f.style.cssText = "position:absolute;left:-9999px;top:0;width:1px;height:1px;border:0;opacity:0";
       f.src = url() + "?" + new URLSearchParams(Object.assign({ t: "auth", op, rid }, extra || {}));
-      wait[rid] = { f, done, t: setTimeout(() => { delete wait[rid]; f.remove(); done(null); }, 20000) };
+      wait[rid] = { f, done, t: setTimeout(() => { delete wait[rid]; f.remove(); if (op === "read") giveUp(); done(null); }, 4000) };
       document.body.appendChild(f);
     });
   }

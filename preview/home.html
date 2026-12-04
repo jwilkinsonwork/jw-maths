@@ -93,6 +93,8 @@ main.wide{max-width:1180px}
 .compose fieldset{border:1px solid var(--rule);border-radius:10px;margin:12px 0 0;padding:8px 12px}.compose legend{font-weight:600;font-size:14px}.compose .radio,.compose .check{flex-direction:row!important;align-items:center;gap:8px!important;font-weight:500!important}
 .picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:4px;margin-top:8px;max-height:220px;overflow:auto}.pick{display:flex;gap:6px;align-items:center;font-size:14px}
 .okmsg{color:var(--ok);font-weight:700}
+.lesson-ov{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column}.lesson-bar{display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;background:#0B2F35;color:#fff;font-size:14px;flex:none}.lesson-bar button{background:transparent;border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:7px;height:30px;padding:0 12px;font-weight:600;cursor:pointer}.lesson-bar .lmsg{opacity:.85}.lesson-host{flex:1;min-height:0}.lesson-host iframe{width:100%;height:100%;border:0;display:block}
+button.open{border:0;cursor:pointer;font:inherit;font-weight:700}
 .det{white-space:pre-wrap;font-size:12px;background:#F4F7F8;border-radius:8px;padding:8px 10px;max-height:220px;overflow:auto}.okline{background:var(--okbg);color:var(--ok);border-radius:9px;padding:8px 12px;font-weight:600}.lt{margin-top:12px}.lt td.warn{background:#F8DCD6;color:#9B2C1F;font-weight:700}
 .ltab{min-width:1040px}.links.ltab th:nth-child(1){width:60px}.links.ltab th:nth-child(2){width:88px}.links.ltab th:nth-child(3){width:21%}.links.ltab th:nth-child(4){width:15%}.links.ltab th:nth-child(5){width:11%}.links.ltab th:nth-child(7){width:150px}.links.ltab th:nth-child(8){width:36px}
 /* the student's lessons: latest first, missed lessons, then everything, searchable */
@@ -141,8 +143,9 @@ td.hm{text-align:center;font-weight:700;min-width:64px}td.hm.g{background:#DFF1E
 <div id="app"></div>
 <script>window.BOOKS_URL = "https://script.google.com/macros/s/AKfycbxW8AnIA09oX_ah8CICjAockfJD67rDUxPj0BhLV6TXI-c6hOMXl1qXwzTSty5GjXc/exec";
 (() => { // error reports from the home page and the staff area go to the live class script too
-  const seen = {}; let n = 0, built = "2026-12-04 00:43";
+  const seen = {}; let n = 0, built = "2026-12-04 01:36";
   const send = (msg, detail) => { try { if (n >= 15 || seen[msg]) return; seen[msg] = 1; n++; fetch(window.BOOKS_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ t: "err", where: document.querySelector(".stabs") ? "staff area" : "home page", v: built, msg: String(msg).slice(0, 300), detail: String(detail || "").slice(0, 1200), who: (document.querySelector(".who") || {}).textContent || "not signed in", ua: navigator.userAgent }) }).catch(() => {}); } catch (e) { /* never a problem itself */ } };
+  window.JWREPORT = send;
   addEventListener("error", (e) => { if (e.message) send(e.message, `${(e.filename || "").slice(-40)}:${e.lineno}:${e.colno} ${(e.error && e.error.stack) || ""}`); });
   addEventListener("unhandledrejection", (e) => { const r = e.reason || {}; send("Unhandled: " + String(r.message || r).slice(0, 200), r.stack || ""); });
 })();
@@ -436,13 +439,16 @@ const SIGNIN = (() => {
   const url = () => (typeof LIVE !== "undefined" && LIVE.url) || window.BOOKS_URL || "";
   const wait = {}; let n = 0;
   addEventListener("message", (e) => { const d = e.data; if (!d || !d.jwSignin || !wait[d.rid]) return; const w = wait[d.rid]; delete wait[d.rid]; clearTimeout(w.t); w.f.remove(); w.done(d); });
+  // if the sign-in page doesn't answer (some school setups block it), stop asking for the rest of the day rather than keep everyone waiting
+  const off = () => { try { return +(localStorage.getItem("jw-signin-off") || 0) > Date.now(); } catch (e) { return false; } };
+  const giveUp = () => { try { localStorage.setItem("jw-signin-off", String(Date.now() + 6 * 3600000)); } catch (e) { /* storage not available */ } };
   function ask(op, extra) {
     return new Promise((done) => {
-      if (!url() || !document.body) return done(null);
+      if (!url() || !document.body || (op === "read" && off())) return done(null);
       const rid = "r" + Date.now().toString(36) + n++, f = document.createElement("iframe");
       f.setAttribute("aria-hidden", "true"); f.tabIndex = -1; f.title = "Sign-in"; f.style.cssText = "position:absolute;left:-9999px;top:0;width:1px;height:1px;border:0;opacity:0";
       f.src = url() + "?" + new URLSearchParams(Object.assign({ t: "auth", op, rid }, extra || {}));
-      wait[rid] = { f, done, t: setTimeout(() => { delete wait[rid]; f.remove(); done(null); }, 20000) };
+      wait[rid] = { f, done, t: setTimeout(() => { delete wait[rid]; f.remove(); if (op === "read") giveUp(); done(null); }, 4000) };
       document.body.appendChild(f);
     });
   }
@@ -523,9 +529,15 @@ const HOME = (() => {
   const day = (t) => new Date(+t).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
   const when = (t) => new Date(+t).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const lnum = (l) => { const m = String(l).match(/(\d+)\D*$/); return m ? +m[1] : 0; };
-  async function get(q) { const j = await (await fetch(url + "?" + new URLSearchParams(q))).json(); if (j && j.hello) throw new Error("old-script"); return j; }
-  const post = async (b) => { const j = await (await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(b) })).json(); if (j && j.hello) throw new Error("old-script"); return j; };
-  let CL = null, SET = { parentOn: false, bqDays: 7 }, me = null, D = null; // D: the student's lessons, notes and book questions
+  async function get(q) { const t0 = Date.now(), j = await (await fetch(url + "?" + new URLSearchParams(q))).json(); slow(q.t, t0); if (j && j.hello) throw new Error("old-script"); return j; }
+  const slow = (what, t0) => { const s = (Date.now() - t0) / 1000; if (s > 8 && window.JWREPORT) window.JWREPORT(`Slow: "${what}" took ${Math.round(s)} seconds`, ""); }; // shows in Health, so slow parts can be fixed
+  const post = async (b) => { const t0 = Date.now(), j = await (await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(b) })).json(); slow(b.t, t0); if (j && j.hello) throw new Error("old-script"); return j; };
+  let CL = null, SET = { parentOn: false, bqDays: 7 }, me = null, D = null, PAGES = {}; // D: the student's lessons, notes and book questions; PAGES: lessons that open inside this page
+  const pages = get({ t: "pages" }).then((j) => (PAGES = (j && j.ok && j.pages) || {})).catch(() => (PAGES = {}));
+  // who's signed in, shared with the lessons opened inside this page (same storage, so nothing to check and no waiting)
+  const HS = "jw-home-session", endOfDay = () => { const d = new Date(); d.setHours(23, 59, 0, 0); return d.getTime(); };
+  const hsRead = () => { try { const v = JSON.parse(localStorage.getItem(HS) || "null"); return v && v.until > Date.now() ? v : null; } catch (e) { return null; } };
+  const hsWrite = (part, val) => { try { const v = hsRead() || { until: endOfDay() }; if (val) v[part] = val; else delete v[part]; v.until = endOfDay(); if (part === "s" && !val) v.out = Date.now(); localStorage.setItem(HS, JSON.stringify(v)); } catch (e) { /* storage not available */ } };
   const lists = get({ t: "classes" }).then((j) => (CL = (j && j.ok && j.classes) || {})).catch(() => (CL = null));
   const sets = get({ t: "settings" }).then((j) => { if (j && j.ok) SET = j.settings; }).catch(() => {});
   const oldScript = (e) => e && e.message === "old-script";
@@ -538,12 +550,15 @@ const HOME = (() => {
   // ---- first: is someone already signed in on this device today? ----
   async function start() {
     if (!url) return page(`<section class="card msg">This page needs the live class link.</section>`);
-    page(`<section class="wait">Checking whether you're signed in…</section>`);
-    const m = await Promise.race([SIGNIN.read(), new Promise((r) => setTimeout(() => r("slow"), 9000))]);
-    const st = m && m !== "slow" ? m.staff : null, stu = m && m !== "slow" && m.s && m.s.code ? m.s : null;
+    const h = hsRead(); // signed in on this page earlier today: straight in
+    if (h && h.staff && h.staff.key && (!h.s || (h.staff.at || 0) >= (h.s.at || 0))) return STAFF.open("", h.staff);
+    if (h && h.s && h.s.code) return enter(h.s, false);
+    access(); // the sign-in boxes straight away; if another page of the site already knows who this is, go in when it answers
+    const m = await SIGNIN.read(), touched = app.querySelector(".access") && app.querySelector(".access").dataset.touched;
+    if (!m || touched || !app.querySelector(".access")) return;
+    const st = m.staff, stu = m.s && m.s.code ? m.s : null;
     if (st && st.key && (!stu || (st.at || 0) >= (stu.at || 0))) return STAFF.open("", st); // a teacher (or leader) signed in on another page of the site today
     if (stu) return enter(stu, false);
-    access();
   }
 
   // ---- the access screen ----
@@ -559,7 +574,8 @@ const HOME = (() => {
         <div class="err" data-err role="alert"></div></div>
       <button type="button" class="link" data-teach>Teachers and staff</button></section>`);
     app.querySelectorAll("[data-mode]").forEach((b) => (b.onclick = () => access("", false, b.dataset.mode)));
-    const c = app.querySelector("#hC"), n = app.querySelector("#hN"), k = app.querySelector("#hK"), err = app.querySelector("[data-err]");
+    const c = app.querySelector("#hC"), n = app.querySelector("#hN"), k = app.querySelector("#hK"), err = app.querySelector("[data-err]"), acc = app.querySelector(".access");
+    acc.addEventListener("input", () => (acc.dataset.touched = "1")); acc.addEventListener("click", () => (acc.dataset.touched = "1"));
     app.querySelector("[data-teach]").onclick = () => STAFF.open();
     await lists;
     if (!app.contains(c)) return;
@@ -575,7 +591,7 @@ const HOME = (() => {
       try { const j = await get(Object.assign({ t: "mine" }, s)); if (!j.ok) { err.textContent = P ? "That parent code doesn't match that name. Check the code, or contact the school." : "That code doesn't match that name. Check your code, or ask your teacher."; k.value = ""; k.focus(); return; } D = j; }
       catch (e) { err.textContent = oldScript(e) ? "Your teacher needs to update the live class script before you can sign in here." : "Couldn't check the code. Try again in a moment."; return; }
       if (P) { me = s; return home(); }
-      const m = await SIGNIN.set(s); me = s; home(!(m && m.s));
+      me = s; hsWrite("s", Object.assign({ at: Date.now() }, s)); SIGNIN.set(s); home(); // other pages of the site learn it too, where the school allows it
     };
     app.querySelector("[data-go]").onclick = go; k.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
   }
@@ -585,7 +601,7 @@ const HOME = (() => {
     page(`<section class="wait">Opening your lessons…</section>`);
     try { const j = await get({ t: "mine", cls: s.cls, name: s.name, code: s.code }); if (!j.ok) { await SIGNIN.out(); return access("Your teacher has given you a new book code. Sign in again with it.", true); } D = j; SET = j.settings || SET; }
     catch (e) { return access(oldScript(e) ? "Your teacher needs to update the live class script." : "Couldn't open your lessons. Check you're online, then sign in.", true); }
-    me = s; home();
+    me = s; hsWrite("s", Object.assign({ at: s.at || Date.now() }, s)); home();
   }
   async function reload() { try { const j = await get(Object.assign({ t: "mine" }, me.parent ? { cls: me.cls, name: me.name, pcode: me.pcode } : { cls: me.cls, name: me.name, code: me.code })); if (j.ok) D = j; } catch (e) { /* keep what's shown */ } home(); }
   const classYear = (c) => (String(c || "").match(/^(\d{1,2})/) || [])[1] || "";
@@ -619,7 +635,7 @@ const HOME = (() => {
     const units = []; L.forEach((x) => { let u = units.find((v) => v.name === (x.unit || "Lessons")); if (!u) units.push((u = { name: x.unit || "Lessons", ls: [], last: 0 })); u.ls.push(x); u.last = Math.max(u.last, CLx[x.id] ? CLx[x.id].at : 0); });
     units.forEach((u) => u.ls.sort((a, b) => lnum(a.id) - lnum(b.id))); units.sort((a, b) => b.last - a.last); // the unit they're on first
     const notes = (D.notes || []).slice().sort((a, b) => b.at - a.at), fresh = notes.filter((n) => !n.seen).length, todo = notes.filter((n) => n.ask && !n.reply).length;
-    const openBtn = (x, k) => (P ? "" : `<a class="open" href="${E(x.url)}" target="_blank" rel="noopener">${k === "done" ? "Look again" : k === "going" ? "Carry on" : "Open"}</a>`);
+    const openBtn = (x, k) => { if (P) return ""; const label = k === "done" ? "Look again" : k === "going" ? "Carry on" : "Open"; return PAGES[String(x.id).toLowerCase()] ? `<button type="button" class="open" data-open="${E(x.id)}">${label}</button>` : `<a class="open" href="${E(x.url)}" target="_blank" rel="noopener">${label}</a>`; };
     const bqRow = (x) => { const b = bqState(x); if (!b || (b.k === "later" && !b.tries.length && !/\d/.test(b.label))) return ""; return `<button type="button" class="bq ${b.k}" data-bq="${E(x.id)}"${!b.open && !b.tries.length ? " disabled" : ""}>✎ ${E(P && b.open ? (b.tries.length ? "Book question: not right yet" : "Book question: not answered yet") : b.label)}</button>`; };
     page(`<section class="hello"><div><h1>${P ? `${E(first(me.name))}'s work` : `Hi ${E(first(me.name))}`}</h1><p>${P ? "You can read everything here, but not change it." : notShared ? "You're signed in on this page. Lessons may ask you to sign in again." : "You're signed in until the end of today. Any lesson you open, from here or from the menu, is ready for you."}</p></div><button type="button" class="work" data-work>📚 ${P ? "Their book" : "My work"}</button></section>
       ${notes.length ? `<section class="notes"><h2>${P ? "Notes from the teacher" : "From your teacher"}${fresh && !P ? ` <span class="new">${fresh} new</span>` : ""}${todo && !P ? ` <span class="ask">${todo} to answer</span>` : ""}</h2>${notes.map((n) => `<article class="note-card${!n.seen && !P ? " unseen" : ""}" data-note="${E(n.id)}"><div class="nh"><span>${when(n.at)}${n.lesson ? ` · ${E(n.lesson)}` : ""}${n.all ? " · to the whole class" : ""}</span>${n.ask ? `<b class="tag">Needs an answer</b>` : ""}</div><p class="nt">${E(n.text)}</p>
@@ -634,11 +650,13 @@ const HOME = (() => {
     const drawList = () => { if (!list) return; const q = F.q.toLowerCase(); let n = 0;
       list.innerHTML = units.filter((u) => !F.u || u.name === F.u).map((u, ui) => { const ls = u.ls.filter((x) => (!F.k || status(x.id)[0] === F.k) && (!q || `${x.id} ${x.title} ${x.unit}`.toLowerCase().includes(q))); n += ls.length; if (!ls.length) return "";
         return `<details class="unit"${ui === 0 || q || F.u || F.k ? " open" : ""}><summary><h3>${E(u.name)}</h3><span class="muted">${ls.length} lesson${ls.length === 1 ? "" : "s"}</span></summary><ol class="lessons">${ls.map((x) => { const [k, t] = status(x.id); return `<li class="${k}${x === latest ? " next" : ""}"><span class="num">${E(String(x.id).replace(/^.*?L/i, ""))}</span><span class="tt"><b>${E(x.title || x.id)}</b><small>${E(x.id)}${CLx[x.id] ? ` · class lesson ${day(CLx[x.id].at)}` : ""}</small>${bqRow(x)}</span><span class="st ${k}">${E(t)}</span>${openBtn(x, k) || "<span></span>"}</li>`; }).join("")}</ol></details>`; }).join("") || `<p class="empty">No lessons match.</p>`;
-      list.querySelectorAll("[data-bq]").forEach((b) => (b.onclick = () => bookQuestion(L.find((x) => x.id === b.dataset.bq)))); };
+      list.querySelectorAll("[data-bq]").forEach((b) => (b.onclick = () => bookQuestion(L.find((x) => x.id === b.dataset.bq))));
+      list.querySelectorAll("[data-open]").forEach((b) => (b.onclick = () => openLesson(L.find((x) => x.id === b.dataset.open), "student"))); };
     if (list) { app.querySelector("[data-q]").oninput = (e) => { F.q = e.target.value.trim(); drawList(); }; const us = app.querySelector("[data-u]"); if (us) us.onchange = () => { F.u = us.value; drawList(); };
       app.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => { F.k = b.dataset.k; app.querySelectorAll("[data-k]").forEach((z) => z.setAttribute("aria-pressed", z === b)); drawList(); })); drawList(); }
     app.querySelector("[data-work]").onclick = () => BOOKS.home(P ? { cls: me.cls, name: me.name, pcode: me.pcode } : me, D.rows);
     app.querySelectorAll(".latest [data-bq]").forEach((b) => (b.onclick = () => bookQuestion(L.find((x) => x.id === b.dataset.bq))));
+    app.querySelectorAll(".latest [data-open], .missed [data-open]").forEach((b) => (b.onclick = () => openLesson(L.find((x) => x.id === b.dataset.open), "student")));
     app.querySelectorAll(".note-card").forEach((card) => {
       const id = card.dataset.note, send = card.querySelector("[data-send]"), ed = card.querySelector("[data-edit]");
       if (ed) ed.onclick = () => { card.querySelector(".answer").hidden = false; ed.hidden = true; card.querySelector("textarea").focus(); };
@@ -680,8 +698,32 @@ const HOME = (() => {
       setTimeout(() => ov.querySelector(".bq-now").scrollIntoView({ block: "start" }), 50);
     }
   }
-  async function signOut() { const o = app.querySelector("[data-out]"); if (o) { o.disabled = true; o.textContent = "Signing out…"; } if (!me || !me.parent) await SIGNIN.out(); const wasParent = me && me.parent; me = null; D = null; access(wasParent ? "You've signed out." : "You've signed out. Lessons on this device are signed out too.", false, wasParent ? "parent" : "student"); }
-  return { start, access, page, get, post, E, when, day, lnum, first };
+  async function signOut() { const o = app.querySelector("[data-out]"); if (o) { o.disabled = true; o.textContent = "Signing out…"; } if (!me || !me.parent) { hsWrite("s", null); await SIGNIN.out(); } const wasParent = me && me.parent; me = null; D = null; access(wasParent ? "You've signed out." : "You've signed out. Lessons on this device are signed out too.", false, wasParent ? "parent" : "student"); }
+  // ---- a lesson, opened inside this page: it shares the sign-in, so students and staff go straight in ----
+  function idb() { return new Promise((ok) => { try { const r = indexedDB.open("jw-pages", 1); r.onupgradeneeded = () => r.result.createObjectStore("p"); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); } catch (e) { ok(null); } }); }
+  const idbGet = (d, k) => new Promise((ok) => { if (!d) return ok(null); try { const q = d.transaction("p").objectStore("p").get(k); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); } catch (e) { ok(null); } });
+  const idbPut = (d, k, v) => { try { if (d) d.transaction("p", "readwrite").objectStore("p").put(v, k); } catch (e) { /* the page still opens */ } };
+  async function lessonHTML(id) {
+    await pages; const v = PAGES[id], d = await idb(), c = await idbGet(d, id);
+    if (c && c.html && c.v === v) return c.html;
+    const t = await (await fetch(url + "?t=lessonsrc&id=" + encodeURIComponent(id))).text(); if (!t || t.length < 1000 || t.indexOf("<html") < 0) { if (c && c.html) return c.html; throw new Error("empty page"); }
+    idbPut(d, id, { v, html: t, at: Date.now() }); return t;
+  }
+  let openNow = null;
+  async function openLesson(x, view) {
+    if (!x) return; const id = String(x.id).toLowerCase();
+    const ov = document.createElement("div"); ov.className = "lesson-ov";
+    ov.innerHTML = `<div class="lesson-bar"><button type="button" data-back>← ${view === "teacher" ? "Back to the staff area" : "Back to my lessons"}</button><b>${E(x.id)} · ${E(x.title || "")}</b><span class="sp"></span><span class="lmsg" data-lm>Opening…</span></div><div class="lesson-host"></div>`;
+    document.body.appendChild(ov); document.body.style.overflow = "hidden";
+    let blob = ""; const close = () => { const f = ov.querySelector("iframe"); if (f) f.remove(); if (blob) setTimeout(() => URL.revokeObjectURL(blob), 2000); ov.remove(); document.body.style.overflow = ""; openNow = null; if (view !== "teacher" && me) reload(); };
+    ov.querySelector("[data-back]").onclick = close; openNow = close;
+    try {
+      const html = await lessonHTML(id); blob = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+      const f = document.createElement("iframe"); f.title = x.title || x.id; f.allow = "fullscreen; clipboard-write"; f.src = blob + (view === "teacher" ? "#teacher" : "#student");
+      ov.querySelector(".lesson-host").appendChild(f); f.onload = () => { const m = ov.querySelector("[data-lm]"); if (m) m.textContent = ""; };
+    } catch (e) { ov.querySelector("[data-lm]").textContent = "Couldn't open the lesson. Check you're online, then try again."; }
+  }
+  return { start, access, page, get, post, E, when, day, lnum, first, openLesson, hsWrite, pagesReady: () => pages.then(() => PAGES) };
 })();
 
 // ---------- the department view: how classes, groups and students are doing, by unit, lesson and objective ----------
@@ -693,13 +735,14 @@ const ANALYSIS = (() => {
   const med = (a) => { if (!a.length) return null; const s = a.slice().sort((x, y) => x - y), m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
   const rag = (v) => (v === null ? "none" : v >= 75 ? "g" : v >= 50 ? "a" : "r");
   const firstLast = (n) => { const p = String(n).split(","); return p.length > 1 ? `${p[1].trim()} ${p[0].trim()}` : n; };
-  let A = null, KEY = "", STAFF_DATA = null;
+  let A = null, KEY = "", STAFF_DATA = null, PRE = null;
+  const prefetch = (key, user) => { PRE = get({ t: "analysis", key, user: user || "" }).catch(() => null); };
   const F = { unit: "", cls: "", lesson: "", group: "" };
 
   async function mount(host, key, staff, user) {
     KEY = key; STAFF_DATA = staff;
     host.innerHTML = `<div class="shead"><div><h1>Department view</h1><p>Loading the classes' work…</p></div></div>`;
-    try { const j = await get({ t: "analysis", key, user: user || "" }); if (!j.ok) throw new Error(j.error); A = j; } catch (e) { host.innerHTML = `<section class="card msg">Couldn't load the department view. ${e.message === "old-script" ? "The live class script needs updating." : "Try again in a moment."}</section>`; return; }
+    try { const j = (PRE && (await PRE)) || (await get({ t: "analysis", key, user: user || "" })); PRE = null; if (!j.ok) throw new Error(j.error); A = j; } catch (e) { host.innerHTML = `<section class="card msg">Couldn't load the department view. ${e.message === "old-script" ? "The live class script needs updating." : "Try again in a moment."}</section>`; return; }
     const units = [...new Set(A.chapters.map((c) => c.unit))].sort((a, b) => lnum(a) - lnum(b));
     if (!F.unit || !units.includes(F.unit)) F.unit = units[units.length - 1] || "";
     draw(host);
@@ -869,7 +912,7 @@ const ANALYSIS = (() => {
     ov.querySelector("[data-x]").onclick = close; ov.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
     ov.querySelector("[data-book]").onclick = () => { const u = ch.length ? ch[ch.length - 1].unit : F.unit; close(); BOOKS.book({ unit: u, cls: s.cls, name: s.name, key: KEY }); };
   }
-  return { mount };
+  return { mount, prefetch };
 })();
 
 // ---------- the staff area: the teacher (everything) and admins such as the head of department (read-only) ----------
@@ -890,8 +933,10 @@ const STAFF = (() => {
     if (session && session.key) setKey(session.key, session.user); // signed in on another page of the site today
     if (!key() || !user()) { if (!msg && !session) { HOME.page(`<section class="wait">Checking whether you're signed in…</section>`); const m = await SIGNIN.read(); if (m && m.staff && m.staff.key) return open("", m.staff); } return askKey(msg); }
     HOME.page(`<section class="wait">Opening the staff area…</section>`);
-    try { const j = await get({ t: "staff", key: key() }); if (!j.ok) { setKey(""); SIGNIN.staffOut(); return askKey("That username and key don't match. Try again."); } S = j; ROLE = j.role; }
+    ANALYSIS.prefetch(key(), user()); // the department view loads at the same time
+    try { const j = await get({ t: "staff", key: key() }); if (!j.ok) { setKey(""); HOME.hsWrite("staff", null); SIGNIN.staffOut(); return askKey("That username and key don't match. Try again."); } S = j; ROLE = j.role; }
     catch (e) { return HOME.page(`<section class="card msg">${e.message === "old-script" ? "The live class script needs updating first: paste the new Code.gs and deploy a new version." : "Couldn't reach the live class script. Try again in a moment."} <button type="button" class="link" data-back>Back</button></section>`), (app.querySelector("[data-back]").onclick = () => HOME.access()); }
+    HOME.hsWrite("staff", { user: S.user || user(), key: key(), role: ROLE, name: S.name, at: Date.now() }); // lessons opened from here know who you are
     show(tab || "dept");
   }
   function askKey(msg) {
@@ -904,7 +949,7 @@ const STAFF = (() => {
     app.querySelector("[data-go]").onclick = go; [u, i].forEach((x) => x.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); })); app.querySelector("[data-back]").onclick = () => HOME.access();
   }
   async function refresh() { try { const j = await get({ t: "staff", key: key() }); if (j.ok) S = j; } catch (e) { /* keep */ } }
-  const TABS = () => [["dept", OWN() || ROLE === "leader" ? "Department view" : "My classes"], ["mark", T() ? `To mark${waiting().length ? ` (${waiting().length})` : ""}` : "Book questions"], ["notes", "Notes"], ...(T() ? [["students", "Students"]] : []), ...(OWN() ? [["lessons", "Lessons"], ["access", "Accounts"], ["settings", "Settings"], ["health", "Health"]] : []), ["shelf", T() ? "📚 Books and classes" : "📚 Bookshelf"]];
+  const TABS = () => [...(T() ? [["teach", "Teach"]] : []), ["dept", OWN() || ROLE === "leader" ? "Department view" : "My classes"], ["mark", T() ? `To mark${waiting().length ? ` (${waiting().length})` : ""}` : "Book questions"], ["notes", "Notes"], ...(T() ? [["students", "Students"]] : []), ...(OWN() ? [["lessons", "Lessons"], ["access", "Accounts"], ["settings", "Settings"], ["health", "Health"]] : []), ["shelf", T() ? "📚 Books and classes" : "📚 Bookshelf"]];
   const waiting = () => S.bq.filter((b) => b.status === "waiting");
   function show(t) {
     if (t === "shelf") return BOOKS.shelf(T() ? {} : { admin: true });
@@ -912,10 +957,10 @@ const STAFF = (() => {
     app.innerHTML = `<header class="bar"><span class="brand">JW Maths</span><span class="bar-sub">Staff</span><span class="sp"></span><span class="who">${E(OWN() ? S.user : S.name)} · ${OWN() ? "owner" : ROLE === "teacher" ? "teacher" : "read-only"}</span><button type="button" class="ghost" data-off>Sign out</button></header>
       <nav class="stabs" aria-label="Staff area">${TABS().map(([k, l]) => `<button type="button" data-t="${k}" aria-current="${k === tab}">${E(l)}</button>`).join("")}</nav><main class="wide" data-main></main><footer>© J. Wilkinson 2026 · All rights reserved</footer>`;
     app.querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => show(b.dataset.t)));
-    app.querySelector("[data-off]").onclick = async (e) => { e.target.disabled = true; await SIGNIN.staffOut(); setKey(""); S = null; tab = ""; HOME.access("You've signed out of the staff area, on every page of the site."); };
+    app.querySelector("[data-off]").onclick = async (e) => { e.target.disabled = true; HOME.hsWrite("staff", null); await SIGNIN.staffOut(); setKey(""); S = null; tab = ""; HOME.access("You've signed out of the staff area, on every page of the site."); };
     const m = app.querySelector("[data-main]");
     if (!TABS().some(([k]) => k === t)) t = tab = "dept";
-    ({ dept: () => ANALYSIS.mount(m, key(), S, user()), mark: () => marking(m), notes: () => notesTab(m), lessons: () => lessonsTab(m), students: () => studentsTab(m), access: () => accessTab(m), settings: () => settingsTab(m), health: () => healthTab(m) })[t]();
+    ({ teach: () => teachTab(m), dept: () => ANALYSIS.mount(m, key(), S, user()), mark: () => marking(m), notes: () => notesTab(m), lessons: () => lessonsTab(m), students: () => studentsTab(m), access: () => accessTab(m), settings: () => settingsTab(m), health: () => healthTab(m) })[t]();
   }
   const classOpts = (sel, all) => `${all ? `<option value="">${all}</option>` : ""}${Object.keys(S.classes).sort().map((c) => `<option${c === sel ? " selected" : ""}>${E(c)}</option>`).join("")}`;
   const lessonTitle = (id) => { const l = (S.links || []).find((x) => x.id === id); return l ? l.title : (window.BQBANK && window.BQBANK[id] ? window.BQBANK[id].title : ""); };
@@ -1074,6 +1119,15 @@ const STAFF = (() => {
       <div class="lrow"><span class="sp"></span><span class="note" data-note>${E(note || "")}</span><button type="button" class="go" data-save>Save settings</button></div>`;
     m.querySelector("[data-save]").onclick = async () => { const nt = m.querySelector("[data-note]"); nt.textContent = "Saving…";
       try { const j = await post({ t: "settings", key: key(), parentOn: m.querySelector("[data-po]").checked, bqDays: +m.querySelector("[data-days]").value || 0 }); if (!j.ok) throw new Error(); S.settings = j.settings; settingsTab(m, "Saved."); } catch (e) { nt.textContent = "Couldn't save. Try again."; } };
+  }
+  // ---- teach: open a lesson right here, already signed in (your teacher key goes with it) ----
+  async function teachTab(m) {
+    m.innerHTML = `<div class="shead"><div><h1>Teach</h1><p>Open a lesson here and it's ready to teach: you're signed in, so Live class, live screens and the board work straight away.${OWN() ? "" : " (Live class, live screens and the board use the owner's teacher key for now.)"}</p></div></div><div data-tl class="muted">Loading the lessons…</div>`;
+    const P = await HOME.pagesReady(), L = (S.links || []).filter((x) => P[String(x.id).toLowerCase()]), other = (S.links || []).filter((x) => x.url && !P[String(x.id).toLowerCase()]);
+    const units = []; L.forEach((x) => { let u = units.find((v) => v.name === (x.unit || "Lessons")); if (!u) units.push((u = { name: x.unit || "Lessons", ls: [] })); u.ls.push(x); });
+    m.querySelector("[data-tl]").innerHTML = (units.map((u) => `<section class="unit"><h2>${E(u.name)}</h2><ol class="lessons">${u.ls.sort((a, b) => lnum(a.id) - lnum(b.id)).map((x) => `<li><span class="num">${E(String(x.id).replace(/^.*?L/i, ""))}</span><span class="tt"><b>${E(x.title || x.id)}</b><small>${E(x.id)}</small></span><span></span><button type="button" class="open" data-teachit="${E(x.id)}">Open to teach</button></li>`).join("")}</ol></section>`).join("") || `<p class="empty">No lessons are published to open here yet.</p>`)
+      + (other.length ? `<p class="muted">Still pasted the old way (open them from your site): ${other.map((x) => E(x.id)).join(", ")}.</p>` : "");
+    m.querySelectorAll("[data-teachit]").forEach((b) => (b.onclick = () => HOME.openLesson(L.find((x) => x.id === b.dataset.teachit), "teacher")));
   }
   // ---- health: which version each page is on, problems the pages have reported, and a load test with a pretend class ----
   async function healthTab(m) {
