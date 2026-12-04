@@ -124,6 +124,12 @@ p{color:var(--muted);line-height:1.5;margin:10px 0 0;font-size:16px}
 .tools{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
 .ttab{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--rule);border-radius:12px;overflow:hidden;margin-top:10px}.ttab th,.ttab td{text-align:left;padding:9px 12px;border-top:1px solid var(--rule);font-size:15px}.ttab th{background:#F4F7F8;border-top:0}
 .tatt{padding:8px 0;border-top:1px dashed var(--rule)}.tatt:first-child{border-top:0}.tq{list-style:none;margin:8px 0 0;padding:0}.tq li{display:grid;grid-template-columns:46px 1fr minmax(160px,30%);gap:10px;padding:5px 8px;border-left:4px solid var(--ok);margin:3px 0;background:#FAFCFC;font-size:14px}.tq li.part{border-left-color:var(--gold)}.tq li.no{border-left-color:var(--red)}
+/* unit tests 2: groups, steps, practice */
+.ut-grp{background:#fff;border:1px solid var(--rule);border-left:6px solid #9BC5CC;border-radius:14px;padding:14px 20px}.ut-grp b{font-size:18px}.ut-grp p{margin:6px 0;color:var(--ink)}.ut-grp small{display:block;color:var(--muted)}.ut-grp .go{display:block;margin-top:12px}
+.ut-grp.g-planning{border-left-color:var(--gold)}.ut-grp.g-secure{border-left-color:var(--ok)}.ut-grp.g-content,.ut-grp.g-step{border-left-color:var(--red)}
+.ut-btns{display:flex;gap:10px;align-items:center}.ut-p.fin{border-top:1px dashed var(--rule);padding-top:8px}.ut-p.fin label{font-weight:700}
+.pv{margin-top:12px}.pv h3{margin:0 0 6px;font-size:16px;color:var(--pet)}.pv-q{font-size:17px;margin:0 0 10px}.pv .ut-parts,.pv .ut-res{margin-left:0}.pv-steps{background:#F4F7F8;border-radius:9px;padding:10px 14px}.pv-ok{color:var(--ok)}.pv-help{background:#FFF7E0;border-radius:9px;padding:10px 14px}.pv-help p{margin:4px 0}
+.tgrp{display:flex;gap:14px;flex-wrap:wrap}.tgrp span{background:#F4F7F8;border-radius:20px;padding:3px 12px;font-size:14px}.tg{border-radius:20px;padding:2px 10px;font-size:13px;background:#EEF3F4;white-space:nowrap}.tg.g-planning{background:#FFF1C9}.tg.g-secure{background:#E2F3E7}.tg.g-content,.tg.g-step{background:#FBE3E1}
 /* staff area */
 .bar-sub{background:rgba(255,255,255,.14);border-radius:6px;padding:3px 9px;font-size:13px;font-weight:600}
 .stabs{background:#fff;border-bottom:1px solid var(--rule);display:flex;gap:2px;padding:0 16px;overflow-x:auto}.stabs button{border:0;background:none;padding:14px 14px 12px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}.stabs button[aria-current=true]{color:var(--ink);border-bottom-color:var(--gold)}
@@ -194,7 +200,7 @@ td.hm{text-align:center;font-weight:700;min-width:64px}td.hm.g{background:#DFF1E
 <div id="app"></div>
 <script>window.BOOKS_URL = "https://script.google.com/macros/s/AKfycbxW8AnIA09oX_ah8CICjAockfJD67rDUxPj0BhLV6TXI-c6hOMXl1qXwzTSty5GjXc/exec"; window.JW_PAGES = "https://jw-maths-live.web.app/pages/";
 (() => { // error reports from the home page and the staff area go to the live class script too
-  const seen = {}; let n = 0, built = "2026-12-04 18:34";
+  const seen = {}; let n = 0, built = "2026-12-04 20:58";
   const send = (msg, detail) => { try { if (n >= 15 || seen[msg]) return; seen[msg] = 1; n++; fetch(window.BOOKS_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ t: "err", where: document.querySelector(".stabs") ? "staff area" : "home page", v: built, msg: String(msg).slice(0, 300), detail: String(detail || "").slice(0, 1200), who: (document.querySelector(".who") || {}).textContent || "not signed in", ua: navigator.userAgent }) }).catch(() => {}); } catch (e) { /* never a problem itself */ } };
   window.JWREPORT = send; window.JWBUILT = built;
   addEventListener("error", (e) => { if (e.message) send(e.message, `${(e.filename || "").slice(-40)}:${e.lineno}:${e.colno} ${(e.error && e.error.stack) || ""}`); });
@@ -827,6 +833,7 @@ const HOME = (() => {
     L.forEach((x) => { const b = bqState(x); if (b && b.open) add("✎", b.k === "again" ? `Book question: try again (${x.id})` : `Book question: ${x.title || x.id}`, b.k === "again" ? "Your teacher sent it back with a new question" : "A question from this lesson, written by hand", "Answer it", `data-bq="${E(x.id)}"`, b.k === "again" ? "warn" : "go"); });
     const ask = (D.notes || []).filter((n) => n.ask && !n.reply).length; if (ask) add("✉", `Answer your teacher's note${ask > 1 ? "s" : ""}`, `${ask} waiting for your answer`, "Go to it", "data-gonotes", "warn");
     const nf = fbNew(); if (nf) add("💬", `${nf} new piece${nf > 1 ? "s" : ""} of feedback`, "From your teacher", "Read it", `data-tool="fb"`);
+    testUnits(L).forEach((u) => { if (diagGroup((D.tests || []).filter((t) => t.unit === u.k)).g === "planning") add("🧭", `Practise planning the steps: ${u.name}`, "Your unit tests show you can do the maths when it's broken into steps", "Practise", `data-tool="ut"`, "warn"); });
     testUnits(L).forEach((u) => { const done = u.ls.filter((x) => status(x.id)[0] === "done").length, tried = (D.tests || []).some((t) => t.unit === u.k), going = lsGet(tKey(u.k), null);
       if (going) add("⏱", `Carry on your unit test: ${u.name}`, "You started it and haven't finished", "Carry on", `data-tool="ut"`, "warn"); else if (done >= 3 && !tried) add("📝", `Try the unit test: ${u.name}`, `${done} lessons done: see how much you remember`, "Try it", `data-tool="ut"`); });
     const nm = mistakes().length; if (nm) add("✓", `Fix ${nm} mistake${nm > 1 ? "s" : ""}`, "Questions you got wrong, and new ones like them", "Fix them", `data-tool="fix"`);
@@ -909,116 +916,220 @@ const HOME = (() => {
       !hasStats() || !ls.length ? noStats : `<div class="lv-key">${["secure", "nearly", "notyet"].map((k) => `<span class="st ${LV[k][1]}">${LV[k][0]}</span>`).join(" ")}</div>` + ls.map((x) => `<section class="how"><h3>${E(x.id)} · ${E(x.title || "")}</h3><ul>${loLevels(S[x.id].s).map((o) => `<li><span class="st ${LV[o.k][1]}">${LV[o.k][0]}</span><span class="how-t"><b>L.O.${o.n}: ${E(o.head)}</b><small>${E(o.detail)}</small></span>${!me.parent && (o.k === "nearly" || o.k === "notyet") && bankFor(x.id).length ? `<button type="button" class="link" data-prac="${E(x.id)}">Practise this</button>` : ""}</li>`).join("")}</ul></section>`).join(""));
     body.querySelectorAll("[data-prac]").forEach((b) => (b.onclick = () => { fixView(L); const t = app.querySelector(`[data-prac="${b.dataset.prac}"]`); if (t) t.click(); }));
   }
-  // ================= unit tests: 15 questions from the whole unit, easy to hard, marked at once with how to solve each one =================
-  const TEST_N = { easy: 5, medium: 5, hard: 5 }, TEST_M = { easy: 1, medium: 2, hard: 3 }, TEST_MIN = 30;
+  // ================= unit tests: 15 questions from the lessons released so far, easy to hard, marked when the whole test is handed in =================
+  // The plan every test follows (as far as the released lessons allow):
+  //   5 easy: basic fluency, never stepped.   6 medium: 2–3 stepped, at least 2 worded, at least 1 reasoning.
+  //   4 hard: 1 cross-topic problem, 2 stepped, at least 1 reasoning.   A question type that has steps is stepped in one test and plain in the next.
+  const TEST_N = { easy: 5, medium: 6, hard: 4 }, TEST_MIN = 30;
   const unitKey = (id) => (String(id).toLowerCase().match(/^(u\d+)/) || [])[1] || "";
   const testUnits = (L) => { const u = []; L.forEach((x) => { const k = unitKey(x.id); if (!k || !inside(k + "-test")) return; let g = u.find((y) => y.k === k); if (!g) u.push((g = { k, name: x.unit || k.toUpperCase(), ls: [] })); g.ls.push(x); }); return u; };
   const BANKS = {};
   async function testBank(k) { if (BANKS[k]) return BANKS[k]; const t = await lessonHTML(k + "-test"), a = t.indexOf('id="bank">'), b = t.lastIndexOf("<\/script>"); if (a < 0 || b < a) throw new Error("bank");
     return (BANKS[k] = JSON.parse(t.slice(a + 10, b))); }
-  const tKey = (k) => `jw-test:${myKey()}:${k}`, tHist = (k) => `jw-testhist:${myKey()}:${k}`;
+  const tKey = (k) => `jw-test:${myKey()}:${k}`, tHist = (k) => `jw-testhist:${myKey()}:${k}`, tVer = (k) => `jw-testver:${myKey()}:${k}`;
   const yearOf = () => +classYear(me.cls) || 0;
   const rnd = (n) => Math.floor(Math.random() * n), shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  // choose 15: every lesson in the unit at least once, easy then medium then hard, no question type twice, types from the last two tests avoided where possible
+  const noCalc = (q) => q.calc || /calculator/i.test(q.q + " " + q.p.map((p) => p.l || "").join(" "));
+  const partsOf = (it) => (it.v === "s" ? it.q.sp : it.q.p);
+  // every question type the student can be given from this unit, with its instances
+  function testPools(bank, ids, calc) {
+    const P = { easy: [], medium: [], hard: [] }, add = (lv, lid, q) => { if (!calc && noCalc(q)) return; const key = lid + "|" + q.s; let t = P[lv].find((x) => x.key === key); if (!t) P[lv].push((t = { key, lid, lv, qs: [], st: !!q.sp, xt: !!q.xt, ao: q.ao, wd: q.wd })); t.qs.push(q); };
+    ids.forEach((lid) => { const B = bank.lessons[lid]; if (B) ["easy", "medium", "hard"].forEach((lv) => (B[lv] || []).forEach((q) => add(lv, lid, q))); });
+    (bank.cross || []).forEach((q) => { if ((q.needs || []).every((n) => ids.includes(n))) add("hard", "X", q); });
+    return P;
+  }
+  function oneTest(P, ids, recent, ver) {
+    const used = new Set(), per = {}, picks = [];
+    const take = (lv, ok) => { const c = P[lv].filter((t) => !used.has(t.key) && ok(t)); if (!c.length) return null;
+      const sc = (t) => (t.lid === "X" ? 0 : (per[t.lid] || 0) * 10) + (recent.has(t.key) ? 6 : 0) + Math.random() * 4, t = c.reduce((a, b) => (sc(b) < sc(a) ? b : a));
+      used.add(t.key); if (t.lid !== "X") per[t.lid] = (per[t.lid] || 0) + 1; const pk = { lid: t.lid, level: lv, key: t.key, t, q: t.qs[rnd(t.qs.length)], v: "" }; picks.push(pk); return pk; };
+    const n = (lv, f) => picks.filter((p) => p.level === lv && f(p.t)).length;
+    for (let i = 0; i < TEST_N.easy; i++) take("easy", (t) => !t.xt);
+    const k = 2 + rnd(2); for (let i = 0; i < k + 2; i++) take("medium", (t) => t.st && (i < k || n("medium", (x) => x.wd) >= 2 || t.wd)); // k to show stepped, up to 2 more shown plain to compare with
+    if (!n("medium", (t) => t.ao === "R")) take("medium", (t) => t.ao === "R");
+    while (n("medium", (t) => t.wd) < 2 && picks.filter((p) => p.level === "medium").length < TEST_N.medium && take("medium", (t) => t.wd && !t.st));
+    while (picks.filter((p) => p.level === "medium").length < TEST_N.medium && take("medium", (t) => !t.st));
+    while (picks.filter((p) => p.level === "medium").length < TEST_N.medium && take("medium", () => true));
+    take("hard", (t) => t.xt);
+    while (n("hard", (t) => t.st) < 3 && take("hard", (t) => t.st && !t.xt));
+    if (!n("hard", (t) => t.ao === "R")) take("hard", (t) => t.ao === "R" && !t.xt);
+    while (picks.filter((p) => p.level === "hard").length < TEST_N.hard && take("hard", (t) => !t.xt));
+    while (picks.filter((p) => p.level === "hard").length > TEST_N.hard) { const i = picks.map((p) => p.level === "hard" && !p.t.xt && p.t.ao !== "R").lastIndexOf(true); if (i < 0) break; used.delete(picks[i].key); picks.splice(i, 1); }
+    // stepped or plain: k of the medium ones and 2 of the hard ones stepped, choosing first the types that were plain last time
+    const choose = (lv, want) => { const st = shuffle(picks.filter((p) => p.level === lv && p.t.st)).sort((a, b) => (ver[a.key] === "p" ? 0 : ver[a.key] ? 2 : 1) - (ver[b.key] === "p" ? 0 : ver[b.key] ? 2 : 1));
+      st.forEach((p, i) => (p.v = i < want ? "s" : "p")); };
+    choose("medium", k); choose("hard", 2);
+    picks.forEach((p) => (p.m = p.q.m || 1));
+    const out = []; ["easy", "medium", "hard"].forEach((lv) => out.push(...picks.filter((p) => p.level === lv).sort((a, b) => (a.t.xt - b.t.xt) || (a.m - b.m)))); // harder later; the cross-topic one last
+    return out;
+  }
+  function planFaults(t) { // how far a test is from the plan
+    const lv = (l) => t.filter((p) => p.level === l), c = (a, f) => a.filter(f).length, m = lv("medium"), h = lv("hard"), ms = c(m, (p) => p.v === "s");
+    return (ms < 2 || ms > 3 ? 1 : 0) + (c(m, (p) => p.q.wd) < 2 ? 1 : 0) + (c(m, (p) => p.q.ao === "R") < 1 ? 1 : 0) + (c(h, (p) => p.v === "s") !== 2 ? 1 : 0) + (c(h, (p) => p.q.ao === "R") < 1 ? 1 : 0) + (c(t, (p) => p.q.xt) !== 1 ? 1 : 0) + (c(t, (p) => p.v === "p") < 2 ? 1 : 0);
+  }
   function buildTest(bank, ids, calc) {
-    const recent = new Set([].concat(...lsGet(tHist(bank.unit), []).slice(-2))), used = new Set(), picks = [];
-    const order = []; while (order.length < 15) order.push(...shuffle(ids.slice())); const lv = ["easy", "medium", "hard"];
-    let pos = 0; lv.forEach((level) => { for (let i = 0; i < TEST_N[level]; i++) {
-      let got = null; for (let tries = 0; tries < ids.length && !got; tries++) { const lid = order[(pos + tries) % order.length], B = bank.lessons[lid]; if (!B) continue;
-        const pool = (B[level] || []).filter((q) => (calc || !/calculator/i.test(q.q + " " + q.p.map((p) => p.l).join(" "))) && !used.has(lid + "|" + q.s));
-        if (!pool.length) continue; const fresh = pool.filter((q) => !recent.has(lid + "|" + q.s)), from = fresh.length ? fresh : pool, types = [...new Set(from.map((q) => q.s))], s = types[rnd(types.length)], inst = from.filter((q) => q.s === s);
-        got = { lid, level, m: TEST_M[level], q: inst[rnd(inst.length)] }; used.add(lid + "|" + s); }
-      pos++; if (got) picks.push(got); } });
-    return picks;
+    const P = testPools(bank, ids, calc), recent = new Set([].concat(...lsGet(tHist(bank.unit), []).slice(-2))), ver = lsGet(tVer(bank.unit), {}), tot = (t) => t.reduce((a, x) => a + x.m, 0);
+    const lessons = (t) => new Set(t.filter((p) => p.lid !== "X").map((p) => p.lid)).size, all = []; for (let i = 0; i < 200; i++) all.push(oneTest(P, ids, recent, ver));
+    const full = Math.max(...all.map((t) => t.length)), cover = Math.max(...all.map(lessons)), ok0 = all.filter((t) => t.length === full && lessons(t) === cover), best = Math.min(...ok0.map(planFaults)), ok = ok0.filter((t) => planFaults(t) === best);
+    const ts = ok.map(tot).sort((a, b) => a - b), mid = ts[Math.floor(ts.length / 2)], exact = ok.filter((t) => tot(t) === mid), near = exact.length ? exact : ok.filter((t) => Math.abs(tot(t) - mid) <= 1), from = near.length ? near : ok;
+    const t = from[rnd(from.length)]; return t.map((p) => ({ lid: p.lid, level: p.level, key: p.key, v: p.v, m: p.m, q: p.q }));
   }
-  // marking one question: each part right, half for the right value written the wrong way (a missing zero), nothing otherwise
-  const numOf = (v) => { const t = String(v == null ? "" : v).replace(/[−–]/g, "-").replace(/[,\s£≈~]/g, "").replace(/^=/, ""); return t && /^-?\d*\.?\d+$/.test(t) ? Number(t) : NaN; };
-  function partScore(p, v) {
-    if (v === undefined || v === null || v === "") return 0;
-    if (p.t !== "num") return v === p.v ? 1 : 0;
-    const x = numOf(v); if (!isFinite(x)) return 0; if ((p.alt || []).some((y) => Math.abs(x - y) < 1e-6)) return 1;
-    const tol = p.v && Math.abs(p.v) < 0.01 ? Math.abs(p.v) * 1e-4 : 1e-6; if (Math.abs(x - p.v) >= tol) return 0;
-    if (p.k) { const t = String(v).trim().replace(/[−–]/g, "-").replace(/\s+/g, "").replace(/^(-?)£/, "$1").replace(/,/g, "").replace(/^(-?)0+(?=\d)/, "$1"); return t === String(p.k).replace(/,/g, "") ? 1 : 0.5; }
-    return 1;
+  // ---- marking: every box right or wrong. A right final answer earns every mark of the question, steps or not.
+  // In a stepped question, each right step earns its mark, and the final answer also earns its mark when it follows from the student's own steps (follow-through).
+  const numOf = (v) => { const t = String(v == null ? "" : v).replace(/[−–]/g, "-").replace(/[,\s£≈~°]/g, "").replace(/^=/, ""); return t && /^-?\d*\.?\d+$/.test(t) ? Number(t) : NaN; };
+  const close = (x, y) => Math.abs(x - y) <= Math.max(1e-9, Math.abs(y) * 1e-7);
+  const sameVal = (p, v) => { const x = numOf(v); if (!isFinite(x)) return false; if ((p.alt || []).some((y) => close(x, y))) return true; return close(x, p.v); };
+  const formOK = (p, v) => !p.k || String(v).trim().replace(/[−–]/g, "-").replace(/\s+/g, "").replace(/^(-?)£/, "$1").replace(/,/g, "").replace(/^(-?)0+(?=\d)/, "$1") === String(p.k).replace(/,/g, "");
+  const exOK = (p, v) => { const x = numOf(v); if (!isFinite(x)) return false; if (p.whole && !Number.isInteger(x)) return false;
+    if (p.dp != null && ((String(v).split(".")[1] || "").replace(/\s/g, "").length !== p.dp)) return false;
+    return (p.in || []).some(([a, b]) => x >= a - 1e-9 && x < b - 1e-9) && !(p.out || []).some(([a, b]) => x >= a - 1e-9 && x < b - 1e-9); };
+  function partOK(p, v) { if (v === undefined || v === null || v === "") return false; if (p.t === "ex") return exOK(p, v); if (p.t !== "num") return v === p.v; return sameVal(p, v) && formOK(p, v); }
+  const FX = {}; const fxOf = (fx) => FX[fx] || (FX[fx] = new Function("s", "return " + fx)); // fx comes from the question bank, never from a student
+  function follows(it, ans) { const sp = it.q.sp, n = sp.length - 1, s = sp.slice(0, n).map((_, i) => numOf((ans || [])[i])), x = numOf((ans || [])[n]);
+    if (!it.q.fx || !isFinite(x) || s.some((y) => !isFinite(y))) return false; try { const y = fxOf(it.q.fx)(s); return isFinite(y) && close(x, y); } catch (e) { return false; } }
+  function markParts(it, ans) { // [marks, which boxes are right, final mark by follow-through]
+    const ps = partsOf(it), ok = ps.map((p, i) => partOK(p, (ans || [])[i])), q = it.q;
+    if (q.sp) { const f = ps.length - 1; if (ok[f]) return [it.m, ok, false]; if (it.v !== "s") return [0, ok, false];
+      const ft = follows(it, ans); return [ok.slice(0, f).filter(Boolean).length + (ft ? 1 : 0), ok, ft]; }
+    if (q.mk === "each") { const w = q.pw || ps.map(() => 1); return [ok.reduce((a, r, i) => a + (r ? w[i] : 0), 0), ok, false]; }
+    if (q.mk === "dep") { const just = ok.filter((_, i) => i !== q.d), all = just.every(Boolean); return [just.filter(Boolean).length + (all && ok[q.d] ? 1 : 0), ok, false]; }
+    return [ok.every(Boolean) ? it.m : 0, ok, false];
   }
-  const markQ = (it, ans) => { const s = it.q.p.reduce((a, p, i) => a + partScore(p, (ans || [])[i]), 0) / it.q.p.length; return Math.floor(it.m * s + 1e-9); };
+  const markQ = (it, ans) => markParts(it, ans)[0];
   const showAns = (p, v) => (v === undefined || v === null || v === "" ? "—" : p.t === "yn" ? (v ? "Yes" : "No") : p.t === "choice" ? (p.o || [])[v] || "—" : String(v));
-  const rightAns = (p) => (p.t === "yn" ? (p.v ? "Yes" : "No") : p.t === "choice" ? (p.o || [])[p.v] : p.k || String(p.v));
+  const rightAns = (p) => (p.t === "yn" ? (p.v ? "Yes" : "No") : p.t === "choice" ? (p.o || [])[p.v] : p.t === "ex" ? `for example ${p.eg}` : p.k || String(p.v));
   const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  // ---- what the stepped and plain questions show, over all of a student's tests in a unit
+  // dg rows: [level, "s" stepped | "p" plain, 1 if fully right, the step first got wrong, question type]
+  function diagGroup(tests) {
+    const done = (tests || []).filter((t) => (t.dg || []).length), all = [].concat(...done.map((t) => t.dg)).filter((d) => d[1] === "s" || d[1] === "p");
+    const S = all.filter((d) => d[1] === "s"), Pl = all.filter((d) => d[1] === "p"), rate = (a) => (a.length ? a.filter((d) => d[2]).length / a.length : 0);
+    const out = { stepped: S.length, plain: Pl.length, sr: rate(S), pr: rate(Pl) };
+    if (done.length < 2 || S.length < 4 || Pl.length < 4) return Object.assign(out, { g: "wait", title: "Not enough tests yet", text: `After ${done.length < 2 ? "another test" : "one more test"} you'll see what to work on.` });
+    const miss = {}; S.forEach((d) => d[3] && (miss[d[3]] = (miss[d[3]] || 0) + 1)); const top = Object.keys(miss).sort((a, b) => miss[b] - miss[a])[0];
+    if (out.sr >= 0.75 && out.pr >= 0.75) return Object.assign(out, { g: "secure", title: "Secure", text: "You get multi-step questions right with or without the steps. You can plan them on your own." });
+    if (out.sr >= 0.6 && out.sr - out.pr >= 0.3) return Object.assign(out, { g: "planning", title: "Work on planning", text: "You get questions right when they're broken into steps, but not when you have to plan the steps yourself. You know the maths: practise planning the steps." });
+    if (top && miss[top] >= 3) return Object.assign(out, { g: "step", title: "One step keeps going wrong", text: `You often go wrong at the same step: ${top}. Look at that step in the lesson again.`, step: top });
+    if (out.sr < 0.5) return Object.assign(out, { g: "content", title: "Go back over the lessons", text: "You're losing marks even when the steps are shown, so go back over the lessons in your marks by lesson." });
+    return Object.assign(out, { g: "mixed", title: "No clear pattern yet", text: "Your marks don't point to one thing to work on yet. Keep going." });
+  }
+  const groupCard = (G, uk) => `<section class="ut-grp g-${G.g}"><b>${E(G.title)}</b><p>${E(G.text)}</p>${G.g !== "wait" ? `<small>Stepped questions fully right: ${Math.round(G.sr * 100)}% · without steps: ${Math.round(G.pr * 100)}%</small>` : ""}${G.g === "planning" ? `<button type="button" class="go" data-plan="${E(uk)}">Practise planning the steps</button>` : ""}</section>`;
 
   function testsView(L) {
     const U = testUnits(L), mine = D.tests || [];
-    const body = view("Unit tests", `${TEST_N.easy + TEST_N.medium + TEST_N.hard} questions from the lessons you've had in a unit, easy first and harder at the end. Out of ${TEST_N.easy * TEST_M.easy + TEST_N.medium * TEST_M.medium + TEST_N.hard * TEST_M.hard} marks; aim to finish in ${TEST_MIN} minutes. It marks itself and shows you how to do any you get wrong. Take it as often as you like: the questions change every time.`,
-      U.length ? U.map((u) => { const t = mine.filter((x) => x.unit === u.k), best = t.length ? Math.max(...t.map((x) => x.score)) : null, last = t[t.length - 1], going = lsGet(tKey(u.k), null);
-        return `<section class="ut"><div><h3>${E(u.name)}</h3><p>${u.ls.length} lesson${u.ls.length === 1 ? "" : "s"} · ${t.length ? `${t.length} attempt${t.length === 1 ? "" : "s"} · best ${best}/${last.max} · last ${day(last.at)}` : "not tried yet"}</p></div><button type="button" class="open" data-ut="${E(u.k)}">${going ? "Carry on" : t.length ? "Try again" : "Start"}</button></section>`; }).join("")
+    const body = view("Unit tests", `${TEST_N.easy + TEST_N.medium + TEST_N.hard} questions from the lessons you've had in a unit, easy first and harder at the end; harder questions are worth more marks. Aim to finish in ${TEST_MIN} minutes. Nothing is marked until you hand in the whole test; then you see your marks and how to do any you got wrong. Take it as often as you like: the questions change every time.`,
+      U.length ? U.map((u) => { const t = mine.filter((x) => x.unit === u.k), best = t.length ? Math.max(...t.map((x) => x.score)) : null, last = t[t.length - 1], going = lsGet(tKey(u.k), null), G = diagGroup(t);
+        return `<section class="ut"><div><h3>${E(u.name)}</h3><p>${u.ls.length} lesson${u.ls.length === 1 ? "" : "s"} · ${t.length ? `${t.length} attempt${t.length === 1 ? "" : "s"} · best ${best}/${last.max} · last ${day(last.at)}` : "not tried yet"}${t.length ? ` · <b>${E(G.title)}</b>` : ""}</p></div><span class="ut-btns">${G.g === "planning" ? `<button type="button" class="link" data-plan="${E(u.k)}">Practise planning</button>` : ""}<button type="button" class="open" data-ut="${E(u.k)}">${going ? "Carry on" : t.length ? "Try again" : "Start"}</button></span></section>`; }).join("")
         : `<section class="card msg">No unit tests yet. They appear here when your teacher has put lessons on your page.</section>`);
     body.querySelectorAll("[data-ut]").forEach((b) => (b.onclick = () => testStart(L, U.find((u) => u.k === b.dataset.ut))));
+    body.querySelectorAll("[data-plan]").forEach((b) => (b.onclick = () => planView(L, U.find((u) => u.k === b.dataset.plan))));
   }
   async function testStart(L, u) {
     if (me.parent) return;
-    const going = lsGet(tKey(u.k), null); if (going && going.items && going.items.length) return testRun(L, u, going);
+    const going = lsGet(tKey(u.k), null); if (going && going.items && going.items.length && going.v === 2) return testRun(L, u, going);
     const y = yearOf(), choose = y >= 10;
-    const body = view(`${u.name}: unit test`, `${TEST_N.easy + TEST_N.medium + TEST_N.hard} questions · ${TEST_N.easy * TEST_M.easy + TEST_N.medium * TEST_M.medium + TEST_N.hard * TEST_M.hard} marks · aim for ${TEST_MIN} minutes`,
-      `<section class="card ut-start"><ul><li>Questions get harder as you go: 1 mark each at the start, 2 in the middle, 3 at the end.</li><li>A timer shows how long you've taken. You can keep going after ${TEST_MIN} minutes; your results show the marks you had at ${TEST_MIN} minutes and at the end.</li><li>Write any working on paper or a mini whiteboard${choose ? "" : ". <b>No calculator.</b>"}</li><li>When you press <b>Finish and mark</b>, every question is marked, with how to do the ones you got wrong.</li></ul>
+    const body = view(`${u.name}: unit test`, `${TEST_N.easy + TEST_N.medium + TEST_N.hard} questions · aim for ${TEST_MIN} minutes`,
+      `<section class="card ut-start"><ul><li>Questions get harder as you go. Each one shows how many marks it's worth.</li><li>You won't see whether an answer is right until you hand in the whole test.</li><li>Some questions are broken into steps, each with its own box and mark. A right final answer gets all the marks.</li><li>When a question asks "Is … right?", you need the Yes/No <b>and</b> the number that shows it: the Yes/No mark only counts if your number is right.</li><li>A timer shows how long you've taken. You can keep going after ${TEST_MIN} minutes; your results show the marks you had at ${TEST_MIN} minutes and at the end.</li><li>Write any working on paper or a mini whiteboard${choose ? "" : ". <b>No calculator.</b>"}</li></ul>
         ${choose ? `<div class="ut-calc" role="radiogroup" aria-label="Calculator"><label><input type="radio" name="calc" value="0" checked> Non-calculator</label><label><input type="radio" name="calc" value="1"> Calculator allowed</label></div>` : ""}
         <button type="button" class="go" data-begin>Start the test</button><div class="err" data-err role="alert"></div></section>`);
     body.querySelector("[data-begin]").onclick = async (e) => { const er = body.querySelector("[data-err]"); e.target.disabled = true; er.textContent = "Getting your questions…";
       try { const bank = await testBank(u.k), calc = choose && body.querySelector('input[name="calc"]:checked').value === "1", ids = u.ls.map((x) => x.id).filter((id) => bank.lessons[id]);
         if (!ids.length) throw new Error("none"); const items = buildTest(bank, ids, calc);
-        const st = { unit: u.k, name: u.name, calc, start: Date.now(), items, ans: items.map(() => []), at: items.map(() => 0), snap: null }; lsSet(tKey(u.k), st); testRun(L, u, st); }
+        const st = { v: 2, unit: u.k, name: u.name, calc, start: Date.now(), items, ans: items.map(() => []), at: items.map(() => 0), snap: null }; lsSet(tKey(u.k), st); testRun(L, u, st); }
       catch (x) { e.target.disabled = false; er.textContent = "Couldn't get the questions. Check you're online and try again."; } };
   }
+  const boxHTML = (p, id) => (p.t === "num" || p.t === "ex" ? `<input id="${id}" type="text" inputmode="decimal" autocomplete="off" placeholder="Answer">`
+    : p.t === "yn" ? `<span class="ut-pick"><button type="button" data-v="true">Yes</button><button type="button" data-v="false">No</button></span>` : `<span class="ut-pick">${(p.o || []).map((o, k) => `<button type="button" data-v="${k}">${E(o)}</button>`).join("")}</span>`);
+  const partsHTML = (ps, pre) => ps.map((p, j) => `<div class="ut-p${j === ps.length - 1 && ps.length > 1 && ps[0].sk ? " fin" : ""}" data-j="${j}">${p.l ? `<label for="${pre}-${j}">${E(p.l)}</label>` : ""}${boxHTML(p, `${pre}-${j}`)}</div>`).join("");
   function testRun(L, u, st) {
     const total = st.items.reduce((a, it) => a + it.m, 0), lim = TEST_MIN * 60;
     const body = view(`${u.name}: unit test`, `${st.items.length} questions · ${total} marks${st.calc ? " · calculator allowed" : " · no calculator"}`,
       `<div class="ut-bar" role="timer" aria-live="off"><span data-clock>0:00</span><span class="ut-of">of ${TEST_MIN}:00</span><span class="sp"></span><span data-done>0 of ${st.items.length} answered</span></div>
       <ol class="ut-qs">${st.items.map((it, i) => `<li class="ut-q ${it.level}" data-i="${i}"><div class="ut-qh"><span class="ut-n">${i + 1}</span><p>${E(it.q.q)}</p><span class="ut-m">[${it.m} mark${it.m > 1 ? "s" : ""}]</span></div>${it.q.svg ? `<div class="ut-svg">${it.q.svg}</div>` : ""}
-        <div class="ut-parts">${it.q.p.map((p, j) => `<div class="ut-p" data-j="${j}">${p.l ? `<label for="u${i}-${j}">${E(p.l)}</label>` : ""}${p.t === "num" ? `<input id="u${i}-${j}" type="text" inputmode="decimal" autocomplete="off" placeholder="Answer">`
-          : p.t === "yn" ? `<span class="ut-pick"><button type="button" data-v="true">Yes</button><button type="button" data-v="false">No</button></span>` : `<span class="ut-pick">${(p.o || []).map((o, k) => `<button type="button" data-v="${k}">${E(o)}</button>`).join("")}</span>`}</div>`).join("")}</div></li>`).join("")}</ol>
-      <div class="ut-end"><button type="button" class="go" data-finish>Finish and mark</button><span class="err" data-ferr></span></div>`);
-    // put back anything already answered (a reloaded page)
+        <div class="ut-parts">${partsHTML(partsOf(it), "u" + i)}</div></li>`).join("")}</ol>
+      <div class="ut-end"><button type="button" class="go" data-finish>Hand in and mark</button><span class="err" data-ferr></span></div>`);
     body.querySelectorAll(".ut-q").forEach((li) => { const i = +li.dataset.i; li.querySelectorAll(".ut-p").forEach((pe) => { const j = +pe.dataset.j, v = (st.ans[i] || [])[j], inp = pe.querySelector("input");
       if (inp && v !== undefined) inp.value = v; pe.querySelectorAll("[data-v]").forEach((b) => b.setAttribute("aria-pressed", String(v !== undefined && JSON.stringify(v) === b.dataset.v))); }); });
-    const keep = () => lsSet(tKey(u.k), st), count = () => { const n = st.ans.filter((a, i) => st.items[i].q.p.every((_, j) => a[j] !== undefined && a[j] !== "")).length; body.querySelector("[data-done]").textContent = `${n} of ${st.items.length} answered`; return n; };
+    const keep = () => lsSet(tKey(u.k), st), count = () => { const n = st.ans.filter((a, i) => { const ps = partsOf(st.items[i]); return a[ps.length - 1] !== undefined && a[ps.length - 1] !== "" && ps.every((_, j) => a[j] !== undefined && a[j] !== ""); }).length;
+      body.querySelector("[data-done]").textContent = `${n} of ${st.items.length} answered`; return n; };
     const setA = (i, j, v) => { st.ans[i] = st.ans[i] || []; st.ans[i][j] = v; st.at[i] = Date.now(); keep(); count(); };
     body.querySelectorAll(".ut-p input").forEach((inp) => { const pe = inp.closest(".ut-p"), i = +pe.closest(".ut-q").dataset.i, j = +pe.dataset.j; inp.oninput = () => setA(i, j, inp.value.trim()); });
     body.querySelectorAll(".ut-pick [data-v]").forEach((b) => { const pe = b.closest(".ut-p"), i = +pe.closest(".ut-q").dataset.i, j = +pe.dataset.j;
       b.onclick = () => { pe.querySelectorAll("[data-v]").forEach((z) => z.setAttribute("aria-pressed", String(z === b))); setA(i, j, JSON.parse(b.dataset.v)); }; });
     const clock = body.querySelector("[data-clock]"), bar = body.querySelector(".ut-bar");
     const tick = () => { if (!app.contains(clock)) return clearInterval(tm); const s = (Date.now() - st.start) / 1000; clock.textContent = mmss(s);
-      if (s >= lim) { bar.classList.add("over"); if (!st.snap) { st.snap = JSON.parse(JSON.stringify(st.ans)); keep(); } } }; // the answers as they stood at the time limit
+      if (s >= lim) { bar.classList.add("over"); if (!st.snap) { st.snap = JSON.parse(JSON.stringify(st.ans)); keep(); } } };
     const tm = setInterval(tick, 1000); tick(); count();
     body.querySelector("[data-finish]").onclick = () => { const left = st.items.length - count(), er = body.querySelector("[data-ferr]");
-      if (left && !er.dataset.sure) { er.dataset.sure = "1"; er.textContent = `${left} question${left === 1 ? " isn't" : "s aren't"} answered. Press again to finish anyway.`; return; }
+      if (left && !er.dataset.sure) { er.dataset.sure = "1"; er.textContent = `${left} question${left === 1 ? " isn't" : "s aren't"} fully answered. Press again to hand in anyway.`; return; }
       clearInterval(tm); testFinish(L, u, st); };
   }
   async function testFinish(L, u, st) {
     const end = Date.now(), secs = Math.round((end - st.start) / 1000), lim = TEST_MIN * 60, snap = st.snap || st.ans;
-    const marks = st.items.map((it, i) => markQ(it, st.ans[i])), inTime = st.items.reduce((a, it, i) => a + markQ(it, snap[i]), 0), score = marks.reduce((a, b) => a + b, 0), max = st.items.reduce((a, it) => a + it.m, 0);
-    const res = { unit: st.unit, unitName: st.name, score, max, inTime: secs > lim ? inTime : score, secs, calc: !!st.calc, items: st.items.map((it, i) => ({ l: it.lid, s: it.q.s, lv: it.level, m: it.m, got: marks[i], q: it.q.q, a: (st.ans[i] || []).map((v, j) => showAns(it.q.p[j], v)), r: it.q.p.map(rightAns) })) };
-    lsSet(tHist(st.unit), lsGet(tHist(st.unit), []).concat([st.items.map((it) => it.lid + "|" + it.q.s)]).slice(-4)); lsSet(tKey(st.unit), null);
-    const send = async () => { const j = await post(Object.assign({ t: "utest", cls: me.cls, name: me.name, code: me.code }, res)); if (!j || !j.ok) throw new Error(j && j.error); };
-    let sent = true; try { await send(); } catch (e) { sent = false; lsSet("jw-testq:" + myKey(), lsGet("jw-testq:" + myKey(), []).concat([res])); } // kept, and sent next time they open their page
-    D.tests = (D.tests || []).concat([{ unit: res.unit, at: end, score, max, inTime: res.inTime, secs }]);
-    // by lesson: where the marks came and went
-    const by = {}; st.items.forEach((it, i) => { const b = by[it.lid] || (by[it.lid] = { got: 0, max: 0, title: (L.find((x) => x.id === it.lid) || {}).title || it.lid }); b.got += marks[i]; b.max += it.m; });
+    const M = st.items.map((it, i) => markParts(it, st.ans[i])), marks = M.map((x) => x[0]), inTime = st.items.reduce((a, it, i) => a + markQ(it, snap[i]), 0), score = marks.reduce((a, b) => a + b, 0), max = st.items.reduce((a, it) => a + it.m, 0);
+    const dg = st.items.map((it, i) => { const ps = partsOf(it), miss = it.v === "s" ? ps.findIndex((p, j) => j < ps.length - 1 && !M[i][1][j]) : -1; return [it.level, it.q.sp ? it.v : "", marks[i] === it.m ? 1 : 0, miss >= 0 ? ps[miss].sk || "" : "", it.key]; });
+    const res = { unit: st.unit, unitName: st.name, score, max, inTime: secs > lim ? inTime : score, secs, calc: !!st.calc, dg,
+      items: st.items.map((it, i) => ({ l: it.lid, s: it.q.s, lv: it.level, v: it.q.sp ? it.v : "", m: it.m, got: marks[i], q: it.q.q, a: partsOf(it).map((p, j) => showAns(p, (st.ans[i] || [])[j])), r: partsOf(it).map(rightAns) })) };
+    lsSet(tHist(st.unit), lsGet(tHist(st.unit), []).concat([st.items.map((it) => it.key)]).slice(-4));
+    const ver = lsGet(tVer(st.unit), {}); st.items.forEach((it) => { if (it.q.sp) ver[it.key] = it.v; }); lsSet(tVer(st.unit), ver); lsSet(tKey(st.unit), null);
+    let sent = true; try { const j = await post(Object.assign({ t: "utest", cls: me.cls, name: me.name, code: me.code }, res)); if (!j || !j.ok) throw new Error(j && j.error); }
+    catch (e) { sent = false; lsSet("jw-testq:" + myKey(), lsGet("jw-testq:" + myKey(), []).concat([res])); } // kept, and sent next time they open their page
+    D.tests = (D.tests || []).concat([{ unit: res.unit, at: end, score, max, inTime: res.inTime, secs, dg }]);
+    const G = diagGroup(D.tests.filter((t) => t.unit === u.k));
+    const by = {}; st.items.forEach((it, i) => { const k = it.lid === "X" ? "X" : it.lid, b = by[k] || (by[k] = { got: 0, max: 0, title: k === "X" ? "Problem solving (more than one topic)" : (L.find((x) => x.id === it.lid) || {}).title || it.lid }); b.got += marks[i]; b.max += it.m; });
     const pct = Math.round((score / max) * 100), over = secs > lim;
     const body = view(`${u.name}: your results`, "",
       `<section class="ut-score"><div><b>${over ? res.inTime : score}<span>/${max}</span></b><small>${over ? `at ${TEST_MIN} minutes` : `in ${mmss(secs)}`}</small></div>${over ? `<div><b>${score}<span>/${max}</span></b><small>at the end (${mmss(secs)})</small></div>` : ""}
         <p>${over ? (score > res.inTime ? `You got <b>${score - res.inTime} more mark${score - res.inTime === 1 ? "" : "s"}</b> after the ${TEST_MIN} minutes. In a real test those wouldn't count, so practise working a bit faster.` : `You went over ${TEST_MIN} minutes but didn't gain marks after it.`) : `${pct}%. You finished inside ${TEST_MIN} minutes.`}${sent ? "" : " <b>Not sent to your teacher yet</b>: it will send next time you're online."}</p></section>
-      <section class="ut-by"><h2>By lesson</h2>${Object.keys(by).sort((a, b) => lnum(a) - lnum(b)).map((lid) => { const b = by[lid], k = b.got === b.max ? "done" : b.got >= b.max / 2 ? "going" : "bad";
-        return `<div><span class="st ${k}">${b.got}/${b.max}</span><b>${E(lid)} · ${E(b.title)}</b>${b.got < b.max && inside(lid) ? `<button type="button" class="link" data-open="${E(lid)}">Look at this lesson again</button>` : ""}</div>`; }).join("")}</section>
-      <h2>Every question</h2><ol class="ut-qs done">${st.items.map((it, i) => { const k = marks[i] === it.m ? "ok" : marks[i] ? "part" : "no";
+      ${groupCard(G, u.k)}
+      <section class="ut-by"><h2>By lesson</h2>${Object.keys(by).sort((a, b) => (a === "X") - (b === "X") || lnum(a) - lnum(b)).map((lid) => { const b = by[lid], k = b.got === b.max ? "done" : b.got >= b.max / 2 ? "going" : "bad";
+        return `<div><span class="st ${k}">${b.got}/${b.max}</span><b>${lid === "X" ? "" : E(lid) + " · "}${E(b.title)}</b>${b.got < b.max && lid !== "X" && inside(lid) ? `<button type="button" class="link" data-open="${E(lid)}">Look at this lesson again</button>` : ""}</div>`; }).join("")}</section>
+      <h2>Every question</h2><ol class="ut-qs done">${st.items.map((it, i) => { const k = marks[i] === it.m ? "ok" : marks[i] ? "part" : "no", ps = partsOf(it), ok = M[i][1], ft = M[i][2];
         return `<li class="ut-q ${k}"><div class="ut-qh"><span class="ut-n">${i + 1}</span><p>${E(it.q.q)}</p><span class="ut-m">${marks[i]}/${it.m}</span></div>${it.q.svg ? `<div class="ut-svg">${it.q.svg}</div>` : ""}
-          <div class="ut-res">${it.q.p.map((p, j) => `<div>${p.l ? `<span class="muted">${E(p.l)}:</span> ` : ""}You put <b>${E(showAns(p, (st.ans[i] || [])[j]))}</b>${partScore(p, (st.ans[i] || [])[j]) === 1 ? ' <span class="okt">✓</span>' : ` · the answer is <b>${E(rightAns(p))}</b>${partScore(p, (st.ans[i] || [])[j]) === 0.5 ? " (right value: keep the zero to show the accuracy)" : ""}`}</div>`).join("")}</div>
-          ${k !== "ok" ? `<div class="ut-how"><b>How to do it</b>${it.q.h ? `<p>${E(it.q.h)}</p>` : ""}${it.q.w ? `<p>${E(it.q.w)}</p>` : ""}${it.q.a ? `<p>Answer: ${E(it.q.a)}</p>` : ""}</div>` : ""}</li>`; }).join("")}</ol>
+          <div class="ut-res">${ps.map((p, j) => { const v = (st.ans[i] || [])[j], fin = j === ps.length - 1;
+            return `<div>${p.l ? `<span class="muted">${E(p.l)}:</span> ` : ""}You put <b>${E(showAns(p, v))}</b>${ok[j] ? ' <span class="okt">✓</span>' : ` · the answer is <b>${E(rightAns(p))}</b>${p.t === "num" && sameVal(p, v) && !formOK(p, v) ? ` (right value, but it must be written ${E(p.k)})` : ""}${fin && ft ? ' <span class="okt">✓ mark for following on from your own working</span>' : ""}`}</div>`; }).join("")}</div>
+          ${it.q.mk === "dep" && k !== "ok" ? `<p class="muted ut-dep">The Yes/No mark only counts when the number that justifies it is right.</p>` : ""}${k !== "ok" ? `<div class="ut-how"><b>How to do it</b>${it.q.h ? `<p>${E(it.q.h)}</p>` : ""}${it.q.w ? `<p>${E(it.q.w)}</p>` : ""}${it.q.a ? `<p>${it.q.p[0] && it.q.p[0].t === "ex" ? "" : "Answer: "}${E(it.q.a)}</p>` : ""}</div>` : ""}</li>`; }).join("")}</ol>
       <div class="ut-end"><button type="button" class="go" data-again>Try another test</button><button type="button" class="link" data-all>All unit tests</button></div>`);
     body.querySelectorAll("[data-open]").forEach((b) => (b.onclick = () => openLesson(L.find((x) => x.id === b.dataset.open), "student")));
+    body.querySelectorAll("[data-plan]").forEach((b) => (b.onclick = () => planView(L, u)));
     body.querySelector("[data-again]").onclick = () => testStart(L, u); body.querySelector("[data-all]").onclick = () => testsView(L);
   }
   async function testFlush() { const q = lsGet("jw-testq:" + myKey(), []); if (!q.length || me.parent) return; const left = [];
     for (const r of q) { try { const j = await post(Object.assign({ t: "utest", cls: me.cls, name: me.name, code: me.code }, r)); if (!j || !j.ok) left.push(r); } catch (e) { left.push(r); } }
     lsSet("jw-testq:" + myKey(), left); }
+
+  // ---- practise planning: a question with its steps, then the same kind of question with new numbers and no steps
+  async function planView(L, u) {
+    const host = view(`${u.name}: practise planning the steps`, "First a question with its steps shown. Then the same kind of question with new numbers and no steps: use the same steps yourself.", `<div data-pv><p class="wait">Getting your questions…</p></div>`), box = host.querySelector("[data-pv]");
+    let bank; try { bank = await testBank(u.k); } catch (e) { box.innerHTML = `<section class="card msg">Couldn't get the questions. Check you're online and try again.</section>`; return; }
+    const ids = u.ls.map((x) => x.id).filter((id) => bank.lessons[id]), P = testPools(bank, ids, false), types = [...P.medium, ...P.hard].filter((t) => t.st && t.qs.length > 1);
+    if (!types.length) { box.innerHTML = `<section class="card msg">There are no questions with steps in the lessons you've had yet.</section>`; return; }
+    const missed = new Set([].concat(...(D.tests || []).filter((t) => t.unit === u.k).map((t) => (t.dg || []).filter((d) => d[1] === "p" && !d[2]).map((d) => d[4]))));
+    const S = { streak: 0, last: "" };
+    const pickType = () => { const pref = types.filter((t) => missed.has(t.key) && t.key !== S.last), from = pref.length && Math.random() < 0.7 ? pref : types.filter((t) => t.key !== S.last).length ? types.filter((t) => t.key !== S.last) : types; const t = from[rnd(from.length)]; S.last = t.key; return t; };
+    const read = (root, ps) => ps.map((p, j) => { const pe = root.querySelector(`.ut-p[data-j="${j}"]`), inp = pe && pe.querySelector("input"); return inp ? inp.value.trim() : undefined; });
+    const pair = () => {
+      const t = pickType(), A = t.qs[rnd(t.qs.length)], sig = (q) => q.sp.map((p) => p.l.replace(/[£\d.,]+/g, "#")).join("|"), same = t.qs.filter((q) => q.q !== A.q && sig(q) === sig(A)), others = same.length ? same : t.qs.filter((q) => q.q !== A.q), B = others[rnd(others.length)], a = { q: A, v: "s", m: A.m }, b = { q: B, v: "p", m: B.m };
+      box.innerHTML = `<section class="card pv"><h3>With the steps</h3><p class="pv-q">${E(A.q)}</p><div class="ut-parts" data-a>${partsHTML(A.sp, "pa")}</div><div class="ut-end"><button type="button" class="go" data-ca>Check</button></div><div data-ra></div></section><div data-b></div>`;
+      box.querySelector("[data-ca]").onclick = (e) => { const ans = read(box.querySelector("[data-a]"), A.sp), [, ok, ft] = markParts(a, ans); e.target.remove();
+        box.querySelector("[data-ra]").innerHTML = `<div class="ut-res">${A.sp.map((p, j) => `<div><span class="muted">${E(p.l)}:</span> ${ok[j] || (j === A.sp.length - 1 && ft) ? '<span class="okt">✓</span>' : `the answer is <b>${E(rightAns(p))}</b>`}</div>`).join("")}</div>
+          <p class="pv-steps"><b>The steps:</b> ${A.sp.slice(0, -1).map((p) => E(p.l.replace(/\s*\(.*?\)\s*$/, "").replace(/\s*≈\s*$/, ""))).join(" → ")} → ${E(A.sp[A.sp.length - 1].l.replace(/\s*\(.*?\)\s*$/, ""))}</p><button type="button" class="go" data-nb>Now one on your own</button>`;
+        box.querySelector("[data-nb]").onclick = () => plain(A, a, ans, B, b); };
+    };
+    const plain = (A, a, ansA, B, b) => { let tries = 0; const host = box.querySelector("[data-b]"); box.querySelector("[data-nb]").remove();
+      host.innerHTML = `<section class="card pv"><h3>On your own</h3><p class="pv-q">${E(B.q)}</p><div class="ut-parts" data-bb>${partsHTML(B.p, "pb")}</div><div class="ut-end"><button type="button" class="go" data-cb>Check</button></div><div data-rb></div></section>`;
+      host.querySelector("[data-cb]").onclick = (e) => { const ans = read(host.querySelector("[data-bb]"), B.p), right = markQ(b, ans) === b.m, out = host.querySelector("[data-rb]"); tries++;
+        if (right) { S.streak++; e.target.remove();
+          out.innerHTML = S.streak >= 2 ? `<p class="pv-ok"><b>You've got it.</b> Two in a row planned on your own. Your next unit test will show it.</p><div class="ut-end"><button type="button" class="go" data-more>Keep practising</button><button type="button" class="link" data-back>Back to unit tests</button></div>`
+            : `<p class="pv-ok"><b>Right, on your own.</b> One more like that and you've got it.</p><div class="ut-end"><button type="button" class="go" data-more>Next pair</button></div>`;
+        } else if (tries === 1) {
+          out.innerHTML = `<div class="pv-help"><p>Not yet. On the last question you went: ${A.sp.map((p, j) => `${E(p.l.replace(/\s*\(.*?\)\s*$/, ""))} <b>${E(String(A.sp[j].k || A.sp[j].v))}</b>`).join(" → ")}.</p><p>Try the same steps here.</p></div>`;
+        } else { S.streak = 0; e.target.remove();
+          out.innerHTML = `<div class="pv-help"><p>The answer is <b>${E(rightAns(B.p[0]))}</b>. The steps were: ${B.sp.map((p) => `${E(p.l.replace(/\s*\(.*?\)\s*$/, ""))} <b>${E(String(p.k || p.v))}</b>`).join(" → ")}.</p></div><div class="ut-end"><button type="button" class="go" data-more>Next pair</button></div>`; }
+        const m = out.querySelector("[data-more]"), bk = out.querySelector("[data-back]"); if (m) m.onclick = pair; if (bk) bk.onclick = () => testsView(L); };
+    };
+    pair();
+  }
   async function signOut() { const o = app.querySelector("[data-out]"); if (o) { o.disabled = true; o.textContent = "Signing out…"; } if (!me || !me.parent) { hsWrite("s", null); await SIGNIN.out(); } const wasParent = me && me.parent; me = null; D = null; access(wasParent ? "You've signed out." : "You've signed out. Lessons on this device are signed out too.", false, wasParent ? "parent" : "student"); }
   // ---- a lesson, opened inside this page: it shares the sign-in, so students and staff go straight in ----
   function idb() { return new Promise((ok) => { try { const r = indexedDB.open("jw-pages", 1); r.onupgradeneeded = () => r.result.createObjectStore("p"); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); } catch (e) { ok(null); } }); }
@@ -1061,7 +1172,7 @@ const HOME = (() => {
     } catch (e) { lm.textContent = ""; host.innerHTML = `<div class="lesson-wait"><p><b>The lesson didn't open.</b><br>Lots of people may be opening it at once. Wait a few seconds, then try again.</p><button type="button" class="primary" data-again>Try again</button></div>`;
       host.querySelector("[data-again]").onclick = () => { close(); openLesson(x, view); }; }
   }
-  return { start, access, page, get, post, E, when, day, lnum, first, openLesson, hsWrite, darkBtn, pagesReady: () => pages.then(() => PAGES), catalogue: () => CAT, pid, inside };
+  return { start, access, page, get, post, E, when, day, lnum, first, openLesson, hsWrite, darkBtn, pagesReady: () => pages.then(() => PAGES), catalogue: () => CAT, pid, inside, diagGroup };
 })();
 
 // ---------- the department view: how classes, groups and students are doing, by unit, lesson and objective ----------
@@ -1405,7 +1516,7 @@ const STAFF = (() => {
   // ---- notes to students, outside lessons ----
   // ---- unit tests: every attempt by every student, best and latest, and each attempt question by question ----
   async function testsTab(m) {
-    m.innerHTML = `<div class="shead"><div><h1>Unit tests</h1><p>Students take a unit test from their home page: 15 questions from the unit's lessons, easy to hard (1, 2 and 3 marks), out of 30, aiming for 30 minutes. They can take it as often as they like, with different questions each time. "At 30 min" is what they had scored when 30 minutes were up.</p></div></div><div data-tb><p class="wait">Loading the results…</p></div>`;
+    m.innerHTML = `<div class="shead"><div><h1>Unit tests</h1><p>Students take a unit test from their home page: 15 questions from the lessons released so far (5 easy, 6 medium, 4 hard), aiming for 30 minutes. Each answer box is right or wrong, and a right final answer gets every mark. Some medium and hard questions show their steps, each with a mark; the same kinds of question come without steps in other attempts. The group compares the two over all a student's attempts (it needs at least two). They can take it as often as they like, with different questions each time. "At 30 min" is what they had scored when 30 minutes were up.</p></div></div><div data-tb><p class="wait">Loading the results…</p></div>`;
     const box = m.querySelector("[data-tb]"); let R;
     try { const j = await get({ t: "utests", key: key() }); if (!j.ok) throw new Error(j.error); R = j.rows; } catch (e) { box.innerHTML = `<section class="card msg">Couldn't load the unit tests. ${e.message === "key" ? "" : "If this keeps happening, the live class script may need updating."}</section>`; return; }
     if (!R.length) { box.innerHTML = `<section class="card msg">No unit tests taken yet.</section>`; return; }
@@ -1414,17 +1525,18 @@ const STAFF = (() => {
     const draw = () => {
       const rows = R.filter((r) => r.cls === F.c && r.unit === F.u), by = {}; rows.forEach((r) => (by[r.name] = by[r.name] || []).push(r));
       const names = Object.keys(by).sort(), lat = names.map((n) => by[n][by[n].length - 1]);
-      const avg = lat.length ? Math.round(lat.reduce((a, r) => a + pc(r.score, r.max), 0) / lat.length) : 0;
+      const avg = lat.length ? Math.round(lat.reduce((a, r) => a + pc(r.score, r.max), 0) / lat.length) : 0, grp = {}; names.forEach((n) => (grp[n] = HOME.diagGroup(by[n])));
+      const gc = {}; names.forEach((n) => (gc[grp[n].title] = (gc[grp[n].title] || 0) + 1));
       box.innerHTML = `<div class="row" style="display:flex;gap:18px;flex-wrap:wrap"><label>Class <select data-fc>${cls.map((c) => `<option${c === F.c ? " selected" : ""}>${E(c)}</option>`).join("")}</select></label><label>Unit <select data-fu>${units.map((u) => `<option value="${E(u)}"${u === F.u ? " selected" : ""}>${E((R.find((r) => r.unit === u) || {}).unitName || u)}</option>`).join("")}</select></label></div>
-        <p>${names.length} student${names.length === 1 ? " has" : "s have"} taken it · ${rows.length} attempt${rows.length === 1 ? "" : "s"} · average latest score ${avg}%</p>
-        <table class="ttab"><thead><tr><th>Student</th><th>Attempts</th><th>Best</th><th>Latest</th><th>At 30 min</th><th>Time</th><th>When</th><th></th></tr></thead><tbody>${names.map((n) => { const a = by[n], l = a[a.length - 1], b = a.reduce((x, y) => (pc(y.score, y.max) > pc(x.score, x.max) ? y : x));
-          return `<tr><td><b>${E(n)}</b></td><td>${a.length}</td><td>${b.score}/${b.max} (${pc(b.score, b.max)}%)</td><td>${l.score}/${l.max}</td><td>${l.inTime}/${l.max}</td><td>${mm(l.secs)}</td><td>${E(HOME.when(l.at))}</td><td><button type="button" class="link" data-tn="${E(n)}">See attempts</button></td></tr><tr class="tdet" data-td="${E(n)}" hidden><td colspan="8"></td></tr>`; }).join("")}</tbody></table>`;
+        <p>${names.length} student${names.length === 1 ? " has" : "s have"} taken it · ${rows.length} attempt${rows.length === 1 ? "" : "s"} · average latest score ${avg}%</p><p class="tgrp">${Object.keys(gc).map((k) => `<span>${E(k)}: <b>${gc[k]}</b></span>`).join("")}</p>
+        <table class="ttab"><thead><tr><th>Student</th><th>Group</th><th>Attempts</th><th>Best</th><th>Latest</th><th>At 30 min</th><th>When</th><th></th></tr></thead><tbody>${names.map((n) => { const a = by[n], l = a[a.length - 1], b = a.reduce((x, y) => (pc(y.score, y.max) > pc(x.score, x.max) ? y : x));
+          const G = grp[n]; return `<tr><td><b>${E(n)}</b></td><td><span class="tg g-${G.g}" title="${E(G.text)}${G.g !== "wait" ? ` Stepped fully right ${Math.round(G.sr * 100)}%, without steps ${Math.round(G.pr * 100)}%.${G.step ? ` Step: ${G.step}.` : ""}` : ""}">${E(G.title)}</span></td><td>${a.length}</td><td>${b.score}/${b.max} (${pc(b.score, b.max)}%)</td><td>${l.score}/${l.max}</td><td>${l.inTime}/${l.max} · ${mm(l.secs)}</td><td>${E(HOME.when(l.at))}</td><td><button type="button" class="link" data-tn="${E(n)}">See attempts</button></td></tr><tr class="tdet" data-td="${E(n)}" hidden><td colspan="8"></td></tr>`; }).join("")}</tbody></table>`;
       box.querySelector("[data-fc]").onchange = (e) => { F.c = e.target.value; draw(); }; box.querySelector("[data-fu]").onchange = (e) => { F.u = e.target.value; draw(); };
       box.querySelectorAll("[data-tn]").forEach((b) => (b.onclick = () => { const tr = box.querySelector(`[data-td="${CSS.escape(b.dataset.tn)}"]`), td = tr.firstElementChild; tr.hidden = !tr.hidden; if (tr.hidden) return;
         td.innerHTML = by[b.dataset.tn].slice().reverse().map((r) => `<div class="tatt"><b>Attempt ${r.attempt}</b> · ${E(HOME.when(r.at))} · ${r.score}/${r.max} · at 30 min ${r.inTime}/${r.max} · ${mm(r.secs)}${r.calc ? " · calculator" : ""} <button type="button" class="link" data-ti="${E(r.id)}">Question by question</button><div data-tq="${E(r.id)}"></div></div>`).join("");
         td.querySelectorAll("[data-ti]").forEach((x) => (x.onclick = async () => { const host = td.querySelector(`[data-tq="${CSS.escape(x.dataset.ti)}"]`); host.textContent = "Loading…";
           try { const j = await get({ t: "utest", id: x.dataset.ti, key: key() }); if (!j.ok) throw new Error();
-            host.innerHTML = `<ol class="tq">${j.items.map((it) => `<li class="${it.got === it.m ? "ok" : it.got ? "part" : "no"}"><span>${it.got}/${it.m}</span><span>${E(it.l)} · ${E(it.q)}</span><span>put <b>${E((it.a || []).join(", ") || "—")}</b>${it.got === it.m ? "" : ` · answer <b>${E((it.r || []).join(", "))}</b>`}</span></li>`).join("")}</ol>`; }
+            host.innerHTML = `<ol class="tq">${j.items.map((it) => `<li class="${it.got === it.m ? "ok" : it.got ? "part" : "no"}"><span>${it.got}/${it.m}</span><span>${E(it.l === "X" ? "Cross-topic" : it.l)}${it.v === "s" ? " · with steps" : it.v === "p" ? " · without steps" : ""} · ${E(it.q)}</span><span>put <b>${E((it.a || []).join(", ") || "—")}</b>${it.got === it.m ? "" : ` · answer <b>${E((it.r || []).join(", "))}</b>`}</span></li>`).join("")}</ol>`; }
           catch (e) { host.textContent = "Couldn't load it."; } })); }));
     };
     draw();
