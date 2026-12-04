@@ -6656,6 +6656,20 @@ const MIRRORSEND = (() => {
   }
   return { set(x) { if (RT.ok) return; if (x && !on) { on = true; last = ""; tick(); } else if (!x && on) { on = false; clearTimeout(tm); } }, view };
 })();
+// ---------- error reports: anything that goes wrong is sent to the live class script, so the teacher sees what failed, where and on which device ----------
+const BUILD = "2026-12-04 00:43";
+const REPORT = (() => {
+  const seen = {}; let n = 0;
+  function send(msg, detail) {
+    try { if (!LIVE.url || MIRROR || n >= 15) return; const k = String(msg).slice(0, 140); if (seen[k]) return; seen[k] = 1; n++;
+      const who = state && state.verified ? `${state.cls} ${state.name}` : !document.getElementById("teacher").classList.contains("hidden") ? "teacher" : "not signed in";
+      fetch(LIVE.url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ t: "err", where: L.id + (location.hash ? " " + location.hash.slice(0, 30) : ""), v: BUILD, msg: String(msg).slice(0, 300), detail: String(detail || "").slice(0, 1200), who, ua: navigator.userAgent }) }).catch(() => {});
+    } catch (e) { /* reporting must never cause a problem itself */ }
+  }
+  addEventListener("error", (e) => { if (!e.message) return; send(e.message, `${(e.filename || "").slice(-40)}:${e.lineno}:${e.colno} ${(e.error && e.error.stack) || ""}`.slice(0, 1200)); });
+  addEventListener("unhandledrejection", (e) => { const r = e.reason || {}; send("Unhandled: " + String(r.message || r).slice(0, 200), String(r.stack || "").slice(0, 1200)); });
+  return { send };
+})();
 // ---------- each student's lesson is kept on the teacher's Drive as they go, and comes back when they join again (any Chromebook) ----------
 KEEP = (() => {
   let dirty = false, tm = null, busy = false, draftAt = Date.now(), draftDirty = false, checked = false, restoring = false, leaving = false;
@@ -6664,17 +6678,19 @@ KEEP = (() => {
   const wb = () => { if (WB) return JSON.stringify(WB); try { return localStorage.getItem(SAVE + "-wb") || "[]"; } catch (e) { return "[]"; } };
   const body = () => JSON.stringify({ t: "save", lesson: L.id, cls: state.cls, name: state.name, code: state.code, at: state.savedAt || Date.now(), st: JSON.stringify(state), wb: wb() });
   const post = (b) => fetch(LIVE.url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: b }).then((r) => r.json());
+  let fails = 0; const gap = () => 15000 + Math.random() * 10000; // 15–25 seconds, so a class's devices don't all save at the same moment
   async function push() {
     if (!dirty || busy || leaving || !ok()) return; busy = true; dirty = false;
-    try { const j = await post(body()); if (!j || !j.ok) dirty = true; } catch (e) { dirty = true; } finally { busy = false; }
-    if (dirty && !tm) tm = setTimeout(() => { tm = null; push(); }, 20000);
+    let why = ""; try { const j = await post(body()); if (!j || !j.ok) { dirty = true; why = (j && j.error) || "no reply"; } } catch (e) { dirty = true; why = e.message || "offline"; } finally { busy = false; }
+    if (dirty) { fails++; if (fails === 4) REPORT.send("Autosave keeps failing: " + why, `${state.cls} ${state.name}`); } else fails = 0;
+    if (dirty && !tm) tm = setTimeout(() => { tm = null; push(); }, gap());
     if (draftDirty && Date.now() - draftAt > 180000) draft();
   }
   async function draft() { // the book chapter for this lesson, marked "In progress", every few minutes while they work
     if (!ok()) return; draftAt = Date.now(); draftDirty = false;
     try { await post(JSON.stringify({ t: "draft", lesson: L.id, cls: state.cls, name: state.name, code: state.code, chapter: bookChapter("In progress") })); } catch (e) { draftDirty = true; }
   }
-  function changed() { dirty = true; draftDirty = true; if (!tm && checked) tm = setTimeout(() => { tm = null; push(); }, 20000); }
+  function changed() { dirty = true; draftDirty = true; if (!tm && checked) tm = setTimeout(() => { tm = null; push(); }, gap()); }
   function now() { // leaving or refreshing: send what's there straight away
     if (!ok() || !dirty || !checked || leaving) return;
     try { if (navigator.sendBeacon(LIVE.url, new Blob([body()], { type: "text/plain" }))) dirty = false; else push(); } catch (e) { push(); }
@@ -7424,7 +7440,12 @@ function chapterStats() {
   const help = Object.keys(state).reduce((n, k) => n + (((state[k] || {}).helpLog || []).filter((h) => h.what === "teacher").length), 0);
   return { v: 2, los, exit, dn, fb, tiers, mc, exitB, time, ext, help, pads: Object.keys(state.np || {}).filter((k) => NP.has(k)).length };
 }
-async function liveHandin(name, cls, score) {
+async function liveHandin(name, cls, score) { // tries up to three times: a whole class handing in at once can keep the script busy for a moment
+  let last = null;
+  for (let i = 0; i < 3; i++) { try { return await liveHandinOnce(name, cls, score); } catch (e) { last = e; if (/^(code|key)$/.test(e.message)) break; await new Promise((ok) => setTimeout(ok, 2500 * (i + 1) + Math.random() * 2500)); } }
+  REPORT.send("Hand-in failed: " + ((last && last.message) || "unknown"), `${cls} ${name}`); throw last;
+}
+async function liveHandinOnce(name, cls, score) {
   const res = await fetch(LIVE.url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ t: "handin", lesson: L.id, name, cls, score, html: handinHTML(name, cls, score), code: state.code || "", chapter: bookChapter(score) }) });
   const j = await res.json(); if (!j || !j.ok) throw new Error((j && j.error) || "failed"); return j;
 }
