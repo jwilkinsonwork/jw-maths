@@ -6559,6 +6559,9 @@ const LIVE_IDLE = 90; // seconds without touching the lesson before a student sh
 .gate-h span { color: var(--muted, #5B6E73); font-size: 16px; }
 .gate-h .gate-site { color: var(--pet, #0F3D45); font-weight: 600; font-size: 15px; }
 .gate-h button { align-self: flex-start; margin-top: 6px; font: 700 15px var(--body); padding: 6px 14px; border-radius: 8px; border: 2px solid var(--ink, #12343B); background: var(--ink, #12343B); color: #fff; cursor: pointer; }
+.gate-h .gate-home { align-self: flex-start; margin-top: 8px; font: 700 15px var(--body); padding: 7px 14px; border-radius: 8px; border: 2px solid var(--pet, #0F3D45); color: var(--pet, #0F3D45); background: #fff; text-decoration: none; }
+.gate-h .gate-home:hover, .gate-h .gate-home:focus-visible { background: var(--pet, #0F3D45); color: #fff; }
+.gate-h .gate-hint { font-size: 14px; }
 .gate-t { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--rule2, #DCE2E4); font-size: 14px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .gate-t input { font: 600 15px var(--body); padding: 5px 9px; border: 1.5px solid var(--rule2, #C9D3D6); border-radius: 6px; width: 160px; }
 .gate-t [data-tkw] > button { font: 700 14px var(--body); padding: 5px 12px; border-radius: 6px; border: 2px solid var(--ink, #12343B); background: #fff; cursor: pointer; }
@@ -6657,7 +6660,7 @@ const MIRRORSEND = (() => {
   return { set(x) { if (RT.ok) return; if (x && !on) { on = true; last = ""; tick(); } else if (!x && on) { on = false; clearTimeout(tm); } }, view };
 })();
 // ---------- error reports: anything that goes wrong is sent to the live class script, so the teacher sees what failed, where and on which device ----------
-const BUILD = "2026-12-04 01:36";
+const BUILD = "2026-12-04 02:03";
 const REPORT = (() => {
   const seen = {}; let n = 0;
   function send(msg, detail) {
@@ -6670,6 +6673,19 @@ const REPORT = (() => {
   addEventListener("unhandledrejection", (e) => { const r = e.reason || {}; send("Unhandled: " + String(r.message || r).slice(0, 200), String(r.stack || "").slice(0, 1200)); });
   return { send };
 })();
+// a newer version downloaded in the background (by the page's loader): say so, so a fix doesn't go unnoticed
+function newerVersionCheck(id, mine, pattern) {
+  if (location.protocol === "blob:" || !window.indexedDB) return; // opened inside the home page: that always opens the newest
+  const look = () => { try { const r = indexedDB.open("jw-pages", 1); r.onupgradeneeded = () => r.result.createObjectStore("p"); r.onsuccess = () => { try { const q = r.result.transaction("p").objectStore("p").get(id); q.onsuccess = () => { const c = q.result, m = c && c.html && c.html.match(pattern);
+    if (!m || !(m[1] > mine) || document.querySelector(".jw-newer")) return;
+    const b = document.createElement("div"); b.className = "jw-newer"; b.setAttribute("role", "status");
+    b.innerHTML = `<span>✨ A newer version of this page is ready.</span><button type="button" data-r>Reload</button><button type="button" data-x aria-label="Not now">✕</button>`;
+    b.style.cssText = "position:fixed;left:16px;bottom:16px;z-index:99999;display:flex;gap:10px;align-items:center;background:#0F3D45;color:#fff;padding:10px 12px 10px 16px;border-radius:12px;font:600 14px system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25)";
+    b.querySelectorAll("button").forEach((x) => (x.style.cssText = "border:0;border-radius:8px;padding:6px 12px;font:700 14px system-ui,sans-serif;cursor:pointer;background:" + (x.dataset.r !== undefined ? "#F2B33D;color:#0B1F24" : "transparent;color:#fff")));
+    b.querySelector("[data-r]").onclick = () => location.reload(); b.querySelector("[data-x]").onclick = () => b.remove(); document.body.appendChild(b); }; } catch (e) { /* nothing to compare */ } }; } catch (e) { /* storage not available */ } };
+  setTimeout(look, 15000); setTimeout(look, 90000);
+}
+if (BUILD.indexOf("__") !== 0) newerVersionCheck(L.id.toLowerCase(), BUILD, /const BUILD = "([^"]*)"/);
 // ---------- each student's lesson is kept on the teacher's Drive as they go, and comes back when they join again (any Chromebook) ----------
 KEEP = (() => {
   let dirty = false, tm = null, busy = false, draftAt = Date.now(), draftDirty = false, checked = false, restoring = false, leaving = false;
@@ -6892,6 +6908,8 @@ function teacherUnlock(box) {
     w.querySelector("button").onclick = go; i.addEventListener("keydown", (ev) => { if (ev.key === "Enter") go(); });
   };
 }
+const HOME_URL = "https://sites.google.com/utcdartford.latrust.org.uk/jwmaths/home";
+const GATE_HOME = () => location.protocol === "blob:" ? "" : `<a class="gate-home" href="${HOME_URL}" target="_blank" rel="noopener">🏠 Go to the JW Maths home page</a><span class="gate-hint">Sign in there once and all your lessons open without signing in again.</span>`;
 const GATE_TEACHER = `<div class="gate-t"><button type="button" class="lvb-typed" data-tk>I'm the teacher</button><span data-tkw hidden><input type="password" placeholder="Teacher key" aria-label="Teacher key" autocomplete="off"> <button type="button">Unlock</button> <span class="lvb-err" data-tke role="alert"></span></span></div>`;
 const hasLists = () => !!(CLASSLISTS && Object.keys(CLASSLISTS).length);
 function liveBar() {
@@ -6911,7 +6929,7 @@ function liveBar() {
   }
   if (hasLists()) {
     const cs = Object.keys(CLASSLISTS).sort(), cur = cs.includes(String(state.cls || "").toUpperCase()) ? String(state.cls).toUpperCase() : "";
-    const gh = !G ? "" : `<div class="gate-h"><b>🔒 Sign in to your book to start this lesson</b><span>${box.dataset.changed ? "Your teacher has given you a new book code. Sign in again with it." : "Your work today is saved in your book as you go. The lesson opens once you have signed in."}</span>${box.dataset.site === "in" ? `<span class="gate-site">Signing you in from the JW Maths home page…</span>` : box.dataset.site === "wait" ? `<span class="gate-site">Checking whether you've signed in on the JW Maths home page…</span>` : ""}</div>`;
+    const gh = !G ? "" : `<div class="gate-h"><b>🔒 Sign in to your book to start this lesson</b><span>${box.dataset.changed ? "Your teacher has given you a new book code. Sign in again with it." : "Your work today is saved in your book as you go. The lesson opens once you have signed in."}</span>${box.dataset.site === "in" ? `<span class="gate-site">Signing you in from the JW Maths home page…</span>` : box.dataset.site === "wait" ? `<span class="gate-site">Checking whether you've signed in on the JW Maths home page…</span>` : ""}${GATE_HOME()}</div>`;
     box.innerHTML = `${gh}<div class="lvb"><span>👋 ${G ? "Choose" : "Join the lesson: choose"} your class and your name, then type your book code.</span><select aria-label="Your class" data-cls><option value="">Class</option>${cs.map((c) => `<option${c === cur ? " selected" : ""}>${esc(c)}</option>`).join("")}</select><select aria-label="Your name" data-nm></select><input type="password" data-code placeholder="Book code" aria-label="Your book code" autocomplete="off" style="width:130px"><button type="button" data-join>Join</button><span class="lvb-err" data-err role="alert"></span></div>${G ? GATE_TEACHER : ""}`;
     if (G) teacherUnlock(box);
     const cl = box.querySelector("[data-cls]"), nm = box.querySelector("[data-nm]"), code = box.querySelector("[data-code]"), err = box.querySelector("[data-err]");
@@ -6930,7 +6948,7 @@ function liveBar() {
   }
   if (G) { // no class lists yet: students can't sign in to a book, so say why
     const why = clFail ? "Couldn't reach your class list. Check you're online, then press Try again." : clGot ? "Your class hasn't been set up yet. Ask your teacher." : "Loading your class list…";
-    box.innerHTML = `<div class="gate-h"><b>🔒 Sign in to your book to start this lesson</b><span>${why}</span>${clFail ? `<button type="button" data-retry>Try again</button>` : ""}</div>${GATE_TEACHER}`;
+    box.innerHTML = `<div class="gate-h"><b>🔒 Sign in to your book to start this lesson</b><span>${why}</span>${clFail ? `<button type="button" data-retry>Try again</button>` : ""}${GATE_HOME()}</div>${GATE_TEACHER}`;
     teacherUnlock(box); const r = box.querySelector("[data-retry]"); if (r) r.onclick = () => { clFail = false; loadClassLists(); liveBar(); };
     return;
   }
@@ -7113,7 +7131,7 @@ const BOOKS = (() => {
 .bk-cls { margin: 0 0 22px; } .bk-cls h3 { margin: 0 0 10px; font-size: 18px; padding-bottom: 6px; border-bottom: 2px solid #0F3D45; }
 .bk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
 .bk-st { background: #fff; border: 1px solid #E1E8EA; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
-.bk-st b { font-size: 16px; } .bk-st .none { font-size: 13px; color: #8A9A9E; }
+.bk-st b { font-size: 16px; } .bk-who { text-align: left; border: 0; background: none; padding: 0; font: 700 16px inherit; font-family: inherit; color: #0B1F24; cursor: pointer; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; } .bk-who span { font-size: 13px; font-weight: 600; color: #0F3D45; text-decoration: underline; } .bk-who:hover span { color: #C98A0B; } .bk-st .none { font-size: 13px; color: #8A9A9E; }
 .bk-unit { display: flex; align-items: center; gap: 8px; text-align: left; font: 500 14px inherit; font-family: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid #C9D3D6; background: #EEF3F4; color: #0B1F24; cursor: pointer; }
 .bk-unit:hover { border-color: #0F3D45; } .bk-unit .n { margin-left: auto; font-size: 12px; color: #5B6E73; white-space: nowrap; }
 .bk-book { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 20px; max-width: 1240px; margin: 0 auto; }
@@ -7166,8 +7184,9 @@ const BOOKS = (() => {
       if (!Object.keys(people).length) { o.body.innerHTML = `<div class="bk-msg"><h2>No books yet</h2>Add your class lists first (Class lists, top right). Students then pick their name when they join a lesson, and each lesson they hand in becomes a chapter in their book for that unit.</div>`; return; }
       if (!list.length) { o.body.innerHTML = `<div class="bk-msg">No student matches “${E(qIn.value)}”.</div>`; return; }
       const byC = {}; list.forEach((p) => (byC[p.cls] = byC[p.cls] || []).push(p));
-      o.body.innerHTML = Object.keys(byC).sort().map((k) => `<section class="bk-cls"><h3>${E(k)} <span style="font-weight:500;color:#5B6E73;font-size:14px">${byC[k].length} student${byC[k].length === 1 ? "" : "s"}</span></h3><div class="bk-grid">${byC[k].sort((a, b) => a.name.localeCompare(b.name)).map((p) => `<div class="bk-st"><b>${E(p.name)}</b>${Object.keys(p.units).length ? Object.keys(p.units).sort((a, b) => lnum(a) - lnum(b)).map((u) => `<button type="button" class="bk-unit" data-u="${E(u)}" data-c="${E(p.cls)}" data-n="${E(p.name)}">📘 ${E(unitName(u, ""))}<span class="n">${p.units[u].lessons.size} lesson${p.units[u].lessons.size === 1 ? "" : "s"} · ${day(p.units[u].last)}</span></button>`).join("") : `<span class="none">Nothing handed in yet</span>`}</div>`).join("")}</div></section>`).join("");
+      o.body.innerHTML = Object.keys(byC).sort().map((k) => `<section class="bk-cls"><h3>${E(k)} <span style="font-weight:500;color:#5B6E73;font-size:14px">${byC[k].length} student${byC[k].length === 1 ? "" : "s"}</span></h3><div class="bk-grid">${byC[k].sort((a, b) => a.name.localeCompare(b.name)).map((p) => `<div class="bk-st">${opt.onStudent ? `<button type="button" class="bk-who" data-who="${E(p.cls)}|${E(p.name)}">${E(p.name)} <span>All their work →</span></button>` : `<b>${E(p.name)}</b>`}${Object.keys(p.units).length ? Object.keys(p.units).sort((a, b) => lnum(a) - lnum(b)).map((u) => `<button type="button" class="bk-unit" data-u="${E(u)}" data-c="${E(p.cls)}" data-n="${E(p.name)}">📘 ${E(unitName(u, ""))}<span class="n">${p.units[u].lessons.size} lesson${p.units[u].lessons.size === 1 ? "" : "s"} · ${day(p.units[u].last)}</span></button>`).join("") : `<span class="none">Nothing handed in yet</span>`}</div>`).join("")}</div></section>`).join("");
       o.body.querySelectorAll("[data-u]").forEach((b) => (b.onclick = () => book({ unit: b.dataset.u, cls: b.dataset.c, name: b.dataset.n, key: tkey() }, () => shelf(opt))));
+      o.body.querySelectorAll("[data-who]").forEach((b) => (b.onclick = () => { const [c, ...n] = b.dataset.who.split("|"); o.close(); opt.onStudent(c, n.join("|")); }));
     };
     qIn.oninput = draw; cSel.onchange = draw; draw(); setTimeout(() => qIn.focus(), 0);
     if (!ADM) { o.tools.querySelector("[data-lists]").onclick = () => lists(roster); o.tools.querySelector("[data-codes]").onclick = () => codes(roster); }
@@ -7343,6 +7362,7 @@ const BOOKS = (() => {
     const keys = (e) => { if (!document.body.contains(o.ov)) return removeEventListener("keydown", keys); if (e.target.closest("input, textarea, select")) return; if (e.key === "ArrowRight") show(at + 1); if (e.key === "ArrowLeft") show(at - 1); };
     addEventListener("keydown", keys);
     o.tools.querySelector("[data-pdf]").onclick = () => printDoc(`<div style="font-family:Arial,sans-serif"><div style="page-break-after:always">${progressHTML(b, you)}</div><div style="padding-top:40mm"><div style="color:#555;font-weight:bold">${E(unitName(b.unit, b.unitTitle))}</div><h1 style="font-size:34pt;margin:8px 0">${E(b.name)}</h1><div style="color:#555">${E(b.cls)}</div><table style="border-collapse:collapse;width:100%;margin-top:30px">${ch.map((c) => `<tr><td style="border-bottom:1px solid #ccc;padding:6px">${E(c.lesson)} ${E(c.title)}</td><td style="border-bottom:1px solid #ccc;padding:6px">${E(dt(c.at))}</td><td style="border-bottom:1px solid #ccc;padding:6px">${E(c.summary)}</td></tr>`).join("")}</table></div>${ch.map((c) => `<div style="page-break-before:always"><h2 style="border-bottom:2px solid #0F3D45;padding-bottom:4px">${E(c.lesson)} ${E(c.title)} <span style="font-size:10pt;color:#555;font-weight:normal">· handed in ${E(dt(c.at))}</span></h2>${clean(c.html)}</div>`).join("")}</div>`, `${b.name} ${b.cls} ${unitName(b.unit, "")}`);
+    if (typeof startAt === "string") { const i = ch.findIndex((c) => c.lesson === startAt); startAt = i >= 0 ? i + 2 : 0; } // open at a lesson
     show(Math.min(startAt || 0, pages.length - 1));
   }
   function printDoc(inner, title) {
