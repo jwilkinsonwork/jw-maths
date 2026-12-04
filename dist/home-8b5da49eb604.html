@@ -142,9 +142,9 @@ td.hm{text-align:center;font-weight:700;min-width:64px}td.hm.g{background:#DFF1E
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
 <div id="app"></div>
-<script>window.BOOKS_URL = "https://script.google.com/macros/s/AKfycbxW8AnIA09oX_ah8CICjAockfJD67rDUxPj0BhLV6TXI-c6hOMXl1qXwzTSty5GjXc/exec";
+<script>window.BOOKS_URL = "https://script.google.com/macros/s/AKfycbxW8AnIA09oX_ah8CICjAockfJD67rDUxPj0BhLV6TXI-c6hOMXl1qXwzTSty5GjXc/exec"; window.JW_PAGES = "https://jw-maths-live.web.app/pages/";
 (() => { // error reports from the home page and the staff area go to the live class script too
-  const seen = {}; let n = 0, built = "2026-12-04 10:06";
+  const seen = {}; let n = 0, built = "2026-12-04 10:33";
   const send = (msg, detail) => { try { if (n >= 15 || seen[msg]) return; seen[msg] = 1; n++; fetch(window.BOOKS_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ t: "err", where: document.querySelector(".stabs") ? "staff area" : "home page", v: built, msg: String(msg).slice(0, 300), detail: String(detail || "").slice(0, 1200), who: (document.querySelector(".who") || {}).textContent || "not signed in", ua: navigator.userAgent }) }).catch(() => {}); } catch (e) { /* never a problem itself */ } };
   window.JWREPORT = send; window.JWBUILT = built;
   addEventListener("error", (e) => { if (e.message) send(e.message, `${(e.filename || "").slice(-40)}:${e.lineno}:${e.colno} ${(e.error && e.error.stack) || ""}`); });
@@ -540,7 +540,12 @@ const HOME = (() => {
   const CAT = (window.JW_CATALOGUE || []); // the lessons built into this page's engine, listed even if the script doesn't answer
   const pid = (id) => { const k = String(id || "").toLowerCase().replace(/\s+/g, "-"), m = k.match(/u\d+-?l\d+/); return m ? m[0].replace(/(u\d+)-?(l\d+)/, "$1-$2") : k; }; // "Y8-U5-L1", "U5 L1" and "u5-l1" are the same lesson
   const inside = (id) => { const k = pid(id); return k in PAGES || CAT.some((c) => pid(c.id) === k); };
-  const pages = get({ t: "pages" }).then((j) => { const o = {}; Object.keys((j && j.ok && j.pages) || {}).forEach((k) => (o[pid(k)] = j.pages[k])); PAGES = o; }).catch(() => (PAGES = {}));
+  // the lesson pages come from Firebase Hosting (built for a whole school opening them at once); the live class script is the fallback
+  const GH = window.JW_PAGES || "", GHF = {}, within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("no answer in " + ms / 1000 + " s")), ms))]);
+  const ghNote = (e) => { try { const k = "jw-gh-note", d = new Date().toDateString(); if (localStorage.getItem(k) === d) return; localStorage.setItem(k, d); } catch (x) { /* note it anyway */ } post({ t: "err", where: "home", v: window.JWBUILT || "", msg: "Firebase Hosting not reachable, used the script: " + String((e && e.message) || e).slice(0, 120), detail: "", who: "", ua: navigator.userAgent }).catch(() => {}); };
+  const ghManifest = () => !GH ? Promise.reject(new Error("off")) : within(fetch(GH + "manifest.json?m=" + Math.floor(Date.now() / 60000)).then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }), 6000)
+    .then((m) => { const o = {}; Object.keys((m && m.files) || {}).forEach((k) => { o[pid(k)] = m.files[k].v; GHF[pid(k)] = m.files[k].file; }); if (!Object.keys(o).length) throw new Error("empty list"); return o; });
+  const pages = ghManifest().catch((e) => { if (GH) ghNote(e); return get({ t: "pages" }).then((j) => { const o = {}; Object.keys((j && j.ok && j.pages) || {}).forEach((k) => (o[pid(k)] = j.pages[k])); return o; }); }).then((o) => (PAGES = o)).catch(() => (PAGES = {}));
   // who's signed in, shared with the lessons opened inside this page (same storage, so nothing to check and no waiting)
   const HS = "jw-home-session", endOfDay = () => { const d = new Date(); d.setHours(23, 59, 0, 0); return d.getTime(); };
   const hsRead = () => { try { const v = JSON.parse(localStorage.getItem(HS) || "null"); return v && v.until > Date.now() ? v : null; } catch (e) { return null; } };
@@ -714,12 +719,17 @@ const HOME = (() => {
     await pages; let v = PAGES[id]; const d = await idb(), c = await idbGet(d, id);
     if (!v) { try { const j = await get({ t: "lessonv", id }); if (j && j.ok) v = PAGES[id] = j.v; } catch (e) { /* use what we have */ } }
     if (c && c.html && v && c.v === v) return c.html;
+    const ok = (t) => t && t.length > 1000 && t.indexOf("<html") >= 0 && t.indexOf("const BUILD") >= 0;
+    if (GHF[id] && v && GHF[id].indexOf(v) >= 0) { // the quick way: Firebase Hosting
+      try { const t = await within(fetch(GH + GHF[id]).then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); }), 25000); if (ok(t)) { idbPut(d, id, { v, html: t, at: Date.now() }); return t; } throw new Error("incomplete page"); }
+      catch (e) { ghNote(e); }
+    }
     // a whole class opening a lesson at once can make the script turn some away: try again, a little later each time, at a random moment
     let t = "";
     for (let i = 0; i < 4; i++) {
       if (i) { if (onTry) onTry(i); await new Promise((r) => setTimeout(r, 1500 * i + Math.random() * 2500 * i)); }
       try { t = await (await fetch(url + "?t=lessonsrc&id=" + encodeURIComponent(id))).text(); } catch (e) { t = ""; }
-      if (t && t.length > 1000 && t.indexOf("<html") >= 0 && t.indexOf("const BUILD") >= 0) break;
+      if (ok(t)) break;
       t = "";
     }
     if (!t) { if (c && c.html) return c.html; throw new Error("empty page"); }
