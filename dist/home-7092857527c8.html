@@ -144,7 +144,7 @@ td.hm{text-align:center;font-weight:700;min-width:64px}td.hm.g{background:#DFF1E
 <div id="app"></div>
 <script>window.BOOKS_URL = "https://script.google.com/macros/s/AKfycbxW8AnIA09oX_ah8CICjAockfJD67rDUxPj0BhLV6TXI-c6hOMXl1qXwzTSty5GjXc/exec";
 (() => { // error reports from the home page and the staff area go to the live class script too
-  const seen = {}; let n = 0, built = "2026-12-04 02:22";
+  const seen = {}; let n = 0, built = "2026-12-04 02:59";
   const send = (msg, detail) => { try { if (n >= 15 || seen[msg]) return; seen[msg] = 1; n++; fetch(window.BOOKS_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ t: "err", where: document.querySelector(".stabs") ? "staff area" : "home page", v: built, msg: String(msg).slice(0, 300), detail: String(detail || "").slice(0, 1200), who: (document.querySelector(".who") || {}).textContent || "not signed in", ua: navigator.userAgent }) }).catch(() => {}); } catch (e) { /* never a problem itself */ } };
   window.JWREPORT = send; window.JWBUILT = built;
   addEventListener("error", (e) => { if (e.message) send(e.message, `${(e.filename || "").slice(-40)}:${e.lineno}:${e.colno} ${(e.error && e.error.stack) || ""}`); });
@@ -574,25 +574,39 @@ const HOME = (() => {
     const P = mode === "parent";
     page(`<section class="access"><div class="intro"><h1>${P ? "Parents: see your child's work" : "Sign in to JW Maths"}</h1><p>${P ? "Choose your child's class and name, then type the parent code from school. You'll see their book, their lessons and their teacher's notes." : "Sign in once here and every lesson you open today is ready for you, with your work saved in your book as you go."}</p></div>
       <div class="card signin">${SET.parentOn ? `<div class="who-pick" role="tablist"><button type="button" role="tab" aria-selected="${!P}" data-mode="student">Student</button><button type="button" role="tab" aria-selected="${P}" data-mode="parent">Parent</button></div>` : ""}<div class="note${bad ? " bad" : ""}" data-note role="status">${E(note || "")}</div>
-        <label for="hC">Class</label><select id="hC" disabled><option>Loading the classes…</option></select>
+        <label for="hY">Year</label><select id="hY" disabled><option>Loading…</option></select>
+        <label for="hC">Class</label><select id="hC" disabled><option>Choose the year first</option></select>
         <label for="hN">${P ? "Your child's name" : "Name"}</label><select id="hN" disabled><option value="">Choose the class first</option></select>
         <label for="hK">${P ? "Parent code" : "Book code"}</label><input id="hK" type="password" autocomplete="off" placeholder="${P ? "The parent code from school" : "Your book code"}">
         <button type="button" class="go" data-go>Sign in</button>
         <div class="err" data-err role="alert"></div></div>
       <button type="button" class="link" data-teach>Teachers and staff</button></section>`);
     app.querySelectorAll("[data-mode]").forEach((b) => (b.onclick = () => access("", false, b.dataset.mode)));
-    const c = app.querySelector("#hC"), n = app.querySelector("#hN"), k = app.querySelector("#hK"), err = app.querySelector("[data-err]"), acc = app.querySelector(".access");
+    const y = app.querySelector("#hY"), c = app.querySelector("#hC"), n = app.querySelector("#hN"), k = app.querySelector("#hK"), err = app.querySelector("[data-err]"), acc = app.querySelector(".access");
     acc.addEventListener("input", () => (acc.dataset.touched = "1")); acc.addEventListener("click", () => (acc.dataset.touched = "1"));
     app.querySelector("[data-teach]").onclick = () => STAFF.open();
     await lists;
     if (!app.contains(c)) return;
-    if (!CL) { c.innerHTML = `<option>Couldn't load the classes</option>`; err.innerHTML = `Couldn't reach the class list. Check you're online. <button type="button" class="link" data-retry>Try again</button>`; err.querySelector("[data-retry]").onclick = () => location.reload(); return; }
+    if (!CL) { y.innerHTML = `<option>—</option>`; c.innerHTML = `<option>Couldn't load the classes</option>`; err.innerHTML = `Couldn't reach the class list. Check you're online. <button type="button" class="link" data-retry>Try again</button>`; err.querySelector("[data-retry]").onclick = () => location.reload(); return; }
     const cs = Object.keys(CL).sort();
-    if (!cs.length) { c.innerHTML = `<option>No classes yet</option>`; err.textContent = "The classes haven't been set up yet."; return; }
-    c.disabled = false; c.innerHTML = `<option value="">Choose the class</option>` + cs.map((x) => `<option>${E(x)}</option>`).join("");
+    if (!cs.length) { y.innerHTML = `<option>—</option>`; c.innerHTML = `<option>No classes yet</option>`; err.textContent = "The classes haven't been set up yet."; return; }
+    // year first: the class list then shows only that year's classes (8X2 is Year 8; a class name without a year number goes under "Other")
+    const yOf = (x) => classYear(x) || "other", years = [...new Set(cs.map(yOf))].sort((a, b) => (a === "other") - (b === "other") || +a - +b);
+    const ylabel = (v) => (v === "other" ? "Other classes" : "Year " + v);
+    let keep = ""; try { keep = localStorage.getItem("jw-year") || ""; } catch (e) { /* no storage */ }
+    y.disabled = false; y.innerHTML = `<option value="">Choose your year</option>` + years.map((v) => `<option value="${E(v)}">${E(ylabel(v))}</option>`).join("");
+    if (years.length === 1) y.value = years[0]; else if (years.includes(keep)) y.value = keep;
+    const fillClasses = () => {
+      const list = cs.filter((x) => yOf(x) === y.value); c.disabled = !y.value;
+      c.innerHTML = y.value ? `<option value="">Choose your class</option>` + list.map((x) => `<option>${E(x)}</option>`).join("") : `<option value="">Choose the year first</option>`;
+      if (list.length === 1) c.value = list[0];
+      c.onchange();
+    };
+    y.onchange = () => { try { if (y.value) localStorage.setItem("jw-year", y.value); } catch (e) { /* fine */ } fillClasses(); };
     c.onchange = () => { const l = CL[c.value] || []; n.innerHTML = `<option value="">${c.value ? "Choose the name" : "Choose the class first"}</option>` + l.map((x) => `<option>${E(x)}</option>`).join(""); n.disabled = !c.value; };
+    fillClasses();
     const go = async () => {
-      if (!c.value) return c.focus(); if (!n.value) return n.focus(); if (!k.value.trim()) return k.focus();
+      if (!y.value) return y.focus(); if (!c.value) return c.focus(); if (!n.value) return n.focus(); if (!k.value.trim()) return k.focus();
       err.textContent = "Signing in…";
       const s = P ? { cls: c.value, name: n.value, pcode: k.value.trim(), parent: true } : { cls: c.value, name: n.value, code: k.value.trim() };
       try { const j = await get(Object.assign({ t: "mine" }, s)); if (!j.ok) { err.textContent = P ? "That parent code doesn't match that name. Check the code, or contact the school." : "That code doesn't match that name. Check your code, or ask your teacher."; k.value = ""; k.focus(); return; } D = j; }
@@ -614,7 +628,7 @@ const HOME = (() => {
   const classYear = (c) => (String(c || "").match(/^(\d{1,2})/) || [])[1] || "";
   function visibleLessons() {
     const cls = String(me.cls || "").toUpperCase(), yr = classYear(cls);
-    return (D.links || []).filter((x) => x.url && (x.classes ? x.classes.split(/[,\s]+/).map((c) => c.toUpperCase()).includes(cls) : !x.year || !yr || String(x.year) === yr));
+    return (D.links || []).filter((x) => (x.url || inside(x.id)) && (x.classes ? x.classes.split(/[,\s]+/).map((c) => c.toUpperCase()).includes(cls) : !x.year || !yr || String(x.year) === yr));
   }
   function status(id) {
     const mine = D.rows.filter((r) => r[5] === id), done = mine.filter((r) => !/^In progress/.test(r[8])), going = mine.filter((r) => /^In progress/.test(r[8]));
@@ -1011,7 +1025,7 @@ const STAFF = (() => {
     if (t === "shelf") return BOOKS.shelf(Object.assign(T() ? {} : { admin: true }, { onStudent: (c, n) => openStudent(c, n) }));
     tab = t;
     app.innerHTML = `<header class="bar"><span class="brand">JW Maths</span><span class="bar-sub">Staff</span><span class="sp"></span><span class="who">${E(OWN() ? S.user : S.name)} · ${OWN() ? "owner" : ROLE === "teacher" ? "teacher" : "read-only"}</span><button type="button" class="ghost" data-off>Sign out</button></header>
-      <nav class="stabs" aria-label="Staff area">${TABS().map(([k, l]) => `<button type="button" data-t="${k}" aria-current="${k === tab}">${E(l)}</button>`).join("")}</nav><main class="wide" data-main></main><footer>© J. Wilkinson 2026 · All rights reserved</footer>`;
+      <nav class="stabs" aria-label="Staff area">${TABS().map(([k, l]) => `<button type="button" data-t="${k}" aria-current="${k === tab}">${E(l)}</button>`).join("")}</nav><main class="wide" data-main></main><footer>© J. Wilkinson 2026 · All rights reserved · version ${E(window.JWBUILT || "")}</footer>`;
     app.querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => show(b.dataset.t)));
     app.querySelector("[data-off]").onclick = async (e) => { e.target.disabled = true; HOME.hsWrite("staff", null); await SIGNIN.staffOut(); setKey(""); S = null; tab = ""; HOME.access("You've signed out of the staff area, on every page of the site."); };
     const m = app.querySelector("[data-main]");
