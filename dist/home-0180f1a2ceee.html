@@ -144,7 +144,7 @@ td.hm{text-align:center;font-weight:700;min-width:64px}td.hm.g{background:#DFF1E
 <div id="app"></div>
 <script>window.BOOKS_URL = "https://script.google.com/macros/s/AKfycbxW8AnIA09oX_ah8CICjAockfJD67rDUxPj0BhLV6TXI-c6hOMXl1qXwzTSty5GjXc/exec"; window.JW_PAGES = "https://jw-maths-live.web.app/pages/";
 (() => { // error reports from the home page and the staff area go to the live class script too
-  const seen = {}; let n = 0, built = "2026-12-04 10:49";
+  const seen = {}; let n = 0, built = "2026-12-04 13:09";
   const send = (msg, detail) => { try { if (n >= 15 || seen[msg]) return; seen[msg] = 1; n++; fetch(window.BOOKS_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ t: "err", where: document.querySelector(".stabs") ? "staff area" : "home page", v: built, msg: String(msg).slice(0, 300), detail: String(detail || "").slice(0, 1200), who: (document.querySelector(".who") || {}).textContent || "not signed in", ua: navigator.userAgent }) }).catch(() => {}); } catch (e) { /* never a problem itself */ } };
   window.JWREPORT = send; window.JWBUILT = built;
   addEventListener("error", (e) => { if (e.message) send(e.message, `${(e.filename || "").slice(-40)}:${e.lineno}:${e.colno} ${(e.error && e.error.stack) || ""}`); });
@@ -529,7 +529,7 @@ const HOME = (() => {
   const url = window.BOOKS_URL || "";
   const app = document.getElementById("app");
   const E = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const first = (n) => { const p = String(n || "").split(","); return (p[1] || p[0]).trim(); };
+  const first = (n) => { const s = String(n || "").trim(), i = s.indexOf(","); return (i > 0 ? s.slice(0, i) : s.split(/\s+/)[0]).trim(); }; // class lists are "First name, Surname": greet by the first name
   const day = (t) => new Date(+t).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
   const when = (t) => new Date(+t).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const lnum = (l) => { const m = String(l).match(/(\d+)\D*$/); return m ? +m[1] : 0; };
@@ -619,7 +619,10 @@ const HOME = (() => {
   const classYear = (c) => (String(c || "").match(/^(\d{1,2})/) || [])[1] || "";
   function visibleLessons() {
     const cls = String(me.cls || "").toUpperCase(), yr = classYear(cls);
-    return (D.links || []).filter((x) => (x.url || inside(x.id)) && (x.classes ? x.classes.split(/[,\s]+/).map((c) => c.toUpperCase()).includes(cls) : !x.year || !yr || String(x.year) === yr));
+    const forMe = (list) => { // "Only for classes": class names can have spaces (8T/IB MA1), so they're separated by commas
+      const L2 = String(list).toUpperCase(); if (L2.split(/[,;]+/).map((c) => c.trim()).includes(cls)) return true;
+      const words = L2.split(/[,;\s]+/).filter(Boolean); return cls.split(/\s+/).every((w) => words.includes(w)); }; // also lists saved by older scripts, which split at spaces
+    return (D.links || []).filter((x) => (x.url || inside(x.id)) && (x.classes ? forMe(x.classes) : !x.year || !yr || String(x.year) === yr));
   }
   function status(id) {
     const mine = D.rows.filter((r) => r[5] === id), done = mine.filter((r) => !/^In progress/.test(r[8])), going = mine.filter((r) => /^In progress/.test(r[8]));
@@ -1127,12 +1130,12 @@ const STAFF = (() => {
   function lessonsTab(m, note, yf) {
     const R = (S.links && S.links.length ? S.links : DEFAULTS).map((x) => Object.assign({ bq: "auto", year: "", classes: "" }, x)), days = S.settings.bqDays;
     const years = [...new Set(R.map((x) => x.year).filter(Boolean))].sort((a, b) => a - b); yf = yf || "";
-    m.innerHTML = `<div class="shead"><div><h1>Lessons</h1><p>Paste the link to each lesson's Google Sites page; lessons with a link show on students' home page. Each lesson shows to its <b>year group</b> (worked out from the class name: 8X2 is Year 8), or only to the classes you list. Students see their class's latest lesson first, any lessons they missed, and can search the rest. The book question opens ${days ? `${days} day${days === 1 ? "" : "s"} after the student's lesson` : "straight after the lesson"} (Settings), or choose below.</p></div></div>
+    m.innerHTML = `<div class="shead"><div><h1>Lessons</h1>${S.links && S.links.length ? "" : `<p class="note bad" style="font-weight:700">Not saved yet: students won't see any of these lessons until you click <b>Save</b>.</p>`}<p>Students see the lessons in this list on their home page, and open them there (no link needed). To hold a lesson back until you've taught it, remove its row and add it again later. Each lesson shows to its <b>year group</b> (worked out from the class name: 8T/IB MA1 is Year 8), or only to the classes you list, separated by commas. Students see their class's latest lesson first, any lessons they missed, and can search the rest. The book question opens ${days ? `${days} day${days === 1 ? "" : "s"} after the student's lesson` : "straight after the lesson"} (Settings), or choose below.</p></div></div>
       ${years.length > 1 ? `<div class="filters"><div class="seg">${[["", "All years"]].concat(years.map((y) => [y, "Year " + y])).map(([k, l]) => `<button type="button" data-yf="${E(k)}" aria-pressed="${k === yf}">${E(l)}</button>`).join("")}</div></div>` : ""}
-      <div class="card tscroll"><table class="links ltab"><thead><tr><th>Year</th><th>Lesson</th><th>Title</th><th>Unit</th><th>Only for classes</th><th>Link to the lesson's page</th><th>Book question</th><th></th></tr></thead><tbody></tbody></table>
+      <div class="card tscroll"><table class="links ltab"><thead><tr><th>Year</th><th>Lesson</th><th>Title</th><th>Unit</th><th>Only for classes</th><th>Old page link (optional)</th><th>Book question</th><th></th></tr></thead><tbody></tbody></table>
       <div class="lrow"><button type="button" class="ghost dark" data-add>+ Add a lesson</button><span class="sp"></span><span class="note" data-note role="status">${E(note || "")}</span><button type="button" class="go" data-save>Save</button></div></div>`;
     const tb = m.querySelector("tbody");
-    const draw = () => { tb.innerHTML = R.map((x, i) => (yf && x.year !== yf ? "" : `<tr data-i="${i}"><td><input data-f="year" value="${E(x.year)}" placeholder="8" inputmode="numeric"></td><td><input data-f="id" value="${E(x.id)}" placeholder="U5-L6"></td><td><input data-f="title" value="${E(x.title)}" placeholder="Lesson title"></td><td><input data-f="unit" value="${E(x.unit)}" placeholder="Year 8 · Unit name"></td><td><input data-f="classes" value="${E(x.classes)}" placeholder="All in the year"></td><td><input data-f="url" value="${E(x.url)}" placeholder="https://sites.google.com/…" class="${x.url && !/^https:\/\//.test(x.url) ? "badurl" : ""}"></td><td><select data-f="bq">${[["auto", days ? `${days} days after` : "After the lesson"], ["now", "Open now"], ["off", "Off"]].map(([v, l]) => `<option value="${v}"${x.bq === v ? " selected" : ""}>${l}</option>`).join("")}</select>${window.BQBANK && window.BQBANK[x.id] ? "" : `<small class="muted">no questions yet</small>`}</td><td><button type="button" class="x" data-del="${i}" aria-label="Remove ${E(x.id)}">✕</button></td></tr>`)).join("");
+    const draw = () => { tb.innerHTML = R.map((x, i) => (yf && x.year !== yf ? "" : `<tr data-i="${i}"><td><input data-f="year" value="${E(x.year)}" placeholder="8" inputmode="numeric"></td><td><input data-f="id" value="${E(x.id)}" placeholder="U5-L6"></td><td><input data-f="title" value="${E(x.title)}" placeholder="Lesson title"></td><td><input data-f="unit" value="${E(x.unit)}" placeholder="Year 8 · Unit name"></td><td><input data-f="classes" value="${E(x.classes)}" placeholder="All in the year, or e.g. 8T/IB MA1, 8U/IB MA2"></td><td><input data-f="url" value="${E(x.url)}" placeholder="Not needed" class="${x.url && !/^https:\/\//.test(x.url) ? "badurl" : ""}"></td><td><select data-f="bq">${[["auto", days ? `${days} days after` : "After the lesson"], ["now", "Open now"], ["off", "Off"]].map(([v, l]) => `<option value="${v}"${x.bq === v ? " selected" : ""}>${l}</option>`).join("")}</select>${window.BQBANK && window.BQBANK[x.id] ? "" : `<small class="muted">no questions yet</small>`}</td><td><button type="button" class="x" data-del="${i}" aria-label="Remove ${E(x.id)}">✕</button></td></tr>`)).join("");
       tb.querySelectorAll("input,select").forEach((inp) => (inp.oninput = inp.onchange = () => { R[+inp.closest("tr").dataset.i][inp.dataset.f] = inp.value.trim(); }));
       tb.querySelectorAll("[data-del]").forEach((b) => (b.onclick = () => { R.splice(+b.dataset.del, 1); draw(); })); };
     draw();
@@ -1142,7 +1145,7 @@ const STAFF = (() => {
       const nt = m.querySelector("[data-note]"), bad = R.filter((x) => x.url && !/^https:\/\//.test(x.url));
       if (bad.length) { nt.textContent = `The link for ${bad.map((x) => x.id || "a lesson").join(", ")} must start with https://`; nt.className = "note bad"; return; }
       nt.className = "note"; nt.textContent = "Saving…";
-      try { const j = await post({ t: "links", key: key(), links: R.filter((x) => x.id) }); if (!j.ok) throw new Error(j.error); S.links = j.links; const n = S.links.filter((x) => x.url).length; lessonsTab(m, `Saved. ${n} lesson${n === 1 ? "" : "s"} showing to students.`, yf); }
+      try { const j = await post({ t: "links", key: key(), links: R.filter((x) => x.id) }); if (!j.ok) throw new Error(j.error); S.links = j.links; const n = S.links.filter((x) => x.url || HOME.inside(x.id)).length; lessonsTab(m, `Saved. ${n} lesson${n === 1 ? "" : "s"} showing to students.`, yf); }
       catch (e) { nt.className = "note bad"; nt.textContent = e.message === "key" ? "Your teacher key wasn't accepted." : "Couldn't save. Is the new script deployed?"; }
     };
   }
