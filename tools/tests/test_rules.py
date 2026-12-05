@@ -319,6 +319,15 @@ o("U8-L10", "m", "1-yellow-0", "dep", d=1, why="the value shows the equation was
 o("U8-L10", "h", "0-red-0", "each"); o("U8-L10", "h", "0-red-1", "each"); o("U8-L10", "h", "0-red-2", "drop", why="the same skill as 0-red-0")
 o("U8-L10", "h", "1-red-0", "one", 2, why="solve with a decimal"); o("U8-L10", "h", "1-red-1", "one", 2, why="classify four equations"); o("U8-L10", "h", "1-red-2", "each")
 
+# U8-L11 Speed, distance and time
+o("U8-L11", "*", "x-", "drop", why=DUP)
+o("U8-L11", "e", "0-green-0", "one", 1); o("U8-L11", "e", "0-green-1", "dep", d=1, why="the constant shows why it is direct"); o("U8-L11", "e", "0-green-2", "drop", why="the same skill as Lesson 4's gradient")
+o("U8-L11", "e", "1-green-0", "one", 1); o("U8-L11", "e", "1-green-1", "one", 1); o("U8-L11", "e", "1-green-2", "drop", why="the same skill as 0-green-0")
+o("U8-L11", "m", "0-yellow-0", "drop", why="the same skill as 0-green-0"); o("U8-L11", "m", "0-yellow-1", "drop", why="the same skill as Lesson 8's speed and time"); o("U8-L11", "m", "0-yellow-2", "dep", d=1, why="the distance shows why it is direct")
+o("U8-L11", "m", "1-yellow-0", "one", 1); o("U8-L11", "m", "1-yellow-1", "each"); o("U8-L11", "m", "1-yellow-2", "one", 2, why="minutes into hours, then divide")
+o("U8-L11", "h", "0-red-0", "dep", d=1, why="the constant justifies 'inverse'"); o("U8-L11", "h", "0-red-1", "each"); o("U8-L11", "h", "0-red-2", "one", 2, why="the distance first, then the speed")
+o("U8-L11", "h", "1-red-0", "each"); o("U8-L11", "h", "1-red-1", "each"); o("U8-L11", "h", "1-red-2", "dep", d=1, why="the difference shows who is faster")
+
 def ruling(lid, lv, s):
     for r in OVR + R:
         if r[0] == lid and r[1] in ("*", lv[0]) and s.startswith(r[2]): return r
@@ -1308,6 +1317,24 @@ def j_U8L10_eq():
     return J("j-U8L10-eq", 2, q, yes, "y", v, f"{eq} {'is y = (1/' + str(c) + ')x, so it is direct' if kind == 'xc' else 'is xy = k, so it is inverse'}. {who} is {'right' if yes else 'wrong'}. y = {v}.", "y = kx is direct, even if k is a fraction. xy = k is inverse.")
 STEPS2.update({"U8-L10": [(s_U8L10_back, "hard")]})
 GENS2.update({"U8-L10": [(j_U8L10_eq, "medium")]})
+
+# ---- Unit 8 Lesson 11 ----
+def s_U8L11_min():
+    D, M = rng.choice([(20, 30), (15, 20), (6, 15), (10, 15), (12, 20), (9, 45), (5, 12), (14, 20)])
+    q = f"A bus travels {D} km in {M} minutes. What is its speed in km/h?"
+    h = round(M / 60, 3)
+    if not float(h * 1000).is_integer() or abs(h * 60 - M) > 1e-9: return None
+    return STP("st-U8L11-min", 2, q, [("Time in hours", h, "the time in hours")], ("Speed (km/h)", D * 60 // M), f"{D}/s[0]",
+        "Change the minutes to hours (÷ 60). Then speed = distance ÷ time.", f"{M} ÷ 60 = {_d(h)} hours. {D} ÷ {_d(h)} = {D * 60 // M} km/h.")
+def j_U8L11_bus():
+    D, M, M2 = rng.choice([(20, 30, 45), (15, 20, 40), (10, 15, 45), (12, 20, 30), (6, 15, 30)]); S = D * 60 // M; who = rng.choice(NAMES); yes = rng.random() < 0.45
+    claim = S if yes else round(D / M, 2)
+    q = f"A bus travels {D} km in {M} minutes. {who} says its speed is {_d(claim)} km/h. Is {who} right? How far does the bus go in {M2} minutes at the same speed?"
+    v = round(S * M2 / 60, 3)
+    if v in nums_in(q): return None
+    return J("j-U8L11-bus", 2, q, yes, "Distance (km)", v, f"{M} minutes = {_d(M / 60)} hours, so the speed is {D} ÷ {_d(M / 60)} = {S} km/h. {who} is {'right' if yes else 'wrong'}. {S} × {_d(M2 / 60)} = {_d(v)} km.", "Change the minutes to hours before dividing.")
+STEPS2.update({"U8-L11": [(s_U8L11_min, "medium")]})
+GENS2.update({"U8-L11": [(j_U8L11_bus, "hard")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():
