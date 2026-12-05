@@ -1,0 +1,28 @@
+# Builds the pages the loaders fetch (each lesson from U5-L5 on, and the home page) and puts them in dist/ with a manifest.
+# Real run: publishes into the jw-maths repo, which the live class script reads. Test run: DIST=/tmp/bu/dist LIVE_URL=... python3 publish.py
+import hashlib, json, os, subprocess, sys, datetime, glob, re
+W = '/home/claude/web/'
+PAGES = ['u5-l1', 'u5-l2', 'u5-l3', 'u5-l4', 'u5-l5', 'u5-l6', 'u5-l7', 'u5-l8', 'u6-l1']       # lessons the loaders and the home page fetch; add each new lesson here
+TESTS = ['u5-test', 'u6-test']  # each unit's test questions (made by make_tests.py into out_<unit>-test.html)
+DIST = os.environ.get('DIST') or '/home/claude/jw-maths/dist/'
+os.makedirs(DIST, exist_ok=True)
+env = dict(os.environ)
+man_path = DIST + 'manifest.json'
+man = json.load(open(man_path)) if os.path.exists(man_path) else {'files': {}}
+for pid in PAGES + TESTS + ['home']:
+    if pid in TESTS: src = W + f'out_{pid}.html'
+    elif pid == 'home': subprocess.run([sys.executable, W + 'build_home.py'], check=True, env=env, capture_output=True); src = W + 'out_home.html'
+    else: subprocess.run([sys.executable, W + 'build.py', pid], check=True, env=env, capture_output=True); src = W + f'out_{pid}.html'
+    html = open(src, 'rb').read()
+    v = hashlib.sha256(re.sub(rb'(const BUILD = |built = )"[^"]*"', b'', html)).hexdigest()[:12]  # the build time alone isn't a change
+    name = f'{pid}-{v}.html'
+    open(DIST + name, 'wb').write(html)
+    old = man['files'].get(pid)
+    man['files'][pid] = {'v': v, 'file': name, 'size': len(html)}
+    # keep the current and the previous version only
+    keep = {name} | ({old['file']} if old else set())
+    for f in glob.glob(DIST + f'{pid}-*.html'):
+        if os.path.basename(f) not in keep: os.remove(f)
+    print(pid, v, len(html), 'bytes', '(changed)' if not old or old['v'] != v else '(same)')
+man['built'] = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
+json.dump(man, open(man_path, 'w'), indent=1)

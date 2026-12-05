@@ -1,0 +1,607 @@
+// ---------- JW Maths home page: students sign in once here; every lesson they open today is already signed in ----------
+// Also: notes from the teacher, the book question for each lesson, parents (when the school turns it on) and the staff area.
+const HOME = (() => {
+  const url = window.BOOKS_URL || "";
+  const app = document.getElementById("app");
+  const E = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  // dark mode: each person's own choice on their device (the lessons use the same setting)
+  const darkOn = () => { try { return localStorage.getItem("jw-dark") === "1"; } catch (e) { return false; } };
+  const darkApply = () => { const on = darkOn(); document.documentElement.classList.toggle("jw-dark", on); document.querySelectorAll("[data-dark]").forEach((b) => b.setAttribute("aria-pressed", String(on))); };
+  const darkBtn = () => `<button type="button" class="ghost dk" data-dark aria-pressed="${darkOn()}" title="Dark mode: on or off for this device" aria-label="Dark mode"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z" fill="currentColor"/></svg></button>`;
+  document.addEventListener("click", (e) => { if (!e.target.closest("[data-dark]")) return; try { localStorage.setItem("jw-dark", darkOn() ? "0" : "1"); } catch (x) { /* storage not available */ } darkApply(); });
+  addEventListener("storage", (e) => { if (e.key === "jw-dark") darkApply(); }); darkApply();
+  const first = (n) => { const s = String(n || "").trim(), i = s.indexOf(","); return (i > 0 ? s.slice(0, i) : s.split(/\s+/)[0]).trim(); }; // class lists are "First name, Surname": greet by the first name
+  const day = (t) => new Date(+t).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  const when = (t) => new Date(+t).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const lnum = (l) => { const m = String(l).match(/(\d+)\D*$/); return m ? +m[1] : 0; };
+  async function get(q) { const t0 = Date.now(), j = await (await fetch(url + "?" + new URLSearchParams(q))).json(); slow(q.t, t0); if (j && j.hello) throw new Error("old-script"); return j; }
+  const slow = (what, t0) => { const s = (Date.now() - t0) / 1000; if (s > 8 && window.JWREPORT) window.JWREPORT(`Slow: "${what}" took ${Math.round(s)} seconds`, ""); }; // shows in Health, so slow parts can be fixed
+  const post = async (b) => { const t0 = Date.now(), j = await (await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(b) })).json(); slow(b.t, t0); if (j && j.hello) throw new Error("old-script"); return j; };
+  let CL = null, SET = { parentOn: false, bqDays: 7 }, me = null, D = null, PAGES = {}; // D: the student's lessons, notes and book questions; PAGES: lessons that open inside this page
+  const CAT = (window.JW_CATALOGUE || []); // the lessons built into this page's engine, listed even if the script doesn't answer
+  const pid = (id) => { const k = String(id || "").toLowerCase().replace(/\s+/g, "-"), m = k.match(/u\d+-?l\d+/); return m ? m[0].replace(/(u\d+)-?(l\d+)/, "$1-$2") : k; }; // "Y8-U5-L1", "U5 L1" and "u5-l1" are the same lesson
+  const inside = (id) => { const k = pid(id); return k in PAGES || CAT.some((c) => pid(c.id) === k); };
+  // the lesson pages come from Firebase Hosting (built for a whole school opening them at once); the live class script is the fallback
+  const GH = window.JW_PAGES || "", GHF = {}, within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("no answer in " + ms / 1000 + " s")), ms))]);
+  const ghNote = (e) => { try { const k = "jw-gh-note", d = new Date().toDateString(); if (localStorage.getItem(k) === d) return; localStorage.setItem(k, d); } catch (x) { /* note it anyway */ } post({ t: "err", where: "home", v: window.JWBUILT || "", msg: "Firebase Hosting not reachable, used the script: " + String((e && e.message) || e).slice(0, 120), detail: "", who: "", ua: navigator.userAgent }).catch(() => {}); };
+  const ghManifest = () => !GH ? Promise.reject(new Error("off")) : within(fetch(GH + "manifest.json?m=" + Math.floor(Date.now() / 60000)).then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }), 6000)
+    .then((m) => { const o = {}; Object.keys((m && m.files) || {}).forEach((k) => { o[pid(k)] = m.files[k].v; GHF[pid(k)] = m.files[k].file; }); if (!Object.keys(o).length) throw new Error("empty list"); return o; });
+  const pages = ghManifest().catch((e) => { if (GH) ghNote(e); return get({ t: "pages" }).then((j) => { const o = {}; Object.keys((j && j.ok && j.pages) || {}).forEach((k) => (o[pid(k)] = j.pages[k])); return o; }); }).then((o) => (PAGES = o)).catch(() => (PAGES = {}));
+  // who's signed in, shared with the lessons opened inside this page (same storage, so nothing to check and no waiting)
+  const HS = "jw-home-session", endOfDay = () => { const d = new Date(); d.setHours(23, 59, 0, 0); return d.getTime(); };
+  const hsRead = () => { try { const v = JSON.parse(localStorage.getItem(HS) || "null"); return v && v.until > Date.now() ? v : null; } catch (e) { return null; } };
+  const hsWrite = (part, val) => { try { const v = hsRead() || { until: endOfDay() }; if (val) v[part] = val; else delete v[part]; v.until = endOfDay(); if (part === "s" && !val) v.out = Date.now(); localStorage.setItem(HS, JSON.stringify(v)); } catch (e) { /* storage not available */ } };
+  const lists = get({ t: "classes" }).then((j) => (CL = (j && j.ok && j.classes) || {})).catch(() => (CL = null));
+  const sets = get({ t: "settings" }).then((j) => { if (j && j.ok) SET = j.settings; }).catch(() => {});
+  const oldScript = (e) => e && e.message === "old-script";
+
+  function page(inner, who) {
+    app.innerHTML = `<header class="bar"><span class="brand">JW Maths</span><span class="sp"></span>${darkBtn()}${who ? `<span class="who">${who.parent ? "Parent of " : ""}${E(who.name)} · ${E(who.cls)}</span><button type="button" class="ghost" data-out>Sign out</button>` : ""}</header><main>${inner}</main><footer>© J. Wilkinson 2026 · All rights reserved</footer>`;
+    const o = app.querySelector("[data-out]"); if (o) o.onclick = signOut;
+  }
+
+  // ---- first: is someone already signed in on this device today? ----
+  async function start() {
+    if (!url) return page(`<section class="card msg">This page needs the live class link.</section>`);
+    const h = hsRead(); // signed in on this page earlier today: straight in
+    if (h && h.staff && h.staff.key && (!h.s || (h.staff.at || 0) >= (h.s.at || 0))) return STAFF.open("", h.staff);
+    if (h && h.s && h.s.code) return enter(h.s, false);
+    access(); // the sign-in boxes straight away; if another page of the site already knows who this is, go in when it answers
+    const m = await SIGNIN.read(), touched = app.querySelector(".access") && app.querySelector(".access").dataset.touched;
+    if (!m || touched || !app.querySelector(".access")) return;
+    const st = m.staff, stu = m.s && m.s.code ? m.s : null;
+    if (st && st.key && (!stu || (st.at || 0) >= (stu.at || 0))) return STAFF.open("", st); // a teacher (or leader) signed in on another page of the site today
+    if (stu) return enter(stu, false);
+  }
+
+  // ---- the access screen ----
+  async function access(note, bad, mode) {
+    await sets; mode = SET.parentOn && mode === "parent" ? "parent" : "student";
+    const P = mode === "parent";
+    page(`<section class="access"><div class="intro"><h1>${P ? "Parents: see your child's work" : "Sign in to JW Maths"}</h1><p>${P ? "Choose your child's class and name, then type the parent code from school. You'll see their book, their lessons and their teacher's notes." : "Choose your class and name, and type your book code. Your work is saved in your book as you go."}</p></div>
+      <div class="card signin">${SET.parentOn ? `<div class="who-pick" role="tablist"><button type="button" role="tab" aria-selected="${!P}" data-mode="student">Student</button><button type="button" role="tab" aria-selected="${P}" data-mode="parent">Parent</button></div>` : ""}<div class="note${bad ? " bad" : ""}" data-note role="status">${E(note || "")}</div>
+        <label for="hC">Class</label><select id="hC" disabled><option>Loading the classes…</option></select>
+        <label for="hN">${P ? "Your child's name" : "Name"}</label><select id="hN" disabled><option value="">Choose the class first</option></select>
+        <label for="hK">${P ? "Parent code" : "Book code"}</label><input id="hK" type="password" autocomplete="off" placeholder="${P ? "The parent code from school" : "Your book code"}">
+        <button type="button" class="go" data-go>Sign in</button>
+        <div class="err" data-err role="alert"></div></div>
+      <button type="button" class="link" data-teach>Teachers and staff</button></section>`);
+    app.querySelectorAll("[data-mode]").forEach((b) => (b.onclick = () => access("", false, b.dataset.mode)));
+    const c = app.querySelector("#hC"), n = app.querySelector("#hN"), k = app.querySelector("#hK"), err = app.querySelector("[data-err]"), acc = app.querySelector(".access");
+    acc.addEventListener("input", () => (acc.dataset.touched = "1")); acc.addEventListener("click", () => (acc.dataset.touched = "1"));
+    app.querySelector("[data-teach]").onclick = () => STAFF.open();
+    await lists;
+    if (!app.contains(c)) return;
+    if (!CL) { c.innerHTML = `<option>Couldn't load the classes</option>`; err.innerHTML = `Couldn't reach the class list. Check you're online. <button type="button" class="link" data-retry>Try again</button>`; err.querySelector("[data-retry]").onclick = () => location.reload(); return; }
+    const cs = Object.keys(CL).sort();
+    if (!cs.length) { c.innerHTML = `<option>No classes yet</option>`; err.textContent = "The classes haven't been set up yet."; return; }
+    c.disabled = false; c.innerHTML = `<option value="">Choose the class</option>` + cs.map((x) => `<option>${E(x)}</option>`).join("");
+    c.onchange = () => { const l = CL[c.value] || []; n.innerHTML = `<option value="">${c.value ? "Choose the name" : "Choose the class first"}</option>` + l.map((x) => `<option>${E(x)}</option>`).join(""); n.disabled = !c.value; };
+    const was = P ? null : lsGet("jw-me", null); // the last student who signed in on this Chromebook: their class and name are ready
+    if (was && CL[was.cls] && CL[was.cls].includes(was.name) && !acc.dataset.touched) { c.value = was.cls; c.onchange(); n.value = was.name; k.focus();
+      const nt = app.querySelector("[data-note]"); nt.innerHTML = `Welcome back, ${E(first(was.name))}. Type your book code. <button type="button" class="link" data-notme>Not you?</button>`;
+      nt.querySelector("[data-notme]").onclick = () => { lsSet("jw-me", null); c.value = ""; c.onchange(); nt.textContent = ""; c.focus(); }; }
+    const go = async () => {
+      if (!c.value) return c.focus(); if (!n.value) return n.focus(); if (!k.value.trim()) return k.focus();
+      err.textContent = "Signing in…";
+      const s = P ? { cls: c.value, name: n.value, pcode: k.value.trim(), parent: true } : { cls: c.value, name: n.value, code: k.value.trim() };
+      try { const j = await get(Object.assign({ t: "mine" }, s)); if (!j.ok) { err.textContent = P ? "That parent code doesn't match that name. Check the code, or contact the school." : "That code doesn't match that name. Check your code, or ask your teacher."; k.value = ""; k.focus(); return; } D = j; }
+      catch (e) { err.textContent = oldScript(e) ? "Your teacher needs to update the live class script before you can sign in here." : "Couldn't check the code. Try again in a moment."; return; }
+      if (P) { me = s; return home(); }
+      me = s; hsWrite("s", Object.assign({ at: Date.now() }, s)); lsSet("jw-me", { cls: s.cls, name: s.name }); SIGNIN.set(s); home(); // other pages of the site learn it too, where the school allows it
+    };
+    app.querySelector("[data-go]").onclick = go; k.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+  }
+
+  // ---- signed in: their lessons, book questions, notes and work ----
+  async function enter(s) {
+    page(`<section class="wait">Opening your lessons…</section>`);
+    try { const j = await get({ t: "mine", cls: s.cls, name: s.name, code: s.code }); if (!j.ok) { await SIGNIN.out(); return access("Your teacher has given you a new book code. Sign in again with it.", true); } D = j; SET = j.settings || SET; }
+    catch (e) { return access(oldScript(e) ? "Your teacher needs to update the live class script." : "Couldn't open your lessons. Check you're online, then sign in.", true); }
+    me = s; hsWrite("s", Object.assign({ at: s.at || Date.now() }, s)); home();
+  }
+  async function reload() { try { const j = await get(Object.assign({ t: "mine" }, me.parent ? { cls: me.cls, name: me.name, pcode: me.pcode } : { cls: me.cls, name: me.name, code: me.code })); if (j.ok) D = j; } catch (e) { /* keep what's shown */ } home(); }
+  const classYear = (c) => (String(c || "").match(/^(\d{1,2})/) || [])[1] || "";
+  function visibleLessons() {
+    const cls = String(me.cls || "").toUpperCase(), yr = classYear(cls);
+    const forMe = (list) => { // "Only for classes": class names can have spaces (8T/IB MA1), so they're separated by commas
+      const L2 = String(list).toUpperCase(); if (L2.split(/[,;]+/).map((c) => c.trim()).includes(cls)) return true;
+      const words = L2.split(/[,;\s]+/).filter(Boolean); return cls.split(/\s+/).every((w) => words.includes(w)); }; // also lists saved by older scripts, which split at spaces
+    return (D.links || []).filter((x) => (x.url || inside(x.id)) && (x.classes ? forMe(x.classes) : !x.year || !yr || String(x.year) === yr));
+  }
+  function status(id) {
+    const mine = D.rows.filter((r) => r[5] === id), done = mine.filter((r) => !/^In progress/.test(r[8])), going = mine.filter((r) => /^In progress/.test(r[8]));
+    if (done.length) return ["done", `Handed in ${day(Math.max(...done.map((r) => r[0])))}`];
+    if (going.length) return ["going", "In progress"];
+    return ["new", "Not started"];
+  }
+  // the book question for a lesson: when it opens, and where they are with it
+  function bqState(x) {
+    const bank = (window.BQBANK || {})[x.id], mode = x.bq || "auto"; if (!bank || mode === "off") return null;
+    const tries = D.bq.filter((b) => b.lesson === x.id).sort((a, b) => a.attempt - b.attempt), last = tries[tries.length - 1];
+    if (last && last.status === "correct") return { k: "ok", label: "✓ Book question done", tries };
+    if (last && last.status === "waiting") return { k: "wait", label: "Waiting for your teacher to mark it", tries };
+    if (last && last.status === "try again") return { k: "again", label: "Try again: a new question", tries, open: true };
+    if (mode === "now") return { k: "open", label: "Answer the book question", tries, open: true };
+    const at = D.rows.filter((r) => r[5] === x.id).map((r) => r[0]); if (!at.length) return { k: "later", label: "Opens after the lesson", tries };
+    const d = new Date(Math.min(...at)); d.setHours(0, 0, 0, 0); const opens = d.getTime() + (SET.bqDays || 0) * 86400000;
+    return Date.now() >= opens ? { k: "open", label: "Answer the book question", tries, open: true } : { k: "later", label: `Book question opens ${day(opens)}`, tries };
+  }
+  function home(notShared) {
+    const P = !!me.parent, L = visibleLessons(), CLx = D.classLessons || {};
+    // the latest lesson: the one their class did most recently (or, before any, the first one they haven't finished)
+    const byClass = L.filter((x) => CLx[x.id]).sort((a, b) => CLx[b.id].at - CLx[a.id].at), latest = byClass[0] || L.find((x) => status(x.id)[0] !== "done") || null;
+    const missed = P ? [] : byClass.filter((x) => x !== latest && status(x.id)[0] === "new"); // lessons their class has done that they haven't
+    const units = []; L.forEach((x) => { let u = units.find((v) => v.name === (x.unit || "Lessons")); if (!u) units.push((u = { name: x.unit || "Lessons", ls: [], last: 0 })); u.ls.push(x); u.last = Math.max(u.last, CLx[x.id] ? CLx[x.id].at : 0); });
+    units.forEach((u) => u.ls.sort((a, b) => lnum(a.id) - lnum(b.id))); units.sort((a, b) => b.last - a.last); // the unit they're on first
+    const notes = (D.notes || []).slice().sort((a, b) => b.at - a.at), fresh = notes.filter((n) => !n.seen).length, todo = notes.filter((n) => n.ask && !n.reply).length;
+    const openBtn = (x, k) => { if (P) return ""; const label = k === "done" ? "Look again" : k === "going" ? "Carry on" : "Open"; return inside(x.id) ? `<button type="button" class="open" data-open="${E(x.id)}">${label}</button>` : `<a class="open" href="${E(x.url)}" target="_blank" rel="noopener">${label}</a>`; };
+    const bqRow = (x) => { const b = bqState(x); if (!b || (b.k === "later" && !b.tries.length && !/\d/.test(b.label))) return ""; return `<button type="button" class="bq ${b.k}" data-bq="${E(x.id)}"${!b.open && !b.tries.length ? " disabled" : ""}>✎ ${E(P && b.open ? (b.tries.length ? "Book question: not right yet" : "Book question: not answered yet") : b.label)}</button>`; };
+    page(`<section class="hello"><div><h1>${P ? `${E(first(me.name))}'s work` : `Hi ${E(first(me.name))}`}</h1><p>${P ? "You can read everything here, but not change it." : notShared ? "You're signed in on this page. Lessons may ask you to sign in again." : "You're signed in until the end of today. Any lesson you open, from here or from the menu, is ready for you."}</p></div><button type="button" class="work" data-work>📚 ${P ? "Their book" : "My work"}</button></section>
+      ${P ? "" : (() => { try { return nextHTML(L, latest, missed); } catch (e) { if (window.JWREPORT) window.JWREPORT("Do next: " + e.message, ""); return ""; } })()}
+      ${notes.length ? `<section class="notes"><h2>${P ? "Notes from the teacher" : "From your teacher"}${fresh && !P ? ` <span class="new">${fresh} new</span>` : ""}${todo && !P ? ` <span class="ask">${todo} to answer</span>` : ""}</h2>${notes.map((n) => `<article class="note-card${!n.seen && !P ? " unseen" : ""}" data-note="${E(n.id)}"><div class="nh"><span>${when(n.at)}${n.lesson ? ` · ${E(n.lesson)}` : ""}${n.all ? " · to the whole class" : ""}</span>${n.ask ? `<b class="tag">Needs an answer</b>` : ""}</div><p class="nt">${E(n.text)}</p>
+        ${n.reply ? `<div class="reply"><b>${P ? "Their answer" : "Your answer"}</b> <span>${when(n.replyAt)}</span><p>${E(n.reply)}</p>${P ? "" : `<button type="button" class="link" data-edit>Change my answer</button>`}</div>` : ""}
+        ${n.ask && !P ? `<div class="answer"${n.reply ? " hidden" : ""}><label class="sr" for="r-${E(n.id)}">Your answer</label><textarea id="r-${E(n.id)}" rows="3" placeholder="Type your answer to your teacher">${E(n.reply)}</textarea><button type="button" class="go small" data-send>Send my answer</button><span class="err" data-nerr></span></div>` : ""}</article>`).join("")}</section>` : ""}
+      ${P && latest ? (() => { const [k, t] = status(latest.id), c = CLx[latest.id]; return `<section class="latest"><span class="eyebrow">${c ? "Latest lesson" : "Up next"}</span><div class="lt"><div><h2>${E(latest.title || latest.id)}</h2><p>${E(latest.id)}${latest.unit ? ` · ${E(latest.unit)}` : ""}${c ? ` · your class did this on ${day(c.at)}` : ""}</p>${bqRow(latest)}</div><div class="lr"><span class="st ${k}">${E(t)}</span>${openBtn(latest, k)}</div></div></section>`; })() : ""}
+      ${P && missed.length ? `<section class="missed"><h2>${missed.length === 1 ? "A lesson you missed" : `${missed.length} lessons you missed`}</h2><p>Your class has done ${missed.length === 1 ? "this lesson" : "these lessons"}. Catch up so your book is complete.</p><ol class="lessons">${missed.map((x) => `<li class="new"><span class="num">${E(String(x.id).replace(/^.*?L/i, ""))}</span><span class="tt"><b>${E(x.title || x.id)}</b><small>${E(x.id)} · your class did it on ${day(CLx[x.id].at)}</small></span><span class="st bad">Not started</span>${openBtn(x, "new")}</li>`).join("")}</ol></section>` : ""}
+      ${L.length ? `<section class="all"><div class="allh"><h2>All your lessons</h2><div class="lfil"><input type="search" data-q placeholder="Search lessons" aria-label="Search lessons">${units.length > 1 ? `<select data-u aria-label="Unit"><option value="">All units</option>${units.map((u) => `<option>${E(u.name)}</option>`).join("")}</select>` : ""}<div class="seg">${[["", "All"], ["new", "Not started"], ["going", "In progress"], ["done", "Handed in"]].map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${k === ""}">${l}</button>`).join("")}</div></div></div><div data-list></div></section>`
+        : `<section class="card msg">${P ? "There are no lessons listed yet." : "Your teacher hasn't put any lessons here yet. Open your lesson from the menu: you're already signed in."}</section>`}`, me);
+    // the full list: search, filter by unit and by how far they've got
+    const list = app.querySelector("[data-list]"), F = { q: "", u: "", k: "" };
+    const drawList = () => { if (!list) return; const q = F.q.toLowerCase(); let n = 0;
+      list.innerHTML = units.filter((u) => !F.u || u.name === F.u).map((u, ui) => { const ls = u.ls.filter((x) => (!F.k || status(x.id)[0] === F.k) && (!q || `${x.id} ${x.title} ${x.unit}`.toLowerCase().includes(q))); n += ls.length; if (!ls.length) return "";
+        return `<details class="unit"${ui === 0 || q || F.u || F.k ? " open" : ""}><summary><h3>${E(u.name)}</h3><span class="muted">${ls.length} lesson${ls.length === 1 ? "" : "s"}</span></summary><ol class="lessons">${ls.map((x) => { const [k, t] = status(x.id); return `<li class="${k}${x === latest ? " next" : ""}"><span class="num">${E(String(x.id).replace(/^.*?L/i, ""))}</span><span class="tt"><b>${E(x.title || x.id)}</b><small>${E(x.id)}${CLx[x.id] ? ` · class lesson ${day(CLx[x.id].at)}` : ""}</small>${bqRow(x)}</span><span class="st ${k}">${E(t)}</span>${openBtn(x, k) || "<span></span>"}</li>`; }).join("")}</ol></details>`; }).join("") || `<p class="empty">No lessons match.</p>`;
+      list.querySelectorAll("[data-bq]").forEach((b) => (b.onclick = () => bookQuestion(L.find((x) => x.id === b.dataset.bq))));
+      list.querySelectorAll("[data-open]").forEach((b) => (b.onclick = () => openLesson(L.find((x) => x.id === b.dataset.open), "student"))); };
+    if (list) { app.querySelector("[data-q]").oninput = (e) => { F.q = e.target.value.trim(); drawList(); }; const us = app.querySelector("[data-u]"); if (us) us.onchange = () => { F.u = us.value; drawList(); };
+      app.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => { F.k = b.dataset.k; app.querySelectorAll("[data-k]").forEach((z) => z.setAttribute("aria-pressed", z === b)); drawList(); })); drawList(); }
+    try { bindNext(L); } catch (e) { /* the rest of the page still works */ }
+    if (!P) testFlush();
+    app.querySelector("[data-work]").onclick = () => BOOKS.home(P ? { cls: me.cls, name: me.name, pcode: me.pcode } : me, D.rows);
+    app.querySelectorAll(".latest [data-bq]").forEach((b) => (b.onclick = () => bookQuestion(L.find((x) => x.id === b.dataset.bq))));
+    app.querySelectorAll(".latest [data-open], .missed [data-open]").forEach((b) => (b.onclick = () => openLesson(L.find((x) => x.id === b.dataset.open), "student")));
+    app.querySelectorAll(".note-card").forEach((card) => {
+      const id = card.dataset.note, send = card.querySelector("[data-send]"), ed = card.querySelector("[data-edit]");
+      if (ed) ed.onclick = () => { card.querySelector(".answer").hidden = false; ed.hidden = true; card.querySelector("textarea").focus(); };
+      if (send) send.onclick = async () => { const t = card.querySelector("textarea").value.trim(), er = card.querySelector("[data-nerr]"); if (!t) return card.querySelector("textarea").focus();
+        send.disabled = true; er.textContent = "Sending…"; try { const j = await post({ t: "notereply", id, cls: me.cls, name: me.name, code: me.code, text: t }); if (!j.ok) throw new Error(j.error); reload(); } catch (e) { send.disabled = false; er.textContent = "Couldn't send it. Try again."; } };
+    });
+  }
+
+  // ---- the book question: written by hand, with a final answer; the teacher marks it ----
+  const hash = (s) => { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+  function pickQ(lesson, tries) {
+    const bank = window.BQBANK[lesson], used = new Set(tries.map((t) => t.qid)), left = bank.qs.filter((q) => !used.has(q.id)), exit = left.filter((q) => q.src === "exit");
+    const pool = exit.length ? exit : left.length ? left : bank.qs; // the lesson's exit ticket questions first, then similar new ones
+    return pool[hash(`${me.cls}|${me.name.toLowerCase()}|${lesson}|${tries.length}`) % pool.length];
+  }
+  function bookQuestion(x) {
+    const b = bqState(x), P = !!me.parent, bank = window.BQBANK[x.id], ov = document.createElement("div"); ov.className = "bq-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Book question");
+    const q = b.open && !P ? pickQ(x.id, b.tries) : null;
+    ov.innerHTML = `<div class="bq-win"><div class="bq-head"><div><b>Book question</b><span>${E(x.id)} · ${E(x.title || bank.title)}</span></div><button type="button" class="ghost dark" data-x>✕ Close</button></div><div class="bq-body">
+      ${b.tries.slice().reverse().map((t) => `<section class="bq-try ${t.status === "correct" ? "ok" : t.status === "waiting" ? "wait" : "no"}"><div class="bq-th"><b>Attempt ${t.attempt}</b><span>${when(t.at)}</span><span class="st ${t.status === "correct" ? "done" : t.status === "waiting" ? "going" : "bad"}">${t.status === "correct" ? "✓ Correct" : t.status === "waiting" ? "Waiting for marking" : "Not right yet"}</span></div><p class="bq-q">${E(t.q)}</p><p><b>Final answer:</b> ${E(t.ans)}</p>${t.fb ? `<div class="bq-fb"><b>Your teacher says</b><p>${E(t.fb)}</p></div>` : ""}<div class="bq-ink" data-ink="${E(t.id)}">Loading the working…</div></section>`).join("")}
+      ${q ? `<section class="bq-now">${b.k === "again" && b.tries[b.tries.length - 1].fb ? `<div class="bq-fb"><b>Your teacher says about your last answer</b><p>${E(b.tries[b.tries.length - 1].fb)}</p></div>` : ""}<h2>${b.tries.length ? "Your new question" : "Your question"}</h2><p class="bq-q big">${E(q.q)}</p><p class="bq-how">Write your working by hand below, with the pen. Then type your final answer. Your teacher checks your working, not just the answer.</p><div data-pad></div>
+        <div class="bq-final"><label for="bqA">Final answer</label><input id="bqA" type="text" autocomplete="off" inputmode="text"><button type="button" class="go" data-submit disabled>Hand it in</button></div><div class="err" data-berr role="alert"></div></section>` : b.k === "later" && !b.tries.length ? `<p class="msg">${E(b.label)}.</p>` : ""}
+      </div></div>`;
+    document.body.appendChild(ov); document.body.style.overflow = "hidden";
+    const close = () => { if (pad) pad.destroy(); ov.remove(); document.body.style.overflow = ""; };
+    ov.querySelector("[data-x]").onclick = close; ov.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+    ov.querySelectorAll("[data-ink]").forEach(async (el) => { try { const j = await get(Object.assign({ t: "bqink", id: el.dataset.ink }, P ? { cls: me.cls, name: me.name, pcode: me.pcode } : { code: me.code })); if (!j.ok) throw new Error(); el.replaceChildren(PAD.canvas(j.data.ink, j.data.fb, 640)); } catch (e) { el.textContent = "Couldn't load the working."; } });
+    let pad = null;
+    if (q) {
+      const sub = ov.querySelector("[data-submit]"), ans = ov.querySelector("#bqA"), er = ov.querySelector("[data-berr]");
+      const ready = () => { sub.disabled = !(pad && pad.inked() > 25 && ans.value.trim()); };
+      pad = PAD.mount(ov.querySelector("[data-pad]"), { onChange: ready }); ans.oninput = ready;
+      sub.onclick = async () => {
+        if (!pad || pad.inked() < 25) { er.textContent = "Write your working with the pen first."; return; }
+        sub.disabled = true; er.textContent = "Handing it in…";
+        try { const j = await post({ t: "bqsubmit", cls: me.cls, name: me.name, code: me.code, lesson: x.id, qid: q.id, q: q.q, model: q.a, n: q.n === null || q.n === undefined ? "" : q.n, ans: ans.value.trim(), ink: pad.get() });
+          if (!j.ok) throw new Error(j.error); close(); reload(); }
+        catch (e) { sub.disabled = false; er.textContent = e.message === "done" ? "You've already handed this one in." : "Couldn't hand it in. Check you're online and try again."; }
+      };
+      setTimeout(() => ov.querySelector(".bq-now").scrollIntoView({ block: "start" }), 50);
+    }
+  }
+  // ================= the student's own tools: what to do next, fixing mistakes, feedback, key words, progress =================
+  const myKey = () => `${me.cls}|${me.name}`;
+  const lsGet = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v === null ? d : v; } catch (e) { return d; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage not available */ } };
+  const hasStats = () => !!(D && D.stats); // the script sends each chapter's progress (from the 4 Dec update)
+  // each lesson's most recent chapter and its progress record
+  function myStats() {
+    const out = {}; if (!hasStats()) return out;
+    D.rows.slice().sort((a, b) => a[0] - b[0]).forEach((r) => { const s = D.stats[r[7]]; if (!s) return; try { out[r[5]] = { at: r[0], title: r[6], s: JSON.parse(s) }; } catch (e) { /* a damaged record: skip */ } });
+    return out;
+  }
+  const qhash = (s) => String(hash(String(s)));
+  const arr = (x) => (Array.isArray(x) ? x : []); // older records can have a count where a list is expected
+  // the questions they got wrong, from their books, newest lessons first; ones they've since fixed are left out
+  function mistakes() {
+    const S = myStats(), fixed = lsGet("jw-fixed:" + myKey(), {}), out = [];
+    Object.keys(S).sort((a, b) => lnum(b) - lnum(a)).forEach((lid) => { const s = S[lid].s, add = (x, where) => { if (!x || !x.q) return; const id = qhash(lid + "|" + x.q); if (fixed[id] || out.some((m) => m.id === id)) return; out.push({ id, lid, title: S[lid].title, where, q: x.q, a: x.a, gave: x.gave }); };
+      arr(s.exit).forEach((e) => add(e && e.look, `Exit ticket · L.O.${e && e.lo}`));
+      arr(s.los).forEach((o) => arr(o && o.look).forEach((x) => add(x, `L.O.${o.n}: ${o.head}`)));
+      arr(s.dn).forEach((d) => add(d && d.look, `Do Now · ${(d && d.topic) || "recap"}`)); });
+    return out;
+  }
+  // everything their teacher has said or marked, newest first
+  function feedbackItems() {
+    const items = [], S = myStats();
+    (D.notes || []).forEach((n) => items.push({ at: +n.at, kind: "note", lesson: n.lesson || "", title: n.ask ? "A note to answer" : "A note from your teacher", text: n.text, extra: n.reply ? `Your answer: ${n.reply}` : n.ask ? "Not answered yet: answer it on your home page." : "" }));
+    (D.bq || []).filter((b) => b.status === "correct" || b.status === "try again").forEach((b) => items.push({ at: +b.markedAt || +b.at, kind: b.status === "correct" ? "ok" : "again", lesson: b.lesson, title: `Book question ${b.status === "correct" ? "✓ correct" : "· try again"}`, text: b.fb || (b.status === "correct" ? "Marked correct." : "Your teacher wants you to try a new question."), extra: b.q ? `The question: ${b.q}` : "" }));
+    Object.keys(S).forEach((lid) => arr(S[lid].s.fb).forEach((f) => { if (!f || (!f.words && !f.marks)) return; items.push({ at: S[lid].at, kind: "pad", lesson: lid, title: `On your notepad · ${f.where}`, text: f.words || "Your teacher wrote on this page (see your book).", extra: "" }); }));
+    return items.sort((a, b) => b.at - a.at);
+  }
+  const fbNew = () => { const seen = lsGet("jw-fbseen:" + myKey(), 0); return feedbackItems().filter((x) => x.at > seen).length; };
+  // how secure each learning objective is, from the exit ticket and the questions in the lesson
+  function loLevels(s) {
+    return arr(s.los).map((o, i) => {
+      const ex = arr(s.exit)[i] || {}, right = o.tried ? (o.first + o.later) / o.tried : null;
+      let k = "none"; if (o.tried || ex.res) k = ex.res === 1 && (right === null || right >= 0.7) ? "secure" : (ex.res && ex.res <= 2) || (right !== null && right >= 0.5) ? "nearly" : "notyet";
+      const exT = ex.res === 1 ? "exit ticket right first time" : ex.res === 2 ? "exit ticket right on a later try" : ex.res === 3 ? "exit ticket not right yet" : "exit ticket not done";
+      return { n: o.n, head: o.head, k, detail: `${exT}${o.tried ? ` · ${o.first + o.later} of ${o.tried} questions right` : ""}` };
+    });
+  }
+  const LV = { secure: ["Secure", "done"], nearly: ["Nearly", "going"], notyet: ["Not yet", "bad"], none: ["Not tried", "new"] };
+
+  // ---- the "Do next" list at the top of the page ----
+  function nextHTML(L, latest, missed) {
+    const it = [], add = (icon, text, sub, btn, attr, k) => it.push(`<li class="dn-${k || "go"}"><span class="dn-i" aria-hidden="true">${icon}</span><span class="dn-t"><b>${E(text)}</b>${sub ? `<small>${E(sub)}</small>` : ""}</span><button type="button" class="open" ${attr}>${E(btn)}</button></li>`);
+    if (latest) { const [k] = status(latest.id); if (k !== "done") add(k === "going" ? "▶" : "★", `${k === "going" ? "Carry on" : "Today's lesson"}: ${latest.title || latest.id}`, latest.id, k === "going" ? "Carry on" : "Open", `data-open="${E(latest.id)}"`); }
+    missed.forEach((x) => add("↺", `Catch up: ${x.title || x.id}`, `Your class did this on ${day((D.classLessons || {})[x.id].at)}`, "Open", `data-open="${E(x.id)}"`, "warn"));
+    L.forEach((x) => { const b = bqState(x); if (b && b.open) add("✎", b.k === "again" ? `Book question: try again (${x.id})` : `Book question: ${x.title || x.id}`, b.k === "again" ? "Your teacher sent it back with a new question" : "A question from this lesson, written by hand", "Answer it", `data-bq="${E(x.id)}"`, b.k === "again" ? "warn" : "go"); });
+    const ask = (D.notes || []).filter((n) => n.ask && !n.reply).length; if (ask) add("✉", `Answer your teacher's note${ask > 1 ? "s" : ""}`, `${ask} waiting for your answer`, "Go to it", "data-gonotes", "warn");
+    const nf = fbNew(); if (nf) add("💬", `${nf} new piece${nf > 1 ? "s" : ""} of feedback`, "From your teacher", "Read it", `data-tool="fb"`);
+    testUnits(L).forEach((u) => { if (diagGroup((D.tests || []).filter((t) => t.unit === u.k)).g === "planning") add("🧭", `Practise planning the steps: ${u.name}`, "Your unit tests show you can do the maths when it's broken into steps", "Practise", `data-tool="ut"`, "warn"); });
+    testUnits(L).forEach((u) => { const done = u.ls.filter((x) => status(x.id)[0] === "done").length, tried = (D.tests || []).some((t) => t.unit === u.k), going = lsGet(tKey(u.k), null);
+      if (going) add("⏱", `Carry on your unit test: ${u.name}`, "You started it and haven't finished", "Carry on", `data-tool="ut"`, "warn"); else if (done >= 3 && !tried) add("📝", `Try the unit test: ${u.name}`, `${done} lessons done: see how much you remember`, "Try it", `data-tool="ut"`); });
+    const nm = mistakes().length; if (nm) add("✓", `Fix ${nm} mistake${nm > 1 ? "s" : ""}`, "Questions you got wrong, and new ones like them", "Fix them", `data-tool="fix"`);
+    const tools = [["fix", "Fix my mistakes", nm ? `${nm} to fix` : "Practise any lesson"], ["fb", "Feedback", nf ? `${nf} new` : "Everything your teacher said"], ["kw", "My key words", "With your home language"], ["how", "How am I doing", "Each learning objective"], ["ut", "Unit tests", "Practise for a real test"]];
+    return `<section class="donext"><h2>Do next</h2>${it.length ? `<ol class="dn-list">${it.join("")}</ol>` : `<p class="dn-done">✓ You're all caught up. Use <b>Fix my mistakes</b> or <b>My key words</b> to get ahead.</p>`}
+      <div class="tools">${tools.map(([k, t, s]) => `<button type="button" class="tool" data-tool="${k}"><b>${t}</b><small>${E(s)}</small></button>`).join("")}</div></section>`;
+  }
+  function bindNext(L) {
+    app.querySelectorAll(".donext [data-open]").forEach((b) => (b.onclick = () => openLesson(L.find((x) => x.id === b.dataset.open), "student")));
+    app.querySelectorAll(".donext [data-bq]").forEach((b) => (b.onclick = () => bookQuestion(L.find((x) => x.id === b.dataset.bq))));
+    const gn = app.querySelector("[data-gonotes]"); if (gn) gn.onclick = () => { const n = app.querySelector(".notes"); if (n) n.scrollIntoView({ behavior: "smooth" }); };
+    app.querySelectorAll("[data-tool]").forEach((b) => (b.onclick = () => ({ fix: fixView, fb: fbView, kw: kwView, how: howView, ut: testsView })[b.dataset.tool](L)));
+  }
+  function view(title, sub, inner) {
+    page(`<section class="xview"><button type="button" class="link" data-back>← Back to my lessons</button><h1>${E(title)}</h1>${sub ? `<p>${sub}</p>` : ""}<div class="xbody">${inner}</div></section>`, me);
+    app.querySelector("[data-back]").onclick = () => { home(); window.scrollTo(0, 0); }; window.scrollTo(0, 0);
+    return app.querySelector(".xbody");
+  }
+  const noStats = `<section class="card msg">This will fill up as you hand in lessons. (If you've handed lessons in and still see this, your teacher needs to update the live class script.)</section>`;
+
+  // ---- fix my mistakes: the question they got wrong, then new ones like it that mark themselves ----
+  const bankFor = (lid) => { const b = (window.BQBANK || {})[lid]; return b ? b.qs.filter((q) => q.src !== "exit" && q.n !== null && q.n !== undefined) : []; };
+  const norm = (s) => String(s || "").replace(/[,\s≈~]/g, "").replace(/^=/, "");
+  function checkAns(q, v) {
+    const t = norm(v); if (!t) return null; const x = Number(t); if (!isFinite(x)) return { ok: false, msg: "Type a number." };
+    if (Math.abs(x - q.n) > 1e-9 * Math.max(1, Math.abs(q.n))) return { ok: false, msg: "Not quite." };
+    if (q.keep && t !== norm(q.keep)) return { ok: false, msg: `Right value, but write it as ${q.keep} (keep the zero: it shows how accurate it is).` };
+    return { ok: true, msg: "Correct!" };
+  }
+  // questions most like a given one, from every lesson's bank: the same words matter most ("round", "decimal places", "nearest 10"), same lesson breaks ties
+  const words = (t) => new Set(String(t).toLowerCase().replace(/[0-9.,]+/g, " ").split(/[^a-z]+/).filter((w) => w.length > 2 && !/^(the|and|what|which|is|its|this|that|for|you|your|are|with)$/.test(w)));
+  function likeQs(m) { const W = words(m.q), all = [];
+    Object.keys(window.BQBANK || {}).forEach((lid) => bankFor(lid).forEach((q) => { let n = 0; words(q.q).forEach((w) => { if (W.has(w)) n++; }); all.push({ q, s: n + (lid === m.lid ? 0.5 : 0) }); }));
+    all.sort((a, b) => b.s - a.s); const top = all.filter((x) => x.s >= Math.max(1, all.length ? all[0].s - 1 : 0)).slice(0, 8); return (top.length ? top : all.slice(0, 8)).map((x) => x.q); }
+  const pickFrom = (list, seed) => (list.length ? list[hash(myKey() + seed) % list.length] : null);
+  function practiceHTML(q) { if (!q) return "";
+    return `<div class="px" data-qid="${E(q.id)}"><p class="px-q">${E(q.q)}</p><div class="px-row"><input type="text" inputmode="decimal" autocomplete="off" aria-label="Your answer" placeholder="Your answer"><button type="button" class="go small" data-chk>Check</button><button type="button" class="link" data-how>Show me how</button></div><div class="px-fb" role="status"></div><div class="px-how" hidden>${E(q.a)}</div></div>`; }
+  function bindPractice(root, q, onRight) {
+    const px = root.querySelector(".px"); if (!px || !q) return; const inp = px.querySelector("input"), fb = px.querySelector(".px-fb");
+    const go = () => { const r = checkAns(q, inp.value); if (!r) return inp.focus(); fb.className = "px-fb " + (r.ok ? "ok" : "no"); fb.textContent = r.msg; if (r.ok) { inp.disabled = true; px.querySelector("[data-chk]").disabled = true; if (onRight) onRight(); } else px.querySelector(".px-how").hidden = false; };
+    px.querySelector("[data-chk]").onclick = go; inp.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+    px.querySelector("[data-how]").onclick = () => (px.querySelector(".px-how").hidden = false);
+  }
+  function fixView(L) {
+    const M = mistakes(), fixedKey = "jw-fixed:" + myKey(), lessons = L.filter((x) => bankFor(x.id).length);
+    const body = view("Fix my mistakes", M.length ? "These are questions you got wrong in your lessons. Look at the right answer, then try a new one like it. Get it right and it's fixed." : "No mistakes waiting to be fixed. Practise any lesson below: every question marks itself.",
+      `${!hasStats() ? noStats : ""}${M.map((m, i) => `<article class="fix" data-i="${i}"><div class="fx-h"><span>${E(m.lid)} · ${E(m.title || "")}</span><span>${E(m.where)}</span></div><p class="fx-q">${E(m.q)}</p>${m.gave ? `<p class="fx-gave">You put: <b>${E(m.gave)}</b></p>` : ""}<details><summary>Show the right answer</summary><p class="fx-a">${E(m.a)}</p></details><div class="fx-try" data-try></div><div class="fx-btns"><button type="button" class="go small" data-new>Try a new one like it</button><button type="button" class="link" data-done>I understand it now ✓</button></div></article>`).join("")}
+      <h2 class="px-h">Practise a lesson</h2><div class="px-lessons">${lessons.map((x) => `<button type="button" class="tool" data-prac="${E(x.id)}"><b>${E(x.title || x.id)}</b><small>${E(x.id)}</small></button>`).join("") || `<p>No practice questions yet.</p>`}</div><div data-prac-area></div>`);
+    const fixIt = (m, card) => { const f = lsGet(fixedKey, {}); f[m.id] = Date.now(); lsSet(fixedKey, f); card.classList.add("fixed"); card.querySelector(".fx-btns").innerHTML = `<span class="st done">✓ Fixed</span>`; };
+    body.querySelectorAll(".fix").forEach((card) => { const m = M[+card.dataset.i]; let n = 0;
+      const nw = card.querySelector("[data-new]"), like = likeQs(m); if (!like.length) nw.hidden = true;
+      nw.onclick = () => { const t = card.querySelector("[data-try]"), q = pickFrom(like, m.id + ":" + n++); t.innerHTML = practiceHTML(q); nw.textContent = "Another one"; bindPractice(t, q, () => fixIt(m, card)); const i = t.querySelector("input"); if (i) i.focus(); };
+      card.querySelector("[data-done]").onclick = () => fixIt(m, card); });
+    body.querySelectorAll("[data-prac]").forEach((b) => { let n = 0; b.onclick = () => { const lid = b.dataset.prac, area = body.querySelector("[data-prac-area]");
+      const next = () => { const q = pickFrom(bankFor(lid), lid + "p" + n); area.innerHTML = `<article class="fix"><div class="fx-h"><span>${E(lid)} · practice</span><span>question ${n + 1}</span></div><div data-try>${practiceHTML(q)}</div><div class="fx-btns"><button type="button" class="go small" data-next>Next question</button></div></article>`; bindPractice(area, q); area.querySelector("[data-next]").onclick = () => { n++; next(); }; const i = area.querySelector("input"); if (i) i.focus(); };
+      body.querySelectorAll("[data-prac]").forEach((z) => z.classList.toggle("on", z === b)); next(); area.scrollIntoView({ behavior: "smooth", block: "nearest" }); }; });
+  }
+  // ---- feedback: all of it in one place ----
+  function fbView() {
+    const items = feedbackItems(), seen = lsGet("jw-fbseen:" + myKey(), 0);
+    view("Feedback", "Everything your teacher has said about your work, newest first.", items.length ? items.map((x) => `<article class="fbi ${x.kind}${x.at > seen ? " fresh" : ""}"><div class="fx-h"><span>${E(x.title)}${x.at > seen ? ` <span class="new">new</span>` : ""}</span><span>${x.lesson ? E(x.lesson) + " · " : ""}${x.at ? when(x.at) : ""}</span></div><p class="fbt">${E(x.text)}</p>${x.extra ? `<p class="fbx">${E(x.extra)}</p>` : ""}</article>`).join("") : `<section class="card msg">No feedback yet. When your teacher marks your work or writes to you, it shows here.</section>`);
+    if (!me.parent) lsSet("jw-fbseen:" + myKey(), Date.now());
+  }
+  // ---- key words: every word from their lessons, with a translation in the language they choose ----
+  const LANGS = { "": "No translation", ar: "Arabic · العربية", bn: "Bengali · বাংলা", zh: "Chinese · 中文", fr: "French · Français", pl: "Polish · Polski", pt: "Portuguese · Português", ro: "Romanian · Română", es: "Spanish · Español", tr: "Turkish · Türkçe", uk: "Ukrainian · Українська", ur: "Urdu · اردو" };
+  function kwView(L) {
+    const KW = window.JW_KW || {}, ls = L.filter((x) => KW[pid(x.id)]).sort((a, b) => lnum(a.id) - lnum(b.id));
+    const body = view("My key words", "The key words from your lessons. Choose your home language to see each word in it too.",
+      `<div class="kw-bar"><input type="search" data-kq placeholder="Search key words" aria-label="Search key words"><label>Language <select data-lang>${Object.keys(LANGS).map((k) => `<option value="${k}">${E(LANGS[k])}</option>`).join("")}</select></label></div><div data-kw></div>`);
+    const sel = body.querySelector("[data-lang]"), q = body.querySelector("[data-kq]"), out = body.querySelector("[data-kw]"); sel.value = lsGet("jw-lang", "");
+    const draw = () => { const t = q.value.trim().toLowerCase(), lg = sel.value, rtl = lg === "ar" || lg === "ur"; let n = 0;
+      out.innerHTML = ls.map((x) => { const ws = KW[pid(x.id)].words.filter((w) => !t || `${w.word} ${w.meaning} ${(w.tr || {})[lg] || ""}`.toLowerCase().includes(t)); n += ws.length; if (!ws.length) return "";
+        return `<section class="kw-l"><h3>${E(x.id)} · ${E(x.title || "")}</h3><dl>${ws.map((w) => `<div class="kw"><dt>${E(w.word)}${lg && w.tr && w.tr[lg] ? ` <span class="kw-tr" lang="${lg}" dir="${rtl ? "rtl" : "ltr"}">${E(w.tr[lg])}</span>` : ""}</dt><dd>${E(w.meaning)}${w.eg ? `<small>For example: ${E(w.eg)}</small>` : ""}</dd></div>`).join("")}</dl></section>`; }).join("") || `<section class="card msg">${t ? "No key words match that." : "No key words yet."}</section>`; };
+    sel.onchange = () => { lsSet("jw-lang", sel.value); draw(); }; q.oninput = draw; draw();
+  }
+  // ---- how am I doing: each learning objective, secure / nearly / not yet ----
+  function howView(L) {
+    const S = myStats(), ls = L.filter((x) => S[x.id]).sort((a, b) => lnum(a.id) - lnum(b.id));
+    const body = view("How am I doing", "For each lesson you've handed in: how secure you are on each learning objective, from your exit ticket and the questions in the lesson.",
+      !hasStats() || !ls.length ? noStats : `<div class="lv-key">${["secure", "nearly", "notyet"].map((k) => `<span class="st ${LV[k][1]}">${LV[k][0]}</span>`).join(" ")}</div>` + ls.map((x) => `<section class="how"><h3>${E(x.id)} · ${E(x.title || "")}</h3><ul>${loLevels(S[x.id].s).map((o) => `<li><span class="st ${LV[o.k][1]}">${LV[o.k][0]}</span><span class="how-t"><b>L.O.${o.n}: ${E(o.head)}</b><small>${E(o.detail)}</small></span>${!me.parent && (o.k === "nearly" || o.k === "notyet") && bankFor(x.id).length ? `<button type="button" class="link" data-prac="${E(x.id)}">Practise this</button>` : ""}</li>`).join("")}</ul></section>`).join(""));
+    body.querySelectorAll("[data-prac]").forEach((b) => (b.onclick = () => { fixView(L); const t = app.querySelector(`[data-prac="${b.dataset.prac}"]`); if (t) t.click(); }));
+  }
+  // ================= unit tests: 15 questions from the lessons released so far, easy to hard, marked when the whole test is handed in =================
+  // The plan every test follows (as far as the released lessons allow):
+  //   5 easy: basic fluency, never stepped.   6 medium: 2–3 stepped, at least 2 worded, at least 1 reasoning.
+  //   4 hard: 1 cross-topic problem, 2 stepped, at least 1 reasoning.   A question type that has steps is stepped in one test and plain in the next.
+  const TEST_N = { easy: 5, medium: 6, hard: 4 }, TEST_MIN = 30;
+  const unitKey = (id) => (String(id).toLowerCase().match(/^(u\d+)/) || [])[1] || "";
+  const testUnits = (L) => { const u = []; L.forEach((x) => { const k = unitKey(x.id); if (!k || !inside(k + "-test")) return; let g = u.find((y) => y.k === k); if (!g) u.push((g = { k, name: x.unit || k.toUpperCase(), ls: [] })); g.ls.push(x); }); return u; };
+  const BANKS = {};
+  async function testBank(k) { if (BANKS[k]) return BANKS[k]; const t = await lessonHTML(k + "-test"), a = t.indexOf('id="bank">'), b = t.lastIndexOf("<\/script>"); if (a < 0 || b < a) throw new Error("bank");
+    return (BANKS[k] = JSON.parse(t.slice(a + 10, b))); }
+  const tKey = (k) => `jw-test:${myKey()}:${k}`, tHist = (k) => `jw-testhist:${myKey()}:${k}`, tVer = (k) => `jw-testver:${myKey()}:${k}`;
+  const yearOf = () => +classYear(me.cls) || 0;
+  const rnd = (n) => Math.floor(Math.random() * n), shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const noCalc = (q) => q.calc || /calculator/i.test(q.q + " " + q.p.map((p) => p.l || "").join(" "));
+  const partsOf = (it) => (it.v === "s" ? it.q.sp : it.q.p);
+  // every question type the student can be given from this unit, with its instances
+  function testPools(bank, ids, calc) {
+    const P = { easy: [], medium: [], hard: [] }, add = (lv, lid, q) => { if (!calc && noCalc(q)) return; const key = lid + "|" + q.s; let t = P[lv].find((x) => x.key === key); if (!t) P[lv].push((t = { key, lid, lv, qs: [], st: !!q.sp, xt: !!q.xt, ao: q.ao, wd: q.wd })); t.qs.push(q); };
+    ids.forEach((lid) => { const B = bank.lessons[lid]; if (B) ["easy", "medium", "hard"].forEach((lv) => (B[lv] || []).forEach((q) => add(lv, lid, q))); });
+    (bank.cross || []).forEach((q) => { if ((q.needs || []).every((n) => ids.includes(n))) add("hard", "X", q); });
+    return P;
+  }
+  function oneTest(P, ids, recent, ver) {
+    const used = new Set(), per = {}, picks = [];
+    const take = (lv, ok) => { const c = P[lv].filter((t) => !used.has(t.key) && ok(t)); if (!c.length) return null;
+      const sc = (t) => (t.lid === "X" ? 0 : (per[t.lid] || 0) * 10) + (recent.has(t.key) ? 6 : 0) + Math.random() * 4, t = c.reduce((a, b) => (sc(b) < sc(a) ? b : a));
+      used.add(t.key); if (t.lid !== "X") per[t.lid] = (per[t.lid] || 0) + 1; const pk = { lid: t.lid, level: lv, key: t.key, t, q: t.qs[rnd(t.qs.length)], v: "" }; picks.push(pk); return pk; };
+    const n = (lv, f) => picks.filter((p) => p.level === lv && f(p.t)).length;
+    for (let i = 0; i < TEST_N.easy; i++) take("easy", (t) => !t.xt);
+    const k = 2 + rnd(2); for (let i = 0; i < k + 2; i++) take("medium", (t) => t.st && (i < k || n("medium", (x) => x.wd) >= 2 || t.wd)); // k to show stepped, up to 2 more shown plain to compare with
+    if (!n("medium", (t) => t.ao === "R")) take("medium", (t) => t.ao === "R");
+    while (n("medium", (t) => t.wd) < 2 && picks.filter((p) => p.level === "medium").length < TEST_N.medium && take("medium", (t) => t.wd && !t.st));
+    while (picks.filter((p) => p.level === "medium").length < TEST_N.medium && take("medium", (t) => !t.st));
+    while (picks.filter((p) => p.level === "medium").length < TEST_N.medium && take("medium", () => true));
+    take("hard", (t) => t.xt);
+    while (n("hard", (t) => t.st) < 3 && take("hard", (t) => t.st && !t.xt));
+    if (!n("hard", (t) => t.ao === "R")) take("hard", (t) => t.ao === "R" && !t.xt);
+    while (picks.filter((p) => p.level === "hard").length < TEST_N.hard && take("hard", (t) => !t.xt));
+    while (picks.filter((p) => p.level === "hard").length > TEST_N.hard) { const i = picks.map((p) => p.level === "hard" && !p.t.xt && p.t.ao !== "R").lastIndexOf(true); if (i < 0) break; used.delete(picks[i].key); picks.splice(i, 1); }
+    // stepped or plain: k of the medium ones and 2 of the hard ones stepped, choosing first the types that were plain last time
+    const choose = (lv, want) => { const st = shuffle(picks.filter((p) => p.level === lv && p.t.st)).sort((a, b) => (ver[a.key] === "p" ? 0 : ver[a.key] ? 2 : 1) - (ver[b.key] === "p" ? 0 : ver[b.key] ? 2 : 1));
+      st.forEach((p, i) => (p.v = i < want ? "s" : "p")); };
+    choose("medium", k); choose("hard", 2);
+    picks.forEach((p) => (p.m = p.q.m || 1));
+    const out = []; ["easy", "medium", "hard"].forEach((lv) => out.push(...picks.filter((p) => p.level === lv).sort((a, b) => (a.t.xt - b.t.xt) || (a.m - b.m)))); // harder later; the cross-topic one last
+    return out;
+  }
+  function planFaults(t) { // how far a test is from the plan
+    const lv = (l) => t.filter((p) => p.level === l), c = (a, f) => a.filter(f).length, m = lv("medium"), h = lv("hard"), ms = c(m, (p) => p.v === "s");
+    return (ms < 2 || ms > 3 ? 1 : 0) + (c(m, (p) => p.q.wd) < 2 ? 1 : 0) + (c(m, (p) => p.q.ao === "R") < 1 ? 1 : 0) + (c(h, (p) => p.v === "s") !== 2 ? 1 : 0) + (c(h, (p) => p.q.ao === "R") < 1 ? 1 : 0) + (c(t, (p) => p.q.xt) !== 1 ? 1 : 0) + (c(t, (p) => p.v === "p") < 2 ? 1 : 0);
+  }
+  function buildTest(bank, ids, calc) {
+    const P = testPools(bank, ids, calc), recent = new Set([].concat(...lsGet(tHist(bank.unit), []).slice(-2))), ver = lsGet(tVer(bank.unit), {}), tot = (t) => t.reduce((a, x) => a + x.m, 0);
+    const lessons = (t) => new Set(t.filter((p) => p.lid !== "X").map((p) => p.lid)).size, all = []; for (let i = 0; i < 200; i++) all.push(oneTest(P, ids, recent, ver));
+    const full = Math.max(...all.map((t) => t.length)), cover = Math.max(...all.map(lessons)), ok0 = all.filter((t) => t.length === full && lessons(t) === cover), best = Math.min(...ok0.map(planFaults)), ok = ok0.filter((t) => planFaults(t) === best);
+    const ts = ok.map(tot).sort((a, b) => a - b), mid = ts[Math.floor(ts.length / 2)], exact = ok.filter((t) => tot(t) === mid), near = exact.length ? exact : ok.filter((t) => Math.abs(tot(t) - mid) <= 1), from = near.length ? near : ok;
+    const t = from[rnd(from.length)]; return t.map((p) => ({ lid: p.lid, level: p.level, key: p.key, v: p.v, m: p.m, q: p.q }));
+  }
+  // ---- marking: every box right or wrong. A right final answer earns every mark of the question, steps or not.
+  // In a stepped question, each right step earns its mark, and the final answer also earns its mark when it follows from the student's own steps (follow-through).
+  // numbers, fractions (3/8, ³⁄₈) and mixed numbers (1 3/8); a % sign or units symbol is ignored
+  const SUPD = "⁰¹²³⁴⁵⁶⁷⁸⁹", SUBD = "₀₁₂₃₄₅₆₇₈₉";
+  const numOf = (v) => { let t = String(v == null ? "" : v).replace(/[⁰-⁹]/g, (c) => SUPD.indexOf(c)).replace(/[₀-₉]/g, (c) => SUBD.indexOf(c)).replace(/[¹²³]/g, (c) => SUPD.indexOf(c)).replace(/[⁄∕÷]/g, "/")
+      .replace(/[−–]/g, "-").replace(/[,£≈~°%]/g, "").replace(/^\s*=/, "").trim();
+    let m = t.match(/^(-?)(\d+)\s+(\d+)\s*\/\s*(\d+)$/); if (m) return +m[4] ? (m[1] ? -1 : 1) * (+m[2] + m[3] / m[4]) : NaN;
+    m = t.match(/^(-?\d+)\s*\/\s*(\d+)$/); if (m) return +m[2] ? m[1] / m[2] : NaN;
+    t = t.replace(/\s/g, ""); return t && /^-?\d*\.?\d+$/.test(t) ? Number(t) : NaN; };
+  const close = (x, y) => Math.abs(x - y) <= Math.max(1e-9, Math.abs(y) * 1e-7);
+  const sameVal = (p, v) => { const x = numOf(v); if (!isFinite(x)) return false; if ((p.alt || []).some((y) => close(x, y))) return true; return close(x, p.v); };
+  const formOK = (p, v) => !p.k || String(v).trim().replace(/[−–]/g, "-").replace(/\s+/g, "").replace(/^(-?)£/, "$1").replace(/,/g, "").replace(/^(-?)0+(?=\d)/, "$1") === String(p.k).replace(/,/g, "");
+  const exOK = (p, v) => { const x = numOf(v); if (!isFinite(x)) return false; if (p.whole && !Number.isInteger(x)) return false;
+    if (p.dp != null && ((String(v).split(".")[1] || "").replace(/\s/g, "").length !== p.dp)) return false;
+    return (p.in || []).some(([a, b]) => x >= a - 1e-9 && x < b - 1e-9) && !(p.out || []).some(([a, b]) => x >= a - 1e-9 && x < b - 1e-9); };
+  // a ratio: "3 : 5", "3:5", "3 to 5"; equivalent ratios are right unless the question needs the simplest form
+  const ratioOK = (p, v) => { const got = String(v).replace(/[−–]/g, "-").split(/\s*(?::|to|∶)\s*/i).map(numOf), w = p.v; if (got.length !== w.length || got.some((x) => !isFinite(x) || x <= 0)) return false;
+    const k = got[0] / w[0]; if (!got.every((x, i) => close(x, w[i] * k))) return false; if (p.form === "exact") return got.every((x, i) => close(x, w[i]));
+    if (p.form === "simplest") { const g = got.reduce((a, b) => { a = Math.round(a); b = Math.round(b); while (b) [a, b] = [b, a % b]; return a; }); return got.every(Number.isInteger) && g === 1; } return true; };
+  function partOK(p, v) { if (v === undefined || v === null || v === "") return false; if (p.t === "ex") return exOK(p, v); if (p.t === "ratio") return ratioOK(p, v); if (p.t !== "num") return v === p.v; return sameVal(p, v) && formOK(p, v); }
+  const FX = {}; const fxOf = (fx) => FX[fx] || (FX[fx] = new Function("s", "return " + fx)); // fx comes from the question bank, never from a student
+  function follows(it, ans) { const sp = it.q.sp, n = sp.length - 1, s = sp.slice(0, n).map((_, i) => numOf((ans || [])[i])), x = numOf((ans || [])[n]);
+    if (!it.q.fx || !isFinite(x) || s.some((y) => !isFinite(y))) return false; try { const y = fxOf(it.q.fx)(s); return isFinite(y) && close(x, y); } catch (e) { return false; } }
+  function markParts(it, ans) { // [marks, which boxes are right, final mark by follow-through]
+    const ps = partsOf(it), ok = ps.map((p, i) => partOK(p, (ans || [])[i])), q = it.q;
+    if (q.sp) { const f = ps.length - 1; if (ok[f]) return [it.m, ok, false]; if (it.v !== "s") return [0, ok, false];
+      const ft = follows(it, ans); return [ok.slice(0, f).filter(Boolean).length + (ft ? 1 : 0), ok, ft]; }
+    if (q.mk === "each") { const w = q.pw || ps.map(() => 1); return [ok.reduce((a, r, i) => a + (r ? w[i] : 0), 0), ok, false]; }
+    if (q.mk === "dep") { const just = ok.filter((_, i) => i !== q.d), all = just.every(Boolean); return [just.filter(Boolean).length + (all && ok[q.d] ? 1 : 0), ok, false]; }
+    return [ok.every(Boolean) ? it.m : 0, ok, false];
+  }
+  const markQ = (it, ans) => markParts(it, ans)[0];
+  const showAns = (p, v) => (v === undefined || v === null || v === "" ? "—" : p.t === "yn" ? (v ? "Yes" : "No") : p.t === "choice" ? (p.o || [])[v] || "—" : String(v));
+  const rightAns = (p) => (p.t === "yn" ? (p.v ? "Yes" : "No") : p.t === "choice" ? (p.o || [])[p.v] : p.t === "ex" ? `for example ${p.eg}` : p.t === "ratio" ? p.v.join(" : ") : p.k || (/fraction/i.test(p.l || "") ? fracText(p.v) : String(+(+p.v).toFixed(6))));
+  // a fraction answer reads better as a fraction: 0.375 → 3/8 (when the denominator is small)
+  function fracText(v) { if (typeof v !== "number" || Number.isInteger(v)) return String(v); for (let d = 2; d <= 60; d++) { const n = Math.round(v * d); if (Math.abs(n / d - v) < 1e-9) return `${n}/${d}`; } return String(+v.toFixed(6)); }
+  const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  // ---- what the stepped and plain questions show, over all of a student's tests in a unit
+  // dg rows: [level, "s" stepped | "p" plain, 1 if fully right, the step first got wrong, question type]
+  function diagGroup(tests) {
+    const done = (tests || []).filter((t) => (t.dg || []).length), all = [].concat(...done.map((t) => t.dg)).filter((d) => d[1] === "s" || d[1] === "p");
+    const S = all.filter((d) => d[1] === "s"), Pl = all.filter((d) => d[1] === "p"), rate = (a) => (a.length ? a.filter((d) => d[2]).length / a.length : 0);
+    const out = { stepped: S.length, plain: Pl.length, sr: rate(S), pr: rate(Pl) };
+    if (done.length < 2 || S.length < 4 || Pl.length < 4) return Object.assign(out, { g: "wait", title: "Not enough tests yet", text: `After ${done.length < 2 ? "another test" : "one more test"} you'll see what to work on.` });
+    const miss = {}; S.forEach((d) => d[3] && (miss[d[3]] = (miss[d[3]] || 0) + 1)); const top = Object.keys(miss).sort((a, b) => miss[b] - miss[a])[0];
+    if (out.sr >= 0.75 && out.pr >= 0.75) return Object.assign(out, { g: "secure", title: "Secure", text: "You get multi-step questions right with or without the steps. You can plan them on your own." });
+    if (out.sr >= 0.6 && out.sr - out.pr >= 0.3) return Object.assign(out, { g: "planning", title: "Work on planning", text: "You get questions right when they're broken into steps, but not when you have to plan the steps yourself. You know the maths: practise planning the steps." });
+    if (top && miss[top] >= 3) return Object.assign(out, { g: "step", title: "One step keeps going wrong", text: `You often go wrong at the same step: ${top}. Look at that step in the lesson again.`, step: top });
+    if (out.sr < 0.5) return Object.assign(out, { g: "content", title: "Go back over the lessons", text: "You're losing marks even when the steps are shown, so go back over the lessons in your marks by lesson." });
+    return Object.assign(out, { g: "mixed", title: "No clear pattern yet", text: "Your marks don't point to one thing to work on yet. Keep going." });
+  }
+  const groupCard = (G, uk) => `<section class="ut-grp g-${G.g}"><b>${E(G.title)}</b><p>${E(G.text)}</p>${G.g !== "wait" ? `<small>Stepped questions fully right: ${Math.round(G.sr * 100)}% · without steps: ${Math.round(G.pr * 100)}%</small>` : ""}${G.g === "planning" ? `<button type="button" class="go" data-plan="${E(uk)}">Practise planning the steps</button>` : ""}</section>`;
+
+  function testsView(L) {
+    const U = testUnits(L), mine = D.tests || [];
+    const body = view("Unit tests", `${TEST_N.easy + TEST_N.medium + TEST_N.hard} questions from the lessons you've had in a unit, easy first and harder at the end; harder questions are worth more marks. Aim to finish in ${TEST_MIN} minutes. Nothing is marked until you hand in the whole test; then you see your marks and how to do any you got wrong. Take it as often as you like: the questions change every time.`,
+      U.length ? U.map((u) => { const t = mine.filter((x) => x.unit === u.k), best = t.length ? Math.max(...t.map((x) => x.score)) : null, last = t[t.length - 1], going = lsGet(tKey(u.k), null), G = diagGroup(t);
+        return `<section class="ut"><div><h3>${E(u.name)}</h3><p>${u.ls.length} lesson${u.ls.length === 1 ? "" : "s"} · ${t.length ? `${t.length} attempt${t.length === 1 ? "" : "s"} · best ${best}/${last.max} · last ${day(last.at)}` : "not tried yet"}${t.length ? ` · <b>${E(G.title)}</b>` : ""}</p></div><span class="ut-btns">${G.g === "planning" ? `<button type="button" class="link" data-plan="${E(u.k)}">Practise planning</button>` : ""}<button type="button" class="open" data-ut="${E(u.k)}">${going ? "Carry on" : t.length ? "Try again" : "Start"}</button></span></section>`; }).join("")
+        : `<section class="card msg">No unit tests yet. They appear here when your teacher has put lessons on your page.</section>`);
+    body.querySelectorAll("[data-ut]").forEach((b) => (b.onclick = () => testStart(L, U.find((u) => u.k === b.dataset.ut))));
+    body.querySelectorAll("[data-plan]").forEach((b) => (b.onclick = () => planView(L, U.find((u) => u.k === b.dataset.plan))));
+  }
+  async function testStart(L, u) {
+    if (me.parent) return;
+    const going = lsGet(tKey(u.k), null); if (going && going.items && going.items.length && going.v === 2) return testRun(L, u, going);
+    const y = yearOf(), choose = y >= 10;
+    const body = view(`${u.name}: unit test`, `${TEST_N.easy + TEST_N.medium + TEST_N.hard} questions · aim for ${TEST_MIN} minutes`,
+      `<section class="card ut-start"><ul><li>Questions get harder as you go. Each one shows how many marks it's worth.</li><li>You won't see whether an answer is right until you hand in the whole test.</li><li>Some questions are broken into steps, each with its own box and mark. A right final answer gets all the marks.</li><li>When a question asks "Is … right?", you need the Yes/No <b>and</b> the number that shows it: the Yes/No mark only counts if your number is right.</li><li>A timer shows how long you've taken. You can keep going after ${TEST_MIN} minutes; your results show the marks you had at ${TEST_MIN} minutes and at the end.</li><li>Write any working on paper or a mini whiteboard${choose ? "" : ". <b>No calculator.</b>"}</li></ul>
+        ${choose ? `<div class="ut-calc" role="radiogroup" aria-label="Calculator"><label><input type="radio" name="calc" value="0" checked> Non-calculator</label><label><input type="radio" name="calc" value="1"> Calculator allowed</label></div>` : ""}
+        <button type="button" class="go" data-begin>Start the test</button><div class="err" data-err role="alert"></div></section>`);
+    body.querySelector("[data-begin]").onclick = async (e) => { const er = body.querySelector("[data-err]"); e.target.disabled = true; er.textContent = "Getting your questions…";
+      try { const bank = await testBank(u.k), calc = choose && body.querySelector('input[name="calc"]:checked').value === "1", ids = u.ls.map((x) => x.id).filter((id) => bank.lessons[id]);
+        if (!ids.length) throw new Error("none"); const items = buildTest(bank, ids, calc);
+        const st = { v: 2, unit: u.k, name: u.name, calc, start: Date.now(), items, ans: items.map(() => []), at: items.map(() => 0), snap: null }; lsSet(tKey(u.k), st); testRun(L, u, st); }
+      catch (x) { e.target.disabled = false; er.textContent = "Couldn't get the questions. Check you're online and try again."; } };
+  }
+  const boxHTML = (p, id) => (p.t === "num" || p.t === "ex" || p.t === "ratio" ? `<input id="${id}" type="text" ${p.t === "ratio" ? "" : 'inputmode="decimal" '}autocomplete="off" placeholder="${p.t === "ratio" ? "e.g. 3 : 5" : "Answer"}">`
+    : p.t === "yn" ? `<span class="ut-pick"><button type="button" data-v="true">Yes</button><button type="button" data-v="false">No</button></span>` : `<span class="ut-pick">${(p.o || []).map((o, k) => `<button type="button" data-v="${k}">${E(o)}</button>`).join("")}</span>`);
+  const partsHTML = (ps, pre) => ps.map((p, j) => `<div class="ut-p${j === ps.length - 1 && ps.length > 1 && ps[0].sk ? " fin" : ""}" data-j="${j}">${p.l ? `<label for="${pre}-${j}">${E(p.l)}</label>` : ""}${boxHTML(p, `${pre}-${j}`)}</div>`).join("");
+  function testRun(L, u, st) {
+    const total = st.items.reduce((a, it) => a + it.m, 0), lim = TEST_MIN * 60;
+    const body = view(`${u.name}: unit test`, `${st.items.length} questions · ${total} marks${st.calc ? " · calculator allowed" : " · no calculator"}`,
+      `<div class="ut-bar" role="timer" aria-live="off"><span data-clock>0:00</span><span class="ut-of">of ${TEST_MIN}:00</span><span class="sp"></span><span data-done>0 of ${st.items.length} answered</span></div>
+      <ol class="ut-qs">${st.items.map((it, i) => `<li class="ut-q ${it.level}" data-i="${i}"><div class="ut-qh"><span class="ut-n">${i + 1}</span><p>${E(it.q.q)}</p><span class="ut-m">[${it.m} mark${it.m > 1 ? "s" : ""}]</span></div>${it.q.svg ? `<div class="ut-svg">${it.q.svg}</div>` : ""}
+        <div class="ut-parts">${partsHTML(partsOf(it), "u" + i)}</div></li>`).join("")}</ol>
+      <div class="ut-end"><button type="button" class="go" data-finish>Hand in and mark</button><span class="err" data-ferr></span></div>`);
+    body.querySelectorAll(".ut-q").forEach((li) => { const i = +li.dataset.i; li.querySelectorAll(".ut-p").forEach((pe) => { const j = +pe.dataset.j, v = (st.ans[i] || [])[j], inp = pe.querySelector("input");
+      if (inp && v !== undefined) inp.value = v; pe.querySelectorAll("[data-v]").forEach((b) => b.setAttribute("aria-pressed", String(v !== undefined && JSON.stringify(v) === b.dataset.v))); }); });
+    const keep = () => lsSet(tKey(u.k), st), count = () => { const n = st.ans.filter((a, i) => { const ps = partsOf(st.items[i]); return a[ps.length - 1] !== undefined && a[ps.length - 1] !== "" && ps.every((_, j) => a[j] !== undefined && a[j] !== ""); }).length;
+      body.querySelector("[data-done]").textContent = `${n} of ${st.items.length} answered`; return n; };
+    const setA = (i, j, v) => { st.ans[i] = st.ans[i] || []; st.ans[i][j] = v; st.at[i] = Date.now(); keep(); count(); };
+    body.querySelectorAll(".ut-p input").forEach((inp) => { const pe = inp.closest(".ut-p"), i = +pe.closest(".ut-q").dataset.i, j = +pe.dataset.j; inp.oninput = () => setA(i, j, inp.value.trim()); });
+    body.querySelectorAll(".ut-pick [data-v]").forEach((b) => { const pe = b.closest(".ut-p"), i = +pe.closest(".ut-q").dataset.i, j = +pe.dataset.j;
+      b.onclick = () => { pe.querySelectorAll("[data-v]").forEach((z) => z.setAttribute("aria-pressed", String(z === b))); setA(i, j, JSON.parse(b.dataset.v)); }; });
+    const clock = body.querySelector("[data-clock]"), bar = body.querySelector(".ut-bar");
+    const tick = () => { if (!app.contains(clock)) return clearInterval(tm); const s = (Date.now() - st.start) / 1000; clock.textContent = mmss(s);
+      if (s >= lim) { bar.classList.add("over"); if (!st.snap) { st.snap = JSON.parse(JSON.stringify(st.ans)); keep(); } } };
+    const tm = setInterval(tick, 1000); tick(); count();
+    body.querySelector("[data-finish]").onclick = () => { const left = st.items.length - count(), er = body.querySelector("[data-ferr]");
+      if (left && !er.dataset.sure) { er.dataset.sure = "1"; er.textContent = `${left} question${left === 1 ? " isn't" : "s aren't"} fully answered. Press again to hand in anyway.`; return; }
+      clearInterval(tm); testFinish(L, u, st); };
+  }
+  async function testFinish(L, u, st) {
+    const end = Date.now(), secs = Math.round((end - st.start) / 1000), lim = TEST_MIN * 60, snap = st.snap || st.ans;
+    const M = st.items.map((it, i) => markParts(it, st.ans[i])), marks = M.map((x) => x[0]), inTime = st.items.reduce((a, it, i) => a + markQ(it, snap[i]), 0), score = marks.reduce((a, b) => a + b, 0), max = st.items.reduce((a, it) => a + it.m, 0);
+    const dg = st.items.map((it, i) => { const ps = partsOf(it), miss = it.v === "s" ? ps.findIndex((p, j) => j < ps.length - 1 && !M[i][1][j]) : -1; return [it.level, it.q.sp ? it.v : "", marks[i] === it.m ? 1 : 0, miss >= 0 ? ps[miss].sk || "" : "", it.key]; });
+    const res = { unit: st.unit, unitName: st.name, score, max, inTime: secs > lim ? inTime : score, secs, calc: !!st.calc, dg,
+      items: st.items.map((it, i) => ({ l: it.lid, s: it.q.s, lv: it.level, v: it.q.sp ? it.v : "", m: it.m, got: marks[i], q: it.q.q, a: partsOf(it).map((p, j) => showAns(p, (st.ans[i] || [])[j])), r: partsOf(it).map(rightAns) })) };
+    lsSet(tHist(st.unit), lsGet(tHist(st.unit), []).concat([st.items.map((it) => it.key)]).slice(-4));
+    const ver = lsGet(tVer(st.unit), {}); st.items.forEach((it) => { if (it.q.sp) ver[it.key] = it.v; }); lsSet(tVer(st.unit), ver); lsSet(tKey(st.unit), null);
+    let sent = true; try { const j = await post(Object.assign({ t: "utest", cls: me.cls, name: me.name, code: me.code }, res)); if (!j || !j.ok) throw new Error(j && j.error); }
+    catch (e) { sent = false; lsSet("jw-testq:" + myKey(), lsGet("jw-testq:" + myKey(), []).concat([res])); } // kept, and sent next time they open their page
+    D.tests = (D.tests || []).concat([{ unit: res.unit, at: end, score, max, inTime: res.inTime, secs, dg }]);
+    const G = diagGroup(D.tests.filter((t) => t.unit === u.k));
+    const by = {}; st.items.forEach((it, i) => { const k = it.lid === "X" ? "X" : it.lid, b = by[k] || (by[k] = { got: 0, max: 0, title: k === "X" ? "Problem solving (more than one topic)" : (L.find((x) => x.id === it.lid) || {}).title || it.lid }); b.got += marks[i]; b.max += it.m; });
+    const pct = Math.round((score / max) * 100), over = secs > lim;
+    const body = view(`${u.name}: your results`, "",
+      `<section class="ut-score"><div><b>${over ? res.inTime : score}<span>/${max}</span></b><small>${over ? `at ${TEST_MIN} minutes` : `in ${mmss(secs)}`}</small></div>${over ? `<div><b>${score}<span>/${max}</span></b><small>at the end (${mmss(secs)})</small></div>` : ""}
+        <p>${over ? (score > res.inTime ? `You got <b>${score - res.inTime} more mark${score - res.inTime === 1 ? "" : "s"}</b> after the ${TEST_MIN} minutes. In a real test those wouldn't count, so practise working a bit faster.` : `You went over ${TEST_MIN} minutes but didn't gain marks after it.`) : `${pct}%. You finished inside ${TEST_MIN} minutes.`}${sent ? "" : " <b>Not sent to your teacher yet</b>: it will send next time you're online."}</p></section>
+      ${groupCard(G, u.k)}
+      <section class="ut-by"><h2>By lesson</h2>${Object.keys(by).sort((a, b) => (a === "X") - (b === "X") || lnum(a) - lnum(b)).map((lid) => { const b = by[lid], k = b.got === b.max ? "done" : b.got >= b.max / 2 ? "going" : "bad";
+        return `<div><span class="st ${k}">${b.got}/${b.max}</span><b>${lid === "X" ? "" : E(lid) + " · "}${E(b.title)}</b>${b.got < b.max && lid !== "X" && inside(lid) ? `<button type="button" class="link" data-open="${E(lid)}">Look at this lesson again</button>` : ""}</div>`; }).join("")}</section>
+      <h2>Every question</h2><ol class="ut-qs done">${st.items.map((it, i) => { const k = marks[i] === it.m ? "ok" : marks[i] ? "part" : "no", ps = partsOf(it), ok = M[i][1], ft = M[i][2];
+        return `<li class="ut-q ${k}"><div class="ut-qh"><span class="ut-n">${i + 1}</span><p>${E(it.q.q)}</p><span class="ut-m">${marks[i]}/${it.m}</span></div>${it.q.svg ? `<div class="ut-svg">${it.q.svg}</div>` : ""}
+          <div class="ut-res">${ps.map((p, j) => { const v = (st.ans[i] || [])[j], fin = j === ps.length - 1;
+            return `<div>${p.l ? `<span class="muted">${E(p.l)}:</span> ` : ""}You put <b>${E(showAns(p, v))}</b>${ok[j] ? ' <span class="okt">✓</span>' : ` · the answer is <b>${E(rightAns(p))}</b>${p.t === "num" && sameVal(p, v) && !formOK(p, v) ? ` (right value, but it must be written ${E(p.k)})` : ""}${fin && ft ? ' <span class="okt">✓ mark for following on from your own working</span>' : ""}`}</div>`; }).join("")}</div>
+          ${it.q.mk === "dep" && k !== "ok" ? `<p class="muted ut-dep">The Yes/No mark only counts when the number that justifies it is right.</p>` : ""}${k !== "ok" ? `<div class="ut-how"><b>How to do it</b>${it.q.h ? `<p>${E(it.q.h)}</p>` : ""}${it.q.w ? `<p>${E(it.q.w)}</p>` : ""}${it.q.a ? `<p>${it.q.p[0] && it.q.p[0].t === "ex" ? "" : "Answer: "}${E(it.q.a)}</p>` : ""}</div>` : ""}</li>`; }).join("")}</ol>
+      <div class="ut-end"><button type="button" class="go" data-again>Try another test</button><button type="button" class="link" data-all>All unit tests</button></div>`);
+    body.querySelectorAll("[data-open]").forEach((b) => (b.onclick = () => openLesson(L.find((x) => x.id === b.dataset.open), "student")));
+    body.querySelectorAll("[data-plan]").forEach((b) => (b.onclick = () => planView(L, u)));
+    body.querySelector("[data-again]").onclick = () => testStart(L, u); body.querySelector("[data-all]").onclick = () => testsView(L);
+  }
+  async function testFlush() { const q = lsGet("jw-testq:" + myKey(), []); if (!q.length || me.parent) return; const left = [];
+    for (const r of q) { try { const j = await post(Object.assign({ t: "utest", cls: me.cls, name: me.name, code: me.code }, r)); if (!j || !j.ok) left.push(r); } catch (e) { left.push(r); } }
+    lsSet("jw-testq:" + myKey(), left); }
+
+  // ---- practise planning: a question with its steps, then the same kind of question with new numbers and no steps
+  async function planView(L, u) {
+    const host = view(`${u.name}: practise planning the steps`, "First a question with its steps shown. Then the same kind of question with new numbers and no steps: use the same steps yourself.", `<div data-pv><p class="wait">Getting your questions…</p></div>`), box = host.querySelector("[data-pv]");
+    let bank; try { bank = await testBank(u.k); } catch (e) { box.innerHTML = `<section class="card msg">Couldn't get the questions. Check you're online and try again.</section>`; return; }
+    const ids = u.ls.map((x) => x.id).filter((id) => bank.lessons[id]), P = testPools(bank, ids, false), types = [...P.medium, ...P.hard].filter((t) => t.st && t.qs.length > 1);
+    if (!types.length) { box.innerHTML = `<section class="card msg">There are no questions with steps in the lessons you've had yet.</section>`; return; }
+    const missed = new Set([].concat(...(D.tests || []).filter((t) => t.unit === u.k).map((t) => (t.dg || []).filter((d) => d[1] === "p" && !d[2]).map((d) => d[4]))));
+    const S = { streak: 0, last: "" };
+    const pickType = () => { const pref = types.filter((t) => missed.has(t.key) && t.key !== S.last), from = pref.length && Math.random() < 0.7 ? pref : types.filter((t) => t.key !== S.last).length ? types.filter((t) => t.key !== S.last) : types; const t = from[rnd(from.length)]; S.last = t.key; return t; };
+    const read = (root, ps) => ps.map((p, j) => { const pe = root.querySelector(`.ut-p[data-j="${j}"]`), inp = pe && pe.querySelector("input"); return inp ? inp.value.trim() : undefined; });
+    const pair = () => {
+      const t = pickType(), A = t.qs[rnd(t.qs.length)], sig = (q) => q.sp.map((p) => p.l.replace(/[£\d.,]+/g, "#")).join("|"), same = t.qs.filter((q) => q.q !== A.q && sig(q) === sig(A)), others = same.length ? same : t.qs.filter((q) => q.q !== A.q), B = others[rnd(others.length)], a = { q: A, v: "s", m: A.m }, b = { q: B, v: "p", m: B.m };
+      box.innerHTML = `<section class="card pv"><h3>With the steps</h3><p class="pv-q">${E(A.q)}</p><div class="ut-parts" data-a>${partsHTML(A.sp, "pa")}</div><div class="ut-end"><button type="button" class="go" data-ca>Check</button></div><div data-ra></div></section><div data-b></div>`;
+      box.querySelector("[data-ca]").onclick = (e) => { const ans = read(box.querySelector("[data-a]"), A.sp), [, ok, ft] = markParts(a, ans); e.target.remove();
+        box.querySelector("[data-ra]").innerHTML = `<div class="ut-res">${A.sp.map((p, j) => `<div><span class="muted">${E(p.l)}:</span> ${ok[j] || (j === A.sp.length - 1 && ft) ? '<span class="okt">✓</span>' : `the answer is <b>${E(rightAns(p))}</b>`}</div>`).join("")}</div>
+          <p class="pv-steps"><b>The steps:</b> ${A.sp.slice(0, -1).map((p) => E(p.l.replace(/\s*\(.*?\)\s*$/, "").replace(/\s*≈\s*$/, ""))).join(" → ")} → ${E(A.sp[A.sp.length - 1].l.replace(/\s*\(.*?\)\s*$/, ""))}</p><button type="button" class="go" data-nb>Now one on your own</button>`;
+        box.querySelector("[data-nb]").onclick = () => plain(A, a, ans, B, b); };
+    };
+    const plain = (A, a, ansA, B, b) => { let tries = 0; const host = box.querySelector("[data-b]"); box.querySelector("[data-nb]").remove();
+      host.innerHTML = `<section class="card pv"><h3>On your own</h3><p class="pv-q">${E(B.q)}</p><div class="ut-parts" data-bb>${partsHTML(B.p, "pb")}</div><div class="ut-end"><button type="button" class="go" data-cb>Check</button></div><div data-rb></div></section>`;
+      host.querySelector("[data-cb]").onclick = (e) => { const ans = read(host.querySelector("[data-bb]"), B.p), right = markQ(b, ans) === b.m, out = host.querySelector("[data-rb]"); tries++;
+        if (right) { S.streak++; e.target.remove();
+          out.innerHTML = S.streak >= 2 ? `<p class="pv-ok"><b>You've got it.</b> Two in a row planned on your own. Your next unit test will show it.</p><div class="ut-end"><button type="button" class="go" data-more>Keep practising</button><button type="button" class="link" data-back>Back to unit tests</button></div>`
+            : `<p class="pv-ok"><b>Right, on your own.</b> One more like that and you've got it.</p><div class="ut-end"><button type="button" class="go" data-more>Next pair</button></div>`;
+        } else if (tries === 1) {
+          out.innerHTML = `<div class="pv-help"><p>Not yet. On the last question you went: ${A.sp.map((p, j) => `${E(p.l.replace(/\s*\(.*?\)\s*$/, ""))} <b>${E(rightAns(A.sp[j]))}</b>`).join(" → ")}.</p><p>Try the same steps here.</p></div>`;
+        } else { S.streak = 0; e.target.remove();
+          out.innerHTML = `<div class="pv-help"><p>The answer is <b>${E(rightAns(B.p[0]))}</b>. The steps were: ${B.sp.map((p) => `${E(p.l.replace(/\s*\(.*?\)\s*$/, ""))} <b>${E(String(p.k || p.v))}</b>`).join(" → ")}.</p></div><div class="ut-end"><button type="button" class="go" data-more>Next pair</button></div>`; }
+        const m = out.querySelector("[data-more]"), bk = out.querySelector("[data-back]"); if (m) m.onclick = pair; if (bk) bk.onclick = () => testsView(L); };
+    };
+    pair();
+  }
+  async function signOut() { const o = app.querySelector("[data-out]"); if (o) { o.disabled = true; o.textContent = "Signing out…"; } if (!me || !me.parent) { hsWrite("s", null); await SIGNIN.out(); } const wasParent = me && me.parent; me = null; D = null; access(wasParent ? "You've signed out." : "You've signed out. Lessons on this device are signed out too.", false, wasParent ? "parent" : "student"); }
+  // ---- a lesson, opened inside this page: it shares the sign-in, so students and staff go straight in ----
+  function idb() { return new Promise((ok) => { try { const r = indexedDB.open("jw-pages", 1); r.onupgradeneeded = () => r.result.createObjectStore("p"); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); } catch (e) { ok(null); } }); }
+  const idbGet = (d, k) => new Promise((ok) => { if (!d) return ok(null); try { const q = d.transaction("p").objectStore("p").get(k); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); } catch (e) { ok(null); } });
+  const idbPut = (d, k, v) => { try { if (d) d.transaction("p", "readwrite").objectStore("p").put(v, k); } catch (e) { /* the page still opens */ } };
+  async function lessonHTML(id, onTry) {
+    await pages; let v = PAGES[id]; const d = await idb(), c = await idbGet(d, id);
+    if (!v) { try { const j = await get({ t: "lessonv", id }); if (j && j.ok) v = PAGES[id] = j.v; } catch (e) { /* use what we have */ } }
+    if (c && c.html && v && c.v === v) return c.html;
+    const ok = (t) => t && t.length > 1000 && t.indexOf("<html") >= 0 && t.indexOf("const BUILD") >= 0;
+    if (GHF[id] && v && GHF[id].indexOf(v) >= 0) { // the quick way: Firebase Hosting
+      try { const t = await within(fetch(GH + GHF[id]).then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); }), 25000); if (ok(t)) { idbPut(d, id, { v, html: t, at: Date.now() }); return t; } throw new Error("incomplete page"); }
+      catch (e) { ghNote(e); }
+    }
+    // a whole class opening a lesson at once can make the script turn some away: try again, a little later each time, at a random moment
+    let t = "";
+    for (let i = 0; i < 4; i++) {
+      if (i) { if (onTry) onTry(i); await new Promise((r) => setTimeout(r, 1500 * i + Math.random() * 2500 * i)); }
+      try { t = await (await fetch(url + "?t=lessonsrc&id=" + encodeURIComponent(id))).text(); } catch (e) { t = ""; }
+      if (ok(t)) break;
+      t = "";
+    }
+    if (!t) { if (c && c.html) return c.html; throw new Error("empty page"); }
+    idbPut(d, id, { v, html: t, at: Date.now() }); return t;
+  }
+  let openNow = null;
+  async function openLesson(x, view) {
+    if (!x) return; const id = pid(x.id);
+    const ov = document.createElement("div"); ov.className = "lesson-ov";
+    ov.innerHTML = `<div class="lesson-bar"><button type="button" data-back>← ${view === "teacher" ? "Back to the staff area" : "Back to my lessons"}</button><b>${E(x.id)} · ${E(x.title || "")}</b><span class="sp"></span><span class="lmsg" data-lm>Opening…</span></div><div class="lesson-host"></div>`;
+    document.body.appendChild(ov); document.body.style.overflow = "hidden";
+    let blob = ""; const close = () => { const f = ov.querySelector("iframe"); if (f) f.remove(); if (blob) setTimeout(() => URL.revokeObjectURL(blob), 2000); ov.remove(); document.body.style.overflow = ""; openNow = null; if (view !== "teacher" && me) reload(); };
+    ov.querySelector("[data-back]").onclick = close; openNow = close;
+    const lm = ov.querySelector("[data-lm]"), host = ov.querySelector(".lesson-host");
+    host.innerHTML = `<div class="lesson-wait"><div class="lw-spin"></div><p data-lw>Opening the lesson…</p></div>`;
+    try {
+      const html = await lessonHTML(id, (i) => { const w = ov.querySelector("[data-lw]"); if (w) w.textContent = `The lesson is busy. Trying again (${i + 1} of 4)…`; }); host.innerHTML = ""; blob = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+      const f = document.createElement("iframe"); f.title = x.title || x.id; f.allow = "fullscreen; clipboard-write"; f.src = blob + (view === "teacher" ? "#teacher" : "#student");
+      ov.querySelector(".lesson-host").appendChild(f); f.onload = () => { const m = ov.querySelector("[data-lm]"); if (m) m.textContent = ""; };
+    } catch (e) { lm.textContent = ""; host.innerHTML = `<div class="lesson-wait"><p><b>The lesson didn't open.</b><br>Lots of people may be opening it at once. Wait a few seconds, then try again.</p><button type="button" class="primary" data-again>Try again</button></div>`;
+      host.querySelector("[data-again]").onclick = () => { close(); openLesson(x, view); }; }
+  }
+  return { start, access, page, get, post, E, when, day, lnum, first, openLesson, hsWrite, darkBtn, pagesReady: () => pages.then(() => PAGES), catalogue: () => CAT, pid, inside, diagGroup };
+})();
