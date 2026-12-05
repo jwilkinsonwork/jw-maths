@@ -274,6 +274,15 @@ o("U8-L5", "m", "1-yellow-0", "each"); o("U8-L5", "m", "1-yellow-1", "each"); o(
 o("U8-L5", "h", "0-red-0", "each"); o("U8-L5", "h", "0-red-1", "one", 2, why="rate per litre, then scale"); o("U8-L5", "h", "0-red-2", "each")
 o("U8-L5", "h", "1-red-0", "drop", why="the same skill as 1-yellow-0"); o("U8-L5", "h", "1-red-1", "one", 2, why="a fraction constant used backwards"); o("U8-L5", "h", "1-red-2", "each")
 
+# U8-L6 Non-integer constants and reciprocals
+o("U8-L6", "*", "x-", "drop", why=DUP)
+o("U8-L6", "e", "0-green-0", "one", 1); o("U8-L6", "e", "0-green-1", "one", 1); o("U8-L6", "e", "0-green-2", "drop", why="the same skill as 0-yellow-1")
+o("U8-L6", "e", "1-green-0", "drop", why="the same skill as 1-green-1"); o("U8-L6", "e", "1-green-1", "one", 1); o("U8-L6", "e", "1-green-2", "drop", why="the same skill as 1-yellow-1")
+o("U8-L6", "m", "0-yellow-0", "each"); o("U8-L6", "m", "0-yellow-1", "each"); o("U8-L6", "m", "0-yellow-2", "one", 1)
+o("U8-L6", "m", "1-yellow-0", "one", 1); o("U8-L6", "m", "1-yellow-1", "each"); o("U8-L6", "m", "1-yellow-2", "drop", why="the same skill as 1-red-0")
+o("U8-L6", "h", "0-red-0", "each"); o("U8-L6", "h", "0-red-1", "each"); o("U8-L6", "h", "0-red-2", "dep", d=1, why="the costs per kg justify the choice")
+o("U8-L6", "h", "1-red-0", "each"); o("U8-L6", "h", "1-red-1", "drop", why="a 4-way choice the number can't justify"); o("U8-L6", "h", "1-red-2", "each")
+
 def ruling(lid, lv, s):
     for r in OVR + R:
         if r[0] == lid and r[1] in ("*", lv[0]) and s.startswith(r[2]): return r
@@ -1147,6 +1156,28 @@ def j_U8L5_best():
     return J("j-U8L5-best", 1, q, yes, "One can (£)", v, f"A: £{_gbp(pa)} a can. B: £{_gbp(pb)} a can. {best} is better value, so {who} is {'right' if yes else 'wrong'}.", "Find the cost of one can in each pack.")
 STEPS2.update({"U8-L5": [(s_U8L5_unit, "medium"), (s_U8L5_frac, "hard")]})
 GENS2.update({"U8-L5": [(j_U8L5_best, "medium")]})
+
+# ---- Unit 8 Lesson 6 ----
+def _d(x): x = round(x, 3); return f"{int(x)}" if float(x).is_integer() else f"{x}"
+def s_U8L6_chain():
+    k1, k2, c1, c2, c3 = rng.choice([(1.2, 1.5, "£", "€", "zloty"), (1.25, 1.2, "£", "€", "francs"), (1.5, 1.2, "£", "€", "lira")]); P = 20 * rng.randint(1, 5)
+    q = f"£1 = €{k1:.2f} and €1 = {k2:.2f} {c3}. How many {c3} is £{P}?"
+    return STP("st-U8L6-chain", 1, q, [("Euros", round(P * k1, 3), "the amount in euros")], (c3.capitalize(), round(P * k1 * k2, 3)), f"{k2}*s[0]",
+        "Change to euros first, then to the next currency.", f"£{P} × {k1} = €{_d(P * k1)}. × {k2} = {_d(P * k1 * k2)} {c3}.")
+def s_U8L6_back():
+    k, rk, step = rng.choice([(1.25, 0.8, 4), (2.5, 0.4, 2), (1.6, 0.625, 5), (0.8, 1.25, 5), (0.4, 2.5, 5)]); x = step * rng.randint(2, 9)
+    q = f"y = {k}x. Find x when y = {_d(k * x)}."
+    return STP("st-U8L6-back", 2, q, [("Reciprocal of " + str(k), rk, "the reciprocal of the constant")], ("x", x), f"{_d(k * x)}*s[0]",
+        "Write the constant as a fraction and flip it. Multiply y by it.", f"1 ÷ {k} = {rk}. {_d(k * x)} × {rk} = {x}.")
+def j_U8L6_k():
+    x, k = rng.choice([(2.5, 4), (1.5, 6), (0.5, 7), (1.25, 4), (4, 1.5), (5, 2.5), (2, 3.5), (8, 1.25)]); y = round(x * k, 3); X = round(x * rng.randint(2, 4), 3); who = rng.choice(NAMES); yes = rng.random() < 0.45
+    claim = k if yes else round(x / y, 3)
+    q = f"y is directly proportional to x. When x = {_d(x)}, y = {_d(y)}. {who} says the constant of proportionality is {_d(claim)}. Is {who} right? Find y when x = {_d(X)}."
+    v = round(X * k, 3)
+    if v in nums_in(q): return None
+    return J("j-U8L6-k", 1, q, yes, "y", v, f"k = y ÷ x = {_d(y)} ÷ {_d(x)} = {_d(k)}. {who} is {'right' if yes else 'wrong'}. {_d(X)} × {_d(k)} = {_d(v)}.", "k = y ÷ x, not x ÷ y.")
+STEPS2.update({"U8-L6": [(s_U8L6_chain, "medium"), (s_U8L6_back, "hard")]})
+GENS2.update({"U8-L6": [(j_U8L6_k, "medium")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():
