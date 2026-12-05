@@ -401,6 +401,15 @@ o("U9-L7", "m", "1-yellow-0", "drop", why="the same skill as 1-green-0"); o("U9-
 o("U9-L7", "h", "0-red-0", "one", 2, why="several new values change the total and the count"); o("U9-L7", "h", "0-red-1", "drop", why="the same skill as 0-green-0"); o("U9-L7", "h", "0-red-2", "one", 2, why="a replacement: same count, new total")
 o("U9-L7", "h", "1-red-0", "one", 2, why="the change in total shared between two values"); o("U9-L7", "h", "1-red-1", "one", 2, why="a group's mean from the combined mean"); o("U9-L7", "h", "1-red-2", "one", 2, why="a changed value from the change in total")
 
+# U9-L8 Means from frequency tables
+o("U9-L8", "*", "x-", "drop", why=DUP)
+o("U9-L8", "e", "0-green-0", "one", 1); o("U9-L8", "e", "0-green-1", "drop", why="the same skill as 0-green-0"); o("U9-L8", "e", "0-green-2", "drop", why="the same skill as 0-green-0")
+o("U9-L8", "e", "1-green-0", "one", 1); o("U9-L8", "e", "1-green-1", "drop", why="the same skill as the stepped mean"); o("U9-L8", "e", "1-green-2", "drop", why=REPL)
+o("U9-L8", "m", "0-yellow-0", "one", 1); o("U9-L8", "m", "0-yellow-1", "one", 1); o("U9-L8", "m", "0-yellow-2", "drop", why="the same skill as 0-green-0")
+o("U9-L8", "m", "1-yellow-0", "drop", why="the same skill as the stepped mean"); o("U9-L8", "m", "1-yellow-1", "drop", why="the same skill as the stepped mean"); o("U9-L8", "m", "1-yellow-2", "drop", why="the same skill as the stepped mean")
+o("U9-L8", "h", "0-red-0", "one", 2, why="a total from a percentage, then a missing frequency"); o("U9-L8", "h", "0-red-1", "one", 2, why="a frequency that is a fraction of a total that includes it"); o("U9-L8", "h", "0-red-2", "drop", why="the same skill as 0-yellow-2")
+o("U9-L8", "h", "1-red-0", "one", 2, why="a missing frequency from the mean"); o("U9-L8", "h", "1-red-1", "one", 2, why="form and solve an equation from the mean"); o("U9-L8", "h", "1-red-2", "drop", why="the same skill as 1-red-1")
+
 def ruling(lid, lv, s):
     for r in OVR + R:
         if r[0] == lid and r[1] in ("*", lv[0]) and s.startswith(r[2]): return r
@@ -1640,6 +1649,29 @@ def j_U9L7_avg():
     return J("j-U9L7-avg", 2, q, yes, "Total", T, f"The total is {a * ma} + {b * mb} = {T}, and {T} ÷ {a + b} = {T / (a + b):g}. {who} is {'right: the groups are the same size' if yes else 'wrong: the groups are different sizes'}.", "Find each group's total.")
 STEPS2.update({"U9-L7": [(s_U9L7_groups, "medium")]})
 GENS2.update({"U9-L7": [(j_U9L7_avg, "medium")]})
+
+# ---- Unit 9 Lesson 8 ----
+def _u9l8_tab():
+    while True:
+        D = [(v, rng.randint(1, 9)) for v in range(4)]; n = sum(f for _, f in D); t = sum(v * f for v, f in D)
+        if (t * 100) % n == 0: return D, n, t
+def s_U9L8_mean():
+    D, n, t = _u9l8_tab(); m = round(t / n, 2)
+    txt = ", ".join(f"{v} goals: {f} matches" for v, f in D)
+    q = f"A frequency table shows {txt}. What is the mean number of goals per match?"
+    return STP("st-U9L8-mean", 2, q, [("Total number of goals", t, "goals × frequency, then add"), ("Total number of matches", n, "add the frequencies")], ("Mean", m), "s[0]/s[1]",
+        "Multiply each value by its frequency, add, then divide by the total frequency.", f"{' + '.join(str(v * f) for v, f in D)} = {t}. {n} matches. {t} ÷ {n} = {m:g}.")
+def j_U9L8_rows():
+    who = rng.choice(NAMES); yes = rng.random() < 0.45
+    D, n, t = _u9l8_tab(); m = round(t / n, 2); wrong = round(t / 4, 2)
+    if wrong == m: return None
+    claim = m if yes else wrong
+    txt = ", ".join(f"{v}: {f}" for v, f in D)
+    q = f"Pets: {txt}. {who} says the mean number of pets is {claim:g}. Is {who} right? How many pets are there altogether?"
+    if t in nums_in(q): return None
+    return J("j-U9L8-rows", 2, q, yes, "Total pets", t, f"There are {t} pets and {n} people, so the mean is {t} ÷ {n} = {m:g}. {who} is {'right' if yes else 'wrong: they divided by the 4 rows'}.", "Multiply each value by its frequency.")
+STEPS2.update({"U9-L8": [(s_U9L8_mean, "medium")]})
+GENS2.update({"U9-L8": [(j_U9L8_rows, "medium")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():
