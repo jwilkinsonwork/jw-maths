@@ -5,36 +5,36 @@ U9-L1,easy,Look at the table. How many of the five types of data are continuous?
 U9-L1,easy,"What type of data does 'Which country were you born in?' give: qualitative, discrete or continuous?",Type,Not used,,a two- or three-option choice that can be guessed
 U9-L1,easy,"Is 'Don't you agree that school starts too early?' leading, ambiguous or restrictive?",Problem,Not used,,a two- or three-option choice that can be guessed
 U9-L1,easy,Look at the answer boxes. Which number is the smallest value in two boxes?,Value,One answer,1,
-U9-L1,easy,"What type of data is 'goals scored'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
 U9-L1,easy,"What type of data is 'temperature'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
-U9-L1,easy,"What type of data is 'favourite colour'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
 U9-L1,easy,"What type of data is 'height'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
 U9-L1,easy,"What type of data is 'number of pets'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
 U9-L1,easy,"What type of data is 'eye colour'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L1,easy,"What type of data is 'favourite colour'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L1,easy,"What type of data is 'goals scored'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
 U9-L1,medium,"Is 'mass of an apple' qualitative, discrete or continuous?",Type,Not used,,a two- or three-option choice that can be guessed
 U9-L1,medium,"Is 'number of texts sent' qualitative, discrete or continuous?",Type,Not used,,a two- or three-option choice that can be guessed
 U9-L1,medium,"A coach records each player's goals scored, sprint time and name. How many of these are quantitative? Which one is continuous?",Quantitative · Continuous,Each answer,2,
 U9-L1,medium,"What type of data does 'How tall are you?' give: qualitative, discrete or continuous?",Type,Not used,,a two- or three-option choice that can be guessed
 U9-L1,medium,"Is 'Do you eat healthily?' leading, ambiguous or restrictive?",Problem,Not used,,a two- or three-option choice that can be guessed
 U9-L1,medium,"The answer boxes for 'How many pets do you have?' are 2–4, 5–7 and 8–10. What is the smallest number of pets with no box?",Pets,Not used,,the same skill as the easy missing-box question
-U9-L1,medium,"What type of data is 'month of birth'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
-U9-L1,medium,"What type of data is 'shoe size'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
-U9-L1,medium,"What type of data is 'arm span'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
-U9-L1,medium,"What type of data is 'time on homework'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
 U9-L1,medium,"What type of data is 'favourite subject'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
-U9-L1,medium,"What type of data is 'type of pet'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
-U9-L1,medium,"What type of data is 'money in a purse'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
-U9-L1,medium,"What type of data is 'pages in a book'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
-U9-L1,medium,"What type of data is 'length of a leaf'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
-U9-L1,medium,"What type of data is 'time to run 100 metres'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
-U9-L1,medium,"What type of data is 'volume of a drink'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
-U9-L1,medium,"What type of data is 'cars in a car park'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
 U9-L1,medium,"What type of data is 'car make'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
-U9-L1,medium,"What type of data is 'number of texts sent'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
 U9-L1,medium,"What type of data is 'favourite food'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L1,medium,"What type of data is 'shoe size'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L1,medium,"What type of data is 'money in a purse'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L1,medium,"What type of data is 'length of a leaf'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L1,medium,"What type of data is 'pages in a book'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L1,medium,"What type of data is 'mass of an apple'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L1,medium,"What type of data is 'volume of a drink'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L1,medium,"What type of data is 'time on homework'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L1,medium,"What type of data is 'number of texts sent'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L1,medium,"What type of data is 'cars in a car park'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L1,medium,"What type of data is 'type of pet'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
 U9-L1,medium,"What type of data is 'hair colour'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
 U9-L1,medium,"What type of data is 'number of siblings'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
-U9-L1,medium,"What type of data is 'mass of an apple'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L1,medium,"What type of data is 'arm span'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L1,medium,"What type of data is 'time to run 100 metres'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L1,medium,"What type of data is 'month of birth'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
 U9-L1,hard,"Is 'money in your pocket' discrete or continuous? How many different amounts are there from £4 to £5, counting both?",Type · Amounts,Is it right? + justify,2,the count of amounts shows why it is discrete
 U9-L1,hard,"Height is recorded to the nearest cm: 152 cm, 153 cm. Is height discrete or continuous?",Type,Not used,,a two- or three-option choice that can be guessed
 U9-L1,hard,"A class records favourite sport, number of goals scored and team name. Which one could you find the mean of?",Mean of,Not used,,a two- or three-option choice that can be guessed
@@ -64,14 +64,14 @@ U9-L2,medium,"Red has a frequency of 9. Blue has 2 more than red. Green has twic
 U9-L2,medium,"Scores: 24, 34, 0, 32, 2, 33, 30, 0. How many go in the group 20–29?",Frequency,One answer,1,
 U9-L2,medium,"Times: 0–9 minutes 12, 10–19 minutes 8, 20–29 minutes 9, 30–39 minutes 7. How many took less than 20 minutes?",People,Not used,,the same skill as 1-green-2
 U9-L2,medium,Data goes from 7 to 37. Groups of width 10 start at 0. How many groups do you need?,Groups,Not used,,the same skill as 1-green-1
-U9-L2,medium,"30 people were asked. The frequencies are 12, 6, 5 and one more. What is the missing frequency?",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L2,medium,"40 people were asked. The frequencies are 9, 8, 11 and one more. What is the missing frequency?",answer,Not used,,a near copy of one of the lesson's own question types
 U9-L2,hard,"20 people were asked. Football 6, rugby 4, swimming 6, and the rest chose tennis. What percentage chose tennis?",Tennis (%),One answer,2,"the missing frequency, then a percentage"
 U9-L2,hard,Sam's tally for blue has 4 gates and 1 single mark. Sam writes the frequency as 41. What should Sam write?,Frequency,Not used,,the same skill as 0-green-0
 U9-L2,hard,"In a class of 28, 6 come by bus and 4 cycle. Twice as many walk as come by car. How many walk?",Walk,One answer,2,share what's left in a ratio
 U9-L2,hard,"Times: 0–9 minutes 7, 10–19 minutes 10, 20–29 minutes 7, 30–39 minutes 1. What percentage took 20 minutes or more?",Percentage,Not used,,replaced by the stepped grouped percentage question
 U9-L2,hard,In the group 10–19 the frequency is 12. Can you tell how many took exactly 17 minutes? What is the most that could have?,Can you tell? · Most,Not used,,yes/no boxes on their own
 U9-L2,hard,Heights go from 142 cm to 184 cm. Groups of width 5 start at 140. How many groups do you need?,Groups,Not used,,the same skill as 1-green-1
-U9-L2,hard,"Grouped data: 0–9: 6, 10–19: 12, 20–29: 7, 30–39: 2. How many values are 20 or more?",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L2,hard,"Grouped data: 0–9: 6, 10–19: 3, 20–29: 4, 30–39: 1. How many values are 20 or more?",answer,Not used,,a near copy of one of the lesson's own question types
 U9-L2,medium,"Mia sorts some scores into the groups 0–9, 10–19, 20–29 and 30–39, and says every value goes in exactly one group. Is Mia right? How many of these values go in 10–19: 28, 21, 18, 33, 38, 16, 26?",Is it right? (Yes/No) · Values,Is it right? + justify,2,new question; 12 of 30 have the answer Yes
 U9-L2,medium,30 people were asked about their pets. The tally for cat has 2 gates and 1 single mark. The tally for dog has 2 gates and 2 single marks. Everyone else chose fish. How many chose fish?,Cat · Dog · Fish,Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
 U9-L2,hard,"Times: 0–9 minutes 2, 10–19 minutes 6, 20–29 minutes 9, 30–39 minutes 3. What percentage took 20 minutes or more?",Total people · 20 minutes or more · Percentage,Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
@@ -81,21 +81,21 @@ U9-L3,easy,Look at the bar chart. How many people took 0–9 minutes?,Frequency,
 U9-L3,easy,A tally chart shows cat 6 and dog 7. On the bar chart the cat bar reaches 7 and the dog bar reaches 7. Which bar is wrong?,Wrong bar,Not used,,a two- or three-option choice that can be guessed
 U9-L3,easy,"A frequency axis is numbered 0, 2, 6, 8, 10, 12. Which number is missing?",Missing,One answer,1,
 U9-L3,easy,"The tally chart says 0–9: 9, 10–19: 2, 20–29: 9, 30–39: 9. Look at the bar chart. Which bar is wrong? By how much?",Wrong bar · By,Each answer,2,
-U9-L3,easy,Look at the bar chart. What is the frequency for 20–29?,answer,Not used,,a near copy of one of the lesson's own question types
+U9-L3,easy,Look at the bar chart. What is the frequency for 0–9?,answer,Not used,,a near copy of one of the lesson's own question types
 U9-L3,medium,"The bars are 0–9: 3, 10–19: 4, 20–29: 13, 30–39: 10. How many values are there altogether? How many more are in 20–29 than in 0–9?",Total · How many more,Each answer,2,
 U9-L3,medium,"50 people were asked. The bars show 0–9: 10, 10–19: 7, 20–29: 5. The bar for 30–39 is missing. How tall should it be?",Height,Not used,,replaced by a version that can be stepped or plain
 U9-L3,medium,"The bars are 0–9: 9, 10–19: 3, 20–29: 2, 30–39: 11. What percentage of the values are less than 20?",Percentage,Not used,,the same skill as Lesson 2's grouped percentage
 U9-L3,medium,"A chart says 50 people were asked. The bars are 8, 10, 4, 6. How many people are missing from the chart?",Missing,Not used,,the same skill as the stepped missing bar
 U9-L3,medium,"The groups on a bar chart are 13–16, 19–22 and 23–26. How many whole-number ages between 13 and 26 have no group?",Ages,One answer,1,
 U9-L3,medium,The axis goes up in 4s. Zoe reads a bar that ends halfway between 16 and 20 as 16.5. What should it be?,Frequency,Not used,,the same skill as 0-green-2
-U9-L3,medium,"33 people were asked. The bars for 0–9, 10–19 and 20–29 are 11, 8 and 6. How tall is the bar for 30–39?",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L3,medium,"23 people were asked. The bars for 0–9, 10–19 and 20–29 are 7, 2 and 9. How tall is the bar for 30–39?",answer,Not used,,a near copy of one of the lesson's own question types
 U9-L3,hard,"The frequency axis goes 0, 10, 20, 30, … A bar ends 5/10 of the way from 30 to 40. What is its frequency?",Frequency,One answer,2,read a scale part of the way between gridlines
 U9-L3,hard,"The bars for 0–9, 10–19 and 20–29 are 6, x and 2x. The total is 15. Find x.",x,One answer,2,form and solve an equation from bar heights
 U9-L3,hard,The 10–19 bar is twice the 0–9 bar. The 20–29 bar is 3 less than the 10–19 bar. The total is 17. How tall is the 0–9 bar?,0–9 bar,One answer,2,three related bars from a total
 U9-L3,hard,"Sam's bars are 8, 9, 5, 5, but his tally chart total is 24. Exactly one bar is 3 too tall. The tally says 20–29 is 5 and 30–39 is 2. Which group's bar is wrong? What is the correct height?",Wrong bar · Correct height,Each answer,2,
 U9-L3,hard,"Ella groups ages as 0–5, 5–10 and 10–15, and draws bars of 4, 8 and 7. 2 people were aged exactly 5 or 10 and counted twice. How many people were really asked?",People,One answer,2,overlapping groups count people twice
 U9-L3,hard,"Ben's frequency axis is numbered 0, 1, 2, 3, 5, 6, 7, 8: he skipped 4. The bar for blue reaches the line labelled 5. What is the real frequency?",Frequency,One answer,2,a skipped number shifts the scale
-U9-L3,hard,"The bars are 0–9: 8, 10–19: 10, 20–29: 10, 30–39: 2. What percentage of the values are 20 or more?",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L3,hard,"The bars are 0–9: 3, 10–19: 5, 20–29: 12, 30–39: 12. What percentage of the values are 20 or more?",answer,Not used,,a near copy of one of the lesson's own question types
 U9-L3,medium,"The tally chart says 0–9: 6, 10–19: 7, 20–29: 9, 30–39: 11. The bars are 6, 7, 9, 11. Mia says the bar chart matches the tally chart. Is Mia right? What total does the bar chart show?",Is it right? (Yes/No) · Total shown,Is it right? + justify,2,new question; 15 of 30 have the answer Yes
 U9-L3,medium,"35 people took a test. The bars for 0–9, 10–19 and 20–29 are 9, 14 and 7. How tall should the bar for 30–39 be?",Three bars together · 30–39 bar,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
 U9-L4,easy,A pie chart shows 32 people. A quarter chose tennis. How many chose tennis?,People,Not used,,the same skill as 0-green-2
@@ -104,21 +104,48 @@ U9-L4,easy,Look at the pie chart. 12 people were asked. How many chose Blue?,Peo
 U9-L4,easy,"The bars are 8, 10, 7. What percentage of a pie chart would the 10 take?",Percentage,One answer,1,
 U9-L4,easy,You want to show what share of a class walks to school. Which is better: a bar chart or a pie chart?,Chart,Not used,,a two- or three-option choice that can be guessed
 U9-L4,easy,Look at the bar chart. What percentage of a pie chart would Bus take?,Percentage,Not used,,the same skill as 1-green-0
-U9-L4,easy,A pie chart shows 16 people. A sector is 1/4 of the pie. How many people does it stand for?,answer,Not used,,a near copy of one of the lesson's own question types
+U9-L4,easy,A pie chart shows 35 people. A sector is 1/5 of the pie. How many people does it stand for?,answer,Not used,,a near copy of one of the lesson's own question types
 U9-L4,medium,The cats sector is 1/4 of a pie chart and stands for 4 people. How many people were asked altogether?,Total,One answer,1,
 U9-L4,medium,A pie chart shows 100 people. Football is 1/4 and netball is 1/5. How many more chose football than netball?,How many more,Not used,,the same skill as the stepped comparison
 U9-L4,medium,A pie chart shows 20 people. Swimming is 40%. How many chose swimming?,People,One answer,1,
 U9-L4,medium,"A pie chart shows 50 people: 1/2 walk, 1/5 take the bus and the rest come by car. How tall should the car bar be?",Car bar,Not used,,the same skill as 0-red-1
 U9-L4,medium,"The bars are 7, 2, 12, 4. What percentage of a pie chart would the 12 take?",Percentage,Not used,,the same skill as 1-green-0
 U9-L4,medium,Pie chart A: 1/10 of 80 people chose rugby. Bar chart B: the rugby bar is 4. Which shows more people choosing rugby? By how many?,More · By,Each answer,2,
-U9-L4,medium,A 1/8 sector of a pie chart stands for 4 people. How many people were asked altogether?,answer,Not used,,a near copy of one of the lesson's own question types
+U9-L4,medium,A 1/4 sector of a pie chart stands for 7 people. How many people were asked altogether?,answer,Not used,,a near copy of one of the lesson's own question types
 U9-L4,hard,Pie A shows 24 people and red is 1/3. Pie B shows 65 people and red is 1/5. How many more chose red in B than in A?,How many more,Not used,,replaced by a version that can be stepped or plain
 U9-L4,hard,"A pie chart shows 20 people. Cats are 1/2, dogs are 1/5 and the rest are fish. How many chose fish?",Fish,One answer,2,"two sectors, then the rest"
 U9-L4,hard,The blue sector of a pie chart is 3/8 and stands for 15 people. How many people does a 1/4 sector stand for?,People,One answer,2,"from a non-unit fraction to the total, then another sector"
 U9-L4,hard,"A bar chart has bars 8, x and 19. On a pie chart, the 8 would be 1/5 of the pie. Find x.",x,One answer,2,"a total from a fraction, then a missing bar"
 U9-L4,hard,"In a pie chart, red is 1/2 and blue is 1/4. The red bar on the matching bar chart is 16. How tall is the blue bar?",Blue bar,One answer,2,compare two sectors to scale a bar
 U9-L4,hard,Class A has 30 students and 20% walk. Class B has 24 students and 1/2 walk. How many more walkers are in Class B than Class A?,How many more,Not used,,the same skill as the stepped comparison
-U9-L4,hard,Pie A: 1/2 of 14 people chose red. Pie B: 1/8 of 40 people chose red. What is the difference between the numbers who chose red?,answer,Not used,,a near copy of one of the lesson's own question types
+U9-L4,hard,Pie A: 1/4 of 16 people chose red. Pie B: 1/8 of 48 people chose red. What is the difference between the numbers who chose red?,answer,Not used,,a near copy of one of the lesson's own question types
 U9-L4,medium,"In Class X, 1/2 of the 20 students chose tennis. In Class Y, 1/4 of the 48 students chose tennis. Mia says: 'A bigger fraction of Class X chose tennis, so more Class X students chose tennis.' Is Mia right? How many Class X students chose tennis?",Is it right? (Yes/No) · Class X tennis,Is it right? + justify,2,new question; 17 of 30 have the answer Yes
 U9-L4,medium,Class A has 10 students and 1/2 of them chose football. Class B has 40 students and 1/5 of them chose football. How many more students chose football in Class B than in Class A?,Class A football · Class B football · How many more,Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
-Cross-topic,hard,120 people answer 'How many pets do you have?'. 25% have no pets and 3/8 have one pet. How many people have two or more pets?,No pets · One pet · Two or more,Stepped or plain,3,new cross-topic question; appears once the lessons U9-L1 are released
+U9-L5,easy,"Find the mean of 8, 5, 2.",Mean,Not used,,the same skill as 0-green-2
+U9-L5,easy,"Find the mean of 3, 3, 9, 5.",Mean,Not used,,the same skill as 0-green-2
+U9-L5,easy,"Look at the 5 towers. If you level them out, how tall is each tower?",Height,One answer,1,
+U9-L5,easy,The mean of 6 numbers is 6. What is their total?,Total,One answer,1,
+U9-L5,easy,The mean of three numbers is 6. Two of them are 7 and 1. What is the third?,Third,Not used,,replaced by a version that can be stepped or plain
+U9-L5,easy,Look at the towers. Their mean height is 3. How tall is the missing tower?,Height,Not used,,the same skill as the stepped missing value
+U9-L5,easy,"Find the mean of 9, 11, 7, 16, 17.",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L5,easy,"Find the mean of 12, 16, 8.",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L5,easy,"Find the mean of 14, 7, 4, 3.",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L5,medium,"3 friends pay £7, £7, £4 for a meal. If they split the bill equally, how much would each pay?",Each pays (£),One answer,1,
+U9-L5,medium,"A player scores 0, 3, 4, 7, 2, 8 goals in 6 matches. What is the mean number of goals?",Mean,One answer,1,
+U9-L5,medium,"Find the mean of 12, 20, 39, 26, 18.",Mean,Not used,,the same skill as 0-green-2
+U9-L5,medium,"Ravi's mean score over 4 tests is 15. Three scores are 23, 5, 22. What was the fourth?",Fourth,Not used,,the same skill as the stepped missing value
+U9-L5,medium,"The mean height of 5 sunflowers is 180 cm. Four are 185, 191, 180, 165 cm. How tall is the fifth?",Height (cm),Not used,,the same skill as the stepped missing value
+U9-L5,medium,The mean of 6 numbers is 12. 5 of them are 4. What is the last one?,Last,Not used,,the same skill as the stepped missing value
+U9-L5,medium,"The mean of 14, 11 and one more number is 9. Find the missing number.",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L5,medium,"The mean of 2, 12, 4 and one more number is 6. Find the missing number.",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L5,medium,"The mean of 5, 10, 3, 19 and one more number is 8. Find the missing number.",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L5,hard,"Ali has towers of 6, 5, 8, 9 cubes. He levels them out. How many cubes must move off the 9 tower?",Cubes,One answer,2,"find the level, then the cubes to move"
+U9-L5,hard,4 bags each hold 6 sweets and 2 bags each hold 9 sweets. The sweets are shared equally between the 6 bags. How many are in each bag?,Each bag,One answer,2,"a total from two groups, then share"
+U9-L5,hard,The mean of three numbers is 5. Each number is doubled. What is the new mean?,Mean,One answer,2,reason about every value changing
+U9-L5,hard,"The mean of 13, 11, x and x is 8. Find x.",x,One answer,2,"the total, then share between equal unknowns"
+U9-L5,hard,"The mean of 5, 12, x and 2x is 11. Find x.",x,Not used,,the same skill as 1-red-0
+U9-L5,hard,The mean of 5 numbers is 10. 4 of them have a mean of 7. What is the last number?,Last,One answer,2,two totals from two means
+U9-L5,hard,The mean of 5 numbers is 12. 4 of them have a mean of 8. What is the last number?,answer,Not used,,a near copy of one of the lesson's own question types
+U9-L5,medium,"A player scores 7, 7, 5, 1, 0 goals in 5 matches. Kai says the mean is 5 goals. Is Kai right? What is the total number of goals?",Is it right? (Yes/No) · Total goals,Is it right? + justify,2,new question; 15 of 30 have the answer Yes
+U9-L5,medium,"Leo's mean score over 4 tests is 12. The first 3 scores are 15, 12, 6. What was the last score?",Total of all the scores · Total of the scores you know · Last score,Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+Cross-topic,hard,40 people answer 'How many pets do you have?'. 10% have no pets and 1/2 have one pet. How many people have two or more pets?,No pets · One pet · Two or more,Stepped or plain,3,new cross-topic question; appears once the lessons U9-L1 are released

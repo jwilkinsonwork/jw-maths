@@ -374,6 +374,15 @@ o("U9-L4", "m", "1-yellow-0", "drop", why="the same skill as 0-red-1"); o("U9-L4
 o("U9-L4", "h", "0-red-0", "drop", why=REPL); o("U9-L4", "h", "0-red-1", "one", 2, why="two sectors, then the rest"); o("U9-L4", "h", "0-red-2", "one", 2, why="from a non-unit fraction to the total, then another sector")
 o("U9-L4", "h", "1-red-0", "one", 2, why="a total from a fraction, then a missing bar"); o("U9-L4", "h", "1-red-1", "one", 2, why="compare two sectors to scale a bar"); o("U9-L4", "h", "1-red-2", "drop", why="the same skill as the stepped comparison")
 
+# U9-L5 The mean
+o("U9-L5", "*", "x-", "drop", why=DUP)
+o("U9-L5", "e", "0-green-0", "drop", why="the same skill as 0-green-2"); o("U9-L5", "e", "0-green-1", "drop", why="the same skill as 0-green-2"); o("U9-L5", "e", "0-green-2", "one", 1)
+o("U9-L5", "e", "1-green-0", "one", 1); o("U9-L5", "e", "1-green-1", "drop", why=REPL); o("U9-L5", "e", "1-green-2", "drop", why="the same skill as the stepped missing value")
+o("U9-L5", "m", "0-yellow-0", "one", 1); o("U9-L5", "m", "0-yellow-1", "one", 1); o("U9-L5", "m", "0-yellow-2", "drop", why="the same skill as 0-green-2")
+o("U9-L5", "m", "1-yellow-0", "drop", why="the same skill as the stepped missing value"); o("U9-L5", "m", "1-yellow-1", "drop", why="the same skill as the stepped missing value"); o("U9-L5", "m", "1-yellow-2", "drop", why="the same skill as the stepped missing value")
+o("U9-L5", "h", "0-red-0", "one", 2, why="find the level, then the cubes to move"); o("U9-L5", "h", "0-red-1", "one", 2, why="a total from two groups, then share"); o("U9-L5", "h", "0-red-2", "one", 2, why="reason about every value changing")
+o("U9-L5", "h", "1-red-0", "one", 2, why="the total, then share between equal unknowns"); o("U9-L5", "h", "1-red-1", "drop", why="the same skill as 1-red-0"); o("U9-L5", "h", "1-red-2", "one", 2, why="two totals from two means")
+
 def ruling(lid, lv, s):
     for r in OVR + R:
         if r[0] == lid and r[1] in ("*", lv[0]) and s.startswith(r[2]): return r
@@ -1551,6 +1560,28 @@ def j_U9L4_bigger():
     return J("j-U9L4-bigger", 1, q, yes, "Class X tennis", X, f"Class X: {X}. Class Y: {Y}. {who} is {'right' if yes else 'wrong'}: compare the numbers, not the fractions.", "Find how many in each class.")
 STEPS2.update({"U9-L4": [(s_U9L4_compare, "medium")]})
 GENS2.update({"U9-L4": [(j_U9L4_bigger, "medium")]})
+
+# ---- Unit 9 Lesson 5 ----
+def s_U9L5_missing():
+    n = rng.randint(4, 5); m = rng.randint(8, 16)
+    while True:
+        K = [rng.randint(m - 6, m + 7) for _ in range(n - 1)]; x = n * m - sum(K)
+        if 1 <= x <= 30 and x != m: break
+    who = rng.choice(NAMES)
+    q = f"{who}'s mean score over {n} tests is {m}. The first {n - 1} scores are {', '.join(map(str, K))}. What was the last score?"
+    return STP("st-U9L5-missing", 2, q, [("Total of all the scores", n * m, f"{m} × {n}"), ("Total of the scores you know", sum(K), "add them")], ("Last score", x), "s[0]-s[1]",
+        "Mean × how many gives the total.", f"{m} × {n} = {n * m}. {' + '.join(map(str, K))} = {sum(K)}. {n * m} − {sum(K)} = {x}.")
+def j_U9L5_zero():
+    who = rng.choice(NAMES); n = rng.randint(4, 5)
+    while True:
+        V = [rng.randint(1, 9) for _ in range(n - 1)] + [0]; rng.shuffle(V); t = sum(V)
+        if t % n == 0 and t % (n - 1) == 0 and t // n != t // (n - 1): break
+    yes = rng.random() < 0.45; claim = t // n if yes else t // (n - 1)
+    q = f"A player scores {', '.join(map(str, V))} goals in {n} matches. {who} says the mean is {claim} goals. Is {who} right? What is the total number of goals?"
+    if t in nums_in(q): return None
+    return J("j-U9L5-zero", 1, q, yes, "Total goals", t, f"The total is {t}. There are {n} matches, the 0 included, so the mean is {t} ÷ {n} = {t // n}. {who} is {'right' if yes else 'wrong'}.", "Count every match, including the 0.")
+STEPS2.update({"U9-L5": [(s_U9L5_missing, "medium")]})
+GENS2.update({"U9-L5": [(j_U9L5_zero, "medium")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():

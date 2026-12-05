@@ -12,12 +12,13 @@ Do Now pointers (Y=prev, W=4 back, M=16 back, Yr=Y7 continuing after Y7 U9 L4):
  L7: U9 L6 / U9 L3 / U8 L3 / Y7 U10 L3 Finding midpoints;  L8: U9 L7 / U9 L4 / U8 L4 / Y7 U10 L4 Solving geometric problems
  L9: U9 L8 / U9 L5 / U8 L5 / Y7 U10 L5 Forming shapes from midpoints;  L10: U9 L9 / U9 L6 / U8 L6 / Y7 U10 L6 Forming shapes from diagonals
  L11: U9 L10 / U9 L7 / U8 L7 / Y7 U10 L7 Equations of lines;  L12: U9 L11 / U9 L8 / U8 L8 / Y7 U10 L8 Exploring horizontal and vertical lines
-Live Drive ids: manifest 1BcoYeyEtSSryXxEc5VBY5FsRmO8lIATj, home 1KVKSEmZ7CnZJtHT-ZzZO9Nn3am2ylsxC, u9-test 1KPDZWjDNIYP6yqeg0eKYtsZFgtPaujA1, u8-test 1lwdmPoPm7Ubv53RrcGJhvJz6T2wB89T7 (U8 lesson ids in u8lib/STATE.md)
- u9-l1 1ecKu3L6qOF34m4BBGpTMRfcFni_TBtCL, u9-l2 19ZoAiMtqoRUJW4CVxSXPNd4sdOVBTqFI, u9-l3 13R0M9turiOg9Mkm9KtWRpoJCMrtgOVyo, u9-l4 1M6hQYAq4qUNRnTd4VveZtgE2tCeMZxkf
-Done: L1–L4.
+Live Drive ids: manifest 1L6hI4NvjKSms3eWhtqip1db-jSbzdFHh, home 12_4UVN21wg8vlAlKiYZL0fHSju1A8giO, u9-test 1MGnwSTGuGL6d1IlOOuaRPSJMQAz2fVJS, u8-test 1lwdmPoPm7Ubv53RrcGJhvJz6T2wB89T7 (U8 lesson ids in u8lib/STATE.md)
+ u9-l1 1ecKu3L6qOF34m4BBGpTMRfcFni_TBtCL, u9-l2 19ZoAiMtqoRUJW4CVxSXPNd4sdOVBTqFI, u9-l3 13R0M9turiOg9Mkm9KtWRpoJCMrtgOVyo, u9-l4 1M6hQYAq4qUNRnTd4VveZtgE2tCeMZxkf, u9-l5 1aTps7ohlydIPQuqRcGVhBBL7VtDR-ldZ
+Done: L1–L5.
 Test notes: choice-only items are dropped (CHO); U9-L1 test types come mostly from e_/m_/s_/j_ generators in test_rules.py; cross-topic x_U9_survey (needs U9-L1, in CROSS). sim9.js = sim8 on out_u9-test.
 make_tests svgOf now includes bc/pie/tally/cards/tbl. simcheck allows 0 answers for u9.
 L1: tbl() table diagram (one font per table, wide= aspect); CSS in u9.common.js sizes tables/charts on I do slides. Marking script tu9s1.py.
 L2: tally() draws tally marks from numbers in column 1 ("?"/"–" as text). Marking script tu9s2.py. Sim L1-2: 27 marks, no broken rules.
 L3: bc() bar charts (gap=False for grouped, hide/"?" for a missing bar, colors per bar). Marking script tu9s3.py. Sim L1-3: 28 marks, none broken.
 L4: pies() side-by-side pie charts (u9.common.js PIES, common.py pies). Bars coloured to match pie sectors: colors=[None]*4. NOTE: any change to u9.common.js changes EVERY u9 page hash: re-upload all changed u9 files. Lesson-level const names must not clash with globals (TR, FR were taken). Marking tu9s4.py. Sim L1-4: 29 marks, none broken.
+L5: towers = bc(..., cubes=True, line={y, t:'mean'}, hide=[i]); TW() helper in lesson.js. BUILDUP keyed 1 (Part 2). Marking tu9s5.py. Sim L1-5: 30 marks, none broken.
