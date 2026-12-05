@@ -8,8 +8,8 @@ function mountExplorer(host) {
   const v = { s: 0, r1: 10, t1: 4, r2: 5, t2: 3, r3: 0, t3: 2 };
   const ctl = [["s", "Start (litres)", "accent5", 0, 50, 5], ["r1", "Section 1: litres/min", "accent1", 0, 20, 1], ["t1", "minutes", "accent1", 0, 6, 1], ["r2", "Section 2: litres/min", "accent3", 0, 20, 1], ["t2", "minutes", "accent3", 0, 6, 1], ["r3", "Section 3: litres/min", "accent4", 0, 20, 1], ["t3", "minutes", "accent4", 0, 6, 1]];
   host.innerHTML = `<div class="u6x"><div class="u6x-top">${ctl.map(([id, n, c]) => `<div class="u6x-ctl"><b style="color:${COL[c]};min-width:auto">${n}</b><button type="button" data-d="${id}:-1" aria-label="less">−</button><span data-n="${id}"></span><button type="button" data-d="${id}:1" aria-label="more">+</button></div>`).join("")}</div>
-    <div class="u6x-pic" style="grid-template-columns:1fr"><div data-g style="width:min(100%,380px);margin:auto"></div></div>
-    <div class="u6x-read"><div class="u6pp"><b>At the end</b><span data-e></span></div><div class="u6pw"><b>Fastest section</b><span data-f></span></div><div class="u6pp"><b>Average rate</b><span data-a></span></div><div class="u6pw"><b>Corners</b><span data-c style="font-size:16px"></span></div></div>
+    <div class="u7x-side"><div class="u6x-pic" style="grid-template-columns:1fr"><div data-g style="width:min(100%,360px);margin:auto"></div></div>
+    <div class="u6x-read"><div class="u6pp"><b>At the end</b><span data-e></span></div><div class="u6pw"><b>Fastest section</b><span data-f></span></div><div class="u6pp"><b>Average rate</b><span data-a></span></div><div class="u6pw"><b>Corners</b><span data-c style="font-size:16px"></span></div></div></div>
     <div class="u6x-why" data-why></div></div>`;
   const q = (s) => host.querySelector(s);
   function draw() {

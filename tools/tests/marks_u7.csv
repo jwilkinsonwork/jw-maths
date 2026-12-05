@@ -5,24 +5,24 @@ U7-L1,easy,The graph shows cost = £7 plus £2 per hour. Use the graph to find t
 U7-L1,easy,"The line goes through (0, 9) and (4, 25). What is its starting value? (Where does it meet the y-axis?)",Starting value,One answer,1,
 U7-L1,easy,"The line goes through (0, 5) and (4, 17). How much does it go up for every 1 across?",Up for every 1 across,One answer,1,
 U7-L1,easy,Use the graph. What is the value of y when x = 8?,y,Not used,,the same skill as reading the cost graph (0-green-2)
-U7-L1,easy,"A taxi charges £9 plus £6 per mile. What does a 5-mile journey cost, in £?",answer,One answer,1,
-U7-L1,easy,"A taxi charges £5 plus £5 per mile. What does an 8-mile journey cost, in £?",answer,One answer,1,
+U7-L1,easy,"A taxi charges £5 plus £9 per mile. What does a 3-mile journey cost, in £?",answer,One answer,1,
+U7-L1,easy,"A taxi charges £4 plus £9 per mile. What does an 8-mile journey cost, in £?",answer,One answer,1,
 U7-L1,medium,A plumber charges a £15 call-out fee plus £25 per hour. What is the cost of a 6-hour job?,Cost (£),Not used,,the same skill as the taxi cost question
 U7-L1,medium,"An empty pool is filled at 80 litres per minute. Which point is on its graph of water (litres) against time (minutes): (7, 80), (560, 7), (7, 560)?",On the graph,Not used,,a two- or three-option choice that can be guessed
 U7-L1,medium,"A bike hire graph goes through (0, 15) and (5, 50). Find the fixed charge and the cost per hour.",Fixed charge (£) · £ per hour,Each answer,2,
 U7-L1,medium,Bike hire costs £18 plus £7 per hour. How many hours can you hire for £88?,Hours,Not used,,replaced by a version that can be stepped or plain
 U7-L1,medium,Plan A costs £15 plus £4 per hour. Plan B costs £25 plus £2 per hour. Which plan is cheaper for 7 hours?,Cheaper,Not used,,a two- or three-option choice that can be guessed
-U7-L1,medium,"Cost = £25 plus £5 per hour. Read the graph: what does 8 hours cost, in £?",answer,Not used,,a near copy of one of the lesson's own question types
-U7-L1,medium,Hire costs £10 plus £3 per hour. How many hours do you get for £19?,answer,Not used,,a near copy of one of the lesson's own question types
-U7-L1,medium,"A line goes through (0, 25) and (5, 50). What is its gradient?",answer,Not used,,a near copy of one of the lesson's own question types
+U7-L1,medium,"Cost = £5 plus £2 per hour. Read the graph: what does 7 hours cost, in £?",answer,Not used,,a near copy of one of the lesson's own question types
+U7-L1,medium,"A line goes through (0, 40) and (2, 52). What is its gradient?",answer,Not used,,a near copy of one of the lesson's own question types
+U7-L1,medium,Hire costs £35 plus £9 per hour. How many hours do you get for £62?,answer,Not used,,a near copy of one of the lesson's own question types
 U7-L1,hard,A hire company charges £30 plus £8 per day. Sam paid £78. How many days did he hire for?,Days,Not used,,the same skill as hours for a budget
 U7-L1,hard,"A graph of cost against hours goes through (0, 25) and (4, 41). What is the fixed charge, and what is the rate per hour?",Fixed charge (£) · Rate (£ per hour),Not used,,the same skill as the fixed charge and rate from a graph
 U7-L1,hard,Plan A costs £5 plus £7 per hour. Plan B costs £25 plus £3 per hour. After how many hours do they cost the same?,Hours,One answer,2,two rules made equal
 U7-L1,hard,Plan A costs £5 plus £8 per hour. Plan B costs £20 plus £7 per hour. After how many hours do they cost the same?,Hours,Not used,,the same skill as 0-red-2
 U7-L1,hard,Phone deal X costs £9 a month plus 4p a minute. Deal Y costs 14p a minute with no monthly charge. How many minutes a month make them cost the same?,Minutes,One answer,2,"pounds and pence, then two rules made equal"
 U7-L1,hard,Candle A is 27 cm tall and burns 3 cm per hour. Candle B is 11 cm tall and burns 1 cm per hour. After how many hours are they the same height?,Hours,One answer,2,"two rules that go down, made equal"
-U7-L1,hard,"Plan A: £5 plus £3 per hour. Plan B: £35 plus £2 per hour. When they cost the same, what is the cost, in £?",answer,Not used,,a near copy of one of the lesson's own question types
-U7-L1,hard,Plan A: £10 plus £3 per hour. Plan B: £40 plus £1 per hour. After how many hours do they cost the same?,answer,Not used,,a near copy of one of the lesson's own question types
+U7-L1,hard,"Plan A: £10 plus £8 per hour. Plan B: £25 plus £5 per hour. When they cost the same, what is the cost, in £?",answer,Not used,,a near copy of one of the lesson's own question types
+U7-L1,hard,Plan A: £5 plus £8 per hour. Plan B: £35 plus £2 per hour. After how many hours do they cost the same?,answer,Not used,,a near copy of one of the lesson's own question types
 U7-L1,medium,Plan A costs £5 plus £7 per hour. Plan B costs £25 plus £3 per hour. Ruby says Plan A is cheaper for 2 hours. Is Ruby right? Give the cost of Plan A for 2 hours.,Is it right? (Yes/No) · Plan A (£),Is it right? + justify,2,new question; 15 of 30 have the answer Yes
 U7-L1,medium,"A graph of the cost of hiring a boat goes through (0, 30) and (5, 50), where x is hours and y is £. Ruby says it costs more than £6 per hour. Is Ruby right? Give the cost per hour.",Is it right? (Yes/No) · Cost per hour (£),Is it right? + justify,2,new question; 9 of 30 have the answer Yes
 U7-L1,hard,Plan A costs £30 plus £3 per hour. Plan B costs £35 plus £2 per hour. Isla says they cost the same for 7 hours. Is Isla right? Give the cost when the two plans cost the same.,Is it right? (Yes/No) · Cost when equal (£),Is it right? + justify,2,new question; 11 of 30 have the answer Yes
@@ -36,22 +36,47 @@ U7-L2,easy,A phone plan costs £10 a month including 100 minutes. Extra minutes 
 U7-L2,easy,"The graph shows the water in a tank. It starts at (0, 25). How much water was in the tank at the start?",Litres,One answer,1,
 U7-L2,easy,"The first section goes from (0, 15) to (3, 39). How much water was added in that section?",Litres added,Not used,,part of the section rate question (1-green-2)
 U7-L2,easy,"The first section goes from (0, 35) to (2, 55). What is the rate, in litres per minute?",Litres per minute,One answer,1,
-U7-L2,easy,"A tank fills at 11 litres a minute for 6 minutes, then at 6 litres a minute for 5 minutes. How many litres are in it at the end?",answer,Not used,,a near copy of one of the lesson's own question types
+U7-L2,easy,"A tank fills at 9 litres a minute for 5 minutes, then at 14 litres a minute for 4 minutes. How many litres are in it at the end?",answer,Not used,,a near copy of one of the lesson's own question types
 U7-L2,medium,"A bath fills at 3 litres per minute for 6 minutes, then at 4 litres per minute for 5 minutes. Its graph has corners at (0, 0), (6, ?) and (11, ?). Find the missing numbers.","(6, ?) · (11, ?)",Each answer,2,
 U7-L2,medium,"Parking costs £5 for the first hour, then £2.50 for every extra hour. What does 3 hours cost?",Cost (£),One answer,1,
 U7-L2,medium,"A plant is 7 cm tall. It grows 1 cm a week for 3 weeks, then 6 cm a week for 3 weeks. How tall is it after 6 weeks?",Height (cm),Not used,,the same skill as the two-section question
 U7-L2,medium,"A tank graph goes (0, 0) → (6, 66) → (8, 86). Find the rate in each section.",Section 1 (litres/min) · Section 2 (litres/min),Each answer,2,
 U7-L2,medium,"A battery graph goes from (0, 100) to (6, 60), then to (11, 0). After how many hours does the battery run out? How much is left after 6 hours?",Runs out (hours) · Left after 6 hours (%),Each answer,2,
 U7-L2,medium,"A plant graph goes (0, 6) → (4, 11) → (5, 11) → (7, 21). For how many weeks did the plant not grow?",Weeks,One answer,1,
-U7-L2,medium,"A tank graph goes (0, 0) → (3, 12) → (7, 20). What is the rate in the second section, in litres per minute?",answer,Not used,,a near copy of one of the lesson's own question types
-U7-L2,medium,"A phone plan costs £11 a month including 300 minutes, then 5p a minute. What does 420 minutes cost, in £?",answer,Not used,,a near copy of one of the lesson's own question types
+U7-L2,medium,"A tank graph goes (0, 0) → (4, 60) → (8, 80). What is the rate in the second section, in litres per minute?",answer,Not used,,a near copy of one of the lesson's own question types
+U7-L2,medium,"A phone plan costs £7 a month including 200 minutes, then 10p a minute. What does 400 minutes cost, in £?",answer,Not used,,a near copy of one of the lesson's own question types
 U7-L2,hard,"A tank fills at 15 litres per minute until it holds 75 litres, then at 3 litres per minute. How long does it take to hold 102 litres?",Minutes,Not used,,replaced by a version that can be stepped or plain
 U7-L2,hard,"Plan A costs £16 a month with unlimited calls. Plan B costs £6 a month including 100 minutes, then 10p a minute. For how many minutes do they cost the same?",Minutes,One answer,2,"included minutes, then pence and pounds"
 U7-L2,hard,"A tank fills at 4 litres a minute for 3 minutes, then at 18 litres a minute. After how many minutes does it hold 66 litres? Which section of its graph is steeper?",Minutes · Steeper,Not used,,the same skill as the stepped 'how long to reach' question
 U7-L2,hard,"A tank graph goes (0, 0) → (5, 65) → (9, 81). When did the tank hold 77 litres?",Minutes,One answer,2,"find the section, then work on from its corner"
 U7-L2,hard,"One section goes (0, 0) → (5, 35) and the next goes (5, 35) → (8, 71). Which section is faster, and by how many litres per minute?",Faster · By (litres/min),All boxes right,2,the choice only counts with the difference in rates
 U7-L2,hard,"A phone deal costs £11 a month including 200 minutes, then 5p a minute. Its graph is flat, then slopes up. At how many minutes does the slope start? What is the cost for 300 minutes?",Slope starts (minutes) · Cost (£),Each answer,2,
-U7-L2,hard,"A tank fills at 15 litres a minute for 2 minutes, then at 10 litres a minute. After how many minutes does it hold 60 litres?",answer,Not used,,a near copy of one of the lesson's own question types
+U7-L2,hard,"A tank fills at 9 litres a minute for 4 minutes, then at 14 litres a minute. After how many minutes does it hold 64 litres?",answer,Not used,,a near copy of one of the lesson's own question types
 U7-L2,medium,"A tank graph goes (0, 0) → (3, 15) → (8, 35). Zara says the tank fills faster in the second section. Is Zara right? Give the rate in the second section, in litres per minute.",Is it right? (Yes/No) · Second section (litres/min),Is it right? + justify,2,new question; 15 of 30 have the answer Yes
 U7-L2,hard,"A tank fills at 11 litres per minute until it holds 44 litres, then at 4 litres per minute. How long does it take to hold 76 litres?",Minutes for the first section · Litres still needed after that · Total minutes,Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
-Cross-topic,hard,A taxi charges £1.97 plus £2.90 per mile. Round each number to 1 significant figure to estimate the cost of a 21.9-mile journey.,Rate per mile to 1 s.f. (£) · Miles to 1 s.f. · Estimate of the cost (£),Stepped or plain,3,new cross-topic question; appears once the lessons U7-L1 are released
+U7-L3,easy,A bath has 70 litres in it. It drains at 7 litres per minute. How much is left after 2 minutes?,Litres,One answer,1,
+U7-L3,easy,A bath has 70 litres in it. It drains at 7 litres per minute. How long until it is empty?,Minutes,One answer,1,
+U7-L3,easy,"A bath fills at 17 litres a minute for 2 minutes, is left for 3 minutes, then drains at 17 litres a minute. Its corners are (0, 0), (2, ?), (5, ?) and (?, 0). Find the missing numbers.","(2, ?) · (5, ?) · (?, 0)",All boxes right,2,"fill, wait and drain: the corners only count together"
+U7-L3,easy,"A section goes from (1, 60) to (5, 60). What is its rate? (It's flat.)",Rate,One answer,1,
+U7-L3,easy,"A section goes from (0, 32) to (4, 0). How much did the water go down by? How long did it take?",Down by (litres) · Time (minutes),Not used,,part of the falling-section rate question (1-green-2)
+U7-L3,easy,"A section goes from (0, 35) to (7, 0). What is its rate, in litres per minute?",Litres per minute,One answer,1,
+U7-L3,easy,A tank has 24 litres and drains at 4 litres a minute. How many minutes until it is empty?,answer,Not used,,a near copy of one of the lesson's own question types
+U7-L3,medium,A candle is 22 cm tall and burns 2 cm an hour for 9 hours. How tall is it then?,Height (cm),Not used,,the same skill as draining for a time (0-green-0)
+U7-L3,medium,"A phone battery is at 90%. It loses 20% an hour for 2 hours, then charges at 15% an hour for 1 hour. What is the battery after 3 hours?",Battery (%),One answer,1,
+U7-L3,medium,"A lift starts at floor 0. It goes up 3 floors a second for 3 seconds, waits 2 seconds, then comes down 3 floors a second for 2 seconds. Which floor does it end on?",Floor,Not used,,the same skill as the battery question
+U7-L3,medium,"A candle graph goes from (0, 35) to (7, 0). What is the rate, in cm per hour?",cm per hour,Not used,,the same skill as the falling-section rate (1-green-2)
+U7-L3,medium,"A tank graph goes (0, 0) → (4, 60) → (7, 60) → (11, 0). Find the rate in each section.",Section 1 · Section 2 · Section 3,Each answer,3,
+U7-L3,medium,"Tank A empties from (0, 76) to (4, 0). Tank B empties from (0, 68) to (4, 0). Which tank empties faster?",Faster,Not used,,a two- or three-option choice that can be guessed
+U7-L3,medium,"A section goes from (0, 21) to (2, 5). What is its rate?",answer,Not used,,a near copy of one of the lesson's own question types
+U7-L3,hard,"A tank holds 105 litres. It drains at 10 litres a minute for 5 minutes, then at 11 litres a minute until it is empty. How long does it take to empty?",Minutes,One answer,2,"what's left after the first section, then the time at the new rate"
+U7-L3,hard,"A bath fills from a tap at 8 litres a minute, but the plug is out and 4 litres a minute drain away. How long does it take to reach 24 litres?",Minutes,One answer,2,combine the two rates first
+U7-L3,hard,"A pool has 200 litres. It is drained at 10 litres a minute for 6 minutes, then refilled at 20 litres a minute. How long does refilling take to get back to 200 litres?",Minutes,Not used,,the same skill as the two-section draining question
+U7-L3,hard,"A section goes from (4, 60) to (9, 5). What is its rate?",Rate,Not used,,the same skill as the falling-section rate (1-green-2)
+U7-L3,hard,A bath holds 90 litres when full. It fills at 10 litres a minute and empties at a rate of −15 litres a minute. How much longer does filling take than emptying?,Minutes longer,One answer,2,"two times from two rates, then the difference"
+U7-L3,hard,"A section has a rate of −6 litres per minute. It starts at (4, 36). Where does it meet the x-axis? Give the x-value.",x,One answer,2,work back from the rate to where the graph meets the x-axis
+U7-L3,hard,A tank has 50 litres. Water flows in at 2 litres a minute and out at 7 litres a minute at the same time. How many minutes until it is empty?,answer,Not used,,a near copy of one of the lesson's own question types
+U7-L3,hard,"A section has a rate of −4 and starts at (2, 28). At what x-value does it meet the x-axis?",answer,Not used,,a near copy of one of the lesson's own question types
+U7-L3,medium,"A tank graph goes (0, 0) → (2, 28) → (5, 28) → (12, 0). Noor says the tank empties faster than it fills. Is Noor right? Give the rate of the last section, in litres per minute.",Is it right? (Yes/No) · Rate of the last section (litres/min),Is it right? + justify,2,new question; 18 of 30 have the answer Yes
+U7-L3,hard,"A tank has 30 litres. Water flows in at 8 litres a minute and out at 11 litres a minute at the same time. Noor says the tank is empty after 2 minutes. Is Noor right? Give the overall rate of change of the water, in litres per minute.",Is it right? (Yes/No) · Overall rate (litres/min),Is it right? + justify,2,new question; 15 of 30 have the answer Yes
+U7-L3,medium,"A bath fills at 14 litres a minute for 4 minutes. It is left for 3 minutes, then drains at 28 litres a minute. How many minutes after it started filling is the bath empty?",Litres in the bath when full · Minutes to drain · Minutes until empty,Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+Cross-topic,hard,A taxi charges £5.22 plus £3.07 per mile. Round each number to 1 significant figure to estimate the cost of a 18.6-mile journey.,Rate per mile to 1 s.f. (£) · Miles to 1 s.f. · Estimate of the cost (£),Stepped or plain,3,new cross-topic question; appears once the lessons U7-L1 are released

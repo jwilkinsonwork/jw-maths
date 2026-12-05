@@ -174,6 +174,15 @@ o("U7-L2", "m", "1-yellow-0", "each"); o("U7-L2", "m", "1-yellow-1", "each"); o(
 o("U7-L2", "h", "0-red-0", "drop", why=REPL); o("U7-L2", "h", "0-red-1", "one", 2, why="included minutes, then pence and pounds"); o("U7-L2", "h", "0-red-2", "drop", why="the same skill as the stepped 'how long to reach' question")
 o("U7-L2", "h", "1-red-0", "one", 2, why="find the section, then work on from its corner"); o("U7-L2", "h", "1-red-1", "all", 2, why="the choice only counts with the difference in rates"); o("U7-L2", "h", "1-red-2", "each")
 
+# U7-L3 Piecewise relationships (2)
+o("U7-L3", "*", "x-", "drop", why=DUP)
+o("U7-L3", "e", "0-green-0", "one", 1); o("U7-L3", "e", "0-green-1", "one", 1); o("U7-L3", "e", "0-green-2", "all", 2, why="fill, wait and drain: the corners only count together")
+o("U7-L3", "e", "1-green-0", "one", 1, q=STRIP(r" \(It's flat\.\)")); o("U7-L3", "e", "1-green-1", "drop", why="part of the falling-section rate question (1-green-2)"); o("U7-L3", "e", "1-green-2", "one", 1)
+o("U7-L3", "m", "0-yellow-0", "drop", why="the same skill as draining for a time (0-green-0)"); o("U7-L3", "m", "0-yellow-1", "one", 1); o("U7-L3", "m", "0-yellow-2", "drop", why="the same skill as the battery question")
+o("U7-L3", "m", "1-yellow-0", "drop", why="the same skill as the falling-section rate (1-green-2)"); o("U7-L3", "m", "1-yellow-1", "each"); o("U7-L3", "m", "1-yellow-2", "drop", why=CHO)
+o("U7-L3", "h", "0-red-0", "one", 2, why="what's left after the first section, then the time at the new rate"); o("U7-L3", "h", "0-red-1", "one", 2, why="combine the two rates first"); o("U7-L3", "h", "0-red-2", "drop", why="the same skill as the two-section draining question")
+o("U7-L3", "h", "1-red-0", "drop", why="the same skill as the falling-section rate (1-green-2)"); o("U7-L3", "h", "1-red-1", "one", 2, why="two times from two rates, then the difference"); o("U7-L3", "h", "1-red-2", "one", 2, why="work back from the rate to where the graph meets the x-axis")
+
 def ruling(lid, lv, s):
     for r in OVR + R:
         if r[0] == lid and r[1] in ("*", lv[0]) and s.startswith(r[2]): return r
@@ -740,6 +749,34 @@ def j_U7L2_fast():
     return J("j-U7L2-fast", 2, q, yes, "Second section (litres/min)", r2, f"First: {A} ÷ {t1} = {r1}. Second: {B - A} ÷ {t2} = {r2}. So {who} is {'right' if yes else 'wrong'}.", "Rate = change in litres ÷ change in minutes, for each section.")
 STEPS2.update({"U7-L2": [(s_U7L2_reach, "hard")]})
 GENS2.update({"U7-L2": [(j_U7L2_fast, "medium")]})
+
+# ---- Unit 7 Lesson 3 ----
+def s_U7L3_empty():
+    f = rng.randint(8, 20); t1 = rng.randint(2, 6); w = rng.randint(2, 5); V = f * t1
+    ks = [k for k in range(2, 9) if V % k == 0 and V // k != f]
+    if not ks: return None
+    k = rng.choice(ks); d = V // k
+    q = f"A bath fills at {f} litres a minute for {t1} minutes. It is left for {w} minutes, then drains at {d} litres a minute. How many minutes after it started filling is the bath empty?"
+    return STP("st-U7L3-empty", 1, q, [("Litres in the bath when full", V, "the full amount"), ("Minutes to drain", k, "the draining time")], ("Minutes until empty", t1 + w + k), f"{t1 + w}+s[1]",
+        "How much is in the bath? How long does that take to drain? Add up all the times.", f"{f} × {t1} = {V} litres. {V} ÷ {d} = {k} minutes to drain. {t1} + {w} + {k} = {t1 + w + k} minutes.")
+def j_U7L3_faster():
+    while True:
+        f = rng.randint(6, 15); t1 = rng.randint(2, 5); w = rng.randint(1, 3); V = f * t1
+        ks = [k for k in range(2, 9) if V % k == 0 and V // k != f]
+        if ks: break
+    k = rng.choice(ks); d = V // k; who = rng.choice(NAMES); yes = d > f
+    q = f"A tank graph goes (0, 0) → ({t1}, {V}) → ({t1 + w}, {V}) → ({t1 + w + k}, 0). {who} says the tank empties faster than it fills. Is {who} right? Give the rate of the last section, in litres per minute."
+    if d in nums_in(q): return None
+    return J("j-U7L3-faster", 2, q, yes, "Rate of the last section (litres/min)", -d, f"Filling: {V} ÷ {t1} = {f}. Emptying: −{V} ÷ {k} = −{d}. {d} litres a minute is {'faster' if yes else 'slower'} than {f}, so {who} is {'right' if yes else 'wrong'}.", "Rate = change in litres ÷ change in minutes. Compare the sizes.")
+def j_U7L3_net():
+    out = rng.randint(6, 15); inn = rng.randint(1, out - 2); net = out - inn; k = rng.randint(3, 10); V = net * k
+    yes = rng.random() < 0.4; n = k if yes else rng.choice([V // out if V // out != k else k + 1, k + rng.choice([-2, -1, 1, 2])]); who = rng.choice(NAMES)
+    if n <= 0 or (not yes and n == k): return None
+    q = f"A tank has {V} litres. Water flows in at {inn} litres a minute and out at {out} litres a minute at the same time. {who} says the tank is empty after {n} minutes. Is {who} right? Give the overall rate of change of the water, in litres per minute."
+    if net in nums_in(q): return None
+    return J("j-U7L3-net", 1, q, yes, "Overall rate (litres/min)", -net, f"Overall rate: {inn} − {out} = −{net} litres a minute. {V} ÷ {net} = {k} minutes, so {who} is {'right' if yes else 'wrong'}.", "Some comes in and some goes out. What is the overall rate?")
+STEPS2.update({"U7-L3": [(s_U7L3_empty, "medium")]})
+GENS2.update({"U7-L3": [(j_U7L3_faster, "medium"), (j_U7L3_net, "hard")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():

@@ -40,7 +40,8 @@ const U6 = (() => {
 #student .explorer-host { height: auto !important; padding: 16px; border: 2px solid var(--ink); }
 #student .explorer-host + ol { background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 14px 18px 14px 44px; font-size: 18px; line-height: 1.5; margin-top: 14px; }
 #student .explorer-host + ol::before { content: "Think about"; display: block; margin-left: -26px; font: 800 16px var(--body); color: var(--coral); }
-@media (max-width: 760px) { .u6x-read { grid-template-columns: 1fr 1fr; } .u6x-pic { grid-template-columns: 1fr; } }
+.u7x-side { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 12px; align-items: center; } .u7x-side .u6x-read { grid-template-columns: 1fr; gap: 6px; } .u7x-side .u6x-read div { padding: 5px 10px; } .u7x-side .u6x-read span { font-size: 20px; }
+@media (max-width: 760px) { .u7x-side { grid-template-columns: 1fr; } .u6x-read { grid-template-columns: 1fr 1fr; } .u6x-pic { grid-template-columns: 1fr; } }
 .sec-graph [data-anim] svg[aria-label="Bar model"] { background: #fff; border-radius: 22px; }
 .pp .svgwrap svg[aria-label="Bar model"] { width: 100%; height: auto; max-height: 100%; } .pp .svgwrap { width: min(100%, 900px); display: flex; align-items: center; }
 .bu-g svg[aria-label="Bar model"] { width: 100%; height: auto; }
@@ -140,7 +141,7 @@ const EXTRA_GRAPHS = {
     for (const l of o.lines || []) g += `<polyline points="${l.pts.map(([x, y]) => `${X(x)},${Y(y)}`).join(" ")}" fill="none" stroke="${C(l.color, COL.accent3)}" stroke-width="${(l.width || 3) * fs / 13}" stroke-linejoin="round" stroke-linecap="round" ${l.dash ? 'stroke-dasharray="9 6"' : ""}/>`;
     for (const l of [...(o.lines || []), ...(o.curves || [])]) if (l.label) { const P = l.pts, a = P[Math.max(0, P.length - 2)], b = P[P.length - 1], [lx, ly] = l.lx !== undefined ? [l.lx, l.ly] : [a[0] + (b[0] - a[0]) * 0.8, a[1] + (b[1] - a[1]) * 0.8]; g += T(X(lx), Y(ly) - fs * 0.6, l.label, l.lx !== undefined ? "middle" : "end", C(l.color, COL.accent3), 800); }
     for (const d of o.dots || []) { g += `<circle cx="${X(d.x)}" cy="${Y(d.y)}" r="${fs * 0.36}" fill="${C(d.color, COL.accent1)}" stroke="#fff" stroke-width="${fs / 10}"/>`; if (d.label) g += T(X(d.x) + (d.dx || 0) * fs, Y(d.y) - fs * 0.7 + (d.dy || 0) * fs, d.label, d.anchor || "middle", C(d.color, COL.accent1), 800); }
-    for (const m of o.marks || []) g += `<circle cx="${X(m.x)}" cy="${Y(m.y)}" r="${fs * 0.75}" fill="#fff" stroke="${C(m.color, "#23264A")}" stroke-width="${fs / 9}"/>` + T(X(m.x), Y(m.y) + fs * 0.36, m.t, "middle", C(m.color, "#23264A"), 800);
+    for (const m of o.marks || []) { { const rw = Math.max(fs * 0.75, String(m.t).length * fs * 0.33 + fs * 0.35); g += `<rect x="${X(m.x) - rw}" y="${Y(m.y) - fs * 0.75}" width="${2 * rw}" height="${fs * 1.5}" rx="${fs * 0.75}" fill="#fff" stroke="${C(m.color, "#23264A")}" stroke-width="${fs / 9}"/>`; } g += T(X(m.x), Y(m.y) + fs * 0.36, m.t, "middle", C(m.color, "#23264A"), 800); }
     return g + "</svg>";
   },
   // { rows: [{ label, vals: [..] }, { label, vals }], hide: [[row, i], ...] shown as "?", hl: i (a column picked out), arrows: [{ from, to, t }] }
