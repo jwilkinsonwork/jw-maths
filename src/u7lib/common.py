@@ -24,7 +24,7 @@ def D(x, y, label=None, color="accent1", **k): return {"x": x, "y": y, "color": 
 def rtab(heads, rows, arrows=None): return {"rtab": {"heads": heads, "rows": rows, **({"arrows": arrows} if arrows else {})}}
 def fix(x):
     if isinstance(x, str):
-        x = re.sub(r"(?<![\d.])1 m\b", "1 metre", x); x = re.sub(r"(\d) m\b", r"\1 metres", x)  # "5 m" would be set as algebra
+        x = re.sub(r"(?<![\d.])1 m\b(?!/)", "1 metre", x); x = re.sub(r"(\d) m\b(?!/)", r"\1 metres", x)  # "5 m" would be set as algebra
         return re.sub(r"(?<![\d.,/])(\d+)/(\d+)(?![\d/])", lambda m: fr(m.group(1), m.group(2)), x)
     if isinstance(x, list): return [fix(y) for y in x]
     if isinstance(x, dict): return {k: (v if k in ("tag", "lines", "fix", "pts") else fix(v)) for k, v in x.items()}

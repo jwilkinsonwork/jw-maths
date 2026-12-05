@@ -192,6 +192,15 @@ o("U7-L4", "m", "1-yellow-0", "drop", why="the shape is a choice that can be gue
 o("U7-L4", "h", "0-red-0", "all", 2, why="rate ÷ cross-section for each part"); o("U7-L4", "h", "0-red-1", "drop", why=REPL); o("U7-L4", "h", "0-red-2", "drop", why="the same skill as the average rate question (0-green-2)")
 o("U7-L4", "h", "1-red-0", "drop", why=CHO); o("U7-L4", "h", "1-red-1", "drop", why="the first hour's number is in the question; replaced by a justify question"); o("U7-L4", "h", "1-red-2", "dep", d=1, why="the height in A justifies which is higher")
 
+# U7-L5 Speed as a rate
+o("U7-L5", "*", "x-", "drop", why=DUP)
+o("U7-L5", "e", "0-green-0", "one", 1); o("U7-L5", "e", "0-green-1", "one", 1); o("U7-L5", "e", "0-green-2", "one", 1)
+o("U7-L5", "e", "1-green-0", "one", 1); o("U7-L5", "e", "1-green-1", "drop", why="the same skill as speed from a distance and a time (0-green-0)"); o("U7-L5", "e", "1-green-2", "dep", d=1, q=[(r"^Change \d+ m/s into km/h\. ", "")], why="the speed in km/h justifies which is faster")
+o("U7-L5", "m", "0-yellow-0", "drop", why="the same skill as 0-green-0, in m/s"); o("U7-L5", "m", "0-yellow-1", "one", 2, why="change minutes into a fraction of an hour first"); o("U7-L5", "m", "0-yellow-2", "one", 2, why="minutes for 1 km, then for the whole distance")
+o("U7-L5", "m", "1-yellow-0", "one", 1); o("U7-L5", "m", "1-yellow-1", "one", 1); o("U7-L5", "m", "1-yellow-2", "drop", why="replaced by a justify question (j-U7L5-line)")
+o("U7-L5", "h", "0-red-0", "one", 2, why="minutes that are not a simple fraction of an hour"); o("U7-L5", "h", "0-red-1", "one", 2, why="hours and minutes together"); o("U7-L5", "h", "0-red-2", "one", 2, why="km into m and minutes into seconds")
+o("U7-L5", "h", "1-red-0", "drop", why="replaced by a justify question (j-U7L5-compare)"); o("U7-L5", "h", "1-red-1", "one", 2, why="km/h into metres each second"); o("U7-L5", "h", "1-red-2", "dep", d=1, why="the speed in mph justifies over or under the limit")
+
 def ruling(lid, lv, s):
     for r in OVR + R:
         if r[0] == lid and r[1] in ("*", lv[0]) and s.startswith(r[2]): return r
@@ -824,6 +833,36 @@ def j_U7L4_faster():
     return J("j-U7L4-faster", 2, q, yes, "Average rate (cm per second)", b, f"First: {y1} ÷ {t1} = {a}. Then: {y2 - y1} ÷ {t2} = {b}. So {who} is {'right' if yes else 'wrong'}.", "Change in height ÷ change in time, for each interval.")
 STEPS2.update({"U7-L4": [(s_U7L4_rise, "medium"), (s_U7L4_fill, "hard")]})
 GENS2.update({"U7-L4": [(j_U7L4_carpark, "medium"), (j_U7L4_faster, "hard")]})
+
+# ---- Unit 7 Lesson 5 ----
+def s_U7L5_time():
+    k = rng.choice([18, 36, 54, 72, 90, 108]); v = k * 5 // 18; t = rng.randint(4, 30); D = v * t
+    q = f"A car drives at {k} km/h. How many seconds does it take to travel {D:,} m?"
+    return STP("st-U7L5-time", 2, q, [("Speed in m/s", v, "the speed in m/s")], ("Seconds", t), f"{D}/s[0]",
+        "Change the speed into m/s first, then time = distance ÷ speed.", f"{k} km/h = {k * 1000:,} m ÷ 3600 s = {v} m/s. {D:,} ÷ {v} = {t} seconds.")
+def s_U7L5_minutes():
+    m = rng.choice([15, 20, 30, 45]); sp = rng.choice([12, 16, 20, 24, 36, 48]); d = sp * m // 60; h = rng.randint(2, 5)
+    if sp * m % 60: return None
+    q = f"A cyclist rides {d} km in {m} minutes. At the same speed, how far will she ride in {h} hours?"
+    return STP("st-U7L5-minutes", 1, q, [("Speed (km/h)", sp, "the speed in km/h")], ("Distance (km)", sp * h), f"s[0]*{h}",
+        "Find the speed in km/h first: how far in a whole hour?", f"{m} minutes is {m}/60 of an hour, so {d} km in {m} minutes is {sp} km/h. {sp} × {h} = {sp * h} km.")
+def j_U7L5_line():
+    while True:
+        a = rng.randint(6, 20) * 5; b = rng.randint(6, 20) * 5; ta = rng.randint(2, 4); tb = rng.randint(2, 4)
+        if a != b: break
+    who = rng.choice(NAMES); yes = b > a
+    q = f"Two distance-time graphs are in km against hours. Line A goes from (0, 0) to ({ta}, {a * ta}). Line B goes from (0, 0) to ({tb}, {b * tb}). {who} says B is faster. Is {who} right? Give the speed of line B in km/h."
+    if b in nums_in(q): return None
+    return J("j-U7L5-line", 2, q, yes, "Speed of B (km/h)", b, f"A: {a * ta} ÷ {ta} = {a} km/h. B: {b * tb} ÷ {tb} = {b} km/h. So {who} is {'right' if yes else 'wrong'}.", "Speed = distance ÷ time for each line.")
+def j_U7L5_compare():
+    m = rng.choice([20, 30, 40]); sp = rng.choice([72, 90, 108, 126, 144]); d = sp * m // 60; v = rng.choice([20, 25, 30, 35, 40]); who = rng.choice(NAMES)
+    if sp * m % 60 or sp == round(v * 3.6): return None
+    yes = sp > v * 3.6
+    q = f"A train travels {d} km in {m} minutes. {who} says the train is faster than {v} m/s. Is {who} right? Give the train's speed in km/h."
+    if sp in nums_in(q): return None
+    return J("j-U7L5-compare", 2, q, yes, "Train's speed (km/h)", sp, f"{m} minutes is {m}/60 of an hour: {sp} km/h. {v} m/s = {round(v * 3.6)} km/h. So {who} is {'right' if yes else 'wrong'}.", "Find the train's speed in km/h, then change the m/s into km/h too.")
+STEPS2.update({"U7-L5": [(s_U7L5_minutes, "medium"), (s_U7L5_time, "hard")]})
+GENS2.update({"U7-L5": [(j_U7L5_line, "medium"), (j_U7L5_compare, "hard")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():

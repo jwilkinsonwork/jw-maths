@@ -9,11 +9,13 @@ Do Now pointers: L3: U7 L2 / U6 L3 Sharing in a ratio / U4 L11 Equation of a lin
  L6: U7 L5 / U7 L2 / U5 L2 What might the rounded number have been? / Y7 U7 L6 Intersection angles
  L7: U7 L6 / U7 L3 / U5 L3 Rounding to decimal places / Y7 U7 L7 Alternate angles
  L8: U7 L7 / U7 L4 / U5 L4 Estimation / Y7 U7 L8 Corresponding angles
-Live Drive ids (folder 1khfpVL0fAqvMf2MuCj7wpGzmat7oLb7f): manifest 14CPg-tUoWUvoUA1RtDUeyo46Ab0nzqyl, home 1V4UVPHZ0Z_5XSrxpO1wliLzPRccAIDg_,
- u7-test 1f2LZ-PMV6P5wcPkvZb5ry7rpS2KOmGt1, u7-l1 1cOsEbRQRYBdhROe7BzDsfqn48JluqLvT, u7-l2 18rDu34X3aO5b5B2MeYt9czSaKlLbHsd8,
- u7-l3 1DiGljjH8ohby9mWynjTpO71WrApfoMG1, u7-l4 1UazccmYEbfVExu3Esnh8FaNV3oj7BYy9
+Live Drive ids (folder 1khfpVL0fAqvMf2MuCj7wpGzmat7oLb7f): manifest 1eG30vD6a9ilxYlGYmyk38N2WavLzY-mr, home 1-2umXjDE93_IiUCGYVlo4pvE7vJoRceB,
+ u7-test 1G3IWdUR-2ix0BiXvzscQ55rkYmUQ0nNj, u7-l1 1Hk8yrMlVR9F93YOFs01Br04SPVZUvKG3, u7-l2 12nMOSfeInBO3Bh4WFiB3X37IaZtcGWIn,
+ u7-l3 1ts_wOO4L7PUW6Vs2eJXOee19H9iOk3ZU, u7-l4 1KqqblTdneFH6_pKc1LsBewWyH6-45X6K, u7-l5 1P1xxqc-EZ5V1nryNut1515BDNmePfUCr
 Notes: simcheck allows 0/negative answers for u7-l3+. Explorers use .u7x-side (graph + readouts side by side). Marks are pills.
  Student marking scripts must match text without coordinates (KaTeX changes them): use 'HelpN<start>' for activity cards.
-Done: L1, L2, L3, L4 published + embed codes sent.
+Done: L1–L5 published + embed codes sent.
 
 L4 added EXTRA_GRAPHS.ctn (container diagram: prof, fill, labels). Practice-slide graphs capped at 70vh (all U7). sim7.js has L1-4.
+L5: build.py uses u7lib/mathfmt_u7.js for u7 lessons (m/s, km/h read as words); common.fix keeps 'm/s'. Never change /home/claude/mathfmt.js (it would change U5/U6 bytes).
+Mock servers: cd /tmp/bu; setsid nohup python3 mock.py & ghserve.py &; python3 seed.py

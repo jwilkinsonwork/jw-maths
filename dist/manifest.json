@@ -6,9 +6,9 @@
    "size": 2093440
   },
   "home": {
-   "v": "1eb2ef013a90",
-   "file": "home-1eb2ef013a90.html",
-   "size": 567526
+   "v": "ec9aef5a7dba",
+   "file": "home-ec9aef5a7dba.html",
+   "size": 577376
   },
   "u5-l1": {
    "v": "8e4b24a3fa55",
@@ -76,30 +76,35 @@
    "size": 2094060
   },
   "u7-l1": {
-   "v": "552f60a8a067",
-   "file": "u7-l1-552f60a8a067.html",
-   "size": 2106063
+   "v": "920b6f23d457",
+   "file": "u7-l1-920b6f23d457.html",
+   "size": 2106399
   },
   "u7-test": {
-   "v": "a1036f081710",
-   "file": "u7-test-a1036f081710.html",
-   "size": 1500543
+   "v": "568049cd2279",
+   "file": "u7-test-568049cd2279.html",
+   "size": 1773022
   },
   "u7-l2": {
-   "v": "c812c8232189",
-   "file": "u7-l2-c812c8232189.html",
-   "size": 2109004
+   "v": "e3ed1b1d1391",
+   "file": "u7-l2-e3ed1b1d1391.html",
+   "size": 2109340
   },
   "u7-l3": {
-   "v": "fa122c0cfebd",
-   "file": "u7-l3-fa122c0cfebd.html",
-   "size": 2104036
+   "v": "732b4d865960",
+   "file": "u7-l3-732b4d865960.html",
+   "size": 2104372
   },
   "u7-l4": {
-   "v": "92d57cb7ec04",
-   "file": "u7-l4-92d57cb7ec04.html",
-   "size": 2118207
+   "v": "be7fdb8f4bde",
+   "file": "u7-l4-be7fdb8f4bde.html",
+   "size": 2118543
+  },
+  "u7-l5": {
+   "v": "e89379c2357e",
+   "file": "u7-l5-e89379c2357e.html",
+   "size": 2094326
   }
  },
- "built": "2026-12-05 11:15 UTC"
+ "built": "2026-12-05 11:45 UTC"
 }
