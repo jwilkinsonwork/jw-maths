@@ -356,6 +356,15 @@ o("U9-L2", "m", "1-yellow-0", "one", 1); o("U9-L2", "m", "1-yellow-1", "drop", w
 o("U9-L2", "h", "0-red-0", "one", 2, why="the missing frequency, then a percentage"); o("U9-L2", "h", "0-red-1", "drop", why="the same skill as 0-green-0"); o("U9-L2", "h", "0-red-2", "one", 2, why="share what's left in a ratio")
 o("U9-L2", "h", "1-red-0", "drop", why="replaced by the stepped grouped percentage question"); o("U9-L2", "h", "1-red-1", "drop", why=YN); o("U9-L2", "h", "1-red-2", "drop", why="the same skill as 1-green-1")
 
+# U9-L3 Representing data
+o("U9-L3", "*", "x-", "drop", why=DUP)
+o("U9-L3", "e", "0-green-0", "drop", why="the same skill as 0-green-2"); o("U9-L3", "e", "0-green-1", "drop", why="the same skill as Lesson 2's tallies"); o("U9-L3", "e", "0-green-2", "one", 1)
+o("U9-L3", "e", "1-green-0", "drop", why=CHO); o("U9-L3", "e", "1-green-1", "one", 1); o("U9-L3", "e", "1-green-2", "each")
+o("U9-L3", "m", "0-yellow-0", "each"); o("U9-L3", "m", "0-yellow-1", "drop", why=REPL); o("U9-L3", "m", "0-yellow-2", "drop", why="the same skill as Lesson 2's grouped percentage")
+o("U9-L3", "m", "1-yellow-0", "drop", why="the same skill as the stepped missing bar"); o("U9-L3", "m", "1-yellow-1", "one", 1); o("U9-L3", "m", "1-yellow-2", "drop", why="the same skill as 0-green-2")
+o("U9-L3", "h", "0-red-0", "one", 2, why="read a scale part of the way between gridlines"); o("U9-L3", "h", "0-red-1", "one", 2, why="form and solve an equation from bar heights"); o("U9-L3", "h", "0-red-2", "one", 2, why="three related bars from a total")
+o("U9-L3", "h", "1-red-0", "each"); o("U9-L3", "h", "1-red-1", "one", 2, why="overlapping groups count people twice"); o("U9-L3", "h", "1-red-2", "one", 2, why="a skipped number shifts the scale")
+
 def ruling(lid, lv, s):
     for r in OVR + R:
         if r[0] == lid and r[1] in ("*", lv[0]) and s.startswith(r[2]): return r
@@ -1491,6 +1500,26 @@ def j_U9L2_groups():
     return J("j-U9L2-groups", 2, q, yes, "Values", v, f"{'The groups have no gaps or overlaps' if yes else 'The groups overlap at 10, 20 and 30'}, so {who} is {'right' if yes else 'wrong'}. Answer: {v}.", "Check the numbers where two groups meet.")
 STEPS2.update({"U9-L2": [(s_U9L2_missing, "medium"), (s_U9L2_grouppct, "hard")]})
 GENS2.update({"U9-L2": [(j_U9L2_groups, "medium")]})
+
+# ---- Unit 9 Lesson 3 ----
+def s_U9L3_missingbar():
+    while True:
+        F = [rng.randint(3, 10), rng.randint(5, 14), rng.randint(3, 11)]; T = rng.choice([30, 35, 40, 45, 50])
+        if 2 <= T - sum(F) <= 15: break
+    q = f"{T} people took a test. The bars for 0–9, 10–19 and 20–29 are {F[0]}, {F[1]} and {F[2]}. How tall should the bar for 30–39 be?"
+    return STP("st-U9L3-missingbar", 1, q, [("Three bars together", sum(F), "the total of the three bars")], ("30–39 bar", T - sum(F)), f"{T}-s[0]",
+        "Add the bars you know, then subtract from the total.", f"{F[0]} + {F[1]} + {F[2]} = {sum(F)}. {T} − {sum(F)} = {T - sum(F)}.")
+def j_U9L3_check():
+    who = rng.choice(NAMES); yes = rng.random() < 0.45; G = ["0–9", "10–19", "20–29", "30–39"]
+    F = [rng.randint(2, 12) for _ in G]; bars = F[:]
+    if not yes: k = rng.randint(0, 3); bars[k] += rng.choice([-2, -1, 1, 2, 3]); bars[k] = max(1, bars[k])
+    if bars == F and not yes: return None
+    q = f"The tally chart says {', '.join(f'{g}: {f}' for g, f in zip(G, F))}. The bars are {', '.join(map(str, bars))}. {who} says the bar chart matches the tally chart. Is {who} right? What total does the bar chart show?"
+    v = sum(bars)
+    if v in nums_in(q): return None
+    return J("j-U9L3-check", 2, q, yes, "Total shown", v, f"{'Every bar matches' if yes else 'One bar differs from the tally'}, so {who} is {'right' if yes else 'wrong'}. The bars add to {v}.", "Compare every bar with its tally frequency.")
+STEPS2.update({"U9-L3": [(s_U9L3_missingbar, "medium")]})
+GENS2.update({"U9-L3": [(j_U9L3_check, "medium")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():

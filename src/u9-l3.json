@@ -1,0 +1,1221 @@
+{
+ "id": "U9-L3",
+ "unit": "Year 8 · Univariate data",
+ "title": "Representing data",
+ "objectives": [
+  {
+   "n": "1",
+   "short": "Bar charts",
+   "head": "Read and add to grouped bar charts",
+   "text": "I can read frequencies from a grouped bar chart, use them to answer questions, and add missing data.",
+   "pos": "Be able to interpret grouped frequency bar charts; be able to add data to grouped frequency bar charts and tally charts; experience comparing tally charts and bar charts",
+   "cycle": "Part 1"
+  },
+  {
+   "n": "2",
+   "short": "Spot mistakes",
+   "head": "Spot mistakes in charts",
+   "text": "I can compare a tally chart with a bar chart and find mistakes in either.",
+   "pos": "Be able to identify mistakes in tally charts and bar charts",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: read and add to grouped bar charts"
+  ],
+  [
+   "24–39",
+   "Part 2: spot mistakes in charts (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Exit ticket B slips. Rulers for students drawing bars in their books.",
+ "prereq": [
+  {
+   "title": "Reading a scale",
+   "remind": "Find what each gridline is worth first.",
+   "eg": "0, 2, 4, …: halfway between 6 and 8 is 7"
+  },
+  {
+   "title": "Tally charts",
+   "remind": "Gates of 5.",
+   "eg": "2 gates and 1 mark = 11"
+  },
+  {
+   "title": "Grouped data",
+   "remind": "Groups with no gaps or overlaps.",
+   "eg": "0–9, 10–19, 20–29"
+  }
+ ],
+ "explore": {
+  "title": "the bar chart builder",
+  "intro": "Change the frequencies in the tally chart and watch the bar chart change. Then press Make a mistake and find it.",
+  "prompts": [
+   "What do the bar heights show?",
+   "Why do the bars for grouped scores touch?",
+   "Press Make a mistake. Which bar is wrong? How did you check?",
+   "What would make a bar chart misleading?"
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Bar chart",
+   "meaning": "A chart where the height of each bar shows the frequency. Bars are the same width.",
+   "eg": "a bar of height 6 for 'blue'",
+   "match": "Bar heights show frequencies.",
+   "tr": {
+    "ar": "مخطط الأعمدة",
+    "bn": "স্তম্ভ লেখ",
+    "zh": "条形图",
+    "fr": "Diagramme en barres",
+    "pl": "Wykres słupkowy",
+    "pt": "Gráfico de barras",
+    "ro": "Diagramă cu bare",
+    "es": "Gráfico de barras",
+    "tr": "Sütun grafiği",
+    "uk": "Стовпчаста діаграма",
+    "ur": "بار چارٹ"
+   }
+  },
+  {
+   "word": "Frequency",
+   "meaning": "How many times something happens or appears in the data.",
+   "eg": "8 students chose blue: frequency 8",
+   "match": "How many times it happens.",
+   "tr": {
+    "ar": "التكرار",
+    "bn": "পরিসংখ্যা",
+    "zh": "频数",
+    "fr": "Effectif",
+    "pl": "Liczebność",
+    "pt": "Frequência",
+    "ro": "Frecvență",
+    "es": "Frecuencia",
+    "tr": "Frekans",
+    "uk": "Частота",
+    "ur": "تعدد"
+   }
+  },
+  {
+   "word": "Grouped data",
+   "meaning": "Data sorted into groups (classes) instead of listing every value.",
+   "eg": "heights 140–149 cm, 150–159 cm",
+   "match": "Values sorted into classes.",
+   "tr": {
+    "ar": "بيانات مجمعة",
+    "bn": "শ্রেণিবদ্ধ উপাত্ত",
+    "zh": "分组数据",
+    "fr": "Données groupées",
+    "pl": "Dane pogrupowane",
+    "pt": "Dados agrupados",
+    "ro": "Date grupate",
+    "es": "Datos agrupados",
+    "tr": "Gruplanmış veri",
+    "uk": "Згруповані дані",
+    "ur": "گروہ بند اعداد"
+   }
+  },
+  {
+   "word": "Class interval",
+   "meaning": "One group in grouped data: the range of values it covers. The groups must not overlap.",
+   "eg": "10–19, 20–29, 30–39",
+   "match": "One group of values.",
+   "tr": {
+    "ar": "فئة",
+    "bn": "শ্রেণি ব্যবধান",
+    "zh": "组距",
+    "fr": "Classe",
+    "pl": "Przedział klasowy",
+    "pt": "Classe",
+    "ro": "Interval de clasă",
+    "es": "Intervalo de clase",
+    "tr": "Sınıf aralığı",
+    "uk": "Інтервал",
+    "ur": "جماعتی وقفہ"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · U9 L2 Data collection",
+   "q": "A tally has 3 gates and 2 single marks. What is the frequency?",
+   "a": "17"
+  },
+  {
+   "tag": "LAST WEEK · U8 L11 Speed, distance and time",
+   "q": "A car travels 120 km in 1.5 hours. What is its speed in km/h?",
+   "a": "80"
+  },
+  {
+   "tag": "LAST MONTH · U7 L7 Displacement-time graphs (1)",
+   "q": "A displacement-time graph goes from 0 metres up to 40 metres, then back down to 0 metres. What is the total distance travelled?",
+   "a": "80 metres"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U9 L7 Constructing quadrilaterals",
+   "q": "A rhombus has sides of 6 cm. What is its perimeter?",
+   "a": "24 cm"
+  }
+ ],
+ "work": {
+  "dn1": true,
+  "dn2": true
+ },
+ "cycles": [
+  {
+   "short": "Bar charts",
+   "title": "Read and add to grouped bar charts",
+   "los": "Objective 1",
+   "sectionAnim": "bars",
+   "concept": {
+    "title": "Height shows frequency",
+    "points": [
+     "In a bar chart, the height of each bar shows its frequency. Read across from the top of the bar to the frequency axis.",
+     "For grouped scores or times, the bars touch, because there are no gaps between the groups.",
+     "Check the scale first: what is each gridline worth?"
+    ],
+    "key": "Read the scale, then the top of each bar.",
+    "graph": {
+     "bc": {
+      "cats": [
+       "0–9",
+       "10–19",
+       "20–29",
+       "30–39"
+      ],
+      "xt": "Score",
+      "yt": "Frequency",
+      "vals": [
+       3,
+       8,
+       6,
+       2
+      ],
+      "ystep": 1,
+      "gap": false
+     }
+    },
+    "notes": "Ask: what is the total? How do you know?"
+   },
+   "pairs": [
+    {
+     "change": "a scale in 2s.",
+     "method": {
+      "title": "Read a bar",
+      "steps": [
+       [
+        "What is each gridline worth?",
+        "1"
+       ],
+       [
+        "Read across from the top of the bar.",
+        "10–19 reaches 8"
+       ],
+       [
+        "Frequency.",
+        "8"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "How many people scored 10–19?",
+      "steps": [
+       "1 a line",
+       "reaches 8",
+       "8"
+      ],
+      "graph": {
+       "bc": {
+        "cats": [
+         "0–9",
+         "10–19",
+         "20–29",
+         "30–39"
+        ],
+        "xt": "Score",
+        "yt": "Frequency",
+        "vals": [
+         3,
+         8,
+         6,
+         2
+        ],
+        "ystep": 1,
+        "gap": false
+       }
+      }
+     },
+     "wedo": {
+      "q": "How many people took 20–29 minutes?",
+      "steps": [
+       "2 a line",
+       "halfway between 6 and 8",
+       "7"
+      ],
+      "graph": {
+       "bc": {
+        "cats": [
+         "0–9",
+         "10–19",
+         "20–29",
+         "30–39"
+        ],
+        "xt": "Time (minutes)",
+        "yt": "Frequency",
+        "vals": [
+         4,
+         11,
+         7,
+         3
+        ],
+        "ystep": 2,
+        "gap": false
+       }
+      }
+     }
+    },
+    {
+     "change": "times.",
+     "method": {
+      "title": "Compare and total",
+      "steps": [
+       [
+        "Read every bar.",
+        "3, 8, 6, 2"
+       ],
+       [
+        "Total: add them.",
+        "19"
+       ],
+       [
+        "Compare: subtract.",
+        "8 − 3 = 5"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "How many scores are there altogether? How many more scored 10–19 than 0–9?",
+      "steps": [
+       "3, 8, 6, 2",
+       "19",
+       "5"
+      ],
+      "graph": {
+       "bc": {
+        "cats": [
+         "0–9",
+         "10–19",
+         "20–29",
+         "30–39"
+        ],
+        "xt": "Score",
+        "yt": "Frequency",
+        "vals": [
+         3,
+         8,
+         6,
+         2
+        ],
+        "ystep": 1,
+        "gap": false
+       }
+      }
+     },
+     "wedo": {
+      "q": "How many people altogether? How many more took 10–19 minutes than 30–39 minutes?",
+      "steps": [
+       "4, 11, 7, 3",
+       "25",
+       "8"
+      ],
+      "graph": {
+       "bc": {
+        "cats": [
+         "0–9",
+         "10–19",
+         "20–29",
+         "30–39"
+        ],
+        "xt": "Time (minutes)",
+        "yt": "Frequency",
+        "vals": [
+         4,
+         11,
+         7,
+         3
+        ],
+        "ystep": 2,
+        "gap": false
+       }
+      }
+     }
+    },
+    {
+     "change": "a total of 45.",
+     "method": {
+      "title": "Add a missing bar",
+      "steps": [
+       [
+        "Add the bars you can read.",
+        "6 + 15 + 11 = 32"
+       ],
+       [
+        "Take them from the total.",
+        "40 − 32"
+       ],
+       [
+        "Draw the bar to that height.",
+        "8"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "40 people took the test. How tall should the bar for 30–39 be?",
+      "steps": [
+       "32",
+       "40 − 32",
+       "8"
+      ],
+      "graph": {
+       "bc": {
+        "cats": [
+         "0–9",
+         "10–19",
+         "20–29",
+         "30–39"
+        ],
+        "xt": "Score",
+        "yt": "Frequency",
+        "vals": [
+         6,
+         15,
+         11,
+         "?"
+        ],
+        "ystep": 2,
+        "hide": [
+         3
+        ],
+        "gap": false
+       }
+      }
+     },
+     "wedo": {
+      "q": "45 people took the test. How tall should the bar for 30–39 be?",
+      "steps": [
+       "32",
+       "45 − 32",
+       "13"
+      ],
+      "graph": {
+       "bc": {
+        "cats": [
+         "0–9",
+         "10–19",
+         "20–29",
+         "30–39"
+        ],
+        "xt": "Score",
+        "yt": "Frequency",
+        "vals": [
+         6,
+         15,
+         11,
+         "?"
+        ],
+        "ystep": 2,
+        "hide": [
+         3
+        ],
+        "gap": false
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "In a bar chart, the {height} of each bar shows the frequency. Before reading a bar, work out what each {gridline} is worth. Bars for grouped scores {touch}, because there are no gaps between the groups. To find the total, {add} the frequencies.",
+    "extra": [
+     "width",
+     "multiply",
+     "colour"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "The frequency axis goes up in 2s. A bar ends halfway between 6 and 8. What is its frequency?",
+     "opts": [
+      "7",
+      "6.5",
+      "6",
+      "8"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ halfway",
+      "Treated each line as 1",
+      "Read the line below",
+      "Read the line above"
+     ],
+     "notes": "B: not reading the scale."
+    },
+    {
+     "q": "The bars are 4, 9, 12 and 5. How many more are in the biggest group than the smallest?",
+     "opts": [
+      "8",
+      "12",
+      "4",
+      "30"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 12 − 4",
+      "That's the biggest",
+      "That's the smallest",
+      "That's the total"
+     ],
+     "notes": "D: adding instead."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Kai",
+     "task": "The frequency axis goes 0, 2, 4, 6, … A bar ends one gridline above 10. What is its frequency?",
+     "lines": [
+      "the axis goes 0, 2, 4, 6, …",
+      "the bar is one line above 10",
+      "so its frequency is 11"
+     ],
+     "wrong": 2,
+     "why": "Each gridline is worth 2, not 1. One line above 10 is 12.",
+     "fix": [
+      "the axis goes 0, 2, 4, 6, …",
+      "the bar is one line above 10",
+      "so its frequency is 12"
+     ],
+     "notes": "Ask: what is each gap on the axis worth?"
+    }
+   ],
+   "activity": {
+    "title": "Read and add to grouped bar charts",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "The frequency axis goes up in 2s. A bar ends halfway between 8 and 10. What is its frequency?",
+       "a": "9"
+      },
+      {
+       "q": "A tally chart shows 30–39 with 2 gates and 1 single mark. How tall should its bar be?",
+       "a": "11"
+      },
+      {
+       "q": "Look at the bar chart. How many people took 10–19 minutes?",
+       "a": "11"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "The bars are 0–9: 4, 10–19: 9, 20–29: 12, 30–39: 5. How many values are there altogether? How many more are in 20–29 than in 0–9?",
+       "a": "30; 8"
+      },
+      {
+       "q": "40 people were asked. The bars show 0–9: 6, 10–19: 15, 20–29: 11. The bar for 30–39 is missing. How tall should it be?",
+       "a": "8"
+      },
+      {
+       "q": "The bars are 0–9: 3, 10–19: 9, 20–29: 8, 30–39: 5. What percentage of the values are less than 20?",
+       "a": "48%"
+      }
+     ],
+     "red": [
+      {
+       "q": "The frequency axis goes 0, 5, 10, 15. A bar ends ³⁄₅ of the way from 10 to 15. What is its frequency?",
+       "a": "13"
+      },
+      {
+       "q": "The bars for 0–9, 10–19 and 20–29 are 6, x and 2x. The total is 30. Find x.",
+       "a": "8"
+      },
+      {
+       "q": "The 10–19 bar is twice the 0–9 bar. The 20–29 bar is 3 less than the 10–19 bar. The total is 37. How tall is the 0–9 bar?",
+       "a": "8"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "bc": {
+      "cats": [
+       "0–9",
+       "10–19",
+       "20–29",
+       "30–39"
+      ],
+      "xt": "Time (minutes)",
+      "yt": "Frequency",
+      "vals": [
+       4,
+       11,
+       7,
+       3
+      ],
+      "ystep": 2,
+      "gap": false
+     }
+    }
+   },
+   "hinge": {
+    "q": "The bars are 0–9: 6, 10–19: ?, 20–29: 9. The total is 25. How tall is the missing bar?",
+    "opts": [
+     "10",
+     "15",
+     "25",
+     "9"
+    ],
+    "ans": "A",
+    "fs": "28",
+    "why": [
+     "✓ 25 − 15",
+     "Added 6 and 9",
+     "That's the total",
+     "Copied a bar"
+    ],
+    "notes": "B: answering the sum of the others."
+   }
+  },
+  {
+   "short": "Spot mistakes",
+   "title": "Spot mistakes in charts",
+   "los": "Objective 2",
+   "sectionAnim": "mistakes",
+   "concept": {
+    "title": "Check it matches",
+    "points": [
+     "Compare each bar with its frequency in the tally chart: every one, not just the first few.",
+     "Check the scale has equal steps, and the groups have no gaps or overlaps.",
+     "Check the total: the bars should add up to the number of people asked."
+    ],
+    "key": "Every bar, the scale, the groups, the total.",
+    "graph": {
+     "bc": {
+      "cats": [
+       "0–9",
+       "10–19",
+       "20–29",
+       "30–39"
+      ],
+      "xt": "Score",
+      "yt": "Frequency",
+      "vals": [
+       3,
+       8,
+       9,
+       2
+      ],
+      "ystep": 1,
+      "gap": false
+     }
+    },
+    "notes": "Ask: the tally said 20–29 had 6. What does this chart say?"
+   },
+   "pairs": [
+    {
+     "change": "a different bar.",
+     "method": {
+      "title": "Match the bars to the tally",
+      "steps": [
+       [
+        "Read the tally frequencies.",
+        "3, 8, 6, 2"
+       ],
+       [
+        "Read the bars.",
+        "3, 8, 9, 2"
+       ],
+       [
+        "Find the one that differs.",
+        "20–29: 9, not 6"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "The tally chart says 0–9: 3, 10–19: 8, 20–29: 6, 30–39: 2. Which bar is wrong?",
+      "steps": [
+       "3, 8, 6, 2",
+       "3, 8, 9, 2",
+       "20–29"
+      ],
+      "graph": {
+       "bc": {
+        "cats": [
+         "0–9",
+         "10–19",
+         "20–29",
+         "30–39"
+        ],
+        "xt": "Score",
+        "yt": "Frequency",
+        "vals": [
+         3,
+         8,
+         9,
+         2
+        ],
+        "ystep": 1,
+        "gap": false
+       }
+      }
+     },
+     "wedo": {
+      "q": "The tally chart says 0–9: 4, 10–19: 9, 20–29: 7, 30–39: 3. Which bar is wrong?",
+      "steps": [
+       "4, 9, 7, 3",
+       "4, 11, 7, 3",
+       "10–19"
+      ],
+      "graph": {
+       "bc": {
+        "cats": [
+         "0–9",
+         "10–19",
+         "20–29",
+         "30–39"
+        ],
+        "xt": "Time (minutes)",
+        "yt": "Frequency",
+        "vals": [
+         4,
+         11,
+         7,
+         3
+        ],
+        "ystep": 2,
+        "gap": false
+       }
+      }
+     }
+    },
+    {
+     "change": "a total of 30.",
+     "method": {
+      "title": "Check the total",
+      "steps": [
+       [
+        "Add the bars.",
+        "3 + 8 + 9 + 2 = 22"
+       ],
+       [
+        "Compare with the number asked.",
+        "19 were asked"
+       ],
+       [
+        "Difference.",
+        "3 too many"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "19 people took the test. How many too many does the bar chart show?",
+      "steps": [
+       "22",
+       "19",
+       "3"
+      ],
+      "graph": {
+       "bc": {
+        "cats": [
+         "0–9",
+         "10–19",
+         "20–29",
+         "30–39"
+        ],
+        "xt": "Score",
+        "yt": "Frequency",
+        "vals": [
+         3,
+         8,
+         9,
+         2
+        ],
+        "ystep": 1,
+        "gap": false
+       }
+      }
+     },
+     "wedo": {
+      "q": "30 people were asked. How many people are missing from the bar chart?",
+      "steps": [
+       "25",
+       "30",
+       "5"
+      ],
+      "graph": {
+       "bc": {
+        "cats": [
+         "0–9",
+         "10–19",
+         "20–29",
+         "30–39"
+        ],
+        "xt": "Time (minutes)",
+        "yt": "Frequency",
+        "vals": [
+         4,
+         11,
+         7,
+         3
+        ],
+        "ystep": 2,
+        "gap": false
+       }
+      }
+     }
+    },
+    {
+     "change": "ages.",
+     "method": {
+      "title": "Check the groups and the scale",
+      "steps": [
+       [
+        "Read the groups.",
+        "0–10, 10–20, 20–30"
+       ],
+       [
+        "Any value in two groups?",
+        "10 and 20"
+       ],
+       [
+        "Name the mistake.",
+        "the groups overlap"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "What is wrong with the groups on this bar chart? Which value would be counted twice: 5, 10 or 15?",
+      "steps": [
+       "0–10, 10–20 …",
+       "10 is in two",
+       "overlap"
+      ],
+      "graph": {
+       "bc": {
+        "cats": [
+         "0–10",
+         "10–20",
+         "20–30"
+        ],
+        "xt": "Score",
+        "yt": "Frequency",
+        "vals": [
+         5,
+         8,
+         4
+        ],
+        "ystep": 1,
+        "gap": false
+       }
+      }
+     },
+     "wedo": {
+      "q": "What is wrong with the groups on this bar chart? Which age has no group: 15, 16 or 18?",
+      "steps": [
+       "11–14, 17–20 …",
+       "15 and 16 are missing",
+       "a gap"
+      ],
+      "graph": {
+       "bc": {
+        "cats": [
+         "11–14",
+         "17–20",
+         "21–24"
+        ],
+        "xt": "Age",
+        "yt": "Frequency",
+        "vals": [
+         6,
+         9,
+         3
+        ],
+        "ystep": 1,
+        "gap": false
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "To check a bar chart, compare {every} bar with the tally chart. The axis must go up in {equal} steps. The groups must have no gaps and no {overlaps}. The bars should add up to the {total} number of people asked.",
+    "extra": [
+     "first",
+     "wider",
+     "colour"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "Which of these is a mistake on a bar chart of grouped scores?",
+     "opts": [
+      "Groups 0–10 and 10–20",
+      "All the bars the same width",
+      "Frequency on the vertical axis",
+      "Equal steps on the axis"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ they overlap",
+      "That's correct",
+      "That's correct",
+      "That's correct"
+     ],
+     "notes": "Ask: which value is in two groups?"
+    },
+    {
+     "q": "The tally says 10–19 has 8. The bar for 10–19 reaches 6. What should you do?",
+     "opts": [
+      "Redraw the bar to 8",
+      "Change the tally to 6",
+      "Nothing",
+      "Make the bar wider"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ the tally is the data",
+      "The tally is the record",
+      "They don't match",
+      "Width doesn't show frequency"
+     ],
+     "notes": "B: changing the data to fit the chart."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Zoe",
+     "task": "Zoe checks a bar chart against the tally chart: 0–9: 7, 10–19: 9, 20–29: 4.",
+     "lines": [
+      "0–9: tally 7, bar 7 ✓",
+      "10–19: tally 9, bar 9 ✓",
+      "so the whole chart is right"
+     ],
+     "wrong": 2,
+     "why": "Zoe stopped checking too early. The 20–29 bar reaches 6, but the tally says 4. Every bar must be checked.",
+     "fix": [
+      "0–9: tally 7, bar 7 ✓",
+      "10–19: tally 9, bar 9 ✓",
+      "20–29: tally 4, bar 6 ✗: redraw it"
+     ],
+     "notes": "Ask: how many bars did Zoe check?"
+    }
+   ],
+   "activity": {
+    "title": "Spot mistakes in charts",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "A tally chart shows red 7 and blue 5. On the bar chart the red bar reaches 7 and the blue bar reaches 6. Which bar is wrong?",
+       "a": "Blue"
+      },
+      {
+       "q": "A frequency axis is numbered 0, 2, 4, 6, 10, 12. Which number is missing?",
+       "a": "8"
+      },
+      {
+       "q": "The tally chart says 0–9: 4, 10–19: 9, 20–29: 7, 30–39: 3. Look at the bar chart. Which bar is wrong? By how much?",
+       "a": "10–19; 2"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "A chart says 30 people were asked. The bars are 7, 9, 6 and 5. How many people are missing from the chart?",
+       "a": "3"
+      },
+      {
+       "q": "The groups on a bar chart are 11–14, 17–20 and 21–24. How many whole-number ages between 11 and 24 have no group?",
+       "a": "2"
+      },
+      {
+       "q": "The axis goes up in 2s. Zoe reads a bar that ends halfway between 6 and 8 as 6.5. What should it be?",
+       "a": "7"
+      }
+     ],
+     "red": [
+      {
+       "q": "Sam's bars are 6, 9, 7 and 3, but his tally chart total is 22. Exactly one bar is 3 too tall. The tally says 20–29 is 4 and 30–39 is 3. Which group's bar is wrong? What is the correct height?",
+       "a": "20–29; 4"
+      },
+      {
+       "q": "Ella groups ages as 0–5, 5–10 and 10–15, and draws bars of 4, 7 and 6. Two people were aged exactly 5 and were counted twice. How many people were really asked?",
+       "a": "15"
+      },
+      {
+       "q": "Mo's frequency axis is numbered 0, 1, 2, 3, 5, 6, 7: he skipped 4. His bar for blue reaches the line he labelled 6. What is the real frequency?",
+       "a": "5"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "bc": {
+      "cats": [
+       "0–9",
+       "10–19",
+       "20–29",
+       "30–39"
+      ],
+      "xt": "Time (minutes)",
+      "yt": "Frequency",
+      "vals": [
+       4,
+       11,
+       7,
+       3
+      ],
+      "ystep": 2,
+      "gap": false
+     }
+    }
+   },
+   "problem": {
+    "title": "The pet poster",
+    "context": "A tally chart of pets shows cat 12, dog 9, fish 4 and rabbit 5. A poster shows the same survey as a bar chart, with the title '40 people asked'. The bars on the poster are cat 12, dog 10, fish 4 and rabbit 5.",
+    "question": "(a) Which bar on the poster is wrong? (b) How many people were really asked?",
+    "think": [
+     "Check every bar against the tally.",
+     "Add the tally frequencies.",
+     "Is the title right too?"
+    ],
+    "graph": {
+     "bc": {
+      "cats": [
+       "Cat",
+       "Dog",
+       "Fish",
+       "Rabbit"
+      ],
+      "xt": "Pet",
+      "yt": "Frequency",
+      "vals": [
+       12,
+       10,
+       4,
+       5
+      ],
+      "ystep": 2
+     }
+    },
+    "answer": [
+     "(a) Dog: the tally says 9, the bar shows 10.",
+     "(b) 12 + 9 + 4 + 5 = 30, so the title should say 30, not 40."
+    ],
+    "notes": "Ask: why do these bars have gaps when the score bars didn't?"
+   },
+   "hinge": {
+    "q": "The tally says 12 and the bar shows 15. By how much is the bar wrong?",
+    "opts": [
+     "3",
+     "12",
+     "15",
+     "27"
+    ],
+    "ans": "A",
+    "fs": "28",
+    "why": [
+     "✓ 15 − 12",
+     "That's the tally",
+     "That's the bar",
+     "Added them"
+    ],
+    "notes": "D: adding."
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO1",
+    "Chart 1: what is the frequency for 30–59 minutes?",
+    "12"
+   ],
+   [
+    "LO1",
+    "Chart 1: how many people does the chart show altogether?",
+    "26"
+   ],
+   [
+    "LO1",
+    "Chart 1: how many used a phone for 60 minutes or more?",
+    "10"
+   ],
+   [
+    "LO2",
+    "Compare Chart 1 with Table 2. Which bar doesn't match?",
+    "60–89"
+   ],
+   [
+    "LO1",
+    "Chart 1: which group is most common?",
+    "30–59"
+   ]
+  ],
+  "silver": [
+   [
+    "LO2",
+    "Chart 1 shows 26 people, Table 2 shows 25. Which bar is too tall, and by how much?",
+    "60–89, by 1"
+   ],
+   [
+    "LO1",
+    "Table 2: what fraction used a phone for less than 30 minutes?",
+    "⁴⁄₂₅"
+   ],
+   [
+    "LO1",
+    "Chart 1: how many more are in 30–59 than in 90–119?",
+    "11"
+   ],
+   [
+    "LO2",
+    "What height should the wrong bar in Chart 1 be?",
+    "8"
+   ],
+   [
+    "LO1",
+    "5 more people answer 120–149 minutes. What is the new total in Table 2?",
+    "30"
+   ]
+  ],
+  "gold": [
+   [
+    "LO1",
+    "Table 2: what percentage used a phone for 30–59 minutes?",
+    "48%"
+   ],
+   [
+    "LO2",
+    "Why do the bars in Chart 1 touch?",
+    "Time is continuous: there are no gaps between the groups"
+   ],
+   [
+    "LO1",
+    "Table 2: what percentage used a phone for less than 60 minutes?",
+    "64%"
+   ],
+   [
+    "LO2",
+    "Name a mistake you can check for that isn't about bar heights.",
+    "e.g. unequal steps on the axis, overlapping groups"
+   ],
+   [
+    "LO2",
+    "Someone used a phone for 29.5 minutes. Which group in Table 2 does it go in? What is wrong with the groups?",
+    "None: 0–29 and 30–59 leave a gap for continuous data"
+   ]
+  ]
+ },
+ "exitA": [
+  {
+   "q": "The bars are 0–9: 6, 10–19: 11 and 20–29: 4. How many values are there altogether?",
+   "a": "21"
+  },
+  {
+   "q": "The tally chart says 10–19 has 9. The bar for 10–19 reaches 12. How much too tall is the bar?",
+   "a": "3"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "The bars are 7, 13 and 5. How many values are there altogether?",
+   "a": "25"
+  },
+  {
+   "q": "The tally chart says 20–29 has 8. The bar for 20–29 reaches 5. How much too short is the bar?",
+   "a": "3"
+  }
+ ],
+ "plenary": {
+  "q": "What should you check before you trust a bar chart?",
+  "follow": "Next lesson: pie charts, and when to use each kind of chart.",
+  "graph": {
+   "bc": {
+    "cats": [
+     "0–9",
+     "10–19",
+     "20–29",
+     "30–39"
+    ],
+    "xt": "Score",
+    "yt": "Frequency",
+    "vals": [
+     3,
+     8,
+     9,
+     2
+    ],
+    "ystep": 1,
+    "gap": false
+   }
+  },
+  "notes": "Every bar, the scale, the groups, the total."
+ }
+}
