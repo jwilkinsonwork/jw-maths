@@ -210,6 +210,15 @@ o("U7-L6", "e", "1-green-0", "drop", why="the same skill as the average speed fr
 o("U7-L6", "m", "1-yellow-0", "last", 2, q=[(r"How many hours does each part take\? ", "")], why="the time for each part, then total ÷ total"); o("U7-L6", "m", "1-yellow-1", "one", 2, why="add distances and minutes, then km/h"); o("U7-L6", "m", "1-yellow-2", "one", 1)
 o("U7-L6", "h", "1-red-0", "drop", why="the same skill as 1-yellow-0"); o("U7-L6", "h", "1-red-1", "one", 2, why="work back from an average"); o("U7-L6", "h", "1-red-2", "one", 2, why="the time allowed, then the time left")
 
+# U7-L7 Displacement-time graphs (1)
+o("U7-L7", "*", "x-", "drop", why=DUP)
+o("U7-L7", "e", "0-green-0", "one", 1); o("U7-L7", "e", "0-green-1", "drop", why="the same skill as Lesson 6's stop question"); o("U7-L7", "e", "0-green-2", "one", 1)
+o("U7-L7", "e", "1-green-0", "one", 1); o("U7-L7", "e", "1-green-1", "all", 1, why="distance travelled and displacement only count together"); o("U7-L7", "e", "1-green-2", "drop", why="the same skill as Lesson 6's average speed")
+o("U7-L7", "m", "0-yellow-0", "all", 2, why="out, the stop, and the time home"); o("U7-L7", "m", "0-yellow-1", "one", 2, why="find the section, then how far through it"); o("U7-L7", "m", "0-yellow-2", "each")
+o("U7-L7", "m", "1-yellow-0", "each"); o("U7-L7", "m", "1-yellow-1", "last", 2, q=[(r"Find the distance travelled and the average speed\.", "Find the average speed for the whole journey.")], why="distance travelled, not displacement"); o("U7-L7", "m", "1-yellow-2", "drop", why="the same skill as 1-yellow-0")
+o("U7-L7", "h", "0-red-0", "one", 2, why="time out, the wait, and time back"); o("U7-L7", "h", "0-red-1", "one", 2, why="two speeds and one total time"); o("U7-L7", "h", "0-red-2", "drop", why="the same skill as 0-yellow-2")
+o("U7-L7", "h", "1-red-0", "last", 2, q=[(r"How long does the whole run take\? ", "")], why="the distance out, the time back, then total ÷ total"); o("U7-L7", "h", "1-red-1", "one", 2, why="the time each way, then total ÷ total"); o("U7-L7", "h", "1-red-2", "one", 2, why="work back from an average speed")
+
 def ruling(lid, lv, s):
     for r in OVR + R:
         if r[0] == lid and r[1] in ("*", lv[0]) and s.startswith(r[2]): return r
@@ -902,6 +911,34 @@ def j_U7L6_mean():
     return J("j-U7L6-mean", 2, q, yes, "Total time (hours)", T, f"{d // s1} h + {d // s2} h = {T} h. {2 * d} ÷ {T} = {avg} km/h, so {who} is {'right' if yes else 'wrong'}.", "Find the time for each part. Average speed = total distance ÷ total time.")
 STEPS2.update({"U7-L6": [(s_U7L6_avg, "medium")]})
 GENS2.update({"U7-L6": [(j_U7L6_section, "medium"), (j_U7L6_mean, "hard")]})
+
+# ---- Unit 7 Lesson 7 ----
+def s_U7L7_round():
+    while True:
+        D = rng.choice([12, 18, 24, 30, 36, 48, 60]); a = rng.choice([6, 8, 12, 15, 20, 24]); b = rng.choice([6, 8, 12, 15, 20, 24])
+        if a != b and (D * 2) % a == 0 and (D * 2) % b == 0: break
+    ta = D / a; tb = D / b; f = lambda x: int(x) if x == int(x) else x
+    q = f"A boat sails {D} km out at {a} km/h, then straight back at {b} km/h. How many hours does the round trip take?"
+    return STP("st-U7L7-round", 1, q, [("Hours out", f(ta), "the time out"), ("Hours back", f(tb), "the time back")], ("Total hours", f(ta + tb)), "s[0]+s[1]",
+        "Time = distance ÷ speed, each way. Then add.", f"{D} ÷ {a} = {f(ta)} h. {D} ÷ {b} = {f(tb)} h. {f(ta + tb)} hours.")
+def j_U7L7_back():
+    while True:
+        s1 = rng.randint(2, 8) * 5; t1 = rng.choice([1, 2, 3]); w = rng.choice([0.5, 1]); d = s1 * t1; t2 = rng.choice([1, 2, 3, 4])
+        if d % t2 == 0 and d // t2 != s1: break
+    s2 = d // t2; who = rng.choice(NAMES); yes = s2 > s1; g = lambda x: int(x) if x == int(x) else x
+    q = f"A journey goes (0, 0) → ({t1}, {d}) → ({g(t1 + w)}, {d}) → ({g(t1 + w + t2)}, 0), in hours and km. {who} says the traveller came back faster than they went out. Is {who} right? Give the speed on the way back, in km/h."
+    if s2 in nums_in(q): return None
+    return J("j-U7L7-back", 2, q, yes, "Speed back (km/h)", s2, f"Out: {d} ÷ {t1} = {s1} km/h. Back: {d} ÷ {t2} = {s2} km/h. So {who} is {'right' if yes else 'wrong'}.", "Speed = distance ÷ time, each way.")
+def j_U7L7_avg():
+    while True:
+        D = rng.randint(3, 15); T = rng.randint(2, 6)
+        if (2 * D) % T == 0 and D % T == 0: break
+    who = rng.choice(NAMES); yes = rng.random() < 0.45; avg = 2 * D // T; claim = avg if yes else D // T
+    q = f"{who} walks {D} km out and comes straight back home. The whole walk takes {T} hours. {who} says the average speed was {claim} km/h. Is {who} right? Give the distance travelled, in km."
+    if 2 * D in nums_in(q): return None
+    return J("j-U7L7-avg", 2, q, yes, "Distance travelled (km)", 2 * D, f"Distance travelled {2 * D} km in {T} hours: {avg} km/h. So {who} is {'right' if yes else 'wrong'}.", "Average speed uses the distance travelled: out and back.")
+STEPS2.update({"U7-L7": [(s_U7L7_round, "medium")]})
+GENS2.update({"U7-L7": [(j_U7L7_back, "medium"), (j_U7L7_avg, "hard")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():

@@ -5,24 +5,24 @@ U7-L1,easy,The graph shows cost = £7 plus £2 per hour. Use the graph to find t
 U7-L1,easy,"The line goes through (0, 9) and (4, 25). What is its starting value? (Where does it meet the y-axis?)",Starting value,One answer,1,
 U7-L1,easy,"The line goes through (0, 5) and (4, 17). How much does it go up for every 1 across?",Up for every 1 across,One answer,1,
 U7-L1,easy,Use the graph. What is the value of y when x = 8?,y,Not used,,the same skill as reading the cost graph (0-green-2)
-U7-L1,easy,"A taxi charges £7 plus £4 per mile. What does a 3-mile journey cost, in £?",answer,One answer,1,
-U7-L1,easy,"A taxi charges £7 plus £2 per mile. What does an 8-mile journey cost, in £?",answer,One answer,1,
+U7-L1,easy,"A taxi charges £4 plus £4 per mile. What does a 9-mile journey cost, in £?",answer,One answer,1,
+U7-L1,easy,"A taxi charges £6 plus £4 per mile. What does an 8-mile journey cost, in £?",answer,One answer,1,
 U7-L1,medium,A plumber charges a £15 call-out fee plus £25 per hour. What is the cost of a 6-hour job?,Cost (£),Not used,,the same skill as the taxi cost question
 U7-L1,medium,"An empty pool is filled at 80 litres per minute. Which point is on its graph of water (litres) against time (minutes): (7, 80), (560, 7), (7, 560)?",On the graph,Not used,,a two- or three-option choice that can be guessed
 U7-L1,medium,"A bike hire graph goes through (0, 15) and (5, 50). Find the fixed charge and the cost per hour.",Fixed charge (£) · £ per hour,Each answer,2,
 U7-L1,medium,Bike hire costs £18 plus £7 per hour. How many hours can you hire for £88?,Hours,Not used,,replaced by a version that can be stepped or plain
 U7-L1,medium,Plan A costs £15 plus £4 per hour. Plan B costs £25 plus £2 per hour. Which plan is cheaper for 7 hours?,Cheaper,Not used,,a two- or three-option choice that can be guessed
-U7-L1,medium,"A line goes through (0, 20) and (4, 48). What is its gradient?",answer,Not used,,a near copy of one of the lesson's own question types
-U7-L1,medium,Hire costs £10 plus £9 per hour. How many hours do you get for £118?,answer,Not used,,a near copy of one of the lesson's own question types
-U7-L1,medium,"Cost = £30 plus £2 per hour. Read the graph: what does 5 hours cost, in £?",answer,Not used,,a near copy of one of the lesson's own question types
+U7-L1,medium,Hire costs £40 plus £8 per hour. How many hours do you get for £80?,answer,Not used,,a near copy of one of the lesson's own question types
+U7-L1,medium,"Cost = £10 plus £7 per hour. Read the graph: what does 8 hours cost, in £?",answer,Not used,,a near copy of one of the lesson's own question types
+U7-L1,medium,"A line goes through (0, 15) and (4, 47). What is its gradient?",answer,Not used,,a near copy of one of the lesson's own question types
 U7-L1,hard,A hire company charges £30 plus £8 per day. Sam paid £78. How many days did he hire for?,Days,Not used,,the same skill as hours for a budget
 U7-L1,hard,"A graph of cost against hours goes through (0, 25) and (4, 41). What is the fixed charge, and what is the rate per hour?",Fixed charge (£) · Rate (£ per hour),Not used,,the same skill as the fixed charge and rate from a graph
 U7-L1,hard,Plan A costs £5 plus £7 per hour. Plan B costs £25 plus £3 per hour. After how many hours do they cost the same?,Hours,One answer,2,two rules made equal
 U7-L1,hard,Plan A costs £5 plus £8 per hour. Plan B costs £20 plus £7 per hour. After how many hours do they cost the same?,Hours,Not used,,the same skill as 0-red-2
 U7-L1,hard,Phone deal X costs £9 a month plus 4p a minute. Deal Y costs 14p a minute with no monthly charge. How many minutes a month make them cost the same?,Minutes,One answer,2,"pounds and pence, then two rules made equal"
 U7-L1,hard,Candle A is 27 cm tall and burns 3 cm per hour. Candle B is 11 cm tall and burns 1 cm per hour. After how many hours are they the same height?,Hours,One answer,2,"two rules that go down, made equal"
-U7-L1,hard,Plan A: £15 plus £4 per hour. Plan B: £25 plus £2 per hour. After how many hours do they cost the same?,answer,Not used,,a near copy of one of the lesson's own question types
-U7-L1,hard,"Plan A: £5 plus £5 per hour. Plan B: £35 plus £3 per hour. When they cost the same, what is the cost, in £?",answer,Not used,,a near copy of one of the lesson's own question types
+U7-L1,hard,"Plan A: £5 plus £9 per hour. Plan B: £25 plus £4 per hour. When they cost the same, what is the cost, in £?",answer,Not used,,a near copy of one of the lesson's own question types
+U7-L1,hard,Plan A: £20 plus £4 per hour. Plan B: £35 plus £3 per hour. After how many hours do they cost the same?,answer,Not used,,a near copy of one of the lesson's own question types
 U7-L1,medium,Plan A costs £5 plus £7 per hour. Plan B costs £25 plus £3 per hour. Ruby says Plan A is cheaper for 2 hours. Is Ruby right? Give the cost of Plan A for 2 hours.,Is it right? (Yes/No) · Plan A (£),Is it right? + justify,2,new question; 15 of 30 have the answer Yes
 U7-L1,medium,"A graph of the cost of hiring a boat goes through (0, 30) and (5, 50), where x is hours and y is £. Ruby says it costs more than £6 per hour. Is Ruby right? Give the cost per hour.",Is it right? (Yes/No) · Cost per hour (£),Is it right? + justify,2,new question; 9 of 30 have the answer Yes
 U7-L1,hard,Plan A costs £30 plus £3 per hour. Plan B costs £35 plus £2 per hour. Isla says they cost the same for 7 hours. Is Isla right? Give the cost when the two plans cost the same.,Is it right? (Yes/No) · Cost when equal (£),Is it right? + justify,2,new question; 11 of 30 have the answer Yes
@@ -36,22 +36,22 @@ U7-L2,easy,A phone plan costs £10 a month including 100 minutes. Extra minutes 
 U7-L2,easy,"The graph shows the water in a tank. It starts at (0, 25). How much water was in the tank at the start?",Litres,One answer,1,
 U7-L2,easy,"The first section goes from (0, 15) to (3, 39). How much water was added in that section?",Litres added,Not used,,part of the section rate question (1-green-2)
 U7-L2,easy,"The first section goes from (0, 35) to (2, 55). What is the rate, in litres per minute?",Litres per minute,One answer,1,
-U7-L2,easy,"A tank fills at 9 litres a minute for 3 minutes, then at 5 litres a minute for 5 minutes. How many litres are in it at the end?",answer,Not used,,a near copy of one of the lesson's own question types
+U7-L2,easy,"A tank fills at 9 litres a minute for 6 minutes, then at 2 litres a minute for 6 minutes. How many litres are in it at the end?",answer,Not used,,a near copy of one of the lesson's own question types
 U7-L2,medium,"A bath fills at 3 litres per minute for 6 minutes, then at 4 litres per minute for 5 minutes. Its graph has corners at (0, 0), (6, ?) and (11, ?). Find the missing numbers.","(6, ?) · (11, ?)",Each answer,2,
 U7-L2,medium,"Parking costs £5 for the first hour, then £2.50 for every extra hour. What does 3 hours cost?",Cost (£),One answer,1,
 U7-L2,medium,"A plant is 7 cm tall. It grows 1 cm a week for 3 weeks, then 6 cm a week for 3 weeks. How tall is it after 6 weeks?",Height (cm),Not used,,the same skill as the two-section question
 U7-L2,medium,"A tank graph goes (0, 0) → (6, 66) → (8, 86). Find the rate in each section.",Section 1 (litres/min) · Section 2 (litres/min),Each answer,2,
 U7-L2,medium,"A battery graph goes from (0, 100) to (6, 60), then to (11, 0). After how many hours does the battery run out? How much is left after 6 hours?",Runs out (hours) · Left after 6 hours (%),Each answer,2,
 U7-L2,medium,"A plant graph goes (0, 6) → (4, 11) → (5, 11) → (7, 21). For how many weeks did the plant not grow?",Weeks,One answer,1,
-U7-L2,medium,"A phone plan costs £7 a month including 200 minutes, then 10p a minute. What does 400 minutes cost, in £?",answer,Not used,,a near copy of one of the lesson's own question types
-U7-L2,medium,"A tank graph goes (0, 0) → (3, 33) → (5, 37). What is the rate in the second section, in litres per minute?",answer,Not used,,a near copy of one of the lesson's own question types
+U7-L2,medium,"A phone plan costs £5 a month including 100 minutes, then 5p a minute. What does 220 minutes cost, in £?",answer,Not used,,a near copy of one of the lesson's own question types
+U7-L2,medium,"A tank graph goes (0, 0) → (3, 18) → (7, 50). What is the rate in the second section, in litres per minute?",answer,Not used,,a near copy of one of the lesson's own question types
 U7-L2,hard,"A tank fills at 15 litres per minute until it holds 75 litres, then at 3 litres per minute. How long does it take to hold 102 litres?",Minutes,Not used,,replaced by a version that can be stepped or plain
 U7-L2,hard,"Plan A costs £16 a month with unlimited calls. Plan B costs £6 a month including 100 minutes, then 10p a minute. For how many minutes do they cost the same?",Minutes,One answer,2,"included minutes, then pence and pounds"
 U7-L2,hard,"A tank fills at 4 litres a minute for 3 minutes, then at 18 litres a minute. After how many minutes does it hold 66 litres? Which section of its graph is steeper?",Minutes · Steeper,Not used,,the same skill as the stepped 'how long to reach' question
 U7-L2,hard,"A tank graph goes (0, 0) → (5, 65) → (9, 81). When did the tank hold 77 litres?",Minutes,One answer,2,"find the section, then work on from its corner"
 U7-L2,hard,"One section goes (0, 0) → (5, 35) and the next goes (5, 35) → (8, 71). Which section is faster, and by how many litres per minute?",Faster · By (litres/min),All boxes right,2,the choice only counts with the difference in rates
 U7-L2,hard,"A phone deal costs £11 a month including 200 minutes, then 5p a minute. Its graph is flat, then slopes up. At how many minutes does the slope start? What is the cost for 300 minutes?",Slope starts (minutes) · Cost (£),Each answer,2,
-U7-L2,hard,"A tank fills at 11 litres a minute for 2 minutes, then at 1 litres a minute. After how many minutes does it hold 25 litres?",answer,Not used,,a near copy of one of the lesson's own question types
+U7-L2,hard,"A tank fills at 2 litres a minute for 3 minutes, then at 13 litres a minute. After how many minutes does it hold 45 litres?",answer,Not used,,a near copy of one of the lesson's own question types
 U7-L2,medium,"A tank graph goes (0, 0) → (3, 15) → (8, 35). Zara says the tank fills faster in the second section. Is Zara right? Give the rate in the second section, in litres per minute.",Is it right? (Yes/No) · Second section (litres/min),Is it right? + justify,2,new question; 15 of 30 have the answer Yes
 U7-L2,hard,"A tank fills at 11 litres per minute until it holds 44 litres, then at 4 litres per minute. How long does it take to hold 76 litres?",Minutes for the first section · Litres still needed after that · Total minutes,Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
 U7-L3,easy,A bath has 70 litres in it. It drains at 7 litres per minute. How much is left after 2 minutes?,Litres,One answer,1,
@@ -60,22 +60,22 @@ U7-L3,easy,"A bath fills at 17 litres a minute for 2 minutes, is left for 3 minu
 U7-L3,easy,"A section goes from (1, 60) to (5, 60). What is its rate? (It's flat.)",Rate,One answer,1,
 U7-L3,easy,"A section goes from (0, 32) to (4, 0). How much did the water go down by? How long did it take?",Down by (litres) · Time (minutes),Not used,,part of the falling-section rate question (1-green-2)
 U7-L3,easy,"A section goes from (0, 35) to (7, 0). What is its rate, in litres per minute?",Litres per minute,One answer,1,
-U7-L3,easy,A tank has 24 litres and drains at 6 litres a minute. How many minutes until it is empty?,answer,Not used,,a near copy of one of the lesson's own question types
+U7-L3,easy,A tank has 100 litres and drains at 10 litres a minute. How many minutes until it is empty?,answer,Not used,,a near copy of one of the lesson's own question types
 U7-L3,medium,A candle is 22 cm tall and burns 2 cm an hour for 9 hours. How tall is it then?,Height (cm),Not used,,the same skill as draining for a time (0-green-0)
 U7-L3,medium,"A phone battery is at 90%. It loses 20% an hour for 2 hours, then charges at 15% an hour for 1 hour. What is the battery after 3 hours?",Battery (%),One answer,1,
 U7-L3,medium,"A lift starts at floor 0. It goes up 3 floors a second for 3 seconds, waits 2 seconds, then comes down 3 floors a second for 2 seconds. Which floor does it end on?",Floor,Not used,,the same skill as the battery question
 U7-L3,medium,"A candle graph goes from (0, 35) to (7, 0). What is the rate, in cm per hour?",cm per hour,Not used,,the same skill as the falling-section rate (1-green-2)
 U7-L3,medium,"A tank graph goes (0, 0) → (4, 60) → (7, 60) → (11, 0). Find the rate in each section.",Section 1 · Section 2 · Section 3,Each answer,3,
 U7-L3,medium,"Tank A empties from (0, 76) to (4, 0). Tank B empties from (0, 68) to (4, 0). Which tank empties faster?",Faster,Not used,,a two- or three-option choice that can be guessed
-U7-L3,medium,"A section goes from (2, 35) to (7, 20). What is its rate?",answer,Not used,,a near copy of one of the lesson's own question types
+U7-L3,medium,"A section goes from (1, 32) to (4, 20). What is its rate?",answer,Not used,,a near copy of one of the lesson's own question types
 U7-L3,hard,"A tank holds 105 litres. It drains at 10 litres a minute for 5 minutes, then at 11 litres a minute until it is empty. How long does it take to empty?",Minutes,One answer,2,"what's left after the first section, then the time at the new rate"
 U7-L3,hard,"A bath fills from a tap at 8 litres a minute, but the plug is out and 4 litres a minute drain away. How long does it take to reach 24 litres?",Minutes,One answer,2,combine the two rates first
 U7-L3,hard,"A pool has 200 litres. It is drained at 10 litres a minute for 6 minutes, then refilled at 20 litres a minute. How long does refilling take to get back to 200 litres?",Minutes,Not used,,the same skill as the two-section draining question
 U7-L3,hard,"A section goes from (4, 60) to (9, 5). What is its rate?",Rate,Not used,,the same skill as the falling-section rate (1-green-2)
 U7-L3,hard,A bath holds 90 litres when full. It fills at 10 litres a minute and empties at a rate of −15 litres a minute. How much longer does filling take than emptying?,Minutes longer,One answer,2,"two times from two rates, then the difference"
 U7-L3,hard,"A section has a rate of −6 litres per minute. It starts at (4, 36). Where does it meet the x-axis? Give the x-value.",x,One answer,2,work back from the rate to where the graph meets the x-axis
-U7-L3,hard,A tank has 24 litres. Water flows in at 1 litres a minute and out at 7 litres a minute at the same time. How many minutes until it is empty?,answer,Not used,,a near copy of one of the lesson's own question types
-U7-L3,hard,"A section has a rate of −9 and starts at (1, 81). At what x-value does it meet the x-axis?",answer,Not used,,a near copy of one of the lesson's own question types
+U7-L3,hard,A tank has 36 litres. Water flows in at 1 litres a minute and out at 7 litres a minute at the same time. How many minutes until it is empty?,answer,Not used,,a near copy of one of the lesson's own question types
+U7-L3,hard,"A section has a rate of −7 and starts at (2, 63). At what x-value does it meet the x-axis?",answer,Not used,,a near copy of one of the lesson's own question types
 U7-L3,medium,"A tank graph goes (0, 0) → (2, 28) → (5, 28) → (12, 0). Noor says the tank empties faster than it fills. Is Noor right? Give the rate of the last section, in litres per minute.",Is it right? (Yes/No) · Rate of the last section (litres/min),Is it right? + justify,2,new question; 18 of 30 have the answer Yes
 U7-L3,hard,"A tank has 30 litres. Water flows in at 8 litres a minute and out at 11 litres a minute at the same time. Noor says the tank is empty after 2 minutes. Is Noor right? Give the overall rate of change of the water, in litres per minute.",Is it right? (Yes/No) · Overall rate (litres/min),Is it right? + justify,2,new question; 15 of 30 have the answer Yes
 U7-L3,medium,"A bath fills at 14 litres a minute for 4 minutes. It is left for 3 minutes, then drains at 28 litres a minute. How many minutes after it started filling is the bath empty?",Litres in the bath when full · Minutes to drain · Minutes until empty,Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
@@ -85,21 +85,21 @@ U7-L4,easy,"A curve goes through (0, 0) and (3, 15). What is the average rate of
 U7-L4,easy,"Look at the graph. Which shows something increasing faster and faster: A, B or C?",Graph,Not used,,a two- or three-option choice that can be guessed
 U7-L4,easy,"A graph of height against time is a curve going up that gets steeper. Is the height increasing faster and faster, more and more slowly, or at a constant rate?",Increasing,Not used,,a two- or three-option choice that can be guessed
 U7-L4,easy,"In a heatwave, a pond's water level falls slowly at first, then faster and faster. Does its graph go up or down? Does it get steeper or flatter?",Up or down · Steeper or flatter,Not used,,a two- or three-option choice that can be guessed
-U7-L4,easy,"A curve goes through (4, 9) and (6, 15). What is the average rate between these points?",answer,Not used,,a near copy of one of the lesson's own question types
+U7-L4,easy,"A curve goes through (1, 4) and (6, 29). What is the average rate between these points?",answer,Not used,,a near copy of one of the lesson's own question types
 U7-L4,medium,"A curve goes through (0, 0), (6, 6) and (11, 16). Find the average rate from 0 to 6 seconds and from 6 to 11 seconds.",0 to 6 s · 6 to 11 s,Each answer,2,
 U7-L4,medium,A container is two cylinders. The bottom one is 18 cm tall and fills in 6 seconds. The top one is 10 cm tall and fills in 2 seconds. Find how fast the level rises in each. Which cylinder is wider?,Bottom (cm/s) · Top (cm/s) · Wider,Is it right? + justify,3,the two rates justify which cylinder is wider
 U7-L4,medium,"A graph of height against time is a curve that gets steeper. Which container could it be: narrow at the bottom and wide at the top, wide at the bottom and narrow at the top, or a cylinder?",Container,Not used,,a two- or three-option choice that can be guessed
 U7-L4,medium,"A plant is 7 cm tall. It grows 3 cm in week 1, 5 cm in week 2 and 7 cm in week 3. How tall is it after 3 weeks? Is its graph a straight line, a curve that gets steeper or a curve that gets flatter?",Height (cm) · Graph,Not used,,"the shape is a choice that can be guessed, and the height is only a sum"
 U7-L4,medium,"An oven graph goes (0, 20) → (10, 220) → (20, 270) → (30, 270), with time in minutes and temperature in °C. Find the average rate in the first 10 minutes and in the next 10 minutes.",First 10 min · Next 10 min,Each answer,2,
 U7-L4,medium,"A frog jumps from the ground and lands on the ground. Which sketch shows its height against time: a smooth arch, a straight line up then a straight line down, or up then flat?",Sketch,Not used,,a two- or three-option choice that can be guessed
-U7-L4,medium,Water pours at 60 cm³ a second into a cylinder with a cross-section of 20 cm². How many cm a second does the level rise?,answer,Not used,,a near copy of one of the lesson's own question types
+U7-L4,medium,Water pours at 120 cm³ a second into a cylinder with a cross-section of 5 cm². How many cm a second does the level rise?,answer,Not used,,a near copy of one of the lesson's own question types
 U7-L4,hard,Water pours at 120 cm³ a second into a cylinder with a cross-section of 30 cm². Then it reaches a wider cylinder with a cross-section of 40 cm². How fast does the level rise in each?,Bottom (cm/s) · Top (cm/s),All boxes right,2,rate ÷ cross-section for each part
 U7-L4,hard,Water pours at 20 cm³ a second. The bottom cylinder has a cross-section of 10 cm² and is 8 cm tall. The top cylinder has a cross-section of 20 cm² and is 4 cm tall. How long does it take to fill both?,Seconds,Not used,,replaced by a version that can be stepped or plain
 U7-L4,hard,"A curve goes through (3, 4) and (8, 14). What is the average rate between these points?",Rate,Not used,,the same skill as the average rate question (0-green-2)
 U7-L4,hard,"A bath fills steadily. The tap is turned off. Then the plug is pulled out. Which sketch of the water level fits: up, flat, then a sudden jump up, then flat; up, then a jump up, then flat; or up, flat, then down?",Sketch,Not used,,a two- or three-option choice that can be guessed
 U7-L4,hard,"A car park has 0 cars at 7 am, 13 at 8 am, 44 at 9 am and 89 at 10 am. Find the number of cars arriving each hour. Is the graph getting steeper or flatter?",7–8 am · 8–9 am · 9–10 am · Graph,Not used,,the first hour's number is in the question; replaced by a justify question
 U7-L4,hard,Two containers are both 16 cm tall and both take 20 seconds to fill at the same steady rate. A is a cylinder. B is wide at the bottom and narrow at the top. How high is the water in A after 10 seconds? Which is higher after 10 seconds?,Height in A (cm) · Higher,Is it right? + justify,2,the height in A justifies which is higher
-U7-L4,hard,Water pours at 20 cm³ a second. The bottom cylinder has a cross-section of 20 cm² and is 7 cm tall. The top cylinder has a cross-section of 15 cm² and is 8 cm tall. How many seconds to fill both?,answer,Not used,,a near copy of one of the lesson's own question types
+U7-L4,hard,Water pours at 20 cm³ a second. The bottom cylinder has a cross-section of 15 cm² and is 8 cm tall. The top cylinder has a cross-section of 20 cm² and is 4 cm tall. How many seconds to fill both?,answer,Not used,,a near copy of one of the lesson's own question types
 U7-L4,medium,"A car park has 0 cars at 7 am, 64 at 8 am, 117 at 9 am and 163 at 10 am. Zara says the graph of the number of cars gets flatter. Is Zara right? Give the number of cars that arrive between 9 am and 10 am.",Is it right? (Yes/No) · Cars arriving 9–10 am,Is it right? + justify,2,new question; 16 of 30 have the answer Yes
 U7-L4,hard,"A curve of height (cm) against time (seconds) goes through (0, 0), (3, 15) and (5, 19). Mia says the water rises faster between 3 and 5 seconds than in the first 3 seconds. Is Mia right? Give the average rate between 3 and 5 seconds.",Is it right? (Yes/No) · Average rate (cm per second),Is it right? + justify,2,new question; 12 of 30 have the answer Yes
 U7-L4,medium,Water pours at 30 cm³ a second into a cylinder with a cross-section of 15 cm². How many seconds does it take for the water level to rise by 6 cm?,How fast the level rises (cm a second) · Seconds,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
@@ -110,16 +110,16 @@ U7-L5,easy,A train travels 200 km at 100 km/h. How many hours does it take?,Hour
 U7-L5,easy,Change 25 m/s into km/h.,km/h,One answer,1,
 U7-L5,easy,"A distance-time graph goes from (0, 0) to (3, 90), in hours and km. What is the speed?",Speed (km/h),Not used,,the same skill as speed from a distance and a time (0-green-0)
 U7-L5,easy,Change 35 m/s into km/h. Which is faster: 35 m/s or 114 km/h?,35 m/s in km/h · Faster,Is it right? + justify,2,the speed in km/h justifies which is faster
-U7-L5,easy,A car travels 420 km at 70 km/h. How many hours does it take?,answer,Not used,,a near copy of one of the lesson's own question types
-U7-L5,easy,A car travels 200 km in 5 hours. What is its speed in km/h?,answer,Not used,,a near copy of one of the lesson's own question types
-U7-L5,easy,A car travels at 45 km/h for 3 hours. How many km does it go?,answer,Not used,,a near copy of one of the lesson's own question types
+U7-L5,easy,A car travels 90 km in 3 hours. What is its speed in km/h?,answer,Not used,,a near copy of one of the lesson's own question types
+U7-L5,easy,A car travels at 85 km/h for 4 hours. How many km does it go?,answer,Not used,,a near copy of one of the lesson's own question types
+U7-L5,easy,A car travels 510 km at 85 km/h. How many hours does it take?,answer,Not used,,a near copy of one of the lesson's own question types
 U7-L5,medium,A runner covers 125 m in 25 seconds. What is her speed in m/s?,Speed (m/s),Not used,,"the same skill as 0-green-0, in m/s"
 U7-L5,medium,A bus travels 63 km in 45 minutes. What is its speed in km/h?,Speed (km/h),One answer,2,change minutes into a fraction of an hour first
 U7-L5,medium,A walker goes at 12 km/h. How many minutes does it take to walk 3 km?,Minutes,One answer,2,"minutes for 1 km, then for the whole distance"
 U7-L5,medium,Change 90 km/h into m/s.,m/s,One answer,1,
 U7-L5,medium,5 miles is about 8 km. Change 70 mph into km/h.,km/h,One answer,1,
 U7-L5,medium,"Line A goes from (0, 0) to (2, 180). Line B goes from (0, 0) to (2, 160). Both are km against hours. Which is faster, and by how many km/h?",Faster · By (km/h),Not used,,replaced by a justify question (j-U7L5-line)
-U7-L5,medium,Change 45 m/s into km/h.,answer,Not used,,a near copy of one of the lesson's own question types
+U7-L5,medium,Change 50 m/s into km/h.,answer,Not used,,a near copy of one of the lesson's own question types
 U7-L5,medium,Change 144 km/h into m/s.,answer,Not used,,a near copy of one of the lesson's own question types
 U7-L5,hard,A car travels 63 km in 36 minutes. What is its speed in km/h?,Speed (km/h),One answer,2,minutes that are not a simple fraction of an hour
 U7-L5,hard,A plane flies at 500 km/h for 1 hour 30 minutes. How far does it fly?,Distance (km),One answer,2,hours and minutes together
@@ -127,7 +127,7 @@ U7-L5,hard,A drone flies 0.6 km in 2 minutes. What is its speed in m/s?,Speed (m
 U7-L5,hard,"A horse gallops at 15 m/s. A car drives at 62 km/h. Which is faster, and by how many km/h?",Faster · By (km/h),Not used,,replaced by a justify question (j-U7L5-compare)
 U7-L5,hard,A car drives at 72 km/h. How many metres does it travel in one second?,Metres,One answer,2,km/h into metres each second
 U7-L5,hard,5 miles is about 8 km. The speed limit is 50 mph. A car drives at 72 km/h. Give its speed in mph. Is it over the limit?,mph · Limit,Is it right? + justify,2,the speed in mph justifies over or under the limit
-U7-L5,hard,A car drives at 18 km/h. How many seconds does it take to go 100 m?,answer,Not used,,a near copy of one of the lesson's own question types
+U7-L5,hard,"A car drives at 36 km/h. How many seconds does it take to go 1,200 m?",answer,Not used,,a near copy of one of the lesson's own question types
 U7-L5,medium,"Two distance-time graphs are in km against hours. Line A goes from (0, 0) to (3, 195). Line B goes from (0, 0) to (4, 300). Ruby says B is faster. Is Ruby right? Give the speed of line B in km/h.",Is it right? (Yes/No) · Speed of B (km/h),Is it right? + justify,2,new question; 18 of 30 have the answer Yes
 U7-L5,hard,A train travels 36 km in 20 minutes. Tom says the train is faster than 20 m/s. Is Tom right? Give the train's speed in km/h.,Is it right? (Yes/No) · Train's speed (km/h),Is it right? + justify,2,new question; 16 of 30 have the answer Yes
 U7-L5,medium,"A cyclist rides 24 km in 30 minutes. At the same speed, how far will she ride in 5 hours?",Speed (km/h) · Distance (km),Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
@@ -138,22 +138,46 @@ U7-L6,easy,"A section is flat from (1, 90) to (2.5, 90), in hours and km. What i
 U7-L6,easy,"A cyclist rides 90 km in 3 hours, including a stop. What is her average speed?",Average speed (km/h),Not used,,the same skill as the average speed from the graph (1-green-1)
 U7-L6,easy,"Look at the graph. What is the total distance, the total time, and the average speed?",Distance (km) · Time (hours) · Average (km/h),Final answer only,1,
 U7-L6,easy,A bus travels 10 km in the first hour and 40 km in the second hour. What is its average speed?,Average speed (km/h),One answer,1,
-U7-L6,easy,"A section goes from (1, 20) to (3, 60), in hours and km. What is its speed in km/h?",answer,Not used,,a near copy of one of the lesson's own question types
+U7-L6,easy,"A section goes from (1, 40) to (3, 120), in hours and km. What is its speed in km/h?",answer,Not used,,a near copy of one of the lesson's own question types
 U7-L6,medium,"Sam cycles at 9 km/h for 3 hours, rests for 2 hours, then rides 24 km in 1 hour. The corners of the graph are (3, ?), (?, 27) and (6, ?). Find the missing numbers.","(3, ?) · (?, 27) · (6, ?)",Each answer,3,
 U7-L6,medium,"A journey goes (0, 0) → (1, 35) → (2, 35) → (4, 75), in hours and km. Find the speed of each moving section.",First (km/h) · Last (km/h),Each answer,2,
 U7-L6,medium,"A journey goes (0, 0) → (1, 10) → (3, 40) → (4, 70), in hours and km. Which section is fastest, and what is its speed?",Fastest · Speed (km/h),Is it right? + justify,2,the speed justifies which section is fastest
 U7-L6,medium,"A car goes 80 km at 10 km/h, then 80 km at 40 km/h. How many hours does each part take? What is its average speed?",First part (h) · Second part (h) · Average (km/h),Final answer only,2,"the time for each part, then total ÷ total"
 U7-L6,medium,"Zara runs 12 km in 30 minutes, then 8 km in 30 minutes. What is the average speed in km/h?",Average (km/h),One answer,2,"add distances and minutes, then km/h"
 U7-L6,medium,A runner averages 13 km/h for 2 hours. She ran 10 km in the first hour. How far did she run in the second hour?,Distance (km),One answer,1,
-U7-L6,medium,"A journey: 50 km/h for 3 h, a 1-hour stop, then 45 km/h for 1 h. What is the average speed in km/h?",answer,Not used,,a near copy of one of the lesson's own question types
+U7-L6,medium,"A journey: 30 km/h for 2 h, a 1-hour stop, then 20 km/h for 2 h. What is the average speed in km/h?",answer,Not used,,a near copy of one of the lesson's own question types
 U7-L6,hard,"Ana walks at 8 km/h. 1 hour later, Ben cycles after her from the same place at 24 km/h. How many hours after Ana set off does Ben catch up? How far from the start?",Hours · Distance (km),All boxes right,2,two journeys: when and where they meet
 U7-L6,hard,"A distance-time graph goes from (0, 0) to (15, 6), with time in minutes and distance in km. What is the speed in km/h?",Speed (km/h),One answer,2,"minutes on the axis, km/h in the answer"
 U7-L6,hard,"A journey goes (0, 0) → (1.5, 42) → (2, 42) → (3.5, 78), in hours and km. Find the speed of each moving section.",First (km/h) · Last (km/h),Not used,,the same skill as 0-yellow-1
 U7-L6,hard,"Kai cycles 60 km at 20 km/h, then 90 km at 30 km/h. What is the average speed?",Average (km/h),Not used,,the same skill as 1-yellow-0
 U7-L6,hard,A train averages 110 km/h over 5 hours. In the first 4 hours it averaged 120 km/h. What was its average speed in the last hour?,Speed (km/h),One answer,2,work back from an average
 U7-L6,hard,A walk is 12 km. Ali wants to average 6 km/h. The first 6 km is at 4 km/h. What speed must the rest be at?,Speed (km/h),One answer,2,"the time allowed, then the time left"
-U7-L6,hard,"A cyclist rides 60 km at 30 km/h, then 60 km at 20 km/h. What is the average speed in km/h?",answer,Not used,,a near copy of one of the lesson's own question types
+U7-L6,hard,"A cyclist rides 30 km at 10 km/h, then 60 km at 20 km/h. What is the average speed in km/h?",answer,Not used,,a near copy of one of the lesson's own question types
 U7-L6,medium,"A journey goes (0, 0) → (2, 90) → (4, 90) → (6, 190), in hours and km. Amir says the last section is faster than the first. Is Amir right? Give the speed of the last section in km/h.",Is it right? (Yes/No) · Speed of the last section (km/h),Is it right? + justify,2,new question; 18 of 30 have the answer Yes
 U7-L6,hard,"A car goes 120 km at 30 km/h, then 120 km at 10 km/h. Leo says its average speed is 20 km/h. Is Leo right? Give the total time for the journey, in hours.",Is it right? (Yes/No) · Total time (hours),Is it right? + justify,2,new question; 16 of 30 have the answer Yes
 U7-L6,medium,"Zara cycles at 40 km/h for 3 hours, stops for 1 hour, then cycles 50 km in 1 hour. What is the average speed for the whole journey?",Total distance (km) · Total time (hours) · Average speed (km/h),Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
-Cross-topic,hard,A taxi charges £4.19 plus £4.02 per mile. Round each number to 1 significant figure to estimate the cost of a 32.8-mile journey.,Rate per mile to 1 s.f. (£) · Miles to 1 s.f. · Estimate of the cost (£),Stepped or plain,3,new cross-topic question; appears once the lessons U7-L1 are released
+U7-L7,easy,Look at the graph. How far from home is the furthest point?,Distance (km),One answer,1,
+U7-L7,easy,"A journey goes (0, 0) → (2, 80) → (2.5, 80) → (3.5, 0), in hours and km. How many hours is the traveller stopped?",Hours,Not used,,the same skill as Lesson 6's stop question
+U7-L7,easy,"A journey goes (0, 0) → (2, 20) → (3.5, 20) → (4.5, 0), in hours and km. After how many hours is the traveller back home?",Hours,One answer,1,
+U7-L7,easy,"Look at the graph. What is the speed on the way back, in km/h?",Speed (km/h),One answer,1,
+U7-L7,easy,A walk goes 5 km out and 5 km back to the start. What is the distance travelled? What is the displacement at the end?,Distance travelled (km) · Displacement (km),All boxes right,1,distance travelled and displacement only count together
+U7-L7,easy,A round trip covers 18 km in 6 hours altogether. What is the average speed?,Average speed (km/h),Not used,,the same skill as Lesson 6's average speed
+U7-L7,easy,"A section goes from (3, 15) to (4, 0), in hours and km. What is the speed on the way back, in km/h?",answer,Not used,,a near copy of one of the lesson's own question types
+U7-L7,medium,"Ana walks at 4 km/h for 3 hours, rests for 1 hour, then walks home at 6 km/h. The corners of the graph are (3, ?), (4, ?) and (?, 0). Find the missing numbers.","(3, ?) · (4, ?) · (?, 0)",All boxes right,2,"out, the stop, and the time home"
+U7-L7,medium,"A journey goes (0, 0) → (3, 120) → (3.5, 120) → (4.5, 0), in hours and km. How far from home is the traveller after 4 hours?",Distance (km),One answer,2,"find the section, then how far through it"
+U7-L7,medium,"A journey goes (0, 0) → (2, 30) → (3.5, 30) → (5.5, 0), in hours and km. At what two times is the traveller 15 km from home?",First time (h) · Second time (h),Each answer,2,
+U7-L7,medium,"A journey goes (0, 0) → (3, 90) → (3.5, 90) → (6.5, 0), in hours and km. Find the speed out and the speed back.",Out (km/h) · Back (km/h),Each answer,2,
+U7-L7,medium,"A journey goes (0, 0) → (2, 50) → (2.5, 50) → (5, 0), in hours and km. Find the distance travelled and the average speed.",Distance (km) · Average (km/h),Final answer only,2,"distance travelled, not displacement"
+U7-L7,medium,"A car drives 120 km to a beach in 1.5 hours, stays 3 hours, then drives back in 2 hours. Find its speed there and its speed back.",There (km/h) · Back (km/h),Not used,,the same skill as 1-yellow-0
+U7-L7,medium,"A trip goes 40 km out in 1 h, stops for 2 h, then comes back in 2 h. What is the average speed in km/h?",answer,Not used,,a near copy of one of the lesson's own question types
+U7-L7,hard,"A ferry sails 48 km out at 12 km/h, waits 30 minutes, then sails back at 16 km/h. How many hours after leaving does it get back?",Hours,One answer,2,"time out, the wait, and time back"
+U7-L7,hard,Kai walks out at 6 km/h and straight back at 3 km/h. The whole walk takes 3 hours. How far out did Kai walk?,Distance (km),One answer,2,two speeds and one total time
+U7-L7,hard,"A journey goes (0, 0) → (2, 60) → (3, 60) → (5, 0), in hours and km. Between which two times is the traveller more than 30 km from home?",From (h) · To (h),Not used,,the same skill as 0-yellow-2
+U7-L7,hard,"A runner runs out at 12 km/h for 2 hours, then straight back at 6 km/h. How long does the whole run take? What is the average speed?",Hours · Average (km/h),Final answer only,2,"the distance out, the time back, then total ÷ total"
+U7-L7,hard,A bus goes 60 km out at 30 km/h and back the same way at 10 km/h. What is its average speed for the round trip?,Average (km/h),One answer,2,"the time each way, then total ÷ total"
+U7-L7,hard,A walker walks 10 km out at 5 km/h and back the same way. Her average speed for the whole walk is 4 km/h. How many hours did the walk back take?,Hours,One answer,2,work back from an average speed
+U7-L7,hard,A cyclist rides 90 km out at 30 km/h and back at 10 km/h. What is the average speed in km/h?,answer,Not used,,a near copy of one of the lesson's own question types
+U7-L7,medium,"A journey goes (0, 0) → (1, 40) → (1.5, 40) → (5.5, 0), in hours and km. Tom says the traveller came back faster than they went out. Is Tom right? Give the speed on the way back, in km/h.",Is it right? (Yes/No) · Speed back (km/h),Is it right? + justify,2,new question; 8 of 30 have the answer Yes
+U7-L7,hard,"Noor walks 8 km out and comes straight back home. The whole walk takes 2 hours. Noor says the average speed was 8 km/h. Is Noor right? Give the distance travelled, in km.",Is it right? (Yes/No) · Distance travelled (km),Is it right? + justify,2,new question; 13 of 30 have the answer Yes
+U7-L7,medium,"A boat sails 24 km out at 6 km/h, then straight back at 24 km/h. How many hours does the round trip take?",Hours out · Hours back · Total hours,Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+Cross-topic,hard,A taxi charges £2.03 plus £3.24 per mile. Round each number to 1 significant figure to estimate the cost of a 51.2-mile journey.,Rate per mile to 1 s.f. (£) · Miles to 1 s.f. · Estimate of the cost (£),Stepped or plain,3,new cross-topic question; appears once the lessons U7-L1 are released
