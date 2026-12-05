@@ -5,7 +5,7 @@ const TEST_N = { easy: 5, medium: 6, hard: 4 }, rnd = (n) => Math.floor(Math.ran
 const store = {}; const lsGet = (k, d) => (k in store ? store[k] : d), lsSet = (k, v) => (store[k] = v), tHist = (k) => "h" + k, tVer = (k) => "v" + k;
 const F = new Function("TEST_N", "rnd", "shuffle", "lsGet", "tHist", "tVer", code + "; return { buildTest, markParts, diagGroup, testPools };")(TEST_N, rnd, shuffle, lsGet, tHist, tVer);
 const ids8 = Object.keys(bank.lessons);
-for (const [name, ids] of [["L1", ids8.slice(0, 1)], ["L1-2", ids8.slice(0, 2)], ["L1-3", ids8.slice(0, 3)], ["L1-4", ids8.slice(0, 4)], ["L1-5", ids8.slice(0, 5)], ["L1-6", ids8.slice(0, 6)], ["L1-7", ids8.slice(0, 7)]]) {
+for (const [name, ids] of [["L1", ids8.slice(0, 1)], ["L1-2", ids8.slice(0, 2)], ["L1-3", ids8.slice(0, 3)], ["L1-4", ids8.slice(0, 4)], ["L1-5", ids8.slice(0, 5)], ["L1-6", ids8.slice(0, 6)], ["L1-7", ids8.slice(0, 7)], ["L1-8", ids8]]) {
   const bad = {}, tots = [], plains = [], steps = []; let flips = 0, comps = 0, prev = null;
   for (let i = 0; i < 100; i++) {
     const x = F.buildTest(bank, ids, false), lv = (l) => x.filter((p) => p.level === l), cnt = (a, f) => a.filter(f).length;

@@ -219,6 +219,15 @@ o("U7-L7", "m", "1-yellow-0", "each"); o("U7-L7", "m", "1-yellow-1", "last", 2, 
 o("U7-L7", "h", "0-red-0", "one", 2, why="time out, the wait, and time back"); o("U7-L7", "h", "0-red-1", "one", 2, why="two speeds and one total time"); o("U7-L7", "h", "0-red-2", "drop", why="the same skill as 0-yellow-2")
 o("U7-L7", "h", "1-red-0", "last", 2, q=[(r"How long does the whole run take\? ", "")], why="the distance out, the time back, then total ÷ total"); o("U7-L7", "h", "1-red-1", "one", 2, why="the time each way, then total ÷ total"); o("U7-L7", "h", "1-red-2", "one", 2, why="work back from an average speed")
 
+# U7-L8 Displacement-time graphs (2)
+o("U7-L8", "*", "x-", "drop", why=DUP)
+o("U7-L8", "e", "0-green-0", "one", 1); o("U7-L8", "e", "0-green-1", "one", 1); o("U7-L8", "e", "0-green-2", "one", 1)
+o("U7-L8", "e", "1-green-0", "drop", why="the same skill as Lesson 5's distance = speed × time"); o("U7-L8", "e", "1-green-1", "all", 1, why="distance and displacement only count together"); o("U7-L8", "e", "1-green-2", "drop", why=CHO)
+o("U7-L8", "m", "0-yellow-0", "each"); o("U7-L8", "m", "0-yellow-1", "each"); o("U7-L8", "m", "0-yellow-2", "drop", why="the displacement is the diameter given in the question")
+o("U7-L8", "m", "1-yellow-0", "drop", why="the same skill as 0-green-1"); o("U7-L8", "m", "1-yellow-1", "each"); o("U7-L8", "m", "1-yellow-2", "drop", why="the same skill as Lesson 5's speed from a graph")
+o("U7-L8", "h", "0-red-0", "all", 2, why="both corners one side from the start"); o("U7-L8", "h", "0-red-1", "drop", why="the same skill as 1-yellow-1"); o("U7-L8", "h", "0-red-2", "drop", why=CHO)
+o("U7-L8", "h", "1-red-0", "each"); o("U7-L8", "h", "1-red-1", "drop", why="replaced by a version that can be stepped or plain"); o("U7-L8", "h", "1-red-2", "each")
+
 def ruling(lid, lv, s):
     for r in OVR + R:
         if r[0] == lid and r[1] in ("*", lv[0]) and s.startswith(r[2]): return r
@@ -939,6 +948,22 @@ def j_U7L7_avg():
     return J("j-U7L7-avg", 2, q, yes, "Distance travelled (km)", 2 * D, f"Distance travelled {2 * D} km in {T} hours: {avg} km/h. So {who} is {'right' if yes else 'wrong'}.", "Average speed uses the distance travelled: out and back.")
 STEPS2.update({"U7-L7": [(s_U7L7_round, "medium")]})
 GENS2.update({"U7-L7": [(j_U7L7_back, "medium"), (j_U7L7_avg, "hard")]})
+
+# ---- Unit 7 Lesson 8 ----
+def s_U7L8_far():
+    while True:
+        k = rng.choice([2, 3, 4, 5, 6, 8, 10, 20]); a, b, c = (3 * k, 4 * k, 5 * k) if rng.random() < 0.5 else (4 * k, 3 * k, 5 * k); v = rng.choice([1, 2, 5])
+        if (a + b) % v == 0: break
+    q = f"A runner goes round a {a} m by {b} m field at {v} m/s, starting at a corner and running along a {a} m side first. The diagonal is {c} m. When she is furthest from the start, how much bigger is her distance travelled than her displacement?"
+    return STP("st-U7L8-far", 2, q, [("Distance travelled to the furthest point (m)", a + b, "the distance travelled")], ("How much bigger (m)", a + b - c), f"s[0]-{c}",
+        "The furthest point is the opposite corner. How far has she run? Her displacement there is the diagonal.", f"Opposite corner: {a} + {b} = {a + b} m run. Displacement {c} m. {a + b} − {c} = {a + b - c} m.")
+def j_U7L8_same():
+    a = rng.randint(3, 12) * 2; v = rng.choice([1, 2]); t = rng.randint(1, (2 * a) // v); yes = v * t <= a; who = rng.choice(NAMES)
+    q = f"A walker goes round a square with sides of {a} m at {v} m/s, starting at a corner. {who} says that after {t} seconds the walker's displacement is the same as the distance travelled. Is {who} right? Give the distance travelled after {t} seconds."
+    if v * t in nums_in(q): return None
+    return J("j-U7L8-same", 2, q, yes, "Distance travelled (m)", v * t, f"{v} × {t} = {v * t} m walked. {'That is still on the first side, so the displacement is the same.' if yes else f'That is past the first corner ({a} m), so the displacement is less.'} {who} is {'right' if yes else 'wrong'}.", "Distance travelled = speed × time. Is the walker still on the first side?")
+STEPS2.update({"U7-L8": [(s_U7L8_far, "hard")]})
+GENS2.update({"U7-L8": [(j_U7L8_same, "medium")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():

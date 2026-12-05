@@ -871,6 +871,8 @@ function classify(str) {
     if (prev === "(" && next === ")" && /[a-z]/.test(ch) && (i < 2 || /\s/.test(str[i - 2])) && (i + 2 >= str.length || /[\s.,:;?]/.test(str[i + 2]))) { cls.push("T"); continue; }
     // units such as m/s and km/h are words, not algebra
     if (/[A-Za-z\/]/.test(ch)) { let a = i, b = i; while (a > 0 && /[A-Za-z\/]/.test(str[a - 1])) a--; while (b < str.length - 1 && /[A-Za-z\/]/.test(str[b + 1])) b++; if (/^(m\/s|km\/h|cm\/s|m\/min|km\/min|mm\/s|m\/h)$/.test(str.slice(a, b + 1))) { cls.push("T"); continue; } }
+    // a unit letter after a number ("12 m", "5 s", "2 h") is a word, not a variable
+    if (alone && "msh".includes(ch) && /\d\s$/.test(str.slice(Math.max(0, i - 8), i)) && !/^\s*[=+−\-×÷]/.test(str.slice(i + 1))) { cls.push("T"); continue; }
     if (alone && VARS.has(ch)) { cls.push("V"); continue; }
     // "mx" in y = mx + c: both letters are variables
     if (ch === "m" && next === "x" && !isLetter(prev) && !isLetter(str[i + 2])) { cls.push("V"); continue; }
@@ -7578,7 +7580,7 @@ const MIRRORSEND = (() => {
   return { set(x) { if (RT.ok) return; if (x && !on) { on = true; last = ""; tick(); } else if (!x && on) { on = false; clearTimeout(tm); } }, view };
 })();
 // ---------- error reports: anything that goes wrong is sent to the live class script, so the teacher sees what failed, where and on which device ----------
-const BUILD = "2026-12-05 11:59";
+const BUILD = "2026-12-05 12:06";
 const REPORT = (() => {
   const seen = {}; let n = 0;
   function send(msg, detail) {

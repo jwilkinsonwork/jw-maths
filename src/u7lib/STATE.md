@@ -9,14 +9,14 @@ Do Now pointers: L3: U7 L2 / U6 L3 Sharing in a ratio / U4 L11 Equation of a lin
  L6: U7 L5 / U7 L2 / U5 L2 What might the rounded number have been? / Y7 U7 L6 Intersection angles
  L7: U7 L6 / U7 L3 / U5 L3 Rounding to decimal places / Y7 U7 L7 Alternate angles
  L8: U7 L7 / U7 L4 / U5 L4 Estimation / Y7 U7 L8 Corresponding angles
-Live Drive ids (folder 1khfpVL0fAqvMf2MuCj7wpGzmat7oLb7f): manifest 1GJVyA3fObMQJz7SFafMmSxnvm38Q5g6X, home 1_Ab08dzf1e0v026IaA5cWtLy9TsgWOFL,
- u7-test 11s4ytlAVEq0dTG5XIsfj9zeilbm_alXQ, u7-l1 1Hk8yrMlVR9F93YOFs01Br04SPVZUvKG3, u7-l2 12nMOSfeInBO3Bh4WFiB3X37IaZtcGWIn,
- u7-l3 1ts_wOO4L7PUW6Vs2eJXOee19H9iOk3ZU, u7-l4 1KqqblTdneFH6_pKc1LsBewWyH6-45X6K, u7-l5 1P1xxqc-EZ5V1nryNut1515BDNmePfUCr, u7-l6 1meaVjMK5Ly2XEqtG3ofj2SNc5VnkgYtc,
- u7-l7 1-oa6AWT5FMWj7UiN6-eQu8Pdmo-CzC_7
+Live Drive ids (folder 1khfpVL0fAqvMf2MuCj7wpGzmat7oLb7f): manifest 1t_Slh-ui7kzmcZLcMNG8nCoNV3psvgKn, home 1oxYFFUyp2Wt7bnpoEylq3uc3l-yKBOLJ,
+ u7-test 1QnK1ptvDyGKfgjmavfmlc-2GjYI52FrZ, u7-l1 1IslRz-nqatAmbbdJJZAoGNtHIU_4Mqah, u7-l2 1r7vqBkdLT57Hr1QWecet6fHa-shquRYc,
+ u7-l3 124O-kBusDyh32inSd3XQQf4TTeCDhV4I, u7-l4 1yDdIv2gthJbQ9AXL6H4GfbHmW_ZRv8IM, u7-l5 1bkI3jdqTAaBfKvxFWlmkVgzDpiGVTezs, u7-l6 1Pmm_emC5NKjPG0iffOLV7g5LNBId6cTp,
+ u7-l7 1AX7NVRsglpKFVyEQ_fR4OLDb_vZrtsTM, u7-l8 1lT-V7BRP88-vzeGJlR5KsusTtusbv1vK
  (after publish.py, delete dist files not in the manifest)
 Notes: simcheck allows 0/negative answers for u7-l3+. Explorers use .u7x-side (graph + readouts side by side). Marks are pills.
  Student marking scripts must match text without coordinates (KaTeX changes them): use 'HelpN<start>' for activity cards.
-Done: L1–L7 published + embed codes sent.
+Done: ALL of Unit 7 (L1–L8) published; test bank complete (sim L1-8: 30–31 marks, no broken rules) + embed codes sent.
 
 L4 added EXTRA_GRAPHS.ctn (container diagram: prof, fill, labels). Practice-slide graphs capped at 70vh (all U7). sim7.js has L1-4.
 L5: build.py uses u7lib/mathfmt_u7.js for u7 lessons (m/s, km/h read as words); common.fix keeps 'm/s'. Never change /home/claude/mathfmt.js (it would change U5/U6 bytes).

@@ -1,0 +1,3899 @@
+{
+ "id": "U7-L8",
+ "unit": "Year 8 · Real-life graphs",
+ "title": "Displacement-time graphs (2)",
+ "objectives": [
+  {
+   "n": "1",
+   "short": "Round a shape",
+   "head": "Sketch displacement for journeys round shapes",
+   "text": "I can sketch the displacement-time graph for a walk around a 2-D shape, using the straight-line distance from the start.",
+   "pos": "Be able to sketch displacement-time graphs for journeys around 2-D shapes, interpreting displacement as the straight-line distance from the start",
+   "cycle": "Part 1"
+  },
+  {
+   "n": "2",
+   "short": "Distance or displacement?",
+   "head": "Compare distance-time and displacement-time graphs",
+   "text": "I can draw the distance-time and displacement-time graphs for the same journey, and explain how they differ.",
+   "pos": "Understand the difference between distance-time and displacement-time graphs for the same journey",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: sketch displacement for journeys round shapes"
+  ],
+  [
+   "24–39",
+   "Part 2: compare distance-time and displacement-time graphs (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Exit ticket B slips. Rulers. Optional: a metre stick or tape to walk a square in the classroom.",
+ "prereq": [
+  {
+   "title": "Perimeter",
+   "remind": "Add up all the sides.",
+   "eg": "a 6 metres by 8 metres rectangle: 28 metres"
+  },
+  {
+   "title": "Displacement",
+   "remind": "How far from the start, in a straight line.",
+   "eg": "walk 3 metres out and 1 metre back: displacement 2 metres"
+  },
+  {
+   "title": "Time from speed",
+   "remind": "Time = distance ÷ speed.",
+   "eg": "10 metres at 2 m/s: 5 seconds"
+  }
+ ],
+ "explore": {
+  "title": "the walk around a shape",
+  "intro": "A walker goes round a shape at 1 m/s, starting at the red dot. The dashed line is the displacement: the straight-line distance back to the start. Watch both graphs build.",
+  "prompts": [
+   "On which sides does the displacement graph go up in a straight line? Why?",
+   "Where is the walker furthest from the start?",
+   "Why does the distance-time graph never go down?",
+   "Which shape gives a displacement graph like an arch?"
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Displacement",
+   "meaning": "How far something is from its starting point, in a straight line.",
+   "eg": "walk 3 km out and 1 km back: displacement 2 km",
+   "match": "Straight-line distance from the start.",
+   "tr": {
+    "ar": "الإزاحة",
+    "bn": "সরণ",
+    "zh": "位移",
+    "fr": "Déplacement",
+    "pl": "Przemieszczenie",
+    "pt": "Deslocamento",
+    "ro": "Deplasare",
+    "es": "Desplazamiento",
+    "tr": "Yer değiştirme",
+    "uk": "Переміщення",
+    "ur": "ہٹاؤ"
+   }
+  },
+  {
+   "word": "Distance travelled",
+   "meaning": "The total length of the path, out and back. It never goes down.",
+   "eg": "3 km out and 3 km back: 6 km travelled",
+   "match": "The total length of the path.",
+   "tr": {
+    "ar": "المسافة المقطوعة",
+    "bn": "অতিক্রান্ত দূরত্ব",
+    "zh": "走过的路程",
+    "fr": "Distance parcourue",
+    "pl": "Przebyta droga",
+    "pt": "Distância percorrida",
+    "ro": "Distanța parcursă",
+    "es": "Distancia recorrida",
+    "tr": "Alınan yol",
+    "uk": "Пройдений шлях",
+    "ur": "طے شدہ فاصلہ"
+   }
+  },
+  {
+   "word": "Perimeter",
+   "meaning": "The distance all the way around the edge of a shape.",
+   "eg": "a 4 metres by 3 metres rectangle: 14 metres",
+   "match": "The distance around the edge.",
+   "tr": {
+    "ar": "المحيط",
+    "bn": "পরিসীমা",
+    "zh": "周长",
+    "fr": "Périmètre",
+    "pl": "Obwód",
+    "pt": "Perímetro",
+    "ro": "Perimetru",
+    "es": "Perímetro",
+    "tr": "Çevre",
+    "uk": "Периметр",
+    "ur": "احاطہ"
+   }
+  },
+  {
+   "word": "Distance-time graph",
+   "meaning": "A graph of how far something has travelled against time. Its gradient is the speed.",
+   "eg": "steeper section: moving faster",
+   "match": "Distance against time; gradient = speed.",
+   "tr": {
+    "ar": "التمثيل البياني للمسافة والزمن",
+    "bn": "দূরত্ব-সময় লেখচিত্র",
+    "zh": "距离-时间图",
+    "fr": "Graphique distance-temps",
+    "pl": "Wykres droga-czas",
+    "pt": "Gráfico distância-tempo",
+    "ro": "Grafic distanță-timp",
+    "es": "Gráfica distancia-tiempo",
+    "tr": "Yol-zaman grafiği",
+    "uk": "Графік відстань-час",
+    "ur": "فاصلہ-وقت گراف"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · U7 L7 Displacement-time graphs (1)",
+   "q": "A section goes from (3, 30) to (5, 0), in hours and km. What is the speed on the way back?",
+   "a": "30 ÷ 2 = 15 km/h"
+  },
+  {
+   "tag": "LAST WEEK · U7 L4 Sketching",
+   "q": "A curve goes through (0, 0) and (5, 20). What is the average rate between these points?",
+   "a": "20 ÷ 5 = 4"
+  },
+  {
+   "tag": "LAST MONTH · U5 L4 Estimation",
+   "q": "Estimate 49 × 21 by rounding each number to 1 significant figure.",
+   "a": "50 × 20 = 1000"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U7 L8 Corresponding angles",
+   "q": "Two parallel lines are crossed by a straight line. One angle is 115°. Find the corresponding angle, and the angle next to that on the straight line.",
+   "a": "115° and 65°"
+  }
+ ],
+ "work": {
+  "dn2": true,
+  "dn3": true
+ },
+ "cycles": [
+  {
+   "short": "Round a shape",
+   "title": "Sketch displacement for journeys round shapes",
+   "los": "Objective 1",
+   "sectionAnim": "square",
+   "concept": {
+    "title": "Displacement is a straight line back to the start",
+    "points": [
+     "Walking round a shape, the displacement is the straight-line distance from the start, not the distance walked.",
+     "Walking straight away from the start: the graph is a straight line. Walking along a side that isn't pointing away: the graph curves.",
+     "The furthest point is often the opposite corner. Back at the start, the displacement is 0."
+    ],
+    "key": "Work out the displacement at each corner, then join them: straight when heading straight away or back, curved otherwise.",
+    "graph": {
+     "rl": {
+      "xr": [
+       0,
+       40,
+       5
+      ],
+      "yr": [
+       0,
+       16,
+       2
+      ],
+      "xt": "Time (seconds)",
+      "yt": "Displacement (m)",
+      "lines": [
+       {
+        "pts": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.5,
+          0.5
+         ],
+         [
+          1.0,
+          1.0
+         ],
+         [
+          1.5,
+          1.5
+         ],
+         [
+          2.0,
+          2.0
+         ],
+         [
+          2.5,
+          2.5
+         ],
+         [
+          3.0,
+          3.0
+         ],
+         [
+          3.5,
+          3.5
+         ],
+         [
+          4.0,
+          4.0
+         ],
+         [
+          4.5,
+          4.5
+         ],
+         [
+          5.0,
+          5.0
+         ],
+         [
+          5.5,
+          5.5
+         ],
+         [
+          6.0,
+          6.0
+         ],
+         [
+          6.5,
+          6.5
+         ],
+         [
+          7.0,
+          7.0
+         ],
+         [
+          7.5,
+          7.5
+         ],
+         [
+          8.0,
+          8.0
+         ],
+         [
+          8.5,
+          8.5
+         ],
+         [
+          9.0,
+          9.0
+         ],
+         [
+          9.5,
+          9.5
+         ],
+         [
+          10.0,
+          10.0
+         ],
+         [
+          10.5,
+          10.012
+         ],
+         [
+          11.0,
+          10.05
+         ],
+         [
+          11.5,
+          10.112
+         ],
+         [
+          12.0,
+          10.198
+         ],
+         [
+          12.5,
+          10.308
+         ],
+         [
+          13.0,
+          10.44
+         ],
+         [
+          13.5,
+          10.595
+         ],
+         [
+          14.0,
+          10.77
+         ],
+         [
+          14.5,
+          10.966
+         ],
+         [
+          15.0,
+          11.18
+         ],
+         [
+          15.5,
+          11.413
+         ],
+         [
+          16.0,
+          11.662
+         ],
+         [
+          16.5,
+          11.927
+         ],
+         [
+          17.0,
+          12.207
+         ],
+         [
+          17.5,
+          12.5
+         ],
+         [
+          18.0,
+          12.806
+         ],
+         [
+          18.5,
+          13.124
+         ],
+         [
+          19.0,
+          13.454
+         ],
+         [
+          19.5,
+          13.793
+         ],
+         [
+          20.0,
+          14.142
+         ],
+         [
+          20.5,
+          13.793
+         ],
+         [
+          21.0,
+          13.454
+         ],
+         [
+          21.5,
+          13.124
+         ],
+         [
+          22.0,
+          12.806
+         ],
+         [
+          22.5,
+          12.5
+         ],
+         [
+          23.0,
+          12.207
+         ],
+         [
+          23.5,
+          11.927
+         ],
+         [
+          24.0,
+          11.662
+         ],
+         [
+          24.5,
+          11.413
+         ],
+         [
+          25.0,
+          11.18
+         ],
+         [
+          25.5,
+          10.966
+         ],
+         [
+          26.0,
+          10.77
+         ],
+         [
+          26.5,
+          10.595
+         ],
+         [
+          27.0,
+          10.44
+         ],
+         [
+          27.5,
+          10.308
+         ],
+         [
+          28.0,
+          10.198
+         ],
+         [
+          28.5,
+          10.112
+         ],
+         [
+          29.0,
+          10.05
+         ],
+         [
+          29.5,
+          10.012
+         ],
+         [
+          30.0,
+          10.0
+         ],
+         [
+          30.5,
+          9.5
+         ],
+         [
+          31.0,
+          9.0
+         ],
+         [
+          31.5,
+          8.5
+         ],
+         [
+          32.0,
+          8.0
+         ],
+         [
+          32.5,
+          7.5
+         ],
+         [
+          33.0,
+          7.0
+         ],
+         [
+          33.5,
+          6.5
+         ],
+         [
+          34.0,
+          6.0
+         ],
+         [
+          34.5,
+          5.5
+         ],
+         [
+          35.0,
+          5.0
+         ],
+         [
+          35.5,
+          4.5
+         ],
+         [
+          36.0,
+          4.0
+         ],
+         [
+          36.5,
+          3.5
+         ],
+         [
+          37.0,
+          3.0
+         ],
+         [
+          37.5,
+          2.5
+         ],
+         [
+          38.0,
+          2.0
+         ],
+         [
+          38.5,
+          1.5
+         ],
+         [
+          39.0,
+          1.0
+         ],
+         [
+          39.5,
+          0.5
+         ],
+         [
+          40.0,
+          0.0
+         ]
+        ],
+        "color": "accent3"
+       }
+      ],
+      "dots": [
+       {
+        "x": 10,
+        "y": 10,
+        "color": "accent1",
+        "label": "(10, 10)",
+        "dx": -1.8
+       },
+       {
+        "x": 30,
+        "y": 10,
+        "color": "accent1",
+        "label": "(30, 10)",
+        "dx": 1.8
+       }
+      ],
+      "xl": 10,
+      "yl": 4
+     }
+    },
+    "notes": "Walk a square in the room if you can. Ask: how far am I from the start now? Now?"
+   },
+   "pairs": [
+    {
+     "change": "a rectangle instead of a square.",
+     "method": {
+      "title": "Corner by corner",
+      "steps": [
+       [
+        "Time to each corner: distance ÷ speed.",
+        "10 s, 20 s, 30 s, 40 s"
+       ],
+       [
+        "Displacement at each corner.",
+        "10 metres, the diagonal (about 14 metres), 10 metres, 0"
+       ],
+       [
+        "Join them: straight or curved?",
+        "straight, curve up, curve down, straight"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Kai walks round a square with sides of 10 metres at 1 m/s, starting at a corner. Sketch his displacement-time graph.",
+      "steps": [
+       "Corners at 10, 20, 30 and 40 seconds",
+       "10 metres, about 14 metres, 10 metres, 0",
+       "Straight up, curve, curve, straight down"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         40,
+         5
+        ],
+        "yr": [
+         0,
+         16,
+         2
+        ],
+        "xt": "Time (seconds)",
+        "yt": "Displacement (m)",
+        "xl": 10,
+        "yl": 4
+       }
+      }
+     },
+     "wedo": {
+      "q": "Mia walks round a 6 metres by 8 metres rectangle at 1 m/s, along a 6 metres side first. The diagonal is 10 metres. Sketch her displacement-time graph.",
+      "steps": [
+       "Corners at 6, 14, 20 and 28 seconds",
+       "6 metres, 10 metres, 8 metres, 0",
+       "Straight up, curve up, curve down, straight down"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         28,
+         2
+        ],
+        "yr": [
+         0,
+         12,
+         1
+        ],
+        "xt": "Time (seconds)",
+        "yt": "Displacement (m)",
+        "xl": 4,
+        "yl": 2
+       }
+      }
+     }
+    },
+    {
+     "change": "a triangle instead of a circle.",
+     "method": {
+      "title": "Curved paths",
+      "steps": [
+       [
+        "Where is the furthest point?",
+        "halfway round: across the circle"
+       ],
+       [
+        "What is the displacement there?",
+        "the diameter, 10 metres"
+       ],
+       [
+        "Sketch the shape: smooth up, smooth down.",
+        "an arch from 0 to 10 and back to 0"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Zara runs once round a circular track of diameter 10 metres at a steady speed. Sketch her displacement-time graph.",
+      "steps": [
+       "Furthest halfway round",
+       "10 metres: the diameter",
+       "A smooth arch"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         10,
+         1
+        ],
+        "yr": [
+         0,
+         12,
+         1
+        ],
+        "xt": "Time",
+        "yt": "Displacement (m)",
+        "sketch": true
+       }
+      }
+     },
+     "wedo": {
+      "q": "Ben walks round an equilateral triangle with sides of 10 metres at 1 m/s. Sketch his displacement-time graph.",
+      "steps": [
+       "Corners at 10, 20, 30 seconds: 10 metres, 10 metres, 0",
+       "Middle of the far side: a bit closer (about 8.7 metres)",
+       "Straight up, a dip and back up, straight down"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         30,
+         5
+        ],
+        "yr": [
+         0,
+         12,
+         1
+        ],
+        "xt": "Time (seconds)",
+        "yt": "Displacement (m)",
+        "xl": 5,
+        "yl": 2
+       }
+      }
+     }
+    },
+    {
+     "change": "a square instead of a rectangle.",
+     "method": {
+      "title": "Which shape?",
+      "steps": [
+       [
+        "Read the corners from the graph.",
+        "6 metres at 6 s, 10 metres at 14 s, 8 metres at 20 s"
+       ],
+       [
+        "What does each side length tell you?",
+        "first side 6 metres, second side 8 metres"
+       ],
+       [
+        "Name the shape.",
+        "a 6 metres by 8 metres rectangle"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "The graph shows a walk at 1 m/s. What shape was walked round?",
+      "steps": [
+       "Straight to 6 metres at 6 s: a 6 metres side",
+       "Then 8 s to the next corner: an 8 metres side",
+       "A 6 metres by 8 metres rectangle"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         28,
+         2
+        ],
+        "yr": [
+         0,
+         12,
+         1
+        ],
+        "xt": "Time (seconds)",
+        "yt": "Displacement (m)",
+        "lines": [
+         {
+          "pts": [
+           [
+            0.0,
+            0.0
+           ],
+           [
+            0.5,
+            0.5
+           ],
+           [
+            1.0,
+            1.0
+           ],
+           [
+            1.5,
+            1.5
+           ],
+           [
+            2.0,
+            2.0
+           ],
+           [
+            2.5,
+            2.5
+           ],
+           [
+            3.0,
+            3.0
+           ],
+           [
+            3.5,
+            3.5
+           ],
+           [
+            4.0,
+            4.0
+           ],
+           [
+            4.5,
+            4.5
+           ],
+           [
+            5.0,
+            5.0
+           ],
+           [
+            5.5,
+            5.5
+           ],
+           [
+            6.0,
+            6.0
+           ],
+           [
+            6.5,
+            6.021
+           ],
+           [
+            7.0,
+            6.083
+           ],
+           [
+            7.5,
+            6.185
+           ],
+           [
+            8.0,
+            6.325
+           ],
+           [
+            8.5,
+            6.5
+           ],
+           [
+            9.0,
+            6.708
+           ],
+           [
+            9.5,
+            6.946
+           ],
+           [
+            10.0,
+            7.211
+           ],
+           [
+            10.5,
+            7.5
+           ],
+           [
+            11.0,
+            7.81
+           ],
+           [
+            11.5,
+            8.139
+           ],
+           [
+            12.0,
+            8.485
+           ],
+           [
+            12.5,
+            8.846
+           ],
+           [
+            13.0,
+            9.22
+           ],
+           [
+            13.5,
+            9.605
+           ],
+           [
+            14.0,
+            10.0
+           ],
+           [
+            14.5,
+            9.708
+           ],
+           [
+            15.0,
+            9.434
+           ],
+           [
+            15.5,
+            9.179
+           ],
+           [
+            16.0,
+            8.944
+           ],
+           [
+            16.5,
+            8.732
+           ],
+           [
+            17.0,
+            8.544
+           ],
+           [
+            17.5,
+            8.382
+           ],
+           [
+            18.0,
+            8.246
+           ],
+           [
+            18.5,
+            8.139
+           ],
+           [
+            19.0,
+            8.062
+           ],
+           [
+            19.5,
+            8.016
+           ],
+           [
+            20.0,
+            8.0
+           ],
+           [
+            20.5,
+            7.5
+           ],
+           [
+            21.0,
+            7.0
+           ],
+           [
+            21.5,
+            6.5
+           ],
+           [
+            22.0,
+            6.0
+           ],
+           [
+            22.5,
+            5.5
+           ],
+           [
+            23.0,
+            5.0
+           ],
+           [
+            23.5,
+            4.5
+           ],
+           [
+            24.0,
+            4.0
+           ],
+           [
+            24.5,
+            3.5
+           ],
+           [
+            25.0,
+            3.0
+           ],
+           [
+            25.5,
+            2.5
+           ],
+           [
+            26.0,
+            2.0
+           ],
+           [
+            26.5,
+            1.5
+           ],
+           [
+            27.0,
+            1.0
+           ],
+           [
+            27.5,
+            0.5
+           ],
+           [
+            28.0,
+            0.0
+           ]
+          ],
+          "color": "accent3"
+         }
+        ],
+        "dots": [
+         {
+          "x": 6,
+          "y": 6,
+          "color": "accent1",
+          "label": "(6, 6)",
+          "dx": -1.6
+         },
+         {
+          "x": 14,
+          "y": 10,
+          "color": "accent1",
+          "label": "(14, 10)",
+          "dy": 0
+         },
+         {
+          "x": 20,
+          "y": 8,
+          "color": "accent1",
+          "label": "(20, 8)",
+          "dx": 1.8
+         }
+        ],
+        "xl": 4,
+        "yl": 2
+       }
+      }
+     },
+     "wedo": {
+      "q": "The graph shows a walk at 1 m/s. What shape was walked round?",
+      "steps": [
+       "Straight to 10 metres at 10 s",
+       "Corners every 10 seconds, four sides",
+       "A square with sides of 10 metres"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         40,
+         5
+        ],
+        "yr": [
+         0,
+         16,
+         2
+        ],
+        "xt": "Time (seconds)",
+        "yt": "Displacement (m)",
+        "lines": [
+         {
+          "pts": [
+           [
+            0.0,
+            0.0
+           ],
+           [
+            0.5,
+            0.5
+           ],
+           [
+            1.0,
+            1.0
+           ],
+           [
+            1.5,
+            1.5
+           ],
+           [
+            2.0,
+            2.0
+           ],
+           [
+            2.5,
+            2.5
+           ],
+           [
+            3.0,
+            3.0
+           ],
+           [
+            3.5,
+            3.5
+           ],
+           [
+            4.0,
+            4.0
+           ],
+           [
+            4.5,
+            4.5
+           ],
+           [
+            5.0,
+            5.0
+           ],
+           [
+            5.5,
+            5.5
+           ],
+           [
+            6.0,
+            6.0
+           ],
+           [
+            6.5,
+            6.5
+           ],
+           [
+            7.0,
+            7.0
+           ],
+           [
+            7.5,
+            7.5
+           ],
+           [
+            8.0,
+            8.0
+           ],
+           [
+            8.5,
+            8.5
+           ],
+           [
+            9.0,
+            9.0
+           ],
+           [
+            9.5,
+            9.5
+           ],
+           [
+            10.0,
+            10.0
+           ],
+           [
+            10.5,
+            10.012
+           ],
+           [
+            11.0,
+            10.05
+           ],
+           [
+            11.5,
+            10.112
+           ],
+           [
+            12.0,
+            10.198
+           ],
+           [
+            12.5,
+            10.308
+           ],
+           [
+            13.0,
+            10.44
+           ],
+           [
+            13.5,
+            10.595
+           ],
+           [
+            14.0,
+            10.77
+           ],
+           [
+            14.5,
+            10.966
+           ],
+           [
+            15.0,
+            11.18
+           ],
+           [
+            15.5,
+            11.413
+           ],
+           [
+            16.0,
+            11.662
+           ],
+           [
+            16.5,
+            11.927
+           ],
+           [
+            17.0,
+            12.207
+           ],
+           [
+            17.5,
+            12.5
+           ],
+           [
+            18.0,
+            12.806
+           ],
+           [
+            18.5,
+            13.124
+           ],
+           [
+            19.0,
+            13.454
+           ],
+           [
+            19.5,
+            13.793
+           ],
+           [
+            20.0,
+            14.142
+           ],
+           [
+            20.5,
+            13.793
+           ],
+           [
+            21.0,
+            13.454
+           ],
+           [
+            21.5,
+            13.124
+           ],
+           [
+            22.0,
+            12.806
+           ],
+           [
+            22.5,
+            12.5
+           ],
+           [
+            23.0,
+            12.207
+           ],
+           [
+            23.5,
+            11.927
+           ],
+           [
+            24.0,
+            11.662
+           ],
+           [
+            24.5,
+            11.413
+           ],
+           [
+            25.0,
+            11.18
+           ],
+           [
+            25.5,
+            10.966
+           ],
+           [
+            26.0,
+            10.77
+           ],
+           [
+            26.5,
+            10.595
+           ],
+           [
+            27.0,
+            10.44
+           ],
+           [
+            27.5,
+            10.308
+           ],
+           [
+            28.0,
+            10.198
+           ],
+           [
+            28.5,
+            10.112
+           ],
+           [
+            29.0,
+            10.05
+           ],
+           [
+            29.5,
+            10.012
+           ],
+           [
+            30.0,
+            10.0
+           ],
+           [
+            30.5,
+            9.5
+           ],
+           [
+            31.0,
+            9.0
+           ],
+           [
+            31.5,
+            8.5
+           ],
+           [
+            32.0,
+            8.0
+           ],
+           [
+            32.5,
+            7.5
+           ],
+           [
+            33.0,
+            7.0
+           ],
+           [
+            33.5,
+            6.5
+           ],
+           [
+            34.0,
+            6.0
+           ],
+           [
+            34.5,
+            5.5
+           ],
+           [
+            35.0,
+            5.0
+           ],
+           [
+            35.5,
+            4.5
+           ],
+           [
+            36.0,
+            4.0
+           ],
+           [
+            36.5,
+            3.5
+           ],
+           [
+            37.0,
+            3.0
+           ],
+           [
+            37.5,
+            2.5
+           ],
+           [
+            38.0,
+            2.0
+           ],
+           [
+            38.5,
+            1.5
+           ],
+           [
+            39.0,
+            1.0
+           ],
+           [
+            39.5,
+            0.5
+           ],
+           [
+            40.0,
+            0.0
+           ]
+          ],
+          "color": "accent3"
+         }
+        ],
+        "dots": [
+         {
+          "x": 10,
+          "y": 10,
+          "color": "accent1",
+          "label": "(10, 10)",
+          "dx": -1.8
+         },
+         {
+          "x": 30,
+          "y": 10,
+          "color": "accent1",
+          "label": "(30, 10)",
+          "dx": 1.8
+         }
+        ],
+        "xl": 10,
+        "yl": 4
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "Displacement is the {straight}-line distance from the start. Walking straight away from the start gives a straight section. Walking along a side that turns gives a {curved} section. The greatest displacement is often at the {opposite} corner. Back at the start, the displacement is {0}.",
+    "extra": [
+     "perimeter",
+     "steeper",
+     "flat"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "Kai walks round a square of side 10 metres at 1 m/s. What is his displacement after 30 seconds?",
+     "opts": [
+      "10 metres",
+      "30 metres",
+      "0 metres",
+      "20 metres"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ He's at the third corner, one side from the start",
+      "That's the distance walked",
+      "He's back at 40 seconds",
+      "That's two sides"
+     ],
+     "notes": "B: mixing up distance walked and displacement."
+    },
+    {
+     "q": "On the second side of a square, what does the displacement graph look like?",
+     "opts": [
+      "A curve going up",
+      "A straight line going up",
+      "Flat",
+      "Going down"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ He's walking across, not straight away, so it curves",
+      "Only straight away from the start gives a straight line",
+      "He is still getting further away",
+      "He's still moving away from the start"
+     ],
+     "notes": "B: joining corners with straight lines."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Zara",
+     "task": "Sketch the displacement-time graph for walking round a square of side 10 metres at 1 m/s.",
+     "lines": [
+      "10 s: 10 m, 20 s: about 14 m, 30 s: 10 m, 40 s: 0",
+      "join each corner with a straight line",
+      "so the graph is four straight sections"
+     ],
+     "wrong": 1,
+     "why": "On the second and third sides the walker is not heading straight away from (or back to) the start, so the displacement doesn't change at a steady rate. Those sections are curves.",
+     "fix": [
+      "10 s: 10 m, 20 s: about 14 m, 30 s: 10 m, 40 s: 0",
+      "first and last sides: straight; middle sides: curves",
+      "straight up, curve up, curve down, straight down"
+     ],
+     "notes": "Ask: 5 seconds along the second side, is the walker 2.5 metres further away? Measure on a drawing."
+    }
+   ],
+   "activity": {
+    "title": "Sketch displacement for journeys round shapes",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Kai walks round a square with sides of 10 metres at 1 m/s, starting at a corner. How far is he from the start after 10 seconds?",
+       "a": "10 metres"
+      },
+      {
+       "q": "Kai walks round a square with sides of 10 metres at 1 m/s. After how many seconds is he back at the start?",
+       "a": "40 seconds"
+      },
+      {
+       "q": "Look at the graph. What is the greatest displacement?",
+       "a": "10 metres"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "Mia walks round a 6 metres by 8 metres rectangle at 1 m/s, along a 6 metres side first. The diagonal is 10 metres. What is her displacement after 6 s, 14 s and 20 s?",
+       "a": "6 metres, 10 metres, 8 metres"
+      },
+      {
+       "q": "Ben walks round an equilateral triangle with sides of 12 metres at 2 m/s, starting at a corner. What is his displacement after 6 seconds? After how many seconds is he back at the start?",
+       "a": "12 metres; 18 seconds"
+      },
+      {
+       "q": "Ana runs once round a circular track with a diameter of 50 metres. Where is she furthest from the start, and what is her displacement there?",
+       "a": "Halfway round: 50 metres"
+      }
+     ],
+     "red": [
+      {
+       "q": "Sam walks round a square with sides of 10 metres at 2 m/s, starting at a corner. At what two times is he exactly 10 metres from the start?",
+       "a": "5 s and 15 s"
+      },
+      {
+       "q": "A runner goes round a 30 metres by 40 metres field at 5 m/s, along a 30 metres side first. The diagonal is 50 metres. When is her displacement 50 metres? What is her distance travelled then?",
+       "a": "14 s; 70 metres"
+      },
+      {
+       "q": "A displacement-time graph for a walk at 1 m/s goes straight up to 8 metres at 8 s, curves up to 10 metres at 14 s, curves down to 6 metres at 22 s, then straight down to 0 at 28 s. What shape was walked?",
+       "a": "An 8 metres by 6 metres rectangle, 8 metres side first"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "rl": {
+      "xr": [
+       0,
+       28,
+       2
+      ],
+      "yr": [
+       0,
+       12,
+       1
+      ],
+      "xt": "Time (seconds)",
+      "yt": "Displacement (m)",
+      "lines": [
+       {
+        "pts": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.5,
+          0.5
+         ],
+         [
+          1.0,
+          1.0
+         ],
+         [
+          1.5,
+          1.5
+         ],
+         [
+          2.0,
+          2.0
+         ],
+         [
+          2.5,
+          2.5
+         ],
+         [
+          3.0,
+          3.0
+         ],
+         [
+          3.5,
+          3.5
+         ],
+         [
+          4.0,
+          4.0
+         ],
+         [
+          4.5,
+          4.5
+         ],
+         [
+          5.0,
+          5.0
+         ],
+         [
+          5.5,
+          5.5
+         ],
+         [
+          6.0,
+          6.0
+         ],
+         [
+          6.5,
+          6.021
+         ],
+         [
+          7.0,
+          6.083
+         ],
+         [
+          7.5,
+          6.185
+         ],
+         [
+          8.0,
+          6.325
+         ],
+         [
+          8.5,
+          6.5
+         ],
+         [
+          9.0,
+          6.708
+         ],
+         [
+          9.5,
+          6.946
+         ],
+         [
+          10.0,
+          7.211
+         ],
+         [
+          10.5,
+          7.5
+         ],
+         [
+          11.0,
+          7.81
+         ],
+         [
+          11.5,
+          8.139
+         ],
+         [
+          12.0,
+          8.485
+         ],
+         [
+          12.5,
+          8.846
+         ],
+         [
+          13.0,
+          9.22
+         ],
+         [
+          13.5,
+          9.605
+         ],
+         [
+          14.0,
+          10.0
+         ],
+         [
+          14.5,
+          9.708
+         ],
+         [
+          15.0,
+          9.434
+         ],
+         [
+          15.5,
+          9.179
+         ],
+         [
+          16.0,
+          8.944
+         ],
+         [
+          16.5,
+          8.732
+         ],
+         [
+          17.0,
+          8.544
+         ],
+         [
+          17.5,
+          8.382
+         ],
+         [
+          18.0,
+          8.246
+         ],
+         [
+          18.5,
+          8.139
+         ],
+         [
+          19.0,
+          8.062
+         ],
+         [
+          19.5,
+          8.016
+         ],
+         [
+          20.0,
+          8.0
+         ],
+         [
+          20.5,
+          7.5
+         ],
+         [
+          21.0,
+          7.0
+         ],
+         [
+          21.5,
+          6.5
+         ],
+         [
+          22.0,
+          6.0
+         ],
+         [
+          22.5,
+          5.5
+         ],
+         [
+          23.0,
+          5.0
+         ],
+         [
+          23.5,
+          4.5
+         ],
+         [
+          24.0,
+          4.0
+         ],
+         [
+          24.5,
+          3.5
+         ],
+         [
+          25.0,
+          3.0
+         ],
+         [
+          25.5,
+          2.5
+         ],
+         [
+          26.0,
+          2.0
+         ],
+         [
+          26.5,
+          1.5
+         ],
+         [
+          27.0,
+          1.0
+         ],
+         [
+          27.5,
+          0.5
+         ],
+         [
+          28.0,
+          0.0
+         ]
+        ],
+        "color": "accent3"
+       }
+      ],
+      "dots": [
+       {
+        "x": 6,
+        "y": 6,
+        "color": "accent1",
+        "label": "(6, 6)",
+        "dx": -1.6
+       },
+       {
+        "x": 14,
+        "y": 10,
+        "color": "accent1",
+        "label": "(14, 10)",
+        "dy": 0
+       },
+       {
+        "x": 20,
+        "y": 8,
+        "color": "accent1",
+        "label": "(20, 8)",
+        "dx": 1.8
+       }
+      ],
+      "xl": 4,
+      "yl": 2
+     }
+    }
+   },
+   "hinge": {
+    "q": "Walking round a square at a steady speed, what does the displacement graph do along the second side?",
+    "opts": [
+     "Curves upwards, getting steeper",
+     "Goes up in a straight line",
+     "Stays flat",
+     "Goes down"
+    ],
+    "ans": "A",
+    "fs": "26",
+    "why": [
+     "✓ Still getting further away, but not straight away from the start",
+     "Only the first side is straight away from the start",
+     "The distance from the start is still changing",
+     "Not until the third side"
+    ],
+    "notes": "B: straight lines between corners."
+   }
+  },
+  {
+   "short": "Distance or displacement?",
+   "title": "Compare distance-time and displacement-time graphs",
+   "los": "Objective 2",
+   "sectionAnim": "both",
+   "concept": {
+    "title": "Two graphs of the same walk",
+    "points": [
+     "Distance travelled adds up all the walking, so the distance-time graph never goes down. At a steady speed it is a straight line.",
+     "Displacement is how far from the start, so its graph can go up and down, and ends at 0 back at the start.",
+     "The two match while walking straight away from the start, then they split apart."
+    ],
+    "key": "Distance-time: always up. Displacement-time: up and down, back to 0.",
+    "graph": {
+     "rl": {
+      "xr": [
+       0,
+       28,
+       2
+      ],
+      "yr": [
+       0,
+       30,
+       2
+      ],
+      "xt": "Time (seconds)",
+      "yt": "Metres",
+      "lines": [
+       {
+        "pts": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.5,
+          0.5
+         ],
+         [
+          1.0,
+          1.0
+         ],
+         [
+          1.5,
+          1.5
+         ],
+         [
+          2.0,
+          2.0
+         ],
+         [
+          2.5,
+          2.5
+         ],
+         [
+          3.0,
+          3.0
+         ],
+         [
+          3.5,
+          3.5
+         ],
+         [
+          4.0,
+          4.0
+         ],
+         [
+          4.5,
+          4.5
+         ],
+         [
+          5.0,
+          5.0
+         ],
+         [
+          5.5,
+          5.5
+         ],
+         [
+          6.0,
+          6.0
+         ],
+         [
+          6.5,
+          6.021
+         ],
+         [
+          7.0,
+          6.083
+         ],
+         [
+          7.5,
+          6.185
+         ],
+         [
+          8.0,
+          6.325
+         ],
+         [
+          8.5,
+          6.5
+         ],
+         [
+          9.0,
+          6.708
+         ],
+         [
+          9.5,
+          6.946
+         ],
+         [
+          10.0,
+          7.211
+         ],
+         [
+          10.5,
+          7.5
+         ],
+         [
+          11.0,
+          7.81
+         ],
+         [
+          11.5,
+          8.139
+         ],
+         [
+          12.0,
+          8.485
+         ],
+         [
+          12.5,
+          8.846
+         ],
+         [
+          13.0,
+          9.22
+         ],
+         [
+          13.5,
+          9.605
+         ],
+         [
+          14.0,
+          10.0
+         ],
+         [
+          14.5,
+          9.708
+         ],
+         [
+          15.0,
+          9.434
+         ],
+         [
+          15.5,
+          9.179
+         ],
+         [
+          16.0,
+          8.944
+         ],
+         [
+          16.5,
+          8.732
+         ],
+         [
+          17.0,
+          8.544
+         ],
+         [
+          17.5,
+          8.382
+         ],
+         [
+          18.0,
+          8.246
+         ],
+         [
+          18.5,
+          8.139
+         ],
+         [
+          19.0,
+          8.062
+         ],
+         [
+          19.5,
+          8.016
+         ],
+         [
+          20.0,
+          8.0
+         ],
+         [
+          20.5,
+          7.5
+         ],
+         [
+          21.0,
+          7.0
+         ],
+         [
+          21.5,
+          6.5
+         ],
+         [
+          22.0,
+          6.0
+         ],
+         [
+          22.5,
+          5.5
+         ],
+         [
+          23.0,
+          5.0
+         ],
+         [
+          23.5,
+          4.5
+         ],
+         [
+          24.0,
+          4.0
+         ],
+         [
+          24.5,
+          3.5
+         ],
+         [
+          25.0,
+          3.0
+         ],
+         [
+          25.5,
+          2.5
+         ],
+         [
+          26.0,
+          2.0
+         ],
+         [
+          26.5,
+          1.5
+         ],
+         [
+          27.0,
+          1.0
+         ],
+         [
+          27.5,
+          0.5
+         ],
+         [
+          28.0,
+          0.0
+         ]
+        ],
+        "color": "accent3",
+        "label": "B",
+        "lx": 21,
+        "ly": 10.5
+       },
+       {
+        "pts": [
+         [
+          0,
+          0
+         ],
+         [
+          28,
+          28
+         ]
+        ],
+        "color": "accent1",
+        "label": "A",
+        "lx": 22,
+        "ly": 25
+       }
+      ],
+      "xl": 4,
+      "yl": 4
+     }
+    },
+    "notes": "Ask: which line is which? Where do they split apart, and why?"
+   },
+   "pairs": [
+    {
+     "change": "the rectangle at 2 m/s.",
+     "method": {
+      "title": "Draw both",
+      "steps": [
+       [
+        "Distance-time: a straight line to the perimeter.",
+        "40 metres at 40 s"
+       ],
+       [
+        "Displacement-time: corner by corner.",
+        "10, about 14, 10, 0"
+       ],
+       [
+        "Put them on the same axes.",
+        "they match for the first 10 s, then split"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Kai walks round a square of side 10 metres at 1 m/s. Draw the distance-time and displacement-time graphs on the same axes.",
+      "steps": [
+       "Distance: (0, 0) to (40, 40)",
+       "Displacement: up to 10, about 14, 10, then 0",
+       "Same for the first side"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         40,
+         5
+        ],
+        "yr": [
+         0,
+         40,
+         5
+        ],
+        "xt": "Time (seconds)",
+        "yt": "Metres",
+        "xl": 10,
+        "yl": 10
+       }
+      }
+     },
+     "wedo": {
+      "q": "Mia walks round a 6 metres by 8 metres rectangle at 2 m/s, along a 6 metres side first. The diagonal is 10 metres. Find when she reaches each corner, and her distance travelled and displacement there.",
+      "steps": [
+       "3 s: 6 metres and 6 metres",
+       "7 s: 14 metres and 10 metres",
+       "10 s: 20 metres and 8 metres; 14 s: 28 metres and 0 metres"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         14,
+         1
+        ],
+        "yr": [
+         0,
+         30,
+         2
+        ],
+        "xt": "Time (seconds)",
+        "yt": "Metres",
+        "xl": 2,
+        "yl": 4
+       }
+      }
+     }
+    },
+    {
+     "change": "a later time.",
+     "method": {
+      "title": "Read both at a time",
+      "steps": [
+       [
+        "Distance travelled: speed × time.",
+        "14 × 1 = 14 metres"
+       ],
+       [
+        "Where is the walker?",
+        "at the opposite corner"
+       ],
+       [
+        "Displacement: straight line to the start.",
+        "the diagonal: 10 metres"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Mia walks round the 6 metres by 8 metres rectangle at 1 m/s. After 14 seconds, what is her distance travelled and her displacement?",
+      "steps": [
+       "14 metres",
+       "At the opposite corner",
+       "10 metres"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         28,
+         2
+        ],
+        "yr": [
+         0,
+         30,
+         2
+        ],
+        "xt": "Time (seconds)",
+        "yt": "Metres",
+        "lines": [
+         {
+          "pts": [
+           [
+            0.0,
+            0.0
+           ],
+           [
+            0.5,
+            0.5
+           ],
+           [
+            1.0,
+            1.0
+           ],
+           [
+            1.5,
+            1.5
+           ],
+           [
+            2.0,
+            2.0
+           ],
+           [
+            2.5,
+            2.5
+           ],
+           [
+            3.0,
+            3.0
+           ],
+           [
+            3.5,
+            3.5
+           ],
+           [
+            4.0,
+            4.0
+           ],
+           [
+            4.5,
+            4.5
+           ],
+           [
+            5.0,
+            5.0
+           ],
+           [
+            5.5,
+            5.5
+           ],
+           [
+            6.0,
+            6.0
+           ],
+           [
+            6.5,
+            6.021
+           ],
+           [
+            7.0,
+            6.083
+           ],
+           [
+            7.5,
+            6.185
+           ],
+           [
+            8.0,
+            6.325
+           ],
+           [
+            8.5,
+            6.5
+           ],
+           [
+            9.0,
+            6.708
+           ],
+           [
+            9.5,
+            6.946
+           ],
+           [
+            10.0,
+            7.211
+           ],
+           [
+            10.5,
+            7.5
+           ],
+           [
+            11.0,
+            7.81
+           ],
+           [
+            11.5,
+            8.139
+           ],
+           [
+            12.0,
+            8.485
+           ],
+           [
+            12.5,
+            8.846
+           ],
+           [
+            13.0,
+            9.22
+           ],
+           [
+            13.5,
+            9.605
+           ],
+           [
+            14.0,
+            10.0
+           ],
+           [
+            14.5,
+            9.708
+           ],
+           [
+            15.0,
+            9.434
+           ],
+           [
+            15.5,
+            9.179
+           ],
+           [
+            16.0,
+            8.944
+           ],
+           [
+            16.5,
+            8.732
+           ],
+           [
+            17.0,
+            8.544
+           ],
+           [
+            17.5,
+            8.382
+           ],
+           [
+            18.0,
+            8.246
+           ],
+           [
+            18.5,
+            8.139
+           ],
+           [
+            19.0,
+            8.062
+           ],
+           [
+            19.5,
+            8.016
+           ],
+           [
+            20.0,
+            8.0
+           ],
+           [
+            20.5,
+            7.5
+           ],
+           [
+            21.0,
+            7.0
+           ],
+           [
+            21.5,
+            6.5
+           ],
+           [
+            22.0,
+            6.0
+           ],
+           [
+            22.5,
+            5.5
+           ],
+           [
+            23.0,
+            5.0
+           ],
+           [
+            23.5,
+            4.5
+           ],
+           [
+            24.0,
+            4.0
+           ],
+           [
+            24.5,
+            3.5
+           ],
+           [
+            25.0,
+            3.0
+           ],
+           [
+            25.5,
+            2.5
+           ],
+           [
+            26.0,
+            2.0
+           ],
+           [
+            26.5,
+            1.5
+           ],
+           [
+            27.0,
+            1.0
+           ],
+           [
+            27.5,
+            0.5
+           ],
+           [
+            28.0,
+            0.0
+           ]
+          ],
+          "color": "accent3",
+          "label": "B",
+          "lx": 21,
+          "ly": 10.5
+         },
+         {
+          "pts": [
+           [
+            0,
+            0
+           ],
+           [
+            28,
+            28
+           ]
+          ],
+          "color": "accent1",
+          "label": "A",
+          "lx": 22,
+          "ly": 25
+         }
+        ],
+        "xl": 4,
+        "yl": 4
+       }
+      }
+     },
+     "wedo": {
+      "q": "Mia walks round the 6 metres by 8 metres rectangle at 1 m/s. After 20 seconds, what is her distance travelled and her displacement?",
+      "steps": [
+       "20 metres",
+       "At the third corner",
+       "8 metres"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         28,
+         2
+        ],
+        "yr": [
+         0,
+         30,
+         2
+        ],
+        "xt": "Time (seconds)",
+        "yt": "Metres",
+        "lines": [
+         {
+          "pts": [
+           [
+            0.0,
+            0.0
+           ],
+           [
+            0.5,
+            0.5
+           ],
+           [
+            1.0,
+            1.0
+           ],
+           [
+            1.5,
+            1.5
+           ],
+           [
+            2.0,
+            2.0
+           ],
+           [
+            2.5,
+            2.5
+           ],
+           [
+            3.0,
+            3.0
+           ],
+           [
+            3.5,
+            3.5
+           ],
+           [
+            4.0,
+            4.0
+           ],
+           [
+            4.5,
+            4.5
+           ],
+           [
+            5.0,
+            5.0
+           ],
+           [
+            5.5,
+            5.5
+           ],
+           [
+            6.0,
+            6.0
+           ],
+           [
+            6.5,
+            6.021
+           ],
+           [
+            7.0,
+            6.083
+           ],
+           [
+            7.5,
+            6.185
+           ],
+           [
+            8.0,
+            6.325
+           ],
+           [
+            8.5,
+            6.5
+           ],
+           [
+            9.0,
+            6.708
+           ],
+           [
+            9.5,
+            6.946
+           ],
+           [
+            10.0,
+            7.211
+           ],
+           [
+            10.5,
+            7.5
+           ],
+           [
+            11.0,
+            7.81
+           ],
+           [
+            11.5,
+            8.139
+           ],
+           [
+            12.0,
+            8.485
+           ],
+           [
+            12.5,
+            8.846
+           ],
+           [
+            13.0,
+            9.22
+           ],
+           [
+            13.5,
+            9.605
+           ],
+           [
+            14.0,
+            10.0
+           ],
+           [
+            14.5,
+            9.708
+           ],
+           [
+            15.0,
+            9.434
+           ],
+           [
+            15.5,
+            9.179
+           ],
+           [
+            16.0,
+            8.944
+           ],
+           [
+            16.5,
+            8.732
+           ],
+           [
+            17.0,
+            8.544
+           ],
+           [
+            17.5,
+            8.382
+           ],
+           [
+            18.0,
+            8.246
+           ],
+           [
+            18.5,
+            8.139
+           ],
+           [
+            19.0,
+            8.062
+           ],
+           [
+            19.5,
+            8.016
+           ],
+           [
+            20.0,
+            8.0
+           ],
+           [
+            20.5,
+            7.5
+           ],
+           [
+            21.0,
+            7.0
+           ],
+           [
+            21.5,
+            6.5
+           ],
+           [
+            22.0,
+            6.0
+           ],
+           [
+            22.5,
+            5.5
+           ],
+           [
+            23.0,
+            5.0
+           ],
+           [
+            23.5,
+            4.5
+           ],
+           [
+            24.0,
+            4.0
+           ],
+           [
+            24.5,
+            3.5
+           ],
+           [
+            25.0,
+            3.0
+           ],
+           [
+            25.5,
+            2.5
+           ],
+           [
+            26.0,
+            2.0
+           ],
+           [
+            26.5,
+            1.5
+           ],
+           [
+            27.0,
+            1.0
+           ],
+           [
+            27.5,
+            0.5
+           ],
+           [
+            28.0,
+            0.0
+           ]
+          ],
+          "color": "accent3",
+          "label": "B",
+          "lx": 21,
+          "ly": 10.5
+         },
+         {
+          "pts": [
+           [
+            0,
+            0
+           ],
+           [
+            28,
+            28
+           ]
+          ],
+          "color": "accent1",
+          "label": "A",
+          "lx": 22,
+          "ly": 25
+         }
+        ],
+        "xl": 4,
+        "yl": 4
+       }
+      }
+     }
+    },
+    {
+     "change": "a faster walker.",
+     "method": {
+      "title": "Speed from the distance-time graph",
+      "steps": [
+       [
+        "Read the end of the distance-time line.",
+        "(28, 28)"
+       ],
+       [
+        "Gradient = distance ÷ time.",
+        "28 ÷ 28 = 1 m/s"
+       ],
+       [
+        "The displacement graph can't give the speed like this.",
+        "it goes up and down"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Mia's distance-time graph goes from (0, 0) to (28, 28), in seconds and metres. What is her speed?",
+      "steps": [
+       "28 metres in 28 seconds",
+       "1 m/s",
+       "Use the distance-time graph for speed"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         28,
+         2
+        ],
+        "yr": [
+         0,
+         30,
+         2
+        ],
+        "xt": "Time (seconds)",
+        "yt": "Metres",
+        "lines": [
+         {
+          "pts": [
+           [
+            0.0,
+            0.0
+           ],
+           [
+            0.5,
+            0.5
+           ],
+           [
+            1.0,
+            1.0
+           ],
+           [
+            1.5,
+            1.5
+           ],
+           [
+            2.0,
+            2.0
+           ],
+           [
+            2.5,
+            2.5
+           ],
+           [
+            3.0,
+            3.0
+           ],
+           [
+            3.5,
+            3.5
+           ],
+           [
+            4.0,
+            4.0
+           ],
+           [
+            4.5,
+            4.5
+           ],
+           [
+            5.0,
+            5.0
+           ],
+           [
+            5.5,
+            5.5
+           ],
+           [
+            6.0,
+            6.0
+           ],
+           [
+            6.5,
+            6.021
+           ],
+           [
+            7.0,
+            6.083
+           ],
+           [
+            7.5,
+            6.185
+           ],
+           [
+            8.0,
+            6.325
+           ],
+           [
+            8.5,
+            6.5
+           ],
+           [
+            9.0,
+            6.708
+           ],
+           [
+            9.5,
+            6.946
+           ],
+           [
+            10.0,
+            7.211
+           ],
+           [
+            10.5,
+            7.5
+           ],
+           [
+            11.0,
+            7.81
+           ],
+           [
+            11.5,
+            8.139
+           ],
+           [
+            12.0,
+            8.485
+           ],
+           [
+            12.5,
+            8.846
+           ],
+           [
+            13.0,
+            9.22
+           ],
+           [
+            13.5,
+            9.605
+           ],
+           [
+            14.0,
+            10.0
+           ],
+           [
+            14.5,
+            9.708
+           ],
+           [
+            15.0,
+            9.434
+           ],
+           [
+            15.5,
+            9.179
+           ],
+           [
+            16.0,
+            8.944
+           ],
+           [
+            16.5,
+            8.732
+           ],
+           [
+            17.0,
+            8.544
+           ],
+           [
+            17.5,
+            8.382
+           ],
+           [
+            18.0,
+            8.246
+           ],
+           [
+            18.5,
+            8.139
+           ],
+           [
+            19.0,
+            8.062
+           ],
+           [
+            19.5,
+            8.016
+           ],
+           [
+            20.0,
+            8.0
+           ],
+           [
+            20.5,
+            7.5
+           ],
+           [
+            21.0,
+            7.0
+           ],
+           [
+            21.5,
+            6.5
+           ],
+           [
+            22.0,
+            6.0
+           ],
+           [
+            22.5,
+            5.5
+           ],
+           [
+            23.0,
+            5.0
+           ],
+           [
+            23.5,
+            4.5
+           ],
+           [
+            24.0,
+            4.0
+           ],
+           [
+            24.5,
+            3.5
+           ],
+           [
+            25.0,
+            3.0
+           ],
+           [
+            25.5,
+            2.5
+           ],
+           [
+            26.0,
+            2.0
+           ],
+           [
+            26.5,
+            1.5
+           ],
+           [
+            27.0,
+            1.0
+           ],
+           [
+            27.5,
+            0.5
+           ],
+           [
+            28.0,
+            0.0
+           ]
+          ],
+          "color": "accent3",
+          "label": "B",
+          "lx": 21,
+          "ly": 10.5
+         },
+         {
+          "pts": [
+           [
+            0,
+            0
+           ],
+           [
+            28,
+            28
+           ]
+          ],
+          "color": "accent1",
+          "label": "A",
+          "lx": 22,
+          "ly": 25
+         }
+        ],
+        "xl": 4,
+        "yl": 4
+       }
+      }
+     },
+     "wedo": {
+      "q": "Kai walks round a square of side 10 metres in 20 seconds. What is his speed? What is his displacement at the end?",
+      "steps": [
+       "Perimeter 40 metres",
+       "40 ÷ 20 = 2 m/s",
+       "Displacement at the end: 0"
+      ]
+     }
+    }
+   ],
+   "cloze": {
+    "text": "A distance-time graph never goes {down}, because the distance travelled keeps adding up. A displacement-time graph ends at {0} when the walker is back at the start. The two graphs are the same while walking {straight} away from the start. The {gradient} of the distance-time graph is the speed.",
+    "extra": [
+     "up",
+     "curve",
+     "perimeter"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "Kai walks once round a square of side 10 metres at 1 m/s. After 40 seconds, which is true?",
+     "opts": [
+      "Distance 40 metres, displacement 0 metres",
+      "Distance 0 metres, displacement 40 metres",
+      "Distance 40 metres, displacement 40 metres",
+      "Distance 10 metres, displacement 0 metres"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ He walked the perimeter and is back at the start",
+      "The other way round",
+      "He's back at the start, so not 40 metres away",
+      "He walked all four sides"
+     ],
+     "notes": "B: swapping the words."
+    },
+    {
+     "q": "Which graph for a walk round a field could go down?",
+     "opts": [
+      "Displacement-time",
+      "Distance-time",
+      "Both",
+      "Neither"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ The walker can get closer to the start",
+      "Distance travelled only adds up",
+      "Distance-time never goes down",
+      "Displacement can go down"
+     ],
+     "notes": "Link to the meaning of each word."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Leo",
+     "task": "Sketch the distance-time graph for walking once round a square of side 10 metres at 1 m/s.",
+     "lines": [
+      "the walker goes out and comes back to the start",
+      "so the graph goes up to about 14 m, then down to 0",
+      "it ends at (40, 0)"
+     ],
+     "wrong": 1,
+     "why": "Leo drew the displacement-time graph. Distance travelled keeps adding up: after 40 seconds the walker has walked 40 metres.",
+     "fix": [
+      "the walker walks 1 m every second",
+      "the distance-time graph is a straight line going up",
+      "it ends at (40, 40)"
+     ],
+     "notes": "Ask: after 30 seconds, how many metres have been walked?"
+    }
+   ],
+   "activity": {
+    "title": "Compare distance-time and displacement-time graphs",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Kai walks round a square with sides of 10 metres at 1 m/s. What is his distance travelled after 25 seconds?",
+       "a": "25 metres"
+      },
+      {
+       "q": "Kai walks once round the square of side 10 metres at 1 m/s. After 40 seconds, what is his distance travelled? What is his displacement?",
+       "a": "40 metres; 0 metres"
+      },
+      {
+       "q": "Look at the graph. Which line is the distance-time graph: A or B?",
+       "a": "A: it never goes down"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "Mia walks round a 6 metres by 8 metres rectangle at 2 m/s. What is the perimeter? How many seconds does one lap take?",
+       "a": "28 metres; 14 seconds"
+      },
+      {
+       "q": "Mia walks round the 6 metres by 8 metres rectangle at 1 m/s, along a 6 metres side first. The diagonal is 10 metres. After 14 seconds, what is her distance travelled and her displacement?",
+       "a": "14 metres; 10 metres"
+      },
+      {
+       "q": "The distance-time graph of a walk round a field goes from (0, 0) to (50, 200), in seconds and metres. What is the speed?",
+       "a": "200 ÷ 50 = 4 m/s"
+      }
+     ],
+     "red": [
+      {
+       "q": "Sam walks round a square with sides of 20 metres at 4 m/s, starting at a corner. After 15 seconds, what is his distance travelled and his displacement?",
+       "a": "60 metres; 20 metres (at the third corner)"
+      },
+      {
+       "q": "A runner goes round a 30 metres by 40 metres field at 5 m/s, along a 30 metres side first. The diagonal is 50 metres. After 14 seconds, how much bigger is her distance travelled than her displacement?",
+       "a": "70 − 50 = 20 metres"
+      },
+      {
+       "q": "A runner does 2 laps of a 400 metres track in 160 seconds, finishing where she started. What is her average speed? What is her displacement at the end?",
+       "a": "800 ÷ 160 = 5 m/s; 0 metres"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "rl": {
+      "xr": [
+       0,
+       28,
+       2
+      ],
+      "yr": [
+       0,
+       30,
+       2
+      ],
+      "xt": "Time (seconds)",
+      "yt": "Metres",
+      "lines": [
+       {
+        "pts": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.5,
+          0.5
+         ],
+         [
+          1.0,
+          1.0
+         ],
+         [
+          1.5,
+          1.5
+         ],
+         [
+          2.0,
+          2.0
+         ],
+         [
+          2.5,
+          2.5
+         ],
+         [
+          3.0,
+          3.0
+         ],
+         [
+          3.5,
+          3.5
+         ],
+         [
+          4.0,
+          4.0
+         ],
+         [
+          4.5,
+          4.5
+         ],
+         [
+          5.0,
+          5.0
+         ],
+         [
+          5.5,
+          5.5
+         ],
+         [
+          6.0,
+          6.0
+         ],
+         [
+          6.5,
+          6.021
+         ],
+         [
+          7.0,
+          6.083
+         ],
+         [
+          7.5,
+          6.185
+         ],
+         [
+          8.0,
+          6.325
+         ],
+         [
+          8.5,
+          6.5
+         ],
+         [
+          9.0,
+          6.708
+         ],
+         [
+          9.5,
+          6.946
+         ],
+         [
+          10.0,
+          7.211
+         ],
+         [
+          10.5,
+          7.5
+         ],
+         [
+          11.0,
+          7.81
+         ],
+         [
+          11.5,
+          8.139
+         ],
+         [
+          12.0,
+          8.485
+         ],
+         [
+          12.5,
+          8.846
+         ],
+         [
+          13.0,
+          9.22
+         ],
+         [
+          13.5,
+          9.605
+         ],
+         [
+          14.0,
+          10.0
+         ],
+         [
+          14.5,
+          9.708
+         ],
+         [
+          15.0,
+          9.434
+         ],
+         [
+          15.5,
+          9.179
+         ],
+         [
+          16.0,
+          8.944
+         ],
+         [
+          16.5,
+          8.732
+         ],
+         [
+          17.0,
+          8.544
+         ],
+         [
+          17.5,
+          8.382
+         ],
+         [
+          18.0,
+          8.246
+         ],
+         [
+          18.5,
+          8.139
+         ],
+         [
+          19.0,
+          8.062
+         ],
+         [
+          19.5,
+          8.016
+         ],
+         [
+          20.0,
+          8.0
+         ],
+         [
+          20.5,
+          7.5
+         ],
+         [
+          21.0,
+          7.0
+         ],
+         [
+          21.5,
+          6.5
+         ],
+         [
+          22.0,
+          6.0
+         ],
+         [
+          22.5,
+          5.5
+         ],
+         [
+          23.0,
+          5.0
+         ],
+         [
+          23.5,
+          4.5
+         ],
+         [
+          24.0,
+          4.0
+         ],
+         [
+          24.5,
+          3.5
+         ],
+         [
+          25.0,
+          3.0
+         ],
+         [
+          25.5,
+          2.5
+         ],
+         [
+          26.0,
+          2.0
+         ],
+         [
+          26.5,
+          1.5
+         ],
+         [
+          27.0,
+          1.0
+         ],
+         [
+          27.5,
+          0.5
+         ],
+         [
+          28.0,
+          0.0
+         ]
+        ],
+        "color": "accent3",
+        "label": "B",
+        "lx": 21,
+        "ly": 10.5
+       },
+       {
+        "pts": [
+         [
+          0,
+          0
+         ],
+         [
+          28,
+          28
+         ]
+        ],
+        "color": "accent1",
+        "label": "A",
+        "lx": 22,
+        "ly": 25
+       }
+      ],
+      "xl": 4,
+      "yl": 4
+     }
+    }
+   },
+   "problem": {
+    "title": "Round the field",
+    "context": "Ella runs round a rectangular field 60 metres by 80 metres at 5 m/s, starting at a corner and running along a 60 metres side first. The diagonal of the field is 100 metres.",
+    "question": "(a) After how many seconds is Ella furthest from the start? (b) What is her displacement then? (c) What is her distance travelled then?",
+    "think": [
+     "Where on the field is she furthest from the start?",
+     "How far does she run to get there? How long does that take?",
+     "Displacement is a straight line; distance is the path she ran."
+    ],
+    "graph": {
+     "rl": {
+      "xr": [
+       0,
+       10,
+       1
+      ],
+      "yr": [
+       0,
+       10,
+       1
+      ],
+      "xt": "Time",
+      "yt": "Displacement (m)",
+      "sketch": true
+     }
+    },
+    "answer": [
+     "(a) The opposite corner: 60 + 80 = 140 metres, at 140 ÷ 5 = 28 seconds.",
+     "(b) 100 metres: the diagonal.",
+     "(c) 140 metres."
+    ],
+    "notes": "Ask them to sketch both graphs on the axes: where do they split?"
+   },
+   "hinge": {
+    "q": "Kai walks once round a square of side 10 metres at 1 m/s. Which graph ends at (40, 0)?",
+    "opts": [
+     "Displacement-time",
+     "Distance-time",
+     "Both",
+     "Neither"
+    ],
+    "ans": "A",
+    "fs": "28",
+    "why": [
+     "✓ He's back at the start",
+     "Distance-time ends at (40, 40)",
+     "Only displacement returns to 0",
+     "Displacement does"
+    ],
+    "notes": "B or C: mixing up the two graphs."
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO1",
+    "Graph 1: line B is the displacement. What is the greatest displacement?",
+    "10 metres"
+   ],
+   [
+    "LO1",
+    "Graph 1: at what time is the walker furthest from the start?",
+    "14 seconds"
+   ],
+   [
+    "LO2",
+    "Graph 1: what is the distance travelled after 28 seconds?",
+    "28 metres"
+   ],
+   [
+    "LO2",
+    "Graph 1: what is the displacement after 28 seconds?",
+    "0 metres"
+   ],
+   [
+    "LO2",
+    "Graph 1: what is the walker's speed?",
+    "28 ÷ 28 = 1 m/s"
+   ]
+  ],
+  "silver": [
+   [
+    "LO1",
+    "Graph 1: what is the displacement after 6 seconds and after 20 seconds?",
+    "6 metres and 8 metres"
+   ],
+   [
+    "LO2",
+    "Graph 1: for how long are the two graphs the same? Why?",
+    "The first 6 s: walking straight away from the start"
+   ],
+   [
+    "LO1",
+    "Sketch the displacement-time graph for a walk round a square of side 5 metres at 1 m/s.",
+    "Straight to 5 at 5 s, curve up to about 7 at 10 s, down to 5 at 15 s, straight to 0 at 20 s"
+   ],
+   [
+    "LO2",
+    "A walker goes round a 6 metres by 8 metres rectangle at 2 m/s. Where are the walker's two graphs after 7 seconds?",
+    "Distance 14 metres, displacement 10 metres"
+   ],
+   [
+    "LO2",
+    "Explain why the distance-time graph is a straight line here.",
+    "The speed is steady, so the same distance is added every second"
+   ]
+  ],
+  "gold": [
+   [
+    "LO1",
+    "Sketch the displacement-time graph for once round a circle at a steady speed. Where is it steepest?",
+    "An arch; steepest at the start and end"
+   ],
+   [
+    "LO1",
+    "Graph 1: the walker went the other way round (8 metres side first). Sketch the new displacement graph.",
+    "Straight to 8 at 8 s, up to 10 at 14 s, down to 6 at 22 s, straight to 0 at 28 s"
+   ],
+   [
+    "LO2",
+    "A runner does 3 laps of a 300 metres track in 180 seconds. Give her average speed, and her displacement at the end.",
+    "5 m/s; 0 metres"
+   ],
+   [
+    "LO2",
+    "Can a displacement-time graph ever be above the distance-time graph for the same walk? Explain.",
+    "No: the straight line back is never longer than the path walked"
+   ],
+   [
+    "LO1",
+    "A walk round a shape gives a displacement graph that is straight up, then flat, then straight down. Is that possible? Explain.",
+    "Yes: walking round a circular arc centred on the start keeps the same distance"
+   ]
+  ]
+ },
+ "exitA": [
+  {
+   "q": "Kai walks round a square of side 10 metres at 1 m/s. What is his displacement after 30 seconds?",
+   "a": "10 metres"
+  },
+  {
+   "q": "Kai walks once round the square at 1 m/s. What is his distance travelled after 40 seconds?",
+   "a": "40 metres"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "Mia walks round a square of side 8 metres at 1 m/s. What is her displacement after 24 seconds?",
+   "a": "8 metres"
+  },
+  {
+   "q": "Mia walks once round the square at 1 m/s. What is her distance travelled after 32 seconds?",
+   "a": "32 metres"
+  }
+ ],
+ "plenary": {
+  "q": "Two graphs of the same walk round a field: one ends at 0, one ends at the perimeter. Which is which, and why?",
+  "follow": "End of Unit 7. Next: the unit test.",
+  "graph": {
+   "rl": {
+    "xr": [
+     0,
+     28,
+     2
+    ],
+    "yr": [
+     0,
+     30,
+     2
+    ],
+    "xt": "Time (seconds)",
+    "yt": "Metres",
+    "lines": [
+     {
+      "pts": [
+       [
+        0.0,
+        0.0
+       ],
+       [
+        0.5,
+        0.5
+       ],
+       [
+        1.0,
+        1.0
+       ],
+       [
+        1.5,
+        1.5
+       ],
+       [
+        2.0,
+        2.0
+       ],
+       [
+        2.5,
+        2.5
+       ],
+       [
+        3.0,
+        3.0
+       ],
+       [
+        3.5,
+        3.5
+       ],
+       [
+        4.0,
+        4.0
+       ],
+       [
+        4.5,
+        4.5
+       ],
+       [
+        5.0,
+        5.0
+       ],
+       [
+        5.5,
+        5.5
+       ],
+       [
+        6.0,
+        6.0
+       ],
+       [
+        6.5,
+        6.021
+       ],
+       [
+        7.0,
+        6.083
+       ],
+       [
+        7.5,
+        6.185
+       ],
+       [
+        8.0,
+        6.325
+       ],
+       [
+        8.5,
+        6.5
+       ],
+       [
+        9.0,
+        6.708
+       ],
+       [
+        9.5,
+        6.946
+       ],
+       [
+        10.0,
+        7.211
+       ],
+       [
+        10.5,
+        7.5
+       ],
+       [
+        11.0,
+        7.81
+       ],
+       [
+        11.5,
+        8.139
+       ],
+       [
+        12.0,
+        8.485
+       ],
+       [
+        12.5,
+        8.846
+       ],
+       [
+        13.0,
+        9.22
+       ],
+       [
+        13.5,
+        9.605
+       ],
+       [
+        14.0,
+        10.0
+       ],
+       [
+        14.5,
+        9.708
+       ],
+       [
+        15.0,
+        9.434
+       ],
+       [
+        15.5,
+        9.179
+       ],
+       [
+        16.0,
+        8.944
+       ],
+       [
+        16.5,
+        8.732
+       ],
+       [
+        17.0,
+        8.544
+       ],
+       [
+        17.5,
+        8.382
+       ],
+       [
+        18.0,
+        8.246
+       ],
+       [
+        18.5,
+        8.139
+       ],
+       [
+        19.0,
+        8.062
+       ],
+       [
+        19.5,
+        8.016
+       ],
+       [
+        20.0,
+        8.0
+       ],
+       [
+        20.5,
+        7.5
+       ],
+       [
+        21.0,
+        7.0
+       ],
+       [
+        21.5,
+        6.5
+       ],
+       [
+        22.0,
+        6.0
+       ],
+       [
+        22.5,
+        5.5
+       ],
+       [
+        23.0,
+        5.0
+       ],
+       [
+        23.5,
+        4.5
+       ],
+       [
+        24.0,
+        4.0
+       ],
+       [
+        24.5,
+        3.5
+       ],
+       [
+        25.0,
+        3.0
+       ],
+       [
+        25.5,
+        2.5
+       ],
+       [
+        26.0,
+        2.0
+       ],
+       [
+        26.5,
+        1.5
+       ],
+       [
+        27.0,
+        1.0
+       ],
+       [
+        27.5,
+        0.5
+       ],
+       [
+        28.0,
+        0.0
+       ]
+      ],
+      "color": "accent3",
+      "label": "B",
+      "lx": 21,
+      "ly": 10.5
+     },
+     {
+      "pts": [
+       [
+        0,
+        0
+       ],
+       [
+        28,
+        28
+       ]
+      ],
+      "color": "accent1",
+      "label": "A",
+      "lx": 22,
+      "ly": 25
+     }
+    ],
+    "xl": 4,
+    "yl": 4
+   }
+  },
+  "notes": "Displacement ends at 0 (back at the start); distance travelled ends at the perimeter."
+ }
+}
