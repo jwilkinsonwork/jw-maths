@@ -47,7 +47,8 @@ const U6 = (() => {
 .bu-g svg[aria-label="Bar model"] { width: 100%; height: auto; }
 .col > .svgwrap:has(svg[aria-label="Coordinate grid"]) { width: min(430px, 34vh) !important; } /* I do / We do grids fit under the question */
 .col > .svgwrap:has(svg[aria-label="Graph"]) { width: min(520px, 46vh) !important; }
-.sec-graph [data-anim] svg[aria-label="Graph"], .pp .svgwrap svg[aria-label="Graph"] { width: 100%; height: auto; }
+.sec-graph [data-anim] svg[aria-label="Graph"] { width: 100%; height: auto; }
+.pp .svgwrap svg[aria-label="Graph"] { width: min(100%, 70vh); height: auto; display: block; margin: 0 auto; }
 .u6e .ext-q { font-size: 22px; line-height: 1.4; } .ext-big.u6e .ext-q { font-size: 30px; }
 .u6e .u6e-pic { background: #fff; border-radius: 12px; padding: 6px; margin: 10px 0; }
 .u6e .u6e-pic svg { width: 100%; max-width: 620px; height: auto; }
@@ -145,6 +146,21 @@ const EXTRA_GRAPHS = {
     return g + "</svg>";
   },
   // { rows: [{ label, vals: [..] }, { label, vals }], hide: [[row, i], ...] shown as "?", hl: i (a column picked out), arrows: [{ from, to, t }] }
+  // A container seen from the side: prof = [[height 0..1, width 0..1], ...] from the bottom up (repeat a height for a step),
+  // fill = how full (0..1), labels = [{ y, t }] written on the right at that height (0..1), title under it.
+  ctn(o, px = 300) {
+    const W = px * (o.labels ? 1.3 : 0.95), H = px, fs = Math.max(12, px / 22), top = fs * 0.8, bot = H - fs * (o.title ? 2.2 : 0.8), cx = W * (o.labels ? 0.3 : 0.5), mw = W * (o.labels ? 0.4 : 0.8);
+    const Y = (y) => bot - y * (bot - top), P = o.prof, L = P.map(([y, w]) => [cx - (w * mw) / 2, Y(y)]), R = P.map(([y, w]) => [cx + (w * mw) / 2, Y(y)]).reverse();
+    const poly = [...L, ...R].map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" "), id = "ct" + Math.random().toString(36).slice(2, 8), f = Math.max(0, Math.min(1, o.fill || 0));
+    let g = `<svg viewBox="0 0 ${W.toFixed(0)} ${H}" width="100%" role="img" aria-label="Container" style="max-width:${W.toFixed(0)}px;display:block;margin:auto"><defs><clipPath id="${id}"><polygon points="${poly}"/></clipPath></defs>`;
+    if (f > 0) g += `<rect x="0" y="${Y(f).toFixed(1)}" width="${W.toFixed(0)}" height="${(bot - Y(f)).toFixed(1)}" fill="#7FB8F0" opacity=".75" clip-path="url(#${id})"/>`;
+    g += `<polyline points="${L.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ")} ${R.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ")}" fill="none" stroke="#23264A" stroke-width="${fs / 5}" stroke-linejoin="round"/>`;
+    g += `<line x1="${(cx - mw * 0.62).toFixed(1)}" y1="${bot}" x2="${(cx + mw * 0.62).toFixed(1)}" y2="${bot}" stroke="#23264A" stroke-width="${fs / 5}"/>`;
+    for (const l of o.labels || []) g += `<text x="${(cx + mw / 2 + fs * 0.5).toFixed(1)}" y="${(Y(l.y) + fs * 0.35).toFixed(1)}" font-family="var(--body), sans-serif" font-size="${fs}" font-weight="700" fill="#23264A">${esc(l.t)}</text>`;
+    if (o.title) g += `<text x="${cx.toFixed(1)}" y="${(H - fs * 0.5).toFixed(1)}" text-anchor="middle" font-family="var(--body), sans-serif" font-size="${fs}" font-weight="800" fill="#23264A">${esc(o.title)}</text>`;
+    return g + "</svg>";
+  },
+
   dnl(o, px = 300) {
     const W = px * 1.7, n = o.rows[0].vals.length, fs = Math.max(14, W / 22), lw = Math.min(W * 0.26, Math.max(...o.rows.map((r) => String(r.label).length)) * fs * 0.56 + 16);
     const H = fs * 8.6, y1 = fs * 2.8, y2 = fs * 6.2, x0 = lw + fs, x1 = W - fs * 1.4, X = (i) => x0 + (i / (n - 1)) * (x1 - x0), hid = (r, i) => (o.hide || []).some(([a, b]) => a === r && b === i);

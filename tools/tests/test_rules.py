@@ -183,6 +183,15 @@ o("U7-L3", "m", "1-yellow-0", "drop", why="the same skill as the falling-section
 o("U7-L3", "h", "0-red-0", "one", 2, why="what's left after the first section, then the time at the new rate"); o("U7-L3", "h", "0-red-1", "one", 2, why="combine the two rates first"); o("U7-L3", "h", "0-red-2", "drop", why="the same skill as the two-section draining question")
 o("U7-L3", "h", "1-red-0", "drop", why="the same skill as the falling-section rate (1-green-2)"); o("U7-L3", "h", "1-red-1", "one", 2, why="two times from two rates, then the difference"); o("U7-L3", "h", "1-red-2", "one", 2, why="work back from the rate to where the graph meets the x-axis")
 
+# U7-L4 Sketching (most of its activity questions are choices, so the test uses its number questions and new stepped and justify ones)
+o("U7-L4", "*", "x-", "drop", why=DUP)
+o("U7-L4", "e", "0-green-0", "drop", why=CHO); o("U7-L4", "e", "0-green-1", "drop", why=CHO); o("U7-L4", "e", "0-green-2", "one", 1)
+o("U7-L4", "e", "1-green-0", "drop", why=CHO); o("U7-L4", "e", "1-green-1", "drop", why=CHO); o("U7-L4", "e", "1-green-2", "drop", why=CHO)
+o("U7-L4", "m", "0-yellow-0", "each"); o("U7-L4", "m", "0-yellow-1", "dep", d=2, why="the two rates justify which cylinder is wider"); o("U7-L4", "m", "0-yellow-2", "drop", why=CHO)
+o("U7-L4", "m", "1-yellow-0", "drop", why="the shape is a choice that can be guessed, and the height is only a sum"); o("U7-L4", "m", "1-yellow-1", "each"); o("U7-L4", "m", "1-yellow-2", "drop", why=CHO)
+o("U7-L4", "h", "0-red-0", "all", 2, why="rate ÷ cross-section for each part"); o("U7-L4", "h", "0-red-1", "drop", why=REPL); o("U7-L4", "h", "0-red-2", "drop", why="the same skill as the average rate question (0-green-2)")
+o("U7-L4", "h", "1-red-0", "drop", why=CHO); o("U7-L4", "h", "1-red-1", "drop", why="the first hour's number is in the question; replaced by a justify question"); o("U7-L4", "h", "1-red-2", "dep", d=1, why="the height in A justifies which is higher")
+
 def ruling(lid, lv, s):
     for r in OVR + R:
         if r[0] == lid and r[1] in ("*", lv[0]) and s.startswith(r[2]): return r
@@ -777,6 +786,44 @@ def j_U7L3_net():
     return J("j-U7L3-net", 1, q, yes, "Overall rate (litres/min)", -net, f"Overall rate: {inn} − {out} = −{net} litres a minute. {V} ÷ {net} = {k} minutes, so {who} is {'right' if yes else 'wrong'}.", "Some comes in and some goes out. What is the overall rate?")
 STEPS2.update({"U7-L3": [(s_U7L3_empty, "medium")]})
 GENS2.update({"U7-L3": [(j_U7L3_faster, "medium"), (j_U7L3_net, "hard")]})
+
+# ---- Unit 7 Lesson 4 ----
+def _two_cyl():
+    while True:
+        Q = rng.choice([20, 30, 40, 50, 60]); A1 = rng.choice([5, 10, 15, 20]); h1 = rng.randint(4, 12); A2 = rng.choice([10, 15, 20, 25, 30]); h2 = rng.randint(4, 12)
+        if (A1 * h1) % Q == 0 and (A2 * h2) % Q == 0 and A1 != A2: return Q, A1, h1, A2, h2, A1 * h1 // Q, A2 * h2 // Q
+def s_U7L4_fill():
+    Q, A1, h1, A2, h2, t1, t2 = _two_cyl()
+    q = f"Water pours at {Q} cm³ a second into a container made of two cylinders. The bottom cylinder has a cross-section of {A1} cm² and is {h1} cm tall. The top cylinder has a cross-section of {A2} cm² and is {h2} cm tall. How many seconds does it take to fill the container?"
+    return STP("st-U7L4-fill", 1, q, [("Seconds to fill the bottom cylinder", t1, "the bottom part"), ("Seconds to fill the top cylinder", t2, "the top part")], ("Total seconds", t1 + t2), "s[0]+s[1]",
+        "Volume = area × height for each part. Volume ÷ rate gives the time.", f"{A1} × {h1} = {A1 * h1} cm³: {t1} s. {A2} × {h2} = {A2 * h2} cm³: {t2} s. {t1 + t2} seconds.")
+def s_U7L4_rise():
+    while True:
+        A = rng.choice([5, 10, 12, 15, 20, 25]); Q = rng.choice([30, 40, 60, 75, 100, 120]); h = rng.randint(6, 30)
+        if Q % A == 0 and h % (Q // A) == 0 and Q // A > 1 and h // (Q // A) > 1: break
+    r = Q // A
+    q = f"Water pours at {Q} cm³ a second into a cylinder with a cross-section of {A} cm². How many seconds does it take for the water level to rise by {h} cm?"
+    return STP("st-U7L4-rise", 1, q, [("How fast the level rises (cm a second)", r, "the rate the level rises")], ("Seconds", h // r), f"{h}/s[0]",
+        "How many cm does the level rise each second? Then how many seconds for the full height?", f"{Q} ÷ {A} = {r} cm a second. {h} ÷ {r} = {h // r} seconds.")
+def j_U7L4_carpark():
+    up = rng.random() < 0.5
+    g0 = rng.randint(5, 15) if up else rng.randint(40, 70)
+    g1 = g0 + rng.randint(10, 20) if up else g0 - rng.randint(10, 20)
+    g2 = g1 + rng.randint(10, 20) if up else g1 - rng.randint(5, 15)
+    c = [g0, g0 + g1, g0 + g1 + g2]; who = rng.choice(NAMES); says_flat = rng.random() < 0.5; yes = says_flat != up
+    q = f"A car park has 0 cars at 7 am, {c[0]} at 8 am, {c[1]} at 9 am and {c[2]} at 10 am. {who} says the graph of the number of cars gets {'flatter' if says_flat else 'steeper'}. Is {who} right? Give the number of cars that arrive between 9 am and 10 am."
+    if g2 in nums_in(q): return None
+    return J("j-U7L4-carpark", 2, q, yes, "Cars arriving 9–10 am", g2, f"Each hour: {g0}, {g1}, {g2}. {'More' if up else 'Fewer'} each hour, so the graph gets {'steeper' if up else 'flatter'}: {who} is {'right' if yes else 'wrong'}.", "Subtract to find how many arrive each hour.")
+def j_U7L4_faster():
+    while True:
+        a = rng.randint(1, 6); b = rng.randint(1, 6); t1 = rng.randint(2, 6); t2 = rng.randint(2, 6)
+        if a != b: break
+    y1 = a * t1; y2 = y1 + b * t2; who = rng.choice(NAMES); yes = b > a
+    q = f"A curve of height (cm) against time (seconds) goes through (0, 0), ({t1}, {y1}) and ({t1 + t2}, {y2}). {who} says the water rises faster between {t1} and {t1 + t2} seconds than in the first {t1} seconds. Is {who} right? Give the average rate between {t1} and {t1 + t2} seconds."
+    if b in nums_in(q): return None
+    return J("j-U7L4-faster", 2, q, yes, "Average rate (cm per second)", b, f"First: {y1} ÷ {t1} = {a}. Then: {y2 - y1} ÷ {t2} = {b}. So {who} is {'right' if yes else 'wrong'}.", "Change in height ÷ change in time, for each interval.")
+STEPS2.update({"U7-L4": [(s_U7L4_rise, "medium"), (s_U7L4_fill, "hard")]})
+GENS2.update({"U7-L4": [(j_U7L4_carpark, "medium"), (j_U7L4_faster, "hard")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():
