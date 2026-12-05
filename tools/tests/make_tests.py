@@ -9,7 +9,7 @@ UNIT = sys.argv[1]; LESSONS = sys.argv[2:]
 JS = r"""() => {
   const plain = (t) => (typeof texPlain === "function" ? texPlain(t) : String(t || "")).replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
   const LV = { green: "easy", yellow: "medium", red: "hard" }, out = { easy: [], medium: [], hard: [] }, seen = new Set();
-  const svgOf = (g) => { const s = g && (g.graph || g.spec); if (!s || !(s.shape || s.rl || s.ptab || s.rtab || s.dnl || s.bc || s.pie || s.pies || s.tally || s.cards || s.tbl)) return ""; try { const css = getComputedStyle(document.documentElement); return graph(s, 320).replace(/var\(--([a-z0-9]+)\)/g, (m, n) => css.getPropertyValue("--" + n).trim() || m); } catch (e) { return ""; } };
+  const svgOf = (g) => { const s = g && (g.graph || g.spec); if (!s || !(s.shape || s.rl || s.ptab || s.rtab || s.dnl || s.bc || s.bmod || s.pie || s.pies || s.tally || s.cards || s.tbl)) return ""; try { const css = getComputedStyle(document.documentElement); return graph(s, 320).replace(/var\(--([a-z0-9]+)\)/g, (m, n) => css.getPropertyValue("--" + n).trim() || m); } catch (e) { return ""; } };
   const partsOf = (ps) => { if (!Array.isArray(ps) || !ps.length) return null; const o = [];
     for (const p of ps) { if (!p || !["num", "yn", "choice", "ratio"].includes(p.t)) return null; const x = { t: p.t, v: p.v, l: plain(p.label || "") };
       if (p.t === "ratio") { if (!Array.isArray(p.v) || !p.v.every((y) => y > 0)) return null; if (p.form) x.form = p.form; }

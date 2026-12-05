@@ -383,6 +383,15 @@ o("U9-L5", "m", "1-yellow-0", "drop", why="the same skill as the stepped missing
 o("U9-L5", "h", "0-red-0", "one", 2, why="find the level, then the cubes to move"); o("U9-L5", "h", "0-red-1", "one", 2, why="a total from two groups, then share"); o("U9-L5", "h", "0-red-2", "one", 2, why="reason about every value changing")
 o("U9-L5", "h", "1-red-0", "one", 2, why="the total, then share between equal unknowns"); o("U9-L5", "h", "1-red-1", "drop", why="the same skill as 1-red-0"); o("U9-L5", "h", "1-red-2", "one", 2, why="two totals from two means")
 
+# U9-L6 Using the mean
+o("U9-L6", "*", "x-", "drop", why=DUP)
+o("U9-L6", "e", "0-green-0", "one", 1); o("U9-L6", "e", "0-green-1", "drop", why="the same skill as 0-green-0"); o("U9-L6", "e", "0-green-2", "drop", why="the same skill as 0-green-0")
+o("U9-L6", "e", "1-green-0", "one", 1); o("U9-L6", "e", "1-green-1", "drop", why="the same skill as 1-green-0"); o("U9-L6", "e", "1-green-2", "drop", why="the same skill as 1-green-0")
+o("U9-L6", "m", "0-yellow-0", "drop", why=REPL); o("U9-L6", "m", "0-yellow-1", "one", 1); o("U9-L6", "m", "0-yellow-2", "drop", why="the same skill as the stepped comparison")
+o("U9-L6", "m", "1-yellow-0", "drop", why=CHO); o("U9-L6", "m", "1-yellow-1", "drop", why="the same skill as 1-green-0"); o("U9-L6", "m", "1-yellow-2", "one", 1)
+o("U9-L6", "h", "0-red-0", "one", 2, why="see that the total doesn't change, then share"); o("U9-L6", "h", "0-red-1", "one", 2, why="two totals, then the mean of what's left"); o("U9-L6", "h", "0-red-2", "drop", why="the same skill as 0-red-1")
+o("U9-L6", "h", "1-red-0", "one", 2, why="reason about the smallest other values"); o("U9-L6", "h", "1-red-1", "drop", why="the same skill as 1-yellow-2"); o("U9-L6", "h", "1-red-2", "one", 2, why="a total from a decimal mean, then a missing value")
+
 def ruling(lid, lv, s):
     for r in OVR + R:
         if r[0] == lid and r[1] in ("*", lv[0]) and s.startswith(r[2]): return r
@@ -1582,6 +1591,25 @@ def j_U9L5_zero():
     return J("j-U9L5-zero", 1, q, yes, "Total goals", t, f"The total is {t}. There are {n} matches, the 0 included, so the mean is {t} ÷ {n} = {t // n}. {who} is {'right' if yes else 'wrong'}.", "Count every match, including the 0.")
 STEPS2.update({"U9-L5": [(s_U9L5_missing, "medium")]})
 GENS2.update({"U9-L5": [(j_U9L5_zero, "medium")]})
+
+# ---- Unit 9 Lesson 6 ----
+def s_U9L6_compare():
+    while True:
+        a, b = rng.randint(3, 7), rng.randint(3, 7); ma, mb = rng.randint(10, 19), rng.randint(10, 19)
+        if a != b and ma != mb and a * ma != b * mb and (ma > mb) != (a * ma > b * mb): break
+    A, B = a * ma, b * mb
+    q = f"Team A has {a} players with a mean of {ma} points. Team B has {b} players with a mean of {mb} points. How many more points did the team with the bigger total score?"
+    return STP("st-U9L6-compare", 1, q, [("Team A total", A, f"{ma} × {a}"), ("Team B total", B, f"{mb} × {b}")], ("How many more", abs(A - B)), "Math.abs(s[0]-s[1])",
+        "Compare totals, not means.", f"{ma} × {a} = {A}. {mb} × {b} = {B}. Difference {abs(A - B)}.")
+def j_U9L6_couldbe():
+    who = rng.choice(NAMES); m = rng.randint(4, 12); yes = rng.random() < 0.45
+    a, b = rng.randint(1, 2 * m), rng.randint(1, 2 * m); c = 3 * m - a - b + (0 if yes else rng.choice([-2, -1, 1, 2]))
+    if c < 1 or len({a, b, c}) < 2: return None
+    q = f"Three numbers have a mean of {m}. {who} says they could be {a}, {b} and {c}. Is {who} right? What must the three numbers add up to?"
+    if 3 * m in nums_in(q): return None
+    return J("j-U9L6-couldbe", 2, q, yes, "Total", 3 * m, f"They must total {m} × 3 = {3 * m}. {a} + {b} + {c} = {a + b + c}, so {who} is {'right' if yes else 'wrong'}.", "Mean × how many gives the total.")
+STEPS2.update({"U9-L6": [(s_U9L6_compare, "medium")]})
+GENS2.update({"U9-L6": [(j_U9L6_couldbe, "medium")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():

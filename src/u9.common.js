@@ -335,3 +335,22 @@ Object.assign(EXTRA_GRAPHS, {
   },
 });
 const PIES = (cats, pies, o = {}) => ({ pies: { cats, pies, ...o } });
+Object.assign(EXTRA_GRAPHS, {
+  // A bar model for means: { rows: [{ label, segs: [{ w, t, c }] }], brace (text to the right of all rows), top (text above) }: each seg is ONE box, width ∝ w
+  bmod(o, px = 300) {
+    const fs = Math.max(14, px / 9), rh = fs * 2.6, gap = fs * 0.6, lw = Math.max(...o.rows.map((r) => String(r.label || "").length)) * fs * 0.56 + (o.rows.some((r) => r.label) ? fs * 0.8 : 0);
+    const bwid = o.brace ? fs * 1.4 + String(o.brace).length * fs * 0.55 : fs * 0.4, area = px * 1.5, T = Math.max(...o.rows.map((r) => r.segs.reduce((a, s) => a + s.w, 0))), u = area / T;
+    const top = o.top ? fs * 1.8 : fs * 0.4, W = lw + area + bwid + fs * 0.4, H = top + o.rows.length * (rh + gap) - gap + fs * 0.5;
+    let g = `<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" role="img" aria-label="Bar model" style="font-family:Nunito,sans-serif"><rect width="${W.toFixed(0)}" height="${H.toFixed(0)}" fill="#fff" rx="${fs * 0.4}"/>`;
+    if (o.top) g += _T9(lw + area / 2, fs * 1.25, o.top, fs);
+    o.rows.forEach((r, ri) => { const y = top + ri * (rh + gap); let x = lw;
+      if (r.label) g += _T9(lw - fs * 0.5, y + rh * 0.62, r.label, fs * 0.95, "end");
+      r.segs.forEach((s, si) => { const w = s.w * u, t = String(s.t ?? ""), f = Math.min(fs * 1.05, (w * 0.9) / Math.max(1, t.length * 0.58));
+        g += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${rh.toFixed(1)}" fill="${_C9(s.c, si)}" fill-opacity="${s.c === "none" ? 0 : 0.8}" stroke="#23264A" stroke-width="2"/>`;
+        if (t) g += _T9(x + w / 2, y + rh / 2 + f * 0.36, t, f, "middle", t === "?" ? "var(--coral, #E5484D)" : "#23264A");
+        x += w; }); });
+    if (o.brace) { const x = lw + area + fs * 0.35, y0 = top, y1 = H - fs * 0.5; g += `<path d="M${x} ${y0} h${fs * 0.4} V${y1} h${-fs * 0.4}" fill="none" stroke="#23264A" stroke-width="2"/>` + _T9(x + fs * 0.75, (y0 + y1) / 2 + fs * 0.35, o.brace, fs, "start"); }
+    return g + "</svg>";
+  },
+});
+const BMOD = (rows, o = {}) => ({ bmod: { rows: rows.map(([label, segs]) => ({ label, segs })), ...o } });

@@ -82,3 +82,9 @@ def pies(cats, piel, show="none", colors=None):
     o = {"cats": cats, "pies": [dict(p) for p in piel], "show": show}
     if colors: o["colors"] = colors
     return {"pies": o}
+def bmod(rows, brace=None, top=None):
+    """rows: [(label, [(w, text, colour), ...]), ...]: one box per seg, width proportional to w."""
+    o = {"rows": [{"label": lab, "segs": [{"w": w, "t": str(t), "c": c} for w, t, c in segs]} for lab, segs in rows]}
+    if brace: o["brace"] = brace
+    if top: o["top"] = top
+    return {"bmod": o}
