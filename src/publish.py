@@ -26,3 +26,11 @@ for pid in PAGES + TESTS + ['home']:
     print(pid, v, len(html), 'bytes', '(changed)' if not old or old['v'] != v else '(same)')
 man['built'] = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
 json.dump(man, open(man_path, 'w'), indent=1)
+
+# The GitHub copy of the site (https://jwilkinsonwork.github.io/jw-maths/): the same home page, reading its lessons and tests
+# from this repository's dist/ folder instead of Firebase. Only on a real run, not a test run.
+if not os.environ.get('DIST'):
+    GH_SITE = 'https://jwilkinsonwork.github.io/jw-maths/'
+    subprocess.run([sys.executable, W + 'build_home.py'], check=True, env=dict(env, PAGES_URL=GH_SITE + 'dist/'), capture_output=True)
+    open('/home/claude/jw-maths/index.html', 'wb').write(open(W + 'out_home.html', 'rb').read())
+    print('GitHub site home page: index.html')

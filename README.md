@@ -9,6 +9,10 @@ Interactive maths lessons by J. Wilkinson.
 This is a full copy of the JW Maths project. The live site runs from Google Drive and Firebase
 (https://jw-maths-live.web.app/pages/); this copy is kept up to date alongside it.
 
+It also works as a site of its own: https://jwilkinsonwork.github.io/jw-maths/ opens the same student home page,
+with its lessons and unit tests loaded from `dist/` here. Sign-in, live class and results still go through the class script.
+`y8/` and `preview/` are the older Unit 4 pages, kept for reference.
+
 - `dist/` – the built pages: every lesson, each unit test's question bank, the student home page, and `manifest.json` (the current version of each).
 - `src/` – everything the pages are built from:
   - `lesson.html` – the lesson engine shared by every lesson.
