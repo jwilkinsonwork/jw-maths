@@ -13,10 +13,10 @@ Do Now pointers (Y=prev, W=4 back, M=16 back, Yr=Y7):
  L8: U8 L7 / U8 L4 / U6 L4 Equal proportion / Y7 U8 L8 Tessellation patterns
  L9: U8 L8 / U8 L5 / U7 L1 / Y7 U9 L1 Exploring circles;  L10: U8 L9 / U8 L6 / U7 L2 / Y7 U9 L2 Constructing triangles
  L11: U8 L10 / U8 L7 / U7 L3 / Y7 U9 L3 Impossible triangles;  L12: U8 L11 / U8 L8 / U7 L4 / Y7 U9 L4 Drawing similar triangles
-Live Drive ids: manifest 1Vynm2VQ7OGQtbni68BkJgBhuLBNCbDYT, home 1nxQ8IH-qoOIEKb3XyUOGI4o_GOoH-OAZ, u8-test 1PAGdBuaYijmbWh1tKfqcF_zodyL4mWoE,
- u8-l1 11KOquCwzpOTfzWwvc2V9bQRPsSTT6Q0k, u8-l2 1-i3iTfE4pk4vgyKgJJfot4JFpb6SyqJj
+Live Drive ids: manifest 1F1GpWGzikOQ54-_ax4AfpuBC0RzGygkQ, home 11pxGNSZJ88gdqJ2ycFLRuZPy-frBWpqu, u8-test 1Lg9diU8iMnhTPukT6FAxOwPdSLT3KYOn,
+ u8-l1 11KOquCwzpOTfzWwvc2V9bQRPsSTT6Q0k, u8-l2 1-i3iTfE4pk4vgyKgJJfot4JFpb6SyqJj, u8-l3 1gFbkEQDE30JCblqnnk6BkU_BdHsB6NGP
  U7: u7-l1 1IslRz-nqatAmbbdJJZAoGNtHIU_4Mqah u7-l2 1r7vqBkdLT57Hr1QWecet6fHa-shquRYc u7-l3 124O-kBusDyh32inSd3XQQf4TTeCDhV4I u7-l4 1yDdIv2gthJbQ9AXL6H4GfbHmW_ZRv8IM
      u7-l5 1bkI3jdqTAaBfKvxFWlmkVgzDpiGVTezs u7-l6 1Pmm_emC5NKjPG0iffOLV7g5LNBId6cTp u7-l7 1AX7NVRsglpKFVyEQ_fR4OLDb_vZrtsTM u7-l8 1lT-V7BRP88-vzeGJlR5KsusTtusbv1vK u7-test 1QnK1ptvDyGKfgjmavfmlc-2GjYI52FrZ
-Done: L1, L2.
+Done: L1, L2, L3.
 Test notes: each lesson needs enough types (easy 5, medium 6 with 2-3 stepped, hard 4 with 2 stepped) — add STEPS2/e_ generators. Cross-topic: x_paint_area (needs U8-L1).
 Test: 'plain to compare' needs ~5+ medium stepped types across released lessons; add STP gens generously.

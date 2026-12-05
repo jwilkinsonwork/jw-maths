@@ -1,0 +1,1564 @@
+{
+ "id": "U8-L3",
+ "unit": "Year 8 · Direct and inverse proportion",
+ "title": "Direct proportion in the Cartesian plane",
+ "objectives": [
+  {
+   "n": "1",
+   "short": "Spot it on a graph",
+   "head": "Recognise direct proportion on a graph",
+   "text": "I can recognise direct proportion on a graph: a straight line through the origin.",
+   "pos": "Be able to recognise direct proportionality on the Cartesian plane; understand how coordinates can represent directly proportional measures",
+   "cycle": "Part 1"
+  },
+  {
+   "n": "2",
+   "short": "Conversion graphs",
+   "head": "Convert with a graph",
+   "text": "I can use a conversion graph to convert measures both ways, including values beyond the graph.",
+   "pos": "Be able to use a graphical representation of direct proportion to convert measures",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: recognise direct proportion on a graph"
+  ],
+  [
+   "24–39",
+   "Part 2: convert with a graph (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Exit ticket B slips. Rulers.",
+ "prereq": [
+  {
+   "title": "Plotting points",
+   "remind": "Across first (x), then up (y).",
+   "eg": "(4, 32): 4 across, 32 up"
+  },
+  {
+   "title": "The constant",
+   "remind": "y ÷ x is the same for every pair.",
+   "eg": "32 ÷ 4 = 8"
+  },
+  {
+   "title": "Reading scales",
+   "remind": "Work out what each small square is worth.",
+   "eg": "5 squares for 40: each is 8"
+  }
+ ],
+ "explore": {
+  "title": "the proportion detector",
+  "intro": "Set a rule y = k × x + c. The points are plotted for x = 1 to 5. When is it a direct proportion? Check y ÷ x for each point.",
+  "prompts": [
+   "Set c = 0. Where does the line start? What is y ÷ x?",
+   "Now make c bigger. Is the line still straight? Is it still direct proportion?",
+   "What changes on the graph when k gets bigger?",
+   "Why does a direct proportion have to go through (0, 0)?"
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Origin",
+   "meaning": "The point (0, 0), where the axes cross.",
+   "eg": "a direct proportion graph starts at (0, 0)",
+   "match": "The point (0, 0).",
+   "tr": {
+    "ar": "نقطة الأصل",
+    "bn": "মূলবিন্দু",
+    "zh": "原点",
+    "fr": "Origine",
+    "pl": "Początek układu",
+    "pt": "Origem",
+    "ro": "Origine",
+    "es": "Origen",
+    "tr": "Orijin",
+    "uk": "Початок координат",
+    "ur": "مبدا"
+   }
+  },
+  {
+   "word": "Directly proportional",
+   "meaning": "Two quantities where multiplying one by a number multiplies the other by the same number. Both start at 0 together.",
+   "eg": "2 pens cost £6, 4 pens cost £12",
+   "match": "Double one, the other doubles too.",
+   "tr": {
+    "ar": "متناسب طرديًا",
+    "bn": "সমানুপাতিক",
+    "zh": "成正比",
+    "fr": "Directement proportionnel",
+    "pl": "Wprost proporcjonalny",
+    "pt": "Diretamente proporcional",
+    "ro": "Direct proporțional",
+    "es": "Directamente proporcional",
+    "tr": "Doğru orantılı",
+    "uk": "Прямо пропорційний",
+    "ur": "راست متناسب"
+   }
+  },
+  {
+   "word": "Conversion graph",
+   "meaning": "A straight-line graph through the origin used to change between two units.",
+   "eg": "read across from 10 miles to 16 km",
+   "match": "A straight line through the origin for changing units.",
+   "tr": {
+    "ar": "تمثيل بياني للتحويل",
+    "bn": "রূপান্তর লেখচিত্র",
+    "zh": "换算图",
+    "fr": "Graphique de conversion",
+    "pl": "Wykres przeliczeniowy",
+    "pt": "Gráfico de conversão",
+    "ro": "Grafic de conversie",
+    "es": "Gráfica de conversión",
+    "tr": "Dönüştürme grafiği",
+    "uk": "Графік перетворення",
+    "ur": "تبدیلی گراف"
+   }
+  },
+  {
+   "word": "Constant of proportionality",
+   "meaning": "The number you multiply one quantity by to get the other. It is the same for every pair.",
+   "eg": "pay = 9 × hours: the constant is 9",
+   "match": "Multiply x by it to get y, every time.",
+   "tr": {
+    "ar": "ثابت التناسب",
+    "bn": "সমানুপাতিক ধ্রুবক",
+    "zh": "比例常数",
+    "fr": "Coefficient de proportionnalité",
+    "pl": "Współczynnik proporcjonalności",
+    "pt": "Constante de proporcionalidade",
+    "ro": "Constantă de proporționalitate",
+    "es": "Constante de proporcionalidad",
+    "tr": "Orantı sabiti",
+    "uk": "Коефіцієнт пропорційності",
+    "ur": "تناسب کا مستقل"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · U8 L2 Introduction to conversion",
+   "q": "£4 = €5. How many euros is £36?",
+   "a": "× 9: €45"
+  },
+  {
+   "tag": "LAST WEEK · U7 L7 Displacement-time graphs (1)",
+   "q": "A journey goes (0, 0) → (2, 30) → (3, 30) → (5, 0), in hours and km. What is the speed on the way back?",
+   "a": "30 ÷ 2 = 15 km/h"
+  },
+  {
+   "tag": "LAST MONTH · U5 L7 Estimating to check calculations",
+   "q": "Estimate 398 × 21 by rounding each number to 1 significant figure.",
+   "a": "400 × 20 = 8000"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U8 L3 Classifying triangles",
+   "q": "How many lines of symmetry does an equilateral triangle have?",
+   "a": "3"
+  }
+ ],
+ "work": {
+  "dn1": true,
+  "dn2": true
+ },
+ "cycles": [
+  {
+   "short": "Spot it on a graph",
+   "title": "Recognise direct proportion on a graph",
+   "los": "Objective 1",
+   "sectionAnim": "origin",
+   "concept": {
+    "title": "A straight line through the origin",
+    "points": [
+     "Each pair of values is a point: 4 hours and £32 is the point (4, 32).",
+     "If the quantities are directly proportional, the points lie on a straight line through the origin (0, 0).",
+     "A straight line that misses the origin (a fixed charge), or any curve, is not direct proportion."
+    ],
+    "key": "Direct proportion: straight AND through (0, 0).",
+    "graph": {
+     "rl": {
+      "xr": [
+       0,
+       5,
+       1
+      ],
+      "yr": [
+       0,
+       40,
+       4
+      ],
+      "xt": "Hours",
+      "yt": "Pay (£)",
+      "lines": [
+       {
+        "pts": [
+         [
+          0,
+          0
+         ],
+         [
+          5,
+          40
+         ]
+        ],
+        "color": "accent3"
+       }
+      ],
+      "dots": [
+       {
+        "x": 1,
+        "y": 8,
+        "color": "accent1"
+       },
+       {
+        "x": 2,
+        "y": 16,
+        "color": "accent1"
+       },
+       {
+        "x": 4,
+        "y": 32,
+        "color": "accent1",
+        "label": "(4, 32)",
+        "dx": -1.8
+       }
+      ],
+      "yl": 8
+     }
+    },
+    "notes": "Ask: what does (0, 0) mean here? Why must a direct proportion go through it?"
+   },
+   "pairs": [
+    {
+     "change": "kilograms and cost.",
+     "method": {
+      "title": "Plot and check",
+      "steps": [
+       [
+        "Plot each pair as a point.",
+        "(1, 8), (2, 16), (4, 32)"
+       ],
+       [
+        "Are they on a straight line?",
+        "yes"
+       ],
+       [
+        "Does the line go through (0, 0)?",
+        "yes: direct proportion"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Pay for 1, 2 and 4 hours is £8, £16 and £32. Plot the points. Is pay directly proportional to hours?",
+      "steps": [
+       "(1, 8), (2, 16), (4, 32)",
+       "A straight line",
+       "Through (0, 0): yes"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         5,
+         1
+        ],
+        "yr": [
+         0,
+         40,
+         4
+        ],
+        "xt": "Hours",
+        "yt": "Pay (£)",
+        "yl": 8
+       }
+      }
+     },
+     "wedo": {
+      "q": "1 kg, 3 kg and 5 kg of apples cost £3, £9 and £15. Plot the points. Is cost directly proportional to mass?",
+      "steps": [
+       "(1, 3), (3, 9), (5, 15)",
+       "A straight line",
+       "Through (0, 0): yes"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         6,
+         1
+        ],
+        "yr": [
+         0,
+         18,
+         2
+        ],
+        "xt": "Mass (kg)",
+        "yt": "Cost (£)",
+        "yl": 4
+       }
+      }
+     }
+    },
+    {
+     "change": "a different set of three.",
+     "method": {
+      "title": "Which graph?",
+      "steps": [
+       [
+        "Is it straight?",
+        "C curves: no"
+       ],
+       [
+        "Does it go through (0, 0)?",
+        "B starts at (0, 3): no"
+       ],
+       [
+        "Only straight and through the origin.",
+        "A"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Which of the graphs A, B and C shows direct proportion?",
+      "steps": [
+       "C is curved",
+       "B misses (0, 0)",
+       "A"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         10,
+         1
+        ],
+        "yr": [
+         0,
+         10,
+         1
+        ],
+        "xt": "x",
+        "yt": "y",
+        "lines": [
+         {
+          "pts": [
+           [
+            0,
+            0
+           ],
+           [
+            9,
+            9
+           ]
+          ],
+          "color": "accent1",
+          "label": "A",
+          "lx": 8.3,
+          "ly": 9.4
+         },
+         {
+          "pts": [
+           [
+            0,
+            3
+           ],
+           [
+            9,
+            7.5
+           ]
+          ],
+          "color": "accent3",
+          "label": "B",
+          "lx": 1.2,
+          "ly": 4.4
+         }
+        ],
+        "curves": [
+         {
+          "pts": [
+           [
+            0,
+            0
+           ],
+           [
+            3,
+            0.9
+           ],
+           [
+            6,
+            3.6
+           ],
+           [
+            8.5,
+            7.2
+           ]
+          ],
+          "color": "accent4",
+          "label": "C",
+          "lx": 7.8,
+          "ly": 4.2
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "Which of the graphs P, Q and R shows direct proportion?",
+      "steps": [
+       "P misses (0, 0)",
+       "R is curved",
+       "Q"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         10,
+         1
+        ],
+        "yr": [
+         0,
+         10,
+         1
+        ],
+        "xt": "x",
+        "yt": "y",
+        "lines": [
+         {
+          "pts": [
+           [
+            0,
+            2
+           ],
+           [
+            9,
+            8
+           ]
+          ],
+          "color": "accent1",
+          "label": "P",
+          "lx": 8.6,
+          "ly": 8.6
+         },
+         {
+          "pts": [
+           [
+            0,
+            0
+           ],
+           [
+            6,
+            9
+           ]
+          ],
+          "color": "accent3",
+          "label": "Q",
+          "lx": 5.4,
+          "ly": 9.3
+         }
+        ],
+        "curves": [
+         {
+          "pts": [
+           [
+            0,
+            0
+           ],
+           [
+            2,
+            3.5
+           ],
+           [
+            5,
+            5.6
+           ],
+           [
+            9,
+            6.6
+           ]
+          ],
+          "color": "accent4",
+          "label": "R",
+          "lx": 8.8,
+          "ly": 5.8
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "a steeper line.",
+     "method": {
+      "title": "The constant from a point",
+      "steps": [
+       [
+        "Read one clear point.",
+        "(4, 20)"
+       ],
+       [
+        "y ÷ x gives the constant.",
+        "20 ÷ 4 = 5"
+       ],
+       [
+        "Use it.",
+        "x = 6: 6 × 5 = 30"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A straight line goes through (0, 0) and (4, 20). Find y when x = 6.",
+      "steps": [
+       "(4, 20)",
+       "k = 5",
+       "y = 30"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         7,
+         1
+        ],
+        "yr": [
+         0,
+         35,
+         5
+        ],
+        "xt": "x",
+        "yt": "y",
+        "lines": [
+         {
+          "pts": [
+           [
+            0,
+            0
+           ],
+           [
+            7,
+            35
+           ]
+          ],
+          "color": "accent3"
+         }
+        ],
+        "dots": [
+         {
+          "x": 4,
+          "y": 20,
+          "color": "accent1",
+          "label": "(4, 20)",
+          "dx": -1.8
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "A straight line goes through (0, 0) and (5, 35). Find y when x = 8.",
+      "steps": [
+       "(5, 35)",
+       "k = 7",
+       "y = 56"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         9,
+         1
+        ],
+        "yr": [
+         0,
+         63,
+         7
+        ],
+        "xt": "x",
+        "yt": "y",
+        "lines": [
+         {
+          "pts": [
+           [
+            0,
+            0
+           ],
+           [
+            9,
+            63
+           ]
+          ],
+          "color": "accent3"
+         }
+        ],
+        "dots": [
+         {
+          "x": 5,
+          "y": 35,
+          "color": "accent1",
+          "label": "(5, 35)",
+          "dx": -1.8
+         }
+        ]
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "On a graph, direct proportion is a {straight} line through the {origin}. A straight line that starts higher up the y-axis has a fixed charge, so it is {not} direct proportion. For any point on the line, y ÷ x is the {constant}.",
+    "extra": [
+     "curved",
+     "gradient",
+     "always"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "Which graph shows direct proportion?",
+     "opts": [
+      "A straight line through (0, 0)",
+      "A straight line through (0, 5)",
+      "A curve through (0, 0)",
+      "A horizontal line"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ Straight and through the origin",
+      "A fixed charge: not through (0, 0)",
+      "Not straight",
+      "y doesn't change with x"
+     ],
+     "notes": "B: 'straight is enough'."
+    },
+    {
+     "q": "A straight line goes through (0, 0) and (3, 12). What is y when x = 7?",
+     "opts": [
+      "28",
+      "16",
+      "21",
+      "84"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ k = 4: 7 × 4",
+      "That's 12 + 4",
+      "That's 7 × 3",
+      "That's 7 × 12"
+     ],
+     "notes": "B: additive thinking."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Zara",
+     "task": "A taxi's cost graph goes through (0, 4) and (5, 24). Is cost directly proportional to the distance?",
+     "lines": [
+      "the graph is a straight line",
+      "it goes up by the same amount each mile",
+      "so the cost is directly proportional to the distance"
+     ],
+     "wrong": 2,
+     "why": "Straight isn't enough. The line starts at (0, 4): there's a £4 fixed charge, so 0 miles doesn't cost £0, and doubling the miles doesn't double the cost.",
+     "fix": [
+      "the graph is a straight line",
+      "but it doesn't go through (0, 0)",
+      "so the cost is not directly proportional to the distance"
+     ],
+     "notes": "Ask: what do 5 miles cost? 10 miles? Is that double?"
+    }
+   ],
+   "activity": {
+    "title": "Recognise direct proportion on a graph",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Look at the graph. It goes through (0, 0) and (5, 20). What is y when x = 3?",
+       "a": "12"
+      },
+      {
+       "q": "The points (1, 6), (2, 12) and (3, 18) are on a graph. Work out y ÷ x. Are they in direct proportion?",
+       "a": "6 each time: yes"
+      },
+      {
+       "q": "Which shows direct proportion: a straight line through (0, 0), a straight line through (0, 5), or a curve through (0, 0)?",
+       "a": "A straight line through (0, 0)"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "A straight line goes through (0, 0) and (4, 20). Find y when x = 6, and x when y = 45.",
+       "a": "30; 9"
+      },
+      {
+       "q": "The points (2, 7), (4, 14) and (6, 22) are meant to show direct proportion, but one is wrong. What should y be when x = 6?",
+       "a": "21"
+      },
+      {
+       "q": "A taxi's cost graph goes through (0, 3) and (10, 23). Is the cost directly proportional to the miles? What is the cost per mile?",
+       "a": "No (£3 fixed charge); £2 per mile"
+      }
+     ],
+     "red": [
+      {
+       "q": "Line A goes through (0, 0) and (3, 12). Line B goes through (0, 0) and (5, 15). Which has the bigger constant of proportionality, and by how much?",
+       "a": "A: 4 and 3, by 1"
+      },
+      {
+       "q": "A straight line through the origin passes through (6, 9). Does it pass through (10, 15)? Find y when x = 14.",
+       "a": "Yes (k = 1.5); 21"
+      },
+      {
+       "q": "Graph P goes through (0, 0) and (4, 10). Graph Q goes through (2, 6) and (6, 14). Which shows direct proportion? For that one, find y when x = 10.",
+       "a": "P; 25"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "rl": {
+      "xr": [
+       0,
+       6,
+       1
+      ],
+      "yr": [
+       0,
+       24,
+       2
+      ],
+      "xt": "x",
+      "yt": "y",
+      "lines": [
+       {
+        "pts": [
+         [
+          0,
+          0
+         ],
+         [
+          6,
+          24
+         ]
+        ],
+        "color": "accent3"
+       }
+      ],
+      "dots": [
+       {
+        "x": 5,
+        "y": 20,
+        "color": "accent1",
+        "label": "(5, 20)",
+        "dx": -1.8
+       }
+      ],
+      "yl": 4
+     }
+    }
+   },
+   "hinge": {
+    "q": "Which set of points lies on a direct proportion graph?",
+    "opts": [
+     "(2, 6), (5, 15), (8, 24)",
+     "(1, 4), (2, 6), (3, 8)",
+     "(0, 2), (2, 6), (4, 10)",
+     "(1, 1), (2, 4), (3, 9)"
+    ],
+    "ans": "A",
+    "fs": "26",
+    "why": [
+     "✓ y ÷ x = 3 each time",
+     "Straight, but not through (0, 0)",
+     "Starts at (0, 2)",
+     "A curve: y = x²"
+    ],
+    "notes": "B and C: straight but with a fixed amount."
+   }
+  },
+  {
+   "short": "Conversion graphs",
+   "title": "Convert with a graph",
+   "los": "Objective 2",
+   "sectionAnim": "read",
+   "concept": {
+    "title": "Reading a conversion graph",
+    "points": [
+     "A conversion graph is a direct proportion: a straight line through (0, 0).",
+     "To convert, go from the value on one axis to the line, then across to the other axis.",
+     "For values off the graph, use a point you can read and a scale factor: 50 miles = 80 km, so 250 miles = 400 km."
+    ],
+    "key": "Axis → line → other axis. Off the graph: scale up a point you can read.",
+    "graph": {
+     "rl": {
+      "xr": [
+       0,
+       50,
+       5
+      ],
+      "yr": [
+       0,
+       80,
+       8
+      ],
+      "xt": "Miles",
+      "yt": "Kilometres",
+      "lines": [
+       {
+        "pts": [
+         [
+          0,
+          0
+         ],
+         [
+          50,
+          80
+         ]
+        ],
+        "color": "accent3"
+       }
+      ],
+      "dots": [
+       {
+        "x": 25,
+        "y": 40,
+        "color": "accent1",
+        "label": "(25, 40)",
+        "dx": -1.9
+       }
+      ],
+      "reads": [
+       {
+        "x": 25,
+        "y": 40,
+        "color": "accent1"
+       }
+      ],
+      "xl": 10,
+      "yl": 16
+     }
+    },
+    "notes": "Ask: what is each small square worth on each axis?"
+   },
+   "pairs": [
+    {
+     "change": "pounds and euros.",
+     "method": {
+      "title": "Read across",
+      "steps": [
+       [
+        "Find the value on its own axis.",
+        "25 on the miles axis"
+       ],
+       [
+        "Go to the line, then across.",
+        "up to the line, across to km"
+       ],
+       [
+        "Read the scale carefully.",
+        "40 km"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Use the graph to convert 25 miles to km, and 64 km to miles.",
+      "steps": [
+       "25 miles → 40 km",
+       "64 km: across from 64 to the line, then down",
+       "40 miles"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         50,
+         5
+        ],
+        "yr": [
+         0,
+         80,
+         8
+        ],
+        "xt": "Miles",
+        "yt": "Kilometres",
+        "lines": [
+         {
+          "pts": [
+           [
+            0,
+            0
+           ],
+           [
+            50,
+            80
+           ]
+          ],
+          "color": "accent3"
+         }
+        ],
+        "xl": 10,
+        "yl": 16
+       }
+      }
+     },
+     "wedo": {
+      "q": "Use the graph to convert £30 to euros, and €48 to pounds.",
+      "steps": [
+       "£30 → €36",
+       "€48 → across to the line, then down",
+       "£40"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         50,
+         5
+        ],
+        "yr": [
+         0,
+         60,
+         6
+        ],
+        "xt": "Pounds (£)",
+        "yt": "Euros (€)",
+        "lines": [
+         {
+          "pts": [
+           [
+            0,
+            0
+           ],
+           [
+            50,
+            60
+           ]
+          ],
+          "color": "accent3"
+         }
+        ],
+        "xl": 10,
+        "yl": 12
+       }
+      }
+     }
+    },
+    {
+     "change": "euros and a bigger amount.",
+     "method": {
+      "title": "Beyond the graph",
+      "steps": [
+       [
+        "Read a point you can use.",
+        "50 miles = 80 km"
+       ],
+       [
+        "Find the scale factor.",
+        "250 ÷ 50 = 5"
+       ],
+       [
+        "Multiply the other value.",
+        "80 × 5 = 400 km"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Use the graph to convert 250 miles to km.",
+      "steps": [
+       "50 miles = 80 km",
+       "× 5",
+       "400 km"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         50,
+         5
+        ],
+        "yr": [
+         0,
+         80,
+         8
+        ],
+        "xt": "Miles",
+        "yt": "Kilometres",
+        "lines": [
+         {
+          "pts": [
+           [
+            0,
+            0
+           ],
+           [
+            50,
+            80
+           ]
+          ],
+          "color": "accent3"
+         }
+        ],
+        "xl": 10,
+        "yl": 16
+       }
+      }
+     },
+     "wedo": {
+      "q": "Use the graph to convert £400 to euros.",
+      "steps": [
+       "£50 = €60",
+       "× 8",
+       "€480"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         50,
+         5
+        ],
+        "yr": [
+         0,
+         60,
+         6
+        ],
+        "xt": "Pounds (£)",
+        "yt": "Euros (€)",
+        "lines": [
+         {
+          "pts": [
+           [
+            0,
+            0
+           ],
+           [
+            50,
+            60
+           ]
+          ],
+          "color": "accent3"
+         }
+        ],
+        "xl": 10,
+        "yl": 12
+       }
+      }
+     }
+    },
+    {
+     "change": "money instead of distance.",
+     "method": {
+      "title": "Compare with a conversion",
+      "steps": [
+       [
+        "Convert one so both are in the same unit.",
+        "30 miles = 48 km"
+       ],
+       [
+        "Compare.",
+        "48 km is more than 45 km"
+       ],
+       [
+        "Answer the question.",
+        "30 miles is further"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Which is further: 30 miles or 45 km?",
+      "steps": [
+       "30 miles = 48 km",
+       "48 > 45",
+       "30 miles"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         50,
+         5
+        ],
+        "yr": [
+         0,
+         80,
+         8
+        ],
+        "xt": "Miles",
+        "yt": "Kilometres",
+        "lines": [
+         {
+          "pts": [
+           [
+            0,
+            0
+           ],
+           [
+            50,
+            80
+           ]
+          ],
+          "color": "accent3"
+         }
+        ],
+        "xl": 10,
+        "yl": 16
+       }
+      }
+     },
+     "wedo": {
+      "q": "Which is more: £35 or €40?",
+      "steps": [
+       "£35 = €42",
+       "42 > 40",
+       "£35"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         50,
+         5
+        ],
+        "yr": [
+         0,
+         60,
+         6
+        ],
+        "xt": "Pounds (£)",
+        "yt": "Euros (€)",
+        "lines": [
+         {
+          "pts": [
+           [
+            0,
+            0
+           ],
+           [
+            50,
+            60
+           ]
+          ],
+          "color": "accent3"
+         }
+        ],
+        "xl": 10,
+        "yl": 12
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "A conversion graph is a straight line through the {origin}. To convert, go from one {axis} to the line, then across to the other. For values beyond the graph, use a point you can read and a {scale} factor. Converting first lets you {compare} two amounts.",
+    "extra": [
+     "gradient",
+     "add",
+     "curve"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "50 miles = 80 km. How many km is 75 miles?",
+     "opts": [
+      "120 km",
+      "105 km",
+      "155 km",
+      "47 km"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ × 1.5",
+      "That's adding 25 to 80",
+      "That's 80 + 75",
+      "That's dividing"
+     ],
+     "notes": "B: additive thinking."
+    },
+    {
+     "q": "On a £/€ graph, Kai reads €48 from the euros axis to the line, then down. What does he find?",
+     "opts": [
+      "The number of pounds",
+      "The number of euros",
+      "The rate",
+      "The gradient"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ From one axis to the other",
+      "He started with euros",
+      "The rate is a constant, not a reading",
+      "Not a reading"
+     ],
+     "notes": "Check the direction of reading."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Leo",
+     "task": "Use the miles-km graph to convert 40 km to miles.",
+     "lines": [
+      "find 40 on the horizontal axis",
+      "go up to the line and across",
+      "40 km = 64 miles"
+     ],
+     "wrong": 0,
+     "why": "The horizontal axis is miles, not km. Leo converted 40 miles to km. For 40 km, start on the km axis.",
+     "fix": [
+      "find 40 on the km (vertical) axis",
+      "go across to the line and down",
+      "40 km = 25 miles"
+     ],
+     "notes": "Ask: is a mile longer or shorter than a km? So should 40 km be more or fewer miles?"
+    }
+   ],
+   "activity": {
+    "title": "Convert with a graph",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Use the graph to convert 25 miles to km.",
+       "a": "40 km"
+      },
+      {
+       "q": "10 miles = 16 km. How many km is 30 miles?",
+       "a": "48 km"
+      },
+      {
+       "q": "A conversion graph goes through (0, 0) and (50, 60), with pounds across and euros up. How many euros is £25?",
+       "a": "€30"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "£50 = €60. Convert £30 to euros and €48 to pounds.",
+       "a": "€36; £40"
+      },
+      {
+       "q": "10 miles = 16 km. Convert 250 miles to km.",
+       "a": "400 km"
+      },
+      {
+       "q": "Which is further: 30 miles or 45 km? Give 30 miles in km.",
+       "a": "30 miles (48 km)"
+      }
+     ],
+     "red": [
+      {
+       "q": "A graph of cost against litres of fuel goes through (0, 0) and (20, 30). Find the cost of 50 litres, and how many litres you get for £120.",
+       "a": "£75; 80 litres"
+      },
+      {
+       "q": "5 miles = 8 km and 1 km = 1000 metres. How many metres is 15 miles?",
+       "a": "24 km = 24 000 metres"
+      },
+      {
+       "q": "A graph converts °C to °F. It goes through (0, 32) and (100, 212). Is it direct proportion? What is 50 °C in °F?",
+       "a": "No (it misses the origin); 122 °F"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "rl": {
+      "xr": [
+       0,
+       50,
+       5
+      ],
+      "yr": [
+       0,
+       80,
+       8
+      ],
+      "xt": "Miles",
+      "yt": "Kilometres",
+      "lines": [
+       {
+        "pts": [
+         [
+          0,
+          0
+         ],
+         [
+          50,
+          80
+         ]
+        ],
+        "color": "accent3"
+       }
+      ],
+      "xl": 10,
+      "yl": 16
+     }
+    }
+   },
+   "problem": {
+    "title": "At the petrol pump",
+    "context": "The graph shows the cost of petrol at a pump.",
+    "question": "(a) How much do 30 litres cost? (b) Ali has £75. How many litres can he buy?",
+    "think": [
+     "Read the graph for (a).",
+     "£75 is off the graph. Which point can you read clearly?",
+     "Use a scale factor from that point."
+    ],
+    "graph": {
+     "rl": {
+      "xr": [
+       0,
+       40,
+       5
+      ],
+      "yr": [
+       0,
+       60,
+       6
+      ],
+      "xt": "Petrol (litres)",
+      "yt": "Cost (£)",
+      "lines": [
+       {
+        "pts": [
+         [
+          0,
+          0
+         ],
+         [
+          40,
+          60
+         ]
+        ],
+        "color": "accent3"
+       }
+      ],
+      "xl": 10,
+      "yl": 12
+     }
+    },
+    "answer": [
+     "(a) £45.",
+     "(b) 20 litres cost £30, so £75 is × 2.5: 50 litres."
+    ],
+    "notes": "Many will extend the line. Ask for a method that doesn't need more paper."
+   },
+   "hinge": {
+    "q": "10 miles = 16 km. How many km is 75 miles?",
+    "opts": [
+     "120",
+     "81",
+     "91",
+     "47"
+    ],
+    "ans": "A",
+    "fs": "28",
+    "why": [
+     "✓ × 7.5",
+     "That's 75 + 6",
+     "That's 75 + 16",
+     "That's 75 ÷ 1.6: the wrong way"
+    ],
+    "notes": "D: converting the wrong way."
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO2",
+    "Graph 1: how many euros is £20?",
+    "€24"
+   ],
+   [
+    "LO2",
+    "Graph 1: how many pounds is €54?",
+    "£45"
+   ],
+   [
+    "LO1",
+    "Graph 1: does it show direct proportion? How can you tell?",
+    "Yes: straight through (0, 0)"
+   ],
+   [
+    "LO1",
+    "A straight line goes through (0, 0) and (2, 9). Find y when x = 6.",
+    "27"
+   ],
+   [
+    "LO2",
+    "10 miles = 16 km. How many km is 20 miles?",
+    "32 km"
+   ]
+  ],
+  "silver": [
+   [
+    "LO2",
+    "Graph 1: convert £300 to euros.",
+    "€360"
+   ],
+   [
+    "LO2",
+    "Graph 1: which is more, £42 or €48?",
+    "£42 = €50.40: £42"
+   ],
+   [
+    "LO1",
+    "Points (3, 10), (6, 20), (9, 31). Which point is off the direct proportion line?",
+    "(9, 31): should be 30"
+   ],
+   [
+    "LO1",
+    "Graph 1: what is the constant of proportionality from pounds to euros?",
+    "1.2"
+   ],
+   [
+    "LO2",
+    "A graph goes through (0, 0) and (8, 12). Find x when y = 30.",
+    "20"
+   ]
+  ],
+  "gold": [
+   [
+    "LO1",
+    "Explain why a phone plan of £5 a month plus 10p a minute is not a direct proportion, and sketch its graph.",
+    "Straight but starts at (0, 5)"
+   ],
+   [
+    "LO2",
+    "Graph 1: a bank charges €3 to change money. Sketch the new graph. Is it still direct proportion?",
+    "Line shifted down 3: no"
+   ],
+   [
+    "LO1",
+    "Two lines through the origin go through (4, 6) and (6, 4). Which is steeper, and what are their constants?",
+    "First: 1.5; second: ²⁄₃"
+   ],
+   [
+    "LO2",
+    "1 inch = 2.54 cm. Sketch an inch-cm graph. Is 1 foot longer than 30 cm?",
+    "12 × 2.54 = 30.48 cm: yes"
+   ],
+   [
+    "LO1",
+    "Is the area of a circle directly proportional to its radius? Explain with a sketch.",
+    "No: a curve (area ∝ r²)"
+   ]
+  ]
+ },
+ "exitA": [
+  {
+   "q": "A straight line goes through (0, 0) and (3, 18). Find y when x = 7.",
+   "a": "42"
+  },
+  {
+   "q": "10 miles = 16 km. How many km is 45 miles?",
+   "a": "72 km"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "A straight line goes through (0, 0) and (4, 28). Find y when x = 9.",
+   "a": "63"
+  },
+  {
+   "q": "10 miles = 16 km. How many km is 35 miles?",
+   "a": "56 km"
+  }
+ ],
+ "plenary": {
+  "q": "How can you tell from a graph that two quantities are directly proportional? How do you convert a value that's off the graph?",
+  "follow": "Next lesson: the gradient of a direct proportion graph, and the constant both ways.",
+  "graph": {
+   "rl": {
+    "xr": [
+     0,
+     50,
+     5
+    ],
+    "yr": [
+     0,
+     60,
+     6
+    ],
+    "xt": "Pounds (£)",
+    "yt": "Euros (€)",
+    "lines": [
+     {
+      "pts": [
+       [
+        0,
+        0
+       ],
+       [
+        50,
+        60
+       ]
+      ],
+      "color": "accent3"
+     }
+    ],
+    "xl": 10,
+    "yl": 12
+   }
+  },
+  "notes": "Straight through the origin. Scale up a point you can read."
+ }
+}

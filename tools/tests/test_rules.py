@@ -247,6 +247,15 @@ o("U8-L2", "m", "1-yellow-0", "each"); o("U8-L2", "m", "1-yellow-1", "each"); o(
 o("U8-L2", "h", "0-red-0", "each"); o("U8-L2", "h", "0-red-1", "drop", why="the same skill as 0-yellow-1"); o("U8-L2", "h", "0-red-2", "each")
 o("U8-L2", "h", "1-red-0", "each"); o("U8-L2", "h", "1-red-1", "dep", d=1, why="the mass in kg justifies over or not"); o("U8-L2", "h", "1-red-2", "each")
 
+# U8-L3 Direct proportion in the Cartesian plane
+o("U8-L3", "*", "x-", "drop", why=DUP)
+o("U8-L3", "e", "0-green-0", "one", 1); o("U8-L3", "e", "0-green-1", "drop", why=HINT); o("U8-L3", "e", "0-green-2", "drop", why=CHO)
+o("U8-L3", "e", "1-green-0", "one", 1); o("U8-L3", "e", "1-green-1", "drop", why="the same skill as Lesson 2's conversions"); o("U8-L3", "e", "1-green-2", "drop", why="the same skill as reading the conversion graph")
+o("U8-L3", "m", "0-yellow-0", "drop", why="the same skill as Lesson 1's constant questions"); o("U8-L3", "m", "0-yellow-1", "one", 1); o("U8-L3", "m", "0-yellow-2", "last", 1, q=[(r"Is the cost directly proportional to the miles\? ", "")])
+o("U8-L3", "m", "1-yellow-0", "drop", why="the same skill as Lesson 2's conversions both ways"); o("U8-L3", "m", "1-yellow-1", "one", 1); o("U8-L3", "m", "1-yellow-2", "dep", d=0, why="the distance in km justifies which is further")
+o("U8-L3", "h", "0-red-0", "drop", why=CHO); o("U8-L3", "h", "0-red-1", "last", 2, q=[(r"Does it pass through \(\d+, \d+\)\? ", "")], why="a constant that isn't a whole number"); o("U8-L3", "h", "0-red-2", "last", 2, why="choose the graph through the origin, then use it")
+o("U8-L3", "h", "1-red-0", "each"); o("U8-L3", "h", "1-red-1", "one", 2, why="two conversions in a row"); o("U8-L3", "h", "1-red-2", "last", 2, q=[(r"Is it direct proportion\? ", "")], why="a straight line that isn't direct proportion")
+
 def ruling(lid, lv, s):
     for r in OVR + R:
         if r[0] == lid and r[1] in ("*", lv[0]) and s.startswith(r[2]): return r
@@ -1062,6 +1071,21 @@ def s_U8L2_eggs():
         f"How many lots of {g} g are there? Use that many lots of {e} eggs.", f"{F} ÷ {g} = {m}. {e} × {m} = {e * m} eggs.")
 STEPS2.update({"U8-L2": [(s_U8L2_conv, "medium"), (s_U8L2_each, "medium"), (s_U8L2_eggs, "hard")]})
 GENS2.update({"U8-L2": [(j_U8L2_sf, "medium")]})
+
+# ---- Unit 8 Lesson 3 ----
+def s_U8L3_beyond():
+    A, B, u1, u2 = rng.choice([(50, 80, "miles", "km"), (50, 60, "pounds", "euros"), (40, 50, "pounds", "dollars"), (20, 30, "litres", "pounds")]); m = rng.randint(3, 12)
+    q = f"A conversion graph is a straight line through (0, 0) and ({A}, {B}), with {u1} across and {u2} up. Convert {A * m} {u1} to {u2}."
+    return STP("st-U8L3-beyond", 2, q, [("Scale factor", m, "the scale factor")], (u2.capitalize(), B * m), f"s[0]*{B}",
+        "The value is off the graph. Use the point you know and a scale factor.", f"{A * m} ÷ {A} = {m}. {B} × {m} = {B * m}.")
+def j_U8L3_origin():
+    k = rng.randint(2, 6); c = rng.choice([0, 0, 2, 3, 4, 5]); x1 = rng.randint(1, 3); x2 = x1 + rng.randint(2, 4); who = rng.choice(NAMES)
+    y1, y2 = k * x1 + c, k * x2 + c; yes = c == 0
+    q = f"A straight line goes through ({x1}, {y1}) and ({x2}, {y2}). {who} says it shows direct proportion. Is {who} right? Give the value of y where the line meets the y-axis."
+    if c != 0 and c in nums_in(q): return None
+    return J("j-U8L3-origin", 1, q, yes, "y where it meets the y-axis", c, f"Gradient {k}: going back {x1} from ({x1}, {y1}) gives y = {c}. {'It goes through (0, 0)' if yes else 'It misses (0, 0)'}, so {who} is {'right' if yes else 'wrong'}.", "Direct proportion must go through (0, 0). Where does this line meet the y-axis?")
+STEPS2.update({"U8-L3": [(s_U8L3_beyond, "medium")]})
+GENS2.update({"U8-L3": [(j_U8L3_origin, "hard")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():
