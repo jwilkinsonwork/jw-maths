@@ -5903,7 +5903,7 @@ const EXTRA_GRAPHS = {
   //   reads: [{ x, y, color }] (dashed lines from the axes to a point), marks: [{ x, y, t, color }] (letters for sections) }
   rl(o, px = 300) {
     const asp = o.aspect || 1.35, W = px * asp, H = px, fs = Math.max(13, px / 18);
-    const [x0, x1, xs] = o.xr, [y0, y1, ys] = o.yr, pl = fs * (o.sketch ? 2.2 : 2 + 0.62 * Math.max(...[y0, y1].map((v) => String(v).length))) + fs * 0.6, pb = fs * 2.9, pt = fs * 0.9, pr = fs * 1.1;
+    const [x0, x1, xs] = o.xr, [y0, y1, ys] = o.yr, pl = fs * (o.sketch ? 2.2 : 2 + 0.62 * Math.max(...[y0, y1].map((v) => String(v).length))) + fs * 0.6, pb = fs * 2.9, pt = fs * 1.7, pr = fs * 1.1;
     const X = (x) => pl + ((x - x0) / (x1 - x0)) * (W - pl - pr), Y = (y) => H - pb - ((y - y0) / (y1 - y0)) * (H - pb - pt);
     const nx = Math.round((x1 - x0) / xs), ny = Math.round((y1 - y0) / ys), xl = o.xl || xs * (nx > 10 ? 2 : 1), yl = o.yl || ys * (ny > 8 ? 2 : 1);
     const num = (v) => String(+(+v).toFixed(2)).replace("-", "−"), C = (c, d) => (c ? COL[c] || c : d);
@@ -6073,7 +6073,7 @@ const EXT = u6Ext({
   note: "Easy: use a rate and a fixed charge. Medium: find the rate from a graph, or work backwards. Hard: compare two plans.",
   make(level) {
     const R = U7.R, P = U7.pick;
-    if (level === "easy") { const f = R(2, 9), m = R(2, 9), n = R(2, 9); return { q: `A taxi charges £${f} plus £${m} per mile. What does a ${n}-mile journey cost, in £?`, ans: f + m * n, spec: RLG([0, 10, 1], niceAxis(f + 10 * m, 8), "Distance (miles)", "Cost (£)", { lines: [LN([[0, f], [10, f + 10 * m]])] }), work: `£${f} + ${n} × £${m} = £${f + m * n}.` }; }
+    if (level === "easy") { const f = R(2, 9), m = R(2, 9), n = R(2, 9); return { q: `A taxi charges £${f} plus £${m} per mile. What does ${n === 8 ? "an" : "a"} ${n}-mile journey cost, in £?`, ans: f + m * n, spec: RLG([0, 10, 1], niceAxis(f + 10 * m, 8), "Distance (miles)", "Cost (£)", { lines: [LN([[0, f], [10, f + 10 * m]])] }), work: `£${f} + ${n} × £${m} = £${f + m * n}.` }; }
     if (level === "medium") { const kind = P(["rate", "back", "read"]), f = R(1, 8) * 5, m = R(2, 9), n = P([2, 4, 5]);
       if (kind === "rate") return { q: `A line goes through (0, ${f}) and (${n}, ${f + m * n}). What is its gradient?`, ans: m, spec: RLG([0, 6, 1], niceAxis(f + 6 * m, 8), "x", "y", { lines: [LN([[0, f], [6, f + 6 * m]])], dots: [DT(0, f), DT(n, f + m * n)] }), work: `Rise ${m * n}, run ${n}: ${m * n} ÷ ${n} = ${m}.` };
       if (kind === "back") { const h = R(3, 12); return { q: `Hire costs £${f} plus £${m} per hour. How many hours do you get for £${f + m * h}?`, ans: h, work: `£${f + m * h} − £${f} = £${m * h}. ${m * h} ÷ ${m} = ${h} hours.` }; }
@@ -7206,7 +7206,7 @@ const MIRRORSEND = (() => {
   return { set(x) { if (RT.ok) return; if (x && !on) { on = true; last = ""; tick(); } else if (!x && on) { on = false; clearTimeout(tm); } }, view };
 })();
 // ---------- error reports: anything that goes wrong is sent to the live class script, so the teacher sees what failed, where and on which device ----------
-const BUILD = "2026-12-05 10:40";
+const BUILD = "2026-12-05 10:50";
 const REPORT = (() => {
   const seen = {}; let n = 0;
   function send(msg, detail) {

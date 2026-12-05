@@ -165,6 +165,15 @@ o("U7-L1", "h", "0-red-0", "drop", why="the same skill as hours for a budget"); 
 o("U7-L1", "h", "0-red-2", "one", 2, why="two rules made equal"); o("U7-L1", "h", "1-red-0", "drop", why="the same skill as 0-red-2")
 o("U7-L1", "h", "1-red-1", "one", 2, why="pounds and pence, then two rules made equal"); o("U7-L1", "h", "1-red-2", "one", 2, why="two rules that go down, made equal")
 
+# U7-L2 Piecewise relationships (1)
+o("U7-L2", "*", "x-", "drop", why=DUP)
+o("U7-L2", "e", "0-green-0", "drop", why="part of the two-section question (0-green-1)"); o("U7-L2", "e", "0-green-1", "one", 1); o("U7-L2", "e", "0-green-2", "each")
+o("U7-L2", "e", "1-green-0", "one", 1); o("U7-L2", "e", "1-green-1", "drop", why="part of the section rate question (1-green-2)"); o("U7-L2", "e", "1-green-2", "one", 1)
+o("U7-L2", "m", "0-yellow-0", "each"); o("U7-L2", "m", "0-yellow-1", "one", 1); o("U7-L2", "m", "0-yellow-2", "drop", why="the same skill as the two-section question")
+o("U7-L2", "m", "1-yellow-0", "each"); o("U7-L2", "m", "1-yellow-1", "each"); o("U7-L2", "m", "1-yellow-2", "one", 1)
+o("U7-L2", "h", "0-red-0", "drop", why=REPL); o("U7-L2", "h", "0-red-1", "one", 2, why="included minutes, then pence and pounds"); o("U7-L2", "h", "0-red-2", "drop", why="the same skill as the stepped 'how long to reach' question")
+o("U7-L2", "h", "1-red-0", "one", 2, why="find the section, then work on from its corner"); o("U7-L2", "h", "1-red-1", "all", 2, why="the choice only counts with the difference in rates"); o("U7-L2", "h", "1-red-2", "each")
+
 def ruling(lid, lv, s):
     for r in OVR + R:
         if r[0] == lid and r[1] in ("*", lv[0]) and s.startswith(r[2]): return r
@@ -714,6 +723,24 @@ def j_U7L1_cross():
 STEPS2.update({"U7-L1": [(s_U7L1_budget, "medium"), (s_U7L1_rate, "medium"), (s_U7L1_back, "medium"), (s_U7L1_compare, "hard")]})
 GENS2.update({"U7-L1": [(j_U7L1_cheaper, "medium"), (j_U7L1_rate, "medium"), (j_U7L1_cross, "hard")]})
 
+
+# ---- Unit 7 Lesson 2 ----
+def s_U7L2_reach():
+    r1 = rng.randint(6, 15); t1 = rng.randint(3, 6); V1 = r1 * t1; r2 = rng.randint(2, 5); t2 = rng.randint(3, 10); V2 = V1 + r2 * t2
+    q = f"A tank fills at {r1} litres per minute until it holds {V1} litres, then at {r2} litres per minute. How long does it take to hold {V2} litres?"
+    return STP("st-U7L2-reach", 1, q, [("Minutes for the first section", t1, "the first section"), ("Litres still needed after that", V2 - V1, "what's left")], ("Total minutes", t1 + t2), f"s[0]+s[1]/{r2}",
+        "How long does the first section take? Then how long does the rest take at the new rate?", f"{V1} ÷ {r1} = {t1} minutes. {V2 - V1} ÷ {r2} = {t2} more. {t1 + t2} minutes.")
+def j_U7L2_fast():
+    while True:
+        r1 = rng.randint(3, 15); r2 = rng.randint(3, 15); t1 = rng.randint(2, 5); t2 = rng.randint(2, 5)
+        if r1 != r2: break
+    A = r1 * t1; B = A + r2 * t2; who = rng.choice(NAMES); yes = r2 > r1
+    q = f"A tank graph goes (0, 0) → ({t1}, {A}) → ({t1 + t2}, {B}). {who} says the tank fills faster in the second section. Is {who} right? Give the rate in the second section, in litres per minute."
+    if r2 in nums_in(q): return None
+    return J("j-U7L2-fast", 2, q, yes, "Second section (litres/min)", r2, f"First: {A} ÷ {t1} = {r1}. Second: {B - A} ÷ {t2} = {r2}. So {who} is {'right' if yes else 'wrong'}.", "Rate = change in litres ÷ change in minutes, for each section.")
+STEPS2.update({"U7-L2": [(s_U7L2_reach, "hard")]})
+GENS2.update({"U7-L2": [(j_U7L2_fast, "medium")]})
+
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():
     m = rng.randint(2, 9); c = rng.randint(-5, 9); x = dec(1.1, 9.9); up = rng.random() < 0.5; xb = round(x + 0.05 if up else x - 0.05, 2); y = round(m * xb + c, 3); nm = "upper" if up else "lower"
@@ -821,6 +848,13 @@ def build(raw):
             L[lv] += items; ex = items[0]
             table.append([lid, lv, ex["q"], " · ".join(z["l"] for z in ex.get("sp", ex["p"])), "Stepped or plain" if ex.get("sp") else "Give an example" if ex["p"][0]["t"] == "ex" else "Each answer", ex["m"], ("new question; " + ("stepped: 1 mark a box, plain: all or nothing; right final answer = full marks" if ex.get("sp") else "any number that fits is right" if ex["p"][0]["t"] == "ex" else "one mark per box"))])
         for lv in ("easy", "medium", "hard"): L[lv] = [tag(x) for x in L[lv]]
+        # questions with a diagram are large: keep at most 20 versions of each of those types, so the page stays quick to load
+        for lv in ("easy", "medium", "hard"):
+            cnt = {}; keep = []
+            for x in L[lv]:
+                cnt[x["s"]] = cnt.get(x["s"], 0) + 1
+                if not x.get("svg") or cnt[x["s"]] <= 20: keep.append(x)
+            L[lv] = keep
         out["lessons"][lid] = L
     out["cross"] = []
     for g in CROSS:

@@ -118,7 +118,7 @@ const EXTRA_GRAPHS = {
   //   reads: [{ x, y, color }] (dashed lines from the axes to a point), marks: [{ x, y, t, color }] (letters for sections) }
   rl(o, px = 300) {
     const asp = o.aspect || 1.35, W = px * asp, H = px, fs = Math.max(13, px / 18);
-    const [x0, x1, xs] = o.xr, [y0, y1, ys] = o.yr, pl = fs * (o.sketch ? 2.2 : 2 + 0.62 * Math.max(...[y0, y1].map((v) => String(v).length))) + fs * 0.6, pb = fs * 2.9, pt = fs * 0.9, pr = fs * 1.1;
+    const [x0, x1, xs] = o.xr, [y0, y1, ys] = o.yr, pl = fs * (o.sketch ? 2.2 : 2 + 0.62 * Math.max(...[y0, y1].map((v) => String(v).length))) + fs * 0.6, pb = fs * 2.9, pt = fs * 1.7, pr = fs * 1.1;
     const X = (x) => pl + ((x - x0) / (x1 - x0)) * (W - pl - pr), Y = (y) => H - pb - ((y - y0) / (y1 - y0)) * (H - pb - pt);
     const nx = Math.round((x1 - x0) / xs), ny = Math.round((y1 - y0) / ys), xl = o.xl || xs * (nx > 10 ? 2 : 1), yl = o.yl || ys * (ny > 8 ? 2 : 1);
     const num = (v) => String(+(+v).toFixed(2)).replace("-", "−"), C = (c, d) => (c ? COL[c] || c : d);
