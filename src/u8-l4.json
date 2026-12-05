@@ -1,0 +1,1468 @@
+{
+ "id": "U8-L4",
+ "unit": "Year 8 · Direct and inverse proportion",
+ "title": "Gradient and the constant of proportionality",
+ "objectives": [
+  {
+   "n": "1",
+   "short": "Gradient is k",
+   "head": "See the constant as a gradient",
+   "text": "I can find the gradient of a direct proportion graph and explain that it is the constant of proportionality.",
+   "pos": "Understand how gradient represents the constant of proportionality",
+   "cycle": "Part 1"
+  },
+  {
+   "n": "2",
+   "short": "Both directions",
+   "head": "Find the constant both ways",
+   "text": "I can find the constant of proportionality from a to b and from b to a, and use reciprocals to switch between them.",
+   "pos": "Experience similarities and differences between the constants of proportionality from a to b and b to a",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: see the constant as a gradient"
+  ],
+  [
+   "24–39",
+   "Part 2: find the constant both ways (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Exit ticket B slips. Rulers.",
+ "prereq": [
+  {
+   "title": "Gradient",
+   "remind": "Rise ÷ run.",
+   "eg": "(0, 0) to (4, 12): 12 ÷ 4 = 3"
+  },
+  {
+   "title": "Direct proportion graphs",
+   "remind": "Straight, through (0, 0).",
+   "eg": "y = 3x"
+  },
+  {
+   "title": "Fractions and decimals",
+   "remind": "1 ÷ a number as a fraction or decimal.",
+   "eg": "1 ÷ 4 = ¹⁄₄ = 0.25"
+  }
+ ],
+ "explore": {
+  "title": "gradient and constant",
+  "intro": "Set the rise and the run of a direct proportion line. See its gradient, its equation, and the constant going the other way.",
+  "prompts": [
+   "Make the run 1. What is the rise? How does that match the equation?",
+   "Rise 12, run 4 and rise 6, run 2: what do you notice?",
+   "What do you multiply y by to get back to x?",
+   "Multiply the two constants together. What do you always get?"
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Gradient",
+   "meaning": "How steep a line is: change in y ÷ change in x. For direct proportion it is the constant of proportionality.",
+   "eg": "(0, 0) to (4, 12): gradient 3",
+   "match": "Change in y ÷ change in x.",
+   "tr": {
+    "ar": "الميل",
+    "bn": "নতি",
+    "zh": "斜率",
+    "fr": "Pente",
+    "pl": "Nachylenie",
+    "pt": "Declive",
+    "ro": "Pantă",
+    "es": "Pendiente",
+    "tr": "Eğim",
+    "uk": "Нахил",
+    "ur": "ڈھلوان"
+   }
+  },
+  {
+   "word": "Constant of proportionality",
+   "meaning": "The number you multiply one quantity by to get the other. It is the same for every pair.",
+   "eg": "pay = 9 × hours: the constant is 9",
+   "match": "Multiply x by it to get y, every time.",
+   "tr": {
+    "ar": "ثابت التناسب",
+    "bn": "সমানুপাতিক ধ্রুবক",
+    "zh": "比例常数",
+    "fr": "Coefficient de proportionnalité",
+    "pl": "Współczynnik proporcjonalności",
+    "pt": "Constante de proporcionalidade",
+    "ro": "Constantă de proporționalitate",
+    "es": "Constante de proporcionalidad",
+    "tr": "Orantı sabiti",
+    "uk": "Коефіцієнт пропорційності",
+    "ur": "تناسب کا مستقل"
+   }
+  },
+  {
+   "word": "Reciprocal",
+   "meaning": "1 divided by a number. Multiplying by the reciprocal undoes multiplying by the number.",
+   "eg": "the reciprocal of 4 is ¹⁄₄",
+   "match": "1 ÷ the number: it undoes it.",
+   "tr": {
+    "ar": "المقلوب",
+    "bn": "অন্যোন্যক",
+    "zh": "倒数",
+    "fr": "Inverse",
+    "pl": "Odwrotność",
+    "pt": "Recíproco",
+    "ro": "Invers",
+    "es": "Recíproco",
+    "tr": "Çarpmaya göre ters",
+    "uk": "Обернене число",
+    "ur": "معکوس"
+   }
+  },
+  {
+   "word": "Directly proportional",
+   "meaning": "Two quantities where multiplying one by a number multiplies the other by the same number. Both start at 0 together.",
+   "eg": "2 pens cost £6, 4 pens cost £12",
+   "match": "Double one, the other doubles too.",
+   "tr": {
+    "ar": "متناسب طرديًا",
+    "bn": "সমানুপাতিক",
+    "zh": "成正比",
+    "fr": "Directement proportionnel",
+    "pl": "Wprost proporcjonalny",
+    "pt": "Diretamente proporcional",
+    "ro": "Direct proporțional",
+    "es": "Directamente proporcional",
+    "tr": "Doğru orantılı",
+    "uk": "Прямо пропорційний",
+    "ur": "راست متناسب"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · U8 L3 Direct proportion in the Cartesian plane",
+   "q": "A straight line through (0, 0) passes through (4, 30). Find y when x = 10.",
+   "a": "k = 7.5: 75"
+  },
+  {
+   "tag": "LAST WEEK · U7 L8 Displacement-time graphs (2)",
+   "q": "Mia walks round a 5 metres by 12 metres rectangle (diagonal 13 metres) at 1 m/s, along a 5 metres side first. What is her displacement after 17 seconds?",
+   "a": "17 metres walked: the opposite corner, 13 metres"
+  },
+  {
+   "tag": "LAST MONTH · U5 L8 Applying rounding and estimating",
+   "q": "A plank is 2.4 metres long, to 1 decimal place. What is the shortest it could be?",
+   "a": "2.35 metres"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U8 L4 Interior angles of triangles",
+   "q": "Two angles of a triangle are 38° and 74°. Find the third angle.",
+   "a": "180 − 112 = 68°"
+  }
+ ],
+ "work": {
+  "dn0": true,
+  "dn1": true
+ },
+ "cycles": [
+  {
+   "short": "Gradient is k",
+   "title": "See the constant as a gradient",
+   "los": "Objective 1",
+   "sectionAnim": "grad",
+   "concept": {
+    "title": "The gradient is the constant",
+    "points": [
+     "A direct proportion y = k × x is a straight line through the origin.",
+     "Its gradient is rise ÷ run. For a line through (0, 0), that is y ÷ x: the constant k.",
+     "So for every 1 across, the line goes up k. A steeper line has a bigger constant."
+    ],
+    "key": "For y = kx, the gradient is k: 1 across, k up.",
+    "graph": {
+     "rl": {
+      "xr": [
+       0,
+       5,
+       1
+      ],
+      "yr": [
+       0,
+       15,
+       1
+      ],
+      "xt": "x",
+      "yt": "y",
+      "lines": [
+       {
+        "pts": [
+         [
+          0,
+          0
+         ],
+         [
+          5,
+          15
+         ]
+        ],
+        "color": "accent3"
+       },
+       {
+        "pts": [
+         [
+          1,
+          3
+         ],
+         [
+          2,
+          3
+         ],
+         [
+          2,
+          6
+         ]
+        ],
+        "color": "accent1",
+        "dash": true
+       }
+      ],
+      "marks": [
+       {
+        "x": 1.5,
+        "y": 1.7,
+        "t": "1"
+       },
+       {
+        "x": 2.65,
+        "y": 4.5,
+        "t": "3"
+       }
+      ],
+      "yl": 3
+     }
+    },
+    "notes": "Ask: the triangle has run 1. What is its rise? Where is that number in y = 3x?"
+   },
+   "pairs": [
+    {
+     "change": "a steeper line.",
+     "method": {
+      "title": "Gradient from a graph",
+      "steps": [
+       [
+        "Pick a clear point.",
+        "(4, 12)"
+       ],
+       [
+        "Rise ÷ run from the origin.",
+        "12 ÷ 4 = 3"
+       ],
+       [
+        "Write the equation.",
+        "y = 3x"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A direct proportion line goes through (0, 0) and (4, 12). Find its gradient and write its equation.",
+      "steps": [
+       "(4, 12)",
+       "12 ÷ 4 = 3",
+       "y = 3x"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         5,
+         1
+        ],
+        "yr": [
+         0,
+         15,
+         1
+        ],
+        "xt": "x",
+        "yt": "y",
+        "lines": [
+         {
+          "pts": [
+           [
+            0,
+            0
+           ],
+           [
+            5,
+            15
+           ]
+          ],
+          "color": "accent3"
+         }
+        ],
+        "dots": [
+         {
+          "x": 4,
+          "y": 12,
+          "color": "accent1",
+          "label": "(4, 12)",
+          "dx": -1.8
+         }
+        ],
+        "yl": 3
+       }
+      }
+     },
+     "wedo": {
+      "q": "A direct proportion line goes through (0, 0) and (5, 40). Find its gradient and write its equation.",
+      "steps": [
+       "(5, 40)",
+       "40 ÷ 5 = 8",
+       "y = 8x"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         6,
+         1
+        ],
+        "yr": [
+         0,
+         48,
+         4
+        ],
+        "xt": "x",
+        "yt": "y",
+        "lines": [
+         {
+          "pts": [
+           [
+            0,
+            0
+           ],
+           [
+            6,
+            48
+           ]
+          ],
+          "color": "accent3"
+         }
+        ],
+        "dots": [
+         {
+          "x": 5,
+          "y": 40,
+          "color": "accent1",
+          "label": "(5, 40)",
+          "dx": -1.8
+         }
+        ],
+        "yl": 8
+       }
+      }
+     }
+    },
+    {
+     "change": "litres and minutes.",
+     "method": {
+      "title": "What the gradient means",
+      "steps": [
+       [
+        "Gradient: rise ÷ run.",
+        "15 ÷ 5 = 3"
+       ],
+       [
+        "Units: y-units per x-unit.",
+        "£3 per kg"
+       ],
+       [
+        "The equation in words.",
+        "cost = 3 × mass"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A graph of cost (£) against mass (kg) goes through (0, 0) and (5, 15). Find the gradient. What does it mean?",
+      "steps": [
+       "15 ÷ 5 = 3",
+       "£3 per kg",
+       "cost = 3 × mass"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         6,
+         1
+        ],
+        "yr": [
+         0,
+         18,
+         2
+        ],
+        "xt": "Mass (kg)",
+        "yt": "Cost (£)",
+        "lines": [
+         {
+          "pts": [
+           [
+            0,
+            0
+           ],
+           [
+            6,
+            18
+           ]
+          ],
+          "color": "accent3"
+         }
+        ],
+        "dots": [
+         {
+          "x": 5,
+          "y": 15,
+          "color": "accent1",
+          "label": "(5, 15)",
+          "dx": -1.8
+         }
+        ],
+        "yl": 4
+       }
+      }
+     },
+     "wedo": {
+      "q": "A graph of water (litres) against time (minutes) goes through (0, 0) and (4, 30). Find the gradient. What does it mean?",
+      "steps": [
+       "30 ÷ 4 = 7.5",
+       "7.5 litres per minute",
+       "water = 7.5 × time"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         5,
+         1
+        ],
+        "yr": [
+         0,
+         40,
+         5
+        ],
+        "xt": "Time (minutes)",
+        "yt": "Water (litres)",
+        "lines": [
+         {
+          "pts": [
+           [
+            0,
+            0
+           ],
+           [
+            5,
+            37.5
+           ]
+          ],
+          "color": "accent3"
+         }
+        ],
+        "dots": [
+         {
+          "x": 4,
+          "y": 30,
+          "color": "accent1",
+          "label": "(4, 30)",
+          "dx": -1.8
+         }
+        ],
+        "yl": 10
+       }
+      }
+     }
+    },
+    {
+     "change": "two different lines.",
+     "method": {
+      "title": "Steeper means a bigger constant",
+      "steps": [
+       [
+        "Gradient of each line.",
+        "A: 10 ÷ 2 = 5, B: 10 ÷ 5 = 2"
+       ],
+       [
+        "Compare.",
+        "5 > 2"
+       ],
+       [
+        "Link to the graph.",
+        "A is steeper"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Line A goes through (0, 0) and (2, 10). Line B goes through (0, 0) and (5, 10). Which has the bigger constant? Which is steeper?",
+      "steps": [
+       "A: 5, B: 2",
+       "A has the bigger constant",
+       "A is steeper"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         6,
+         1
+        ],
+        "yr": [
+         0,
+         12,
+         1
+        ],
+        "xt": "x",
+        "yt": "y",
+        "lines": [
+         {
+          "pts": [
+           [
+            0,
+            0
+           ],
+           [
+            2.4,
+            12
+           ]
+          ],
+          "color": "accent1",
+          "label": "A",
+          "lx": 2.0,
+          "ly": 11.6
+         },
+         {
+          "pts": [
+           [
+            0,
+            0
+           ],
+           [
+            6,
+            12
+           ]
+          ],
+          "color": "accent3",
+          "label": "B",
+          "lx": 5.4,
+          "ly": 9.6
+         }
+        ],
+        "dots": [
+         {
+          "x": 2,
+          "y": 10,
+          "color": "accent1",
+          "label": "(2, 10)",
+          "dx": 1.8
+         },
+         {
+          "x": 5,
+          "y": 10,
+          "color": "accent3",
+          "label": "(5, 10)",
+          "dx": 1.8
+         }
+        ],
+        "yl": 2
+       }
+      }
+     },
+     "wedo": {
+      "q": "Line C goes through (0, 0) and (3, 6). Line D goes through (0, 0) and (2, 9). Which has the bigger constant? Which is steeper?",
+      "steps": [
+       "C: 2, D: 4.5",
+       "D has the bigger constant",
+       "D is steeper"
+      ]
+     }
+    }
+   ],
+   "cloze": {
+    "text": "For y = kx, the graph is a straight line through the {origin}. Its {gradient} is k, the constant of proportionality. For every 1 across, it goes {up} k. A {steeper} line has a bigger constant.",
+    "extra": [
+     "down",
+     "flatter",
+     "intercept"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "A direct proportion line goes through (0, 0) and (5, 20). What is its equation?",
+     "opts": [
+      "y = 4x",
+      "y = x + 15",
+      "y = 20x",
+      "y = 5x"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ Gradient 20 ÷ 5",
+      "Additive, and misses (0, 0)",
+      "That's using the y value",
+      "That's using the x value"
+     ],
+     "notes": "D: using x as the gradient."
+    },
+    {
+     "q": "A graph of cost (£) against time (hours) has gradient 12. What does that mean?",
+     "opts": [
+      "£12 per hour",
+      "12 hours per £1",
+      "£12 in total",
+      "12p per hour"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ y-units per x-unit",
+      "Upside down",
+      "It's a rate, not a total",
+      "Wrong units"
+     ],
+     "notes": "B: getting the rate upside down."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Zara",
+     "task": "A direct proportion line goes through (0, 0) and (4, 12). Find its gradient.",
+     "lines": [
+      "the point is (4, 12)",
+      "gradient = 4 ÷ 12",
+      "gradient = 1/3"
+     ],
+     "wrong": 1,
+     "why": "Gradient is rise ÷ run: the change in y divided by the change in x. Zara divided the other way round.",
+     "fix": [
+      "the point is (4, 12)",
+      "gradient = 12 ÷ 4",
+      "gradient = 3"
+     ],
+     "notes": "Ask: does the line go up more than across, or less? So is the gradient more or less than 1?"
+    }
+   ],
+   "activity": {
+    "title": "See the constant as a gradient",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Look at the graph. What is its gradient?",
+       "a": "12 ÷ 4 = 3"
+      },
+      {
+       "q": "A line through the origin has gradient 6. What is y when x = 5?",
+       "a": "30"
+      },
+      {
+       "q": "A line through the origin has gradient 4. Which is its equation: y = 4x, y = x + 4, or x = 4y?",
+       "a": "y = 4x"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "A line goes through (0, 0) and (5, 40). Find its gradient and y when x = 7.",
+       "a": "8; 56"
+      },
+      {
+       "q": "A graph of water (litres) against time (minutes) goes through (0, 0) and (4, 30). How many litres a minute? How many litres after 10 minutes?",
+       "a": "7.5; 75"
+      },
+      {
+       "q": "Line A goes through (0, 0) and (2, 10). Line B goes through (0, 0) and (5, 10). Which is steeper? What is the gradient of the steeper line?",
+       "a": "A; 5"
+      }
+     ],
+     "red": [
+      {
+       "q": "A line through the origin has gradient 2.5. Does it pass through (6, 16)? Find x when y = 45.",
+       "a": "No (6 × 2.5 = 15); 18"
+      },
+      {
+       "q": "Two lines through the origin have gradients 3 and 5. When x = 4, how far apart are they?",
+       "a": "20 − 12 = 8"
+      },
+      {
+       "q": "A line through the origin goes through (4, 10). A second line through the origin is twice as steep. Find y on the second line when x = 6.",
+       "a": "Gradients 2.5 and 5: 30"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "rl": {
+      "xr": [
+       0,
+       5,
+       1
+      ],
+      "yr": [
+       0,
+       15,
+       1
+      ],
+      "xt": "x",
+      "yt": "y",
+      "lines": [
+       {
+        "pts": [
+         [
+          0,
+          0
+         ],
+         [
+          5,
+          15
+         ]
+        ],
+        "color": "accent3"
+       }
+      ],
+      "dots": [
+       {
+        "x": 4,
+        "y": 12,
+        "color": "accent1",
+        "label": "(4, 12)",
+        "dx": -1.8
+       }
+      ],
+      "yl": 3
+     }
+    }
+   },
+   "hinge": {
+    "q": "Which line is steepest?",
+    "opts": [
+     "y = 6x",
+     "y = 4x",
+     "y = 0.5x",
+     "y = 2x"
+    ],
+    "ans": "A",
+    "fs": "28",
+    "why": [
+     "✓ The biggest constant",
+     "Less steep than 6",
+     "The least steep",
+     "Less steep than 6"
+    ],
+    "notes": "Link: steepness = constant."
+   }
+  },
+  {
+   "short": "Both directions",
+   "title": "Find the constant both ways",
+   "los": "Objective 2",
+   "sectionAnim": "swap",
+   "concept": {
+    "title": "From a to b, and from b to a",
+    "points": [
+     "From miles to km: × 1.6 (that is ⁸⁄₅). From km back to miles: × ⁵⁄₈ (that is 0.625).",
+     "The two constants are reciprocals of each other: each is 1 ÷ the other. Multiply them and you always get 1.",
+     "Swap the axes and the gradient becomes the reciprocal: one line steep, the other shallow."
+    ],
+    "key": "If b = k × a, then a = (1/k) × b.",
+    "graph": {
+     "rl": {
+      "xr": [
+       0,
+       16,
+       2
+      ],
+      "yr": [
+       0,
+       16,
+       2
+      ],
+      "xt": "",
+      "yt": "",
+      "lines": [
+       {
+        "pts": [
+         [
+          0,
+          0
+         ],
+         [
+          10,
+          16
+         ]
+        ],
+        "color": "accent1",
+        "label": "km against miles",
+        "lx": 4.2,
+        "ly": 13.2
+       },
+       {
+        "pts": [
+         [
+          0,
+          0
+         ],
+         [
+          16,
+          10
+         ]
+        ],
+        "color": "accent3",
+        "label": "miles against km",
+        "lx": 12.4,
+        "ly": 4.6
+       }
+      ],
+      "xl": 4,
+      "yl": 4
+     }
+    },
+    "notes": "Ask: why is one line steep and the other shallow? What is ⁸⁄₅ × ⁵⁄₈?"
+   },
+   "pairs": [
+    {
+     "change": "inches and centimetres.",
+     "method": {
+      "title": "Both constants",
+      "steps": [
+       [
+        "From a to b.",
+        "€ = 1.25 × £ (⁵⁄₄)"
+       ],
+       [
+        "Reciprocal for b to a.",
+        "£ = ⁴⁄₅ × € = 0.8 × €"
+       ],
+       [
+        "Use it.",
+        "€20 → 0.8 × 20 = £16"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "£1 = €1.25. Write the constant from pounds to euros and from euros to pounds. Convert €20 to pounds.",
+      "steps": [
+       "× 1.25",
+       "× 0.8",
+       "£16"
+      ]
+     },
+     "wedo": {
+      "q": "1 inch = 2.5 cm. Write the constant from inches to cm and from cm to inches. Convert 30 cm to inches.",
+      "steps": [
+       "× 2.5",
+       "× 0.4",
+       "12 inches"
+      ]
+     }
+    },
+    {
+     "change": "a whole-number constant.",
+     "method": {
+      "title": "From a table",
+      "steps": [
+       [
+        "y ÷ x: from x to y.",
+        "10 ÷ 4 = 2.5"
+       ],
+       [
+        "x ÷ y: from y to x.",
+        "4 ÷ 10 = 0.4"
+       ],
+       [
+        "Check they multiply to 1.",
+        "2.5 × 0.4 = 1"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "x is 4 and 6, y is 10 and 15. Find the constant from x to y and from y to x.",
+      "steps": [
+       "2.5",
+       "0.4",
+       "2.5 × 0.4 = 1"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "x",
+         "y"
+        ],
+        "rows": [
+         [
+          4,
+          10
+         ],
+         [
+          6,
+          15
+         ]
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "x is 3 and 9, y is 12 and 36. Find the constant from x to y and from y to x.",
+      "steps": [
+       "4",
+       "¹⁄₄",
+       "4 × ¹⁄₄ = 1"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "x",
+         "y"
+        ],
+        "rows": [
+         [
+          3,
+          12
+         ],
+         [
+          9,
+          36
+         ]
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "a different fraction.",
+     "method": {
+      "title": "Reciprocals",
+      "steps": [
+       [
+        "Reciprocal: flip the fraction.",
+        "⁸⁄₅ → ⁵⁄₈"
+       ],
+       [
+        "Check: multiply them.",
+        "⁸⁄₅ × ⁵⁄₈ = 1"
+       ],
+       [
+        "As a decimal.",
+        "⁵⁄₈ = 0.625"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "5 miles = 8 km. Find the constant from miles to km and from km to miles. Show they multiply to 1.",
+      "steps": [
+       "⁸⁄₅ = 1.6",
+       "⁵⁄₈ = 0.625",
+       "1.6 × 0.625 = 1"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         16,
+         2
+        ],
+        "yr": [
+         0,
+         16,
+         2
+        ],
+        "xt": "",
+        "yt": "",
+        "lines": [
+         {
+          "pts": [
+           [
+            0,
+            0
+           ],
+           [
+            10,
+            16
+           ]
+          ],
+          "color": "accent1",
+          "label": "km against miles",
+          "lx": 4.2,
+          "ly": 13.2
+         },
+         {
+          "pts": [
+           [
+            0,
+            0
+           ],
+           [
+            16,
+            10
+           ]
+          ],
+          "color": "accent3",
+          "label": "miles against km",
+          "lx": 12.4,
+          "ly": 4.6
+         }
+        ],
+        "xl": 4,
+        "yl": 4
+       }
+      }
+     },
+     "wedo": {
+      "q": "4 cups of flour make 3 loaves. Find the constant from cups to loaves and from loaves to cups.",
+      "steps": [
+       "³⁄₄",
+       "⁴⁄₃",
+       "³⁄₄ × ⁴⁄₃ = 1"
+      ]
+     }
+    }
+   ],
+   "cloze": {
+    "text": "If b = k × a, then a = {1}/k × b. The two constants are {reciprocals}. Multiply them together and you get {1}. Swapping the axes changes the gradient to its {reciprocal}.",
+    "extra": [
+     "0",
+     "opposites",
+     "negative"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "y = 4x. Which gives x from y?",
+     "opts": [
+      "x = 0.25y",
+      "x = 4y",
+      "x = y − 4",
+      "x = −4y"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ The reciprocal of 4",
+      "That multiplies again",
+      "Additive",
+      "Not an inverse"
+     ],
+     "notes": "B: using the same constant both ways."
+    },
+    {
+     "q": "What is the reciprocal of ²⁄₅?",
+     "opts": [
+      "⁵⁄₂",
+      "−²⁄₅",
+      "²⁄₅",
+      "0.4"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ Flip it: ²⁄₅ × ⁵⁄₂ = 1",
+      "That's the negative",
+      "That's the same number",
+      "That's ²⁄₅ as a decimal"
+     ],
+     "notes": "B: confusing reciprocal with negative."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Leo",
+     "task": "5 miles = 8 km, so km = 1.6 × miles. Convert 40 km to miles.",
+     "lines": [
+      "km to miles: multiply by 1.6",
+      "40 × 1.6 = 64",
+      "40 km = 64 miles"
+     ],
+     "wrong": 0,
+     "why": "1.6 is the constant from miles to km. Going back from km to miles needs the reciprocal, 1 ÷ 1.6 = 0.625. A mile is longer than a km, so there should be fewer miles.",
+     "fix": [
+      "km to miles: multiply by 0.625 (5/8)",
+      "40 × 0.625 = 25",
+      "40 km = 25 miles"
+     ],
+     "notes": "Ask: should 40 km be more miles or fewer?"
+    }
+   ],
+   "activity": {
+    "title": "Find the constant both ways",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "£1 = €1.25. How many euros is £8?",
+       "a": "€10"
+      },
+      {
+       "q": "From euros to pounds the constant is 0.8: pounds = 0.8 × euros. How many pounds is €15?",
+       "a": "£12"
+      },
+      {
+       "q": "What is the reciprocal of 4?",
+       "a": "¹⁄₄ = 0.25"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "y = 2.5x. Write x = ? × y. Then find x when y = 30.",
+       "a": "0.4; 12"
+      },
+      {
+       "q": "x is 3 and 9, y is 12 and 36. Find the constant from x to y and from y to x.",
+       "a": "4; ¹⁄₄"
+      },
+      {
+       "q": "1 inch = 2.5 cm. What do you multiply cm by to get inches? How many inches is 30 cm?",
+       "a": "0.4; 12"
+      }
+     ],
+     "red": [
+      {
+       "q": "5 miles = 8 km. Find the constant from miles to km and from km to miles. Convert 100 km to miles.",
+       "a": "1.6; 0.625; 62.5 miles"
+      },
+      {
+       "q": "A graph of y against x goes through (0, 0) and (4, 6). What is the gradient of the graph of x against y?",
+       "a": "⁴⁄₆ = ²⁄₃"
+      },
+      {
+       "q": "The constant from a to b is ³⁄₄. What is the constant from b to a? If b = 24, find a.",
+       "a": "⁴⁄₃; 32"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "rl": {
+      "xr": [
+       0,
+       10,
+       1
+      ],
+      "yr": [
+       0,
+       12.5,
+       1.25
+      ],
+      "xt": "Pounds (£)",
+      "yt": "Euros (€)",
+      "lines": [
+       {
+        "pts": [
+         [
+          0,
+          0
+         ],
+         [
+          10,
+          12.5
+         ]
+        ],
+        "color": "accent3"
+       }
+      ],
+      "dots": [
+       {
+        "x": 8,
+        "y": 10,
+        "color": "accent1",
+        "label": "(8, 10)",
+        "dx": -1.8
+       }
+      ],
+      "yl": 2.5
+     }
+    }
+   },
+   "problem": {
+    "title": "The cycle ride",
+    "context": "A cyclist rides at a steady speed. Her distance-time graph is a straight line through (0, 0) and (3, 45), with time in hours and distance in km.",
+    "question": "(a) What is the gradient, and what does it mean? (b) Use the constant from distance to time to find how long 60 km takes.",
+    "think": [
+     "Gradient: rise ÷ run, with units.",
+     "From distance back to time: what do you multiply by?",
+     "Is that the reciprocal of the speed?"
+    ],
+    "graph": {
+     "rl": {
+      "xr": [
+       0,
+       4,
+       1
+      ],
+      "yr": [
+       0,
+       60,
+       5
+      ],
+      "xt": "Time (hours)",
+      "yt": "Distance (km)",
+      "lines": [
+       {
+        "pts": [
+         [
+          0,
+          0
+         ],
+         [
+          4,
+          60
+         ]
+        ],
+        "color": "accent3"
+       }
+      ],
+      "dots": [
+       {
+        "x": 3,
+        "y": 45,
+        "color": "accent1",
+        "label": "(3, 45)",
+        "dx": -1.8
+       }
+      ],
+      "yl": 10
+     }
+    },
+    "answer": [
+     "(a) 45 ÷ 3 = 15: 15 km per hour, her speed.",
+     "(b) Time = ¹⁄₁₅ × distance: 60 × ¹⁄₁₅ = 4 hours."
+    ],
+    "notes": "Link: ¹⁄₁₅ hour per km is 4 minutes per km."
+   },
+   "hinge": {
+    "q": "km = 1.6 × miles. What is the constant from km to miles?",
+    "opts": [
+     "0.625",
+     "1.6",
+     "−1.6",
+     "0.16"
+    ],
+    "ans": "A",
+    "fs": "28",
+    "why": [
+     "✓ 1 ÷ 1.6",
+     "That's miles to km",
+     "Not an inverse",
+     "That's 1.6 ÷ 10"
+    ],
+    "notes": "B: using the same constant both ways."
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO1",
+    "Graph 1: what is the gradient?",
+    "10 ÷ 4 = 2.5"
+   ],
+   [
+    "LO1",
+    "Graph 1: what does the gradient mean?",
+    "£2.50 per kg"
+   ],
+   [
+    "LO1",
+    "Graph 1: write the equation.",
+    "cost = 2.5 × mass"
+   ],
+   [
+    "LO2",
+    "What is the reciprocal of 5?",
+    "¹⁄₅ = 0.2"
+   ],
+   [
+    "LO2",
+    "y = 2x. What is x when y = 18?",
+    "9"
+   ]
+  ],
+  "silver": [
+   [
+    "LO2",
+    "Graph 1: what is the constant from cost to mass? What mass costs £35?",
+    "0.4; 14 kg"
+   ],
+   [
+    "LO1",
+    "Graph 1: where is the line when mass = 7 kg?",
+    "(7, 17.5)"
+   ],
+   [
+    "LO2",
+    "1 kg = 2.2 lb. What is the constant from lb to kg, as a fraction?",
+    "⁵⁄₁₁"
+   ],
+   [
+    "LO1",
+    "Which is steeper: y = 2.5x or y = 3x? How can you tell without drawing?",
+    "y = 3x: bigger constant"
+   ],
+   [
+    "LO2",
+    "Show that ³⁄₈ and ⁸⁄₃ are reciprocals.",
+    "³⁄₈ × ⁸⁄₃ = 1"
+   ]
+  ],
+  "gold": [
+   [
+    "LO2",
+    "Graph 1 is redrawn with cost across and mass up. What is its gradient?",
+    "0.4"
+   ],
+   [
+    "LO1",
+    "A line through the origin goes through (3, 7). Find its gradient as a fraction and y when x = 12.",
+    "⁷⁄₃; 28"
+   ],
+   [
+    "LO2",
+    "Explain why a constant greater than 1 has a reciprocal less than 1.",
+    "Product is 1, so one is above 1 and one below"
+   ],
+   [
+    "LO1",
+    "Two lines y = 3x and y = ¹⁄₃ x. Sketch them. How are they related?",
+    "Mirror images in y = x"
+   ],
+   [
+    "LO2",
+    "Can a constant of proportionality be its own reciprocal? Which one?",
+    "1 (direct proportion y = x)"
+   ]
+  ]
+ },
+ "exitA": [
+  {
+   "q": "A direct proportion line goes through (0, 0) and (3, 21). What is its gradient?",
+   "a": "7"
+  },
+  {
+   "q": "y = 5x. What is the constant from y to x?",
+   "a": "¹⁄₅ = 0.2"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "A direct proportion line goes through (0, 0) and (6, 24). What is its gradient?",
+   "a": "4"
+  },
+  {
+   "q": "y = 8x. What is the constant from y to x?",
+   "a": "¹⁄₈ = 0.125"
+  }
+ ],
+ "plenary": {
+  "q": "What is the link between the gradient of a direct proportion graph and the constant of proportionality? What happens to the constant if you swap the two quantities?",
+  "follow": "Next lesson: the unitary method, for scale factors that aren't whole numbers.",
+  "graph": {
+   "rl": {
+    "xr": [
+     0,
+     16,
+     2
+    ],
+    "yr": [
+     0,
+     16,
+     2
+    ],
+    "xt": "",
+    "yt": "",
+    "lines": [
+     {
+      "pts": [
+       [
+        0,
+        0
+       ],
+       [
+        10,
+        16
+       ]
+      ],
+      "color": "accent1",
+      "label": "km against miles",
+      "lx": 4.2,
+      "ly": 13.2
+     },
+     {
+      "pts": [
+       [
+        0,
+        0
+       ],
+       [
+        16,
+        10
+       ]
+      ],
+      "color": "accent3",
+      "label": "miles against km",
+      "lx": 12.4,
+      "ly": 4.6
+     }
+    ],
+    "xl": 4,
+    "yl": 4
+   }
+  },
+  "notes": "Gradient = k. Swap: the reciprocal, 1/k."
+ }
+}

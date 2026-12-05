@@ -256,6 +256,15 @@ o("U8-L3", "m", "1-yellow-0", "drop", why="the same skill as Lesson 2's conversi
 o("U8-L3", "h", "0-red-0", "drop", why=CHO); o("U8-L3", "h", "0-red-1", "last", 2, q=[(r"Does it pass through \(\d+, \d+\)\? ", "")], why="a constant that isn't a whole number"); o("U8-L3", "h", "0-red-2", "last", 2, why="choose the graph through the origin, then use it")
 o("U8-L3", "h", "1-red-0", "each"); o("U8-L3", "h", "1-red-1", "one", 2, why="two conversions in a row"); o("U8-L3", "h", "1-red-2", "last", 2, q=[(r"Is it direct proportion\? ", "")], why="a straight line that isn't direct proportion")
 
+# U8-L4 Gradient and the constant of proportionality
+o("U8-L4", "*", "x-", "drop", why=DUP)
+o("U8-L4", "e", "0-green-0", "one", 1); o("U8-L4", "e", "0-green-1", "drop", why="the same skill as Lesson 1's y = kx"); o("U8-L4", "e", "0-green-2", "drop", why=CHO)
+o("U8-L4", "e", "1-green-0", "drop", why="the same skill as Lesson 2's conversions"); o("U8-L4", "e", "1-green-1", "drop", why="the same skill as Lesson 2's conversions"); o("U8-L4", "e", "1-green-2", "one", 1)
+o("U8-L4", "m", "0-yellow-0", "drop", why="the same skill as Lesson 3's line through the origin"); o("U8-L4", "m", "0-yellow-1", "each"); o("U8-L4", "m", "0-yellow-2", "dep", d=0, why="the gradient justifies which line is steeper")
+o("U8-L4", "m", "1-yellow-0", "each"); o("U8-L4", "m", "1-yellow-1", "each"); o("U8-L4", "m", "1-yellow-2", "drop", why="the same skill as 1-yellow-0")
+o("U8-L4", "h", "0-red-0", "last", 2, q=[(r"Does it pass through \(\d+, \d+\)\? ", "")], why="a decimal gradient, used backwards"); o("U8-L4", "h", "0-red-1", "one", 2, why="two gradients at the same x"); o("U8-L4", "h", "0-red-2", "one", 2, why="find a gradient, scale it, then use it")
+o("U8-L4", "h", "1-red-0", "each"); o("U8-L4", "h", "1-red-1", "one", 2, why="swap the axes: the reciprocal gradient"); o("U8-L4", "h", "1-red-2", "each")
+
 def ruling(lid, lv, s):
     for r in OVR + R:
         if r[0] == lid and r[1] in ("*", lv[0]) and s.startswith(r[2]): return r
@@ -1086,6 +1095,22 @@ def j_U8L3_origin():
     return J("j-U8L3-origin", 1, q, yes, "y where it meets the y-axis", c, f"Gradient {k}: going back {x1} from ({x1}, {y1}) gives y = {c}. {'It goes through (0, 0)' if yes else 'It misses (0, 0)'}, so {who} is {'right' if yes else 'wrong'}.", "Direct proportion must go through (0, 0). Where does this line meet the y-axis?")
 STEPS2.update({"U8-L3": [(s_U8L3_beyond, "medium")]})
 GENS2.update({"U8-L3": [(j_U8L3_origin, "hard")]})
+
+# ---- Unit 8 Lesson 4 ----
+def s_U8L4_back():
+    k = rng.choice([2.5, 1.5, 4, 6, 3.5]); a = 2 * rng.randint(1, 3); c = 2 * rng.randint(4, 12)
+    q = f"A direct proportion line goes through (0, 0) and ({a}, {k * a:g}). Find x when y = {k * c:g}."
+    return STP("st-U8L4-back", 1, q, [("Gradient", k, "the gradient")], ("x", c), f"{k * c}/s[0]",
+        "Find the gradient: rise ÷ run. Then divide the y value by it.", f"{k * a:g} ÷ {a} = {k:g}. {k * c:g} ÷ {k:g} = {c}.")
+def j_U8L4_recip():
+    a, b, u1, u2 = rng.choice([(5, 8, "miles", "km"), (4, 5, "pounds", "euros"), (2, 5, "inches", "cm")]); N = b * rng.randint(3, 12); yes = rng.random() < 0.45; who = rng.choice(NAMES)
+    k = b / a; claim = f"{a / b:g}" if yes else f"{k:g}"
+    q = f"{a} {u1} = {b} {u2}, so {u2} = {k:g} × {u1}. {who} says that to change {u2} to {u1} you multiply by {claim}. Is {who} right? Give {N} {u2} in {u1}."
+    ans = N * a / b
+    if ans in nums_in(q): return None
+    return J("j-U8L4-recip", 2, q, yes, u1.capitalize(), ans, f"Going back needs the reciprocal, {a}/{b} = {a / b:g}. {who} is {'right' if yes else 'wrong'}. {N} × {a / b:g} = {ans:g}.", "From b back to a, multiply by the reciprocal of the constant.")
+STEPS2.update({"U8-L4": [(s_U8L4_back, "medium")]})
+GENS2.update({"U8-L4": [(j_U8L4_recip, "medium")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():
