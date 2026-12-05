@@ -1,0 +1,1273 @@
+{
+ "id": "U8-L12",
+ "unit": "Year 8 · Direct and inverse proportion",
+ "title": "Percentage change with speed, distance and time",
+ "objectives": [
+  {
+   "n": "1",
+   "short": "Direct",
+   "head": "Percentage change in direct proportion",
+   "text": "I can use a multiplier to find a percentage change, and know that in direct proportion both values change by the same percentage.",
+   "pos": "Explore percentage change in speed, distance and time where the relationship is directly proportional",
+   "cycle": "Part 1"
+  },
+  {
+   "n": "2",
+   "short": "Inverse",
+   "head": "Percentage change in inverse proportion",
+   "text": "I can use the reciprocal of a multiplier when the distance is fixed, and explain why a 25% rise in speed is a 20% fall in time.",
+   "pos": "Explore percentage change in speed, distance and time where the relationship is inversely proportional",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: percentage change in direct proportion"
+  ],
+  [
+   "24–39",
+   "Part 2: percentage change in inverse proportion (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Exit ticket B slips.",
+ "prereq": [
+  {
+   "title": "Multipliers",
+   "remind": "100% plus or minus the change, as a decimal.",
+   "eg": "+20%: × 1.2, −25%: × 0.75"
+  },
+  {
+   "title": "Reciprocals",
+   "remind": "1 ÷ the number.",
+   "eg": "1 ÷ 1.25 = 0.8"
+  },
+  {
+   "title": "Speed × time = distance",
+   "remind": "Fixed distance: speed and time are inverse.",
+   "eg": "40 × 3 = 60 × 2"
+  }
+ ],
+ "explore": {
+  "title": "the speed dial",
+  "intro": "Change the speed by a percentage. Choose whether the time or the distance stays fixed, and watch the other value change.",
+  "prompts": [
+   "Fix the time. Speed up by 20%. What happens to the distance?",
+   "Fix the distance. Speed up by 25%. What happens to the time?",
+   "Fix the distance. Why isn't the time 25% less?",
+   "What speed change halves the time?"
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Multiplier",
+   "meaning": "The single number you multiply by to make a percentage change.",
+   "eg": "increase by 20%: × 1.2",
+   "match": "Multiply by it to change by a percentage.",
+   "tr": {
+    "ar": "المضاعف",
+    "bn": "গুণক",
+    "zh": "乘数",
+    "fr": "Coefficient multiplicateur",
+    "pl": "Mnożnik",
+    "pt": "Multiplicador",
+    "ro": "Multiplicator",
+    "es": "Multiplicador",
+    "tr": "Çarpan",
+    "uk": "Множник",
+    "ur": "ضارب"
+   }
+  },
+  {
+   "word": "Percentage change",
+   "meaning": "How much something goes up or down, as a percentage of the original.",
+   "eg": "40 to 50 is a 25% increase",
+   "match": "The change as a percentage of the original.",
+   "tr": {
+    "ar": "التغير المئوي",
+    "bn": "শতকরা পরিবর্তন",
+    "zh": "百分比变化",
+    "fr": "Variation en pourcentage",
+    "pl": "Zmiana procentowa",
+    "pt": "Variação percentual",
+    "ro": "Variație procentuală",
+    "es": "Cambio porcentual",
+    "tr": "Yüzde değişim",
+    "uk": "Відсоткова зміна",
+    "ur": "فیصد تبدیلی"
+   }
+  },
+  {
+   "word": "Directly proportional",
+   "meaning": "Two quantities where multiplying one by a number multiplies the other by the same number. Both start at 0 together.",
+   "eg": "2 pens cost £6, 4 pens cost £12",
+   "match": "Double one, the other doubles too.",
+   "tr": {
+    "ar": "متناسب طرديًا",
+    "bn": "সমানুপাতিক",
+    "zh": "成正比",
+    "fr": "Directement proportionnel",
+    "pl": "Wprost proporcjonalny",
+    "pt": "Diretamente proporcional",
+    "ro": "Direct proporțional",
+    "es": "Directamente proporcional",
+    "tr": "Doğru orantılı",
+    "uk": "Прямо пропорційний",
+    "ur": "راست متناسب"
+   }
+  },
+  {
+   "word": "Inversely proportional",
+   "meaning": "Two quantities where multiplying one by a number divides the other by the same number. Their product stays the same.",
+   "eg": "2 workers take 6 days, 4 workers take 3 days",
+   "match": "One doubles, the other halves.",
+   "tr": {
+    "ar": "متناسب عكسيًا",
+    "bn": "ব্যস্তানুপাতিক",
+    "zh": "成反比",
+    "fr": "Inversement proportionnel",
+    "pl": "Odwrotnie proporcjonalny",
+    "pt": "Inversamente proporcional",
+    "ro": "Invers proporțional",
+    "es": "Inversamente proporcional",
+    "tr": "Ters orantılı",
+    "uk": "Обернено пропорційний",
+    "ur": "معکوس متناسب"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · U8 L11 Speed, distance and time",
+   "q": "A car travels 90 km in 1.5 hours. What is its speed in km/h?",
+   "a": "60"
+  },
+  {
+   "tag": "LAST WEEK · U8 L8 Inverse proportion (2)",
+   "q": "6 workers take 4 days. How long do 8 workers take?",
+   "a": "3 days"
+  },
+  {
+   "tag": "LAST MONTH · U7 L4 Sketching",
+   "q": "A straight-sided tank fills at a steady rate. The water is 12 cm deep after 4 minutes. How deep is it after 7 minutes?",
+   "a": "21 cm"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U9 L4 Drawing similar triangles",
+   "q": "A triangle has sides 3 cm, 4 cm and 5 cm. It is enlarged by scale factor 2. How long is its longest side?",
+   "a": "10 cm"
+  }
+ ],
+ "work": {
+  "dn1": true,
+  "dn2": true
+ },
+ "cycles": [
+  {
+   "short": "Direct",
+   "title": "Percentage change in direct proportion",
+   "los": "Objective 1",
+   "sectionAnim": "direct",
+   "concept": {
+    "title": "Same multiplier, same percentage",
+    "points": [
+     "A percentage change is a multiplier: + 20% is × 1.2, − 25% is × 0.75.",
+     "Fixed time: distance and speed are directly proportional, so the distance gets the same multiplier as the speed.",
+     "Fixed speed: distance and time are directly proportional, so they change by the same percentage too."
+    ],
+    "key": "Direct: both get the same multiplier.",
+    "graph": {
+     "ptab": {
+      "heads": [
+       "Speed (km/h)",
+       "Distance (km)"
+      ],
+      "rows": [
+       [
+        50,
+        100
+       ],
+       [
+        60,
+        120
+       ]
+      ],
+      "down": [
+       {
+        "from": 0,
+        "to": 1,
+        "t": "× 1.2"
+       }
+      ]
+     }
+    },
+    "notes": "Ask: speed up 20% for 2 hours. Why is the distance 20% more?"
+   },
+   "pairs": [
+    {
+     "change": "a decrease.",
+     "method": {
+      "title": "The multiplier",
+      "steps": [
+       [
+        "100% + the change.",
+        "100% + 20% = 120%"
+       ],
+       [
+        "As a decimal.",
+        "× 1.2"
+       ],
+       [
+        "Multiply.",
+        "50 × 1.2 = 60 km/h"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Increase 50 km/h by 20%.",
+      "steps": [
+       "120%",
+       "× 1.2",
+       "60 km/h"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "Speed (km/h)"
+        ],
+        "rows": [
+         [
+          50
+         ],
+         [
+          "?"
+         ]
+        ],
+        "down": [
+         {
+          "from": 0,
+          "to": 1,
+          "t": "× 1.2"
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "Decrease 80 km/h by 25%.",
+      "steps": [
+       "75%",
+       "× 0.75",
+       "60 km/h"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "Speed (km/h)"
+        ],
+        "rows": [
+         [
+          80
+         ],
+         [
+          "?"
+         ]
+        ],
+        "down": [
+         {
+          "from": 0,
+          "to": 1,
+          "t": "× 0.75"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "a cyclist slowing down.",
+     "method": {
+      "title": "Fixed time",
+      "steps": [
+       [
+        "Old distance.",
+        "50 × 2 = 100 km"
+       ],
+       [
+        "Same multiplier as the speed.",
+        "× 1.2"
+       ],
+       [
+        "New distance.",
+        "120 km: 20% more"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A car drives at 50 km/h for 2 hours. For the same time, its speed goes up by 20%. How far does it go now?",
+      "steps": [
+       "100 km",
+       "× 1.2",
+       "120 km"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "Speed (km/h)",
+         "Distance (km)"
+        ],
+        "rows": [
+         [
+          50,
+          100
+         ],
+         [
+          60,
+          "?"
+         ]
+        ],
+        "down": [
+         {
+          "from": 0,
+          "to": 1,
+          "t": "× 1.2"
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "A cyclist rides at 20 km/h for 3 hours. For the same time, her speed goes down by 10%. How far does she go now?",
+      "steps": [
+       "60 km",
+       "× 0.9",
+       "54 km"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "Speed (km/h)",
+         "Distance (km)"
+        ],
+        "rows": [
+         [
+          20,
+          60
+         ],
+         [
+          18,
+          "?"
+         ]
+        ],
+        "down": [
+         {
+          "from": 0,
+          "to": 1,
+          "t": "× 0.9"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "less time.",
+     "method": {
+      "title": "Fixed speed",
+      "steps": [
+       [
+        "Multiplier for the time.",
+        "+ 25%: × 1.25"
+       ],
+       [
+        "Same for the distance.",
+        "8 × 1.25"
+       ],
+       [
+        "Answer.",
+        "10 km"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A runner covers 8 km in 40 minutes. She runs for 25% longer at the same speed. How far does she run?",
+      "steps": [
+       "× 1.25",
+       "8 × 1.25",
+       "10 km"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "Time (min)",
+         "Distance (km)"
+        ],
+        "rows": [
+         [
+          40,
+          8
+         ],
+         [
+          50,
+          "?"
+         ]
+        ],
+        "down": [
+         {
+          "from": 0,
+          "to": 1,
+          "t": "× 1.25"
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "A train travels 300 km in 4 hours. Its time is cut by 25% at the same speed. How far does it go?",
+      "steps": [
+       "× 0.75",
+       "300 × 0.75",
+       "225 km"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "Time (hours)",
+         "Distance (km)"
+        ],
+        "rows": [
+         [
+          4,
+          300
+         ],
+         [
+          3,
+          "?"
+         ]
+        ],
+        "down": [
+         {
+          "from": 0,
+          "to": 1,
+          "t": "× 0.75"
+         }
+        ]
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "An increase of 20% is a {multiplier} of 1.2. A decrease of 25% is × {0.75}. When the time is fixed, distance and speed are {directly} proportional, so the distance changes by the {same} percentage as the speed.",
+    "extra": [
+     "0.25",
+     "inversely",
+     "opposite"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "What is the multiplier for an increase of 15%?",
+     "opts": [
+      "1.15",
+      "0.15",
+      "15",
+      "0.85"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 115%",
+      "That's just the change",
+      "That's a percentage, not a multiplier",
+      "That's a decrease"
+     ],
+     "notes": "B: forgetting the 100%."
+    },
+    {
+     "q": "The time is fixed. The speed goes up by 10%. What happens to the distance?",
+     "opts": [
+      "It goes up by 10%",
+      "It goes down by 10%",
+      "It stays the same",
+      "It goes up by 90%"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ direct: same multiplier",
+      "That would be inverse",
+      "Speed changed",
+      "Not 90%"
+     ],
+     "notes": "B: confusing with fixed distance."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Eve",
+     "task": "Decrease 80 km/h by 25%.",
+     "lines": [
+      "the multiplier is 0.25",
+      "80 × 0.25 = 20",
+      "20 km/h"
+     ],
+     "wrong": 0,
+     "why": "0.25 gives 25% of the speed, not the speed after a 25% decrease. After a decrease there is 100% − 25% = 75% left, so the multiplier is 0.75.",
+     "fix": [
+      "the multiplier is 0.75",
+      "80 × 0.75 = 60",
+      "60 km/h"
+     ],
+     "notes": "Ask: should a 25% decrease leave more or less than half?"
+    }
+   ],
+   "activity": {
+    "title": "Percentage change in direct proportion",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "What do you multiply by to increase an amount by 20%?",
+       "a": "1.2"
+      },
+      {
+       "q": "Decrease 80 km/h by 25%.",
+       "a": "60 km/h"
+      },
+      {
+       "q": "Look at the table. The time is fixed. The speed goes up by 20%. Find the new distance.",
+       "a": "120 km"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "A cyclist rides at 20 km/h for 3 hours. For the same time, her speed goes down by 10%. How far does she go now? By what percentage has the distance gone down?",
+       "a": "54 km; 10%"
+      },
+      {
+       "q": "A runner covers 8 km in 40 minutes. She runs for 25% longer at the same speed. How far does she run?",
+       "a": "10 km"
+      },
+      {
+       "q": "The time is fixed. The speed goes up by 15%. What is the multiplier for the distance? A car went 200 km before. How far does it go now?",
+       "a": "1.15; 230 km"
+      }
+     ],
+     "red": [
+      {
+       "q": "A train travels 300 km in 4 hours. Its time is cut by 25% at the same speed. What is the multiplier? How far does it go?",
+       "a": "0.75; 225 km"
+      },
+      {
+       "q": "A car's speed goes up by 20% and it drives for 10% longer. By what percentage does the distance go up?",
+       "a": "32%"
+      },
+      {
+       "q": "In the same time, a car's distance goes from 150 km to 180 km. By what percentage did its speed go up?",
+       "a": "20%"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "ptab": {
+      "heads": [
+       "Speed (km/h)",
+       "Distance (km)"
+      ],
+      "rows": [
+       [
+        50,
+        100
+       ],
+       [
+        60,
+        "?"
+       ]
+      ],
+      "down": [
+       {
+        "from": 0,
+        "to": 1,
+        "t": "× 1.2"
+       }
+      ]
+     }
+    }
+   },
+   "hinge": {
+    "q": "The time is fixed. The speed goes down by 20%. The distance was 150 km. What is it now?",
+    "opts": [
+     "120 km",
+     "130 km",
+     "180 km",
+     "30 km"
+    ],
+    "ans": "A",
+    "fs": "28",
+    "why": [
+     "✓ 150 × 0.8",
+     "Took off 20",
+     "Went up",
+     "That's the 20%"
+    ],
+    "notes": "B: subtracting 20 km."
+   }
+  },
+  {
+   "short": "Inverse",
+   "title": "Percentage change in inverse proportion",
+   "los": "Objective 2",
+   "sectionAnim": "inverse",
+   "concept": {
+    "title": "Flip the multiplier",
+    "points": [
+     "Fixed distance: speed and time are inversely proportional.",
+     "If the speed is multiplied by m, the time is multiplied by 1/m.",
+     "Speed + 25% is × 1.25, so the time is × 0.8: a 20% decrease, not 25%."
+    ],
+    "key": "Inverse: the time gets the reciprocal multiplier.",
+    "graph": {
+     "ptab": {
+      "heads": [
+       "Speed (km/h)",
+       "Time (hours)"
+      ],
+      "rows": [
+       [
+        40,
+        2
+       ],
+       [
+        50,
+        1.6
+       ]
+      ],
+      "down": [
+       {
+        "from": 0,
+        "to": 1,
+        "t": "× 1.25"
+       }
+      ]
+     }
+    },
+    "notes": "Ask: speed + 25%, time − 25%. Check: 1.25 × 0.75 isn't 1."
+   },
+   "pairs": [
+    {
+     "change": "a 50% speed up.",
+     "method": {
+      "title": "New time",
+      "steps": [
+       [
+        "Speed multiplier.",
+        "+ 25%: × 1.25"
+       ],
+       [
+        "Time multiplier: the reciprocal.",
+        "1 ÷ 1.25 = 0.8"
+       ],
+       [
+        "New time.",
+        "2 × 0.8 = 1.6 hours"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A journey takes 2 hours. The speed goes up by 25% for the same distance. What is the new time?",
+      "steps": [
+       "× 1.25",
+       "× 0.8",
+       "1.6 hours"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "Speed multiplier",
+         "Time (hours)"
+        ],
+        "rows": [
+         [
+          1,
+          2
+         ],
+         [
+          1.25,
+          "?"
+         ]
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "A journey takes 3 hours. The speed goes up by 50% for the same distance. What is the new time?",
+      "steps": [
+       "× 1.5",
+       "× ²⁄₃",
+       "2 hours"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "Speed multiplier",
+         "Time (hours)"
+        ],
+        "rows": [
+         [
+          1,
+          3
+         ],
+         [
+          1.5,
+          "?"
+         ]
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "a slow down.",
+     "method": {
+      "title": "Percentage change in time",
+      "steps": [
+       [
+        "Speed multiplier.",
+        "× 1.25"
+       ],
+       [
+        "Time multiplier.",
+        "× 0.8"
+       ],
+       [
+        "As a percentage change.",
+        "100% − 80% = 20% decrease"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "The speed goes up by 25% for the same distance. By what percentage does the time go down?",
+      "steps": [
+       "× 1.25",
+       "× 0.8",
+       "20% decrease"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "",
+         "Multiplier",
+         "Change"
+        ],
+        "rows": [
+         [
+          "Speed",
+          1.25,
+          "+ 25%"
+         ],
+         [
+          "Time",
+          "?",
+          "?"
+         ]
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "The speed goes down by 20% for the same distance. By what percentage does the time go up?",
+      "steps": [
+       "× 0.8",
+       "× 1.25",
+       "25% increase"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "",
+         "Multiplier",
+         "Change"
+        ],
+        "rows": [
+         [
+          "Speed",
+          0.8,
+          "− 20%"
+         ],
+         [
+          "Time",
+          "?",
+          "?"
+         ]
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "halving the time.",
+     "method": {
+      "title": "Work backwards",
+      "steps": [
+       [
+        "Time multiplier.",
+        "− 20%: × 0.8"
+       ],
+       [
+        "Speed multiplier: the reciprocal.",
+        "× 1.25"
+       ],
+       [
+        "As a percentage.",
+        "25% faster"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "To cut a journey time by 20%, by what percentage must the speed go up?",
+      "steps": [
+       "× 0.8",
+       "× 1.25",
+       "25%"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "",
+         "Multiplier",
+         "Change"
+        ],
+        "rows": [
+         [
+          "Time",
+          0.8,
+          "− 20%"
+         ],
+         [
+          "Speed",
+          "?",
+          "?"
+         ]
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "To cut a journey time by 50%, by what percentage must the speed go up?",
+      "steps": [
+       "× 0.5",
+       "× 2",
+       "100%"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "",
+         "Multiplier",
+         "Change"
+        ],
+        "rows": [
+         [
+          "Time",
+          0.5,
+          "− 50%"
+         ],
+         [
+          "Speed",
+          "?",
+          "?"
+         ]
+        ]
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "When the distance is fixed, speed and time are {inversely} proportional. If the speed is multiplied by 1.25, the time is multiplied by {0.8}. That is a {20%} decrease. To halve the time, the speed must go up by {100%}.",
+    "extra": [
+     "directly",
+     "25%",
+     "50%"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "The distance is fixed. The speed doubles. What happens to the time?",
+     "opts": [
+      "It halves",
+      "It doubles",
+      "It stays the same",
+      "It goes down by 200%"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ × ¹⁄₂",
+      "That's direct",
+      "The speed changed",
+      "Can't go down by more than 100%"
+     ],
+     "notes": "B: direct thinking."
+    },
+    {
+     "q": "The speed goes up by 25% for the same distance. What happens to the time?",
+     "opts": [
+      "It goes down by 20%",
+      "It goes down by 25%",
+      "It goes up by 25%",
+      "It goes down by 75%"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ × 0.8",
+      "The trap: not the same %",
+      "That's direct",
+      "That's × 0.25"
+     ],
+     "notes": "B: the most common answer."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Max",
+     "task": "A journey takes 2 hours. The speed goes up by 25% for the same distance. What is the new time?",
+     "lines": [
+      "speed up 25%, so time down 25%",
+      "2 × 0.75",
+      "1.5 hours"
+     ],
+     "wrong": 0,
+     "why": "In inverse proportion the time gets the reciprocal multiplier. 1 ÷ 1.25 = 0.8, so the time goes down by 20%, not 25%. Check: 1.25 × 0.75 = 0.9375, not 1.",
+     "fix": [
+      "speed × 1.25, so time × 1/1.25 = 0.8",
+      "2 × 0.8",
+      "1.6 hours"
+     ],
+     "notes": "Ask: speed × time must stay the same. Does 1.25 × 0.75 make 1?"
+    }
+   ],
+   "activity": {
+    "title": "Percentage change in inverse proportion",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "The distance is fixed. The speed is multiplied by 1.25. What is the time multiplied by?",
+       "a": "0.8"
+      },
+      {
+       "q": "A journey takes 2 hours. The speed goes up by 25% for the same distance. What is the new time, in hours?",
+       "a": "1.6"
+      },
+      {
+       "q": "Look at the table. The distance is fixed. Find the new time, in hours.",
+       "a": "2.4"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "A journey takes 3 hours. The speed goes up by 50% for the same distance. What is the new time, in hours?",
+       "a": "2"
+      },
+      {
+       "q": "The speed goes up by 25% for the same distance. By what percentage does the time go down?",
+       "a": "20%"
+      },
+      {
+       "q": "The speed goes down by 20% for the same distance. By what percentage does the time go up?",
+       "a": "25%"
+      }
+     ],
+     "red": [
+      {
+       "q": "To cut a journey time by 20%, by what percentage must the speed go up?",
+       "a": "25%"
+      },
+      {
+       "q": "A 120 km journey takes 2 hours. The speed goes up by 20%. What is the new time in minutes?",
+       "a": "100"
+      },
+      {
+       "q": "Ali says: 'Speed up by 50%, and the time goes down by 50%.' By what percentage does the time really go down? Give your answer to 1 decimal place.",
+       "a": "33.3%"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "ptab": {
+      "heads": [
+       "Speed (km/h)",
+       "Time (hours)"
+      ],
+      "rows": [
+       [
+        40,
+        3
+       ],
+       [
+        50,
+        "?"
+       ]
+      ],
+      "down": [
+       {
+        "from": 0,
+        "to": 1,
+        "t": "× 1.25"
+       }
+      ]
+     }
+    }
+   },
+   "problem": {
+    "title": "Late for the train",
+    "context": "Jo drives 60 km to the station at 40 km/h. One day she leaves 15 minutes late, but she still needs to arrive at the usual time.",
+    "question": "(a) How many minutes does her usual drive take? (b) By what percentage must she increase her speed?",
+    "think": [
+     "Time = distance ÷ speed. Then into minutes.",
+     "How many minutes does she have now?",
+     "Time multiplier, then the reciprocal for the speed."
+    ],
+    "graph": {
+     "ptab": {
+      "heads": [
+       "Day",
+       "Distance (km)",
+       "Speed (km/h)",
+       "Time (min)"
+      ],
+      "rows": [
+       [
+        "Usual",
+        60,
+        40,
+        "?"
+       ],
+       [
+        "Late",
+        60,
+        "?",
+        "?"
+       ]
+      ]
+     }
+    },
+    "answer": [
+     "(a) 60 ÷ 40 = 1.5 hours = 90 minutes.",
+     "(b) 75 minutes: time × ⁷⁵⁄₉₀ = ⁵⁄₆, so speed × ⁶⁄₅ = 1.2: 20% faster (48 km/h)."
+    ],
+    "notes": "Ask: why isn't it 15 ÷ 90 = 16.7%?"
+   },
+   "hinge": {
+    "q": "The distance is fixed. The speed is multiplied by 1.6. What is the time multiplied by?",
+    "opts": [
+     "0.625",
+     "1.6",
+     "0.4",
+     "0.6"
+    ],
+    "ans": "A",
+    "fs": "28",
+    "why": [
+     "✓ 1 ÷ 1.6",
+     "Direct",
+     "1 − 0.6",
+     "Dropped the 1"
+    ],
+    "notes": "C and D: subtracting instead of the reciprocal."
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO1",
+    "Table 1: the multiplier for + 20%.",
+    "1.2"
+   ],
+   [
+    "LO1",
+    "Table 1: the multiplier for − 25%.",
+    "0.75"
+   ],
+   [
+    "LO1",
+    "The time is fixed. A car goes at 30 km/h for 2 hours, then 20% faster. How far does it go at the faster speed?",
+    "72 km"
+   ],
+   [
+    "LO2",
+    "The distance is fixed. The speed doubles. What happens to the time?",
+    "It halves"
+   ],
+   [
+    "LO1",
+    "Table 1: the multiplier for + 50%.",
+    "1.5"
+   ]
+  ],
+  "silver": [
+   [
+    "LO2",
+    "Table 1: the reciprocal of the multiplier for + 25%.",
+    "0.8"
+   ],
+   [
+    "LO2",
+    "A journey takes 4 hours. The speed goes up by 25%. What is the new time?",
+    "3.2 hours"
+   ],
+   [
+    "LO1",
+    "In the same time, the distance goes from 80 km to 100 km. By what percentage did the speed go up?",
+    "25%"
+   ],
+   [
+    "LO2",
+    "The speed goes down by 20%. By what percentage does the time go up?",
+    "25%"
+   ],
+   [
+    "LO1",
+    "Same speed, but 10% less time. The distance was 50 km. What is it now?",
+    "45 km"
+   ]
+  ],
+  "gold": [
+   [
+    "LO2",
+    "The speed goes up by 60%. By what percentage does the time go down?",
+    "37.5%"
+   ],
+   [
+    "LO1",
+    "The speed goes up by 10% and the time by 10%. By what percentage does the distance go up?",
+    "21%"
+   ],
+   [
+    "LO2",
+    "Explain why a 25% rise in speed gives a 20% fall in time, not 25%.",
+    "1 ÷ 1.25 = 0.8"
+   ],
+   [
+    "LO2",
+    "By what percentage must the speed go up to halve the time?",
+    "100%"
+   ],
+   [
+    "LO1",
+    "A speed goes down by 10%, then up by 10%. What is the overall change?",
+    "1% decrease"
+   ]
+  ]
+ },
+ "exitA": [
+  {
+   "q": "What do you multiply by to decrease an amount by 25%?",
+   "a": "0.75"
+  },
+  {
+   "q": "A journey takes 2 hours. The speed goes up by 25% for the same distance. What is the new time, in hours?",
+   "a": "1.6"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "What do you multiply by to increase an amount by 15%?",
+   "a": "1.15"
+  },
+  {
+   "q": "The speed goes down by 20% for the same distance. By what percentage does the time go up?",
+   "a": "25%"
+  }
+ ],
+ "plenary": {
+  "q": "Why does a 25% increase in speed give a 20% decrease in time, not 25%?",
+  "follow": "That's the end of Unit 8. Next: the Unit 8 test.",
+  "graph": {
+   "ptab": {
+    "heads": [
+     "Speed (km/h)",
+     "Time (hours)"
+    ],
+    "rows": [
+     [
+      40,
+      2
+     ],
+     [
+      50,
+      1.6
+     ]
+    ],
+    "down": [
+     {
+      "from": 0,
+      "to": 1,
+      "t": "× 1.25"
+     }
+    ]
+   }
+  },
+  "notes": "Time × ¹⁄₁.25 = × 0.8."
+ }
+}

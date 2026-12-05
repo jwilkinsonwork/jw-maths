@@ -328,6 +328,15 @@ o("U8-L11", "m", "1-yellow-0", "one", 1); o("U8-L11", "m", "1-yellow-1", "each")
 o("U8-L11", "h", "0-red-0", "dep", d=1, why="the constant justifies 'inverse'"); o("U8-L11", "h", "0-red-1", "each"); o("U8-L11", "h", "0-red-2", "one", 2, why="the distance first, then the speed")
 o("U8-L11", "h", "1-red-0", "each"); o("U8-L11", "h", "1-red-1", "each"); o("U8-L11", "h", "1-red-2", "dep", d=1, why="the difference shows who is faster")
 
+# U8-L12 Percentage change with speed, distance and time
+o("U8-L12", "*", "x-", "drop", why=DUP)
+o("U8-L12", "e", "0-green-0", "one", 1); o("U8-L12", "e", "0-green-1", "drop", why="the same skill as 0-green-0"); o("U8-L12", "e", "0-green-2", "one", 1)
+o("U8-L12", "e", "1-green-0", "one", 1); o("U8-L12", "e", "1-green-1", "drop", why="the same skill as 1-yellow-0"); o("U8-L12", "e", "1-green-2", "drop", why="the same skill as Lesson 8's speed and time")
+o("U8-L12", "m", "0-yellow-0", "each"); o("U8-L12", "m", "0-yellow-1", "drop", why="the same skill as 0-yellow-0"); o("U8-L12", "m", "0-yellow-2", "each")
+o("U8-L12", "m", "1-yellow-0", "one", 1); o("U8-L12", "m", "1-yellow-1", "one", 2, why="the reciprocal, then compare with 100%"); o("U8-L12", "m", "1-yellow-2", "drop", why="the same skill as 1-yellow-1")
+o("U8-L12", "h", "0-red-0", "each"); o("U8-L12", "h", "0-red-1", "drop", why="needs decimal × decimal"); o("U8-L12", "h", "0-red-2", "one", 2, why="the distance multiplier gives the speed change")
+o("U8-L12", "h", "1-red-0", "one", 2, why="time multiplier, then its reciprocal"); o("U8-L12", "h", "1-red-1", "one", 2, why="hours to minutes, then the reciprocal"); o("U8-L12", "h", "1-red-2", "drop", why="a rounded answer")
+
 def ruling(lid, lv, s):
     for r in OVR + R:
         if r[0] == lid and r[1] in ("*", lv[0]) and s.startswith(r[2]): return r
@@ -1335,6 +1344,28 @@ def j_U8L11_bus():
     return J("j-U8L11-bus", 2, q, yes, "Distance (km)", v, f"{M} minutes = {_d(M / 60)} hours, so the speed is {D} ÷ {_d(M / 60)} = {S} km/h. {who} is {'right' if yes else 'wrong'}. {S} × {_d(M2 / 60)} = {_d(v)} km.", "Change the minutes to hours before dividing.")
 STEPS2.update({"U8-L11": [(s_U8L11_min, "medium")]})
 GENS2.update({"U8-L11": [(j_U8L11_bus, "hard")]})
+
+# ---- Unit 8 Lesson 12 ----
+def s_U8L12_time():
+    p, rm = rng.choice([(25, 0.8), (100, 0.5), (60, 0.625), (-20, 1.25), (-50, 2)]); T = rng.choice([2, 4, 8])
+    word = f"goes up by {p}%" if p > 0 else f"goes down by {-p}%"
+    q = f"A journey takes {T} hours. The speed {word} for the same distance. What is the new time, in hours?"
+    return STP("st-U8L12-time", 2, q, [("Time multiplier", rm, "the reciprocal multiplier")], ("Hours", round(T * rm, 3)), f"{T}*s[0]",
+        "Speed multiplier, then its reciprocal for the time.", f"Speed × {_d(1 + p / 100)}, so time × {_d(rm)}. {T} × {_d(rm)} = {_d(T * rm)} hours.")
+def s_U8L12_dir():
+    s = rng.choice([40, 50, 60]); h = rng.choice([2, 3]); p = rng.choice([10, 20, 25, 30])
+    q = f"A car drives at {s} km/h for {h} hours. For the same time, its speed goes up by {p}%. How far does it go now?"
+    return STP("st-U8L12-dir", 1, q, [("Old distance (km)", s * h, "the old distance")], ("New distance (km)", round(s * h * (1 + p / 100), 3)), f"s[0]*{1 + p / 100}",
+        "Old distance, then the same multiplier as the speed.", f"{s} × {h} = {s * h} km. × {_d(1 + p / 100)} = {_d(s * h * (1 + p / 100))} km.")
+def j_U8L12_pct():
+    p, q2 = rng.choice([(25, 20), (100, 50), (60, 37.5), (150, 60)]); who = rng.choice(NAMES); yes = rng.random() < 0.45; T = rng.choice([4, 8])
+    claim = q2 if yes else p
+    q = f"A journey takes {T} hours. {who} says that if the speed goes up by {p}% for the same distance, the time goes down by {_d(claim)}%. Is {who} right? Find the new time, in hours."
+    v = round(T * (1 - q2 / 100), 3)
+    if v in nums_in(q): return None
+    return J("j-U8L12-pct", 2, q, yes, "Hours", v, f"Time × 1/{_d(1 + p / 100)} = × {_d(1 - q2 / 100)}: down {_d(q2)}%. {who} is {'right' if yes else 'wrong'}. {T} × {_d(1 - q2 / 100)} = {_d(v)}.", "In inverse proportion, use the reciprocal multiplier.")
+STEPS2.update({"U8-L12": [(s_U8L12_time, "hard"), (s_U8L12_dir, "medium")]})
+GENS2.update({"U8-L12": [(j_U8L12_pct, "hard")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():
