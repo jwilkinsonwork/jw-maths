@@ -11,7 +11,7 @@ async def main():
         for i in range(1, n + 1):
             await pg.fill("#goto", str(i)); await pg.press("#goto", "Enter"); await pg.wait_for_timeout(350)
             t = await pg.evaluate("(()=>{const s=document.querySelector('#stage .slide.active')||document.querySelector('#stage .slide:not(.hidden)');return s?(s.querySelector('h1,h2,h3')||{}).textContent||'':''})()")
-            titles.append(f"{i}:{t.strip()[:38]}"); await pg.screenshot(path=f"/tmp/shots/u6l1/s{i:02d}.png")
+            titles.append(f"{i}:{t.strip()[:38]}"); await pg.screenshot(path=f"/tmp/shots/{LID}/s{i:02d}.png")
         print(" | ".join(titles))
         # student page: every tab
         s2 = await b.new_page(viewport={"width": 1366, "height": 900}); s2.on("pageerror", lambda e: errs.append("S-ERR " + str(e)[:200]))

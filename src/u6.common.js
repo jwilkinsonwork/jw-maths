@@ -35,7 +35,7 @@ const U6 = (() => {
 .u6x-read div { background: #fff; border: 2px solid var(--line, #E1E6F0); border-radius: 12px; padding: 8px 10px; }
 .u6x-read b { display: block; font: 800 12px var(--body); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
 .u6x-read span { font: 800 24px var(--body); }
-.u6x-read .pp { background: #FFF4F2; border-color: var(--coral); } .u6x-read .pw { background: #EEF4FF; border-color: var(--blue); }
+.u6x-read .u6pp { background: #FFF4F2; border-color: var(--coral); } .u6x-read .u6pw { background: #EEF4FF; border-color: var(--blue); }
 .u6x-why { font-size: 17px; line-height: 1.45; }
 #student .explorer-host { height: auto !important; padding: 16px; border: 2px solid var(--ink); }
 #student .explorer-host + ol { background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 14px 18px 14px 44px; font-size: 18px; line-height: 1.5; margin-top: 14px; }
@@ -44,6 +44,7 @@ const U6 = (() => {
 .sec-graph [data-anim] svg[aria-label="Bar model"] { background: #fff; border-radius: 22px; }
 .pp .svgwrap svg[aria-label="Bar model"] { width: 100%; height: auto; max-height: 100%; } .pp .svgwrap { width: min(100%, 900px); display: flex; align-items: center; }
 .bu-g svg[aria-label="Bar model"] { width: 100%; height: auto; }
+.col > .svgwrap:has(svg[aria-label="Coordinate grid"]) { width: min(430px, 34vh) !important; } /* I do / We do grids fit under the question */
 .u6e .ext-q { font-size: 22px; line-height: 1.4; } .ext-big.u6e .ext-q { font-size: 30px; }
 .u6e .u6e-pic { background: #fff; border-radius: 12px; padding: 6px; margin: 10px 0; }
 .u6e .u6e-pic svg { width: 100%; max-width: 620px; height: auto; }
@@ -57,7 +58,7 @@ function mountRatio(host, cfg) {
   host.innerHTML = `<div class="u6x"><div class="u6x-top">${N.map((n, i) => `<div class="u6x-ctl"><b style="color:${COL[U6.COLS[i]]}">${esc(n)}</b><button type="button" data-d="${i}:-1" aria-label="fewer ${esc(n)}">−</button><span data-n="${i}"></span><button type="button" data-d="${i}:1" aria-label="more ${esc(n)}">+</button></div>`).join("")}
     <button type="button" data-swap>Swap the order</button><button type="button" data-rand>🎲 New</button></div>
     <div class="u6x-pic"><div data-dots></div><div data-whole></div></div>
-    <div class="u6x-read"><div class="pp"><b>Ratio (part : part)</b><span data-r></span></div><div class="pp"><b>Simplest form</b><span data-s></span></div><div class="pw"><b>Parts in the whole</b><span data-t></span></div><div class="pw"><b>${esc(N[0])} as a fraction of the whole</b><span data-f></span></div></div>
+    <div class="u6x-read"><div class="u6pp"><b>Ratio (part : part)</b><span data-r></span></div><div class="u6pp"><b>Simplest form</b><span data-s></span></div><div class="u6pw"><b>Parts in the whole</b><span data-t></span></div><div class="u6pw"><b>${esc(N[0])} as a fraction of the whole</b><span data-f></span></div></div>
     <div class="u6x-why" data-why></div></div>`;
   const q = (s) => host.querySelector(s);
   function draw() {
@@ -105,3 +106,35 @@ function u6Ext(spec) {
   }
   return { widget, make: spec.make, title: spec.title, intro: spec.intro };
 }
+
+// ---------- Unit 6 diagrams: double number lines and ratio tables (graph() draws these through EXTRA_GRAPHS) ----------
+const EXTRA_GRAPHS = {
+  // { rows: [{ label, vals: [..] }, { label, vals }], hide: [[row, i], ...] shown as "?", hl: i (a column picked out), arrows: [{ from, to, t }] }
+  dnl(o, px = 300) {
+    const W = px * 1.7, n = o.rows[0].vals.length, fs = Math.max(14, W / 22), lw = Math.min(W * 0.26, Math.max(...o.rows.map((r) => String(r.label).length)) * fs * 0.56 + 16);
+    const H = fs * 8.6, y1 = fs * 2.8, y2 = fs * 6.2, x0 = lw + fs, x1 = W - fs * 1.4, X = (i) => x0 + (i / (n - 1)) * (x1 - x0), hid = (r, i) => (o.hide || []).some(([a, b]) => a === r && b === i);
+    let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Double number line" style="font-family:Nunito,sans-serif"><rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="${fs * 0.6}" fill="#fff"/>`;
+    if (o.hl !== undefined) g += `<rect x="${X(o.hl) - fs * 1.6}" y="${y1 - fs * 1.9}" width="${fs * 3.2}" height="${y2 - y1 + fs * 3.8}" rx="${fs * 0.5}" fill="var(--amber, #F2B33D)" fill-opacity=".22"/>`;
+    [y1, y2].forEach((y, r) => { const row = o.rows[r], c = COL[U6.COLS[r]] || "var(--ink)";
+      g += `<text x="${lw - 4}" y="${y + fs * 0.35}" font-size="${fs}" font-weight="800" text-anchor="end" fill="${c}">${esc(row.label)}</text>`;
+      g += `<line x1="${x0 - fs * 0.6}" y1="${y}" x2="${x1 + fs * 0.6}" y2="${y}" stroke="#23264A" stroke-width="${W / 300}" stroke-linecap="round"/>`;
+      row.vals.forEach((v, i) => { const x = X(i), up = r === 0; g += `<line x1="${x}" y1="${y - fs * 0.5}" x2="${x}" y2="${y + fs * 0.5}" stroke="#23264A" stroke-width="${W / 420}"/>`;
+        const t = hid(r, i) ? "?" : U6.fmt(v); g += `<text x="${x}" y="${up ? y - fs * 0.85 : y + fs * 1.55}" font-size="${fs * 1.05}" font-weight="800" text-anchor="middle" fill="${hid(r, i) ? "var(--coral)" : "#23264A"}">${t}</text>`; }); });
+    (o.arrows || []).forEach((a) => { const xa = X(a.from), xb = X(a.to), ym = (y1 + y2) / 2, mid = (xa + xb) / 2;
+      g += `<path d="M${xa + 4} ${ym} Q ${mid} ${ym - fs * 1.1} ${xb - 4} ${ym}" fill="none" stroke="var(--purple, #6B4FBB)" stroke-width="${W / 360}" marker-end="url(#ah)"/><text x="${mid}" y="${ym - fs * 0.7}" font-size="${fs * 0.85}" font-weight="800" text-anchor="middle" fill="var(--purple, #6B4FBB)">${esc(a.t)}</text>`; });
+    return g + `<defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--purple, #6B4FBB)"/></marker></defs></svg>`;
+  },
+  // { heads: ["Flour (g)", "Sugar (g)"], rows: [[200, 50], [400, "?"]], arrows: [{ from: 0, to: 1, t: "× 2" }] }: arrows down the right-hand side
+  rtab(o, px = 300) {
+    const nc = o.heads.length, nr = o.rows.length, W = px * 1.3, fs = Math.max(15, W / 22), cw = (W - fs * 6) / nc, rh = fs * 2.1, H = rh * (nr + 1) + fs;
+    let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ratio table" style="font-family:Nunito,sans-serif"><rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="${fs * 0.5}" fill="#fff"/>`;
+    const x0 = fs * 0.5, y0 = fs * 0.5;
+    o.heads.forEach((h, c) => { const col = COL[U6.COLS[c]] || "#23264A", hf = Math.min(fs * 0.95, (cw * 0.92) / (String(h).length * 0.56)); g += `<rect x="${x0 + c * cw}" y="${y0}" width="${cw}" height="${rh}" fill="${col}" fill-opacity=".16" stroke="#23264A" stroke-width="1.5"/><text x="${x0 + c * cw + cw / 2}" y="${y0 + rh * 0.5 + hf * 0.36}" font-size="${hf}" font-weight="800" text-anchor="middle" fill="${col}">${esc(h)}</text>`; });
+    o.rows.forEach((row, r) => row.forEach((v, c) => { const y = y0 + rh * (r + 1), q = v === "?" || v === "";
+      g += `<rect x="${x0 + c * cw}" y="${y}" width="${cw}" height="${rh}" fill="#fff" stroke="#23264A" stroke-width="1.5"/><text x="${x0 + c * cw + cw / 2}" y="${y + rh * 0.66}" font-size="${fs * 1.1}" font-weight="800" text-anchor="middle" fill="${q ? "var(--coral)" : "#23264A"}">${q ? "?" : esc(typeof v === "number" ? U6.fmt(v) : v)}</text>`; }));
+    const xr = x0 + nc * cw + fs * 0.4;
+    (o.arrows || []).forEach((a) => { const ya = y0 + rh * (a.from + 1.5), yb = y0 + rh * (a.to + 1.5);
+      g += `<path d="M${xr} ${ya} Q ${xr + fs * 1.6} ${(ya + yb) / 2} ${xr} ${yb}" fill="none" stroke="var(--purple, #6B4FBB)" stroke-width="2.2" marker-end="url(#ah2)"/><text x="${xr + fs * 1.5}" y="${(ya + yb) / 2 + fs * 0.35}" font-size="${fs * 0.9}" font-weight="800" fill="var(--purple, #6B4FBB)">${esc(a.t)}</text>`; });
+    return g + `<defs><marker id="ah2" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--purple, #6B4FBB)"/></marker></defs></svg>`;
+  },
+};

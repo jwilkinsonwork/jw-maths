@@ -1,0 +1,11 @@
+const fs = require("fs"), LID = process.argv[2];
+const L = JSON.parse(fs.readFileSync(`/home/claude/web/${LID}.json`, "utf8"));
+const CHECKS = eval(fs.readFileSync(`/home/claude/web/${LID}.checks.js`, "utf8") + ";CHECKS");
+const bad = [];
+if (CHECKS.doNow.length !== L.doNow.length) bad.push("doNow");
+L.cycles.forEach((c, i) => ["green", "yellow", "red"].forEach((t) => { if ((CHECKS.activity[i][t] || []).length !== c.activity.tiers[t].length) bad.push(`activity ${i} ${t}`); }));
+["exitA", "exitB"].forEach((k) => { if (CHECKS[k].length !== L[k].length) bad.push(k); });
+if (!!CHECKS.problem !== !!L.cycles.some((c) => c.problem)) bad.push("problem");
+const all = [...CHECKS.doNow, ...CHECKS.activity.flatMap((a) => Object.values(a).flat()), ...CHECKS.exitA, ...CHECKS.exitB, ...(CHECKS.problem || [])].flat();
+all.forEach((p) => { if (p.t === "num" && !isFinite(p.v)) bad.push("num " + p.label); if (p.t === "choice" && !(p.v < p.opts.length)) bad.push("choice " + p.label); });
+console.log(LID, "parts:", all.length, "problems:", bad.length ? bad : "none");

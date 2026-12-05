@@ -127,6 +127,32 @@ o("U6-L1", "h", "0-red-1", "drop", why=YN); o("U6-L1", "h", "0-red-2", "drop", w
 o("U6-L1", "h", "1-red-0", "one", 1, mv="medium", why=EASYM); o("U6-L1", "h", "1-red-1", "each")
 o("U6-L1", "h", "1-red-2", "drop", why=REPL)
 
+# U6-L2 Equivalence
+STRIP = lambda *xs: [(x, "") for x in xs]
+o("U6-L2", "*", "x-", "drop", why=DUP)
+o("U6-L2", "e", "0-green-0", "one", 1, q=STRIP(r" \(Both numbers are in the 2 times table\.\)")); o("U6-L2", "e", "0-green-1", "one", 1); o("U6-L2", "e", "0-green-2", "one", 1)
+o("U6-L2", "e", "1-green-0", "each"); o("U6-L2", "e", "1-green-1", "one", 1); o("U6-L2", "e", "1-green-2", "one", 1, q=STRIP(r"Use the double number line\. "))
+o("U6-L2", "m", "0-yellow-0", "one", 1); o("U6-L2", "m", "0-yellow-1", "one", 2, why="change the units, then simplify"); o("U6-L2", "m", "0-yellow-2", "one", 1)
+o("U6-L2", "m", "1-yellow-0", "one", 1); o("U6-L2", "m", "1-yellow-1", "one", 1); o("U6-L2", "m", "1-yellow-2", "dep", d=0, why="the simplest form is the justification, and it isn't in the question")
+o("U6-L2", "h", "0-red-0", "drop", why=CHO); o("U6-L2", "h", "0-red-1", "one", 2, why="make whole numbers, then simplify"); o("U6-L2", "h", "0-red-2", "one", 1, mv="medium", why=EASYM)
+o("U6-L2", "h", "1-red-0", "drop", why=CHO); o("U6-L2", "h", "1-red-1", "drop", why=REPL); o("U6-L2", "h", "1-red-2", "drop", why="the same skill is tested in Lesson 3 (a difference between shares)")
+# U6-L3 Sharing in a ratio
+o("U6-L3", "*", "x-", "drop", why=DUP)
+o("U6-L3", "e", "0-green-0", "drop", why="the same skill as sharing a total in a ratio (0-green-1)"); o("U6-L3", "e", "0-green-1", "all", 1); o("U6-L3", "e", "0-green-2", "all", 1)
+o("U6-L3", "e", "1-green-0", "all", 1); o("U6-L3", "e", "1-green-1", "all", 1, q=STRIP(r" \(Angles on a line add to 180°\.\)")); o("U6-L3", "e", "1-green-2", "drop", why="the same skill as the largest angle in a triangle (1-yellow-0)")
+o("U6-L3", "m", "0-yellow-0", "drop", why="the same skill as sharing a total in a ratio"); o("U6-L3", "m", "0-yellow-1", "one", 1); o("U6-L3", "m", "0-yellow-2", "drop", why="the same skill as a three-part share")
+o("U6-L3", "m", "1-yellow-0", "one", 1); o("U6-L3", "m", "1-yellow-1", "all", 2, why="halve the perimeter, then share"); o("U6-L3", "m", "1-yellow-2", "one", 1)
+o("U6-L3", "h", "0-red-0", "drop", why=REPL); o("U6-L3", "h", "0-red-1", "one", 2, why="find both colours, then the new red"); o("U6-L3", "h", "0-red-2", "drop", why="the same skill as a rectangle's sides (1-yellow-1)")
+o("U6-L3", "h", "1-red-0", "drop", why=YN); o("U6-L3", "h", "1-red-1", "drop", why=REPL); o("U6-L3", "h", "1-red-2", "one", 2, why="needs the angle sum of a quadrilateral")
+# U6-L4 Equal proportion
+o("U6-L4", "*", "x-", "drop", why=DUP)
+o("U6-L4", "e", "0-green-0", "one", 1, q=STRIP(r" \(Divide the litres by the minutes\.\)")); o("U6-L4", "e", "0-green-1", "all", 1); o("U6-L4", "e", "0-green-2", "all", 1)
+o("U6-L4", "e", "1-green-0", "all", 1); o("U6-L4", "e", "1-green-1", "one", 1, q=[(r"^The line on the grid shows", "A line through the origin shows")]); o("U6-L4", "e", "1-green-2", "one", 1, q=STRIP(r" \(Rise ÷ run\.\)"))
+o("U6-L4", "m", "0-yellow-0", "drop", why=REPL); o("U6-L4", "m", "0-yellow-1", "one", 2, why="find the rate, then divide"); o("U6-L4", "m", "0-yellow-2", "drop", why=CHO)
+o("U6-L4", "m", "1-yellow-0", "one", 1); o("U6-L4", "m", "1-yellow-1", "drop", why=YN); o("U6-L4", "m", "1-yellow-2", "each")
+o("U6-L4", "h", "0-red-0", "drop", why=REPL); o("U6-L4", "h", "0-red-1", "each"); o("U6-L4", "h", "0-red-2", "drop", why=YN)
+o("U6-L4", "h", "1-red-0", "drop", why=CHO); o("U6-L4", "h", "1-red-1", "each"); o("U6-L4", "h", "1-red-2", "dep", d=2, why="the two costs are the justification for 'not in equal proportion'")
+
 def ruling(lid, lv, s):
     for r in OVR + R:
         if r[0] == lid and r[1] in ("*", lv[0]) and s.startswith(r[2]): return r
@@ -555,6 +581,14 @@ def s_U6L1_more():  # one group → one part → the other group → how many mo
 STEPS2.update({"U6-L1": [(s_U6L1_total, "hard"), (s_U6L1_pct, "medium"), (s_U6L1_compare, "medium"), (s_U6L1_more, "medium"), (s_U6L1_frac, "hard")]})
 GENS2.update({"U6-L1": [(j_U6L1_half, "medium"), (j_U6L1_total, "medium"), (j_U6L1_strong, "hard")]})
 # cross-topic: ratio with perimeter and area (Year 7)
+def x_ratio_est():  # sharing in a ratio (Unit 6) with estimating by rounding to 1 s.f. (Unit 5)
+    a, b = rng.choice([(1, 4), (3, 7), (1, 9), (2, 3), (3, 2), (1, 3), (2, 8)]); w = a + b; tot = w * rng.choice([10, 20, 30, 50, 100]) if w in (4, 5, 10) else 10 * w * rng.choice([1, 2, 5])
+    if r1(tot) != tot: tot = 100
+    T = off_round(tot, tot * 0.04, 1); x, y, thing = rng.choice([("red paint", "white paint", "litres of paint"), ("cement", "sand", "kg of mortar"), ("squash", "water", "litres of drink")])
+    one = tot / w
+    return STP("xt-ratio-est", 1, f"A mix is made with {x} : {y} = {a} : {b}. Ella needs {T} {thing}. Round to 1 significant figure to estimate how much {x} she needs.",
+        [(f"{T} to 1 s.f.", tot, "round the amount"), ("One part (estimate)", one, "one part")], (f"Estimate of the {x}", a * one), f"s[1]*{a}",
+        "Round the amount first, then share it in the ratio.", f"{T} ≈ {tot}. {w} parts, so 1 part ≈ {f(one)}. {x.capitalize()}: {a} × {f(one)} = {f(a * one)}.", wd=1, ao="P", xt=1, needs=["U6-L3"])
 def x_ratio_rect():
     while True:
         a, b = rng.sample(range(1, 8), 2)
@@ -563,6 +597,57 @@ def x_ratio_rect():
     return STP("xt-ratio-rect", 1, f"The length and width of a rectangle are in the ratio {a} : {b}. The perimeter of the rectangle is {P} cm. What is the area of the rectangle?",
         [("Length + width (cm)", (a + b) * k, "half the perimeter"), ("Width (cm)", b * k, "one side")], ("Area (cm²)", a * k * b * k), f"s[1]*s[1]*{a}/{b}",
         "Half the perimeter is the length and width together. Share it in the ratio, then multiply.", f"{P} ÷ 2 = {(a + b) * k}. One part: {(a + b) * k} ÷ {a + b} = {k}. {a * k} × {b * k} = {a * k * b * k} cm².", ao="P", xt=1, needs=["U6-L1"])
+
+
+# ---- Unit 6 Lessons 2 to 4: stepped and "Is X right?" types ----
+def s_U6L2_recipe():
+    p = rng.choice([2, 4, 6]); g = rng.choice([60, 90, 120, 150, 180]) // 2 * 2; w = rng.choice([x for x in (3, 5, 7, 9) if x % p]); half = g // 2
+    q = f"A recipe for {p} people uses {half * p} g of pasta. How much pasta is needed for {w} people?"
+    return STP("st-U6L2-recipe", 2, q, [("Pasta for 1 person (g)", half, "the amount for one")], ("Pasta (g)", half * w), f"s[0]*{w}",
+        "Find the pasta for one person, then multiply.", f"{half * p} ÷ {p} = {half} g each. {w} × {half} = {half * w} g.")
+def s_U6L3_diff():
+    while True:
+        a, b = rng.sample(range(1, 10), 2)
+        if math.gcd(a, b) == 1 and abs(a - b) >= 2: break
+    lo, hi = min(a, b), max(a, b); k = rng.randint(3, 9); p_, q_ = rng.choice([("Ali", "Bea"), ("Cat", "Dan"), ("Eve", "Fay"), ("Gus", "Hal")])
+    q = f"{p_} and {q_} share sweets in the ratio {lo} : {hi}. {q_} gets {(hi - lo) * k} more sweets than {p_}. How many sweets are there altogether?"
+    return STP("st-U6L3-diff", 1, q, [("Extra parts in the bigger share", hi - lo, "the parts that make the difference"), ("Sweets in one part", k, "one part")], ("Sweets altogether", (lo + hi) * k), f"s[1]*{lo + hi}",
+        "The difference fills the extra parts. Find one part, then all the parts.", f"{hi} − {lo} = {hi - lo} parts = {(hi - lo) * k}, so 1 part = {k}. {lo + hi} × {k} = {(lo + hi) * k}.")
+def s_U6L3_rect():
+    l, w = rng.choice([(3, 2), (4, 1), (5, 3), (2, 1), (5, 2), (4, 3), (7, 3)]); k = rng.randint(2, 6); P = 2 * (l + w) * k
+    q = f"A rectangle has length : width = {l} : {w}. Its perimeter is {P} cm. What is its area?"
+    return STP("st-U6L3-rect", 2, q, [("Length + width (cm)", (l + w) * k, "half the perimeter"), ("Length (cm)", l * k, "one side"), ("Width (cm)", w * k, "the other side")], ("Area (cm²)", l * w * k * k), "s[1]*s[2]",
+        "Half the perimeter is one length plus one width. Share it in the ratio, then multiply.", f"{P} ÷ 2 = {(l + w) * k}. {l + w} parts of {k} cm: {l * k} cm by {w * k} cm, area {l * w * k * k} cm².")
+def s_U6L4_cost():
+    unit = rng.choice([150, 250, 125, 175, 120, 80]); m = rng.choice([4, 5, 6, 8]); n = rng.choice([x for x in (3, 7, 9, 10, 12) if x != m])
+    def pounds(pn): return f"£{pn / 100:.2f}" if pn % 100 else f"£{pn // 100}"
+    q = f"{m} metres of ribbon costs {pounds(unit * m)}. How much do {n} metres cost?"
+    return STP("st-U6L4-cost", 1, q, [("Cost of 1 metre (£)", unit / 100, "the cost of one")], ("Cost (£)", unit * n / 100), f"s[0]*{n}",
+        "Find the cost of one metre, then multiply.", f"{pounds(unit * m)} ÷ {m} = {pounds(unit)}. {n} × {pounds(unit)} = {pounds(unit * n)}.")
+def s_U6L4_rice():
+    while True:
+        p = rng.choice([4, 5, 6, 8]); g = rng.choice([60, 70, 75, 80, 90, 120]); have = rng.choice([1000, 1500, 2000])
+        if have % g: break
+    q = f"A recipe for {p} people needs {p * g} g of rice. Kim has {have // 1000 if have % 1000 == 0 else have / 1000} kg of rice. What is the largest number of people she can feed?"
+    return STP("st-U6L4-rice", 1, q, [("Rice for 1 person (g)", g, "the amount for one")], ("Largest number of people", have // g), f"Math.floor({have}/s[0])",
+        "Find the rice for one person. You can't feed part of a person.", f"{p * g} ÷ {p} = {g} g each. {have} ÷ {g} = {have / g:.1f}, so {have // g} people.")
+def j_U6L4_value():
+    while True:
+        a = rng.randint(3, 6); b = rng.randint(a + 1, 10); pa = rng.choice([60, 65, 70, 75, 80, 85, 90]); pb = rng.choice([60, 65, 70, 75, 80, 85, 90])
+        if pa != pb and pa not in (a, b, a * pa, b * pb): break
+    who = rng.choice(NAMES); yes = pa < pb
+    def pounds(pn): return f"£{pn / 100:.2f}" if pn % 100 else f"£{pn // 100}"
+    q = f"Shop A sells {a} cans for {pounds(a * pa)}. Shop B sells {b} cans for {pounds(b * pb)}. {who} says Shop A is better value. Is {who} right? Give the cost of one can at Shop A, in pence."
+    return J("j-U6L4-value", 1, q, yes, "One can at Shop A (p)", pa, f"A: {pa}p a can. B: {pb}p a can. Shop {'A' if yes else 'B'} is better value, so {who} is {'right' if yes else 'wrong'}.", "Find the cost of one can at each shop.")
+def j_U6L4_line():
+    while True:
+        a, b = rng.sample(range(2, 10), 2)
+        if math.gcd(a, b) == 1 and b % a: break
+    k = rng.randint(2, 5); yes = rng.random() < 0.5; P = (a * k, b * k if yes else b * k + rng.choice([-2, -1, 1, 2])); who = rng.choice(NAMES)
+    q = f"A line through the origin shows the ratio x : y = {a} : {b}. {who} says the point ({P[0]}, {P[1]}) is on the line. Is {who} right? Give the gradient of the line."
+    return J("j-U6L4-line", 2, q, yes, "Gradient", b / a, f"The gradient is {b} ÷ {a}. At x = {P[0]}, y = {b} × {k} = {b * k}, so ({P[0]}, {P[1]}) {'is' if yes else 'is not'} on the line: {who} is {'right' if yes else 'wrong'}.", "Find the multiplier from x, then check y.")
+STEPS2.update({"U6-L2": [(s_U6L2_recipe, "medium")], "U6-L3": [(s_U6L3_diff, "hard"), (s_U6L3_rect, "hard")], "U6-L4": [(s_U6L4_cost, "medium"), (s_U6L4_rice, "hard")]})
+GENS2.update({"U6-L4": [(j_U6L4_value, "medium"), (j_U6L4_line, "medium")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():
@@ -601,7 +686,7 @@ def x_tri_bounds():  # non-calculator: only the base is rounded; the height is e
     return STP("xt-tri-bounds", 2, f"A triangle has a base of {base} cm, to the nearest cm, and a height of exactly {h} cm. What is the {nm} bound of its area?",
         [(f"{nm.capitalize()} bound of the base (cm)", bb, "bound of the base")], (f"{nm.capitalize()} bound of the area (cm²)", area), f"s[0]*{h}/2",
         f"Only the base was rounded: use its {nm} bound in base × height ÷ 2.", f"{f(bb)} × {h} ÷ 2 = {f(area)} cm².", wd=0, ao="P", xt=1, needs=["U5-L2", "U5-L8"])
-CROSS = [x_graph_bounds, x_graph_est, x_gradient_est, x_patio, x_lawn, x_tri_bounds, x_ratio_rect]
+CROSS = [x_graph_bounds, x_graph_est, x_gradient_est, x_patio, x_lawn, x_tri_bounds, x_ratio_est]
 
 # ---------------- "give an example" reasoning: many right answers, each checked against the rule ----------------
 def EX(slot, lo, q, lab, ins, outs, eg, h, whole=0, dp=None):

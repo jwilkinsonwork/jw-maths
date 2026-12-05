@@ -962,6 +962,7 @@ function barModel(o, px = 300) {
 }
 function graph(spec = {}, px = 300) {
   if (spec.bar) return barModel(spec.bar, px);
+  if (typeof EXTRA_GRAPHS !== "undefined") for (const k in EXTRA_GRAPHS) if (spec[k]) return EXTRA_GRAPHS[k](spec[k], px); // a unit's own diagrams (e.g. double number lines)
   if (spec.venn) return venn(spec.venn, px);
   if (spec.nl) return nline(spec.nl, px);
   if (spec.pvc) return pvchart(spec.pvc, px);
@@ -977,7 +978,7 @@ function graph(spec = {}, px = 300) {
   for (let y = y0; y <= y1 + 1e-9; y += ys) g += `<line x1="${pad}" y1="${Y(y)}" x2="${W - pad}" y2="${Y(y)}" stroke="#E1E6F0"/>`;
   }
   const ax = spec.axisAtMin ? x0 : Math.min(Math.max(0, x0), x1), ay = spec.axisAtMin ? y0 : Math.min(Math.max(0, y0), y1);
-  g += `<line x1="${pad}" y1="${Y(ay)}" x2="${W - pad}" y2="${Y(ay)}" stroke="#4A4F75" stroke-width="1.6"/><line x1="${X(ax)}" y1="${pad}" x2="${X(ax)}" y2="${H - pad}" stroke="#4A4F75" stroke-width="1.6"/>`;
+  if (!spec.noAxes) g += `<line x1="${pad}" y1="${Y(ay)}" x2="${W - pad}" y2="${Y(ay)}" stroke="#4A4F75" stroke-width="1.6"/><line x1="${X(ax)}" y1="${pad}" x2="${X(ax)}" y2="${H - pad}" stroke="#4A4F75" stroke-width="1.6"/>`;  // noAxes: a shape on its own, no axes
   const fs = Math.max(11, px / 26), xl = spec.xLabelStep || xs * (x1 - x0 > 12 ? 2 : 1), yl = spec.yLabelStep || ys * (y1 - y0 > 12 ? 2 : 1);
   // Numbers sit next to the axes, not round the edge. White halo keeps them readable over grid lines.
   const lab = (x, y, t, anchor) => `<text x="${x}" y="${y}" font-size="${fs}" text-anchor="${anchor}" fill="#4A4F75" font-weight="700" stroke="#fff" stroke-width="3" paint-order="stroke" font-family="Nunito,sans-serif">${t}</text>`;
