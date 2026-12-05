@@ -337,6 +337,16 @@ o("U8-L12", "m", "1-yellow-0", "one", 1); o("U8-L12", "m", "1-yellow-1", "one", 
 o("U8-L12", "h", "0-red-0", "each"); o("U8-L12", "h", "0-red-1", "drop", why="needs decimal × decimal"); o("U8-L12", "h", "0-red-2", "one", 2, why="the distance multiplier gives the speed change")
 o("U8-L12", "h", "1-red-0", "one", 2, why="time multiplier, then its reciprocal"); o("U8-L12", "h", "1-red-1", "one", 2, why="hours to minutes, then the reciprocal"); o("U8-L12", "h", "1-red-2", "drop", why="a rounded answer")
 
+# ================= Unit 9 Univariate data =================
+# U9-L1 Types of data
+o("U9-L1", "*", "x-", "drop", why=DUP)
+o("U9-L1", "e", "0-green-0", "drop", why=CHO); o("U9-L1", "e", "0-green-1", "drop", why=CHO); o("U9-L1", "e", "0-green-2", "one", 1)
+o("U9-L1", "e", "1-green-0", "drop", why=CHO); o("U9-L1", "e", "1-green-1", "drop", why=CHO); o("U9-L1", "e", "1-green-2", "one", 1)
+o("U9-L1", "m", "0-yellow-0", "drop", why=CHO); o("U9-L1", "m", "0-yellow-1", "drop", why=CHO); o("U9-L1", "m", "0-yellow-2", "each")
+o("U9-L1", "m", "1-yellow-0", "drop", why=CHO); o("U9-L1", "m", "1-yellow-1", "drop", why=CHO); o("U9-L1", "m", "1-yellow-2", "drop", why="the same skill as the easy missing-box question")
+o("U9-L1", "h", "0-red-0", "dep", d=1, why="the count of amounts shows why it is discrete"); o("U9-L1", "h", "0-red-1", "drop", why=CHO); o("U9-L1", "h", "0-red-2", "drop", why=CHO)
+o("U9-L1", "h", "1-red-0", "drop", why=YN); o("U9-L1", "h", "1-red-1", "drop", why=CHO); o("U9-L1", "h", "1-red-2", "drop", why=CHO)
+
 def ruling(lid, lv, s):
     for r in OVR + R:
         if r[0] == lid and r[1] in ("*", lv[0]) and s.startswith(r[2]): return r
@@ -1367,6 +1377,85 @@ def j_U8L12_pct():
 STEPS2.update({"U8-L12": [(s_U8L12_time, "hard"), (s_U8L12_dir, "medium")]})
 GENS2.update({"U8-L12": [(j_U8L12_pct, "hard")]})
 
+# ---- Unit 9 Lesson 1 ----
+_U9DATA = [("favourite colour", 0), ("eye colour", 0), ("type of pet", 0), ("favourite subject", 0), ("month of birth", 0), ("car make", 0),
+  ("number of pets", 1), ("goals scored", 1), ("number of siblings", 1), ("shoe size", 1), ("cars in a car park", 1), ("pages in a book", 1),
+  ("height", 2), ("mass of an apple", 2), ("time to run 100 metres", 2), ("temperature", 2), ("length of a leaf", 2), ("time on homework", 2)]
+_U9T = ["qualitative", "discrete", "continuous"]
+def _pm(p): return f"£{p // 100}.{p % 100:02d}"
+def e_U9L1_values():
+    a = rng.randint(2, 6); b = a + rng.randint(2, 4)
+    q = f"Shoe sizes go up in half sizes. How many different shoe sizes are there from size {a} to size {b}, counting both?"
+    return {"s": "nb-U9L1-values", "lo": 1, "q": q, "p": [{"t": "num", "v": 2 * (b - a) + 1, "l": "Sizes"}], "a": f"Two sizes for each whole size from {a} to {b - 1}, plus size {b}: {2 * (b - a) + 1}.", "h": "List them: 3, 3.5, 4, …", "mk": "all", "m": 1, "ao": "F", "wd": 1}
+def e_U9L1_whichbox():
+    w = rng.choice([5, 10]); n = 4; val = rng.randint(w, n * w - 1); box = val // w + 1
+    boxes = ", ".join(f"{i * w}–{i * w + w - 1}" for i in range(n))
+    q = f"The answer boxes for a question are {boxes}. Counting from the first box, which box does {val} go in? Give the box number."
+    if box in nums_in(q): return None
+    return {"s": "nb-U9L1-whichbox", "lo": 2, "q": q, "p": [{"t": "num", "v": box, "l": "Box number"}], "a": f"{val} is between {(box - 1) * w} and {box * w - 1}: box {box}.", "h": "Find the box whose ends are either side of the value.", "mk": "all", "m": 1, "ao": "F", "wd": 0}
+def e_U9L1_missing():
+    s0 = rng.randint(1, 2); w = rng.choice([2, 3])
+    boxes = ", ".join(f"{s0 + i * w}–{s0 + i * w + w - 1}" for i in range(3)) + f" and {s0 + 3 * w} or more"
+    q = f"The answer boxes for 'How many cousins do you have?' are {boxes}. Which number of cousins has no box?"
+    return {"s": "nb-U9L1-missing", "lo": 2, "q": q, "p": [{"t": "num", "v": 0, "l": "Cousins"}], "a": "0: nobody with no cousins has a box to tick.", "h": "What is the smallest possible answer?", "mk": "all", "m": 1, "ao": "F", "wd": 1}
+def m_U9L1_lead():
+    L = ["Don't you agree school starts too early?", "Isn't chocolate the best snack?", "Wouldn't a longer lunch be better?", "Don't you think homework is pointless?", "Isn't football more fun than tennis?"]
+    F = ["How many hours did you sleep last night?", "What is your favourite subject?", "How many books did you read last month?", "Which country were you born in?", "How long is your journey to school?"]
+    k = rng.randint(1, 3); qs = rng.sample(L, k) + rng.sample(F, 5 - k); rng.shuffle(qs)
+    q = "How many of these survey questions are leading? " + " ".join(f"'{x}'" for x in qs)
+    return {"s": "nb-U9L1-lead", "lo": 2, "q": q, "p": [{"t": "num", "v": k, "l": "Leading"}], "a": f"{k}: " + " ".join(f"'{x}'" for x in qs if x in L), "h": "Does the question push you towards one answer?", "mk": "all", "m": 1, "ao": "R", "wd": 1}
+def s_U9L1_money():
+    a = rng.randint(150, 480); b = a + rng.choice([15, 20, 25, 30, 35])
+    q = f"Money is discrete: it goes up in whole pence. How many different amounts of money are there from {_pm(a)} to {_pm(b)}, counting both?"
+    return STP("st-U9L1-money", 1, q, [("Pence between them", b - a, "the difference in pence")], ("Amounts", b - a + 1), "s[0]+1",
+        "Count the pence from one amount to the other, and include both ends.", f"{b - a} pence apart, plus 1 for the first amount: {b - a + 1}.", ao="R")
+def s_U9L1_boxwidth():
+    w = rng.choice([4, 5, 6]); n = rng.randint(5, 7); top = n * w - 1; val = rng.randint(w, top - 1); box = val // w + 1
+    q = f"Equal answer boxes start 0–{w - 1}, {w}–{2 * w - 1} and carry on in the same way up to {top}. Which box does {val} go in?"
+    if box in nums_in(q): return None
+    return STP("st-U9L1-boxwidth", 2, q, [("Values in each box", w, "how many values one box holds")], ("Box number", box), f"Math.floor({val}/s[0])+1",
+        "How many values does each box hold? Then count boxes up to the value.", f"Each box holds {w} values. {val} ÷ {w} = {val // w} remainder {val % w}, so box {box}.")
+def s_U9L1_shoes():
+    a = rng.randint(3, 5); b = a + rng.randint(5, 8); k = rng.randint(3, 6); n = 2 * (b - a) + 1
+    q = f"A shop sells every shoe size from {a} to {b}, including half sizes, and keeps {k} pairs of each size. How many pairs does it keep?"
+    return STP("st-U9L1-shoes", 1, q, [("Number of sizes", n, "the number of sizes")], ("Pairs", n * k), f"s[0]*{k}",
+        "Shoe sizes are discrete: count the sizes, half sizes included.", f"{b - a} whole steps, each with a half size, plus 1: {n} sizes. {n} × {k} = {n * k} pairs.", ao="R")
+def j_U9L1_time():
+    who = rng.choice(NAMES)
+    if rng.random() < 0.5:
+        h = rng.randint(1, 3); m = rng.choice([15, 45])
+        q = f"{who} says 'How long do you spend on homework each week?' gives discrete data. Is {who} right? One student spends {h} hours {m} minutes. Write this time in hours as a decimal."
+        return J("j-U9L1-time", 2, q, False, "Hours", h + m / 60, f"Time is measured, so the data is continuous. {who} is wrong. {m} minutes = {m / 60:g} hours, so {h + m / 60:g} hours.", "Is time counted or measured?")
+    h = rng.randint(1, 2); m = rng.randint(5, 50)
+    q = f"{who} says 'How long is your journey to school?' gives continuous data. Is {who} right? One journey takes {h} hour {m} minutes. How many minutes is that?"
+    return J("j-U9L1-time", 2, q, True, "Minutes", 60 * h + m, f"Time is measured, so the data is continuous. {who} is right. {h} × 60 + {m} = {60 * h + m} minutes.", "Is time counted or measured?")
+def j_U9L1_boxes():
+    w = rng.choice([5, 6]); who = rng.choice(NAMES); yes = rng.random() < 0.45
+    ends = [(i * w, i * w + w - 1) for i in range(3)]; last = f"{3 * w} or more" if yes else f"{3 * w}–{4 * w - 1}"
+    boxes = ", ".join(f"{a}–{b}" for a, b in ends) + f" and {last}"
+    val = rng.randint(w, 3 * w - 1); box = val // w + 1
+    q = f"The answer boxes for 'How many texts did you send today?' are {boxes}. {who} says every possible answer has a box. Is {who} right? Counting the boxes from the first one, which box does {val} texts go in? Give the box number."
+    return J("j-U9L1-boxes", 2, q, yes, "Box number", box, f"{'The last box has no end, so every answer fits' if yes else f'Nothing above {4 * w - 1} has a box'}: {who} is {'right' if yes else 'wrong'}. {val} is in box {box}.", "Check the smallest and the largest possible answers.")
+def j_U9L1_cont():
+    who = rng.choice(NAMES)
+    if rng.random() < 0.5:
+        a = rng.randint(10, 14); b = a + rng.randint(5, 9)
+        q = f"A coach records 100 m times to the nearest second, such as {a} s and {a + 1} s. {who} says this makes the times discrete data. Is {who} right? How many different recorded times are there from {a} s to {b} s, counting both?"
+        return J("j-U9L1-cont", 1, q, False, "Times", b - a + 1, f"Time is measured, so it is continuous: rounding doesn't change that. {who} is wrong. {b} − {a} + 1 = {b - a + 1}.", "Is time counted or measured?")
+    a = rng.randint(0, 2); b = a + rng.randint(5, 9)
+    q = f"A team records the goals it scores in each match. {who} says this is discrete data. Is {who} right? How many different numbers of goals are there from {a} to {b}, counting both?"
+    return J("j-U9L1-cont", 1, q, True, "Values", b - a + 1, f"Goals are counted, so the data is discrete. {who} is right. {b} − {a} + 1 = {b - a + 1}.", "Is it counted or measured?")
+def x_U9_survey():
+    n = rng.choice([40, 60, 80, 120]); pc = rng.choice([10, 25, 20]); f = rng.choice([(1, 4), (2, 5), (3, 8), (1, 2)])
+    if (n * f[0]) % f[1] or (n * pc) % 100: return None
+    a = n * pc // 100; b = n * f[0] // f[1]; c = n - a - b
+    if c <= 0: return None
+    q = f"{n} people answer 'How many pets do you have?'. {pc}% have no pets and {f[0]}/{f[1]} have one pet. How many people have two or more pets?"
+    return STP("xt-U9-survey", 1, q, [("No pets", a, "the number with no pets"), ("One pet", b, "the number with one pet")], ("Two or more", c), f"{n}-s[0]-s[1]",
+        "Find each group as a number of people first.", f"{pc}% of {n} = {a}. {f[0]}/{f[1]} of {n} = {b}. {n} − {a} − {b} = {c}.", ao="P", xt=1, needs=["U9-L1"])
+STEPS2.update({"U9-L1": [(e_U9L1_values, "easy"), (e_U9L1_whichbox, "easy"), (e_U9L1_missing, "easy"), (m_U9L1_lead, "medium"), (s_U9L1_money, "medium"), (s_U9L1_boxwidth, "medium"), (s_U9L1_shoes, "hard")]})
+GENS2.update({"U9-L1": [(j_U9L1_boxes, "medium"), (j_U9L1_time, "medium"), (j_U9L1_cont, "hard")]})
+
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():
     m = rng.randint(2, 9); c = rng.randint(-5, 9); x = dec(1.1, 9.9); up = rng.random() < 0.5; xb = round(x + 0.05 if up else x - 0.05, 2); y = round(m * xb + c, 3); nm = "upper" if up else "lower"
@@ -1404,7 +1493,7 @@ def x_tri_bounds():  # non-calculator: only the base is rounded; the height is e
     return STP("xt-tri-bounds", 2, f"A triangle has a base of {base} cm, to the nearest cm, and a height of exactly {h} cm. What is the {nm} bound of its area?",
         [(f"{nm.capitalize()} bound of the base (cm)", bb, "bound of the base")], (f"{nm.capitalize()} bound of the area (cm²)", area), f"s[0]*{h}/2",
         f"Only the base was rounded: use its {nm} bound in base × height ÷ 2.", f"{f(bb)} × {h} ÷ 2 = {f(area)} cm².", wd=0, ao="P", xt=1, needs=["U5-L2", "U5-L8"])
-CROSS = [x_graph_bounds, x_graph_est, x_gradient_est, x_patio, x_lawn, x_tri_bounds, x_ratio_est, x_line_est, x_paint_area]
+CROSS = [x_graph_bounds, x_graph_est, x_gradient_est, x_patio, x_lawn, x_tri_bounds, x_ratio_est, x_line_est, x_paint_area, x_U9_survey]
 
 # ---------------- "give an example" reasoning: many right answers, each checked against the rule ----------------
 def EX(slot, lo, q, lab, ins, outs, eg, h, whole=0, dp=None):
