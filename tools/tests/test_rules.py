@@ -347,6 +347,15 @@ o("U9-L1", "m", "1-yellow-0", "drop", why=CHO); o("U9-L1", "m", "1-yellow-1", "d
 o("U9-L1", "h", "0-red-0", "dep", d=1, why="the count of amounts shows why it is discrete"); o("U9-L1", "h", "0-red-1", "drop", why=CHO); o("U9-L1", "h", "0-red-2", "drop", why=CHO)
 o("U9-L1", "h", "1-red-0", "drop", why=YN); o("U9-L1", "h", "1-red-1", "drop", why=CHO); o("U9-L1", "h", "1-red-2", "drop", why=CHO)
 
+# U9-L2 Data collection
+o("U9-L2", "*", "x-", "drop", why=DUP)
+o("U9-L2", "e", "0-green-0", "one", 1); o("U9-L2", "e", "0-green-1", "drop", why="the same skill as 0-green-0"); o("U9-L2", "e", "0-green-2", "one", 1)
+o("U9-L2", "e", "1-green-0", "drop", why=CHO); o("U9-L2", "e", "1-green-1", "one", 1); o("U9-L2", "e", "1-green-2", "one", 1)
+o("U9-L2", "m", "0-yellow-0", "each"); o("U9-L2", "m", "0-yellow-1", "one", 1); o("U9-L2", "m", "0-yellow-2", "one", 2, why="work out blue and green, then add")
+o("U9-L2", "m", "1-yellow-0", "one", 1); o("U9-L2", "m", "1-yellow-1", "drop", why="the same skill as 1-green-2"); o("U9-L2", "m", "1-yellow-2", "drop", why="the same skill as 1-green-1")
+o("U9-L2", "h", "0-red-0", "one", 2, why="the missing frequency, then a percentage"); o("U9-L2", "h", "0-red-1", "drop", why="the same skill as 0-green-0"); o("U9-L2", "h", "0-red-2", "one", 2, why="share what's left in a ratio")
+o("U9-L2", "h", "1-red-0", "drop", why="replaced by the stepped grouped percentage question"); o("U9-L2", "h", "1-red-1", "drop", why=YN); o("U9-L2", "h", "1-red-2", "drop", why="the same skill as 1-green-1")
+
 def ruling(lid, lv, s):
     for r in OVR + R:
         if r[0] == lid and r[1] in ("*", lv[0]) and s.startswith(r[2]): return r
@@ -1455,6 +1464,33 @@ def x_U9_survey():
         "Find each group as a number of people first.", f"{pc}% of {n} = {a}. {f[0]}/{f[1]} of {n} = {b}. {n} − {a} − {b} = {c}.", ao="P", xt=1, needs=["U9-L1"])
 STEPS2.update({"U9-L1": [(e_U9L1_values, "easy"), (e_U9L1_whichbox, "easy"), (e_U9L1_missing, "easy"), (m_U9L1_lead, "medium"), (s_U9L1_money, "medium"), (s_U9L1_boxwidth, "medium"), (s_U9L1_shoes, "hard")]})
 GENS2.update({"U9-L1": [(j_U9L1_boxes, "medium"), (j_U9L1_time, "medium"), (j_U9L1_cont, "hard")]})
+
+# ---- Unit 9 Lesson 2 ----
+def s_U9L2_missing():
+    T = rng.choice([30, 40, 50]); a = rng.randint(7, 16); b = rng.randint(6, 14); c = T - a - b
+    if c < 3: return None
+    g = lambda n: f"{n // 5} gate{'s' if n // 5 != 1 else ''} and {n % 5} single mark{'s' if n % 5 != 1 else ''}"
+    q = f"{T} people were asked about their pets. The tally for cat has {g(a)}. The tally for dog has {g(b)}. Everyone else chose fish. How many chose fish?"
+    return STP("st-U9L2-missing", 1, q, [("Cat", a, "the frequency for cat"), ("Dog", b, "the frequency for dog")], ("Fish", c), f"{T}-s[0]-s[1]",
+        "Each gate is 5. Then subtract both from the total.", f"Cat {a}, dog {b}. {T} − {a} − {b} = {c}.")
+def s_U9L2_grouppct():
+    while True:
+        F = [rng.randint(2, 8), rng.randint(4, 12), rng.randint(2, 10), rng.randint(1, 6)]; T = sum(F)
+        if (sum(F[2:]) * 100) % T == 0: break
+    q = f"Times: 0–9 minutes {F[0]}, 10–19 minutes {F[1]}, 20–29 minutes {F[2]}, 30–39 minutes {F[3]}. What percentage took 20 minutes or more?"
+    return STP("st-U9L2-grouppct", 2, q, [("Total people", T, "the total"), ("20 minutes or more", sum(F[2:]), "how many took 20 minutes or more")], ("Percentage", sum(F[2:]) * 100 // T), "s[1]/s[0]*100",
+        "Add all the groups for the total, then the groups from 20 up.", f"Total {T}. {F[2]} + {F[3]} = {sum(F[2:])}. {sum(F[2:])} ÷ {T} × 100 = {sum(F[2:]) * 100 // T}%.", ao="F")
+def j_U9L2_groups():
+    who = rng.choice(NAMES); yes = rng.random() < 0.45; w = 10
+    vals = rng.sample(range(1, 40), 7)
+    if yes: groups = "0–9, 10–19, 20–29 and 30–39"; lo = rng.choice([10, 20]); v = sum(1 for x in vals if lo <= x <= lo + 9); extra = f"How many of these values go in {lo}–{lo + 9}: {', '.join(map(str, vals))}?"
+    else:
+        vals[:2] = rng.sample([10, 20, 30], 2); rng.shuffle(vals); groups = "0–10, 10–20, 20–30 and 30–40"; v = sum(1 for x in vals if x in (10, 20, 30)); extra = f"How many of these values would go in two groups: {', '.join(map(str, vals))}?"
+    q = f"{who} sorts some scores into the groups {groups}, and says every value goes in exactly one group. Is {who} right? {extra}"
+    if v == 0 or v in nums_in(q): return None
+    return J("j-U9L2-groups", 2, q, yes, "Values", v, f"{'The groups have no gaps or overlaps' if yes else 'The groups overlap at 10, 20 and 30'}, so {who} is {'right' if yes else 'wrong'}. Answer: {v}.", "Check the numbers where two groups meet.")
+STEPS2.update({"U9-L2": [(s_U9L2_missing, "medium"), (s_U9L2_grouppct, "hard")]})
+GENS2.update({"U9-L2": [(j_U9L2_groups, "medium")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():

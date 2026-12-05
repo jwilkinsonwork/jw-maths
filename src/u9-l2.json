@@ -1,0 +1,1347 @@
+{
+ "id": "U9-L2",
+ "unit": "Year 8 · Univariate data",
+ "title": "Data collection",
+ "objectives": [
+  {
+   "n": "1",
+   "short": "Tally charts",
+   "head": "Read tally charts",
+   "text": "I can read frequencies from a tally chart and use them to find totals and missing values.",
+   "pos": "Be able to read data from tally charts; be able to calculate totals from tally charts",
+   "cycle": "Part 1"
+  },
+  {
+   "n": "2",
+   "short": "Grouped data",
+   "head": "Group data",
+   "text": "I can sort data into sensible groups with no gaps or overlaps, and read a grouped tally chart.",
+   "pos": "Be able to group data usefully; be able to interpret grouped data in a tally chart",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: read tally charts"
+  ],
+  [
+   "24–39",
+   "Part 2: group data (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Exit ticket B slips. Optional: a quick class survey (e.g. minutes spent getting to school) to tally live.",
+ "prereq": [
+  {
+   "title": "Counting in fives",
+   "remind": "Count each gate as 5.",
+   "eg": "5, 10, 15, then + 2 = 17"
+  },
+  {
+   "title": "Adding a list",
+   "remind": "Pair up numbers that make 10 or 20.",
+   "eg": "7 + 12 + 3 + 8 = 30"
+  },
+  {
+   "title": "Number ranges",
+   "remind": "10–19 includes 10 and 19.",
+   "eg": "15 is in 10–19"
+  }
+ ],
+ "explore": {
+  "title": "the tally builder",
+  "intro": "Here are 30 test scores. Choose the group width and watch the tally chart rebuild. Press New data for another class.",
+  "prompts": [
+   "Width 1: what goes wrong?",
+   "Width 5 or width 10: which shows the pattern better?",
+   "Does the total change when you change the width? Why not?",
+   "What do you lose when you group the data?"
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Tally chart",
+   "meaning": "A table where each item is recorded with a mark; every fifth mark crosses the previous four.",
+   "eg": "|||| | means 6",
+   "match": "Marks in groups of five.",
+   "tr": {
+    "ar": "جدول العلامات",
+    "bn": "ট্যালি চার্ট",
+    "zh": "计数表",
+    "fr": "Tableau de pointage",
+    "pl": "Tabela zliczeń",
+    "pt": "Tabela de contagem",
+    "ro": "Tabel de bifare",
+    "es": "Tabla de conteo",
+    "tr": "Çetele tablosu",
+    "uk": "Таблиця підрахунку",
+    "ur": "ٹیلی چارٹ"
+   }
+  },
+  {
+   "word": "Frequency",
+   "meaning": "How many times something happens or appears in the data.",
+   "eg": "8 students chose blue: frequency 8",
+   "match": "How many times it happens.",
+   "tr": {
+    "ar": "التكرار",
+    "bn": "পরিসংখ্যা",
+    "zh": "频数",
+    "fr": "Effectif",
+    "pl": "Liczebność",
+    "pt": "Frequência",
+    "ro": "Frecvență",
+    "es": "Frecuencia",
+    "tr": "Frekans",
+    "uk": "Частота",
+    "ur": "تعدد"
+   }
+  },
+  {
+   "word": "Grouped data",
+   "meaning": "Data sorted into groups (classes) instead of listing every value.",
+   "eg": "heights 140–149 cm, 150–159 cm",
+   "match": "Values sorted into classes.",
+   "tr": {
+    "ar": "بيانات مجمعة",
+    "bn": "শ্রেণিবদ্ধ উপাত্ত",
+    "zh": "分组数据",
+    "fr": "Données groupées",
+    "pl": "Dane pogrupowane",
+    "pt": "Dados agrupados",
+    "ro": "Date grupate",
+    "es": "Datos agrupados",
+    "tr": "Gruplanmış veri",
+    "uk": "Згруповані дані",
+    "ur": "گروہ بند اعداد"
+   }
+  },
+  {
+   "word": "Class interval",
+   "meaning": "One group in grouped data: the range of values it covers. The groups must not overlap.",
+   "eg": "10–19, 20–29, 30–39",
+   "match": "One group of values.",
+   "tr": {
+    "ar": "فئة",
+    "bn": "শ্রেণি ব্যবধান",
+    "zh": "组距",
+    "fr": "Classe",
+    "pl": "Przedział klasowy",
+    "pt": "Classe",
+    "ro": "Interval de clasă",
+    "es": "Intervalo de clase",
+    "tr": "Sınıf aralığı",
+    "uk": "Інтервал",
+    "ur": "جماعتی وقفہ"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · U9 L1 Types of data",
+   "q": "Is 'length of a pencil' discrete or continuous?",
+   "a": "Continuous"
+  },
+  {
+   "tag": "LAST WEEK · U8 L10 Generalising proportion",
+   "q": "y = 3.5x. Find y when x = 4.",
+   "a": "14"
+  },
+  {
+   "tag": "LAST MONTH · U7 L6 Distance-time graphs",
+   "q": "A distance-time graph is a straight line from (0, 0) to (2, 10), with time in hours and distance in km. What is the speed in km/h?",
+   "a": "5"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U9 L6 Quadrilaterals in circles",
+   "q": "A rectangle is drawn with all four corners on a circle of radius 5 cm. Its diagonals are diameters. How long is each diagonal?",
+   "a": "10 cm"
+  }
+ ],
+ "work": {
+  "dn1": true,
+  "dn2": true
+ },
+ "cycles": [
+  {
+   "short": "Tally charts",
+   "title": "Read tally charts",
+   "los": "Objective 1",
+   "sectionAnim": "tally",
+   "concept": {
+    "title": "Count in fives",
+    "points": [
+     "A tally records each answer with one mark. Every fifth mark crosses the four before it: a gate of 5.",
+     "The frequency is how many marks there are: count the gates in fives, then add the single marks.",
+     "Add the frequencies to find the total number of answers."
+    ],
+    "key": "Gates are 5. Frequencies add up to the total.",
+    "graph": {
+     "tally": {
+      "heads": [
+       "Colour",
+       "Tally",
+       "Frequency"
+      ],
+      "rows": [
+       [
+        "Red",
+        7,
+        7
+       ],
+       [
+        "Blue",
+        12,
+        12
+       ],
+       [
+        "Green",
+        4,
+        4
+       ]
+      ]
+     }
+    },
+    "notes": "Ask: why do we cross every fifth mark instead of just drawing 12 lines?"
+   },
+   "pairs": [
+    {
+     "change": "different pets.",
+     "method": {
+      "title": "Read a frequency",
+      "steps": [
+       [
+        "Count the gates.",
+        "1 gate = 5"
+       ],
+       [
+        "Add the single marks.",
+        "5 + 2"
+       ],
+       [
+        "Frequency.",
+        "7"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Find the frequency for each colour.",
+      "steps": [
+       "Red: 5 + 2 = 7",
+       "Blue: 10 + 2 = 12",
+       "Green: 4"
+      ],
+      "graph": {
+       "tally": {
+        "heads": [
+         "Colour",
+         "Tally",
+         "Frequency"
+        ],
+        "rows": [
+         [
+          "Red",
+          7,
+          "?"
+         ],
+         [
+          "Blue",
+          12,
+          "?"
+         ],
+         [
+          "Green",
+          4,
+          "?"
+         ]
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "Find the frequency for each pet.",
+      "steps": [
+       "Cat: 10 + 3 = 13",
+       "Dog: 5 + 4 = 9",
+       "Fish: 5 + 1 = 6"
+      ],
+      "graph": {
+       "tally": {
+        "heads": [
+         "Pet",
+         "Tally",
+         "Frequency"
+        ],
+        "rows": [
+         [
+          "Cat",
+          13,
+          "?"
+         ],
+         [
+          "Dog",
+          9,
+          "?"
+         ],
+         [
+          "Fish",
+          6,
+          "?"
+         ]
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "pets.",
+     "method": {
+      "title": "Find the total",
+      "steps": [
+       [
+        "Read every frequency.",
+        "7, 12, 4"
+       ],
+       [
+        "Add them.",
+        "7 + 12 + 4"
+       ],
+       [
+        "Total.",
+        "23 people"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "How many people were asked altogether?",
+      "steps": [
+       "7, 12, 4",
+       "7 + 12 + 4",
+       "23"
+      ],
+      "graph": {
+       "tally": {
+        "heads": [
+         "Colour",
+         "Tally",
+         "Frequency"
+        ],
+        "rows": [
+         [
+          "Red",
+          7,
+          7
+         ],
+         [
+          "Blue",
+          12,
+          12
+         ],
+         [
+          "Green",
+          4,
+          4
+         ]
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "How many people were asked altogether?",
+      "steps": [
+       "13, 9, 6",
+       "13 + 9 + 6",
+       "28"
+      ],
+      "graph": {
+       "tally": {
+        "heads": [
+         "Pet",
+         "Tally",
+         "Frequency"
+        ],
+        "rows": [
+         [
+          "Cat",
+          13,
+          13
+         ],
+         [
+          "Dog",
+          9,
+          9
+         ],
+         [
+          "Fish",
+          6,
+          6
+         ]
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "a total of 40.",
+     "method": {
+      "title": "Find a missing frequency",
+      "steps": [
+       [
+        "Add the frequencies you know.",
+        "7 + 4 = 11"
+       ],
+       [
+        "Take them from the total.",
+        "30 − 11"
+       ],
+       [
+        "Missing frequency.",
+        "19"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "30 people were asked. Find the frequency for blue.",
+      "steps": [
+       "7 + 4 = 11",
+       "30 − 11",
+       "19"
+      ],
+      "graph": {
+       "tally": {
+        "heads": [
+         "Colour",
+         "Tally",
+         "Frequency"
+        ],
+        "rows": [
+         [
+          "Red",
+          7,
+          7
+         ],
+         [
+          "Blue",
+          "?",
+          "?"
+         ],
+         [
+          "Green",
+          4,
+          4
+         ]
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "40 people were asked. Find the frequency for dog.",
+      "steps": [
+       "13 + 6 = 19",
+       "40 − 19",
+       "21"
+      ],
+      "graph": {
+       "tally": {
+        "heads": [
+         "Pet",
+         "Tally",
+         "Frequency"
+        ],
+        "rows": [
+         [
+          "Cat",
+          13,
+          13
+         ],
+         [
+          "Dog",
+          "?",
+          "?"
+         ],
+         [
+          "Fish",
+          6,
+          6
+         ]
+        ]
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "In a tally chart, every fifth mark makes a {gate}, worth 5. The number of marks is the {frequency}. Adding all the frequencies gives the {total}. If you know the total, you can find a {missing} frequency by subtracting.",
+    "extra": [
+     "mean",
+     "average",
+     "range"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "A tally has 3 gates and 4 single marks. What is the frequency?",
+     "opts": [
+      "19",
+      "16",
+      "7",
+      "34"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 15 + 4",
+      "Counted each gate as 4",
+      "Counted gates as 1",
+      "Counted 3 gates as 30"
+     ],
+     "notes": "B: forgetting the diagonal mark."
+    },
+    {
+     "q": "The frequencies are 6, 9, 3 and 7. How many people were asked?",
+     "opts": [
+      "25",
+      "9",
+      "4",
+      "22"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ add them",
+      "That's the biggest",
+      "That's how many options",
+      "Left one out"
+     ],
+     "notes": "C: counting the rows, not the people."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Leo",
+     "task": "Find the frequency of this tally: two gates and one single mark.",
+     "lines": [
+      "each gate has 4 lines",
+      "2 gates and 1 mark",
+      "4 + 4 + 1 = 9"
+     ],
+     "wrong": 0,
+     "why": "Each gate is 5 marks: four upright lines and the diagonal across them. Leo didn't count the diagonal.",
+     "fix": [
+      "each gate has 5 marks (4 and the diagonal)",
+      "2 gates and 1 mark",
+      "5 + 5 + 1 = 11"
+     ],
+     "notes": "Ask: why is the fifth mark drawn across the others?"
+    }
+   ],
+   "activity": {
+    "title": "Read tally charts",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "A tally has 1 gate and 3 single marks. What is the frequency?",
+       "a": "8"
+      },
+      {
+       "q": "Red has a frequency of 13. How many gates and how many single marks are in its tally?",
+       "a": "2; 3"
+      },
+      {
+       "q": "Look at the tally chart. How many people were asked altogether?",
+       "a": "23"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "A tally chart shows cat 9, dog 14, fish 3 and other 6. How many people were asked? Which pet is most common?",
+       "a": "32; dog"
+      },
+      {
+       "q": "40 people were asked. Three of the frequencies are 11, 9 and 13. What is the fourth frequency?",
+       "a": "7"
+      },
+      {
+       "q": "Red has a frequency of 8. Blue has 5 more than red. Green has twice as many as red. What is the total for red, blue and green?",
+       "a": "37"
+      }
+     ],
+     "red": [
+      {
+       "q": "50 people were asked. Football 18, rugby 7, swimming 12, and the rest chose tennis. What percentage chose tennis?",
+       "a": "26%"
+      },
+      {
+       "q": "Ella's tally for blue has 4 gates and 2 single marks. She writes the frequency as 42. What should she write?",
+       "a": "22"
+      },
+      {
+       "q": "In a class of 30, 6 come by bus and 3 cycle. Twice as many walk as come by car. How many walk?",
+       "a": "14"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "tally": {
+      "heads": [
+       "Colour",
+       "Tally",
+       "Frequency"
+      ],
+      "rows": [
+       [
+        "Red",
+        7,
+        7
+       ],
+       [
+        "Blue",
+        12,
+        12
+       ],
+       [
+        "Green",
+        4,
+        4
+       ]
+      ]
+     }
+    }
+   },
+   "hinge": {
+    "q": "20 people were asked: red 8, blue ?, green 5. What is the frequency for blue?",
+    "opts": [
+     "7",
+     "13",
+     "12",
+     "33"
+    ],
+    "ans": "A",
+    "fs": "28",
+    "why": [
+     "✓ 20 − 13",
+     "Added",
+     "Took only 8 off",
+     "Added everything"
+    ],
+    "notes": "D: adding the total too."
+   }
+  },
+  {
+   "short": "Grouped data",
+   "title": "Group data",
+   "los": "Objective 2",
+   "sectionAnim": "grouped",
+   "concept": {
+    "title": "Group it when there are lots of values",
+    "points": [
+     "With many different values, a tally of each value is long and hard to read.",
+     "Group the values into class intervals of equal width, like 0–9, 10–19, 20–29, with no gaps and no overlaps.",
+     "A grouped tally chart shows how many values are in each group, but not the exact values."
+    ],
+    "key": "Equal groups, no gaps, no overlaps.",
+    "graph": {
+     "tally": {
+      "heads": [
+       "Score",
+       "Tally",
+       "Frequency"
+      ],
+      "rows": [
+       [
+        "0–9",
+        3,
+        3
+       ],
+       [
+        "10–19",
+        8,
+        8
+       ],
+       [
+        "20–29",
+        6,
+        6
+       ],
+       [
+        "30–39",
+        2,
+        2
+       ]
+      ]
+     }
+    },
+    "notes": "Ask: from the chart, how many people scored exactly 15?"
+   },
+   "pairs": [
+    {
+     "change": "groups of five.",
+     "method": {
+      "title": "Sort values into groups",
+      "steps": [
+       [
+        "Go through the values in order.",
+        "12, 25, 7, 18 …"
+       ],
+       [
+        "Tally each one in its group.",
+        "12 → 10–19"
+       ],
+       [
+        "Count the group.",
+        "10–19: 3"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Scores: 12, 25, 7, 18, 31, 22, 15, 9. Tally them into 0–9, 10–19, 20–29 and 30–39. How many are in 10–19?",
+      "steps": [
+       "12, 18, 15",
+       "tally",
+       "3"
+      ],
+      "graph": {
+       "tally": {
+        "heads": [
+         "Score",
+         "Tally",
+         "Frequency"
+        ],
+        "rows": [
+         [
+          "0–9",
+          "?",
+          "?"
+         ],
+         [
+          "10–19",
+          "?",
+          "?"
+         ],
+         [
+          "20–29",
+          "?",
+          "?"
+         ],
+         [
+          "30–39",
+          "?",
+          "?"
+         ]
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "Ages: 3, 11, 6, 14, 8, 2, 13, 9, 7. Tally them into 0–4, 5–9 and 10–14. How many are in 5–9?",
+      "steps": [
+       "6, 8, 9, 7",
+       "tally",
+       "4"
+      ],
+      "graph": {
+       "tally": {
+        "heads": [
+         "Age",
+         "Tally",
+         "Frequency"
+        ],
+        "rows": [
+         [
+          "0–4",
+          "?",
+          "?"
+         ],
+         [
+          "5–9",
+          "?",
+          "?"
+         ],
+         [
+          "10–14",
+          "?",
+          "?"
+         ]
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "less than 20.",
+     "method": {
+      "title": "Read a grouped tally chart",
+      "steps": [
+       [
+        "Which groups match?",
+        "20–29, 30–39"
+       ],
+       [
+        "Add their frequencies.",
+        "6 + 2"
+       ],
+       [
+        "Answer.",
+        "8 scored 20 or more"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "How many people scored 20 or more?",
+      "steps": [
+       "20–29 and 30–39",
+       "6 + 2",
+       "8"
+      ],
+      "graph": {
+       "tally": {
+        "heads": [
+         "Score",
+         "Tally",
+         "Frequency"
+        ],
+        "rows": [
+         [
+          "0–9",
+          3,
+          3
+         ],
+         [
+          "10–19",
+          8,
+          8
+         ],
+         [
+          "20–29",
+          6,
+          6
+         ],
+         [
+          "30–39",
+          2,
+          2
+         ]
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "How many people took less than 20 minutes?",
+      "steps": [
+       "0–9 and 10–19",
+       "4 + 11",
+       "15"
+      ],
+      "graph": {
+       "tally": {
+        "heads": [
+         "Time (minutes)",
+         "Tally",
+         "Frequency"
+        ],
+        "rows": [
+         [
+          "0–9",
+          4,
+          4
+         ],
+         [
+          "10–19",
+          11,
+          11
+         ],
+         [
+          "20–29",
+          7,
+          7
+         ],
+         [
+          "30–39",
+          3,
+          3
+         ]
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "heights.",
+     "method": {
+      "title": "Choose the groups",
+      "steps": [
+       [
+        "Smallest and largest value.",
+        "3 and 47"
+       ],
+       [
+        "Choose an equal width.",
+        "10: 0–9, 10–19, …"
+       ],
+       [
+        "Count the groups.",
+        "0–9 up to 40–49: 5 groups"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Scores go from 3 to 47. Use groups of width 10, starting at 0. How many groups do you need?",
+      "steps": [
+       "3 to 47",
+       "0–9, 10–19, …",
+       "5 groups"
+      ],
+      "graph": {
+       "tbl": {
+        "heads": [
+         "Smallest",
+         "Largest",
+         "Width",
+         "Groups"
+        ],
+        "rows": [
+         [
+          3,
+          47,
+          10,
+          "?"
+         ]
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "Heights go from 131 cm to 168 cm. Use groups of width 5, starting at 130. How many groups do you need?",
+      "steps": [
+       "131 to 168",
+       "130–134, 135–139, …",
+       "8 groups"
+      ],
+      "graph": {
+       "tbl": {
+        "heads": [
+         "Smallest",
+         "Largest",
+         "Width",
+         "Groups"
+        ],
+        "rows": [
+         [
+          131,
+          168,
+          5,
+          "?"
+         ]
+        ]
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "Grouped data is sorted into {class} intervals. The groups should be equal in width, with no gaps and no {overlaps}. A grouped tally chart shows how many values are in each group, but not the {exact} values. Groups like 0–10 and 10–20 are bad because 10 is in {two} groups.",
+    "extra": [
+     "one",
+     "mean",
+     "tally"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "Which grouping is best for test scores from 0 to 49?",
+     "opts": [
+      "0–9, 10–19, 20–29, 30–39, 40–49",
+      "0–10, 10–20, 20–30, 30–40, 40–50",
+      "0–20, 21–30, 31–49",
+      "0–9, 10–19, 20–29"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ equal, no gaps or overlaps",
+      "Overlaps at 10, 20 …",
+      "Unequal widths",
+      "Misses 30 to 49"
+     ],
+     "notes": "B: the most common mistake."
+    },
+    {
+     "q": "In a grouped tally chart, 10–19 has a frequency of 6. What does that tell you?",
+     "opts": [
+      "6 values are from 10 to 19",
+      "6 values are exactly 10",
+      "The values add up to 6",
+      "6 values are exactly 19"
+     ],
+     "ans": "A",
+     "why": [
+      "✓",
+      "We don't know exact values",
+      "Frequency counts values",
+      "We don't know exact values"
+     ],
+     "notes": "Grouping hides the exact values."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Mia",
+     "task": "Mia groups test scores from 0 to 29.",
+     "lines": [
+      "groups: 0–10, 10–20, 20–30",
+      "10 goes in 0–10 and 10–20",
+      "so 10 is counted twice"
+     ],
+     "wrong": 0,
+     "why": "Mia's groups overlap: 10 and 20 each belong to two groups, so some scores get counted twice. Groups must not overlap.",
+     "fix": [
+      "groups: 0–9, 10–19, 20–29",
+      "10 goes in 10–19 only",
+      "every value is counted once"
+     ],
+     "notes": "Ask: which group does 20 go in?"
+    }
+   ],
+   "activity": {
+    "title": "Group data",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Which group does 17 go in: 0–9, 10–19 or 20–29?",
+       "a": "10–19"
+      },
+      {
+       "q": "The groups are 0–9, 10–19, 20–29 and so on. How many groups do you need to go up to 59?",
+       "a": "6"
+      },
+      {
+       "q": "Look at the grouped tally chart. How many people took 20 minutes or more?",
+       "a": "10"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "Scores: 12, 25, 7, 18, 31, 22, 15, 9. How many go in the group 10–19?",
+       "a": "3"
+      },
+      {
+       "q": "Times: 0–9 minutes 4, 10–19 minutes 11, 20–29 minutes 7, 30–39 minutes 3. How many took less than 20 minutes?",
+       "a": "15"
+      },
+      {
+       "q": "Data goes from 3 to 47. Groups of width 10 start at 0. How many groups do you need?",
+       "a": "5"
+      }
+     ],
+     "red": [
+      {
+       "q": "Times: 0–9 minutes 4, 10–19 minutes 11, 20–29 minutes 7, 30–39 minutes 3. What percentage took 20 minutes or more?",
+       "a": "40%"
+      },
+      {
+       "q": "In the group 10–19 the frequency is 11. Can you tell how many took exactly 15 minutes? What is the most that could have?",
+       "a": "No; 11"
+      },
+      {
+       "q": "Heights go from 131 cm to 168 cm. Groups of width 5 start at 130. How many groups do you need?",
+       "a": "8"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "tally": {
+      "heads": [
+       "Time (minutes)",
+       "Tally",
+       "Frequency"
+      ],
+      "rows": [
+       [
+        "0–9",
+        4,
+        4
+       ],
+       [
+        "10–19",
+        11,
+        11
+       ],
+       [
+        "20–29",
+        7,
+        7
+       ],
+       [
+        "30–39",
+        3,
+        3
+       ]
+      ]
+     }
+    }
+   },
+   "problem": {
+    "title": "Sports day",
+    "context": "Here are 20 times, in seconds, for the 400 metres on sports day: 72, 85, 91, 68, 77, 83, 95, 70, 88, 79, 66, 81, 74, 93, 86, 78, 69, 84, 90, 75.",
+    "question": "(a) Group the times into 60–69, 70–79, 80–89 and 90–99. Which group has the most? (b) How many ran faster than 80 seconds?",
+    "think": [
+     "Go through the list once, tallying as you go.",
+     "Check: do your frequencies add to 20?",
+     "Faster means a smaller time."
+    ],
+    "graph": {
+     "tally": {
+      "heads": [
+       "Time (s)",
+       "Tally",
+       "Frequency"
+      ],
+      "rows": [
+       [
+        "60–69",
+        "?",
+        "?"
+       ],
+       [
+        "70–79",
+        "?",
+        "?"
+       ],
+       [
+        "80–89",
+        "?",
+        "?"
+       ],
+       [
+        "90–99",
+        "?",
+        "?"
+       ]
+      ]
+     }
+    },
+    "answer": [
+     "(a) 60–69: 3, 70–79: 7, 80–89: 6, 90–99: 4. The most is 70–79.",
+     "(b) 3 + 7 = 10 ran faster than 80 seconds."
+    ],
+    "notes": "Ask: who ran the fastest? Can you tell from the grouped chart alone?"
+   },
+   "hinge": {
+    "q": "Groups: 20–29 has 5, 30–39 has 8, 40–49 has 2. How many values are 30 or more?",
+    "opts": [
+     "10",
+     "8",
+     "13",
+     "15"
+    ],
+    "ans": "A",
+    "fs": "28",
+    "why": [
+     "✓ 8 + 2",
+     "Only 30–39",
+     "Included 20–29",
+     "All of them"
+    ],
+    "notes": "C: adding the wrong groups."
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO1",
+    "Table 1: what is the frequency for 15–29 minutes?",
+    "9"
+   ],
+   [
+    "LO1",
+    "Table 1: how many people were asked?",
+    "30"
+   ],
+   [
+    "LO2",
+    "Table 1: how many did 30 minutes or more?",
+    "15"
+   ],
+   [
+    "LO2",
+    "Which group in Table 1 does 29 minutes go in?",
+    "15–29"
+   ],
+   [
+    "LO1",
+    "Draw the tally for a frequency of 8.",
+    "One gate and 3 marks"
+   ]
+  ],
+  "silver": [
+   [
+    "LO2",
+    "Table 1: how many did less than 15 minutes?",
+    "6"
+   ],
+   [
+    "LO2",
+    "Table 1: what fraction did 45–59 minutes?",
+    "³⁄₃₀ = ¹⁄₁₀"
+   ],
+   [
+    "LO1",
+    "Frequencies are 4, 7, ? and 5. The total is 25. Find the missing frequency.",
+    "9"
+   ],
+   [
+    "LO2",
+    "Write equal groups of width 2 for ages 11 to 18.",
+    "11–12, 13–14, 15–16, 17–18"
+   ],
+   [
+    "LO2",
+    "Table 1: can you tell how many did exactly 30 minutes? Explain.",
+    "No: the data is grouped"
+   ]
+  ],
+  "gold": [
+   [
+    "LO2",
+    "Table 1: what is the most people who could have done less than 20 minutes? The least?",
+    "15; 6"
+   ],
+   [
+    "LO2",
+    "Why are 0–15, 15–30, 30–45 bad groups?",
+    "15 and 30 are in two groups"
+   ],
+   [
+    "LO1",
+    "A tally has twice as many gates as single marks. The frequency is 22. How many gates?",
+    "4"
+   ],
+   [
+    "LO2",
+    "Table 1: what percentage did at least 30 minutes?",
+    "50%"
+   ],
+   [
+    "LO1",
+    "40 frequencies are in the ratio 1 : 2 : 5. What are they?",
+    "5, 10, 25"
+   ]
+  ]
+ },
+ "exitA": [
+  {
+   "q": "A tally chart shows red 9, blue 14 and green 7. How many people were asked?",
+   "a": "30"
+  },
+  {
+   "q": "Grouped data: 0–9 has 3, 10–19 has 8, 20–29 has 6. How many values are 10 or more?",
+   "a": "14"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "A tally chart shows the frequencies 5, 11 and 8. How many people were asked?",
+   "a": "24"
+  },
+  {
+   "q": "Grouped data: 0–4 has 6, 5–9 has 9, 10–14 has 2. How many values are less than 10?",
+   "a": "15"
+  }
+ ],
+ "plenary": {
+  "q": "When is it better to group data? What do you lose when you do?",
+  "follow": "Next lesson: grouped bar charts.",
+  "graph": {
+   "tally": {
+    "heads": [
+     "Score",
+     "Tally",
+     "Frequency"
+    ],
+    "rows": [
+     [
+      "0–9",
+      3,
+      3
+     ],
+     [
+      "10–19",
+      8,
+      8
+     ],
+     [
+      "20–29",
+      6,
+      6
+     ],
+     [
+      "30–39",
+      2,
+      2
+     ]
+    ]
+   }
+  },
+  "notes": "Lots of different values. You lose the exact values."
+ }
+}

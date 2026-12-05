@@ -5,36 +5,36 @@ U9-L1,easy,Look at the table. How many of the five types of data are continuous?
 U9-L1,easy,"What type of data does 'Which country were you born in?' give: qualitative, discrete or continuous?",Type,Not used,,a two- or three-option choice that can be guessed
 U9-L1,easy,"Is 'Don't you agree that school starts too early?' leading, ambiguous or restrictive?",Problem,Not used,,a two- or three-option choice that can be guessed
 U9-L1,easy,Look at the answer boxes. Which number is the smallest value in two boxes?,Value,One answer,1,
-U9-L1,easy,"What type of data is 'temperature'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
-U9-L1,easy,"What type of data is 'favourite colour'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
-U9-L1,easy,"What type of data is 'height'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
-U9-L1,easy,"What type of data is 'number of pets'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
-U9-L1,easy,"What type of data is 'eye colour'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
 U9-L1,easy,"What type of data is 'goals scored'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L1,easy,"What type of data is 'favourite colour'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L1,easy,"What type of data is 'eye colour'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L1,easy,"What type of data is 'number of pets'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L1,easy,"What type of data is 'height'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L1,easy,"What type of data is 'temperature'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
 U9-L1,medium,"Is 'mass of an apple' qualitative, discrete or continuous?",Type,Not used,,a two- or three-option choice that can be guessed
 U9-L1,medium,"Is 'number of texts sent' qualitative, discrete or continuous?",Type,Not used,,a two- or three-option choice that can be guessed
 U9-L1,medium,"A coach records each player's goals scored, sprint time and name. How many of these are quantitative? Which one is continuous?",Quantitative · Continuous,Each answer,2,
 U9-L1,medium,"What type of data does 'How tall are you?' give: qualitative, discrete or continuous?",Type,Not used,,a two- or three-option choice that can be guessed
 U9-L1,medium,"Is 'Do you eat healthily?' leading, ambiguous or restrictive?",Problem,Not used,,a two- or three-option choice that can be guessed
 U9-L1,medium,"The answer boxes for 'How many pets do you have?' are 2–4, 5–7 and 8–10. What is the smallest number of pets with no box?",Pets,Not used,,the same skill as the easy missing-box question
-U9-L1,medium,"What type of data is 'shoe size'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
-U9-L1,medium,"What type of data is 'month of birth'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
-U9-L1,medium,"What type of data is 'length of a leaf'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
 U9-L1,medium,"What type of data is 'type of pet'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
-U9-L1,medium,"What type of data is 'car make'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
-U9-L1,medium,"What type of data is 'favourite subject'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L1,medium,"What type of data is 'hair colour'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L1,medium,"What type of data is 'shoe size'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
 U9-L1,medium,"What type of data is 'pages in a book'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
-U9-L1,medium,"What type of data is 'number of texts sent'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
-U9-L1,medium,"What type of data is 'number of siblings'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
-U9-L1,medium,"What type of data is 'favourite food'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
-U9-L1,medium,"What type of data is 'money in a purse'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
 U9-L1,medium,"What type of data is 'time to run 100 metres'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L1,medium,"What type of data is 'cars in a car park'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L1,medium,"What type of data is 'number of texts sent'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L1,medium,"What type of data is 'volume of a drink'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L1,medium,"What type of data is 'car make'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L1,medium,"What type of data is 'favourite food'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
 U9-L1,medium,"What type of data is 'arm span'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
 U9-L1,medium,"What type of data is 'mass of an apple'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
-U9-L1,medium,"What type of data is 'cars in a car park'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
-U9-L1,medium,"What type of data is 'hair colour'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
 U9-L1,medium,"What type of data is 'time on homework'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
-U9-L1,medium,"What type of data is 'volume of a drink'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L1,medium,"What type of data is 'favourite subject'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L1,medium,"What type of data is 'month of birth'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L1,medium,"What type of data is 'number of siblings'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L1,medium,"What type of data is 'length of a leaf'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L1,medium,"What type of data is 'money in a purse'? Type 1 for qualitative, 2 for discrete, 3 for continuous.",answer,Not used,,a near copy of one of the lesson's own question types
 U9-L1,hard,"Is 'money in your pocket' discrete or continuous? How many different amounts are there from £4 to £5, counting both?",Type · Amounts,Is it right? + justify,2,the count of amounts shows why it is discrete
 U9-L1,hard,"Height is recorded to the nearest cm: 152 cm, 153 cm. Is height discrete or continuous?",Type,Not used,,a two- or three-option choice that can be guessed
 U9-L1,hard,"A class records favourite sport, number of goals scored and team name. Which one could you find the mean of?",Mean of,Not used,,a two- or three-option choice that can be guessed
@@ -51,4 +51,28 @@ U9-L1,medium,How many of these survey questions are leading? 'Don't you think ho
 U9-L1,medium,"Money is discrete: it goes up in whole pence. How many different amounts of money are there from £2.84 to £3.09, counting both?",Pence between them · Amounts,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
 U9-L1,medium,"Equal answer boxes start 0–3, 4–7 and carry on in the same way up to 23. Which box does 5 go in?",Values in each box · Box number,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
 U9-L1,hard,"A shop sells every shoe size from 4 to 10, including half sizes, and keeps 6 pairs of each size. How many pairs does it keep?",Number of sizes · Pairs,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
-Cross-topic,hard,40 people answer 'How many pets do you have?'. 25% have no pets and 3/8 have one pet. How many people have two or more pets?,No pets · One pet · Two or more,Stepped or plain,3,new cross-topic question; appears once the lessons U9-L1 are released
+U9-L2,easy,A tally has 2 gates and 4 single marks. What is the frequency?,Frequency,One answer,1,
+U9-L2,easy,Rabbit has a frequency of 15. How many gates and how many single marks are in its tally?,Gates · Single marks,Not used,,the same skill as 0-green-0
+U9-L2,easy,Look at the tally chart. How many people were asked altogether?,Total,One answer,1,
+U9-L2,easy,"Which group does 16 go in: 0–9, 10–19, 20–29?",Group,Not used,,a two- or three-option choice that can be guessed
+U9-L2,easy,"The groups are 0–4, 5–9, 10–14 and so on. How many groups do you need to go up to 24?",Groups,One answer,1,
+U9-L2,easy,Look at the grouped tally chart. How many people took 10 minutes or more?,People,One answer,1,
+U9-L2,easy,What is the frequency shown by this tally?,answer,Not used,,a near copy of one of the lesson's own question types
+U9-L2,medium,"A tally chart shows red 5, blue 14, green 11, yellow 13. How many people were asked? Which is most common?",Total · Most common,Each answer,2,
+U9-L2,medium,"60 people were asked. Three of the frequencies are 15, 6, 7. What is the fourth frequency?",Fourth,One answer,1,
+U9-L2,medium,"Red has a frequency of 9. Blue has 2 more than red. Green has twice as many as red. What is the total for red, blue and green?",Total,One answer,2,"work out blue and green, then add"
+U9-L2,medium,"Scores: 24, 34, 0, 32, 2, 33, 30, 0. How many go in the group 20–29?",Frequency,One answer,1,
+U9-L2,medium,"Times: 0–9 minutes 12, 10–19 minutes 8, 20–29 minutes 9, 30–39 minutes 7. How many took less than 20 minutes?",People,Not used,,the same skill as 1-green-2
+U9-L2,medium,Data goes from 7 to 37. Groups of width 10 start at 0. How many groups do you need?,Groups,Not used,,the same skill as 1-green-1
+U9-L2,medium,"40 people were asked. The frequencies are 5, 5, 6 and one more. What is the missing frequency?",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L2,hard,"20 people were asked. Football 6, rugby 4, swimming 6, and the rest chose tennis. What percentage chose tennis?",Tennis (%),One answer,2,"the missing frequency, then a percentage"
+U9-L2,hard,Sam's tally for blue has 4 gates and 1 single mark. Sam writes the frequency as 41. What should Sam write?,Frequency,Not used,,the same skill as 0-green-0
+U9-L2,hard,"In a class of 28, 6 come by bus and 4 cycle. Twice as many walk as come by car. How many walk?",Walk,One answer,2,share what's left in a ratio
+U9-L2,hard,"Times: 0–9 minutes 7, 10–19 minutes 10, 20–29 minutes 7, 30–39 minutes 1. What percentage took 20 minutes or more?",Percentage,Not used,,replaced by the stepped grouped percentage question
+U9-L2,hard,In the group 10–19 the frequency is 12. Can you tell how many took exactly 17 minutes? What is the most that could have?,Can you tell? · Most,Not used,,yes/no boxes on their own
+U9-L2,hard,Heights go from 142 cm to 184 cm. Groups of width 5 start at 140. How many groups do you need?,Groups,Not used,,the same skill as 1-green-1
+U9-L2,hard,"Grouped data: 0–9: 6, 10–19: 8, 20–29: 7, 30–39: 6. How many values are 30 or more?",answer,Not used,,a near copy of one of the lesson's own question types
+U9-L2,medium,"Mia sorts some scores into the groups 0–9, 10–19, 20–29 and 30–39, and says every value goes in exactly one group. Is Mia right? How many of these values go in 10–19: 28, 21, 18, 33, 38, 16, 26?",Is it right? (Yes/No) · Values,Is it right? + justify,2,new question; 12 of 30 have the answer Yes
+U9-L2,medium,30 people were asked about their pets. The tally for cat has 2 gates and 1 single mark. The tally for dog has 2 gates and 2 single marks. Everyone else chose fish. How many chose fish?,Cat · Dog · Fish,Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U9-L2,hard,"Times: 0–9 minutes 2, 10–19 minutes 6, 20–29 minutes 9, 30–39 minutes 3. What percentage took 20 minutes or more?",Total people · 20 minutes or more · Percentage,Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+Cross-topic,hard,120 people answer 'How many pets do you have?'. 25% have no pets and 1/4 have one pet. How many people have two or more pets?,No pets · One pet · Two or more,Stepped or plain,3,new cross-topic question; appears once the lessons U9-L1 are released
