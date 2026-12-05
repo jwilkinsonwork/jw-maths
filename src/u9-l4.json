@@ -1,0 +1,1219 @@
+{
+ "id": "U9-L4",
+ "unit": "Year 8 · Univariate data",
+ "title": "Comparing representations",
+ "objectives": [
+  {
+   "n": "1",
+   "short": "Pie charts",
+   "head": "Compare proportions in pie charts",
+   "text": "I can find how many people a sector of a pie chart stands for, and compare two pie charts with different totals.",
+   "pos": "Be able to interpret pie charts showing simple proportions; be able to compare pie charts with different totals; no angle calculations",
+   "cycle": "Part 1"
+  },
+  {
+   "n": "2",
+   "short": "Pie or bar?",
+   "head": "Pie chart or bar chart?",
+   "text": "I can turn a bar chart into proportions for a pie chart and back, and choose the chart that best answers a question.",
+   "pos": "Be able to compare pie charts and bar charts; understand what each shows best; convert between frequencies and proportions",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: compare proportions in pie charts"
+  ],
+  [
+   "24–39",
+   "Part 2: choose between a pie chart and a bar chart (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Exit ticket B slips. Mini whiteboards for the pie or bar votes.",
+ "prereq": [
+  {
+   "title": "Fractions of amounts",
+   "remind": "Divide by the bottom, times by the top.",
+   "eg": "³⁄₄ of 40 = 40 ÷ 4 × 3 = 30"
+  },
+  {
+   "title": "Percentages",
+   "remind": "Part out of total, then × 100.",
+   "eg": "12 out of 30 = ²⁄₅ = 40%"
+  },
+  {
+   "title": "Reading bar charts",
+   "remind": "Read the scale first.",
+   "eg": "a bar halfway between 6 and 8 is 7"
+  }
+ ],
+ "explore": {
+  "title": "pie or bar",
+  "intro": "Change the frequencies. The pie chart and the bar chart redraw together. Then press Double them all and watch what changes.",
+  "prompts": [
+   "Which chart lets you read exactly how many chose Walk?",
+   "Make Walk exactly half the pie. What do the bars look like?",
+   "Press Double them all. What changes in the bar chart? In the pie chart?",
+   "When would you rather have a pie chart?"
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Pie chart",
+   "meaning": "A circle split into sectors; each sector shows what proportion of the whole a category is.",
+   "eg": "half the circle: half the people",
+   "match": "A circle showing proportions.",
+   "tr": {
+    "ar": "مخطط دائري",
+    "bn": "পাই চিত্র",
+    "zh": "饼图",
+    "fr": "Diagramme circulaire",
+    "pl": "Wykres kołowy",
+    "pt": "Gráfico circular",
+    "ro": "Diagramă circulară",
+    "es": "Gráfico circular",
+    "tr": "Daire grafiği",
+    "uk": "Кругова діаграма",
+    "ur": "پائی چارٹ"
+   }
+  },
+  {
+   "word": "Sector",
+   "meaning": "A slice of a circle between two radii, like a slice of pie.",
+   "eg": "a quarter of the pie chart",
+   "match": "A slice of a circle.",
+   "tr": {
+    "ar": "قطاع",
+    "bn": "বৃত্তকলা",
+    "zh": "扇形",
+    "fr": "Secteur",
+    "pl": "Wycinek koła",
+    "pt": "Setor",
+    "ro": "Sector",
+    "es": "Sector",
+    "tr": "Daire dilimi",
+    "uk": "Сектор",
+    "ur": "قطاع"
+   }
+  },
+  {
+   "word": "Proportion",
+   "meaning": "A part compared with the whole, often as a fraction or percentage.",
+   "eg": "12 out of 30 is ²⁄₅ of the class",
+   "match": "A part out of the whole.",
+   "tr": {
+    "ar": "نسبة",
+    "bn": "অনুপাত",
+    "zh": "比例",
+    "fr": "Proportion",
+    "pl": "Proporcja",
+    "pt": "Proporção",
+    "ro": "Proporție",
+    "es": "Proporción",
+    "tr": "Oran",
+    "uk": "Частка",
+    "ur": "تناسب"
+   }
+  },
+  {
+   "word": "Bar chart",
+   "meaning": "A chart where the height of each bar shows the frequency. Bars are the same width.",
+   "eg": "a bar of height 6 for 'blue'",
+   "match": "Bar heights show frequencies.",
+   "tr": {
+    "ar": "مخطط الأعمدة",
+    "bn": "স্তম্ভ লেখ",
+    "zh": "条形图",
+    "fr": "Diagramme en barres",
+    "pl": "Wykres słupkowy",
+    "pt": "Gráfico de barras",
+    "ro": "Diagramă cu bare",
+    "es": "Gráfico de barras",
+    "tr": "Sütun grafiği",
+    "uk": "Стовпчаста діаграма",
+    "ur": "بار چارٹ"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · U9 L3 Representing data",
+   "q": "The bars of a bar chart are 5, 9, 7 and 4. How many values are there altogether?",
+   "a": "25"
+  },
+  {
+   "tag": "LAST WEEK · U8 L12 Percentage change with speed, distance and time",
+   "q": "What do you multiply by to decrease an amount by 25%?",
+   "a": "0.75"
+  },
+  {
+   "tag": "LAST MONTH · U7 L8 Displacement-time graphs (2)",
+   "q": "An object moves 30 metres away from home in 6 seconds. What is its speed in m/s?",
+   "a": "5"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U9 L8 Further constructions",
+   "q": "A perpendicular bisector cuts a 14 cm line segment in half. How long is each half?",
+   "a": "7 cm"
+  }
+ ],
+ "work": {
+  "dn1": true,
+  "dn2": true
+ },
+ "cycles": [
+  {
+   "short": "Pie charts",
+   "title": "Compare proportions in pie charts",
+   "los": "Objective 1",
+   "sectionAnim": "pies",
+   "concept": {
+    "title": "A sector is a fraction of the whole",
+    "points": [
+     "A pie chart shows proportions. Each sector is a fraction of the whole circle.",
+     "To find how many people a sector stands for, find that fraction of the total.",
+     "Two pie charts can have different totals: a bigger sector does not always mean more people."
+    ],
+    "key": "Fraction of the total: how many.",
+    "graph": {
+     "pie": {
+      "cats": [
+       "Football",
+       "Netball",
+       "Swimming",
+       "Tennis"
+      ],
+      "vals": [
+       12,
+       6,
+       3,
+       3
+      ],
+      "show": "frac"
+     }
+    },
+    "notes": "Ask: 24 people were asked. How many chose netball?"
+   },
+   "pairs": [
+    {
+     "change": "a third of 60.",
+     "method": {
+      "title": "How many in a sector",
+      "steps": [
+       [
+        "What fraction is the sector?",
+        "¹⁄₄"
+       ],
+       [
+        "Divide the total by the bottom.",
+        "40 ÷ 4"
+       ],
+       [
+        "How many people.",
+        "10"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "40 people were asked. How many chose netball?",
+      "steps": [
+       "¹⁄₄",
+       "40 ÷ 4",
+       "10"
+      ],
+      "graph": {
+       "pie": {
+        "cats": [
+         "Football",
+         "Netball",
+         "Swimming"
+        ],
+        "vals": [
+         20,
+         10,
+         10
+        ],
+        "show": "frac"
+       }
+      }
+     },
+     "wedo": {
+      "q": "60 people were asked. How many chose tea?",
+      "steps": [
+       "¹⁄₃",
+       "60 ÷ 3",
+       "20"
+      ],
+      "graph": {
+       "pie": {
+        "cats": [
+         "Tea",
+         "Coffee",
+         "Juice"
+        ],
+        "vals": [
+         20,
+         30,
+         10
+        ],
+        "show": "frac"
+       }
+      }
+     }
+    },
+    {
+     "change": "¹⁄₅ stands for 7.",
+     "method": {
+      "title": "Find the total",
+      "steps": [
+       [
+        "What fraction stands for how many?",
+        "¹⁄₈ is 5 people"
+       ],
+       [
+        "The whole is 8 eighths.",
+        "5 × 8"
+       ],
+       [
+        "Total.",
+        "40"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "The tennis sector stands for 5 people. How many people were asked altogether?",
+      "steps": [
+       "¹⁄₈ is 5",
+       "5 × 8",
+       "40"
+      ],
+      "graph": {
+       "pie": {
+        "cats": [
+         "Football",
+         "Netball",
+         "Swimming",
+         "Tennis"
+        ],
+        "vals": [
+         20,
+         10,
+         5,
+         5
+        ],
+        "show": "frac"
+       }
+      }
+     },
+     "wedo": {
+      "q": "The car sector stands for 7 people. How many people were asked altogether?",
+      "steps": [
+       "¹⁄₅ is 7",
+       "7 × 5",
+       "35"
+      ],
+      "graph": {
+       "pie": {
+        "cats": [
+         "Car",
+         "Walk",
+         "Bus"
+        ],
+        "vals": [
+         7,
+         14,
+         14
+        ],
+        "show": "frac"
+       }
+      }
+     }
+    },
+    {
+     "change": "schools of 30 and 80.",
+     "method": {
+      "title": "Compare two pie charts",
+      "steps": [
+       [
+        "Find how many in the first.",
+        "¹⁄₂ of 20 = 10"
+       ],
+       [
+        "Find how many in the second.",
+        "¹⁄₄ of 60 = 15"
+       ],
+       [
+        "Compare the numbers, not the sectors.",
+        "Class B"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Which class had more students choose football?",
+      "steps": [
+       "¹⁄₂ of 20 = 10",
+       "¹⁄₄ of 60 = 15",
+       "Class B"
+      ],
+      "graph": {
+       "pies": {
+        "cats": [
+         "Football",
+         "Netball",
+         "Swimming"
+        ],
+        "pies": [
+         {
+          "title": "Class A (20)",
+          "vals": [
+           10,
+           5,
+           5
+          ]
+         },
+         {
+          "title": "Class B (60)",
+          "vals": [
+           15,
+           30,
+           15
+          ]
+         }
+        ],
+        "show": "frac"
+       }
+      }
+     },
+     "wedo": {
+      "q": "Which school had more students choose football?",
+      "steps": [
+       "¹⁄₃ of 30 = 10",
+       "¹⁄₄ of 80 = 20",
+       "School B"
+      ],
+      "graph": {
+       "pies": {
+        "cats": [
+         "Football",
+         "Netball",
+         "Swimming"
+        ],
+        "pies": [
+         {
+          "title": "School A (30)",
+          "vals": [
+           10,
+           10,
+           10
+          ]
+         },
+         {
+          "title": "School B (80)",
+          "vals": [
+           20,
+           40,
+           20
+          ]
+         }
+        ],
+        "show": "frac"
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "A pie chart shows {proportions} of a whole. Each {sector} is a fraction of the total. To find how many people a sector stands for, find that {fraction} of the total. A bigger sector only means more people if the {totals} are the same.",
+    "extra": [
+     "frequencies",
+     "bars",
+     "angle"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "A pie chart shows 24 people. One sector is a quarter of the pie. How many people does it stand for?",
+     "opts": [
+      "6",
+      "4",
+      "24",
+      "25"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 24 ÷ 4",
+      "Took the 4 from a quarter",
+      "That's the total",
+      "Treated a quarter as 25"
+     ],
+     "notes": "D: confusing 25% with 25 people."
+    },
+    {
+     "q": "Pie X: red is ¹⁄₂ of 10 people. Pie Y: red is ¹⁄₄ of 40 people. Which pie shows more people choosing red?",
+     "opts": [
+      "Y",
+      "X",
+      "The same",
+      "You can't tell"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 10 is more than 5",
+      "Bigger sector, fewer people",
+      "5 and 10 are different",
+      "The totals are given"
+     ],
+     "notes": "B: comparing sector sizes."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Leo",
+     "task": "Class A (20 students): football is ¹⁄₂. Class B (60 students): football is ¹⁄₄. Which class has more students who chose football?",
+     "lines": [
+      "Class A: football is 1/2 of the pie",
+      "Class B: football is 1/4 of the pie",
+      "so more students in Class A chose football"
+     ],
+     "wrong": 2,
+     "why": "Leo compared the sectors, not the numbers. The classes have different totals: ¹⁄₂ of 20 is 10, but ¹⁄₄ of 60 is 15.",
+     "fix": [
+      "Class A: 1/2 of 20 = 10",
+      "Class B: 1/4 of 60 = 15",
+      "so more students in Class B chose football"
+     ],
+     "notes": "Ask: could a small slice of a big pie be more than a big slice of a small pie?"
+    }
+   ],
+   "activity": {
+    "title": "Compare proportions in pie charts",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "A pie chart shows 20 people. Half chose pizza. How many chose pizza?",
+       "a": "10"
+      },
+      {
+       "q": "A pie chart is split into 4 equal sectors. What percentage of the whole is one sector?",
+       "a": "25%"
+      },
+      {
+       "q": "Look at the pie chart. 40 people were asked. How many chose netball?",
+       "a": "10"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "The tennis sector is ¹⁄₈ of a pie chart and stands for 5 people. How many people were asked altogether?",
+       "a": "40"
+      },
+      {
+       "q": "A pie chart shows 60 people. Football is ¹⁄₃ and netball is ¹⁄₄. How many more chose football than netball?",
+       "a": "5"
+      },
+      {
+       "q": "A pie chart shows 30 people. Swimming is 40%. How many chose swimming?",
+       "a": "12"
+      }
+     ],
+     "red": [
+      {
+       "q": "Pie A shows 24 people and red is ¹⁄₂. Pie B shows 60 people and red is ¹⁄₄. How many more chose red in B than in A?",
+       "a": "3"
+      },
+      {
+       "q": "A pie chart shows 36 people. Cats are ¹⁄₃, dogs are ¹⁄₄ and the rest are fish. How many chose fish?",
+       "a": "15"
+      },
+      {
+       "q": "The blue sector of a pie chart is ³⁄₈ and stands for 15 people. How many people does a ¹⁄₄ sector stand for?",
+       "a": "10"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "pie": {
+      "cats": [
+       "Football",
+       "Netball",
+       "Swimming"
+      ],
+      "vals": [
+       20,
+       10,
+       10
+      ],
+      "show": "frac"
+     }
+    }
+   },
+   "hinge": {
+    "q": "A pie chart shows 50 people. A sector is ¹⁄₅ of the pie. How many people?",
+    "opts": [
+     "10",
+     "5",
+     "20",
+     "250"
+    ],
+    "ans": "A",
+    "fs": "28",
+    "why": [
+     "✓ 50 ÷ 5",
+     "Took the 5 from ¹⁄₅",
+     "Treated ¹⁄₅ as 20%",
+     "Multiplied"
+    ],
+    "notes": "D: multiplying instead of dividing."
+   }
+  },
+  {
+   "short": "Pie or bar?",
+   "title": "Pie chart or bar chart?",
+   "los": "Objective 2",
+   "sectionAnim": "versus",
+   "concept": {
+    "title": "Each chart has a job",
+    "points": [
+     "A bar chart shows how many: you can read exact frequencies and compare groups.",
+     "A pie chart shows proportions: what share of the whole each group is, like half or a quarter.",
+     "A bar's share of the pie is its frequency out of the total."
+    ],
+    "key": "Bar: how many. Pie: what share.",
+    "graph": {
+     "bc": {
+      "cats": [
+       "Football",
+       "Netball",
+       "Swimming",
+       "Tennis"
+      ],
+      "xt": "Sport",
+      "yt": "Frequency",
+      "vals": [
+       12,
+       6,
+       3,
+       3
+      ],
+      "ystep": 2,
+      "colors": [
+       null,
+       null,
+       null,
+       null
+      ]
+     }
+    },
+    "notes": "This is the same survey as the first pie chart. Ask: what fraction is the football bar?"
+   },
+   "pairs": [
+    {
+     "change": "four bars and a total of 30.",
+     "method": {
+      "title": "Bar to pie",
+      "steps": [
+       [
+        "Add the bars for the total.",
+        "10 + 5 + 5 = 20"
+       ],
+       [
+        "Write the bar out of the total.",
+        "10 out of 20"
+       ],
+       [
+        "As a percentage.",
+        "50%"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "What percentage of a pie chart would Walk take?",
+      "steps": [
+       "20",
+       "10 out of 20",
+       "50%"
+      ],
+      "graph": {
+       "bc": {
+        "cats": [
+         "Walk",
+         "Bus",
+         "Car"
+        ],
+        "xt": "Travel",
+        "yt": "Frequency",
+        "vals": [
+         10,
+         5,
+         5
+        ],
+        "ystep": 1
+       }
+      }
+     },
+     "wedo": {
+      "q": "What percentage of a pie chart would Walk take?",
+      "steps": [
+       "30",
+       "12 out of 30",
+       "40%"
+      ],
+      "graph": {
+       "bc": {
+        "cats": [
+         "Walk",
+         "Bus",
+         "Car",
+         "Bike"
+        ],
+        "xt": "Travel",
+        "yt": "Frequency",
+        "vals": [
+         12,
+         9,
+         6,
+         3
+        ],
+        "ystep": 2
+       }
+      }
+     }
+    },
+    {
+     "change": "an exact number.",
+     "method": {
+      "title": "Choose the chart",
+      "steps": [
+       [
+        "Is the question about a share of the whole?",
+        "pie chart"
+       ],
+       [
+        "Is it about exactly how many?",
+        "bar chart"
+       ],
+       [
+        "Choose.",
+        "the chart that shows it"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A head teacher wants to show that more than half of students walk to school. Which chart shows this more clearly: a pie chart or a bar chart?",
+      "steps": [
+       "a share of the whole",
+       "more than half",
+       "pie chart"
+      ],
+      "graph": {
+       "pie": {
+        "cats": [
+         "Walk",
+         "Bus",
+         "Car",
+         "Bike"
+        ],
+        "vals": [
+         14,
+         6,
+         2,
+         2
+        ],
+        "show": "frac"
+       }
+      }
+     },
+     "wedo": {
+      "q": "A bus company wants to know exactly how many students take the bus. Which chart shows this more clearly?",
+      "steps": [
+       "how many",
+       "an exact number",
+       "bar chart"
+      ],
+      "graph": {
+       "bc": {
+        "cats": [
+         "Walk",
+         "Bus",
+         "Car",
+         "Bike"
+        ],
+        "xt": "Travel",
+        "yt": "Frequency",
+        "vals": [
+         14,
+         6,
+         2,
+         2
+        ],
+        "ystep": 2,
+        "colors": [
+         null,
+         null,
+         null,
+         null
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "30 people in thirds and sixths.",
+     "method": {
+      "title": "Pie to bar",
+      "steps": [
+       [
+        "Find the first fraction of the total.",
+        "¹⁄₂ of 40 = 20"
+       ],
+       [
+        "Do the same for every sector.",
+        "10 and 10"
+       ],
+       [
+        "Check: the bars add to the total.",
+        "40 ✓"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "40 people were asked. How tall should each bar be?",
+      "steps": [
+       "20",
+       "10 and 10",
+       "40 ✓"
+      ],
+      "graph": {
+       "pie": {
+        "cats": [
+         "Walk",
+         "Bus",
+         "Car"
+        ],
+        "vals": [
+         20,
+         10,
+         10
+        ],
+        "show": "frac"
+       }
+      }
+     },
+     "wedo": {
+      "q": "30 people were asked. How tall should each bar be?",
+      "steps": [
+       "10",
+       "15 and 5",
+       "30 ✓"
+      ],
+      "graph": {
+       "pie": {
+        "cats": [
+         "Walk",
+         "Bus",
+         "Car"
+        ],
+        "vals": [
+         10,
+         15,
+         5
+        ],
+        "show": "frac"
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "A {bar} chart shows the frequency of each group, so you can read exact numbers. A {pie} chart shows each group as a {proportion} of the whole. To find a bar's share of the pie, write its frequency out of the {total}.",
+    "extra": [
+     "tally",
+     "angle",
+     "mode"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "Which chart is best for showing what fraction of a class walks to school?",
+     "opts": [
+      "Pie chart",
+      "Tally chart",
+      "Bar chart",
+      "A list of names"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ a share of the whole",
+      "Shows counts",
+      "Shows how many",
+      "Hard to see a share"
+     ],
+     "notes": "C: a bar chart works, but the share is harder to see."
+    },
+    {
+     "q": "The bars are 6, 3 and 3. What fraction of a pie chart is the first group?",
+     "opts": [
+      "¹⁄₂",
+      "¹⁄₃",
+      "6",
+      "¹⁄₆"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 6 out of 12",
+      "One of three groups",
+      "That's the frequency",
+      "6 as the bottom"
+     ],
+     "notes": "B: thinking each group is an equal share."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Mia",
+     "task": "A pie chart has no total written on it. The swimming sector is a quarter of the pie. How many people chose swimming?",
+     "lines": [
+      "the swimming sector is a quarter of the pie",
+      "a quarter is 25%",
+      "so 25 people chose swimming"
+     ],
+     "wrong": 2,
+     "why": "25% is a proportion, not a number of people. Without the total, a pie chart can't tell you how many.",
+     "fix": [
+      "the swimming sector is a quarter of the pie",
+      "a quarter is 25%",
+      "so 25% chose swimming: we need the total to find how many"
+     ],
+     "notes": "Ask: what if 8 people were asked? What if 800?"
+    }
+   ],
+   "activity": {
+    "title": "Pie chart or bar chart?",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "The bars are 5, 10 and 5. What percentage of a pie chart would the 10 take?",
+       "a": "50%"
+      },
+      {
+       "q": "You want to show exactly how many people chose each sport. Which is better: a bar chart or a pie chart?",
+       "a": "Bar chart"
+      },
+      {
+       "q": "Look at the bar chart. What percentage of a pie chart would Walk take?",
+       "a": "40%"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "A pie chart shows 40 people: ¹⁄₂ walk, ¹⁄₄ take the bus and the rest come by car. How tall should the car bar be?",
+       "a": "10"
+      },
+      {
+       "q": "The bars are 12, 6, 9 and 3. What percentage of a pie chart would the 9 take?",
+       "a": "30%"
+      },
+      {
+       "q": "Pie chart A: ¹⁄₄ of 80 people chose rugby. Bar chart B: the rugby bar is 15. Which shows more people choosing rugby? By how many?",
+       "a": "A; 5"
+      }
+     ],
+     "red": [
+      {
+       "q": "A bar chart has bars 8, x and 12. On a pie chart, the 8 would be ¹⁄₄ of the pie. Find x.",
+       "a": "12"
+      },
+      {
+       "q": "In a pie chart, red is ¹⁄₃ and blue is ¹⁄₆. The red bar on the matching bar chart is 14. How tall is the blue bar?",
+       "a": "7"
+      },
+      {
+       "q": "Class A has 30 students and 40% walk. Class B has 25 students and ³⁄₅ walk. How many more walkers are in Class B than Class A?",
+       "a": "3"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "bc": {
+      "cats": [
+       "Walk",
+       "Bus",
+       "Car",
+       "Bike"
+      ],
+      "xt": "Travel",
+      "yt": "Frequency",
+      "vals": [
+       12,
+       9,
+       6,
+       3
+      ],
+      "ystep": 2
+     }
+    }
+   },
+   "problem": {
+    "title": "The sports survey",
+    "context": "Year 7 (120 students) and Year 8 (80 students) were asked their favourite sport. The pie charts show the results.",
+    "question": "(a) How many Year 7 students chose football? (b) How many Year 8 students chose football? (c) Ben says: 'A bigger fraction of Year 8 chose football, so more Year 8 students chose football.' Is Ben right?",
+    "think": [
+     "Find ¹⁄₄ of 120.",
+     "Find ³⁄₈ of 80.",
+     "Compare the numbers, not the sectors."
+    ],
+    "graph": {
+     "pies": {
+      "cats": [
+       "Football",
+       "Swimming",
+       "Tennis"
+      ],
+      "pies": [
+       {
+        "title": "Year 7 (120)",
+        "vals": [
+         30,
+         60,
+         30
+        ]
+       },
+       {
+        "title": "Year 8 (80)",
+        "vals": [
+         30,
+         30,
+         20
+        ]
+       }
+      ],
+      "show": "frac"
+     }
+    },
+    "answer": [
+     "(a) ¹⁄₄ of 120 = 30",
+     "(b) ³⁄₈ of 80 = 30",
+     "(c) No: the same number (30) chose football in each year. The fractions differ because the totals differ."
+    ],
+    "notes": "Ask: which chart would show straight away that the numbers are equal?"
+   },
+   "hinge": {
+    "q": "The bars are 9, 6 and 15. What percentage of a pie chart would the 15 take?",
+    "opts": [
+     "50%",
+     "15%",
+     "33%",
+     "60%"
+    ],
+    "ans": "A",
+    "fs": "28",
+    "why": [
+     "✓ 15 out of 30",
+     "That's the frequency",
+     "Thought each group was a third",
+     "15 out of 25"
+    ],
+    "notes": "C: equal shares."
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO1",
+    "Chart 1: what fraction of Class A walk?",
+    "¹⁄₂"
+   ],
+   [
+    "LO1",
+    "Chart 1: how many in Class A take the bus?",
+    "10"
+   ],
+   [
+    "LO2",
+    "Chart 2: how many in Class B walk?",
+    "12"
+   ],
+   [
+    "LO1",
+    "Chart 1: how many in Class A cycle?",
+    "5"
+   ],
+   [
+    "LO2",
+    "Which chart makes it easier to read exactly how many cycle?",
+    "Chart 2, the bar chart"
+   ]
+  ],
+  "silver": [
+   [
+    "LO2",
+    "Chart 2: what fraction of Class B walk?",
+    "²⁄₅"
+   ],
+   [
+    "LO1",
+    "Which class has more walkers? By how many?",
+    "Class A, by 8"
+   ],
+   [
+    "LO2",
+    "Chart 2: what percentage of Class B come by car?",
+    "20%"
+   ],
+   [
+    "LO1",
+    "Chart 1: how many more in Class A walk than take the bus?",
+    "10"
+   ],
+   [
+    "LO2",
+    "Draw Chart 1 as a bar chart. What are the bar heights?",
+    "20, 10, 5, 5"
+   ]
+  ],
+  "gold": [
+   [
+    "LO2",
+    "Chart 2: what percentage of Class B take the bus?",
+    "30%"
+   ],
+   [
+    "LO1",
+    "Which class has the bigger proportion coming by car?",
+    "Class B: ¹⁄₅ is more than ¹⁄₈"
+   ],
+   [
+    "LO1",
+    "Both classes together: how many of the 70 students walk?",
+    "32"
+   ],
+   [
+    "LO2",
+    "Give one thing a pie chart shows better than a bar chart.",
+    "The share of the whole, e.g. that half of Class A walk"
+   ],
+   [
+    "LO2",
+    "Class B's pie chart would have a bigger car sector than Class A's. Do more Class B students come by car?",
+    "Yes: 6 against 5, but only just"
+   ]
+  ]
+ },
+ "exitA": [
+  {
+   "q": "A pie chart shows 40 people. A quarter chose tennis. How many chose tennis?",
+   "a": "10"
+  },
+  {
+   "q": "The bars are 6, 9 and 15. What percentage of a pie chart would the 15 take?",
+   "a": "50%"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "A pie chart shows 60 people. A third chose swimming. How many chose swimming?",
+   "a": "20"
+  },
+  {
+   "q": "The bars are 4, 12 and 4. What percentage of a pie chart would the 12 take?",
+   "a": "60%"
+  }
+ ],
+ "plenary": {
+  "q": "When would you choose a pie chart, and when a bar chart?",
+  "follow": "Next lesson: the mean, and sharing out equally.",
+  "graph": {
+   "pies": {
+    "cats": [
+     "Football",
+     "Swimming",
+     "Tennis"
+    ],
+    "pies": [
+     {
+      "title": "Year 7 (120)",
+      "vals": [
+       30,
+       60,
+       30
+      ]
+     },
+     {
+      "title": "Year 8 (80)",
+      "vals": [
+       30,
+       30,
+       20
+      ]
+     }
+    ],
+    "show": "frac"
+   }
+  },
+  "notes": "Pie: share of the whole. Bar: how many. Different totals: compare numbers, not sectors."
+ }
+}

@@ -78,3 +78,7 @@ def tbl(heads, rows, widths=None, hl=None, wide=None):
     if hl: o["hl"] = hl
     if wide: o["wide"] = wide
     return {"tbl": o}
+def pies(cats, piel, show="none", colors=None):
+    o = {"cats": cats, "pies": [dict(p) for p in piel], "show": show}
+    if colors: o["colors"] = colors
+    return {"pies": o}

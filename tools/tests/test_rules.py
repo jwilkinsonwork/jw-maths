@@ -365,6 +365,15 @@ o("U9-L3", "m", "1-yellow-0", "drop", why="the same skill as the stepped missing
 o("U9-L3", "h", "0-red-0", "one", 2, why="read a scale part of the way between gridlines"); o("U9-L3", "h", "0-red-1", "one", 2, why="form and solve an equation from bar heights"); o("U9-L3", "h", "0-red-2", "one", 2, why="three related bars from a total")
 o("U9-L3", "h", "1-red-0", "each"); o("U9-L3", "h", "1-red-1", "one", 2, why="overlapping groups count people twice"); o("U9-L3", "h", "1-red-2", "one", 2, why="a skipped number shifts the scale")
 
+# U9-L4 Comparing representations
+o("U9-L4", "*", "x-", "drop", why=DUP)
+o("U9-L4", "e", "0-green-0", "drop", why="the same skill as 0-green-2"); o("U9-L4", "e", "0-green-1", "one", 1); o("U9-L4", "e", "0-green-2", "one", 1)
+o("U9-L4", "e", "1-green-0", "one", 1); o("U9-L4", "e", "1-green-1", "drop", why=CHO); o("U9-L4", "e", "1-green-2", "drop", why="the same skill as 1-green-0")
+o("U9-L4", "m", "0-yellow-0", "one", 1); o("U9-L4", "m", "0-yellow-1", "drop", why="the same skill as the stepped comparison"); o("U9-L4", "m", "0-yellow-2", "one", 1)
+o("U9-L4", "m", "1-yellow-0", "drop", why="the same skill as 0-red-1"); o("U9-L4", "m", "1-yellow-1", "drop", why="the same skill as 1-green-0"); o("U9-L4", "m", "1-yellow-2", "each")
+o("U9-L4", "h", "0-red-0", "drop", why=REPL); o("U9-L4", "h", "0-red-1", "one", 2, why="two sectors, then the rest"); o("U9-L4", "h", "0-red-2", "one", 2, why="from a non-unit fraction to the total, then another sector")
+o("U9-L4", "h", "1-red-0", "one", 2, why="a total from a fraction, then a missing bar"); o("U9-L4", "h", "1-red-1", "one", 2, why="compare two sectors to scale a bar"); o("U9-L4", "h", "1-red-2", "drop", why="the same skill as the stepped comparison")
+
 def ruling(lid, lv, s):
     for r in OVR + R:
         if r[0] == lid and r[1] in ("*", lv[0]) and s.startswith(r[2]): return r
@@ -1520,6 +1529,28 @@ def j_U9L3_check():
     return J("j-U9L3-check", 2, q, yes, "Total shown", v, f"{'Every bar matches' if yes else 'One bar differs from the tally'}, so {who} is {'right' if yes else 'wrong'}. The bars add to {v}.", "Compare every bar with its tally frequency.")
 STEPS2.update({"U9-L3": [(s_U9L3_missingbar, "medium")]})
 GENS2.update({"U9-L3": [(j_U9L3_check, "medium")]})
+
+# ---- Unit 9 Lesson 4 ----
+def s_U9L4_compare():
+    while True:
+        a = rng.choice([2, 3]); b = rng.choice([4, 5, 8]); TA = a * rng.randint(4, 12); TB = b * rng.randint(4, 15)
+        if TB // b > TA // a: break
+    A, B = TA // a, TB // b
+    q = f"Class A has {TA} students and 1/{a} of them chose football. Class B has {TB} students and 1/{b} of them chose football. How many more students chose football in Class B than in Class A?"
+    return STP("st-U9L4-compare", 1, q, [("Class A football", A, f"1/{a} of {TA}"), ("Class B football", B, f"1/{b} of {TB}")], ("How many more", B - A), "s[1]-s[0]",
+        "Find each number, then compare the numbers, not the fractions.", f"{TA} ÷ {a} = {A}. {TB} ÷ {b} = {B}. {B} − {A} = {B - A}.")
+def j_U9L4_bigger():
+    who = rng.choice(NAMES)
+    n1, d1 = rng.choice([(1, 2), (1, 3), (2, 5), (3, 4), (3, 8)]); n2, d2 = rng.choice([(1, 4), (1, 5), (1, 6), (1, 8), (1, 10)])
+    if n1 / d1 <= n2 / d2: return None
+    T1 = d1 * rng.randint(3, 10); T2 = d2 * rng.randint(3, 20); X, Y = T1 * n1 // d1, T2 * n2 // d2
+    if X == Y: return None
+    yes = X > Y
+    q = f"In Class X, {n1}/{d1} of the {T1} students chose tennis. In Class Y, {n2}/{d2} of the {T2} students chose tennis. {who} says: 'A bigger fraction of Class X chose tennis, so more Class X students chose tennis.' Is {who} right? How many Class X students chose tennis?"
+    if X in nums_in(q): return None
+    return J("j-U9L4-bigger", 1, q, yes, "Class X tennis", X, f"Class X: {X}. Class Y: {Y}. {who} is {'right' if yes else 'wrong'}: compare the numbers, not the fractions.", "Find how many in each class.")
+STEPS2.update({"U9-L4": [(s_U9L4_compare, "medium")]})
+GENS2.update({"U9-L4": [(j_U9L4_bigger, "medium")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():

@@ -321,3 +321,17 @@ const TBL = (heads, rows, o = {}) => ({ tbl: { heads, rows, ...o } });
 .pp .svgwrap svg[aria-label="Bar chart"], .pp .svgwrap svg[aria-label="Pie chart"] { width: min(100%, 80vh); height: auto; display: block; margin: 0 auto; }
 .sec-graph [data-anim] svg { width: 100%; height: auto; }
 `; document.head.appendChild(st); })();
+
+Object.assign(EXTRA_GRAPHS, {
+  // Pie charts side by side: { pies: [{ title, vals, show, hide }], cats (shared legend), colors }
+  pies(o, px = 300) {
+    const n = o.pies.length, fs = Math.max(13, px / 17), pw = px, W = pw * n + fs * (n - 1), lh = fs * 1.6, H = px + fs * 1.6 + lh * Math.ceil(o.cats.length / 4) + fs * 0.6;
+    let g = `<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" role="img" aria-label="Pie chart" style="font-family:Nunito,sans-serif"><rect width="${W.toFixed(0)}" height="${H.toFixed(0)}" fill="#fff" rx="${fs * 0.4}"/>`;
+    o.pies.forEach((p, i) => { const inner = EXTRA_GRAPHS.pie({ cats: o.cats, vals: p.vals, show: p.show || o.show, hide: p.hide, colors: o.colors, legend: false }, px).replace("<svg ", `<svg x="${(i * (pw + fs)).toFixed(1)}" y="0" width="${pw}" height="${px}" `);
+      g += inner + _T9(i * (pw + fs) + pw / 2, px + fs * 1.2, p.title || "", fs); });
+    const per = Math.min(4, o.cats.length), cw = W / per;
+    o.cats.forEach((c, i) => { const x = (i % per) * cw + fs * 0.6, y = px + fs * 1.9 + Math.floor(i / per) * lh; g += `<rect x="${x}" y="${y}" width="${fs}" height="${fs}" fill="${o.colors ? _C9(o.colors[i], i) : _C9(null, i)}" fill-opacity=".85" stroke="#23264A"/>` + _T9(x + fs * 1.4, y + fs * 0.85, c, fs * 0.95, "start"); });
+    return g + "</svg>";
+  },
+});
+const PIES = (cats, pies, o = {}) => ({ pies: { cats, pies, ...o } });
