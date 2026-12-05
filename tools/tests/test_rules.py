@@ -419,6 +419,15 @@ o("U9-L9", "m", "1-yellow-0", "drop", why="the same skill as Lesson 5"); o("U9-L
 o("U9-L9", "h", "0-red-0", "one", 2, why="combine mode, median and range"); o("U9-L9", "h", "0-red-1", "one", 2, why="a missing value from the median"); o("U9-L9", "h", "0-red-2", "drop", why="the same skill as 0-yellow-1")
 o("U9-L9", "h", "1-red-0", "one", 2, why="use the median and the mean together"); o("U9-L9", "h", "1-red-1", "one", 2, why="the mean from the median, then x"); o("U9-L9", "h", "1-red-2", "drop", why="the same skill as Lesson 7")
 
+# U9-L10 Changing mean, median, mode and range
+o("U9-L10", "*", "x-", "drop", why=DUP)
+o("U9-L10", "e", "0-green-0", "one", 1); o("U9-L10", "e", "0-green-1", "one", 1); o("U9-L10", "e", "0-green-2", "drop", why="the same skill as 0-yellow-0")
+o("U9-L10", "e", "1-green-0", "one", 1); o("U9-L10", "e", "1-green-1", "one", 1); o("U9-L10", "e", "1-green-2", "drop", why="the same skill as 1-green-0")
+o("U9-L10", "m", "0-yellow-0", "one", 1); o("U9-L10", "m", "0-yellow-1", "one", 1); o("U9-L10", "m", "0-yellow-2", "drop", why="the same skill as 0-green-0")
+o("U9-L10", "m", "1-yellow-0", "drop", why="the same skill as Lesson 9"); o("U9-L10", "m", "1-yellow-1", "drop", why=REPL); o("U9-L10", "m", "1-yellow-2", "drop", why="the same skill as Lesson 5")
+o("U9-L10", "h", "0-red-0", "one", 2, why="two changes in a row"); o("U9-L10", "h", "0-red-1", "drop", why="the same skill as 0-red-0"); o("U9-L10", "h", "0-red-2", "one", 2, why="find the multiplier from the range, then use it")
+o("U9-L10", "h", "1-red-0", "one", 2, why="build five numbers from four measures"); o("U9-L10", "h", "1-red-1", "one", 2, why="build four numbers from mode, median and mean"); o("U9-L10", "h", "1-red-2", "drop", why="the same skill as 1-green-0")
+
 def ruling(lid, lv, s):
     for r in OVR + R:
         if r[0] == lid and r[1] in ("*", lv[0]) and s.startswith(r[2]): return r
@@ -1701,6 +1710,25 @@ def j_U9L9_typical():
     return J("j-U9L9-typical", 2, q, yes, "Range", rg, f"The range is {max(a)} − {min(a)} = {rg}. {'There is no outlier, so the mean is typical' if yes else f'{max(a)} is an outlier pulling the mean up: the median is more typical'}, so {who} is {'right' if yes else 'wrong'}.", "Look for an outlier.")
 STEPS2.update({"U9-L9": [(s_U9L9_median, "medium")]})
 GENS2.update({"U9-L9": [(j_U9L9_typical, "medium")]})
+
+# ---- Unit 9 Lesson 10 ----
+def s_U9L10_build():
+    while True:
+        a = rng.randint(1, 10); b = rng.randint(a + 1, 14); c = rng.randint(b + 1, 25)
+        if (a + b + c) % 3 == 0: break
+    m = (a + b + c) // 3
+    q = f"Three numbers have a mean of {m}, a median of {b} and a range of {c - a}. What is the largest number?"
+    return STP("st-U9L10-build", 2, q, [("Total of the three", a + b + c, f"{m} × 3"), ("Smallest + largest", a + c, f"total − {b}")], ("Largest", c), f"(s[1]+{c - a})/2",
+        "Total, take away the median, then use the range.", f"{m} × 3 = {a + b + c}. {a + b + c} − {b} = {a + c}. The ends are {c - a} apart: {a} and {c}.")
+def j_U9L10_range():
+    who = rng.choice(NAMES); yes = rng.random() < 0.45; m = rng.randint(5, 20); rg = rng.randint(4, 15); k = rng.randint(2, 5); mult = rng.random() < 0.5
+    new_rg = rg * k if mult else rg; wrong = rg if mult else rg + k
+    claim = new_rg if yes else wrong; nm = m * k if mult else m + k
+    q = f"Some data has a mean of {m} and a range of {rg}. Every value is {'multiplied by ' + str(k) if mult else 'increased by ' + str(k)}. {who} says the new range is {claim}. Is {who} right? What is the new mean?"
+    if nm in nums_in(q): return None
+    return J("j-U9L10-range", 1, q, yes, "New mean", nm, f"The new mean is {nm}. The new range is {new_rg}: {'multiplying stretches the range' if mult else 'adding moves both ends, so the range stays the same'}. {who} is {'right' if yes else 'wrong'}.", "Adding shifts; multiplying stretches.")
+STEPS2.update({"U9-L10": [(s_U9L10_build, "medium")]})
+GENS2.update({"U9-L10": [(j_U9L10_range, "medium")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():

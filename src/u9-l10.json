@@ -1,0 +1,1154 @@
+{
+ "id": "U9-L10",
+ "unit": "Year 8 · Univariate data",
+ "title": "Changing mean, median, mode and range",
+ "objectives": [
+  {
+   "n": "1",
+   "short": "Effects",
+   "head": "The effect of changes",
+   "text": "I can say what happens to the mean, median, mode and range when every value changes, or when a value is added.",
+   "pos": "Understand the effect on averages and range of adding a constant, multiplying by a constant, or adding a value",
+   "cycle": "Part 1"
+  },
+  {
+   "n": "2",
+   "short": "Build to fit",
+   "head": "No effect, and data to fit",
+   "text": "I can find changes that leave a measure the same, and build a data set to fit given measures.",
+   "pos": "Be able to identify changes with no effect on a measure; be able to construct data sets with a given mean, median, mode or range",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: see how changes affect the measures"
+  ],
+  [
+   "24–39",
+   "Part 2: build data sets to fit (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Exit ticket B slips. Mini whiteboards for building data sets.",
+ "prereq": [
+  {
+   "title": "Mean, median, mode",
+   "remind": "Total ÷ count; middle in order; most common.",
+   "eg": "2, 4, 4, 6, 9: 5, 4, 4"
+  },
+  {
+   "title": "Range",
+   "remind": "Largest − smallest.",
+   "eg": "9 − 2 = 7"
+  },
+  {
+   "title": "Total from the mean",
+   "remind": "Mean × how many.",
+   "eg": "mean 6 of 3 numbers: total 18"
+  }
+ ],
+ "explore": {
+  "title": "the transformer",
+  "intro": "Press the buttons to change every card at once, or add a new card. Watch which measures move.",
+  "prompts": [
+   "Press +1 a few times. Which measures change? Which don't?",
+   "Press ×2. What happens to the range this time?",
+   "Add a card that leaves the mean exactly the same.",
+   "Can you add a card that changes the median but not the mean?"
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Mean",
+   "meaning": "Add up all the values, then divide by how many values there are. It shares the total out equally.",
+   "eg": "2, 4, 9: total 15, mean 15 ÷ 3 = 5",
+   "match": "Total ÷ number of values.",
+   "tr": {
+    "ar": "الوسط الحسابي",
+    "bn": "গড়",
+    "zh": "平均数",
+    "fr": "Moyenne",
+    "pl": "Średnia",
+    "pt": "Média",
+    "ro": "Media",
+    "es": "Media",
+    "tr": "Aritmetik ortalama",
+    "uk": "Середнє",
+    "ur": "اوسط"
+   }
+  },
+  {
+   "word": "Median",
+   "meaning": "The middle value when the data is in order. With two middle values, it is halfway between them.",
+   "eg": "2, 3, 7, 9, 10: median 7",
+   "match": "The middle value in order.",
+   "tr": {
+    "ar": "الوسيط",
+    "bn": "মধ্যমা",
+    "zh": "中位数",
+    "fr": "Médiane",
+    "pl": "Mediana",
+    "pt": "Mediana",
+    "ro": "Mediană",
+    "es": "Mediana",
+    "tr": "Ortanca",
+    "uk": "Медіана",
+    "ur": "وسطانیہ"
+   }
+  },
+  {
+   "word": "Mode",
+   "meaning": "The value or category that appears most often.",
+   "eg": "3, 5, 5, 8: the mode is 5",
+   "match": "The most common value.",
+   "tr": {
+    "ar": "المنوال",
+    "bn": "প্রচুরক",
+    "zh": "众数",
+    "fr": "Mode",
+    "pl": "Dominanta",
+    "pt": "Moda",
+    "ro": "Modă",
+    "es": "Moda",
+    "tr": "Tepe değer",
+    "uk": "Мода",
+    "ur": "منوال"
+   }
+  },
+  {
+   "word": "Range",
+   "meaning": "Largest value minus smallest value. It measures how spread out the data is; it is not an average.",
+   "eg": "3, 8, 12: range 12 − 3 = 9",
+   "match": "Largest minus smallest.",
+   "tr": {
+    "ar": "المدى",
+    "bn": "পরিসর",
+    "zh": "极差",
+    "fr": "Étendue",
+    "pl": "Rozstęp",
+    "pt": "Amplitude",
+    "ro": "Amplitudine",
+    "es": "Rango",
+    "tr": "Açıklık",
+    "uk": "Розмах",
+    "ur": "حد"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · U9 L9 Mode, median and range",
+   "q": "What is the median of 8, 2, 5, 11, 4?",
+   "a": "5"
+  },
+  {
+   "tag": "LAST WEEK · U9 L6 Using the mean",
+   "q": "The mean cost of 5 books is £6. What is the total cost?",
+   "a": "£30"
+  },
+  {
+   "tag": "LAST MONTH · U8 L6 Non-integer constants and reciprocals",
+   "q": "y = 2.5x. What is y when x = 6?",
+   "a": "15"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U10 L6 Forming shapes from diagonals",
+   "q": "How many diagonals does a quadrilateral have?",
+   "a": "2"
+  }
+ ],
+ "work": {
+  "dn1": true,
+  "dn2": true
+ },
+ "cycles": [
+  {
+   "short": "Effects",
+   "title": "The effect of changes",
+   "los": "Objective 1",
+   "sectionAnim": "transform",
+   "concept": {
+    "title": "Shift or stretch",
+    "points": [
+     "Add the same number to every value: the mean, median and mode go up by that number. The range stays the same.",
+     "Multiply every value by a number: the mean, median, mode and range are all multiplied by it.",
+     "Add one new value: work out each measure again."
+    ],
+    "key": "Adding shifts. Multiplying stretches.",
+    "graph": {
+     "tbl": {
+      "heads": [
+       "Data",
+       "Mean",
+       "Median",
+       "Mode",
+       "Range"
+      ],
+      "rows": [
+       [
+        "2, 4, 4, 6, 9",
+        5,
+        4,
+        4,
+        7
+       ],
+       [
+        "add 3 to each",
+        8,
+        7,
+        7,
+        7
+       ],
+       [
+        "double each",
+        10,
+        8,
+        8,
+        14
+       ]
+      ],
+      "widths": [
+       7,
+       3.6,
+       4.4,
+       3.6,
+       4.2
+      ],
+      "hl": [
+       1
+      ]
+     }
+    },
+    "notes": "Ask: why doesn't the range change when we add 3 to everything?"
+   },
+   "pairs": [
+    {
+     "change": "a range.",
+     "method": {
+      "title": "Add to every value",
+      "steps": [
+       [
+        "The old measure.",
+        "mean 5"
+       ],
+       [
+        "Every value goes up by 3.",
+        "so does the mean"
+       ],
+       [
+        "New measure.",
+        "8"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "The data 2, 4, 4, 6, 9 has a mean of 5. 3 is added to every value. What is the new mean?",
+      "steps": [
+       "5",
+       "+3",
+       "8"
+      ],
+      "graph": {
+       "cards": {
+        "vals": [
+         2,
+         4,
+         4,
+         6,
+         9
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "The data 10, 12, 12, 15, 21 has a range of 11. 5 is added to every value. What is the new range?",
+      "steps": [
+       "11",
+       "both ends +5",
+       "11"
+      ],
+      "graph": {
+       "cards": {
+        "vals": [
+         10,
+         12,
+         12,
+         15,
+         21
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "× 3.",
+     "method": {
+      "title": "Multiply every value",
+      "steps": [
+       [
+        "The old measures.",
+        "mean 5, range 7"
+       ],
+       [
+        "Every value doubles.",
+        "so do the measures"
+       ],
+       [
+        "New measures.",
+        "mean 10, range 14"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "The data 2, 4, 4, 6, 9 has a mean of 5 and a range of 7. Every value is doubled. What are the new mean and range?",
+      "steps": [
+       "5 and 7",
+       "× 2",
+       "10 and 14"
+      ],
+      "graph": {
+       "cards": {
+        "vals": [
+         4,
+         8,
+         8,
+         12,
+         18
+        ],
+        "label": "doubled"
+       }
+      }
+     },
+     "wedo": {
+      "q": "The data 3, 5, 5, 8, 9 has a mean of 6 and a range of 6. Every value is multiplied by 3. What are the new mean and range?",
+      "steps": [
+       "6 and 6",
+       "× 3",
+       "18 and 18"
+      ],
+      "graph": {
+       "cards": {
+        "vals": [
+         3,
+         5,
+         5,
+         8,
+         9
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "adding 6.",
+     "method": {
+      "title": "Add one value",
+      "steps": [
+       [
+        "Put the new value in order.",
+        "2, 4, 4, 5, 6, 9"
+       ],
+       [
+        "Six values: middle two.",
+        "4 and 5"
+       ],
+       [
+        "New median.",
+        "4.5"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "The value 5 is added to 2, 4, 4, 6, 9. What is the new median?",
+      "steps": [
+       "2, 4, 4, 5, 6, 9",
+       "4 and 5",
+       "4.5"
+      ],
+      "graph": {
+       "cards": {
+        "vals": [
+         2,
+         4,
+         4,
+         5,
+         6,
+         9
+        ],
+        "hl": [
+         3
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "The value 6 is added to 3, 5, 5, 8, 9. What is the new median?",
+      "steps": [
+       "3, 5, 5, 6, 8, 9",
+       "5 and 6",
+       "5.5"
+      ],
+      "graph": {
+       "cards": {
+        "vals": [
+         3,
+         5,
+         5,
+         8,
+         9
+        ]
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "If the same number is {added} to every value, the mean, median and mode go up by it, but the {range} stays the same. If every value is {multiplied} by a number, the range is multiplied too. When one new value is added, work each measure out {again}.",
+    "extra": [
+     "halved",
+     "total",
+     "mode"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "Some data has a mean of 10 and a range of 6. 4 is added to every value. What are the new mean and range?",
+     "opts": [
+      "14 and 6",
+      "14 and 10",
+      "10 and 6",
+      "40 and 24"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ shift: range unchanged",
+      "Added 4 to the range",
+      "Nothing changed?",
+      "Multiplied"
+     ],
+     "notes": "B: the range doesn't shift."
+    },
+    {
+     "q": "Every value is doubled. The median was 7. What is the new median?",
+     "opts": [
+      "14",
+      "9",
+      "7",
+      "3.5"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 7 × 2",
+      "Added 2",
+      "No change?",
+      "Halved"
+     ],
+     "notes": "B: adding instead of multiplying."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Kai",
+     "task": "The data 2, 4, 4, 6, 9 has a range of 7. 3 is added to every value. What is the new range?",
+     "lines": [
+      "the range is 9 − 2 = 7",
+      "every value goes up by 3",
+      "so the range is 7 + 3 = 10"
+     ],
+     "wrong": 2,
+     "why": "The largest and the smallest both go up by 3, so the gap between them stays the same.",
+     "fix": [
+      "the range is 9 − 2 = 7",
+      "every value goes up by 3: 5, 7, 7, 9, 12",
+      "so the range is 12 − 5 = 7"
+     ],
+     "notes": "Ask: if everyone in a race starts 3 metres further forward, does the gap between first and last change?"
+    }
+   ],
+   "activity": {
+    "title": "The effect of changes",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "The mean of some data is 12. Every value is increased by 5. What is the new mean?",
+       "a": "17"
+      },
+      {
+       "q": "The range of some data is 9. Every value is increased by 5. What is the new range?",
+       "a": "9"
+      },
+      {
+       "q": "Look at the cards. Every value is doubled. What is the new median?",
+       "a": "16"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "Some data has a range of 4. Every value is multiplied by 3. What is the new range?",
+       "a": "12"
+      },
+      {
+       "q": "The value 7 is added to 4, 6, 6, 9, 10. What is the new median?",
+       "a": "6.5"
+      },
+      {
+       "q": "The data 3, 5, 8, 8, 11 has a mean of 7. Every value is decreased by 2. What is the new mean?",
+       "a": "5"
+      }
+     ],
+     "red": [
+      {
+       "q": "Some data has a mean of 8. Every value is multiplied by 3, then 2 is added. What is the new mean?",
+       "a": "26"
+      },
+      {
+       "q": "Some data has a mean of 14. Every value is halved, then 1 is subtracted. What is the new mean?",
+       "a": "6"
+      },
+      {
+       "q": "Some data has a mean of 10 and a range of 8. Every value is multiplied by the same number, and the new range is 20. What is the new mean?",
+       "a": "25"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "cards": {
+      "vals": [
+       3,
+       7,
+       8,
+       10,
+       12
+      ]
+     }
+    }
+   },
+   "hinge": {
+    "q": "Every value in a data set is increased by 6. Which measure stays the same?",
+    "opts": [
+     "The range",
+     "The mean",
+     "The median",
+     "The mode"
+    ],
+    "ans": "A",
+    "fs": "28",
+    "why": [
+     "✓ both ends move",
+     "Goes up by 6",
+     "Goes up by 6",
+     "Goes up by 6"
+    ],
+    "notes": "Ask: why?"
+   }
+  },
+  {
+   "short": "Build to fit",
+   "title": "No effect, and data to fit",
+   "los": "Objective 2",
+   "sectionAnim": "build",
+   "concept": {
+    "title": "Work backwards",
+    "points": [
+     "Adding a value equal to the mean keeps the mean the same.",
+     "Changing the largest value (so it stays largest) changes the mean and the range, but not the median or the mode.",
+     "To build data: total = mean × how many, put the median in the middle, then use the range."
+    ],
+    "key": "Total, middle, ends.",
+    "graph": {
+     "cards": {
+      "vals": [
+       3,
+       5,
+       10
+      ],
+      "hl": [
+       1
+      ],
+      "label": "mean 6, median 5, range 7"
+     }
+    },
+    "notes": "3, 5, 10: mean 6, median 5, range 7. Ask: could the numbers be anything else?"
+   },
+   "pairs": [
+    {
+     "change": "four values.",
+     "method": {
+      "title": "Keep the mean",
+      "steps": [
+       [
+        "Find the mean.",
+        "30 ÷ 5 = 6"
+       ],
+       [
+        "A value equal to the mean adds no change.",
+        "add 6"
+       ],
+       [
+        "Check.",
+        "36 ÷ 6 = 6 ✓"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "What number could be added to 3, 5, 5, 8, 9 without changing the mean?",
+      "steps": [
+       "6",
+       "add 6",
+       "36 ÷ 6 = 6 ✓"
+      ],
+      "graph": {
+       "cards": {
+        "vals": [
+         3,
+         5,
+         5,
+         8,
+         9
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "What number could be added to 10, 14, 15, 21 without changing the mean?",
+      "steps": [
+       "15",
+       "add 15",
+       "75 ÷ 5 = 15 ✓"
+      ],
+      "graph": {
+       "cards": {
+        "vals": [
+         10,
+         14,
+         15,
+         21
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "the smallest value.",
+     "method": {
+      "title": "Keep the median",
+      "steps": [
+       [
+        "Which value changes?",
+        "the largest, 9"
+       ],
+       [
+        "The median stays the middle value.",
+        "5"
+       ],
+       [
+        "Use the new range.",
+        "3 + 10 = 13"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "In 3, 5, 5, 8, 9 the 9 is changed to x. The median stays 5 and the range becomes 10. Find x.",
+      "steps": [
+       "9 → x",
+       "5",
+       "13"
+      ],
+      "graph": {
+       "cards": {
+        "vals": [
+         3,
+         5,
+         5,
+         8,
+         "x"
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "In 2, 6, 7, 11, 14 the 2 is changed to x, which is still the smallest. The range becomes 15. Find x.",
+      "steps": [
+       "2 → x",
+       "7",
+       "−1"
+      ],
+      "graph": {
+       "cards": {
+        "vals": [
+         "x",
+         6,
+         7,
+         11,
+         14
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "five numbers and a mode.",
+     "method": {
+      "title": "Build a data set",
+      "steps": [
+       [
+        "Total: mean × how many.",
+        "6 × 3 = 18"
+       ],
+       [
+        "The median goes in the middle.",
+        "_, 5, _"
+       ],
+       [
+        "The ends add to 13 and are 7 apart.",
+        "3 and 10"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Three numbers have a mean of 6, a median of 5 and a range of 7. What is the largest?",
+      "steps": [
+       "18",
+       "_, 5, _",
+       "10"
+      ],
+      "graph": {
+       "cards": {
+        "vals": [
+         "?",
+         5,
+         "?"
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "Five numbers have a mode of 4, a median of 6, a mean of 7 and a range of 9. What is the fourth number in order?",
+      "steps": [
+       "35",
+       "4, 4, 6, _, 13",
+       "8"
+      ],
+      "graph": {
+       "cards": {
+        "vals": [
+         4,
+         4,
+         6,
+         "?",
+         "?"
+        ]
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "Adding a value equal to the {mean} keeps the mean the same. Changing the {largest} value can leave the median and mode unchanged. To build data, start with the {total}, put the {median} in the middle, then use the range.",
+    "extra": [
+     "smallest",
+     "frequency",
+     "mode"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "2, 5, 5, 7, 11 has a mean of 6. Adding which number keeps the mean the same?",
+     "opts": [
+      "6",
+      "5",
+      "11",
+      "0"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ equal to the mean",
+      "The mode",
+      "The largest",
+      "Adds nothing to the total, but one to the count"
+     ],
+     "notes": "D: zero still counts."
+    },
+    {
+     "q": "Three numbers have a median of 4 and a range of 6. The smallest is 2. What is the largest?",
+     "opts": [
+      "8",
+      "6",
+      "4",
+      "10"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 2 + 6",
+      "That's the range",
+      "That's the median",
+      "4 + 6"
+     ],
+     "notes": "D: adding the range to the median."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Mia",
+     "task": "Find three numbers with a mean of 6, a median of 5 and a range of 7.",
+     "lines": [
+      "the middle number is the median: 5",
+      "the total is 6 × 3 = 18, so the others add to 13",
+      "5 and 8 add to 13, so the numbers are 5, 5, 8"
+     ],
+     "wrong": 2,
+     "why": "Mia's numbers have the right mean and median, but the range is 8 − 5 = 3. The two ends must add to 13 and be 7 apart.",
+     "fix": [
+      "the middle number is the median: 5",
+      "the total is 6 × 3 = 18, so the others add to 13",
+      "3 and 10 add to 13 and are 7 apart: 3, 5, 10"
+     ],
+     "notes": "Ask: always check every measure at the end."
+    }
+   ],
+   "activity": {
+    "title": "No effect, and data to fit",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "4, 6, 8, 10, 12 has a mean of 8. What number could be added without changing the mean?",
+       "a": "8"
+      },
+      {
+       "q": "In 2, 5, 9, 9, 15 the 15 is changed to 20. What is the new median?",
+       "a": "9"
+      },
+      {
+       "q": "Look at the cards. What number could be added without changing the mean?",
+       "a": "7"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "Three numbers have a median of 6 and a range of 8. The smallest is 3. What is the largest?",
+       "a": "11"
+      },
+      {
+       "q": "Three numbers have a mean of 7, a median of 6 and a range of 5. What is the largest?",
+       "a": "10"
+      },
+      {
+       "q": "Five numbers have a mean of 6. Four of them are 2, 5, 6 and 7. The range is 8. What is the fifth?",
+       "a": "10"
+      }
+     ],
+     "red": [
+      {
+       "q": "Five numbers have a mode of 3, a median of 5, a mean of 6 and a range of 7. What is the fourth number in order?",
+       "a": "9"
+      },
+      {
+       "q": "Four numbers have a mode of 4, a median of 6 and a mean of 7. What is the largest?",
+       "a": "12"
+      },
+      {
+       "q": "The mean of 4, 7, 7, 10, 12 is 8. Two equal numbers are added and the mean doesn't change. What is each number?",
+       "a": "8"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "cards": {
+      "vals": [
+       3,
+       5,
+       7,
+       9,
+       11
+      ]
+     }
+    }
+   },
+   "problem": {
+    "title": "The typing test",
+    "context": "Five students typed 32, 35, 35, 40 and 48 words per minute. After a month of practice, every student is 6 words per minute faster.",
+    "question": "(a) What is the new mean? (b) What is the new range? (c) A sixth student joins, and the new median of all six is 43.5. What is the sixth student's speed?",
+    "think": [
+     "What happens to the mean when everyone adds 6?",
+     "Do the fastest and slowest both change?",
+     "Write the new speeds in order, then place the new student."
+    ],
+    "graph": {
+     "bc": {
+      "cats": [
+       "A",
+       "B",
+       "C",
+       "D",
+       "E"
+      ],
+      "xt": "Student",
+      "yt": "Words per minute",
+      "series": [
+       {
+        "name": "Before",
+        "vals": [
+         32,
+         35,
+         35,
+         40,
+         48
+        ]
+       },
+       {
+        "name": "After",
+        "vals": [
+         38,
+         41,
+         41,
+         46,
+         54
+        ]
+       }
+      ],
+      "ystep": 10
+     }
+    },
+    "answer": [
+     "(a) The old mean is 38, so the new mean is 44.",
+     "(b) 16: the range doesn't change.",
+     "(c) The new speeds are 38, 41, 41, 46, 54. The median of six is halfway between the 3rd and 4th: (41 + x) ÷ 2 = 43.5, so x = 46."
+    ],
+    "notes": "Ask: what if every student doubled their speed instead?"
+   },
+   "hinge": {
+    "q": "In 3, 6, 6, 9, 11 the 11 is changed to 20. Which measures change?",
+    "opts": [
+     "The mean and the range",
+     "All four",
+     "Only the mean",
+     "The median and the mode"
+    ],
+    "ans": "A",
+    "fs": "26",
+    "why": [
+     "✓ the middle and the mode don't move",
+     "The median and mode stay",
+     "The range changes too",
+     "They don't change"
+    ],
+    "notes": "B: assuming everything changes."
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO1",
+    "Chart 1: 2 is added to every value. What is the new mean?",
+    "10"
+   ],
+   [
+    "LO1",
+    "Chart 1: 2 is added to every value. What is the new range?",
+    "11"
+   ],
+   [
+    "LO1",
+    "Chart 1: every value is doubled. What is the new median?",
+    "12"
+   ],
+   [
+    "LO2",
+    "Chart 1: what number could be added without changing the mean?",
+    "8"
+   ],
+   [
+    "LO1",
+    "Table 2: 5 is added to every score. What is the new mode?",
+    "19"
+   ]
+  ],
+  "silver": [
+   [
+    "LO1",
+    "Chart 1: every value is doubled. What is the new range?",
+    "22"
+   ],
+   [
+    "LO2",
+    "Chart 1: the 15 becomes 20. Which of the mean, median, mode and range change?",
+    "The mean and the range"
+   ],
+   [
+    "LO1",
+    "Table 2: every score is multiplied by 10. What is the new mean?",
+    "160"
+   ],
+   [
+    "LO2",
+    "Table 2: what score could be added so the mean stays 16?",
+    "16"
+   ],
+   [
+    "LO1",
+    "Chart 1: the value 7 is added. What is the new median?",
+    "6.5"
+   ]
+  ],
+  "gold": [
+   [
+    "LO2",
+    "Write 3 numbers with a mean of 8, a median of 8 and a range of 6.",
+    "5, 8, 11"
+   ],
+   [
+    "LO1",
+    "Chart 1: every value is halved, then 1 is added. What is the new mean?",
+    "5"
+   ],
+   [
+    "LO2",
+    "Table 2: two equal scores are added and the mean stays 16. What are they?",
+    "16 and 16"
+   ],
+   [
+    "LO1",
+    "Chart 1: every value is multiplied by 3, then 4 is subtracted. What is the new range?",
+    "33"
+   ],
+   [
+    "LO2",
+    "Chart 1: add two numbers so the mean stays 8 and the range becomes 13.",
+    "2 and 14"
+   ]
+  ]
+ },
+ "exitA": [
+  {
+   "q": "Some data has a mean of 9. Every value is increased by 4. What is the new mean?",
+   "a": "13"
+  },
+  {
+   "q": "2, 4, 6, 8 has a mean of 5. What number could be added without changing the mean?",
+   "a": "5"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "Some data has a range of 7. Every value is doubled. What is the new range?",
+   "a": "14"
+  },
+  {
+   "q": "3, 6, 9, 10, 12 has a mean of 8. What number could be added without changing the mean?",
+   "a": "8"
+  }
+ ],
+ "plenary": {
+  "q": "Which measures does adding the same number to every value change? Which does doubling change?",
+  "follow": "Next lesson: averages from bar charts and frequency tables.",
+  "graph": {
+   "tbl": {
+    "heads": [
+     "Data",
+     "Mean",
+     "Median",
+     "Mode",
+     "Range"
+    ],
+    "rows": [
+     [
+      "2, 4, 4, 6, 9",
+      5,
+      4,
+      4,
+      7
+     ],
+     [
+      "add 3 to each",
+      8,
+      7,
+      7,
+      7
+     ],
+     [
+      "double each",
+      10,
+      8,
+      8,
+      14
+     ]
+    ],
+    "widths": [
+     7,
+     3.6,
+     4.4,
+     3.6,
+     4.2
+    ],
+    "hl": [
+     1
+    ]
+   }
+  },
+  "notes": "Adding shifts the averages but not the range. Multiplying changes all four."
+ }
+}
