@@ -310,6 +310,15 @@ o("U8-L9", "m", "1-yellow-0", "each"); o("U8-L9", "m", "1-yellow-1", "each"); o(
 o("U8-L9", "h", "0-red-0", "drop", why="the same skill as Lesson 7's direct-or-inverse tables"); o("U8-L9", "h", "0-red-1", "dep", d=1, why="the constant justifies the type"); o("U8-L9", "h", "0-red-2", "dep", d=1, why="the corrected value justifies 'neither'")
 o("U8-L9", "h", "1-red-0", "each"); o("U8-L9", "h", "1-red-1", "drop", why="the same skill as Lesson 8's taps"); o("U8-L9", "h", "1-red-2", "dep", d=1, why="the missing value shows the type was used")
 
+# U8-L10 Generalising proportion
+o("U8-L10", "*", "x-", "drop", why=DUP)
+o("U8-L10", "e", "0-green-0", "drop", why="the same skill as Lesson 9's direct constant"); o("U8-L10", "e", "0-green-1", "drop", why="the same skill as Lesson 9's inverse constant"); o("U8-L10", "e", "0-green-2", "dep", d=1, why="k shows the form was chosen correctly")
+o("U8-L10", "e", "1-green-0", "dep", d=1, why="the value shows the equation was used"); o("U8-L10", "e", "1-green-1", "drop", why="the same skill as 1-green-0"); o("U8-L10", "e", "1-green-2", "drop", why="the same skill as Lesson 7's graphs")
+o("U8-L10", "m", "0-yellow-0", "drop", why="the same skill as Lesson 9's stepped direct question"); o("U8-L10", "m", "0-yellow-1", "drop", why="the same skill as Lesson 9's stepped inverse question"); o("U8-L10", "m", "0-yellow-2", "drop", why="the same skill as 0-green-2")
+o("U8-L10", "m", "1-yellow-0", "dep", d=1, why="the value shows the equation was used"); o("U8-L10", "m", "1-yellow-1", "each"); o("U8-L10", "m", "1-yellow-2", "one", 1)
+o("U8-L10", "h", "0-red-0", "each"); o("U8-L10", "h", "0-red-1", "each"); o("U8-L10", "h", "0-red-2", "drop", why="the same skill as 0-red-0")
+o("U8-L10", "h", "1-red-0", "one", 2, why="solve with a decimal"); o("U8-L10", "h", "1-red-1", "one", 2, why="classify four equations"); o("U8-L10", "h", "1-red-2", "each")
+
 def ruling(lid, lv, s):
     for r in OVR + R:
         if r[0] == lid and r[1] in ("*", lv[0]) and s.startswith(r[2]): return r
@@ -1282,6 +1291,23 @@ def j_U8L9_type():
     return J("j-U8L9-type", 1, q, yes, "y", v, f"{'y ÷ x' if kind == 'dir' else 'x × y'} is {_d(k)} every time, so it is {'direct' if kind == 'dir' else 'inverse'}. {who} is {'right' if yes else 'wrong'}. y = {_d(v)}.", "Test y ÷ x and x × y.")
 STEPS2.update({"U8-L9": [(s_U8L9_dir, "medium"), (s_U8L9_inv, "medium")]})
 GENS2.update({"U8-L9": [(j_U8L9_type, "hard")]})
+
+# ---- Unit 8 Lesson 10 ----
+def s_U8L10_back():
+    x0, y0, Y = rng.choice([(4, 7.5, 2.5), (2.5, 8, 4), (5, 4.8, 3), (1.5, 12, 2.5), (8, 2.5, 4), (2.5, 12, 5)]); k = round(x0 * y0, 3)
+    q = f"The graph of xy = k goes through ({_d(x0)}, {_d(y0)}). Find x when y = {_d(Y)}."
+    return STP("st-U8L10-back", 2, q, [("k", k, "the constant")], ("x", round(k / Y, 3)), f"s[0]/{Y}",
+        "k = x × y at the point. Then x = k ÷ y.", f"k = {_d(x0)} × {_d(y0)} = {_d(k)}. x = {_d(k)} ÷ {_d(Y)} = {_d(k / Y)}.")
+def j_U8L10_eq():
+    who = rng.choice(NAMES); c = rng.choice([2, 3, 4, 5]); kind = rng.choice(["xc", "cx"])
+    if kind == "xc": eq = f"y = x/{c}"; truth = "direct"; X = c * rng.randint(3, 9); v = X // c
+    else: k = c * rng.choice([6, 12]); eq = f"y = {k}/x"; truth = "inverse"; X = rng.choice([f for f in _facs(k) if f <= 12]); v = k // X
+    say = rng.choice(["direct", "inverse"]); yes = say == truth
+    q = f"{who} says {eq} shows {say} proportion. Is {who} right? Find y when x = {X}."
+    if v in nums_in(q): return None
+    return J("j-U8L10-eq", 2, q, yes, "y", v, f"{eq} {'is y = (1/' + str(c) + ')x, so it is direct' if kind == 'xc' else 'is xy = k, so it is inverse'}. {who} is {'right' if yes else 'wrong'}. y = {v}.", "y = kx is direct, even if k is a fraction. xy = k is inverse.")
+STEPS2.update({"U8-L10": [(s_U8L10_back, "hard")]})
+GENS2.update({"U8-L10": [(j_U8L10_eq, "medium")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():

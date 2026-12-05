@@ -1,0 +1,1449 @@
+{
+ "id": "U8-L10",
+ "unit": "Year 8 · Direct and inverse proportion",
+ "title": "Generalising proportion",
+ "objectives": [
+  {
+   "n": "1",
+   "short": "Equations",
+   "head": "Write the equation",
+   "text": "I can write the equation of a direct proportion (y = kx) or an inverse proportion (xy = k) from a pair of values or a table.",
+   "pos": "Generalise direct and inverse proportion as equations: y = kx and xy = k",
+   "cycle": "Part 1"
+  },
+  {
+   "n": "2",
+   "short": "Identify and use",
+   "head": "Identify and use the equation",
+   "text": "I can tell direct, inverse or neither from an equation, a table or a graph, and use the equation to find missing values.",
+   "pos": "Identify direct and inverse proportion from tables, equations and graphs, and use them",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: write the equation"
+  ],
+  [
+   "24–39",
+   "Part 2: identify and use the equation (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Exit ticket B slips. Optional: card sort of equations, tables and graphs.",
+ "prereq": [
+  {
+   "title": "Finding k",
+   "remind": "Direct: y ÷ x. Inverse: x × y.",
+   "eg": "(4, 10): direct k = 2.5, inverse k = 40"
+  },
+  {
+   "title": "Substituting",
+   "remind": "Replace the letter with the number.",
+   "eg": "y = 3x, x = 5: y = 15"
+  },
+  {
+   "title": "Solving one-step equations",
+   "remind": "Undo the operation.",
+   "eg": "2.5x = 20, so x = 8"
+  }
+ ],
+ "explore": {
+  "title": "the equation machine",
+  "intro": "Choose direct or inverse and a value of k. See the equation, its graph and a table. Move x along the graph.",
+  "prompts": [
+   "Choose direct, k = 2. What does the graph look like? Where does it start?",
+   "Switch to inverse with the same k. What changes?",
+   "For y = kx, what happens to y when x doubles? For xy = k?",
+   "Can both graphs go through the same point? Which point?"
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Equation",
+   "meaning": "A statement with an equals sign that links quantities.",
+   "eg": "y = 5x, or xy = 24",
+   "match": "A statement with an equals sign.",
+   "tr": {
+    "ar": "معادلة",
+    "bn": "সমীকরণ",
+    "zh": "方程",
+    "fr": "Équation",
+    "pl": "Równanie",
+    "pt": "Equação",
+    "ro": "Ecuație",
+    "es": "Ecuación",
+    "tr": "Denklem",
+    "uk": "Рівняння",
+    "ur": "مساوات"
+   }
+  },
+  {
+   "word": "Constant of proportionality",
+   "meaning": "The number you multiply one quantity by to get the other. It is the same for every pair.",
+   "eg": "pay = 9 × hours: the constant is 9",
+   "match": "Multiply x by it to get y, every time.",
+   "tr": {
+    "ar": "ثابت التناسب",
+    "bn": "সমানুপাতিক ধ্রুবক",
+    "zh": "比例常数",
+    "fr": "Coefficient de proportionnalité",
+    "pl": "Współczynnik proporcjonalności",
+    "pt": "Constante de proporcionalidade",
+    "ro": "Constantă de proporționalitate",
+    "es": "Constante de proporcionalidad",
+    "tr": "Orantı sabiti",
+    "uk": "Коефіцієнт пропорційності",
+    "ur": "تناسب کا مستقل"
+   }
+  },
+  {
+   "word": "Directly proportional",
+   "meaning": "Two quantities where multiplying one by a number multiplies the other by the same number. Both start at 0 together.",
+   "eg": "2 pens cost £6, 4 pens cost £12",
+   "match": "Double one, the other doubles too.",
+   "tr": {
+    "ar": "متناسب طرديًا",
+    "bn": "সমানুপাতিক",
+    "zh": "成正比",
+    "fr": "Directement proportionnel",
+    "pl": "Wprost proporcjonalny",
+    "pt": "Diretamente proporcional",
+    "ro": "Direct proporțional",
+    "es": "Directamente proporcional",
+    "tr": "Doğru orantılı",
+    "uk": "Прямо пропорційний",
+    "ur": "راست متناسب"
+   }
+  },
+  {
+   "word": "Inversely proportional",
+   "meaning": "Two quantities where multiplying one by a number divides the other by the same number. Their product stays the same.",
+   "eg": "2 workers take 6 days, 4 workers take 3 days",
+   "match": "One doubles, the other halves.",
+   "tr": {
+    "ar": "متناسب عكسيًا",
+    "bn": "ব্যস্তানুপাতিক",
+    "zh": "成反比",
+    "fr": "Inversement proportionnel",
+    "pl": "Odwrotnie proporcjonalny",
+    "pt": "Inversamente proporcional",
+    "ro": "Invers proporțional",
+    "es": "Inversamente proporcional",
+    "tr": "Ters orantılı",
+    "uk": "Обернено пропорційний",
+    "ur": "معکوس متناسب"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · U8 L9 Direct and inverse proportion",
+   "q": "y is inversely proportional to x. y = 12 when x = 5. Find y when x = 6.",
+   "a": "10"
+  },
+  {
+   "tag": "LAST WEEK · U8 L6 Non-integer constants and reciprocals",
+   "q": "What is the reciprocal of 1.25?",
+   "a": "0.8"
+  },
+  {
+   "tag": "LAST MONTH · U7 L2 Piecewise relationships (1)",
+   "q": "A taxi charges £3, plus £2 for each mile. How much is a 4-mile trip?",
+   "a": "£11"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U9 L2 Constructing triangles",
+   "q": "A triangle has angles of 50° and 60°. What is the third angle?",
+   "a": "70°"
+  }
+ ],
+ "work": {
+  "dn1": true,
+  "dn2": true
+ },
+ "cycles": [
+  {
+   "short": "Equations",
+   "title": "Write the equation",
+   "los": "Objective 1",
+   "sectionAnim": "eq",
+   "concept": {
+    "title": "Two equations",
+    "points": [
+     "Direct proportion: y = kx, where k = y ÷ x.",
+     "Inverse proportion: xy = k, where k = x × y. You can also write it as y = k/x.",
+     "Find k from one pair once you know the type. Then write the equation."
+    ],
+    "key": "Direct: y = kx. Inverse: xy = k.",
+    "graph": {
+     "ptab": {
+      "heads": [
+       "Type",
+       "Equation",
+       "k"
+      ],
+      "rows": [
+       [
+        "Direct",
+        "y = kx",
+        "y ÷ x"
+       ],
+       [
+        "Inverse",
+        "xy = k",
+        "x × y"
+       ]
+      ]
+     }
+    },
+    "notes": "Ask: why is one pair enough once you know the type, but not enough to decide the type?"
+   },
+   "pairs": [
+    {
+     "change": "y = 28 when x = 8.",
+     "method": {
+      "title": "Direct from a pair",
+      "steps": [
+       [
+        "k = y ÷ x.",
+        "15 ÷ 6 = 2.5"
+       ],
+       [
+        "Write y = kx.",
+        "y = 2.5x"
+       ],
+       [
+        "Check with the pair.",
+        "2.5 × 6 = 15"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "y is directly proportional to x. y = 15 when x = 6. Write the equation.",
+      "steps": [
+       "k = 2.5",
+       "y = 2.5x",
+       "2.5 × 6 = 15"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "x",
+         "y"
+        ],
+        "rows": [
+         [
+          6,
+          15
+         ]
+        ],
+        "across": "× ?"
+       }
+      }
+     },
+     "wedo": {
+      "q": "y is directly proportional to x. y = 28 when x = 8. Write the equation.",
+      "steps": [
+       "k = 3.5",
+       "y = 3.5x",
+       "3.5 × 8 = 28"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "x",
+         "y"
+        ],
+        "rows": [
+         [
+          8,
+          28
+         ]
+        ],
+        "across": "× ?"
+       }
+      }
+     }
+    },
+    {
+     "change": "y = 5 when x = 9.",
+     "method": {
+      "title": "Inverse from a pair",
+      "steps": [
+       [
+        "k = x × y.",
+        "6 × 8 = 48"
+       ],
+       [
+        "Write xy = k.",
+        "xy = 48"
+       ],
+       [
+        "Or y = k/x.",
+        "y = 48/x"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "y is inversely proportional to x. y = 8 when x = 6. Write the equation.",
+      "steps": [
+       "k = 48",
+       "xy = 48",
+       "y = 48/x"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "x",
+         "y",
+         "x × y"
+        ],
+        "rows": [
+         [
+          6,
+          8,
+          "?"
+         ]
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "y is inversely proportional to x. y = 5 when x = 9. Write the equation.",
+      "steps": [
+       "k = 45",
+       "xy = 45",
+       "y = 45/x"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "x",
+         "y",
+         "x × y"
+        ],
+        "rows": [
+         [
+          9,
+          5,
+          "?"
+         ]
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "a direct table.",
+     "method": {
+      "title": "From a table",
+      "steps": [
+       [
+        "Test the pairs.",
+        "x × y = 30 each time"
+       ],
+       [
+        "Decide the type.",
+        "inverse"
+       ],
+       [
+        "Write it.",
+        "xy = 30"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "x is 2, 3 and 6. y is 15, 10 and 5. Write the equation.",
+      "steps": [
+       "x × y = 30",
+       "inverse",
+       "xy = 30"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "x",
+         "y"
+        ],
+        "rows": [
+         [
+          2,
+          15
+         ],
+         [
+          3,
+          10
+         ],
+         [
+          6,
+          5
+         ]
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "x is 4, 6 and 10. y is 10, 15 and 25. Write the equation.",
+      "steps": [
+       "y ÷ x = 2.5",
+       "direct",
+       "y = 2.5x"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "x",
+         "y"
+        ],
+        "rows": [
+         [
+          4,
+          10
+         ],
+         [
+          6,
+          15
+         ],
+         [
+          10,
+          25
+         ]
+        ]
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "Direct proportion has the equation y = {kx}. Inverse proportion has the equation {xy} = k. For direct, k = y {÷} x. For inverse, k = x {×} y.",
+    "extra": [
+     "x + k",
+     "+",
+     "−"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "y is directly proportional to x, and y = 20 when x = 8. Which is the equation?",
+     "opts": [
+      "y = 2.5x",
+      "y = 0.4x",
+      "xy = 160",
+      "y = x + 12"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 20 ÷ 8",
+      "That's 8 ÷ 20",
+      "That's inverse",
+      "Adding"
+     ],
+     "notes": "B: dividing the wrong way."
+    },
+    {
+     "q": "y is inversely proportional to x, and y = 3 when x = 4. Which is the equation?",
+     "opts": [
+      "xy = 12",
+      "y = 0.75x",
+      "y = ⁴⁄₃ x",
+      "x + y = 7"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 4 × 3",
+      "That's direct",
+      "Direct, upside down",
+      "Adding"
+     ],
+     "notes": "B: direct thinking."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Tia",
+     "task": "y is inversely proportional to x. y = 8 when x = 6. Write the equation.",
+     "lines": [
+      "k = 8 ÷ 6 = 4/3",
+      "y = 4/3 x",
+      "Check: 4/3 × 6 = 8"
+     ],
+     "wrong": 0,
+     "why": "Tia found k for direct proportion. For inverse proportion k is the product, x × y = 48. Her check works for this one pair, but one pair can't show the type.",
+     "fix": [
+      "k = 6 × 8 = 48",
+      "xy = 48",
+      "Check: 6 × 8 = 48"
+     ],
+     "notes": "Ask: would Tia's equation give y going down as x goes up?"
+    }
+   ],
+   "activity": {
+    "title": "Write the equation",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "y is directly proportional to x. y = 15 when x = 6. Find k in y = kx.",
+       "a": "2.5"
+      },
+      {
+       "q": "y is inversely proportional to x. y = 8 when x = 6. Find k in xy = k.",
+       "a": "48"
+      },
+      {
+       "q": "Look at the table. Is the equation y = kx or xy = k? Find k.",
+       "a": "xy = k; 30"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "y is directly proportional to x. y = 28 when x = 8. Find k in y = kx. Find y when x = 3.",
+       "a": "3.5; 10.5"
+      },
+      {
+       "q": "y is inversely proportional to x. y = 5 when x = 9. Find k in xy = k. Find y when x = 15.",
+       "a": "45; 3"
+      },
+      {
+       "q": "x is 4, 6 and 10. y is 10, 15 and 25. Is the equation y = kx or xy = k? Find k.",
+       "a": "y = kx; 2.5"
+      }
+     ],
+     "red": [
+      {
+       "q": "The graph of xy = k goes through (4, 7.5). Find k. Find y when x = 10.",
+       "a": "30; 3"
+      },
+      {
+       "q": "p is directly proportional to q. p = 4.2 when q = 3. Find k in p = kq. Find q when p = 9.8.",
+       "a": "1.4; 7"
+      },
+      {
+       "q": "A is inversely proportional to B. A = 2.5 when B = 12. Find A when B = 7.5.",
+       "a": "4"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "ptab": {
+      "heads": [
+       "x",
+       "y"
+      ],
+      "rows": [
+       [
+        2,
+        15
+       ],
+       [
+        3,
+        10
+       ],
+       [
+        6,
+        5
+       ]
+      ]
+     }
+    }
+   },
+   "hinge": {
+    "q": "y is directly proportional to x. y = 18 when x = 4. What is k?",
+    "opts": [
+     "4.5",
+     "72",
+     "0.22",
+     "22"
+    ],
+    "ans": "A",
+    "fs": "28",
+    "why": [
+     "✓ 18 ÷ 4",
+     "Inverse k",
+     "4 ÷ 18",
+     "Added"
+    ],
+    "notes": "B: wrong type."
+   }
+  },
+  {
+   "short": "Identify and use",
+   "title": "Identify and use the equation",
+   "los": "Objective 2",
+   "sectionAnim": "use",
+   "concept": {
+    "title": "Read the equation",
+    "points": [
+     "y = kx (like y = 0.5x or y = x/3) is direct proportion: a straight line through (0, 0).",
+     "xy = k (like y = 36/x) is inverse proportion: a curve that never touches the axes.",
+     "Anything else, like y = x + 4, is neither. Substitute to find missing values, or solve to go backwards."
+    ],
+    "key": "y = kx: direct. xy = k: inverse. Else: neither.",
+    "graph": {
+     "ptab": {
+      "heads": [
+       "Card",
+       "Equation"
+      ],
+      "rows": [
+       [
+        "A",
+        "y = 6x"
+       ],
+       [
+        "B",
+        "xy = 36"
+       ],
+       [
+        "C",
+        "y = x + 6"
+       ],
+       [
+        "D",
+        "y = 1.5x"
+       ]
+      ]
+     }
+    },
+    "notes": "Ask: y = x/3. Is that direct or inverse?"
+   },
+   "pairs": [
+    {
+     "change": "an inverse equation.",
+     "method": {
+      "title": "From an equation",
+      "steps": [
+       [
+        "Match the form.",
+        "y = 0.5x is y = kx"
+       ],
+       [
+        "Decide.",
+        "direct, k = 0.5"
+       ],
+       [
+        "Substitute.",
+        "0.5 × 18 = 9"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "y = 0.5x. Direct, inverse or neither? Find y when x = 18.",
+      "steps": [
+       "y = kx",
+       "direct",
+       "y = 9"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "x",
+         "y"
+        ],
+        "rows": [
+         [
+          18,
+          "?"
+         ]
+        ],
+        "across": "× 0.5"
+       }
+      }
+     },
+     "wedo": {
+      "q": "y = 36/x. Direct, inverse or neither? Find y when x = 9.",
+      "steps": [
+       "xy = 36",
+       "inverse",
+       "y = 4"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "x",
+         "y",
+         "x × y"
+        ],
+        "rows": [
+         [
+          9,
+          "?",
+          36
+         ]
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "a straight line.",
+     "method": {
+      "title": "From a graph",
+      "steps": [
+       [
+        "Line through (0, 0) or a curve?",
+        "curve: inverse"
+       ],
+       [
+        "k from a point.",
+        "2 × 9 = 18"
+       ],
+       [
+        "Use the equation.",
+        "y = 18 ÷ 6 = 3"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "The graph shows inverse proportion. Write the equation. Find y when x = 6.",
+      "steps": [
+       "curve",
+       "xy = 18",
+       "y = 3"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         12,
+         1
+        ],
+        "yr": [
+         0,
+         12,
+         1
+        ],
+        "xt": "x",
+        "yt": "y",
+        "curves": [
+         {
+          "pts": [
+           [
+            1.5,
+            12.0
+           ],
+           [
+            1.938,
+            9.29
+           ],
+           [
+            2.375,
+            7.579
+           ],
+           [
+            2.812,
+            6.4
+           ],
+           [
+            3.25,
+            5.538
+           ],
+           [
+            3.688,
+            4.881
+           ],
+           [
+            4.125,
+            4.364
+           ],
+           [
+            4.562,
+            3.945
+           ],
+           [
+            5.0,
+            3.6
+           ],
+           [
+            5.438,
+            3.31
+           ],
+           [
+            5.875,
+            3.064
+           ],
+           [
+            6.312,
+            2.851
+           ],
+           [
+            6.75,
+            2.667
+           ],
+           [
+            7.188,
+            2.504
+           ],
+           [
+            7.625,
+            2.361
+           ],
+           [
+            8.062,
+            2.233
+           ],
+           [
+            8.5,
+            2.118
+           ],
+           [
+            8.938,
+            2.014
+           ],
+           [
+            9.375,
+            1.92
+           ],
+           [
+            9.812,
+            1.834
+           ],
+           [
+            10.25,
+            1.756
+           ],
+           [
+            10.688,
+            1.684
+           ],
+           [
+            11.125,
+            1.618
+           ],
+           [
+            11.562,
+            1.557
+           ],
+           [
+            12.0,
+            1.5
+           ]
+          ],
+          "color": "accent3"
+         }
+        ],
+        "dots": [
+         {
+          "x": 2,
+          "y": 9,
+          "color": "accent1",
+          "label": "(2, 9)",
+          "dx": 1.6
+         }
+        ],
+        "xl": 2,
+        "yl": 2
+       }
+      }
+     },
+     "wedo": {
+      "q": "The graph shows direct proportion. Write the equation. Find y when x = 10.",
+      "steps": [
+       "line through (0, 0)",
+       "y = 2.4x",
+       "y = 24"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         10,
+         1
+        ],
+        "yr": [
+         0,
+         24,
+         2
+        ],
+        "xt": "x",
+        "yt": "y",
+        "lines": [
+         {
+          "pts": [
+           [
+            0,
+            0
+           ],
+           [
+            10,
+            24
+           ]
+          ],
+          "color": "accent1"
+         }
+        ],
+        "dots": [
+         {
+          "x": 5,
+          "y": 12,
+          "color": "accent1",
+          "label": "(5, 12)",
+          "dx": -1.8
+         }
+        ],
+        "xl": 2,
+        "yl": 4
+       }
+      }
+     }
+    },
+    {
+     "change": "inverse.",
+     "method": {
+      "title": "Work backwards",
+      "steps": [
+       [
+        "Put in the value you know.",
+        "2.5x = 40"
+       ],
+       [
+        "Solve.",
+        "x = 40 ÷ 2.5"
+       ],
+       [
+        "Answer.",
+        "x = 16"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "y = 2.5x. Find x when y = 40.",
+      "steps": [
+       "2.5x = 40",
+       "40 ÷ 2.5",
+       "x = 16"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "x",
+         "y"
+        ],
+        "rows": [
+         [
+          "?",
+          40
+         ]
+        ],
+        "across": "× 2.5"
+       }
+      }
+     },
+     "wedo": {
+      "q": "xy = 60. Find x when y = 2.5.",
+      "steps": [
+       "2.5x = 60",
+       "60 ÷ 2.5",
+       "x = 24"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "x",
+         "y",
+         "x × y"
+        ],
+        "rows": [
+         [
+          "?",
+          2.5,
+          60
+         ]
+        ]
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "y = x/3 is {direct} proportion, because it is y = (¹⁄₃)x. y = 12/x is {inverse} proportion. y = x + 4 is {neither}. Graphs of direct proportion go through the {origin}.",
+    "extra": [
+     "curve",
+     "both",
+     "axis"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "Which equation shows inverse proportion?",
+     "opts": [
+      "y = 8/x",
+      "y = 8x",
+      "y = x/8",
+      "y = x − 8"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ xy = 8",
+      "Direct",
+      "Direct: k = ¹⁄₈",
+      "Neither"
+     ],
+     "notes": "C: a division sign doesn't make it inverse."
+    },
+    {
+     "q": "y = 2.5x. What is x when y = 20?",
+     "opts": [
+      "8",
+      "50",
+      "22.5",
+      "17.5"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 20 ÷ 2.5",
+      "Multiplied",
+      "Added",
+      "Subtracted"
+     ],
+     "notes": "B: substituting y as x."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Jay",
+     "task": "Is y = x/3 direct proportion, inverse proportion or neither?",
+     "lines": [
+      "y = x/3 has a division in it",
+      "so it is inverse proportion",
+      "xy = 3"
+     ],
+     "wrong": 1,
+     "why": "x/3 is the same as (¹⁄₃) × x, so the equation is y = kx with k = ¹⁄₃. That is direct proportion. Check: x = 3, y = 1 and x = 6, y = 2. Both double.",
+     "fix": [
+      "y = x/3 is y = (1/3)x",
+      "so it is direct proportion",
+      "k = 1/3"
+     ],
+     "notes": "Ask: what happens to y when x doubles?"
+    }
+   ],
+   "activity": {
+    "title": "Identify and use the equation",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "y = 0.5x. Direct, inverse or neither? Find y when x = 18.",
+       "a": "Direct; 9"
+      },
+      {
+       "q": "y = 36/x. Direct, inverse or neither? Find y when x = 9.",
+       "a": "Inverse; 4"
+      },
+      {
+       "q": "Look at the graph. Direct or inverse? Find k.",
+       "a": "Inverse; 18"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "y = x + 4. Direct, inverse or neither? Find y when x = 6.",
+       "a": "Neither; 10"
+      },
+      {
+       "q": "A straight line goes through (0, 0) and (5, 12). Find k in y = kx. Find y when x = 10.",
+       "a": "2.4; 24"
+      },
+      {
+       "q": "y = 2.5x. Find x when y = 40.",
+       "a": "16"
+      }
+     ],
+     "red": [
+      {
+       "q": "xy = 60. Find x when y = 2.5.",
+       "a": "24"
+      },
+      {
+       "q": "Which of y = 3x, y = 3/x, y = x/3 and y = x + 3 show direct proportion? How many is that?",
+       "a": "2"
+      },
+      {
+       "q": "y = kx goes through (6, 9). It also goes through (a, 15). Find k, then a.",
+       "a": "1.5; 10"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "rl": {
+      "xr": [
+       0,
+       12,
+       1
+      ],
+      "yr": [
+       0,
+       12,
+       1
+      ],
+      "xt": "x",
+      "yt": "y",
+      "curves": [
+       {
+        "pts": [
+         [
+          1.5,
+          12.0
+         ],
+         [
+          1.938,
+          9.29
+         ],
+         [
+          2.375,
+          7.579
+         ],
+         [
+          2.812,
+          6.4
+         ],
+         [
+          3.25,
+          5.538
+         ],
+         [
+          3.688,
+          4.881
+         ],
+         [
+          4.125,
+          4.364
+         ],
+         [
+          4.562,
+          3.945
+         ],
+         [
+          5.0,
+          3.6
+         ],
+         [
+          5.438,
+          3.31
+         ],
+         [
+          5.875,
+          3.064
+         ],
+         [
+          6.312,
+          2.851
+         ],
+         [
+          6.75,
+          2.667
+         ],
+         [
+          7.188,
+          2.504
+         ],
+         [
+          7.625,
+          2.361
+         ],
+         [
+          8.062,
+          2.233
+         ],
+         [
+          8.5,
+          2.118
+         ],
+         [
+          8.938,
+          2.014
+         ],
+         [
+          9.375,
+          1.92
+         ],
+         [
+          9.812,
+          1.834
+         ],
+         [
+          10.25,
+          1.756
+         ],
+         [
+          10.688,
+          1.684
+         ],
+         [
+          11.125,
+          1.618
+         ],
+         [
+          11.562,
+          1.557
+         ],
+         [
+          12.0,
+          1.5
+         ]
+        ],
+        "color": "accent3"
+       }
+      ],
+      "dots": [
+       {
+        "x": 2,
+        "y": 9,
+        "color": "accent1",
+        "label": "(2, 9)",
+        "dx": 1.6
+       }
+      ],
+      "xl": 2,
+      "yl": 2
+     }
+    }
+   },
+   "problem": {
+    "title": "The gears",
+    "context": "Two gears turn together. For each gear, the number of teeth × the number of turns a minute is the same. Gear A has 40 teeth and turns 30 times a minute.",
+    "question": "(a) Find k in teeth × turns = k. (b) Gear B has 24 teeth. How many times a minute does it turn?",
+    "think": [
+     "Is this direct or inverse?",
+     "k = teeth × turns.",
+     "Fewer teeth: faster or slower?"
+    ],
+    "graph": {
+     "ptab": {
+      "heads": [
+       "Gear",
+       "Teeth",
+       "Turns a minute"
+      ],
+      "rows": [
+       [
+        "A",
+        40,
+        30
+       ],
+       [
+        "B",
+        24,
+        "?"
+       ]
+      ]
+     }
+    },
+    "answer": [
+     "(a) k = 40 × 30 = 1200.",
+     "(b) 1200 ÷ 24 = 50 turns a minute."
+    ],
+    "notes": "Ask: a gear with 60 teeth? (20 turns a minute.)"
+   },
+   "hinge": {
+    "q": "xy = 24. Which point is on the graph?",
+    "opts": [
+     "(3, 8)",
+     "(3, 21)",
+     "(8, 16)",
+     "(24, 24)"
+    ],
+    "ans": "A",
+    "fs": "28",
+    "why": [
+     "✓ 3 × 8 = 24",
+     "3 + 21 = 24",
+     "Difference",
+     "Both 24"
+    ],
+    "notes": "B: adding."
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO2",
+    "Card A: direct, inverse or neither?",
+    "Direct"
+   ],
+   [
+    "LO2",
+    "Card B: direct, inverse or neither?",
+    "Inverse"
+   ],
+   [
+    "LO2",
+    "Card A: find y when x = 4.",
+    "24"
+   ],
+   [
+    "LO2",
+    "Card B: find y when x = 4.",
+    "9"
+   ],
+   [
+    "LO1",
+    "y is directly proportional to x. y = 10 when x = 2. Write the equation.",
+    "y = 5x"
+   ]
+  ],
+  "silver": [
+   [
+    "LO2",
+    "Card C: why is it neither?",
+    "y ÷ x and x × y both change"
+   ],
+   [
+    "LO2",
+    "Card D: find x when y = 21.",
+    "14"
+   ],
+   [
+    "LO1",
+    "y is inversely proportional to x. y = 9 when x = 4. Write the equation. Which card is it?",
+    "xy = 36: Card B"
+   ],
+   [
+    "LO2",
+    "Which card gives the biggest y when x = 1?",
+    "B (36)"
+   ],
+   [
+    "LO1",
+    "x is 2 and 5; y is 3 and 7.5. Write the equation. Which card is it?",
+    "y = 1.5x: Card D"
+   ]
+  ],
+  "gold": [
+   [
+    "LO2",
+    "Which card's graph never touches the axes?",
+    "B"
+   ],
+   [
+    "LO1",
+    "y is inversely proportional to x, and y doubles. What happens to x?",
+    "It halves"
+   ],
+   [
+    "LO2",
+    "Cards A and D: for the same x, how many times bigger is A's y?",
+    "4 times"
+   ],
+   [
+    "LO1",
+    "p is inversely proportional to q. p = 2.5 when q = 8. Write the equation.",
+    "pq = 20"
+   ],
+   [
+    "LO2",
+    "Card C: give two points that show it isn't direct proportion.",
+    "e.g. (1, 7) and (2, 8)"
+   ]
+  ]
+ },
+ "exitA": [
+  {
+   "q": "y is directly proportional to x. y = 12 when x = 8. Find k in y = kx.",
+   "a": "1.5"
+  },
+  {
+   "q": "xy = 40. Find y when x = 16.",
+   "a": "2.5"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "y is inversely proportional to x. y = 6 when x = 5. Find k in xy = k.",
+   "a": "30"
+  },
+  {
+   "q": "y = 2.5x. Find x when y = 30.",
+   "a": "12"
+  }
+ ],
+ "plenary": {
+  "q": "Write one equation for direct proportion and one for inverse proportion. How would each graph look?",
+  "follow": "Next lesson: speed, distance and time.",
+  "graph": {
+   "ptab": {
+    "heads": [
+     "Type",
+     "Equation",
+     "k"
+    ],
+    "rows": [
+     [
+      "Direct",
+      "y = kx",
+      "y ÷ x"
+     ],
+     [
+      "Inverse",
+      "xy = k",
+      "x × y"
+     ]
+    ]
+   }
+  },
+  "notes": "y = kx: straight line through (0, 0). xy = k: curve, never touching the axes."
+ }
+}
