@@ -1,0 +1,1512 @@
+{
+ "id": "U8-L8",
+ "unit": "Year 8 · Direct and inverse proportion",
+ "title": "Inverse proportion (2)",
+ "objectives": [
+  {
+   "n": "1",
+   "short": "Real life",
+   "head": "Solve real-life inverse proportion",
+   "text": "I can recognise when two real-life quantities are inversely proportional, such as workers and time or speed and time, and solve problems with them.",
+   "pos": "Explore real-life inverse proportion, including workers and speed/time; use the term 'inversely proportional'",
+   "cycle": "Part 1"
+  },
+  {
+   "n": "2",
+   "short": "Scale factors",
+   "head": "Use scale factors in inverse proportion",
+   "text": "I can use the reciprocal of a scale factor: when one value is multiplied by s, the other is multiplied by 1/s.",
+   "pos": "Explore the use of scale factors in inverse proportion",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: solve real-life inverse proportion"
+  ],
+  [
+   "24–39",
+   "Part 2: use scale factors in inverse proportion (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Exit ticket B slips.",
+ "prereq": [
+  {
+   "title": "Constant product",
+   "remind": "In inverse proportion x × y stays the same.",
+   "eg": "2 × 12 = 3 × 8 = 24"
+  },
+  {
+   "title": "Reciprocals",
+   "remind": "Flip the fraction.",
+   "eg": "³⁄₂ → ²⁄₃"
+  },
+  {
+   "title": "Distance = speed × time",
+   "remind": "Speed × time gives the distance.",
+   "eg": "40 km/h for 3 hours: 120 km"
+  }
+ ],
+ "explore": {
+  "title": "the job board",
+  "intro": "A job takes a fixed number of worker-days. Choose the size of the job and the number of workers. See how long it takes, and what happens to the days when you scale the workers.",
+  "prompts": [
+   "Double the workers. What happens to the days?",
+   "Go from 4 workers to 6. What fraction of the time does it take now?",
+   "What stays the same however many workers you choose?",
+   "Is there a number of workers where the days aren't a whole number?"
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Inversely proportional",
+   "meaning": "Two quantities where multiplying one by a number divides the other by the same number. Their product stays the same.",
+   "eg": "2 workers take 6 days, 4 workers take 3 days",
+   "match": "One doubles, the other halves.",
+   "tr": {
+    "ar": "متناسب عكسيًا",
+    "bn": "ব্যস্তানুপাতিক",
+    "zh": "成反比",
+    "fr": "Inversement proportionnel",
+    "pl": "Odwrotnie proporcjonalny",
+    "pt": "Inversamente proporcional",
+    "ro": "Invers proporțional",
+    "es": "Inversamente proporcional",
+    "tr": "Ters orantılı",
+    "uk": "Обернено пропорційний",
+    "ur": "معکوس متناسب"
+   }
+  },
+  {
+   "word": "Product",
+   "meaning": "The answer when you multiply numbers together.",
+   "eg": "the product of 4 and 6 is 24",
+   "match": "The answer to a multiplication.",
+   "tr": {
+    "ar": "حاصل الضرب",
+    "bn": "গুণফল",
+    "zh": "积",
+    "fr": "Produit",
+    "pl": "Iloczyn",
+    "pt": "Produto",
+    "ro": "Produs",
+    "es": "Producto",
+    "tr": "Çarpım",
+    "uk": "Добуток",
+    "ur": "حاصل ضرب"
+   }
+  },
+  {
+   "word": "Reciprocal",
+   "meaning": "1 divided by a number. Multiplying by the reciprocal undoes multiplying by the number.",
+   "eg": "the reciprocal of 4 is ¹⁄₄",
+   "match": "1 ÷ the number: it undoes it.",
+   "tr": {
+    "ar": "المقلوب",
+    "bn": "অন্যোন্যক",
+    "zh": "倒数",
+    "fr": "Inverse",
+    "pl": "Odwrotność",
+    "pt": "Recíproco",
+    "ro": "Invers",
+    "es": "Recíproco",
+    "tr": "Çarpmaya göre ters",
+    "uk": "Обернене число",
+    "ur": "معکوس"
+   }
+  },
+  {
+   "word": "Scale factor",
+   "meaning": "The number you multiply by to go from one value to another of the same quantity.",
+   "eg": "3 hours to 12 hours: scale factor 4",
+   "match": "Multiply within one quantity.",
+   "tr": {
+    "ar": "معامل القياس",
+    "bn": "স্কেল গুণক",
+    "zh": "比例因子",
+    "fr": "Facteur d'échelle",
+    "pl": "Skala",
+    "pt": "Fator de escala",
+    "ro": "Factor de scală",
+    "es": "Factor de escala",
+    "tr": "Ölçek çarpanı",
+    "uk": "Масштабний коефіцієнт",
+    "ur": "پیمانہ ضارب"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · U8 L7 Inverse proportion (1)",
+   "q": "x × y = 36. Find y when x = 4.",
+   "a": "9"
+  },
+  {
+   "tag": "LAST WEEK · U8 L4 Gradient and the constant of proportionality",
+   "q": "A direct proportion line goes through (0, 0) and (4, 10). What is its gradient?",
+   "a": "2.5"
+  },
+  {
+   "tag": "LAST MONTH · U6 L4 Equal proportion",
+   "q": "Find the missing number: 4 : 6 = 10 : ?",
+   "a": "15"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U8 L8 Tessellation patterns",
+   "q": "The interior angle of a regular hexagon is 120°. How many hexagons meet at each point when they tessellate?",
+   "a": "3"
+  }
+ ],
+ "work": {
+  "dn1": true,
+  "dn2": true
+ },
+ "cycles": [
+  {
+   "short": "Real life",
+   "title": "Solve real-life inverse proportion",
+   "los": "Objective 1",
+   "sectionAnim": "life",
+   "concept": {
+    "title": "More of one, less of the other",
+    "points": [
+     "y is inversely proportional to x when x × y stays the same.",
+     "Workers and time: 3 builders take 8 days, so the job is 24 builder-days. 4 builders take 24 ÷ 4 = 6 days.",
+     "Speed and time for the same journey: speed × time = distance stays the same."
+    ],
+    "key": "Find the total (the product), then divide.",
+    "graph": {
+     "rl": {
+      "xr": [
+       0,
+       12,
+       1
+      ],
+      "yr": [
+       0,
+       24,
+       2
+      ],
+      "xt": "Workers",
+      "yt": "Days",
+      "curves": [
+       {
+        "pts": [
+         [
+          1.0,
+          24.0
+         ],
+         [
+          1.458,
+          16.457
+         ],
+         [
+          1.917,
+          12.522
+         ],
+         [
+          2.375,
+          10.105
+         ],
+         [
+          2.833,
+          8.471
+         ],
+         [
+          3.292,
+          7.291
+         ],
+         [
+          3.75,
+          6.4
+         ],
+         [
+          4.208,
+          5.703
+         ],
+         [
+          4.667,
+          5.143
+         ],
+         [
+          5.125,
+          4.683
+         ],
+         [
+          5.583,
+          4.299
+         ],
+         [
+          6.042,
+          3.972
+         ],
+         [
+          6.5,
+          3.692
+         ],
+         [
+          6.958,
+          3.449
+         ],
+         [
+          7.417,
+          3.236
+         ],
+         [
+          7.875,
+          3.048
+         ],
+         [
+          8.333,
+          2.88
+         ],
+         [
+          8.792,
+          2.73
+         ],
+         [
+          9.25,
+          2.595
+         ],
+         [
+          9.708,
+          2.472
+         ],
+         [
+          10.167,
+          2.361
+         ],
+         [
+          10.625,
+          2.259
+         ],
+         [
+          11.083,
+          2.165
+         ],
+         [
+          11.542,
+          2.079
+         ],
+         [
+          12.0,
+          2.0
+         ]
+        ],
+        "color": "accent3"
+       }
+      ],
+      "dots": [
+       {
+        "x": 3,
+        "y": 8,
+        "color": "accent1",
+        "label": "(3, 8)",
+        "dx": 1.6
+       },
+       {
+        "x": 4,
+        "y": 6,
+        "color": "accent1",
+        "label": "(4, 6)",
+        "dx": 1.6
+       },
+       {
+        "x": 6,
+        "y": 4,
+        "color": "accent1",
+        "label": "(6, 4)",
+        "dx": 1.6
+       }
+      ],
+      "xl": 2,
+      "yl": 4
+     }
+    },
+    "notes": "Ask: what are we assuming about the builders? (They all work at the same rate.)"
+   },
+   "pairs": [
+    {
+     "change": "painters.",
+     "method": {
+      "title": "Workers and time",
+      "steps": [
+       [
+        "Find the total work.",
+        "3 × 8 = 24 builder-days"
+       ],
+       [
+        "Divide by the new number of workers.",
+        "24 ÷ 4"
+       ],
+       [
+        "Answer with units.",
+        "6 days"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "3 builders take 8 days to build a wall. How long would 4 builders take?",
+      "steps": [
+       "24 builder-days",
+       "24 ÷ 4",
+       "6 days"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "Builders",
+         "Days"
+        ],
+        "rows": [
+         [
+          3,
+          8
+         ],
+         [
+          4,
+          "?"
+         ]
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "5 painters take 6 hours to paint a hall. How long would 3 painters take?",
+      "steps": [
+       "30 painter-hours",
+       "30 ÷ 3",
+       "10 hours"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "Painters",
+         "Hours"
+        ],
+        "rows": [
+         [
+          5,
+          6
+         ],
+         [
+          3,
+          "?"
+         ]
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "different speeds.",
+     "method": {
+      "title": "Speed and time",
+      "steps": [
+       [
+        "Distance = speed × time.",
+        "40 × 3 = 120 km"
+       ],
+       [
+        "Time = distance ÷ new speed.",
+        "120 ÷ 60"
+       ],
+       [
+        "Answer.",
+        "2 hours"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A journey takes 3 hours at 40 km/h. How long does it take at 60 km/h?",
+      "steps": [
+       "120 km",
+       "120 ÷ 60",
+       "2 hours"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "Speed (km/h)",
+         "Time (hours)"
+        ],
+        "rows": [
+         [
+          40,
+          3
+         ],
+         [
+          60,
+          "?"
+         ]
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "A journey takes 4 hours at 30 km/h. How long does it take at 40 km/h?",
+      "steps": [
+       "120 km",
+       "120 ÷ 40",
+       "3 hours"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "Speed (km/h)",
+         "Time (hours)"
+        ],
+        "rows": [
+         [
+          30,
+          4
+         ],
+         [
+          40,
+          "?"
+         ]
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "taps filling a pool.",
+     "method": {
+      "title": "Is it inverse?",
+      "steps": [
+       [
+        "More of one means less of the other?",
+        "more people, less each"
+       ],
+       [
+        "Find the product.",
+        "3 × £20 = £60"
+       ],
+       [
+        "Divide.",
+        "£60 ÷ 5 = £12"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A £60 prize is shared equally. 3 people get £20 each. How much does each person get if 5 people share it?",
+      "steps": [
+       "inverse",
+       "£60",
+       "£12 each"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "People",
+         "Each (£)"
+        ],
+        "rows": [
+         [
+          3,
+          20
+         ],
+         [
+          5,
+          "?"
+         ]
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "2 taps fill a pool in 9 hours. How long would 3 taps take?",
+      "steps": [
+       "inverse",
+       "18 tap-hours",
+       "6 hours"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "Taps",
+         "Hours"
+        ],
+        "rows": [
+         [
+          2,
+          9
+         ],
+         [
+          3,
+          "?"
+         ]
+        ]
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "If y is {inversely} proportional to x, then x × y stays the same. 3 builders taking 8 days is a job of 24 {builder-days}. For the same journey, speed × time is the {distance}. More workers means {fewer} days.",
+    "extra": [
+     "directly",
+     "more",
+     "speed"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "4 workers take 6 days. How long do 8 workers take?",
+     "opts": [
+      "3 days",
+      "12 days",
+      "2 days",
+      "10 days"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 24 ÷ 8",
+      "That's direct",
+      "Took off 4",
+      "Added 4"
+     ],
+     "notes": "B: direct thinking."
+    },
+    {
+     "q": "Which pair is inversely proportional?",
+     "opts": [
+      "Speed and time for the same journey",
+      "Hours worked and pay",
+      "Number of tickets and total cost",
+      "Age and height"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ speed × time stays the same",
+      "Direct",
+      "Direct",
+      "Neither"
+     ],
+     "notes": "D: going up together isn't a proportion at all."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Noah",
+     "task": "3 builders take 8 days to build a wall. How long would 6 builders take?",
+     "lines": [
+      "3 → 6 is × 2",
+      "so the days × 2",
+      "8 × 2 = 16 days"
+     ],
+     "wrong": 1,
+     "why": "More builders should finish faster, not slower. Builders and days are inversely proportional: when the builders double, the days halve.",
+     "fix": [
+      "3 → 6 is × 2",
+      "so the days ÷ 2",
+      "8 ÷ 2 = 4 days"
+     ],
+     "notes": "Ask: does it make sense that more builders take longer?"
+    }
+   ],
+   "activity": {
+    "title": "Solve real-life inverse proportion",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "3 builders take 8 days to build a wall. How many builder-days of work is that?",
+       "a": "24"
+      },
+      {
+       "q": "A job is 24 builder-days of work. How long do 4 builders take?",
+       "a": "6 days"
+      },
+      {
+       "q": "Look at the table. Workers × days stays the same. Find the missing number of days.",
+       "a": "4"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "5 painters take 6 hours to paint a hall. How long would 3 painters take?",
+       "a": "10 hours"
+      },
+      {
+       "q": "A journey takes 3 hours at 40 km/h. How long does it take at 60 km/h?",
+       "a": "2 hours"
+      },
+      {
+       "q": "A £60 prize is shared equally. 3 people get £20 each. How much does each get if 5 people share it? If each gets £6, how many people share it?",
+       "a": "£12; 10"
+      }
+     ],
+     "red": [
+      {
+       "q": "2 taps fill a pool in 9 hours. How long do 3 taps take? How many taps would fill it in 2 hours?",
+       "a": "6 hours; 9"
+      },
+      {
+       "q": "A car journey takes 2.5 hours at 48 km/h. How long does it take at 60 km/h?",
+       "a": "2 hours"
+      },
+      {
+       "q": "Food for 12 dogs lasts 10 days. 4 more dogs arrive. How long will the food last now?",
+       "a": "7.5 days"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "ptab": {
+      "heads": [
+       "Workers",
+       "Days"
+      ],
+      "rows": [
+       [
+        2,
+        12
+       ],
+       [
+        6,
+        "?"
+       ]
+      ]
+     }
+    }
+   },
+   "hinge": {
+    "q": "5 workers take 12 days. How long do 6 workers take?",
+    "opts": [
+     "10 days",
+     "14.4 days",
+     "11 days",
+     "13 days"
+    ],
+    "ans": "A",
+    "fs": "28",
+    "why": [
+     "✓ 60 ÷ 6",
+     "Direct",
+     "Took off 1",
+     "Added 1"
+    ],
+    "notes": "B: direct; C and D: additive."
+   }
+  },
+  {
+   "short": "Scale factors",
+   "title": "Use scale factors in inverse proportion",
+   "los": "Objective 2",
+   "sectionAnim": "scale",
+   "concept": {
+    "title": "Multiply one, multiply the other by the reciprocal",
+    "points": [
+     "In inverse proportion, when x is multiplied by a scale factor s, y is multiplied by 1/s.",
+     "Workers × 2, so days × ¹⁄₂. Workers × ³⁄₂, so days × ²⁄₃.",
+     "Direct proportion: both × s. Inverse proportion: × s and × 1/s."
+    ],
+    "key": "Inverse: use the reciprocal of the scale factor.",
+    "graph": {
+     "ptab": {
+      "heads": [
+       "Workers",
+       "Days"
+      ],
+      "rows": [
+       [
+        4,
+        12
+       ],
+       [
+        6,
+        8
+       ]
+      ],
+      "down": [
+       {
+        "from": 0,
+        "to": 1,
+        "t": "× ³⁄₂"
+       }
+      ]
+     }
+    },
+    "notes": "Ask: 12 × ²⁄₃ = 8. Check with the product: 4 × 12 = 6 × 8."
+   },
+   "pairs": [
+    {
+     "change": "pumps.",
+     "method": {
+      "title": "A whole-number scale factor",
+      "steps": [
+       [
+        "Scale factor for x.",
+        "6 → 3 is ÷ 2"
+       ],
+       [
+        "Do the opposite to y.",
+        "10 × 2"
+       ],
+       [
+        "Answer.",
+        "20 days"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "6 workers take 10 days. How long do 3 workers take?",
+      "steps": [
+       "÷ 2",
+       "× 2",
+       "20 days"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "Workers",
+         "Days"
+        ],
+        "rows": [
+         [
+          6,
+          10
+         ],
+         [
+          3,
+          "?"
+         ]
+        ],
+        "down": [
+         {
+          "from": 0,
+          "to": 1,
+          "t": "÷ 2"
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "4 pumps empty a tank in 9 hours. How long do 12 pumps take?",
+      "steps": [
+       "× 3",
+       "÷ 3",
+       "3 hours"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "Pumps",
+         "Hours"
+        ],
+        "rows": [
+         [
+          4,
+          9
+         ],
+         [
+          12,
+          "?"
+         ]
+        ],
+        "down": [
+         {
+          "from": 0,
+          "to": 1,
+          "t": "× 3"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "fewer workers.",
+     "method": {
+      "title": "A fraction scale factor",
+      "steps": [
+       [
+        "Scale factor as a fraction.",
+        "4 → 6 is × ³⁄₂"
+       ],
+       [
+        "Use the reciprocal.",
+        "× ²⁄₃"
+       ],
+       [
+        "Answer.",
+        "12 × ²⁄₃ = 8 days"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "4 workers take 12 days. How long do 6 workers take?",
+      "steps": [
+       "× ³⁄₂",
+       "× ²⁄₃",
+       "8 days"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "Workers",
+         "Days"
+        ],
+        "rows": [
+         [
+          4,
+          12
+         ],
+         [
+          6,
+          "?"
+         ]
+        ],
+        "down": [
+         {
+          "from": 0,
+          "to": 1,
+          "t": "× ³⁄₂"
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "6 workers take 10 days. How long do 4 workers take?",
+      "steps": [
+       "× ²⁄₃",
+       "× ³⁄₂",
+       "15 days"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "Workers",
+         "Days"
+        ],
+        "rows": [
+         [
+          6,
+          10
+         ],
+         [
+          4,
+          "?"
+         ]
+        ],
+        "down": [
+         {
+          "from": 0,
+          "to": 1,
+          "t": "× ²⁄₃"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "x from 6 to 9.",
+     "method": {
+      "title": "Any inverse table",
+      "steps": [
+       [
+        "Scale factor for x.",
+        "4 → 10 is × ⁵⁄₂"
+       ],
+       [
+        "Reciprocal for y.",
+        "× ²⁄₅"
+       ],
+       [
+        "Answer.",
+        "15 × ²⁄₅ = 6"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "y is inversely proportional to x. When x = 4, y = 15. Find y when x = 10.",
+      "steps": [
+       "× ⁵⁄₂",
+       "× ²⁄₅",
+       "y = 6"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "x",
+         "y"
+        ],
+        "rows": [
+         [
+          4,
+          15
+         ],
+         [
+          10,
+          "?"
+         ]
+        ],
+        "down": [
+         {
+          "from": 0,
+          "to": 1,
+          "t": "× ⁵⁄₂"
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "y is inversely proportional to x. When x = 6, y = 12. Find y when x = 9.",
+      "steps": [
+       "× ³⁄₂",
+       "× ²⁄₃",
+       "y = 8"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "x",
+         "y"
+        ],
+        "rows": [
+         [
+          6,
+          12
+         ],
+         [
+          9,
+          "?"
+         ]
+        ],
+        "down": [
+         {
+          "from": 0,
+          "to": 1,
+          "t": "× ³⁄₂"
+         }
+        ]
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "In inverse proportion, if x is multiplied by s, then y is multiplied by the {reciprocal} 1/s. If the workers go from 4 to 6, the days are multiplied by {²⁄₃}. In {direct} proportion, both values are multiplied by s. Check with the {product}.",
+    "extra": [
+     "³⁄₂",
+     "sum",
+     "inverse"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "x and y are inversely proportional. x is multiplied by 4. What is y multiplied by?",
+     "opts": [
+      "¹⁄₄",
+      "4",
+      "−4",
+      "¹⁄₂"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ the reciprocal",
+      "That's direct",
+      "Not a multiplier",
+      "Not the reciprocal of 4"
+     ],
+     "notes": "B: direct thinking."
+    },
+    {
+     "q": "6 workers take 4 days. How long do 4 workers take?",
+     "opts": [
+      "6 days",
+      "2 days",
+      "8 days",
+      "3 days"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 24 ÷ 4, or × ³⁄₂",
+      "Took off 2",
+      "Doubled",
+      "Used × ³⁄₄"
+     ],
+     "notes": "D: using the scale factor, not its reciprocal."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Isla",
+     "task": "4 workers take 12 days. How long do 6 workers take?",
+     "lines": [
+      "4 → 6 is × 3/2",
+      "so the days × 3/2",
+      "12 × 3/2 = 18 days"
+     ],
+     "wrong": 1,
+     "why": "That is direct proportion. More workers should take fewer days. In inverse proportion the days are multiplied by the reciprocal, ²⁄₃.",
+     "fix": [
+      "4 → 6 is × 3/2",
+      "so the days × 2/3",
+      "12 × 2/3 = 8 days"
+     ],
+     "notes": "Ask: check with the product. 4 × 12 = 48, 6 × 18 = 108."
+    }
+   ],
+   "activity": {
+    "title": "Use scale factors in inverse proportion",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "x and y are inversely proportional. x is multiplied by 2. What is y multiplied by?",
+       "a": "¹⁄₂"
+      },
+      {
+       "q": "x is multiplied by ³⁄₂. In inverse proportion, what is y multiplied by?",
+       "a": "²⁄₃"
+      },
+      {
+       "q": "Look at the table. x and y are inversely proportional. Find the missing y.",
+       "a": "3"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "6 workers take 10 days. How long do 3 workers take?",
+       "a": "20 days"
+      },
+      {
+       "q": "4 workers take 12 days. What is the scale factor from 4 workers to 6 workers? How many days do 6 workers take?",
+       "a": "³⁄₂; 8"
+      },
+      {
+       "q": "y is inversely proportional to x. When x = 6, y = 12. Find y when x = 9.",
+       "a": "8"
+      }
+     ],
+     "red": [
+      {
+       "q": "6 workers take 10 days. How long would 4 workers take?",
+       "a": "15 days"
+      },
+      {
+       "q": "y is inversely proportional to x. x goes from 4 to 10. What is the scale factor for x? When x = 4, y = 15. Find y when x = 10.",
+       "a": "⁵⁄₂; 6"
+      },
+      {
+       "q": "A job takes 8 people 15 days. It must be done in 12 days. How many people are needed?",
+       "a": "10"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "ptab": {
+      "heads": [
+       "x",
+       "y"
+      ],
+      "rows": [
+       [
+        4,
+        9
+       ],
+       [
+        12,
+        "?"
+       ]
+      ],
+      "down": [
+       {
+        "from": 0,
+        "to": 1,
+        "t": "× 3"
+       }
+      ]
+     }
+    }
+   },
+   "problem": {
+    "title": "Putting up the tents",
+    "context": "A team of 6 can put up the festival tents in 8 hours. They start at 9 am. After 2 hours, 2 of the team go home. The rest carry on at the same rate.",
+    "question": "(a) How many person-hours does the whole job take? (b) How many hours does the whole job take from 9 am? What time do they finish?",
+    "think": [
+     "6 people for 8 hours: how many person-hours?",
+     "How many person-hours are done after 2 hours?",
+     "How long do 4 people take for the rest?"
+    ],
+    "graph": {
+     "ptab": {
+      "heads": [
+       "Part",
+       "People",
+       "Hours",
+       "Person-hours"
+      ],
+      "rows": [
+       [
+        "Job",
+        6,
+        8,
+        "?"
+       ],
+       [
+        "Start",
+        6,
+        2,
+        "?"
+       ],
+       [
+        "Rest",
+        4,
+        "?",
+        "?"
+       ]
+      ]
+     }
+    },
+    "answer": [
+     "(a) 6 × 8 = 48 person-hours.",
+     "(b) 12 done in 2 hours; 36 left ÷ 4 = 9 hours. 2 + 9 = 11 hours: 8 pm."
+    ],
+    "notes": "Ask: why not just 48 ÷ 4 = 12 hours?"
+   },
+   "hinge": {
+    "q": "x and y are inversely proportional. x is multiplied by ⁵⁄₂. What is y multiplied by?",
+    "opts": [
+     "²⁄₅",
+     "⁵⁄₂",
+     "5",
+     "¹⁄₂"
+    ],
+    "ans": "A",
+    "fs": "28",
+    "why": [
+     "✓ reciprocal",
+     "Direct",
+     "Not the reciprocal",
+     "Not the reciprocal"
+    ],
+    "notes": "B: direct."
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO1",
+    "Table 1: how many worker-days is the job?",
+    "24"
+   ],
+   [
+    "LO1",
+    "Table 1: how long do 2 workers take?",
+    "12 days"
+   ],
+   [
+    "LO1",
+    "Table 1: how long do 6 workers take?",
+    "4 days"
+   ],
+   [
+    "LO2",
+    "The workers are halved. What happens to the days?",
+    "× 2"
+   ],
+   [
+    "LO1",
+    "A trip takes 2 hours at 30 km/h. How long at 60 km/h?",
+    "1 hour"
+   ]
+  ],
+  "silver": [
+   [
+    "LO2",
+    "Table 1: from 4 workers to 12, what is the scale factor? How many days?",
+    "× 3; 2 days"
+   ],
+   [
+    "LO1",
+    "A trip takes 3 hours at 50 km/h. What speed makes it take 2 hours?",
+    "75 km/h"
+   ],
+   [
+    "LO2",
+    "x is multiplied by ³⁄₄. In inverse proportion, what is y multiplied by?",
+    "⁴⁄₃"
+   ],
+   [
+    "LO1",
+    "Is 'pages printed and time the printer runs' direct or inverse?",
+    "Direct"
+   ],
+   [
+    "LO2",
+    "8 people take 15 days. How long do 12 people take?",
+    "10 days"
+   ]
+  ],
+  "gold": [
+   [
+    "LO1",
+    "Table 1: can 5 workers finish in a whole number of days? Explain.",
+    "No: 24 ÷ 5 = 4.8"
+   ],
+   [
+    "LO2",
+    "Explain why 'more of one, less of the other' doesn't always mean inverse proportion.",
+    "The product must stay the same"
+   ],
+   [
+    "LO1",
+    "Food for 12 dogs lasts 10 days. After 4 days, 3 dogs leave. How much longer does the food last?",
+    "8 days"
+   ],
+   [
+    "LO2",
+    "x increases by 25%. In inverse proportion, by what percentage does y decrease?",
+    "20%"
+   ],
+   [
+    "LO1",
+    "2 taps fill a pool in 6 hours. One tap breaks after 1 hour. How long does the whole fill take?",
+    "11 hours"
+   ]
+  ]
+ },
+ "exitA": [
+  {
+   "q": "4 workers take 9 days. How long would 6 workers take?",
+   "a": "6 days"
+  },
+  {
+   "q": "x is multiplied by ³⁄₂. In inverse proportion, what is y multiplied by?",
+   "a": "²⁄₃"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "A journey takes 4 hours at 30 km/h. How long does it take at 40 km/h?",
+   "a": "3 hours"
+  },
+  {
+   "q": "x is multiplied by ⁵⁄₄. In inverse proportion, what is y multiplied by?",
+   "a": "⁴⁄₅"
+  }
+ ],
+ "plenary": {
+  "q": "Why are workers and time inversely proportional? When might they not be?",
+  "follow": "Next lesson: decide whether a relationship is direct or inverse, and find the constant.",
+  "graph": {
+   "rl": {
+    "xr": [
+     0,
+     12,
+     1
+    ],
+    "yr": [
+     0,
+     24,
+     2
+    ],
+    "xt": "Workers",
+    "yt": "Days",
+    "curves": [
+     {
+      "pts": [
+       [
+        1.0,
+        24.0
+       ],
+       [
+        1.458,
+        16.457
+       ],
+       [
+        1.917,
+        12.522
+       ],
+       [
+        2.375,
+        10.105
+       ],
+       [
+        2.833,
+        8.471
+       ],
+       [
+        3.292,
+        7.291
+       ],
+       [
+        3.75,
+        6.4
+       ],
+       [
+        4.208,
+        5.703
+       ],
+       [
+        4.667,
+        5.143
+       ],
+       [
+        5.125,
+        4.683
+       ],
+       [
+        5.583,
+        4.299
+       ],
+       [
+        6.042,
+        3.972
+       ],
+       [
+        6.5,
+        3.692
+       ],
+       [
+        6.958,
+        3.449
+       ],
+       [
+        7.417,
+        3.236
+       ],
+       [
+        7.875,
+        3.048
+       ],
+       [
+        8.333,
+        2.88
+       ],
+       [
+        8.792,
+        2.73
+       ],
+       [
+        9.25,
+        2.595
+       ],
+       [
+        9.708,
+        2.472
+       ],
+       [
+        10.167,
+        2.361
+       ],
+       [
+        10.625,
+        2.259
+       ],
+       [
+        11.083,
+        2.165
+       ],
+       [
+        11.542,
+        2.079
+       ],
+       [
+        12.0,
+        2.0
+       ]
+      ],
+      "color": "accent3"
+     }
+    ],
+    "dots": [
+     {
+      "x": 3,
+      "y": 8,
+      "color": "accent1",
+      "label": "(3, 8)",
+      "dx": 1.6
+     },
+     {
+      "x": 4,
+      "y": 6,
+      "color": "accent1",
+      "label": "(4, 6)",
+      "dx": 1.6
+     },
+     {
+      "x": 6,
+      "y": 4,
+      "color": "accent1",
+      "label": "(6, 4)",
+      "dx": 1.6
+     }
+    ],
+    "xl": 2,
+    "yl": 4
+   }
+  },
+  "notes": "Assumes everyone works at the same rate, and that more people don't get in each other's way."
+ }
+}

@@ -292,6 +292,15 @@ o("U8-L7", "m", "1-yellow-0", "each"); o("U8-L7", "m", "1-yellow-1", "dep", d=1,
 o("U8-L7", "h", "0-red-0", "each"); o("U8-L7", "h", "0-red-1", "one", 2, why="scale the width, so divide the length"); o("U8-L7", "h", "0-red-2", "drop", why="the same skill as 0-red-0")
 o("U8-L7", "h", "1-red-0", "drop", why="the same skill as 1-yellow-0"); o("U8-L7", "h", "1-red-1", "dep", d=1, why="the product shows why it is neither"); o("U8-L7", "h", "1-red-2", "drop", why=YN)
 
+# U8-L8 Inverse proportion (2)
+o("U8-L8", "*", "x-", "drop", why=DUP)
+o("U8-L8", "e", "0-green-0", "drop", why="the same skill as Lesson 7's product"); o("U8-L8", "e", "0-green-1", "drop", why="the same skill as 0-yellow-0"); o("U8-L8", "e", "0-green-2", "one", 1)
+o("U8-L8", "e", "1-green-0", "one", 1); o("U8-L8", "e", "1-green-1", "one", 1); o("U8-L8", "e", "1-green-2", "drop", why="the same skill as 1-yellow-0")
+o("U8-L8", "m", "0-yellow-0", "one", 1); o("U8-L8", "m", "0-yellow-1", "one", 2, why="distance first, then time"); o("U8-L8", "m", "0-yellow-2", "each")
+o("U8-L8", "m", "1-yellow-0", "one", 1); o("U8-L8", "m", "1-yellow-1", "each"); o("U8-L8", "m", "1-yellow-2", "drop", why="the same skill as 1-red-1")
+o("U8-L8", "h", "0-red-0", "each"); o("U8-L8", "h", "0-red-1", "drop", why="the same skill as 0-yellow-1"); o("U8-L8", "h", "0-red-2", "one", 2, why="the new total of dogs, then the product")
+o("U8-L8", "h", "1-red-0", "drop", why="the same skill as 1-yellow-1"); o("U8-L8", "h", "1-red-1", "each"); o("U8-L8", "h", "1-red-2", "one", 2, why="person-days, then divide by the days")
+
 def ruling(lid, lv, s):
     for r in OVR + R:
         if r[0] == lid and r[1] in ("*", lv[0]) and s.startswith(r[2]): return r
@@ -1213,6 +1222,33 @@ def j_U8L7_kind():
     return J("j-U8L7-kind", 2, q, yes, "x × y", v, f"Products: {', '.join(str(a * b) for a, b in zip(xs, ys))}. {'They are all the same, so it is inverse' if inv else 'They change, so it is not inverse'}. {who} is {'right' if yes else 'wrong'}.", "Multiply each pair. Inverse means they are all the same.")
 STEPS2.update({"U8-L7": [(s_U8L7_prod, "medium"), (s_U8L7_both, "medium")]})
 GENS2.update({"U8-L7": [(j_U8L7_kind, "medium")]})
+
+# ---- Unit 8 Lesson 8 ----
+def s_U8L8_workers():
+    w, u, wu = rng.choice([("builders", "days", "builder-days"), ("painters", "hours", "painter-hours"), ("cleaners", "hours", "cleaner-hours")])
+    k = rng.choice([24, 36, 48, 60, 72]); a, b = rng.sample([f for f in _facs(k) if f <= 12], 2)
+    q = f"{a} {w} take {k // a} {u} to finish a job. How long would {b} {w} take?"
+    return STP("st-U8L8-workers", 1, q, [(wu.capitalize(), k, "the total work")], (u.capitalize(), k // b), f"s[0]/{b}",
+        "Workers × time is the total work. Divide it by the new number of workers.", f"{a} × {k // a} = {k} {wu}. {k} ÷ {b} = {k // b} {u}.")
+def s_U8L8_speed():
+    D = rng.choice([60, 120, 180, 240]); sp = [x for x in _facs(D) if 20 <= x <= 120]; a, b = rng.sample(sp, 2)
+    q = f"A journey takes {D // a} hours at {a} km/h. How long does it take at {b} km/h?"
+    return STP("st-U8L8-speed", 1, q, [("Distance (km)", D, "the distance")], ("Hours", round(D / b, 3)), f"s[0]/{b}",
+        "Distance = speed × time. Then time = distance ÷ new speed.", f"{a} × {D // a} = {D} km. {D} ÷ {b} = {round(D / b, 3):g} hours.")
+def s_U8L8_sf():
+    a, b = rng.choice([(6, 4), (9, 6), (4, 10), (10, 4), (4, 5), (5, 4), (8, 10), (10, 8)]); T = b * rng.randint(1, 4)  # a/b terminates, so a typed decimal is exact
+    q = f"{a} workers take {T} days to finish a job. How long would {b} workers take?"
+    return STP("st-U8L8-sf", 2, q, [("Days are multiplied by", a / b, "the reciprocal of the scale factor")], ("Days", a * T // b), f"{T}*s[0]",
+        "Workers × b/a, so days × a/b.", f"Workers × {b}/{a}, so days × {a}/{b}: {T} × {a}/{b} = {a * T // b}.")
+def j_U8L8_sf():
+    a, b = rng.choice([(4, 6), (6, 9), (4, 10), (6, 8), (10, 4)]); T = b * rng.randint(2, 4); who = rng.choice(NAMES); yes = rng.random() < 0.45
+    claim = f"{a}/{b}" if yes else f"{b}/{a}"
+    q = f"{a} workers take {T} days. {who} says that for {b} workers you multiply the days by {claim}. Is {who} right? How many days do {b} workers take?"
+    v = a * T // b
+    if v in nums_in(q): return None
+    return J("j-U8L8-sf", 2, q, yes, "Days", v, f"Workers × {b}/{a}, so days × the reciprocal, {a}/{b}. {who} is {'right' if yes else 'wrong'}. {T} × {a}/{b} = {v}.", "In inverse proportion, use the reciprocal of the scale factor.")
+STEPS2.update({"U8-L8": [(s_U8L8_workers, "medium"), (s_U8L8_speed, "medium"), (s_U8L8_sf, "hard")]})
+GENS2.update({"U8-L8": [(j_U8L8_sf, "hard")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():
