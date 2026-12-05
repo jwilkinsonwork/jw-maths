@@ -265,6 +265,15 @@ o("U8-L4", "m", "1-yellow-0", "each"); o("U8-L4", "m", "1-yellow-1", "each"); o(
 o("U8-L4", "h", "0-red-0", "last", 2, q=[(r"Does it pass through \(\d+, \d+\)\? ", "")], why="a decimal gradient, used backwards"); o("U8-L4", "h", "0-red-1", "one", 2, why="two gradients at the same x"); o("U8-L4", "h", "0-red-2", "one", 2, why="find a gradient, scale it, then use it")
 o("U8-L4", "h", "1-red-0", "each"); o("U8-L4", "h", "1-red-1", "one", 2, why="swap the axes: the reciprocal gradient"); o("U8-L4", "h", "1-red-2", "each")
 
+# U8-L5 Unitary method
+o("U8-L5", "*", "x-", "drop", why=DUP)
+o("U8-L5", "e", "0-green-0", "one", 1); o("U8-L5", "e", "0-green-1", "drop", why="the same skill as Lesson 1's multiplying up"); o("U8-L5", "e", "0-green-2", "drop", why="the same skill as 0-yellow-0")
+o("U8-L5", "e", "1-green-0", "one", 1); o("U8-L5", "e", "1-green-1", "one", 1); o("U8-L5", "e", "1-green-2", "drop", why="the same skill as 1-green-0")
+o("U8-L5", "m", "0-yellow-0", "each"); o("U8-L5", "m", "0-yellow-1", "drop", why="the same skill as 0-yellow-0"); o("U8-L5", "m", "0-yellow-2", "dep", d=1, why="the cost of one can justifies the choice")
+o("U8-L5", "m", "1-yellow-0", "each"); o("U8-L5", "m", "1-yellow-1", "each"); o("U8-L5", "m", "1-yellow-2", "one", 1)
+o("U8-L5", "h", "0-red-0", "each"); o("U8-L5", "h", "0-red-1", "one", 2, why="rate per litre, then scale"); o("U8-L5", "h", "0-red-2", "each")
+o("U8-L5", "h", "1-red-0", "drop", why="the same skill as 1-yellow-0"); o("U8-L5", "h", "1-red-1", "one", 2, why="a fraction constant used backwards"); o("U8-L5", "h", "1-red-2", "each")
+
 def ruling(lid, lv, s):
     for r in OVR + R:
         if r[0] == lid and r[1] in ("*", lv[0]) and s.startswith(r[2]): return r
@@ -1111,6 +1120,33 @@ def j_U8L4_recip():
     return J("j-U8L4-recip", 2, q, yes, u1.capitalize(), ans, f"Going back needs the reciprocal, {a}/{b} = {a / b:g}. {who} is {'right' if yes else 'wrong'}. {N} × {a / b:g} = {ans:g}.", "From b back to a, multiply by the reciprocal of the constant.")
 STEPS2.update({"U8-L4": [(s_U8L4_back, "medium")]})
 GENS2.update({"U8-L4": [(j_U8L4_recip, "medium")]})
+
+# ---- Unit 8 Lesson 5 ----
+def _gbp(p): return f"{p // 100}" if p % 100 == 0 else f"{p / 100:.2f}"
+def s_U8L5_unit():
+    it = rng.choice(["notebooks", "cakes", "tickets", "pens", "bottles"]); n = rng.randint(3, 8); p = 10 * rng.randint(3, 18); m = rng.randint(4, 15)
+    while m % n == 0 or n % m == 0: m = rng.randint(4, 15)
+    q = f"{n} {it} cost £{_gbp(n * p)}. Find the cost of {m} {it}."
+    return STP("st-U8L5-unit", 1, q, [("Cost of 1 (£)", p / 100, f"the cost of one")], ("Cost (£)", m * p / 100), f"{m}*s[0]",
+        "Divide to find the cost of 1. Then multiply.", f"£{_gbp(n * p)} ÷ {n} = £{_gbp(p)}. × {m} = £{_gbp(m * p)}.")
+def s_U8L5_frac():
+    x, y = rng.choice([(2, 3), (4, 5), (2, 5), (4, 7), (5, 8), (4, 3)]); g = rng.randint(2, 4); a, b = x * g, y * g; pk = rng.choice([4, 6, 8, 10, 12])
+    W = a * pk
+    q = f"A recipe for {a} people uses {W} g of pasta. Use a single fraction to find how much pasta is needed for {b} people."
+    return STP("st-U8L5-frac", 2, q, [("Scale factor", y / x, "the single fraction")], ("Pasta (g)", b * pk), f"{W}*s[0]",
+        "The scale factor from a to b is b/a. Simplify it.", f"{b}/{a} = {y}/{x}. {W} × {y}/{x} = {b * pk} g.")
+def j_U8L5_best():
+    a = rng.randint(3, 8); b = rng.randint(4, 12)
+    while b % a == 0 or a % b == 0: b = rng.randint(4, 12)
+    pa, pb = 5 * rng.randint(10, 30), 5 * rng.randint(10, 30)
+    while pa == pb: pb = 5 * rng.randint(10, 30)
+    who = rng.choice(NAMES); say = rng.choice(["A", "B"]); best = "A" if pa < pb else "B"; yes = say == best
+    q = f"Pack A has {a} cans for £{_gbp(a * pa)}. Pack B has {b} cans for £{_gbp(b * pb)}. {who} says pack {say} is better value. Is {who} right? Give the cost of one can in the better pack."
+    v = min(pa, pb) / 100
+    if v in nums_in(q): return None
+    return J("j-U8L5-best", 1, q, yes, "One can (£)", v, f"A: £{_gbp(pa)} a can. B: £{_gbp(pb)} a can. {best} is better value, so {who} is {'right' if yes else 'wrong'}.", "Find the cost of one can in each pack.")
+STEPS2.update({"U8-L5": [(s_U8L5_unit, "medium"), (s_U8L5_frac, "hard")]})
+GENS2.update({"U8-L5": [(j_U8L5_best, "medium")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():

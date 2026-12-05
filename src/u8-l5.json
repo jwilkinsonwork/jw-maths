@@ -1,0 +1,1371 @@
+{
+ "id": "U8-L5",
+ "unit": "Year 8 · Direct and inverse proportion",
+ "title": "Direct proportion: unitary method",
+ "objectives": [
+  {
+   "n": "1",
+   "short": "Go through one",
+   "head": "Use the unitary method",
+   "text": "I can use the unitary method (find the value of one, then any amount) when the scale factor isn't a whole number.",
+   "pos": "Be able to use the 'unitary method' to scale directly proportional values with non-integer scale factors and constants of proportionality",
+   "cycle": "Part 1"
+  },
+  {
+   "n": "2",
+   "short": "One fraction",
+   "head": "Write the multiplier as one fraction",
+   "text": "I can write a non-integer scale factor or constant as a single fraction, and use it in one step.",
+   "pos": "Understand how non-integer scale factors and constants can be expressed as a single fraction discovered from the 'unitary method'; experience pattern spotting",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: use the unitary method"
+  ],
+  [
+   "24–39",
+   "Part 2: write the multiplier as one fraction (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Exit ticket B slips. Optional: two packs of the same snack in different sizes, for a best-buy demo.",
+ "prereq": [
+  {
+   "title": "Dividing money",
+   "remind": "Pounds into pence helps.",
+   "eg": "£6 ÷ 4 = £1.50"
+  },
+  {
+   "title": "Scale factors",
+   "remind": "From one row to another: × the same.",
+   "eg": "2 → 6 is × 3"
+  },
+  {
+   "title": "Fractions of amounts",
+   "remind": "Divide by the bottom, times by the top.",
+   "eg": "³⁄₄ of 20 = 15"
+  }
+ ],
+ "explore": {
+  "title": "the unitary machine",
+  "intro": "You know what some items cost. Set how many you know, their cost, and how many you want. The machine goes through 1 every time.",
+  "prompts": [
+   "Know 4 for £6. Find 7. What do you do to get to 1? Then to 7?",
+   "Watch the single multiplier. How does it link to the numbers you chose?",
+   "When is going through 1 not needed?",
+   "Which way is quicker for 4 → 8? For 4 → 7?"
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Unitary method",
+   "meaning": "Find the value for one unit first, then multiply to find any amount.",
+   "eg": "5 pens cost £4, so 1 costs 80p",
+   "match": "Find one, then multiply.",
+   "tr": {
+    "ar": "طريقة الوحدة",
+    "bn": "ঐকিক নিয়ম",
+    "zh": "单位法",
+    "fr": "Méthode de l'unité",
+    "pl": "Metoda jednostkowa",
+    "pt": "Método da unidade",
+    "ro": "Metoda reducerii la unitate",
+    "es": "Método de reducción a la unidad",
+    "tr": "Birim yöntemi",
+    "uk": "Метод зведення до одиниці",
+    "ur": "اکائی کا طریقہ"
+   }
+  },
+  {
+   "word": "Scale factor",
+   "meaning": "The number you multiply by to go from one value to another of the same quantity.",
+   "eg": "3 hours to 12 hours: scale factor 4",
+   "match": "Multiply within one quantity.",
+   "tr": {
+    "ar": "معامل القياس",
+    "bn": "স্কেল গুণক",
+    "zh": "比例因子",
+    "fr": "Facteur d'échelle",
+    "pl": "Skala",
+    "pt": "Fator de escala",
+    "ro": "Factor de scală",
+    "es": "Factor de escala",
+    "tr": "Ölçek çarpanı",
+    "uk": "Масштабний коефіцієнт",
+    "ur": "پیمانہ ضارب"
+   }
+  },
+  {
+   "word": "Constant of proportionality",
+   "meaning": "The number you multiply one quantity by to get the other. It is the same for every pair.",
+   "eg": "pay = 9 × hours: the constant is 9",
+   "match": "Multiply x by it to get y, every time.",
+   "tr": {
+    "ar": "ثابت التناسب",
+    "bn": "সমানুপাতিক ধ্রুবক",
+    "zh": "比例常数",
+    "fr": "Coefficient de proportionnalité",
+    "pl": "Współczynnik proporcjonalności",
+    "pt": "Constante de proporcionalidade",
+    "ro": "Constantă de proporționalitate",
+    "es": "Constante de proporcionalidad",
+    "tr": "Orantı sabiti",
+    "uk": "Коефіцієнт пропорційності",
+    "ur": "تناسب کا مستقل"
+   }
+  },
+  {
+   "word": "Multiplicative relationship",
+   "meaning": "Two quantities linked by multiplying: one is always the other times the same number.",
+   "eg": "cost = 3 × number of pens",
+   "match": "Linked by multiplying by the same number.",
+   "tr": {
+    "ar": "علاقة ضربية",
+    "bn": "গুণনীয় সম্পর্ক",
+    "zh": "乘法关系",
+    "fr": "Relation multiplicative",
+    "pl": "Zależność multiplikatywna",
+    "pt": "Relação multiplicativa",
+    "ro": "Relație multiplicativă",
+    "es": "Relación multiplicativa",
+    "tr": "Çarpımsal ilişki",
+    "uk": "Мультиплікативне співвідношення",
+    "ur": "ضربی تعلق"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · U8 L4 Gradient and the constant of proportionality",
+   "q": "A direct proportion line goes through (0, 0) and (5, 35). What is its gradient?",
+   "a": "7"
+  },
+  {
+   "tag": "LAST WEEK · U8 L1 Multiplicative relationships",
+   "q": "y is directly proportional to x. When x = 6, y = 42. Find y when x = 9.",
+   "a": "k = 7: 63"
+  },
+  {
+   "tag": "LAST MONTH · U6 L1 Parts and wholes",
+   "q": "Red and blue counters are in the ratio 3 : 5. What fraction of the counters are red?",
+   "a": "³⁄₈"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U8 L5 Comparing quadrilaterals",
+   "q": "How many pairs of parallel sides does a trapezium have?",
+   "a": "1"
+  }
+ ],
+ "work": {
+  "dn1": true,
+  "dn2": true
+ },
+ "cycles": [
+  {
+   "short": "Go through one",
+   "title": "Use the unitary method",
+   "los": "Objective 1",
+   "sectionAnim": "unit",
+   "concept": {
+    "title": "Go through one",
+    "points": [
+     "When the scale factor isn't a whole number (4 → 7), go through 1.",
+     "Divide to find the value of one: 4 pens cost £6, so 1 pen costs £1.50.",
+     "Then multiply to find any amount: 7 pens cost 7 × £1.50 = £10.50. This is the unitary method."
+    ],
+    "key": "Divide down to 1, then multiply up.",
+    "graph": {
+     "ptab": {
+      "heads": [
+       "Pens",
+       "Cost (£)"
+      ],
+      "rows": [
+       [
+        4,
+        6
+       ],
+       [
+        1,
+        "1.50"
+       ],
+       [
+        7,
+        "10.50"
+       ]
+      ],
+      "down": [
+       {
+        "from": 0,
+        "to": 1,
+        "t": "÷ 4"
+       },
+       {
+        "from": 1,
+        "to": 2,
+        "t": "× 7"
+       }
+      ]
+     }
+    },
+    "notes": "Ask: why can't we just use a scale factor from 4 to 7?"
+   },
+   "pairs": [
+    {
+     "change": "apples and pence.",
+     "method": {
+      "title": "Find one, then any",
+      "steps": [
+       [
+        "Divide to find one.",
+        "£6 ÷ 4 = £1.50"
+       ],
+       [
+        "Multiply to the amount you want.",
+        "£1.50 × 7"
+       ],
+       [
+        "Answer with units.",
+        "£10.50"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "4 pens cost £6. How much do 7 pens cost?",
+      "steps": [
+       "1 pen: £1.50",
+       "× 7",
+       "£10.50"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "Pens",
+         "Cost (£)"
+        ],
+        "rows": [
+         [
+          4,
+          6
+         ],
+         [
+          1,
+          "?"
+         ],
+         [
+          7,
+          "?"
+         ]
+        ],
+        "down": [
+         {
+          "from": 0,
+          "to": 1,
+          "t": "÷ 4"
+         },
+         {
+          "from": 1,
+          "to": 2,
+          "t": "× 7"
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "6 apples cost £2.40. How much do 9 apples cost?",
+      "steps": [
+       "1 apple: 40p",
+       "× 9",
+       "£3.60"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "Apples",
+         "Cost (£)"
+        ],
+        "rows": [
+         [
+          6,
+          "2.40"
+         ],
+         [
+          1,
+          "?"
+         ],
+         [
+          9,
+          "?"
+         ]
+        ],
+        "down": [
+         {
+          "from": 0,
+          "to": 1,
+          "t": "÷ 6"
+         },
+         {
+          "from": 1,
+          "to": 2,
+          "t": "× 9"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "milk instead of flour.",
+     "method": {
+      "title": "Scale a recipe",
+      "steps": [
+       [
+        "Amount for 1 person.",
+        "300 ÷ 4 = 75 g"
+       ],
+       [
+        "Times the people you need.",
+        "75 × 6"
+       ],
+       [
+        "Answer.",
+        "450 g"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A recipe for 4 people uses 300 g of flour. How much flour is needed for 6 people?",
+      "steps": [
+       "1 person: 75 g",
+       "× 6",
+       "450 g"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "People",
+         "Flour (g)"
+        ],
+        "rows": [
+         [
+          4,
+          300
+         ],
+         [
+          1,
+          "?"
+         ],
+         [
+          6,
+          "?"
+         ]
+        ],
+        "down": [
+         {
+          "from": 0,
+          "to": 1,
+          "t": "÷ 4"
+         },
+         {
+          "from": 1,
+          "to": 2,
+          "t": "× 6"
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "A recipe for 6 people uses 450 ml of milk. How much milk is needed for 10 people?",
+      "steps": [
+       "1 person: 75 ml",
+       "× 10",
+       "750 ml"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "People",
+         "Milk (ml)"
+        ],
+        "rows": [
+         [
+          6,
+          450
+         ],
+         [
+          1,
+          "?"
+         ],
+         [
+          10,
+          "?"
+         ]
+        ],
+        "down": [
+         {
+          "from": 0,
+          "to": 1,
+          "t": "÷ 6"
+         },
+         {
+          "from": 1,
+          "to": 2,
+          "t": "× 10"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "different pack sizes.",
+     "method": {
+      "title": "Best buy",
+      "steps": [
+       [
+        "Cost of one in each pack.",
+        "£4.20 ÷ 6 = 70p, £6.50 ÷ 10 = 65p"
+       ],
+       [
+        "Compare.",
+        "65p < 70p"
+       ],
+       [
+        "Answer.",
+        "the 10-pack is better value"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "6 cans cost £4.20. 10 cans cost £6.50. Which is better value?",
+      "steps": [
+       "70p each",
+       "65p each",
+       "10 cans"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "Cans",
+         "Cost (£)"
+        ],
+        "rows": [
+         [
+          6,
+          "4.20"
+         ],
+         [
+          1,
+          "?"
+         ],
+         [
+          10,
+          "6.50"
+         ],
+         [
+          1,
+          "?"
+         ]
+        ],
+        "down": [
+         {
+          "from": 0,
+          "to": 1,
+          "t": "÷ 6"
+         },
+         {
+          "from": 2,
+          "to": 3,
+          "t": "÷ 10"
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "4 yoghurts cost £3.60. 6 yoghurts cost £5.10. Which is better value?",
+      "steps": [
+       "90p each",
+       "85p each",
+       "6 yoghurts"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "Yoghurts",
+         "Cost (£)"
+        ],
+        "rows": [
+         [
+          4,
+          "3.60"
+         ],
+         [
+          1,
+          "?"
+         ],
+         [
+          6,
+          "5.10"
+         ],
+         [
+          1,
+          "?"
+         ]
+        ],
+        "down": [
+         {
+          "from": 0,
+          "to": 1,
+          "t": "÷ 4"
+         },
+         {
+          "from": 2,
+          "to": 3,
+          "t": "÷ 6"
+         }
+        ]
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "In the unitary method, you first find the value of {one}. You {divide} by how many you know, then {multiply} by how many you want. It works even when the scale factor isn't a {whole} number.",
+    "extra": [
+     "add",
+     "subtract",
+     "two"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "6 pens cost £9. How much do 4 pens cost?",
+     "opts": [
+      "£6",
+      "£7",
+      "£13.50",
+      "£3"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ £1.50 each × 4",
+      "That's taking off £2 for 2 fewer",
+      "That's 9 × 1.5: the wrong way",
+      "That's 9 − 6"
+     ],
+     "notes": "B: additive thinking."
+    },
+    {
+     "q": "5 kg of potatoes cost £4. How much does 1 kg cost?",
+     "opts": [
+      "80p",
+      "£1.25",
+      "£20",
+      "£1"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ £4 ÷ 5",
+      "That's 5 ÷ 4: the wrong way",
+      "That's 4 × 5",
+      "A guess"
+     ],
+     "notes": "B: dividing the wrong way round."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Leo",
+     "task": "4 pens cost £6. Find the cost of 7 pens.",
+     "lines": [
+      "7 pens is 3 more than 4 pens",
+      "so add £3",
+      "7 pens cost £9"
+     ],
+     "wrong": 1,
+     "why": "Leo added £1 for each extra pen, but a pen costs £1.50. Proportion is about multiplying, not adding the same amount.",
+     "fix": [
+      "1 pen costs £6 ÷ 4 = £1.50",
+      "7 pens cost 7 × £1.50",
+      "7 pens cost £10.50"
+     ],
+     "notes": "Ask: what does 1 pen cost? So what should 3 more pens add?"
+    }
+   ],
+   "activity": {
+    "title": "Use the unitary method",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "5 pens cost £4. How much is 1 pen, in pounds?",
+       "a": "£0.80"
+      },
+      {
+       "q": "1 pen costs 80p. How much do 7 pens cost, in pounds?",
+       "a": "£5.60"
+      },
+      {
+       "q": "Look at the table. 4 pens cost £6. Find the cost of 1 pen, then of 7 pens.",
+       "a": "£1.50; £10.50"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "6 apples cost £2.40. Find the cost of 9 apples.",
+       "a": "£3.60"
+      },
+      {
+       "q": "A recipe for 4 people uses 300 g of flour. How much flour is needed for 6 people?",
+       "a": "450 g"
+      },
+      {
+       "q": "Pack A has 6 cans for £4.20. Pack B has 10 cans for £6.50. Which is better value? What is the cost of one can in the better pack, in pounds?",
+       "a": "B; £0.65"
+      }
+     ],
+     "red": [
+      {
+       "q": "8 metres of fabric costs £14. How much do 3 metres cost? How many metres can you buy for £35?",
+       "a": "£5.25; 20 metres"
+      },
+      {
+       "q": "A car uses 6 litres of fuel to travel 75 km. How far can it travel on 10 litres?",
+       "a": "12.5 km per litre: 125 km"
+      },
+      {
+       "q": "Squash is made with 5 parts water to 2 parts juice. How much water is needed for 300 ml of juice? How much drink is made?",
+       "a": "750 ml; 1050 ml"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "ptab": {
+      "heads": [
+       "Pens",
+       "Cost (£)"
+      ],
+      "rows": [
+       [
+        4,
+        6
+       ],
+       [
+        1,
+        "?"
+       ],
+       [
+        7,
+        "?"
+       ]
+      ],
+      "down": [
+       {
+        "from": 0,
+        "to": 1,
+        "t": "÷ 4"
+       },
+       {
+        "from": 1,
+        "to": 2,
+        "t": "× 7"
+       }
+      ]
+     }
+    }
+   },
+   "hinge": {
+    "q": "6 pens cost £9. How much do 4 pens cost?",
+    "opts": [
+     "£6",
+     "£7",
+     "£13.50",
+     "£3"
+    ],
+    "ans": "A",
+    "fs": "28",
+    "why": [
+     "✓ £1.50 × 4",
+     "Taking off £1 a pen",
+     "The wrong way",
+     "9 − 6"
+    ],
+    "notes": "B: additive thinking."
+   }
+  },
+  {
+   "short": "One fraction",
+   "title": "Write the multiplier as one fraction",
+   "los": "Objective 2",
+   "sectionAnim": "fraction",
+   "concept": {
+    "title": "Two steps become one",
+    "points": [
+     "Divide by 4, then multiply by 7: that is the same as multiplying by ⁷⁄₄.",
+     "So the scale factor from a to b is b/a: from 4 to 7 it is ⁷⁄₄ (1.75).",
+     "Constants work the same way: 3 kg cost £4, so cost = ⁴⁄₃ × mass."
+    ],
+    "key": "From a to b, multiply by b/a.",
+    "graph": {
+     "ptab": {
+      "heads": [
+       "Pens",
+       "Cost (£)"
+      ],
+      "rows": [
+       [
+        4,
+        6
+       ],
+       [
+        7,
+        "10.50"
+       ]
+      ],
+      "down": [
+       {
+        "from": 0,
+        "to": 1,
+        "t": "× ⁷⁄₄"
+       }
+      ]
+     }
+    },
+    "notes": "Ask: what is ÷ 4 then × 7 as one step? Check: 6 × ⁷⁄₄ = 10.5."
+   },
+   "pairs": [
+    {
+     "change": "6 to 9.",
+     "method": {
+      "title": "One multiplier",
+      "steps": [
+       [
+        "Scale factor: new ÷ old, as a fraction.",
+        "4 → 7: ⁷⁄₄"
+       ],
+       [
+        "Simplify if you can.",
+        "⁷⁄₄"
+       ],
+       [
+        "Multiply.",
+        "£6 × ⁷⁄₄ = £10.50"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "4 pens cost £6. Use a single fraction to find the cost of 7 pens.",
+      "steps": [
+       "⁷⁄₄",
+       "6 × 7 ÷ 4",
+       "£10.50"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "Pens",
+         "Cost (£)"
+        ],
+        "rows": [
+         [
+          4,
+          6
+         ],
+         [
+          7,
+          "10.50"
+         ]
+        ],
+        "down": [
+         {
+          "from": 0,
+          "to": 1,
+          "t": "× ⁷⁄₄"
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "6 apples cost £2.40. Use a single fraction to find the cost of 9 apples.",
+      "steps": [
+       "⁹⁄₆ = ³⁄₂",
+       "2.40 × 3 ÷ 2",
+       "£3.60"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "Apples",
+         "Cost (£)"
+        ],
+        "rows": [
+         [
+          6,
+          "2.40"
+         ],
+         [
+          9,
+          "?"
+         ]
+        ],
+        "down": [
+         {
+          "from": 0,
+          "to": 1,
+          "t": "× ?"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "hours and pay.",
+     "method": {
+      "title": "The constant as a fraction",
+      "steps": [
+       [
+        "Constant: y ÷ x as a fraction.",
+        "£4 for 3 kg: ⁴⁄₃"
+       ],
+       [
+        "Write the rule.",
+        "cost = ⁴⁄₃ × mass"
+       ],
+       [
+        "Use it.",
+        "12 kg: 12 × ⁴⁄₃ = £16"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "3 kg of rice costs £4. Write the constant as a fraction, then find the cost of 12 kg.",
+      "steps": [
+       "⁴⁄₃",
+       "cost = ⁴⁄₃ × mass",
+       "£16"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "Rice (kg)",
+         "Cost (£)"
+        ],
+        "rows": [
+         [
+          3,
+          4
+         ],
+         [
+          12,
+          "?"
+         ]
+        ],
+        "across": "× ?"
+       }
+      }
+     },
+     "wedo": {
+      "q": "5 hours of work pays £42. Write the constant as a fraction, then find the pay for 10 hours.",
+      "steps": [
+       "⁴²⁄₅",
+       "pay = ⁴²⁄₅ × hours",
+       "£84"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "Hours",
+         "Pay (£)"
+        ],
+        "rows": [
+         [
+          5,
+          42
+         ],
+         [
+          10,
+          "?"
+         ]
+        ],
+        "across": "× ?"
+       }
+      }
+     }
+    },
+    {
+     "change": "a constant less than 1.",
+     "method": {
+      "title": "Spot the pattern",
+      "steps": [
+       [
+        "Look across each row.",
+        "4 → 6, 8 → 12, 2 → 3"
+       ],
+       [
+        "y ÷ x as a fraction.",
+        "⁶⁄₄ = ³⁄₂"
+       ],
+       [
+        "Write the rule.",
+        "y = ³⁄₂ × x"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "x is 2, 4 and 8; y is 3, 6 and 12. Write y = ? × x with a fraction.",
+      "steps": [
+       "³⁄₂ each time",
+       "y = ³⁄₂ × x",
+       "Check: 8 × ³⁄₂ = 12"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "x",
+         "y"
+        ],
+        "rows": [
+         [
+          2,
+          3
+         ],
+         [
+          4,
+          6
+         ],
+         [
+          8,
+          12
+         ]
+        ],
+        "across": "× ?"
+       }
+      }
+     },
+     "wedo": {
+      "q": "x is 5, 10 and 15; y is 2, 4 and 6. Write y = ? × x with a fraction.",
+      "steps": [
+       "²⁄₅ each time",
+       "y = ²⁄₅ × x",
+       "Check: 15 × ²⁄₅ = 6"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "x",
+         "y"
+        ],
+        "rows": [
+         [
+          5,
+          2
+         ],
+         [
+          10,
+          4
+         ],
+         [
+          15,
+          6
+         ]
+        ],
+        "across": "× ?"
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "Dividing by a and multiplying by b is the same as multiplying by the {fraction} b/a. The scale factor from 4 to 7 is {⁷⁄₄}. The {constant} can be a fraction too. Always check by putting a {value} in.",
+    "extra": [
+     "⁴⁄₇",
+     "difference",
+     "whole"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "Which single multiplier takes 4 to 10?",
+     "opts": [
+      "⁵⁄₂",
+      "²⁄₅",
+      "6",
+      "¹⁰⁄₆"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ ¹⁰⁄₄ = ⁵⁄₂",
+      "Upside down: that takes 10 to 4",
+      "That's adding 6",
+      "Not the right fraction"
+     ],
+     "notes": "B: the fraction upside down."
+    },
+    {
+     "q": "y = ³⁄₄ × x. What is y when x = 20?",
+     "opts": [
+      "15",
+      "26.7",
+      "⁸⁰⁄₃",
+      "23"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 20 ÷ 4 × 3",
+      "That's 20 × ⁴⁄₃",
+      "Also × ⁴⁄₃",
+      "That's adding 3"
+     ],
+     "notes": "B and C: using the reciprocal."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Zara",
+     "task": "4 pens cost £6. Use a single fraction to find the cost of 7 pens.",
+     "lines": [
+      "the scale factor is old ÷ new",
+      "4/7",
+      "£6 × 4/7 = £3.43"
+     ],
+     "wrong": 0,
+     "why": "The scale factor from 4 to 7 is new ÷ old = ⁷⁄₄. Zara's fraction is upside down, so her answer is less than £6, even though 7 pens should cost more.",
+     "fix": [
+      "the scale factor is new ÷ old",
+      "7/4",
+      "£6 × 7/4 = £10.50"
+     ],
+     "notes": "Ask: should 7 pens cost more or less than 4 pens?"
+    }
+   ],
+   "activity": {
+    "title": "Write the multiplier as one fraction",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "What single fraction do you multiply by to go from 4 to 7?",
+       "a": "⁷⁄₄"
+      },
+      {
+       "q": "Work out £6 × ⁷⁄₄.",
+       "a": "£10.50"
+      },
+      {
+       "q": "Look at the table. What is the scale factor from 6 to 9, as a fraction in its simplest form?",
+       "a": "³⁄₂"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "8 kg of sand cost £10. Write the scale factor from 8 kg to 12 kg as a fraction. Find the cost of 12 kg.",
+       "a": "³⁄₂; £15"
+      },
+      {
+       "q": "3 kg of rice costs £4. Write the constant as a fraction. Find the cost of 12 kg.",
+       "a": "⁴⁄₃; £16"
+      },
+      {
+       "q": "x is 5, 10 and 15; y is 2, 4 and 6. Write y = ? × x with a fraction.",
+       "a": "²⁄₅"
+      }
+     ],
+     "red": [
+      {
+       "q": "9 tickets cost £22.50. Write the scale factor from 9 to 15 as a fraction in its simplest form. Find the cost of 15 tickets.",
+       "a": "⁵⁄₃; £37.50"
+      },
+      {
+       "q": "y = ³⁄₄ × x. Find x when y = 18.",
+       "a": "24"
+      },
+      {
+       "q": "From a to b the scale factor is ⁵⁄₂. What is the scale factor from b to a? If b = 35, find a.",
+       "a": "²⁄₅; 14"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "ptab": {
+      "heads": [
+       "Apples",
+       "Cost (£)"
+      ],
+      "rows": [
+       [
+        6,
+        "2.40"
+       ],
+       [
+        9,
+        "?"
+       ]
+      ],
+      "down": [
+       {
+        "from": 0,
+        "to": 1,
+        "t": "× ?"
+       }
+      ]
+     }
+    }
+   },
+   "problem": {
+    "title": "Lasagne for a crowd",
+    "context": "A lasagne for 6 people uses 750 g of mince. Ella is cooking for 14 people. Mince is sold in 500 g packs.",
+    "question": "(a) How much mince does Ella need? (b) How many packs must she buy?",
+    "think": [
+     "How much mince for 1 person?",
+     "Or: what single fraction takes 6 to 14?",
+     "Can she buy part of a pack?"
+    ],
+    "graph": {
+     "ptab": {
+      "heads": [
+       "People",
+       "Mince (g)"
+      ],
+      "rows": [
+       [
+        6,
+        750
+       ],
+       [
+        1,
+        "?"
+       ],
+       [
+        14,
+        "?"
+       ]
+      ]
+     }
+    },
+    "answer": [
+     "(a) 750 ÷ 6 = 125 g each; × 14 = 1750 g (or 750 × ¹⁴⁄₆).",
+     "(b) 1750 ÷ 500 = 3.5, so 4 packs."
+    ],
+    "notes": "Ask: why not 3 packs?"
+   },
+   "hinge": {
+    "q": "8 metres of rope costs £12. What single calculation gives the cost of 10 metres?",
+    "opts": [
+     "12 × ¹⁰⁄₈",
+     "12 × ⁸⁄₁₀",
+     "12 + 2",
+     "12 ÷ 10 × 8"
+    ],
+    "ans": "A",
+    "fs": "26",
+    "why": [
+     "✓ Scale factor ¹⁰⁄₈",
+     "Upside down",
+     "Adding",
+     "Also upside down"
+    ],
+    "notes": "B and D: the fraction the wrong way round."
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO1",
+    "Table 1: what is the cost of 1 pack?",
+    "90p"
+   ],
+   [
+    "LO1",
+    "Table 1: what do 7 packs cost?",
+    "£6.30"
+   ],
+   [
+    "LO1",
+    "Table 1: what do 10 packs cost?",
+    "£9"
+   ],
+   [
+    "LO2",
+    "Write the scale factor from 4 to 10 as a fraction.",
+    "¹⁰⁄₄ = ⁵⁄₂"
+   ],
+   [
+    "LO1",
+    "3 cakes cost £4.50. How much do 5 cakes cost?",
+    "£7.50"
+   ]
+  ],
+  "silver": [
+   [
+    "LO2",
+    "Table 1: write the constant (cost per pack) as a fraction of pounds.",
+    "⁹⁄₁₀"
+   ],
+   [
+    "LO1",
+    "Table 1: how many packs can you buy for £15.30?",
+    "17"
+   ],
+   [
+    "LO2",
+    "A recipe for 8 uses 600 g of flour. Use a single fraction to find the flour for 5 people.",
+    "600 × ⁵⁄₈ = 375 g"
+   ],
+   [
+    "LO1",
+    "Pack A: 5 for £3.40. Pack B: 8 for £5.20. Which is better value?",
+    "B (65p vs 68p)"
+   ],
+   [
+    "LO2",
+    "y = ²⁄₃ × x. Find y when x = 21 and x when y = 10.",
+    "14; 15"
+   ]
+  ],
+  "gold": [
+   [
+    "LO1",
+    "Table 1: a shop offers 12 packs for £10. Is that better value? By how much per pack?",
+    "83.3p vs 90p: yes, about 6.7p"
+   ],
+   [
+    "LO2",
+    "From 6 to 15 the scale factor is ⁵⁄₂. Find two other pairs with the same scale factor.",
+    "e.g. 2 → 5, 10 → 25"
+   ],
+   [
+    "LO1",
+    "A car uses 8 litres for 100 km. How much fuel for 350 km? Fuel is £1.50 a litre. Cost?",
+    "28 litres; £42"
+   ],
+   [
+    "LO2",
+    "Explain why ÷ 4 then × 7 is the same as × 7 then ÷ 4.",
+    "Both are × ⁷⁄₄"
+   ],
+   [
+    "LO1",
+    "A recipe for 6 uses 4 eggs. Can you make it exactly for 9 people with whole eggs? Explain.",
+    "Yes: 6 eggs (× ³⁄₂)"
+   ]
+  ]
+ },
+ "exitA": [
+  {
+   "q": "5 pens cost £4. How much do 8 pens cost, in pounds?",
+   "a": "£6.40"
+  },
+  {
+   "q": "What is the scale factor from 4 to 10, as a fraction in its simplest form?",
+   "a": "⁵⁄₂"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "4 cakes cost £6. How much do 10 cakes cost, in pounds?",
+   "a": "£15"
+  },
+  {
+   "q": "What is the scale factor from 6 to 9, as a fraction in its simplest form?",
+   "a": "³⁄₂"
+  }
+ ],
+ "plenary": {
+  "q": "Explain how the unitary method and the single fraction b/a are really the same calculation.",
+  "follow": "Next lesson: chains of reasoning, and using reciprocals to work backwards.",
+  "graph": {
+   "ptab": {
+    "heads": [
+     "Pens",
+     "Cost (£)"
+    ],
+    "rows": [
+     [
+      4,
+      6
+     ],
+     [
+      7,
+      "10.50"
+     ]
+    ],
+    "down": [
+     {
+      "from": 0,
+      "to": 1,
+      "t": "× ⁷⁄₄"
+     }
+    ]
+   }
+  },
+  "notes": "÷ a then × b = × b/a."
+ }
+}
