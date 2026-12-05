@@ -428,6 +428,15 @@ o("U9-L10", "m", "1-yellow-0", "drop", why="the same skill as Lesson 9"); o("U9-
 o("U9-L10", "h", "0-red-0", "one", 2, why="two changes in a row"); o("U9-L10", "h", "0-red-1", "drop", why="the same skill as 0-red-0"); o("U9-L10", "h", "0-red-2", "one", 2, why="find the multiplier from the range, then use it")
 o("U9-L10", "h", "1-red-0", "one", 2, why="build five numbers from four measures"); o("U9-L10", "h", "1-red-1", "one", 2, why="build four numbers from mode, median and mean"); o("U9-L10", "h", "1-red-2", "drop", why="the same skill as 1-green-0")
 
+# U9-L11 Averages from bar charts and frequency tables
+o("U9-L11", "*", "x-", "drop", why=DUP)
+o("U9-L11", "e", "0-green-0", "drop", why="the same skill as 0-green-2"); o("U9-L11", "e", "0-green-1", "one", 1); o("U9-L11", "e", "0-green-2", "one", 1)
+o("U9-L11", "e", "1-green-0", "drop", why="the same skill as 0-green-2"); o("U9-L11", "e", "1-green-1", "drop", why="the same skill as 0-green-1"); o("U9-L11", "e", "1-green-2", "drop", why=REPL)
+o("U9-L11", "m", "0-yellow-0", "drop", why="the same skill as the stepped median"); o("U9-L11", "m", "0-yellow-1", "drop", why="the same skill as the stepped median"); o("U9-L11", "m", "0-yellow-2", "drop", why="the same skill as Lesson 8")
+o("U9-L11", "m", "1-yellow-0", "drop", why="the same skill as the stepped median"); o("U9-L11", "m", "1-yellow-1", "drop", why="the same skill as the stepped median"); o("U9-L11", "m", "1-yellow-2", "drop", why="the same skill as Lesson 8")
+o("U9-L11", "h", "0-red-0", "drop", why="the same skill as Lesson 8"); o("U9-L11", "h", "0-red-1", "one", 2, why="a frequency that makes a unique mode"); o("U9-L11", "h", "0-red-2", "one", 2, why="test values of k against the median")
+o("U9-L11", "h", "1-red-0", "one", 2, why="satisfy the mode and the median together"); o("U9-L11", "h", "1-red-1", "one", 2, why="a new middle position after adding data"); o("U9-L11", "h", "1-red-2", "drop", why="the same skill as Lesson 8")
+
 def ruling(lid, lv, s):
     for r in OVR + R:
         if r[0] == lid and r[1] in ("*", lv[0]) and s.startswith(r[2]): return r
@@ -1729,6 +1738,31 @@ def j_U9L10_range():
     return J("j-U9L10-range", 1, q, yes, "New mean", nm, f"The new mean is {nm}. The new range is {new_rg}: {'multiplying stretches the range' if mult else 'adding moves both ends, so the range stays the same'}. {who} is {'right' if yes else 'wrong'}.", "Adding shifts; multiplying stretches.")
 STEPS2.update({"U9-L10": [(s_U9L10_build, "medium")]})
 GENS2.update({"U9-L10": [(j_U9L10_range, "medium")]})
+
+# ---- Unit 9 Lesson 11 ----
+def _u9l11_med(D):
+    a = [v for v, f in D for _ in range(f)]; n = len(a)
+    return a[(n - 1) // 2] if n % 2 else (a[n // 2 - 1] + a[n // 2]) / 2
+def s_U9L11_median():
+    D = [(v, rng.randint(1, 9)) for v in range(1, 5)]; n = sum(f for _, f in D); md = _u9l11_med(D)
+    txt = ", ".join(f"score {v}: {f}" for v, f in D)
+    q = f"A frequency table shows {txt}. What is the median score?"
+    run, c = [], 0
+    for _, f in D: c += f; run.append(c)
+    return STP("st-U9L11-median", 2, q, [("Total frequency", n, "add the frequencies"), ("Middle position", (n + 1) / 2, "(n + 1) ÷ 2")], ("Median", md), "",
+        "Add a running total and find where it reaches the middle position.", f"n = {n}, middle position {(n + 1) / 2:g}. Running total {', '.join(map(str, run))}, so the median is {md:g}.")
+def j_U9L11_mode():
+    who = rng.choice(NAMES); yes = rng.random() < 0.45
+    while True:
+        D = [(v, rng.randint(1, 9)) for v in range(5)]; F = [f for _, f in D]
+        if F.count(max(F)) == 1 and F.index(max(F)) != max(F) and max(F) > 4: break
+    mode = F.index(max(F)); claim = mode if yes else max(F); n = sum(F)
+    txt = ", ".join(f"{v} pets: {f}" for v, f in D)
+    q = f"A bar chart shows {txt}. {who} says the mode is {claim}. Is {who} right? How many people are in the chart?"
+    if n in nums_in(q): return None
+    return J("j-U9L11-mode", 1, q, yes, "People", n, f"There are {n} people. The tallest bar is {max(F)} people with {mode} pets, so the mode is {mode}. {who} is {'right' if yes else 'wrong: ' + str(max(F)) + ' is the frequency'}.", "The mode is a value, not a bar height.")
+STEPS2.update({"U9-L11": [(s_U9L11_median, "medium")]})
+GENS2.update({"U9-L11": [(j_U9L11_mode, "medium")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():
