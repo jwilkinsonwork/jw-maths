@@ -5,21 +5,21 @@ U8-L1,easy,Squash is 25 ml juice and 125 ml water. Zara doubles both amounts. Is
 U8-L1,easy,"Pay for 1, 2 and 4 hours is £6, £12 and £24. What is pay ÷ hours each time?",Pay ÷ hours,Not used,,the question gives part of the method away
 U8-L1,easy,y = 5 × x. Find y when x = 9.,y,One answer,1,
 U8-L1,easy,Look at the table. Find the constant of proportionality.,Constant,One answer,1,
-U8-L1,easy,y = 10 × x. Find y when x = 11.,answer,Not used,,a near copy of one of the lesson's own question types
+U8-L1,easy,y = 10 × x. Find y when x = 9.,answer,Not used,,a near copy of one of the lesson's own question types
 U8-L1,medium,A recipe for 2 people uses 125 g of sugar and 5 apples. How much of each for 10 people?,Sugar (g) · Apples,Not used,,replaced by a version that can be stepped or plain
 U8-L1,medium,"5 m of rope costs £10. Find the cost of 20 m, and the length you get for £50.",Cost (£) · Length (m),Each answer,2,
 U8-L1,medium,"A paint is 10 ml red and 40 ml white. Which mix is the same colour: 40 : 160, 40 : 10, 30 : 60?",Same colour,Not used,,a two- or three-option choice that can be guessed
 U8-L1,medium,"x is 3, 4, 9 and y is 21, 28, 63. Is y directly proportional to x?",Directly proportional?,Not used,,a two- or three-option choice that can be guessed
 U8-L1,medium,"x is 3, 5, 7 and y is 21, 35, 49. Find the constant of proportionality, then find y when x = 13.",Constant · y when x = 13,Each answer,2,
 U8-L1,medium,The cost of apples is directly proportional to their mass. 2 kg cost £10. Find the cost per kg and the cost of 8 kg.,Per kg (£) · 8 kg (£),Not used,,the same skill as 1-yellow-1
-U8-L1,medium,"y is directly proportional to x, and y = 72 when x = 9. Find y when x = 15.",answer,Not used,,a near copy of one of the lesson's own question types
+U8-L1,medium,"y is directly proportional to x, and y = 36 when x = 6. Find y when x = 15.",answer,Not used,,a near copy of one of the lesson's own question types
 U8-L1,medium,A mix is 5 parts blue to 4 parts yellow. Kai has 40 ml of blue. How much yellow is needed?,Yellow (ml),One answer,2,find the scale factor from one part
 U8-L1,hard,A recipe for 6 people uses 420 g of pasta. How much for 2 people? For 6 people?,2 people (g) · 6 people (g),Each answer,2,
 U8-L1,hard,"A club has boys and girls in the ratio 2 : 3. There are 6 boys. Then 8 more boys and 8 more girls join. What is the new ratio of boys to girls, in its simplest form?",Boys : girls,One answer,2,"add, then simplify"
 U8-L1,hard,"y is directly proportional to x. When x = 7, y = 49. Find x when y = 70.",x,Not used,,replaced by a version that can be stepped or plain
 U8-L1,hard,"y is directly proportional to x. x is 5, 7, ? and y is 40, ?, 104. Find the missing numbers.",Missing y · Missing x,Each answer,2,
 U8-L1,hard,Is the perimeter of a square directly proportional to its side length? Is its area? Find the area of a square with side 5 cm and one with side 10 cm.,Directly proportional · Side 5 (cm²) · Side 10 (cm²),Is it right? + justify,3,the two areas justify which is proportional
-U8-L1,hard,"y is directly proportional to x, and y = 9 when x = 3. Find x when y = 42.",answer,Not used,,a near copy of one of the lesson's own question types
+U8-L1,hard,"y is directly proportional to x, and y = 27 when x = 3. Find x when y = 108.",answer,Not used,,a near copy of one of the lesson's own question types
 U8-L1,medium,"x is 2, 5, 7 and y is 6, 15, 22. Leo says y is directly proportional to x. Is Leo right? Give the constant of proportionality from the first pair.",Is it right? (Yes/No) · Constant from the first pair,Is it right? + justify,2,new question; 13 of 30 have the answer Yes
 U8-L1,hard,A paint is 10 ml red and 40 ml white. Mia adds 10 ml of each and says the colour is the same. Is Mia right? Give the amount of white needed with 20 ml of red to keep the same colour.,Is it right? (Yes/No) · White (ml),Is it right? + justify,2,new question; 11 of 30 have the answer Yes
 U8-L1,medium,"y is directly proportional to x. When x = 5, y = 20. Find y when x = 12.",Constant of proportionality · y,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
@@ -32,24 +32,24 @@ U8-L2,easy,Which stays the same for every row of a ratio table: the scale factor
 U8-L2,easy,1 gallon = 8 pints. How many pints are in 5 gallons?,Pints,One answer,1,
 U8-L2,easy,Look at the double number line: £5 = $6. How many dollars is £25?,Dollars,One answer,1,
 U8-L2,easy,2 m of cable costs £16. Find the cost of 12 m.,Cost (£),Not used,,the same skill as Lesson 1's ratio table
-U8-L2,easy,Convert 12 gallons to pints. (Multiply by 8.),answer,Not used,,a near copy of one of the lesson's own question types
-U8-L2,easy,Convert 4 weeks to days. (Multiply by 7.),answer,Not used,,a near copy of one of the lesson's own question types
-U8-L2,easy,Convert 3 feet to inches. (Multiply by 12.),answer,Not used,,a near copy of one of the lesson's own question types
-U8-L2,easy,Convert 6 hours to minutes. (Multiply by 60.),answer,Not used,,a near copy of one of the lesson's own question types
+U8-L2,easy,Convert 4 feet to inches. (Multiply by 12.),answer,Not used,,a near copy of one of the lesson's own question types
+U8-L2,easy,Convert 9 gallons to pints. (Multiply by 8.),answer,Not used,,a near copy of one of the lesson's own question types
+U8-L2,easy,Convert 2 weeks to days. (Multiply by 7.),answer,Not used,,a near copy of one of the lesson's own question types
+U8-L2,easy,Convert 4 hours to minutes. (Multiply by 60.),answer,Not used,,a near copy of one of the lesson's own question types
 U8-L2,medium,"3 packs = 30 pencils, 9 = 90, 21 = 210. Find the scale factors from the first row to the second and to the third, and the constant.",To row 2 · To row 3 · Constant,Each answer,3,
 U8-L2,medium,"5 tickets cost £25. Find the cost of 15 tickets, and of 12 tickets.",15 tickets (£) · 12 tickets (£),Each answer,2,
 U8-L2,medium,3 boxes hold 36 eggs. How many eggs are in 12 boxes? In 7?,12 boxes · 7 boxes,Not used,,the same skill as 0-yellow-1
 U8-L2,medium,1 gallon = 8 pints. How many pints are in 9 gallons? How many gallons are in 32 pints?,Pints · Gallons,Each answer,2,
 U8-L2,medium,"£2 = 3. Find the number of dollars for £14, and the number of pounds for18.",Dollars · Pounds,Each answer,2,
 U8-L2,medium,8 kg of flour costs £6. Find the cost of 24 kg and of 4 kg.,24 kg (£) · 4 kg (£),Not used,,the same skill as 0-yellow-1
-U8-L2,medium,"3 kg of rice costs £21. How much do 15 kg cost, in pounds?",answer,Not used,,a near copy of one of the lesson's own question types
+U8-L2,medium,"3 kg of rice costs £27. How much do 9 kg cost, in pounds?",answer,Not used,,a near copy of one of the lesson's own question types
 U8-L2,hard,"x is 4, 16, ? and y is 32, ?, 120. Find the scale factor from x = 4 to x = 16, the constant, and the two missing values.",Scale factor · Constant · Missing y · Missing x,Each answer,4,
 U8-L2,hard,3 notebooks cost £12. Use the constant to find the cost of 19 notebooks. Use a scale factor to find how many you get for £48.,Cost (£) · Notebooks,Not used,,the same skill as 0-yellow-1
 U8-L2,hard,"In a table, the scale factor from row 1 to row 2 is 6, and the constant of proportionality is 6. Row 1 has x = 3. Find y in row 1, and x and y in row 2.",y in row 1 · x in row 2 · y in row 2,Each answer,3,
 U8-L2,hard,"On a map, 4 cm represents 10 km. How many km do 16 cm represent? How many cm represent 80 km?",km · cm,Each answer,2,
 U8-L2,hard,1 kg is about 2.2 lb. A suitcase weighs 55 lb. What is that in kg? The limit is 30 kg. Is it over?,kg · Limit,Is it right? + justify,2,the mass in kg justifies over or not
 U8-L2,hard,A recipe uses 2 eggs for every 250 g of flour. Ana has 750 g of flour and 2 eggs. How many eggs are needed to use all the flour? How many more eggs are needed?,Eggs needed · More eggs,Each answer,2,
-U8-L2,hard,£5 = €6. How many pounds is €60?,answer,Not used,,a near copy of one of the lesson's own question types
+U8-L2,hard,£5 = €6. How many pounds is €42?,answer,Not used,,a near copy of one of the lesson's own question types
 U8-L2,medium,"In a ratio table, x = 5 goes with y = 15. The next row has x = 30. Ruby says the scale factor from the first row to the second is 6. Is Ruby right? Give y in the second row.",Is it right? (Yes/No) · y in the second row,Is it right? + justify,2,new question; 12 of 30 have the answer Yes
 U8-L2,medium,£5 = $6. How many pounds is $72?,Scale factor · Pounds,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
 U8-L2,medium,5 cinema tickets cost £20. Find the cost of 16 tickets.,Cost of one ticket (£) · Cost (£),Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
@@ -60,15 +60,15 @@ U8-L3,easy,"Which shows direct proportion: a straight line through (0, 0), or a 
 U8-L3,easy,Use the graph to convert 15 kg to lb.,Lb,One answer,1,
 U8-L3,easy,10 pounds = 12 euros. How many euros is 40 pounds?,Euros,Not used,,the same skill as Lesson 2's conversions
 U8-L3,easy,"A conversion graph goes through (0, 0) and (40, 50), with pounds across and dollars up. How many dollars is 8 pounds?",Dollars,Not used,,the same skill as reading the conversion graph
-U8-L3,easy,"A straight line through (0, 0) passes through (5, 25). Find y when x = 11.",answer,Not used,,a near copy of one of the lesson's own question types
+U8-L3,easy,"A straight line through (0, 0) passes through (3, 21). Find y when x = 10.",answer,Not used,,a near copy of one of the lesson's own question types
 U8-L3,medium,"A straight line goes through (0, 0) and (2, 6). Find y when x = 10, and x when y = 30.",y · x,Not used,,the same skill as Lesson 1's constant questions
 U8-L3,medium,"The points (3, 18), (6, 36) and (9, 52) are meant to show direct proportion, but one is wrong. What should y be when x = 9?",y,One answer,1,
 U8-L3,medium,"A taxi's cost graph goes through (0, 5) and (5, 15). Is the cost directly proportional to the miles? What is the cost per mile?",Direct proportion? · Per mile (£),Final answer only,1,
 U8-L3,medium,"50 kg = 110 lb. Convert 30 kg to lb, and 88 lb to kg.",Lb · Kg,Not used,,the same skill as Lesson 2's conversions both ways
 U8-L3,medium,40 pounds = 50 dollars. Convert 320 pounds to dollars.,Dollars,One answer,1,
 U8-L3,medium,Which is further: 40 miles or 67 km? Give 40 miles in km.,Further · km,Is it right? + justify,2,the distance in km justifies which is further
-U8-L3,medium,50 miles = 80 km. How many km is 550 miles?,answer,Not used,,a near copy of one of the lesson's own question types
-U8-L3,medium,50 pounds = 60 euros. How many euros is 750 pounds?,answer,Not used,,a near copy of one of the lesson's own question types
+U8-L3,medium,50 pounds = 60 euros. How many euros is 1000 pounds?,answer,Not used,,a near copy of one of the lesson's own question types
+U8-L3,medium,50 miles = 80 km. How many km is 400 miles?,answer,Not used,,a near copy of one of the lesson's own question types
 U8-L3,medium,40 pounds = 50 dollars. How many dollars is 760 pounds?,answer,Not used,,a near copy of one of the lesson's own question types
 U8-L3,hard,"Line A goes through (0, 0) and (3, 27). Line B goes through (0, 0) and (5, 30). Which has the bigger constant of proportionality, and by how much?",Bigger · By,Not used,,a two- or three-option choice that can be guessed
 U8-L3,hard,"A straight line through the origin passes through (4, 2). Does it pass through (8, 4)? Find y when x = 18.",On the line? · y,Final answer only,2,a constant that isn't a whole number
@@ -76,7 +76,7 @@ U8-L3,hard,"Graph P goes through (2, 5) and (6, 13). Graph Q goes through (0, 0)
 U8-L3,hard,"A graph of cost against litres of fuel goes through (0, 0) and (10, 16). Find the cost of 45 litres, and how many litres you get for £80.",Cost (£) · Litres,Each answer,2,
 U8-L3,hard,5 miles = 8 km and 1 km = 1000 m. How many metres is 20 miles?,Metres,One answer,2,two conversions in a row
 U8-L3,hard,"A graph converts °C to °F. It goes through (0, 32) and (100, 212). Is it direct proportion? What is 40 °C in °F?",Direct proportion? · °F,Final answer only,2,a straight line that isn't direct proportion
-U8-L3,hard,"A straight line through (0, 0) passes through (2, 3). Find y when x = 18.",answer,Not used,,a near copy of one of the lesson's own question types
+U8-L3,hard,"A straight line through (0, 0) passes through (6, 9). Find y when x = 20.",answer,Not used,,a near copy of one of the lesson's own question types
 U8-L3,hard,"A straight line goes through (1, 3) and (4, 12). Zara says it shows direct proportion. Is Zara right? Give the value of y where the line meets the y-axis.",Is it right? (Yes/No) · y where it meets the y-axis,Is it right? + justify,2,new question; 9 of 30 have the answer Yes
 U8-L3,medium,"A conversion graph is a straight line through (0, 0) and (50, 60), with pounds across and euros up. Convert 250 pounds to euros.",Scale factor · Euros,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
 U8-L4,easy,Look at the graph. What is its gradient?,Gradient,One answer,1,
@@ -85,21 +85,21 @@ U8-L4,easy,"A line through the origin has gradient 7. Which is its equation: y =
 U8-L4,easy,£1 = $1.5. How many dollars is £8?,Dollars,Not used,,the same skill as Lesson 2's conversions
 U8-L4,easy,From dollars to pounds the constant is 0.5: pounds = 0.5 × dollars. How many pounds is 20 dollars?,Pounds,Not used,,the same skill as Lesson 2's conversions
 U8-L4,easy,What is the reciprocal of 10?,Reciprocal,One answer,1,
-U8-L4,easy,"A direct proportion line goes through (0, 0) and (2, 24). What is its gradient?",answer,Not used,,a near copy of one of the lesson's own question types
+U8-L4,easy,"A direct proportion line goes through (0, 0) and (2, 20). What is its gradient?",answer,Not used,,a near copy of one of the lesson's own question types
 U8-L4,medium,"A line goes through (0, 0) and (3, 9). Find its gradient and y when x = 12.",Gradient · y,Not used,,the same skill as Lesson 3's line through the origin
 U8-L4,medium,"A graph of cost (£) against mass (kg) goes through (0, 0) and (2, 15). How many pounds per kg? What do 7 kg cost?",Pounds per kg · Answer,Each answer,2,
 U8-L4,medium,"Line A goes through (0, 0) and (2, 12). Line B goes through (0, 0) and (4, 12). Which is steeper? What is the gradient of the steeper line?",Steeper · Gradient,Is it right? + justify,2,the gradient justifies which line is steeper
 U8-L4,medium,y = 1.25x. Write x = ? × y. Then find x when y = 40.,x = ? × y · x,Each answer,2,
 U8-L4,medium,"x is 3 and 9, y is 27 and 81. Find the constant from x to y and from y to x.",x to y · y to x,Each answer,2,
 U8-L4,medium,1 gallon = 4 litres. What do you multiply litres by to get gallons? How many gallons is 40 litres?,Multiply by · Answer,Not used,,the same skill as 1-yellow-0
-U8-L4,medium,3 units of A = 4 units of B. Convert 36 units of B into A.,answer,Not used,,a near copy of one of the lesson's own question types
+U8-L4,medium,5 units of A = 8 units of B. Convert 120 units of B into A.,answer,Not used,,a near copy of one of the lesson's own question types
 U8-L4,hard,"A line through the origin has gradient 0.5. Does it pass through (8, 4)? Find x when y = 11.",On the line? · x,Final answer only,2,"a decimal gradient, used backwards"
 U8-L4,hard,"Two lines through the origin have gradients 5 and 3. When x = 6, how far apart are they?",Distance apart,One answer,2,two gradients at the same x
 U8-L4,hard,"A line through the origin goes through (4, 6). A second line through the origin is three times as steep. Find y on the second line when x = 10.",y,One answer,2,"find a gradient, scale it, then use it"
 U8-L4,hard,2 inches = 5 cm. Find the constant from inches to cm and from cm to inches. Convert 75 cm to inches.,inches to cm · cm to inches · Inches,Each answer,3,
 U8-L4,hard,"A graph of y against x goes through (0, 0) and (4, 10). What is the gradient of the graph of x against y?",Gradient,One answer,2,swap the axes: the reciprocal gradient
 U8-L4,hard,"The constant from a to b is 7/6. What is the constant from b to a? If b = 56, find a.",b to a · a,Each answer,2,
-U8-L4,hard,"A graph of y against x goes through (0, 0) and (8, 9). What is the gradient of the graph of x against y? (A fraction is fine.)",answer,Not used,,a near copy of one of the lesson's own question types
+U8-L4,hard,"A graph of y against x goes through (0, 0) and (3, 6). What is the gradient of the graph of x against y? (A fraction is fine.)",answer,Not used,,a near copy of one of the lesson's own question types
 U8-L4,medium,"2 inches = 5 cm, so cm = 2.5 × inches. Ruby says that to change cm to inches you multiply by 0.4. Is Ruby right? Give 15 cm in inches.",Is it right? (Yes/No) · Inches,Is it right? + justify,2,new question; 17 of 30 have the answer Yes
 U8-L4,medium,"A direct proportion line goes through (0, 0) and (4, 14). Find x when y = 56.",Gradient · x,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
 U8-L5,easy,"8 apples cost £8. How much is 1, in pounds?",Cost of 1 (£),One answer,1,
@@ -108,21 +108,21 @@ U8-L5,easy,"Look at the table. 3 tickets cost £3.90. Find the cost of 1, then o
 U8-L5,easy,What single fraction do you multiply by to go from 6 to 7?,Multiplier,One answer,1,
 U8-L5,easy,Work out £32 × 6/4.,Answer (£),One answer,1,
 U8-L5,easy,"Look at the table. What is the scale factor from 10 to 15, as a fraction in its simplest form?",Scale factor,Not used,,the same skill as 1-green-0
-U8-L5,easy,"5 pens cost £9. How much does 1 pen cost, in pounds?",answer,Not used,,a near copy of one of the lesson's own question types
+U8-L5,easy,"4 pens cost £4. How much does 1 pen cost, in pounds?",answer,Not used,,a near copy of one of the lesson's own question types
 U8-L5,medium,4 pens cost £6.40. Find the cost of 11.,Cost (£),Each answer,1,
 U8-L5,medium,A recipe for 5 people uses 225 g of rice. How much rice is needed for 7 people?,Rice (g),Not used,,the same skill as 0-yellow-0
 U8-L5,medium,"Pack A has 6 cans for £5.10. Pack B has 5 cans for £7.50. Which is better value? What is the cost of one can in the better pack, in pounds?",Better value · One can (£),Is it right? + justify,2,the cost of one can justifies the choice
 U8-L5,medium,6 kg of sand cost £36. Write the scale factor from 6 kg to 15 kg as a fraction. Find the cost of 15 kg.,Scale factor · Cost (£),Each answer,2,
 U8-L5,medium,7 litres of paint costs £10. Write the constant as a fraction. Find the cost of 28 litres.,Constant · Cost (£),Each answer,2,
 U8-L5,medium,"x is 15, 20, 25; y is 9, 12, 15. Write y = ? × x with a fraction.",y = ? × x,One answer,1,
-U8-L5,medium,"7 cakes cost £6.30. How much do 6 cakes cost, in pounds?",answer,Not used,,a near copy of one of the lesson's own question types
+U8-L5,medium,"4 cakes cost £1.20. How much do 7 cakes cost, in pounds?",answer,Not used,,a near copy of one of the lesson's own question types
 U8-L5,hard,8 m of fabric costs £16. How much do 7 m cost? How many metres can you buy for £52?,7 m (£) · Metres,Each answer,2,
 U8-L5,hard,A car uses 6 litres of fuel to travel 60 km. How far can it travel on 11 litres?,km,One answer,2,"rate per litre, then scale"
 U8-L5,hard,Squash is made with 3 parts water to 4 parts juice. How much water is needed for 800 ml of juice? How much drink is made?,Water (ml) · Drink (ml),Each answer,2,
 U8-L5,hard,12 tickets cost £42. Write the scale factor from 12 to 16 as a fraction in its simplest form. Find the cost of 16 tickets.,Scale factor · Cost (£),Not used,,the same skill as 1-yellow-0
 U8-L5,hard,y = 2/3 × x. Find x when y = 16.,x,One answer,2,a fraction constant used backwards
 U8-L5,hard,"From a to b the scale factor is 3/4. What is the scale factor from b to a? If b = 15, find a.",b to a · a,Each answer,2,
-U8-L5,hard,y = 2/5 × x. Find x when y = 24.,answer,Not used,,a near copy of one of the lesson's own question types
+U8-L5,hard,y = 5/2 × x. Find x when y = 35.,answer,Not used,,a near copy of one of the lesson's own question types
 U8-L5,medium,Pack A has 5 cans for £5.75. Pack B has 7 cans for £7.70. Isla says pack A is better value. Is Isla right? Give the cost of one can in the better pack.,Is it right? (Yes/No) · One can (£),Is it right? + justify,2,new question; 19 of 30 have the answer Yes
 U8-L5,medium,4 pens cost £1.20. Find the cost of 13 pens.,Cost of 1 (£) · Cost (£),Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
 U8-L5,hard,A recipe for 15 people uses 90 g of pasta. Use a single fraction to find how much pasta is needed for 24 people.,Scale factor · Pasta (g),Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
@@ -148,4 +148,28 @@ U8-L6,hard,"$1 = £0.80 and £1 = €1.20. Change €24 to pounds, then to dolla
 U8-L6,medium,"y is directly proportional to x. When x = 2.5, y = 10. Ben says the constant of proportionality is 0.25. Is Ben right? Find y when x = 5.",Is it right? (Yes/No) · y,Is it right? + justify,2,new question; 17 of 30 have the answer Yes
 U8-L6,medium,£1 = €1.20 and €1 = 1.50 zloty. How many zloty is £60?,Euros · Zloty,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
 U8-L6,hard,y = 0.4x. Find x when y = 4.,Reciprocal of 0.4 · x,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
-Cross-topic,hard,1 litre of paint covers 10 m². A wall is 5 m long and 4 m high. How many litres of paint are needed for 2 walls like this?,Area of one wall (m²) · Litres for one wall · Litres for all the walls,Stepped or plain,3,new cross-topic question; appears once the lessons U8-L1 are released
+U8-L7,easy,x × y = 20. Find y when x = 10.,y,One answer,1,
+U8-L7,easy,A rectangle has area 20 cm². Its width is 10 cm. Find its length.,Length (cm),Not used,,the same skill as 0-green-0
+U8-L7,easy,"Look at the table. x and y are in inverse proportion. Find x × y, then the missing y.",x × y · y,Not used,,the same skill as 0-green-0
+U8-L7,easy,"x is 1, 2, 3. y is 6, 12, 18. Direct or inverse? What is y ÷ x?",Type · y ÷ x,Not used,,the same skill as 1-green-1
+U8-L7,easy,"x is 1, 2, 3. y is 24, 12, 8. Direct or inverse? What is x × y?",Type · x × y,Is it right? + justify,2,the product justifies the choice
+U8-L7,easy,Look at the graph. Is it direct or inverse proportion? What is y ÷ x?,Type · y ÷ x,Is it right? + justify,2,the product or quotient justifies the choice
+U8-L7,easy,x × y = 60. Find y when x = 4.,answer,Not used,,a near copy of one of the lesson's own question types
+U8-L7,medium,"x = 2 goes with y = 9, in inverse proportion. Find y when x = 9 and when x = 6.",x = 9 · x = 6,Each answer,2,
+U8-L7,medium,"x is 2, 4, 8. y is 30, 15, 7.5. Find the product. Find y when x = 5.",Product · y,Not used,,the same skill as 0-yellow-0
+U8-L7,medium,"x and y are in inverse proportion, and x is multiplied by 4. What happens to y: × 4, ÷ 4, + 4, − 4? When x = 2, y = 12. Find y when x = 8.",y · y,Not used,,the same skill as 0-yellow-0
+U8-L7,medium,"x = 6 goes with y = 54. Find y when x = 9 if it is direct, and if it is inverse.",Direct · Inverse,Each answer,2,
+U8-L7,medium,"x is 6, 12, 18. y is 18, 9, 6. Direct or inverse? Find y when x = 4.",Type · y,Is it right? + justify,2,the missing value shows the type was used
+U8-L7,medium,"When x doubles, y halves. Direct or inverse? x = 5 goes with y = 8. Find y when x = 10.",Type · y,Is it right? + justify,2,the missing value shows the type was used
+U8-L7,medium,"x = 4 goes with y = 21, in inverse proportion. Find y when x = 12.",answer,Not used,,a near copy of one of the lesson's own question types
+U8-L7,hard,"x = 1.5 goes with y = 8, in inverse proportion. Find y when x = 4. Find x when y = 0.5.",y · x,Each answer,2,
+U8-L7,hard,A rectangle has area 24 cm² and width 4 cm. The width is multiplied by 2 but the area stays the same. What is the new length?,Length (cm),One answer,2,"scale the width, so divide the length"
+U8-L7,hard,"x = 12 goes with y = 5, in inverse proportion. Find y when x = 10. Find x when y = 4.",y · x,Not used,,the same skill as 0-red-0
+U8-L7,hard,"x = 6 goes with y = 10. Find y when x = 4 if it is inverse, and if it is direct.",Inverse · Direct,Not used,,the same skill as 1-yellow-0
+U8-L7,hard,"x is 1, 2 and 3. y is 36, 18, 12. Direct, inverse or neither? Find x × y for the last pair.",Type · x × y,Is it right? + justify,2,the product shows why it is neither
+U8-L7,hard,x × y = 20. Find y when x = 40. Can y ever be 0?,y · Can y be 0?,Not used,,yes/no boxes on their own
+U8-L7,hard,"x = 2.5 goes with y = 8, in inverse proportion. Find y when x = 5.",answer,Not used,,a near copy of one of the lesson's own question types
+U8-L7,medium,"x is 2, 3, 4. y is 10, 8, 6. Ava says this is not inverse proportion. Is Ava right? Give x × y for the last pair.",Is it right? (Yes/No) · x × y,Is it right? + justify,2,new question; 15 of 30 have the answer Yes
+U8-L7,medium,x = 8 goes with y = 9. x and y are in inverse proportion. Find y when x = 12.,x × y · y,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U8-L7,medium,x = 3 goes with y = 8. Find y when x = 12 if x and y are in inverse proportion.,x × y · y,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+Cross-topic,hard,1 litre of paint covers 4 m². A wall is 8 m long and 4 m high. How many litres of paint are needed for 4 walls like this?,Area of one wall (m²) · Litres for one wall · Litres for all the walls,Stepped or plain,3,new cross-topic question; appears once the lessons U8-L1 are released

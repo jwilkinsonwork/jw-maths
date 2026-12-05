@@ -283,6 +283,15 @@ o("U8-L6", "m", "1-yellow-0", "one", 1); o("U8-L6", "m", "1-yellow-1", "each"); 
 o("U8-L6", "h", "0-red-0", "each"); o("U8-L6", "h", "0-red-1", "each"); o("U8-L6", "h", "0-red-2", "dep", d=1, why="the costs per kg justify the choice")
 o("U8-L6", "h", "1-red-0", "each"); o("U8-L6", "h", "1-red-1", "drop", why="a 4-way choice the number can't justify"); o("U8-L6", "h", "1-red-2", "each")
 
+# U8-L7 Inverse proportion (1)
+o("U8-L7", "*", "x-", "drop", why=DUP)
+o("U8-L7", "e", "0-green-0", "one", 1); o("U8-L7", "e", "0-green-1", "drop", why="the same skill as 0-green-0"); o("U8-L7", "e", "0-green-2", "drop", why="the same skill as 0-green-0")
+o("U8-L7", "e", "1-green-0", "drop", why="the same skill as 1-green-1"); o("U8-L7", "e", "1-green-1", "dep", d=1, why="the product justifies the choice"); o("U8-L7", "e", "1-green-2", "dep", d=1, why="the product or quotient justifies the choice")
+o("U8-L7", "m", "0-yellow-0", "each"); o("U8-L7", "m", "0-yellow-1", "drop", why="the same skill as 0-yellow-0"); o("U8-L7", "m", "0-yellow-2", "drop", why="the same skill as 0-yellow-0")
+o("U8-L7", "m", "1-yellow-0", "each"); o("U8-L7", "m", "1-yellow-1", "dep", d=1, why="the missing value shows the type was used"); o("U8-L7", "m", "1-yellow-2", "dep", d=1, why="the missing value shows the type was used")
+o("U8-L7", "h", "0-red-0", "each"); o("U8-L7", "h", "0-red-1", "one", 2, why="scale the width, so divide the length"); o("U8-L7", "h", "0-red-2", "drop", why="the same skill as 0-red-0")
+o("U8-L7", "h", "1-red-0", "drop", why="the same skill as 1-yellow-0"); o("U8-L7", "h", "1-red-1", "dep", d=1, why="the product shows why it is neither"); o("U8-L7", "h", "1-red-2", "drop", why=YN)
+
 def ruling(lid, lv, s):
     for r in OVR + R:
         if r[0] == lid and r[1] in ("*", lv[0]) and s.startswith(r[2]): return r
@@ -1178,6 +1187,32 @@ def j_U8L6_k():
     return J("j-U8L6-k", 1, q, yes, "y", v, f"k = y ÷ x = {_d(y)} ÷ {_d(x)} = {_d(k)}. {who} is {'right' if yes else 'wrong'}. {_d(X)} × {_d(k)} = {_d(v)}.", "k = y ÷ x, not x ÷ y.")
 STEPS2.update({"U8-L6": [(s_U8L6_chain, "medium"), (s_U8L6_back, "hard")]})
 GENS2.update({"U8-L6": [(j_U8L6_k, "medium")]})
+
+# ---- Unit 8 Lesson 7 ----
+def _facs(k): return [i for i in range(2, k) if k % i == 0]
+def s_U8L7_prod():
+    k = rng.choice([24, 36, 48, 60, 72]); a, b = rng.sample(_facs(k), 2)
+    q = f"x = {a} goes with y = {k // a}. x and y are in inverse proportion. Find y when x = {b}."
+    return STP("st-U8L7-prod", 1, q, [("x × y", k, "the product")], ("y", k // b), f"s[0]/{b}",
+        "Multiply the pair you know. Divide by the new x.", f"{a} × {k // a} = {k}. {k} ÷ {b} = {k // b}.")
+def s_U8L7_both():
+    a, b, y = rng.choice([(4, 6, 12), (2, 6, 9), (4, 12, 6), (6, 9, 12), (2, 8, 8), (3, 12, 8), (5, 10, 6)])
+    q = f"x = {a} goes with y = {y}. Find y when x = {b} if x and y are in inverse proportion."
+    return STP("st-U8L7-both", 1, q, [("x × y", a * y, "the product")], ("y", round(a * y / b, 3)), f"s[0]/{b}",
+        "Inverse: x × y stays the same.", f"{a} × {y} = {a * y}. {a * y} ÷ {b} = {round(a * y / b, 3):g}.")
+def j_U8L7_kind():
+    who = rng.choice(NAMES); k = rng.choice([12, 24, 36]); inv = rng.random() < 0.5
+    k = rng.choice([24, 36, 48, 60]); xs = [2, 3, 4]
+    if inv: ys = [k // 2, k // 3, k // 4]
+    else:
+        m = rng.randint(2, 4); ys = [6 + 2 * m, 6 + m, 6]
+    yes = not inv
+    q = f"x is {', '.join(map(str, xs))}. y is {', '.join(map(str, ys))}. {who} says this is not inverse proportion. Is {who} right? Give x × y for the last pair."
+    v = xs[2] * ys[2]
+    if v in nums_in(q): return None
+    return J("j-U8L7-kind", 2, q, yes, "x × y", v, f"Products: {', '.join(str(a * b) for a, b in zip(xs, ys))}. {'They are all the same, so it is inverse' if inv else 'They change, so it is not inverse'}. {who} is {'right' if yes else 'wrong'}.", "Multiply each pair. Inverse means they are all the same.")
+STEPS2.update({"U8-L7": [(s_U8L7_prod, "medium"), (s_U8L7_both, "medium")]})
+GENS2.update({"U8-L7": [(j_U8L7_kind, "medium")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():
