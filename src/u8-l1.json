@@ -1,0 +1,1244 @@
+{
+ "id": "U8-L1",
+ "unit": "Year 8 · Direct and inverse proportion",
+ "title": "Multiplicative relationships",
+ "objectives": [
+  {
+   "n": "1",
+   "short": "Keep it equivalent",
+   "head": "Keep values equivalent by multiplying",
+   "text": "I can scale two quantities by the same factor to keep them equivalent, and explain why adding the same amount doesn't.",
+   "pos": "Understand that equivalent values maintain equivalence when multiplied by a common factor; experience reasoning when considering unequal scaling",
+   "cycle": "Part 1"
+  },
+  {
+   "n": "2",
+   "short": "Directly proportional",
+   "head": "Find the constant of proportionality",
+   "text": "I can tell when two quantities are directly proportional and find the constant of proportionality.",
+   "pos": "Be able to identify simple integer constants of proportionality in directly proportional relationships",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: keep values equivalent by multiplying"
+  ],
+  [
+   "24–39",
+   "Part 2: find the constant of proportionality (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Exit ticket B slips. Optional: two cups of squash, one diluted by adding the same to both.",
+ "prereq": [
+  {
+   "title": "Times tables",
+   "remind": "Quick multiplication and division facts.",
+   "eg": "7 × 8 = 56, so 56 ÷ 7 = 8"
+  },
+  {
+   "title": "Equivalent ratios",
+   "remind": "Multiply both parts by the same number.",
+   "eg": "2 : 3 = 6 : 9"
+  },
+  {
+   "title": "Ratio tables",
+   "remind": "Each row is the same ratio.",
+   "eg": "1 : 4, 2 : 8, 5 : 20"
+  }
+ ],
+ "explore": {
+  "title": "the recipe scaler",
+  "intro": "A pancake mix uses 100 g of flour and 250 ml of milk. Multiply the recipe, or add the same amount of each. Is it still the same mix? Watch the point on the graph.",
+  "prompts": [
+   "Multiply by 2, 3, 4. What do you notice about the points?",
+   "Now add 50 to both instead. Is it the same mix? Where does the point go?",
+   "What is milk ÷ flour when the mix is the same? Why does it stay the same?",
+   "Can you make the same mix by adding? What would you have to add to each?"
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Multiplicative relationship",
+   "meaning": "Two quantities linked by multiplying: one is always the other times the same number.",
+   "eg": "cost = 3 × number of pens",
+   "match": "Linked by multiplying by the same number.",
+   "tr": {
+    "ar": "علاقة ضربية",
+    "bn": "গুণনীয় সম্পর্ক",
+    "zh": "乘法关系",
+    "fr": "Relation multiplicative",
+    "pl": "Zależność multiplikatywna",
+    "pt": "Relação multiplicativa",
+    "ro": "Relație multiplicativă",
+    "es": "Relación multiplicativa",
+    "tr": "Çarpımsal ilişki",
+    "uk": "Мультиплікативне співвідношення",
+    "ur": "ضربی تعلق"
+   }
+  },
+  {
+   "word": "Equivalent",
+   "meaning": "Equal in value or in proportion, even if the numbers look different.",
+   "eg": "3 : 4 and 6 : 8 are equivalent",
+   "match": "Equal in proportion.",
+   "tr": {
+    "ar": "مكافئ",
+    "bn": "সমতুল্য",
+    "zh": "等价的",
+    "fr": "Équivalent",
+    "pl": "Równoważny",
+    "pt": "Equivalente",
+    "ro": "Echivalent",
+    "es": "Equivalente",
+    "tr": "Denk",
+    "uk": "Еквівалентний",
+    "ur": "مساوی"
+   }
+  },
+  {
+   "word": "Directly proportional",
+   "meaning": "Two quantities where multiplying one by a number multiplies the other by the same number. Both start at 0 together.",
+   "eg": "2 pens cost £6, 4 pens cost £12",
+   "match": "Double one, the other doubles too.",
+   "tr": {
+    "ar": "متناسب طرديًا",
+    "bn": "সমানুপাতিক",
+    "zh": "成正比",
+    "fr": "Directement proportionnel",
+    "pl": "Wprost proporcjonalny",
+    "pt": "Diretamente proporcional",
+    "ro": "Direct proporțional",
+    "es": "Directamente proporcional",
+    "tr": "Doğru orantılı",
+    "uk": "Прямо пропорційний",
+    "ur": "راست متناسب"
+   }
+  },
+  {
+   "word": "Constant of proportionality",
+   "meaning": "The number you multiply one quantity by to get the other. It is the same for every pair.",
+   "eg": "pay = 9 × hours: the constant is 9",
+   "match": "Multiply x by it to get y, every time.",
+   "tr": {
+    "ar": "ثابت التناسب",
+    "bn": "সমানুপাতিক ধ্রুবক",
+    "zh": "比例常数",
+    "fr": "Coefficient de proportionnalité",
+    "pl": "Współczynnik proporcjonalności",
+    "pt": "Constante de proporcionalidade",
+    "ro": "Constantă de proporționalitate",
+    "es": "Constante de proporcionalidad",
+    "tr": "Orantı sabiti",
+    "uk": "Коефіцієнт пропорційності",
+    "ur": "تناسب کا مستقل"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · U7 L8 Displacement-time graphs (2)",
+   "q": "Kai walks round a square with sides of 12 metres at 2 m/s, starting at a corner. What is his displacement after 18 seconds?",
+   "a": "36 metres walked: at the third corner, 12 metres from the start"
+  },
+  {
+   "tag": "LAST WEEK · U7 L5 Speed as a rate",
+   "q": "Change 15 m/s into km/h.",
+   "a": "15 × 3600 = 54 000 metres: 54 km/h"
+  },
+  {
+   "tag": "LAST MONTH · U5 L5 Significant figures",
+   "q": "How many significant figures does 0.0405 have?",
+   "a": "3 (4, 0, 5)"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U8 L1 Rotational symmetry",
+   "q": "What is the order of rotational symmetry of a regular hexagon?",
+   "a": "6"
+  }
+ ],
+ "work": {
+  "dn0": true,
+  "dn1": true
+ },
+ "cycles": [
+  {
+   "short": "Keep it equivalent",
+   "title": "Keep values equivalent by multiplying",
+   "los": "Objective 1",
+   "sectionAnim": "scale",
+   "concept": {
+    "title": "Multiply both, by the same number",
+    "points": [
+     "Two values stay equivalent if you multiply (or divide) both by the same number: the scale factor.",
+     "2 tins cost £5, so 6 tins (× 3) cost £15 (× 3). A ratio table does this row by row.",
+     "Adding the same amount to both does not keep them equivalent: 1 : 4 becomes 2 : 5 if you add 1 to each, which is a different mix."
+    ],
+    "key": "Multiply both by the same scale factor. Never add the same amount to both.",
+    "graph": {
+     "ptab": {
+      "heads": [
+       "Tins",
+       "Cost (£)"
+      ],
+      "rows": [
+       [
+        2,
+        5
+       ],
+       [
+        4,
+        10
+       ],
+       [
+        6,
+        "?"
+       ],
+       [
+        20,
+        50
+       ]
+      ],
+      "down": [
+       {
+        "from": 0,
+        "to": 2,
+        "t": "× 3"
+       }
+      ]
+     }
+    },
+    "notes": "Ask: why is 20 tins £50? Which row did you use?"
+   },
+   "pairs": [
+    {
+     "change": "apples instead of eggs, and a scale factor of 5.",
+     "method": {
+      "title": "Scale a recipe",
+      "steps": [
+       [
+        "Find the scale factor.",
+        "6 people → 18 people: × 3"
+       ],
+       [
+        "Multiply every amount by it.",
+        "200 × 3 = 600 g"
+       ],
+       [
+        "Check each amount.",
+        "3 × 3 = 9 eggs"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A recipe for 6 people uses 200 g of flour and 3 eggs. How much of each do you need for 18 people?",
+      "steps": [
+       "18 ÷ 6 = 3",
+       "600 g of flour",
+       "9 eggs"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "People",
+         "Flour (g)",
+         "Eggs"
+        ],
+        "rows": [
+         [
+          6,
+          200,
+          3
+         ],
+         [
+          18,
+          "?",
+          "?"
+         ]
+        ],
+        "down": [
+         {
+          "from": 0,
+          "to": 1,
+          "t": "× 3"
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "A crumble for 4 people uses 150 g of sugar and 4 apples. How much of each do you need for 20 people?",
+      "steps": [
+       "20 ÷ 4 = 5",
+       "750 g of sugar",
+       "20 apples"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "People",
+         "Sugar (g)",
+         "Apples"
+        ],
+        "rows": [
+         [
+          4,
+          150,
+          4
+         ],
+         [
+          20,
+          "?",
+          "?"
+         ]
+        ],
+        "down": [
+         {
+          "from": 0,
+          "to": 1,
+          "t": "× ?"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "metres and kilograms.",
+     "method": {
+      "title": "Fill a ratio table",
+      "steps": [
+       [
+        "Find the scale factor from a row you know.",
+        "2 tins → 4 tins: × 2"
+       ],
+       [
+        "Do the same to the other column.",
+        "£5 × 2 = £10"
+       ],
+       [
+        "Use any row that helps.",
+        "20 tins = 2 tins × 10: £50"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "2 tins of paint cost £5. Find the cost of 4 tins, 10 tins and 20 tins.",
+      "steps": [
+       "× 2: £10",
+       "× 5: £25",
+       "× 10: £50"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "Tins",
+         "Cost (£)"
+        ],
+        "rows": [
+         [
+          2,
+          5
+         ],
+         [
+          4,
+          "?"
+         ],
+         [
+          10,
+          "?"
+         ],
+         [
+          20,
+          "?"
+         ]
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "3 metres of rope weighs 12 kg. Find the mass of 6 metres, 15 metres and 30 metres.",
+      "steps": [
+       "× 2: 24 kg",
+       "× 5: 60 kg",
+       "× 10: 120 kg"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "Rope (m)",
+         "Mass (kg)"
+        ],
+        "rows": [
+         [
+          3,
+          12
+         ],
+         [
+          6,
+          "?"
+         ],
+         [
+          15,
+          "?"
+         ],
+         [
+          30,
+          "?"
+         ]
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "paint instead of squash.",
+     "method": {
+      "title": "Adding or multiplying?",
+      "steps": [
+       [
+        "Write the ratio before.",
+        "100 : 400 = 1 : 4"
+       ],
+       [
+        "Write the ratio after.",
+        "add 100 to each: 200 : 500 = 2 : 5"
+       ],
+       [
+        "Compare in simplest form.",
+        "1 : 4 is not 2 : 5: a different strength"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Sam's squash is 100 ml juice and 400 ml water. He adds 100 ml more of each. Is it the same strength?",
+      "steps": [
+       "Before: 1 : 4",
+       "After: 200 : 500 = 2 : 5",
+       "No: it's stronger"
+      ]
+     },
+     "wedo": {
+      "q": "A paint is 20 ml red and 30 ml white. Ana adds 10 ml of each. Ben doubles both. Whose paint is the same colour as before?",
+      "steps": [
+       "Before: 2 : 3",
+       "Ana: 30 : 40 = 3 : 4, Ben: 40 : 60 = 2 : 3",
+       "Ben's"
+      ]
+     }
+    }
+   ],
+   "cloze": {
+    "text": "To keep two values {equivalent}, multiply both by the same {scale} factor. {Adding} the same amount to both changes the ratio. In a ratio table, every row is in the same {ratio}.",
+    "extra": [
+     "subtract",
+     "gradient",
+     "different"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "A recipe for 2 uses 100 g of butter and 150 g of sugar. How much for 6 people?",
+     "opts": [
+      "300 g butter, 450 g sugar",
+      "104 g butter, 154 g sugar",
+      "300 g butter, 150 g sugar",
+      "600 g butter, 900 g sugar"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ Both × 3",
+      "That's adding 4: not equivalent",
+      "Only one amount was scaled",
+      "That's × 6, not × 3"
+     ],
+     "notes": "B: adding instead of multiplying."
+    },
+    {
+     "q": "Which mix is the same colour as 2 red : 5 white?",
+     "opts": [
+      "6 red : 15 white",
+      "4 red : 7 white",
+      "3 red : 6 white",
+      "5 red : 2 white"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ Both × 3",
+      "Adding 2 to each",
+      "Adding 1 to each",
+      "The ratio the other way round"
+     ],
+     "notes": "B and C: additive thinking."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Leo",
+     "task": "A recipe for 4 people uses 3 eggs and 200 ml of milk. Leo scales it for 8 people.",
+     "lines": [
+      "4 people → 8 people is 4 more",
+      "eggs: 3 + 4 = 7",
+      "milk: 200 + 4 = 204 ml"
+     ],
+     "wrong": 0,
+     "why": "Going from 4 to 8 people is doubling (× 2), not adding 4. Leo added, so the recipe is no longer in the same proportion.",
+     "fix": [
+      "4 people → 8 people is × 2",
+      "eggs: 3 × 2 = 6",
+      "milk: 200 × 2 = 400 ml"
+     ],
+     "notes": "Ask: would 204 ml of milk make sense for twice as many pancakes?"
+    }
+   ],
+   "activity": {
+    "title": "Keep values equivalent by multiplying",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "A recipe uses 200 g of flour and 3 eggs. Double it. How much flour and how many eggs?",
+       "a": "400 g and 6 eggs"
+      },
+      {
+       "q": "Look at the table. 2 tins cost £5. What do 6 tins cost?",
+       "a": "× 3: £15"
+      },
+      {
+       "q": "Squash is 50 ml juice and 200 ml water. Ali adds 50 ml of each. Is it the same strength?",
+       "a": "No: 1 : 4 becomes 100 : 250 = 2 : 5"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "A recipe for 4 uses 150 g of sugar and 6 apples. How much of each for 12 people?",
+       "a": "× 3: 450 g and 18 apples"
+      },
+      {
+       "q": "3 metres of rope costs £12. Find the cost of 15 metres, and the length you get for £96.",
+       "a": "£60; 24 metres"
+      },
+      {
+       "q": "A paint is 20 ml red and 30 ml white. Which mix is the same colour: 40 : 60, 30 : 40 or 25 : 35?",
+       "a": "40 : 60"
+      }
+     ],
+     "red": [
+      {
+       "q": "A mix is 5 parts blue to 2 parts yellow. Ben has 35 ml of blue. How much yellow does he need?",
+       "a": "× 7: 14 ml"
+      },
+      {
+       "q": "A recipe for 6 people uses 450 g of pasta. How much for 2 people? For 10 people?",
+       "a": "150 g; 750 g"
+      },
+      {
+       "q": "A club has boys and girls in the ratio 3 : 4. There are 12 boys. Then 6 more boys and 6 more girls join. What is the new ratio of boys to girls, in its simplest form?",
+       "a": "12 : 16 becomes 18 : 22 = 9 : 11"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "ptab": {
+      "heads": [
+       "Tins",
+       "Cost (£)"
+      ],
+      "rows": [
+       [
+        2,
+        5
+       ],
+       [
+        4,
+        10
+       ],
+       [
+        6,
+        "?"
+       ],
+       [
+        20,
+        50
+       ]
+      ],
+      "down": [
+       {
+        "from": 0,
+        "to": 2,
+        "t": "× 3"
+       }
+      ]
+     }
+    }
+   },
+   "hinge": {
+    "q": "2 tins of paint cost £5. Which is NOT the right cost?",
+    "opts": [
+     "5 tins cost £8",
+     "4 tins cost £10",
+     "6 tins cost £15",
+     "20 tins cost £50"
+    ],
+    "ans": "A",
+    "fs": "26",
+    "why": [
+     "✓ 2 → 5 is × 2.5, so £12.50, not + 3",
+     "× 2",
+     "× 3",
+     "× 10"
+    ],
+    "notes": "A: adding 3 to both."
+   }
+  },
+  {
+   "short": "Directly proportional",
+   "title": "Find the constant of proportionality",
+   "los": "Objective 2",
+   "sectionAnim": "constant",
+   "concept": {
+    "title": "Directly proportional",
+    "points": [
+     "Two quantities are directly proportional if one is always the other multiplied by the same number.",
+     "That number is the constant of proportionality. Find it by dividing: y ÷ x. It is the same for every pair.",
+     "So pay = 9 × hours: 0 hours means £0, and doubling the hours doubles the pay."
+    ],
+    "key": "Directly proportional: y = k × x for the same k every time. k = y ÷ x.",
+    "graph": {
+     "ptab": {
+      "heads": [
+       "Hours",
+       "Pay (£)"
+      ],
+      "rows": [
+       [
+        1,
+        9
+       ],
+       [
+        2,
+        18
+       ],
+       [
+        5,
+        45
+       ]
+      ],
+      "across": "× 9"
+     }
+    },
+    "notes": "Ask: what is pay ÷ hours in each row? What would 0 hours pay?"
+   },
+   "pairs": [
+    {
+     "change": "kilograms and pounds.",
+     "method": {
+      "title": "Find the constant",
+      "steps": [
+       [
+        "Divide y by x for one pair.",
+        "18 ÷ 2 = 9"
+       ],
+       [
+        "Check another pair.",
+        "45 ÷ 5 = 9"
+       ],
+       [
+        "Write the rule.",
+        "pay = 9 × hours"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Pay for 1, 2 and 5 hours is £9, £18 and £45. Find the constant of proportionality and write the rule.",
+      "steps": [
+       "18 ÷ 2 = 9",
+       "45 ÷ 5 = 9",
+       "pay = 9 × hours"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "Hours",
+         "Pay (£)"
+        ],
+        "rows": [
+         [
+          1,
+          9
+         ],
+         [
+          2,
+          18
+         ],
+         [
+          5,
+          45
+         ]
+        ],
+        "across": "× 9"
+       }
+      }
+     },
+     "wedo": {
+      "q": "2 kg, 3 kg and 7 kg of rice cost £8, £12 and £28. Find the constant of proportionality and write the rule.",
+      "steps": [
+       "8 ÷ 2 = 4",
+       "28 ÷ 7 = 4",
+       "cost = 4 × mass"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "x",
+         "y"
+        ],
+        "rows": [
+         [
+          2,
+          8
+         ],
+         [
+          3,
+          12
+         ],
+         [
+          7,
+          28
+         ]
+        ],
+        "across": "× ?"
+       }
+      }
+     }
+    },
+    {
+     "change": "a table that is directly proportional.",
+     "method": {
+      "title": "Is it directly proportional?",
+      "steps": [
+       [
+        "Work out y ÷ x for every pair.",
+        "10 ÷ 2 = 5, 20 ÷ 4 = 5"
+       ],
+       [
+        "Are they all the same?",
+        "32 ÷ 6 is not 5"
+       ],
+       [
+        "Decide.",
+        "not directly proportional"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "x is 2, 4, 6 and y is 10, 20, 32. Is y directly proportional to x?",
+      "steps": [
+       "5, 5, 5⅓",
+       "Not all the same",
+       "No"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "x",
+         "y"
+        ],
+        "rows": [
+         [
+          2,
+          10
+         ],
+         [
+          4,
+          20
+         ],
+         [
+          6,
+          32
+         ]
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "x is 3, 5, 8 and y is 21, 35, 56. Is y directly proportional to x? If so, find the constant.",
+      "steps": [
+       "7, 7, 7",
+       "All the same",
+       "Yes: y = 7x"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "x",
+         "y"
+        ],
+        "rows": [
+         [
+          3,
+          21
+         ],
+         [
+          5,
+          35
+         ],
+         [
+          8,
+          56
+         ]
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "a different constant, and going backwards.",
+     "method": {
+      "title": "Use the constant",
+      "steps": [
+       [
+        "Find y: multiply x by k.",
+        "y = 6 × 8 = 48"
+       ],
+       [
+        "Find x: divide y by k.",
+        "72 ÷ 6 = 12"
+       ],
+       [
+        "Check: y ÷ x = k.",
+        "72 ÷ 12 = 6"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "y = 6 × x. Find y when x = 8. Find x when y = 72.",
+      "steps": [
+       "48",
+       "12",
+       "Check: 72 ÷ 12 = 6"
+      ]
+     },
+     "wedo": {
+      "q": "Cost is directly proportional to time, with constant 4: cost = 4 × hours. Find the cost of 5 hours. How many hours cost £36?",
+      "steps": [
+       "£20",
+       "36 ÷ 4 = 9 hours",
+       "Check: 36 ÷ 9 = 4"
+      ]
+     }
+    }
+   ],
+   "cloze": {
+    "text": "Two quantities are {directly} proportional if y = k × x for the same k every time. k is the {constant} of proportionality. Find it by {dividing} y by x. When x is 0, y is {0}.",
+    "extra": [
+     "adding",
+     "inversely",
+     "1"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "Which table shows direct proportion?",
+     "opts": [
+      "x: 2, 5, 9 and y: 6, 15, 27",
+      "x: 1, 2, 3 and y: 4, 5, 6",
+      "x: 2, 4, 6 and y: 5, 10, 16",
+      "x: 0, 1, 2 and y: 3, 5, 7"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ y ÷ x = 3 every time",
+      "Adds 1 each time: 4, 2.5, 2",
+      "16 ÷ 6 isn't 2.5",
+      "When x = 0, y isn't 0"
+     ],
+     "notes": "B: 'it goes up steadily' is not enough."
+    },
+    {
+     "q": "y is directly proportional to x. When x = 4, y = 28. What is the constant?",
+     "opts": [
+      "7",
+      "24",
+      "32",
+      "112"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 28 ÷ 4",
+      "28 − 4",
+      "28 + 4",
+      "28 × 4"
+     ],
+     "notes": "B: additive thinking."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Zara",
+     "task": "Is y = x + 6 a direct proportion? x is 1, 2, 3 and y is 7, 8, 9.",
+     "lines": [
+      "y goes up by 1 each time x goes up by 1",
+      "it goes up steadily",
+      "so y is directly proportional to x"
+     ],
+     "wrong": 1,
+     "why": "Going up steadily is not enough. For direct proportion, y ÷ x must be the same every time: 7, 4, 3 are different. Also, when x = 0, y would be 6, not 0.",
+     "fix": [
+      "y ÷ x: 7 ÷ 1 = 7, 8 ÷ 2 = 4, 9 ÷ 3 = 3",
+      "not the same each time",
+      "so y is not directly proportional to x"
+     ],
+     "notes": "Ask: double x from 1 to 2. Does y double?"
+    }
+   ],
+   "activity": {
+    "title": "Find the constant of proportionality",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Pay for 1, 2 and 5 hours is £9, £18 and £45. What is pay ÷ hours each time?",
+       "a": "9"
+      },
+      {
+       "q": "y = 9 × x. Find y when x = 7.",
+       "a": "63"
+      },
+      {
+       "q": "Look at the table. Find the constant of proportionality.",
+       "a": "8 ÷ 2 = 4"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "x is 2, 4, 6 and y is 10, 20, 32. Is y directly proportional to x?",
+       "a": "No: 32 ÷ 6 isn't 5"
+      },
+      {
+       "q": "x is 3, 5, 8 and y is 21, 35, 56. Find the constant of proportionality, then find y when x = 12.",
+       "a": "7; 84"
+      },
+      {
+       "q": "The cost of apples is directly proportional to their mass. 3 kg cost £6. Find the cost per kg and the cost of 11 kg.",
+       "a": "£2; £22"
+      }
+     ],
+     "red": [
+      {
+       "q": "y is directly proportional to x. When x = 6, y = 42. Find x when y = 91.",
+       "a": "k = 7: 91 ÷ 7 = 13"
+      },
+      {
+       "q": "y is directly proportional to x. x is 4, 9, ? and y is 28, ?, 98. Find the missing numbers.",
+       "a": "k = 7: 63 and 14"
+      },
+      {
+       "q": "Is the perimeter of a square directly proportional to its side length? Is its area? Find the area of a square with side 6 cm and one with side 12 cm.",
+       "a": "Perimeter only; 36 cm² and 144 cm² (doubling the side makes the area 4 times bigger)"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "ptab": {
+      "heads": [
+       "x",
+       "y"
+      ],
+      "rows": [
+       [
+        2,
+        8
+       ],
+       [
+        3,
+        12
+       ],
+       [
+        7,
+        28
+       ]
+      ],
+      "across": "× ?"
+     }
+    }
+   },
+   "problem": {
+    "title": "Which gym?",
+    "context": "Gym A charges £5 a visit. Gym B charges a £20 joining fee, then £3 a visit.",
+    "question": "(a) Which gym's cost is directly proportional to the number of visits? (b) For how many visits do the two gyms cost the same?",
+    "think": [
+     "Does 0 visits cost £0? Does doubling the visits double the cost?",
+     "Try some numbers of visits in a table.",
+     "When are the two costs equal?"
+    ],
+    "graph": {
+     "rl": {
+      "xr": [
+       0,
+       14,
+       1
+      ],
+      "yr": [
+       0,
+       70,
+       10
+      ],
+      "xt": "Visits",
+      "yt": "Cost (£)",
+      "lines": [
+       {
+        "pts": [
+         [
+          0,
+          0
+         ],
+         [
+          14,
+          70
+         ]
+        ],
+        "color": "accent1",
+        "label": "A",
+        "lx": 12.4,
+        "ly": 66
+       },
+       {
+        "pts": [
+         [
+          0,
+          20
+         ],
+         [
+          14,
+          62
+         ]
+        ],
+        "color": "accent3",
+        "label": "B",
+        "lx": 13,
+        "ly": 52
+       }
+      ],
+      "xl": 2
+     }
+    },
+    "answer": [
+     "(a) Gym A: cost = 5 × visits, and 0 visits cost £0.",
+     "(b) 5v = 20 + 3v gives 2v = 20, v = 10. Both cost £50."
+    ],
+    "notes": "Ask: Gym B's cost goes up steadily too. Why isn't it directly proportional?"
+   },
+   "hinge": {
+    "q": "y is directly proportional to x, and y = 35 when x = 5. What is y when x = 8?",
+    "opts": [
+     "56",
+     "38",
+     "40",
+     "13"
+    ],
+    "ans": "A",
+    "fs": "28",
+    "why": [
+     "✓ k = 7: 7 × 8",
+     "That's adding 3 to 35",
+     "That's 5 × 8",
+     "That's 8 + 5"
+    ],
+    "notes": "B: additive thinking."
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO2",
+    "Table 1: what is cost ÷ mass for each row?",
+    "3"
+   ],
+   [
+    "LO2",
+    "Table 1: find the cost of 8 kg.",
+    "£24"
+   ],
+   [
+    "LO1",
+    "A recipe uses 2 eggs and 150 g of flour. Triple it.",
+    "6 eggs, 450 g"
+   ],
+   [
+    "LO2",
+    "y = 5 × x. Find y when x = 9.",
+    "45"
+   ],
+   [
+    "LO1",
+    "4 pens cost £6. What do 12 pens cost?",
+    "£18"
+   ]
+  ],
+  "silver": [
+   [
+    "LO2",
+    "Table 1: what mass costs £36?",
+    "12 kg"
+   ],
+   [
+    "LO2",
+    "x is 4, 6, 10 and y is 20, 30, 50. Find the constant and y when x = 15.",
+    "5; 75"
+   ],
+   [
+    "LO1",
+    "Squash is 1 part juice to 5 parts water. Jo has 300 ml of water. How much juice?",
+    "60 ml"
+   ],
+   [
+    "LO2",
+    "Is y directly proportional to x: x = 2, 3, 5 and y = 7, 10, 16? Explain.",
+    "No: 3.5, 3.33, 3.2"
+   ],
+   [
+    "LO1",
+    "Explain why adding 10 ml to both parts of a 20 : 30 mix changes the colour.",
+    "30 : 40 = 3 : 4 is not 2 : 3"
+   ]
+  ],
+  "gold": [
+   [
+    "LO2",
+    "Table 1 is extended with a row for 0 kg. What goes in it, and why?",
+    "£0: direct proportion goes through 0"
+   ],
+   [
+    "LO2",
+    "y is directly proportional to x. When x = 8, y = 56. Find y when x = 13 and x when y = 63.",
+    "91; 9"
+   ],
+   [
+    "LO1",
+    "A 3 : 5 mix has 6 litres more of the second part than the first. How much of each?",
+    "9 L and 15 L"
+   ],
+   [
+    "LO2",
+    "The cost of a phone plan is £10 plus £2 per GB. Is it directly proportional? Change the plan so that it is.",
+    "No; e.g. £4 per GB with no fixed charge"
+   ],
+   [
+    "LO1",
+    "A ratio of 2 : 3 becomes 3 : 4 when the same number is added to both. What was added? Will it ever be 1 : 1?",
+    "1 was added; never 1 : 1, but closer and closer"
+   ]
+  ]
+ },
+ "exitA": [
+  {
+   "q": "A recipe for 3 people uses 2 eggs. How many eggs for 12 people?",
+   "a": "× 4: 8 eggs"
+  },
+  {
+   "q": "x is 3 and 5, y is 24 and 40. Find the constant of proportionality.",
+   "a": "8"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "A recipe for 4 people uses 3 eggs. How many eggs for 20 people?",
+   "a": "× 5: 15 eggs"
+  },
+  {
+   "q": "x is 4 and 6, y is 36 and 54. Find the constant of proportionality.",
+   "a": "9"
+  }
+ ],
+ "plenary": {
+  "q": "Explain the difference between scaling a recipe by multiplying and by adding. Which keeps it in proportion, and how can you check?",
+  "follow": "Next lesson: scale factors and constants of proportionality side by side, for converting units.",
+  "graph": {
+   "ptab": {
+    "heads": [
+     "Hours",
+     "Pay (£)"
+    ],
+    "rows": [
+     [
+      1,
+      9
+     ],
+     [
+      2,
+      18
+     ],
+     [
+      5,
+      45
+     ]
+    ],
+    "across": "× 9"
+   }
+  },
+  "notes": "Multiplying both keeps y ÷ x the same; adding changes it."
+ }
+}

@@ -228,6 +228,16 @@ o("U7-L8", "m", "1-yellow-0", "drop", why="the same skill as 0-green-1"); o("U7-
 o("U7-L8", "h", "0-red-0", "all", 2, why="both corners one side from the start"); o("U7-L8", "h", "0-red-1", "drop", why="the same skill as 1-yellow-1"); o("U7-L8", "h", "0-red-2", "drop", why=CHO)
 o("U7-L8", "h", "1-red-0", "each"); o("U7-L8", "h", "1-red-1", "drop", why="replaced by a version that can be stepped or plain"); o("U7-L8", "h", "1-red-2", "each")
 
+# ================= Unit 8 Direct and inverse proportion =================
+# U8-L1 Multiplicative relationships
+o("U8-L1", "*", "x-", "drop", why=DUP)
+o("U8-L1", "e", "0-green-0", "each"); o("U8-L1", "e", "0-green-1", "one", 1); o("U8-L1", "e", "0-green-2", "drop", why=CHO)
+o("U8-L1", "e", "1-green-0", "drop", why=HINT); o("U8-L1", "e", "1-green-1", "one", 1); o("U8-L1", "e", "1-green-2", "one", 1)
+o("U8-L1", "m", "0-yellow-0", "drop", why=REPL); o("U8-L1", "m", "0-yellow-1", "each"); o("U8-L1", "m", "0-yellow-2", "drop", why=CHO)
+o("U8-L1", "m", "1-yellow-0", "drop", why=CHO); o("U8-L1", "m", "1-yellow-1", "each"); o("U8-L1", "m", "1-yellow-2", "drop", why="the same skill as 1-yellow-1")
+o("U8-L1", "h", "0-red-0", "one", 2, mv="medium", why="find the scale factor from one part"); o("U8-L1", "h", "0-red-1", "each"); o("U8-L1", "h", "0-red-2", "one", 2, why="add, then simplify")
+o("U8-L1", "h", "1-red-0", "drop", why=REPL); o("U8-L1", "h", "1-red-1", "each"); o("U8-L1", "h", "1-red-2", "dep", d=0, why="the two areas justify which is proportional")
+
 def ruling(lid, lv, s):
     for r in OVR + R:
         if r[0] == lid and r[1] in ("*", lv[0]) and s.startswith(r[2]): return r
@@ -965,6 +975,59 @@ def j_U7L8_same():
 STEPS2.update({"U7-L8": [(s_U7L8_far, "hard")]})
 GENS2.update({"U7-L8": [(j_U7L8_same, "medium")]})
 
+# ---- Unit 8 Lesson 1 ----
+def s_U8L1_k():
+    k = rng.randint(3, 12); a = rng.randint(2, 9); c = rng.randint(10, 15)
+    q = f"y is directly proportional to x. When x = {a}, y = {k * a}. Find y when x = {c}."
+    return STP("st-U8L1-k", 2, q, [("Constant of proportionality", k, "the constant")], ("y", k * c), f"s[0]*{c}",
+        "Find the constant: y ÷ x. Then multiply the new x by it.", f"{k * a} ÷ {a} = {k}. {k} × {c} = {k * c}.")
+def j_U8L1_prop():
+    k = rng.randint(3, 9); xs = [rng.randint(2, 3), rng.randint(4, 6), rng.randint(7, 9)]; ys = [k * x for x in xs]; yes = rng.random() < 0.45
+    if not yes: ys[2] += rng.choice([-2, -1, 1, 2])
+    who = rng.choice(NAMES)
+    q = f"x is {xs[0]}, {xs[1]}, {xs[2]} and y is {ys[0]}, {ys[1]}, {ys[2]}. {who} says y is directly proportional to x. Is {who} right? Give the constant of proportionality from the first pair."
+    if k in nums_in(q): return None
+    return J("j-U8L1-prop", 2, q, yes, "Constant from the first pair", k, f"{ys[0]} ÷ {xs[0]} = {k}. {xs[2]} × {k} = {k * xs[2]}{', which matches' if yes else f', not {ys[2]}'}. So {who} is {'right' if yes else 'wrong'}.", "Work out y ÷ x for each pair. Are they all the same?")
+def j_U8L1_mix():
+    while True:
+        a, b = rng.choice([(1, 2), (2, 3), (1, 3), (3, 4), (2, 5), (3, 5), (1, 4)]); s_ = rng.choice([10, 20]); R, W = a * s_, b * s_
+        add = rng.random() < 0.55; who = rng.choice(NAMES)
+        if add:
+            n = a * rng.randint(1, 3) * 5; R2 = R + n; need = R2 * b // a
+            if R2 * b % a: continue
+            q = f"A paint is {R} ml red and {W} ml white. {who} adds {n} ml of each and says the colour is the same. Is {who} right? Give the amount of white needed with {R2} ml of red to keep the same colour."
+            yes = False
+        else:
+            k = rng.randint(2, 4); need = W * k
+            q = f"A paint is {R} ml red and {W} ml white. {who} uses {k} times as much of each and says the colour is the same. Is {who} right? Give the amount of white {who} uses."
+            yes = True
+        if need in nums_in(q): continue
+        break
+    return J("j-U8L1-mix", 1, q, yes, "White (ml)", need, f"Red : white must stay {a} : {b}. {'Adding the same amount changes the ratio' if not yes else 'Multiplying both keeps it'}: {who} is {'right' if yes else 'wrong'}.", "Keep the ratio the same: multiply, don't add.")
+def x_paint_area():  # direct proportion (Unit 8) with the area of a rectangle
+    c = rng.choice([4, 5, 6, 8, 10, 12]); L_ = rng.randint(3, 9); H = rng.randint(2, 4); n = rng.randint(2, 5)
+    if (L_ * H) % c: return None
+    per = L_ * H // c
+    return STP("xt-paint-area", 1, f"1 litre of paint covers {c} m². A wall is {L_} m long and {H} m high. How many litres of paint are needed for {n} walls like this?",
+        [("Area of one wall (m²)", L_ * H, "area of one wall"), ("Litres for one wall", per, "litres for one wall")], ("Litres for all the walls", per * n), f"s[1]*{n}",
+        "Find the area of one wall, then how many litres that needs, then scale up.", f"{L_} × {H} = {L_ * H} m². {L_ * H} ÷ {c} = {per} litres. {per} × {n} = {per * n} litres.", wd=1, ao="P", xt=1, needs=["U8-L1"])
+def s_U8L1_recipe():
+    p = rng.choice([2, 3, 4, 5, 6]); f_ = rng.randint(3, 6); g = rng.randint(2, 9) * 25; thing = rng.choice(["flour", "sugar", "butter", "rice"])
+    q = f"A recipe for {p} people uses {g} g of {thing}. How much {thing} is needed for {p * f_} people?"
+    return STP("st-U8L1-recipe", 1, q, [("Scale factor", f_, "the scale factor")], (f"{thing.capitalize()} (g)", g * f_), f"s[0]*{g}",
+        "How many times more people? Multiply the amount by the same number.", f"{p * f_} ÷ {p} = {f_}. {g} × {f_} = {g * f_} g.")
+def s_U8L1_back():
+    k = rng.randint(3, 12); a = rng.randint(2, 9); c = rng.randint(10, 15)
+    q = f"y is directly proportional to x. When x = {a}, y = {k * a}. Find x when y = {k * c}."
+    return STP("st-U8L1-back", 2, q, [("Constant of proportionality", k, "the constant")], ("x", c), f"{k * c}/s[0]",
+        "Find the constant: y ÷ x. Then divide the new y by it.", f"{k * a} ÷ {a} = {k}. {k * c} ÷ {k} = {c}.")
+def e_U8L1_back():  # direct proportion backwards: how many for a given cost
+    n = rng.randint(2, 5); c = n * rng.randint(2, 4); k = rng.randint(3, 8); thing = rng.choice([("pens", "£"), ("cans", "£"), ("tickets", "£")])
+    q = f"{n} {thing[0]} cost £{c}. How many {thing[0]} can you buy for £{c * k}?"
+    return {"s": "nb-U8L1-back", "lo": 1, "q": q, "p": [{"t": "num", "v": n * k, "l": thing[0].capitalize()}], "a": f"£{c} × {k} = £{c * k}, so {n} × {k} = {n * k} {thing[0]}.", "h": "What do you multiply the cost by? Do the same to the number.", "mk": "all", "m": 1, "ao": "F", "wd": 1}
+STEPS2.update({"U8-L1": [(s_U8L1_k, "medium"), (s_U8L1_recipe, "medium"), (s_U8L1_back, "hard"), (e_U8L1_back, "easy")]})
+GENS2.update({"U8-L1": [(j_U8L1_prop, "medium"), (j_U8L1_mix, "hard")]})
+
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():
     m = rng.randint(2, 9); c = rng.randint(-5, 9); x = dec(1.1, 9.9); up = rng.random() < 0.5; xb = round(x + 0.05 if up else x - 0.05, 2); y = round(m * xb + c, 3); nm = "upper" if up else "lower"
@@ -1002,7 +1065,7 @@ def x_tri_bounds():  # non-calculator: only the base is rounded; the height is e
     return STP("xt-tri-bounds", 2, f"A triangle has a base of {base} cm, to the nearest cm, and a height of exactly {h} cm. What is the {nm} bound of its area?",
         [(f"{nm.capitalize()} bound of the base (cm)", bb, "bound of the base")], (f"{nm.capitalize()} bound of the area (cm²)", area), f"s[0]*{h}/2",
         f"Only the base was rounded: use its {nm} bound in base × height ÷ 2.", f"{f(bb)} × {h} ÷ 2 = {f(area)} cm².", wd=0, ao="P", xt=1, needs=["U5-L2", "U5-L8"])
-CROSS = [x_graph_bounds, x_graph_est, x_gradient_est, x_patio, x_lawn, x_tri_bounds, x_ratio_est, x_line_est]
+CROSS = [x_graph_bounds, x_graph_est, x_gradient_est, x_patio, x_lawn, x_tri_bounds, x_ratio_est, x_line_est, x_paint_area]
 
 # ---------------- "give an example" reasoning: many right answers, each checked against the rule ----------------
 def EX(slot, lo, q, lab, ins, outs, eg, h, whole=0, dp=None):
@@ -1084,6 +1147,7 @@ def build(raw):
     for g in CROSS:
         items = []; tries = 0
         probe = g()
+        while probe is None: probe = g()
         if not set(probe.get("needs", [])) <= set(raw["lessons"]): continue  # another unit's cross-topic questions
         while len(items) < 30 and tries < 2000:
             tries += 1; x = g()

@@ -1,0 +1,48 @@
+# Shared helpers for building Unit 7 lesson JSON
+import re, json
+SUP, SUB = "⁰¹²³⁴⁵⁶⁷⁸⁹", "₀₁₂₃₄₅₆₇₈₉"
+def fr(n, d): return "".join(SUP[int(c)] for c in str(n)) + "⁄" + "".join(SUB[int(c)] for c in str(d))
+def rl(xr, yr, xt="", yt="", lines=(), dots=(), reads=(), marks=(), curves=(), sketch=False, xl=None, yl=None, aspect=None):
+    g = {"xr": list(xr), "yr": list(yr), "xt": xt, "yt": yt}
+    if lines: g["lines"] = [dict(l) for l in lines]
+    if curves: g["curves"] = [dict(l) for l in curves]
+    if dots: g["dots"] = [dict(d) for d in dots]
+    if reads: g["reads"] = [dict(r) for r in reads]
+    if marks: g["marks"] = [dict(m) for m in marks]
+    if sketch: g["sketch"] = True
+    if xl: g["xl"] = xl
+    if yl: g["yl"] = yl
+    if aspect: g["aspect"] = aspect
+    return {"rl": g}
+def L(pts, color="accent3", label=None, lx=None, ly=None, dash=False):
+    d = {"pts": [list(p) for p in pts], "color": color}
+    if label: d["label"] = label
+    if lx is not None: d["lx"], d["ly"] = lx, ly
+    if dash: d["dash"] = True
+    return d
+def D(x, y, label=None, color="accent1", **k): return {"x": x, "y": y, "color": color, **({"label": label} if label else {}), **k}
+def rtab(heads, rows, arrows=None): return {"rtab": {"heads": heads, "rows": rows, **({"arrows": arrows} if arrows else {})}}
+def fix(x):
+    if isinstance(x, str):
+        x = re.sub(r"(?<![\d.])1 m\b(?!/)", "1 metre", x); x = re.sub(r"(\d) m\b(?!/)", r"\1 metres", x)  # "5 m" would be set as algebra
+        return re.sub(r"(?<![\d.,/])(\d+)/(\d+)(?![\d/])", lambda m: fr(m.group(1), m.group(2)), x)
+    if isinstance(x, list): return [fix(y) for y in x]
+    if isinstance(x, dict): return {k: (v if k in ("tag", "lines", "fix", "pts") else fix(v)) for k, v in x.items()}
+    return x
+TIMING = lambda p1, p2: [["0–5", "Do Now"], ["5–9", "Key words and explore"], ["9–24", f"Part 1: {p1}"], ["24–39", f"Part 2: {p2} (with problem solving)"], ["39–54", "Tiered practice"], ["54–58", "Exit ticket A and self-mark"], ["58–60", "Plenary"]]
+PACE = {"donow": [0, 5], "obj": [5, 6], "kw": [6, 8], "explore": [8, 9], "p1": [9, 24], "p2": [24, 39], "tier": [39, 54], "exit": [54, 58], "plen": [58, 60]}
+def save(Ld, lid):
+    Ld = fix(Ld); json.dump(Ld, open(f"/home/claude/web/{lid}.json", "w"), ensure_ascii=False, indent=1)
+    print("ok", lid, sum(len(c["pairs"]) for c in Ld["cycles"]), "pairs")
+
+def pt(heads, rows, down=None, across=None):
+    o = {"heads": heads, "rows": rows}
+    if down: o["down"] = [{"from": a, "to": b, "t": t} for a, b, t in down]
+    if across: o["across"] = across
+    return {"ptab": o}
+def dnl(rows, hide=None, hl=None, arrows=None):
+    o = {"rows": [{"label": l, "vals": v} for l, v in rows]}
+    if hide: o["hide"] = hide
+    if hl is not None: o["hl"] = hl
+    if arrows: o["arrows"] = arrows
+    return {"dnl": o}

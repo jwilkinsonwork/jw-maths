@@ -1,0 +1,29 @@
+Lesson,Level,Example question,Answer boxes,How it's marked,Marks,Why / notes
+U8-L1,easy,A recipe uses 400 g of flour and 2 eggs. Multiply by 4 it. How much flour and how many eggs?,Flour (g) · Eggs,Each answer,2,
+U8-L1,easy,Look at the table. 4 tins cost £6. What do 8 tins cost?,Cost (£),One answer,1,
+U8-L1,easy,Squash is 25 ml juice and 125 ml water. Zara doubles both amounts. Is it the same strength?,Same strength?,Not used,,a two- or three-option choice that can be guessed
+U8-L1,easy,"Pay for 1, 2 and 4 hours is £6, £12 and £24. What is pay ÷ hours each time?",Pay ÷ hours,Not used,,the question gives part of the method away
+U8-L1,easy,y = 5 × x. Find y when x = 9.,y,One answer,1,
+U8-L1,easy,Look at the table. Find the constant of proportionality.,Constant,One answer,1,
+U8-L1,easy,y = 7 × x. Find y when x = 6.,answer,Not used,,a near copy of one of the lesson's own question types
+U8-L1,medium,A recipe for 2 people uses 125 g of sugar and 5 apples. How much of each for 10 people?,Sugar (g) · Apples,Not used,,replaced by a version that can be stepped or plain
+U8-L1,medium,"5 m of rope costs £10. Find the cost of 20 m, and the length you get for £50.",Cost (£) · Length (m),Each answer,2,
+U8-L1,medium,"A paint is 10 ml red and 40 ml white. Which mix is the same colour: 40 : 160, 40 : 10, 30 : 60?",Same colour,Not used,,a two- or three-option choice that can be guessed
+U8-L1,medium,"x is 3, 4, 9 and y is 21, 28, 63. Is y directly proportional to x?",Directly proportional?,Not used,,a two- or three-option choice that can be guessed
+U8-L1,medium,"x is 3, 5, 7 and y is 21, 35, 49. Find the constant of proportionality, then find y when x = 13.",Constant · y when x = 13,Each answer,2,
+U8-L1,medium,The cost of apples is directly proportional to their mass. 2 kg cost £10. Find the cost per kg and the cost of 8 kg.,Per kg (£) · 8 kg (£),Not used,,the same skill as 1-yellow-1
+U8-L1,medium,"y is directly proportional to x, and y = 21 when x = 3. Find y when x = 11.",answer,Not used,,a near copy of one of the lesson's own question types
+U8-L1,medium,A mix is 5 parts blue to 4 parts yellow. Kai has 40 ml of blue. How much yellow is needed?,Yellow (ml),One answer,2,find the scale factor from one part
+U8-L1,hard,A recipe for 6 people uses 420 g of pasta. How much for 2 people? For 6 people?,2 people (g) · 6 people (g),Each answer,2,
+U8-L1,hard,"A club has boys and girls in the ratio 2 : 3. There are 6 boys. Then 8 more boys and 8 more girls join. What is the new ratio of boys to girls, in its simplest form?",Boys : girls,One answer,2,"add, then simplify"
+U8-L1,hard,"y is directly proportional to x. When x = 7, y = 49. Find x when y = 70.",x,Not used,,replaced by a version that can be stepped or plain
+U8-L1,hard,"y is directly proportional to x. x is 5, 7, ? and y is 40, ?, 104. Find the missing numbers.",Missing y · Missing x,Each answer,2,
+U8-L1,hard,Is the perimeter of a square directly proportional to its side length? Is its area? Find the area of a square with side 5 cm and one with side 10 cm.,Directly proportional · Side 5 (cm²) · Side 10 (cm²),Is it right? + justify,3,the two areas justify which is proportional
+U8-L1,hard,"y is directly proportional to x, and y = 50 when x = 5. Find x when y = 150.",answer,Not used,,a near copy of one of the lesson's own question types
+U8-L1,medium,"x is 2, 5, 7 and y is 6, 15, 22. Leo says y is directly proportional to x. Is Leo right? Give the constant of proportionality from the first pair.",Is it right? (Yes/No) · Constant from the first pair,Is it right? + justify,2,new question; 13 of 30 have the answer Yes
+U8-L1,hard,A paint is 10 ml red and 40 ml white. Mia adds 10 ml of each and says the colour is the same. Is Mia right? Give the amount of white needed with 20 ml of red to keep the same colour.,Is it right? (Yes/No) · White (ml),Is it right? + justify,2,new question; 11 of 30 have the answer Yes
+U8-L1,medium,"y is directly proportional to x. When x = 5, y = 20. Find y when x = 12.",Constant of proportionality · y,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U8-L1,medium,A recipe for 3 people uses 225 g of flour. How much flour is needed for 12 people?,Scale factor · Flour (g),Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U8-L1,hard,"y is directly proportional to x. When x = 7, y = 42. Find x when y = 90.",Constant of proportionality · x,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U8-L1,easy,3 pens cost £6. How many pens can you buy for £48?,Pens,Each answer,1,new question; one mark per box
+Cross-topic,hard,1 litre of paint covers 8 m². A wall is 6 m long and 4 m high. How many litres of paint are needed for 3 walls like this?,Area of one wall (m²) · Litres for one wall · Litres for all the walls,Stepped or plain,3,new cross-topic question; appears once the lessons U8-L1 are released

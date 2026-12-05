@@ -1,0 +1,20 @@
+# Unit 8 build state (Direct and inverse proportion, 12 lessons)
+Workflow per lesson: make_u8lN.py (content, u8lib/common.py + kw.py) → u8-lN.lesson.js → u8-lN.checks.js → chkshape + simcheck →
+build → /tmp/bu/tu6.py u8-lN → marking test (mock build, /tmp/bu/tu8sN.py) → make_tests.py u8 <lessons> → raw_bank_u8.json → test_rules (OVR + STEPS2/GENS2) → sim8.js →
+/tmp/bank/make_bank.py u8-lN → publish.py (PAGES) → delete dist files not in manifest → Drive upload (space names) + manifest + trash old → sync_github.py → build_loader.py → SendUserFile.
+u8.common.js = u7.common + EXTRA_GRAPHS.ptab (proportion table: heads, rows, down arrows, across) + PT() helper; U8 = U7. Units use u7lib/mathfmt_u7.js.
+Do Now pointers (Y=prev, W=4 back, M=16 back, Yr=Y7):
+ L2: U8 L1 / U7 L6 Distance-time graphs / U5 L6 Rounding to one significant figure / Y7 U8 L2 Reflectional symmetry
+ L3: U8 L2 / U7 L7 Displacement-time (1) / U5 L7 Estimating to check calculations / Y7 U8 L3 Classifying triangles
+ L4: U8 L3 / U7 L8 Displacement-time (2) / U5 L8 Applying rounding and estimating / Y7 U8 L4 Interior angles of triangles
+ L5: U8 L4 / U8 L1 / U6 L1 Parts and wholes / Y7 U8 L5 Comparing quadrilaterals
+ L6: U8 L5 / U8 L2 / U6 L2 Equivalence / Y7 U8 L6 Diagonals in quadrilaterals
+ L7: U8 L6 / U8 L3 / U6 L3 Sharing in a ratio / Y7 U8 L7 Internal angles in quadrilaterals
+ L8: U8 L7 / U8 L4 / U6 L4 Equal proportion / Y7 U8 L8 Tessellation patterns
+ L9: U8 L8 / U8 L5 / U7 L1 / Y7 U9 L1 Exploring circles;  L10: U8 L9 / U8 L6 / U7 L2 / Y7 U9 L2 Constructing triangles
+ L11: U8 L10 / U8 L7 / U7 L3 / Y7 U9 L3 Impossible triangles;  L12: U8 L11 / U8 L8 / U7 L4 / Y7 U9 L4 Drawing similar triangles
+Live Drive ids: manifest 1TpSyTU--s_V1LVYGpW0Q8eFWDA5cfhu_, home 1eapfscN47J1IpTUF1Z6d6G9vaPTMt2mp, u8-test 13iztGkFAGTWGR6KGMfhOob_QwdCabQUB, u8-l1 11KOquCwzpOTfzWwvc2V9bQRPsSTT6Q0k
+ U7: u7-l1 1IslRz-nqatAmbbdJJZAoGNtHIU_4Mqah u7-l2 1r7vqBkdLT57Hr1QWecet6fHa-shquRYc u7-l3 124O-kBusDyh32inSd3XQQf4TTeCDhV4I u7-l4 1yDdIv2gthJbQ9AXL6H4GfbHmW_ZRv8IM
+     u7-l5 1bkI3jdqTAaBfKvxFWlmkVgzDpiGVTezs u7-l6 1Pmm_emC5NKjPG0iffOLV7g5LNBId6cTp u7-l7 1AX7NVRsglpKFVyEQ_fR4OLDb_vZrtsTM u7-l8 1lT-V7BRP88-vzeGJlR5KsusTtusbv1vK u7-test 1QnK1ptvDyGKfgjmavfmlc-2GjYI52FrZ
+Done: L1.
+Test notes: each lesson needs enough types (easy 5, medium 6 with 2-3 stepped, hard 4 with 2 stepped) — add STEPS2/e_ generators. Cross-topic: x_paint_area (needs U8-L1).
