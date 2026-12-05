@@ -1,0 +1,1434 @@
+{
+ "id": "U8-L9",
+ "unit": "Year 8 · Direct and inverse proportion",
+ "title": "Direct and inverse proportion",
+ "objectives": [
+  {
+   "n": "1",
+   "short": "Which type?",
+   "head": "Decide the type and find the constant",
+   "text": "I can decide whether a relationship is direct proportion, inverse proportion or neither, and find its constant.",
+   "pos": "Determine whether a relationship is directly or inversely proportional (or neither) and find the constant of proportionality",
+   "cycle": "Part 1"
+  },
+  {
+   "n": "2",
+   "short": "Missing values",
+   "head": "Find missing values",
+   "text": "I can use the type of proportion and its constant to find missing values in tables and problems.",
+   "pos": "Use direct and inverse proportion to find missing values",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: decide the type and find the constant"
+  ],
+  [
+   "24–39",
+   "Part 2: find missing values (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Exit ticket B slips. Mini whiteboards for the 'direct, inverse or neither' show-me.",
+ "prereq": [
+  {
+   "title": "Direct proportion",
+   "remind": "y ÷ x stays the same.",
+   "eg": "2 → 6, 5 → 15: k = 3"
+  },
+  {
+   "title": "Inverse proportion",
+   "remind": "x × y stays the same.",
+   "eg": "2 → 30, 5 → 12: k = 60"
+  },
+  {
+   "title": "Dividing decimals",
+   "remind": "Multiply both by 10 first.",
+   "eg": "4.5 ÷ 3 = 45 ÷ 30 = 1.5"
+  }
+ ],
+ "explore": {
+  "title": "the proportion tester",
+  "intro": "Choose a type and a constant. The table shows y ÷ x and x × y for every row. Which column stays the same?",
+  "prompts": [
+   "Choose direct. Which column is constant? What is it?",
+   "Choose inverse. Which column is constant now?",
+   "Choose neither. Can you see why neither column works?",
+   "How many rows do you need before you can tell?"
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Directly proportional",
+   "meaning": "Two quantities where multiplying one by a number multiplies the other by the same number. Both start at 0 together.",
+   "eg": "2 pens cost £6, 4 pens cost £12",
+   "match": "Double one, the other doubles too.",
+   "tr": {
+    "ar": "متناسب طرديًا",
+    "bn": "সমানুপাতিক",
+    "zh": "成正比",
+    "fr": "Directement proportionnel",
+    "pl": "Wprost proporcjonalny",
+    "pt": "Diretamente proporcional",
+    "ro": "Direct proporțional",
+    "es": "Directamente proporcional",
+    "tr": "Doğru orantılı",
+    "uk": "Прямо пропорційний",
+    "ur": "راست متناسب"
+   }
+  },
+  {
+   "word": "Inversely proportional",
+   "meaning": "Two quantities where multiplying one by a number divides the other by the same number. Their product stays the same.",
+   "eg": "2 workers take 6 days, 4 workers take 3 days",
+   "match": "One doubles, the other halves.",
+   "tr": {
+    "ar": "متناسب عكسيًا",
+    "bn": "ব্যস্তানুপাতিক",
+    "zh": "成反比",
+    "fr": "Inversement proportionnel",
+    "pl": "Odwrotnie proporcjonalny",
+    "pt": "Inversamente proporcional",
+    "ro": "Invers proporțional",
+    "es": "Inversamente proporcional",
+    "tr": "Ters orantılı",
+    "uk": "Обернено пропорційний",
+    "ur": "معکوس متناسب"
+   }
+  },
+  {
+   "word": "Constant of proportionality",
+   "meaning": "The number you multiply one quantity by to get the other. It is the same for every pair.",
+   "eg": "pay = 9 × hours: the constant is 9",
+   "match": "Multiply x by it to get y, every time.",
+   "tr": {
+    "ar": "ثابت التناسب",
+    "bn": "সমানুপাতিক ধ্রুবক",
+    "zh": "比例常数",
+    "fr": "Coefficient de proportionnalité",
+    "pl": "Współczynnik proporcjonalności",
+    "pt": "Constante de proporcionalidade",
+    "ro": "Constantă de proporționalitate",
+    "es": "Constante de proporcionalidad",
+    "tr": "Orantı sabiti",
+    "uk": "Коефіцієнт пропорційності",
+    "ur": "تناسب کا مستقل"
+   }
+  },
+  {
+   "word": "Product",
+   "meaning": "The answer when you multiply numbers together.",
+   "eg": "the product of 4 and 6 is 24",
+   "match": "The answer to a multiplication.",
+   "tr": {
+    "ar": "حاصل الضرب",
+    "bn": "গুণফল",
+    "zh": "积",
+    "fr": "Produit",
+    "pl": "Iloczyn",
+    "pt": "Produto",
+    "ro": "Produs",
+    "es": "Producto",
+    "tr": "Çarpım",
+    "uk": "Добуток",
+    "ur": "حاصل ضرب"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · U8 L8 Inverse proportion (2)",
+   "q": "4 workers take 9 days. How long do 3 workers take?",
+   "a": "12 days"
+  },
+  {
+   "tag": "LAST WEEK · U8 L5 Unitary method",
+   "q": "5 pens cost £3.50. How much do 8 pens cost?",
+   "a": "£5.60"
+  },
+  {
+   "tag": "LAST MONTH · U7 L1 Representing linear relationships",
+   "q": "A plumber charges £30 plus £20 an hour. What does a 3-hour job cost?",
+   "a": "£90"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U9 L1 Exploring circles",
+   "q": "A circle has radius 7 cm. What is its diameter?",
+   "a": "14 cm"
+  }
+ ],
+ "work": {
+  "dn1": true,
+  "dn2": true
+ },
+ "cycles": [
+  {
+   "short": "Which type?",
+   "title": "Decide the type and find the constant",
+   "los": "Objective 1",
+   "sectionAnim": "which",
+   "concept": {
+    "title": "Test both",
+    "points": [
+     "Work out y ÷ x and x × y for every pair.",
+     "If y ÷ x is always the same, it is direct proportion, and k = y ÷ x.",
+     "If x × y is always the same, it is inverse proportion, and k = x × y. If neither stays the same, it is neither."
+    ],
+    "key": "Same y ÷ x: direct. Same x × y: inverse.",
+    "graph": {
+     "ptab": {
+      "heads": [
+       "x",
+       "y",
+       "y ÷ x",
+       "x × y"
+      ],
+      "rows": [
+       [
+        2,
+        50,
+        25,
+        100
+       ],
+       [
+        5,
+        20,
+        4,
+        100
+       ],
+       [
+        10,
+        10,
+        1,
+        100
+       ]
+      ]
+     }
+    },
+    "notes": "Ask: why do we need at least two pairs to decide?"
+   },
+   "pairs": [
+    {
+     "change": "a decimal constant.",
+     "method": {
+      "title": "From a table",
+      "steps": [
+       [
+        "y ÷ x for each pair.",
+        "25, 4, 1: not the same"
+       ],
+       [
+        "x × y for each pair.",
+        "100, 100, 100"
+       ],
+       [
+        "Decide and give k.",
+        "inverse, k = 100"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "x is 2, 5 and 10. y is 50, 20 and 10. Direct or inverse? Find the constant.",
+      "steps": [
+       "y ÷ x changes",
+       "x × y = 100",
+       "inverse, k = 100"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "x",
+         "y"
+        ],
+        "rows": [
+         [
+          2,
+          50
+         ],
+         [
+          5,
+          20
+         ],
+         [
+          10,
+          10
+         ]
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "x is 3, 6 and 9. y is 4.5, 9 and 13.5. Direct or inverse? Find the constant.",
+      "steps": [
+       "y ÷ x = 1.5",
+       "x × y changes",
+       "direct, k = 1.5"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "x",
+         "y"
+        ],
+        "rows": [
+         [
+          3,
+          4.5
+         ],
+         [
+          6,
+          9
+         ],
+         [
+          9,
+          13.5
+         ]
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "petrol.",
+     "method": {
+      "title": "From words",
+      "steps": [
+       [
+        "Imagine doubling one.",
+        "double the speed"
+       ],
+       [
+        "What happens to the other?",
+        "half the time"
+       ],
+       [
+        "Decide and give k.",
+        "inverse, speed × time = 240"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A car travels 240 km. Are its speed and the time taken directly or inversely proportional? What is the constant?",
+      "steps": [
+       "double speed",
+       "half the time",
+       "inverse, k = 240"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "Speed (km/h)",
+         "Time (hours)"
+        ],
+        "rows": [
+         [
+          60,
+          4
+         ],
+         [
+          80,
+          3
+         ],
+         [
+          120,
+          2
+         ]
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "Petrol costs £1.50 a litre. Are the litres bought and the cost directly or inversely proportional? What is the constant?",
+      "steps": [
+       "double the litres",
+       "double the cost",
+       "direct, k = 1.5"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "Litres",
+         "Cost (£)"
+        ],
+        "rows": [
+         [
+          10,
+          15
+         ],
+         [
+          20,
+          30
+         ],
+         [
+          40,
+          60
+         ]
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "an inverse table.",
+     "method": {
+      "title": "Spot neither",
+      "steps": [
+       [
+        "y ÷ x.",
+        "5, 3.5, 3"
+       ],
+       [
+        "x × y.",
+        "5, 14, 27"
+       ],
+       [
+        "Neither stays the same.",
+        "neither"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "x is 1, 2 and 3. y is 5, 7 and 9. Direct, inverse or neither?",
+      "steps": [
+       "y ÷ x changes",
+       "x × y changes",
+       "neither"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "x",
+         "y",
+         "y ÷ x",
+         "x × y"
+        ],
+        "rows": [
+         [
+          1,
+          5,
+          "?",
+          "?"
+         ],
+         [
+          2,
+          7,
+          "?",
+          "?"
+         ],
+         [
+          3,
+          9,
+          "?",
+          "?"
+         ]
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "x is 2, 4 and 8. y is 16, 8 and 4. Direct, inverse or neither?",
+      "steps": [
+       "y ÷ x changes",
+       "x × y = 32",
+       "inverse, k = 32"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "x",
+         "y",
+         "y ÷ x",
+         "x × y"
+        ],
+        "rows": [
+         [
+          2,
+          16,
+          "?",
+          "?"
+         ],
+         [
+          4,
+          8,
+          "?",
+          "?"
+         ],
+         [
+          8,
+          4,
+          "?",
+          "?"
+         ]
+        ]
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "If y ÷ x is always the same, the relationship is {direct} proportion. If x × y is always the same, it is {inverse} proportion. If neither stays the same, it is {neither}. You need at least {two} pairs to decide.",
+    "extra": [
+     "one",
+     "both",
+     "linear"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "Which table shows direct proportion?",
+     "opts": [
+      "x: 2, 4, 6 and y: 5, 10, 15",
+      "x: 2, 4, 6 and y: 30, 15, 10",
+      "x: 2, 4, 6 and y: 5, 7, 9",
+      "x: 2, 4, 6 and y: 6, 4, 2"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ y ÷ x = 2.5",
+      "Inverse: x × y = 60",
+      "Neither: goes up, but not in proportion",
+      "Neither"
+     ],
+     "notes": "C: going up together isn't enough."
+    },
+    {
+     "q": "A journey is 300 km. Speed and time are…",
+     "opts": [
+      "inversely proportional, k = 300",
+      "directly proportional, k = 300",
+      "inversely proportional, k = ¹⁄₃₀₀",
+      "neither"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ speed × time = 300",
+      "More speed is less time",
+      "k is the product",
+      "They are inverse"
+     ],
+     "notes": "B: not checking the direction."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Sam",
+     "task": "x is 1, 2 and 3. y is 5, 7 and 9. Direct, inverse or neither?",
+     "lines": [
+      "y goes up when x goes up",
+      "so it is direct proportion",
+      "k = 5"
+     ],
+     "wrong": 1,
+     "why": "Both going up isn't enough. In direct proportion y ÷ x stays the same, but here it is 5, 3.5 and 3. The line doesn't go through (0, 0).",
+     "fix": [
+      "y goes up when x goes up",
+      "y ÷ x: 5, 3.5, 3 changes",
+      "neither"
+     ],
+     "notes": "Ask: what would y be when x = 0?"
+    }
+   ],
+   "activity": {
+    "title": "Decide the type and find the constant",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "x is 2, 5 and 10. y is 50, 20 and 10. Direct or inverse? What is x × y?",
+       "a": "Inverse; 100"
+      },
+      {
+       "q": "x is 3, 6 and 9. y is 4.5, 9 and 13.5. Direct or inverse? What is y ÷ x?",
+       "a": "Direct; 1.5"
+      },
+      {
+       "q": "Look at the graph. Direct or inverse? Find the constant.",
+       "a": "Direct; 2.5"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "A car travels 240 km. Are its speed and the time taken directly or inversely proportional? What is speed × time?",
+       "a": "Inverse; 240"
+      },
+      {
+       "q": "Petrol costs £1.50 a litre. Are the litres bought and the cost directly or inversely proportional? What is the constant?",
+       "a": "Direct; 1.5"
+      },
+      {
+       "q": "x is 1, 2 and 3. y is 5, 7 and 9. Direct, inverse or neither? Continue the pattern: what is y when x = 4?",
+       "a": "Neither; 11"
+      }
+     ],
+     "red": [
+      {
+       "q": "x is 2, 4 and 8. y is 16, 8 and 4. Direct, inverse or neither? Find the constant.",
+       "a": "Inverse; 32"
+      },
+      {
+       "q": "x is 0.5, 2 and 5. y is 3, 12 and 30. Direct, inverse or neither? Find the constant.",
+       "a": "Direct; 6"
+      },
+      {
+       "q": "x is 2, 3 and 6. y is 9, 6 and 2.5. Direct, inverse or neither? What value of y for x = 6 would make it inverse?",
+       "a": "Neither; 3"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "rl": {
+      "xr": [
+       0,
+       8,
+       1
+      ],
+      "yr": [
+       0,
+       20,
+       2
+      ],
+      "xt": "x",
+      "yt": "y",
+      "lines": [
+       {
+        "pts": [
+         [
+          0,
+          0
+         ],
+         [
+          8,
+          20
+         ]
+        ],
+        "color": "accent1"
+       }
+      ],
+      "dots": [
+       {
+        "x": 4,
+        "y": 10,
+        "color": "accent1",
+        "label": "(4, 10)",
+        "dx": -1.8
+       }
+      ],
+      "yl": 4
+     }
+    }
+   },
+   "hinge": {
+    "q": "x is 1, 2 and 4. y is 20, 10 and 5. Which is true?",
+    "opts": [
+     "Inverse, k = 20",
+     "Direct, k = 20",
+     "Inverse, k = 5",
+     "Direct, k = 5"
+    ],
+    "ans": "A",
+    "fs": "28",
+    "why": [
+     "✓ x × y = 20",
+     "y ÷ x changes",
+     "5 is a y value",
+     "Not direct"
+    ],
+    "notes": "B: k right, type wrong."
+   }
+  },
+  {
+   "short": "Missing values",
+   "title": "Find missing values",
+   "los": "Objective 2",
+   "sectionAnim": "missing",
+   "concept": {
+    "title": "Type first, then the constant",
+    "points": [
+     "Use a complete pair to find k.",
+     "Direct: y = k × x, and x = y ÷ k.",
+     "Inverse: y = k ÷ x, and x = k ÷ y."
+    ],
+    "key": "Decide, find k, then fill the gaps.",
+    "graph": {
+     "ptab": {
+      "heads": [
+       "x",
+       "y"
+      ],
+      "rows": [
+       [
+        2,
+        7
+       ],
+       [
+        5,
+        "?"
+       ],
+       [
+        "?",
+        28
+       ],
+       [
+        12,
+        "?"
+       ]
+      ]
+     }
+    },
+    "notes": "Ask: how do you know which formula to use?"
+   },
+   "pairs": [
+    {
+     "change": "an inverse table.",
+     "method": {
+      "title": "Fill a table",
+      "steps": [
+       [
+        "Find k from the full row.",
+        "7 ÷ 2 = 3.5"
+       ],
+       [
+        "Direct: y = k × x.",
+        "5 × 3.5 = 17.5, 12 × 3.5 = 42"
+       ],
+       [
+        "x = y ÷ k.",
+        "28 ÷ 3.5 = 8"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "The table shows direct proportion. Find the missing values.",
+      "steps": [
+       "k = 3.5",
+       "17.5 and 42",
+       "x = 8"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "x",
+         "y"
+        ],
+        "rows": [
+         [
+          2,
+          7
+         ],
+         [
+          5,
+          "?"
+         ],
+         [
+          "?",
+          28
+         ],
+         [
+          12,
+          "?"
+         ]
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "The table shows inverse proportion. Find the missing values.",
+      "steps": [
+       "k = 60",
+       "12 and 5",
+       "x = 15"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "x",
+         "y"
+        ],
+        "rows": [
+         [
+          2,
+          30
+         ],
+         [
+          5,
+          "?"
+         ],
+         [
+          "?",
+          4
+         ],
+         [
+          12,
+          "?"
+         ]
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "inversely proportional.",
+     "method": {
+      "title": "From a sentence",
+      "steps": [
+       [
+        "Find k.",
+        "18 ÷ 4 = 4.5"
+       ],
+       [
+        "Find y.",
+        "4.5 × 10 = 45"
+       ],
+       [
+        "Find x.",
+        "27 ÷ 4.5 = 6"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "y is directly proportional to x. y = 18 when x = 4. Find y when x = 10. Find x when y = 27.",
+      "steps": [
+       "k = 4.5",
+       "y = 45",
+       "x = 6"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "x",
+         "y"
+        ],
+        "rows": [
+         [
+          4,
+          18
+         ],
+         [
+          10,
+          "?"
+         ],
+         [
+          "?",
+          27
+         ]
+        ],
+        "across": "× ?"
+       }
+      }
+     },
+     "wedo": {
+      "q": "y is inversely proportional to x. y = 18 when x = 4. Find y when x = 6. Find x when y = 9.",
+      "steps": [
+       "k = 72",
+       "y = 12",
+       "x = 8"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "x",
+         "y"
+        ],
+        "rows": [
+         [
+          4,
+          18
+         ],
+         [
+          6,
+          "?"
+         ],
+         [
+          "?",
+          9
+         ]
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "pumps and time.",
+     "method": {
+      "title": "Decide in context",
+      "steps": [
+       [
+        "More cans, more cost?",
+        "yes: direct"
+       ],
+       [
+        "Find k.",
+        "£4.20 ÷ 6 = 70p"
+       ],
+       [
+        "Use it.",
+        "10 × 70p = £7"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "6 cans cost £4.20. How much do 10 cans cost?",
+      "steps": [
+       "direct",
+       "70p each",
+       "£7"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "Cans",
+         "Cost (£)"
+        ],
+        "rows": [
+         [
+          6,
+          "4.20"
+         ],
+         [
+          10,
+          "?"
+         ]
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "3 pumps empty a pond in 10 hours. How long do 5 pumps take?",
+      "steps": [
+       "inverse",
+       "30 pump-hours",
+       "6 hours"
+      ],
+      "graph": {
+       "ptab": {
+        "heads": [
+         "Pumps",
+         "Hours"
+        ],
+        "rows": [
+         [
+          3,
+          10
+         ],
+         [
+          5,
+          "?"
+         ]
+        ]
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "First decide the {type}. Then use a complete pair to find {k}. In direct proportion, y = k {×} x. In inverse proportion, y = k {÷} x.",
+    "extra": [
+     "+",
+     "−",
+     "graph"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "y is directly proportional to x. y = 12 when x = 3. What is y when x = 5?",
+     "opts": [
+      "20",
+      "7.2",
+      "14",
+      "15"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ k = 4",
+      "That's inverse",
+      "Added 2",
+      "Added 3"
+     ],
+     "notes": "B: wrong type."
+    },
+    {
+     "q": "x × y = 48. What is x when y = 6?",
+     "opts": [
+      "8",
+      "42",
+      "288",
+      "54"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 48 ÷ 6",
+      "Subtracted",
+      "Multiplied",
+      "Added"
+     ],
+     "notes": "C: multiplying."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Mo",
+     "task": "y is inversely proportional to x. y = 18 when x = 4. Find y when x = 6.",
+     "lines": [
+      "k = 18 ÷ 4 = 4.5",
+      "y = 4.5 × 6",
+      "y = 27"
+     ],
+     "wrong": 0,
+     "why": "Mo used direct proportion. For inverse proportion, k = x × y = 72, and y = k ÷ x. Also, x went up, so y should go down.",
+     "fix": [
+      "k = 4 × 18 = 72",
+      "y = 72 ÷ 6",
+      "y = 12"
+     ],
+     "notes": "Ask: x went up. Should y go up or down?"
+    }
+   ],
+   "activity": {
+    "title": "Find missing values",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "y = 3.5x. Find y when x = 5.",
+       "a": "17.5"
+      },
+      {
+       "q": "x × y = 60. Find x when y = 4.",
+       "a": "15"
+      },
+      {
+       "q": "Look at the table. It shows direct proportion. Find the missing y when x = 5, and the missing x.",
+       "a": "17.5; 8"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "y is directly proportional to x. y = 18 when x = 4. Find y when x = 10. Find x when y = 27.",
+       "a": "45; 6"
+      },
+      {
+       "q": "y is inversely proportional to x. y = 18 when x = 4. Find y when x = 6. Find x when y = 9.",
+       "a": "12; 8"
+      },
+      {
+       "q": "6 cans cost £4.20. How much do 10 cans cost?",
+       "a": "£7"
+      }
+     ],
+     "red": [
+      {
+       "q": "The table shows inverse proportion: x is 2, 5, ? and 12; y is 30, ?, 4 and ?. Find the three missing values in order.",
+       "a": "12; 15; 5"
+      },
+      {
+       "q": "3 pumps empty a pond in 10 hours. How long do 5 pumps take? How many pumps would empty it in 2.5 hours?",
+       "a": "6 hours; 12"
+      },
+      {
+       "q": "x = 4 goes with y = 6, and x = 6 goes with y = 4. Direct or inverse? Find y when x = 3.",
+       "a": "Inverse; 8"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "ptab": {
+      "heads": [
+       "x",
+       "y"
+      ],
+      "rows": [
+       [
+        2,
+        7
+       ],
+       [
+        5,
+        "?"
+       ],
+       [
+        "?",
+        28
+       ]
+      ]
+     }
+    }
+   },
+   "problem": {
+    "title": "The school trip",
+    "context": "A coach for a school trip costs £600 to hire. The cost is shared equally by the students who go. Each student also pays £8 for entry.",
+    "question": "(a) How much does each student pay in total if 40 students go? (b) How many students must go for each to pay £20 in total?",
+    "think": [
+     "Which part is inverse? Which part stays the same per student?",
+     "Coach share: £600 ÷ students.",
+     "For (b): how much of the £20 is the coach?"
+    ],
+    "graph": {
+     "ptab": {
+      "heads": [
+       "Students",
+       "Coach (£)",
+       "Entry (£)",
+       "Total (£)"
+      ],
+      "rows": [
+       [
+        40,
+        "?",
+        8,
+        "?"
+       ],
+       [
+        "?",
+        "?",
+        8,
+        20
+       ]
+      ]
+     }
+    },
+    "answer": [
+     "(a) £600 ÷ 40 = £15; + £8 = £23.",
+     "(b) £20 − £8 = £12 for the coach; 600 ÷ 12 = 50 students."
+    ],
+    "notes": "Ask: is the total each pays inversely proportional to the number of students? (No: the £8 doesn't change.)"
+   },
+   "hinge": {
+    "q": "y is inversely proportional to x. y = 10 when x = 3. What is y when x = 5?",
+    "opts": [
+     "6",
+     "16.7",
+     "12",
+     "8"
+    ],
+    "ans": "A",
+    "fs": "28",
+    "why": [
+     "✓ 30 ÷ 5",
+     "Direct",
+     "Added 2",
+     "Took off 2"
+    ],
+    "notes": "B: direct."
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO1",
+    "Table 1: direct or inverse?",
+    "Direct"
+   ],
+   [
+    "LO1",
+    "Table 2: direct or inverse?",
+    "Inverse"
+   ],
+   [
+    "LO2",
+    "Table 1: find y when x = 5.",
+    "15"
+   ],
+   [
+    "LO2",
+    "Table 2: find y when x = 5.",
+    "8"
+   ],
+   [
+    "LO1",
+    "y = 4x. Direct or inverse?",
+    "Direct"
+   ]
+  ],
+  "silver": [
+   [
+    "LO1",
+    "Table 1: what is the constant?",
+    "3"
+   ],
+   [
+    "LO1",
+    "Table 2: what is the constant?",
+    "40"
+   ],
+   [
+    "LO2",
+    "Table 1: find x when y = 30.",
+    "10"
+   ],
+   [
+    "LO2",
+    "Table 2: find x when y = 2.5.",
+    "16"
+   ],
+   [
+    "LO1",
+    "The time to read a book and the reading speed: direct or inverse?",
+    "Inverse"
+   ]
+  ],
+  "gold": [
+   [
+    "LO2",
+    "Tables 1 and 2: find y in each when x = 8. Which is bigger?",
+    "24 and 5: Table 1"
+   ],
+   [
+    "LO1",
+    "Can you tell the type of proportion from one pair of values? Explain.",
+    "No: you need two pairs"
+   ],
+   [
+    "LO2",
+    "A recipe for 4 takes 1 hour to cook. How long does it take for 8 people?",
+    "Trap: about the same; it isn't proportional"
+   ],
+   [
+    "LO1",
+    "Write three more pairs for an inverse proportion where y = 6 when x = 4.",
+    "e.g. (2, 12), (3, 8), (8, 3)"
+   ],
+   [
+    "LO2",
+    "x is 1, 2 and 3; y is 12, 6 and 4. Find y when x = 24.",
+    "0.5"
+   ]
+  ]
+ },
+ "exitA": [
+  {
+   "q": "x is 2, 4 and 8. y is 24, 12 and 6. Direct or inverse? Find the constant.",
+   "a": "Inverse; 48"
+  },
+  {
+   "q": "y is directly proportional to x. y = 15 when x = 6. Find y when x = 10.",
+   "a": "25"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "x is 2, 4 and 8. y is 3, 6 and 12. Direct or inverse? Find the constant.",
+   "a": "Direct; 1.5"
+  },
+  {
+   "q": "y is inversely proportional to x. y = 15 when x = 6. Find y when x = 10.",
+   "a": "9"
+  }
+ ],
+ "plenary": {
+  "q": "How do you decide whether a table shows direct proportion, inverse proportion or neither?",
+  "follow": "Next lesson: writing the equations y = kx and xy = k.",
+  "graph": {
+   "rl": {
+    "xr": [
+     0,
+     12,
+     1
+    ],
+    "yr": [
+     0,
+     12,
+     1
+    ],
+    "xt": "x",
+    "yt": "y",
+    "lines": [
+     {
+      "pts": [
+       [
+        0,
+        0
+       ],
+       [
+        4,
+        12
+       ]
+      ],
+      "color": "accent1",
+      "label": "y = 3x",
+      "lx": 2.2,
+      "ly": 11.4
+     }
+    ],
+    "curves": [
+     {
+      "pts": [
+       [
+        1.0,
+        12.0
+       ],
+       [
+        1.458,
+        8.229
+       ],
+       [
+        1.917,
+        6.261
+       ],
+       [
+        2.375,
+        5.053
+       ],
+       [
+        2.833,
+        4.235
+       ],
+       [
+        3.292,
+        3.646
+       ],
+       [
+        3.75,
+        3.2
+       ],
+       [
+        4.208,
+        2.851
+       ],
+       [
+        4.667,
+        2.571
+       ],
+       [
+        5.125,
+        2.341
+       ],
+       [
+        5.583,
+        2.149
+       ],
+       [
+        6.042,
+        1.986
+       ],
+       [
+        6.5,
+        1.846
+       ],
+       [
+        6.958,
+        1.725
+       ],
+       [
+        7.417,
+        1.618
+       ],
+       [
+        7.875,
+        1.524
+       ],
+       [
+        8.333,
+        1.44
+       ],
+       [
+        8.792,
+        1.365
+       ],
+       [
+        9.25,
+        1.297
+       ],
+       [
+        9.708,
+        1.236
+       ],
+       [
+        10.167,
+        1.18
+       ],
+       [
+        10.625,
+        1.129
+       ],
+       [
+        11.083,
+        1.083
+       ],
+       [
+        11.542,
+        1.04
+       ],
+       [
+        12.0,
+        1.0
+       ]
+      ],
+      "color": "accent3"
+     }
+    ],
+    "marks": [
+     {
+      "x": 9.6,
+      "y": 2.6,
+      "t": "xy = 12"
+     }
+    ],
+    "xl": 2,
+    "yl": 2
+   }
+  },
+  "notes": "Test y ÷ x and x × y for every pair."
+ }
+}

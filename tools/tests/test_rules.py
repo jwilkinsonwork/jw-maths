@@ -301,6 +301,15 @@ o("U8-L8", "m", "1-yellow-0", "one", 1); o("U8-L8", "m", "1-yellow-1", "each"); 
 o("U8-L8", "h", "0-red-0", "each"); o("U8-L8", "h", "0-red-1", "drop", why="the same skill as 0-yellow-1"); o("U8-L8", "h", "0-red-2", "one", 2, why="the new total of dogs, then the product")
 o("U8-L8", "h", "1-red-0", "drop", why="the same skill as 1-yellow-1"); o("U8-L8", "h", "1-red-1", "each"); o("U8-L8", "h", "1-red-2", "one", 2, why="person-days, then divide by the days")
 
+# U8-L9 Direct and inverse proportion
+o("U8-L9", "*", "x-", "drop", why=DUP)
+o("U8-L9", "e", "0-green-0", "drop", why="the same skill as Lesson 7's direct-or-inverse tables"); o("U8-L9", "e", "0-green-1", "drop", why="the same skill as Lesson 7's direct-or-inverse tables"); o("U8-L9", "e", "0-green-2", "drop", why="the same skill as Lesson 7's graphs")
+o("U8-L9", "e", "1-green-0", "one", 1); o("U8-L9", "e", "1-green-1", "drop", why="the same skill as Lesson 7's product"); o("U8-L9", "e", "1-green-2", "each")
+o("U8-L9", "m", "0-yellow-0", "dep", d=1, why="the constant shows the type was understood"); o("U8-L9", "m", "0-yellow-1", "drop", why="the same skill as 0-yellow-0"); o("U8-L9", "m", "0-yellow-2", "dep", d=1, why="the next value shows the pattern was understood")
+o("U8-L9", "m", "1-yellow-0", "each"); o("U8-L9", "m", "1-yellow-1", "each"); o("U8-L9", "m", "1-yellow-2", "drop", why="the same skill as Lesson 5's unitary method")
+o("U8-L9", "h", "0-red-0", "drop", why="the same skill as Lesson 7's direct-or-inverse tables"); o("U8-L9", "h", "0-red-1", "dep", d=1, why="the constant justifies the type"); o("U8-L9", "h", "0-red-2", "dep", d=1, why="the corrected value justifies 'neither'")
+o("U8-L9", "h", "1-red-0", "each"); o("U8-L9", "h", "1-red-1", "drop", why="the same skill as Lesson 8's taps"); o("U8-L9", "h", "1-red-2", "dep", d=1, why="the missing value shows the type was used")
+
 def ruling(lid, lv, s):
     for r in OVR + R:
         if r[0] == lid and r[1] in ("*", lv[0]) and s.startswith(r[2]): return r
@@ -1249,6 +1258,30 @@ def j_U8L8_sf():
     return J("j-U8L8-sf", 2, q, yes, "Days", v, f"Workers × {b}/{a}, so days × the reciprocal, {a}/{b}. {who} is {'right' if yes else 'wrong'}. {T} × {a}/{b} = {v}.", "In inverse proportion, use the reciprocal of the scale factor.")
 STEPS2.update({"U8-L8": [(s_U8L8_workers, "medium"), (s_U8L8_speed, "medium"), (s_U8L8_sf, "hard")]})
 GENS2.update({"U8-L8": [(j_U8L8_sf, "hard")]})
+
+# ---- Unit 8 Lesson 9 ----
+def s_U8L9_dir():
+    k = rng.choice([1.5, 2.5, 3.5, 4.5]); a = rng.choice([2, 4]); X = rng.choice([6, 10, 12, 14])
+    q = f"y is directly proportional to x. y = {_d(k * a)} when x = {a}. Find y when x = {X}."
+    return STP("st-U8L9-dir", 2, q, [("k", k, "the constant")], ("y", round(k * X, 3)), f"s[0]*{X}",
+        "Direct: k = y ÷ x. Then y = k × x.", f"k = {_d(k * a)} ÷ {a} = {k}. y = {k} × {X} = {_d(k * X)}.")
+def s_U8L9_inv():
+    k = rng.choice([24, 36, 48, 60, 72]); a, X = rng.sample([f for f in _facs(k) if f <= 12], 2)
+    q = f"y is inversely proportional to x. y = {k // a} when x = {a}. Find y when x = {X}."
+    return STP("st-U8L9-inv", 2, q, [("k", k, "the constant")], ("y", k // X), f"s[0]/{X}",
+        "Inverse: k = x × y. Then y = k ÷ x.", f"k = {a} × {k // a} = {k}. y = {k} ÷ {X} = {k // X}.")
+def j_U8L9_type():
+    who = rng.choice(NAMES); kind = rng.choice(["dir", "inv"]); X = 12
+    if kind == "dir":
+        k = rng.choice([1.5, 2.5, 3]); xs = [2, 4, 6]; ys = [_d(k * x) for x in xs]; v = round(k * X, 3)
+    else:
+        k = rng.choice([24, 36, 48]); xs = [2, 3, 4]; ys = [str(k // x) for x in xs]; v = round(k / X, 3)
+    say = rng.choice(["direct", "inverse"]); yes = say == ("direct" if kind == "dir" else "inverse")
+    q = f"x is {', '.join(map(str, xs))}. y is {', '.join(ys)}. {who} says this is {say} proportion. Is {who} right? Find y when x = {X}."
+    if v in nums_in(q): return None
+    return J("j-U8L9-type", 1, q, yes, "y", v, f"{'y ÷ x' if kind == 'dir' else 'x × y'} is {_d(k)} every time, so it is {'direct' if kind == 'dir' else 'inverse'}. {who} is {'right' if yes else 'wrong'}. y = {_d(v)}.", "Test y ÷ x and x × y.")
+STEPS2.update({"U8-L9": [(s_U8L9_dir, "medium"), (s_U8L9_inv, "medium")]})
+GENS2.update({"U8-L9": [(j_U8L9_type, "hard")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():

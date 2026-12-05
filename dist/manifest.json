@@ -6,9 +6,9 @@
    "size": 2093440
   },
   "home": {
-   "v": "81ab5bb24309",
-   "file": "home-81ab5bb24309.html",
-   "size": 686774
+   "v": "d6119d10104e",
+   "file": "home-d6119d10104e.html",
+   "size": 696871
   },
   "u5-l1": {
    "v": "8e4b24a3fa55",
@@ -126,9 +126,9 @@
    "size": 2097585
   },
   "u8-test": {
-   "v": "9c9f731a6738",
-   "file": "u8-test-9c9f731a6738.html",
-   "size": 1306808
+   "v": "978858735bac",
+   "file": "u8-test-978858735bac.html",
+   "size": 1383160
   },
   "u8-l2": {
    "v": "39136c90cf8c",
@@ -164,7 +164,12 @@
    "v": "a8d45bb3e8ca",
    "file": "u8-l8-a8d45bb3e8ca.html",
    "size": 2099070
+  },
+  "u8-l9": {
+   "v": "f0c24a51ef86",
+   "file": "u8-l9-f0c24a51ef86.html",
+   "size": 2099734
   }
  },
- "built": "2026-12-05 13:13 UTC"
+ "built": "2026-12-05 13:19 UTC"
 }
