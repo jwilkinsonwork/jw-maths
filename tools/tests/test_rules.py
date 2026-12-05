@@ -238,6 +238,15 @@ o("U8-L1", "m", "1-yellow-0", "drop", why=CHO); o("U8-L1", "m", "1-yellow-1", "e
 o("U8-L1", "h", "0-red-0", "one", 2, mv="medium", why="find the scale factor from one part"); o("U8-L1", "h", "0-red-1", "each"); o("U8-L1", "h", "0-red-2", "one", 2, why="add, then simplify")
 o("U8-L1", "h", "1-red-0", "drop", why=REPL); o("U8-L1", "h", "1-red-1", "each"); o("U8-L1", "h", "1-red-2", "dep", d=0, why="the two areas justify which is proportional")
 
+# U8-L2 Introduction to conversion
+o("U8-L2", "*", "x-", "drop", why=DUP)
+o("U8-L2", "e", "0-green-0", "drop", why="the same skill as Lesson 1's constant from a table"); o("U8-L2", "e", "0-green-1", "one", 1); o("U8-L2", "e", "0-green-2", "drop", why=CHO)
+o("U8-L2", "e", "1-green-0", "one", 1); o("U8-L2", "e", "1-green-1", "one", 1); o("U8-L2", "e", "1-green-2", "drop", why="the same skill as Lesson 1's ratio table")
+o("U8-L2", "m", "0-yellow-0", "each"); o("U8-L2", "m", "0-yellow-1", "each"); o("U8-L2", "m", "0-yellow-2", "drop", why="the same skill as 0-yellow-1")
+o("U8-L2", "m", "1-yellow-0", "each"); o("U8-L2", "m", "1-yellow-1", "each"); o("U8-L2", "m", "1-yellow-2", "drop", why="the same skill as 0-yellow-1")
+o("U8-L2", "h", "0-red-0", "each"); o("U8-L2", "h", "0-red-1", "drop", why="the same skill as 0-yellow-1"); o("U8-L2", "h", "0-red-2", "each")
+o("U8-L2", "h", "1-red-0", "each"); o("U8-L2", "h", "1-red-1", "dep", d=1, why="the mass in kg justifies over or not"); o("U8-L2", "h", "1-red-2", "each")
+
 def ruling(lid, lv, s):
     for r in OVR + R:
         if r[0] == lid and r[1] in ("*", lv[0]) and s.startswith(r[2]): return r
@@ -1027,6 +1036,32 @@ def e_U8L1_back():  # direct proportion backwards: how many for a given cost
     return {"s": "nb-U8L1-back", "lo": 1, "q": q, "p": [{"t": "num", "v": n * k, "l": thing[0].capitalize()}], "a": f"£{c} × {k} = £{c * k}, so {n} × {k} = {n * k} {thing[0]}.", "h": "What do you multiply the cost by? Do the same to the number.", "mk": "all", "m": 1, "ao": "F", "wd": 1}
 STEPS2.update({"U8-L1": [(s_U8L1_k, "medium"), (s_U8L1_recipe, "medium"), (s_U8L1_back, "hard"), (e_U8L1_back, "easy")]})
 GENS2.update({"U8-L1": [(j_U8L1_prop, "medium"), (j_U8L1_mix, "hard")]})
+
+# ---- Unit 8 Lesson 2 ----
+def s_U8L2_conv():
+    a, b, cur = rng.choice([(4, 5, "euros"), (5, 6, "dollars"), (2, 3, "dollars"), (3, 4, "euros")]); m = rng.randint(3, 12); sym = "€" if cur == "euros" else "$"
+    q = f"£{a} = {sym}{b}. How many pounds is {sym}{b * m}?"
+    return STP("st-U8L2-conv", 2, q, [("Scale factor", m, "the scale factor")], ("Pounds", a * m), f"s[0]*{a}",
+        f"How many times {sym}{b} is {sym}{b * m}? Do the same to £{a}.", f"{b * m} ÷ {b} = {m}. £{a} × {m} = £{a * m}.")
+def j_U8L2_sf():
+    k = rng.randint(3, 12); a = rng.randint(2, 5); m = rng.randint(2, 6); b = a * m; yes = rng.random() < 0.45; claim = m if yes else k; who = rng.choice(NAMES)
+    if k == m: return None
+    q = f"In a ratio table, x = {a} goes with y = {a * k}. The next row has x = {b}. {who} says the scale factor from the first row to the second is {claim}. Is {who} right? Give y in the second row."
+    if a * m * k in nums_in(q): return None
+    return J("j-U8L2-sf", 1, q, yes, "y in the second row", a * m * k, f"The scale factor goes down: {b} ÷ {a} = {m}. {who} {'is right' if yes else f'gave the constant ({k}), so is wrong'}. y = {a * k} × {m} = {a * m * k}.", "The scale factor compares two rows of the same quantity.")
+def s_U8L2_each():
+    n = rng.randint(3, 6); p_ = rng.randint(3, 12); q_ = rng.randint(7, 19)
+    if q_ % n == 0: return None
+    q = f"{n} cinema tickets cost £{n * p_}. Find the cost of {q_} tickets."
+    return STP("st-U8L2-each", 2, q, [("Cost of one ticket (£)", p_, "the cost of one")], ("Cost (£)", q_ * p_), f"s[0]*{q_}",
+        "There's no whole-number scale factor, so find the constant: the cost of one ticket.", f"£{n * p_} ÷ {n} = £{p_}. £{p_} × {q_} = £{q_ * p_}.")
+def s_U8L2_eggs():
+    e = rng.randint(2, 4); g = rng.choice([100, 150, 200, 250]); m = rng.randint(3, 8); F = g * m
+    q = f"A recipe uses {e} eggs for every {g} g of flour. How many eggs are needed for {F / 1000:g} kg of flour?" if F % 1000 == 0 or F > 1000 and F % 500 == 0 else f"A recipe uses {e} eggs for every {g} g of flour. How many eggs are needed for {F} g of flour?"
+    return STP("st-U8L2-eggs", 2, q, [(f"Lots of {g} g", m, "the scale factor")], ("Eggs", e * m), f"s[0]*{e}",
+        f"How many lots of {g} g are there? Use that many lots of {e} eggs.", f"{F} ÷ {g} = {m}. {e} × {m} = {e * m} eggs.")
+STEPS2.update({"U8-L2": [(s_U8L2_conv, "medium"), (s_U8L2_each, "medium"), (s_U8L2_eggs, "hard")]})
+GENS2.update({"U8-L2": [(j_U8L2_sf, "medium")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():
