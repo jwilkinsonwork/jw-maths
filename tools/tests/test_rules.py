@@ -201,6 +201,15 @@ o("U7-L5", "m", "1-yellow-0", "one", 1); o("U7-L5", "m", "1-yellow-1", "one", 1)
 o("U7-L5", "h", "0-red-0", "one", 2, why="minutes that are not a simple fraction of an hour"); o("U7-L5", "h", "0-red-1", "one", 2, why="hours and minutes together"); o("U7-L5", "h", "0-red-2", "one", 2, why="km into m and minutes into seconds")
 o("U7-L5", "h", "1-red-0", "drop", why="replaced by a justify question (j-U7L5-compare)"); o("U7-L5", "h", "1-red-1", "one", 2, why="km/h into metres each second"); o("U7-L5", "h", "1-red-2", "dep", d=1, why="the speed in mph justifies over or under the limit")
 
+# U7-L6 Distance-time graphs
+o("U7-L6", "*", "x-", "drop", why=DUP)
+o("U7-L6", "e", "0-green-0", "one", 1); o("U7-L6", "e", "0-green-1", "drop", why="the same skill as Lesson 5's speed from a graph"); o("U7-L6", "e", "0-green-2", "last", 1, q=[(r"What is happening, and for how many hours\?", "For how many hours is the traveller stopped?")])
+o("U7-L6", "m", "0-yellow-0", "each"); o("U7-L6", "m", "0-yellow-1", "each"); o("U7-L6", "m", "0-yellow-2", "dep", d=0, why="the speed justifies which section is fastest")
+o("U7-L6", "h", "0-red-0", "all", 2, why="two journeys: when and where they meet"); o("U7-L6", "h", "0-red-1", "one", 2, why="minutes on the axis, km/h in the answer"); o("U7-L6", "h", "0-red-2", "drop", why="the same skill as 0-yellow-1")
+o("U7-L6", "e", "1-green-0", "drop", why="the same skill as the average speed from the graph (1-green-1)"); o("U7-L6", "e", "1-green-1", "last", 1, q=[(r"What is the total distance, the total time, and the average speed\?", "What is the average speed, in km/h?")]); o("U7-L6", "e", "1-green-2", "one", 1)
+o("U7-L6", "m", "1-yellow-0", "last", 2, q=[(r"How many hours does each part take\? ", "")], why="the time for each part, then total ÷ total"); o("U7-L6", "m", "1-yellow-1", "one", 2, why="add distances and minutes, then km/h"); o("U7-L6", "m", "1-yellow-2", "one", 1)
+o("U7-L6", "h", "1-red-0", "drop", why="the same skill as 1-yellow-0"); o("U7-L6", "h", "1-red-1", "one", 2, why="work back from an average"); o("U7-L6", "h", "1-red-2", "one", 2, why="the time allowed, then the time left")
+
 def ruling(lid, lv, s):
     for r in OVR + R:
         if r[0] == lid and r[1] in ("*", lv[0]) and s.startswith(r[2]): return r
@@ -863,6 +872,36 @@ def j_U7L5_compare():
     return J("j-U7L5-compare", 2, q, yes, "Train's speed (km/h)", sp, f"{m} minutes is {m}/60 of an hour: {sp} km/h. {v} m/s = {round(v * 3.6)} km/h. So {who} is {'right' if yes else 'wrong'}.", "Find the train's speed in km/h, then change the m/s into km/h too.")
 STEPS2.update({"U7-L5": [(s_U7L5_minutes, "medium"), (s_U7L5_time, "hard")]})
 GENS2.update({"U7-L5": [(j_U7L5_line, "medium"), (j_U7L5_compare, "hard")]})
+
+# ---- Unit 7 Lesson 6 ----
+def s_U7L6_avg():
+    while True:
+        s1 = rng.randint(2, 10) * 5; t1 = rng.randint(1, 3); w = rng.randint(1, 2); d2 = rng.randint(2, 12) * 5; t2 = rng.randint(1, 3)
+        D = s1 * t1 + d2; T = t1 + w + t2
+        if D % T == 0: break
+    who = rng.choice(NAMES)
+    q = f"{who} cycles at {s1} km/h for {t1} hour{'s' if t1 > 1 else ''}, stops for {w} hour{'s' if w > 1 else ''}, then cycles {d2} km in {t2} hour{'s' if t2 > 1 else ''}. What is the average speed for the whole journey?"
+    return STP("st-U7L6-avg", 2, q, [("Total distance (km)", D, "total distance"), ("Total time (hours)", T, "total time")], ("Average speed (km/h)", D // T), "s[0]/s[1]",
+        "Average speed = total distance ÷ total time. The stop counts in the time.", f"{s1 * t1} + {d2} = {D} km. {t1} + {w} + {t2} = {T} hours. {D} ÷ {T} = {D // T} km/h.")
+def j_U7L6_section():
+    while True:
+        s1 = rng.randint(2, 10) * 5; t1 = rng.randint(1, 3); w = rng.randint(1, 2); s2 = rng.randint(2, 10) * 5; t2 = rng.randint(1, 3)
+        if s1 != s2: break
+    d1 = s1 * t1; D = d1 + s2 * t2; who = rng.choice(NAMES); yes = s2 > s1
+    q = f"A journey goes (0, 0) → ({t1}, {d1}) → ({t1 + w}, {d1}) → ({t1 + w + t2}, {D}), in hours and km. {who} says the last section is faster than the first. Is {who} right? Give the speed of the last section in km/h."
+    if s2 in nums_in(q): return None
+    return J("j-U7L6-section", 1, q, yes, "Speed of the last section (km/h)", s2, f"First: {d1} ÷ {t1} = {s1}. Last: {D - d1} ÷ {t2} = {s2}. So {who} is {'right' if yes else 'wrong'}.", "Speed of a section = change in distance ÷ change in time.")
+def j_U7L6_mean():
+    while True:
+        d = rng.choice([20, 30, 40, 60, 80, 120]); s1 = rng.choice([10, 15, 20, 30, 40, 60]); s2 = rng.choice([10, 15, 20, 30, 40, 60])
+        if s1 != s2 and d % s1 == 0 and d % s2 == 0 and (2 * d) % (d // s1 + d // s2) == 0 and (s1 + s2) % 2 == 0: break
+    T = d // s1 + d // s2; avg = 2 * d // T; mean = (s1 + s2) // 2; yes = rng.random() < 0.45; claim = avg if yes else mean; who = rng.choice(NAMES)
+    if avg == mean: return None
+    q = f"A car goes {d} km at {s1} km/h, then {d} km at {s2} km/h. {who} says its average speed is {claim} km/h. Is {who} right? Give the total time for the journey, in hours."
+    if T in nums_in(q): return None
+    return J("j-U7L6-mean", 2, q, yes, "Total time (hours)", T, f"{d // s1} h + {d // s2} h = {T} h. {2 * d} ÷ {T} = {avg} km/h, so {who} is {'right' if yes else 'wrong'}.", "Find the time for each part. Average speed = total distance ÷ total time.")
+STEPS2.update({"U7-L6": [(s_U7L6_avg, "medium")]})
+GENS2.update({"U7-L6": [(j_U7L6_section, "medium"), (j_U7L6_mean, "hard")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():

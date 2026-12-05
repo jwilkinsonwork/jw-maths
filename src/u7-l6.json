@@ -1,0 +1,1546 @@
+{
+ "id": "U7-L6",
+ "unit": "Year 8 · Real-life graphs",
+ "title": "Distance-time graphs",
+ "objectives": [
+  {
+   "n": "1",
+   "short": "Journeys with stops",
+   "head": "Draw and read distance-time graphs",
+   "text": "I can draw and read distance-time graphs of journeys with stops and changes of speed.",
+   "pos": "Be able to draw and interpret piecewise distance-time graphs, using the gradient as speed",
+   "cycle": "Part 1"
+  },
+  {
+   "n": "2",
+   "short": "Average speed",
+   "head": "Calculate average speed",
+   "text": "I can calculate the average speed of a whole journey, and explain why it isn't the average of the speeds.",
+   "pos": "Understand and calculate average speed as total distance ÷ total time",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: draw and read distance-time graphs"
+  ],
+  [
+   "24–39",
+   "Part 2: calculate average speed (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Exit ticket B slips. Rulers. Optional: graph paper.",
+ "prereq": [
+  {
+   "title": "Speed from a graph",
+   "remind": "Gradient = distance ÷ time.",
+   "eg": "(0, 0) to (2, 50): 25 km/h"
+  },
+  {
+   "title": "Sections one after another",
+   "remind": "Each section starts where the last one ended.",
+   "eg": "a stop of 1 hour: (2, 30) to (3, 30)"
+  },
+  {
+   "title": "Minutes and hours",
+   "remind": "30 minutes = 0.5 hours.",
+   "eg": "1 hour 30 minutes = 1.5 hours"
+  }
+ ],
+ "explore": {
+  "title": "the journey builder",
+  "intro": "Build a journey from three parts. Set the speed and the time for each. A speed of 0 is a stop. Watch the graph and the average speed.",
+  "prompts": [
+   "Make the second part a stop. What does it look like on the graph?",
+   "Which part is steepest? How does that match its speed?",
+   "Is the average speed the same as the average of the three speeds? Try to make them different.",
+   "Make a journey of 60 km in 3 hours with a stop. Is there more than one way?"
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Distance-time graph",
+   "meaning": "A graph of how far something has travelled against time. Its gradient is the speed.",
+   "eg": "steeper section: moving faster",
+   "match": "Distance against time; gradient = speed.",
+   "tr": {
+    "ar": "التمثيل البياني للمسافة والزمن",
+    "bn": "দূরত্ব-সময় লেখচিত্র",
+    "zh": "距离-时间图",
+    "fr": "Graphique distance-temps",
+    "pl": "Wykres droga-czas",
+    "pt": "Gráfico distância-tempo",
+    "ro": "Grafic distanță-timp",
+    "es": "Gráfica distancia-tiempo",
+    "tr": "Yol-zaman grafiği",
+    "uk": "Графік відстань-час",
+    "ur": "فاصلہ-وقت گراف"
+   }
+  },
+  {
+   "word": "Stationary",
+   "meaning": "Not moving. On a distance-time graph, a flat section.",
+   "eg": "a flat section: stopped for a rest",
+   "match": "Not moving: a flat section.",
+   "tr": {
+    "ar": "ساكن",
+    "bn": "স্থির",
+    "zh": "静止",
+    "fr": "À l'arrêt",
+    "pl": "Nieruchomy",
+    "pt": "Parado",
+    "ro": "Staționar",
+    "es": "Detenido",
+    "tr": "Durağan",
+    "uk": "Нерухомий",
+    "ur": "ساکن"
+   }
+  },
+  {
+   "word": "Average speed",
+   "meaning": "Total distance ÷ total time, for a whole journey, even when the speed changes.",
+   "eg": "150 km in 3 hours: 50 km/h on average",
+   "match": "Total distance ÷ total time.",
+   "tr": {
+    "ar": "السرعة المتوسطة",
+    "bn": "গড় দ্রুতি",
+    "zh": "平均速度",
+    "fr": "Vitesse moyenne",
+    "pl": "Prędkość średnia",
+    "pt": "Velocidade média",
+    "ro": "Viteză medie",
+    "es": "Rapidez media",
+    "tr": "Ortalama sürat",
+    "uk": "Середня швидкість",
+    "ur": "اوسط رفتار"
+   }
+  },
+  {
+   "word": "Gradient",
+   "meaning": "How steep a line is: change in y ÷ change in x. On a distance-time graph it is the speed.",
+   "eg": "30 km in 2 hours: gradient 15",
+   "match": "Change in y ÷ change in x.",
+   "tr": {
+    "ar": "الميل",
+    "bn": "নতি",
+    "zh": "斜率",
+    "fr": "Pente",
+    "pl": "Nachylenie",
+    "pt": "Declive",
+    "ro": "Pantă",
+    "es": "Pendiente",
+    "tr": "Eğim",
+    "uk": "Нахил",
+    "ur": "ڈھلوان"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · U7 L5 Speed as a rate",
+   "q": "Change 20 m/s into km/h.",
+   "a": "20 × 3600 = 72 000 metres: 72 km/h"
+  },
+  {
+   "tag": "LAST WEEK · U7 L2 Piecewise relationships (1)",
+   "q": "A tank fills at 8 litres a minute for 5 minutes, then at 3 litres a minute for 4 minutes. How much water is in it?",
+   "a": "40 + 12 = 52 litres"
+  },
+  {
+   "tag": "LAST MONTH · U5 L2 What might the rounded number have been?",
+   "q": "A whole number rounds to 70 to the nearest 10. What is the smallest it could be?",
+   "a": "65"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U7 L6 Intersection angles",
+   "q": "Four angles around a point are 120°, 90°, x and x. Find x.",
+   "a": "360 − 210 = 150, so x = 75°"
+  }
+ ],
+ "work": {
+  "dn1": true,
+  "dn3": true
+ },
+ "cycles": [
+  {
+   "short": "Journeys with stops",
+   "title": "Draw and read distance-time graphs",
+   "los": "Objective 1",
+   "sectionAnim": "journey",
+   "concept": {
+    "title": "Reading a journey",
+    "points": [
+     "Time goes across. Distance from the start goes up.",
+     "The gradient of each section is the speed: steeper is faster. A flat section means stationary (stopped).",
+     "Speed of a section = distance it covers ÷ time it takes. Use the change, not the coordinates."
+    ],
+    "key": "Steeper = faster. Flat = stopped. Speed = change in distance ÷ change in time.",
+    "graph": {
+     "rl": {
+      "xr": [
+       0,
+       4,
+       0.5
+      ],
+      "yr": [
+       0,
+       70,
+       10
+      ],
+      "xt": "Time (hours)",
+      "yt": "Distance from home (km)",
+      "lines": [
+       {
+        "pts": [
+         [
+          0,
+          0
+         ],
+         [
+          1,
+          30
+         ],
+         [
+          1.5,
+          30
+         ],
+         [
+          3,
+          60
+         ]
+        ],
+        "color": "accent3"
+       }
+      ],
+      "dots": [
+       {
+        "x": 1,
+        "y": 30,
+        "color": "accent1",
+        "label": "(1, 30)",
+        "dx": -1.8
+       },
+       {
+        "x": 1.5,
+        "y": 30,
+        "color": "accent1",
+        "label": "(1.5, 30)",
+        "dx": 1.8,
+        "dy": 1.6
+       },
+       {
+        "x": 3,
+        "y": 60,
+        "color": "accent1",
+        "label": "(3, 60)",
+        "dx": -1.8
+       }
+      ],
+      "xl": 1,
+      "yl": 10
+     }
+    },
+    "notes": "Ask: what happened between 1 and 1.5 hours? Which moving section was faster?"
+   },
+   "pairs": [
+    {
+     "change": "different speeds and a longer stop.",
+     "method": {
+      "title": "Read each section",
+      "steps": [
+       [
+        "Read the distance at a time.",
+        "after 1 hour: 30 km"
+       ],
+       [
+        "Flat: stopped. How long?",
+        "1 to 1.5 hours: 30 minutes"
+       ],
+       [
+        "Speed: change in distance ÷ change in time.",
+        "(60 − 30) ÷ (3 − 1.5) = 20 km/h"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "The graph shows a journey. (a) How far had it gone after 1 hour? (b) How long was the stop? (c) Find the speed in each moving section.",
+      "steps": [
+       "(a) 30 km",
+       "(b) 1 to 1.5 hours: 30 minutes",
+       "(c) 30 ÷ 1 = 30 km/h, then 30 ÷ 1.5 = 20 km/h"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         4,
+         0.5
+        ],
+        "yr": [
+         0,
+         70,
+         10
+        ],
+        "xt": "Time (hours)",
+        "yt": "Distance from home (km)",
+        "lines": [
+         {
+          "pts": [
+           [
+            0,
+            0
+           ],
+           [
+            1,
+            30
+           ],
+           [
+            1.5,
+            30
+           ],
+           [
+            3,
+            60
+           ]
+          ],
+          "color": "accent3"
+         }
+        ],
+        "dots": [
+         {
+          "x": 1,
+          "y": 30,
+          "color": "accent1",
+          "label": "(1, 30)",
+          "dx": -1.8
+         },
+         {
+          "x": 1.5,
+          "y": 30,
+          "color": "accent1",
+          "label": "(1.5, 30)",
+          "dx": 1.8,
+          "dy": 1.6
+         },
+         {
+          "x": 3,
+          "y": 60,
+          "color": "accent1",
+          "label": "(3, 60)",
+          "dx": -1.8
+         }
+        ],
+        "xl": 1,
+        "yl": 10
+       }
+      }
+     },
+     "wedo": {
+      "q": "A journey's graph goes (0, 0) → (2, 40) → (3, 40) → (4, 70), in hours and km. (a) How long was the stop? (b) Find the speed in each moving section.",
+      "steps": [
+       "(a) 2 to 3 hours: 1 hour",
+       "(b) 40 ÷ 2 = 20 km/h",
+       "then 30 ÷ 1 = 30 km/h"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         5,
+         0.5
+        ],
+        "yr": [
+         0,
+         80,
+         10
+        ],
+        "xt": "Time (hours)",
+        "yt": "Distance (km)",
+        "lines": [
+         {
+          "pts": [
+           [
+            0,
+            0
+           ],
+           [
+            2,
+            40
+           ],
+           [
+            3,
+            40
+           ],
+           [
+            4,
+            70
+           ]
+          ],
+          "color": "accent3"
+         }
+        ],
+        "xl": 1,
+        "yl": 10
+       }
+      }
+     }
+    },
+    {
+     "change": "walking, and a stop of half an hour.",
+     "method": {
+      "title": "Draw from a story",
+      "steps": [
+       [
+        "First section: speed × time.",
+        "12 × 2 = 24 km: (2, 24)"
+       ],
+       [
+        "A stop: same distance, later time.",
+        "(3, 24)"
+       ],
+       [
+        "Next section: add the distance.",
+        "24 + 18 = 42: (4, 42)"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Sam cycles at 12 km/h for 2 hours, rests for 1 hour, then cycles 18 km in 1 hour. Draw the distance-time graph.",
+      "steps": [
+       "(2, 24)",
+       "(3, 24)",
+       "(4, 42)"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         5,
+         0.5
+        ],
+        "yr": [
+         0,
+         50,
+         5
+        ],
+        "xt": "Time (hours)",
+        "yt": "Distance (km)",
+        "xl": 1,
+        "yl": 10
+       }
+      }
+     },
+     "wedo": {
+      "q": "Mia walks at 6 km/h for 1 hour, stops for 30 minutes, then walks 9 km in 2 hours. Draw the distance-time graph.",
+      "steps": [
+       "(1, 6)",
+       "(1.5, 6)",
+       "(3.5, 15)"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         4,
+         0.5
+        ],
+        "yr": [
+         0,
+         20,
+         2
+        ],
+        "xt": "Time (hours)",
+        "yt": "Distance (km)",
+        "xl": 1,
+        "yl": 4
+       }
+      }
+     }
+    },
+    {
+     "change": "a walker and a cyclist instead of two cyclists.",
+     "method": {
+      "title": "Two journeys on one graph",
+      "steps": [
+       [
+        "Draw each journey from its start time.",
+        "B starts at 1 hour"
+       ],
+       [
+        "Where the lines cross, they are at the same place.",
+        "(2, 40)"
+       ],
+       [
+        "Read the time and the distance there.",
+        "B catches A after 2 hours, 40 km away"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A sets off at 20 km/h. One hour later, B sets off from the same place at 40 km/h. When and where does B catch up with A?",
+      "steps": [
+       "A: (0, 0) to (3, 60)",
+       "B: (1, 0) to (3, 80)",
+       "They cross at (2, 40): after 2 hours, 40 km"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         3,
+         0.5
+        ],
+        "yr": [
+         0,
+         80,
+         10
+        ],
+        "xt": "Time (hours)",
+        "yt": "Distance (km)",
+        "lines": [
+         {
+          "pts": [
+           [
+            0,
+            0
+           ],
+           [
+            3,
+            60
+           ]
+          ],
+          "color": "accent1",
+          "label": "A",
+          "lx": 2.6,
+          "ly": 46
+         },
+         {
+          "pts": [
+           [
+            1,
+            0
+           ],
+           [
+            3,
+            80
+           ]
+          ],
+          "color": "accent3",
+          "label": "B",
+          "lx": 2.4,
+          "ly": 66
+         }
+        ],
+        "dots": [
+         {
+          "x": 2,
+          "y": 40,
+          "color": "accent1",
+          "label": "(2, 40)",
+          "dx": -1.8
+         }
+        ],
+        "xl": 1,
+        "yl": 20
+       }
+      }
+     },
+     "wedo": {
+      "q": "Ana walks at 4 km/h. One hour later, Ben cycles after her from the same place at 12 km/h. When and where does Ben catch up?",
+      "steps": [
+       "Ana: (0, 0) to (2, 8)",
+       "Ben: (1, 0) to (2, 12)",
+       "They cross at (1.5, 6): after 1.5 hours, 6 km"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         2,
+         0.5
+        ],
+        "yr": [
+         0,
+         12,
+         2
+        ],
+        "xt": "Time (hours)",
+        "yt": "Distance (km)",
+        "xl": 0.5,
+        "yl": 2
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "On a distance-time graph, the {gradient} is the speed. A {flat} section means the person is stationary. A {steeper} section means a faster speed. Where two lines {cross}, the two travellers are in the same place.",
+    "extra": [
+     "intercept",
+     "curved",
+     "slower"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "A section goes from (1, 30) to (3, 60), in hours and km. What is the speed?",
+     "opts": [
+      "15 km/h",
+      "20 km/h",
+      "30 km/h",
+      "60 km/h"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 30 km in 2 hours",
+      "That's 60 ÷ 3: the coordinates, not the change",
+      "That's the change in distance only",
+      "That's the distance from home"
+     ],
+     "notes": "B: using the end point instead of the change."
+    },
+    {
+     "q": "Which section shows the fastest speed?",
+     "opts": [
+      "The steepest one",
+      "The longest one",
+      "The flat one",
+      "The highest one"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ Steeper means more distance per hour",
+      "Long sections can be slow",
+      "Flat means stopped",
+      "High means far from home, not fast"
+     ],
+     "notes": "D: confusing distance with speed."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Leo",
+     "task": "A journey goes (0, 0) → (1, 30) → (3, 60), in hours and km. Find the speed in the second section.",
+     "lines": [
+      "the section ends at (3, 60)",
+      "speed = 60 ÷ 3",
+      "speed = 20 km/h"
+     ],
+     "wrong": 1,
+     "why": "Leo divided the coordinates of the end point. That gives the average for the whole journey so far, not this section. The section covers 30 km in 2 hours.",
+     "fix": [
+      "the section goes from (1, 30) to (3, 60)",
+      "speed = (60 − 30) ÷ (3 − 1) = 30 ÷ 2",
+      "speed = 15 km/h"
+     ],
+     "notes": "Ask: how far did they travel in this section? How long did it take?"
+    }
+   ],
+   "activity": {
+    "title": "Draw and read distance-time graphs",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Look at the graph. How far from the start is the traveller after 2 hours?",
+       "a": "30 km"
+      },
+      {
+       "q": "A distance-time graph goes from (0, 0) to (2, 30), in hours and km. What is the speed?",
+       "a": "30 ÷ 2 = 15 km/h"
+      },
+      {
+       "q": "A section is flat from (2, 30) to (3, 30), in hours and km. What is happening, and for how many hours?",
+       "a": "Stopped, for 1 hour"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "Sam cycles at 12 km/h for 2 hours, rests for 1 hour, then rides 18 km in 1 hour. The corners of the graph are (2, ?), (?, 24) and (4, ?). Find the missing numbers.",
+       "a": "(2, 24), (3, 24), (4, 42)"
+      },
+      {
+       "q": "A journey goes (0, 0) → (2, 40) → (3, 40) → (4, 70), in hours and km. Find the speed of each moving section.",
+       "a": "20 km/h and 30 km/h"
+      },
+      {
+       "q": "A journey goes (0, 0) → (1, 15) → (3, 35) → (4, 60), in hours and km. Which section is fastest, and what is its speed?",
+       "a": "Speeds 15, 10, 25: the third, 25 km/h"
+      }
+     ],
+     "red": [
+      {
+       "q": "Ana walks at 4 km/h. One hour later, Ben cycles after her from the same place at 12 km/h. How many hours after Ana set off does Ben catch up? How far from the start?",
+       "a": "1.5 hours, 6 km"
+      },
+      {
+       "q": "A distance-time graph goes from (0, 0) to (30, 10), with time in minutes and distance in km. What is the speed in km/h?",
+       "a": "10 km in half an hour: 20 km/h"
+      },
+      {
+       "q": "A journey goes (0, 0) → (1.5, 45) → (2, 45) → (3.5, 90), in hours and km. Find the speed of each moving section.",
+       "a": "30 km/h and 30 km/h"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "rl": {
+      "xr": [
+       0,
+       6,
+       0.5
+      ],
+      "yr": [
+       0,
+       80,
+       10
+      ],
+      "xt": "Time (hours)",
+      "yt": "Distance (km)",
+      "lines": [
+       {
+        "pts": [
+         [
+          0,
+          0
+         ],
+         [
+          2,
+          30
+         ],
+         [
+          3,
+          30
+         ],
+         [
+          5,
+          70
+         ]
+        ],
+        "color": "accent3"
+       }
+      ],
+      "dots": [
+       {
+        "x": 2,
+        "y": 30,
+        "color": "accent1",
+        "label": "(2, 30)",
+        "dx": -1.8
+       },
+       {
+        "x": 3,
+        "y": 30,
+        "color": "accent1",
+        "label": "(3, 30)",
+        "dx": 1.8,
+        "dy": 1.6
+       },
+       {
+        "x": 5,
+        "y": 70,
+        "color": "accent1",
+        "label": "(5, 70)",
+        "dx": -1.8
+       }
+      ],
+      "xl": 1,
+      "yl": 10
+     }
+    }
+   },
+   "hinge": {
+    "q": "A journey goes (0, 0) → (1, 20) → (2, 20) → (3, 50). What happened between 1 and 2 hours?",
+    "opts": [
+     "It stopped",
+     "It went at 20 km/h",
+     "It went back",
+     "It went fastest"
+    ],
+    "ans": "A",
+    "fs": "26",
+    "why": [
+     "✓ Flat: the distance didn't change",
+     "20 is the distance, not the speed",
+     "Going back would go down",
+     "Flat is the slowest: 0 km/h"
+    ],
+    "notes": "B: reading the height as a speed."
+   }
+  },
+  {
+   "short": "Average speed",
+   "title": "Calculate average speed",
+   "los": "Objective 2",
+   "sectionAnim": "average",
+   "concept": {
+    "title": "Average speed for a whole journey",
+    "points": [
+     "Average speed = total distance ÷ total time. Include the time spent stopped.",
+     "On the graph: the gradient of a line from the start to the end.",
+     "It is not the mean of the speeds: a slow section takes longer, so it counts for more."
+    ],
+    "key": "Average speed = total distance ÷ total time (stops included).",
+    "graph": {
+     "rl": {
+      "xr": [
+       0,
+       6,
+       0.5
+      ],
+      "yr": [
+       0,
+       110,
+       10
+      ],
+      "xt": "Time (hours)",
+      "yt": "Distance (km)",
+      "lines": [
+       {
+        "pts": [
+         [
+          0,
+          0
+         ],
+         [
+          1,
+          40
+         ],
+         [
+          3,
+          40
+         ],
+         [
+          5,
+          100
+         ]
+        ],
+        "color": "accent3"
+       },
+       {
+        "pts": [
+         [
+          0,
+          0
+         ],
+         [
+          5,
+          100
+         ]
+        ],
+        "color": "accent1",
+        "label": "average",
+        "lx": 2.7,
+        "ly": 14,
+        "dash": true
+       }
+      ],
+      "dots": [
+       {
+        "x": 5,
+        "y": 100,
+        "color": "accent1",
+        "label": "(5, 100)",
+        "dx": -2
+       }
+      ],
+      "xl": 1,
+      "yl": 20
+     }
+    },
+    "notes": "Ask: the dashed line goes from start to end. What is its gradient? Why is it less than 30 km/h?"
+   },
+   "pairs": [
+    {
+     "change": "a graph with different numbers.",
+     "method": {
+      "title": "Total ÷ total",
+      "steps": [
+       [
+        "Total distance.",
+        "100 km"
+       ],
+       [
+        "Total time, stops included.",
+        "5 hours"
+       ],
+       [
+        "Divide.",
+        "100 ÷ 5 = 20 km/h"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A journey goes (0, 0) → (2, 50) → (3, 50) → (5, 100), in hours and km. What is the average speed?",
+      "steps": [
+       "100 km",
+       "5 hours, including the stop",
+       "20 km/h"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         6,
+         0.5
+        ],
+        "yr": [
+         0,
+         110,
+         10
+        ],
+        "xt": "Time (hours)",
+        "yt": "Distance (km)",
+        "lines": [
+         {
+          "pts": [
+           [
+            0,
+            0
+           ],
+           [
+            2,
+            50
+           ],
+           [
+            3,
+            50
+           ],
+           [
+            5,
+            100
+           ]
+          ],
+          "color": "accent3"
+         }
+        ],
+        "dots": [
+         {
+          "x": 2,
+          "y": 50,
+          "color": "accent1",
+          "label": "(2, 50)",
+          "dx": -1.8
+         },
+         {
+          "x": 3,
+          "y": 50,
+          "color": "accent1",
+          "label": "(3, 50)",
+          "dx": 1.8,
+          "dy": 1.6
+         },
+         {
+          "x": 5,
+          "y": 100,
+          "color": "accent1",
+          "label": "(5, 100)",
+          "dx": -2
+         }
+        ],
+        "xl": 1,
+        "yl": 20
+       }
+      }
+     },
+     "wedo": {
+      "q": "A journey goes (0, 0) → (1, 50) → (2, 50) → (4, 120), in hours and km. What is the average speed?",
+      "steps": [
+       "120 km",
+       "4 hours",
+       "30 km/h"
+      ]
+     }
+    },
+    {
+     "change": "faster speeds, the same idea.",
+     "method": {
+      "title": "Not the mean of the speeds",
+      "steps": [
+       [
+        "Time for each part: distance ÷ speed.",
+        "30 ÷ 30 = 1 h, 30 ÷ 10 = 3 h"
+       ],
+       [
+        "Totals.",
+        "60 km in 4 hours"
+       ],
+       [
+        "Divide.",
+        "15 km/h, not (30 + 10) ÷ 2 = 20"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Ella cycles 30 km at 30 km/h, then 30 km at 10 km/h. What is her average speed?",
+      "steps": [
+       "1 hour, then 3 hours",
+       "60 km in 4 hours",
+       "15 km/h"
+      ]
+     },
+     "wedo": {
+      "q": "A car goes 60 km at 60 km/h, then 60 km at 20 km/h. What is its average speed?",
+      "steps": [
+       "1 hour, then 3 hours",
+       "120 km in 4 hours",
+       "30 km/h"
+      ]
+     }
+    },
+    {
+     "change": "a rest in the middle.",
+     "method": {
+      "title": "Average speed with minutes",
+      "steps": [
+       [
+        "Add the distances.",
+        "12 + 8 = 20 km"
+       ],
+       [
+        "Add the times.",
+        "40 + 20 = 60 minutes = 1 hour"
+       ],
+       [
+        "Divide, in km/h.",
+        "20 km/h"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Kai runs 12 km in 40 minutes, then 8 km in 20 minutes. What is his average speed in km/h?",
+      "steps": [
+       "20 km",
+       "60 minutes = 1 hour",
+       "20 km/h"
+      ]
+     },
+     "wedo": {
+      "q": "Zara cycles 5 km in 25 minutes, rests for 5 minutes, then cycles 10 km in 30 minutes. What is her average speed in km/h?",
+      "steps": [
+       "15 km",
+       "60 minutes = 1 hour",
+       "15 km/h"
+      ]
+     }
+    }
+   ],
+   "cloze": {
+    "text": "Average speed = total {distance} ÷ total time. The time spent {stopped} counts too. It is not the {mean} of the speeds, because the slower part takes {longer}.",
+    "extra": [
+     "speed",
+     "shorter",
+     "gradient"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "A cyclist rides 60 km in 3 hours, including a 1-hour stop. What is her average speed?",
+     "opts": [
+      "20 km/h",
+      "30 km/h",
+      "60 km/h",
+      "15 km/h"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 60 ÷ 3: include the stop",
+      "That's 60 ÷ 2: the stop left out",
+      "That's the distance",
+      "That's 60 ÷ 4"
+     ],
+     "notes": "B: leaving out the stop."
+    },
+    {
+     "q": "A car goes 40 km at 40 km/h, then 40 km at 20 km/h. Which is its average speed closer to?",
+     "opts": [
+      "20 km/h, because it spends longer going slowly",
+      "40 km/h, because it starts fast",
+      "Exactly 30 km/h",
+      "60 km/h"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 1 hour fast, 2 hours slow: 80 ÷ 3 ≈ 27 km/h",
+      "It spends more time going slowly",
+      "That's the mean of the speeds",
+      "That's 40 + 20"
+     ],
+     "notes": "C: averaging the speeds."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Zara",
+     "task": "A car goes 60 km at 60 km/h, then 60 km at 20 km/h. Find its average speed.",
+     "lines": [
+      "speeds: 60 and 20",
+      "average speed = (60 + 20) ÷ 2",
+      "average speed = 40 km/h"
+     ],
+     "wrong": 1,
+     "why": "Zara found the mean of the two speeds. But the car spends 1 hour at 60 km/h and 3 hours at 20 km/h, so the slow part counts for more. Use total distance ÷ total time.",
+     "fix": [
+      "times: 60 ÷ 60 = 1 hour, 60 ÷ 20 = 3 hours",
+      "120 km in 4 hours",
+      "average speed = 30 km/h"
+     ],
+     "notes": "Ask: how long does each part take?"
+    }
+   ],
+   "activity": {
+    "title": "Calculate average speed",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "A cyclist rides 60 km in 3 hours, including a stop. What is her average speed?",
+       "a": "60 ÷ 3 = 20 km/h"
+      },
+      {
+       "q": "Look at the graph. What is the total distance, the total time, and the average speed?",
+       "a": "100 km, 5 hours, 20 km/h"
+      },
+      {
+       "q": "A bus travels 30 km in the first hour and 50 km in the second hour. What is its average speed?",
+       "a": "80 ÷ 2 = 40 km/h"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "A car goes 60 km at 60 km/h, then 60 km at 20 km/h. How many hours does each part take? What is its average speed?",
+       "a": "1 hour and 3 hours: 120 ÷ 4 = 30 km/h"
+      },
+      {
+       "q": "Kai runs 12 km in 40 minutes, then 8 km in 20 minutes. What is his average speed in km/h?",
+       "a": "20 km in 1 hour: 20 km/h"
+      },
+      {
+       "q": "A runner averages 12 km/h for 2 hours. She ran 15 km in the first hour. How far did she run in the second hour?",
+       "a": "24 − 15 = 9 km"
+      }
+     ],
+     "red": [
+      {
+       "q": "Ella cycles 30 km at 15 km/h, then 30 km at 30 km/h. What is her average speed?",
+       "a": "2 hours + 1 hour: 60 ÷ 3 = 20 km/h"
+      },
+      {
+       "q": "A train averages 80 km/h over 3 hours. In the first 2 hours it averaged 90 km/h. What was its average speed in the last hour?",
+       "a": "240 − 180 = 60 km/h"
+      },
+      {
+       "q": "A walk is 12 km. Kai wants to average 6 km/h. He walks the first 6 km at 4 km/h. What speed must he walk the rest at?",
+       "a": "2 hours in all, 1.5 used: 6 km in 0.5 hours = 12 km/h"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "rl": {
+      "xr": [
+       0,
+       6,
+       0.5
+      ],
+      "yr": [
+       0,
+       110,
+       10
+      ],
+      "xt": "Time (hours)",
+      "yt": "Distance (km)",
+      "lines": [
+       {
+        "pts": [
+         [
+          0,
+          0
+         ],
+         [
+          2,
+          50
+         ],
+         [
+          3,
+          50
+         ],
+         [
+          5,
+          100
+         ]
+        ],
+        "color": "accent3"
+       }
+      ],
+      "dots": [
+       {
+        "x": 2,
+        "y": 50,
+        "color": "accent1",
+        "label": "(2, 50)",
+        "dx": -1.8
+       },
+       {
+        "x": 3,
+        "y": 50,
+        "color": "accent1",
+        "label": "(3, 50)",
+        "dx": 1.8,
+        "dy": 1.6
+       },
+       {
+        "x": 5,
+        "y": 100,
+        "color": "accent1",
+        "label": "(5, 100)",
+        "dx": -2
+       }
+      ],
+      "xl": 1,
+      "yl": 20
+     }
+    }
+   },
+   "problem": {
+    "title": "Who won the race?",
+    "context": "Two runners race 10 km. The graph shows their journeys, with time in minutes and distance in km. A stops for a rest.",
+    "question": "(a) What is A's average speed in km/h? (b) Who wins, and by how many minutes?",
+    "think": [
+     "How far does A run, and how long does it take, stops included?",
+     "Change minutes into hours to get km/h.",
+     "Read the time each runner finishes."
+    ],
+    "graph": {
+     "rl": {
+      "xr": [
+       0,
+       60,
+       5
+      ],
+      "yr": [
+       0,
+       11,
+       1
+      ],
+      "xt": "Time (minutes)",
+      "yt": "Distance (km)",
+      "lines": [
+       {
+        "pts": [
+         [
+          0,
+          0
+         ],
+         [
+          30,
+          6
+         ],
+         [
+          40,
+          6
+         ],
+         [
+          60,
+          10
+         ]
+        ],
+        "color": "accent1",
+        "label": "A",
+        "lx": 51,
+        "ly": 6.0
+       },
+       {
+        "pts": [
+         [
+          0,
+          0
+         ],
+         [
+          55,
+          10
+         ]
+        ],
+        "color": "accent3",
+        "label": "B",
+        "lx": 44,
+        "ly": 9.6
+       }
+      ],
+      "dots": [
+       {
+        "x": 60,
+        "y": 10,
+        "color": "accent1"
+       },
+       {
+        "x": 55,
+        "y": 10,
+        "color": "accent3"
+       }
+      ],
+      "xl": 10,
+      "yl": 2
+     }
+    },
+    "answer": [
+     "(a) 10 km in 60 minutes = 1 hour: 10 km/h.",
+     "(b) B finishes at 55 minutes, A at 60 minutes.",
+     "B wins, by 5 minutes."
+    ],
+    "notes": "Ask: A was ahead at 30 minutes. Why did B still win?"
+   },
+   "hinge": {
+    "q": "Ella cycles 30 km at 30 km/h, then 30 km at 10 km/h. What is her average speed?",
+    "opts": [
+     "15 km/h",
+     "20 km/h",
+     "40 km/h",
+     "10 km/h"
+    ],
+    "ans": "A",
+    "fs": "28",
+    "why": [
+     "✓ 60 km in 1 + 3 = 4 hours",
+     "That's the mean of 30 and 10",
+     "That's 30 + 10",
+     "That's only the slow part"
+    ],
+    "notes": "B: the most common mistake."
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO1",
+    "Graph 1: how far is the traveller from the start after 1 hour?",
+    "20 km"
+   ],
+   [
+    "LO1",
+    "Graph 1: how long is the stop?",
+    "1 hour"
+   ],
+   [
+    "LO1",
+    "Graph 1: what is the speed in the first hour?",
+    "20 km/h"
+   ],
+   [
+    "LO2",
+    "Graph 1: what is the total distance and the total time?",
+    "60 km, 4 hours"
+   ],
+   [
+    "LO2",
+    "Graph 1: what is the average speed?",
+    "60 ÷ 4 = 15 km/h"
+   ]
+  ],
+  "silver": [
+   [
+    "LO1",
+    "Graph 1: what is the speed in the last section?",
+    "40 ÷ 2 = 20 km/h"
+   ],
+   [
+    "LO2",
+    "Graph 1: why is the average speed less than 20 km/h when it always moves at 20 km/h?",
+    "The stop counts in the total time"
+   ],
+   [
+    "LO1",
+    "Draw the graph: 15 km/h for 2 hours, a 30-minute stop, then 20 km in 1 hour.",
+    "(2, 30), (2.5, 30), (3.5, 50)"
+   ],
+   [
+    "LO2",
+    "A boat goes 24 km in 1 hour 30 minutes. What is its average speed?",
+    "16 km/h"
+   ],
+   [
+    "LO2",
+    "A car goes 40 km at 20 km/h, then 80 km at 40 km/h. What is its average speed?",
+    "120 km in 4 hours: 30 km/h"
+   ]
+  ],
+  "gold": [
+   [
+    "LO2",
+    "Graph 1: how long should the stop have been to make the average speed 12 km/h?",
+    "60 ÷ 12 = 5 hours in all: a 2-hour stop"
+   ],
+   [
+    "LO1",
+    "Graph 1: a second traveller sets off from the start at 2 hours, at 40 km/h. When and where do they meet?",
+    "After 3 hours, 40 km from the start"
+   ],
+   [
+    "LO2",
+    "Explain why going somewhere at 30 km/h and back at 10 km/h does not average 20 km/h.",
+    "More time is spent at 10 km/h, so the average is 15 km/h"
+   ],
+   [
+    "LO2",
+    "A runner needs to average 10 km/h over 20 km. She runs the first 10 km in 1 hour 20 minutes. How fast must she run the rest?",
+    "2 hours in all, 40 minutes left: 10 km in ²⁄₃ hour = 15 km/h"
+   ],
+   [
+    "LO1",
+    "Sketch the distance-time graph of a bus journey with three stops at equal speeds.",
+    "Three equal steep sections with flat parts between"
+   ]
+  ]
+ },
+ "exitA": [
+  {
+   "q": "A distance-time graph goes from (0, 0) to (2, 50), in hours and km. What is the speed?",
+   "a": "25 km/h"
+  },
+  {
+   "q": "A car travels 80 km in 4 hours, including a stop. What is its average speed?",
+   "a": "20 km/h"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "A distance-time graph goes from (0, 0) to (3, 60), in hours and km. What is the speed?",
+   "a": "20 km/h"
+  },
+  {
+   "q": "A car travels 90 km in 3 hours, including a stop. What is its average speed?",
+   "a": "30 km/h"
+  }
+ ],
+ "plenary": {
+  "q": "Why does a stop make the average speed lower, even though the speed while moving doesn't change?",
+  "follow": "Next lesson: journeys that come back. What happens to the graph on the way home?",
+  "graph": {
+   "rl": {
+    "xr": [
+     0,
+     5,
+     0.5
+    ],
+    "yr": [
+     0,
+     70,
+     10
+    ],
+    "xt": "Time (hours)",
+    "yt": "Distance (km)",
+    "lines": [
+     {
+      "pts": [
+       [
+        0,
+        0
+       ],
+       [
+        1,
+        20
+       ],
+       [
+        2,
+        20
+       ],
+       [
+        4,
+        60
+       ]
+      ],
+      "color": "accent3"
+     }
+    ],
+    "dots": [
+     {
+      "x": 1,
+      "y": 20,
+      "color": "accent1",
+      "label": "(1, 20)",
+      "dx": -1.8
+     },
+     {
+      "x": 2,
+      "y": 20,
+      "color": "accent1",
+      "label": "(2, 20)",
+      "dx": 1.8,
+      "dy": 1.6
+     },
+     {
+      "x": 4,
+      "y": 60,
+      "color": "accent1",
+      "label": "(4, 60)",
+      "dx": -1.8
+     }
+    ],
+    "xl": 1,
+    "yl": 10
+   }
+  },
+  "notes": "The stop adds time but no distance, so total distance ÷ total time goes down."
+ }
+}

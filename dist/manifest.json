@@ -6,9 +6,9 @@
    "size": 2093440
   },
   "home": {
-   "v": "ec9aef5a7dba",
-   "file": "home-ec9aef5a7dba.html",
-   "size": 577376
+   "v": "e2fcce3604ca",
+   "file": "home-e2fcce3604ca.html",
+   "size": 588849
   },
   "u5-l1": {
    "v": "8e4b24a3fa55",
@@ -81,9 +81,9 @@
    "size": 2106399
   },
   "u7-test": {
-   "v": "568049cd2279",
-   "file": "u7-test-568049cd2279.html",
-   "size": 1773022
+   "v": "66fa3161f21f",
+   "file": "u7-test-66fa3161f21f.html",
+   "size": 1923276
   },
   "u7-l2": {
    "v": "e3ed1b1d1391",
@@ -104,7 +104,12 @@
    "v": "e89379c2357e",
    "file": "u7-l5-e89379c2357e.html",
    "size": 2094326
+  },
+  "u7-l6": {
+   "v": "aa6bf68da76f",
+   "file": "u7-l6-aa6bf68da76f.html",
+   "size": 2104273
   }
  },
- "built": "2026-12-05 11:45 UTC"
+ "built": "2026-12-05 11:53 UTC"
 }
