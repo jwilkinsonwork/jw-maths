@@ -1,0 +1,33 @@
+Lesson,Level,Example question,Answer boxes,How it's marked,Marks,Why / notes
+U7-L1,easy,"A taxi charges £4 plus £4 per mile. What does it cost for 0, 1, 2 and 3 miles? (0 miles costs the fixed charge.)",0 miles (£) · 1 mile (£) · 2 miles (£) · 3 miles (£),Not used,,a four-box table: the same skill as the taxi cost question
+U7-L1,easy,"A bath has 10 litres in it. Water flows in at 12 litres per minute. How much water is in the bath after 1, 2 and 3 minutes?",1 min (litres) · 2 min (litres) · 3 min (litres),All boxes right,1,
+U7-L1,easy,The graph shows cost = £7 plus £2 per hour. Use the graph to find the cost for 5 hours.,Cost (£),One answer,1,
+U7-L1,easy,"The line goes through (0, 9) and (4, 25). What is its starting value? (Where does it meet the y-axis?)",Starting value,One answer,1,
+U7-L1,easy,"The line goes through (0, 5) and (4, 17). How much does it go up for every 1 across?",Up for every 1 across,One answer,1,
+U7-L1,easy,Use the graph. What is the value of y when x = 8?,y,Not used,,the same skill as reading the cost graph (0-green-2)
+U7-L1,easy,"A taxi charges £6 plus £7 per mile. What does a 2-mile journey cost, in £?",answer,One answer,1,
+U7-L1,easy,"A taxi charges £9 plus £3 per mile. What does an 8-mile journey cost, in £?",answer,One answer,1,
+U7-L1,medium,A plumber charges a £15 call-out fee plus £25 per hour. What is the cost of a 6-hour job?,Cost (£),Not used,,the same skill as the taxi cost question
+U7-L1,medium,"An empty pool is filled at 80 litres per minute. Which point is on its graph of water (litres) against time (minutes): (7, 80), (560, 7), (7, 560)?",On the graph,Not used,,a two- or three-option choice that can be guessed
+U7-L1,medium,"A bike hire graph goes through (0, 15) and (5, 50). Find the fixed charge and the cost per hour.",Fixed charge (£) · £ per hour,Each answer,2,
+U7-L1,medium,Bike hire costs £18 plus £7 per hour. How many hours can you hire for £88?,Hours,Not used,,replaced by a version that can be stepped or plain
+U7-L1,medium,Plan A costs £15 plus £4 per hour. Plan B costs £25 plus £2 per hour. Which plan is cheaper for 7 hours?,Cheaper,Not used,,a two- or three-option choice that can be guessed
+U7-L1,medium,Hire costs £30 plus £2 per hour. How many hours do you get for £48?,answer,Not used,,a near copy of one of the lesson's own question types
+U7-L1,medium,"Cost = £15 plus £8 per hour. Read the graph: what does 3 hours cost, in £?",answer,Not used,,a near copy of one of the lesson's own question types
+U7-L1,medium,"A line goes through (0, 20) and (4, 28). What is its gradient?",answer,Not used,,a near copy of one of the lesson's own question types
+U7-L1,hard,A hire company charges £30 plus £8 per day. Sam paid £78. How many days did he hire for?,Days,Not used,,the same skill as hours for a budget
+U7-L1,hard,"A graph of cost against hours goes through (0, 25) and (4, 41). What is the fixed charge, and what is the rate per hour?",Fixed charge (£) · Rate (£ per hour),Not used,,the same skill as the fixed charge and rate from a graph
+U7-L1,hard,Plan A costs £5 plus £7 per hour. Plan B costs £25 plus £3 per hour. After how many hours do they cost the same?,Hours,One answer,2,two rules made equal
+U7-L1,hard,Plan A costs £5 plus £8 per hour. Plan B costs £20 plus £7 per hour. After how many hours do they cost the same?,Hours,Not used,,the same skill as 0-red-2
+U7-L1,hard,Phone deal X costs £9 a month plus 4p a minute. Deal Y costs 14p a minute with no monthly charge. How many minutes a month make them cost the same?,Minutes,One answer,2,"pounds and pence, then two rules made equal"
+U7-L1,hard,Candle A is 27 cm tall and burns 3 cm per hour. Candle B is 11 cm tall and burns 1 cm per hour. After how many hours are they the same height?,Hours,One answer,2,"two rules that go down, made equal"
+U7-L1,hard,Plan A: £5 plus £9 per hour. Plan B: £25 plus £4 per hour. After how many hours do they cost the same?,answer,Not used,,a near copy of one of the lesson's own question types
+U7-L1,hard,"Plan A: £10 plus £5 per hour. Plan B: £40 plus £4 per hour. When they cost the same, what is the cost, in £?",answer,Not used,,a near copy of one of the lesson's own question types
+U7-L1,medium,Plan A costs £5 plus £7 per hour. Plan B costs £25 plus £3 per hour. Ruby says Plan A is cheaper for 2 hours. Is Ruby right? Give the cost of Plan A for 2 hours.,Is it right? (Yes/No) · Plan A (£),Is it right? + justify,2,new question; 15 of 30 have the answer Yes
+U7-L1,medium,"A graph of the cost of hiring a boat goes through (0, 30) and (5, 50), where x is hours and y is £. Ruby says it costs more than £6 per hour. Is Ruby right? Give the cost per hour.",Is it right? (Yes/No) · Cost per hour (£),Is it right? + justify,2,new question; 9 of 30 have the answer Yes
+U7-L1,hard,Plan A costs £30 plus £3 per hour. Plan B costs £35 plus £2 per hour. Isla says they cost the same for 7 hours. Is Isla right? Give the cost when the two plans cost the same.,Is it right? (Yes/No) · Cost when equal (£),Is it right? + justify,2,new question; 11 of 30 have the answer Yes
+U7-L1,medium,Bike hire costs £15 plus £11 per hour. Kai paid £147. How many hours did he hire the bike for?,Money spent on the hours (£) · Hours,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U7-L1,medium,"A graph of the cost of hiring a canoe goes through (0, 35) and (2, 51), where x is hours and y is £. What does it cost to hire the canoe for 6 hours?",Fixed charge (£) · Cost per hour (£) · Cost (£),Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U7-L1,medium,"A straight-line graph of cost (£) against time (hours) goes through (2, 24) and (5, 39). What is the fixed charge?",Cost per hour (£) · Fixed charge (£),Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U7-L1,hard,Plan A costs £5 plus £7 per hour. Plan B costs £30 plus £6 per hour. How much cheaper is Plan B than Plan A for 27 hours?,Plan A for that time (£) · Plan B for that time (£) · How much cheaper (£),Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+Cross-topic,hard,A taxi charges £4.78 plus £1.78 per mile. Round each number to 1 significant figure to estimate the cost of a 28.4-mile journey.,Rate per mile to 1 s.f. (£) · Miles to 1 s.f. · Estimate of the cost (£),Stepped or plain,3,new cross-topic question; appears once the lessons U7-L1 are released

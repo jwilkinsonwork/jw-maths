@@ -2,7 +2,7 @@ const fs = require("fs");
 global.document = { createElement: () => ({ set textContent(v) {} }), head: { appendChild() {} } };
 global.COL = {}; global.esc = (s) => String(s); global.tex = (s) => String(s); global.graph = () => ""; global.state = {}; global.save = () => {};
 const LID = process.argv[2] || "u6-l1"; const L = JSON.parse(fs.readFileSync(`/home/claude/web/${LID}.json`, "utf8")); global.L = L;
-const code = fs.readFileSync("/home/claude/web/u6.common.js", "utf8") + "\n" + fs.readFileSync(`/home/claude/web/${LID}.lesson.js`, "utf8") + "\n;({ SIM, EXT, BUILDUP })";
+const code = fs.readFileSync(`/home/claude/web/${LID.split("-")[0]}.common.js`, "utf8") + "\n" + fs.readFileSync(`/home/claude/web/${LID}.lesson.js`, "utf8") + "\n;({ SIM, EXT, BUILDUP })";
 const { SIM, EXT, BUILDUP } = eval(code);
 const slots = []; for (const c of [0, 1]) for (const t of ["green", "yellow", "red"]) for (const i of [0, 1, 2]) slots.push(`${c}-${t}-${i}`);
 let bad = 0;

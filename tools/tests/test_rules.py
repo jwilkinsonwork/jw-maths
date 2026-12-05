@@ -153,6 +153,18 @@ o("U6-L4", "m", "1-yellow-0", "one", 1); o("U6-L4", "m", "1-yellow-1", "drop", w
 o("U6-L4", "h", "0-red-0", "drop", why=REPL); o("U6-L4", "h", "0-red-1", "each"); o("U6-L4", "h", "0-red-2", "drop", why=YN)
 o("U6-L4", "h", "1-red-0", "drop", why=CHO); o("U6-L4", "h", "1-red-1", "each"); o("U6-L4", "h", "1-red-2", "dep", d=2, why="the two costs are the justification for 'not in equal proportion'")
 
+# ================= Unit 7 Real-life graphs =================
+# U7-L1 Representing linear relationships
+o("U7-L1", "e", "x-", "one", 1)
+o("U7-L1", "*", "x-", "drop", why=DUP)
+o("U7-L1", "e", "0-green-0", "drop", why="a four-box table: the same skill as the taxi cost question"); o("U7-L1", "e", "0-green-1", "all", 1); o("U7-L1", "e", "0-green-2", "one", 1)
+o("U7-L1", "e", "1-green-0", "one", 1, q=STRIP(r" \(Where does it meet the y-axis\?\)")); o("U7-L1", "e", "1-green-1", "one", 1); o("U7-L1", "e", "1-green-2", "drop", why="the same skill as reading the cost graph (0-green-2)")
+o("U7-L1", "m", "0-yellow-0", "drop", why="the same skill as the taxi cost question"); o("U7-L1", "m", "0-yellow-1", "drop", why=CHO)
+o("U7-L1", "m", "1-yellow-0", "each"); o("U7-L1", "m", "1-yellow-1", "drop", why=REPL); o("U7-L1", "m", "1-yellow-2", "drop", why=CHO)
+o("U7-L1", "h", "0-red-0", "drop", why="the same skill as hours for a budget"); o("U7-L1", "h", "0-red-1", "drop", why="the same skill as the fixed charge and rate from a graph")
+o("U7-L1", "h", "0-red-2", "one", 2, why="two rules made equal"); o("U7-L1", "h", "1-red-0", "drop", why="the same skill as 0-red-2")
+o("U7-L1", "h", "1-red-1", "one", 2, why="pounds and pence, then two rules made equal"); o("U7-L1", "h", "1-red-2", "one", 2, why="two rules that go down, made equal")
+
 def ruling(lid, lv, s):
     for r in OVR + R:
         if r[0] == lid and r[1] in ("*", lv[0]) and s.startswith(r[2]): return r
@@ -581,6 +593,12 @@ def s_U6L1_more():  # one group → one part → the other group → how many mo
 STEPS2.update({"U6-L1": [(s_U6L1_total, "hard"), (s_U6L1_pct, "medium"), (s_U6L1_compare, "medium"), (s_U6L1_more, "medium"), (s_U6L1_frac, "hard")]})
 GENS2.update({"U6-L1": [(j_U6L1_half, "medium"), (j_U6L1_total, "medium"), (j_U6L1_strong, "hard")]})
 # cross-topic: ratio with perimeter and area (Year 7)
+def x_line_est():  # a linear relationship (Unit 7) with estimating by rounding to 1 s.f. (Unit 5)
+    f = rng.choice([2, 3, 4, 5]); m = rng.choice([2, 3, 4]); n = rng.choice([20, 30, 40, 50])
+    F = off_round(f, 0.35, 2); M = off_round(m, 0.35, 2); N = off_round(n, 3, 1)
+    return STP("xt-line-est", 1, f"A taxi charges £{F:.2f} plus £{M:.2f} per mile. Round each number to 1 significant figure to estimate the cost of a {N}-mile journey.",
+        [("Rate per mile to 1 s.f. (£)", m, "round the rate"), ("Miles to 1 s.f.", n, "round the miles")], ("Estimate of the cost (£)", f + m * n), f"{f}+s[0]*s[1]",
+        "Round every number to 1 significant figure, then fixed charge + rate × miles.", f"£{F:.2f} ≈ £{f}, £{M:.2f} ≈ £{m}, {N} ≈ {n}. £{f} + {n} × £{m} = £{f + m * n}.", wd=1, ao="P", xt=1, needs=["U7-L1"])
 def x_ratio_est():  # sharing in a ratio (Unit 6) with estimating by rounding to 1 s.f. (Unit 5)
     a, b = rng.choice([(1, 4), (3, 7), (1, 9), (2, 3), (3, 2), (1, 3), (2, 8)]); w = a + b; tot = w * rng.choice([10, 20, 30, 50, 100]) if w in (4, 5, 10) else 10 * w * rng.choice([1, 2, 5])
     if r1(tot) != tot: tot = 100
@@ -649,6 +667,53 @@ def j_U6L4_line():
 STEPS2.update({"U6-L2": [(s_U6L2_recipe, "medium")], "U6-L3": [(s_U6L3_diff, "hard"), (s_U6L3_rect, "hard")], "U6-L4": [(s_U6L4_cost, "medium"), (s_U6L4_rice, "hard")]})
 GENS2.update({"U6-L4": [(j_U6L4_value, "medium"), (j_U6L4_line, "medium")]})
 
+
+# ---- Unit 7 Lesson 1: stepped and "Is X right?" types ----
+def _plans():
+    while True:
+        fa = rng.randint(1, 8) * 5; ra = rng.randint(3, 9); fb = rng.randint(1, 8) * 5; rb = rng.randint(1, ra - 1)
+        if fb > fa and (fb - fa) % (ra - rb) == 0: return fa, ra, fb, rb, (fb - fa) // (ra - rb)
+def s_U7L1_budget():
+    f = rng.randint(2, 8) * 5; m = rng.randint(3, 12); h = rng.randint(3, 12)
+    q = f"Bike hire costs £{f} plus £{m} per hour. Kai paid £{f + m * h}. How many hours did he hire the bike for?"
+    return STP("st-U7L1-budget", 1, q, [("Money spent on the hours (£)", m * h, "take off the fixed charge")], ("Hours", h), f"s[0]/{m}",
+        "Take off the fixed charge first. What's left is the hours times the rate.", f"£{f + m * h} − £{f} = £{m * h}. {m * h} ÷ {m} = {h} hours.")
+def s_U7L1_rate():
+    c = rng.randint(2, 8) * 5; m = rng.randint(3, 12); n = rng.choice([2, 4, 5]); k = rng.choice([x for x in range(3, 13) if x != n])
+    q = f"A graph of the cost of hiring a canoe goes through (0, {c}) and ({n}, {c + m * n}), where x is hours and y is £. What does it cost to hire the canoe for {k} hours?"
+    return STP("st-U7L1-rate", 2, q, [("Fixed charge (£)", c, "the y-intercept"), ("Cost per hour (£)", m, "the gradient")], ("Cost (£)", c + m * k), f"s[0]+s[1]*{k}",
+        "Find the fixed charge and the cost per hour from the graph, then use them.", f"Fixed charge £{c}. Rate: {m * n} ÷ {n} = £{m} per hour. £{c} + {k} × £{m} = £{c + m * k}.")
+def s_U7L1_compare():
+    fa, ra, fb, rb, x = _plans(); n = x + rng.randint(2, 6); A, B = fa + ra * n, fb + rb * n
+    q = f"Plan A costs £{fa} plus £{ra} per hour. Plan B costs £{fb} plus £{rb} per hour. How much cheaper is Plan B than Plan A for {n} hours?"
+    return STP("st-U7L1-compare", 2, q, [("Plan A for that time (£)", A, "cost of A"), ("Plan B for that time (£)", B, "cost of B")], ("How much cheaper (£)", A - B), "s[0]-s[1]",
+        "Work out both costs for that many hours, then subtract.", f"A: £{fa} + {n} × £{ra} = £{A}. B: £{fb} + {n} × £{rb} = £{B}. £{A} − £{B} = £{A - B}.")
+def j_U7L1_cheaper():
+    fa, ra, fb, rb, x = _plans(); n = rng.choice([rng.randint(1, max(1, x - 1)), x + rng.randint(1, 5)]); A, B = fa + ra * n, fb + rb * n
+    if A == B: return None
+    who = rng.choice(NAMES); yes = A < B
+    q = f"Plan A costs £{fa} plus £{ra} per hour. Plan B costs £{fb} plus £{rb} per hour. {who} says Plan A is cheaper for {n} hour{'s' if n != 1 else ''}. Is {who} right? Give the cost of Plan A for {n} hour{'s' if n != 1 else ''}."
+    if A in nums_in(q): return None
+    return J("j-U7L1-cheaper", 2, q, yes, "Plan A (£)", A, f"A: £{A}. B: £{B}. Plan {'A' if yes else 'B'} is cheaper, so {who} is {'right' if yes else 'wrong'}.", "Work out both costs for that many hours.")
+def s_U7L1_back():
+    m = rng.randint(2, 9); c = rng.randint(2, 15); x1 = rng.randint(1, 3); x2 = x1 + rng.choice([2, 3, 4])
+    q = f"A straight-line graph of cost (£) against time (hours) goes through ({x1}, {c + m * x1}) and ({x2}, {c + m * x2}). What is the fixed charge?"
+    return STP("st-U7L1-back", 2, q, [("Cost per hour (£)", m, "the gradient")], ("Fixed charge (£)", c), f"{c + m * x1}-s[0]*{x1}",
+        "Find the rate first. Then go back from the first point to 0 hours.", f"Rate: {m * (x2 - x1)} ÷ {x2 - x1} = £{m} per hour. Fixed charge: {c + m * x1} − {x1} × {m} = £{c}.")
+def j_U7L1_rate():
+    c = rng.randint(2, 8) * 5; m = rng.randint(3, 12); n = rng.choice([2, 4, 5]); k = m + rng.choice([-2, -1, 1, 2]); who = rng.choice(NAMES); yes = m > k
+    q = f"A graph of the cost of hiring a boat goes through (0, {c}) and ({n}, {c + m * n}), where x is hours and y is £. {who} says it costs more than £{k} per hour. Is {who} right? Give the cost per hour."
+    if m in nums_in(q): return None
+    return J("j-U7L1-rate", 2, q, yes, "Cost per hour (£)", m, f"Rise {m * n}, run {n}: £{m} per hour, which is {'more' if yes else 'not more'} than £{k}, so {who} is {'right' if yes else 'wrong'}.", "Gradient = rise ÷ run, from (0, c) to the other point.")
+def j_U7L1_cross():
+    fa, ra, fb, rb, x = _plans(); yes = rng.random() < 0.5; n = x if yes else x + rng.choice([-2, -1, 1, 2]); who = rng.choice(NAMES); cost = fa + ra * x
+    if n <= 0: return None
+    q = f"Plan A costs £{fa} plus £{ra} per hour. Plan B costs £{fb} plus £{rb} per hour. {who} says they cost the same for {n} hour{'s' if n != 1 else ''}. Is {who} right? Give the cost when the two plans cost the same."
+    if cost in nums_in(q): return None
+    return J("j-U7L1-cross", 3, q, yes, "Cost when equal (£)", cost, f"{fa} + {ra}h = {fb} + {rb}h gives h = {x}, when both cost £{cost}. So {who} is {'right' if yes else 'wrong'}.", "Make the two rules equal and solve.")
+STEPS2.update({"U7-L1": [(s_U7L1_budget, "medium"), (s_U7L1_rate, "medium"), (s_U7L1_back, "medium"), (s_U7L1_compare, "hard")]})
+GENS2.update({"U7-L1": [(j_U7L1_cheaper, "medium"), (j_U7L1_rate, "medium"), (j_U7L1_cross, "hard")]})
+
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():
     m = rng.randint(2, 9); c = rng.randint(-5, 9); x = dec(1.1, 9.9); up = rng.random() < 0.5; xb = round(x + 0.05 if up else x - 0.05, 2); y = round(m * xb + c, 3); nm = "upper" if up else "lower"
@@ -686,7 +751,7 @@ def x_tri_bounds():  # non-calculator: only the base is rounded; the height is e
     return STP("xt-tri-bounds", 2, f"A triangle has a base of {base} cm, to the nearest cm, and a height of exactly {h} cm. What is the {nm} bound of its area?",
         [(f"{nm.capitalize()} bound of the base (cm)", bb, "bound of the base")], (f"{nm.capitalize()} bound of the area (cm²)", area), f"s[0]*{h}/2",
         f"Only the base was rounded: use its {nm} bound in base × height ÷ 2.", f"{f(bb)} × {h} ÷ 2 = {f(area)} cm².", wd=0, ao="P", xt=1, needs=["U5-L2", "U5-L8"])
-CROSS = [x_graph_bounds, x_graph_est, x_gradient_est, x_patio, x_lawn, x_tri_bounds, x_ratio_est]
+CROSS = [x_graph_bounds, x_graph_est, x_gradient_est, x_patio, x_lawn, x_tri_bounds, x_ratio_est, x_line_est]
 
 # ---------------- "give an example" reasoning: many right answers, each checked against the rule ----------------
 def EX(slot, lo, q, lab, ins, outs, eg, h, whole=0, dp=None):

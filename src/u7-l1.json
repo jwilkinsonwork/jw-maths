@@ -1,0 +1,1537 @@
+{
+ "id": "U7-L1",
+ "unit": "Year 8 · Real-life graphs",
+ "title": "Representing linear relationships",
+ "objectives": [
+  {
+   "n": "1",
+   "short": "Draw linear graphs",
+   "head": "Draw a graph from a rate",
+   "text": "I can turn a rate and a starting value into a table, a straight-line graph and a formula.",
+   "pos": "Understand linear relationships as expressions of rate; be able to represent linear relationships graphically",
+   "cycle": "Part 1"
+  },
+  {
+   "n": "2",
+   "short": "Read and compare",
+   "head": "Interpret and compare linear graphs",
+   "text": "I can find the rate (gradient) and the starting value (y-intercept) from a graph, read values both ways, and compare two lines.",
+   "pos": "Be able to interpret graphical representations of linear relationships; experience comparing graphical representations of linear relationships",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: draw a graph from a rate"
+  ],
+  [
+   "24–39",
+   "Part 2: interpret and compare linear graphs (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Exit ticket B slips. Optional: graph paper.",
+ "prereq": [
+  {
+   "title": "Gradient",
+   "remind": "Rise ÷ run: how much the line goes up for every 1 across.",
+   "eg": "(0, 2) to (3, 11): 9 ÷ 3 = 3"
+  },
+  {
+   "title": "y = mx + c",
+   "remind": "m is the gradient, c is where the line crosses the y-axis.",
+   "eg": "y = 3x + 2 crosses at (0, 2)"
+  },
+  {
+   "title": "Reading a scale",
+   "remind": "Work out what one small square is worth before you read a value.",
+   "eg": "5 squares for 50, so 1 square is 10"
+  }
+ ],
+ "explore": {
+  "title": "the plan comparer",
+  "intro": "Two hire plans: each has a fixed charge and a cost per hour. Change them and watch the lines. Move the hours to compare the costs.",
+  "prompts": [
+   "Set Plan A to £10 + £5 an hour. Where does its line start? How steep is it?",
+   "Make Plan B start higher but grow more slowly. Where do the lines cross?",
+   "Can you make two plans that never cross? What do their lines look like?",
+   "Set the hours to the crossing point. What do you notice about the costs?"
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Rate",
+   "meaning": "How much one quantity changes for every 1 of another.",
+   "eg": "£20 per hour, 15 litres per minute",
+   "match": "How much one thing changes for every 1 of another.",
+   "tr": {
+    "ar": "معدل",
+    "bn": "হার",
+    "zh": "比率",
+    "fr": "Taux",
+    "pl": "Tempo",
+    "pt": "Taxa",
+    "ro": "Rată",
+    "es": "Tasa",
+    "tr": "Hız",
+    "uk": "Темп",
+    "ur": "شرح"
+   }
+  },
+  {
+   "word": "Linear relationship",
+   "meaning": "Two quantities that change at a constant rate, so their graph is a straight line.",
+   "eg": "cost = £30 + £20 per hour",
+   "match": "A constant rate: the graph is a straight line.",
+   "tr": {
+    "ar": "علاقة خطية",
+    "bn": "রৈখিক সম্পর্ক",
+    "zh": "线性关系",
+    "fr": "Relation linéaire",
+    "pl": "Zależność liniowa",
+    "pt": "Relação linear",
+    "ro": "Relație liniară",
+    "es": "Relación lineal",
+    "tr": "Doğrusal ilişki",
+    "uk": "Лінійна залежність",
+    "ur": "خطی تعلق"
+   }
+  },
+  {
+   "word": "Gradient",
+   "meaning": "How steep a line is. On a real-life graph it is the rate, with units.",
+   "eg": "a gradient of 20 on a cost-time graph is £20 per hour",
+   "match": "The steepness of the line: the rate.",
+   "tr": {
+    "ar": "الميل",
+    "bn": "ঢাল",
+    "zh": "斜率",
+    "fr": "Pente",
+    "pl": "Nachylenie",
+    "pt": "Declive",
+    "ro": "Pantă",
+    "es": "Pendiente",
+    "tr": "Eğim",
+    "uk": "Кутовий коефіцієнт",
+    "ur": "ڈھلوان"
+   }
+  },
+  {
+   "word": "y-intercept",
+   "meaning": "Where the line crosses the y-axis: the value when x is 0, the starting value.",
+   "eg": "the plumber's line crosses at (0, 30): the £30 call-out fee",
+   "match": "Where the line crosses the y-axis: the starting value.",
+   "tr": {
+    "ar": "المقطع الصادي",
+    "bn": "y-ছেদক",
+    "zh": "y轴截距",
+    "fr": "Ordonnée à l'origine",
+    "pl": "Punkt przecięcia z osią y",
+    "pt": "Ordenada na origem",
+    "ro": "Ordonata la origine",
+    "es": "Ordenada al origen",
+    "tr": "y-kesişimi",
+    "uk": "Перетин з віссю y",
+    "ur": "y-قطع"
+   }
+  },
+  {
+   "word": "Fixed charge",
+   "meaning": "An amount you pay once, however long or far you go.",
+   "eg": "a £4 taxi charge before the miles start",
+   "match": "Paid once, however much you use.",
+   "tr": {
+    "ar": "رسوم ثابتة",
+    "bn": "নির্ধারিত চার্জ",
+    "zh": "固定费用",
+    "fr": "Frais fixes",
+    "pl": "Opłata stała",
+    "pt": "Taxa fixa",
+    "ro": "Taxă fixă",
+    "es": "Cargo fijo",
+    "tr": "Sabit ücret",
+    "uk": "Фіксована плата",
+    "ur": "مقررہ فیس"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · U6 L4 Equal proportion",
+   "q": "A tap fills 18 litres in 3 minutes. How many litres does it fill in 7 minutes?",
+   "a": "6 litres a minute: 42 litres"
+  },
+  {
+   "tag": "LAST WEEK · U6 L1 Parts and wholes",
+   "q": "Boys : girls = 4 : 5. What fraction of the class are girls?",
+   "a": "4 + 5 = 9 parts: ⁵⁄₉"
+  },
+  {
+   "tag": "LAST MONTH · U4 L9 Parallel and perpendicular",
+   "q": "Are the lines y = 3x − 2 and y = 3x + 5 parallel?",
+   "a": "Yes: both have gradient 3"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U7 L1 Describing and comparing angles",
+   "q": "Is an angle of 205° acute, obtuse or reflex?",
+   "a": "Reflex: more than 180°"
+  }
+ ],
+ "work": {
+  "dn0": true,
+  "dn3": true
+ },
+ "cycles": [
+  {
+   "short": "Draw linear graphs",
+   "title": "Draw a graph from a rate",
+   "los": "Objective 1",
+   "sectionAnim": "draw",
+   "concept": {
+    "title": "A constant rate makes a straight line",
+    "points": [
+     "A rate is one measure per another: £20 per hour means the cost goes up £20 for every 1 hour.",
+     "Make a table: start with the value at 0 (the fixed charge), then add the rate each time. Plot the points.",
+     "The points lie on a straight line. It starts at the fixed charge on the y-axis and goes up by the rate for every 1 across."
+    ],
+    "key": "Starting value = y-intercept. Rate = gradient. A constant rate gives a straight line.",
+    "graph": {
+     "rl": {
+      "xr": [
+       0,
+       4,
+       1
+      ],
+      "yr": [
+       0,
+       120,
+       10
+      ],
+      "xt": "Time (hours)",
+      "yt": "Cost (£)",
+      "lines": [
+       {
+        "pts": [
+         [
+          0,
+          30
+         ],
+         [
+          4,
+          110
+         ]
+        ],
+        "color": "accent3",
+        "label": "Plumber"
+       }
+      ],
+      "dots": [
+       {
+        "x": 0,
+        "y": 30,
+        "color": "accent1",
+        "label": "£30 call-out",
+        "dx": 0.5,
+        "anchor": "start"
+       },
+       {
+        "x": 1,
+        "y": 50,
+        "color": "accent1"
+       },
+       {
+        "x": 2,
+        "y": 70,
+        "color": "accent1"
+       },
+       {
+        "x": 3,
+        "y": 90,
+        "color": "accent1"
+       },
+       {
+        "x": 4,
+        "y": 110,
+        "color": "accent1"
+       }
+      ]
+     }
+    },
+    "notes": "Ask: why doesn't the line start at (0, 0)? What would that mean for the plumber?"
+   },
+   "pairs": [
+    {
+     "change": "a taxi, a smaller fixed charge and rate, and more miles.",
+     "method": {
+      "title": "Draw a graph from a rate",
+      "steps": [
+       [
+        "Start the table at 0 with the fixed charge.",
+        "0 hours: £30"
+       ],
+       [
+        "Add the rate for each step.",
+        "£50, £70, £90, £110"
+       ],
+       [
+        "Plot the points and join them with a ruler.",
+        "a straight line from (0, 30)"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A plumber charges a £30 call-out fee plus £20 per hour. Make a table for 0 to 4 hours and draw the graph of cost against time.",
+      "steps": [
+       "0 h: £30, 1 h: £50, 2 h: £70, 3 h: £90, 4 h: £110",
+       "Plot (0, 30), (1, 50), (2, 70), (3, 90), (4, 110)",
+       "A straight line starting at (0, 30)"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         4,
+         1
+        ],
+        "yr": [
+         0,
+         120,
+         10
+        ],
+        "xt": "Time (hours)",
+        "yt": "Cost (£)"
+       }
+      }
+     },
+     "wedo": {
+      "q": "A taxi charges £4 plus £2 per mile. Make a table for 0 to 6 miles and draw the graph of cost against distance.",
+      "steps": [
+       "0 miles: £4, then £6, £8, £10, £12, £14, £16",
+       "Plot (0, 4), (1, 6) … (6, 16)",
+       "A straight line starting at (0, 4)"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         6,
+         1
+        ],
+        "yr": [
+         0,
+         20,
+         2
+        ],
+        "xt": "Distance (miles)",
+        "yt": "Cost (£)"
+       }
+      }
+     }
+    },
+    {
+     "change": "a tank that already has water in it.",
+     "method": {
+      "title": "When does the line start at 0?",
+      "steps": [
+       [
+        "Ask: what is there at the start?",
+        "an empty tank: 0 litres"
+       ],
+       [
+        "Add the rate for each minute.",
+        "15, 30, 45 …"
+       ],
+       [
+        "Plot and join.",
+        "a straight line through (0, 0)"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Water is poured into an empty tank at 15 litres per minute. Draw the graph of water against time for 0 to 5 minutes.",
+      "steps": [
+       "0 min: 0 litres (the tank is empty)",
+       "15, 30, 45, 60, 75 litres",
+       "A straight line through (0, 0) and (5, 75)"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         5,
+         1
+        ],
+        "yr": [
+         0,
+         80,
+         10
+        ],
+        "xt": "Time (minutes)",
+        "yt": "Water (litres)"
+       }
+      }
+     },
+     "wedo": {
+      "q": "A tank already holds 20 litres. Water is added at 10 litres per minute. Draw the graph of water against time for 0 to 6 minutes.",
+      "steps": [
+       "0 min: 20 litres",
+       "30, 40, 50, 60, 70, 80 litres",
+       "A straight line from (0, 20) to (6, 80)"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         6,
+         1
+        ],
+        "yr": [
+         0,
+         80,
+         10
+        ],
+        "xt": "Time (minutes)",
+        "yt": "Water (litres)"
+       }
+      }
+     }
+    },
+    {
+     "change": "height instead of cost, and a different number of weeks.",
+     "method": {
+      "title": "Write a formula from a rate",
+      "steps": [
+       [
+        "Multiply the rate by the variable.",
+        "15 × m"
+       ],
+       [
+        "Add the starting value.",
+        "C = 15m + 25"
+       ],
+       [
+        "Substitute to find a value.",
+        "m = 8: C = 145"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A gym charges a £25 joining fee and £15 per month. Write a formula for the cost C after m months. What is the cost after 8 months?",
+      "steps": [
+       "£15 for every month: 15m",
+       "Add the joining fee: C = 15m + 25",
+       "C = 15 × 8 + 25 = £145"
+      ]
+     },
+     "wedo": {
+      "q": "A plant is 6 cm tall and grows 2 cm per week. Write a formula for its height h after w weeks. How tall is it after 9 weeks?",
+      "steps": [
+       "2 cm for every week: 2w",
+       "Add the starting height: h = 2w + 6",
+       "h = 2 × 9 + 6 = 24 cm"
+      ]
+     }
+    }
+   ],
+   "cloze": {
+    "text": "A rate tells you how much one quantity changes for every {1} of the other. The starting value is where the line meets the {y-axis}. For every 1 across, the line goes up by the {rate}. The rate never changes, so the graph is a {straight} line.",
+    "extra": [
+     "curve",
+     "origin",
+     "total"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "A taxi charges £3 plus £2 per mile. What does a 5-mile journey cost?",
+     "opts": [
+      "£13",
+      "£25",
+      "£10",
+      "£15"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ £3 + 5 × £2 = £13",
+      "That's (£3 + £2) × 5: the £3 is only paid once",
+      "That forgets the £3 fixed charge",
+      "That's £3 × 5"
+     ],
+     "notes": "B: the fixed charge multiplied with the rate. C: forgetting it."
+    },
+    {
+     "q": "Which point is on the graph of cost = £5 plus £4 per hour?",
+     "opts": [
+      "(3, 17)",
+      "(3, 12)",
+      "(0, 4)",
+      "(2, 18)"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ £5 + 3 × £4 = £17",
+      "That forgets the £5",
+      "At 0 hours the cost is £5, not £4",
+      "That's (£5 + £4) × 2"
+     ],
+     "notes": "C mixes up the rate and the starting value."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Mia",
+     "task": "A gym charges £20 to join plus £10 per month. Make a table and plot the graph.",
+     "lines": [
+      "Months: 0, 1, 2, 3",
+      "Cost: £0, £30, £40, £50",
+      "plot (0, 0), (1, 30), (2, 40), (3, 50)",
+      "join the points"
+     ],
+     "wrong": 1,
+     "why": "Mia put £0 at 0 months, but the £20 joining fee is paid at the start. Her points don't make a straight line.",
+     "fix": [
+      "Cost: £20, £30, £40, £50",
+      "plot (0, 20), (1, 30), (2, 40), (3, 50)",
+      "a straight line starting at (0, 20)"
+     ],
+     "notes": "Ask: does Mia's first section have the same steepness as the rest? Why not?"
+    }
+   ],
+   "activity": {
+    "title": "Draw a graph from a rate",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "A taxi charges £5 plus £1 per mile. What does it cost for 0, 1, 2 and 3 miles? (0 miles costs the fixed charge.)",
+       "a": "£5, £6, £7, £8"
+      },
+      {
+       "q": "A bath has 10 litres in it. Water flows in at 8 litres per minute. How much water is in the bath after 1, 2 and 3 minutes?",
+       "a": "18, 26 and 34 litres"
+      },
+      {
+       "q": "The graph shows cost = £4 plus £3 per hour. Use the graph to find the cost for 5 hours.",
+       "a": "£19"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "A plumber charges a £40 call-out fee plus £25 per hour. What is the cost of a 3-hour job?",
+       "a": "£40 + 3 × £25 = £115"
+      },
+      {
+       "q": "An empty pool is filled at 50 litres per minute. Which point is on its graph of water (litres) against time (minutes): (4, 200), (200, 4) or (4, 50)?",
+       "a": "(4, 200): after 4 minutes there are 200 litres"
+      },
+      {
+       "q": "A plant is 6 cm tall and grows 3 cm per week. Write a formula for its height h after w weeks.",
+       "a": "h = 3w + 6"
+      }
+     ],
+     "red": [
+      {
+       "q": "A hire company charges £12 plus £8 per day. Sam paid £76. How many days did he hire for?",
+       "a": "£76 − £12 = £64, and 64 ÷ 8 = 8 days"
+      },
+      {
+       "q": "A graph of cost against hours goes through (0, 15) and (4, 55). What is the fixed charge, and what is the rate per hour?",
+       "a": "£15, and (55 − 15) ÷ 4 = £10 per hour"
+      },
+      {
+       "q": "Plan A costs £10 plus £5 per hour. Plan B costs £25 plus £2 per hour. After how many hours do they cost the same?",
+       "a": "10 + 5h = 25 + 2h, so 3h = 15: 5 hours"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "rl": {
+      "xr": [
+       0,
+       6,
+       1
+      ],
+      "yr": [
+       0,
+       25,
+       5
+      ],
+      "xt": "Time (hours)",
+      "yt": "Cost (£)",
+      "lines": [
+       {
+        "pts": [
+         [
+          0,
+          4
+         ],
+         [
+          6,
+          22
+         ]
+        ],
+        "color": "accent3",
+        "label": "Cost"
+       }
+      ]
+     }
+    }
+   },
+   "hinge": {
+    "q": "A taxi's graph starts at (0, 3) and goes up £2 for every mile. Which rule matches it?",
+    "opts": [
+     "cost = 3 + 2 × miles",
+     "cost = 2 + 3 × miles",
+     "cost = 5 × miles",
+     "cost = 3 × miles + 2"
+    ],
+    "ans": "A",
+    "fs": "26",
+    "why": [
+     "✓ Start at £3, add £2 a mile",
+     "Start and rate swapped",
+     "That would start at (0, 0)",
+     "Start and rate swapped"
+    ],
+    "notes": "B and D mix up the y-intercept and the gradient. Point at the graph: where is the 3? where is the 2?"
+   }
+  },
+  {
+   "short": "Read and compare",
+   "title": "Interpret and compare linear graphs",
+   "los": "Objective 2",
+   "sectionAnim": "compare",
+   "concept": {
+    "title": "What the line tells you",
+    "points": [
+     "The gradient is the rate, with units: £ per hour, litres per minute. Rise ÷ run, using the scales.",
+     "The y-intercept is the starting value: the fixed charge, or what's there at time 0.",
+     "Where two lines cross, both options are equal. On each side of the crossing, a different option is cheaper."
+    ],
+    "key": "Gradient = rate. y-intercept = starting value. Crossing point = equal.",
+    "graph": {
+     "rl": {
+      "xr": [
+       0,
+       10,
+       1
+      ],
+      "yr": [
+       0,
+       70,
+       5
+      ],
+      "xt": "Time (hours)",
+      "yt": "Cost (£)",
+      "lines": [
+       {
+        "pts": [
+         [
+          0,
+          10
+         ],
+         [
+          10,
+          60
+         ]
+        ],
+        "color": "accent1",
+        "label": "Plan A",
+        "lx": 8.3,
+        "ly": 55
+       },
+       {
+        "pts": [
+         [
+          0,
+          25
+         ],
+         [
+          10,
+          45
+         ]
+        ],
+        "color": "accent3",
+        "label": "Plan B",
+        "lx": 8.6,
+        "ly": 33
+       }
+      ],
+      "dots": [
+       {
+        "x": 5,
+        "y": 35,
+        "color": "accent4",
+        "label": "(5, 35)",
+        "dx": -1.3
+       }
+      ]
+     }
+    },
+    "notes": "Ask: who should choose Plan A? Who should choose Plan B? What do you need to know first?"
+   },
+   "pairs": [
+    {
+     "change": "water instead of money, and a different start.",
+     "method": {
+      "title": "Read the rate and the start",
+      "steps": [
+       [
+        "The y-intercept is the starting value.",
+        "(0, 6): £6"
+       ],
+       [
+        "Gradient = rise ÷ run between two points.",
+        "(26 − 6) ÷ 4 = 5"
+       ],
+       [
+        "Say it with units.",
+        "£6 to hire, then £5 per hour"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "The graph shows the cost of hiring a bike. It goes through (0, 6) and (4, 26). Find the fixed charge and the cost per hour.",
+      "steps": [
+       "Fixed charge: £6",
+       "Rise 20, run 4: 20 ÷ 4 = 5",
+       "£6, then £5 per hour"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         6,
+         1
+        ],
+        "yr": [
+         0,
+         40,
+         5
+        ],
+        "xt": "Time (hours)",
+        "yt": "Cost (£)",
+        "lines": [
+         {
+          "pts": [
+           [
+            0,
+            6
+           ],
+           [
+            6,
+            36
+           ]
+          ],
+          "color": "accent3",
+          "label": "Bike hire",
+          "lx": 2,
+          "ly": 21
+         }
+        ],
+        "dots": [
+         {
+          "x": 0,
+          "y": 6,
+          "color": "accent1",
+          "label": "(0, 6)",
+          "dx": 1.4
+         },
+         {
+          "x": 4,
+          "y": 26,
+          "color": "accent1",
+          "label": "(4, 26)"
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "The graph shows the water in a tank. It goes through (0, 40) and (5, 90). How much water was in the tank at the start, and at what rate is it filling?",
+      "steps": [
+       "Start: 40 litres",
+       "Rise 50, run 5: 50 ÷ 5 = 10",
+       "40 litres, filling at 10 litres per minute"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         6,
+         1
+        ],
+        "yr": [
+         0,
+         100,
+         10
+        ],
+        "xt": "Time (minutes)",
+        "yt": "Water (litres)",
+        "lines": [
+         {
+          "pts": [
+           [
+            0,
+            40
+           ],
+           [
+            6,
+            100
+           ]
+          ],
+          "color": "accent3",
+          "label": "Tank",
+          "lx": 2.2,
+          "ly": 69
+         }
+        ],
+        "dots": [
+         {
+          "x": 0,
+          "y": 40,
+          "color": "accent1",
+          "label": "(0, 40)",
+          "dx": 1.6
+         },
+         {
+          "x": 5,
+          "y": 90,
+          "color": "accent1",
+          "label": "(5, 90)"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "the tank graph, and a different value to find.",
+     "method": {
+      "title": "Read values both ways",
+      "steps": [
+       [
+        "To find y: go up from the x-axis to the line, then across.",
+        "3 hours → £21"
+       ],
+       [
+        "To find x: go across from the y-axis to the line, then down.",
+        "£31 → 5 hours"
+       ],
+       [
+        "Check with the rule.",
+        "6 + 5 × 5 = 31 ✓"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Use the bike graph. How much does 3 hours cost? How long can you hire a bike for £31?",
+      "steps": [
+       "Up from 3 to the line, across: £21",
+       "Across from 31 to the line, down: 5 hours",
+       "Check: 6 + 5 × 5 = 31"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         6,
+         1
+        ],
+        "yr": [
+         0,
+         40,
+         5
+        ],
+        "xt": "Time (hours)",
+        "yt": "Cost (£)",
+        "lines": [
+         {
+          "pts": [
+           [
+            0,
+            6
+           ],
+           [
+            6,
+            36
+           ]
+          ],
+          "color": "accent3",
+          "label": "Bike hire",
+          "lx": 2,
+          "ly": 21
+         }
+        ],
+        "dots": [
+         {
+          "x": 0,
+          "y": 6,
+          "color": "accent1",
+          "label": "(0, 6)",
+          "dx": 1.4
+         },
+         {
+          "x": 4,
+          "y": 26,
+          "color": "accent1",
+          "label": "(4, 26)"
+         }
+        ],
+        "reads": [
+         {
+          "x": 3,
+          "y": 21
+         },
+         {
+          "x": 5,
+          "y": 31,
+          "color": "accent1"
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "Use the tank graph. How much water is there after 2 minutes? When does the tank reach 80 litres?",
+      "steps": [
+       "Up from 2: 60 litres",
+       "Across from 80: 4 minutes",
+       "Check: 40 + 10 × 4 = 80"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         6,
+         1
+        ],
+        "yr": [
+         0,
+         100,
+         10
+        ],
+        "xt": "Time (minutes)",
+        "yt": "Water (litres)",
+        "lines": [
+         {
+          "pts": [
+           [
+            0,
+            40
+           ],
+           [
+            6,
+            100
+           ]
+          ],
+          "color": "accent3",
+          "label": "Tank",
+          "lx": 2.2,
+          "ly": 69
+         }
+        ],
+        "dots": [
+         {
+          "x": 0,
+          "y": 40,
+          "color": "accent1",
+          "label": "(0, 40)",
+          "dx": 1.6
+         },
+         {
+          "x": 5,
+          "y": 90,
+          "color": "accent1",
+          "label": "(5, 90)"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "months instead of hours, and a gym with no joining fee.",
+     "method": {
+      "title": "Compare two plans",
+      "steps": [
+       [
+        "Write each plan as a rule.",
+        "A: 10 + 5h, B: 25 + 2h"
+       ],
+       [
+        "Find where they cross: make them equal.",
+        "10 + 5h = 25 + 2h → h = 5"
+       ],
+       [
+        "Check a value on each side.",
+        "8 hours: A £50, B £41"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Plan A costs £10 plus £5 per hour. Plan B costs £25 plus £2 per hour. When do they cost the same? Which is cheaper for 8 hours?",
+      "steps": [
+       "They cross at 5 hours (both £35)",
+       "8 hours: A = £50, B = £41",
+       "Plan B is cheaper for 8 hours"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         10,
+         1
+        ],
+        "yr": [
+         0,
+         70,
+         5
+        ],
+        "xt": "Time (hours)",
+        "yt": "Cost (£)",
+        "lines": [
+         {
+          "pts": [
+           [
+            0,
+            10
+           ],
+           [
+            10,
+            60
+           ]
+          ],
+          "color": "accent1",
+          "label": "Plan A",
+          "lx": 8.3,
+          "ly": 55
+         },
+         {
+          "pts": [
+           [
+            0,
+            25
+           ],
+           [
+            10,
+            45
+           ]
+          ],
+          "color": "accent3",
+          "label": "Plan B",
+          "lx": 8.6,
+          "ly": 33
+         }
+        ],
+        "dots": [
+         {
+          "x": 5,
+          "y": 35,
+          "color": "accent4",
+          "label": "(5, 35)",
+          "dx": -1.3
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "Gym X charges £30 to join and £20 per month. Gym Y has no joining fee and charges £26 per month. When do they cost the same? Which is cheaper for a year?",
+      "steps": [
+       "30 + 20m = 26m, so 6m = 30: 5 months",
+       "12 months: X = £270, Y = £312",
+       "Gym X is cheaper for a year"
+      ],
+      "graph": {
+       "rl": {
+        "xr": [
+         0,
+         12,
+         1
+        ],
+        "yr": [
+         0,
+         320,
+         20
+        ],
+        "xt": "Time (months)",
+        "yt": "Cost (£)",
+        "yl": 40
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "On a real-life graph the {gradient} is the rate, such as £ per hour. The {y-intercept} is the value at the start. Where two lines {cross}, both options cost the same. After that, the line with the smaller gradient is {cheaper}.",
+    "extra": [
+     "steeper",
+     "origin",
+     "area"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "A line goes through (0, 20) and (5, 45). What is the rate?",
+     "opts": [
+      "5 per unit",
+      "25 per unit",
+      "9 per unit",
+      "20 per unit"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ (45 − 20) ÷ 5 = 5",
+      "That's the rise without dividing by the run",
+      "That's 45 ÷ 5: it includes the starting 20",
+      "That's the y-intercept"
+     ],
+     "notes": "C is the key misconception: dividing a total that includes the fixed part."
+    },
+    {
+     "q": "Plan A costs £10 plus £4 per hour. Plan B costs £18 plus £2 per hour. Which is cheaper for 2 hours?",
+     "opts": [
+      "Plan A",
+      "Plan B",
+      "They cost the same",
+      "You can't tell"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ A: £18, B: £22",
+      "B only becomes cheaper after the lines cross at 4 hours",
+      "They're equal at 4 hours, not 2",
+      "Work out both costs"
+     ],
+     "notes": "B: choosing the smaller rate without checking the hours."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Leo",
+     "task": "A graph of taxi fares goes through (0, 4) and (6, 22). Find the cost per mile.",
+     "lines": [
+      "(0, 4) and (6, 22)",
+      "cost per mile = 22 ÷ 6",
+      "= £3.67 per mile"
+     ],
+     "wrong": 1,
+     "why": "Leo divided the whole fare by the miles, but £4 of it is the fixed charge. The rate is the rise ÷ the run.",
+     "fix": [
+      "rise: 22 − 4 = 18",
+      "run: 6 − 0 = 6",
+      "18 ÷ 6 = £3 per mile"
+     ],
+     "notes": "Ask: by Leo's rate, what would 0 miles cost?"
+    }
+   ],
+   "activity": {
+    "title": "Interpret and compare linear graphs",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "The line goes through (0, 8) and (4, 28). What is its starting value? (Where does it meet the y-axis?)",
+       "a": "8"
+      },
+      {
+       "q": "The line goes through (0, 8) and (4, 28). How much does it go up for every 1 across?",
+       "a": "20 ÷ 4 = 5"
+      },
+      {
+       "q": "Use the graph. What is the value of y when x = 6?",
+       "a": "38"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "A bike hire graph goes through (0, 12) and (5, 47). Find the fixed charge and the cost per hour.",
+       "a": "£12, and 35 ÷ 5 = £7 per hour"
+      },
+      {
+       "q": "Bike hire costs £12 plus £7 per hour. How many hours can you hire for £82?",
+       "a": "82 − 12 = 70, and 70 ÷ 7 = 10 hours"
+      },
+      {
+       "q": "Plan A costs £20 plus £3 per hour. Plan B costs £5 plus £6 per hour. Which plan is cheaper for 8 hours?",
+       "a": "A: £44, B: £53. Plan A"
+      }
+     ],
+     "red": [
+      {
+       "q": "Plan A costs £20 plus £3 per hour. Plan B costs £5 plus £6 per hour. After how many hours do they cost the same?",
+       "a": "20 + 3h = 5 + 6h, so 15 = 3h: 5 hours"
+      },
+      {
+       "q": "Phone deal X costs £15 a month plus 5p a minute. Deal Y costs 20p a minute with no monthly charge. How many minutes a month make them cost the same?",
+       "a": "1500 + 5m = 20m, so 15m = 1500: 100 minutes"
+      },
+      {
+       "q": "Candle A is 30 cm tall and burns 2 cm per hour. Candle B is 20 cm tall and burns 1 cm per hour. After how many hours are they the same height?",
+       "a": "30 − 2t = 20 − t, so t = 10 hours"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "rl": {
+      "xr": [
+       0,
+       8,
+       1
+      ],
+      "yr": [
+       0,
+       50,
+       5
+      ],
+      "xt": "x",
+      "yt": "y",
+      "lines": [
+       {
+        "pts": [
+         [
+          0,
+          8
+         ],
+         [
+          8,
+          48
+         ]
+        ],
+        "color": "accent3"
+       }
+      ],
+      "dots": [
+       {
+        "x": 0,
+        "y": 8,
+        "color": "accent1",
+        "label": "(0, 8)",
+        "dx": 1.4
+       },
+       {
+        "x": 4,
+        "y": 28,
+        "color": "accent1",
+        "label": "(4, 28)"
+       }
+      ]
+     }
+    }
+   },
+   "problem": {
+    "title": "Which electricity tariff?",
+    "context": "Ella is choosing an electricity tariff. Tariff A is shown on the graph. Tariff B costs 30p for every unit, with no monthly charge. Ella uses about 120 units a month.",
+    "question": "(a) Which tariff should Ella choose? (b) How much would she save each month?",
+    "think": [
+     "What is Tariff A's monthly charge? What does it cost per unit?",
+     "What would each tariff cost for 120 units?",
+     "Could you draw Tariff B on the same graph? Where would the lines cross?"
+    ],
+    "graph": {
+     "rl": {
+      "xr": [
+       0,
+       200,
+       20
+      ],
+      "yr": [
+       0,
+       60,
+       5
+      ],
+      "xt": "Units used",
+      "yt": "Cost (£)",
+      "lines": [
+       {
+        "pts": [
+         [
+          0,
+          10
+         ],
+         [
+          200,
+          50
+         ]
+        ],
+        "color": "accent3",
+        "label": "Tariff A",
+        "lx": 170,
+        "ly": 50
+       }
+      ],
+      "dots": [
+       {
+        "x": 0,
+        "y": 10,
+        "color": "accent1",
+        "label": "(0, 10)",
+        "dx": 2
+       },
+       {
+        "x": 100,
+        "y": 30,
+        "color": "accent1",
+        "label": "(100, 30)"
+       }
+      ],
+      "xl": 40,
+      "yl": 10
+     }
+    },
+    "answer": [
+     "Tariff A: £10 a month, then (30 − 10) ÷ 100 = 20p per unit. For 120 units: 10 + 120 × 0.20 = £34.",
+     "Tariff B: 120 × 30p = £36.",
+     "(a) Tariff A. (b) She saves £2 a month. (The tariffs cost the same at 100 units, and Ella uses more than that.)"
+    ],
+    "notes": "Push students to find A's rate from the graph, not guess it. Strong students: draw B's line and find the crossing at 100 units."
+   },
+   "hinge": {
+    "q": "Line A has y-intercept 10 and gradient 4. Line B has y-intercept 30 and gradient 2. At what value of x do they meet?",
+    "opts": [
+     "x = 10",
+     "x = 5",
+     "x = 20",
+     "x = 40"
+    ],
+    "ans": "A",
+    "fs": "26",
+    "why": [
+     "✓ 10 + 4x = 30 + 2x, so 2x = 20",
+     "That divides 20 by 4: the gradients' difference is 2",
+     "That's the difference in the starting values",
+     "At x = 40, A is 170 and B is 110: not equal"
+    ],
+    "notes": "B: dividing by one gradient instead of the difference in gradients."
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO1",
+    "A taxi charges £2 plus £3 per mile. Find the cost of 4 miles.",
+    "£14"
+   ],
+   [
+    "LO1",
+    "Cost = £10 plus £5 per hour. Find the cost for 0, 1, 2 and 3 hours.",
+    "£10, £15, £20, £25"
+   ],
+   [
+    "LO1",
+    "A tank has 5 litres in it and fills at 4 litres per minute. How much is in it after 6 minutes?",
+    "29 litres"
+   ],
+   [
+    "LO2",
+    "Graph 1 shows the cost of hiring a canoe. What is the fixed charge?",
+    "£15"
+   ],
+   [
+    "LO2",
+    "Graph 1: how much does the canoe cost per hour?",
+    "£5"
+   ]
+  ],
+  "silver": [
+   [
+    "LO1",
+    "Write a formula for C, the cost in £ of a taxi ride of m miles at £3 plus £2 per mile.",
+    "C = 2m + 3"
+   ],
+   [
+    "LO1",
+    "A plumber charges £35 plus £30 per hour. Where does the graph of cost against time meet the y-axis?",
+    "(0, 35)"
+   ],
+   [
+    "LO2",
+    "A line goes through (0, 18) and (6, 48). Find the rate.",
+    "30 ÷ 6 = 5"
+   ],
+   [
+    "LO2",
+    "Graph 1: how long can you hire the canoe for £50?",
+    "7 hours"
+   ],
+   [
+    "LO2",
+    "Plan A costs £8 plus £4 per hour. Plan B costs £20 plus £1 per hour. Which is cheaper for 6 hours?",
+    "A: £32, B: £26. Plan B"
+   ]
+  ],
+  "gold": [
+   [
+    "LO2",
+    "Plan A costs £8 plus £4 per hour. Plan B costs £20 plus £1 per hour. When do they cost the same?",
+    "8 + 4h = 20 + h: 4 hours"
+   ],
+   [
+    "LO1",
+    "A year at a gym costs £180, including a £36 joining fee. What is the monthly charge?",
+    "144 ÷ 12 = £12"
+   ],
+   [
+    "LO2",
+    "Two lines are y = 3x + 12 and y = 5x. Which is higher when x = 10? Where do they meet?",
+    "y = 5x (50, against 42). They meet at x = 6"
+   ],
+   [
+    "LO1",
+    "A candle is 24 cm tall and burns 3 cm an hour. When does it burn out?",
+    "24 ÷ 3 = 8 hours"
+   ],
+   [
+    "LO2",
+    "A tariff graph goes through (0, 9) and (50, 24). How much do 120 units cost?",
+    "15 ÷ 50 = £0.30 a unit: 9 + 36 = £45"
+   ]
+  ]
+ },
+ "exitA": [
+  {
+   "q": "A taxi charges £4 plus £3 per mile. What does a 7-mile journey cost?",
+   "a": "£4 + 7 × £3 = £25"
+  },
+  {
+   "q": "A graph of cost against hours goes through (0, 10) and (5, 35). What is the cost per hour?",
+   "a": "25 ÷ 5 = £5"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "A taxi charges £6 plus £2 per mile. What does an 8-mile journey cost?",
+   "a": "£6 + 8 × £2 = £22"
+  },
+  {
+   "q": "A graph of cost against hours goes through (0, 12) and (4, 40). What is the cost per hour?",
+   "a": "28 ÷ 4 = £7"
+  }
+ ],
+ "plenary": {
+  "q": "Plan A costs £10 plus £5 per hour. Plan B costs £25 plus £2 per hour. A friend asks which to choose. What do you need to ask them first, and why?",
+  "follow": "Next lesson: what happens when the rate changes part-way, like a phone deal that gets cheaper after 100 minutes?",
+  "graph": {
+   "rl": {
+    "xr": [
+     0,
+     10,
+     1
+    ],
+    "yr": [
+     0,
+     70,
+     5
+    ],
+    "xt": "Time (hours)",
+    "yt": "Cost (£)",
+    "lines": [
+     {
+      "pts": [
+       [
+        0,
+        10
+       ],
+       [
+        10,
+        60
+       ]
+      ],
+      "color": "accent1",
+      "label": "Plan A",
+      "lx": 8.3,
+      "ly": 55
+     },
+     {
+      "pts": [
+       [
+        0,
+        25
+       ],
+       [
+        10,
+        45
+       ]
+      ],
+      "color": "accent3",
+      "label": "Plan B",
+      "lx": 8.6,
+      "ly": 33
+     }
+    ],
+    "dots": [
+     {
+      "x": 5,
+      "y": 35,
+      "color": "accent4",
+      "label": "(5, 35)",
+      "dx": -1.3
+     }
+    ]
+   }
+  },
+  "notes": "How many hours they'll hire for: under 5 hours Plan A is cheaper, over 5 hours Plan B. At 5 hours they're the same."
+ }
+}
