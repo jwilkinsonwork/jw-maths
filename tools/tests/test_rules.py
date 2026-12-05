@@ -410,6 +410,15 @@ o("U9-L8", "m", "1-yellow-0", "drop", why="the same skill as the stepped mean");
 o("U9-L8", "h", "0-red-0", "one", 2, why="a total from a percentage, then a missing frequency"); o("U9-L8", "h", "0-red-1", "one", 2, why="a frequency that is a fraction of a total that includes it"); o("U9-L8", "h", "0-red-2", "drop", why="the same skill as 0-yellow-2")
 o("U9-L8", "h", "1-red-0", "one", 2, why="a missing frequency from the mean"); o("U9-L8", "h", "1-red-1", "one", 2, why="form and solve an equation from the mean"); o("U9-L8", "h", "1-red-2", "drop", why="the same skill as 1-red-1")
 
+# U9-L9 Mode, median and range
+o("U9-L9", "*", "x-", "drop", why=DUP)
+o("U9-L9", "e", "0-green-0", "one", 1); o("U9-L9", "e", "0-green-1", "drop", why="the same skill as 0-yellow-1"); o("U9-L9", "e", "0-green-2", "drop", why="the same skill as the stepped median")
+o("U9-L9", "e", "1-green-0", "one", 1); o("U9-L9", "e", "1-green-1", "drop", why="the same skill as Lesson 5"); o("U9-L9", "e", "1-green-2", "drop", why="the same skill as 1-green-0")
+o("U9-L9", "m", "0-yellow-0", "drop", why=REPL); o("U9-L9", "m", "0-yellow-1", "one", 1); o("U9-L9", "m", "0-yellow-2", "drop", why="the same skill as the stepped median")
+o("U9-L9", "m", "1-yellow-0", "drop", why="the same skill as Lesson 5"); o("U9-L9", "m", "1-yellow-1", "one", 1); o("U9-L9", "m", "1-yellow-2", "one", 1)
+o("U9-L9", "h", "0-red-0", "one", 2, why="combine mode, median and range"); o("U9-L9", "h", "0-red-1", "one", 2, why="a missing value from the median"); o("U9-L9", "h", "0-red-2", "drop", why="the same skill as 0-yellow-1")
+o("U9-L9", "h", "1-red-0", "one", 2, why="use the median and the mean together"); o("U9-L9", "h", "1-red-1", "one", 2, why="the mean from the median, then x"); o("U9-L9", "h", "1-red-2", "drop", why="the same skill as Lesson 7")
+
 def ruling(lid, lv, s):
     for r in OVR + R:
         if r[0] == lid and r[1] in ("*", lv[0]) and s.startswith(r[2]): return r
@@ -1672,6 +1681,26 @@ def j_U9L8_rows():
     return J("j-U9L8-rows", 2, q, yes, "Total pets", t, f"There are {t} pets and {n} people, so the mean is {t} ÷ {n} = {m:g}. {who} is {'right' if yes else 'wrong: they divided by the 4 rows'}.", "Multiply each value by its frequency.")
 STEPS2.update({"U9-L8": [(s_U9L8_mean, "medium")]})
 GENS2.update({"U9-L8": [(j_U9L8_rows, "medium")]})
+
+# ---- Unit 9 Lesson 9 ----
+def s_U9L9_median():
+    n = rng.choice([6, 8]); a = rng.sample(range(1, 40), n); srt = sorted(a); s2 = srt[n // 2 - 1] + srt[n // 2]
+    q = f"Find the median of {', '.join(map(str, a))}."
+    return STP("st-U9L9-median", 1, q, [("The smaller middle value", srt[n // 2 - 1], "order the data"), ("The larger middle value", srt[n // 2], "the next one")], ("Median", s2 / 2), "(s[0]+s[1])/2",
+        "Order the data, find the middle two, then go halfway.", f"In order: {', '.join(map(str, srt))}. ({srt[n // 2 - 1]} + {srt[n // 2]}) ÷ 2 = {s2 / 2:g}.")
+def j_U9L9_typical():
+    who = rng.choice(NAMES); yes = rng.random() < 0.45
+    a = rng.sample(range(10, 25), 5)
+    if not yes: a[4] = max(a) + rng.randint(30, 60)
+    if sum(a) % 5: return None
+    m = sum(a) // 5; rg = max(a) - min(a)
+    if not yes and m <= sorted(a)[3]: return None
+    if yes and not (sorted(a)[1] <= m <= sorted(a)[3]): return None
+    q = f"The data is {', '.join(map(str, a))}. {who} says the mean, {m}, is a typical value. Is {who} right? What is the range of the data?"
+    if rg in nums_in(q): return None
+    return J("j-U9L9-typical", 2, q, yes, "Range", rg, f"The range is {max(a)} − {min(a)} = {rg}. {'There is no outlier, so the mean is typical' if yes else f'{max(a)} is an outlier pulling the mean up: the median is more typical'}, so {who} is {'right' if yes else 'wrong'}.", "Look for an outlier.")
+STEPS2.update({"U9-L9": [(s_U9L9_median, "medium")]})
+GENS2.update({"U9-L9": [(j_U9L9_typical, "medium")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():
