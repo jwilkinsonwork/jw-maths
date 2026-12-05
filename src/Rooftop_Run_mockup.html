@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="J. Wilkinson">
+<title>Rooftop Run · mock-up</title>
+<style>
+  :root { --ink:#0b1020; --panel:#121a33; --cyan:#38bdf8; --orange:#f59e0b; --red:#f43f5e; --green:#34d399; --txt:#e6ecff; --mut:#9aa6c8; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#0a0f1f; color:var(--txt); font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }
+  .page { max-width:1320px; margin:0 auto; padding:18px 20px 40px; }
+  .page > header h1 { margin:0 0 4px; font-size:28px; letter-spacing:.5px; }
+  .page > header p { margin:0 0 14px; color:var(--mut); font-size:15px; }
+  .rr-wrap { position:relative; width:100%; background:#000; border-radius:14px; overflow:hidden; box-shadow:0 10px 40px rgba(0,0,0,.5); }
+  .rr-wrap.max { position:fixed; inset:0; z-index:99; border-radius:0; display:flex; align-items:center; justify-content:center; }
+  .rr-wrap:fullscreen { display:flex; align-items:center; justify-content:center; background:#000; }
+  .rr-stage { position:absolute; left:0; top:0; width:1280px; height:720px; transform-origin:0 0; overflow:hidden; user-select:none; }
+  .rr-wrap:fullscreen .rr-stage, .rr-wrap.max .rr-stage { position:relative; flex:none; }
+  .rr-stage svg, .rr-stage canvas { position:absolute; left:0; top:0; width:1280px; height:720px; }
+  .eq { font-family: "Cambria Math", Cambria, "Times New Roman", serif; }
+  .eq i { font-style:italic; }
+
+  /* HUD */
+  .hud { position:absolute; left:0; right:0; top:0; height:64px; display:flex; align-items:center; gap:14px; padding:0 18px; background:linear-gradient(#0b1020ee,#0b102000); font-weight:700; }
+  .hud .logo { font-size:20px; letter-spacing:2px; color:var(--orange); text-shadow:0 0 12px #f59e0b88; margin-right:10px; }
+  .chip { background:#ffffff12; border:1px solid #ffffff22; border-radius:10px; padding:6px 12px; font-size:17px; }
+  .chip small { color:var(--mut); font-weight:600; margin-right:6px; font-size:13px; }
+  .chip.mult { color:var(--orange); }
+  .hud .timer { margin-left:auto; margin-right:auto; font-size:24px; font-variant-numeric:tabular-nums; padding:4px 16px; }
+  .hud .timer.low { color:var(--red); }
+  .hbtn { background:#ffffff14; color:var(--txt); border:1px solid #ffffff2a; border-radius:10px; font:700 15px inherit; font-family:inherit; padding:8px 14px; cursor:pointer; }
+  .hbtn:hover { background:#ffffff26; }
+
+  /* answer panel */
+  .panel { position:absolute; left:50%; transform:translateX(-50%); bottom:12px; width:760px; background:#0d1430ee; border:1px solid #38bdf855; border-radius:16px; padding:12px 16px; box-shadow:0 0 30px #38bdf822; }
+  .panel .row { display:flex; align-items:center; gap:10px; }
+  .panel label { font-weight:700; font-size:16px; color:var(--cyan); white-space:nowrap; }
+  .panel input { flex:1; font-size:26px; padding:8px 14px; border-radius:10px; border:2px solid #38bdf8aa; background:#060b1c; color:#fff; outline:none; font-family:"Cambria Math", Cambria, "Times New Roman", serif; }
+  .panel input:focus { border-color:var(--cyan); box-shadow:0 0 0 4px #38bdf833; }
+  .panel input.shake { animation:shake .35s; border-color:var(--red); }
+  @keyframes shake { 25%{transform:translateX(-8px)} 50%{transform:translateX(8px)} 75%{transform:translateX(-4px)} }
+  .build { background:var(--orange); color:#1a1000; border:0; border-radius:10px; font-weight:800; font-size:18px; padding:12px 20px; cursor:pointer; box-shadow:0 4px 0 #a16207; }
+  .build:active { transform:translateY(2px); box-shadow:0 2px 0 #a16207; }
+  .panel .msg { min-height:22px; margin-top:8px; font-size:16px; color:var(--mut); display:flex; gap:12px; align-items:center; }
+  .panel .msg .fb { flex:1; }
+  .panel .msg .fb.bad { color:#fda4af; } .panel .msg .fb.good { color:#6ee7b7; }
+  .hint { background:transparent; border:1px solid #ffffff33; color:var(--txt); border-radius:8px; padding:4px 10px; font-weight:700; cursor:pointer; font-family:inherit; }
+  .hint.pulse { animation:pulse 1.2s infinite; border-color:var(--orange); color:var(--orange); }
+  @keyframes pulse { 50% { box-shadow:0 0 0 6px #f59e0b33; } }
+  .skip { background:transparent; border:0; color:var(--mut); text-decoration:underline; cursor:pointer; font-family:inherit; display:none; }
+
+  /* fork cards */
+  .fork { position:absolute; left:50%; transform:translateX(-50%); bottom:12px; width:820px; background:#0d1430f2; border:1px solid #f59e0b66; border-radius:16px; padding:14px 16px; display:none; }
+  .fork h3 { margin:0 0 10px; font-size:18px; color:var(--orange); }
+  .fork .cards { display:flex; gap:14px; }
+  .fork .card { flex:1; font-size:30px; padding:16px; border-radius:12px; background:#060b1c; border:2px solid #ffffff33; color:#fff; cursor:pointer; font-family:"Cambria Math", Cambria, "Times New Roman", serif; }
+  .fork .card:hover { border-color:var(--orange); }
+  .fork .card b { font-family:"Segoe UI", system-ui, sans-serif; font-size:16px; color:var(--orange); display:block; margin-bottom:4px; }
+  .fork .card:disabled { opacity:.5; cursor:default; }
+
+  /* overlays */
+  .ov { position:absolute; inset:0; background:#050914d9; display:none; align-items:center; justify-content:center; backdrop-filter: blur(3px); }
+  .ov.on { display:flex; }
+  .box { width:640px; background:#0f1730; border:1px solid #ffffff22; border-radius:20px; padding:28px 32px; text-align:center; box-shadow:0 20px 60px #000a; }
+  .box h2 { margin:0 0 6px; font-size:46px; letter-spacing:3px; color:var(--orange); text-shadow:0 0 24px #f59e0b66; }
+  .box p { color:var(--mut); font-size:17px; line-height:1.45; margin:6px 0 16px; }
+  .opts { display:flex; justify-content:center; gap:10px; margin:10px 0; flex-wrap:wrap; }
+  .opt { background:#ffffff10; color:var(--txt); border:2px solid #ffffff26; border-radius:12px; padding:10px 18px; font-size:17px; font-weight:700; cursor:pointer; font-family:inherit; }
+  .opt.sel { border-color:var(--cyan); background:#38bdf822; color:#fff; }
+  .go { margin-top:14px; background:var(--orange); color:#1a1000; border:0; border-radius:14px; font-size:24px; font-weight:900; padding:14px 46px; cursor:pointer; box-shadow:0 5px 0 #a16207; font-family:inherit; letter-spacing:1px; }
+  .small { font-size:14px; color:var(--mut); margin-top:8px; }
+  .stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0; }
+  .stats div { background:#ffffff0d; border-radius:12px; padding:10px; font-size:15px; color:var(--mut); }
+  .stats b { display:block; font-size:30px; color:#fff; }
+  .pb { color:var(--green); font-weight:800; min-height:22px; }
+
+  .preview { margin-top:14px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; color:var(--mut); font-size:14px; }
+  .preview button { background:#ffffff10; border:1px solid #ffffff30; color:var(--txt); border-radius:8px; padding:6px 12px; cursor:pointer; font-family:inherit; font-weight:700; }
+  .notes { margin-top:18px; display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .notes div { background:#0f1730; border:1px solid #ffffff18; border-radius:14px; padding:14px 18px; font-size:15px; line-height:1.5; color:#cdd6f4; }
+  .notes h3 { margin:0 0 6px; color:#fff; font-size:17px; }
+  .notes ol, .notes ul { margin:4px 0 0 18px; padding:0; }
+  .credit { margin-top:18px; text-align:center; color:#5d6788; font-size:12px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>Rooftop Run</h1>
+    <p>Game mock-up for Year 8 Unit 4, L11. Type the equation of the glowing beam to build the robot's route across the rooftops.</p>
+  </header>
+
+  <div class="rr-wrap" id="wrap">
+    <div class="rr-stage" id="stage">
+      <svg id="sv" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#0b1030"/><stop offset=".55" stop-color="#1c1f4a"/><stop offset="1" stop-color="#3b2154"/>
+          </linearGradient>
+          <radialGradient id="moonG"><stop offset="0" stop-color="#fff7d6"/><stop offset=".6" stop-color="#ffe9a8"/><stop offset="1" stop-color="#ffe9a800"/></radialGradient>
+          <pattern id="win" width="34" height="30" patternUnits="userSpaceOnUse">
+            <rect width="34" height="30" fill="#161d36"/>
+            <rect x="7" y="8" width="9" height="12" fill="#26304f"/><rect x="20" y="8" width="9" height="12" fill="#f8d77a" opacity=".45"/>
+          </pattern>
+          <pattern id="win2" width="34" height="30" patternUnits="userSpaceOnUse">
+            <rect width="34" height="30" fill="#1a2140"/>
+            <rect x="7" y="8" width="9" height="12" fill="#f8d77a" opacity=".38"/><rect x="20" y="8" width="9" height="12" fill="#2a3456"/>
+          </pattern>
+          <filter id="glow" filterUnits="userSpaceOnUse" x="-200" y="-200" width="1700" height="1150"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <rect width="1280" height="720" fill="url(#sky)"/>
+        <circle cx="1080" cy="120" r="70" fill="url(#moonG)" opacity=".9"/><circle cx="1080" cy="120" r="34" fill="#fff4cf"/>
+        <g id="stars"></g>
+        <g id="skyline"></g>
+        <g id="bld"></g>
+        <g id="grid"></g>
+        <g id="pcs"></g>
+        <g id="rob"></g>
+        <g id="pop"></g>
+      </svg>
+      <canvas id="pc" width="1280" height="720"></canvas>
+
+      <div class="hud">
+        <span class="logo">ROOFTOP RUN</span>
+        <span class="chip"><small>SCORE</small><span id="score">0</span></span>
+        <span class="chip mult"><small>STREAK</small><span id="streak">0</span> · ×<span id="mult">1</span></span>
+        <span class="chip timer" id="timer">3:00</span>
+        <button class="hbtn" id="pauseBtn" aria-label="Pause">❚❚ Pause</button>
+      </div>
+
+      <div class="panel" id="panel">
+        <div class="row">
+          <label for="ans">Equation of the glowing beam:</label>
+          <input id="ans" autocomplete="off" spellcheck="false" placeholder="e.g. y = 2x + 1  or  x = 3">
+          <button class="build" id="buildBtn">Build ▶</button>
+        </div>
+        <div class="msg"><span class="fb" id="fb">The robot's running. Build the route before he reaches the edge for a bonus.</span>
+          <button class="skip" id="skipBtn">Skip this one</button>
+          <button class="hint" id="hintBtn">Hint</button></div>
+      </div>
+
+      <div class="fork" id="fork">
+        <h3>Launch ramp! Choose the steeper ramp to reach the high roof.</h3>
+        <div class="cards"><button class="card" data-k="0"></button><button class="card" data-k="1"></button></div>
+        <div class="msg" style="margin-top:8px;display:flex;gap:12px;color:var(--mut)"><span class="fb" id="ffb" style="flex:1"></span><button class="hint" id="fhintBtn">Hint</button></div>
+      </div>
+
+      <div class="ov on" id="menu">
+        <div class="box">
+          <h2>ROOFTOP RUN</h2>
+          <p>Your robot is crossing the city. Every gap needs a beam: a floor, a ladder or a ramp. Type the equation of the glowing beam and it gets built. Get it wrong and the beam follows <em>your</em> line instead.</p>
+          <div class="small">Round length</div>
+          <div class="opts" id="lenOpts"><button class="opt" data-len="120">2 min</button><button class="opt sel" data-len="180">3 min</button><button class="opt" data-len="300">5 min</button></div>
+          <div class="opts"><button class="opt" data-act="full">⛶ Full screen</button><button class="opt sel" data-act="snd">🔊 Sound on</button></div>
+          <button class="go" id="startBtn">START</button>
+          <div class="small">Answers like <span class="eq"><i>y</i> = 4</span>, <span class="eq"><i>x</i> = −2</span> or <span class="eq"><i>y</i> = −<i>x</i> + 3</span>. Press Enter to build.</div>
+        </div>
+      </div>
+
+      <div class="ov" id="pause">
+        <div class="box">
+          <h2>PAUSED</h2>
+          <div class="opts"><button class="opt" data-act="full">⛶ Full screen</button><button class="opt sel" data-act="snd">🔊 Sound on</button></div>
+          <button class="go" id="resumeBtn">RESUME</button>
+          <div><button class="opt" id="quitBtn" style="margin-top:14px">Quit to menu</button></div>
+        </div>
+      </div>
+
+      <div class="ov" id="results">
+        <div class="box">
+          <h2>TIME!</h2>
+          <div class="stats">
+            <div><b id="rScore">0</b>score</div>
+            <div><b id="rCorrect">0</b>beams built</div>
+            <div><b id="rAcc">0%</b>accuracy</div>
+            <div><b id="rStreak">0</b>best streak</div>
+          </div>
+          <div class="pb" id="rPB"></div>
+          <button class="go" id="againBtn">PLAY AGAIN</button>
+          <div><button class="opt" id="menuBtn" style="margin-top:14px">Menu</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="preview"><b>Mock-up only (not in the real game):</b> jump straight to a stage →
+    <button data-st="1">Stage 1 · floors &amp; ladders</button><button data-st="2">Stage 2 · ramps</button><button data-st="3">Stage 3 · mixed, faster</button><button data-st="4">Stage 4 · steeper-ramp forks</button></div>
+
+  <div class="notes">
+    <div><h3>How it's played</h3>
+      <ol>
+        <li>The robot runs towards a gap. A glowing blueprint shows the beam he needs, on a grid with the axes visible.</li>
+        <li>Students type its equation: floors are <span class="eq"><i>y</i> = <i>k</i></span>, ladders are <span class="eq"><i>x</i> = <i>k</i></span>, ramps are <span class="eq"><i>y</i> = <i>mx</i> + <i>c</i></span>.</li>
+        <li>Right: the beam is built, he sprints across and the camera glides straight on to the next gap. He never stops running, and the next blueprint is ready as he lands. Built before he reaches the edge: +50 bonus.</li>
+        <li>Wrong: a beam is built along <em>their</em> line (shown in red). He falls or bumps, the streak resets and he tries the same gap again. The answer is never shown.</li>
+        <li>Stages run in order without announcements: floors and ladders → ramps through the <span class="eq"><i>y</i></span>-axis → mixed, faster → forks, where students pick the steeper of two ramps from their equations alone.</li>
+      </ol></div>
+    <div><h3>Notes for J</h3>
+      <ul>
+        <li>The robot here is a code-drawn placeholder. The real game would use your Veo clips: <b>run</b>, <b>climb</b>, <b>teeter at the edge</b>, <b>jump</b>, <b>fall</b>, <b>celebrate</b>.</li>
+        <li>Scoring: 100 × streak multiplier (×2 from 3 in a row, ×3 from 6, ×4 from 10). Nothing is lost for a wrong answer. A hint halves that beam's points.</li>
+        <li>After two misses on a beam, the Hint button pulses. After three, a Skip link appears (no points, and still no answer).</li>
+        <li>Each stage needs 6 beams before the next starts, so the early stages don't fly past.</li>
+      </ul></div>
+  </div>
+  <div class="credit">© J. Wilkinson 2026 · All rights reserved</div>
+</div>
+
+<script>
+(() => {
+"use strict";
+const U = 56, OX = 640, OY = 440;
+const SX = (x) => OX + x * U, SY = (y) => OY - y * U;
+const NS = "http://www.w3.org/2000/svg";
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const M = "−";
+
+/* ---------- scaling & full screen ---------- */
+const wrap = $("#wrap"), stage = $("#stage");
+function fit() {
+  const full = document.fullscreenElement === wrap || wrap.classList.contains("max");
+  const W = full ? window.innerWidth : wrap.clientWidth, H = full ? window.innerHeight : W * 720 / 1280;
+  const k = Math.min(W / 1280, H / 720);
+  stage.style.transform = `scale(${k})`;
+  if (full) { stage.style.width = "1280px"; stage.style.height = "720px"; stage.parentElement.style.height = ""; stage.style.position = "relative"; wrap.style.height = ""; stage.style.marginRight = (1280 * k - 1280) + "px"; stage.style.marginBottom = (720 * k - 720) + "px"; }
+  else { stage.style.position = "absolute"; stage.style.marginRight = stage.style.marginBottom = "0"; wrap.style.height = 720 * k + "px"; }
+}
+window.addEventListener("resize", fit); document.addEventListener("fullscreenchange", () => { fit(); syncOpts(); });
+function toggleFull() {
+  if (document.fullscreenElement) { document.exitFullscreen(); return; }
+  if (wrap.classList.contains("max")) { wrap.classList.remove("max"); fit(); syncOpts(); return; }
+  if (wrap.requestFullscreen) wrap.requestFullscreen().catch(() => { wrap.classList.add("max"); fit(); syncOpts(); });
+  else { wrap.classList.add("max"); fit(); syncOpts(); }
+}
+
+/* ---------- sound ---------- */
+let sound = true; try { sound = localStorage.getItem("rr-sound") !== "off"; } catch (e) {}
+let AC = null;
+function tone(f, d = 0.12, type = "sine", v = 0.12, slide = 0, delay = 0) {
+  if (!sound) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, f + slide), t + d);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + 0.02);
+  } catch (e) {}
+}
+const SFX = {
+  build: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.12, "triangle", 0.1, 0, i * 0.06)); },
+  wrong: () => { tone(180, 0.3, "sawtooth", 0.08, -80); },
+  fall: () => { tone(700, 0.7, "sine", 0.08, -560); },
+  land: () => { tone(110, 0.12, "square", 0.06, -40); },
+  jump: () => { tone(300, 0.25, "sine", 0.08, 500); },
+  tick: () => { tone(1200, 0.04, "square", 0.03); },
+  bonus: () => { tone(988, 0.08, "triangle", 0.08); tone(1319, 0.14, "triangle", 0.08, 0, 0.07); },
+};
+function syncOpts() {
+  $$('[data-act="snd"]').forEach((b) => { b.textContent = sound ? "🔊 Sound on" : "🔇 Sound off"; b.classList.toggle("sel", sound); });
+  const f = !!document.fullscreenElement || wrap.classList.contains("max");
+  $$('[data-act="full"]').forEach((b) => { b.textContent = f ? "⛶ Exit full screen" : "⛶ Full screen"; b.classList.toggle("sel", f); });
+}
+$$('[data-act="snd"]').forEach((b) => b.addEventListener("click", () => { sound = !sound; try { localStorage.setItem("rr-sound", sound ? "on" : "off"); } catch (e) {} syncOpts(); if (sound) tone(880, 0.08); }));
+$$('[data-act="full"]').forEach((b) => b.addEventListener("click", toggleFull));
+
+/* ---------- backdrop ---------- */
+(function backdrop() {
+  const st = $("#stars");
+  for (let i = 0; i < 70; i++) el("circle", { cx: Math.random() * 1280, cy: Math.random() * 300, r: Math.random() * 1.4 + 0.3, fill: "#fff", opacity: (Math.random() * 0.6 + 0.2).toFixed(2) }, st);
+  const sk = $("#skyline");
+  for (const layer of [{ c: "#1a1d44", h: [160, 330], o: 0.9 }, { c: "#141739", h: [110, 260], o: 1 }]) {
+    let x = 0;
+    while (x < 1300) {
+      const w = ri(50, 120), h = ri(layer.h[0], layer.h[1]);
+      el("rect", { x, y: 720 - h, width: w, height: h, fill: layer.c, opacity: layer.o }, sk);
+      for (let wy = 720 - h + 12; wy < 700; wy += 22) for (let wx = x + 8; wx < x + w - 8; wx += 16) if (Math.random() < 0.18) el("rect", { x: wx, y: wy, width: 6, height: 8, fill: "#f8d77a", opacity: 0.35 }, sk);
+      x += w + ri(-6, 10);
+    }
+  }
+  const tile = sk.cloneNode(true); tile.removeAttribute("id"); const g2 = el("g", { transform: "translate(1300 0)" }, sk); [...tile.childNodes].forEach((n) => g2.appendChild(n));
+})();
+
+/* ---------- grid (the robot's visor overlay) ---------- */
+(function grid() {
+  const g = $("#grid");
+  for (let x = -11; x <= 11; x++) el("line", { x1: SX(x), y1: SY(6.3), x2: SX(x), y2: SY(-3.6), stroke: "#7dd3fc", "stroke-width": 1, opacity: 0.26 }, g);
+  for (let y = -3; y <= 6; y++) el("line", { x1: SX(-11.4), y1: SY(y), x2: SX(11.4), y2: SY(y), stroke: "#7dd3fc", "stroke-width": 1, opacity: 0.26 }, g);
+  el("line", { x1: SX(-11.4), y1: SY(0), x2: SX(11.4), y2: SY(0), stroke: "#bae6fd", "stroke-width": 2.5, opacity: 0.85 }, g);
+  el("line", { x1: SX(0), y1: SY(6.3), x2: SX(0), y2: SY(-3.6), stroke: "#bae6fd", "stroke-width": 2.5, opacity: 0.85 }, g);
+  const lab = (x, y, t, anchor) => { const e = el("text", { x, y, fill: "#e0f2fe", "font-size": 17, "font-weight": 700, "text-anchor": anchor, "paint-order": "stroke", stroke: "#0b1020", "stroke-width": 5, "font-family": "Segoe UI, system-ui, sans-serif" }, g); e.textContent = t; };
+  for (let x = -11; x <= 11; x++) if (x) lab(SX(x), SY(0) + 21, String(x).replace("-", M), "middle");
+  for (let y = -3; y <= 6; y++) if (y) lab(SX(0) - 9, SY(y) + 6, String(y).replace("-", M), "end");
+  lab(SX(0) - 9, SY(0) + 21, "0", "end");
+  const ax = (x, y, t) => { const e = el("text", { x, y, fill: "#bae6fd", "font-size": 22, "font-style": "italic", "font-family": "Cambria, Times New Roman, serif", "paint-order": "stroke", stroke: "#0b1020", "stroke-width": 5 }, g); e.textContent = t; };
+  ax(SX(11.05), SY(0) - 8, "x"); ax(SX(0) + 8, SY(6.05), "y");
+})();
+const gridG = $("#grid");
+
+/* ---------- robot (placeholder) ---------- */
+const rob = $("#rob");
+const R = { x: -12, y: 0, face: 1, rot: 0, t: 0, pose: "run", visible: true, blink: 0 };
+const RG = el("g", {}, rob);
+const body = el("g", {}, RG);
+function part(tag, a, p = body) { return el(tag, a, p); }
+const legB = part("g", {}), legF = part("g", {});
+for (const L of [legB, legF]) { part("rect", { x: -4.5, y: -27, width: 9, height: 24, rx: 4, fill: L === legB ? "#4a5368" : "#5d6780" }, L); part("rect", { x: -6, y: -6, width: 15, height: 6, rx: 3, fill: "#222839" }, L); }
+const armB = part("g", {}); part("rect", { x: -4, y: -2, width: 8, height: 21, rx: 4, fill: "#4a5368" }, armB);
+const torso = part("g", {});
+part("rect", { x: -14, y: -51, width: 28, height: 27, rx: 9, fill: "#8d97ad", stroke: "#1b2133", "stroke-width": 2 }, torso);
+part("rect", { x: -9, y: -45, width: 18, height: 12, rx: 4, fill: "#5d6780" }, torso);
+part("circle", { cx: 0, cy: -39, r: 3.5, fill: "#ff8a3d", filter: "url(#glow)" }, torso);
+const head = part("g", {});
+part("line", { x1: 2, y1: -73, x2: 6, y2: -84, stroke: "#8d97ad", "stroke-width": 3 }, head);
+part("circle", { cx: 6, cy: -86, r: 4, fill: "#ff8a3d", filter: "url(#glow)" }, head);
+part("rect", { x: -15, y: -76, width: 30, height: 25, rx: 10, fill: "#cbd3e2", stroke: "#1b2133", "stroke-width": 2 }, head);
+const visor = part("rect", { x: -3, y: -70, width: 16, height: 11, rx: 5, fill: "#38bdf8", filter: "url(#glow)" }, head);
+const armF = part("g", {}); part("rect", { x: -4, y: -2, width: 8, height: 21, rx: 4, fill: "#7a849b" }, armF);
+const bubble = el("text", { x: 0, y: -98, "font-size": 30, "font-weight": 900, fill: "#f59e0b", "text-anchor": "middle", opacity: 0, "font-family": "Segoe UI, sans-serif" }, RG); bubble.textContent = "!";
+
+function drawRobot(dt) {
+  R.t += dt;
+  const t = R.t, p = R.pose;
+  let lb = 0, lf = 0, ab = 0, af = 0, bob = 0, hx = 0;
+  if (p === "run") { const s = Math.sin(t * 13); lb = 32 * s; lf = -32 * s; ab = -40 * s; af = 40 * s; bob = Math.abs(Math.cos(t * 13)) * -3; }
+  else if (p === "climb") { const s = Math.sin(t * 9); lb = 20 * s; lf = -20 * s; ab = 160 + 25 * s; af = 160 - 25 * s; }
+  else if (p === "teeter") { const s = Math.sin(t * 9); ab = 120 + 60 * s; af = -120 - 60 * s; lb = -8; lf = 14; hx = 2 * s; }
+  else if (p === "fall") { ab = 160; af = -160; lb = 25; lf = -25; }
+  else if (p === "jump") { ab = -150; af = -150; lb = 35; lf = -20; }
+  else if (p === "cheer") { const s = Math.sin(t * 12); ab = 170 + 10 * s; af = 170 - 10 * s; bob = -Math.abs(s) * 10; }
+  else if (p === "hit") { ab = -60; af = 60; lb = 10; lf = -15; hx = -3; }
+  else { const s = Math.sin(t * 2); ab = 6 * s; af = -6 * s; }
+  legB.setAttribute("transform", `translate(-3 0) rotate(${lb} 0 -26)`);
+  legF.setAttribute("transform", `translate(4 0) rotate(${lf} 0 -26)`);
+  armB.setAttribute("transform", `translate(-4 -46) rotate(${ab})`);
+  armF.setAttribute("transform", `translate(5 -46) rotate(${af})`);
+  head.setAttribute("transform", `translate(${hx} 0)`);
+  body.setAttribute("transform", `translate(0 ${bob})`);
+  visor.setAttribute("fill", R.blink > 0 ? "#f43f5e" : "#38bdf8");
+  bubble.setAttribute("opacity", p === "teeter" ? 1 : 0);
+  bubble.setAttribute("transform", `scale(${R.face} 1)`);
+  RG.setAttribute("transform", `translate(${robSX()} ${robSY()}) rotate(${R.rot}) scale(${R.face} 1)`);
+  RG.setAttribute("opacity", R.visible ? (R.blink > 0 ? (Math.floor(R.blink * 12) % 2 ? 0.35 : 1) : 1) : 0);
+  if (R.blink > 0) R.blink -= dt;
+}
+
+/* ---------- particles ---------- */
+const cv = $("#pc"), cx = cv.getContext("2d");
+let parts = [];
+function burst(x, y, col, n = 26, sp = 260) { for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = Math.random() * sp; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, life: 0.6 + Math.random() * 0.5, col, s: 2 + Math.random() * 4 }); } }
+function drawParts(dt) {
+  cx.clearRect(0, 0, 1280, 720);
+  parts = parts.filter((p) => (p.life -= dt) > 0);
+  for (const p of parts) { p.vy += 600 * dt; p.x += p.vx * dt; p.y += p.vy * dt; cx.globalAlpha = Math.min(1, p.life * 2); cx.fillStyle = p.col; cx.fillRect(p.x, p.y, p.s, p.s); }
+  cx.globalAlpha = 1;
+}
+function popText(x, y, txt, col = "#f59e0b") {
+  const t = el("text", { x, y, fill: col, "font-size": 28, "font-weight": 900, "text-anchor": "middle", "paint-order": "stroke", stroke: "#0b1020", "stroke-width": 6, "font-family": "Segoe UI, sans-serif" }, $("#pop"));
+  t.textContent = txt; let a = 0;
+  const step = () => { a += 0.016; t.setAttribute("y", y - a * 60); t.setAttribute("opacity", Math.max(0, 1 - a)); if (a < 1) requestAnimationFrame(step); else t.remove(); };
+  requestAnimationFrame(step);
+}
+
+/* ---------- maths: parse & format ---------- */
+function lin(e) {
+  if (!e) return null;
+  const out = { x: 0, y: 0, k: 0 };
+  const terms = e.replace(/-/g, "+-").split("+").filter((t) => t !== "");
+  if (!terms.length) return null;
+  for (const t of terms) {
+    let m;
+    if ((m = t.match(/^(-?)([xy])\/(\d+(?:\.\d+)?)$/))) { out[m[2]] += (m[1] ? -1 : 1) / +m[3]; continue; }
+    m = t.match(/^(-?)(\d*\.?\d*)(?:\/(\d+(?:\.\d+)?))?([xy]?)$/);
+    if (!m) return null;
+    const [, sg, num, den, v] = m;
+    if (num === "" && !v) return null;
+    if (num === "." ) return null;
+    let c = num === "" ? 1 : +num; if (den) { if (num === "") return null; c /= +den; }
+    if (isNaN(c)) return null;
+    if (sg) c = -c;
+    if (v) out[v] += c; else out.k += c;
+  }
+  return out;
+}
+function parseEq(s) {
+  s = s.toLowerCase().replace(/[−–—]/g, "-").replace(/½/g, "1/2").replace(/×|\*/g, "").replace(/\s+/g, "");
+  if ((s.match(/=/g) || []).length !== 1) return null;
+  const [L, Rr] = s.split("="), l = lin(L), r = lin(Rr);
+  if (!l || !r) return null;
+  const A = l.x - r.x, B = l.y - r.y, C = r.k - l.k;
+  if (Math.abs(A) < 1e-9 && Math.abs(B) < 1e-9) return null;
+  return { A, B, C };
+}
+const same = (p, q) => Math.abs(p.A * q.B - q.A * p.B) < 1e-9 && Math.abs(p.A * q.C - q.A * p.C) < 1e-9 && Math.abs(p.B * q.C - q.B * p.C) < 1e-9;
+const num = (v) => { const a = Math.abs(v), s = v < 0 ? M : ""; if (Math.abs(a - 0.5) < 1e-9) return s + "½"; return s + (Math.round(a * 100) / 100); };
+function fmt(m, c) {
+  let s = "<i>y</i> = ";
+  if (m === 0) return s + num(c);
+  const a = Math.abs(m);
+  s += (m < 0 ? M : "") + (a === 1 ? "" : a === 0.5 ? "½" : a) + "<i>x</i>";
+  if (c) s += (c < 0 ? " " + M + " " : " + ") + Math.abs(c);
+  return s;
+}
+function describeWrong(got, want) {
+  const vert = (q) => Math.abs(q.B) < 1e-9, hor = (q) => Math.abs(q.A) < 1e-9;
+  if (vert(want)) { if (hor(got)) return "That's a horizontal line. This beam is vertical."; if (vert(got)) return "Right direction, wrong position. Check which x-coordinate every point on it has."; return "Your line slopes, but this beam is vertical."; }
+  if (hor(want)) { if (vert(got)) return "That's a vertical line. This beam is horizontal."; if (hor(got)) return "Right direction, wrong height. Check which y-coordinate every point on it has."; return "Your line slopes, but this beam is flat."; }
+  if (vert(got) || hor(got)) return "Your line is " + (vert(got) ? "vertical" : "flat") + ", but this beam slopes.";
+  const mg = -got.A / got.B, mw = -want.A / want.B;
+  if (Math.sign(mg) !== Math.sign(mw)) return "Your line slopes the wrong way.";
+  if (Math.abs(mg - mw) > 1e-9) return "Check the steepness: rise ÷ run between the two dots.";
+  return "Right gradient. Check where the line crosses the y-axis.";
+}
+
+/* ---------- game state ---------- */
+// One continuous world. Each "screen" has its own origin O (in world units); the fixed grid always shows the
+// current screen's axes. The camera glides from one screen to the next while the robot keeps running.
+const SPEED = [0, 1.5, 1.8, 2.2, 2.5], SPRINT = 3.2, PER_STAGE = 6, STARTX = -7.5, CAM_T = 0.75;
+let roundLen = 180, S = null, scr = null, last = 0, cam = 0, camA = null, groups = [];
+const stageNow = () => Math.min(4, 1 + Math.floor((S.correct + S.base) / PER_STAGE));
+const mult = () => (S.streak >= 10 ? 4 : S.streak >= 6 ? 3 : S.streak >= 3 ? 2 : 1);
+const robSX = () => SX(R.x + (scr ? scr.O : 0) - cam), robSY = () => SY(R.y);
+
+function building(g, x1, x2, top, v) {
+  const X1 = SX(Math.max(x1, -13)), X2 = SX(Math.min(x2, 13)), Y = SY(top);
+  if (X2 - X1 < 2) return;
+  el("rect", { x: X1, y: Y, width: X2 - X1, height: 720 - Y, fill: v ? "url(#win2)" : "url(#win)" }, g);
+  el("rect", { x: X1, y: Y, width: X2 - X1, height: 720 - Y, fill: "none", stroke: "#0a0f1f", "stroke-width": 3 }, g);
+  el("rect", { x: X1 - 3, y: Y - 2, width: X2 - X1 + 6, height: 9, fill: "#3a4566" }, g);
+  el("line", { x1: X1 - 3, y1: Y - 2, x2: X2 + 3, y2: Y - 2, stroke: "#7c8bb8", "stroke-width": 2 }, g);
+  const w = X2 - X1;
+  if (w > 260) { const px = X1 + w * (0.45 + Math.random() * 0.3); el("rect", { x: px, y: Y - 22, width: 34, height: 20, fill: "#2b3352", stroke: "#4b5680" }, g); el("rect", { x: px + 6, y: Y - 18, width: 10, height: 10, fill: "#1b2238" }, g); }
+  if (w > 380 && Math.random() < 0.6) { const px = X1 + w * (0.55 + Math.random() * 0.3); el("line", { x1: px, y1: Y - 2, x2: px, y2: Y - 46, stroke: "#55608a", "stroke-width": 3 }, g); el("circle", { cx: px, cy: Y - 48, r: 3, fill: "#f43f5e", filter: "url(#glow)" }, g); }
+}
+
+/* generators: every screen starts on a roof at height y0 (where the robot landed last time) */
+const GEN = {
+  floor(y0) {
+    if (y0 === 0) return null;
+    const d = ri(2, 5), a = ri(-4, Math.min(1, 7 - d)), b = a + d;
+    return { blds: [[-13, a, y0], [b, 13, y0]], blue: [a, y0, b, y0], line: { A: 0, B: 1, C: y0 }, edge: [a - 0.35, y0],
+      path: [[a - 0.35, y0, "run"], [b + 0.6, y0, "run"]], land: [b + 0.6, y0], wrong: "fall",
+      hintTxt: "Is the beam horizontal or vertical? Every point on it shares one coordinate." };
+  },
+  up(y0) {
+    if (y0 > 3) return null;
+    const a = pick([-4, -3, -2, -1, 1, 2, 3]), k2 = Math.min(5, y0 + ri(2, 4));
+    if (k2 - y0 < 2) return null;
+    return { blds: [[-13, a, y0], [a, 13, k2]], blue: [a, y0, a, k2], line: { A: 1, B: 0, C: a }, edge: [a - 0.4, y0],
+      path: [[a - 0.4, y0, "run"], [a - 0.4, k2 + 0.05, "climb"], [a + 0.6, k2, "run"]], land: [a + 0.6, k2], wrong: "hit",
+      hintTxt: "Is the ladder horizontal or vertical? Every point on it shares one coordinate." };
+  },
+  down(y0) {
+    if (y0 < 0) return null;
+    const a = pick([-3, -2, -1, 1, 2, 3, 4]), k2 = Math.max(-2, y0 - ri(2, 4));
+    if (y0 - k2 < 2) return null;
+    return { blds: [[-13, a, y0], [a, 13, k2]], blue: [a, y0, a, k2], line: { A: 1, B: 0, C: a }, edge: [a - 0.35, y0],
+      path: [[a - 0.35, y0, "run"], [a + 0.05, y0, "run"], [a + 0.05, k2, "climb"], [a + 0.7, k2, "run"]], land: [a + 0.7, k2], wrong: "hit",
+      hintTxt: "Is the ladder horizontal or vertical? Every point on it shares one coordinate." };
+  },
+  ramp(y0, st) {
+    const ms = st === 2 ? [1, 2, 3, -1, -2, -3] : [0.5, -0.5, 1, -1, 2, -2, 3, -3];
+    for (let i = 0; i < 3000; i++) {
+      const m = pick(ms), am = Math.abs(m), d = am === 3 ? pick([1, 2]) : am === 0.5 ? pick([2, 4]) : ri(2, 4);
+      const a = ri(-4, 3), b = a + d; if (b > 7) continue;
+      const y1 = y0, y2 = y1 + m * d; if (y2 < -2 || y2 > 5 || !Number.isInteger(y2)) continue;
+      const c = y1 - m * a; if (!Number.isInteger(c) || c < -2 || c > 6) continue;
+      const crosses = a <= 0 && b >= 0;
+      if (st === 2 && !crosses) continue;
+      if (st >= 3 && crosses && Math.random() < 0.5) continue;
+      return { blds: [[-13, a, y1], [b, 13, y2]], blue: [a, y1, b, y2], line: { A: -m, B: 1, C: c }, m, c, edge: [a - 0.2, y1],
+        path: [[a - 0.2, y1, "run"], [a, y1, "run"], [b, y2, "run"], [b + 0.5, y2, "run"]], land: [b + 0.5, y2], wrong: "fall",
+        hintTxt: "Gradient = rise ÷ run between the two dots (going right). Then follow the line to the y-axis." };
+    }
+    return null;
+  },
+  fork(y0) {
+    if (y0 > 2 || y0 < -1) return null;
+    const k1 = y0, a = ri(-3, -1), kH = k1 + 3, landX = a + 5.2;
+    const pool = [0, 0.5, -0.5, 1, -1, 2, -2, 3, -3, 4, -4];
+    let m1, m2;
+    do { m1 = pick(pool); m2 = pick(pool); } while (Math.abs(m1) === Math.abs(m2));
+    if (Math.random() < 0.6) { if (Math.abs(m1) > Math.abs(m2)) m1 = -Math.abs(m1); else m2 = -Math.abs(m2); } // trap: the steeper ramp has the negative gradient
+    const opts = [m1, m2].map((m) => ({ m, c: m === 0 ? ri(1, 6) : ri(-5, 5) }));
+    return { blds: [[-13, a, k1], [a + 4.6, 13, kH]], opts, ans: Math.abs(m1) > Math.abs(m2) ? 0 : 1, edge: [a - 1.8, k1], a, k1, kH, landX,
+      land: [landX + 0.6, kH], wrong: "short", hintTxt: "Steepness is the size of the gradient. Ignore the sign." };
+  },
+};
+function makeScreen(y0) {
+  const st = stageNow(), n = S.screenN;
+  let want;
+  if (st === 1) want = n === 0 ? "floor" : pick(["floor", "up", "down"].filter((t) => t !== S.lastType || Math.random() < 0.25));
+  else if (st === 2) want = Math.random() < 0.7 ? "ramp" : pick(["floor", "up", "down"]);
+  else if (st === 3) want = Math.random() < 0.75 ? "ramp" : pick(["floor", "up", "down"]);
+  else want = S.sinceFork >= 2 ? "fork" : Math.random() < 0.75 ? "ramp" : pick(["floor", "up", "down"]);
+  const order = [want, ...(st === 1 ? ["up", "down", "floor"] : ["ramp", "up", "down", "floor"])];
+  let s = null, type;
+  for (type of order) { s = GEN[type](y0, st); if (s) break; }
+  s.type = type; s.miss = 0; s.hint = false;
+  S.lastType = type; S.sinceFork = type === "fork" ? 0 : S.sinceFork + 1;
+  return s;
+}
+
+function drawScreen(s, first) {
+  s.gb = el("g", {}, $("#bld")); s.gp = el("g", {}, $("#pcs"));
+  groups.push(s);
+  s.blds.forEach(([x1, x2, top], i) => building(s.gb, i === 0 && !first ? STARTX - 0.75 : x1, x2, top, (S.screenN + i) % 2));
+  if (s.blue) {
+    const [x1, y1, x2, y2] = s.blue;
+    const g = el("g", { class: "blue", filter: "url(#glow)" }, s.gp);
+    el("line", { x1: SX(x1), y1: SY(y1), x2: SX(x2), y2: SY(y2), stroke: "#38bdf8", "stroke-width": 6, "stroke-dasharray": "14 10", "stroke-linecap": "round" }, g).innerHTML = '<animate attributeName="stroke-dashoffset" from="0" to="-48" dur="1s" repeatCount="indefinite"/>';
+    for (const [x, y] of [[x1, y1], [x2, y2]]) el("circle", { cx: SX(x), cy: SY(y), r: 8, fill: "#38bdf8", stroke: "#fff", "stroke-width": 2.5 }, g);
+  }
+  placeGroups();
+}
+function placeGroups() {
+  for (const G of groups) { const t = `translate(${(G.O - cam) * U} 0)`; G.gb.setAttribute("transform", t); G.gp.setAttribute("transform", t); }
+  $("#skyline").setAttribute("transform", `translate(${-((cam * U * 0.12) % 1300)} 0)`);
+}
+function showControls() {
+  gridG.style.transition = "opacity .4s"; gridG.style.opacity = scr.type === "fork" ? 0.25 : 1;
+  const isFork = scr.type === "fork";
+  $("#panel").style.display = isFork ? "none" : "";
+  $("#fork").style.display = isFork ? "block" : "none";
+  if (isFork) {
+    $$("#fork .card").forEach((b, i) => { b.disabled = false; b.innerHTML = `<b>Ramp ${"AB"[i]}</b>` + fmt(scr.opts[i].m, scr.opts[i].c); });
+    $("#ffb").textContent = ""; $("#fhintBtn").classList.remove("pulse");
+  } else {
+    const inp = $("#ans"); inp.value = ""; inp.disabled = false; inp.focus();
+    $("#hintBtn").classList.remove("pulse"); $("#skipBtn").style.display = "none";
+  }
+}
+function setFb(t, cls) { const f = $("#fb"); f.textContent = t; f.className = "fb " + (cls || ""); }
+
+function buildPiece(s) {
+  const g = el("g", {}, s.gp), [x1, y1, x2, y2] = s.blue;
+  s.gp.querySelector(".blue")?.remove();
+  const vert = x1 === x2, T0 = performance.now(), D = 260;
+  const step = () => {
+    const k = Math.min(1, (performance.now() - T0) / D), ex = x1 + (x2 - x1) * k, ey = y1 + (y2 - y1) * k;
+    g.innerHTML = "";
+    if (vert) {
+      const lo = Math.min(y1, y2), hi = Math.max(y1, y2), top = y2 > y1 ? lo + (hi - lo) * k : hi, bot = y2 > y1 ? lo : hi - (hi - lo) * k;
+      for (const dx of [-0.2, 0.2]) el("line", { x1: SX(x1 + dx), y1: SY(bot), x2: SX(x1 + dx), y2: SY(top), stroke: "#f59e0b", "stroke-width": 6, "stroke-linecap": "round" }, g);
+      for (let y = Math.ceil(bot * 3) / 3; y <= top; y += 1 / 3) el("line", { x1: SX(x1 - 0.2), y1: SY(y), x2: SX(x1 + 0.2), y2: SY(y), stroke: "#fbbf24", "stroke-width": 4 }, g);
+    } else {
+      el("line", { x1: SX(x1), y1: SY(y1), x2: SX(ex), y2: SY(ey), stroke: "#b45309", "stroke-width": 16, "stroke-linecap": "round" }, g);
+      el("line", { x1: SX(x1), y1: SY(y1), x2: SX(ex), y2: SY(ey), stroke: "#f59e0b", "stroke-width": 11, "stroke-linecap": "round" }, g);
+      el("line", { x1: SX(x1), y1: SY(y1), x2: SX(ex), y2: SY(ey), stroke: "#7c2d12", "stroke-width": 3, "stroke-dasharray": "4 12" }, g);
+    }
+    if (k < 1) requestAnimationFrame(step);
+  };
+  step();
+  burst(SX((x1 + x2) / 2 + s.O - cam), SY((y1 + y2) / 2), "#fbbf24", 34);
+}
+function drawWrongLine(q) {
+  const g = el("g", { filter: "url(#glow)" }, scr.gp), off = scr.O - cam;
+  let p1, p2;
+  if (Math.abs(q.B) < 1e-9) { const x = q.C / q.A; p1 = [x, -4]; p2 = [x, 7]; }
+  else { const f = (x) => (q.C - q.A * x) / q.B; p1 = [-13, f(-13)]; p2 = [13, f(13)]; }
+  el("line", { x1: SX(p1[0]), y1: SY(p1[1]), x2: SX(p2[0]), y2: SY(p2[1]), stroke: "#f43f5e", "stroke-width": 4, "stroke-dasharray": "10 8", opacity: 0.9 }, g);
+  const [x1, y1, x2, y2] = scr.blue;
+  let a, b;
+  if (Math.abs(q.B) < 1e-9) { const x = q.C / q.A; a = [x, Math.min(y1, y2)]; b = [x, Math.max(y1, y2)]; }
+  else if (x1 === x2) { const f = (x) => (q.C - q.A * x) / q.B; a = [x1 - 1, f(x1 - 1)]; b = [x1 + 1, f(x1 + 1)]; }
+  else { const f = (x) => (q.C - q.A * x) / q.B; a = [x1, f(x1)]; b = [x2, f(x2)]; }
+  const beam = el("line", { x1: SX(a[0]), y1: SY(a[1]), x2: SX(b[0]), y2: SY(b[1]), stroke: "#f43f5e", "stroke-width": 12, "stroke-linecap": "round" }, g);
+  setTimeout(() => { beam.remove(); burst(SX((a[0] + b[0]) / 2 + off), SY((a[1] + b[1]) / 2), "#f43f5e", 40, 300); }, 600);
+  setTimeout(() => { g.style.transition = "opacity .5s"; g.style.opacity = 0; }, 1700);
+  setTimeout(() => g.remove(), 2300);
+}
+
+/* after a right answer: flash the whole line of the equation across the grid, with its equation */
+function eqLabel(q) {
+  if (Math.abs(q.B) < 1e-9) return "<i>x</i> = " + num(q.C / q.A);
+  const m = -q.A / q.B, c = q.C / q.B;
+  return fmt(Math.round(m * 1000) / 1000, Math.round(c * 1000) / 1000);
+}
+function flashLine(q) {
+  const g = el("g", { class: "flash", filter: "url(#glow)" }, scr.gp);
+  const X0 = -11.4, X1 = 11.4, Y0 = -3.5, Y1 = 6.2;
+  let p1, p2, lab;
+  if (Math.abs(q.B) < 1e-9) { const x = q.C / q.A; p1 = [x, Y0]; p2 = [x, Y1]; lab = [x + 0.25, 5.3, "start"]; }
+  else {
+    const m = -q.A / q.B, c = q.C / q.B, f = (x) => m * x + c, inv = (y) => (y - c) / m;
+    let xa = X0, xb = X1;
+    if (Math.abs(m) > 1e-9) { const r1 = inv(Y0), r2 = inv(Y1); xa = Math.max(X0, Math.min(r1, r2)); xb = Math.min(X1, Math.max(r1, r2)); }
+    p1 = [xa, f(xa)]; p2 = [xb, f(xb)];
+    const lx = xa + (xb - xa) * 0.82; lab = [lx + 0.3, Math.max(-2.6, Math.min(5.6, f(lx) + 0.45)), "start"];
+    if (SX(lab[0]) > 1110) lab = [lx - 0.3, lab[1], "end"];
+  }
+  const ln = el("line", { x1: SX(p1[0]), y1: SY(p1[1]), x2: SX(p1[0]), y2: SY(p1[1]), stroke: "#34d399", "stroke-width": 5, "stroke-linecap": "round", opacity: 0.95 }, g);
+  const t = el("text", { x: SX(lab[0]), y: SY(lab[1]), "text-anchor": lab[2], fill: "#d1fae5", "font-size": 30, "font-family": "Cambria, Times New Roman, serif", "paint-order": "stroke", stroke: "#052e1f", "stroke-width": 7, opacity: 0 }, g);
+  t.innerHTML = eqLabel(q).replace(/<i>/g, '<tspan font-style="italic">').replace(/<\/i>/g, "</tspan>");
+  const T0 = performance.now();
+  const grow = () => { const k = Math.min(1, (performance.now() - T0) / 300), e = 1 - (1 - k) ** 3;
+    ln.setAttribute("x2", SX(p1[0] + (p2[0] - p1[0]) * e)); ln.setAttribute("y2", SY(p1[1] + (p2[1] - p1[1]) * e)); t.setAttribute("opacity", e);
+    if (k < 1) requestAnimationFrame(grow); };
+  grow();
+  setTimeout(() => { g.style.transition = "opacity .6s"; g.style.opacity = 0; }, 1700);
+  setTimeout(() => g.remove(), 2400);
+}
+
+/* path follower */
+let queue = [], qDone = null, jumpA = null;
+function go(points, done) { queue = points.map((p) => ({ x: p[0], y: p[1], mode: p[2] || "run", dur: p[3] })); qDone = done; jumpA = null; S.mode = "move"; }
+function stepPath(dt) {
+  if (!queue.length) { const d = qDone; qDone = null; S.mode = "idle"; d && d(); return; }
+  const w = queue[0];
+  if (w.mode === "jump" || w.mode === "fallTo") {
+    if (!jumpA) { jumpA = { x0: R.x, y0: R.y, t: 0, D: w.dur || 0.7, peak: Math.max(R.y, w.y) + (w.mode === "jump" ? 1.4 : 0.6) }; R.pose = "jump"; SFX.jump(); }
+    jumpA.t += dt; const k = Math.min(1, jumpA.t / jumpA.D);
+    R.x = jumpA.x0 + (w.x - jumpA.x0) * k;
+    R.y = jumpA.y0 + (w.y - jumpA.y0) * k + 4 * k * (1 - k) * (jumpA.peak - Math.max(jumpA.y0, w.y) + Math.abs(w.y - jumpA.y0) / 2);
+    if (k >= 1) { jumpA = null; queue.shift(); if (w.mode === "jump") SFX.land(); }
+    return;
+  }
+  if (w.mode === "wait") { w.dur -= dt; R.pose = "idle"; if (w.dur <= 0) queue.shift(); return; }
+  const base = SPEED[stageNow()] * (S.sprint ? SPRINT : 1), sp = w.mode === "climb" ? (S.sprint ? 3.4 : 1.7) : base;
+  R.pose = w.mode === "climb" ? "climb" : "run";
+  const dx = w.x - R.x, dy = w.y - R.y, d = Math.hypot(dx, dy), m = sp * dt;
+  if (d <= m) { R.x = w.x; R.y = w.y; queue.shift(); } else { R.x += (dx / d) * m; R.y += (dy / d) * m; }
+}
+
+/* ---------- flow ---------- */
+function clearWorld() { groups.forEach((G) => { G.gb.remove(); G.gp.remove(); }); groups = []; cam = 0; camA = null; }
+function startRound(fromStage = 1) {
+  S = { score: 0, streak: 0, best: 0, correct: 0, attempts: 0, base: (fromStage - 1) * PER_STAGE, screenN: 0, time: roundLen, mode: "idle", lastType: "", sinceFork: 0, ticked: 9999, paused: false, over: false };
+  ["menu", "results", "pause"].forEach((id) => $("#" + id).classList.remove("on"));
+  clearWorld(); hud();
+  scr = makeScreen(pick([1, 2])); scr.O = 0; drawScreen(scr, true);
+  R.x = STARTX; R.y = scr.edge[1]; R.rot = 0; R.visible = true;
+  setFb("Build the route before he reaches the edge for a bonus.", "");
+  approach(true);
+}
+function approach(first) {
+  S.phase = "approach"; S.sprint = false; showControls(); if (!first) setFb("", "");
+  go([[scr.edge[0], scr.edge[1], "run"]], () => { S.phase = "wait"; R.pose = "teeter"; });
+}
+// after landing: the next screen starts where he is, the camera glides over, and he never stops running
+function advance(fromX, y0) {
+  const old = scr, nxt = makeScreen(y0);
+  nxt.O = old.O + (fromX - STARTX);
+  drawScreen(nxt, false);
+  R.x = fromX + old.O - nxt.O; R.y = y0; scr = nxt;
+  camA = { c0: cam, c1: nxt.O, t: 0 };
+  groups = groups.filter((G) => { if (G.O < nxt.O - 40) { G.gb.remove(); G.gp.remove(); return false; } return true; });
+  approach();
+}
+function hud() {
+  $("#score").textContent = S.score; $("#streak").textContent = S.streak; $("#mult").textContent = mult();
+  const t = Math.max(0, Math.ceil(S.time)), tm = $("#timer"); tm.textContent = Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); tm.classList.toggle("low", t <= 10);
+}
+function award(early) {
+  S.streak++; S.best = Math.max(S.best, S.streak); S.correct++;
+  let pts = 100 * mult(); if (scr.hint) pts = Math.round(pts / 2);
+  const bonus = early && !scr.miss ? 50 : 0;
+  S.score += pts + bonus; hud();
+  popText(robSX(), robSY() - 95, "+" + pts + (mult() > 1 ? "  ×" + mult() : ""));
+  if (bonus) setTimeout(() => { popText(robSX(), robSY() - 130, "+50 before the edge!", "#34d399"); SFX.bonus(); }, 200);
+}
+const live = () => S && !S.over && !S.paused && (S.phase === "approach" || S.phase === "wait");
+function submit() {
+  if (!live() || scr.type === "fork") return;
+  const inp = $("#ans"), q = parseEq(inp.value);
+  if (!q) { inp.classList.remove("shake"); void inp.offsetWidth; inp.classList.add("shake"); setFb("Type an equation, like y = 2x + 1 or x = 3.", "bad"); return; }
+  S.attempts++;
+  const early = S.phase === "approach";
+  if (same(q, scr.line)) {
+    inp.disabled = true; S.phase = "cross"; S.sprint = true; SFX.build(); award(early); setFb("Beam built!", "good");
+    buildPiece(scr); flashLine(q);
+    const T0 = performance.now(), here = scr;
+    go(scr.path, () => { const wait = Math.max(0, 1100 - (performance.now() - T0)); R.pose = "run";
+      const next = () => { if (S.over || scr !== here) return; S.screenN++; advance(here.land[0], here.land[1]); };
+      if (wait) { S.phase = "hold"; R.pose = "cheer"; setTimeout(next, wait); } else next(); });
+  } else {
+    scr.miss++; S.streak = 0; hud(); SFX.wrong(); S.phase = "wrong"; inp.disabled = true;
+    setFb(describeWrong(q, scr.line), "bad");
+    drawWrongLine(q);
+    if (scr.miss >= 2) $("#hintBtn").classList.add("pulse");
+    if (scr.miss >= 3) $("#skipBtn").style.display = "inline";
+    S.sprint = true;
+    go([[scr.edge[0], scr.edge[1], "run"], [scr.edge[0], scr.edge[1], "wait", 0.3]], () => failAnim(scr.wrong));
+  }
+}
+function failAnim(kind) {
+  const back = () => { R.rot = 0; R.x = scr.edge[0]; R.y = scr.edge[1]; R.pose = "teeter"; R.visible = true; R.blink = 0.7; S.phase = "wait"; S.sprint = false; const inp = $("#ans"); inp.disabled = false; inp.select(); inp.focus(); $$("#fork .card").forEach((b) => (b.disabled = false)); };
+  if (kind === "hit") {
+    R.pose = "hit"; S.mode = "anim"; let t = 0; const x0 = R.x;
+    S.anim = (dt) => { t += dt; R.x = x0 - Math.sin(Math.min(1, t / 0.2) * Math.PI / 2) * 0.5; R.blink = 0.3; if (t > 0.6) { S.anim = null; S.mode = "idle"; back(); } };
+    burst(robSX() + 22, robSY() - 45, "#f43f5e", 18, 160);
+  } else {
+    R.pose = "fall"; S.mode = "anim"; let vy = 2.5, t = 0; SFX.fall();
+    S.anim = (dt) => { t += dt; vy -= 26 * dt; R.y += vy * dt; R.x += 1.1 * dt; R.rot += 240 * dt; if (R.y < -7 || t > 1.0) { S.anim = null; S.mode = "idle"; R.visible = false; setTimeout(back, 120); } };
+  }
+}
+
+/* fork */
+$$("#fork .card").forEach((b) => b.addEventListener("click", () => {
+  if (!live() || scr.type !== "fork") return;
+  const k = +b.dataset.k, ok = k === scr.ans, m = Math.abs(scr.opts[k].m), early = S.phase === "approach";
+  $$("#fork .card").forEach((c) => (c.disabled = true)); S.attempts++;
+  const a = scr.a, k1 = scr.k1, h = Math.min(0.42 * m, 1.7) + 0.15;
+  const g = el("g", {}, scr.gp);
+  el("polygon", { points: `${SX(a - 1.6)},${SY(k1)} ${SX(a)},${SY(k1 + h)} ${SX(a)},${SY(k1)}`, fill: ok ? "#f59e0b" : "#f43f5e", stroke: "#7c2d12", "stroke-width": 3 }, g);
+  burst(SX(a - 0.8 + scr.O - cam), SY(k1 + h / 2), ok ? "#fbbf24" : "#f43f5e", 24);
+  S.sprint = true;
+  if (ok) {
+    SFX.build(); award(early); $("#ffb").textContent = "Steeper ramp, bigger launch!"; S.phase = "cross";
+    go([[scr.edge[0], k1, "run"], [a, k1 + h, "run"], [scr.landX, scr.kH, "jump", 0.75], [scr.land[0], scr.kH, "run"]], () => { S.screenN++; advance(scr.land[0], scr.land[1]); });
+  } else {
+    scr.miss++; S.streak = 0; hud(); SFX.wrong(); S.phase = "wrong";
+    $("#ffb").textContent = "Too shallow. He didn't get enough lift."; if (scr.miss >= 2) $("#fhintBtn").classList.add("pulse");
+    go([[scr.edge[0], k1, "run"], [a, k1 + h, "run"], [a + 1.8, k1 + h - 0.2, "fallTo", 0.45]], () => { failAnim("fall"); setTimeout(() => g.remove(), 1200); });
+  }
+}));
+
+/* buttons */
+$("#buildBtn").addEventListener("click", submit);
+$("#ans").addEventListener("keydown", (e) => { if (e.key === "Enter") submit(); });
+$("#hintBtn").addEventListener("click", () => { if (!scr || !S || S.over) return; scr.hint = true; setFb("Hint: " + scr.hintTxt, ""); $("#hintBtn").classList.remove("pulse"); $("#ans").focus(); });
+$("#fhintBtn").addEventListener("click", () => { if (!scr || !S || S.over) return; scr.hint = true; $("#ffb").textContent = "Hint: " + scr.hintTxt; $("#fhintBtn").classList.remove("pulse"); });
+$("#skipBtn").addEventListener("click", () => { if (!live()) return; queue = []; qDone = null; S.mode = "idle"; scr.gp.innerHTML = ""; S.screenN++; advance(R.x, R.y); setFb("Skipped. No points for that one.", ""); });
+$$("#lenOpts .opt").forEach((b) => b.addEventListener("click", () => { $$("#lenOpts .opt").forEach((x) => x.classList.remove("sel")); b.classList.add("sel"); roundLen = +b.dataset.len; }));
+$("#startBtn").addEventListener("click", () => { tone(660, 0.06); startRound(1); });
+$("#pauseBtn").addEventListener("click", () => { if (!S || S.over) return; S.paused = true; $("#pause").classList.add("on"); });
+$("#resumeBtn").addEventListener("click", () => { S.paused = false; $("#pause").classList.remove("on"); last = performance.now(); if (scr.type !== "fork") $("#ans").focus(); });
+$("#quitBtn").addEventListener("click", () => { S.over = true; $("#pause").classList.remove("on"); $("#menu").classList.add("on"); });
+$("#againBtn").addEventListener("click", () => startRound(1));
+$("#menuBtn").addEventListener("click", () => { $("#results").classList.remove("on"); $("#menu").classList.add("on"); });
+$$(".preview button").forEach((b) => b.addEventListener("click", () => startRound(+b.dataset.st)));
+
+function endRound() {
+  S.over = true; S.phase = "over";
+  $("#rScore").textContent = S.score; $("#rCorrect").textContent = S.correct;
+  $("#rAcc").textContent = S.attempts ? Math.round((100 * S.correct) / S.attempts) + "%" : "–"; $("#rStreak").textContent = S.best;
+  let pb = 0; try { pb = +(localStorage.getItem("rr-best") || 0); } catch (e) {}
+  if (S.score > pb) { try { localStorage.setItem("rr-best", S.score); } catch (e) {} $("#rPB").textContent = "New personal best!"; }
+  else $("#rPB").textContent = "Personal best: " + pb;
+  $("#results").classList.add("on"); tone(523, 0.15, "triangle", 0.1); tone(784, 0.3, "triangle", 0.1, 0, 0.15);
+}
+
+/* main loop */
+function loop(now) {
+  const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
+  if (S && !S.over && !S.paused) {
+    S.time -= dt; hud();
+    if (S.time <= 10 && Math.ceil(S.time) < S.ticked) { S.ticked = Math.ceil(S.time); SFX.tick(); }
+    if (camA) { camA.t += dt; const k = Math.min(1, camA.t / CAM_T), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; cam = camA.c0 + (camA.c1 - camA.c0) * e; if (k >= 1) camA = null; placeGroups(); }
+    if (S.time <= 0) endRound();
+    else if (S.mode === "anim" && S.anim) S.anim(dt);
+    else if (S.mode === "move") stepPath(dt);
+  }
+  if (!S || !S.paused) drawRobot(dt);
+  drawParts(dt);
+  requestAnimationFrame(loop);
+}
+
+/* idle attract screen behind the menu */
+S = { score: 0, streak: 0, best: 0, correct: 0, attempts: 0, base: 0, screenN: 0, time: 180, mode: "idle", over: true, sinceFork: 0 };
+scr = makeScreen(2); scr.O = 0; drawScreen(scr, true); R.x = scr.edge[0] - 2; R.y = scr.edge[1]; R.pose = "idle";
+fit(); syncOpts(); hud(); requestAnimationFrame(loop);
+
+window.__rr = { get S() { return S; }, get scr() { return scr; }, parseEq, same, R };
+})();
+</script>
+</body>
+</html>

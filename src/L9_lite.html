@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parallel and Perpendicular Lines Lesson</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Patrick+Hand&family=STIX+Two+Text:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<style>
+:root {
+  /* Year 8 maths: indigo ink, coral and teal accents, colour-coded slide types. One light theme for projectors. */
+  --ink: #23264A; --ink2: #4A4F75; --paper: #FFFFFF; --page: #F4F6FB; --soft: #EDF0F8; --line: #D6DCEA;
+  --coral: #F0603A; --teal: #12A188; --blue: #3A6FE0; --amber: #E39A1C; --purple: #8A6FD1; --pink: #E5487F;
+  --green: #2E9E5B; --yellow: #F2C230; --red: #D64545;
+  --display: "Nunito", system-ui, sans-serif; --body: "Nunito", system-ui, sans-serif; --hand: "Patrick Hand", "Comic Sans MS", cursive;
+  /* names used by the explorer grid */
+  --grid: #E1E6F0; --axis: #4A4F75; --muted: #5B6785; --a: #F0603A; --b: #3A6FE0; --good: #12A188; --warn: #E39A1C;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--page); color: var(--ink); font: 400 18px/1.45 var(--body); }
+button { font: 700 15px var(--body); border-radius: 10px; border: 2px solid var(--line); background: #fff; color: var(--ink); padding: 8px 14px; cursor: pointer; }
+button:hover { border-color: var(--ink2); }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+.m { font-family: "STIX Two Text", serif; font-style: normal; }
+.katex { font-size: 1.05em; }
+
+/* top bar */
+.topbar { position: fixed; inset: 0 0 auto 0; height: 54px; display: flex; align-items: center; gap: 12px; padding: 0 16px; background: var(--ink); color: #fff; z-index: 10; }
+.topbar h1 { font: 800 18px var(--display); margin: 0; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.modes { display: flex; background: rgba(255,255,255,.12); border-radius: 12px; padding: 3px; }
+.modes button { background: transparent; border: 0; color: #fff; padding: 6px 12px; }
+.modes button[aria-pressed=true] { background: #fff; color: var(--ink); }
+.topbar .nav { display: flex; gap: 6px; align-items: center; }
+.topbar .nav button { background: transparent; color: #fff; border-color: rgba(255,255,255,.4); padding: 5px 11px; }
+.counter { font-variant-numeric: tabular-nums; font-size: 14px; opacity: .85; min-width: 60px; text-align: center; }
+.hidden { display: none !important; }
+
+/* teacher stage: fixed 1280x720 canvas, scaled to fit */
+#teacher { position: fixed; inset: 54px 0 0 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+#stage { width: 1280px; height: 720px; position: relative; transform-origin: center center; flex-shrink: 0; }
+.slide { position: absolute; inset: 0; background: #fff; border-radius: 18px; box-shadow: 0 6px 24px rgba(35,38,74,.12); padding: 36px 48px 30px; display: none; flex-direction: column; overflow: hidden; }
+.slide.active { display: flex; }
+.slide.dark { background: var(--ink); color: #fff; }
+.shead { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+.chip { font: 800 13px var(--display); letter-spacing: .06em; text-transform: uppercase; color: #fff; border-radius: 999px; padding: 6px 12px; }
+.shead h2 { font: 800 34px/1.15 var(--display); margin: 0; flex: 1; text-wrap: balance; }
+.timer { font: 800 18px var(--display); background: var(--ink); color: #fff; border-radius: 999px; padding: 8px 18px; cursor: pointer; border: 0; font-variant-numeric: tabular-nums; }
+.timer.done { background: var(--red); }
+.sbody { flex: 1; min-height: 0; display: flex; gap: 28px; }
+.col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.card { background: var(--soft); border-radius: 16px; padding: 16px 20px; }
+.big { font-size: 26px; line-height: 1.4; }
+.mid { font-size: 22px; line-height: 1.4; }
+.small { font-size: 17px; }
+.muted { color: var(--ink2); }
+.step { visibility: hidden; opacity: 0; transition: opacity .35s; }
+.step.shown { visibility: visible; opacity: 1; }
+.rv { visibility: hidden; opacity: 0; transition: opacity .35s; }
+.slide.revealed .rv { visibility: visible; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .step, .rv { transition: none; } }
+.ans { background: var(--teal); color: #fff; border-radius: 12px; padding: 8px 14px; font-weight: 700; }
+.badge { display: inline-flex; width: 34px; height: 34px; border-radius: 50%; align-items: center; justify-content: center; color: #fff; font: 800 16px var(--display); flex-shrink: 0; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.opt { display: flex; align-items: center; gap: 14px; background: var(--soft); border-radius: 14px; padding: 14px 18px; font-size: 24px; }
+.opt.right.shown-ans { background: var(--teal); color: #fff; }
+.opt .why { display: none; font-size: 15px; opacity: .85; }
+.slide.revealed .opt .why { display: block; }
+.keyidea { background: var(--ink); color: #fff; border-radius: 14px; padding: 14px 18px; font-size: 20px; }
+.keyidea b { color: var(--amber); }
+.work { background: #fff; border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 16px; box-shadow: 0 2px 6px rgba(35,38,74,.08); }
+.work .who { font-size: 14px; font-style: italic; color: var(--ink2); }
+.wline { display: flex; align-items: center; gap: 12px; font: 400 25px/1.3 var(--hand); color: #1F3A93; padding: 4px 8px; border-radius: 8px; }
+.wline .n { font: 400 14px var(--body); color: var(--ink2); width: 16px; }
+.wline .mk { margin-left: auto; font: 800 20px var(--body); }
+.wline.bad { background: #FDE4DE; outline: 2px solid var(--coral); }
+.tiers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; flex: 1; min-height: 0; }
+.tier { background: var(--soft); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+.tier h3 { margin: 0; padding: 9px 16px; font: 800 17px var(--display); color: #fff; }
+.tier.yellow h3 { color: var(--ink); }
+.tier ol { margin: 0; padding: 12px 16px 12px 40px; font-size: 17px; display: flex; flex-direction: column; gap: 10px; }
+.tier .a { display: block; font-weight: 800; color: var(--teal); }
+.svgwrap svg { display: block; width: 100%; height: auto; }
+.howrow { display: grid; grid-template-columns: 1.6fr 1fr; gap: 14px; }
+.howrow > div { border-radius: 12px; padding: 12px 16px; font-size: 21px; display: flex; align-items: center; }
+.howrow .s { background: var(--soft); }
+.howrow .e { border: 2px solid var(--teal); background: #fff; justify-content: center; text-align: center; }
+.title-slide h2 { font: 800 56px/1.1 var(--display); margin: 0 0 14px; }
+.kw { background: var(--soft); border-radius: 14px; padding: 12px 16px; }
+.kw b { font: 800 20px var(--display); color: var(--coral); display: block; }
+.kw .eg { color: var(--ink2); }
+.kw .eg em { font-style: normal; font-weight: 800; color: var(--teal); }
+
+/* student mode */
+#student { padding: 70px 16px 40px; max-width: 980px; margin: 0 auto; }
+#student h2 { font: 800 26px var(--display); margin: 30px 0 10px; }
+#student .intro { color: var(--ink2); margin: 0 0 12px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; position: sticky; top: 62px; background: var(--page); padding: 8px 0; z-index: 5; }
+.tabs button[aria-pressed=true] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.q { background: #fff; border-radius: 14px; padding: 14px 16px; margin: 10px 0; box-shadow: 0 1px 4px rgba(35,38,74,.08); }
+.q .qt { font-size: 18px; margin-bottom: 8px; }
+.q .qn { font: 800 15px var(--display); border-radius: 8px; padding: 2px 8px; margin-right: 8px; color: #fff; }
+.part { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0; }
+.part label { font-size: 15px; color: var(--ink2); min-width: 110px; }
+.part input[type=text] { font: 400 18px "STIX Two Text", serif; padding: 7px 10px; border: 2px solid var(--line); border-radius: 10px; min-width: 0; flex: 1; max-width: 340px; }
+.part button.sel { background: var(--ink); color: #fff; border-color: var(--ink); }
+.part .ok { color: var(--teal); font-weight: 800; }
+.part .no { color: var(--coral); font-weight: 800; }
+.qactions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; align-items: center; }
+.model { margin-top: 8px; background: var(--soft); border-radius: 10px; padding: 8px 12px; }
+textarea { width: 100%; min-height: 70px; font: 400 17px var(--body); border: 2px solid var(--line); border-radius: 10px; padding: 8px; }
+.tierpick { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
+.tierpick button.g { border-color: var(--green); } .tierpick button.y { border-color: var(--yellow); } .tierpick button.r { border-color: var(--red); }
+.handin label { display:block; font-weight:700; margin:10px 0 4px; }
+.handin input[type=text] { width:min(360px,100%); padding:9px 12px; border:1.5px solid var(--line); border-radius:10px; font:inherit; background:#fff; }
+.htable { width:100%; border-collapse:collapse; background:#fff; border-radius:12px; overflow:hidden; margin-top:12px; font-size:15px; }
+.htable th, .htable td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+.htable th { background:var(--soft); }
+.htable .ok { color:var(--teal); font-weight:700; } .htable .no { color:var(--coral); font-weight:700; }
+.hbtns { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+.hbtns a.primary { text-decoration:none; display:inline-block; }
+.printhead { display:none; }
+@media print {
+  body * { visibility:hidden; }
+  #handinSheet, #handinSheet * { visibility:visible; }
+  #handinSheet { position:absolute; left:0; top:0; width:100%; }
+  .printhead { display:block; } .noprint { display:none !important; }
+}
+.summary { background: var(--ink); color: #fff; border-radius: 14px; padding: 14px 16px; margin-top: 12px; }
+.clickline { cursor: pointer; }
+.clickline:hover { background: var(--soft); }
+.explorer-host { background: #fff; border-radius: 14px; padding: 10px; }
+
+/* explorer */
+.explorer { display: flex; gap: 14px; height: 100%; }
+.explorer .stagebox { flex: 1; min-width: 0; min-height: 280px; display: flex; align-items: center; justify-content: center; }
+.explorer canvas { border-radius: 12px; box-shadow: 0 1px 6px rgba(35,38,74,.12); touch-action: none; }
+.explorer .ctl { width: 330px; flex-shrink: 0; display: flex; flex-direction: column; gap: 10px; font-size: 16px; overflow-y: auto; }
+.explorer .ctl .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.explorer .ctl input[type=text] { font: 400 18px "STIX Two Text", serif; padding: 6px 8px; border: 2px solid var(--line); border-radius: 10px; flex: 1; min-width: 0; }
+.explorer .tag { display: inline-flex; width: 28px; height: 28px; border-radius: 50%; color: #fff; font-weight: 800; align-items: center; justify-content: center; }
+.explorer .status { border-radius: 12px; padding: 10px 12px; color: #fff; font: 800 19px var(--display); }
+.explorer .status small { display: block; font: 400 15px var(--body); }
+.explorer .err { color: var(--coral); font-size: 14px; min-height: 1em; }
+.fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: .72em; line-height: 1.05; margin: 0 2px; }
+.fr > span:first-child { border-bottom: 1.5px solid currentColor; padding: 0 2px; }
+@media (max-width: 760px) { .explorer { flex-direction: column; } .explorer .ctl { width: 100%; } .tierpick button { flex: 1; } }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <h1 id="lessonTitle"></h1>
+  <div class="modes" role="group" aria-label="View">
+    <button id="mTeacher" aria-pressed="true">Teacher: present</button>
+    <button id="mStudent" aria-pressed="false">Student: work</button>
+  </div>
+  <div class="nav" id="nav">
+    <button id="prev" aria-label="Previous">◀</button><span class="counter" id="counter"></span><button id="next" aria-label="Next">▶</button>
+    <button id="fs" aria-label="Full screen">⛶</button>
+  </div>
+</div>
+<div id="teacher"><div id="stage"></div></div>
+<div id="student" class="hidden"></div>
+
+<script>const MF = (function () { const module = { exports: {} };
+// LaTeX-style maths in editable text: splits a string into runs so that maths is set in
+// STIX Two Text (a Times-like maths face, free on Google Fonts), variables are italic,
+// and fractions are built from superscript numerator, fraction slash and subscript denominator.
+const MATHFONT = "STIX Two Text";
+const VARS = new Set("xymchtdvkw");
+const OPS = "=+−×÷<>≤≥≠";
+const FRAC = { "½": "12", "⅓": "13", "⅔": "23", "¼": "14", "¾": "34", "⅕": "15", "⅖": "25", "⅗": "35", "⅘": "45", "⅙": "16", "⅚": "56", "⅛": "18" };
+const SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹", SUB = "₀₁₂₃₄₅₆₇₈₉";
+const isLetter = (c) => !!c && /[A-Za-z]/.test(c);
+const isQuote = (c) => c === "'" || c === "’";
+
+function classify(str) {
+  const cls = [];
+  for (let i = 0; i < str.length; i++) {
+    const ch = str[i], prev = str[i - 1], next = str[i + 1];
+    const alone = !isLetter(prev) && !isQuote(prev) && !isLetter(next) && !isQuote(next);
+    if (alone && VARS.has(ch)) { cls.push("V"); continue; }
+    // "mx" in y = mx + c: both letters are variables
+    if (ch === "m" && next === "x" && !isLetter(prev) && !isLetter(str[i + 2])) { cls.push("V"); continue; }
+    if (ch === "x" && prev === "m" && !isLetter(str[i - 2]) && !isLetter(next)) { cls.push("V"); continue; }
+    if (alone && /[A-Z]/.test(ch) && /^\s*=/.test(str.slice(i + 1))) { cls.push("V"); continue; }
+    if (/[0-9]/.test(ch) || OPS.includes(ch) || FRAC[ch] || SUP.includes(ch) || SUB.includes(ch) || "⁄()°,".includes(ch)) { cls.push("M"); continue; }
+    if ((ch === "." || ch === "/") && /[0-9]/.test(prev || "") && /[0-9]/.test(next || "")) { cls.push("M"); continue; }
+    if (ch === " ") { cls.push("S"); continue; }
+    cls.push("T");
+  }
+  return cls;
+}
+
+function qualifies(span) {
+  if ([...span].some((c) => OPS.includes(c) || FRAC[c] || SUP.includes(c) || SUB.includes(c))) return true;
+  if (/\([^()]*\d[^()]*,[^()]*\d[^()]*\)/.test(span)) return true;
+  return false;
+}
+
+// Split a string into [{text, math}] pieces.
+function pieces(str) {
+  const cls = classify(str);
+  const out = [];
+  let i = 0;
+  while (i < str.length) {
+    if (cls[i] === "M" || cls[i] === "V") {
+      let j = i;
+      while (j < str.length && cls[j] !== "T") j++;
+      // trim trailing spaces and sentence punctuation / unbalanced brackets
+      let end = j;
+      const trim = () => {
+        let changed = true;
+        while (changed && end > i) {
+          changed = false;
+          const c = str[end - 1], seg = str.slice(i, end);
+          const opens = (seg.match(/\(/g) || []).length, closes = (seg.match(/\)/g) || []).length;
+          if (c === " " || c === "," || c === ".") { end--; changed = true; }
+          else if (c === ")" && closes > opens) { end--; changed = true; }
+          else if (c === "(") { end--; changed = true; }
+        }
+      };
+      trim();
+      let start = i;
+      const lead = str.slice(start, end);
+      // drop an unbalanced leading "("
+      if (lead[0] === "(" && (lead.match(/\(/g) || []).length > (lead.match(/\)/g) || []).length) start++;
+      const span = str.slice(start, end);
+      const hasVar = cls.slice(start, end).includes("V");
+      if (span && (hasVar || qualifies(span) || /^−\d/.test(span))) {
+        if (start > i) out.push({ text: str.slice(i, start), math: false });
+        out.push({ text: span, math: true });
+        if (end < j) out.push({ text: str.slice(end, j), math: false });
+      } else out.push({ text: str.slice(i, j), math: false });
+      i = j;
+    } else {
+      let j = i;
+      while (j < str.length && cls[j] !== "M" && cls[j] !== "V") j++;
+      out.push({ text: str.slice(i, j), math: false });
+      i = j;
+    }
+  }
+  // merge neighbours of the same kind
+  const merged = [];
+  for (const p of out) {
+    const last = merged[merged.length - 1];
+    if (last && last.math === p.math && !p.math) last.text += p.text; else merged.push(p);
+  }
+  return merged;
+}
+
+// Turn one maths span into styled runs.
+// Keep an expression on one line: spaces inside it become non-breaking, except after a comma that
+// separates two expressions (outside brackets).
+function glue(span) {
+  let depth = 0, out = "";
+  for (let i = 0; i < span.length; i++) {
+    const ch = span[i];
+    if (ch === "(") depth++;
+    if (ch === ")") depth--;
+    out += ch === " " && !(span[i - 1] === "," && depth <= 0) ? "\u00A0" : ch;
+  }
+  return out;
+}
+
+function mathSpanRuns(span, base, boxSize) {
+  span = glue(span);
+  const fs = base.fontSize || boxSize;
+  const big = fs ? { fontSize: Math.round(fs * 1.35) } : {};
+  const cls = classify(span);
+  const runs = [];
+  const push = (text, extra) => runs.push({ text, options: Object.assign({}, base, { fontFace: MATHFONT }, extra || {}) });
+  let buf = "";
+  const flush = () => { if (buf) { push(buf); buf = ""; } };
+  for (let i = 0; i < span.length; i++) {
+    const ch = span[i];
+    if (cls[i] === "V") { flush(); push(ch, { italic: true }); continue; }
+    if (FRAC[ch]) { flush(); push(FRAC[ch][0], Object.assign({ superscript: true }, big)); push("⁄", big); push(FRAC[ch][1], Object.assign({ subscript: true }, big)); continue; }
+    if (SUP.includes(ch)) {
+      let j = i, num = "";
+      while (j < span.length && SUP.includes(span[j])) num += SUP.indexOf(span[j++]);
+      if (span[j] === "⁄") {
+        let k = j + 1, den = "";
+        while (k < span.length && SUB.includes(span[k])) den += SUB.indexOf(span[k++]);
+        flush(); push(num, Object.assign({ superscript: true }, big)); push("⁄", big); push(den, Object.assign({ subscript: true }, big));
+        i = k - 1; continue;
+      }
+      flush(); push(num, { superscript: true }); i = j - 1; continue;
+    }
+    buf += ch;
+  }
+  flush();
+  return runs;
+}
+
+// Convert a string or run array into run array with maths styled. Returns null if nothing changed.
+function mathify(text, baseOpts) {
+  const src = typeof text === "string" ? [{ text, options: {} }] : text;
+  let changed = false;
+  const out = [];
+  src.forEach((run) => {
+    const t = run.text == null ? "" : String(run.text);
+    const o = run.options || {};
+    if (o.fontFace || o.noMath || !t) { out.push(run); return; }
+    const ps = pieces(t);
+    if (!ps.some((p) => p.math)) { out.push(run); return; }
+    changed = true;
+    const sub = [];
+    ps.forEach((p) => {
+      if (p.math) sub.push(...mathSpanRuns(p.text, o, (baseOpts || {}).fontSize));
+      else sub.push({ text: p.text, options: Object.assign({}, o) });
+    });
+    // paragraph-level options: bullet on the first piece, breakLine on the last
+    sub.forEach((r, k) => {
+      if (k > 0) delete r.options.bullet;
+      if (k < sub.length - 1) delete r.options.breakLine;
+    });
+    out.push(...sub);
+  });
+  return changed ? out : null;
+}
+
+module.exports = { mathify, pieces, MATHFONT };
+
+return module.exports; })();</script>
+<script>// Shared helpers for the Year 8 linear graphs explorers: fractions, equation reading, a coordinate grid.
+const MINUS = "−";
+
+const Frac = {
+  gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; },
+  approx(x, maxDen = 12) {
+    if (!isFinite(x)) return null;
+    for (let d = 1; d <= maxDen; d++) {
+      const n = Math.round(x * d);
+      if (Math.abs(n / d - x) < 1e-9) { const g = Frac.gcd(n, d); return [n / g, d / g]; }
+    }
+    return null;
+  },
+  // Plain text: 2, −1/2, 0.37
+  text(x) {
+    if (x === null || x === undefined || !isFinite(x)) return "undefined";
+    const f = Frac.approx(x);
+    if (!f) return String(Math.round(x * 100) / 100).replace("-", MINUS);
+    const [n, d] = f, s = n < 0 ? MINUS : "";
+    return d === 1 ? s + Math.abs(n) : `${s}${Math.abs(n)}/${d}`;
+  },
+  // HTML with a stacked fraction
+  html(x, { sign = true } = {}) {
+    if (x === null || x === undefined || !isFinite(x)) return `<span class="word">undefined</span>`;
+    const f = Frac.approx(x);
+    if (!f) return (sign && x < 0 ? MINUS : "") + String(Math.round(Math.abs(x) * 100) / 100);
+    const [n, d] = f, s = sign && n < 0 ? MINUS : "";
+    return d === 1 ? s + Math.abs(n) : `${s}<span class="fr"><span>${Math.abs(n)}</span><span>${d}</span></span>`;
+  },
+};
+
+const V = (v) => `<i>${v}</i>`;
+
+// Equation of a line {A, B, C}: A x + B y = C
+function lineFromMC(m, c) { return { A: -m, B: 1, C: c }; }
+function lineVertical(k) { return { A: 1, B: 0, C: k }; }
+function lineThrough(p, q) {
+  if (Math.abs(p.x - q.x) < 1e-12) return lineVertical(p.x);
+  const m = (q.y - p.y) / (q.x - p.x);
+  return lineFromMC(m, p.y - m * p.x);
+}
+const isVertical = (L) => Math.abs(L.B) < 1e-12;
+const gradientOf = (L) => (isVertical(L) ? Infinity : -L.A / L.B);
+const interceptOf = (L) => (isVertical(L) ? null : L.C / L.B);
+const yAt = (L, x) => (L.C - L.A * x) / L.B;
+
+function eqHTML(L, ylab = "y", xlab = "x") {
+  if (isVertical(L)) return `${V(xlab)} = ${Frac.html(L.C / L.A)}`;
+  const m = gradientOf(L), c = interceptOf(L);
+  if (Math.abs(m) < 1e-12) return `${V(ylab)} = ${Frac.html(c)}`;
+  let mx;
+  if (Math.abs(m - 1) < 1e-12) mx = V(xlab);
+  else if (Math.abs(m + 1) < 1e-12) mx = MINUS + V(xlab);
+  else mx = Frac.html(m) + V(xlab);
+  const cs = Math.abs(c) < 1e-12 ? "" : (c > 0 ? ` + ${Frac.html(c)}` : ` ${MINUS} ${Frac.html(-c)}`);
+  return `${V(ylab)} = ${mx}${cs}`;
+}
+
+function eqText(L, ylab = "y", xlab = "x") {
+  if (isVertical(L)) return `${xlab} = ${Frac.text(L.C / L.A)}`;
+  const m = gradientOf(L), c = interceptOf(L);
+  if (Math.abs(m) < 1e-12) return `${ylab} = ${Frac.text(c)}`;
+  let mx;
+  if (Math.abs(m - 1) < 1e-12) mx = xlab;
+  else if (Math.abs(m + 1) < 1e-12) mx = MINUS + xlab;
+  else { const t = Frac.text(m); mx = t.includes("/") ? `${t}${xlab}` : t + xlab; }
+  const cs = Math.abs(c) < 1e-12 ? "" : (c > 0 ? ` + ${Frac.text(c)}` : ` ${MINUS} ${Frac.text(-c)}`);
+  return `${ylab} = ${mx}${cs}`;
+}
+
+// Read an equation typed by a teacher: y = 2x + 1, y = -1/2x + 3, 2x + 3y = 12, x = 4, y = 3 - x.
+function parseLine(str) {
+  const FR = { "½": "(1/2)", "⅓": "(1/3)", "⅔": "(2/3)", "¼": "(1/4)", "¾": "(3/4)", "⅕": "(1/5)", "⅖": "(2/5)", "⅗": "(3/5)", "⅘": "(4/5)" };
+  let s = String(str).toLowerCase().replace(/\s+/g, "").replace(/[−–]/g, "-").replace(/[×*]/g, "");
+  s = s.replace(/[½⅓⅔¼¾⅕⅖⅗⅘]/g, (ch) => FR[ch]);
+  const parts = s.split("=");
+  if (parts.length !== 2 || !parts[0] || !parts[1]) return { error: "Type an equation with one = sign, like y = 2x + 1." };
+  const l = side(parts[0]), r = side(parts[1]);
+  if (!l || !r) return { error: "That equation can't be read. Try y = 2x + 1, x = 3 or 2x + 3y = 12." };
+  const A = l.x - r.x, B = l.y - r.y, C = r.k - l.k;
+  if (Math.abs(A) < 1e-12 && Math.abs(B) < 1e-12) return { error: "The equation needs an x or a y." };
+  return { A, B, C };
+  function side(t) {
+    const terms = t.replace(/(?!^)-/g, "+-").split("+").filter((z) => z !== "");
+    if (!terms.length) return null;
+    const acc = { x: 0, y: 0, k: 0 };
+    for (let term of terms) {
+      let v = null;
+      if (/[xy]$/.test(term)) { v = term.slice(-1); term = term.slice(0, -1); }
+      term = term.replace(/[()]/g, "");
+      let coef;
+      if (term === "") coef = 1;
+      else if (term === "-") coef = -1;
+      else {
+        const m = term.match(/^(-?)(\d*\.?\d+)(?:\/(\d*\.?\d+))?$/);
+        if (!m) return null;
+        coef = parseFloat(m[2]) / (m[3] ? parseFloat(m[3]) : 1);
+        if (m[1]) coef = -coef;
+      }
+      if (!isFinite(coef)) return null;
+      if (v) acc[v] += coef; else acc.k += coef;
+    }
+    return acc;
+  }
+}
+
+// Coordinate grid on a canvas, with pointer dragging.
+class Grid {
+  constructor(canvas, o = {}) {
+    this.cv = canvas; this.ctx = canvas.getContext("2d");
+    this.xmin = o.xmin ?? -10; this.xmax = o.xmax ?? 10; this.ymin = o.ymin ?? -10; this.ymax = o.ymax ?? 10;
+    this.labelStep = o.labelStep ?? 2; this.xTitle = o.xTitle || "x"; this.yTitle = o.yTitle || "y";
+    this.step = o.step ?? 1; this.xstep = o.xstep ?? this.step; this.ystep = o.ystep ?? this.step;
+    this.xLabelStep = o.xLabelStep ?? this.labelStep; this.yLabelStep = o.yLabelStep ?? this.labelStep;
+    this.handles = []; this.drag = null; this.onDraw = o.onDraw || (() => {});
+    this.onClick = o.onClick || null;
+    const ro = new ResizeObserver(() => this.resize()); ro.observe(canvas.parentElement);
+    canvas.addEventListener("pointerdown", (e) => this.down(e));
+    canvas.addEventListener("pointermove", (e) => this.move(e));
+    canvas.addEventListener("pointerup", (e) => this.up(e));
+    canvas.addEventListener("pointercancel", (e) => this.up(e));
+    this.resize();
+  }
+  resize() {
+    const par = this.cv.parentElement;
+    const size = Math.max(240, Math.floor(Math.min(par.clientWidth || 300, par.clientHeight || 300)));
+    const dpr = window.devicePixelRatio || 1;
+    this.cv.style.width = size + "px"; this.cv.style.height = size + "px";
+    this.cv.width = size * dpr; this.cv.height = size * dpr;
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.size = size; this.pad = Math.round(size * 0.06);
+    this.draw();
+  }
+  sx(x) { return this.pad + ((x - this.xmin) / (this.xmax - this.xmin)) * (this.size - 2 * this.pad); }
+  sy(y) { return this.size - this.pad - ((y - this.ymin) / (this.ymax - this.ymin)) * (this.size - 2 * this.pad); }
+  wx(px) { return this.xmin + ((px - this.pad) / (this.size - 2 * this.pad)) * (this.xmax - this.xmin); }
+  wy(py) { return this.ymin + ((this.size - this.pad - py) / (this.size - 2 * this.pad)) * (this.ymax - this.ymin); }
+  css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  draw() {
+    const c = this.ctx, s = this.size;
+    c.clearRect(0, 0, s, s);
+    c.fillStyle = this.css("--paper"); c.fillRect(0, 0, s, s);
+    c.lineWidth = 1; c.strokeStyle = this.css("--grid");
+    for (let x = Math.ceil(this.xmin / this.xstep) * this.xstep; x <= this.xmax + 1e-9; x += this.xstep) { c.beginPath(); c.moveTo(this.sx(x), this.sy(this.ymin)); c.lineTo(this.sx(x), this.sy(this.ymax)); c.stroke(); }
+    for (let y = Math.ceil(this.ymin / this.ystep) * this.ystep; y <= this.ymax + 1e-9; y += this.ystep) { c.beginPath(); c.moveTo(this.sx(this.xmin), this.sy(y)); c.lineTo(this.sx(this.xmax), this.sy(y)); c.stroke(); }
+    c.strokeStyle = this.css("--axis"); c.lineWidth = 2;
+    const ax = Math.min(Math.max(0, this.xmin), this.xmax), ay = Math.min(Math.max(0, this.ymin), this.ymax);
+    c.beginPath(); c.moveTo(this.sx(this.xmin), this.sy(ay)); c.lineTo(this.sx(this.xmax), this.sy(ay)); c.stroke();
+    c.beginPath(); c.moveTo(this.sx(ax), this.sy(this.ymin)); c.lineTo(this.sx(ax), this.sy(this.ymax)); c.stroke();
+    c.fillStyle = this.css("--muted"); c.font = `${Math.max(11, Math.round(s / 52))}px "STIX Two Text", serif`;
+    c.textAlign = "center"; c.textBaseline = "top";
+    for (let x = Math.ceil(this.xmin / this.xLabelStep) * this.xLabelStep; x <= this.xmax + 1e-9; x += this.xLabelStep) if (x !== ax) c.fillText(Frac.text(x), this.sx(x), this.sy(ay) + 4);
+    c.textAlign = "right"; c.textBaseline = "middle";
+    for (let y = Math.ceil(this.ymin / this.yLabelStep) * this.yLabelStep; y <= this.ymax + 1e-9; y += this.yLabelStep) if (y !== ay) c.fillText(Frac.text(y), this.sx(ax) - 5, this.sy(y));
+    c.font = `italic ${Math.max(13, Math.round(s / 40))}px "STIX Two Text", serif`; c.fillStyle = this.css("--ink");
+    c.textAlign = "right"; c.textBaseline = "bottom"; c.fillText(this.xTitle, this.sx(this.xmax), this.sy(ay) - 4);
+    c.textAlign = "left"; c.textBaseline = "top"; c.fillText(this.yTitle, this.sx(ax) + 6, this.sy(this.ymax));
+    this.onDraw(this);
+  }
+  // Draw an infinite line clipped to the grid
+  line(L, color, width = 4, dash = null) {
+    const c = this.ctx; let p, q;
+    if (isVertical(L)) { const x = L.C / L.A; p = [x, this.ymin]; q = [x, this.ymax]; }
+    else {
+      const m = gradientOf(L), b = interceptOf(L);
+      let x1 = this.xmin, x2 = this.xmax;
+      if (Math.abs(m) > 1e-12) {
+        const xa = (this.ymin - b) / m, xb = (this.ymax - b) / m;
+        x1 = Math.max(this.xmin, Math.min(xa, xb)); x2 = Math.min(this.xmax, Math.max(xa, xb));
+      }
+      p = [x1, m * x1 + b]; q = [x2, m * x2 + b];
+    }
+    c.save(); c.beginPath(); c.rect(this.pad, this.pad, this.size - 2 * this.pad, this.size - 2 * this.pad); c.clip();
+    c.strokeStyle = color; c.lineWidth = width; c.lineCap = "round"; if (dash) c.setLineDash(dash);
+    c.beginPath(); c.moveTo(this.sx(p[0]), this.sy(p[1])); c.lineTo(this.sx(q[0]), this.sy(q[1])); c.stroke(); c.restore();
+  }
+  seg(x1, y1, x2, y2, color, width = 2, dash = null) {
+    const c = this.ctx; c.save(); c.strokeStyle = color; c.lineWidth = width; if (dash) c.setLineDash(dash);
+    c.beginPath(); c.moveTo(this.sx(x1), this.sy(y1)); c.lineTo(this.sx(x2), this.sy(y2)); c.stroke(); c.restore();
+  }
+  dot(x, y, color, r = 7, ring = false) {
+    const c = this.ctx; c.beginPath(); c.arc(this.sx(x), this.sy(y), r, 0, Math.PI * 2);
+    c.fillStyle = ring ? this.css("--paper") : color; c.fill(); c.lineWidth = 3; c.strokeStyle = color; c.stroke();
+  }
+  label(text, x, y, color, dx = 10, dy = -10, align = "left", size = 1) {
+    const c = this.ctx; c.font = `600 ${Math.round(Math.max(13, this.size / 38) * size)}px "Lexend", sans-serif`;
+    c.textAlign = align; c.textBaseline = "middle";
+    const px = this.sx(x) + dx, py = this.sy(y) + dy, w = c.measureText(text).width;
+    const bx = align === "left" ? px - 4 : align === "right" ? px - w - 4 : px - w / 2 - 4;
+    c.fillStyle = this.css("--paper"); c.globalAlpha = 0.85; c.fillRect(bx, py - 12 * size, w + 8, 24 * size); c.globalAlpha = 1;
+    c.fillStyle = color; c.fillText(text, px, py);
+  }
+  // Rise/run triangle from p to q
+  triangle(p, q, color) {
+    this.seg(p.x, p.y, q.x, p.y, color, 3, [8, 6]); this.seg(q.x, p.y, q.x, q.y, color, 3, [8, 6]);
+    const run = q.x - p.x, rise = q.y - p.y;
+    this.label(`run ${Frac.text(run)}`, (p.x + q.x) / 2, p.y, color, 0, rise > 0 ? 18 : -18, "center", 0.85);
+    this.label(`rise ${Frac.text(rise)}`, q.x, (p.y + q.y) / 2, color, 10, 0, "left", 0.85);
+  }
+  snap(v) { return Math.round(v); }
+  // Pointer position in the canvas's own pixels, even when a parent is scaled with a CSS transform
+  pos(e) { const r = this.cv.getBoundingClientRect(), k = r.width / (this.cv.offsetWidth || r.width); return { px: (e.clientX - r.left) / k, py: (e.clientY - r.top) / k }; }
+  down(e) {
+    const { px, py } = this.pos(e);
+    let best = null, bd = 26;
+    for (const h of this.handles) {
+      const d = h.hit ? h.hit(px, py) : Math.hypot(this.sx(h.get().x) - px, this.sy(h.get().y) - py);
+      if (d < bd) { bd = d; best = h; }
+    }
+    if (best) {
+      this.drag = { h: best, start: { x: this.wx(px), y: this.wy(py) }, orig: best.start ? best.start() : null };
+      this.cv.setPointerCapture(e.pointerId); e.preventDefault();
+    } else if (this.onClick) this.onClick(this.wx(px), this.wy(py));
+  }
+  move(e) {
+    const { px, py } = this.pos(e);
+    if (!this.drag) {
+      const over = this.handles.some((h) => (h.hit ? h.hit(px, py) : Math.hypot(this.sx(h.get().x) - px, this.sy(h.get().y) - py)) < 26);
+      this.cv.style.cursor = over ? "grab" : this.onClick ? "crosshair" : "default";
+      return;
+    }
+    this.cv.style.cursor = "grabbing";
+    const x = Math.min(this.xmax, Math.max(this.xmin, this.wx(px))), y = Math.min(this.ymax, Math.max(this.ymin, this.wy(py)));
+    this.drag.h.set({ x: this.snap(x), y: this.snap(y), dx: this.snap(x - this.drag.start.x), dy: this.snap(y - this.drag.start.y) }, this.drag.orig);
+    this.draw();
+  }
+  up() { if (this.drag) { this.drag = null; this.cv.style.cursor = "grab"; if (this.onDrop) this.onDrop(); } }
+}
+
+function el(id) { return document.getElementById(id); }
+</script>
+<script>// How each question is checked in student mode.
+// Types: yn (yes/no), num (number or fraction), eq (equation of a line), choice, coords (points that satisfy a rule), text.
+// A question with no entry is self-marked against the model answer.
+const CHECKS = {
+  doNow: [
+    [{ t: "yn", v: true }],
+    [{ t: "coords", rule: "y = x + 3", min: 3, label: "Three coordinates" }],
+    [{ t: "text", v: ["x>-2", "-2<x"], label: "Inequality" }],
+    [{ t: "num", v: 24 }],
+  ],
+  activity: [
+    // Part 1: parallel lines
+    {
+      green: [
+        [{ t: "yn", v: true }],
+        [{ t: "yn", v: false }],
+        [{ t: "num", v: 4, label: "Gradient" }, { t: "yn", v: true, label: "Parallel?" }],
+      ],
+      yellow: [
+        [{ t: "choice", opts: ["y = 2x + 7 and y = 7x + 2", "y = 2x + 7 and y = 2x − 1", "y = 7x + 2 and y = 2x − 1"], v: 1 }],
+        [{ t: "num", v: 3, label: "Gradient of B" }, { t: "yn", v: false, label: "Parallel?" }],
+        [{ t: "num", v: 0.5, label: "Gradient of P" }, { t: "num", v: 0.5, label: "Gradient of Q" }, { t: "yn", v: true, label: "Parallel?" }],
+      ],
+      red: [
+        [{ t: "eq", v: "y = -3x + 1", label: "Equation" }],
+        [{ t: "num", v: 3, label: "Gradient of A" }, { t: "num", v: 3, label: "Gradient of B" }, { t: "yn", v: true, label: "Parallel?" }],
+        [{ t: "choice", opts: ["Yes, they are parallel", "No, they cross", "They are the same line"], v: 2 }],
+      ],
+    },
+    // Part 2: perpendicular gradients
+    {
+      green: [
+        [{ t: "num", v: -0.5, label: "Perpendicular gradient" }],
+        [{ t: "num", v: -1, label: "4 × (−¼)" }, { t: "yn", v: true, label: "Perpendicular?" }],
+        [{ t: "num", v: 0.2, label: "Step 2: flip it" }, { t: "num", v: -0.2, label: "Step 3: change the sign" }],
+      ],
+      yellow: [
+        [{ t: "num", v: 1 / 3, label: "Perpendicular gradient" }],
+        [{ t: "num", v: -1.5, label: "Perpendicular gradient" }],
+        [{ t: "yn", v: true }],
+      ],
+      red: [
+        [{ t: "num", v: 2, label: "Gradient of A" }, { t: "num", v: -2 / 3, label: "Gradient of B" }, { t: "yn", v: false, label: "Perpendicular?" }],
+        [{ t: "eq", v: "y = -1/4x + 3", label: "Equation" }],
+        [{ t: "num", v: 2 / 3, label: "Gradient of A" }, { t: "num", v: -1.5, label: "Gradient of B" }, { t: "yn", v: true, label: "Perpendicular?" }],
+      ],
+    },
+  ],
+  problem: [[{ t: "choice", opts: ["Yes, Sam is right", "No, Sam is wrong"], v: 1, label: "Is Sam right?" }, { t: "coords", rule: "2x + y = 6", min: 1, exclude: [[2, 2]], label: "A better end point" }]],
+  exitA: [
+    [{ t: "num", v: 90, label: "Angle (degrees)" }],
+    [{ t: "choice", opts: ["Parallel", "Perpendicular", "Neither"], v: 1 }],
+    [{ t: "num", v: 2, label: "Gradient" }],
+  ],
+  exitB: [
+    [{ t: "num", v: 90, label: "Angle (degrees)" }],
+    [{ t: "choice", opts: ["Parallel", "Perpendicular", "Neither"], v: 0 }],
+    [{ t: "num", v: 3, label: "Gradient" }],
+  ],
+};
+
+// Practice pairs for tiered practice (a in ink, b in blue), matching the help card.
+const PRACTICE_PAIRS = [
+  { a: { m: 2, c: 1 }, b: { m: 2, c: -3 } },
+  { a: { m: 2, c: 0 }, b: { m: -0.5, c: 2 } },
+  { a: { m: 1, c: 1 }, b: { m: -1, c: 3 } },
+  { a: { m: 3, c: -1 }, b: { m: -3, c: 2 } },
+  { a: { m: 2 / 3, c: -1 }, b: { m: -1.5, c: 2 } },
+  { a: { m: 0, c: 3 }, b: { vx: -2 } },
+];
+</script>
+<script>
+const L = {"id": "L9", "deckTitle": "Year 8 L9: Parallel and perpendicular lines", "footer": "Year 8 · Linear graphs · L9 Parallel and perpendicular", "title": "Parallel and perpendicular lines", "subtitle": "Using gradient to spot parallel lines and right angles", "titleGrid": {"lines": [{"m": 2, "c": 0, "color": "accent1"}, {"m": -0.5, "c": 0, "color": "accent2"}, {"m": 2, "c": 3, "color": "bg2", "width": 1.75}], "ras": [{"x": 0, "y": 0, "ax": 1, "ay": 2, "bx": -2, "by": 1}]}, "overviewNotes": "60 minutes: Do Now 5, Part 1 16, Part 2 17, tiered practice 15, exit ticket A 5, plenary 2.", "lead": "Students use gradient to decide when lines are parallel (equal gradients) and when they meet at a right angle (gradients that flip and change sign, multiplying to −1). Two parts, then 15 minutes of tiered practice.", "objectives": [{"n": 1, "short": "Perpendicular means 90°", "head": "Perpendicular means a right angle", "text": "I understand that perpendicular lines cross at 90°, not just cross.", "pos": "Understand perpendicular lines cross at a right angle", "cycle": "Part 2"}, {"n": 2, "short": "Parallel or perpendicular?", "head": "Parallel or perpendicular?", "text": "I can decide whether two lines are parallel, perpendicular or neither.", "pos": "Be able to identify whether linear graphs are parallel and perpendicular", "cycle": "Parts 1 and 2"}, {"n": 3, "short": "Calculate the gradient", "head": "Calculate the gradient", "text": "I can find the gradient of a line from its graph or two points.", "pos": "Be able to calculate the gradient of a linear graph", "cycle": "Part 1"}], "timing": [["0–5", "Do Now"], ["5–9", "Key words and explore"], ["9–23", "Part 1: gradient and parallel lines"], ["23–39", "Part 2: perpendicular lines (with problem solving)"], ["39–54", "Tiered practice"], ["54–58", "Exit ticket A and self-mark"], ["58–60", "Plenary"]], "resources": "mini whiteboards, squared paper, tracing paper, set squares, printed practice pairs 1–6, Exit ticket B slips.", "explore": {"title": "Parallel and perpendicular lines", "shot": "/home/claude/shots/l9.png", "links": [["Open the interactive grid", "https://claude.ai/artifact/ViEtGGgZwsQrMGSPt9zdWt"]], "prompts": ["Drag a dot on line B until the box says Parallel. What do you notice about the gradients?", "Click Turn B by 90°. What happened to B's gradient?", "Type y = 3x for A. Predict the gradient of a perpendicular line, then click Make B perpendicular.", "Make two lines that cross but aren't perpendicular. What angle do they meet at?"]}, "keywords": [{"word": "Gradient", "meaning": "How steep a line is: rise ÷ run.", "eg": "through (0, 1) and (2, 5): 4 ÷ 2 = 2"}, {"word": "Rise and run", "meaning": "Rise is the change in y. Run is the change in x.", "eg": "(1, 2) to (4, 8): rise 6, run 3"}, {"word": "Parallel", "meaning": "Lines that go the same way and never meet. They have equal gradients.", "eg": "y = 2x + 3 and y = 2x − 4"}, {"word": "Perpendicular", "meaning": "Lines that meet at a right angle (90°).", "eg": "y = 2x and y = −½x"}, {"word": "Negative reciprocal", "meaning": "Flip the gradient and change its sign. Perpendicular gradients multiply to −1.", "eg": "3 and −⅓, because 3 × (−⅓) = −1"}], "doNow": [{"tag": "YESTERDAY · L8 Equation of a line (1)", "q": "Is (−2, −3) on the line y = 2x + 1?", "a": "Yes: 2 × (−2) + 1 = −3"}, {"tag": "LAST WEEK · L5 Relating ordinates", "q": "Write three coordinates where the y-coordinate is 3 more than the x-coordinate.", "a": "For example (0, 3), (1, 4), (−2, 1)"}, {"tag": "LAST MONTH · Inequalities L1", "q": "Write this as an inequality.", "qText": "A number line has an open circle at −2 and an arrow pointing right. Write it as an inequality.", "line": {"from": -4, "to": 3, "at": -2, "open": true, "dir": 1}, "a": "x > −2"}, {"tag": "LAST YEAR · Y7 Negatives L9", "q": "Work out −4 × −6.", "a": "24"}], "cycles": [{"short": "Gradient and parallel", "title": "Calculate the gradient and spot parallel lines", "los": "Objectives 2 and 3", "sectionGrid": {"lines": [{"m": 2, "c": 3, "color": "accent1"}, {"m": 2, "c": 0, "color": "accent1"}, {"m": 2, "c": -4, "color": "accent1"}]}, "concept": {"title": "Gradient decides direction", "points": ["Gradient = rise ÷ run. Up is positive, down is negative.", "A, B and C all have gradient 2.", "They go in the same direction and never meet: they are parallel."], "key": "Parallel lines have equal gradients. Where they cross the y-axis doesn't matter.", "graph": {"lines": [{"m": 2, "c": 3, "label": "A", "lx": -4.75, "ly": -4.25}, {"m": 2, "c": 0, "label": "B", "lx": -3.25, "ly": -4.25}, {"m": 2, "c": -4, "label": "C", "lx": -1.25, "ly": -4.25}]}, "notes": "A is y = 2x + 3, B is y = 2x, C is y = 2x − 4. Ask students to check one gradient with a triangle before you reveal the key idea."}, "pairs": [{"change": "different points and a different gradient (3), with one point in a negative quadrant.", "method": {"title": "Find the gradient from a graph", "steps": [["Pick two points where the line crosses grid corners.", "(0, 1) and (2, 5)"], ["Rise: count up (+) or down (−) from the left point to the right point.", "1 up to 5: rise = 4"], ["Run: count across to the right.", "0 across to 2: run = 2"], ["Gradient = rise ÷ run.", "4 ÷ 2 = 2"], ["Check the sign: uphill is positive, downhill is negative.", "uphill, and 2 is positive"]]}, "ido": {"q": "Find the gradient of this line.", "qText": "Gradient of the line through (0, 1) and (2, 5)", "graph": {"lines": [{"m": 2, "c": 1}], "pts": [{"x": 0, "y": 1}, {"x": 2, "y": 5}]}, "ansGraph": {"lines": [{"m": 2, "c": 1}], "tris": [{"x1": 0, "y1": 1, "x2": 2, "y2": 5, "short": true}]}, "steps": ["(0, 1) and (2, 5)", "rise = 4", "run = 2", "4 ÷ 2 = 2"]}, "wedo": {"q": "Find the gradient of this line.", "qText": "Gradient of the line through (−1, −4) and (1, 2)", "graph": {"lines": [{"m": 3, "c": -1}], "pts": [{"x": -1, "y": -4, "color": "accent2"}, {"x": 1, "y": 2, "color": "accent2"}]}, "ansGraph": {"lines": [{"m": 3, "c": -1}], "tris": [{"x1": -1, "y1": -4, "x2": 1, "y2": 2, "short": true, "color": "accent2"}]}, "steps": ["(−1, −4) and (1, 2)", "rise = 6", "run = 2", "6 ÷ 2 = 3"]}}, {"change": "different equations with a negative gradient; same method.", "method": {"title": "Are two lines parallel?", "steps": [["Find the gradient of the first line: the number multiplying x.", "y = 3x + 1 has gradient 3"], ["Find the gradient of the second line.", "y = 3x − 4 has gradient 3"], ["Same gradient means parallel. Ignore where they cross the y-axis.", "3 and 3: parallel"]]}, "ido": {"q": "Are y = 3x + 1 and y = 3x − 4 parallel?", "steps": ["y = 3x + 1 has gradient 3", "y = 3x − 4 has gradient 3", "Same gradient, so parallel"]}, "wedo": {"q": "Are y = −2x + 5 and y = −2x − 3 parallel?", "steps": ["y = −2x + 5 has gradient −2", "y = −2x − 3 has gradient −2", "Same gradient, so parallel"]}}], "mcqs": [{"q": "What is the gradient of the line through (0, −1) and (3, 5)?", "opts": ["2", "½", "6", "−2"], "ans": "A", "why": ["rise 6 ÷ run 3", "Run ÷ rise", "Only the rise", "Sign is wrong"], "notes": "B divides the wrong way round; C forgets to divide; D loses the sign."}, {"q": "Which line is parallel to y = 5x − 2?", "opts": ["y = 2x − 5", "y = 5 + 5x", "y = −5x − 2", "y = ⅕x"], "ans": "B", "why": ["Gradient 2", "Gradient 5 ✓", "Gradient −5", "Gradient ⅕"], "notes": "A swaps the numbers; C changes the sign; D uses the reciprocal."}], "miscons": [{"who": "Aisha", "task": "Find the gradient of the line through (2, 1) and (4, 7).", "lines": ["Points: (2, 1) and (4, 7)", "rise = 7 - 1 = 6", "run = 4 - 2 = 2", "gradient = run ÷ rise", "gradient = 2 ÷ 6 = 1/3", "Answer: 1/3"], "wrong": 3, "why": "The gradient is rise ÷ run, not run ÷ rise. Lines 5 and 6 follow from this mistake.", "fix": ["gradient = rise ÷ run", "= 6 ÷ 2 = 3", "Answer: 3"], "notes": "Ask: the line rises 6 while going across 2. Is it steep or shallow? A steep line can't have gradient ⅓."}, {"who": "Leo", "task": "Are y = 4x + 1 and y = 4x − 3 parallel? Explain how you know.", "lines": ["y = 4x + 1 has gradient 4", "y = 4x - 3 has gradient 4", "The gradients are the same", "They cross the y-axis at 1 and -3", "Parallel lines cross the y-axis at the same point", "Answer: not parallel"], "wrong": 4, "why": "Parallel lines never meet, so they can't share a y-intercept. Only the gradients need to match.", "fix": ["Both gradients are 4", "Answer: parallel"], "notes": "Lines 1 to 4 are all true. The misconception is the rule in line 5. Ask: if they crossed the y-axis at the same point, would they ever meet?"}], "activity": {"title": "Parallel lines", "mins": 6, "tiers": {"green": [{"q": "Line A has gradient 3. Line B has gradient 3. Are they parallel?", "a": "Yes: the gradients are equal"}, {"q": "Line A has gradient −2. Line B has gradient 2. Are they parallel?", "a": "No: −2 and 2 are different gradients"}, {"q": "y = 4x + 1 has gradient 4. What is the gradient of y = 4x − 6? Are the lines parallel?", "a": "4, so yes: parallel"}], "yellow": [{"q": "Which two are parallel: y = 2x + 7, y = 7x + 2, y = 2x − 1?", "a": "y = 2x + 7 and y = 2x − 1"}, {"q": "Line A is y = 4x + 1. Line B goes through (−1, 2) and (2, 11). Are A and B parallel?", "a": "No: B's gradient is 9 ÷ 3 = 3, but A's gradient is 4"}, {"q": "Find the gradients of lines P and Q on the graph. Are they parallel?", "a": "P: ½ and Q: ½, so parallel", "qText": "Lines P (through (0, 2) and (4, 4)) and Q (through (0, −3) and (4, −1)): find both gradients. Are they parallel?"}], "red": [{"q": "Write the equation of a line parallel to y = −3x + 4 that crosses the y-axis at 1.", "a": "y = −3x + 1"}, {"q": "Line A goes through (0, 1) and (2, 7). Line B goes through (1, 0) and (3, 6). Are they parallel? Show how you know.", "a": "A: 6 ÷ 2 = 3. B: 6 ÷ 2 = 3. Same gradient, so parallel"}, {"q": "Are y = 3x + 2 and y = 2 + 3x parallel? Explain.", "a": "They are the same line: same gradient and same y-intercept, so they lie on top of each other"}]}, "graph": {"tier": "yellow", "lines": [{"m": 0.5, "c": 2, "label": "P", "lx": -4.6, "ly": 0.9, "lfs": 10}, {"m": 0.5, "c": -3, "color": "accent3", "label": "Q", "lx": -4.6, "ly": -4.1, "lfs": 10}], "pts": [{"x": 0, "y": 2, "d": 0.12}, {"x": 4, "y": 4, "d": 0.12}, {"x": 0, "y": -3, "color": "accent3", "d": 0.12}, {"x": 4, "y": -1, "color": "accent3", "d": 0.12}]}}, "hinge": {"q": "Line A passes through (0, 1) and (2, 5). Line B passes through (1, 0) and (3, 4). Are they parallel?", "opts": ["Yes: both have gradient 2", "No: they cross the y-axis in different places", "No: A has gradient 2 and B has gradient 4", "Can't tell without equations"], "ans": "A", "fs": 19, "why": ["4 ÷ 2 for both", "Intercept doesn't matter", "B's rise is 4, its run is 2", "Gradients are enough"], "notes": "B is the intercept misconception; C forgets B's run is 2, not 1; D means the student doesn't yet trust gradient alone. Reteach if more than a quarter miss it."}}, {"short": "Perpendicular lines", "title": "Perpendicular lines", "los": "Objectives 1 and 2", "sectionGrid": {"lines": [{"m": 2, "c": 0, "color": "bg1"}, {"m": -0.5, "c": 0, "color": "accent1"}], "ras": [{"x": 0, "y": 0, "ax": 1, "ay": 2, "bx": -2, "by": 1}]}, "concept": {"title": "Turn the triangle 90°", "points": ["Perpendicular lines meet at a right angle. Crossing isn't enough.", "P: across 1, up 2. Turn the triangle 90°: across 2, down 1.", "So Q's gradient is −½: flip it and change the sign."], "key": "Perpendicular gradients multiply to −1: 2 × (−½) = −1.", "graph": {"lines": [{"m": 2, "c": 0, "label": "P", "lx": -2.9, "ly": -4.4}, {"m": -0.5, "c": 0, "color": "accent3", "label": "Q", "lx": -4.6, "ly": 3.1}], "tris": [{"x1": 1, "y1": 2, "x2": 2, "y2": 4, "color": "accent1", "short": true}, {"x1": -4, "y1": 2, "x2": -2, "y2": 1, "color": "accent3", "short": true}], "ras": [{"x": 0, "y": 0, "ax": 1, "ay": 2, "bx": -2, "by": 1}]}, "notes": "Use tracing paper so students physically turn the triangle, then check the angle with a set square. Right angles only look right when both axes use the same scale."}, "pairs": [{"change": "a different, negative starting gradient.", "method": {"title": "Find a perpendicular gradient", "steps": [["Write the gradient as a fraction.", "3 = ³⁄₁"], ["Flip the fraction.", "³⁄₁ becomes ⅓"], ["Change the sign.", "⅓ becomes −⅓"], ["Check: the two gradients multiply to −1.", "3 × (−⅓) = −1"]]}, "ido": {"q": "What gradient is perpendicular to 3?", "steps": ["Write 3 as ³⁄₁", "Flip it: ⅓", "Change the sign: −⅓", "Check: 3 × (−⅓) = −1"]}, "wedo": {"q": "What gradient is perpendicular to −5?", "steps": ["Write −5 as −⁵⁄₁", "Flip it: −⅕", "Change the sign: ⅕", "Check: −5 × ⅕ = −1"]}}, {"change": "different gradients (5 and −⅕); same check.", "method": {"title": "Are two lines perpendicular?", "steps": [["Find both gradients.", "y = 2x + 1 has 2; y = −½x + 3 has −½"], ["Multiply the gradients.", "2 × (−½) = −1"], ["Answer −1: perpendicular. Anything else: not perpendicular.", "−1, so perpendicular"]]}, "ido": {"q": "Are y = 2x + 1 and y = −½x + 3 perpendicular?", "steps": ["Gradients: 2 and −½", "Multiply: 2 × (−½) = −1", "−1, so perpendicular"]}, "wedo": {"q": "Are y = 5x − 4 and y = −⅕x + 2 perpendicular?", "steps": ["Gradients: 5 and −⅕", "Multiply: 5 × (−⅕) = −1", "−1, so perpendicular"]}}], "mcqs": [{"q": "Which gradient is perpendicular to ½?", "opts": ["½", "−½", "2", "−2"], "ans": "D", "why": ["Parallel", "Only changed the sign", "Only flipped", "Flip and change the sign ✓"], "notes": "B only changes the sign; C only flips; A is parallel."}, {"q": "Which graph shows two perpendicular lines?", "qText": "Which graph shows two perpendicular lines? (Four small graphs on the slide.)", "opts": ["y = 2x and y = −2x", "y = 2x and y = 2x − 3", "y = 2x and y = −½x", "y = 2x and y = ½x"], "graphs": [{"lines": [{"m": 2, "c": 0}, {"m": -2, "c": 0, "color": "accent3"}]}, {"lines": [{"m": 2, "c": 0}, {"m": 2, "c": -3, "color": "accent3"}]}, {"lines": [{"m": 2, "c": 0}, {"m": -0.5, "c": 0, "color": "accent3"}]}, {"lines": [{"m": 2, "c": 0}, {"m": 0.5, "c": 0, "color": "accent3"}]}], "ans": "C", "why": ["2 × (−2) = −4", "Parallel", "2 × (−½) = −1 ✓", "2 × ½ = 1"], "notes": "A looks symmetrical but meets at about 53°. Students can check by reading both gradients off the grid."}], "miscons": [{"who": "Omar", "task": "Find the gradient of a line perpendicular to y = 5x − 1.", "lines": ["y = 5x - 1 has gradient 5", "Perpendicular: just change the sign", "5 becomes -5", "Answer: the gradient is -5"], "wrong": 1, "why": "Changing the sign is only half the rule. You also flip the gradient: 5 = 5/1 flips to 1/5.", "fix": ["Flip 5 to ⅕ and change the sign: −⅕", "Check: 5 × (−⅕) = −1", "Answer: −⅕"], "notes": "The most common perpendicular error. Ask students to multiply 5 × (−5): it isn't −1. Hinge 2 option A tests it again."}, {"who": "Priya", "task": "Are lines P and Q on the grid perpendicular?", "gdesc": "P through (0, −1) and (2, 3); Q through (0, 3) and (2, 2)", "graph": {"lines": [{"m": 2, "c": -1, "label": "P", "lx": 2.9, "ly": 4.7}, {"m": -0.5, "c": 3, "color": "accent3", "label": "Q", "lx": 3.7, "ly": 2.1}], "pts": [{"x": 0, "y": -1}, {"x": 2, "y": 3}, {"x": 0, "y": 3, "color": "accent3"}, {"x": 2, "y": 2, "color": "accent3"}]}, "lines": ["P: (0, -1) to (2, 3)", "rise 4, run 2, gradient 2", "Q: (0, 3) to (2, 2)", "rise 1, run 2, gradient 1/2", "2 × 1/2 = 1, not -1", "Answer: not perpendicular"], "wrong": 3, "why": "Q goes down from left to right, so its rise is −1 and its gradient is −½.", "fix": ["Q: rise −1, run 2, gradient −½", "2 × (−½) = −1", "Answer: perpendicular"], "notes": "Sign check first: one line goes up and one goes down, so a negative gradient is expected. Point out the right angle on the grid."}], "activity": {"title": "Perpendicular gradients", "mins": 6, "tiers": {"green": [{"q": "A line has gradient 2. Write 2 as ²⁄₁, flip it, then change the sign. What is the perpendicular gradient?", "a": "²⁄₁ flips to ½; change the sign: −½"}, {"q": "Work out 4 × (−¼). Are 4 and −¼ perpendicular gradients?\nHint: perpendicular gradients multiply to −1.", "a": "4 × (−¼) = −1, so yes"}, {"q": "Find the gradient perpendicular to 5 by filling in the steps.\nStep 1. Write as a fraction: ⁵⁄₁\nStep 2. Flip it: ______\nStep 3. Change the sign: ______", "a": "Flip: ⅕. Change the sign: −⅕"}], "yellow": [{"q": "Write the gradient perpendicular to −3.", "a": "⅓"}, {"q": "Write the gradient perpendicular to ⅔.", "a": "−³⁄₂"}, {"q": "Are y = −3x + 2 and y = ⅓x − 1 perpendicular?", "a": "Yes: −3 × ⅓ = −1"}], "red": [{"q": "Lines A and B on the graph look perpendicular. Are they?", "a": "A: 2 and B: −⅔. 2 × (−⅔) = −⁴⁄₃, not −1, so not perpendicular", "qText": "Lines A (through (0, 1) and (2, 5)) and B (through (0, 1) and (3, −1)) look perpendicular. Are they? Check with the gradients."}, {"q": "Write the equation of a line perpendicular to y = 4x − 1 that crosses the y-axis at 3.", "a": "y = −¼x + 3"}, {"q": "A goes through (0, 0) and (3, 2). B goes through (0, 0) and (2, −3). Perpendicular?", "a": "A: ⅔ and B: −³⁄₂. ⅔ × (−³⁄₂) = −1, so yes"}]}, "graph": {"tier": "red", "lines": [{"m": 2, "c": 1, "label": "A", "lx": 2.2, "ly": 4.6, "lfs": 10}, {"m": -0.6666666666666666, "c": 1, "color": "accent3", "label": "B", "lx": 4, "ly": -1.4, "lfs": 10}], "pts": [{"x": 0, "y": 1, "d": 0.12}, {"x": 2, "y": 5, "d": 0.12}, {"x": 3, "y": -1, "color": "accent3", "d": 0.12}]}}, "problem": {"title": "The zebra crossing", "context": "A town map is drawn on a grid. High Street runs through (−4, −1) and (4, 3). A zebra crossing must meet High Street at a right angle at the bus stop, B (2, 2).", "question": "Sam says the crossing should go from B to S (4, 0). Is Sam right? If not, give a better point for the other end of the crossing.", "think": ["What is the gradient of High Street?", "What gradient must the crossing have?", "What is the gradient of Sam's crossing?"], "graph": {"lines": [{"m": 0.5, "c": 1, "label": "High Street", "lx": -4.9, "ly": -0.7, "lw": 1.6, "lfs": 13}], "segs": [{"x1": 2, "y1": 2, "x2": 4, "y2": 0, "dash": true, "color": "accent3"}], "pts": [{"x": 2, "y": 2, "label": "B (2, 2)", "left": true, "dy": -0.38}, {"x": 4, "y": 0, "color": "accent3", "label": "S (4, 0)", "dx": 0.1, "dy": 0.02}]}, "answer": ["High Street: rise 4, run 8, so gradient ½.", "Sam: from (2, 2) to (4, 0) is rise −2, run 2, so gradient −1.", "½ × (−1) = −½, not −1: Sam's crossing is not at a right angle.", "The crossing needs gradient −2: flip ½ to 2 and change the sign.", "From B go across 1, down 2: the crossing could end at (3, 0) or (4, −2)."], "ansGraph": {"lines": [{"m": 0.5, "c": 1, "label": "High Street", "lx": -4.9, "ly": -0.7, "lw": 1.6, "lfs": 13}], "segs": [{"x1": 2, "y1": 2, "x2": 4, "y2": -2, "color": "accent2", "width": 3}], "pts": [{"x": 2, "y": 2, "label": "B", "dx": -0.45, "dy": -0.35}, {"x": 3, "y": 0, "color": "accent2", "label": "(3, 0)", "dx": 0.12, "dy": -0.1}, {"x": 4, "y": -2, "color": "accent2", "label": "(4, −2)", "dx": 0.12, "dy": -0.1}], "ras": [{"x": 2, "y": 2, "ax": 2, "ay": 1, "bx": 1, "by": -2}]}, "notes": "Reasoning task. Give 1 minute silent thinking, then pairs. Push for the check 'gradients multiply to −1', not just 'it looks right'."}, "hinge": {"q": "A line has gradient −⅖. Which gradient is perpendicular to it?", "opts": ["⅖", "−⁵⁄₂", "⁵⁄₂", "−⅖"], "ans": "C", "fs": 30, "why": ["Only changed the sign", "Only flipped", "−⅖ × ⁵⁄₂ = −1 ✓", "That's parallel"], "notes": "B and A show half the rule. Reteach with the turned triangle if more than a quarter miss it."}}], "practiceGrid": {"lines": [{"m": 2, "c": 1, "color": "accent4"}, {"m": 2, "c": -3, "color": "accent5"}, {"m": -0.5, "c": 2, "color": "accent6"}]}, "tieredLead": "Bronze uses pairs 1–3 with points given on the help card; Silver uses all six pairs; Gold uses the harder pairs and justifies the rule. Print practice pairs 1–6.", "tiered": {"bronze": [["LO3", "Find the gradient of each line in pairs 1–3 using the points on the help card.", "Pair 1: 2 and 2. Pair 2: 2 and −½. Pair 3: 1 and −1"], ["LO2", "Is each of pairs 1–3 parallel, perpendicular or neither? Check with a set square.", "Pair 1 parallel; pairs 2 and 3 perpendicular"], ["LO2", "Which are parallel to y = 5x + 2? y = 5x − 1, y = 2x + 5, y = 5 + 5x, y = −5x + 2", "y = 5x − 1 and y = 5 + 5x"], ["LO1", "Write the perpendicular gradient for: 2, 4, 1, ½.", "−½, −¼, −1, −2"], ["LO1", "Draw a line with gradient 3. Turn its triangle to draw a perpendicular line through the same point.", "Gradient 3, then gradient −⅓ (across 3, down 1) through the same point"]], "help": [{"text": "Points to use", "options": {"bold": true, "breakLine": true}}, {"text": "Pair 1: a (0, 1), (2, 5); b (0, −3), (2, 1)", "options": {"breakLine": true}}, {"text": "Pair 2: a (0, 0), (1, 2); b (0, 2), (2, 1)", "options": {"breakLine": true}}, {"text": "Pair 3: a (0, 1), (2, 3); b (0, 3), (2, 1)", "options": {"breakLine": true}}, {"text": " ", "options": {"fontSize": 8, "breakLine": true}}, {"text": "Rules", "options": {"bold": true, "breakLine": true}}, {"text": "Parallel: same gradient.", "options": {"breakLine": true}}, {"text": "Perpendicular: flip it, change the sign.", "options": {}}], "silver": [["LO3, LO2", "Find both gradients in each of pairs 1–6 and classify each pair.", "Pair 1 parallel (2, 2). Pair 2 perpendicular (2, −½). Pair 3 perpendicular (1, −1). Pair 4 neither (3, −3). Pair 5 perpendicular (⅔, −³⁄₂). Pair 6 perpendicular (horizontal and vertical)"], ["LO2", "Write the perpendicular gradient for: −3, ¾, −⅖, 5, −1.", "⅓, −⁴⁄₃, ⁵⁄₂, −⅕, 1"], ["LO2", "Which are perpendicular to y = −¼x + 3? y = 4x, y = −4x + 1, y = ¼x − 2, y = 4x − 7, y = 1 + 4x", "y = 4x, y = 4x − 7, y = 1 + 4x"], ["LO2", "Sort into parallel groups, then say which groups are perpendicular: y = 3x + 1, y = −⅓x, y = 3x − 5, y = 1 − ⅓x, y = 2 + 3x, y = −3x", "Gradient 3: y = 3x + 1, y = 3x − 5, y = 2 + 3x. Gradient −⅓: y = −⅓x, y = 1 − ⅓x. Gradient −3: y = −3x. The gradient 3 and −⅓ groups are perpendicular"], ["LO1", "True or false: \"y = 2x + 3 and y = −2x + 3 are perpendicular because their gradients are opposites.\" Explain.", "False. Perpendicular to 2 needs −½; 2 × (−2) = −4, not −1"]], "gold": [["LO2", "Classify pairs 4, 5 and 6. Why is pair 6 perpendicular even though the rule can't be used?", "Pair 4 neither (3 × −3 = −9). Pair 5 perpendicular (⅔ × −³⁄₂ = −1). Pair 6: horizontal and vertical lines meet at 90°, but the vertical line's gradient is undefined, so the rule can't be used"], ["LO1", "Multiply: 2 and −½; ⅔ and −³⁄₂; −5 and ⅕. What do you notice?", "Always −1: perpendicular gradients multiply to −1"], ["LO3", "A line passes through (1, 2) and (4, 8). What gradient do all perpendicular lines have?", "The line has gradient 2, so perpendicular lines have gradient −½"], ["LO3", "A: (0, 3) and (2, 7). B: (−1, 4) and (3, 2). C: (2, 1) and (5, 7). Which pairs are parallel or perpendicular?", "A: 2. B: −½. C: 2. A and C are parallel; B is perpendicular to both"], ["LO2", "A square has one side on y = 2x + 1. What are the gradients of the other three sides?", "2 (the opposite side), −½ and −½"], ["LO1", "Gradients 1 and −1 are drawn on axes where the y-axis goes up in 2s. Do they look perpendicular? Why?", "No. Each square up is worth 2, so both lines look shallower than 45° and meet at about 53°"]]}, "exitGrid": {"lines": [{"m": 3, "c": -1, "color": "accent1"}, {"m": -0.3333333333333333, "c": 1, "color": "accent1"}]}, "exitAGraph": {"lines": [{"m": 3, "c": -2, "label": "A", "lx": 2.45, "ly": 4.4}, {"m": -0.3333333333333333, "c": 2, "color": "accent3", "label": "B", "lx": 3.6, "ly": 1.4}], "pts": [{"x": 0, "y": -2}, {"x": 1, "y": 1}, {"x": 0, "y": 2, "color": "accent3"}, {"x": 3, "y": 1, "color": "accent3"}]}, "exitBGraph": {"lines": [{"m": -2, "c": 3, "label": "A", "lx": -0.6, "ly": 4.6}, {"m": -2, "c": -2, "color": "accent3", "label": "B", "lx": -3, "ly": 4.6}], "pts": [{"x": 0, "y": 3}, {"x": 1, "y": 1}, {"x": 0, "y": -2, "color": "accent3"}, {"x": 1, "y": -4, "color": "accent3"}]}, "exitA": [{"q": "One line has gradient 2 and another has gradient −½. At what angle do they cross? How do you know?", "a": "90°, because 2 × (−½) = −1"}, {"q": "Are lines A and B on the grid parallel, perpendicular or neither? Show how you know.", "qText": "Are lines A (through (0, −2) and (1, 1)) and B (through (0, 2) and (3, 1)) parallel, perpendicular or neither? Show how you know.", "a": "A: 3 and B: −⅓. 3 × (−⅓) = −1, so perpendicular"}, {"q": "Find the gradient of the line through (−1, 2) and (2, 8).", "a": "6 ÷ 3 = 2"}], "exitB": [{"q": "One line has gradient 3 and another has gradient −⅓. At what angle do they cross? How do you know?", "a": "90°, because 3 × (−⅓) = −1"}, {"q": "Are lines A and B on the grid parallel, perpendicular or neither? Show how you know.", "qText": "Are lines A (through (0, 3) and (1, 1)) and B (through (0, −2) and (1, −4)) parallel, perpendicular or neither? Show how you know.", "a": "A: −2 and B: −2, so parallel"}, {"q": "Find the gradient of the line through (−2, 1) and (1, 10).", "a": "9 ÷ 3 = 3"}], "plenary": {"q": "Can two lines with positive gradients ever be perpendicular?", "follow": "Use the turned triangle to explain your answer.", "graph": {"lines": [{"m": 2, "c": 0}, {"m": -0.5, "c": 0, "color": "accent3"}], "ras": [{"x": 0, "y": 0, "ax": 1, "ay": 2, "bx": -2, "by": 1}]}, "notes": "No. Turning the triangle always changes the sign. The horizontal and vertical pair is the only special case, and neither has a positive gradient."}, "answersGrid": {"lines": [{"m": 1, "c": 0, "color": "accent2"}, {"m": -1, "c": 0, "color": "accent2"}]}};
+const COL = { accent1: "var(--coral)", accent2: "var(--teal)", accent3: "var(--blue)", accent4: "var(--amber)", accent5: "var(--purple)", accent6: "var(--pink)", tx1: "var(--ink)", tx2: "var(--ink2)", bg1: "#fff", bg2: "#C9D0E0" };
+const col = (c, d) => (c && COL[c]) || d;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// ---------- maths as LaTeX ----------
+const FR = { "½": "12", "⅓": "13", "⅔": "23", "¼": "14", "¾": "34", "⅕": "15", "⅖": "25", "⅗": "35", "⅘": "45", "⅙": "16", "⅚": "56", "⅛": "18" };
+const SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹", SUB = "₀₁₂₃₄₅₆₇₈₉";
+function toTex(span) {
+  let s = span.replace(/ /g, " ");
+  s = s.replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹]+)⁄([₀₁₂₃₄₅₆₇₈₉]+)/g, (m, a, b) => `\\tfrac{${[...a].map((c) => SUP.indexOf(c)).join("")}}{${[...b].map((c) => SUB.indexOf(c)).join("")}}`);
+  s = s.replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛]/g, (c) => `\\tfrac{${FR[c][0]}}{${FR[c][1]}}`);
+  s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (m) => `^{${[...m].map((c) => SUP.indexOf(c)).join("")}}`);
+  s = s.replace(/−/g, "-").replace(/×/g, "\\times ").replace(/÷/g, "\\div ").replace(/≠/g, "\\neq ").replace(/≤/g, "\\le ").replace(/≥/g, "\\ge ").replace(/°/g, "^{\\circ}");
+  return s;
+}
+function tex(str) {
+  if (String(str).includes("\n")) return String(str).split("\n").map((ln) => (/^Hint:/.test(ln) ? `<i style="color:var(--blue)">${tex(ln)}</i>` : tex(ln))).join("<br>");
+  if (str == null) return "";
+  return MF.pieces(String(str)).map((p) => {
+    if (!p.math) return esc(p.text);
+    if (window.katex) { try { return katex.renderToString(toTex(p.text), { throwOnError: false }); } catch (e) { /* fall through */ } }
+    return `<span class="m">${esc(p.text)}</span>`;
+  }).join("");
+}
+
+// ---------- graphs as SVG ----------
+function graph(spec = {}, px = 300) {
+  const [x0, x1, xs] = spec.xr || [-5, 5, 1], [y0, y1, ys] = spec.yr || [-5, 5, 1];
+  const pad = 26, W = px, H = px, iw = W - 2 * pad, ih = H - 2 * pad;
+  const X = (x) => pad + ((x - x0) / (x1 - x0)) * iw, Y = (y) => H - pad - ((y - y0) / (y1 - y0)) * ih;
+  const id = "c" + Math.random().toString(36).slice(2, 8);
+  let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Coordinate grid"><defs><clipPath id="${id}"><rect x="${pad}" y="${pad}" width="${iw}" height="${ih}"/></clipPath></defs>`;
+  g += `<rect x="${pad}" y="${pad}" width="${iw}" height="${ih}" fill="#fff"/>`;
+  for (let x = x0; x <= x1 + 1e-9; x += xs) g += `<line x1="${X(x)}" y1="${pad}" x2="${X(x)}" y2="${H - pad}" stroke="#E1E6F0"/>`;
+  for (let y = y0; y <= y1 + 1e-9; y += ys) g += `<line x1="${pad}" y1="${Y(y)}" x2="${W - pad}" y2="${Y(y)}" stroke="#E1E6F0"/>`;
+  const ax = spec.axisAtMin ? x0 : Math.min(Math.max(0, x0), x1), ay = spec.axisAtMin ? y0 : Math.min(Math.max(0, y0), y1);
+  g += `<line x1="${pad}" y1="${Y(ay)}" x2="${W - pad}" y2="${Y(ay)}" stroke="#4A4F75" stroke-width="1.6"/><line x1="${X(ax)}" y1="${pad}" x2="${X(ax)}" y2="${H - pad}" stroke="#4A4F75" stroke-width="1.6"/>`;
+  const fs = Math.max(11, px / 26), xl = spec.xLabelStep || xs * (x1 - x0 > 12 ? 2 : 1), yl = spec.yLabelStep || ys * (y1 - y0 > 12 ? 2 : 1);
+  // Numbers sit next to the axes, not round the edge. White halo keeps them readable over grid lines.
+  const lab = (x, y, t, anchor) => `<text x="${x}" y="${y}" font-size="${fs}" text-anchor="${anchor}" fill="#4A4F75" font-weight="700" stroke="#fff" stroke-width="3" paint-order="stroke" font-family="Nunito,sans-serif">${t}</text>`;
+  const num = (v) => String(+v.toFixed(2)).replace("-", "−");
+  const tight = !spec.axisAtMin && (X(x0 + xs) - X(x0)) < fs * 2.6;
+  for (let x = x0; x <= x1 + 1e-9; x += xl) if (Math.abs(x - ax) > 1e-9 && !(tight && Math.abs(x - (ax - xs)) < 1e-9)) g += lab(X(x), Y(ay) + fs + 2, num(x), "middle");
+  for (let y = y0; y <= y1 + 1e-9; y += yl) if (Math.abs(y - ay) > 1e-9) g += lab(X(ax) - 7, Y(y) + fs / 3, num(y), "end");
+  if (!tight) g += lab(X(ax) - 7, Y(ay) + fs + 2, "0", "end");
+  if (spec.xTitle) g += `<text x="${W - pad}" y="${Y(ay) - 5}" font-size="${fs}" text-anchor="end" fill="#23264A" font-style="italic">${esc(spec.xTitle)}</text>`;
+  if (spec.yTitle) g += `<text x="${X(ax) + 5}" y="${pad - 6}" font-size="${fs}" fill="#23264A" font-style="italic">${esc(spec.yTitle)}</text>`;
+  g += `<g clip-path="url(#${id})">`;
+  for (const s of spec.segs || []) g += `<line x1="${X(s.x1)}" y1="${Y(s.y1)}" x2="${X(s.x2)}" y2="${Y(s.y2)}" stroke="${col(s.color, "#23264A")}" stroke-width="${(s.width || 2.5) * px / 300}" ${s.dash ? 'stroke-dasharray="7 5"' : ""} stroke-linecap="round"/>`;
+  for (const l of spec.lines || []) {
+    const c = col(l.color, "#23264A"), w = (l.width || 2.6) * px / 300;
+    if (l.vx !== undefined) g += `<line x1="${X(l.vx)}" y1="${pad}" x2="${X(l.vx)}" y2="${H - pad}" stroke="${c}" stroke-width="${w}"/>`;
+    else g += `<line x1="${X(x0)}" y1="${Y(l.m * x0 + l.c)}" x2="${X(x1)}" y2="${Y(l.m * x1 + l.c)}" stroke="${c}" stroke-width="${w}" ${l.dash ? 'stroke-dasharray="8 6"' : ""}/>`;
+  }
+  for (const t of spec.tris || []) {
+    const c = col(t.color, "var(--coral)");
+    g += `<line x1="${X(t.x1)}" y1="${Y(t.y1)}" x2="${X(t.x2)}" y2="${Y(t.y1)}" stroke="${c}" stroke-width="2" stroke-dasharray="5 4"/><line x1="${X(t.x2)}" y1="${Y(t.y1)}" x2="${X(t.x2)}" y2="${Y(t.y2)}" stroke="${c}" stroke-width="2" stroke-dasharray="5 4"/>`;
+    g += `<text x="${(X(t.x1) + X(t.x2)) / 2}" y="${Y(t.y1) + (t.y2 > t.y1 ? fs + 4 : -6)}" font-size="${fs}" text-anchor="middle" fill="${c}" font-weight="700">run ${String(t.x2 - t.x1).replace("-", "−")}</text>`;
+    g += `<text x="${X(t.x2) + 5}" y="${(Y(t.y1) + Y(t.y2)) / 2}" font-size="${fs}" fill="${c}" font-weight="700">rise ${String(t.y2 - t.y1).replace("-", "−")}</text>`;
+  }
+  for (const r of spec.ras || []) {
+    const k = 0.32, a = [r.ax, r.ay], b = [r.bx, r.by], na = Math.hypot(...a), nb = Math.hypot(...b);
+    const p1 = [r.x + a[0] / na * k, r.y + a[1] / na * k], p2 = [p1[0] + b[0] / nb * k, p1[1] + b[1] / nb * k], p3 = [r.x + b[0] / nb * k, r.y + b[1] / nb * k];
+    g += `<polyline points="${X(p1[0])},${Y(p1[1])} ${X(p2[0])},${Y(p2[1])} ${X(p3[0])},${Y(p3[1])}" fill="none" stroke="#23264A" stroke-width="1.6"/>`;
+  }
+  g += `</g>`;
+  for (const l of spec.lines || []) if (l.label) g += `<text x="${X(l.lx)}" y="${Y(l.ly)}" font-size="${fs * 1.25}" font-weight="800" fill="${col(l.color, "#23264A")}">${esc(l.label)}</text>`;
+  for (const p of spec.pts || []) {
+    const c = col(p.color, "var(--coral)");
+    g += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${4.5 * px / 300}" fill="${c}"/>`;
+    if (p.label) g += `<text x="${X(p.x) + (p.left ? -6 : 6)}" y="${Y(p.y) - 6}" font-size="${fs}" font-weight="700" text-anchor="${p.left ? "end" : "start"}" fill="${c}">${esc(p.label)}</text>`;
+  }
+  return g + `</svg>`;
+}
+function numberLine(o, px = 420) {
+  const n = o.to - o.from, W = px, X = (v) => 20 + ((v - o.from) / n) * (W - 40);
+  let g = `<svg viewBox="0 0 ${W} 60" role="img" aria-label="Number line"><line x1="10" y1="22" x2="${W - 10}" y2="22" stroke="#23264A" stroke-width="2"/>`;
+  for (let v = o.from; v <= o.to; v++) g += `<line x1="${X(v)}" y1="16" x2="${X(v)}" y2="28" stroke="#23264A"/><text x="${X(v)}" y="46" font-size="14" text-anchor="middle" font-family="STIX Two Text,serif">${String(v).replace("-", "−")}</text>`;
+  const end = o.dir > 0 ? W - 12 : 12;
+  g += `<line x1="${X(o.at)}" y1="22" x2="${end}" y2="22" stroke="var(--coral)" stroke-width="4"/><polygon points="${end},22 ${end - 10 * o.dir},15 ${end - 10 * o.dir},29" fill="var(--coral)"/>`;
+  g += `<circle cx="${X(o.at)}" cy="22" r="7" fill="${o.open ? "#fff" : "var(--coral)"}" stroke="var(--coral)" stroke-width="3"/></svg>`;
+  return g;
+}
+
+// ---------- explorer (parallel and perpendicular grid) ----------
+function mountExplorer(host) {
+  host.innerHTML = `<div class="explorer">
+    <div class="stagebox"><canvas aria-label="Grid with two lines you can drag"></canvas></div>
+    <div class="ctl">
+      <div class="row"><span class="tag" style="background:var(--a)">A</span><input type="text" data-k="A" aria-label="Equation of line A"><button data-go="A">Draw</button></div>
+      <div class="row"><span class="tag" style="background:var(--b)">B</span><input type="text" data-k="B" aria-label="Equation of line B"><button data-go="B">Draw</button></div>
+      <div class="err"></div>
+      <div class="status"></div>
+      <div class="row"><button data-act="par">Make B parallel</button><button data-act="perp">Make B perpendicular</button><button data-act="turn" class="primary">Turn B 90°</button><button data-act="reset">Start again</button></div>
+      <div class="muted small">Drag a dot to turn a line. Drag the middle of a line to slide it.</div>
+    </div></div>`;
+  const q = (s) => host.querySelector(s);
+  const start = () => ({ A: { p: { x: 0, y: 1 }, q: { x: 2, y: 5 } }, B: { p: { x: 0, y: -4 }, q: { x: 2, y: 0 } } });
+  let S = start(), anim = null;
+  const lineOf = (k) => lineThrough(S[k].p, S[k].q);
+  const dir = (k) => ({ dx: S[k].q.x - S[k].p.x, dy: S[k].q.y - S[k].p.y });
+  function status() {
+    const A = lineOf("A"), B = lineOf("B"), da = dir("A"), db = dir("B");
+    const dot = da.dx * db.dx + da.dy * db.dy, cross = da.dx * db.dy - da.dy * db.dx;
+    const ma = gradientOf(A), mb = gradientOf(B), st = q(".status");
+    const same = Math.abs(cross) < 1e-9 && Math.abs((A.A * B.C - B.A * A.C)) < 1e-9 && Math.abs((A.B * B.C - B.B * A.C)) < 1e-9;
+    const fmt = (m) => (isFinite(m) ? Frac.text(m) : "undefined");
+    const prod = isFinite(ma) && isFinite(mb) ? `${Frac.text(ma)} × ${mb < 0 ? "(" + Frac.text(mb) + ")" : Frac.text(mb)} = ${Frac.text(ma * mb)}` : "";
+    if (same) { st.style.background = "var(--warn)"; st.innerHTML = "Same line<small>Both equations describe one line.</small>"; }
+    else if (Math.abs(cross) < 1e-9) { st.style.background = "var(--good)"; st.innerHTML = `Parallel<small>Both gradients are ${fmt(ma)}. They never meet.</small>`; }
+    else if (Math.abs(dot) < 1e-9) { st.style.background = "var(--b)"; st.innerHTML = `Perpendicular<small>${prod || "Horizontal and vertical"}: they meet at 90°.</small>`; }
+    else { st.style.background = "var(--muted)"; st.innerHTML = `Neither<small>Gradients ${fmt(ma)} and ${fmt(mb)}. ${prod ? prod + ", not −1." : ""} They meet at about ${Math.round(Math.atan2(Math.abs(cross), Math.abs(dot)) * 180 / Math.PI)}°.</small>`; }
+    for (const k of ["A", "B"]) { const inp = q(`input[data-k=${k}]`); if (document.activeElement !== inp) inp.value = eqText(lineOf(k)); }
+  }
+  const g = new Grid(q("canvas"), {
+    onDraw(G) {
+      for (const k of ["A", "B"]) G.line(lineOf(k), G.css(k === "A" ? "--a" : "--b"), 4);
+      for (const k of ["A", "B"]) {
+        const L2 = S[k]; if (Math.abs(L2.q.x - L2.p.x) > 1e-9 && Math.abs(L2.q.y - L2.p.y) > 1e-9) { const [a, b] = L2.p.x < L2.q.x ? [L2.p, L2.q] : [L2.q, L2.p]; G.triangle(a, b, G.css(k === "A" ? "--a" : "--b")); }
+        G.dot(L2.p.x, L2.p.y, G.css(k === "A" ? "--a" : "--b"), 9, true); G.dot(L2.q.x, L2.q.y, G.css(k === "A" ? "--a" : "--b"), 9, true);
+      }
+      status();
+    },
+  });
+  for (const k of ["A", "B"]) {
+    g.handles.push({ get: () => S[k].p, set: (w) => { if (w.x !== S[k].q.x || w.y !== S[k].q.y) S[k].p = { x: w.x, y: w.y }; } });
+    g.handles.push({ get: () => S[k].q, set: (w) => { if (w.x !== S[k].p.x || w.y !== S[k].p.y) S[k].q = { x: w.x, y: w.y }; } });
+    g.handles.push({
+      hit(px, py) { const a = S[k], ax = g.sx(a.p.x), ay = g.sy(a.p.y), bx = g.sx(a.q.x), by = g.sy(a.q.y), dx = bx - ax, dy = by - ay, t = ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1); if (Math.hypot(px - ax, py - ay) < 22 || Math.hypot(px - bx, py - by) < 22) return 99; return Math.hypot(px - ax - t * dx, py - ay - t * dy) + 6; },
+      get: () => S[k].p, start: () => ({ p: { ...S[k].p }, q: { ...S[k].q } }),
+      set: (w, o) => { S[k].p = { x: o.p.x + w.dx, y: o.p.y + w.dy }; S[k].q = { x: o.q.x + w.dx, y: o.q.y + w.dy }; },
+    });
+  }
+  host.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => fromEq(b.dataset.go)));
+  host.querySelectorAll("input[data-k]").forEach((i) => (i.onkeydown = (e) => { if (e.key === "Enter") fromEq(i.dataset.k); e.stopPropagation(); }));
+  function fromEq(k) {
+    const r = parseLine(q(`input[data-k=${k}]`).value);
+    if (r.error) { q(".err").textContent = `${k}: ${r.error}`; return; }
+    q(".err").textContent = "";
+    if (isVertical(r)) { const x = r.C / r.A; S[k] = { p: { x, y: 0 }, q: { x, y: 2 } }; }
+    else { const m = gradientOf(r), c = interceptOf(r), f = Frac.approx(m, 6); S[k] = { p: { x: 0, y: c }, q: { x: f ? f[1] : 1, y: c + (f ? f[0] : m) } }; }
+    g.draw();
+  }
+  host.querySelector("[data-act=par]").onclick = () => { const d = dir("A"); S.B.q = { x: S.B.p.x + d.dx, y: S.B.p.y + d.dy }; g.draw(); };
+  host.querySelector("[data-act=perp]").onclick = () => { const d = dir("A"); S.B.q = { x: S.B.p.x - d.dy, y: S.B.p.y + d.dx }; g.draw(); };
+  host.querySelector("[data-act=reset]").onclick = () => { S = start(); q(".err").textContent = ""; g.draw(); };
+  host.querySelector("[data-act=turn]").onclick = () => {
+    if (anim) return;
+    const piv = { ...S.B.p }, v0 = { x: S.B.q.x - piv.x, y: S.B.q.y - piv.y }, t0 = performance.now();
+    const dur = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 900;
+    const step = (now) => {
+      const t = dur ? Math.min(1, (now - t0) / dur) : 1, a = (Math.PI / 2) * (1 - Math.cos(Math.PI * t)) / 2;
+      S.B.q = { x: piv.x + v0.x * Math.cos(a) - v0.y * Math.sin(a), y: piv.y + v0.x * Math.sin(a) + v0.y * Math.cos(a) };
+      if (t >= 1) { S.B.q = { x: piv.x - v0.y, y: piv.y + v0.x }; anim = null; g.draw(); return; }
+      g.draw(); anim = requestAnimationFrame(step);
+    };
+    anim = requestAnimationFrame(step);
+  };
+  return g;
+}
+
+// ---------- teacher slides ----------
+const KIND = { donow: ["Do Now", "var(--purple)"], kw: ["Key words", "var(--teal)"], explore: ["Explore", "var(--blue)"], concept: ["New idea", "var(--amber)"], ido: ["I do · We do", "var(--coral)"], how: ["How to", "var(--amber)"], mwb: ["Mini whiteboards", "var(--blue)"], peer: ["Peer review", "var(--pink)"], act: ["Activity", "var(--teal)"], prob: ["Problem solving", "var(--purple)"], hinge: ["Hinge", "var(--coral)"], tier: ["Tiered practice", "var(--amber)"], exit: ["Exit ticket", "var(--ink2)"], plen: ["Plenary", "var(--purple)"], obj: ["Objectives", "var(--coral)"] };
+const slides = [];
+function slide(kind, title, html, opt = {}) { slides.push({ kind, title, html, ...opt }); }
+const head = (kind, title, timer) => `<div class="shead"><span class="chip" style="background:${KIND[kind][1]}">${KIND[kind][0]}</span><h2>${tex(title)}</h2>${timer ? `<button class="timer" data-mins="${timer}">${timer}:00</button>` : ""}</div>`;
+const letters = "ABCD";
+
+function buildSlides() {
+  slide(null, "", `<div style="display:flex;height:100%;align-items:center;gap:40px"><div style="flex:1"><div class="chip" style="background:var(--coral);display:inline-block;margin-bottom:16px">Year 8 · Linear graphs · L9</div><h2 style="font:800 58px/1.1 var(--display);margin:0 0 14px">${esc(L.title)}</h2><p class="mid" style="opacity:.85;margin:0">${esc(L.subtitle || "")}</p></div><div class="svgwrap" style="width:420px">${graph({ lines: [{ m: 2, c: 0, color: "accent1" }, { m: -0.5, c: 0, color: "accent2" }, { m: 2, c: 3, color: "accent3" }], ras: [{ x: 0, y: 0, ax: 1, ay: 2, bx: -2, by: 1 }] }, 420)}</div></div>`, { dark: true });
+  slide("obj", "Today's learning objectives", head("obj", "Today's learning objectives") + `<div class="sbody">${L.objectives.map((o) => `<div class="col card"><span class="badge" style="background:var(--coral)">${o.n}</span><div class="mid" style="font-weight:800">${tex(o.head)}</div><div class="small">${tex(o.text)}</div><div class="small muted" style="margin-top:auto">Exit ticket Q${o.n}</div></div>`).join("")}</div>`);
+  slide("donow", "Do Now", head("donow", "Do Now", 5) + `<div class="grid2" style="flex:1">${L.doNow.map((d, i) => `<div class="card"><div class="small" style="color:var(--blue);font-weight:800">${i + 1} · ${esc(d.tag)}</div><div class="mid">${tex(d.q)}</div>${d.line ? `<div class="svgwrap" style="max-width:460px">${numberLine(d.line)}</div>` : ""}<div class="ans rv" style="margin-top:8px">${tex(d.a)}</div></div>`).join("")}</div>`);
+  slide("kw", "Key words", head("kw", "Key words") + `<div class="grid2">${L.keywords.map((k) => `<div class="kw"><b>${tex(k.word)}</b><div>${tex(k.meaning)}</div><div class="eg"><em>e.g.</em> ${tex(k.eg)}</div></div>`).join("")}</div>`);
+  slide("explore", "Explore: parallel and perpendicular lines", head("explore", "Explore: parallel and perpendicular lines") + `<div class="sbody"><div class="explorer-host" style="flex:1" data-explorer></div><div class="card small" style="width:300px"><b style="color:var(--coral)">Ask the class</b><ol style="padding-left:20px">${L.explore.prompts.map((p) => `<li style="margin-bottom:8px">${tex(p)}</li>`).join("")}</ol></div></div>`, { explorer: true });
+
+  L.cycles.forEach((cy, ci) => {
+    slide(null, "", `<div style="display:flex;height:100%;align-items:center;gap:40px"><div style="flex:1"><div style="color:var(--coral);font-weight:800;font-size:20px">Part ${ci + 1} of ${L.cycles.length} · ${esc(cy.los)}</div><h2 style="font:800 54px/1.1 var(--display);margin:10px 0 0">${tex(cy.title)}</h2></div><div class="svgwrap" style="width:380px">${graph(cy.sectionGrid || { lines: [{ m: 2, c: 1, color: "accent1" }, { m: 2, c: -2, color: "accent1" }] }, 380)}</div></div>`, { dark: true });
+    const C0 = cy.concept;
+    slide("concept", C0.title, head("concept", C0.title) + `<div class="sbody"><div class="col"><ol class="mid" style="padding-left:28px;margin:0">${C0.points.map((p) => `<li style="margin-bottom:10px">${tex(p)}</li>`).join("")}</ol><div class="keyidea rv" style="margin-top:auto"><b>Key idea</b> ${tex(C0.key)}</div></div><div class="svgwrap" style="width:470px">${graph(C0.graph || {}, 470)}</div></div>`);
+    cy.pairs.forEach((p, pi) => {
+      const side = (lab, s, colr) => `<div class="col"><span class="chip" style="background:${colr};align-self:flex-start">${lab}</span><div class="big" style="font-weight:800">${tex(s.q)}</div>${s.graph ? `<div class="svgwrap" style="width:330px">${graph(s.graph, 330)}</div>` : ""}<div style="flex:1"></div></div>`;
+      slide("ido", `I do, we do ${pi + 1}`, head("ido", `I do, we do ${pi + 1}`) + `<div class="sbody">${side("I do", p.ido, "var(--coral)")}<div style="width:2px;background:var(--line)"></div>${side("We do", p.wedo, "var(--teal)")}</div>`, { notes: `I do: ${p.ido.steps.join("; ")}. We do: ${p.wedo.steps.join("; ")}` });
+      if (p.method) slide("how", `How to: ${p.method.title}`, head("how", `How to: ${p.method.title.charAt(0).toLowerCase() + p.method.title.slice(1)}`) + `<div class="small muted" style="margin-bottom:10px"><b>Shown on the I do example:</b> ${tex(p.ido.qText || p.ido.q)}</div><div style="display:flex;flex-direction:column;gap:10px">${p.method.steps.map(([a, b], i) => `<div class="howrow step"><div class="s"><span><b style="color:var(--coral);margin-right:12px">${i + 1}</b>${tex(a)}</span></div><div class="e"><span>${tex(b)}</span></div></div>`).join("")}</div>`);
+    });
+    cy.mcqs.forEach((m, mi) => slide("mwb", `Mini whiteboards ${mi + 1}`, mcqHTML("mwb", `Mini whiteboards ${mi + 1}`, m)));
+    cy.miscons.forEach((m) => slide("peer", `Peer review: check ${m.who}'s work`, peerHTML(m)));
+    const A = cy.activity, Ach = CHECKS.activity[ci];
+    let n = 0;
+    const tierCol = (key, label, fill) => `<div class="tier ${key}"><h3 style="background:${fill}">${label}</h3><ol start="${n + 1}">${A.tiers[key].map((qq) => { n++; return `<li>${tex(qq.q)}<span class="a rv">${tex(qq.a)}</span></li>`; }).join("")}</ol>${A.graph && A.graph.tier === key ? `<div class="svgwrap" style="width:230px;margin:auto auto 10px">${graph(A.graph, 230)}</div>` : ""}</div>`;
+    slide("act", A.title, head("act", A.title, A.mins) + `<div class="small muted" style="margin:-8px 0 10px"><i>Start at your colour. Everyone aims to finish yellow: that is the exam standard.</i></div><div class="tiers">${tierCol("green", "Green: build up", "var(--green)")}${tierCol("yellow", "Yellow: exam standard", "var(--yellow)")}${tierCol("red", "Red: challenge", "var(--red)")}</div>`);
+    if (cy.problem) {
+      const P = cy.problem;
+      slide("prob", `Problem solving: ${P.title}`, head("prob", `Problem solving: ${P.title.charAt(0).toLowerCase() + P.title.slice(1)}`, 4) + `<div class="sbody"><div class="col"><div class="mid">${tex(P.context)}</div><div class="card mid" style="font-weight:800">${tex(P.question)}</div><div class="small"><b style="color:var(--coral)">Think about</b><ol style="margin:4px 0">${P.think.map((t) => `<li>${tex(t)}</li>`).join("")}</ol></div><div class="keyidea rv small">${P.answer.map((a) => tex(a)).join("<br>")}</div></div><div class="svgwrap" style="width:440px">${graph(P.graph, 440)}</div></div>`);
+    }
+    slide("hinge", `Hinge question ${ci + 1}`, mcqHTML("hinge", `Hinge question ${ci + 1}`, cy.hinge));
+  });
+
+  const T = L.tiered, pairs = PRACTICE_PAIRS.map((p, i) => `<div style="text-align:center"><b class="small">Pair ${i + 1}</b><div class="svgwrap">${graph({ lines: [p.a, Object.assign({ color: "accent3" }, p.b)] }, 190)}</div></div>`).join("");
+  slide("tier", "Tiered practice: practice pairs", head("tier", "Tiered practice: practice pairs", 15) + `<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px">${pairs}</div><div class="small muted" style="margin-top:8px">Line a is dark, line b is blue. Parallel, perpendicular or neither?</div>`);
+  [["bronze", "Bronze: secure the method", "var(--amber)"], ["silver", "Silver: vary the numbers and the form", "var(--purple)"], ["gold", "Gold: reason, generalise, spot the trap", "var(--pink)"]].forEach(([k, t, c]) => {
+    slide("tier", t, head("tier", t) + `<ol class="small" style="display:flex;flex-direction:column;gap:9px;margin:0">${T[k].map(([lo, q, a]) => `<li><span class="chip" style="background:${c};font-size:11px;padding:2px 8px">${lo}</span> ${tex(q)}<span class="a rv" style="display:block;color:var(--teal);font-weight:800">${tex(a)}</span></li>`).join("")}</ol>`);
+  });
+  const exitHTML = (items, gspec, title, sub) => head("exit", title, sub ? null : 4) + `${sub ? `<div class="small" style="color:var(--coral);margin:-8px 0 8px"><i>${sub}</i></div>` : ""}<div class="sbody"><ol class="col mid" style="margin:0;padding-left:28px">${items.map((it, i) => `<li style="margin-bottom:12px"><b style="color:var(--blue)">${esc(L.objectives[i].short)}</b> ${tex(it.q)}<span class="a rv" style="display:block;color:var(--teal);font-weight:800">${tex(it.a)}</span></li>`).join("")}</ol>${gspec ? `<div class="svgwrap" style="width:360px">${graph(gspec, 360)}</div>` : ""}</div>`;
+  slide("exit", "Exit ticket A", exitHTML(L.exitA, L.exitAGraph, "Exit ticket A"));
+  slide("exit", "Exit ticket B", exitHTML(L.exitB, L.exitBGraph, "Exit ticket B", "Only do the questions you got wrong on Exit ticket A."));
+  slide("plen", "Plenary", head("plen", "Plenary") + `<div class="sbody"><div class="col"><div class="big" style="font-weight:800">${tex(L.plenary.q)}</div><div class="mid muted">${tex(L.plenary.follow || "")}</div></div><div class="svgwrap" style="width:400px">${graph(L.plenary.graph || {}, 400)}</div></div>`);
+}
+function mcqHTML(kind, title, m) {
+  const ai = letters.indexOf(m.ans);
+  const graphs = m.graphs ? `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">${m.graphs.map((g, i) => `<div><span class="badge" style="background:var(--coral)">${letters[i]}</span><div class="svgwrap">${graph(g, 250)}</div><div class="small rv" style="text-align:center;${i === ai ? "color:var(--teal);font-weight:800" : ""}">${tex(m.why[i])}</div></div>`).join("")}</div>`
+    : `<div class="grid2">${m.opts.map((o, i) => `<div class="opt ${i === ai ? "right" : ""}" data-right="${i === ai}"><span class="badge" style="background:var(--coral)">${letters[i]}</span><span>${tex(o)}<span class="why rv">${tex((m.why || [])[i] || "")}</span></span></div>`).join("")}</div>`;
+  return head(kind, title) + `<div class="mid" style="margin-bottom:14px">${tex(m.qText && !m.graphs ? m.q : m.q)}</div>${graphs}<div class="small muted" style="margin-top:auto"><i>Mini whiteboards: 3, 2, 1… show me!</i></div>`;
+}
+function peerHTML(m) {
+  return head("peer", `Peer review: check ${m.who}'s work`) + `<div class="sbody"><div class="col"><div class="mid"><b class="muted">Question:</b> ${tex(m.task)}</div><div class="work"><div class="who">${esc(m.who)}'s working</div>${m.lines.map((l, i) => `<div class="wline" data-i="${i}" data-wrong="${i === m.wrong}"><span class="n">${i + 1}</span>${esc(l)}<span class="mk"></span></div>`).join("")}</div></div><div class="col" style="max-width:${m.graph ? 420 : 460}px">${m.graph ? `<div class="svgwrap" style="width:300px;align-self:center">${graph(m.graph, 300)}</div>` : ""}<div class="card small"><ol style="margin:0;padding-left:20px"><li>Tick each line ${esc(m.who)} got right.</li><li>Find the first line that is wrong.</li><li>What misconception caused it?</li><li>Correct the working from that line.</li></ol></div><div class="keyidea small rv" data-peer><b>Line ${m.wrong + 1}:</b> ${tex(m.why)}<br><b>Correct working:</b> ${(Array.isArray(m.fix) ? m.fix : [m.fix]).map(tex).join("<br>")}</div></div></div>`;
+}
+
+let cur = 0, explorerMounted = null;
+function renderStage() {
+  const st = document.getElementById("stage");
+  st.innerHTML = slides.map((s, i) => `<section class="slide ${s.dark ? "dark" : ""}" data-i="${i}" aria-label="Slide ${i + 1}">${s.html}</section>`).join("");
+  st.querySelectorAll(".timer").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); startTimer(b); }));
+  show(cur);
+}
+function show(i) {
+  cur = Math.max(0, Math.min(slides.length - 1, i));
+  document.querySelectorAll(".slide").forEach((s, k) => s.classList.toggle("active", k === cur));
+  document.getElementById("counter").textContent = `${cur + 1} / ${slides.length}`;
+  const sl = document.querySelector(`.slide[data-i="${cur}"]`);
+  const host = sl.querySelector("[data-explorer]");
+  if (host && !host.dataset.mounted) { host.dataset.mounted = "1"; mountExplorer(host); }
+  try { localStorage.setItem("l9-slide", cur); } catch (e) { /* storage not available */ }
+}
+function step(d) {
+  const sl = document.querySelector(`.slide[data-i="${cur}"]`);
+  const hasRv = !!sl.querySelector(".rv");
+  if (d > 0) {
+    const nxt = sl.querySelector(".step:not(.shown)");
+    if (nxt) { nxt.classList.add("shown"); return; }
+    if (hasRv && !sl.classList.contains("revealed")) { sl.classList.add("revealed"); revealExtras(sl); return; }
+    show(cur + 1);
+  } else {
+    if (sl.classList.contains("revealed")) { sl.classList.remove("revealed"); revealExtras(sl); return; }
+    const shown = sl.querySelectorAll(".step.shown");
+    if (shown.length) { shown[shown.length - 1].classList.remove("shown"); return; }
+    show(cur - 1);
+  }
+}
+function revealExtras(sl) {
+  const done = sl.classList.contains("revealed");
+  sl.querySelectorAll(".opt[data-right=true]").forEach((o) => o.classList.toggle("shown-ans", done));
+  const peer = sl.querySelector("[data-peer]");
+  if (peer) {
+    const on = done;
+    sl.querySelectorAll(".wline").forEach((w) => {
+      const i = +w.dataset.i, wrongI = +sl.querySelector('.wline[data-wrong="true"]').dataset.i;
+      w.classList.toggle("bad", on && i === wrongI);
+      w.querySelector(".mk").textContent = on ? (i < wrongI ? "✓" : i === wrongI ? "✗" : "") : "";
+      w.querySelector(".mk").style.color = i === wrongI ? "var(--coral)" : "var(--teal)";
+    });
+  }
+}
+function startTimer(b) {
+  if (b._t) { clearInterval(b._t); b._t = null; b.textContent = `${b.dataset.mins}:00`; b.classList.remove("done"); return; }
+  let left = b.dataset.mins * 60;
+  b._t = setInterval(() => { left--; b.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`; if (left <= 0) { clearInterval(b._t); b._t = null; b.textContent = "Time!"; b.classList.add("done"); } }, 1000);
+}
+function fit() {
+  const t = document.getElementById("teacher"), s = Math.min((t.clientWidth - 24) / 1280, (t.clientHeight - 24) / 720);
+  document.getElementById("stage").style.transform = `scale(${s})`;
+}
+
+// ---------- student mode ----------
+const SAVE = "l9-student";
+let state = {};
+try { state = JSON.parse(localStorage.getItem(SAVE) || "{}"); } catch (e) { state = {}; }
+const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(state)); } catch (e) { /* storage not available */ } };
+
+function parseNum(s) {
+  let t = String(s).trim().replace(/[−–]/g, "-").replace(/\s+/g, "");
+  t = t.replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛]/g, (c) => `${FR[c][0]}/${FR[c][1]}`);
+  t = t.replace(/°$/, "");
+  const m = t.match(/^(-?)(\d*\.?\d+)(?:\/(\d*\.?\d+))?$/);
+  if (!m) return NaN;
+  const v = parseFloat(m[2]) / (m[3] ? parseFloat(m[3]) : 1);
+  return m[1] ? -v : v;
+}
+const sameLine = (a, b) => Math.abs(a.A * b.B - b.A * a.B) < 1e-9 && Math.abs(a.A * b.C - b.A * a.C) < 1e-9 && Math.abs(a.B * b.C - b.B * a.C) < 1e-9;
+function checkPart(spec, val) {
+  if (val === undefined || val === null || val === "") return null;
+  switch (spec.t) {
+    case "yn": case "choice": return val === spec.v;
+    case "num": { const v = parseNum(val); return isFinite(v) && Math.abs(v - spec.v) < 1e-6; }
+    case "eq": { const r = parseLine(val), e = parseLine(spec.v); return !r.error && sameLine(r, e); }
+    case "text": { const t = String(val).toLowerCase().replace(/\s+/g, "").replace(/[−–]/g, "-"); return spec.v.includes(t); }
+    case "coords": {
+      const rule = parseLine(spec.rule), pts = [...String(val).replace(/[−–]/g, "-").matchAll(/\(\s*(-?\d*\.?\d+)\s*,\s*(-?\d*\.?\d+)\s*\)/g)].map((m) => [+m[1], +m[2]]);
+      const good = pts.filter(([x, y]) => Math.abs(rule.A * x + rule.B * y - rule.C) < 1e-9 && !(spec.exclude || []).some(([ex, ey]) => ex === x && ey === y));
+      const uniq = new Set(good.map((p) => p.join(",")));
+      return uniq.size >= (spec.min || 1) && good.length === pts.length;
+    }
+  }
+  return null;
+}
+
+// One question card. key: storage key; parts: check specs or null for self-mark.
+function qCard(key, num, numCol, qText, model, parts, extra = "") {
+  const st = state[key] || (state[key] = { v: [], tries: 0 });
+  const el = document.createElement("div");
+  el.className = "q";
+  const inputs = (parts || []).map((p, i) => {
+    const lab = p.label ? `<label>${esc(p.label)}</label>` : "";
+    if (p.t === "yn") return `<div class="part" data-p="${i}">${lab}<button data-val="true">Yes</button><button data-val="false">No</button><span class="res"></span></div>`;
+    if (p.t === "choice") return `<div class="part" data-p="${i}">${lab}${p.opts.map((o, k) => `<button data-val="${k}">${tex(o)}</button>`).join("")}<span class="res"></span></div>`;
+    const ph = { num: "e.g. −1/2", eq: "e.g. y = 2x + 1", coords: "e.g. (1, 4), (2, 5)", text: "" }[p.t];
+    return `<div class="part" data-p="${i}">${lab}<input type="text" placeholder="${ph}" aria-label="${esc(p.label || "Answer")}"><span class="res"></span></div>`;
+  }).join("");
+  el.innerHTML = `<div class="qt"><span class="qn" style="background:${numCol}">${num}</span>${tex(qText)}</div>${extra}${parts ? inputs : `<textarea aria-label="Your working"></textarea>`}
+    <div class="qactions">${parts ? `<button class="primary" data-check>Check</button>` : ""}<button data-show ${parts ? "hidden" : ""}>Show the answer</button><span class="fb small"></span></div>
+    <div class="model hidden">${tex(model)}${parts ? "" : `<div class="qactions"><button data-self="1">I got it</button><button data-self="0">Not yet</button></div>`}</div>`;
+  const parts$ = el.querySelectorAll(".part");
+  parts$.forEach((pe, i) => {
+    const p = parts[i];
+    pe.querySelectorAll("button[data-val]").forEach((b) => {
+      const val = p.t === "yn" ? b.dataset.val === "true" : +b.dataset.val;
+      if (st.v[i] === val) b.classList.add("sel");
+      b.onclick = () => { st.v[i] = val; pe.querySelectorAll("button").forEach((x) => x.classList.toggle("sel", x === b)); save(); };
+    });
+    const inp = pe.querySelector("input");
+    if (inp) { inp.value = st.v[i] || ""; inp.oninput = () => { st.v[i] = inp.value; save(); }; }
+  });
+  const showModel = () => el.querySelector(".model").classList.remove("hidden");
+  function mark(silent) {
+    let all = true;
+    parts$.forEach((pe, i) => {
+      const ok = checkPart(parts[i], st.v[i]);
+      const r = pe.querySelector(".res");
+      r.textContent = ok === null ? "" : ok ? "✓" : "✗"; r.className = "res " + (ok ? "ok" : "no");
+      if (!ok) all = false;
+    });
+    st.ok = all;
+    el.querySelector(".fb").textContent = all ? "Correct!" : silent ? "" : st.tries >= 2 ? "Have another look, or check the answer." : "Not quite. Check your working and try again.";
+    el.querySelector(".fb").style.color = all ? "var(--teal)" : "var(--coral)";
+    if (all || st.tries >= 2) { el.querySelector("[data-show]").hidden = false; }
+    if (all) showModel();
+    return all;
+  }
+  const chk = el.querySelector("[data-check]");
+  if (chk) chk.onclick = () => { st.tries++; mark(false); save(); el.dispatchEvent(new CustomEvent("checked", { bubbles: true })); };
+  el.querySelector("[data-show]").onclick = () => { showModel(); st.shown = true; save(); };
+  el.querySelectorAll("[data-self]").forEach((b) => (b.onclick = () => { st.ok = b.dataset.self === "1"; save(); b.parentElement.querySelectorAll("button").forEach((x) => x.classList.toggle("sel", x === b)); }));
+  if (st.tries) mark(true);
+  if (st.shown) showModel();
+  return el;
+}
+
+function buildStudent() {
+  const root = document.getElementById("student");
+  const secs = [["donow", "Do Now"], ["explore", "Explore"], ["p1", "Part 1"], ["p2", "Part 2"], ["practice", "Practice"], ["exit", "Exit ticket"], ["handin", "Hand in"]];
+  root.innerHTML = `<div class="tabs" role="tablist">${secs.map(([k, t]) => `<button data-sec="${k}" aria-pressed="false">${t}</button>`).join("")}</div><div id="secs"></div>`;
+  const box = root.querySelector("#secs");
+  const make = {
+    donow() {
+      const d = document.createElement("div");
+      d.innerHTML = `<h2>Do Now</h2><p class="intro">Four questions from earlier lessons. Check each one.</p>`;
+      L.doNow.forEach((q, i) => d.appendChild(qCard(`dn${i}`, i + 1, "var(--purple)", q.qText || q.q, q.a, CHECKS.doNow[i], q.line ? `<div class="svgwrap" style="max-width:420px">${numberLine(q.line)}</div>` : "")));
+      return d;
+    },
+    explore() {
+      const d = document.createElement("div");
+      d.innerHTML = `<h2>Explore</h2><p class="intro">Drag the dots, or type equations, and watch the box change.</p><div class="explorer-host" style="height:min(78vh,620px)"></div><ol>${L.explore.prompts.map((p) => `<li>${tex(p)}</li>`).join("")}</ol>`;
+      setTimeout(() => mountExplorer(d.querySelector(".explorer-host")), 0);
+      return d;
+    },
+    p1() { return partSection(0); },
+    p2() { return partSection(1); },
+    practice() {
+      const d = document.createElement("div");
+      d.innerHTML = `<h2>Tiered practice</h2><p class="intro">Choose your challenge. Move up a tier after five correct in a row.</p><div class="tierpick"><button class="g" data-t="bronze">Bronze</button><button class="y" data-t="silver">Silver</button><button class="r" data-t="gold">Gold</button></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;background:#fff;border-radius:14px;padding:10px">${PRACTICE_PAIRS.map((p, i) => `<div style="text-align:center"><b class="small">Pair ${i + 1}</b><div class="svgwrap">${graph({ lines: [p.a, Object.assign({ color: "accent3" }, p.b)] }, 170)}</div></div>`).join("")}</div><div data-list></div>`;
+      const list = d.querySelector("[data-list]");
+      const pick = (t) => {
+        state.tier = t; save();
+        d.querySelectorAll(".tierpick button").forEach((b) => b.classList.toggle("primary", b.dataset.t === t));
+        list.innerHTML = "";
+        L.tiered[t].forEach(([lo, q, a], i) => list.appendChild(qCard(`tp-${t}-${i}`, i + 1, "var(--amber)", q, a, null)));
+      };
+      d.querySelectorAll(".tierpick button").forEach((b) => (b.onclick = () => pick(b.dataset.t)));
+      if (state.tier) setTimeout(() => pick(state.tier), 0);
+      return d;
+    },
+    exit() {
+      const d = document.createElement("div");
+      d.innerHTML = `<h2>Exit ticket A</h2><p class="intro">Do these on your own. Check each one, then see which Exit ticket B questions to do.</p>${L.exitAGraph ? `<div class="svgwrap" style="max-width:320px">${graph(L.exitAGraph, 320)}</div>` : ""}`;
+      L.exitA.forEach((q, i) => d.appendChild(qCard(`exA${i}`, i + 1, "var(--ink2)", q.q, q.a, CHECKS.exitA[i])));
+      const sum = document.createElement("div"); sum.className = "summary"; d.appendChild(sum);
+      const hw = document.createElement("div"); d.appendChild(hw);
+      const update = () => {
+        const done = L.exitA.map((_, i) => state[`exA${i}`] && state[`exA${i}`].tries > 0);
+        if (!done.every(Boolean)) { sum.textContent = "Check all three questions to see your score and which Exit ticket B questions to do."; hw.innerHTML = ""; return; }
+        const wrong = L.exitA.map((_, i) => !state[`exA${i}`].ok);
+        const score = wrong.filter((w) => !w).length;
+        sum.innerHTML = `<b>Score: ${score} out of ${L.exitA.length}.</b> ${score === L.exitA.length ? "All correct: no Exit ticket B questions for you. Well done." : `Now do Exit ticket B question${wrong.filter(Boolean).length > 1 ? "s" : ""} ${wrong.map((w, i) => (w ? i + 1 : null)).filter(Boolean).join(" and ")}.`}`;
+        hw.innerHTML = score === L.exitA.length ? "" : `<h2>Exit ticket B</h2>${L.exitBGraph && wrong[1] ? `<div class="svgwrap" style="max-width:320px">${graph(L.exitBGraph, 320)}</div>` : ""}`;
+        L.exitB.forEach((q, i) => { if (wrong[i]) hw.appendChild(qCard(`exB${i}`, i + 1, "var(--ink2)", q.q, q.a, CHECKS.exitB[i])); });
+      };
+      d.addEventListener("checked", update); setTimeout(update, 0);
+      return d;
+    },
+  };
+  make.handin = () => handinSection();
+  function partSection(ci) {
+    const cy = L.cycles[ci], A = cy.activity, d = document.createElement("div");
+    d.innerHTML = `<h2>Part ${ci + 1}: ${tex(cy.title)}</h2>`;
+    cy.miscons.forEach((m, mi) => {
+      const pr = document.createElement("div"); pr.className = "q";
+      const key = `peer${ci}-${mi}`, st = state[key] || (state[key] = {});
+      pr.innerHTML = `<div class="qt"><span class="qn" style="background:var(--pink)">Peer review</span>${tex(m.task)}</div>${m.graph ? `<div class="svgwrap" style="max-width:280px">${graph(m.graph, 280)}</div>` : ""}<div class="work"><div class="who">${esc(m.who)}'s working: tap the first line that is wrong</div>${m.lines.map((l, i) => `<div class="wline clickline" data-i="${i}" tabindex="0" role="button"><span class="n">${i + 1}</span>${esc(l)}<span class="mk"></span></div>`).join("")}</div><div class="fb small" style="margin-top:6px"></div><div class="model hidden"><b>Line ${m.wrong + 1}:</b> ${tex(m.why)}<br><b>Correct working:</b> ${(Array.isArray(m.fix) ? m.fix : [m.fix]).map(tex).join("<br>")}</div>`;
+      const pick = (i) => {
+        if (st.first === undefined) st.first = i;
+        st.pick = i; save();
+        pr.querySelectorAll(".wline").forEach((w) => { const k = +w.dataset.i; w.classList.toggle("bad", k === i && i !== m.wrong); w.querySelector(".mk").textContent = k === i ? (i === m.wrong ? "✓" : "✗") : ""; w.querySelector(".mk").style.color = i === m.wrong ? "var(--teal)" : "var(--coral)"; });
+        const fb = pr.querySelector(".fb");
+        if (i === m.wrong) { fb.textContent = "Yes: that is the first wrong line."; fb.style.color = "var(--teal)"; pr.querySelector(".model").classList.remove("hidden"); }
+        else { fb.textContent = i < m.wrong ? "That line is correct. Look further down." : "Something goes wrong before this line."; fb.style.color = "var(--coral)"; }
+      };
+      pr.querySelectorAll(".wline").forEach((w) => { w.onclick = () => pick(+w.dataset.i); w.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(+w.dataset.i); } }; });
+      if (st.pick !== undefined) setTimeout(() => pick(st.pick), 0);
+      d.appendChild(pr);
+    });
+    const h = document.createElement("div");
+    h.innerHTML = `<h2 style="font-size:22px">Activity: ${tex(A.title)}</h2><p class="intro">Start at your colour. Everyone aims to finish yellow: that is the exam standard.</p><div class="tierpick"><button class="g" data-t="green">Green: build up</button><button class="y" data-t="yellow">Yellow: exam standard</button><button class="r" data-t="red">Red: challenge</button></div>`;
+    d.appendChild(h);
+    let n = 0;
+    const boxes = {};
+    [["green", "var(--green)"], ["yellow", "#B88A00"], ["red", "var(--red)"]].forEach(([t, c]) => {
+      const b = document.createElement("div"); b.dataset.tier = t; boxes[t] = b;
+      if (A.graph && A.graph.tier === t) b.innerHTML = `<div class="svgwrap" style="max-width:300px;background:#fff;border-radius:12px;padding:6px">${graph(A.graph, 300)}</div>`;
+      A.tiers[t].forEach((qq, i) => { n++; b.appendChild(qCard(`a${ci}-${t}-${i}`, n, c, qq.qText || qq.q, qq.a, CHECKS.activity[ci][t][i])); });
+      d.appendChild(b);
+    });
+    h.querySelectorAll(".tierpick button").forEach((btn) => (btn.onclick = () => boxes[btn.dataset.t].scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" })));
+    if (cy.problem) {
+      const P = cy.problem, pb = document.createElement("div");
+      pb.innerHTML = `<h2 style="font-size:22px">Problem solving: ${tex(P.title)}</h2><div class="svgwrap" style="max-width:340px;background:#fff;border-radius:12px;padding:6px">${graph(P.graph, 340)}</div>`;
+      pb.appendChild(qCard(`prob${ci}`, "?", "var(--purple)", `${P.context} ${P.question}`, P.answer.join(" "), CHECKS.problem[0], `<div class="small muted">Think about: ${P.think.map(tex).join(" ")}</div>`));
+      d.appendChild(pb);
+    }
+    return d;
+  }
+  const open = (k) => {
+    root.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.sec === k));
+    box.innerHTML = ""; box.appendChild(make[k]());
+    state.sec = k; save();
+    if (location.hash !== "#student-" + k) history.replaceState(null, "", "#student-" + k);
+    window.scrollTo(0, 0);
+  };
+  root.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => open(b.dataset.sec)));
+  open(state.sec || "donow");
+}
+
+// ---------- hand in ----------
+// Google Form the work is sent to. Fill in once: the form's address and the entry ids of its fields.
+// Leave url empty to hide the "Send to my teacher" button (the PDF and copy buttons still work).
+const FORM = /*FORM*/{ url: "", lesson: "", name: "", cls: "", score: "", detail: "" };
+
+function gather() {
+  const rows = [];
+  const add = (sec, label, key, total, kind) => {
+    const st = state[key];
+    let status = "Not tried", cls = "", note = "";
+    if (kind === "peer") {
+      if (st && st.first !== undefined) { const ok = st.first === total; status = ok ? "Right first time" : "Wrong first pick"; cls = ok ? "ok" : "no"; }
+      rows.push({ sec, label, status, cls, ok: cls === "ok", tried: !!cls, note }); return;
+    }
+    if (kind === "self") {
+      if (st && st.ok !== undefined) { status = st.ok ? "Self-marked: got it" : "Self-marked: not yet"; cls = st.ok ? "ok" : "no"; }
+      rows.push({ sec, label, status, cls, ok: cls === "ok", tried: !!cls, note }); return;
+    }
+    if (st && st.tries > 0) {
+      if (st.ok) { status = st.tries === 1 ? "Correct first try" : `Correct after ${st.tries} tries`; cls = "ok"; }
+      else { status = `Wrong (${st.tries} ${st.tries === 1 ? "try" : "tries"})`; cls = "no"; note = (st.v || []).filter((x) => x !== undefined && x !== null && x !== "").map(String).join(" | ").slice(0, 40); }
+      if (st.shown && !(st.ok && st.tries === 1)) status += ", looked at answer";
+    } else if (st && st.shown) status = "Looked at answer only";
+    rows.push({ sec, label, status, cls, ok: cls === "ok", tried: !!(st && st.tries), note });
+  };
+  L.doNow.forEach((_, i) => add("Do Now", `Q${i + 1}`, `dn${i}`));
+  L.cycles.forEach((cy, ci) => {
+    cy.miscons.forEach((m, mi) => add(`Part ${ci + 1}`, `Peer review: ${m.who}`, `peer${ci}-${mi}`, m.wrong, "peer"));
+    let n = 0;
+    ["green", "yellow", "red"].forEach((t) => cy.activity.tiers[t].forEach((_, i) => { n++; add(`Part ${ci + 1}`, `Activity Q${n} (${t})`, `a${ci}-${t}-${i}`); }));
+    if (cy.problem) add(`Part ${ci + 1}`, "Problem solving", `prob${ci}`);
+  });
+  if (state.tier) L.tiered[state.tier].forEach((_, i) => add("Practice", `${state.tier[0].toUpperCase() + state.tier.slice(1)} Q${i + 1}`, `tp-${state.tier}-${i}`, 0, "self"));
+  L.exitA.forEach((_, i) => add("Exit ticket A", `Q${i + 1}`, `exA${i}`));
+  L.exitB.forEach((_, i) => { if (state[`exB${i}`]) add("Exit ticket B", `Q${i + 1}`, `exB${i}`); });
+  return rows;
+}
+
+function handinSection() {
+  const d = document.createElement("div");
+  d.className = "handin";
+  d.innerHTML = `<h2>Hand in your work</h2><p class="intro noprint">Type your name and class, check your results, then send them to your teacher.</p>
+    <div class="noprint"><label for="hiName">Your name</label><input type="text" id="hiName" autocomplete="name"><label for="hiClass">Your class</label><input type="text" id="hiClass" placeholder="e.g. 8X2"></div>
+    <div id="handinSheet"><div class="printhead"><h2>L9 ${esc(L.title)}</h2><p data-who></p></div><div class="summary" data-score></div><table class="htable"><thead><tr><th>Section</th><th>Question</th><th>Result</th></tr></thead><tbody></tbody></table></div>
+    <div class="hbtns noprint"><a class="primary" data-send target="_blank" rel="noopener" role="button">Send to my teacher</a><button data-pdf>Save as PDF</button><button data-copy>Copy my results</button><span class="fb small" data-msg></span></div>
+    <p class="small muted noprint" data-sendnote></p>
+    <details class="noprint" style="margin-top:22px"><summary class="small">Finished and handed in? Clear this device for the next person</summary><p class="small">This removes every answer saved on this device for this lesson.</p><button data-clear>Clear my answers</button></details>`;
+  const nm = d.querySelector("#hiName"), cl = d.querySelector("#hiClass");
+  nm.value = state.name || ""; cl.value = state.cls || "";
+  const render = () => {
+    const rows = gather();
+    const part = (f) => { const r = rows.filter(f); return `${r.filter((x) => x.ok).length}/${r.length}`; };
+    const exitRows = rows.filter((r) => r.sec === "Exit ticket A");
+    const exitDone = exitRows.every((r) => r.tried);
+    const exitScore = exitDone ? `${exitRows.filter((r) => r.ok).length}/${exitRows.length}` : "not finished";
+    const score = `Exit A ${exitScore} · Do Now ${part((r) => r.sec === "Do Now")} · Part 1 ${part((r) => r.sec === "Part 1")} · Part 2 ${part((r) => r.sec === "Part 2")}`;
+    d.querySelector("[data-score]").innerHTML = `<b>${esc(score)}</b><br><span class="small">${rows.filter((r) => r.tried).length} of ${rows.length} questions tried</span>`;
+    d.querySelector("[data-who]").textContent = `${nm.value || "(no name)"} · ${cl.value || "(no class)"} · ${new Date().toLocaleString("en-GB")}`;
+    d.querySelector("tbody").innerHTML = rows.map((r) => `<tr><td>${esc(r.sec)}</td><td>${esc(r.label)}</td><td class="${r.cls}">${esc(r.status)}${r.note ? `<br><span class="small muted">Their answer: ${esc(r.note)}</span>` : ""}</td></tr>`).join("");
+    // compact text for the form: one line per section, wrong items listed with the typed answer
+    const secs = [...new Set(rows.map((r) => r.sec))];
+    const detail = secs.map((sc) => {
+      const r = rows.filter((x) => x.sec === sc);
+      const bad = r.filter((x) => x.tried && !x.ok).map((x) => `${x.label}${x.note ? ` [${x.note}]` : ""}`);
+      const untried = r.filter((x) => !x.tried).length;
+      return `${sc}: ${r.filter((x) => x.ok).length}/${r.length}${bad.length ? `; wrong: ${bad.join(", ")}` : ""}${untried ? `; not tried: ${untried}` : ""}`;
+    }).join("\n");
+    const text = `L9 ${L.title}\nName: ${nm.value}\nClass: ${cl.value}\n${score}\n\n${detail}`;
+    d._text = text;
+    const send = d.querySelector("[data-send]"), note = d.querySelector("[data-sendnote]");
+    if (!FORM.url) { send.hidden = true; note.textContent = "Your teacher hasn't set up online hand-in for this lesson. Save as PDF and upload it where your teacher asks."; return; }
+    const ready = nm.value.trim() && cl.value.trim();
+    const q = new URLSearchParams({ usp: "pp_url" });
+    q.set(FORM.lesson, `L9 ${L.title}`); q.set(FORM.name, nm.value.trim()); q.set(FORM.cls, cl.value.trim()); q.set(FORM.score, score); q.set(FORM.detail, detail.slice(0, 1800));
+    send.href = ready ? `${FORM.url}?${q}` : "#";
+    send.setAttribute("aria-disabled", !ready);
+    send.style.opacity = ready ? 1 : 0.5;
+    note.textContent = ready ? "This opens a Google Form with your results filled in. Press Submit on the form to finish." : "Type your name and class first.";
+  };
+  nm.oninput = cl.oninput = () => { state.name = nm.value; state.cls = cl.value; save(); render(); };
+  d.querySelector("[data-send]").onclick = (e) => { if (!(nm.value.trim() && cl.value.trim())) { e.preventDefault(); nm.focus(); } else { state.sent = Date.now(); save(); } };
+  const msg = (t) => { d.querySelector("[data-msg]").textContent = t; };
+  d.querySelector("[data-pdf]").onclick = () => { if (!nm.value.trim()) { msg("Type your name first."); nm.focus(); return; } render(); try { window.print(); } catch (e) { msg("Printing is blocked here: take a screenshot of your results instead."); } };
+  d.querySelector("[data-copy]").onclick = async () => { render(); try { await navigator.clipboard.writeText(d._text); msg("Copied. Paste it where your teacher asks."); } catch (e) { msg("Copying is blocked here: use Save as PDF or a screenshot."); } };
+  const clr = d.querySelector("[data-clear]");
+  clr.onclick = () => {
+    if (!clr.dataset.armed) { clr.dataset.armed = 1; clr.textContent = "Click again to clear everything"; return; }
+    state = {}; try { localStorage.removeItem(SAVE); } catch (e) { /* storage not available */ }
+    location.hash = "#student-donow"; location.reload();
+  };
+  render();
+  return d;
+}
+
+// ---------- mode switching ----------
+let studentBuilt = false;
+function setMode(m) {
+  const t = m === "teacher";
+  document.getElementById("teacher").classList.toggle("hidden", !t);
+  document.getElementById("nav").classList.toggle("hidden", !t);
+  document.getElementById("student").classList.toggle("hidden", t);
+  document.getElementById("mTeacher").setAttribute("aria-pressed", t);
+  document.getElementById("mStudent").setAttribute("aria-pressed", !t);
+  if (!t && !studentBuilt) { studentBuilt = true; buildStudent(); }
+  if (t) { fit(); if (location.hash.startsWith("#student")) history.replaceState(null, "", "#teacher"); }
+}
+document.getElementById("lessonTitle").textContent = `L9 · ${L.title}`;
+document.getElementById("mTeacher").onclick = () => setMode("teacher");
+document.getElementById("mStudent").onclick = () => setMode("student");
+document.getElementById("prev").onclick = () => step(-1);
+document.getElementById("next").onclick = () => step(1);
+document.getElementById("fs").onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) { /* full screen not allowed here */ } };
+document.addEventListener("keydown", (e) => {
+  if (document.getElementById("teacher").classList.contains("hidden")) return;
+  if (["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+  if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); step(1); }
+  if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); step(-1); }
+});
+document.getElementById("stage").addEventListener("click", (e) => { if (e.target.closest("button, input, canvas, .explorer")) return; step(1); });
+window.addEventListener("resize", fit);
+buildSlides();
+try { cur = +localStorage.getItem("l9-slide") || 0; } catch (e) { cur = 0; }
+renderStage(); fit();
+setMode(location.hash.startsWith("#student") ? "student" : "teacher");
+document.fonts && document.fonts.ready.then(() => { fit(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+// ---------- a handwriting pad: students write their working with a pen (no typing); the teacher marks over it in green ----------
+// ink: { w, h, s: [{ c, w, p: [x, y, x, y, ...] }] } in page units (800 wide)
+const PAD = (() => {
+  const W = 800;
+  const parse = (j) => { if (!j) return { w: W, h: 700, s: [] }; if (typeof j === "string") { try { j = JSON.parse(j); } catch (e) { return { w: W, h: 700, s: [] }; } } return { w: W, h: j.h || 700, s: Array.isArray(j.s) ? j.s : [] }; };
+  function stroke(x, s, k) {
+    const p = s.p; if (!p || p.length < 2) return;
+    x.strokeStyle = s.c; x.fillStyle = s.c; x.lineWidth = s.w * k; x.lineCap = "round"; x.lineJoin = "round";
+    if (p.length === 2) { x.beginPath(); x.arc(p[0] * k, p[1] * k, (s.w * k) / 2, 0, Math.PI * 2); x.fill(); return; }
+    x.beginPath(); x.moveTo(p[0] * k, p[1] * k);
+    for (let i = 2; i < p.length - 2; i += 2) { const mx = (p[i] + p[i + 2]) / 2, my = (p[i + 1] + p[i + 3]) / 2; x.quadraticCurveTo(p[i] * k, p[i + 1] * k, mx * k, my * k); }
+    x.lineTo(p[p.length - 2] * k, p[p.length - 1] * k); x.stroke();
+  }
+  function paper(x, w, h, k) { x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.strokeStyle = "#E3EBF0"; x.lineWidth = 1; for (let y = 48 * k; y < h; y += 40 * k) { x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke(); } x.strokeStyle = "#F3C9C4"; x.beginPath(); x.moveTo(56 * k, 0); x.lineTo(56 * k, h); x.stroke(); }
+  // a picture of the page (for reading back, or the marking list)
+  function canvas(base, fb, width) {
+    const b = parse(base), f = parse(fb), h = Math.max(b.h, f.h, bottom(b), bottom(f)), k = width / W, dpr = Math.min(2, window.devicePixelRatio || 1), c = document.createElement("canvas");
+    c.width = width * dpr; c.height = h * k * dpr; c.style.width = width + "px"; c.style.maxWidth = "100%"; c.style.height = "auto"; const x = c.getContext("2d");
+    paper(x, c.width, c.height, k * dpr); b.s.forEach((s) => stroke(x, s, k * dpr)); f.s.forEach((s) => stroke(x, s, k * dpr)); return c;
+  }
+  const bottom = (d) => { let y = 0; d.s.forEach((s) => { for (let i = 1; i < s.p.length; i += 2) y = Math.max(y, s.p[i]); }); return y ? y + 40 : 0; };
+  // a pad to write on. opts: { base (read-only ink underneath), ink (this layer), pens: [[colour, name]], onChange }
+  function mount(host, opts) {
+    const base = parse(opts.base), me = parse(opts.ink); me.h = Math.max(me.h, base.h, 640);
+    const pens = opts.pens || [["#14213D", "Black"], ["#1D4ED8", "Blue"]];
+    host.innerHTML = `<div class="pad"><div class="pad-tools" role="toolbar" aria-label="Pen">${pens.map((p, i) => `<button type="button" class="pad-pen${i ? "" : " on"}" data-pen="${i}" aria-label="${p[1]} pen" title="${p[1]} pen"><span style="background:${p[0]}"></span></button>`).join("")}
+      <span class="pad-sep"></span><button type="button" data-size="2" aria-label="Thin pen" class="on">Thin</button><button type="button" data-size="4" aria-label="Thick pen">Thick</button>
+      <span class="pad-sep"></span><button type="button" data-rub aria-label="Rubber">Rubber</button><button type="button" data-undo>Undo</button><button type="button" data-clear>Clear</button><span class="pad-sp"></span><button type="button" data-more>More space</button></div>
+      <div class="pad-page"><canvas></canvas></div></div>`;
+    const cv = host.querySelector("canvas"), page = host.querySelector(".pad-page"), x = cv.getContext("2d");
+    let pen = pens[0][0], size = 2, rub = false, cur = null; const undo = [];
+    function size_() { const w = page.clientWidth || 600, k = w / W, dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = w * dpr; cv.height = me.h * k * dpr; cv.style.width = w + "px"; cv.style.height = me.h * k + "px"; draw(); }
+    function draw() { const k = cv.width / W; paper(x, cv.width, cv.height, k); base.s.forEach((s) => stroke(x, s, k)); me.s.forEach((s) => stroke(x, s, k)); if (cur) stroke(x, cur, k); }
+    const at = (e) => { const r = cv.getBoundingClientRect(), k = W / r.width; return [Math.round((e.clientX - r.left) * k * 10) / 10, Math.round((e.clientY - r.top) * k * 10) / 10]; };
+    const changed = () => { if (opts.onChange) opts.onChange(); };
+    function eraseAt(p) { const before = me.s.length, keep = me.s.filter((s) => { for (let i = 0; i < s.p.length; i += 2) if (Math.hypot(s.p[i] - p[0], s.p[i + 1] - p[1]) < 14) return false; return true; }); if (keep.length !== before) { undo.push(me.s); me.s = keep; draw(); changed(); } }
+    cv.addEventListener("pointerdown", (e) => { if (e.button > 0) return; e.preventDefault(); cv.setPointerCapture(e.pointerId); const p = at(e); if (rub) { eraseAt(p); cur = { rub: 1 }; return; } cur = { c: pen, w: size, p: p.slice() }; draw(); });
+    cv.addEventListener("pointermove", (e) => { if (!cur) return; const p = at(e); if (cur.rub) return eraseAt(p); const q = cur.p; if (Math.hypot(p[0] - q[q.length - 2], p[1] - q[q.length - 1]) < 1.5) return; q.push(p[0], p[1]); draw(); });
+    const end = () => { if (!cur) return; if (!cur.rub) { undo.push(me.s); me.s = me.s.concat([cur]); if (cur.p[cur.p.length - 1] > me.h - 60) { me.h += 240; size_(); } } cur = null; draw(); changed(); };
+    cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end); cv.addEventListener("lostpointercapture", end);
+    host.querySelectorAll("[data-pen]").forEach((b) => (b.onclick = () => { pen = pens[+b.dataset.pen][0]; rub = false; host.querySelectorAll("[data-pen],[data-rub]").forEach((z) => z.classList.toggle("on", z === b)); }));
+    host.querySelectorAll("[data-size]").forEach((b) => (b.onclick = () => { size = +b.dataset.size; host.querySelectorAll("[data-size]").forEach((z) => z.classList.toggle("on", z === b)); }));
+    host.querySelector("[data-rub]").onclick = (e) => { rub = !rub; e.currentTarget.classList.toggle("on", rub); host.querySelectorAll("[data-pen]").forEach((z, i) => z.classList.toggle("on", !rub && pens[i][0] === pen)); };
+    host.querySelector("[data-undo]").onclick = () => { if (!undo.length) return; me.s = undo.pop(); draw(); changed(); };
+    host.querySelector("[data-clear]").onclick = () => { if (!me.s.length) return; undo.push(me.s); me.s = []; draw(); changed(); };
+    host.querySelector("[data-more]").onclick = () => { me.h += 320; size_(); };
+    const ro = new ResizeObserver(() => size_()); ro.observe(page); size_();
+    return { get: () => JSON.stringify({ w: W, h: me.h, s: me.s }), empty: () => !me.s.length, inked: () => me.s.reduce((n, s) => n + s.p.length / 2, 0), destroy: () => ro.disconnect() };
+  }
+  const CSS = `.pad{border:1.5px solid #C9D3D6;border-radius:12px;overflow:hidden;background:#fff}
+.pad-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;background:#F4F7F8;border-bottom:1px solid #DCE3E5}
+.pad-tools button{font:600 14px inherit;font-family:inherit;height:34px;padding:0 12px;border-radius:8px;border:1.5px solid #C9D3D6;background:#fff;cursor:pointer;color:#0B1F24}
+.pad-tools button.on{border-color:#0F3D45;box-shadow:inset 0 0 0 1px #0F3D45;background:#E7F0F1}
+.pad-pen{width:38px;padding:0!important;display:grid;place-items:center}.pad-pen span{width:18px;height:18px;border-radius:50%;display:block}
+.pad-sep{width:1px;height:24px;background:#DCE3E5;margin:0 2px}.pad-sp{flex:1}
+.pad-page{max-height:62vh;overflow:auto;touch-action:none}.pad-page canvas{display:block;touch-action:none;cursor:crosshair}`;
+  (() => { const st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st); })();
+  return { mount, canvas, parse };
+})();

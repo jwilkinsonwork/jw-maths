@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="J. Wilkinson">
+<meta name="copyright" content="© J. Wilkinson 2026. All rights reserved.">
+<title>Vault Breaker</title>
+<style>
+:root{--coral:#ff6b5b;--teal:#2ec4b6;--gold:#f5c04a;--grey:#8b96a5;--ink:#eef2f7;--muted:#9aa6b6}
+*{box-sizing:border-box}
+html,body{margin:0;background:#0b0e13;color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+.page{padding:16px;display:flex;justify-content:center}
+#wrap{position:relative;width:100%;max-width:1280px;aspect-ratio:16/9;background:#05070a;border-radius:14px;overflow:hidden;user-select:none;-webkit-user-select:none}
+#wrap.max{position:fixed;inset:0;max-width:none;width:100vw;height:100vh;aspect-ratio:auto;border-radius:0;z-index:1000}
+#wrap:fullscreen{max-width:none;width:100vw;height:100vh;aspect-ratio:auto;border-radius:0}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;
+  background:
+   radial-gradient(ellipse 60% 55% at 50% 44%,rgba(120,150,190,.18),transparent 70%),
+   repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 2px,transparent 2px 160px),
+   repeating-linear-gradient(0deg,rgba(0,0,0,.35) 0 3px,transparent 3px 120px),
+   linear-gradient(180deg,#1d2430,#11161e 70%,#0a0d12)}
+.rivet{position:absolute;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#aab4c2,#4a5462 60%,#252b34);box-shadow:0 1px 2px #000}
+
+/* HUD */
+#hud{position:absolute;left:0;right:0;top:0;height:68px;display:flex;align-items:center;gap:18px;padding:0 22px;background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,0));z-index:20}
+.brand{font-weight:900;letter-spacing:.14em;font-size:22px;color:#dfe6ef}
+.brand small{display:block;font-size:13px;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.hstat{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:6px 14px;text-align:center;min-width:96px}
+.hstat b{display:block;font-size:24px;line-height:1.05}
+.hstat span{font-size:12px;letter-spacing:.1em;color:var(--muted);font-weight:700;text-transform:uppercase}
+#mult{color:var(--gold)}
+.sp{flex:1}
+#lives{display:flex;gap:8px}
+.life{width:30px;height:30px;transition:.3s}
+.life.lost{opacity:.18;filter:grayscale(1);transform:scale(.8)}
+.hbtn{font-weight:800;font-size:16px;font-family:inherit;color:#e9eef5;background:linear-gradient(180deg,#3a4553,#252d38);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:9px 14px;cursor:pointer}
+.hbtn:hover{filter:brightness(1.2)}
+.hbtn.on{background:linear-gradient(180deg,#6b5a1e,#3d3312);border-color:var(--gold)}
+.ibtn{width:42px;padding:9px 0;text-align:center}
+
+/* plates */
+.plate{position:absolute;z-index:12;top:196px;width:300px;height:250px;border-radius:18px;padding:18px 20px;
+  background:linear-gradient(160deg,#4a5565,#2b333f 55%,#222932);box-shadow:inset 0 2px 0 rgba(255,255,255,.12),inset 0 -3px 0 rgba(0,0,0,.4),0 14px 30px rgba(0,0,0,.55);transition:box-shadow .25s,transform .25s}
+#plA{left:62px} #plB{left:918px}
+.plate .rv{position:absolute;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#c3ccd8,#55606f 60%,#2a313b)}
+.plate .head{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.16em;font-size:16px;color:#cdd6e2}
+.plate .dot{width:18px;height:18px;border-radius:50%;box-shadow:0 0 10px currentColor}
+#plA .dot{background:var(--coral);color:var(--coral)} #plB .dot{background:var(--teal);color:var(--teal)}
+.plate .eq{margin-top:22px;font-size:38px;font-weight:800;text-align:center;white-space:nowrap;font-family:"Cambria Math","Times New Roman",serif;letter-spacing:.01em}
+.plate .eq i{font-style:italic}
+#plA .eq{color:#ffd7d2} #plB .eq{color:#c9fbf5}
+.plate .slot{margin:20px auto 0;width:120px;height:18px;border-radius:9px;background:#0b0e13;box-shadow:inset 0 3px 6px #000}
+.plate .hint{position:absolute;left:14px;right:14px;bottom:14px;font-size:21px;line-height:1.3;text-align:center;color:#ffe9a8;background:rgba(0,0,0,.35);border-radius:10px;padding:8px 6px;opacity:0;transform:translateY(6px);transition:.25s;font-family:"Cambria Math","Times New Roman",serif}
+.plate .hint.show{opacity:1;transform:none}
+.plate.glowA{box-shadow:0 0 0 3px var(--coral),0 0 40px rgba(255,107,91,.7),0 14px 30px rgba(0,0,0,.55)}
+.plate.glowB{box-shadow:0 0 0 3px var(--teal),0 0 40px rgba(46,196,182,.7),0 14px 30px rgba(0,0,0,.55)}
+.plate.flip .eq{animation:flip .5s}
+@keyframes flip{0%{transform:rotateX(0)}50%{transform:rotateX(90deg);opacity:.2}100%{transform:rotateX(0)}}
+
+/* vault */
+#frame{position:absolute;left:640px;top:318px;width:452px;height:452px;margin:-226px 0 0 -226px;border-radius:50%;
+  background:radial-gradient(circle,#06080b 62%,#2c3440 63%,#4b5666 70%,#1b2028 78%,#2f3742 100%);box-shadow:0 20px 50px rgba(0,0,0,.7)}
+#inside{position:absolute;left:640px;top:318px;width:404px;height:404px;margin:-202px 0 0 -202px;border-radius:50%;overflow:hidden;
+  background:radial-gradient(circle at 50% 60%,#ffe9a0,#c48a17 45%,#3a2706 80%)}
+#inside .bars{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);display:grid;grid-template-columns:repeat(3,62px);gap:6px}
+#inside .bar{height:28px;border-radius:4px;background:linear-gradient(180deg,#fff2b8,#e3a92a 55%,#9c6a0c);box-shadow:0 2px 4px rgba(0,0,0,.4)}
+#door{position:absolute;left:640px;top:318px;width:410px;height:410px;margin:-205px 0 0 -205px;border-radius:50%;
+  background:radial-gradient(circle at 38% 30%,#8995a6,#596474 35%,#3a4350 70%,#262d37);
+  box-shadow:inset 0 0 0 10px #4c5767,inset 0 0 0 14px #262c35,inset 0 6px 18px rgba(255,255,255,.25),inset 0 -10px 30px rgba(0,0,0,.6),0 0 0 4px #15191f;
+  transition:transform .9s cubic-bezier(.6,0,.4,1)}
+#door.open{transform:translateX(-470px) rotate(-30deg)}
+#door.enter{transition:none;transform:translateX(560px) rotate(40deg)}
+.bolt{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#7b8594,#3a424e 65%,#1d222a);box-shadow:inset 0 -2px 3px rgba(0,0,0,.6),0 1px 2px #000;transition:.3s}
+.bolt.lit{background:radial-gradient(circle at 35% 35%,#fff4c4,#f5c04a 50%,#9a6a0a);box-shadow:0 0 16px #f5c04a,0 0 4px #fff}
+#wheel{position:absolute;left:50%;top:50%;width:330px;height:330px;margin:-165px 0 0 -165px;border-radius:50%;border:16px solid #2f3742;box-shadow:inset 0 0 0 3px #59647a,0 0 0 3px #1d232b;transition:transform .7s cubic-bezier(.5,0,.3,1)}
+#wheel .sp{position:absolute;left:50%;top:50%;width:360px;height:20px;margin:-10px 0 0 -180px;border-radius:10px;background:linear-gradient(180deg,#6d7888,#353d49);box-shadow:0 2px 4px rgba(0,0,0,.5)}
+#wheel.spin{transform:rotate(200deg)}
+#screen{position:absolute;left:50%;top:50%;width:270px;height:192px;margin:-96px 0 0 -135px;border-radius:16px;background:#04110d;
+  box-shadow:inset 0 0 0 4px #1b222b,inset 0 0 30px rgba(46,196,182,.15),0 0 0 6px #3a4350,0 8px 18px rgba(0,0,0,.6);overflow:hidden}
+#screen:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.25) 0 2px,transparent 2px 4px);pointer-events:none}
+#idle{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#2b6f63;font-weight:900;letter-spacing:.3em;font-size:18px;transition:opacity .25s}
+#idle small{letter-spacing:.12em;font-size:12px;margin-top:6px;color:#235a50}
+#xray{position:absolute;left:10px;top:11px;opacity:0;transition:opacity .2s}
+#screen.show #xray{opacity:1} #screen.show #idle{opacity:0}
+
+/* key */
+#key{position:absolute;left:640px;top:572px;width:230px;height:66px;margin:-33px 0 0 -115px;z-index:15;display:flex;align-items:center;justify-content:center;gap:14px;
+  border-radius:14px 34px 34px 14px;background:linear-gradient(180deg,#f7d98a,#d9a634 55%,#a9781b);color:#2a1d05;font-weight:900;font-size:36px;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -3px 0 rgba(0,0,0,.25),0 10px 22px rgba(0,0,0,.6);transition:transform .5s cubic-bezier(.5,0,.4,1),opacity .5s}
+#key .hole{width:18px;height:18px;border-radius:50%;background:#1a1307;box-shadow:inset 0 2px 3px #000}
+#key.in{transform:scale(.6);opacity:0;transition:none}
+#key.shake{animation:shake .45s}
+@keyframes shake{20%{transform:translateX(-14px)}40%{transform:translateX(12px)}60%{transform:translateX(-8px)}80%{transform:translateX(5px)}}
+.ghost{position:absolute;z-index:16;pointer-events:none}
+
+/* choices */
+#choices{position:absolute;left:0;right:0;top:626px;display:flex;justify-content:center;gap:16px;z-index:15}
+.ch{width:268px;height:74px;border-radius:16px;display:flex;align-items:center;gap:14px;padding:0 16px;cursor:pointer;color:#fff;font-weight:900;font-size:22px;font-family:inherit;letter-spacing:.02em;
+  border:2px solid rgba(255,255,255,.16);background:linear-gradient(180deg,#38424f,#222932);box-shadow:0 6px 0 #10141a,0 10px 20px rgba(0,0,0,.5);transition:transform .08s,filter .15s}
+.ch:hover{filter:brightness(1.18)} .ch:active{transform:translateY(4px);box-shadow:0 2px 0 #10141a}
+.ch .k{margin-left:auto;font-size:14px;color:var(--muted);border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:2px 7px}
+.ch[data-c=A]{border-color:rgba(255,107,91,.6)} .ch[data-c=B]{border-color:rgba(46,196,182,.6)} .ch[data-c=both]{border-color:rgba(245,192,74,.7)}
+.ch svg{flex:none}
+
+/* master */
+#master{position:absolute;left:0;right:0;top:540px;display:none;flex-direction:column;align-items:center;gap:12px;z-index:15}
+#master .t{font-weight:900;letter-spacing:.12em;color:var(--gold);font-size:20px;text-shadow:0 0 12px rgba(245,192,74,.5)}
+#master .row{display:flex;gap:14px}
+.mk{width:172px;height:64px;border-radius:12px 30px 30px 12px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:28px;cursor:pointer;color:#2a1d05;
+  background:linear-gradient(180deg,#f7d98a,#d9a634 55%,#a9781b);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 8px 16px rgba(0,0,0,.55);transition:.2s;border:0;font-family:inherit}
+.mk:hover{transform:translateY(-3px)}
+.mk.dead{filter:grayscale(1) brightness(.45);pointer-events:none;transform:scale(.92)}
+.mk.win{box-shadow:0 0 0 4px #fff,0 0 30px var(--gold)}
+#stage.mastering #key,#stage.mastering #choices{display:none}
+#stage.mastering #master{display:flex}
+
+/* toast, fx */
+#toast{position:absolute;left:640px;top:76px;transform:translate(-50%,-10px);z-index:30;font-weight:900;font-size:24px;padding:10px 22px;border-radius:30px;background:rgba(8,10,14,.85);border:2px solid rgba(255,255,255,.15);opacity:0;transition:.25s;white-space:nowrap;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.good{color:var(--gold);border-color:rgba(245,192,74,.6)} #toast.bad{color:#ff9d92;border-color:rgba(255,107,91,.7)}
+#flash{position:absolute;inset:0;pointer-events:none;z-index:25;opacity:0;transition:opacity .35s}
+#flash.red{background:radial-gradient(ellipse at center,transparent 40%,rgba(255,40,30,.45));opacity:1;transition:none}
+#flash.gold{background:radial-gradient(circle at 50% 44%,rgba(255,225,140,.55),transparent 60%);opacity:1;transition:none}
+.pop{position:absolute;z-index:26;font-weight:900;font-size:26px;color:var(--gold);text-shadow:0 2px 6px #000;pointer-events:none;animation:pop 1s forwards}
+@keyframes pop{from{transform:translate(-50%,0);opacity:1}to{transform:translate(-50%,-60px);opacity:0}}
+canvas#fx{position:absolute;inset:0;pointer-events:none;z-index:24}
+
+/* overlays */
+.ov{position:absolute;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(5,7,10,.82);backdrop-filter:blur(3px)}
+.ov.show{display:flex}
+.card{width:820px;border-radius:22px;padding:34px 40px;background:linear-gradient(160deg,#2b3440,#161b23);border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 70px rgba(0,0,0,.7);text-align:center}
+.card h1{margin:0;font-size:58px;letter-spacing:.14em;font-weight:900;background:linear-gradient(180deg,#fff3c8,#f5c04a 60%,#b98415);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card .sub{color:var(--muted);font-weight:700;letter-spacing:.1em;margin-top:4px}
+.card ul{text-align:left;margin:22px auto 6px;padding-left:22px;font-size:19px;line-height:1.5;color:#dbe3ec;max-width:700px}
+.card ul b{color:#fff}
+.lv{display:flex;gap:14px;justify-content:center;margin:22px 0 8px}
+.lv button{width:190px;padding:14px 0;border-radius:14px;cursor:pointer;font-weight:900;font-size:22px;font-family:inherit;color:#fff;background:linear-gradient(180deg,#3a4553,#252d38);border:2px solid rgba(255,255,255,.15)}
+.lv button small{display:block;font-size:13px;color:var(--muted);font-weight:700;margin-top:3px}
+.lv button.sel{border-color:var(--gold);box-shadow:0 0 0 3px rgba(245,192,74,.25)}
+.go{margin-top:14px;padding:14px 60px;border-radius:16px;border:0;cursor:pointer;font-weight:900;font-size:26px;font-family:inherit;letter-spacing:.1em;color:#2a1d05;background:linear-gradient(180deg,#ffe39a,#f5c04a 55%,#c48a17);box-shadow:0 6px 0 #7a540c,0 12px 24px rgba(0,0,0,.5)}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 #7a540c}
+.opts{display:flex;gap:10px;justify-content:center;margin-top:16px}
+.stats{display:flex;gap:16px;justify-content:center;margin:22px 0}
+.stats div{background:rgba(0,0,0,.3);border-radius:14px;padding:12px 20px;min-width:150px}
+.stats b{display:block;font-size:40px}
+.stats span{color:var(--muted);font-weight:700;letter-spacing:.08em;font-size:13px;text-transform:uppercase}
+.newbest{color:var(--gold);font-weight:900;font-size:22px;letter-spacing:.1em}
+.credit{position:absolute;right:14px;bottom:6px;font-size:11px;color:rgba(255,255,255,.28);z-index:5}
+.note{max-width:1280px;margin:14px auto 30px;padding:0 16px;color:#a9b4c2;font:15px/1.5 system-ui,sans-serif}
+.note b{color:#e6ecf3}
+</style>
+</head>
+<body>
+<div class="page">
+<div id="wrap">
+<div id="stage">
+  <div id="hud">
+    <div class="brand">VAULT BREAKER<small id="vaultLbl">Vault 1 · Easy</small></div>
+    <div class="sp"></div>
+    <div class="hstat"><b id="score">0</b><span>Score</span></div>
+    <div class="hstat"><b id="mult">×1</b><span>Streak <i id="streak" style="font-style:normal">0</i></span></div>
+    <div class="sp"></div>
+    <div id="lives"></div>
+    <button class="hbtn" id="hintBtn" title="Show the substitution (H)">💡 Hint</button>
+    <button class="hbtn ibtn" id="sndBtn" title="Sound on/off">🔊</button>
+    <button class="hbtn ibtn" id="fsBtn" title="Full screen">⛶</button>
+  </div>
+
+  <div class="plate" id="plA"><div class="head"><span class="dot"></span>LOCK A</div><div class="eq" id="eqA"></div><div class="slot"></div><div class="hint" id="hA"></div></div>
+  <div class="plate" id="plB"><div class="head"><span class="dot"></span>LOCK B</div><div class="eq" id="eqB"></div><div class="slot"></div><div class="hint" id="hB"></div></div>
+
+  <div id="frame"></div>
+  <div id="inside"><div class="bars"><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div></div></div>
+  <div id="door">
+    <div id="wheel"><div class="sp"></div><div class="sp" style="transform:rotate(60deg)"></div><div class="sp" style="transform:rotate(120deg)"></div></div>
+    <div id="bolts"></div>
+    <div id="screen"><div id="idle">SCANNER<small>substitute to check</small></div><svg id="xray" width="250" height="170"></svg></div>
+  </div>
+
+  <div id="key"><span class="hole"></span><span id="keyTxt">(2, 5)</span></div>
+  <div id="choices">
+    <button class="ch" data-c="A"><svg width="46" height="30"><circle cx="17" cy="15" r="12" fill="#ff6b5b"/><circle cx="29" cy="15" r="12" fill="#2a323d" stroke="#2ec4b6" stroke-width="2"/></svg>Lock A only<span class="k">1</span></button>
+    <button class="ch" data-c="both"><svg width="46" height="30"><defs><clipPath id="cpA"><circle cx="17" cy="15" r="12"/></clipPath></defs><circle cx="17" cy="15" r="12" fill="none" stroke="#ff6b5b" stroke-width="2"/><circle cx="29" cy="15" r="12" fill="none" stroke="#2ec4b6" stroke-width="2"/><circle cx="29" cy="15" r="12" fill="#f5c04a" clip-path="url(#cpA)"/></svg>Both locks<span class="k">2</span></button>
+    <button class="ch" data-c="B"><svg width="46" height="30"><circle cx="29" cy="15" r="12" fill="#2ec4b6"/><circle cx="17" cy="15" r="12" fill="#2a323d" stroke="#ff6b5b" stroke-width="2"/></svg>Lock B only<span class="k">3</span></button>
+    <button class="ch" data-c="N"><svg width="46" height="30"><rect x="1" y="1" width="44" height="28" rx="5" fill="#8b96a5"/><circle cx="17" cy="15" r="11" fill="#2a323d" stroke="#ff6b5b" stroke-width="2"/><circle cx="29" cy="15" r="11" fill="#2a323d" stroke="#2ec4b6" stroke-width="2"/></svg>Neither<span class="k">4</span></button>
+  </div>
+  <div id="master"><div class="t">🔐 MASTER LOCK: tap the key that fits BOTH locks</div><div class="row" id="mrow"></div></div>
+
+  <div id="toast"></div>
+  <canvas id="fx" width="1280" height="720"></canvas>
+  <div id="flash"></div>
+  <div class="credit">© J. Wilkinson 2026 · All rights reserved</div>
+
+  <div class="ov show" id="startOv"><div class="card">
+    <h1>VAULT BREAKER</h1><div class="sub">SHARED COORDINATES</div>
+    <ul>
+      <li>Each vault has <b>two locks</b>, and each lock has an equation. Every key is a <b>coordinate</b>.</li>
+      <li>Substitute the key into <b>both</b> equations, then send it to <b>Lock A only</b>, <b>Both locks</b>, <b>Lock B only</b> or <b>Neither</b>.</li>
+      <li>Every third vault has a <b>Master Lock</b>: find the one key that fits both locks.</li>
+      <li>Three mistakes set off the alarm and the game ends. 💡 Hint shows the substitution, never the answer.</li>
+    </ul>
+    <div class="lv" id="lv">
+      <button data-d="easy">Easy<small>Best: <span data-b="easy">0</span></small></button>
+      <button data-d="medium">Medium<small>Best: <span data-b="medium">0</span></small></button>
+      <button data-d="hard">Hard<small>Best: <span data-b="hard">0</span></small></button>
+    </div>
+    <button class="go" id="goBtn">START</button>
+    <div class="opts"><button class="hbtn" id="sndBtn2">🔊 Sound on</button><button class="hbtn" id="fsBtn2">⛶ Full screen</button></div>
+  </div></div>
+
+  <div class="ov" id="overOv"><div class="card">
+    <h1 style="font-size:46px">ALARM!</h1><div class="sub">THREE MISTAKES: THE GUARDS ARE COMING</div>
+    <div class="stats"><div><b id="oScore">0</b><span>Score</span></div><div><b id="oVaults">0</b><span>Vaults cracked</span></div><div><b id="oAcc">0%</b><span>Accuracy</span></div><div><b id="oBest">0</b><span>Personal best</span></div></div>
+    <div class="newbest" id="oNew"></div>
+    <button class="go" id="againBtn">PLAY AGAIN</button>
+    <div class="opts"><button class="hbtn" id="lvlBtn">Change level</button></div>
+  </div></div>
+</div>
+</div>
+</div>
+<div class="note"><b>Mock-up notes.</b> Keys 1–4 sort the key, H shows a hint. The graph stays hidden; the scanner flashes the two lines and the point only after a correct answer, so students have to substitute rather than eyeball. Wrong answers cost a life but never show the right answer. Sound effects only, no music.</div>
+
+<script>
+(() => {
+const $ = (s) => document.querySelector(s);
+const stage = $("#stage"), wrap = $("#wrap");
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const isInt = (v) => Math.abs(v - Math.round(v)) < 1e-9;
+const num = (v) => { v = Math.round(v * 100) / 100; return (v < 0 ? "−" : "") + String(Math.abs(v)); };
+
+/* ---------- fit & full screen ---------- */
+function fit() { const r = wrap.getBoundingClientRect(); const s = Math.min(r.width / 1280, r.height / 720); stage.style.transform = `translate(${(r.width - 1280 * s) / 2}px,${(r.height - 720 * s) / 2}px) scale(${s})`; }
+window.addEventListener("resize", fit); document.addEventListener("fullscreenchange", () => { fit(); setTimeout(fit, 100); });
+function setMax(on) { wrap.classList.toggle("max", on); if (window.parent !== window) { try { window.parent.postMessage({ te: "max", on }, "*"); } catch (e) {} } fit(); setTimeout(fit, 60); setTimeout(fit, 250); }
+function toggleFull() {
+  if (document.fullscreenElement) { document.exitFullscreen(); return; }
+  if (wrap.classList.contains("max")) { setMax(false); return; }
+  const fallback = () => setMax(true);
+  try { if (wrap.requestFullscreen && document.fullscreenEnabled !== false) wrap.requestFullscreen().catch(fallback); else fallback(); } catch (e) { fallback(); }
+}
+$("#fsBtn").onclick = $("#fsBtn2").onclick = toggleFull;
+
+/* ---------- sound: noise-based effects only ---------- */
+const Snd = { ctx: null, on: true, nb: null,
+  init() { if (this.ctx) { if (this.ctx.state === "suspended") this.ctx.resume(); return; }
+    try { const C = window.AudioContext || window.webkitAudioContext; this.ctx = new C(); const n = this.ctx.sampleRate * 2, b = this.ctx.createBuffer(1, n, this.ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; this.nb = b; } catch (e) {} },
+  nz(d, type, f, v, delay = 0, q = 1, sweep = 0) { const c = this.ctx; if (!c || !this.on) return; const t = c.currentTime + delay;
+    const s = c.createBufferSource(); s.buffer = this.nb; const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.setValueAtTime(f, t); if (sweep) fl.frequency.exponentialRampToValueAtTime(Math.max(20, sweep), t + d); fl.Q.value = q;
+    const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + Math.min(0.01, d / 4)); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    s.connect(fl).connect(g).connect(c.destination); s.start(t, Math.random() * Math.max(0, 1.9 - d)); s.stop(t + d + 0.05); } };
+const SFX = {
+  click() { Snd.nz(0.03, "bandpass", 3200, 0.5, 0, 3); Snd.nz(0.05, "bandpass", 1500, 0.4, 0.04, 3); },
+  lock() { Snd.nz(0.04, "bandpass", 2600, 0.6, 0, 4); Snd.nz(0.1, "lowpass", 500, 0.7, 0.05); Snd.nz(0.03, "bandpass", 3600, 0.35, 0.16, 5); },
+  reject() { Snd.nz(0.35, "bandpass", 900, 0.3, 0, 1, 180); },
+  buzz() { Snd.nz(0.35, "bandpass", 170, 0.9, 0, 7); Snd.nz(0.35, "bandpass", 175, 0.7, 0.42, 7); },
+  rumble() { Snd.nz(1.5, "lowpass", 180, 1, 0, 1, 45); Snd.nz(0.15, "lowpass", 700, 0.8, 0); Snd.nz(0.06, "bandpass", 2400, 0.5, 0.05, 4); },
+  clink() { Snd.nz(0.06, "highpass", 6500, 0.35); Snd.nz(0.08, "highpass", 8200, 0.28, 0.09); Snd.nz(0.1, "highpass", 7400, 0.22, 0.2); },
+  slide() { Snd.nz(0.4, "bandpass", 600, 0.25, 0, 0.8, 1400); } };
+function syncSnd() { $("#sndBtn").textContent = Snd.on ? "🔊" : "🔇"; $("#sndBtn2").textContent = Snd.on ? "🔊 Sound on" : "🔇 Sound off"; }
+$("#sndBtn").onclick = $("#sndBtn2").onclick = () => { Snd.on = !Snd.on; syncSnd(); };
+
+/* ---------- equations: L = R, each side a list of [coefficient, "x" | "y" | ""] ---------- */
+function canon(e) { let A = 0, B = 0, C = 0;
+  for (const [k, v] of e.L) { if (v === "x") A += k; else if (v === "y") B += k; else C -= k; }
+  for (const [k, v] of e.R) { if (v === "x") A -= k; else if (v === "y") B -= k; else C += k; }
+  return Object.assign(e, { A, B, C }); }
+const on = (e, p) => Math.abs(e.A * p.x + e.B * p.y - e.C) < 1e-9;
+const yAt = (e, x) => (e.C - e.A * x) / e.B;
+function side(terms, sub, html) { let s = "", first = true;
+  for (const [k, v] of terms) { if (k === 0) continue; const a = Math.abs(k); let body;
+    if (v === "") body = num(a);
+    else if (!sub) body = (a === 1 ? "" : num(a)) + (html ? `<i>${v}</i>` : v);
+    else { const vs = `(${num(sub[v])})`; body = a === 1 ? vs : `${num(a)} × ${vs}`; }
+    s += first ? (k < 0 ? "−" : "") + body : (k < 0 ? " − " : " + ") + body; first = false; }
+  return s || "0"; }
+const show = (e) => `${side(e.L, null, true)} = ${side(e.R, null, true)}`;
+const hintOf = (e, p) => `<span style="white-space:nowrap">${side(e.L, p)}</span> <b>=</b> <span style="white-space:nowrap">${side(e.R, p)}</span> <b>?</b>`;
+
+function makeLine(form, P, diff) {
+  const { x: x0, y: y0 } = P; let e;
+  if (form === "mxc") { const m = pick(diff === "easy" ? [1, 2, 3, -1] : [1, 2, 3, 4, -1, -2, -3]); e = { L: [[1, "y"]], R: [[m, "x"], [y0 - m * x0, ""]] }; }
+  else if (form === "xy") { const sx = pick([1, 1, -1]); e = { L: [[sx, "x"], [1, "y"]], R: [[sx * x0 + y0, ""]] }; }
+  else if (form === "std") { const a = pick([1, 2, 3, 4]), b = pick([1, 2, 3, -1, -2]); e = { L: [[a, "x"], [b, "y"]], R: [[a * x0 + b * y0, ""]] }; }
+  else if (form === "ystd") { const m = pick([1, 2, 3, -1, -2]); e = { L: [[1, "y"], [-m, "x"]], R: [[y0 - m * x0, ""]] }; }
+  else { const k = pick([2, 3]), p = pick([1, -1, 2, -2, 3, 5].filter((p) => p % k !== 0)); e = { L: [[k, "y"]], R: [[p, "x"], [k * y0 - p * x0, ""]] }; }
+  e.form = form; return canon(e); }
+
+function formsFor(diff, v) {
+  if (diff === "easy") return ["mxc", v > 4 && Math.random() < 0.5 ? "xy" : "mxc"];
+  if (diff === "medium") return ["mxc", pick(v > 4 ? ["xy", "std", "ystd", "ky"] : ["xy", "std", "ystd"])];
+  const a = pick(["ystd", "ky", "std"]); return [a, pick(["std", "ky", "xy", "ystd"].filter((f) => f !== a))]; }
+
+function rangeFor(diff, v) {
+  if (diff === "easy") return { xs: [0, 1, 2, 3, 4, 5, 6], ymin: 0, ymax: 14, P: () => ({ x: R(0, 3), y: R(1, 6) }) };
+  if (diff === "medium") return { xs: [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5], ymin: -10, ymax: 10, P: () => ({ x: R(-3, 3), y: R(-3, 4) }) };
+  const xs = []; for (let x = -6; x <= 6; x += 0.5) xs.push(x);
+  return { xs, ymin: -12, ymax: 12, half: true, P: () => ({ x: R(-4, 4), y: R(-4, 4) }) }; }
+
+function okY(y, rg) { if (y < rg.ymin || y > rg.ymax) return false; return isInt(y) || (rg.half && isInt(2 * y)); }
+const same = (p, q) => Math.abs(p.x - q.x) < 1e-9 && Math.abs(p.y - q.y) < 1e-9;
+const regionOf = (V, p) => { const a = on(V.A, p), b = on(V.B, p); return a && b ? "both" : a ? "A" : b ? "B" : "N"; };
+
+function makeVault(diff, v) {
+  for (let t = 0; t < 400; t++) {
+    const rg = rangeFor(diff, v), P = rg.P(), [fa, fb] = shuffle(formsFor(diff, v));
+    const A = makeLine(fa, P, diff), B = makeLine(fb, P, diff);
+    if (Math.abs(A.A * B.B - A.B * B.A) < 1e-9) continue;               // parallel or the same line
+    if (show(A).length > 34 || show(B).length > 34) continue;
+    const onLine = (E, other) => rg.xs.map((x) => ({ x, y: yAt(E, x) })).filter((p) => okY(p.y, rg) && !on(other, p) && (!rg.half || isInt(p.x) || Math.random() < 0.5));
+    const aP = shuffle(onLine(A, B)), bP = shuffle(onLine(B, A));
+    if (aP.length < 3 || bP.length < 3) continue;
+    // near misses: the slips students actually make (swap x and y, off by one, sign slip)
+    const near = [];
+    for (const p of [...aP.slice(0, 4), ...bP.slice(0, 4), P]) for (const q of [{ x: p.y, y: p.x }, { x: p.x, y: p.y + 1 }, { x: p.x, y: p.y - 1 }, { x: -p.x, y: p.y }, { x: p.x + 1, y: p.y }])
+      if (q.y >= rg.ymin && q.y <= rg.ymax && Math.abs(q.x) <= 8 && (diff !== "easy" || (q.x >= 0 && q.y >= 0)) && !on(A, q) && !on(B, q) && !near.some((n) => same(n, q))) near.push(q);
+    if (near.length < 3) continue;
+    return { A, B, P, aP, bP, nP: shuffle(near) };
+  }
+  throw new Error("vault generation failed"); }
+
+/* ---------- state ---------- */
+const G = { diff: "easy", phase: "start", v: 0, score: 0, streak: 0, lives: 3, right: 0, wrong: 0, cracked: 0, V: null, deck: [], ki: 0, key: null, hinted: false, bolts: 0, nb: 5, master: false };
+const best = (d) => { try { return +localStorage.getItem("vb-best-" + d) || 0; } catch (e) { return 0; } };
+const setBest = (d, s) => { try { localStorage.setItem("vb-best-" + d, s); } catch (e) {} };
+function showBests() { document.querySelectorAll("[data-b]").forEach((s) => (s.textContent = best(s.dataset.b))); }
+document.querySelectorAll("#lv button").forEach((b) => (b.onclick = () => { G.diff = b.dataset.d; document.querySelectorAll("#lv button").forEach((x) => x.classList.toggle("sel", x === b)); SFX.click(); }));
+document.querySelector('#lv [data-d="easy"]').classList.add("sel");
+
+const heart = '<svg class="life" viewBox="0 0 30 30"><path d="M8 13V9a7 7 0 0 1 14 0v4" fill="none" stroke="#c9d2de" stroke-width="3"/><rect x="5" y="13" width="20" height="15" rx="3" fill="#f5c04a"/><circle cx="15" cy="20" r="2.4" fill="#5a3e07"/></svg>';
+function hud() {
+  $("#score").textContent = G.score; $("#streak").textContent = G.streak; $("#mult").textContent = "×" + mult();
+  $("#vaultLbl").textContent = `Vault ${G.v}${G.master ? " · Master" : ""} · ${G.diff[0].toUpperCase() + G.diff.slice(1)}`;
+  $("#lives").innerHTML = [0, 1, 2].map((i) => heart.replace('class="life"', `class="life${i >= G.lives ? " lost" : ""}"`)).join(""); }
+const mult = () => Math.min(4, 1 + Math.floor(G.streak / 5));
+
+function toast(t, cls, ms = 1100) { const el = $("#toast"); el.textContent = t; el.className = "show " + cls; clearTimeout(toast.t); toast.t = setTimeout(() => (el.className = ""), ms); }
+function popAt(x, y, t) { const d = document.createElement("div"); d.className = "pop"; d.style.left = x + "px"; d.style.top = y + "px"; d.textContent = t; stage.appendChild(d); setTimeout(() => d.remove(), 1000); }
+function flash(c) { const f = $("#flash"); f.className = c; requestAnimationFrame(() => requestAnimationFrame(() => (f.className = ""))); }
+
+/* ---------- particles ---------- */
+const cv = $("#fx"), cx = cv.getContext("2d"); let parts = [];
+function sparks(x, y, col, n = 26, sp = 7) { for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, s = Math.random() * sp + 2; parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 2, life: 1, col, r: Math.random() * 3 + 1.5 }); } }
+function coins(n = 40) { for (let i = 0; i < n; i++) parts.push({ x: 640 + R(-120, 120), y: 330 + R(-60, 60), vx: (Math.random() - 0.5) * 12, vy: -Math.random() * 12 - 4, life: 1.4, col: "#f5c04a", r: 6, coin: 1 }); }
+(function loop() { cx.clearRect(0, 0, 1280, 720);
+  parts = parts.filter((p) => (p.life -= 0.018) > 0);
+  for (const p of parts) { p.x += p.vx; p.y += p.vy; p.vy += p.coin ? 0.45 : 0.25; p.vx *= 0.98; cx.globalAlpha = Math.min(1, p.life);
+    if (p.coin) { cx.fillStyle = p.col; cx.beginPath(); cx.ellipse(p.x, p.y, p.r * Math.abs(Math.sin(p.life * 9)) + 1, p.r, 0, 0, 7); cx.fill(); }
+    else { cx.fillStyle = p.col; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 7); cx.fill(); } }
+  cx.globalAlpha = 1; requestAnimationFrame(loop); })();
+
+/* ---------- vault drawing ---------- */
+function drawBolts() { const h = $("#bolts"); h.innerHTML = "";
+  for (let i = 0; i < G.nb; i++) { const a = (-160 + (140 * i) / (G.nb - 1)) * Math.PI / 180, r = 182; const b = document.createElement("div"); b.className = "bolt" + (i < G.bolts ? " lit" : ""); b.style.left = 205 + r * Math.cos(a) + "px"; b.style.top = 205 + r * Math.sin(a) + "px"; h.appendChild(b); } }
+function setPlates(anim) { $("#eqA").innerHTML = show(G.V.A); $("#eqB").innerHTML = show(G.V.B);
+  for (const id of ["#plA", "#plB"]) { const p = $(id); if (anim) { p.classList.remove("flip"); void p.offsetWidth; p.classList.add("flip"); }
+    const eq = p.querySelector(".eq"); eq.style.fontSize = "38px"; let f = 38; while (eq.scrollWidth > 262 && f > 22) eq.style.fontSize = --f + "px"; } }
+
+function xray(p) {
+  const V = G.V, ps = [p, V.P];
+  let x0 = Math.min(0, ...ps.map((q) => q.x)) - 2, x1 = Math.max(0, ...ps.map((q) => q.x)) + 2, y0 = Math.min(0, ...ps.map((q) => q.y)) - 2, y1 = Math.max(0, ...ps.map((q) => q.y)) + 2;
+  const W = 250, H = 170, s = Math.min(W / (x1 - x0), H / (y1 - y0)), mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+  x0 = mx - W / s / 2; x1 = mx + W / s / 2; y0 = my - H / s / 2; y1 = my + H / s / 2;
+  const X = (x) => (x - x0) * s, Y = (y) => (y1 - y) * s, step = s >= 9 ? 1 : 2;
+  let g = "";
+  for (let i = Math.ceil(x0 / step) * step; i <= x1; i += step) g += `<line x1="${X(i)}" y1="0" x2="${X(i)}" y2="${H}" stroke="#0f3a32" stroke-width="1"/>`;
+  for (let j = Math.ceil(y0 / step) * step; j <= y1; j += step) g += `<line x1="0" y1="${Y(j)}" x2="${W}" y2="${Y(j)}" stroke="#0f3a32" stroke-width="1"/>`;
+  g += `<line x1="${X(0)}" y1="0" x2="${X(0)}" y2="${H}" stroke="#3f8f80" stroke-width="1.6"/><line x1="0" y1="${Y(0)}" x2="${W}" y2="${Y(0)}" stroke="#3f8f80" stroke-width="1.6"/>`;
+  const ln = (E, col) => `<line x1="${X(x0)}" y1="${Y(yAt(E, x0))}" x2="${X(x1)}" y2="${Y(yAt(E, x1))}" stroke="${col}" stroke-width="3" stroke-linecap="round" style="filter:drop-shadow(0 0 4px ${col})"/>`;
+  g += ln(V.A, "#ff6b5b") + ln(V.B, "#2ec4b6");
+  const col = { A: "#ff6b5b", B: "#2ec4b6", both: "#f5c04a", N: "#c8d0da" }[regionOf(V, p)];
+  const lx = X(p.x) > W - 70 ? X(p.x) - 10 : X(p.x) + 10, anc = X(p.x) > W - 70 ? "end" : "start";
+  g += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="7" fill="${col}" stroke="#fff" stroke-width="2"><animate attributeName="r" values="6;10;6" dur=".8s" repeatCount="indefinite"/></circle>`;
+  g += `<text x="${lx}" y="${Y(p.y) - 10}" text-anchor="${anc}" fill="#fff" font-size="14" font-weight="800" font-family="Segoe UI,system-ui,sans-serif" paint-order="stroke" stroke="#04110d" stroke-width="4">(${num(p.x)}, ${num(p.y)})</text>`;
+  $("#xray").innerHTML = g; const sc = $("#screen"); sc.classList.add("show"); clearTimeout(xray.t); xray.t = setTimeout(() => sc.classList.remove("show"), 1150); }
+function hideXray() { clearTimeout(xray.t); $("#screen").classList.remove("show"); }
+
+/* ---------- flow ---------- */
+function start() { Snd.init(); Object.assign(G, { phase: "busy", v: 0, score: 0, streak: 0, lives: 3, right: 0, wrong: 0, cracked: 0 });
+  $("#startOv").classList.remove("show"); $("#overOv").classList.remove("show"); newVault(true); }
+$("#goBtn").onclick = start; $("#againBtn").onclick = start;
+$("#lvlBtn").onclick = () => { $("#overOv").classList.remove("show"); showBests(); $("#startOv").classList.add("show"); G.phase = "start"; };
+
+function newVault(first) {
+  G.v++; G.master = G.v % 3 === 0; G.V = makeVault(G.diff, G.v); G.bolts = 0; G.nb = G.master ? 4 : 5;
+  const n = G.master ? 3 : 5, pools = { A: [...G.V.aP], B: [...G.V.bP], N: [...G.V.nP] };
+  let kinds = G.master ? shuffle(["A", "B", "N"]) : shuffle(["both", "A", "B", "N", pick(["A", "B", "N"])]);
+  G.deck = kinds.slice(0, n).map((k) => (k === "both" ? G.V.P : pools[k].shift())); G.ki = 0;
+  const door = $("#door"); door.classList.remove("open"); $("#wheel").classList.remove("spin");
+  if (!first) { door.classList.add("enter"); void door.offsetWidth; door.classList.remove("enter"); SFX.slide(); }
+  $("#stage").classList.remove("mastering"); setPlates(!first); drawBolts(); hud();
+  setTimeout(nextKey, first ? 200 : 900); }
+
+function nextKey() {
+  clearHint(); hideXray();
+  if (G.ki < G.deck.length) { G.key = G.deck[G.ki++]; const k = $("#key"); k.style.transform = ""; k.style.opacity = ""; k.classList.add("in"); $("#keyTxt").textContent = `(${num(G.key.x)}, ${num(G.key.y)})`;
+    void k.offsetWidth; k.classList.remove("in"); G.phase = "sort"; return; }
+  if (G.master && G.bolts < G.nb) return showMaster();
+  openDoor(); }
+
+function choose(c) {
+  if (G.phase !== "sort") return; const want = regionOf(G.V, G.key);
+  if (c !== want) return wrongAns($("#key"));
+  G.phase = "busy"; G.right++; const pts = (G.hinted ? 5 : 10) * mult(); G.streak++; G.score += pts;
+  popAt(640, 520, "+" + pts); xray(G.key);
+  const k = $("#key"), tA = { x: -450, y: -240 }, tB = { x: 450, y: -240 };
+  const fly = (el, t) => { el.style.transform = `translate(${t.x}px,${t.y}px) scale(.45) rotate(${t.x < 0 ? -20 : 20}deg)`; el.style.opacity = "0"; };
+  const glow = (id, cls) => { const p = $(id); p.classList.add(cls); setTimeout(() => p.classList.remove(cls), 700); };
+  if (c === "N") { k.style.transform = "translateY(150px) rotate(25deg) scale(.7)"; k.style.opacity = "0"; SFX.reject(); }
+  else { if (c === "A" || c === "both") { setTimeout(() => { glow("#plA", "glowA"); sparks(210, 320, "#ff6b5b"); }, 420); }
+    if (c === "B" || c === "both") { setTimeout(() => { glow("#plB", "glowB"); sparks(1070, 320, "#2ec4b6"); }, 420); }
+    if (c === "both") { const g = k.cloneNode(true); g.removeAttribute("id"); g.classList.add("ghost"); stage.appendChild(g); requestAnimationFrame(() => fly(g, tB)); setTimeout(() => g.remove(), 700); fly(k, tA); SFX.lock(); setTimeout(SFX.lock, 120); flash("gold"); }
+    else { fly(k, c === "A" ? tA : tB); SFX.lock(); } }
+  G.bolts++; setTimeout(() => { drawBolts(); SFX.click(); }, 450); hud();
+  setTimeout(nextKey, 1250); }
+
+function wrongAns(el) {
+  G.wrong++; G.lives--; G.streak = 0; hud(); SFX.buzz(); flash("red");
+  el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
+  if (G.lives <= 0) { G.phase = "busy"; toast("ALARM! Three mistakes.", "bad", 1500); return setTimeout(gameOver, 1300); }
+  toast(G.lives === 1 ? "Not that one. Last chance: substitute into both locks." : "Not that one. Substitute into both locks again.", "bad", 1700); }
+
+function showMaster() {
+  clearHint(); $("#stage").classList.add("mastering"); G.phase = "master";
+  const V = G.V, cards = shuffle([V.P, ...V.aP.slice(1, 3), ...V.bP.slice(1, 3), V.nP[1]]);
+  const row = $("#mrow"); row.innerHTML = "";
+  cards.forEach((p) => { const b = document.createElement("button"); b.className = "mk"; b.textContent = `(${num(p.x)}, ${num(p.y)})`; b.onclick = () => masterPick(b, p); row.appendChild(b); });
+  toast("MASTER LOCK", "good", 1100); }
+
+function masterPick(b, p) {
+  if (G.phase !== "master") return;
+  if (regionOf(G.V, p) !== "both") { b.classList.add("dead"); return wrongAns(b); }
+  G.phase = "busy"; G.right++; const pts = (G.hinted ? 25 : 50) * mult(); G.streak++; G.score += pts; b.classList.add("win");
+  xray(p); popAt(640, 520, "+" + pts); SFX.lock(); setTimeout(SFX.lock, 140); flash("gold"); sparks(640, 600, "#f5c04a", 40, 9);
+  G.bolts = G.nb; setTimeout(drawBolts, 300); hud(); setTimeout(openDoor, 1300); }
+
+function openDoor() {
+  G.phase = "busy"; G.cracked++; const bonus = G.master ? 100 : 50; G.score += bonus; hud();
+  $("#wheel").classList.add("spin"); SFX.click(); setTimeout(SFX.click, 150);
+  setTimeout(() => { $("#door").classList.add("open"); SFX.rumble(); flash("gold"); }, 650);
+  setTimeout(() => { coins(G.master ? 60 : 36); SFX.clink(); toast(`VAULT CRACKED  +${bonus}`, "good", 1300); }, 1150);
+  setTimeout(() => newVault(false), 2500); }
+
+function gameOver() {
+  G.phase = "over"; const b = best(G.diff), nb = G.score > b; if (nb) setBest(G.diff, G.score);
+  $("#oScore").textContent = G.score; $("#oVaults").textContent = G.cracked; $("#oAcc").textContent = G.right + G.wrong ? Math.round((100 * G.right) / (G.right + G.wrong)) + "%" : "–";
+  $("#oBest").textContent = Math.max(b, G.score); $("#oNew").textContent = nb && G.score > 0 ? "★ NEW PERSONAL BEST ★" : "";
+  $("#overOv").classList.add("show"); }
+
+/* ---------- hints ---------- */
+function clearHint() { G.hinted = false; $("#hA").classList.remove("show"); $("#hB").classList.remove("show"); $("#hintBtn").classList.remove("on"); }
+function hint() {
+  if (G.phase === "sort") { $("#hA").innerHTML = hintOf(G.V.A, G.key); $("#hB").innerHTML = hintOf(G.V.B, G.key); }
+  else if (G.phase === "master") { $("#hA").innerHTML = "Pick a key and substitute it into Lock A first."; $("#hB").innerHTML = "Only keep it if Lock B works too."; }
+  else return;
+  G.hinted = true; $("#hA").classList.add("show"); $("#hB").classList.add("show"); $("#hintBtn").classList.add("on"); SFX.click(); }
+$("#hintBtn").onclick = hint;
+
+document.querySelectorAll(".ch").forEach((b) => (b.onclick = () => choose(b.dataset.c)));
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && wrap.classList.contains("max")) return setMax(false);
+  if (G.phase === "start" && e.key === "Enter") return start();
+  const m = { 1: "A", 2: "both", 3: "B", 4: "N" }[e.key]; if (m) choose(m);
+  if (e.key === "h" || e.key === "H") hint(); });
+
+showBests(); syncSnd(); G.V = makeVault("easy", 1); setPlates(false); drawBolts(); hud(); $("#keyTxt").textContent = "( ?, ? )"; fit(); setTimeout(fit, 50);
+window.VB = { G, regionOf, choose, masterPick, makeVault, show };
+})();
+</script>
+</body>
+</html>

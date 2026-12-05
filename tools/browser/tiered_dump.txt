@@ -1,0 +1,148 @@
+== l9
+  W tp-bronze-0  Use the points on the help card to find both gradients in pairs 1–3. Which pair is parallel?
+    tp-bronze-1  Is each of pairs 1–3 parallel, perpendicular or neither? Check with a set square.
+  W tp-bronze-2  Which are parallel to y = 5x + 2? y = 5x − 1, y = 2x + 5, y = 5 + 5x, y = −5x + 2
+  W tp-bronze-3  Write the perpendicular gradient for: 2, 4, 1, ½.
+  W tp-bronze-4  Draw a line with gradient 3. Draw a line with gradient −⅓ through the same point. Check the angle with a set square.
+  W tp-silver-0  Find both gradients in each of pairs 1–6 and classify each pair.
+  W tp-silver-1  Write the perpendicular gradient for: −3, ¾, −⅖, 5, −1.
+  W tp-silver-2  Which are perpendicular to y = −¼x + 3? y = 4x, y = −4x + 1, y = ¼x − 2, y = 4x − 7, y = 1 + 4x
+  W tp-silver-3  Sort into parallel groups, then say which groups are perpendicular: y = 3x + 1, y = −⅓x, y = 3x − 5, y = 1 − ⅓x, y = 2 + 3x, y = −3x
+  W tp-silver-4  True or false: "y = 2x + 3 and y = −2x + 3 are perpendicular because their gradients are opposites." Explain.
+    tp-gold-0    Classify pairs 4, 5 and 6. Why is pair 6 perpendicular even though the rule can't be used?
+    tp-gold-1    Multiply: 2 and −½; ⅔ and −³⁄₂; −5 and ⅕. What do you notice?
+  W tp-gold-2    A line passes through (1, 2) and (4, 8). What gradient do all perpendicular lines have?
+    tp-gold-3    A: (0, 3) and (2, 7). B: (−1, 4) and (3, 2). C: (2, 1) and (5, 7). Which pairs are parallel or perpendicular?
+  W tp-gold-4    A square has one side on y = 2x + 1. What are the gradients of the other three sides?
+  W tp-gold-5    Gradients 1 and −1 are drawn on axes where the y-axis goes up in 2s. Do they look perpendicular? Why?
+    exB0         Line A is y = −3x + 1. Line B goes through (0, 4) and (2, −2). Are they parallel? Show how you know.
+  W exB1         Line A is y = −2x + 1. Line B is shown on the grid. Find the gradient of line B. Are lines A and B parallel, perpendicular or neither? Show how you kn
+== l10
+    tp-bronze-0  Write m and c for y = 5x + 2, y = x − 6 and y = −4x + 1.
+    tp-bronze-1  Write m and c for lines 1, 2 and 3 on the practice graphs.
+  W tp-bronze-2  Write the equation of the line with gradient 3 and y-intercept −5.
+    tp-bronze-3  Draw y = 2x − 1.
+    tp-bronze-4  Draw y = −x + 4.
+  W tp-silver-0  Write m and c for y = 6 − 2x and y = −3 + ½x.
+  W tp-silver-1  Write the equations of lines 4, 5 and 6 on the practice graphs.
+  W tp-silver-2  Which is steeper: y = 4 − 5x or y = 3x + 10?
+    tp-silver-3  Draw y = ⅓x + 1.
+    tp-silver-4  Draw y = 3x + 2 and y = −3x + 2 on the same grid. What do you notice?
+  W tp-gold-0    A line has y-intercept 3 and passes through (2, 7). Find its equation.
+    tp-gold-1    Jo says y = 2x is not in the form y = mx + c. Is she right?
+  W tp-gold-2    Write the equation of a line steeper than y = 2x + 1 that crosses the y-axis at the same point.
+    tp-gold-3    Draw y = −¾x + 2. Which grid point does it reach first to the right of the y-axis?
+    tp-gold-4    Without drawing, does y = 5x − 12 pass through (3, 3)?
+    tp-gold-5    The line y = 2x + c passes through (1, 5). Find c, then draw the line.
+  W exB0         Write the gradient and y-intercept of y = 4 − 5x.
+    exB1         Draw y = ½x − 1 on the grid. Write the value of y when x = 0, x = 2 and x = 4.
+== l11
+  W tp-bronze-0  Write the gradient of y = 4, y = −2, x = 3 and x = −1.
+  W tp-bronze-1  Write the equation of the line through (1, 5) and (4, 5), and the line through (−2, 1) and (−2, 6).
+  W tp-bronze-2  Write the equations of lines C and D on the practice graphs.
+  W tp-bronze-3  Write the equation of line A on the practice graphs.
+  W tp-bronze-4  A taxi charges £3 plus £2 a mile. Write the equation. What do the 3 and the 2 mean?
+  W tp-silver-0  Write the equations of lines A, B, E and F on the practice graphs. Which two are parallel? Which two are perpendicular?
+    tp-silver-1  Order from least steep to steepest: y = 3x, y = −4x + 1, y = ½x, y = 5, x = 2.
+    tp-silver-2  Plan A: C = 5v + 20. Plan B: C = 9v. Plan C: C = 40. Which is cheapest for 3 visits? For 6 visits?
+  W tp-silver-3  A phone contract is £15 a month plus 10p a text. Write the equation. What are m and c here?
+  W tp-silver-4  Lewis says the gradient of x = 3 is 0 "because it doesn't slope". Explain why he is wrong.
+  W tp-gold-0    Write the equations of all six practice lines, then every parallel and perpendicular pair, including any the gradient rule can't show.
+  W tp-gold-1    Plan A: C = 5v + 20. Plan B: C = 9v. Plan C: C = 40. For how many visits is each plan cheapest? Is any plan never the cheapest?
+  W tp-gold-2    Write the gradients of y = x, y = 10x, y = 100x and y = 1000x. Why do some people call the gradient of a vertical line infinite, and why do mathematic
+  W tp-gold-3    A cyclist starts 5 km from home and rides away at 12 km per hour. Write d in terms of t. What would a horizontal section on her graph mean? Why can't 
+    tp-gold-4    One line passes through (−3, 4) and (5, 4). Another passes through (1, −2) and (1, 6). Write both equations and find where they meet.
+  W tp-gold-5    Write the equations of the four lines that make a square of side 4 with one corner at (1, 1), drawn above and to the right of it.
+  W exB0         Line R goes through (−2, −3) and (6, −3). Line S goes through (−4, 1) and (−4, 5). Write the equation and the gradient of each line.
+  W exB1         Write the equation of line L on the grid. Is it steeper than y = 3x − 1? Explain.
+== l12
+    tp-bronze-0  Which of these points lie on y = 3x − 2? (1, 1), (2, 4), (0, −2), (3, 6), (−1, −5)
+    tp-bronze-1  Write four coordinates on y = x + 3 and four on x + y = 9.
+    tp-bronze-2  Venn 1: sort (3, 6), (0, 3), (2, 5), (9, 0), (4, 5), (1, 1). Which point goes in the middle?
+    tp-bronze-3  Venn 2: sort (0, 1), (1, 5), (0, −2), (1, 2). Can anything go in the middle? Why?
+    tp-bronze-4  Line Q is y = 2x − 4. Where does it cross the y-axis? Where does it cross the x-axis?
+    tp-silver-0  Line P is 3x + 2y = 12. Which of these lie on it? (0, 6), (4, 0), (2, 3), (1, 4), (−2, 9)
+    tp-silver-1  Venn 3: sort (2, 3), (0, −1), (3, 5), (0, 7), (1, 5), (4, −1), (3, 2).
+    tp-silver-2  Write two equations whose Venn middle is empty. Then two whose middle holds exactly (0, 3).
+    tp-silver-3  Find both intercepts of lines P, Q and R.
+    tp-silver-4  Which of these lie on 4x + 3y = 3? (−3, 5), (1.5, −1), (0, 1), (3, −2)
+    tp-gold-0    A three-circle Venn diagram: A is y = x + 2, B is y = −x + 4, C is y = 3. Sort (1, 3), (0, 2), (0, 4), (5, 3), (2, 4), (3, 1), (4, 4). Which regions m
+    tp-gold-1    Rearrange 2x + 3y = 12 into y = mx + c. Is it parallel to 4x + 6y = 5? What would their Venn diagram look like?
+    tp-gold-2    The point (k, 2k) lies on 3x + y = 15. Find k.
+    tp-gold-3    The line y = mx + 5 passes through (2, −1). Find m.
+    tp-gold-4    Why can two different straight lines share at most one point?
+    tp-gold-5    Without drawing, find the point that y = 2x + 1 and x + y = 7 share.
+  W exB0         Is (−3, 9) on the line y = 3 − 2x? Is (2, 3) on the line 3x + 4y = 15? Show your checks.
+    exB1         A Venn diagram has circles for y = −2x + 5 and y = −2x − 1. Why is its middle empty? Where does y = 3x − 12 cross the x-axis?
+== u5-l1
+  W tp-bronze-0  Round to the nearest £1: £4.80, £2.15, £9.50, £13.29
+  W tp-bronze-1  Use number line 1. Round £7.62 and £7.38 to the nearest £1.
+    tp-bronze-2  Round to the nearest 10: 47, 82, 135, 365
+    tp-bronze-3  Round to the nearest 100: 349, 750, 1,284, 2,951
+    tp-bronze-4  Round to the nearest 1000: 4,321, 6,500, 12,799
+  W tp-silver-0  A shop rounds prices to the nearest £1 for its sign. Round £19.95, £0.62, £99.49 and £104.50.
+    tp-silver-1  Round 8,465 to the nearest 10, the nearest 100 and the nearest 1000.
+    tp-silver-2  Round 29,951 to the nearest 10, the nearest 100 and the nearest 1000.
+  W tp-silver-3  Write three different prices that round to £15 to the nearest £1. One must be less than £15.
+    tp-silver-4  Which of these round to 7,000 to the nearest 1000? 6,499, 6,500, 7,384, 7,500, 6,951
+    tp-gold-0    A whole number rounds to 3,500 to the nearest 100 and to 3,460 to the nearest 10. Find every number it could be.
+  W tp-gold-1    Four items cost £3.45, £2.38, £4.62 and £1.50. Round each to the nearest £1 and add. Then add the exact prices and round the total. Are the answers th
+    tp-gold-2    Can a whole number round to 1,000 to the nearest 10 but to 1,100 to the nearest 100? Explain.
+    tp-gold-3    A town's population is 48,500 to the nearest 100. Sam says 'so it's 49,000 to the nearest 1000'. Is Sam definitely right?
+  W tp-gold-4    £x rounds to £8 to the nearest £1. £x + 70p rounds to £9. What could £x be?
+  W exB0         Round £9.38 and £24.50 to the nearest £1.
+    exB1         Round 3,846 to the nearest 10, the nearest 100 and the nearest 1000.
+== u5-l2
+    tp-bronze-0  A number rounds to 70 to the nearest 10. Find the smallest and largest whole numbers it could be.
+    tp-bronze-1  A number rounds to 400 to the nearest 100. Find the smallest and largest whole numbers it could be.
+    tp-bronze-2  Use number line 1. Which of these round to 2,000 to the nearest 1000: 1,450, 1,500, 2,499, 2,500?
+  W tp-bronze-3  A length is 20 cm, to the nearest 10 cm. Find the lower and upper bounds.
+  W tp-bronze-4  A drink costs £3, to the nearest £1. Find the smallest and largest prices.
+    tp-silver-0  A number rounds to 3,000. Find the smallest and largest whole numbers if it was rounded to the nearest 10. Then do the same for the nearest 100, and f
+    tp-silver-1  A sunflower is 180 cm tall, to the nearest 10 cm. Write the range of possible heights using ≤ and <.
+  W tp-silver-2  A laptop costs £600, to the nearest £100. Find the smallest and largest prices.
+    tp-silver-3  A bag weighs 5 kg, to the nearest kg. Which of these could be its mass: 4.5 kg, 5.49 kg, 5.5 kg, 4.49 kg?
+  W tp-silver-4  A school has 900 students, to the nearest 100. How many fewer than 900 could there be? How many more?
+    tp-gold-0    A whole number rounds to 250 to the nearest 10 and to 300 to the nearest 100. Find every number it could be.
+  W tp-gold-1    A square has sides of 6 cm, to the nearest cm. Find the bounds for its perimeter.
+  W tp-gold-2    A value has the range 4.5 ≤ x < 5.5. What was it rounded to, and to what degree of accuracy? Write the range for 50 to the nearest 10. How many times 
+  W tp-gold-3    Match A had 34,000 fans to the nearest 1000. Match B had 34,000 fans to the nearest 100. What is the biggest possible difference between the two crowd
+  W tp-gold-4    Two lengths are 10 cm and 20 cm, each to the nearest cm. Find the bounds for their total.
+    exB0         A number rounds to 4,000 to the nearest 100. Find the smallest and largest whole numbers it could be.
+    exB1         A mass is 20 kg, to the nearest 10 kg. Complete: ___ ≤ mass < ___
+== u5-l3
+    tp-bronze-0  Which digit is in the 2nd decimal place of 3.582?
+    tp-bronze-1  Round 6.73 to 1 decimal place.
+    tp-bronze-2  Round 2.468 to 2 decimal places.
+    tp-bronze-3  Use number line 1. Round 1.47 and 1.43 to 1 decimal place.
+  W tp-bronze-4  A number is 4.2, to 1 d.p. Find the lower and upper bounds.
+    tp-silver-0  Round 9.96 to 1 decimal place.
+    tp-silver-1  Round 0.0548 to 2 decimal places.
+    tp-silver-2  Round 14.2857 to 1 decimal place, and then round 14.2857 to 2 decimal places.
+    tp-silver-3  A mass is 6.35 kg, to 2 d.p. Write the range using ≤ and <.
+    tp-silver-4  A length is 0.8 cm, to 1 d.p. Which of these could it be: 0.75, 0.849, 0.85, 0.7499?
+    tp-gold-0    Write a number with 3 decimal places that rounds to 2.4 to 1 d.p. and to 2.35 to 2 d.p.
+    tp-gold-1    Ali says 'Rounding to 2 d.p. and then to 1 d.p. always gives the same answer as rounding straight to 1 d.p.' Find a number that proves him wrong.
+  W tp-gold-2    A square has sides of 2.5 cm, to 1 d.p. Find the bounds for its perimeter.
+  W tp-gold-3    A rectangle is 4.2 cm by 3.5 cm, each to 1 d.p. What is the smallest its area could be?
+  W tp-gold-4    x = 2.6 and y = 1.4, each to 1 d.p. Find the bounds for x − y. Careful!
+    exB0         Round 3.149 to 1 decimal place, and then round 3.149 to 2 decimal places.
+    exB1         A mass is 0.62 kg, to 2 d.p. Complete: ___ ≤ mass < ___
+== u5-l4
+  W tp-bronze-0  Estimate 298 + 513.
+  W tp-bronze-1  Estimate 61 × 19.
+  W tp-bronze-2  Estimate 7.9 × 3.2.
+  W tp-bronze-3  Estimate 402 ÷ 19.
+  W tp-bronze-4  Estimate 52 × 48, then use a calculator. Is your estimate an overestimate or an underestimate?
+  W tp-silver-0  Estimate 4,890 − 1,920.
+  W tp-silver-1  Estimate 0.48 × 61.
+  W tp-silver-2  Estimate 8,140 ÷ 39.
+  W tp-silver-3  Estimate 31 × 9.8 ÷ 5.2.
+  W tp-silver-4  A calculator shows 6.1 × 49 = 29.89. Is this sensible? Explain.
+  W tp-gold-0    Without working out 29 × 41 exactly, can you tell whether 30 × 40 is an overestimate or an underestimate? Then check.
+  W tp-gold-1    Is 39 ÷ 21 ≈ 40 ÷ 20 = 2 an overestimate or an underestimate? Explain using the rounding.
+  W tp-gold-2    Estimate 0.21 × 0.39.
+  W tp-gold-3    Find two whole numbers that each round to 50 (to the nearest 10) whose product is as far as possible from 50 × 50.
+  W tp-gold-4    A van can carry 750 kg. Can it carry 18 boxes weighing 38.6 kg each? Estimate first, then check.
+  W exB0         Estimate 7.8 × 41.
+  W exB1         Estimate 812 ÷ 19. Then use a calculator. Is your estimate an overestimate or an underestimate?

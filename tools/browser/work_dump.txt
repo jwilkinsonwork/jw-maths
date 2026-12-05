@@ -1,0 +1,288 @@
+== l9: 14 of 31 need working | errors []
+    dn0            ✋ Ask my teacher 1Is ( − 2 , − 3 ) (−2,−3) on the line 𝑦 = 2 𝑥 + 1 y=2x+1?
+  W dn1            ✋ Ask my teacher 2Find the gradient of the line through ( 1 , 3 ) (1,3) and ( 3 , 9 ) (3,9).
+    dn2            ✋ Ask my teacher 3A number line has an open circle at − 2 −2 and an arrow pointing right. Write it as an inequality.
+  W dn3            ✋ Ask my teacher 4Work out − 4 × − 6 −4×−6.
+    mc0-0          Multiple Choice 1 Line A goes through ( 0 , 1 ) (0,1) and ( 2 , 7 ) (2,7). Which line is parallel to A?
+    mc0-1          Multiple Choice 2 Which line is parallel to 𝑦 = 5 𝑥 − 2 y=5x−2?
+    a0-green-0     1Line A has gradient 3. Line B has gradient 3. Are they parallel?
+  W a0-green-1     2Line A has gradient 2. Line B goes up 6 for every 3 across. Are they parallel?
+  W a0-green-2     3 𝑦 = y= 4 𝑥 4x + 1 has gradient 4. What is the gradient of 𝑦 = y= 4 𝑥 4x − 6? Are the lines parallel?
+    a0-yellow-0    4Which two are parallel: 𝑦 = 2 𝑥 + 7 , 𝑦 = 7 𝑥 + 2 , 𝑦 = 2 𝑥 − 1 y=2x+7,y=7x+2,y=2x−1?
+    a0-yellow-1    5Line A is 𝑦 = y= 4 𝑥 4x + 1. Line B goes through ( − 1 , 2 ) (−1,2) and ( 2 , 11 ) (2,11). Are A and B parallel?
+  W a0-yellow-2    6Lines P (through ( 0 , 2 ) (0,2) and ( 4 , 4 ) (4,4)) and Q (through ( 0 , − 3 ) (0,−3) and ( 4 , − 1 ) (4,−1)): find both gradients. Are they parall
+  W a0-red-0       7Write the equation of a line parallel to 𝑦 = y= − 3 𝑥 −3x + 4 that crosses the 𝑦 y-axis at 1.
+    a0-red-1       8Line A goes through ( 0 , 1 ) (0,1) and ( 2 , 7 ) (2,7). Line B goes through ( 1 , 0 ) (1,0) and ( 3 , 6 ) (3,6). Are they parallel? Show how you kno
+    a0-red-2       9Are 𝑦 = y= 3 𝑥 3x + 2 and 𝑦 = y= 2 + 3 𝑥 3x parallel? Explain.
+    hinge0         Hinge Question Line A passes through ( 0 , 1 ) (0,1) and ( 2 , 5 ) (2,5). Line B passes through ( 1 , 0 ) (1,0) and ( 3 , 4 ) (3,4). Are they parallel
+    mc1-0          Multiple Choice 1 Which gradient is perpendicular to 1 2 2 1 ​ ?
+    mc1-1          Multiple Choice 2 Which graph shows two perpendicular lines?
+  W a1-green-0     1A line has gradient 2. Write 2 as 2 1 1 2 ​ , flip it, then change the sign. What is the perpendicular gradient?
+  W a1-green-1     2Work out 4 × ( − 1 4 ) 4×(− 4 1 ​ ). Are 4 and − 1 4 − 4 1 ​ perpendicular gradients? Hint: perpendicular gradients multiply to − 1 −1.
+  W a1-green-2     3Find the gradient perpendicular to 3 4 4 3 ​ by filling in the steps. Step 1. Flip it: ______ Step 2. Change the sign: ______
+  W a1-yellow-0    4Write the gradient perpendicular to − 2 3 − 3 2 ​ .
+    a1-yellow-1    5Are 𝑦 = y= − 3 𝑥 −3x + 2 and 𝑦 = y= 1 3 𝑥 3 1 ​ x − 1 perpendicular?
+    a1-yellow-2    6Line A is 𝑦 = y= 2 𝑥 2x + 1. Line B goes through ( 0 , 3 ) (0,3) and ( 2 , − 1 ) (2,−1). Are A and B perpendicular?
+  W a1-red-0       7Lines A (through ( 0 , 1 ) (0,1) and ( 2 , 5 ) (2,5)) and B (through ( 0 , 1 ) (0,1) and ( 3 , − 1 ) (3,−1)) look perpendicular. Are they? Check with
+  W a1-red-1       8Write the equation of a line perpendicular to 𝑦 = y= 4 𝑥 4x − 1 that crosses the 𝑦 y-axis at 3.
+  W a1-red-2       9Line A has gradient 2 3 3 2 ​ . Line B is perpendicular to A. Line C is perpendicular to B. Find the gradients of B and C. What can you say about A a
+    prob1          ✋ Ask my teacher ?A town map is drawn on a grid. High Street runs through ( − 4 , − 1 ) (−4,−1) and ( 4 , 3 ) (4,3). A zebra crossing must meet High S
+    hinge1         Hinge Question A line has gradient − 2 5 − 5 2 ​ . Which gradient is perpendicular to it?
+    exA0           1Line A is 𝑦 = 2 𝑥 + 5 y=2x+5. Line B goes through ( 0 , 1 ) (0,1) and ( 3 , 7 ) (3,7). Are they parallel? Show how you know.
+  W exA1           2Line A is 𝑦 = 3 𝑥 − 2 y=3x−2. Line B is shown on the grid. Find the gradient of line B. Are lines A and B parallel, perpendicular or neither? Show 
+== l10: 10 of 31 need working | errors []
+  W dn0            ✋ Ask my teacher 1Write the gradient of a line perpendicular to 𝑦 = 3 𝑥 + 1 y=3x+1.
+    dn1            ✋ Ask my teacher 2Which set of points lies on a straight line? A: ( 0 , 1 ) , ( 1 , 3 ) , ( 2 , 5 ) (0,1),(1,3),(2,5) B: ( 0 , 1 ) , ( 1 , 2 ) , ( 2 ,
+    dn2            ✋ Ask my teacher 3Does 𝑥 = − 3 x=−3 satisfy 2 𝑥 + 5 > 0 2x+5>0?
+  W dn3            ✋ Ask my teacher 4Work out − 12 ÷ 4 −12÷4.
+    mc0-0          Multiple Choice 1 What is the gradient of 𝑦 = 7 − 3 𝑥 y=7−3x?
+    mc0-1          Multiple Choice 2 Which graph shows 𝑦 = − 2 𝑥 + 3 y=−2x+3?
+  W a0-green-0     1 𝑦 = y= 3 𝑥 3x + 2. Write the gradient 𝑚 m and the 𝑦 y-intercept 𝑐 c.
+    a0-green-1     2 𝑦 = y= − 5 𝑥 −5x + 1. The sign belongs to the number. Write 𝑚 m and 𝑐 c.
+    a0-green-2     3 𝑦 = y= 2 𝑥 2x − 7. Write 𝑚 , 𝑐 m,c, and the point where the line crosses the 𝑦 y-axis.
+  W a0-yellow-0    4Write the gradient and 𝑦 y-intercept of 𝑦 = y= 4 − 𝑥 x.
+  W a0-yellow-1    5The line on the grid goes through ( 0 , − 2 ) , ( 2 , − 1 ) (0,−2),(2,−1) and ( 4 , 0 ) (4,0). Write its gradient and 𝑦 y-intercept.
+  W a0-yellow-2    6Write the equation of the line with gradient − 2 −2 and 𝑦 y-intercept 5.
+    a0-red-0       7Kai says 𝑦 = 3 + 2 𝑥 y=3+2x and 𝑦 = 2 𝑥 + 3 y=2x+3 are different lines because the numbers are in a different order. Is he right?
+  W a0-red-1       8Line L has the same 𝑦 y-intercept as 𝑦 = y= 5 𝑥 5x − 4 and the same gradient as 𝑦 = y= 7 − 2 𝑥 2x. Write the equation of L.
+  W a0-red-2       9 𝑦 = y= 2 𝑥 2x − 1 crosses the 𝑦 y-axis at ( 0 , − 1 ) (0,−1). Use the gradient to write the next two points on the line to the right.
+    hinge0         Hinge Question Line L is 𝑦 = 5 − 2 𝑥 y=5−2x. Which statement is true?
+    mc1-0          Multiple Choice 1 Where should you start when you draw 𝑦 = 3 𝑥 − 2 y=3x−2?
+    mc1-1          Multiple Choice 2 Which graph shows 𝑦 = − 𝑥 + 2 y=−x+2?
+    a1-green-0     1 𝑦 = y= 2 𝑥 2x + 1. Where does the line cross the 𝑦 y-axis?
+    a1-green-1     2 𝑦 = 3 𝑥 − 2 y=3x−2. Start at ( 0 , − 2 ) (0,−2). Go 1 across and 3 up. Which point do you reach?
+    a1-green-2     3 𝑦 = y= − 𝑥 −x + 4. Start at ( 0 , 4 ) (0,4). Write the next two points, going 1 across each time.
+    a1-yellow-0    4Draw 𝑦 = y= 3 𝑥 3x − 1. Write three points you plotted.
+    a1-yellow-1    5Draw 𝑦 = y= − 2 𝑥 −2x + 3. Write three points you plotted.
+    a1-yellow-2    6Draw 𝑦 = y= 1 2 𝑥 2 1 ​ x − 2. Write three points you plotted.
+    a1-red-0       7Sam was asked to draw 𝑦 = y= − 1 2 𝑥 − 2 1 ​ x + 2. Sam's line goes through ( 0 , 2 ) (0,2) and ( 1 , 0 ) (1,0). What mistake did Sam make?
+    a1-red-1       8Without drawing, does 𝑦 = − 3 𝑥 + 7 y=−3x+7 pass through ( 2 , 1 ) (2,1)? Use the gradient or substitution.
+    a1-red-2       9Lines 𝑦 = y= 𝑥 x + 2 and 𝑦 = y= − 𝑥 −x + 2 are drawn on the same grid. Where do they meet, and why?
+  W prob1          ✋ Ask my teacher ?The sketch shows the line 𝑦 = − 1 2 𝑥 + 4 y=− 2 1 ​ x+4. It meets the 𝑦 y-axis at A and the 𝑥 x-axis at B. O is the origin. The 
+    hinge1         Hinge Question Which two points are both on 𝑦 = − 2 𝑥 + 3 y=−2x+3?
+  W exA0           1Write the gradient and 𝑦 y-intercept of 𝑦 = 7 − 3 𝑥 y=7−3x.
+    exA1           2Draw 𝑦 = − 2 𝑥 + 3 y=−2x+3 on the grid. Write the value of 𝑦 y when 𝑥 = 0 , 𝑥 = 1 x=0,x=1 and 𝑥 = 2 x=2.
+== l11: 17 of 31 need working | errors []
+  W dn0            ✋ Ask my teacher 1Write the gradient 𝑚 m and the 𝑦 y-intercept 𝑐 c of 𝑦 = 5 − 2 𝑥 y=5−2x.
+  W dn1            ✋ Ask my teacher 2Find the gradient of the line through ( 1 , 3 ) (1,3) and ( 3 , 11 ) (3,11).
+    dn2            ✋ Ask my teacher 3If 𝑥 > 4 x>4, what can you say about 𝑥 + 3 x+3?
+  W dn3            ✋ Ask my teacher 4 − 6 × 7 = − 42 −6×7=−42. Write a division fact from the same fact family.
+    mc0-0          Multiple Choice 1 What is the gradient of 𝑦 = − 6 y=−6?
+    mc0-1          Multiple Choice 2 Which is the equation of the vertical line through ( 4 , 1 ) (4,1)?
+  W a0-green-0     1The points ( − 2 , 3 ) , ( 0 , 3 ) (−2,3),(0,3) and ( 5 , 3 ) (5,3) are all on one line. What do they have in common? Write the equation of the line.
+  W a0-green-1     2The points ( − 1 , 0 ) , ( − 1 , 4 ) (−1,0),(−1,4) and ( − 1 , − 2 ) (−1,−2) are all on one line. Write its equation.
+  W a0-green-2     3What is the gradient of 𝑦 = 7 y=7? Use the rise between ( 0 , 7 ) (0,7) and ( 2 , 7 ) (2,7).
+  W a0-yellow-0    4Write the equation of the line through ( 1 , 6 ) (1,6) and ( 4 , 6 ) (4,6).
+  W a0-yellow-1    5Write the equation of the line through ( − 3 , 2 ) (−3,2) and ( − 3 , − 5 ) (−3,−5). What is its gradient?
+    a0-yellow-2    6Line P is horizontal through ( 0 , 3 ) (0,3). Line Q is vertical through ( − 2 , 0 ) (−2,0). Write their equations. Where do they meet?
+  W a0-red-0       7A rectangle has corners ( − 2 , 1 ) , ( 4 , 1 ) , ( 4 , 5 ) (−2,1),(4,1),(4,5) and ( − 2 , 5 ) (−2,5). Write the equations of its four sides.
+    a0-red-1       8Write the line through ( 2 , 7 ) (2,7) that is parallel to 𝑦 = − 3 y=−3, and the line through ( 2 , 7 ) (2,7) that is perpendicular to it.
+    a0-red-2       9Which is steeper: 𝑦 = 5 𝑥 y=5x or 𝑥 = 5 x=5? Explain.
+    hinge0         Hinge Question What is the gradient of the line through ( 2 , − 1 ) (2,−1) and ( 2 , 5 ) (2,5)?
+    mc1-0          Multiple Choice 1 Which line is steepest?
+    mc1-1          Multiple Choice 2 A gym costs 𝐶 = 6 𝑣 + 15 C=6v+15, where 𝑣 v is the number of visits. What does the 6 represent?
+    a1-green-0     1Which is steeper: 𝑦 = y= 2 𝑥 2x or 𝑦 = y= 5 𝑥 5x?
+  W a1-green-1     2A taxi costs 𝐶 = C= 2 𝑑 2d + 3, where 𝑑 d is miles. Which number is the cost per mile?
+  W a1-green-2     3A taxi costs 𝐶 = 2 𝑑 + 3 C=2d+3. What does a 4-mile journey cost?
+    a1-yellow-0    4Order from least steep to steepest: 𝑦 = 3 𝑥 , 𝑦 = − 4 𝑥 + 1 , 𝑦 = 1 2 𝑥 y=3x,y=−4x+1,y= 2 1 ​ x.
+  W a1-yellow-1    5Line A goes through ( 0 , − 1 ) (0,−1) and ( 2 , 3 ) (2,3). Write its equation.
+  W a1-yellow-2    6A gym charges 𝐶 = C= 4 𝑣 4v + 20, where 𝑣 v is the number of visits. What do the 4 and the 20 mean?
+  W a1-red-0       7Line B goes through ( 0 , 2 ) (0,2) and ( 4 , 0 ) (4,0). Write its equation. Is it perpendicular to 𝑦 = y= 2 𝑥 2x − 1?
+  W a1-red-1       8A phone contract is £15 a month plus 10p a text. Write the equation for the cost C in pounds. How many texts can you send for £20?
+    a1-red-2       9Plan A: 𝐶 = 5 𝑣 + 20 C=5v+20. Plan B: 𝐶 = 9 𝑣 C=9v. Which plan is cheaper for 3 visits? For 6 visits?
+    prob1          ✋ Ask my teacher ?Three gym plans are shown on the graph. Plan A: pay for each visit. Plan B: a joining fee, then a lower price per visit. Plan C: one
+    hinge1         Hinge Question A candle's height is ℎ = 20 − 2 𝑡 h=20−2t cm, where 𝑡 t is the number of hours it has burned. What does the 20 represent?
+  W exA0           1Line P goes through ( − 3 , 4 ) (−3,4) and ( 5 , 4 ) (5,4). Line Q goes through ( 2 , − 1 ) (2,−1) and ( 2 , 6 ) (2,6). Write the equation and the gr
+  W exA1           2Write the equation of line L on the grid. Is it steeper than 𝑦 = − 2 𝑥 + 5 y=−2x+5? Explain.
+== l12: 4 of 31 need working | errors []
+  W dn0            ✋ Ask my teacher 1Write the equation of the horizontal line through ( 2 , − 5 ) (2,−5).
+    dn1            ✋ Ask my teacher 2Is ( 3 , 7 ) (3,7) on the line 𝑦 = 3 𝑥 − 2 y=3x−2?
+  W dn2            ✋ Ask my teacher 3Solve 3 𝑥 + 2 < 14 3x+2<14.
+  W dn3            ✋ Ask my teacher 4Work out − 3 × ( 4 + − 6 ) −3×(4+−6).
+    mc0-0          Multiple Choice 1 Which point lies on 2 𝑥 + 3 𝑦 = 12 2x+3y=12?
+    mc0-1          Multiple Choice 2 Which point is NOT on 𝑦 = 4 − 𝑥 y=4−x?
+    a0-green-0     1Is ( 2 , 3 ) (2,3) on 𝑦 = 𝑥 + 1 y=x+1? Put 𝑥 = 2 x=2 into 𝑥 + 1 x+1: do you get 3?
+    a0-green-1     2Is ( 4 , 1 ) (4,1) on 𝑥 + 𝑦 = 5 x+y=5? Add the coordinates: do you get 5?
+    a0-green-2     3Is ( 1 , 5 ) (1,5) on 𝑦 = 2 𝑥 + 1 y=2x+1?
+    a0-yellow-0    4Is ( − 1 , 4 ) (−1,4) on 2 𝑥 + 𝑦 = 3 2x+y=3?
+    a0-yellow-1    5Is ( 2 , 6 ) (2,6) on 3 𝑥 − 𝑦 = 0 3x−y=0?
+    a0-yellow-2    6On 2 𝑥 + 5 𝑦 = 10 2x+5y=10, find 𝑦 y when 𝑥 = 0 x=0, and 𝑥 x when 𝑦 = 0 y=0.
+    a0-red-0       7The line 2 𝑥 + 𝑦 = 6 2x+y=6 is drawn. A is ( 1 , 4 ) (1,4) and B is ( 2 , 3 ) (2,3). Are A and B on it? Check by substituting.
+    a0-red-1       8The point ( 𝑘 , 3 ) (k,3) is on 4 𝑥 − 𝑦 = 9 4x−y=9. Find 𝑘 k.
+    a0-red-2       9Find a point with whole-number coordinates that is on both 𝑦 = 𝑥 + 1 y=x+1 and 𝑥 + 𝑦 = 5 x+y=5.
+    hinge0         Hinge Question Which point lies on 4 𝑥 + 3 𝑦 = 3 4x+3y=3?
+    mc1-0          Multiple Choice 1 A Venn diagram for two straight lines has an empty middle. What must be true?
+    mc1-1          Multiple Choice 2 Which point goes in the middle for 𝑦 = 2 𝑥 − 4 y=2x−4 and the 𝑦 y-axis?
+    a1-green-0     1Is ( 3 , 6 ) (3,6) on 𝑦 = 𝑥 + 3 y=x+3? Is it on 𝑥 + 𝑦 = 9 x+y=9? So where does it go in their Venn diagram?
+    a1-green-1     2Place ( 0 , 3 ) (0,3) in the Venn diagram for 𝑦 = 𝑥 + 3 y=x+3 and 𝑥 + 𝑦 = 9 x+y=9. Test it in both equations first.
+    a1-green-2     3 𝑦 = y= 2 𝑥 2x + 1 and 𝑦 = y= 2 𝑥 2x + 5 both have gradient 2. Can any point go in the middle of their Venn diagram?
+    a1-yellow-0    4Sort ( 2 , 3 ) , ( 0 , 7 ) (2,3),(0,7) and ( 1 , 1 ) (1,1) into the Venn diagram for 𝑦 = 2 𝑥 − 1 y=2x−1 and 2 𝑥 + 𝑦 = 7 2x+y=7.
+    a1-yellow-1    5Will 𝑦 = 4 𝑥 + 1 y=4x+1 and 2 𝑦 = 8 𝑥 − 4 2y=8x−4 share any point? Why?
+    a1-yellow-2    6Where does 2 𝑥 + 3 𝑦 = 12 2x+3y=12 cross the 𝑦 y-axis? Where does it cross the 𝑥 x-axis?
+    a1-red-0       7Find the point that 𝑦 = 2 𝑥 y=2x and 𝑥 + 𝑦 = 6 x+y=6 share.
+    a1-red-1       8Write a line that shares only ( 0 , 3 ) (0,3) with 𝑦 = y= 𝑥 x + 3, and a line that shares no points with it.
+    a1-red-2       9The Venn diagram for two straight lines has two points in its middle. What can you say about the lines?
+  W prob1          ✋ Ask my teacher ?Speedy Cabs charge 𝐶 = 2 𝑑 + 3 C=2d+3. City Cars charge C − 𝑑 = 6 −d=6. C is the cost in £ and 𝑑 d is the distance in miles. A f
+    hinge1         Hinge Question Where does 3 𝑥 + 𝑦 = 6 3x+y=6 cross the 𝑥 x-axis?
+    exA0           1Is ( − 2 , 7 ) (−2,7) on the line 𝑦 = 3 − 2 𝑥 y=3−2x? Is ( 4 , 1 ) (4,1) on the line 2 𝑥 + 5 𝑦 = 11 2x+5y=11? Show your checks.
+    exA1           2A Venn diagram has circles for 𝑦 = 3 𝑥 + 2 y=3x+2 and 𝑦 = 3 𝑥 − 1 y=3x−1. Why is its middle empty? Where does 𝑦 = 2 𝑥 − 6 y=2x−6 cross the 𝑥 x
+== u5-l1: 10 of 31 need working | errors []
+    dn0            ✋ Ask my teacher 1Is the point ( 3 , − 2 ) (3,−2) on the line 2 𝑥 + 𝑦 = 4 2x+y=4?
+    dn1            ✋ Ask my teacher 2Line A is 𝑦 = 3 𝑥 + 1 y=3x+1. Line B is 𝑦 = − 1 3 𝑥 + 5 y=− 3 1 ​ x+5. Are they parallel, perpendicular or neither?
+  W dn2            ✋ Ask my teacher 3A rectangle is ( 𝑥 + 3 ) (x+3) cm long and 4 cm wide. Its perimeter is less than 30 cm. Write and solve an inequality for 𝑥 x.
+    dn3            ✋ Ask my teacher 4Find the value of 5a − 2 −2b when a = 4 =4 and b = 3 =3.
+    mc0-0          Multiple Choice 1 Which amount rounds to £6 to the nearest £1?
+    mc0-1          Multiple Choice 2 Round £19.84 to the nearest £1.
+    a0-green-0     1£5.80 is between £5 and £6. Halfway is £5.50. Is £5.80 nearer to £5 or to £6?
+  W a0-green-1     2Halfway between £7 and £8 is £7.50. Is £7.35 below or past halfway? Round £7.35 to the nearest £1.
+  W a0-green-2     3£12.64 is between £12 and £13. Round it to the nearest £1.
+  W a0-yellow-0    4Round £8.47 to the nearest £1.
+  W a0-yellow-1    5Round £24.50 to the nearest £1.
+  W a0-yellow-2    6Round £39.72 to the nearest £1.
+  W a0-red-0       7Mia says '£6.05 rounds to £7 to the nearest £1, because it is more than £6.' Round £6.05 correctly.
+  W a0-red-1       8A price rounds to £5 to the nearest £1. What are the smallest and the largest prices it could be?
+    a0-red-2       9A café counts 37 customers. Which two tens is 37 between? Round 37 to the nearest 10.
+    hinge0         Hinge Question Round £14.50 to the nearest £1.
+    mc1-0          Multiple Choice 1 Round 2,653 to the nearest 10.
+    mc1-1          Multiple Choice 2 Which number rounds to 4,000 to the nearest 1000?
+    a1-green-0     163 is between 60 and 70. Halfway is 65. Round 63 to the nearest 10.
+    a1-green-1     2450 is between 400 and 500. Halfway is 450. Round 450 to the nearest 100.
+    a1-green-2     33,720 is between 3,000 and 4,000. Halfway is 3,500. Round 3,720 to the nearest 1000.
+    a1-yellow-0    4Round 846 to the nearest 10.
+    a1-yellow-1    5Round 9,962 to the nearest 100.
+    a1-yellow-2    6Round 49,600 to the nearest 1000.
+    a1-red-0       7Round 4,550 to the nearest 10, to the nearest 100 and to the nearest 1000.
+    a1-red-1       8A whole number rounds to 300 to the nearest 100 and to 250 to the nearest 10. What are the smallest and largest it could be?
+    a1-red-2       9A newspaper says '2,000 fans', rounded to the nearest 1000. Could the real number have been 1,400? 2,499? 2,500?
+  W prob1          ✋ Ask my teacher ?A lift sign says 'Maximum load 630 kg'. Five people want to get in. They weigh 128 kg, 134 kg, 119 kg, 141 kg and 126 kg. Ali rounds
+    hinge1         Hinge Question Round 7,451 to the nearest 100.
+  W exA0           1Round £6.47 and £12.50 to the nearest £1.
+    exA1           2Round 5,763 to the nearest 10, the nearest 100 and the nearest 1000.
+== u5-l2: 9 of 31 need working | errors []
+    dn0            ✋ Ask my teacher 1Round 6,482 to the nearest 100.
+  W dn1            ✋ Ask my teacher 2What are the gradient and the 𝑦 y-intercept of 𝑦 = 4 𝑥 − 3 y=4x−3?
+  W dn2            ✋ Ask my teacher 3Three pens cost £ 𝑥 x each. With a £4 ruler, the total is more than £19. Write and solve an inequality for 𝑥 x.
+    dn3            ✋ Ask my teacher 4Simplify 4a + 3 +3b − − a + 5 +5b.
+    mc0-0          Multiple Choice 1 A number rounds to 70 to the nearest 10. Which number could it NOT be?
+    mc0-1          Multiple Choice 2 A match had 2,000 fans to the nearest 1000. What is the largest number there could have been?
+    a0-green-0     1A number rounds to 50 to the nearest 10. The halfway points are 45 and 55. Which of these round to 50: 44, 45, 54, 55?
+    a0-green-1     2A number rounds to 300 to the nearest 100. Half of 100 is 50. What is the smallest whole number it could be?
+    a0-green-2     3A number rounds to 300 to the nearest 100. 350 rounds up to 400. What is the largest whole number it could be?
+    a0-yellow-0    4A number rounds to 90 to the nearest 10. Find the smallest and largest whole numbers it could be.
+    a0-yellow-1    5A number rounds to 1,800 to the nearest 100. Find the smallest and largest whole numbers it could be.
+    a0-yellow-2    6A number rounds to 7,000 to the nearest 1000. Find the smallest and largest whole numbers it could be.
+    a0-red-0       7A number rounds to 500. Find the smallest and largest whole numbers if it was rounded (a) to the nearest 10, and (b) to the nearest 100.
+    a0-red-1       8Ben says 'A number that rounds to 200 to the nearest 100 could be anything from 150 to 250.' Which end is wrong? What should it be?
+    a0-red-2       9A whole number rounds to 150 to the nearest 10 and to 100 to the nearest 100. Find the smallest and largest it could be.
+    hinge0         Hinge Question A number rounds to 800 to the nearest 100. What is the largest whole number it could be?
+    mc1-0          Multiple Choice 1 A rope is 70 metres long, to the nearest 10 metres. Which shows its possible lengths?
+    mc1-1          Multiple Choice 2 A bike costs £300, to the nearest £100. What is the most it could cost?
+  W a1-green-0     1A length is 60 cm, to the nearest 10 cm. The lower bound is 55 cm. What is the upper bound?
+    a1-green-1     2A length is 60 cm, to the nearest 10 cm. Does 64.9 cm round to 60 cm? Does 65 cm?
+  W a1-green-2     3A price is £5, to the nearest £1. The smallest it could be is £4.50. What is the largest?
+  W a1-yellow-0    4A mass is 30 kg, to the nearest 10 kg. Find the lower and upper bounds.
+  W a1-yellow-1    5A pen costs £2, to the nearest £1. Find the smallest and largest prices.
+    a1-yellow-2    6A field is 400 metres long, to the nearest 100 metres. Complete: ___ ≤ ≤ length < < ___
+    a1-red-0       7A ruler is 30 cm long, to the nearest cm. Complete: ___ ≤ ≤ length < < ___
+  W a1-red-1       8A TV costs £500, to the nearest £100. Kim says the most it could cost is £550. What is the most it could really cost?
+  W a1-red-2       9Two parcels each weigh 4 kg, to the nearest kg. What is the smallest their total could be? Could the total be 9 kg?
+  W prob1          ✋ Ask my teacher ?A doorway is 80 cm wide, measured to the nearest 10 cm. A wardrobe is 78 cm wide, measured to the nearest cm. Jo says 'The wardrobe 
+    hinge1         Hinge Question A length is 50 cm, to the nearest 10 cm. Which shows the possible lengths?
+    exA0           1A number rounds to 600 to the nearest 10. Find the smallest and largest whole numbers it could be.
+    exA1           2A length is 70 cm, to the nearest 10 cm. Complete: ___ ≤ ≤ length < < ___
+== u5-l3: 7 of 31 need working | errors []
+    dn0            ✋ Ask my teacher 1A number rounds to 700 to the nearest 100. Find the smallest and largest whole numbers it could be.
+  W dn1            ✋ Ask my teacher 2What is the gradient of the line 𝑦 = 6 y=6? Is the line 𝑥 = 2 x=2 horizontal or vertical?
+    dn2            ✋ Ask my teacher 3 4 𝑥 < 20 4x<20. What do you know about 𝑥 x?
+    dn3            ✋ Ask my teacher 4Expand 3 ( 2 𝑥 − 5 ) 3(2x−5).
+    mc0-0          Multiple Choice 1 Round 5.649 to 1 decimal place.
+    mc0-1          Multiple Choice 2 Which digit is in the 2nd decimal place of 7.3816?
+    a0-green-0     1In 6.274, which digit is in the 1st decimal place? Which is in the 2nd decimal place?
+    a0-green-1     24.38 is between 4.3 and 4.4. Halfway is 4.35. Round 4.38 to 1 decimal place.
+    a0-green-2     37.123 is between 7.12 and 7.13. Halfway is 7.125. Round 7.123 to 2 decimal places.
+    a0-yellow-0    4Round 9.64 to 1 decimal place.
+    a0-yellow-1    5Round 0.385 to 2 decimal places.
+    a0-yellow-2    6Round 12.951 to 1 decimal place.
+    a0-red-0       7Round 3.4562 to 1 decimal place, and then round 3.4562 to 2 decimal places.
+    a0-red-1       8Ali rounds 5.649 to 1 d.p. like this: 5.649 → 5.65 → 5.7. Is he right? What is the correct answer?
+    a0-red-2       9A number has 2 decimal places. It rounds to 4.3 to 1 d.p., and its 2nd decimal place is 7. What is the number?
+    hinge0         Hinge Question Round 6.97 to 1 decimal place.
+    mc1-0          Multiple Choice 1 A number is 4.6, to 1 d.p. Which shows its possible values?
+    mc1-1          Multiple Choice 2 𝑥 = 1.25 x=1.25, to 2 d.p. What is the upper bound?
+  W a1-green-0     1A number is 5.2, to 1 d.p. Half a step is 0.05. What is the lower bound?
+  W a1-green-1     2A number is 5.2, to 1 d.p. What is the upper bound?
+    a1-green-2     3A number is 5.2, to 1 d.p. Does 5.24 round to 5.2? Does 5.25?
+  W a1-yellow-0    4A length is 8.6 cm, to 1 d.p. Find the lower and upper bounds.
+  W a1-yellow-1    5A mass is 2.37 kg, to 2 d.p. Find the lower and upper bounds.
+    a1-yellow-2    6A time is 10.4 seconds, to 1 d.p. Complete: ___ ≤ ≤ time < < ___
+    a1-red-0       7A plank is 3.0 metres long, to 1 d.p. Complete: ___ ≤ ≤ length < < ___
+  W a1-red-1       8Jo says 'x = 6.48 =6.48 to 2 d.p., so 𝑥 x could be 6.485.' Is Jo right? What is the upper bound?
+    a1-red-2       9A number is 4.5 to 1 d.p., and 5 to the nearest whole number. Complete: ___ ≤ 𝑥 < ≤x< ___
+  W prob1          ✋ Ask my teacher ?In a race, Asha's time was 12.3 seconds, to 1 d.p. Beth's time was 12.27 seconds, to 2 d.p. Beth says 'My time is smaller, so I was 
+    hinge1         Hinge Question A number is 0.7, to 1 d.p. Which value could it NOT be?
+    exA0           1Round 7.865 to 1 decimal place, and then round 7.865 to 2 decimal places.
+    exA1           2A length is 5.4 cm, to 1 d.p. Complete: ___ ≤ ≤ length < < ___
+== u5-l4: 20 of 31 need working | errors []
+    dn0            ✋ Ask my teacher 1Round 4.968 to 1 decimal place.
+    dn1            ✋ Ask my teacher 2Does the point ( 3 , 7 ) (3,7) lie on the line 𝑦 = 2 𝑥 + 1 y=2x+1?
+  W dn2            ✋ Ask my teacher 3Solve 5 𝑥 − 3 > 2 𝑥 + 9 5x−3>2x+9.
+    dn3            ✋ Ask my teacher 4Factorise 6 𝑥 + 15 6x+15.
+    mc0-0          Multiple Choice 1 Which is the best estimate for 59 × 41 59×41?
+    mc0-1          Multiple Choice 2 Which calculation is the best one to estimate 612 − 289 612−289?
+  W a0-green-0     1Round 387 and 412 to the nearest 100. Then estimate 387 + 412 387+412.
+  W a0-green-1     248 rounds to 50 and 31 rounds to 30. Estimate 48 × 31 48×31.
+  W a0-green-2     3Round 3.8 and 6.2 to the nearest whole number. Then estimate 3.8 × 6.2 3.8×6.2.
+  W a0-yellow-0    4Estimate 6 , 820 − 2 , 190 6,820−2,190.
+  W a0-yellow-1    5Estimate 72 × 19 72×19.
+  W a0-yellow-2    6Estimate 5.9 × 8.1 5.9×8.1.
+  W a0-red-0       7Estimate 312 × 49 312×49.
+  W a0-red-1       8Ali estimates 0.49 × 82 0.49×82 ≈ 0 × 80 = 0 0×80=0. What should the estimate be?
+  W a0-red-2       9A café sells 38 coffees at £2.95 each. Estimate how much money it takes.
+    hinge0         Hinge Question Which is the best estimate for 4.8 × 21 4.8×21?
+    mc1-0          Multiple Choice 1 Which is the best estimate for 389 ÷ 21 389÷21?
+    mc1-1          Multiple Choice 2 Mia rounds both numbers up to estimate 47 × 28 47×28. Her estimate will be…
+  W a1-green-0     1612 rounds to 600 and 29 rounds to 30. Estimate 612 ÷ 29 612÷29.
+    a1-green-1     2 48 × 31 48×31 ≈ 1,500. A calculator gives 48 × 31 = 1 , 488 48×31=1,488. Is 1,500 an overestimate or an underestimate?
+    a1-green-2     3 41 × 22 41×22 ≈ 40 × 20 = 800 40×20=800. Both numbers were rounded down. Is 800 an overestimate or an underestimate?
+  W a1-yellow-0    4Estimate 789 ÷ 19 789÷19.
+  W a1-yellow-1    5Estimate 28 × 53 28×53. Then use a calculator. Is your estimate an overestimate or an underestimate?
+  W a1-yellow-2    6Estimate 9.2 × 4.1 9.2×4.1. Then use a calculator for the exact answer.
+  W a1-red-0       7Estimate 8.13 × 59.7 ÷ 2.03 8.13×59.7÷2.03.
+  W a1-red-1       8Kim's calculator says 18.7 ÷ 3.1 = 60.32 18.7÷3.1=60.32. Is that sensible? What is the right answer, to 1 d.p.?
+  W a1-red-2       9To estimate 47 × 28 47×28, Ben uses 50 × 30 50×30 and Mia uses 50 × 25 50×25. Use a calculator for the exact answer. Whose estimate is closer?
+  W prob1          ✋ Ask my teacher ?Year 8 are ordering pizza for 118 students. Each pizza feeds 4 students and costs £7.85. The budget is £250. (a) Estimate how many p
+    hinge1         Hinge Question Which is the best estimate for 0.52 × 39 0.52×39?
+  W exA0           1Estimate 62 × 49 62×49.
+  W exA1           2Estimate 587 ÷ 31 587÷31. Then use a calculator. Is your estimate an overestimate or an underestimate?
+== u5-l5: 4 of 31 need working | errors []
+  W dn0            ✋ Ask my teacher 1Estimate 59 × 412 59×412.
+    dn1            ✋ Ask my teacher 2Round 7,349 to the nearest 100.
+    dn2            ✋ Ask my teacher 3Point A is at ( − 3 , 5 ) (−3,5). It moves 4 right and 2 down. What are its new coordinates?
+  W dn3            ✋ Ask my teacher 4Three equal lengths of 𝑥 x and a length of 5 make a total of 20. Write an equation, then solve it.
+    mc0-0          Multiple Choice 1 What is the first significant figure of 0.0582?
+    mc0-1          Multiple Choice 2 Which column is the first significant figure of 0.00704 in?
+    a0-green-0     1In 6,215 the first digit isn't zero. What is the first significant figure?
+    a0-green-1     20.072: skip the zeros at the start. What is the first significant figure?
+    a0-green-2     3The first significant figure of 0.072 is 7. Which column is it in?
+    a0-yellow-0    4What is the first significant figure of 52,904, and which column is it in?
+    a0-yellow-1    5What is the first significant figure of 0.000813, and which column is it in?
+    a0-yellow-2    6What is the value of the first significant figure of 0.0469?
+    a0-red-0       7Which of these has its first significant figure in the hundredths column: 0.3, 0.051, 0.0081, 5.1?
+    a0-red-1       8Ali says 'The first significant figure of 0.902 is 9, so its value is 9.' What is its value really?
+  W a0-red-2       9How many zeros are at the start of 0.0405 (count the one before the decimal point too)? Is the 0 between the 4 and the 5 a placeholder too?
+    hinge0         Hinge Question What is the first significant figure of 0.0906, and which column is it in?
+    mc1-0          Multiple Choice 1 What is the 2nd significant figure of 5.08?
+    mc1-1          Multiple Choice 2 How many significant figures does 0.0402 have?
+    a1-green-0     1The 1st significant figure of 47,261 is 4. What is the 2nd? What is the 3rd?
+    a1-green-1     2The 1st significant figure of 0.0839 is 8. What are the 2nd and 3rd?
+    a1-green-2     3In 5.07 the 1st significant figure is 5. Zeros after it count. What is the 2nd significant figure?
+    a1-yellow-0    4Find the 2nd and 3rd significant figures of 93,846.
+    a1-yellow-1    5Find the 2nd and 3rd significant figures of 0.00517.
+    a1-yellow-2    6Find the 2nd and 3rd significant figures of 8.0063.
+  W a1-red-0       7How many significant figures does 0.03050 have?
+    a1-red-1       8What is the value of the 3rd significant figure of 0.04716?
+    a1-red-2       9To round 0.04716 to 2 significant figures, you look at the 3rd significant figure. What is it?
+    prob1          ✋ Ask my teacher ?A virus is 0.00012 mm long. A bacterium is 0.002 mm long. A grain of sand is 0.5 mm long. Kai says 'The virus is the biggest, becaus
+    hinge1         Hinge Question What is the 3rd significant figure of 0.6075?
+    exA0           1What is the first significant figure of 0.00624, and which column is it in?
+    exA1           2Find the 2nd and 3rd significant figures of 5.0381.

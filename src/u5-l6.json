@@ -1,0 +1,1305 @@
+{
+ "id": "U5-L6",
+ "unit": "Year 8 · Accuracy and estimation",
+ "title": "Rounding to one significant figure",
+ "objectives": [
+  {
+   "n": 1,
+   "short": "Rounding to significant figures",
+   "head": "Round to a given number of significant figures",
+   "text": "I can round any number, including very small decimals, to 1, 2 or 3 significant figures, using a number line to decide whether to round up or down.",
+   "pos": "Be able to round to a given number of significant figures; experience working with very small numbers",
+   "cycle": "Part 1"
+  },
+  {
+   "n": 2,
+   "short": "What could it have been?",
+   "head": "Find the range of values before rounding to significant figures",
+   "text": "I can find the lower and upper bounds of a number that was rounded to significant figures, using a number line.",
+   "pos": "Be able to find a range of possible values a number may have been before it was rounded, using a number line",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: rounding to significant figures"
+  ],
+  [
+   "24–39",
+   "Part 2: bounds for significant figures (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Exit ticket B slips. Optional: printed number lines.",
+ "prereq": [
+  {
+   "title": "Finding significant figures",
+   "remind": "The 1st significant figure is the first digit that isn't zero. Every digit after it counts.",
+   "eg": "0.0367: 1st s.f. 3, 2nd s.f. 6, 3rd s.f. 7"
+  },
+  {
+   "title": "Rounding with a number line",
+   "remind": "Find the two values it is between and the halfway point. Halfway rounds up.",
+   "eg": "4,862 is between 4,000 and 5,000.\nHalfway is 4,500, so it rounds to 5,000"
+  },
+  {
+   "title": "Lower and upper bounds",
+   "remind": "Half a step below and half a step above the rounded number.",
+   "eg": "600 to the nearest 100:\n550 ≤ x < 650"
+  }
+ ],
+ "explore": {
+  "title": "the significant figure rounder",
+  "intro": "Type a number, or press 🎲 for a new one. Choose how many significant figures. The chart shows the figures you keep and the figure that decides. The number line shows the two values it is between.",
+  "prompts": [
+   "Start with 4,862 to 1 significant figure. Which two numbers is it between? Which digit decides?",
+   "Try 0.0367 to 1 s.f., then to 2 s.f. What happens to the zeros at the start?",
+   "Try 3,962 to 2 s.f. Why does the answer look like it only has one significant figure?",
+   "Round 0.000752 to 1 s.f. Is the answer bigger or smaller than 0.000752?"
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Significant figure",
+   "meaning": "Any digit from the first non-zero digit onwards. We write s.f. for short.",
+   "eg": "4,862 to 1 s.f. is 5,000",
+   "match": "Any digit from the first non-zero digit onwards.",
+   "tr": {
+    "ar": "رقم معنوي",
+    "bn": "তাৎপর্যপূর্ণ অঙ্ক",
+    "zh": "有效数字",
+    "fr": "Chiffre significatif",
+    "pl": "Cyfra znacząca",
+    "pt": "Algarismo significativo",
+    "ro": "Cifră semnificativă",
+    "es": "Cifra significativa",
+    "tr": "Anlamlı basamak",
+    "uk": "Значуща цифра",
+    "ur": "معنی خیز ہندسہ"
+   }
+  },
+  {
+   "word": "Degree of accuracy",
+   "meaning": "How precisely a number has been rounded, for example to 1 significant figure or to the nearest 100.",
+   "eg": "4,862: 5,000 to 1 s.f., 4,900 to 2 s.f.",
+   "match": "How precisely a number has been rounded.",
+   "tr": {
+    "ar": "درجة الدقة",
+    "bn": "নির্ভুলতার মাত্রা",
+    "zh": "精确度",
+    "fr": "Degré de précision",
+    "pl": "Stopień dokładności",
+    "pt": "Grau de precisão",
+    "ro": "Gradul de precizie",
+    "es": "Grado de precisión",
+    "tr": "Doğruluk derecesi",
+    "uk": "Ступінь точності",
+    "ur": "درستگی کا درجہ"
+   }
+  },
+  {
+   "word": "Placeholder",
+   "meaning": "A zero that keeps the other digits in their columns. It is not a significant figure.",
+   "eg": "4,862 → 5,000: the three zeros are placeholders",
+   "match": "A zero that keeps the digits in their columns.",
+   "tr": {
+    "ar": "صفر حافظ للمنزلة",
+    "bn": "স্থান-ধারক শূন্য",
+    "zh": "占位零",
+    "fr": "Zéro de position",
+    "pl": "Zero zajmujące miejsce",
+    "pt": "Zero de posição",
+    "ro": "Zero de poziție",
+    "es": "Cero de posición",
+    "tr": "Yer tutucu sıfır",
+    "uk": "Нуль-заповнювач",
+    "ur": "جگہ رکھنے والا صفر"
+   }
+  },
+  {
+   "word": "Lower bound",
+   "meaning": "The smallest value that rounds to the rounded number: half a step below it.",
+   "eg": "600 to 1 s.f.: lower bound 550",
+   "match": "The smallest value that rounds to it.",
+   "tr": {
+    "ar": "الحد الأدنى",
+    "bn": "নিম্ন সীমা",
+    "zh": "下限",
+    "fr": "Borne inférieure",
+    "pl": "Dolna granica",
+    "pt": "Limite inferior",
+    "ro": "Limita inferioară",
+    "es": "Límite inferior",
+    "tr": "Alt sınır",
+    "uk": "Нижня межа",
+    "ur": "زیریں حد"
+   }
+  },
+  {
+   "word": "Upper bound",
+   "meaning": "Half a step above the rounded number. It rounds up to the next value, so it is not included.",
+   "eg": "600 to 1 s.f.: upper bound 650",
+   "match": "Half a step above: it rounds up, so it's not included.",
+   "tr": {
+    "ar": "الحد الأعلى",
+    "bn": "ঊর্ধ্ব সীমা",
+    "zh": "上限",
+    "fr": "Borne supérieure",
+    "pl": "Górna granica",
+    "pt": "Limite superior",
+    "ro": "Limita superioară",
+    "es": "Límite superior",
+    "tr": "Üst sınır",
+    "uk": "Верхня межа",
+    "ur": "بالائی حد"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · U5 L5 Significant figures",
+   "q": "What is the 3rd significant figure of 0.04072?",
+   "a": "4, 0, 7: the 3rd significant figure is 7"
+  },
+  {
+   "tag": "LAST WEEK · U5 L2 What might the rounded number have been?",
+   "q": "A number rounds to 3,000 to the nearest 1000. What are the smallest and largest whole numbers it could be?",
+   "a": "2,500 and 3,499"
+  },
+  {
+   "tag": "LAST MONTH · U4 L2 Coordinate grid geometry",
+   "q": "Write the equation of the vertical line through (4, −2). Then write the equation of the horizontal line through the same point.",
+   "a": "x = 4 and y = −2"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U6 L6 Exploring equations",
+   "q": "4x = 20. What does 4x + 3 equal? What is x?",
+   "a": "4x + 3 = 23 (add 3 to both sides). x = 5"
+  }
+ ],
+ "cycles": [
+  {
+   "short": "Rounding to significant figures",
+   "title": "Rounding to significant figures",
+   "los": "Objective 1",
+   "sectionAnim": "sfround",
+   "concept": {
+    "title": "Round to the column of the last figure you keep",
+    "points": [
+     "To round to 1 significant figure, find the 1st s.f. and round to its column. In 4,862 the 4 is in the thousands, so round to the nearest 1000: 5,000.",
+     "The next digit decides: 5 or more, round up; less than 5, round down. Then fill the empty columns with zeros so every digit stays in its place.",
+     "Very small numbers work the same way. In 0.0367 the 3 is in the hundredths, so round to the nearest hundredth: 0.04."
+    ],
+    "key": "Find the significant figure you stop at. Round to its column: the next digit decides. Keep the zeros that hold the place.",
+    "graph": {
+     "nl": {
+      "from": 4000,
+      "to": 5000,
+      "major": 1000,
+      "minor": 100,
+      "dp": 0,
+      "half": 4500,
+      "marks": [
+       {
+        "v": 4862,
+        "label": "4,862"
+       }
+      ],
+      "arrows": [
+       {
+        "from": 4862,
+        "to": 5000
+       }
+      ]
+     }
+    },
+    "notes": "Ask: to 1 s.f., which column do we round to? It depends on the number: thousands for 4,862, hundredths for 0.0367."
+   },
+   "pairs": [
+    {
+     "change": "a whole number to 1 significant figure.",
+     "method": {
+      "title": "Round to 1 significant figure",
+      "steps": [
+       [
+        "Find the 1st s.f. and its column.",
+        "4 in 4,862: thousands"
+       ],
+       [
+        "Which two values is it between?",
+        "4,000 and 5,000"
+       ],
+       [
+        "Look at the next digit.",
+        "8: 5 or more, round up"
+       ],
+       [
+        "Write the answer with placeholders.",
+        "5,000"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Round 4,862 to 1 significant figure.",
+      "steps": [
+       "1st s.f.: 4, in the thousands",
+       "Between 4,000 and 5,000",
+       "Next digit 8: round up to 5,000"
+      ],
+      "graph": {
+       "nl": {
+        "from": 4000,
+        "to": 5000,
+        "major": 1000,
+        "minor": 100,
+        "dp": 0,
+        "half": 4500
+       }
+      }
+     },
+     "wedo": {
+      "q": "Round 72,315 to 1 significant figure.",
+      "steps": [
+       "1st s.f.: 7, in the ten thousands",
+       "Between 70,000 and 80,000",
+       "Next digit 2: round down to 70,000"
+      ],
+      "graph": {
+       "nl": {
+        "from": 70000,
+        "to": 80000,
+        "major": 10000,
+        "minor": 1000,
+        "dp": 0,
+        "half": 75000
+       }
+      }
+     }
+    },
+    {
+     "change": "a small decimal: skip the zeros at the start.",
+     "method": {
+      "title": "Round a small decimal to 1 s.f.",
+      "steps": [
+       [
+        "Skip the zeros at the start: find the 1st s.f.",
+        "3 in 0.0367: hundredths"
+       ],
+       [
+        "Which two values is it between?",
+        "0.03 and 0.04"
+       ],
+       [
+        "Look at the next digit.",
+        "6: round up"
+       ],
+       [
+        "Write the answer. Keep the zeros at the start.",
+        "0.04"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Round 0.0367 to 1 significant figure.",
+      "steps": [
+       "1st s.f.: 3, in the hundredths",
+       "Between 0.03 and 0.04",
+       "Next digit 6: round up to 0.04"
+      ],
+      "graph": {
+       "nl": {
+        "from": 0.03,
+        "to": 0.04,
+        "major": 0.01,
+        "minor": 0.001,
+        "dp": 2,
+        "half": 0.035
+       }
+      }
+     },
+     "wedo": {
+      "q": "Round 0.00821 to 1 significant figure.",
+      "steps": [
+       "1st s.f.: 8, in the thousandths",
+       "Between 0.008 and 0.009",
+       "Next digit 2: round down to 0.008"
+      ],
+      "graph": {
+       "nl": {
+        "from": 0.008,
+        "to": 0.009,
+        "major": 0.001,
+        "minor": 0.0001,
+        "dp": 3,
+        "half": 0.0085
+       }
+      }
+     }
+    },
+    {
+     "change": "more significant figures: 2 or 3 s.f.",
+     "method": {
+      "title": "Round to 2 or 3 significant figures",
+      "steps": [
+       [
+        "Count to the last s.f. you keep.",
+        "2 s.f. of 27,315: 2 and 7"
+       ],
+       [
+        "Its column is the one you round to.",
+        "The 7 is in the thousands"
+       ],
+       [
+        "The next digit decides.",
+        "3: round down"
+       ],
+       [
+        "Fill the gaps with placeholders.",
+        "27,000"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Round 27,315 to 2 significant figures.",
+      "steps": [
+       "2 s.f.: 2 and 7; the 7 is in the thousands",
+       "Between 27,000 and 28,000",
+       "Next digit 3: round down to 27,000"
+      ],
+      "graph": {
+       "nl": {
+        "from": 27000,
+        "to": 28000,
+        "major": 1000,
+        "minor": 100,
+        "dp": 0,
+        "half": 27500
+       }
+      }
+     },
+     "wedo": {
+      "q": "Round 0.004862 to 3 significant figures.",
+      "steps": [
+       "3 s.f.: 4, 8 and 6; the 6 is in the hundred thousandths",
+       "Between 0.00486 and 0.00487",
+       "Next digit 2: round down to 0.00486"
+      ],
+      "graph": {
+       "nl": {
+        "from": 0.00486,
+        "to": 0.00487,
+        "major": 1e-05,
+        "minor": 1e-06,
+        "dp": 5,
+        "half": 0.004865
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "To round to 1 {significant} figure, round to the {column} of the first significant figure. The {next} digit decides: 5 or more rounds {up}. Zeros that keep the digits in their columns are {placeholders}.",
+    "extra": [
+     "down",
+     "last",
+     "decimals"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "Round 0.0583 to 1 significant figure.",
+     "opts": [
+      "0.06",
+      "0.05",
+      "0.1",
+      "0.058"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ The 5 is in the hundredths. The next digit, 8, rounds it up to 0.06",
+      "The next digit is 8: round up, not down",
+      "That rounds to 1 decimal place, not 1 significant figure",
+      "That's 2 significant figures"
+     ],
+     "notes": "C is Zara's misconception (two slides on)."
+    },
+    {
+     "q": "Round 38,640 to 2 significant figures.",
+     "opts": [
+      "39,000",
+      "38,000",
+      "39",
+      "38,600"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ The 2nd s.f., 8, is in the thousands. The next digit, 6, rounds it up",
+      "The next digit is 6: round up",
+      "Keep the placeholders: 38,640 is nowhere near 39",
+      "That's 3 significant figures"
+     ],
+     "notes": "C is Leo's misconception (next slide)."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Leo",
+     "task": "Round 4,862 to 1 significant figure.",
+     "lines": [
+      "the 1st s.f. is 4",
+      "the next digit is 8, so round up",
+      "the 4 becomes a 5",
+      "answer: 5"
+     ],
+     "wrong": 3,
+     "why": "4,862 is nearly five thousand, not five. The zeros hold the place: the 5 must stay in the thousands column, so the answer is 5,000.",
+     "fix": [
+      "the 1st s.f. is 4, in the thousands",
+      "the next digit is 8: round up",
+      "answer: 5,000 (keep the placeholders)"
+     ],
+     "notes": "Ask: is 5 a good approximation for 4,862?"
+    },
+    {
+     "who": "Zara",
+     "task": "Round 0.0367 to 1 significant figure.",
+     "lines": [
+      "1 significant figure means 1 decimal place",
+      "0.0367 to 1 d.p.",
+      "the tenths digit is 0, the next digit is 3",
+      "answer: 0.0"
+     ],
+     "wrong": 0,
+     "why": "1 significant figure isn't 1 decimal place. Skip the zeros at the start: the 1st s.f. is 3, in the hundredths, so round to the nearest hundredth: 0.04.",
+     "fix": [
+      "skip the zeros at the start: the 1st s.f. is 3",
+      "3 is in the hundredths; the next digit, 6, rounds up",
+      "answer: 0.04"
+     ],
+     "notes": "An answer of 0.0 should ring alarm bells: it has no significant figures at all."
+    }
+   ],
+   "activity": {
+    "title": "Rounding to significant figures",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "6,318 is between 6,000 and 7,000. The next digit after the 6 is 3. Round 6,318 to 1 significant figure.",
+       "a": "6,000"
+      },
+      {
+       "q": "In 0.072 the 1st significant figure is 7, in the hundredths. Is the next digit 5 or more? Round 0.072 to 1 significant figure.",
+       "a": "0.07"
+      },
+      {
+       "q": "Round 3,962 to 2 significant figures. Hint: 39 hundreds rounds up to 40 hundreds.",
+       "a": "4,000"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "Round 58,207 to 1 significant figure.",
+       "a": "60,000"
+      },
+      {
+       "q": "Round 0.004719 to 1 significant figure.",
+       "a": "0.005"
+      },
+      {
+       "q": "Round 6.8351 to 3 significant figures.",
+       "a": "6.84"
+      }
+     ],
+     "red": [
+      {
+       "q": "Ava rounds 0.3048 to 2 significant figures and writes 0.3. What should she write, and why?",
+       "a": "0.30: the 0 is the 2nd significant figure, so she must write it to show the answer is to 2 s.f."
+      },
+      {
+       "q": "Round 999 to 1 significant figure, then to 2 significant figures. What do you notice?",
+       "a": "1,000 both times: the 9s round up into the next column"
+      },
+      {
+       "q": "Which of these round to 0.05 to 1 significant figure: 0.0449, 0.0451, 0.0549, 0.055?",
+       "a": "0.0451 and 0.0549 (next: the range of values that round to 0.05)"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "nl": {
+      "from": 6000,
+      "to": 7000,
+      "major": 1000,
+      "minor": 100,
+      "dp": 0,
+      "half": 6500,
+      "marks": [
+       {
+        "v": 6318,
+        "label": "6,318"
+       }
+      ]
+     }
+    }
+   },
+   "hinge": {
+    "q": "Round 0.0349 to 1 significant figure.",
+    "opts": [
+     "0.03",
+     "0.04",
+     "0.0",
+     "0.035"
+    ],
+    "ans": "A",
+    "fs": 30,
+    "why": [
+     "✓ The 3 is in the hundredths. The next digit is 4: round down",
+     "Only the next digit decides. Don't round the 9 first",
+     "That's 1 decimal place, not 1 significant figure",
+     "That's 2 significant figures"
+    ],
+    "notes": "B: rounding twice (0.0349 → 0.035 → 0.04). C: Zara's misconception."
+   }
+  },
+  {
+   "short": "What could it have been?",
+   "title": "What could it have been?",
+   "los": "Objective 2",
+   "sectionAnim": "sfback",
+   "concept": {
+    "title": "Bounds for significant figures",
+    "points": [
+     "A number is 600 to 1 significant figure. The 6 is in the hundreds, so it was rounded to the nearest 100.",
+     "Half of 100 is 50. The lower bound is 600 − 50 = 550. The upper bound is 600 + 50 = 650, but 650 rounds up to 700, so it isn't included.",
+     "Small numbers work the same way. 0.3 to 1 s.f. was rounded to the nearest tenth, so 0.25 ≤ x < 0.35."
+    ],
+    "key": "The column of the last significant figure gives the step. Go half a step down for the lower bound and half a step up for the upper bound.",
+    "graph": {
+     "nl": {
+      "from": 500,
+      "to": 700,
+      "major": 100,
+      "minor": 10,
+      "dp": 0,
+      "halves": [
+       {
+        "v": 550,
+        "label": "550"
+       },
+       {
+        "v": 650,
+        "label": "650"
+       }
+      ],
+      "marks": [
+       {
+        "v": 600,
+        "label": "",
+        "color": "accent1"
+       }
+      ],
+      "bracket": {
+       "from": 550,
+       "to": 650,
+       "hiOpen": true,
+       "label": "550 ≤ x < 650"
+      }
+     }
+    },
+    "notes": "Ask: what was 600 rounded to? You can only find the bounds once you know the degree of accuracy."
+   },
+   "pairs": [
+    {
+     "change": "a whole number rounded to 1 s.f.",
+     "method": {
+      "title": "Bounds for 1 significant figure",
+      "steps": [
+       [
+        "Find the column of the s.f.",
+        "600: hundreds, so the step is 100"
+       ],
+       [
+        "Halve the step.",
+        "50"
+       ],
+       [
+        "Lower bound: half a step down.",
+        "550"
+       ],
+       [
+        "Upper bound: half a step up.",
+        "650"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A number is 600 to 1 significant figure. Find its lower and upper bounds.",
+      "steps": [
+       "The 6 is in the hundreds: the step is 100",
+       "Half of 100 is 50",
+       "550 ≤ x < 650"
+      ],
+      "graph": {
+       "nl": {
+        "from": 500,
+        "to": 700,
+        "major": 100,
+        "minor": 10,
+        "dp": 0,
+        "halves": [
+         {
+          "v": 550,
+          "label": ""
+         },
+         {
+          "v": 650,
+          "label": ""
+         }
+        ],
+        "marks": [
+         {
+          "v": 600,
+          "label": "",
+          "color": "accent1"
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "A number is 80,000 to 1 significant figure. Find its lower and upper bounds.",
+      "steps": [
+       "The 8 is in the ten thousands: the step is 10,000",
+       "Half of 10,000 is 5,000",
+       "75,000 ≤ x < 85,000"
+      ],
+      "graph": {
+       "nl": {
+        "from": 70000,
+        "to": 90000,
+        "major": 10000,
+        "minor": 1000,
+        "dp": 0,
+        "halves": [
+         {
+          "v": 75000,
+          "label": ""
+         },
+         {
+          "v": 85000,
+          "label": ""
+         }
+        ],
+        "marks": [
+         {
+          "v": 80000,
+          "label": "",
+          "color": "accent1"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "a small decimal rounded to 1 s.f.",
+     "method": {
+      "title": "Bounds for a small decimal",
+      "steps": [
+       [
+        "Find the column of the s.f.",
+        "0.3: tenths, so the step is 0.1"
+       ],
+       [
+        "Halve the step.",
+        "0.05"
+       ],
+       [
+        "Lower bound: half a step down.",
+        "0.25"
+       ],
+       [
+        "Upper bound: half a step up.",
+        "0.35"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A length is 0.3 metres to 1 significant figure. Complete: ___ ≤ length < ___",
+      "steps": [
+       "The 3 is in the tenths: the step is 0.1",
+       "Half of 0.1 is 0.05",
+       "0.25 ≤ length < 0.35"
+      ],
+      "graph": {
+       "nl": {
+        "from": 0.2,
+        "to": 0.4,
+        "major": 0.1,
+        "minor": 0.01,
+        "dp": 1,
+        "halves": [
+         {
+          "v": 0.25,
+          "label": ""
+         },
+         {
+          "v": 0.35,
+          "label": ""
+         }
+        ],
+        "marks": [
+         {
+          "v": 0.3,
+          "label": "",
+          "color": "accent1"
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "A mass is 0.04 kg to 1 significant figure. Complete: ___ ≤ mass < ___",
+      "steps": [
+       "The 4 is in the hundredths: the step is 0.01",
+       "Half of 0.01 is 0.005",
+       "0.035 ≤ mass < 0.045"
+      ],
+      "graph": {
+       "nl": {
+        "from": 0.03,
+        "to": 0.05,
+        "major": 0.01,
+        "minor": 0.001,
+        "dp": 2,
+        "halves": [
+         {
+          "v": 0.035,
+          "label": ""
+         },
+         {
+          "v": 0.045,
+          "label": ""
+         }
+        ],
+        "marks": [
+         {
+          "v": 0.04,
+          "label": "",
+          "color": "accent1"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "rounded to 2 significant figures.",
+     "method": {
+      "title": "Bounds for 2 or more s.f.",
+      "steps": [
+       [
+        "Find the column of the last s.f.",
+        "4.7 to 2 s.f.: the 7 is in the tenths"
+       ],
+       [
+        "The step is that column; halve it.",
+        "0.1 → 0.05"
+       ],
+       [
+        "Half a step down and up.",
+        "4.65 ≤ x < 4.75"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A time is 4.7 seconds to 2 significant figures. Find the lower and upper bounds.",
+      "steps": [
+       "The 2nd s.f., 7, is in the tenths: the step is 0.1",
+       "Half of 0.1 is 0.05",
+       "4.65 ≤ time < 4.75"
+      ],
+      "graph": {
+       "nl": {
+        "from": 4.6,
+        "to": 4.8,
+        "major": 0.1,
+        "minor": 0.01,
+        "dp": 1,
+        "halves": [
+         {
+          "v": 4.65,
+          "label": ""
+         },
+         {
+          "v": 4.75,
+          "label": ""
+         }
+        ],
+        "marks": [
+         {
+          "v": 4.7,
+          "label": "",
+          "color": "accent1"
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "A town has 13,000 people, to 2 significant figures. What is the smallest and largest number of people it could have?",
+      "steps": [
+       "The 2nd s.f., 3, is in the thousands: the step is 1,000",
+       "Half of 1,000 is 500: from 12,500",
+       "13,500 rounds up, so the largest is 13,499"
+      ],
+      "graph": {
+       "nl": {
+        "from": 12000,
+        "to": 14000,
+        "major": 1000,
+        "minor": 100,
+        "dp": 0,
+        "halves": [
+         {
+          "v": 12500,
+          "label": ""
+         },
+         {
+          "v": 13500,
+          "label": ""
+         }
+        ],
+        "marks": [
+         {
+          "v": 13000,
+          "label": "",
+          "color": "accent1"
+         }
+        ]
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "To find the bounds, find the {column} of the last significant figure: that gives the step. The lower bound is half a step {below} the rounded number. The {upper} bound is half a step above it. The upper bound rounds {up}, so it is not included.",
+    "extra": [
+     "above",
+     "lower",
+     "down"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "A number is 500 to 1 significant figure. What is its lower bound?",
+     "opts": [
+      "450",
+      "499.5",
+      "495",
+      "400"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ The 5 is in the hundreds: the step is 100, and half a step is 50",
+      "That's half a step for rounding to the nearest 1",
+      "That's half a step for rounding to the nearest 10",
+      "That's a whole step down, not half a step"
+     ],
+     "notes": "B is Omar's misconception (next slide): treating the zeros as significant."
+    },
+    {
+     "q": "A length is 0.6 cm to 1 significant figure. Which is the right range?",
+     "opts": [
+      "0.55 ≤ length < 0.65",
+      "0.5 ≤ length < 0.7",
+      "0.595 ≤ length < 0.605",
+      "0.55 ≤ length ≤ 0.65"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ The step is 0.1, so half a step is 0.05 either side",
+      "That's a whole step either side",
+      "That's the range for 0.600 (3 s.f.)",
+      "0.65 rounds up to 0.7, so it isn't included"
+     ],
+     "notes": "D: check every pupil uses < at the top."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Omar",
+     "task": "A number is 600 to 1 significant figure. Find the bounds.",
+     "lines": [
+      "600 has 3 digits",
+      "so it was rounded to the nearest 1",
+      "half of 1 is 0.5",
+      "599.5 ≤ x < 600.5"
+     ],
+     "wrong": 1,
+     "why": "To 1 significant figure only the 6 counts, and it is in the hundreds. The zeros are placeholders. So it was rounded to the nearest 100: 550 ≤ x < 650.",
+     "fix": [
+      "1 s.f.: only the 6 counts, in the hundreds",
+      "the step is 100; half a step is 50",
+      "550 ≤ x < 650"
+     ],
+     "notes": "The degree of accuracy tells you the step, not the number of digits."
+    },
+    {
+     "who": "Maya",
+     "task": "A mass is 0.04 kg to 1 significant figure. Find the upper bound.",
+     "lines": [
+      "the 4 is in the hundredths",
+      "the step is 0.01; half a step is 0.005",
+      "upper bound: 0.04 + 0.005 = 0.09"
+     ],
+     "wrong": 2,
+     "why": "Maya added the digits without lining up the columns. 0.040 + 0.005 = 0.045.",
+     "fix": [
+      "the 4 is in the hundredths",
+      "half a step is 0.005",
+      "upper bound: 0.040 + 0.005 = 0.045"
+     ],
+     "notes": "Write both numbers with the same number of decimal places before adding."
+    }
+   ],
+   "activity": {
+    "title": "What could it have been?",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "A number is 300 to 1 significant figure, so it was rounded to the nearest 100. Half of 100 is 50. What are the lower and upper bounds?",
+       "a": "250 and 350"
+      },
+      {
+       "q": "A length is 0.7 metres to 1 significant figure. The 7 is in the tenths, so the step is 0.1. What is half a step? What is the lower bound?",
+       "a": "0.05; 0.65 metres"
+      },
+      {
+       "q": "A number is 9,000 to 1 significant figure. Its upper bound is 9,500. Does 9,500 round to 9,000?",
+       "a": "No: 9,500 rounds up to 10,000"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "A number is 40,000 to 1 significant figure. Find the lower and upper bounds.",
+       "a": "35,000 and 45,000"
+      },
+      {
+       "q": "A mass is 0.08 kg to 1 significant figure. Complete: ___ ≤ mass < ___",
+       "a": "0.075 ≤ mass < 0.085"
+      },
+      {
+       "q": "A crowd is 2,600 people, to 2 significant figures. Find the smallest and largest it could be.",
+       "a": "2,550 and 2,649"
+      }
+     ],
+     "red": [
+      {
+       "q": "A length is 5.30 cm to 3 significant figures. Find the lower and upper bounds.",
+       "a": "The 0 is the 3rd s.f., in the hundredths: 5.295 and 5.305"
+      },
+      {
+       "q": "Leo says '700 to 1 s.f. and 700 to 2 s.f. have the same bounds.' Is he right? Find the bounds for 2 s.f.",
+       "a": "No. 1 s.f.: 650 ≤ x < 750. 2 s.f. (the 0 is in the tens): 695 ≤ x < 705"
+      },
+      {
+       "q": "A number is 100 to 1 significant figure. What is its lower bound? Test 96 and 94 before you answer.",
+       "a": "95: 96 rounds to 100, but 94 rounds to 90 (numbers below 100 round to the nearest 10)"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "nl": {
+      "from": 200,
+      "to": 400,
+      "major": 100,
+      "minor": 10,
+      "dp": 0,
+      "halves": [
+       {
+        "v": 250,
+        "label": ""
+       },
+       {
+        "v": 350,
+        "label": ""
+       }
+      ],
+      "marks": [
+       {
+        "v": 300,
+        "label": "",
+        "color": "accent1"
+       }
+      ]
+     }
+    }
+   },
+   "problem": {
+    "title": "Two headlines, one crowd",
+    "context": "Two newspapers report the same football crowd. The Herald rounds it to 1 significant figure: 40,000. The Post rounds it to 2 significant figures: 35,000. Kai says 'One of them must be wrong, because 35,000 doesn't round to 40,000.'",
+    "question": "Is Kai right? If both papers rounded correctly, what is the smallest and the largest the crowd could have been?",
+    "think": [
+     "Find the range of values for each headline separately.",
+     "Both must be true at once: which values are in both ranges?",
+     "Does 35,000 round to 40,000 to 1 significant figure?"
+    ],
+    "graph": {
+     "nl": {
+      "from": 30000,
+      "to": 50000,
+      "major": 10000,
+      "minor": 1000,
+      "dp": 0,
+      "bracket": {
+       "from": 35000,
+       "to": 45000,
+       "hiOpen": true,
+       "label": "Herald: 35,000 ≤ crowd < 45,000",
+       "lift": 2.7
+      },
+      "hl": {
+       "from": 34500,
+       "to": 35500,
+       "color": "accent1"
+      },
+      "marks": [
+       {
+        "v": 35000,
+        "label": "Post",
+        "color": "accent1"
+       }
+      ]
+     }
+    },
+    "answer": [
+     "Kai is wrong: 35,000 to 1 s.f. is 40,000 (the next digit is 5, so round up).",
+     "Herald (nearest 10,000): 35,000 to 44,999 people. Post (nearest 1,000): 34,500 to 35,499 people.",
+     "Both are true from 35,000 to 35,499: the smallest is 35,000 and the largest is 35,499.",
+     "The 2 s.f. headline is more accurate, so it narrows the range far more."
+    ]
+   },
+   "hinge": {
+    "q": "A number is 0.007 to 1 significant figure. What is its upper bound?",
+    "opts": [
+     "0.0075",
+     "0.0705",
+     "0.008",
+     "0.075"
+    ],
+    "ans": "A",
+    "fs": 30,
+    "why": [
+     "✓ The 7 is in the thousandths: half a step is 0.0005, and 0.0070 + 0.0005 = 0.0075",
+     "Line up the decimal places: 0.0070 + 0.0005",
+     "That's a whole step up: go half a step",
+     "The 7 is in the thousandths, not the hundredths"
+    ],
+    "notes": "B is Maya's misconception. D: the step was taken from the wrong column."
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO1",
+    "Round 7,394 to 1 significant figure.",
+    "7,000"
+   ],
+   [
+    "LO1",
+    "Round 0.0258 to 1 significant figure.",
+    "0.03"
+   ],
+   [
+    "LO1",
+    "Round 46,152 to 2 significant figures.",
+    "46,000"
+   ],
+   [
+    "LO2",
+    "A number is 200 to 1 significant figure. Find the lower and upper bounds.",
+    "150 and 250"
+   ],
+   [
+    "LO2",
+    "A length is 0.6 metres to 1 significant figure. Find the lower bound.",
+    "0.55 metres"
+   ]
+  ],
+  "silver": [
+   [
+    "LO1",
+    "Round 0.0006938 to 1 significant figure.",
+    "0.0007"
+   ],
+   [
+    "LO1",
+    "Round 2.0471 to 3 significant figures.",
+    "2.05"
+   ],
+   [
+    "LO1",
+    "Round 96,520 to 2 significant figures.",
+    "97,000"
+   ],
+   [
+    "LO2",
+    "A mass is 0.003 kg to 1 significant figure. Complete: ___ ≤ mass < ___",
+    "0.0025 ≤ mass < 0.0035"
+   ],
+   [
+    "LO2",
+    "A stadium holds 48,000 people, to 2 significant figures. What is the smallest and largest number it could hold?",
+    "47,500 and 48,499"
+   ]
+  ],
+  "gold": [
+   [
+    "LO1",
+    "Round 0.09961 to 2 significant figures.",
+    "0.10 (0.0996 rounds up to 0.100; to 2 s.f. that is 0.10)"
+   ],
+   [
+    "LO1",
+    "Write a number that rounds to 0.3 to 1 significant figure but to 0.25 to 2 significant figures.",
+    "Any number from 0.25 up to 0.255, for example 0.251"
+   ],
+   [
+    "LO2",
+    "A number is 100 to 1 significant figure. What is the smallest whole number it could be? Why isn't it 50?",
+    "95: numbers below 100 round to the nearest 10, so 94 rounds to 90"
+   ],
+   [
+    "LO2",
+    "Two parcels each weigh 0.4 kg to 1 significant figure. What is the upper bound of their total mass?",
+    "0.45 + 0.45 = 0.9 kg"
+   ],
+   [
+    "LO2",
+    "A plank is 3.0 metres long, to 2 significant figures. Find the bounds. Why does writing 3.0 instead of 3 matter?",
+    "2.95 ≤ length < 3.05. '3 metres' (1 s.f.) would mean 2.5 ≤ length < 3.5"
+   ]
+  ]
+ },
+ "exitA": [
+  {
+   "q": "Round 0.07462 to 2 significant figures.",
+   "a": "0.075"
+  },
+  {
+   "q": "A length is 0.09 metres to 1 significant figure. Find the lower and upper bounds.",
+   "a": "0.085 metres and 0.095 metres"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "Round 0.003827 to 2 significant figures.",
+   "a": "0.0038"
+  },
+  {
+   "q": "A width is 0.05 metres to 1 significant figure. Find the lower and upper bounds.",
+   "a": "0.045 metres and 0.055 metres"
+  }
+ ],
+ "plenary": {
+  "q": "600 can mean three different things. What are its bounds when it was rounded to 1, 2 or 3 significant figures?",
+  "follow": "Next lesson: choosing a rounding method to estimate and check calculations.",
+  "graph": {
+   "nl": {
+    "from": 500,
+    "to": 700,
+    "major": 100,
+    "minor": 10,
+    "dp": 0,
+    "bracket": {
+     "from": 550,
+     "to": 650,
+     "hiOpen": true,
+     "label": "1 s.f.: 550 ≤ x < 650",
+     "lift": 2.7
+    },
+    "hl": {
+     "from": 595,
+     "to": 605,
+     "color": "accent1"
+    },
+    "marks": [
+     {
+      "v": 600,
+      "label": "600",
+      "color": "accent1"
+     }
+    ]
+   }
+  },
+  "notes": "1 s.f.: nearest 100, 550 ≤ x < 650. 2 s.f. (60 tens): nearest 10, 595 ≤ x < 605 (the shaded strip). 3 s.f.: nearest 1, 599.5 ≤ x < 600.5. More significant figures, narrower range."
+ },
+ "work": {
+  "dn1": true,
+  "dn3": true
+ }
+}

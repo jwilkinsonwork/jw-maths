@@ -1,0 +1,548 @@
+import os
+# stand-in for the Apps Script web app, for testing only
+import json, time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlparse, parse_qs
+LIVE = {}; KEY = "owl"; HANDINS = []
+CLASSES = []; BOOKS = []; MON = {}; MV = {}; GBALL = {}; SAVES = {}; DRAFTS = {}
+RTDB = {}
+LINKS = []
+ERRORS = []
+AUTH_OFF = {"on": False}
+UTESTS = []; ADMINS = []; SETTINGS = {"parentOn": False, "bqDays": 7}; EXTRA = {}; BQ = []; NOTES = []; REPLIES = []; BQINK = {}; NOTEINK = {}
+import uuid
+import hashlib
+ACCOUNTS = []; OWNER = {"user": ""}; OWNERS = {}
+def cu(u): return "".join(c for c in str(u or "").strip().lower() if c.isalnum() or c in "._-")[:30]
+def hk(salt, key): return hashlib.sha256((salt + "|" + key).encode()).hexdigest()
+def who(q, login=False):
+    key, user = str(q.get("key") or ""), cu(q.get("user"))
+    if not key: return None
+    if key == KEY:
+        if not user or user == OWNER["user"]: return {"role": "owner", "user": OWNER["user"], "name": "Owner"}
+        if not OWNER["user"] and login: OWNER["user"] = user; return {"role": "owner", "user": user, "name": "Owner"}
+        return None
+    a = next((x for x in ACCOUNTS if x["u"] == user), None)
+    return {"role": a["role"], "user": a["u"], "name": a["name"]} if a and hk(a["s"], key) == a["h"] else None
+def may_edit(w, c): return bool(w) and (w["role"] == "owner" or (w["role"] == "teacher" and OWNERS.get((c or "").upper()) == w["user"]))
+def may_see(w, c): return bool(w) and (w["role"] != "teacher" or OWNERS.get((c or "").upper()) == w["user"])
+def role(k): return "owner" if k == KEY else ""
+def ekey(c, n): return (c or "").upper() + "|" + nk(n)
+def parent_ok(q):
+    e = EXTRA.get(ekey(q.get("cls"), q.get("name"))); return bool(q.get("pcode")) and SETTINGS["parentOn"] and bool(e) and e.get("pcode") == (q.get("pcode") or "").strip().lower()
+def can(q):
+    if q.get("key") == KEY: return True
+    return any(r["cls"] == (q.get("cls") or "").upper() and nk(r["name"]) == nk(q.get("name")) and r["code"] == (q.get("code") or "").strip().lower() for r in CLASSES) if q.get("code") else False
+def can_view(q): return can(q) or may_see(who(q), q.get("cls")) or parent_ok(q)
+def mine_of(c, n): return lambda r: r["cls"] == (c or "").upper() and nk(r["name"]) == nk(n)
+def rt_get(path):
+    node = RTDB
+    for k in [x for x in path.split("/") if x]:
+        if not isinstance(node, dict) or k not in node: return None
+        node = node[k]
+    return node
+def rt_set(path, v):
+    ks = [x for x in path.split("/") if x]; node = RTDB
+    for k in ks[:-1]:
+        if not isinstance(node.get(k), dict): node[k] = {}
+        node = node[k]
+    if v is None: node.pop(ks[-1], None)
+    else: node[ks[-1]] = v
+def rt_prune(d):
+    if not isinstance(d, dict): return d
+    for k in list(d):
+        d[k] = rt_prune(d[k])
+        if d[k] is None or d[k] == {}: d.pop(k)
+    return d
+
+def flip(n):
+    n = " ".join(str(n or "").replace(" ,", ",").split())
+    if not n or "," in n: return ", ".join(x.strip() for x in n.split(",", 1)) if n else n
+    w = n.split(" ")
+    return n if len(w) < 2 else w[-1] + ", " + " ".join(w[:-1])
+def nk(n): return flip(n).lower()
+
+MARKED = []; PADS = {}; FBS = {}; ANS = {}; REV = {}; BRD = {}; GBS = {}; GB = {}
+now_ms = lambda: int(time.time()*1000)
+class H(BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def send(self, o):
+        b = json.dumps(o).encode(); self.send_response(200); self.send_header("Content-Type","application/json"); self.send_header("Access-Control-Allow-Origin","*"); self.end_headers(); self.wfile.write(b)
+    def do_GET(self):
+        q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
+        if urlparse(self.path).path.startswith("/page/"):  # test pages, served over http like Google Sites
+            b = open("/tmp/bu/" + os.path.basename(urlparse(self.path).path), "rb").read(); self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8"); self.end_headers(); self.wfile.write(b); return
+        if urlparse(self.path).path.endswith("/rt"): return self.send({"v": rt_get(q.get("path", ""))})
+        if os.environ.get("OLD") and q.get("t") in ("shelf", "codes", "check", "classes", "mybooks", "book"): return self.send({"ok": True, "hello": "JW Maths live class is running."})
+        if q.get("t") == "live":
+            if q.get("key") != KEY: return self.send({"ok": False, "error": "key"})
+            return self.send({"ok": True, "now": int(time.time()*1000), "students": LIVE.get(q.get("lesson"), {})})
+        if q.get("t") == "ack":
+            if q.get("key") != KEY: return self.send({"ok": False, "error": "key"})
+            m = LIVE.get(q.get("lesson"), {}); 
+            if q.get("id") in m: m[q["id"]]["ack"] = int(time.time()*1000)
+            return self.send({"ok": True})
+        if q.get("t") == "nps":
+            if q.get("key") != KEY: return self.send({"ok": False, "error": "key"})
+            st = LIVE.get(q.get("lesson"), {}).get(q.get("id"), {}); qs = list((st.get("np") or {}).keys())
+            return self.send({"ok": True, "pads": {k: PADS[(q["lesson"], q["id"], k)] for k in qs if (q["lesson"], q["id"], k) in PADS}, "fbs": {k: FBS[(q["lesson"], q["id"], k)] for k in qs if (q["lesson"], q["id"], k) in FBS}})
+        if q.get("t") == "fbget":
+            st = LIVE.get(q.get("lesson"), {}).get(q.get("id"), {})
+            return self.send({"ok": True, "fb": FBS.get((q.get("lesson"), q.get("id"), q.get("q"))), "until": (st.get("wt") or {}).get(q.get("q"), 0), "now": now_ms()})
+        if q.get("t") == "ans":
+            if q.get("key") != KEY: return self.send({"ok": False, "error": "key"})
+            return self.send({"ok": True, "ans": ANS.get((q.get("lesson"), q.get("id")), {})})
+        if q.get("t") == "load":
+            ok = any(r["cls"] == (q.get("cls") or "").upper() and nk(r["name"]) == nk(q.get("name")) and r["code"] == (q.get("code") or "").strip().lower() for r in CLASSES)
+            if not ok: return self.send({"ok": False, "error": "code"})
+            return self.send({"ok": True, "sv": SAVES.get((q.get("lesson"), (q.get("cls") or "").upper() + "|" + nk(q.get("name"))))})
+        if q.get("t") == "drafts": return self.send({"n": sum(DRAFTS.values())})
+        if q.get("t") == "mv":
+            if q.get("key") != KEY: return self.send({"ok": False, "error": "key"})
+            return self.send({"ok": True, "mv": MV.get((q.get("lesson"), q.get("id"))), "now": int(time.time()*1000)})
+        if q.get("t") == "pad":
+            if q.get("key") != KEY: return self.send({"ok": False, "error": "key"})
+            k = (q.get("lesson"), q.get("id"), q.get("q")); return self.send({"ok": True, "pad": PADS.get(k), "fb": FBS.get(k)})
+        if q.get("t") == "gb":
+            L2, b = q.get("lesson"), q.get("b"); T = bool(q.get("key"))
+            if T and q["key"] != KEY: return self.send({"ok": False, "error": "key"})
+            ses = GBS.get((L2, b))
+            if not ses or not ses["on"]: return self.send({"ok": True, "on": 0})
+            me = "" if T else (q.get("cls","").upper() + "|" + q.get("name",""))
+            if not T and me not in ses["mem"]: return self.send({"ok": True, "on": 0})
+            names = ["t", "o"] + ["c:"+i for i in ses["mem"]]
+            if T:
+                for i in ses["mem"]: names += ["s:"+i, "p:"+i]
+            else:
+                names.append("p:"+me); names += (["s:"+i for i in ses["mem"]] if ses["mode"] == "collab" else ["s:"+me])
+            since = float(q.get("since") or 0); Lr = {}
+            for n in names:
+                v = GB.get((L2, b, n))
+                if not v: continue
+                at = int(v[1 if v[0] == "w" else 0:v.index("|")])
+                if at > since: Lr[n] = v
+            res = {"ok": True, "on": 1, "mode": ses["mode"], "n": len(ses["mem"]), "me": me, "now": now_ms(), "L": Lr, "bg": ses.get("bg", ""), "title": ses.get("title", ""), "nom": ses.get("nom", []) if T else (1 if me in ses.get("nom", []) else 0)}
+            if T:
+                m = LIVE.get(L2, {}); res["mem"] = [{"id": i, "name": m.get(i, {}).get("name", i.split("|")[1]), "cls": m.get(i, {}).get("cls", i.split("|")[0]), "here": m.get(i, {}).get("int") == b} for i in ses["mem"]]
+            return self.send(res)
+        if q.get("t") == "wall":
+            if q.get("key") != KEY: return self.send({"ok": False, "error": "key"})
+            m = LIVE.get(q.get("lesson"), {}); cls = (q.get("cls") or "").upper(); out = []
+            for i, st in m.items():
+                if st.get("npl") and (not cls or st.get("cls") == cls):
+                    out.append({"id": i, "name": st.get("name"), "cls": st.get("cls"), "q": st["npl"]["k"], "at": st["npl"].get("at", 0), "pad": PADS.get((q.get("lesson"), i, st["npl"]["k"]))})
+            return self.send({"ok": True, "now": now_ms(), "pads": out})
+        if q.get("t") == "watch":
+            if q.get("key") != KEY: return self.send({"ok": False, "error": "key"})
+            st = LIVE.get(q.get("lesson"), {}).get(q.get("id"))
+            until = 0 if q.get("stop") else now_ms() + 25000
+            if st is not None:
+                w = st.setdefault("wt", {})
+                if until: w[q["q"]] = until
+                else: w.pop(q["q"], None)
+            return self.send({"ok": True, "until": until})
+        if q.get("t") == "classes":
+            o = {}
+            for r in CLASSES: o.setdefault(r["cls"], []).append(r["name"])
+            return self.send({"ok": True, "classes": {k: sorted(v) for k, v in o.items()}})
+        if q.get("t") == "codes":
+            w = who(q)
+            if not w or w["role"] == "leader": return self.send({"ok": False, "error": "key"})
+            return self.send({"ok": True, "rows": [r for r in CLASSES if may_edit(w, r["cls"])]})
+        def can(q):
+            if q.get("key") == KEY: return True
+            return any(r["cls"] == (q.get("cls") or "").upper() and nk(r["name"]) == nk(q.get("name")) and r["code"] == (q.get("code") or "").strip().lower() for r in CLASSES) if q.get("code") else False
+        if q.get("t") == "links": return self.send({"ok": True, "links": LINKS})
+        if q.get("t") == "pages" and os.path.exists("/tmp/bu/nopages"): return self.send({"ok": True, "hello": "old script"})
+        if q.get("t") == "pages":
+            try: man = json.load(open("/tmp/bu/dist/manifest.json")); return self.send({"ok": True, "pages": {k: v["v"] for k, v in man["files"].items()}})
+            except Exception: return self.send({"ok": False, "pages": {}})
+        if q.get("t") in ("lessonv", "lessonsrc"):  # the pages the loaders fetch (the real script reads them from the jw-maths repo)
+            try: man = json.load(open("/tmp/bu/dist/manifest.json"))
+            except Exception: man = None
+            x = man and man["files"].get(q.get("id", ""))
+            if q["t"] == "lessonv": return self.send({"ok": True, "v": x["v"], "built": man.get("built")} if x else {"ok": False, "error": "id"})
+            b = open("/tmp/bu/dist/" + x["file"], "rb").read() if x else b""
+            if os.path.exists("/tmp/bu/busy"):  # pretend the script is overloaded: an error page for the next N requests
+                n = int(open("/tmp/bu/busy").read() or 0)
+                if n > 0: open("/tmp/bu/busy", "w").write(str(n - 1)); b = b"<!DOCTYPE html><html><body>Service invoked too many times</body></html>"
+            self.send_response(200); self.send_header("Content-Type", "text/plain; charset=utf-8"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(b); return
+        if q.get("t") == "errors":
+            if (who(q) or {}).get("role") != "owner": return self.send({"ok": False, "error": "key"})
+            return self.send({"ok": True, "rows": ERRORS[-1000:]})
+        if q.get("t") == "auth" and AUTH_OFF["on"]:  # like the real site: the sign-in page never answers
+            b = b"<!DOCTYPE html><html><body>nothing</body></html>"; self.send_response(200); self.send_header("Content-Type", "text/html"); self.end_headers(); self.wfile.write(b); return
+        if q.get("t") == "auth":  # the same page the real script makes
+            op = q.get("op") if q.get("op") in ("read", "set", "out", "staff", "staffout") else "read"; rid = "".join(c for c in q.get("rid", "") if c.isalnum() or c == "_")[:24]; st = None; sf = None
+            if op == "set" and q.get("code") and can({k: q.get(k) for k in ("cls","name","code")}):
+                st = {"cls": q["cls"].upper(), "name": q["name"], "code": q["code"].strip(), "at": now_ms(), "until": min(int(float(q.get("until") or 0)), now_ms() + 86400000)}
+            if op == "staff":
+                w = who({"user": q.get("user"), "key": q.get("key")})
+                if w: sf = {"user": w["user"], "key": q.get("key"), "role": w["role"], "name": w["name"], "at": now_ms(), "until": min(int(float(q.get("until") or 0)), now_ms() + 86400000)}
+            J = lambda x: json.dumps(x).replace("<", "\\u003c")
+            html = ('<!DOCTYPE html><html><head><meta charset="utf-8"></head><body><script>(function () {' +
+              'var K = "jw-signin", op = ' + J(op) + ', set = ' + J(st) + ', staff = ' + J(sf) + ', m = { jwSignin: 1, rid: ' + J(rid) + ', op: op, s: null, out: 0, staff: null, ok: true };' +
+              'try { var v = JSON.parse(localStorage.getItem(K) || "{}") || {};' +
+              ' if (op === "out") { v.s = null; v.out = Date.now(); } else if (op === "set") { if (set) v.s = set; else m.bad = 1; }' +
+              ' else if (op === "staffout") v.staff = null; else if (op === "staff") { if (staff) v.staff = staff; else m.bad = 1; }' +
+              ' if (v.s && !(v.s.until > Date.now())) v.s = null; if (v.staff && !(v.staff.until > Date.now())) v.staff = null;' +
+              ' localStorage.setItem(K, JSON.stringify(v)); m.s = v.s || null; m.out = v.out || 0; m.staff = v.staff || null; } catch (e) { m.ok = false; }' +
+              'var w = window; for (var i = 0; i < 10 && w !== w.parent; i++) { w = w.parent; try { w.postMessage(m, "*"); } catch (e) {} }' +
+              '})();</script></body></html>')
+            b = html.encode(); self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8"); self.end_headers(); self.wfile.write(b); return
+        if q.get("t") == "check": return self.send({"ok": bool(q.get("code")) and can({k: q.get(k) for k in ("cls","name","code")})})
+        if q.get("t") == "whoami":
+            w = who(q, True); return self.send(dict(ok=True, **w) if w else {"ok": False, "error": "key"})
+        if q.get("t") == "settings": return self.send({"ok": True, "settings": SETTINGS})
+        if q.get("t") == "utests":
+            w = who(q)
+            if not w: return self.send({"ok": False, "error": "key"})
+            return self.send({"ok": True, "rows": [{k: v for k, v in t.items() if k != "items"} for t in UTESTS if may_see(w, t["cls"])]})
+        if q.get("t") == "utest":
+            t = next((x for x in UTESTS if x["id"] == q.get("id")), None)
+            if not t: return self.send({"ok": False, "error": "id"})
+            return self.send({"ok": True, "items": t["items"]})
+        if q.get("t") == "mine":
+            if not can_view(q): return self.send({"ok": False, "error": "code"})
+            c, n = q["cls"].upper(), q["name"]; me = mine_of(c, n); parent = not can(q) and parent_ok(q)
+            reps = [r for r in REPLIES if me(r)]; notes = []
+            for x in NOTES:
+                if x["cls"] == c and (not x["name"] or nk(x["name"]) == nk(n)):
+                    r = next((y for y in reps if y["id"] == x["id"]), None)
+                    notes.append({"id": x["id"], "at": x["at"], "text": x["text"], "ask": x["ask"], "lesson": x.get("lesson", ""), "ink": bool(x.get("file")), "all": not x["name"], "reply": r["text"] if r else "", "replyAt": r["at"] if r else 0, "seen": r["seen"] if r else 0})
+            if not parent and not q.get("key"):
+                for x in notes:
+                    if not x["seen"]:
+                        r = next((y for y in REPLIES if y["id"] == x["id"] and me(y)), None)
+                        if r: r["seen"] = now_ms()
+                        else: REPLIES.append({"id": x["id"], "cls": c, "name": n, "text": "", "at": 0, "seen": now_ms()})
+            bq = [dict({k: b[k] for k in ("id", "at", "lesson", "attempt", "qid", "q", "ans", "status", "fb", "markedAt")}, model="" if b["status"] == "waiting" else b["model"]) for b in BQ if me(b)]
+            done = {}
+            for b in BOOKS:
+                rw = b["row"]
+                if rw[3] != c: continue
+                dd = done.setdefault(rw[5], {"at": rw[0], "who": set()}); dd["at"] = min(dd["at"], rw[0]); dd["who"].add(nk(rw[4]))
+            cl = {l: {"at": v["at"], "n": len(v["who"])} for l, v in done.items() if len(v["who"]) >= 2}
+            return self.send({"ok": True, "parent": parent, "rows": [b["row"] for b in BOOKS if b["row"][3] == c and nk(b["row"][4]) == nk(n)], "stats": {b["row"][7]: json.dumps(b.get("stats")) for b in BOOKS if b["row"][3] == c and nk(b["row"][4]) == nk(n) and b.get("stats")}, "notes": notes, "bq": bq, "tests": [{k: t.get(k) for k in ("unit", "at", "score", "max", "inTime", "secs", "dg")} for t in UTESTS if t["cls"] == c and nk(t["name"]) == nk(n)], "links": LINKS, "settings": SETTINGS, "classLessons": cl})
+        if q.get("t") == "staff":
+            w = who(q)
+            if not w: return self.send({"ok": False, "error": "key"})
+            o = {}
+            for x in CLASSES:
+                if may_see(w, x["cls"]): o.setdefault(x["cls"], []).append(x["name"])
+            see = lambda x: may_see(w, x["cls"])
+            res = {"ok": True, "role": w["role"], "name": w["name"], "user": w["user"], "classes": {k: sorted(v) for k, v in o.items()}, "settings": SETTINGS, "links": LINKS, "bq": [b for b in BQ if see(b)], "notes": [n for n in NOTES if see(n)], "replies": [r for r in REPLIES if see(r)], "groups": {k: v["groups"] for k, v in EXTRA.items() if may_see(w, k.split("|")[0])}}
+            if w["role"] != "leader": res["pcodes"] = {k: v["pcode"] for k, v in EXTRA.items() if v.get("pcode") and may_edit(w, k.split("|")[0])}
+            if w["role"] == "owner": res["accounts"] = [{"user": a["u"], "name": a["name"], "role": a["role"], "at": 1} for a in ACCOUNTS]; res["owners"] = OWNERS; res["allClasses"] = sorted({x["cls"] for x in CLASSES})
+            return self.send(res)
+        if q.get("t") == "noteink":
+            x = next((y for y in NOTES if y["id"] == q.get("id")), None)
+            if not x or not x.get("file"): return self.send({"ok": False, "error": "id"})
+            mine = x["cls"] == (q.get("cls") or "").upper() and (not x["name"] or nk(x["name"]) == nk(q.get("name"))) and can_view({"cls": q.get("cls"), "name": q.get("name"), "code": q.get("code"), "pcode": q.get("pcode")})
+            if not may_see(who(q), x["cls"]) and not mine: return self.send({"ok": False, "error": "code"})
+            return self.send({"ok": True, "ink": NOTEINK[x["file"]]})
+        if q.get("t") == "bqink":
+            b = next((x for x in BQ if x["id"] == q.get("id")), None)
+            if not b: return self.send({"ok": False, "error": "id"})
+            if not may_see(who(q), b["cls"]) and not can_view({"cls": b["cls"], "name": b["name"], "code": q.get("code"), "pcode": q.get("pcode")}): return self.send({"ok": False, "error": "code"})
+            return self.send({"ok": True, "data": BQINK[b["id"]]})
+        if q.get("t") == "analysis":
+            w = who(q)
+            if not w: return self.send({"ok": False, "error": "key"})
+            best = {}
+            for b in BOOKS:
+                r = b["row"]; draft = str(r[8]).startswith("In progress"); k = (r[3], nk(r[4]), r[5]); cur = best.get(k)
+                if not cur or (cur["draft"] and not draft) or (cur["draft"] == draft and r[0] > cur["at"]): best[k] = {"draft": draft, "at": r[0], "b": b}
+            ch = []
+            for k, v in best.items():
+                if not may_see(w, k[0]): continue
+                r = v["b"]["row"]; st = json.loads(json.dumps(v["b"].get("stats"))) if v["b"].get("stats") else None
+                if st:
+                    for key in ("los", "exit", "dn"):
+                        for o2 in st.get(key) or []: o2.pop("look", None)
+                    if isinstance(st.get("fb"), list): st["fb"] = len(st["fb"])
+                ch.append({"cls": r[3], "name": r[4], "unit": r[1], "unitTitle": r[2], "lesson": r[5], "title": r[6], "at": v["at"], "handed": not v["draft"], "summary": r[8], "stats": st})
+            o = {}
+            for x in CLASSES:
+                if may_see(w, x["cls"]): o.setdefault(x["cls"], []).append(x["name"])
+            see = lambda x: may_see(w, x["cls"])
+            return self.send({"ok": True, "at": now_ms(), "classes": {k: sorted(v) for k, v in o.items()}, "groups": {k: v["groups"] for k, v in EXTRA.items() if may_see(w, k.split("|")[0])}, "links": LINKS, "chapters": ch,
+                "bq": [{k: b[k] for k in ("cls", "name", "lesson", "attempt", "status", "at", "markedAt", "auto")} for b in BQ if see(b)], "notes": [{"cls": x["cls"], "name": x["name"], "at": x["at"], "ask": x["ask"]} for x in NOTES if see(x)], "replies": [{"cls": x["cls"], "name": x["name"], "at": x["at"], "answered": bool(x["text"])} for x in REPLIES if see(x)]})
+        if q.get("t") == "shelf":
+            w = who(q)
+            if not w: return self.send({"ok": False, "error": "key"})
+            return self.send({"ok": True, "rows": [b["row"] for b in BOOKS if may_see(w, b["row"][3])]})
+        if q.get("t") == "mybooks":
+            if not can_view(q): return self.send({"ok": False, "error": "code"})
+            return self.send({"ok": True, "rows": [b["row"] for b in BOOKS if b["row"][3] == q["cls"].upper() and nk(b["row"][4]) == nk(q["name"])]})
+        if q.get("t") == "book":
+            if not can_view(q): return self.send({"ok": False, "error": "key" if q.get("key") else "code"})
+            rows = [b for b in BOOKS if b["row"][1] == q.get("unit") and b["row"][3] == (q.get("cls") or "").upper() and nk(b["row"][4]) == nk(q.get("name"))]
+            by = {}
+            for b in rows:
+                k = b["row"][5]; e = by.setdefault(k, {"n": 0, "at": [], "b": None}); e["n"] += 1; e["at"].append(b["row"][0])
+                if not e["b"] or b["row"][0] > e["b"]["row"][0]: e["b"] = b
+            import re as _re
+            num = lambda l: int((_re.search(r"(\d+)\D*$", l) or [0, 0])[1]) if _re.search(r"(\d+)\D*$", l) else 0
+            ch = [{"lesson": k, "title": e["b"]["row"][6], "at": e["b"]["row"][0], "times": sorted(e["at"]), "summary": e["b"]["row"][8], "html": e["b"]["html"], "stats": e["b"].get("stats")} for k, e in sorted(by.items(), key=lambda kv: num(kv[0]))]
+            return self.send({"ok": True, "unit": q.get("unit"), "unitTitle": rows[0]["row"][2] if rows else "", "cls": (q.get("cls") or "").upper(), "name": q.get("name"), "chapters": ch})
+        if q.get("t") == "dump": return self.send({"live": LIVE, "handins": HANDINS, "marked": MARKED})
+        self.send({"ok": True})
+    def rt_post(self, d):
+        p = d.get("path", ""); v = d.get("v")
+        if p.startswith("t/") and v != KEY: return self.send({"denied": 1})
+        if d.get("op") == "update":
+            for k, x in (v or {}).items(): rt_set(p + "/" + k, x)
+        else: rt_set(p, v)
+        rt_prune(RTDB); return self.send({"ok": 1})
+    def do_POST(self):
+        d = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+        if urlparse(self.path).path.endswith("/rt"): return self.rt_post(d)
+        if d.get("t") in ("beat", "bye"):
+            m = LIVE.setdefault(d["lesson"], {}); i = d["cls"].upper() + "|" + d["name"]; now = int(time.time()*1000)
+            if d["t"] == "bye":
+                if i in m: m[i]["left"] = now
+            else:
+                was = m.get(i, {}); m[i] = {**{k: d.get(k) for k in ("name","vis","focus","idle","sec","bu","r","w","help","np","vq","vqt","ty","npo")}, "cls": d["cls"].upper(), "at": now, "left": 0, "ack": was.get("ack", 0), "fbi": was.get("fbi", {}), "wt": was.get("wt", {}), "npl": d.get("npl") or was.get("npl"), "mc": d.get("mc") or {}, "int": was.get("int", 0)}
+                if d.get("ans") is not None: ANS[(d["lesson"], i)] = d["ans"]
+                gb = GBALL.get(d["lesson"]); s2 = GBS.get((d["lesson"], gb)) if gb else None
+                if s2 and s2["on"]:
+                    if i not in s2["mem"] and i not in s2.get("out", []): s2["mem"].append(i)
+                    if i in s2["mem"] and not m[i].get("int"): m[i]["int"] = gb
+            wt = {k: v for k, v in (m.get(i, {}).get("wt") or {}).items() if v > now}
+            rv = REV.get(d["lesson"], {}); rev = {q: v["at"] for q, v in rv.items() if not v["cls"] or v["cls"] == d["cls"].upper()}
+            return self.send({"ok": True, "ack": m.get(i, {}).get("ack", 0), "fb": m.get(i, {}).get("fbi", {}), "wt": wt, "rev": rev, "int": m.get(i, {}).get("int", 0), "mon": {"on": 1 if MON.get(d["lesson"], {}).get("until", 0) > now else 0, "me": 1 if MON.get(d["lesson"], {}).get("until", 0) > now and MON.get(d["lesson"], {}).get("focus") == i else 0}, "now": now})
+        if d.get("t") == "mon":
+            if d.get("key") != KEY: return self.send({"ok": False, "error": "key"})
+            MON[d["lesson"]] = {"until": int(time.time()*1000) + 40000 if d.get("on") else 0, "focus": d.get("focus") or ""}; return self.send({"ok": True})
+        if d.get("t") == "mv":
+            i = d["cls"].upper() + "|" + d["name"]; mo = MON.get(d["lesson"], {})
+            if mo.get("focus") != i: return self.send({"ok": True, "stop": 1})
+            MV[(d["lesson"], i)] = {"v": d.get("v"), "st": d.get("st"), "at": int(time.time()*1000)}; return self.send({"ok": True})
+        if d.get("t") == "gb":
+            if d.get("key") != KEY: return self.send({"ok": False, "error": "key"})
+            L2, b = d["lesson"], d["b"]; m = LIVE.get(L2, {}); ids = d.get("ids") or []
+            ses = GBS.get((L2, b))
+            if d.get("op") == "start":
+                ses = GBS[(L2, b)] = {"mode": "collab" if d.get("mode") == "collab" else "copy", "mem": [], "on": 1, "bg": str(d.get("bg") or ""), "title": d.get("title") or "", "nom": [], "out": [], "all": 1 if d.get("all") else 0}
+                if d.get("all"): GBALL[L2] = b
+            if not ses: return self.send({"ok": False, "error": "no board"})
+            if d.get("op") in ("start", "add"):
+                for i in ids:
+                    if i not in m: continue
+                    if i not in ses["mem"]: ses["mem"].append(i)
+                    m[i]["int"] = b
+            if d.get("op") == "remove":
+                for i in ids:
+                    ses["mem"] = [x for x in ses["mem"] if x != i]
+                    if i in m and m[i].get("int") == b: m[i]["int"] = 0
+            if d.get("op") == "mode": ses["mode"] = "collab" if d.get("mode") == "collab" else "copy"
+            if d.get("op") == "nom":
+                for i in ids:
+                    ses["nom"] = [x for x in ses["nom"] if x != i]
+                    if d.get("on") and i in ses["mem"]: ses["nom"].append(i)
+            if d.get("op") == "end":
+                ses["on"] = 0
+                if GBALL.get(L2) == b: GBALL.pop(L2)
+                for i in ses["mem"]:
+                    if i in m and m[i].get("int") == b: m[i]["int"] = 0
+            if d.get("op") == "wipe":
+                for i in ids:
+                    if i in ses["mem"]: GB[(L2, b, "s:"+i)] = "w%d|[]" % now_ms()
+            return self.send({"ok": True, "mode": ses["mode"], "mem": ses["mem"], "nom": ses.get("nom", [])})
+        if d.get("t") == "gbw":
+            L2, b, data = d["lesson"], d["b"], d.get("data", "")
+            if len(data) > 95000: return self.send({"ok": False, "error": "big"})
+            ses = GBS.get((L2, b))
+            if not ses or not ses["on"]: return self.send({"ok": False, "error": "ended"})
+            if d.get("key"):
+                if d["key"] != KEY: return self.send({"ok": False, "error": "key"})
+                w = d.get("who", ""); n = w if w in ("t", "o") or (w.startswith("p:") and w[2:] in ses["mem"]) else ""
+            else:
+                me = d["cls"].upper() + "|" + d["name"]
+                if me not in ses["mem"]: return self.send({"ok": False, "error": "ended"})
+                n = ("c:" + me) if d.get("who") == "c" and me in ses.get("nom", []) else ("s:" + me)
+            if not n: return self.send({"ok": False})
+            at = now_ms(); GB[(L2, b, n)] = "%d|%s" % (at, data); return self.send({"ok": True, "at": str(at)})
+        if d.get("t") == "reveal":
+            if d.get("key") != KEY: return self.send({"ok": False, "error": "key"})
+            rv = REV.setdefault(d["lesson"], {})
+            if d.get("on"): rv[d["q"]] = {"at": now_ms(), "cls": (d.get("cls") or "").upper()}
+            else: rv.pop(d["q"], None)
+            return self.send({"ok": True})
+        if d.get("t") == "np":
+            PADS[(d["lesson"], d["cls"].upper() + "|" + d["name"], d["q"])] = {"label": d.get("label"), "data": d.get("data")}; return self.send({"ok": True})
+        if d.get("t") == "fb":
+            if d.get("key") != KEY: return self.send({"ok": False, "error": "key"})
+            fb = dict(d["fb"]); fb["at"] = int(time.time()*1000); fb["final"] = 1 if d.get("final") else 0; FBS[(d["lesson"], d["id"], d["q"])] = fb
+            st = LIVE.get(d["lesson"], {}).get(d["id"]); 
+            if st is not None:
+                st.setdefault("fbi", {})[d["q"]] = fb["at"]; w = st.setdefault("wt", {})
+                if d.get("final"): w.pop(d["q"], None)
+                else: w[d["q"]] = now_ms() + 25000
+                if d.get("final") and st.get("help") and d.get("label") and st["help"].get("q") == d["label"][:80]: st["ack"] = now_ms()
+            return self.send({"ok": True})
+        if d.get("t") == "marked":
+            MARKED.append({k: d.get(k) for k in ("lesson","name","cls","q","label","marks","words")} | {"imgLen": len(d.get("img",""))}); return self.send({"ok": True})
+        if d.get("t") in ("save", "draft"):
+            ok = any(r["cls"] == (d.get("cls") or "").upper() and nk(r["name"]) == nk(d.get("name")) and r["code"] == (d.get("code") or "").strip().lower() for r in CLASSES)
+            if not ok: return self.send({"ok": False, "error": "code"})
+            k = (d["lesson"], d["cls"].upper() + "|" + nk(d["name"]))
+            if d["t"] == "save": SAVES[k] = {"at": d.get("at"), "st": d.get("st"), "wb": d.get("wb")}
+            else: DRAFTS[k] = DRAFTS.get(k, 0) + 1
+            return self.send({"ok": True})
+        if d.get("t") == "rename":
+            to, tc = flip(d.get("to")), (d.get("toCls") or d["cls"]).upper(); w = who(d)
+            if not may_edit(w, d["cls"]) or not may_edit(w, tc): return self.send({"ok": False, "error": "key"})
+            if any(r["cls"] == tc and nk(r["name"]) == nk(to) and not (r["cls"] == d["cls"] and nk(r["name"]) == nk(d["name"])) for r in CLASSES): return self.send({"ok": False, "error": "taken"})
+            for r in CLASSES:
+                if r["cls"] == d["cls"] and nk(r["name"]) == nk(d["name"]):
+                    for b in BOOKS:
+                        if b["row"][3] == r["cls"] and nk(b["row"][4]) == nk(r["name"]): b["row"][3], b["row"][4] = tc, to
+                    r["cls"], r["name"] = tc, to
+            return self.send({"ok": True, "rows": [x for x in CLASSES if may_edit(w, x["cls"])]})
+        if d.get("t") == "authoff": AUTH_OFF["on"] = bool(d.get("on")); return self.send({"ok": True})
+        if d.get("t") == "err":
+            ERRORS.append({"at": now_ms(), "where": str(d.get("where", ""))[:40], "v": str(d.get("v", ""))[:20], "msg": str(d.get("msg", ""))[:300], "detail": str(d.get("detail", ""))[:1200], "who": str(d.get("who", ""))[:60], "ua": str(d.get("ua", ""))[:200]}); return self.send({"ok": True})
+        if d.get("t") == "errclear":
+            if (who(d) or {}).get("role") != "owner": return self.send({"ok": False, "error": "key"})
+            ERRORS.clear(); return self.send({"ok": True})
+        if d.get("t") == "refresh":
+            if (who(d) or {}).get("role") != "owner": return self.send({"ok": False, "error": "key"})
+            return self.send({"ok": True, "manifest": json.load(open("/tmp/bu/dist/manifest.json"))})
+        if d.get("t") == "loadsetup":
+            if (who(d) or {}).get("role") != "owner": return self.send({"ok": False, "error": "key"})
+            CLASSES[:] = [x for x in CLASSES if x["cls"] != "ZZLOAD"]; st = [{"cls": "ZZLOAD", "name": "Student%02d, Test" % i, "code": "zz-%d" % i} for i in range(1, int(d.get("n") or 30) + 1)]
+            CLASSES.extend(st); return self.send({"ok": True, "students": st})
+        if d.get("t") == "loadclean":
+            if (who(d) or {}).get("role") != "owner": return self.send({"ok": False, "error": "key"})
+            CLASSES[:] = [x for x in CLASSES if x["cls"] != "ZZLOAD"]; BOOKS[:] = [b for b in BOOKS if b["row"][3] != "ZZLOAD"]; return self.send({"ok": True, "folders": 3})
+        if d.get("t") == "seed":  # tests only: lessons already handed in, with their results
+            for b in d.get("books", []): BOOKS.append(b)
+            return self.send({"ok": True})
+        if d.get("t") == "accounts":
+            if (who(d) or {}).get("role") != "owner": return self.send({"ok": False, "error": "key"})
+            old = {a["u"]: a for a in ACCOUNTS}; seen = set(); new = []
+            for a in d.get("accounts", []):
+                u, key = cu(a.get("user")), str(a.get("key") or "").strip(); was = old.get(u)
+                if not u or u == OWNER["user"] or u in seen: return self.send({"ok": False, "error": "user", "user": u or "(empty)"})
+                seen.add(u)
+                if not was and len(key) < 6: return self.send({"ok": False, "error": "newkey", "user": u})
+                if key and (len(key) < 6 or key == KEY): return self.send({"ok": False, "error": "keyshort", "user": u})
+                salt = uuid.uuid4().hex if key else was["s"]
+                new.append({"u": u, "name": (a.get("name") or u)[:60], "role": "teacher" if a.get("role") == "teacher" else "leader", "s": salt, "h": hk(salt, key) if key else was["h"]})
+            ACCOUNTS[:] = new
+            for c in list(OWNERS):
+                if not any(x["u"] == OWNERS[c] and x["role"] == "teacher" for x in new): del OWNERS[c]
+            for c, u in (d.get("owners") or {}).items():
+                u = cu(u)
+                if not u or u == OWNER["user"]: OWNERS.pop(c.upper(), None)
+                elif any(x["u"] == u and x["role"] == "teacher" for x in new): OWNERS[c.upper()] = u
+            return self.send({"ok": True, "accounts": [{"user": a["u"], "name": a["name"], "role": a["role"], "at": 1} for a in new], "owners": OWNERS})
+        if d.get("t") == "settings":
+            if (who(d) or {}).get("role") != "owner": return self.send({"ok": False, "error": "key"})
+            if "parentOn" in d: SETTINGS["parentOn"] = bool(d["parentOn"])
+            if "bqDays" in d: SETTINGS["bqDays"] = max(0, min(60, int(d["bqDays"] or 0)))
+            return self.send({"ok": True, "settings": SETTINGS})
+        if d.get("t") == "groups":
+            w = who(d)
+            if not w or w["role"] == "leader": return self.send({"ok": False, "error": "key"})
+            for r in [x for x in d.get("rows", []) if may_edit(w, x["cls"])]:
+                e = EXTRA.setdefault(ekey(r["cls"], r["name"]), {"groups": [], "pcode": ""}); g = r.get("groups"); e["groups"] = [x.strip() for x in (g if isinstance(g, list) else str(g).split(",")) if x.strip()][:8]
+            return self.send({"ok": True})
+        if d.get("t") == "parentcodes":
+            w = who(d)
+            if not w or w["role"] == "leader": return self.send({"ok": False, "error": "key"})
+            i = 0
+            for r in [x for x in CLASSES if may_edit(w, x["cls"])]:
+                e = EXTRA.setdefault(ekey(r["cls"], r["name"]), {"groups": [], "pcode": ""}); one = d.get("cls") and d["cls"].upper() == r["cls"] and nk(d.get("name")) == nk(r["name"])
+                if not e["pcode"] or one: i += 1; e["pcode"] = "p-fox-%d" % (20 + i + len(EXTRA))
+            return self.send({"ok": True})
+        if d.get("t") == "bqsubmit":
+            if not can(d) or d.get("key"): return self.send({"ok": False, "error": "code"})
+            c, n, L2 = d["cls"].upper(), d["name"], d["lesson"]
+            if len(str(d.get("ink", ""))) < 20: return self.send({"ok": False, "error": "ink"})
+            mine = [b for b in BQ if mine_of(c, n)(b) and b["lesson"] == L2]
+            if any(b["status"] in ("waiting", "correct") for b in mine): return self.send({"ok": False, "error": "done"})
+            try: nn = float(d.get("n")); aa = float(str(d.get("ans", "")).replace(",", "")); auto = "matches" if abs(aa - nn) < 1e-9 else "doesn't match"
+            except Exception: auto = "check by hand"
+            i = uuid.uuid4().hex[:13]; BQ.append({"id": i, "at": now_ms(), "cls": c, "name": n, "lesson": L2, "attempt": len(mine) + 1, "qid": d.get("qid", ""), "q": d.get("q", ""), "model": d.get("model", ""), "ans": d.get("ans", ""), "auto": auto, "status": "waiting", "fb": "", "markedAt": 0})
+            BQINK[i] = {"ink": d["ink"], "fb": ""}; return self.send({"ok": True, "id": i, "attempt": len(mine) + 1})
+        if d.get("t") == "utest":
+            c = (d.get("cls") or "").upper(); n = d.get("name") or ""
+            if not any(x["cls"] == c and nk(x["name"]) == nk(n) and x["code"] == d.get("code") for x in CLASSES): return self.send({"ok": False, "error": "code"})
+            att = sum(1 for t in UTESTS if t["cls"] == c and nk(t["name"]) == nk(n) and t["unit"] == d.get("unit")) + 1
+            UTESTS.append({"id": uuid.uuid4().hex[:13], "at": now_ms(), "cls": c, "name": n, "unit": d.get("unit"), "unitName": d.get("unitName", ""), "attempt": att, "score": d.get("score", 0), "max": d.get("max", 0), "inTime": d.get("inTime", 0), "secs": d.get("secs", 0), "calc": bool(d.get("calc")), "items": d.get("items", []), "dg": d.get("dg", [])})
+            return self.send({"ok": True, "attempt": att})
+        if d.get("t") == "bqmark":
+            b = next((x for x in BQ if x["id"] == d.get("id")), None)
+            if not b: return self.send({"ok": False, "error": "id"})
+            if not may_edit(who(d), b["cls"]): return self.send({"ok": False, "error": "key"})
+            b["status"] = "correct" if d.get("ok") else "try again"; b["fb"] = d.get("fb", ""); b["markedAt"] = now_ms()
+            if d.get("fbInk"): BQINK[b["id"]]["fb"] = d["fbInk"]
+            return self.send({"ok": True})
+        if d.get("t") == "note":
+            if not may_edit(who(d), d.get("cls")): return self.send({"ok": False, "error": "key"})
+            ink = str(d.get("ink") or "")
+            if (not str(d.get("text", "")).strip() and len(ink) < 20) or not d.get("cls"): return self.send({"ok": False, "error": "empty"})
+            f = ("INK" + uuid.uuid4().hex[:6]) if len(ink) >= 20 else ""
+            if f: NOTEINK[f] = ink
+            for n in (d.get("names") or [""]): NOTES.append({"id": uuid.uuid4().hex[:13], "at": now_ms(), "cls": d["cls"].upper(), "name": n, "text": str(d.get("text", "")).strip(), "ask": bool(d.get("ask")), "lesson": d.get("lesson", ""), "file": f})
+            return self.send({"ok": True})
+        if d.get("t") == "notedel":
+            w = who(d)
+            NOTES[:] = [x for x in NOTES if not (x["id"] == d.get("id") and may_edit(w, x["cls"]))]; return self.send({"ok": True})
+        if d.get("t") == "notereply":
+            if not can(d) or d.get("key"): return self.send({"ok": False, "error": "code"})
+            c, n = d["cls"].upper(), d["name"]
+            if not any(x["id"] == d.get("id") and x["cls"] == c and (not x["name"] or nk(x["name"]) == nk(n)) for x in NOTES): return self.send({"ok": False, "error": "id"})
+            r = next((y for y in REPLIES if y["id"] == d["id"] and mine_of(c, n)(y)), None)
+            if r: r["text"], r["at"] = d["text"].strip(), now_ms()
+            else: REPLIES.append({"id": d["id"], "cls": c, "name": n, "text": d["text"].strip(), "at": now_ms(), "seen": now_ms()})
+            return self.send({"ok": True})
+        if d.get("t") == "links":
+            if (who(d) or {}).get("role") != "owner": return self.send({"ok": False, "error": "key"})
+            LINKS[:] = [{"id": str(r.get("id",""))[:12], "title": str(r.get("title",""))[:80], "unit": str(r.get("unit",""))[:80], "url": r.get("url","") if str(r.get("url","")).startswith(("https://", "http://localhost")) else "", "bq": r.get("bq") if r.get("bq") in ("auto", "now", "off") else "auto", "year": str(r.get("year", ""))[:4], "classes": ", ".join(x.upper() for x in str(r.get("classes", "")).replace(",", " ").split()), "at": r.get("at") or now_ms()} for r in d.get("links", []) if r.get("id")]
+            return self.send({"ok": True, "links": LINKS})
+        if d.get("t") == "setcode":
+            w = who(d)
+            if not may_edit(w, d.get("cls")): return self.send({"ok": False, "error": "key"})
+            code = (d.get("code") or "").strip().lower() or "new-%d" % (len(CLASSES) * 7 + 3)
+            if any(r["code"] == code and not (r["cls"] == d["cls"] and r["name"] == d["name"]) for r in CLASSES): return self.send({"ok": False, "error": "taken"})
+            for r in CLASSES:
+                if r["cls"] == d["cls"] and r["name"] == d["name"]: r["code"] = code
+            return self.send({"ok": True, "code": code, "rows": [x for x in CLASSES if may_edit(w, x["cls"])]})
+        if d.get("t") == "classes":
+            w = who(d)
+            if not w or w["role"] == "leader": return self.send({"ok": False, "error": "key"})
+            mine = {c.upper() for c in (d.get("classes") or {})}
+            if w["role"] == "teacher":
+                clash = [c for c in mine if (OWNERS.get(c) and OWNERS[c] != w["user"]) or (not OWNERS.get(c) and any(r["cls"] == c for r in CLASSES))]
+                if clash: return self.send({"ok": False, "error": "taken", "classes": clash})
+            old = {r["cls"] + "|" + nk(r["name"]): r for r in CLASSES}; new = [r for r in CLASSES if w["role"] == "teacher" and not may_edit(w, r["cls"])]
+            for c, names in (d.get("classes") or {}).items():
+                for n in names:
+                    n = flip(n)
+                    if not n: continue
+                    k = c.upper() + "|" + nk(n)
+                    if any(r["cls"] + "|" + nk(r["name"]) == k for r in new): continue
+                    was = old.get(k)
+                    if was and was["name"] != n:
+                        for b in BOOKS:
+                            if b["row"][3] == c.upper() and nk(b["row"][4]) == nk(n): b["row"][4] = n
+                    new.append({"cls": c.upper(), "name": n, "code": was["code"] if was else f"owl-{10 + len(CLASSES) + len(new)}"})
+            CLASSES[:] = new
+            if w["role"] == "teacher":
+                for c in mine: OWNERS[c] = w["user"]
+            for c in [c for c in OWNERS if not any(x["cls"] == c for x in CLASSES)]: del OWNERS[c]
+            return self.send({"ok": True, "rows": [x for x in CLASSES if may_edit(w, x["cls"])]})
+        if d.get("t") == "handin":
+            ch = d.get("chapter")
+            okc = any(r["cls"] == d["cls"].upper() and nk(r["name"]) == nk(d["name"]) and r["code"] == (d.get("code") or "").strip().lower() for r in CLASSES)
+            if ch and ch.get("html") and okc: BOOKS.append({"row": [now_ms(), ch.get("unit"), ch.get("unitTitle"), d["cls"].upper(), " ".join(d["name"].split()), d["lesson"], ch.get("title"), "FILE%d" % len(BOOKS), ch.get("summary", "")], "html": ch["html"], "stats": ch.get("stats")})
+            HANDINS.append({k: d.get(k) for k in ("lesson","name","cls","score")} | {"htmlLen": len(d.get("html",""))}); open('/tmp/bu/handin_last.html','w').write(d.get('html',''))
+            return self.send({"ok": True, "url": "https://drive.google.com/file/d/TEST/view"})
+        self.send({"ok": False})
+    def do_OPTIONS(self):
+        self.send_response(204); self.send_header("Access-Control-Allow-Origin","*"); self.send_header("Access-Control-Allow-Headers","Content-Type"); self.end_headers()
+ThreadingHTTPServer(("0.0.0.0", 8787), H).serve_forever()

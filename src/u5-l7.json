@@ -1,0 +1,1137 @@
+{
+ "id": "U5-L7",
+ "unit": "Year 8 · Accuracy and estimation",
+ "title": "Estimating to check calculations",
+ "objectives": [
+  {
+   "n": 1,
+   "short": "Choosing a rounding method",
+   "head": "Move between methods of rounding",
+   "text": "I can round a number to the nearest 10, 100 or whole number, to decimal places and to significant figures, and say which method a question is asking for.",
+   "pos": "Be able to move between different methods of rounding ('to the nearest', to decimal places and to significant figures)",
+   "cycle": "Part 1"
+  },
+  {
+   "n": 2,
+   "short": "Estimating to check",
+   "head": "Use estimation to check calculations",
+   "text": "I can estimate a calculation with several steps by rounding each number to 1 significant figure, and use my estimate to check a calculator answer.",
+   "pos": "Experience checking answers by comparing them to estimates; experience using a calculator with multi-step decimal questions; experience comparing methods of estimation",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: choosing a rounding method"
+  ],
+  [
+   "24–39",
+   "Part 2: estimating to check calculations (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Calculators (one per pair at least). Exit ticket B slips.",
+ "prereq": [
+  {
+   "title": "Rounding to decimal places",
+   "remind": "Count the decimal places from the decimal point. The next digit decides.",
+   "eg": "3.476 to 1 d.p. is 3.5"
+  },
+  {
+   "title": "Rounding to significant figures",
+   "remind": "Count from the first digit that isn't zero. The next digit decides.",
+   "eg": "0.04718 to 1 s.f. is 0.05"
+  },
+  {
+   "title": "Order of operations",
+   "remind": "Brackets first, then × and ÷, then + and −.",
+   "eg": "(2 + 4) × 5 = 30\n2 + 4 × 5 = 22"
+  }
+ ],
+ "explore": {
+  "title": "the rounding methods board",
+  "intro": "Type a number, or press 🎲 for a new one. The board rounds it every way: to the nearest, to decimal places and to significant figures. Choose a method to see it on the number line. Methods that give the same answer are marked.",
+  "prompts": [
+   "Start with 3,847.256. Which methods give 3,800? Why do they agree?",
+   "Try 0.07158. Why do the decimal places and significant figures answers disagree?",
+   "Try 0.4836. Now 2 d.p. and 2 s.f. agree. What is different about this number?",
+   "Find a number where rounding to the nearest whole number gives 0, but rounding to 1 s.f. doesn't."
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Decimal place",
+   "meaning": "A column after the decimal point. We count decimal places from the decimal point. We write d.p. for short.",
+   "eg": "3.4762 to 2 d.p. is 3.48",
+   "match": "A column after the decimal point (d.p.).",
+   "tr": {
+    "ar": "منزلة عشرية",
+    "bn": "দশমিক স্থান",
+    "zh": "小数位",
+    "fr": "Décimale",
+    "pl": "Miejsce po przecinku",
+    "pt": "Casa decimal",
+    "ro": "Zecimală",
+    "es": "Cifra decimal",
+    "tr": "Ondalık basamak",
+    "uk": "Десятковий знак",
+    "ur": "اعشاری مقام"
+   }
+  },
+  {
+   "word": "Significant figure",
+   "meaning": "Any digit from the first non-zero digit onwards. We count significant figures from the first non-zero digit. We write s.f. for short.",
+   "eg": "0.07158 to 2 s.f. is 0.072",
+   "match": "A digit counted from the first non-zero digit (s.f.).",
+   "tr": {
+    "ar": "رقم معنوي",
+    "bn": "তাৎপর্যপূর্ণ অঙ্ক",
+    "zh": "有效数字",
+    "fr": "Chiffre significatif",
+    "pl": "Cyfra znacząca",
+    "pt": "Algarismo significativo",
+    "ro": "Cifră semnificativă",
+    "es": "Cifra significativa",
+    "tr": "Anlamlı basamak",
+    "uk": "Значуща цифра",
+    "ur": "معنی خیز ہندسہ"
+   }
+  },
+  {
+   "word": "Degree of accuracy",
+   "meaning": "How precisely a number is rounded: to the nearest 10, to 2 decimal places, to 3 significant figures and so on.",
+   "eg": "£5.67 is to the nearest penny (2 d.p.)",
+   "match": "How precisely a number is rounded.",
+   "tr": {
+    "ar": "درجة الدقة",
+    "bn": "নির্ভুলতার মাত্রা",
+    "zh": "精确度",
+    "fr": "Degré de précision",
+    "pl": "Stopień dokładności",
+    "pt": "Grau de precisão",
+    "ro": "Gradul de precizie",
+    "es": "Grado de precisión",
+    "tr": "Doğruluk derecesi",
+    "uk": "Ступінь точності",
+    "ur": "درستگی کا درجہ"
+   }
+  },
+  {
+   "word": "Estimate",
+   "meaning": "An approximate answer, found by rounding the numbers first so the calculation is easy to do in your head.",
+   "eg": "4.87 × 21.3 ≈ 5 × 20 = 100",
+   "match": "An approximate answer found by rounding first.",
+   "tr": {
+    "ar": "تقدير",
+    "bn": "আনুমানিক হিসাব",
+    "zh": "估算",
+    "fr": "Estimation",
+    "pl": "Szacowanie",
+    "pt": "Estimativa",
+    "ro": "Estimare",
+    "es": "Estimación",
+    "tr": "Tahmin",
+    "uk": "Оцінка",
+    "ur": "تخمینہ"
+   }
+  },
+  {
+   "word": "Approximately equal to",
+   "meaning": "Close to, but not exactly equal to. The symbol is ≈.",
+   "eg": "61.8 × 0.29 ≈ 18",
+   "match": "Close to, but not exactly equal (≈).",
+   "tr": {
+    "ar": "يساوي تقريبًا",
+    "bn": "প্রায় সমান",
+    "zh": "约等于",
+    "fr": "Environ égal à",
+    "pl": "W przybliżeniu równe",
+    "pt": "Aproximadamente igual a",
+    "ro": "Aproximativ egal cu",
+    "es": "Aproximadamente igual a",
+    "tr": "Yaklaşık eşittir",
+    "uk": "Приблизно дорівнює",
+    "ur": "تقریباً برابر"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · U5 L6 Rounding to one significant figure",
+   "q": "Round 0.04718 to 2 significant figures.",
+   "a": "0.047"
+  },
+  {
+   "tag": "LAST WEEK · U5 L3 Rounding to decimal places",
+   "q": "Round 3.4762 to 2 decimal places.",
+   "a": "3.48"
+  },
+  {
+   "tag": "LAST MONTH · U4 L3 Coordinate grid inequalities",
+   "q": "Is the point (3, 5) in the region x > 2 and y < 4? Check each inequality.",
+   "a": "x = 3 > 2 ✓, but y = 5 is not < 4, so no"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U6 L7 Inequalities",
+   "q": "x + 3 > 10. Could x be 6? What is the smallest whole number x could be?",
+   "a": "No: 6 + 3 = 9, which isn't more than 10. x > 7, so the smallest whole number is 8"
+  }
+ ],
+ "cycles": [
+  {
+   "short": "Choosing a rounding method",
+   "title": "Choosing a rounding method",
+   "los": "Objective 1",
+   "sectionAnim": "methods",
+   "concept": {
+    "title": "Three ways to round",
+    "points": [
+     "'To the nearest' names the column: 3,847.256 to the nearest 100 is 3,800.",
+     "Decimal places are counted from the decimal point: 3,847.256 to 1 d.p. is 3,847.3.",
+     "Significant figures are counted from the first digit that isn't zero: 3,847.256 to 2 s.f. is 3,800. Different methods can give the same answer."
+    ],
+    "key": "Read the question: which method, and how many? Find the column you are rounding to. The next digit decides.",
+    "graph": {
+     "pvc": {
+      "num": "3847.256"
+     }
+    },
+    "notes": "Ask: 3,847.256 to 2 s.f. and to the nearest 100 give the same answer. Why? (The 2nd s.f. is in the hundreds.)"
+   },
+   "pairs": [
+    {
+     "change": "one number, three methods.",
+     "method": {
+      "title": "Round to the nearest, to d.p. or to s.f.",
+      "steps": [
+       [
+        "Which method, and how many?",
+        "1 d.p."
+       ],
+       [
+        "Find the column you round to.",
+        "Tenths"
+       ],
+       [
+        "The next digit decides.",
+        "8: round up"
+       ],
+       [
+        "Write the answer.",
+        "26.4"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Round 26.384 (a) to the nearest 10, (b) to 1 decimal place, (c) to 3 significant figures.",
+      "steps": [
+       "(a) Tens: 26.384 → 30",
+       "(b) Tenths: the next digit is 8 → 26.4",
+       "(c) 2, 6, 3: the next digit is 8 → 26.4"
+      ],
+      "graph": {
+       "pvc": {
+        "num": "26.384"
+       }
+      }
+     },
+     "wedo": {
+      "q": "Round 0.07158 (a) to the nearest whole number, (b) to 2 decimal places, (c) to 2 significant figures.",
+      "steps": [
+       "(a) Ones: 0.07158 → 0",
+       "(b) Hundredths: the next digit is 1 → 0.07",
+       "(c) 7 and 1: the next digit is 5 → 0.072"
+      ],
+      "graph": {
+       "pvc": {
+        "num": "0.07158",
+        "lead": true
+       }
+      }
+     }
+    },
+    {
+     "change": "say the same rounding another way.",
+     "method": {
+      "title": "Say it another way",
+      "steps": [
+       [
+        "Round with the method you're given.",
+        "4,862 to 2 s.f. = 4,900"
+       ],
+       [
+        "Find the column of the last significant figure.",
+        "Hundreds"
+       ],
+       [
+        "That's the same as…",
+        "the nearest 100"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Rounding 4,862 to 2 significant figures gives the same answer as rounding it to the nearest what?",
+      "steps": [
+       "4,862 to 2 s.f. is 4,900",
+       "The 2nd s.f. is in the hundreds",
+       "Same as the nearest 100"
+      ],
+      "graph": {
+       "pvc": {
+        "num": "4862",
+        "upto": 2
+       }
+      }
+     },
+     "wedo": {
+      "q": "Rounding 0.0367 to 1 significant figure gives the same answer as rounding it to how many decimal places?",
+      "steps": [
+       "0.0367 to 1 s.f. is 0.04",
+       "The 1st s.f. is in the hundredths",
+       "Same as 2 decimal places"
+      ],
+      "graph": {
+       "pvc": {
+        "num": "0.0367",
+        "upto": 1,
+        "lead": true
+       }
+      }
+     }
+    },
+    {
+     "change": "a calculator answer in a real context.",
+     "method": {
+      "title": "Round a calculator answer",
+      "steps": [
+       [
+        "Read the method you're asked for.",
+        "Nearest penny"
+       ],
+       [
+        "Turn it into a column.",
+        "Hundredths: 2 d.p."
+       ],
+       [
+        "The next digit decides.",
+        "6: round up"
+       ],
+       [
+        "Write the answer with its units.",
+        "£5.67"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "£17 is shared equally between 3 people. The calculator shows 5.666666667. How much does each person get, to the nearest penny?",
+      "steps": [
+       "Nearest penny: 2 decimal places",
+       "5.66|6666667: the next digit is 6",
+       "£5.67 each"
+      ],
+      "graph": {
+       "nl": {
+        "from": 5.66,
+        "to": 5.67,
+        "major": 0.01,
+        "minor": 0.001,
+        "dp": 2,
+        "half": 5.665
+       }
+      }
+     },
+     "wedo": {
+      "q": "A 250 cm ribbon is cut into 7 equal pieces. The calculator shows 35.71428571. Give the length of each piece to 3 significant figures.",
+      "steps": [
+       "3 s.f.: 3, 5, 7; the 7 is in the tenths",
+       "35.7|1428571: the next digit is 1",
+       "35.7 cm"
+      ],
+      "graph": {
+       "nl": {
+        "from": 35.7,
+        "to": 35.8,
+        "major": 0.1,
+        "minor": 0.01,
+        "dp": 1,
+        "half": 35.75
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "'To the {nearest} 100' names the column. Decimal places are counted from the decimal {point}. Significant figures are counted from the first {non-zero} digit. 4,862 to 2 s.f. is the {same} as 4,862 to the nearest 100.",
+    "extra": [
+     "last",
+     "zero",
+     "different"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "Round 0.04836 to 2 significant figures.",
+     "opts": [
+      "0.048",
+      "0.05",
+      "0.0484",
+      "0.04"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 4 and 8 are significant. The next digit, 3, rounds down",
+      "That's 2 decimal places, not 2 significant figures",
+      "That's 3 significant figures",
+      "That cuts the number off, and it's only 1 significant figure"
+     ],
+     "notes": "B is Leo's misconception (next slides)."
+    },
+    {
+     "q": "Which method gives 3,850 when you round 3,847.26?",
+     "opts": [
+      "3 significant figures",
+      "1 decimal place",
+      "The nearest 100",
+      "2 significant figures"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 3, 8, 4: the next digit, 7, rounds up to 3,850",
+      "That gives 3,847.3",
+      "That gives 3,800",
+      "That gives 3,800"
+     ],
+     "notes": "C and D agree: ask why."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Leo",
+     "task": "Round 0.07158 to 2 significant figures.",
+     "lines": [
+      "2 significant figures, so 2 decimal places",
+      "0.07158 to 2 d.p.",
+      "the next digit is 1, so round down",
+      "answer: 0.07"
+     ],
+     "wrong": 0,
+     "why": "For a number less than 0.1, s.f. and d.p. are different: the zero at the start isn't significant. The 2 significant figures are 7 and 1, so the answer is 0.072.",
+     "fix": [
+      "skip the zeros at the start: the s.f. are 7 and 1",
+      "the next digit is 5, so round up",
+      "answer: 0.072"
+     ],
+     "notes": "Ask: how many significant figures does 0.07 have?"
+    },
+    {
+     "who": "Zara",
+     "task": "£17 is shared equally between 3. The calculator shows 5.666666667. How much each, to the nearest penny?",
+     "lines": [
+      "the nearest penny means 2 decimal places",
+      "5.666666667 → 5.66",
+      "each person gets £5.66"
+     ],
+     "wrong": 1,
+     "why": "Zara cut the number off instead of rounding it. The next digit is 6, so round up: £5.67.",
+     "fix": [
+      "the nearest penny means 2 decimal places",
+      "the next digit is 6, so round up",
+      "each person gets £5.67"
+     ],
+     "notes": "Calculator answers are rounded, never just cut off."
+    }
+   ],
+   "activity": {
+    "title": "Choosing a rounding method",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "'To the nearest 10' means round to the tens column. Round 47.38 to the nearest 10.",
+       "a": "50"
+      },
+      {
+       "q": "'1 decimal place' means round to the tenths column. Round 47.38 to 1 decimal place.",
+       "a": "47.4"
+      },
+      {
+       "q": "In 47.38 the 2nd significant figure, 7, is in the ones column. Round 47.38 to 2 significant figures.",
+       "a": "47"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "Round 609.452 (a) to the nearest 100, (b) to 2 decimal places.",
+       "a": "(a) 600 (b) 609.45"
+      },
+      {
+       "q": "Round 0.08263 (a) to 1 decimal place, (b) to 3 significant figures.",
+       "a": "(a) 0.1 (b) 0.0826"
+      },
+      {
+       "q": "A calculator shows 18.47826087 for a length in cm. Give the length to 3 significant figures.",
+       "a": "18.5 cm"
+      }
+     ],
+     "red": [
+      {
+       "q": "Rounding 72,481 to 2 significant figures gives the same answer as rounding it to the nearest what?",
+       "a": "The nearest 1000 (both give 72,000)"
+      },
+      {
+       "q": "Which of these rounds to 3.5 to 1 decimal place and to 4 to 1 significant figure: 3.46, 3.52, 3.56, 3.449?",
+       "a": "3.52 (3.46 is 3 to 1 s.f.; 3.56 is 3.6 to 1 d.p.; 3.449 is 3.4 to 1 d.p.)"
+      },
+      {
+       "q": "A calculator says 31.8 × 4.9 = 155.82. Round each number to 1 significant figure and multiply. Is the calculator answer sensible?",
+       "a": "30 × 5 = 150, which is close to 155.82: yes (next: estimating to check)"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "pvc": {
+      "num": "47.38"
+     }
+    }
+   },
+   "hinge": {
+    "q": "Round 52.649 to 1 decimal place.",
+    "opts": [
+     "52.6",
+     "52.7",
+     "53",
+     "50"
+    ],
+    "ans": "A",
+    "fs": 30,
+    "why": [
+     "✓ Tenths: the next digit is 4, so round down",
+     "Only the next digit decides. Don't round the 9 first (52.65 → 52.7)",
+     "That's 2 significant figures",
+     "That's 1 significant figure"
+    ],
+    "notes": "B: rounding in stages. C and D: the wrong method."
+   }
+  },
+  {
+   "short": "Estimating to check",
+   "title": "Estimating to check calculations",
+   "los": "Objective 2",
+   "sectionAnim": "check",
+   "concept": {
+    "title": "Estimate first, then check",
+    "points": [
+     "Before you trust a calculator answer, estimate it: round every number to 1 significant figure and work it out in your head.",
+     "If the calculator answer is close to your estimate, it is probably right. If it is about 10 times too big or too small, a key was missed or a decimal point slipped.",
+     "4.87 × 21.3 ÷ 0.52 ≈ 5 × 20 ÷ 0.5 = 200. The calculator gives 199.48…, so it is sensible."
+    ],
+    "key": "Round each number to 1 s.f. Work out the estimate. Compare it with the calculator answer: is it about the right size?",
+    "graph": {
+     "nl": {
+      "from": 150,
+      "to": 250,
+      "major": 50,
+      "minor": 10,
+      "dp": 0,
+      "marks": [
+       {
+        "v": 199.48,
+        "label": "calculator 199.48…",
+        "color": "accent3"
+       },
+       {
+        "v": 200,
+        "label": "≈ 200",
+        "color": "accent1",
+        "lift": 2.3
+       }
+      ]
+     }
+    },
+    "notes": "Ask: dividing by 0.5 is the same as doing what? (Doubling.)"
+   },
+   "pairs": [
+    {
+     "change": "a calculation with three numbers.",
+     "method": {
+      "title": "Estimate to check",
+      "steps": [
+       [
+        "Round each number to 1 s.f.",
+        "5 × 20 ÷ 0.5"
+       ],
+       [
+        "Work out the estimate.",
+        "100 ÷ 0.5 = 200"
+       ],
+       [
+        "Use a calculator.",
+        "199.48…"
+       ],
+       [
+        "Compare.",
+        "Close to 200: sensible"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Estimate 4.87 × 21.3 ÷ 0.52. Then use a calculator. Is the calculator answer sensible?",
+      "steps": [
+       "5 × 20 ÷ 0.5 = 200",
+       "Calculator: 199.48…",
+       "Close to 200: sensible"
+      ],
+      "graph": {
+       "nl": {
+        "from": 0,
+        "to": 400,
+        "major": 100,
+        "minor": 20,
+        "dp": 0
+       }
+      }
+     },
+     "wedo": {
+      "q": "Estimate 38.6 × 0.192 ÷ 2.1. Then use a calculator. Is the calculator answer sensible?",
+      "steps": [
+       "40 × 0.2 ÷ 2 = 4",
+       "Calculator: 3.529…",
+       "Close to 4: sensible"
+      ],
+      "graph": {
+       "nl": {
+        "from": 0,
+        "to": 8,
+        "major": 2,
+        "minor": 0.5,
+        "dp": 0
+       }
+      }
+     }
+    },
+    {
+     "change": "spot a wrong answer.",
+     "method": {
+      "title": "Spot a mistake",
+      "steps": [
+       [
+        "Estimate.",
+        "50 × 40 = 2,000"
+       ],
+       [
+        "Compare with the answer given.",
+        "206.8"
+       ],
+       [
+        "How many times too big or small?",
+        "About 10 times too small"
+       ],
+       [
+        "Work out the right answer.",
+        "2,068"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Mo says 47 × 44 = 206.8. Use an estimate to show he is wrong. What is the right answer?",
+      "steps": [
+       "50 × 40 = 2,000",
+       "206.8 is about 10 times too small",
+       "47 × 44 = 2,068"
+      ],
+      "graph": {
+       "nl": {
+        "from": 0,
+        "to": 3000,
+        "major": 1000,
+        "minor": 200,
+        "dp": 0
+       }
+      }
+     },
+     "wedo": {
+      "q": "Ella says 6.12 × 0.38 = 23.256. Use an estimate to decide if she is right.",
+      "steps": [
+       "6 × 0.4 = 2.4",
+       "23.256 is about 10 times too big",
+       "6.12 × 0.38 = 2.3256"
+      ],
+      "graph": {
+       "nl": {
+        "from": 0,
+        "to": 30,
+        "major": 10,
+        "minor": 2,
+        "dp": 0
+       }
+      }
+     }
+    },
+    {
+     "change": "compare two ways of estimating.",
+     "method": {
+      "title": "Compare two estimates",
+      "steps": [
+       [
+        "Estimate with 1 s.f.",
+        "30 × 4 = 120"
+       ],
+       [
+        "Estimate another way.",
+        "26 × 4 = 104"
+       ],
+       [
+        "Use a calculator.",
+        "97.68"
+       ],
+       [
+        "Which is closer? Which is easier?",
+        "26 × 4 is closer; 30 × 4 is easier"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Estimate 26.4 × 3.7 two ways: (a) round both to 1 significant figure, (b) round both to the nearest whole number. Which estimate is closer?",
+      "steps": [
+       "(a) 30 × 4 = 120",
+       "(b) 26 × 4 = 104",
+       "Exact 97.68: (b) is closer, (a) is quicker"
+      ],
+      "graph": {
+       "nl": {
+        "from": 80,
+        "to": 140,
+        "major": 20,
+        "minor": 5,
+        "dp": 0
+       }
+      }
+     },
+     "wedo": {
+      "q": "Estimate 148 ÷ 5.2 two ways: (a) round both to 1 significant figure, (b) round 148 to the nearest 10 and 5.2 to the nearest whole number. Which estimate is closer?",
+      "steps": [
+       "(a) 100 ÷ 5 = 20",
+       "(b) 150 ÷ 5 = 30",
+       "Exact 28.46…: (b) is closer"
+      ],
+      "graph": {
+       "nl": {
+        "from": 10,
+        "to": 40,
+        "major": 10,
+        "minor": 2,
+        "dp": 0
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "To estimate, round every number to 1 {significant} figure. If the calculator answer is about 10 times too big, a {decimal} point may have slipped. An estimate tells you if an answer is {sensible}, not if it is {exact}.",
+    "extra": [
+     "nearest",
+     "wrong",
+     "digit"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "Which is the best estimate for 61.8 × 0.29?",
+     "opts": [
+      "18",
+      "180",
+      "1.8",
+      "12"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 60 × 0.3 = 18",
+      "10 times too big: 60 × 3 = 180",
+      "10 times too small",
+      "0.29 rounds to 0.3, not 0.2"
+     ],
+     "notes": "Multiplying by 0.3 is the same as × 3 ÷ 10."
+    },
+    {
+     "q": "A calculator shows 8.47 ÷ 0.21 = 4.033… Is it sensible?",
+     "opts": [
+      "No: it should be about 40",
+      "Yes: 8 ÷ 2 = 4",
+      "No: it should be about 0.4",
+      "Yes: it is close to 4"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 8 ÷ 0.2 = 40. Dividing by a number less than 1 makes the answer bigger",
+      "0.21 rounds to 0.2, not 2",
+      "Dividing by a number less than 1 makes the answer bigger, not smaller",
+      "Compare it with an estimate, not with itself"
+     ],
+     "notes": "Ask: how many 0.2s are there in 8?"
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Omar",
+     "task": "Estimate 47.6 × 0.28.",
+     "lines": [
+      "47.6 rounds to 50",
+      "0.28 rounds to 0",
+      "50 × 0 = 0",
+      "so the answer is about 0"
+     ],
+     "wrong": 1,
+     "why": "Omar rounded 0.28 to the nearest whole number, which throws all of it away. To 1 significant figure, 0.28 is 0.3. So 50 × 0.3 = 15.",
+     "fix": [
+      "47.6 rounds to 50",
+      "0.28 rounds to 0.3 (1 s.f.)",
+      "50 × 0.3 = 15"
+     ],
+     "notes": "An estimate of 0 for a product of two non-zero numbers can't be right."
+    },
+    {
+     "who": "Maya",
+     "task": "Check the calculator answer: 312 ÷ 4.8 = 6.5.",
+     "lines": [
+      "estimate: 300 ÷ 5 = 60",
+      "the calculator says 6.5",
+      "6.5 is close to 60, so it's right"
+     ],
+     "wrong": 2,
+     "why": "6.5 is about 10 times smaller than 60. Maya probably typed 31.2 or 48 by mistake. 312 ÷ 4.8 = 65.",
+     "fix": [
+      "estimate: 300 ÷ 5 = 60",
+      "6.5 is about 10 times too small",
+      "312 ÷ 4.8 = 65"
+     ],
+     "notes": "Close means the same size: 65 is close to 60; 6.5 isn't."
+    }
+   ],
+   "activity": {
+    "title": "Estimating to check",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Round 38.2 and 4.9 to 1 significant figure. Then estimate 38.2 × 4.9.",
+       "a": "40 and 5, so 38.2 × 4.9 ≈ 200 (exact 187.18)"
+      },
+      {
+       "q": "59 rounds to 60 and 0.31 rounds to 0.3. Estimate 59 × 0.31.",
+       "a": "60 × 0.3 = 18"
+      },
+      {
+       "q": "Your estimate is 200. The calculator says 19.8. Is the calculator answer sensible?",
+       "a": "No: it is about 10 times too small"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "Estimate 7.92 × 31.4 ÷ 4.1.",
+       "a": "8 × 30 ÷ 4 = 60 (exact 60.66…)"
+      },
+      {
+       "q": "Estimate 0.487 × 612.",
+       "a": "0.5 × 600 = 300 (exact 298.04…)"
+      },
+      {
+       "q": "Estimate (21.7 + 38.4) ÷ 2.9. Then use a calculator, and give the answer to 2 decimal places.",
+       "a": "(20 + 40) ÷ 3 = 20. Calculator: 20.72"
+      }
+     ],
+     "red": [
+      {
+       "q": "Ben's calculator says 3.8 × 52 ÷ 0.47 = 42.04. Estimate to show he is wrong. What is the right answer, to 1 decimal place?",
+       "a": "4 × 50 ÷ 0.5 = 400, so 42.04 is 10 times too small. The answer is 420.4"
+      },
+      {
+       "q": "Estimate 0.0389 × 0.512 two ways: (a) round both to 1 significant figure, (b) round both to 1 decimal place. Which way is useful?",
+       "a": "(a) 0.04 × 0.5 = 0.02 (b) 0.0 × 0.5 = 0. Significant figures: the estimate of 0 is useless"
+      },
+      {
+       "q": "A rectangle is 12.8 cm by 7.3 cm. Ava's calculator says the area is 934.4 cm². Estimate the area. Is Ava right?",
+       "a": "10 × 7 = 70 cm², so 934.4 is about 10 times too big: no (it's 93.44 cm²). Next lesson: area problems"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "nl": {
+      "from": 150,
+      "to": 250,
+      "major": 50,
+      "minor": 10,
+      "dp": 0,
+      "marks": [
+       {
+        "v": 187.18,
+        "label": "exact 187.18",
+        "color": "accent3"
+       },
+       {
+        "v": 200,
+        "label": "≈ 200",
+        "color": "accent1",
+        "lift": 2.3
+       }
+      ]
+     }
+    }
+   },
+   "problem": {
+    "title": "Can you trust the till?",
+    "context": "Jo buys 3 notebooks at £2.85 each, 4 pens at £0.79 each and a calculator at £11.49. The till says the total is £28.90.",
+    "question": "Is £28.90 sensible? Work out the exact total. What might the till have done wrong?",
+    "think": [
+     "Estimate first: round every price to 1 significant figure.",
+     "Then find the exact total with a calculator.",
+     "How much too much is the till? Which items could add up to that?"
+    ],
+    "graph": {
+     "nl": {
+      "from": 20,
+      "to": 30,
+      "major": 2,
+      "minor": 0.5,
+      "dp": 0,
+      "marks": [
+       {
+        "v": 23.2,
+        "label": "exact",
+        "color": "accent3"
+       },
+       {
+        "v": 22.2,
+        "label": "estimate",
+        "color": "accent1",
+        "lift": 2.3
+       },
+       {
+        "v": 28.9,
+        "label": "till £28.90",
+        "color": "accent5"
+       }
+      ]
+     }
+    },
+    "answer": [
+     "Estimate: 3 × £3 + 4 × £0.80 + £10 = £22.20, so £28.90 looks too high.",
+     "Exact: 3 × 2.85 + 4 × 0.79 + 11.49 = 8.55 + 3.16 + 11.49 = £23.20.",
+     "The till charged £5.70 too much. 2 × £2.85 = £5.70, so it probably charged 5 notebooks instead of 3.",
+     "The estimate alone shows the till is wrong; the exact total finds the mistake."
+    ]
+   },
+   "hinge": {
+    "q": "Which calculator answer for 51.3 × 0.418 is sensible?",
+    "opts": [
+     "21.4434",
+     "214.434",
+     "2.14434",
+     "0.214434"
+    ],
+    "ans": "A",
+    "fs": 30,
+    "why": [
+     "✓ 50 × 0.4 = 20",
+     "10 times too big",
+     "10 times too small",
+     "100 times too small"
+    ],
+    "notes": "Ask pupils to say their estimate before choosing."
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO1",
+    "Round 58.637 to 1 decimal place.",
+    "58.6"
+   ],
+   [
+    "LO1",
+    "Round 58.637 to the nearest 10.",
+    "60"
+   ],
+   [
+    "LO1",
+    "Round 58.637 to 3 significant figures.",
+    "58.6"
+   ],
+   [
+    "LO2",
+    "Estimate 41 × 6.8.",
+    "40 × 7 = 280"
+   ],
+   [
+    "LO2",
+    "A calculator says 19.7 × 5.1 = 100.47. Use an estimate to say if this is sensible.",
+    "20 × 5 = 100: yes"
+   ]
+  ],
+  "silver": [
+   [
+    "LO1",
+    "Round 0.050749 to 3 significant figures, then to 3 decimal places.",
+    "0.0507 and 0.051"
+   ],
+   [
+    "LO1",
+    "Rounding 0.3962 to 2 significant figures gives the same answer as rounding it to how many decimal places?",
+    "2 decimal places (both give 0.40)"
+   ],
+   [
+    "LO2",
+    "Estimate 8.9 × 21.4 ÷ 3.2.",
+    "9 × 20 ÷ 3 = 60"
+   ],
+   [
+    "LO2",
+    "Estimate 0.62 × 0.48.",
+    "0.6 × 0.5 = 0.3"
+   ],
+   [
+    "LO2",
+    "Mia's calculator says 284 ÷ 0.39 = 72.8. Is it sensible? What should it be, to 1 decimal place?",
+    "No: 300 ÷ 0.4 = 750. It should be 728.2"
+   ]
+  ],
+  "gold": [
+   [
+    "LO1",
+    "Find a number that rounds to 0.04 to 2 decimal places but to 0.035 to 2 significant figures.",
+    "Any number from 0.035 up to 0.0355, for example 0.0352"
+   ],
+   [
+    "LO1",
+    "For which numbers do rounding to 2 decimal places and to 2 significant figures always give the same answer?",
+    "Numbers from 0.1 up to 1: their 1st significant figure is in the tenths"
+   ],
+   [
+    "LO2",
+    "Estimate (6.72 + 3.41) × 0.48 ÷ 0.0196.",
+    "(7 + 3) × 0.5 ÷ 0.02 = 250 (exact 248.08…)"
+   ],
+   [
+    "LO2",
+    "4.6 × 3.4 ≈ 5 × 3 = 15. Is 15 an overestimate or an underestimate? Check with a calculator, then explain.",
+    "Underestimate: 4.6 × 3.4 = 15.64. Rounding 3.4 down to 3 loses about 0.4 × 4.6 = 1.84; rounding 4.6 up to 5 only gains about 0.4 × 3.4 = 1.36"
+   ],
+   [
+    "LO2",
+    "A field is 48.7 metres by 31.2 metres. One box of grass seed covers 35 square metres. Estimate the number of boxes needed. Is your estimate enough?",
+    "50 × 30 ÷ 40 ≈ 38 boxes. Exact: 1,519.44 ÷ 35 = 43.4…, so 44 boxes are needed: the estimate isn't enough"
+   ]
+  ]
+ },
+ "exitA": [
+  {
+   "q": "Round 0.03086 (a) to 2 decimal places, (b) to 2 significant figures.",
+   "a": "(a) 0.03 (b) 0.031"
+  },
+  {
+   "q": "Estimate 5.87 × 0.412 ÷ 0.19. A calculator gives 12.73. Is it sensible?",
+   "a": "6 × 0.4 ÷ 0.2 = 12: yes, 12.73 is close"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "Round 0.07253 (a) to 2 decimal places, (b) to 2 significant figures.",
+   "a": "(a) 0.07 (b) 0.073"
+  },
+  {
+   "q": "Estimate 3.92 × 0.61 ÷ 0.29. A calculator gives 82.45. Is it sensible?",
+   "a": "4 × 0.6 ÷ 0.3 = 8: no, 82.45 is about 10 times too big (it's 8.245…)"
+  }
+ ],
+ "plenary": {
+  "q": "Your calculator says 4.87 × 21.3 ÷ 0.52 = 19.948. Without doing it again, how do you know something went wrong?",
+  "follow": "Next lesson: using rounding and estimation to solve real-life area problems.",
+  "graph": {
+   "nl": {
+    "from": 0,
+    "to": 250,
+    "major": 50,
+    "minor": 10,
+    "dp": 0,
+    "marks": [
+     {
+      "v": 19.948,
+      "label": "calculator",
+      "color": "accent5"
+     },
+     {
+      "v": 200,
+      "label": "≈ 200",
+      "color": "accent1",
+      "lift": 2.3
+     }
+    ]
+   }
+  },
+  "notes": "Estimate: 5 × 20 ÷ 0.5 = 200. 19.948 is 10 times too small: probably 5.2 was typed instead of 0.52. Always estimate first, then trust the calculator."
+ },
+ "work": {
+  "dn2": true,
+  "dn3": true
+ }
+}

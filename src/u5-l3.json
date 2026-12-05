@@ -1,0 +1,1314 @@
+{
+ "id": "U5-L3",
+ "unit": "Year 8 · Accuracy and estimation",
+ "title": "Rounding to decimal places",
+ "objectives": [
+  {
+   "n": 1,
+   "short": "Decimal places",
+   "head": "Round to 1 and 2 decimal places",
+   "text": "I can name the decimal places and round a number to 1 or 2 decimal places using a number line.",
+   "pos": "Understand the decimal point comes between the ones and tenths; understand the 1st decimal place is the tenths, the 2nd the hundredths; use the terms decimal point, decimal place, digit, number and d.p.; round to one and two decimal places using a number line",
+   "cycle": "Part 1"
+  },
+  {
+   "n": 2,
+   "short": "Back from decimals",
+   "head": "Find the range before rounding to decimal places",
+   "text": "I can find the range of values a number could have been before it was rounded to 1 or 2 decimal places, and write it using ≤ and <.",
+   "pos": "Be able to find a range of possible values a number may have been before it was rounded, using a number line",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–25",
+   "Part 1: rounding to 1 and 2 decimal places"
+  ],
+  [
+   "25–39",
+   "Part 2: the range before rounding (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   25
+  ],
+  "p2": [
+   25,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Exit ticket B slips. Optional: printed number lines and place value charts.",
+ "prereq": [
+  {
+   "title": "Place value with decimals",
+   "remind": "After the decimal point come tenths, then hundredths, then thousandths.",
+   "eg": "In 4.372: 3 tenths, 7 hundredths, 2 thousandths"
+  },
+  {
+   "title": "Counting in tenths and hundredths",
+   "remind": "After 2.9 comes 3.0. After 0.39 comes 0.40.",
+   "eg": "2.8, 2.9, 3.0, 3.1\n0.38, 0.39, 0.40, 0.41"
+  },
+  {
+   "title": "Lower and upper bounds",
+   "remind": "Go half a step down and half a step up. The upper bound rounds up.",
+   "eg": "40 to the nearest 10: 35 ≤ x < 45"
+  }
+ ],
+ "explore": {
+  "title": "the decimal rounder",
+  "intro": "Choose how many decimal places, then drag the number along the line or type one. The place value chart shows which digit decides.",
+  "prompts": [
+   "Round to 1 d.p. and drag to 3.47. Which two tenths is it between? Which one is it nearer?",
+   "Watch the place value chart. Which digit decides whether you round up or down?",
+   "Type 2.96 and round to 1 d.p. Why is the answer written 3.0 and not 3?",
+   "Type 5.649. Round it to 2 d.p., then to 1 d.p. Why isn't the 1 d.p. answer 5.7?"
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Decimal point",
+   "meaning": "The dot between the ones and the tenths.",
+   "eg": "In 12.5, the decimal point separates 12 ones and 5 tenths",
+   "match": "The dot between the ones and the tenths.",
+   "tr": {
+    "ar": "الفاصلة العشرية",
+    "bn": "দশমিক বিন্দু",
+    "zh": "小数点",
+    "fr": "Virgule (décimale)",
+    "pl": "Przecinek dziesiętny",
+    "pt": "Vírgula decimal",
+    "ro": "Virgula zecimală",
+    "es": "Punto decimal",
+    "tr": "Ondalık virgülü",
+    "uk": "Десяткова кома",
+    "ur": "اعشاریہ"
+   }
+  },
+  {
+   "word": "Decimal place",
+   "meaning": "A position after the decimal point. The 1st decimal place is the tenths, the 2nd is the hundredths. We write d.p. for short.",
+   "eg": "3.47 has 2 decimal places",
+   "match": "A position after the decimal point (d.p.).",
+   "tr": {
+    "ar": "منزلة عشرية",
+    "bn": "দশমিক স্থান",
+    "zh": "小数位",
+    "fr": "Décimale",
+    "pl": "Miejsce po przecinku",
+    "pt": "Casa decimal",
+    "ro": "Zecimală",
+    "es": "Cifra decimal",
+    "tr": "Ondalık basamak",
+    "uk": "Десятковий знак",
+    "ur": "اعشاری مقام"
+   }
+  },
+  {
+   "word": "Digit",
+   "meaning": "One of the symbols 0 to 9 that make up a number.",
+   "eg": "6.274 has the digits 6, 2, 7 and 4",
+   "match": "One of the symbols 0 to 9.",
+   "tr": {
+    "ar": "رقم",
+    "bn": "অঙ্ক",
+    "zh": "数字",
+    "fr": "Chiffre",
+    "pl": "Cyfra",
+    "pt": "Algarismo",
+    "ro": "Cifră",
+    "es": "Dígito",
+    "tr": "Rakam",
+    "uk": "Цифра",
+    "ur": "ہندسہ"
+   }
+  },
+  {
+   "word": "Tenths",
+   "meaning": "The 1st decimal place. One tenth is 0.1.",
+   "eg": "In 6.274 the 2 is in the tenths: it means 0.2",
+   "match": "The 1st decimal place: 0.1 each.",
+   "tr": {
+    "ar": "الأعشار",
+    "bn": "দশমাংশ",
+    "zh": "十分位",
+    "fr": "Dixièmes",
+    "pl": "Części dziesiąte",
+    "pt": "Décimas",
+    "ro": "Zecimi",
+    "es": "Décimas",
+    "tr": "Onda birler",
+    "uk": "Десяті",
+    "ur": "دسویں حصے"
+   }
+  },
+  {
+   "word": "Hundredths",
+   "meaning": "The 2nd decimal place. One hundredth is 0.01.",
+   "eg": "In 6.274 the 7 is in the hundredths: it means 0.07",
+   "match": "The 2nd decimal place: 0.01 each.",
+   "tr": {
+    "ar": "الأجزاء من مئة",
+    "bn": "শতাংশ (শততম)",
+    "zh": "百分位",
+    "fr": "Centièmes",
+    "pl": "Części setne",
+    "pt": "Centésimas",
+    "ro": "Sutimi",
+    "es": "Centésimas",
+    "tr": "Yüzde birler",
+    "uk": "Соті",
+    "ur": "سوویں حصے"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · U5 L2 What might the rounded number have been?",
+   "q": "A number rounds to 700 to the nearest 100. Find the smallest and largest whole numbers it could be.",
+   "a": "650 and 749"
+  },
+  {
+   "tag": "LAST WEEK · U4 L11 Equation of a line (3)",
+   "q": "What is the gradient of the line y = 6? Is the line x = 2 horizontal or vertical?",
+   "a": "The gradient of y = 6 is 0. x = 2 is vertical"
+  },
+  {
+   "tag": "LAST MONTH · U3 L7 Bar model inequalities",
+   "q": "4x < 20. What do you know about x?",
+   "a": "x < 5"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U6 L3 Expanding brackets",
+   "q": "Expand 3(2x − 5).",
+   "a": "6x − 15"
+  }
+ ],
+ "cycles": [
+  {
+   "short": "Decimal places",
+   "title": "Rounding to decimal places",
+   "los": "Objective 1",
+   "sectionAnim": "dp",
+   "concept": {
+    "title": "Tenths are the first decimal place",
+    "points": [
+     "The decimal point sits between the ones and the tenths. The 1st decimal place is the tenths, the 2nd is the hundredths.",
+     "To round 3.47 to 1 d.p., find the tenths either side: 3.4 and 3.5. Halfway is 3.45. 3.47 is past halfway, so it rounds to 3.5.",
+     "To 2 d.p. the steps are hundredths: 3.472 is between 3.47 and 3.48, halfway is 3.475, so it rounds down to 3.47."
+    ],
+    "key": "1 d.p. means to the nearest tenth (0.1). 2 d.p. means to the nearest hundredth (0.01). Find the two either side and halfway, just like rounding to the nearest 10.",
+    "graph": {
+     "nl": {
+      "from": 3.4,
+      "to": 3.5,
+      "major": 0.1,
+      "minor": 0.01,
+      "dp": 1,
+      "half": 3.45,
+      "marks": [
+       {
+        "v": 3.47,
+        "label": "3.47"
+       }
+      ],
+      "arrows": [
+       {
+        "from": 3.47,
+        "to": 3.5
+       }
+      ]
+     }
+    },
+    "notes": "Ask: which digit in 3.47 tells you it's past halfway? Point at the hundredths digit: it's the digit after the one you're rounding to."
+   },
+   "pairs": [
+    {
+     "change": "a different number, still to 1 decimal place.",
+     "method": {
+      "title": "Round to 1 decimal place",
+      "steps": [
+       [
+        "Find the tenths either side.",
+        "3.4 and 3.5"
+       ],
+       [
+        "Find halfway.",
+        "3.45"
+       ],
+       [
+        "Is it halfway or more?",
+        "3.47 is more: round up"
+       ],
+       [
+        "Write it to 1 d.p.",
+        "3.5"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Round 3.47 to 1 decimal place.",
+      "steps": [
+       "3.47 is between 3.4 and 3.5",
+       "Halfway is 3.45",
+       "3.47 is past halfway: 3.5"
+      ],
+      "graph": {
+       "nl": {
+        "from": 3.4,
+        "to": 3.5,
+        "major": 0.1,
+        "minor": 0.01,
+        "dp": 1,
+        "half": 3.45,
+        "halfLabel": false
+       }
+      }
+     },
+     "wedo": {
+      "q": "Round 8.32 to 1 decimal place.",
+      "steps": [
+       "8.32 is between 8.3 and 8.4",
+       "Halfway is 8.35",
+       "8.32 is below halfway: 8.3"
+      ],
+      "graph": {
+       "nl": {
+        "from": 8.3,
+        "to": 8.4,
+        "major": 0.1,
+        "minor": 0.01,
+        "dp": 1,
+        "half": 8.35,
+        "halfLabel": false
+       }
+      }
+     }
+    },
+    {
+     "change": "2 decimal places: the steps are hundredths.",
+     "method": {
+      "title": "Round to 2 decimal places",
+      "steps": [
+       [
+        "Find the hundredths either side.",
+        "6.28 and 6.29"
+       ],
+       [
+        "Find halfway.",
+        "6.285"
+       ],
+       [
+        "Is it halfway or more?",
+        "6.284 is less: round down"
+       ],
+       [
+        "Write it to 2 d.p.",
+        "6.28"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Round 6.284 to 2 decimal places.",
+      "steps": [
+       "6.284 is between 6.28 and 6.29",
+       "Halfway is 6.285",
+       "6.284 is below halfway: 6.28"
+      ],
+      "graph": {
+       "nl": {
+        "from": 6.28,
+        "to": 6.29,
+        "major": 0.01,
+        "minor": 0.001,
+        "dp": 2,
+        "half": 6.285,
+        "halfLabel": false
+       }
+      }
+     },
+     "wedo": {
+      "q": "Round 0.537 to 2 decimal places.",
+      "steps": [
+       "0.537 is between 0.53 and 0.54",
+       "Halfway is 0.535",
+       "0.537 is past halfway: 0.54"
+      ],
+      "graph": {
+       "nl": {
+        "from": 0.53,
+        "to": 0.54,
+        "major": 0.01,
+        "minor": 0.001,
+        "dp": 2,
+        "half": 0.535,
+        "halfLabel": false
+       }
+      }
+     }
+    },
+    {
+     "change": "rounding up carries into the next place: keep the zeros.",
+     "method": {
+      "title": "When rounding up goes past 9",
+      "steps": [
+       [
+        "Find the two either side.",
+        "After 2.9 comes 3.0"
+       ],
+       [
+        "Find halfway.",
+        "2.95"
+       ],
+       [
+        "Is it halfway or more?",
+        "2.96 is more: round up"
+       ],
+       [
+        "Keep the zero to show 1 d.p.",
+        "3.0"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Round 2.96 to 1 decimal place.",
+      "steps": [
+       "2.96 is between 2.9 and 3.0",
+       "Halfway is 2.95",
+       "2.96 is past halfway: 3.0 (keep the zero)"
+      ],
+      "graph": {
+       "nl": {
+        "from": 2.9,
+        "to": 3.0,
+        "major": 0.1,
+        "minor": 0.01,
+        "dp": 1,
+        "half": 2.95,
+        "halfLabel": false
+       }
+      }
+     },
+     "wedo": {
+      "q": "Round 4.997 to 2 decimal places.",
+      "steps": [
+       "4.997 is between 4.99 and 5.00",
+       "Halfway is 4.995",
+       "4.997 is past halfway: 5.00"
+      ],
+      "graph": {
+       "nl": {
+        "from": 4.99,
+        "to": 5.0,
+        "major": 0.01,
+        "minor": 0.001,
+        "dp": 2,
+        "half": 4.995,
+        "halfLabel": false
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "In 4.38, the {decimal} point is between the ones and the tenths. The 3 is in the first decimal place: the {tenths}. The 8 is in the {hundredths}. Halfway between 4.3 and 4.4 is 4.35, so 4.38 rounds {up} to 4.4. Rounding 2.96 to 1 d.p. gives 3.0: we keep the {zero} to show 1 d.p.",
+    "extra": [
+     "down",
+     "ones",
+     "digit"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "Round 5.649 to 1 decimal place.",
+     "opts": [
+      "5.6",
+      "5.7",
+      "5.65",
+      "6"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 5.649 is below halfway (5.65), so it rounds down to 5.6",
+      "That's rounding twice: 5.649 → 5.65 → 5.7. Round in one go: 5.649 is below 5.65",
+      "That has 2 decimal places",
+      "That's to the nearest whole number"
+     ],
+     "notes": "B is double rounding, the big misconception today. Put 5.649 and 5.65 on a number line."
+    },
+    {
+     "q": "Which digit is in the 2nd decimal place of 7.3816?",
+     "opts": [
+      "3",
+      "8",
+      "1",
+      "6"
+     ],
+     "ans": "B",
+     "why": [
+      "3 is in the 1st decimal place: the tenths",
+      "✓ 8 is in the hundredths: the 2nd decimal place",
+      "1 is in the 3rd decimal place",
+      "6 is in the 4th decimal place"
+     ],
+     "notes": "A means the student counted from the decimal point but started at zero, or mixed up 1st and 2nd."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Leo",
+     "task": "Round 2.96 to 1 decimal place.",
+     "lines": [
+      "2.96 is between 2.9 and the next tenth",
+      "halfway is 2.95",
+      "2.96 is past halfway, so round up",
+      "answer: 2.10"
+     ],
+     "wrong": 3,
+     "why": "After 2.9, the next tenth is 3.0, not 2.10. In fact 2.10 is the same as 2.1, which is smaller than 2.9!",
+     "fix": [
+      "2.96 is between 2.9 and 3.0",
+      "halfway is 2.95; 2.96 is past it",
+      "answer: 3.0"
+     ],
+     "notes": "Count up in tenths on a number line: 2.8, 2.9, 3.0."
+    },
+    {
+     "who": "Zara",
+     "task": "Round 5.649 to 1 decimal place.",
+     "lines": [
+      "first round to 2 d.p.: 5.649 → 5.65",
+      "then 5.65 rounds up to 5.7",
+      "answer: 5.7"
+     ],
+     "wrong": 0,
+     "why": "Zara rounded twice. 5.649 is between 5.6 and 5.7, and it's below halfway (5.65), so it rounds to 5.6. Always round from the original number in one go.",
+     "fix": [
+      "5.649 is between 5.6 and 5.7",
+      "halfway is 5.65; 5.649 is below it",
+      "answer: 5.6"
+     ],
+     "notes": "Ask: which is bigger, 5.649 or 5.65?"
+    }
+   ],
+   "activity": {
+    "title": "Rounding to decimal places",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "In 6.274, which digit is in the 1st decimal place? Which is in the 2nd decimal place?",
+       "a": "1st: 2 (tenths). 2nd: 7 (hundredths)"
+      },
+      {
+       "q": "4.38 is between 4.3 and 4.4. Halfway is 4.35. Round 4.38 to 1 decimal place.",
+       "a": "4.38 is past halfway: 4.4"
+      },
+      {
+       "q": "7.123 is between 7.12 and 7.13. Halfway is 7.125. Round 7.123 to 2 decimal places.",
+       "a": "7.123 is below halfway: 7.12"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "Round 9.64 to 1 decimal place.",
+       "a": "9.6"
+      },
+      {
+       "q": "Round 0.385 to 2 decimal places.",
+       "a": "0.385 is exactly halfway, so round up: 0.39"
+      },
+      {
+       "q": "Round 12.951 to 1 decimal place.",
+       "a": "13.0"
+      }
+     ],
+     "red": [
+      {
+       "q": "Round 3.4562 to 1 decimal place, and then round 3.4562 to 2 decimal places.",
+       "a": "3.5 and 3.46"
+      },
+      {
+       "q": "Ali rounds 5.649 to 1 d.p. like this: 5.649 → 5.65 → 5.7. Is he right? What is the correct answer?",
+       "a": "No: he rounded twice. 5.649 is below 5.65, so it's 5.6"
+      },
+      {
+       "q": "A number has 2 decimal places. It rounds to 4.3 to 1 d.p., and its 2nd decimal place is 7. What is the number?",
+       "a": "4.27 (4.37 would round to 4.4)"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "nl": {
+      "from": 4.3,
+      "to": 4.4,
+      "major": 0.1,
+      "minor": 0.01,
+      "dp": 1,
+      "half": 4.35,
+      "marks": [
+       {
+        "v": 4.38,
+        "label": "4.38"
+       }
+      ]
+     }
+    }
+   },
+   "hinge": {
+    "q": "Round 6.97 to 1 decimal place.",
+    "opts": [
+     "7.0",
+     "6.10",
+     "6.9",
+     "7"
+    ],
+    "ans": "A",
+    "fs": 30,
+    "why": [
+     "✓ 6.97 is past 6.95, so it rounds up to 7.0",
+     "After 6.9 comes 7.0, not 6.10",
+     "6.97 is past halfway (6.95)",
+     "7 has the right value, but to 1 d.p. we write 7.0"
+    ],
+    "notes": "B is Leo's misconception. D is close: ask how a reader would know it was rounded to 1 d.p."
+   }
+  },
+  {
+   "short": "Back from decimals",
+   "title": "The range before rounding to decimal places",
+   "los": "Objective 2",
+   "sectionAnim": "dpback",
+   "concept": {
+    "title": "Half a tenth either side",
+    "points": [
+     "A length is 3.7 cm, to 1 d.p. The step is 0.1, so half a step is 0.05.",
+     "Lower bound: 3.7 − 0.05 = 3.65. Upper bound: 3.7 + 0.05 = 3.75. So 3.65 ≤ length < 3.75.",
+     "To 2 d.p. the step is 0.01, so half a step is 0.005: 2.48 to 2 d.p. means 2.475 ≤ x < 2.485."
+    ],
+    "key": "1 d.p.: go 0.05 either side. 2 d.p.: go 0.005 either side. Use ≤ at the bottom and < at the top, as in the last lesson.",
+    "graph": {
+     "nl": {
+      "from": 3.6,
+      "to": 3.8,
+      "major": 0.1,
+      "minor": 0.01,
+      "dp": 1,
+      "halves": [
+       {
+        "v": 3.65,
+        "label": "3.65"
+       },
+       {
+        "v": 3.75,
+        "label": "3.75"
+       }
+      ],
+      "marks": [
+       {
+        "v": 3.7,
+        "label": "",
+        "color": "accent1"
+       }
+      ],
+      "bracket": {
+       "from": 3.65,
+       "to": 3.75,
+       "hiOpen": true,
+       "label": "3.65 ≤ length < 3.75"
+      }
+     }
+    },
+    "notes": "Link back to yesterday: it's the same method, with a smaller step. Ask: what's half of 0.1? Half of 0.01?"
+   },
+   "pairs": [
+    {
+     "change": "a different measurement, still to 1 d.p.",
+     "method": {
+      "title": "The range for 1 decimal place",
+      "steps": [
+       [
+        "Halve the step.",
+        "Half of 0.1 is 0.05"
+       ],
+       [
+        "Lower bound: half a step down.",
+        "3.7 − 0.05 = 3.65"
+       ],
+       [
+        "Upper bound: half a step up.",
+        "3.7 + 0.05 = 3.75"
+       ],
+       [
+        "Write it with ≤ and <.",
+        "3.65 ≤ length < 3.75"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A length is 3.7 cm, to 1 d.p. Write the range of possible lengths.",
+      "steps": [
+       "Half of 0.1 is 0.05",
+       "Lower bound 3.65, upper bound 3.75",
+       "3.65 ≤ length < 3.75"
+      ],
+      "graph": {
+       "nl": {
+        "from": 3.6,
+        "to": 3.8,
+        "major": 0.1,
+        "minor": 0.01,
+        "dp": 1,
+        "halves": [
+         {
+          "v": 3.65,
+          "label": ""
+         },
+         {
+          "v": 3.75,
+          "label": ""
+         }
+        ],
+        "marks": [
+         {
+          "v": 3.7,
+          "label": "",
+          "color": "accent1"
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "A mass is 12.4 kg, to 1 d.p. Write the range of possible masses.",
+      "steps": [
+       "Half of 0.1 is 0.05",
+       "Lower bound 12.35, upper bound 12.45",
+       "12.35 ≤ mass < 12.45"
+      ],
+      "graph": {
+       "nl": {
+        "from": 12.3,
+        "to": 12.5,
+        "major": 0.1,
+        "minor": 0.01,
+        "dp": 1,
+        "halves": [
+         {
+          "v": 12.35,
+          "label": ""
+         },
+         {
+          "v": 12.45,
+          "label": ""
+         }
+        ],
+        "marks": [
+         {
+          "v": 12.4,
+          "label": "",
+          "color": "accent1"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "2 decimal places: half a step is 0.005.",
+     "method": {
+      "title": "The range for 2 decimal places",
+      "steps": [
+       [
+        "Halve the step.",
+        "Half of 0.01 is 0.005"
+       ],
+       [
+        "Lower bound: half a step down.",
+        "2.48 − 0.005 = 2.475"
+       ],
+       [
+        "Upper bound: half a step up.",
+        "2.48 + 0.005 = 2.485"
+       ],
+       [
+        "Write it with ≤ and <.",
+        "2.475 ≤ x < 2.485"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "x = 2.48, to 2 d.p. Write the range of possible values of x.",
+      "steps": [
+       "Half of 0.01 is 0.005",
+       "Lower bound 2.475, upper bound 2.485",
+       "2.475 ≤ x < 2.485"
+      ],
+      "graph": {
+       "nl": {
+        "from": 2.47,
+        "to": 2.49,
+        "major": 0.01,
+        "minor": 0.001,
+        "dp": 2,
+        "halves": [
+         {
+          "v": 2.475,
+          "label": ""
+         },
+         {
+          "v": 2.485,
+          "label": ""
+         }
+        ],
+        "marks": [
+         {
+          "v": 2.48,
+          "label": "",
+          "color": "accent1"
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "A time is 9.63 seconds, to 2 d.p. Write the range of possible times.",
+      "steps": [
+       "Half of 0.01 is 0.005",
+       "Lower bound 9.625, upper bound 9.635",
+       "9.625 ≤ time < 9.635"
+      ],
+      "graph": {
+       "nl": {
+        "from": 9.62,
+        "to": 9.64,
+        "major": 0.01,
+        "minor": 0.001,
+        "dp": 2,
+        "halves": [
+         {
+          "v": 9.625,
+          "label": ""
+         },
+         {
+          "v": 9.635,
+          "label": ""
+         }
+        ],
+        "marks": [
+         {
+          "v": 9.63,
+          "label": "",
+          "color": "accent1"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "when the range crosses a whole number or a tenth.",
+     "method": {
+      "title": "When the range crosses a boundary",
+      "steps": [
+       [
+        "The zero tells you the accuracy.",
+        "6.0 means 1 d.p."
+       ],
+       [
+        "Lower bound: half a step down.",
+        "6.0 − 0.05 = 5.95"
+       ],
+       [
+        "Upper bound: half a step up.",
+        "6.0 + 0.05 = 6.05"
+       ],
+       [
+        "Write it with ≤ and <.",
+        "5.95 ≤ length < 6.05"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A plank is 6.0 metres long, to 1 d.p. Write the range of possible lengths.",
+      "steps": [
+       "6.0 is to 1 d.p.: half a step is 0.05",
+       "Lower bound 5.95, upper bound 6.05",
+       "5.95 ≤ length < 6.05"
+      ],
+      "graph": {
+       "nl": {
+        "from": 5.9,
+        "to": 6.1,
+        "major": 0.1,
+        "minor": 0.01,
+        "dp": 1,
+        "halves": [
+         {
+          "v": 5.95,
+          "label": ""
+         },
+         {
+          "v": 6.05,
+          "label": ""
+         }
+        ],
+        "marks": [
+         {
+          "v": 6.0,
+          "label": "",
+          "color": "accent1"
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "x = 0.30, to 2 d.p. Write the range of possible values of x.",
+      "steps": [
+       "0.30 is to 2 d.p.: half a step is 0.005",
+       "Lower bound 0.295, upper bound 0.305",
+       "0.295 ≤ x < 0.305"
+      ],
+      "graph": {
+       "nl": {
+        "from": 0.29,
+        "to": 0.31,
+        "major": 0.01,
+        "minor": 0.001,
+        "dp": 2,
+        "halves": [
+         {
+          "v": 0.295,
+          "label": ""
+         },
+         {
+          "v": 0.305,
+          "label": ""
+         }
+        ],
+        "marks": [
+         {
+          "v": 0.3,
+          "label": "",
+          "color": "accent1"
+         }
+        ]
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "A length is 3.7 cm to 1 {decimal} place. The step is 0.1, so half a step is {0.05}. The {lower} bound is 3.65 cm and the {upper} bound is 3.75 cm. To 2 d.p., half a step is {0.005}.",
+    "extra": [
+     "0.5",
+     "digit",
+     "middle"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "A number is 4.6, to 1 d.p. Which shows its possible values?",
+     "opts": [
+      "4.55 ≤ x < 4.65",
+      "4.5 ≤ x < 4.7",
+      "4.55 ≤ x ≤ 4.64",
+      "4.6 ≤ x < 4.65"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ Half of 0.1 is 0.05, either side",
+      "That's a whole step either side, not half",
+      "4.645 rounds to 4.6 too: the top must be 'less than 4.65'",
+      "It could be less than 4.6: 4.57 rounds up to 4.6"
+     ],
+     "notes": "C treats the values as if they only had 2 decimal places."
+    },
+    {
+     "q": "x = 1.25, to 2 d.p. What is the upper bound?",
+     "opts": [
+      "1.255",
+      "1.26",
+      "1.3",
+      "1.2549"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 1.25 + 0.005 = 1.255",
+      "That's a whole step up",
+      "That's half a step for 1 d.p., not 2 d.p.",
+      "1.25499 also rounds to 1.25: the bound is 1.255"
+     ],
+     "notes": "C means the student used 0.05. Ask: what's the step for 2 d.p.?"
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Maya",
+     "task": "A number is 7.3, to 1 d.p. Find the lower and upper bounds.",
+     "lines": [
+      "half a step is 0.5",
+      "lower bound: 7.3 − 0.5 = 6.8",
+      "upper bound: 7.3 + 0.5 = 7.8"
+     ],
+     "wrong": 0,
+     "why": "For 1 d.p. the step is 0.1, not 1. Half of 0.1 is 0.05.",
+     "fix": [
+      "half of 0.1 is 0.05",
+      "lower bound: 7.25",
+      "upper bound: 7.35"
+     ],
+     "notes": "Ask: what does 6.9 round to, to 1 d.p.? It's nowhere near 7.3."
+    },
+    {
+     "who": "Omar",
+     "task": "x = 0.84, to 2 d.p. Write the range of possible values.",
+     "lines": [
+      "half of 0.01 is 0.005",
+      "lower bound 0.835, upper bound 0.845",
+      "the largest value is 0.844",
+      "so 0.835 ≤ x ≤ 0.844"
+     ],
+     "wrong": 2,
+     "why": "0.8445 and 0.84499 also round to 0.84. There's no largest value, so we write less than 0.845.",
+     "fix": [
+      "lower bound 0.835, upper bound 0.845",
+      "0.845 rounds up, but anything less rounds to 0.84",
+      "0.835 ≤ x < 0.845"
+     ],
+     "notes": "Same as Maya's mistake in the last lesson, one place further along."
+    }
+   ],
+   "activity": {
+    "title": "The range before rounding to decimal places",
+    "mins": 6,
+    "tiers": {
+     "green": [
+      {
+       "q": "A number is 5.2, to 1 d.p. Half a step is 0.05. What is the lower bound?",
+       "a": "5.2 − 0.05 = 5.15"
+      },
+      {
+       "q": "A number is 5.2, to 1 d.p. What is the upper bound?",
+       "a": "5.2 + 0.05 = 5.25"
+      },
+      {
+       "q": "A number is 5.2, to 1 d.p. Does 5.24 round to 5.2? Does 5.25?",
+       "a": "5.24: yes. 5.25: no, it rounds up to 5.3"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "A length is 8.6 cm, to 1 d.p. Find the lower and upper bounds.",
+       "a": "8.55 cm and 8.65 cm"
+      },
+      {
+       "q": "A mass is 2.37 kg, to 2 d.p. Find the lower and upper bounds.",
+       "a": "2.365 kg and 2.375 kg"
+      },
+      {
+       "q": "A time is 10.4 seconds, to 1 d.p. Complete: ___ ≤ time < ___",
+       "a": "10.35 ≤ time < 10.45"
+      }
+     ],
+     "red": [
+      {
+       "q": "A plank is 3.0 metres long, to 1 d.p. Complete: ___ ≤ length < ___",
+       "a": "2.95 ≤ length < 3.05"
+      },
+      {
+       "q": "Jo says 'x = 6.48 to 2 d.p., so x could be 6.485.' Is Jo right? What is the upper bound?",
+       "a": "No: 6.485 rounds up to 6.49. It is the upper bound, so it isn't included"
+      },
+      {
+       "q": "A number is 4.5 to 1 d.p., and 5 to the nearest whole number. Complete: ___ ≤ x < ___",
+       "a": "To 1 d.p.: 4.45 ≤ x < 4.55. To round to 5 it must be at least 4.5. So 4.5 ≤ x < 4.55"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "nl": {
+      "from": 5.1,
+      "to": 5.3,
+      "major": 0.1,
+      "minor": 0.01,
+      "dp": 1,
+      "halves": [
+       {
+        "v": 5.15,
+        "label": "5.15"
+       },
+       {
+        "v": 5.25,
+        "label": "5.25"
+       }
+      ],
+      "marks": [
+       {
+        "v": 5.2,
+        "label": "",
+        "color": "accent1"
+       }
+      ]
+     }
+    }
+   },
+   "problem": {
+    "title": "Who was faster?",
+    "context": "In a race, Asha's time was 12.3 seconds, to 1 d.p. Beth's time was 12.27 seconds, to 2 d.p. Beth says 'My time is smaller, so I was definitely faster.'",
+    "question": "(a) What is the lower bound of Asha's time? (b) What is the upper bound of Beth's time? Then: is Beth right?",
+    "think": [
+     "Find the range for each time: half a step either side.",
+     "A smaller time means faster. Could Asha's time have been smaller than Beth's?",
+     "Why is it unfair to compare times rounded to different degrees of accuracy?"
+    ],
+    "graph": {
+     "nl": {
+      "from": 12.2,
+      "to": 12.4,
+      "major": 0.1,
+      "minor": 0.01,
+      "dp": 1,
+      "bracket": {
+       "from": 12.25,
+       "to": 12.35,
+       "hiOpen": true,
+       "label": "Asha: 12.25 ≤ time < 12.35",
+       "lift": 2.7
+      },
+      "hl": {
+       "from": 12.265,
+       "to": 12.275,
+       "color": "accent1"
+      },
+      "marks": [
+       {
+        "v": 12.27,
+        "label": "Beth",
+        "color": "accent1"
+       }
+      ]
+     }
+    },
+    "answer": [
+     "(a) 12.25 seconds: 12.3 to 1 d.p. means 12.25 ≤ Asha < 12.35.",
+     "(b) 12.275 seconds: 12.27 to 2 d.p. means 12.265 ≤ Beth < 12.275.",
+     "No. Asha could have run 12.25 seconds, which is faster than any time Beth could have run.",
+     "To compare fairly, both times should be rounded to the same number of decimal places."
+    ]
+   },
+   "hinge": {
+    "q": "A number is 0.7, to 1 d.p. Which value could it NOT be?",
+    "opts": [
+     "0.65",
+     "0.749",
+     "0.75",
+     "0.71"
+    ],
+    "ans": "C",
+    "fs": 30,
+    "why": [
+     "0.65 is the lower bound: it rounds up to 0.7",
+     "0.749 is below 0.75, so it rounds to 0.7",
+     "✓ 0.75 is the upper bound: it rounds up to 0.8",
+     "0.71 rounds to 0.7"
+    ],
+    "notes": "A means the lower bound isn't secure. B means the student thinks 0.749 is 'too many decimal places' to be possible."
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO1",
+    "Which digit is in the 2nd decimal place of 3.582?",
+    "8"
+   ],
+   [
+    "LO1",
+    "Round 6.73 to 1 decimal place.",
+    "6.7"
+   ],
+   [
+    "LO1",
+    "Round 2.468 to 2 decimal places.",
+    "2.47"
+   ],
+   [
+    "LO1",
+    "Use number line 1. Round 1.47 and 1.43 to 1 decimal place.",
+    "1.5 and 1.4"
+   ],
+   [
+    "LO2",
+    "A number is 4.2, to 1 d.p. Find the lower and upper bounds.",
+    "4.15 and 4.25"
+   ]
+  ],
+  "silver": [
+   [
+    "LO1",
+    "Round 9.96 to 1 decimal place.",
+    "10.0"
+   ],
+   [
+    "LO1",
+    "Round 0.0548 to 2 decimal places.",
+    "0.05"
+   ],
+   [
+    "LO1",
+    "Round 14.2857 to 1 decimal place, and then round 14.2857 to 2 decimal places.",
+    "14.3 and 14.29"
+   ],
+   [
+    "LO2",
+    "A mass is 6.35 kg, to 2 d.p. Write the range using ≤ and <.",
+    "6.345 ≤ mass < 6.355"
+   ],
+   [
+    "LO2",
+    "A length is 0.8 cm, to 1 d.p. Which of these could it be: 0.75, 0.849, 0.85, 0.7499?",
+    "0.75 and 0.849"
+   ]
+  ],
+  "gold": [
+   [
+    "LO1",
+    "Write a number with 3 decimal places that rounds to 2.4 to 1 d.p. and to 2.35 to 2 d.p.",
+    "Anything from 2.350 to 2.354, e.g. 2.352"
+   ],
+   [
+    "LO1",
+    "Ali says 'Rounding to 2 d.p. and then to 1 d.p. always gives the same answer as rounding straight to 1 d.p.' Find a number that proves him wrong.",
+    "For example 3.649: to 2 d.p. it's 3.65, then 3.7. Straight to 1 d.p. it's 3.6"
+   ],
+   [
+    "LO2",
+    "A square has sides of 2.5 cm, to 1 d.p. Find the bounds for its perimeter.",
+    "Side: 2.45 ≤ s < 2.55. Perimeter: 9.8 ≤ P < 10.2"
+   ],
+   [
+    "LO2",
+    "A rectangle is 4.2 cm by 3.5 cm, each to 1 d.p. What is the smallest its area could be?",
+    "4.15 × 3.45 = 14.3175 cm²"
+   ],
+   [
+    "LO2",
+    "x = 2.6 and y = 1.4, each to 1 d.p. Find the bounds for x − y. Careful!",
+    "Smallest: x as small as possible, y as big as possible: 2.55 − 1.45 = 1.1. Largest: 2.65 − 1.35 = 1.3. So x − y is between 1.1 and 1.3"
+   ]
+  ]
+ },
+ "exitA": [
+  {
+   "q": "Round 7.865 to 1 decimal place, and then round 7.865 to 2 decimal places.",
+   "a": "7.9 and 7.87"
+  },
+  {
+   "q": "A length is 5.4 cm, to 1 d.p. Complete: ___ ≤ length < ___",
+   "a": "5.35 ≤ length < 5.45"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "Round 3.149 to 1 decimal place, and then round 3.149 to 2 decimal places.",
+   "a": "3.1 and 3.15"
+  },
+  {
+   "q": "A mass is 0.62 kg, to 2 d.p. Complete: ___ ≤ mass < ___",
+   "a": "0.615 ≤ mass < 0.625"
+  }
+ ],
+ "plenary": {
+  "q": "Why do we write 2.96 to 1 d.p. as 3.0 and not just 3?",
+  "follow": "Next lesson: estimation, where rounding makes calculations easier.",
+  "graph": {
+   "nl": {
+    "from": 2.9,
+    "to": 3.1,
+    "major": 0.1,
+    "minor": 0.01,
+    "dp": 1,
+    "halves": [
+     {
+      "v": 2.95,
+      "label": "2.95"
+     },
+     {
+      "v": 3.05,
+      "label": "3.05"
+     }
+    ],
+    "marks": [
+     {
+      "v": 3.0,
+      "label": "",
+      "color": "accent1"
+     }
+    ],
+    "bracket": {
+     "from": 2.95,
+     "to": 3.05,
+     "hiOpen": true,
+     "label": "3.0 means 2.95 ≤ x < 3.05"
+    }
+   }
+  },
+  "notes": "3.0 tells the reader it was rounded to 1 d.p., so it's between 2.95 and 3.05. 3 on its own could mean the nearest whole number: anything from 2.5 to 3.5. Link to Tom from the last plenary."
+ }
+}

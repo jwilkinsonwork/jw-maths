@@ -1,0 +1,1137 @@
+{
+ "id": "U5-L1",
+ "unit": "Year 8 · Accuracy and estimation",
+ "title": "Rounding using a number line",
+ "objectives": [
+  {
+   "n": 1,
+   "short": "Nearest £1",
+   "head": "Round money to the nearest £1",
+   "text": "I can round an amount of money to the nearest £1 using a number line, and explain why rounding gives an approximate value.",
+   "pos": "Understand that rounding gives an approximate value; be able to round money to the nearest £1 using a number line; experience situations where rounding is useful",
+   "cycle": "Part 1"
+  },
+  {
+   "n": 2,
+   "short": "Nearest 10, 100, 1000",
+   "head": "Round to the nearest 10, 100 and 1000",
+   "text": "I can round a whole number to the nearest 10, 100 or 1000 using a number line and the names of the place value columns.",
+   "pos": "Be able to round an integer to the nearest thousand, hundred and ten using a number line; experience using place value language (column names)",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–23",
+   "Part 1: round money to the nearest £1"
+  ],
+  [
+   "23–39",
+   "Part 2: round to the nearest 10, 100 and 1000 (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   23
+  ],
+  "p2": [
+   23,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Exit ticket B slips. Optional: printed number lines.",
+ "prereq": [
+  {
+   "title": "Place value columns",
+   "remind": "Each digit's column tells you its value: thousands, hundreds, tens, ones.",
+   "eg": "In 4,276: 4 thousands, 2 hundreds, 7 tens, 6 ones"
+  },
+  {
+   "title": "Multiples of 10, 100 and 1000",
+   "remind": "Find the multiples either side of a number.",
+   "eg": "3,450 is between the hundreds 3,400 and 3,500"
+  },
+  {
+   "title": "Halfway between two numbers",
+   "remind": "Add them and halve, or count halfway along.",
+   "eg": "Halfway between 40 and 50 is 45.\nHalfway between £3 and £4 is £3.50"
+  }
+ ],
+ "explore": {
+  "title": "the rounding zoom",
+  "intro": "Drag the arrow along the number line, or type a number. Choose what to round to. Watch which side of halfway the number is on.",
+  "prompts": [
+   "Round to £1. Drag to £3.72. Which two whole pounds is it between? Which one is nearer?",
+   "Find a price that is exactly halfway between two pounds. What does it round to?",
+   "Switch to the nearest 100. Type 3449, then 3450. What changes, and why?",
+   "Switch to the nearest 1000 and type 9620. Why does the thousands digit change?"
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Round",
+   "meaning": "Replace a number with a simpler number close to it, such as the nearest ten or the nearest pound.",
+   "eg": "£3.72 rounded to the nearest £1 is £4",
+   "match": "Replace a number with a simpler nearby value.",
+   "tr": {
+    "ar": "تقريب",
+    "bn": "রাউন্ড করা (কাছাকাছি সংখ্যায় আনা)",
+    "zh": "四舍五入",
+    "fr": "Arrondir",
+    "pl": "Zaokrąglić",
+    "pt": "Arredondar",
+    "ro": "A rotunji",
+    "es": "Redondear",
+    "tr": "Yuvarlamak",
+    "uk": "Округлити",
+    "ur": "راؤنڈ کرنا (قریب ترین عدد تک)"
+   }
+  },
+  {
+   "word": "Approximate",
+   "meaning": "Close to the real value, but not exact.",
+   "eg": "£4 is an approximate value for £3.72",
+   "match": "Close to the real value but not exact.",
+   "tr": {
+    "ar": "تقريبي",
+    "bn": "আনুমানিক",
+    "zh": "近似的",
+    "fr": "Approximatif",
+    "pl": "Przybliżony",
+    "pt": "Aproximado",
+    "ro": "Aproximativ",
+    "es": "Aproximado",
+    "tr": "Yaklaşık",
+    "uk": "Наближений",
+    "ur": "تخمینی"
+   }
+  },
+  {
+   "word": "Nearest",
+   "meaning": "The closest of the possible values. To the nearest 10 means the closest multiple of 10.",
+   "eg": "63 to the nearest 10 is 60, because 60 is closer than 70",
+   "match": "The closest of the possible values.",
+   "tr": {
+    "ar": "الأقرب",
+    "bn": "নিকটতম",
+    "zh": "最接近的",
+    "fr": "Le plus proche",
+    "pl": "Najbliższy",
+    "pt": "Mais próximo",
+    "ro": "Cel mai apropiat",
+    "es": "Más cercano",
+    "tr": "En yakın",
+    "uk": "Найближчий",
+    "ur": "قریب ترین"
+   }
+  },
+  {
+   "word": "Halfway",
+   "meaning": "The point exactly in the middle of two values. A number exactly halfway rounds up.",
+   "eg": "Halfway between 60 and 70 is 65, so 65 rounds up to 70",
+   "match": "Exactly in the middle of two values.",
+   "tr": {
+    "ar": "في المنتصف",
+    "bn": "মাঝামাঝি",
+    "zh": "正中间（一半处）",
+    "fr": "À mi-chemin",
+    "pl": "W połowie",
+    "pt": "A meio caminho",
+    "ro": "La jumătate",
+    "es": "A mitad de camino",
+    "tr": "Tam ortası",
+    "uk": "Посередині",
+    "ur": "آدھے راستے پر"
+   }
+  },
+  {
+   "word": "Place value",
+   "meaning": "The value a digit has because of its column: thousands, hundreds, tens or ones.",
+   "eg": "In 4,276 the 2 is in the hundreds column, so it is worth 200",
+   "match": "A digit's value from its column.",
+   "tr": {
+    "ar": "القيمة المكانية",
+    "bn": "স্থানীয় মান",
+    "zh": "位值",
+    "fr": "Valeur de position",
+    "pl": "Wartość pozycyjna",
+    "pt": "Valor posicional",
+    "ro": "Valoare pozițională",
+    "es": "Valor posicional",
+    "tr": "Basamak değeri",
+    "uk": "Розрядне значення",
+    "ur": "مقامی قدر"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · U4 L12 Shared coordinates",
+   "q": "Is the point (3, −2) on the line 2x + y = 4?",
+   "a": "Yes: 2 × 3 + (−2) = 6 − 2 = 4"
+  },
+  {
+   "tag": "LAST WEEK · U4 L9 Parallel and perpendicular",
+   "q": "Line A is y = 3x + 1. Line B is y = −⅓x + 5. Are they parallel, perpendicular or neither?",
+   "a": "Perpendicular: 3 × (−⅓) = −1"
+  },
+  {
+   "tag": "LAST MONTH · U3 L5 Forming inequalities",
+   "q": "A rectangle is (x + 3) cm long and 4 cm wide. Its perimeter is less than 30 cm. Write and solve an inequality for x.",
+   "a": "2(x + 3) + 8 < 30, so 2x + 14 < 30, so x < 8"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U6 L1 Algebraic expressions",
+   "q": "Find the value of 5a − 2b when a = 4 and b = 3.",
+   "a": "5 × 4 − 2 × 3 = 20 − 6 = 14"
+  }
+ ],
+ "cycles": [
+  {
+   "short": "Nearest £1",
+   "title": "Round money to the nearest £1",
+   "los": "Objective 1",
+   "sectionAnim": "money",
+   "concept": {
+    "title": "Which whole pound is it nearer to?",
+    "points": [
+     "Rounding gives an approximate value: a simpler amount close to the real one. A shop sign might say a £3.72 sandwich costs 'about £4'.",
+     "On a number line, £3.72 is between the whole pounds £3 and £4. Halfway between them is £3.50.",
+     "£3.72 is past halfway, so it is nearer to £4. Rounded to the nearest £1, £3.72 is £4."
+    ],
+    "key": "Find the whole pounds either side. Less than halfway (under 50p): round down. Halfway or more (50p or more): round up.",
+    "graph": {
+     "nl": {
+      "from": 3,
+      "to": 4,
+      "major": 1,
+      "minor": 0.1,
+      "money": true,
+      "half": 3.5,
+      "marks": [
+       {
+        "v": 3.72,
+        "label": "£3.72"
+       }
+      ],
+      "arrows": [
+       {
+        "from": 3.72,
+        "to": 4
+       }
+      ]
+     }
+    },
+    "notes": "Ask: when would you want an approximate amount rather than the exact one? (Checking you have enough money, a quick total, a sign.)"
+   },
+   "pairs": [
+    {
+     "change": "a different amount that also rounds up.",
+     "method": {
+      "title": "Round money to the nearest £1",
+      "steps": [
+       [
+        "Find the whole pounds either side.",
+        "£3.72 is between £3 and £4"
+       ],
+       [
+        "Find halfway.",
+        "Halfway is £3.50"
+       ],
+       [
+        "Is it below halfway or past it?",
+        "£3.72 is past £3.50"
+       ],
+       [
+        "Past (or on) halfway: round up. Below: round down.",
+        "£3.72 rounds to £4"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Round £3.72 to the nearest £1.",
+      "steps": [
+       "Between £3 and £4",
+       "Halfway is £3.50",
+       "£3.72 is past halfway, so round up: £4"
+      ],
+      "graph": {
+       "nl": {
+        "from": 3,
+        "to": 4,
+        "major": 1,
+        "minor": 0.1,
+        "money": true,
+        "labels": false
+       }
+      }
+     },
+     "wedo": {
+      "q": "Round £6.81 to the nearest £1.",
+      "steps": [
+       "Between £6 and £7",
+       "Halfway is £6.50",
+       "£6.81 is past halfway, so round up: £7"
+      ],
+      "graph": {
+       "nl": {
+        "from": 6,
+        "to": 7,
+        "major": 1,
+        "minor": 0.1,
+        "money": true,
+        "labels": false
+       }
+      }
+     }
+    },
+    {
+     "change": "a two-digit amount of pounds that rounds down.",
+     "method": {
+      "title": "Round down to the nearest £1",
+      "steps": [
+       [
+        "Find the whole pounds either side.",
+        "£14.38 is between £14 and £15"
+       ],
+       [
+        "Find halfway.",
+        "Halfway is £14.50"
+       ],
+       [
+        "Is it below halfway or past it?",
+        "£14.38 is below £14.50"
+       ],
+       [
+        "Below halfway: round down. The pounds stay the same.",
+        "£14.38 rounds to £14"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Round £14.38 to the nearest £1.",
+      "steps": [
+       "Between £14 and £15",
+       "Halfway is £14.50",
+       "£14.38 is below halfway, so round down: £14"
+      ],
+      "graph": {
+       "nl": {
+        "from": 14,
+        "to": 15,
+        "major": 1,
+        "minor": 0.1,
+        "money": true,
+        "labels": false
+       }
+      }
+     },
+     "wedo": {
+      "q": "Round £27.15 to the nearest £1.",
+      "steps": [
+       "Between £27 and £28",
+       "Halfway is £27.50",
+       "£27.15 is below halfway, so round down: £27"
+      ],
+      "graph": {
+       "nl": {
+        "from": 27,
+        "to": 28,
+        "major": 1,
+        "minor": 0.1,
+        "money": true,
+        "labels": false
+       }
+      }
+     }
+    },
+    {
+     "change": "exactly halfway, and rounding up into the next ten pounds.",
+     "method": {
+      "title": "Round when it is halfway or crosses a ten",
+      "steps": [
+       [
+        "Find the whole pounds either side.",
+        "£9.50 is between £9 and £10"
+       ],
+       [
+        "Find halfway.",
+        "Halfway is £9.50"
+       ],
+       [
+        "Exactly halfway rounds up.",
+        "£9.50 is halfway, so round up"
+       ],
+       [
+        "The next whole pound after £9 is £10.",
+        "£9.50 rounds to £10"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Round £9.50 to the nearest £1.",
+      "steps": [
+       "Between £9 and £10",
+       "Halfway is £9.50: it is exactly halfway",
+       "Halfway rounds up: £10"
+      ],
+      "graph": {
+       "nl": {
+        "from": 9,
+        "to": 10,
+        "major": 1,
+        "minor": 0.1,
+        "money": true,
+        "labels": false
+       }
+      }
+     },
+     "wedo": {
+      "q": "Round £29.50 to the nearest £1.",
+      "steps": [
+       "Between £29 and £30",
+       "Halfway is £29.50: it is exactly halfway",
+       "Halfway rounds up: £30"
+      ],
+      "graph": {
+       "nl": {
+        "from": 29,
+        "to": 30,
+        "major": 1,
+        "minor": 0.1,
+        "money": true,
+        "labels": false
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "Rounding gives an {approximate} value. £3.72 is between £3 and £4, and {halfway} is £3.50. £3.72 is more than £3.50, so it is {nearer} to £4: it rounds {up} to £4. An amount exactly halfway always rounds up.",
+    "extra": [
+     "down",
+     "exact",
+     "further"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "Which amount rounds to £6 to the nearest £1?",
+     "opts": [
+      "£6.72",
+      "£5.38",
+      "£5.50",
+      "£6.50"
+     ],
+     "ans": "C",
+     "why": [
+      "Past £6.50, so it rounds up to £7",
+      "Below £5.50, so it rounds down to £5",
+      "✓ Exactly halfway between £5 and £6 rounds up to £6",
+      "Exactly halfway between £6 and £7 rounds up to £7"
+     ],
+     "notes": "D means the student thinks halfway rounds down, or kept the pounds the same."
+    },
+    {
+     "q": "Round £19.84 to the nearest £1.",
+     "opts": [
+      "£19",
+      "£20",
+      "£19.80",
+      "£10"
+     ],
+     "ans": "B",
+     "why": [
+      "Rounded down, but 84p is past 50p",
+      "✓ Past £19.50, and the next whole pound after £19 is £20",
+      "That's to the nearest 10p, not £1",
+      "That's to the nearest £10, and down instead of up"
+     ],
+     "notes": "A often means the student is unsure what comes after £19."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Tom",
+     "task": "Round £7.45 to the nearest £1.",
+     "lines": [
+      "£7.45 is between £7 and £8",
+      "the 5 rounds the 4 up, so £7.45 is about £7.50",
+      "£7.50 is halfway, so it rounds up",
+      "answer: £8"
+     ],
+     "wrong": 1,
+     "why": "Tom rounded twice: first to £7.50, then to £8. To the nearest £1, compare £7.45 with halfway (£7.50) just once. 45p is less than 50p, so it rounds down.",
+     "fix": [
+      "£7.45 is between £7 and £8, and halfway is £7.50",
+      "£7.45 is less than £7.50",
+      "so it rounds down: £7"
+     ],
+     "notes": "Ask: how far is £7.45 from £7? From £8? Then: why can't we round in steps?"
+    }
+   ],
+   "activity": {
+    "title": "Round money to the nearest £1",
+    "mins": 6,
+    "tiers": {
+     "green": [
+      {
+       "q": "£5.80 is between £5 and £6. Halfway is £5.50. Is £5.80 nearer to £5 or to £6?",
+       "a": "£6: £5.80 is past halfway"
+      },
+      {
+       "q": "Halfway between £7 and £8 is £7.50. Is £7.35 below or past halfway? Round £7.35 to the nearest £1.",
+       "a": "Below halfway, so £7"
+      },
+      {
+       "q": "£12.64 is between £12 and £13. Round it to the nearest £1.",
+       "a": "Halfway is £12.50 and £12.64 is past it: £13"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "Round £8.47 to the nearest £1.",
+       "a": "£8.47 is below £8.50: £8"
+      },
+      {
+       "q": "Round £24.50 to the nearest £1.",
+       "a": "Exactly halfway, so round up: £25"
+      },
+      {
+       "q": "Round £39.72 to the nearest £1.",
+       "a": "Past £39.50, and the next pound after £39 is £40: £40"
+      }
+     ],
+     "red": [
+      {
+       "q": "Mia says '£6.05 rounds to £7 to the nearest £1, because it is more than £6.' Round £6.05 correctly.",
+       "a": "£6: it is only 5p past £6, nowhere near halfway (£6.50)"
+      },
+      {
+       "q": "A price rounds to £5 to the nearest £1. What are the smallest and the largest prices it could be?",
+       "a": "Smallest £4.50 (halfway rounds up). Largest £5.49 (£5.50 would round to £6)"
+      },
+      {
+       "q": "A café counts 37 customers. Which two tens is 37 between? Round 37 to the nearest 10.",
+       "a": "Between 30 and 40. Halfway is 35 and 37 is past it: 40"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "nl": {
+      "from": 5,
+      "to": 6,
+      "major": 1,
+      "minor": 0.1,
+      "money": true,
+      "half": 5.5,
+      "marks": [
+       {
+        "v": 5.8,
+        "label": "£5.80"
+       }
+      ]
+     }
+    }
+   },
+   "hinge": {
+    "q": "Round £14.50 to the nearest £1.",
+    "opts": [
+     "£14",
+     "£15",
+     "£14.50",
+     "£10"
+    ],
+    "ans": "B",
+    "fs": 30,
+    "why": [
+     "Halfway rounds up, not down",
+     "✓ Exactly halfway, so round up",
+     "That isn't rounded at all",
+     "That's to the nearest £10, and rounded the wrong way"
+    ],
+    "notes": "A shows the halfway rule isn't secure. Show the number line: £14.50 is exactly in the middle, and the rule is that halfway goes up."
+   }
+  },
+  {
+   "short": "Nearest 10, 100, 1000",
+   "title": "Round to the nearest 10, 100 and 1000",
+   "los": "Objective 2",
+   "sectionAnim": "tens",
+   "concept": {
+    "title": "Which multiple is it nearer to?",
+    "points": [
+     "To round 3,682 to the nearest 100, find the multiples of 100 either side: 3,600 and 3,700.",
+     "Halfway between them is 3,650. 3,682 is past halfway, so it is nearer to 3,700.",
+     "The column names help: 3,682 has 6 hundreds. To the nearest 100 it is either 36 hundreds or 37 hundreds."
+    ],
+    "key": "Find the two multiples either side. Find halfway. Below halfway: round down. Halfway or more: round up. Every digit after the rounding column becomes 0.",
+    "graph": {
+     "nl": {
+      "from": 3600,
+      "to": 3700,
+      "major": 100,
+      "minor": 10,
+      "half": 3650,
+      "marks": [
+       {
+        "v": 3682,
+        "label": "3,682"
+       }
+      ],
+      "arrows": [
+       {
+        "from": 3682,
+        "to": 3700
+       }
+      ]
+     }
+    },
+    "notes": "Ask: what is 3,682 to the nearest 10? To the nearest 1000? Same number, three different answers."
+   },
+   "pairs": [
+    {
+     "change": "a different number that rounds down.",
+     "method": {
+      "title": "Round to the nearest 10",
+      "steps": [
+       [
+        "Find the multiples of 10 either side.",
+        "63 is between 60 and 70"
+       ],
+       [
+        "Find halfway.",
+        "Halfway is 65"
+       ],
+       [
+        "Below halfway or past it?",
+        "63 is below 65"
+       ],
+       [
+        "Round down or up. The ones digit becomes 0.",
+        "63 rounds to 60"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Round 63 to the nearest 10.",
+      "steps": [
+       "Between 60 and 70",
+       "Halfway is 65",
+       "63 is below halfway: 60"
+      ],
+      "graph": {
+       "nl": {
+        "from": 60,
+        "to": 70,
+        "major": 10,
+        "minor": 1,
+        "labels": false
+       }
+      }
+     },
+     "wedo": {
+      "q": "Round 418 to the nearest 10.",
+      "steps": [
+       "Between 410 and 420",
+       "Halfway is 415",
+       "418 is past halfway: 420"
+      ],
+      "graph": {
+       "nl": {
+        "from": 410,
+        "to": 420,
+        "major": 10,
+        "minor": 1,
+        "labels": false
+       }
+      }
+     }
+    },
+    {
+     "change": "the nearest 100 instead, with a bigger number.",
+     "method": {
+      "title": "Round to the nearest 100",
+      "steps": [
+       [
+        "Find the multiples of 100 either side.",
+        "3,682 is between 3,600 and 3,700"
+       ],
+       [
+        "Find halfway.",
+        "Halfway is 3,650"
+       ],
+       [
+        "Below halfway or past it?",
+        "3,682 is past 3,650"
+       ],
+       [
+        "Round. The tens and ones become 0.",
+        "3,682 rounds to 3,700"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Round 3,682 to the nearest 100.",
+      "steps": [
+       "Between 3,600 and 3,700",
+       "Halfway is 3,650",
+       "3,682 is past halfway: 3,700"
+      ],
+      "graph": {
+       "nl": {
+        "from": 3600,
+        "to": 3700,
+        "major": 100,
+        "minor": 10,
+        "labels": false
+       }
+      }
+     },
+     "wedo": {
+      "q": "Round 8,215 to the nearest 100.",
+      "steps": [
+       "Between 8,200 and 8,300",
+       "Halfway is 8,250",
+       "8,215 is below halfway: 8,200"
+      ],
+      "graph": {
+       "nl": {
+        "from": 8200,
+        "to": 8300,
+        "major": 100,
+        "minor": 10,
+        "labels": false
+       }
+      }
+     }
+    },
+    {
+     "change": "the nearest 1000, rounding up into the next ten thousand.",
+     "method": {
+      "title": "Round to the nearest 1000",
+      "steps": [
+       [
+        "Find the multiples of 1000 either side.",
+        "4,500 is between 4,000 and 5,000"
+       ],
+       [
+        "Find halfway.",
+        "Halfway is 4,500"
+       ],
+       [
+        "Exactly halfway rounds up.",
+        "4,500 is halfway"
+       ],
+       [
+        "Round. The hundreds, tens and ones become 0.",
+        "4,500 rounds to 5,000"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Round 4,500 to the nearest 1000.",
+      "steps": [
+       "Between 4,000 and 5,000",
+       "Halfway is 4,500: exactly halfway",
+       "Halfway rounds up: 5,000"
+      ],
+      "graph": {
+       "nl": {
+        "from": 4000,
+        "to": 5000,
+        "major": 1000,
+        "minor": 100,
+        "labels": false
+       }
+      }
+     },
+     "wedo": {
+      "q": "Round 29,730 to the nearest 1000.",
+      "steps": [
+       "Between 29,000 and 30,000",
+       "Halfway is 29,500",
+       "29,730 is past halfway: 30,000"
+      ],
+      "graph": {
+       "nl": {
+        "from": 29000,
+        "to": 30000,
+        "major": 1000,
+        "minor": 100,
+        "labels": false
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "To round 3,682 to the nearest 100, find the multiples of 100 either side: {3,600} and {3,700}. Halfway is {3,650}. 3,682 is past halfway, so it rounds to {3,700}. The {hundreds} column tells us how many hundreds there are.",
+    "extra": [
+     "3,000",
+     "tens",
+     "4,000"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "Round 2,653 to the nearest 10.",
+     "opts": [
+      "2,650",
+      "2,660",
+      "2,700",
+      "3,000"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ Between 2,650 and 2,660, and 2,653 is below 2,655",
+      "Rounded up, but 3 ones is below halfway",
+      "That's to the nearest 100",
+      "That's to the nearest 1000"
+     ],
+     "notes": "C and D mean the student rounded to the wrong column. Ask: which column are we rounding to?"
+    },
+    {
+     "q": "Which number rounds to 4,000 to the nearest 1000?",
+     "opts": [
+      "3,499",
+      "4,500",
+      "3,512",
+      "4,612"
+     ],
+     "ans": "C",
+     "why": [
+      "Below 3,500, so it rounds to 3,000",
+      "Exactly halfway between 4,000 and 5,000, so it rounds up to 5,000",
+      "✓ Past 3,500, so it rounds up to 4,000",
+      "Past 4,500, so it rounds to 5,000"
+     ],
+     "notes": "B checks the halfway rule. A checks whether students can see 3,499 is just below halfway."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Priya",
+     "task": "Round 6,049 to the nearest 100.",
+     "lines": [
+      "6,049 is between 6,000 and 6,100",
+      "halfway is 6,050",
+      "6,049 ends in 9, so round up",
+      "answer: 6,100"
+     ],
+     "wrong": 2,
+     "why": "Priya looked at the ones digit. To round to the nearest 100, compare with halfway (6,050). 6,049 is just below halfway, so it rounds down.",
+     "fix": [
+      "6,049 is between 6,000 and 6,100",
+      "halfway is 6,050, and 6,049 is less than 6,050",
+      "so it rounds down: 6,000"
+     ],
+     "notes": "Ask: is 6,049 nearer to 6,000 or 6,100? How far is it from each?"
+    },
+    {
+     "who": "Jay",
+     "task": "Round 3,962 to the nearest 100.",
+     "lines": [
+      "3,962 is between 3,900 and 3,1000",
+      "halfway is 3,950",
+      "3,962 is past halfway, so round up",
+      "answer: 3,1000"
+     ],
+     "wrong": 0,
+     "why": "After 3,900 the next hundred is 4,000, not '3,1000': ten hundreds make one thousand.",
+     "fix": [
+      "3,962 is between 3,900 and 4,000",
+      "halfway is 3,950, and 3,962 is past it",
+      "so it rounds up: 4,000"
+     ],
+     "notes": "Count up in hundreds from 3,700 together: 3,800, 3,900, 4,000."
+    }
+   ],
+   "activity": {
+    "title": "Round to the nearest 10, 100 and 1000",
+    "mins": 6,
+    "tiers": {
+     "green": [
+      {
+       "q": "63 is between 60 and 70. Halfway is 65. Round 63 to the nearest 10.",
+       "a": "63 is below 65: 60"
+      },
+      {
+       "q": "450 is between 400 and 500. Halfway is 450. Round 450 to the nearest 100.",
+       "a": "Exactly halfway, so round up: 500"
+      },
+      {
+       "q": "3,720 is between 3,000 and 4,000. Halfway is 3,500. Round 3,720 to the nearest 1000.",
+       "a": "Past 3,500: 4,000"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "Round 846 to the nearest 10.",
+       "a": "Between 840 and 850, past 845: 850"
+      },
+      {
+       "q": "Round 9,962 to the nearest 100.",
+       "a": "Between 9,900 and 10,000, past 9,950: 10,000"
+      },
+      {
+       "q": "Round 49,600 to the nearest 1000.",
+       "a": "Between 49,000 and 50,000, past 49,500: 50,000"
+      }
+     ],
+     "red": [
+      {
+       "q": "Round 4,550 to the nearest 10, to the nearest 100 and to the nearest 1000.",
+       "a": "4,550 (already a multiple of 10); 4,600 (halfway rounds up); 5,000 (past 4,500)"
+      },
+      {
+       "q": "A whole number rounds to 300 to the nearest 100 and to 250 to the nearest 10. What are the smallest and largest it could be?",
+       "a": "To the nearest 10 it is 245 to 254. To round to 300 it must be at least 250. So 250 to 254"
+      },
+      {
+       "q": "A newspaper says '2,000 fans', rounded to the nearest 1000. Could the real number have been 1,400? 2,499? 2,500?",
+       "a": "1,400: no (rounds to 1,000). 2,499: yes. 2,500: no (halfway rounds up to 3,000)"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "nl": {
+      "from": 60,
+      "to": 70,
+      "major": 10,
+      "minor": 1,
+      "half": 65,
+      "marks": [
+       {
+        "v": 63,
+        "label": "63"
+       }
+      ]
+     }
+    }
+   },
+   "problem": {
+    "title": "Is the lift safe?",
+    "context": "A lift sign says 'Maximum load 630 kg'. Five people want to get in. They weigh 128 kg, 134 kg, 119 kg, 141 kg and 126 kg. Ali rounds each weight to the nearest 10 kg to check. Sam rounds each weight to the nearest 100 kg.",
+    "question": "(a) What total does Ali get? What total does Sam get? (b) Can all five go in the lift? Whose check helped, and why?",
+    "think": [
+     "Round each weight to the nearest 10 kg and add. Then do the same to the nearest 100 kg.",
+     "Sam's answer is much smaller. What happened to every weight when Sam rounded it?",
+     "Is either check enough on its own when the total is close to the limit? What should you do then?"
+    ],
+    "graph": {
+     "nl": {
+      "from": 500,
+      "to": 700,
+      "major": 100,
+      "minor": 10,
+      "marks": [
+       {
+        "v": 630,
+        "label": "limit 630 kg",
+        "color": "accent1"
+       }
+      ]
+     }
+    },
+    "answer": [
+     "(a) Ali: 130 + 130 + 120 + 140 + 130 = 650 kg. Sam: every weight rounds to 100 kg, so 5 × 100 = 500 kg.",
+     "(b) No. The exact total is 128 + 134 + 119 + 141 + 126 = 648 kg, which is over 630 kg.",
+     "Sam's check said 'safe' because rounding to the nearest 100 knocked about 30 kg off every weight. Ali's was closer.",
+     "When an estimate is close to a limit, rounding isn't accurate enough: work it out exactly."
+    ]
+   },
+   "hinge": {
+    "q": "Round 7,451 to the nearest 100.",
+    "opts": [
+     "7,400",
+     "7,500",
+     "7,450",
+     "7,000"
+    ],
+    "ans": "B",
+    "fs": 30,
+    "why": [
+     "7,451 is past halfway (7,450), so it rounds up",
+     "✓ Between 7,400 and 7,500, and just past halfway",
+     "That's to the nearest 10",
+     "That's to the nearest 1000"
+    ],
+    "notes": "A is the classic slip of looking only at the hundreds digit. C and D mean the wrong column."
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO1",
+    "Round to the nearest £1: £4.80, £2.15, £9.50, £13.29",
+    "£5, £2, £10, £13"
+   ],
+   [
+    "LO1",
+    "Use number line 1. Round £7.62 and £7.38 to the nearest £1.",
+    "£7.62 → £8 (past £7.50). £7.38 → £7 (below £7.50)"
+   ],
+   [
+    "LO2",
+    "Round to the nearest 10: 47, 82, 135, 365",
+    "50, 80, 140, 370"
+   ],
+   [
+    "LO2",
+    "Round to the nearest 100: 349, 750, 1,284, 2,951",
+    "300, 800, 1,300, 3,000"
+   ],
+   [
+    "LO2",
+    "Round to the nearest 1000: 4,321, 6,500, 12,799",
+    "4,000; 7,000; 13,000"
+   ]
+  ],
+  "silver": [
+   [
+    "LO1",
+    "A shop rounds prices to the nearest £1 for its sign. Round £19.95, £0.62, £99.49 and £104.50.",
+    "£20, £1, £99, £105"
+   ],
+   [
+    "LO2",
+    "Round 8,465 to the nearest 10, the nearest 100 and the nearest 1000.",
+    "8,470; 8,500; 8,000"
+   ],
+   [
+    "LO2",
+    "Round 29,951 to the nearest 10, the nearest 100 and the nearest 1000.",
+    "29,950; 30,000; 30,000"
+   ],
+   [
+    "LO1",
+    "Write three different prices that round to £15 to the nearest £1. One must be less than £15.",
+    "Anything from £14.50 to £15.49, e.g. £14.50, £14.99, £15.30"
+   ],
+   [
+    "LO2",
+    "Which of these round to 7,000 to the nearest 1000? 6,499, 6,500, 7,384, 7,500, 6,951",
+    "6,500, 7,384 and 6,951"
+   ]
+  ],
+  "gold": [
+   [
+    "LO2",
+    "A whole number rounds to 3,500 to the nearest 100 and to 3,460 to the nearest 10. Find every number it could be.",
+    "To the nearest 10 it is 3,455 to 3,464. All of these are at least 3,450, so all round to 3,500: 3,455, 3,456, …, 3,464"
+   ],
+   [
+    "LO1",
+    "Four items cost £3.45, £2.38, £4.62 and £1.50. Round each to the nearest £1 and add. Then add the exact prices and round the total. Are the answers the same? Will they always be?",
+    "Rounded: 3 + 2 + 5 + 2 = £12. Exact: £11.95, which rounds to £12. The same here, but not always: rounding errors can add up"
+   ],
+   [
+    "LO2",
+    "Can a whole number round to 1,000 to the nearest 10 but to 1,100 to the nearest 100? Explain.",
+    "No. To round to 1,000 to the nearest 10 it is between 995 and 1,004, and all of these round to 1,000 to the nearest 100"
+   ],
+   [
+    "LO2",
+    "A town's population is 48,500 to the nearest 100. Sam says 'so it's 49,000 to the nearest 1000'. Is Sam definitely right?",
+    "No. It could be 48,450 to 48,549. From 48,450 to 48,499 it rounds to 48,000; from 48,500 it rounds to 49,000"
+   ],
+   [
+    "LO1",
+    "£x rounds to £8 to the nearest £1. £x + 70p rounds to £9. What could £x be?",
+    "x is £7.50 to £8.49, and x + 0.70 must be £8.50 to £9.49, so x is £7.80 to £8.79. Both: £7.80 to £8.49"
+   ]
+  ]
+ },
+ "exitA": [
+  {
+   "q": "Round £6.47 and £12.50 to the nearest £1.",
+   "a": "£6 (below £6.50) and £13 (halfway rounds up)"
+  },
+  {
+   "q": "Round 5,763 to the nearest 10, the nearest 100 and the nearest 1000.",
+   "a": "5,760; 5,800; 6,000"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "Round £9.38 and £24.50 to the nearest £1.",
+   "a": "£9 (below £9.50) and £25 (halfway rounds up)"
+  },
+  {
+   "q": "Round 3,846 to the nearest 10, the nearest 100 and the nearest 1000.",
+   "a": "3,850; 3,800; 4,000"
+  }
+ ],
+ "plenary": {
+  "q": "A whole number rounds to 600 to the nearest 100. What is the smallest it could be? What is the largest?",
+  "follow": "Next lesson works backwards like this: from a rounded number to the range it came from.",
+  "graph": {
+   "nl": {
+    "from": 500,
+    "to": 700,
+    "major": 100,
+    "minor": 10,
+    "marks": [
+     {
+      "v": 600,
+      "label": "600"
+     }
+    ]
+   }
+  },
+  "notes": "Smallest 550 (halfway rounds up). Largest 649 (650 would round to 700). Ask: what if it doesn't have to be a whole number?"
+ }
+}

@@ -1,0 +1,43 @@
+import asyncio
+from playwright.async_api import async_playwright
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(executable_path="/usr/bin/google-chrome")
+        pg=await b.new_page(viewport={"width":1300,"height":1000}); errs=[]
+        pg.on("pageerror",lambda e:errs.append(str(e)))
+        await pg.route("**/*", lambda r: r.abort() if r.request.url.startswith("http") else r.continue_())
+        await pg.goto("file:///home/claude/web/out_l10.html"); await pg.wait_for_timeout(900)
+        await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(900)
+        print('tabs:', await pg.locator('#student .tabs button').all_inner_texts())
+        await pg.click('#student .tabs button[data-sec="draw"]'); await pg.wait_for_timeout(400)
+        svg = pg.locator('#secs .dg-paper svg'); await svg.scroll_into_view_if_needed(); bb = await svg.bounding_box()
+        S=560; R=6; PAD=0.6; s=S/(2*(R+PAD))
+        P = lambda x,y: (bb['x']+(x+R+PAD)*s*bb['width']/S, bb['y']+(R+PAD-y)*s*bb['height']/S)
+        Q = lambda: pg.evaluate("(()=>{const q=document.querySelector('#secs .dg').parentElement.__dg.Q;return [q.m,q.c,q.text]})()")
+        fb = lambda: pg.locator('#secs [data-fb]').inner_text()
+        on = lambda: pg.locator('#secs .dg-step.on').inner_text()
+        async def rebox():
+            nonlocal bb; bb = await svg.bounding_box()
+        async def tap(x,y): await rebox(); await pg.mouse.click(*P(x,y)); await pg.wait_for_timeout(150)
+        async def drag(x1,y1,x2,y2,n=12):
+            await rebox(); a=P(x1,y1); z=P(x2,y2); await pg.mouse.move(*a); await pg.mouse.down()
+            for k in range(1,n+1): await pg.mouse.move(a[0]+(z[0]-a[0])*k/n, a[1]+(z[1]-a[1])*k/n)
+            await pg.mouse.up(); await pg.wait_for_timeout(150)
+        print('mode buttons:', await pg.locator('#secs [data-md].on').inner_text(), '| check hidden:', await pg.locator('#secs [data-go]').is_hidden())
+        m,c,t = await Q(); print('Q:', t, m, c)
+        print('step 1 on:', (await on())[:40], '| highlighted:', await pg.locator('#secs [data-eq] mark.look').all_inner_texts())
+        await tap(c if c else 2, 0); print(' tap (c,0):', await fb()); await pg.wait_for_timeout(1000)
+        await tap(0, c); print(' tap (0,c):', await fb(), '| now:', (await on())[:45], '| highlighted:', await pg.locator('#secs [data-eq] mark.look').all_inner_texts())
+        await tap(1, c - m); print(' wrong way:', await fb()); await pg.wait_for_timeout(1000)
+        await tap(1, c + m); print(' right point:', await fb(), '| tool:', await pg.locator('#secs [data-t].on').inner_text())
+        await drag(0, c, 1, c+m); print(' short line:', await fb()); await pg.wait_for_timeout(1000)
+        print(' items after short line removed:', await pg.evaluate("document.querySelector('#secs .dg').parentElement.__dg.items().length"))
+        await pg.click('#secs [data-u]'); await pg.wait_for_timeout(100); print(' after undo, step on:', (await on())[:30])
+        await tap(1, c + m)
+        xs=[x/4 for x in range(-24,25) if abs(m*x/4+c)<=5.8]; await drag(xs[0], m*xs[0]+c, xs[-1], m*xs[-1]+c)
+        print(' full line:', await fb(), '| steps done:', await pg.locator('#secs .dg-step.done').count())
+        await pg.screenshot(path='/tmp/bu/assist.png')
+        await pg.click('#secs [data-md="free"]'); await pg.wait_for_timeout(100)
+        print('unassisted: steps hidden', await pg.locator('#secs [data-steps]').is_hidden(), '| check visible', await pg.locator('#secs [data-go]').is_visible())
+        print(errs); await b.close()
+asyncio.run(main())

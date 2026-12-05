@@ -1,0 +1,69 @@
+/*THEME_START*/
+/* ===== Theme A: squared paper (exercise-book grid, red margin, ink outlines, highlighter labels) ===== */
+@font-face { font-family: "Kalam"; font-weight: 400; src: url(FONT_KALAM_400) format("woff2"); font-display: swap; }
+@font-face { font-family: "Kalam"; font-weight: 700; src: url(FONT_KALAM_700) format("woff2"); font-display: swap; }
+@font-face { font-family: "Lexend"; font-weight: 400; src: url(FONT_LEXEND_400) format("woff2"); font-display: swap; }
+@font-face { font-family: "Lexend"; font-weight: 500; src: url(FONT_LEXEND_500) format("woff2"); font-display: swap; }
+@font-face { font-family: "Lexend"; font-weight: 700; src: url(FONT_LEXEND_700) format("woff2"); font-display: swap; }
+@font-face { font-family: "Patrick Hand"; font-weight: 400; src: url(FONT_PATRICK_400) format("woff2"); font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; src: url(FONT_ATK_400) format("woff2"); font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; src: url(FONT_ATK_700) format("woff2"); font-display: swap; }
+:root {
+  --ink: #1F2A44; --ink2: #4A5578; --soft: #FFFFFF; --line: #1F2A44; --page: #FEFEFC;
+  --margin: #E8505B; --hl: #FFE66D; --gridline: #EFF2F7;
+  --display: "Kalam", "Comic Sans MS", cursive; --body: "Lexend", system-ui, sans-serif;
+  --coral: #E8505B;
+}
+.paper { background-color: var(--page); background-image: linear-gradient(var(--gridline) 1px, transparent 1px), linear-gradient(90deg, var(--gridline) 1px, transparent 1px); background-size: 24px 24px; }
+body { background-color: var(--page); background-image: linear-gradient(var(--gridline) 1px, transparent 1px), linear-gradient(90deg, var(--gridline) 1px, transparent 1px); background-size: 24px 24px; font-family: var(--body); font-size: 17px; }
+#teacher { background: #E9E6DC; }
+/* slides: a page of the exercise book */
+.slide { background-color: var(--page); background-image: linear-gradient(var(--gridline) 1px, transparent 1px), linear-gradient(90deg, var(--gridline) 1px, transparent 1px); background-size: 24px 24px; border-radius: 6px; border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding-left: 84px; }
+.slide::before { content: ""; position: absolute; left: 56px; top: 0; bottom: 0; width: 2px; background: var(--margin); }
+.slide.dark { background-color: var(--ink); background-image: linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px); }
+.shead h2, .title-slide h2 { font-family: var(--display); font-weight: 700; letter-spacing: 0; }
+.shead h2 { font-size: 40px; }
+.chip { font-family: var(--display); font-size: 17px; font-weight: 700; letter-spacing: 0; text-transform: none; border-radius: 3px; padding: 3px 12px; transform: rotate(-2deg); box-shadow: 2px 2px 0 var(--ink); }
+.timer { font-family: var(--display); font-size: 26px; background: #fff; color: var(--ink); border: 2px solid var(--ink); padding: 2px 18px; }
+.timer.done { background: var(--margin); color: #fff; }
+/* cards: white paper with ink outline and offset shadow */
+.card, .kw, .opt, .q, .work, .explorer-host, .tier, .htable { background: #fff; border: 2px solid var(--ink); border-radius: 6px; box-shadow: 4px 4px 0 var(--ink); }
+.kw b { font-family: var(--display); font-size: 24px; color: var(--margin); }
+.keyidea { background: var(--hl); color: var(--ink); border: 2px solid var(--ink); border-radius: 6px; box-shadow: 4px 4px 0 var(--ink); }
+.keyidea b { color: var(--ink); }
+.tier h3 { font-family: var(--display); font-size: 21px; color: var(--ink) !important; border-bottom: 2px solid var(--ink); }
+.tier.green h3 { background: #9BE3B0 !important; } .tier.yellow h3 { background: var(--hl) !important; } .tier.red h3 { background: #FF9C9C !important; }
+.howrow .s { background: #fff; border: 2px solid var(--ink); }
+.howrow .e { border: 2px dashed var(--ink); background: #FFFBE6; }
+.opt.right.shown-ans { background: #9BE3B0; color: var(--ink); }
+.ans { background: #9BE3B0; color: var(--ink); border: 2px solid var(--ink); }
+.badge { border: 2px solid var(--ink); font-family: var(--display); font-size: 19px; }
+.wline { color: #1F3A93; }
+.wline.bad { background: #FFE1E3; outline: 2px solid var(--margin); }
+/* buttons */
+button { font-family: var(--body); font-weight: 500; border: 2px solid var(--ink); border-radius: 6px; }
+button:hover { background: #FFFBE6; }
+button.primary { background: var(--margin); border-color: var(--ink); color: #fff; box-shadow: 3px 3px 0 var(--ink); }
+button.primary:hover { background: #D63F4A; }
+.part button.sel, .tabs button[aria-pressed=true] { background: var(--ink); color: #fff; }
+.tierpick button.g { background: #E4F8EA; } .tierpick button.y { background: #FFF8CF; } .tierpick button.r { background: #FFE4E4; }
+.tierpick button.primary { color: var(--ink); background: var(--hl); }
+.topbar .nav button, .modes button { border-radius: 6px; }
+.topbar h1 { font-family: var(--display); font-weight: 700; font-size: 22px; }
+/* student view */
+#student h2 { font-family: var(--display); font-weight: 700; font-size: 34px; }
+.tabs { background: transparent; }
+.q .qn { font-family: var(--display); font-size: 18px; border: 2px solid var(--ink); border-radius: 50%; min-width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; padding: 0 6px; }
+.part input[type=text], textarea, .handin input[type=text], .explorer .ctl input[type=text] { border: 2px solid var(--ink); border-radius: 6px; }
+.q .wrongs { font-family: var(--display); font-size: 22px; color: var(--margin); }
+.q .wrongs span { font-family: var(--body); }
+.model { background: #F2FBF4; border: 2px solid #2E9E5B; border-radius: 6px; }
+.model.hint { background: #FFF6C2; border: 2px dashed #C9A400; }
+.summary { background: var(--ink); border-radius: 6px; box-shadow: 4px 4px 0 var(--margin); }
+.explorer canvas { border: 2px solid var(--ink); border-radius: 6px; box-shadow: none; }
+.tier ol { font-size: 15.5px; gap: 8px; line-height: 1.38; padding-top: 10px; }
+.tier .svgwrap { flex: 1 1 0; min-height: 130px; width: auto !important; margin: 4px 8px 8px !important; display: flex; justify-content: center; align-items: center; }
+.tier .svgwrap svg { height: 100%; width: auto; max-width: 100%; }
+.tier .a { display: none; } .slide.revealed .tier .a { display: block; }
+.tabs { background-color: var(--page); background-image: linear-gradient(var(--gridline) 1px, transparent 1px), linear-gradient(90deg, var(--gridline) 1px, transparent 1px); background-size: 24px 24px; border-bottom: 2px solid var(--ink); top: 54px; padding-top: 14px; }
+/*THEME_END*/

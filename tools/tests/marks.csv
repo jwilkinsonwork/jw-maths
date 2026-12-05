@@ -1,0 +1,265 @@
+Lesson,Level,Example question,Answer boxes,How it's marked,Marks,Why / notes
+U5-L1,easy,£10.92 is between £10 and £11. Halfway is £10.50. Is £10.92 nearer to £10 or to £11?,Nearer to,Not used,,the question gives part of the method away
+U5-L1,easy,Halfway between £10 and £11 is £10.50. Is £10.47 below or past halfway? Round £10.47 to the nearest £1.,£10.47 is · To the nearest £1,Not used,,the question gives part of the method away
+U5-L1,easy,£46.76 is between £46 and £47. Round it to the nearest £1.,To the nearest £1,One answer,1,
+U5-L1,easy,62 is between 60 and 70. Halfway is 65. Round 62 to the nearest 10.,answer,Not used,,the question gives part of the method away
+U5-L1,easy,450 is between 400 and 500. Halfway is 450. Round 450 to the nearest 100.,answer,Not used,,the question gives part of the method away
+U5-L1,easy,"7,970 is between 7,000 and 8,000. Halfway is 7,500. Round 7,970 to the nearest 1000.",answer,Not used,,the question gives part of the method away
+U5-L1,easy,Round 379 to the nearest 10.,answer,One answer,1,
+U5-L1,easy,Round £13.42 to the nearest £1.,£,One answer,1,one rounding step: basic fluency
+U5-L1,easy,Round £63.50 to the nearest £1.,£,One answer,1,one rounding step: basic fluency
+U5-L1,easy,Round £59.61 to the nearest £1.,£,One answer,1,one rounding step: basic fluency
+U5-L1,easy,Round 716 to the nearest 10.,answer,One answer,1,one rounding step: basic fluency
+U5-L1,medium,"Round 9,979 to the nearest 100.",answer,One answer,2,the rounding carries into a new column
+U5-L1,easy,"Round 89,810 to the nearest 1000.",answer,One answer,1,one rounding step: basic fluency
+U5-L1,easy,"Round 11,325 to the nearest 1000.",answer,One answer,1,one rounding step: basic fluency
+U5-L1,hard,"Leo says '£19.05 rounds to £20 to the nearest £1, because it is more than £19.' Round £19.05 correctly.",£19.05 to the nearest £1,Not used,,"the question carries part of the answer or a step (a claim one step from the answer, or the rounded numbers)"
+U5-L1,medium,A price rounds to £20 to the nearest £1. What are the smallest and the largest prices it could be?,Smallest price · Largest price,Each answer,2,one step: hard questions need more than one idea at once
+U5-L1,hard,A café counts 28 customers. Which two tens is 28 between? Round 28 to the nearest 10.,Between · and · 28 to the nearest 10,Not used,,the question gives part of the method away
+U5-L1,medium,"Round 8,750 to the nearest 10, to the nearest 100 and to the nearest 1000.",Nearest 10 · Nearest 100 · Nearest 1000,Each answer,3,one step: hard questions need more than one idea at once
+U5-L1,hard,A whole number rounds to 400 to the nearest 100 and to 350 to the nearest 10. What are the smallest and largest it could be?,Smallest · Largest,Each answer,2,
+U5-L1,hard,"A newspaper says '5,000 fans', rounded to the nearest 1000. Could the real number have been 4,300? 5,499? 5,500?","4,300? · 5,499? · 5,500?",Not used,,yes/no boxes on their own
+U5-L1,medium,"Round 99,866 to the nearest 1000.",answer,One answer,2,carries into a new column
+U5-L1,medium,Noor says every whole number that rounds to 200 to the nearest 100 is less than 250. Is Noor right? Give the largest whole number that rounds to 200 to the nearest 100.,Is it right? (Yes/No) · Largest whole number,Is it right? + justify,2,new question; 17 of 30 have the answer Yes
+U5-L1,medium,Leo says £52.07 rounds to £52 to the nearest £1. Is Leo right? Give the smallest amount that rounds to £52 to the nearest £1.,Is it right? (Yes/No) · Smallest amount (£),Is it right? + justify,2,new question; 12 of 30 have the answer Yes
+U5-L2,easy,"A number rounds to 80 to the nearest 10. The halfway points are 75 and 85. Which of these round to 80: 74, 75, 84, 85?",74? · 75? · 84? · 85?,Not used,,yes/no boxes on their own
+U5-L2,easy,A number rounds to 900 to the nearest 100. Half of 100 is 50. What is the smallest whole number it could be?,Smallest,Not used,,the question gives part of the method away
+U5-L2,easy,A number rounds to 200 to the nearest 100. 250 rounds up to 300. What is the largest whole number it could be?,Largest,Not used,,the question gives part of the method away
+U5-L2,easy,"A length is 40 cm, to the nearest 10 cm. The lower bound is 35 cm. What is the upper bound?",Upper bound (cm),Not used,,the question gives part of the method away
+U5-L2,easy,"A length is 40 cm, to the nearest 10 cm. Does 44.9 cm round to 40 cm? Does 45 cm?",44.9 cm? · 45 cm?,Not used,,yes/no boxes on their own
+U5-L2,easy,"A price is £2, to the nearest £1. The smallest it could be is £1.50. What is the largest?",Largest,Not used,,the question gives part of the method away
+U5-L2,easy,"A whole number rounds to 8,200 to the nearest 100. What is the largest it could be?",answer,One answer,1,
+U5-L2,easy,A whole number rounds to 850 to the nearest 10. What is the smallest it could be?,answer,One answer,1,
+U5-L2,medium,A number rounds to 240 to the nearest 10. Find the smallest and largest whole numbers it could be.,Smallest · Largest,Each answer,2,
+U5-L2,medium,"A number rounds to 8,100 to the nearest 100. Find the smallest and largest whole numbers it could be.",Smallest · Largest,Each answer,2,
+U5-L2,medium,"A number rounds to 7,000 to the nearest 1000. Find the smallest and largest whole numbers it could be.",Smallest · Largest,Each answer,2,
+U5-L2,medium,"A mass is 130 kg, to the nearest 10 kg. Find the lower and upper bounds.",Lower bound (kg) · Upper bound (kg),Each answer,2,
+U5-L2,medium,"A magazine costs £19, to the nearest £1. Find the smallest and largest prices.",Smallest · Largest,Each answer,2,
+U5-L2,medium,"A field is 1,200 metres long, to the nearest 100 metres. Complete: ___ ≤ length < ___",___ ≤ length · length < ___,Each answer,2,
+U5-L2,easy,"A mass is 100 kg, to the nearest 10 kg. What is the upper bound?",answer,One answer,1,one rounding step: basic fluency
+U5-L2,easy,"A mass is 160 kg, to the nearest 10 kg. What is the lower bound?",answer,One answer,1,one rounding step: basic fluency
+U5-L2,easy,"A length is 180 cm, to the nearest 10 cm. What is the lower bound?",answer,One answer,1,one rounding step: basic fluency
+U5-L2,medium,"A whole number rounds to 36,000 to the nearest 1000. What is the smallest it could be?",answer,One answer,1,
+U5-L2,medium,"Something costs £24, to the nearest £1. What is the most it could cost?",answer,One answer,1,
+U5-L2,easy,"A length is 200 cm, to the nearest 10 cm. What is the upper bound?",answer,One answer,1,one rounding step: basic fluency
+U5-L2,medium,"A whole number rounds to 16,000 to the nearest 1000. What is the largest it could be?",answer,One answer,1,
+U5-L2,medium,"Something costs £12, to the nearest £1. What is the least it could cost?",answer,One answer,1,
+U5-L2,medium,"A number rounds to 600. Find the smallest and largest whole numbers if it was rounded (a) to the nearest 10, and (b) to the nearest 100.",(a) Smallest · (a) Largest · (b) Smallest · (b) Largest,Each answer,4,one step: hard questions need more than one idea at once
+U5-L2,hard,Ava says 'A number that rounds to 300 to the nearest 100 could be anything from 250 to 350.' Which end is wrong? What should it be?,Wrong end · It should be,Not used,,"the question carries part of the answer or a step (a claim one step from the answer, or the rounded numbers)"
+U5-L2,hard,A whole number rounds to 650 to the nearest 10 and to 600 to the nearest 100. Find the smallest and largest it could be.,Smallest · Largest,Each answer,2,
+U5-L2,medium,"A ruler is 68 cm long, to the nearest cm. Complete: ___ ≤ length < ___",___ ≤ length · length < ___,Each answer,2,one step: hard questions need more than one idea at once
+U5-L2,hard,"A bike costs £700, to the nearest £100. Mia says the most it could cost is £750. What is the most it could really cost?",The most it could cost,Not used,,"the question carries part of the answer or a step (a claim one step from the answer, or the rounded numbers)"
+U5-L2,hard,"Two parcels each weigh 4 kg, to the nearest kg. What is the smallest their total could be? Could the total be 9 kg?",Smallest total (kg) · Could it be 9 kg?,Not used,,yes/no boxes on their own
+U5-L2,medium,"A length is 17 cm, to the nearest cm. What is the upper bound?",answer,One answer,1,one step: hard questions need more than one idea at once
+U5-L2,medium,"Something costs £300, to the nearest £100. What is the least it could cost?",answer,One answer,1,one step: hard questions need more than one idea at once
+U5-L2,medium,"Something costs £210, to the nearest £10. What is the most it could cost?",answer,One answer,2,the most it could cost is in pence (…99)
+U5-L2,hard,A whole number rounds to 250 to the nearest 10 and to 300 to the nearest 100. What is the largest it could be?,answer,One answer,2,two conditions
+U5-L2,medium,"A length is 89 cm, to the nearest cm. What is the lower bound?",answer,One answer,1,one step: hard questions need more than one idea at once
+U5-L2,medium,"A length is 210 cm, to the nearest 10 cm. Ben says it could really be 215 cm. Is Ben right? Give the lower bound.",Is it right? (Yes/No) · Lower bound (cm),Is it right? + justify,2,new question; 17 of 30 have the answer Yes
+U5-L2,hard,"A fuel tank holds 60 litres of fuel, to the nearest 10 litres. 16 litres are used, to the nearest litre. Zara says at least 40 litres must be left. Is Zara right? Give the least that could be left.",Is it right? (Yes/No) · Least left (litres),Is it right? + justify,2,new question; 15 of 30 have the answer Yes
+U5-L2,medium,"4 boxes each weigh 9 kg, to the nearest kg. What is the lower bound of their total weight?",Lower bound of one box (kg) · Total (kg),Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U5-L2,hard,"A square has sides of 4 cm, to the nearest cm. What is the upper bound of its perimeter?",Upper bound of one side (cm) · Upper bound of the perimeter (cm),Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U5-L2,medium,Write a whole number that rounds to 700 to the nearest 100 and to 740 to the nearest 10.,A whole number,Give an example,2,new question; any number that fits is right
+U5-L2,hard,"An empty trolley weighs 20 kg, to the nearest 5 kg. It holds 3 bags of cement, each weighing 24 kg, to the nearest kg. What is the least the full trolley could weigh?",Lower bound of one bag of cement (kg) · Lower bound of the empty trolley (kg) · Least the full trolley could weigh (kg),Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U5-L2,medium,"210 visitors came on Saturday, to the nearest 10, and 1,100 on Sunday, to the nearest 100. What is the greatest number of visitors there could have been altogether?",Most on Saturday · Most on Sunday · Most altogether,Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U5-L2,hard,"A jug holds 600 ml of juice, to the nearest 50 ml. 180 ml are poured out, to the nearest 10 ml. What is the least that could be left?",Lower bound of what it held (ml) · Upper bound of what was poured out (ml) · Least left (ml),Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U5-L3,easy,"In 5.839, which digit is in the 1st decimal place? Which is in the 2nd decimal place?",1st decimal place · 2nd decimal place,Each answer,2,
+U5-L3,easy,9.41 is between 9.4 and 9.5. Halfway is 9.45. Round 9.41 to 1 decimal place.,To 1 d.p.,Not used,,the question gives part of the method away
+U5-L3,easy,1.582 is between 1.58 and 1.59. Halfway is 1.585. Round 1.582 to 2 decimal places.,To 2 d.p.,Not used,,the question gives part of the method away
+U5-L3,easy,"A number is 3.4, to 1 d.p. Half a step is 0.05. What is the lower bound?",Lower bound,Not used,,the question gives part of the method away
+U5-L3,easy,"A number is 3.6, to 1 d.p. What is the upper bound?",Upper bound,One answer,1,
+U5-L3,easy,"A number is 1.7, to 1 d.p. Does 1.74 round to 1.7? Does 1.75?",1.74? · 1.75?,Not used,,yes/no boxes on their own
+U5-L3,easy,Round 6.93 to 1 decimal place.,answer,One answer,1,
+U5-L3,easy,Round 4.761 to 2 decimal places.,answer,One answer,1,
+U5-L3,easy,Round 7.76 to 1 decimal place.,To 1 d.p.,One answer,1,one rounding step: basic fluency
+U5-L3,easy,Round 0.815 to 2 decimal places.,To 2 d.p.,One answer,1,one rounding step: basic fluency
+U5-L3,medium,Round 4.969 to 1 decimal place.,To 1 d.p. (show 1 decimal place),One answer,2,rounds up into the ones and keeps the zero
+U5-L3,medium,"A length is 19.8 cm, to 1 d.p. Find the lower and upper bounds.",Lower bound (cm) · Upper bound (cm),Each answer,2,
+U5-L3,medium,"A mass is 6.71 kg, to 2 d.p. Find the lower and upper bounds.",Lower bound (kg) · Upper bound (kg),Each answer,2,
+U5-L3,medium,"A time is 14.2 seconds, to 1 d.p. Complete: ___ ≤ time < ___",___ ≤ time · time < ___,Each answer,2,
+U5-L3,easy,Round 2.3398 to 1 decimal place.,answer,One answer,1,one rounding step: basic fluency
+U5-L3,medium,Round 5.996 to 2 decimal places.,answer,One answer,2,carries and keeps zeros
+U5-L3,medium,"A mass is 11.4 kg, to 1 d.p. What is the upper bound?",answer,One answer,1,
+U5-L3,medium,"A mass is 6.6 kg, to 1 d.p. What is the lower bound?",answer,One answer,1,
+U5-L3,medium,"A length is 14.7 cm, to 1 d.p. What is the upper bound?",answer,One answer,1,
+U5-L3,medium,"x = 20.8, to 1 d.p. What is the upper bound?",answer,One answer,1,
+U5-L3,medium,"A time is 19.4 seconds, to 1 d.p. What is the upper bound?",answer,One answer,1,
+U5-L3,medium,"A time is 18.9 seconds, to 1 d.p. What is the lower bound?",answer,One answer,1,
+U5-L3,medium,"A length is 2.5 cm, to 1 d.p. What is the lower bound?",answer,One answer,1,
+U5-L3,medium,"Round 11.4794 to 1 decimal place, and then round 11.4794 to 2 decimal places.",To 1 d.p. · To 2 d.p.,Each answer,2,one step: hard questions need more than one idea at once
+U5-L3,hard,Ava rounds 2.346 to 1 d.p. like this: 2.346 → 2.35 → 2.4. Is Ava right? What is the correct answer?,Is Ava right? · The correct answer,Is it right? + justify,2,
+U5-L3,hard,"A number has 2 decimal places. It rounds to 6.5 to 1 d.p., and its 2nd decimal place is 4. What is the number?",The number,One answer,2,two conditions
+U5-L3,medium,"A rope is 7.0 metres long, to 1 d.p. Complete: ___ ≤ length < ___",___ ≤ length · length < ___,Each answer,2,one step: hard questions need more than one idea at once
+U5-L3,hard,"Mia says 'x = 7.77 to 2 d.p., so x could be 7.775.' Is Mia right? What is the upper bound?",Is Mia right? · Upper bound,Not used,,"the justification (the upper bound) is the number in the question, so it could be copied"
+U5-L3,hard,"A number is 4.5 to 1 d.p., and 4 to the nearest whole number. Complete: ___ ≤ x < ___",___ ≤ x · x < ___,Each answer,2,
+U5-L3,hard,"x is 9.5 to 1 d.p., and 10 to the nearest whole number. What is the upper bound for x?",answer,One answer,2,two conditions
+U5-L3,medium,Round 3.995 to 2 decimal places.,answer,One answer,2,carries and keeps zeros
+U5-L3,medium,"A length is 7.22 cm, to 2 d.p. What is the lower bound?",answer,One answer,1,one step: hard questions need more than one idea at once
+U5-L3,medium,"A mass is 3.41 kg, to 2 d.p. What is the upper bound?",answer,One answer,1,one step: hard questions need more than one idea at once
+U5-L3,medium,"x = 7.24, to 2 d.p. What is the lower bound?",answer,One answer,1,one step: hard questions need more than one idea at once
+U5-L3,medium,"x = 7.46, to 2 d.p. What is the upper bound?",answer,One answer,1,one step: hard questions need more than one idea at once
+U5-L3,medium,"A length is 7.56 cm, to 2 d.p. What is the upper bound?",answer,One answer,1,one step: hard questions need more than one idea at once
+U5-L3,hard,"x = 17.1, to 1 d.p. Ben says x could be 17.04. Is Ben right? Give the upper bound for x.",Is it right? (Yes/No) · Upper bound,Is it right? + justify,2,new question; 16 of 30 have the answer Yes
+U5-L3,hard,"A coin has a mass of 4.7 g, to 1 decimal place. What is the lower bound for the total mass of 7 coins?",Lower bound of one coin (g) · Total (g),Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U5-L3,medium,Write a number with 2 decimal places that rounds to 5.2 to 1 decimal place but is less than 5.2.,A number,Give an example,2,new question; any number that fits is right
+U5-L4,easy,Round 715 and 362 to the nearest 100. Then estimate 715 + 362.,715 rounds to · 362 rounds to · Estimate,Final answer only,2,
+U5-L4,easy,96 rounds to 100 and 11 rounds to 10. Estimate 96 × 11.,Estimate,Not used,,the question gives part of the method away
+U5-L4,easy,Round 2.6 and 9.2 to the nearest whole number. Then estimate 2.6 × 9.2.,2.6 rounds to · 9.2 rounds to · Estimate,Final answer only,2,
+U5-L4,easy,579 rounds to 600 and 22 rounds to 20. Estimate 579 ÷ 22.,Estimate,Not used,,the question gives part of the method away
+U5-L4,easy,"36 × 27 ≈ 1,200. A calculator gives 36 × 27 = 972. Is 1,200 an overestimate or an underestimate?","1,200 is an",Not used,,a two- or three-option choice that can be guessed
+U5-L4,easy,"78 × 78 ≈ 80 × 80 = 6,400. Both numbers were rounded up. Is 6,400 an overestimate or an underestimate?","6,400 is an",Not used,,the question gives part of the method away
+U5-L4,easy,Estimate 13 × 33.,answer,One answer,2,
+U5-L4,easy,Estimate 815 − 123.,answer,One answer,2,
+U5-L4,easy,Estimate 874 + 583.,answer,One answer,2,
+U5-L4,medium,"Estimate 5,326 − 3,587.",Estimate,One answer,2,
+U5-L4,medium,Estimate 82 × 34.,Estimate,Not used,,replaced by a version that can be stepped or plain
+U5-L4,medium,Estimate 3.4 × 9.6.,Estimate,One answer,2,
+U5-L4,medium,Estimate 601 ÷ 61.,Estimate,One answer,2,
+U5-L4,medium,Estimate 67 × 53. Then use a calculator. Is your estimate an overestimate or an underestimate?,Estimate · Exact (calculator) · Your estimate is an,Not used,,needs a calculator answer and a decision we can't justify without one
+U5-L4,medium,Estimate 7.2 × 3.3. Then use a calculator for the exact answer.,Estimate · Exact (calculator),Each answer,2, (calculator tests only)
+U5-L4,medium,Estimate 878 × 44.,answer,Not used,,replaced by a version that can be stepped or plain
+U5-L4,medium,"Estimate 8,058 ÷ 37.",answer,One answer,2,
+U5-L4,hard,Estimate 589 × 48.,Estimate,Not used,,replaced by a version that can be stepped or plain
+U5-L4,hard,Ava estimates 0.46 × 52 ≈ 0 × 50 = 0. What should the estimate be?,Estimate,Not used,,"the question carries part of the answer or a step (a claim one step from the answer, or the rounded numbers)"
+U5-L4,hard,A café sells 66 coffees at £3.10 each. Estimate how much money it takes.,Estimate (£),Not used,,replaced by a version that can be stepped or plain
+U5-L4,hard,Estimate 7.14 × 60.7 ÷ 1.96.,Estimate,Not used,,replaced by a version that can be stepped or plain
+U5-L4,hard,Mia's calculator says 7.8 × 48 = 37.44. Is that sensible? What is the right answer?,Is 37.44 sensible? · The right answer,Not used,,the right answer needs a calculator (replaced by an 'Is it sensible?' question with an estimate)
+U5-L4,hard,"To estimate 38 × 29, Ben uses 40 × 30 and Mia uses 40 × 25. Use a calculator for the exact answer. Whose estimate is closer?",Exact (calculator) · Closer estimate,Not used,,a two- or three-option choice that can be guessed
+U5-L4,medium,Estimate 794 ÷ 21.,answer,One answer,2,one step: hard questions need more than one idea at once
+U5-L4,hard,"Estimate 7,194 × 41.",answer,Not used,,replaced by a version that can be stepped or plain
+U5-L4,hard,Estimate 8.08 × 76.7 ÷ 5.01.,answer,Not used,,replaced by a version that can be stepped or plain
+U5-L4,medium,Leo rounds both numbers to 1 significant figure to estimate 87 × 77. Leo says the estimate is an underestimate. Is Leo right? Give Leo's estimate.,Is it right? (Yes/No) · Estimate,Is it right? + justify,2,new question; 17 of 30 have the answer Yes
+U5-L4,hard,"Tom's calculator says 7.3 × 46 = 3,358. Is that sensible? Estimate 7.3 × 46.",Is it right? (Yes/No) · Estimate,Is it right? + justify,2,new question; 15 of 30 have the answer Yes
+U5-L4,medium,Estimate 43 × 63.,43 to 1 s.f. · 63 to 1 s.f. · Estimate,Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U5-L4,medium,A café sells 48 drinks at £5.10 each. Estimate how much money it takes.,48 to 1 s.f. · £5.10 to 1 s.f. (£) · Estimate (£),Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U5-L4,hard,Estimate 88 × 36 ÷ 2.1.,88 to 1 s.f. · 36 to 1 s.f. · 2.1 to 1 s.f. · Estimate,Stepped or plain,4,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U5-L5,easy,"In 39,437 the first digit isn't zero. What is the first significant figure?",1st s.f.,Not used,,the question gives part of the method away
+U5-L5,easy,0.00111: skip the zeros at the start. What is the first significant figure?,1st s.f.,Not used,,the question gives part of the method away
+U5-L5,easy,The first significant figure of 0.918 is 9. Which column is it in?,Column,Not used,,the question gives part of the method away
+U5-L5,easy,"The 1st significant figure of 34,563 is 3. What is the 2nd? What is the 3rd?",2nd s.f. · 3rd s.f.,Not used,,the question gives part of the method away
+U5-L5,easy,The 1st significant figure of 0.0627 is 6. What are the 2nd and 3rd?,2nd s.f. · 3rd s.f.,Not used,,the question gives part of the method away
+U5-L5,easy,In 1.08 the 1st significant figure is 1. Zeros after it count. What is the 2nd significant figure?,2nd s.f.,Not used,,the question gives part of the method away
+U5-L5,easy,What is the 1st significant figure of 0.08282?,answer,One answer,1,
+U5-L5,medium,"What is the first significant figure of 86,709, and which column is it in?",1st s.f. · Column,All boxes right,2,"the column is a three-option choice, so it only counts with the figure"
+U5-L5,medium,"What is the first significant figure of 0.000034, and which column is it in?",1st s.f. · Column,All boxes right,2,"the column is a three-option choice, so it only counts with the figure"
+U5-L5,medium,What is the value of the first significant figure of 0.095?,Value,One answer,1,
+U5-L5,medium,"Find the 2nd and 3rd significant figures of 68,181.",2nd s.f. · 3rd s.f.,Each answer,2,
+U5-L5,medium,Find the 2nd and 3rd significant figures of 0.000753.,2nd s.f. · 3rd s.f.,Each answer,2,
+U5-L5,medium,Find the 2nd and 3rd significant figures of 0.02033.,2nd s.f. · 3rd s.f.,Each answer,2,
+U5-L5,easy,"What is the 3rd significant figure of 12,384?",answer,One answer,1,one rounding step: basic fluency
+U5-L5,easy,"What is the 2nd significant figure of 922,326?",answer,One answer,1,one rounding step: basic fluency
+U5-L5,medium,"Which of these has its first significant figure in the hundredths column: 0.93, 5.7, 0.083, 0.0023?",Hundredths,One answer,1,one step: hard questions need more than one idea at once
+U5-L5,hard,"Ava says 'The first significant figure of 0.439 is 4, so its value is 4.' What is its value really?",Its value,Not used,,"the question carries part of the answer or a step (a claim one step from the answer, or the rounded numbers)"
+U5-L5,hard,How many zeros are at the start of 0.0504 (count the one before the decimal point too)? Is the 0 between the last two digits a placeholder too?,Zeros at the start · Is the middle 0 a placeholder?,Not used,,yes/no boxes on their own
+U5-L5,medium,How many significant figures does 0.00602 have?,Significant figures,One answer,1,one step: hard questions need more than one idea at once
+U5-L5,hard,What is the value of the 3rd significant figure of 0.07748?,Value,Not used,,replaced by a version that can be stepped or plain
+U5-L5,hard,"To round 0.002958 to 2 significant figures, you look at the 3rd significant figure. What is it?",3rd s.f.,Not used,,"the question carries part of the answer or a step (a claim one step from the answer, or the rounded numbers)"
+U5-L5,medium,What is the value of the 3rd significant figure of 9.34?,answer,One answer,1,one step: hard questions need more than one idea at once
+U5-L5,medium,What is the value of the 1st significant figure of 5.980?,answer,One answer,1,one step: hard questions need more than one idea at once
+U5-L5,medium,How many significant figures does 0.0085 have?,answer,One answer,1,one step: hard questions need more than one idea at once
+U5-L5,medium,What is the value of the 2nd significant figure of 0.09497?,answer,One answer,1,one step: hard questions need more than one idea at once
+U5-L5,hard,Ava says the first significant figure of 0.000295 is in the ten thousandths column. Is Ava right? Give the value of the first significant figure.,Is it right? (Yes/No) · Value,Is it right? + justify,2,new question; 13 of 30 have the answer Yes
+U5-L5,hard,What is the value of the 3rd significant figure of 0.05596?,The 3rd significant figure · Its value,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U5-L5,medium,"Write a number whose first significant figure is 1, in the ten thousandths column.",A number,Give an example,2,new question; any number that fits is right
+U5-L6,easy,"8,391 is between 8,000 and 9,000. The next digit after the 8 is 3. Round 8,391 to 1 significant figure.","8,391 to 1 s.f.",Not used,,the question gives part of the method away
+U5-L6,easy,"In 0.0051 the 1st significant figure is 5, in the thousandths. Is the next digit 5 or more? Round 0.0051 to 1 significant figure.",0.0051 to 1 s.f.,Not used,,the question gives part of the method away
+U5-L6,easy,"Round 1,977 to 2 significant figures. Hint: 19 hundreds rounds up to 20 hundreds.","1,977 to 2 s.f.",Not used,,the question gives part of the method away
+U5-L6,easy,"A number is 400 to 1 significant figure, so it was rounded to the nearest 100. Half of 100 is 50. What are the lower and upper bounds?",Lower bound · Upper bound,Not used,,the question gives part of the method away
+U5-L6,easy,"A length is 0.4 metres to 1 significant figure. The 4 is in the tenths, so the step is 0.1. What is half a step? What is the lower bound?",Half a step · Lower bound (m),Not used,,the question gives part of the method away
+U5-L6,easy,"A number is 2,000 to 1 significant figure. Its upper bound is 2,500. Does 2,500 round to 2,000?","Does 2,500 round to 2,000?",Not used,,yes/no boxes on their own
+U5-L6,easy,Round 4.34 to 1 significant figure.,answer,One answer,1,
+U5-L6,easy,"Round 38,590 to 1 significant figure.",To 1 s.f.,One answer,1,one rounding step: basic fluency
+U5-L6,easy,Round 0.008124 to 1 significant figure.,To 1 s.f.,One answer,1,one rounding step: basic fluency
+U5-L6,medium,Round 2.4958 to 3 significant figures.,To 3 s.f.,One answer,2,carries and keeps the zero
+U5-L6,medium,"A number is 60,000 to 1 significant figure. Find the lower and upper bounds.",Lower bound · Upper bound,Each answer,2,
+U5-L6,medium,A width is 0.06 metres to 1 significant figure. Complete: ___ ≤ width < ___,___ ≤ width · width < ___,Each answer,2,
+U5-L6,medium,"A crowd has 7,600 people, to 2 significant figures. Find the smallest and largest number of people it could have.",Smallest · Largest,Each answer,2,
+U5-L6,medium,Round 6.053 to 3 significant figures.,answer,One answer,1,
+U5-L6,easy,Round 0.000694 to 1 significant figure.,answer,One answer,1,one rounding step: basic fluency
+U5-L6,hard,"Isla rounds 0.5027 to 2 significant figures and writes 0.5. What should Isla write, and why?",0.5027 to 2 s.f.,Not used,,"the question carries part of the answer or a step (a claim one step from the answer, or the rounded numbers)"
+U5-L6,hard,"Round 999 to 1 significant figure, then to 2 significant figures. What do you notice?",999 to 1 s.f. · 999 to 2 s.f.,Each answer,2,
+U5-L6,hard,"Which of these round to 0.07 to 1 significant figure: 0.0649, 0.0651, 0.0749, 0.075?",0.0649? · 0.0651? · 0.0749? · 0.075?,Not used,,yes/no boxes on their own
+U5-L6,hard,A length is 7.60 cm to 3 significant figures. Find the lower and upper bounds.,Lower bound (cm) · Upper bound (cm),Each answer,2,
+U5-L6,hard,Mia says '700 to 1 s.f. and 700 to 2 s.f. have the same bounds.' Is Mia right? Find the bounds for 2 s.f.,Is Mia right? · 2 s.f. lower bound · 2 s.f. upper bound,Is it right? + justify,3,
+U5-L6,hard,A number is 100 to 1 significant figure. What is its lower bound? Test 96 and 94 before you answer.,Lower bound,Not used,,the question gives part of the method away
+U5-L6,medium,Round 795 to 2 significant figures.,answer,One answer,1,one step: hard questions need more than one idea at once
+U5-L6,medium,"A number is 5,000 to 1 significant figure. What is its upper bound?",answer,One answer,1,one step: hard questions need more than one idea at once
+U5-L6,hard,"A crowd is 4,500 people, to 2 significant figures. What is the smallest number of people it could be?",answer,Not used,,replaced by a version that can be stepped or plain
+U5-L6,hard,"A crowd is 8,500 people, to 2 significant figures. What is the largest number of people it could be?",answer,Not used,,replaced by a version that can be stepped or plain
+U5-L6,medium,A number is 300 to 1 significant figure. What is its lower bound?,answer,One answer,1,one step: hard questions need more than one idea at once
+U5-L6,hard,A number is 900 to 1 significant figure. Ben says the number could have been 871. Is Ben right? Give the upper bound.,Is it right? (Yes/No) · Upper bound,Is it right? + justify,2,new question; 17 of 30 have the answer Yes
+U5-L6,hard,"A crowd is 54,000 people, to 2 significant figures. What is the smallest number of people it could have been?",It was rounded to the nearest · Smallest number,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U5-L6,hard,"A square has sides of 70 cm, to 1 significant figure. What is the lower bound of its area?",Lower bound of one side (cm) · Lower bound of the area (cm²),Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U5-L6,hard,Write a number that rounds to 600 to 1 significant figure but does not round to 600 to 2 significant figures.,A number,Give an example,2,new question; any number that fits is right
+U5-L6,medium,"A town has a population of 21,000, to 2 significant figures. What are the smallest and largest populations it could have?",Smallest population · Largest population,Each answer,2,new question; one mark per box
+U5-L7,easy,'To the nearest 10' means round to the tens column. Round 83.92 to the nearest 10.,Nearest 10,Not used,,the question gives part of the method away
+U5-L7,easy,'1 decimal place' means round to the tenths column. Round 96.121 to 1 decimal place.,1 d.p.,Not used,,the question gives part of the method away
+U5-L7,easy,"In 16.97 the 2nd significant figure, 6, is in the ones column. Round 16.97 to 2 significant figures.",2 s.f.,Not used,,the question gives part of the method away
+U5-L7,easy,Round 44.5 and 5.9 to 1 significant figure. Then estimate 44.5 × 5.9.,44.5 rounds to · 5.9 rounds to · Estimate,Final answer only,2,
+U5-L7,easy,46 rounds to 50 and 0.37 rounds to 0.4. Estimate 46 × 0.37.,Estimate,Not used,,the question gives part of the method away
+U5-L7,easy,Your estimate is 20. The calculator says 192. Is the calculator answer sensible?,Is 192 sensible?,Not used,,yes/no boxes on their own
+U5-L7,easy,Round 1.211 to 1 significant figure.,answer,One answer,1,
+U5-L7,easy,Round 0.0877 to 1 decimal place.,answer,One answer,1,
+U5-L7,easy,Round 0.0555 to 2 decimal places.,answer,One answer,1,
+U5-L7,easy,Round 4.027 to 2 significant figures.,answer,One answer,1,
+U5-L7,easy,Round 683.95 to the nearest 10.,answer,One answer,1,
+U5-L7,medium,"Round 385.66 (a) to the nearest 100, (b) to 2 decimal places.",(a) Nearest 100 · (b) 2 d.p.,Each answer,2,
+U5-L7,medium,"Round 0.08124 (a) to 1 decimal place, (b) to 3 significant figures.",(a) 1 d.p. · (b) 3 s.f.,Each answer,2,
+U5-L7,medium,A calculator shows 13.09090909 for a time in seconds. Give it to 3 significant figures.,3 s.f.,One answer,1,
+U5-L7,medium,Estimate 6.03 × 83.1 ÷ 1.9.,Estimate,Not used,,replaced by a version that can be stepped or plain
+U5-L7,medium,Estimate 0.632 × 587.,Estimate,One answer,2,
+U5-L7,medium,"Estimate (46.1 + 19.2) ÷ 1.9. Then use a calculator, and give the answer to 2 decimal places.",Estimate · Calculator (2 d.p.),Each answer,2, (calculator tests only)
+U5-L7,medium,Estimate 58 × 6.9.,answer,One answer,2,
+U5-L7,medium,Estimate 577 ÷ 16.,answer,One answer,2,
+U5-L7,hard,"Rounding 54,617 to 2 significant figures gives the same answer as rounding it to the nearest what?",The same as the,Not used,,a two- or three-option choice that can be guessed
+U5-L7,hard,"Which of these rounds to 2.5 to 1 decimal place and to 3 to 1 significant figure: 2.52, 2.56, 2.449, 2.46?",The number,One answer,2,"two conditions, four options"
+U5-L7,medium,A calculator says 76.4 × 5.2 = 397.28. Round each number to 1 significant figure and multiply. Is the calculator answer sensible?,Estimate · Is 397.28 sensible?,Is it right? + justify,2,"the calculator answer is close to the estimate, so it is one step"
+U5-L7,hard,"Sam's calculator says 7.14 × 61 ÷ 0.16 = 272.21. Estimate to show it is wrong. What is the right answer, to 1 decimal place?",Estimate · Right answer (1 d.p.),Each answer,2, (calculator tests only)
+U5-L7,hard,"Estimate 0.03404 × 0.743 two ways: (a) round both to 1 significant figure, (b) round both to 1 decimal place. Which way is useful?",(a) 1 s.f. estimate · (b) 1 d.p. estimate · The useful way,Is it right? + justify,3,
+U5-L7,hard,A rectangle is 13.7 cm by 3.9 cm. Ava's calculator says the area is 534.3 cm². Estimate the area. Is Ava right?,Estimate (cm²) · Is Ava right?,Is it right? + justify,2,
+U5-L7,hard,Estimate 0.0423 × 0.61.,answer,One answer,2,
+U5-L7,hard,Estimate 3.69 × 17.6 ÷ 4.99.,answer,Not used,,replaced by a version that can be stepped or plain
+U5-L7,hard,Amir's calculator says 3.5 × 62 ÷ 1.5 = 144.67. Is that sensible? Round each number to 1 significant figure and estimate.,Is it right? (Yes/No) · Estimate,Is it right? + justify,2,new question; 12 of 30 have the answer Yes
+U5-L7,medium,Estimate 9.42 × 71.9 ÷ 1.8.,9.42 to 1 s.f. · 71.9 to 1 s.f. · 1.8 to 1 s.f. · Estimate,Stepped or plain,4,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U5-L7,hard,Write a number with 2 decimal places that rounds to 3.5 to 1 decimal place and to 4 to 1 significant figure.,A number,Give an example,2,new question; any number that fits is right
+U5-L8,easy,A rug is 8.4 metres by 2.2 metres. 8.4 rounds to 8 and 2.2 rounds to 2. Estimate the area of the rug.,Estimate (square metres),Not used,,the question gives part of the method away
+U5-L8,easy,"A triangle has a base of 9.4 metres and a height of 5.8 metres. Round both, multiply, then halve. Estimate its area.",Estimate (square metres),Not used,,the question gives part of the method away
+U5-L8,easy,"An L-shape is made of a 3.2 by 3.4 rectangle and a 2.9 by 1.3 rectangle (metres). Estimate each area, then add.",3.2 by 3.4 ≈ · 2.9 by 1.3 ≈ · Total ≈,Not used,,the question gives part of the method away
+U5-L8,easy,A job needs 2.4 packs of tiles. You can only buy whole ones. How many must you buy?,How many?,One answer,1,
+U5-L8,easy,"A room is 5 metres by 6 metres, each to the nearest metre. The upper bounds are 5.5 metres and 6.5 metres. What is the largest the area could be?",Largest area (square metres),Not used,,the question gives part of the method away
+U5-L8,easy,A calculator gives a cost of £25.8087. Write it to the nearest penny.,£,One answer,1,
+U5-L8,easy,Estimate the area of a rectangle 47.2 metres by 6.7 metres.,answer,One answer,2,
+U5-L8,medium,A field is 31.1 metres by 69.4 metres. Estimate its area.,Estimate (square metres),Not used,,replaced by a version that can be stepped or plain
+U5-L8,medium,The triangular end of a roof has a base of 7.9 metres and a height of 3.2 metres. Estimate its area.,Estimate (square metres),Not used,,replaced by a version that can be stepped or plain
+U5-L8,medium,An L-shaped floor is made of a 9.2 by 3.4 rectangle and a 1.1 by 2.9 rectangle (metres). Estimate the floor area.,Estimate (square metres),Not used,,replaced by a version that can be stepped or plain
+U5-L8,medium,A wall is 5.7 metres by 3.3 metres. One tin of paint covers 4 square metres. How many tins must you buy?,Tins,Not used,,replaced by a version that can be stepped or plain
+U5-L8,medium,"A yard is 8 metres by 5 metres, each to the nearest metre. Is gravel for 48 square metres definitely enough?",Definitely enough?,Not used,,yes/no boxes on their own
+U5-L8,medium,"Fencing costs £10.25 per metre. A garden needs 17.8 metres of fencing. Estimate the cost, then find the exact cost.",Estimate (£) · Exact cost (£),Each answer,2, (calculator tests only)
+U5-L8,medium,Estimate the area of a triangle with base 13 metres and height 10.6 metres.,answer,Not used,,replaced by a version that can be stepped or plain
+U5-L8,medium,Estimate the area of an L-shape made of a 10.3 by 2.1 rectangle and a 2.5 by 3.7 rectangle (metres).,answer,Not used,,replaced by a version that can be stepped or plain
+U5-L8,hard,A field is 54.4 metres by 84 metres. Estimate its area. Is your estimate too big or too small?,Estimate (square metres) · The estimate is,Is it right? + justify,2,
+U5-L8,hard,Ava estimates the area of a tile 0.39 metres by 0.64 metres as 0 × 1 = 0. What should the estimate be?,Estimate (square metres),Not used,,"the question carries part of the answer or a step (a claim one step from the answer, or the rounded numbers)"
+U5-L8,hard,A wall is 5.2 metres by 2.8 metres. One tin of paint covers 5 square metres. Use an estimate to say how many tins are needed. Is your estimate definitely enough?,Estimate (tins) · Definitely enough?,Is it right? + justify,2,
+U5-L8,hard,A floor is 5.05 metres by 2.4 metres. Tiles come in packs that cover 2.5 square metres. You need 10% extra for cutting. How many packs must you buy?,Packs,One answer,3,"area, 10% extra, divide, round up (needs 5.05 × 2.4 worked out exactly) (calculator tests only)"
+U5-L8,hard,"A rectangle is 13 metres by 8 metres, each to the nearest metre. Find the smallest and largest its area could be.",Smallest (square metres) · Largest (square metres),Not used,,replaced by a version that can be stepped or plain
+U5-L8,hard,A wall is 6.4 metres by 2.7 metres. A 2.5 litre tin covers 30 square metres and costs £24.99. A 1 litre tin covers 12 square metres and costs £11.49. What is the cheapest way to buy enough paint?,Cheapest,Not used,,a two- or three-option choice that can be guessed
+U5-L8,hard,"A room is 7 metres by 9 metres, each to the nearest metre. What is the largest its area could be?",answer,Not used,,replaced by a version that can be stepped or plain
+U5-L8,hard,A wall is 6.7 metres by 2.8 metres. One of the packs of tiles covers 4 square metres. How many packs of tiles must you buy?,answer,One answer,3,"area, divide, round up (needs e.g. 6.7 × 2.8 worked out exactly) (calculator tests only)"
+U5-L8,hard,A wall is 6.7 metres by 2.7 metres. One of the tins of paint covers 5 square metres. How many tins of paint must you buy?,answer,Not used,,replaced by a version that can be stepped or plain
+U5-L8,medium,A floor is 7 metres by 1.5 metres. One pack of tiles covers 4 square metres. Tom says 2 packs will be enough. Is Tom right? Work out the area of the floor.,Is it right? (Yes/No) · Area (square metres),Is it right? + justify,2,new question; 17 of 30 have the answer Yes
+U5-L8,hard,"A lift can carry 600 kg, to the nearest 100 kg. One box weighs 40 kg, to the nearest 10 kg. Sam says it could carry more than 16 boxes. Is Sam right? Give the maximum number of boxes it could carry.",Is it right? (Yes/No) · Maximum number of boxes,Is it right? + justify,2,new question; 18 of 30 have the answer Yes
+U5-L8,medium,A garden is a rectangle 81.9 m by 5.7 m. Estimate its area.,81.9 m to 1 s.f. · 5.7 m to 1 s.f. · Estimate (m²),Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U5-L8,medium,A sail is a triangle with a base of 8.3 m and a height of 8.3 m. Estimate its area.,8.3 m to 1 s.f. · 8.3 m to 1 s.f. · Estimate (m²),Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U5-L8,hard,An L-shaped patio is made of a 9.1 m by 8.7 m rectangle and a 5.4 m by 5.7 m rectangle. Estimate its area.,Area of the first rectangle ≈ (m²) · Area of the second rectangle ≈ (m²) · Estimate of the total (m²),Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U5-L8,hard,A wall is 8 m by 2.4 m. One tin of paint covers 6 square metres. How many tins must you buy?,Area of the wall (m²) · Tins,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U5-L8,hard,"A hall floor is 7 m long, to the nearest metre, and exactly 2 m wide. What is the smallest its area could be?",Lower bound of the length (m) · Smallest area (m²),Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U5-L8,medium,"A sports hall floor is a rectangle 45 m long, to the nearest metre, and 50 m wide, to the nearest 10 m. What is the lower bound of its perimeter?",Lower bound of the length (m) · Lower bound of the width (m) · Lower bound of the perimeter (m),Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U5-L8,hard,"A strip of card is 30 cm long, to the nearest 10 cm, and 3 cm wide, to the nearest cm. What is the smallest its area could be?",Lower bound of the length (cm) · Lower bound of the width (cm) · Smallest area (cm²),Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U5-L8,medium,"An orchard has 50 rows of trees, to the nearest 10, with 40 trees in each row, to the nearest 10. What is the greatest number of trees there could be?",Most rows · Most trees in each row · Greatest number of trees,Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U5-L8,hard,"A water tank holds 550 litres, to the nearest 50 litres. One bucket holds 40 litres, to the nearest 10 litres. What is the maximum number of buckets it could fill?",Upper bound of the tank (litres) · Lower bound of one bucket (litres) · Maximum number of buckets,Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+Cross-topic,hard,"A point lies on the line y = 9x. Its x-coordinate is 5.5, to 1 decimal place. What is the lower bound of its y-coordinate?",Lower bound of x · Lower bound of y,Stepped or plain,2,new cross-topic question; appears once the lessons U5-L3 are released
+Cross-topic,hard,A line has the equation y = 3.6x + 2.9. Estimate the value of y when x = 63.6.,3.6 to 1 s.f. · 63.6 to 1 s.f. · 2.9 to 1 s.f. · Estimate of y,Stepped or plain,4,new cross-topic question; appears once the lessons U5-L4 are released
+Cross-topic,hard,"A straight line passes through (1.3, 2.8) and (5.1, 7.4). Round each coordinate to the nearest whole number to estimate the gradient of the line.",Rise (change in y) ≈ · Run (change in x) ≈ · Estimate of the gradient,Stepped or plain,3,new cross-topic question; appears once the lessons U5-L4 are released
+Cross-topic,hard,"A rectangular patio is 6 m long, to the nearest metre, and exactly 3 m wide. Paving slabs cost £10 per square metre. What is the most the slabs could cost?",Upper bound of the length (m) · Largest area (m²) · Most it could cost (£),Stepped or plain,3,"new cross-topic question; appears once the lessons U5-L2, U5-L8 are released"
+Cross-topic,hard,A rectangular lawn is 27.5 m by 5.6 m. Turf costs £5.27 per square metre. Estimate the cost of turfing the lawn.,Estimate of the area (m²) · £5.27 to 1 s.f. (£) · Estimate of the cost (£),Stepped or plain,3,"new cross-topic question; appears once the lessons U5-L4, U5-L8 are released"
+Cross-topic,hard,"A triangle has a base of 20 cm, to the nearest cm, and a height of exactly 6 cm. What is the lower bound of its area?",Lower bound of the base (cm) · Lower bound of the area (cm²),Stepped or plain,2,"new cross-topic question; appears once the lessons U5-L2, U5-L8 are released"

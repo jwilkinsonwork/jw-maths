@@ -1,0 +1,947 @@
+/**
+ * JW Maths · live class and hand-in
+ * Students' lessons send their progress here every few seconds; your Live class view reads it.
+ * Hand-ins are saved as PDFs in your Drive, in "JW Maths hand-ins / <lesson> / <class>", with a log sheet.
+ *
+ * Setup: Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone. Copy the web app URL.
+ */
+const TEACHER_KEY_HERE = "CHANGE-THIS-WORD";   // your key. Type it here once: the script remembers it, so later versions can be pasted in without retyping it.
+const FOLDER_NAME = "JW Maths hand-ins";
+const SCRIPT_VERSION = "4 Dec 2026 (unit tests 2: steps and groups)";
+// where the lessons themselves come from: built once, then every lesson page fetches the current copy through this script
+const TEACHER_KEY = teacherKey();
+function teacherKey() { // a key typed on line 8 is saved; when line 8 still says CHANGE-THIS-WORD, the saved key is used
+  const pr = PropertiesService.getScriptProperties(), saved = pr.getProperty("TEACHER_KEY"), typed = String(TEACHER_KEY_HERE || "").trim();
+  if (typed && typed !== "CHANGE-THIS-WORD") { if (saved !== typed) pr.setProperty("TEACHER_KEY", typed); return typed; }
+  return saved || "CHANGE-THIS-WORD";
+}
+
+function doPost(e) {
+  let d;
+  try { d = JSON.parse(e.postData.contents); } catch (err) { return out({ ok: false, error: "bad request" }); }
+  if (d.t === "beat" || d.t === "bye") return out(beat(d));
+  if (d.t === "handin") return out(handin(d));
+  if (d.t === "np") return out(notepad(d));
+  if (d.t === "fb") return out(feedback(d));
+  if (d.t === "marked") return out(marked(d));
+  if (d.t === "classes") return out(saveClasses(d));
+  if (d.t === "setcode") return out(setCode(d));
+  if (d.t === "rename") return out(renameStudent(d));
+  if (d.t === "mon") return out(monitor(d));
+  if (d.t === "save") return out(saveWork(d));
+  if (d.t === "draft") { if (!canRead(d)) return out({ ok: false, error: "code" }); saveChapter(d, cleanCls(d.cls), cleanName(d.name), true); return out({ ok: true }); }
+  if (d.t === "mv") return out(screen(d));
+  if (d.t === "reveal") return out(reveal(d));
+  if (d.t === "gb") return out(boardCtl(d));
+  if (d.t === "gbw") return out(boardLayer(d));
+  if (d.t === "links") return out(saveLinks(d));
+  if (d.t === "err") return out(logError(d)); // a lesson or the home page hit a problem
+  if (d.t === "errclear") return out(clearErrors(d));
+  if (d.t === "loadclean") return out(loadClean(d));
+  if (d.t === "loadsetup") return out(loadSetup(d));
+  if (d.t === "hosting") { if (!isOwner(d)) return out({ ok: false, error: "key" }); PropertiesService.getScriptProperties().deleteProperty("HOSTED"); return out(hostingCheck()); } // copy the pages to Firebase now
+  if (d.t === "refresh") { if (!isOwner(d)) return out({ ok: false, error: "key" }); CacheService.getScriptCache().remove("manifest"); return out({ ok: true, manifest: manifest() }); }
+  if (d.t === "bqsubmit") return out(bqSubmit(d));
+  if (d.t === "utest") return out(utSubmit(d)); // a student finished a unit test
+  if (d.t === "bqmark") return out(bqMark(d));
+  if (d.t === "note") return out(noteSend(d));
+  if (d.t === "notedel") return out(noteDelete(d));
+  if (d.t === "notereply") return out(noteReply(d));
+  if (d.t === "groups") return out(saveGroups(d));
+  if (d.t === "parentcodes") return out(parentCodes(d));
+  if (d.t === "settings") return out(saveSettings(d));
+  if (d.t === "accounts") return out(saveAccounts(d));
+  return out({ ok: false, error: "unknown" });
+}
+
+function doGet(e) {
+  const p = (e && e.parameter) || {};
+  if (p.t === "auth") return authPage(p);
+  if (p.t === "pages") { const m = manifest(), o = {}; if (m && m.files) Object.keys(m.files).forEach(function (k) { o[k] = m.files[k].v; }); return out({ ok: !!m, pages: o }); } // the lessons that open inside the home page
+  if (p.t === "lessonv") { const m = manifest(), x = m && m.files && m.files[String(p.id)]; return out(x ? { ok: true, v: x.v, built: m.built } : { ok: false, error: m ? "id" : "source" }); }
+  if (p.t === "lessonsrc") return lessonSource(String(p.id || ""));
+  if (p.t === "source") return out(sourceCheck()); // the whole lesson page, current version
+  if (p.t === "errors") { if (!isOwner(p)) return out({ ok: false, error: "key" }); return out({ ok: true, rows: errorRows() }); } // the JW Maths sign-in, shared by the home page and every lesson
+  if (p.t === "links") return out({ ok: true, links: lessonLinks() }); // the lessons on the home page
+  if (p.t === "classes") return out({ ok: true, classes: classLists() }); // names only, for students to pick from
+  if (p.t === "check") return out({ ok: !!(p.code && canRead({ cls: p.cls, name: p.name, code: p.code })) }); // a student's book code, when they join a lesson
+  if (p.t === "codes") { const w = who(p); if (!w || w.role === "leader") return out({ ok: false, error: "key" }); return out({ ok: true, rows: classRows().filter(function (r) { return mayEdit(w, r.cls); }) }); }
+  if (p.t === "shelf") { const w = who(p); if (!w) return out({ ok: false, error: "key" }); return out({ ok: true, rows: bookIndex().filter(function (r) { return maySee(w, r[3]); }) }); }
+  if (p.t === "mybooks") { if (!canView(p)) return out({ ok: false, error: "code" }); return out({ ok: true, rows: bookIndex().filter(function (r) { return r[3] === cleanCls(p.cls) && nameKey(r[4]) === nameKey(p.name); }) }); }
+  if (p.t === "book") { if (!canView(p)) return out({ ok: false, error: p.key ? "key" : "code" }); return out(readBook(p)); }
+  if (p.t === "whoami") { const w = who(p, true); return out(w ? { ok: true, role: w.role, name: w.name, user: w.user } : { ok: false, error: "key" }); }
+  if (p.t === "settings") return out({ ok: true, settings: settings() }); // whether parents can sign in, and when book questions open
+  if (p.t === "mine") return out(mine(p)); // a student's (or parent's) home page: their lessons, notes and book questions
+  if (p.t === "staff") return out(staffData(p)); // the teacher's (or an admin's) lists: book questions to mark, notes, groups
+  if (p.t === "bqink") return out(bqInk(p)); // the handwriting for one book question
+  if (p.t === "utests") return out(utList(p)); // the unit test results a teacher may see
+  if (p.t === "utest") return out(utOne(p)); // one attempt, question by question
+  if (p.t === "analysis") return out(analysisData(p)); // everything the department view needs
+  if (p.t === "ack") { // the teacher pressed "On my way" for a student's help request
+    if (p.key !== TEACHER_KEY) return out({ ok: false, error: "key" });
+    const cache = CacheService.getScriptCache(), lesson = clean(p.lesson, 10), id = nid(p.id), lock = LockService.getScriptLock();
+    if (!lock.tryLock(5000)) return out({ ok: false, busy: true });
+    try { if (cache.get(stKey(lesson, id))) tkEdit(cache, lesson, id, function (t) { t.ack = Date.now(); }); } finally { lock.releaseLock(); }
+    return out({ ok: true });
+  }
+  if (p.t === "nps") { // all of one student's notepads, with any feedback already given
+    if (p.key !== TEACHER_KEY) return out({ ok: false, error: "key" });
+    const lesson = clean(p.lesson, 10), m = liveMap(CacheService.getScriptCache(), lesson, [nid(p.id)]), s = m[nid(p.id)];
+    if (!s) return out({ ok: true, pads: {}, fbs: {} });
+    const qs = Object.keys(s.np || {}), cache = CacheService.getScriptCache();
+    const got = cache.getAll(qs.map(function (q) { return padKey(lesson, nid(p.id), q); }).concat(qs.map(function (q) { return fbKey(lesson, nid(p.id), q); })));
+    const pads = {}, fbs = {};
+    qs.forEach(function (q) { const a = got[padKey(lesson, nid(p.id), q)], b = got[fbKey(lesson, nid(p.id), q)]; if (a) pads[q] = JSON.parse(a); if (b) fbs[q] = JSON.parse(b); });
+    return out({ ok: true, pads: pads, fbs: fbs });
+  }
+  if (p.t === "fbget") { // a student collecting the teacher's writing on one notepad (live while the teacher has it open)
+    const lesson = clean(p.lesson, 10), id = nid(p.id), q = String(p.q || "").slice(0, 60), cache = CacheService.getScriptCache();
+    const got = cache.getAll([fbKey(lesson, id, q), tkKey(lesson, id)]), b = got[fbKey(lesson, id, q)], t = JSON.parse(got[tkKey(lesson, id)] || "{}");
+    return out({ ok: true, fb: b ? JSON.parse(b) : null, until: (t.wt && t.wt[q]) || 0, now: Date.now() });
+  }
+  if (p.t === "ans") { // everything one student has answered so far
+    if (p.key !== TEACHER_KEY) return out({ ok: false, error: "key" });
+    const a = CacheService.getScriptCache().get(ansKey(clean(p.lesson, 10), nid(p.id)));
+    return out({ ok: true, ans: a ? JSON.parse(a) : {} });
+  }
+  if (p.t === "pad") { // one notepad (it may not exist yet: the teacher can write on a fresh page)
+    if (p.key !== TEACHER_KEY) return out({ ok: false, error: "key" });
+    const lesson = clean(p.lesson, 10), id = nid(p.id), q = String(p.q || "").slice(0, 60), got = CacheService.getScriptCache().getAll([padKey(lesson, id, q), fbKey(lesson, id, q)]);
+    return out({ ok: true, pad: got[padKey(lesson, id, q)] ? JSON.parse(got[padKey(lesson, id, q)]) : null, fb: got[fbKey(lesson, id, q)] ? JSON.parse(got[fbKey(lesson, id, q)]) : null });
+  }
+  if (p.t === "gb") { // a shared board: the layers that changed since the caller last looked (students get only the layers they may see)
+    const lesson = clean(p.lesson, 10), b = gbId(p.b), cache = CacheService.getScriptCache(), T = !!p.key;
+    if (T && p.key !== TEACHER_KEY) return out({ ok: false, error: "key" });
+    const ses = JSON.parse(cache.get(gbSes(lesson, b)) || "null");
+    if (!ses || !ses.on) return out({ ok: true, on: 0 });
+    const me = T ? "" : sid(p.cls, p.name);
+    if (!T && ses.mem.indexOf(me) < 0) return out({ ok: true, on: 0 });
+    const names = ["t", "o"]; ses.mem.forEach(function (id) { names.push("c:" + id); }); // "c:<id>": what a student wrote when called to the board, which everyone sees
+    if (T) ses.mem.forEach(function (id) { names.push("s:" + id, "p:" + id); });
+    else { names.push("p:" + me); if (ses.mode === "collab") ses.mem.forEach(function (id) { names.push("s:" + id); }); else names.push("s:" + me); }
+    const keys = names.map(function (n) { return gbKey(lesson, b, n); }), got = cache.getAll(keys), since = +p.since || 0, L = {};
+    names.forEach(function (n, i) { const v = got[keys[i]]; if (!v) return; const at = +v.slice(v.charAt(0) === "w" ? 1 : 0, v.indexOf("|")); if (at > since) L[n] = v; });
+    const res = { ok: true, on: 1, mode: ses.mode, n: ses.mem.length, me: me, now: Date.now(), L: L, bg: ses.bg || "", title: ses.title || "", nom: T ? (ses.nom || []) : ((ses.nom || []).indexOf(me) >= 0 ? 1 : 0) };
+    if (T) { const m = liveMap(cache, lesson, ses.mem); res.mem = ses.mem.map(function (id) { return { id: id, name: m[id] ? m[id].name : id.split("|")[1], cls: m[id] ? m[id].cls : id.split("|")[0], here: !!(m[id] && m[id].int === b) }; }); }
+    return out(res);
+  }
+  if (p.t === "wall") { // every student's most recently used notepad, for the teacher's notepads wall
+    if (p.key !== TEACHER_KEY) return out({ ok: false, error: "key" });
+    const lesson = clean(p.lesson, 10), cls = String(p.cls || "").toUpperCase(), cache = CacheService.getScriptCache(), m = liveMap(cache, lesson);
+    const ids = Object.keys(m).filter(function (id) { return m[id].npl && m[id].npl.k && (!cls || m[id].cls === cls); }).slice(0, 60);
+    const keys = ids.map(function (id) { return padKey(lesson, id, m[id].npl.k); }), got = keys.length ? cache.getAll(keys) : {};
+    return out({ ok: true, now: Date.now(), pads: ids.map(function (id, i) { return { id: id, name: m[id].name, cls: m[id].cls, q: m[id].npl.k, at: m[id].npl.at, pad: got[keys[i]] ? JSON.parse(got[keys[i]]) : null }; }) });
+  }
+  if (p.t === "watch") { // the teacher has a student's notepad open: the student checks it every 2 seconds until this runs out
+    if (p.key !== TEACHER_KEY) return out({ ok: false, error: "key" });
+    const lesson = clean(p.lesson, 10), id = nid(p.id), q = String(p.q || "").slice(0, 60), until = p.stop ? 0 : Date.now() + 25000;
+    setWatch(lesson, id, q, until);
+    return out({ ok: true, until: until });
+  }
+  if (p.t === "load") return out(loadWork(p));
+  if (p.t === "mv") { // one student's lesson screen, for the teacher's Live screens
+    if (p.key !== TEACHER_KEY) return out({ ok: false, error: "key" });
+    const v = CacheService.getScriptCache().get("mv:" + clean(p.lesson, 10) + ":" + nid(p.id));
+    return out({ ok: true, mv: v ? JSON.parse(v) : null, now: Date.now() });
+  }
+  if (p.t === "live") {
+    if (p.key !== TEACHER_KEY) return out({ ok: false, error: "key" });
+    return out({ ok: true, now: Date.now(), students: liveMap(CacheService.getScriptCache(), clean(p.lesson, 10)) });
+  }
+  return out({ ok: true, hello: "JW Maths live class is running.", version: SCRIPT_VERSION });
+}
+
+// ---------- who is asking: the teacher, an admin (head of department, headteacher: read-only), a parent ----------
+// staff accounts: you (the owner: everything), teachers (their own classes) and leaders (read-only, every class).
+// Each signs in on the home page with a username and their own key. Keys are kept scrambled (hashed), never as typed.
+function accounts() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty("ACCOUNTS") || "[]"); } catch (e) { return []; } }
+function ownerUser() { return PropertiesService.getScriptProperties().getProperty("OWNER_USER") || ""; }
+function cleanUser(u) { return String(u || "").trim().toLowerCase().replace(/[^a-z0-9._-]/g, "").slice(0, 30); }
+function hashKey(salt, key) { return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + "|" + key).map(function (b) { return ("0" + ((b + 256) % 256).toString(16)).slice(-2); }).join(""); }
+// who is asking. The lessons send your teacher key alone (that's you); the home page sends a username and key.
+function who(p, login) {
+  const key = String(p.key || ""), user = cleanUser(p.user); if (!key) return null;
+  if (key === TEACHER_KEY) {
+    const ou = ownerUser(); if (!user || user === ou) return { role: "owner", user: ou, name: "Owner" };
+    if (!ou && login) { PropertiesService.getScriptProperties().setProperty("OWNER_USER", user); return { role: "owner", user: user, name: "Owner" }; } // the first username you sign in with becomes yours
+    return null;
+  }
+  if (!user) return null;
+  const a = accounts().filter(function (x) { return x.u === user; })[0];
+  return a && hashKey(a.s, key) === a.h ? { role: a.role === "teacher" ? "teacher" : "leader", user: a.u, name: a.name } : null;
+}
+function isOwner(p) { const w = who(p); return !!w && w.role === "owner"; }
+function classOwners() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty("CLASS_OWNERS") || "{}"); } catch (e) { return {}; } }
+function mayEdit(w, cls) { if (!w) return false; if (w.role === "owner") return true; return w.role === "teacher" && classOwners()[cleanCls(cls)] === w.user; } // set up, mark, send notes
+function maySee(w, cls) { if (!w) return false; return w.role !== "teacher" || classOwners()[cleanCls(cls)] === w.user; } // read books and results
+function saveAccounts(d) {
+  if (!isOwner(d)) return { ok: false, error: "key" };
+  const old = {}; accounts().forEach(function (a) { old[a.u] = a; }); const seen = {}, list = [], ou = ownerUser();
+  for (const a of (Array.isArray(d.accounts) ? d.accounts : []).slice(0, 80)) {
+    const u = cleanUser(a.user), was = old[u], key = String(a.key || "").trim();
+    if (!u || u === ou || seen[u]) return { ok: false, error: "user", user: u || "(empty)" }; seen[u] = 1;
+    if (!was && key.length < 6) return { ok: false, error: "newkey", user: u };
+    if (key && (key.length < 6 || key === TEACHER_KEY)) return { ok: false, error: "keyshort", user: u };
+    const salt = key ? Utilities.getUuid() : was.s;
+    list.push({ u: u, name: clean(a.name, 60) || u, role: a.role === "teacher" ? "teacher" : "leader", s: salt, h: key ? hashKey(salt, key) : was.h, at: key ? Date.now() : was.at || Date.now() });
+  }
+  PropertiesService.getScriptProperties().setProperty("ACCOUNTS", JSON.stringify(list));
+  const own = classOwners(); Object.keys(own).forEach(function (c) { if (!seen[own[c]] || list.filter(function (a) { return a.u === own[c]; })[0].role !== "teacher") delete own[c]; }); // a removed teacher's classes come back to you
+  if (d.owners) Object.keys(d.owners).forEach(function (c) { const u = cleanUser(d.owners[c]); if (!u || u === ou) delete own[cleanCls(c)]; else if (list.some(function (a) { return a.u === u && a.role === "teacher"; })) own[cleanCls(c)] = u; });
+  PropertiesService.getScriptProperties().setProperty("CLASS_OWNERS", JSON.stringify(own));
+  return { ok: true, accounts: accountList(), owners: own };
+}
+function accountList() { return accounts().map(function (a) { return { user: a.u, name: a.name, role: a.role, at: a.at }; }); }
+function settings() { let s = {}; try { s = JSON.parse(PropertiesService.getScriptProperties().getProperty("SETTINGS") || "{}") || {}; } catch (e) { s = {}; } return { parentOn: !!s.parentOn, bqDays: s.bqDays === undefined ? 7 : Math.max(0, Math.min(60, +s.bqDays || 0)) }; }
+function saveSettings(d) {
+  if (!isOwner(d)) return { ok: false, error: "key" };
+  const s = settings(); if (d.parentOn !== undefined) s.parentOn = !!d.parentOn; if (d.bqDays !== undefined) s.bqDays = Math.max(0, Math.min(60, +d.bqDays || 0));
+  PropertiesService.getScriptProperties().setProperty("SETTINGS", JSON.stringify(s)); return { ok: true, settings: s };
+}
+// students' groups (for the department view, e.g. PP, SEND, EAL) and parent codes, kept beside the class lists
+function extraSheet() { const ss = records(); let sh = ss.getSheetByName("Students"); if (!sh) { sh = ss.insertSheet("Students"); sh.appendRow(["Class", "Name", "Groups", "Parent code"]); } return sh; }
+function extras() {
+  const cache = CacheService.getScriptCache(), hit = cache.get("extras"); if (hit) return JSON.parse(hit);
+  const o = {}; extraSheet().getDataRange().getValues().slice(1).forEach(function (r) { if (r[0] && r[1]) o[cleanCls(r[0]) + "|" + nameKey(r[1])] = { groups: String(r[2] || "").split(",").map(function (g) { return clean(g, 20); }).filter(String), pcode: String(r[3] || "").trim().toLowerCase() }; });
+  cache.put("extras", JSON.stringify(o), 600); return o;
+}
+function writeExtras(o) {
+  const rows = []; classRows().forEach(function (r) { const e = o[r.cls + "|" + nameKey(r.name)]; if (e && (e.groups.length || e.pcode)) rows.push([r.cls, r.name, e.groups.join(", "), e.pcode || ""]); });
+  const sh = extraSheet(); sh.clearContents(); sh.appendRow(["Class", "Name", "Groups", "Parent code"]); if (rows.length) sh.getRange(2, 1, rows.length, 4).setValues(rows);
+  CacheService.getScriptCache().remove("extras");
+}
+function saveGroups(d) {
+  const w = who(d); if (!w || w.role === "leader") return { ok: false, error: "key" };
+  const o = extras(); (Array.isArray(d.rows) ? d.rows : []).filter(function (r) { return mayEdit(w, r.cls); }).forEach(function (r) { const k = cleanCls(r.cls) + "|" + nameKey(r.name), e = o[k] || (o[k] = { groups: [], pcode: "" });
+    e.groups = (Array.isArray(r.groups) ? r.groups : String(r.groups || "").split(",")).map(function (g) { return clean(g, 20); }).filter(String).slice(0, 8); });
+  writeExtras(o); return { ok: true, extras: extras() };
+}
+function parentCodes(d) { // makes a parent code for every student who hasn't got one (or a new one for one student)
+  const w = who(d); if (!w || w.role === "leader") return { ok: false, error: "key" };
+  const o = extras(), used = {}; Object.keys(o).forEach(function (k) { if (o[k].pcode) used[o[k].pcode] = 1; }); classRows().forEach(function (r) { used[r.code] = 1; });
+  classRows().filter(function (r) { return mayEdit(w, r.cls); }).forEach(function (r) { const k = r.cls + "|" + nameKey(r.name), e = o[k] || (o[k] = { groups: [], pcode: "" });
+    const one = d.cls && cleanCls(d.cls) === r.cls && nameKey(d.name) === nameKey(r.name); if (!e.pcode || one) e.pcode = "p-" + newCode(used); });
+  writeExtras(o); return { ok: true, extras: extras() };
+}
+function parentOK(p) { if (!p.pcode || !settings().parentOn) return false; const e = extras()[cleanCls(p.cls) + "|" + nameKey(p.name)]; return !!(e && e.pcode && e.pcode === String(p.pcode).trim().toLowerCase()); }
+// reading (never writing) a student's book: the student, the teacher, an admin, or a parent when parent access is on
+function canView(p) { return canRead(p) || maySee(who(p), p.cls) || parentOK(p); }
+function sheetOf(name, head) { const ss = records(); let sh = ss.getSheetByName(name); if (!sh) { sh = ss.insertSheet(name); sh.appendRow(head); } return sh; }
+const BQ_HEAD = ["ID", "Submitted", "Class", "Name", "Lesson", "Attempt", "Question ID", "Question", "Model answer", "Final answer", "Auto check", "Handwriting file", "Status", "Feedback", "Marked"];
+const NOTE_HEAD = ["ID", "Sent", "Class", "Name (empty = whole class)", "Note", "Needs an answer", "Lesson"];
+const REPLY_HEAD = ["Note ID", "Class", "Name", "Answer", "Answered", "Seen"];
+function rowsOf(name, head) { return sheetOf(name, head).getDataRange().getValues().slice(1).filter(function (r) { return r[0]; }); }
+function bqRows() { return rowsOf("Book questions", BQ_HEAD).map(function (r) { return { id: String(r[0]), at: new Date(r[1]).getTime(), cls: cleanCls(r[2]), name: cleanName(r[3]), lesson: String(r[4]), attempt: +r[5] || 1, qid: String(r[6]), q: String(r[7]), model: String(r[8]), ans: String(r[9]), auto: String(r[10]), file: String(r[11]), status: String(r[12] || "waiting"), fb: String(r[13] || ""), markedAt: r[14] ? new Date(r[14]).getTime() : 0 }; }); }
+function noteRows() { return rowsOf("Notes", NOTE_HEAD).map(function (r) { return { id: String(r[0]), at: new Date(r[1]).getTime(), cls: cleanCls(r[2]), name: cleanName(r[3]), text: String(r[4]), ask: r[5] === true || String(r[5]).toLowerCase() === "yes", lesson: String(r[6] || "") }; }); }
+function replyRows() { return rowsOf("Note replies", REPLY_HEAD).map(function (r) { return { id: String(r[0]), cls: cleanCls(r[1]), name: cleanName(r[2]), text: String(r[3] || ""), at: r[4] ? new Date(r[4]).getTime() : 0, seen: r[5] ? new Date(r[5]).getTime() : 0 }; }); }
+const newId = function () { return Utilities.getUuid().slice(0, 13); };
+const mineOf = function (cls, name) { return function (r) { return r.cls === cleanCls(cls) && nameKey(r.name) === nameKey(name); }; };
+
+// ---------- the student's home page: lessons done, notes from the teacher, book questions ----------
+function mine(p) {
+  if (!canView(p)) return { ok: false, error: "code" };
+  const cls = cleanCls(p.cls), name = cleanName(p.name), me = mineOf(cls, name), parent = !canRead(p) && parentOK(p);
+  const replies = replyRows().filter(me), notes = noteRows().filter(function (n) { return n.cls === cls && (!n.name || nameKey(n.name) === nameKey(name)); })
+    .map(function (n) { const r = replies.filter(function (x) { return x.id === n.id; })[0]; return { id: n.id, at: n.at, text: n.text, ask: n.ask, lesson: n.lesson, all: !n.name, reply: r ? r.text : "", replyAt: r ? r.at : 0, seen: r ? r.seen : 0 }; });
+  if (!parent && !p.key) { const unseen = notes.filter(function (n) { return !n.seen; }); if (unseen.length) { const lock = LockService.getScriptLock(); if (lock.tryLock(5000)) { try { const sh = sheetOf("Note replies", REPLY_HEAD), v = sh.getDataRange().getValues();
+    unseen.forEach(function (n) { let row = -1; for (let i = 1; i < v.length; i++) if (String(v[i][0]) === n.id && cleanCls(v[i][1]) === cls && nameKey(v[i][2]) === nameKey(name)) row = i;
+      if (row > 0) sh.getRange(row + 1, 6).setValue(new Date()); else sh.appendRow([n.id, cls, name, "", "", new Date()]); }); } finally { lock.releaseLock(); } } } }
+  const bq = bqRows().filter(me).map(function (b) { return { id: b.id, at: b.at, lesson: b.lesson, attempt: b.attempt, qid: b.qid, q: b.q, ans: b.ans, status: b.status, fb: b.fb, markedAt: b.markedAt, model: b.status === "waiting" ? "" : b.model }; });
+  const idx = bookIndex(), done = {}; idx.forEach(function (r) { if (r[3] !== cls) return; const d = done[r[5]] || (done[r[5]] = { at: r[0], who: {} }); d.at = Math.min(d.at, r[0]); d.who[nameKey(r[4])] = 1; });
+  const classLessons = {}; Object.keys(done).forEach(function (l) { const n = Object.keys(done[l].who).length; if (n >= 2) classLessons[l] = { at: done[l].at, n: n }; });
+  const own = idx.filter(function (r) { return r[3] === cls && nameKey(r[4]) === nameKey(name); });
+  let stats = {}; try { stats = rowStats(own); } catch (e) { /* the page still works without progress */ }
+  let tests = []; try { tests = utRows().filter(function (r) { return r.cls === cls && nameKey(r.name) === nameKey(name); }).map(function (r) { return { unit: r.unit, at: r.at, score: r.score, max: r.max, inTime: r.inTime, secs: r.secs, dg: r.dg }; }); } catch (e) { /* no tests yet */ }
+  return { ok: true, parent: parent, rows: own, stats: stats, notes: notes, bq: bq, tests: tests, links: lessonLinks(), settings: settings(), classLessons: classLessons };
+}
+// each chapter's progress record (the Books sheet's last column), by file id. Kept in the cache (6 hours) so a whole class
+// signing in doesn't read the sheet each time; on a miss the sheet's last three columns are read once and cached for everyone.
+function rowStats(rows) {
+  const cache = CacheService.getScriptCache(), out = {}; if (!rows.length) return out;
+  const got = getMany(cache, rows.map(function (r) { return "bst:" + r[7]; })); let miss = false;
+  rows.forEach(function (r) { const v = got["bst:" + r[7]]; if (v !== undefined && v !== null) { if (v) out[r[7]] = v; } else miss = true; });
+  if (!miss) return out;
+  const sh = records().getSheetByName("Books"), n = sh.getLastRow(); if (n < 2) return out;
+  const v = sh.getRange(2, 8, n - 1, 3).getValues(), want = {}, put = {}; rows.forEach(function (r) { want[r[7]] = 1; });
+  v.forEach(function (x) { const id = String(x[0] || ""); if (!id) return; const st = String(x[2] || ""); if (st.length < 90000) put["bst:" + id] = st; if (want[id] && st) out[id] = st; });
+  const ks = Object.keys(put); for (let i = 0; i < ks.length; i += 50) { const part = {}; ks.slice(i, i + 50).forEach(function (k) { part[k] = put[k]; }); try { cache.putAll(part, 21600); } catch (e) { /* too big: read next time */ } }
+  return out;
+}
+function bqDir(cls) { return folder(folder(DriveApp.getRootFolder(), "JW Maths book questions"), cleanCls(cls) || "Class"); }
+function bqSubmit(d) {
+  if (!canRead(d) || d.key) return { ok: false, error: "code" };
+  const cls = cleanCls(d.cls), name = cleanName(d.name), lesson = clean(d.lesson, 10); if (!lesson || !name) return { ok: false };
+  const ink = String(d.ink || ""); if (ink.length < 20) return { ok: false, error: "ink" };
+  const mine = bqRows().filter(mineOf(cls, name)).filter(function (b) { return b.lesson === lesson; });
+  if (mine.some(function (b) { return b.status === "waiting" || b.status === "correct"; })) return { ok: false, error: "done" };
+  const id = newId(), attempt = mine.length + 1, f = bqDir(cls).createFile(lesson + " " + name + " " + attempt + ".json", JSON.stringify({ ink: ink, fb: "" }), "application/json");
+  const n = d.n === "" || d.n === null || d.n === undefined ? NaN : +d.n, a = parseFloat(String(d.ans || "").replace(/,/g, "").replace(/[^\d.\-]/g, ""));
+  const auto = isFinite(n) && isFinite(a) ? (Math.abs(a - n) < 1e-9 ? "matches" : "doesn't match") : "check by hand";
+  sheetOf("Book questions", BQ_HEAD).appendRow([id, new Date(), cls, name, lesson, attempt, clean(d.qid, 30), String(d.q || "").slice(0, 600), String(d.model || "").slice(0, 300), String(d.ans || "").slice(0, 80), auto, f.getId(), "waiting", "", ""]);
+  return { ok: true, id: id, attempt: attempt };
+}
+function bqInk(p) {
+  const b = bqRows().filter(function (x) { return x.id === String(p.id); })[0]; if (!b) return { ok: false, error: "id" };
+  if (!maySee(who(p), b.cls) && !canView({ cls: b.cls, name: b.name, code: p.code, pcode: p.pcode })) return { ok: false, error: "code" };
+  try { return { ok: true, data: JSON.parse(DriveApp.getFileById(b.file).getBlob().getDataAsString()) }; } catch (e) { return { ok: false, error: "file" }; }
+}
+function bqMark(d) {
+  const w = who(d); if (!w || w.role === "leader") return { ok: false, error: "key" };
+  const sh = sheetOf("Book questions", BQ_HEAD), v = sh.getDataRange().getValues(); let row = -1; for (let i = 1; i < v.length; i++) if (String(v[i][0]) === String(d.id)) row = i;
+  if (row < 0) return { ok: false, error: "id" }; if (!mayEdit(w, v[row][2])) return { ok: false, error: "key" };
+  sh.getRange(row + 1, 13, 1, 3).setValues([[d.ok ? "correct" : "try again", String(d.fb || "").slice(0, 1000), new Date()]]);
+  if (d.fbInk) { try { const f = DriveApp.getFileById(String(v[row][11])), j = JSON.parse(f.getBlob().getDataAsString()); j.fb = String(d.fbInk).slice(0, 400000); f.setContent(JSON.stringify(j)); } catch (e) { /* the marks in words still count */ } }
+  return { ok: true };
+}
+// ---------- notes from the teacher, outside lessons ----------
+function noteSend(d) {
+  const text = String(d.text || "").trim().slice(0, 2000), cls = cleanCls(d.cls); if (!text || !cls) return { ok: false, error: "empty" };
+  if (!mayEdit(who(d), cls)) return { ok: false, error: "key" };
+  const names = Array.isArray(d.names) && d.names.length ? d.names.map(cleanName).filter(String) : [""], sh = sheetOf("Notes", NOTE_HEAD);
+  names.forEach(function (n) { sh.appendRow([newId(), new Date(), cls, n, text, d.ask ? "yes" : "no", clean(d.lesson, 10)]); });
+  return { ok: true };
+}
+function noteDelete(d) {
+  const w = who(d); if (!w || w.role === "leader") return { ok: false, error: "key" };
+  const sh = sheetOf("Notes", NOTE_HEAD), v = sh.getDataRange().getValues(); for (let i = v.length - 1; i >= 1; i--) if (String(v[i][0]) === String(d.id) && mayEdit(w, v[i][2])) sh.deleteRow(i + 1);
+  return { ok: true };
+}
+function noteReply(d) {
+  if (!canRead(d) || d.key) return { ok: false, error: "code" };
+  const cls = cleanCls(d.cls), name = cleanName(d.name), text = String(d.text || "").trim().slice(0, 2000); if (!text) return { ok: false, error: "empty" };
+  if (!noteRows().some(function (n) { return n.id === String(d.id) && n.cls === cls && (!n.name || nameKey(n.name) === nameKey(name)); })) return { ok: false, error: "id" };
+  const sh = sheetOf("Note replies", REPLY_HEAD), v = sh.getDataRange().getValues(); let row = -1;
+  for (let i = 1; i < v.length; i++) if (String(v[i][0]) === String(d.id) && cleanCls(v[i][1]) === cls && nameKey(v[i][2]) === nameKey(name)) row = i;
+  if (row > 0) sh.getRange(row + 1, 4, 1, 2).setValues([[text, new Date()]]); else sh.appendRow([String(d.id), cls, name, text, new Date(), new Date()]);
+  return { ok: true };
+}
+// ---------- the teacher's (and admins') lists ----------
+function staffData(p) {
+  const w = who(p); if (!w) return { ok: false, error: "key" };
+  const see = function (x) { return maySee(w, x.cls); }, cl = classLists(), classes = {}; Object.keys(cl).forEach(function (c) { if (maySee(w, c)) classes[c] = cl[c]; });
+  const ex = extras(), out_ = { ok: true, role: w.role, name: w.name, user: w.user, classes: classes, settings: settings(), links: lessonLinks(),
+    bq: bqRows().filter(see), notes: noteRows().filter(see), replies: replyRows().filter(see), groups: {} };
+  Object.keys(ex).forEach(function (k) { if (maySee(w, k.split("|")[0])) out_.groups[k] = ex[k].groups; });
+  if (w.role !== "leader") { out_.pcodes = {}; Object.keys(ex).forEach(function (k) { if (ex[k].pcode && mayEdit(w, k.split("|")[0])) out_.pcodes[k] = ex[k].pcode; }); }
+  if (w.role === "owner") { out_.accounts = accountList(); out_.owners = classOwners(); out_.allClasses = Object.keys(cl).sort(); }
+  return out_;
+}
+// ---------- the department view: every student's lessons with their results, book questions, notes and groups ----------
+function analysisData(p) {
+  const w = who(p); if (!w) return { ok: false, error: "key" };
+  const v = records().getSheetByName("Books").getDataRange().getValues().slice(1).filter(function (x) { return x[7]; }), best = {};
+  v.forEach(function (x) { const draft = String(x[8]).indexOf("In progress") === 0, k = cleanCls(x[3]) + "|" + nameKey(x[4]) + "|" + x[5], cur = best[k], at = new Date(x[0]).getTime();
+    if (!cur || (cur.draft && !draft) || (cur.draft === draft && at > cur.at)) best[k] = { draft: draft, at: at, x: x }; });
+  const chapters = Object.keys(best).filter(function (k) { return maySee(w, k.split("|")[0]); }).map(function (k) { const b = best[k], x = b.x; let st = null; try { st = x[9] ? JSON.parse(x[9]) : null; } catch (e) { st = null; }
+    if (st) { (st.los || []).forEach(function (o) { delete o.look; }); (st.exit || []).forEach(function (o) { delete o.look; }); (st.dn || []).forEach(function (o) { delete o.look; }); if (st.fb) st.fb = st.fb.length; }
+    return { cls: cleanCls(x[3]), name: cleanName(x[4]), unit: String(x[1]), unitTitle: String(x[2]), lesson: String(x[5]), title: String(x[6]), at: b.at, handed: !b.draft, summary: String(x[8]), stats: st }; });
+  const ex = extras(), groups = {}, see = function (x) { return maySee(w, x.cls); }; Object.keys(ex).forEach(function (k) { if (maySee(w, k.split("|")[0])) groups[k] = ex[k].groups; });
+  const cl = classLists(), classes = {}; Object.keys(cl).forEach(function (c) { if (maySee(w, c)) classes[c] = cl[c]; });
+  return { ok: true, at: Date.now(), classes: classes, groups: groups, links: lessonLinks(), chapters: chapters,
+    bq: bqRows().filter(see).map(function (b) { return { cls: b.cls, name: b.name, lesson: b.lesson, attempt: b.attempt, status: b.status, at: b.at, markedAt: b.markedAt, auto: b.auto }; }),
+    notes: noteRows().filter(see).map(function (n) { return { cls: n.cls, name: n.name, at: n.at, ask: n.ask }; }), replies: replyRows().filter(see).map(function (x) { return { cls: x.cls, name: x.name, at: x.at, answered: !!x.text }; }) };
+}
+
+// ---------- one engine for every lesson ----------
+// Each lesson's Google Sites embed is a small loader. It asks here for its lesson's current version and fetches the page,
+// so a fix reaches every lesson without pasting anything again. The pages are kept in your Drive (manifest.json) and copied to Firebase Hosting.
+function manifest() { // which version of each page is current: the newest manifest.json in your Drive folder "JW Maths lesson pages"
+  const cache = CacheService.getScriptCache(), hit = cache.get("manifest"); if (hit) return JSON.parse(hit);
+  const m = driveManifest(); if (m) cache.put("manifest", JSON.stringify(m), 300);
+  return m;
+}
+function pagesFolder() { return folder(DriveApp.getRootFolder(), "JW Maths lesson pages"); }
+function driveManifest() {
+  try { const it = pagesFolder().getFilesByName("manifest.json"); let best = null;
+    while (it.hasNext()) { const f = it.next(); if (!best || f.getDateCreated() > best.getDateCreated()) best = f; } // the newest one wins
+    return best ? JSON.parse(best.getBlob().getDataAsString("UTF-8")) : null; } catch (e) { return null; }
+}
+function sourceCheck() { // ?t=source: where the lesson pages come from, for checking a problem
+  const d = driveManifest(), pr = PropertiesService.getScriptProperties();
+  return { ok: !!d, version: SCRIPT_VERSION, drive: d ? { built: d.built, pages: Object.keys(d.files || {}) } : "none",
+    hosting: { url: FB_PAGES, copied: pr.getProperty("HOSTED_AT") || "not yet", problem: pr.getProperty("HOSTED_ERR") || "" } };
+}
+function lessonSource(id) {
+  const m = manifest(), x = m && m.files && m.files[id]; if (!x) return ContentService.createTextOutput("").setMimeType(ContentService.MimeType.TEXT);
+  const cache = CacheService.getScriptCache(), base = "src:" + id + ":" + x.v, n = +cache.get(base + ":n");
+  if (n) { const keys = []; for (let i = 0; i < n; i++) keys.push(base + ":" + i); const got = cache.getAll(keys); if (keys.every(function (k) { return got[k] !== undefined && got[k] !== null; })) return ContentService.createTextOutput(keys.map(function (k) { return got[k]; }).join("")).setMimeType(ContentService.MimeType.TEXT); }
+  let text = "";
+  const dir = pagesFolder(), fn = id + " " + x.v + ".html", it = dir.getFilesByName(fn);
+  if (it.hasNext()) text = it.next().getBlob().getDataAsString("UTF-8");
+  else return ContentService.createTextOutput("").setMimeType(ContentService.MimeType.TEXT);
+  try { const parts = {}, size = 40000; let k = 0; for (let i = 0; i < text.length; i += size) parts[base + ":" + k++] = text.slice(i, i + size); parts[base + ":n"] = String(k); cache.putAll(parts, 21600); } catch (e) { /* too big for the cache: Drive still has it */ }
+  return ContentService.createTextOutput(text).setMimeType(ContentService.MimeType.TEXT);
+}
+// ---------- error reports: lessons and the home page send any problem here, so you see what failed, where and on which device ----------
+const ERR_HEAD = ["Time", "Where", "Version", "Message", "Detail", "Who", "Device"];
+function logError(d) {
+  const cache = CacheService.getScriptCache(), k = "errn:" + Math.floor(Date.now() / 60000), n = +(cache.get(k) || 0); if (n > 200) return { ok: true, skipped: 1 }; cache.put(k, String(n + 1), 120); // a storm of reports can't swamp the sheet
+  const sh = sheetOf("Errors", ERR_HEAD);
+  sh.appendRow([new Date(), clean(d.where, 40), clean(d.v, 20), String(d.msg || "").slice(0, 300), String(d.detail || "").slice(0, 1200), clean(d.who, 60), String(d.ua || "").slice(0, 200)]);
+  if (sh.getLastRow() > 3000) sh.deleteRows(2, 500); // keep the most recent reports
+  return { ok: true };
+}
+function errorRows() { const sh = records().getSheetByName("Errors"); if (!sh) return []; return sh.getDataRange().getValues().slice(1).slice(-1000).map(function (r) { return { at: new Date(r[0]).getTime(), where: String(r[1]), v: String(r[2]), msg: String(r[3]), detail: String(r[4]), who: String(r[5]), ua: String(r[6]) }; }); }
+function clearErrors(d) { if (!isOwner(d)) return { ok: false, error: "key" }; const sh = records().getSheetByName("Errors"); if (sh && sh.getLastRow() > 1) sh.deleteRows(2, sh.getLastRow() - 1); return { ok: true }; }
+// ---------- the load test: a pretend class (ZZLOAD) works at once, then everything it made is removed ----------
+const LOAD_CLASS = "ZZLOAD";
+function loadSetup(d) { // adds the pretend class, leaving every real class as it is
+  if (!isOwner(d)) return { ok: false, error: "key" };
+  loadClean(d); const used = {}; classRows().forEach(function (r) { used[r.code] = 1; });
+  const n = Math.max(1, Math.min(40, +d.n || 30)), rows = []; for (let i = 1; i <= n; i++) rows.push([LOAD_CLASS, "Student" + ("0" + i).slice(-2) + ", Test", "zz-" + newCode(used)]);
+  const sh = records().getSheetByName("Classes"); sh.getRange(sh.getLastRow() + 1, 1, rows.length, 3).setValues(rows); CacheService.getScriptCache().remove("classrows");
+  return { ok: true, students: rows.map(function (r) { return { cls: r[0], name: r[1], code: r[2] }; }) };
+}
+function loadClean(d) {
+  if (!isOwner(d)) return { ok: false, error: "key" };
+  let files = 0; const trashDir = function (parent, name) { const it = parent.getFoldersByName(name); while (it.hasNext()) { it.next().setTrashed(true); files++; } };
+  ["JW Maths saves", FOLDER_NAME].forEach(function (top) { const it = DriveApp.getRootFolder().getFoldersByName(top); if (!it.hasNext()) return; const root = it.next(), ls = root.getFolders(); while (ls.hasNext()) trashDir(ls.next(), LOAD_CLASS); });
+  const bk = DriveApp.getRootFolder().getFoldersByName("JW Maths books"); if (bk.hasNext()) { const units = bk.next().getFolders(); while (units.hasNext()) trashDir(units.next(), LOAD_CLASS); }
+  const sh = records().getSheetByName("Books"); if (sh) { const v = sh.getDataRange().getValues(); for (let i = v.length - 1; i >= 1; i--) if (cleanCls(v[i][3]) === LOAD_CLASS) sh.deleteRow(i + 1); }
+  const cl = records().getSheetByName("Classes"); if (cl) { const v = cl.getDataRange().getValues(); for (let i = v.length - 1; i >= 1; i--) if (cleanCls(v[i][0]) === LOAD_CLASS) cl.deleteRow(i + 1); }
+  const lg = DriveApp.getRootFolder().getFoldersByName(FOLDER_NAME); if (lg.hasNext()) { const f = lg.next().getFilesByName("Hand-in log"); if (f.hasNext()) { const ls = SpreadsheetApp.open(f.next()).getSheets()[0], v = ls.getDataRange().getValues(); for (let i = v.length - 1; i >= 1; i--) if (cleanCls(v[i][2]) === LOAD_CLASS) ls.deleteRow(i + 1); } }
+  CacheService.getScriptCache().removeAll(["classrows", "bookindex"]);
+  return { ok: true, folders: files };
+}
+
+// ---------- one sign-in for the whole JW Maths site ----------
+// Each Google Sites embed keeps its own storage, so the sign-in is kept by this small page instead: the home page and
+// every lesson open it out of sight, and it tells them who is signed in on this device today (or that they signed out).
+function authPage(p) {
+  const op = ["read", "set", "out", "staff", "staffout"].indexOf(p.op) >= 0 ? p.op : "read", rid = String(p.rid || "").replace(/[^\w]/g, "").slice(0, 24), now = Date.now();
+  let set = null, staff = null;
+  if (op === "set" && p.code && canRead({ cls: p.cls, name: p.name, code: p.code })) set = { cls: cleanCls(p.cls), name: cleanName(p.name), code: String(p.code).trim().slice(0, 40), at: now, until: Math.min(Number(p.until) || 0, now + 86400000) };
+  if (op === "staff") { const w = who({ user: p.user, key: p.key }); if (w) staff = { user: w.user, key: String(p.key), role: w.role, name: w.name, at: now, until: Math.min(Number(p.until) || 0, now + 86400000) }; } // staff stay signed in across the site too
+  const J = function (x) { return JSON.stringify(x).replace(/</g, "\\u003c"); };
+  const html = '<!DOCTYPE html><html><head><meta charset="utf-8"></head><body><script>(function () {' +
+    'var K = "jw-signin", op = ' + J(op) + ', set = ' + J(set) + ', staff = ' + J(staff) + ', m = { jwSignin: 1, rid: ' + J(rid) + ', op: op, s: null, out: 0, staff: null, ok: true };' +
+    'try { var v = JSON.parse(localStorage.getItem(K) || "{}") || {};' +
+    ' if (op === "out") { v.s = null; v.out = Date.now(); } else if (op === "set") { if (set) v.s = set; else m.bad = 1; }' +
+    ' else if (op === "staffout") v.staff = null; else if (op === "staff") { if (staff) v.staff = staff; else m.bad = 1; }' +
+    ' if (v.s && !(v.s.until > Date.now())) v.s = null; if (v.staff && !(v.staff.until > Date.now())) v.staff = null;' +
+    ' localStorage.setItem(K, JSON.stringify(v)); m.s = v.s || null; m.out = v.out || 0; m.staff = v.staff || null; } catch (e) { m.ok = false; }' +
+    'var w = window; for (var i = 0; i < 10 && w !== w.parent; i++) { w = w.parent; try { w.postMessage(m, "*"); } catch (e) {} }' +
+    '})();<\/script></body></html>';
+  return HtmlService.createHtmlOutput(html).setTitle("JW Maths sign-in").setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+// the lessons listed on the home page: [{ id, title, unit, url }], set by the teacher from the home page
+function lessonLinks() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty("LESSON_LINKS") || "[]"); } catch (e) { return []; } }
+function saveLinks(d) {
+  if (!isOwner(d)) return { ok: false, error: "key" };
+  const rows = (Array.isArray(d.links) ? d.links : []).slice(0, 200).map(function (r) {
+    const url = String(r.url || "").trim().slice(0, 500);
+    return { id: clean(r.id, 12), title: clean(r.title, 80), unit: clean(r.unit, 80), url: /^https:\/\//.test(url) ? url : "", bq: ["auto", "now", "off"].indexOf(r.bq) >= 0 ? r.bq : "auto",
+      year: clean(r.year, 4), classes: String(r.classes || "").split(/[,;]+/).map(cleanCls).filter(String).slice(0, 30).join(", "), at: +r.at || Date.now() };
+  }).filter(function (r) { return r.id; });
+  PropertiesService.getScriptProperties().setProperty("LESSON_LINKS", JSON.stringify(rows));
+  return { ok: true, links: rows };
+}
+
+function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function padKey(lesson, id, q) { return ("np:" + lesson + ":" + id + ":" + q).slice(0, 240); }
+function fbKey(lesson, id, q) { return ("fb:" + lesson + ":" + id + ":" + q).slice(0, 240); }
+// the teacher pressed Show the Verdict on a multiple-choice or hinge question: show the answer on students' pages (on: false hides it again)
+function reveal(d) {
+  if (d.key !== TEACHER_KEY) return { ok: false, error: "key" };
+  const lesson = clean(d.lesson, 10), q = String(d.q || "").slice(0, 8), cls = clean(d.cls, 12).toUpperCase(), cache = CacheService.getScriptCache(), lock = LockService.getScriptLock();
+  if (!lesson || !q || !lock.tryLock(5000)) return { ok: false };
+  try { const rv = JSON.parse(cache.get("rev:" + lesson) || "{}"); if (d.on) rv[q] = { at: Date.now(), cls: cls }; else delete rv[q]; cache.put("rev:" + lesson, JSON.stringify(rv), 21600); return { ok: true }; }
+  finally { lock.releaseLock(); }
+}
+// ---- shared boards: one or more students. Each person writes their own layer, so nobody overwrites anyone else.
+// "t" the teacher's writing for every board, "p:<id>" the teacher's writing on one student's board, "s:<id>" a student's writing, "o" the paper and objects.
+// Mode "copy" (I do, you do): a student sees t, o, their own p and s. Mode "collab": a student also sees every student's s.
+function gbId(b) { return String(b || "").replace(/[^a-z0-9]/gi, "").slice(0, 24); }
+function gbSes(lesson, b) { return "gbs:" + lesson + ":" + b; }
+function gbKey(lesson, b, n) { return ("gb:" + lesson + ":" + b + ":" + n).slice(0, 240); }
+// the teacher starts or ends a board, changes its mode, adds or removes students, or clears a student's writing
+function boardCtl(d) {
+  if (d.key !== TEACHER_KEY) return { ok: false, error: "key" };
+  const lesson = clean(d.lesson, 10), b = gbId(d.b), cache = CacheService.getScriptCache(), lock = LockService.getScriptLock();
+  if (!lesson || !b) return { ok: false };
+  if (!lock.tryLock(5000)) return { ok: false, busy: true };
+  try {
+    const sk = gbSes(lesson, b), ids = (d.ids || []).slice(0, 80).map(nid);
+    let ses = JSON.parse(cache.get(sk) || "null");
+    const m = liveMap(cache, lesson, ids.concat(ses && d.op !== "start" ? ses.mem : [])), tk = {}; // what changes for each student is written once at the end
+    const setInt = function (id, v) { tk[id] = v; m[id].int = v; };
+    if (d.op === "start") { ses = { mode: d.mode === "collab" ? "collab" : "copy", mem: [], on: 1, at: Date.now(), bg: String(d.bg || "").slice(0, 40), title: clean(d.title, 60), nom: [], out: [], all: d.all ? 1 : 0 }; if (d.all) cache.put("gball:" + lesson, b, 21600); }
+    if (!ses) return { ok: false, error: "no board" };
+    if (d.op === "start" || d.op === "add") ids.forEach(function (id) { if (!m[id]) return; if (ses.mem.indexOf(id) < 0) ses.mem.push(id); setInt(id, b); });
+    if (d.op === "remove") ids.forEach(function (id) { ses.mem = ses.mem.filter(function (x) { return x !== id; }); ses.nom = (ses.nom || []).filter(function (x) { return x !== id; }); ses.out = (ses.out || []).concat([id]); if (m[id] && m[id].int === b) setInt(id, 0); });
+    if (d.op === "add") ses.out = (ses.out || []).filter(function (x) { return ids.indexOf(x) < 0; });
+    if (d.op === "nom") ids.forEach(function (id) { ses.nom = (ses.nom || []).filter(function (x) { return x !== id; }); if (d.on && ses.mem.indexOf(id) >= 0) ses.nom.push(id); }); // "come to the board"
+    if (d.op === "mode") ses.mode = d.mode === "collab" ? "collab" : "copy";
+    if (d.op === "end") { ses.on = 0; ses.mem.forEach(function (id) { if (m[id] && m[id].int === b) setInt(id, 0); }); if (cache.get("gball:" + lesson) === b) cache.remove("gball:" + lesson); }
+    if (d.op === "wipe") ids.forEach(function (id) { if (ses.mem.indexOf(id) >= 0) cache.put(gbKey(lesson, b, "s:" + id), "w" + Date.now() + "|[]", 21600); });
+    cache.put(sk, JSON.stringify(ses), 21600); Object.keys(tk).forEach(function (id) { tkEdit(cache, lesson, id, function (t) { t.int = tk[id]; }); });
+    return { ok: true, mode: ses.mode, mem: ses.mem, nom: ses.nom || [] };
+  } finally { lock.releaseLock(); }
+}
+// writing a layer: the teacher (with the key) writes t, o or p:<id>; a student on the board writes their own s:<id>
+function boardLayer(d) {
+  const lesson = clean(d.lesson, 10), b = gbId(d.b), data = String(d.data || "");
+  if (!lesson || !b) return { ok: false };
+  if (data.length > 95000) return { ok: false, error: "big" };
+  const cache = CacheService.getScriptCache(), ses = JSON.parse(cache.get(gbSes(lesson, b)) || "null");
+  if (!ses || !ses.on) return { ok: false, error: "ended" };
+  let n = "";
+  if (d.key) { if (d.key !== TEACHER_KEY) return { ok: false, error: "key" }; const w = String(d.who || ""); n = w === "t" || w === "o" ? w : (w.indexOf("p:") === 0 && ses.mem.indexOf(w.slice(2)) >= 0 ? w : ""); }
+  else { const me = sid(d.cls, d.name); if (ses.mem.indexOf(me) < 0) return { ok: false, error: "ended" }; n = d.who === "c" && (ses.nom || []).indexOf(me) >= 0 ? "c:" + me : "s:" + me; }
+  if (!n) return { ok: false };
+  const at = Date.now(); cache.put(gbKey(lesson, b, n), at + "|" + data, 21600);
+  return { ok: true, at: String(at) };
+}
+function ansKey(lesson, id) { return ("ans:" + lesson + ":" + id).slice(0, 240); }
+function setWatch(lesson, id, q, until) {
+  const cache = CacheService.getScriptCache(), lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return;
+  try { if (cache.get(stKey(lesson, id))) tkEdit(cache, lesson, id, function (t) { const w = t.wt || {}; if (until) w[q] = until; else delete w[q]; t.wt = w; }); } finally { lock.releaseLock(); }
+}
+
+// a student's notepad (their written working), kept for 6 hours; the hand-in PDF is the permanent copy
+function notepad(d) {
+  const lesson = clean(d.lesson, 10), id = sid(d.cls, d.name), data = String(d.data || "");
+  if (!lesson || data.length > 98000) return { ok: false };
+  CacheService.getScriptCache().put(padKey(lesson, id, String(d.q).slice(0, 60)), JSON.stringify({ label: clean(d.label, 80), data: data }), 21600);
+  return { ok: true };
+}
+// the teacher's feedback on one notepad: a comment, a mark and red pen
+function feedback(d) {
+  if (d.key !== TEACHER_KEY) return { ok: false, error: "key" };
+  const lesson = clean(d.lesson, 10), id = nid(d.id), q = String(d.q || "").slice(0, 60), fb = d.fb || {};
+  const w = Array.isArray(fb.w) ? fb.w.slice(0, 150).map(function (it) { return { x: +it.x || 0, y: +it.y || 0, s: String(it.s || "").slice(0, 400), c: String(it.c || "#1E8E3E").slice(0, 9), z: Math.min(60, +it.z || 26), k: it.k ? 1 : 0 }; }) : [];
+  const keep = { s: Array.isArray(fb.s) ? fb.s.slice(0, 300) : [], w: w, at: Date.now(), final: d.final ? 1 : 0 }; // the teacher's green marks, written on the student's page
+  const json = JSON.stringify(keep); if (json.length > 98000) return { ok: false, error: "too big" };
+  const cache = CacheService.getScriptCache(); cache.put(fbKey(lesson, id, q), json, 21600);
+  const lock = LockService.getScriptLock();
+  if (lock.tryLock(5000)) { try { const st = JSON.parse(cache.get(stKey(lesson, id)) || "null"); if (st) tkEdit(cache, lesson, id, function (t) { t.fbi = t.fbi || {}; t.fbi[q] = keep.at; t.wt = t.wt || {}; if (d.final) delete t.wt[q]; else t.wt[q] = Date.now() + 25000;
+      if (d.final && st.help && d.label && st.help.q === clean(d.label, 80)) t.ack = Date.now(); }); } finally { lock.releaseLock(); } }
+  return { ok: true };
+}
+
+function clean(s, n) { return String(s || "").replace(/[^\w \-'.:·()=+−\/]/g, "").trim().slice(0, n || 40); }
+
+// ---------- the live class ----------
+// Each student has their own record ("st:", what their Chromebook last sent) and a small record of what the teacher has set for them ("tk:":
+// help acknowledged, notepads being watched, feedback, which board they're on). "ro:" lists who has checked in to the lesson.
+// A check-in writes only that student's own record, so check-ins never wait for each other. The script-wide lock is used only when
+// someone new arrives, and by the teacher's actions (which are few).
+function stKey(lesson, id) { return ("st:" + lesson + ":" + id).slice(0, 240); }
+function tkKey(lesson, id) { return ("tk:" + lesson + ":" + id).slice(0, 240); }
+function roKey(lesson) { return "ro:" + lesson; }
+function roster(cache, lesson) { try { return JSON.parse(cache.get(roKey(lesson)) || "[]"); } catch (e) { return []; } }
+function tkEdit(cache, lesson, id, fn) { const t = JSON.parse(cache.get(tkKey(lesson, id)) || "{}"); fn(t); cache.put(tkKey(lesson, id), JSON.stringify(t), 21600); } // call with the lock held
+function getMany(cache, keys) { const o = {}; for (let i = 0; i < keys.length; i += 100) { const g = cache.getAll(keys.slice(i, i + 100)); Object.keys(g).forEach(function (k) { o[k] = g[k]; }); } return o; }
+// the class as one list, the same shape the live screen has always had: { "CLASS|Name": record, with the teacher's settings in it }
+function liveMap(cache, lesson, only) {
+  const ids = only || roster(cache, lesson), m = {}, now = Date.now(); if (!ids.length) return m;
+  const keys = []; ids.forEach(function (id) { keys.push(stKey(lesson, id), tkKey(lesson, id)); });
+  const got = getMany(cache, keys); let gone = 0;
+  ids.forEach(function (id) {
+    const s = got[stKey(lesson, id)]; if (!s) { gone++; return; }
+    const r = JSON.parse(s); if (now - r.at > 3 * 3600e3) { gone++; return; }
+    const t = JSON.parse(got[tkKey(lesson, id)] || "{}"); r.ack = t.ack || 0; r.fbi = t.fbi || {}; r.wt = t.wt || {}; r.int = t.int || 0; m[id] = r;
+  });
+  if (!only && gone > 20) { const lock = LockService.getScriptLock(); if (lock.tryLock(200)) { try { cache.put(roKey(lesson), JSON.stringify(roster(cache, lesson).filter(function (id) { return m[id] || ids.indexOf(id) < 0; })), 21600); } finally { lock.releaseLock(); } } } // tidy the list now and then
+  return m;
+}
+function beat(d) {
+  const lesson = clean(d.lesson, 10), cls = clean(d.cls, 12).toUpperCase(), name = cleanName(d.name);
+  if (!lesson || !name) return { ok: false };
+  const cache = CacheService.getScriptCache(), id = cls + "|" + name, now = Date.now(), sk = stKey(lesson, id);
+  const got = cache.getAll([sk, tkKey(lesson, id), roKey(lesson), "gball:" + lesson, "rev:" + lesson, "mon:" + lesson]);
+  const was = JSON.parse(got[sk] || "{}"); let t = JSON.parse(got[tkKey(lesson, id)] || "{}");
+  if (d.t === "bye") { if (got[sk]) { was.left = now; cache.put(sk, JSON.stringify(was), 10800); } }
+  else {
+    const rec = { name: name, cls: cls, at: now, vis: d.vis === "hidden" ? "hidden" : "visible", focus: !!d.focus, idle: Math.max(0, +d.idle || 0), sec: clean(d.sec, 24), bu: clean(d.bu, 30), vq: String(d.vq || "").slice(0, 60), vqt: String(d.vqt || "").slice(0, 100), ty: String(d.ty || "").slice(0, 60), npo: String(d.npo || "").slice(0, 60),
+      r: String(d.r || "").replace(/[^012]/g, "").slice(0, 200), w: String(d.w || "").replace(/[^0-9]/g, "").slice(0, 200),
+      help: d.help && d.help.at ? { q: clean(d.help.q, 80), at: +d.help.at } : null, left: 0,
+      np: (function () { const o = {}; Object.keys(d.np || {}).slice(0, 80).forEach(function (k) { o[String(k).slice(0, 60)] = +d.np[k] || 1; }); return o; })(), mc: (function () { const o = {}; Object.keys(d.mc || {}).slice(0, 40).forEach(function (k) { const v = d.mc[k]; if (Array.isArray(v) && v[0] >= 0 && v[0] < 6) o[String(k).slice(0, 8)] = [Math.floor(v[0]), +v[1] || 0]; }); return o; })(), npl: d.npl && d.npl.k ? { k: String(d.npl.k).slice(0, 60), at: +d.npl.at || 0 } : was.npl || null };
+    cache.put(sk, JSON.stringify(rec), 10800);
+    let ro = []; try { ro = JSON.parse(got[roKey(lesson)] || "[]"); } catch (e) { ro = []; }
+    const all = got["gball:" + lesson]; let s2 = null, joinBoard = false; // a whole-class board (the slide whiteboard): students who join late are put on it too
+    if (all) { s2 = JSON.parse(cache.get(gbSes(lesson, all)) || "null"); joinBoard = !!(s2 && s2.on && ((s2.mem.indexOf(id) < 0 && (s2.out || []).indexOf(id) < 0) || (s2.mem.indexOf(id) >= 0 && !t.int))); }
+    if (ro.indexOf(id) < 0 || joinBoard) { // someone new: the only time a check-in waits for the lock
+      const lock = LockService.getScriptLock();
+      if (lock.tryLock(5000)) { try {
+        const r2 = roster(cache, lesson); if (r2.indexOf(id) < 0) { r2.push(id); cache.put(roKey(lesson), JSON.stringify(r2.slice(-400)), 21600); }
+        if (all) { const sk2 = gbSes(lesson, all); s2 = JSON.parse(cache.get(sk2) || "null"); if (s2 && s2.on) { if (s2.mem.indexOf(id) < 0 && (s2.out || []).indexOf(id) < 0) { s2.mem.push(id); cache.put(sk2, JSON.stringify(s2), 21600); }
+          t = JSON.parse(cache.get(tkKey(lesson, id)) || "{}"); if (s2.mem.indexOf(id) >= 0 && !t.int) tkEdit(cache, lesson, id, function (x) { x.int = all; t = x; }); } }
+      } finally { lock.releaseLock(); } }
+    }
+  }
+  if (d.ans && typeof d.ans === "object") { const a = JSON.stringify(d.ans); if (a.length < 95000) cache.put(ansKey(lesson, id), a, 21600); }
+  const here = d.t !== "bye" || !!got[sk];
+  const wt = {}; if (here) Object.keys(t.wt || {}).forEach(function (q) { if (t.wt[q] > now) wt[q] = t.wt[q]; });
+  const rv = JSON.parse(got["rev:" + lesson] || "{}"), rev = {}; // multiple-choice answers the teacher has revealed to this student's class
+  Object.keys(rv).forEach(function (q) { if (!rv[q].cls || rv[q].cls === cls) rev[q] = rv[q].at; });
+  const mo = JSON.parse(got["mon:" + lesson] || "null"), mon = { on: mo && mo.until > now ? 1 : 0, me: mo && mo.until > now && mo.focus === id ? 1 : 0 };
+  return { ok: true, ack: (here && t.ack) || 0, fb: (here && t.fbi) || {}, wt: wt, rev: rev, int: (here && t.int) || 0, mon: mon, now: now };
+}
+
+function folder(parent, name) { const it = parent.getFoldersByName(name); return it.hasNext() ? it.next() : parent.createFolder(name); }
+
+function handin(d) {
+  const lesson = clean(d.lesson, 10) || "Lesson", cls = clean(d.cls, 12).toUpperCase() || "No class", name = cleanName(d.name) || "No name";
+  const root = folder(DriveApp.getRootFolder(), FOLDER_NAME), dir = folder(folder(root, lesson), cls);
+  const when = Utilities.formatDate(new Date(), "Europe/London", "yyyy-MM-dd HH.mm");
+  const pdf = Utilities.newBlob(String(d.html || "").slice(0, 12000000), "text/html", "handin.html").getAs("application/pdf").setName(lesson + " " + cls + " " + name + " " + when + ".pdf");
+  const file = dir.createFile(pdf);
+  // let the student open their own copy (school accounts: anyone in the school with the link)
+  try { file.setSharing(DriveApp.Access.DOMAIN_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) {
+    try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e2) { /* sharing restricted: the teacher still has it */ } }
+  const checked = canRead({ cls: d.cls, name: d.name, code: d.code });
+  log(root, [new Date(), lesson, cls, name, clean(d.score, 200) + (classRows().length && !checked ? " · NAME NOT CHECKED (no valid book code)" : ""), file.getUrl()]);
+  // only the right book code puts a lesson in a student's book; without it the PDF is still saved, marked as not checked
+  if (d.chapter && d.chapter.html && checked) { try { saveChapter(d, cleanCls(d.cls), cleanName(d.name)); } catch (err) { /* the PDF is safe even if the book copy fails */ } }
+  return { ok: true, url: file.getUrl() };
+}
+
+// a marked notepad page (the student's working with your green marking), saved next to that class's hand-ins
+function marked(d) {
+  if (d.key !== TEACHER_KEY) return { ok: false, error: "key" };
+  const img = String(d.img || ""); if (!/^data:image\/(jpeg|png);base64,/.test(img) || img.length > 6000000) return { ok: false, error: "image" };
+  const lesson = clean(d.lesson, 10) || "Lesson", cls = clean(d.cls, 12).toUpperCase() || "No class", name = cleanName(d.name) || "No name", label = clean(d.label, 80) || "a question";
+  const esc = function (t) { return String(t || "").replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  const words = (Array.isArray(d.words) ? d.words : []).slice(0, 40).map(function (t) { return esc(String(t).slice(0, 400)); });
+  const root = folder(DriveApp.getRootFolder(), FOLDER_NAME), dir = folder(folder(root, lesson), cls);
+  const when = Utilities.formatDate(new Date(), "Europe/London", "yyyy-MM-dd HH.mm");
+  const html = '<html><body style="font-family:Arial,sans-serif"><h2 style="margin:0 0 4px">' + esc(lesson) + ' · ' + esc(name) + ' · ' + esc(cls) + '</h2>' +
+    '<p style="margin:0 0 10px;color:#1E6B34"><b>Teacher feedback</b> on ' + esc(label) + ', ' + esc(when) + (d.marks ? ' <b>' + esc(String(d.marks).slice(0, 60)) + '</b>' : '') + '</p>' +
+    (words.length ? '<div style="border-left:4px solid #1E8E3E;padding:4px 10px;margin:0 0 10px;color:#1E5E2E">' + words.join('<br>') + '</div>' : '') +
+    '<img src="' + img + '" style="width:16cm;border:1px solid #ccc"><p style="font-size:9pt;color:#666">© J. Wilkinson 2026 · All rights reserved</p></body></html>';
+  const pdf = Utilities.newBlob(html, "text/html", "marked.html").getAs("application/pdf").setName(lesson + " " + cls + " " + name + " feedback " + label.replace(/[·:]/g, "-").slice(0, 40) + " " + when + ".pdf");
+  const file = dir.createFile(pdf);
+  try { file.setSharing(DriveApp.Access.DOMAIN_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) { /* sharing restricted: the teacher still has it */ }
+  log(root, [new Date(), lesson, cls, name, "Teacher feedback: " + label, file.getUrl()]);
+  return { ok: true, url: file.getUrl() };
+}
+
+function log(root, row) {
+  const it = root.getFilesByName("Hand-in log");
+  let ss;
+  if (it.hasNext()) ss = SpreadsheetApp.open(it.next());
+  else { ss = SpreadsheetApp.create("Hand-in log"); DriveApp.getFileById(ss.getId()).moveTo(root); ss.getSheets()[0].appendRow(["Time", "Lesson", "Class", "Name", "Score", "PDF"]); }
+  ss.getSheets()[0].appendRow(row);
+}
+
+
+// ===== Student books: every hand-in also becomes a chapter in that student's book for the unit =====
+// A spreadsheet "JW Maths records" (in your hand-ins folder) holds your class lists, each student's book code, and an index of chapters.
+// The chapters themselves are saved in "JW Maths books / <unit> / <class> / <name>".
+function records() {
+  const root = folder(DriveApp.getRootFolder(), FOLDER_NAME), it = root.getFilesByName("JW Maths records");
+  if (it.hasNext()) return SpreadsheetApp.open(it.next());
+  const ss = SpreadsheetApp.create("JW Maths records"); DriveApp.getFileById(ss.getId()).moveTo(root);
+  const c = ss.getSheets()[0]; c.setName("Classes"); c.appendRow(["Class", "Name", "Book code"]);
+  ss.insertSheet("Books").appendRow(["Handed in", "Unit", "Unit title", "Class", "Name", "Lesson", "Lesson title", "File", "Summary", "Progress"]);
+  return ss;
+}
+function cleanCls(c) { return clean(c, 12).toUpperCase(); }
+function cleanName(n) { return String(n || "").replace(/[^\p{L}\p{N} \-'.,]/gu, "").replace(/\s+/g, " ").replace(/\s*,\s*/g, ", ").replace(/^[ ,]+|[ ,]+$/g, "").slice(0, 40); }
+function flip(n) { n = cleanName(n); if (!n || n.indexOf(",") >= 0) return n; const w = n.split(" "); return w.length < 2 ? n : w[w.length - 1] + ", " + w.slice(0, -1).join(" "); }
+function nameKey(n) { return flip(n).toLowerCase(); } // "Nia Cole" and "Cole, Nia" are the same student
+function sid(cls, name) { return cleanCls(cls) + "|" + cleanName(name); } // a student's id: CLASS|Name
+function nid(id) { id = String(id || ""); const i = id.indexOf("|"); return (i < 0 ? id : sid(id.slice(0, i), id.slice(i + 1))).slice(0, 60); } // keeps accents (Zoë, Siân)
+function classRows() {
+  const cache = CacheService.getScriptCache(), hit = cache.get("classrows"); if (hit) return JSON.parse(hit);
+  const v = records().getSheetByName("Classes").getDataRange().getValues().slice(1)
+    .filter(function (r) { return r[0] && r[1]; }).map(function (r) { return { cls: cleanCls(r[0]), name: cleanName(r[1]), code: String(r[2] || "").trim().toLowerCase() }; });
+  cache.put("classrows", JSON.stringify(v), 600); return v;
+}
+function classLists() { const o = {}; classRows().forEach(function (r) { (o[r.cls] = o[r.cls] || []).push(r.name); }); Object.keys(o).forEach(function (k) { o[k].sort(function (a, b) { return a.localeCompare(b, "en", { sensitivity: "base" }); }); }); return o; }
+const CODE_WORDS = ["owl", "fox", "elm", "oak", "kite", "moon", "star", "wave", "leaf", "bear", "lynx", "hawk", "pine", "rain", "sun", "reef", "wolf", "fern", "lark", "jade"];
+function newCode(used) { let c; do { c = CODE_WORDS[Math.floor(Math.random() * CODE_WORDS.length)] + "-" + (10 + Math.floor(Math.random() * 90)); } while (used[c]); used[c] = 1; return c; }
+// replace the class lists (keeping everyone's existing book code)
+function saveClasses(d) {
+  const w = who(d); if (!w || w.role === "leader") return { ok: false, error: "key" };
+  const lists = d.classes || {}, old = {}, used = {}, rows = [], moved = [], own = classOwners(), mine = {};
+  Object.keys(lists).forEach(function (k) { const c = cleanCls(k); if (c) mine[c] = 1; });
+  if (w.role === "teacher") { // a teacher can't take a class that belongs to someone else
+    const clash = Object.keys(mine).filter(function (c) { return (own[c] && own[c] !== w.user) || (!own[c] && classRows().some(function (r) { return r.cls === c; })); });
+    if (clash.length) return { ok: false, error: "taken", classes: clash };
+  }
+  classRows().forEach(function (r) { old[r.cls + "|" + nameKey(r.name)] = r; used[r.code] = 1; });
+  if (w.role === "teacher") classRows().forEach(function (r) { if (!mayEdit(w, r.cls)) rows.push([r.cls, r.name, r.code]); }); // everyone else's classes stay as they are
+  Object.keys(lists).forEach(function (k) { const cls = cleanCls(k); if (!cls) return;
+    (lists[k] || []).map(flip).filter(String).forEach(function (n) { const id = cls + "|" + nameKey(n); if (rows.some(function (r) { return r[0] + "|" + nameKey(r[1]) === id; })) return; const was = old[id];
+      if (was && was.name !== n) moved.push([cls, was.name, cls, n]); rows.push([cls, n, was ? was.code : newCode(used)]); }); });
+  const sh = records().getSheetByName("Classes"); sh.clearContents(); sh.appendRow(["Class", "Name", "Book code"]);
+  if (rows.length) sh.getRange(2, 1, rows.length, 3).setValues(rows);
+  CacheService.getScriptCache().remove("classrows");
+  if (w.role === "teacher") Object.keys(mine).forEach(function (c) { own[c] = w.user; });
+  const left = {}; rows.forEach(function (r) { left[r[0]] = 1; }); Object.keys(own).forEach(function (c) { if (!left[c]) delete own[c]; }); // a deleted class forgets whose it was
+  PropertiesService.getScriptProperties().setProperty("CLASS_OWNERS", JSON.stringify(own));
+  moved.forEach(function (m) { moveBooks(m[0], m[1], m[2], m[3]); });
+  return { ok: true, rows: classRows().filter(function (r) { return mayEdit(w, r.cls); }) };
+}
+// Live screens: the teacher has it open (students check in faster), and which student they're looking at
+function monitor(d) {
+  if (d.key !== TEACHER_KEY) return { ok: false, error: "key" };
+  const now = Date.now();
+  CacheService.getScriptCache().put("mon:" + clean(d.lesson, 10), JSON.stringify({ until: d.on ? now + 40000 : 0, focus: d.on && d.focus ? nid(d.focus) : "" }), 600);
+  return { ok: true };
+}
+// the student the teacher is looking at sends what's on their lesson screen; kept for 10 minutes
+function screen(d) {
+  const lesson = clean(d.lesson, 10), id = sid(d.cls, d.name); if (!lesson || !cleanName(d.name)) return { ok: false };
+  const cache = CacheService.getScriptCache(), mo = JSON.parse(cache.get("mon:" + lesson) || "null");
+  if (!mo || mo.until < Date.now() || mo.focus !== id) return { ok: true, stop: 1 }; // nobody is looking
+  let s = JSON.stringify({ v: d.v || {}, st: d.st || {}, at: Date.now() });
+  if (s.length > 98000) { const st = Object.assign({}, d.st || {}); delete st.np; s = JSON.stringify({ v: d.v || {}, st: st, at: Date.now() }); }
+  if (s.length > 98000) s = JSON.stringify({ v: d.v || {}, st: {}, at: Date.now(), big: 1 });
+  cache.put("mv:" + lesson + ":" + id, s, 600);
+  return { ok: true };
+}
+// rename a student, or move them to another class: they keep their book code and their book
+function renameStudent(d) {
+  const cls = cleanCls(d.cls), name = cleanName(d.name), toCls = cleanCls(d.toCls || d.cls), to = flip(d.to), w = who(d);
+  if (!mayEdit(w, cls) || !mayEdit(w, toCls)) return { ok: false, error: "key" };
+  if (!toCls || !to) return { ok: false, error: "empty" };
+  const sh = records().getSheetByName("Classes"), v = sh.getDataRange().getValues(); let row = -1;
+  for (let i = 1; i < v.length; i++) { const same = cleanCls(v[i][0]) === cls && nameKey(v[i][1]) === nameKey(name);
+    if (same) row = i; else if (cleanCls(v[i][0]) === toCls && nameKey(v[i][1]) === nameKey(to)) return { ok: false, error: "taken" }; }
+  if (row < 0) return { ok: false, error: "name" };
+  const was = cleanName(v[row][1]);
+  sh.getRange(row + 1, 1, 1, 2).setValues([[toCls, to]]); SpreadsheetApp.flush();
+  CacheService.getScriptCache().remove("classrows");
+  moveBooks(cls, was, toCls, to);
+  return { ok: true, rows: classRows().filter(function (r) { return mayEdit(w, r.cls); }) };
+}
+// point a student's handed-in lessons at their new name or class (the files themselves stay where they are)
+function moveBooks(cls, name, toCls, to) {
+  [["Books", 4], ["Book questions", 3], ["Notes", 3], ["Note replies", 2], ["Students", 1]].forEach(function (t) {
+    const sh = records().getSheetByName(t[0]); if (!sh) return; const n = sh.getLastRow() - 1; if (n < 1) return;
+    const r = sh.getRange(2, t[1], n, 2), v = r.getValues(); let hit = false;
+    v.forEach(function (x) { if (cleanCls(x[0]) === cls && x[1] && nameKey(x[1]) === nameKey(name)) { x[0] = toCls; x[1] = to; hit = true; } });
+    if (hit) { r.setValues(v); SpreadsheetApp.flush(); }
+  });
+  CacheService.getScriptCache().removeAll(["bookindex", "extras"]);
+}
+// give one student a new book code (typed by the teacher, or made up); the old one stops working at once
+function setCode(d) {
+  const w = who(d); if (!mayEdit(w, d.cls)) return { ok: false, error: "key" };
+  const cls = cleanCls(d.cls), name = nameKey(d.name); let code = String(d.code || "").trim().toLowerCase();
+  if (code && !/^[a-z0-9-]{4,20}$/.test(code)) return { ok: false, error: "format" };
+  const sh = records().getSheetByName("Classes"), v = sh.getDataRange().getValues(), used = {}; let row = -1;
+  for (let i = 1; i < v.length; i++) { const c = String(v[i][2] || "").trim().toLowerCase(); if (cleanCls(v[i][0]) === cls && nameKey(v[i][1]) === name) row = i; else if (c) used[c] = 1; }
+  if (row < 0) return { ok: false, error: "name" };
+  if (code && used[code]) return { ok: false, error: "taken" };
+  if (!code) code = newCode(used);
+  sh.getRange(row + 1, 3).setValue(code); SpreadsheetApp.flush();
+  CacheService.getScriptCache().remove("classrows");
+  return { ok: true, code: code, rows: classRows().filter(function (r) { return mayEdit(w, r.cls); }) };
+}
+function canRead(p) {
+  if (p.key && p.key === TEACHER_KEY) return true;
+  const code = String(p.code || "").trim().toLowerCase(); if (!code) return false;
+  const cls = cleanCls(p.cls), name = nameKey(p.name);
+  return classRows().some(function (r) { return r.cls === cls && nameKey(r.name) === name && r.code === code; });
+}
+// a student's lesson as they work: kept in "JW Maths saves" on the teacher's Drive, so a refresh or another Chromebook loses nothing
+function saveDir(lesson, cls) { return folderPath(["JW Maths saves", lesson, cls]); }
+// Drive is slow to search by name, so a folder or file is looked up by name once, then found straight from its id (remembered 6 hours)
+function folderPath(names) {
+  const cache = CacheService.getScriptCache(), key = ("dir:" + names.join("/")).slice(0, 240), id = cache.get(key);
+  if (id) { try { const f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (e) { /* gone: look it up again */ } }
+  let f = DriveApp.getRootFolder(); names.forEach(function (n) { f = folder(f, n); });
+  if (names.indexOf(LOAD_CLASS) < 0) cache.put(key, f.getId(), 21600); // the load test's pretend class is deleted afterwards: never remembered
+  return f;
+}
+function knownFile(key, find) { // find() is the slow way (a folder search): it returns a file, or null
+  const cache = CacheService.getScriptCache(), id = cache.get(key);
+  if (id) { try { const f = DriveApp.getFileById(id); if (!f.isTrashed()) return f; } catch (e) { /* gone */ } }
+  const f = find(); if (f && key.indexOf(LOAD_CLASS) < 0) cache.put(key, f.getId(), 21600); return f;
+}
+function saveWork(d) {
+  if (!canRead(d)) return { ok: false, error: "code" };
+  const lesson = clean(d.lesson, 10), cls = cleanCls(d.cls), name = cleanName(d.name); if (!lesson || !name) return { ok: false };
+  const s = JSON.stringify({ at: +d.at || Date.now(), st: String(d.st || ""), wb: String(d.wb || "") }), fn = name + ".json";
+  const f = knownFile(("svf:" + lesson + ":" + cls + "|" + nameKey(name)).slice(0, 240), function () { const dir = saveDir(lesson, cls), it = dir.getFilesByName(fn); return it.hasNext() ? it.next() : dir.createFile(fn, "{}", "application/json"); });
+  f.setContent(s);
+  const cache = CacheService.getScriptCache(), ck = "sv:" + lesson + ":" + cls + "|" + nameKey(name);
+  try { if (s.length < 95000) cache.put(ck, s, 21600); else cache.remove(ck); } catch (e) { cache.remove(ck); }
+  return { ok: true };
+}
+function loadWork(p) {
+  if (!canRead(p)) return { ok: false, error: "code" };
+  const lesson = clean(p.lesson, 10), cls = cleanCls(p.cls), name = cleanName(p.name), cache = CacheService.getScriptCache(), hit = cache.get("sv:" + lesson + ":" + cls + "|" + nameKey(name));
+  if (hit) return { ok: true, sv: JSON.parse(hit) };
+  const f = knownFile(("svf:" + lesson + ":" + cls + "|" + nameKey(name)).slice(0, 240), function () { const it = saveDir(lesson, cls).getFilesByName(name + ".json"); return it.hasNext() ? it.next() : null; });
+  return { ok: true, sv: f ? JSON.parse(f.getBlob().getDataAsString() || "null") : null };
+}
+// a chapter of the student's book: each hand-in adds one; while they work, one "in progress" chapter is kept up to date
+function saveChapter(d, cls, name, draft) {
+  const c = d.chapter, unit = clean(c.unit, 12) || "Unit", unitTitle = clean(c.unitTitle, 80), lesson = clean(d.lesson, 10), title = clean(c.title, 80);
+  const path = ["JW Maths books", unit + (unitTitle ? " " + unitTitle : ""), cls, name], dir = function () { return folderPath(path); };
+  const when = Utilities.formatDate(new Date(), "Europe/London", "yyyy-MM-dd HH.mm"), html = String(c.html).slice(0, 15000000);
+  const stats = JSON.stringify(c.stats || {}).slice(0, 45000), summary = (draft ? "In progress · " : "") + clean(c.summary, 280), sh = records().getSheetByName("Books");
+  if (draft) {
+    const fn = lesson + " (in progress).html", fk = ("drf:" + path.join("/") + "/" + lesson).slice(0, 240);
+    const f = knownFile(fk, function () { const d0 = dir(), it = d0.getFilesByName(fn); return it.hasNext() ? it.next() : d0.createFile(Utilities.newBlob("", "text/html", fn)); }); f.setContent(html);
+    const rowVals = [[new Date(), unit, unitTitle, cls, name, lesson, title, f.getId(), summary, stats]], cache = CacheService.getScriptCache(), rk = ("drr:" + f.getId()).slice(0, 240);
+    let row = +cache.get(rk) || 0; // the sheet row is remembered too, and checked before it's written over (rows can move)
+    if (row > 1 && row <= sh.getLastRow() && String(sh.getRange(row, 8).getValue()) === f.getId()) { /* still the right row */ }
+    else { row = 0; const ids = sh.getRange(1, 8, Math.max(1, sh.getLastRow()), 1).getValues(); for (let i = 1; i < ids.length; i++) if (String(ids[i][0]) === f.getId()) row = i + 1; }
+    if (row > 1) sh.getRange(row, 1, 1, 10).setValues(rowVals); else { sh.appendRow(rowVals[0]); row = sh.getLastRow(); }
+    if (cls !== LOAD_CLASS) cache.put(rk, String(row), 21600);
+    try { if (String(stats).length < 90000) cache.put("bst:" + f.getId(), String(stats), 21600); } catch (e) { /* read from the sheet next time */ }
+  } else {
+    const f = dir().createFile(Utilities.newBlob(html, "text/html", lesson + " " + when + ".html"));
+    sh.appendRow([new Date(), unit, unitTitle, cls, name, lesson, title, f.getId(), summary, stats]);
+    try { CacheService.getScriptCache().put("bst:" + f.getId(), String(stats), 21600); } catch (e) { /* read from the sheet next time */ }
+  }
+  CacheService.getScriptCache().remove("bookindex");
+}
+function bookIndex() { // [time, unit, unit title, class, name, lesson, lesson title, file id, summary]
+  const cache = CacheService.getScriptCache(), hit = cache.get("bookindex"); if (hit) return JSON.parse(hit);
+  const v = records().getSheetByName("Books").getDataRange().getValues().slice(1).filter(function (r) { return r[7]; })
+    .map(function (r) { return [new Date(r[0]).getTime(), String(r[1]), String(r[2]), cleanCls(r[3]), cleanName(r[4]), String(r[5]), String(r[6]), String(r[7]), String(r[8] || "")]; });
+  try { cache.put("bookindex", JSON.stringify(v), 300); } catch (e) { /* too big to cache: read each time */ }
+  return v;
+}
+// one student's book for one unit: the latest hand-in of each lesson, in lesson order
+function readBook(p) {
+  const unit = String(p.unit || ""), cls = cleanCls(p.cls), name = cleanName(p.name), rows = bookIndex().filter(function (r) { return r[1] === unit && r[3] === cls && nameKey(r[4]) === nameKey(name); });
+  const prog = {}; records().getSheetByName("Books").getDataRange().getValues().slice(1).forEach(function (r) { if (r[7]) prog[String(r[7])] = String(r[9] || ""); });
+  const draft = function (r) { return String(r[8]).indexOf("In progress") === 0; };
+  const by = {}; rows.forEach(function (r) { const k = r[5]; if (!by[k]) by[k] = { n: 0, at: [] }; if (!draft(r)) { by[k].n++; by[k].at.push(r[0]); }
+    const cur = by[k].row; if (!cur || (draft(cur) && !draft(r)) || (draft(cur) === draft(r) && r[0] > cur[0])) by[k].row = r; });
+  const num = function (l) { const m = String(l).match(/(\d+)\D*$/); return m ? +m[1] : 0; };
+  const chapters = Object.keys(by).sort(function (a, b) { return num(a) - num(b); }).map(function (k) { const r = by[k].row;
+    let html = ""; try { html = DriveApp.getFileById(r[7]).getBlob().getDataAsString(); } catch (e) { html = "<p>This chapter's file could not be opened.</p>"; }
+    let stats = null; try { stats = prog[r[7]] ? JSON.parse(prog[r[7]]) : null; } catch (e) { stats = null; }
+    return { lesson: k, title: r[6], at: r[0], times: by[k].at.sort(), summary: r[8], html: html, stats: stats }; });
+  return { ok: true, unit: unit, unitTitle: rows.length ? rows[0][2] : "", cls: cls, name: name, chapters: chapters };
+}
+
+// Run this once from the editor (select "setup", press Run) to give the script permission to use your Drive.
+function setup() { folder(DriveApp.getRootFolder(), FOLDER_NAME); Logger.log("Ready. Now deploy it as a web app."); }
+
+
+// ---------- Firebase Hosting: the lesson pages, served from Firebase so a whole school can open them at once ----------
+// Your Drive folder "JW Maths lesson pages" stays the master copy. Every 10 minutes the script checks it; when there's a newer set,
+// it copies the pages to https://jw-maths-live.web.app/pages/ . Lessons and the home page fetch from there, and from this script if that fails.
+const FB_SITE = "jw-maths-live", FB_PAGES = "https://" + FB_SITE + ".web.app/pages/";
+function setupFirebaseHosting() { // run this ONCE from the editor (pick it in the list at the top, then Run). It asks for permission the first time.
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === "hostingCheck") ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger("hostingCheck").timeBased().everyMinutes(10).create();
+  let db; try { db = firebaseDbSetup(); Logger.log("Live database: " + db); } catch (e) { Logger.log("Problem with the live database: " + (e.message || e)); return { ok: false, error: String(e.message || e) }; }
+  PropertiesService.getScriptProperties().deleteProperty("HOSTED");
+  const r = hostingCheck(); Logger.log(r.ok ? "Done: the lesson pages are on " + FB_PAGES : "Problem: " + r.error); return r;
+}
+function hostingCheck() {
+  const pr = PropertiesService.getScriptProperties(), busy = +pr.getProperty("HOSTING_BUSY") || 0;
+  if (Date.now() - busy < 8 * 60e3) return { ok: false, error: "already copying" }; // another copy is under way
+  let f = null; const it = pagesFolder().getFilesByName("manifest.json"); while (it.hasNext()) { const x = it.next(); if (!f || x.getDateCreated() > f.getDateCreated()) f = x; }
+  if (!f) return { ok: false, error: "no manifest.json in JW Maths lesson pages" };
+  try { if (pr.getProperty("K_SET") !== keyTag()) firebaseKey(); } catch (e) { pr.setProperty("HOSTED_ERR", "live database key: " + String(e.message || e).slice(0, 300)); } // a changed teacher key reaches the live database too
+  if (pr.getProperty("HOSTED") === f.getId()) return { ok: true, same: true };
+  pr.setProperty("HOSTING_BUSY", String(Date.now()));
+  try { const n = hostingDeploy(JSON.parse(f.getBlob().getDataAsString("UTF-8")));
+    pr.setProperties({ HOSTED: f.getId(), HOSTED_AT: new Date().toISOString(), HOSTED_ERR: "" }); return { ok: true, pages: n }; }
+  catch (e) { pr.setProperty("HOSTED_ERR", String(e.message || e).slice(0, 500)); return { ok: false, error: String(e.message || e) }; }
+  finally { pr.deleteProperty("HOSTING_BUSY"); }
+}
+function hostingDeploy(m) { // Firebase Hosting's own upload steps: a new version, its files (gzipped), finalise, release
+  // (billed to and allowed by your Firebase project, jw-maths-live, where Hosting is switched on; not the script's hidden project)
+  const api = "https://firebasehosting.googleapis.com/v1beta1/", site = "sites/" + FB_SITE, tok = ScriptApp.getOAuthToken();
+  const call = function (method, url, body) {
+    const r = UrlFetchApp.fetch(url, { method: method, contentType: "application/json", payload: body ? JSON.stringify(body) : "", headers: { Authorization: "Bearer " + tok, "X-Goog-User-Project": FB_SITE }, muteHttpExceptions: true });
+    const c = r.getResponseCode(), t = r.getContentText(); if (c >= 300) throw new Error("Firebase said " + c + " to " + url.replace(api, "") + ": " + t.slice(0, 300)); return t ? JSON.parse(t) : {};
+  };
+  const hex = function (b) { return b.map(function (x) { return ("0" + ((x + 256) % 256).toString(16)).slice(-2); }).join(""); };
+  const dir = pagesFolder(), files = {}, gz = {};
+  const add = function (path, bytes) { const z = Utilities.gzip(Utilities.newBlob(bytes)).getBytes(), h = hex(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, z)); files[path] = h; gz[h] = z; };
+  Object.keys(m.files || {}).forEach(function (id) { const x = m.files[id], it = dir.getFilesByName(id + " " + x.v + ".html"); if (!it.hasNext()) throw new Error("the Drive folder is missing " + id + " " + x.v + ".html"); add("/pages/" + x.file, it.next().getBlob().getBytes()); });
+  add("/pages/manifest.json", Utilities.newBlob(JSON.stringify(m)).getBytes());
+  add("/index.html", Utilities.newBlob('<!DOCTYPE html><html lang="en-GB"><meta charset="utf-8"><title>JW Maths</title><p style="font-family:sans-serif">JW Maths lesson pages.</p></html>').getBytes());
+  const open = { "Access-Control-Allow-Origin": "*" };
+  const v = call("post", api + site + "/versions", { config: { headers: [
+    { glob: "/pages/*.html", headers: Object.assign({ "Cache-Control": "public, max-age=31536000, immutable" }, open) }, // a version's file never changes
+    { glob: "/pages/manifest.json", headers: Object.assign({ "Cache-Control": "no-cache" }, open) } ] } });
+  const pop = call("post", api + v.name + ":populateFiles", { files: files });
+  (pop.uploadRequiredHashes || []).forEach(function (h) {
+    const r = UrlFetchApp.fetch(pop.uploadUrl + "/" + h, { method: "post", contentType: "application/octet-stream", payload: gz[h], headers: { Authorization: "Bearer " + tok, "X-Goog-User-Project": FB_SITE }, muteHttpExceptions: true });
+    if (r.getResponseCode() >= 300) throw new Error("upload failed: " + r.getResponseCode() + " " + r.getContentText().slice(0, 200));
+  });
+  call("patch", api + v.name + "?update_mask=status", { status: "FINALIZED" });
+  call("post", api + site + "/releases?versionName=" + encodeURIComponent(v.name));
+  return Object.keys(files).length;
+}
+
+
+// ---------- the live database (Firebase Realtime Database): who may read and write what ----------
+// Students sign in anonymously; each one writes only their own records. The teacher is whoever has written the teacher key
+// to t/<their id>; the key itself is kept in "k", which nobody can read (only this script sets it). These rules are set by this script.
+const FB_DB = "https://jw-maths-live-default-rtdb.europe-west1.firebasedatabase.app";
+function fbRules() {
+  const me = "auth != null && auth.uid === $uid", T = "auth != null && root.child('k').exists() && root.child('t').child(auth.uid).val() === root.child('k').val()";
+  return { rules: {
+    k: { ".read": false, ".write": false },
+    t: { $uid: { ".read": me, ".write": me + " && (!newData.exists() || (root.child('k').exists() && newData.val() === root.child('k').val()))" } },
+    L: { $lid: {
+      ".read": T, ".write": T, // the teacher: everything in a lesson
+      mon: { ".read": "auth != null" }, // what the teacher is doing (Live screens on, a board, revealed answers): every student reads it
+      p: { $uid: { ".write": me } }, // each student: who they are and where they are in the lesson
+      s: { $uid: { ".write": me } }, // their screen, while the teacher has Live screens open
+      a: { $uid: { ".write": me, ".validate": "newData.isString() && newData.val().length < 100000" } }, // what they've answered
+      fb: { $uid: { ".read": me } }, // the teacher's marking on their notepads
+      ts: { $uid: { ".read": me } } // what the teacher has set for them ("On my way", which board)
+    } }
+  } };
+}
+function keyTag() { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, "jw|" + TEACHER_KEY)).slice(0, 16); }
+function fbRest(method, path, body) {
+  const r = UrlFetchApp.fetch(FB_DB + path + "?access_token=" + encodeURIComponent(ScriptApp.getOAuthToken()), { method: method, contentType: "application/json", payload: body === undefined ? "" : body, muteHttpExceptions: true });
+  if (r.getResponseCode() >= 300) throw new Error("the live database said " + r.getResponseCode() + " to " + path + ": " + r.getContentText().slice(0, 300));
+  return r.getContentText();
+}
+function firebaseKey() { fbRest("put", "/k.json", JSON.stringify(TEACHER_KEY)); PropertiesService.getScriptProperties().setProperty("K_SET", keyTag()); }
+function firebaseDbSetup() { // keeps a copy of the rules that were there, then sets these
+  const was = fbRest("get", "/.settings/rules.json"), want = JSON.stringify(fbRules(), null, 2);
+  let same = false; try { same = JSON.stringify(JSON.parse(was)) === JSON.stringify(fbRules()); } catch (e) { /* the old rules had comments: different */ }
+  firebaseKey();
+  if (same) return "rules already up to date";
+  DriveApp.getRootFolder().createFile("JW Maths Firebase rules before " + Utilities.formatDate(new Date(), "Europe/London", "yyyy-MM-dd HH.mm") + ".json", was, "application/json");
+  fbRest("put", "/.settings/rules.json", want);
+  return "rules updated (the old ones are saved in your Drive)";
+}
+function restoreFirebaseRules() { // if something goes wrong: puts back the rules saved before the last change
+  let f = null; const it = DriveApp.getRootFolder().searchFiles("title contains 'JW Maths Firebase rules before'"); while (it.hasNext()) { const x = it.next(); if (!f || x.getDateCreated() > f.getDateCreated()) f = x; }
+  if (!f) { Logger.log("No saved rules found."); return; }
+  fbRest("put", "/.settings/rules.json", f.getBlob().getDataAsString()); Logger.log("Put back: " + f.getName());
+}
+
+
+// ---------- unit tests: each attempt a row in "Unit tests" (the question-by-question detail in the last column) ----------
+const UT_HEAD = ["ID", "Finished", "Class", "Name", "Unit", "Unit name", "Attempt", "Score", "Out of", "Score at the time limit", "Seconds", "Calculator", "Details", "Steps"];
+// "Steps": for each question [level, "s" stepped / "p" plain / "" no steps, 1 if fully right, the step first got wrong, question type]: what the student groups are worked out from
+function utDg(v) { let a = []; try { a = JSON.parse(v || "[]"); } catch (e) { return []; } return Array.isArray(a) ? a : []; }
+function utRows() {
+  const sh = records().getSheetByName("Unit tests"); if (!sh || sh.getLastRow() < 2) return [];
+  const head = sh.getRange(1, 14).getValue(); if (head !== "Steps") sh.getRange(1, 14).setValue("Steps"); // sheets made before the column existed
+  const v = sh.getRange(2, 1, sh.getLastRow() - 1, 14).getValues(), out = [];
+  v.forEach(function (r) { if (!r[0]) return; out.push({ id: String(r[0]), at: new Date(r[1]).getTime(), cls: cleanCls(r[2]), name: cleanName(r[3]), unit: String(r[4]), unitName: String(r[5]), attempt: +r[6] || 1, score: +r[7] || 0, max: +r[8] || 0, inTime: +r[9] || 0, secs: +r[10] || 0, calc: String(r[11]) === "yes", dg: utDg(r[13]) }); });
+  return out;
+}
+function utSubmit(d) {
+  if (!canRead(d) || d.key) return { ok: false, error: "code" };
+  const cls = cleanCls(d.cls), name = cleanName(d.name), unit = clean(d.unit, 12); if (!name || !unit) return { ok: false };
+  const items = (Array.isArray(d.items) ? d.items : []).slice(0, 30).map(function (x) { return { l: clean(x.l, 10), s: String(x.s || "").slice(0, 70), lv: clean(x.lv, 8), v: x.v === "s" || x.v === "p" ? x.v : "", m: +x.m || 0, got: +x.got || 0, q: String(x.q || "").slice(0, 400), a: (x.a || []).slice(0, 6).map(function (v) { return String(v).slice(0, 40); }), r: (x.r || []).slice(0, 6).map(function (v) { return String(v).slice(0, 40); }) }; });
+  const dg = (Array.isArray(d.dg) ? d.dg : []).slice(0, 30).map(function (x) { x = Array.isArray(x) ? x : []; return [clean(x[0], 8), x[1] === "s" || x[1] === "p" ? x[1] : "", x[2] ? 1 : 0, String(x[3] || "").slice(0, 60), String(x[4] || "").slice(0, 80)]; });
+  const max = items.reduce(function (a, x) { return a + x.m; }, 0), score = Math.min(max, items.reduce(function (a, x) { return a + Math.min(x.got, x.m); }, 0)), inTime = Math.min(score, Math.max(0, +d.inTime || 0));
+  const lock = LockService.getScriptLock(); if (!lock.tryLock(10000)) return { ok: false, error: "busy" };
+  try { const sh = sheetOf("Unit tests", UT_HEAD), n = utRows().filter(function (r) { return r.cls === cls && nameKey(r.name) === nameKey(name) && r.unit === unit; }).length + 1;
+    sh.appendRow([newId(), new Date(), cls, name, unit, clean(d.unitName, 80), n, score, max, inTime, Math.max(0, Math.round(+d.secs || 0)), d.calc ? "yes" : "no", JSON.stringify(items).slice(0, 45000), JSON.stringify(dg)]);
+    return { ok: true, attempt: n }; } finally { lock.releaseLock(); }
+}
+function utList(p) { const w = who(p); if (!w) return { ok: false, error: "key" }; return { ok: true, rows: utRows().filter(function (r) { return maySee(w, r.cls); }) }; }
+function utOne(p) {
+  const sh = records().getSheetByName("Unit tests"); if (!sh) return { ok: false, error: "id" };
+  const v = sh.getRange(2, 1, Math.max(1, sh.getLastRow() - 1), 13).getValues(); let row = null; for (let i = 0; i < v.length; i++) if (String(v[i][0]) === String(p.id)) row = v[i];
+  if (!row) return { ok: false, error: "id" };
+  const w = who(p); if (!maySee(w, row[2]) && !canView({ cls: row[2], name: row[3], code: p.code, pcode: p.pcode })) return { ok: false, error: "key" };
+  let items = []; try { items = JSON.parse(row[12] || "[]"); } catch (e) { /* damaged */ } return { ok: true, items: items };
+}

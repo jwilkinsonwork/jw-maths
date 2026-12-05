@@ -1,0 +1,492 @@
+# Turns the raw lesson question bank into the unit test bank.
+# Every question type gets a ruling: dropped (and why), or kept with its marks and how they're given:
+#   one   - one answer box, all or nothing, worth m marks
+#   last  - the boxes before the last were method steps (hints): only the final answer is asked, all or nothing
+#   each  - the question asks for several answers: each box right or wrong on its own, worth its weight (default 1)
+#   all   - several boxes, but the marks only come when every box is right (guessable boxes)
+#   dep   - "Is X right? Justify": the Yes/No (box d) only scores when every justification box is right
+# Then adds the "Is X right?" questions written here, whose justification is never a number in the question.
+import json, random, re, sys, csv
+from fractions import Fraction
+
+R = []  # (lesson, level letter or '*', slot prefix, action, marks or extra, options)
+def rule(lid, lv, pre, act, m=None, **o): R.append((lid, lv, pre, act, m, o))
+D = lambda lid, lv, pre, why: rule(lid, lv, pre, "drop", why=why)
+REPL = "replaced by a version that can be stepped or plain"
+HINT, YN, CHO, CALC = "the question gives part of the method away", "yes/no boxes on their own", "a two- or three-option choice that can be guessed", "needs a calculator answer and a decision we can't justify without one"
+
+# ---- L1 rounding to the nearest £1, 10, 100, 1000
+for s in ("0-green-0", "0-green-1", "1-green-0", "1-green-1", "1-green-2"): D("U5-L1", "e", s, HINT)
+rule("U5-L1", "e", "0-green-2", "one", 1)
+rule("U5-L1", "*", "x-Round", "one", 1)
+rule("U5-L1", "m", "0-yellow", "one", 1); rule("U5-L1", "m", "1-yellow-0", "one", 1); rule("U5-L1", "m", "1-yellow-1", "one", 2, why="the rounding carries into a new column"); rule("U5-L1", "m", "1-yellow-2", "one", 1)
+rule("U5-L1", "h", "0-red-0", "one", 1); rule("U5-L1", "h", "0-red-1", "each"); D("U5-L1", "h", "0-red-2", HINT)
+rule("U5-L1", "h", "1-red-0", "each"); rule("U5-L1", "h", "1-red-1", "each"); D("U5-L1", "h", "1-red-2", YN)
+# ---- L2 smallest and largest before rounding
+for s, w in (("0-green-0", YN), ("0-green-1", HINT), ("0-green-2", HINT), ("1-green-0", HINT), ("1-green-1", YN), ("1-green-2", HINT)): D("U5-L2", "e", s, w)
+rule("U5-L2", "e", "x-", "one", 1)
+rule("U5-L2", "m", "0-yellow", "each"); rule("U5-L2", "m", "1-yellow", "each"); rule("U5-L2", "m", "x-", "one", 1)
+rule("U5-L2", "h", "0-red-0", "each"); rule("U5-L2", "h", "0-red-1", "dep", d=0); rule("U5-L2", "h", "0-red-2", "each")
+rule("U5-L2", "h", "1-red-0", "each"); rule("U5-L2", "h", "1-red-1", "one", 1); D("U5-L2", "h", "1-red-2", YN)
+rule("U5-L2", "h", "x-A length", "one", 1); rule("U5-L2", "h", "x-Something costs # to the nearest #. What is the least", "one", 1)
+rule("U5-L2", "h", "x-Something costs # to the nearest #. What is the most", "one", 2, why="the most it could cost is in pence (…99)"); rule("U5-L2", "h", "x-A whole number rounds to # to the nearest # and", "one", 2, why="two conditions")
+# ---- L3 decimal places
+rule("U5-L3", "e", "0-green-0", "each"); D("U5-L3", "e", "0-green-1", HINT); D("U5-L3", "e", "0-green-2", HINT); D("U5-L3", "e", "1-green-0", HINT)
+rule("U5-L3", "e", "1-green-1", "one", 1); D("U5-L3", "e", "1-green-2", YN); rule("U5-L3", "e", "x-", "one", 1)
+rule("U5-L3", "m", "0-yellow-0", "one", 1); rule("U5-L3", "m", "0-yellow-1", "one", 1); rule("U5-L3", "m", "0-yellow-2", "one", 2, label={0: "To 1 d.p."}, why="rounds up into the ones and keeps the zero")
+rule("U5-L3", "m", "1-yellow", "each"); rule("U5-L3", "m", "x-Round # to # decimal place.", "one", 1); rule("U5-L3", "m", "x-Round # to # decimal places.", "one", 2, why="carries and keeps zeros")
+rule("U5-L3", "m", "x-", "one", 1)
+rule("U5-L3", "h", "0-red-0", "each"); rule("U5-L3", "h", "0-red-1", "dep", d=0); rule("U5-L3", "h", "0-red-2", "one", 2, why="two conditions")
+rule("U5-L3", "h", "1-red-0", "each"); D("U5-L3", "h", "1-red-1", "the justification (the upper bound) is the number in the question, so it could be copied"); rule("U5-L3", "h", "1-red-2", "each")
+rule("U5-L3", "h", "x-x is", "one", 2, why="two conditions"); rule("U5-L3", "h", "x-Round", "one", 2, why="carries and keeps zeros"); rule("U5-L3", "h", "x-", "one", 1)
+# ---- L4 estimation
+rule("U5-L4", "e", "0-green-0", "last", 2); D("U5-L4", "e", "0-green-1", HINT); rule("U5-L4", "e", "0-green-2", "last", 2); D("U5-L4", "e", "1-green-0", HINT)
+D("U5-L4", "e", "1-green-1", CHO); D("U5-L4", "e", "1-green-2", HINT); rule("U5-L4", "e", "x-", "one", 2)
+rule("U5-L4", "m", "0-yellow-1", "drop", why=REPL); rule("U5-L4", "m", "0-yellow", "one", 2); rule("U5-L4", "m", "1-yellow-0", "one", 2); D("U5-L4", "m", "1-yellow-1", CALC); rule("U5-L4", "m", "1-yellow-2", "each", calc=True); rule("U5-L4", "m", "x-Estimate # × #.", "drop", why=REPL); rule("U5-L4", "m", "x-", "one", 2)
+rule("U5-L4", "h", "0-red-0", "drop", why=REPL); rule("U5-L4", "h", "0-red-2", "drop", why=REPL); rule("U5-L4", "h", "0-red", "one", 2); rule("U5-L4", "h", "1-red-0", "drop", why=REPL)
+D("U5-L4", "h", "1-red-1", "the right answer needs a calculator (replaced by an 'Is it sensible?' question with an estimate)"); D("U5-L4", "h", "1-red-2", CHO)
+rule("U5-L4", "h", "x-Estimate # × # ÷ #.", "drop", why=REPL); rule("U5-L4", "h", "x-Estimate # × #.", "drop", why=REPL); rule("U5-L4", "h", "x-", "one", 2)
+# ---- L5 significant figures
+for s in ("0-green-0", "0-green-1", "0-green-2", "1-green-0", "1-green-1", "1-green-2"): D("U5-L5", "e", s, HINT)
+rule("U5-L5", "e", "x-", "one", 1)
+rule("U5-L5", "m", "0-yellow-0", "all", 2, why="the column is a three-option choice, so it only counts with the figure"); rule("U5-L5", "m", "0-yellow-1", "all", 2, why="the column is a three-option choice, so it only counts with the figure")
+rule("U5-L5", "m", "0-yellow-2", "one", 1); rule("U5-L5", "m", "1-yellow", "each"); rule("U5-L5", "m", "x-", "one", 1)
+rule("U5-L5", "h", "0-red-0", "one", 1); rule("U5-L5", "h", "0-red-1", "one", 1); D("U5-L5", "h", "0-red-2", YN); rule("U5-L5", "h", "1-red-0", "one", 1)
+rule("U5-L5", "h", "1-red-1", "drop", why=REPL); rule("U5-L5", "h", "1-red-2", "one", 1)
+rule("U5-L5", "h", "x-What is the value of the #st", "one", 1); rule("U5-L5", "h", "x-What is the value", "drop", why=REPL); rule("U5-L5", "h", "x-How many", "one", 1)
+# ---- L6 rounding to significant figures
+for s, w in (("0-green-0", HINT), ("0-green-1", HINT), ("0-green-2", HINT), ("1-green-0", HINT), ("1-green-1", HINT), ("1-green-2", YN)): D("U5-L6", "e", s, w)
+rule("U5-L6", "e", "x-", "one", 1)
+rule("U5-L6", "m", "0-yellow-0", "one", 1); rule("U5-L6", "m", "0-yellow-1", "one", 1); rule("U5-L6", "m", "0-yellow-2", "one", 2, why="carries and keeps the zero")
+rule("U5-L6", "m", "1-yellow", "each"); rule("U5-L6", "m", "x-", "one", 1)
+rule("U5-L6", "h", "0-red-0", "one", 1, q=[(r", and why\?", "?")]); rule("U5-L6", "h", "0-red-1", "each"); D("U5-L6", "h", "0-red-2", YN)
+rule("U5-L6", "h", "1-red-0", "each"); rule("U5-L6", "h", "1-red-1", "dep", d=0); D("U5-L6", "h", "1-red-2", HINT)
+rule("U5-L6", "h", "x-A crowd", "drop", why=REPL); rule("U5-L6", "h", "x-", "one", 1)
+# ---- L7 estimating to check
+for s, w in (("0-green-0", HINT), ("0-green-1", HINT), ("0-green-2", HINT), ("1-green-1", HINT), ("1-green-2", YN)): D("U5-L7", "e", s, w)
+rule("U5-L7", "e", "1-green-0", "last", 2); rule("U5-L7", "e", "x-", "one", 1)
+rule("U5-L7", "m", "0-yellow-0", "each"); rule("U5-L7", "m", "0-yellow-1", "each"); rule("U5-L7", "m", "0-yellow-2", "one", 1)
+rule("U5-L7", "m", "1-yellow-0", "drop", why=REPL); rule("U5-L7", "m", "1-yellow-1", "one", 2); rule("U5-L7", "m", "1-yellow-2", "each", calc=True); rule("U5-L7", "m", "x-", "one", 2)
+D("U5-L7", "h", "0-red-0", CHO); rule("U5-L7", "h", "0-red-1", "one", 2, why="two conditions, four options"); rule("U5-L7", "h", "0-red-2", "dep", d=1)
+rule("U5-L7", "h", "1-red-0", "each", calc=True); rule("U5-L7", "h", "1-red-1", "dep", d=2); rule("U5-L7", "h", "1-red-2", "dep", d=1)
+rule("U5-L7", "h", "x-Estimate # × # ÷ #.", "drop", why=REPL); rule("U5-L7", "h", "x-", "one", 2)
+# ---- L8 problems
+for s in ("0-green-0", "0-green-1", "0-green-2", "1-green-1"): D("U5-L8", "e", s, HINT)
+rule("U5-L8", "e", "1-green-0", "one", 1); rule("U5-L8", "e", "1-green-2", "one", 1); rule("U5-L8", "e", "x-", "one", 2)
+rule("U5-L8", "m", "0-yellow-0", "drop", why=REPL); rule("U5-L8", "m", "0-yellow-1", "drop", why=REPL); rule("U5-L8", "m", "0-yellow-2", "drop", why=REPL)
+rule("U5-L8", "m", "1-yellow-0", "drop", why=REPL); D("U5-L8", "m", "1-yellow-1", YN); rule("U5-L8", "m", "1-yellow-2", "each", calc=True)
+rule("U5-L8", "m", "x-", "drop", why=REPL)
+rule("U5-L8", "h", "0-red-0", "dep", d=1); rule("U5-L8", "h", "0-red-1", "one", 2); rule("U5-L8", "h", "0-red-2", "dep", d=1)
+rule("U5-L8", "h", "1-red-0", "one", 3, calc=True, why="area, 10% extra, divide, round up (needs 5.05 × 2.4 worked out exactly)"); rule("U5-L8", "h", "1-red-1", "drop", why=REPL); D("U5-L8", "h", "1-red-2", CHO)
+rule("U5-L8", "h", "x-A room", "drop", why=REPL); rule("U5-L8", "h", "x-A wall # metres by # metres. One of the tins", "drop", why=REPL); rule("U5-L8", "h", "x-", "one", 3, calc=True, why="area, divide, round up (needs e.g. 6.7 × 2.8 worked out exactly)")
+
+
+# ---- second review (J, 4 Dec): no question may carry part of the answer or a step; hard means more than one idea at once ----
+GIVES = "the question carries part of the answer or a step (a claim one step from the answer, or the rounded numbers)"
+OVR = []
+def o(lid, lv, pre, act, m=None, **kw): OVR.append((lid, lv, pre, act, m, kw))
+o("U5-L1", "h", "0-red-0", "drop", why=GIVES)                       # Leo: '£19.05 rounds to £20 because…'
+o("U5-L2", "h", "0-red-1", "drop", why=GIVES)                       # 'which end is wrong: 250 or 350?'
+o("U5-L2", "h", "1-red-1", "drop", why=GIVES)                       # Mia says the most is £750
+o("U5-L4", "h", "0-red-1", "drop", why=GIVES)                       # Ava: 0.46 × 52 ≈ 0 × 50
+o("U5-L5", "h", "0-red-1", "drop", why=GIVES)                       # Ava: its value is 4
+o("U5-L5", "h", "1-red-2", "drop", why=GIVES)                       # 'you look at the 3rd s.f.'
+o("U5-L6", "h", "0-red-0", "drop", why=GIVES)                       # Isla writes 0.5
+o("U5-L8", "h", "0-red-1", "drop", why=GIVES)                       # Ava: 0 × 1 = 0
+o("U5-L8", "h", "x-A wall is # metres by # metres. One of the tins", "drop", why=REPL)
+EASYM = "one step: hard questions need more than one idea at once"
+o("U5-L1", "h", "0-red-1", "each", mv="medium", why=EASYM); o("U5-L1", "h", "1-red-0", "each", mv="medium", why=EASYM); o("U5-L1", "h", "x-Round", "one", 2, mv="medium", why="carries into a new column")
+o("U5-L2", "h", "0-red-0", "each", mv="medium", why=EASYM); o("U5-L2", "h", "1-red-0", "each", mv="medium", why=EASYM)
+o("U5-L2", "h", "x-A length", "one", 1, mv="medium", why=EASYM); o("U5-L2", "h", "x-Something costs # to the nearest #. What is the least", "one", 1, mv="medium", why=EASYM)
+o("U5-L2", "h", "x-Something costs # to the nearest #. What is the most", "one", 2, mv="medium", why="the most it could cost is in pence (…99)")
+o("U5-L3", "h", "0-red-0", "each", mv="medium", why=EASYM); o("U5-L3", "h", "1-red-0", "each", mv="medium", why=EASYM); o("U5-L3", "h", "x-Round", "one", 2, mv="medium", why="carries and keeps zeros")
+o("U5-L3", "h", "x-A length", "one", 1, mv="medium", why=EASYM); o("U5-L3", "h", "x-A mass", "one", 1, mv="medium", why=EASYM); o("U5-L3", "h", "x-x = ", "one", 1, mv="medium", why=EASYM)
+o("U5-L4", "h", "x-Estimate # ÷ #.", "one", 2, mv="medium", why=EASYM)
+o("U5-L5", "h", "0-red-0", "one", 1, mv="medium", why=EASYM); o("U5-L5", "h", "1-red-0", "one", 1, mv="medium", why=EASYM); o("U5-L5", "h", "x-", "one", 1, mv="medium", why=EASYM)
+o("U5-L6", "h", "0-red-1", "each", q=[(r"\s*What do you notice\?", "")]); o("U5-L6", "h", "x-Round", "one", 1, mv="medium", why=EASYM); o("U5-L6", "h", "x-A number is", "one", 1, mv="medium", why=EASYM)
+o("U5-L7", "h", "0-red-2", "dep", d=1, mv="medium", why="the calculator answer is close to the estimate, so it is one step")
+# single-step rounding is basic fluency: easy, not medium
+FLU = "one rounding step: basic fluency"
+for pre in ("0-yellow-0", "0-yellow-1", "0-yellow-2", "1-yellow-0", "1-yellow-2", "x-Round"): o("U5-L1", "m", pre, "one", 1, mv="easy", why=FLU)
+o("U5-L2", "m", "x-A mass", "one", 1, mv="easy", why=FLU); o("U5-L2", "m", "x-A length", "one", 1, mv="easy", why=FLU)
+o("U5-L3", "m", "0-yellow-0", "one", 1, mv="easy", why=FLU); o("U5-L3", "m", "0-yellow-1", "one", 1, mv="easy", why=FLU); o("U5-L3", "m", "x-Round # to # decimal place.", "one", 1, mv="easy", why=FLU)
+o("U5-L5", "m", "x-What is the", "one", 1, mv="easy", why=FLU)
+o("U5-L6", "m", "0-yellow-0", "one", 1, mv="easy", why=FLU); o("U5-L6", "m", "0-yellow-1", "one", 1, mv="easy", why=FLU); o("U5-L6", "m", "x-Round # to # significant figure.", "one", 1, mv="easy", why=FLU)
+
+def ruling(lid, lv, s):
+    for r in OVR + R:
+        if r[0] == lid and r[1] in ("*", lv[0]) and s.startswith(r[2]): return r
+    raise SystemExit(f"no rule for {lid} {lv} {s}")
+
+NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
+def nums_in(q): return {float(x.replace(",", "")) for x in NUM.findall(q)}
+def copyable(q, parts, d):  # a justification number that's already in the question could just be copied
+    there = nums_in(q); return any(p["t"] == "num" and any(abs(p["v"] - x) < 1e-9 for x in there) for i, p in enumerate(parts) if i != d)
+
+def apply(lid, lv, q, r):
+    act, m, o = r[3], r[4], r[5]; q = dict(q); p = [dict(x) for x in q["p"]]
+    for a, b in o.get("q", []): q["q"] = re.sub(a, b, q["q"])
+    if q.get("svg"): q["svg"] = re.sub(r"<text\b[^>]*>\s*[≈~][^<]*</text>", "", q["svg"])  # a diagram may show the measurements, never a step (no "≈ 50")
+    for i, l in o.get("label", {}).items(): p[i]["l"] = l
+    if act == "last": p = p[-1:]; act = "one"
+    if act == "one": assert len(p) == 1, (lid, q["s"]); q.update(p=p, mk="all", m=m)
+    elif act == "all": q.update(p=p, mk="all", m=m)
+    elif act == "each": w = o.get("w") or [1] * len(p); q.update(p=p, mk="each", pw=w, m=sum(w))
+    elif act == "dep":
+        d = o["d"]; q.update(p=p, mk="dep", d=d, m=len(p))  # 1 per justification box, +1 for the decision
+        if copyable(q["q"], p, d): return None
+    if o.get("calc"): q["calc"] = True
+    for x in q["p"]:
+        if x["t"] == "yn" and q["mk"] != "dep": raise SystemExit(f"yes/no left in {lid} {q['s']}")
+    return q
+
+# ---------------- "Is X right? Justify" questions written for the test ----------------
+rng = random.Random(20261204)
+def f(n, dp=None):
+    if dp is not None: s = f"{n:,.{dp}f}"
+    else: s = f"{n:,}" if isinstance(n, int) or float(n).is_integer() else f"{n:,}".rstrip("0")
+    if dp is None and isinstance(n, float) and n.is_integer(): s = f"{int(n):,}"
+    return s
+NAMES = ["Leo", "Mia", "Ava", "Ben", "Zara", "Sam", "Isla", "Kai", "Amir", "Ruby", "Tom", "Noor"]
+def sf1(x):  # round to 1 significant figure
+    from math import floor, log10
+    if x == 0: return 0
+    e = floor(log10(abs(x))); v = round(x / 10 ** e) * 10 ** e; return round(v, max(0, -e))
+def J(slot, lo, q, yes, lab, v, a, h, k=None, extra=None):
+    who = next((n for n in NAMES if q.startswith(n) or f" {n} " in q or f"{n}'s" in q), "it")
+    p = [{"t": "yn", "v": yes, "l": f"Is {who} right?"}, {"t": "num", "v": v, "l": lab}]
+    if k: p[1]["k"] = k
+    if extra: p[1].update(extra)
+    return {"s": slot, "lo": lo, "q": q, "p": p, "a": a, "h": h, "mk": "dep", "d": 0, "m": 2, "j": 1}
+NAMES_G = {"Leo": "m", "Mia": "f", "Ava": "f", "Ben": "m", "Zara": "f", "Sam": "m", "Isla": "f", "Kai": "m", "Amir": "m", "Ruby": "f", "Tom": "m", "Noor": "f"}
+
+def gen_L1():
+    n = rng.choice(NAMES); u = rng.choice([10, 100, 1000]); R_ = rng.randint(2, 9) * u * rng.choice([1, 1, 10]) if u < 1000 else rng.randint(2, 30) * u
+    big = R_ + u // 2 - 1; yes = rng.random() < 0.5; c = R_ + u // 2 if yes else R_ + u // 2 - rng.choice([u // 5, 2 * u // 5])
+    q = f"{n} says every whole number that rounds to {f(R_)} to the nearest {f(u)} is less than {f(c)}. Is {n} right? Give the largest whole number that rounds to {f(R_)} to the nearest {f(u)}."
+    return J("j-L1-largest", 2, q, yes, "Largest whole number", big, f"The largest is {f(big)} ({f(R_ + u // 2)} would round up). {f(big)} {'is' if big < c else 'is not'} less than {f(c)}, so {n} is {'right' if yes else 'wrong'}.", f"Half of {f(u)} is {f(u // 2)}. Numbers from {f(R_ - u // 2)} up to {f(big)} round to {f(R_)}.")
+def gen_L1b():
+    n = rng.choice(NAMES); y = rng.randint(5, 60); yes = rng.random() < 0.5
+    x = round(y - 0.5 + rng.randint(0, 99) / 100, 2) if yes else round(y - 0.5 - rng.randint(1, 30) / 100, 2)
+    q = f"{n} says £{x:.2f} rounds to £{y} to the nearest £1. Is {n} right? Give the smallest amount that rounds to £{y} to the nearest £1."
+    return J("j-L1-money", 1, q, yes, "Smallest amount (£)", y - 0.5, f"The smallest is £{y - 0.5:.2f}. £{x:.2f} is {'at least' if yes else 'less than'} that, so {n} is {'right' if yes else 'wrong'}.", f"Halfway between £{y - 1} and £{y} is £{y - 0.5:.2f}: from there up it rounds to £{y}.")
+def gen_L2():
+    n = rng.choice(NAMES); u = rng.choice([10, 10, 100]); thing, unit = rng.choice([("A length", "cm"), ("A mass", "kg"), ("A distance", "m")])
+    L = rng.randint(3, 40) * u; lo, hi = L - u // 2, L + u // 2; yes = rng.random() < 0.5
+    c = rng.choice([v for v in range(lo + 1, hi) if v != L]) if yes else rng.choice([lo - rng.randint(1, u // 2), hi, hi + rng.randint(1, u // 2)])
+    ask_lower = (c >= L) if yes else (c >= hi)
+    b, nm = (lo, "lower") if ask_lower else (hi, "upper")
+    q = f"{thing} is {f(L)} {unit}, to the nearest {f(u)} {unit}. {n} says it could really be {f(c)} {unit}. Is {n} right? Give the {nm} bound."
+    return J("j-L2-bound", 2, q, yes, f"{nm.capitalize()} bound ({unit})", b, f"The bounds are {f(lo)} {unit} and {f(hi)} {unit}: {f(lo)} ≤ x < {f(hi)}. {f(c)} {'is' if yes else 'is not'} in that range, so {n} is {'right' if yes else 'wrong'}.", f"Half of {f(u)} is {f(u // 2)}: go {f(u // 2)} down and {f(u // 2)} up from {f(L)}.")
+def gen_L3():
+    n = rng.choice(NAMES); dp = rng.choice([1, 1, 2]); st = 10 ** -dp; x = round(rng.randint(10, 999) * st + (rng.randint(1, 9) if dp == 1 else 0), dp)
+    lo, hi = round(x - st / 2, dp + 1), round(x + st / 2, dp + 1); yes = rng.random() < 0.5
+    if yes: c = round(rng.choice([lo + st / 10 * k for k in range(1, 10)]), dp + 1)
+    else: c = rng.choice([hi, round(hi + st / 10, dp + 1), round(lo - st / 10, dp + 1)])
+    if yes: b, nm = ((lo, "lower") if c >= x else (hi, "upper"))
+    else: b, nm = ((lo, "lower") if c >= hi else (hi, "upper"))
+    if abs(c - b) < 1e-9 or abs(c - x) < 1e-9: return None
+    q = f"x = {x:.{dp}f}, to {dp} d.p. {n} says x could be {c:.{dp + 1}f}. Is {n} right? Give the {nm} bound for x."
+    return J("j-L3-bound", 2, q, yes, f"{nm.capitalize()} bound", b, f"{lo:.{dp + 1}f} ≤ x < {hi:.{dp + 1}f}. {c:.{dp + 1}f} {'is' if yes else 'is not'} in that range, so {n} is {'right' if yes else 'wrong'}.", f"Half a step at {dp} d.p. is {st / 2:.{dp + 1}f}: go that far down and up from {x:.{dp}f}.")
+def gen_L4():
+    n = rng.choice(NAMES); up = rng.random() < 0.5
+    def pick(up):
+        while True:
+            t = rng.randint(2, 9) * 10; d = rng.randint(1, 4); v = t - d if up else t + d
+            if 11 <= v <= 99: return v, t
+    (a, ra), (b, rb) = pick(up), pick(up); est = ra * rb; claim_over = rng.random() < 0.5; yes = claim_over == up
+    q = f"{n} rounds both numbers to 1 significant figure to estimate {a} × {b}. {n} says the estimate is an {'overestimate' if claim_over else 'underestimate'}. Is {n} right? Give {n}'s estimate."
+    return J("j-L4-overunder", 2, q, yes, "Estimate", est, f"{a} ≈ {ra} and {b} ≈ {rb}, so the estimate is {f(est)}. Both numbers were rounded {'up' if up else 'down'}, so it's an {'overestimate' if up else 'underestimate'}: {n} is {'right' if yes else 'wrong'}.", "Round each number to 1 s.f. If both go up, the estimate is too big; if both go down, too small.")
+def gen_L4b():
+    n = rng.choice(NAMES); a = round(rng.randint(21, 98) / 10, 1); b = rng.randint(12, 89); ex = round(a * b, 2); yes = rng.random() < 0.5
+    shown = ex if yes else round(ex / rng.choice([10, 100]), 4) if rng.random() < 0.6 else round(ex * 10, 2)
+    est = sf1(a) * sf1(b); est = int(est) if float(est).is_integer() else est
+    q = f"{n}'s calculator says {a} × {b} = {f(shown)}. Is that sensible? Estimate {a} × {b}."
+    p = J("j-L4-sensible", 2, q, yes, "Estimate", est, f"{a} ≈ {f(sf1(a))} and {b} ≈ {f(sf1(b))}, so about {f(est)}. {f(shown)} is {'close to' if yes else 'nowhere near'} that, so it is {'sensible' if yes else 'not sensible'}.", "Round each number to 1 s.f. and multiply, then compare.")
+    p["p"][0]["l"] = "Is it sensible?"; return p
+def gen_L5():
+    n = rng.choice(NAMES); e = rng.randint(2, 5); digits = [rng.randint(1, 9), rng.randint(0, 9), rng.randint(1, 9)]
+    x = sum(dd * 10 ** -(e + i) for i, dd in enumerate(digits)); s = f"{x:.{e + 2}f}"
+    cols = {1: "tenths", 2: "hundredths", 3: "thousandths", 4: "ten thousandths", 5: "hundred thousandths"}
+    yes = rng.random() < 0.5; claim = e if yes else rng.choice([c for c in (e - 1, e + 1) if c in cols])
+    val = round(digits[0] * 10 ** -e, e)
+    q = f"{n} says the first significant figure of {s} is in the {cols[claim]} column. Is {n} right? Give the value of the first significant figure."
+    return J("j-L5-column", 1, q, yes, "Value", val, f"Skip the zeros: the first significant figure is {digits[0]}, in the {cols[e]} column, so its value is {val:.{e}f}. {n} is {'right' if yes else 'wrong'}.", "Skip the zeros at the start. Count the places after the decimal point to the first digit that isn't zero.", k=f"{val:.{e}f}")
+def gen_L6():
+    n = rng.choice(NAMES); e = rng.choice([2, 3]); R_ = rng.randint(2, 9) * 10 ** e; h = 10 ** e // 2; lo, hi = R_ - h, R_ + h; yes = rng.random() < 0.5
+    c = rng.choice([v for v in range(lo + 1, hi, max(1, h // 5)) if v != R_]) if yes else rng.choice([hi, hi + h // 5, lo - h // 5])
+    b, nm = (lo, "lower") if (c >= R_ if yes else c >= hi) else (hi, "upper")
+    if c == b: return None
+    q = f"A number is {f(R_)} to 1 significant figure. {n} says the number could have been {f(c)}. Is {n} right? Give the {nm} bound."
+    return J("j-L6-bound", 2, q, yes, f"{nm.capitalize()} bound", b, f"To 1 s.f., {f(R_)} was rounded to the nearest {f(10 ** e)}, so {f(lo)} ≤ x < {f(hi)}. {f(c)} {'is' if yes else 'is not'} in that range, so {n} is {'right' if yes else 'wrong'}.", f"The first significant figure is in the {['', '', 'hundreds', 'thousands'][e]} column, so the step is {f(10 ** e)}. Half of it is {f(h)}.")
+def gen_L7():
+    n = rng.choice(NAMES)
+    while True:
+        a = round(rng.randint(15, 95) / 10, 1); b = rng.randint(21, 89); c = round(rng.randint(11, 49) / 10, 1)
+        ra, rb, rc = sf1(a), sf1(b), sf1(c); est = ra * rb / rc
+        if abs(est - round(est)) < 1e-9: est = int(round(est)); break
+    ex = round(a * b / c, 2); yes = rng.random() < 0.5; shown = ex if yes else round(ex * rng.choice([10, 100]), 2) if rng.random() < 0.5 else round(ex / 10, 3)
+    q = f"{n}'s calculator says {a} × {b} ÷ {c} = {f(shown)}. Is that sensible? Round each number to 1 significant figure and estimate."
+    p = J("j-L7-sensible", 2, q, yes, "Estimate", est, f"{f(ra)} × {f(rb)} ÷ {f(rc)} = {f(est)}. {f(shown)} is {'close to' if yes else 'nowhere near'} that, so it is {'sensible' if yes else 'not sensible'}.", "Round each number to 1 s.f., then work it out.")
+    p["p"][0]["l"] = "Is it sensible?"; return p
+def gen_L8():
+    n = rng.choice(NAMES); l = rng.randint(3, 12); w = rng.choice([2.5, 3.5, 4.5, 1.5]); area = l * w; c = rng.choice([4, 5, 6]); yes = rng.random() < 0.5
+    need = -(-Fraction(area).limit_denominator() // c); k = int(need) if yes else int(need) - 1
+    if k < 1: return None
+    q = f"A floor is {l} metres by {w} metres. One pack of tiles covers {c} square metres. {n} says {k} pack{'' if k == 1 else 's'} will be enough. Is {n} right? Work out the area of the floor."
+    return J("j-L8-packs", 1, q, yes, "Area (square metres)", area, f"{l} × {w} = {f(area)} square metres. {k} pack{'' if k == 1 else 's'} cover{'s' if k == 1 else ''} {k * c} square metres, which is {'enough' if yes else 'not enough'}: {n} is {'right' if yes else 'wrong'}.", "Find the area, then see how much the packs cover.")
+GENS = {"U5-L1": [(gen_L1, "medium"), (gen_L1b, "medium")], "U5-L2": [(gen_L2, "medium")], "U5-L3": [(gen_L3, "hard")], "U5-L4": [(gen_L4, "medium"), (gen_L4b, "hard")],
+        "U5-L5": [(gen_L5, "hard")], "U5-L6": [(gen_L6, "hard")], "U5-L7": [(gen_L7, "hard")], "U5-L8": [(gen_L8, "medium")]}
+
+
+# ---------------- question types with a stepped and a plain version ----------------
+# sp: the stepped version's boxes (steps, then the final answer); p: the plain version (final answer only).
+# Both are worth one mark per box of the stepped version. fx works the final answer out from the student's own steps (follow-through).
+import math
+def STP(slot, lo, q, steps, final, fx, h, a, wd=1, ao="F", xt=0, needs=None):
+    sp = [dict({"t": "num", "v": x[1], "l": x[0], "sk": x[2]}, **({"k": x[3]} if len(x) > 3 and x[3] else {})) for x in steps]
+    fl, fv = final[0], final[1]; fp = dict({"t": "num", "v": fv, "l": fl}, **({"k": final[2]} if len(final) > 2 and final[2] else {}))
+    it = {"s": slot, "lo": lo, "q": q, "p": [fp], "sp": sp + [dict(fp)], "fx": fx, "mk": "all", "m": len(sp) + 1, "h": h, "a": a, "ao": ao, "wd": wd}
+    if xt: it.update(xt=1, needs=needs or [])
+    return it
+def r1(x): v = sf1(x); return int(v) if float(v).is_integer() else v
+def dec(lo, hi, dp=1):
+    while True:
+        x = round(rng.randint(int(lo * 10 ** dp), int(hi * 10 ** dp)) / 10 ** dp, dp)
+        if not float(x).is_integer(): return x
+def off_round(target, spread, dp):  # a number that rounds to target at 1 s.f. but isn't target itself
+    while True:
+        x = round(target + rng.uniform(-spread, spread), dp)
+        if x != target and r1(x) == target and x > 0: return x
+
+def s_L2_total():
+    n = rng.choice([2, 3, 4, 5, 6, 10]); w = rng.randint(2, 12); up = rng.random() < 0.5; one, many = rng.choice([("box", "boxes"), ("bag", "bags"), ("parcel", "parcels")])
+    b = w + 0.5 if up else w - 0.5; nm = "upper" if up else "lower"
+    return STP("st-L2-total", 2, f"{n} {many} each weigh {w} kg, to the nearest kg. What is the {nm} bound of their total weight?",
+        [(f"{nm.capitalize()} bound of one {one} (kg)", b, "bound of one item")], ("Total (kg)", round(n * b, 2)), f"s[0]*{n}",
+        "Find the bound for one, then multiply by how many there are.", f"One {one}: {f(b)} kg. {n} × {f(b)} = {f(round(n * b, 2))} kg.")
+def s_L2_perim():
+    side = rng.randint(4, 25); name, k = rng.choice([("square", 4), ("equilateral triangle", 3), ("regular pentagon", 5)])
+    return STP("st-L2-perim", 2, f"A {name} has sides of {side} cm, to the nearest cm. What is the upper bound of its perimeter?",
+        [("Upper bound of one side (cm)", side + 0.5, "bound of one side")], ("Upper bound of the perimeter (cm)", round(k * (side + 0.5), 1)), f"s[0]*{k}",
+        f"Find the upper bound of one side. A {name} has {k} equal sides.", f"{side} + 0.5 = {f(side + 0.5)} cm. {k} × {f(side + 0.5)} = {f(round(k * (side + 0.5), 1))} cm.")
+def s_L3_total():
+    m = dec(2.1, 9.9); n = rng.choice([2, 3, 4, 5, 10]); up = rng.random() < 0.5; b = round(m + 0.05 if up else m - 0.05, 2); nm = "upper" if up else "lower"; t = round(n * b, 2)
+    return STP("st-L3-total", 2, f"A coin has a mass of {m:.1f} g, to 1 decimal place. What is the {nm} bound for the total mass of {n} coins?",
+        [(f"{nm.capitalize()} bound of one coin (g)", b, "bound of one item")], ("Total (g)", t), f"s[0]*{n}",
+        "Half a step at 1 d.p. is 0.05. Find the bound for one coin, then multiply.", f"One coin: {b:.2f} g. {n} × {b:.2f} = {f(t)} g.")
+def s_L4_mul():
+    while True:
+        a = rng.choice([rng.randint(12, 98), rng.randint(112, 980)]); b = rng.randint(12, 98)
+        if a % 10 and b % 10 and r1(a) != a: break
+    ra, rb = r1(a), r1(b)
+    return STP("st-L4-mul", 1, f"Estimate {f(a)} × {f(b)}.", [(f"{f(a)} to 1 s.f.", ra, "round the first number"), (f"{f(b)} to 1 s.f.", rb, "round the second number")],
+        ("Estimate", ra * rb), "s[0]*s[1]", "Round each number to 1 significant figure, then multiply.", f"{f(a)} ≈ {f(ra)} and {f(b)} ≈ {f(rb)}, so {f(ra)} × {f(rb)} = {f(ra * rb)}.", wd=0)
+def s_L4_cafe():
+    while True:
+        n = rng.randint(21, 89); p_ = rng.choice([1.95, 2.10, 2.95, 3.10, 3.95, 4.05, 1.05, 4.90, 2.05, 5.10])
+        if n % 10: break
+    rn, rp = r1(n), r1(p_); est = round(rn * rp, 2); est = int(est) if float(est).is_integer() else est
+    thing = rng.choice(["drinks", "sandwiches", "slices of cake", "cookies"])
+    return STP("st-L4-cafe", 1, f"A café sells {n} {thing} at £{p_:.2f} each. Estimate how much money it takes.",
+        [(f"{n} to 1 s.f.", rn, "round the first number"), (f"£{p_:.2f} to 1 s.f. (£)", rp, "round the second number")], ("Estimate (£)", est), "s[0]*s[1]",
+        "Round the number sold and the price to 1 significant figure, then multiply.", f"{n} ≈ {rn} and £{p_:.2f} ≈ £{f(rp)}, so {rn} × {f(rp)} = £{f(est)}.")
+def s_L4_mixed():
+    while True:
+        a = rng.randint(21, 98); b = rng.randint(21, 98); c = rng.choice([1.9, 2.1, 2.2, 3.9, 4.1, 4.8, 5.2, 1.8])
+        ra, rb, rc = r1(a), r1(b), r1(c)
+        if a % 10 and b % 10 and (ra * rb) % rc == 0: break
+    est = int(ra * rb / rc)
+    return STP("st-L4-mixed", 1, f"Estimate {a} × {b} ÷ {c}.", [(f"{a} to 1 s.f.", ra, "round the first number"), (f"{b} to 1 s.f.", rb, "round the second number"), (f"{c} to 1 s.f.", rc, "round the third number")],
+        ("Estimate", est), "s[0]*s[1]/s[2]", "Round each number to 1 significant figure, then work it out.", f"{a} ≈ {ra}, {b} ≈ {rb}, {c} ≈ {f(rc)}: {ra} × {rb} ÷ {f(rc)} = {est}.", wd=0)
+ORD = {2: "2nd", 3: "3rd"}
+def s_L5_value():
+    while True:
+        e = rng.randint(1, 3); ds = [rng.randint(1, 9)] + [rng.randint(0, 9) for _ in range(3)]; k = rng.choice([2, 3])
+        if ds[k - 1]: break
+    x = "0." + "0" * (e - 1) + "".join(map(str, ds)); pos = e + k - 1; val = round(ds[k - 1] * 10 ** -pos, pos)
+    return STP("st-L5-value", 2, f"What is the value of the {ORD[k]} significant figure of {x}?", [(f"The {ORD[k]} significant figure", ds[k - 1], "find the significant figure")],
+        ("Its value", val, f"{val:.{pos}f}"), f"s[0]*{10 ** -pos!r}", "Skip the zeros at the start to find the figure, then use its column to give its value.",
+        f"The {ORD[k]} significant figure is {ds[k - 1]}; it is {pos} places after the point, so its value is {val:.{pos}f}.", wd=0)
+def s_L6_crowd():
+    while True:
+        acc = rng.choice([10, 100, 1000]); N = rng.randint(11, 99) * acc
+        if (N // acc) % 10: break
+    small = rng.random() < 0.5; v = N - acc // 2 if small else N + acc // 2 - 1
+    return STP("st-L6-crowd", 2, f"A crowd is {f(N)} people, to 2 significant figures. What is the {'smallest' if small else 'largest'} number of people it could have been?",
+        [("It was rounded to the nearest", acc, "degree of accuracy")], (f"{'Smallest' if small else 'Largest'} number", v), (f"{N}-s[0]/2" if small else f"{N}+s[0]/2-1"),
+        "Find the column of the 2nd significant figure: that's what it was rounded to. Then go half of that down (or up, less one for whole people).",
+        f"To 2 s.f., {f(N)} was rounded to the nearest {f(acc)}. Half of {f(acc)} is {f(acc // 2)}, so the {'smallest is ' + f(v) if small else 'largest whole number is ' + f(v)}.")
+def s_L6_area():  # non-calculator: one side to 1 s.f., the other exact
+    side = rng.randint(2, 9) * 10; w = rng.choice([2, 3, 4, 5]); up = rng.random() < 0.5; b = side + 5 if up else side - 5; nm = "upper" if up else "lower"
+    return STP("st-L6-area", 2, f"A rectangle is {side} cm long, to 1 significant figure, and exactly {w} cm wide. What is the {nm} bound of its area?",
+        [(f"{nm.capitalize()} bound of the length (cm)", b, "bound of one side")], (f"{nm.capitalize()} bound of the area (cm²)", b * w), f"s[0]*{w}",
+        f"To 1 s.f., {side} was rounded to the nearest 10. Find the {nm} bound of the length, then multiply by the width.", f"{side} {'+' if up else '−'} 5 = {b} cm. {b} × {w} = {f(b * w)} cm².")
+def s_L7_mixed():
+    while True:
+        ra = rng.randint(2, 9); rb = rng.randint(2, 9) * 10; rc = rng.choice([2, 3, 4, 5])
+        if (ra * rb) % rc == 0: break
+    a = off_round(ra, 0.45, 2); b = off_round(rb, 4.5, 1); c = off_round(rc, 0.3, 1); est = ra * rb // rc
+    return STP("st-L7-mixed", 2, f"Estimate {a} × {b} ÷ {c}.", [(f"{a} to 1 s.f.", ra, "round the first number"), (f"{b} to 1 s.f.", rb, "round the second number"), (f"{c} to 1 s.f.", rc, "round the third number")],
+        ("Estimate", est), "s[0]*s[1]/s[2]", "Round each number to 1 significant figure, then work it out.", f"{ra} × {rb} ÷ {rc} = {est}.", wd=0)
+def s_L8_rect():
+    rl = rng.randint(2, 9) * rng.choice([1, 10]); rw = rng.randint(2, 9); l = off_round(rl, 0.4 * (rl // 9 + 1) if rl < 10 else 4, 1); w = off_round(rw, 0.4, 1)
+    thing = rng.choice(["A garden", "A car park", "A playground", "A field"] if rl >= 10 else ["A rug", "A flower bed", "A sandpit", "A patio"])
+    return STP("st-L8-rect", 1, f"{thing} is a rectangle {l} m by {w} m. Estimate its area.", [(f"{l} m to 1 s.f.", rl, "round the length"), (f"{w} m to 1 s.f.", rw, "round the width")],
+        ("Estimate (m²)", rl * rw), "s[0]*s[1]", "Round each length to 1 significant figure, then multiply.", f"{rl} × {rw} = {rl * rw} m².")
+def s_L8_tri():
+    while True:
+        rb = rng.randint(2, 9); rh = rng.randint(2, 9)
+        if (rb * rh) % 2 == 0: break
+    b = off_round(rb, 0.4, 1); hh = off_round(rh, 0.4, 1)
+    thing = rng.choice(["A sail", "A garden bed", "The end of a barn roof", "A section of a roof"])
+    return STP("st-L8-tri", 1, f"{thing} is a triangle with a base of {b} m and a height of {hh} m. Estimate its area.", [(f"{b} m to 1 s.f.", rb, "round the base"), (f"{hh} m to 1 s.f.", rh, "round the height")],
+        ("Estimate (m²)", rb * rh // 2), "s[0]*s[1]/2", "Round the base and height to 1 s.f., multiply, then halve.", f"{rb} × {rh} ÷ 2 = {rb * rh // 2} m².")
+def s_L8_L():
+    d = [rng.randint(2, 9) for _ in range(4)]; x = [off_round(v, 0.4, 1) for v in d]; e1, e2 = d[0] * d[1], d[2] * d[3]
+    return STP("st-L8-L", 1, f"An L-shaped patio is made of a {x[0]} m by {x[1]} m rectangle and a {x[2]} m by {x[3]} m rectangle. Estimate its area.",
+        [("Area of the first rectangle ≈ (m²)", e1, "area of the first part"), ("Area of the second rectangle ≈ (m²)", e2, "area of the second part")], ("Estimate of the total (m²)", e1 + e2), "s[0]+s[1]",
+        "Split it into its two rectangles. Estimate each area (round each length to 1 s.f.), then add.", f"{d[0]} × {d[1]} = {e1} and {d[2]} × {d[3]} = {e2}; {e1} + {e2} = {e1 + e2} m².")
+def s_L8_tins():
+    while True:
+        l = rng.randint(3, 8); w = dec(2.1, 3.9); c = rng.choice([4, 5, 6]); area = round(l * w, 2)
+        if abs(area / c - round(area / c)) > 1e-9: break
+    t = math.ceil(area / c)
+    return STP("st-L8-tins", 1, f"A wall is {l} m by {w} m. One tin of paint covers {c} square metres. How many tins must you buy?",
+        [("Area of the wall (m²)", area, "area")], ("Tins", t), f"Math.ceil(s[0]/{c})", "Find the area of the wall, divide by what one tin covers, then round up: you can't buy part of a tin.",
+        f"{l} × {w} = {f(area)} m². {f(area)} ÷ {c} = {round(area / c, 2)}, so you need {t} tins.")
+def s_L8_bounds():  # non-calculator: one length rounded, the other exact
+    l = rng.randint(4, 15); w = rng.choice([2, 3, 4, 5, 10]); small = rng.random() < 0.5; a_ = l - 0.5 if small else l + 0.5; nm = "Lower" if small else "Upper"
+    thing = rng.choice(["A room", "A garden", "A hall floor", "A playground"])
+    return STP("st-L8-bounds", 2, f"{thing} is {l} m long, to the nearest metre, and exactly {w} m wide. What is the {'smallest' if small else 'largest'} its area could be?",
+        [(f"{nm} bound of the length (m)", a_, "bound of the length")], (f"{'Smallest' if small else 'Largest'} area (m²)", a_ * w), f"s[0]*{w}",
+        f"Only the length was rounded: use its {nm.lower()} bound, then multiply by the width.", f"{f(a_)} × {w} = {f(a_ * w)} m².")
+STEPS = {"U5-L2": [(s_L2_total, "medium"), (s_L2_perim, "hard")], "U5-L3": [(s_L3_total, "hard")], "U5-L4": [(s_L4_mul, "medium"), (s_L4_cafe, "medium"), (s_L4_mixed, "hard")],
+         "U5-L5": [(s_L5_value, "hard")], "U5-L6": [(s_L6_crowd, "hard"), (s_L6_area, "hard")], "U5-L7": [(s_L7_mixed, "medium")],
+         "U5-L8": [(s_L8_rect, "medium"), (s_L8_tri, "medium"), (s_L8_L, "hard"), (s_L8_tins, "hard"), (s_L8_bounds, "hard")]}
+
+# ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
+def x_graph_bounds():
+    m = rng.choice([2, 3, 4, 5, 10]); c = rng.randint(-5, 9); x = dec(1.1, 9.9); up = rng.random() < 0.5; xb = round(x + 0.05 if up else x - 0.05, 2); y = round(m * xb + c, 3); nm = "upper" if up else "lower"
+    eq = f"y = {m}x {'+' if c >= 0 else '−'} {abs(c)}" if c else f"y = {m}x"
+    return STP("xt-graph-bounds", 1, f"A point lies on the line {eq}. Its x-coordinate is {x:.1f}, to 1 decimal place. What is the {nm} bound of its y-coordinate?",
+        [(f"{nm.capitalize()} bound of x", xb, "bound of x")], (f"{nm.capitalize()} bound of y", y), f"{m}*s[0]+({c})",
+        "Find the bound of x, then substitute it into the equation of the line.", f"x {'<' if up else '≥'} {xb:.2f}, so y = {m} × {xb:.2f} {'+' if c >= 0 else '−'} {abs(c)} = {f(y)}.", wd=0, ao="P", xt=1, needs=["U5-L3"])
+def x_graph_est():
+    rm = rng.randint(2, 9); rx = rng.randint(2, 9) * 10; rc = rng.randint(2, 9)
+    m_ = off_round(rm, 0.4, 1); x = off_round(rx, 4, 1); c = off_round(rc, 0.4, 1)
+    return STP("xt-graph-est", 1, f"A line has the equation y = {m_}x + {c}. Estimate the value of y when x = {x}.",
+        [(f"{m_} to 1 s.f.", rm, "round the gradient"), (f"{x} to 1 s.f.", rx, "round x"), (f"{c} to 1 s.f.", rc, "round the y-intercept")], ("Estimate of y", rm * rx + rc), "s[0]*s[1]+s[2]",
+        "Round each number to 1 significant figure, then substitute into y = mx + c.", f"y ≈ {rm} × {rx} + {rc} = {rm * rx + rc}.", wd=0, ao="P", xt=1, needs=["U5-L4"])
+def x_gradient_est():
+    while True:
+        x1 = rng.randint(1, 4); y1 = rng.randint(1, 9); run = rng.randint(2, 6); g = rng.randint(1, 5); x2, y2 = x1 + run, y1 + g * run
+        if y2 <= 9 or y2 % 10 == 0 or y2 < 100 and y2 >= 10 and y2 % 10 == 0: pass
+        if y2 <= 9: break
+    X1, Y1, X2, Y2 = (off_round(v, 0.4, 1) for v in (x1, y1, x2, y2))
+    return STP("xt-gradient-est", 1, f"A straight line passes through ({X1}, {Y1}) and ({X2}, {Y2}). Round each coordinate to the nearest whole number to estimate the gradient of the line.",
+        [("Rise (change in y) ≈", y2 - y1, "the rise"), ("Run (change in x) ≈", run, "the run")], ("Estimate of the gradient", g), "s[0]/s[1]",
+        "Round the coordinates, find the change in y and the change in x, then divide.", f"({x1}, {y1}) and ({x2}, {y2}): rise {y2 - y1}, run {run}, gradient {y2 - y1} ÷ {run} = {g}.", wd=0, ao="P", xt=1, needs=["U5-L4"])
+def x_patio():  # non-calculator: one side rounded, the other exact; prices that multiply easily
+    l = rng.randint(3, 9); w = rng.choice([2, 3, 4, 5]); c = rng.choice([2, 5, 10, 20]); u = l + 0.5; area = u * w; cost = area * c
+    return STP("xt-patio", 2, f"A rectangular patio is {l} m long, to the nearest metre, and exactly {w} m wide. Paving slabs cost £{c} per square metre. What is the most the slabs could cost?",
+        [("Upper bound of the length (m)", u, "bound of one side"), ("Largest area (m²)", area, "largest area")], ("Most it could cost (£)", cost), f"s[1]*{c}",
+        "Use the upper bound of the length to find the largest area, then multiply by the price of one square metre.", f"{f(u)} × {w} = {f(area)} m². {f(area)} × £{c} = £{f(cost)}.", ao="P", xt=1, needs=["U5-L2", "U5-L8"])
+def x_lawn():
+    rl = rng.randint(2, 9) * 10; rw = rng.randint(2, 9); rp = rng.choice([2, 3, 4, 5]); l = off_round(rl, 4, 1); w = off_round(rw, 0.4, 1); p_ = off_round(rp, 0.3, 2)
+    return STP("xt-lawn", 1, f"A rectangular lawn is {l} m by {w} m. Turf costs £{p_:.2f} per square metre. Estimate the cost of turfing the lawn.",
+        [("Estimate of the area (m²)", rl * rw, "estimate the area"), (f"£{p_:.2f} to 1 s.f. (£)", rp, "round the price")], ("Estimate of the cost (£)", rl * rw * rp), "s[0]*s[1]",
+        "Estimate the area by rounding the lengths to 1 s.f., then multiply by the rounded price.", f"{rl} × {rw} = {rl * rw} m²; {rl * rw} × £{rp} = £{rl * rw * rp}.", ao="P", xt=1, needs=["U5-L4", "U5-L8"])
+def x_tri_bounds():  # non-calculator: only the base is rounded; the height is exact and even, so the sum is bound × whole number
+    base = rng.randint(5, 20); h = rng.choice([2, 4, 6, 8, 10]); small = rng.random() < 0.5; bb = base - 0.5 if small else base + 0.5; area = bb * h / 2; nm = "lower" if small else "upper"
+    return STP("xt-tri-bounds", 2, f"A triangle has a base of {base} cm, to the nearest cm, and a height of exactly {h} cm. What is the {nm} bound of its area?",
+        [(f"{nm.capitalize()} bound of the base (cm)", bb, "bound of the base")], (f"{nm.capitalize()} bound of the area (cm²)", area), f"s[0]*{h}/2",
+        f"Only the base was rounded: use its {nm} bound in base × height ÷ 2.", f"{f(bb)} × {h} ÷ 2 = {f(area)} cm².", wd=0, ao="P", xt=1, needs=["U5-L2", "U5-L8"])
+CROSS = [x_graph_bounds, x_graph_est, x_gradient_est, x_patio, x_lawn, x_tri_bounds]
+
+# ---------------- "give an example" reasoning: many right answers, each checked against the rule ----------------
+def EX(slot, lo, q, lab, ins, outs, eg, h, whole=0, dp=None):
+    p = {"t": "ex", "l": lab, "in": ins, "out": outs, "eg": eg}
+    if whole: p["whole"] = 1
+    if dp: p["dp"] = dp
+    return {"s": slot, "lo": lo, "q": q, "p": [p], "a": f"For example {eg}.", "h": h, "mk": "all", "m": 2, "ao": "R", "wd": 0}
+def e_L2():
+    R1 = rng.randint(2, 9) * 100; R2 = R1 + rng.choice([-50, -40, -30, 30, 40]); lo, hi = max(R1 - 50, R2 - 5), min(R1 + 50, R2 + 5)
+    return EX("ex-L2", 2, f"Write a whole number that rounds to {f(R1)} to the nearest 100 and to {f(R2)} to the nearest 10.", "A whole number", [[lo, hi]], [], f(lo),
+        f"Write down the range for each rounding, then pick a number in both.", whole=1)
+def e_L3():
+    x = dec(1.1, 9.8); below = rng.random() < 0.5; lo, hi = (round(x - 0.05, 2), x) if below else (round(x + 0.001, 3), round(x + 0.05, 2))
+    eg = f"{x - 0.03:.2f}" if below else f"{x + 0.02:.2f}"
+    return EX("ex-L3", 1, f"Write a number with 2 decimal places that rounds to {x:.1f} to 1 decimal place but is {'less' if below else 'more'} than {x:.1f}.", "A number", [[lo, hi]], [], eg,
+        f"Numbers from {x - 0.05:.2f} up to (not including) {x + 0.05:.2f} round to {x:.1f}.", dp=2)
+def e_L5():
+    cols = {2: "hundredths", 3: "thousandths", 4: "ten thousandths"}; e = rng.choice([2, 3, 4]); d = rng.randint(1, 9); lo = round(d * 10 ** -e, e); hi = round((d + 1) * 10 ** -e, e)
+    return EX("ex-L5", 1, f"Write a number whose first significant figure is {d}, in the {cols[e]} column.", "A number", [[lo, hi]], [], f"{lo + 10 ** -(e + 1) * 3:.{e + 1}f}",
+        "The zeros at the start are not significant: the first non-zero digit must sit in that column.")
+def e_L6():
+    R = rng.randint(2, 9) * 100
+    return EX("ex-L6", 2, f"Write a number that rounds to {R} to 1 significant figure but does not round to {R} to 2 significant figures.", "A number", [[R - 50, R + 50]], [[R - 5, R + 5]], f(R - 40),
+        f"To 1 s.f. it must be from {R - 50} up to {R + 50}; to 2 s.f. it must not be from {R - 5} up to {R + 5}.")
+def e_L7():
+    d = rng.randint(1, 8)
+    return EX("ex-L7", 1, f"Write a number with 2 decimal places that rounds to {d}.5 to 1 decimal place and to {d + 1} to 1 significant figure.", "A number", [[d + 0.5, d + 0.55]], [], f"{d + 0.52:.2f}",
+        f"Find the range for each rounding and pick a number in both.", dp=2)
+EXS = {"U5-L2": [(e_L2, "medium")], "U5-L3": [(e_L3, "medium")], "U5-L5": [(e_L5, "medium")], "U5-L6": [(e_L6, "hard")], "U5-L7": [(e_L7, "hard")]}
+
+WORDY = re.compile(r"£|\b(cm|kg|m|g|metres?|people|price|costs?|length|mass|time|crowd|café|field|rug|room|wall|floor|tins?|packs?|bike|ruler|rope|parcels?|fans|customers|coffees?|newspaper|magazine|seconds|garden|yard|fencing|tiles?|roof|calculator)\b", re.I)
+def tag(it):
+    if "ao" not in it: it["ao"] = "R" if (it.get("mk") == "dep" or re.match(r"^(Ava|Mia|Leo|Isla|Sam|Ben|Kai|Zara|Amir|Ruby|Tom|Noor)\b", it["q"]) or it["q"].startswith("Which of these")) else "F"
+    if "wd" not in it: it["wd"] = 1 if WORDY.search(it["q"]) else 0
+    return it
+
+def build(raw):
+    out = {"unit": raw["unit"], "lessons": {}}; table = []
+    for lid, B in raw["lessons"].items():
+        L = {k: B[k] for k in ("id", "title", "objectives")}; moved = {}
+        for lv in ("easy", "medium", "hard"):
+            seen = {}
+            for q in B[lv]:
+                r = ruling(lid, lv, q["s"]); t = apply(lid, lv, q, r) if r[3] != "drop" else None
+                if t: moved.setdefault(r[5].get("mv", lv), []).append(t)
+                if q["s"] not in seen: seen[q["s"]] = (q, r, t)
+            for s, (q, r, t) in seen.items():
+                table.append([lid, r[5].get("mv", lv), q["q"], " · ".join(x["l"] or "answer" for x in q["p"]),
+                              "Not used" if r[3] == "drop" else {"one": "One answer", "last": "Final answer only", "all": "All boxes right", "each": "Each answer", "dep": "Is it right? + justify"}[r[3]],
+                              "" if r[3] == "drop" else (t or apply(lid, lv, dict(q, q="0"), r) or {}).get("m", ""), r[5].get("why", "") + (" (calculator tests only)" if r[5].get("calc") else "")])
+        for lv in ("easy", "medium", "hard"): L[lv] = moved.get(lv, [])
+        for g, lv in GENS.get(lid, []):
+            items, tries = [], 0
+            while len(items) < 30 and tries < 3000:
+                tries += 1; x = g()
+                if not x or any(x["q"] == y["q"] for y in items): continue
+                if copyable(x["q"], x["p"], 0): continue
+                items.append(x)
+            yes = sum(1 for x in items if x["p"][0]["v"]); assert 8 <= yes <= 22, (lid, g.__name__, yes)
+            L[lv] += items; ex = items[0]
+            table.append([lid, lv, ex["q"], "Is it right? (Yes/No) · " + ex["p"][1]["l"], "Is it right? + justify", 2, f"new question; {yes} of {len(items)} have the answer Yes"])
+        for g, lv in STEPS.get(lid, []) + EXS.get(lid, []):
+            items = []; tries = 0
+            while len(items) < 30 and tries < 2000:
+                tries += 1; x = g()
+                if x and not any(x["q"] == y["q"] for y in items): items.append(x)
+            L[lv] += items; ex = items[0]
+            table.append([lid, lv, ex["q"], " · ".join(z["l"] for z in ex.get("sp", ex["p"])), "Stepped or plain" if ex.get("sp") else "Give an example", ex["m"], ("new question; " + ("stepped: 1 mark a box, plain: all or nothing; right final answer = full marks" if ex.get("sp") else "any number that fits is right"))])
+        for lv in ("easy", "medium", "hard"): L[lv] = [tag(x) for x in L[lv]]
+        out["lessons"][lid] = L
+    out["cross"] = []
+    for g in CROSS:
+        items = []; tries = 0
+        while len(items) < 30 and tries < 2000:
+            tries += 1; x = g()
+            if x and not any(x["q"] == y["q"] for y in items): items.append(x)
+        out["cross"] += items; ex = items[0]
+        table.append(["Cross-topic", "hard", ex["q"], " · ".join(z["l"] for z in ex["sp"]), "Stepped or plain", ex["m"], "new cross-topic question; appears once the lessons " + ", ".join(ex["needs"]) + " are released"])
+    return out, table
+
+if __name__ == "__main__":
+    raw = json.load(open(sys.argv[1])); bank, table = build(raw)
+    js = json.dumps(bank, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    open(sys.argv[2], "w").write(f'<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><title>{bank["unit"].upper()} unit test questions</title></head><body><script>const BUILD = "test bank";</script><script type="application/json" id="bank">{js}</script></body></html>')
+    with open(sys.argv[3], "w", newline="") as fh: w = csv.writer(fh); w.writerow(["Lesson", "Level", "Example question", "Answer boxes", "How it's marked", "Marks", "Why / notes"]); w.writerows(table)
+    for lid, L in bank["lessons"].items(): print(lid, {lv: (len(L[lv]), len({q["s"] for q in L[lv]}), sorted({q["m"] for q in L[lv]})) for lv in ("easy", "medium", "hard")})
+    print("size", len(js))

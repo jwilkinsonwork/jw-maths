@@ -1,0 +1,1160 @@
+{
+ "id": "U5-L4",
+ "unit": "Year 8 · Accuracy and estimation",
+ "title": "Estimation",
+ "objectives": [
+  {
+   "n": 1,
+   "short": "Round to simplify",
+   "head": "Use rounding to make calculations simpler",
+   "text": "I can round each number in a calculation to make it easy to do in my head, and use ≈ to show it's an estimate.",
+   "pos": "Understand rounding can be used to simplify calculations; experience using rounding to simplify calculations",
+   "cycle": "Part 1"
+  },
+  {
+   "n": 2,
+   "short": "Estimate and check",
+   "head": "Compare estimates with exact answers",
+   "text": "I can estimate a calculation, use a calculator for the exact answer, and say whether my estimate is an overestimate or an underestimate.",
+   "pos": "Experience using rounding to simplify calculations; compare estimates and exact values using a calculator",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: rounding to simplify calculations"
+  ],
+  [
+   "24–39",
+   "Part 2: estimate, then check with a calculator (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Calculators for Part 2 and the exit ticket. Exit ticket B slips.",
+ "prereq": [
+  {
+   "title": "Rounding to the nearest 10, 100 or whole number",
+   "remind": "Find the two either side and halfway. Halfway or more rounds up.",
+   "eg": "48 → 50\n612 → 600\n3.8 → 4"
+  },
+  {
+   "title": "Multiplying multiples of 10",
+   "remind": "Multiply the digits, then put back the zeros.",
+   "eg": "50 × 30: 5 × 3 = 15, so 1,500"
+  },
+  {
+   "title": "Dividing multiples of 10",
+   "remind": "Take the same number of zeros off both numbers first.",
+   "eg": "600 ÷ 30 = 60 ÷ 3 = 20"
+  }
+ ],
+ "explore": {
+  "title": "the estimator",
+  "intro": "Type two numbers and choose the operation. The estimator rounds each number to its first digit, works out the estimate, and compares it with the exact answer.",
+  "prompts": [
+   "Try 48 × 31. Which number was rounded up, and which down? Is the estimate too big or too small?",
+   "Find a multiplication where both numbers round up. Is the estimate too big or too small? Will that always happen?",
+   "Switch to ÷ and try 612 ÷ 29. What happens to the estimate when you round the number you divide by up?",
+   "Find a calculation where the estimate is a long way out. What made it so far off?"
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Estimate",
+   "meaning": "A rough answer worked out quickly, usually by rounding the numbers first.",
+   "eg": "48 × 31 ≈ 50 × 30 = 1,500",
+   "match": "A rough answer worked out quickly.",
+   "tr": {
+    "ar": "تقدير",
+    "bn": "আনুমানিক হিসাব",
+    "zh": "估算",
+    "fr": "Estimation",
+    "pl": "Szacowanie",
+    "pt": "Estimativa",
+    "ro": "Estimare",
+    "es": "Estimación",
+    "tr": "Tahmin",
+    "uk": "Оцінка",
+    "ur": "تخمینہ"
+   }
+  },
+  {
+   "word": "Approximately equal to",
+   "meaning": "The symbol ≈. It shows two values are close but not exactly the same.",
+   "eg": "3.8 × 6.2 ≈ 24",
+   "match": "The symbol ≈: close, but not exactly the same.",
+   "tr": {
+    "ar": "يساوي تقريبًا",
+    "bn": "প্রায় সমান",
+    "zh": "约等于",
+    "fr": "Environ égal à",
+    "pl": "W przybliżeniu równe",
+    "pt": "Aproximadamente igual a",
+    "ro": "Aproximativ egal cu",
+    "es": "Aproximadamente igual a",
+    "tr": "Yaklaşık eşittir",
+    "uk": "Приблизно дорівнює",
+    "ur": "تقریباً برابر"
+   }
+  },
+  {
+   "word": "Exact",
+   "meaning": "Completely correct, with no rounding.",
+   "eg": "The exact answer to 48 × 31 is 1,488",
+   "match": "Completely correct, with no rounding.",
+   "tr": {
+    "ar": "دقيق",
+    "bn": "সঠিক",
+    "zh": "精确的",
+    "fr": "Exact",
+    "pl": "Dokładny",
+    "pt": "Exato",
+    "ro": "Exact",
+    "es": "Exacto",
+    "tr": "Kesin",
+    "uk": "Точний",
+    "ur": "بالکل درست"
+   }
+  },
+  {
+   "word": "Overestimate",
+   "meaning": "An estimate that is bigger than the exact answer.",
+   "eg": "1,500 is an overestimate for 48 × 31 = 1,488",
+   "match": "An estimate bigger than the exact answer.",
+   "tr": {
+    "ar": "تقدير زائد",
+    "bn": "বেশি অনুমান",
+    "zh": "高估",
+    "fr": "Surestimation",
+    "pl": "Zawyżone oszacowanie",
+    "pt": "Superestimativa",
+    "ro": "Supraestimare",
+    "es": "Sobreestimación",
+    "tr": "Fazla tahmin",
+    "uk": "Завищена оцінка",
+    "ur": "زیادہ تخمینہ"
+   }
+  },
+  {
+   "word": "Underestimate",
+   "meaning": "An estimate that is smaller than the exact answer.",
+   "eg": "800 is an underestimate for 41 × 22 = 902",
+   "match": "An estimate smaller than the exact answer.",
+   "tr": {
+    "ar": "تقدير ناقص",
+    "bn": "কম অনুমান",
+    "zh": "低估",
+    "fr": "Sous-estimation",
+    "pl": "Zaniżone oszacowanie",
+    "pt": "Subestimativa",
+    "ro": "Subestimare",
+    "es": "Subestimación",
+    "tr": "Eksik tahmin",
+    "uk": "Занижена оцінка",
+    "ur": "کم تخمینہ"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · U5 L3 Rounding to decimal places",
+   "q": "Round 4.968 to 1 decimal place.",
+   "a": "5.0 (keep the zero to show 1 d.p.)"
+  },
+  {
+   "tag": "LAST WEEK · U4 L12 Shared coordinates",
+   "q": "Does the point (3, 7) lie on the line y = 2x + 1?",
+   "a": "Yes: 2 × 3 + 1 = 7"
+  },
+  {
+   "tag": "LAST MONTH · U3 L8 Manipulating inequalities",
+   "q": "Solve 5x − 3 > 2x + 9.",
+   "a": "3x − 3 > 9, so 3x > 12, so x > 4"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U6 L4 Factorising expressions",
+   "q": "Factorise 6x + 15.",
+   "a": "3(2x + 5)"
+  }
+ ],
+ "cycles": [
+  {
+   "short": "Round to simplify",
+   "title": "Rounding to simplify calculations",
+   "los": "Objective 1",
+   "sectionAnim": "est",
+   "concept": {
+    "title": "Easy numbers, quick answers",
+    "points": [
+     "To estimate, we round each number to an easy one first, then do the calculation in our heads.",
+     "Round each number to its first digit: 48 → 50 and 31 → 30. Then 48 × 31 ≈ 50 × 30 = 1,500.",
+     "The symbol ≈ means 'is approximately equal to'. We use it because the estimate isn't exact: 48 × 31 is really 1,488."
+    ],
+    "key": "Round each number to its first digit, then calculate. Write ≈, not =, because it's an estimate.",
+    "graph": {
+     "nl": {
+      "from": 1400,
+      "to": 1600,
+      "major": 100,
+      "minor": 10,
+      "marks": [
+       {
+        "v": 1488,
+        "label": "exact 1,488",
+        "color": "accent3"
+       },
+       {
+        "v": 1500,
+        "label": "≈ 1,500",
+        "color": "accent1",
+        "lift": 2.3
+       }
+      ]
+     }
+    },
+    "notes": "Ask: why would anyone want a rough answer? (Checking a calculator, shopping, deciding if something is possible.)"
+   },
+   "pairs": [
+    {
+     "change": "adding and subtracting.",
+     "method": {
+      "title": "Estimate a sum or difference",
+      "steps": [
+       [
+        "Round each number to its first digit.",
+        "387 → 400, 412 → 400"
+       ],
+       [
+        "Do the easy calculation.",
+        "400 + 400 = 800"
+       ],
+       [
+        "Write it with ≈.",
+        "387 + 412 ≈ 800"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Estimate 387 + 412.",
+      "steps": [
+       "387 → 400 and 412 → 400",
+       "400 + 400 = 800",
+       "387 + 412 ≈ 800"
+      ],
+      "graph": {
+       "nl": {
+        "from": 300,
+        "to": 500,
+        "major": 100,
+        "minor": 10
+       }
+      }
+     },
+     "wedo": {
+      "q": "Estimate 6,820 − 2,190.",
+      "steps": [
+       "6,820 → 7,000 and 2,190 → 2,000",
+       "7,000 − 2,000 = 5,000",
+       "6,820 − 2,190 ≈ 5,000"
+      ],
+      "graph": {
+       "nl": {
+        "from": 2000,
+        "to": 7000,
+        "major": 1000,
+        "minor": 100
+       }
+      }
+     }
+    },
+    {
+     "change": "multiplying: put the zeros back.",
+     "method": {
+      "title": "Estimate a product",
+      "steps": [
+       [
+        "Round each number to its first digit.",
+        "48 → 50, 31 → 30"
+       ],
+       [
+        "Multiply the first digits.",
+        "5 × 3 = 15"
+       ],
+       [
+        "Put back the zeros.",
+        "50 × 30 = 1,500"
+       ],
+       [
+        "Write it with ≈.",
+        "48 × 31 ≈ 1,500"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Estimate 48 × 31.",
+      "steps": [
+       "48 → 50 and 31 → 30",
+       "5 × 3 = 15, and two zeros",
+       "48 × 31 ≈ 1,500"
+      ],
+      "graph": {
+       "nl": {
+        "from": 30,
+        "to": 50,
+        "major": 10,
+        "minor": 1
+       }
+      }
+     },
+     "wedo": {
+      "q": "Estimate 21 × 69.",
+      "steps": [
+       "21 → 20 and 69 → 70",
+       "2 × 7 = 14, and two zeros",
+       "21 × 69 ≈ 1,400"
+      ],
+      "graph": {
+       "nl": {
+        "from": 20,
+        "to": 70,
+        "major": 10,
+        "minor": 1
+       }
+      }
+     }
+    },
+    {
+     "change": "decimals: round them to their first digit too.",
+     "method": {
+      "title": "Estimate with decimals",
+      "steps": [
+       [
+        "Round each decimal to its first digit.",
+        "3.8 → 4, 6.2 → 6"
+       ],
+       [
+        "Calculate.",
+        "4 × 6 = 24"
+       ],
+       [
+        "Write it with ≈.",
+        "3.8 × 6.2 ≈ 24"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Estimate 3.8 × 6.2.",
+      "steps": [
+       "3.8 → 4 and 6.2 → 6",
+       "4 × 6 = 24",
+       "3.8 × 6.2 ≈ 24"
+      ],
+      "graph": {
+       "nl": {
+        "from": 3,
+        "to": 7,
+        "major": 1,
+        "minor": 0.1
+       }
+      }
+     },
+     "wedo": {
+      "q": "Estimate 9.7 × 0.48.",
+      "steps": [
+       "9.7 → 10 and 0.48 → 0.5",
+       "10 × 0.5 = 5",
+       "9.7 × 0.48 ≈ 5"
+      ],
+      "graph": {
+       "nl": {
+        "from": 0,
+        "to": 1,
+        "major": 0.5,
+        "minor": 0.1
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "To {estimate} a calculation, we round each number to an easy number first. 48 × 31 is {approximately} equal to 50 × 30 = 1,500. We write ≈ instead of = because 1,500 is not {exact}. The real answer is 1,488, so the estimate is a little too {big}.",
+    "extra": [
+     "small",
+     "digit",
+     "rounded"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "Which is the best estimate for 59 × 41?",
+     "opts": [
+      "2,400",
+      "240",
+      "2,000",
+      "3,000"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 60 × 40 = 2,400",
+      "Too small: 6 × 4 = 24, then two zeros: 2,400",
+      "That rounds 59 down to 50: it rounds to 60",
+      "That rounds 41 up to 50: it rounds to 40"
+     ],
+     "notes": "B is Leo's error (forgetting the zeros). C and D are rounding errors."
+    },
+    {
+     "q": "Which calculation is the best one to estimate 612 − 289?",
+     "opts": [
+      "600 − 300",
+      "610 − 290",
+      "700 − 200",
+      "612 − 289"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ Each number rounded to its first digit: easy to do in your head",
+      "Closer, but not much easier: an estimate should be quick",
+      "612 rounds to 600, not 700; 289 rounds to 300",
+      "That's the exact calculation, not an estimate"
+     ],
+     "notes": "B isn't wrong. Discuss: an estimate is a trade-off between quick and close."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Leo",
+     "task": "Estimate 48 × 31.",
+     "lines": [
+      "48 → 50 and 31 → 30",
+      "5 × 3 = 15",
+      "so 48 × 31 ≈ 15"
+     ],
+     "wrong": 2,
+     "why": "Leo forgot the zeros. 50 × 30 = 5 × 3 × 10 × 10 = 1,500. Sense check: 48 lots of 31 must be far more than 15.",
+     "fix": [
+      "48 → 50 and 31 → 30",
+      "5 × 3 = 15, and two zeros",
+      "48 × 31 ≈ 1,500"
+     ],
+     "notes": "Ask: is 48 × 31 more or less than 10 × 31?"
+    },
+    {
+     "who": "Zara",
+     "task": "Estimate 3.8 × 6.2.",
+     "lines": [
+      "3.8 → 3 and 6.2 → 6",
+      "3 × 6 = 18",
+      "so 3.8 × 6.2 ≈ 18"
+     ],
+     "wrong": 0,
+     "why": "Zara cut the decimals off instead of rounding. 3.8 is nearer to 4 than to 3, so it rounds to 4.",
+     "fix": [
+      "3.8 → 4 and 6.2 → 6",
+      "4 × 6 = 24",
+      "3.8 × 6.2 ≈ 24"
+     ],
+     "notes": "Put 3.8 on a number line between 3 and 4."
+    }
+   ],
+   "activity": {
+    "title": "Rounding to simplify calculations",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Round 387 and 412 to the nearest 100. Then estimate 387 + 412.",
+       "a": "400 and 400, so 387 + 412 ≈ 800"
+      },
+      {
+       "q": "48 rounds to 50 and 31 rounds to 30. Estimate 48 × 31.",
+       "a": "50 × 30 = 1,500"
+      },
+      {
+       "q": "Round 3.8 and 6.2 to the nearest whole number. Then estimate 3.8 × 6.2.",
+       "a": "4 and 6, so 3.8 × 6.2 ≈ 24"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "Estimate 6,820 − 2,190.",
+       "a": "7,000 − 2,000 = 5,000"
+      },
+      {
+       "q": "Estimate 72 × 19.",
+       "a": "70 × 20 = 1,400"
+      },
+      {
+       "q": "Estimate 5.9 × 8.1.",
+       "a": "6 × 8 = 48"
+      }
+     ],
+     "red": [
+      {
+       "q": "Estimate 312 × 49.",
+       "a": "300 × 50 = 15,000"
+      },
+      {
+       "q": "Ali estimates 0.49 × 82 ≈ 0 × 80 = 0. What should the estimate be?",
+       "a": "0.49 rounds to 0.5, not 0: 0.5 × 80 = 40"
+      },
+      {
+       "q": "A café sells 38 coffees at £2.95 each. Estimate how much money it takes.",
+       "a": "40 × £3 = £120"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "nl": {
+      "from": 300,
+      "to": 500,
+      "major": 100,
+      "minor": 10,
+      "marks": [
+       {
+        "v": 387,
+        "label": "387"
+       },
+       {
+        "v": 412,
+        "label": "412",
+        "lift": 2.0
+       }
+      ],
+      "arrows": [
+       {
+        "from": 387,
+        "to": 400
+       },
+       {
+        "from": 412,
+        "to": 400
+       }
+      ]
+     }
+    }
+   },
+   "hinge": {
+    "q": "Which is the best estimate for 4.8 × 21?",
+    "opts": [
+     "100",
+     "80",
+     "1,000",
+     "10"
+    ],
+    "ans": "A",
+    "fs": 30,
+    "why": [
+     "✓ 5 × 20 = 100",
+     "That's 4 × 20: 4.8 rounds up to 5",
+     "Too many zeros: 5 × 20 = 100",
+     "That's 5 × 2: 21 rounds to 20, not 2"
+    ],
+    "notes": "B: truncating (Zara). C and D: place value slips."
+   }
+  },
+  {
+   "short": "Estimate and check",
+   "title": "Estimate, then check with a calculator",
+   "los": "Objective 2",
+   "sectionAnim": "cmp",
+   "concept": {
+    "title": "How good was the estimate?",
+    "points": [
+     "For division, round so the division is easy: 612 ÷ 29 ≈ 600 ÷ 30 = 20.",
+     "A calculator gives the exact answer: 612 ÷ 29 = 21.1 (to 1 d.p.). The estimate tells us the calculator answer is sensible.",
+     "If the estimate is bigger than the exact answer, it's an overestimate. If it's smaller, it's an underestimate. Here 20 is an underestimate."
+    ],
+    "key": "Estimate first, then calculate. If the calculator answer is far from your estimate, look for a mistake, such as the decimal point in the wrong place.",
+    "graph": {
+     "nl": {
+      "from": 18,
+      "to": 24,
+      "major": 1,
+      "minor": 0.1,
+      "marks": [
+       {
+        "v": 20,
+        "label": "≈ 20",
+        "color": "accent1",
+        "lift": 2.3
+       },
+       {
+        "v": 21.1,
+        "label": "exact 21.1",
+        "color": "accent3"
+       }
+      ]
+     }
+    },
+    "notes": "Ask: when would an underestimate be a problem? (Buying enough paint or food.) When would an overestimate be safer?"
+   },
+   "pairs": [
+    {
+     "change": "dividing: take the same zeros off both numbers.",
+     "method": {
+      "title": "Estimate a division",
+      "steps": [
+       [
+        "Round each number to its first digit.",
+        "612 → 600, 29 → 30"
+       ],
+       [
+        "Take the same zeros off both.",
+        "600 ÷ 30 = 60 ÷ 3"
+       ],
+       [
+        "Divide.",
+        "60 ÷ 3 = 20"
+       ],
+       [
+        "Write it with ≈.",
+        "612 ÷ 29 ≈ 20"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Estimate 612 ÷ 29.",
+      "steps": [
+       "612 → 600 and 29 → 30",
+       "600 ÷ 30 = 60 ÷ 3 = 20",
+       "612 ÷ 29 ≈ 20"
+      ],
+      "graph": {
+       "nl": {
+        "from": 500,
+        "to": 700,
+        "major": 100,
+        "minor": 10
+       }
+      }
+     },
+     "wedo": {
+      "q": "Estimate 7,950 ÷ 41.",
+      "steps": [
+       "7,950 → 8,000 and 41 → 40",
+       "8,000 ÷ 40 = 800 ÷ 4 = 200",
+       "7,950 ÷ 41 ≈ 200"
+      ],
+      "graph": {
+       "nl": {
+        "from": 7000,
+        "to": 9000,
+        "major": 1000,
+        "minor": 100
+       }
+      }
+     }
+    },
+    {
+     "change": "comparing with the calculator: over or under?",
+     "method": {
+      "title": "Overestimate or underestimate?",
+      "steps": [
+       [
+        "Estimate.",
+        "48 × 31 ≈ 50 × 30 = 1,500"
+       ],
+       [
+        "Use a calculator.",
+        "48 × 31 = 1,488"
+       ],
+       [
+        "Compare.",
+        "1,500 is bigger than 1,488"
+       ],
+       [
+        "Name it.",
+        "An overestimate"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Estimate 48 × 31. Use a calculator to find the exact answer. Is your estimate an overestimate or an underestimate?",
+      "steps": [
+       "48 × 31 ≈ 50 × 30 = 1,500",
+       "Exact: 1,488",
+       "1,500 > 1,488: an overestimate"
+      ],
+      "graph": {
+       "nl": {
+        "from": 1400,
+        "to": 1600,
+        "major": 100,
+        "minor": 10
+       }
+      }
+     },
+     "wedo": {
+      "q": "Estimate 41 × 22. Use a calculator to find the exact answer. Is your estimate an overestimate or an underestimate?",
+      "steps": [
+       "41 × 22 ≈ 40 × 20 = 800",
+       "Exact: 902",
+       "800 < 902: an underestimate (both numbers were rounded down)"
+      ],
+      "graph": {
+       "nl": {
+        "from": 700,
+        "to": 1000,
+        "major": 100,
+        "minor": 10
+       }
+      }
+     }
+    },
+    {
+     "change": "using an estimate to catch a calculator mistake.",
+     "method": {
+      "title": "Check a calculator answer",
+      "steps": [
+       [
+        "Estimate.",
+        "3.9 × 52 ≈ 4 × 50 = 200"
+       ],
+       [
+        "Compare with the calculator.",
+        "20.28 is nowhere near 200"
+       ],
+       [
+        "Find the slip.",
+        "The decimal point is in the wrong place"
+       ],
+       [
+        "Correct it.",
+        "3.9 × 52 = 202.8"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Jo's calculator says 3.9 × 52 = 20.28. Is that sensible?",
+      "steps": [
+       "3.9 × 52 ≈ 4 × 50 = 200",
+       "20.28 is 10 times too small",
+       "Jo must have typed 0.39 or 5.2: the answer is 202.8"
+      ],
+      "graph": {
+       "nl": {
+        "from": 0,
+        "to": 300,
+        "major": 100,
+        "minor": 10
+       }
+      }
+     },
+     "wedo": {
+      "q": "Kim's calculator says 18.7 ÷ 3.1 = 60.32. Is that sensible?",
+      "steps": [
+       "18.7 ÷ 3.1 ≈ 18 ÷ 3 = 6 (easy numbers that divide)",
+       "60.32 is 10 times too big",
+       "The answer is 6.032…, about 6.0"
+      ],
+      "graph": {
+       "nl": {
+        "from": 0,
+        "to": 70,
+        "major": 10,
+        "minor": 1
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "To estimate 612 ÷ 29, we work out 600 ÷ 30 = 20. A {calculator} gives 21.1, so 20 is a little too small: an {underestimate}. For 48 × 31, the estimate 1,500 is bigger than 1,488: an {overestimate}. If a calculator answer is far from the estimate, {check} for a mistake.",
+    "extra": [
+     "exact",
+     "digit",
+     "round"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "Which is the best estimate for 389 ÷ 21?",
+     "opts": [
+      "20",
+      "2",
+      "200",
+      "8,000"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 400 ÷ 20 = 40 ÷ 2 = 20",
+      "Too small: 400 ÷ 20 is 20, not 2",
+      "Too big: check by multiplying, 200 × 20 = 4,000",
+      "That's 400 × 20: it multiplies instead of divides"
+     ],
+     "notes": "B and C are zero errors. Get students to check by multiplying back."
+    },
+    {
+     "q": "Mia rounds both numbers up to estimate 47 × 28. Her estimate will be…",
+     "opts": [
+      "bigger than the exact answer",
+      "smaller than the exact answer",
+      "exactly right",
+      "impossible to say"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ Both numbers got bigger, so the product does too: an overestimate",
+      "Rounding up makes the numbers bigger, not smaller",
+      "Rounded numbers almost never give the exact answer",
+      "With both numbers rounded up, we can say: it's bigger"
+     ],
+     "notes": "Extension: what if one number rounds up and the other rounds down? Then you can't tell without working it out."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Maya",
+     "task": "Estimate 612 ÷ 29.",
+     "lines": [
+      "612 → 600 and 29 → 30",
+      "600 ÷ 30 = 2",
+      "so 612 ÷ 29 ≈ 2"
+     ],
+     "wrong": 1,
+     "why": "600 ÷ 30 = 60 ÷ 3 = 20, not 2. Check by multiplying back: 30 × 2 = 60, not 600.",
+     "fix": [
+      "612 → 600 and 29 → 30",
+      "600 ÷ 30 = 60 ÷ 3 = 20",
+      "612 ÷ 29 ≈ 20"
+     ],
+     "notes": "Ask: how many 30s make 600?"
+    },
+    {
+     "who": "Omar",
+     "task": "Is 3.9 × 52 = 20.28 correct?",
+     "lines": [
+      "I typed it into a calculator",
+      "a calculator can't be wrong",
+      "so 20.28 is right"
+     ],
+     "wrong": 1,
+     "why": "A calculator only does what you type. The estimate 4 × 50 = 200 shows 20.28 is 10 times too small: the decimal point must have gone in the wrong place.",
+     "fix": [
+      "3.9 × 52 ≈ 4 × 50 = 200",
+      "20.28 is nowhere near 200",
+      "3.9 × 52 = 202.8"
+     ],
+     "notes": "Have students deliberately mistype a calculation and catch it with an estimate."
+    }
+   ],
+   "activity": {
+    "title": "Estimate, then check",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "612 rounds to 600 and 29 rounds to 30. Estimate 612 ÷ 29.",
+       "a": "600 ÷ 30 = 60 ÷ 3 = 20"
+      },
+      {
+       "q": "48 × 31 ≈ 1,500. A calculator gives 48 × 31 = 1,488. Is 1,500 an overestimate or an underestimate?",
+       "a": "1,500 is bigger: an overestimate"
+      },
+      {
+       "q": "41 × 22 ≈ 40 × 20 = 800. Both numbers were rounded down. Is 800 an overestimate or an underestimate?",
+       "a": "Both rounded down, so the estimate is too small: an underestimate (exact 902)"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "Estimate 789 ÷ 19.",
+       "a": "800 ÷ 20 = 40"
+      },
+      {
+       "q": "Estimate 28 × 53. Then use a calculator. Is your estimate an overestimate or an underestimate?",
+       "a": "30 × 50 = 1,500. Exact: 1,484. An overestimate"
+      },
+      {
+       "q": "Estimate 9.2 × 4.1. Then use a calculator for the exact answer.",
+       "a": "9 × 4 = 36. Exact: 37.72. An underestimate"
+      }
+     ],
+     "red": [
+      {
+       "q": "Estimate 8.13 × 59.7 ÷ 2.03.",
+       "a": "8 × 60 ÷ 2 = 240"
+      },
+      {
+       "q": "Kim's calculator says 18.7 ÷ 3.1 = 60.32. Is that sensible? What is the right answer, to 1 d.p.?",
+       "a": "No: 18 ÷ 3 = 6. The answer is 6.0 to 1 d.p."
+      },
+      {
+       "q": "To estimate 47 × 28, Ben uses 50 × 30 and Mia uses 50 × 25. Use a calculator for the exact answer. Whose estimate is closer?",
+       "a": "Exact: 1,316. Ben: 1,500 (184 out). Mia: 1,250 (66 out). Mia's is closer"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "nl": {
+      "from": 500,
+      "to": 700,
+      "major": 100,
+      "minor": 10,
+      "marks": [
+       {
+        "v": 612,
+        "label": "612"
+       }
+      ],
+      "arrows": [
+       {
+        "from": 612,
+        "to": 600
+       }
+      ]
+     }
+    }
+   },
+   "problem": {
+    "title": "Pizza for the year group",
+    "context": "Year 8 are ordering pizza for 118 students. Each pizza feeds 4 students and costs £7.85. The budget is £250.",
+    "question": "(a) Estimate how many pizzas are needed. (b) Estimate the cost. Is the budget enough? (c) Use a calculator to find the exact cost.",
+    "think": [
+     "118 ÷ 4: round 118 to an easy number to divide by 4.",
+     "Round the price to the nearest pound. Did you round up or down? What does that mean for your estimate?",
+     "You can't buy part of a pizza."
+    ],
+    "graph": {
+     "nl": {
+      "from": 220,
+      "to": 260,
+      "major": 10,
+      "minor": 1,
+      "marks": [
+       {
+        "v": 235.5,
+        "label": "exact",
+        "color": "accent3"
+       },
+       {
+        "v": 240,
+        "label": "estimate",
+        "color": "accent1",
+        "lift": 2.3
+       },
+       {
+        "v": 250,
+        "label": "budget",
+        "color": "accent2"
+       }
+      ]
+     }
+    },
+    "answer": [
+     "(a) 120 ÷ 4 = 30 pizzas (exactly, 118 ÷ 4 = 29.5, so 30 pizzas).",
+     "(b) 30 × £8 = £240. The price was rounded up, so £240 is an overestimate: the real cost is less. The budget is enough.",
+     "(c) 30 × £7.85 = £235.50.",
+     "An overestimate is useful here: if the overestimate fits the budget, the real cost definitely does."
+    ]
+   },
+   "hinge": {
+    "q": "Which is the best estimate for 0.52 × 39?",
+    "opts": [
+     "20",
+     "2",
+     "200",
+     "0"
+    ],
+    "ans": "A",
+    "fs": 30,
+    "why": [
+     "✓ 0.5 × 40 = 20 (half of 40)",
+     "0.5 × 40 is half of 40: 20, not 2",
+     "Too big: half of 40 is 20",
+     "0.52 rounds to 0.5, not 0"
+    ],
+    "notes": "D is Ali's mistake. B and C are place value slips: multiplying by 0.5 is halving."
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO1",
+    "Estimate 298 + 513.",
+    "300 + 500 = 800"
+   ],
+   [
+    "LO1",
+    "Estimate 61 × 19.",
+    "60 × 20 = 1,200"
+   ],
+   [
+    "LO1",
+    "Estimate 7.9 × 3.2.",
+    "8 × 3 = 24"
+   ],
+   [
+    "LO2",
+    "Estimate 402 ÷ 19.",
+    "400 ÷ 20 = 20"
+   ],
+   [
+    "LO2",
+    "Estimate 52 × 48, then use a calculator. Is your estimate an overestimate or an underestimate?",
+    "50 × 50 = 2,500. Exact: 2,496. An overestimate"
+   ]
+  ],
+  "silver": [
+   [
+    "LO1",
+    "Estimate 4,890 − 1,920.",
+    "5,000 − 2,000 = 3,000"
+   ],
+   [
+    "LO1",
+    "Estimate 0.48 × 61.",
+    "0.5 × 60 = 30"
+   ],
+   [
+    "LO2",
+    "Estimate 8,140 ÷ 39.",
+    "8,000 ÷ 40 = 200"
+   ],
+   [
+    "LO2",
+    "Estimate 31 × 9.8 ÷ 5.2.",
+    "30 × 10 ÷ 5 = 60"
+   ],
+   [
+    "LO2",
+    "A calculator shows 6.1 × 49 = 29.89. Is this sensible? Explain.",
+    "No: 6 × 50 = 300. The answer should be 298.9"
+   ]
+  ],
+  "gold": [
+   [
+    "LO2",
+    "Without working out 29 × 41 exactly, can you tell whether 30 × 40 is an overestimate or an underestimate? Then check.",
+    "Not by rounding alone: one number went up, one went down. 30 × 40 = 1,200 and 29 × 41 = 1,189: an overestimate"
+   ],
+   [
+    "LO2",
+    "Is 39 ÷ 21 ≈ 40 ÷ 20 = 2 an overestimate or an underestimate? Explain using the rounding.",
+    "Overestimate: 39 went up (bigger number to share) and 21 went down (sharing between fewer). Both make the answer bigger. Exact: 1.86 (2 d.p.)"
+   ],
+   [
+    "LO1",
+    "Estimate 0.21 × 0.39.",
+    "0.2 × 0.4 = 0.08"
+   ],
+   [
+    "LO2",
+    "Find two whole numbers that each round to 50 (to the nearest 10) whose product is as far as possible from 50 × 50.",
+    "45 × 45 = 2,025 is 475 less than 2,500 (54 × 54 = 2,916 is only 416 more)"
+   ],
+   [
+    "LO2",
+    "A van can carry 750 kg. Can it carry 18 boxes weighing 38.6 kg each? Estimate first, then check.",
+    "20 × 40 = 800 kg is an overestimate (both rounded up), so it may still fit. Exact: 694.8 kg. Yes, it can"
+   ]
+  ]
+ },
+ "exitA": [
+  {
+   "q": "Estimate 62 × 49.",
+   "a": "60 × 50 = 3,000"
+  },
+  {
+   "q": "Estimate 587 ÷ 31. Then use a calculator. Is your estimate an overestimate or an underestimate?",
+   "a": "600 ÷ 30 = 20. Exact: 18.9 (1 d.p.). An overestimate"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "Estimate 7.8 × 41.",
+   "a": "8 × 40 = 320"
+  },
+  {
+   "q": "Estimate 812 ÷ 19. Then use a calculator. Is your estimate an overestimate or an underestimate?",
+   "a": "800 ÷ 20 = 40. Exact: 42.7 (1 d.p.). An underestimate"
+  }
+ ],
+ "plenary": {
+  "q": "Why bother estimating if we have a calculator?",
+  "follow": "Next lesson: significant figures, a precise way to say 'round to the first digit'.",
+  "graph": {
+   "nl": {
+    "from": 18,
+    "to": 24,
+    "major": 1,
+    "minor": 0.1,
+    "marks": [
+     {
+      "v": 20,
+      "label": "≈ 20",
+      "color": "accent1",
+      "lift": 2.3
+     },
+     {
+      "v": 21.1,
+      "label": "exact 21.1",
+      "color": "accent3"
+     }
+    ]
+   }
+  },
+  "notes": "Calculators only do what you type: an estimate catches slips. Estimating is also quicker when an exact answer isn't needed, like checking you have enough money at the till."
+ }
+}

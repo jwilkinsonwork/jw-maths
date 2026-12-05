@@ -1,0 +1,234 @@
+
+## U5-L1 Rounding using a number line | LOs: Round money to the nearest £1 / Round to the nearest 10, 100 and 1000
+U5-L1|e|0-green-0|£10.92 is between £10 and £11. Halfway is £10.50. Is £10.92 nearer to £10 or to £11? || choice:Nearer to=£11
+U5-L1|e|0-green-1|Halfway between £10 and £11 is £10.50. Is £10.47 below or past halfway? Round £10.47 to the nearest £1. || choice:£10.47 is=Below halfway ; num:To the nearest £1=10
+U5-L1|e|0-green-2|£46.76 is between £46 and £47. Round it to the nearest £1. || num:To the nearest £1=47
+U5-L1|e|1-green-0|62 is between 60 and 70. Halfway is 65. Round 62 to the nearest 10. || num:=60
+U5-L1|e|1-green-1|450 is between 400 and 500. Halfway is 450. Round 450 to the nearest 100. || num:=500
+U5-L1|e|1-green-2|7,970 is between 7,000 and 8,000. Halfway is 7,500. Round 7,970 to the nearest 1000. || num:=8000
+U5-L1|e|x-Round # to the nearest #.|Round 379 to the nearest 10. || num:=380
+U5-L1|m|0-yellow-0|Round £13.42 to the nearest £1. || num:£=13
+U5-L1|m|0-yellow-1|Round £63.50 to the nearest £1. || num:£=64
+U5-L1|m|0-yellow-2|Round £59.61 to the nearest £1. || num:£=60
+U5-L1|m|1-yellow-0|Round 716 to the nearest 10. || num:=720
+U5-L1|m|1-yellow-1|Round 9,979 to the nearest 100. || num:=10000
+U5-L1|m|1-yellow-2|Round 89,810 to the nearest 1000. || num:=90000
+U5-L1|m|x-Round # to the nearest #.|Round 11,325 to the nearest 1000. || num:=11000
+U5-L1|h|0-red-0|Leo says '£19.05 rounds to £20 to the nearest £1, because it is more than £19.' Round £19.05 correctly. || num:£19.05 to the nearest £1=19
+U5-L1|h|0-red-1|A price rounds to £20 to the nearest £1. What are the smallest and the largest prices it could be? || num:Smallest price=19.5 ; num:Largest price=20.49
+U5-L1|h|0-red-2|A café counts 28 customers. Which two tens is 28 between? Round 28 to the nearest 10. || num:Between=20 ; num:and=30 ; num:28 to the nearest 10=30
+U5-L1|h|1-red-0|Round 8,750 to the nearest 10, to the nearest 100 and to the nearest 1000. || num:Nearest 10=8750 ; num:Nearest 100=8800 ; num:Nearest 1000=9000
+U5-L1|h|1-red-1|A whole number rounds to 400 to the nearest 100 and to 350 to the nearest 10. What are the smallest and largest it could be? || num:Smallest=350 ; num:Largest=354
+U5-L1|h|1-red-2|A newspaper says '5,000 fans', rounded to the nearest 1000. Could the real number have been 4,300? 5,499? 5,500? || yn:4,300?=False ; yn:5,499?=True ; yn:5,500?=False
+U5-L1|h|x-Round # to the nearest #.|Round 99,866 to the nearest 1000. || num:=100000
+
+## U5-L2 What might the rounded number have been? | LOs: Find the smallest and largest whole number before rounding / Find the range of possible values
+U5-L2|e|0-green-0|A number rounds to 80 to the nearest 10. The halfway points are 75 and 85. Which of these round to 80: 74, 75, 84, 85? || yn:74?=False ; yn:75?=True ; yn:84?=True ; yn:85?=False
+U5-L2|e|0-green-1|A number rounds to 900 to the nearest 100. Half of 100 is 50. What is the smallest whole number it could be? || num:Smallest=850
+U5-L2|e|0-green-2|A number rounds to 200 to the nearest 100. 250 rounds up to 300. What is the largest whole number it could be? || num:Largest=249
+U5-L2|e|1-green-0|A length is 40 cm, to the nearest 10 cm. The lower bound is 35 cm. What is the upper bound? || num:Upper bound (cm)=45
+U5-L2|e|1-green-1|A length is 40 cm, to the nearest 10 cm. Does 44.9 cm round to 40 cm? Does 45 cm? || yn:44.9 cm?=True ; yn:45 cm?=False
+U5-L2|e|1-green-2|A price is £2, to the nearest £1. The smallest it could be is £1.50. What is the largest? || num:Largest=2.49
+U5-L2|e|x-A whole number rounds to # to the near|A whole number rounds to 8,200 to the nearest 100. What is the largest it could be? || num:=8249
+U5-L2|e|x-A whole number rounds to # to the near|A whole number rounds to 850 to the nearest 10. What is the smallest it could be? || num:=845
+U5-L2|m|0-yellow-0|A number rounds to 240 to the nearest 10. Find the smallest and largest whole numbers it could be. || num:Smallest=235 ; num:Largest=244
+U5-L2|m|0-yellow-1|A number rounds to 8,100 to the nearest 100. Find the smallest and largest whole numbers it could be. || num:Smallest=8050 ; num:Largest=8149
+U5-L2|m|0-yellow-2|A number rounds to 7,000 to the nearest 1000. Find the smallest and largest whole numbers it could be. || num:Smallest=6500 ; num:Largest=7499
+U5-L2|m|1-yellow-0|A mass is 130 kg, to the nearest 10 kg. Find the lower and upper bounds. || num:Lower bound (kg)=125 ; num:Upper bound (kg)=135
+U5-L2|m|1-yellow-1|A magazine costs £19, to the nearest £1. Find the smallest and largest prices. || num:Smallest=18.5 ; num:Largest=19.49
+U5-L2|m|1-yellow-2|A field is 1,200 metres long, to the nearest 100 metres. Complete: ___ ≤ length < ___ || num:___ ≤ length=1150 ; num:length < ___=1250
+U5-L2|m|x-A mass is # kg, to the nearest # kg. W|A mass is 100 kg, to the nearest 10 kg. What is the upper bound? || num:=105
+U5-L2|m|x-A mass is # kg, to the nearest # kg. W|A mass is 160 kg, to the nearest 10 kg. What is the lower bound? || num:=155
+U5-L2|m|x-A length is # cm, to the nearest # cm.|A length is 180 cm, to the nearest 10 cm. What is the lower bound? || num:=175
+U5-L2|m|x-A whole number rounds to # to the near|A whole number rounds to 36,000 to the nearest 1000. What is the smallest it could be? || num:=35500
+U5-L2|m|x-Something costs # to the nearest #. Wh|Something costs £24, to the nearest £1. What is the most it could cost? || num:=24.49
+U5-L2|m|x-A length is # cm, to the nearest # cm.|A length is 200 cm, to the nearest 10 cm. What is the upper bound? || num:=205
+U5-L2|m|x-A whole number rounds to # to the near|A whole number rounds to 16,000 to the nearest 1000. What is the largest it could be? || num:=16499
+U5-L2|m|x-Something costs # to the nearest #. Wh|Something costs £12, to the nearest £1. What is the least it could cost? || num:=11.5
+U5-L2|h|0-red-0|A number rounds to 600. Find the smallest and largest whole numbers if it was rounded (a) to the nearest 10, and (b) to the nearest 100. || num:(a) Smallest=595 ; num:(a) Largest=604 ; num:(b) Smallest=550 ; num:(b) Largest=649
+U5-L2|h|0-red-1|Ava says 'A number that rounds to 300 to the nearest 100 could be anything from 250 to 350.' Which end is wrong? What should it be? || choice:Wrong end=350 ; num:It should be=349
+U5-L2|h|0-red-2|A whole number rounds to 650 to the nearest 10 and to 600 to the nearest 100. Find the smallest and largest it could be. || num:Smallest=645 ; num:Largest=649
+U5-L2|h|1-red-0|A ruler is 68 cm long, to the nearest cm. Complete: ___ ≤ length < ___ || num:___ ≤ length=67.5 ; num:length < ___=68.5
+U5-L2|h|1-red-1|A bike costs £700, to the nearest £100. Mia says the most it could cost is £750. What is the most it could really cost? || num:The most it could cost=749.99
+U5-L2|h|1-red-2|Two parcels each weigh 4 kg, to the nearest kg. What is the smallest their total could be? Could the total be 9 kg? || num:Smallest total (kg)=7 ; yn:Could it be 9 kg?=False
+U5-L2|h|x-A length is # cm, to the nearest cm. W|A length is 17 cm, to the nearest cm. What is the upper bound? || num:=17.5
+U5-L2|h|x-Something costs # to the nearest #. Wh|Something costs £300, to the nearest £100. What is the least it could cost? || num:=250
+U5-L2|h|x-Something costs # to the nearest #. Wh|Something costs £210, to the nearest £10. What is the most it could cost? || num:=214.99
+U5-L2|h|x-A whole number rounds to # to the near|A whole number rounds to 250 to the nearest 10 and to 300 to the nearest 100. What is the largest it could be? || num:=254
+U5-L2|h|x-A length is # cm, to the nearest cm. W|A length is 89 cm, to the nearest cm. What is the lower bound? || num:=88.5
+
+## U5-L3 Rounding to decimal places | LOs: Round to 1 and 2 decimal places / Find the range before rounding to decimal places
+U5-L3|e|0-green-0|In 5.839, which digit is in the 1st decimal place? Which is in the 2nd decimal place? || num:1st decimal place=8 ; num:2nd decimal place=3
+U5-L3|e|0-green-1|9.41 is between 9.4 and 9.5. Halfway is 9.45. Round 9.41 to 1 decimal place. || num:To 1 d.p.=9.4
+U5-L3|e|0-green-2|1.582 is between 1.58 and 1.59. Halfway is 1.585. Round 1.582 to 2 decimal places. || num:To 2 d.p.=1.58
+U5-L3|e|1-green-0|A number is 3.4, to 1 d.p. Half a step is 0.05. What is the lower bound? || num:Lower bound=3.35
+U5-L3|e|1-green-1|A number is 3.6, to 1 d.p. What is the upper bound? || num:Upper bound=3.65
+U5-L3|e|1-green-2|A number is 1.7, to 1 d.p. Does 1.74 round to 1.7? Does 1.75? || yn:1.74?=True ; yn:1.75?=False
+U5-L3|e|x-Round # to # decimal place.|Round 6.93 to 1 decimal place. || num:=6.9
+U5-L3|e|x-Round # to # decimal places.|Round 4.761 to 2 decimal places. || num:=4.76
+U5-L3|m|0-yellow-0|Round 7.76 to 1 decimal place. || num:To 1 d.p.=7.8
+U5-L3|m|0-yellow-1|Round 0.815 to 2 decimal places. || num:To 2 d.p.=0.82
+U5-L3|m|0-yellow-2|Round 4.969 to 1 decimal place. || num:To 1 d.p. (show 1 decimal place)=5.0
+U5-L3|m|1-yellow-0|A length is 19.8 cm, to 1 d.p. Find the lower and upper bounds. || num:Lower bound (cm)=19.75 ; num:Upper bound (cm)=19.85
+U5-L3|m|1-yellow-1|A mass is 6.71 kg, to 2 d.p. Find the lower and upper bounds. || num:Lower bound (kg)=6.705 ; num:Upper bound (kg)=6.715
+U5-L3|m|1-yellow-2|A time is 14.2 seconds, to 1 d.p. Complete: ___ ≤ time < ___ || num:___ ≤ time=14.15 ; num:time < ___=14.25
+U5-L3|m|x-Round # to # decimal place.|Round 2.3398 to 1 decimal place. || num:=2.3
+U5-L3|m|x-Round # to # decimal places.|Round 5.996 to 2 decimal places. || num:=6.00
+U5-L3|m|x-A mass is # kg, to # d.p. What is the |A mass is 11.4 kg, to 1 d.p. What is the upper bound? || num:=11.45
+U5-L3|m|x-A mass is # kg, to # d.p. What is the |A mass is 6.6 kg, to 1 d.p. What is the lower bound? || num:=6.55
+U5-L3|m|x-A length is # cm, to # d.p. What is th|A length is 14.7 cm, to 1 d.p. What is the upper bound? || num:=14.75
+U5-L3|m|x-x = #, to # d.p. What is the upper bou|x = 20.8, to 1 d.p. What is the upper bound? || num:=20.85
+U5-L3|m|x-A time is # seconds, to # d.p. What is|A time is 19.4 seconds, to 1 d.p. What is the upper bound? || num:=19.45
+U5-L3|m|x-A time is # seconds, to # d.p. What is|A time is 18.9 seconds, to 1 d.p. What is the lower bound? || num:=18.85
+U5-L3|m|x-A length is # cm, to # d.p. What is th|A length is 2.5 cm, to 1 d.p. What is the lower bound? || num:=2.45
+U5-L3|h|0-red-0|Round 11.4794 to 1 decimal place, and then round 11.4794 to 2 decimal places. || num:To 1 d.p.=11.5 ; num:To 2 d.p.=11.48
+U5-L3|h|0-red-1|Ava rounds 2.346 to 1 d.p. like this: 2.346 → 2.35 → 2.4. Is Ava right? What is the correct answer? || yn:Is Ava right?=False ; num:The correct answer=2.3
+U5-L3|h|0-red-2|A number has 2 decimal places. It rounds to 6.5 to 1 d.p., and its 2nd decimal place is 4. What is the number? || num:The number=6.54
+U5-L3|h|1-red-0|A rope is 7.0 metres long, to 1 d.p. Complete: ___ ≤ length < ___ || num:___ ≤ length=6.95 ; num:length < ___=7.05
+U5-L3|h|1-red-1|Mia says 'x = 7.77 to 2 d.p., so x could be 7.775.' Is Mia right? What is the upper bound? || yn:Is Mia right?=False ; num:Upper bound=7.775
+U5-L3|h|1-red-2|A number is 4.5 to 1 d.p., and 4 to the nearest whole number. Complete: ___ ≤ x < ___ || num:___ ≤ x=4.45 ; num:x < ___=4.5
+U5-L3|h|x-x is # to # d.p., and # to the nearest|x is 9.5 to 1 d.p., and 10 to the nearest whole number. What is the upper bound for x? || num:=9.55
+U5-L3|h|x-Round # to # decimal places.|Round 3.995 to 2 decimal places. || num:=4.00
+U5-L3|h|x-A length is # cm, to # d.p. What is th|A length is 7.22 cm, to 2 d.p. What is the lower bound? || num:=7.215
+U5-L3|h|x-A mass is # kg, to # d.p. What is the |A mass is 3.41 kg, to 2 d.p. What is the upper bound? || num:=3.415
+U5-L3|h|x-x = #, to # d.p. What is the lower bou|x = 7.24, to 2 d.p. What is the lower bound? || num:=7.235
+U5-L3|h|x-x = #, to # d.p. What is the upper bou|x = 7.46, to 2 d.p. What is the upper bound? || num:=7.465
+U5-L3|h|x-A length is # cm, to # d.p. What is th|A length is 7.56 cm, to 2 d.p. What is the upper bound? || num:=7.565
+
+## U5-L4 Estimation | LOs: Use rounding to make calculations simpler / Compare estimates with exact answers
+U5-L4|e|0-green-0|Round 715 and 362 to the nearest 100. Then estimate 715 + 362. || num:715 rounds to=700 ; num:362 rounds to=400 ; num:Estimate=1100
+U5-L4|e|0-green-1|96 rounds to 100 and 11 rounds to 10. Estimate 96 × 11. || num:Estimate=1000
+U5-L4|e|0-green-2|Round 2.6 and 9.2 to the nearest whole number. Then estimate 2.6 × 9.2. || num:2.6 rounds to=3 ; num:9.2 rounds to=9 ; num:Estimate=27
+U5-L4|e|1-green-0|579 rounds to 600 and 22 rounds to 20. Estimate 579 ÷ 22. || num:Estimate=30
+U5-L4|e|1-green-1|36 × 27 ≈ 1,200. A calculator gives 36 × 27 = 972. Is 1,200 an overestimate or an underestimate? || choice:1,200 is an=Overestimate
+U5-L4|e|1-green-2|78 × 78 ≈ 80 × 80 = 6,400. Both numbers were rounded up. Is 6,400 an overestimate or an underestimate? || choice:6,400 is an=Overestimate
+U5-L4|e|x-Estimate # × #.|Estimate 13 × 33. || num:=300
+U5-L4|e|x-Estimate # − #.|Estimate 815 − 123. || num:=700
+U5-L4|e|x-Estimate # + #.|Estimate 874 + 583. || num:=1500
+U5-L4|m|0-yellow-0|Estimate 5,326 − 3,587. || num:Estimate=1000
+U5-L4|m|0-yellow-1|Estimate 82 × 34. || num:Estimate=2400
+U5-L4|m|0-yellow-2|Estimate 3.4 × 9.6. || num:Estimate=30
+U5-L4|m|1-yellow-0|Estimate 601 ÷ 61. || num:Estimate=10
+U5-L4|m|1-yellow-1|Estimate 67 × 53. Then use a calculator. Is your estimate an overestimate or an underestimate? || num:Estimate=3500 ; num:Exact (calculator)=3551 ; choice:Your estimate is an=Underestimate
+U5-L4|m|1-yellow-2|Estimate 7.2 × 3.3. Then use a calculator for the exact answer. || num:Estimate=21 ; num:Exact (calculator)=23.76
+U5-L4|m|x-Estimate # × #.|Estimate 878 × 44. || num:=36000
+U5-L4|m|x-Estimate # ÷ #.|Estimate 8,058 ÷ 37. || num:=200
+U5-L4|h|0-red-0|Estimate 589 × 48. || num:Estimate=30000
+U5-L4|h|0-red-1|Ava estimates 0.46 × 52 ≈ 0 × 50 = 0. What should the estimate be? || num:Estimate=25
+U5-L4|h|0-red-2|A café sells 66 coffees at £3.10 each. Estimate how much money it takes. || num:Estimate (£)=210
+U5-L4|h|1-red-0|Estimate 7.14 × 60.7 ÷ 1.96. || num:Estimate=210
+U5-L4|h|1-red-1|Mia's calculator says 7.8 × 48 = 37.44. Is that sensible? What is the right answer? || yn:Is 37.44 sensible?=False ; num:The right answer=374.4
+U5-L4|h|1-red-2|To estimate 38 × 29, Ben uses 40 × 30 and Mia uses 40 × 25. Use a calculator for the exact answer. Whose estimate is closer? || num:Exact (calculator)=1102 ; choice:Closer estimate=Ben
+U5-L4|h|x-Estimate # ÷ #.|Estimate 794 ÷ 21. || num:=40
+U5-L4|h|x-Estimate # × #.|Estimate 7,194 × 41. || num:=280000
+U5-L4|h|x-Estimate # × # ÷ #.|Estimate 8.08 × 76.7 ÷ 5.01. || num:=128
+
+## U5-L5 Significant figures | LOs: Find the first significant figure / Identify the 1st, 2nd, 3rd (etc.) significant figures
+U5-L5|e|0-green-0|In 39,437 the first digit isn't zero. What is the first significant figure? || num:1st s.f.=3
+U5-L5|e|0-green-1|0.00111: skip the zeros at the start. What is the first significant figure? || num:1st s.f.=1
+U5-L5|e|0-green-2|The first significant figure of 0.918 is 9. Which column is it in? || choice:Column=tenths
+U5-L5|e|1-green-0|The 1st significant figure of 34,563 is 3. What is the 2nd? What is the 3rd? || num:2nd s.f.=4 ; num:3rd s.f.=5
+U5-L5|e|1-green-1|The 1st significant figure of 0.0627 is 6. What are the 2nd and 3rd? || num:2nd s.f.=2 ; num:3rd s.f.=7
+U5-L5|e|1-green-2|In 1.08 the 1st significant figure is 1. Zeros after it count. What is the 2nd significant figure? || num:2nd s.f.=0
+U5-L5|e|x-What is the #st significant figure of |What is the 1st significant figure of 0.08282? || num:=8
+U5-L5|m|0-yellow-0|What is the first significant figure of 86,709, and which column is it in? || num:1st s.f.=8 ; choice:Column=ten thousands
+U5-L5|m|0-yellow-1|What is the first significant figure of 0.000034, and which column is it in? || num:1st s.f.=3 ; choice:Column=hundred thousandths
+U5-L5|m|0-yellow-2|What is the value of the first significant figure of 0.095? || num:Value=0.09
+U5-L5|m|1-yellow-0|Find the 2nd and 3rd significant figures of 68,181. || num:2nd s.f.=8 ; num:3rd s.f.=1
+U5-L5|m|1-yellow-1|Find the 2nd and 3rd significant figures of 0.000753. || num:2nd s.f.=5 ; num:3rd s.f.=3
+U5-L5|m|1-yellow-2|Find the 2nd and 3rd significant figures of 0.02033. || num:2nd s.f.=0 ; num:3rd s.f.=3
+U5-L5|m|x-What is the #rd significant figure of |What is the 3rd significant figure of 12,384? || num:=3
+U5-L5|m|x-What is the #nd significant figure of |What is the 2nd significant figure of 922,326? || num:=2
+U5-L5|h|0-red-0|Which of these has its first significant figure in the hundredths column: 0.93, 5.7, 0.083, 0.0023? || choice:Hundredths=0.083
+U5-L5|h|0-red-1|Ava says 'The first significant figure of 0.439 is 4, so its value is 4.' What is its value really? || num:Its value=0.4
+U5-L5|h|0-red-2|How many zeros are at the start of 0.0504 (count the one before the decimal point too)? Is the 0 between the last two digits a placeholder too? || num:Zeros at the start=2 ; yn:Is the middle 0 a placeholder?=False
+U5-L5|h|1-red-0|How many significant figures does 0.00602 have? || num:Significant figures=3
+U5-L5|h|1-red-1|What is the value of the 3rd significant figure of 0.07748? || num:Value=0.0004
+U5-L5|h|1-red-2|To round 0.002958 to 2 significant figures, you look at the 3rd significant figure. What is it? || num:3rd s.f.=5
+U5-L5|h|x-What is the value of the #rd significa|What is the value of the 3rd significant figure of 9.34? || num:=0.04
+U5-L5|h|x-What is the value of the #st significa|What is the value of the 1st significant figure of 5.980? || num:=5
+U5-L5|h|x-How many significant figures does # ha|How many significant figures does 0.0085 have? || num:=2
+U5-L5|h|x-What is the value of the #nd significa|What is the value of the 2nd significant figure of 0.09497? || num:=0.004
+
+## U5-L6 Rounding to one significant figure | LOs: Round to a given number of significant figures / Find the range of values before rounding to significant figures
+U5-L6|e|0-green-0|8,391 is between 8,000 and 9,000. The next digit after the 8 is 3. Round 8,391 to 1 significant figure. || num:8,391 to 1 s.f.=8000
+U5-L6|e|0-green-1|In 0.0051 the 1st significant figure is 5, in the thousandths. Is the next digit 5 or more? Round 0.0051 to 1 significant figure. || num:0.0051 to 1 s.f.=0.005
+U5-L6|e|0-green-2|Round 1,977 to 2 significant figures. Hint: 19 hundreds rounds up to 20 hundreds. || num:1,977 to 2 s.f.=2000
+U5-L6|e|1-green-0|A number is 400 to 1 significant figure, so it was rounded to the nearest 100. Half of 100 is 50. What are the lower and upper bounds? || num:Lower bound=350 ; num:Upper bound=450
+U5-L6|e|1-green-1|A length is 0.4 metres to 1 significant figure. The 4 is in the tenths, so the step is 0.1. What is half a step? What is the lower bound? || num:Half a step=0.05 ; num:Lower bound (m)=0.35
+U5-L6|e|1-green-2|A number is 2,000 to 1 significant figure. Its upper bound is 2,500. Does 2,500 round to 2,000? || yn:Does 2,500 round to 2,000?=False
+U5-L6|e|x-Round # to # significant figure.|Round 4.34 to 1 significant figure. || num:=4
+U5-L6|m|0-yellow-0|Round 38,590 to 1 significant figure. || num:To 1 s.f.=40000
+U5-L6|m|0-yellow-1|Round 0.008124 to 1 significant figure. || num:To 1 s.f.=0.008
+U5-L6|m|0-yellow-2|Round 2.4958 to 3 significant figures. || num:To 3 s.f.=2.50
+U5-L6|m|1-yellow-0|A number is 60,000 to 1 significant figure. Find the lower and upper bounds. || num:Lower bound=55000 ; num:Upper bound=65000
+U5-L6|m|1-yellow-1|A width is 0.06 metres to 1 significant figure. Complete: ___ ≤ width < ___ || num:___ ≤ width=0.055 ; num:width < ___=0.065
+U5-L6|m|1-yellow-2|A crowd has 7,600 people, to 2 significant figures. Find the smallest and largest number of people it could have. || num:Smallest=7550 ; num:Largest=7649
+U5-L6|m|x-Round # to # significant figures.|Round 6.053 to 3 significant figures. || num:=6.05
+U5-L6|m|x-Round # to # significant figure.|Round 0.000694 to 1 significant figure. || num:=0.0007
+U5-L6|h|0-red-0|Isla rounds 0.5027 to 2 significant figures and writes 0.5. What should Isla write, and why? || num:0.5027 to 2 s.f.=0.50
+U5-L6|h|0-red-1|Round 999 to 1 significant figure, then to 2 significant figures. What do you notice? || num:999 to 1 s.f.=1000 ; num:999 to 2 s.f.=1000
+U5-L6|h|0-red-2|Which of these round to 0.07 to 1 significant figure: 0.0649, 0.0651, 0.0749, 0.075? || yn:0.0649?=False ; yn:0.0651?=True ; yn:0.0749?=True ; yn:0.075?=False
+U5-L6|h|1-red-0|A length is 7.60 cm to 3 significant figures. Find the lower and upper bounds. || num:Lower bound (cm)=7.595 ; num:Upper bound (cm)=7.605
+U5-L6|h|1-red-1|Mia says '700 to 1 s.f. and 700 to 2 s.f. have the same bounds.' Is Mia right? Find the bounds for 2 s.f. || yn:Is Mia right?=False ; num:2 s.f. lower bound=695 ; num:2 s.f. upper bound=705
+U5-L6|h|1-red-2|A number is 100 to 1 significant figure. What is its lower bound? Test 96 and 94 before you answer. || num:Lower bound=95
+U5-L6|h|x-Round # to # significant figures.|Round 795 to 2 significant figures. || num:=800
+U5-L6|h|x-A number is # to # significant figure.|A number is 5,000 to 1 significant figure. What is its upper bound? || num:=5500
+U5-L6|h|x-A crowd is # people, to # significant |A crowd is 4,500 people, to 2 significant figures. What is the smallest number of people it could be? || num:=4450
+U5-L6|h|x-A crowd is # people, to # significant |A crowd is 8,500 people, to 2 significant figures. What is the largest number of people it could be? || num:=8549
+U5-L6|h|x-A number is # to # significant figure.|A number is 300 to 1 significant figure. What is its lower bound? || num:=250
+
+## U5-L7 Estimating to check calculations | LOs: Move between methods of rounding / Use estimation to check calculations
+U5-L7|e|0-green-0|'To the nearest 10' means round to the tens column. Round 83.92 to the nearest 10. || num:Nearest 10=80
+U5-L7|e|0-green-1|'1 decimal place' means round to the tenths column. Round 96.121 to 1 decimal place. || num:1 d.p.=96.1
+U5-L7|e|0-green-2|In 16.97 the 2nd significant figure, 6, is in the ones column. Round 16.97 to 2 significant figures. || num:2 s.f.=17
+U5-L7|e|1-green-0|Round 44.5 and 5.9 to 1 significant figure. Then estimate 44.5 × 5.9. || num:44.5 rounds to=40 ; num:5.9 rounds to=6 ; num:Estimate=240
+U5-L7|e|1-green-1|46 rounds to 50 and 0.37 rounds to 0.4. Estimate 46 × 0.37. || num:Estimate=20
+U5-L7|e|1-green-2|Your estimate is 20. The calculator says 192. Is the calculator answer sensible? || yn:Is 192 sensible?=False
+U5-L7|e|x-Round # to # significant figure.|Round 1.211 to 1 significant figure. || num:=1
+U5-L7|e|x-Round # to # decimal place.|Round 0.0877 to 1 decimal place. || num:=0.1
+U5-L7|e|x-Round # to # decimal places.|Round 0.0555 to 2 decimal places. || num:=0.06
+U5-L7|e|x-Round # to # significant figures.|Round 4.027 to 2 significant figures. || num:=4.0
+U5-L7|e|x-Round # to the nearest #.|Round 683.95 to the nearest 10. || num:=680
+U5-L7|m|0-yellow-0|Round 385.66 (a) to the nearest 100, (b) to 2 decimal places. || num:(a) Nearest 100=400 ; num:(b) 2 d.p.=385.66
+U5-L7|m|0-yellow-1|Round 0.08124 (a) to 1 decimal place, (b) to 3 significant figures. || num:(a) 1 d.p.=0.1 ; num:(b) 3 s.f.=0.0812
+U5-L7|m|0-yellow-2|A calculator shows 13.09090909 for a time in seconds. Give it to 3 significant figures. || num:3 s.f.=13.1
+U5-L7|m|1-yellow-0|Estimate 6.03 × 83.1 ÷ 1.9. || num:Estimate=240
+U5-L7|m|1-yellow-1|Estimate 0.632 × 587. || num:Estimate=360
+U5-L7|m|1-yellow-2|Estimate (46.1 + 19.2) ÷ 1.9. Then use a calculator, and give the answer to 2 decimal places. || num:Estimate=35 ; num:Calculator (2 d.p.)=34.37
+U5-L7|m|x-Estimate # × #.|Estimate 58 × 6.9. || num:=420
+U5-L7|m|x-Estimate # ÷ #.|Estimate 577 ÷ 16. || num:=30
+U5-L7|h|0-red-0|Rounding 54,617 to 2 significant figures gives the same answer as rounding it to the nearest what? || choice:The same as the=nearest 1000
+U5-L7|h|0-red-1|Which of these rounds to 2.5 to 1 decimal place and to 3 to 1 significant figure: 2.52, 2.56, 2.449, 2.46? || choice:The number=2.52
+U5-L7|h|0-red-2|A calculator says 76.4 × 5.2 = 397.28. Round each number to 1 significant figure and multiply. Is the calculator answer sensible? || num:Estimate=400 ; yn:Is 397.28 sensible?=True
+U5-L7|h|1-red-0|Sam's calculator says 7.14 × 61 ÷ 0.16 = 272.21. Estimate to show it is wrong. What is the right answer, to 1 decimal place? || num:Estimate=2100 ; num:Right answer (1 d.p.)=2722.1
+U5-L7|h|1-red-1|Estimate 0.03404 × 0.743 two ways: (a) round both to 1 significant figure, (b) round both to 1 decimal place. Which way is useful? || num:(a) 1 s.f. estimate=0.021 ; num:(b) 1 d.p. estimate=0 ; choice:The useful way=1 s.f.
+U5-L7|h|1-red-2|A rectangle is 13.7 cm by 3.9 cm. Ava's calculator says the area is 534.3 cm². Estimate the area. Is Ava right? || num:Estimate (cm²)=40 ; yn:Is Ava right?=False
+U5-L7|h|x-Estimate # × #.|Estimate 0.0423 × 0.61. || num:=0.024
+U5-L7|h|x-Estimate # × # ÷ #.|Estimate 3.69 × 17.6 ÷ 4.99. || num:=16
+
+## U5-L8 Applying rounding and estimating knowledge to solve problems | LOs: Estimate areas to solve real-life problems / Use estimates, bounds and accuracy to make decisions
+U5-L8|e|0-green-0|A rug is 8.4 metres by 2.2 metres. 8.4 rounds to 8 and 2.2 rounds to 2. Estimate the area of the rug. || num:Estimate (square metres)=16
+U5-L8|e|0-green-1|A triangle has a base of 9.4 metres and a height of 5.8 metres. Round both, multiply, then halve. Estimate its area. || num:Estimate (square metres)=27
+U5-L8|e|0-green-2|An L-shape is made of a 3.2 by 3.4 rectangle and a 2.9 by 1.3 rectangle (metres). Estimate each area, then add. || num:3.2 by 3.4 ≈=9 ; num:2.9 by 1.3 ≈=3 ; num:Total ≈=12
+U5-L8|e|1-green-0|A job needs 2.4 packs of tiles. You can only buy whole ones. How many must you buy? || num:How many?=3
+U5-L8|e|1-green-1|A room is 5 metres by 6 metres, each to the nearest metre. The upper bounds are 5.5 metres and 6.5 metres. What is the largest the area could be? || num:Largest area (square metres)=35.75
+U5-L8|e|1-green-2|A calculator gives a cost of £25.8087. Write it to the nearest penny. || num:£=25.81
+U5-L8|e|x-Estimate the area of a rectangle # met|Estimate the area of a rectangle 47.2 metres by 6.7 metres. || num:=350
+U5-L8|m|0-yellow-0|A field is 31.1 metres by 69.4 metres. Estimate its area. || num:Estimate (square metres)=2100
+U5-L8|m|0-yellow-1|The triangular end of a roof has a base of 7.9 metres and a height of 3.2 metres. Estimate its area. || num:Estimate (square metres)=12
+U5-L8|m|0-yellow-2|An L-shaped floor is made of a 9.2 by 3.4 rectangle and a 1.1 by 2.9 rectangle (metres). Estimate the floor area. || num:Estimate (square metres)=30
+U5-L8|m|1-yellow-0|A wall is 5.7 metres by 3.3 metres. One tin of paint covers 4 square metres. How many tins must you buy? || num:Tins=5
+U5-L8|m|1-yellow-1|A yard is 8 metres by 5 metres, each to the nearest metre. Is gravel for 48 square metres definitely enough? || yn:Definitely enough?=True
+U5-L8|m|1-yellow-2|Fencing costs £10.25 per metre. A garden needs 17.8 metres of fencing. Estimate the cost, then find the exact cost. || num:Estimate (£)=200 ; num:Exact cost (£)=182.45
+U5-L8|m|x-Estimate the area of a triangle with b|Estimate the area of a triangle with base 13 metres and height 10.6 metres. || num:=50
+U5-L8|m|x-Estimate the area of an L-shape made o|Estimate the area of an L-shape made of a 10.3 by 2.1 rectangle and a 2.5 by 3.7 rectangle (metres). || num:=32
+U5-L8|h|0-red-0|A field is 54.4 metres by 84 metres. Estimate its area. Is your estimate too big or too small? || num:Estimate (square metres)=4000 ; choice:The estimate is=too small
+U5-L8|h|0-red-1|Ava estimates the area of a tile 0.39 metres by 0.64 metres as 0 × 1 = 0. What should the estimate be? || num:Estimate (square metres)=0.24
+U5-L8|h|0-red-2|A wall is 5.2 metres by 2.8 metres. One tin of paint covers 5 square metres. Use an estimate to say how many tins are needed. Is your estimate definit || num:Estimate (tins)=3 ; yn:Definitely enough?=True
+U5-L8|h|1-red-0|A floor is 5.05 metres by 2.4 metres. Tiles come in packs that cover 2.5 square metres. You need 10% extra for cutting. How many packs must you buy? || num:Packs=6
+U5-L8|h|1-red-1|A rectangle is 13 metres by 8 metres, each to the nearest metre. Find the smallest and largest its area could be. || num:Smallest (square metres)=93.75 ; num:Largest (square metres)=114.75
+U5-L8|h|1-red-2|A wall is 6.4 metres by 2.7 metres. A 2.5 litre tin covers 30 square metres and costs £24.99. A 1 litre tin covers 12 square metres and costs £11.49.  || choice:Cheapest=two 1 litre tins
+U5-L8|h|x-A room is # metres by # metres, each t|A room is 7 metres by 9 metres, each to the nearest metre. What is the largest its area could be? || num:=71.25
+U5-L8|h|x-A wall is # metres by # metres. One of|A wall is 6.7 metres by 2.8 metres. One of the packs of tiles covers 4 square metres. How many packs of tiles must you buy? || num:=5
+U5-L8|h|x-A wall is # metres by # metres. One of|A wall is 6.7 metres by 2.7 metres. One of the tins of paint covers 5 square metres. How many tins of paint must you buy? || num:=4

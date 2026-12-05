@@ -1,0 +1,303 @@
+// ---------- the staff area: the teacher (everything) and admins such as the head of department (read-only) ----------
+const STAFF = (() => {
+  const { E, when, day, lnum } = HOME, app = document.getElementById("app");
+  const store = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) { /* storage not available */ } };
+  const read = (k) => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } };
+  const key = () => read("jw-live-key"), user = () => read("jw-live-user");
+  const setKey = (k, u) => { store("jw-live-key", k); store("jw-live-user", k ? u : ""); };
+  const get = (q) => HOME.get(Object.assign({ user: user() }, q)), post = (b) => HOME.post(Object.assign({ user: user() }, b)); // every request says who's asking
+  let S = null, tab = "", ROLE = "";
+  const T = () => ROLE !== "leader"; // the owner and teachers can mark, send notes and set up classes (teachers only their own)
+  const OWN = () => ROLE === "owner";
+  const nk = (c, n) => String(c || "").toUpperCase() + "|" + String(n || "").trim().toLowerCase();
+  const firstLast = (n) => { const p = String(n).split(","); return p.length > 1 ? `${p[1].trim()} ${p[0].trim()}` : n; };
+
+  async function open(msg, session) {
+    if (session && session.key) setKey(session.key, session.user); // signed in on another page of the site today
+    if (!key() || !user()) { if (!msg && !session) { HOME.page(`<section class="wait">Checking whether you're signed in…</section>`); const m = await SIGNIN.read(); if (m && m.staff && m.staff.key) return open("", m.staff); } return askKey(msg); }
+    HOME.page(`<section class="wait">Opening the staff area…</section>`);
+    ANALYSIS.prefetch(key(), user()); // the department view loads at the same time
+    try { const j = await get({ t: "staff", key: key() }); if (!j.ok) { setKey(""); HOME.hsWrite("staff", null); SIGNIN.staffOut(); return askKey("That username and key don't match. Try again."); } S = j; ROLE = j.role; }
+    catch (e) { return HOME.page(`<section class="card msg">${e.message === "old-script" ? "The live class script needs updating first: paste the new Code.gs and deploy a new version." : "Couldn't reach the live class script. Try again in a moment."} <button type="button" class="link" data-back>Back</button></section>`), (app.querySelector("[data-back]").onclick = () => HOME.access()); }
+    HOME.hsWrite("staff", { user: S.user || user(), key: key(), role: ROLE, name: S.name, at: Date.now() }); // lessons opened from here know who you are
+    show(tab || "dept");
+  }
+  function askKey(msg) {
+    HOME.page(`<section class="card signin narrow"><h2>Teachers and staff</h2><div class="note${msg ? " bad" : ""}">${E(msg || "Sign in with your username and key.")}</div><label for="tu">Username</label><input id="tu" autocomplete="username" autocapitalize="none" spellcheck="false" value="${E(read("jw-live-user-last"))}"><label for="tk">Key</label><input id="tk" type="password" autocomplete="current-password"><button type="button" class="go" data-go>Sign in</button><button type="button" class="link" data-back>Back to student sign-in</button></section>`);
+    const u = app.querySelector("#tu"), i = app.querySelector("#tk"); (u.value ? i : u).focus();
+    const go = async () => { if (!u.value.trim()) return u.focus(); if (!i.value.trim()) return i.focus();
+      const un = u.value.trim().toLowerCase(), k = i.value.trim(); app.querySelector("[data-go]").disabled = true;
+      try { const j = await HOME.get({ t: "whoami", user: un, key: k }); if (!j.ok) { app.querySelector("[data-go]").disabled = false; return askKey("That username and key don't match. Try again."); } setKey(k, j.user || un); store("jw-live-user-last", j.user || un); SIGNIN.staff(j.user || un, k); open(); }
+      catch (e) { app.querySelector("[data-go]").disabled = false; askKey(e.message === "old-script" ? "The live class script needs updating first." : "Couldn't reach the live class script. Try again in a moment."); } };
+    app.querySelector("[data-go]").onclick = go; [u, i].forEach((x) => x.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); })); app.querySelector("[data-back]").onclick = () => HOME.access();
+  }
+  async function refresh() { try { const j = await get({ t: "staff", key: key() }); if (j.ok) S = j; } catch (e) { /* keep */ } }
+  const TABS = () => [...(T() ? [["teach", "Teach"]] : []), ["dept", OWN() || ROLE === "leader" ? "Department view" : "My classes"], ["mark", T() ? `To mark${waiting().length ? ` (${waiting().length})` : ""}` : "Book questions"], ["notes", "Notes"], ["tests", "Unit tests"], ...(T() ? [["students", "Students"]] : []), ...(OWN() ? [["lessons", "Lessons"], ["access", "Accounts"], ["settings", "Settings"], ["health", "Health"]] : []), ["shelf", T() ? "📚 Books and classes" : "📚 Bookshelf"]];
+  const waiting = () => S.bq.filter((b) => b.status === "waiting");
+  function show(t, blank) { // blank: just the page frame (the student view fills it)
+    if (t === "shelf") return BOOKS.shelf(Object.assign(T() ? {} : { admin: true }, { onStudent: (c, n) => openStudent(c, n) }));
+    tab = t;
+    app.innerHTML = `<header class="bar"><span class="brand">JW Maths</span><span class="bar-sub">Staff</span><span class="sp"></span>${HOME.darkBtn()}<span class="who">${E(OWN() ? S.user : S.name)} · ${OWN() ? "owner" : ROLE === "teacher" ? "teacher" : "read-only"}</span><button type="button" class="ghost" data-off>Sign out</button></header>
+      <nav class="stabs" aria-label="Staff area">${TABS().map(([k, l]) => `<button type="button" data-t="${k}" aria-current="${k === tab}">${E(l)}</button>`).join("")}</nav><main class="wide" data-main></main><footer>© J. Wilkinson 2026 · All rights reserved · version ${E(window.JWBUILT || "")}</footer>`;
+    app.querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => show(b.dataset.t)));
+    app.querySelector("[data-off]").onclick = async (e) => { e.target.disabled = true; HOME.hsWrite("staff", null); await SIGNIN.staffOut(); setKey(""); S = null; tab = ""; HOME.access("You've signed out of the staff area, on every page of the site."); };
+    const m = app.querySelector("[data-main]");
+    if (!TABS().some(([k]) => k === t)) t = tab = "dept";
+    if (blank) return;
+    ({ teach: () => teachTab(m), dept: () => ANALYSIS.mount(m, key(), S, user()), mark: () => marking(m), notes: () => notesTab(m), tests: () => testsTab(m), lessons: () => lessonsTab(m), students: () => studentsTab(m), access: () => accessTab(m), settings: () => settingsTab(m), health: () => healthTab(m) })[t]();
+  }
+  const classOpts = (sel, all) => `${all ? `<option value="">${all}</option>` : ""}${Object.keys(S.classes).sort().map((c) => `<option${c === sel ? " selected" : ""}>${E(c)}</option>`).join("")}`;
+  const lessonTitle = (id) => { const l = (S.links || []).find((x) => x.id === id); return l ? l.title : (window.BQBANK && window.BQBANK[id] ? window.BQBANK[id].title : ""); };
+
+  // ---- book questions: mark the working in green, then correct or set another ----
+  // one student's whole record, from Books and classes or the department view
+  function openStudent(cls, name) {
+    const back = tab || "dept"; show(back, true); const m = app.querySelector("[data-main]"); app.querySelectorAll("[data-t]").forEach((b) => b.setAttribute("aria-current", "false"));
+    ANALYSIS.student(m, cls, name, { key: key(), user: user(), staff: S, back: () => show(back), mark: (c, n) => { show("mark"); marking(app.querySelector("[data-main]"), { cls: c, lesson: "", show: "waiting", name: n }); } });
+  }
+  function marking(m, filt) {
+    filt = filt || { cls: "", lesson: "", show: T() ? "waiting" : "all" };
+    const list = S.bq.filter((b) => (!filt.cls || b.cls === filt.cls) && (!filt.name || b.name === filt.name) && (!filt.lesson || b.lesson === filt.lesson) && (filt.show === "all" || (filt.show === "waiting" ? b.status === "waiting" : b.status !== "waiting"))).sort((a, b) => (filt.show === "waiting" ? a.at - b.at : b.at - a.at));
+    const lessons = [...new Set(S.bq.map((b) => b.lesson))].sort((a, b) => lnum(a) - lnum(b));
+    m.innerHTML = `<div class="shead"><div><h1>${T() ? "Book questions to mark" : "Book questions"}</h1><p>Students answer one question for each lesson in their book, writing the working by hand. ${T() ? "Check the working, mark it in green, then say whether it's right. If it isn't, they get a new question with different numbers and see your feedback." : "This is a read-only view of the marking."}</p></div></div>
+      <div class="filters"><select data-f="cls" aria-label="Class">${classOpts(filt.cls, "All classes")}</select><select data-f="lesson" aria-label="Lesson"><option value="">All lessons</option>${lessons.map((l) => `<option${l === filt.lesson ? " selected" : ""}>${E(l)}</option>`).join("")}</select>
+      <div class="seg">${[["waiting", "To mark"], ["marked", "Marked"], ["all", "All"]].map(([k, l]) => `<button type="button" data-show="${k}" aria-pressed="${filt.show === k}">${l}</button>`).join("")}</div><span class="count">${list.length} shown</span></div>
+      ${list.length ? `<div class="mlist">${list.map((b) => `<button type="button" class="mrow" data-id="${E(b.id)}"><span class="who2"><b>${E(b.name)}</b><small>${E(b.cls)}</small></span><span><b>${E(b.lesson)}</b> ${E(lessonTitle(b.lesson))}<small>Attempt ${b.attempt} · handed in ${when(b.at)}</small></span><span class="auto ${b.auto === "matches" ? "y" : b.auto === "doesn't match" ? "n" : ""}">${b.auto === "matches" ? "Answer matches" : b.auto === "doesn't match" ? "Answer doesn't match" : "Check by hand"}</span><span class="st ${b.status === "correct" ? "done" : b.status === "waiting" ? "going" : "bad"}">${b.status === "correct" ? "✓ Correct" : b.status === "waiting" ? "To mark" : "Not yet"}</span></button>`).join("")}</div>` : `<p class="empty">${filt.show === "waiting" ? "Nothing to mark. 🎉" : "No book questions here yet."}</p>`}`;
+    m.querySelectorAll("[data-f]").forEach((s) => (s.onchange = () => { filt[s.dataset.f] = s.value; marking(m, filt); }));
+    m.querySelectorAll("[data-show]").forEach((b) => (b.onclick = () => { filt.show = b.dataset.show; marking(m, filt); }));
+    m.querySelectorAll("[data-id]").forEach((b) => (b.onclick = () => markOne(m, list, list.findIndex((x) => x.id === b.dataset.id), filt)));
+  }
+  async function markOne(m, list, i, filt) {
+    const b = list[i]; if (!b) return marking(m, filt);
+    const can = T() && b.status === "waiting";
+    m.innerHTML = `<div class="mone"><div class="mtop"><button type="button" class="ghost dark" data-back>← Back to the list</button><span class="sp"></span>${i > 0 ? `<button type="button" class="ghost dark" data-prev>← Previous</button>` : ""}${i < list.length - 1 ? `<button type="button" class="ghost dark" data-next>Next →</button>` : ""}</div>
+      <div class="mgrid"><aside class="card"><h2>${E(firstLast(b.name))}</h2><p class="muted">${E(b.cls)} · ${E(b.lesson)} ${E(lessonTitle(b.lesson))} · attempt ${b.attempt}<br>Handed in ${when(b.at)}</p>
+        <h3>Question</h3><p class="q">${E(b.q)}</p><h3>Model answer</h3><p class="muted">${E(b.model)}</p>
+        <h3>Their final answer</h3><p class="fa">${E(b.ans)} <span class="auto ${b.auto === "matches" ? "y" : b.auto === "doesn't match" ? "n" : ""}">${b.auto === "matches" ? "matches" : b.auto === "doesn't match" ? "doesn't match" : "check by hand"}</span></p>
+        <p class="tiny">The automatic check only looks at the final number. Students don't see it: they only see your mark.</p>
+        ${can ? `<h3>Feedback</h3><div class="chips">${["Show every step of your working.", "Check your rounding: look at the next digit.", "Great working: well done.", "Read the question again: what is it asking for?"].map((t) => `<button type="button" data-chip>${E(t)}</button>`).join("")}</div><textarea data-fb rows="4" placeholder="Feedback the student will see"></textarea>
+          <div class="mbtn"><button type="button" class="go ok" data-ok>✓ Correct</button><button type="button" class="go no" data-no>✗ Not yet: set another question</button></div><div class="err" data-err></div>`
+          : `<h3>Mark</h3><p><span class="st ${b.status === "correct" ? "done" : b.status === "waiting" ? "going" : "bad"}">${b.status === "correct" ? "✓ Correct" : b.status === "waiting" ? "Not marked yet" : "Not yet: another question set"}</span>${b.markedAt ? ` <span class="muted">${when(b.markedAt)}</span>` : ""}</p>${b.fb ? `<h3>Feedback</h3><p>${E(b.fb)}</p>` : ""}`}</aside>
+        <section class="card"><h2>Their working${can ? `: mark it in green` : ""}</h2><div data-ink>Loading the working…</div></section></div></div>`;
+    m.querySelector("[data-back]").onclick = () => marking(m, filt);
+    const pv = m.querySelector("[data-prev]"), nx = m.querySelector("[data-next]"); if (pv) pv.onclick = () => markOne(m, list, i - 1, filt); if (nx) nx.onclick = () => markOne(m, list, i + 1, filt);
+    let pad = null, data = null; const host = m.querySelector("[data-ink]");
+    try { const j = await get({ t: "bqink", id: b.id, key: key() }); if (!j.ok) throw new Error(); data = j.data; } catch (e) { host.textContent = "Couldn't load the working."; }
+    if (data) { if (can) pad = PAD.mount(host, { base: data.ink, ink: data.fb, pens: [["#1E8E3E", "Green"], ["#0B6B2B", "Dark green"], ["#4CAF50", "Light green"]] }); else host.replaceChildren(PAD.canvas(data.ink, data.fb, 720)); }
+    if (!can) return;
+    const fb = m.querySelector("[data-fb]"), er = m.querySelector("[data-err]");
+    m.querySelectorAll("[data-chip]").forEach((c) => (c.onclick = () => { fb.value = (fb.value ? fb.value.trim() + " " : "") + c.textContent; fb.focus(); }));
+    const send = async (ok) => {
+      if (!ok && !fb.value.trim()) { er.textContent = "Say what they need to work on, so the next question helps."; return fb.focus(); }
+      m.querySelectorAll(".mbtn button").forEach((x) => (x.disabled = true)); er.textContent = "Saving…";
+      try { const j = await post({ t: "bqmark", key: key(), id: b.id, ok, fb: fb.value.trim(), fbInk: pad && !pad.empty() ? pad.get() : "" }); if (!j.ok) throw new Error();
+        b.status = ok ? "correct" : "try again"; b.fb = fb.value.trim(); b.markedAt = Date.now(); const sb = S.bq.find((x) => x.id === b.id); if (sb) Object.assign(sb, { status: b.status, fb: b.fb, markedAt: b.markedAt });
+        const rest = list.filter((x) => x.status === "waiting"); if (rest.length) markOne(m, rest, 0, filt); else marking(m, filt); updateTabs(); }
+      catch (e) { m.querySelectorAll(".mbtn button").forEach((x) => (x.disabled = false)); er.textContent = "Couldn't save the mark. Try again."; }
+    };
+    m.querySelector("[data-ok]").onclick = () => send(true); m.querySelector("[data-no]").onclick = () => send(false);
+  }
+  const updateTabs = () => { const b = app.querySelector('[data-t="mark"]'); if (b) b.textContent = T() ? `To mark${waiting().length ? ` (${waiting().length})` : ""}` : "Book questions"; };
+
+  // ---- notes to students, outside lessons ----
+  // ---- unit tests: every attempt by every student, best and latest, and each attempt question by question ----
+  async function testsTab(m) {
+    m.innerHTML = `<div class="shead"><div><h1>Unit tests</h1><p>Students take a unit test from their home page: 15 questions from the lessons released so far (5 easy, 6 medium, 4 hard), aiming for 30 minutes. Each answer box is right or wrong, and a right final answer gets every mark. Some medium and hard questions show their steps, each with a mark; the same kinds of question come without steps in other attempts. The group compares the two over all a student's attempts (it needs at least two). They can take it as often as they like, with different questions each time. "At 30 min" is what they had scored when 30 minutes were up.</p></div></div><div data-tb><p class="wait">Loading the results…</p></div>`;
+    const box = m.querySelector("[data-tb]"); let R;
+    try { const j = await get({ t: "utests", key: key() }); if (!j.ok) throw new Error(j.error); R = j.rows; } catch (e) { box.innerHTML = `<section class="card msg">Couldn't load the unit tests. ${e.message === "key" ? "" : "If this keeps happening, the live class script may need updating."}</section>`; return; }
+    if (!R.length) { box.innerHTML = `<section class="card msg">No unit tests taken yet.</section>`; return; }
+    const cls = [...new Set(R.map((r) => r.cls))].sort(), units = [...new Set(R.map((r) => r.unit))].sort(), F = { c: cls[0], u: units[units.length - 1] };
+    const pc = (a, b) => (b ? Math.round((a / b) * 100) : 0), mm = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    const draw = () => {
+      const rows = R.filter((r) => r.cls === F.c && r.unit === F.u), by = {}; rows.forEach((r) => (by[r.name] = by[r.name] || []).push(r));
+      const names = Object.keys(by).sort(), lat = names.map((n) => by[n][by[n].length - 1]);
+      const avg = lat.length ? Math.round(lat.reduce((a, r) => a + pc(r.score, r.max), 0) / lat.length) : 0, grp = {}; names.forEach((n) => (grp[n] = HOME.diagGroup(by[n])));
+      const gc = {}; names.forEach((n) => (gc[grp[n].title] = (gc[grp[n].title] || 0) + 1));
+      box.innerHTML = `<div class="row" style="display:flex;gap:18px;flex-wrap:wrap"><label>Class <select data-fc>${cls.map((c) => `<option${c === F.c ? " selected" : ""}>${E(c)}</option>`).join("")}</select></label><label>Unit <select data-fu>${units.map((u) => `<option value="${E(u)}"${u === F.u ? " selected" : ""}>${E((R.find((r) => r.unit === u) || {}).unitName || u)}</option>`).join("")}</select></label></div>
+        <p>${names.length} student${names.length === 1 ? " has" : "s have"} taken it · ${rows.length} attempt${rows.length === 1 ? "" : "s"} · average latest score ${avg}%</p><p class="tgrp">${Object.keys(gc).map((k) => `<span>${E(k)}: <b>${gc[k]}</b></span>`).join("")}</p>
+        <table class="ttab"><thead><tr><th>Student</th><th>Group</th><th>Attempts</th><th>Best</th><th>Latest</th><th>At 30 min</th><th>When</th><th></th></tr></thead><tbody>${names.map((n) => { const a = by[n], l = a[a.length - 1], b = a.reduce((x, y) => (pc(y.score, y.max) > pc(x.score, x.max) ? y : x));
+          const G = grp[n]; return `<tr><td><b>${E(n)}</b></td><td><span class="tg g-${G.g}" title="${E(G.text)}${G.g !== "wait" ? ` Stepped fully right ${Math.round(G.sr * 100)}%, without steps ${Math.round(G.pr * 100)}%.${G.step ? ` Step: ${G.step}.` : ""}` : ""}">${E(G.title)}</span></td><td>${a.length}</td><td>${b.score}/${b.max} (${pc(b.score, b.max)}%)</td><td>${l.score}/${l.max}</td><td>${l.inTime}/${l.max} · ${mm(l.secs)}</td><td>${E(HOME.when(l.at))}</td><td><button type="button" class="link" data-tn="${E(n)}">See attempts</button></td></tr><tr class="tdet" data-td="${E(n)}" hidden><td colspan="8"></td></tr>`; }).join("")}</tbody></table>`;
+      box.querySelector("[data-fc]").onchange = (e) => { F.c = e.target.value; draw(); }; box.querySelector("[data-fu]").onchange = (e) => { F.u = e.target.value; draw(); };
+      box.querySelectorAll("[data-tn]").forEach((b) => (b.onclick = () => { const tr = box.querySelector(`[data-td="${CSS.escape(b.dataset.tn)}"]`), td = tr.firstElementChild; tr.hidden = !tr.hidden; if (tr.hidden) return;
+        td.innerHTML = by[b.dataset.tn].slice().reverse().map((r) => `<div class="tatt"><b>Attempt ${r.attempt}</b> · ${E(HOME.when(r.at))} · ${r.score}/${r.max} · at 30 min ${r.inTime}/${r.max} · ${mm(r.secs)}${r.calc ? " · calculator" : ""} <button type="button" class="link" data-ti="${E(r.id)}">Question by question</button><div data-tq="${E(r.id)}"></div></div>`).join("");
+        td.querySelectorAll("[data-ti]").forEach((x) => (x.onclick = async () => { const host = td.querySelector(`[data-tq="${CSS.escape(x.dataset.ti)}"]`); host.textContent = "Loading…";
+          try { const j = await get({ t: "utest", id: x.dataset.ti, key: key() }); if (!j.ok) throw new Error();
+            host.innerHTML = `<ol class="tq">${j.items.map((it) => `<li class="${it.got === it.m ? "ok" : it.got ? "part" : "no"}"><span>${it.got}/${it.m}</span><span>${E(it.l === "X" ? "Cross-topic" : it.l)}${it.v === "s" ? " · with steps" : it.v === "p" ? " · without steps" : ""} · ${E(it.q)}</span><span>put <b>${E((it.a || []).join(", ") || "—")}</b>${it.got === it.m ? "" : ` · answer <b>${E((it.r || []).join(", "))}</b>`}</span></li>`).join("")}</ol>`; }
+          catch (e) { host.textContent = "Couldn't load it."; } })); }));
+    };
+    draw();
+  }
+  function notesTab(m, sent) {
+    const reps = S.replies || [], groups = {}; S.notes.forEach((n) => { const k = n.text + "|" + n.cls + "|" + Math.round(n.at / 60000) + "|" + n.ask; (groups[k] = groups[k] || []).push(n); });
+    const sentList = Object.values(groups).sort((a, b) => b[0].at - a[0].at);
+    m.innerHTML = `<div class="shead"><div><h1>Notes</h1><p>${T() ? "Leave a note for a student, a few students or the whole class: help, feedback, or a question to answer. It shows at the top of their home page and they can reply." : "Notes the teacher has sent to students, with their replies. Read-only."}</p></div></div>
+      ${T() ? `<section class="card compose"><h2>New note</h2><div class="row"><label>Class <select data-c>${classOpts("", "")}</select></label><label>Lesson (optional) <select data-l><option value="">None</option>${(S.links || []).map((l) => `<option value="${E(l.id)}">${E(l.id)} ${E(l.title)}</option>`).join("")}</select></label></div>
+        <fieldset><legend>Send to</legend><label class="radio"><input type="radio" name="to" value="all" checked> The whole class</label><label class="radio"><input type="radio" name="to" value="some"> Some students</label><div class="picks" data-picks hidden></div></fieldset>
+        <label for="nt">Note</label><textarea id="nt" rows="4" placeholder="e.g. Great work on rounding today. Before next lesson, try this: round 0.04567 to 2 significant figures."></textarea>
+        <label class="check"><input type="checkbox" data-ask> They need to answer it</label><div class="row end"><span class="err" data-err></span>${sent ? `<span class="okmsg">✓ Sent</span>` : ""}<button type="button" class="go" data-send>Send note</button></div></section>` : ""}
+      <h2 class="sec">Sent notes</h2>${sentList.length ? sentList.map((g) => { const n = g[0], all = !n.name, who = all ? `${n.cls} (whole class)` : g.length > 1 ? `${g.length} students in ${n.cls}` : `${firstLast(n.name)} (${n.cls})`;
+        const ids = g.map((x) => x.id), rs = reps.filter((r) => ids.includes(r.id)), seen = rs.filter((r) => r.seen).length, ans = rs.filter((r) => r.text), size = all ? (S.classes[n.cls] || []).length : g.length;
+        return `<details class="card sent"><summary><span class="when">${when(n.at)}</span><b>${E(who)}</b>${n.lesson ? ` <span class="muted">${E(n.lesson)}</span>` : ""}<span class="sp"></span><span class="pill">Seen ${seen}/${size}</span>${n.ask ? `<span class="pill ${ans.length ? "y" : ""}">Answered ${ans.length}/${size}</span>` : ""}</summary><p class="nt">${E(n.text)}</p>
+          ${ans.length ? `<h3>Answers</h3>${ans.map((r) => `<div class="ans"><b>${E(firstLast(r.name))}</b> <span class="muted">${when(r.at)}</span><p>${E(r.text)}</p></div>`).join("")}` : n.ask ? `<p class="muted">No answers yet.</p>` : ""}
+          ${T() ? `<button type="button" class="link danger" data-del="${E(ids.join(","))}">Delete this note</button>` : ""}</details>`; }).join("") : `<p class="empty">No notes sent yet.</p>`}`;
+    m.querySelectorAll("[data-del]").forEach((b) => (b.onclick = async () => { if (!confirm("Delete this note? Students won't see it any more.")) return; for (const id of b.dataset.del.split(",")) await post({ t: "notedel", key: key(), id }); await refresh(); notesTab(m); }));
+    if (!T()) return;
+    const cSel = m.querySelector("[data-c]"), picks = m.querySelector("[data-picks]");
+    const drawPicks = () => { picks.innerHTML = (S.classes[cSel.value] || []).map((n) => `<label class="pick"><input type="checkbox" value="${E(n)}"> ${E(n)}</label>`).join("") || "<span class='muted'>No students in this class.</span>"; };
+    cSel.onchange = drawPicks; drawPicks();
+    m.querySelectorAll('[name="to"]').forEach((r) => (r.onchange = () => { picks.hidden = m.querySelector('[name="to"]:checked').value !== "some"; }));
+    m.querySelector("[data-send]").onclick = async () => {
+      const text = m.querySelector("#nt").value.trim(), er = m.querySelector("[data-err]"), some = m.querySelector('[name="to"]:checked').value === "some", names = some ? [...picks.querySelectorAll("input:checked")].map((x) => x.value) : [];
+      if (!cSel.value) return (er.textContent = "Choose a class."); if (some && !names.length) return (er.textContent = "Tick at least one student."); if (!text) return m.querySelector("#nt").focus();
+      er.textContent = "Sending…"; try { const j = await post({ t: "note", key: key(), cls: cSel.value, names, text, ask: m.querySelector("[data-ask]").checked, lesson: m.querySelector("[data-l]").value }); if (!j.ok) throw new Error(); await refresh(); notesTab(m, true); }
+      catch (e) { er.textContent = "Couldn't send it. Try again."; }
+    };
+  }
+
+  // ---- the lessons students see on the home page ----
+  const UNIT5 = "Year 8 · Accuracy and estimation";
+  const DEFAULTS = [["U5-L1", "Rounding using a number line"], ["U5-L2", "What might the rounded number have been?"], ["U5-L3", "Rounding to decimal places"], ["U5-L4", "Estimation"], ["U5-L5", "Significant figures"], ["U5-L6", "Rounding to one significant figure"], ["U5-L7", "Estimating to check calculations"], ["U5-L8", "Applying rounding and estimating knowledge to solve problems"]].map(([id, title]) => ({ id, title, unit: UNIT5, url: "", bq: "auto", year: "8", classes: "" }));
+  function lessonsTab(m, note, yf) {
+    const R = (S.links && S.links.length ? S.links : DEFAULTS).map((x) => Object.assign({ bq: "auto", year: "", classes: "" }, x)), days = S.settings.bqDays;
+    const years = [...new Set(R.map((x) => x.year).filter(Boolean))].sort((a, b) => a - b); yf = yf || "";
+    m.innerHTML = `<div class="shead"><div><h1>Lessons</h1>${S.links && S.links.length ? "" : `<p class="note bad" style="font-weight:700">Not saved yet: students won't see any of these lessons until you click <b>Save</b>.</p>`}<p>Students see the lessons in this list on their home page, and open them there (no link needed). To hold a lesson back until you've taught it, remove its row and add it again later. Each lesson shows to its <b>year group</b> (worked out from the class name: 8T/IB MA1 is Year 8), or only to the classes you list, separated by commas. Students see their class's latest lesson first, any lessons they missed, and can search the rest. The book question opens ${days ? `${days} day${days === 1 ? "" : "s"} after the student's lesson` : "straight after the lesson"} (Settings), or choose below.</p></div></div>
+      ${years.length > 1 ? `<div class="filters"><div class="seg">${[["", "All years"]].concat(years.map((y) => [y, "Year " + y])).map(([k, l]) => `<button type="button" data-yf="${E(k)}" aria-pressed="${k === yf}">${E(l)}</button>`).join("")}</div></div>` : ""}
+      <div class="card tscroll"><table class="links ltab"><thead><tr><th>Year</th><th>Lesson</th><th>Title</th><th>Unit</th><th>Only for classes</th><th>Old page link (optional)</th><th>Book question</th><th></th></tr></thead><tbody></tbody></table>
+      <div class="lrow"><button type="button" class="ghost dark" data-add>+ Add a lesson</button><span class="sp"></span><span class="note" data-note role="status">${E(note || "")}</span><button type="button" class="go" data-save>Save</button></div></div>`;
+    const tb = m.querySelector("tbody");
+    const draw = () => { tb.innerHTML = R.map((x, i) => (yf && x.year !== yf ? "" : `<tr data-i="${i}"><td><input data-f="year" value="${E(x.year)}" placeholder="8" inputmode="numeric"></td><td><input data-f="id" value="${E(x.id)}" placeholder="U5-L6"></td><td><input data-f="title" value="${E(x.title)}" placeholder="Lesson title"></td><td><input data-f="unit" value="${E(x.unit)}" placeholder="Year 8 · Unit name"></td><td><input data-f="classes" value="${E(x.classes)}" placeholder="All in the year, or e.g. 8T/IB MA1, 8U/IB MA2"></td><td><input data-f="url" value="${E(x.url)}" placeholder="Not needed" class="${x.url && !/^https:\/\//.test(x.url) ? "badurl" : ""}"></td><td><select data-f="bq">${[["auto", days ? `${days} days after` : "After the lesson"], ["now", "Open now"], ["off", "Off"]].map(([v, l]) => `<option value="${v}"${x.bq === v ? " selected" : ""}>${l}</option>`).join("")}</select>${window.BQBANK && window.BQBANK[x.id] ? "" : `<small class="muted">no questions yet</small>`}</td><td><button type="button" class="x" data-del="${i}" aria-label="Remove ${E(x.id)}">✕</button></td></tr>`)).join("");
+      tb.querySelectorAll("input,select").forEach((inp) => (inp.oninput = inp.onchange = () => { R[+inp.closest("tr").dataset.i][inp.dataset.f] = inp.value.trim(); }));
+      tb.querySelectorAll("[data-del]").forEach((b) => (b.onclick = () => { R.splice(+b.dataset.del, 1); draw(); })); };
+    draw();
+    m.querySelectorAll("[data-yf]").forEach((b) => (b.onclick = () => { S.links = R; lessonsTab(m, "", b.dataset.yf); }));
+    m.querySelector("[data-add]").onclick = () => { const last = R.filter((x) => !yf || x.year === yf).pop(); R.push({ id: "", title: "", unit: last ? last.unit : "", url: "", bq: "auto", year: yf || (last ? last.year : ""), classes: "" }); draw(); const ins = tb.querySelectorAll("tr:last-child input"); if (ins[1]) ins[1].focus(); };
+    m.querySelector("[data-save]").onclick = async () => {
+      const nt = m.querySelector("[data-note]"), bad = R.filter((x) => x.url && !/^https:\/\//.test(x.url));
+      if (bad.length) { nt.textContent = `The link for ${bad.map((x) => x.id || "a lesson").join(", ")} must start with https://`; nt.className = "note bad"; return; }
+      nt.className = "note"; nt.textContent = "Saving…";
+      try { const j = await post({ t: "links", key: key(), links: R.filter((x) => x.id) }); if (!j.ok) throw new Error(j.error); S.links = j.links; const n = S.links.filter((x) => x.url || HOME.inside(x.id)).length; lessonsTab(m, `Saved. ${n} lesson${n === 1 ? "" : "s"} showing to students.`, yf); }
+      catch (e) { nt.className = "note bad"; nt.textContent = e.message === "key" ? "Your teacher key wasn't accepted." : "Couldn't save. Is the new script deployed?"; }
+    };
+  }
+  // ---- students: groups for the department view, and parent codes ----
+  const GROUPS = ["PP", "SEND", "EAL", "HA"];
+  function studentsTab(m, cls, note) {
+    const cs = Object.keys(S.classes).sort(); cls = cls || cs[0] || ""; const names = S.classes[cls] || [], G = {};
+    names.forEach((n) => (G[n] = (S.groups[nk(cls, n)] || []).slice()));
+    const extra = [...new Set(Object.values(S.groups).flat().filter((g) => !GROUPS.includes(g)))];
+    m.innerHTML = `<div class="shead"><div><h1>Students</h1><p><b>Groups</b> let the department view compare groups of students, e.g. Pupil Premium (PP), SEND, EAL or higher attainers (HA). This is sensitive information: only add it if your school is happy for you to. <b>Parent codes</b> let parents read their child's book, once you turn parent access on in Settings (it's ${S.settings.parentOn ? "<b>on</b>" : "<b>off</b>"} now).</p></div></div>
+      <div class="filters"><select data-c aria-label="Class">${classOpts(cls)}</select><label class="muted">Another group <input data-newg placeholder="e.g. Looked after" style="width:160px"></label><button type="button" class="ghost dark" data-addg>Add group</button><span class="sp"></span><button type="button" class="ghost dark" data-pc>Make parent codes</button></div>
+      <div class="card"><table class="groups"><thead><tr><th>Student</th>${GROUPS.concat(extra).map((g) => `<th>${E(g)}</th>`).join("")}<th>Parent code</th></tr></thead><tbody>${names.map((n) => `<tr data-n="${E(n)}"><td>${E(n)}</td>${GROUPS.concat(extra).map((g) => `<td><input type="checkbox" aria-label="${E(n)}: ${E(g)}" data-g="${E(g)}"${G[n].includes(g) ? " checked" : ""}></td>`).join("")}<td><code>${E((S.pcodes || {})[nk(cls, n)] || "–")}</code></td></tr>`).join("")}</tbody></table>
+      <div class="lrow"><span class="sp"></span><span class="note" data-note>${E(note || "")}</span><button type="button" class="go" data-save>Save groups</button></div></div>`;
+    m.querySelector("[data-c]").onchange = (e) => studentsTab(m, e.target.value);
+    m.querySelector("[data-addg]").onclick = () => { const g = m.querySelector("[data-newg]").value.trim().slice(0, 20); if (!g) return; const k = nk(cls, names[0] || ""); S.groups[k] = (S.groups[k] || []); if (!extra.includes(g) && !GROUPS.includes(g)) { extra.push(g); S.groups["_x|" + g] = [g]; } studentsTab(m, cls); };
+    m.querySelector("[data-pc]").onclick = async (e) => { e.target.disabled = true; try { await post({ t: "parentcodes", key: key() }); await refresh(); studentsTab(m, cls, "Parent codes made for every student who didn't have one."); } catch (x) { e.target.disabled = false; } };
+    m.querySelector("[data-save]").onclick = async () => {
+      const rows = [...m.querySelectorAll("tbody tr")].map((tr) => ({ cls, name: tr.dataset.n, groups: [...tr.querySelectorAll("[data-g]:checked")].map((c) => c.dataset.g) }));
+      m.querySelector("[data-note]").textContent = "Saving…";
+      try { const j = await post({ t: "groups", key: key(), rows }); if (!j.ok) throw new Error(); await refresh(); studentsTab(m, cls, "Saved."); } catch (e) { m.querySelector("[data-note]").textContent = "Couldn't save. Try again."; }
+    };
+  }
+
+  // ---- accounts: teachers (their own classes) and leaders (read-only, every class), each with a username and key ----
+  function accessTab(m, note, fresh) {
+    const A = (S.accounts || []).map((a) => Object.assign({ key: "" }, a)), owners = Object.assign({}, S.owners || {}), shown = fresh || {};
+    const make = () => { const w = ["maths", "number", "angle", "prism", "vector", "graph", "ratio", "sigma", "theta", "chord", "locus", "tangent"]; return w[Math.floor(Math.random() * w.length)] + "-" + w[Math.floor(Math.random() * w.length)] + "-" + (100 + Math.floor(Math.random() * 900)); };
+    const draw = () => {
+      const teachers = A.filter((a) => a.role === "teacher" && a.user);
+      m.innerHTML = `<div class="shead"><div><h1>Accounts</h1><p>Everyone signs in under "Teachers and staff" on the home page with a <b>username</b> and their own <b>key</b>. You're the owner (username <b>${E(S.user)}</b>): you can do everything.</p>
+          <ul class="facts"><li><b>Teacher</b>: sets up their own classes (class lists, book codes, groups, parent codes), sees only their classes' books and results, marks their book questions and sends notes to their classes.</li><li><b>Leader</b> (head of department, headteacher): reads every class's books, book questions, notes and the department view. Can't see book codes or parent codes, mark or change anything.</li></ul></div></div>
+        <div class="card"><table class="links"><thead><tr><th>Username</th><th>Name</th><th>Account</th><th>Key</th><th></th></tr></thead><tbody>${A.map((a, i) => `<tr data-i="${i}"><td><input data-f="user" value="${E(a.user)}" placeholder="e.g. mokoro" autocapitalize="none" spellcheck="false"${a.at ? " readonly" : ""}></td><td><input data-f="name" value="${E(a.name)}" placeholder="e.g. Mrs Okoro"></td><td><select data-f="role"><option value="teacher"${a.role === "teacher" ? " selected" : ""}>Teacher</option><option value="leader"${a.role !== "teacher" ? " selected" : ""}>Leader (read-only)</option></select></td><td>${a.key ? `<input data-f="key" value="${E(a.key)}"><small class="muted">Give them this key now. Once saved it's kept scrambled and can't be shown again.</small>` : shown[a.user] ? `<code>${E(shown[a.user])}</code>` : `<button type="button" class="ghost dark" data-newkey="${i}">Set a new key</button>`}</td><td><button type="button" class="x" data-del="${i}" aria-label="Remove ${E(a.user)}">✕</button></td></tr>`).join("") || `<tr><td colspan="5" class="muted">No accounts yet.</td></tr>`}</tbody></table>
+          <div class="lrow"><button type="button" class="ghost dark" data-add>+ Add a person</button></div></div>
+        ${(S.allClasses || []).length ? `<section class="card"><h2>Whose classes</h2><p class="muted">Each class belongs to you unless you give it to a teacher here. Teachers can also add classes of their own. Removing a teacher gives their classes back to you; their students' books stay.</p><div class="owners">${S.allClasses.map((c) => `<label>${E(c)} <select data-own="${E(c)}"><option value="">You</option>${teachers.map((t) => `<option value="${E(t.user)}"${owners[c] === t.user ? " selected" : ""}>${E(t.name || t.user)}</option>`).join("")}</select></label>`).join("")}</div></section>` : ""}
+        <div class="lrow"><span class="sp"></span><span class="note" data-note>${E(note || "")}</span><button type="button" class="go" data-save>Save accounts</button></div>`;
+      const rd = () => { m.querySelectorAll("tbody tr[data-i]").forEach((tr) => tr.querySelectorAll("[data-f]").forEach((inp) => (A[+tr.dataset.i][inp.dataset.f] = inp.dataset.f === "user" ? inp.value.trim().toLowerCase() : inp.value.trim()))); m.querySelectorAll("[data-own]").forEach((sel) => (owners[sel.dataset.own] = sel.value)); };
+      m.querySelector("[data-add]").onclick = () => { rd(); A.push({ user: "", name: "", role: "teacher", key: make() }); draw(); const ins = m.querySelectorAll("tbody tr:last-child input"); if (ins[0]) ins[0].focus(); };
+      m.querySelectorAll("[data-del]").forEach((b) => (b.onclick = () => { rd(); const a = A[+b.dataset.del]; if (a.at && !confirm(`Remove ${a.name || a.user}? Their key stops working straight away.`)) return; A.splice(+b.dataset.del, 1); draw(); }));
+      m.querySelectorAll("[data-newkey]").forEach((b) => (b.onclick = () => { rd(); A[+b.dataset.newkey].key = make(); draw(); }));
+      m.querySelectorAll("[data-f=role]").forEach((sel) => (sel.onchange = () => { rd(); draw(); }));
+      m.querySelector("[data-save]").onclick = async () => { rd(); const nt = m.querySelector("[data-note]");
+        const bad = A.find((a) => !/^[a-z0-9._-]{2,30}$/.test(a.user)) || A.find((a) => a.key && a.key.length < 6); if (bad) { nt.className = "note bad"; nt.textContent = !/^[a-z0-9._-]{2,30}$/.test(bad.user) ? "Usernames use letters, numbers, dots or dashes, 2 to 30 characters." : `${bad.user}'s key needs at least 6 characters.`; return; }
+        nt.className = "note"; nt.textContent = "Saving…"; const given = {}; A.forEach((a) => { if (a.key) given[a.user] = a.key; });
+        try { const j = await post({ t: "accounts", key: key(), accounts: A.map((a) => ({ user: a.user, name: a.name, role: a.role, key: a.key })), owners }); if (!j.ok) throw new Error(j.error === "user" ? `The username "${j.user}" is used twice, or is yours.` : j.error === "newkey" ? `${j.user} needs a key.` : j.error === "keyshort" ? `${j.user}'s key is too short (or is your teacher key).` : "Couldn't save.");
+          S.accounts = j.accounts; S.owners = j.owners; accessTab(m, `Saved. ${j.accounts.length} account${j.accounts.length === 1 ? "" : "s"}.${Object.keys(given).length ? " Give each new key to its owner now: it can't be shown again after you leave this page." : ""}`, given); }
+        catch (e) { nt.className = "note bad"; nt.textContent = e.message; } };
+    };
+    draw();
+  }
+  function settingsTab(m, note) {
+    const st = S.settings;
+    m.innerHTML = `<div class="shead"><div><h1>Settings</h1></div></div>
+      <section class="card set"><h2>Parent access</h2><p>When this is on, parents can sign in on the home page with their child's class, name and parent code (Students tab), and read their child's book, lessons, notes and book questions. They can't change anything. <b>Only turn this on once your school has agreed.</b></p>
+        <label class="switch"><input type="checkbox" data-po${st.parentOn ? " checked" : ""}> Parents can sign in</label></section>
+      <section class="card set"><h2>Book questions</h2><p>Each lesson's book question opens this many days after the student's lesson, so it checks what they remember (spaced retrieval). 0 means straight after the lesson. You can also open or turn off a lesson's question on the Lessons tab.</p>
+        <label>Days after the lesson <input type="number" min="0" max="60" data-days value="${st.bqDays}" style="width:80px"></label></section>
+      <div class="lrow"><span class="sp"></span><span class="note" data-note>${E(note || "")}</span><button type="button" class="go" data-save>Save settings</button></div>`;
+    m.querySelector("[data-save]").onclick = async () => { const nt = m.querySelector("[data-note]"); nt.textContent = "Saving…";
+      try { const j = await post({ t: "settings", key: key(), parentOn: m.querySelector("[data-po]").checked, bqDays: +m.querySelector("[data-days]").value || 0 }); if (!j.ok) throw new Error(); S.settings = j.settings; settingsTab(m, "Saved."); } catch (e) { nt.textContent = "Couldn't save. Try again."; } };
+  }
+  // ---- teach: open a lesson right here, already signed in (your teacher key goes with it) ----
+  async function teachTab(m) {
+    m.innerHTML = `<div class="shead"><div><h1>Teach</h1><p>Open a lesson here and it's ready to teach: you're signed in, so Live class, live screens and the board work straight away.${OWN() ? "" : " (Live class, live screens and the board use the owner's teacher key for now.)"}</p></div></div><div data-tl class="muted">Loading the lessons…</div>`;
+    await HOME.pagesReady(); const links = S.links || [], seen = {}, L = [];
+    const add = (x) => { const k = HOME.pid(x.id); if (seen[k]) return; seen[k] = 1; L.push(x); };
+    links.filter((x) => HOME.inside(x.id)).forEach(add); HOME.catalogue().forEach((c) => add({ id: c.id, title: c.title, unit: c.unit }));
+    const other = links.filter((x) => x.url && !HOME.inside(x.id));
+    const units = []; L.forEach((x) => { let u = units.find((v) => v.name === (x.unit || "Lessons")); if (!u) units.push((u = { name: x.unit || "Lessons", ls: [] })); u.ls.push(x); });
+    m.querySelector("[data-tl]").innerHTML = (units.map((u) => `<section class="unit"><h2>${E(u.name)}</h2><ol class="lessons">${u.ls.sort((a, b) => lnum(a.id) - lnum(b.id)).map((x) => `<li><span class="num">${E(String(x.id).replace(/^.*?L/i, ""))}</span><span class="tt"><b>${E(x.title || x.id)}</b><small>${E(x.id)}</small></span><span></span><button type="button" class="open" data-teachit="${E(x.id)}">Open to teach</button></li>`).join("")}</ol></section>`).join("") || `<p class="empty">No lessons are published to open here yet.</p>`)
+      + (other.length ? `<p class="muted">Still pasted the old way (open them from your site): ${other.map((x) => E(x.id)).join(", ")}.</p>` : "");
+    m.querySelectorAll("[data-teachit]").forEach((b) => (b.onclick = () => HOME.openLesson(L.find((x) => x.id === b.dataset.teachit), "teacher")));
+  }
+  // ---- health: which version each page is on, problems the pages have reported, and a load test with a pretend class ----
+  async function healthTab(m) {
+    m.innerHTML = `<div class="shead"><div><h1>Health</h1><p>Every lesson page (U5-L5 onwards) and the home page load the current version through your live class script, so a fix reaches them all without pasting again. Problems they hit are reported here.</p></div></div>
+      <section class="card"><h2>Pages</h2><div data-pages class="muted">Checking…</div><div class="lrow"><span class="sp"></span><span class="note" data-pn></span><button type="button" class="ghost dark" data-refresh>Check for updates now</button></div></section>
+      <section class="card"><h2>Problems reported</h2><div data-errs class="muted">Loading…</div></section>
+      <section class="card"><h2>Load test</h2><p>A pretend class (called ZZLOAD) does what a real class does, all at the same moment: opens the lesson, signs in, autosaves, saves their book and hands in. You see how long each step takes and whether anything failed. Everything it creates is removed at the end. Run it when no class is using the lessons.</p>
+        <div class="filters"><label>Students <input type="number" data-n value="30" min="5" max="40" style="width:80px"></label><label><input type="checkbox" data-hand checked> Include hand-ins (the heaviest step)</label><span class="sp"></span><button type="button" class="go" data-run>Run the load test</button></div><div data-lt></div></section>`;
+    const ids = [...new Set((S.links || []).map((x) => String(x.id).toLowerCase()))].concat(["home"]);
+    Promise.all(ids.map((id) => HOME.get({ t: "lessonv", id }).then((j) => [id, j]).catch(() => [id, null]))).then((rs) => {
+      const on = rs.filter(([, j]) => j && j.ok), built = on.length ? on[0][1].built : "";
+      m.querySelector("[data-pages]").innerHTML = on.length ? `<p>Last update published ${E(built || "")}.</p><ul class="facts">${on.map(([id, j]) => `<li><b>${E(id === "home" ? "Home page" : id.toUpperCase())}</b>: version ${E(j.v)}</li>`).join("")}</ul><p class="muted">Lessons not listed here are still pasted the old way (a full copy in Google Sites).</p>` : `<p>No pages are loading through the script yet. ${rs.some(([, j]) => j && j.error === "source") ? "The script couldn't reach the published pages: check it has permission to connect to external services (run any function in the editor and allow it)." : ""}</p>`;
+    });
+    m.querySelector("[data-refresh]").onclick = async (e) => { e.target.disabled = true; const n = m.querySelector("[data-pn]"); n.textContent = "Checking…"; try { const j = await post({ t: "refresh", key: key() }); n.textContent = j.ok && j.manifest ? `Up to date: published ${j.manifest.built}.` : "Couldn't reach the published pages."; } catch (x) { n.textContent = "Couldn't check."; } e.target.disabled = false; };
+    // problems, grouped by what went wrong
+    const drawErrs = async () => { const el = m.querySelector("[data-errs]"); let rows = [];
+      try { const j = await get({ t: "errors", key: key() }); if (!j.ok) throw new Error(); rows = j.rows; } catch (e) { el.textContent = "Couldn't load the reports."; return; }
+      if (!rows.length) { el.innerHTML = `<p>No problems reported. 🎉</p>`; return; }
+      const g = {}; rows.forEach((x) => { const k = x.where.split(" ")[0] + "|" + x.msg; const o = g[k] || (g[k] = { where: x.where.split(" ")[0], msg: x.msg, n: 0, last: 0, who: new Set(), dev: new Set(), v: new Set(), ex: x }); o.n++; if (x.at > o.last) { o.last = x.at; o.ex = x; } if (x.who) o.who.add(x.who); o.dev.add(device(x.ua)); o.v.add(x.v); });
+      const list = Object.values(g).sort((a, b) => b.last - a.last);
+      el.innerHTML = `<p class="muted">${rows.length} report${rows.length === 1 ? "" : "s"}, ${list.length} different problem${list.length === 1 ? "" : "s"}. Newest first.</p>${list.map((o) => `<details class="sent"><summary><span class="when">${when(o.last)}</span><b>${E(o.msg)}</b><span class="sp"></span><span class="pill">${E(o.where)}</span><span class="pill ${o.n > 5 ? "" : "y"}">${o.n}×</span></summary><p class="muted">Who: ${E([...o.who].slice(0, 8).join(", ") || "–")}${o.who.size > 8 ? "…" : ""}<br>Devices: ${E([...o.dev].join(", "))}<br>Version: ${E([...o.v].join(", "))}</p>${o.ex.detail ? `<pre class="det">${E(o.ex.detail)}</pre>` : ""}</details>`).join("")}<div class="lrow"><span class="sp"></span><button type="button" class="ghost dark" data-clr>Clear all reports</button></div>`;
+      el.querySelector("[data-clr]").onclick = async () => { if (!confirm("Clear every problem report?")) return; await post({ t: "errclear", key: key() }); drawErrs(); }; };
+    drawErrs();
+    m.querySelector("[data-run]").onclick = (e) => loadTest(m, Math.max(5, Math.min(40, +m.querySelector("[data-n]").value || 30)), m.querySelector("[data-hand]").checked, e.target);
+  }
+  const device = (ua) => { ua = String(ua || ""); const os = /CrOS/.test(ua) ? "Chromebook" : /iPad|iPhone/.test(ua) ? "iPad/iPhone" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS/.test(ua) ? "Mac" : "other"; const br = /Edg\//.test(ua) ? "Edge" : /Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : /Firefox\//.test(ua) ? "Firefox" : ""; return os + (br ? " " + br : ""); };
+  async function loadTest(m, n, hand, btn) {
+    const out = m.querySelector("[data-lt]"), url = window.BOOKS_URL, lid = "U5-L5", page = "u5-l5", steps = [];
+    btn.disabled = true; const say = (t) => (out.innerHTML = `<p class="muted">${t}</p>` + table());
+    const ms = (x) => (x < 1000 ? Math.round(x) + " ms" : (x / 1000).toFixed(1) + " s"), med = (a) => { const s = a.slice().sort((x, y) => x - y); return s[Math.floor(s.length / 2)] || 0; };
+    const table = () => (steps.length ? `<table class="cmp lt"><thead><tr><th>Step (${n} students at once)</th><th>Worked</th><th>Failed</th><th>Typical wait</th><th>Slowest</th></tr></thead><tbody>${steps.map((x) => { const ok = x.rs.filter((r) => r.ok), bad = x.rs.length - ok.length, sl = Math.max(...x.rs.map((r) => r.ms)); return `<tr><th>${E(x.label)}</th><td>${ok.length}</td><td class="${bad ? "warn" : ""}">${bad}</td><td>${ms(med(x.rs.map((r) => r.ms)))}</td><td class="${sl > 15000 ? "warn" : ""}">${ms(sl)}</td></tr>`; }).join("")}</tbody></table>` : "");
+    const raw = async (body) => { const r = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(body) }); if (!r.ok) throw new Error("HTTP " + r.status); const t = await r.text(); try { return JSON.parse(t); } catch (e) { throw new Error(/too many|limit|busy/i.test(t) ? "the script was too busy" : "unexpected reply"); } };
+    const pad = (k) => "x".repeat(k);
+    const state = JSON.stringify({ answers: Array.from({ length: 120 }, (_, i) => ({ k: "a" + i, v: [String(i * 7)], log: [{ t: Date.now(), ok: true }] })), np: pad(20000) }); // about the size of a real lesson's work
+    const chapter = (s) => ({ unit: "U5", unitTitle: "Accuracy and estimation", title: "Load test", summary: "Load test", stats: {}, html: `<h1>Load test</h1><p>${s.name}</p>${pad(60000)}` });
+    let students = [];
+    const run = async (label, fn) => { say(`${label}…`); const rs = await Promise.all(students.map(async (s, i) => { await new Promise((ok) => setTimeout(ok, Math.random() * 400)); const a = performance.now(); try { const j = await fn(s, i); return { ms: performance.now() - a, ok: !!(j && j.ok), err: (j && j.error) || "" }; } catch (e) { return { ms: performance.now() - a, ok: false, err: e.message }; } })); steps.push({ label, rs }); say(""); };
+    try {
+      say("Adding the pretend class…"); const j = await post({ t: "loadsetup", key: key(), n }); if (!j.ok) throw new Error(j.error || "setup failed"); students = j.students;
+      await run("Open the lesson", async () => { const v = await HOME.get({ t: "lessonv", id: page }); if (!v.ok) return { ok: false, error: v.error === "source" ? "couldn't reach the published pages" : "this lesson isn't published" }; const t = await (await fetch(`${url}?t=lessonsrc&id=${page}`)).text(); return { ok: t.length > 1000, error: t.length > 1000 ? "" : "empty page" }; });
+      await run("Sign in with book codes", (s) => HOME.get({ t: "check", cls: s.cls, name: s.name, code: s.code }));
+      await run("Autosave their work", (s) => raw({ t: "save", lesson: lid, cls: s.cls, name: s.name, code: s.code, at: Date.now(), st: state, wb: "[]" }));
+      await run("Save the book (in progress)", (s) => raw({ t: "draft", lesson: lid, cls: s.cls, name: s.name, code: s.code, chapter: chapter(s) }));
+      if (hand) await run("Hand in (PDF and book)", (s) => raw({ t: "handin", lesson: lid, name: s.name, cls: s.cls, code: s.code, score: "Load test", html: `<h1>Load test</h1><p>${s.name}</p>${pad(80000)}`, chapter: chapter(s) }));
+    } catch (e) { steps.push({ label: "Stopped: " + e.message, rs: [] }); }
+    say("Removing the pretend class and everything it made…");
+    let cleaned = false; try { cleaned = !!(await post({ t: "loadclean", key: key() })).ok; } catch (e) { cleaned = false; }
+    const fails = steps.flatMap((x) => x.rs.filter((r) => !r.ok).map((r) => `${x.label}: ${r.err || "no reply"}`)), slow = steps.some((x) => x.rs.some((r) => r.ms > 15000));
+    const errs = [...new Set(fails)].slice(0, 8);
+    out.innerHTML = `${table()}<p class="${fails.length ? "warnline" : slow ? "warnline" : "okline"}">${fails.length ? `${fails.length} request${fails.length === 1 ? "" : "s"} failed. The lessons retry autosaves and hand-ins automatically, but send me these results.` : slow ? "Nothing failed, but some steps were slow (over 15 seconds). Send me these results." : `Everything worked for ${n} students at once.`}</p>${errs.length ? `<ul class="facts">${errs.map((x) => `<li>${E(x)}</li>`).join("")}</ul>` : ""}<p class="muted">${cleaned ? "The pretend class and everything it made have been removed." : "Couldn't remove the pretend class: run the test again, or delete the class ZZLOAD in Class lists."}</p>`;
+    btn.disabled = false;
+  }
+  return { open, key };
+})();

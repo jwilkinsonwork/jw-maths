@@ -1,0 +1,1412 @@
+{
+ "id": "U5-L2",
+ "unit": "Year 8 · Accuracy and estimation",
+ "title": "What might the rounded number have been?",
+ "objectives": [
+  {
+   "n": 1,
+   "short": "Whole numbers",
+   "head": "Find the smallest and largest whole number before rounding",
+   "text": "I can use a number line to find the smallest and largest whole numbers that round to a given value, and explain why I need to know what it was rounded to.",
+   "pos": "Understand the actual amount could have been more or less than the rounded amount; understand we need to know the degree of accuracy of the rounded number to work out the original range",
+   "cycle": "Part 1"
+  },
+  {
+   "n": 2,
+   "short": "Measurements and money",
+   "head": "Find the range of possible values",
+   "text": "I can find the range of values a measurement or an amount of money could have been before it was rounded, using a number line, and write it using ≤ and <.",
+   "pos": "Be able to find a range of possible values a number may have been before it was rounded, using a number line",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–23",
+   "Part 1: smallest and largest whole numbers"
+  ],
+  [
+   "23–39",
+   "Part 2: the range for measurements and money (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   23
+  ],
+  "p2": [
+   23,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Exit ticket B slips. Optional: printed number lines and rulers.",
+ "prereq": [
+  {
+   "title": "Rounding to the nearest 10, 100 and 1000",
+   "remind": "Find the multiples either side and halfway. Halfway or more rounds up.",
+   "eg": "3,682 to the nearest 100 is 3,700"
+  },
+  {
+   "title": "Half of 10, 100 and 1000",
+   "remind": "Half a step is what you go down and up by.",
+   "eg": "Half of 10 is 5. Half of 100 is 50. Half of 1000 is 500. Half of £1 is 50p"
+  },
+  {
+   "title": "Inequality signs",
+   "remind": "< means less than. ≤ means less than or equal to.",
+   "eg": "x < 5: 4.9 works, 5 doesn't.\nx ≤ 5: 5 works too"
+  }
+ ],
+ "explore": {
+  "title": "the backwards rounder",
+  "intro": "Choose what it was rounded to and the rounded number. The number line shows every value that rounds to it. Drag along the line to test a number.",
+  "prompts": [
+   "Rounded to 100, choose 600. What is the smallest whole number that rounds to 600? The largest? Drag to 650: what happens?",
+   "Keep 600, but switch to 10. Why is the range so much smaller now?",
+   "Switch to £1 and choose £8. Why is the largest £8.49 and not £8.50?",
+   "Switch to 10 cm and choose 40 cm. Drag as close to 45 cm as you can. Is there a largest length?"
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Degree of accuracy",
+   "meaning": "What a number was rounded to, such as the nearest 10, the nearest 100 or the nearest £1.",
+   "eg": "600 to the nearest 100 and 600 to the nearest 10 have different ranges",
+   "match": "What a number was rounded to.",
+   "tr": {
+    "ar": "درجة الدقة",
+    "bn": "নির্ভুলতার মাত্রা",
+    "zh": "精确度",
+    "fr": "Degré de précision",
+    "pl": "Stopień dokładności",
+    "pt": "Grau de precisão",
+    "ro": "Gradul de precizie",
+    "es": "Grado de precisión",
+    "tr": "Doğruluk derecesi",
+    "uk": "Ступінь точності",
+    "ur": "درستگی کا درجہ"
+   }
+  },
+  {
+   "word": "Lower bound",
+   "meaning": "The smallest value that rounds to the rounded number: half a step below it.",
+   "eg": "600 to the nearest 100 has a lower bound of 550",
+   "match": "The smallest value that rounds to it.",
+   "tr": {
+    "ar": "الحد الأدنى",
+    "bn": "নিম্ন সীমা",
+    "zh": "下限",
+    "fr": "Borne inférieure",
+    "pl": "Dolna granica",
+    "pt": "Limite inferior",
+    "ro": "Limita inferioară",
+    "es": "Límite inferior",
+    "tr": "Alt sınır",
+    "uk": "Нижня межа",
+    "ur": "زیریں حد"
+   }
+  },
+  {
+   "word": "Upper bound",
+   "meaning": "Half a step above the rounded number. Values below it round to the rounded number, but the upper bound itself rounds up.",
+   "eg": "600 to the nearest 100 has an upper bound of 650, but 650 rounds to 700",
+   "match": "Half a step above; it rounds up itself.",
+   "tr": {
+    "ar": "الحد الأعلى",
+    "bn": "ঊর্ধ্ব সীমা",
+    "zh": "上限",
+    "fr": "Borne supérieure",
+    "pl": "Górna granica",
+    "pt": "Limite superior",
+    "ro": "Limita superioară",
+    "es": "Límite superior",
+    "tr": "Üst sınır",
+    "uk": "Верхня межа",
+    "ur": "بالائی حد"
+   }
+  },
+  {
+   "word": "Range of values",
+   "meaning": "All the values a number could have been before it was rounded.",
+   "eg": "A length of 40 cm to the nearest 10 cm could be anything from 35 cm up to 45 cm",
+   "match": "All the values it could have been.",
+   "tr": {
+    "ar": "مدى القيم",
+    "bn": "মানের পরিসর",
+    "zh": "取值范围",
+    "fr": "Intervalle de valeurs",
+    "pl": "Zakres wartości",
+    "pt": "Intervalo de valores",
+    "ro": "Intervalul de valori",
+    "es": "Rango de valores",
+    "tr": "Değer aralığı",
+    "uk": "Діапазон значень",
+    "ur": "قدروں کی حد"
+   }
+  },
+  {
+   "word": "Inequality",
+   "meaning": "A statement using <, >, ≤ or ≥ to compare values.",
+   "eg": "35 ≤ length < 45",
+   "match": "A statement using <, >, ≤ or ≥.",
+   "tr": {
+    "ar": "متباينة",
+    "bn": "অসমতা",
+    "zh": "不等式",
+    "fr": "Inégalité",
+    "pl": "Nierówność",
+    "pt": "Inequação",
+    "ro": "Inegalitate",
+    "es": "Desigualdad",
+    "tr": "Eşitsizlik",
+    "uk": "Нерівність",
+    "ur": "عدم مساوات"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · U5 L1 Rounding using a number line",
+   "q": "Round 6,482 to the nearest 100.",
+   "a": "6,500: it is between 6,400 and 6,500 and past halfway (6,450)"
+  },
+  {
+   "tag": "LAST WEEK · U4 L10 Equation of a line (2)",
+   "q": "What are the gradient and the y-intercept of y = 4x − 3?",
+   "a": "Gradient 4, y-intercept −3"
+  },
+  {
+   "tag": "LAST MONTH · U3 L6 Forming and solving inequalities",
+   "q": "Three pens cost £x each. With a £4 ruler, the total is more than £19. Write and solve an inequality for x.",
+   "a": "3x + 4 > 19, so 3x > 15, so x > 5"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U6 L2 Collecting like terms",
+   "q": "Simplify 4a + 3b − a + 5b.",
+   "a": "3a + 8b"
+  }
+ ],
+ "cycles": [
+  {
+   "short": "Whole numbers",
+   "title": "Smallest and largest whole numbers",
+   "los": "Objective 1",
+   "sectionAnim": "back",
+   "concept": {
+    "title": "It could have been more, or less",
+    "points": [
+     "A headline says '600 people came', rounded to the nearest 100. The real number could have been more than 600, or less.",
+     "Half of 100 is 50. Every whole number from 550 up to 649 rounds to 600. 650 is halfway, so it rounds up to 700.",
+     "So the smallest is 550 and the largest is 649. We had to know it was to the nearest 100: to the nearest 10, 600 could only have been 595 to 604."
+    ],
+    "key": "Go half a step down and half a step up. The bottom one (the lower bound) is included. The top one (the upper bound) rounds up, so for whole numbers the largest is one less.",
+    "graph": {
+     "nl": {
+      "from": 500,
+      "to": 700,
+      "major": 100,
+      "minor": 10.0,
+      "halves": [
+       {
+        "v": 550.0,
+        "label": "550"
+       },
+       {
+        "v": 650.0,
+        "label": "650"
+       }
+      ],
+      "marks": [
+       {
+        "v": 600,
+        "label": "",
+        "color": "accent1"
+       }
+      ],
+      "bracket": {
+       "from": 550.0,
+       "to": 649.0,
+       "hiOpen": false,
+       "label": "550 to 649"
+      }
+     }
+    },
+    "notes": "Ask: what would 600 people mean to the nearest 10? To the nearest 1000? Same number, different ranges: that's why the degree of accuracy matters."
+   },
+   "pairs": [
+    {
+     "change": "a different number, still to the nearest 100.",
+     "method": {
+      "title": "Smallest and largest whole number",
+      "steps": [
+       [
+        "Halve the step.",
+        "Half of 100 is 50"
+       ],
+       [
+        "Go half a step down: the smallest.",
+        "600 − 50 = 550"
+       ],
+       [
+        "Go half a step up: the upper bound. It rounds up, so it's not included.",
+        "600 + 50 = 650 rounds to 700"
+       ],
+       [
+        "The largest whole number is one less.",
+        "649"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A number rounds to 600 to the nearest 100. Find the smallest and largest whole numbers it could be.",
+      "steps": [
+       "Half of 100 is 50",
+       "Smallest: 600 − 50 = 550",
+       "650 rounds up to 700, so the largest is 649"
+      ],
+      "graph": {
+       "nl": {
+        "from": 500,
+        "to": 700,
+        "major": 100,
+        "minor": 10.0,
+        "halves": [
+         {
+          "v": 550.0,
+          "label": ""
+         },
+         {
+          "v": 650.0,
+          "label": ""
+         }
+        ],
+        "marks": [
+         {
+          "v": 600,
+          "label": "",
+          "color": "accent1"
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "A number rounds to 3,200 to the nearest 100. Find the smallest and largest whole numbers it could be.",
+      "steps": [
+       "Half of 100 is 50",
+       "Smallest: 3,200 − 50 = 3,150",
+       "3,250 rounds up to 3,300, so the largest is 3,249"
+      ],
+      "graph": {
+       "nl": {
+        "from": 3100,
+        "to": 3300,
+        "major": 100,
+        "minor": 10.0,
+        "halves": [
+         {
+          "v": 3150.0,
+          "label": ""
+         },
+         {
+          "v": 3250.0,
+          "label": ""
+         }
+        ],
+        "marks": [
+         {
+          "v": 3200,
+          "label": "",
+          "color": "accent1"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "the nearest 10: half a step is only 5.",
+     "method": {
+      "title": "Smallest and largest (nearest 10)",
+      "steps": [
+       [
+        "Halve the step.",
+        "Half of 10 is 5"
+       ],
+       [
+        "Smallest: half a step down.",
+        "80 − 5 = 75"
+       ],
+       [
+        "Upper bound: half a step up.",
+        "80 + 5 = 85 rounds to 90"
+       ],
+       [
+        "Largest: one less.",
+        "84"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A number rounds to 80 to the nearest 10. Find the smallest and largest whole numbers it could be.",
+      "steps": [
+       "Half of 10 is 5",
+       "Smallest: 80 − 5 = 75",
+       "85 rounds up to 90, so the largest is 84"
+      ],
+      "graph": {
+       "nl": {
+        "from": 70,
+        "to": 90,
+        "major": 10,
+        "minor": 1.0,
+        "halves": [
+         {
+          "v": 75.0,
+          "label": ""
+         },
+         {
+          "v": 85.0,
+          "label": ""
+         }
+        ],
+        "marks": [
+         {
+          "v": 80,
+          "label": "",
+          "color": "accent1"
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "A number rounds to 430 to the nearest 10. Find the smallest and largest whole numbers it could be.",
+      "steps": [
+       "Half of 10 is 5",
+       "Smallest: 430 − 5 = 425",
+       "435 rounds up to 440, so the largest is 434"
+      ],
+      "graph": {
+       "nl": {
+        "from": 420,
+        "to": 440,
+        "major": 10,
+        "minor": 1.0,
+        "halves": [
+         {
+          "v": 425.0,
+          "label": ""
+         },
+         {
+          "v": 435.0,
+          "label": ""
+         }
+        ],
+        "marks": [
+         {
+          "v": 430,
+          "label": "",
+          "color": "accent1"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "the nearest 1000, where the smallest is in the thousand below.",
+     "method": {
+      "title": "Smallest and largest (nearest 1000)",
+      "steps": [
+       [
+        "Halve the step.",
+        "Half of 1000 is 500"
+       ],
+       [
+        "Smallest: half a step down.",
+        "5,000 − 500 = 4,500"
+       ],
+       [
+        "Upper bound: half a step up.",
+        "5,000 + 500 = 5,500 rounds to 6,000"
+       ],
+       [
+        "Largest: one less.",
+        "5,499"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A town's population is 5,000 to the nearest 1000. Find the smallest and largest it could be.",
+      "steps": [
+       "Half of 1000 is 500",
+       "Smallest: 5,000 − 500 = 4,500",
+       "5,500 rounds up to 6,000, so the largest is 5,499"
+      ],
+      "graph": {
+       "nl": {
+        "from": 4000,
+        "to": 6000,
+        "major": 1000,
+        "minor": 100.0,
+        "halves": [
+         {
+          "v": 4500.0,
+          "label": ""
+         },
+         {
+          "v": 5500.0,
+          "label": ""
+         }
+        ],
+        "marks": [
+         {
+          "v": 5000,
+          "label": "",
+          "color": "accent1"
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "A crowd is 20,000 to the nearest 1000. Find the smallest and largest it could be.",
+      "steps": [
+       "Half of 1000 is 500",
+       "Smallest: 20,000 − 500 = 19,500",
+       "20,500 rounds up to 21,000, so the largest is 20,499"
+      ],
+      "graph": {
+       "nl": {
+        "from": 19000,
+        "to": 21000,
+        "major": 1000,
+        "minor": 100.0,
+        "halves": [
+         {
+          "v": 19500.0,
+          "label": ""
+         },
+         {
+          "v": 20500.0,
+          "label": ""
+         }
+        ],
+        "marks": [
+         {
+          "v": 20000,
+          "label": "",
+          "color": "accent1"
+         }
+        ]
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "A number rounds to 600 to the nearest 100. It could have been {more} or less than 600. Half of 100 is 50, so the {smallest} whole number is 550. 650 rounds {up} to 700, so the {largest} is 649. We need to know the {degree} of accuracy to find the range.",
+    "extra": [
+     "exactly",
+     "down",
+     "middle"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "A number rounds to 70 to the nearest 10. Which number could it NOT be?",
+     "opts": [
+      "65",
+      "74",
+      "75",
+      "69"
+     ],
+     "ans": "C",
+     "why": [
+      "65 is the lower bound: it rounds up to 70, so it could be 65",
+      "74 is less than 75, so it rounds down to 70",
+      "✓ 75 is halfway between 70 and 80, so it rounds up to 80",
+      "69 rounds up to 70"
+     ],
+     "notes": "A catches students who think the lower bound isn't included. C is the upper bound."
+    },
+    {
+     "q": "A match had 2,000 fans to the nearest 1000. What is the largest number there could have been?",
+     "opts": [
+      "2,499",
+      "2,500",
+      "2,999",
+      "2,050"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 2,500 rounds up to 3,000, so the largest is 2,499",
+      "2,500 is halfway, so it rounds up to 3,000",
+      "2,999 rounds to 3,000",
+      "That uses half of 100, not half of 1000"
+     ],
+     "notes": "D means the student used the wrong step. Ask: what was it rounded to? What is half of that?"
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Leo",
+     "task": "A number rounds to 300 to the nearest 100. Find the smallest and largest whole numbers it could be.",
+     "lines": [
+      "the smallest is 300",
+      "the largest is 399",
+      "because 300 to 399 all have 3 hundreds",
+      "answer: 300 to 399"
+     ],
+     "wrong": 0,
+     "why": "Leo only looked at numbers from 300 upwards. Rounding can go up as well as down: 270 rounds up to 300. And 380 rounds to 400, not 300. The range goes half a step either side.",
+     "fix": [
+      "half of 100 is 50",
+      "smallest: 300 − 50 = 250",
+      "350 rounds up to 400, so the largest is 349"
+     ],
+     "notes": "Ask: what does 280 round to? What does 360 round to? Mark them on the number line."
+    },
+    {
+     "who": "Zara",
+     "task": "A number rounds to 40 to the nearest 10. Find the largest whole number it could be.",
+     "lines": [
+      "half of 10 is 5",
+      "40 + 5 = 45",
+      "answer: 45"
+     ],
+     "wrong": 2,
+     "why": "45 is exactly halfway between 40 and 50, so it rounds up to 50. The upper bound isn't included. The largest whole number that rounds to 40 is 44.",
+     "fix": [
+      "half of 10 is 5",
+      "45 rounds up to 50, so it isn't included",
+      "answer: 44"
+     ],
+     "notes": "Ask Zara to round 45 to the nearest 10."
+    }
+   ],
+   "activity": {
+    "title": "Smallest and largest whole numbers",
+    "mins": 6,
+    "tiers": {
+     "green": [
+      {
+       "q": "A number rounds to 50 to the nearest 10. The halfway points are 45 and 55. Which of these round to 50: 44, 45, 54, 55?",
+       "a": "45 and 54. 44 rounds to 40; 55 rounds up to 60"
+      },
+      {
+       "q": "A number rounds to 300 to the nearest 100. Half of 100 is 50. What is the smallest whole number it could be?",
+       "a": "300 − 50 = 250"
+      },
+      {
+       "q": "A number rounds to 300 to the nearest 100. 350 rounds up to 400. What is the largest whole number it could be?",
+       "a": "349"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "A number rounds to 90 to the nearest 10. Find the smallest and largest whole numbers it could be.",
+       "a": "85 and 94"
+      },
+      {
+       "q": "A number rounds to 1,800 to the nearest 100. Find the smallest and largest whole numbers it could be.",
+       "a": "1,750 and 1,849"
+      },
+      {
+       "q": "A number rounds to 7,000 to the nearest 1000. Find the smallest and largest whole numbers it could be.",
+       "a": "6,500 and 7,499"
+      }
+     ],
+     "red": [
+      {
+       "q": "A number rounds to 500. Find the smallest and largest whole numbers if it was rounded (a) to the nearest 10, and (b) to the nearest 100.",
+       "a": "(a) 495 and 504 (b) 450 and 549"
+      },
+      {
+       "q": "Ben says 'A number that rounds to 200 to the nearest 100 could be anything from 150 to 250.' Which end is wrong? What should it be?",
+       "a": "250 is wrong: it rounds up to 300. The largest is 249"
+      },
+      {
+       "q": "A whole number rounds to 150 to the nearest 10 and to 100 to the nearest 100. Find the smallest and largest it could be.",
+       "a": "To the nearest 10 it is 145 to 154. To round to 100 it must be less than 150. So 145 to 149"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "nl": {
+      "from": 40,
+      "to": 60,
+      "major": 10,
+      "minor": 1.0,
+      "halves": [
+       {
+        "v": 45,
+        "label": "45"
+       },
+       {
+        "v": 55,
+        "label": "55"
+       }
+      ],
+      "marks": [
+       {
+        "v": 50,
+        "label": "",
+        "color": "accent1"
+       }
+      ]
+     }
+    }
+   },
+   "hinge": {
+    "q": "A number rounds to 800 to the nearest 100. What is the largest whole number it could be?",
+    "opts": [
+     "850",
+     "849",
+     "899",
+     "800"
+    ],
+    "ans": "B",
+    "fs": 30,
+    "why": [
+     "850 is halfway, so it rounds up to 900",
+     "✓ 850 rounds up, so the largest is 849",
+     "899 rounds to 900",
+     "It could have been more than 800, as long as it's below 850"
+    ],
+    "notes": "A shows the upper bound isn't secure: round 850 together. D shows the 'rounding only goes down' idea: ask what 820 rounds to."
+   }
+  },
+  {
+   "short": "Measurements and money",
+   "title": "The range for measurements and money",
+   "los": "Objective 2",
+   "sectionAnim": "cont",
+   "concept": {
+    "title": "Up to, but not including",
+    "points": [
+     "A plank is 40 cm long to the nearest 10 cm. Lengths don't have to be whole numbers: it could be 44.9 cm, 44.99 cm or 44.999 cm. All of them round to 40 cm.",
+     "Any length from 35 cm up to (but not including) 45 cm rounds to 40 cm. There is no largest length, so we write 35 ≤ length < 45.",
+     "Money comes in whole pence. £8 to the nearest £1 could be anything from £7.50 to £8.49."
+    ],
+    "key": "Lower bound ≤ value < upper bound. Use ≤ at the bottom (it rounds to the value) and < at the top (it rounds up). For whole numbers or pence, the largest is one unit below the upper bound.",
+    "graph": {
+     "nl": {
+      "from": 30,
+      "to": 50,
+      "major": 10,
+      "minor": 1.0,
+      "halves": [
+       {
+        "v": 35.0,
+        "label": "35"
+       },
+       {
+        "v": 45.0,
+        "label": "45"
+       }
+      ],
+      "marks": [
+       {
+        "v": 40,
+        "label": "",
+        "color": "accent1"
+       }
+      ],
+      "bracket": {
+       "from": 35.0,
+       "to": 45.0,
+       "hiOpen": true,
+       "label": "35 ≤ length < 45"
+      }
+     }
+    },
+    "notes": "Ask: what's the largest length that rounds to 40 cm? Let students keep adding 9s (44.9, 44.99, 44.999…) until they see there's no last one."
+   },
+   "pairs": [
+    {
+     "change": "a different measurement and unit.",
+     "method": {
+      "title": "Write the range for a measurement",
+      "steps": [
+       [
+        "Halve the step.",
+        "Half of 10 cm is 5 cm"
+       ],
+       [
+        "Lower bound: half a step down.",
+        "40 − 5 = 35 cm"
+       ],
+       [
+        "Upper bound: half a step up.",
+        "40 + 5 = 45 cm"
+       ],
+       [
+        "Write it with ≤ at the bottom and < at the top.",
+        "35 ≤ length < 45"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A plank is 40 cm long, to the nearest 10 cm. Write the range of possible lengths.",
+      "steps": [
+       "Half of 10 cm is 5 cm",
+       "Lower bound 35 cm, upper bound 45 cm",
+       "35 ≤ length < 45"
+      ],
+      "graph": {
+       "nl": {
+        "from": 30,
+        "to": 50,
+        "major": 10,
+        "minor": 1.0,
+        "halves": [
+         {
+          "v": 35.0,
+          "label": ""
+         },
+         {
+          "v": 45.0,
+          "label": ""
+         }
+        ],
+        "marks": [
+         {
+          "v": 40,
+          "label": "",
+          "color": "accent1"
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "A bag of flour weighs 2 kg, to the nearest kg. Write the range of possible masses.",
+      "steps": [
+       "Half of 1 kg is 0.5 kg",
+       "Lower bound 1.5 kg, upper bound 2.5 kg",
+       "1.5 ≤ mass < 2.5"
+      ],
+      "graph": {
+       "nl": {
+        "from": 1,
+        "to": 3,
+        "major": 1,
+        "minor": 0.1,
+        "halves": [
+         {
+          "v": 1.5,
+          "label": ""
+         },
+         {
+          "v": 2.5,
+          "label": ""
+         }
+        ],
+        "marks": [
+         {
+          "v": 2,
+          "label": "",
+          "color": "accent1"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "money: it comes in whole pence, so there is a largest amount.",
+     "method": {
+      "title": "The range for money",
+      "steps": [
+       [
+        "Halve the step.",
+        "Half of £1 is 50p"
+       ],
+       [
+        "Smallest: half a step down.",
+        "£8 − 50p = £7.50"
+       ],
+       [
+        "Half a step up rounds up.",
+        "£8.50 rounds to £9"
+       ],
+       [
+        "Largest: 1p less.",
+        "£8.49"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A meal costs £8, to the nearest £1. Find the smallest and largest it could cost.",
+      "steps": [
+       "Half of £1 is 50p",
+       "Smallest: £7.50",
+       "£8.50 rounds up to £9, so the largest is £8.49"
+      ],
+      "graph": {
+       "nl": {
+        "from": 7,
+        "to": 9,
+        "major": 1,
+        "minor": 0.1,
+        "halves": [
+         {
+          "v": 7.5,
+          "label": ""
+         },
+         {
+          "v": 8.5,
+          "label": ""
+         }
+        ],
+        "marks": [
+         {
+          "v": 8,
+          "label": "",
+          "color": "accent1"
+         }
+        ],
+        "money": true,
+        "dp": 0
+       }
+      }
+     },
+     "wedo": {
+      "q": "A coat costs £40, to the nearest £10. Find the smallest and largest it could cost.",
+      "steps": [
+       "Half of £10 is £5",
+       "Smallest: £35.00",
+       "£45 rounds up to £50, so the largest is £44.99"
+      ],
+      "graph": {
+       "nl": {
+        "from": 30,
+        "to": 50,
+        "major": 10,
+        "minor": 1.0,
+        "halves": [
+         {
+          "v": 35.0,
+          "label": ""
+         },
+         {
+          "v": 45.0,
+          "label": ""
+         }
+        ],
+        "marks": [
+         {
+          "v": 40,
+          "label": "",
+          "color": "accent1"
+         }
+        ],
+        "money": true,
+        "dp": 0
+       }
+      }
+     }
+    },
+    {
+     "change": "checking whether values fit the range.",
+     "method": {
+      "title": "Does a value fit the range?",
+      "steps": [
+       [
+        "Write the range.",
+        "155 ≤ height < 165"
+       ],
+       [
+        "Is it at least the lower bound?",
+        "154.9 is less than 155: no"
+       ],
+       [
+        "Is it less than the upper bound?",
+        "165 is not less than 165: no"
+       ],
+       [
+        "Both yes: it fits.",
+        "164.99: yes"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A height is 160 cm, to the nearest 10 cm. Could it be 154.9 cm? 165 cm? 164.99 cm?",
+      "steps": [
+       "155 ≤ height < 165",
+       "154.9: no (below 155). 165: no (it rounds to 170)",
+       "164.99: yes"
+      ],
+      "graph": {
+       "nl": {
+        "from": 150,
+        "to": 170,
+        "major": 10,
+        "minor": 1.0,
+        "halves": [
+         {
+          "v": 155.0,
+          "label": ""
+         },
+         {
+          "v": 165.0,
+          "label": ""
+         }
+        ],
+        "marks": [
+         {
+          "v": 160,
+          "label": "",
+          "color": "accent1"
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "A parcel weighs 3 kg, to the nearest kg. Could it be 2.5 kg? 3.49 kg? 3.5 kg?",
+      "steps": [
+       "2.5 ≤ mass < 3.5",
+       "2.5: yes (the lower bound is included). 3.49: yes",
+       "3.5: no (it rounds up to 4 kg)"
+      ],
+      "graph": {
+       "nl": {
+        "from": 2,
+        "to": 4,
+        "major": 1,
+        "minor": 0.1,
+        "halves": [
+         {
+          "v": 2.5,
+          "label": ""
+         },
+         {
+          "v": 3.5,
+          "label": ""
+         }
+        ],
+        "marks": [
+         {
+          "v": 3,
+          "label": "",
+          "color": "accent1"
+         }
+        ]
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "A length is 40 cm to the nearest 10 cm. The {lower} bound is 35 cm and the {upper} bound is 45 cm. A length of exactly 45 cm rounds {up} to 50 cm, so the length is {less} than 45 cm. Money comes in whole {pence}, so £8 to the nearest £1 is at most £8.49.",
+    "extra": [
+     "more",
+     "down",
+     "middle"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "A rope is 70 metres long, to the nearest 10 metres. Which shows its possible lengths?",
+     "opts": [
+      "65 ≤ length < 75",
+      "65 < length ≤ 75",
+      "60 ≤ length < 80",
+      "65 ≤ length ≤ 74"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 65 rounds up to 70 so it's included; 75 rounds up to 80 so it isn't",
+      "The wrong way round: 65 is included and 75 isn't",
+      "That's a whole step either side, not half a step",
+      "74.5 m is a length too, and it rounds to 70 m: the top is 'less than 75'"
+     ],
+     "notes": "D is the most common error: treating a length like a whole number."
+    },
+    {
+     "q": "A bike costs £300, to the nearest £100. What is the most it could cost?",
+     "opts": [
+      "£349.99",
+      "£350",
+      "£349",
+      "£399.99"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ £350 rounds up to £400, so the most is 1p less",
+      "£350 is halfway, so it rounds up to £400",
+      "£349.50 is more than £349 and still rounds to £300",
+      "That rounds to £400"
+     ],
+     "notes": "C means the student treated pounds like whole numbers. Ask: is £349.50 possible?"
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Maya",
+     "task": "A pencil is 15 cm long, to the nearest cm. Write the range of possible lengths.",
+     "lines": [
+      "half of 1 cm is 0.5 cm",
+      "lower bound 14.5 cm, upper bound 15.5 cm",
+      "the largest length is 15.4 cm",
+      "so 14.5 ≤ length ≤ 15.4"
+     ],
+     "wrong": 2,
+     "why": "Lengths aren't only whole numbers or tenths: 15.45 cm and 15.499 cm also round to 15 cm. There is no largest length, so we write less than 15.5.",
+     "fix": [
+      "lower bound 14.5 cm, upper bound 15.5 cm",
+      "15.5 rounds up to 16, but anything less rounds to 15",
+      "14.5 ≤ length < 15.5"
+     ],
+     "notes": "Ask: what does 15.45 round to? 15.499? Is there a biggest one?"
+    },
+    {
+     "who": "Omar",
+     "task": "A phone costs £200, to the nearest £10. Find the smallest and largest it could cost.",
+     "lines": [
+      "half of £10 is £5",
+      "smallest: £200 − £5 = £195",
+      "largest: £200 + £5 = £205",
+      "answer: £195 to £205"
+     ],
+     "wrong": 2,
+     "why": "£205 is halfway between £200 and £210, so it rounds up to £210. Money is in whole pence, so the largest is 1p less: £204.99.",
+     "fix": [
+      "half of £10 is £5",
+      "smallest: £195.00",
+      "£205 rounds up, so the largest is £204.99"
+     ],
+     "notes": "Round £205 to the nearest £10 together."
+    }
+   ],
+   "activity": {
+    "title": "The range for measurements and money",
+    "mins": 6,
+    "tiers": {
+     "green": [
+      {
+       "q": "A length is 60 cm, to the nearest 10 cm. The lower bound is 55 cm. What is the upper bound?",
+       "a": "60 + 5 = 65 cm"
+      },
+      {
+       "q": "A length is 60 cm, to the nearest 10 cm. Does 64.9 cm round to 60 cm? Does 65 cm?",
+       "a": "64.9 cm: yes. 65 cm: no, it rounds up to 70 cm"
+      },
+      {
+       "q": "A price is £5, to the nearest £1. The smallest it could be is £4.50. What is the largest?",
+       "a": "£5.50 rounds up to £6, so £5.49"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "A mass is 30 kg, to the nearest 10 kg. Find the lower and upper bounds.",
+       "a": "25 kg and 35 kg"
+      },
+      {
+       "q": "A pen costs £2, to the nearest £1. Find the smallest and largest prices.",
+       "a": "£1.50 and £2.49"
+      },
+      {
+       "q": "A field is 400 metres long, to the nearest 100 metres. Complete: ___ ≤ length < ___",
+       "a": "350 ≤ length < 450"
+      }
+     ],
+     "red": [
+      {
+       "q": "A ruler is 30 cm long, to the nearest cm. Complete: ___ ≤ length < ___",
+       "a": "29.5 ≤ length < 30.5"
+      },
+      {
+       "q": "A TV costs £500, to the nearest £100. Kim says the most it could cost is £550. What is the most it could really cost?",
+       "a": "£550 rounds up to £600, so the most is £549.99"
+      },
+      {
+       "q": "Two parcels each weigh 4 kg, to the nearest kg. What is the smallest their total could be? Could the total be 9 kg?",
+       "a": "Smallest: 3.5 + 3.5 = 7 kg. Each is less than 4.5 kg, so the total is less than 9 kg: no"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "nl": {
+      "from": 50,
+      "to": 70,
+      "major": 10,
+      "minor": 1.0,
+      "halves": [
+       {
+        "v": 55.0,
+        "label": "55"
+       },
+       {
+        "v": 65.0,
+        "label": "65"
+       }
+      ],
+      "marks": [
+       {
+        "v": 60,
+        "label": "",
+        "color": "accent1"
+       }
+      ]
+     }
+    }
+   },
+   "problem": {
+    "title": "Will it fit through the door?",
+    "context": "A doorway is 80 cm wide, measured to the nearest 10 cm. A wardrobe is 78 cm wide, measured to the nearest cm. Jo says 'The wardrobe is 2 cm narrower, so it will definitely fit.'",
+    "question": "(a) What is the narrowest the doorway could be? (b) What is the upper bound for the wardrobe's width? Then: is Jo right? What should Jo do?",
+    "think": [
+     "Find the range for each measurement: half a step either side.",
+     "To be sure it fits, the widest the wardrobe could be must be less than the narrowest the doorway could be.",
+     "Would measuring the doorway more accurately help?"
+    ],
+    "graph": {
+     "nl": {
+      "from": 70,
+      "to": 90,
+      "major": 10,
+      "minor": 1,
+      "bracket": {
+       "from": 75,
+       "to": 85,
+       "hiOpen": true,
+       "label": "doorway: 75 ≤ width < 85",
+       "lift": 2.7
+      },
+      "hl": {
+       "from": 77.5,
+       "to": 78.5,
+       "color": "accent1"
+      },
+      "marks": [
+       {
+        "v": 78,
+        "label": "wardrobe",
+        "color": "accent1",
+        "anchor": "start"
+       }
+      ]
+     }
+    },
+    "answer": [
+     "(a) 75 cm: 80 cm to the nearest 10 cm means 75 ≤ doorway < 85.",
+     "(b) 78.5 cm: 78 cm to the nearest cm means 77.5 ≤ wardrobe < 78.5.",
+     "No. The doorway could be as narrow as 75 cm, and the wardrobe could be almost 78.5 cm wide.",
+     "Jo should measure the doorway more accurately, for example to the nearest cm."
+    ]
+   },
+   "hinge": {
+    "q": "A length is 50 cm, to the nearest 10 cm. Which shows the possible lengths?",
+    "opts": [
+     "45 ≤ L < 55",
+     "45 < L ≤ 55",
+     "45 ≤ L ≤ 54",
+     "40 ≤ L < 60"
+    ],
+    "ans": "A",
+    "fs": 30,
+    "why": [
+     "✓ 45 rounds up to 50; 55 rounds up to 60",
+     "45 is included and 55 isn't: the signs are the wrong way round",
+     "54.5 cm rounds to 50 cm too: the top must be 'less than 55'",
+     "That's a whole step either side, not half a step"
+    ],
+    "notes": "C means lengths are being treated as whole numbers. B means the student isn't sure which end rounds up."
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO1",
+    "A number rounds to 70 to the nearest 10. Find the smallest and largest whole numbers it could be.",
+    "65 and 74"
+   ],
+   [
+    "LO1",
+    "A number rounds to 400 to the nearest 100. Find the smallest and largest whole numbers it could be.",
+    "350 and 449"
+   ],
+   [
+    "LO1",
+    "Use number line 1. Which of these round to 2,000 to the nearest 1000: 1,450, 1,500, 2,499, 2,500?",
+    "1,500 and 2,499"
+   ],
+   [
+    "LO2",
+    "A length is 20 cm, to the nearest 10 cm. Find the lower and upper bounds.",
+    "15 cm and 25 cm"
+   ],
+   [
+    "LO2",
+    "A drink costs £3, to the nearest £1. Find the smallest and largest prices.",
+    "£2.50 and £3.49"
+   ]
+  ],
+  "silver": [
+   [
+    "LO1",
+    "A number rounds to 3,000. Find the smallest and largest whole numbers if it was rounded to the nearest 10. Then do the same for the nearest 100, and for the nearest 1000.",
+    "Nearest 10: 2,995 and 3,004. Nearest 100: 2,950 and 3,049. Nearest 1000: 2,500 and 3,499"
+   ],
+   [
+    "LO2",
+    "A sunflower is 180 cm tall, to the nearest 10 cm. Write the range of possible heights using ≤ and <.",
+    "175 ≤ height < 185"
+   ],
+   [
+    "LO2",
+    "A laptop costs £600, to the nearest £100. Find the smallest and largest prices.",
+    "£550.00 and £649.99"
+   ],
+   [
+    "LO2",
+    "A bag weighs 5 kg, to the nearest kg. Which of these could be its mass: 4.5 kg, 5.49 kg, 5.5 kg, 4.49 kg?",
+    "4.5 kg and 5.49 kg"
+   ],
+   [
+    "LO1",
+    "A school has 900 students, to the nearest 100. How many fewer than 900 could there be? How many more?",
+    "Up to 50 fewer (850). Up to 49 more (949)"
+   ]
+  ],
+  "gold": [
+   [
+    "LO1",
+    "A whole number rounds to 250 to the nearest 10 and to 300 to the nearest 100. Find every number it could be.",
+    "To the nearest 10: 245 to 254. To round to 300 it must be at least 250. So 250, 251, 252, 253 and 254"
+   ],
+   [
+    "LO2",
+    "A square has sides of 6 cm, to the nearest cm. Find the bounds for its perimeter.",
+    "Each side: 5.5 ≤ s < 6.5. Perimeter: 22 ≤ P < 26"
+   ],
+   [
+    "LO2",
+    "A value has the range 4.5 ≤ x < 5.5. What was it rounded to, and to what degree of accuracy? Write the range for 50 to the nearest 10. How many times wider is it?",
+    "5, to the nearest 1. 45 ≤ x < 55: ten times wider"
+   ],
+   [
+    "LO1",
+    "Match A had 34,000 fans to the nearest 1000. Match B had 34,000 fans to the nearest 100. What is the biggest possible difference between the two crowds?",
+    "A: 33,500 to 34,499. B: 33,950 to 34,049. Biggest difference: 34,499 − 33,950 = 549"
+   ],
+   [
+    "LO2",
+    "Two lengths are 10 cm and 20 cm, each to the nearest cm. Find the bounds for their total.",
+    "9.5 + 19.5 = 29 and 10.5 + 20.5 = 31: 29 ≤ total < 31"
+   ]
+  ]
+ },
+ "exitA": [
+  {
+   "q": "A number rounds to 600 to the nearest 10. Find the smallest and largest whole numbers it could be.",
+   "a": "595 and 604"
+  },
+  {
+   "q": "A length is 70 cm, to the nearest 10 cm. Complete: ___ ≤ length < ___",
+   "a": "65 ≤ length < 75"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "A number rounds to 4,000 to the nearest 100. Find the smallest and largest whole numbers it could be.",
+   "a": "3,950 and 4,049"
+  },
+  {
+   "q": "A mass is 20 kg, to the nearest 10 kg. Complete: ___ ≤ mass < ___",
+   "a": "15 ≤ mass < 25"
+  }
+ ],
+ "plenary": {
+  "q": "A number is 5, to the nearest 1. Tom says the largest it could be is 5.4. Is he right?",
+  "follow": "Next lesson: rounding to decimal places, where Tom's answer comes back.",
+  "graph": {
+   "nl": {
+    "from": 4,
+    "to": 6,
+    "major": 1,
+    "minor": 0.1,
+    "halves": [
+     {
+      "v": 4.5,
+      "label": "4.5"
+     },
+     {
+      "v": 5.5,
+      "label": "5.5"
+     }
+    ],
+    "marks": [
+     {
+      "v": 5,
+      "label": "",
+      "color": "accent1"
+     }
+    ],
+    "bracket": {
+     "from": 4.5,
+     "to": 5.5,
+     "hiOpen": true,
+     "label": "4.5 ≤ x < 5.5"
+    }
+   }
+  },
+  "notes": "Not if it can be any number: 5.45, 5.49 and 5.499 all round to 5. If it was a whole number, 5 is the only one. If it had one decimal place, Tom is right: 5.4."
+ }
+}

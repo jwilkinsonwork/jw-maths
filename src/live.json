@@ -1,0 +1,13 @@
+{
+ "url": "https://script.google.com/macros/s/AKfycbxW8AnIA09oX_ah8CICjAockfJD67rDUxPj0BhLV6TXI-c6hOMXl1qXwzTSty5GjXc/exec",
+ "firebase": {
+  "apiKey": "AIzaSyC_ZU7vmnjHbyqkqf_X-wmdo_pMQfVEaxE",
+  "authDomain": "jw-maths-live.firebaseapp.com",
+  "databaseURL": "https://jw-maths-live-default-rtdb.europe-west1.firebasedatabase.app",
+  "projectId": "jw-maths-live",
+  "storageBucket": "jw-maths-live.firebasestorage.app",
+  "messagingSenderId": "751140263600",
+  "appId": "1:751140263600:web:9f7086cb8880074a0ccd75"
+ },
+ "pages": "https://jw-maths-live.web.app/pages/"
+}
