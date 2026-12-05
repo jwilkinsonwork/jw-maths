@@ -392,6 +392,15 @@ o("U9-L6", "m", "1-yellow-0", "drop", why=CHO); o("U9-L6", "m", "1-yellow-1", "d
 o("U9-L6", "h", "0-red-0", "one", 2, why="see that the total doesn't change, then share"); o("U9-L6", "h", "0-red-1", "one", 2, why="two totals, then the mean of what's left"); o("U9-L6", "h", "0-red-2", "drop", why="the same skill as 0-red-1")
 o("U9-L6", "h", "1-red-0", "one", 2, why="reason about the smallest other values"); o("U9-L6", "h", "1-red-1", "drop", why="the same skill as 1-yellow-2"); o("U9-L6", "h", "1-red-2", "one", 2, why="a total from a decimal mean, then a missing value")
 
+# U9-L7 A changing mean
+o("U9-L7", "*", "x-", "drop", why=DUP)
+o("U9-L7", "e", "0-green-0", "one", 1); o("U9-L7", "e", "0-green-1", "drop", why="the same skill as 0-green-0"); o("U9-L7", "e", "0-green-2", "drop", why="the same skill as 0-green-0")
+o("U9-L7", "e", "1-green-0", "one", 1); o("U9-L7", "e", "1-green-1", "drop", why="the same skill as 1-green-0"); o("U9-L7", "e", "1-green-2", "drop", why="the same skill as 1-green-0")
+o("U9-L7", "m", "0-yellow-0", "one", 1); o("U9-L7", "m", "0-yellow-1", "drop", why="the same skill as 0-green-0"); o("U9-L7", "m", "0-yellow-2", "one", 1)
+o("U9-L7", "m", "1-yellow-0", "drop", why="the same skill as 1-green-0"); o("U9-L7", "m", "1-yellow-1", "drop", why="the same skill as 1-green-0"); o("U9-L7", "m", "1-yellow-2", "drop", why=REPL)
+o("U9-L7", "h", "0-red-0", "one", 2, why="several new values change the total and the count"); o("U9-L7", "h", "0-red-1", "drop", why="the same skill as 0-green-0"); o("U9-L7", "h", "0-red-2", "one", 2, why="a replacement: same count, new total")
+o("U9-L7", "h", "1-red-0", "one", 2, why="the change in total shared between two values"); o("U9-L7", "h", "1-red-1", "one", 2, why="a group's mean from the combined mean"); o("U9-L7", "h", "1-red-2", "one", 2, why="a changed value from the change in total")
+
 def ruling(lid, lv, s):
     for r in OVR + R:
         if r[0] == lid and r[1] in ("*", lv[0]) and s.startswith(r[2]): return r
@@ -1610,6 +1619,27 @@ def j_U9L6_couldbe():
     return J("j-U9L6-couldbe", 2, q, yes, "Total", 3 * m, f"They must total {m} × 3 = {3 * m}. {a} + {b} + {c} = {a + b + c}, so {who} is {'right' if yes else 'wrong'}.", "Mean × how many gives the total.")
 STEPS2.update({"U9-L6": [(s_U9L6_compare, "medium")]})
 GENS2.update({"U9-L6": [(j_U9L6_couldbe, "medium")]})
+
+# ---- Unit 9 Lesson 7 ----
+def s_U9L7_groups():
+    while True:
+        a, b = rng.randint(2, 9), rng.randint(2, 9); ma, mb = rng.randint(5, 20), rng.randint(5, 20)
+        if a != b and ma != mb and (a * ma + b * mb) % (a + b) == 0: break
+    C = (a * ma + b * mb) // (a + b)
+    q = f"Group A has {a} people with a mean score of {ma}. Group B has {b} people with a mean score of {mb}. What is the mean score of all {a + b} people?"
+    return STP("st-U9L7-groups", 2, q, [("Group A total", a * ma, f"{ma} × {a}"), ("Group B total", b * mb, f"{mb} × {b}")], ("Mean of everyone", C), f"(s[0]+s[1])/{a + b}",
+        "Add the totals, then divide by everyone.", f"{a * ma} + {b * mb} = {a * ma + b * mb}. ÷ {a + b} = {C}.")
+def j_U9L7_avg():
+    who = rng.choice(NAMES); yes = rng.random() < 0.45
+    while True:
+        a = rng.randint(2, 9); b = a if yes else rng.randint(2, 9); ma, mb = rng.randint(5, 20), rng.randint(5, 20)
+        if ma != mb and (ma + mb) % 2 == 0 and (yes or (a != b and (a * ma + b * mb) % (a + b) == 0)): break
+    T = a * ma + b * mb
+    q = f"Group A has {a} people with a mean of {ma}. Group B has {b} people with a mean of {mb}. {who} says the mean of everyone is ({ma} + {mb}) ÷ 2 = {(ma + mb) // 2}. Is {who} right? What is the total of everyone's scores?"
+    if T in nums_in(q): return None
+    return J("j-U9L7-avg", 2, q, yes, "Total", T, f"The total is {a * ma} + {b * mb} = {T}, and {T} ÷ {a + b} = {T / (a + b):g}. {who} is {'right: the groups are the same size' if yes else 'wrong: the groups are different sizes'}.", "Find each group's total.")
+STEPS2.update({"U9-L7": [(s_U9L7_groups, "medium")]})
+GENS2.update({"U9-L7": [(j_U9L7_avg, "medium")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():
