@@ -437,6 +437,15 @@ o("U9-L11", "m", "1-yellow-0", "drop", why="the same skill as the stepped median
 o("U9-L11", "h", "0-red-0", "drop", why="the same skill as Lesson 8"); o("U9-L11", "h", "0-red-1", "one", 2, why="a frequency that makes a unique mode"); o("U9-L11", "h", "0-red-2", "one", 2, why="test values of k against the median")
 o("U9-L11", "h", "1-red-0", "one", 2, why="satisfy the mode and the median together"); o("U9-L11", "h", "1-red-1", "one", 2, why="a new middle position after adding data"); o("U9-L11", "h", "1-red-2", "drop", why="the same skill as Lesson 8")
 
+# U9-L12 The 'average' Year 8 student
+o("U9-L12", "*", "x-", "drop", why=DUP)
+o("U9-L12", "e", "0-green-0", "drop", why=CHO); o("U9-L12", "e", "0-green-1", "drop", why=CHO); o("U9-L12", "e", "0-green-2", "drop", why=CHO)
+o("U9-L12", "e", "1-green-0", "drop", why="the same skill as Lesson 4"); o("U9-L12", "e", "1-green-1", "drop", why=CHO); o("U9-L12", "e", "1-green-2", "drop", why="the same skill as Lesson 4")
+o("U9-L12", "m", "0-yellow-0", "drop", why="too simple for medium"); o("U9-L12", "m", "0-yellow-1", "drop", why=REPL); o("U9-L12", "m", "0-yellow-2", "drop", why="the same skill as Lesson 9")
+o("U9-L12", "m", "1-yellow-0", "drop", why="the same skill as Lesson 8"); o("U9-L12", "m", "1-yellow-1", "drop", why="the same skill as Lesson 9"); o("U9-L12", "m", "1-yellow-2", "one", 1)
+o("U9-L12", "h", "0-red-0", "drop", why="the same skill as Lesson 7"); o("U9-L12", "h", "0-red-1", "one", 2, why="make the mode, median and mean agree"); o("U9-L12", "h", "0-red-2", "drop", why="the same skill as Lesson 7")
+o("U9-L12", "h", "1-red-0", "drop", why="the same skill as Lesson 11"); o("U9-L12", "h", "1-red-1", "drop", why="the same skill as Lesson 4"); o("U9-L12", "h", "1-red-2", "drop", why="the same skill as Lesson 7")
+
 def ruling(lid, lv, s):
     for r in OVR + R:
         if r[0] == lid and r[1] in ("*", lv[0]) and s.startswith(r[2]): return r
@@ -1763,6 +1772,28 @@ def j_U9L11_mode():
     return J("j-U9L11-mode", 1, q, yes, "People", n, f"There are {n} people. The tallest bar is {max(F)} people with {mode} pets, so the mode is {mode}. {who} is {'right' if yes else 'wrong: ' + str(max(F)) + ' is the frequency'}.", "The mode is a value, not a bar height.")
 STEPS2.update({"U9-L11": [(s_U9L11_median, "medium")]})
 GENS2.update({"U9-L11": [(j_U9L11_mode, "medium")]})
+
+# ---- Unit 9 Lesson 12 ----
+def s_U9L12_compare():
+    while True:
+        a = [rng.randint(6, 9) for _ in range(6)] + [rng.randint(1, 3)]
+        srt = sorted(a); md = srt[3]
+        if sum(a) % 7 == 0 and md > sum(a) // 7: break
+    m = sum(a) // 7
+    q = f"Hours of sleep for 7 students: {', '.join(map(str, a))}. How much bigger is the median than the mean?"
+    return STP("st-U9L12-compare", 1, q, [("Mean", m, f"{sum(a)} ÷ 7"), ("Median", md, "the middle value in order")], ("How much bigger", md - m), "s[1]-s[0]",
+        "Find both averages, then subtract. The small outlier pulls the mean down.", f"Mean {sum(a)} ÷ 7 = {m}. In order: {', '.join(map(str, srt))}, median {md}. {md} − {m} = {md - m}.")
+def j_U9L12_consistent():
+    who = rng.choice(NAMES); yes = rng.random() < 0.45
+    ma, mb = rng.randint(50, 70), rng.randint(50, 70); ra, rb = rng.randint(5, 30), rng.randint(5, 30)
+    if ma == mb or ra == rb: return None
+    if yes != (ra < rb): ra, rb = rb, ra
+    d = abs(ma - mb)
+    q = f"Group A: mean {ma}, range {ra}. Group B: mean {mb}, range {rb}. {who} says Group A's scores are more consistent. Is {who} right? By how much is one group's mean bigger than the other's?"
+    if d in nums_in(q): return None
+    return J("j-U9L12-consistent", 1, q, yes, "Difference in means", d, f"Group A's range is {ra} and Group B's is {rb}: the smaller range is more consistent, so {who} is {'right' if yes else 'wrong'}. The means differ by {d}.", "Consistency: compare the ranges.")
+STEPS2.update({"U9-L12": [(s_U9L12_compare, "medium")]})
+GENS2.update({"U9-L12": [(j_U9L12_consistent, "medium")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():
