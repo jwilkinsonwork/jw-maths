@@ -5,7 +5,7 @@ LESSONS = sys.argv[1:] or ["u5-l1", "u5-l2", "u5-l3", "u5-l4", "u5-l5"]
 JS = r"""() => {
   const plain = (t) => (typeof texPlain === "function" ? texPlain(t) : String(t || "")).replace(/\s+/g, " ").trim();
   const num1 = (parts) => (parts && parts.length === 1 && parts[0].t === "num" ? parts[0].v : null);
-  const out = [], seen = new Set(), add = (o) => { if (!o.q || seen.has(o.q) || /\b(the|this) (graphs?|grids?|diagrams?)\b/i.test(o.q)) return;  // a book question has no picture, so it must stand on its own
+  const out = [], seen = new Set(), add = (o) => { if (!o.q || seen.has(o.q) || /\b(the|this) (graphs?|grids?|diagrams?|tables?)\b/i.test(o.q)) return;  // a book question has no picture, so it must stand on its own
     seen.add(o.q); out.push(o); };
   L.exitA.forEach((x, i) => add({ q: plain(x.q), a: plain(x.a), n: num1(CHECKS.exitA[i]), lo: i + 1, src: "exit" }));
   L.exitB.forEach((x, i) => add({ q: plain(x.q), a: plain(x.a), n: num1(CHECKS.exitB[i]), lo: i + 1, src: "exit" }));

@@ -503,6 +503,14 @@ o("U10-L7", "m", "0-yellow-0", "drop", why="the same skill as 0-green-2"); o("U1
 o("U10-L7", "m", "1-yellow-0", "drop", why=CHO); o("U10-L7", "m", "1-yellow-1", "drop", why=CHO); o("U10-L7", "m", "1-yellow-2", "one", 1)
 o("U10-L7", "h", "0-red-0", "one", 2, why="the change over several steps of x"); o("U10-L7", "h", "0-red-1", "one", 2, why="compare a value with the line's prediction"); o("U10-L7", "h", "0-red-2", "drop", why=CHO)
 o("U10-L7", "h", "1-red-0", "drop", why="the same skill as 0-red-0"); o("U10-L7", "h", "1-red-1", "drop", why="the same skill as 0-green-2"); o("U10-L7", "h", "1-red-2", "drop", why=CHO)
+# U10-L8 Tabulating bivariate data
+o("U10-L8", "*", "x-", "drop", why=DUP)
+o("U10-L8", "e", "0-green-0", "one", 1); o("U10-L8", "e", "0-green-1", "drop", why="the same skill as 0-green-0: read the table"); o("U10-L8", "e", "0-green-2", "drop", why="the same skill as 0-green-0: read the table")
+o("U10-L8", "e", "1-green-0", "one", 1); o("U10-L8", "e", "1-green-1", "drop", why="the same skill as 0-green-0: read the table"); o("U10-L8", "e", "1-green-2", "drop", why="the same skill as 0-green-0: read the table")
+o("U10-L8", "m", "0-yellow-0", "one", 1); o("U10-L8", "m", "0-yellow-1", "drop", why="two reads and a subtraction"); o("U10-L8", "m", "0-yellow-2", "drop", why="the same skill as 0-yellow-0: total minus a part")
+o("U10-L8", "m", "1-yellow-0", "one", 1); o("U10-L8", "m", "1-yellow-1", "one", 1); o("U10-L8", "m", "1-yellow-2", "drop", why="the same skill as 1-yellow-1")
+o("U10-L8", "h", "0-red-0", "one", 2, why="a missing total from the other totals"); o("U10-L8", "h", "0-red-1", "drop", why="the same skill as 1-yellow-1"); o("U10-L8", "h", "0-red-2", "drop", why="replaced by the Is it right? question")
+o("U10-L8", "h", "1-red-0", "drop", why=CHO); o("U10-L8", "h", "1-red-1", "one", 2, why="a fraction of each group, then add"); o("U10-L8", "h", "1-red-2", "drop", why="the same skill as 0-red-0")
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -1981,6 +1989,23 @@ def s_U10L6_missing():
     return STP("st-U10L6-missing", 2, q, [("Sum of the middle two values", int(2 * m2), "median × 2")], ("Missing value", miss), f"s[0]-{xs[2]}",
         "The median is halfway between the 3rd and 4th values, so the 3rd + 4th = median × 2.", f"{f(m2)} × 2 = {int(2 * m2)}. {int(2 * m2)} − {xs[2]} = {miss}.", ao="R")
 STEPS2.update({"U10-L6": [(s_U10L6_missing, "medium")]})
+
+# ---- Unit 10 Lesson 8 ----
+def j_U10L8_compare():
+    who = rng.choice(NAMES)
+    while True:
+        t7, t8 = rng.sample([20, 25, 40, 50, 60, 80], 2); p7, p8 = rng.choice([20, 30, 40, 50, 60, 70]), rng.choice([20, 30, 40, 50, 60, 70])
+        w7, w8 = p7 * t7 / 100, p8 * t8 / 100
+        if w7 % 1 or w8 % 1 or w7 == w8 or p7 == p8: continue
+        w7, w8 = int(w7), int(w8); big = 7 if w7 > w8 else 8
+        yes = (p7 > p8) == (big == 7)
+        q = (f"In a two-way table, {w7} of the {t7} Year 7 students walk to school, and {w8} of the {t8} Year 8 students walk. "
+             f"{who} says Year {big} students are more likely to walk" + ("" if yes else f", because {max(w7, w8)} is more than {min(w7, w8)}") + f". Is {who} right? What percentage of Year {big} students walk?")
+        v = p7 if big == 7 else p8
+        if v in nums_in(q): continue
+        a = f"Year 7: {w7} ÷ {t7} = {p7}%. Year 8: {w8} ÷ {t8} = {p8}%. " + (f"Year {big} is more likely, so {who} is right." if yes else f"Year {15 - big} is more likely, so {who} is wrong: the groups are different sizes.")
+        return J("j-U10L8-compare", 2, q, yes, "Percentage", v, a, "The groups are different sizes: compare percentages.")
+GENS2.update({"U10-L8": [(j_U10L8_compare, "hard")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():
