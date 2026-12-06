@@ -560,6 +560,14 @@ o("U11-L6", "m", "0-yellow-0", "drop", why=L4S); o("U11-L6", "m", "0-yellow-1", 
 o("U11-L6", "m", "1-yellow-0", "one", 1); o("U11-L6", "m", "1-yellow-1", "drop", why="the answer is always 360"); o("U11-L6", "m", "1-yellow-2", "drop", why=REPL)
 o("U11-L6", "h", "0-red-0", "drop", why=CHO); o("U11-L6", "h", "0-red-1", "one", 2, why="angle sum to sides to diagonals"); o("U11-L6", "h", "0-red-2", "one", 2, why="find the angle sum first")
 o("U11-L6", "h", "1-red-0", "one", 2, why="count the corners of a compound shape"); o("U11-L6", "h", "1-red-1", "one", 2, why="spot the straight angles"); o("U11-L6", "h", "1-red-2", "drop", why=CHO)
+# U11-L7 Generalising the sum of interior angles of polygons
+o("U11-L7", "*", "x-", "drop", why=DUP)
+o("U11-L7", "e", "0-green-0", "one", 1); o("U11-L7", "e", "0-green-1", "drop", why="the same skill as the stepped point-inside question"); o("U11-L7", "e", "0-green-2", "drop", why="the answer is always 360 or 180")
+o("U11-L7", "e", "1-green-0", "drop", why="the same skill as 1-green-1"); o("U11-L7", "e", "1-green-1", "one", 1); o("U11-L7", "e", "1-green-2", "one", 1)
+o("U11-L7", "m", "0-yellow-0", "drop", why="the same skill as the stepped point-inside question"); o("U11-L7", "m", "0-yellow-1", "drop", why="the same skill as the point-on-a-side justify question"); o("U11-L7", "m", "0-yellow-2", "drop", why="the same skill as the point-on-a-side justify question")
+o("U11-L7", "m", "1-yellow-0", "drop", why="compound shapes on a grid: Lesson 6"); o("U11-L7", "m", "1-yellow-1", "drop", why="compound shapes on a grid: Lesson 6"); o("U11-L7", "m", "1-yellow-2", "drop", why="the same skill as the stepped star question")
+o("U11-L7", "h", "0-red-0", "drop", why="the same skill as the stepped point-inside question"); o("U11-L7", "h", "0-red-1", "drop", why="the same skill as the point-on-a-side justify question"); o("U11-L7", "h", "0-red-2", "drop", why=CHO)
+o("U11-L7", "h", "1-red-0", "one", 2, why="find the sides from the pattern first"); o("U11-L7", "h", "1-red-1", "drop", why="the same skill as the stepped star question"); o("U11-L7", "h", "1-red-2", "drop", why=CHO)
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -2225,6 +2233,31 @@ def j_U11L6_sides():
     return J("j-U11L6-sides", 2, q, right, "Triangles", n - 2, f"{f(S)} ÷ 180 = {n - 2} triangles, so it has {n} sides: {who} is {'right' if right else 'wrong'}.", "Angle sum ÷ 180 gives the triangles; sides are 2 more.")
 STEPS2.update({"U11-L6": [(s_U11L6_join, "medium")]})
 GENS2.update({"U11-L6": [(j_U11L6_sides, "medium")]})
+
+# ---- Unit 11 Lesson 7 ----
+_PN7 = {5: "pentagon", 6: "hexagon", 7: "heptagon", 8: "octagon", 9: "nonagon", 10: "decagon", 12: "dodecagon"}
+def s_U11L7_inside():
+    n = rng.choice([5, 6, 7, 8, 9, 10, 12]); S = (n - 2) * 180
+    q = f"{'An' if _PN7[n][0] in 'aeiou' else 'A'} {_PN7[n]} is split into triangles by joining a point inside it to every vertex. Use this method to find the angle sum of the {_PN7[n]}."
+    return STP("st-U11L7-inside", 1, q, [("Number of triangles", n, "one per side"), ("Total of the triangles' angles (°)", n * 180, f"{n} × 180")], ("Angle sum (°)", S), "s[1]-360",
+        "Count the triangles, add up all their angles, then take off the 360° round the point.", f"{n} triangles: {n} × 180 = {f(n * 180)}. {f(n * 180)} − 360 = {f(S)}°.")
+def s_U11L7_star():
+    while True:
+        k = rng.choice([4, 5, 6, 8, 9, 10, 12]); t = rng.choice([20, 24, 30, 36, 40, 45, 50, 60])
+        inner = 360 - 360 // k - t
+        if inner > 185 and (k * t) % 1 == 0: break
+    S = (2 * k - 2) * 180
+    q = f"A star has {k} points. Each point has an angle of {t}°, and all the inner corners are equal. Find the size of one inner corner."
+    return STP("st-U11L7-star", 2, q, [("Number of sides", 2 * k, f"{k} points + {k} inner corners"), ("Angle sum (°)", S, f"({2 * k} − 2) × 180")], ("Inner corner (°)", inner), f"(s[1]-{k * t})/{k}",
+        "Count the points and the inner corners. Find the angle sum, take off the points, then share what's left.", f"{2 * k} sides: {f(S)}°. {f(S)} − {k} × {t} = {f(S - k * t)}. {f(S - k * t)} ÷ {k} = {inner}°.")
+def j_U11L7_side():
+    who = rng.choice(NAMES); n = rng.randint(6, 15); right = rng.random() < 0.5
+    claim = (n - 2) * 180 if right else (n - 1) * 180
+    q = f"{who} splits a polygon with {n} sides into triangles from a point on one side. {who} says its angle sum is {f(claim)}°. Is {who} right? How many triangles are made?"
+    if n - 1 in nums_in(q): return None
+    return J("j-U11L7-side", 1, q, right, "Triangles", n - 1, f"{n - 1} triangles: {n - 1} × 180 = {f((n - 1) * 180)}, minus 180° on the straight line = {f((n - 2) * 180)}°. {who} is {'right' if right else 'wrong'}.", "Count the triangles, then take off the 180° on the straight line.")
+STEPS2.update({"U11-L7": [(s_U11L7_inside, "medium"), (s_U11L7_star, "hard")]})
+GENS2.update({"U11-L7": [(j_U11L7_side, "medium")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():

@@ -853,7 +853,7 @@ html.jw-dark .katex img { filter: none; }
 // STIX Two Text (a Times-like maths face, free on Google Fonts), variables are italic,
 // and fractions are built from superscript numerator, fraction slash and subscript denominator.
 const MATHFONT = "STIX Two Text";
-const VARS = new Set("xymchtdvkw");
+const VARS = new Set("xymchtdvkwns");
 const OPS = "=+−×÷<>≤≥≠";
 const FRAC = { "½": "12", "⅓": "13", "⅔": "23", "¼": "14", "¾": "34", "⅕": "15", "⅖": "25", "⅗": "35", "⅘": "45", "⅙": "16", "⅚": "56", "⅛": "18" };
 const SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹", SUB = "₀₁₂₃₄₅₆₇₈₉";
@@ -8269,7 +8269,7 @@ const MIRRORSEND = (() => {
   return { set(x) { if (RT.ok) return; if (x && !on) { on = true; last = ""; tick(); } else if (!x && on) { on = false; clearTimeout(tm); } }, view };
 })();
 // ---------- error reports: anything that goes wrong is sent to the live class script, so the teacher sees what failed, where and on which device ----------
-const BUILD = "2026-12-06 21:39";
+const BUILD = "2026-12-06 23:40";
 const REPORT = (() => {
   const seen = {}; let n = 0;
   function send(msg, detail) {

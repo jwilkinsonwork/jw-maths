@@ -13,8 +13,8 @@ Do Now pointers (Y=prev, W=4 back, M=16 back, Yr = Y7 U12 then U13):
  L7: U11 L6 / U11 L3 / U9 L11 / Y7 U12 L7 Enlargements;  L8: U11 L7 / U11 L4 / U9 L12 / Y7 U12 L8 Enlargements and area
  L9: U11 L8 / U11 L5 / U10 L1 / Y7 U13 L1 Indices;  L10: U11 L9 / U11 L6 / U10 L2 / Y7 U13 L2 Prime building blocks
  L11: U11 L10 / U11 L7 / U10 L3 / Y7 U13 L3 Prime factorisation;  L12: U11 L11 / U11 L8 / U10 L4 / Y7 U13 L4 Prime deductions
-Live Drive ids: manifest 1Zc8JCvQmFu1VK5lMCtWOJyWcd_IIgpW4, home 1ka8aUhuKUJQlhC9jaAyvljFjB2AUm-Rp, u11-test 1zbRvmgfc5nSX_USz90g3780MAF-ng1ET
- u11-l1 1UPB0Zu4bePbMEu_4QnO3N9q2FJhb7Oej, u11-l2 1g-l-voPhvw_T_otuhsIFMe7yzveGk_UT, u11-l3 16ORyVA3gMYUwEtJ_i_wuGVq85jEgkgFm, u11-l4 1PQJpce99gJVSzEvJyxJpL7dITGcstmGL, u11-l5 1vcGrOcF4aKTe7A-KRuCulJVp3W3kNmW2, u11-l6 1xQYk0tgoqjhSxpCPs4ADkHTKrB_dbPRd
+Live Drive ids: manifest 1SdLN9Ce1WhWzIvzkfK9ShtjYd_SFmPqj, home 11LQefGEhCw7AMiewlYwROalMtfJv_zGB, u11-test 1CzlaW2YvCSNcVkIbv7C_SOoJDLCr9Jq2
+ u11-l1 1pC70Js882btCiHxwKmvFK2g7dl_GpFe_, u11-l2 1zi94JuaAHtX-j7nBSHhScn3ItMQ1NQvr, u11-l3 1yY6szPGo3iV32ksDopzVGyWakpAUIfbO, u11-l4 1KGTBS3tZF99KX-uEOY1_Pch9wCLMxJCZ, u11-l5 19k9n6jUK1KMKrJuRHWsB5nTwQhoF5kH4, u11-l6 1aaGRE6gufujHHf4Dsaq5zIy_7Dr7Gg4S, u11-l7 1L7rEiA8k1nem21lRL5quT7WDQ8U4-sbx
 Done: L1–L5. NOTE: any change to u11.common.js re-hashes every u11 page: re-upload all changed u11 files.
 L1 Polygons (published 2026-12-06). Lesson constants suffixed L1 (SEEDL1, POOLL1 shape pool with k poly/curve/open/cross, n, reg, cc; PANELL1; NAMEL1). Explorer: dot-grid polygon builder (close, undo; reports name, crossing, convex/concave, regular, n − 3).
  Test: U11-L1 rules; stepped s_U11L1_join/diag/total (medium), perim/back (hard); j_U11L1_diag (medium); cross x_U11_frame (needs U11-L1). Sim L1-1 totals 25, none broken. Marking tu11s1.py.
@@ -39,3 +39,14 @@ L5 Sum of interior angles (published 2026-12-06). SHL5 shape library (hex, lh = 
 - L.O.2: compound shapes — joined regular polygons (n = a + b − 2, minus straight vertices), polyomino outlines (dashed inner edges).
 - Explorer: join two shapes (data-a / data-b); [data-why] explains straight angles.
 - Test: s_U11L6_join (stepped, medium), j_U11L6_sides (J, medium). Marking test /tmp/bu/tu11s6.py.
+
+## Maths formatter (from U11-L7)
+- build.py uses u11lib/mathfmt_u11.js for u11 only: same as mathfmt_u7.js but n and s are italic variables too. U7–U10 unchanged.
+- KWVIZ keys must match the key word's display word lower-cased (e.g. "sum of interior angles", not "angle sum"). U11-L6 uses "angle sum", so its key word has no animation: fix when revising L6.
+
+## U11-L7 Generalising the sum of interior angles (published)
+- L.O.1: split from a point inside (n triangles − 360) and from a point on a side (n − 1 triangles − 180); algebra 180n − 360 = 180(n − 2).
+- L.O.2: unconventional polygons: stars (2k sides), crowns (2k + 1), staircases (2s + 2), plus/E/H/U shapes; generalise patterns.
+- JS helpers: BASE7(n) (side 0 flat at the bottom), SPLIT7(P, "vertex"|"inside"|"side"), STAR7(k, r), STARR7, CROWN7(k), STAIRS7(s), SHAPES7.
+- Explorer: split three ways (data-n, data-h). Problem: 8-point star with 45° tips → 16, 2520, 270.
+- Test: s_U11L7_inside (medium), s_U11L7_star (hard), j_U11L7_side (medium). Marking test /tmp/bu/tu11s7.py (choices matched by regex).
