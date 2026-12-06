@@ -41,6 +41,21 @@ const HOME = (() => {
   const sets = get({ t: "settings" }).then((j) => { if (j && j.ok) SET = j.settings; }).catch(() => {});
   const oldScript = (e) => e && e.message === "old-script";
 
+  // A filling bar for the sign-in waits. These waits are a reply from the live class script, which can't report its own progress,
+  // so the bar fills on a time estimate learned from this device's last few waits of the same kind, and jumps to the end the moment the page is ready.
+  function waitBar(msg, key) {
+    page(`<section class="wait wbar"><p>${E(msg)}</p><div class="pbar" role="progressbar" aria-label="${E(msg)}" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="pc"></div></section>`);
+    const el = app.querySelector(".wbar"), bar = el.querySelector(".pbar i"), pc = el.querySelector(".pc"), t0 = Date.now(), K = "jw-wait-ms";
+    let hist = {}; try { hist = JSON.parse(localStorage.getItem(K) || "{}"); } catch (e) { /* none */ }
+    const past = hist[key] || [], exp = past.length ? past.reduce((a, b) => a + b, 0) / past.length : 3500;
+    const tick = () => {
+      if (!el.isConnected) { const ms = Date.now() - t0; if (ms > 150) { hist[key] = past.concat([ms]).slice(-5); try { localStorage.setItem(K, JSON.stringify(hist)); } catch (e) { /* none */ } } return; } // the page is ready: remember how long it took
+      const f = 0.95 * (1 - Math.exp((-1.6 * (Date.now() - t0)) / exp)); // about 75% at the usual time, then slower, never stuck at 100% before it's done
+      bar.style.width = (f * 100).toFixed(1) + "%"; el.querySelector(".pbar").setAttribute("aria-valuenow", Math.round(f * 100)); pc.textContent = Math.round(f * 100) + "%";
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
   function page(inner, who) {
     app.innerHTML = `<header class="bar"><span class="brand">JW Maths</span><span class="sp"></span>${who ? reloadBtn() : ""}${darkBtn()}${who ? `<span class="who">${who.parent ? "Parent of " : ""}${E(who.name)} · ${E(who.cls)}</span><button type="button" class="ghost" data-out>Sign out</button>` : ""}</header><main>${inner}</main><footer>© J. Wilkinson 2026 · All rights reserved</footer>`;
     const o = app.querySelector("[data-out]"); if (o) o.onclick = signOut;
@@ -101,7 +116,7 @@ const HOME = (() => {
 
   // ---- signed in: their lessons, book questions, notes and work ----
   async function enter(s) {
-    page(`<section class="wait">Opening your lessons…</section>`);
+    waitBar("Opening your lessons…", "lessons");
     try { const j = await get({ t: "mine", cls: s.cls, name: s.name, code: s.code }); if (!j.ok) { await SIGNIN.out(); return access("Your teacher has given you a new book code. Sign in again with it.", true); } D = j; SET = j.settings || SET; }
     catch (e) { return access(oldScript(e) ? "Your teacher needs to update the live class script." : "Couldn't open your lessons. Check you're online, then sign in.", true); }
     me = s; hsWrite("s", Object.assign({ at: s.at || Date.now() }, s)); home();
@@ -612,5 +627,5 @@ const HOME = (() => {
     } catch (e) { lm.textContent = ""; host.innerHTML = `<div class="lesson-wait"><p><b>The lesson didn't open.</b><br>Lots of people may be opening it at once. Wait a few seconds, then try again.</p><button type="button" class="primary" data-again>Try again</button></div>`;
       host.querySelector("[data-again]").onclick = () => { close(); openLesson(x, view); }; }
   }
-  return { start, access, page, get, post, E, when, day, lnum, first, openLesson, hsWrite, darkBtn, reloadBtn, pagesReady: () => pages.then(() => PAGES), catalogue: () => CAT, pid, inside, diagGroup };
+  return { start, access, page, waitBar, get, post, E, when, day, lnum, first, openLesson, hsWrite, darkBtn, reloadBtn, pagesReady: () => pages.then(() => PAGES), catalogue: () => CAT, pid, inside, diagGroup };
 })();

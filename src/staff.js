@@ -14,8 +14,8 @@ const STAFF = (() => {
 
   async function open(msg, session) {
     if (session && session.key) setKey(session.key, session.user); // signed in on another page of the site today
-    if (!key() || !user()) { if (!msg && !session) { HOME.page(`<section class="wait">Checking whether you're signed in…</section>`); const m = await SIGNIN.read(); if (m && m.staff && m.staff.key) return open("", m.staff); } return askKey(msg); }
-    HOME.page(`<section class="wait">Opening the staff area…</section>`);
+    if (!key() || !user()) { if (!msg && !session) { HOME.waitBar("Checking whether you're signed in…", "check"); const m = await SIGNIN.read(); if (m && m.staff && m.staff.key) return open("", m.staff); } return askKey(msg); }
+    HOME.waitBar("Opening the staff area…", "staff");
     ANALYSIS.prefetch(key(), user()); // the department view loads at the same time
     try { const j = await get({ t: "staff", key: key() }); if (!j.ok) { setKey(""); HOME.hsWrite("staff", null); SIGNIN.staffOut(); return askKey("That username and key don't match. Try again."); } S = j; ROLE = j.role; }
     catch (e) { return HOME.page(`<section class="card msg">${e.message === "old-script" ? "The live class script needs updating first: paste the new Code.gs and deploy a new version." : "Couldn't reach the live class script. Try again in a moment."} <button type="button" class="link" data-back>Back</button></section>`), (app.querySelector("[data-back]").onclick = () => HOME.access()); }
