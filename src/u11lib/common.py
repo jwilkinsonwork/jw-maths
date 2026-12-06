@@ -121,9 +121,10 @@ def poly(pts, **o):
     d = {"pts": [list(p) for p in pts]}
     d.update({k: v for k, v in o.items() if v is not None})
     return {"poly": d}
-def polys(panels, cols=None):
+def polys(panels, cols=None, pa=None):
     o = {"panels": panels}
     if cols: o["cols"] = cols
+    if pa: o["pa"] = pa
     return {"polys": o}
 def pp(pts, **o):
     """One panel for polys()."""

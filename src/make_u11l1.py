@@ -21,8 +21,8 @@ C = lambda: pp([], curve=BLOB)
 
 ACT1 = polys([pp(TRI), {"curve": BLOB}, pp(OPEN, open=True), pp(CHEV), pp(BOW), pp(reg(5)), {"curve": SEMI}, pp(QUAD)], cols=4)
 ACT2 = polys([pp(reg(4)), pp(RHOM), pp(ARROW), pp(reg(6)), pp(RECT), pp(LSH), pp(reg(3)), pp(PENT)], cols=4)
-SET1 = polys([pp(reg(4)), {"curve": BLOB}, pp(PENT), pp(BOW)], cols=2)
-SET2 = polys([pp(reg(6)), pp(OPEN, open=True), pp(TRI), pp(CHEV)], cols=2)
+SET1 = polys([pp(reg(4)), {"curve": BLOB}, pp(PENT), pp(BOW)], cols=2, pa=1.45)
+SET2 = polys([pp(reg(6)), pp(OPEN, open=True), pp(TRI), pp(CHEV)], cols=2, pa=1.45)
 LT = [[0, 0], [2, 0], [2, 1], [1, 1], [1, 3], [0, 3]]
 TET = poly(LT, extra=[{"a": [0, 1], "b": [1, 1], "dash": True}, {"a": [0, 2], "b": [1, 2], "dash": True}, {"a": [1, 0], "b": [1, 1], "dash": True}], aspect=1.1)
 
@@ -58,7 +58,7 @@ Ld = {
                "The sides meet only at the vertices: they don't cross each other.",
                "Polygons are named by their number of sides: triangle 3, quadrilateral 4, pentagon 5, hexagon 6, heptagon 7, octagon 8, nonagon 9, decagon 10."],
     "key": "Closed, straight sides, no crossing: it's a polygon.",
-    "graph": polys([pp(TRI, cap="polygon"), {"curve": BLOB, "cap": "curved"}, pp(OPEN, open=True, cap="not closed"), pp(BOW, cap="sides cross")], cols=2),
+    "graph": polys([pp(TRI, cap="polygon"), {"curve": BLOB, "cap": "curved"}, pp(OPEN, open=True, cap="not closed"), pp(BOW, cap="sides cross")], cols=4),
     "notes": "Only A is a polygon. Ask which rule each of B, C and D breaks."},
    "pairs": [
     {"change": "a different set of shapes.",
@@ -71,8 +71,8 @@ Ld = {
      "wedo": {"q": "What is this polygon called?", "steps": ["8 sides", "octagon", "irregular octagon"], "graph": poly(OCT8, dots=True)}},
     {"change": "different polygons.",
      "method": {"title": "Sides and vertices", "steps": [["Write the sides of each polygon.", "pentagon 5, hexagon 6"], ["A polygon has as many vertices as sides.", "5 and 6 vertices"], ["Add them.", "11"]]},
-     "ido": {"q": "How many sides do a pentagon and a hexagon have altogether?", "steps": ["5 and 6", "same for vertices", "11"]},
-     "wedo": {"q": "How many vertices do three quadrilaterals and an octagon have altogether?", "steps": ["4, 4, 4 and 8", "same as sides", "20"]}}],
+     "ido": {"q": "How many sides do a pentagon and a hexagon have altogether?", "steps": ["5 and 6", "same for vertices", "11"], "graph": polys([pp(PENT, dots=True, cap="pentagon"), pp(HEX6, dots=True, cap="hexagon")], cols=2, pa=1.2)},
+     "wedo": {"q": "How many vertices do three quadrilaterals and an octagon have altogether?", "steps": ["4, 4, 4 and 8", "same as sides", "20"], "graph": polys([pp(QUAD, dots=True), pp(RECT, dots=True), pp(RHOM, dots=True), pp(OCT8, dots=True)], cols=2, pa=1.45)}}],
    "cloze": {"text": "A polygon is a flat, {closed} shape made only of {straight} sides that don't {cross}. A polygon with 8 sides is an {octagon}.",
              "extra": ["curved", "hexagon", "open"]},
    "mcqs": [
@@ -108,7 +108,7 @@ Ld = {
                "A convex polygon has every interior angle less than 180°. A concave polygon has at least one reflex angle: a corner that points inwards.",
                "A diagonal joins two vertices that aren't next to each other. From one vertex of an n-sided polygon you can draw n − 3 diagonals."],
     "key": "Regular: equal sides AND equal angles. Concave: a reflex angle.",
-    "graph": polys([pp(reg(6), cap="regular"), pp(RHOM, cap="irregular"), pp(ARROW, cap="concave")], cols=2),
+    "graph": polys([pp(reg(6), cap="regular"), pp(RHOM, cap="irregular"), pp(ARROW, cap="concave")], cols=3),
     "notes": "The rhombus has equal sides but not equal angles, so it's irregular."},
    "pairs": [
     {"change": "a different shape.",

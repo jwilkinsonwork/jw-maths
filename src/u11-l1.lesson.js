@@ -28,7 +28,7 @@ function mountExplorer(host) {
   const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
   const segX = (a, b, c, d) => { const d1 = cross(c, d, a), d2 = cross(c, d, b), d3 = cross(a, b, c), d4 = cross(a, b, d); return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0)); };
   function info() {
-    const n = V.length; if (!closed) return n ? `${n} vertex${n === 1 ? "" : "es"} so far. Press <b>Close the shape</b> when you're done.` : "Tap the dots to place the corners.";
+    const n = V.length; if (!closed) return n ? `${n} vert${n === 1 ? "ex" : "ices"} so far. ${n >= 3 ? "Tap the <b>first dot</b> (yellow) or press <b>Close the shape</b> to finish." : "Keep tapping dots."}` : "Tap the dots to place the corners.";
     let crossing = false; for (let i = 0; i < n; i++) for (let j = i + 2; j < n; j++) { if (i === 0 && j === n - 1) continue; if (segX(V[i], V[(i + 1) % n], V[j], V[(j + 1) % n])) crossing = true; }
     if (crossing) return `<b>Not a polygon:</b> two of the sides cross. A polygon's sides only meet at the vertices.`;
     const area = V.reduce((s, p, i) => s + p[0] * V[(i + 1) % n][1] - V[(i + 1) % n][0] * p[1], 0) / 2; if (Math.abs(area) < 1e-9) return "<b>Not a polygon:</b> it has no inside.";
@@ -45,7 +45,7 @@ function mountExplorer(host) {
     q("[data-g]").innerHTML = g + "</svg>"; q("[data-why]").innerHTML = info(); q("[data-stat]").textContent = closed ? "closed" : `${V.length} corners`;
   }
   q("[data-g]").addEventListener("click", (e) => { if (closed) return; const svg = q("[data-g] svg"), pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const p = pt.matrixTransform(svg.getScreenCTM().inverse());
-    const x = Math.round((p.x - m) / st), y = Math.round((H - m - p.y) / st); if (x < 0 || y < 0 || x >= NX || y >= NY) return; if (V.some((v) => v[0] === x && v[1] === y)) return; V.push([x, y]); draw(); });
+    const x = Math.round((p.x - m) / st), y = Math.round((H - m - p.y) / st); if (x < 0 || y < 0 || x >= NX || y >= NY) return; if (V.length >= 3 && V[0][0] === x && V[0][1] === y) { closed = true; draw(); return; } if (V.some((v) => v[0] === x && v[1] === y)) return; V.push([x, y]); draw(); });
   q("[data-close]").onclick = () => { if (V.length >= 3) { closed = true; draw(); } };
   q("[data-undo]").onclick = () => { if (closed) closed = false; else V.pop(); draw(); };
   q("[data-clr]").onclick = () => { V = []; closed = false; draw(); };

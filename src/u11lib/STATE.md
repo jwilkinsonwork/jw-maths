@@ -13,8 +13,8 @@ Do Now pointers (Y=prev, W=4 back, M=16 back, Yr = Y7 U12 then U13):
  L7: U11 L6 / U11 L3 / U9 L11 / Y7 U12 L7 Enlargements;  L8: U11 L7 / U11 L4 / U9 L12 / Y7 U12 L8 Enlargements and area
  L9: U11 L8 / U11 L5 / U10 L1 / Y7 U13 L1 Indices;  L10: U11 L9 / U11 L6 / U10 L2 / Y7 U13 L2 Prime building blocks
  L11: U11 L10 / U11 L7 / U10 L3 / Y7 U13 L3 Prime factorisation;  L12: U11 L11 / U11 L8 / U10 L4 / Y7 U13 L4 Prime deductions
-Live Drive ids: manifest 1K1k94kK3Bgh9vPI0VWk0BW-BU_WeQ9Oa, home 1OuhZuL6Hy3QI6JKANr1plV1dvymzGKGF, u11-test 1aC88JBzmVcPZYy_cu-RtCawBXw2hyeDX
- u11-l1 138mi97Cc0sl_-pX67HhIqnnulQ6UC6_T, u11-l2 1h5I0iKnwwCmPEfY1y6er4OM1lq0AtCem, u11-l3 1AIkKB8YEQz_Z2UZOMWtFp7QnN1oad8kM, u11-l4 174IRv4eMCahyQ7kAZGiPb09wAzos-Uz0
+Live Drive ids: manifest 1thDb11k-ZWA-GZ5rMIG3rZUi9mrQ1keo, home 1OuhZuL6Hy3QI6JKANr1plV1dvymzGKGF, u11-test 1sxmoEDmaozmJJGntBqLNRaPbr_6Fwcrh
+ u11-l1 1UPB0Zu4bePbMEu_4QnO3N9q2FJhb7Oej, u11-l2 1g-l-voPhvw_T_otuhsIFMe7yzveGk_UT, u11-l3 16ORyVA3gMYUwEtJ_i_wuGVq85jEgkgFm, u11-l4 1PQJpce99gJVSzEvJyxJpL7dITGcstmGL
 Done: L1–L4. NOTE: any change to u11.common.js re-hashes every u11 page: re-upload all changed u11 files.
 L1 Polygons (published 2026-12-06). Lesson constants suffixed L1 (SEEDL1, POOLL1 shape pool with k poly/curve/open/cross, n, reg, cc; PANELL1; NAMEL1). Explorer: dot-grid polygon builder (close, undo; reports name, crossing, convex/concave, regular, n − 3).
  Test: U11-L1 rules; stepped s_U11L1_join/diag/total (medium), perim/back (hard); j_U11L1_diag (medium); cross x_U11_frame (needs U11-L1). Sim L1-1 totals 25, none broken. Marking tu11s1.py.
@@ -26,3 +26,7 @@ L3 Interior angles 2 (published 2026-12-06). Python fan(parts, L0, th0) builds a
  Test: stepped s_U11L3_whole (medium, R), s_U11L3_expr (hard); j_U11L3_part (medium). Sim L1-3 totals 29, none broken. Marking tu11s3.py. shots2.py = shots.py with a 2.5 s wait (title-slide fades).
 L4 Compounding triangles (published 2026-12-06). poly tris take vertex indices only (no centre point): use extra spokes instead. Tables: tbl widths=[3.4]+[1.6]*n, wide=2.6 (TTABL4 in JS).
  Explorer: sides 3–10 × split from vertex / point inside / point on a side; Record builds a results table. Test: stepped s_U11L4_sum (medium), s_U11L4_back (hard, R), s_U11L4_inside (hard); j_U11L4_claim. Sim L1-4 totals 29, none broken. Marking tu11s4.py.
+J feedback 2026-12-06 (L1, applied to the whole unit): explorer closes on tapping the first dot; diagrams use the space.
+ Sizing rules (u11.common.js): slide polygon/shape svgs max-height 420px (slides are scaled, so px not vh); inside I do columns 382px. Concept slides with a Shapes set switch to text-on-top, full-width row of panels (use cols = number of panels).
+ polys: pa = panel aspect (1.45 for 2×2 sets on I do slides), shapes fill panels (pad 0.6), viewBox padded by 2. poly: pad option; side labels add room. Title-slide Shapes card 466px tall.
+ /tmp/bu/fit.py <lid> checks every slide at 3 screen sizes for diagrams running under the footer (slide 5 title anims are a false positive).

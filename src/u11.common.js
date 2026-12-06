@@ -322,10 +322,16 @@ const TBL = (heads, rows, o = {}) => ({ tbl: { heads, rows, ...o } });
 .col > .svgwrap:has(svg[aria-label="Scatter graph"]) { width: min(100%, 600px, 78vh) !important; }
 .pp .svgwrap svg[aria-label="Scatter graph"] { width: min(100%, 100vh); height: auto; display: block; margin: 0 auto; }
 .slide:has(.sbw-btn) svg[aria-label="Scatter graph"] { max-height: 43vh; }
-.slide svg[aria-label="Shapes"], .slide svg[aria-label="Polygon diagram"] { max-height: 44vh; max-width: 100%; width: auto; margin: 0 auto; display: block; }
+.sbody:has(> .col > ol.mid):has(> .svgwrap svg[aria-label="Shapes"]) { flex-direction: column; gap: 10px; }
+.sbody:has(> .col > ol.mid):has(> .svgwrap svg[aria-label="Shapes"]) > .col { flex: none; }
+.sbody:has(> .col > ol.mid):has(> .svgwrap svg[aria-label="Shapes"]) > .svgwrap { width: 100% !important; flex: 1; min-height: 0; }
+.sbody:has(> .col > ol.mid) > .svgwrap svg[aria-label="Shapes"] { max-height: 100% !important; height: 100%; width: auto; }
+.slide svg[aria-label="Shapes"], .slide svg[aria-label="Polygon diagram"] { max-height: 420px; max-width: 100%; width: auto; margin: 0 auto; display: block; }
+.col > .svgwrap > svg[aria-label="Shapes"], .col > .svgwrap > svg[aria-label="Polygon diagram"] { max-height: 382px; }
 .pp .svgwrap svg[aria-label="Bar chart"], .pp .svgwrap svg[aria-label="Pie chart"] { width: min(100%, 80vh); height: auto; display: block; margin: 0 auto; }
 .sec-graph [data-anim] svg { width: 100%; height: auto; }
 .sec-graph [data-anim] svg[aria-label="Polygon diagram"], .sec-graph [data-anim] svg[aria-label="Shapes"] { background: #fff; border-radius: 22px; max-height: none; }
+.sec-graph [data-anim] svg[aria-label="Shapes"] { width: auto !important; height: 466px !important; max-width: 100%; margin: 0 auto; }
 `; document.head.appendChild(st); })();
 
 Object.assign(EXTRA_GRAPHS, {
@@ -469,7 +475,7 @@ Object.assign(EXTRA_GRAPHS, {
     (o.ext || []).forEach((e) => { const p = P[e.at], q = pv(e.at), a = ang(q, p), L = extLen(e) * span; all.push([p[0] + Math.cos(a) * L, p[1] + Math.sin(a) * L]); });
     (o.extra || []).forEach((s) => all.push(s.a, s.b));
     const x0 = Math.min(...all.map((p) => p[0])), x1 = Math.max(...all.map((p) => p[0])), y0 = Math.min(...all.map((p) => p[1])), y1 = Math.max(...all.map((p) => p[1]));
-    const pad = fs * (o.labels ? 2.4 : 1.7), k = Math.min((W - 2 * pad) / ((x1 - x0) || 1), (H - 2 * pad) / ((y1 - y0) || 1));
+    const pad = fs * (o.pad != null ? o.pad : (o.labels ? 2.4 : 1.7) + (o.sides ? 1.3 : 0)), k = Math.min((W - 2 * pad) / ((x1 - x0) || 1), (H - 2 * pad) / ((y1 - y0) || 1));
     const ox = (W - (x1 - x0) * k) / 2, oy = (H - (y1 - y0) * k) / 2;
     const X = (p) => ox + (p[0] - x0) * k, Y = (p) => H - oy - (p[1] - y0) * k, S = (p) => [X(p), Y(p)];
     const f = (v) => v.toFixed(1), sw = Math.max(2, px / 110);
@@ -522,13 +528,13 @@ Object.assign(EXTRA_GRAPHS, {
   },
   // Several small figures in a row or grid, each with a letter: { panels: [{ ...poly spec, lab, cap }], cols }
   polys(o, px = 300) {
-    const n = o.panels.length, cols = o.cols || Math.min(4, n), rows = Math.ceil(n / cols), P = px * 0.62, fs = Math.max(13, P / 9), gap = fs * 0.7;
-    const W = cols * P + (cols - 1) * gap, H = rows * (P + fs * 1.5) + (rows - 1) * gap;
-    let g = `<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" role="img" aria-label="Shapes" style="font-family:Nunito,sans-serif">`;
-    o.panels.forEach((pn, i) => { const c = i % cols, r = Math.floor(i / cols), x0 = c * (P + gap), y0 = r * (P + fs * 1.5 + gap);
-      g += `<rect x="${x0}" y="${y0}" width="${P}" height="${P + fs * 1.5}" rx="${fs * 0.4}" fill="#fff" stroke="#D5DCE8"/>` + _T9(x0 + fs * 0.6, y0 + fs * 1.2, pn.lab || "ABCDEFGHIJKL"[i], fs * 1.05, "start", "#23264A", 900);
-      if (pn.cap) g += _T9(x0 + P - fs * 0.5, y0 + fs * 1.2, pn.cap, fs * 0.75, "end", "#4A4F75", 700);
-      const inner = (pn.curve ? EXTRA_GRAPHS.curvy(pn, P * 0.86) : EXTRA_GRAPHS.poly({ aspect: 1, ...pn }, P * 0.86)).replace("<svg ", `<svg x="${(x0 + P * 0.07).toFixed(1)}" y="${(y0 + fs * 1.5).toFixed(1)}" width="${(P * 0.86).toFixed(1)}" height="${(P * 0.86).toFixed(1)}" `);
+    const n = o.panels.length, cols = o.cols || Math.min(4, n), rows = Math.ceil(n / cols), P = px * 0.62, A = o.pa || 1, Pw = P * A, fs = Math.max(13, P / 9), gap = fs * 0.7;
+    const W = cols * Pw + (cols - 1) * gap, H = rows * (P + fs * 1.5) + (rows - 1) * gap;
+    let g = `<svg viewBox="-2 -2 ${(W + 4).toFixed(0)} ${(H + 4).toFixed(0)}" role="img" aria-label="Shapes" style="font-family:Nunito,sans-serif">`;
+    o.panels.forEach((pn, i) => { const c = i % cols, r = Math.floor(i / cols), x0 = c * (Pw + gap), y0 = r * (P + fs * 1.5 + gap);
+      g += `<rect x="${x0}" y="${y0}" width="${Pw}" height="${P + fs * 1.5}" rx="${fs * 0.4}" fill="#fff" stroke="#D5DCE8"/>` + _T9(x0 + fs * 0.6, y0 + fs * 1.2, pn.lab || "ABCDEFGHIJKL"[i], fs * 1.05, "start", "#23264A", 900);
+      if (pn.cap) g += _T9(x0 + Pw - fs * 0.5, y0 + fs * 1.2, pn.cap, fs * 0.75, "end", "#4A4F75", 700);
+      const inner = (pn.curve ? EXTRA_GRAPHS.curvy(pn, P * 0.9) : EXTRA_GRAPHS.poly({ aspect: A, pad: pn.labels || pn.angs ? undefined : 0.6, ...pn }, P * 0.9)).replace("<svg ", `<svg x="${(x0 + Pw * 0.05).toFixed(1)}" y="${(y0 + fs * 1.35).toFixed(1)}" width="${(Pw * 0.9).toFixed(1)}" height="${(P * 0.9).toFixed(1)}" `);
       g += inner; });
     return g + "</svg>";
   },
