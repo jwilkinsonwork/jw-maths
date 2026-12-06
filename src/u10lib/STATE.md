@@ -10,7 +10,7 @@ Do Now pointers (Y=prev, W=4 back, M=16 back, Yr=Y7 U11 L1..8):
  L3: U10 L2 / U9 L11 / U8 L11 / Y7 U11 L3 Cutting and combining shapes;  L4: U10 L3 / U9 L12 / U8 L12 / Y7 U11 L4 Exploring rectangles
  L5: U10 L4 / U10 L1 / U9 L1 / Y7 U11 L5 Rectilinear shapes;  L6: U10 L5 / U10 L2 / U9 L2 / Y7 U11 L6 Areas of parallelograms
  L7: U10 L6 / U10 L3 / U9 L3 / Y7 U11 L7 Area of triangles;  L8: U10 L7 / U10 L4 / U9 L4 / Y7 U11 L8 Further triangles
-Live Drive ids: manifest 19nf_hAsMtmCaU4cB9hEC3Y2lCMa3LzSk, home 1m8itGsRLbUMf4EgUxDuXpj8QGu6SHMq2, u10-test 1317aNwZewYXzAwRAiWlpUCnQN_SsIcr1
+Live Drive ids: manifest 1sCq1SQFMEHenBLGWLobPFkZGv7lihDzA, home 1iFxgVPbF1Ue7RQ5f_xvAWUc1GOg0Rg3J, u10-test 1SlTooOZoYpDpD4lTENSVv3Wl9huFdITe, u10-l6 1lgmHcChKefYcEisiH3hIJUP2gfGv_Nu4
  u10-l1 1QURtdnTByUAkwEGTssfaz6TiPca4q7y5, u10-l2 1LjNjV8KWB8Glev9Su85DVPd2XBkeqi-h, u10-l3 1i_yZ8XuOXZeTSpaVHSpeZGzo0DeJYK_4, u10-l4 1t0JxtfRockQM_7BJQ5ON4fb4_7otRYjr, u10-l5 1K2SG_vwnaBh99RFU11JS4qUyDX-zx526
 Done: L1–L5.
 L1: tables only (no scatter yet). Explorer = class data table, tap headings (1 col univariate cards, 2 cols bivariate + scatter preview, Break the pairs shuffles). I do tables max 5 rows (6 overflow).
@@ -38,3 +38,5 @@ L4 Lines of best fit: scatter gained lines [{x1,y1,x2,y2,c,t}] (labelled extra l
 L5 Using the line of best fit: estimates use alt lists (NEAR(v, d) in checks.js; AROUND5 in SIM) ~ a small square either way; these carry into the unit test (home.js sameVal reads alt).
  Explorer: slider x 0–14 with guide lines, shaded data range, "Start the axis at 40". Exit/objective questions without a graph must not say "graph" (the engine shows exitAGraph for any question mentioning graph/grid).
  test_rules: graph questions now keep at most 12 versions per type (test page 2.2 MB). Sim L1-5: 27–28, none broken.
+
+L6 Median and range from scatter graphs (published 2026-12-06). Constants suffixed 6 (SEED6, MED6, RNG6, G6, KP6, KG6). Explorer: tap grid (SCGEO) to add/remove crosses, median vl/hz lines and purple range brackets. Practice: Graph 1 + Table 2 (median/range table to fill in). Test rules: L6 section after L5; generator s_U10L6_missing (stepped, medium). Marking test /tmp/bu/tu10s6.py. Sim L1-6 totals 27, no broken rules.

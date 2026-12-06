@@ -487,6 +487,14 @@ o("U10-L5", "m", "0-yellow-0", "one", 1); o("U10-L5", "m", "0-yellow-1", "one", 
 o("U10-L5", "m", "1-yellow-0", "drop", why=CHO); o("U10-L5", "m", "1-yellow-1", "one", 1); o("U10-L5", "m", "1-yellow-2", "drop", why=CHO)
 o("U10-L5", "h", "0-red-0", "drop", why=CHO); o("U10-L5", "h", "0-red-1", "one", 2, why="the rise per hour from the line"); o("U10-L5", "h", "0-red-2", "drop", why="the same skill as 1-red-0")
 o("U10-L5", "h", "1-red-0", "one", 2, why="extrapolate from two points"); o("U10-L5", "h", "1-red-1", "drop", why=CHO); o("U10-L5", "h", "1-red-2", "drop", why="the median: Lesson 6")
+# U10-L6 Median and range from scatter graphs
+o("U10-L6", "*", "x-", "drop", why=DUP)
+o("U10-L6", "e", "0-green-0", "drop", why="a step of the median, not the skill"); o("U10-L6", "e", "0-green-1", "one", 1); o("U10-L6", "e", "0-green-2", "one", 1)
+o("U10-L6", "e", "1-green-0", "drop", why="a step of the range"); o("U10-L6", "e", "1-green-1", "one", 1); o("U10-L6", "e", "1-green-2", "drop", why="the same skill as 1-green-1")
+o("U10-L6", "m", "0-yellow-0", "each", 1); o("U10-L6", "m", "0-yellow-1", "drop", why=CHO); o("U10-L6", "m", "0-yellow-2", "one", 1)
+o("U10-L6", "m", "1-yellow-0", "one", 1); o("U10-L6", "m", "1-yellow-1", "drop", why="the same skill as 1-yellow-0"); o("U10-L6", "m", "1-yellow-2", "drop", why=REPL)
+o("U10-L6", "h", "0-red-0", "one", 2, why="work back from a median of 8 values"); o("U10-L6", "h", "0-red-1", "one", 2, why="the median after adding a value"); o("U10-L6", "h", "0-red-2", "drop", why="the same skill as 1-green-1")
+o("U10-L6", "h", "1-red-0", "drop", why=CHO); o("U10-L6", "h", "1-red-1", "drop", why="the same skill as 1-yellow-0, with a distractor"); o("U10-L6", "h", "1-red-2", "drop", why="causation: Lesson 7")
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -1953,6 +1961,18 @@ def s_U10L4_line():
     return STP("st-U10L4-line", 2, q, [("Mean of the x values", mx, "add the x values, ÷ 4"), ("Mean of the y values", my, "add the y values, ÷ 4")], ("y at x = " + str(2 * mx), 2 * my - c), f"2*s[1]-{c}",
         "Find the mean point. The line rises the same amount from the mean point to double its x as from x = 0 to the mean point.", f"Mean point ({mx}, {my}). From (0, {c}) to ({mx}, {my}) the line rises {my - c}; another {my - c} gives {2 * my - c}.", ao="R")
 STEPS2.update({"U10-L4": [(s_U10L4_compare, "medium"), (s_U10L4_line, "hard")]})
+
+# ---- Unit 10 Lesson 6 ----
+def s_U10L6_missing():
+    while True:
+        xs = sorted(rng.sample(range(1, 21), 6)); m2 = (xs[2] + xs[3]) / 2
+        if m2 != int(m2): continue
+        k = 3; miss = xs[k]; shown = [str(v) if i != k else "?" for i, v in enumerate(xs)]
+        break
+    q = f"Six crosses have x values {', '.join(shown)} in order. The median x is {f(m2)}. Find the missing value."
+    return STP("st-U10L6-missing", 2, q, [("Sum of the middle two values", int(2 * m2), "median × 2")], ("Missing value", miss), f"s[0]-{xs[2]}",
+        "The median is halfway between the 3rd and 4th values, so the 3rd + 4th = median × 2.", f"{f(m2)} × 2 = {int(2 * m2)}. {int(2 * m2)} − {xs[2]} = {miss}.", ao="R")
+STEPS2.update({"U10-L6": [(s_U10L6_missing, "medium")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():

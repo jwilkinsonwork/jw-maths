@@ -5,21 +5,21 @@ U10-L1,easy,A teacher records each student's maths mark and science mark. How ma
 U10-L1,easy,Look at the table. How many keepy-uppies did the player who practised for 20 minutes do?,Keepy-uppies,One answer,1,
 U10-L1,easy,"Cy walked 3 km in 45 minutes. Di walked 5 km in 65 minutes. Ana walked 4 km in 56 minutes. How long did the person who walked furthest take, in minutes?",Minutes,One answer,1,
 U10-L1,easy,"Ages (years): 1, 3, 5, 7. Prices (£1000s): 17, 14, 9, 4. As age goes up, does the price tend to go up or go down?",Trend,Not used,,a two- or three-option choice that can be guessed
-U10-L1,easy,"Hours revising: 1, 2, 3, 4, 5, 6. Scores: 26, 36, 47, 56, 61, 71. What score did the student who revised for 3 hours get?",answer,Not used,,a near copy of one of the lesson's own question types
+U10-L1,easy,"Hours revising: 1, 2, 3, 4, 5, 6. Scores: 26, 30, 41, 44, 54, 57. What score did the student who revised for 5 hours get?",answer,Not used,,a near copy of one of the lesson's own question types
 U10-L1,medium,"A doctor records the shoe size, mass and blood pressure of 29 patients. How many variables are recorded?",Variables,One answer,1,
 U10-L1,medium,Which is bivariate data? A: each student's maths mark and science mark. B: the height of each tree in a park. C: the temperatures in London and the temperatures in Paris last July.,Bivariate,Not used,,a two- or three-option choice that can be guessed
 U10-L1,medium,A bivariate data set has 28 entries. How many values are recorded altogether?,Values,Not used,,one step: replaced by an easy version
 U10-L1,medium,"Hours of sunlight: 1, 2, 3, 4, 5, 8. Ice creams sold: 11, 21, 24, 20, 34, 46. On how many days were there more than 2 hours of sunlight and more than 23 ice creams sold?",Days,Not used,,replaced by a version that can be stepped or plain
 U10-L1,medium,"Car ages (years): 2, 4, 7, 9, 10. Prices (£): 8000, 7000, 5000, 4000, 2500. What is the difference in price between the newest and the oldest car?",Difference (£),Not used,,replaced by a version that can be stepped or plain
 U10-L1,medium,"Temperature (°C): 10, 14, 18, 22, 26. Hot chocolates sold: 43, 33, 44, 19, 13. Which temperature doesn't fit the trend?",Temperature (°C),One answer,1,
-U10-L1,medium,"Hours revising: 1, 2, 3, 4, 5, 6. Scores: 27, 35, 32, 49, 61, 70. How many students revised for more than 2 hours and scored more than 60?",answer,Not used,,a near copy of one of the lesson's own question types
+U10-L1,medium,"Hours revising: 1, 2, 3, 4, 5, 6. Scores: 29, 34, 42, 48, 42, 68. How many students revised for more than 1 hours and scored more than 41?",answer,Not used,,a near copy of one of the lesson's own question types
 U10-L1,hard,A table records 6 variables for each person. How many different pairs of variables could you study as bivariate data?,Pairs,One answer,2,count every pair of variables
 U10-L1,hard,"Jo says: 'The heights of the boys and the heights of the girls in 8T are bivariate data, because there are two sets of data.' Is Jo right?",Is Jo right?,Not used,,a two- or three-option choice that can be guessed
 U10-L1,hard,"Hours revising: 1, 2, 3, 4, 5. Scores: 20, 31, 41, 50, 60. From 1 hour to 5 hours, how many marks does each extra hour add on average?",Marks per hour,Not used,,replaced by a version that can be stepped or plain
 U10-L1,hard,"Hours revising: 1, 2, 3, 4, 5, 6. Scores: 31, 34, 42, 48, 57, 66. What is the mean score of the students who revised for more than 3 hours?",Mean score,Not used,,replaced by a version that can be stepped or plain
 U10-L1,hard,"Hours revising: 1, 2, 3, 4, 5. Scores: 28, 41, 55, 52, 80. Ben says: 'More revision always means a higher score.' Which number of hours shows Ben is wrong?",Hours,One answer,2,find the counterexample
 U10-L1,hard,"A puppy's age (months): 2, 4, 6, 8, 10. Its mass (kg): 3, 5, 7, 9, 11. If the trend carries on, what will its mass be at 12 months?",Mass (kg),Not used,,replaced by a version that can be stepped or plain
-U10-L1,hard,"Hours revising: 1, 2, 3, 4, 5, 6. Scores: 24, 27, 32, 39, 47, 53. What is the mean score of the students who revised for more than 4 hours?",answer,Not used,,a near copy of one of the lesson's own question types
+U10-L1,hard,"Hours revising: 1, 2, 3, 4, 5, 6. Scores: 23, 32, 41, 47, 51, 55. What is the mean score of the students who revised for more than 4 hours?",answer,Not used,,a near copy of one of the lesson's own question types
 U10-L1,medium,Sam records the height and the arm span of each of the 31 students in 8T. Noor says this is univariate data. Is Noor right? How many values does Sam record altogether?,Is it right? (Yes/No) · Values,Is it right? + justify,2,new question; 20 of 30 have the answer Yes
 U10-L1,easy,"A child's age (years): 4, 6, 8, 10. Their height (cm): 89, 97, 108, 120, in the same order. How old was the child when they were 108 cm tall?",Age (years),Each answer,1,new question; one mark per box
 U10-L1,easy,A table records the age and mass of each of 15 dogs. How many values are in the table altogether?,Values,Each answer,1,new question; one mark per box
@@ -41,14 +41,14 @@ U10-L2,medium,Use the graph. How old is the cheapest car?,Age (years),Not used,,
 U10-L2,medium,"The score axis starts at 0, with labels every 10 and 5 small squares between them. A student scored 14. How many small squares up from 0 should the cross go?",Squares,Not used,,replaced by a version that can be stepped or plain
 U10-L2,medium,Which pair of variables can be shown on a scatter graph? A: each pet's colour and age. B: each phone's battery life and price. C: each student's height and eye colour.,Scatter graph,Not used,,a two- or three-option choice that can be guessed
 U10-L2,medium,"Values go from 2 to 18. The axis has 10 squares and starts at 0. Each square can be 1, 2, 5, 10 or 20. What is the smallest step that fits?",Each square,Not used,,the same skill as the stepped scale question
-U10-L2,medium,"A scatter graph of hours revising (x) and test score (y) has crosses at (1, 15), (2, 35), (4, 40), (5, 50), (7, 55), (8, 70), (9, 80). How many students scored more than 60?",answer,Not used,,a near copy of one of the lesson's own question types
+U10-L2,medium,"A scatter graph of hours revising (x) and test score (y) has crosses at (1, 25), (2, 30), (4, 45), (6, 50), (7, 55), (8, 75), (9, 80). How many students scored more than 40?",answer,Not used,,a near copy of one of the lesson's own question types
 U10-L2,hard,"Use the graph. What is the mean price of the cars that are more than 6 years old, in £1000s?",Mean (£1000s),One answer,2,"read the crosses, then find their mean"
 U10-L2,hard,Could each phone's age and mass be shown on a scatter graph?,Scatter graph?,Not used,,a two- or three-option choice that can be guessed
 U10-L2,hard,"Use the graph. A new car, 4 years old and costing £12 000, is added. How many cars are both older and cheaper than it?",Cars,One answer,2,two conditions on a graph
 U10-L2,hard,"Heights go from 144 cm to 219 cm. The x-axis starts at 140 and has 8 squares. Each square can be 1, 2, 5 or 10 cm. Which is the smallest step that fits all the heights?",Step (cm),Not used,,replaced by a version that can be stepped or plain
 U10-L2,hard,Sam plotted a scatter graph and drew a bar for each pair. Is that a mistake that changes what the graph shows?,Mistake?,Not used,,a two- or three-option choice that can be guessed
 U10-L2,hard,"A scatter graph of temperature (across) and ice creams sold (up) has crosses going up from left to right. Which sentence is best? A: Every time the temperature goes up, the ice creams sold goes up. B: As the temperature goes up, the ice creams sold tends to go up. C: As the temperature goes up, the ice creams sold tends to go down.",Best sentence,Not used,,a two- or three-option choice that can be guessed
-U10-L2,hard,"A scatter graph of hours revising (x) and test score (y) has crosses at (1, 25), (3, 35), (4, 35), (5, 45), (6, 60), (7, 70), (9, 85). What is the mean score of the students who revised for more than 4 hours?",answer,Not used,,a near copy of one of the lesson's own question types
+U10-L2,hard,"A scatter graph of hours revising (x) and test score (y) has crosses at (2, 30), (4, 50), (5, 55), (6, 60), (7, 60), (8, 75), (9, 75). What is the mean score of the students who revised for more than 4 hours?",answer,Not used,,a near copy of one of the lesson's own question types
 U10-L2,medium,"On a scatter graph the score axis starts at 0, with a label every 20 and 2 small squares between labels. A student scored 40. How many small squares up from 0 should their cross go?",One small square is worth · Squares up,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
 U10-L2,medium,"The height axis of a scatter graph starts at 150 cm, with a label every 10 cm and 2 small squares between labels. A cross is 1 small squares to the right of the 180 cm label. What height does it show?",One small square is worth (cm) · Height (cm),Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
 U10-L2,hard,"Heights from 141 cm to 151 cm go on an x-axis that starts at 140 cm and has 6 squares. Each square can be 1, 2, 5 or 10 cm: use the smallest that fits. How many squares from the start of the axis is the cross for 142 cm?",Smallest step that fits (cm) · Squares,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
@@ -72,28 +72,28 @@ U10-L3,hard,Graphs A and B both show positive correlation. In which one are the 
 U10-L3,hard,"Sam says: 'The correlation between hours of practice and goals scored is strong, so every pair follows the pattern exactly.' Is Sam right?",Right?,Not used,,a two- or three-option choice that can be guessed
 U10-L3,hard,Which shows the closer link between two variables: a strong negative correlation or a weak positive correlation?,Closer link,Not used,,a two- or three-option choice that can be guessed
 U10-L3,hard,"Crosses lie close to the line y = 3x: (1, 2.9), (2, 6.2), (3, 8.8), (4, 12.3), (5, 15). If the pattern carries on, roughly what y would you expect at x = 9?",y,One answer,2,carry the trend on beyond the data
-U10-L3,hard,"Crosses at (1, 8), (2, 21), (3, 18), (4, 23), (5, 28), (6, 33), (7, 38), (8, 43). One is an outlier. What is its x value?",answer,Not used,,a near copy of one of the lesson's own question types
+U10-L3,hard,"Crosses at (1, 4), (2, 6), (3, 1), (4, 10), (5, 12), (6, 14), (7, 16), (8, 18). One is an outlier. What is its x value?",answer,Not used,,a near copy of one of the lesson's own question types
 U10-L4,easy,Use the graph. How many crosses are above the line? How many are below it?,Above · Below,All boxes right,1,above and below together
 U10-L4,easy,"Find the mean of the x values 1, 9, 6, 5, 4.",Mean of x,Not used,,the mean: taught in Unit 9
 U10-L4,easy,"Find the mean point of (1, 5), (2, 10), (8, 12), (9, 25).",Mean x · Mean y,Each answer,2,
 U10-L4,easy,Use the graph. Does the line of best fit go uphill or downhill?,Direction,Not used,,a two- or three-option choice that can be guessed
 U10-L4,easy,Use the graph. What type of correlation does the line of best fit show?,Correlation,Not used,,a two- or three-option choice that can be guessed
 U10-L4,easy,"The distances from 6 crosses to a line are 0, 4, 3, 1, 1 and 0 squares. What is the total distance?",Total,One answer,1,
-U10-L4,easy,"Find the mean of 8, 6, 14, 2, 15: the x value of the mean point.",answer,Not used,,a near copy of one of the lesson's own question types
+U10-L4,easy,"Find the mean of 12, 5, 2, 8, 8: the x value of the mean point.",answer,Not used,,a near copy of one of the lesson's own question types
 U10-L4,medium,"Use the graph. Which line, A or B, is the better line of best fit?",Better line,Not used,,a two- or three-option choice that can be guessed
 U10-L4,medium,"A line of best fit passes through the mean point (6, 25) and through (0, 7). What is its y value at x = 12?",y,Not used,,the same skill as 1-red-0: a point on a line through two points
 U10-L4,medium,"Which is true about a line of best fit? A: It must go through every cross. B: It should have about as many crosses above it as below. C: It must go through (0, 0).",True,Not used,,a two- or three-option choice that can be guessed
 U10-L4,medium,Should you draw a line of best fit on a graph that shows no correlation?,Draw one?,Not used,,a two- or three-option choice that can be guessed
 U10-L4,medium,"Line A's total distance is 11 squares. The distances to line B are 3, 2, 2, 2, 1, 2 squares. What is line B's total, and which line fits better?",Line B total · Better fit,Not used,,replaced by a version that can be stepped or plain
 U10-L4,medium,A line of best fit slopes downhill and the crosses are spread a long way from it. Describe the correlation.,Correlation,Not used,,a two- or three-option choice that can be guessed
-U10-L4,medium,"A line of best fit passes through (0, 7) and (10, 57). What y does it give at x = 5?",answer,Not used,,a near copy of one of the lesson's own question types
+U10-L4,medium,"A line of best fit passes through (0, 17) and (10, 47). What y does it give at x = 5?",answer,Not used,,a near copy of one of the lesson's own question types
 U10-L4,hard,"A line of best fit is drawn from (0, 0). Nearly all the crosses are below it. Why is it not a good line of best fit?",Why?,Not used,,a two- or three-option choice that can be guessed
 U10-L4,hard,"A line of best fit passes through the mean point (5, 30) and through (0, 10). What is its y value at x = 10?",y,Not used,,the same skill as 1-red-0
 U10-L4,hard,Two lines both have 4 crosses above and 4 below. How else could you decide which is the better line of best fit?,How?,Not used,,a two- or three-option choice that can be guessed
 U10-L4,hard,"A line of best fit passes through (2, 37) and (5, 55). What is its y value at x = 0?",y at x = 0,One answer,2,work back along the line to x = 0
 U10-L4,hard,A cross is added exactly on the line of best fit. Does the total distance change?,Change?,Not used,,a two- or three-option choice that can be guessed
 U10-L4,hard,"Use the line of best fit through (0, 4) and (10, 34) to estimate y when x = 8.",y,Not used,,estimating from the line: Lesson 5
-U10-L4,hard,"A line of best fit passes through (4, 30) and (8, 58). Where does it cross the y-axis (its y value at x = 0)?",answer,Not used,,a near copy of one of the lesson's own question types
+U10-L4,hard,"A line of best fit passes through (4, 33) and (8, 57). Where does it cross the y-axis (its y value at x = 0)?",answer,Not used,,a near copy of one of the lesson's own question types
 U10-L4,medium,"The distances from five crosses to line A are 3, 2, 0, 1, 0 squares. To line B they are 0, 3, 2, 2, 1 squares. How much smaller is the better line's total distance?",Line A's total distance · Line B's total distance · How much smaller,Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
 U10-L4,hard,"Crosses: (4, 7), (5, 13), (7, 11), (8, 13). A line of best fit passes through their mean point and through (0, 5). What is its y value at x = 12?",Mean of the x values · Mean of the y values · y at x = 12,Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
 U10-L5,easy,Use the graph. Go up from 8 hours to the line of best fit. What value do you read across?,Points,Not used,,the same skill as 0-green-1: read the line
@@ -102,19 +102,46 @@ U10-L5,easy,Use the graph. Estimate the hours of practice for 35 points.,Hours,O
 U10-L5,easy,The data goes from 2 to 8 years. Is estimating the value at 5 years interpolation or extrapolation?,Type,Not used,,a two- or three-option choice that can be guessed
 U10-L5,easy,The data goes from 1 to 7 years. Is estimating the value at 11.5 years interpolation or extrapolation?,Type,Not used,,a two- or three-option choice that can be guessed
 U10-L5,easy,"Use the graph. Estimate the price of a 1-year-old car, in £1000s.",Price (£1000s),Not used,,the same skill as 0-green-1
-U10-L5,easy,"A line of best fit passes through (0, 10) and (10, 60). Estimate y when x = 2.5.",answer,Not used,,a near copy of one of the lesson's own question types
+U10-L5,easy,"A line of best fit passes through (0, 5) and (10, 75). Estimate y when x = 4.",answer,Not used,,a near copy of one of the lesson's own question types
 U10-L5,medium,"A line of best fit passes through (0, 4) and (10, 34). Estimate y when x = 8.5.",y,One answer,1,
 U10-L5,medium,"A line of best fit passes through (0, 10) and (10, 60). Estimate x when y = 25.",x,One answer,1,
 U10-L5,medium,"Hours: 1, 2, ?, 6, 8. Points: 10, 13, 19, 25, 31. The line of best fit passes through (0, 7) and (10, 37). Estimate the missing hours.",Hours,Not used,,the same skill as 0-yellow-1
 U10-L5,medium,A line of best fit is used far outside its data. It estimates a 40-year-old's height as 3 metres. Is that sensible?,Sensible?,Not used,,a two- or three-option choice that can be guessed
 U10-L5,medium,A y-axis starts at 160 cm with labels every 10 cm and 5 small squares between labels. A cross is 3 small squares above 190. What height is it?,Height (cm),One answer,1,
 U10-L5,medium,Why might a graph's axis start at 160 instead of 0?,Why?,Not used,,a two- or three-option choice that can be guessed
-U10-L5,medium,"A line of best fit passes through (0, 17) and (10, 37). Estimate x when y = 33.",answer,Not used,,a near copy of one of the lesson's own question types
+U10-L5,medium,"A line of best fit passes through (0, 24) and (10, 44). Estimate x when y = 28.",answer,Not used,,a near copy of one of the lesson's own question types
 U10-L5,hard,Use the graph. Two students estimated the points for 6.5 hours as 42.5 and 35.5. Which estimate is better?,Better,Not used,,a two- or three-option choice that can be guessed
 U10-L5,hard,Use the graph. Estimate how many extra points each extra hour of practice gives.,Points per hour,One answer,2,the rise per hour from the line
 U10-L5,hard,"Use the line of best fit through (0, 2) and (10, 52) to estimate the points for 14 hours.",Points,Not used,,the same skill as 1-red-0
 U10-L5,hard,"Data from 10 °C to 28 °C. The line of best fit passes through (10, 25) and (28, 106). Estimate the sales at 34 °C.",Sales,One answer,2,extrapolate from two points
 U10-L5,hard,A line of best fit uses data from 6 to 12. Should you use it to estimate a value at 30?,Use it?,Not used,,a two- or three-option choice that can be guessed
 U10-L5,hard,"The x values of 5 crosses are 2, 3, 6, 7, 9. What is the median x value?",Median,Not used,,the median: Lesson 6
-U10-L5,hard,"Data from x = 1 to x = 9. The line of best fit passes through (0, 18) and (10, 88). Extrapolate: estimate y when x = 17.",answer,Not used,,a near copy of one of the lesson's own question types
-Cross-topic,hard,"Car ages (years): 5, 3, 6, 10, 8, 2, 6, 4. Prices (£): 4,500, 9,000, 2,000, 2,000, 5,500, 7,000, 2,500, 8,000, in the same order. What percentage of the cars older than 4 years cost more than £4,000?","Cars older than 4 years · Of those, cars over £4,000 · Percentage",Stepped or plain,3,new cross-topic question; appears once the lessons U10-L1 are released
+U10-L5,hard,"Data from x = 1 to x = 9. The line of best fit passes through (0, 25) and (10, 55). Extrapolate: estimate y when x = 20.",answer,Not used,,a near copy of one of the lesson's own question types
+U10-L6,easy,Use the graph. There are 5 crosses. Which position in order is the middle one?,Position,Not used,,"a step of the median, not the skill"
+U10-L6,easy,Use the graph. What is the median of the x values?,Median x,One answer,1,
+U10-L6,easy,Use the graph. What is the median of the y values?,Median y,One answer,1,
+U10-L6,easy,"Use the graph. What is the largest x value, and the smallest?",Largest · Smallest,Not used,,a step of the range
+U10-L6,easy,Use the graph. What is the range of the x values?,Range of x,One answer,1,
+U10-L6,easy,Use the graph. What is the range of the y values?,Range of y,Not used,,the same skill as 1-green-1
+U10-L6,easy,"Crosses at (15, 39), (18, 26), (2, 53), (20, 40), (17, 7), (15, 30), (20, 44). What is the range of the y values?",answer,Not used,,a near copy of one of the lesson's own question types
+U10-L6,easy,"Crosses at (11, 22), (19, 50), (8, 28), (7, 48), (8, 1), (8, 30), (1, 18), (6, 57), (3, 30). What is the range of the y values?",answer,Not used,,a near copy of one of the lesson's own question types
+U10-L6,easy,"Crosses at (10, 4), (17, 19), (8, 55), (2, 51), (17, 54). What is the range of the y values?",answer,Not used,,a near copy of one of the lesson's own question types
+U10-L6,medium,"Crosses at (2, 7), (6, 1), (9, 2), (4, 6). Find the median of the x values and the median of the y values.",Median x · Median y,Each answer,2,
+U10-L6,medium,"The crosses on a graph have median x = 7 and median y = 60. Ali says there must be a cross at (7, 60). Is Ali right?",Right?,Not used,,a two- or three-option choice that can be guessed
+U10-L6,medium,Use the graph. How many crosses are to the right of the median x value?,Crosses,One answer,1,
+U10-L6,medium,The highest y value is missing. The lowest is 31 and the range of y is 36. What is the highest y value?,Highest,One answer,1,
+U10-L6,medium,The lowest x value is missing. The highest is 30 and the range of x is 20. What is the lowest x value?,Lowest,Not used,,the same skill as 1-yellow-0
+U10-L6,medium,"Six crosses have x values 3, 5, 6, ?, 9, 12 in order. The median x is 7. Find the missing value.",Missing,Not used,,replaced by a version that can be stepped or plain
+U10-L6,medium,"Crosses at (3, 20), (20, 44), (19, 7), (3, 51), (18, 3), (1, 41), (2, 5), (1, 23), (14, 20). What is the median of the y values?",answer,Not used,,a near copy of one of the lesson's own question types
+U10-L6,medium,"Crosses at (18, 24), (3, 40), (18, 27), (18, 8), (3, 38). What is the median of the y values?",answer,Not used,,a near copy of one of the lesson's own question types
+U10-L6,medium,"Crosses at (7, 32), (1, 50), (18, 25), (5, 17), (3, 35), (19, 40), (4, 46). What is the median of the y values?",answer,Not used,,a near copy of one of the lesson's own question types
+U10-L6,hard,"Eight crosses have x values 1, 2, 3, 4, 9, 10, 11 and one more. The median x is 6. What is the missing x value?",Missing x,One answer,2,work back from a median of 8 values
+U10-L6,hard,"Seven crosses have y values 10, 20, 25, 35, 40, 45, 50. A cross with y = 60 is added. What is the new median y?",New median,One answer,2,the median after adding a value
+U10-L6,hard,Use the graph. What is the difference between the largest and the smallest x value?,Difference,Not used,,the same skill as 1-green-1
+U10-L6,hard,Graph A's y values have a range of 14. Graph B's have a range of 45. Which graph's y values are more spread out?,More spread out,Not used,,a two- or three-option choice that can be guessed
+U10-L6,hard,Seven crosses: the median y is 46 and the range of y is 45. The smallest y value is 11. What is the largest y value?,Largest,Not used,,"the same skill as 1-yellow-0, with a distractor"
+U10-L6,hard,Umbrella sales and wellington boot sales show positive correlation. Does one cause the other?,Cause?,Not used,,causation: Lesson 7
+U10-L6,hard,"Crosses at (14, 3), (20, 41), (6, 23), (1, 44), (16, 3), (7, 4), (13, 20), (10, 25), (8, 24), (12, 57). What is the median of the y values?",answer,Not used,,a near copy of one of the lesson's own question types
+U10-L6,hard,"Crosses at (18, 42), (10, 34), (6, 48), (14, 52), (4, 31), (10, 17). What is the median of the y values?",answer,Not used,,a near copy of one of the lesson's own question types
+U10-L6,medium,"Six crosses have x values 6, 7, 13, ?, 19, 20 in order. The median x is 14. Find the missing value.",Sum of the middle two values · Missing value,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+Cross-topic,hard,"Car ages (years): 7, 2, 5, 5, 5, 2, 9, 1. Prices (£): 5,000, 9,000, 2,000, 6,000, 5,500, 6,500, 4,500, 9,000, in the same order. What percentage of the cars older than 4 years cost more than £4,000?","Cars older than 4 years · Of those, cars over £4,000 · Percentage",Stepped or plain,3,new cross-topic question; appears once the lessons U10-L1 are released
