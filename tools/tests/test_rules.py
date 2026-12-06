@@ -471,6 +471,14 @@ o("U10-L3", "m", "0-yellow-0", "drop", why=CHO); o("U10-L3", "m", "0-yellow-1", 
 o("U10-L3", "m", "1-yellow-0", "one", 1); o("U10-L3", "m", "1-yellow-1", "drop", why=CHO); o("U10-L3", "m", "1-yellow-2", "drop", why=CHO)
 o("U10-L3", "h", "0-red-0", "drop", why=CHO); o("U10-L3", "h", "0-red-1", "drop", why=CHO); o("U10-L3", "h", "0-red-2", "drop", why=CHO)
 o("U10-L3", "h", "1-red-0", "drop", why=CHO); o("U10-L3", "h", "1-red-1", "drop", why=CHO); o("U10-L3", "h", "1-red-2", "one", 2, why="carry the trend on beyond the data")
+# U10-L4 Lines of best fit
+o("U10-L4", "*", "x-", "drop", why=DUP)
+o("U10-L4", "e", "0-green-0", "all", 1, why="above and below together"); o("U10-L4", "e", "0-green-1", "drop", why="the mean: taught in Unit 9"); o("U10-L4", "e", "0-green-2", "each", 1)
+o("U10-L4", "e", "1-green-0", "drop", why=CHO); o("U10-L4", "e", "1-green-1", "drop", why=CHO); o("U10-L4", "e", "1-green-2", "one", 1)
+o("U10-L4", "m", "0-yellow-0", "drop", why=CHO); o("U10-L4", "m", "0-yellow-1", "drop", why="the same skill as 1-red-0: a point on a line through two points"); o("U10-L4", "m", "0-yellow-2", "drop", why=CHO)
+o("U10-L4", "m", "1-yellow-0", "drop", why=CHO); o("U10-L4", "m", "1-yellow-1", "drop", why=REPL); o("U10-L4", "m", "1-yellow-2", "drop", why=CHO)
+o("U10-L4", "h", "0-red-0", "drop", why=CHO); o("U10-L4", "h", "0-red-1", "drop", why="the same skill as 1-red-0"); o("U10-L4", "h", "0-red-2", "drop", why=CHO)
+o("U10-L4", "h", "1-red-0", "one", 2, why="work back along the line to x = 0"); o("U10-L4", "h", "1-red-1", "drop", why=CHO); o("U10-L4", "h", "1-red-2", "drop", why="estimating from the line: Lesson 5")
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -1917,6 +1925,26 @@ def s_U10L2_scale():
     return STP("st-U10L2-scale", 2, q, [("Smallest step that fits (cm)", best, "start + squares × step must reach the tallest")], ("Squares", (h - s0) // best), f"({h}-{s0})/s[0]",
         "Find the smallest step that reaches the tallest height, then count squares from the start.", f"{s0} + {sq} × {best} = {s0 + sq * best} ≥ {top}, and a smaller step doesn't fit. ({h} − {s0}) ÷ {best} = {(h - s0) // best} squares.", ao="R")
 STEPS2.update({"U10-L2": [(s_U10L2_squares, "medium"), (s_U10L2_value, "medium"), (s_U10L2_scale, "hard")]})
+
+# ---- Unit 10 Lesson 4 ----
+def s_U10L4_compare():
+    while True:
+        a = [rng.randint(0, 4) for _ in range(5)]; b = [rng.randint(0, 3) for _ in range(5)]
+        if sum(a) != sum(b): break
+    q = f"The distances from five crosses to line A are {_ls(a)} squares. To line B they are {_ls(b)} squares. How much smaller is the better line's total distance?"
+    return STP("st-U10L4-compare", 2, q, [("Line A's total distance", sum(a), "add line A's distances"), ("Line B's total distance", sum(b), "add line B's distances")], ("How much smaller", abs(sum(a) - sum(b))), "Math.abs(s[0]-s[1])",
+        "Add each line's distances, then find the difference.", f"Line A: {sum(a)}. Line B: {sum(b)}. The better line is {'A' if sum(a) < sum(b) else 'B'}: {abs(sum(a) - sum(b))} smaller.", ao="R")
+def s_U10L4_line():
+    while True:
+        x = sorted(rng.sample(range(1, 10), 4)); d = rng.randint(1, 3); y = [d * v + rng.randint(2, 8) for v in x]
+        if sum(x) % 4 == 0 and sum(y) % 4 == 0: break
+    mx, my = sum(x) // 4, sum(y) // 4; c = my - d * mx
+    if c <= 0: return None
+    q = f"Crosses: {', '.join(f'({a}, {b})' for a, b in zip(x, y))}. A line of best fit passes through their mean point and through (0, {c}). What is its y value at x = {2 * mx}?"
+    if (2 * my - c) in nums_in(q): return None
+    return STP("st-U10L4-line", 2, q, [("Mean of the x values", mx, "add the x values, ÷ 4"), ("Mean of the y values", my, "add the y values, ÷ 4")], ("y at x = " + str(2 * mx), 2 * my - c), f"2*s[1]-{c}",
+        "Find the mean point. The line rises the same amount from the mean point to double its x as from x = 0 to the mean point.", f"Mean point ({mx}, {my}). From (0, {c}) to ({mx}, {my}) the line rises {my - c}; another {my - c} gives {2 * my - c}.", ao="R")
+STEPS2.update({"U10-L4": [(s_U10L4_compare, "medium"), (s_U10L4_line, "hard")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():

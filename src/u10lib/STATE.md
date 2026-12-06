@@ -10,9 +10,9 @@ Do Now pointers (Y=prev, W=4 back, M=16 back, Yr=Y7 U11 L1..8):
  L3: U10 L2 / U9 L11 / U8 L11 / Y7 U11 L3 Cutting and combining shapes;  L4: U10 L3 / U9 L12 / U8 L12 / Y7 U11 L4 Exploring rectangles
  L5: U10 L4 / U10 L1 / U9 L1 / Y7 U11 L5 Rectilinear shapes;  L6: U10 L5 / U10 L2 / U9 L2 / Y7 U11 L6 Areas of parallelograms
  L7: U10 L6 / U10 L3 / U9 L3 / Y7 U11 L7 Area of triangles;  L8: U10 L7 / U10 L4 / U9 L4 / Y7 U11 L8 Further triangles
-Live Drive ids: manifest 10DMEECmR-EAESXjo-1F5jFXet0sXjwos, home 1X45GGDcjTgxcg_TqHQS0dLuCkmmjgj5Q, u10-test 1y5EcnF0E7oUB3wRKXEQUfHcw3AB5K5nU
- u10-l1 1RAUTozJwIKH2aGtfiPBigzJwsqLZVYwz, u10-l2 1-KwD4d9MEJh2GJd2qwVoxbOWXXJbPztk, u10-l3 1DLi54dUKYAThF5uYHLp9WMe-urDh8BUq
-Done: L1, L2, L3.
+Live Drive ids: manifest 1ZyQdLPSoqB947G6x-eEy_rLtuXhRZ6P5, home 1Om6OdlkNkr3ShOSQKsKjvaNpLHn00T30, u10-test 1tEcNg2rZyQkbff6ThQhW_PM0rPT7NRWY
+ u10-l1 1QURtdnTByUAkwEGTssfaz6TiPca4q7y5, u10-l2 1LjNjV8KWB8Glev9Su85DVPd2XBkeqi-h, u10-l3 1i_yZ8XuOXZeTSpaVHSpeZGzo0DeJYK_4, u10-l4 1t0JxtfRockQM_7BJQ5ON4fb4_7otRYjr
+Done: L1–L4.
 L1: tables only (no scatter yet). Explorer = class data table, tap headings (1 col univariate cards, 2 cols bivariate + scatter preview, Break the pairs shuffles). I do tables max 5 rows (6 overflow).
  Test: U10-L1 rules + e_U10L1_reverse/values, s_U10L1_rate/diff/both (medium), s_U10L1_mean/predict (hard), j_U10L1_type, cross x_U10_cars. Marking tu10s1.py. Sim L1: 25 marks, none broken.
 L2: scatter graphs. scatter gained minor {x,y} (small squares), darker grid; I do scatter graphs capped by CSS (.slide:has(.sbw-btn) max-height 43vh).
@@ -31,3 +31,7 @@ L3 Correlation: SCATS (small multiples A–F, 0–10, no numbers) + U10CORR(dir,
  make_tests: svgOf includes scats; duplicates are now judged on words + graph (same words, new graph = new question). make_bank skips "the graphs" too.
  Test: most L3 questions are guessable choices (dropped). Kept: count positive (e), count strong (e), outlier x from coordinates (m), carry the trend on (h). Sim L1-3: 26 marks, none broken. Test page now ~2.7 MB (graph panels).
  J: L1 explore: tapping a chosen heading deselects it (one = univariate cards).
+L4 Lines of best fit: scatter gained lines [{x1,y1,x2,y2,c,t}] (labelled extra lines) and res:true (dashed distances to lobf); SCGEO(o, px) gives the drawer's geometry for dragging.
+ Explorer: drag two handles; counts above/below, total distance; Show the best line (least squares). Window pointermove (the svg is redrawn while dragging).
+ make_u10l4.py side() asserts every counted cross is clearly above/below. Lesson consts must not clash with u9/u10 common (LN exists: used LNF).
+ Test: L4 kept: above+below (e, all 1), mean point (e, each), total distance (e); s_U10L4_compare (m), s_U10L4_line (h), 1-red-0 y at x=0 (h). Sim L1-4: 27–28 marks, none broken.

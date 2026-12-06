@@ -387,6 +387,14 @@ Object.assign(EXTRA_GRAPHS, {
       g += `<line x1="${X(xa)}" y1="${Math.max(Y(ymax), Math.min(Y(ymin), Y(f(xa))))}" x2="${X(xb)}" y2="${Math.max(Y(ymax), Math.min(Y(ymin), Y(f(xb))))}" stroke="${o.lobfColor || "#4A6CF7"}" stroke-width="${fs / 5}" stroke-linecap="round"/>`;
       (o.guide || []).forEach((gd) => { const x = gd.x !== undefined ? gd.x : L.x1 + ((gd.y - L.y1) * (L.x2 - L.x1)) / (L.y2 - L.y1), y = f(x);
         g += `<path d="M${X(x)} ${Y(ymin)} V${Y(y)} H${X(xmin)}" fill="none" stroke="var(--coral, #E5484D)" stroke-width="${fs / 6}" stroke-dasharray="6 5"/>`; }); }
+    // extra labelled lines (e.g. two lines to compare): [{ x1, y1, x2, y2, c, t }]
+    (o.lines || []).forEach((L) => { const f = (x) => L.y1 + ((L.y2 - L.y1) / (L.x2 - L.x1)) * (x - L.x1), cl = (yy) => Math.max(Y(ymax), Math.min(Y(ymin), yy));
+      let xa = Math.max(xmin, Math.min(L.x1, L.x2)), xb = Math.min(xmax, Math.max(L.x1, L.x2));
+      const yA = f(xa), yB = f(xb); if (yA > ymax || yA < ymin) xa = L.x1 + ((Math.max(ymin, Math.min(ymax, yA)) - L.y1) * (L.x2 - L.x1)) / (L.y2 - L.y1); if (yB > ymax || yB < ymin) xb = L.x1 + ((Math.max(ymin, Math.min(ymax, yB)) - L.y1) * (L.x2 - L.x1)) / (L.y2 - L.y1);
+      g += `<line x1="${X(xa)}" y1="${cl(Y(f(xa)))}" x2="${X(xb)}" y2="${cl(Y(f(xb)))}" stroke="${L.c || "#4A6CF7"}" stroke-width="${fs / 5}" stroke-linecap="round"/>`;
+      if (L.t) { const tx = X(xb) - fs * 0.2, ty = cl(Y(f(xb))) + (L.y2 >= L.y1 ? fs * 1.3 : -fs * 0.5); g += `<circle cx="${tx - fs * 0.45}" cy="${ty - fs * 0.35}" r="${fs * 0.62}" fill="${L.c || "#4A6CF7"}"/>` + _T9(tx - fs * 0.45, ty, L.t, fs * 0.85, "middle", "#fff", 900); } });
+    // dashed distances from each cross to the line of best fit
+    if (o.res && o.lobf) { const L = o.lobf, f = (x) => L.y1 + ((L.y2 - L.y1) / (L.x2 - L.x1)) * (x - L.x1); (o.pts || []).forEach(([x, y]) => { g += `<line x1="${X(x)}" y1="${Y(y)}" x2="${X(x)}" y2="${Math.max(Y(ymax), Math.min(Y(ymin), Y(f(x))))}" stroke="var(--coral, #E5484D)" stroke-width="${fs / 5}" stroke-dasharray="5 4"/>`; }); }
     (o.pts || []).forEach(([x, y], i) => { const cx = X(x), cy = Y(y), d = fs * 0.42, ring = (o.hl || []).includes(i), out = (o.out || []).includes(i);
       g += `<path d="M${cx - d} ${cy - d} L${cx + d} ${cy + d} M${cx - d} ${cy + d} L${cx + d} ${cy - d}" stroke="${o.color || "#23264A"}" stroke-width="${fs / 6.5}" stroke-linecap="round"/>`;
       if (ring || out) g += `<circle cx="${cx}" cy="${cy}" r="${fs * 0.85}" fill="none" stroke="${out ? "var(--coral, #E5484D)" : "#F2B33D"}" stroke-width="${fs / 6}"/>`; });
@@ -427,6 +435,8 @@ function U10CORR(dir, spread, n, R, o = {}) {
   }
   return pts;
 }
+function SCGEO(o, px) { const W = px * (o.aspect || 1.35), H = px, fs = Math.max(13, px / 17), xmin = o.xmin ?? 0, ymin = o.ymin ?? 0, pl = fs * (2.6 + 0.55 * String(o.ymax).length), pr = fs * 1.2, pt = fs * 1.1, pb = fs * (o.xt ? 3.4 : 2.2);
+  return { X: (v) => pl + ((v - xmin) / (o.xmax - xmin)) * (W - pl - pr), Y: (v) => H - pb - ((v - ymin) / (o.ymax - ymin)) * (H - pb - pt), x: (sx) => xmin + ((sx - pl) / (W - pl - pr)) * (o.xmax - xmin), y: (sy) => ymin + ((H - pb - sy) / (H - pb - pt)) * (o.ymax - ymin) }; }
 const SC = (pts, o = {}) => ({ scatter: { pts, ...o } });
 const U10 = U9;
 // Activity questions that share a diagram: in the student view, put the diagram under each listed question (keys "ci-tier-i"), not only the first.

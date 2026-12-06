@@ -91,9 +91,9 @@ def bmod(rows, brace=None, top=None):
     return {"bmod": o}
 
 # ---- Unit 10 bivariate diagrams ----
-def sc(pts, xt="", yt="", xmin=0, xmax=10, ymin=0, ymax=10, xstep=None, ystep=None, lobf=None, guide=None, hl=None, out=None, vl=None, hz=None, q=None, aspect=None, trunc=None, minor=None):
+def sc(pts, xt="", yt="", xmin=0, xmax=10, ymin=0, ymax=10, xstep=None, ystep=None, lobf=None, guide=None, hl=None, out=None, vl=None, hz=None, q=None, aspect=None, trunc=None, minor=None, lines=None, res=None):
     o = {"pts": [list(p) for p in pts], "xt": xt, "yt": yt, "xmin": xmin, "xmax": xmax, "ymin": ymin, "ymax": ymax}
-    for k, v in (("xstep", xstep), ("ystep", ystep), ("lobf", lobf), ("guide", guide), ("hl", hl), ("out", out), ("vl", vl), ("hz", hz), ("q", q), ("aspect", aspect), ("trunc", trunc), ("minor", minor)):
+    for k, v in (("xstep", xstep), ("ystep", ystep), ("lobf", lobf), ("guide", guide), ("hl", hl), ("out", out), ("vl", vl), ("hz", hz), ("q", q), ("aspect", aspect), ("trunc", trunc), ("minor", minor), ("lines", lines), ("res", res)):
         if v is not None: o[k] = v
     return {"scatter": o}
 
