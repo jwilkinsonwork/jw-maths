@@ -134,3 +134,18 @@ def tri(A, B, base=6):
     a, b = _m.radians(A), _m.radians(B)
     t = base * _m.sin(b) / _m.sin(a + b)  # length AC
     return [[0, 0], [base, 0], [round(t * _m.cos(a), 4), round(t * _m.sin(a), 4)]]
+def fan(parts, L0=4, th0=-20):
+    """Polygon split into triangles by diagonals from A. parts = [(angle at A, angle at the first far vertex of that triangle), ...].
+    Returns [A, V0, V1, ..., Vk] (anticlockwise): triangle i is A, Vi, Vi+1."""
+    pts = [[0, 0]]; L = L0; th = th0
+    pts.append([round(L * _m.cos(_m.radians(th)), 4), round(L * _m.sin(_m.radians(th)), 4)])
+    for a, b in parts:
+        L = L * _m.sin(_m.radians(b)) / _m.sin(_m.radians(180 - a - b)); th += a
+        pts.append([round(L * _m.cos(_m.radians(th)), 4), round(L * _m.sin(_m.radians(th)), 4)])
+    return pts
+def sub(P, i, j, k, t, col=None, r=None):
+    """Arc at vertex i of point list P, anticlockwise from the direction of j to the direction of k."""
+    d = {"c": P[i], "a": P[j], "b": P[k], "t": t}
+    if col: d["col"] = col
+    if r: d["r"] = r
+    return d

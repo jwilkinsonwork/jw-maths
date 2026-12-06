@@ -325,6 +325,7 @@ const TBL = (heads, rows, o = {}) => ({ tbl: { heads, rows, ...o } });
 .slide svg[aria-label="Shapes"], .slide svg[aria-label="Polygon diagram"] { max-height: 44vh; max-width: 100%; width: auto; margin: 0 auto; display: block; }
 .pp .svgwrap svg[aria-label="Bar chart"], .pp .svgwrap svg[aria-label="Pie chart"] { width: min(100%, 80vh); height: auto; display: block; margin: 0 auto; }
 .sec-graph [data-anim] svg { width: 100%; height: auto; }
+.sec-graph [data-anim] svg[aria-label="Polygon diagram"], .sec-graph [data-anim] svg[aria-label="Shapes"] { background: #fff; border-radius: 22px; max-height: none; }
 `; document.head.appendChild(st); })();
 
 Object.assign(EXTRA_GRAPHS, {

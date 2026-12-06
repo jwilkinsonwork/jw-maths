@@ -527,6 +527,14 @@ o("U11-L2", "m", "0-yellow-0", "drop", why=CHO); o("U11-L2", "m", "0-yellow-1", 
 o("U11-L2", "m", "1-yellow-0", "drop", why=REPL); o("U11-L2", "m", "1-yellow-1", "one", 1); o("U11-L2", "m", "1-yellow-2", "drop", why="the same skill as the ratio question")
 o("U11-L2", "h", "0-red-0", "one", 2, why="the interior angle first, then the straight line"); o("U11-L2", "h", "0-red-1", "drop", why=CHO); o("U11-L2", "h", "0-red-2", "one", 2, why="isosceles reasoning")
 o("U11-L2", "h", "1-red-0", "one", 2, why="take off the known angle, then share in a ratio"); o("U11-L2", "h", "1-red-1", "drop", why=REPL); o("U11-L2", "h", "1-red-2", "drop", why="the same skill as the ratio question")
+# U11-L3 Interior angles 2
+o("U11-L3", "*", "x-", "drop", why=DUP)
+o("U11-L3", "e", "0-green-0", "one", 1); o("U11-L3", "e", "0-green-1", "drop", why="the same skill as 0-green-0"); o("U11-L3", "e", "0-green-2", "one", 1)
+o("U11-L3", "e", "1-green-0", "drop", why="a step of 1-green-1"); o("U11-L3", "e", "1-green-1", "one", 1); o("U11-L3", "e", "1-green-2", "drop", why="the same skill as 1-green-1")
+o("U11-L3", "m", "0-yellow-0", "drop", why=REPL); o("U11-L3", "m", "0-yellow-1", "drop", why=REPL); o("U11-L3", "m", "0-yellow-2", "one", 1)
+o("U11-L3", "m", "1-yellow-0", "one", 1); o("U11-L3", "m", "1-yellow-1", "one", 1); o("U11-L3", "m", "1-yellow-2", "one", 1)
+o("U11-L3", "h", "0-red-0", "one", 2, why="count the triangles, then × 180"); o("U11-L3", "h", "0-red-1", "one", 2, why="form an equation from 'twice'"); o("U11-L3", "h", "0-red-2", "drop", why=CHO)
+o("U11-L3", "h", "1-red-0", "drop", why=REPL); o("U11-L3", "h", "1-red-1", "one", 2, why="share the interior angle equally"); o("U11-L3", "h", "1-red-2", "drop", why="the same skill as 0-red-0")
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -2094,6 +2102,31 @@ def j_U11L2_set():
     return J("j-U11L2-set", 1, q, good, "Total (°)", a + b + c, a_, "Add them up. What must a triangle's angles add up to?")
 STEPS2.update({"U11-L2": [(s_U11L2_ratio, "medium"), (s_U11L2_expr, "hard")]})
 GENS2.update({"U11-L2": [(j_U11L2_set, "medium")]})
+
+# ---- Unit 11 Lesson 3 ----
+def s_U11L3_whole():
+    while True:
+        a1, b = rng.randint(30, 55), rng.randint(85, 115); c1 = 180 - a1 - b; a2, d = rng.randint(40, 65), rng.randint(70, 95); c2 = 180 - a2 - d
+        if c1 >= 20 and c2 >= 25: break
+    q = f"In quadrilateral ABCD, the diagonal AC is drawn. Angle ABC is {b}° and angle BAC is {a1}°. Angle ADC is {d}° and angle DAC is {a2}°. Find the interior angle of the quadrilateral at C."
+    return STP("st-U11L3-whole", 1, q, [("Angle BCA (°)", c1, "triangle ABC adds to 180°"), ("Angle ACD (°)", c2, "triangle ACD adds to 180°")], ("Interior angle at C (°)", c1 + c2), "s[0]+s[1]",
+        "The diagonal splits the angle at C into two parts: find each one in its own triangle, then add.", f"180 − {b} − {a1} = {c1}. 180 − {d} − {a2} = {c2}. {c1} + {c2} = {c1 + c2}°.", ao="R")
+def s_U11L3_expr():
+    while True:
+        x = rng.randint(30, 55); c = 5 * rng.randint(2, 7); b = 180 - 2 * x - c; c2 = rng.randint(35, 60)
+        if 30 <= b <= 110: break
+    q = f"In quadrilateral ABCD, the diagonal AC makes triangle ABC with angles BAC = x, BCA = x + {c} and ABC = {b}°. Angle ACD is {c2}°. Find the interior angle of the quadrilateral at C."
+    return STP("st-U11L3-expr", 2, q, [("x (°)", x, f"2x + {c + b} = 180"), ("Angle BCA (°)", x + c, f"x + {c}")], ("Interior angle at C (°)", x + c + c2), f"s[1]+{c2}",
+        "Solve for x in triangle ABC, find angle BCA, then add angle ACD.", f"2x + {c + b} = 180, so x = {x}. BCA = {x + c}. {x + c} + {c2} = {x + c + c2}°.")
+def j_U11L3_part():
+    who = rng.choice(NAMES); p1, p2 = rng.randint(25, 70), rng.randint(25, 70); claim = rng.choice([90, 100, 110, 120]); more = rng.random() < 0.5
+    q = f"In a quadrilateral, a diagonal from A splits the interior angle at A into {p1}° and {p2}°. {who} says the interior angle at A is {'more' if more else 'less'} than {claim}°. Is {who} right? What is the interior angle at A?"
+    v = p1 + p2
+    if v in nums_in(q) or v == claim: return None
+    right = (v > claim) if more else (v < claim)
+    return J("j-U11L3-part", 1, q, right, "Angle at A (°)", v, f"{p1} + {p2} = {v}°, which is {'more' if v > claim else 'less'} than {claim}°, so {who} is {'right' if right else 'wrong'}.", "The whole angle is the sum of its parts.")
+STEPS2.update({"U11-L3": [(s_U11L3_whole, "medium"), (s_U11L3_expr, "hard")]})
+GENS2.update({"U11-L3": [(j_U11L3_part, "medium")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():
