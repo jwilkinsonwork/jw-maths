@@ -1,0 +1,534 @@
+// Year 8 Unit 11 Angles in polygons: shared helpers (from Units 6–10) plus polygon diagrams (poly, polys)
+
+const NUM_PH = "your answer"; // fractions can be typed as 3/8
+const U6 = (() => {
+  const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const gcd = (a, b) => { a = Math.abs(Math.round(a)); b = Math.abs(Math.round(b)); while (b) [a, b] = [b, a % b]; return a || 1; };
+  const gcdAll = (xs) => xs.reduce((a, b) => gcd(a, b));
+  const simp = (xs) => { const g = gcdAll(xs); return xs.map((x) => x / g); };
+  const SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹", SUB = "₀₁₂₃₄₅₆₇₈₉";
+  // a fraction as the lesson writes it (rendered as a proper fraction): fr(3, 8) → ³⁄₈; simplify first if asked
+  const fr = (n, d, o = {}) => { if (o.simp) { const g = gcd(n, d); n /= g; d /= g; } if (d === 1) return String(n); return [...String(n)].map((c) => SUP[+c]).join("") + "⁄" + [...String(d)].map((c) => SUB[+c]).join(""); };
+  const frText = (n, d, o = {}) => { if (o.simp) { const g = gcd(n, d); n /= g; d /= g; } return d === 1 ? String(n) : `${n}/${d}`; }; // for answer boxes and plain text
+  const fmt = (v) => { const t = String(+(+v).toFixed(10)); const [a, b] = t.split("."); return a.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (b ? "." + b : ""); };
+  const rat = (xs) => xs.map(fmt).join(" : ");
+  const COLS = ["accent1", "accent3", "accent2", "accent4", "accent5"];
+  // a bar model for a ratio: one row per part, every box one share. o: { names, txt (per row), right (per row), brace, top, dots }
+  const bar = (parts, o = {}) => ({ bar: { rows: parts.map((n, i) => ({ label: o.names ? o.names[i] : "", n, color: COLS[i % COLS.length], txt: o.txt ? o.txt[i] : undefined, right: o.right ? o.right[i] : undefined })),
+    brace: o.brace, top: o.top, dots: !!o.dots, units: o.units, bh: o.bh, fs: o.fs, square: o.square } });
+  // the whole as one bar, each part a different colour: what fraction of the whole is each part
+  const whole = (parts, o = {}) => ({ bar: { rows: [{ label: o.label || "", segs: parts.map((n, i) => ({ n, color: COLS[i % COLS.length], txt: o.txt ? o.txt[i] : undefined })) }], top: o.top, brace: o.brace, bh: o.bh, fs: o.fs, square: o.square } });
+  return { R, pick, gcd, gcdAll, simp, fr, frText, fmt, rat, bar, whole, COLS };
+})();
+
+(() => { const st = document.createElement("style"); st.textContent = `
+.u6x { display: flex; flex-direction: column; gap: 12px; height: 100%; }
+.u6x-top { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.u6x-ctl { display: flex; gap: 6px; align-items: center; background: #fff; border: 2px solid var(--line, #E1E6F0); border-radius: 12px; padding: 6px 10px; }
+.u6x-ctl b { font: 800 18px var(--body); min-width: 74px; }
+.u6x-ctl span { font: 800 26px var(--body); min-width: 34px; text-align: center; }
+.u6x-ctl button { font: 800 18px var(--body); width: 38px; height: 38px; padding: 0; }
+.u6x-pic { background: #fff; border-radius: 14px; border: 2px solid var(--line, #E1E6F0); padding: 8px 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: center; }
+.u6x-pic svg { width: 100%; height: auto; display: block; }
+.u6x-read { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.u6x-read div { background: #fff; border: 2px solid var(--line, #E1E6F0); border-radius: 12px; padding: 8px 10px; }
+.u6x-read b { display: block; font: 800 12px var(--body); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.u6x-read span { font: 800 24px var(--body); }
+.u6x-read .u6pp { background: #FFF4F2; border-color: var(--coral); } .u6x-read .u6pw { background: #EEF4FF; border-color: var(--blue); }
+.u6x-why { font-size: 17px; line-height: 1.45; }
+#student .explorer-host { height: auto !important; padding: 16px; border: 2px solid var(--ink); }
+#student .explorer-host + ol { background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 14px 18px 14px 44px; font-size: 18px; line-height: 1.5; margin-top: 14px; }
+#student .explorer-host + ol::before { content: "Think about"; display: block; margin-left: -26px; font: 800 16px var(--body); color: var(--coral); }
+.u7x-side { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 12px; align-items: center; } .u7x-side .u6x-read { grid-template-columns: 1fr; gap: 6px; } .u7x-side .u6x-read div { padding: 5px 10px; } .u7x-side .u6x-read span { font-size: 20px; }
+@media (max-width: 760px) { .u7x-side { grid-template-columns: 1fr; } .u6x-read { grid-template-columns: 1fr 1fr; } .u6x-pic { grid-template-columns: 1fr; } }
+.sec-graph [data-anim] svg[aria-label="Bar model"] { background: #fff; border-radius: 22px; }
+.pp .svgwrap svg[aria-label="Bar model"] { width: 100%; height: auto; max-height: 100%; } .pp .svgwrap { width: min(100%, 900px); display: flex; align-items: center; }
+.bu-g svg[aria-label="Bar model"] { width: 100%; height: auto; }
+.col > .svgwrap:has(svg[aria-label="Coordinate grid"]) { width: min(430px, 34vh) !important; } /* I do / We do grids fit under the question */
+.col > .svgwrap:has(svg[aria-label="Graph"]) { width: min(520px, 46vh) !important; }
+.sec-graph [data-anim] svg[aria-label="Graph"] { width: 100%; height: auto; }
+.pp .svgwrap svg[aria-label="Graph"] { width: min(100%, 70vh); height: auto; display: block; margin: 0 auto; }
+.u6e .ext-q { font-size: 22px; line-height: 1.4; } .ext-big.u6e .ext-q { font-size: 30px; }
+.u6e .u6e-pic { background: #fff; border-radius: 12px; padding: 6px; margin: 10px 0; }
+.u6e .u6e-pic svg { width: 100%; max-width: 620px; height: auto; }
+.u6e input { font: 800 22px var(--body); width: 200px; padding: 5px 10px; border: 2px solid var(--ink); border-radius: 8px; }
+`; document.head.appendChild(st); })();
+
+// ---------- the ratio builder: choose how many of each colour; see the ratio, the whole and the fractions ----------
+// cfg: { names: ["Red", "Blue"], start: [3, 5], max: 12, show: ["ratio", "total", "frac", "partfrac", "pct"] }
+function mountRatio(host, cfg) {
+  const N = cfg.names || ["Red", "Blue"], max = cfg.max || 12, v = (cfg.start || [3, 5]).slice();
+  host.innerHTML = `<div class="u6x"><div class="u6x-top">${N.map((n, i) => `<div class="u6x-ctl"><b style="color:${COL[U6.COLS[i]]}">${esc(n)}</b><button type="button" data-d="${i}:-1" aria-label="fewer ${esc(n)}">−</button><span data-n="${i}"></span><button type="button" data-d="${i}:1" aria-label="more ${esc(n)}">+</button></div>`).join("")}
+    <button type="button" data-swap>Swap the order</button><button type="button" data-rand>🎲 New</button></div>
+    <div class="u6x-pic"><div data-dots></div><div data-whole></div></div>
+    <div class="u6x-read"><div class="u6pp"><b>Ratio (part : part)</b><span data-r></span></div><div class="u6pp"><b>Simplest form</b><span data-s></span></div><div class="u6pw"><b>Parts in the whole</b><span data-t></span></div><div class="u6pw"><b>${esc(N[0])} as a fraction of the whole</b><span data-f></span></div></div>
+    <div class="u6x-why" data-why></div></div>`;
+  const q = (s) => host.querySelector(s);
+  function draw() {
+    const t = v.reduce((a, b) => a + b, 0), s = U6.simp(v);
+    host.querySelectorAll("[data-n]").forEach((e) => (e.textContent = v[+e.dataset.n]));
+    q("[data-dots]").innerHTML = graph(U6.bar(v, { names: N, dots: true, units: max }), 420);
+    q("[data-whole]").innerHTML = graph(U6.whole(v, { top: `the whole: ${t} parts` }), 420);
+    q("[data-r]").innerHTML = tex(U6.rat(v)); q("[data-s]").innerHTML = tex(U6.rat(s)); q("[data-t]").textContent = t; q("[data-f]").innerHTML = tex(U6.fr(v[0], t)) + (U6.gcd(v[0], t) > 1 ? ` = ${tex(U6.fr(v[0], t, { simp: true }))}` : "");
+    q("[data-why]").innerHTML = `For every <b>${v[0]}</b> ${esc(N[0].toLowerCase())} there ${v[1] === 1 ? "is" : "are"} <b>${v[1]}</b> ${esc(N[1].toLowerCase())}${v.length > 2 ? ` and <b>${v[2]}</b> ${esc(N[2].toLowerCase())}` : ""}. The ratio compares the parts with each other; the fraction compares one part with the whole (${t} altogether). ${esc(N[0])} is ${tex(U6.fr(v[0], v[1]))} of ${esc(N[1].toLowerCase())}, and ${Math.round((v[0] / t) * 1000) / 10}% of the whole.`;
+  }
+  host.querySelectorAll("[data-d]").forEach((b) => (b.onclick = () => { const [i, d] = b.dataset.d.split(":").map(Number); v[i] = Math.min(max, Math.max(1, v[i] + d)); draw(); }));
+  q("[data-swap]").onclick = () => { v.reverse(); N.reverse(); host.querySelectorAll(".u6x-ctl b").forEach((e, i) => { e.textContent = N[i]; e.style.color = COL[U6.COLS[i]]; }); draw(); };
+  q("[data-rand]").onclick = () => { for (let i = 0; i < v.length; i++) v[i] = U6.R(1, max); draw(); };
+  draw();
+}
+
+// ---------- extension: a random question generator with Easy / Medium / Hard ----------
+// spec: { title, intro, note, make(level) → { q, ans, t?: "num" | "ratio", form?, spec?, work } }
+function u6Ext(spec) {
+  function widget(big) {
+    const S = state.ext || (state.ext = { level: "easy", correct: 0, tried: 0, streak: 0, best: 0 });
+    const d = document.createElement("div"); d.className = "ext u6e" + (big ? " ext-big" : "");
+    d.innerHTML = `<div class="ext-ctl"><div class="tierpick" data-g="level"><button class="g" data-v="easy">Easy</button><button class="y" data-v="medium">Medium</button><button class="r" data-v="hard">Hard</button></div><span class="small" data-score></span></div>
+      <div class="q"><div class="ext-q" data-q></div><div class="u6e-pic" data-pic hidden></div>
+      <div class="qactions"><input type="text" data-a aria-label="Your answer" autocomplete="off"><button data-go class="primary">Check</button><button data-vis>${esc(spec.visLabel || "Show the graph")}</button><button data-work>Show working</button><button data-new>Next question</button><span class="fb small"></span></div>
+      <div class="model hidden" data-w></div></div><p class="small muted ext-note">${spec.note}</p>`;
+    let q, tries, helped, done; const fb = d.querySelector(".fb"), w = d.querySelector("[data-w]"), inp = d.querySelector("[data-a]"), pic = d.querySelector("[data-pic]");
+    const score = () => { d.querySelector("[data-score]").innerHTML = `Correct: <b>${S.correct}</b> · Streak: <b>${S.streak}</b> · Best streak: <b>${S.best}</b>`; };
+    const sync = () => d.querySelectorAll(".tierpick button").forEach((b) => b.classList.toggle("primary", b.dataset.v === S.level));
+    const fresh = () => { q = spec.make(S.level); tries = 0; helped = false; done = false; d.querySelector("[data-q]").innerHTML = tex(q.q); pic.hidden = true; pic.innerHTML = q.spec ? graph(q.spec, big ? 600 : 480) : ""; d.querySelector("[data-vis]").hidden = !q.spec;
+      inp.placeholder = q.t === "ratio" ? "e.g. 3 : 5" : "your answer"; w.innerHTML = tex(q.work); w.classList.add("hidden"); inp.value = ""; fb.textContent = ""; };
+    const check = () => {
+      if (done || !inp.value.trim()) return; tries++;
+      const ok = checkPart({ t: q.t || "num", v: q.ans, form: q.form }, inp.value);
+      if (ok) { done = true; if (!helped && tries === 1) { S.correct++; S.streak++; S.best = Math.max(S.best, S.streak); } fb.textContent = "✓ Correct! Press Next question."; fb.style.color = "var(--teal)"; }
+      else { S.streak = 0; fb.textContent = tries >= 2 ? "Not yet. Look at the graph again, or press Show working." : "Not quite. Check the units and the scale on each axis, then try again."; fb.style.color = "var(--coral)"; }
+      if (tries === 1) S.tried++; save(); score();
+    };
+    d.querySelectorAll(".tierpick button").forEach((b) => (b.onclick = () => { S.level = b.dataset.v; save(); sync(); fresh(); }));
+    d.querySelector("[data-go]").onclick = check; inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); check(); } });
+    d.querySelector("[data-vis]").onclick = () => { pic.hidden = false; };
+    d.querySelector("[data-work]").onclick = () => { w.classList.remove("hidden"); pic.hidden = !q.spec; helped = true; };
+    d.querySelector("[data-new]").onclick = fresh; d.addEventListener("click", (e) => e.stopPropagation());
+    sync(); score(); fresh(); return d;
+  }
+  return { widget, make: spec.make, title: spec.title, intro: spec.intro };
+}
+
+// ---------- Unit 6 diagrams: double number lines and ratio tables (graph() draws these through EXTRA_GRAPHS) ----------
+const EXTRA_GRAPHS = {
+
+  // A real-life graph: axes with units, numbers by the axes, titles centred, lines that bend (piecewise), smooth curves, points and labels.
+  // { xr: [0, 10, 1], yr: [0, 50, 5], xt: "Time (minutes)", yt: "Distance (km)", xl, yl (label steps), aspect, sketch,
+  //   lines: [{ pts: [[x, y], ...], color, dash, width, label, lx, ly }], curves: [{ pts, color }], dots: [{ x, y, color, label, dx, dy }],
+  //   reads: [{ x, y, color }] (dashed lines from the axes to a point), marks: [{ x, y, t, color }] (letters for sections) }
+  rl(o, px = 300) {
+    const asp = o.aspect || 1.35, W = px * asp, H = px, fs = Math.max(13, px / 18);
+    const [x0, x1, xs] = o.xr, [y0, y1, ys] = o.yr, pl = fs * (o.sketch ? 2.2 : 2 + 0.62 * Math.max(...[y0, y1].map((v) => String(v).length))) + fs * 0.6, pb = fs * 2.9, pt = fs * 1.7, pr = fs * 1.1;
+    const X = (x) => pl + ((x - x0) / (x1 - x0)) * (W - pl - pr), Y = (y) => H - pb - ((y - y0) / (y1 - y0)) * (H - pb - pt);
+    const nx = Math.round((x1 - x0) / xs), ny = Math.round((y1 - y0) / ys), xl = o.xl || xs * (nx > 10 ? 2 : 1), yl = o.yl || ys * (ny > 8 ? 2 : 1);
+    const num = (v) => String(+(+v).toFixed(2)).replace("-", "−"), C = (c, d) => (c ? COL[c] || c : d);
+    const T = (x, y, t, a = "middle", c = "#4A4F75", w = 700, size = fs) => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="${a}" fill="${c}" font-weight="${w}" stroke="#fff" stroke-width="3" paint-order="stroke" font-family="Nunito,sans-serif">${esc(String(t))}</text>`;
+    let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Graph" style="font-family:Nunito,sans-serif"><rect x="0" y="0" width="${W}" height="${H}" fill="#fff" rx="${fs * 0.4}"/>`;
+    if (!o.sketch) {
+      for (let i = 0; i <= nx; i++) { const x = x0 + i * xs; g += `<line x1="${X(x)}" y1="${Y(y0)}" x2="${X(x)}" y2="${Y(y1)}" stroke="#E1E6F0"/>`; }
+      for (let i = 0; i <= ny; i++) { const y = y0 + i * ys; g += `<line x1="${X(x0)}" y1="${Y(y)}" x2="${X(x1)}" y2="${Y(y)}" stroke="#E1E6F0"/>`; }
+      for (let x = x0; x <= x1 + 1e-9; x += xl) g += T(X(x), Y(y0) + fs * 1.15, num(x));
+      for (let y = y0 + yl; y <= y1 + 1e-9; y += yl) g += T(X(x0) - fs * 0.4, Y(y) + fs * 0.35, num(y), "end");
+    } else g += T(X(x0) - fs * 0.4, Y(y0) + fs * 1.1, "0", "end");
+    g += `<line x1="${X(x0)}" y1="${Y(y0)}" x2="${X(x1) + fs * 0.4}" y2="${Y(y0)}" stroke="#23264A" stroke-width="${fs / 8}"/><line x1="${X(x0)}" y1="${Y(y0)}" x2="${X(x0)}" y2="${Y(y1) - fs * 0.4}" stroke="#23264A" stroke-width="${fs / 8}"/>`;
+    if (o.xt) g += T((X(x0) + X(x1)) / 2, H - fs * 0.45, o.xt, "middle", "#23264A", 800);
+    if (o.yt) g += `<text transform="translate(${fs * 1.05} ${(Y(y0) + Y(y1)) / 2}) rotate(-90)" font-size="${fs}" text-anchor="middle" fill="#23264A" font-weight="800">${esc(o.yt)}</text>`;
+    for (const r of o.reads || []) { const c = C(r.color, "#8A90AD"); g += `<path d="M${X(x0)} ${Y(r.y)} H${X(r.x)} V${Y(y0)}" fill="none" stroke="${c}" stroke-width="${fs / 9}" stroke-dasharray="6 5"/>`; }
+    const smooth = (P) => { if (P.length < 3) return `M${P.map(([x, y]) => `${X(x)} ${Y(y)}`).join(" L")}`; const Q = P.map(([x, y]) => [X(x), Y(y)]); let d = `M${Q[0][0]} ${Q[0][1]}`;
+      for (let i = 0; i < Q.length - 1; i++) { const p0 = Q[i - 1] || Q[i], p1 = Q[i], p2 = Q[i + 1], p3 = Q[i + 2] || p2; d += ` C${p1[0] + (p2[0] - p0[0]) / 6} ${p1[1] + (p2[1] - p0[1]) / 6} ${p2[0] - (p3[0] - p1[0]) / 6} ${p2[1] - (p3[1] - p1[1]) / 6} ${p2[0]} ${p2[1]}`; } return d; };
+    for (const c of o.curves || []) g += `<path d="${smooth(c.pts)}" fill="none" stroke="${C(c.color, COL.accent3)}" stroke-width="${(c.width || 3) * fs / 13}" stroke-linecap="round" ${c.dash ? 'stroke-dasharray="9 6"' : ""}/>`;
+    for (const l of o.lines || []) g += `<polyline points="${l.pts.map(([x, y]) => `${X(x)},${Y(y)}`).join(" ")}" fill="none" stroke="${C(l.color, COL.accent3)}" stroke-width="${(l.width || 3) * fs / 13}" stroke-linejoin="round" stroke-linecap="round" ${l.dash ? 'stroke-dasharray="9 6"' : ""}/>`;
+    for (const l of [...(o.lines || []), ...(o.curves || [])]) if (l.label) { const P = l.pts, a = P[Math.max(0, P.length - 2)], b = P[P.length - 1], [lx, ly] = l.lx !== undefined ? [l.lx, l.ly] : [a[0] + (b[0] - a[0]) * 0.8, a[1] + (b[1] - a[1]) * 0.8]; g += T(X(lx), Y(ly) - fs * 0.6, l.label, l.lx !== undefined ? "middle" : "end", C(l.color, COL.accent3), 800); }
+    for (const d of o.dots || []) { g += `<circle cx="${X(d.x)}" cy="${Y(d.y)}" r="${fs * 0.36}" fill="${C(d.color, COL.accent1)}" stroke="#fff" stroke-width="${fs / 10}"/>`; if (d.label) g += T(X(d.x) + (d.dx || 0) * fs, Y(d.y) - fs * 0.7 + (d.dy || 0) * fs, d.label, d.anchor || "middle", C(d.color, COL.accent1), 800); }
+    for (const m of o.marks || []) { { const rw = Math.max(fs * 0.75, String(m.t).length * fs * 0.33 + fs * 0.35); g += `<rect x="${X(m.x) - rw}" y="${Y(m.y) - fs * 0.75}" width="${2 * rw}" height="${fs * 1.5}" rx="${fs * 0.75}" fill="#fff" stroke="${C(m.color, "#23264A")}" stroke-width="${fs / 9}"/>`; } g += T(X(m.x), Y(m.y) + fs * 0.36, m.t, "middle", C(m.color, "#23264A"), 800); }
+    return g + "</svg>";
+  },
+  // { rows: [{ label, vals: [..] }, { label, vals }], hide: [[row, i], ...] shown as "?", hl: i (a column picked out), arrows: [{ from, to, t }] }
+  // A container seen from the side: prof = [[height 0..1, width 0..1], ...] from the bottom up (repeat a height for a step),
+  // fill = how full (0..1), labels = [{ y, t }] written on the right at that height (0..1), title under it.
+  ctn(o, px = 300) {
+    const W = px * (o.labels ? 1.3 : 0.95), H = px, fs = Math.max(12, px / 22), top = fs * 0.8, bot = H - fs * (o.title ? 2.2 : 0.8), cx = W * (o.labels ? 0.3 : 0.5), mw = W * (o.labels ? 0.4 : 0.8);
+    const Y = (y) => bot - y * (bot - top), P = o.prof, L = P.map(([y, w]) => [cx - (w * mw) / 2, Y(y)]), R = P.map(([y, w]) => [cx + (w * mw) / 2, Y(y)]).reverse();
+    const poly = [...L, ...R].map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" "), id = "ct" + Math.random().toString(36).slice(2, 8), f = Math.max(0, Math.min(1, o.fill || 0));
+    let g = `<svg viewBox="0 0 ${W.toFixed(0)} ${H}" width="100%" role="img" aria-label="Container" style="max-width:${W.toFixed(0)}px;display:block;margin:auto"><defs><clipPath id="${id}"><polygon points="${poly}"/></clipPath></defs>`;
+    if (f > 0) g += `<rect x="0" y="${Y(f).toFixed(1)}" width="${W.toFixed(0)}" height="${(bot - Y(f)).toFixed(1)}" fill="#7FB8F0" opacity=".75" clip-path="url(#${id})"/>`;
+    g += `<polyline points="${L.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ")} ${R.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ")}" fill="none" stroke="#23264A" stroke-width="${fs / 5}" stroke-linejoin="round"/>`;
+    g += `<line x1="${(cx - mw * 0.62).toFixed(1)}" y1="${bot}" x2="${(cx + mw * 0.62).toFixed(1)}" y2="${bot}" stroke="#23264A" stroke-width="${fs / 5}"/>`;
+    for (const l of o.labels || []) g += `<text x="${(cx + mw / 2 + fs * 0.5).toFixed(1)}" y="${(Y(l.y) + fs * 0.35).toFixed(1)}" font-family="var(--body), sans-serif" font-size="${fs}" font-weight="700" fill="#23264A">${esc(l.t)}</text>`;
+    if (o.title) g += `<text x="${cx.toFixed(1)}" y="${(H - fs * 0.5).toFixed(1)}" text-anchor="middle" font-family="var(--body), sans-serif" font-size="${fs}" font-weight="800" fill="#23264A">${esc(o.title)}</text>`;
+    return g + "</svg>";
+  },
+
+  // A proportion table: { heads: ["Hours", "Pay (£)"], rows: [[1, 8], [3, "?"]], down: [{ from: 0, to: 1, t: "× 3" }] (scale factors, left side), across: "× 8" (constant, along the top) }
+  ptab(o, px = 300) {
+    const nc = o.heads.length, nr = o.rows.length, W = px * 1.4, fs = Math.max(15, W / 22), nd = (o.down || []).length, padL = nd ? fs * (3.6 + 1.5 * nd) : fs * 0.6, padT = o.across ? fs * 2.4 : fs * 0.6, cw = (W - padL - fs * 0.8) / nc, rh = fs * 2.1, H = padT + rh * (nr + 1) + fs * 0.6;
+    let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Proportion table" style="font-family:Nunito,sans-serif"><rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="${fs * 0.5}" fill="#fff"/>`;
+    const x0 = padL, y0 = padT;
+    o.heads.forEach((h, c) => { const col = COL[U6.COLS[c]] || "#23264A", hf = Math.min(fs * 0.95, (cw * 0.92) / (String(h).length * 0.56)); g += `<rect x="${x0 + c * cw}" y="${y0}" width="${cw}" height="${rh}" fill="${col}" fill-opacity=".16" stroke="#23264A" stroke-width="1.5"/><text x="${x0 + c * cw + cw / 2}" y="${y0 + rh * 0.64}" font-size="${hf}" font-weight="800" text-anchor="middle" fill="#23264A">${esc(h)}</text>`; });
+    o.rows.forEach((row, r) => row.forEach((v, c) => { const y = y0 + rh * (r + 1), q = v === "?" || v === "";
+      g += `<rect x="${x0 + c * cw}" y="${y}" width="${cw}" height="${rh}" fill="#fff" stroke="#23264A" stroke-width="1.5"/><text x="${x0 + c * cw + cw / 2}" y="${y + rh * 0.66}" font-size="${fs * 1.1}" font-weight="800" text-anchor="middle" fill="${q ? "var(--coral)" : "#23264A"}">${q ? "?" : esc(typeof v === "number" ? U6.fmt(v) : v)}</text>`; }));
+    const P = "var(--purple, #6B4FBB)";
+    (o.down || []).map((a, i) => [a, i]).sort((p1, p2) => Math.abs(p1[0].to - p1[0].from) - Math.abs(p2[0].to - p2[0].from)).forEach(([a], j) => { const ya = y0 + rh * (a.from + 1.5), yb = y0 + rh * (a.to + 1.5), xl = x0 - fs * 0.3, bw = fs * (1.6 + 1.5 * j) * 2;
+      g += `<path d="M${xl} ${ya} Q ${xl - bw} ${(ya + yb) / 2} ${xl} ${yb}" fill="none" stroke="${P}" stroke-width="2.2" marker-end="url(#ahp)"/><text x="${xl - bw / 2 - fs * 0.25}" y="${(ya + yb) / 2 + fs * 0.35}" font-size="${fs * 0.85}" font-weight="800" text-anchor="end" fill="${P}" stroke="#fff" stroke-width="4" paint-order="stroke">${esc(a.t)}</text>`; });
+    if (o.across) { const xa = x0 + cw * 0.5, xb = x0 + cw * 1.5, yt = y0 - fs * 0.2;
+      g += `<path d="M${xa} ${yt} Q ${(xa + xb) / 2} ${yt - fs * 2} ${xb} ${yt}" fill="none" stroke="var(--teal, #138A8A)" stroke-width="2.2" marker-end="url(#aht)"/><text x="${(xa + xb) / 2}" y="${yt - fs * 0.95}" font-size="${fs * 0.9}" font-weight="800" text-anchor="middle" fill="var(--teal, #138A8A)" stroke="#fff" stroke-width="4" paint-order="stroke">${esc(o.across)}</text>`; }
+    return g + `<defs><marker id="ahp" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="${P}"/></marker><marker id="aht" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--teal, #138A8A)"/></marker></defs></svg>`;
+  },
+
+  dnl(o, px = 300) {
+    const W = px * 1.7, n = o.rows[0].vals.length, fs = Math.max(14, W / 22), lw = Math.min(W * 0.26, Math.max(...o.rows.map((r) => String(r.label).length)) * fs * 0.56 + 16);
+    const H = fs * 8.6, y1 = fs * 2.8, y2 = fs * 6.2, x0 = lw + fs, x1 = W - fs * 1.4, X = (i) => x0 + (i / (n - 1)) * (x1 - x0), hid = (r, i) => (o.hide || []).some(([a, b]) => a === r && b === i);
+    let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Double number line" style="font-family:Nunito,sans-serif"><rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="${fs * 0.6}" fill="#fff"/>`;
+    if (o.hl !== undefined) g += `<rect x="${X(o.hl) - fs * 1.6}" y="${y1 - fs * 1.9}" width="${fs * 3.2}" height="${y2 - y1 + fs * 3.8}" rx="${fs * 0.5}" fill="var(--amber, #F2B33D)" fill-opacity=".22"/>`;
+    [y1, y2].forEach((y, r) => { const row = o.rows[r], c = COL[U6.COLS[r]] || "var(--ink)";
+      g += `<text x="${lw - 4}" y="${y + fs * 0.35}" font-size="${fs}" font-weight="800" text-anchor="end" fill="${c}">${esc(row.label)}</text>`;
+      g += `<line x1="${x0 - fs * 0.6}" y1="${y}" x2="${x1 + fs * 0.6}" y2="${y}" stroke="#23264A" stroke-width="${W / 300}" stroke-linecap="round"/>`;
+      row.vals.forEach((v, i) => { const x = X(i), up = r === 0; g += `<line x1="${x}" y1="${y - fs * 0.5}" x2="${x}" y2="${y + fs * 0.5}" stroke="#23264A" stroke-width="${W / 420}"/>`;
+        const t = hid(r, i) ? "?" : U6.fmt(v); g += `<text x="${x}" y="${up ? y - fs * 0.85 : y + fs * 1.55}" font-size="${fs * 1.05}" font-weight="800" text-anchor="middle" fill="${hid(r, i) ? "var(--coral)" : "#23264A"}">${t}</text>`; }); });
+    (o.arrows || []).forEach((a) => { const xa = X(a.from), xb = X(a.to), ym = (y1 + y2) / 2, mid = (xa + xb) / 2;
+      g += `<path d="M${xa + 4} ${ym} Q ${mid} ${ym - fs * 1.1} ${xb - 4} ${ym}" fill="none" stroke="var(--purple, #6B4FBB)" stroke-width="${W / 360}" marker-end="url(#ah)"/><text x="${mid}" y="${ym - fs * 0.7}" font-size="${fs * 0.85}" font-weight="800" text-anchor="middle" fill="var(--purple, #6B4FBB)">${esc(a.t)}</text>`; });
+    return g + `<defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--purple, #6B4FBB)"/></marker></defs></svg>`;
+  },
+  // { heads: ["Flour (g)", "Sugar (g)"], rows: [[200, 50], [400, "?"]], arrows: [{ from: 0, to: 1, t: "× 2" }] }: arrows down the right-hand side
+  rtab(o, px = 300) {
+    const nc = o.heads.length, nr = o.rows.length, W = px * 1.3, fs = Math.max(15, W / 22), cw = (W - fs * 6) / nc, rh = fs * 2.1, H = rh * (nr + 1) + fs;
+    let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ratio table" style="font-family:Nunito,sans-serif"><rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="${fs * 0.5}" fill="#fff"/>`;
+    const x0 = fs * 0.5, y0 = fs * 0.5;
+    o.heads.forEach((h, c) => { const col = COL[U6.COLS[c]] || "#23264A", hf = Math.min(fs * 0.95, (cw * 0.92) / (String(h).length * 0.56)); g += `<rect x="${x0 + c * cw}" y="${y0}" width="${cw}" height="${rh}" fill="${col}" fill-opacity=".16" stroke="#23264A" stroke-width="1.5"/><text x="${x0 + c * cw + cw / 2}" y="${y0 + rh * 0.5 + hf * 0.36}" font-size="${hf}" font-weight="800" text-anchor="middle" fill="${col}">${esc(h)}</text>`; });
+    o.rows.forEach((row, r) => row.forEach((v, c) => { const y = y0 + rh * (r + 1), q = v === "?" || v === "";
+      g += `<rect x="${x0 + c * cw}" y="${y}" width="${cw}" height="${rh}" fill="#fff" stroke="#23264A" stroke-width="1.5"/><text x="${x0 + c * cw + cw / 2}" y="${y + rh * 0.66}" font-size="${fs * 1.1}" font-weight="800" text-anchor="middle" fill="${q ? "var(--coral)" : "#23264A"}">${q ? "?" : esc(typeof v === "number" ? U6.fmt(v) : v)}</text>`; }));
+    const xr = x0 + nc * cw + fs * 0.4;
+    (o.arrows || []).forEach((a) => { const ya = y0 + rh * (a.from + 1.5), yb = y0 + rh * (a.to + 1.5);
+      g += `<path d="M${xr} ${ya} Q ${xr + fs * 1.6} ${(ya + yb) / 2} ${xr} ${yb}" fill="none" stroke="var(--purple, #6B4FBB)" stroke-width="2.2" marker-end="url(#ah2)"/><text x="${xr + fs * 1.5}" y="${(ya + yb) / 2 + fs * 0.35}" font-size="${fs * 0.9}" font-weight="800" fill="var(--purple, #6B4FBB)">${esc(a.t)}</text>`; });
+    return g + `<defs><marker id="ah2" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--purple, #6B4FBB)"/></marker></defs></svg>`;
+  },
+};
+
+const U7 = U6; // same helpers
+
+// ---------- Unit 7 graph spec helpers ----------
+const RLG = (xr, yr, xt, yt, o = {}) => ({ rl: { xr, yr, xt, yt, ...o } });
+const LN = (pts, color = "accent3", label, lx, ly, o = {}) => ({ pts, color, label, lx, ly, ...o });
+const DT = (x, y, label, color = "accent1", o = {}) => ({ x, y, label, color, ...o });
+// a tidy axis: the smallest "nice" top (and step) that fits v, aiming for about n steps
+const niceAxis = (v, n = 8) => { const raw = v / n, p = Math.pow(10, Math.floor(Math.log10(raw || 1))), st = [1, 2, 5, 10].map((k) => k * p).find((k) => k >= raw) || 10 * p; return [0, Math.ceil(v / st) * st, st]; };
+const money2 = (v) => (Number.isInteger(v) ? `£${v}` : `£${v.toFixed(2)}`);
+
+const U8 = U7; // Unit 8 uses the same helpers
+const PT = (heads, rows, o = {}) => ({ ptab: { heads, rows, ...o } });
+
+// ---------- Unit 9 data diagrams ----------
+const _T9 = (x, y, t, fs, a = "middle", c = "#23264A", w = 800) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${fs.toFixed(1)}" text-anchor="${a}" fill="${c}" font-weight="${w}" font-family="Nunito,sans-serif">${esc(String(t))}</text>`;
+const _C9 = (c, i) => (c ? COL[c] || c : COL[["accent1", "accent3", "accent2", "accent4", "accent5"][i % 5]] || "#4A6CF7");
+Object.assign(EXTRA_GRAPHS, {
+  // A bar chart: { cats: ["Red", ...], vals: [..] | series: [{ name, vals, color }], xt, yt, ymax, ystep, gap (default true; false = touching bars for grouped data),
+  //   hide: [i] (that bar is missing: "?"), top (write each value on its bar), line: { y, t } (dashed line, e.g. the mean), cubes (a line every 1 unit), colors: [..] (one per bar) }
+  bc(o, px = 300) {
+    const S = o.series || [{ vals: o.vals, color: o.color }], n = o.cats.length, all = S.flatMap((s) => s.vals.filter((v) => typeof v === "number"));
+    const step = o.ystep || niceAxis(Math.max(...all, o.line ? o.line.y : 0), 6)[2], ymax = o.ymax || Math.ceil(Math.max(...all, o.line ? o.line.y : 0) / step) * step || step;
+    const W = px * (o.aspect || 1.45), H = px, fs = Math.max(13, px / 17), pl = fs * (2.4 + 0.6 * String(ymax).length), pr = fs * (o.line ? 4.2 : 1), pt = fs * (S.length > 1 ? 2.4 : 1.2), pb = fs * (o.xt ? 3.4 : 2.2);
+    const X0 = pl, X1 = W - pr, Y = (v) => H - pb - (v / ymax) * (H - pb - pt), bw = (X1 - X0) / n, gap = o.gap !== false;
+    let g = `<svg viewBox="0 0 ${W.toFixed(0)} ${H}" role="img" aria-label="Bar chart" style="font-family:Nunito,sans-serif"><rect width="${W.toFixed(0)}" height="${H}" fill="#fff" rx="${fs * 0.4}"/>`;
+    for (let v = 0; v <= ymax + 1e-9; v += step) { g += `<line x1="${X0}" y1="${Y(v)}" x2="${X1}" y2="${Y(v)}" stroke="#E1E6F0"/>` + _T9(X0 - fs * 0.4, Y(v) + fs * 0.35, +v.toFixed(2), fs, "end", "#4A4F75", 700); }
+    const lab = Math.min(fs, ...o.cats.map((c) => (bw * 0.98) / Math.max(1, String(c).length * 0.55)));
+    o.cats.forEach((c, i) => { g += _T9(X0 + bw * (i + 0.5), Y(0) + fs * 1.25, c, Math.max(10, lab), "middle", "#4A4F75", 700); });
+    S.forEach((s, si) => s.vals.forEach((v, i) => {
+      const inner = gap ? bw * 0.62 : bw, w = inner / S.length, x = X0 + bw * i + (bw - inner) / 2 + si * w, col = o.colors ? _C9(o.colors[i], i) : _C9(s.color, si);
+      if ((o.hide || []).includes(i) || v === "?") { g += _T9(x + w / 2, Y(0) - fs * 0.5, "?", fs * 1.3, "middle", "var(--coral, #E5484D)"); return; }
+      g += `<rect x="${x.toFixed(1)}" y="${Y(v).toFixed(1)}" width="${w.toFixed(1)}" height="${(Y(0) - Y(v)).toFixed(1)}" fill="${col}" fill-opacity=".85" stroke="#23264A" stroke-width="${gap ? 1.2 : 1.6}"/>`;
+      if (o.cubes) for (let k = 1; k < v; k++) g += `<line x1="${x}" y1="${Y(k)}" x2="${x + w}" y2="${Y(k)}" stroke="#fff" stroke-width="1.5"/>`;
+      if (o.top) g += _T9(x + w / 2, Y(v) - fs * 0.35, +(+v).toFixed(2), fs * 0.95);
+    }));
+    g += `<line x1="${X0}" y1="${Y(0)}" x2="${X1}" y2="${Y(0)}" stroke="#23264A" stroke-width="${fs / 7}"/><line x1="${X0}" y1="${Y(0)}" x2="${X0}" y2="${pt - fs * 0.3}" stroke="#23264A" stroke-width="${fs / 7}"/>`;
+    if (o.line) { g += `<line x1="${X0}" y1="${Y(o.line.y)}" x2="${X1}" y2="${Y(o.line.y)}" stroke="var(--coral, #E5484D)" stroke-width="${fs / 6}" stroke-dasharray="8 6"/>` + _T9(X1 + fs * 0.3, Y(o.line.y) + fs * 0.35, o.line.t || "mean", fs * 0.9, "start", "var(--coral, #E5484D)"); }
+    if (o.xt) g += _T9((X0 + X1) / 2, H - fs * 0.5, o.xt, fs);
+    if (o.yt) g += `<text transform="translate(${fs * 1.05} ${((Y(0) + pt) / 2).toFixed(1)}) rotate(-90)" font-size="${fs}" text-anchor="middle" fill="#23264A" font-weight="800">${esc(o.yt)}</text>`;
+    if (S.length > 1) S.forEach((s, si) => { const x = X0 + si * fs * 7; g += `<rect x="${x}" y="${fs * 0.5}" width="${fs}" height="${fs}" fill="${_C9(s.color, si)}" stroke="#23264A"/>` + _T9(x + fs * 1.3, fs * 1.35, s.name, fs * 0.9, "start"); });
+    return g + "</svg>";
+  },
+  // A pie chart: { cats, vals, colors, show: "name" | "pct" | "frac" | "val" | "none" (written in the sector), legend (default true), title, hide: [i] (no label: "?") }
+  pie(o, px = 300) {
+    const legend = o.legend !== false, W = px * (legend ? 1.65 : 1.05), H = px, fs = Math.max(13, px / 17), r = H * 0.42, cx = legend ? r + fs : W / 2, cy = H / 2, tot = o.vals.reduce((a, b) => a + b, 0);
+    let g = `<svg viewBox="0 0 ${W.toFixed(0)} ${H}" role="img" aria-label="Pie chart" style="font-family:Nunito,sans-serif"><rect width="${W.toFixed(0)}" height="${H}" fill="#fff" rx="${fs * 0.4}"/>`, a0 = -Math.PI / 2;
+    const G = (a, b) => (b ? G(b, a % b) : a);
+    o.vals.forEach((v, i) => { const a1 = a0 + (v / tot) * 2 * Math.PI, col = o.colors ? _C9(o.colors[i], i) : _C9(null, i), big = a1 - a0 > Math.PI ? 1 : 0;
+      const p = (a, rr = r) => `${(cx + rr * Math.cos(a)).toFixed(1)} ${(cy + rr * Math.sin(a)).toFixed(1)}`;
+      g += v >= tot ? `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${col}" fill-opacity=".85" stroke="#23264A" stroke-width="2"/>` : `<path d="M${cx} ${cy} L${p(a0)} A${r} ${r} 0 ${big} 1 ${p(a1)} Z" fill="${col}" fill-opacity=".85" stroke="#23264A" stroke-width="2" stroke-linejoin="round"/>`;
+      const show = o.show || "none", am = (a0 + a1) / 2, gd = G(v, tot);
+      const t = (o.hide || []).includes(i) ? "?" : show === "name" ? o.cats[i] : show === "pct" ? `${+((v / tot) * 100).toFixed(1)}%` : show === "frac" ? (gd === tot / gd ? "1" : `${v / gd}/${tot / gd}`) : show === "val" ? v : "";
+      if (t !== "" && v / tot >= 0.06) { const [tx, ty] = p(am, r * 0.62).split(" ").map(Number); g += `<text x="${tx}" y="${ty + fs * 0.35}" font-size="${fs * (v / tot < 0.12 ? 0.8 : 1)}" text-anchor="middle" font-weight="800" fill="#23264A" stroke="#fff" stroke-width="3" paint-order="stroke">${esc(String(t))}</text>`; }
+      a0 = a1; });
+    if (legend) o.cats.forEach((c, i) => { const y = cy - (o.cats.length * fs * 1.6) / 2 + i * fs * 1.6, x = cx + r + fs * 1.4; g += `<rect x="${x}" y="${y}" width="${fs}" height="${fs}" fill="${o.colors ? _C9(o.colors[i], i) : _C9(null, i)}" fill-opacity=".85" stroke="#23264A"/>` + _T9(x + fs * 1.4, y + fs * 0.85, c, fs * 0.95, "start"); });
+    if (o.title) g += _T9(cx, fs * 1.1, o.title, fs);
+    return g + "</svg>";
+  },
+  // A tally chart: { heads: ["Colour", "Tally", "Frequency"], rows: [["Red", 7, 7], ["Blue", 12, "?"]] }: a number in the tally column is drawn as tally marks ("?" or "" is left to fill)
+  tally(o, px = 300) {
+    const nc = o.heads.length, nr = o.rows.length, maxT = Math.max(5, ...o.rows.map((r) => (typeof r[1] === "number" ? r[1] : 0))), W = px * 1.5, fs = Math.max(14, W / 24), rh = fs * 2.1, H = rh * (nr + 1) + fs;
+    const tw = Math.max(W * 0.38, (Math.ceil(maxT / 5) * 3.6 + 1) * fs * 0.62), ow = (W - fs - tw) / (nc - 1), cw = (c) => (c === 1 ? tw : ow), cx = (c) => fs * 0.5 + (c > 1 ? ow + tw + (c - 2) * ow : c * ow);
+    let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tally chart" style="font-family:Nunito,sans-serif"><rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="${fs * 0.5}" fill="#fff"/>`, y0 = fs * 0.5;
+    o.heads.forEach((h, c) => { g += `<rect x="${cx(c)}" y="${y0}" width="${cw(c)}" height="${rh}" fill="${(o.hc || []).includes(c) ? "#2E7D5B" : COL.accent1 || "#4A6CF7"}" fill-opacity="${(o.hc || []).includes(c) ? ".22" : ".14"}" stroke="#23264A" stroke-width="1.5"/>` + _T9(cx(c) + cw(c) / 2, y0 + rh * 0.66, h, Math.min(fs, (cw(c) * 0.92) / (String(h).length * 0.56))); });
+    o.rows.forEach((row, r) => row.forEach((v, c) => { const y = y0 + rh * (r + 1), q = v === "?" || v === "";
+      g += `<rect x="${cx(c)}" y="${y}" width="${cw(c)}" height="${rh}" fill="#fff" stroke="#23264A" stroke-width="1.5"/>`;
+      if (c === 1 && typeof v === "number") { let x = cx(c) + fs * 0.6; const yt = y + rh * 0.22, yb = y + rh * 0.78, sp = fs * 0.62;
+        for (let k = 0; k < v; k++) { const inG = k % 5; if (inG < 4) { g += `<line x1="${x + inG * sp}" y1="${yt}" x2="${x + inG * sp}" y2="${yb}" stroke="#23264A" stroke-width="${fs / 7}" stroke-linecap="round"/>`; }
+          else { g += `<line x1="${x - sp * 0.4}" y1="${yb - rh * 0.05}" x2="${x + 3.4 * sp}" y2="${yt + rh * 0.05}" stroke="#23264A" stroke-width="${fs / 7}" stroke-linecap="round"/>`; x += sp * 5.4; }
+          if (inG < 4 && k === v - 1) {} }
+      } else g += _T9(cx(c) + cw(c) / 2, y + rh * 0.68, q ? "?" : (typeof v === "number" ? U6.fmt(v) : v), Math.min(fs * 1.05, (cw(c) * 0.92) / (String(v).length * 0.56 || 1)), "middle", q ? "var(--coral, #E5484D)" : "#23264A"); }));
+    return g + "</svg>";
+  },
+  // Number cards in a row: { vals: [..], hl: [i] (picked out, e.g. the median), cross: [i] (crossed off), label }
+  cards(o, px = 300) {
+    const n = o.vals.length, W = px * 1.7, fs = Math.max(14, W / 26), bw = Math.min(fs * 3.4, (W - fs) / n), H = bw * 1.05 + fs * (o.label ? 2.6 : 1);
+    const x0 = (W - bw * n) / 2;
+    let g = `<svg viewBox="0 0 ${W} ${H.toFixed(0)}" role="img" aria-label="Number cards" style="font-family:Nunito,sans-serif"><rect width="${W}" height="${H.toFixed(0)}" rx="${fs * 0.5}" fill="#fff"/>`;
+    o.vals.forEach((v, i) => { const x = x0 + i * bw + bw * 0.06, w = bw * 0.88, y = fs * 0.5, hl = (o.hl || []).includes(i), cr = (o.cross || []).includes(i), q = v === "?";
+      g += `<rect x="${x}" y="${y}" width="${w}" height="${w}" rx="${w * 0.14}" fill="${hl ? "#FFF1C7" : "#fff"}" stroke="${hl ? "var(--amber, #F2B33D)" : "#23264A"}" stroke-width="${hl ? fs / 4 : fs / 8}"/>`;
+      g += _T9(x + w / 2, y + w * 0.62, q ? "?" : U6.fmt(v), Math.min(w * 0.46, (w * 0.9) / (String(U6.fmt(v)).length * 0.6)), "middle", q ? "var(--coral, #E5484D)" : cr ? "#A0A5BF" : "#23264A");
+      if (cr) g += `<line x1="${x + w * 0.15}" y1="${y + w * 0.85}" x2="${x + w * 0.85}" y2="${y + w * 0.15}" stroke="var(--coral, #E5484D)" stroke-width="${fs / 5}" stroke-linecap="round"/>`; });
+    if (o.label) g += _T9(W / 2, H - fs * 0.6, o.label, fs);
+    return g + "</svg>";
+  },
+});
+const U9 = U8; // Unit 9 uses the same helpers
+const BC = (cats, vals, o = {}) => ({ bc: { cats, vals, ...o } });
+const PIE = (cats, vals, o = {}) => ({ pie: { cats, vals, ...o } });
+const TAL = (heads, rows) => ({ tally: { heads, rows } });
+const CARDS = (vals, o = {}) => ({ cards: { vals, ...o } });
+
+Object.assign(EXTRA_GRAPHS, {
+  // A table of words or numbers that shrinks long text to fit: { heads, rows, widths (relative, optional), hl: [row] (highlighted), wide (aspect, default 1.5) }
+  tbl(o, px = 300) {
+    const nc = o.heads.length, nr = o.rows.length, W = px * (o.wide || 1.5), fs = Math.max(14, W / (nr < 3 ? 17 : 21)), rh = fs * 2.2, H = rh * (nr + 1) + fs;
+    const len = (v) => String(v).length, wts = o.widths || o.heads.map((h, c) => Math.max(3, len(h) * 0.75, ...o.rows.map((r) => len(r[c])))), tw = wts.reduce((a, b) => a + b, 0);
+    const cw = wts.map((w) => ((W - fs) * w) / tw), cx = cw.map((_, c) => fs * 0.5 + cw.slice(0, c).reduce((a, b) => a + b, 0));
+    const fit = (t, w, f) => Math.min(f, (w * 0.92) / Math.max(1, len(t) * 0.55));
+    let g = `<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" role="img" aria-label="Table" style="font-family:Nunito,sans-serif"><rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="${fs * 0.5}" fill="#fff"/>`, y0 = fs * 0.5;
+    const txt = (v) => (typeof v === "number" ? U6.fmt(v) : String(v)), hf = Math.min(...o.heads.map((h, c) => fit(h, cw[c], fs))), bf = Math.min(...o.rows.flatMap((row) => row.map((v, c) => fit(txt(v), cw[c], fs * 1.05))));
+    o.heads.forEach((h, c) => { g += `<rect x="${cx[c]}" y="${y0}" width="${cw[c]}" height="${rh}" fill="${(o.hc || []).includes(c) ? "#2E7D5B" : COL.accent1 || "#4A6CF7"}" fill-opacity="${(o.hc || []).includes(c) ? ".22" : ".14"}" stroke="#23264A" stroke-width="1.5"/>` + _T9(cx[c] + cw[c] / 2, y0 + rh * 0.66, h, hf); });
+    o.rows.forEach((row, r) => row.forEach((v, c) => { const y = y0 + rh * (r + 1), q = v === "?", t = txt(v);
+      g += `<rect x="${cx[c]}" y="${y}" width="${cw[c]}" height="${rh}" fill="${(o.hl || []).includes(r) ? "#FFF1C7" : (o.hc || []).includes(c) ? "#DDF3EA" : "#fff"}" stroke="#23264A" stroke-width="1.5"/>` + _T9(cx[c] + cw[c] / 2, y + rh * 0.68, t, q ? Math.max(bf, fs) : bf, "middle", q ? "var(--coral, #E5484D)" : "#23264A", c === 0 ? 800 : 700); }));
+    return g + "</svg>";
+  },
+});
+const TBL = (heads, rows, o = {}) => ({ tbl: { heads, rows, ...o } });
+
+(() => { const st = document.createElement("style"); st.textContent = `
+.col > .svgwrap:has(svg[aria-label="Table"]), .col > .svgwrap:has(svg[aria-label="Tally chart"]), .col > .svgwrap:has(svg[aria-label="Number cards"]) { width: min(100%, 560px) !important; }
+.col > .svgwrap:has(svg[aria-label="Bar chart"]), .col > .svgwrap:has(svg[aria-label="Pie chart"]) { width: min(100%, 520px, 60vh) !important; }
+.col > .svgwrap:has(svg[aria-label="Scatter graphs"]) { width: min(100%, 640px, 85vh) !important; }
+.col > .svgwrap:has(svg[aria-label="Scatter graph"]) { width: min(100%, 600px, 78vh) !important; }
+.pp .svgwrap svg[aria-label="Scatter graph"] { width: min(100%, 100vh); height: auto; display: block; margin: 0 auto; }
+.slide:has(.sbw-btn) svg[aria-label="Scatter graph"] { max-height: 43vh; }
+.slide svg[aria-label="Shapes"], .slide svg[aria-label="Polygon diagram"] { max-height: 44vh; max-width: 100%; width: auto; margin: 0 auto; display: block; }
+.pp .svgwrap svg[aria-label="Bar chart"], .pp .svgwrap svg[aria-label="Pie chart"] { width: min(100%, 80vh); height: auto; display: block; margin: 0 auto; }
+.sec-graph [data-anim] svg { width: 100%; height: auto; }
+`; document.head.appendChild(st); })();
+
+Object.assign(EXTRA_GRAPHS, {
+  // Pie charts side by side: { pies: [{ title, vals, show, hide }], cats (shared legend), colors }
+  pies(o, px = 300) {
+    const n = o.pies.length, fs = Math.max(13, px / 17), pw = px, W = pw * n + fs * (n - 1), lh = fs * 1.6, H = px + fs * 1.6 + lh * Math.ceil(o.cats.length / 4) + fs * 0.6;
+    let g = `<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" role="img" aria-label="Pie chart" style="font-family:Nunito,sans-serif"><rect width="${W.toFixed(0)}" height="${H.toFixed(0)}" fill="#fff" rx="${fs * 0.4}"/>`;
+    o.pies.forEach((p, i) => { const inner = EXTRA_GRAPHS.pie({ cats: o.cats, vals: p.vals, show: p.show || o.show, hide: p.hide, colors: o.colors, legend: false }, px).replace("<svg ", `<svg x="${(i * (pw + fs)).toFixed(1)}" y="0" width="${pw}" height="${px}" `);
+      g += inner + _T9(i * (pw + fs) + pw / 2, px + fs * 1.2, p.title || "", fs); });
+    const per = Math.min(4, o.cats.length), cw = W / per;
+    o.cats.forEach((c, i) => { const x = (i % per) * cw + fs * 0.6, y = px + fs * 1.9 + Math.floor(i / per) * lh; g += `<rect x="${x}" y="${y}" width="${fs}" height="${fs}" fill="${o.colors ? _C9(o.colors[i], i) : _C9(null, i)}" fill-opacity=".85" stroke="#23264A"/>` + _T9(x + fs * 1.4, y + fs * 0.85, c, fs * 0.95, "start"); });
+    return g + "</svg>";
+  },
+});
+const PIES = (cats, pies, o = {}) => ({ pies: { cats, pies, ...o } });
+Object.assign(EXTRA_GRAPHS, {
+  // A bar model for means: { rows: [{ label, segs: [{ w, t, c }] }], brace (text to the right of all rows), top (text above) }: each seg is ONE box, width ∝ w
+  bmod(o, px = 300) {
+    const fs = Math.max(14, px / 9), rh = fs * 2.6, gap = fs * 0.6, lw = Math.max(...o.rows.map((r) => String(r.label || "").length)) * fs * 0.56 + (o.rows.some((r) => r.label) ? fs * 0.8 : 0);
+    const bwid = o.brace ? fs * 1.4 + String(o.brace).length * fs * 0.55 : fs * 0.4, area = px * 1.5, T = Math.max(...o.rows.map((r) => r.segs.reduce((a, s) => a + s.w, 0))), u = area / T;
+    const top = o.top ? fs * 1.8 : fs * 0.4, W = lw + area + bwid + fs * 0.4, H = top + o.rows.length * (rh + gap) - gap + fs * 0.5;
+    let g = `<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" role="img" aria-label="Bar model" style="font-family:Nunito,sans-serif"><rect width="${W.toFixed(0)}" height="${H.toFixed(0)}" fill="#fff" rx="${fs * 0.4}"/>`;
+    if (o.top) g += _T9(lw + area / 2, fs * 1.25, o.top, fs);
+    o.rows.forEach((r, ri) => { const y = top + ri * (rh + gap); let x = lw;
+      if (r.label) g += _T9(lw - fs * 0.5, y + rh * 0.62, r.label, fs * 0.95, "end");
+      r.segs.forEach((s, si) => { const w = s.w * u, t = String(s.t ?? ""), f = Math.min(fs * 1.05, (w * 0.9) / Math.max(1, t.length * 0.58));
+        g += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${rh.toFixed(1)}" fill="${_C9(s.c, si)}" fill-opacity="${s.c === "none" ? 0 : 0.8}" stroke="#23264A" stroke-width="2"/>`;
+        if (t) g += _T9(x + w / 2, y + rh / 2 + f * 0.36, t, f, "middle", t === "?" ? "var(--coral, #E5484D)" : "#23264A");
+        x += w; }); });
+    if (o.brace) { const x = lw + area + fs * 0.35, y0 = top, y1 = H - fs * 0.5; g += `<path d="M${x} ${y0} h${fs * 0.4} V${y1} h${-fs * 0.4}" fill="none" stroke="#23264A" stroke-width="2"/>` + _T9(x + fs * 0.75, (y0 + y1) / 2 + fs * 0.35, o.brace, fs, "start"); }
+    return g + "</svg>";
+  },
+});
+const BMOD = (rows, o = {}) => ({ bmod: { rows: rows.map(([label, segs]) => ({ label, segs })), ...o } });
+Object.assign(EXTRA_GRAPHS, {
+  // A scatter graph: { pts: [[x, y], ...], xt, yt, xmin, xmax, ymin, ymax, xstep, ystep, hl: [i] (ringed points), out: [i] (outliers, ringed in coral),
+  //   lobf: { x1, y1, x2, y2 } (a line of best fit, clipped to the grid), guide: [{ x } | { y }] (dashed reading lines to and from the line),
+  //   vl: [{ x, t }], hz: [{ y, t }] (dashed labelled lines, e.g. medians), q: [[x, y]] (points to plot, shown as "?" rings), aspect }
+  scatter(o, px = 300) {
+    const W = px * (o.aspect || 1.35), H = px, fs = Math.max(13, px / 17);
+    const xmin = o.xmin ?? 0, ymin = o.ymin ?? 0, xmax = o.xmax, ymax = o.ymax, xs = o.xstep || niceAxis(xmax - xmin, 6)[2], ys = o.ystep || niceAxis(ymax - ymin, 6)[2];
+    const pl = fs * (2.6 + 0.55 * String(ymax).length), pr = fs * 1.2, pt = fs * 1.1, pb = fs * (o.xt ? 3.4 : 2.2);
+    const X = (v) => pl + ((v - xmin) / (xmax - xmin)) * (W - pl - pr), Y = (v) => H - pb - ((v - ymin) / (ymax - ymin)) * (H - pb - pt);
+    let g = `<svg viewBox="0 0 ${W.toFixed(0)} ${H}" role="img" aria-label="Scatter graph" style="font-family:Nunito,sans-serif"><rect width="${W.toFixed(0)}" height="${H}" fill="#fff" rx="${fs * 0.4}"/>`;
+    const r2 = (v) => +v.toFixed(2);
+    const mx = (o.minor && (o.minor.x || (typeof o.minor === "number" ? o.minor : 0))) || 0, my = (o.minor && (o.minor.y || (typeof o.minor === "number" ? o.minor : 0))) || 0;
+    if (mx > 1) for (let v = xmin; v < xmax - 1e-9; v += xs) for (let k = 1; k < mx; k++) g += `<line x1="${X(v + (k * xs) / mx)}" y1="${Y(ymin)}" x2="${X(v + (k * xs) / mx)}" y2="${Y(ymax)}" stroke="#CFD6E6"/>`;
+    if (my > 1) for (let v = ymin; v < ymax - 1e-9; v += ys) for (let k = 1; k < my; k++) g += `<line x1="${X(xmin)}" y1="${Y(v + (k * ys) / my)}" x2="${X(xmax)}" y2="${Y(v + (k * ys) / my)}" stroke="#CFD6E6"/>`;
+    for (let v = xmin; v <= xmax + 1e-9; v += xs) g += `<line x1="${X(v)}" y1="${Y(ymin)}" x2="${X(v)}" y2="${Y(ymax)}" stroke="#B9C3D9"/>` + _T9(X(v), Y(ymin) + fs * 1.25, r2(v), fs * 0.92, "middle", "#4A4F75", 700);
+    for (let v = ymin; v <= ymax + 1e-9; v += ys) g += `<line x1="${X(xmin)}" y1="${Y(v)}" x2="${X(xmax)}" y2="${Y(v)}" stroke="#B9C3D9"/>` + _T9(X(xmin) - fs * 0.4, Y(v) + fs * 0.35, r2(v), fs * 0.92, "end", "#4A4F75", 700);
+    const sw = fs / 7;
+    g += `<line x1="${X(xmin)}" y1="${Y(ymin)}" x2="${X(xmax)}" y2="${Y(ymin)}" stroke="#23264A" stroke-width="${sw}"/><line x1="${X(xmin)}" y1="${Y(ymin)}" x2="${X(xmin)}" y2="${Y(ymax)}" stroke="#23264A" stroke-width="${sw}"/>`;
+    const zig = (x, y, horiz) => { const d = fs * 0.32; return horiz ? `<path d="M${x - d * 1.5} ${y} l${d * 0.5} ${-d} l${d} ${d * 2} l${d} ${-d * 2} l${d * 0.5} ${d}" fill="none" stroke="#23264A" stroke-width="${sw}"/>` : `<path d="M${x} ${y + d * 1.5} l${d} ${-d * 0.5} l${-d * 2} ${-d} l${d * 2} ${-d} l${-d} ${-d * 0.5}" fill="none" stroke="#23264A" stroke-width="${sw}"/>`; };
+    if (xmin > 0 && o.trunc !== false) g += zig(X(xmin) + fs * 1.4, Y(ymin), true);
+    if (ymin > 0 && o.trunc !== false) g += zig(X(xmin), Y(ymin) - fs * 1.4, false);
+    const clipL = (x, y) => [Math.max(X(xmin), Math.min(X(xmax), x)), Math.max(Y(ymax), Math.min(Y(ymin), y))];
+    (o.vl || []).forEach((l) => { g += `<line x1="${X(l.x)}" y1="${Y(ymin)}" x2="${X(l.x)}" y2="${Y(ymax)}" stroke="#2E7D5B" stroke-width="${fs / 6}" stroke-dasharray="7 5"/>` + (l.t ? _T9(X(l.x) + fs * 0.3, Y(ymax) + fs * 1.1, l.t, fs * 0.85, "start", "#2E7D5B") : ""); });
+    (o.hz || []).forEach((l) => { g += `<line x1="${X(xmin)}" y1="${Y(l.y)}" x2="${X(xmax)}" y2="${Y(l.y)}" stroke="#2E7D5B" stroke-width="${fs / 6}" stroke-dasharray="7 5"/>` + (l.t ? _T9(X(xmax) - fs * 0.3, Y(l.y) - fs * 0.4, l.t, fs * 0.85, "end", "#2E7D5B") : ""); });
+    if (o.lobf) { const L = o.lobf, f = (x) => L.y1 + ((L.y2 - L.y1) / (L.x2 - L.x1)) * (x - L.x1);
+      let xa = Math.max(xmin, Math.min(L.x1, L.x2)), xb = Math.min(xmax, Math.max(L.x1, L.x2));
+      g += `<line x1="${X(xa)}" y1="${Math.max(Y(ymax), Math.min(Y(ymin), Y(f(xa))))}" x2="${X(xb)}" y2="${Math.max(Y(ymax), Math.min(Y(ymin), Y(f(xb))))}" stroke="${o.lobfColor || "#4A6CF7"}" stroke-width="${fs / 5}" stroke-linecap="round"/>`;
+      (o.guide || []).forEach((gd) => { const x = gd.x !== undefined ? gd.x : L.x1 + ((gd.y - L.y1) * (L.x2 - L.x1)) / (L.y2 - L.y1), y = f(x);
+        g += `<path d="M${X(x)} ${Y(ymin)} V${Y(y)} H${X(xmin)}" fill="none" stroke="var(--coral, #E5484D)" stroke-width="${fs / 6}" stroke-dasharray="6 5"/>`; }); }
+    // extra labelled lines (e.g. two lines to compare): [{ x1, y1, x2, y2, c, t }]
+    (o.lines || []).forEach((L) => { const f = (x) => L.y1 + ((L.y2 - L.y1) / (L.x2 - L.x1)) * (x - L.x1), cl = (yy) => Math.max(Y(ymax), Math.min(Y(ymin), yy));
+      let xa = Math.max(xmin, Math.min(L.x1, L.x2)), xb = Math.min(xmax, Math.max(L.x1, L.x2));
+      const yA = f(xa), yB = f(xb); if (yA > ymax || yA < ymin) xa = L.x1 + ((Math.max(ymin, Math.min(ymax, yA)) - L.y1) * (L.x2 - L.x1)) / (L.y2 - L.y1); if (yB > ymax || yB < ymin) xb = L.x1 + ((Math.max(ymin, Math.min(ymax, yB)) - L.y1) * (L.x2 - L.x1)) / (L.y2 - L.y1);
+      g += `<line x1="${X(xa)}" y1="${cl(Y(f(xa)))}" x2="${X(xb)}" y2="${cl(Y(f(xb)))}" stroke="${L.c || "#4A6CF7"}" stroke-width="${fs / 5}" stroke-linecap="round"/>`;
+      if (L.t) { const tx = X(xb) - fs * 0.2, ty = cl(Y(f(xb))) + (L.y2 >= L.y1 ? fs * 1.3 : -fs * 0.5); g += `<circle cx="${tx - fs * 0.45}" cy="${ty - fs * 0.35}" r="${fs * 0.62}" fill="${L.c || "#4A6CF7"}"/>` + _T9(tx - fs * 0.45, ty, L.t, fs * 0.85, "middle", "#fff", 900); } });
+    // dashed distances from each cross to the line of best fit
+    if (o.res && o.lobf) { const L = o.lobf, f = (x) => L.y1 + ((L.y2 - L.y1) / (L.x2 - L.x1)) * (x - L.x1); (o.pts || []).forEach(([x, y]) => { g += `<line x1="${X(x)}" y1="${Y(y)}" x2="${X(x)}" y2="${Math.max(Y(ymax), Math.min(Y(ymin), Y(f(x))))}" stroke="var(--coral, #E5484D)" stroke-width="${fs / 5}" stroke-dasharray="5 4"/>`; }); }
+    (o.pts || []).forEach(([x, y], i) => { const cx = X(x), cy = Y(y), d = fs * 0.42, ring = (o.hl || []).includes(i), out = (o.out || []).includes(i);
+      g += `<path d="M${cx - d} ${cy - d} L${cx + d} ${cy + d} M${cx - d} ${cy + d} L${cx + d} ${cy - d}" stroke="${o.color || "#23264A"}" stroke-width="${fs / 6.5}" stroke-linecap="round"/>`;
+      if (ring || out) g += `<circle cx="${cx}" cy="${cy}" r="${fs * 0.85}" fill="none" stroke="${out ? "var(--coral, #E5484D)" : "#F2B33D"}" stroke-width="${fs / 6}"/>`; });
+    (o.q || []).forEach(([x, y]) => { g += `<circle cx="${X(x)}" cy="${Y(y)}" r="${fs * 0.7}" fill="none" stroke="var(--coral, #E5484D)" stroke-width="${fs / 7}" stroke-dasharray="4 3"/>` + _T9(X(x), Y(y) + fs * 0.35, "?", fs, "middle", "var(--coral, #E5484D)"); });
+    if (o.xt) g += _T9((X(xmin) + X(xmax)) / 2, H - fs * 0.5, o.xt, fs);
+    if (o.yt) g += `<text transform="translate(${fs * 1.05} ${((Y(ymin) + Y(ymax)) / 2).toFixed(1)}) rotate(-90)" font-size="${fs}" text-anchor="middle" fill="#23264A" font-weight="800">${esc(o.yt)}</text>`;
+    void clipL; return g + "</svg>";
+  },
+});
+
+// Small scatter graphs side by side, each labelled A, B, C …: { panels: [{ pts, lab, ring }], cols, xt, yt } (0–10 on both axes, no numbers)
+Object.assign(EXTRA_GRAPHS, {
+  scats(o, px = 300) {
+    const n = o.panels.length, cols = o.cols || Math.min(3, n), rows = Math.ceil(n / cols), P = px * 0.62, fs = Math.max(13, P / 9), gap = fs * 0.9;
+    const W = cols * P + (cols - 1) * gap, H = rows * (P + fs * 1.6) + (rows - 1) * gap * 0.6;
+    let g = `<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" role="img" aria-label="Scatter graphs" style="font-family:Nunito,sans-serif">`;
+    o.panels.forEach((pn, i) => {
+      const c = i % cols, r = Math.floor(i / cols), x0 = c * (P + gap), y0 = r * (P + fs * 1.6 + gap * 0.6), m = fs * 0.5, iw = P - m * 2, top = y0 + fs * 1.5;
+      const X = (v) => x0 + m + (v / 10) * iw, Y = (v) => top + iw - (v / 10) * iw;
+      g += `<rect x="${x0}" y="${y0}" width="${P}" height="${P + fs * 1.6}" rx="${fs * 0.4}" fill="#fff" stroke="#D5DCE8"/>`;
+      g += _T9(x0 + m, y0 + fs * 1.15, pn.lab || "ABCDEFGH"[i], fs * 1.05, "start", "#23264A", 900);
+      if (pn.cap) g += _T9(x0 + P - m, y0 + fs * 1.15, pn.cap, fs * 0.75, "end", "#4A4F75", 700);
+      g += `<path d="M${X(0)} ${Y(10)} V${Y(0)} H${X(10)}" fill="none" stroke="#23264A" stroke-width="${fs / 7}"/>`;
+      pn.pts.forEach(([x, y], k) => { const cx = X(x), cy = Y(y), d = fs * 0.28; g += `<path d="M${cx - d} ${cy - d} L${cx + d} ${cy + d} M${cx - d} ${cy + d} L${cx + d} ${cy - d}" stroke="#23264A" stroke-width="${fs / 9}" stroke-linecap="round"/>`;
+        if ((pn.ring || []).includes(k)) g += `<circle cx="${cx}" cy="${cy}" r="${fs * 0.6}" fill="none" stroke="#F2B33D" stroke-width="${fs / 8}"/>`; });
+    });
+    return g + "</svg>";
+  },
+});
+const SCATS = (panels, o = {}) => ({ scats: { panels, ...o } });
+// Made-up bivariate data with a chosen correlation: dir 1 (positive), -1 (negative) or 0 (none); spread 0.3 (strong) to 2 (weak). R() gives 0–1.
+function U10CORR(dir, spread, n, R, o = {}) {
+  const lo = o.lo ?? 0.8, hi = o.hi ?? 9.4, pts = [];
+  for (let i = 0; i < n; i++) {
+    const x = lo + ((hi - lo) * (i + 0.15 + R() * 0.7)) / n;
+    let y = dir ? (dir > 0 ? 0.6 + 0.9 * x : 9.6 - 0.9 * x) + (R() + R() + R() - 1.5) * spread * 1.3 : 1 + R() * 8;
+    pts.push([+x.toFixed(2), +Math.max(0.3, Math.min(9.7, y)).toFixed(2)]);
+  }
+  return pts;
+}
+function SCGEO(o, px) { const W = px * (o.aspect || 1.35), H = px, fs = Math.max(13, px / 17), xmin = o.xmin ?? 0, ymin = o.ymin ?? 0, pl = fs * (2.6 + 0.55 * String(o.ymax).length), pr = fs * 1.2, pt = fs * 1.1, pb = fs * (o.xt ? 3.4 : 2.2);
+  return { X: (v) => pl + ((v - xmin) / (o.xmax - xmin)) * (W - pl - pr), Y: (v) => H - pb - ((v - ymin) / (o.ymax - ymin)) * (H - pb - pt), x: (sx) => xmin + ((sx - pl) / (W - pl - pr)) * (o.xmax - xmin), y: (sy) => ymin + ((H - pb - sy) / (H - pb - pt)) * (o.ymax - ymin) }; }
+const SC = (pts, o = {}) => ({ scatter: { pts, ...o } });
+const U10 = U9;
+// Activity questions that share a diagram: in the student view, put the diagram under each listed question (keys "ci-tier-i"), not only the first.
+function U10ACT(mapOrFn) {
+  if (typeof document === "undefined" || typeof document.querySelectorAll !== "function" || typeof MutationObserver === "undefined") return; // not in a browser (test tools)
+  let map = null;
+  const put = () => Object.entries(map || (map = typeof mapOrFn === "function" ? mapOrFn() : mapOrFn)).forEach(([k, spec]) => document.querySelectorAll(`.q[data-key="a${k}"]`).forEach((el) => { if (el.querySelector(".svgwrap")) return; const qt = el.querySelector(".qt"); if (!qt) return; const d = document.createElement("div"); d.className = "svgwrap u10g"; d.style.cssText = "max-width:300px;background:#fff;border-radius:12px;padding:6px"; d.innerHTML = graph(spec, 300); qt.after(d); }));
+  const go = () => { put(); new MutationObserver(put).observe(document.body, { childList: true, subtree: true }); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
+}
+
+// ---------- Unit 11 Angles in polygons: polygon diagrams ----------
+// A polygon (or any straight-line figure) with angles marked. Coordinates are maths-style (y up) in any units; the figure is scaled to fit.
+// { pts: [[x, y], ...], open (not closed), labels: ["A", ...] (vertex names, placed outside), fill, stroke,
+//   angs: [{ at: i, t: "x" | "110°", c, right (a square), r (radius factor), show (false: label only) }]   interior angles (reflex ones too)
+//   ext: [{ at: i, t, c, len }]   exterior angle at i: side (i−1 → i) carried on past i, arc to side (i → i+1)
+//   diags: [[i, j], ...] (dashed lines inside), tris: [{ v: [i, j, k], c }] (shaded triangles), eq: [i, ...] (tick on side i → i+1)
+//   sides: [{ i, t }] (text by side i → i+1), dots (a dot at every vertex), aspect, hlv: [i] (vertex picked out), extra: [{ a: [x, y], b: [x, y], dash, c }] (more segments),
+//   texts: [{ at: [x, y], t, c }] }
+Object.assign(EXTRA_GRAPHS, {
+  poly(o, px = 300) {
+    const P = o.pts, n = P.length, A = o.aspect || 1.35, W = px * A, H = px, fs = Math.max(13, px / 14), closed = !o.open;
+    const nx = (i) => P[(i + 1) % n], pv = (i) => P[(i - 1 + n) % n], ang = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]);
+    const area = P.reduce((s, p, i) => s + p[0] * nx(i)[1] - nx(i)[0] * p[1], 0) / 2, ccw = area >= 0;
+    // everything that must fit: vertices and the ends of extended sides / extra segments
+    const all = [...P]; const extLen = (e) => e.len || 0.45;
+    const span0 = Math.max(...P.map((p) => p[0])) - Math.min(...P.map((p) => p[0])), span1 = Math.max(...P.map((p) => p[1])) - Math.min(...P.map((p) => p[1])), span = Math.max(span0, span1) || 1;
+    (o.ext || []).forEach((e) => { const p = P[e.at], q = pv(e.at), a = ang(q, p), L = extLen(e) * span; all.push([p[0] + Math.cos(a) * L, p[1] + Math.sin(a) * L]); });
+    (o.extra || []).forEach((s) => all.push(s.a, s.b));
+    const x0 = Math.min(...all.map((p) => p[0])), x1 = Math.max(...all.map((p) => p[0])), y0 = Math.min(...all.map((p) => p[1])), y1 = Math.max(...all.map((p) => p[1]));
+    const pad = fs * (o.labels ? 2.4 : 1.7), k = Math.min((W - 2 * pad) / ((x1 - x0) || 1), (H - 2 * pad) / ((y1 - y0) || 1));
+    const ox = (W - (x1 - x0) * k) / 2, oy = (H - (y1 - y0) * k) / 2;
+    const X = (p) => ox + (p[0] - x0) * k, Y = (p) => H - oy - (p[1] - y0) * k, S = (p) => [X(p), Y(p)];
+    const f = (v) => v.toFixed(1), sw = Math.max(2, px / 110);
+    let g = `<svg viewBox="0 0 ${f(W)} ${f(H)}" role="img" aria-label="Polygon diagram" style="font-family:Nunito,sans-serif">`;
+    const outline = `M${P.map((p) => S(p).map(f).join(" ")).join(" L")}${closed ? " Z" : ""}`;
+    g += `<path d="${outline}" fill="${o.fill || (closed ? "#EEF3FB" : "none")}" stroke="none"/>`;
+    (o.tris || []).forEach((t) => (g += `<path d="M${t.v.map((i) => S(P[i]).map(f).join(" ")).join(" L")} Z" fill="${t.c || "#F2B33D"}" fill-opacity=".32" stroke="none"/>`));
+    g += `<path d="${outline}" fill="none" stroke="${o.stroke || "#23264A"}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+    (o.diags || []).forEach(([i, j]) => (g += `<line x1="${f(X(P[i]))}" y1="${f(Y(P[i]))}" x2="${f(X(P[j]))}" y2="${f(Y(P[j]))}" stroke="#3E7BFA" stroke-width="${sw * 0.8}" stroke-dasharray="${sw * 3} ${sw * 2}"/>`));
+    (o.extra || []).forEach((s) => (g += `<line x1="${f(X(s.a))}" y1="${f(Y(s.a))}" x2="${f(X(s.b))}" y2="${f(Y(s.b))}" stroke="${s.c || "#23264A"}" stroke-width="${sw * 0.9}" ${s.dash ? `stroke-dasharray="${sw * 3} ${sw * 2}"` : ""}/>`));
+    // arcs are drawn in screen space: screen angle of a maths direction a is −a
+    const arc = (c, a0, sweep, r) => { const m = Math.max(6, Math.ceil(Math.abs(sweep) / 0.12)), pts = []; for (let s = 0; s <= m; s++) { const t = a0 + (sweep * s) / m; pts.push([c[0] + r * Math.cos(t), c[1] - r * Math.sin(t)]); } return pts.map((q, i) => (i ? "L" : "M") + f(q[0]) + " " + f(q[1])).join(" "); };
+    const label = (c, mid, rr, t, col) => { const tx = c[0] + rr * Math.cos(mid), ty = c[1] - rr * Math.sin(mid) + fs * 0.35; return `<text x="${f(tx)}" y="${f(ty)}" font-size="${f(fs * 0.95)}" text-anchor="middle" fill="${col}" font-weight="900" stroke="#fff" stroke-width="${f(fs / 5)}" paint-order="stroke">${esc(String(t))}</text>`; };
+    const TAU = Math.PI * 2, mod = (a) => ((a % TAU) + TAU) % TAU;
+    (o.angs || []).forEach((a) => {
+      const p = P[a.at], c = S(p), col = a.c || "#E5484D", dA = ang(p, pv(a.at)), dB = ang(p, nx(a.at));
+      const start = ccw ? dB : dA, sweep = ccw ? mod(dA - dB) : mod(dB - dA), r = fs * (a.r || (sweep < 0.6 ? 2.2 : 1.5)), mid = start + sweep / 2;
+      if (a.show !== false) {
+        if (a.right) { const u = [Math.cos(start), -Math.sin(start)], v = [Math.cos(start + sweep), -Math.sin(start + sweep)], s = fs * 0.85;
+          g += `<path d="M${f(c[0] + u[0] * s)} ${f(c[1] + u[1] * s)} L${f(c[0] + (u[0] + v[0]) * s)} ${f(c[1] + (u[1] + v[1]) * s)} L${f(c[0] + v[0] * s)} ${f(c[1] + v[1] * s)}" fill="none" stroke="${col}" stroke-width="${sw * 0.8}"/>`; }
+        else g += `<path d="${arc(c, start, sweep, r)}" fill="none" stroke="${col}" stroke-width="${sw * 0.9}"/>`;
+      }
+      if (a.t) g += label(c, mid, r + fs * (sweep > 3.3 ? 1.1 : 1.05) + (String(a.t).length > 3 ? fs * 0.35 : 0), a.t, col);
+    });
+    (o.ext || []).forEach((e) => {
+      const p = P[e.at], q = pv(e.at), c = S(p), col = e.c || "#0F9D8A", d1 = ang(q, p), d2 = ang(p, nx(e.at)), L = extLen(e) * span;
+      g += `<line x1="${f(c[0])}" y1="${f(c[1])}" x2="${f(X([p[0] + Math.cos(d1) * L, p[1] + Math.sin(d1) * L]))}" y2="${f(Y([p[0] + Math.cos(d1) * L, p[1] + Math.sin(d1) * L]))}" stroke="#23264A" stroke-width="${sw * 0.8}" stroke-dasharray="${sw * 3} ${sw * 2}"/>`;
+      const start = ccw ? d1 : d2, sweep = ccw ? mod(d2 - d1) : mod(d1 - d2), r = fs * (sweep < 0.6 ? 2.2 : 1.4);
+      g += `<path d="${arc(c, start, sweep, r)}" fill="none" stroke="${col}" stroke-width="${sw * 0.9}"/>`;
+      if (e.t) g += label(c, start + sweep / 2, r + fs * 1.05, e.t, col);
+    });
+    (o.eq || []).forEach((i) => { const a = S(P[i]), b = S(nx(i)), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nrm = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L], s = fs * 0.45;
+      g += `<line x1="${f(m[0] - nrm[0] * s)}" y1="${f(m[1] - nrm[1] * s)}" x2="${f(m[0] + nrm[0] * s)}" y2="${f(m[1] + nrm[1] * s)}" stroke="#23264A" stroke-width="${sw * 0.8}"/>`; });
+    const cx = P.reduce((s, p) => s + p[0], 0) / n, cy = P.reduce((s, p) => s + p[1], 0) / n;
+    (o.sides || []).forEach((sd) => { const a = P[sd.i], b = nx(sd.i), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], d = Math.hypot(m[0] - cx, m[1] - cy) || 1, out = [(m[0] - cx) / d, (m[1] - cy) / d];
+      g += `<text x="${f(X(m) + out[0] * fs * 1.1)}" y="${f(Y(m) - out[1] * fs * 1.1 + fs * 0.35)}" font-size="${f(fs * 0.85)}" text-anchor="middle" fill="#23264A" font-weight="800">${esc(String(sd.t))}</text>`; });
+    if (o.dots || o.hlv) P.forEach((p, i) => { const hl = (o.hlv || []).includes(i); if (o.dots || hl) g += `<circle cx="${f(X(p))}" cy="${f(Y(p))}" r="${f(hl ? fs * 0.38 : fs * 0.22)}" fill="${hl ? "#F2B33D" : "#23264A"}"/>`; });
+    (o.labels || []).forEach((t, i) => { if (!t) return; const p = P[i], dA = ang(p, pv(i)), dB = ang(p, nx(i)), start = ccw ? dB : dA, sweep = ccw ? mod(dA - dB) : mod(dB - dA), out = start + sweep / 2 + Math.PI;
+      g += `<text x="${f(X(p) + Math.cos(out) * fs * 1.15)}" y="${f(Y(p) - Math.sin(out) * fs * 1.15 + fs * 0.38)}" font-size="${f(fs)}" text-anchor="middle" fill="#23264A" font-weight="900" font-style="italic">${esc(t)}</text>`; });
+    (o.texts || []).forEach((t) => (g += `<text x="${f(X(t.at))}" y="${f(Y(t.at) + fs * 0.35)}" font-size="${f(fs * 0.9)}" text-anchor="middle" fill="${t.c || "#23264A"}" font-weight="800">${esc(String(t.t))}</text>`));
+    return g + "</svg>";
+  },
+  // Several small figures in a row or grid, each with a letter: { panels: [{ ...poly spec, lab, cap }], cols }
+  polys(o, px = 300) {
+    const n = o.panels.length, cols = o.cols || Math.min(4, n), rows = Math.ceil(n / cols), P = px * 0.62, fs = Math.max(13, P / 9), gap = fs * 0.7;
+    const W = cols * P + (cols - 1) * gap, H = rows * (P + fs * 1.5) + (rows - 1) * gap;
+    let g = `<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" role="img" aria-label="Shapes" style="font-family:Nunito,sans-serif">`;
+    o.panels.forEach((pn, i) => { const c = i % cols, r = Math.floor(i / cols), x0 = c * (P + gap), y0 = r * (P + fs * 1.5 + gap);
+      g += `<rect x="${x0}" y="${y0}" width="${P}" height="${P + fs * 1.5}" rx="${fs * 0.4}" fill="#fff" stroke="#D5DCE8"/>` + _T9(x0 + fs * 0.6, y0 + fs * 1.2, pn.lab || "ABCDEFGHIJKL"[i], fs * 1.05, "start", "#23264A", 900);
+      if (pn.cap) g += _T9(x0 + P - fs * 0.5, y0 + fs * 1.2, pn.cap, fs * 0.75, "end", "#4A4F75", 700);
+      const inner = (pn.curve ? EXTRA_GRAPHS.curvy(pn, P * 0.86) : EXTRA_GRAPHS.poly({ aspect: 1, ...pn }, P * 0.86)).replace("<svg ", `<svg x="${(x0 + P * 0.07).toFixed(1)}" y="${(y0 + fs * 1.5).toFixed(1)}" width="${(P * 0.86).toFixed(1)}" height="${(P * 0.86).toFixed(1)}" `);
+      g += inner; });
+    return g + "</svg>";
+  },
+  // A shape with curved parts, for non-examples: { d: "svg path in a 0–100 box" }
+  curvy(o, px = 300) { return `<svg viewBox="-8 -8 116 116" role="img" aria-label="Curved shape"><path d="${o.curve}" fill="#EEF3FB" stroke="#23264A" stroke-width="3" stroke-linejoin="round"/></svg>`; },
+});
+const POLY = (pts, o = {}) => ({ poly: { pts, ...o } });
+const POLYS = (panels, o = {}) => ({ polys: { panels, ...o } });
+// A regular polygon with n sides, radius r, first vertex at angle rot (degrees, maths style)
+const REG = (n, r = 1, rot = 90 + 180 / n * (n % 2 ? 0 : 1)) => [...Array(n)].map((_, i) => { const a = ((rot + (360 * i) / n) * Math.PI) / 180; return [+(r * Math.cos(a)).toFixed(4), +(r * Math.sin(a)).toFixed(4)]; });
+const U11 = U10;
+const U11ACT = U10ACT;

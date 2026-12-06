@@ -10,7 +10,7 @@ Do Now pointers (Y=prev, W=4 back, M=16 back, Yr=Y7 U11 L1..8):
  L3: U10 L2 / U9 L11 / U8 L11 / Y7 U11 L3 Cutting and combining shapes;  L4: U10 L3 / U9 L12 / U8 L12 / Y7 U11 L4 Exploring rectangles
  L5: U10 L4 / U10 L1 / U9 L1 / Y7 U11 L5 Rectilinear shapes;  L6: U10 L5 / U10 L2 / U9 L2 / Y7 U11 L6 Areas of parallelograms
  L7: U10 L6 / U10 L3 / U9 L3 / Y7 U11 L7 Area of triangles;  L8: U10 L7 / U10 L4 / U9 L4 / Y7 U11 L8 Further triangles
-Live Drive ids: manifest 1ApaAZt3B-2ox_j00IXIs0gDhDncAXP1_, home 14BtJLO1dDSrctWLRUVFqAV7nRlSmYV_z, u10-test 15gV281TnMIyrTAUp2aLm-6gKG8NC3Srr, u10-l8 1w5XbQtsQ0XrGQOFS0rAOoq2oU7rxluEC, u10-l6 1lgmHcChKefYcEisiH3hIJUP2gfGv_Nu4, u10-l7 1Cf6B2b3HOqvNk0lEwmAlDKOuPjwodQ7w
+Live Drive ids: (manifest and home: see u11lib/STATE.md), u10-test 15gV281TnMIyrTAUp2aLm-6gKG8NC3Srr, u10-l8 1w5XbQtsQ0XrGQOFS0rAOoq2oU7rxluEC, u10-l6 1lgmHcChKefYcEisiH3hIJUP2gfGv_Nu4, u10-l7 1Cf6B2b3HOqvNk0lEwmAlDKOuPjwodQ7w
  u10-l1 1QURtdnTByUAkwEGTssfaz6TiPca4q7y5, u10-l2 1LjNjV8KWB8Glev9Su85DVPd2XBkeqi-h, u10-l3 1i_yZ8XuOXZeTSpaVHSpeZGzo0DeJYK_4, u10-l4 1t0JxtfRockQM_7BJQ5ON4fb4_7otRYjr, u10-l5 1K2SG_vwnaBh99RFU11JS4qUyDX-zx526
 Done: L1–L8 (unit complete).
 L1: tables only (no scatter yet). Explorer = class data table, tap headings (1 col univariate cards, 2 cols bivariate + scatter preview, Break the pairs shuffles). I do tables max 5 rows (6 overflow).

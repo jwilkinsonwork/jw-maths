@@ -2,8 +2,8 @@
 # Real run: publishes into the jw-maths repo, which the live class script reads. Test run: DIST=/tmp/bu/dist LIVE_URL=... python3 publish.py
 import hashlib, json, os, subprocess, sys, datetime, glob, re
 W = '/home/claude/web/'
-PAGES = ['u5-l1', 'u5-l2', 'u5-l3', 'u5-l4', 'u5-l5', 'u5-l6', 'u5-l7', 'u5-l8', 'u6-l1', 'u6-l2', 'u6-l3', 'u6-l4', 'u7-l1', 'u7-l2', 'u7-l3', 'u7-l4', 'u7-l5', 'u7-l6', 'u7-l7', 'u7-l8', 'u8-l1', 'u8-l2', 'u8-l3', 'u8-l4', 'u8-l5', 'u8-l6', 'u8-l7', 'u8-l8', 'u8-l9', 'u8-l10', 'u8-l11', 'u8-l12', 'u9-l1', 'u9-l2', 'u9-l3', 'u9-l4', 'u9-l5', 'u9-l6', 'u9-l7', 'u9-l8', 'u9-l9', 'u9-l10', 'u9-l11', 'u9-l12', 'u10-l1', 'u10-l2', 'u10-l3', 'u10-l4', 'u10-l5', 'u10-l6', 'u10-l7', 'u10-l8']       # lessons the loaders and the home page fetch; add each new lesson here
-TESTS = ['u5-test', 'u6-test', 'u7-test', 'u8-test', 'u9-test', 'u10-test']  # each unit's test questions (made by make_tests.py into out_<unit>-test.html)
+PAGES = ['u5-l1', 'u5-l2', 'u5-l3', 'u5-l4', 'u5-l5', 'u5-l6', 'u5-l7', 'u5-l8', 'u6-l1', 'u6-l2', 'u6-l3', 'u6-l4', 'u7-l1', 'u7-l2', 'u7-l3', 'u7-l4', 'u7-l5', 'u7-l6', 'u7-l7', 'u7-l8', 'u8-l1', 'u8-l2', 'u8-l3', 'u8-l4', 'u8-l5', 'u8-l6', 'u8-l7', 'u8-l8', 'u8-l9', 'u8-l10', 'u8-l11', 'u8-l12', 'u9-l1', 'u9-l2', 'u9-l3', 'u9-l4', 'u9-l5', 'u9-l6', 'u9-l7', 'u9-l8', 'u9-l9', 'u9-l10', 'u9-l11', 'u9-l12', 'u10-l1', 'u10-l2', 'u10-l3', 'u10-l4', 'u10-l5', 'u10-l6', 'u10-l7', 'u10-l8', 'u11-l1']       # lessons the loaders and the home page fetch; add each new lesson here
+TESTS = ['u5-test', 'u6-test', 'u7-test', 'u8-test', 'u9-test', 'u10-test', 'u11-test']  # each unit's test questions (made by make_tests.py into out_<unit>-test.html)
 DIST = os.environ.get('DIST') or '/home/claude/jw-maths/dist/'
 os.makedirs(DIST, exist_ok=True)
 env = dict(os.environ)

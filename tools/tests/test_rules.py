@@ -511,6 +511,14 @@ o("U10-L8", "m", "0-yellow-0", "one", 1); o("U10-L8", "m", "0-yellow-1", "drop",
 o("U10-L8", "m", "1-yellow-0", "one", 1); o("U10-L8", "m", "1-yellow-1", "one", 1); o("U10-L8", "m", "1-yellow-2", "drop", why="the same skill as 1-yellow-1")
 o("U10-L8", "h", "0-red-0", "one", 2, why="a missing total from the other totals"); o("U10-L8", "h", "0-red-1", "drop", why="the same skill as 1-yellow-1"); o("U10-L8", "h", "0-red-2", "drop", why="replaced by the Is it right? question")
 o("U10-L8", "h", "1-red-0", "drop", why=CHO); o("U10-L8", "h", "1-red-1", "one", 2, why="a fraction of each group, then add"); o("U10-L8", "h", "1-red-2", "drop", why="the same skill as 0-red-0")
+# U11-L1 Polygons
+o("U11-L1", "*", "x-", "drop", why=DUP)
+o("U11-L1", "e", "0-green-0", "one", 1); o("U11-L1", "e", "0-green-1", "one", 1); o("U11-L1", "e", "0-green-2", "drop", why=CHO)
+o("U11-L1", "e", "1-green-0", "one", 1); o("U11-L1", "e", "1-green-1", "one", 1); o("U11-L1", "e", "1-green-2", "one", 1)
+o("U11-L1", "m", "0-yellow-0", "drop", why=CHO); o("U11-L1", "m", "0-yellow-1", "drop", why=REPL); o("U11-L1", "m", "0-yellow-2", "one", 1)
+o("U11-L1", "m", "1-yellow-0", "drop", why=CHO); o("U11-L1", "m", "1-yellow-1", "drop", why="the same skill as 1-green-2"); o("U11-L1", "m", "1-yellow-2", "one", 1)
+o("U11-L1", "h", "0-red-0", "drop", why="inside the stepped perimeter question"); o("U11-L1", "h", "0-red-1", "drop", why=CHO); o("U11-L1", "h", "0-red-2", "drop", why=REPL)
+o("U11-L1", "h", "1-red-0", "one", 2, why="work back from the diagonals to the sides"); o("U11-L1", "h", "1-red-1", "drop", why=CHO); o("U11-L1", "h", "1-red-2", "drop", why=REPL)
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -2007,6 +2015,51 @@ def j_U10L8_compare():
         return J("j-U10L8-compare", 2, q, yes, "Percentage", v, a, "The groups are different sizes: compare percentages.")
 GENS2.update({"U10-L8": [(j_U10L8_compare, "hard")]})
 
+# ---- Unit 11 Lesson 1 ----
+_PN = {3: "triangle", 4: "quadrilateral", 5: "pentagon", 6: "hexagon", 7: "heptagon", 8: "octagon", 9: "nonagon", 10: "decagon"}
+def _an(n): return ("an " if _PN[n][0] in "aeiou" else "a ") + _PN[n]
+def s_U11L1_join():
+    a, b = rng.sample([3, 4, 5, 6, 7, 8, 9, 10], 2)
+    q = f"{_an(a)[0].upper() + _an(a)[1:]} and {_an(b)} are joined along one side, with no overlap and no sides in a straight line. How many sides does the new shape have?"
+    return STP("st-U11L1-join", 1, q, [("Sides before joining", a + b, "add the sides of both shapes")], ("Sides of the new shape", a + b - 2), "s[0]-2",
+        "Add up the sides, then take off the shared side from both shapes: it's now inside.", f"{a} + {b} = {a + b}. The shared side is lost from both shapes: {a + b} − 2 = {a + b - 2}.", ao="R")
+def s_U11L1_diag():
+    n = rng.choice([5, 6, 7, 8, 9, 10])
+    q = f"How many diagonals does {_an(n)} have altogether?"
+    return STP("st-U11L1-diag", 2, q, [("Diagonals from one vertex", n - 3, "n − 3"), ("Diagonals from every vertex, counted twice", n * (n - 3), "× the number of vertices")], ("Diagonals altogether", n * (n - 3) // 2), "s[1]/2",
+        "n − 3 from each vertex, times n vertices, then halve: each diagonal was counted from both ends.", f"{n} − 3 = {n - 3}. {n} × {n - 3} = {n * (n - 3)}. ÷ 2 = {n * (n - 3) // 2}.")
+def s_U11L1_perim():
+    n = rng.randint(5, 12); sd = rng.randint(3, 9)
+    q = f"A regular polygon has a perimeter of {n * sd} cm and sides of {sd} cm. How many diagonals can be drawn from one vertex?"
+    return STP("st-U11L1-perim", 2, q, [("Number of sides", n, "perimeter ÷ one side")], ("Diagonals from one vertex", n - 3), "s[0]-3",
+        "Find the number of sides first, then use n − 3.", f"{n * sd} ÷ {sd} = {n} sides. {n} − 3 = {n - 3}.")
+def s_U11L1_back():
+    n = rng.randint(6, 12); T = n * (n - 3) // 2
+    q = f"A polygon has {T} diagonals altogether. How many diagonals can be drawn from one vertex?"
+    return STP("st-U11L1-back", 2, q, [("n × (n − 3)", 2 * T, "undo the halving"), ("Number of sides, n", n, "try numbers: which n gives that?")], ("From one vertex", n - 3), "s[1]-3",
+        "Double the total, then find n so that n × (n − 3) is that number.", f"{T} × 2 = {2 * T} = {n} × {n - 3}, so n = {n}. From one vertex: {n - 3}.", ao="R")
+def j_U11L1_diag():
+    who = rng.choice(NAMES); n = rng.choice([5, 6, 7, 8, 9, 10]); tot = n * (n - 3) // 2
+    kind = rng.choice(["right", "one", "double"]); claim = {"right": tot, "one": n - 3, "double": n * (n - 3)}[kind]
+    q = f"{who} says {_an(n)} has {claim} diagonals altogether. Is {who} right? How many diagonals can be drawn from one of its vertices?"
+    if n - 3 in nums_in(q): return None
+    a = f"From one vertex: {n} − 3 = {n - 3}. Altogether: {n} × {n - 3} ÷ 2 = {tot}, so {who} is {'right' if kind == 'right' else 'wrong'}."
+    return J("j-U11L1-diag", 2, q, kind == "right", "From one vertex", n - 3, a, "n − 3 from each vertex; each diagonal gets counted from both ends.")
+def x_U11_frame():
+    s = rng.randint(3, 9); a, b = rng.sample([3, 4, 5, 6, 8], 2)
+    rn = lambda n: {3: "an equilateral triangle", 4: "a square"}.get(n, "a regular " + _PN[n])
+    q = f"{rn(a)[0].upper() + rn(a)[1:]} and {rn(b)} both have sides of {s} cm. They are joined along one side to make a new shape. What is the perimeter of the new shape?"
+    return STP("xt-U11-frame", 1, q, [("Sides of the new shape", a + b - 2, "the shared side is no longer on the outside")], ("Perimeter (cm)", (a + b - 2) * s), f"s[0]*{s}",
+        "Count the sides on the outside of the new shape, then multiply by the side length.", f"{a} + {b} − 2 = {a + b - 2} sides. {a + b - 2} × {s} = {(a + b - 2) * s} cm.", ao="P", xt=1, needs=["U11-L1"])
+def s_U11L1_total():
+    a, b = rng.sample([3, 4, 5, 6, 7, 8, 9, 10], 2); ka, kb = rng.randint(2, 4), rng.randint(2, 3); w = rng.choice(["sides", "vertices"])
+    pl = lambda n: _PN[n] + "s"
+    q = f"How many {w} do {ka} {pl(a)} and {kb} {pl(b)} have altogether?"
+    return STP("st-U11L1-total", 1, q, [(f"{w.capitalize()} of the {pl(a)}", ka * a, f"{ka} × {a}")], (f"{w.capitalize()} altogether", ka * a + kb * b), f"s[0]+{kb * b}",
+        "Multiply for each kind of shape, then add.", f"{ka} × {a} = {ka * a}. {kb} × {b} = {kb * b}. {ka * a} + {kb * b} = {ka * a + kb * b}.")
+STEPS2.update({"U11-L1": [(s_U11L1_join, "medium"), (s_U11L1_diag, "medium"), (s_U11L1_total, "medium"), (s_U11L1_perim, "hard"), (s_U11L1_back, "hard")]})
+GENS2.update({"U11-L1": [(j_U11L1_diag, "medium")]})
+
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():
     m = rng.randint(2, 9); c = rng.randint(-5, 9); x = dec(1.1, 9.9); up = rng.random() < 0.5; xb = round(x + 0.05 if up else x - 0.05, 2); y = round(m * xb + c, 3); nm = "upper" if up else "lower"
@@ -2044,7 +2097,7 @@ def x_tri_bounds():  # non-calculator: only the base is rounded; the height is e
     return STP("xt-tri-bounds", 2, f"A triangle has a base of {base} cm, to the nearest cm, and a height of exactly {h} cm. What is the {nm} bound of its area?",
         [(f"{nm.capitalize()} bound of the base (cm)", bb, "bound of the base")], (f"{nm.capitalize()} bound of the area (cm²)", area), f"s[0]*{h}/2",
         f"Only the base was rounded: use its {nm} bound in base × height ÷ 2.", f"{f(bb)} × {h} ÷ 2 = {f(area)} cm².", wd=0, ao="P", xt=1, needs=["U5-L2", "U5-L8"])
-CROSS = [x_graph_bounds, x_graph_est, x_gradient_est, x_patio, x_lawn, x_tri_bounds, x_ratio_est, x_line_est, x_paint_area, x_U9_survey, x_U10_cars]
+CROSS = [x_graph_bounds, x_graph_est, x_gradient_est, x_patio, x_lawn, x_tri_bounds, x_ratio_est, x_line_est, x_paint_area, x_U9_survey, x_U10_cars, x_U11_frame]
 
 # ---------------- "give an example" reasoning: many right answers, each checked against the rule ----------------
 def EX(slot, lo, q, lab, ins, outs, eg, h, whole=0, dp=None):

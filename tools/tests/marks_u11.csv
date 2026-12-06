@@ -1,0 +1,29 @@
+Lesson,Level,Example question,Answer boxes,How it's marked,Marks,Why / notes
+U11-L1,easy,Use the diagram. How many of the shapes are polygons?,Polygons,One answer,1,
+U11-L1,easy,Use the diagram. How many sides does shape B have?,Sides,One answer,1,
+U11-L1,easy,A polygon has 8 sides. What is it called?,Name,Not used,,a two- or three-option choice that can be guessed
+U11-L1,easy,Use the diagram. How many of the shapes are regular?,Regular,One answer,1,
+U11-L1,easy,Use the diagram. How many of the shapes are concave?,Concave,One answer,1,
+U11-L1,easy,How many diagonals can be drawn from one vertex of an octagon?,Diagonals,One answer,1,
+U11-L1,easy,A regular polygon has a perimeter of 90 cm and sides of 9 cm. How many sides does it have?,answer,Not used,,a near copy of one of the lesson's own question types
+U11-L1,medium,Use the diagram. Why is shape A not a polygon?,Reason,Not used,,a two- or three-option choice that can be guessed
+U11-L1,medium,How many sides do a decagon and a hexagon have altogether?,Sides,Not used,,replaced by a version that can be stepped or plain
+U11-L1,medium,Use the diagram. What is the total number of sides of all the polygons?,Sides,One answer,1,
+U11-L1,medium,Why is an isosceles triangle that isn't equilateral not a regular polygon?,Reason,Not used,,a two- or three-option choice that can be guessed
+U11-L1,medium,How many diagonals can be drawn from one vertex of a dodecagon?,Diagonals,Not used,,the same skill as 1-green-2
+U11-L1,medium,Use the diagram. How many of the shapes are both irregular and convex?,Shapes,One answer,1,
+U11-L1,medium,How many diagonals can be drawn from one vertex of a polygon with 13 sides?,answer,Not used,,a near copy of one of the lesson's own question types
+U11-L1,hard,A regular polygon has a perimeter of 72 cm. Each side is 6 cm. How many sides does it have?,Sides,Not used,,inside the stepped perimeter question
+U11-L1,hard,Mia says a closed shape made of 4 straight sides that don't cross is a quadrilateral. Is that right?,Right?,Not used,,a two- or three-option choice that can be guessed
+U11-L1,hard,"A triangle and an octagon are joined along one side, with no overlap and no sides in a straight line. How many sides does the new shape have?",Sides,Not used,,replaced by a version that can be stepped or plain
+U11-L1,hard,From one vertex of a polygon you can draw 15 diagonals. How many sides does the polygon have?,Sides,One answer,2,work back from the diagonals to the sides
+U11-L1,hard,Can a triangle be concave?,Answer,Not used,,a two- or three-option choice that can be guessed
+U11-L1,hard,How many diagonals does a heptagon have altogether?,Diagonals,Not used,,replaced by a version that can be stepped or plain
+U11-L1,hard,How many diagonals does a polygon with 12 sides have altogether?,answer,Not used,,a near copy of one of the lesson's own question types
+U11-L1,medium,Noor says an octagon has 20 diagonals altogether. Is Noor right? How many diagonals can be drawn from one of its vertices?,Is it right? (Yes/No) · From one vertex,Is it right? + justify,2,new question; 18 of 30 have the answer Yes
+U11-L1,medium,"A nonagon and a triangle are joined along one side, with no overlap and no sides in a straight line. How many sides does the new shape have?",Sides before joining · Sides of the new shape,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U11-L1,medium,How many diagonals does a nonagon have altogether?,"Diagonals from one vertex · Diagonals from every vertex, counted twice · Diagonals altogether",Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U11-L1,medium,How many sides do 2 pentagons and 2 heptagons have altogether?,Sides of the pentagons · Sides altogether,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U11-L1,hard,A regular polygon has a perimeter of 54 cm and sides of 9 cm. How many diagonals can be drawn from one vertex?,Number of sides · Diagonals from one vertex,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U11-L1,hard,A polygon has 14 diagonals altogether. How many diagonals can be drawn from one vertex?,"n × (n − 3) · Number of sides, n · From one vertex",Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+Cross-topic,hard,An equilateral triangle and a regular octagon both have sides of 9 cm. They are joined along one side to make a new shape. What is the perimeter of the new shape?,Sides of the new shape · Perimeter (cm),Stepped or plain,2,new cross-topic question; appears once the lessons U11-L1 are released

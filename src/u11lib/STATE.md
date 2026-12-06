@@ -1,0 +1,20 @@
+# Unit 11 build state (Angles in polygons, 12 lessons)
+Workflow per lesson: same as Unit 10 (see u10lib/STATE.md): make_u11lN.py (u11lib/common.py + kw.py) → u11-lN.lesson.js → u11-lN.checks.js → chkshape + simcheck →
+build → /tmp/bu/tu6.py u11-lN → marking test (mock build, /tmp/bu/tu11sN.py; mock server /tmp/bu/mock.py may need restarting) → make_tests.py u11 <lessons> → raw_bank_u11.json → test_rules (U11 section) → node sim11.js →
+/tmp/bank/make_bank.py u11-lN → publish.py (PAGES, TESTS has u11-test) → delete dist files not in manifest → Drive upload (space names) + manifest + trash old → sync_github → build_loader.
+u11.common.js = u10.common.js + EXTRA_GRAPHS poly (one polygon: pts maths coords, labels, angs [{at,t,c,right,r,show}] interior incl. reflex, ext [{at,t,len}] exterior angles, diags, tris shaded,
+ eq ticks, sides labels, dots, hlv, extra segments, texts, open) and polys (panels A–H, each a poly spec or {curve: svg path in 0–100 box}); helpers POLY, POLYS, REG(n, r, rot), U11ACT (= U10ACT).
+ CSS caps slide svg "Shapes"/"Polygon diagram" at 44vh. Python: reg(n), poly(pts, **o), polys(panels, cols), pp(pts, **o), angle_sum(n). Use cols=2 for 4-panel sets on I do slides.
+build.py mathfmt list and simcheck regex include u11. make_tests svgOf includes poly/polys.
+Do Now pointers (Y=prev, W=4 back, M=16 back, Yr = Y7 U12 then U13):
+ L1: U10 L8 / U10 L5 / U9 L5 / Y7 U12 L1 Translation;  L2: U11 L1 / U10 L6 / U9 L6 / Y7 U12 L2 Rotation
+ L3: U11 L2 / U10 L7 / U9 L7 / Y7 U12 L3 Reflection;  L4: U11 L3 / U10 L8 / U9 L8 / Y7 U12 L4 Mixed isometries
+ L5: U11 L4 / U11 L1 / U9 L9 / Y7 U12 L5 Combining reflections;  L6: U11 L5 / U11 L2 / U9 L10 / Y7 U12 L6 Combining translations and reflections
+ L7: U11 L6 / U11 L3 / U9 L11 / Y7 U12 L7 Enlargements;  L8: U11 L7 / U11 L4 / U9 L12 / Y7 U12 L8 Enlargements and area
+ L9: U11 L8 / U11 L5 / U10 L1 / Y7 U13 L1 Indices;  L10: U11 L9 / U11 L6 / U10 L2 / Y7 U13 L2 Prime building blocks
+ L11: U11 L10 / U11 L7 / U10 L3 / Y7 U13 L3 Prime factorisation;  L12: U11 L11 / U11 L8 / U10 L4 / Y7 U13 L4 Prime deductions
+Live Drive ids: manifest 1REsqcOtGq-u85mLnJCVGTZqFRgzH2m1b, home 1irqu-hEuwLdNJJsA4DYg4PYfkTejFqxb, u11-test 11akis8HlHGZhxyU_gZcEuCo25GiUw8TX
+ u11-l1 1p4bBh7-8ToTcG8GUzSZH0nM5iyGG1ZkY
+Done: L1.
+L1 Polygons (published 2026-12-06). Lesson constants suffixed L1 (SEEDL1, POOLL1 shape pool with k poly/curve/open/cross, n, reg, cc; PANELL1; NAMEL1). Explorer: dot-grid polygon builder (close, undo; reports name, crossing, convex/concave, regular, n − 3).
+ Test: U11-L1 rules; stepped s_U11L1_join/diag/total (medium), perim/back (hard); j_U11L1_diag (medium); cross x_U11_frame (needs U11-L1). Sim L1-1 totals 25, none broken. Marking tu11s1.py.

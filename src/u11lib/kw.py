@@ -1,0 +1,38 @@
+# Unit 11 key words: meaning, example, match text and translations (ar, bn, zh, fr, pl, pt, ro, es, tr, uk, ur)
+def k(word, meaning, eg, match, tr):
+    keys = ["ar", "bn", "zh", "fr", "pl", "pt", "ro", "es", "tr", "uk", "ur"]
+    return {"word": word, "meaning": meaning, "eg": eg, "match": match, "tr": dict(zip(keys, tr))}
+KW = {
+ "polygon": k("Polygon", "A flat, closed shape made only of straight sides that don't cross.", "triangles, squares and hexagons are polygons; a circle is not", "A closed flat shape with straight sides.",
+   ["مضلع", "বহুভুজ", "多边形", "Polygone", "Wielokąt", "Polígono", "Poligon", "Polígono", "Çokgen", "Многокутник", "کثیرالاضلاع"]),
+ "vertex": k("Vertex", "A corner of a shape, where two sides meet. The plural is vertices.", "a triangle has 3 vertices", "A corner, where two sides meet.",
+   ["رأس", "শীর্ষবিন্দু", "顶点", "Sommet", "Wierzchołek", "Vértice", "Vârf", "Vértice", "Köşe", "Вершина", "راس"]),
+ "side": k("Side", "One of the straight lines that make up the edge of a polygon.", "a pentagon has 5 sides", "A straight edge of a polygon.",
+   ["ضلع", "বাহু", "边", "Côté", "Bok", "Lado", "Latură", "Lado", "Kenar", "Сторона", "ضلع"]),
+ "diagonal": k("Diagonal", "A straight line joining two vertices that are not next to each other.", "a square has 2 diagonals", "A line joining two corners that aren't next to each other.",
+   ["قطر", "কর্ণ", "对角线", "Diagonale", "Przekątna", "Diagonal", "Diagonală", "Diagonal", "Köşegen", "Діагональ", "وتر"]),
+ "regular polygon": k("Regular polygon", "A polygon with all sides the same length and all angles the same size.", "an equilateral triangle, a square", "All sides equal and all angles equal.",
+   ["مضلع منتظم", "সুষম বহুভুজ", "正多边形", "Polygone régulier", "Wielokąt foremny", "Polígono regular", "Poligon regulat", "Polígono regular", "Düzgün çokgen", "Правильний многокутник", "باقاعدہ کثیرالاضلاع"]),
+ "irregular polygon": k("Irregular polygon", "A polygon whose sides or angles are not all equal.", "a rectangle that isn't a square", "Sides or angles not all equal.",
+   ["مضلع غير منتظم", "অসম বহুভুজ", "不规则多边形", "Polygone irrégulier", "Wielokąt nieforemny", "Polígono irregular", "Poligon neregulat", "Polígono irregular", "Düzgün olmayan çokgen", "Неправильний многокутник", "بے قاعدہ کثیرالاضلاع"]),
+ "convex": k("Convex", "A polygon with every interior angle less than 180°: no corner points inwards.", "a regular hexagon is convex", "No corner points inwards.",
+   ["محدب", "উত্তল", "凸", "Convexe", "Wypukły", "Convexo", "Convex", "Convexo", "Dışbükey", "Опуклий", "محدب"]),
+ "concave": k("Concave", "A polygon with at least one interior angle greater than 180°: a corner points inwards.", "an arrowhead shape is concave", "At least one corner points inwards.",
+   ["مقعر", "অবতল", "凹", "Concave", "Wklęsły", "Côncavo", "Concav", "Cóncavo", "İçbükey", "Увігнутий", "مقعر"]),
+ "interior angle": k("Interior angle", "An angle inside a polygon, between two sides that meet at a vertex.", "each interior angle of a square is 90°", "An angle inside the shape at a corner.",
+   ["زاوية داخلية", "অন্তঃস্থ কোণ", "内角", "Angle intérieur", "Kąt wewnętrzny", "Ângulo interno", "Unghi interior", "Ángulo interior", "İç açı", "Внутрішній кут", "اندرونی زاویہ"]),
+ "exterior angle": k("Exterior angle", "The angle between one side of a polygon and the next side carried on (extended) outside the shape.", "each exterior angle of a square is 90°", "Between a side and the next side carried on.",
+   ["زاوية خارجية", "বহিঃস্থ কোণ", "外角", "Angle extérieur", "Kąt zewnętrzny", "Ângulo externo", "Unghi exterior", "Ángulo exterior", "Dış açı", "Зовнішній кут", "بیرونی زاویہ"]),
+ "reflex angle": k("Reflex angle", "An angle bigger than 180° but less than 360°.", "250°", "Between 180° and 360°.",
+   ["زاوية منعكسة", "প্রবৃদ্ধ কোণ", "优角", "Angle rentrant", "Kąt wklęsły", "Ângulo reflexo", "Unghi concav", "Ángulo cóncavo", "Yansıyan açı", "Кут більший за розгорнутий", "منعکس زاویہ"]),
+ "quadrilateral": k("Quadrilateral", "A polygon with 4 sides.", "a square, a kite, a trapezium", "A polygon with 4 sides.",
+   ["رباعي الأضلاع", "চতুর্ভুজ", "四边形", "Quadrilatère", "Czworokąt", "Quadrilátero", "Patrulater", "Cuadrilátero", "Dörtgen", "Чотирикутник", "چوکور"]),
+ "pentagon": k("Pentagon", "A polygon with 5 sides.", "a house shape: a square with a triangle roof", "A polygon with 5 sides.",
+   ["خماسي", "পঞ্চভুজ", "五边形", "Pentagone", "Pięciokąt", "Pentágono", "Pentagon", "Pentágono", "Beşgen", "П'ятикутник", "مخمس"]),
+ "hexagon": k("Hexagon", "A polygon with 6 sides.", "the cells of a honeycomb", "A polygon with 6 sides.",
+   ["سداسي", "ষড়ভুজ", "六边形", "Hexagone", "Sześciokąt", "Hexágono", "Hexagon", "Hexágono", "Altıgen", "Шестикутник", "مسدس"]),
+ "angle sum": k("Sum of interior angles", "All the interior angles of a polygon added together. It is (n − 2) × 180° for a polygon with n sides.", "a pentagon: 3 × 180° = 540°", "All the interior angles added together.",
+   ["مجموع الزوايا الداخلية", "অন্তঃস্থ কোণগুলোর সমষ্টি", "内角和", "Somme des angles intérieurs", "Suma kątów wewnętrznych", "Soma dos ângulos internos", "Suma unghiurilor interioare", "Suma de los ángulos interiores", "İç açılar toplamı", "Сума внутрішніх кутів", "اندرونی زاویوں کا مجموعہ"]),
+ "angle notation": k("Angle notation", "Naming an angle by three letters, with the vertex in the middle, or with a small hat (^) over the vertex letter.", "angle ABC, or ∠ABC: the angle at B", "Three letters, vertex in the middle.",
+   ["ترميز الزوايا", "কোণের সংকেত", "角的记法", "Notation des angles", "Oznaczanie kątów", "Notação de ângulos", "Notația unghiurilor", "Notación de ángulos", "Açı gösterimi", "Позначення кутів", "زاویہ کی علامت"]),
+}

@@ -8,7 +8,7 @@ data = open(W + f'{LID}.json').read()
 L = json.loads(data)
 checks = open(W + ('checks.js' if LID == 'l9' else f'{LID}.checks.js')).read()
 s = open(W + 'lesson.html').read()
-mf = open('/home/claude/web/u7lib/mathfmt_u7.js' if LID.split('-')[0] in ('u7', 'u8', 'u9', 'u10') else '/home/claude/mathfmt.js').read()  # Unit 7 reads speed units (m/s, km/h) as words
+mf = open('/home/claude/web/u7lib/mathfmt_u7.js' if LID.split('-')[0] in ('u7', 'u8', 'u9', 'u10', 'u11') else '/home/claude/mathfmt.js').read()  # Unit 7 reads speed units (m/s, km/h) as words
 s = s.replace('/*MATHPIECES*/', 'const MF = (function () { const module = { exports: {} };\n' + mf + '\nreturn module.exports; })();')
 s = s.replace('/*CORE_JS*/', open('/home/claude/tools/core.js').read())
 s = s.replace('/*CHECKS*/', checks)
