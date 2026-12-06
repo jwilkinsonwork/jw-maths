@@ -320,6 +320,7 @@ const TBL = (heads, rows, o = {}) => ({ tbl: { heads, rows, ...o } });
 .col > .svgwrap:has(svg[aria-label="Bar chart"]), .col > .svgwrap:has(svg[aria-label="Pie chart"]) { width: min(100%, 520px, 60vh) !important; }
 .col > .svgwrap:has(svg[aria-label="Scatter graph"]) { width: min(100%, 600px, 78vh) !important; }
 .pp .svgwrap svg[aria-label="Scatter graph"] { width: min(100%, 100vh); height: auto; display: block; margin: 0 auto; }
+.slide:has(.sbw-btn) svg[aria-label="Scatter graph"] { max-height: 43vh; }
 .pp .svgwrap svg[aria-label="Bar chart"], .pp .svgwrap svg[aria-label="Pie chart"] { width: min(100%, 80vh); height: auto; display: block; margin: 0 auto; }
 .sec-graph [data-anim] svg { width: 100%; height: auto; }
 `; document.head.appendChild(st); })();
@@ -367,13 +368,16 @@ Object.assign(EXTRA_GRAPHS, {
     const X = (v) => pl + ((v - xmin) / (xmax - xmin)) * (W - pl - pr), Y = (v) => H - pb - ((v - ymin) / (ymax - ymin)) * (H - pb - pt);
     let g = `<svg viewBox="0 0 ${W.toFixed(0)} ${H}" role="img" aria-label="Scatter graph" style="font-family:Nunito,sans-serif"><rect width="${W.toFixed(0)}" height="${H}" fill="#fff" rx="${fs * 0.4}"/>`;
     const r2 = (v) => +v.toFixed(2);
-    for (let v = xmin; v <= xmax + 1e-9; v += xs) g += `<line x1="${X(v)}" y1="${Y(ymin)}" x2="${X(v)}" y2="${Y(ymax)}" stroke="#E1E6F0"/>` + _T9(X(v), Y(ymin) + fs * 1.25, r2(v), fs * 0.92, "middle", "#4A4F75", 700);
-    for (let v = ymin; v <= ymax + 1e-9; v += ys) g += `<line x1="${X(xmin)}" y1="${Y(v)}" x2="${X(xmax)}" y2="${Y(v)}" stroke="#E1E6F0"/>` + _T9(X(xmin) - fs * 0.4, Y(v) + fs * 0.35, r2(v), fs * 0.92, "end", "#4A4F75", 700);
+    const mx = (o.minor && (o.minor.x || (typeof o.minor === "number" ? o.minor : 0))) || 0, my = (o.minor && (o.minor.y || (typeof o.minor === "number" ? o.minor : 0))) || 0;
+    if (mx > 1) for (let v = xmin; v < xmax - 1e-9; v += xs) for (let k = 1; k < mx; k++) g += `<line x1="${X(v + (k * xs) / mx)}" y1="${Y(ymin)}" x2="${X(v + (k * xs) / mx)}" y2="${Y(ymax)}" stroke="#CFD6E6"/>`;
+    if (my > 1) for (let v = ymin; v < ymax - 1e-9; v += ys) for (let k = 1; k < my; k++) g += `<line x1="${X(xmin)}" y1="${Y(v + (k * ys) / my)}" x2="${X(xmax)}" y2="${Y(v + (k * ys) / my)}" stroke="#CFD6E6"/>`;
+    for (let v = xmin; v <= xmax + 1e-9; v += xs) g += `<line x1="${X(v)}" y1="${Y(ymin)}" x2="${X(v)}" y2="${Y(ymax)}" stroke="#B9C3D9"/>` + _T9(X(v), Y(ymin) + fs * 1.25, r2(v), fs * 0.92, "middle", "#4A4F75", 700);
+    for (let v = ymin; v <= ymax + 1e-9; v += ys) g += `<line x1="${X(xmin)}" y1="${Y(v)}" x2="${X(xmax)}" y2="${Y(v)}" stroke="#B9C3D9"/>` + _T9(X(xmin) - fs * 0.4, Y(v) + fs * 0.35, r2(v), fs * 0.92, "end", "#4A4F75", 700);
     const sw = fs / 7;
     g += `<line x1="${X(xmin)}" y1="${Y(ymin)}" x2="${X(xmax)}" y2="${Y(ymin)}" stroke="#23264A" stroke-width="${sw}"/><line x1="${X(xmin)}" y1="${Y(ymin)}" x2="${X(xmin)}" y2="${Y(ymax)}" stroke="#23264A" stroke-width="${sw}"/>`;
     const zig = (x, y, horiz) => { const d = fs * 0.32; return horiz ? `<path d="M${x - d * 1.5} ${y} l${d * 0.5} ${-d} l${d} ${d * 2} l${d} ${-d * 2} l${d * 0.5} ${d}" fill="none" stroke="#23264A" stroke-width="${sw}"/>` : `<path d="M${x} ${y + d * 1.5} l${d} ${-d * 0.5} l${-d * 2} ${-d} l${d * 2} ${-d} l${-d} ${-d * 0.5}" fill="none" stroke="#23264A" stroke-width="${sw}"/>`; };
-    if (xmin > 0 && o.trunc !== false) g += zig(X(xmin) + fs * 0.9, Y(ymin), true);
-    if (ymin > 0 && o.trunc !== false) g += zig(X(xmin), Y(ymin) - fs * 0.9, false);
+    if (xmin > 0 && o.trunc !== false) g += zig(X(xmin) + fs * 1.4, Y(ymin), true);
+    if (ymin > 0 && o.trunc !== false) g += zig(X(xmin), Y(ymin) - fs * 1.4, false);
     const clipL = (x, y) => [Math.max(X(xmin), Math.min(X(xmax), x)), Math.max(Y(ymax), Math.min(Y(ymin), y))];
     (o.vl || []).forEach((l) => { g += `<line x1="${X(l.x)}" y1="${Y(ymin)}" x2="${X(l.x)}" y2="${Y(ymax)}" stroke="#2E7D5B" stroke-width="${fs / 6}" stroke-dasharray="7 5"/>` + (l.t ? _T9(X(l.x) + fs * 0.3, Y(ymax) + fs * 1.1, l.t, fs * 0.85, "start", "#2E7D5B") : ""); });
     (o.hz || []).forEach((l) => { g += `<line x1="${X(xmin)}" y1="${Y(l.y)}" x2="${X(xmax)}" y2="${Y(l.y)}" stroke="#2E7D5B" stroke-width="${fs / 6}" stroke-dasharray="7 5"/>` + (l.t ? _T9(X(xmax) - fs * 0.3, Y(l.y) - fs * 0.4, l.t, fs * 0.85, "end", "#2E7D5B") : ""); });
@@ -393,3 +397,11 @@ Object.assign(EXTRA_GRAPHS, {
 });
 const SC = (pts, o = {}) => ({ scatter: { pts, ...o } });
 const U10 = U9;
+// Activity questions that share a diagram: in the student view, put the diagram under each listed question (keys "ci-tier-i"), not only the first.
+function U10ACT(mapOrFn) {
+  if (typeof document === "undefined" || typeof document.querySelectorAll !== "function" || typeof MutationObserver === "undefined") return; // not in a browser (test tools)
+  let map = null;
+  const put = () => Object.entries(map || (map = typeof mapOrFn === "function" ? mapOrFn() : mapOrFn)).forEach(([k, spec]) => document.querySelectorAll(`.q[data-key="a${k}"]`).forEach((el) => { if (el.querySelector(".svgwrap")) return; const qt = el.querySelector(".qt"); if (!qt) return; const d = document.createElement("div"); d.className = "svgwrap u10g"; d.style.cssText = "max-width:300px;background:#fff;border-radius:12px;padding:6px"; d.innerHTML = graph(spec, 300); qt.after(d); }));
+  const go = () => { put(); new MutationObserver(put).observe(document.body, { childList: true, subtree: true }); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
+}

@@ -455,6 +455,14 @@ o("U10-L1", "m", "0-yellow-0", "one", 1); o("U10-L1", "m", "0-yellow-1", "drop",
 o("U10-L1", "m", "1-yellow-0", "drop", why=REPL); o("U10-L1", "m", "1-yellow-1", "drop", why=REPL); o("U10-L1", "m", "1-yellow-2", "one", 1)
 o("U10-L1", "h", "0-red-0", "one", 2, why="count every pair of variables"); o("U10-L1", "h", "0-red-1", "drop", why=CHO); o("U10-L1", "h", "0-red-2", "drop", why=REPL)
 o("U10-L1", "h", "1-red-0", "drop", why=REPL); o("U10-L1", "h", "1-red-1", "one", 2, why="find the counterexample"); o("U10-L1", "h", "1-red-2", "drop", why=REPL)
+# U10-L2 Representing bivariate data
+o("U10-L2", "*", "x-", "drop", why=DUP)
+o("U10-L2", "e", "0-green-0", "drop", why="the same skill as 0-green-2: count crosses"); o("U10-L2", "e", "0-green-1", "one", 1); o("U10-L2", "e", "0-green-2", "one", 1)
+o("U10-L2", "e", "1-green-0", "one", 1); o("U10-L2", "e", "1-green-1", "one", 1); o("U10-L2", "e", "1-green-2", "one", 1)
+o("U10-L2", "m", "0-yellow-0", "one", 1); o("U10-L2", "m", "0-yellow-1", "one", 1); o("U10-L2", "m", "0-yellow-2", "drop", why="the same skill as 0-yellow-0: read across from one cross")
+o("U10-L2", "m", "1-yellow-0", "drop", why=REPL); o("U10-L2", "m", "1-yellow-1", "drop", why=CHO); o("U10-L2", "m", "1-yellow-2", "drop", why="the same skill as the stepped scale question")
+o("U10-L2", "h", "0-red-0", "one", 2, why="read the crosses, then find their mean"); o("U10-L2", "h", "0-red-1", "drop", why=CHO); o("U10-L2", "h", "0-red-2", "one", 2, why="two conditions on a graph")
+o("U10-L2", "h", "1-red-0", "drop", why=REPL); o("U10-L2", "h", "1-red-1", "drop", why=CHO); o("U10-L2", "h", "1-red-2", "drop", why=CHO)
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -1879,6 +1887,28 @@ def s_U10L1_both():
         "Find the days that pass the first condition, then check the second only on those days.", f"More than {k} hours: {n1} days. Of those, more than {c} ice creams: {n} days.")
 STEPS2.update({"U10-L1": [(e_U10L1_reverse, "easy"), (e_U10L1_values, "easy"), (s_U10L1_rate, "medium"), (s_U10L1_diff, "medium"), (s_U10L1_both, "medium"), (s_U10L1_mean, "hard"), (s_U10L1_predict, "hard")]})
 GENS2.update({"U10-L1": [(j_U10L1_type, "medium")]})
+
+# ---- Unit 10 Lesson 2 ----
+def s_U10L2_squares():
+    lab, sq = rng.choice([(10, 2), (20, 4), (10, 5), (20, 2), (50, 5)]); per = lab // sq; n = rng.randint(3, 5 * sq - 1); v = n * per
+    q = f"On a scatter graph the score axis starts at 0, with a label every {lab} and {sq} small squares between labels. A student scored {v}. How many small squares up from 0 should their cross go?"
+    return STP("st-U10L2-squares", 2, q, [("One small square is worth", per, "the gap between labels ÷ the squares")], ("Squares up", n), f"{v}/s[0]",
+        "Work out what one small square is worth first.", f"{lab} ÷ {sq} = {per} a square. {v} ÷ {per} = {n} squares.")
+def s_U10L2_value():
+    s0 = 10 * rng.randint(13, 16); lab, sq = rng.choice([(5, 5), (10, 5), (10, 2), (5, 2)]); per = lab / sq; per = int(per) if per == int(per) else per; L0 = s0 + lab * rng.randint(1, 3); n = rng.randint(1, sq - 1)
+    q = f"The height axis of a scatter graph starts at {s0} cm, with a label every {lab} cm and {sq} small squares between labels. A cross is {n} small squares to the right of the {L0} cm label. What height does it show?"
+    v = L0 + n * per; v = int(v) if v == int(v) else v
+    return STP("st-U10L2-value", 2, q, [("One small square is worth (cm)", per, "the gap between labels ÷ the squares")], ("Height (cm)", v), f"{L0}+{n}*s[0]",
+        "Work out what one small square is worth, then count on from the label.", f"{lab} ÷ {sq} = {f(per)} cm a square. {L0} + {n} × {f(per)} = {f(v)} cm.")
+def s_U10L2_scale():
+    while True:
+        sq = rng.choice([5, 6, 8, 10]); s0 = 10 * rng.randint(10, 16); st = rng.choice([2, 5, 10]); top = s0 + st * sq - rng.randint(0, st - 1); lo = s0 + rng.randint(1, 3)
+        best = next(x for x in (1, 2, 5, 10) if s0 + x * sq >= top); h = s0 + best * rng.randint(1, sq - 1)
+        if best == st and lo < h < top: break
+    q = f"Heights from {lo} cm to {top} cm go on an x-axis that starts at {s0} cm and has {sq} squares. Each square can be 1, 2, 5 or 10 cm: use the smallest that fits. How many squares from the start of the axis is the cross for {h} cm?"
+    return STP("st-U10L2-scale", 2, q, [("Smallest step that fits (cm)", best, "start + squares × step must reach the tallest")], ("Squares", (h - s0) // best), f"({h}-{s0})/s[0]",
+        "Find the smallest step that reaches the tallest height, then count squares from the start.", f"{s0} + {sq} × {best} = {s0 + sq * best} ≥ {top}, and a smaller step doesn't fit. ({h} − {s0}) ÷ {best} = {(h - s0) // best} squares.", ao="R")
+STEPS2.update({"U10-L2": [(s_U10L2_squares, "medium"), (s_U10L2_value, "medium"), (s_U10L2_scale, "hard")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():

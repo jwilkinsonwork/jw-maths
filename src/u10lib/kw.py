@@ -31,4 +31,8 @@ KW = {
    ["السببية", "কার্যকারণ", "因果关系", "Causalité", "Związek przyczynowy", "Causalidade", "Cauzalitate", "Causalidad", "Nedensellik", "Причинність", "سببیت"]),
  "two-way table": k("Two-way table", "A table that sorts data by two things at once, with totals for each row and column.", "boys and girls against walk, bus or car", "A table sorting data by two things at once.",
    ["جدول ذو اتجاهين", "দ্বিমুখী সারণি", "双向表", "Tableau à double entrée", "Tabela dwudzielcza", "Tabela de dupla entrada", "Tabel cu dublă intrare", "Tabla de doble entrada", "İki yönlü tablo", "Таблиця з двома входами", "دو طرفہ جدول"]),
+ "quantitative data": k("Quantitative data", "Data that is numbers you can measure or count. Only quantitative data can go on a scatter graph.", "height in cm, age in years, test score", "Numbers you can measure or count.",
+   ["بيانات كمية", "পরিমাণগত উপাত্ত", "定量数据", "Données quantitatives", "Dane ilościowe", "Dados quantitativos", "Date cantitative", "Datos cuantitativos", "Nicel veri", "Кількісні дані", "مقداری اعداد"]),
+ "axis": k("Axis", "A number line along the edge of a graph. The x-axis goes across and the y-axis goes up. Each axis shows one variable, with a label and a scale.", "x-axis: hours revising; y-axis: test score", "The number line across or up the side of a graph.",
+   ["محور", "অক্ষ", "坐标轴", "Axe", "Oś", "Eixo", "Axă", "Eje", "Eksen", "Вісь", "محور"]),
 }
