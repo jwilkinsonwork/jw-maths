@@ -446,6 +446,16 @@ o("U9-L12", "m", "1-yellow-0", "drop", why="the same skill as Lesson 8"); o("U9-
 o("U9-L12", "h", "0-red-0", "drop", why="the same skill as Lesson 7"); o("U9-L12", "h", "0-red-1", "one", 2, why="make the mode, median and mean agree"); o("U9-L12", "h", "0-red-2", "drop", why="the same skill as Lesson 7")
 o("U9-L12", "h", "1-red-0", "drop", why="the same skill as Lesson 11"); o("U9-L12", "h", "1-red-1", "drop", why="the same skill as Lesson 4"); o("U9-L12", "h", "1-red-2", "drop", why="the same skill as Lesson 7")
 
+# ================= Unit 10 Bivariate data =================
+# U10-L1 Univariate and bivariate data
+o("U10-L1", "*", "x-", "drop", why=DUP)
+o("U10-L1", "e", "0-green-0", "one", 1); o("U10-L1", "e", "0-green-1", "drop", why=CHO); o("U10-L1", "e", "0-green-2", "drop", why=CHO)
+o("U10-L1", "e", "1-green-0", "one", 1); o("U10-L1", "e", "1-green-1", "one", 1); o("U10-L1", "e", "1-green-2", "drop", why=CHO)
+o("U10-L1", "m", "0-yellow-0", "one", 1); o("U10-L1", "m", "0-yellow-1", "drop", why=CHO); o("U10-L1", "m", "0-yellow-2", "drop", why="one step: replaced by an easy version")
+o("U10-L1", "m", "1-yellow-0", "drop", why=REPL); o("U10-L1", "m", "1-yellow-1", "drop", why=REPL); o("U10-L1", "m", "1-yellow-2", "one", 1)
+o("U10-L1", "h", "0-red-0", "one", 2, why="count every pair of variables"); o("U10-L1", "h", "0-red-1", "drop", why=CHO); o("U10-L1", "h", "0-red-2", "drop", why=REPL)
+o("U10-L1", "h", "1-red-0", "drop", why=REPL); o("U10-L1", "h", "1-red-1", "one", 2, why="find the counterexample"); o("U10-L1", "h", "1-red-2", "drop", why=REPL)
+
 def ruling(lid, lv, s):
     for r in OVR + R:
         if r[0] == lid and r[1] in ("*", lv[0]) and s.startswith(r[2]): return r
@@ -1795,6 +1805,81 @@ def j_U9L12_consistent():
 STEPS2.update({"U9-L12": [(s_U9L12_compare, "medium")]})
 GENS2.update({"U9-L12": [(j_U9L12_consistent, "medium")]})
 
+# ---- Unit 10 Lesson 1 ----
+def _rise(n, a, lo, hi):
+    y = [a]
+    for _ in range(n - 1): y.append(y[-1] + rng.randint(lo, hi))
+    return y
+def _ls(a): return ", ".join(f(x) for x in a)
+def e_U10L1_reverse():
+    a0 = rng.randint(2, 4); ages = [a0 + 2 * i for i in range(4)]; h = _rise(4, rng.randint(84, 96), 8, 14); i = rng.randint(0, 3)
+    q = f"A child's age (years): {_ls(ages)}. Their height (cm): {_ls(h)}, in the same order. How old was the child when they were {h[i]} cm tall?"
+    return {"s": "nb-U10L1-reverse", "lo": 2, "q": q, "p": [{"t": "num", "v": ages[i], "l": "Age (years)"}], "a": f"{h[i]} cm pairs with {ages[i]} years.", "h": "Find the height, then read across to the age that goes with it.", "mk": "all", "m": 1, "ao": "F", "wd": 1}
+def e_U10L1_values():
+    n = rng.randint(12, 35); thing, pair = rng.choice([("dogs", "age and mass"), ("students", "height and arm span"), ("cars", "age and price"), ("trees", "age and height")])
+    q = f"A table records the {pair} of each of {n} {thing}. How many values are in the table altogether?"
+    return {"s": "nb-U10L1-values", "lo": 1, "q": q, "p": [{"t": "num", "v": 2 * n, "l": "Values"}], "a": f"Bivariate data: 2 values for each of the {n} {thing}, so {2 * n}.", "h": "How many values does each one give?", "mk": "all", "m": 1, "ao": "F", "wd": 1}
+def s_U10L1_rate():
+    while True:
+        s = _rise(5, rng.randint(20, 40), 6, 14)
+        if (s[4] - s[0]) % 2 == 0: break
+    r = (s[4] - s[0]) / 4; r = int(r) if r.is_integer() else r
+    q = f"Hours revising: 1, 2, 3, 4, 5. Scores: {_ls(s)}, in the same order. From 1 hour to 5 hours, how many marks does each extra hour add on average?"
+    return STP("st-U10L1-rate", 2, q, [("Increase from 1 hour to 5 hours", s[4] - s[0], "last score minus first score")], ("Marks per hour", r), "s[0]/4",
+        "Find the whole increase, then share it between the 4 extra hours.", f"{s[4]} − {s[0]} = {s[4] - s[0]} marks over 4 extra hours: {f(r)} marks per hour.", ao="R")
+def s_U10L1_diff():
+    hrs = rng.sample(range(1, 10), 5); sc = [20 + 7 * h + rng.randint(-3, 3) for h in hrs]
+    i, j = hrs.index(max(hrs)), hrs.index(min(hrs))
+    q = f"Hours revising: {_ls(hrs)}. Scores: {_ls(sc)}, in the same order. What is the difference between the scores of the students who revised the most and the least?"
+    return STP("st-U10L1-diff", 2, q, [("Score of the student who revised most", sc[i], "the score paired with the most hours"), ("Score of the student who revised least", sc[j], "the score paired with the fewest hours")],
+        ("Difference", sc[i] - sc[j]), "s[0]-s[1]", "Find each student by their hours, then read across to their scores.", f"Most: {max(hrs)} hours, score {sc[i]}. Least: {min(hrs)} hours, score {sc[j]}. {sc[i]} − {sc[j]} = {sc[i] - sc[j]}.")
+def s_U10L1_mean():
+    while True:
+        s = _rise(6, rng.randint(30, 40), 3, 9); k = rng.randint(2, 4); t = s[k:]
+        if sum(t) % len(t) == 0: break
+    M = sum(t) // len(t)
+    q = f"Hours revising: 1, 2, 3, 4, 5, 6. Scores: {_ls(s)}, in the same order. What is the mean score of the students who revised for more than {k} hours?"
+    return STP("st-U10L1-mean", 2, q, [("Total of their scores", sum(t), "add the scores for more than the given hours")], ("Mean score", M), f"s[0]/{len(t)}",
+        f"Only the students who revised for {k + 1} hours or more count.", f"Scores {_ls(t)}: total {sum(t)}. {sum(t)} ÷ {len(t)} = {M}.")
+def s_U10L1_predict():
+    d = rng.randint(2, 4); a = rng.randint(2, 6); m = [a + d * j for j in range(5)]; at = rng.choice([14, 16, 18]); v = m[4] + d * (at - 10) // 2
+    q = f"A puppy's age (months): 2, 4, 6, 8, 10. Its mass (kg): {_ls(m)}, in the same order. If the trend carries on, what will its mass be at {at} months?"
+    if v in nums_in(q): return None
+    return STP("st-U10L1-predict", 2, q, [("Increase every 2 months (kg)", d, "the step between masses")], ("Mass (kg)", v), f"{m[4]}+s[0]*{(at - 10) // 2}",
+        "How much does the mass go up every 2 months? How many more 2-month steps to the age you want?", f"It goes up {d} kg every 2 months. {at} months is {(at - 10) // 2} steps after 10 months: {m[4]} + {(at - 10) // 2} × {d} = {v} kg.", ao="R")
+def j_U10L1_type():
+    who = rng.choice(NAMES); n = rng.randint(24, 32)
+    if rng.random() < 0.5:
+        q = f"Sam records the height and the arm span of each of the {n} students in 8T. {who} says this is univariate data. Is {who} right? How many values does Sam record altogether?"
+        v, yes = 2 * n, False; a = f"Each student gives two connected values, so it's bivariate: {who} is wrong. 2 × {n} = {2 * n} values."
+    else:
+        m = rng.randint(24, 32)
+        q = f"Sam records the heights of the {n} students in 8T and the heights of the {m} students in 8U. {who} says this is not bivariate data. Is {who} right? How many heights does Sam record altogether?"
+        v, yes = n + m, True; a = f"The heights aren't paired: each comes from a different student, so it isn't bivariate. {who} is right. {n} + {m} = {n + m} heights."
+    if v in nums_in(q): return None
+    return J("j-U10L1-type", 1, q, yes, "Values" if not yes else "Heights", v, a, "Does each student give one value or two?")
+def x_U10_cars():
+    while True:
+        n1 = rng.choice([4, 5]); n2 = rng.randint(1, n1 - 1); k = rng.randint(2, 4); P = rng.choice([4000, 5000, 6000])
+        old = [rng.randint(k + 1, 10) for _ in range(n1)]; young = [rng.randint(1, k) for _ in range(8 - n1)]
+        po = [P + rng.choice([500, 1000, 1500, 2000]) for _ in range(n2)] + [P - rng.choice([500, 1000, 1500, 2000]) for _ in range(n1 - n2)]
+        py = [P + rng.choice([2500, 3000, 4000, 5000]) for _ in young]
+        rows = list(zip(old, po)) + list(zip(young, py)); rng.shuffle(rows)
+        if (100 * n2) % n1 == 0: break
+    q = f"Car ages (years): {_ls([r[0] for r in rows])}. Prices (£): {_ls([r[1] for r in rows])}, in the same order. What percentage of the cars older than {k} years cost more than £{f(P)}?"
+    return STP("xt-U10-cars", 2, q, [(f"Cars older than {k} years", n1, "count the ages over the limit"), (f"Of those, cars over £{f(P)}", n2, "check the price only for those cars")], ("Percentage", 100 * n2 // n1), "s[1]/s[0]*100",
+        "Count the older cars first, then how many of them cost more, then write that as a percentage of the older cars.", f"{n1} cars are older than {k} years. {n2} of them cost more than £{f(P)}. {n2} out of {n1} = {100 * n2 // n1}%.", ao="P", xt=1, needs=["U10-L1"])
+def s_U10L1_both():
+    while True:
+        x = _rise(6, rng.randint(1, 3), 1, 3); y = _rise(6, rng.randint(10, 20), 3, 12); j = rng.randint(2, 4); y[j] = y[j - 1] - rng.randint(2, 6)
+        k = x[rng.randint(1, 2)]; c = y[rng.randint(2, 3)] - 1; n1 = sum(1 for v in x if v > k); n = sum(1 for v, w in zip(x, y) if v > k and w > c)
+        if 1 <= n < n1: break
+    q = f"Hours of sunlight: {_ls(x)}. Ice creams sold: {_ls(y)}, in the same order. On how many days were there more than {k} hours of sunlight and more than {c} ice creams sold?"
+    return STP("st-U10L1-both", 2, q, [(f"Days with more than {k} hours of sunlight", n1, "the days that pass the first condition")], ("Days", n), "",
+        "Find the days that pass the first condition, then check the second only on those days.", f"More than {k} hours: {n1} days. Of those, more than {c} ice creams: {n} days.")
+STEPS2.update({"U10-L1": [(e_U10L1_reverse, "easy"), (e_U10L1_values, "easy"), (s_U10L1_rate, "medium"), (s_U10L1_diff, "medium"), (s_U10L1_both, "medium"), (s_U10L1_mean, "hard"), (s_U10L1_predict, "hard")]})
+GENS2.update({"U10-L1": [(j_U10L1_type, "medium")]})
+
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():
     m = rng.randint(2, 9); c = rng.randint(-5, 9); x = dec(1.1, 9.9); up = rng.random() < 0.5; xb = round(x + 0.05 if up else x - 0.05, 2); y = round(m * xb + c, 3); nm = "upper" if up else "lower"
@@ -1832,7 +1917,7 @@ def x_tri_bounds():  # non-calculator: only the base is rounded; the height is e
     return STP("xt-tri-bounds", 2, f"A triangle has a base of {base} cm, to the nearest cm, and a height of exactly {h} cm. What is the {nm} bound of its area?",
         [(f"{nm.capitalize()} bound of the base (cm)", bb, "bound of the base")], (f"{nm.capitalize()} bound of the area (cm²)", area), f"s[0]*{h}/2",
         f"Only the base was rounded: use its {nm} bound in base × height ÷ 2.", f"{f(bb)} × {h} ÷ 2 = {f(area)} cm².", wd=0, ao="P", xt=1, needs=["U5-L2", "U5-L8"])
-CROSS = [x_graph_bounds, x_graph_est, x_gradient_est, x_patio, x_lawn, x_tri_bounds, x_ratio_est, x_line_est, x_paint_area, x_U9_survey]
+CROSS = [x_graph_bounds, x_graph_est, x_gradient_est, x_patio, x_lawn, x_tri_bounds, x_ratio_est, x_line_est, x_paint_area, x_U9_survey, x_U10_cars]
 
 # ---------------- "give an example" reasoning: many right answers, each checked against the rule ----------------
 def EX(slot, lo, q, lab, ins, outs, eg, h, whole=0, dp=None):
