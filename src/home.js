@@ -7,6 +7,12 @@ const HOME = (() => {
   // dark mode: each person's own choice on their device (the lessons use the same setting)
   const darkOn = () => { try { return localStorage.getItem("jw-dark") === "1"; } catch (e) { return false; } };
   const darkApply = () => { const on = darkOn(); document.documentElement.classList.toggle("jw-dark", on); document.querySelectorAll("[data-dark]").forEach((b) => b.setAttribute("aria-pressed", String(on))); };
+  // Refresh without signing out: reload this page inside its Google Sites frame. The sign-in is kept on this device for the day,
+  // so it opens straight back in, with the newest lessons and data (refreshing the whole Google Sites page starts a fresh frame and signs you out).
+  const reloadBtn = () => `<button type="button" class="ghost bar-reload" data-reload title="Get the newest lessons and data without signing out">↻ Refresh</button>`;
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-reload]"); if (!b) return; b.disabled = true; b.textContent = "Refreshing…";
+    try { sessionStorage.setItem("jw-reload", JSON.stringify({ tab: window.__jwTab || "", at: Date.now() })); } catch (x) { /* the page still reloads */ }
+    location.reload(); });
   const darkBtn = () => `<button type="button" class="ghost dk" data-dark aria-pressed="${darkOn()}" title="Dark mode: on or off for this device" aria-label="Dark mode"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z" fill="currentColor"/></svg></button>`;
   document.addEventListener("click", (e) => { if (!e.target.closest("[data-dark]")) return; try { localStorage.setItem("jw-dark", darkOn() ? "0" : "1"); } catch (x) { /* storage not available */ } darkApply(); });
   addEventListener("storage", (e) => { if (e.key === "jw-dark") darkApply(); }); darkApply();
@@ -36,7 +42,7 @@ const HOME = (() => {
   const oldScript = (e) => e && e.message === "old-script";
 
   function page(inner, who) {
-    app.innerHTML = `<header class="bar"><span class="brand">JW Maths</span><span class="sp"></span>${darkBtn()}${who ? `<span class="who">${who.parent ? "Parent of " : ""}${E(who.name)} · ${E(who.cls)}</span><button type="button" class="ghost" data-out>Sign out</button>` : ""}</header><main>${inner}</main><footer>© J. Wilkinson 2026 · All rights reserved</footer>`;
+    app.innerHTML = `<header class="bar"><span class="brand">JW Maths</span><span class="sp"></span>${who ? reloadBtn() : ""}${darkBtn()}${who ? `<span class="who">${who.parent ? "Parent of " : ""}${E(who.name)} · ${E(who.cls)}</span><button type="button" class="ghost" data-out>Sign out</button>` : ""}</header><main>${inner}</main><footer>© J. Wilkinson 2026 · All rights reserved</footer>`;
     const o = app.querySelector("[data-out]"); if (o) o.onclick = signOut;
   }
 
@@ -181,7 +187,7 @@ const HOME = (() => {
     const b = bqState(x), P = !!me.parent, bank = window.BQBANK[x.id], ov = document.createElement("div"); ov.className = "bq-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Book question");
     const q = b.open && !P ? pickQ(x.id, b.tries) : null;
     ov.innerHTML = `<div class="bq-win"><div class="bq-head"><div><b>Book question</b><span>${E(x.id)} · ${E(x.title || bank.title)}</span></div><button type="button" class="ghost dark" data-x>✕ Close</button></div><div class="bq-body">
-      ${b.tries.slice().reverse().map((t) => `<section class="bq-try ${t.status === "correct" ? "ok" : t.status === "waiting" ? "wait" : "no"}"><div class="bq-th"><b>Attempt ${t.attempt}</b><span>${when(t.at)}</span><span class="st ${t.status === "correct" ? "done" : t.status === "waiting" ? "going" : "bad"}">${t.status === "correct" ? "✓ Correct" : t.status === "waiting" ? "Waiting for marking" : "Not right yet"}</span></div><p class="bq-q">${E(t.q)}</p><p><b>Final answer:</b> ${E(t.ans)}</p>${t.fb ? `<div class="bq-fb"><b>Your teacher says</b><p>${E(t.fb)}</p></div>` : ""}<div class="bq-ink" data-ink="${E(t.id)}">Loading the working…</div></section>`).join("")}
+      ${b.tries.slice().reverse().map((t) => `<section class="bq-try ${t.status === "correct" ? "ok" : t.status === "waiting" ? "wait" : "no"}"><div class="bq-th"><b>Attempt ${t.attempt}</b><span>${when(t.at)}</span><span class="st ${t.status === "correct" ? "done" : t.status === "waiting" ? "going" : "bad"}">${t.status === "correct" ? "✓ Correct" : t.status === "waiting" ? "Waiting for marking" : "Not right yet"}</span></div><p class="bq-q">${E(t.q)}</p><p><b>Final answer:</b> ${E(t.ans)}</p>${t.fb ? `<div class="bq-fb"><b>Your teacher says</b><p>${E(t.fb)}</p></div>` : ""}<div class="bq-ink" data-ink="${E(t.id)}"><span class="ldg">Loading the working…</span></div></section>`).join("")}
       ${q ? `<section class="bq-now">${b.k === "again" && b.tries[b.tries.length - 1].fb ? `<div class="bq-fb"><b>Your teacher says about your last answer</b><p>${E(b.tries[b.tries.length - 1].fb)}</p></div>` : ""}<h2>${b.tries.length ? "Your new question" : "Your question"}</h2><p class="bq-q big">${E(q.q)}</p><p class="bq-how">Write your working by hand below, with the pen. Then type your final answer. Your teacher checks your working, not just the answer.</p><div data-pad></div>
         <div class="bq-final"><label for="bqA">Final answer</label><input id="bqA" type="text" autocomplete="off" inputmode="text"><button type="button" class="go" data-submit disabled>Hand it in</button></div><div class="err" data-berr role="alert"></div></section>` : b.k === "later" && !b.tries.length ? `<p class="msg">${E(b.label)}.</p>` : ""}
       </div></div>`;
@@ -592,10 +598,11 @@ const HOME = (() => {
   async function openLesson(x, view) {
     if (!x) return; const id = pid(x.id);
     const ov = document.createElement("div"); ov.className = "lesson-ov";
-    ov.innerHTML = `<div class="lesson-bar"><button type="button" data-back>← ${view === "teacher" ? "Back to the staff area" : "Back to my lessons"}</button><b>${E(x.id)} · ${E(x.title || "")}</b><span class="sp"></span><span class="lmsg" data-lm>Opening…</span></div><div class="lesson-host"></div>`;
+    ov.innerHTML = `<div class="lesson-bar"><button type="button" data-back>← ${view === "teacher" ? "Back to the staff area" : "Back to my lessons"}</button><b>${E(x.id)} · ${E(x.title || "")}</b><span class="sp"></span><span class="lmsg" data-lm>Opening…</span><button type="button" data-relesson title="If the lesson has stopped working: open it again. Your work is kept.">↻ Reload lesson</button></div><div class="lesson-host"></div>`;
     document.body.appendChild(ov); document.body.style.overflow = "hidden";
     let blob = ""; const close = () => { const f = ov.querySelector("iframe"); if (f) f.remove(); if (blob) setTimeout(() => URL.revokeObjectURL(blob), 2000); ov.remove(); document.body.style.overflow = ""; openNow = null; if (view !== "teacher" && me) reload(); };
     ov.querySelector("[data-back]").onclick = close; openNow = close;
+    ov.querySelector("[data-relesson]").onclick = () => { close(); openLesson(x, view); }; // the lesson keeps its work on this device after every change, so it comes straight back
     const lm = ov.querySelector("[data-lm]"), host = ov.querySelector(".lesson-host");
     host.innerHTML = `<div class="lesson-wait"><div class="lw-spin"></div><p data-lw>Opening the lesson…</p></div>`;
     try {
@@ -605,5 +612,5 @@ const HOME = (() => {
     } catch (e) { lm.textContent = ""; host.innerHTML = `<div class="lesson-wait"><p><b>The lesson didn't open.</b><br>Lots of people may be opening it at once. Wait a few seconds, then try again.</p><button type="button" class="primary" data-again>Try again</button></div>`;
       host.querySelector("[data-again]").onclick = () => { close(); openLesson(x, view); }; }
   }
-  return { start, access, page, get, post, E, when, day, lnum, first, openLesson, hsWrite, darkBtn, pagesReady: () => pages.then(() => PAGES), catalogue: () => CAT, pid, inside, diagGroup };
+  return { start, access, page, get, post, E, when, day, lnum, first, openLesson, hsWrite, darkBtn, reloadBtn, pagesReady: () => pages.then(() => PAGES), catalogue: () => CAT, pid, inside, diagGroup };
 })();

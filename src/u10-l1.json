@@ -108,9 +108,9 @@
  ],
  "explore": {
   "title": "the class data detective",
-  "intro": "Tap one or two column headings. One column is univariate data. Two columns are bivariate data. Then press Break the pairs.",
+  "intro": "Tap two column headings to plot them against each other: the first goes across, the second goes up. Then press Break the pairs.",
   "prompts": [
-   "Pick height and arm span. Do taller students tend to have longer arm spans?",
+   "Plot height against arm span. Do taller students tend to have longer arm spans?",
    "Press Break the pairs. What happens to the pattern? Why?",
    "Which two columns don't seem to be connected?",
    "Why can't favourite colour go on a graph?"

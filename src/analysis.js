@@ -13,7 +13,7 @@ const ANALYSIS = (() => {
 
   async function mount(host, key, staff, user) {
     KEY = key; STAFF_DATA = staff; USER = user || "";
-    host.innerHTML = `<div class="shead"><div><h1>Department view</h1><p>Loading the classes' work…</p></div></div>`;
+    host.innerHTML = `<div class="shead"><div><h1>Department view</h1><p class="ldg">Loading the classes' work…</p></div></div>`;
     try { const j = (PRE && (await PRE)) || (await get({ t: "analysis", key, user: user || "" })); PRE = null; if (!j.ok) throw new Error(j.error); A = j; } catch (e) { host.innerHTML = `<section class="card msg">Couldn't load the department view. ${e.message === "old-script" ? "The live class script needs updating." : "Try again in a moment."}</section>`; return; }
     const units = [...new Set(A.chapters.map((c) => c.unit))].sort((a, b) => lnum(a) - lnum(b));
     if (!F.unit || !units.includes(F.unit)) F.unit = units[units.length - 1] || "";
@@ -187,7 +187,7 @@ const ANALYSIS = (() => {
   // ---- one student: every lesson's work, exit tickets, book questions, notes and what to work on ----
   async function student(host, cls, name, ctx) {
     KEY = ctx.key; USER = ctx.user || ""; STAFF_DATA = ctx.staff || STAFF_DATA;
-    host.innerHTML = `<div class="shead"><div><h1>${E(firstLast(name))}</h1><p>Loading their work…</p></div></div>`;
+    host.innerHTML = `<div class="shead"><div><h1>${E(firstLast(name))}</h1><p class="ldg">Loading their work…</p></div></div>`;
     if (!A) { try { const j = (PRE && (await PRE)) || (await get({ t: "analysis", key: KEY, user: USER })); PRE = null; if (!j.ok) throw new Error(); A = j; } catch (e) { host.innerHTML = `<section class="card msg">Couldn't load their work. Try again in a moment.</section>`; return; } }
     const k = nk(cls, name), S = STAFF_DATA || {}, canEdit = S.role !== "leader", groups = A.groups[k] || [];
     const yr = (String(cls).match(/^(\d{1,2})/) || [])[1] || "";

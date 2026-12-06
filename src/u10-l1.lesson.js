@@ -11,41 +11,36 @@ const CLASS10 = [
   ["Eve", 165, 166, 8, 9, "purple"], ["Fin", 143, 141, 3, 9, "red"], ["Gus", 170, 172, 9, 10, "green"], ["Hana", 155, 153, 5, 7, "yellow"]];
 const COLS10 = [{ h: "Height (cm)", ax: "Height (cm)" }, { h: "Arm span (cm)", ax: "Arm span (cm)" }, { h: "Shoe size", ax: "Shoe size" }, { h: "Sleep (hours)", ax: "Sleep (hours)" }, { h: "Favourite colour", q: true }];
 function mountExplorer(host) {
-  host.innerHTML = `<div class="u6x"><div class="u6x-top"><span class="muted" style="font-weight:700">Tap one or two column headings.</span><button type="button" data-brk>🔀 Break the pairs</button><button type="button" data-rs>Reset</button></div>
-    <div class="u7x-side" style="grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start;gap:14px"><div data-t style="overflow-x:auto"></div><div style="min-width:0"><div data-g></div><div class="u6x-why" data-why style="margin-top:6px"></div></div></div></div>`;
+  host.addEventListener("click", (e) => e.stopPropagation()); // clicks here are for the explorer, not for changing slides
+  host.innerHTML = `<div class="u6x"><div class="u6x-top"><span class="muted" style="font-weight:700">Tap two headings: the first goes across, the second up.</span><button type="button" data-sw>⇄ Swap axes</button><button type="button" data-brk>🔀 Break the pairs</button><button type="button" data-rs>Reset</button></div>
+    <div class="u7x-side" style="grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start;gap:14px"><div data-t style="overflow-x:auto"></div><div style="min-width:0"><div data-g></div><div class="u6x-why" data-why style="margin-top:4px;font-size:15px"></div></div></div></div>`;
   const q = (s) => host.querySelector(s);
   let sel = [0, 1], broken = false, perm = CLASS10.map((_, i) => i);
   const val = (r, c) => CLASS10[r][c + 1];
   const shuffle = () => { let p; do { p = [...perm].sort(() => Math.random() - 0.5); } while (p.every((x, i) => x === i)); perm = p; };
   function table() {
-    const on = (c) => sel.includes(c);
-    const th = (c) => `<th data-c="${c}" tabindex="0" role="button" aria-pressed="${on(c)}" style="cursor:pointer;padding:8px 6px;border:2px solid #23264A;background:${on(c) ? "#2E7D5B" : "#E8ECFB"};color:${on(c) ? "#fff" : "#23264A"};font-size:15px">${COLS10[c].h}</th>`;
-    const cell = (r, c) => { const rr = broken && sel.length === 2 && c === sel[1] ? perm[r] : r; return `<td style="padding:4px 6px;border:1.5px solid #23264A;text-align:center;font-size:17px;background:${on(c) ? (broken && c === sel[1] ? "#FFE3E3" : "#DDF3EA") : "#fff"}">${val(rr, c)}</td>`; };
-    q("[data-t]").innerHTML = `<table style="border-collapse:collapse;width:100%;font-family:Nunito,sans-serif"><tr><th style="padding:8px 6px;border:2px solid #23264A;background:#E8ECFB;font-size:15px">Student</th>${COLS10.map((_, c) => th(c)).join("")}</tr>${CLASS10.map((row, r) => `<tr><td style="padding:4px 6px;border:1.5px solid #23264A;font-weight:800;text-align:center">${row[0]}</td>${COLS10.map((_, c) => cell(r, c)).join("")}</tr>`).join("")}</table>`;
-    host.querySelectorAll("th[data-c]").forEach((t) => { const go = () => { const c = +t.dataset.c; sel = sel.includes(c) ? sel.filter((x) => x !== c) : [...sel, c].slice(-2); broken = false; draw(); }; t.onclick = go; t.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }; });
+    const on = (c) => sel.includes(c), tag = (c) => (sel[0] === c ? "across (x)" : sel[1] === c ? "up (y)" : "");
+    const th = (c) => `<th style="padding:0;border:2px solid #23264A;background:${on(c) ? "#2E7D5B" : "#E8ECFB"}"><button type="button" data-c="${c}" aria-pressed="${on(c)}" style="all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;padding:5px 4px;text-align:center;font:800 15px Nunito,sans-serif;color:${on(c) ? "#fff" : "#23264A"}">${COLS10[c].h}<span style="display:block;font-size:12px;font-weight:700;min-height:15px;opacity:.9">${tag(c)}</span></button></th>`;
+    const cell = (r, c) => { const rr = broken && c === sel[1] ? perm[r] : r; return `<td style="padding:2px 5px;border:1.5px solid #23264A;text-align:center;font-size:16px;background:${on(c) ? (broken && c === sel[1] ? "#FFE3E3" : "#DDF3EA") : "#fff"}">${val(rr, c)}</td>`; };
+    q("[data-t]").innerHTML = `<table style="border-collapse:collapse;width:100%;font-family:Nunito,sans-serif"><tr><th style="padding:8px 6px;border:2px solid #23264A;background:#E8ECFB;font-size:15px">Student</th>${COLS10.map((_, c) => th(c)).join("")}</tr>${CLASS10.map((row, r) => `<tr><td style="padding:2px 5px;border:1.5px solid #23264A;font-weight:800;text-align:center">${row[0]}</td>${COLS10.map((_, c) => cell(r, c)).join("")}</tr>`).join("")}</table>`;
+    host.querySelectorAll("button[data-c]").forEach((t) => (t.onclick = () => { const c = +t.dataset.c; if (sel.includes(c)) return; sel = [sel[1], c]; broken = false; draw(); })); // a new column replaces the older choice: always two to plot
   }
   function draw() {
     table();
     const g = q("[data-g]"), why = q("[data-why]");
-    q("[data-brk]").disabled = sel.length !== 2;
     q("[data-brk]").textContent = broken ? "🔗 Fix the pairs" : "🔀 Break the pairs";
-    if (!sel.length) { g.innerHTML = `<div class="u6pp" style="padding:18px"><b>No columns picked</b><span>Tap a heading.</span></div>`; why.innerHTML = "Pick one column for univariate data, or two for bivariate data."; return; }
-    if (sel.length === 1) {
-      const c = sel[0], vals = CLASS10.map((_, r) => val(r, c));
-      g.innerHTML = `<div style="font-size:19px;margin-bottom:8px"><b>Univariate data:</b> one value for each student</div>` + (COLS10[c].q ? `<div style="display:flex;flex-wrap:wrap;gap:8px">${vals.map((v) => `<span class="pill" style="font-size:18px;padding:6px 12px">${v}</span>`).join("")}</div>` : graph(CARDS(SRTA(vals), { label: COLS10[c].h + ", in order" }), 520));
-      why.innerHTML = `<b>${COLS10[c].h}</b> is one variable. Each student gives one value, so this is <b>univariate</b> data.`; return;
-    }
     const [a, b] = sel, rows = CLASS10.map((_, r) => [val(r, a), val(broken ? perm[r] : r, b)]);
     const qual = COLS10[a].q || COLS10[b].q;
     let pic = "";
     if (!qual) {
       const xs = rows.map((p) => p[0]), ys = rows.map((p) => p[1]), pad = (v) => (Math.max(...v) - Math.min(...v)) * 0.15 + 0.5, X = NICE(Math.min(...xs) - pad(xs), Math.max(...xs) + 1), Y = NICE(Math.min(...ys) - pad(ys), Math.max(...ys) + 1);
-      pic = graph(SC(rows, { xt: COLS10[a].ax, yt: COLS10[b].ax, xmin: X.min, xmax: X.max, xstep: X.step, ymin: Y.min, ymax: Y.max, ystep: Y.step, color: broken ? "#C0392B" : "#23264A" }), 380);
+      pic = graph(SC(rows, { xt: COLS10[a].ax, yt: COLS10[b].ax, xmin: X.min, xmax: X.max, xstep: X.step, ymin: Y.min, ymax: Y.max, ystep: Y.step, color: broken ? "#C0392B" : "#23264A", aspect: 1.5 }), 330);
     } else pic = `<div style="display:flex;flex-wrap:wrap;gap:8px">${rows.map((p) => `<span class="pill" style="font-size:17px;padding:6px 10px">(${p[0]}, ${p[1]})</span>`).join("")}</div>`;
-    g.innerHTML = `<div style="font-size:19px;margin-bottom:8px"><b>Bivariate data:</b> ${broken ? "the pairs are broken, so values are with the wrong students" : "two connected values for each student"}</div>${pic}`;
+    g.innerHTML = `<div style="font-size:17px;margin-bottom:4px"><b>${COLS10[a].h}</b> across, <b>${COLS10[b].h}</b> up: ${broken ? "the pairs are broken, so values are with the wrong students" : "bivariate data, two connected values for each student"}</div>${pic}`;
     const link = { "0,1": "Taller students tend to have longer arm spans.", "0,2": "Taller students tend to have bigger feet.", "1,2": "Longer arm spans tend to go with bigger feet." }[[a, b].sort().join(",")];
-    why.innerHTML = qual ? "Favourite colour isn't a number, so it can't go on a graph's axis. You can still pair it up in a table." : broken ? "The values are the same, but they're with the wrong students. The pattern has gone: bivariate data only works when each pair stays together." : link ? `${link} Each cross is one student. Next lesson: these are <b>scatter graphs</b>.` : "These two don't seem to be connected: no clear pattern.";
+    why.innerHTML = qual ? "Favourite colour isn't a number, so it can't go on a graph's axis. You can still pair the values up, as above." : broken ? "The values are the same, but they're with the wrong students. The pattern has gone: bivariate data only works when each pair stays together." : `${link ? link + " " : "These two don't seem to be connected: no clear pattern. "}Each cross is one student.`;
   }
+  q("[data-sw]").onclick = () => { sel = [sel[1], sel[0]]; broken = false; draw(); };
   q("[data-brk]").onclick = () => { if (!broken) shuffle(); broken = !broken; draw(); };
   q("[data-rs]").onclick = () => { sel = [0, 1]; broken = false; draw(); };
   draw();

@@ -10,8 +10,8 @@ Do Now pointers (Y=prev, W=4 back, M=16 back, Yr=Y7 U11 L1..8):
  L3: U10 L2 / U9 L11 / U8 L11 / Y7 U11 L3 Cutting and combining shapes;  L4: U10 L3 / U9 L12 / U8 L12 / Y7 U11 L4 Exploring rectangles
  L5: U10 L4 / U10 L1 / U9 L1 / Y7 U11 L5 Rectilinear shapes;  L6: U10 L5 / U10 L2 / U9 L2 / Y7 U11 L6 Areas of parallelograms
  L7: U10 L6 / U10 L3 / U9 L3 / Y7 U11 L7 Area of triangles;  L8: U10 L7 / U10 L4 / U9 L4 / Y7 U11 L8 Further triangles
-Live Drive ids: manifest 1ObsqV_ldwQ8vcxRWm2ztEcMA-NZIFqDx, home 1mR5lDPH7IRGMffMsecJmvqoDmjMXlTNn, u10-test 1vJ1d5yXIlSzF6hl8CejGcW1zGAsdk3I_
- u10-l1 1eukU4IAikCydvFc07aElrqQfEV5AUiL8, u10-l2 1wHzinMBZCtmjQ1yN0LzJw3sXCxMoIlke
+Live Drive ids: manifest 1h76vePCY4wWevcGvxd7U_tMBFJS-sZc8, home 1miNsJNC9hFq_3faTNg081eS_mWaZLieF, u10-test 1vJ1d5yXIlSzF6hl8CejGcW1zGAsdk3I_
+ u10-l1 1M8MyAVRAYw9C_A22fhYSNeMHACNgI3GB, u10-l2 1cqWAuKExGkHNEZLyuPg7wO5XOaDji83K
 Done: L1, L2.
 L1: tables only (no scatter yet). Explorer = class data table, tap headings (1 col univariate cards, 2 cols bivariate + scatter preview, Break the pairs shuffles). I do tables max 5 rows (6 overflow).
  Test: U10-L1 rules + e_U10L1_reverse/values, s_U10L1_rate/diff/both (medium), s_U10L1_mean/predict (hard), j_U10L1_type, cross x_U10_cars. Marking tu10s1.py. Sim L1: 25 marks, none broken.
@@ -19,3 +19,7 @@ L2: scatter graphs. scatter gained minor {x,y} (small squares), darker grid; I d
  U10ACT(fn) (u10.common.js): puts the shared activity graph under each listed base question in the student view (engine only shows it on GRAPHQ's one) — no engine change.
  Book bank skips questions that say "the graph", so EXT medium/hard list the crosses as coordinates.
  Test: U10-L2 rules + s_U10L2_squares/value (medium), s_U10L2_scale (hard). Generators are text-only (no SVG in Python); graph questions come from lesson slots. Sim L1-2: 26 marks, none broken. Marking tu10s2.py.
+6 Dec feedback: explorer hosts are .explorer-host, which the engine's click-to-advance doesn't exclude: Unit 10 explorers stop click propagation themselves.
+ L1 explorer = pick two headings (x then y), always two, Swap axes, Break the pairs.
+ Loader (build_loader.py): exact progress bar from manifest size while streaming the page (bak: build_loader.bak1.py). J must re-paste the home embed once.
+ Home: ↻ Refresh in staff and student bars (location.reload inside the Sites frame; sign-in kept in localStorage; staff tab restored via sessionStorage jw-reload). ↻ Reload lesson in the lesson bar. Spinners: section.wait/p.wait/.ldg (bak6 files).

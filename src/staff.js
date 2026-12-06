@@ -20,7 +20,8 @@ const STAFF = (() => {
     try { const j = await get({ t: "staff", key: key() }); if (!j.ok) { setKey(""); HOME.hsWrite("staff", null); SIGNIN.staffOut(); return askKey("That username and key don't match. Try again."); } S = j; ROLE = j.role; }
     catch (e) { return HOME.page(`<section class="card msg">${e.message === "old-script" ? "The live class script needs updating first: paste the new Code.gs and deploy a new version." : "Couldn't reach the live class script. Try again in a moment."} <button type="button" class="link" data-back>Back</button></section>`), (app.querySelector("[data-back]").onclick = () => HOME.access()); }
     HOME.hsWrite("staff", { user: S.user || user(), key: key(), role: ROLE, name: S.name, at: Date.now() }); // lessons opened from here know who you are
-    show(tab || "dept");
+    let back = ""; try { const r = JSON.parse(sessionStorage.getItem("jw-reload") || "null"); sessionStorage.removeItem("jw-reload"); if (r && Date.now() - r.at < 120000) back = r.tab || ""; } catch (e) { /* none */ }
+    show(tab || back || "dept");
   }
   function askKey(msg) {
     HOME.page(`<section class="card signin narrow"><h2>Teachers and staff</h2><div class="note${msg ? " bad" : ""}">${E(msg || "Sign in with your username and key.")}</div><label for="tu">Username</label><input id="tu" autocomplete="username" autocapitalize="none" spellcheck="false" value="${E(read("jw-live-user-last"))}"><label for="tk">Key</label><input id="tk" type="password" autocomplete="current-password"><button type="button" class="go" data-go>Sign in</button><button type="button" class="link" data-back>Back to student sign-in</button></section>`);
@@ -36,8 +37,8 @@ const STAFF = (() => {
   const waiting = () => S.bq.filter((b) => b.status === "waiting");
   function show(t, blank) { // blank: just the page frame (the student view fills it)
     if (t === "shelf") return BOOKS.shelf(Object.assign(T() ? {} : { admin: true }, { onStudent: (c, n) => openStudent(c, n) }));
-    tab = t;
-    app.innerHTML = `<header class="bar"><span class="brand">JW Maths</span><span class="bar-sub">Staff</span><span class="sp"></span>${HOME.darkBtn()}<span class="who">${E(OWN() ? S.user : S.name)} · ${OWN() ? "owner" : ROLE === "teacher" ? "teacher" : "read-only"}</span><button type="button" class="ghost" data-off>Sign out</button></header>
+    tab = t; window.__jwTab = t; // a Refresh comes back to this tab
+    app.innerHTML = `<header class="bar"><span class="brand">JW Maths</span><span class="bar-sub">Staff</span><span class="sp"></span>${HOME.reloadBtn()}${HOME.darkBtn()}<span class="who">${E(OWN() ? S.user : S.name)} · ${OWN() ? "owner" : ROLE === "teacher" ? "teacher" : "read-only"}</span><button type="button" class="ghost" data-off>Sign out</button></header>
       <nav class="stabs" aria-label="Staff area">${TABS().map(([k, l]) => `<button type="button" data-t="${k}" aria-current="${k === tab}">${E(l)}</button>`).join("")}</nav><main class="wide" data-main></main><footer>© J. Wilkinson 2026 · All rights reserved · version ${E(window.JWBUILT || "")}</footer>`;
     app.querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => show(b.dataset.t)));
     app.querySelector("[data-off]").onclick = async (e) => { e.target.disabled = true; HOME.hsWrite("staff", null); await SIGNIN.staffOut(); setKey(""); S = null; tab = ""; HOME.access("You've signed out of the staff area, on every page of the site."); };
@@ -78,7 +79,7 @@ const STAFF = (() => {
         ${can ? `<h3>Feedback</h3><div class="chips">${["Show every step of your working.", "Check your rounding: look at the next digit.", "Great working: well done.", "Read the question again: what is it asking for?"].map((t) => `<button type="button" data-chip>${E(t)}</button>`).join("")}</div><textarea data-fb rows="4" placeholder="Feedback the student will see"></textarea>
           <div class="mbtn"><button type="button" class="go ok" data-ok>✓ Correct</button><button type="button" class="go no" data-no>✗ Not yet: set another question</button></div><div class="err" data-err></div>`
           : `<h3>Mark</h3><p><span class="st ${b.status === "correct" ? "done" : b.status === "waiting" ? "going" : "bad"}">${b.status === "correct" ? "✓ Correct" : b.status === "waiting" ? "Not marked yet" : "Not yet: another question set"}</span>${b.markedAt ? ` <span class="muted">${when(b.markedAt)}</span>` : ""}</p>${b.fb ? `<h3>Feedback</h3><p>${E(b.fb)}</p>` : ""}`}</aside>
-        <section class="card"><h2>Their working${can ? `: mark it in green` : ""}</h2><div data-ink>Loading the working…</div></section></div></div>`;
+        <section class="card"><h2>Their working${can ? `: mark it in green` : ""}</h2><div data-ink><span class="ldg">Loading the working…</span></div></section></div></div>`;
     m.querySelector("[data-back]").onclick = () => marking(m, filt);
     const pv = m.querySelector("[data-prev]"), nx = m.querySelector("[data-next]"); if (pv) pv.onclick = () => markOne(m, list, i - 1, filt); if (nx) nx.onclick = () => markOne(m, list, i + 1, filt);
     let pad = null, data = null; const host = m.querySelector("[data-ink]");
@@ -120,7 +121,7 @@ const STAFF = (() => {
       box.querySelector("[data-fc]").onchange = (e) => { F.c = e.target.value; draw(); }; box.querySelector("[data-fu]").onchange = (e) => { F.u = e.target.value; draw(); };
       box.querySelectorAll("[data-tn]").forEach((b) => (b.onclick = () => { const tr = box.querySelector(`[data-td="${CSS.escape(b.dataset.tn)}"]`), td = tr.firstElementChild; tr.hidden = !tr.hidden; if (tr.hidden) return;
         td.innerHTML = by[b.dataset.tn].slice().reverse().map((r) => `<div class="tatt"><b>Attempt ${r.attempt}</b> · ${E(HOME.when(r.at))} · ${r.score}/${r.max} · at 30 min ${r.inTime}/${r.max} · ${mm(r.secs)}${r.calc ? " · calculator" : ""} <button type="button" class="link" data-ti="${E(r.id)}">Question by question</button><div data-tq="${E(r.id)}"></div></div>`).join("");
-        td.querySelectorAll("[data-ti]").forEach((x) => (x.onclick = async () => { const host = td.querySelector(`[data-tq="${CSS.escape(x.dataset.ti)}"]`); host.textContent = "Loading…";
+        td.querySelectorAll("[data-ti]").forEach((x) => (x.onclick = async () => { const host = td.querySelector(`[data-tq="${CSS.escape(x.dataset.ti)}"]`); host.innerHTML = `<span class="ldg">Loading…</span>`;
           try { const j = await get({ t: "utest", id: x.dataset.ti, key: key() }); if (!j.ok) throw new Error();
             host.innerHTML = `<ol class="tq">${j.items.map((it) => `<li class="${it.got === it.m ? "ok" : it.got ? "part" : "no"}"><span>${it.got}/${it.m}</span><span>${E(it.l === "X" ? "Cross-topic" : it.l)}${it.v === "s" ? " · with steps" : it.v === "p" ? " · without steps" : ""} · ${E(it.q)}</span><span>put <b>${E((it.a || []).join(", ") || "—")}</b>${it.got === it.m ? "" : ` · answer <b>${E((it.r || []).join(", "))}</b>`}</span></li>`).join("")}</ol>`; }
           catch (e) { host.textContent = "Couldn't load it."; } })); }));
@@ -321,7 +322,7 @@ const STAFF = (() => {
   async function healthTab(m) {
     m.innerHTML = `<div class="shead"><div><h1>Health</h1><p>Every lesson page (U5-L5 onwards) and the home page load the current version through your live class script, so a fix reaches them all without pasting again. Problems they hit are reported here.</p></div></div>
       <section class="card"><h2>Pages</h2><div data-pages class="muted">Checking…</div><div class="lrow"><span class="sp"></span><span class="note" data-pn></span><button type="button" class="ghost dark" data-refresh>Check for updates now</button></div></section>
-      <section class="card"><h2>Problems reported</h2><div data-errs class="muted">Loading…</div></section>
+      <section class="card"><h2>Problems reported</h2><div data-errs class="muted"><span class="ldg">Loading…</span></div></section>
       <section class="card"><h2>Load test</h2><p>A pretend class (called ZZLOAD) does what a real class does, all at the same moment: opens the lesson, signs in, autosaves, saves their book and hands in. You see how long each step takes and whether anything failed. Everything it creates is removed at the end. Run it when no class is using the lessons.</p>
         <div class="filters"><label>Students <input type="number" data-n value="30" min="5" max="40" style="width:80px"></label><label><input type="checkbox" data-hand checked> Include hand-ins (the heaviest step)</label><span class="sp"></span><button type="button" class="go" data-run>Run the load test</button></div><div data-lt></div></section>`;
     const ids = [...new Set((S.links || []).map((x) => String(x.id).toLowerCase()))].concat(["home"]);

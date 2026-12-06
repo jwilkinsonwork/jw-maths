@@ -23,7 +23,7 @@ h1{font-size:34px;line-height:1.15;margin:0 0 6px} h1::after{content:"";display:
 h2{font-size:21px;margin:0 0 12px}
 p{color:var(--muted);line-height:1.5;margin:10px 0 0;font-size:16px}
 .card{background:#fff;border:1px solid var(--rule);border-radius:14px;padding:22px 24px}
-.wait{color:var(--muted);text-align:center;padding:80px 0;font-size:17px}
+.wait{color:var(--muted);text-align:center;padding:80px 0;font-size:17px}section.wait::before,p.wait::before,.ldg::before{content:"";display:block;width:38px;height:38px;margin:0 auto 14px;border-radius:50%;border:4px solid #D5DEE2;border-top-color:#0E3B43;animation:lwsp 0.9s linear infinite}.ldg{display:block;text-align:center;color:var(--muted);padding:18px 0}.ldg::before{width:28px;height:28px;border-width:3px;margin-bottom:8px}.bar-reload{font:inherit}
 .msg{line-height:1.5}
 .access{display:grid;grid-template-columns:1fr 400px;gap:48px;align-items:start;padding-top:20px}
 .access .intro{padding-top:30px} .access .intro p{font-size:18px;max-width:420px}
@@ -227,7 +227,7 @@ td.hm{text-align:center;font-weight:700;min-width:64px}td.hm.g{background:#DFF1E
 <div id="app"></div>
 <script>window.BOOKS_URL = "https://script.google.com/macros/s/AKfycbxW8AnIA09oX_ah8CICjAockfJD67rDUxPj0BhLV6TXI-c6hOMXl1qXwzTSty5GjXc/exec"; window.JW_PAGES = "https://jw-maths-live.web.app/pages/";
 (() => { // error reports from the home page and the staff area go to the live class script too
-  const seen = {}; let n = 0, built = "2026-12-06 16:32";
+  const seen = {}; let n = 0, built = "2026-12-06 17:05";
   const send = (msg, detail) => { try { if (n >= 15 || seen[msg]) return; seen[msg] = 1; n++; fetch(window.BOOKS_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ t: "err", where: document.querySelector(".stabs") ? "staff area" : "home page", v: built, msg: String(msg).slice(0, 300), detail: String(detail || "").slice(0, 1200), who: (document.querySelector(".who") || {}).textContent || "not signed in", ua: navigator.userAgent }) }).catch(() => {}); } catch (e) { /* never a problem itself */ } };
   window.JWREPORT = send; window.JWBUILT = built;
   addEventListener("error", (e) => { if (e.message) send(e.message, `${(e.filename || "").slice(-40)}:${e.lineno}:${e.colno} ${(e.error && e.error.stack) || ""}`); });
@@ -615,6 +615,12 @@ const HOME = (() => {
   // dark mode: each person's own choice on their device (the lessons use the same setting)
   const darkOn = () => { try { return localStorage.getItem("jw-dark") === "1"; } catch (e) { return false; } };
   const darkApply = () => { const on = darkOn(); document.documentElement.classList.toggle("jw-dark", on); document.querySelectorAll("[data-dark]").forEach((b) => b.setAttribute("aria-pressed", String(on))); };
+  // Refresh without signing out: reload this page inside its Google Sites frame. The sign-in is kept on this device for the day,
+  // so it opens straight back in, with the newest lessons and data (refreshing the whole Google Sites page starts a fresh frame and signs you out).
+  const reloadBtn = () => `<button type="button" class="ghost bar-reload" data-reload title="Get the newest lessons and data without signing out">↻ Refresh</button>`;
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-reload]"); if (!b) return; b.disabled = true; b.textContent = "Refreshing…";
+    try { sessionStorage.setItem("jw-reload", JSON.stringify({ tab: window.__jwTab || "", at: Date.now() })); } catch (x) { /* the page still reloads */ }
+    location.reload(); });
   const darkBtn = () => `<button type="button" class="ghost dk" data-dark aria-pressed="${darkOn()}" title="Dark mode: on or off for this device" aria-label="Dark mode"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z" fill="currentColor"/></svg></button>`;
   document.addEventListener("click", (e) => { if (!e.target.closest("[data-dark]")) return; try { localStorage.setItem("jw-dark", darkOn() ? "0" : "1"); } catch (x) { /* storage not available */ } darkApply(); });
   addEventListener("storage", (e) => { if (e.key === "jw-dark") darkApply(); }); darkApply();
@@ -644,7 +650,7 @@ const HOME = (() => {
   const oldScript = (e) => e && e.message === "old-script";
 
   function page(inner, who) {
-    app.innerHTML = `<header class="bar"><span class="brand">JW Maths</span><span class="sp"></span>${darkBtn()}${who ? `<span class="who">${who.parent ? "Parent of " : ""}${E(who.name)} · ${E(who.cls)}</span><button type="button" class="ghost" data-out>Sign out</button>` : ""}</header><main>${inner}</main><footer>© J. Wilkinson 2026 · All rights reserved</footer>`;
+    app.innerHTML = `<header class="bar"><span class="brand">JW Maths</span><span class="sp"></span>${who ? reloadBtn() : ""}${darkBtn()}${who ? `<span class="who">${who.parent ? "Parent of " : ""}${E(who.name)} · ${E(who.cls)}</span><button type="button" class="ghost" data-out>Sign out</button>` : ""}</header><main>${inner}</main><footer>© J. Wilkinson 2026 · All rights reserved</footer>`;
     const o = app.querySelector("[data-out]"); if (o) o.onclick = signOut;
   }
 
@@ -789,7 +795,7 @@ const HOME = (() => {
     const b = bqState(x), P = !!me.parent, bank = window.BQBANK[x.id], ov = document.createElement("div"); ov.className = "bq-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Book question");
     const q = b.open && !P ? pickQ(x.id, b.tries) : null;
     ov.innerHTML = `<div class="bq-win"><div class="bq-head"><div><b>Book question</b><span>${E(x.id)} · ${E(x.title || bank.title)}</span></div><button type="button" class="ghost dark" data-x>✕ Close</button></div><div class="bq-body">
-      ${b.tries.slice().reverse().map((t) => `<section class="bq-try ${t.status === "correct" ? "ok" : t.status === "waiting" ? "wait" : "no"}"><div class="bq-th"><b>Attempt ${t.attempt}</b><span>${when(t.at)}</span><span class="st ${t.status === "correct" ? "done" : t.status === "waiting" ? "going" : "bad"}">${t.status === "correct" ? "✓ Correct" : t.status === "waiting" ? "Waiting for marking" : "Not right yet"}</span></div><p class="bq-q">${E(t.q)}</p><p><b>Final answer:</b> ${E(t.ans)}</p>${t.fb ? `<div class="bq-fb"><b>Your teacher says</b><p>${E(t.fb)}</p></div>` : ""}<div class="bq-ink" data-ink="${E(t.id)}">Loading the working…</div></section>`).join("")}
+      ${b.tries.slice().reverse().map((t) => `<section class="bq-try ${t.status === "correct" ? "ok" : t.status === "waiting" ? "wait" : "no"}"><div class="bq-th"><b>Attempt ${t.attempt}</b><span>${when(t.at)}</span><span class="st ${t.status === "correct" ? "done" : t.status === "waiting" ? "going" : "bad"}">${t.status === "correct" ? "✓ Correct" : t.status === "waiting" ? "Waiting for marking" : "Not right yet"}</span></div><p class="bq-q">${E(t.q)}</p><p><b>Final answer:</b> ${E(t.ans)}</p>${t.fb ? `<div class="bq-fb"><b>Your teacher says</b><p>${E(t.fb)}</p></div>` : ""}<div class="bq-ink" data-ink="${E(t.id)}"><span class="ldg">Loading the working…</span></div></section>`).join("")}
       ${q ? `<section class="bq-now">${b.k === "again" && b.tries[b.tries.length - 1].fb ? `<div class="bq-fb"><b>Your teacher says about your last answer</b><p>${E(b.tries[b.tries.length - 1].fb)}</p></div>` : ""}<h2>${b.tries.length ? "Your new question" : "Your question"}</h2><p class="bq-q big">${E(q.q)}</p><p class="bq-how">Write your working by hand below, with the pen. Then type your final answer. Your teacher checks your working, not just the answer.</p><div data-pad></div>
         <div class="bq-final"><label for="bqA">Final answer</label><input id="bqA" type="text" autocomplete="off" inputmode="text"><button type="button" class="go" data-submit disabled>Hand it in</button></div><div class="err" data-berr role="alert"></div></section>` : b.k === "later" && !b.tries.length ? `<p class="msg">${E(b.label)}.</p>` : ""}
       </div></div>`;
@@ -1200,10 +1206,11 @@ const HOME = (() => {
   async function openLesson(x, view) {
     if (!x) return; const id = pid(x.id);
     const ov = document.createElement("div"); ov.className = "lesson-ov";
-    ov.innerHTML = `<div class="lesson-bar"><button type="button" data-back>← ${view === "teacher" ? "Back to the staff area" : "Back to my lessons"}</button><b>${E(x.id)} · ${E(x.title || "")}</b><span class="sp"></span><span class="lmsg" data-lm>Opening…</span></div><div class="lesson-host"></div>`;
+    ov.innerHTML = `<div class="lesson-bar"><button type="button" data-back>← ${view === "teacher" ? "Back to the staff area" : "Back to my lessons"}</button><b>${E(x.id)} · ${E(x.title || "")}</b><span class="sp"></span><span class="lmsg" data-lm>Opening…</span><button type="button" data-relesson title="If the lesson has stopped working: open it again. Your work is kept.">↻ Reload lesson</button></div><div class="lesson-host"></div>`;
     document.body.appendChild(ov); document.body.style.overflow = "hidden";
     let blob = ""; const close = () => { const f = ov.querySelector("iframe"); if (f) f.remove(); if (blob) setTimeout(() => URL.revokeObjectURL(blob), 2000); ov.remove(); document.body.style.overflow = ""; openNow = null; if (view !== "teacher" && me) reload(); };
     ov.querySelector("[data-back]").onclick = close; openNow = close;
+    ov.querySelector("[data-relesson]").onclick = () => { close(); openLesson(x, view); }; // the lesson keeps its work on this device after every change, so it comes straight back
     const lm = ov.querySelector("[data-lm]"), host = ov.querySelector(".lesson-host");
     host.innerHTML = `<div class="lesson-wait"><div class="lw-spin"></div><p data-lw>Opening the lesson…</p></div>`;
     try {
@@ -1213,7 +1220,7 @@ const HOME = (() => {
     } catch (e) { lm.textContent = ""; host.innerHTML = `<div class="lesson-wait"><p><b>The lesson didn't open.</b><br>Lots of people may be opening it at once. Wait a few seconds, then try again.</p><button type="button" class="primary" data-again>Try again</button></div>`;
       host.querySelector("[data-again]").onclick = () => { close(); openLesson(x, view); }; }
   }
-  return { start, access, page, get, post, E, when, day, lnum, first, openLesson, hsWrite, darkBtn, pagesReady: () => pages.then(() => PAGES), catalogue: () => CAT, pid, inside, diagGroup };
+  return { start, access, page, get, post, E, when, day, lnum, first, openLesson, hsWrite, darkBtn, reloadBtn, pagesReady: () => pages.then(() => PAGES), catalogue: () => CAT, pid, inside, diagGroup };
 })();
 
 // ---------- the department view: how classes, groups and students are doing, by unit, lesson and objective ----------
@@ -1231,7 +1238,7 @@ const ANALYSIS = (() => {
 
   async function mount(host, key, staff, user) {
     KEY = key; STAFF_DATA = staff; USER = user || "";
-    host.innerHTML = `<div class="shead"><div><h1>Department view</h1><p>Loading the classes' work…</p></div></div>`;
+    host.innerHTML = `<div class="shead"><div><h1>Department view</h1><p class="ldg">Loading the classes' work…</p></div></div>`;
     try { const j = (PRE && (await PRE)) || (await get({ t: "analysis", key, user: user || "" })); PRE = null; if (!j.ok) throw new Error(j.error); A = j; } catch (e) { host.innerHTML = `<section class="card msg">Couldn't load the department view. ${e.message === "old-script" ? "The live class script needs updating." : "Try again in a moment."}</section>`; return; }
     const units = [...new Set(A.chapters.map((c) => c.unit))].sort((a, b) => lnum(a) - lnum(b));
     if (!F.unit || !units.includes(F.unit)) F.unit = units[units.length - 1] || "";
@@ -1405,7 +1412,7 @@ const ANALYSIS = (() => {
   // ---- one student: every lesson's work, exit tickets, book questions, notes and what to work on ----
   async function student(host, cls, name, ctx) {
     KEY = ctx.key; USER = ctx.user || ""; STAFF_DATA = ctx.staff || STAFF_DATA;
-    host.innerHTML = `<div class="shead"><div><h1>${E(firstLast(name))}</h1><p>Loading their work…</p></div></div>`;
+    host.innerHTML = `<div class="shead"><div><h1>${E(firstLast(name))}</h1><p class="ldg">Loading their work…</p></div></div>`;
     if (!A) { try { const j = (PRE && (await PRE)) || (await get({ t: "analysis", key: KEY, user: USER })); PRE = null; if (!j.ok) throw new Error(); A = j; } catch (e) { host.innerHTML = `<section class="card msg">Couldn't load their work. Try again in a moment.</section>`; return; } }
     const k = nk(cls, name), S = STAFF_DATA || {}, canEdit = S.role !== "leader", groups = A.groups[k] || [];
     const yr = (String(cls).match(/^(\d{1,2})/) || [])[1] || "";
@@ -1475,7 +1482,8 @@ const STAFF = (() => {
     try { const j = await get({ t: "staff", key: key() }); if (!j.ok) { setKey(""); HOME.hsWrite("staff", null); SIGNIN.staffOut(); return askKey("That username and key don't match. Try again."); } S = j; ROLE = j.role; }
     catch (e) { return HOME.page(`<section class="card msg">${e.message === "old-script" ? "The live class script needs updating first: paste the new Code.gs and deploy a new version." : "Couldn't reach the live class script. Try again in a moment."} <button type="button" class="link" data-back>Back</button></section>`), (app.querySelector("[data-back]").onclick = () => HOME.access()); }
     HOME.hsWrite("staff", { user: S.user || user(), key: key(), role: ROLE, name: S.name, at: Date.now() }); // lessons opened from here know who you are
-    show(tab || "dept");
+    let back = ""; try { const r = JSON.parse(sessionStorage.getItem("jw-reload") || "null"); sessionStorage.removeItem("jw-reload"); if (r && Date.now() - r.at < 120000) back = r.tab || ""; } catch (e) { /* none */ }
+    show(tab || back || "dept");
   }
   function askKey(msg) {
     HOME.page(`<section class="card signin narrow"><h2>Teachers and staff</h2><div class="note${msg ? " bad" : ""}">${E(msg || "Sign in with your username and key.")}</div><label for="tu">Username</label><input id="tu" autocomplete="username" autocapitalize="none" spellcheck="false" value="${E(read("jw-live-user-last"))}"><label for="tk">Key</label><input id="tk" type="password" autocomplete="current-password"><button type="button" class="go" data-go>Sign in</button><button type="button" class="link" data-back>Back to student sign-in</button></section>`);
@@ -1491,8 +1499,8 @@ const STAFF = (() => {
   const waiting = () => S.bq.filter((b) => b.status === "waiting");
   function show(t, blank) { // blank: just the page frame (the student view fills it)
     if (t === "shelf") return BOOKS.shelf(Object.assign(T() ? {} : { admin: true }, { onStudent: (c, n) => openStudent(c, n) }));
-    tab = t;
-    app.innerHTML = `<header class="bar"><span class="brand">JW Maths</span><span class="bar-sub">Staff</span><span class="sp"></span>${HOME.darkBtn()}<span class="who">${E(OWN() ? S.user : S.name)} · ${OWN() ? "owner" : ROLE === "teacher" ? "teacher" : "read-only"}</span><button type="button" class="ghost" data-off>Sign out</button></header>
+    tab = t; window.__jwTab = t; // a Refresh comes back to this tab
+    app.innerHTML = `<header class="bar"><span class="brand">JW Maths</span><span class="bar-sub">Staff</span><span class="sp"></span>${HOME.reloadBtn()}${HOME.darkBtn()}<span class="who">${E(OWN() ? S.user : S.name)} · ${OWN() ? "owner" : ROLE === "teacher" ? "teacher" : "read-only"}</span><button type="button" class="ghost" data-off>Sign out</button></header>
       <nav class="stabs" aria-label="Staff area">${TABS().map(([k, l]) => `<button type="button" data-t="${k}" aria-current="${k === tab}">${E(l)}</button>`).join("")}</nav><main class="wide" data-main></main><footer>© J. Wilkinson 2026 · All rights reserved · version ${E(window.JWBUILT || "")}</footer>`;
     app.querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => show(b.dataset.t)));
     app.querySelector("[data-off]").onclick = async (e) => { e.target.disabled = true; HOME.hsWrite("staff", null); await SIGNIN.staffOut(); setKey(""); S = null; tab = ""; HOME.access("You've signed out of the staff area, on every page of the site."); };
@@ -1533,7 +1541,7 @@ const STAFF = (() => {
         ${can ? `<h3>Feedback</h3><div class="chips">${["Show every step of your working.", "Check your rounding: look at the next digit.", "Great working: well done.", "Read the question again: what is it asking for?"].map((t) => `<button type="button" data-chip>${E(t)}</button>`).join("")}</div><textarea data-fb rows="4" placeholder="Feedback the student will see"></textarea>
           <div class="mbtn"><button type="button" class="go ok" data-ok>✓ Correct</button><button type="button" class="go no" data-no>✗ Not yet: set another question</button></div><div class="err" data-err></div>`
           : `<h3>Mark</h3><p><span class="st ${b.status === "correct" ? "done" : b.status === "waiting" ? "going" : "bad"}">${b.status === "correct" ? "✓ Correct" : b.status === "waiting" ? "Not marked yet" : "Not yet: another question set"}</span>${b.markedAt ? ` <span class="muted">${when(b.markedAt)}</span>` : ""}</p>${b.fb ? `<h3>Feedback</h3><p>${E(b.fb)}</p>` : ""}`}</aside>
-        <section class="card"><h2>Their working${can ? `: mark it in green` : ""}</h2><div data-ink>Loading the working…</div></section></div></div>`;
+        <section class="card"><h2>Their working${can ? `: mark it in green` : ""}</h2><div data-ink><span class="ldg">Loading the working…</span></div></section></div></div>`;
     m.querySelector("[data-back]").onclick = () => marking(m, filt);
     const pv = m.querySelector("[data-prev]"), nx = m.querySelector("[data-next]"); if (pv) pv.onclick = () => markOne(m, list, i - 1, filt); if (nx) nx.onclick = () => markOne(m, list, i + 1, filt);
     let pad = null, data = null; const host = m.querySelector("[data-ink]");
@@ -1575,7 +1583,7 @@ const STAFF = (() => {
       box.querySelector("[data-fc]").onchange = (e) => { F.c = e.target.value; draw(); }; box.querySelector("[data-fu]").onchange = (e) => { F.u = e.target.value; draw(); };
       box.querySelectorAll("[data-tn]").forEach((b) => (b.onclick = () => { const tr = box.querySelector(`[data-td="${CSS.escape(b.dataset.tn)}"]`), td = tr.firstElementChild; tr.hidden = !tr.hidden; if (tr.hidden) return;
         td.innerHTML = by[b.dataset.tn].slice().reverse().map((r) => `<div class="tatt"><b>Attempt ${r.attempt}</b> · ${E(HOME.when(r.at))} · ${r.score}/${r.max} · at 30 min ${r.inTime}/${r.max} · ${mm(r.secs)}${r.calc ? " · calculator" : ""} <button type="button" class="link" data-ti="${E(r.id)}">Question by question</button><div data-tq="${E(r.id)}"></div></div>`).join("");
-        td.querySelectorAll("[data-ti]").forEach((x) => (x.onclick = async () => { const host = td.querySelector(`[data-tq="${CSS.escape(x.dataset.ti)}"]`); host.textContent = "Loading…";
+        td.querySelectorAll("[data-ti]").forEach((x) => (x.onclick = async () => { const host = td.querySelector(`[data-tq="${CSS.escape(x.dataset.ti)}"]`); host.innerHTML = `<span class="ldg">Loading…</span>`;
           try { const j = await get({ t: "utest", id: x.dataset.ti, key: key() }); if (!j.ok) throw new Error();
             host.innerHTML = `<ol class="tq">${j.items.map((it) => `<li class="${it.got === it.m ? "ok" : it.got ? "part" : "no"}"><span>${it.got}/${it.m}</span><span>${E(it.l === "X" ? "Cross-topic" : it.l)}${it.v === "s" ? " · with steps" : it.v === "p" ? " · without steps" : ""} · ${E(it.q)}</span><span>put <b>${E((it.a || []).join(", ") || "—")}</b>${it.got === it.m ? "" : ` · answer <b>${E((it.r || []).join(", "))}</b>`}</span></li>`).join("")}</ol>`; }
           catch (e) { host.textContent = "Couldn't load it."; } })); }));
@@ -1776,7 +1784,7 @@ const STAFF = (() => {
   async function healthTab(m) {
     m.innerHTML = `<div class="shead"><div><h1>Health</h1><p>Every lesson page (U5-L5 onwards) and the home page load the current version through your live class script, so a fix reaches them all without pasting again. Problems they hit are reported here.</p></div></div>
       <section class="card"><h2>Pages</h2><div data-pages class="muted">Checking…</div><div class="lrow"><span class="sp"></span><span class="note" data-pn></span><button type="button" class="ghost dark" data-refresh>Check for updates now</button></div></section>
-      <section class="card"><h2>Problems reported</h2><div data-errs class="muted">Loading…</div></section>
+      <section class="card"><h2>Problems reported</h2><div data-errs class="muted"><span class="ldg">Loading…</span></div></section>
       <section class="card"><h2>Load test</h2><p>A pretend class (called ZZLOAD) does what a real class does, all at the same moment: opens the lesson, signs in, autosaves, saves their book and hands in. You see how long each step takes and whether anything failed. Everything it creates is removed at the end. Run it when no class is using the lessons.</p>
         <div class="filters"><label>Students <input type="number" data-n value="30" min="5" max="40" style="width:80px"></label><label><input type="checkbox" data-hand checked> Include hand-ins (the heaviest step)</label><span class="sp"></span><button type="button" class="go" data-run>Run the load test</button></div><div data-lt></div></section>`;
     const ids = [...new Set((S.links || []).map((x) => String(x.id).toLowerCase()))].concat(["home"]);

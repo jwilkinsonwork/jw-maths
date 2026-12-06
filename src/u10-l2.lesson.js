@@ -9,6 +9,7 @@ const PLOTSETS = [
   { name: "Puppies", xt: "Age (months)", yt: "Mass (kg)", who: "Puppy", xmax: 12, ymax: 20, xs: 2, ys: 2, mx: 2, my: 2, mk: (R) => { const x = [...new Set(Array.from({ length: 14 }, () => R(1, 11)))].slice(0, 6).sort((a, b) => a - b); return x.map((m) => [m, Math.min(20, Math.round(1.5 * m) + R(0, 2))]); } },
 ];
 function mountExplorer(host) {
+  host.addEventListener("click", (e) => e.stopPropagation()); // clicks here are for plotting, not for changing slides
   host.innerHTML = `<div class="u6x"><div class="u6x-top"><span class="muted" style="font-weight:700">Data:</span>${PLOTSETS.map((d, i) => `<button type="button" data-set="${i}">${d.name}</button>`).join("")}<button type="button" data-new>New data</button><button type="button" data-undo>Undo</button><button type="button" data-chk class="primary">Check</button></div>
     <div class="u7x-side" style="grid-template-columns:minmax(0,0.8fr) minmax(0,1.4fr);align-items:start;gap:14px"><div><div data-t></div><div class="u6x-why" data-why style="margin-top:8px"></div></div><div data-g style="min-width:0;cursor:crosshair"></div></div></div>`;
   const q = (s) => host.querySelector(s), R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
