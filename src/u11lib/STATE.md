@@ -13,9 +13,9 @@ Do Now pointers (Y=prev, W=4 back, M=16 back, Yr = Y7 U12 then U13):
  L7: U11 L6 / U11 L3 / U9 L11 / Y7 U12 L7 Enlargements;  L8: U11 L7 / U11 L4 / U9 L12 / Y7 U12 L8 Enlargements and area
  L9: U11 L8 / U11 L5 / U10 L1 / Y7 U13 L1 Indices;  L10: U11 L9 / U11 L6 / U10 L2 / Y7 U13 L2 Prime building blocks
  L11: U11 L10 / U11 L7 / U10 L3 / Y7 U13 L3 Prime factorisation;  L12: U11 L11 / U11 L8 / U10 L4 / Y7 U13 L4 Prime deductions
-Live Drive ids: manifest 1thDb11k-ZWA-GZ5rMIG3rZUi9mrQ1keo, home 1OuhZuL6Hy3QI6JKANr1plV1dvymzGKGF, u11-test 1sxmoEDmaozmJJGntBqLNRaPbr_6Fwcrh
- u11-l1 1UPB0Zu4bePbMEu_4QnO3N9q2FJhb7Oej, u11-l2 1g-l-voPhvw_T_otuhsIFMe7yzveGk_UT, u11-l3 16ORyVA3gMYUwEtJ_i_wuGVq85jEgkgFm, u11-l4 1PQJpce99gJVSzEvJyxJpL7dITGcstmGL
-Done: L1–L4. NOTE: any change to u11.common.js re-hashes every u11 page: re-upload all changed u11 files.
+Live Drive ids: manifest 12gpre8eywnym7dKklycXW87WGQYz7Gpx, home 1GtuFJNJ_VUZTK_674mVgq9xWtJFz68bD, u11-test 1H6sXvKBPozpN6z8-AUiirQJhITnCdRAZ
+ u11-l1 1UPB0Zu4bePbMEu_4QnO3N9q2FJhb7Oej, u11-l2 1g-l-voPhvw_T_otuhsIFMe7yzveGk_UT, u11-l3 16ORyVA3gMYUwEtJ_i_wuGVq85jEgkgFm, u11-l4 1PQJpce99gJVSzEvJyxJpL7dITGcstmGL, u11-l5 1vcGrOcF4aKTe7A-KRuCulJVp3W3kNmW2
+Done: L1–L5. NOTE: any change to u11.common.js re-hashes every u11 page: re-upload all changed u11 files.
 L1 Polygons (published 2026-12-06). Lesson constants suffixed L1 (SEEDL1, POOLL1 shape pool with k poly/curve/open/cross, n, reg, cc; PANELL1; NAMEL1). Explorer: dot-grid polygon builder (close, undo; reports name, crossing, convex/concave, regular, n − 3).
  Test: U11-L1 rules; stepped s_U11L1_join/diag/total (medium), perim/back (hard); j_U11L1_diag (medium); cross x_U11_frame (needs U11-L1). Sim L1-1 totals 25, none broken. Marking tu11s1.py.
 poly() gained: angs out:true (the outside/reflex angle at a vertex), arcs [{c, a, b, t, col, r, right}] (any angle at point c, anticlockwise from direction of a to b), POLYBOX(box) + POLYGEO(box, px, aspect, labels) for a fixed frame (dragging). TRI(A, B, base) in JS; tri() in Python.
@@ -30,3 +30,6 @@ J feedback 2026-12-06 (L1, applied to the whole unit): explorer closes on tappin
  Sizing rules (u11.common.js): slide polygon/shape svgs max-height 420px (slides are scaled, so px not vh); inside I do columns 382px. Concept slides with a Shapes set switch to text-on-top, full-width row of panels (use cols = number of panels).
  polys: pa = panel aspect (1.45 for 2×2 sets on I do slides), shapes fill panels (pad 0.6), viewBox padded by 2. poly: pad option; side labels add room. Title-slide Shapes card 466px tall.
  /tmp/bu/fit.py <lid> checks every slide at 3 screen sizes for diagrams running under the footer (slide 5 title anims are a false positive).
+J 2026-12-06 23:12: get all lessons up first at good quality; no games or cross-topic pages (J adds those later); revise lesson by lesson afterwards.
+L5 Sum of interior angles (published 2026-12-06). SHL5 shape library (hex, lh = L-hexagon, pent, pcc, chev, dp = pentagon with a dent, h7, arr = arrowhead 30/40/30, quad, oct). Explorer: drag vertices (n 4–7), all interior angles incl. reflex, own GEO mapping with pad 1.5 (POLYGEO assumes the default pad).
+ Test: L5 types overlapping L4 dropped (L4S); stepped s_U11L5_arrow (medium), s_U11L5_missing (hard, R); j_U11L5_set. Sim L1-5 totals 29-30, none broken. Marking tu11s5.py.

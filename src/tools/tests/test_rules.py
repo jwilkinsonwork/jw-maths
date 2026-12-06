@@ -543,6 +543,15 @@ o("U11-L4", "m", "0-yellow-0", "one", 1); o("U11-L4", "m", "0-yellow-1", "drop",
 o("U11-L4", "m", "1-yellow-0", "drop", why=REPL); o("U11-L4", "m", "1-yellow-1", "drop", why="the same skill as 1-green-0"); o("U11-L4", "m", "1-yellow-2", "one", 1)
 o("U11-L4", "h", "0-red-0", "one", 2, why="add the angles that meet"); o("U11-L4", "h", "0-red-1", "drop", why="the same skill as the stepped angle sum"); o("U11-L4", "h", "0-red-2", "drop", why="only three possible answers")
 o("U11-L4", "h", "1-red-0", "drop", why="the answer is in the question"); o("U11-L4", "h", "1-red-1", "drop", why=REPL); o("U11-L4", "h", "1-red-2", "drop", why=CHO)
+# U11-L5 Sum of interior angles of a polygon
+L4S = "the same skill as Lesson 4's angle sum questions"
+o("U11-L5", "*", "x-", "drop", why=DUP)
+o("U11-L5", "e", "0-green-0", "drop", why=L4S); o("U11-L5", "e", "0-green-1", "drop", why=L4S); o("U11-L5", "e", "0-green-2", "drop", why=L4S)
+o("U11-L5", "e", "1-green-0", "one", 1); o("U11-L5", "e", "1-green-1", "drop", why=CHO); o("U11-L5", "e", "1-green-2", "drop", why=L4S)
+o("U11-L5", "m", "0-yellow-0", "drop", why=L4S); o("U11-L5", "m", "0-yellow-1", "one", 1); o("U11-L5", "m", "0-yellow-2", "drop", why=REPL)
+o("U11-L5", "m", "1-yellow-0", "one", 1); o("U11-L5", "m", "1-yellow-1", "drop", why=REPL); o("U11-L5", "m", "1-yellow-2", "one", 1)
+o("U11-L5", "h", "0-red-0", "one", 2, why="the angle sum, then a reflex angle"); o("U11-L5", "h", "0-red-1", "drop", why=CHO); o("U11-L5", "h", "0-red-2", "drop", why=L4S)
+o("U11-L5", "h", "1-red-0", "drop", why="the same skill as 0-red-0"); o("U11-L5", "h", "1-red-1", "drop", why="the answer is always 270"); o("U11-L5", "h", "1-red-2", "drop", why=CHO)
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -2162,6 +2171,33 @@ def j_U11L4_claim():
     return J("j-U11L4-claim", 2, q, right, "Triangles", n - 2, f"{n} − 2 = {n - 2} triangles, so the angle sum is {n - 2} × 180 = {(n - 2) * 180}°: {who} is {'right' if right else 'wrong'}.", "Triangles from one vertex: sides − 2.")
 STEPS2.update({"U11-L4": [(s_U11L4_sum, "medium"), (s_U11L4_back, "hard"), (s_U11L4_inside, "hard")]})
 GENS2.update({"U11-L4": [(j_U11L4_claim, "medium")]})
+
+# ---- Unit 11 Lesson 5 ----
+def s_U11L5_arrow():
+    a = 5 * rng.randint(3, 8); b = 5 * rng.randint(4, 14)
+    q = f"An arrowhead (a concave quadrilateral) has acute angles of {a}°, {b}° and {a}°. Find its reflex interior angle."
+    return STP("st-U11L5-arrow", 1, q, [("Angle sum of a quadrilateral (°)", 360, "2 triangles × 180"), ("The three acute angles (°)", 2 * a + b, "add them")], ("Reflex angle (°)", 360 - 2 * a - b), "s[0]-s[1]",
+        "The reflex angle is inside the shape, so it's an interior angle: take the others from 360°.", f"360 − ({a} + {b} + {a}) = 360 − {2 * a + b} = {360 - 2 * a - b}°.")
+def s_U11L5_missing():
+    while True:
+        n = rng.choice([5, 6, 7]); S = (n - 2) * 180; A = [5 * rng.randint(18, 32) for _ in range(n - 1)]; v = S - sum(A)
+        if 30 < v < 330 and v != 180: break
+    nm = {5: "pentagon", 6: "hexagon", 7: "heptagon"}[n]
+    q = f"A {nm} has angles of {', '.join(str(x) + '°' for x in A[:-1])} and {A[-1]}°, and one more angle. Find the missing angle."
+    return STP("st-U11L5-missing", 2, q, [("Angle sum (°)", S, f"({n} − 2) × 180"), ("The angles you know (°)", sum(A), "add them")], ("Missing angle (°)", v), "s[0]-s[1]",
+        "Find the angle sum from the number of sides, then take away the angles you know.", f"({n} − 2) × 180 = {S}. The others add to {sum(A)}. {S} − {sum(A)} = {v}°.", ao="R")
+def j_U11L5_set():
+    who = rng.choice(NAMES); n = rng.choice([5, 6]); S = (n - 2) * 180; nm = {5: "pentagon", 6: "hexagon"}[n]
+    for _ in range(80):
+        A = [5 * rng.randint(18, 30) for _ in range(n - 1)]; ok = rng.random() < 0.5; last = S - sum(A) + (0 if ok else rng.choice([-20, -10, 10, 20]))
+        if 60 < last < 175: break
+    else: return None
+    A.append(last); T = sum(A)
+    q = f"{who} says {', '.join(str(x) + '°' for x in A[:-1])} and {A[-1]}° could be the angles of a {nm}. Is {who} right? What do the angles add up to?"
+    if T in nums_in(q): return None
+    return J("j-U11L5-set", 1, q, ok, "Total (°)", T, f"They add up to {T}°. A {nm}'s angles add up to {S}°, so {who} is {'right' if ok else 'wrong'}.", f"Add them up and compare with the angle sum of a {nm}.")
+STEPS2.update({"U11-L5": [(s_U11L5_arrow, "medium"), (s_U11L5_missing, "hard")]})
+GENS2.update({"U11-L5": [(j_U11L5_set, "medium")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():
