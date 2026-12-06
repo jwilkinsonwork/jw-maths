@@ -6114,23 +6114,28 @@ const CLASS10 = [
 const COLS10 = [{ h: "Height (cm)", ax: "Height (cm)" }, { h: "Arm span (cm)", ax: "Arm span (cm)" }, { h: "Shoe size", ax: "Shoe size" }, { h: "Sleep (hours)", ax: "Sleep (hours)" }, { h: "Favourite colour", q: true }];
 function mountExplorer(host) {
   host.addEventListener("click", (e) => e.stopPropagation()); // clicks here are for the explorer, not for changing slides
-  host.innerHTML = `<div class="u6x"><div class="u6x-top"><span class="muted" style="font-weight:700">Tap two headings: the first goes across, the second up.</span><button type="button" data-sw>⇄ Swap axes</button><button type="button" data-brk>🔀 Break the pairs</button><button type="button" data-rs>Reset</button></div>
+  host.innerHTML = `<div class="u6x"><div class="u6x-top"><span class="muted" style="font-weight:700">Tap two headings: the first goes across, the second up. Tap one again to remove it.</span><button type="button" data-sw>⇄ Swap axes</button><button type="button" data-brk>🔀 Break the pairs</button><button type="button" data-rs>Reset</button></div>
     <div class="u7x-side" style="grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start;gap:14px"><div data-t style="overflow-x:auto"></div><div style="min-width:0"><div data-g></div><div class="u6x-why" data-why style="margin-top:4px;font-size:15px"></div></div></div></div>`;
   const q = (s) => host.querySelector(s);
   let sel = [0, 1], broken = false, perm = CLASS10.map((_, i) => i);
   const val = (r, c) => CLASS10[r][c + 1];
   const shuffle = () => { let p; do { p = [...perm].sort(() => Math.random() - 0.5); } while (p.every((x, i) => x === i)); perm = p; };
   function table() {
-    const on = (c) => sel.includes(c), tag = (c) => (sel[0] === c ? "across (x)" : sel[1] === c ? "up (y)" : "");
+    const on = (c) => sel.includes(c), tag = (c) => (sel.length < 2 ? "" : sel[0] === c ? "across (x)" : sel[1] === c ? "up (y)" : "");
     const th = (c) => `<th style="padding:0;border:2px solid #23264A;background:${on(c) ? "#2E7D5B" : "#E8ECFB"}"><button type="button" data-c="${c}" aria-pressed="${on(c)}" style="all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;padding:5px 4px;text-align:center;font:800 15px Nunito,sans-serif;color:${on(c) ? "#fff" : "#23264A"}">${COLS10[c].h}<span style="display:block;font-size:12px;font-weight:700;min-height:15px;opacity:.9">${tag(c)}</span></button></th>`;
     const cell = (r, c) => { const rr = broken && c === sel[1] ? perm[r] : r; return `<td style="padding:2px 5px;border:1.5px solid #23264A;text-align:center;font-size:16px;background:${on(c) ? (broken && c === sel[1] ? "#FFE3E3" : "#DDF3EA") : "#fff"}">${val(rr, c)}</td>`; };
     q("[data-t]").innerHTML = `<table style="border-collapse:collapse;width:100%;font-family:Nunito,sans-serif"><tr><th style="padding:8px 6px;border:2px solid #23264A;background:#E8ECFB;font-size:15px">Student</th>${COLS10.map((_, c) => th(c)).join("")}</tr>${CLASS10.map((row, r) => `<tr><td style="padding:2px 5px;border:1.5px solid #23264A;font-weight:800;text-align:center">${row[0]}</td>${COLS10.map((_, c) => cell(r, c)).join("")}</tr>`).join("")}</table>`;
-    host.querySelectorAll("button[data-c]").forEach((t) => (t.onclick = () => { const c = +t.dataset.c; if (sel.includes(c)) return; sel = [sel[1], c]; broken = false; draw(); })); // a new column replaces the older choice: always two to plot
+    host.querySelectorAll("button[data-c]").forEach((t) => (t.onclick = () => { const c = +t.dataset.c; sel = sel.includes(c) ? sel.filter((x) => x !== c) : sel.length < 2 ? [...sel, c] : [sel[1], c]; broken = false; draw(); })); // tap a chosen heading again to deselect it; a third choice replaces the older one
   }
   function draw() {
     table();
     const g = q("[data-g]"), why = q("[data-why]");
     q("[data-brk]").textContent = broken ? "🔗 Fix the pairs" : "🔀 Break the pairs";
+    q("[data-brk]").disabled = q("[data-sw]").disabled = sel.length < 2;
+    if (!sel.length) { g.innerHTML = `<div style="font-size:17px;padding:30px 0;text-align:center" class="muted"><b>No columns chosen.</b><br>Tap a heading.</div>`; why.innerHTML = "One column on its own is univariate data. Two columns plotted together are bivariate data."; return; }
+    if (sel.length === 1) { const c = sel[0], vals = CLASS10.map((_, r) => val(r, c));
+      g.innerHTML = `<div style="font-size:17px;margin-bottom:6px"><b>${COLS10[c].h}</b> on its own: univariate data, one value for each student</div>` + (COLS10[c].q ? `<div style="display:flex;flex-wrap:wrap;gap:8px">${vals.map((v) => `<span class="pill" style="font-size:17px;padding:6px 12px">${v}</span>`).join("")}</div>` : graph(CARDS(SRTA(vals), { label: COLS10[c].h + ", in order" }), 480));
+      why.innerHTML = "Tap a second heading to plot the two together as bivariate data."; return; }
     const [a, b] = sel, rows = CLASS10.map((_, r) => [val(r, a), val(broken ? perm[r] : r, b)]);
     const qual = COLS10[a].q || COLS10[b].q;
     let pic = "";
@@ -7366,7 +7371,7 @@ const MIRRORSEND = (() => {
   return { set(x) { if (RT.ok) return; if (x && !on) { on = true; last = ""; tick(); } else if (!x && on) { on = false; clearTimeout(tm); } }, view };
 })();
 // ---------- error reports: anything that goes wrong is sent to the live class script, so the teacher sees what failed, where and on which device ----------
-const BUILD = "2026-12-06 17:05";
+const BUILD = "2026-12-06 17:55";
 const REPORT = (() => {
   const seen = {}; let n = 0;
   function send(msg, detail) {
