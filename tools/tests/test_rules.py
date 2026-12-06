@@ -519,6 +519,14 @@ o("U11-L1", "m", "0-yellow-0", "drop", why=CHO); o("U11-L1", "m", "0-yellow-1", 
 o("U11-L1", "m", "1-yellow-0", "drop", why=CHO); o("U11-L1", "m", "1-yellow-1", "drop", why="the same skill as 1-green-2"); o("U11-L1", "m", "1-yellow-2", "one", 1)
 o("U11-L1", "h", "0-red-0", "drop", why="inside the stepped perimeter question"); o("U11-L1", "h", "0-red-1", "drop", why=CHO); o("U11-L1", "h", "0-red-2", "drop", why=REPL)
 o("U11-L1", "h", "1-red-0", "one", 2, why="work back from the diagonals to the sides"); o("U11-L1", "h", "1-red-1", "drop", why=CHO); o("U11-L1", "h", "1-red-2", "drop", why=REPL)
+# U11-L2 Interior angles 1
+o("U11-L2", "*", "x-", "drop", why=DUP)
+o("U11-L2", "e", "0-green-0", "one", 1); o("U11-L2", "e", "0-green-1", "one", 1); o("U11-L2", "e", "0-green-2", "drop", why="the same skill as 0-green-1")
+o("U11-L2", "e", "1-green-0", "drop", why="a step of 1-green-2"); o("U11-L2", "e", "1-green-1", "drop", why="a step of 1-green-2"); o("U11-L2", "e", "1-green-2", "one", 1)
+o("U11-L2", "m", "0-yellow-0", "drop", why=CHO); o("U11-L2", "m", "0-yellow-1", "one", 1); o("U11-L2", "m", "0-yellow-2", "one", 1)
+o("U11-L2", "m", "1-yellow-0", "drop", why=REPL); o("U11-L2", "m", "1-yellow-1", "one", 1); o("U11-L2", "m", "1-yellow-2", "drop", why="the same skill as the ratio question")
+o("U11-L2", "h", "0-red-0", "one", 2, why="the interior angle first, then the straight line"); o("U11-L2", "h", "0-red-1", "drop", why=CHO); o("U11-L2", "h", "0-red-2", "one", 2, why="isosceles reasoning")
+o("U11-L2", "h", "1-red-0", "one", 2, why="take off the known angle, then share in a ratio"); o("U11-L2", "h", "1-red-1", "drop", why=REPL); o("U11-L2", "h", "1-red-2", "drop", why="the same skill as the ratio question")
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -2059,6 +2067,33 @@ def s_U11L1_total():
         "Multiply for each kind of shape, then add.", f"{ka} × {a} = {ka * a}. {kb} × {b} = {kb * b}. {ka * a} + {kb * b} = {ka * a + kb * b}.")
 STEPS2.update({"U11-L1": [(s_U11L1_join, "medium"), (s_U11L1_diag, "medium"), (s_U11L1_total, "medium"), (s_U11L1_perim, "hard"), (s_U11L1_back, "hard")]})
 GENS2.update({"U11-L1": [(j_U11L1_diag, "medium")]})
+
+# ---- Unit 11 Lesson 2 ----
+_RAT = [r for r in ([1, 2, 3], [2, 3, 4], [1, 1, 2], [2, 3, 5], [1, 3, 5], [3, 4, 5], [1, 2, 6], [4, 5, 6], [1, 4, 7], [2, 3, 7], [1, 5, 6], [2, 5, 8]) if 180 % sum(r) == 0]
+def s_U11L2_ratio():
+    r = list(rng.choice(_RAT)); rng.shuffle(r); S = sum(r); big = max(r)
+    q = f"The angles of a triangle are in the ratio {r[0]} : {r[1]} : {r[2]}. Find the largest angle."
+    return STP("st-U11L2-ratio", 2, q, [("Total number of parts", S, "add the parts"), ("One part (°)", 180 // S, "180 ÷ the total")], ("Largest angle (°)", 180 // S * big), f"s[1]*{big}",
+        "The angles add to 180°: share 180 in the ratio.", f"{' + '.join(map(str, r))} = {S}. 180 ÷ {S} = {180 // S}. {big} × {180 // S} = {180 // S * big}°.")
+def s_U11L2_expr():
+    while True:
+        k = rng.randint(2, 4); x = rng.randint(15, 40); c = 180 - (k + 2) * x
+        if 5 <= c <= 60 and c % 5 == 0: break
+    big = max(x, k * x, x + c)
+    q = f"The angles of a triangle are x, {k}x and x + {c}. Find the largest angle."
+    return STP("st-U11L2-expr", 2, q, [(f"{k + 2}x (°)", 180 - c, f"180 − {c}"), ("x (°)", x, f"÷ {k + 2}")], ("Largest angle (°)", big), f"Math.max(s[1], {k}*s[1], s[1]+{c})",
+        "Add the angles: the x's and the number make 180°. Find x, then each angle.", f"{k + 2}x + {c} = 180, so {k + 2}x = {180 - c} and x = {x}. The angles are {x}°, {k * x}° and {x + c}°: the largest is {big}°.", ao="R")
+def j_U11L2_set():
+    who = rng.choice(NAMES)
+    while True:
+        a, b = rng.randint(30, 90), rng.randint(20, 80); good = rng.random() < 0.5; c = 180 - a - b if good else 180 - a - b + rng.choice([-10, -5, 5, 10, 15])
+        if c > 5 and len({a, b, c}) == 3: break
+    q = f"{who} says a triangle could have angles of {a}°, {b}° and {c}°. Is {who} right? What do the three angles add up to?"
+    if a + b + c in nums_in(q): return None
+    a_ = f"{a} + {b} + {c} = {a + b + c}°. " + ("That's 180°, so they could be a triangle's angles." if good else "A triangle's angles must add up to 180°, so they can't.")
+    return J("j-U11L2-set", 1, q, good, "Total (°)", a + b + c, a_, "Add them up. What must a triangle's angles add up to?")
+STEPS2.update({"U11-L2": [(s_U11L2_ratio, "medium"), (s_U11L2_expr, "hard")]})
+GENS2.update({"U11-L2": [(j_U11L2_set, "medium")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():

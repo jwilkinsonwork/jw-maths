@@ -129,3 +129,8 @@ def pp(pts, **o):
     """One panel for polys()."""
     d = {"pts": [list(p) for p in pts]}; d.update(o); return d
 def angle_sum(n): return (n - 2) * 180
+def tri(A, B, base=6):
+    """Triangle with angle A at (0, 0) and angle B at (base, 0): returns [[0, 0], [base, 0], C]."""
+    a, b = _m.radians(A), _m.radians(B)
+    t = base * _m.sin(b) / _m.sin(a + b)  # length AC
+    return [[0, 0], [base, 0], [round(t * _m.cos(a), 4), round(t * _m.sin(a), 4)]]

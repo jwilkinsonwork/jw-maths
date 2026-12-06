@@ -6776,13 +6776,21 @@ Object.assign(EXTRA_GRAPHS, {
     const TAU = Math.PI * 2, mod = (a) => ((a % TAU) + TAU) % TAU;
     (o.angs || []).forEach((a) => {
       const p = P[a.at], c = S(p), col = a.c || "#E5484D", dA = ang(p, pv(a.at)), dB = ang(p, nx(a.at));
-      const start = ccw ? dB : dA, sweep = ccw ? mod(dA - dB) : mod(dB - dA), r = fs * (a.r || (sweep < 0.6 ? 2.2 : 1.5)), mid = start + sweep / 2;
+      let start = ccw ? dB : dA, sweep = ccw ? mod(dA - dB) : mod(dB - dA);
+      if (a.out) { start += sweep; sweep = TAU - sweep; } // the angle on the outside of the vertex (reflex for a convex corner)
+      const r = fs * (a.r || (a.out ? 0.95 : sweep < 0.6 ? 2.2 : 1.5)), mid = start + sweep / 2;
       if (a.show !== false) {
         if (a.right) { const u = [Math.cos(start), -Math.sin(start)], v = [Math.cos(start + sweep), -Math.sin(start + sweep)], s = fs * 0.85;
           g += `<path d="M${f(c[0] + u[0] * s)} ${f(c[1] + u[1] * s)} L${f(c[0] + (u[0] + v[0]) * s)} ${f(c[1] + (u[1] + v[1]) * s)} L${f(c[0] + v[0] * s)} ${f(c[1] + v[1] * s)}" fill="none" stroke="${col}" stroke-width="${sw * 0.8}"/>`; }
         else g += `<path d="${arc(c, start, sweep, r)}" fill="none" stroke="${col}" stroke-width="${sw * 0.9}"/>`;
       }
       if (a.t) g += label(c, mid, r + fs * (sweep > 3.3 ? 1.1 : 1.05) + (String(a.t).length > 3 ? fs * 0.35 : 0), a.t, col);
+    });
+    (o.arcs || []).forEach((a) => { // any angle: at point c, turning anticlockwise from the direction of point a to the direction of point b (maths coords)
+      const c = S(a.c), col = a.col || "#E5484D", d1 = ang(a.c, a.a), d2 = ang(a.c, a.b), sweep = mod(d2 - d1), r = fs * (a.r || (sweep < 0.6 ? 2.2 : 1.5));
+      if (a.right) { const u = [Math.cos(d1), -Math.sin(d1)], v = [Math.cos(d2), -Math.sin(d2)], s2 = fs * 0.85; g += `<path d="M${f(c[0] + u[0] * s2)} ${f(c[1] + u[1] * s2)} L${f(c[0] + (u[0] + v[0]) * s2)} ${f(c[1] + (u[1] + v[1]) * s2)} L${f(c[0] + v[0] * s2)} ${f(c[1] + v[1] * s2)}" fill="none" stroke="${col}" stroke-width="${sw * 0.8}"/>`; }
+      else g += `<path d="${arc(c, d1, sweep, r)}" fill="none" stroke="${col}" stroke-width="${sw * 0.9}"/>`;
+      if (a.t) g += label(c, d1 + sweep / 2, r + fs * 1.05 + (String(a.t).length > 3 ? fs * 0.35 : 0), a.t, col);
     });
     (o.ext || []).forEach((e) => {
       const p = P[e.at], q = pv(e.at), c = S(p), col = e.c || "#0F9D8A", d1 = ang(q, p), d2 = ang(p, nx(e.at)), L = extLen(e) * span;
@@ -6798,7 +6806,7 @@ Object.assign(EXTRA_GRAPHS, {
       g += `<text x="${f(X(m) + out[0] * fs * 1.1)}" y="${f(Y(m) - out[1] * fs * 1.1 + fs * 0.35)}" font-size="${f(fs * 0.85)}" text-anchor="middle" fill="#23264A" font-weight="800">${esc(String(sd.t))}</text>`; });
     if (o.dots || o.hlv) P.forEach((p, i) => { const hl = (o.hlv || []).includes(i); if (o.dots || hl) g += `<circle cx="${f(X(p))}" cy="${f(Y(p))}" r="${f(hl ? fs * 0.38 : fs * 0.22)}" fill="${hl ? "#F2B33D" : "#23264A"}"/>`; });
     (o.labels || []).forEach((t, i) => { if (!t) return; const p = P[i], dA = ang(p, pv(i)), dB = ang(p, nx(i)), start = ccw ? dB : dA, sweep = ccw ? mod(dA - dB) : mod(dB - dA), out = start + sweep / 2 + Math.PI;
-      g += `<text x="${f(X(p) + Math.cos(out) * fs * 1.15)}" y="${f(Y(p) - Math.sin(out) * fs * 1.15 + fs * 0.38)}" font-size="${f(fs)}" text-anchor="middle" fill="#23264A" font-weight="900" font-style="italic">${esc(t)}</text>`; });
+      const ho = (o.angs || []).some((q) => q.at === i && q.out), dd = ho ? 1.7 : 1.15, oo = ho ? out - 1.1 : out; g += `<text x="${f(X(p) + Math.cos(oo) * fs * dd)}" y="${f(Y(p) - Math.sin(oo) * fs * dd + fs * 0.38)}" font-size="${f(fs)}" text-anchor="middle" fill="#23264A" font-weight="900" font-style="italic">${esc(t)}</text>`; });
     (o.texts || []).forEach((t) => (g += `<text x="${f(X(t.at))}" y="${f(Y(t.at) + fs * 0.35)}" font-size="${f(fs * 0.9)}" text-anchor="middle" fill="${t.c || "#23264A"}" font-weight="800">${esc(String(t.t))}</text>`));
     return g + "</svg>";
   },
@@ -6818,11 +6826,17 @@ Object.assign(EXTRA_GRAPHS, {
   curvy(o, px = 300) { return `<svg viewBox="-8 -8 116 116" role="img" aria-label="Curved shape"><path d="${o.curve}" fill="#EEF3FB" stroke="#23264A" stroke-width="3" stroke-linejoin="round"/></svg>`; },
 });
 const POLY = (pts, o = {}) => ({ poly: { pts, ...o } });
+// The screen mapping poly() uses for a figure whose bounds are fixed by o.box = [[x0, y0], [x1, y1]] (draw with extra: POLYBOX(box) so the figure never rescales)
+const POLYBOX = (b) => [{ a: b[0], b: b[1], c: "transparent" }];
+function POLYGEO(box, px, aspect = 1.35, labels = false) { const W = px * aspect, H = px, fs = Math.max(13, px / 14), pad = fs * (labels ? 2.4 : 1.7), [[x0, y0], [x1, y1]] = box, k = Math.min((W - 2 * pad) / (x1 - x0), (H - 2 * pad) / (y1 - y0)), ox = (W - (x1 - x0) * k) / 2, oy = (H - (y1 - y0) * k) / 2;
+  return { x: (sx) => x0 + (sx - ox) / k, y: (sy) => y0 + (H - oy - sy) / k }; }
 const POLYS = (panels, o = {}) => ({ polys: { panels, ...o } });
 // A regular polygon with n sides, radius r, first vertex at angle rot (degrees, maths style)
 const REG = (n, r = 1, rot = 90 + 180 / n * (n % 2 ? 0 : 1)) => [...Array(n)].map((_, i) => { const a = ((rot + (360 * i) / n) * Math.PI) / 180; return [+(r * Math.cos(a)).toFixed(4), +(r * Math.sin(a)).toFixed(4)]; });
 const U11 = U10;
 const U11ACT = U10ACT;
+// A triangle with angle A at (0, 0) and angle B at (base, 0) (degrees): [[0, 0], [base, 0], C]
+const TRI = (A, B, base = 6) => { const a = (A * Math.PI) / 180, b = (B * Math.PI) / 180, t = (base * Math.sin(b)) / Math.sin(a + b); return [[0, 0], [base, 0], [+(t * Math.cos(a)).toFixed(4), +(t * Math.sin(a)).toFixed(4)]]; };
 
 // U11-L1 Polygons: lesson-specific interactive code
 const SEEDL1 = (seed) => () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -8074,7 +8088,7 @@ const MIRRORSEND = (() => {
   return { set(x) { if (RT.ok) return; if (x && !on) { on = true; last = ""; tick(); } else if (!x && on) { on = false; clearTimeout(tm); } }, view };
 })();
 // ---------- error reports: anything that goes wrong is sent to the live class script, so the teacher sees what failed, where and on which device ----------
-const BUILD = "2026-12-06 19:11";
+const BUILD = "2026-12-06 19:19";
 const REPORT = (() => {
   const seen = {}; let n = 0;
   function send(msg, detail) {

@@ -1,0 +1,1668 @@
+{
+ "id": "U11-L2",
+ "unit": "Year 8 · Angles in polygons",
+ "title": "Interior angles 1",
+ "objectives": [
+  {
+   "n": "1",
+   "short": "Interior angles",
+   "head": "Interior angles of a triangle",
+   "text": "I can pick out the interior angles of a triangle and use the fact that they add up to 180°.",
+   "pos": "Recall the sum of interior angles in a triangle; understand what is, and isn't, an interior angle",
+   "cycle": "Part 1"
+  },
+  {
+   "n": "2",
+   "short": "Bar models",
+   "head": "Missing angles with bar models",
+   "text": "I can use a bar model of 180° to find angles given as a ratio or as expressions.",
+   "pos": "Experience connecting geometric problems and bar models",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: pick out interior angles and use 180°"
+  ],
+  [
+   "24–39",
+   "Part 2: use bar models to find missing angles (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Exit ticket B slips. Paper triangles to tear (optional).",
+ "prereq": [
+  {
+   "title": "Angles on a straight line",
+   "remind": "They add up to 180°.",
+   "eg": "125° and 55°"
+  },
+  {
+   "title": "Angles round a point",
+   "remind": "They add up to 360°.",
+   "eg": "80° and 280°"
+  },
+  {
+   "title": "Sharing in a ratio",
+   "remind": "Add the parts, divide, then multiply.",
+   "eg": "60 in 1 : 2 → 20, 40"
+  }
+ ],
+ "explore": {
+  "title": "drag the corners",
+  "intro": "Drag the corners of the triangle. The three interior angles change, but watch their total. Tick the box to show some angles that are NOT interior angles.",
+  "prompts": [
+   "Can you make one angle bigger without changing the total?",
+   "Can you make a triangle with a reflex interior angle?",
+   "What do the outside angles add up to?",
+   "Which angle at a corner is the interior one?"
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Interior angle",
+   "meaning": "An angle inside a polygon, between two sides that meet at a vertex.",
+   "eg": "each interior angle of a square is 90°",
+   "match": "An angle inside the shape at a corner.",
+   "tr": {
+    "ar": "زاوية داخلية",
+    "bn": "অন্তঃস্থ কোণ",
+    "zh": "内角",
+    "fr": "Angle intérieur",
+    "pl": "Kąt wewnętrzny",
+    "pt": "Ângulo interno",
+    "ro": "Unghi interior",
+    "es": "Ángulo interior",
+    "tr": "İç açı",
+    "uk": "Внутрішній кут",
+    "ur": "اندرونی زاویہ"
+   }
+  },
+  {
+   "word": "Reflex angle",
+   "meaning": "An angle bigger than 180° but less than 360°.",
+   "eg": "250°",
+   "match": "Between 180° and 360°.",
+   "tr": {
+    "ar": "زاوية منعكسة",
+    "bn": "প্রবৃদ্ধ কোণ",
+    "zh": "优角",
+    "fr": "Angle rentrant",
+    "pl": "Kąt wklęsły",
+    "pt": "Ângulo reflexo",
+    "ro": "Unghi concav",
+    "es": "Ángulo cóncavo",
+    "tr": "Yansıyan açı",
+    "uk": "Кут більший за розгорнутий",
+    "ur": "منعکس زاویہ"
+   }
+  },
+  {
+   "word": "Vertex",
+   "meaning": "A corner of a shape, where two sides meet. The plural is vertices.",
+   "eg": "a triangle has 3 vertices",
+   "match": "A corner, where two sides meet.",
+   "tr": {
+    "ar": "رأس",
+    "bn": "শীর্ষবিন্দু",
+    "zh": "顶点",
+    "fr": "Sommet",
+    "pl": "Wierzchołek",
+    "pt": "Vértice",
+    "ro": "Vârf",
+    "es": "Vértice",
+    "tr": "Köşe",
+    "uk": "Вершина",
+    "ur": "راس"
+   }
+  },
+  {
+   "word": "Sum of interior angles",
+   "meaning": "All the interior angles of a polygon added together. It is (n − 2) × 180° for a polygon with n sides.",
+   "eg": "a pentagon: 3 × 180° = 540°",
+   "match": "All the interior angles added together.",
+   "tr": {
+    "ar": "مجموع الزوايا الداخلية",
+    "bn": "অন্তঃস্থ কোণগুলোর সমষ্টি",
+    "zh": "内角和",
+    "fr": "Somme des angles intérieurs",
+    "pl": "Suma kątów wewnętrznych",
+    "pt": "Soma dos ângulos internos",
+    "ro": "Suma unghiurilor interioare",
+    "es": "Suma de los ángulos interiores",
+    "tr": "İç açılar toplamı",
+    "uk": "Сума внутрішніх кутів",
+    "ur": "اندرونی زاویوں کا مجموعہ"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · U11 L1 Polygons",
+   "q": "How many diagonals can be drawn from one vertex of a decagon?",
+   "a": "7"
+  },
+  {
+   "tag": "LAST WEEK · U10 L6 Median and range from scatter graphs",
+   "q": "Seven crosses have y values 12, 30, 18, 25, 40, 33 and 21. What is the median y value?",
+   "a": "25"
+  },
+  {
+   "tag": "LAST MONTH · U9 L6 Using the mean",
+   "q": "The mean of 5 numbers is 8. What is their total?",
+   "a": "40"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U12 L2 Rotation",
+   "q": "A shape is turned 90° clockwise and then 180° clockwise. How far clockwise has it turned altogether?",
+   "a": "270°"
+  }
+ ],
+ "work": {
+  "dn2": true
+ },
+ "cycles": [
+  {
+   "short": "Interior angles",
+   "title": "Interior angles of a triangle",
+   "los": "Objective 1",
+   "sectionAnim": "tri180",
+   "concept": {
+    "title": "Inside the triangle, at a vertex",
+    "points": [
+     "An interior angle is inside the shape, at a vertex, between the two sides that meet there.",
+     "The three interior angles of any triangle add up to 180°.",
+     "Not every angle you can see is an interior angle: the angle outside a vertex, an angle between a side and a side carried on, or an angle at a point that isn't a vertex are not interior angles."
+    ],
+    "key": "Interior: inside, at a vertex, between two sides. Three of them make 180°.",
+    "graph": {
+     "poly": {
+      "pts": [
+       [
+        0,
+        0
+       ],
+       [
+        6,
+        0
+       ],
+       [
+        3.2885,
+        4.6965
+       ]
+      ],
+      "labels": [
+       "A",
+       "B",
+       "C"
+      ],
+      "angs": [
+       {
+        "at": 0,
+        "t": "a"
+       },
+       {
+        "at": 1,
+        "t": "b"
+       },
+       {
+        "at": 2,
+        "t": "c"
+       }
+      ]
+     }
+    },
+    "notes": "Tear the corners off a paper triangle and line them up: a straight line."
+   },
+   "pairs": [
+    {
+     "change": "a different set of angles.",
+     "method": {
+      "title": "Is it an interior angle?",
+      "steps": [
+       [
+        "Is the angle at a vertex of the triangle?",
+        "s isn't"
+       ],
+       [
+        "Is it inside the triangle?",
+        "q is outside"
+       ],
+       [
+        "Is it between two of the triangle's sides?",
+        "p and r: yes"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "How many of the marked angles are interior angles of the big triangle?",
+      "steps": [
+       "s out",
+       "q out",
+       "2"
+      ],
+      "graph": {
+       "poly": {
+        "pts": [
+         [
+          0,
+          0
+         ],
+         [
+          6,
+          0
+         ],
+         [
+          2.4456,
+          4.2359
+         ]
+        ],
+        "angs": [
+         {
+          "at": 0,
+          "t": "p"
+         },
+         {
+          "at": 2,
+          "t": "r"
+         }
+        ],
+        "ext": [
+         {
+          "at": 1,
+          "t": "q"
+         }
+        ],
+        "extra": [
+         {
+          "a": [
+           3.8,
+           0
+          ],
+          "b": [
+           2.4456,
+           4.2359
+          ]
+         }
+        ],
+        "arcs": [
+         {
+          "c": [
+           3.8,
+           0
+          ],
+          "a": [
+           2.4456,
+           4.2359
+          ],
+          "b": [
+           0,
+           0
+          ],
+          "t": "s",
+          "col": "#3E7BFA",
+          "r": 1.2
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "How many of the marked angles are interior angles of the triangle?",
+      "steps": [
+       "all at vertices",
+       "u is outside",
+       "3"
+      ],
+      "graph": {
+       "poly": {
+        "pts": [
+         [
+          0,
+          0
+         ],
+         [
+          6,
+          0
+         ],
+         [
+          4.5963,
+          3.8567
+         ]
+        ],
+        "angs": [
+         {
+          "at": 0,
+          "t": "t"
+         },
+         {
+          "at": 1,
+          "t": "v"
+         },
+         {
+          "at": 2,
+          "t": "w"
+         },
+         {
+          "at": 2,
+          "t": "u",
+          "out": true
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "different angles.",
+     "method": {
+      "title": "The third angle",
+      "steps": [
+       [
+        "Add the two angles you know.",
+        "52 + 71 = 123"
+       ],
+       [
+        "Take the total from 180°.",
+        "180 − 123"
+       ],
+       [
+        "That's the third angle.",
+        "57°"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Find the angle x.",
+      "steps": [
+       "123",
+       "180 − 123",
+       "57°"
+      ],
+      "graph": {
+       "poly": {
+        "pts": [
+         [
+          0,
+          0
+         ],
+         [
+          6,
+          0
+         ],
+         [
+          4.1646,
+          5.3304
+         ]
+        ],
+        "angs": [
+         {
+          "at": 0,
+          "t": "52°"
+         },
+         {
+          "at": 1,
+          "t": "71°"
+         },
+         {
+          "at": 2,
+          "t": "x"
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "Find the angle x.",
+      "steps": [
+       "143",
+       "180 − 143",
+       "37°"
+      ],
+      "graph": {
+       "poly": {
+        "pts": [
+         [
+          0,
+          0
+         ],
+         [
+          6,
+          0
+         ],
+         [
+          7.5886,
+          5.9289
+         ]
+        ],
+        "angs": [
+         {
+          "at": 0,
+          "t": "38°"
+         },
+         {
+          "at": 1,
+          "t": "105°"
+         },
+         {
+          "at": 2,
+          "t": "x"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "the other angle given.",
+     "method": {
+      "title": "Isosceles triangles",
+      "steps": [
+       [
+        "The two base angles are equal.",
+        "x and x"
+       ],
+       [
+        "Take the top angle from 180°.",
+        "180 − 40 = 140"
+       ],
+       [
+        "Share between the two base angles.",
+        "140 ÷ 2 = 70°"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "This triangle is isosceles. Find the base angle x.",
+      "steps": [
+       "equal",
+       "140",
+       "70°"
+      ],
+      "graph": {
+       "poly": {
+        "pts": [
+         [
+          0,
+          0
+         ],
+         [
+          6,
+          0
+         ],
+         [
+          3.0,
+          8.2424
+         ]
+        ],
+        "eq": [
+         1,
+         2
+        ],
+        "angs": [
+         {
+          "at": 2,
+          "t": "40°"
+         },
+         {
+          "at": 0,
+          "t": "x"
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "This triangle is isosceles. Find the top angle y.",
+      "steps": [
+       "both 65°",
+       "65 + 65 = 130",
+       "180 − 130 = 50°"
+      ],
+      "graph": {
+       "poly": {
+        "pts": [
+         [
+          0,
+          0
+         ],
+         [
+          6,
+          0
+         ],
+         [
+          3.0,
+          6.4335
+         ]
+        ],
+        "eq": [
+         1,
+         2
+        ],
+        "angs": [
+         {
+          "at": 0,
+          "t": "65°"
+         },
+         {
+          "at": 2,
+          "t": "y"
+         }
+        ]
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "An {interior} angle is inside a shape, at a {vertex}. The interior angles of a triangle add up to {180}°. An angle outside the triangle is {not} an interior angle.",
+    "extra": [
+     "360",
+     "exterior",
+     "side"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "An isosceles triangle has base angles of 70°. What is the top angle?",
+     "opts": [
+      "40°",
+      "110°",
+      "70°",
+      "20°"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 180 − 140",
+      "180 − 70: used one base angle",
+      "That's a base angle",
+      "90 − 70"
+     ],
+     "notes": "B: forgot there are two base angles."
+    },
+    {
+     "q": "Which set of angles could be the interior angles of a triangle?",
+     "opts": [
+      "50°, 60°, 70°",
+      "90°, 90°, 10°",
+      "60°, 60°, 70°",
+      "100°, 50°, 40°"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 180°",
+      "190°",
+      "190°",
+      "190°"
+     ],
+     "notes": "Each wrong set adds to 190°."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Sam",
+     "task": "Find the angle x.",
+     "lines": [
+      "the angles are 50° and 120°",
+      "50 + 120 = 170",
+      "so x = 180 − 170 = 10°"
+     ],
+     "wrong": 0,
+     "why": "The 120° angle is outside the triangle: it's between side AB carried on and side BC. The interior angle at B is 180 − 120 = 60°.",
+     "fix": [
+      "the interior angle at B is 180 − 120 = 60°",
+      "50 + 60 = 110",
+      "so x = 180 − 110 = 70°"
+     ],
+     "graph": {
+      "poly": {
+       "pts": [
+        [
+         0,
+         0
+        ],
+        [
+         6,
+         0
+        ],
+        [
+         3.5544,
+         4.2359
+        ]
+       ],
+       "labels": [
+        "A",
+        "B",
+        "C"
+       ],
+       "angs": [
+        {
+         "at": 0,
+         "t": "50°"
+        },
+        {
+         "at": 2,
+         "t": "x"
+        }
+       ],
+       "ext": [
+        {
+         "at": 1,
+         "t": "120°"
+        }
+       ]
+      }
+     },
+     "notes": "Is the 120° inside the triangle?"
+    }
+   ],
+   "activity": {
+    "title": "Interior angles of a triangle",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Use the diagram. How many of the marked angles are interior angles of triangle ABC?",
+       "a": "2"
+      },
+      {
+       "q": "Two angles of a triangle are 50° and 60°. What is the third angle?",
+       "a": "70°"
+      },
+      {
+       "q": "Use the diagram. Angle a is 45° and angle c is 80°. What is the interior angle at B?",
+       "a": "55°"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "Use the diagram. Is angle e an interior angle of triangle ABC?",
+       "a": "No: it is outside the triangle"
+      },
+      {
+       "q": "An isosceles triangle has a top angle of 50°. What is each base angle?",
+       "a": "65°"
+      },
+      {
+       "q": "Use the diagram. Angle c is 80°. What is the reflex angle r?",
+       "a": "280°"
+      }
+     ],
+     "red": [
+      {
+       "q": "Use the diagram. Angle a is 45° and angle c is 80°. What is angle e?",
+       "a": "125°"
+      },
+      {
+       "q": "Mo says a triangle can have two obtuse angles. Is he right?",
+       "a": "No: two obtuse angles add to more than 180°"
+      },
+      {
+       "q": "A right-angled triangle is also isosceles. What size is each of its other two angles?",
+       "a": "45°"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "poly": {
+      "pts": [
+       [
+        0,
+        0
+       ],
+       [
+        6,
+        0
+       ],
+       [
+        3.529,
+        3.529
+       ]
+      ],
+      "labels": [
+       "A",
+       "B",
+       "C"
+      ],
+      "angs": [
+       {
+        "at": 0,
+        "t": "a"
+       },
+       {
+        "at": 2,
+        "t": "c"
+       },
+       {
+        "at": 2,
+        "t": "r",
+        "out": true
+       }
+      ],
+      "ext": [
+       {
+        "at": 1,
+        "t": "e"
+       }
+      ],
+      "extra": [
+       {
+        "a": [
+         4.5,
+         0
+        ],
+        "b": [
+         3.529,
+         3.529
+        ]
+       }
+      ],
+      "arcs": [
+       {
+        "c": [
+         4.5,
+         0
+        ],
+        "a": [
+         6,
+         0
+        ],
+        "b": [
+         3.529,
+         3.529
+        ],
+        "t": "d",
+        "col": "#3E7BFA"
+       }
+      ]
+     }
+    }
+   },
+   "hinge": {
+    "q": "Two angles of a triangle are 35° and 95°. What is the third angle?",
+    "opts": [
+     "50°",
+     "230°",
+     "60°",
+     "130°"
+    ],
+    "ans": "A",
+    "fs": "26",
+    "why": [
+     "✓ 180 − 130",
+     "360 − 130",
+     "a guess",
+     "the two added"
+    ],
+    "notes": "B: used 360°."
+   }
+  },
+  {
+   "short": "Bar models",
+   "title": "Missing angles with bar models",
+   "los": "Objective 2",
+   "sectionAnim": "bar180",
+   "concept": {
+    "title": "180° as a bar",
+    "points": [
+     "Draw the three angles as one bar worth 180°.",
+     "For a ratio, every part is an equal box: 1 : 2 : 3 makes 6 boxes, so each box is 180 ÷ 6 = 30°.",
+     "For expressions, line up the x boxes and the extra numbers: x, x and x + 30 is three x boxes and 30, so 3x = 150 and x = 50."
+    ],
+    "key": "Total the boxes, share out the 180°.",
+    "graph": {
+     "bmod": {
+      "rows": [
+       {
+        "label": "",
+        "segs": [
+         {
+          "w": 1,
+          "t": "30°",
+          "c": "accent1"
+         },
+         {
+          "w": 2,
+          "t": "60°",
+          "c": "accent3"
+         },
+         {
+          "w": 3,
+          "t": "90°",
+          "c": "accent2"
+         }
+        ]
+       }
+      ],
+      "top": "180°"
+     }
+    },
+    "notes": "Angles in the ratio 1 : 2 : 3 are 30°, 60° and 90°."
+   },
+   "pairs": [
+    {
+     "change": "a different ratio.",
+     "method": {
+      "title": "Angles in a ratio",
+      "steps": [
+       [
+        "Add the parts.",
+        "1 + 2 + 3 = 6"
+       ],
+       [
+        "One part = 180 ÷ the total.",
+        "180 ÷ 6 = 30°"
+       ],
+       [
+        "Multiply each part.",
+        "30°, 60°, 90°"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A triangle's angles are in the ratio 1 : 2 : 3. Find the largest angle.",
+      "steps": [
+       "6",
+       "30°",
+       "90°"
+      ],
+      "graph": {
+       "bmod": {
+        "rows": [
+         {
+          "label": "",
+          "segs": [
+           {
+            "w": 1,
+            "t": "",
+            "c": "accent1"
+           },
+           {
+            "w": 1,
+            "t": "",
+            "c": "accent3"
+           },
+           {
+            "w": 1,
+            "t": "",
+            "c": "accent3"
+           },
+           {
+            "w": 1,
+            "t": "",
+            "c": "accent2"
+           },
+           {
+            "w": 1,
+            "t": "",
+            "c": "accent2"
+           },
+           {
+            "w": 1,
+            "t": "",
+            "c": "accent2"
+           }
+          ]
+         }
+        ],
+        "top": "180°"
+       }
+      }
+     },
+     "wedo": {
+      "q": "A triangle's angles are in the ratio 2 : 3 : 4. Find the largest angle.",
+      "steps": [
+       "9",
+       "20°",
+       "80°"
+      ],
+      "graph": {
+       "bmod": {
+        "rows": [
+         {
+          "label": "",
+          "segs": [
+           {
+            "w": 1,
+            "t": "",
+            "c": "accent1"
+           },
+           {
+            "w": 1,
+            "t": "",
+            "c": "accent1"
+           },
+           {
+            "w": 1,
+            "t": "",
+            "c": "accent3"
+           },
+           {
+            "w": 1,
+            "t": "",
+            "c": "accent3"
+           },
+           {
+            "w": 1,
+            "t": "",
+            "c": "accent3"
+           },
+           {
+            "w": 1,
+            "t": "",
+            "c": "accent2"
+           },
+           {
+            "w": 1,
+            "t": "",
+            "c": "accent2"
+           },
+           {
+            "w": 1,
+            "t": "",
+            "c": "accent2"
+           },
+           {
+            "w": 1,
+            "t": "",
+            "c": "accent2"
+           }
+          ]
+         }
+        ],
+        "top": "180°"
+       }
+      }
+     }
+    },
+    {
+     "change": "different expressions.",
+     "method": {
+      "title": "Angles as expressions",
+      "steps": [
+       [
+        "Count the x boxes and the numbers in the bar.",
+        "3 x's and 30"
+       ],
+       [
+        "Take the numbers from 180.",
+        "3x = 150"
+       ],
+       [
+        "Divide.",
+        "x = 50"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A triangle's angles are x, x and x + 30. Find x.",
+      "steps": [
+       "3x + 30",
+       "3x = 150",
+       "50°"
+      ],
+      "graph": {
+       "bmod": {
+        "rows": [
+         {
+          "label": "",
+          "segs": [
+           {
+            "w": 1,
+            "t": "x",
+            "c": "accent1"
+           },
+           {
+            "w": 1,
+            "t": "x",
+            "c": "accent3"
+           },
+           {
+            "w": 1,
+            "t": "x",
+            "c": "accent2"
+           },
+           {
+            "w": 0.6,
+            "t": "30°",
+            "c": "accent4"
+           }
+          ]
+         }
+        ],
+        "top": "180°"
+       }
+      }
+     },
+     "wedo": {
+      "q": "A triangle's angles are x, 2x and x + 40. Find x.",
+      "steps": [
+       "4x + 40",
+       "4x = 140",
+       "35°"
+      ],
+      "graph": {
+       "bmod": {
+        "rows": [
+         {
+          "label": "",
+          "segs": [
+           {
+            "w": 1,
+            "t": "x",
+            "c": "accent1"
+           },
+           {
+            "w": 1,
+            "t": "x",
+            "c": "accent3"
+           },
+           {
+            "w": 1,
+            "t": "x",
+            "c": "accent3"
+           },
+           {
+            "w": 1,
+            "t": "x",
+            "c": "accent2"
+           },
+           {
+            "w": 1.1428571428571428,
+            "t": "40°",
+            "c": "accent4"
+           }
+          ]
+         }
+        ],
+        "top": "180°"
+       }
+      }
+     }
+    },
+    {
+     "change": "a different fixed angle.",
+     "method": {
+      "title": "One angle given",
+      "steps": [
+       [
+        "Take the known angle from 180.",
+        "180 − 90 = 90"
+       ],
+       [
+        "Share the rest using the boxes.",
+        "p + 2p = 3p = 90"
+       ],
+       [
+        "Find the smallest.",
+        "p = 30°"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "One angle of a triangle is 90°. Another is twice the third. Find the smallest angle.",
+      "steps": [
+       "90",
+       "3p = 90",
+       "30°"
+      ],
+      "graph": {
+       "bmod": {
+        "rows": [
+         {
+          "label": "",
+          "segs": [
+           {
+            "w": 3,
+            "t": "90°",
+            "c": "accent4"
+           },
+           {
+            "w": 1,
+            "t": "p",
+            "c": "accent1"
+           },
+           {
+            "w": 1,
+            "t": "p",
+            "c": "accent3"
+           },
+           {
+            "w": 1,
+            "t": "p",
+            "c": "accent3"
+           }
+          ]
+         }
+        ],
+        "top": "180°"
+       }
+      }
+     },
+     "wedo": {
+      "q": "One angle of a triangle is 45°. Another is 4 times the third. Find the smallest angle.",
+      "steps": [
+       "135",
+       "5p = 135",
+       "27°"
+      ],
+      "graph": {
+       "bmod": {
+        "rows": [
+         {
+          "label": "",
+          "segs": [
+           {
+            "w": 1.6666666666666667,
+            "t": "45°",
+            "c": "accent4"
+           },
+           {
+            "w": 1,
+            "t": "p",
+            "c": "accent1"
+           },
+           {
+            "w": 1,
+            "t": "p",
+            "c": "accent3"
+           },
+           {
+            "w": 1,
+            "t": "p",
+            "c": "accent3"
+           },
+           {
+            "w": 1,
+            "t": "p",
+            "c": "accent3"
+           },
+           {
+            "w": 1,
+            "t": "p",
+            "c": "accent3"
+           }
+          ]
+         }
+        ],
+        "top": "180°"
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "Draw the three angles as a bar worth {180}°. For angles in the ratio 1 : 2 : 3 there are {6} equal boxes, so each box is {30}°.",
+    "extra": [
+     "360",
+     "3",
+     "60"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "A triangle's angles are x, x and x + 30. What is x?",
+     "opts": [
+      "50°",
+      "60°",
+      "70°",
+      "40°"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 3x = 150",
+      "Ignored the 30",
+      "Added the 30",
+      "a guess"
+     ],
+     "notes": ""
+    },
+    {
+     "q": "A triangle's angles are in the ratio 2 : 3 : 4. What is the smallest angle?",
+     "opts": [
+      "40°",
+      "20°",
+      "60°",
+      "80°"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 2 × 20",
+      "One part, not two",
+      "180 ÷ 3",
+      "The largest"
+     ],
+     "notes": "B: found one part but stopped."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Leo",
+     "task": "A triangle's angles are in the ratio 1 : 2 : 3. Find them.",
+     "lines": [
+      "1 + 2 + 3 = 6 parts",
+      "180 ÷ 3 = 60",
+      "so the angles are 60°, 120° and 180°"
+     ],
+     "wrong": 1,
+     "why": "Leo divided by the number of angles (3), not by the number of parts (6). His angles add up to 360°.",
+     "fix": [
+      "1 + 2 + 3 = 6 parts",
+      "180 ÷ 6 = 30",
+      "so the angles are 30°, 60° and 90°"
+     ],
+     "graph": {
+      "bmod": {
+       "rows": [
+        {
+         "label": "",
+         "segs": [
+          {
+           "w": 1,
+           "t": "",
+           "c": "accent1"
+          },
+          {
+           "w": 1,
+           "t": "",
+           "c": "accent3"
+          },
+          {
+           "w": 1,
+           "t": "",
+           "c": "accent3"
+          },
+          {
+           "w": 1,
+           "t": "",
+           "c": "accent2"
+          },
+          {
+           "w": 1,
+           "t": "",
+           "c": "accent2"
+          },
+          {
+           "w": 1,
+           "t": "",
+           "c": "accent2"
+          }
+         ]
+        }
+       ],
+       "top": "180°"
+      }
+     },
+     "notes": "Check: do the answers add to 180°?"
+    }
+   ],
+   "activity": {
+    "title": "Missing angles with bar models",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Use the bar model. The angles are x, 2x and x + 40. How many x boxes are there?",
+       "a": "4"
+      },
+      {
+       "q": "Use the bar model. The whole bar is 180°. What is 4x?",
+       "a": "140°"
+      },
+      {
+       "q": "Use the bar model. Find x.",
+       "a": "35°"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "A triangle's angles are in the ratio 1 : 1 : 2. Find the largest angle.",
+       "a": "90°"
+      },
+      {
+       "q": "A triangle's angles are x, x + 10 and x + 20. Find x.",
+       "a": "50°"
+      },
+      {
+       "q": "A triangle's angles are in the ratio 2 : 3 : 5. Find the smallest angle.",
+       "a": "36°"
+      }
+     ],
+     "red": [
+      {
+       "q": "One angle of a triangle is 40°. The other two are in the ratio 3 : 4. Find the largest angle.",
+       "a": "80°"
+      },
+      {
+       "q": "A triangle's angles are x, 2x and 3x − 30. Find the largest angle.",
+       "a": "75°"
+      },
+      {
+       "q": "A triangle's angles are in the ratio 1 : 1 : 4. Find the largest angle.",
+       "a": "120°"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "bmod": {
+      "rows": [
+       {
+        "label": "",
+        "segs": [
+         {
+          "w": 1,
+          "t": "x",
+          "c": "accent1"
+         },
+         {
+          "w": 1,
+          "t": "x",
+          "c": "accent3"
+         },
+         {
+          "w": 1,
+          "t": "x",
+          "c": "accent3"
+         },
+         {
+          "w": 1,
+          "t": "x",
+          "c": "accent2"
+         },
+         {
+          "w": 1.1428571428571428,
+          "t": "40°",
+          "c": "accent4"
+         }
+        ]
+       }
+      ],
+      "top": "180°"
+     }
+    }
+   },
+   "problem": {
+    "title": "The roof",
+    "context": "The end of a roof is an isosceles triangle. The angle at the top is 3 times each angle at the bottom.",
+    "question": "(a) Draw a bar model. How many equal boxes make 180°? (b) Find each bottom angle. (c) Find the top angle.",
+    "think": [
+     "Bottom, bottom, and top = 3 bottoms.",
+     "180 ÷ the number of boxes.",
+     "3 × a bottom angle."
+    ],
+    "graph": {
+     "poly": {
+      "pts": [
+       [
+        0,
+        0
+       ],
+       [
+        6,
+        0
+       ],
+       [
+        3.0,
+        2.1796
+       ]
+      ],
+      "eq": [
+       1,
+       2
+      ],
+      "angs": [
+       {
+        "at": 0,
+        "t": "b"
+       },
+       {
+        "at": 1,
+        "t": "b"
+       },
+       {
+        "at": 2,
+        "t": "3b"
+       }
+      ]
+     }
+    },
+    "answer": [
+     "(a) 1 + 1 + 3 = 5 boxes.",
+     "(b) 180 ÷ 5 = 36°.",
+     "(c) 3 × 36 = 108°."
+    ],
+    "notes": "Check: 36 + 36 + 108 = 180."
+   },
+   "hinge": {
+    "q": "A triangle's angles are in the ratio 1 : 2 : 3. What is the largest angle?",
+    "opts": [
+     "90°",
+     "60°",
+     "120°",
+     "30°"
+    ],
+    "ans": "A",
+    "fs": "26",
+    "why": [
+     "✓ 3 × 30",
+     "180 ÷ 3",
+     "Used 360°",
+     "One part"
+    ],
+    "notes": "B: Leo's mistake."
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO1",
+    "Diagram 1: find angle C.",
+    "70°"
+   ],
+   [
+    "LO1",
+    "Diagram 1: find the angle e outside the triangle.",
+    "118°"
+   ],
+   [
+    "LO1",
+    "Two angles of a triangle are 90° and 35°. Find the third.",
+    "55°"
+   ],
+   [
+    "LO1",
+    "What size is each angle of an equilateral triangle?",
+    "60°"
+   ],
+   [
+    "LO2",
+    "A triangle's angles are in the ratio 1 : 2 : 3. Find each angle.",
+    "30°, 60°, 90°"
+   ]
+  ],
+  "silver": [
+   [
+    "LO1",
+    "An isosceles triangle has one angle of 100°. Find the other two.",
+    "40° and 40°"
+   ],
+   [
+    "LO1",
+    "An isosceles triangle has one angle of 40°. Find the other two. (There are two answers.)",
+    "70° and 70°, or 40° and 100°"
+   ],
+   [
+    "LO2",
+    "A triangle's angles are x, 2x and 3x. Find x.",
+    "30°"
+   ],
+   [
+    "LO2",
+    "A triangle's angles are x + 15, x + 25 and x + 50. Find x.",
+    "30°"
+   ],
+   [
+    "LO1",
+    "Diagram 1: show that e = A + C.",
+    "118 = 48 + 70"
+   ]
+  ],
+  "gold": [
+   [
+    "LO2",
+    "A triangle's angles are 2x − 10, x + 40 and 3x. Find the largest angle.",
+    "75°"
+   ],
+   [
+    "LO1",
+    "Explain why a triangle can't have a reflex interior angle.",
+    "A reflex angle is over 180°: too big for the total"
+   ],
+   [
+    "LO2",
+    "A triangle's angles are in the ratio 1 : 2 : k. The largest is 90°. Find k.",
+    "3"
+   ],
+   [
+    "LO1",
+    "Explain why the angle outside at B (on the side carried on) equals A + C.",
+    "Both equal 180° − B"
+   ],
+   [
+    "LO2",
+    "Which has the bigger smallest angle: angles in the ratio 1 : 2 : 3, or 2 : 3 : 4?",
+    "2 : 3 : 4 (40° v 30°)"
+   ]
+  ]
+ },
+ "exitA": [
+  {
+   "q": "Two angles of a triangle are 47° and 68°. Find the third angle.",
+   "a": "65°"
+  },
+  {
+   "q": "A triangle's angles are in the ratio 1 : 3 : 5. Find the largest angle.",
+   "a": "100°"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "Two angles of a triangle are 53° and 72°. Find the third angle.",
+   "a": "55°"
+  },
+  {
+   "q": "A triangle's angles are in the ratio 2 : 3 : 7. Find the largest angle.",
+   "a": "105°"
+  }
+ ],
+ "plenary": {
+  "q": "How do you know which angles are interior angles? Why does a bar model help with ratios?",
+  "follow": "Next lesson: finding triangles inside bigger polygons.",
+  "graph": {
+   "poly": {
+    "pts": [
+     [
+      0,
+      0
+     ],
+     [
+      6,
+      0
+     ],
+     [
+      3.2885,
+      4.6965
+     ]
+    ],
+    "labels": [
+     "A",
+     "B",
+     "C"
+    ],
+    "angs": [
+     {
+      "at": 0,
+      "t": "a"
+     },
+     {
+      "at": 1,
+      "t": "b"
+     },
+     {
+      "at": 2,
+      "t": "c"
+     }
+    ],
+    "ext": [
+     {
+      "at": 1,
+      "t": "not interior",
+      "c": "#9AA5BF"
+     }
+    ]
+   }
+  },
+  "notes": "Inside, at a vertex, between two sides."
+ }
+}

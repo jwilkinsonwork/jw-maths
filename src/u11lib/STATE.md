@@ -13,8 +13,11 @@ Do Now pointers (Y=prev, W=4 back, M=16 back, Yr = Y7 U12 then U13):
  L7: U11 L6 / U11 L3 / U9 L11 / Y7 U12 L7 Enlargements;  L8: U11 L7 / U11 L4 / U9 L12 / Y7 U12 L8 Enlargements and area
  L9: U11 L8 / U11 L5 / U10 L1 / Y7 U13 L1 Indices;  L10: U11 L9 / U11 L6 / U10 L2 / Y7 U13 L2 Prime building blocks
  L11: U11 L10 / U11 L7 / U10 L3 / Y7 U13 L3 Prime factorisation;  L12: U11 L11 / U11 L8 / U10 L4 / Y7 U13 L4 Prime deductions
-Live Drive ids: manifest 1REsqcOtGq-u85mLnJCVGTZqFRgzH2m1b, home 1irqu-hEuwLdNJJsA4DYg4PYfkTejFqxb, u11-test 11akis8HlHGZhxyU_gZcEuCo25GiUw8TX
- u11-l1 1p4bBh7-8ToTcG8GUzSZH0nM5iyGG1ZkY
-Done: L1.
+Live Drive ids: manifest 1Io2dOgmTFr2a0LDyvcxuymg6IJsjYZMQ, home 1K89ENCAqx3l3EzMGJE58DdgQdJel91mV, u11-test 1qBL_kFwaMoW_LSC_r5QJSURK5qJ8atCJ
+ u11-l1 1niyjqmfd2aNkg7VQDLfvjbDGQ5EkD0hf, u11-l2 1w8nzW1Zna2_gAXS1ao-A93r1cjuSBitQ
+Done: L1–L2. NOTE: any change to u11.common.js re-hashes every u11 page: re-upload all changed u11 files.
 L1 Polygons (published 2026-12-06). Lesson constants suffixed L1 (SEEDL1, POOLL1 shape pool with k poly/curve/open/cross, n, reg, cc; PANELL1; NAMEL1). Explorer: dot-grid polygon builder (close, undo; reports name, crossing, convex/concave, regular, n − 3).
  Test: U11-L1 rules; stepped s_U11L1_join/diag/total (medium), perim/back (hard); j_U11L1_diag (medium); cross x_U11_frame (needs U11-L1). Sim L1-1 totals 25, none broken. Marking tu11s1.py.
+poly() gained: angs out:true (the outside/reflex angle at a vertex), arcs [{c, a, b, t, col, r, right}] (any angle at point c, anticlockwise from direction of a to b), POLYBOX(box) + POLYGEO(box, px, aspect, labels) for a fixed frame (dragging). TRI(A, B, base) in JS; tri() in Python.
+L2 Interior angles 1 (published 2026-12-06). Constants suffixed L2 (SEEDL2, ANGL2, BARL2, RATIOBARL2). Explorer: drag triangle corners (pointer capture, POLYGEO), checkbox shows non-interior angles. Part 2 bar models via BMOD (bmod in Python). Explorer svg needs inline width:100% (the slide CSS sets width:auto).
+ Test: stepped s_U11L2_ratio (medium), s_U11L2_expr (hard, R); j_U11L2_set (medium). Sim L1-2 totals 27-28, none broken. Marking tu11s2.py.
