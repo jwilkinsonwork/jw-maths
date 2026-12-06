@@ -13,8 +13,8 @@ Do Now pointers (Y=prev, W=4 back, M=16 back, Yr = Y7 U12 then U13):
  L7: U11 L6 / U11 L3 / U9 L11 / Y7 U12 L7 Enlargements;  L8: U11 L7 / U11 L4 / U9 L12 / Y7 U12 L8 Enlargements and area
  L9: U11 L8 / U11 L5 / U10 L1 / Y7 U13 L1 Indices;  L10: U11 L9 / U11 L6 / U10 L2 / Y7 U13 L2 Prime building blocks
  L11: U11 L10 / U11 L7 / U10 L3 / Y7 U13 L3 Prime factorisation;  L12: U11 L11 / U11 L8 / U10 L4 / Y7 U13 L4 Prime deductions
-Live Drive ids: manifest 1SdLN9Ce1WhWzIvzkfK9ShtjYd_SFmPqj, home 11LQefGEhCw7AMiewlYwROalMtfJv_zGB, u11-test 1CzlaW2YvCSNcVkIbv7C_SOoJDLCr9Jq2
- u11-l1 1pC70Js882btCiHxwKmvFK2g7dl_GpFe_, u11-l2 1zi94JuaAHtX-j7nBSHhScn3ItMQ1NQvr, u11-l3 1yY6szPGo3iV32ksDopzVGyWakpAUIfbO, u11-l4 1KGTBS3tZF99KX-uEOY1_Pch9wCLMxJCZ, u11-l5 19k9n6jUK1KMKrJuRHWsB5nTwQhoF5kH4, u11-l6 1aaGRE6gufujHHf4Dsaq5zIy_7Dr7Gg4S, u11-l7 1L7rEiA8k1nem21lRL5quT7WDQ8U4-sbx
+Live Drive ids: manifest 18dBxFjm7QBAhTDUOp42S-wU2CveWsN37, home 1ZFPLXbxfizm3Fd8_Zx_6yDKK6C5d3KeB, u11-test 1IMYopBx2AosqK0zaNO5B3WimbuD1fchz
+ u11-l1 1pC70Js882btCiHxwKmvFK2g7dl_GpFe_, u11-l2 1zi94JuaAHtX-j7nBSHhScn3ItMQ1NQvr, u11-l3 1yY6szPGo3iV32ksDopzVGyWakpAUIfbO, u11-l4 1KGTBS3tZF99KX-uEOY1_Pch9wCLMxJCZ, u11-l5 19k9n6jUK1KMKrJuRHWsB5nTwQhoF5kH4, u11-l6 1aaGRE6gufujHHf4Dsaq5zIy_7Dr7Gg4S, u11-l7 1L7rEiA8k1nem21lRL5quT7WDQ8U4-sbx, u11-l8 1dXSJvneEVr0HihIlAW3rcEiLlaJrZZ6V
 Done: L1–L5. NOTE: any change to u11.common.js re-hashes every u11 page: re-upload all changed u11 files.
 L1 Polygons (published 2026-12-06). Lesson constants suffixed L1 (SEEDL1, POOLL1 shape pool with k poly/curve/open/cross, n, reg, cc; PANELL1; NAMEL1). Explorer: dot-grid polygon builder (close, undo; reports name, crossing, convex/concave, regular, n − 3).
  Test: U11-L1 rules; stepped s_U11L1_join/diag/total (medium), perim/back (hard); j_U11L1_diag (medium); cross x_U11_frame (needs U11-L1). Sim L1-1 totals 25, none broken. Marking tu11s1.py.
@@ -50,3 +50,10 @@ L5 Sum of interior angles (published 2026-12-06). SHL5 shape library (hex, lh = 
 - JS helpers: BASE7(n) (side 0 flat at the bottom), SPLIT7(P, "vertex"|"inside"|"side"), STAR7(k, r), STARR7, CROWN7(k), STAIRS7(s), SHAPES7.
 - Explorer: split three ways (data-n, data-h). Problem: 8-point star with 45° tips → 16, 2520, 270.
 - Test: s_U11L7_inside (medium), s_U11L7_star (hard), j_U11L7_side (medium). Marking test /tmp/bu/tu11s7.py (choices matched by regex).
+
+## U11-L8 Finding missing angles in polygons (published)
+- L.O.1: one missing angle (angle sum − known), reflex angles in concave shapes, equal missing angles.
+- L.O.2: two missing angles (total, halve), angles with x (equation), judging a guess (too big/small by how much).
+- Diagrams drawn FROM the angles: Python from_angles(A, L)/best(A)/angd(A, lab=, miss=, right=, L=); JS FROMANG8, BEST8 (even side lengths), ANGD8, RANDANG8 (random convex sets), XSET8 (angles with x templates). Shapes are accurate to the stated angles.
+- Explorer: guess the missing angle (New shape / guess input / Check / Show the answer). Problem: flower bed 360, 110, 125.
+- Test: s_U11L8_x (medium, find x then the largest angle), j_U11L8_guess (medium). Marking test /tmp/bu/tu11s8.py.

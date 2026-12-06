@@ -568,6 +568,14 @@ o("U11-L7", "m", "0-yellow-0", "drop", why="the same skill as the stepped point-
 o("U11-L7", "m", "1-yellow-0", "drop", why="compound shapes on a grid: Lesson 6"); o("U11-L7", "m", "1-yellow-1", "drop", why="compound shapes on a grid: Lesson 6"); o("U11-L7", "m", "1-yellow-2", "drop", why="the same skill as the stepped star question")
 o("U11-L7", "h", "0-red-0", "drop", why="the same skill as the stepped point-inside question"); o("U11-L7", "h", "0-red-1", "drop", why="the same skill as the point-on-a-side justify question"); o("U11-L7", "h", "0-red-2", "drop", why=CHO)
 o("U11-L7", "h", "1-red-0", "one", 2, why="find the sides from the pattern first"); o("U11-L7", "h", "1-red-1", "drop", why="the same skill as the stepped star question"); o("U11-L7", "h", "1-red-2", "drop", why=CHO)
+# U11-L8 Finding missing angles in polygons
+o("U11-L8", "*", "x-", "drop", why=DUP)
+o("U11-L8", "e", "0-green-0", "drop", why="angle sum only: Lessons 5 and 6"); o("U11-L8", "e", "0-green-1", "drop", why="a step of the working"); o("U11-L8", "e", "0-green-2", "one", 1)
+o("U11-L8", "e", "1-green-0", "drop", why="a step of the working"); o("U11-L8", "e", "1-green-1", "drop", why="a step of the working"); o("U11-L8", "e", "1-green-2", "drop", why="the same skill as the stepped x question")
+o("U11-L8", "m", "0-yellow-0", "drop", why="the same skill as 0-green-2"); o("U11-L8", "m", "0-yellow-1", "one", 1); o("U11-L8", "m", "0-yellow-2", "one", 1)
+o("U11-L8", "m", "1-yellow-0", "drop", why="the same skill as the stepped x question"); o("U11-L8", "m", "1-yellow-1", "drop", why="the same skill as 0-yellow-2"); o("U11-L8", "m", "1-yellow-2", "drop", why="the same skill as the stepped x question")
+o("U11-L8", "h", "0-red-0", "drop", why="the same skill as 0-yellow-2"); o("U11-L8", "h", "0-red-1", "one", 2, why="angle sum, then take off all the equal angles"); o("U11-L8", "h", "0-red-2", "drop", why="the same skill as 0-green-2")
+o("U11-L8", "h", "1-red-0", "drop", why="the same skill as the guess justify question"); o("U11-L8", "h", "1-red-1", "one", 2, why="count the x's, then solve"); o("U11-L8", "h", "1-red-2", "one", 2, why="a sum and a difference")
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -2258,6 +2266,34 @@ def j_U11L7_side():
     return J("j-U11L7-side", 1, q, right, "Triangles", n - 1, f"{n - 1} triangles: {n - 1} × 180 = {f((n - 1) * 180)}, minus 180° on the straight line = {f((n - 2) * 180)}°. {who} is {'right' if right else 'wrong'}.", "Count the triangles, then take off the 180° on the straight line.")
 STEPS2.update({"U11-L7": [(s_U11L7_inside, "medium"), (s_U11L7_star, "hard")]})
 GENS2.update({"U11-L7": [(j_U11L7_side, "medium")]})
+
+# ---- Unit 11 Lesson 8 ----
+_PN8 = {4: "quadrilateral", 5: "pentagon", 6: "hexagon"}
+def s_U11L8_x():
+    while True:
+        n = rng.choice([4, 5, 5, 6]); S = (n - 2) * 180
+        ex = {4: [(1, 0), (2, 0)], 5: [(1, 0), (2, 0), (1, rng.choice([20, 30, 40]))], 6: [(1, 0), (1, 0), (2, 0), (1, rng.choice([10, 20]))]}[n]
+        x = 5 * rng.randint(8, 18); vals = [k * x + c for k, c in ex]
+        if any(v < 30 or v > 170 for v in vals): continue
+        F = S - sum(vals); f1 = 5 * round((F / 2 - 20 + rng.random() * 40) / 5); f2 = F - f1
+        if not (70 <= f1 <= 170 and 70 <= f2 <= 170): continue
+        if vals.count(max(vals)) > 1 or max(vals) < max(f1, f2): continue
+        break
+    lab = lambda k, c: ("x" if k == 1 else f"{k}x") + (f" + {c}" if c else "")
+    angs = [f"{f1}°", f"{f2}°"] + [lab(k, c) for k, c in ex]
+    q = f"A {_PN8[n]} has angles {', '.join(angs[:-1])} and {angs[-1]}. Find the largest angle of the {_PN8[n]}."
+    kx = sum(k for k, _ in ex); cs = sum(c for _, c in ex); big = max(vals); kb, cb = ex[vals.index(big)]
+    return STP("st-U11L8-x", 2, q, [("x (°)", x, f"{kx}x + {f1 + f2 + cs} = {S}")], ("Largest angle (°)", big), f"{kb}*s[0]+{cb}",
+        "Add all the angles and set them equal to the angle sum. Solve for x, then work out each angle.", f"{kx}x + {f1 + f2 + cs} = {S}, so {kx}x = {S - f1 - f2 - cs} and x = {x}. The largest angle is {lab(kb, cb)} = {big}°.")
+def j_U11L8_guess():
+    who = rng.choice(NAMES); n = rng.choice([5, 6, 7]); S = (n - 2) * 180; r = 5 * rng.randint(20, 32); g = r + rng.choice([-20, -15, -10, -5, 5, 10, 15, 20])
+    small = rng.random() < 0.5; right = (g < r) == small
+    pn = {5: "pentagon", 6: "hexagon", 7: "heptagon"}[n]
+    q = f"{who} guesses the missing angle of a {pn} is {g}°. The other {n - 1} angles add up to {f(S - r)}°. {who} says the guess is too {'small' if small else 'big'}. Is {who} right? Find the missing angle."
+    if r in nums_in(q): return None
+    return J("j-U11L8-guess", 2, q, right, "Missing angle (°)", r, f"{f(S)} − {f(S - r)} = {r}°, so the guess of {g}° is too {'small' if g < r else 'big'}: {who} is {'right' if right else 'wrong'}.", "Find the real angle: angle sum − the others. Then compare.")
+STEPS2.update({"U11-L8": [(s_U11L8_x, "medium")]})
+GENS2.update({"U11-L8": [(j_U11L8_guess, "medium")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():
