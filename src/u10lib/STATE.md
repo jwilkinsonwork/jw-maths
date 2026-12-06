@@ -10,9 +10,9 @@ Do Now pointers (Y=prev, W=4 back, M=16 back, Yr=Y7 U11 L1..8):
  L3: U10 L2 / U9 L11 / U8 L11 / Y7 U11 L3 Cutting and combining shapes;  L4: U10 L3 / U9 L12 / U8 L12 / Y7 U11 L4 Exploring rectangles
  L5: U10 L4 / U10 L1 / U9 L1 / Y7 U11 L5 Rectilinear shapes;  L6: U10 L5 / U10 L2 / U9 L2 / Y7 U11 L6 Areas of parallelograms
  L7: U10 L6 / U10 L3 / U9 L3 / Y7 U11 L7 Area of triangles;  L8: U10 L7 / U10 L4 / U9 L4 / Y7 U11 L8 Further triangles
-Live Drive ids: manifest 1M8YuF1rKDOR2gMPs4BeOHI_1XQz4u8f-, home 1GKGJ_hVvYRwNLGdXPJ8x4ZaKRflQ8yXx, u10-test 1vJ1d5yXIlSzF6hl8CejGcW1zGAsdk3I_
- u10-l1 1DbceyG5Bs6GJ2XLmAHW9J85GHNlc8jy_, u10-l2 1cqWAuKExGkHNEZLyuPg7wO5XOaDji83K
-Done: L1, L2.
+Live Drive ids: manifest 10DMEECmR-EAESXjo-1F5jFXet0sXjwos, home 1X45GGDcjTgxcg_TqHQS0dLuCkmmjgj5Q, u10-test 1y5EcnF0E7oUB3wRKXEQUfHcw3AB5K5nU
+ u10-l1 1RAUTozJwIKH2aGtfiPBigzJwsqLZVYwz, u10-l2 1-KwD4d9MEJh2GJd2qwVoxbOWXXJbPztk, u10-l3 1DLi54dUKYAThF5uYHLp9WMe-urDh8BUq
+Done: L1, L2, L3.
 L1: tables only (no scatter yet). Explorer = class data table, tap headings (1 col univariate cards, 2 cols bivariate + scatter preview, Break the pairs shuffles). I do tables max 5 rows (6 overflow).
  Test: U10-L1 rules + e_U10L1_reverse/values, s_U10L1_rate/diff/both (medium), s_U10L1_mean/predict (hard), j_U10L1_type, cross x_U10_cars. Marking tu10s1.py. Sim L1: 25 marks, none broken.
 L2: scatter graphs. scatter gained minor {x,y} (small squares), darker grid; I do scatter graphs capped by CSS (.slide:has(.sbw-btn) max-height 43vh).
@@ -25,3 +25,9 @@ L2: scatter graphs. scatter gained minor {x,y} (small squares), darker grid; I d
  Home: ↻ Refresh in staff and student bars (location.reload inside the Sites frame; sign-in kept in localStorage; staff tab restored via sessionStorage jw-reload). ↻ Reload lesson in the lesson bar. Spinners: section.wait/p.wait/.ldg (bak6 files).
  Sign-in waits ("Opening the staff area…", students "Opening your lessons…") use HOME.waitBar: a filling bar timed on this device's last 5 waits (localStorage jw-wait-ms).
  "Checking whether you're signed in…" keeps the spinning circle (J asked).
+L3 Correlation: SCATS (small multiples A–F, 0–10, no numbers) + U10CORR(dir, spread, n, R) in u10.common.js; Python scats()/corr(). STRONG 0.25, WEAK 1.6 spread.
+ Single correlation graphs use ONEG (an SC on 0–10) — a one-panel SCATS is too tall for slides.
+ Explorer: correlation slider + Guess it. Build it up uses "pick" steps.
+ make_tests: svgOf includes scats; duplicates are now judged on words + graph (same words, new graph = new question). make_bank skips "the graphs" too.
+ Test: most L3 questions are guessable choices (dropped). Kept: count positive (e), count strong (e), outlier x from coordinates (m), carry the trend on (h). Sim L1-3: 26 marks, none broken. Test page now ~2.7 MB (graph panels).
+ J: L1 explore: tapping a chosen heading deselects it (one = univariate cards).

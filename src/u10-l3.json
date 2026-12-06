@@ -1,0 +1,3175 @@
+{
+ "id": "U10-L3",
+ "unit": "Year 8 · Bivariate data",
+ "title": "Correlation",
+ "objectives": [
+  {
+   "n": "1",
+   "short": "Type of correlation",
+   "head": "Positive, negative or none",
+   "text": "I can recognise positive, negative and no correlation on a scatter graph, and say what it means.",
+   "pos": "Understand correlation means how two sets of data relate; be able to recognise correlation on a scatter chart",
+   "cycle": "Part 1"
+  },
+  {
+   "n": "2",
+   "short": "Strong or weak",
+   "head": "Strong or weak: describe it",
+   "text": "I can say whether correlation is strong or weak, spot an outlier, and describe the trend in context.",
+   "pos": "Be able to describe general trends in a bivariate data set from a scatter graph; experience describing relationships",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: recognise positive, negative and no correlation"
+  ],
+  [
+   "24–39",
+   "Part 2: say if it is strong or weak and describe it (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Exit ticket B slips.",
+ "prereq": [
+  {
+   "title": "Reading a scatter graph",
+   "remind": "Each cross is one person or object: across for one value, up for the other.",
+   "eg": "(6, 65): 6 hours, score 65"
+  },
+  {
+   "title": "Left to right",
+   "remind": "Read a graph from left to right, like a sentence.",
+   "eg": "going up from left to right means the values rise"
+  },
+  {
+   "title": "Tends to",
+   "remind": "'Tends to' means usually, not always.",
+   "eg": "taller people tend to have bigger feet"
+  }
+ ],
+ "explore": {
+  "title": "the correlation slider",
+  "intro": "Slide to change the correlation and watch the crosses. Then try Guess it: name the correlation of a new graph each time.",
+  "prompts": [
+   "Slide fully right. What do the crosses do from left to right?",
+   "Slide fully left. What changes?",
+   "Where on the slider is there no pattern?",
+   "In Guess it, how do you tell strong from weak?"
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Correlation",
+   "meaning": "How two variables are related: positive (both go up together), negative (one goes up as the other goes down) or none.",
+   "eg": "taller students tend to have bigger feet: positive correlation",
+   "match": "How two sets of data are related.",
+   "tr": {
+    "ar": "الارتباط",
+    "bn": "সহসম্বন্ধ",
+    "zh": "相关性",
+    "fr": "Corrélation",
+    "pl": "Korelacja",
+    "pt": "Correlação",
+    "ro": "Corelație",
+    "es": "Correlación",
+    "tr": "Korelasyon",
+    "uk": "Кореляція",
+    "ur": "باہمی تعلق"
+   }
+  },
+  {
+   "word": "Trend",
+   "meaning": "The general pattern in the data, ignoring small ups and downs.",
+   "eg": "as temperature rises, ice cream sales tend to rise",
+   "match": "The general pattern in the data.",
+   "tr": {
+    "ar": "اتجاه",
+    "bn": "প্রবণতা",
+    "zh": "趋势",
+    "fr": "Tendance",
+    "pl": "Trend",
+    "pt": "Tendência",
+    "ro": "Tendință",
+    "es": "Tendencia",
+    "tr": "Eğilim",
+    "uk": "Тенденція",
+    "ur": "رجحان"
+   }
+  },
+  {
+   "word": "Outlier",
+   "meaning": "A value or point that doesn't fit the pattern of the rest of the data.",
+   "eg": "one cross far away from all the others",
+   "match": "A point that doesn't fit the pattern.",
+   "tr": {
+    "ar": "قيمة متطرفة",
+    "bn": "বহিঃস্থ মান",
+    "zh": "异常值",
+    "fr": "Valeur aberrante",
+    "pl": "Wartość odstająca",
+    "pt": "Valor atípico",
+    "ro": "Valoare aberantă",
+    "es": "Valor atípico",
+    "tr": "Aykırı değer",
+    "uk": "Викид",
+    "ur": "غیر معمولی قدر"
+   }
+  },
+  {
+   "word": "Scatter graph",
+   "meaning": "A graph of bivariate data: each cross is one person or object, plotted using its two values.",
+   "eg": "a cross at (150, 6) for a student 150 cm tall with shoe size 6",
+   "match": "Each cross shows one object's two values.",
+   "tr": {
+    "ar": "مخطط التشتت",
+    "bn": "বিক্ষেপ চিত্র",
+    "zh": "散点图",
+    "fr": "Nuage de points",
+    "pl": "Wykres punktowy",
+    "pt": "Gráfico de dispersão",
+    "ro": "Diagramă de dispersie",
+    "es": "Diagrama de dispersión",
+    "tr": "Serpilme grafiği",
+    "uk": "Діаграма розсіювання",
+    "ur": "بکھراؤ گراف"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · U10 L2 Representing bivariate data",
+   "q": "A score axis goes up in 10s with 5 small squares between labels. What is one small square worth?",
+   "a": "2"
+  },
+  {
+   "tag": "LAST WEEK · U9 L11 Averages from charts and tables",
+   "q": "A bar chart shows 0 pets: 3 students, 1 pet: 8 students, 2 pets: 5 students. What is the mode number of pets?",
+   "a": "1"
+  },
+  {
+   "tag": "LAST MONTH · U8 L11 Speed, distance and time",
+   "q": "A car travels 240 km in 4 hours. What is its average speed in km/h?",
+   "a": "60"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U11 L3 Cutting and combining shapes",
+   "q": "An L-shape is made of a 6 cm by 4 cm rectangle and a 3 cm by 2 cm rectangle. What is its total area?",
+   "a": "30 cm²"
+  }
+ ],
+ "work": {
+  "dn1": true,
+  "dn2": true
+ },
+ "cycles": [
+  {
+   "short": "Type of correlation",
+   "title": "Positive, negative or none",
+   "los": "Objective 1",
+   "sectionAnim": "corrturn",
+   "concept": {
+    "title": "How two variables relate",
+    "points": [
+     "Correlation describes how two variables are related.",
+     "Positive: as one goes up, the other tends to go up. The crosses rise from left to right (A).",
+     "Negative: as one goes up, the other tends to go down. The crosses fall from left to right (B). No correlation: no pattern (C)."
+    ],
+    "key": "Read from left to right: up, down, or no pattern?",
+    "graph": {
+     "scats": {
+      "panels": [
+       {
+        "pts": [
+         [
+          1.07,
+          1.57
+         ],
+         [
+          2.17,
+          2.36
+         ],
+         [
+          2.81,
+          3.19
+         ],
+         [
+          4.01,
+          4.14
+         ],
+         [
+          4.75,
+          5.08
+         ],
+         [
+          5.63,
+          5.64
+         ],
+         [
+          6.27,
+          6.2
+         ],
+         [
+          7.38,
+          7.57
+         ],
+         [
+          8.05,
+          8.06
+         ],
+         [
+          9.2,
+          8.54
+         ]
+        ],
+        "lab": "A",
+        "cap": "positive"
+       },
+       {
+        "pts": [
+         [
+          1.07,
+          8.36
+         ],
+         [
+          1.83,
+          8.16
+         ],
+         [
+          3.11,
+          6.65
+         ],
+         [
+          3.61,
+          6.27
+         ],
+         [
+          4.87,
+          5.32
+         ],
+         [
+          5.42,
+          4.96
+         ],
+         [
+          6.62,
+          3.6
+         ],
+         [
+          7.25,
+          2.83
+         ],
+         [
+          8.37,
+          2.13
+         ],
+         [
+          9.22,
+          1.57
+         ]
+        ],
+        "lab": "B",
+        "cap": "negative"
+       },
+       {
+        "pts": [
+         [
+          1.3,
+          6.93
+         ],
+         [
+          2.27,
+          8.54
+         ],
+         [
+          3.09,
+          8.38
+         ],
+         [
+          3.53,
+          4.72
+         ],
+         [
+          4.94,
+          6.19
+         ],
+         [
+          5.77,
+          1.91
+         ],
+         [
+          6.37,
+          2.97
+         ],
+         [
+          7.28,
+          5.59
+         ],
+         [
+          7.82,
+          2.73
+         ],
+         [
+          8.84,
+          8.33
+         ]
+        ],
+        "lab": "C",
+        "cap": "none"
+       }
+      ],
+      "cols": 3
+     }
+    },
+    "notes": "Ask for a real example of each: hours revising and score (positive), age of a car and price (negative), shoe size and test score (none)."
+   },
+   "pairs": [
+    {
+     "change": "a different graph.",
+     "method": {
+      "title": "Name the correlation",
+      "steps": [
+       [
+        "Read the crosses from left to right.",
+        "they rise"
+       ],
+       [
+        "Up: positive. Down: negative. No pattern: none.",
+        "rising"
+       ],
+       [
+        "Name it.",
+        "positive correlation"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "What type of correlation does the graph show?",
+      "steps": [
+       "rise",
+       "up",
+       "positive"
+      ],
+      "graph": {
+       "scatter": {
+        "pts": [
+         [
+          1,
+          30
+         ],
+         [
+          2,
+          40
+         ],
+         [
+          3,
+          40
+         ],
+         [
+          4,
+          55
+         ],
+         [
+          5,
+          55
+         ],
+         [
+          6,
+          65
+         ],
+         [
+          7,
+          70
+         ],
+         [
+          8,
+          80
+         ],
+         [
+          9,
+          85
+         ]
+        ],
+        "xt": "Hours revising",
+        "yt": "Test score",
+        "xmin": 0,
+        "xmax": 10,
+        "ymin": 0,
+        "ymax": 100,
+        "xstep": 1,
+        "ystep": 10,
+        "minor": {
+         "y": 2
+        }
+       }
+      }
+     },
+     "wedo": {
+      "q": "What type of correlation does the graph show?",
+      "steps": [
+       "fall",
+       "down",
+       "negative"
+      ],
+      "graph": {
+       "scatter": {
+        "pts": [
+         [
+          1,
+          18
+         ],
+         [
+          2,
+          16
+         ],
+         [
+          2,
+          14
+         ],
+         [
+          3,
+          13
+         ],
+         [
+          4,
+          12
+         ],
+         [
+          5,
+          9
+         ],
+         [
+          6,
+          10
+         ],
+         [
+          7,
+          6
+         ],
+         [
+          8,
+          5
+         ],
+         [
+          9,
+          4
+         ]
+        ],
+        "xt": "Age (years)",
+        "yt": "Price (£1000s)",
+        "xmin": 0,
+        "xmax": 10,
+        "ymin": 0,
+        "ymax": 20,
+        "xstep": 1,
+        "ystep": 2
+       }
+      }
+     }
+    },
+    {
+     "change": "a different pair of variables.",
+     "method": {
+      "title": "Predict without a graph",
+      "steps": [
+       [
+        "Imagine one variable going up.",
+        "temperature rises"
+       ],
+       [
+        "What does the other tend to do?",
+        "fewer hot chocolates sold"
+       ],
+       [
+        "Name the correlation.",
+        "negative"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "What type of correlation would you expect between the outside temperature and the number of hot chocolates sold?",
+      "steps": [
+       "warmer",
+       "fewer sold",
+       "negative"
+      ]
+     },
+     "wedo": {
+      "q": "What type of correlation would you expect between people's heights and their arm spans?",
+      "steps": [
+       "taller",
+       "longer arm span",
+       "positive"
+      ]
+     }
+    },
+    {
+     "change": "a different trend.",
+     "method": {
+      "title": "Say it in words",
+      "steps": [
+       [
+        "Name the correlation.",
+        "positive"
+       ],
+       [
+        "Use 'as … goes up, … tends to …'.",
+        "as temperature goes up"
+       ],
+       [
+        "Finish in context.",
+        "ice cream sales tend to go up"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Describe the correlation in a sentence.",
+      "steps": [
+       "positive",
+       "as temperature goes up",
+       "sales tend to go up"
+      ],
+      "graph": {
+       "scatter": {
+        "pts": [
+         [
+          10,
+          15
+         ],
+         [
+          12,
+          20
+         ],
+         [
+          14,
+          30
+         ],
+         [
+          16,
+          30
+         ],
+         [
+          18,
+          40
+         ],
+         [
+          20,
+          45
+         ],
+         [
+          22,
+          55
+         ],
+         [
+          24,
+          60
+         ],
+         [
+          26,
+          70
+         ],
+         [
+          28,
+          75
+         ]
+        ],
+        "xt": "Temperature (°C)",
+        "yt": "Ice creams sold",
+        "xmin": 8,
+        "xmax": 30,
+        "ymin": 0,
+        "ymax": 80,
+        "xstep": 2,
+        "ystep": 10,
+        "minor": {
+         "y": 2
+        }
+       }
+      }
+     },
+     "wedo": {
+      "q": "Describe the correlation in a sentence.",
+      "steps": [
+       "negative",
+       "as TV time goes up",
+       "scores tend to go down"
+      ],
+      "graph": {
+       "scatter": {
+        "pts": [
+         [
+          0.5,
+          80
+         ],
+         [
+          1,
+          70
+         ],
+         [
+          1.5,
+          85
+         ],
+         [
+          2,
+          60
+         ],
+         [
+          3,
+          72
+         ],
+         [
+          4,
+          50
+         ],
+         [
+          5,
+          62
+         ],
+         [
+          6,
+          40
+         ],
+         [
+          7,
+          55
+         ],
+         [
+          8,
+          35
+         ]
+        ],
+        "xt": "TV (hours a day)",
+        "yt": "Test score",
+        "xmin": 0,
+        "xmax": 9,
+        "ymin": 0,
+        "ymax": 100,
+        "xstep": 1,
+        "ystep": 10,
+        "minor": {
+         "y": 2
+        }
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "{Correlation} describes how two variables are related. If one tends to go up as the other goes up, it is {positive}. If one tends to go down as the other goes up, it is {negative}. If there is no pattern, there is {no} correlation.",
+    "extra": [
+     "mean",
+     "always",
+     "outlier"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "Which graph shows negative correlation?",
+     "graphs": [
+      {
+       "scats": {
+        "panels": [
+         {
+          "pts": [
+           [
+            1.16,
+            1.58
+           ],
+           [
+            2.14,
+            2.56
+           ],
+           [
+            3.09,
+            3.55
+           ],
+           [
+            4.01,
+            3.97
+           ],
+           [
+            4.8,
+            4.91
+           ],
+           [
+            5.26,
+            5.4
+           ],
+           [
+            6.6,
+            6.59
+           ],
+           [
+            7.02,
+            6.99
+           ],
+           [
+            8.22,
+            7.95
+           ],
+           [
+            9.04,
+            8.8
+           ]
+          ],
+          "lab": " "
+         }
+        ],
+        "cols": 1
+       }
+      },
+      {
+       "scats": {
+        "panels": [
+         {
+          "pts": [
+           [
+            1.31,
+            1.2
+           ],
+           [
+            1.95,
+            2.79
+           ],
+           [
+            3.09,
+            6.41
+           ],
+           [
+            4.05,
+            1.7
+           ],
+           [
+            4.62,
+            1.24
+           ],
+           [
+            5.36,
+            5.04
+           ],
+           [
+            6.1,
+            2.59
+           ],
+           [
+            7.34,
+            5.36
+           ],
+           [
+            7.94,
+            5.71
+           ],
+           [
+            9.16,
+            1.05
+           ]
+          ],
+          "lab": " "
+         }
+        ],
+        "cols": 1
+       }
+      },
+      {
+       "scats": {
+        "panels": [
+         {
+          "pts": [
+           [
+            0.95,
+            8.68
+           ],
+           [
+            2.19,
+            7.71
+           ],
+           [
+            2.66,
+            7.26
+           ],
+           [
+            3.84,
+            6.1
+           ],
+           [
+            4.88,
+            5.14
+           ],
+           [
+            5.54,
+            4.74
+           ],
+           [
+            6.39,
+            3.68
+           ],
+           [
+            6.99,
+            3.5
+           ],
+           [
+            8.34,
+            2.08
+           ],
+           [
+            9.02,
+            1.55
+           ]
+          ],
+          "lab": " "
+         }
+        ],
+        "cols": 1
+       }
+      },
+      {
+       "scats": {
+        "panels": [
+         {
+          "pts": [
+           [
+            1.17,
+            1.83
+           ],
+           [
+            1.92,
+            0.3
+           ],
+           [
+            2.74,
+            4.52
+           ],
+           [
+            3.74,
+            3.8
+           ],
+           [
+            4.41,
+            4.72
+           ],
+           [
+            5.27,
+            4.64
+           ],
+           [
+            6.47,
+            6.19
+           ],
+           [
+            7.24,
+            6.83
+           ],
+           [
+            7.96,
+            7.84
+           ],
+           [
+            8.93,
+            8.61
+           ]
+          ],
+          "lab": " "
+         }
+        ],
+        "cols": 1
+       }
+      }
+     ],
+     "opts": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "ans": "C",
+     "why": [
+      "Rises: positive",
+      "No pattern",
+      "✓ falls from left to right",
+      "Rises: positive (weak)"
+     ],
+     "notes": "Read from left to right."
+    },
+    {
+     "q": "As temperature goes up, sales of woolly hats tend to go down. What type of correlation is that?",
+     "opts": [
+      "Negative",
+      "Positive",
+      "No correlation",
+      "Strong"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ one up, the other down",
+      "That's both going up",
+      "There is a pattern",
+      "Strong says how close, not which way"
+     ],
+     "notes": "D: strength isn't a type of correlation."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Kai",
+     "task": "What type of correlation does the graph show?",
+     "lines": [
+      "I read the crosses from left to right",
+      "they go down, which is bad",
+      "so there is no correlation"
+     ],
+     "wrong": 2,
+     "why": "Crosses that fall from left to right show negative correlation. 'No correlation' means there is no pattern at all, and there is a clear pattern here.",
+     "fix": [
+      "I read the crosses from left to right",
+      "they go down",
+      "so there is negative correlation"
+     ],
+     "graph": {
+      "scatter": {
+       "pts": [
+        [
+         1,
+         18
+        ],
+        [
+         2,
+         16
+        ],
+        [
+         2,
+         14
+        ],
+        [
+         3,
+         13
+        ],
+        [
+         4,
+         12
+        ],
+        [
+         5,
+         9
+        ],
+        [
+         6,
+         10
+        ],
+        [
+         7,
+         6
+        ],
+        [
+         8,
+         5
+        ],
+        [
+         9,
+         4
+        ]
+       ],
+       "xt": "Age (years)",
+       "yt": "Price (£1000s)",
+       "xmin": 0,
+       "xmax": 10,
+       "ymin": 0,
+       "ymax": 20,
+       "xstep": 1,
+       "ystep": 2
+      }
+     },
+     "notes": "Ask: is there a pattern? If yes, it isn't 'no correlation'."
+    }
+   ],
+   "activity": {
+    "title": "Positive, negative or none",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Use graphs A to F. How many of them show positive correlation?",
+       "a": "2"
+      },
+      {
+       "q": "Use graph C. From left to right, do the crosses tend to go up, go down, or neither?",
+       "a": "Down"
+      },
+      {
+       "q": "So what type of correlation does graph C show?",
+       "a": "Negative"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "What type of correlation would you expect between the outside temperature and the number of hot chocolates sold?",
+       "a": "Negative"
+      },
+      {
+       "q": "Use graphs A to F. How many of them show no correlation?",
+       "a": "2"
+      },
+      {
+       "q": "A scatter graph of children's ages and heights shows positive correlation. Which sentence describes it best? A: As age goes up, height tends to go up. B: Older children are always taller. C: Height goes up by the same amount every year.",
+       "a": "A"
+      }
+     ],
+     "red": [
+      {
+       "q": "What type of correlation would you expect between shoe size and maths test score?",
+       "a": "None"
+      },
+      {
+       "q": "A graph of hours practised and score shows positive correlation. Ali practised 2 hours more than Ben. Must Ali have scored more?",
+       "a": "No: it's a tendency, not a rule"
+      },
+      {
+       "q": "Graphs A and D both show positive correlation. In which one are the crosses closer to a straight line?",
+       "a": "A"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "scats": {
+      "panels": [
+       {
+        "pts": [
+         [
+          1.2,
+          1.83
+         ],
+         [
+          2.09,
+          2.42
+         ],
+         [
+          3.03,
+          3.22
+         ],
+         [
+          3.56,
+          3.82
+         ],
+         [
+          4.96,
+          5.3
+         ],
+         [
+          5.32,
+          5.1
+         ],
+         [
+          6.2,
+          5.93
+         ],
+         [
+          7.21,
+          7.26
+         ],
+         [
+          8.11,
+          7.87
+         ],
+         [
+          9.27,
+          9.28
+         ]
+        ],
+        "lab": "A"
+       },
+       {
+        "pts": [
+         [
+          1.21,
+          6.26
+         ],
+         [
+          2.19,
+          2.14
+         ],
+         [
+          2.66,
+          4.0
+         ],
+         [
+          3.67,
+          7.48
+         ],
+         [
+          4.78,
+          5.81
+         ],
+         [
+          5.57,
+          6.29
+         ],
+         [
+          6.18,
+          4.52
+         ],
+         [
+          7.05,
+          8.25
+         ],
+         [
+          7.84,
+          7.55
+         ],
+         [
+          8.71,
+          6.5
+         ]
+        ],
+        "lab": "B"
+       },
+       {
+        "pts": [
+         [
+          1.08,
+          8.86
+         ],
+         [
+          1.9,
+          7.6
+         ],
+         [
+          3.09,
+          6.62
+         ],
+         [
+          3.69,
+          6.4
+         ],
+         [
+          4.38,
+          5.59
+         ],
+         [
+          5.72,
+          4.74
+         ],
+         [
+          6.66,
+          3.74
+         ],
+         [
+          7.24,
+          3.16
+         ],
+         [
+          8.03,
+          2.17
+         ],
+         [
+          9.16,
+          1.67
+         ]
+        ],
+        "lab": "C"
+       },
+       {
+        "pts": [
+         [
+          0.99,
+          3.15
+         ],
+         [
+          1.95,
+          2.67
+         ],
+         [
+          2.83,
+          3.89
+         ],
+         [
+          3.58,
+          3.79
+         ],
+         [
+          4.53,
+          4.85
+         ],
+         [
+          5.56,
+          5.56
+         ],
+         [
+          6.16,
+          4.33
+         ],
+         [
+          7.54,
+          8.08
+         ],
+         [
+          8.17,
+          8.31
+         ],
+         [
+          9.02,
+          7.49
+         ]
+        ],
+        "lab": "D"
+       },
+       {
+        "pts": [
+         [
+          1.51,
+          7.0
+         ],
+         [
+          2.38,
+          7.62
+         ],
+         [
+          3.17,
+          6.91
+         ],
+         [
+          3.94,
+          4.55
+         ],
+         [
+          4.89,
+          6.03
+         ],
+         [
+          5.79,
+          3.77
+         ],
+         [
+          6.34,
+          2.86
+         ],
+         [
+          7.29,
+          4.04
+         ],
+         [
+          8.33,
+          4.04
+         ],
+         [
+          8.68,
+          1.27
+         ]
+        ],
+        "lab": "E"
+       },
+       {
+        "pts": [
+         [
+          1.15,
+          4.84
+         ],
+         [
+          2.04,
+          4.57
+         ],
+         [
+          2.9,
+          6.26
+         ],
+         [
+          3.66,
+          6.08
+         ],
+         [
+          4.38,
+          3.42
+         ],
+         [
+          5.43,
+          2.14
+         ],
+         [
+          6.54,
+          3.48
+         ],
+         [
+          7.42,
+          8.65
+         ],
+         [
+          7.96,
+          8.15
+         ],
+         [
+          9.16,
+          6.34
+         ]
+        ],
+        "lab": "F"
+       }
+      ],
+      "cols": 3
+     }
+    }
+   },
+   "hinge": {
+    "q": "The crosses on a scatter graph go down from left to right. What type of correlation is it?",
+    "opts": [
+     "Negative",
+     "Positive",
+     "No correlation",
+     "Strong positive"
+    ],
+    "ans": "A",
+    "fs": "26",
+    "why": [
+     "✓",
+     "That rises from left to right",
+     "There's a pattern",
+     "It falls, so it can't be positive"
+    ],
+    "notes": "B and D: reading right to left."
+   }
+  },
+  {
+   "short": "Strong or weak",
+   "title": "Strong or weak: describe it",
+   "los": "Objective 2",
+   "sectionAnim": "strength",
+   "concept": {
+    "title": "Strong, weak and outliers",
+    "points": [
+     "Strong correlation: the crosses lie close to a straight line (A).",
+     "Weak correlation: the crosses follow the trend but are spread out (B).",
+     "An outlier is a cross that doesn't fit the pattern. Describe correlation fully: strength, type, and what it means in context."
+    ],
+    "key": "Strength = how close to a line. Type = which way.",
+    "graph": {
+     "scats": {
+      "panels": [
+       {
+        "pts": [
+         [
+          0.94,
+          1.34
+         ],
+         [
+          1.87,
+          2.16
+         ],
+         [
+          2.74,
+          3.08
+         ],
+         [
+          3.83,
+          4.16
+         ],
+         [
+          4.43,
+          4.54
+         ],
+         [
+          5.35,
+          5.46
+         ],
+         [
+          6.22,
+          6.15
+         ],
+         [
+          7.52,
+          7.34
+         ],
+         [
+          8.31,
+          8.16
+         ],
+         [
+          9.19,
+          8.93
+         ]
+        ],
+        "lab": "A",
+        "cap": "strong"
+       },
+       {
+        "pts": [
+         [
+          0.98,
+          1.31
+         ],
+         [
+          2.09,
+          2.12
+         ],
+         [
+          3.16,
+          5.21
+         ],
+         [
+          3.73,
+          2.67
+         ],
+         [
+          4.37,
+          6.43
+         ],
+         [
+          5.8,
+          3.54
+         ],
+         [
+          6.68,
+          4.1
+         ],
+         [
+          6.98,
+          4.91
+         ],
+         [
+          8.0,
+          8.65
+         ],
+         [
+          9.11,
+          9.66
+         ]
+        ],
+        "lab": "B",
+        "cap": "weak"
+       }
+      ],
+      "cols": 2
+     }
+    },
+    "notes": "Strength and type are separate: a correlation can be strong and negative."
+   },
+   "pairs": [
+    {
+     "change": "a different strength and type.",
+     "method": {
+      "title": "Strong or weak?",
+      "steps": [
+       [
+        "Imagine a straight line through the middle of the crosses.",
+        "a falling line"
+       ],
+       [
+        "Are the crosses close to it, or spread out?",
+        "close"
+       ],
+       [
+        "Close: strong. Spread out: weak.",
+        "strong negative"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Is the correlation strong or weak? What type is it?",
+      "steps": [
+       "falling line",
+       "close",
+       "strong negative"
+      ],
+      "graph": {
+       "scatter": {
+        "pts": [
+         [
+          1,
+          9.5
+         ],
+         [
+          2,
+          8.5
+         ],
+         [
+          3,
+          7.8
+         ],
+         [
+          4,
+          6.5
+         ],
+         [
+          5,
+          5.8
+         ],
+         [
+          6,
+          4.6
+         ],
+         [
+          7,
+          3.9
+         ],
+         [
+          8,
+          2.8
+         ]
+        ],
+        "xt": "Distance from town (km)",
+        "yt": "House price (£100 000s)",
+        "xmin": 0,
+        "xmax": 10,
+        "ymin": 0,
+        "ymax": 10,
+        "xstep": 1,
+        "ystep": 1
+       }
+      }
+     },
+     "wedo": {
+      "q": "Is the correlation strong or weak? What type is it?",
+      "steps": [
+       "rising line",
+       "spread out",
+       "weak positive"
+      ],
+      "graph": {
+       "scatter": {
+        "pts": [
+         [
+          1,
+          3
+         ],
+         [
+          2,
+          6
+         ],
+         [
+          3,
+          2
+         ],
+         [
+          4,
+          7
+         ],
+         [
+          5,
+          4
+         ],
+         [
+          6,
+          8
+         ],
+         [
+          7,
+          5
+         ],
+         [
+          8,
+          9
+         ],
+         [
+          9,
+          6
+         ]
+        ],
+        "xt": "Sleep (hours)",
+        "yt": "Reaction score",
+        "xmin": 0,
+        "xmax": 10,
+        "ymin": 0,
+        "ymax": 10,
+        "xstep": 1,
+        "ystep": 1
+       }
+      }
+     }
+    },
+    {
+     "change": "a different graph.",
+     "method": {
+      "title": "Spot the outlier",
+      "steps": [
+       [
+        "Find the general pattern.",
+        "rising"
+       ],
+       [
+        "Find the cross far from the pattern.",
+        "8 hours, score 30"
+       ],
+       [
+        "Give its coordinates.",
+        "(8, 30)"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Which cross is an outlier? Give its coordinates.",
+      "steps": [
+       "rising",
+       "8 hours",
+       "(8, 30)"
+      ],
+      "graph": {
+       "scatter": {
+        "pts": [
+         [
+          1,
+          30
+         ],
+         [
+          2,
+          40
+         ],
+         [
+          3,
+          45
+         ],
+         [
+          4,
+          55
+         ],
+         [
+          5,
+          60
+         ],
+         [
+          6,
+          70
+         ],
+         [
+          7,
+          75
+         ],
+         [
+          8,
+          30
+         ],
+         [
+          9,
+          90
+         ]
+        ],
+        "xt": "Hours revising",
+        "yt": "Test score",
+        "xmin": 0,
+        "xmax": 10,
+        "ymin": 0,
+        "ymax": 100,
+        "xstep": 1,
+        "ystep": 10,
+        "minor": {
+         "y": 2
+        }
+       }
+      }
+     },
+     "wedo": {
+      "q": "Which cross is an outlier? Give its coordinates.",
+      "steps": [
+       "rising",
+       "22 °C",
+       "(22, 15)"
+      ],
+      "graph": {
+       "scatter": {
+        "pts": [
+         [
+          10,
+          15
+         ],
+         [
+          12,
+          20
+         ],
+         [
+          14,
+          30
+         ],
+         [
+          16,
+          30
+         ],
+         [
+          18,
+          40
+         ],
+         [
+          20,
+          45
+         ],
+         [
+          22,
+          15
+         ],
+         [
+          24,
+          60
+         ],
+         [
+          26,
+          70
+         ],
+         [
+          28,
+          75
+         ]
+        ],
+        "xt": "Temperature (°C)",
+        "yt": "Ice creams sold",
+        "xmin": 8,
+        "xmax": 30,
+        "ymin": 0,
+        "ymax": 80,
+        "xstep": 2,
+        "ystep": 10,
+        "minor": {
+         "y": 2
+        }
+       }
+      }
+     }
+    },
+    {
+     "change": "a different graph to describe.",
+     "method": {
+      "title": "Describe it fully",
+      "steps": [
+       [
+        "Strength and type.",
+        "strong positive"
+       ],
+       [
+        "'As … goes up, … tends to …'.",
+        "as age goes up"
+       ],
+       [
+        "Finish in context.",
+        "height tends to go up"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Describe the correlation fully.",
+      "steps": [
+       "strong positive",
+       "as age goes up",
+       "height tends to go up"
+      ],
+      "graph": {
+       "scatter": {
+        "pts": [
+         [
+          2,
+          1.5
+         ],
+         [
+          3,
+          2
+         ],
+         [
+          4,
+          3
+         ],
+         [
+          5,
+          3.5
+         ],
+         [
+          6,
+          4.5
+         ],
+         [
+          7,
+          5
+         ],
+         [
+          8,
+          6
+         ],
+         [
+          9,
+          7
+         ]
+        ],
+        "xt": "Age (years)",
+        "yt": "Height (m)",
+        "xmin": 0,
+        "xmax": 10,
+        "ymin": 0,
+        "ymax": 8,
+        "xstep": 1,
+        "ystep": 1
+       }
+      }
+     },
+     "wedo": {
+      "q": "Describe the correlation fully.",
+      "steps": [
+       "weak negative",
+       "as exercise goes up",
+       "resting heart rate tends to go down"
+      ],
+      "graph": {
+       "scatter": {
+        "pts": [
+         [
+          30,
+          78
+         ],
+         [
+          60,
+          80
+         ],
+         [
+          90,
+          70
+         ],
+         [
+          120,
+          74
+         ],
+         [
+          150,
+          64
+         ],
+         [
+          180,
+          70
+         ],
+         [
+          210,
+          60
+         ],
+         [
+          240,
+          66
+         ],
+         [
+          270,
+          58
+         ]
+        ],
+        "xt": "Exercise (minutes a week)",
+        "yt": "Resting heart rate",
+        "xmin": 0,
+        "xmax": 300,
+        "ymin": 50,
+        "ymax": 90,
+        "xstep": 60,
+        "ystep": 10,
+        "minor": {
+         "y": 2
+        }
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "When the crosses lie close to a straight line, the correlation is {strong}. When they are spread out, it is {weak}. A cross that doesn't fit the pattern is an {outlier}. Always describe correlation in {context}.",
+    "extra": [
+     "positive",
+     "mean",
+     "always"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "Which graph shows strong negative correlation?",
+     "graphs": [
+      {
+       "scats": {
+        "panels": [
+         {
+          "pts": [
+           [
+            1.08,
+            8.6
+           ],
+           [
+            1.93,
+            8.65
+           ],
+           [
+            3.23,
+            7.54
+           ],
+           [
+            3.86,
+            6.67
+           ],
+           [
+            4.96,
+            4.38
+           ],
+           [
+            5.52,
+            4.86
+           ],
+           [
+            6.31,
+            5.95
+           ],
+           [
+            7.07,
+            4.36
+           ],
+           [
+            8.09,
+            4.85
+           ],
+           [
+            9.17,
+            1.53
+           ]
+          ],
+          "lab": " "
+         }
+        ],
+        "cols": 1
+       }
+      },
+      {
+       "scats": {
+        "panels": [
+         {
+          "pts": [
+           [
+            1.52,
+            1.89
+           ],
+           [
+            2.36,
+            2.72
+           ],
+           [
+            3.25,
+            3.34
+           ],
+           [
+            3.89,
+            3.75
+           ],
+           [
+            4.41,
+            4.3
+           ],
+           [
+            5.7,
+            5.95
+           ],
+           [
+            6.63,
+            6.79
+           ],
+           [
+            7.48,
+            7.24
+           ],
+           [
+            8.13,
+            7.58
+           ],
+           [
+            9.09,
+            8.91
+           ]
+          ],
+          "lab": " "
+         }
+        ],
+        "cols": 1
+       }
+      },
+      {
+       "scats": {
+        "panels": [
+         {
+          "pts": [
+           [
+            1.3,
+            8.61
+           ],
+           [
+            2.35,
+            7.64
+           ],
+           [
+            3.17,
+            6.65
+           ],
+           [
+            3.96,
+            5.93
+           ],
+           [
+            4.59,
+            5.25
+           ],
+           [
+            5.53,
+            4.66
+           ],
+           [
+            6.68,
+            3.24
+           ],
+           [
+            7.36,
+            2.85
+           ],
+           [
+            8.28,
+            2.32
+           ],
+           [
+            8.81,
+            1.68
+           ]
+          ],
+          "lab": " "
+         }
+        ],
+        "cols": 1
+       }
+      },
+      {
+       "scats": {
+        "panels": [
+         {
+          "pts": [
+           [
+            1.48,
+            2.1
+           ],
+           [
+            2.12,
+            4.86
+           ],
+           [
+            3.23,
+            4.04
+           ],
+           [
+            3.78,
+            5.62
+           ],
+           [
+            4.6,
+            8.3
+           ],
+           [
+            5.76,
+            6.79
+           ],
+           [
+            6.12,
+            8.92
+           ],
+           [
+            7.28,
+            5.78
+           ],
+           [
+            8.14,
+            5.13
+           ],
+           [
+            9.23,
+            3.19
+           ]
+          ],
+          "lab": " "
+         }
+        ],
+        "cols": 1
+       }
+      }
+     ],
+     "opts": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "ans": "C",
+     "why": [
+      "Negative, but weak",
+      "Strong, but positive",
+      "✓ falls, close to a line",
+      "No correlation"
+     ],
+     "notes": "A: right type, wrong strength."
+    },
+    {
+     "q": "Which is the best description of a weak positive correlation between hours of sleep and test score?",
+     "opts": [
+      "Students who sleep more tend to score a little higher, but not always",
+      "Students who sleep more always score higher",
+      "Students who sleep more score lower",
+      "Sleep and test score are not related"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ tends to, and weak: not always",
+      "'Always' would be a perfect line",
+      "That's negative",
+      "That's no correlation"
+     ],
+     "notes": "B: weak correlation has lots of exceptions."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Sam",
+     "task": "Describe the correlation fully.",
+     "lines": [
+      "the crosses fall from left to right",
+      "they are close to a straight line",
+      "so it is strong positive correlation, because it's strong"
+     ],
+     "wrong": 2,
+     "why": "Sam mixed up strength and type. Falling from left to right is negative. Strong says how close the crosses are to a line, not which way they go.",
+     "fix": [
+      "the crosses fall from left to right",
+      "they are close to a straight line",
+      "so it is strong negative correlation"
+     ],
+     "graph": {
+      "scatter": {
+       "pts": [
+        [
+         1,
+         9.5
+        ],
+        [
+         2,
+         8.5
+        ],
+        [
+         3,
+         7.8
+        ],
+        [
+         4,
+         6.5
+        ],
+        [
+         5,
+         5.8
+        ],
+        [
+         6,
+         4.6
+        ],
+        [
+         7,
+         3.9
+        ],
+        [
+         8,
+         2.8
+        ]
+       ],
+       "xt": "Distance from town (km)",
+       "yt": "House price (£100 000s)",
+       "xmin": 0,
+       "xmax": 10,
+       "ymin": 0,
+       "ymax": 10,
+       "xstep": 1,
+       "ystep": 1
+      }
+     },
+     "notes": "Ask: can a correlation be strong and negative? (Yes.)"
+    }
+   ],
+   "activity": {
+    "title": "Strong or weak: describe it",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Use graphs A to F. How many of them show strong correlation?",
+       "a": "3"
+      },
+      {
+       "q": "Use graph B. Are the crosses close to a straight line, or spread out?",
+       "a": "Spread out"
+      },
+      {
+       "q": "So is the correlation in graph B strong or weak?",
+       "a": "Weak"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "A scatter graph has crosses at (1, 3), (2, 5), (3, 6), (4, 8), (5, 2), (6, 11), (7, 13). Which cross is the outlier? Give its x value.",
+       "a": "5"
+      },
+      {
+       "q": "Use graph D. Which describes it fully? A: strong positive. B: weak positive. C: weak negative.",
+       "a": "B"
+      },
+      {
+       "q": "Use graphs A to F. Which graph shows weak negative correlation?",
+       "a": "B"
+      }
+     ],
+     "red": [
+      {
+       "q": "Mo says: 'The correlation between revision and score is strong, so every student who revised more scored more.' Is Mo right?",
+       "a": "No: strong means close to a line, not that every pair fits"
+      },
+      {
+       "q": "Which shows the closer link between two variables: a weak positive correlation or a strong negative correlation?",
+       "a": "Strong negative"
+      },
+      {
+       "q": "Crosses lie close to the line y = 2x: (1, 2), (2, 4.2), (3, 5.8), (4, 8.1), (5, 10). If the pattern carries on, roughly what y would you expect at x = 7?",
+       "a": "About 14"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "scats": {
+      "panels": [
+       {
+        "pts": [
+         [
+          1.03,
+          1.62
+         ],
+         [
+          1.92,
+          2.53
+         ],
+         [
+          2.95,
+          2.97
+         ],
+         [
+          3.86,
+          3.94
+         ],
+         [
+          4.51,
+          4.75
+         ],
+         [
+          5.76,
+          5.61
+         ],
+         [
+          6.39,
+          6.33
+         ],
+         [
+          7.04,
+          7.06
+         ],
+         [
+          8.08,
+          7.83
+         ],
+         [
+          8.78,
+          8.39
+         ]
+        ],
+        "lab": "A"
+       },
+       {
+        "pts": [
+         [
+          1.51,
+          7.54
+         ],
+         [
+          1.9,
+          7.09
+         ],
+         [
+          3.18,
+          6.76
+         ],
+         [
+          3.87,
+          8.28
+         ],
+         [
+          4.8,
+          5.32
+         ],
+         [
+          5.42,
+          4.98
+         ],
+         [
+          6.65,
+          5.28
+         ],
+         [
+          7.37,
+          3.65
+         ],
+         [
+          8.0,
+          4.25
+         ],
+         [
+          8.75,
+          2.09
+         ]
+        ],
+        "lab": "B"
+       },
+       {
+        "pts": [
+         [
+          1.49,
+          8.4
+         ],
+         [
+          2.15,
+          7.53
+         ],
+         [
+          2.76,
+          6.99
+         ],
+         [
+          3.52,
+          6.34
+         ],
+         [
+          4.68,
+          5.28
+         ],
+         [
+          5.7,
+          4.59
+         ],
+         [
+          6.67,
+          3.59
+         ],
+         [
+          7.29,
+          2.89
+         ],
+         [
+          8.09,
+          2.4
+         ],
+         [
+          9.06,
+          1.18
+         ]
+        ],
+        "lab": "C"
+       },
+       {
+        "pts": [
+         [
+          1.36,
+          2.91
+         ],
+         [
+          1.91,
+          2.36
+         ],
+         [
+          2.74,
+          4.52
+         ],
+         [
+          3.77,
+          4.97
+         ],
+         [
+          4.68,
+          6.15
+         ],
+         [
+          5.41,
+          6.09
+         ],
+         [
+          6.6,
+          5.06
+         ],
+         [
+          7.28,
+          8.57
+         ],
+         [
+          8.0,
+          6.89
+         ],
+         [
+          9.07,
+          9.7
+         ]
+        ],
+        "lab": "D"
+       },
+       {
+        "pts": [
+         [
+          1.16,
+          8.41
+         ],
+         [
+          2.3,
+          2.71
+         ],
+         [
+          3.17,
+          6.09
+         ],
+         [
+          3.53,
+          8.62
+         ],
+         [
+          4.52,
+          3.45
+         ],
+         [
+          5.48,
+          5.71
+         ],
+         [
+          6.16,
+          6.49
+         ],
+         [
+          7.45,
+          5.1
+         ],
+         [
+          8.29,
+          6.0
+         ],
+         [
+          9.17,
+          2.45
+         ]
+        ],
+        "lab": "E"
+       },
+       {
+        "pts": [
+         [
+          1.38,
+          1.68
+         ],
+         [
+          1.82,
+          2.27
+         ],
+         [
+          3.06,
+          3.55
+         ],
+         [
+          4.1,
+          4.47
+         ],
+         [
+          4.95,
+          4.96
+         ],
+         [
+          5.31,
+          5.67
+         ],
+         [
+          6.31,
+          6.38
+         ],
+         [
+          7.13,
+          6.76
+         ],
+         [
+          7.81,
+          7.79
+         ],
+         [
+          9.18,
+          8.85
+         ]
+        ],
+        "lab": "F"
+       }
+      ],
+      "cols": 3
+     }
+    }
+   },
+   "problem": {
+    "title": "The ice cream shop",
+    "context": "An ice cream shop recorded the temperature and the number of ice creams sold on eleven days. On one day the shop closed at lunchtime.",
+    "question": "(a) Describe the correlation fully. (b) Which day was the shop probably closed early? Give the temperature. (c) Should the shop use that day to plan how many ice creams to make?",
+    "think": [
+     "Which way do most crosses go? How close to a line are they?",
+     "Which cross doesn't fit the pattern?",
+     "Does the outlier show a normal day?"
+    ],
+    "graph": {
+     "scatter": {
+      "pts": [
+       [
+        11,
+        22
+       ],
+       [
+        13,
+        28
+       ],
+       [
+        14,
+        30
+       ],
+       [
+        16,
+        38
+       ],
+       [
+        18,
+        44
+       ],
+       [
+        19,
+        46
+       ],
+       [
+        21,
+        54
+       ],
+       [
+        23,
+        58
+       ],
+       [
+        24,
+        14
+       ],
+       [
+        26,
+        68
+       ],
+       [
+        28,
+        74
+       ]
+      ],
+      "xt": "Temperature (°C)",
+      "yt": "Ice creams sold",
+      "xmin": 8,
+      "xmax": 30,
+      "ymin": 0,
+      "ymax": 80,
+      "xstep": 2,
+      "ystep": 10,
+      "minor": {
+       "y": 2
+      }
+     }
+    },
+    "answer": [
+     "(a) Strong positive: as the temperature goes up, sales tend to go up.",
+     "(b) 24 °C: only 14 sold, far below the pattern.",
+     "(c) No: it's an outlier caused by closing early, not by the weather."
+    ],
+    "notes": "Outliers often have a reason. Ask students to suggest one before revealing."
+   },
+   "hinge": {
+    "q": "Which graph shows weak positive correlation?",
+    "graphs": [
+     {
+      "scats": {
+       "panels": [
+        {
+         "pts": [
+          [
+           1.23,
+           1.76
+          ],
+          [
+           1.98,
+           2.4
+          ],
+          [
+           2.89,
+           3.08
+          ],
+          [
+           4.05,
+           4.29
+          ],
+          [
+           4.63,
+           4.66
+          ],
+          [
+           5.4,
+           5.72
+          ],
+          [
+           6.46,
+           6.44
+          ],
+          [
+           7.38,
+           7.01
+          ],
+          [
+           7.84,
+           7.42
+          ],
+          [
+           9.18,
+           8.87
+          ]
+         ],
+         "lab": " "
+        }
+       ],
+       "cols": 1
+      }
+     },
+     {
+      "scats": {
+       "panels": [
+        {
+         "pts": [
+          [
+           1.49,
+           8.02
+          ],
+          [
+           2.07,
+           8.28
+          ],
+          [
+           2.75,
+           8.41
+          ],
+          [
+           3.58,
+           6.93
+          ],
+          [
+           4.58,
+           4.37
+          ],
+          [
+           5.28,
+           5.32
+          ],
+          [
+           6.65,
+           2.81
+          ],
+          [
+           7.52,
+           1.84
+          ],
+          [
+           8.22,
+           1.54
+          ],
+          [
+           9.02,
+           0.3
+          ]
+         ],
+         "lab": " "
+        }
+       ],
+       "cols": 1
+      }
+     },
+     {
+      "scats": {
+       "panels": [
+        {
+         "pts": [
+          [
+           1.2,
+           2.07
+          ],
+          [
+           1.84,
+           1.28
+          ],
+          [
+           2.69,
+           4.23
+          ],
+          [
+           3.64,
+           5.01
+          ],
+          [
+           4.53,
+           6.88
+          ],
+          [
+           5.76,
+           5.9
+          ],
+          [
+           6.35,
+           5.96
+          ],
+          [
+           7.49,
+           5.69
+          ],
+          [
+           8.39,
+           8.44
+          ],
+          [
+           9.04,
+           9.27
+          ]
+         ],
+         "lab": " "
+        }
+       ],
+       "cols": 1
+      }
+     },
+     {
+      "scats": {
+       "panels": [
+        {
+         "pts": [
+          [
+           1.22,
+           6.04
+          ],
+          [
+           2.03,
+           8.36
+          ],
+          [
+           2.66,
+           8.9
+          ],
+          [
+           3.93,
+           7.43
+          ],
+          [
+           4.85,
+           2.61
+          ],
+          [
+           5.72,
+           6.22
+          ],
+          [
+           6.18,
+           7.89
+          ],
+          [
+           7.21,
+           6.77
+          ],
+          [
+           7.86,
+           6.44
+          ],
+          [
+           8.67,
+           1.51
+          ]
+         ],
+         "lab": " "
+        }
+       ],
+       "cols": 1
+      }
+     }
+    ],
+    "opts": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "ans": "C",
+    "fs": "26",
+    "why": [
+     "Positive, but strong",
+     "Weak, but negative",
+     "✓ rises, spread out",
+     "No correlation"
+    ],
+    "notes": "D: weak isn't the same as none: there's still a trend."
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO1",
+    "Graph 1: which graphs show positive correlation?",
+    "B, E and F"
+   ],
+   [
+    "LO1",
+    "Graph 1: which graph shows no correlation?",
+    "C"
+   ],
+   [
+    "LO1",
+    "Graph 1: is the correlation in D positive or negative?",
+    "Negative"
+   ],
+   [
+    "LO1",
+    "Graph 2: what type of correlation does it show?",
+    "Negative"
+   ],
+   [
+    "LO1",
+    "What type of correlation would you expect between people's height and their arm span?",
+    "Positive"
+   ]
+  ],
+  "silver": [
+   [
+    "LO2",
+    "Graph 1: which graphs show strong correlation?",
+    "B, D and F"
+   ],
+   [
+    "LO2",
+    "Graph 1: describe the correlation in A fully.",
+    "Weak negative"
+   ],
+   [
+    "LO2",
+    "Graph 2: give the coordinates of the outlier.",
+    "(2, 5)"
+   ],
+   [
+    "LO2",
+    "Graph 2: describe the correlation in a sentence.",
+    "Strong negative: as phone use goes up, sleep tends to go down"
+   ],
+   [
+    "LO1",
+    "Predict the correlation between the outside temperature and the number of coats sold. Explain.",
+    "Negative: when it's warmer, fewer people buy coats"
+   ]
+  ],
+  "gold": [
+   [
+    "LO2",
+    "Explain how a correlation can be strong and negative at the same time.",
+    "Strong = close to a line; negative = it falls. They describe different things."
+   ],
+   [
+    "LO2",
+    "Graph 2: suggest a reason for the outlier.",
+    "e.g. that student was ill, or the data was recorded wrongly"
+   ],
+   [
+    "LO1",
+    "Give an example of two variables with no correlation.",
+    "e.g. shoe size and favourite number"
+   ],
+   [
+    "LO2",
+    "Graph 1: put B, E and F in order from strongest to weakest.",
+    "F and B (strong) then E (weak)"
+   ],
+   [
+    "LO2",
+    "Graph 2: a student uses their phone for 7 hours a day. Estimate how long they sleep, and say why it's only an estimate.",
+    "About 6.5 hours: it follows the trend, but the correlation isn't perfect"
+   ]
+  ]
+ },
+ "exitA": [
+  {
+   "q": "Use the graph. What type of correlation does it show?",
+   "a": "Negative"
+  },
+  {
+   "q": "Is the correlation on the graph strong or weak?",
+   "a": "Strong"
+  }
+ ],
+ "exitAGraph": {
+  "scatter": {
+   "pts": [
+    [
+     1,
+     18
+    ],
+    [
+     2,
+     16.5
+    ],
+    [
+     3,
+     14.5
+    ],
+    [
+     4,
+     13
+    ],
+    [
+     5,
+     11
+    ],
+    [
+     6,
+     9.5
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     8,
+     6
+    ]
+   ],
+   "xt": "Age (years)",
+   "yt": "Price (£1000s)",
+   "xmin": 0,
+   "xmax": 10,
+   "ymin": 0,
+   "ymax": 20,
+   "xstep": 1,
+   "ystep": 2
+  }
+ },
+ "exitB": [
+  {
+   "q": "Use the graph. What type of correlation does it show?",
+   "a": "Positive"
+  },
+  {
+   "q": "Is the correlation on the graph strong or weak?",
+   "a": "Weak"
+  }
+ ],
+ "exitBGraph": {
+  "scatter": {
+   "pts": [
+    [
+     4,
+     40
+    ],
+    [
+     5,
+     60
+    ],
+    [
+     5,
+     35
+    ],
+    [
+     6,
+     55
+    ],
+    [
+     6,
+     70
+    ],
+    [
+     7,
+     50
+    ],
+    [
+     7,
+     75
+    ],
+    [
+     8,
+     65
+    ],
+    [
+     9,
+     80
+    ],
+    [
+     9,
+     55
+    ]
+   ],
+   "xt": "Sleep (hours)",
+   "yt": "Test score",
+   "xmin": 0,
+   "xmax": 10,
+   "ymin": 0,
+   "ymax": 100,
+   "xstep": 1,
+   "ystep": 10
+  }
+ },
+ "plenary": {
+  "q": "How do you describe a scatter graph's correlation fully?",
+  "follow": "Next lesson: drawing a line of best fit through the crosses.",
+  "graph": {
+   "scats": {
+    "panels": [
+     {
+      "pts": [
+       [
+        0.94,
+        1.34
+       ],
+       [
+        1.87,
+        2.16
+       ],
+       [
+        2.74,
+        3.08
+       ],
+       [
+        3.83,
+        4.16
+       ],
+       [
+        4.43,
+        4.54
+       ],
+       [
+        5.35,
+        5.46
+       ],
+       [
+        6.22,
+        6.15
+       ],
+       [
+        7.52,
+        7.34
+       ],
+       [
+        8.31,
+        8.16
+       ],
+       [
+        9.19,
+        8.93
+       ]
+      ],
+      "lab": "A",
+      "cap": "strong"
+     },
+     {
+      "pts": [
+       [
+        0.98,
+        1.31
+       ],
+       [
+        2.09,
+        2.12
+       ],
+       [
+        3.16,
+        5.21
+       ],
+       [
+        3.73,
+        2.67
+       ],
+       [
+        4.37,
+        6.43
+       ],
+       [
+        5.8,
+        3.54
+       ],
+       [
+        6.68,
+        4.1
+       ],
+       [
+        6.98,
+        4.91
+       ],
+       [
+        8.0,
+        8.65
+       ],
+       [
+        9.11,
+        9.66
+       ]
+      ],
+      "lab": "B",
+      "cap": "weak"
+     }
+    ],
+    "cols": 2
+   }
+  },
+  "notes": "Strength (strong or weak), type (positive, negative or none) and what it means in context."
+ }
+}

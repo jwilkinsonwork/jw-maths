@@ -463,6 +463,14 @@ o("U10-L2", "m", "0-yellow-0", "one", 1); o("U10-L2", "m", "0-yellow-1", "one", 
 o("U10-L2", "m", "1-yellow-0", "drop", why=REPL); o("U10-L2", "m", "1-yellow-1", "drop", why=CHO); o("U10-L2", "m", "1-yellow-2", "drop", why="the same skill as the stepped scale question")
 o("U10-L2", "h", "0-red-0", "one", 2, why="read the crosses, then find their mean"); o("U10-L2", "h", "0-red-1", "drop", why=CHO); o("U10-L2", "h", "0-red-2", "one", 2, why="two conditions on a graph")
 o("U10-L2", "h", "1-red-0", "drop", why=REPL); o("U10-L2", "h", "1-red-1", "drop", why=CHO); o("U10-L2", "h", "1-red-2", "drop", why=CHO)
+# U10-L3 Correlation (most of its questions are choices of type or strength, which can be guessed)
+o("U10-L3", "*", "x-", "drop", why=DUP)
+o("U10-L3", "e", "0-green-0", "one", 1); o("U10-L3", "e", "0-green-1", "drop", why=CHO); o("U10-L3", "e", "0-green-2", "drop", why=CHO)
+o("U10-L3", "e", "1-green-0", "one", 1); o("U10-L3", "e", "1-green-1", "drop", why=CHO); o("U10-L3", "e", "1-green-2", "drop", why=CHO)
+o("U10-L3", "m", "0-yellow-0", "drop", why=CHO); o("U10-L3", "m", "0-yellow-1", "drop", why="the same skill as 0-green-0: count graphs of one type"); o("U10-L3", "m", "0-yellow-2", "drop", why=CHO)
+o("U10-L3", "m", "1-yellow-0", "one", 1); o("U10-L3", "m", "1-yellow-1", "drop", why=CHO); o("U10-L3", "m", "1-yellow-2", "drop", why=CHO)
+o("U10-L3", "h", "0-red-0", "drop", why=CHO); o("U10-L3", "h", "0-red-1", "drop", why=CHO); o("U10-L3", "h", "0-red-2", "drop", why=CHO)
+o("U10-L3", "h", "1-red-0", "drop", why=CHO); o("U10-L3", "h", "1-red-1", "drop", why=CHO); o("U10-L3", "h", "1-red-2", "one", 2, why="carry the trend on beyond the data")
 
 def ruling(lid, lv, s):
     for r in OVR + R:

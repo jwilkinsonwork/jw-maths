@@ -318,6 +318,7 @@ const TBL = (heads, rows, o = {}) => ({ tbl: { heads, rows, ...o } });
 (() => { const st = document.createElement("style"); st.textContent = `
 .col > .svgwrap:has(svg[aria-label="Table"]), .col > .svgwrap:has(svg[aria-label="Tally chart"]), .col > .svgwrap:has(svg[aria-label="Number cards"]) { width: min(100%, 560px) !important; }
 .col > .svgwrap:has(svg[aria-label="Bar chart"]), .col > .svgwrap:has(svg[aria-label="Pie chart"]) { width: min(100%, 520px, 60vh) !important; }
+.col > .svgwrap:has(svg[aria-label="Scatter graphs"]) { width: min(100%, 640px, 85vh) !important; }
 .col > .svgwrap:has(svg[aria-label="Scatter graph"]) { width: min(100%, 600px, 78vh) !important; }
 .pp .svgwrap svg[aria-label="Scatter graph"] { width: min(100%, 100vh); height: auto; display: block; margin: 0 auto; }
 .slide:has(.sbw-btn) svg[aria-label="Scatter graph"] { max-height: 43vh; }
@@ -395,6 +396,37 @@ Object.assign(EXTRA_GRAPHS, {
     void clipL; return g + "</svg>";
   },
 });
+
+// Small scatter graphs side by side, each labelled A, B, C …: { panels: [{ pts, lab, ring }], cols, xt, yt } (0–10 on both axes, no numbers)
+Object.assign(EXTRA_GRAPHS, {
+  scats(o, px = 300) {
+    const n = o.panels.length, cols = o.cols || Math.min(3, n), rows = Math.ceil(n / cols), P = px * 0.62, fs = Math.max(13, P / 9), gap = fs * 0.9;
+    const W = cols * P + (cols - 1) * gap, H = rows * (P + fs * 1.6) + (rows - 1) * gap * 0.6;
+    let g = `<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" role="img" aria-label="Scatter graphs" style="font-family:Nunito,sans-serif">`;
+    o.panels.forEach((pn, i) => {
+      const c = i % cols, r = Math.floor(i / cols), x0 = c * (P + gap), y0 = r * (P + fs * 1.6 + gap * 0.6), m = fs * 0.5, iw = P - m * 2, top = y0 + fs * 1.5;
+      const X = (v) => x0 + m + (v / 10) * iw, Y = (v) => top + iw - (v / 10) * iw;
+      g += `<rect x="${x0}" y="${y0}" width="${P}" height="${P + fs * 1.6}" rx="${fs * 0.4}" fill="#fff" stroke="#D5DCE8"/>`;
+      g += _T9(x0 + m, y0 + fs * 1.15, pn.lab || "ABCDEFGH"[i], fs * 1.05, "start", "#23264A", 900);
+      if (pn.cap) g += _T9(x0 + P - m, y0 + fs * 1.15, pn.cap, fs * 0.75, "end", "#4A4F75", 700);
+      g += `<path d="M${X(0)} ${Y(10)} V${Y(0)} H${X(10)}" fill="none" stroke="#23264A" stroke-width="${fs / 7}"/>`;
+      pn.pts.forEach(([x, y], k) => { const cx = X(x), cy = Y(y), d = fs * 0.28; g += `<path d="M${cx - d} ${cy - d} L${cx + d} ${cy + d} M${cx - d} ${cy + d} L${cx + d} ${cy - d}" stroke="#23264A" stroke-width="${fs / 9}" stroke-linecap="round"/>`;
+        if ((pn.ring || []).includes(k)) g += `<circle cx="${cx}" cy="${cy}" r="${fs * 0.6}" fill="none" stroke="#F2B33D" stroke-width="${fs / 8}"/>`; });
+    });
+    return g + "</svg>";
+  },
+});
+const SCATS = (panels, o = {}) => ({ scats: { panels, ...o } });
+// Made-up bivariate data with a chosen correlation: dir 1 (positive), -1 (negative) or 0 (none); spread 0.3 (strong) to 2 (weak). R() gives 0–1.
+function U10CORR(dir, spread, n, R, o = {}) {
+  const lo = o.lo ?? 0.8, hi = o.hi ?? 9.4, pts = [];
+  for (let i = 0; i < n; i++) {
+    const x = lo + ((hi - lo) * (i + 0.15 + R() * 0.7)) / n;
+    let y = dir ? (dir > 0 ? 0.6 + 0.9 * x : 9.6 - 0.9 * x) + (R() + R() + R() - 1.5) * spread * 1.3 : 1 + R() * 8;
+    pts.push([+x.toFixed(2), +Math.max(0.3, Math.min(9.7, y)).toFixed(2)]);
+  }
+  return pts;
+}
 const SC = (pts, o = {}) => ({ scatter: { pts, ...o } });
 const U10 = U9;
 // Activity questions that share a diagram: in the student view, put the diagram under each listed question (keys "ci-tier-i"), not only the first.

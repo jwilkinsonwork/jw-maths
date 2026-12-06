@@ -9,7 +9,7 @@ UNIT = sys.argv[1]; LESSONS = sys.argv[2:]
 JS = r"""() => {
   const plain = (t) => (typeof texPlain === "function" ? texPlain(t) : String(t || "")).replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
   const LV = { green: "easy", yellow: "medium", red: "hard" }, out = { easy: [], medium: [], hard: [] }, seen = new Set();
-  const svgOf = (g) => { const s = g && (g.graph || g.spec); if (!s || !(s.shape || s.rl || s.ptab || s.rtab || s.dnl || s.bc || s.scatter || s.bmod || s.pie || s.pies || s.tally || s.cards || s.tbl)) return ""; try { const css = getComputedStyle(document.documentElement); return graph(s, 320).replace(/var\(--([a-z0-9]+)\)/g, (m, n) => css.getPropertyValue("--" + n).trim() || m); } catch (e) { return ""; } };
+  const svgOf = (g) => { const s = g && (g.graph || g.spec); if (!s || !(s.shape || s.rl || s.ptab || s.rtab || s.dnl || s.bc || s.scatter || s.scats || s.bmod || s.pie || s.pies || s.tally || s.cards || s.tbl)) return ""; try { const css = getComputedStyle(document.documentElement); return graph(s, 320).replace(/var\(--([a-z0-9]+)\)/g, (m, n) => css.getPropertyValue("--" + n).trim() || m); } catch (e) { return ""; } };
   const partsOf = (ps) => { if (!Array.isArray(ps) || !ps.length) return null; const o = [];
     for (const p of ps) { if (!p || !["num", "yn", "choice", "ratio"].includes(p.t)) return null; const x = { t: p.t, v: p.v, l: plain(p.label || "") };
       if (p.t === "ratio") { if (!Array.isArray(p.v) || !p.v.every((y) => y > 0)) return null; if (p.form) x.form = p.form; }
@@ -19,8 +19,8 @@ JS = r"""() => {
   L.cycles.forEach((cy, ci) => ["green", "yellow", "red"].forEach((t) => (cy.activity.tiers[t] || []).forEach((_, i) => {
     const slot = `${ci}-${t}-${i}`, hint = (window.__HINT || {})[slot] || ""; let n = 0;
     for (let seed = 1; seed < 400 && n < 24; seed++) { let g; try { g = SIM.make(slot, seed * 7919); } catch (e) { continue; } if (!g) continue;
-      const q = plain(g.q), parts = partsOf(g.parts); if (!q || !parts || seen.has(q)) continue; seen.add(q); n++;
-      const o = { s: slot, lo: ci + 1, q, p: parts, a: plain(g.a || "") }; if (hint) o.h = plain(hint); const svg = svgOf(g); if (svg) o.svg = svg; out[LV[t]].push(o); } })));
+      const q = plain(g.q), parts = partsOf(g.parts), svg = svgOf(g), key = q + (svg ? "|" + svg : ""); if (!q || !parts || seen.has(key)) continue; seen.add(key); n++; // the same words with a different graph is a different question
+      const o = { s: slot, lo: ci + 1, q, p: parts, a: plain(g.a || "") }; if (hint) o.h = plain(hint); if (svg) o.svg = svg; out[LV[t]].push(o); } })));
   // the extension drill
   if (typeof EXT !== "undefined" && EXT && EXT.make) ["easy", "medium", "hard"].forEach((lv) => { let n = 0;
     for (let k = 0; k < 3000 && n < 40; k++) { let g; try { g = EXT.make(lv); } catch (e) { continue; } if (!g || !((typeof g.ans === "number" && isFinite(g.ans)) || (Array.isArray(g.ans) && g.t === "ratio"))) continue;

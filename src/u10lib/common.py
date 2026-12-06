@@ -96,3 +96,16 @@ def sc(pts, xt="", yt="", xmin=0, xmax=10, ymin=0, ymax=10, xstep=None, ystep=No
     for k, v in (("xstep", xstep), ("ystep", ystep), ("lobf", lobf), ("guide", guide), ("hl", hl), ("out", out), ("vl", vl), ("hz", hz), ("q", q), ("aspect", aspect), ("trunc", trunc), ("minor", minor)):
         if v is not None: o[k] = v
     return {"scatter": o}
+
+import random as _rnd
+def scats(panels, cols=None):
+    o = {"panels": panels}
+    if cols: o["cols"] = cols
+    return {"scats": o}
+def corr(dir, spread, n=10, seed=1, lo=0.8, hi=9.4):
+    r = _rnd.Random(seed); pts = []
+    for i in range(n):
+        x = lo + (hi - lo) * (i + 0.15 + r.random() * 0.7) / n
+        y = ((0.6 + 0.9 * x) if dir > 0 else (9.6 - 0.9 * x)) + (r.random() + r.random() + r.random() - 1.5) * spread * 1.3 if dir else 1 + r.random() * 8
+        pts.append([round(x, 2), round(max(0.3, min(9.7, y)), 2)])
+    return pts
