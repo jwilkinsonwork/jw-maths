@@ -227,7 +227,7 @@ td.hm{text-align:center;font-weight:700;min-width:64px}td.hm.g{background:#DFF1E
 <div id="app"></div>
 <script>window.BOOKS_URL = "https://script.google.com/macros/s/AKfycbxW8AnIA09oX_ah8CICjAockfJD67rDUxPj0BhLV6TXI-c6hOMXl1qXwzTSty5GjXc/exec"; window.JW_PAGES = "https://jwilkinsonwork.github.io/jw-maths/dist/";
 (() => { // error reports from the home page and the staff area go to the live class script too
-  const seen = {}; let n = 0, built = "2026-12-06 17:13";
+  const seen = {}; let n = 0, built = "2026-12-06 17:19";
   const send = (msg, detail) => { try { if (n >= 15 || seen[msg]) return; seen[msg] = 1; n++; fetch(window.BOOKS_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ t: "err", where: document.querySelector(".stabs") ? "staff area" : "home page", v: built, msg: String(msg).slice(0, 300), detail: String(detail || "").slice(0, 1200), who: (document.querySelector(".who") || {}).textContent || "not signed in", ua: navigator.userAgent }) }).catch(() => {}); } catch (e) { /* never a problem itself */ } };
   window.JWREPORT = send; window.JWBUILT = built;
   addEventListener("error", (e) => { if (e.message) send(e.message, `${(e.filename || "").slice(-40)}:${e.lineno}:${e.colno} ${(e.error && e.error.stack) || ""}`); });
@@ -1491,7 +1491,7 @@ const STAFF = (() => {
 
   async function open(msg, session) {
     if (session && session.key) setKey(session.key, session.user); // signed in on another page of the site today
-    if (!key() || !user()) { if (!msg && !session) { HOME.waitBar("Checking whether you're signed in…", "check"); const m = await SIGNIN.read(); if (m && m.staff && m.staff.key) return open("", m.staff); } return askKey(msg); }
+    if (!key() || !user()) { if (!msg && !session) { HOME.page(`<section class="wait">Checking whether you're signed in…</section>`); const m = await SIGNIN.read(); if (m && m.staff && m.staff.key) return open("", m.staff); } return askKey(msg); }
     HOME.waitBar("Opening the staff area…", "staff");
     ANALYSIS.prefetch(key(), user()); // the department view loads at the same time
     try { const j = await get({ t: "staff", key: key() }); if (!j.ok) { setKey(""); HOME.hsWrite("staff", null); SIGNIN.staffOut(); return askKey("That username and key don't match. Try again."); } S = j; ROLE = j.role; }
