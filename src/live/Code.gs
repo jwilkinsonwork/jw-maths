@@ -7,7 +7,7 @@
  */
 const TEACHER_KEY_HERE = "CHANGE-THIS-WORD";   // your key. Type it here once: the script remembers it, so later versions can be pasted in without retyping it.
 const FOLDER_NAME = "JW Maths hand-ins";
-const SCRIPT_VERSION = "4 Dec 2026 (unit tests 2: steps and groups)";
+const SCRIPT_VERSION = "6 Dec 2026 (lesson library: hidden lessons and your order)";
 // where the lessons themselves come from: built once, then every lesson page fetches the current copy through this script
 const TEACHER_KEY = teacherKey();
 function teacherKey() { // a key typed on line 8 is saved; when line 8 still says CHANGE-THIS-WORD, the saved key is used
@@ -425,16 +425,23 @@ function authPage(p) {
   return HtmlService.createHtmlOutput(html).setTitle("JW Maths sign-in").setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 // the lessons listed on the home page: [{ id, title, unit, url }], set by the teacher from the home page
-function lessonLinks() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty("LESSON_LINKS") || "[]"); } catch (e) { return []; } }
+function lessonLinks() { // saved in pieces (one script property holds about 9 KB): LESSON_LINKS, LESSON_LINKS_1, … ; LESSON_LINKS_N says how many
+  try { const p = PropertiesService.getScriptProperties(), n = +(p.getProperty("LESSON_LINKS_N") || 1); let s = p.getProperty("LESSON_LINKS") || "[]";
+    for (let i = 1; i < n; i++) s += p.getProperty("LESSON_LINKS_" + i) || ""; return JSON.parse(s); } catch (e) { return []; } }
 function saveLinks(d) {
   if (!isOwner(d)) return { ok: false, error: "key" };
-  const rows = (Array.isArray(d.links) ? d.links : []).slice(0, 200).map(function (r) {
-    const url = String(r.url || "").trim().slice(0, 500);
-    return { id: clean(r.id, 12), title: clean(r.title, 80), unit: clean(r.unit, 80), url: /^https:\/\//.test(url) ? url : "", bq: ["auto", "now", "off"].indexOf(r.bq) >= 0 ? r.bq : "auto",
-      year: clean(r.year, 4), classes: String(r.classes || "").split(/[,;]+/).map(cleanCls).filter(String).slice(0, 30).join(", "), at: +r.at || Date.now() };
+  const rows = (Array.isArray(d.links) ? d.links : []).slice(0, 400).map(function (r) {
+    const url = String(r.url || "").trim().slice(0, 500), o = { id: clean(r.id, 12), bq: ["auto", "now", "off"].indexOf(r.bq) >= 0 ? r.bq : "auto", year: clean(r.year, 4), at: +r.at || Date.now() };
+    const title = clean(r.title, 80), unit = clean(r.unit, 80), classes = String(r.classes || "").split(/[,;]+/).map(cleanCls).filter(String).slice(0, 30).join(", ");
+    if (title) o.title = title; if (unit) o.unit = unit; if (/^https:\/\//.test(url)) o.url = url; if (classes) o.classes = classes; if (r.hide) o.hide = 1; // empty fields left out to keep it small
+    return o;
   }).filter(function (r) { return r.id; });
-  PropertiesService.getScriptProperties().setProperty("LESSON_LINKS", JSON.stringify(rows));
-  return { ok: true, links: rows };
+  const json = JSON.stringify(rows), p = PropertiesService.getScriptProperties(), size = 8000, parts = [];
+  for (let i = 0; i < json.length; i += size) parts.push(json.slice(i, i + size)); if (!parts.length) parts.push("[]");
+  const oldN = +(p.getProperty("LESSON_LINKS_N") || 1), set = { LESSON_LINKS: parts[0], LESSON_LINKS_N: String(parts.length) };
+  for (let i = 1; i < parts.length; i++) set["LESSON_LINKS_" + i] = parts[i];
+  p.setProperties(set); for (let i = parts.length; i < oldN; i++) p.deleteProperty("LESSON_LINKS_" + i);
+  return { ok: true, links: rows, hides: true };
 }
 
 function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }

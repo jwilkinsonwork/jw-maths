@@ -154,29 +154,97 @@ const STAFF = (() => {
     };
   }
 
-  // ---- the lessons students see on the home page ----
-  const UNIT5 = "Year 8 · Accuracy and estimation";
-  const DEFAULTS = [["U5-L1", "Rounding using a number line"], ["U5-L2", "What might the rounded number have been?"], ["U5-L3", "Rounding to decimal places"], ["U5-L4", "Estimation"], ["U5-L5", "Significant figures"], ["U5-L6", "Rounding to one significant figure"], ["U5-L7", "Estimating to check calculations"], ["U5-L8", "Applying rounding and estimating knowledge to solve problems"]].map(([id, title]) => ({ id, title, unit: UNIT5, url: "", bq: "auto", year: "8", classes: "" }));
-  function lessonsTab(m, note, yf) {
-    const R = (S.links && S.links.length ? S.links : DEFAULTS).map((x) => Object.assign({ bq: "auto", year: "", classes: "" }, x)), days = S.settings.bqDays;
-    const years = [...new Set(R.map((x) => x.year).filter(Boolean))].sort((a, b) => a - b); yf = yf || "";
-    m.innerHTML = `<div class="shead"><div><h1>Lessons</h1>${S.links && S.links.length ? "" : `<p class="note bad" style="font-weight:700">Not saved yet: students won't see any of these lessons until you click <b>Save</b>.</p>`}<p>Students see the lessons in this list on their home page, and open them there (no link needed). To hold a lesson back until you've taught it, remove its row and add it again later. Each lesson shows to its <b>year group</b> (worked out from the class name: 8T/IB MA1 is Year 8), or only to the classes you list, separated by commas. Students see their class's latest lesson first, any lessons they missed, and can search the rest. The book question opens ${days ? `${days} day${days === 1 ? "" : "s"} after the student's lesson` : "straight after the lesson"} (Settings), or choose below.</p></div></div>
-      ${years.length > 1 ? `<div class="filters"><div class="seg">${[["", "All years"]].concat(years.map((y) => [y, "Year " + y])).map(([k, l]) => `<button type="button" data-yf="${E(k)}" aria-pressed="${k === yf}">${E(l)}</button>`).join("")}</div></div>` : ""}
-      <div class="card tscroll"><table class="links ltab"><thead><tr><th>Year</th><th>Lesson</th><th>Title</th><th>Unit</th><th>Only for classes</th><th>Old page link (optional)</th><th>Book question</th><th></th></tr></thead><tbody></tbody></table>
-      <div class="lrow"><button type="button" class="ghost dark" data-add>+ Add a lesson</button><span class="sp"></span><span class="note" data-note role="status">${E(note || "")}</span><button type="button" class="go" data-save>Save</button></div></div>`;
-    const tb = m.querySelector("tbody");
-    const draw = () => { tb.innerHTML = R.map((x, i) => (yf && x.year !== yf ? "" : `<tr data-i="${i}"><td><input data-f="year" value="${E(x.year)}" placeholder="8" inputmode="numeric"></td><td><input data-f="id" value="${E(x.id)}" placeholder="U5-L6"></td><td><input data-f="title" value="${E(x.title)}" placeholder="Lesson title"></td><td><input data-f="unit" value="${E(x.unit)}" placeholder="Year 8 · Unit name"></td><td><input data-f="classes" value="${E(x.classes)}" placeholder="All in the year, or e.g. 8T/IB MA1, 8U/IB MA2"></td><td><input data-f="url" value="${E(x.url)}" placeholder="Not needed" class="${x.url && !/^https:\/\//.test(x.url) ? "badurl" : ""}"></td><td><select data-f="bq">${[["auto", days ? `${days} days after` : "After the lesson"], ["now", "Open now"], ["off", "Off"]].map(([v, l]) => `<option value="${v}"${x.bq === v ? " selected" : ""}>${l}</option>`).join("")}</select>${window.BQBANK && window.BQBANK[x.id] ? "" : `<small class="muted">no questions yet</small>`}</td><td><button type="button" class="x" data-del="${i}" aria-label="Remove ${E(x.id)}">✕</button></td></tr>`)).join("");
-      tb.querySelectorAll("input,select").forEach((inp) => (inp.oninput = inp.onchange = () => { R[+inp.closest("tr").dataset.i][inp.dataset.f] = inp.value.trim(); }));
-      tb.querySelectorAll("[data-del]").forEach((b) => (b.onclick = () => { R.splice(+b.dataset.del, 1); draw(); })); };
-    draw();
-    m.querySelectorAll("[data-yf]").forEach((b) => (b.onclick = () => { S.links = R; lessonsTab(m, "", b.dataset.yf); }));
-    m.querySelector("[data-add]").onclick = () => { const last = R.filter((x) => !yf || x.year === yf).pop(); R.push({ id: "", title: "", unit: last ? last.unit : "", url: "", bq: "auto", year: yf || (last ? last.year : ""), classes: "" }); draw(); const ins = tb.querySelectorAll("tr:last-child input"); if (ins[1]) ins[1].focus(); };
+  // ---- the lessons students see on the home page: a library of every published lesson, by unit ----
+  let LIB = null; // the Lessons tab as you're editing it (kept if you switch tabs before saving)
+  const UOPEN = new Set(), LOPEN = new Set();
+  function libBuild() {
+    const P = HOME.pid, CAT = HOME.catalogue(), yearOf = (u) => (String(u).match(/Year\s*(\d+)/i) || [])[1] || "";
+    const items = {}, others = [], unitOrder = [], seenU = {};
+    CAT.forEach((c, ci) => (items[P(c.id)] = { id: c.id, title: c.title, unit: c.unit || "Other lessons", year: yearOf(c.unit), on: false, classes: "", bq: "auto", at: 0, ci, saved: false }));
+    (S.links || []).forEach((x) => { const it = items[P(x.id)];
+      if (it) { if (it.saved) return; Object.assign(it, { on: !x.hide, classes: x.classes || "", bq: x.bq || "auto", at: x.at || 0, saved: true }); if (!seenU[it.unit]) { seenU[it.unit] = 1; unitOrder.push(it.unit); } }
+      else if (x.id) others.push({ id: x.id, title: x.title || "", unit: x.unit || "", url: x.url || "", year: x.year || "", classes: x.classes || "", bq: x.bq || "auto", at: x.at || 0, on: !x.hide }); });
+    CAT.forEach((c) => { const u = items[P(c.id)].unit; if (!seenU[u]) { seenU[u] = 1; unitOrder.push(u); } });
+    const savedOrder = (S.links || []).map((x) => items[P(x.id)]).filter(Boolean);
+    const units = unitOrder.map((name) => {
+      const ls = []; savedOrder.forEach((it) => { if (it.unit === name && !ls.includes(it)) ls.push(it); });
+      Object.values(items).filter((it) => it.unit === name && !it.saved).sort((a, b) => a.ci - b.ci).forEach((it) => { // new lessons go in their place in the scheme
+        let at = -1; ls.forEach((x, i) => { if (x.ci < it.ci) at = i; }); ls.splice(at + 1, 0, it); });
+      return { name, ls, fresh: ls.some((it) => !it.saved) };
+    });
+    return { units, others, dirty: false };
+  }
+  function lessonsTab(m, note) {
+    if (!LIB || !LIB.dirty) LIB = libBuild();
+    const days = S.settings.bqDays, U = LIB.units, P = HOME.pid;
+    const bqOpts = [["auto", days ? `${days} day${days === 1 ? "" : "s"} after the lesson` : "Straight after the lesson"], ["now", "Open now"], ["off", "Off"]];
+    const allCls = Object.keys(S.classes || {}).sort(), clsFor = (y) => allCls.filter((c) => !y || (String(c).match(/^(\d+)/) || [])[1] === y);
+    const setOf = (v) => String(v || "").toUpperCase().split(/[,;]+/).map((c) => c.trim()).filter(Boolean);
+    const same = (arr, f) => arr.length && arr.every((x) => f(x) === f(arr[0])) ? f(arr[0]) : null;
+    const chips = (y, cur, attr, mixed) => { const cs = clsFor(y), on = setOf(cur); return cs.length ? `<span class="chips">${cs.map((c) => `<button type="button" class="chip" ${attr}="${E(c)}" aria-pressed="${on.includes(c.toUpperCase())}">${E(c)}</button>`).join("")}</span>${mixed ? "" : `<small class="muted">${on.length ? "Only the classes picked" : `None picked: all Year ${E(y || "")} classes`}</small>`}` : `<small class="muted">All Year ${E(y || "")} classes (no class lists yet)</small>`; };
+    const shown = U.reduce((n, u) => n + u.ls.filter((x) => x.on).length, 0) + LIB.others.filter((x) => x.on).length;
+    m.innerHTML = `<div class="shead"><div><h1>Lessons</h1><p>Every lesson that's been published is here, in its unit. Switch a lesson on to show it to students. Drag <b>⠿</b> (or use ▲▼) to change the order of units and of lessons in a unit: students and the Teach tab follow your order. Then press <b>Save</b>.</p></div></div>
+      <div class="lib-bar"><span class="pill y">${shown} showing to students</span><button type="button" class="ghost dark" data-xall="1">Open all units</button><button type="button" class="ghost dark" data-xall="0">Close all</button><span class="sp"></span><span class="note${LIB.dirty ? " bad" : ""}" data-note role="status">${E(LIB.dirty ? "Unsaved changes" : note || "")}</span><button type="button" class="go" data-save${LIB.dirty ? "" : " disabled"}>Save</button></div>
+      <div class="lib" data-units>${U.map((u, ui) => { const n = u.ls.filter((x) => x.on).length, open = UOPEN.has(u.name), y = (u.ls[0] || {}).year || "";
+        const uc = same(u.ls, (x) => setOf(x.classes).join(", ")), ub = same(u.ls, (x) => x.bq);
+        return `<section class="lib-unit${open ? " is-open" : ""}" data-u="${ui}"><header class="lu-head">
+          <button type="button" class="grip" data-ugrip aria-label="Drag to move ${E(u.name)}">⠿</button>
+          <button type="button" class="lu-tog" data-utog aria-expanded="${open}"><span class="chev" aria-hidden="true">▸</span><b>${E(u.name)}</b><span class="pill ${n === u.ls.length ? "y" : n ? "part" : ""}">${n === u.ls.length ? `All ${n} showing` : n ? `${n} of ${u.ls.length} showing` : `${u.ls.length} lessons, hidden`}</span>${u.fresh ? `<span class="pill new">New lessons</span>` : ""}</button>
+          <span class="lu-acts"><button type="button" class="ghost dark sm" data-uall="1">Show all</button><button type="button" class="ghost dark sm" data-uall="0">Hide all</button><button type="button" class="mv" data-umv="-1" aria-label="Move ${E(u.name)} up"${ui ? "" : " disabled"}>▲</button><button type="button" class="mv" data-umv="1" aria-label="Move ${E(u.name)} down"${ui < U.length - 1 ? "" : " disabled"}>▼</button></span></header>
+          <div class="lu-body">
+            <div class="lu-set"><div><b>Classes</b> ${uc === null ? `<small class="muted">Different for different lessons. Picking here sets them all.</small>` : ""}${chips(y, uc || "", "data-ucls", uc === null)}</div>
+              <label><b>Book questions</b> <select data-ubq>${ub === null ? `<option value="" selected>Different for different lessons</option>` : ""}${bqOpts.map(([v, l]) => `<option value="${v}"${ub === v ? " selected" : ""}>${E(l)}</option>`).join("")}</select></label></div>
+            <ol class="lu-list">${u.ls.map((x, li) => { const k = P(x.id), cl = setOf(x.classes), diff = (uc === null && cl.length) || (ub === null && x.bq !== "auto");
+              return `<li class="li-row${x.on ? " on" : ""}" data-l="${E(k)}"><button type="button" class="grip" data-lgrip aria-label="Drag to move ${E(x.title)}">⠿</button><span class="num">${li + 1}</span>
+                <span class="tt"><b>${E(x.title || x.id)}</b><small>${E(x.id)}${cl.length ? ` · only ${E(cl.join(", "))}` : ""}${x.bq !== "auto" ? ` · book question ${x.bq === "now" ? "open now" : "off"}` : ""}${window.BQBANK && !window.BQBANK[x.id] ? " · no book questions yet" : ""}${x.saved ? "" : " · <i class=\"newtag\">new</i>"}</small></span>
+                <label class="sw"><input type="checkbox" data-lon${x.on ? " checked" : ""}><span class="track" aria-hidden="true"></span><span class="lab">${x.on ? "Showing" : "Hidden"}</span></label>
+                <button type="button" class="more" data-lmore aria-expanded="${LOPEN.has(k)}" aria-label="Settings for ${E(x.title)}">⋯</button>
+                <span class="mvs"><button type="button" class="mv" data-lmv="-1" aria-label="Move up"${li ? "" : " disabled"}>▲</button><button type="button" class="mv" data-lmv="1" aria-label="Move down"${li < u.ls.length - 1 ? "" : " disabled"}>▼</button></span>
+                <div class="li-more"${LOPEN.has(k) ? "" : " hidden"}><div><b>Classes for this lesson</b> ${chips(y, x.classes, "data-lcls")}</div><label><b>Book question</b> <select data-lbq>${bqOpts.map(([v, l]) => `<option value="${v}"${x.bq === v ? " selected" : ""}>${E(l)}</option>`).join("")}</select></label></div></li>`; }).join("")}</ol>
+          </div></section>`; }).join("") || `<p class="empty">No lessons have been published yet.</p>`}</div>
+      ${LIB.others.length ? `<section class="card lib-other"><h2>Other lessons (added by link)</h2><p class="muted">These aren't in the lesson library. Students open them from the link.</p><ul>${LIB.others.map((x, i) => `<li><span class="tt"><b>${E(x.title || x.id)}</b><small>${E(x.id)}${x.unit ? " · " + E(x.unit) : ""}${x.url ? "" : " · no link"}</small></span><label class="sw"><input type="checkbox" data-oon="${i}"${x.on ? " checked" : ""}><span class="track" aria-hidden="true"></span><span class="lab">${x.on ? "Showing" : "Hidden"}</span></label><button type="button" class="x" data-odel="${i}" aria-label="Remove ${E(x.id)}">✕</button></li>`).join("")}</ul></section>` : ""}`;
+    const dirty = (focus) => { LIB.dirty = true; const keepY = scrollY; lessonsTab(m); scrollTo(0, keepY); if (focus) { const f = m.querySelector(focus); if (f) f.focus(); } };
+    const unitEl = (el) => U[+el.closest("[data-u]").dataset.u], itemEl = (el) => { const u = unitEl(el); return [u, u.ls.find((x) => P(x.id) === el.closest("[data-l]").dataset.l)]; };
+    const toggleCls = (cur, c) => { const s2 = setOf(cur), k = c.toUpperCase(); return (s2.includes(k) ? s2.filter((z) => z !== k) : s2.concat(k)).join(", "); };
+    m.querySelectorAll("[data-xall]").forEach((b) => (b.onclick = () => { U.forEach((u) => (b.dataset.xall === "1" ? UOPEN.add(u.name) : UOPEN.delete(u.name))); lessonsTab(m, note); }));
+    m.querySelectorAll("[data-utog]").forEach((b) => (b.onclick = () => { const u = unitEl(b); UOPEN.has(u.name) ? UOPEN.delete(u.name) : UOPEN.add(u.name); const sec = b.closest(".lib-unit"); sec.classList.toggle("is-open"); b.setAttribute("aria-expanded", sec.classList.contains("is-open")); }));
+    m.querySelectorAll("[data-uall]").forEach((b) => (b.onclick = () => { unitEl(b).ls.forEach((x) => (x.on = b.dataset.uall === "1")); dirty(); }));
+    m.querySelectorAll("[data-umv]").forEach((b) => (b.onclick = () => { const i = +b.closest("[data-u]").dataset.u, j = i + +b.dataset.umv; if (j < 0 || j >= U.length) return; [U[i], U[j]] = [U[j], U[i]]; dirty(); }));
+    m.querySelectorAll("[data-ucls]").forEach((b) => (b.onclick = () => { const u = unitEl(b), cur = same(u.ls, (x) => setOf(x.classes).join(", ")) || "", nv = toggleCls(cur, b.dataset.ucls); u.ls.forEach((x) => (x.classes = nv)); dirty(); }));
+    m.querySelectorAll("[data-ubq]").forEach((s2) => (s2.onchange = () => { if (!s2.value) return; unitEl(s2).ls.forEach((x) => (x.bq = s2.value)); dirty(); }));
+    m.querySelectorAll("[data-lon]").forEach((c) => (c.onchange = () => { itemEl(c)[1].on = c.checked; dirty(); }));
+    m.querySelectorAll("[data-lmore]").forEach((b) => (b.onclick = () => { const li = b.closest("li"), box = li.querySelector(".li-more"); box.hidden = !box.hidden; b.setAttribute("aria-expanded", !box.hidden); box.hidden ? LOPEN.delete(li.dataset.l) : LOPEN.add(li.dataset.l); }));
+    m.querySelectorAll("[data-lcls]").forEach((b) => (b.onclick = () => { const it = itemEl(b)[1]; it.classes = toggleCls(it.classes, b.dataset.lcls); dirty(); }));
+    m.querySelectorAll("[data-lbq]").forEach((s2) => (s2.onchange = () => { itemEl(s2)[1].bq = s2.value; dirty(); }));
+    m.querySelectorAll("[data-lmv]").forEach((b) => (b.onclick = () => { const [u, it] = itemEl(b), i = u.ls.indexOf(it), j = i + +b.dataset.lmv; if (j < 0 || j >= u.ls.length) return; [u.ls[i], u.ls[j]] = [u.ls[j], u.ls[i]]; dirty(); }));
+    m.querySelectorAll("[data-oon]").forEach((c) => (c.onchange = () => { LIB.others[+c.dataset.oon].on = c.checked; dirty(); }));
+    m.querySelectorAll("[data-odel]").forEach((b) => (b.onclick = () => { LIB.others.splice(+b.dataset.odel, 1); dirty(); }));
+    // drag with a mouse, a finger or a pen: hold ⠿ and move; units move among units, lessons within their unit
+    const drag = (grip, item, list, sel, done) => { grip.onpointerdown = (e) => { if (e.button > 0) return; e.preventDefault(); grip.focus({ preventScroll: true });
+      const r0 = item.getBoundingClientRect(), dy = e.clientY - r0.top; item.classList.add("dragging"); list.classList.add("sorting");
+      const r1 = item.getBoundingClientRect(); if (Math.abs(r1.top - r0.top) > 2) scrollBy(0, r1.top - r0.top); // units fold up while you drag one: keep it under your finger
+      let lastY = e.clientY;
+      const mv = (ev) => { const y = (lastY = ev.clientY); let before = null; for (const sib of list.querySelectorAll(sel)) { if (sib === item || sib.parentNode !== list) continue; const r = sib.getBoundingClientRect(); if (y < r.top + r.height / 2) { before = sib; break; } } if (before !== item.nextSibling && before !== item) list.insertBefore(item, before); };
+      const tick = setInterval(() => { if (lastY < 70) scrollBy(0, -12); else if (lastY > innerHeight - 70) scrollBy(0, 12); }, 30);
+      const up = () => { clearInterval(tick); removeEventListener("pointermove", mv); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); item.classList.remove("dragging"); list.classList.remove("sorting"); done([...list.querySelectorAll(sel)].filter((x) => x.parentNode === list)); };
+      addEventListener("pointermove", mv); addEventListener("pointerup", up); addEventListener("pointercancel", up); dy; };
+      grip.onkeydown = (e) => { const d = e.key === "ArrowUp" ? -1 : e.key === "ArrowDown" ? 1 : 0; if (!d) return; e.preventDefault(); const els = [...list.querySelectorAll(sel)].filter((x) => x.parentNode === list), i = els.indexOf(item), j = i + d; if (j < 0 || j >= els.length) return; d < 0 ? list.insertBefore(item, els[j]) : list.insertBefore(els[j], item); done([...list.querySelectorAll(sel)].filter((x) => x.parentNode === list), true); }; };
+    const units = m.querySelector("[data-units]");
+    m.querySelectorAll("[data-ugrip]").forEach((g) => drag(g, g.closest(".lib-unit"), units, ".lib-unit", (els, key) => { const order = els.map((el) => U[+el.dataset.u]), me2 = unitEl(g); if (order.every((u, i) => u === U[i])) return; LIB.units = order; dirty(key ? `[data-u="${order.indexOf(me2)}"] [data-ugrip]` : ""); }));
+    m.querySelectorAll("[data-lgrip]").forEach((g) => { const list = g.closest(".lu-list"); drag(g, g.closest(".li-row"), list, ".li-row", (els, key) => { const u = unitEl(g), id = g.closest("[data-l]").dataset.l, order = els.map((el) => u.ls.find((x) => P(x.id) === el.dataset.l)); if (order.every((x, i) => x === u.ls[i])) return; u.ls = order; dirty(key ? `[data-l="${id}"] [data-lgrip]` : ""); }); });
     m.querySelector("[data-save]").onclick = async () => {
-      const nt = m.querySelector("[data-note]"), bad = R.filter((x) => x.url && !/^https:\/\//.test(x.url));
-      if (bad.length) { nt.textContent = `The link for ${bad.map((x) => x.id || "a lesson").join(", ")} must start with https://`; nt.className = "note bad"; return; }
+      const nt = m.querySelector("[data-note]"), now = Date.now();
+      const rows = LIB.units.flatMap((u) => u.ls.map((x) => ({ id: x.id, title: x.title, unit: x.unit, year: x.year, classes: x.classes, bq: x.bq, at: x.at || now, hide: !x.on })))
+        .concat(LIB.others.map((x) => ({ id: x.id, title: x.title, unit: x.unit, url: x.url, year: x.year, classes: x.classes, bq: x.bq, at: x.at || now, hide: !x.on })));
       nt.className = "note"; nt.textContent = "Saving…";
-      try { const j = await post({ t: "links", key: key(), links: R.filter((x) => x.id) }); if (!j.ok) throw new Error(j.error); S.links = j.links; const n = S.links.filter((x) => x.url || HOME.inside(x.id)).length; lessonsTab(m, `Saved. ${n} lesson${n === 1 ? "" : "s"} showing to students.`, yf); }
-      catch (e) { nt.className = "note bad"; nt.textContent = e.message === "key" ? "Your teacher key wasn't accepted." : "Couldn't save. Is the new script deployed?"; }
+      try { let j = await post({ t: "links", key: key(), links: rows }).catch(() => ({ ok: false, error: "no answer" })); if (!j.ok && j.error !== "key" && rows.some((r) => r.hide)) j = { ok: true }; if (!j.ok) throw new Error(j.error); // an older script may not manage the full list: the next step saves just the lessons switched on
+        let warn = "";
+        if (!j.hides && rows.some((r) => r.hide)) { // an older script: it would show hidden lessons, so save only the ones switched on
+          j = await post({ t: "links", key: key(), links: rows.filter((r) => !r.hide) }); if (!j.ok) throw new Error(j.error);
+          warn = " Your Apps Script is an older version, so it saved only the lessons switched on (in your order). Paste in the new Code.gs and deploy a new version to keep hidden lessons in their place."; }
+        S.links = j.links; LIB = null; const n = S.links.filter((x) => !x.hide && (x.url || HOME.inside(x.id))).length;
+        lessonsTab(m, `Saved. ${n} lesson${n === 1 ? "" : "s"} showing to students.${warn}`); }
+      catch (e) { nt.className = "note bad"; nt.textContent = e.message === "key" ? "Your teacher key wasn't accepted." : `Couldn't save (${e.message || "no answer"}). Nothing has changed for students.`; }
     };
   }
   // ---- students: groups for the department view, and parent codes ----
@@ -241,10 +309,11 @@ const STAFF = (() => {
     m.innerHTML = `<div class="shead"><div><h1>Teach</h1><p>Open a lesson here and it's ready to teach: you're signed in, so Live class, live screens and the board work straight away.${OWN() ? "" : " (Live class, live screens and the board use the owner's teacher key for now.)"}</p></div></div><div data-tl class="muted">Loading the lessons…</div>`;
     await HOME.pagesReady(); const links = S.links || [], seen = {}, L = [];
     const add = (x) => { const k = HOME.pid(x.id); if (seen[k]) return; seen[k] = 1; L.push(x); };
-    links.filter((x) => HOME.inside(x.id)).forEach(add); HOME.catalogue().forEach((c) => add({ id: c.id, title: c.title, unit: c.unit }));
+    const cat = (id) => HOME.catalogue().find((c) => HOME.pid(c.id) === HOME.pid(id)), fix = (x) => { const c = cat(x.id); return c ? Object.assign({}, x, { title: c.title || x.title, unit: c.unit || x.unit }) : x; };
+    links.filter((x) => HOME.inside(x.id)).map(fix).forEach(add); HOME.catalogue().forEach((c) => add({ id: c.id, title: c.title, unit: c.unit })); // in the order of the Lessons tab, then any not in it yet
     const other = links.filter((x) => x.url && !HOME.inside(x.id));
     const units = []; L.forEach((x) => { let u = units.find((v) => v.name === (x.unit || "Lessons")); if (!u) units.push((u = { name: x.unit || "Lessons", ls: [] })); u.ls.push(x); });
-    m.querySelector("[data-tl]").innerHTML = (units.map((u) => `<section class="unit"><h2>${E(u.name)}</h2><ol class="lessons">${u.ls.sort((a, b) => lnum(a.id) - lnum(b.id)).map((x) => `<li><span class="num">${E(String(x.id).replace(/^.*?L/i, ""))}</span><span class="tt"><b>${E(x.title || x.id)}</b><small>${E(x.id)}</small></span><span></span><button type="button" class="open" data-teachit="${E(x.id)}">Open to teach</button></li>`).join("")}</ol></section>`).join("") || `<p class="empty">No lessons are published to open here yet.</p>`)
+    m.querySelector("[data-tl]").innerHTML = (units.map((u) => `<section class="unit"><h2>${E(u.name)}</h2><ol class="lessons">${u.ls.map((x, i) => `<li><span class="num">${i + 1}</span><span class="tt"><b>${E(x.title || x.id)}</b><small>${E(x.id)}</small></span><span></span><button type="button" class="open" data-teachit="${E(x.id)}">Open to teach</button></li>`).join("")}</ol></section>`).join("") || `<p class="empty">No lessons are published to open here yet.</p>`)
       + (other.length ? `<p class="muted">Still pasted the old way (open them from your site): ${other.map((x) => E(x.id)).join(", ")}.</p>` : "");
     m.querySelectorAll("[data-teachit]").forEach((b) => (b.onclick = () => HOME.openLesson(L.find((x) => x.id === b.dataset.teachit), "teacher")));
   }

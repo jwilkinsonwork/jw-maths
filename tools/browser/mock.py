@@ -502,8 +502,11 @@ class H(BaseHTTPRequestHandler):
             return self.send({"ok": True})
         if d.get("t") == "links":
             if (who(d) or {}).get("role") != "owner": return self.send({"ok": False, "error": "key"})
-            LINKS[:] = [{"id": str(r.get("id",""))[:12], "title": str(r.get("title",""))[:80], "unit": str(r.get("unit",""))[:80], "url": r.get("url","") if str(r.get("url","")).startswith(("https://", "http://localhost")) else "", "bq": r.get("bq") if r.get("bq") in ("auto", "now", "off") else "auto", "year": str(r.get("year", ""))[:4], "classes": ", ".join(x.upper() for x in str(r.get("classes", "")).replace(",", " ").split()), "at": r.get("at") or now_ms()} for r in d.get("links", []) if r.get("id")]
-            return self.send({"ok": True, "links": LINKS})
+            LINKS[:] = [{"id": str(r.get("id",""))[:12], "title": str(r.get("title",""))[:80], "unit": str(r.get("unit",""))[:80], "url": r.get("url","") if str(r.get("url","")).startswith(("https://", "http://localhost")) else "", "bq": r.get("bq") if r.get("bq") in ("auto", "now", "off") else "auto", "year": str(r.get("year", ""))[:4], "classes": ", ".join(x.upper() for x in str(r.get("classes", "")).replace(",", " ").split()), "at": r.get("at") or now_ms(), **({"hide": 1} if r.get("hide") else {})} for r in d.get("links", []) if r.get("id")]
+            if os.environ.get("OLDLINKS"):
+                for r in LINKS: r.pop("hide", None)
+                return self.send({"ok": True, "links": LINKS})
+            return self.send({"ok": True, "links": LINKS, "hides": True})
         if d.get("t") == "setcode":
             w = who(d)
             if not may_edit(w, d.get("cls")): return self.send({"ok": False, "error": "key"})

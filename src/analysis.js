@@ -191,7 +191,7 @@ const ANALYSIS = (() => {
     if (!A) { try { const j = (PRE && (await PRE)) || (await get({ t: "analysis", key: KEY, user: USER })); PRE = null; if (!j.ok) throw new Error(); A = j; } catch (e) { host.innerHTML = `<section class="card msg">Couldn't load their work. Try again in a moment.</section>`; return; } }
     const k = nk(cls, name), S = STAFF_DATA || {}, canEdit = S.role !== "leader", groups = A.groups[k] || [];
     const yr = (String(cls).match(/^(\d{1,2})/) || [])[1] || "";
-    const links = (A.links || []).filter((x) => (x.classes ? x.classes.split(/[,\s]+/).map((c) => c.toUpperCase()).includes(String(cls).toUpperCase()) : !x.year || !yr || String(x.year) === yr));
+    const links = (A.links || []).filter((x) => !x.hide && (x.classes ? x.classes.split(/[,\s]+/).map((c) => c.toUpperCase()).includes(String(cls).toUpperCase()) : !x.year || !yr || String(x.year) === yr));
     const mine = A.chapters.filter((c) => nk(c.cls, c.name) === k), classDid = {}; A.chapters.filter((c) => c.cls === String(cls).toUpperCase()).forEach((c) => { classDid[c.lesson] = Math.min(classDid[c.lesson] || Infinity, c.at); });
     const bqs = (S.bq || A.bq).filter((b) => nk(b.cls, b.name) === k), notes = (S.notes || A.notes).filter((n) => n.cls === String(cls).toUpperCase() && (!n.name || nk(n.cls, n.name) === k)), reps = (S.replies || A.replies).filter((r) => nk(r.cls, r.name) === k);
     const ids = [...new Set(links.map((x) => x.id).concat(mine.map((c) => c.lesson)))].sort((a, b) => lnum(a) - lnum(b) || String(a).localeCompare(b));

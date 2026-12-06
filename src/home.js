@@ -107,7 +107,9 @@ const HOME = (() => {
     const forMe = (list) => { // "Only for classes": class names can have spaces (8T/IB MA1), so they're separated by commas
       const L2 = String(list).toUpperCase(); if (L2.split(/[,;]+/).map((c) => c.trim()).includes(cls)) return true;
       const words = L2.split(/[,;\s]+/).filter(Boolean); return cls.split(/\s+/).every((w) => words.includes(w)); }; // also lists saved by older scripts, which split at spaces
-    return (D.links || []).filter((x) => (x.url || inside(x.id)) && (x.classes ? forMe(x.classes) : !x.year || !yr || String(x.year) === yr));
+    const cat = (id) => CAT.find((c) => pid(c.id) === pid(id)); // titles and units come from the lessons themselves, in the order saved in the Lessons tab
+    return (D.links || []).filter((x) => !x.hide && (x.url || inside(x.id)) && (x.classes ? forMe(x.classes) : !x.year || !yr || String(x.year) === yr))
+      .map((x) => { const c = cat(x.id); return c ? Object.assign({}, x, { title: c.title || x.title, unit: c.unit || x.unit }) : x; });
   }
   function status(id) {
     const mine = D.rows.filter((r) => r[5] === id), done = mine.filter((r) => !/^In progress/.test(r[8])), going = mine.filter((r) => /^In progress/.test(r[8]));
@@ -133,7 +135,7 @@ const HOME = (() => {
     const byClass = L.filter((x) => CLx[x.id]).sort((a, b) => CLx[b.id].at - CLx[a.id].at), latest = byClass[0] || L.find((x) => status(x.id)[0] !== "done") || null;
     const missed = P ? [] : byClass.filter((x) => x !== latest && status(x.id)[0] === "new"); // lessons their class has done that they haven't
     const units = []; L.forEach((x) => { let u = units.find((v) => v.name === (x.unit || "Lessons")); if (!u) units.push((u = { name: x.unit || "Lessons", ls: [], last: 0 })); u.ls.push(x); u.last = Math.max(u.last, CLx[x.id] ? CLx[x.id].at : 0); });
-    units.forEach((u) => u.ls.sort((a, b) => lnum(a.id) - lnum(b.id))); units.sort((a, b) => b.last - a.last); // the unit they're on first
+    units.sort((a, b) => b.last - a.last); // the unit they're on first; lessons stay in the order saved in the Lessons tab
     const notes = (D.notes || []).slice().sort((a, b) => b.at - a.at), fresh = notes.filter((n) => !n.seen).length, todo = notes.filter((n) => n.ask && !n.reply).length;
     const openBtn = (x, k) => { if (P) return ""; const label = k === "done" ? "Look again" : k === "going" ? "Carry on" : "Open"; return inside(x.id) ? `<button type="button" class="open" data-open="${E(x.id)}">${label}</button>` : `<a class="open" href="${E(x.url)}" target="_blank" rel="noopener">${label}</a>`; };
     const bqRow = (x) => { const b = bqState(x); if (!b || (b.k === "later" && !b.tries.length && !/\d/.test(b.label))) return ""; return `<button type="button" class="bq ${b.k}" data-bq="${E(x.id)}"${!b.open && !b.tries.length ? " disabled" : ""}>✎ ${E(P && b.open ? (b.tries.length ? "Book question: not right yet" : "Book question: not answered yet") : b.label)}</button>`; };
@@ -150,7 +152,7 @@ const HOME = (() => {
     const list = app.querySelector("[data-list]"), F = { q: "", u: "", k: "" };
     const drawList = () => { if (!list) return; const q = F.q.toLowerCase(); let n = 0;
       list.innerHTML = units.filter((u) => !F.u || u.name === F.u).map((u, ui) => { const ls = u.ls.filter((x) => (!F.k || status(x.id)[0] === F.k) && (!q || `${x.id} ${x.title} ${x.unit}`.toLowerCase().includes(q))); n += ls.length; if (!ls.length) return "";
-        return `<details class="unit"${ui === 0 || q || F.u || F.k ? " open" : ""}><summary><h3>${E(u.name)}</h3><span class="muted">${ls.length} lesson${ls.length === 1 ? "" : "s"}</span></summary><ol class="lessons">${ls.map((x) => { const [k, t] = status(x.id); return `<li class="${k}${x === latest ? " next" : ""}"><span class="num">${E(String(x.id).replace(/^.*?L/i, ""))}</span><span class="tt"><b>${E(x.title || x.id)}</b><small>${E(x.id)}${CLx[x.id] ? ` · class lesson ${day(CLx[x.id].at)}` : ""}</small>${bqRow(x)}</span><span class="st ${k}">${E(t)}</span>${openBtn(x, k) || "<span></span>"}</li>`; }).join("")}</ol></details>`; }).join("") || `<p class="empty">No lessons match.</p>`;
+        return `<details class="unit"${ui === 0 || q || F.u || F.k ? " open" : ""}><summary><h3>${E(u.name)}</h3><span class="muted">${ls.length} lesson${ls.length === 1 ? "" : "s"}</span></summary><ol class="lessons">${ls.map((x) => { const [k, t] = status(x.id); return `<li class="${k}${x === latest ? " next" : ""}"><span class="num">${u.ls.indexOf(x) + 1}</span><span class="tt"><b>${E(x.title || x.id)}</b><small>${E(x.id)}${CLx[x.id] ? ` · class lesson ${day(CLx[x.id].at)}` : ""}</small>${bqRow(x)}</span><span class="st ${k}">${E(t)}</span>${openBtn(x, k) || "<span></span>"}</li>`; }).join("")}</ol></details>`; }).join("") || `<p class="empty">No lessons match.</p>`;
       list.querySelectorAll("[data-bq]").forEach((b) => (b.onclick = () => bookQuestion(L.find((x) => x.id === b.dataset.bq))));
       list.querySelectorAll("[data-open]").forEach((b) => (b.onclick = () => openLesson(L.find((x) => x.id === b.dataset.open), "student"))); };
     if (list) { app.querySelector("[data-q]").oninput = (e) => { F.q = e.target.value.trim(); drawList(); }; const us = app.querySelector("[data-u]"); if (us) us.onchange = () => { F.u = us.value; drawList(); };
