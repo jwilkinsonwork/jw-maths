@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ghost Race · Mock-up</title>
+<style>
+@font-face { font-family: "Kalam"; font-weight: 400; src: url(FONT_KALAM_400) format("woff2"); }
+@font-face { font-family: "Kalam"; font-weight: 700; src: url(FONT_KALAM_700) format("woff2"); }
+@font-face { font-family: "Lexend"; font-weight: 400; src: url(FONT_LEXEND_400) format("woff2"); }
+@font-face { font-family: "Lexend"; font-weight: 500; src: url(FONT_LEXEND_500) format("woff2"); }
+@font-face { font-family: "Lexend"; font-weight: 700; src: url(FONT_LEXEND_700) format("woff2"); }
+:root { --ink: #1F2A44; --ink2: #4A5578; --page: #FEFEFC; --red: #E8505B; --hl: #FFE66D; --green: #1E8E4E; --blue: #2F5BD3; --ghost: #8EC5FF; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #E9E6DC; color: var(--ink); font-family: "Lexend", system-ui, sans-serif; }
+.wrap { max-width: 1320px; margin: 0 auto; padding: 26px 20px 60px; }
+h1.top { font: 700 48px/1.1 "Kalam", cursive; margin: 0 0 6px; }
+.lead { color: var(--ink2); max-width: 940px; line-height: 1.55; margin: 0 0 6px; }
+.sec { font: 700 30px "Kalam"; margin: 34px 0 4px; }
+.sub { color: var(--ink2); margin: 0 0 12px; max-width: 980px; line-height: 1.5; }
+.frame { width: 100%; aspect-ratio: 16 / 9; position: relative; overflow: hidden; border-radius: 8px; box-shadow: 0 12px 34px rgba(31,42,68,.28); }
+.scr { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; overflow: hidden; border: 2px solid var(--ink); }
+.m { font-family: "Times New Roman", serif; font-style: italic; white-space: nowrap; }
+/* ---------- shared bits ---------- */
+.hudbar { position: absolute; left: 0; right: 0; top: 0; height: 70px; display: flex; align-items: center; gap: 12px; padding: 0 20px; background: rgba(31,42,68,.92); color: #fff; z-index: 20; }
+.hudbar .t { font: 700 30px "Kalam"; flex: 1; white-space: nowrap; }
+.pill { background: rgba(255,255,255,.14); border-radius: 999px; padding: 6px 14px; font: 600 15px "Lexend"; white-space: nowrap; }
+.pill b { font: 700 22px "Kalam"; margin-left: 6px; }
+.pill.streak { background: var(--hl); color: var(--ink); transition: transform .2s; }
+.pill.best { background: transparent; border: 1.5px solid rgba(142,197,255,.7); color: #CFE6FF; }
+.card { position: absolute; background: #fff; border: 2.5px solid var(--ink); border-radius: 10px; box-shadow: -5px 5px 0 var(--ink); }
+.btn { display: inline-block; font: 700 19px "Lexend"; padding: 12px 22px; border: 2.5px solid var(--ink); border-radius: 10px; background: #fff; box-shadow: -4px 4px 0 var(--ink); }
+.btn.go { background: var(--hl); color: var(--ink); }
+.btn { color: var(--ink); }
+/* ---------- garage ---------- */
+#garage { background: radial-gradient(circle at 30% 40%, #39466B, #1F2A44 70%); }
+#garage::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px); background-size: 40px 40px; }
+.g-title { position: absolute; left: 50px; top: 34px; color: #fff; font: 700 64px/1 "Kalam"; }
+.g-title small { display: block; font: 500 18px "Lexend"; opacity: .7; margin-top: 8px; }
+.drivers { position: absolute; left: 50px; top: 170px; display: grid; grid-template-columns: repeat(4, 150px); gap: 16px; }
+.drv { background: rgba(255,255,255,.08); border: 2.5px solid rgba(255,255,255,.25); border-radius: 12px; padding: 10px 8px 12px; text-align: center; color: #fff; }
+.drv.on { background: var(--hl); color: var(--ink); border-color: var(--ink); box-shadow: -5px 5px 0 #0D1424; transform: translateY(-6px); }
+.drv b { display: block; font: 700 24px "Kalam"; margin-top: 2px; }
+.drv span { font: 500 13px "Lexend"; opacity: .8; }
+.swatches { position: absolute; left: 50px; top: 470px; color: #fff; }
+.swatches b { font: 700 22px "Kalam"; display: block; margin-bottom: 8px; }
+.swatches i { display: inline-block; width: 46px; height: 46px; border-radius: 50%; border: 3px solid rgba(255,255,255,.4); margin-right: 10px; }
+.swatches i.on { border-color: var(--hl); box-shadow: 0 0 0 3px var(--ink), 0 0 0 6px var(--hl); }
+.stage { position: absolute; right: 40px; top: 120px; width: 560px; height: 420px; border-radius: 50%; background: radial-gradient(ellipse at 50% 80%, rgba(255,230,109,.35), transparent 65%); }
+.ghostinfo { position: absolute; right: 50px; top: 560px; width: 560px; color: #fff; display: flex; gap: 18px; align-items: center; background: rgba(142,197,255,.12); border: 2px dashed rgba(142,197,255,.6); border-radius: 12px; padding: 14px 18px; }
+.ghostinfo b { font: 700 24px "Kalam"; color: #CFE6FF; }
+/* ---------- race ---------- */
+#race { background: linear-gradient(#7EC8FF, #CDEBFF 55%, #FFE9C2 72%); }
+.layer { position: absolute; left: 0; height: 100%; width: 2560px; will-change: transform; }
+.sun { position: absolute; left: 980px; top: 96px; width: 110px; height: 110px; border-radius: 50%; background: #FFE66D; box-shadow: 0 0 0 16px rgba(255,230,109,.35), 0 0 0 34px rgba(255,230,109,.18); }
+.road { position: absolute; left: 0; right: 0; top: 452px; height: 150px; background: #4A4F60; border-top: 8px solid #E8505B; border-bottom: 8px solid #fff; }
+.road::before { content: ""; position: absolute; left: 0; right: 0; top: -8px; height: 8px; background: repeating-linear-gradient(90deg, #E8505B 0 40px, #fff 40px 80px); }
+.road::after { content: ""; position: absolute; left: 0; right: 0; bottom: -8px; height: 8px; background: repeating-linear-gradient(90deg, #fff 0 40px, #E8505B 40px 80px); }
+.verge { position: absolute; left: 0; right: 0; top: 610px; height: 110px; background: #F4F1E8; border-top: 3px solid var(--ink); }
+.kart { position: absolute; left: 0; top: 0; will-change: transform; }
+.k-wheel { transform-box: fill-box; transform-origin: center; animation: spin .35s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.ghost { opacity: .55; filter: saturate(.3) drop-shadow(0 0 8px rgba(142,197,255,.9)); }
+.speedlines { position: absolute; left: 0; right: 0; top: 380px; height: 240px; pointer-events: none; opacity: 0; transition: opacity .25s; background: repeating-linear-gradient(180deg, transparent 0 22px, rgba(255,255,255,.7) 22px 24px, transparent 24px 46px); -webkit-mask-image: linear-gradient(90deg, #000, transparent 55%); mask-image: linear-gradient(90deg, #000, transparent 55%); }
+.speedlines.on { opacity: .8; }
+.bubble { position: absolute; background: #fff; border: 2.5px solid var(--ink); border-radius: 14px; padding: 8px 14px; font: 700 20px "Kalam"; box-shadow: -3px 3px 0 var(--ink); white-space: nowrap; transition: opacity .2s, transform .2s; }
+.bubble::after { content: ""; position: absolute; left: 26px; bottom: -14px; border: 7px solid transparent; border-top-color: var(--ink); }
+.pop { position: absolute; font: 700 40px "Kalam"; text-shadow: -3px 3px 0 var(--ink); color: var(--hl); pointer-events: none; opacity: 0; }
+.pop.go { animation: popup 1.1s ease-out; }
+@keyframes popup { 0% { opacity: 0; transform: translateY(20px) scale(.6); } 20% { opacity: 1; transform: translateY(0) scale(1.15); } 80% { opacity: 1; transform: translateY(-30px) scale(1); } 100% { opacity: 0; transform: translateY(-50px); } }
+.smoke { position: absolute; width: 60px; height: 60px; border-radius: 50%; background: rgba(240,240,240,.95); opacity: 0; pointer-events: none; }
+.smoke.go { animation: puff 1s ease-out; }
+@keyframes puff { 0% { opacity: .95; transform: scale(.3); } 100% { opacity: 0; transform: scale(2.4) translate(-30px, -20px); } }
+.prog { position: absolute; left: 330px; right: 330px; top: 84px; height: 44px; z-index: 15; }
+.prog .bar { position: absolute; left: 0; right: 30px; top: 18px; height: 10px; border-radius: 999px; background: rgba(31,42,68,.25); }
+.prog .cp { position: absolute; top: 15px; width: 4px; height: 16px; background: rgba(31,42,68,.35); }
+.prog .me, .prog .gh { position: absolute; top: -8px; line-height: 1; transform: translateX(-50%); font-size: 26px; transition: left .6s cubic-bezier(.3,1.4,.5,1); }
+.prog .me small, .prog .gh small { display: block; font: 700 11px "Lexend"; text-align: center; color: var(--ink); margin-top: -4px; }
+.prog .gh { opacity: .7; filter: grayscale(1) drop-shadow(0 0 4px #8EC5FF); }
+.prog .flag { position: absolute; right: 0; top: 2px; font-size: 30px; }
+.gauge { position: absolute; right: 22px; top: 86px; width: 150px; height: 96px; z-index: 15; }
+.qcard { left: 230px; right: 230px; top: 616px; height: 92px; display: flex; align-items: center; gap: 14px; padding: 0 16px; z-index: 18; }
+.qcard .tag { flex: none; font: 700 13px "Lexend"; letter-spacing: .06em; text-transform: uppercase; padding: 4px 10px; border: 2px solid var(--ink); border-radius: 999px; }
+.qcard .q { flex: 1; font: 500 21px/1.3 "Lexend"; }
+.ans { display: flex; gap: 10px; }
+.ans span { min-width: 82px; height: 58px; display: grid; place-items: center; font: italic 28px "Times New Roman", serif; border: 2.5px solid var(--ink); border-radius: 10px; background: #fff; box-shadow: -3px 3px 0 var(--ink); transition: background .2s, transform .2s; }
+.ans span.ok { background: #7CF2A8; transform: translateY(-4px); }
+.ans span.no { background: #FF8C8C; animation: shake .4s; }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.qnum { position: absolute; left: 22px; top: 626px; width: 190px; z-index: 18; color: var(--ink); }
+.qnum b { font: 700 46px/1 "Kalam"; display: block; }
+.qnum span { font: 600 14px "Lexend"; }
+.legend { position: absolute; right: 22px; top: 632px; width: 190px; z-index: 18; font: 500 13px/1.6 "Lexend"; color: var(--ink); }
+/* ---------- finish ---------- */
+#finish { background: linear-gradient(#1F2A44, #2E3B63); color: #fff; }
+.film { position: absolute; left: 40px; top: 110px; width: 700px; height: 420px; background: #FFF8E8; border: 10px solid #fff; box-shadow: 0 12px 0 rgba(0,0,0,.25); transform: rotate(-2deg); overflow: hidden; }
+.film .lbl { position: absolute; left: 14px; top: 10px; font: 700 34px "Kalam"; color: var(--red); transform: rotate(-3deg); }
+.film .fl { position: absolute; left: 470px; top: 0; bottom: 0; width: 28px; background: repeating-linear-gradient(180deg, #1F2A44 0 14px, #fff 14px 28px); background-size: 28px 28px; box-shadow: 14px 0 0 -0px transparent; }
+.film .ts { position: absolute; left: 18px; bottom: 12px; background: #fff; padding: 2px 8px; border-radius: 4px; font: 700 18px "Lexend"; color: var(--ink2); }
+.res { position: absolute; left: 780px; top: 100px; width: 460px; }
+.res .big { font: 700 92px/1 "Kalam"; color: var(--hl); }
+.res .row { display: flex; gap: 12px; margin: 18px 0; }
+.res .row div { flex: 1; background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.25); border-radius: 10px; padding: 10px; text-align: center; }
+.res .row b { display: block; font: 700 32px "Kalam"; }
+.res .row span { font-size: 13px; opacity: .8; }
+.res .msg { background: rgba(142,197,255,.14); border: 2px dashed rgba(142,197,255,.7); border-radius: 10px; padding: 12px 14px; font-size: 16px; line-height: 1.45; color: #DDEEFF; }
+.confetti { position: absolute; inset: 0; pointer-events: none; }
+.confetti i { position: absolute; top: -20px; width: 10px; height: 16px; animation: fall linear infinite; }
+@keyframes fall { to { transform: translateY(760px) rotate(540deg); } }
+.foot { margin-top: 34px; color: var(--ink2); font-size: 14px; }
+.notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 14px; }
+.notes div { background: #fff; border: 2px solid var(--ink); border-radius: 10px; padding: 14px 16px; box-shadow: -4px 4px 0 var(--ink); font-size: 15px; line-height: 1.5; }
+.notes b { font: 700 20px "Kalam"; display: block; margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 class="top">Ghost Race</h1>
+  <p class="lead">Race your own personal best. Every correct answer is a burst of speed, a streak fires the turbo, and a wrong answer means a skid, never going backwards. Your ghost is a faded replay of your best run, so you're always racing yourself, not the class. It's generic: the questions come from whichever lesson it's in, easy to hard. The race below plays a demo on a loop.</p>
+
+  <div class="sec">1 · The garage</div>
+  <p class="sub">Pick a driver and a kart colour (saved on the device). Your ghost from your best run so far is waiting.</p>
+  <div class="frame"><div class="scr" id="garage">
+    <div class="g-title">Ghost Race<small>L9 · Parallel &amp; perpendicular lines · 12 checkpoints</small></div>
+    <div class="drivers" id="drivers"></div>
+    <div class="swatches"><b>Kart colour</b><i style="background:#E8505B" class="on"></i><i style="background:#2F5BD3"></i><i style="background:#1E8E4E"></i><i style="background:#FF9F1C"></i><i style="background:#8A4FFF"></i><i style="background:#1F2A44"></i></div>
+    <div class="stage"></div>
+    <svg id="showKart" width="520" height="300" viewBox="0 0 260 150" style="position:absolute;right:60px;top:200px"></svg>
+    <div class="ghostinfo"><div style="font-size:52px;filter:grayscale(1) drop-shadow(0 0 6px #8EC5FF);opacity:.75">👻</div><div><b>Your ghost: 1,880</b><br><span style="font-size:15px;opacity:.85">Best run: 10 of 12 correct, longest streak 6. Beat it to replace it.</span></div><div style="margin-left:auto"><span class="btn go">🏁 Start race</span></div></div>
+  </div></div>
+
+  <div class="sec">2 · The race (live demo)</div>
+  <p class="sub">The question sits under the track. Right answers push the kart forward and the background speeds up; a wrong answer is a skid and the streak resets. The bar at the top shows you against your ghost.</p>
+  <div class="frame"><div class="scr" id="race">
+    <div class="sun"></div>
+    <div class="layer" id="Lclouds"></div>
+    <div class="layer" id="Lhills"></div>
+    <div class="layer" id="Ltown"></div>
+    <div class="road"><div class="layer" id="Lroad" style="height:150px"></div></div>
+    <div class="verge"></div>
+    <div class="speedlines" id="lines"></div>
+    <svg class="kart ghost" id="ghostKart" width="260" height="150" viewBox="0 0 260 150"></svg>
+    <svg class="kart" id="myKart" width="260" height="150" viewBox="0 0 260 150"></svg>
+    <div class="bubble" id="bubble" style="left:330px;top:300px">Let's go! 🏁</div>
+    <div class="pop" id="pop" style="left:520px;top:360px">+300 TURBO!</div>
+    <div class="smoke" id="smoke" style="left:150px;top:500px"></div>
+    <div class="hudbar"><div class="t">👻 Ghost Race</div><span class="pill">Score<b id="score">1,240</b></span><span class="pill streak" id="streakPill">Streak<b id="streak">×3 🔥</b></span><span class="pill best">Ghost<b>1,880</b></span></div>
+    <div class="prog" id="prog"><div class="bar"></div><span class="gh" id="pGhost">👻<small>Ghost</small></span><span class="me" id="pMe"></span><span class="flag">🏁</span></div>
+    <svg class="gauge" viewBox="0 0 150 96" id="gauge"></svg>
+    <div class="qnum"><b id="qn">Q7</b><span>of 12 checkpoints</span></div>
+    <div class="card qcard"><span class="tag" id="qtag" style="background:#FFE66D">Yellow</span><div class="q" id="qtext"></div><div class="ans" id="ans"></div></div>
+    <div class="legend">✔ +100 × streak<br>✘ skid, no points lost<br>🔥 turbo at ×3</div>
+  </div></div>
+
+  <div class="sec">3 · Photo finish</div>
+  <p class="sub">The finish freezes like a race photo. Beat your ghost and it's replaced by this run; then the same end screen as every game: accuracy first, then send to the class board.</p>
+  <div class="frame"><div class="scr" id="finish">
+    <div class="confetti" id="confetti"></div>
+    <div class="hudbar"><div class="t">👻 Ghost Race <span style="font:500 15px Lexend;opacity:.7;margin-left:8px">Finished</span></div></div>
+    <div class="film"><div class="lbl">PHOTO FINISH!</div><div class="fl"></div><svg id="pf" width="700" height="420" viewBox="0 0 700 420"></svg><div class="ts">+0.8 s ahead of your ghost</div></div>
+    <div class="res">
+      <div style="font:700 26px Kalam;color:#FFB4BA">⭐ You beat your ghost! ⭐</div>
+      <div class="big">1,980</div>
+      <div style="opacity:.8">new personal best (ghost was 1,880)</div>
+      <div class="row"><div><b>92%</b><span>accuracy</span></div><div><b>9 🔥</b><span>longest streak</span></div><div><b>11/12</b><span>correct</span></div></div>
+      <div class="msg">👻 Your new ghost is saved. Next time you'll race this run.<br>Most missed: <b>perpendicular gradients</b>, so try the Part 2 questions again.</div>
+      <div style="margin-top:16px"><span class="btn go">📤 Send to class board</span> <span class="btn">↻ Race again</span></div>
+    </div>
+  </div></div>
+
+  <div class="notes">
+    <div><b>Why a ghost works</b>Students compete with their own last run, so everyone can win. The class board adds a bit of competition on top, by nickname only.</div>
+    <div><b>Accuracy matters most</b>Speed only comes from right answers. A wrong answer costs your streak and a skid, never points, so guessing fast doesn't pay.</div>
+    <div><b>Any lesson</b>The 12 checkpoints are drawn from the lesson's own questions, green to yellow to red, so every lesson gets a race with no extra work.</div>
+  </div>
+  <p class="foot">© J. Wilkinson 2026 · All rights reserved · Mock-up only: nothing here is wired into the lesson yet.</p>
+</div>
+
+<script>
+function fit() { document.querySelectorAll(".frame").forEach((f) => { const s = f.querySelector(".scr"); s.style.transform = `scale(${f.clientWidth / 1280})`; }); }
+addEventListener("resize", fit); fit();
+
+// ---------- characters (original designs) ----------
+const DRIVERS = [
+  { name: "Zip", note: "Speedy fox", fur: "#FF8A3D", ear: true, visor: "#9FD8FF" },
+  { name: "Bolt", note: "Friendly robot", fur: "#B8C2D9", robot: true, visor: "#7CF2A8" },
+  { name: "Mo", note: "Calm panda", fur: "#FFFFFF", panda: true, visor: "#FFD1E0" },
+  { name: "Pip", note: "Brave penguin", fur: "#2D3550", beak: true, visor: "#FFE66D" },
+];
+function face(d, s = 1) {
+  // a head in a helmet, centred on (0,0), radius ~28
+  let g = `<g transform="scale(${s})">`;
+  if (d.ear) g += `<path d="M-22 -18 L-30 -44 L-8 -26 Z M22 -18 L30 -44 L8 -26 Z" fill="${d.fur}" stroke="#1F2A44" stroke-width="3"/>`;
+  if (d.panda) g += `<circle cx="-22" cy="-24" r="10" fill="#1F2A44"/><circle cx="22" cy="-24" r="10" fill="#1F2A44"/>`;
+  if (d.robot) g += `<line x1="0" y1="-30" x2="0" y2="-46" stroke="#1F2A44" stroke-width="3"/><circle cx="0" cy="-48" r="5" fill="#E8505B" stroke="#1F2A44" stroke-width="2"/>`;
+  g += `<circle r="28" fill="${d.fur}" stroke="#1F2A44" stroke-width="3"/>`;
+  if (d.ear) g += `<ellipse cx="0" cy="12" rx="16" ry="11" fill="#FFF3E6"/>`;
+  if (d.panda) g += `<ellipse cx="-11" cy="-2" rx="8" ry="10" fill="#1F2A44"/><ellipse cx="11" cy="-2" rx="8" ry="10" fill="#1F2A44"/>`;
+  if (d.beak) g += `<ellipse cx="0" cy="6" rx="18" ry="16" fill="#fff"/>`;
+  // helmet with visor
+  g += `<path d="M-30 -2 A30 30 0 0 1 30 -2 L30 -10 A30 30 0 0 0 -30 -10 Z" fill="#E8505B" stroke="#1F2A44" stroke-width="3"/>`;
+  g += `<path d="M-31 -6 A31 31 0 0 1 31 -6 A31 26 0 0 0 -31 -6 Z" fill="#E8505B" stroke="#1F2A44" stroke-width="3" transform="translate(0,-8)"/>`;
+  g += `<rect x="-22" y="-16" width="44" height="13" rx="6" fill="${d.visor}" stroke="#1F2A44" stroke-width="2.5" opacity=".9"/>`;
+  // eyes and smile
+  const ec = d.panda ? "#fff" : "#1F2A44";
+  g += `<circle cx="-10" cy="-1" r="${d.robot ? 4 : 3.5}" fill="${ec}"/><circle cx="10" cy="-1" r="${d.robot ? 4 : 3.5}" fill="${ec}"/>`;
+  if (d.beak) g += `<path d="M-6 9 L6 9 L0 16 Z" fill="#FF9F1C" stroke="#1F2A44" stroke-width="2"/>`;
+  else if (d.robot) g += `<rect x="-9" y="11" width="18" height="5" rx="2" fill="#1F2A44"/>`;
+  else g += `<path d="M-8 12 Q0 19 8 12" fill="none" stroke="#1F2A44" stroke-width="3" stroke-linecap="round"/>`;
+  if (d.ear) g += `<circle cx="0" cy="8" r="3.5" fill="#1F2A44"/>`;
+  return g + "</g>";
+}
+function kart(color, d, flame = false) {
+  return `<g>
+    ${flame ? `<g id="flame"><path d="M14 104 Q-30 96 -6 110 Q-34 118 12 118 Z" fill="#FFB020" stroke="#E8505B" stroke-width="3"/><path d="M14 106 Q-10 104 4 112 Q-12 116 12 115 Z" fill="#FFE66D"/></g>` : ""}
+    <ellipse cx="130" cy="140" rx="112" ry="9" fill="rgba(0,0,0,.18)"/>
+    <path d="M22 116 L40 82 L110 76 L150 50 L196 50 L214 78 L244 88 L244 116 Z" fill="${color}" stroke="#1F2A44" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M150 50 L196 50 L210 74 L140 74 Z" fill="rgba(255,255,255,.35)"/>
+    <rect x="190" y="88" width="46" height="14" rx="4" fill="#FFE66D" stroke="#1F2A44" stroke-width="3"/>
+    <text x="213" y="99" font-family="Kalam" font-weight="700" font-size="12" text-anchor="middle" fill="#1F2A44">L9</text>
+    <rect x="16" y="76" width="30" height="10" rx="3" fill="#1F2A44"/><rect x="24" y="64" width="6" height="14" fill="#1F2A44"/>
+    <g transform="translate(118 50)">${face(d, .78)}</g>
+    <g class="k-wheel"><circle cx="64" cy="118" r="22" fill="#1F2A44"/><circle cx="64" cy="118" r="10" fill="#C7CDDA"/><path d="M64 98 L64 138 M44 118 L84 118" stroke="#5A6175" stroke-width="3"/></g>
+    <g class="k-wheel"><circle cx="208" cy="118" r="22" fill="#1F2A44"/><circle cx="208" cy="118" r="10" fill="#C7CDDA"/><path d="M208 98 L208 138 M188 118 L228 118" stroke="#5A6175" stroke-width="3"/></g>
+  </g>`;
+}
+// garage
+document.getElementById("drivers").innerHTML = DRIVERS.map((d, i) => `<div class="drv${i === 0 ? " on" : ""}"><svg width="110" height="110" viewBox="-55 -60 110 110">${face(d, 1.4)}</svg><b>${d.name}</b><span>${d.note}</span></div>`).join("");
+document.getElementById("showKart").innerHTML = kart("#E8505B", DRIVERS[0], false);
+
+// ---------- race scenery (each layer is two copies side by side, scrolled in a loop) ----------
+const R = (a, b) => a + Math.random() * (b - a);
+function strip(w, h, fn) { let s = ""; for (const off of [0, 1280]) s += fn(off); return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${s}</svg>`; }
+document.getElementById("Lclouds").innerHTML = strip(2560, 300, (o) => [120, 520, 880, 1150].map((x, i) => `<g transform="translate(${o + x} ${110 + (i % 2) * 50})" opacity=".95"><ellipse rx="70" ry="24" fill="#fff"/><ellipse cx="-30" cy="-14" rx="34" ry="24" fill="#fff"/><ellipse cx="22" cy="-20" rx="40" ry="30" fill="#fff"/></g>`).join(""));
+document.getElementById("Lhills").innerHTML = strip(2560, 470, (o) => `<path d="M${o} 470 L${o} 330 Q${o + 160} 230 ${o + 330} 320 Q${o + 480} 250 ${o + 640} 300 Q${o + 820} 200 ${o + 980} 310 Q${o + 1120} 260 ${o + 1280} 330 L${o + 1280} 470 Z" fill="#A6D98A"/><path d="M${o} 470 L${o} 380 Q${o + 220} 320 ${o + 420} 380 Q${o + 640} 330 ${o + 860} 390 Q${o + 1060} 340 ${o + 1280} 380 L${o + 1280} 470 Z" fill="#8CCB74"/>`);
+document.getElementById("Ltown").innerHTML = strip(2560, 460, (o) => {
+  let s = "";
+  [[40, 90, 110, "#F4B860"], [170, 70, 150, "#9DB4FF"], [270, 100, 90, "#FF9C9C"], [690, 80, 130, "#C9A6FF"], [800, 110, 100, "#7CF2A8"], [1120, 90, 140, "#F4B860"]].forEach(([x, w, h, c]) => {
+    s += `<rect x="${o + x}" y="${452 - h}" width="${w}" height="${h}" fill="${c}" stroke="#1F2A44" stroke-width="3"/>`;
+    for (let yy = 452 - h + 14; yy < 440; yy += 26) for (let xx = x + 12; xx < x + w - 16; xx += 24) s += `<rect x="${o + xx}" y="${yy}" width="12" height="12" fill="#FFF8D6" stroke="#1F2A44" stroke-width="1.5"/>`;
+  });
+  // a maths billboard and the crowd
+  s += `<g transform="translate(${o + 420} 300)"><rect width="230" height="96" rx="6" fill="#fff" stroke="#1F2A44" stroke-width="4"/><text x="115" y="44" text-anchor="middle" font-family="Kalam" font-weight="700" font-size="30" fill="#E8505B">y = mx + c</text><text x="115" y="76" text-anchor="middle" font-family="Lexend" font-size="15" fill="#1F2A44">Maths Grand Prix</text><rect x="40" y="96" width="8" height="56" fill="#1F2A44"/><rect x="182" y="96" width="8" height="56" fill="#1F2A44"/></g>`;
+  s += `<g transform="translate(${o + 930} 380)">${[0, 1, 2, 3, 4, 5].map((k) => `<g transform="translate(${k * 28} ${k % 2 ? -6 : 0})"><circle r="11" fill="${["#FF9F1C", "#2F5BD3", "#E8505B", "#1E8E4E", "#8A4FFF", "#F4B860"][k]}" stroke="#1F2A44" stroke-width="2"/><rect x="-10" y="10" width="20" height="40" rx="6" fill="${["#FF9F1C", "#2F5BD3", "#E8505B", "#1E8E4E", "#8A4FFF", "#F4B860"][k]}" stroke="#1F2A44" stroke-width="2"/>${k % 2 ? `<path d="M10 -6 L22 -30 L36 -24 Z" fill="#FFE66D" stroke="#1F2A44" stroke-width="2"/>` : ""}</g>`).join("")}</g>`;
+  return s;
+});
+document.getElementById("Lroad").innerHTML = strip(2560, 150, (o) => { let s = ""; for (let x = 0; x < 1280; x += 160) s += `<rect x="${o + x}" y="69" width="90" height="12" rx="4" fill="#fff" opacity=".85"/>`; return s; });
+// (no verge scenery behind the question bar)
+if (0) document.getElementById("Lverge").innerHTML = strip(2560, 110, (o) => { let s = ""; for (let x = 30; x < 1280; x += 210) s += `<g transform="translate(${o + x} 40)"><rect x="-4" y="10" width="8" height="30" fill="#8B5E3C"/><circle r="22" fill="#4FA35C" stroke="#1F2A44" stroke-width="2.5"/></g><g transform="translate(${o + x + 110} 70)"><circle r="7" fill="#FFE66D"/><circle cx="14" r="6" fill="#FF8C8C"/></g>`; return s; });
+
+// karts and gauge
+const ME = DRIVERS[0];
+document.getElementById("myKart").innerHTML = kart("#E8505B", ME, true);
+document.getElementById("ghostKart").innerHTML = kart("#9FB7D8", ME, false);
+const prog = document.getElementById("prog");
+document.getElementById("pMe").innerHTML = `<svg width="38" height="38" viewBox="-36 -50 72 88">${face(ME, 1.05)}</svg><small>You</small>`;
+for (let i = 1; i < 12; i++) prog.insertAdjacentHTML("beforeend", `<span class="cp" style="left:calc(${(i / 12) * 100}% - ${(i / 12) * 30}px)"></span>`);
+function gauge(v) { // v from 0 to 1
+  const a = Math.PI * (1 - v), x = 75 + 52 * Math.cos(a), y = 82 - 52 * Math.sin(a);
+  document.getElementById("gauge").innerHTML = `<path d="M17 82 A58 58 0 0 1 133 82" fill="#1F2A44" stroke="#1F2A44" stroke-width="18" stroke-linecap="round"/><path d="M17 82 A58 58 0 0 1 133 82" fill="none" stroke="#3B4870" stroke-width="12"/><path d="M17 82 A58 58 0 0 1 ${75 + 58 * Math.cos(a)} ${82 - 58 * Math.sin(a)}" fill="none" stroke="${v > .75 ? "#FFB020" : "#7CF2A8"}" stroke-width="12" stroke-linecap="round"/><line x1="75" y1="82" x2="${x}" y2="${y}" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="75" cy="82" r="6" fill="#FFE66D"/><text x="75" y="64" text-anchor="middle" font-family="Kalam" font-weight="700" font-size="16" fill="#fff">${v > .75 ? "TURBO" : "SPEED"}</text>`;
+}
+
+// ---------- demo script: a few questions, right and wrong ----------
+const Q = [
+  { tag: ["Yellow", "#FFE66D"], q: `Which line is parallel to <span class="m">y = 3x − 2</span>?`, opts: ["y = 3x + 5", "y = −3x", "y = ⅓x"], right: 0, pick: 0, say: "Woo! Same gradient! 🔥" },
+  { tag: ["Yellow", "#FFE66D"], q: `Perpendicular gradient to <span class="m">4</span>?`, opts: ["−4", "¼", "−¼"], right: 2, pick: 0, say: "Oops! Flip it, then change the sign…" },
+  { tag: ["Green", "#7CF2A8"], q: `Gradients <span class="m">2</span> and <span class="m">−½</span>: parallel or perpendicular?`, opts: ["Parallel", "Perp."], right: 1, pick: 1, say: "2 × (−½) = −1. Turbo! 🏎️" },
+  { tag: ["Red", "#FF9C9C"], q: `<span class="m">y = ⅔x + 1</span> ⟂ ? through <span class="m">(0, 4)</span>`, opts: ["y = −3⁄2x + 4", "y = ⅔x + 4", "y = 3⁄2x + 4"], right: 0, pick: 0, say: "Red question, nailed it! ⭐" },
+];
+let qi = 0, score = 1240, streak = 3, qn = 7, meX = 360, ghX = 470, speed = 7, target = 7, myProg = 0.5, ghProg = 0.56;
+const $ = (id) => document.getElementById(id);
+function showQ() {
+  const q = Q[qi % Q.length];
+  $("qtag").textContent = q.tag[0]; $("qtag").style.background = q.tag[1];
+  $("qtext").innerHTML = q.q; $("qn").textContent = "Q" + qn;
+  $("ans").innerHTML = q.opts.map((o) => `<span>${o}</span>`).join("");
+  setTimeout(answer, 2300);
+}
+function answer() {
+  const q = Q[qi % Q.length], tiles = $("ans").children, ok = q.pick === q.right;
+  tiles[q.pick].classList.add(ok ? "ok" : "no");
+  bubble(q.say);
+  if (ok) {
+    score += 100 * Math.min(5, streak + 1); streak = Math.min(5, streak + 1);
+    target = streak >= 3 ? 16 : 11; meX = Math.min(560, meX + 70); myProg = Math.min(.95, myProg + 0.08);
+    const p = $("pop"); p.textContent = `+${100 * streak} ${streak >= 3 ? "TURBO!" : "BOOST!"}`; p.classList.remove("go"); void p.offsetWidth; p.classList.add("go");
+    $("lines").classList.add("on");
+  } else {
+    streak = 0; target = 4; meX = Math.max(260, meX - 60); myProg += 0.01;
+    const sm = $("smoke"); sm.style.left = meX - 20 + "px"; sm.classList.remove("go"); void sm.offsetWidth; sm.classList.add("go");
+    $("myKart").animate([{ transform: `translate(${meX}px, 430px) rotate(0)` }, { transform: `translate(${meX}px, 430px) rotate(-6deg)` }, { transform: `translate(${meX}px, 430px) rotate(5deg)` }, { transform: `translate(${meX}px, 430px) rotate(0)` }], { duration: 700 });
+    $("lines").classList.remove("on");
+  }
+  ghProg = Math.min(.95, ghProg + 0.07);
+  $("score").textContent = score.toLocaleString("en-GB");
+  $("streak").textContent = streak ? `×${streak} 🔥` : "×0";
+  $("streakPill").style.transform = "scale(1.12)"; setTimeout(() => ($("streakPill").style.transform = ""), 220);
+  $("pMe").style.left = `calc(${myProg * 100}% - ${myProg * 30}px)`; $("pGhost").style.left = `calc(${ghProg * 100}% - ${ghProg * 30}px)`;
+  setTimeout(() => { $("lines").classList.remove("on"); target = 7; qi++; qn = qn >= 11 ? 7 : qn + 1; if (qn === 7) { myProg = .5; ghProg = .56; score = 1240; streak = 3; } showQ(); }, 2200);
+}
+function bubble(t) { const b = $("bubble"); b.textContent = t; b.style.left = meX + 150 + "px"; b.animate([{ transform: "scale(.6)", opacity: 0 }, { transform: "scale(1.08)", opacity: 1 }, { transform: "scale(1)", opacity: 1 }], { duration: 300 }); }
+
+// animation loop: scroll the layers, move the karts
+let off = 0, last = performance.now(), t0 = last;
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now; speed += (target - speed) * Math.min(1, dt * 3); off += speed * dt * 60;
+  const L = (id, f) => ($(id).style.transform = `translateX(${-((off * f) % 1280)}px)`);
+  L("Lclouds", .08); L("Lhills", .25); L("Ltown", .55); L("Lroad", 1.4);
+  const bob = Math.sin(now / 90) * 2, gb = Math.sin(now / 110) * 2;
+  const gx = ghX + Math.sin((now - t0) / 1800) * 40;
+  $("myKart").style.transform = `translate(${meX}px, ${430 + bob}px)`;
+  $("ghostKart").style.transform = `translate(${gx}px, ${404 + gb}px) scale(.9)`;
+  $("flame").style.opacity = speed > 10 ? 1 : .25; $("flame").style.transform = `scale(${speed > 10 ? 1 + Math.random() * .25 : .8})`;
+  gauge(Math.min(1, speed / 18));
+  requestAnimationFrame(frame);
+}
+showQ(); requestAnimationFrame(frame);
+
+// ---------- photo finish ----------
+document.getElementById("pf").innerHTML = `<rect x="0" y="280" width="700" height="140" fill="#4A4F60"/><g transform="translate(270 196) scale(1.05)">${kart("#E8505B", ME, true)}</g><g transform="translate(190 150) scale(.95)" opacity=".5" style="filter:grayscale(1)">${kart("#9FB7D8", ME)}</g><text x="140" y="140" font-family="Kalam" font-weight="700" font-size="22" fill="#8EC5FF">your ghost</text><text x="420" y="190" font-family="Kalam" font-weight="700" font-size="24" fill="#E8505B">you!</text>`;
+document.getElementById("confetti").innerHTML = Array.from({ length: 46 }, (_, i) => `<i style="left:${R(0, 1280)}px;background:${["#FFE66D", "#E8505B", "#7CF2A8", "#8EC5FF", "#FF9F1C"][i % 5]};animation-duration:${R(3, 6)}s;animation-delay:${-R(0, 6)}s"></i>`).join("");
+</script>
+</body>
+</html>

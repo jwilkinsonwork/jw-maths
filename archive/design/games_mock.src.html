@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L9 Game Mock-ups</title>
+<style>
+@font-face { font-family: "Kalam"; font-weight: 400; src: url(FONT_KALAM_400) format("woff2"); }
+@font-face { font-family: "Kalam"; font-weight: 700; src: url(FONT_KALAM_700) format("woff2"); }
+@font-face { font-family: "Lexend"; font-weight: 400; src: url(FONT_LEXEND_400) format("woff2"); }
+@font-face { font-family: "Lexend"; font-weight: 500; src: url(FONT_LEXEND_500) format("woff2"); }
+@font-face { font-family: "Lexend"; font-weight: 700; src: url(FONT_LEXEND_700) format("woff2"); }
+:root { --ink: #1F2A44; --ink2: #4A5578; --page: #FEFEFC; --margin: #E8505B; --hl: #FFE66D; --grid: #EFF2F7; --blue: #2F5BD3; --green: #1E8E4E; --teal: #1E8E7E; --sky: #EAF3FF; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #E9E6DC; color: var(--ink); font-family: "Lexend", system-ui, sans-serif; }
+.wrap { max-width: 1320px; margin: 0 auto; padding: 26px 20px 60px; }
+h1.top { font: 700 46px/1.1 "Kalam", cursive; margin: 0 0 6px; }
+.lead { color: var(--ink2); max-width: 900px; line-height: 1.55; margin: 0 0 8px; }
+.rules { display: flex; gap: 12px; flex-wrap: wrap; margin: 12px 0 6px; }
+.rules span { background: #fff; border: 2px solid var(--ink); border-radius: 999px; padding: 6px 14px; font-size: 14px; box-shadow: -3px 3px 0 var(--ink); }
+.sec { font: 700 30px "Kalam"; margin: 38px 0 4px; }
+.sub { color: var(--ink2); margin: 0 0 12px; max-width: 980px; line-height: 1.5; }
+.sub b { color: var(--ink); }
+.frame { width: 100%; aspect-ratio: 16 / 9; position: relative; overflow: hidden; border-radius: 6px; box-shadow: 0 12px 34px rgba(31,42,68,.25); }
+.scr { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; background: var(--page); background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 28px 28px; border: 2px solid var(--ink); overflow: hidden; }
+/* heads-up bar */
+.hud { position: absolute; left: 0; right: 0; top: 0; height: 74px; display: flex; align-items: center; gap: 14px; padding: 0 22px; background: var(--ink); color: #fff; }
+.hud .t { font: 700 30px "Kalam"; flex: 1; white-space: nowrap; }
+.hud .t small { font: 500 14px "Lexend"; opacity: .7; margin-left: 10px; }
+.pill { background: rgba(255,255,255,.12); border-radius: 999px; padding: 6px 14px; font: 600 15px "Lexend"; white-space: nowrap; }
+.pill b { font: 700 22px "Kalam"; margin-left: 6px; }
+.pill.streak { background: var(--hl); color: var(--ink); }
+.pill.best { background: transparent; border: 1.5px solid rgba(255,255,255,.4); }
+.lives { font-size: 22px; letter-spacing: 2px; }
+.panel { position: absolute; background: #fff; border: 2px solid var(--ink); border-radius: 8px; box-shadow: -5px 5px 0 var(--ink); padding: 16px 20px; }
+.panel h3 { font: 700 26px/1.15 "Kalam"; margin: 0 0 8px; }
+.panel p { margin: 0 0 10px; font-size: 19px; line-height: 1.45; }
+.m { font-family: "Times New Roman", serif; font-style: italic; font-size: 1.1em; white-space: nowrap; }
+.btn { display: inline-block; font: 600 18px "Lexend"; padding: 11px 20px; border: 2px solid var(--ink); border-radius: 8px; background: #fff; box-shadow: -3px 3px 0 var(--ink); margin: 4px 6px 4px 0; }
+.btn.go { background: var(--hl); }
+.btn.big { font-size: 22px; padding: 14px 24px; }
+.tile { display: inline-flex; align-items: center; justify-content: center; min-width: 92px; height: 70px; font: 400 30px "Times New Roman", serif; font-style: italic; border: 2px solid var(--ink); border-radius: 8px; background: #fff; box-shadow: -3px 3px 0 var(--ink); margin: 6px 8px 6px 0; }
+.tile.pick { background: var(--hl); outline: 3px solid var(--margin); outline-offset: 2px; }
+.box { display: inline-block; min-width: 70px; height: 50px; line-height: 46px; text-align: center; border: 2.5px solid var(--ink); border-radius: 6px; background: #fff; font: 400 28px "Times New Roman", serif; font-style: italic; vertical-align: middle; }
+.toast { position: absolute; padding: 8px 14px; border-radius: 8px; font: 700 18px "Lexend"; border: 2px solid var(--ink); box-shadow: -3px 3px 0 var(--ink); }
+.toast.good { background: #DDF5E5; color: #14683A; }
+.toast.bad { background: #FFE1E1; color: #A3262F; }
+.note { position: absolute; font: 400 20px "Kalam"; color: var(--margin); }
+.real { position: absolute; right: 18px; bottom: 14px; background: var(--hl); border: 2px solid var(--ink); border-radius: 6px; padding: 6px 12px; font: 600 14px "Lexend"; transform: rotate(-1.5deg); }
+svg text { font-family: "Lexend", sans-serif; }
+/* the four reusable formats: smaller frames */
+.grid4 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.grid4 .cap { font: 700 22px "Kalam"; margin: 10px 0 2px; } .grid4 .cap + p { margin: 0; color: var(--ink2); font-size: 15px; line-height: 1.45; }
+@keyframes flow { to { stroke-dashoffset: -40; } }
+.water { stroke-dasharray: 14 12; animation: flow .9s linear infinite; }
+@keyframes blink { 50% { opacity: .25; } }
+.blink { animation: blink 1s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-5px); } }
+.bob { animation: bob 2.4s ease-in-out infinite; }
+@keyframes hit { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-5px); } }
+.hit { animation: hit 1.6s ease-in-out infinite; }
+.foot { margin-top: 40px; color: var(--ink2); font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 class="top">L9 Games: Mock-ups</h1>
+  <p class="lead">One screen from each game idea, in the lesson's own style, so you can see how each would feel. The planes, train, water and boss move; nothing here is playable yet. Every game uses the same scoring, so students learn it once:</p>
+  <div class="rules"><span>✔ Correct: +100 × streak</span><span>🔥 Streak multiplier up to ×5</span><span>✘ Wrong: streak resets, no points lost</span><span>⭐ Personal best saved on the device</span><span>📤 Score sent to your class Sheet</span></div>
+
+  <div class="sec">1 · Air Traffic Control</div>
+  <p class="sub"><b>The idea:</b> planes fly in on straight-line paths. Students mark each pair as <b>safe</b> (parallel paths never meet) or a <b>collision risk</b> (different gradients cross). Later rounds give one plane's equation and two points on the other's path. <b>Real life:</b> controllers keep planes on separated, parallel routes.</p>
+  <div class="frame"><div class="scr" id="atc">
+    <div class="hud"><div class="t">✈ Air Traffic Control <small>Round 2 of 5</small></div><span class="pill">Score<b>1,240</b></span><span class="pill streak">Streak<b>×3 🔥</b></span><span class="pill best">Best<b>1,880</b></span><span class="lives">❤️❤️🤍</span></div>
+    <svg id="atcSvg" width="760" height="620" style="position:absolute;left:18px;top:88px"></svg>
+    <div class="panel" style="left:800px;top:104px;width:458px">
+      <h3>Flights BA214 and EZ88</h3>
+      <p>BA214 flies along <span class="m">y = 2x + 3</span>.<br>EZ88 passes through <span class="m">(0, −2)</span> and <span class="m">(2, 2)</span>.</p>
+      <p style="font-size:17px;color:var(--ink2)">Can they share this airspace?</p>
+      <span class="btn big go">✓ Safe: parallel</span><br><span class="btn big">⚠ Collision risk</span>
+    </div>
+    <div class="toast good" style="left:800px;top:430px">✓ Safe! Both have gradient 2. +300</div>
+    <div class="panel" style="left:800px;top:500px;width:458px;padding:12px 16px">
+      <p style="font-size:16px;margin:0"><b>Next:</b> FR31 is heading in on <span class="m">y = −½x + 4</span>… 🔴 radar says it crosses BA214's path.</p>
+    </div>
+    <div class="real">Real life: air traffic control</div>
+  </div></div>
+
+  <div class="sec">2 · Rail Engineer</div>
+  <p class="sub"><b>The idea:</b> one rail is already laid. Students type the equation of the second rail through a given station. If it's parallel, the train runs; if not, the rails cross and the train comes off (a cartoon "derailed!", no crash scene). <b>Real life:</b> track rails must stay the same distance apart, which means parallel.</p>
+  <div class="frame"><div class="scr" id="rail">
+    <div class="hud"><div class="t">🚆 Rail Engineer <small>Level 3: through a station</small></div><span class="pill">Score<b>860</b></span><span class="pill streak">Streak<b>×2 🔥</b></span><span class="pill best">Best<b>1,420</b></span><span class="lives">❤️❤️❤️</span></div>
+    <svg id="railSvg" width="760" height="620" style="position:absolute;left:18px;top:88px"></svg>
+    <div class="panel" style="left:800px;top:104px;width:458px">
+      <h3>Lay the second rail</h3>
+      <p>Rail 1 is <span class="m">y = 3x + 1</span>.<br>Rail 2 must pass through <b>Kings Cross</b> at <span class="m">(1, 0)</span>.</p>
+      <p style="font-size:30px;margin:14px 0"><span class="m">y =</span> <span class="box">3</span> <span class="m">x +</span> <span class="box" style="background:#FFF8D6">−3</span></p>
+      <span class="btn big go">🚆 Lay the track</span>
+    </div>
+    <div class="panel" style="left:800px;top:448px;width:458px;padding:12px 16px">
+      <p style="font-size:15px;margin:0 0 6px;color:var(--ink2)">What a wrong answer looks like:</p>
+      <svg width="420" height="110" viewBox="0 0 420 110"><line x1="10" y1="100" x2="200" y2="10" stroke="#1F2A44" stroke-width="5"/><line x1="40" y1="20" x2="200" y2="100" stroke="#E8505B" stroke-width="5" stroke-dasharray="10 6"/><text x="98" y="60" font-size="34">💥</text><text x="230" y="52" font-size="20" font-weight="700" fill="#A3262F">Derailed!</text><text x="230" y="80" font-size="15" fill="#4A5578">The rails cross: gradients</text><text x="230" y="100" font-size="15" fill="#4A5578">3 and 2 aren't equal.</text></svg>
+    </div>
+    <div class="real">Real life: railway engineering</div>
+  </div></div>
+
+  <div class="sec">3 · City Grid Planner</div>
+  <p class="sub"><b>The idea:</b> main roads are on a town map. Students add side streets that meet them at exactly 90° by choosing the perpendicular gradient. Wrong angles make awkward junctions and fill the "traffic chaos" meter. <b>Real life:</b> town planning and safe road junctions.</p>
+  <div class="frame"><div class="scr" id="city">
+    <div class="hud"><div class="t">🏙 City Grid Planner <small>Build 4 of 6</small></div><span class="pill">Score<b>1,560</b></span><span class="pill streak">Streak<b>×4 🔥</b></span><span class="pill best">Best<b>1,560 ⭐</b></span><span class="pill" style="background:rgba(232,80,91,.25)">Traffic chaos <b>▮▮▯▯▯</b></span></div>
+    <svg id="citySvg" width="760" height="620" style="position:absolute;left:18px;top:88px"></svg>
+    <div class="panel" style="left:800px;top:104px;width:458px">
+      <h3>Build Station Road</h3>
+      <p>High Street runs along <span class="m">y = ½x + 1</span>. Station Road must meet it at a <b>right angle</b> at the school 🏫.</p>
+      <p style="font-size:17px;color:var(--ink2);margin-bottom:4px">Pick its gradient:</p>
+      <span class="tile">½</span><span class="tile">2</span><span class="tile pick">−2</span><span class="tile">−½</span><br>
+      <span class="btn go" style="margin-top:10px">🚧 Build road</span>
+    </div>
+    <div class="toast good" style="left:800px;top:470px">✓ 90° junction! ½ × (−2) = −1. +400</div>
+    <div class="real">Real life: town planning</div>
+  </div></div>
+
+  <div class="sec">4 · Pipe Fitter</div>
+  <p class="sub"><b>The idea:</b> water must reach a house. Every new pipe joins the last at a right angle, so students pick the negative reciprocal each time. Get it right and the water flows on; three leaks and the round ends. <b>Real life:</b> plumbing joints and pipe runs.</p>
+  <div class="frame"><div class="scr" id="pipe">
+    <div class="hud"><div class="t">🔧 Pipe Fitter <small>House 2</small></div><span class="pill">Score<b>620</b></span><span class="pill streak">Streak<b>×1</b></span><span class="pill best">Best<b>2,050</b></span><span class="pill" style="background:rgba(47,91,211,.3)">Leaks <b>💧 1 / 3</b></span></div>
+    <svg id="pipeSvg" width="760" height="620" style="position:absolute;left:18px;top:88px"></svg>
+    <div class="panel" style="left:800px;top:104px;width:458px">
+      <h3>Next joint</h3>
+      <p>The last pipe has gradient <span class="m" style="font-size:1.35em">¾</span>. The next pipe must turn at a right angle.</p>
+      <span class="tile">¾</span><span class="tile">−¾</span><span class="tile">4⁄3</span><span class="tile pick">−4⁄3</span><br>
+      <span class="btn go" style="margin-top:10px">🔧 Fit the pipe</span>
+    </div>
+    <div class="toast bad" style="left:800px;top:452px">💧 Leak! −¾ only changed the sign. Streak reset.</div>
+    <div class="note" style="left:806px;top:510px">Hint after a leak: flip it, then change the sign.</div>
+    <div class="real">Real life: plumbing</div>
+  </div></div>
+
+  <div class="sec">Game over: personal best and the class board</div>
+  <p class="sub">The same end screen for every game. Accuracy is shown first; the score can only be sent once per game, with a nickname the student chooses. The class board has three lists so more students get a chance to appear.</p>
+  <div class="frame"><div class="scr" id="end">
+    <div class="hud"><div class="t">✈ Air Traffic Control <small>Game over</small></div></div>
+    <div class="panel" style="left:40px;top:110px;width:560px;height:560px;text-align:center">
+      <div style="font:700 26px Kalam;color:var(--margin)" class="bob">⭐ New personal best! ⭐</div>
+      <div style="font:700 100px/1 Kalam;margin:6px 0 4px">1,980</div>
+      <div style="color:var(--ink2);font-size:17px">previous best 1,880</div>
+      <div style="display:flex;justify-content:center;gap:16px;margin:18px 0">
+        <div class="panel" style="position:static;padding:10px 16px;box-shadow:none"><div style="font:700 36px Kalam">92%</div><div style="font-size:14px">accuracy</div></div>
+        <div class="panel" style="position:static;padding:10px 16px;box-shadow:none"><div style="font:700 36px Kalam">9 🔥</div><div style="font-size:14px">longest streak</div></div>
+        <div class="panel" style="position:static;padding:10px 16px;box-shadow:none"><div style="font:700 36px Kalam">11/12</div><div style="font-size:14px">correct</div></div>
+      </div>
+      <p style="font-size:16px;margin:0 0 8px">Nickname for the class board</p>
+      <span class="box" style="width:260px;font:500 22px Lexend;font-style:normal">SkyCaptain7</span>
+      <div style="margin-top:14px"><span class="btn go">📤 Send to class board</span><span class="btn">↻ Play again</span></div>
+    </div>
+    <div class="panel" style="left:640px;top:110px;width:600px;height:560px">
+      <h3>Class board · 8X2 · this week</h3>
+      <div style="display:flex;gap:8px;margin:6px 0 14px"><span class="btn go" style="margin:0">🏆 Top score</span><span class="btn" style="margin:0">🔥 Longest streak</span><span class="btn" style="margin:0">📈 Most improved</span></div>
+      <table style="width:100%;border-collapse:collapse;font-size:19px" id="lb"></table>
+      <p style="font-size:13px;color:var(--ink2);margin-top:12px">Nicknames only. You show this from your Google Sheet on the board.</p>
+    </div>
+  </div></div>
+
+  <div class="sec">Formats that work in any lesson</div>
+  <p class="sub">The theme changes with the topic; the mechanics stay the same, so students already know how to play.</p>
+  <div class="grid4">
+    <div><div class="frame"><div class="scr">
+      <div class="hud"><div class="t">⏱ 60-Second Sprint</div><span class="pill streak">Streak<b>×5 🔥</b></span><span class="pill">Score<b>2,300</b></span></div>
+      <svg width="300" height="300" style="position:absolute;left:60px;top:240px"><circle cx="150" cy="150" r="120" fill="none" stroke="#EFF2F7" stroke-width="26"/><circle cx="150" cy="150" r="120" fill="none" stroke="#E8505B" stroke-width="26" stroke-dasharray="754" stroke-dashoffset="452" transform="rotate(-90 150 150)"/><text x="150" y="172" text-anchor="middle" font-family="Kalam" font-weight="700" font-size="76" fill="#1F2A44">24s</text></svg>
+      <div class="panel" style="left:420px;top:120px;width:810px;height:540px"><p style="font-size:50px;line-height:1.2;margin:30px 0 40px">What is the perpendicular gradient to <span class="m">5</span>?</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:20px"><span class="tile" style="height:130px;font-size:60px;margin:0">5</span><span class="tile" style="height:130px;font-size:60px;margin:0">−5</span><span class="tile" style="height:130px;font-size:60px;margin:0">⅕</span><span class="tile pick" style="height:130px;font-size:60px;margin:0">−⅕</span></div></div>
+    </div></div><div class="cap">60-second sprint</div><p>Quick-fire fluency. Best for a Do Now warm-up or the last five minutes.</p></div>
+
+    <div><div class="frame"><div class="scr">
+      <div class="hud"><div class="t">🔐 Escape Room: The Locked Lab</div><span class="pill">Clue<b>4 / 5</b></span></div>
+      <div class="panel" style="left:40px;top:120px;width:540px;height:540px;text-align:center"><div style="font-size:170px;margin-top:20px">🔒</div><div style="display:flex;justify-content:center;gap:12px;margin-top:24px"><span class="box" style="font-style:normal;font-size:46px;height:80px;line-height:76px;min-width:78px;">3</span><span class="box" style="font-style:normal;font-size:46px;height:80px;line-height:76px;min-width:78px;">7</span><span class="box" style="font-style:normal;font-size:46px;height:80px;line-height:76px;min-width:78px;">2</span><span class="box blink" style="font-style:normal;font-size:46px;height:80px;line-height:76px;min-width:78px;background:#FFF8D6">?</span><span class="box" style="font-style:normal;font-size:46px;height:80px;line-height:76px;min-width:78px;color:#aaa">?</span></div><p style="margin-top:26px;font-size:24px;color:var(--ink2)">Each answer unlocks one digit.</p></div>
+      <div class="panel" style="left:620px;top:120px;width:620px;height:540px"><h3 style="font-size:40px">Clue 4</h3><p style="font-size:36px;line-height:1.4">The laser beam travels along <span class="m">y = −3x + 2</span>. The mirror must be perpendicular. Its gradient is <span class="m">1 ÷ ?</span></p><p style="font-size:36px;margin-top:30px">The missing digit is <span class="box" style="font-size:40px;height:64px;line-height:60px;min-width:84px">?</span></p></div>
+    </div></div><div class="cap">Escape room</div><p>A short story with five linked questions. Good for multi-step lessons, or as the end-of-unit challenge.</p></div>
+
+    <div><div class="frame"><div class="scr">
+      <div class="hud"><div class="t">🐉 Boss Battle: Class vs The Gradient Goblin</div><span class="pill">Teacher screen</span></div>
+      <div style="position:absolute;left:90px;top:130px;font-size:300px;line-height:1" class="hit">👾</div>
+      <div style="position:absolute;left:60px;top:520px;width:460px"><div style="font:700 32px Kalam">Goblin HP</div><div style="height:44px;border:2.5px solid var(--ink);border-radius:6px;background:#fff;overflow:hidden"><div style="width:38%;height:100%;background:var(--margin)"></div></div></div>
+      <div class="panel" style="left:560px;top:120px;width:680px;height:540px"><h3 style="font-size:40px">Hit 7 of 10</h3><p style="font-size:38px;line-height:1.35">Is <span class="m">y = 4x</span> parallel to <span class="m">y = 4x − 9</span>?</p><p style="font-size:24px;color:var(--ink2);margin-top:22px">Count the class's answers with the Tally:</p><p style="font-size:30px">✔ 26 correct → <b>−26 HP</b> &nbsp; ✘ 3 wrong → goblin heals 3</p><div class="toast good" style="position:static;display:inline-block;margin-top:14px;font-size:28px">⚡ Critical hit! 90% correct</div></div>
+    </div></div><div class="cap">Boss battle (whole class)</div><p>On the projector, using the Tally you already have. The class wins or loses together, so nobody is singled out.</p></div>
+
+    <div><div class="frame"><div class="scr">
+      <div class="hud"><div class="t">🃏 Match the Pairs</div><span class="pill">Pairs<b>3 / 6</b></span><span class="pill streak">Streak<b>×2 🔥</b></span></div>
+      <div id="pairs" style="position:absolute;left:60px;top:110px;right:60px;bottom:40px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px"></div>
+    </div></div><div class="cap">Match the pairs</div><p>Flip cards to match equations with graphs, or lines with their perpendicular partners. Calm and good for revision.</p></div>
+  </div>
+
+  <p class="foot">© J. Wilkinson 2026 · All rights reserved · Mock-up only</p>
+</div>
+
+<script>
+// scale each 1280×720 screen to its frame
+function fit() { document.querySelectorAll(".frame").forEach((f) => { const s = f.querySelector(".scr"); s.style.transform = `scale(${f.clientWidth / 1280})`; }); }
+addEventListener("resize", fit); fit();
+
+// a small coordinate grid (−5…5) drawn into an SVG, with helpers to place things by x, y
+function plane(svgId, opts = {}) {
+  const svg = document.getElementById(svgId), W = 760, H = 620, ox = 30, oy = 20, U = Math.min((W - 60) / 10, (H - 40) / 10);
+  const X = (x) => ox + (x + 5) * U, Y = (y) => oy + (5 - y) * U;
+  let g = `<rect x="${X(-5)}" y="${Y(5)}" width="${10 * U}" height="${10 * U}" fill="${opts.bg || "#fff"}" stroke="#1F2A44" stroke-width="2" rx="6"/>`;
+  for (let i = -5; i <= 5; i++) g += `<line x1="${X(i)}" y1="${Y(-5)}" x2="${X(i)}" y2="${Y(5)}" stroke="${opts.gl || "#E6EAF2"}"/><line x1="${X(-5)}" y1="${Y(i)}" x2="${X(5)}" y2="${Y(i)}" stroke="${opts.gl || "#E6EAF2"}"/>`;
+  if (!opts.noAxes) { g += `<line x1="${X(-5)}" y1="${Y(0)}" x2="${X(5)}" y2="${Y(0)}" stroke="#8B93AE" stroke-width="2"/><line x1="${X(0)}" y1="${Y(-5)}" x2="${X(0)}" y2="${Y(5)}" stroke="#8B93AE" stroke-width="2"/>`;
+    for (let i = -4; i <= 4; i += 2) if (i) g += `<text x="${X(i)}" y="${Y(0) + 18}" font-size="13" text-anchor="middle" fill="#4A5578">${i}</text><text x="${X(0) - 8}" y="${Y(i) + 4}" font-size="13" text-anchor="end" fill="#4A5578">${i}</text>`; }
+  const clip = (m, c) => { const pts = []; for (const x of [-5, 5]) { const y = m * x + c; if (y >= -5 && y <= 5) pts.push([x, y]); } for (const y of [-5, 5]) { const x = (y - c) / m; if (x > -5 && x < 5) pts.push([x, y]); } return pts.slice(0, 2); };
+  return { svg, X, Y, U, clip, add: (s) => (g += s), done: () => (svg.innerHTML = g) };
+}
+
+// 1 · air traffic control: dashed flight paths, planes moving along them
+(() => {
+  const P = plane("atcSvg", { bg: "#F4F9FF" });
+  const path = (m, c, col, id, dash) => { const [[a, b], [d, e]] = P.clip(m, c); P.add(`<path id="${id}" d="M${P.X(a)} ${P.Y(b)} L${P.X(d)} ${P.Y(e)}" stroke="${col}" stroke-width="4" fill="none" ${dash ? 'stroke-dasharray="10 8"' : ""}/>`); };
+  path(2, 3, "#2F5BD3", "f1", 1); path(2, -2, "#2F5BD3", "f2", 1); path(-0.5, 4, "#E8505B", "f3", 1);
+  P.add(`<rect x="${P.X(1.4)}" y="${P.Y(-3.6)}" width="${2.8 * P.U}" height="${0.55 * P.U}" fill="#1F2A44" rx="4"/><text x="${P.X(2.8)}" y="${P.Y(-3.6) + 0.38 * P.U}" font-size="13" fill="#fff" text-anchor="middle">RUNWAY 27</text>`);
+  const plane_ = (pid, label, col, dur) => P.add(`<g><text font-size="34" text-anchor="middle" dominant-baseline="middle">✈️<animateMotion dur="${dur}s" repeatCount="indefinite" rotate="auto"><mpath href="#${pid}"/></animateMotion></text><text font-size="15" font-weight="700" fill="${col}" dy="-26">${label}<animateMotion dur="${dur}s" repeatCount="indefinite"><mpath href="#${pid}"/></animateMotion></text></g>`);
+  plane_("f1", "BA214", "#2F5BD3", 9); plane_("f2", "EZ88", "#2F5BD3", 11); plane_("f3", "FR31", "#E8505B", 13);
+  // where FR31 crosses BA214: 2x + 3 = −½x + 4 → x = 0.4
+  P.add(`<circle cx="${P.X(0.4)}" cy="${P.Y(3.8)}" r="16" fill="none" stroke="#E8505B" stroke-width="3" class="blink"/><text x="${P.X(0.4) + 22}" y="${P.Y(3.8) - 10}" font-size="15" font-weight="700" fill="#E8505B">⚠ crossing point</text>`);
+  P.done();
+})();
+
+// 2 · rail engineer: two parallel rails with sleepers, a train running along rail 2
+(() => {
+  const P = plane("railSvg", { bg: "#F7FBF4" });
+  const rail = (c, col, id) => { const [[a, b], [d, e]] = P.clip(3, c); P.add(`<path id="${id}" d="M${P.X(a)} ${P.Y(b)} L${P.X(d)} ${P.Y(e)}" stroke="${col}" stroke-width="7" fill="none" stroke-linecap="round"/>`); };
+  rail(1, "#1F2A44", "r1"); rail(-3, "#1E8E4E", "r2");
+  P.add(`<g><text font-size="38" text-anchor="middle" dominant-baseline="middle">🚆<animateMotion dur="5s" repeatCount="indefinite"><mpath href="#r2"/></animateMotion></text></g>`);
+  P.add(`<circle cx="${P.X(1)}" cy="${P.Y(0)}" r="9" fill="#E8505B" stroke="#1F2A44" stroke-width="2"/><text x="${P.X(1) + 14}" y="${P.Y(0) + 5}" font-size="16" font-weight="700">Kings Cross (1, 0)</text>`);
+  P.add(`<text x="${P.X(-4.7)}" y="${P.Y(4.3)}" font-size="17" font-weight="700" fill="#1F2A44">Rail 1: y = 3x + 1</text><text x="${P.X(2.5)}" y="${P.Y(2.6)}" font-size="17" font-weight="700" fill="#1E8E4E">Rail 2</text>`);
+  P.done();
+})();
+
+// 3 · city planner: a road map with blocks, the main road and the new road at 90°
+(() => {
+  const P = plane("citySvg", { bg: "#EEF2E6", gl: "#DDE3D2", noAxes: true });
+  [[-4.6, 4.6, 2, 1.4], [-1.8, 4.4, 1.6, 1.2], [2.4, -1.4, 2, 1.6], [-4.4, -2.6, 1.8, 2], [3, 4.4, 1.6, 1.2], [-1, -3.4, 2.2, 1.4]].forEach(([x, y, w, h]) => P.add(`<rect x="${P.X(x)}" y="${P.Y(y)}" width="${w * P.U}" height="${h * P.U}" fill="#C9D3E6" stroke="#8B93AE" rx="4"/>`));
+  const road = (m, c, col, w, dash) => { const [[a, b], [d, e]] = P.clip(m, c); P.add(`<line x1="${P.X(a)}" y1="${P.Y(b)}" x2="${P.X(d)}" y2="${P.Y(e)}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>` + (dash ? `<line x1="${P.X(a)}" y1="${P.Y(b)}" x2="${P.X(d)}" y2="${P.Y(e)}" stroke="#fff" stroke-width="2.5" stroke-dasharray="14 10"/>` : "")); };
+  road(0.5, 1, "#5A6175", 30, 1); road(-2, 6, "#5A6175", 22, 1);
+  // the new road, being built (lighter, dashed edge)
+  road(-2, 6, "rgba(255,230,109,.55)", 34, 0);
+  // right-angle marker at (2, 2)
+  const s = 0.45, ux = 1 / Math.hypot(1, 0.5), uy = 0.5 / Math.hypot(1, 0.5);
+  const a = [2 + s * ux, 2 + s * uy], b = [2 + s * ux - s * 0.447, 2 + s * uy + s * 0.894], c2 = [2 - s * 0.447, 2 + s * 0.894];
+  P.add(`<path d="M${P.X(a[0])} ${P.Y(a[1])} L${P.X(b[0])} ${P.Y(b[1])} L${P.X(c2[0])} ${P.Y(c2[1])}" fill="none" stroke="#E8505B" stroke-width="3"/>`);
+  P.add(`<text x="${P.X(2)}" y="${P.Y(2) + 8}" font-size="28" text-anchor="middle">🏫</text>`);
+  P.add(`<text x="${P.X(-4.6)}" y="${P.Y(-1.6)}" font-size="17" font-weight="700" fill="#1F2A44" transform="rotate(-26 ${P.X(-4.6)} ${P.Y(-1.6)})">High Street  y = ½x + 1</text>`);
+  P.add(`<text x="${P.X(2.6)}" y="${P.Y(-0.4)}" font-size="17" font-weight="700" fill="#1F2A44">Station Road</text>`);
+  P.add(`<text x="${P.X(-3.2)}" y="${P.Y(1.6)}" font-size="26">🚗</text><text x="${P.X(3.3)}" y="${P.Y(-3.2)}" font-size="26">🚌</text>`);
+  P.done();
+})();
+
+// 4 · pipe fitter: pipes turning at right angles, water flowing, one leak
+(() => {
+  const P = plane("pipeSvg", { bg: "#F6F8FC", noAxes: true });
+  const pts = [[-4.5, -4], [-0.5, -1], [1.3, -3.4]];     // gradient ¾, then −4/3 (the piece being placed)
+  P.add(`<path d="M${P.X(pts[0][0])} ${P.Y(pts[0][1])} L${P.X(pts[1][0])} ${P.Y(pts[1][1])}" stroke="#8B93AE" stroke-width="26" stroke-linecap="round"/>`);
+  P.add(`<path d="M${P.X(pts[0][0])} ${P.Y(pts[0][1])} L${P.X(pts[1][0])} ${P.Y(pts[1][1])}" stroke="#4FA3FF" stroke-width="10" fill="none" class="water"/>`);
+  // ghost of the next pipe (−4/3), placed at the joint
+  P.add(`<path d="M${P.X(pts[1][0])} ${P.Y(pts[1][1])} L${P.X(pts[1][0] + 2.4)} ${P.Y(pts[1][1] - 3.2)}" stroke="#FFE66D" stroke-width="26" stroke-linecap="round" opacity=".85" stroke-dasharray="2 0"/>`);
+  P.add(`<circle cx="${P.X(pts[1][0])}" cy="${P.Y(pts[1][1])}" r="18" fill="#5A6175" stroke="#1F2A44" stroke-width="3"/>`);
+  // a leak from the earlier wrong attempt
+  P.add(`<text x="${P.X(-2.6)}" y="${P.Y(-2.2)}" font-size="30" class="bob">💧</text>`);
+  // the house to reach and more pipe to come
+  P.add(`<text x="${P.X(3.4)}" y="${P.Y(3.2)}" font-size="70">🏠</text><path d="M${P.X(1.9)} ${P.Y(-4.2)} L${P.X(4)} ${P.Y(-1.4)} L${P.X(3.9)} ${P.Y(2)}" stroke="#C7CDDA" stroke-width="6" fill="none" stroke-dasharray="8 10"/>`);
+  P.add(`<text x="${P.X(-4.5)}" y="${P.Y(-4.6)}" font-size="15" font-weight="700" fill="#4A5578">gradient ¾</text><text x="${P.X(0.6)}" y="${P.Y(-0.5)}" font-size="15" font-weight="700" fill="#1F2A44">next: −4⁄3 ?</text>`);
+  P.add(`<text x="${P.X(-4.8)}" y="${P.Y(-3.4)}" font-size="34">🚰</text>`);
+  P.done();
+})();
+
+// leaderboard rows
+document.getElementById("lb").innerHTML = [["🥇", "SkyCaptain7", "1,980", 1], ["🥈", "MathsNinja", "1,940"], ["🥉", "Rocket_R", "1,720"], ["4", "Gradient Queen", "1,610"], ["5", "Zebra42", "1,520"], ["6", "Lightning", "1,390"], ["7", "Pixel", "1,300"], ["8", "Captain Fox", "1,210"]]
+  .map(([r, n, s, me]) => `<tr style="${me ? "background:#FFF3B0;font-weight:700" : ""}"><td style="padding:5px 8px;border-bottom:1px solid #E1E6F0;width:50px">${r}</td><td style="padding:5px 8px;border-bottom:1px solid #E1E6F0">${n}${me ? " (you)" : ""}</td><td style="padding:5px 8px;border-bottom:1px solid #E1E6F0;text-align:right;font:700 22px Kalam">${s}</td></tr>`).join("");
+
+// match the pairs cards
+document.getElementById("pairs").innerHTML = ["y = 2x + 1", "↻", "gradient −½", "↻", "↻", "y = −3x", "↻", "↻", "gradient ⅓", "↻", "y = ½x − 4", "↻"]
+  .map((t, i) => t === "↻" ? `<div style="border:2.5px solid #1F2A44;border-radius:10px;background:repeating-linear-gradient(45deg,#2F5BD3 0 10px,#3D6BE8 10px 20px);box-shadow:-4px 4px 0 #1F2A44"></div>` : `<div style="border:2.5px solid #1F2A44;border-radius:10px;background:${i === 5 || i === 8 ? "#DDF5E5" : "#fff"};box-shadow:-4px 4px 0 #1F2A44;display:grid;place-items:center;font:italic 28px 'Times New Roman',serif">${t}</div>`).join("");
+</script>
+</body>
+</html>

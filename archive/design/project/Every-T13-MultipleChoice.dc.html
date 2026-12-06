@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tabs: Multiple choice</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#14171F}a:hover{color:#1D4ED8}
+</style>
+</helmet>
+<style>
+.pg *{box-sizing:border-box}
+.card{background:#FFF;border:1px solid #E1E8EA;border-radius:14px}
+.tag{display:inline-block;font-size:13px;font-weight:600;border-radius:6px;padding:3px 10px}
+.btn{font:600 14px 'IBM Plex Sans',system-ui,sans-serif;height:38px;padding:0 16px;border-radius:8px;border:1px solid #C9D3D6;background:#FFF;color:#0B1F24;white-space:nowrap}
+.btn.p{background:#0F3D45;border-color:#0F3D45;color:#FFF}
+.btn.g{background:#F2B33D;border-color:#F2B33D;color:#0B1F24}
+.btn.s{height:32px;font-size:13px;padding:0 12px}
+.inp{font:500 18px 'IBM Plex Sans',system-ui,sans-serif;height:42px;width:200px;padding:0 12px;border:1.5px solid #C9D3D6;border-radius:8px;color:#0B1F24;background:#FFF}
+.chp{font:500 15px 'IBM Plex Sans',system-ui,sans-serif;height:38px;padding:0 14px;border:1.5px solid #C9D3D6;border-radius:8px;background:#FFF;color:#0B1F24}
+.cell{border-radius:10px;background:#EEF3F4;border:1px solid #E1E8EA;display:flex;align-items:center;justify-content:center;font-weight:600}
+.ch{font-size:12px;color:#5B6E73;text-align:center;display:flex;align-items:flex-end;justify-content:center;line-height:1.15}
+.num{flex:none;border-radius:50%;color:#FFF;font-weight:700;display:flex;align-items:center;justify-content:center}
+.sw{width:40px;height:22px;border-radius:11px;background:#0F3D45;position:relative;flex:none}
+.sw:after{content:"";position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#FFF}
+.sw.off{background:#C9D3D6}.sw.off:after{right:auto;left:3px}
+</style><div class="pg" style="width:1280px;height:720px;font-family:'IBM Plex Sans',system-ui,sans-serif;color:#0B1F24;background:#FFF;display:flex;flex-direction:column;overflow:hidden;position:relative"><header style="height:56px;flex:none;display:flex;align-items:center;gap:14px;padding:0 24px;background:#0F3D45;color:#FFFFFF"><span style="width:40px;height:40px;flex:none;border-radius:50%;background:#FFFFFF;display:flex;align-items:center;justify-content:center"><span aria-label="JW" style="width:34px;height:34px;flex:none;border-radius:50%;border:2px solid #C8102E;color:#C8102E;display:flex;align-items:center;justify-content:center;font:italic 700 14px Georgia,serif;transform:rotate(-8deg)">JW</span></span><span style="font-weight:600;font-size:16px">Significant figures</span><span style="font-size:14px;color:#BFD3D6">Year 8, Unit 5, Lesson 5</span><div style="flex:1"></div><div style="display:flex;border:1px solid rgba(255,255,255,.28);border-radius:8px;padding:3px">
+        <button type="button" style="font:600 13px 'IBM Plex Sans',system-ui,sans-serif;border:0;border-radius:6px;padding:6px 14px;background:#F2B33D;color:#0B1F24">Present</button>
+        <button type="button" style="font:500 13px 'IBM Plex Sans',system-ui,sans-serif;border:0;border-radius:6px;padding:6px 14px;background:transparent;color:#BFD3D6">Student work</button></div>
+      <button type="button" aria-label="Previous slide" style="width:34px;height:34px;border-radius:8px;border:1px solid rgba(255,255,255,.28);background:transparent;color:#FFFFFF">‹</button>
+      <span style="font-size:14px;font-variant-numeric:tabular-nums;color:#FFFFFF">30 / 44</span>
+      <button type="button" aria-label="Next slide" style="width:34px;height:34px;border-radius:8px;border:1px solid rgba(255,255,255,.28);background:transparent;color:#FFFFFF">›</button>
+      <button type="button" style="font:500 13px 'IBM Plex Sans',system-ui,sans-serif;height:34px;padding:0 14px;border-radius:8px;border:1px solid rgba(255,255,255,.28);background:transparent;color:#FFFFFF">Settings</button></header><nav aria-label="Lesson outline" style="flex:none;display:flex;padding:0 24px;background:#FFFFFF;border-bottom:1px solid #E1E8EA"><span style="flex:1;text-align:center;font-size:14px;padding:12px 0 13px;color:#5B6E73">Do Now</span><span style="flex:1;text-align:center;font-size:14px;padding:12px 0 13px;color:#5B6E73">Objectives</span><span style="flex:1;text-align:center;font-size:14px;padding:12px 0 13px;color:#5B6E73">Key words</span><span style="flex:1;text-align:center;font-size:14px;padding:12px 0 13px;color:#5B6E73">Explore</span><span style="flex:1;text-align:center;font-size:14px;padding:12px 0 13px;color:#5B6E73">L.O.1</span><span style="flex:1;text-align:center;font-size:14px;padding:12px 0 13px;color:#0B1F24;font-weight:700;box-shadow:inset 0 -4px 0 #F2B33D">L.O.2</span><span style="flex:1;text-align:center;font-size:14px;padding:12px 0 13px;color:#8A9A9E">Practice</span><span style="flex:1;text-align:center;font-size:14px;padding:12px 0 13px;color:#8A9A9E">Exit ticket</span><span style="flex:1;text-align:center;font-size:14px;padding:12px 0 13px;color:#8A9A9E">Plenary</span></nav><main style="flex:1;min-height:0;display:flex;flex-direction:column;gap:16px;padding:22px 48px 16px;position:relative"><div style="display:flex;align-items:flex-end;gap:20px"><div style="flex:1"><div style="font-size:16px;font-weight:600;color:#5B6E73">L.O.2: Multiple choice 1</div><h1 style="margin:2px 0 0;font-size:36px;line-height:1.12;font-weight:700;letter-spacing:-0.01em">What is the 2nd significant figure of 5.08?</h1><div style="width:56px;height:5px;border-radius:3px;background:#F2B33D;margin-top:10px"></div></div><button type="button" style="font:600 14px 'IBM Plex Sans',system-ui,sans-serif;height:40px;padding:0 16px;border-radius:8px;border:1px solid #0F3D45;background:#FFFFFF;color:#0F3D45">Tally answers</button></div><div style="flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:14px"><button type="button" style="display:flex;align-items:center;gap:22px;padding:0 26px;background:#FFFFFF;border:1.5px solid #E1E8EA;border-radius:12px;font:600 44px 'IBM Plex Sans',system-ui,sans-serif;color:#0B1F24;text-align:left"><span style="width:52px;height:52px;flex:none;border-radius:10px;background:#0F3D45;color:#FFFFFF;font-size:24px;font-weight:700;display:flex;align-items:center;justify-content:center">A</span>0</button><button type="button" style="display:flex;align-items:center;gap:22px;padding:0 26px;background:#FFFFFF;border:1.5px solid #E1E8EA;border-radius:12px;font:600 44px 'IBM Plex Sans',system-ui,sans-serif;color:#0B1F24;text-align:left"><span style="width:52px;height:52px;flex:none;border-radius:10px;background:#0F3D45;color:#FFFFFF;font-size:24px;font-weight:700;display:flex;align-items:center;justify-content:center">B</span>8</button><button type="button" style="display:flex;align-items:center;gap:22px;padding:0 26px;background:#FFFFFF;border:1.5px solid #E1E8EA;border-radius:12px;font:600 44px 'IBM Plex Sans',system-ui,sans-serif;color:#0B1F24;text-align:left"><span style="width:52px;height:52px;flex:none;border-radius:10px;background:#0F3D45;color:#FFFFFF;font-size:24px;font-weight:700;display:flex;align-items:center;justify-content:center">C</span>5</button><button type="button" style="display:flex;align-items:center;gap:22px;padding:0 26px;background:#FFFFFF;border:1.5px solid #E1E8EA;border-radius:12px;font:600 32px 'IBM Plex Sans',system-ui,sans-serif;color:#0B1F24;text-align:left"><span style="width:52px;height:52px;flex:none;border-radius:10px;background:#0F3D45;color:#FFFFFF;font-size:24px;font-weight:700;display:flex;align-items:center;justify-content:center">D</span>There isn't one</button></div><p style="margin:0;font-size:14px;color:#5B6E73">Choose A, B, C or D. On 3, everyone shows their answer.</p></main><footer style="flex:none;height:44px;display:flex;align-items:center;gap:14px;padding:0 48px;background:#EEF3F4;border-top:1px solid #E1E8EA"><span style="font-size:14px;font-weight:500;border-radius:8px;padding:5px 12px;color:#0F3D45;background:#FFFFFF">L.O.2: Identify the 1st, 2nd, 3rd (etc.) significant figures</span><div style="flex:1"></div><span style="font-size:12px;color:#5B6E73">© J. Wilkinson 2026 · All rights reserved</span></footer></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

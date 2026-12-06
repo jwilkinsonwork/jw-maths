@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L9 Mock-up · Bold Pink Style</title>
+<style>
+@font-face { font-family: "Anton"; src: url(FONT_ANTON) format("woff2"); font-weight: 400; }
+@font-face { font-family: "Space Grotesk"; src: url(FONT_SG400) format("woff2"); font-weight: 400; }
+@font-face { font-family: "Space Grotesk"; src: url(FONT_SG500) format("woff2"); font-weight: 500; }
+@font-face { font-family: "Space Grotesk"; src: url(FONT_SG700) format("woff2"); font-weight: 700; }
+:root { --pink: #FF4FA3; --pink2: #E0157A; --ink: #111014; --paper: #FFF8F1; --lime: #DBFF3D; --blue: #3D5AFE; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #1a1a1f; color: var(--ink); font-family: "Space Grotesk", system-ui, sans-serif; }
+.intro { max-width: 1280px; margin: 0 auto; padding: 28px 20px 8px; color: #fff; }
+.intro h1 { font: 400 44px/1 "Anton", sans-serif; letter-spacing: .01em; margin: 0 0 8px; text-transform: uppercase; }
+.intro p { margin: 0 0 6px; color: #c9c9d1; max-width: 860px; line-height: 1.5; }
+.label { max-width: 1280px; margin: 26px auto 10px; padding: 0 20px; color: #fff; font: 700 14px "Space Grotesk"; letter-spacing: .14em; text-transform: uppercase; opacity: .75; }
+.frame { width: min(1280px, calc(100vw - 40px)); aspect-ratio: 16 / 9; margin: 0 auto; position: relative; overflow: hidden; border-radius: 6px; box-shadow: 0 20px 60px rgba(0,0,0,.45); }
+.slide { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; background: var(--pink); overflow: hidden; }
+/* halftone dots, fading across the slide */
+.slide::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(circle, rgba(17,16,20,.22) 1.6px, transparent 1.9px); background-size: 12px 12px; -webkit-mask-image: linear-gradient(115deg, transparent 20%, #000 75%); mask-image: linear-gradient(115deg, transparent 20%, #000 75%); pointer-events: none; }
+.tape { position: absolute; background: var(--ink); color: #fff; font: 700 14px "Space Grotesk"; letter-spacing: .12em; text-transform: uppercase; padding: 7px 14px; }
+.sticker { position: absolute; display: grid; place-items: center; border-radius: 50%; background: var(--lime); border: 3px solid var(--ink); font: 400 30px/1 "Anton"; box-shadow: 5px 5px 0 var(--ink); }
+.huge { font-family: "Anton", sans-serif; text-transform: uppercase; line-height: .86; letter-spacing: -.005em; margin: 0; color: var(--ink); }
+.card { position: absolute; background: var(--paper); border: 3px solid var(--ink); border-radius: 10px; box-shadow: 8px 8px 0 var(--ink); padding: 18px 22px; transition: transform .35s cubic-bezier(.3,1.6,.5,1); }
+.card:hover { transform: rotate(0deg) translateY(-6px) !important; }
+.tag { display: inline-block; font: 700 13px "Space Grotesk"; letter-spacing: .1em; text-transform: uppercase; background: var(--pink); color: var(--ink); border: 2px solid var(--ink); border-radius: 999px; padding: 3px 10px; margin-bottom: 10px; }
+.q { font: 500 33px/1.3 "Space Grotesk"; }
+.m { font-style: italic; font-family: "Times New Roman", serif; font-size: 1.08em; white-space: nowrap; }
+/* lesson tracker: tape tabs down the left edge */
+.track { position: absolute; left: 0; top: 0; bottom: 0; width: 46px; background: var(--ink); display: flex; flex-direction: column; justify-content: center; gap: 4px; z-index: 3; }
+.track span { writing-mode: vertical-rl; transform: rotate(180deg); color: #8a8a96; font: 700 10px "Space Grotesk"; letter-spacing: .12em; text-transform: uppercase; text-align: center; padding: 6px 0; }
+.track span.now { color: var(--ink); background: var(--lime); font-size: 13px; padding: 14px 0; margin: 0 5px; border-radius: 4px; }
+.credit { position: absolute; right: 22px; bottom: 12px; font: 500 11px "Space Grotesk"; color: rgba(17,16,20,.6); z-index: 3; }
+.jw { position: absolute; left: 60px; bottom: 14px; font: 400 22px "Anton"; color: var(--ink); border: 2px solid var(--ink); border-radius: 50%; width: 42px; height: 42px; display: grid; place-items: center; transform: rotate(-10deg); z-index: 3; }
+@keyframes pop { 0% { transform: translateY(40px) rotate(var(--r)) scale(.9); opacity: 0; } 100% { transform: translateY(0) rotate(var(--r)); opacity: 1; } }
+.in { animation: pop .7s cubic-bezier(.3,1.5,.5,1) both; }
+@keyframes bob { 0%,100% { transform: rotate(var(--r)) translateY(0); } 50% { transform: rotate(var(--r)) translateY(-6px); } }
+.bob { animation: bob 4s ease-in-out infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+/* slide 2: parallel lines slide but never meet */
+@keyframes slideB { 0%,100% { transform: translateY(70px); } 50% { transform: translateY(-80px); } }
+.lineB { animation: slideB 5s ease-in-out infinite; }
+/* student page */
+.page { width: min(1280px, calc(100vw - 40px)); margin: 0 auto 60px; background: var(--paper); border-radius: 6px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.45); position: relative; }
+.page::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(circle, rgba(255,79,163,.28) 1.4px, transparent 1.7px); background-size: 14px 14px; -webkit-mask-image: linear-gradient(180deg, #000, transparent 55%); mask-image: linear-gradient(180deg, #000, transparent 55%); pointer-events: none; }
+.p-top { background: var(--ink); color: #fff; display: flex; align-items: center; gap: 16px; padding: 12px 22px; position: relative; }
+.p-top b { font: 400 26px "Anton"; text-transform: uppercase; letter-spacing: .02em; flex: 1; }
+.p-top .gear { width: 36px; height: 34px; border: 1px solid #555; border-radius: 8px; display: grid; place-items: center; }
+.tabs { display: flex; gap: 8px; padding: 18px 22px 6px; flex-wrap: wrap; position: relative; }
+.tabs span { font: 700 14px "Space Grotesk"; border: 2px solid var(--ink); border-radius: 999px; padding: 6px 14px; background: #fff; }
+.tabs span.on { background: var(--pink); box-shadow: 3px 3px 0 var(--ink); transform: rotate(-2deg); }
+.p-body { padding: 10px 22px 34px; position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+.p-body h2 { grid-column: 1 / -1; font: 400 64px/.9 "Anton"; text-transform: uppercase; margin: 6px 0 0; }
+.p-body h2 em { font-style: normal; background: var(--lime); padding: 0 10px; border: 3px solid var(--ink); display: inline-block; transform: rotate(-2deg); }
+.qc { background: #fff; border: 3px solid var(--ink); border-radius: 10px; box-shadow: 7px 7px 0 var(--ink); padding: 18px 20px; }
+.tier { display: inline-block; font: 700 12px "Space Grotesk"; letter-spacing: .12em; text-transform: uppercase; padding: 4px 10px; border: 2px solid var(--ink); transform: rotate(-3deg); margin-bottom: 10px; }
+.tier.g { background: #7CF2A8; } .tier.y { background: var(--lime); } .tier.r { background: #FF6B6B; }
+.qc .q { font-size: 22px; }
+.row { display: flex; gap: 10px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+.inp { flex: 1; min-width: 140px; height: 46px; border: 2.5px solid var(--ink); border-radius: 8px; padding: 0 12px; display: flex; align-items: center; color: #999; font: 500 18px "Space Grotesk"; }
+.btn { font: 700 16px "Space Grotesk"; padding: 11px 20px; border: 2.5px solid var(--ink); border-radius: 8px; background: var(--pink); box-shadow: 4px 4px 0 var(--ink); }
+.btn.alt { background: #fff; }
+.wrongs { font: 700 14px "Space Grotesk"; color: #D0103A; }
+.yn span { display: inline-block; font: 700 17px "Space Grotesk"; padding: 9px 18px; border: 2.5px solid var(--ink); border-radius: 8px; background: #fff; margin-right: 6px; }
+.yn span.on { background: var(--ink); color: #fff; }
+.honest { max-width: 1280px; margin: 0 auto 40px; padding: 0 20px; color: #c9c9d1; line-height: 1.55; }
+.honest b { color: #fff; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>L9 in a bold pink style</h1>
+  <p>A quick look at the lesson restyled after Nodeck's look: hot pink, halftone dots, tilted cards with heavy black shadows, condensed poster headlines and playful motion. Hover the cards to see them straighten. This is a mock-up only; nothing in your real lesson has changed.</p>
+</div>
+
+<div class="label">Teacher view · Slide 1 · Do Now</div>
+<div class="frame"><div class="slide">
+  <div class="track"><span class="now">Do Now</span><span>Aims</span><span>Words</span><span>Explore</span><span>Part 1</span><span>Part 2</span><span>Practice</span><span>Exit</span></div>
+  <div class="tape" style="left:92px;top:30px;transform:rotate(-1.5deg)">Year 8 · Linear graphs · L9 · Friday 20 November</div>
+  <h1 class="huge in" style="--r:-3deg;position:absolute;left:84px;top:72px;font-size:150px;transform:rotate(-3deg)">Do Now</h1>
+  <div class="tape in" style="--r:2deg;left:520px;top:110px;font-size:22px;padding:10px 18px;background:#fff;color:var(--ink);border:3px solid var(--ink);transform:rotate(2deg);letter-spacing:.06em">Parallel &amp; perpendicular lines</div>
+  <div class="sticker bob" style="--r:8deg;right:46px;top:34px;width:118px;height:118px;transform:rotate(8deg)">5:00</div>
+  <div style="position:absolute;left:526px;top:178px;font:500 17px 'Space Grotesk'">Write the date and title, then answer in your book.</div>
+
+  <div class="card in" style="--r:-2deg;left:92px;top:240px;width:540px;height:200px;transform:rotate(-2deg);animation-delay:.10s"><span class="tag">01 · Yesterday</span><div class="q">Is <span class="m">(−2, −3)</span> on the line <span class="m">y = 2x + 1</span>?</div></div>
+  <div class="card in" style="--r:1.5deg;left:664px;top:232px;width:540px;height:200px;transform:rotate(1.5deg);animation-delay:.18s"><span class="tag" style="background:var(--lime)">02 · Last week</span><div class="q">Find the gradient of the line through <span class="m">(1, 3)</span> and <span class="m">(3, 9)</span>.</div></div>
+  <div class="card in" style="--r:1deg;left:100px;top:466px;width:530px;height:200px;transform:rotate(1deg);animation-delay:.26s"><span class="tag" style="background:#7CF2A8">03 · Last month</span><div class="q">Write this as an inequality.</div>
+    <svg viewBox="0 0 440 50" width="440" style="margin-top:14px"><line x1="10" y1="25" x2="420" y2="25" stroke="#111" stroke-width="3"/><line x1="170" y1="25" x2="420" y2="25" stroke="#E0157A" stroke-width="6"/><polygon points="430,25 414,16 414,34" fill="#E0157A"/><circle cx="170" cy="25" r="9" fill="#FFF8F1" stroke="#E0157A" stroke-width="4"/><g font-family="Space Grotesk" font-size="15" text-anchor="middle">
+      <text x="10" y="48">−4</text><text x="90" y="48">−3</text><text x="170" y="48">−2</text><text x="250" y="48">−1</text><text x="330" y="48">0</text><text x="410" y="48">1</text></g></svg></div>
+  <div class="card in" style="--r:-1.5deg;left:664px;top:460px;width:540px;height:200px;transform:rotate(-1.5deg);animation-delay:.34s"><span class="tag" style="background:#9DB4FF">04 · Last year</span><div class="q">Work out <span class="m">−4 × −6</span>.</div></div>
+  <div class="jw">JW</div><div class="credit">© J. Wilkinson 2026 · All rights reserved</div>
+</div></div>
+
+<div class="label">Teacher view · Part 1 title page (animated)</div>
+<div class="frame"><div class="slide" style="background:var(--ink)">
+  <div class="track" style="background:#000"><span>Do Now</span><span>Aims</span><span>Words</span><span>Explore</span><span class="now">Part 1</span><span>Part 2</span><span>Practice</span><span>Exit</span></div>
+  <div class="tape" style="left:96px;top:44px;background:var(--pink);color:var(--ink);transform:rotate(-2deg)">Part 1 of 2 · Objective 1</div>
+  <h1 class="huge in" style="--r:-2deg;position:absolute;left:92px;top:118px;font-size:190px;color:var(--pink);transform:rotate(-2deg)">Parallel</h1>
+  <h1 class="huge in" style="--r:-2deg;position:absolute;left:100px;top:290px;font-size:190px;color:#fff;transform:rotate(-2deg);animation-delay:.12s">Lines</h1>
+  <div class="card in" style="--r:2deg;left:110px;top:560px;width:560px;transform:rotate(2deg);animation-delay:.3s;background:var(--lime)"><div class="q" style="font-size:24px"><b>Same gradient → they never meet.</b><br><span style="font-size:18px">Slide line B up and down: it still goes up 2 for every 1 across.</span></div></div>
+  <svg viewBox="0 0 520 520" width="470" height="470" style="position:absolute;right:40px;top:150px">
+    <defs><pattern id="g" width="52" height="52" patternUnits="userSpaceOnUse"><path d="M52 0H0V52" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="1.5"/></pattern></defs>
+    <rect width="520" height="520" fill="url(#g)"/>
+    <line x1="260" y1="0" x2="260" y2="520" stroke="rgba(255,255,255,.45)" stroke-width="2"/><line x1="0" y1="260" x2="520" y2="260" stroke="rgba(255,255,255,.45)" stroke-width="2"/>
+    <line x1="60" y1="520" x2="320" y2="0" stroke="#FF4FA3" stroke-width="9" stroke-linecap="round"/>
+    <g class="lineB"><line x1="200" y1="520" x2="460" y2="0" stroke="#DBFF3D" stroke-width="9" stroke-linecap="round"/></g>
+    <text x="300" y="40" fill="#FF4FA3" font-family="Anton" font-size="34">A</text>
+  </svg>
+  <div class="sticker bob" style="--r:-8deg;right:52px;top:44px;width:110px;height:110px;font-size:26px;background:var(--pink);transform:rotate(-8deg)">LO1</div>
+  <div class="credit" style="color:rgba(255,255,255,.5)">© J. Wilkinson 2026 · All rights reserved</div>
+</div></div>
+
+<div class="label">Teacher view · Multiple choice</div>
+<div class="frame"><div class="slide" style="background:var(--lime)">
+  <div class="track"><span>Do Now</span><span>Aims</span><span>Words</span><span>Explore</span><span class="now">Part 1</span><span>Part 2</span><span>Practice</span><span>Exit</span></div>
+  <h1 class="huge" style="position:absolute;left:92px;top:34px;font-size:96px;transform:rotate(-2deg)">Multiple choice 1</h1>
+  <div class="tape" style="right:46px;top:52px;background:var(--pink);color:var(--ink);border:3px solid var(--ink);font-size:16px;transform:rotate(3deg)">📊 Tally answers</div>
+  <div class="card" style="left:92px;top:160px;width:1110px;transform:rotate(-.6deg);background:#fff"><div class="q" style="font-size:32px">Which line is parallel to <span class="m">y = 3x − 2</span>?</div></div>
+  <div class="card in" style="--r:-2deg;left:92px;top:300px;width:540px;height:160px;transform:rotate(-2deg)"><div class="q" style="font-size:44px;display:flex;gap:22px;align-items:center"><span style="font:400 72px Anton;color:var(--pink2)">A</span><span class="m">y = 3x + 5</span></div></div>
+  <div class="card in" style="--r:1.5deg;left:662px;top:296px;width:540px;height:160px;transform:rotate(1.5deg);animation-delay:.08s"><div class="q" style="font-size:44px;display:flex;gap:22px;align-items:center"><span style="font:400 72px Anton;color:var(--pink2)">B</span><span class="m">y = −3x − 2</span></div></div>
+  <div class="card in" style="--r:1deg;left:100px;top:488px;width:530px;height:160px;transform:rotate(1deg);animation-delay:.16s"><div class="q" style="font-size:44px;display:flex;gap:22px;align-items:center"><span style="font:400 72px Anton;color:var(--pink2)">C</span><span class="m">y = 2x − 3</span></div></div>
+  <div class="card in" style="--r:-1.5deg;left:662px;top:484px;width:540px;height:160px;transform:rotate(-1.5deg);animation-delay:.24s"><div class="q" style="font-size:44px;display:flex;gap:22px;align-items:center"><span style="font:400 72px Anton;color:var(--pink2)">D</span><span class="m">y = ⅓x − 2</span></div></div>
+  <div class="credit">© J. Wilkinson 2026 · All rights reserved</div>
+</div></div>
+
+<div class="label">Student view · Part 1 activity</div>
+<div class="page">
+  <div class="p-top"><b>L9 · Parallel &amp; perpendicular lines</b><span style="font:500 14px 'Space Grotesk';opacity:.7">Student: work</span><span class="gear">⚙</span></div>
+  <div class="tabs"><span>Do Now</span><span>Key Words</span><span>Explore</span><span class="on">Part 1</span><span>Part 2</span><span>Practice</span><span>Extension</span><span>Exit Ticket</span><span>Whiteboard</span><span>Hand In</span></div>
+  <div class="p-body">
+    <h2>Part 1: <em>Parallel lines</em></h2>
+    <div class="qc"><span class="tier g">Green · Q1</span><div class="q">Line A has gradient 3. Line B has gradient 3. Are they parallel?</div><div class="row yn"><span class="on">Yes</span><span>No</span></div><div class="row"><span class="btn">Check</span><span class="wrongs" style="color:#11803F">✓ Correct first try</span></div></div>
+    <div class="qc" style="transform:rotate(.8deg)"><span class="tier y">Yellow · Q5</span><div class="q">Line A is <span class="m">y = 4x + 1</span>. Line B goes through <span class="m">(−1, 2)</span> and <span class="m">(2, 11)</span>. Are they parallel?</div><div class="row"><div class="inp">Gradient of B</div></div><div class="row"><span class="btn">Check</span><span class="btn alt">More practice: new numbers</span><span class="wrongs">✗✗ 2 of 3 wrong</span></div></div>
+  </div>
+</div>
+
+<div class="honest">
+  <p><b>Honest view for a classroom:</b> this style has real energy and would stand out on a resource marketplace. But in a lesson the tilted cards cost space (you've pushed hard on using every pixel), heavy motion distracts some students, and black-on-hot-pink for long reading is tiring on a projector. If you like it, I'd keep it for title pages, the Do Now and the multiple choice, and use calmer, straight cards for the working-heavy slides.</p>
+</div>
+
+<script>
+// scale each 1280×720 slide to fit its frame
+function fit() { document.querySelectorAll(".frame").forEach((f) => { const s = f.querySelector(".slide"); s.style.transform = `scale(${f.clientWidth / 1280})`; }); }
+addEventListener("resize", fit); fit();
+</script>
+</body>
+</html>

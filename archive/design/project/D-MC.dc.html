@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chalkboard: Multiple choice</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,500;0,700;0,800;1,500&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#F4D35E}a:hover{color:#FFFFFF}
+</style>
+</helmet>
+<div style="width:1280px;height:720px;box-sizing:border-box;font-family:'Figtree',system-ui,sans-serif;color:#F3F4EE;background:#5B4636;display:flex;flex-direction:column">
+  <header style="height:48px;flex:none;display:flex;align-items:center;gap:14px;padding:0 20px;background:#3E2F24;color:#F3F4EE">
+    <span style="font-weight:700;font-size:15px">U5-L5 Significant figures</span>
+    <div style="flex:1"></div>
+    <div style="display:flex;border:1px solid #7A6352;border-radius:8px;overflow:hidden">
+      <button type="button" style="font:700 13px Figtree,sans-serif;border:0;padding:7px 14px;background:#F3F4EE;color:#3E2F24">Present</button>
+      <button type="button" style="font:500 13px Figtree,sans-serif;border:0;padding:7px 14px;background:transparent;color:#E5DBD1">Student work</button>
+    </div>
+    <button type="button" aria-label="Previous slide" style="width:34px;height:34px;border:1px solid #7A6352;border-radius:8px;background:transparent;color:#F3F4EE">‹</button>
+    <span style="font-size:14px">15 / 44</span>
+    <button type="button" aria-label="Next slide" style="width:34px;height:34px;border:1px solid #7A6352;border-radius:8px;background:transparent;color:#F3F4EE">›</button>
+    <button type="button" style="font:500 13px Figtree,sans-serif;height:34px;padding:0 14px;border:1px solid #7A6352;border-radius:8px;background:transparent;color:#F3F4EE">Settings</button>
+  </header>
+  <div style="flex:1;min-height:0;padding:12px 16px 0;display:flex;flex-direction:column">
+    <div style="flex:1;min-height:0;display:flex;background:#21402F;border:3px solid #2E5340;box-shadow:inset 0 0 60px rgba(0,0,0,0.25)">
+      <nav aria-label="Lesson outline" style="width:118px;flex:none;padding:24px 0 0 20px;display:flex;flex-direction:column;gap:12px;border-right:1.5px dashed #4F735F"><span style="font-size:14px;font-weight:400;color:#A9C2B6">Do Now</span><span style="font-size:14px;font-weight:400;color:#A9C2B6">Objectives</span><span style="font-size:14px;font-weight:400;color:#A9C2B6">Key words</span><span style="font-size:14px;font-weight:400;color:#A9C2B6">Explore</span><span style="font-size:16px;font-weight:700;color:#F4D35E">Part 1</span><span style="font-size:14px;font-weight:400;color:#A9C2B6">Part 2</span><span style="font-size:14px;font-weight:400;color:#A9C2B6">Practice</span><span style="font-size:14px;font-weight:400;color:#A9C2B6">Exit ticket</span><span style="font-size:14px;font-weight:400;color:#A9C2B6">Plenary</span></nav>
+      <main style="flex:1;min-width:0;padding:24px 40px 16px;display:flex;flex-direction:column;gap:18px">
+        <div style="display:flex;align-items:flex-start;gap:20px">
+          <div style="flex:1">
+            <div style="font-size:16px;font-weight:700;color:#F4D35E;margin-bottom:4px">Multiple choice 1</div>
+            <h1 style="margin:0;font-size:38px;line-height:1.15;font-weight:800">What is the first significant figure of 0.0582?</h1>
+          </div>
+          <button type="button" style="font:700 14px Figtree,sans-serif;height:40px;padding:0 16px;border:2px solid #F3F4EE;border-radius:8px;background:transparent;color:#F3F4EE">Tally answers</button>
+        </div>
+        <div style="flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:14px">
+          <button type="button" style="display:flex;align-items:center;gap:22px;padding:0 28px;background:rgba(255,255,255,0.06);border:2px solid #4F735F;border-radius:12px;font:800 48px Figtree,sans-serif;color:#FFFFFF;text-align:left"><span style="width:54px;height:54px;flex:none;border-radius:50%;border:3px solid #F4D35E;color:#F4D35E;font-size:26px;display:flex;align-items:center;justify-content:center">A</span>5</button><button type="button" style="display:flex;align-items:center;gap:22px;padding:0 28px;background:rgba(255,255,255,0.06);border:2px solid #4F735F;border-radius:12px;font:800 48px Figtree,sans-serif;color:#FFFFFF;text-align:left"><span style="width:54px;height:54px;flex:none;border-radius:50%;border:3px solid #F4D35E;color:#F4D35E;font-size:26px;display:flex;align-items:center;justify-content:center">B</span>0</button><button type="button" style="display:flex;align-items:center;gap:22px;padding:0 28px;background:rgba(255,255,255,0.06);border:2px solid #4F735F;border-radius:12px;font:800 48px Figtree,sans-serif;color:#FFFFFF;text-align:left"><span style="width:54px;height:54px;flex:none;border-radius:50%;border:3px solid #F4D35E;color:#F4D35E;font-size:26px;display:flex;align-items:center;justify-content:center">C</span>8</button><button type="button" style="display:flex;align-items:center;gap:22px;padding:0 28px;background:rgba(255,255,255,0.06);border:2px solid #4F735F;border-radius:12px;font:800 48px Figtree,sans-serif;color:#FFFFFF;text-align:left"><span style="width:54px;height:54px;flex:none;border-radius:50%;border:3px solid #F4D35E;color:#F4D35E;font-size:26px;display:flex;align-items:center;justify-content:center">D</span>2</button>
+        </div>
+        <div style="display:flex;gap:20px;font-size:15px;color:#C9D9D0"><span>Choose A, B, C or D. On 3, everyone shows their answer.</span><div style="flex:1"></div><span><b style="color:#F4D35E">Objective 1</b>  Find the first significant figure</span></div>
+      </main>
+    </div>
+    <div style="height:30px;flex:none;display:flex;align-items:center;gap:14px;padding:0 18px;background:#6E5442;border-top:3px solid #866955">
+      <span style="width:46px;height:8px;border-radius:4px;background:#F3F4EE"></span><span style="width:30px;height:8px;border-radius:4px;background:#F4D35E"></span>
+      <span aria-label="JW" style="margin-left:8px;width:22px;height:22px;border-radius:50%;border:2px solid #FF8A80;color:#FF8A80;display:flex;align-items:center;justify-content:center;font:italic 700 10px Georgia,serif">JW</span>
+      <div style="flex:1"></div>
+      <span style="font-size:12px;color:#F1E6DC">© J. Wilkinson 2026 · All rights reserved</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
