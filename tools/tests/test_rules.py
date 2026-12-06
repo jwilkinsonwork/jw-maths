@@ -479,6 +479,14 @@ o("U10-L4", "m", "0-yellow-0", "drop", why=CHO); o("U10-L4", "m", "0-yellow-1", 
 o("U10-L4", "m", "1-yellow-0", "drop", why=CHO); o("U10-L4", "m", "1-yellow-1", "drop", why=REPL); o("U10-L4", "m", "1-yellow-2", "drop", why=CHO)
 o("U10-L4", "h", "0-red-0", "drop", why=CHO); o("U10-L4", "h", "0-red-1", "drop", why="the same skill as 1-red-0"); o("U10-L4", "h", "0-red-2", "drop", why=CHO)
 o("U10-L4", "h", "1-red-0", "one", 2, why="work back along the line to x = 0"); o("U10-L4", "h", "1-red-1", "drop", why=CHO); o("U10-L4", "h", "1-red-2", "drop", why="estimating from the line: Lesson 5")
+# U10-L5 Using the line of best fit (estimates read from a graph accept a small square either way)
+o("U10-L5", "*", "x-", "drop", why=DUP)
+o("U10-L5", "e", "0-green-0", "drop", why="the same skill as 0-green-1: read the line"); o("U10-L5", "e", "0-green-1", "one", 1); o("U10-L5", "e", "0-green-2", "one", 1)
+o("U10-L5", "e", "1-green-0", "drop", why=CHO); o("U10-L5", "e", "1-green-1", "drop", why=CHO); o("U10-L5", "e", "1-green-2", "drop", why="the same skill as 0-green-1")
+o("U10-L5", "m", "0-yellow-0", "one", 1); o("U10-L5", "m", "0-yellow-1", "one", 1); o("U10-L5", "m", "0-yellow-2", "drop", why="the same skill as 0-yellow-1")
+o("U10-L5", "m", "1-yellow-0", "drop", why=CHO); o("U10-L5", "m", "1-yellow-1", "one", 1); o("U10-L5", "m", "1-yellow-2", "drop", why=CHO)
+o("U10-L5", "h", "0-red-0", "drop", why=CHO); o("U10-L5", "h", "0-red-1", "one", 2, why="the rise per hour from the line"); o("U10-L5", "h", "0-red-2", "drop", why="the same skill as 1-red-0")
+o("U10-L5", "h", "1-red-0", "one", 2, why="extrapolate from two points"); o("U10-L5", "h", "1-red-1", "drop", why=CHO); o("U10-L5", "h", "1-red-2", "drop", why="the median: Lesson 6")
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -2053,12 +2061,12 @@ def build(raw):
             L[lv] += items; ex = items[0]
             table.append([lid, lv, ex["q"], " · ".join(z["l"] for z in ex.get("sp", ex["p"])), "Stepped or plain" if ex.get("sp") else "Give an example" if ex["p"][0]["t"] == "ex" else "Each answer", ex["m"], ("new question; " + ("stepped: 1 mark a box, plain: all or nothing; right final answer = full marks" if ex.get("sp") else "any number that fits is right" if ex["p"][0]["t"] == "ex" else "one mark per box"))])
         for lv in ("easy", "medium", "hard"): L[lv] = [tag(x) for x in L[lv]]
-        # questions with a diagram are large: keep at most 20 versions of each of those types, so the page stays quick to load
+        # questions with a diagram are large: keep at most 12 versions of each of those types, so the page stays quick to load
         for lv in ("easy", "medium", "hard"):
             cnt = {}; keep = []
             for x in L[lv]:
                 cnt[x["s"]] = cnt.get(x["s"], 0) + 1
-                if not x.get("svg") or cnt[x["s"]] <= 20: keep.append(x)
+                if not x.get("svg") or cnt[x["s"]] <= 12: keep.append(x)
             L[lv] = keep
         out["lessons"][lid] = L
     out["cross"] = []
