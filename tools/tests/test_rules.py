@@ -552,6 +552,14 @@ o("U11-L5", "m", "0-yellow-0", "drop", why=L4S); o("U11-L5", "m", "0-yellow-1", 
 o("U11-L5", "m", "1-yellow-0", "one", 1); o("U11-L5", "m", "1-yellow-1", "drop", why=REPL); o("U11-L5", "m", "1-yellow-2", "one", 1)
 o("U11-L5", "h", "0-red-0", "one", 2, why="the angle sum, then a reflex angle"); o("U11-L5", "h", "0-red-1", "drop", why=CHO); o("U11-L5", "h", "0-red-2", "drop", why=L4S)
 o("U11-L5", "h", "1-red-0", "drop", why="the same skill as 0-red-0"); o("U11-L5", "h", "1-red-1", "drop", why="the answer is always 270"); o("U11-L5", "h", "1-red-2", "drop", why=CHO)
+# U11-L6 Sides, internal triangles and interior angles
+o("U11-L6", "*", "x-", "drop", why=DUP)
+o("U11-L6", "e", "0-green-0", "drop", why=L4S); o("U11-L6", "e", "0-green-1", "drop", why=L4S); o("U11-L6", "e", "0-green-2", "drop", why="diagonals from one vertex: Lesson 1")
+o("U11-L6", "e", "1-green-0", "one", 1); o("U11-L6", "e", "1-green-1", "drop", why="the same skill as the stepped join question"); o("U11-L6", "e", "1-green-2", "one", 1)
+o("U11-L6", "m", "0-yellow-0", "drop", why=L4S); o("U11-L6", "m", "0-yellow-1", "drop", why=L4S); o("U11-L6", "m", "0-yellow-2", "one", 1)
+o("U11-L6", "m", "1-yellow-0", "one", 1); o("U11-L6", "m", "1-yellow-1", "drop", why="the answer is always 360"); o("U11-L6", "m", "1-yellow-2", "drop", why=REPL)
+o("U11-L6", "h", "0-red-0", "drop", why=CHO); o("U11-L6", "h", "0-red-1", "one", 2, why="angle sum to sides to diagonals"); o("U11-L6", "h", "0-red-2", "one", 2, why="find the angle sum first")
+o("U11-L6", "h", "1-red-0", "one", 2, why="count the corners of a compound shape"); o("U11-L6", "h", "1-red-1", "one", 2, why="spot the straight angles"); o("U11-L6", "h", "1-red-2", "drop", why=CHO)
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -2198,6 +2206,25 @@ def j_U11L5_set():
     return J("j-U11L5-set", 1, q, ok, "Total (°)", T, f"They add up to {T}°. A {nm}'s angles add up to {S}°, so {who} is {'right' if ok else 'wrong'}.", f"Add them up and compare with the angle sum of a {nm}.")
 STEPS2.update({"U11-L5": [(s_U11L5_arrow, "medium"), (s_U11L5_missing, "hard")]})
 GENS2.update({"U11-L5": [(j_U11L5_set, "medium")]})
+
+# ---- Unit 11 Lesson 6 ----
+_RN6 = {3: "an equilateral triangle", 4: "a square", 5: "a regular pentagon", 6: "a regular hexagon", 8: "a regular octagon"}
+_INT6 = {3: 60, 4: 90, 5: 108, 6: 120, 8: 135}
+def s_U11L6_join():
+    while True:
+        a, b = rng.sample([3, 4, 5, 6, 8], 2)
+        if _INT6[a] + _INT6[b] != 180: break
+    n = a + b - 2
+    q = f"{_RN6[a][0].upper() + _RN6[a][1:]} and {_RN6[b]} are joined along one side to make a new shape. What is the angle sum of the new shape?"
+    return STP("st-U11L6-join", 1, q, [("Sides of the new shape", n, f"{a} + {b} − 2")], ("Angle sum (°)", (n - 2) * 180), "(s[0]-2)*180",
+        "Count the sides of the new shape: the shared side is lost from both. No straight angles are made here.", f"{a} + {b} − 2 = {n} sides. ({n} − 2) × 180 = {(n - 2) * 180}°.")
+def j_U11L6_sides():
+    who = rng.choice(NAMES); n = rng.randint(7, 16); S = (n - 2) * 180; right = rng.random() < 0.5; claim = n if right else n + rng.choice([-1, 1, 3])
+    q = f"{who} says a polygon with an angle sum of {f(S)}° has {claim} sides. Is {who} right? How many internal triangles does the polygon have?"
+    if n - 2 in nums_in(q): return None
+    return J("j-U11L6-sides", 2, q, right, "Triangles", n - 2, f"{f(S)} ÷ 180 = {n - 2} triangles, so it has {n} sides: {who} is {'right' if right else 'wrong'}.", "Angle sum ÷ 180 gives the triangles; sides are 2 more.")
+STEPS2.update({"U11-L6": [(s_U11L6_join, "medium")]})
+GENS2.update({"U11-L6": [(j_U11L6_sides, "medium")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():

@@ -5,21 +5,21 @@ U11-L1,easy,A polygon has 8 sides. What is it called?,Name,Not used,,a two- or t
 U11-L1,easy,Use the diagram. How many of the shapes are regular?,Regular,One answer,1,
 U11-L1,easy,Use the diagram. How many of the shapes are concave?,Concave,One answer,1,
 U11-L1,easy,How many diagonals can be drawn from one vertex of an octagon?,Diagonals,One answer,1,
-U11-L1,easy,A regular polygon has a perimeter of 112 cm and sides of 8 cm. How many sides does it have?,answer,Not used,,a near copy of one of the lesson's own question types
+U11-L1,easy,A regular polygon has a perimeter of 88 cm and sides of 11 cm. How many sides does it have?,answer,Not used,,a near copy of one of the lesson's own question types
 U11-L1,medium,Use the diagram. Why is shape A not a polygon?,Reason,Not used,,a two- or three-option choice that can be guessed
 U11-L1,medium,How many sides do a decagon and a hexagon have altogether?,Sides,Not used,,replaced by a version that can be stepped or plain
 U11-L1,medium,Use the diagram. What is the total number of sides of all the polygons?,Sides,One answer,1,
 U11-L1,medium,Why is an isosceles triangle that isn't equilateral not a regular polygon?,Reason,Not used,,a two- or three-option choice that can be guessed
 U11-L1,medium,How many diagonals can be drawn from one vertex of a dodecagon?,Diagonals,Not used,,the same skill as 1-green-2
 U11-L1,medium,Use the diagram. How many of the shapes are both irregular and convex?,Shapes,One answer,1,
-U11-L1,medium,How many diagonals can be drawn from one vertex of a polygon with 6 sides?,answer,Not used,,a near copy of one of the lesson's own question types
+U11-L1,medium,How many diagonals can be drawn from one vertex of a polygon with 13 sides?,answer,Not used,,a near copy of one of the lesson's own question types
 U11-L1,hard,A regular polygon has a perimeter of 72 cm. Each side is 6 cm. How many sides does it have?,Sides,Not used,,inside the stepped perimeter question
 U11-L1,hard,Mia says a closed shape made of 4 straight sides that don't cross is a quadrilateral. Is that right?,Right?,Not used,,a two- or three-option choice that can be guessed
 U11-L1,hard,"A triangle and an octagon are joined along one side, with no overlap and no sides in a straight line. How many sides does the new shape have?",Sides,Not used,,replaced by a version that can be stepped or plain
 U11-L1,hard,From one vertex of a polygon you can draw 15 diagonals. How many sides does the polygon have?,Sides,One answer,2,work back from the diagonals to the sides
 U11-L1,hard,Can a triangle be concave?,Answer,Not used,,a two- or three-option choice that can be guessed
 U11-L1,hard,How many diagonals does a heptagon have altogether?,Diagonals,Not used,,replaced by a version that can be stepped or plain
-U11-L1,hard,How many diagonals does a polygon with 14 sides have altogether?,answer,Not used,,a near copy of one of the lesson's own question types
+U11-L1,hard,How many diagonals does a polygon with 13 sides have altogether?,answer,Not used,,a near copy of one of the lesson's own question types
 U11-L1,medium,Noor says an octagon has 20 diagonals altogether. Is Noor right? How many diagonals can be drawn from one of its vertices?,Is it right? (Yes/No) · From one vertex,Is it right? + justify,2,new question; 18 of 30 have the answer Yes
 U11-L1,medium,"A nonagon and a triangle are joined along one side, with no overlap and no sides in a straight line. How many sides does the new shape have?",Sides before joining · Sides of the new shape,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
 U11-L1,medium,How many diagonals does a nonagon have altogether?,"Diagonals from one vertex · Diagonals from every vertex, counted twice · Diagonals altogether",Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
@@ -32,21 +32,21 @@ U11-L2,easy,Use the diagram. Angle a is 61° and angle c is 41°. What is the in
 U11-L2,easy,"Use the bar model. The angles are x, 3x and x + 20. How many x boxes are there?",x boxes,Not used,,a step of 1-green-2
 U11-L2,easy,"Use the bar model. The angles are x, 2x and x + 20. The whole bar is 180°. What is 4x?",Angle (°),Not used,,a step of 1-green-2
 U11-L2,easy,"Use the bar model. The angles are x, 3x and x + 10. Find x.",x (°),One answer,1,
-U11-L2,easy,Two angles of a triangle are 63° and 59°. Find the third.,answer,Not used,,a near copy of one of the lesson's own question types
+U11-L2,easy,Two angles of a triangle are 78° and 40°. Find the third.,answer,Not used,,a near copy of one of the lesson's own question types
 U11-L2,medium,Use the diagram. Is angle e an interior angle of triangle ABC?,Interior?,Not used,,a two- or three-option choice that can be guessed
 U11-L2,medium,An isosceles triangle has a top angle of 98°. What is each base angle?,Base angle (°),One answer,1,
 U11-L2,medium,Use the diagram. Angle c is 56°. What is the reflex angle r?,Angle (°),One answer,1,
 U11-L2,medium,A triangle's angles are in the ratio 3 : 5 : 4. Find the largest angle.,Angle (°),Not used,,replaced by a version that can be stepped or plain
 U11-L2,medium,"A triangle's angles are x, x + 15 and x + 30. Find x.",x (°),One answer,1,
 U11-L2,medium,A triangle's angles are in the ratio 1 : 5 : 6. Find the smallest angle.,Angle (°),Not used,,the same skill as the ratio question
-U11-L2,medium,Angles in the ratio 5 : 1 : 9. Find the largest.,answer,Not used,,a near copy of one of the lesson's own question types
+U11-L2,medium,Angles in the ratio 1 : 5 : 4. Find the largest.,answer,Not used,,a near copy of one of the lesson's own question types
 U11-L2,hard,Use the diagram. Angle a is 68° and angle c is 69°. What is angle e?,Angle (°),One answer,2,"the interior angle first, then the straight line"
 U11-L2,hard,Ava says a triangle can have two obtuse angles. Is that right?,Right?,Not used,,a two- or three-option choice that can be guessed
 U11-L2,hard,A right-angled triangle is also isosceles. What size is each of its other two angles?,Angle (°),One answer,2,isosceles reasoning
 U11-L2,hard,One angle of a triangle is 30°. The other two are in the ratio 4 : 6. Find the largest angle.,Angle (°),One answer,2,"take off the known angle, then share in a ratio"
 U11-L2,hard,"A triangle's angles are x, 2x and 3x − 30. Find the largest angle.",Angle (°),Not used,,replaced by a version that can be stepped or plain
 U11-L2,hard,A triangle's angles are in the ratio 1 : 1 : 4. Find the largest angle.,Angle (°),Not used,,the same skill as the ratio question
-U11-L2,hard,"A triangle's angles are x + 30, 3x − 20 and x. Find x.",answer,Not used,,a near copy of one of the lesson's own question types
+U11-L2,hard,"A triangle's angles are x + 20, 3x − 5 and x. Find x.",answer,Not used,,a near copy of one of the lesson's own question types
 U11-L2,medium,"Ava says a triangle could have angles of 45°, 73° and 62°. Is Ava right? What do the three angles add up to?",Is it right? (Yes/No) · Total (°),Is it right? + justify,2,new question; 15 of 30 have the answer Yes
 U11-L2,medium,The angles of a triangle are in the ratio 6 : 1 : 2. Find the largest angle.,Total number of parts · One part (°) · Largest angle (°),Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
 U11-L2,hard,"The angles of a triangle are x, 3x and x + 25. Find the largest angle.",5x (°) · x (°) · Largest angle (°),Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
@@ -56,21 +56,21 @@ U11-L3,easy,Use the diagram. How many triangles do the diagonals from A split th
 U11-L3,easy,"Use the diagram. In triangle ABC, what do x and x + 20 add up to?",Total (°),Not used,,a step of 1-green-1
 U11-L3,easy,Use the diagram. Find x.,x (°),One answer,1,
 U11-L3,easy,Use the diagram. Find angle BCA (x + 10).,Angle (°),Not used,,the same skill as 1-green-1
-U11-L3,easy,"In triangle ABC, angle ABC is 99° and angle BAC is 46°. Find angle BCA.",answer,Not used,,a near copy of one of the lesson's own question types
+U11-L3,easy,"In triangle ABC, angle ABC is 76° and angle BAC is 57°. Find angle BCA.",answer,Not used,,a near copy of one of the lesson's own question types
 U11-L3,medium,Use the diagram. Find the whole interior angle at A.,Angle (°),Not used,,replaced by a version that can be stepped or plain
 U11-L3,medium,Use the diagram. Find the whole interior angle at C.,Angle (°),Not used,,replaced by a version that can be stepped or plain
 U11-L3,medium,A regular octagon has interior angles of 135°. A diagonal splits one of them into 28° and x. Find x.,x (°),One answer,1,
 U11-L3,medium,"In a diagram, x = 44°. Angle CAD is 3x − 45. Find angle CAD.",Angle (°),One answer,1,
 U11-L3,medium,ABC… is a regular dodecagon with interior angles of 150°. Find angle BAC.,Angle (°),One answer,1,
 U11-L3,medium,"A quadrilateral has angles x, x, x and 3x. Find x.",x (°),One answer,1,
-U11-L3,medium,"A triangle has angles x, 3x and 100°. Find x.",answer,Not used,,a near copy of one of the lesson's own question types
+U11-L3,medium,"A triangle has angles x, 3x and 60°. Find x.",answer,Not used,,a near copy of one of the lesson's own question types
 U11-L3,hard,Use the diagram. What do the interior angles of the heptagon add up to?,Total (°),One answer,2,"count the triangles, then × 180"
 U11-L3,hard,Triangle ABC is inside a polygon. Angle BAC is 108° and angle ABC is three times angle BCA. Find angle BCA.,Angle (°),One answer,2,form an equation from 'twice'
 U11-L3,hard,Use the diagram. Is angle p an interior angle of the quadrilateral?,Interior?,Not used,,a two- or three-option choice that can be guessed
 U11-L3,hard,"Use the diagram. In triangle ABC the angles are x, x + 30 and 48°. Angle ACD is 50°. Find the whole interior angle at C.",Angle (°),Not used,,replaced by a version that can be stepped or plain
 U11-L3,hard,The diagonals from A split the 120° interior angle of a regular hexagon into 4 equal parts. Find one part.,Angle (°),One answer,2,share the interior angle equally
 U11-L3,hard,A heptagon is split into 5 triangles by diagonals from one vertex. What do its interior angles add up to?,Total (°),Not used,,the same skill as 0-red-0
-U11-L3,hard,"A quadrilateral has angles x, x, 5x and 241°. Find x.",answer,Not used,,a near copy of one of the lesson's own question types
+U11-L3,hard,"A quadrilateral has angles x, x, 5x and 122°. Find x.",answer,Not used,,a near copy of one of the lesson's own question types
 U11-L3,medium,"In a quadrilateral, a diagonal from A splits the interior angle at A into 66° and 27°. Noor says the interior angle at A is more than 90°. Is Noor right? What is the interior angle at A?",Is it right? (Yes/No) · Angle at A (°),Is it right? + justify,2,new question; 17 of 30 have the answer Yes
 U11-L3,medium,"In quadrilateral ABCD, the diagonal AC is drawn. Angle ABC is 104° and angle BAC is 53°. Angle ADC is 80° and angle DAC is 56°. Find the interior angle of the quadrilateral at C.",Angle BCA (°) · Angle ACD (°) · Interior angle at C (°),Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
 U11-L3,hard,"In quadrilateral ABCD, the diagonal AC makes triangle ABC with angles BAC = x, BCA = x + 10 and ABC = 96°. Angle ACD is 53°. Find the interior angle of the quadrilateral at C.",x (°) · Angle BCA (°) · Interior angle at C (°),Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
@@ -80,21 +80,21 @@ U11-L4,easy,Use the diagram. How many triangle angles meet at each vertex of the
 U11-L4,easy,Use the table. How many triangles does a polygon with 7 sides split into?,Triangles,One answer,1,
 U11-L4,easy,Use the table. What is the angle sum of a polygon with 5 sides?,Angle sum (°),One answer,1,
 U11-L4,easy,Use the table. By how much does the angle sum go up each time a side is added?,Increase (°),Not used,,the answer is always 180
-U11-L4,easy,How many triangles does a polygon with 24 sides split into from one vertex?,answer,Not used,,a near copy of one of the lesson's own question types
+U11-L4,easy,How many triangles does a polygon with 19 sides split into from one vertex?,answer,Not used,,a near copy of one of the lesson's own question types
 U11-L4,medium,Use the diagram. The regular pentagon is split into 5 identical isosceles triangles. What is each interior angle of the pentagon?,Angle (°),One answer,1,
 U11-L4,medium,Use the diagram. What do the angles at the centre add up to?,Total (°),Not used,,the answer is always 360
 U11-L4,medium,"A regular hexagon and a square share a side. What is the angle where they meet, on the outside edge of the new shape?",Angle (°),One answer,1,
 U11-L4,medium,What is the angle sum of a dodecagon?,Angle sum (°),Not used,,replaced by a version that can be stepped or plain
 U11-L4,medium,How many triangles does a 20-sided polygon split into from one vertex?,Triangles,Not used,,the same skill as 1-green-0
 U11-L4,medium,A polygon splits into 17 triangles from one vertex. How many sides does it have?,Sides,One answer,1,
-U11-L4,medium,What is the angle sum of a polygon with 19 sides?,answer,Not used,,a near copy of one of the lesson's own question types
+U11-L4,medium,What is the angle sum of a polygon with 5 sides?,answer,Not used,,a near copy of one of the lesson's own question types
 U11-L4,hard,"Triangles with angles 77°, 56°, 47° and 53°, 77°, 50° are joined along a side. The 77° and 53° angles meet. What is that interior angle of the new shape?",Angle (°),One answer,2,add the angles that meet
 U11-L4,hard,Use the diagram. What do all 8 interior angles of the polygon add up to?,Total (°),Not used,,the same skill as the stepped angle sum
 U11-L4,hard,Two equilateral triangles are joined in a row to make a rhombus. What is its smallest interior angle?,Angle (°),Not used,,only three possible answers
 U11-L4,hard,A point inside a hendecagon is joined to every vertex. How many triangles are made?,Triangles,Not used,,the answer is in the question
 U11-L4,hard,A point inside a heptagon is joined to every vertex. Use the triangles to find its angle sum.,Angle sum (°),Not used,,replaced by a version that can be stepped or plain
 U11-L4,hard,Kai says the angle sum of a polygon with n sides is (n − 2) × 180. Is he right?,Right?,Not used,,a two- or three-option choice that can be guessed
-U11-L4,hard,A polygon's angle sum is 3780°. How many sides does it have?,answer,Not used,,a near copy of one of the lesson's own question types
+U11-L4,hard,A polygon's angle sum is 900°. How many sides does it have?,answer,Not used,,a near copy of one of the lesson's own question types
 U11-L4,medium,Tom says the interior angles of a pentagon add up to 360°. Is Tom right? How many triangles does it split into from one vertex?,Is it right? (Yes/No) · Triangles,Is it right? + justify,2,new question; 13 of 30 have the answer Yes
 U11-L4,medium,What do the interior angles of a decagon add up to?,Triangles from one vertex · Angle sum (°),Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
 U11-L4,hard,"The interior angles of a polygon add up to 1,260°. How many sides does it have?",Number of triangles · Sides,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
@@ -105,28 +105,51 @@ U11-L5,easy,How many internal triangles does a decagon split into from one verte
 U11-L5,easy,Use the diagram. How many of the marked angles are interior angles of the hexagon?,Interior angles,One answer,1,
 U11-L5,easy,Use the diagram. Is the angle s an interior angle of the shape?,Interior?,Not used,,a two- or three-option choice that can be guessed
 U11-L5,easy,What is the angle sum of a quadrilateral?,Angle sum (°),Not used,,the same skill as Lesson 4's angle sum questions
-U11-L5,easy,What is the angle sum of a polygon with 5 sides?,answer,Not used,,a near copy of one of the lesson's own question types
+U11-L5,easy,What is the angle sum of a polygon with 7 sides?,answer,Not used,,a near copy of one of the lesson's own question types
 U11-L5,medium,What is the angle sum of an octagon?,Angle sum (°),Not used,,the same skill as Lesson 4's angle sum questions
 U11-L5,medium,A heptagon has six angles of 125°. Find the last angle.,Angle (°),One answer,1,
 U11-L5,medium,"What do 110°, 150°, 125°, 140°, 90° and 105° add up to? Could they be the angles of a hexagon?",Total (°),Not used,,replaced by a version that can be stepped or plain
 U11-L5,medium,"Use the diagram. A concave pentagon has angles of 90°, 90°, 65° and 65°. Find its reflex angle s.",Angle (°),One answer,1,
 U11-L5,medium,"An arrowhead has angles of 40°, 50° and 40°. Find its reflex angle.",Angle (°),Not used,,replaced by a version that can be stepped or plain
 U11-L5,medium,Use the diagram. The interior angle at this vertex is 85°. Find the angle w outside it.,Angle (°),One answer,1,
-U11-L5,medium,"A polygon with 5 sides has angles 95°, 95°, 113°, 110° and one more. Find the last angle.",answer,Not used,,a near copy of one of the lesson's own question types
-U11-L5,medium,"A polygon with 7 sides has angles 133°, 149°, 139°, 135°, 151°, 124° and one more. Find the last angle.",answer,Not used,,a near copy of one of the lesson's own question types
-U11-L5,medium,"A polygon with 9 sides has angles 134°, 149°, 114°, 153°, 156°, 145°, 103°, 151° and one more. Find the last angle.",answer,Not used,,a near copy of one of the lesson's own question types
-U11-L5,medium,"A polygon with 6 sides has angles 160°, 153°, 129°, 104°, 109° and one more. Find the last angle.",answer,Not used,,a near copy of one of the lesson's own question types
+U11-L5,medium,"A polygon with 9 sides has angles 123°, 135°, 126°, 158°, 142°, 144°, 146°, 136° and one more. Find the last angle.",answer,Not used,,a near copy of one of the lesson's own question types
+U11-L5,medium,"A polygon with 7 sides has angles 121°, 149°, 112°, 129°, 124°, 156° and one more. Find the last angle.",answer,Not used,,a near copy of one of the lesson's own question types
+U11-L5,medium,"A polygon with 5 sides has angles 122°, 119°, 129°, 98° and one more. Find the last angle.",answer,Not used,,a near copy of one of the lesson's own question types
+U11-L5,medium,"A polygon with 6 sides has angles 139°, 120°, 130°, 111°, 151° and one more. Find the last angle.",answer,Not used,,a near copy of one of the lesson's own question types
 U11-L5,hard,A concave hexagon has five angles of 104°. Find the sixth angle.,Angle (°),One answer,2,"the angle sum, then a reflex angle"
 U11-L5,hard,Ava says a regular pentagon has a bigger angle sum than an irregular one. Is that right?,Right?,Not used,,a two- or three-option choice that can be guessed
 U11-L5,hard,A polygon's interior angles add up to 900°. How many internal triangles does it split into from one vertex?,Triangles,Not used,,the same skill as Lesson 4's angle sum questions
 U11-L5,hard,A concave heptagon has six angles of 102°. Find the reflex angle.,Angle (°),Not used,,the same skill as 0-red-0
 U11-L5,hard,Use the diagram. Angle q is outside the shape at a corner where the interior angle is 90°. What is q?,Angle (°),Not used,,the answer is always 270
 U11-L5,hard,Can a quadrilateral have two reflex angles?,Possible?,Not used,,a two- or three-option choice that can be guessed
-U11-L5,hard,"A polygon with 9 sides has angles 120°, 116°, 113°, 114°, 107°, 116°, 119°, 116° and one more. Find the last angle.",answer,Not used,,a near copy of one of the lesson's own question types
-U11-L5,hard,"A polygon with 5 sides has angles 78°, 73°, 78°, 114° and one more. Find the last angle.",answer,Not used,,a near copy of one of the lesson's own question types
-U11-L5,hard,"A polygon with 7 sides has angles 86°, 117°, 84°, 75°, 99°, 118° and one more. Find the last angle.",answer,Not used,,a near copy of one of the lesson's own question types
-U11-L5,hard,"A polygon with 6 sides has angles 88°, 90°, 79°, 70°, 93° and one more. Find the last angle.",answer,Not used,,a near copy of one of the lesson's own question types
+U11-L5,hard,"A polygon with 7 sides has angles 102°, 118°, 107°, 110°, 84°, 106° and one more. Find the last angle.",answer,Not used,,a near copy of one of the lesson's own question types
+U11-L5,hard,"A polygon with 9 sides has angles 119°, 111°, 116°, 120°, 105°, 118°, 115°, 120° and one more. Find the last angle.",answer,Not used,,a near copy of one of the lesson's own question types
+U11-L5,hard,"A polygon with 5 sides has angles 80°, 89°, 104°, 72° and one more. Find the last angle.",answer,Not used,,a near copy of one of the lesson's own question types
+U11-L5,hard,"A polygon with 6 sides has angles 78°, 115°, 118°, 104°, 114° and one more. Find the last angle.",answer,Not used,,a near copy of one of the lesson's own question types
 U11-L5,medium,"Ava says 110°, 95°, 130°, 150° and 75° could be the angles of a pentagon. Is Ava right? What do the angles add up to?",Is it right? (Yes/No) · Total (°),Is it right? + justify,2,new question; 9 of 30 have the answer Yes
 U11-L5,medium,"An arrowhead (a concave quadrilateral) has acute angles of 25°, 60° and 25°. Find its reflex interior angle.",Angle sum of a quadrilateral (°) · The three acute angles (°) · Reflex angle (°),Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
 U11-L5,hard,"A heptagon has angles of 120°, 140°, 95°, 135°, 95° and 150°, and one more angle. Find the missing angle.",Angle sum (°) · The angles you know (°) · Missing angle (°),Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
-Cross-topic,hard,A square and an equilateral triangle both have sides of 6 cm. They are joined along one side to make a new shape. What is the perimeter of the new shape?,Sides of the new shape · Perimeter (cm),Stepped or plain,2,new cross-topic question; appears once the lessons U11-L1 are released
+U11-L6,easy,Use the table. How many internal triangles does a polygon with 11 sides have?,Triangles,Not used,,the same skill as Lesson 4's angle sum questions
+U11-L6,easy,Use the table. What is the angle sum of a polygon with 11 sides?,Angle sum (°),Not used,,the same skill as Lesson 4's angle sum questions
+U11-L6,easy,How many diagonals can be drawn from one vertex of a decagon?,Diagonals,Not used,,diagonals from one vertex: Lesson 1
+U11-L6,easy,Use the diagram. A regular pentagon and a regular hexagon are joined. How many sides does the new shape have?,Sides,One answer,1,
+U11-L6,easy,Use the diagram. A regular square and a regular hexagon are joined. What is the angle sum of the new shape?,Angle sum (°),Not used,,the same skill as the stepped join question
+U11-L6,easy,What do the angles of an octagon and the angles of a triangle add up to altogether?,Total (°),One answer,1,
+U11-L6,easy,What is the angle sum of a polygon with 24 sides?,answer,Not used,,a near copy of one of the lesson's own question types
+U11-L6,medium,Use the table. A polygon has 14 internal triangles. How many sides does it have?,Sides,Not used,,the same skill as Lesson 4's angle sum questions
+U11-L6,medium,A polygon's angle sum is 2700°. How many sides does it have?,Sides,Not used,,the same skill as Lesson 4's angle sum questions
+U11-L6,medium,Use the table. A polygon has 18 diagonals from one vertex. What is its angle sum?,Angle sum (°),One answer,1,
+U11-L6,medium,Use the diagram. A regular triangle (60°) and a regular square (90°) are joined. Find the interior angle of the new shape where they meet.,Angle (°),One answer,1,
+U11-L6,medium,Three squares are joined side by side in a row. What is the angle sum of the new shape?,Angle sum (°),Not used,,the answer is always 360
+U11-L6,medium,"A heptagon and a heptagon are joined along a side, with no straight angles made. What is the angle sum of the new shape?",Angle sum (°),Not used,,replaced by a version that can be stepped or plain
+U11-L6,medium,A polygon's angle sum is 720°. How many sides does it have?,answer,Not used,,a near copy of one of the lesson's own question types
+U11-L6,hard,Could a polygon have an angle sum of 2390°?,Possible?,Not used,,a two- or three-option choice that can be guessed
+U11-L6,hard,A polygon's angle sum is 2700°. How many diagonals can be drawn from one vertex?,Diagonals,One answer,2,angle sum to sides to diagonals
+U11-L6,hard,A polygon's angle sum is 1620° more than a triangle's. How many sides does it have?,Sides,One answer,2,find the angle sum first
+U11-L6,hard,Use the diagram. The shape is a Z shape from five squares. What is its angle sum?,Angle sum (°),One answer,2,count the corners of a compound shape
+U11-L6,hard,A regular hexagon and a regular triangle are joined along a side. What is the angle sum of the new shape?,Angle sum (°),One answer,2,spot the straight angles
+U11-L6,hard,Ava says joining two shapes always gives an angle sum equal to their two angle sums added. Is that right?,Right?,Not used,,a two- or three-option choice that can be guessed
+U11-L6,hard,A polygon's angle sum is 900°. How many diagonals can be drawn from one vertex?,answer,Not used,,a near copy of one of the lesson's own question types
+U11-L6,medium,"Tom says a polygon with an angle sum of 2,160° has 14 sides. Is Tom right? How many internal triangles does the polygon have?",Is it right? (Yes/No) · Triangles,Is it right? + justify,2,new question; 12 of 30 have the answer Yes
+U11-L6,medium,A regular hexagon and a square are joined along one side to make a new shape. What is the angle sum of the new shape?,Sides of the new shape · Angle sum (°),Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+Cross-topic,hard,A square and a regular octagon both have sides of 8 cm. They are joined along one side to make a new shape. What is the perimeter of the new shape?,Sides of the new shape · Perimeter (cm),Stepped or plain,2,new cross-topic question; appears once the lessons U11-L1 are released

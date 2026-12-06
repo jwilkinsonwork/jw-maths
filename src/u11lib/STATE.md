@@ -13,8 +13,8 @@ Do Now pointers (Y=prev, W=4 back, M=16 back, Yr = Y7 U12 then U13):
  L7: U11 L6 / U11 L3 / U9 L11 / Y7 U12 L7 Enlargements;  L8: U11 L7 / U11 L4 / U9 L12 / Y7 U12 L8 Enlargements and area
  L9: U11 L8 / U11 L5 / U10 L1 / Y7 U13 L1 Indices;  L10: U11 L9 / U11 L6 / U10 L2 / Y7 U13 L2 Prime building blocks
  L11: U11 L10 / U11 L7 / U10 L3 / Y7 U13 L3 Prime factorisation;  L12: U11 L11 / U11 L8 / U10 L4 / Y7 U13 L4 Prime deductions
-Live Drive ids: manifest 12gpre8eywnym7dKklycXW87WGQYz7Gpx, home 1GtuFJNJ_VUZTK_674mVgq9xWtJFz68bD, u11-test 1H6sXvKBPozpN6z8-AUiirQJhITnCdRAZ
- u11-l1 1UPB0Zu4bePbMEu_4QnO3N9q2FJhb7Oej, u11-l2 1g-l-voPhvw_T_otuhsIFMe7yzveGk_UT, u11-l3 16ORyVA3gMYUwEtJ_i_wuGVq85jEgkgFm, u11-l4 1PQJpce99gJVSzEvJyxJpL7dITGcstmGL, u11-l5 1vcGrOcF4aKTe7A-KRuCulJVp3W3kNmW2
+Live Drive ids: manifest 1Zc8JCvQmFu1VK5lMCtWOJyWcd_IIgpW4, home 1ka8aUhuKUJQlhC9jaAyvljFjB2AUm-Rp, u11-test 1zbRvmgfc5nSX_USz90g3780MAF-ng1ET
+ u11-l1 1UPB0Zu4bePbMEu_4QnO3N9q2FJhb7Oej, u11-l2 1g-l-voPhvw_T_otuhsIFMe7yzveGk_UT, u11-l3 16ORyVA3gMYUwEtJ_i_wuGVq85jEgkgFm, u11-l4 1PQJpce99gJVSzEvJyxJpL7dITGcstmGL, u11-l5 1vcGrOcF4aKTe7A-KRuCulJVp3W3kNmW2, u11-l6 1xQYk0tgoqjhSxpCPs4ADkHTKrB_dbPRd
 Done: L1–L5. NOTE: any change to u11.common.js re-hashes every u11 page: re-upload all changed u11 files.
 L1 Polygons (published 2026-12-06). Lesson constants suffixed L1 (SEEDL1, POOLL1 shape pool with k poly/curve/open/cross, n, reg, cc; PANELL1; NAMEL1). Explorer: dot-grid polygon builder (close, undo; reports name, crossing, convex/concave, regular, n − 3).
  Test: U11-L1 rules; stepped s_U11L1_join/diag/total (medium), perim/back (hard); j_U11L1_diag (medium); cross x_U11_frame (needs U11-L1). Sim L1-1 totals 25, none broken. Marking tu11s1.py.
@@ -33,3 +33,9 @@ J feedback 2026-12-06 (L1, applied to the whole unit): explorer closes on tappin
 J 2026-12-06 23:12: get all lessons up first at good quality; no games or cross-topic pages (J adds those later); revise lesson by lesson afterwards.
 L5 Sum of interior angles (published 2026-12-06). SHL5 shape library (hex, lh = L-hexagon, pent, pcc, chev, dp = pentagon with a dent, h7, arr = arrowhead 30/40/30, quad, oct). Explorer: drag vertices (n 4–7), all interior angles incl. reflex, own GEO mapping with pad 1.5 (POLYGEO assumes the default pad).
  Test: L5 types overlapping L4 dropped (L4S); stepped s_U11L5_arrow (medium), s_U11L5_missing (hard, R); j_U11L5_set. Sim L1-5 totals 29-30, none broken. Marking tu11s5.py.
+
+## U11-L6 Sides, internal triangles and interior angles (published)
+- L.O.1: sides ↔ diagonals from one vertex ↔ internal triangles ↔ angle sum (one-row tables on I do / We do).
+- L.O.2: compound shapes — joined regular polygons (n = a + b − 2, minus straight vertices), polyomino outlines (dashed inner edges).
+- Explorer: join two shapes (data-a / data-b); [data-why] explains straight angles.
+- Test: s_U11L6_join (stepped, medium), j_U11L6_sides (J, medium). Marking test /tmp/bu/tu11s6.py.
