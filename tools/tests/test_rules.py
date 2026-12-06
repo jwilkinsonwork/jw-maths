@@ -535,6 +535,14 @@ o("U11-L3", "m", "0-yellow-0", "drop", why=REPL); o("U11-L3", "m", "0-yellow-1",
 o("U11-L3", "m", "1-yellow-0", "one", 1); o("U11-L3", "m", "1-yellow-1", "one", 1); o("U11-L3", "m", "1-yellow-2", "one", 1)
 o("U11-L3", "h", "0-red-0", "one", 2, why="count the triangles, then × 180"); o("U11-L3", "h", "0-red-1", "one", 2, why="form an equation from 'twice'"); o("U11-L3", "h", "0-red-2", "drop", why=CHO)
 o("U11-L3", "h", "1-red-0", "drop", why=REPL); o("U11-L3", "h", "1-red-1", "one", 2, why="share the interior angle equally"); o("U11-L3", "h", "1-red-2", "drop", why="the same skill as 0-red-0")
+# U11-L4 Compounding triangles
+o("U11-L4", "*", "x-", "drop", why=DUP)
+o("U11-L4", "e", "0-green-0", "one", 1); o("U11-L4", "e", "0-green-1", "one", 1); o("U11-L4", "e", "0-green-2", "drop", why="the answer is always 2")
+o("U11-L4", "e", "1-green-0", "one", 1); o("U11-L4", "e", "1-green-1", "one", 1); o("U11-L4", "e", "1-green-2", "drop", why="the answer is always 180")
+o("U11-L4", "m", "0-yellow-0", "one", 1); o("U11-L4", "m", "0-yellow-1", "drop", why="the answer is always 360"); o("U11-L4", "m", "0-yellow-2", "one", 1)
+o("U11-L4", "m", "1-yellow-0", "drop", why=REPL); o("U11-L4", "m", "1-yellow-1", "drop", why="the same skill as 1-green-0"); o("U11-L4", "m", "1-yellow-2", "one", 1)
+o("U11-L4", "h", "0-red-0", "one", 2, why="add the angles that meet"); o("U11-L4", "h", "0-red-1", "drop", why="the same skill as the stepped angle sum"); o("U11-L4", "h", "0-red-2", "drop", why="only three possible answers")
+o("U11-L4", "h", "1-red-0", "drop", why="the answer is in the question"); o("U11-L4", "h", "1-red-1", "drop", why=REPL); o("U11-L4", "h", "1-red-2", "drop", why=CHO)
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -2127,6 +2135,33 @@ def j_U11L3_part():
     return J("j-U11L3-part", 1, q, right, "Angle at A (°)", v, f"{p1} + {p2} = {v}°, which is {'more' if v > claim else 'less'} than {claim}°, so {who} is {'right' if right else 'wrong'}.", "The whole angle is the sum of its parts.")
 STEPS2.update({"U11-L3": [(s_U11L3_whole, "medium"), (s_U11L3_expr, "hard")]})
 GENS2.update({"U11-L3": [(j_U11L3_part, "medium")]})
+
+# ---- Unit 11 Lesson 4 ----
+_PN2 = {5: "pentagon", 6: "hexagon", 7: "heptagon", 8: "octagon", 9: "nonagon", 10: "decagon"}
+def _poly_name(n): return _PN2.get(n, f"{n}-sided polygon")
+def _a(n): w = _poly_name(n); return ("an " if w[0] in "aeiou" else "a ") + w
+def s_U11L4_sum():
+    n = rng.randint(7, 15)
+    q = f"What do the interior angles of {_a(n)} add up to?"
+    return STP("st-U11L4-sum", 2, q, [("Triangles from one vertex", n - 2, "sides − 2")], ("Angle sum (°)", (n - 2) * 180), "s[0]*180",
+        "Split it into triangles from one vertex, then multiply by 180.", f"{n} − 2 = {n - 2} triangles. {n - 2} × 180 = {(n - 2) * 180}°.")
+def s_U11L4_back():
+    n = rng.randint(7, 16); S = (n - 2) * 180
+    q = f"The interior angles of a polygon add up to {f(S)}°. How many sides does it have?"
+    return STP("st-U11L4-back", 2, q, [("Number of triangles", n - 2, "angle sum ÷ 180")], ("Sides", n), "s[0]+2",
+        "Each triangle gives 180°: find how many triangles, then add 2.", f"{f(S)} ÷ 180 = {n - 2} triangles. {n - 2} + 2 = {n} sides.", ao="R")
+def s_U11L4_inside():
+    n = rng.randint(5, 12)
+    q = f"A point inside {_a(n)} is joined to every vertex. Use the triangles to find the angle sum of the {_poly_name(n)}."
+    return STP("st-U11L4-inside", 2, q, [("Number of triangles", n, "one for each side"), ("All the triangles' angles (°)", n * 180, "× 180")], ("Angle sum (°)", n * 180 - 360), "s[1]-360",
+        "The angles round the point inside aren't interior angles: take off 360°.", f"{n} triangles. {n} × 180 = {n * 180}. {n * 180} − 360 = {n * 180 - 360}°.")
+def j_U11L4_claim():
+    who = rng.choice(NAMES); n = rng.randint(5, 10); right = rng.random() < 0.5; S = (n - 2) * 180 if right else rng.choice([n * 180, (n - 1) * 180, (n - 3) * 180])
+    q = f"{who} says the interior angles of {_a(n)} add up to {f(S)}°. Is {who} right? How many triangles does it split into from one vertex?"
+    if n - 2 in nums_in(q): return None
+    return J("j-U11L4-claim", 2, q, right, "Triangles", n - 2, f"{n} − 2 = {n - 2} triangles, so the angle sum is {n - 2} × 180 = {(n - 2) * 180}°: {who} is {'right' if right else 'wrong'}.", "Triangles from one vertex: sides − 2.")
+STEPS2.update({"U11-L4": [(s_U11L4_sum, "medium"), (s_U11L4_back, "hard"), (s_U11L4_inside, "hard")]})
+GENS2.update({"U11-L4": [(j_U11L4_claim, "medium")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():
