@@ -23,3 +23,11 @@ with its lessons and unit tests loaded from `dist/` here. Sign-in, live class an
   - `*_Google_Sites_embed_code.txt` – the embed code pasted into Google Sites for each page.
 - `tools/tests/` – the unit test question bank tools (`make_tests.py`, `test_rules.py`) and checks.
 - `tools/browser/` – a local stand-in for the class script (`mock.py`) and the browser tests used to check pages before they go live.
+
+- `archive/` – earlier work kept for reference: the Unit 4 slide decks and PDFs, lesson write-ups and design files.
+
+## Picking the work up again
+
+Everything needed to carry on is in this repository: clone it, then work from `src/` (the lessons and pages) and `tools/` (tests and checks).
+Each unit's build notes are in `src/<unit>lib/STATE.md` (for example `src/u10lib/STATE.md`): how its lessons are built, tested and published,
+and the Drive file IDs of the live pages. The programme of study is not stored here; keep your own copy.
