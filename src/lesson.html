@@ -2831,14 +2831,16 @@ function wCard(key, num, numCol, item, o = {}) {
   const el = document.createElement("div"); el.className = "q wq"; el.dataset.key = key;
   el.innerHTML = `<div class="qt"><button type="button" class="npbtn" data-np="${esc(key)}">📝 Notepad</button><span class="wk-tag">✏️ Write your method</span><span class="qn" style="background:${numCol}">${num}</span>${tex(item.q)}</div>${o.note || ""}${item.graph ? `<div class="svgwrap" style="max-width:300px">${graph(item.graph, 300)}</div>` : ""}
     <div class="wq-go"><p class="small muted">Write your full method in the notepad. When you've finished, press the button: what you've written is locked, then you see the answer and mark your own work.</p><div class="qactions"><button class="primary" data-reveal>I've finished: show me the answer</button><span class="fb small"></span></div></div>
-    <div class="wq-after" hidden><div class="model"><b>Answer:</b> ${tex(item.a)}</div>
-      <div class="wq-ms"><b>Mark your work.</b> Look at your notepad. Does your working have each of these?${ms.map((m, i) => `<div class="wq-row" data-i="${i}"><span>${tex(m)}</span><button type="button" data-v="1">✓ Yes</button><button type="button" data-v="0">✗ No</button></div>`).join("")}</div>
-      <div class="qactions"><button type="button" class="npbtn wq-blue" data-np="${esc(key)}">🔵 Mark it in blue pen</button><button class="primary" data-done>Done marking</button><span class="fb small"></span></div></div>
+    <div class="wq-after" hidden><div class="wq-side"><div class="wq-mine"><div class="wq-mh"><b>Your work</b><span class="small muted">locked: corrections go in blue</span></div><div class="wq-pad"></div></div><div class="wq-check"><div class="model"><b>Answer:</b> ${tex(item.a)}</div>
+      <div class="wq-ms"><b>Mark your work.</b> Compare your work with each point. Is it there?${ms.map((m, i) => `<div class="wq-row" data-i="${i}"><span>${tex(m)}</span><button type="button" data-v="1">✓ Yes</button><button type="button" data-v="0">✗ No</button></div>`).join("")}</div></div></div>
+      <div class="qactions"><button type="button" class="npbtn wq-blue" data-np="${esc(key)}" data-lab="🔵 Correct it in blue pen">🔵 Correct it in blue pen</button><button class="primary" data-done>Done marking</button><span class="fb small"></span></div></div>
     <div class="wq-next"></div>`;
   const go = el.querySelector(".wq-go"), after = el.querySelector(".wq-after"), next = el.querySelector(".wq-next"), f1 = go.querySelector(".fb"), f2 = after.querySelector(".fb"), rows = [...el.querySelectorAll(".wq-row")];
-  const score = () => (st.sm || []).filter((v) => v === 1).length;
+  const score = () => (st.sm || []).filter((v) => v === 1).length, padBox = el.querySelector(".wq-pad");
+  const mine = () => { const d = state.np && state.np[key]; if (!d || after.hidden) return; const w = Math.max(260, Math.min(560, (padBox.clientWidth || 420) - 2)); padBox.replaceChildren(npCanvas(d, (state.npFb || {})[key] || null, w, true, true)); };
+  document.addEventListener("npclose", (e) => { if (e.detail === key && el.isConnected) mine(); });
   const paint = () => {
-    go.hidden = !!st.shownAt; after.hidden = !st.shownAt;
+    const was = after.hidden; go.hidden = !!st.shownAt; after.hidden = !st.shownAt; if (was && !after.hidden) requestAnimationFrame(mine);
     rows.forEach((r, i) => r.querySelectorAll("button").forEach((b) => b.classList.toggle("sel", !!st.sm && st.sm[i] === +b.dataset.v)));
     if (!st.markedAt) return;
     const n = score(), all = n === ms.length;
@@ -3563,6 +3565,13 @@ const NP = (() => {
 .wq-row span { flex: 1; min-width: 200px; } .wq-row button.sel[data-v="1"] { background: var(--teal); color: #fff; border-color: var(--teal); } .wq-row button.sel[data-v="0"] { background: var(--coral); color: #fff; border-color: var(--coral); }
 .wq-blue { color: #1E6FFF !important; border-color: #1E6FFF !important; }
 .wq-next:not(:empty) { margin-top: 10px; padding-left: 12px; border-left: 4px solid #CFE0FF; }
+.wq-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; margin: 8px 0; }
+.wq-side .model { margin-top: 0; }
+.wq-mine { border: 1.5px solid var(--rule2, #C9D3D6); border-radius: 10px; background: #fff; overflow: hidden; }
+.wq-mh { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; padding: 6px 10px; border-bottom: 1px solid var(--rule2, #C9D3D6); background: #F7F9FA; }
+.wq-pad { max-height: 560px; overflow: auto; line-height: 0; }
+.wq-pad canvas { display: block; max-width: 100%; height: auto !important; }
+@media (max-width: 820px) { .wq-side { grid-template-columns: 1fr; } }
 .np-crnote { margin: 0 12px 6px; padding: 6px 10px; border-radius: 10px; background: #EAF2FF; color: #0B3D91; font: 700 14px var(--body); }
 .np-bluepen { color: #1E6FFF; font: 800 14px var(--body); padding: 0 6px; }
 .exm-list { flex: 1; min-height: 0; overflow: auto; padding: 6px 16px 16px; } .exm-s { padding: 10px 0; border-bottom: 1px solid #E3E7EF; }
@@ -3851,7 +3860,7 @@ const NP = (() => {
     ov.querySelector("[data-clear]").onclick = () => { mDone(); if (!d.s.length && !d.t && !(d.mt || []).length) return; if (!confirmIn(ov, fbNow() ? "Clear your writing on this notepad? Your teacher's marking stays." : "Clear everything on this notepad?", () => { push(); d.s = d.s.filter((x) => x.lk); d.mt = (d.mt || []).filter((x) => x.lk); d.t = d.tl || ""; ta.value = d.t; render(); persist(); if (d.s.length || d.t) lockHint(); })) return; };
     ov.querySelector("[data-more]").onclick = () => { d.h += 500; layout(); persist(); ov.querySelector(".np-scroll").scrollBy({ top: 400, behavior: "smooth" }); };
     ov.querySelector("[data-set]").onclick = () => settings(ov, () => { layout(); swatches(); });
-    const close = () => { mDone(); offReady(); try { window.mathVirtualKeyboard && window.mathVirtualKeyboard.removeEventListener("geometrychange", kbGeo); } catch (e) { /* ignore */ } clearTimeout(saveT); save(); sync(key); badges(); ov.remove(); removeEventListener("resize", layout); if (openPad && openPad.key === key) openPad = null; };
+    const close = () => { mDone(); offReady(); try { window.mathVirtualKeyboard && window.mathVirtualKeyboard.removeEventListener("geometrychange", kbGeo); } catch (e) { /* ignore */ } clearTimeout(saveT); save(); sync(key); badges(); ov.remove(); removeEventListener("resize", layout); if (openPad && openPad.key === key) openPad = null; document.dispatchEvent(new CustomEvent("npclose", { detail: key })); };
     if (fbNow() && !d.s.some((x) => x.lk) && !(d.mt || []).some((x) => x.lk) && !d.tl) { (d.s || []).forEach((s) => (s.lk = 1)); (d.mt || []).forEach((m) => (m.lk = 1)); if ((d.t || "").trim()) d.tl = d.t; }
     openPad = { key, lock: () => { render(); }, refresh: () => { const f = fbNow(); ov.querySelector("[data-fbnote]").hidden = !f; if (f && !f.seen) { f.seen = Date.now(); save(); badges(); } const top = ov.querySelector(".np-scroll").scrollTop; if (!cur) layout(); ov.querySelector(".np-scroll").scrollTop = top; } };
     ov.querySelector("[data-close]").onclick = close; ov.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
@@ -3892,7 +3901,7 @@ const NP = (() => {
   function badges() {
     document.querySelectorAll("[data-np]").forEach((b) => {
       const k = b.dataset.np, f = state.npFb && state.npFb[k], fresh = f && !f.seen;
-      b.classList.toggle("has", has(k)); b.innerHTML = `📝 Notepad${fresh ? `<span class="dot">1</span>` : ""}`; b.title = fresh ? "Your teacher left feedback" : has(k) ? "Open your working" : "Open a notepad for your working";
+      b.classList.toggle("has", has(k)); b.innerHTML = `${b.dataset.lab ? esc(b.dataset.lab) : "📝 Notepad"}${fresh ? `<span class="dot">1</span>` : ""}`; b.title = fresh ? "Your teacher left feedback" : has(k) ? "Open your working" : "Open a notepad for your working";
     });
   }
   // live: send a notepad to the teacher a moment after it changes

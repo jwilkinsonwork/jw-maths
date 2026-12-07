@@ -12,8 +12,8 @@ Do Now pointers (Y=prev, W=4 back, M=16 back, Yr = Y7 U13 L5..L8, then Y7 U14):
  L1: U11 L12 / U11 L9 / U10 L5 / Y7 U13 L5 Highest common factor;  L2: U12 L1 / U11 L10 / U10 L6 / Y7 U13 L6 HCF and prime factorisation
  L3: U12 L2 / U11 L11 / U10 L7 / Y7 U13 L7 Lowest common multiple;  L4: U12 L3 / U11 L12 / U10 L8 / Y7 U13 L8 LCM and prime factorisation
  L5: U12 L4 / U12 L1 / U11 L1 / Y7 U14 L1;  L6: U12 L5 / U12 L2 / U11 L2 / Y7 U14 L2;  L7: U12 L6 / U12 L3 / U11 L3 / Y7 U14 L3;  L8: U12 L7 / U12 L4 / U11 L4 / Y7 U14 L4
-Live Drive ids (20:36 republish): manifest 1qD4KqUiFMesjcERBGllMdE1Y6f3KeLpi, home 1FDxpp59SZX79wRgXc7CzsMrgz6J2YBo5, u12-test 1CZ4TzXJMisvqhCGL0pZs4LoFR64z7ZxS (u11-test 1RiTZBAN-UXtza6hl9-TBkPBp90z3w2Xq)
- u12-l1 1XJnuJqx14Zt79UbY8G8VJ62WuvB3gJ0m, u12-l2 1-yrPOvnEnkoYls16msMwGgRvi7U0F95N, u12-l3 1Xl36N02FnQeweMOuOH8927kZU2dsS7XW, u12-l4 1h5PIH_py2iMe65dEPOO553HU76MX5O0a
+Live Drive ids (20:36 republish; 21:51 u12-l4 only): manifest 1wea9jS3t80lo7AmxPMX7GMljK6UWOKYx, home 1FDxpp59SZX79wRgXc7CzsMrgz6J2YBo5, u12-test 1CZ4TzXJMisvqhCGL0pZs4LoFR64z7ZxS (u11-test 1RiTZBAN-UXtza6hl9-TBkPBp90z3w2Xq)
+ u12-l1 1XJnuJqx14Zt79UbY8G8VJ62WuvB3gJ0m, u12-l2 1-yrPOvnEnkoYls16msMwGgRvi7U0F95N, u12-l3 1Xl36N02FnQeweMOuOH8927kZU2dsS7XW, u12-l4 1Qr6HXs1bV8ljYhuBcsZlC07HB5OCyMJE
  2026-12-07: EVERY lesson (u5-l1 … u12-l3) was re-uploaded for the notepad maths tool, so the per-unit id lists in older STATE files are stale.
  To find current ids: search_files parentId = '1khfpVL0fAqvMf2MuCj7wpGzmat7oLb7f' and match titles "<id> <v>.html" to dist/manifest.json.
 
@@ -44,6 +44,8 @@ Live Drive ids (20:36 republish): manifest 1qD4KqUiFMesjcERBGllMdE1Y6f3KeLpi, ho
   * Teacher: Live class "✓ Mark exit tickets" (data-exm) → openExitMark: bumps RT /mon (every student checks in), waits 4 s, npFetch per student (4 at a time), tile per exA/exB page with ✓/✗/✏️; count of pages to mark. Rows show self-marked n/m, twin n/m, flags for little working before the answer / most writing after.
   * Notepad payloads (script + RT) now carry cr and tl. exitHTML and the worksheet draw each exit item's own graph; worksheet practice draws x.graph.
   * Tests: /tmp/mxt/t10.py (RT_TEST build /tmp/bu/u12l4_rt.html; restart /tmp/bu/mock.py first: it keeps state).
+
+- 21:51 (u12-l4 ONLY re-uploaded; other lessons still run the 20:36 engine, which lacks these two harmless changes): written practice shows the student's own locked page ("Your work", npCanvas, refreshed on the new "npclose" event) side by side with the answer + mark scheme (.wq-side, stacks under 820px). badges() keeps a button's label when it has data-lab (the "🔵 Correct it in blue pen" button was being renamed "📝 Notepad").
 
 ## U12-L4 Finding your bearings (published, written-question pilot)
 - L.O.1 describing journeys on an isometric grid (legs = distance + bearing on 030/090/150/…); L.O.2 doing and undoing (reverse order, each bearing ±180°), closed equilateral journeys (+120° per corner).
