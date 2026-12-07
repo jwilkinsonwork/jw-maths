@@ -2837,7 +2837,7 @@ function wCard(key, num, numCol, item, o = {}) {
     <div class="wq-next"></div>`;
   const go = el.querySelector(".wq-go"), after = el.querySelector(".wq-after"), next = el.querySelector(".wq-next"), f1 = go.querySelector(".fb"), f2 = after.querySelector(".fb"), rows = [...el.querySelectorAll(".wq-row")];
   const score = () => (st.sm || []).filter((v) => v === 1).length, padBox = el.querySelector(".wq-pad");
-  const mine = () => { const d = state.np && state.np[key]; if (!d || after.hidden) return; const w = Math.max(260, Math.min(560, (padBox.clientWidth || 420) - 2)); padBox.replaceChildren(npCanvas(d, (state.npFb || {})[key] || null, w, true, true)); };
+  const mine = () => { const d = state.np && state.np[key]; if (!d || after.hidden) return; const w = Math.max(260, Math.min(560, (padBox.clientWidth || 420) - 2)); padBox.replaceChildren(npCanvas(Object.assign({}, d, { set: d.set || state.npSet || null }), (state.npFb || {})[key] || null, w, true, true)); };
   document.addEventListener("npclose", (e) => { if (e.detail === key && el.isConnected) mine(); });
   const paint = () => {
     const was = after.hidden; go.hidden = !!st.shownAt; after.hidden = !st.shownAt; if (was && !after.hidden) requestAnimationFrame(mine);
@@ -3655,6 +3655,8 @@ const NP = (() => {
 
   function paperCSS(S, u) {
     const g = S.gap * u, top = TOP * u, col = S.style === "squared" ? "rgba(120,160,210,.45)" : "rgba(110,150,205,.75)";
+    if (S.style === "iso") { const hh = g * Math.sqrt(3) / 2, dot = `radial-gradient(circle at ${g / 2}px ${hh / 2}px, rgba(70,90,130,.75) 0 ${Math.max(1.6, 2.4 * u)}px, transparent ${Math.max(2.1, 2.9 * u)}px)`; // isometric dots: rows across the page, every other row shifted half a step (lines through them run on 030°, 090° and 150°)
+      return { background: `${dot}, ${dot}, ${PAPERS[S.paper] || PAPERS.cream}`, pos: `0 0, ${g / 2}px ${hh}px, 0 0`, size: `${g}px ${2 * hh}px, ${g}px ${2 * hh}px, auto` }; }
     const lines = S.style === "plain" ? "" : S.style === "squared"
       ? `repeating-linear-gradient(180deg, transparent 0 ${g / 2 - 1}px, ${col} ${g / 2 - 1}px ${g / 2}px), repeating-linear-gradient(90deg, transparent 0 ${g / 2 - 1}px, ${col} ${g / 2 - 1}px ${g / 2}px),`
       : `linear-gradient(90deg, transparent ${MARGIN * u - 4}px, #E79A9A ${MARGIN * u - 4}px ${MARGIN * u - 2.5}px, transparent ${MARGIN * u - 2.5}px), repeating-linear-gradient(180deg, transparent 0 ${g - 1.5}px, ${col} ${g - 1.5}px ${g}px),`;
@@ -3665,7 +3667,9 @@ const NP = (() => {
     const S = Object.assign({}, DEF, (opts.set || {})), h = (d && d.h) || 1000;
     if (opts.paper) {
       ctx.fillStyle = PAPERS[S.paper] || "#FFFBEA"; ctx.fillRect(0, 0, W * k, h * k);
-      if (S.style !== "plain") { ctx.strokeStyle = "rgba(110,150,205,.7)"; ctx.lineWidth = Math.max(1, k);
+      if (S.style === "iso") { ctx.fillStyle = "rgba(70,90,130,.75)"; const g = S.gap, hh = g * Math.sqrt(3) / 2;
+        for (let r = 0, y = hh / 2; y < h; y += hh, r++) for (let x = g / 2 + (r % 2 ? g / 2 : 0); x < W; x += g) { ctx.beginPath(); ctx.arc(x * k, y * k, Math.max(1.2, 2.4 * k), 0, 7); ctx.fill(); } }
+      else if (S.style !== "plain") { ctx.strokeStyle = "rgba(110,150,205,.7)"; ctx.lineWidth = Math.max(1, k);
         const g = S.style === "squared" ? S.gap / 2 : S.gap, y0 = S.style === "squared" ? 0 : TOP;
         for (let y = y0 + g; y < h; y += g) { ctx.beginPath(); ctx.moveTo(0, y * k); ctx.lineTo(W * k, y * k); ctx.stroke(); }
         if (S.style === "squared") for (let x = g; x < W; x += g) { ctx.beginPath(); ctx.moveTo(x * k, 0); ctx.lineTo(x * k, h * k); ctx.stroke(); }
@@ -3739,7 +3743,7 @@ const NP = (() => {
     function layout() {
       const f0 = fbNow(); if (f0) { let y = NP_fbExtent(f0); if (y + 80 > d.h) d.h = Math.ceil((y + 200) / 100) * 100; }
       const S2 = set(); u = page.clientWidth / W; page.style.setProperty("--u", u);
-      page.style.height = d.h * u + "px"; const P = paperCSS(S2, u); page.style.background = P.background; page.style.backgroundPosition = P.pos;
+      page.style.height = d.h * u + "px"; const P = paperCSS(S2, u); page.style.background = P.background; page.style.backgroundPosition = P.pos; page.style.backgroundSize = P.size || "";
       const k = window.devicePixelRatio || 1;
       [cv, fcv, lcv].forEach((c) => { c.width = page.clientWidth * k; c.height = d.h * u * k; c.style.width = page.clientWidth + "px"; c.style.height = d.h * u + "px"; });
       const fs = S2.gap * 0.58 * S2.text * u;
@@ -3884,7 +3888,7 @@ const NP = (() => {
     const row = (title, keyName, opts) => `<div class="row"><span>${title}</span>${opts.map(([v, t]) => `<button type="button" data-k="${keyName}" data-v="${v}" class="${String(set()[keyName]) === String(v) ? "on" : ""}">${t}</button>`).join("")}</div>`;
     b.innerHTML = `<div class="cfg-h"><b>⚙ Notepad settings</b><button type="button" data-ok>✕ Close</button></div>` + row("Pen size", "size", [[2, "Thin"], [3, "Medium"], [5, "Thick"], [8, "Extra thick"]]) +
       row("Paper colour", "paper", Object.keys(PAPERS).map((p) => [p, `<i style="display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid #999;background:${PAPERS[p]};margin-right:4px;vertical-align:-1px"></i>${p[0].toUpperCase() + p.slice(1)}`])) +
-      row("Paper", "style", [["lined", "Lined"], ["squared", "Squared"], ["plain", "Plain"]]) +
+      row("Paper", "style", [["lined", "Lined"], ["squared", "Squared"], ["iso", "Isometric"], ["plain", "Plain"]]) +
       row("Line spacing", "gap", [[32, "Narrow"], [40, "Normal"], [52, "Wide"], [64, "Extra wide"]]) +
       row("Typing font", "font", [["hand", "Handwriting"], ["clear", "Clear"], ["dys", "Easy-read"]]) +
       row("Typing size", "text", [[0.85, "Small"], [1, "Normal"], [1.2, "Large"]]) +
@@ -4701,7 +4705,7 @@ RT.ready.then((ok) => { if (!ok) return;
     Object.keys(sent).forEach((k) => { if (!(k in st)) { delete sent[k]; up["st/" + RT.enc(k)] = null; } });
     if (Object.keys(up).length) RT.update(base(), up); view(); }, 350); }
   function pad(k) { if (!monOn || !k) return; clearTimeout(nT[k]); nT[k] = setTimeout(() => { const d = state.np && state.np[k]; if (!d) return; const ek = "np/" + RT.enc(k), s = d.s || [], was = padSent[k] || { n: -1, m: "", first: "" };
-    const m = JSON.stringify({ t: d.t, mt: d.mt, h: d.h, tc: d.tc, v: d.v, cr: d.cr, tl: d.tl, gone: d.gone, goneCut: d.goneCut, set: d.set }), up = {}, first = s.length ? JSON.stringify(s[0]) : "";
+    const m = JSON.stringify({ t: d.t, mt: d.mt, h: d.h, tc: d.tc, v: d.v, cr: d.cr, tl: d.tl, gone: d.gone, goneCut: d.goneCut, set: d.set || state.npSet || null }), up = {}, first = s.length ? JSON.stringify(s[0]) : "";
     if (was.n >= 0 && s.length >= was.n && first === was.first) { for (let i = was.n; i < s.length; i++) up[ek + "/s/" + i] = JSON.stringify(s[i]); if (m !== was.m) up[ek + "/m"] = m; }
     else { const all = {}; s.forEach((x, i) => (all[i] = JSON.stringify(x))); up[ek] = { m, s: all }; }
     padSent[k] = { n: s.length, m, first }; if (Object.keys(up).length) RT.update(base(), up); }, 250); }
@@ -5599,7 +5603,7 @@ function openWall(cls0) {
     const npBox = r.querySelector(".scr-np");
     if (v.np) {
       if (host._np !== v.np || d.np || d.full) {
-        const k = v.np, pad = Object.assign({ s: [], t: "", h: 1000 }, w.pads[k] || {}), fb = w.st.npFb && w.st.npFb[k], pw = Math.max(320, Math.min(860, v.w - 140));
+        const k = v.np, pad = Object.assign({ s: [], t: "", h: 1000 }, w.pads[k] || {}); if (!pad.set && w.st.npSet) pad.set = w.st.npSet; const fb = w.st.npFb && w.st.npFb[k], pw = Math.max(320, Math.min(860, v.w - 140));
         const qe = r.querySelector(`#secs .q[data-key="${CSS.escape(k)}"] .qt`), qc = qe ? qe.cloneNode(true) : null; if (qc) qc.querySelectorAll("button, .wk-tag, .qn, .wrongs, [data-help]").forEach((x) => x.remove());
         npBox.innerHTML = `<div class="np-ov"><div class="np-win"><div class="np-head"><b>📝 Notepad · ${esc(QLABEL[k] || QLABEL[k.split("~")[0]] || "Question")}</b><span class="np-saved">Saved</span><button type="button">✓ Done</button></div><div class="np-q"></div><div class="np-scroll"><div class="np-page" style="width:${pw}px;margin:0 auto"></div></div></div></div>`;
         if (qc) npBox.querySelector(".np-q").innerHTML = qc.innerHTML;
