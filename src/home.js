@@ -7,12 +7,27 @@ const HOME = (() => {
   // dark mode: each person's own choice on their device (the lessons use the same setting)
   const darkOn = () => { try { return localStorage.getItem("jw-dark") === "1"; } catch (e) { return false; } };
   const darkApply = () => { const on = darkOn(); document.documentElement.classList.toggle("jw-dark", on); document.querySelectorAll("[data-dark]").forEach((b) => b.setAttribute("aria-pressed", String(on))); };
-  // Refresh without signing out: reload this page inside its Google Sites frame. The sign-in is kept on this device for the day,
-  // so it opens straight back in, with the newest lessons and data (refreshing the whole Google Sites page starts a fresh frame and signs you out).
+  // Refresh without signing out. This page runs in a Google Sites embed frame that has no web address of its own, so location.reload()
+  // leaves the frame blank. Instead: fetch the newest copy of this page (Firebase Hosting first, the live class script if not), keep it on
+  // this device for next time, and open it in this frame from a blob: address. That's the same origin, so the sign-in (kept for the day)
+  // and saved work carry straight over, and the page opens back on the same tab.
   const reloadBtn = () => `<button type="button" class="ghost bar-reload" data-reload title="Get the newest lessons and data without signing out">↻ Refresh</button>`;
-  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-reload]"); if (!b) return; b.disabled = true; b.textContent = "Refreshing…";
-    try { sessionStorage.setItem("jw-reload", JSON.stringify({ tab: window.__jwTab || "", at: Date.now() })); } catch (x) { /* the page still reloads */ }
-    location.reload(); });
+  async function relaunch() {
+    try { sessionStorage.setItem("jw-reload", JSON.stringify({ tab: window.__jwTab || "", at: Date.now() })); } catch (x) { /* opens on the first tab */ }
+    const ok = (t) => t && t.length > 1000 && t.indexOf("<html") >= 0;
+    let html = "", v = null;
+    try { if (!GH) throw new Error("off"); const m = await within(fetch(GH + "manifest.json?r=" + Date.now()).then((r) => r.json()), 6000), x = m && m.files && m.files.home;
+      if (!x) throw new Error("not listed"); const t = await within(fetch(GH + x.file).then((r) => r.text()), 25000); if (ok(t)) { html = t; v = x.v; } } catch (e) { /* try the script */ }
+    if (!html) try { const t = await within(fetch(url + "?t=lessonsrc&id=home").then((r) => r.text()), 30000); if (ok(t)) html = t; } catch (e) { /* use this device's copy */ }
+    const d = await idb();
+    if (html && v) try { if (d) d.transaction("p", "readwrite").objectStore("p").put({ v, html, at: Date.now() }, "home"); } catch (e) { /* next time fetches it again */ }
+    if (!html && d) html = await new Promise((res) => { try { const q = d.transaction("p").objectStore("p").get("home"); q.onsuccess = () => res((q.result && q.result.html) || ""); q.onerror = () => res(""); } catch (e) { res(""); } });
+    if (!html) return false;
+    location.replace(URL.createObjectURL(new Blob([html], { type: "text/html" })));
+    return true;
+  }
+  document.addEventListener("click", async (e) => { const b = e.target.closest && e.target.closest("[data-reload]"); if (!b) return; b.disabled = true; b.textContent = "Refreshing…";
+    if (!(await relaunch())) { b.disabled = false; b.textContent = "↻ Refresh"; alert("Couldn't refresh: check you're online, then try again."); } });
   const darkBtn = () => `<button type="button" class="ghost dk" data-dark aria-pressed="${darkOn()}" title="Dark mode: on or off for this device" aria-label="Dark mode"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z" fill="currentColor"/></svg></button>`;
   document.addEventListener("click", (e) => { if (!e.target.closest("[data-dark]")) return; try { localStorage.setItem("jw-dark", darkOn() ? "0" : "1"); } catch (x) { /* storage not available */ } darkApply(); });
   addEventListener("storage", (e) => { if (e.key === "jw-dark") darkApply(); }); darkApply();
@@ -93,7 +108,7 @@ const HOME = (() => {
     app.querySelector("[data-teach]").onclick = () => STAFF.open();
     await lists;
     if (!app.contains(c)) return;
-    if (!CL) { c.innerHTML = `<option>Couldn't load the classes</option>`; err.innerHTML = `Couldn't reach the class list. Check you're online. <button type="button" class="link" data-retry>Try again</button>`; err.querySelector("[data-retry]").onclick = () => location.reload(); return; }
+    if (!CL) { c.innerHTML = `<option>Couldn't load the classes</option>`; err.innerHTML = `Couldn't reach the class list. Check you're online. <button type="button" class="link" data-retry>Try again</button>`; err.querySelector("[data-retry]").onclick = () => relaunch(); return; }
     const cs = Object.keys(CL).sort();
     if (!cs.length) { c.innerHTML = `<option>No classes yet</option>`; err.textContent = "The classes haven't been set up yet."; return; }
     c.disabled = false; c.innerHTML = `<option value="">Choose the class</option>` + cs.map((x) => `<option>${E(x)}</option>`).join("");
@@ -627,5 +642,5 @@ const HOME = (() => {
     } catch (e) { lm.textContent = ""; host.innerHTML = `<div class="lesson-wait"><p><b>The lesson didn't open.</b><br>Lots of people may be opening it at once. Wait a few seconds, then try again.</p><button type="button" class="primary" data-again>Try again</button></div>`;
       host.querySelector("[data-again]").onclick = () => { close(); openLesson(x, view); }; }
   }
-  return { start, access, page, waitBar, get, post, E, when, day, lnum, first, openLesson, hsWrite, darkBtn, reloadBtn, pagesReady: () => pages.then(() => PAGES), catalogue: () => CAT, pid, inside, diagGroup };
+  return { relaunch, start, access, page, waitBar, get, post, E, when, day, lnum, first, openLesson, hsWrite, darkBtn, reloadBtn, pagesReady: () => pages.then(() => PAGES), catalogue: () => CAT, pid, inside, diagGroup };
 })();

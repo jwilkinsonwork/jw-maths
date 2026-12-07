@@ -13,7 +13,7 @@ Do Now pointers (Y=prev, W=4 back, M=16 back, Yr = Y7 U12 then U13):
  L7: U11 L6 / U11 L3 / U9 L11 / Y7 U12 L7 Enlargements;  L8: U11 L7 / U11 L4 / U9 L12 / Y7 U12 L8 Enlargements and area
  L9: U11 L8 / U11 L5 / U10 L1 / Y7 U13 L1 Indices;  L10: U11 L9 / U11 L6 / U10 L2 / Y7 U13 L2 Prime building blocks
  L11: U11 L10 / U11 L7 / U10 L3 / Y7 U13 L3 Prime factorisation;  L12: U11 L11 / U11 L8 / U10 L4 / Y7 U13 L4 Prime deductions
-Live Drive ids: manifest 18dBxFjm7QBAhTDUOp42S-wU2CveWsN37, home 1ZFPLXbxfizm3Fd8_Zx_6yDKK6C5d3KeB, u11-test 1IMYopBx2AosqK0zaNO5B3WimbuD1fchz
+Live Drive ids: manifest 18bKhZVVgH2JuzZE1Hyd-TRAsBtCdcwar, home 1bELj-J68nD_iYJDASAqacXpIjYDI5ut-, u11-test 1IMYopBx2AosqK0zaNO5B3WimbuD1fchz
  u11-l1 1pC70Js882btCiHxwKmvFK2g7dl_GpFe_, u11-l2 1zi94JuaAHtX-j7nBSHhScn3ItMQ1NQvr, u11-l3 1yY6szPGo3iV32ksDopzVGyWakpAUIfbO, u11-l4 1KGTBS3tZF99KX-uEOY1_Pch9wCLMxJCZ, u11-l5 19k9n6jUK1KMKrJuRHWsB5nTwQhoF5kH4, u11-l6 1aaGRE6gufujHHf4Dsaq5zIy_7Dr7Gg4S, u11-l7 1L7rEiA8k1nem21lRL5quT7WDQ8U4-sbx, u11-l8 1dXSJvneEVr0HihIlAW3rcEiLlaJrZZ6V
 Done: L1–L5. NOTE: any change to u11.common.js re-hashes every u11 page: re-upload all changed u11 files.
 L1 Polygons (published 2026-12-06). Lesson constants suffixed L1 (SEEDL1, POOLL1 shape pool with k poly/curve/open/cross, n, reg, cc; PANELL1; NAMEL1). Explorer: dot-grid polygon builder (close, undo; reports name, crossing, convex/concave, regular, n − 3).
@@ -57,3 +57,9 @@ L5 Sum of interior angles (published 2026-12-06). SHL5 shape library (hex, lh = 
 - Diagrams drawn FROM the angles: Python from_angles(A, L)/best(A)/angd(A, lab=, miss=, right=, L=); JS FROMANG8, BEST8 (even side lengths), ANGD8, RANDANG8 (random convex sets), XSET8 (angles with x templates). Shapes are accurate to the stated angles.
 - Explorer: guess the missing angle (New shape / guess input / Check / Show the answer). Problem: flower bed 360, 110, 125.
 - Test: s_U11L8_x (medium, find x then the largest angle), j_U11L8_guess (medium). Marking test /tmp/bu/tu11s8.py.
+
+## Home Refresh fix (7 Dec)
+- location.reload() inside the Google Sites embed frame gives a BLANK frame (the frame has no address of its own; Sites writes the HTML in).
+- home.js relaunch(): fetch the newest home page (Firebase manifest, then script ?t=lessonsrc&id=home, then this device's IndexedDB copy), store it in jw-pages, then location.replace(blob URL). Same origin, so sign-in and sessionStorage carry over. Used by ↻ Refresh, the class-list "Try again" and the home "newer version" banner.
+- Still using location.reload(): the loader's own "Try again" (only before any page shows), and the engine's reloads in lessons opened as standalone Sites pages (lesson.html can't change). Lessons opened from the home page are blob frames, where reload works.
+- Test harness: /tmp/sitetest (outer.html writes the page into an address-less iframe like Sites; t.py old|new).

@@ -275,7 +275,7 @@ function newerVersionCheck(id, mine, pattern) {{
     b.innerHTML = `<span>✨ A newer version of this page is ready.</span><button type="button" data-r>Reload</button><button type="button" data-x aria-label="Not now">✕</button>`;
     b.style.cssText = "position:fixed;left:16px;bottom:16px;z-index:99999;display:flex;gap:10px;align-items:center;background:#0F3D45;color:#fff;padding:10px 12px 10px 16px;border-radius:12px;font:600 14px system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25)";
     b.querySelectorAll("button").forEach((x) => (x.style.cssText = "border:0;border-radius:8px;padding:6px 12px;font:700 14px system-ui,sans-serif;cursor:pointer;background:" + (x.dataset.r !== undefined ? "#F2B33D;color:#0B1F24" : "transparent;color:#fff")));
-    b.querySelector("[data-r]").onclick = () => location.reload(); b.querySelector("[data-x]").onclick = () => b.remove(); document.body.appendChild(b); }}; }} catch (e) {{ /* nothing to compare */ }} }}; }} catch (e) {{ /* storage not available */ }} }};
+    b.querySelector("[data-r]").onclick = () => (id === "home" && typeof HOME !== "undefined" ? HOME.relaunch() : location.reload()); b.querySelector("[data-x]").onclick = () => b.remove(); document.body.appendChild(b); }}; }} catch (e) {{ /* nothing to compare */ }} }}; }} catch (e) {{ /* storage not available */ }} }};
   setTimeout(look, 15000); setTimeout(look, 90000);
 }}
 newerVersionCheck("home", window.JWBUILT, /built = "([^"]*)"/);
