@@ -1,0 +1,128 @@
+## u5-l1
+b0 | £4.80 → £5 and £2.15 → £2 ‖ £9.50 → £10 (halfway rounds up) ‖ £13.29 → £13
+b1 | Halfway mark £7.50 found ‖ £7.62 → £8 ‖ £7.38 → £7
+b2 | 47 → 50 and 82 → 80 ‖ 135 → 140 and 365 → 370 (5 rounds up)
+b3 | 349 → 300 and 750 → 800 ‖ 1,284 → 1,300 ‖ 2,951 → 3,000
+b4 | 4,321 → 4,000 ‖ 6,500 → 7,000 (halfway rounds up) ‖ 12,799 → 13,000
+s0 | £19.95 → £20 and £0.62 → £1 ‖ £99.49 → £99 ‖ £104.50 → £105
+s1 | Nearest 10: 8,470 ‖ Nearest 100: 8,500 ‖ Nearest 1000: 8,000
+s2 | Nearest 10: 29,950 ‖ Nearest 100: 30,000 ‖ Nearest 1000: 30,000
+s3 | Range £14.50 to £15.49 (or under £15.50) ‖ Three different prices in that range ‖ One price below £15
+s4 | Range 6,500 to 7,499 used ‖ 6,500, 7,384 and 6,951 ‖ 6,499 and 7,500 left out
+g0 | Nearest 10 gives 3,455 to 3,464 ‖ Checked all of these round to 3,500 ‖ All ten listed: 3,455 to 3,464
+g1 | Rounded prices added: £12 ‖ Exact total £11.95 → £12 ‖ Same here, but not always: rounding errors can add up
+g2 | Rounds to 1,000 to the nearest 10 means 995 to 1,004 ‖ All of these round to 1,000 to the nearest 100 ‖ So no
+g3 | Range 48,450 to 48,549 ‖ 48,450 to 48,499 rounds to 48,000 ‖ So no, Sam is not definitely right
+g4 | £x is £7.50 to £8.49 ‖ £x + 70p is £8.50 to £9.49, so £x is £7.80 to £8.79 ‖ Both: £7.80 to £8.49
+## u5-l2
+b0 | Smallest: 65 ‖ Largest: 74
+b1 | Smallest: 350 ‖ Largest: 449
+b2 | Range 1,500 to 2,499 used ‖ 1,500 and 2,499
+b3 | Half of 10 cm is 5 cm ‖ Lower bound 15 cm, upper bound 25 cm
+b4 | Smallest £2.50 ‖ Largest £3.49
+s0 | Nearest 10: 2,995 and 3,004 ‖ Nearest 100: 2,950 and 3,049 ‖ Nearest 1000: 2,500 and 3,499
+s1 | Half a step is 5 cm ‖ 175 ≤ height < 185 (≤ at the start, < at the end)
+s2 | Half a step is £50 ‖ £550.00 and £649.99
+s3 | Range 4.5 ≤ mass < 5.5 ‖ 4.5 kg and 5.49 kg
+s4 | Range 850 to 949 ‖ Up to 50 fewer ‖ Up to 49 more
+g0 | Nearest 10: 245 to 254 ‖ To round to 300 it must be at least 250 ‖ 250, 251, 252, 253 and 254
+g1 | Each side 5.5 ≤ s < 6.5 ‖ Times 4 ‖ 22 ≤ P < 26
+g2 | Rounded to 5, to the nearest 1 ‖ 45 ≤ x < 55 ‖ Ten times wider
+g3 | A: 33,500 to 34,499 ‖ B: 33,950 to 34,049 ‖ Biggest difference 34,499 − 33,950 = 549
+g4 | Bounds 9.5 to 10.5 and 19.5 to 20.5 ‖ Lower bounds added: 29; upper bounds added: 31 ‖ 29 ≤ total < 31
+## u5-l3
+b0 | Tenths 5, hundredths 8 ‖ Answer: 8
+b1 | Looked at the 2nd decimal place (3) ‖ 6.7
+b2 | Looked at the 3rd decimal place (8) ‖ 2.47
+b3 | Halfway mark 1.45 ‖ 1.47 → 1.5 and 1.43 → 1.4
+b4 | Half of 0.1 is 0.05 ‖ 4.15 and 4.25
+s0 | 9.96: the 6 rounds the 9 up ‖ 10.0 (the 0 kept to show 1 d.p.)
+s1 | Looked at the 3rd decimal place (4) ‖ 0.05
+s2 | 1 d.p.: 14.3 ‖ 2 d.p.: 14.29
+s3 | Half of 0.01 is 0.005 ‖ 6.345 ≤ mass < 6.355
+s4 | Range 0.75 ≤ length < 0.85 ‖ 0.75 and 0.849
+g0 | Rounds to 2.35 to 2 d.p.: 2.345 to 2.354 ‖ Also rounds to 2.4 to 1 d.p.: at least 2.350 ‖ A number from 2.350 to 2.354
+g1 | A number like 3.649 (or 2.45 to 2.449…) ‖ Rounded twice: 3.65 then 3.7 ‖ Straight to 1 d.p.: 3.6, so he's wrong
+g2 | Side 2.45 ≤ s < 2.55 ‖ Times 4 ‖ 9.8 ≤ P < 10.2
+g3 | Lower bounds 4.15 and 3.45 ‖ 4.15 × 3.45 ‖ 14.3175 cm²
+g4 | Smallest: smallest x − biggest y ‖ 2.55 − 1.45 = 1.1 ‖ Largest: 2.65 − 1.35 = 1.3
+## u5-l4
+b0 | 300 + 500 ‖ 800
+b1 | 60 × 20 ‖ 1,200
+b2 | 8 × 3 ‖ 24
+b3 | 400 ÷ 20 ‖ 20
+b4 | 50 × 50 = 2,500 ‖ Exact 2,496 ‖ An overestimate
+s0 | 5,000 − 2,000 ‖ 3,000
+s1 | 0.5 × 60 ‖ 30
+s2 | 8,000 ÷ 40 ‖ 200
+s3 | 30 × 10 ÷ 5 ‖ 60
+s4 | Estimate: 6 × 50 = 300 ‖ So 29.89 is not sensible ‖ It should be 298.9
+g0 | One number rounded up, one down, so you can't tell yet ‖ 30 × 40 = 1,200 and 29 × 41 = 1,189 ‖ An overestimate
+g1 | 39 rounded up: more to share ‖ 21 rounded down: fewer to share between ‖ Both make it bigger: an overestimate
+g2 | 0.2 × 0.4 ‖ 0.08
+g3 | Range 45 to 54 ‖ 45 × 45 = 2,025 and 54 × 54 = 2,916 compared with 2,500 ‖ 45 and 45 (475 away)
+g4 | Estimate 20 × 40 = 800 kg ‖ Both rounded up, so it's an overestimate ‖ Exact 694.8 kg: yes, it can
+## u5-l5
+b0 | First non-zero digit from the left ‖ 7
+b1 | Zeros at the start are not significant ‖ 2
+b2 | Hundredths
+b3 | 5 is the 1st ‖ 1 and 6
+b4 | Zeros between digits count ‖ 0
+s0 | 1st significant figure is 7, in the thousandths ‖ 0.007
+s1 | 4 is the 1st ‖ 5 and 2
+s2 | 3, 0, 4: the 0 counts ‖ 4
+s3 | 3, 0, 6: the zeros at the start don't count ‖ 3
+s4 | Columns: hundreds, ones, tenths, hundredths ‖ 600, 6, 0.6, 0.06
+g0 | Four significant figures ‖ 2nd and 3rd are both 0, e.g. 3,005 or 0.7009
+g1 | 0.00099: 1st s.f. in the ten thousandths ‖ 0.001: 1st s.f. in the thousandths, a bigger column
+g2 | Between 10 and 100: 40.7 ‖ Between 0.01 and 0.1: 0.0407
+g3 | A zero between other digits, e.g. 2.05 ‖ That 0 is the 2nd significant figure, so she's wrong
+g4 | Significant figures 3, 0, 5, 7 ‖ The 7 is in the millionths ‖ 0.000007
+## u5-l6
+b0 | Looked at the 2nd digit (3) ‖ 7,000
+b1 | 1st s.f. 2, next digit 5 rounds up ‖ 0.03
+b2 | Looked at the 3rd digit (1) ‖ 46,000
+b3 | Half a step is 50 ‖ 150 and 250
+b4 | Half of 0.1 is 0.05 ‖ 0.55 metres
+s0 | 1st s.f. 6, next digit 9 rounds up ‖ 0.0007
+s1 | 2, 0, 4 then 7 rounds up ‖ 2.05
+s2 | 9, 6 then 5 rounds up ‖ 97,000
+s3 | Half of 0.001 is 0.0005 ‖ 0.0025 ≤ mass < 0.0035
+s4 | Half a step is 500 ‖ 47,500 and 48,499
+g0 | 9, 9 then 6 rounds up, carrying ‖ 0.10 (the zero shows 2 s.f.)
+g1 | Rounds to 0.25 to 2 s.f.: 0.245 to 0.255 ‖ Also rounds to 0.3 to 1 s.f.: at least 0.25 ‖ A number from 0.25 up to 0.255
+g2 | Below 100, numbers round to the nearest 10 ‖ So 95 is the smallest (94 → 90)
+g3 | Each upper bound 0.45 kg ‖ 0.45 + 0.45 = 0.9 kg
+g4 | 2.95 ≤ length < 3.05 ‖ '3' would mean 1 s.f.: 2.5 ≤ length < 3.5
+## u5-l7
+b0 | Looked at the 2nd decimal place (3) ‖ 58.6
+b1 | Looked at the ones digit (8) ‖ 60
+b2 | 5, 8, 6 then 3 ‖ 58.6
+b3 | 40 × 7 ‖ 280
+b4 | Estimate 20 × 5 = 100 ‖ Yes, it's sensible
+s0 | 3 s.f.: 0.0507 ‖ 3 d.p.: 0.051
+s1 | 2 s.f.: 0.40 ‖ 2 d.p.: 0.40 too ‖ 2 decimal places
+s2 | 9 × 20 ÷ 3 ‖ 60
+s3 | 0.6 × 0.5 ‖ 0.3
+s4 | Estimate 300 ÷ 0.4 = 750 ‖ So 72.8 is not sensible ‖ It should be 728.2
+g0 | Rounds to 0.035 to 2 s.f.: 0.0345 to 0.0355 ‖ Also rounds to 0.04 to 2 d.p.: at least 0.035 ‖ A number from 0.035 up to 0.0355
+g1 | Need the 1st s.f. in the tenths ‖ Numbers from 0.1 up to 1
+g2 | Each number rounded to 1 s.f.: (7 + 3) × 0.5 ÷ 0.02 ‖ 250
+g3 | Exact 15.64 ‖ An underestimate ‖ Reason: rounding 3.4 down loses more than rounding 4.6 up gains
+g4 | Estimate 50 × 30 ÷ 40 ≈ 38 boxes ‖ Exact 1,519.44 ÷ 35 = 43.4… ‖ 44 boxes: the estimate isn't enough
+## u5-l8
+b0 | 7 × 3 ‖ 21 square metres
+b1 | ½ × 8 × 6 ‖ 24 square metres
+b2 | 0.4 × 0.8 ‖ 0.32 square metres
+b3 | You can't buy part of a tin, so round up ‖ 5
+b4 | Nearest penny = 2 decimal places ‖ £73.47
+s0 | 10 × 4 = 40 ‖ 3 × 3 = 9 ‖ About 49 square metres
+s1 | ½ × 200 × 90 ‖ 9,000 square metres
+s2 | Area 5.2 × 4.4 = 22.88 ‖ 22.88 ÷ 2 = 11.44 ‖ Round up: 12 packs
+s3 | Upper bounds 7.5 and 5.5 ‖ 7.5 × 5.5 ‖ 41.25 square metres
+s4 | Area 8.3 × 6.1 = 50.63 ‖ 50.63 × 3.79 = 191.8877 ‖ £191.89
+g0 | 0.05 × 300 ‖ 15 square metres
+g1 | 15 × 25 = 375 and 10 × 30 = 300 against exact 369.38 ‖ 15 × 25 is closer: 14.6 → 10 throws away almost a third
+g2 | Bounds 9.5 and 10.5 ‖ 10.5² − 9.5² = 110.25 − 90.25 ‖ 20 square metres
+g3 | 4 walls: 4 × 9 = 36; two coats: 72 square metres ‖ 72 ÷ 12 = 6 litres ‖ 6 ÷ 2.5 = 2.4, so 3 tins
+g4 | Real lengths could be up to half a step longer ‖ So the real area could be bigger than the rounded area

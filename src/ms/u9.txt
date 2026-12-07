@@ -1,0 +1,192 @@
+## u9-l1
+b0 | The answers are words or categories ‖ Qualitative
+b1 | The answers are counts (whole numbers) ‖ Discrete
+b2 | The answers are measured, so any value is possible ‖ Continuous
+b3 | It pushes you towards one answer ‖ Leading
+b4 | Ages on the boundary of two boxes ‖ 2 and 4
+s0 | Looked for ages no box covers ‖ Over 6 years
+s1 | Neutral wording with no hint ‖ e.g. 'Which pet do you like best?'
+s2 | Something measured ‖ e.g. length, mass, age
+s3 | Every possible count has one box ‖ e.g. 0, 1, 2, 3, 4 or more
+s4 | You count legs ‖ Discrete
+g0 | Age is measured in time, so continuous ‖ We usually round it down to whole years
+g1 | Cat owners are more likely to choose cats ‖ So the sample is biased
+g2 | The answers are words ‖ No, you can't find a mean of words
+g3 | No gaps and no overlaps ‖ e.g. under 5 kg, 5 kg to under 10 kg, 10 kg or more
+g4 | Shoe size and goals: discrete ‖ Wingspan: continuous ‖ Hair colour: qualitative
+## u9-l2
+b0 | Read the 15–29 row ‖ 9
+b1 | Added all the frequencies ‖ 30
+b2 | Added the 30+ rows ‖ 15
+b3 | 15 ≤ 29 ≤ 29 ‖ 15–29
+b4 | A gate is 5 ‖ One gate and 3 marks
+s0 | The 0–14 row ‖ 6
+s1 | 3 out of 30 ‖ ¹⁄₁₀
+s2 | 4 + 7 + 5 = 16 ‖ 25 − 16 = 9
+s3 | Width 2, no gaps or overlaps ‖ 11–12, 13–14, 15–16, 17–18
+s4 | Grouped data hides the exact values ‖ No
+g0 | Most: all of 0–14 and 15–29 could be under 20: 15 ‖ Least: only 0–14 must be: 6
+g1 | 15 and 30 are in two groups ‖ Groups must not overlap
+g2 | Gates = 2 × marks, and 5 × gates + marks = 22 ‖ 10 × marks + marks = 22, so 2 marks ‖ 4 gates
+g3 | 15 out of 30 ‖ 50%
+g4 | 8 parts = 40, 1 part = 5 ‖ 5, 10, 25
+## u9-l3
+b0 | Bar height for 30–59 ‖ 12
+b1 | Added all the bar heights ‖ 26
+b2 | Added the bars from 60 minutes ‖ 10
+b3 | Compared each bar with the table ‖ 60–89
+b4 | Tallest bar ‖ 30–59
+s0 | 26 − 25 = 1 too many ‖ 60–89 is 1 too tall
+s1 | 4 out of 25 ‖ ⁴⁄₂₅
+s2 | Subtracted the two bar heights ‖ 11
+s3 | Read the table for that group ‖ 8
+s4 | 25 + 5 ‖ 30
+g0 | 12 out of 25 ‖ 48%
+g1 | Time is continuous ‖ There are no gaps between the groups
+g2 | Under 60: 4 + 12 = 16 out of 25 ‖ 64%
+g3 | A mistake not about heights ‖ e.g. unequal axis steps, overlapping groups, missing labels
+g4 | 29.5 falls between 0–29 and 30–59 ‖ None; the groups leave gaps for continuous data
+## u9-l4
+b0 | Size of the walk sector ‖ ½
+b1 | Fraction of 40 ‖ 10
+b2 | Bar height ‖ 12
+b3 | Fraction of 40 ‖ 5
+b4 | A bar chart shows the frequency on its scale ‖ Chart 2, the bar chart
+s0 | 12 out of 30 ‖ ⅖
+s1 | A: 20, B: 12 ‖ Class A, by 8
+s2 | Car frequency out of 30 ‖ 20%
+s3 | 20 − 10 ‖ 10
+s4 | Frequencies from the fractions of 40 ‖ 20, 10, 5, 5
+g0 | Bus frequency out of 30 ‖ 30%
+g1 | A: ⅛ by car; B: ⅕ ‖ Class B
+g2 | 20 + 12 ‖ 32
+g3 | Pie chart: share of the whole ‖ e.g. that half of Class A walk
+g4 | Counted: B 6, A 5 ‖ Yes, more in B, but only by 1
+## u9-l5
+b0 | Goals × matches for each bar, added ‖ 12
+b1 | Total ÷ number of matches ‖ 2
+b2 | Mean × 5 ‖ 60
+b3 | Compared each match with 2 ‖ 2 matches
+b4 | 60 − the four known scores ‖ 15
+s0 | Same total, one fewer match ‖ 12 ÷ 5 = 2.4
+s1 | Total 13 × 5 = 65 ‖ 65 − the other four ‖ 20
+s2 | (Ben + Dan) ÷ 2 ‖ 10.5
+s3 | Total of the four ÷ 4 ‖ 11.25
+s4 | Each match levels to 2 ‖ 4 − 2 = 2
+g0 | New total 65: up by 5 ‖ Ben's score + 5 ‖ 14
+g1 | Total must be 7 × 2 = 14 ‖ 14 − 12 = 2
+g2 | Total 7 × 12 = 84 ‖ 84 − 60 = 24 for two ‖ s = 12
+g3 | Not always ‖ Example, e.g. the mean of 1 and 4 is 2.5
+g4 | Total goes up by 36 to 96 ‖ 96 ÷ 5 = 19.2
+## u9-l6
+b0 | Mean × 5 ‖ 30 kg
+b1 | 30 − the four known ‖ 5 kg
+b2 | Mean × number in Red ‖ 50
+b3 | Mean × number in Blue ‖ 66
+b4 | Total of four ÷ 4 ‖ 6.25 kg
+s0 | 66 − 50 ‖ Blue, by 16
+s1 | Total must be 4 × 12.5 = 50 ‖ Four whole numbers adding to 50
+s2 | 50 + 66 ‖ 116
+s3 | Total of the other four ÷ 4 ‖ 5.25 kg
+s4 | 36 − 30 ‖ 6 kg
+g0 | Whole-number scores can't each be 12.5 ‖ The mean needn't be a possible score
+g1 | 80 − 66 ‖ 14
+g2 | Total must be 25 kg ‖ Two different sets adding to 25
+g3 | Red needs more than 66: 66 − 50 = 16 ‖ 17
+g4 | Only the total is known ‖ Many different sets of 4 scores give 50
+## u9-l7
+b0 | Total ÷ number of towers ‖ 6
+b1 | New total ÷ new number ‖ 7
+b2 | Mean × number of students ‖ 120
+b3 | Mean × number of students ‖ 130
+b4 | Total − 3, divided by one fewer ‖ 7
+s0 | (120 + 130) ÷ 25 ‖ 10
+s1 | Adding a value equal to the mean ‖ It stays 6
+s2 | New total = 8 × new number ‖ Minus the old total ‖ 16
+s3 | Total − 9, divided by one fewer ‖ 5
+s4 | Different group sizes ‖ Use the totals: 250 ÷ 25 = 10
+g0 | Year 8 total 13 × 15 = 195 ‖ (120 + 195) ÷ 30 ‖ 10.5
+g1 | New total 7 × (n + 2) ‖ Two equal towers make up the difference ‖ 9 each
+g2 | Removing the smallest value ‖ The 3
+g3 | New Year 7 total 9 × 15 = 135 ‖ Up by 15 from 120 ‖ 8 + 15 = 23
+g4 | Total goes down by 8 ‖ New total ÷ same number ‖ 4
+## u9-l8
+b0 | Added the frequencies ‖ 20
+b1 | Frequency for 2 goals ‖ 5
+b2 | Goals × frequency, added ‖ 36
+b3 | 36 ÷ 20 ‖ 1.8
+b4 | Added the frequencies ‖ 20
+s0 | Frequencies for 2, 3 and 4 goals added ‖ 11
+s1 | Age × frequency, added ‖ 248
+s2 | 248 ÷ 20 ‖ 12.4
+s3 | 7 out of 20 ‖ 35%
+s4 | 3 out of 20 ‖ ³⁄₂₀
+g0 | Each extra 4-goal match: 36 + 4k = 2(20 + k) ‖ 2k = 4 ‖ 2 more matches
+g1 | Everyone + 1 ‖ Mean + 1: 13.4
+g2 | 0 + 1 + 2 + 3 + 4 adds the goals values ‖ Matches = sum of the frequencies
+g3 | Smallest age 11, largest 14 ‖ The mean is always between them
+g4 | 3 and 4 goals: 6 out of 20 ‖ 30%
+## u9-l9
+b0 | Most common value ‖ 15
+b1 | Largest − smallest ‖ 16
+b2 | Values in order, middle one ‖ 15
+b3 | Far from the rest ‖ 36
+b4 | Most common ‖ 14
+s0 | In order; mean of the middle two ‖ 14.5
+s1 | Total ÷ number ‖ 18
+s2 | Total without 36 ÷ one fewer ‖ 14.4
+s3 | 36 − 13 ‖ 23
+s4 | The outlier pulls the mean up ‖ The median
+g0 | Largest − smallest without 36 ‖ 3
+g1 | 9 added, values in order ‖ New middle: 13.5
+g2 | Mean changes (total changes) ‖ Range changes (largest changes) ‖ Median and mode stay
+g3 | Mode 4: two 4s; median 5 in the middle ‖ Range 6: largest − smallest = 6 ‖ e.g. 4, 4, 5, 8, 10
+g4 | Total for six: 6 × 14 = 84 ‖ 84 − the other five ‖ 12
+## u9-l10
+b0 | Every value + 2, so the mean + 2 ‖ 10
+b1 | Adding the same to all: range unchanged ‖ 11
+b2 | Doubling: median doubles ‖ 12
+b3 | A value equal to the mean ‖ 8
+b4 | Mode + 5 ‖ 19
+s0 | Doubling: range doubles ‖ 22
+s1 | Total changes: mean ‖ Largest changes: range
+s2 | × 10 ‖ 160
+s3 | A value equal to the mean ‖ 16
+s4 | 7 added, values in order ‖ 6.5
+g0 | Median 8 in the middle, total 24 ‖ Largest − smallest = 6 ‖ 5, 8, 11
+g1 | Halve: mean 4 ‖ Add 1: 5
+g2 | Equal to the mean ‖ 16 and 16
+g3 | × 3: range × 3 = 33 ‖ − 4 doesn't change the range ‖ 33
+g4 | Add two numbers with mean 8 (total 16) ‖ New range 13 ‖ 2 and 14
+## u9-l11
+b0 | Value with the tallest bar ‖ 1
+b1 | Largest value − smallest value ‖ 4
+b2 | Value with the biggest frequency ‖ 1
+b3 | Largest value − smallest value ‖ 5
+b4 | Added the bar heights ‖ 20
+s0 | 20 matches: middle is 10th and 11th ‖ 1 and 2: median 1.5
+s1 | Found the middle position ‖ 1
+s2 | Goals × frequency, total ÷ 20 ‖ 1.65
+s3 | Siblings × frequency, total ÷ number ‖ 1.5
+s4 | Range uses the values ‖ Not the frequencies
+g0 | Middle position moves ‖ 1 more
+g1 | New largest value ‖ 3
+g2 | Mean 1.65, median 1.5, mode 1 ‖ The mean
+g3 | Median needs the middle value to be 2 ‖ 10 or more
+g4 | 6 is a frequency ‖ The value with the tallest bar is 1
+## u9-l12
+b0 | Tallest bar ‖ 8
+b1 | Added the bar heights ‖ 30
+b2 | In order, middle value ‖ £7.50
+b3 | Most common ‖ £8
+b4 | Most − least ‖ 4
+s0 | Hours × frequency, total ÷ 30 ‖ 8
+s1 | Total ÷ 8 ‖ £11
+s2 | £40 is an outlier ‖ The median
+s3 | Frequency for 8 out of 30 ‖ 40%
+s4 | Largest − smallest without £40 ‖ £3
+g0 | 30 values: 15th and 16th ‖ 8
+g1 | New total 9 × £12 = £108 ‖ 108 − 88 ‖ £20
+g2 | Frequency for 8 hours out of 30 ‖ ⅖
+g3 | The mean is pulled up by £40 ‖ It makes pocket money look higher
+g4 | A typical value from each ‖ e.g. sleeps 8 hours, gets about £7.50

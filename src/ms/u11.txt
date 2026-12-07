@@ -1,0 +1,240 @@
+## u11-l1
+b0 | A polygon has straight sides and is closed ‖ F
+b1 | Counted 8 sides ‖ Octagon
+b2 | Counted the corners ‖ 10
+b3 | All sides and all angles equal ‖ A and D
+b4 | Has a reflex angle (points inwards) ‖ C and H
+s0 | Not to itself or its two neighbours: 8 − 3 ‖ 5
+s1 | Regular needs all sides equal ‖ No
+s2 | Sides of A, B and E added ‖ 12
+s3 | Convex: A, B, D, E, G ‖ Concave: C, H
+s4 | 10 sides ‖ Decagon
+g0 | All angles are equal in a regular polygon ‖ If one were reflex, all would be: too big to close
+g1 | 8 × 5 diagonals counts each twice ‖ 40 ÷ 2 = 20
+g2 | Two straight sides meet at both ends only if they overlap ‖ No closed shape: no
+g3 | Six sides ‖ Exactly two reflex angles
+g4 | n(n − 3) ÷ 2 = 35 ‖ n(n − 3) = 70 ‖ 10 sides
+## u11-l2
+b0 | Angles in a triangle add up to 180° ‖ 180 − the other two ‖ 70°
+b1 | e makes a straight line with B, or e = A + C ‖ 118°
+b2 | 180 − 90 − 35 ‖ 55°
+b3 | 180 ÷ 3 ‖ 60°
+b4 | 6 parts = 180°, 30° each ‖ 30°, 60°, 90°
+s0 | 100° must be the odd angle ‖ (180 − 100) ÷ 2 ‖ 40° and 40°
+s1 | 40° as a base angle: 40° and 100° ‖ 40° as the top angle: 70° and 70°
+s2 | x + 2x + 3x = 180 ‖ 6x = 180 ‖ x = 30
+s3 | 3x + 90 = 180 ‖ 3x = 90 ‖ x = 30
+s4 | e = 118 and A + C = 48 + 70 ‖ 118 = 118
+g0 | 6x + 30 = 180, x = 25 ‖ Angles 40°, 65°, 75° ‖ Largest 75°
+g1 | Reflex is over 180° ‖ The total would be too big
+g2 | Largest 90° is k parts; total 180° ‖ 1 + 2 + k = 2k, so k = 3
+g3 | e + B = 180° (straight line) ‖ A + C + B = 180° (triangle) ‖ So e = A + C
+g4 | 1 : 2 : 3 smallest: 30° ‖ 2 : 3 : 4 smallest: 40° ‖ 2 : 3 : 4
+## u11-l3
+b0 | Triangle ABC: 180 − the other two ‖ 40°
+b1 | Triangle ACD: 180 − the other two ‖ 65°
+b2 | Triangle ADE: 180 − the other two ‖ 35°
+b3 | Two diagonals from one corner of a pentagon ‖ 3 triangles
+b4 | 2x + 50 = 180 ‖ x = 65°
+s0 | Added the parts of the angle at A ‖ 105°
+s1 | Added the parts at C ‖ 105°
+s2 | Added the parts at D ‖ 100°
+s3 | 9x = 180, x = 20 ‖ 40°, 60°, 80°
+s4 | Quadrilateral: 360° ‖ 3x + 210 = 360 ‖ x = 50
+g0 | All five angles added ‖ 540°
+g1 | The diagonals split it into 3 triangles ‖ Their angles make the pentagon's angles: 3 × 180
+g2 | Triangle ABC is isosceles (AB = BC) ‖ (180 − 135) ÷ 2 ‖ 22.5°
+g3 | 4x + 60 = 360, x = 75 ‖ Largest x + 30 ‖ 105°
+g4 | 6x = 180, x = 30 ‖ 3y = 180, y = 60
+## u11-l4
+b0 | Triangles = sides − 2 ‖ 1, 2, 3, 4, 5, 6, 7, 8
+b1 | Triangles × 180 ‖ 180, 360, 540, …, 1440
+b2 | 60° where one triangle's corner is ‖ 120° where two meet ‖ 60°, 120°, 60°, 120°
+b3 | Two 60° corners at each vertex ‖ 120°
+b4 | 6 triangles × 180 ‖ 1080°
+s0 | Number of triangles ‖ n − 2
+s1 | Triangles × 180 ‖ (n − 2) × 180
+s2 | 90 + 60 = 150 at four corners ‖ The triangle tips: 60° ‖ 150°, 150°, 60°, 150°, 150°, 60°
+s3 | 18 triangles × 180 ‖ 3240°
+s4 | Yes ‖ e.g. a chevron shape
+g0 | n triangles from a point inside: 180n ‖ Subtract the 360° round the point ‖ 180n − 360
+g1 | 1980 ÷ 180 = 11 triangles ‖ 11 + 2 = 13 sides
+g2 | n − 1 triangles ‖ Subtract 180° (the straight angle at the point)
+g3 | (n − 2) × 180 = 180n − 360 ‖ Same expression
+g4 | Three different shapes from four triangles ‖ Each angle sum correct
+## u11-l5
+b0 | (sides − 2) × 180 for each ‖ A 540°, B 720°, C 1080°, D 360°
+b1 | 8 sides: 8 − 2 ‖ 6
+b2 | An angle over 180° ‖ B and D
+b3 | 8 × 180 ‖ 1440°
+b4 | 10 × 180 ‖ 1800°
+s0 | Quadrilateral: 360° ‖ 360 − 30 − 40 − 30 ‖ 260°
+s1 | Pentagon: 540° ‖ These add to 550° ‖ No
+s2 | Hexagon: 720° ‖ 720 − 5 × 90 ‖ 270°
+s3 | Every hexagon splits into 4 triangles ‖ 4 × 180 = 720° always
+s4 | Angles round a point: 360° ‖ 360 − 125 = 235°
+g0 | Two reflex angles are more than 360° ‖ A quadrilateral's total is 360°: no
+g1 | Heptagon: 900° ‖ 900 − 6 × 110 ‖ 240°
+g2 | 98 × 180 ‖ 17,640°
+g3 | Total 720°; each reflex is over 180° ‖ Four would be over 720° ‖ 3
+g4 | Concave pentagon drawn ‖ Split from the reflex vertex
+## u11-l6
+b0 | Triangles = sides − 2 ‖ Angle sum = triangles × 180 ‖ Every gap filled correctly
+b1 | 900 ÷ 180 = 5 triangles ‖ 5 + 2 = 7 sides
+b2 | Counted the sides ‖ A 6, B 8, C 5, D 7
+b3 | (sides − 2) × 180 ‖ A 720°, B 1080°, C 540°, D 900°
+b4 | 15 − 2 ‖ 13
+s0 | 2000 ÷ 180 = 11.1… ‖ Not a whole number of triangles: no
+s1 | 2520 ÷ 180 = 14 triangles ‖ 16 sides
+s2 | New shape has 10 sides ‖ 8 × 180 = 1440°
+s3 | Rectangle: 4 corners ‖ Two corners become straight lines (not corners) ‖ 360°
+s4 | d diagonals make d + 1 triangles ‖ (d + 1) × 180
+g0 | A long rectangle: 4 corners ‖ 360°
+g1 | S ÷ 180 triangles ‖ S ÷ 180 + 2
+g2 | a + b − 2 sides after joining ‖ (a + b − 2 − 2) × 180 = (a + b − 4) × 180
+g3 | 900 ÷ 180 = 5 triangles ‖ 5 more sides
+g4 | Two corners become straight lines ‖ A pentagon: 540°
+## u11-l7
+b0 | n triangles from a point inside: 180n − 360 ‖ A 540°, B 720°, C 900°, D 1080°
+b1 | 10 triangles ‖ 10 × 180 − 360 = 1440°
+b2 | Counted the sides ‖ A 12, B 12, C 9, D 10
+b3 | (sides − 2) × 180 ‖ A 1800°, B 1800°, C 1260°, D 1440°
+b4 | n − 1 triangles ‖ 5
+s0 | 11 triangles × 180 ‖ − 180 for the straight angle ‖ 1800°
+s1 | The angles round the inside point ‖ They aren't interior angles
+s2 | 8 points: 16 sides ‖ 14 × 180 = 2520°
+s3 | 5 steps: 12 sides ‖ 10 × 180 = 1800°
+s4 | 180n − 180 − 180 ‖ = 180n − 360 = 180(n − 2)
+g0 | s steps: 2s + 2 sides ‖ (2s + 2 − 2) × 180 = 360s
+g1 | 3960 ÷ 180 = 22 triangles ‖ 24 sides ‖ 12 points
+g2 | Subtract the 360° round the point ‖ 3240°
+g3 | 12 sides: 1800° ‖ 1800 − 6 × 60 = 1440 for 6 corners ‖ 240°
+g4 | (n + 3 − 2) × 180 ‖ 180n + 180
+## u11-l8
+b0 | Each shape's angle sum ‖ Sum minus the known angles ‖ A 75°, B 115°, C 120°, D 250°
+b1 | 360 − 85 − 95 − 100 ‖ 80°
+b2 | Equation from each angle sum ‖ A 40°, B 120°, C 110°, D 88°
+b3 | 540 − 400 ‖ 140°
+b4 | 360 − 180 = 180 for two ‖ 90°
+s0 | Heptagon: 900° ‖ 900 − 780 ‖ 120°
+s1 | 360 − 25 − 30 − 25 ‖ 280°
+s2 | 6x + 180 = 540 ‖ x = 60
+s3 | Hexagon 720°: missing is 720 − 610 = 110 ‖ Too big by 15°
+s4 | Octagon 1080 − 780 = 300 for two ‖ 150°
+g0 | Decagon: 1440 − 9 × 140 = 180 ‖ 180° isn't a corner: it isn't a decagon
+g1 | 6x + 150 = 720, x = 95 ‖ Largest x + 50 ‖ 145°
+g2 | x + x + 40 = 250 ‖ 105° and 145°
+g3 | 540 − 270 = 270 for two: 135° each ‖ No angle over 180°: not concave
+g4 | Exterior angle 30° ‖ 360 ÷ 30 = 12 sides
+## u11-l9
+b0 | Exterior = 180 − interior ‖ 80°, 35°, 18°
+b1 | Interior = 180 − exterior ‖ 150°, 108°, 65°
+b2 | Exterior angles add to 360° ‖ 360 − 285 ‖ 75°
+b3 | Any polygon ‖ 360°
+b4 | Third interior angle 65° ‖ Exterior 180 − 65 = 115° (or 55 + 60)
+s0 | Fifth exterior: 360 − 290 = 70° ‖ Interior 180 − 70 ‖ 110°
+s1 | 6 × exterior = 180 ‖ 30° and 150°
+s2 | 360 − 5 × 55 ‖ 85°
+s3 | 9 × 180 for interior + exterior ‖ − 360 for the exterior angles ‖ 1260°
+s4 | Exterior = sum of the two opposite ‖ 115 ÷ 2 = 57.5° each
+g0 | 360 ÷ 24 = 15 sides ‖ 180 − 24 = 156°
+g1 | Exterior angles must add to 360° ‖ These add to 400°: no
+g2 | Exterior + C = 180° ‖ A + B + C = 180° ‖ So exterior = A + B
+g3 | 9x = 360, x = 40 ‖ Smallest exterior 40°: interior 140°
+g4 | Acute interior means exterior over 90° ‖ Four of them would be over 360°: no
+## u11-l10
+b0 | Angle sum ÷ number of sides ‖ A 60°, B 90°, C 108°, D 120°
+b1 | 360 ÷ 8 ‖ 45°
+b2 | 360 ÷ 60 ‖ 6
+b3 | 360 ÷ 4 ‖ 90°
+b4 | 360 ÷ exterior angle ‖ A 8, B 10, C 12, D 9
+s0 | Exterior 360 ÷ 18 = 20 ‖ 180 − 20 = 160°
+s1 | Exterior 180 − 144 = 36 ‖ 360 ÷ 36 = 10
+s2 | 360 ÷ 25 = 14.4 ‖ Not a whole number: no
+s3 | Mean exterior 30° ‖ 360 ÷ 30 = 12
+s4 | Angle sum: 720 ÷ 6 = 120 ‖ Exterior: 180 − 360 ÷ 6 = 120
+g0 | Exterior 360 ÷ n ‖ 180 − 360 ÷ n
+g1 | 360 ÷ n must be a whole number ‖ 3, 4, 5, 6, 8 and 9 sides (not 7)
+g2 | 4 × exterior = 180, exterior 45° ‖ 360 ÷ 45 = 8
+g3 | Interior + exterior = 180, difference 100 ‖ Exterior 40° ‖ 9 sides
+g4 | Exterior 1° ‖ 360 ÷ 1 = 360 sides: yes
+## u11-l11
+b0 | Interior or exterior from the rules ‖ A 150°, B 162°, C 135°, D 210°
+b1 | Total 360° ‖ Yes
+b2 | Total 360° ‖ Yes
+b3 | 720 ÷ 6 ‖ 120°
+b4 | Exterior = 360 ÷ n, or the right rule for each ‖ A 36°, B 30°, C 22.5°, D 18°
+s0 | Triangle ABC is isosceles, angle B = 135° ‖ (180 − 135) ÷ 2 ‖ 22.5°
+s1 | Hexagon 120°, dodecagon 150° ‖ 360 − 120 − 150 ‖ 90°
+s2 | Four angles must add to 360° ‖ Leave out 115°
+s3 | Six angles: hexagon, 720° ‖ These add to 840°: no
+s4 | 2x + 4x = 180, x = 30 ‖ Exterior 60° ‖ 6 sides
+g0 | Exterior angles: 30° each and one 90° ‖ 30k + 90 = 360, k = 9 ‖ 10 sides
+g1 | Angle BAC = angle ABD = 36° (isosceles triangles) ‖ 180 − 36 − 36 ‖ 108°
+g2 | Heptagon 900 − 150 = 750 ‖ 750 ÷ 6 = 125°
+g3 | Pentagon angle 108° ‖ 3 × 108 = 324, not 360: no
+g4 | Five different angles adding to 540° ‖ All between 100° and 115°
+## u11-l12
+b0 | The middle letter is the vertex ‖ Angle marked at Y
+b1 | 180 − 45 − 85 ‖ 50°
+b2 | Interior angle of a regular hexagon ‖ 120°
+b3 | Diagonals of a square meet at right angles ‖ 90°
+b4 | Q in the middle ‖ ∠PQR and ∠RQP
+s0 | Centre angle 36°, triangle isosceles ‖ (180 − 36) ÷ 2 ‖ 72°
+s1 | Triangle ABC isosceles, angle B = 135° ‖ 22.5°
+s2 | Quadrilateral: 360 − 75 − 105 − 90 ‖ 90°
+s3 | Angle BCA = 30° ‖ 120 − 30 ‖ 90°
+s4 | Centre angle 180 − 150 = 30° ‖ 360 ÷ 30 ‖ 12
+g0 | Pentagon angle 108°; angle BAC = DAE = 36° ‖ 108 − 72 ‖ 36°
+g1 | Angle BCA = 22.5° and angle DCE = 22.5° ‖ 135 − 22.5 − 22.5 ‖ 90°
+g2 | Centre angle 360 ÷ 6 = 60° ‖ OA = OB, so base angles (180 − 60) ÷ 2 = 60° ‖ All 60°: equilateral
+g3 | Several angles meet at A ‖ Three letters say which one
+g4 | Centre angle 180 − 160 = 20° ‖ 360 ÷ 20 ‖ 18
+## u12-l1
+b0 | Measured clockwise from north at A ‖ A 040°, B 115° ‖ C 200°, D 330°
+b1 | Clockwise from north ‖ 000°, 090°, 180°, 270°
+b2 | Three figures ‖ 008°
+b3 | First side + 360 ÷ n ‖ A 120°, B 090°, C 072°, D 045°
+b4 | Halfway between N and E ‖ 045°
+s0 | East is 090° ‖ 090 + 25 ‖ 115°
+s1 | S 180°, SW 225° ‖ 202.5°
+s2 | Add 72° each time ‖ Past 360, take 360 off ‖ 100°, 172°, 244°, 316°, 028°
+s3 | Turn = 360 ÷ n ‖ 360 ÷ 24 ‖ 15
+s4 | 280 + 110 = 390 ‖ − 360 ‖ 030°
+g0 | 300 = k × 360 ÷ n ‖ Checked n up to 20 ‖ 6, 12, 18
+g1 | Turn 45° anticlockwise ‖ 360 ÷ 45 ‖ 8
+g2 | 360° is a full turn ‖ Back to 000°
+g3 | Turn 72° ‖ 082 + 72 ‖ 154°
+g4 | NW is 315° ‖ 315 + 100 = 415 → 055° ‖ Nearest NE
+## u12-l2
+b0 | Which quarter, then which half of it ‖ A N–NE, B E–SE ‖ C S–SW, D NW–N
+b1 | B straight down from A ‖ 180°
+b2 | Grid lines and diagonals ‖ A 045°, B 090° ‖ C 225°, D 315°
+b3 | Equal left and up: a diagonal ‖ 315°
+b4 | Opposite direction: + 180 ‖ 220°
+s0 | 5 right, 2 up: between E and NE ‖ 045° < bearing < 090°
+s1 | Mostly down, a little left ‖ About 194°
+s2 | 135° is right and down ‖ 4 steps: (5, 1)
+s3 | Parallel: same or 180° apart ‖ 100 and 280 ‖ AB and CD
+s4 | Between S and SW ‖ Down more than left, e.g. (−1, −3)
+g0 | Q from P: 090°, R from Q: 000° ‖ S from R: 270°, P from S: 180°
+g1 | Equal right and up ‖ Halfway between N and E: 045°
+g2 | End point (4, 0) ‖ Straight to the right: 090°
+g3 | Between N and NE with y = 2 ‖ 0 < x < 2
+g4 | 210 = 030 + 180 ‖ Opposite directions on the same line: parallel
+## u12-l3
+b0 | Distance from the rings ‖ Bearing from the lines ‖ A 2 on 030°, B 4 on 135°, C 3 on 240°, D 4 on 330°
+b1 | 4 × 30 ‖ 120°
+b2 | Equal distances and angles checked ‖ E square, F rectangle, G rhombus, H kite
+b3 | Corners 90° apart, all 5 units ‖ 5 units on 270°
+b4 | Halfway between 120 and 150 ‖ 135°
+s0 | 17 × 15 ‖ 255°
+s1 | Bearings 90° apart, all 3 units ‖ Square
+s2 | Diagonals at right angles, halves equal in pairs ‖ Rhombus
+s3 | Q is opposite P through O ‖ 315°
+s4 | Equal distances, not 90° apart ‖ Four positions, e.g. 4 units on 030°, 150°, 210°, 330°
+g0 | Diagonals at right angles ‖ AC is a line of symmetry (B and D both 2 units) ‖ Kite
+g1 | Diagonals bisect each other: D opposite B ‖ 2 units on 240°
+g2 | A bearing alone is a line ‖ The distance picks the point on it
+g3 | Sketch: Q is right and down from P ‖ 135°
+g4 | Equal distances, equal angles of 72° ‖ Regular pentagon

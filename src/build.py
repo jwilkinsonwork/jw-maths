@@ -9,6 +9,8 @@ L = json.loads(data)
 if LID.startswith('u'):  # multiple-choice answers in balanced, unpredictable places (lessons are written with the right answer first)
     import mcq_order
     if mcq_order.order(L, LID) is not None: data = json.dumps(L, ensure_ascii=False)
+    import sys as _sys; _sys.path.insert(0, W); import ms_merge  # written practice: each tiered question's mark scheme
+    if ms_merge.attach(L, LID): data = json.dumps(L, ensure_ascii=False)
 checks = open(W + ('checks.js' if LID == 'l9' else f'{LID}.checks.js')).read()
 s = open(W + 'lesson.html').read()
 mf = open('/home/claude/web/u11lib/mathfmt_u11.js' if LID.split('-')[0] in ('u11', 'u12') else '/home/claude/web/u7lib/mathfmt_u7.js' if LID.split('-')[0] in ('u7', 'u8', 'u9', 'u10') else '/home/claude/mathfmt.js').read()  # Unit 7 reads speed units (m/s, km/h) as words

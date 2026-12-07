@@ -12,8 +12,8 @@ Do Now pointers (Y=prev, W=4 back, M=16 back, Yr = Y7 U13 L5..L8, then Y7 U14):
  L1: U11 L12 / U11 L9 / U10 L5 / Y7 U13 L5 Highest common factor;  L2: U12 L1 / U11 L10 / U10 L6 / Y7 U13 L6 HCF and prime factorisation
  L3: U12 L2 / U11 L11 / U10 L7 / Y7 U13 L7 Lowest common multiple;  L4: U12 L3 / U11 L12 / U10 L8 / Y7 U13 L8 LCM and prime factorisation
  L5: U12 L4 / U12 L1 / U11 L1 / Y7 U14 L1;  L6: U12 L5 / U12 L2 / U11 L2 / Y7 U14 L2;  L7: U12 L6 / U12 L3 / U11 L3 / Y7 U14 L3;  L8: U12 L7 / U12 L4 / U11 L4 / Y7 U14 L4
-Live Drive ids (22:51 republish of every lesson): manifest 1oRRWbUTTIsU5V2Wsqd6j3VXLBZ4Cilxg, home 1FDxpp59SZX79wRgXc7CzsMrgz6J2YBo5, u12-test 1CZ4TzXJMisvqhCGL0pZs4LoFR64z7ZxS (u11-test 1RiTZBAN-UXtza6hl9-TBkPBp90z3w2Xq)
- u12-l1 1Vs960_2t1OBTpxuMDZUcEqRxIYR08Jk4, u12-l2 1sgR-Tker9jaf-GK5Xn7hHk_KKC7Jykbs, u12-l3 1wyeVBd5UI4XZ35xJnQ9tn8SVjAxdn2b0, u12-l4 1gbcu_9LcV3pbF870uja_tZu67-WJaYt-
+Live Drive ids (23:13 republish of every lesson): manifest 1_R_9cmSGMFpvqylDASEL9URrI0rsqvpy, home 1FDxpp59SZX79wRgXc7CzsMrgz6J2YBo5, u12-test 1CZ4TzXJMisvqhCGL0pZs4LoFR64z7ZxS (u11-test 1RiTZBAN-UXtza6hl9-TBkPBp90z3w2Xq)
+ u12-l1 1Ohghp5tmwcXQAo-s9o121wHW_XJ73gg2, u12-l2 1zsHLsaBdsm-7p1Y9UHgrgymOciAR1B9j, u12-l3 1kxgdoxjW563oVE6D1FhEOT2fSGY0jsnt, u12-l4 1gTsIHVQM2jtqUH4wFux3qwuiSEV71jdX
  2026-12-07: EVERY lesson (u5-l1 … u12-l3) was re-uploaded for the notepad maths tool, so the per-unit id lists in older STATE files are stale.
  To find current ids: search_files parentId = '1khfpVL0fAqvMf2MuCj7wpGzmat7oLb7f' and match titles "<id> <v>.html" to dist/manifest.json.
 
@@ -50,6 +50,10 @@ Live Drive ids (22:51 republish of every lesson): manifest 1oRRWbUTTIsU5V2Wsqd6j
 - 22:04 republish (every lesson): notepad paper "Isometric" (npSet.style "iso"): dot rows across the page, spacing = line gap (g), rows g·√3/2 apart, odd rows shifted g/2, so lines through dots run 030/090/150 like the U12 diagrams. paperCSS returns size too (two radial-gradient layers); paint() draws the same dots for teacher views, wall and PDF. Notepad payloads to the live database now carry set (state.npSet) and the wall falls back to w.st.npSet, so teacher views show the student's paper (they used to fall back to lined). Test /tmp/mxt/t11.py.
 
 - 22:51 republish (every lesson): (1) notepad paper "Geoboard dots" (npSet.style "dots"): square grid of dots, spacing = line gap. (2) pvFor(q): a tiered question that names a PRACTICE_VIS item ("Shapes 1:", "Graph 1", "Use bar model 1", "Tables 1 and 2", or, when there is one item, "Grids A–D", "Card A", "which card", "each diagram") shows that diagram in its card (.pv-q, 420px) and so in its notepad (the 📝 handler copies every .pv-q; .np-q now up to 36vh, svg 30vh). Written cards with their own x.graph skip it. Check: /tmp/mxt/pvcheck.py (evaluates pvFor on every lesson in dist).
+
+- 23:13 republish (every lesson): WRITTEN PRACTICE IN ALL 68 LESSONS. Mark schemes for every tiered question of U5-L1 … U12-L3 (1005) live in web/ms/u5.txt … u11.txt (u11.txt also holds u12-l1..l3): "## <lid>" then "b0 | point ‖ point ‖ answer". ms_merge.py: load()/attach(L, LID); build.py calls it after mcq_order, so each row [lo, q, a] becomes [lo, q, a, {ms}] and the card is a wCard. `python3 ms_merge.py` checks every lesson has one per question. No twins yet outside U12-L4: short of full marks → "Write your corrections in blue beside the mark scheme. Still not sure? Ask your teacher." + ✋ Ask my teacher.
+  * Blue pen beside the mark scheme: NP.inline(key, host, width) draws the locked page (full height, npCanvas crop=false) with a top canvas that takes blue strokes straight away (PEN.recorder/tidy, CORR), saves, syncs (script + RT) and redraws; .wq-undo removes the last unlocked stroke. The mark scheme stays visible. "📝 Open the full notepad" (data-lab keeps its label) for typing/maths.
+  * Exit tickets outside U12-L4 are still auto-marked (exitWritten only in U12-L4).
 
 ## U12-L4 Finding your bearings (published, written-question pilot)
 - L.O.1 describing journeys on an isometric grid (legs = distance + bearing on 030/090/150/…); L.O.2 doing and undoing (reverse order, each bearing ±180°), closed equilateral journeys (+120° per corner).

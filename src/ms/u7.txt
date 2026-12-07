@@ -1,0 +1,128 @@
+## u7-l1
+b0 | 4 × £3 = £12 for the miles ‖ Plus £2 fixed charge ‖ £14
+b1 | 0 hours: £10 (just the fixed charge) ‖ Add £5 each hour ‖ £10, £15, £20, £25
+b2 | 6 × 4 = 24 litres added ‖ 5 + 24 = 29 litres
+b3 | Read where the line meets the y-axis ‖ £15
+b4 | Rise for 1 hour along the line ‖ £5 per hour
+s0 | 2m for the miles ‖ + 3 for the fixed charge ‖ C = 2m + 3
+s1 | At 0 hours the cost is the fixed charge ‖ (0, 35)
+s2 | Rise 48 − 18 = 30 over 6 ‖ Rate 5
+s3 | £50 − £15 = £35 ‖ £35 ÷ £5 = 7 hours
+s4 | A: 8 + 6 × 4 = £32 ‖ B: 20 + 6 × 1 = £26 ‖ Plan B
+g0 | 8 + 4h = 20 + h ‖ 3h = 12 ‖ 4 hours
+g1 | 180 − 36 = £144 for the months ‖ 144 ÷ 12 = £12
+g2 | At x = 10: 42 and 50, so y = 5x is higher ‖ 3x + 12 = 5x ‖ They meet at x = 6
+g3 | 24 ÷ 3 ‖ 8 hours
+g4 | Fixed charge £9 (the y-intercept) ‖ Rate 15 ÷ 50 = £0.30 a unit ‖ 9 + 120 × 0.30 = £45
+## u7-l2
+b0 | Only the first section: 6 × 5 ‖ 30 litres
+b1 | First section 30 litres ‖ Second section 5 × 2 = 10 ‖ 40 litres
+b2 | (0, 10) ‖ 10 litres in the tank at the start
+b3 | Rise 40 over 4 minutes ‖ 10 litres per minute
+b4 | 180 − 100 = 80 extra minutes ‖ 80 × 10p = £8 ‖ £6 + £8 = £14
+s0 | First 2 hours: £3 ‖ 4 more hours × £2 = £8 ‖ £11
+s1 | The flat section (4, 50) to (7, 50) ‖ 3 minutes
+s2 | Rise 30 over 3 minutes ‖ 10 litres per minute
+s3 | 3 × 20 = 60, so (3, 60) ‖ 5 × 8 = 40 more, so (8, 100) ‖ (0, 0), (3, 60), (8, 100)
+s4 | First: 80 ÷ 4 = 20% an hour ‖ Second: 20 ÷ 2 = 10% an hour ‖ The first section
+g0 | 54 ÷ 9 = 6 minutes to reach 54 ‖ 21 more at 3 a minute = 7 minutes ‖ 13 minutes
+g1 | 50 litres at 7 minutes ‖ 15 more at 10 a minute = 1.5 minutes ‖ 8.5 minutes
+g2 | Extra cost for B to reach £20: £12 ‖ £12 ÷ 6p = 200 minutes ‖ 200 + 200 = 400 minutes
+g3 | Total rise 40 ‖ Total time 9 minutes ‖ 40 ÷ 9 ≈ 4.4 litres per minute
+g4 | Starts at (0, 30), has a flat section, ends at (12, 0) ‖ A story that matches each section
+## u7-l3
+b0 | 60 ÷ 12 ‖ 5 minutes
+b1 | 4 × 2 = 8 cm burnt ‖ 18 − 8 = 10 cm
+b2 | Rise 48 over 4 minutes ‖ 12 litres per minute
+b3 | (4, 48) to (7, 48) ‖ Rate 0
+b4 | Change −30 over 6 ‖ −5 (negative: going down)
+s0 | (3, 60) after filling ‖ (5, 60) after waiting ‖ 60 ÷ 15 = 4 minutes: (9, 0)
+s1 | Change −48 over 3 minutes ‖ −16 litres per minute
+s2 | Change −80 over 4 hours ‖ −20% per hour
+s3 | A: −72 ÷ 8 = −9 ‖ B: −50 ÷ 5 = −10 ‖ Tank B
+s4 | 15 ÷ 3 ‖ 5 seconds
+g0 | 63 ÷ 7 = 9 more ‖ x = 2 + 9 = 11
+g1 | Net rate 6 − 15 = −9 litres a minute ‖ 90 ÷ 9 = 10 minutes
+g2 | Starts at 0 and ends at 0 ‖ Total change 0, so average rate 0
+g3 | Up while filling ‖ Sudden jump when someone gets in ‖ Flat, then down while draining
+g4 | −4 × 6 = −24 ‖ +2 × 3 = +6 ‖ −18 cm
+## u7-l4
+b0 | Rise 12 over 4 seconds ‖ 3 cm per second
+b1 | The curve gets flatter ‖ So it rises more slowly
+b2 | Same width all the way up, so a constant rate ‖ A straight line
+b3 | Constant
+b4 | Going up, getting steeper ‖ Increasing faster and faster
+s0 | Rise 6 over 6 seconds ‖ 1 cm per second
+s1 | Rising more slowly higher up ‖ So it gets wider
+s2 | Starts low and goes up ‖ Gets flatter ‖ Levels off at room temperature
+s3 | Straight line up ‖ Flat ‖ Down, getting steeper
+s4 | 50 ÷ 25 ‖ 2 cm per second
+g0 | Rise 20 over 16 seconds ‖ 1.25 cm per second
+g1 | Narrower going up, so it rises faster ‖ Curve getting steeper
+g2 | Steep up: filling fast ‖ Flat: nothing changes ‖ Straight down: emptying at a steady rate
+g3 | Bottom: 15 × 6 = 90 cm³, 3 seconds ‖ Top: 10 × 9 = 90 cm³, 3 seconds ‖ 6 seconds
+g4 | Its speed changes gradually ‖ Slows to a stop at the top, then speeds up: a smooth curve
+## u7-l5
+b0 | 210 ÷ 3 ‖ 70 km/h
+b1 | 12 × 4 ‖ 48 km
+b2 | 45 km in 3 hours ‖ 15 km/h
+b3 | 15 km in 3 hours ‖ 5 km/h
+b4 | 5 × 3600 = 18,000 m an hour ‖ 18 km/h
+s0 | 30 minutes = ½ hour ‖ 35 × 2 = 70 km/h
+s1 | 3 ÷ 5 = 0.6 hours ‖ 0.6 × 60 = 36 minutes
+s2 | 15 − 5 ‖ 10 km/h
+s3 | 36,000 m in 3600 s ‖ 10 m/s
+s4 | 25 m/s × 3.6 = 90 km/h ‖ 90 > 80, so 25 m/s
+g0 | 1 h 15 min = 1.25 hours ‖ 100 ÷ 1.25 = 80 km/h
+g1 | Walker's line starts 1 hour earlier ‖ Walker 5 km ahead; gap closes at 15 − 5 = 10 km/h ‖ 30 minutes after the cyclist sets off
+g2 | 20 m/s × 3.6 = 72 km/h ‖ 72 ÷ 8 × 5 ‖ About 45 mph
+g3 | 150,000,000 ÷ 300,000 ‖ 500 seconds (about 8 minutes)
+g4 | 3600 seconds in an hour: × 3600 ‖ 1000 m in a km: ÷ 1000 ‖ 3600 ÷ 1000 = 3.6
+## u7-l6
+b0 | Read the distance at 1 hour ‖ 20 km
+b1 | Length of the flat section ‖ 1 hour
+b2 | 20 km in 1 hour ‖ 20 km/h
+b3 | 60 km ‖ 4 hours
+b4 | Total distance ÷ total time: 60 ÷ 4 ‖ 15 km/h
+s0 | 40 km in 2 hours ‖ 20 km/h
+s1 | The stop is part of the total time ‖ So the average is lower
+s2 | 15 × 2 = 30: (2, 30) ‖ Stop: (2.5, 30) ‖ 30 + 20: (3.5, 50)
+s3 | 1 h 30 min = 1.5 hours ‖ 24 ÷ 1.5 = 16 km/h
+s4 | 40 ÷ 20 = 2 h and 80 ÷ 40 = 2 h ‖ 120 km in 4 hours ‖ 30 km/h
+g0 | 60 ÷ 12 = 5 hours in total ‖ Moving takes 3 hours ‖ A 2-hour stop
+g1 | Second traveller's line starts at (2, 0) ‖ Both at 40 km after 3 hours ‖ They meet at 3 hours, 40 km from the start
+g2 | e.g. 30 km each way: 1 h out, 3 h back ‖ 60 km in 4 hours = 15 km/h ‖ More time at the slow speed
+g3 | 20 ÷ 10 = 2 hours in total ‖ 40 minutes left for 10 km ‖ 10 ÷ ⅔ = 15 km/h
+g4 | Three sloping sections with the same gradient ‖ Flat sections between them for the stops
+## u7-l7
+b0 | Highest point of the graph ‖ 30 km
+b1 | One flat section ‖ 1 hour
+b2 | Where the graph returns to 0 ‖ 5 hours
+b3 | 20 km in 1 hour ‖ 20 km/h
+b4 | 30 km in 2 hours ‖ 15 km/h
+s0 | Read the graph at 4 hours ‖ 15 km
+s1 | 30 km out and 30 km back ‖ 60 km
+s2 | Distance 60 km, time 5 hours ‖ 12 km/h
+s3 | 8 × 1.5 = 12: (1.5, 12) ‖ Stop: (2, 12) ‖ 12 ÷ 6 = 2 hours: (4, 0)
+s4 | Out at 20 km/h, stop 1 hour, out again at 10 km/h ‖ Back home at 15 km/h, arriving after 5 hours
+g0 | Both times read off the graph ‖ 0.75 hours and 4 hours
+g1 | Leaves 30 km at 3 hours, home by 4 ‖ 30 km/h
+g2 | Chose a distance, e.g. 60 km: 3 h out, 2 h back ‖ 120 km in 5 hours = 24 km/h
+g3 | Up while running out ‖ Flat while stopped ‖ Down more steeply back to 0
+g4 | Average speed = distance ÷ time ‖ Distance travelled is always more than 0
+## u7-l8
+b0 | Highest point of line B ‖ 10 metres
+b1 | Where line B is highest ‖ 14 seconds
+b2 | 1 m/s for 28 seconds ‖ 28 metres
+b3 | Back at the start ‖ 0 metres
+b4 | 28 m in 28 s ‖ 1 m/s
+s0 | After 6 s: 6 metres ‖ After 20 s: 8 metres
+s1 | The first 6 seconds ‖ Walking straight away from the start
+s2 | Straight up to 5 at 5 s ‖ Curves up to about 7 at 10 s and down to 5 at 15 s ‖ Straight down to 0 at 20 s
+s3 | Distance 2 × 7 = 14 m ‖ At the far corner: 6, 8, 10 triangle ‖ Displacement 10 metres
+s4 | Steady speed ‖ Same distance added each second
+g0 | A smooth arch, up then down ‖ Steepest at the start and end
+g1 | Straight to 8 at 8 s ‖ Up to 10 at 14 s, down to 6 at 22 s ‖ Straight to 0 at 28 s
+g2 | 900 ÷ 180 = 5 m/s ‖ Back at the start: 0 metres
+g3 | A straight line is the shortest way back ‖ So displacement is never more than distance: no
+g4 | Flat means staying the same distance from the start ‖ Yes: walking an arc of a circle centred on the start

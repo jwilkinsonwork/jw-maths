@@ -1,0 +1,128 @@
+## u10-l1
+b0 | Counted the measured columns per student ‖ 2
+b1 | Read Dev's row ‖ 8
+b2 | Counted the columns per day ‖ 3
+b3 | Read Wednesday's row ‖ 40
+b4 | Highest phone use: Hal ‖ 6 hours
+s0 | Both conditions checked for each student ‖ 2 (Flo and Hal)
+s1 | Compared high and low phone use ‖ Sleep goes down
+s2 | Found the student against the trend ‖ Gia
+s3 | Day with the most rain ‖ 9 °C
+s4 | Three variables: every pair ‖ Temperature and rain; temperature and umbrellas; rain and umbrellas
+g0 | More rain, more umbrellas ‖ Warmer, fewer umbrellas
+g1 | Picked the students under 3 hours ‖ Mean of their sleep ‖ 10 hours
+g2 | Difference in umbrellas sold ‖ × £6 ‖ £222
+g3 | Pairs of 5: 4 + 3 + 2 + 1 ‖ 10
+g4 | Followed the trend ‖ About 5–6 hours, with a reason
+## u10-l2
+b0 | Counted the crosses ‖ 10
+b1 | Found the cross at 170 cm ‖ 168 cm
+b2 | Lowest cross for arm span ‖ 142 cm
+b3 | Largest score 88 ‖ 10 per square
+b4 | Axes labelled with a sensible scale ‖ All 6 crosses plotted correctly
+s0 | Crosses above 160 cm arm span ‖ 4
+s1 | Both conditions checked ‖ 2
+s2 | Tallest's arm span − shortest's ‖ 31 cm
+s3 | The variable you change goes across ‖ Hours of practice across, score up
+s4 | Not a number ‖ It can't be plotted on an axis
+g0 | The three tallest found ‖ (175 + 168 + 164) ÷ 3 ‖ 169 cm
+g1 | Height − arm span for each ‖ The 153 cm student, 3 cm
+g2 | Checked each student against the one before ‖ None
+g3 | Range 151 to 189 needs about 39 ÷ 8 per square ‖ 5 cm
+g4 | A sentence linking both variables ‖ More practice tended to mean a higher score
+## u10-l3
+b0 | Going up from left to right ‖ B, E and F
+b1 | No pattern ‖ C
+b2 | Going down ‖ Negative
+b3 | Going down ‖ Negative
+b4 | Taller people tend to have longer arms ‖ Positive
+s0 | Crosses close to a line ‖ B, D and F
+s1 | Going down, but spread out ‖ Weak negative
+s2 | The cross away from the pattern ‖ (2, 5)
+s3 | Strong negative ‖ As phone use goes up, sleep tends to go down
+s4 | Negative ‖ Warmer weather, fewer coats bought
+g0 | Strong: close to a line ‖ Negative: it goes down ‖ They describe different things
+g1 | A sensible reason ‖ e.g. ill that night, or recorded wrongly
+g2 | Two unrelated variables ‖ e.g. shoe size and favourite number
+g3 | Closest to a line first ‖ F and B, then E
+g4 | Followed the trend: about 6.5 hours ‖ Only an estimate: the correlation isn't perfect
+## u10-l4
+b0 | Counted above and below ‖ 5 above, 4 below
+b1 | Roughly as many crosses each side, close to the line ‖ B
+b2 | Uphill ‖ Positive
+b3 | Total of x ÷ number ‖ 5
+b4 | Total of y ÷ number ‖ 38
+s0 | Crosses plotted ‖ Mean point at (5, 38)
+s1 | Line through (5, 38) ‖ Follows the trend, crosses on both sides
+s2 | Every cross is above line A ‖ It's too low
+s3 | Crosses close to the line ‖ Strong
+s4 | Smaller total distance ‖ The line with 11
+g0 | Read where your line meets x = 0 (about 18) ‖ The data doesn't start at (0, 0)
+g1 | The end crosses could be unusual ‖ The line must fit all the crosses
+g2 | Yes ‖ It only needs to be closest overall
+g3 | Gradient (20 − 8) ÷ 4 = 3 ‖ 8 + 3 × 10 ‖ 38
+g4 | No correlation means no trend ‖ So no line to follow
+## u10-l5
+b0 | Up from 3 hours to the line, across ‖ About 23
+b1 | Across from 33 to the line, down ‖ About 5
+b2 | 12 is outside 1 to 9 ‖ Extrapolation
+b3 | Read the first label on each axis ‖ x at 140, y at 140
+b4 | Label step ÷ number of squares ‖ 1 cm each
+s0 | Read from the line at 7.5 ‖ About 45.5
+s1 | Line extended to 12 hours: about 68 ‖ Less reliable: extrapolation
+s2 | Cross at 166 cm ‖ 165 cm
+s3 | Gradient of the line ‖ About 5
+s4 | All data between 140 and 175 ‖ Starting at 140 spreads it out
+g0 | Line at 0 hours: 8 ‖ Outside the data, so not reliable
+g1 | A real-world limit ‖ e.g. maximum score, people stop growing
+g2 | Across from 50 to the line, down ‖ About 8.4
+g3 | Axes from 0 ‖ Crosses squashed into a corner: harder to read
+g4 | Interpolation: inside the data ‖ Extrapolation: outside the data, less reliable
+## u10-l6
+b0 | Read every x value ‖ 1, 2, 3, 4, 6, 7, 8, 9
+b1 | Middle two: 4 and 6 ‖ 5
+b2 | 9 − 1 ‖ 8
+b3 | Read every y value, in order ‖ 10, 20, 25, 30, 35, 40, 50, 55
+b4 | 55 − 10 ‖ 45
+s0 | Middle two: 30 and 35 ‖ 32.5
+s1 | Checked for a cross at (5, 32.5) ‖ No
+s2 | 62 − 37 ‖ 25
+s3 | In order: 9, 12, 14, 17, 21 ‖ 14
+s4 | x: 12 − 1 = 11 ‖ y: 60 − 10 = 50
+g0 | 9 x values: the 5th is 6 ‖ 9 y values: the 5th is 35
+g1 | Median: the 4th value is 6 ‖ Range: largest − 2 = 9, so 11 ‖ 6 and 11
+g2 | Crosses are ordered by x ‖ The y values must be put in order separately
+g3 | Median: the middle ‖ Range: the spread ‖ Same middle, different spread
+g4 | Five crosses with x median 4 and y median 10 ‖ No cross at (4, 10)
+## u10-l7
+b0 | Going down ‖ Negative
+b1 | Both variables named ‖ As the temperature goes up, fewer hot drinks are sold
+b2 | 100 drinks over 25 °C ‖ 4
+b3 | Yes ‖ A reason: people want cold drinks when it's hot
+b4 | Something that affects both ‖ Hot, sunny weather
+s0 | 100 − 4 × 12 ‖ 52
+s1 | 100 − 4t = 60 ‖ 10 °C
+s2 | Something that affects both ‖ The number of people living there
+s3 | One makes the other happen ‖ Causation
+s4 | Two unrelated variables ‖ e.g. house number and height
+g0 | A third variable could cause both ‖ An example with the third variable named
+g1 | No ‖ Wealth gives both more TVs and better health
+g2 | 100 − 160 = −60 drinks ‖ Impossible, so no: it's outside the data
+g3 | Change only revision time ‖ Keep everything else the same and compare scores
+g4 | 5 °C: 80; 20 °C: 40 ‖ 60
+## u10-l8
+b0 | Boys row, English column ‖ 8
+b1 | Boys row, Science column ‖ 12
+b2 | Girls row, Maths column ‖ 11
+b3 | Girls row total ‖ 36
+b4 | Each column added ‖ 25, 22, 23, 70
+s0 | 10 out of 36 ‖ ⁵⁄₁₈
+s1 | Girls: 15 ÷ 36 ≈ 42% ‖ Boys: 8 ÷ 34 ≈ 24% ‖ Girls
+s2 | Rows: adults 18, children 12 ‖ Adults 10 dog, 8 no; children 5 dog, 7 no ‖ Totals 15, 15, 30
+s3 | 120 − 47 ‖ 73
+s4 | Girls who chose Maths out of everyone ‖ ¹¹⁄₇₀
+g0 | Year group down, walk / don't walk across ‖ Compare percentages, not counts
+g1 | No ‖ Many different inner numbers give the same totals
+g2 | Girls: 12 ÷ 37 ≈ 32% ‖ Boys: 14 ÷ 34 ≈ 41% ‖ No
+g3 | Group sizes differ ‖ Compare percentages: girls 42% v boys 24%
+g4 | Four different inner cells ‖ All add up to 50
