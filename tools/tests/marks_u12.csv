@@ -1,0 +1,37 @@
+Lesson,Level,Example question,Answer boxes,How it's marked,Marks,Why / notes
+U12-L1,easy,Use the diagram. What is the bearing of east?,Bearing (°),One answer,1,
+U12-L1,easy,Use the diagram. What is the bearing of the direction opposite east?,Bearing (°),One answer,1,
+U12-L1,easy,"Use the diagram. A regular pentagon is walked clockwise from A. What is the bearing of the first side, AB?",Bearing (°),One answer,1,
+U12-L1,easy,"Use the diagram. What is the bearing of the second side, BC?",Bearing (°),One answer,1,
+U12-L1,easy,Use the diagram. By how many degrees does the bearing go up at each corner?,Angle (°),One answer,1,
+U12-L1,easy,What is the bearing of west?,answer,Not used,,a near copy of one of the lesson's own question types
+U12-L1,easy,What is the bearing of north-west?,answer,Not used,,a near copy of one of the lesson's own question types
+U12-L1,easy,What is the bearing of north?,answer,Not used,,a near copy of one of the lesson's own question types
+U12-L1,easy,What is the bearing of south-west?,answer,Not used,,a near copy of one of the lesson's own question types
+U12-L1,easy,What is the bearing of east?,answer,Not used,,a near copy of one of the lesson's own question types
+U12-L1,easy,What is the bearing of south-east?,answer,Not used,,a near copy of one of the lesson's own question types
+U12-L1,easy,What is the bearing of south?,answer,Not used,,a near copy of one of the lesson's own question types
+U12-L1,easy,What is the bearing of north-east?,answer,Not used,,a near copy of one of the lesson's own question types
+U12-L1,medium,B is 18° clockwise from north at A. Write the bearing of B from A.,Bearing (°),One answer,1,
+U12-L1,medium,What bearing is exactly halfway between west and north-west?,Bearing (°),One answer,1,
+U12-L1,medium,A ship sails 15° clockwise past south. What is its bearing?,Bearing (°),One answer,1,
+U12-L1,medium,"A regular decagon is walked clockwise, starting on a bearing of 090°. What is the bearing of the sixth side?",Bearing (°),Not used,,the same skill as the stepped question
+U12-L1,medium,"A regular octagon is walked clockwise, starting on a bearing of 090°. What is the bearing of the seventh side?",Bearing (°),Not used,,the same skill as the stepped question
+U12-L1,medium,"A regular octagon is walked clockwise, starting on a bearing of 270°. What is the bearing of the last side?",Bearing (°),Not used,,the same skill as the stepped question
+U12-L1,medium,A ship faces 135° and turns 45° clockwise. What is its new bearing?,answer,Not used,,a near copy of one of the lesson's own question types
+U12-L1,hard,A plane flies on a bearing of 345°. How many degrees anticlockwise from north is that?,Angle (°),Not used,,one step
+U12-L1,hard,Which compass point is on a bearing of 135°?,Compass point,Not used,,a two- or three-option choice that can be guessed
+U12-L1,hard,A boat faces a bearing of 105°. It turns 145° clockwise. What is its new bearing?,Bearing (°),One answer,2,"add, then past 360 take 360 off"
+U12-L1,hard,"The sides of a regular polygon walked clockwise are on bearings 021°, 045°, 069°, … How many sides does it have?",Sides,One answer,2,the change is the exterior angle
+U12-L1,hard,"An equilateral triangle is walked clockwise, starting on a bearing of 180°. What is the bearing of the third side?",Bearing (°),Not used,,the same skill as the stepped question
+U12-L1,hard,A regular polygon walked clockwise from 000° has a side on a bearing of 160°. What is the fewest sides it could have?,Sides,One answer,2,which exterior angle fits
+U12-L1,hard,A regular polygon with 8 sides is walked clockwise from 290°. What is the bearing of side 3?,answer,Not used,,a near copy of one of the lesson's own question types
+U12-L1,medium,Noor says south is on a bearing of 180°. Is Noor right? What is the bearing of north?,Is it right? (Yes/No) · Bearing (°),Is it right? + justify,2,new question; 17 of 30 have the answer Yes
+U12-L1,hard,"A square is walked clockwise, starting on a bearing of 105°. Tom says the last side is on 015°. Is Tom right? What is the bearing of the second side?",Is it right? (Yes/No) · Bearing (°),Is it right? + justify,2,new question; 13 of 30 have the answer Yes
+U12-L1,medium,"A regular nonagon is walked clockwise, starting on a bearing of 220°. Find the bearing of the sixth side.",Turn at each corner (°) · Bearing (°),Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U12-L1,medium,A ship faces north-west. It turns 210° clockwise. What bearing is it facing now?,Bearing of north-west (°) · New bearing (°),Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U12-L1,medium,What bearing is exactly halfway between north-east and east?,Bearing of north-east (°) · Bearing of east (°) · Halfway bearing (°),Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U12-L1,hard,A regular polygon is walked clockwise. Its first two sides are on bearings 013° and 053°. Find the bearing of its last side.,Turn at each corner (°) · Number of sides · Bearing of the last side (°),Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U12-L1,hard,A plane flies on a bearing of 055°. It turns 165° anticlockwise. What is its new bearing?,Bearing − turn · New bearing (°),Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U12-L1,hard,"The sides of a regular polygon walked clockwise are on bearings 032°, 062°, 092°, … Find the bearing of the seventh side.",Turn at each corner (°) · Bearing (°),Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+Cross-topic,hard,"A drone flies once round a regular hexagon with sides of 0.8 km, turning clockwise at each corner. It flies at 36 km/h. How many minutes does the flight take?",Total distance (km) · Time (minutes),Stepped or plain,2,new cross-topic question; appears once the lessons U12-L1 are released

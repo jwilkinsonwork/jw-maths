@@ -608,6 +608,14 @@ o("U11-L12", "m", "0-yellow-0", "drop", why="the same skill as 0-red-1"); o("U11
 o("U11-L12", "m", "1-yellow-0", "one", 1); o("U11-L12", "m", "1-yellow-1", "drop", why="the same skill as 1-green-1"); o("U11-L12", "m", "1-yellow-2", "drop", why="the same skill as the stepped question")
 o("U11-L12", "h", "0-red-0", "drop", why="angles in a quadrilateral: Lesson 8"); o("U11-L12", "h", "0-red-1", "one", 2, why="two triangles, then add"); o("U11-L12", "h", "0-red-2", "one", 2, why="solve for x, then the named angle")
 o("U11-L12", "h", "1-red-0", "one", 2, why="isosceles triangles at the edges"); o("U11-L12", "h", "1-red-1", "drop", why="the same skill as Lesson 11's stepped question"); o("U11-L12", "h", "1-red-2", "one", 2, why="work back from the centre angle")
+# U12-L1 Introduction to bearings
+o("U12-L1", "*", "x-", "drop", why=DUP)
+o("U12-L1", "e", "0-green-0", "one", 1); o("U12-L1", "e", "0-green-1", "one", 1); o("U12-L1", "e", "0-green-2", "drop", why="the same skill as 0-green-0")
+o("U12-L1", "e", "1-green-0", "one", 1); o("U12-L1", "e", "1-green-1", "one", 1); o("U12-L1", "e", "1-green-2", "one", 1)
+o("U12-L1", "m", "0-yellow-0", "one", 1); o("U12-L1", "m", "0-yellow-1", "one", 1); o("U12-L1", "m", "0-yellow-2", "one", 1)
+o("U12-L1", "m", "1-yellow-0", "drop", why="the same skill as the stepped question"); o("U12-L1", "m", "1-yellow-1", "drop", why="the same skill as the stepped question"); o("U12-L1", "m", "1-yellow-2", "drop", why="the same skill as the stepped question")
+o("U12-L1", "h", "0-red-0", "drop", why="one step"); o("U12-L1", "h", "0-red-1", "drop", why=CHO); o("U12-L1", "h", "0-red-2", "one", 2, why="add, then past 360 take 360 off")
+o("U12-L1", "h", "1-red-0", "one", 2, why="the change is the exterior angle"); o("U12-L1", "h", "1-red-1", "drop", why="the same skill as the stepped question"); o("U12-L1", "h", "1-red-2", "one", 2, why="which exterior angle fits")
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -2405,6 +2413,71 @@ def j_U11L12_name():
 STEPS2.update({"U11-L12": [(s_U11L12_oab, "medium")]})
 GENS2.update({"U11-L12": [(j_U11L12_name, "medium")]})
 
+# ---- Unit 12 Lesson 1 ----
+_B3 = lambda b: f"{int(round(b)) % 360:03d}°"
+_PG12 = {4: "square", 5: "regular pentagon", 6: "regular hexagon", 8: "regular octagon", 9: "regular nonagon", 10: "regular decagon"}
+_ORD = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"]
+def s_U12L1_walk():
+    n = rng.choice([4, 5, 6, 8, 9, 10]); s = 5 * rng.randint(0, 71); k = rng.randint(3, min(n, 6)); e = 360 // n; v = (s + (k - 1) * e) % 360
+    q = f"A {_PG12[n]} is walked clockwise, starting on a bearing of {_B3(s)}. Find the bearing of the {_ORD[k - 1]} side."
+    return STP("st-U12L1-walk", 2, q, [("Turn at each corner (°)", e, f"360 ÷ {n}")], ("Bearing (°)", v), f"({s}+{k - 1}*s[0])%360",
+        "Each turn is the exterior angle, 360 ÷ n. Add it once for each corner; past 360, take 360 off.", f"360 ÷ {n} = {e}°. {s} + {k - 1} × {e} = {s + (k - 1) * e}" + (f" − 360 = {v}" if s + (k - 1) * e >= 360 else "") + f": {_B3(v)}.")
+_CP = {"north": 0, "north-east": 45, "east": 90, "south-east": 135, "south": 180, "south-west": 225, "west": 270, "north-west": 315}
+def j_U12L1_cp():
+    who = rng.choice(NAMES); a = rng.choice([k for k in _CP if k != "north"]); right = rng.random() < 0.5
+    claim = _CP[a] if right else rng.choice([(360 - _CP[a]) % 360, (_CP[a] + 90) % 360, (_CP[a] + 180) % 360])
+    if claim == _CP[a] and not right: return None
+    opp = [k for k, v in _CP.items() if v == (_CP[a] + 180) % 360][0]
+    q = f"{who} says {a} is on a bearing of {_B3(claim)}. Is {who} right? What is the bearing of {opp}?"
+    v = (_CP[a] + 180) % 360
+    if v in nums_in(q): return None
+    return J("j-U12L1-cp", 1, q, right, "Bearing (°)", v, f"{a[0].upper() + a[1:]} is {_B3(_CP[a])}, so {who} is {'right' if right else 'wrong'}. {opp[0].upper() + opp[1:]} is the opposite way: {_B3(v)}.", "Clockwise from north: N 000°, E 090°, S 180°, W 270°, and halfway between.")
+def x_U12_drone():
+    n = rng.choice([4, 5, 6, 8]); side = rng.choice([0.5, 0.8, 1.2, 1.5, 2, 2.5]); sp = rng.choice([20, 24, 30, 36, 40, 48, 60])
+    D = round(n * side, 2); t = D / sp * 60
+    if abs(t - round(t)) > 1e-9: return None
+    pg = {4: "a square", 5: "a regular pentagon", 6: "a regular hexagon", 8: "a regular octagon"}[n]
+    q = f"A drone flies once round {pg} with sides of {f(side)} km, turning clockwise at each corner. It flies at {sp} km/h. How many minutes does the flight take?"
+    return STP("xt-U12-drone", 2, q, [("Total distance (km)", D, f"{n} × {f(side)}")], ("Time (minutes)", int(round(t))), f"s[0]/{sp}*60",
+        "Find the total distance round the shape, then time = distance ÷ speed (in hours), then change to minutes.", f"{n} × {f(side)} = {f(D)} km. {f(D)} ÷ {sp} = {f(D / sp)} h = {int(round(t))} minutes.", ao="P", xt=1, needs=["U12-L1"])
+def s_U12L1_turn():
+    a = rng.choice([k for k in _CP]); t = 5 * rng.randint(8, 50); v = (_CP[a] + t) % 360
+    q = f"A ship faces {a}. It turns {t}° clockwise. What bearing is it facing now?"
+    return STP("st-U12L1-turn", 1, q, [(f"Bearing of {a} (°)", _CP[a], "clockwise from north")], ("New bearing (°)", v), f"(s[0]+{t})%360",
+        "Write the compass point as a bearing, add the turn, and take off 360 if you go past it.", f"{a[0].upper() + a[1:]} is {_B3(_CP[a])}. {_CP[a]} + {t} = {_CP[a] + t}" + (" − 360" if _CP[a] + t >= 360 else "") + f": {_B3(v)}.")
+def s_U12L1_last():
+    n = rng.choice([5, 6, 8, 9, 10, 12]); e = 360 // n; s0 = rng.randint(1, 60)
+    q = f"A regular polygon is walked clockwise. Its first two sides are on bearings {_B3(s0)} and {_B3(s0 + e)}. Find the bearing of its last side."
+    v = (s0 + (n - 1) * e) % 360
+    return STP("st-U12L1-last", 2, q, [("Turn at each corner (°)", e, f"{s0 + e} − {s0}"), ("Number of sides", n, f"360 ÷ {e}")], ("Bearing of the last side (°)", v), f"({s0}+(s[1]-1)*s[0])%360",
+        "The change in bearing is the exterior angle: 360 ÷ it gives the sides. The last side comes (n − 1) turns after the first.", f"Turn {e}°; 360 ÷ {e} = {n} sides. {s0} + {n - 1} × {e} = {s0 + (n - 1) * e}" + (" − 360" if s0 + (n - 1) * e >= 360 else "") + f": {_B3(v)}.")
+def s_U12L1_anti():
+    b = 5 * rng.randint(2, 40); t = 5 * rng.randint(10, 50); v = (b - t) % 360
+    if b - t >= 0: return None
+    q = f"A plane flies on a bearing of {_B3(b)}. It turns {t}° anticlockwise. What is its new bearing?"
+    return STP("st-U12L1-anti", 1, q, [("Bearing − turn", b - t, f"{b} − {t}")], ("New bearing (°)", v), "s[0]+360",
+        "Anticlockwise takes the angle off. A negative answer means you went past north: add 360.", f"{b} − {t} = {b - t}; {b - t} + 360 = {v}: {_B3(v)}.")
+def j_U12L1_hex():
+    who = rng.choice(NAMES); n = rng.choice([4, 6, 8]); s0 = 5 * rng.randint(1, 60); e = 360 // n; last = (s0 + (n - 1) * e) % 360; right = rng.random() < 0.5
+    claim = last if right else (s0 + n * e) % 360
+    pg = {4: "square", 6: "regular hexagon", 8: "regular octagon"}[n]
+    q = f"A {pg} is walked clockwise, starting on a bearing of {_B3(s0)}. {who} says the last side is on {_B3(claim)}. Is {who} right? What is the bearing of the second side?"
+    v = (s0 + e) % 360
+    if v in nums_in(q): return None
+    return J("j-U12L1-hex", 2, q, right, "Bearing (°)", v, f"Each turn is {e}°, so the second side is {_B3(v)} and the last side is {n - 1} turns on: {_B3(last)}. {who} is {'right' if right else 'wrong'}.", "Turns: 360 ÷ n each. The last side is n − 1 turns after the first.")
+def s_U12L1_half():
+    ks = list(_CP); i = rng.randrange(8); a, b = ks[i], ks[(i + 1) % 8]; va, vb = _CP[a], _CP[b] or 360; v = (va + vb) / 2
+    q = f"What bearing is exactly halfway between {a} and {b}?"
+    return STP("st-U12L1-half", 1, q, [(f"Bearing of {a} (°)", va, "clockwise from north"), (f"Bearing of {b} (°)", vb, "clockwise from north")], ("Halfway bearing (°)", v), "(s[0]+s[1])/2",
+        "Write both compass points as bearings, then find the number halfway between them.", f"{a[0].upper() + a[1:]} {_B3(va)}, {b} {vb}°: ({va} + {vb}) ÷ 2 = {v}°.")
+def s_U12L1_kth():
+    n = rng.choice([5, 6, 8, 9, 10, 12]); e = 360 // n; s0 = rng.randint(1, 40); k = rng.randint(4, min(n, 8)); v = (s0 + (k - 1) * e) % 360
+    q = f"The sides of a regular polygon walked clockwise are on bearings {_B3(s0)}, {_B3(s0 + e)}, {_B3(s0 + 2 * e)}, … Find the bearing of the {_ORD[k - 1]} side."
+    return STP("st-U12L1-kth", 2, q, [("Turn at each corner (°)", e, f"{s0 + e} − {s0}")], ("Bearing (°)", v), f"({s0}+{k - 1}*s[0])%360",
+        "The bearings go up by the same amount each time. Count the turns from the first side.", f"Each turn {e}°. {s0} + {k - 1} × {e} = {s0 + (k - 1) * e}" + (" − 360" if s0 + (k - 1) * e >= 360 else "") + f": {_B3(v)}.")
+STEPS2.update({"U12-L1": [(s_U12L1_walk, "medium"), (s_U12L1_turn, "medium"), (s_U12L1_half, "medium"), (s_U12L1_last, "hard"), (s_U12L1_anti, "hard"), (s_U12L1_kth, "hard")]})
+GENS2.update({"U12-L1": [(j_U12L1_cp, "medium"), (j_U12L1_hex, "hard")]})
+
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():
     m = rng.randint(2, 9); c = rng.randint(-5, 9); x = dec(1.1, 9.9); up = rng.random() < 0.5; xb = round(x + 0.05 if up else x - 0.05, 2); y = round(m * xb + c, 3); nm = "upper" if up else "lower"
@@ -2442,7 +2515,7 @@ def x_tri_bounds():  # non-calculator: only the base is rounded; the height is e
     return STP("xt-tri-bounds", 2, f"A triangle has a base of {base} cm, to the nearest cm, and a height of exactly {h} cm. What is the {nm} bound of its area?",
         [(f"{nm.capitalize()} bound of the base (cm)", bb, "bound of the base")], (f"{nm.capitalize()} bound of the area (cm²)", area), f"s[0]*{h}/2",
         f"Only the base was rounded: use its {nm} bound in base × height ÷ 2.", f"{f(bb)} × {h} ÷ 2 = {f(area)} cm².", wd=0, ao="P", xt=1, needs=["U5-L2", "U5-L8"])
-CROSS = [x_graph_bounds, x_graph_est, x_gradient_est, x_patio, x_lawn, x_tri_bounds, x_ratio_est, x_line_est, x_paint_area, x_U9_survey, x_U10_cars, x_U11_frame]
+CROSS = [x_graph_bounds, x_graph_est, x_gradient_est, x_patio, x_lawn, x_tri_bounds, x_ratio_est, x_line_est, x_paint_area, x_U9_survey, x_U10_cars, x_U11_frame, x_U12_drone]
 
 # ---------------- "give an example" reasoning: many right answers, each checked against the rule ----------------
 def EX(slot, lo, q, lab, ins, outs, eg, h, whole=0, dp=None):

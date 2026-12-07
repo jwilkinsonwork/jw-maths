@@ -9,7 +9,7 @@ let bad = 0;
 for (const s of slots) { const seen = new Set();
   for (let v = 1; v <= 40; v++) { const q = SIM.make(s, v); seen.add(q.q);
     for (const p of q.parts) {
-      if (p.t === "num" && !(isFinite(p.v) && (p.v > 0 || /^u7-l[3-8]|^u8|^u9|^u10|^u11/.test(LID)))) { bad++; console.log("BAD num", s, q.q, p); }
+      if (p.t === "num" && !(isFinite(p.v) && (p.v > 0 || /^u7-l[3-8]|^u8|^u9|^u10|^u11|^u12/.test(LID)))) { bad++; console.log("BAD num", s, q.q, p); }
       if (p.t === "ratio" && !(p.v.every((x) => Number.isInteger(x) && x > 0))) { bad++; console.log("BAD ratio", s, q.q, p.v); }
       if (p.t === "yn" && typeof p.v !== "boolean") { bad++; console.log("BAD yn", s); } } }
   if (seen.size < 10) console.log("few distinct:", s, seen.size); }
@@ -20,5 +20,5 @@ if (LID === "u6-l1") {
 for (let v = 1; v <= 40; v++) { const q = SIM.make("1-green-1", v), m = q.q.match(/= (\d+) : (\d+)/); const [a, b] = [+m[1], +m[2]]; if (Math.abs(q.parts[0].v - b / (a + b)) > 1e-12) { bad++; console.log("wrong", q.q); } }
 for (let v = 1; v <= 40; v++) { const q = SIM.make("0-red-1", v), m = q.q.match(/ratio (\d+) : (\d+)\. Could there be (\d+) counters in the bag\? (\d+)\? (\d+)\?/), w = +m[1] + +m[2]; const exp = [+m[3] % w === 0, +m[4] % w === 0, +m[5] % w === 0]; if (exp.some((e, i) => e !== q.parts[i].v)) { bad++; console.log("wrong", q.q); } }
 }
-for (const lv of ["easy", "medium", "hard"]) for (let i = 0; i < 60; i++) { const q = EXT.make(lv); if ((q.t === "ratio" && (!q.ans.every((x) => x > 0 && Number.isInteger(x)) || (q.form === "simplest" && q.ans.reduce(GC) !== 1))) || (q.t !== "ratio" && !(q.ans > 0 || (/^u7-l[3-8]|^u8|^u9|^u10|^u11/.test(LID) && isFinite(q.ans))))) { bad++; console.log("bad ext", q); } }
+for (const lv of ["easy", "medium", "hard"]) for (let i = 0; i < 60; i++) { const q = EXT.make(lv); if ((q.t === "ratio" && (!q.ans.every((x) => x > 0 && Number.isInteger(x)) || (q.form === "simplest" && q.ans.reduce(GC) !== 1))) || (q.t !== "ratio" && !(q.ans > 0 || (/^u7-l[3-8]|^u8|^u9|^u10|^u11|^u12/.test(LID) && isFinite(q.ans))))) { bad++; console.log("bad ext", q); } }
 console.log("slots:", slots.length, "problems:", bad, "| build-up cards:", Object.values(BUILDUP)[0].cards.length, Object.values(BUILDUP)[0].cards.map((c) => c.make().steps.length).join(","));

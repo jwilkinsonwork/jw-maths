@@ -560,6 +560,62 @@ o("U11-L6", "m", "0-yellow-0", "drop", why=L4S); o("U11-L6", "m", "0-yellow-1", 
 o("U11-L6", "m", "1-yellow-0", "one", 1); o("U11-L6", "m", "1-yellow-1", "drop", why="the answer is always 360"); o("U11-L6", "m", "1-yellow-2", "drop", why=REPL)
 o("U11-L6", "h", "0-red-0", "drop", why=CHO); o("U11-L6", "h", "0-red-1", "one", 2, why="angle sum to sides to diagonals"); o("U11-L6", "h", "0-red-2", "one", 2, why="find the angle sum first")
 o("U11-L6", "h", "1-red-0", "one", 2, why="count the corners of a compound shape"); o("U11-L6", "h", "1-red-1", "one", 2, why="spot the straight angles"); o("U11-L6", "h", "1-red-2", "drop", why=CHO)
+# U11-L7 Generalising the sum of interior angles of polygons
+o("U11-L7", "*", "x-", "drop", why=DUP)
+o("U11-L7", "e", "0-green-0", "one", 1); o("U11-L7", "e", "0-green-1", "drop", why="the same skill as the stepped point-inside question"); o("U11-L7", "e", "0-green-2", "drop", why="the answer is always 360 or 180")
+o("U11-L7", "e", "1-green-0", "drop", why="the same skill as 1-green-1"); o("U11-L7", "e", "1-green-1", "one", 1); o("U11-L7", "e", "1-green-2", "one", 1)
+o("U11-L7", "m", "0-yellow-0", "drop", why="the same skill as the stepped point-inside question"); o("U11-L7", "m", "0-yellow-1", "drop", why="the same skill as the point-on-a-side justify question"); o("U11-L7", "m", "0-yellow-2", "drop", why="the same skill as the point-on-a-side justify question")
+o("U11-L7", "m", "1-yellow-0", "drop", why="compound shapes on a grid: Lesson 6"); o("U11-L7", "m", "1-yellow-1", "drop", why="compound shapes on a grid: Lesson 6"); o("U11-L7", "m", "1-yellow-2", "drop", why="the same skill as the stepped star question")
+o("U11-L7", "h", "0-red-0", "drop", why="the same skill as the stepped point-inside question"); o("U11-L7", "h", "0-red-1", "drop", why="the same skill as the point-on-a-side justify question"); o("U11-L7", "h", "0-red-2", "drop", why=CHO)
+o("U11-L7", "h", "1-red-0", "one", 2, why="find the sides from the pattern first"); o("U11-L7", "h", "1-red-1", "drop", why="the same skill as the stepped star question"); o("U11-L7", "h", "1-red-2", "drop", why=CHO)
+# U11-L8 Finding missing angles in polygons
+o("U11-L8", "*", "x-", "drop", why=DUP)
+o("U11-L8", "e", "0-green-0", "drop", why="angle sum only: Lessons 5 and 6"); o("U11-L8", "e", "0-green-1", "drop", why="a step of the working"); o("U11-L8", "e", "0-green-2", "one", 1)
+o("U11-L8", "e", "1-green-0", "drop", why="a step of the working"); o("U11-L8", "e", "1-green-1", "drop", why="a step of the working"); o("U11-L8", "e", "1-green-2", "drop", why="the same skill as the stepped x question")
+o("U11-L8", "m", "0-yellow-0", "drop", why="the same skill as 0-green-2"); o("U11-L8", "m", "0-yellow-1", "one", 1); o("U11-L8", "m", "0-yellow-2", "one", 1)
+o("U11-L8", "m", "1-yellow-0", "drop", why="the same skill as the stepped x question"); o("U11-L8", "m", "1-yellow-1", "drop", why="the same skill as 0-yellow-2"); o("U11-L8", "m", "1-yellow-2", "drop", why="the same skill as the stepped x question")
+o("U11-L8", "h", "0-red-0", "drop", why="the same skill as 0-yellow-2"); o("U11-L8", "h", "0-red-1", "one", 2, why="angle sum, then take off all the equal angles"); o("U11-L8", "h", "0-red-2", "drop", why="the same skill as 0-green-2")
+o("U11-L8", "h", "1-red-0", "drop", why="the same skill as the guess justify question"); o("U11-L8", "h", "1-red-1", "one", 2, why="count the x's, then solve"); o("U11-L8", "h", "1-red-2", "one", 2, why="a sum and a difference")
+# U11-L9 Exterior angles
+o("U11-L9", "*", "x-", "drop", why=DUP)
+o("U11-L9", "e", "0-green-0", "one", 1); o("U11-L9", "e", "0-green-1", "drop", why="the same skill as 0-yellow-0"); o("U11-L9", "e", "0-green-2", "drop", why="the same skill as 0-green-0")
+o("U11-L9", "e", "1-green-0", "drop", why="the answer is always 360"); o("U11-L9", "e", "1-green-1", "drop", why="a step of the working"); o("U11-L9", "e", "1-green-2", "one", 1)
+o("U11-L9", "m", "0-yellow-0", "one", 1); o("U11-L9", "m", "0-yellow-1", "one", 1); o("U11-L9", "m", "0-yellow-2", "drop", why="the same skill as 0-red-0")
+o("U11-L9", "m", "1-yellow-0", "drop", why="the same skill as 1-green-2"); o("U11-L9", "m", "1-yellow-1", "drop", why="the same skill as the stepped question"); o("U11-L9", "m", "1-yellow-2", "drop", why="the same skill as the justify question")
+o("U11-L9", "h", "0-red-0", "one", 2, why="the two angles add to 180°"); o("U11-L9", "h", "0-red-1", "drop", why="the same skill as 0-yellow-1"); o("U11-L9", "h", "0-red-2", "drop", why="the same skill as 0-red-0")
+o("U11-L9", "h", "1-red-0", "one", 2, why="the exterior angles make 360°"); o("U11-L9", "h", "1-red-1", "drop", why="the same skill as the stepped question"); o("U11-L9", "h", "1-red-2", "drop", why="regular polygons: Lesson 10")
+# U11-L10 Interior and exterior angles of regular polygons
+o("U11-L10", "*", "x-", "drop", why=DUP)
+o("U11-L10", "e", "0-green-0", "drop", why="angle sum only: Lessons 5 and 6"); o("U11-L10", "e", "0-green-1", "one", 1); o("U11-L10", "e", "0-green-2", "drop", why="the same skill as 0-yellow-0")
+o("U11-L10", "e", "1-green-0", "one", 1); o("U11-L10", "e", "1-green-1", "drop", why="interior from exterior: Lesson 9"); o("U11-L10", "e", "1-green-2", "drop", why="the same skill as the stepped question")
+o("U11-L10", "m", "0-yellow-0", "one", 1); o("U11-L10", "m", "0-yellow-1", "drop", why="the same skill as 0-green-1"); o("U11-L10", "m", "0-yellow-2", "one", 1)
+o("U11-L10", "m", "1-yellow-0", "drop", why="the same skill as 1-green-0"); o("U11-L10", "m", "1-yellow-1", "drop", why="the same skill as the stepped question"); o("U11-L10", "m", "1-yellow-2", "drop", why="the same skill as 0-yellow-0")
+o("U11-L10", "h", "0-red-0", "drop", why="the same skill as 0-yellow-0"); o("U11-L10", "h", "0-red-1", "one", 2, why="180 − the mean gives the exterior angle"); o("U11-L10", "h", "0-red-2", "one", 2, why="split 180° in a ratio first")
+o("U11-L10", "h", "1-red-0", "drop", why=CHO); o("U11-L10", "h", "1-red-1", "drop", why="the same skill as 0-red-2"); o("U11-L10", "h", "1-red-2", "drop", why="the same skill as the stepped question")
+# U11-L11 Interior and exterior angles (consolidation)
+o("U11-L11", "*", "x-", "drop", why=DUP)
+o("U11-L11", "e", "0-green-0", "drop", why="regular polygon angles: Lesson 10"); o("U11-L11", "e", "0-green-1", "drop", why="the answer is always 90"); o("U11-L11", "e", "0-green-2", "one", 1)
+o("U11-L11", "e", "1-green-0", "drop", why="a step of the working"); o("U11-L11", "e", "1-green-1", "drop", why="angle sum: Lesson 5"); o("U11-L11", "e", "1-green-2", "drop", why="sides from the angle sum: Lesson 6")
+o("U11-L11", "m", "0-yellow-0", "one", 1); o("U11-L11", "m", "0-yellow-1", "drop", why="the same skill as 0-green-2"); o("U11-L11", "m", "0-yellow-2", "one", 1)
+o("U11-L11", "m", "1-yellow-0", "one", 1); o("U11-L11", "m", "1-yellow-1", "drop", why="a missing exterior angle: Lesson 9"); o("U11-L11", "m", "1-yellow-2", "drop", why="the same skill as 1-yellow-0")
+o("U11-L11", "h", "0-red-0", "drop", why="the same skill as the stepped question"); o("U11-L11", "h", "0-red-1", "one", 2, why="360 − the angles you know, then which regular polygon"); o("U11-L11", "h", "0-red-2", "drop", why="the same skill as 0-yellow-0")
+o("U11-L11", "h", "1-red-0", "one", 2, why="total of all five − 360"); o("U11-L11", "h", "1-red-1", "one", 2, why="set up an equation for n"); o("U11-L11", "h", "1-red-2", "drop", why="the same skill as 1-red-0")
+# U11-L12 Angle notation
+o("U11-L12", "*", "x-", "drop", why=DUP)
+o("U11-L12", "e", "0-green-0", "drop", why="reading a labelled angle"); o("U11-L12", "e", "0-green-1", "one", 1); o("U11-L12", "e", "0-green-2", "drop", why="the same skill as 0-green-1")
+o("U11-L12", "e", "1-green-0", "drop", why="the same skill as 1-yellow-0"); o("U11-L12", "e", "1-green-1", "one", 1); o("U11-L12", "e", "1-green-2", "drop", why="the same skill as the stepped question")
+o("U11-L12", "m", "0-yellow-0", "drop", why="the same skill as 0-red-1"); o("U11-L12", "m", "0-yellow-1", "drop", why="the same skill as 0-green-1"); o("U11-L12", "m", "0-yellow-2", "drop", why=CHO)
+o("U11-L12", "m", "1-yellow-0", "one", 1); o("U11-L12", "m", "1-yellow-1", "drop", why="the same skill as 1-green-1"); o("U11-L12", "m", "1-yellow-2", "drop", why="the same skill as the stepped question")
+o("U11-L12", "h", "0-red-0", "drop", why="angles in a quadrilateral: Lesson 8"); o("U11-L12", "h", "0-red-1", "one", 2, why="two triangles, then add"); o("U11-L12", "h", "0-red-2", "one", 2, why="solve for x, then the named angle")
+o("U11-L12", "h", "1-red-0", "one", 2, why="isosceles triangles at the edges"); o("U11-L12", "h", "1-red-1", "drop", why="the same skill as Lesson 11's stepped question"); o("U11-L12", "h", "1-red-2", "one", 2, why="work back from the centre angle")
+# U12-L1 Introduction to bearings
+o("U12-L1", "*", "x-", "drop", why=DUP)
+o("U12-L1", "e", "0-green-0", "one", 1); o("U12-L1", "e", "0-green-1", "one", 1); o("U12-L1", "e", "0-green-2", "drop", why="the same skill as 0-green-0")
+o("U12-L1", "e", "1-green-0", "one", 1); o("U12-L1", "e", "1-green-1", "one", 1); o("U12-L1", "e", "1-green-2", "one", 1)
+o("U12-L1", "m", "0-yellow-0", "one", 1); o("U12-L1", "m", "0-yellow-1", "one", 1); o("U12-L1", "m", "0-yellow-2", "one", 1)
+o("U12-L1", "m", "1-yellow-0", "drop", why="the same skill as the stepped question"); o("U12-L1", "m", "1-yellow-1", "drop", why="the same skill as the stepped question"); o("U12-L1", "m", "1-yellow-2", "drop", why="the same skill as the stepped question")
+o("U12-L1", "h", "0-red-0", "drop", why="one step"); o("U12-L1", "h", "0-red-1", "drop", why=CHO); o("U12-L1", "h", "0-red-2", "one", 2, why="add, then past 360 take 360 off")
+o("U12-L1", "h", "1-red-0", "one", 2, why="the change is the exterior angle"); o("U12-L1", "h", "1-red-1", "drop", why="the same skill as the stepped question"); o("U12-L1", "h", "1-red-2", "one", 2, why="which exterior angle fits")
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -2226,6 +2282,202 @@ def j_U11L6_sides():
 STEPS2.update({"U11-L6": [(s_U11L6_join, "medium")]})
 GENS2.update({"U11-L6": [(j_U11L6_sides, "medium")]})
 
+# ---- Unit 11 Lesson 7 ----
+_PN7 = {5: "pentagon", 6: "hexagon", 7: "heptagon", 8: "octagon", 9: "nonagon", 10: "decagon", 12: "dodecagon"}
+def s_U11L7_inside():
+    n = rng.choice([5, 6, 7, 8, 9, 10, 12]); S = (n - 2) * 180
+    q = f"{'An' if _PN7[n][0] in 'aeiou' else 'A'} {_PN7[n]} is split into triangles by joining a point inside it to every vertex. Use this method to find the angle sum of the {_PN7[n]}."
+    return STP("st-U11L7-inside", 1, q, [("Number of triangles", n, "one per side"), ("Total of the triangles' angles (°)", n * 180, f"{n} × 180")], ("Angle sum (°)", S), "s[1]-360",
+        "Count the triangles, add up all their angles, then take off the 360° round the point.", f"{n} triangles: {n} × 180 = {f(n * 180)}. {f(n * 180)} − 360 = {f(S)}°.")
+def s_U11L7_star():
+    while True:
+        k = rng.choice([4, 5, 6, 8, 9, 10, 12]); t = rng.choice([20, 24, 30, 36, 40, 45, 50, 60])
+        inner = 360 - 360 // k - t
+        if inner > 185 and (k * t) % 1 == 0: break
+    S = (2 * k - 2) * 180
+    q = f"A star has {k} points. Each point has an angle of {t}°, and all the inner corners are equal. Find the size of one inner corner."
+    return STP("st-U11L7-star", 2, q, [("Number of sides", 2 * k, f"{k} points + {k} inner corners"), ("Angle sum (°)", S, f"({2 * k} − 2) × 180")], ("Inner corner (°)", inner), f"(s[1]-{k * t})/{k}",
+        "Count the points and the inner corners. Find the angle sum, take off the points, then share what's left.", f"{2 * k} sides: {f(S)}°. {f(S)} − {k} × {t} = {f(S - k * t)}. {f(S - k * t)} ÷ {k} = {inner}°.")
+def j_U11L7_side():
+    who = rng.choice(NAMES); n = rng.randint(6, 15); right = rng.random() < 0.5
+    claim = (n - 2) * 180 if right else (n - 1) * 180
+    q = f"{who} splits a polygon with {n} sides into triangles from a point on one side. {who} says its angle sum is {f(claim)}°. Is {who} right? How many triangles are made?"
+    if n - 1 in nums_in(q): return None
+    return J("j-U11L7-side", 1, q, right, "Triangles", n - 1, f"{n - 1} triangles: {n - 1} × 180 = {f((n - 1) * 180)}, minus 180° on the straight line = {f((n - 2) * 180)}°. {who} is {'right' if right else 'wrong'}.", "Count the triangles, then take off the 180° on the straight line.")
+STEPS2.update({"U11-L7": [(s_U11L7_inside, "medium"), (s_U11L7_star, "hard")]})
+GENS2.update({"U11-L7": [(j_U11L7_side, "medium")]})
+
+# ---- Unit 11 Lesson 8 ----
+_PN8 = {4: "quadrilateral", 5: "pentagon", 6: "hexagon"}
+def s_U11L8_x():
+    while True:
+        n = rng.choice([4, 5, 5, 6]); S = (n - 2) * 180
+        ex = {4: [(1, 0), (2, 0)], 5: [(1, 0), (2, 0), (1, rng.choice([20, 30, 40]))], 6: [(1, 0), (1, 0), (2, 0), (1, rng.choice([10, 20]))]}[n]
+        x = 5 * rng.randint(8, 18); vals = [k * x + c for k, c in ex]
+        if any(v < 30 or v > 170 for v in vals): continue
+        F = S - sum(vals); f1 = 5 * round((F / 2 - 20 + rng.random() * 40) / 5); f2 = F - f1
+        if not (70 <= f1 <= 170 and 70 <= f2 <= 170): continue
+        if vals.count(max(vals)) > 1 or max(vals) < max(f1, f2): continue
+        break
+    lab = lambda k, c: ("x" if k == 1 else f"{k}x") + (f" + {c}" if c else "")
+    angs = [f"{f1}°", f"{f2}°"] + [lab(k, c) for k, c in ex]
+    q = f"A {_PN8[n]} has angles {', '.join(angs[:-1])} and {angs[-1]}. Find the largest angle of the {_PN8[n]}."
+    kx = sum(k for k, _ in ex); cs = sum(c for _, c in ex); big = max(vals); kb, cb = ex[vals.index(big)]
+    return STP("st-U11L8-x", 2, q, [("x (°)", x, f"{kx}x + {f1 + f2 + cs} = {S}")], ("Largest angle (°)", big), f"{kb}*s[0]+{cb}",
+        "Add all the angles and set them equal to the angle sum. Solve for x, then work out each angle.", f"{kx}x + {f1 + f2 + cs} = {S}, so {kx}x = {S - f1 - f2 - cs} and x = {x}. The largest angle is {lab(kb, cb)} = {big}°.")
+def j_U11L8_guess():
+    who = rng.choice(NAMES); n = rng.choice([5, 6, 7]); S = (n - 2) * 180; r = 5 * rng.randint(20, 32); g = r + rng.choice([-20, -15, -10, -5, 5, 10, 15, 20])
+    small = rng.random() < 0.5; right = (g < r) == small
+    pn = {5: "pentagon", 6: "hexagon", 7: "heptagon"}[n]
+    q = f"{who} guesses the missing angle of a {pn} is {g}°. The other {n - 1} angles add up to {f(S - r)}°. {who} says the guess is too {'small' if small else 'big'}. Is {who} right? Find the missing angle."
+    if r in nums_in(q): return None
+    return J("j-U11L8-guess", 2, q, right, "Missing angle (°)", r, f"{f(S)} − {f(S - r)} = {r}°, so the guess of {g}° is too {'small' if g < r else 'big'}: {who} is {'right' if right else 'wrong'}.", "Find the real angle: angle sum − the others. Then compare.")
+STEPS2.update({"U11-L8": [(s_U11L8_x, "medium")]})
+GENS2.update({"U11-L8": [(j_U11L8_guess, "medium")]})
+
+# ---- Unit 11 Lesson 9 ----
+def s_U11L9_last():
+    while True:
+        n = rng.choice([4, 5, 6]); ex = [5 * rng.randint(9, 22) for _ in range(n - 1)]; last = 360 - sum(ex)
+        if 25 <= last <= 120: break
+    pn = {4: "quadrilateral", 5: "pentagon", 6: "hexagon"}[n]
+    q = f"{n - 1} of the exterior angles of a {pn} are {', '.join(str(e) + '°' for e in ex[:-1])} and {ex[-1]}°. Find the interior angle at the last corner."
+    return STP("st-U11L9-last", 2, q, [("Last exterior angle (°)", last, f"360 − {sum(ex)}")], ("Interior angle (°)", 180 - last), "180-s[0]",
+        "The exterior angles add up to 360°. Find the last one, then use interior + exterior = 180°.", f"360 − {sum(ex)} = {last}°, so the interior angle is 180 − {last} = {180 - last}°.")
+def j_U11L9_sum():
+    who = rng.choice(NAMES); n = rng.randint(5, 12); right = rng.random() < 0.5; claim = 360 if right else (n - 2) * 180
+    q = f"{who} says the exterior angles of a polygon with {n} sides add up to {f(claim)}°. Is {who} right? What do all its interior and exterior angles add up to together?"
+    if 180 * n in nums_in(q): return None
+    return J("j-U11L9-sum", 2, q, right, "Total (°)", 180 * n, f"Exterior angles always add up to 360°, so {who} is {'right' if right else 'wrong'}. Each corner gives 180°: {n} × 180 = {f(180 * n)}°.", "One lap is a full turn. Interior + exterior = 180° at every corner.")
+STEPS2.update({"U11-L9": [(s_U11L9_last, "medium")]})
+GENS2.update({"U11-L9": [(j_U11L9_sum, "medium")]})
+
+# ---- Unit 11 Lesson 10 ----
+def s_U11L10_sum():
+    n = rng.choice([8, 9, 10, 12, 15, 18, 20, 24]); e = 360 // n; i = 180 - e
+    q = f"Each interior angle of a regular polygon is {i}°. Find the sum of its interior angles."
+    return STP("st-U11L10-sum", 2, q, [("Exterior angle (°)", e, f"180 − {i}"), ("Number of sides", n, f"360 ÷ {e}")], ("Angle sum (°)", (n - 2) * 180), "(s[1]-2)*180",
+        "Exterior angle first, then 360 ÷ it for the number of sides, then (n − 2) × 180.", f"180 − {i} = {e}°; 360 ÷ {e} = {n} sides; ({n} − 2) × 180 = {f((n - 2) * 180)}°.")
+def j_U11L10_possible():
+    who = rng.choice(NAMES)
+    right = rng.random() < 0.5
+    e = rng.choice([8, 9, 10, 12, 15, 18, 20, 24, 30, 36, 40, 45, 60, 72] if right else [e for e in range(8, 73) if 360 % e])
+    i = 180 - e
+    q = f"{who} says a regular polygon can have interior angles of {i}°. Is {who} right? Find each exterior angle the polygon would have."
+    if e in nums_in(q): return None
+    why = f"180 − {i} = {e}°, and 360 ÷ {e} = {f(360 / e) if 360 % e else 360 // e}" + (f": a whole number, so {who} is right." if right else f", not a whole number, so {who} is wrong.")
+    return J("j-U11L10-possible", 2, q, right, "Exterior angle (°)", e, why, "Exterior angle first, then 360 ÷ it: is it a whole number?")
+STEPS2.update({"U11-L10": [(s_U11L10_sum, "medium")]})
+GENS2.update({"U11-L10": [(j_U11L10_possible, "medium")]})
+
+# ---- Unit 11 Lesson 11 ----
+_RN11 = {5: "regular pentagon", 6: "regular hexagon", 8: "regular octagon", 10: "regular decagon", 12: "regular dodecagon"}
+def s_U11L11_diag():
+    n = rng.choice([5, 6, 8, 10, 12]); i = 180 - 360 // n; b = (180 - i) / 2; v = i - b
+    nm = "".join(chr(65 + k) for k in range(n))
+    q = f"{nm} is a {_RN11[n]}. Find angle ACD."
+    fb = lambda x: f(x) if x == int(x) else str(x)
+    return STP("st-U11L11-diag", 1, q, [("Each interior angle (°)", i, f"180 − 360 ÷ {n}"), ("Angle BCA (°)", b, f"(180 − {i}) ÷ 2")], ("Angle ACD (°)", v), "s[0]-s[1]",
+        "Triangle ABC is isosceles. Find angle BCA, then take it from the interior angle at C.", f"Interior angle {i}°. Angle BCA = (180 − {i}) ÷ 2 = {fb(b)}°. Angle ACD = {i} − {fb(b)} = {fb(v)}°.")
+def j_U11L11_set():
+    who = rng.choice(NAMES); k = rng.choice([4, 5, 6]); S = (k - 2) * 180
+    while True:
+        A = [5 * rng.randint(14, 34) for _ in range(k - 1)]; last = S - sum(A)
+        if 60 <= last <= 170 and last % 5 == 0: break
+    A.append(last); right = rng.random() < 0.5
+    if not right: A[rng.randrange(k)] += rng.choice([-15, -10, -5, 5, 10, 15])
+    pn = {4: "quadrilateral", 5: "pentagon", 6: "hexagon"}[k]; T = sum(A)
+    q = f"{who} says {', '.join(str(a) + '°' for a in A[:-1])} and {A[-1]}° could be the angles of a {pn}. Is {who} right? What do the angles add up to?"
+    if T in nums_in(q): return None
+    return J("j-U11L11-set", 2, q, right, "Total (°)", T, f"They add up to {f(T)}°. A {pn} needs ({k} − 2) × 180 = {f(S)}°, so {who} is {'right' if right else 'wrong'}.", "Add the angles and compare with (n − 2) × 180.")
+STEPS2.update({"U11-L11": [(s_U11L11_diag, "medium")]})
+GENS2.update({"U11-L11": [(j_U11L11_set, "medium")]})
+
+# ---- Unit 11 Lesson 12 ----
+_RN12 = {5: "regular pentagon", 6: "regular hexagon", 8: "regular octagon", 9: "regular nonagon", 10: "regular decagon", 12: "regular dodecagon"}
+def s_U11L12_oab():
+    n = rng.choice([5, 6, 8, 9, 10, 12]); c = 360 // n; v = (180 - c) / 2; nm = "".join(chr(65 + k) for k in range(n))
+    fb = lambda x: f(x) if x == int(x) else str(x)
+    q = f"{nm} is a {_RN12[n]} with centre O. Find ∠OAB."
+    return STP("st-U11L12-oab", 2, q, [("∠AOB (°)", c, f"360 ÷ {n}")], ("∠OAB (°)", v), "(180-s[0])/2",
+        "The angles round O share 360°. Triangle AOB is isosceles (OA = OB).", f"∠AOB = 360 ÷ {n} = {c}°. ∠OAB = (180 − {c}) ÷ 2 = {fb(v)}°.")
+def j_U11L12_name():
+    who = rng.choice(NAMES); L = rng.choice([["P", "Q", "R"], ["A", "B", "C"], ["X", "Y", "Z"], ["L", "M", "N"]])
+    x = 5 * rng.randint(7, 16); y = 5 * rng.randint(7, 16); z = 180 - x - y
+    if z < 20: return None
+    right = rng.random() < 0.5
+    nm = f"∠{L[1]}{L[0]}{L[2]}" if right else f"∠{L[0]}{L[1]}{L[2]}"
+    q = f"In triangle {''.join(L)}, the angle at {L[0]} is {x}° and the angle at {L[1]} is {y}°. {who} says the angle at {L[0]} can be written {nm}. Is {who} right? Find ∠{L[0]}{L[2]}{L[1]}."
+    if z in nums_in(q): return None
+    return J("j-U11L12-name", 1, q, right, "Angle (°)", z, f"The vertex goes in the middle: the angle at {L[0]} is ∠{L[1]}{L[0]}{L[2]}, so {who} is {'right' if right else 'wrong'}. ∠{L[0]}{L[2]}{L[1]} is the angle at {L[2]}: 180 − {x} − {y} = {z}°.", "The middle letter is the vertex.")
+STEPS2.update({"U11-L12": [(s_U11L12_oab, "medium")]})
+GENS2.update({"U11-L12": [(j_U11L12_name, "medium")]})
+
+# ---- Unit 12 Lesson 1 ----
+_B3 = lambda b: f"{int(round(b)) % 360:03d}°"
+_PG12 = {4: "square", 5: "regular pentagon", 6: "regular hexagon", 8: "regular octagon", 9: "regular nonagon", 10: "regular decagon"}
+_ORD = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"]
+def s_U12L1_walk():
+    n = rng.choice([4, 5, 6, 8, 9, 10]); s = 5 * rng.randint(0, 71); k = rng.randint(3, min(n, 6)); e = 360 // n; v = (s + (k - 1) * e) % 360
+    q = f"A {_PG12[n]} is walked clockwise, starting on a bearing of {_B3(s)}. Find the bearing of the {_ORD[k - 1]} side."
+    return STP("st-U12L1-walk", 2, q, [("Turn at each corner (°)", e, f"360 ÷ {n}")], ("Bearing (°)", v), f"({s}+{k - 1}*s[0])%360",
+        "Each turn is the exterior angle, 360 ÷ n. Add it once for each corner; past 360, take 360 off.", f"360 ÷ {n} = {e}°. {s} + {k - 1} × {e} = {s + (k - 1) * e}" + (f" − 360 = {v}" if s + (k - 1) * e >= 360 else "") + f": {_B3(v)}.")
+_CP = {"north": 0, "north-east": 45, "east": 90, "south-east": 135, "south": 180, "south-west": 225, "west": 270, "north-west": 315}
+def j_U12L1_cp():
+    who = rng.choice(NAMES); a = rng.choice([k for k in _CP if k != "north"]); right = rng.random() < 0.5
+    claim = _CP[a] if right else rng.choice([(360 - _CP[a]) % 360, (_CP[a] + 90) % 360, (_CP[a] + 180) % 360])
+    if claim == _CP[a] and not right: return None
+    opp = [k for k, v in _CP.items() if v == (_CP[a] + 180) % 360][0]
+    q = f"{who} says {a} is on a bearing of {_B3(claim)}. Is {who} right? What is the bearing of {opp}?"
+    v = (_CP[a] + 180) % 360
+    if v in nums_in(q): return None
+    return J("j-U12L1-cp", 1, q, right, "Bearing (°)", v, f"{a[0].upper() + a[1:]} is {_B3(_CP[a])}, so {who} is {'right' if right else 'wrong'}. {opp[0].upper() + opp[1:]} is the opposite way: {_B3(v)}.", "Clockwise from north: N 000°, E 090°, S 180°, W 270°, and halfway between.")
+def x_U12_drone():
+    n = rng.choice([4, 5, 6, 8]); side = rng.choice([0.5, 0.8, 1.2, 1.5, 2, 2.5]); sp = rng.choice([20, 24, 30, 36, 40, 48, 60])
+    D = round(n * side, 2); t = D / sp * 60
+    if abs(t - round(t)) > 1e-9: return None
+    pg = {4: "a square", 5: "a regular pentagon", 6: "a regular hexagon", 8: "a regular octagon"}[n]
+    q = f"A drone flies once round {pg} with sides of {f(side)} km, turning clockwise at each corner. It flies at {sp} km/h. How many minutes does the flight take?"
+    return STP("xt-U12-drone", 2, q, [("Total distance (km)", D, f"{n} × {f(side)}")], ("Time (minutes)", int(round(t))), f"s[0]/{sp}*60",
+        "Find the total distance round the shape, then time = distance ÷ speed (in hours), then change to minutes.", f"{n} × {f(side)} = {f(D)} km. {f(D)} ÷ {sp} = {f(D / sp)} h = {int(round(t))} minutes.", ao="P", xt=1, needs=["U12-L1"])
+def s_U12L1_turn():
+    a = rng.choice([k for k in _CP]); t = 5 * rng.randint(8, 50); v = (_CP[a] + t) % 360
+    q = f"A ship faces {a}. It turns {t}° clockwise. What bearing is it facing now?"
+    return STP("st-U12L1-turn", 1, q, [(f"Bearing of {a} (°)", _CP[a], "clockwise from north")], ("New bearing (°)", v), f"(s[0]+{t})%360",
+        "Write the compass point as a bearing, add the turn, and take off 360 if you go past it.", f"{a[0].upper() + a[1:]} is {_B3(_CP[a])}. {_CP[a]} + {t} = {_CP[a] + t}" + (" − 360" if _CP[a] + t >= 360 else "") + f": {_B3(v)}.")
+def s_U12L1_last():
+    n = rng.choice([5, 6, 8, 9, 10, 12]); e = 360 // n; s0 = rng.randint(1, 60)
+    q = f"A regular polygon is walked clockwise. Its first two sides are on bearings {_B3(s0)} and {_B3(s0 + e)}. Find the bearing of its last side."
+    v = (s0 + (n - 1) * e) % 360
+    return STP("st-U12L1-last", 2, q, [("Turn at each corner (°)", e, f"{s0 + e} − {s0}"), ("Number of sides", n, f"360 ÷ {e}")], ("Bearing of the last side (°)", v), f"({s0}+(s[1]-1)*s[0])%360",
+        "The change in bearing is the exterior angle: 360 ÷ it gives the sides. The last side comes (n − 1) turns after the first.", f"Turn {e}°; 360 ÷ {e} = {n} sides. {s0} + {n - 1} × {e} = {s0 + (n - 1) * e}" + (" − 360" if s0 + (n - 1) * e >= 360 else "") + f": {_B3(v)}.")
+def s_U12L1_anti():
+    b = 5 * rng.randint(2, 40); t = 5 * rng.randint(10, 50); v = (b - t) % 360
+    if b - t >= 0: return None
+    q = f"A plane flies on a bearing of {_B3(b)}. It turns {t}° anticlockwise. What is its new bearing?"
+    return STP("st-U12L1-anti", 1, q, [("Bearing − turn", b - t, f"{b} − {t}")], ("New bearing (°)", v), "s[0]+360",
+        "Anticlockwise takes the angle off. A negative answer means you went past north: add 360.", f"{b} − {t} = {b - t}; {b - t} + 360 = {v}: {_B3(v)}.")
+def j_U12L1_hex():
+    who = rng.choice(NAMES); n = rng.choice([4, 6, 8]); s0 = 5 * rng.randint(1, 60); e = 360 // n; last = (s0 + (n - 1) * e) % 360; right = rng.random() < 0.5
+    claim = last if right else (s0 + n * e) % 360
+    pg = {4: "square", 6: "regular hexagon", 8: "regular octagon"}[n]
+    q = f"A {pg} is walked clockwise, starting on a bearing of {_B3(s0)}. {who} says the last side is on {_B3(claim)}. Is {who} right? What is the bearing of the second side?"
+    v = (s0 + e) % 360
+    if v in nums_in(q): return None
+    return J("j-U12L1-hex", 2, q, right, "Bearing (°)", v, f"Each turn is {e}°, so the second side is {_B3(v)} and the last side is {n - 1} turns on: {_B3(last)}. {who} is {'right' if right else 'wrong'}.", "Turns: 360 ÷ n each. The last side is n − 1 turns after the first.")
+def s_U12L1_half():
+    ks = list(_CP); i = rng.randrange(8); a, b = ks[i], ks[(i + 1) % 8]; va, vb = _CP[a], _CP[b] or 360; v = (va + vb) / 2
+    q = f"What bearing is exactly halfway between {a} and {b}?"
+    return STP("st-U12L1-half", 1, q, [(f"Bearing of {a} (°)", va, "clockwise from north"), (f"Bearing of {b} (°)", vb, "clockwise from north")], ("Halfway bearing (°)", v), "(s[0]+s[1])/2",
+        "Write both compass points as bearings, then find the number halfway between them.", f"{a[0].upper() + a[1:]} {_B3(va)}, {b} {vb}°: ({va} + {vb}) ÷ 2 = {v}°.")
+def s_U12L1_kth():
+    n = rng.choice([5, 6, 8, 9, 10, 12]); e = 360 // n; s0 = rng.randint(1, 40); k = rng.randint(4, min(n, 8)); v = (s0 + (k - 1) * e) % 360
+    q = f"The sides of a regular polygon walked clockwise are on bearings {_B3(s0)}, {_B3(s0 + e)}, {_B3(s0 + 2 * e)}, … Find the bearing of the {_ORD[k - 1]} side."
+    return STP("st-U12L1-kth", 2, q, [("Turn at each corner (°)", e, f"{s0 + e} − {s0}")], ("Bearing (°)", v), f"({s0}+{k - 1}*s[0])%360",
+        "The bearings go up by the same amount each time. Count the turns from the first side.", f"Each turn {e}°. {s0} + {k - 1} × {e} = {s0 + (k - 1) * e}" + (" − 360" if s0 + (k - 1) * e >= 360 else "") + f": {_B3(v)}.")
+STEPS2.update({"U12-L1": [(s_U12L1_walk, "medium"), (s_U12L1_turn, "medium"), (s_U12L1_half, "medium"), (s_U12L1_last, "hard"), (s_U12L1_anti, "hard"), (s_U12L1_kth, "hard")]})
+GENS2.update({"U12-L1": [(j_U12L1_cp, "medium"), (j_U12L1_hex, "hard")]})
+
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():
     m = rng.randint(2, 9); c = rng.randint(-5, 9); x = dec(1.1, 9.9); up = rng.random() < 0.5; xb = round(x + 0.05 if up else x - 0.05, 2); y = round(m * xb + c, 3); nm = "upper" if up else "lower"
@@ -2263,7 +2515,7 @@ def x_tri_bounds():  # non-calculator: only the base is rounded; the height is e
     return STP("xt-tri-bounds", 2, f"A triangle has a base of {base} cm, to the nearest cm, and a height of exactly {h} cm. What is the {nm} bound of its area?",
         [(f"{nm.capitalize()} bound of the base (cm)", bb, "bound of the base")], (f"{nm.capitalize()} bound of the area (cm²)", area), f"s[0]*{h}/2",
         f"Only the base was rounded: use its {nm} bound in base × height ÷ 2.", f"{f(bb)} × {h} ÷ 2 = {f(area)} cm².", wd=0, ao="P", xt=1, needs=["U5-L2", "U5-L8"])
-CROSS = [x_graph_bounds, x_graph_est, x_gradient_est, x_patio, x_lawn, x_tri_bounds, x_ratio_est, x_line_est, x_paint_area, x_U9_survey, x_U10_cars, x_U11_frame]
+CROSS = [x_graph_bounds, x_graph_est, x_gradient_est, x_patio, x_lawn, x_tri_bounds, x_ratio_est, x_line_est, x_paint_area, x_U9_survey, x_U10_cars, x_U11_frame, x_U12_drone]
 
 # ---------------- "give an example" reasoning: many right answers, each checked against the rule ----------------
 def EX(slot, lo, q, lab, ins, outs, eg, h, whole=0, dp=None):

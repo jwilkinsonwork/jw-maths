@@ -1,0 +1,2295 @@
+{
+ "id": "U12-L1",
+ "unit": "Year 8 · Bearings",
+ "title": "Introduction to bearings",
+ "objectives": [
+  {
+   "n": "1",
+   "short": "Bearing rules",
+   "head": "Measuring and writing bearings",
+   "text": "I can read and write a bearing: measured clockwise from north, with three figures, and link bearings to compass points.",
+   "pos": "Understand that bearings are a describer of direction; be able to use correct bearing notation and conventions",
+   "cycle": "Part 1"
+  },
+  {
+   "n": "2",
+   "short": "Polygon walks",
+   "head": "Bearings and regular polygons",
+   "text": "I can find the bearings of the sides of a regular polygon walked clockwise, and find the polygon from its bearings.",
+   "pos": "Experience emerging patterns of bearings and regular polygons",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: read and write bearings"
+  ],
+  [
+   "24–39",
+   "Part 2: walk round regular polygons (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Protractors (optional). Exit ticket B slips.",
+ "prereq": [
+  {
+   "title": "Compass points",
+   "remind": "N, E, S, W go clockwise; NE is halfway between N and E.",
+   "eg": "turn clockwise from N to E"
+  },
+  {
+   "title": "A full turn",
+   "remind": "360°; a half turn is 180°, a quarter turn 90°.",
+   "eg": "N to S is a half turn"
+  },
+  {
+   "title": "Exterior angles",
+   "remind": "Each exterior angle of a regular polygon is 360 ÷ n.",
+   "eg": "a regular hexagon: 60°"
+  }
+ ],
+ "explore": {
+  "title": "bearing dial",
+  "intro": "Turn the pointer. The panel shows its bearing as a three-figure bearing and the nearest compass point.",
+  "prompts": [
+   "Where is 000°? Where is 090°?",
+   "Why do bearings need three figures?",
+   "What bearing is halfway between E and S?",
+   "Why can't a bearing be 400°?"
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Bearing",
+   "meaning": "A direction, given as an angle measured clockwise from north.",
+   "eg": "east is on a bearing of 090°",
+   "match": "An angle measured clockwise from north.",
+   "tr": {
+    "ar": "زاوية الاتجاه",
+    "bn": "বিয়ারিং",
+    "zh": "方位角",
+    "fr": "Relèvement",
+    "pl": "Namiar",
+    "pt": "Rumo",
+    "ro": "Azimut",
+    "es": "Rumbo",
+    "tr": "Kerteriz",
+    "uk": "Азимут",
+    "ur": "سمتی زاویہ"
+   }
+  },
+  {
+   "word": "North",
+   "meaning": "The direction bearings are measured from. On a map it is usually straight up.",
+   "eg": "a north line is drawn at each point",
+   "match": "The direction 000°.",
+   "tr": {
+    "ar": "الشمال",
+    "bn": "উত্তর",
+    "zh": "北",
+    "fr": "Nord",
+    "pl": "Północ",
+    "pt": "Norte",
+    "ro": "Nord",
+    "es": "Norte",
+    "tr": "Kuzey",
+    "uk": "Північ",
+    "ur": "شمال"
+   }
+  },
+  {
+   "word": "Three-figure bearing",
+   "meaning": "A bearing is always written with three figures, so small angles get zeros in front.",
+   "eg": "40° clockwise from north is written 040°",
+   "match": "A bearing written with three digits.",
+   "tr": {
+    "ar": "اتجاه بثلاثة أرقام",
+    "bn": "তিন অঙ্কের বিয়ারিং",
+    "zh": "三位数方位角",
+    "fr": "Relèvement à trois chiffres",
+    "pl": "Namiar trzycyfrowy",
+    "pt": "Rumo de três dígitos",
+    "ro": "Azimut cu trei cifre",
+    "es": "Rumbo de tres cifras",
+    "tr": "Üç basamaklı kerteriz",
+    "uk": "Тризначний азимут",
+    "ur": "تین ہندسی سمتی زاویہ"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · U11 L12 Angle notation",
+   "q": "ABCDEF is a regular hexagon with centre O. Find ∠AOB.",
+   "a": "60°"
+  },
+  {
+   "tag": "LAST WEEK · U11 L9 Exterior angles",
+   "q": "Four exterior angles of a pentagon are 60°, 80°, 70° and 75°. Find the fifth exterior angle.",
+   "a": "75°"
+  },
+  {
+   "tag": "LAST MONTH · U10 L5 Using the line of best fit",
+   "q": "A line of best fit goes through (0, 2) and (10, 22). Estimate y when x = 5.",
+   "a": "12"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U13 L5 Highest common factor",
+   "q": "What is the highest common factor of 24 and 36?",
+   "a": "12"
+  }
+ ],
+ "work": {
+  "dn1": true,
+  "dn2": true
+ },
+ "cycles": [
+  {
+   "short": "Bearing rules",
+   "title": "Measuring and writing bearings",
+   "los": "Objective 1",
+   "sectionAnim": "dial",
+   "concept": {
+    "title": "Clockwise from north, three figures",
+    "points": [
+     "A bearing is a direction. It is the angle measured clockwise from north.",
+     "Always write a bearing with three figures: 65° becomes 065°, and north is 000°.",
+     "The bearing of B from A is measured at A: draw a north line at A, then turn clockwise to the line AB."
+    ],
+    "key": "Bearing of B from A: start at north at A, turn clockwise to B, write three figures.",
+    "graph": {
+     "bear": {
+      "pts": [
+       {
+        "n": "A",
+        "at": [
+         0,
+         0
+        ],
+        "north": true,
+        "lp": 245
+       },
+       {
+        "n": "B",
+        "at": [
+         1.8126,
+         0.8452
+        ],
+        "lp": 65
+       }
+      ],
+      "lines": [
+       {
+        "a": "A",
+        "b": "B"
+       }
+      ],
+      "bears": [
+       {
+        "at": "A",
+        "to": "B",
+        "t": "065°"
+       }
+      ]
+     }
+    },
+    "notes": "Compass points: N 000°, NE 045°, E 090°, SE 135°, S 180°, SW 225°, W 270°, NW 315°."
+   },
+   "pairs": [
+    {
+     "change": "reading a bearing.",
+     "method": {
+      "title": "Read a bearing",
+      "steps": [
+       [
+        "Start at the north line at A.",
+        "north"
+       ],
+       [
+        "Turn clockwise to the line AB.",
+        "65°"
+       ],
+       [
+        "Write it with three figures.",
+        "065°"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Find the bearing of B from A.",
+      "steps": [
+       "north at A",
+       "65°",
+       "065°"
+      ],
+      "graph": {
+       "bear": {
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           0,
+           0
+          ],
+          "north": true,
+          "lp": 245
+         },
+         {
+          "n": "B",
+          "at": [
+           1.8126,
+           0.8452
+          ],
+          "lp": 65
+         }
+        ],
+        "lines": [
+         {
+          "a": "A",
+          "b": "B"
+         }
+        ],
+        "bears": [
+         {
+          "at": "A",
+          "to": "B",
+          "t": "065°"
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "Find the bearing of B from A.",
+      "steps": [
+       "north at A",
+       "140°",
+       "140°"
+      ],
+      "graph": {
+       "bear": {
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           0,
+           0
+          ],
+          "north": true,
+          "lp": 320
+         },
+         {
+          "n": "B",
+          "at": [
+           1.2856,
+           -1.5321
+          ],
+          "lp": 140
+         }
+        ],
+        "lines": [
+         {
+          "a": "A",
+          "b": "B"
+         }
+        ],
+        "bears": [
+         {
+          "at": "A",
+          "to": "B",
+          "t": "140°"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "past south.",
+     "method": {
+      "title": "Bearings past 180°",
+      "steps": [
+       [
+        "Clockwise from north to south is a half turn.",
+        "180°"
+       ],
+       [
+        "Then add the angle past south.",
+        "180 + 70"
+       ],
+       [
+        "Bearing.",
+        "250°"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "B is 70° clockwise past south from A. Find the bearing of B from A.",
+      "steps": [
+       "180°",
+       "180 + 70",
+       "250°"
+      ],
+      "graph": {
+       "bear": {
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           0,
+           0
+          ],
+          "north": true,
+          "lp": 70
+         },
+         {
+          "n": "B",
+          "at": [
+           -1.8794,
+           -0.684
+          ],
+          "lp": 250
+         }
+        ],
+        "lines": [
+         {
+          "a": "A",
+          "b": "B"
+         },
+         {
+          "a": "A",
+          "b": [
+           0.0,
+           -1.4
+          ],
+          "dash": true,
+          "c": "#8A93B0"
+         }
+        ],
+        "angs": [
+         {
+          "at": "A",
+          "from": 180,
+          "to": "B",
+          "t": "70°"
+         }
+        ],
+        "texts": [
+         {
+          "at": [
+           0.0,
+           -1.65
+          ],
+          "t": "S",
+          "c": "#4A4F75"
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "B is 35° clockwise past west from A. Find the bearing of B from A.",
+      "steps": [
+       "270°",
+       "270 + 35",
+       "305°"
+      ],
+      "graph": {
+       "bear": {
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           0,
+           0
+          ],
+          "north": true,
+          "lp": 125
+         },
+         {
+          "n": "B",
+          "at": [
+           -1.6383,
+           1.1472
+          ],
+          "lp": 305
+         }
+        ],
+        "lines": [
+         {
+          "a": "A",
+          "b": "B"
+         },
+         {
+          "a": "A",
+          "b": [
+           -1.4,
+           -0.0
+          ],
+          "dash": true,
+          "c": "#8A93B0"
+         }
+        ],
+        "angs": [
+         {
+          "at": "A",
+          "from": 270,
+          "to": "B",
+          "t": "35°"
+         }
+        ],
+        "texts": [
+         {
+          "at": [
+           -1.65,
+           -0.0
+          ],
+          "t": "W",
+          "c": "#4A4F75"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "compass points.",
+     "method": {
+      "title": "Compass points as bearings",
+      "steps": [
+       [
+        "Bearings of the two main points either side.",
+        "E 090°, S 180°"
+       ],
+       [
+        "SE is halfway between them.",
+        "(90 + 180) ÷ 2"
+       ],
+       [
+        "Bearing.",
+        "135°"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "What is the bearing of south-east?",
+      "steps": [
+       "090°, 180°",
+       "halfway",
+       "135°"
+      ],
+      "graph": {
+       "bear": {
+        "compass": {
+         "at": [
+          0,
+          0
+         ],
+         "r": 1,
+         "eight": true
+        },
+        "pts": [],
+        "rays": [
+         {
+          "at": [
+           0,
+           0
+          ],
+          "b": 135,
+          "len": 1.0,
+          "c": "#E5484D"
+         }
+        ],
+        "bears": [
+         {
+          "at": [
+           0,
+           0
+          ],
+          "to": 135,
+          "t": "135°",
+          "r": 1.4
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "What is the bearing of north-west?",
+      "steps": [
+       "270°, 360°",
+       "halfway",
+       "315°"
+      ],
+      "graph": {
+       "bear": {
+        "compass": {
+         "at": [
+          0,
+          0
+         ],
+         "r": 1,
+         "eight": true
+        },
+        "pts": [],
+        "rays": [
+         {
+          "at": [
+           0,
+           0
+          ],
+          "b": 315,
+          "len": 1.0,
+          "c": "#E5484D"
+         }
+        ],
+        "bears": [
+         {
+          "at": [
+           0,
+           0
+          ],
+          "to": 315,
+          "t": "315°",
+          "r": 1.4
+         }
+        ]
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "A bearing is measured from {north}, turning {clockwise}. It is always written with {three} figures, so east is {090}°.",
+    "extra": [
+     "south",
+     "anticlockwise",
+     "two"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "Which is the correct way to write a bearing of 40°?",
+     "opts": [
+      "040°",
+      "40°",
+      "400°",
+      "0.40°"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ Three figures",
+      "Needs three figures",
+      "That's more than a full turn",
+      "Not a bearing"
+     ],
+     "notes": ""
+    },
+    {
+     "q": "What is the bearing of west?",
+     "opts": [
+      "270°",
+      "090°",
+      "180°",
+      "360°"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ Three quarter turns clockwise",
+      "That's east",
+      "That's south",
+      "That's north (000°)"
+     ],
+     "notes": ""
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Tom",
+     "task": "B is 60° anticlockwise from north at A. Find the bearing of B from A.",
+     "lines": [
+      "start at north at A",
+      "turn to the line AB: 60°",
+      "so the bearing is 060°"
+     ],
+     "wrong": 1,
+     "why": "Bearings always turn clockwise from north. Going clockwise from north to the line AB is almost a full turn: 360 − 60.",
+     "fix": [
+      "start at north at A",
+      "turn clockwise to AB: 360 − 60 = 300°",
+      "so the bearing is 300°"
+     ],
+     "graph": {
+      "bear": {
+       "pts": [
+        {
+         "n": "A",
+         "at": [
+          0,
+          0
+         ],
+         "north": true,
+         "lp": 120
+        },
+        {
+         "n": "B",
+         "at": [
+          -1.7321,
+          1.0
+         ],
+         "lp": 300
+        }
+       ],
+       "lines": [
+        {
+         "a": "A",
+         "b": "B"
+        }
+       ],
+       "angs": [
+        {
+         "at": "A",
+         "from": "B",
+         "to": "N",
+         "t": "60°"
+        }
+       ]
+      }
+     },
+     "notes": "Clockwise, always."
+    }
+   ],
+   "activity": {
+    "title": "Measuring and writing bearings",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Use the diagram. What is the bearing of east?",
+       "a": "090°"
+      },
+      {
+       "q": "Use the diagram. What is the bearing of the direction opposite north-east?",
+       "a": "225°"
+      },
+      {
+       "q": "Use the diagram. What is the bearing of west?",
+       "a": "270°"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "B is 75° clockwise from north at A. Write the bearing of B from A.",
+       "a": "075°"
+      },
+      {
+       "q": "What bearing is exactly halfway between east and south-east?",
+       "a": "112.5°"
+      },
+      {
+       "q": "A ship sails 30° clockwise past south. What is its bearing?",
+       "a": "210°"
+      }
+     ],
+     "red": [
+      {
+       "q": "A plane flies on a bearing of 300°. How many degrees anticlockwise from north is that?",
+       "a": "60°"
+      },
+      {
+       "q": "Which compass point is on a bearing of 225°?",
+       "a": "SW"
+      },
+      {
+       "q": "A boat faces a bearing of 250°. It turns 140° clockwise. What is its new bearing?",
+       "a": "030°"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "bear": {
+      "compass": {
+       "at": [
+        0,
+        0
+       ],
+       "r": 1,
+       "eight": true
+      },
+      "pts": []
+     }
+    }
+   },
+   "hinge": {
+    "q": "What is the bearing of south-west?",
+    "opts": [
+     "225°",
+     "135°",
+     "045°",
+     "315°"
+    ],
+    "ans": "A",
+    "fs": "26",
+    "why": [
+     "✓ Halfway between 180° and 270°",
+     "That's SE",
+     "That's NE",
+     "That's NW"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "short": "Polygon walks",
+   "title": "Bearings and regular polygons",
+   "los": "Objective 2",
+   "sectionAnim": "walk",
+   "concept": {
+    "title": "Each corner adds the exterior angle",
+    "points": [
+     "Walk round a regular polygon, turning clockwise at each corner.",
+     "At each corner you turn through the exterior angle, 360 ÷ n, so each side's bearing is 360 ÷ n more than the last.",
+     "If a bearing goes past 360°, take off 360°: 390° is 030°."
+    ],
+    "key": "Next bearing = last bearing + 360 ÷ n (take off 360 if you need to).",
+    "graph": {
+     "bear": {
+      "pts": [
+       {
+        "n": "A",
+        "at": [
+         0,
+         0
+        ],
+        "north": true,
+        "lab": "A",
+        "lp": 225
+       },
+       {
+        "n": "B",
+        "at": [
+         0.0,
+         1.0
+        ],
+        "north": true,
+        "lab": "B",
+        "lp": 315
+       },
+       {
+        "n": "C",
+        "at": [
+         1.0,
+         1.0
+        ],
+        "north": true,
+        "lab": "C",
+        "lp": 45
+       },
+       {
+        "n": "D",
+        "at": [
+         1.0,
+         0.0
+        ],
+        "north": true,
+        "lab": "D",
+        "lp": 135
+       }
+      ],
+      "lines": [
+       {
+        "a": "A",
+        "b": "B",
+        "arrow": true
+       },
+       {
+        "a": "B",
+        "b": "C",
+        "arrow": true
+       },
+       {
+        "a": "C",
+        "b": "D",
+        "arrow": true
+       },
+       {
+        "a": "D",
+        "b": "A",
+        "arrow": true
+       }
+      ],
+      "bears": [
+       {
+        "at": "A",
+        "to": "B",
+        "t": "000°"
+       },
+       {
+        "at": "B",
+        "to": "C",
+        "t": "090°"
+       },
+       {
+        "at": "C",
+        "to": "D",
+        "t": "180°"
+       },
+       {
+        "at": "D",
+        "to": "A",
+        "t": "270°"
+       }
+      ],
+      "nl": 0.55
+     }
+    },
+    "notes": "A square from 000°: 000°, 090°, 180°, 270°."
+   },
+   "pairs": [
+    {
+     "change": "a square walk.",
+     "method": {
+      "title": "Walk a regular polygon",
+      "steps": [
+       [
+        "Each turn is the exterior angle.",
+        "360 ÷ 4 = 90°"
+       ],
+       [
+        "Add it for each new side.",
+        "+ 90°"
+       ],
+       [
+        "List the bearings.",
+        "030°, 120°, 210°, 300°"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A square is walked clockwise. The first side is on a bearing of 030°. Find the bearings of the other sides.",
+      "steps": [
+       "90°",
+       "+ 90°",
+       "120°, 210°, 300°"
+      ],
+      "graph": {
+       "bear": {
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           0,
+           0
+          ],
+          "north": true,
+          "lab": "A",
+          "lp": 255
+         },
+         {
+          "n": "B",
+          "at": [
+           0.5,
+           0.866
+          ],
+          "north": true,
+          "lab": "B",
+          "lp": 345
+         },
+         {
+          "n": "C",
+          "at": [
+           1.366,
+           0.366
+          ],
+          "north": false,
+          "lab": "C",
+          "lp": 75
+         },
+         {
+          "n": "D",
+          "at": [
+           0.866,
+           -0.5
+          ],
+          "north": false,
+          "lab": "D",
+          "lp": 165
+         }
+        ],
+        "lines": [
+         {
+          "a": "A",
+          "b": "B",
+          "arrow": true
+         },
+         {
+          "a": "B",
+          "b": "C",
+          "arrow": true
+         },
+         {
+          "a": "C",
+          "b": "D",
+          "arrow": true
+         },
+         {
+          "a": "D",
+          "b": "A",
+          "arrow": true
+         }
+        ],
+        "bears": [
+         {
+          "at": "A",
+          "to": "B",
+          "t": "030°"
+         },
+         {
+          "at": "B",
+          "to": "C",
+          "t": "120°"
+         }
+        ],
+        "nl": 0.55
+       }
+      }
+     },
+     "wedo": {
+      "q": "An equilateral triangle is walked clockwise. The first side is on a bearing of 000°. Find the bearings of the other sides.",
+      "steps": [
+       "120°",
+       "+ 120°",
+       "120°, 240°"
+      ],
+      "graph": {
+       "bear": {
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           0,
+           0
+          ],
+          "north": true,
+          "lab": "A",
+          "lp": 210
+         },
+         {
+          "n": "B",
+          "at": [
+           0.0,
+           1.0
+          ],
+          "north": true,
+          "lab": "B",
+          "lp": 330
+         },
+         {
+          "n": "C",
+          "at": [
+           0.866,
+           0.5
+          ],
+          "north": false,
+          "lab": "C",
+          "lp": 90
+         }
+        ],
+        "lines": [
+         {
+          "a": "A",
+          "b": "B",
+          "arrow": true
+         },
+         {
+          "a": "B",
+          "b": "C",
+          "arrow": true
+         },
+         {
+          "a": "C",
+          "b": "A",
+          "arrow": true
+         }
+        ],
+        "bears": [
+         {
+          "at": "A",
+          "to": "B",
+          "t": "000°"
+         },
+         {
+          "at": "B",
+          "to": "C",
+          "t": "120°"
+         }
+        ],
+        "nl": 0.55
+       }
+      }
+     }
+    },
+    {
+     "change": "past 360°.",
+     "method": {
+      "title": "Going past 360°",
+      "steps": [
+       [
+        "Each turn.",
+        "360 ÷ 6 = 60°"
+       ],
+       [
+        "Keep adding.",
+        "090°, 150°, 210°, 270°, 330°"
+       ],
+       [
+        "330 + 60 = 390: take off 360.",
+        "030°"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A regular hexagon is walked clockwise, starting on a bearing of 090°. Find the bearing of the last side.",
+      "steps": [
+       "60°",
+       "…330°",
+       "030°"
+      ],
+      "graph": {
+       "bear": {
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           0,
+           0
+          ],
+          "north": true,
+          "lab": "A",
+          "lp": 330
+         },
+         {
+          "n": "B",
+          "at": [
+           1.0,
+           0.0
+          ],
+          "north": true,
+          "lab": "B",
+          "lp": 30
+         },
+         {
+          "n": "C",
+          "at": [
+           1.5,
+           -0.866
+          ],
+          "north": false,
+          "lab": "C",
+          "lp": 90
+         },
+         {
+          "n": "D",
+          "at": [
+           1.0,
+           -1.732
+          ],
+          "north": false,
+          "lab": "D",
+          "lp": 150
+         },
+         {
+          "n": "E",
+          "at": [
+           0.0,
+           -1.732
+          ],
+          "north": false,
+          "lab": "E",
+          "lp": 210
+         },
+         {
+          "n": "F",
+          "at": [
+           -0.5,
+           -0.866
+          ],
+          "north": false,
+          "lab": "F",
+          "lp": 270
+         }
+        ],
+        "lines": [
+         {
+          "a": "A",
+          "b": "B",
+          "arrow": true
+         },
+         {
+          "a": "B",
+          "b": "C",
+          "arrow": true
+         },
+         {
+          "a": "C",
+          "b": "D",
+          "arrow": true
+         },
+         {
+          "a": "D",
+          "b": "E",
+          "arrow": true
+         },
+         {
+          "a": "E",
+          "b": "F",
+          "arrow": true
+         },
+         {
+          "a": "F",
+          "b": "A",
+          "arrow": true
+         }
+        ],
+        "bears": [
+         {
+          "at": "A",
+          "to": "B",
+          "t": "090°"
+         },
+         {
+          "at": "B",
+          "to": "C",
+          "t": "150°"
+         }
+        ],
+        "nl": 0.55
+       }
+      }
+     },
+     "wedo": {
+      "q": "A regular pentagon is walked clockwise, starting on a bearing of 300°. Find the bearing of the second side.",
+      "steps": [
+       "72°",
+       "300 + 72 = 372",
+       "012°"
+      ],
+      "graph": {
+       "bear": {
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           0,
+           0
+          ],
+          "north": true,
+          "lab": "A",
+          "lp": 174
+         },
+         {
+          "n": "B",
+          "at": [
+           -0.866,
+           0.5
+          ],
+          "north": true,
+          "lab": "B",
+          "lp": 246
+         },
+         {
+          "n": "C",
+          "at": [
+           -0.6581,
+           1.4781
+          ],
+          "north": false,
+          "lab": "C",
+          "lp": 318
+         },
+         {
+          "n": "D",
+          "at": [
+           0.3364,
+           1.5826
+          ],
+          "north": false,
+          "lab": "D",
+          "lp": 30
+         },
+         {
+          "n": "E",
+          "at": [
+           0.7431,
+           0.6691
+          ],
+          "north": false,
+          "lab": "E",
+          "lp": 102
+         }
+        ],
+        "lines": [
+         {
+          "a": "A",
+          "b": "B",
+          "arrow": true
+         },
+         {
+          "a": "B",
+          "b": "C",
+          "arrow": true
+         },
+         {
+          "a": "C",
+          "b": "D",
+          "arrow": true
+         },
+         {
+          "a": "D",
+          "b": "E",
+          "arrow": true
+         },
+         {
+          "a": "E",
+          "b": "A",
+          "arrow": true
+         }
+        ],
+        "bears": [
+         {
+          "at": "A",
+          "to": "B",
+          "t": "300°"
+         },
+         {
+          "at": "B",
+          "to": "C",
+          "t": "012°"
+         }
+        ],
+        "nl": 0.55
+       }
+      }
+     }
+    },
+    {
+     "change": "finding the polygon.",
+     "method": {
+      "title": "Which regular polygon?",
+      "steps": [
+       [
+        "How much does the bearing go up each time?",
+        "050 − 010 = 40°"
+       ],
+       [
+        "That's the exterior angle.",
+        "40°"
+       ],
+       [
+        "Number of sides.",
+        "360 ÷ 40 = 9"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "The sides of a regular polygon walked clockwise are on bearings 010°, 050°, 090°, … How many sides does it have?",
+      "steps": [
+       "40°",
+       "40°",
+       "9 sides"
+      ],
+      "graph": {
+       "bear": {
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           0,
+           0
+          ],
+          "north": true,
+          "lab": "",
+          "lp": 260
+         },
+         {
+          "n": "B",
+          "at": [
+           0.1736,
+           0.9848
+          ],
+          "north": true,
+          "lab": "",
+          "lp": 300
+         },
+         {
+          "n": "C",
+          "at": [
+           0.9396,
+           1.6276
+          ],
+          "north": false,
+          "lab": "",
+          "lp": 340
+         },
+         {
+          "n": "D",
+          "at": [
+           1.9396,
+           1.6276
+          ],
+          "north": false,
+          "lab": "",
+          "lp": 20
+         },
+         {
+          "n": "E",
+          "at": [
+           2.7056,
+           0.9848
+          ],
+          "north": false,
+          "lab": "",
+          "lp": 60
+         },
+         {
+          "n": "F",
+          "at": [
+           2.8792,
+           -0.0
+          ],
+          "north": false,
+          "lab": "",
+          "lp": 100
+         },
+         {
+          "n": "G",
+          "at": [
+           2.3792,
+           -0.866
+          ],
+          "north": false,
+          "lab": "",
+          "lp": 140
+         },
+         {
+          "n": "H",
+          "at": [
+           1.4395,
+           -1.208
+          ],
+          "north": false,
+          "lab": "",
+          "lp": 180
+         },
+         {
+          "n": "I",
+          "at": [
+           0.4998,
+           -0.866
+          ],
+          "north": false,
+          "lab": "",
+          "lp": 220
+         }
+        ],
+        "lines": [
+         {
+          "a": "A",
+          "b": "B",
+          "arrow": true
+         },
+         {
+          "a": "B",
+          "b": "C",
+          "arrow": true
+         },
+         {
+          "a": "C",
+          "b": "D",
+          "arrow": true
+         },
+         {
+          "a": "D",
+          "b": "E",
+          "arrow": true
+         },
+         {
+          "a": "E",
+          "b": "F",
+          "arrow": true
+         },
+         {
+          "a": "F",
+          "b": "G",
+          "arrow": true
+         },
+         {
+          "a": "G",
+          "b": "H",
+          "arrow": true
+         },
+         {
+          "a": "H",
+          "b": "I",
+          "arrow": true
+         },
+         {
+          "a": "I",
+          "b": "A",
+          "arrow": true
+         }
+        ],
+        "bears": [
+         {
+          "at": "A",
+          "to": "B",
+          "t": "010°"
+         },
+         {
+          "at": "B",
+          "to": "C",
+          "t": "050°"
+         }
+        ],
+        "nl": 0.55
+       }
+      }
+     },
+     "wedo": {
+      "q": "The sides of a regular polygon walked clockwise are on bearings 020°, 050°, 080°, … How many sides does it have?",
+      "steps": [
+       "30°",
+       "30°",
+       "12 sides"
+      ],
+      "graph": {
+       "bear": {
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           0,
+           0
+          ],
+          "north": true,
+          "lab": "",
+          "lp": 275
+         },
+         {
+          "n": "B",
+          "at": [
+           0.342,
+           0.9397
+          ],
+          "north": true,
+          "lab": "",
+          "lp": 305
+         },
+         {
+          "n": "C",
+          "at": [
+           1.108,
+           1.5825
+          ],
+          "north": false,
+          "lab": "",
+          "lp": 335
+         },
+         {
+          "n": "D",
+          "at": [
+           2.0928,
+           1.7561
+          ],
+          "north": false,
+          "lab": "",
+          "lp": 5
+         },
+         {
+          "n": "E",
+          "at": [
+           3.0325,
+           1.4141
+          ],
+          "north": false,
+          "lab": "",
+          "lp": 35
+         },
+         {
+          "n": "F",
+          "at": [
+           3.6753,
+           0.6481
+          ],
+          "north": false,
+          "lab": "",
+          "lp": 65
+         },
+         {
+          "n": "G",
+          "at": [
+           3.8489,
+           -0.3367
+          ],
+          "north": false,
+          "lab": "",
+          "lp": 95
+         },
+         {
+          "n": "H",
+          "at": [
+           3.5069,
+           -1.2764
+          ],
+          "north": false,
+          "lab": "",
+          "lp": 125
+         },
+         {
+          "n": "I",
+          "at": [
+           2.7409,
+           -1.9192
+          ],
+          "north": false,
+          "lab": "",
+          "lp": 155
+         },
+         {
+          "n": "J",
+          "at": [
+           1.7561,
+           -2.0928
+          ],
+          "north": false,
+          "lab": "",
+          "lp": 185
+         },
+         {
+          "n": "K",
+          "at": [
+           0.8164,
+           -1.7508
+          ],
+          "north": false,
+          "lab": "",
+          "lp": 215
+         },
+         {
+          "n": "L",
+          "at": [
+           0.1736,
+           -0.9848
+          ],
+          "north": false,
+          "lab": "",
+          "lp": 245
+         }
+        ],
+        "lines": [
+         {
+          "a": "A",
+          "b": "B",
+          "arrow": true
+         },
+         {
+          "a": "B",
+          "b": "C",
+          "arrow": true
+         },
+         {
+          "a": "C",
+          "b": "D",
+          "arrow": true
+         },
+         {
+          "a": "D",
+          "b": "E",
+          "arrow": true
+         },
+         {
+          "a": "E",
+          "b": "F",
+          "arrow": true
+         },
+         {
+          "a": "F",
+          "b": "G",
+          "arrow": true
+         },
+         {
+          "a": "G",
+          "b": "H",
+          "arrow": true
+         },
+         {
+          "a": "H",
+          "b": "I",
+          "arrow": true
+         },
+         {
+          "a": "I",
+          "b": "J",
+          "arrow": true
+         },
+         {
+          "a": "J",
+          "b": "K",
+          "arrow": true
+         },
+         {
+          "a": "K",
+          "b": "L",
+          "arrow": true
+         },
+         {
+          "a": "L",
+          "b": "A",
+          "arrow": true
+         }
+        ],
+        "bears": [
+         {
+          "at": "A",
+          "to": "B",
+          "t": "020°"
+         },
+         {
+          "at": "B",
+          "to": "C",
+          "t": "050°"
+         }
+        ],
+        "nl": 0.55
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "Walking a regular polygon clockwise, each side's bearing is the last one plus the {exterior} angle, 360 ÷ {n}. If the bearing goes past {360}°, take off 360. The number of sides is 360 ÷ the {change} in bearing.",
+    "extra": [
+     "interior",
+     "180",
+     "sum"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "A regular octagon is walked clockwise starting on 000°. What is the bearing of the third side?",
+     "opts": [
+      "090°",
+      "045°",
+      "135°",
+      "270°"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 000, 045, 090",
+      "That's the second side",
+      "That's the fourth side",
+      "a guess"
+     ],
+     "notes": ""
+    },
+    {
+     "q": "The bearings of a regular polygon's sides go up by 72° each time. How many sides does it have?",
+     "opts": [
+      "5",
+      "72",
+      "6",
+      "3"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 360 ÷ 72",
+      "That's the exterior angle",
+      "360 ÷ 60",
+      "a guess"
+     ],
+     "notes": ""
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Mia",
+     "task": "A regular hexagon is walked clockwise, starting on 090°. Find the bearing of the last side.",
+     "lines": [
+      "each side: add 60°",
+      "090, 150, 210, 270, 330, then 330 + 60 = 390",
+      "so the last side is on 390°"
+     ],
+     "wrong": 2,
+     "why": "A bearing is between 000° and 359°. 390° is more than a full turn: take off 360°.",
+     "fix": [
+      "each side: add 60°",
+      "090, 150, 210, 270, 330, then 330 + 60 = 390",
+      "390 − 360 = 30, so 030°"
+     ],
+     "graph": {
+      "bear": {
+       "pts": [
+        {
+         "n": "A",
+         "at": [
+          0,
+          0
+         ],
+         "north": true,
+         "lab": "A",
+         "lp": 330
+        },
+        {
+         "n": "B",
+         "at": [
+          1.0,
+          0.0
+         ],
+         "north": true,
+         "lab": "B",
+         "lp": 30
+        },
+        {
+         "n": "C",
+         "at": [
+          1.5,
+          -0.866
+         ],
+         "north": false,
+         "lab": "C",
+         "lp": 90
+        },
+        {
+         "n": "D",
+         "at": [
+          1.0,
+          -1.732
+         ],
+         "north": false,
+         "lab": "D",
+         "lp": 150
+        },
+        {
+         "n": "E",
+         "at": [
+          0.0,
+          -1.732
+         ],
+         "north": false,
+         "lab": "E",
+         "lp": 210
+        },
+        {
+         "n": "F",
+         "at": [
+          -0.5,
+          -0.866
+         ],
+         "north": false,
+         "lab": "F",
+         "lp": 270
+        }
+       ],
+       "lines": [
+        {
+         "a": "A",
+         "b": "B",
+         "arrow": true
+        },
+        {
+         "a": "B",
+         "b": "C",
+         "arrow": true
+        },
+        {
+         "a": "C",
+         "b": "D",
+         "arrow": true
+        },
+        {
+         "a": "D",
+         "b": "E",
+         "arrow": true
+        },
+        {
+         "a": "E",
+         "b": "F",
+         "arrow": true
+        },
+        {
+         "a": "F",
+         "b": "A",
+         "arrow": true
+        }
+       ],
+       "bears": [
+        {
+         "at": "A",
+         "to": "B",
+         "t": "090°"
+        },
+        {
+         "at": "B",
+         "to": "C",
+         "t": "150°"
+        }
+       ],
+       "nl": 0.55
+      }
+     },
+     "notes": "A full turn brings you back to north."
+    }
+   ],
+   "activity": {
+    "title": "Bearings and regular polygons",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Use the diagram. A regular hexagon is walked clockwise from A. What is the bearing of the first side, AB?",
+       "a": "090°"
+      },
+      {
+       "q": "Use the diagram. What is the bearing of the second side, BC?",
+       "a": "150°"
+      },
+      {
+       "q": "Use the diagram. By how many degrees does the bearing go up at each corner?",
+       "a": "60°"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "A regular octagon is walked clockwise, starting on a bearing of 000°. What is the bearing of the second side?",
+       "a": "045°"
+      },
+      {
+       "q": "A regular octagon is walked clockwise, starting on a bearing of 000°. What is the bearing of the fourth side?",
+       "a": "135°"
+      },
+      {
+       "q": "A square is walked clockwise, starting on a bearing of 120°. What is the bearing of the last side?",
+       "a": "030°"
+      }
+     ],
+     "red": [
+      {
+       "q": "The sides of a regular polygon walked clockwise are on bearings 015°, 051°, 087°, … How many sides does it have?",
+       "a": "10"
+      },
+      {
+       "q": "An equilateral triangle is walked clockwise, starting on a bearing of 200°. What is the bearing of the third side?",
+       "a": "080°"
+      },
+      {
+       "q": "A regular polygon walked clockwise from 000° has a side on a bearing of 288°. What is the fewest sides it could have?",
+       "a": "5"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "bear": {
+      "pts": [
+       {
+        "n": "A",
+        "at": [
+         0,
+         0
+        ],
+        "north": true,
+        "lab": "A",
+        "lp": 330
+       },
+       {
+        "n": "B",
+        "at": [
+         1.0,
+         0.0
+        ],
+        "north": true,
+        "lab": "B",
+        "lp": 30
+       },
+       {
+        "n": "C",
+        "at": [
+         1.5,
+         -0.866
+        ],
+        "north": false,
+        "lab": "C",
+        "lp": 90
+       },
+       {
+        "n": "D",
+        "at": [
+         1.0,
+         -1.732
+        ],
+        "north": false,
+        "lab": "D",
+        "lp": 150
+       },
+       {
+        "n": "E",
+        "at": [
+         0.0,
+         -1.732
+        ],
+        "north": false,
+        "lab": "E",
+        "lp": 210
+       },
+       {
+        "n": "F",
+        "at": [
+         -0.5,
+         -0.866
+        ],
+        "north": false,
+        "lab": "F",
+        "lp": 270
+       }
+      ],
+      "lines": [
+       {
+        "a": "A",
+        "b": "B",
+        "arrow": true
+       },
+       {
+        "a": "B",
+        "b": "C",
+        "arrow": true
+       },
+       {
+        "a": "C",
+        "b": "D",
+        "arrow": true
+       },
+       {
+        "a": "D",
+        "b": "E",
+        "arrow": true
+       },
+       {
+        "a": "E",
+        "b": "F",
+        "arrow": true
+       },
+       {
+        "a": "F",
+        "b": "A",
+        "arrow": true
+       }
+      ],
+      "bears": [
+       {
+        "at": "A",
+        "to": "B",
+        "t": "090°"
+       },
+       {
+        "at": "B",
+        "to": "C",
+        "t": "150°"
+       }
+      ],
+      "nl": 0.55
+     }
+    }
+   },
+   "problem": {
+    "title": "The drone's square",
+    "context": "A drone flies round a square, turning clockwise at each corner. Its first side is on a bearing of 035°.",
+    "question": "(a) What is the bearing of its second side? (b) What is the bearing of its last side? (c) After the last side it turns once more. What bearing is it facing now?",
+    "think": [
+     "Each turn is 90°.",
+     "Three turns after the first side.",
+     "Four turns: a full turn."
+    ],
+    "graph": {
+     "bear": {
+      "pts": [
+       {
+        "n": "A",
+        "at": [
+         0,
+         0
+        ],
+        "north": true,
+        "lab": "A",
+        "lp": 260
+       },
+       {
+        "n": "B",
+        "at": [
+         0.5736,
+         0.8192
+        ],
+        "north": false,
+        "lab": "B",
+        "lp": 350
+       },
+       {
+        "n": "C",
+        "at": [
+         1.3928,
+         0.2456
+        ],
+        "north": false,
+        "lab": "C",
+        "lp": 80
+       },
+       {
+        "n": "D",
+        "at": [
+         0.8192,
+         -0.5736
+        ],
+        "north": false,
+        "lab": "D",
+        "lp": 170
+       }
+      ],
+      "lines": [
+       {
+        "a": "A",
+        "b": "B",
+        "arrow": true
+       },
+       {
+        "a": "B",
+        "b": "C",
+        "arrow": true
+       },
+       {
+        "a": "C",
+        "b": "D",
+        "arrow": true
+       },
+       {
+        "a": "D",
+        "b": "A",
+        "arrow": true
+       }
+      ],
+      "bears": [
+       {
+        "at": "A",
+        "to": "B",
+        "t": "035°"
+       }
+      ],
+      "nl": 0.55
+     }
+    },
+    "answer": [
+     "(a) 125°.",
+     "(b) 035 + 270 = 305°.",
+     "(c) 305 + 90 = 395 → 035°: back where it started."
+    ],
+    "notes": "Four turns of 90° make a full turn."
+   },
+   "hinge": {
+    "q": "A regular hexagon is walked clockwise, starting on 000°. What is the bearing of the third side?",
+    "opts": [
+     "120°",
+     "060°",
+     "180°",
+     "240°"
+    ],
+    "ans": "A",
+    "fs": "26",
+    "why": [
+     "✓ 000, 060, 120",
+     "That's the second side",
+     "That's the fourth side",
+     "Added 120 twice"
+    ],
+    "notes": ""
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO1",
+    "Shapes 1: find the bearing of B from A in each diagram.",
+    "A 040°, B 115°, C 200°, D 330°"
+   ],
+   [
+    "LO1",
+    "Write the bearings of N, E, S and W.",
+    "000°, 090°, 180°, 270°"
+   ],
+   [
+    "LO1",
+    "Write 8° as a three-figure bearing.",
+    "008°"
+   ],
+   [
+    "LO2",
+    "Shapes 2: find the bearing of each polygon's second side.",
+    "A 120°, B 090°, C 072°, D 045°"
+   ],
+   [
+    "LO1",
+    "What is the bearing of north-east?",
+    "045°"
+   ]
+  ],
+  "silver": [
+   [
+    "LO1",
+    "B is 25° clockwise past east from A. Find the bearing of B from A.",
+    "115°"
+   ],
+   [
+    "LO1",
+    "What bearing is halfway between south and south-west?",
+    "202.5°"
+   ],
+   [
+    "LO2",
+    "A regular pentagon is walked clockwise from 100°. Find the bearings of all its sides.",
+    "100°, 172°, 244°, 316°, 028°"
+   ],
+   [
+    "LO2",
+    "A regular polygon's side bearings go up by 24° each time. How many sides?",
+    "15"
+   ],
+   [
+    "LO1",
+    "A plane flies on 280°, then turns 110° clockwise. What is its new bearing?",
+    "030°"
+   ]
+  ],
+  "gold": [
+   [
+    "LO2",
+    "A regular polygon walked clockwise from 000° has a side on 300°. List all the possible numbers of sides up to 20.",
+    "6, 12, 18"
+   ],
+   [
+    "LO2",
+    "Walking a regular polygon anticlockwise from 000°, the second side is on 315°. How many sides?",
+    "8"
+   ],
+   [
+    "LO1",
+    "Why is a bearing never more than 359°?",
+    "360° is a full turn: back to 000°"
+   ],
+   [
+    "LO2",
+    "A regular polygon has a side on 010° and the next on 082°. Find the bearing of the side after that.",
+    "154°"
+   ],
+   [
+    "LO1",
+    "A ship faces NW and turns 100° clockwise. What compass point is it nearest to now?",
+    "NE (055°)"
+   ]
+  ]
+ },
+ "exitA": [
+  {
+   "q": "What is the bearing of south-east?",
+   "a": "135°"
+  },
+  {
+   "q": "A regular octagon is walked clockwise, starting on a bearing of 000°. What is the bearing of the third side?",
+   "a": "090°"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "What is the bearing of north-west?",
+   "a": "315°"
+  },
+  {
+   "q": "A regular hexagon is walked clockwise, starting on a bearing of 000°. What is the bearing of the third side?",
+   "a": "120°"
+  }
+ ],
+ "plenary": {
+  "q": "Why do we measure bearings clockwise from north and always use three figures?",
+  "follow": "Next lesson: estimating bearings on a coordinate grid.",
+  "graph": {
+   "bear": {
+    "compass": {
+     "at": [
+      0,
+      0
+     ],
+     "r": 1,
+     "eight": true
+    },
+    "pts": []
+   }
+  },
+  "notes": "Everyone measures the same way, so a bearing means one direction only."
+ }
+}
