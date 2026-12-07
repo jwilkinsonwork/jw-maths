@@ -2889,6 +2889,15 @@ function exWCard(key, num, item) {
 }
 document.addEventListener("npfb", (e) => document.querySelectorAll(`.wq[data-key="${CSS.escape(String(e.detail || ""))}"]`).forEach((c) => { c.dispatchEvent(new CustomEvent("npfb")); c.dispatchEvent(new CustomEvent("checked", { bubbles: true })); }));
 const WRITTEN_PRACTICE = !!(L && L.tiered && Object.values(L.tiered).some((a) => (a || []).some((r) => r && r[3] && r[3].ms)));
+// the practice diagram(s) a tiered question refers to ("Shapes 1: …", "Graph 1: …", "Grids A–D: …"), shown in its card and so in its notepad
+function pvFor(q) {
+  const items = (typeof PRACTICE_VIS === "object" && PRACTICE_VIS && PRACTICE_VIS.items) || [], t = String(q || "").replace(/<[^>]+>/g, " ");
+  const rx = (k) => new RegExp("(^|[^A-Za-z0-9])" + k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![A-Za-z0-9])", "i");
+  const plural = (k) => { const m = k.match(/^([A-Za-z]+)\s+(\w+)$/); return m && new RegExp("\\b" + m[1] + "s\\s[^.:?]{0,12}\\b" + m[2] + "\\b", "i").test(t); }; // "Tables 1 and 2"
+  let hit = items.filter((it) => { const k = String(it.label || "").split(":")[0].trim(); return k && (rx(k).test(t) || plural(k)); });
+  if (!hit.length && items.length === 1 && /\b(diagrams?|grids?|graphs?|charts?|tables?|cards?|shapes?)\s+([A-H](?![a-z])|\d)|\b(each|these|the) (diagrams?|grids?|shapes?)\b|\buse the (diagram|grid|graph|chart|table)\b|\bwhich (card|diagram|grid|shape)\b/i.test(t)) hit = items;
+  return hit.map((it) => `<div class="pv-q"><b>${esc(it.label)}</b><div class="svgwrap">${graph(it.spec, 420)}</div></div>`).join("");
+}
 function qCard(key, num, numCol, qText, model, parts, extra = "", retry = null) {
   const st = state[key] || (state[key] = { v: [], tries: 0 });
   QTEXT[key] = { q: qText, parts: parts || null };
@@ -3068,7 +3077,7 @@ function buildStudent() {
         state.tier = t; save();
         d.querySelectorAll(".tierpick button").forEach((b) => b.classList.toggle("primary", b.dataset.t === t));
         list.innerHTML = "";
-        L.tiered[t].forEach(([lo, q, a, x], i) => list.appendChild(x && x.ms ? wCard(`tp-${t}-${i}`, i + 1, "var(--amber)", Object.assign({ q, a }, x)) : qCard(`tp-${t}-${i}`, i + 1, "var(--amber)", q, a, null)));
+        L.tiered[t].forEach(([lo, q, a, x], i) => list.appendChild(x && x.ms ? wCard(`tp-${t}-${i}`, i + 1, "var(--amber)", Object.assign({ q, a }, x), { note: x.graph ? "" : pvFor(q) }) : qCard(`tp-${t}-${i}`, i + 1, "var(--amber)", q, a, null, pvFor(q))));
       };
       d.querySelectorAll(".tierpick button").forEach((b) => (b.onclick = () => pick(b.dataset.t)));
       if (state.tier) setTimeout(() => pick(state.tier), 0);
@@ -3586,8 +3595,9 @@ const NP = (() => {
 .np-win { width: min(980px, 100%); min-width: 0; max-width: 100%; display: flex; flex-direction: column; background: #EEE9DA; border: 2px solid var(--ink); border-radius: 12px; box-shadow: 6px 6px 0 var(--ink); overflow: hidden; }
 .np-head { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #fff; border-bottom: 2px solid var(--ink); }
 .np-head b { font: 800 17px var(--body); flex: 1; min-width: 0; }
-.np-q { padding: 8px 14px; background: #fff; border-bottom: 1px solid var(--line); font-size: 16px; line-height: 1.4; max-height: 22vh; overflow: auto; }
-.np-q .svgwrap svg { max-height: 18vh; width: auto; }
+.np-q { padding: 8px 14px; background: #fff; border-bottom: 1px solid var(--line); font-size: 16px; line-height: 1.4; max-height: 36vh; overflow: auto; }
+.np-q .svgwrap svg { max-height: 30vh; width: auto; }
+.pv-q { margin: 6px 0; } .pv-q > b { display: block; font: 800 13px var(--body); color: var(--ink2); margin-bottom: 2px; } .pv-q .svgwrap { max-width: 420px; } .np-q .pv-q .svgwrap { max-width: none; }
 .dgm-win { width: min(1200px, 100%); }
 .dgm { flex: 1; min-height: 0; overflow: auto; padding: 12px 14px; background: var(--page, #FBFAF6); }
 .drawbtn { border-color: var(--blue); }
@@ -3655,6 +3665,8 @@ const NP = (() => {
 
   function paperCSS(S, u) {
     const g = S.gap * u, top = TOP * u, col = S.style === "squared" ? "rgba(120,160,210,.45)" : "rgba(110,150,205,.75)";
+    if (S.style === "dots") { const dot = `radial-gradient(circle at ${g / 2}px ${g / 2}px, rgba(70,90,130,.75) 0 ${Math.max(1.6, 2.4 * u)}px, transparent ${Math.max(2.1, 2.9 * u)}px)`; // geoboard dots: a square grid of dots
+      return { background: `${dot}, ${PAPERS[S.paper] || PAPERS.cream}`, pos: "0 0, 0 0", size: `${g}px ${g}px, auto` }; }
     if (S.style === "iso") { const hh = g * Math.sqrt(3) / 2, dot = `radial-gradient(circle at ${g / 2}px ${hh / 2}px, rgba(70,90,130,.75) 0 ${Math.max(1.6, 2.4 * u)}px, transparent ${Math.max(2.1, 2.9 * u)}px)`; // isometric dots: rows across the page, every other row shifted half a step (lines through them run on 030°, 090° and 150°)
       return { background: `${dot}, ${dot}, ${PAPERS[S.paper] || PAPERS.cream}`, pos: `0 0, ${g / 2}px ${hh}px, 0 0`, size: `${g}px ${2 * hh}px, ${g}px ${2 * hh}px, auto` }; }
     const lines = S.style === "plain" ? "" : S.style === "squared"
@@ -3667,7 +3679,8 @@ const NP = (() => {
     const S = Object.assign({}, DEF, (opts.set || {})), h = (d && d.h) || 1000;
     if (opts.paper) {
       ctx.fillStyle = PAPERS[S.paper] || "#FFFBEA"; ctx.fillRect(0, 0, W * k, h * k);
-      if (S.style === "iso") { ctx.fillStyle = "rgba(70,90,130,.75)"; const g = S.gap, hh = g * Math.sqrt(3) / 2;
+      if (S.style === "dots") { ctx.fillStyle = "rgba(70,90,130,.75)"; const g = S.gap; for (let y = g / 2; y < h; y += g) for (let x = g / 2; x < W; x += g) { ctx.beginPath(); ctx.arc(x * k, y * k, Math.max(1.2, 2.4 * k), 0, 7); ctx.fill(); } }
+      else if (S.style === "iso") { ctx.fillStyle = "rgba(70,90,130,.75)"; const g = S.gap, hh = g * Math.sqrt(3) / 2;
         for (let r = 0, y = hh / 2; y < h; y += hh, r++) for (let x = g / 2 + (r % 2 ? g / 2 : 0); x < W; x += g) { ctx.beginPath(); ctx.arc(x * k, y * k, Math.max(1.2, 2.4 * k), 0, 7); ctx.fill(); } }
       else if (S.style !== "plain") { ctx.strokeStyle = "rgba(110,150,205,.7)"; ctx.lineWidth = Math.max(1, k);
         const g = S.style === "squared" ? S.gap / 2 : S.gap, y0 = S.style === "squared" ? 0 : TOP;
@@ -3888,7 +3901,7 @@ const NP = (() => {
     const row = (title, keyName, opts) => `<div class="row"><span>${title}</span>${opts.map(([v, t]) => `<button type="button" data-k="${keyName}" data-v="${v}" class="${String(set()[keyName]) === String(v) ? "on" : ""}">${t}</button>`).join("")}</div>`;
     b.innerHTML = `<div class="cfg-h"><b>⚙ Notepad settings</b><button type="button" data-ok>✕ Close</button></div>` + row("Pen size", "size", [[2, "Thin"], [3, "Medium"], [5, "Thick"], [8, "Extra thick"]]) +
       row("Paper colour", "paper", Object.keys(PAPERS).map((p) => [p, `<i style="display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid #999;background:${PAPERS[p]};margin-right:4px;vertical-align:-1px"></i>${p[0].toUpperCase() + p.slice(1)}`])) +
-      row("Paper", "style", [["lined", "Lined"], ["squared", "Squared"], ["iso", "Isometric"], ["plain", "Plain"]]) +
+      row("Paper", "style", [["lined", "Lined"], ["squared", "Squared"], ["dots", "Geoboard dots"], ["iso", "Isometric"], ["plain", "Plain"]]) +
       row("Line spacing", "gap", [[32, "Narrow"], [40, "Normal"], [52, "Wide"], [64, "Extra wide"]]) +
       row("Typing font", "font", [["hand", "Handwriting"], ["clear", "Clear"], ["dys", "Easy-read"]]) +
       row("Typing size", "text", [[0.85, "Small"], [1, "Normal"], [1.2, "Large"]]) +
@@ -3972,8 +3985,8 @@ document.addEventListener("click", (e) => {
   e.preventDefault(); e.stopPropagation(); gather();
   const k = b.dataset.np, q = b.closest(".q"), qt = q && q.querySelector(".qt"), clone = qt ? qt.cloneNode(true) : null;
   if (clone) clone.querySelectorAll("button, .wrongs, .qn").forEach((x) => x.remove());
-  const graph = q && q.querySelector(".svgwrap");
-  NP.open(k, QLABEL[k] || QLABEL[k.split("~")[0]] || "Question", (clone ? clone.innerHTML : "") + (graph ? graph.outerHTML : ""));
+  const pv = q ? [...q.querySelectorAll(".pv-q")] : [], graph = q && !pv.length && q.querySelector(".svgwrap");
+  NP.open(k, QLABEL[k] || QLABEL[k.split("~")[0]] || "Question", (clone ? clone.innerHTML : "") + (pv.length ? pv.map((x) => x.outerHTML).join("") : graph ? graph.outerHTML : ""));
 }, true);
 
 // ---------- shared board: the teacher interrupts one student; both write on the same board at once ----------
