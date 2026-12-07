@@ -776,18 +776,21 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .mon-note { padding: 8px 18px 12px; font-size: 13px; color: #5B6E73; }
 @media (max-width: 800px) { .mon-list { display: none; } }
 /* the live wall: every student's lesson screen */
-.cc-grid { flex: 1; overflow: auto; padding: 14px 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--cc, 300px), 1fr)); gap: 12px; align-content: start; }
+.cc-grid { flex: 1; min-height: 0; overflow: auto; padding: 14px 16px; display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); grid-auto-rows: max-content; gap: 14px; align-content: start; }
 .cc-grid[hidden] { display: none; }
-.cc-tile { display: flex; flex-direction: column; padding: 0; border: 2px solid #C9D3D6; border-radius: 10px; overflow: hidden; background: #fff; cursor: pointer; text-align: left; font: 14px var(--body); color: inherit; }
+.cc-tile { display: flex; flex-direction: column; min-height: max-content; padding: 0; border: 2px solid #C9D3D6; border-radius: 10px; overflow: hidden; background: #fff; cursor: pointer; text-align: left; font: 14px var(--body); color: inherit; }
 .cc-tile:hover { border-color: var(--pet, #0F3D45); box-shadow: 0 3px 12px rgba(15,61,69,.18); }
 .cc-tile.st-on { border-color: #1F8A5B; } .cc-tile.st-idle { border-color: #C98A00; } .cc-tile.st-away { border-color: #C0392B; box-shadow: 0 0 0 2px #C0392B; } .cc-tile.st-off { opacity: .55; }
 .cc-h { display: flex; align-items: center; gap: 7px; padding: 6px 10px; background: #F3F6F7; border-bottom: 1px solid #E1E8EA; }
 .cc-h b { font-size: 14px; } .cc-h .cc-st { margin-left: auto; font-size: 12px; font-weight: 700; color: #5B6E73; white-space: nowrap; }
 .cc-h .dot { width: 9px; height: 9px; border-radius: 50%; background: #9AA9AD; flex: none; }
 .st-on .cc-h .dot { background: #1F8A5B; } .st-idle .cc-h .dot { background: #C98A00; } .st-away .cc-h .dot { background: #C0392B; } .st-away .cc-h .cc-st { color: #C0392B; } .st-idle .cc-h .cc-st { color: #9A6A00; } .st-on .cc-h .cc-st { color: #1F8A5B; }
-.cc-host { display: block; position: relative; width: 100%; height: 170px; overflow: hidden; background: #F3F6F7; }
-.cc-big { position: absolute; inset: 0; width: auto; height: auto; background: transparent; }
-.mon-size { display: flex; gap: 4px; } .mon-size button { min-width: 34px; font-size: 18px !important; line-height: 1; padding: 4px 8px !important; }
+.cc-host { display: block; flex: none; position: relative; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; background: #F3F6F7; } /* a screen's real shape once it arrives */
+.cc-big { position: absolute; inset: 0; width: auto; height: auto; aspect-ratio: auto; background: transparent; }
+.cc-tile.st-off .cc-host:not([style*="height"]) { aspect-ratio: auto; height: 64px; } /* not connected and no screen to show: a short tile */
+.mon-size { display: flex; gap: 4px; align-items: center; color: #fff; font-weight: 600; } .mon-size button { min-width: 36px; font-size: 16px !important; line-height: 1; padding: 6px 10px !important; } .mon-size button.on { background: #fff !important; color: var(--pet, #0F3D45) !important; font-weight: 800; }
+.cc-prog { padding: 6px 18px 0; } .cc-prog:empty { display: none; } .cc-prog .pbar { max-width: 640px; }
+.mon-wait { position: fixed; inset: 0; z-index: 9800; background: rgba(15,61,69,.55); display: flex; align-items: center; justify-content: center; } .mon-wait > div { background: #fff; border-radius: 14px; padding: 18px 22px; width: min(520px, 92vw); box-shadow: 0 20px 50px rgba(11,31,36,.25); }
 /* the slide whiteboard */
 .sbw-btn { position: absolute; top: 96px; right: 48px; z-index: 6; font: 600 17px var(--body); background: var(--gold, #F2B33D); color: #0B1F24; border: 1px solid #D99A1E; border-radius: 10px; padding: 8px 14px; cursor: pointer; }
 .sbw-btn:hover { background: #FFC95C; }
@@ -2754,6 +2757,7 @@ function withConfidence(card, key) {
   const paint = () => { row.querySelectorAll("[data-conf]").forEach((b) => { const on = +b.dataset.conf === st.conf; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); row.classList.toggle("set", !!st.conf); if (chk && !st.ok) chk.disabled = !st.conf; };
   row.addEventListener("click", (e) => { const b = e.target.closest("[data-conf]"); if (!b) return; st.conf = +b.dataset.conf; save(); paint(); });
   const actions = card.querySelector(".qactions"); actions.parentNode.insertBefore(row, actions); paint();
+  if (card.classList.contains("once-done")) row.querySelectorAll("button").forEach((b) => (b.disabled = true)); // an exit ticket answer that's locked in
   return card;
 }
 const QTEXT = {}; // question key → { q, parts }: what each question asked, for the teacher's view of answers
@@ -2868,7 +2872,12 @@ function qCard(key, num, numCol, qText, model, parts, extra = "", retry = null) 
     return all;
   }
   const chk = el.querySelector("[data-check]");
-  if (chk) chk.onclick = () => { if (!workDone()) return askWork(); if (retry && parts$.length && [...parts$].some((pe, i) => st.v[i] === undefined || st.v[i] === "")) { el.querySelector(".fb").textContent = "Answer every part first."; el.querySelector(".fb").style.color = "var(--coral)"; return; } st.tries++; const okNow = parts.every((p, i) => checkPart(p, st.v[i])); (st.log || (st.log = [])).push({ t: Date.now(), v: parts.map((p, i) => ansText(p, st.v[i])), ok: okNow }); if (retry && !okNow) st.wrongN = (st.wrongN || 0) + 1; mark(false); if (retry && !okNow && (st.wrongN || 0) >= 2 && !st.hintAt) st.hintAt = Date.now(); if (retry && !okNow && (st.wrongN || 0) >= 3 && !st.ansAt) st.ansAt = Date.now(); save(); el.dispatchEvent(new CustomEvent("checked", { bubbles: true })); };
+  // exit tickets: one go only. Once checked, the answer is locked (a wrong answer on A opens the matching Exit ticket B question)
+  const once = /^ex[AB]\d/.test(key) && !!parts;
+  const lockOnce = () => { if (!once || !st.tries) return; el.classList.add("once-done"); el.querySelectorAll(".part input, .part button, .conf button").forEach((x) => (x.disabled = true)); if (chk) chk.hidden = true; el.querySelector("[data-show]").hidden = true;
+    const f = el.querySelector(".fb"); f.textContent = st.ok ? "Correct! Your answer is locked in." : /^exA/.test(key) ? "Not this time. Your answer is locked in: do the matching Exit ticket B question below." : "Not this time. Your answer is locked in: your teacher will go through it with you."; f.style.color = st.ok ? "var(--teal)" : "var(--coral)"; };
+  if (once && chk) { chk.textContent = "Submit (one go)"; chk.title = "You get one go at each exit ticket question: check your answer before you submit it"; }
+  if (chk) chk.onclick = () => { if (!workDone()) return askWork(); if (once && st.tries) return lockOnce(); if ((retry || once) && parts$.length && [...parts$].some((pe, i) => st.v[i] === undefined || st.v[i] === "")) { el.querySelector(".fb").textContent = "Answer every part first."; el.querySelector(".fb").style.color = "var(--coral)"; return; } st.tries++; const okNow = parts.every((p, i) => checkPart(p, st.v[i])); (st.log || (st.log = [])).push({ t: Date.now(), v: parts.map((p, i) => ansText(p, st.v[i])), ok: okNow }); if (retry && !okNow) st.wrongN = (st.wrongN || 0) + 1; mark(false); if (retry && !okNow && (st.wrongN || 0) >= 2 && !st.hintAt) st.hintAt = Date.now(); if (retry && !okNow && (st.wrongN || 0) >= 3 && !st.ansAt) st.ansAt = Date.now(); save(); lockOnce(); el.dispatchEvent(new CustomEvent("checked", { bubbles: true })); };
   el.querySelector("[data-show]").onclick = () => { if (!workDone()) return askWork(); showModel(); st.shown = true; st.shownAt = st.shownAt || Date.now(); save(); };
   el.querySelectorAll("[data-self]").forEach((b) => (b.onclick = () => { if (!workDone()) return askWork(); st.ok = b.dataset.self === "1"; st.selfAt = Date.now(); save(); b.parentElement.querySelectorAll("button").forEach((x) => x.classList.toggle("sel", x === b)); }));
   if (retry) { const nb = el.querySelector("[data-new]"); nb.onclick = retry.onNew; }
@@ -2903,7 +2912,8 @@ function qCard(key, num, numCol, qText, model, parts, extra = "", retry = null) 
     };
   }
   if (st.tries) mark(true);
-  if (st.shown) showModel();
+  if (st.shown && !once) showModel();
+  lockOnce();
   return el;
 }
 
@@ -2973,7 +2983,7 @@ function buildStudent() {
     },
     exit() {
       const d = document.createElement("div");
-      d.innerHTML = `<h2>Exit ticket A</h2><p class="intro">Do these on your own. Check each one, then see which Exit ticket B questions to do.</p>${L.exitAGraph ? `<div class="svgwrap" style="max-width:320px">${graph(L.exitAGraph, 320)}</div>` : ""}`;
+      d.innerHTML = `<h2>Exit ticket A</h2><p class="intro">Do these on your own. <b>You get one go at each question:</b> make sure you're happy with your answer before you press Submit. Any you get wrong, you then do on Exit ticket B.</p>${L.exitAGraph ? `<div class="svgwrap" style="max-width:320px">${graph(L.exitAGraph, 320)}</div>` : ""}`;
       L.exitA.forEach((q, i) => d.appendChild(withConfidence(qCard(`exA${i}`, i + 1, "var(--ink2)", q.q, q.a, CHECKS.exitA[i]), `exA${i}`)));
       const sum = document.createElement("div"); sum.className = "summary"; d.appendChild(sum);
       const hw = document.createElement("div"); d.appendChild(hw);
@@ -3176,6 +3186,7 @@ function handinSection() {
     <div class="noprint"><label for="hiName">Your name</label><input type="text" id="hiName" autocomplete="name"><label for="hiClass">Your class</label><input type="text" id="hiClass" placeholder="e.g. 8X2"></div>
     <div id="handinSheet"><div class="printhead"><h2>${esc(L.id)} ${tex(L.title)}</h2><p data-who></p></div><div class="summary" data-score></div><table class="htable"><thead><tr><th>Section</th><th>Question</th><th>Result</th></tr></thead><tbody></tbody></table><div data-pads></div></div>
     <div class="hbtns noprint"><a class="primary" data-send target="_blank" rel="noopener" role="button">Send to my teacher</a><button data-pdf>Save as PDF</button><button data-copy>Copy my results</button>${LIVE.url ? `<button data-mybook>📚 My work</button>` : ""}<span class="fb small" data-msg></span></div>
+    <div class="noprint" data-prog></div>
     <p class="small muted noprint" data-sendnote></p>
     <details class="noprint" style="margin-top:22px"><summary class="small">Finished and handed in? Clear this device for the next person</summary><p class="small">This removes every answer saved on this device for this lesson.</p><button data-clear>Clear my answers</button></details>`;
   const nm = d.querySelector("#hiName"), cl = d.querySelector("#hiClass");
@@ -3231,15 +3242,16 @@ function handinSection() {
     if (!nm.value.trim()) { msg("Type your name first."); nm.focus(); return; } render();
     if (LIVE.url) {
       if (!cl.value.trim()) { msg("Type your class first."); cl.focus(); return; }
-      const b = d.querySelector("[data-pdf]"); b.disabled = true; msg("Handing in…");
+      const b = d.querySelector("[data-pdf]"); b.disabled = true; msg("");
+      const pb = progressBar(d.querySelector("[data-prog]"), "Getting ready…").stage("Checking who you are…", 10, 2500);
       try {
-        if (hasLists() && !state.verified) { b.disabled = false; msg("Join the lesson at the top of the page first: choose your class and name and type your book code."); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
-        if (hasLists() && !(await codeStillGood())) { b.disabled = false; askNewCode(d, () => d.querySelector("[data-pdf]").click()); return; }
-        const j = await liveHandin(nm.value.trim(), cl.value.trim(), d.querySelector("[data-score] b").textContent);
-        state.sent = Date.now(); save(); b.disabled = false;
+        if (hasLists() && !state.verified) { b.disabled = false; pb.remove(); msg("Join the lesson at the top of the page first: choose your class and name and type your book code."); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+        if (hasLists() && !(await codeStillGood())) { b.disabled = false; pb.remove(); askNewCode(d, () => d.querySelector("[data-pdf]").click()); return; }
+        const j = await liveHandin(nm.value.trim(), cl.value.trim(), d.querySelector("[data-score] b").textContent, pb);
+        state.sent = Date.now(); save(); b.disabled = false; pb.done("Handed in ✓");
         d.querySelector("[data-msg]").innerHTML = `✓ Handed in. Your teacher has it. <a href="${esc(j.url)}" target="_blank" rel="noopener">Open your PDF</a> to save or print your own copy.`;
         return;
-      } catch (e) { b.disabled = false; msg("Couldn't reach your teacher's Drive. Trying Save as PDF instead…"); }
+      } catch (e) { b.disabled = false; pb.fail("Couldn't reach your teacher's Drive."); msg("Couldn't reach your teacher's Drive. Trying Save as PDF instead…"); }
     }
     if (!inEmbed()) { try { window.print(); } catch (e) { msg("Printing is blocked here: take a screenshot of your results instead."); } return; }
     const sheet = document.getElementById("handinSheet");
@@ -3733,6 +3745,31 @@ function uiAsk(msg, yes = "Yes", no = "Cancel") {
   });
 }
 const uiNote = (msg) => uiAsk(msg, "OK", "");
+// A progress bar for anything that takes a while (handing in, connecting), so it never looks frozen. stage(text, upTo, ms) moves the bar
+// towards upTo over about ms and then keeps creeping a little, so it is always moving; set(v) jumps; done() and fail() finish it.
+function progressBar(host, label) {
+  if (!document.getElementById("pbarCSS")) { const st = document.createElement("style"); st.id = "pbarCSS"; st.textContent = `.pbar { margin: 10px 0; max-width: 560px; font: 700 15px var(--body); color: var(--ink, #23264A); }
+.pbar-t { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 5px; } .pbar-t b { font-variant-numeric: tabular-nums; }
+.pbar-tr { height: 14px; border-radius: 8px; border: 2px solid var(--ink, #23264A); background: #EEF1F6; overflow: hidden; }
+.pbar-tr i { display: block; height: 100%; width: 0; border-radius: 6px; background-color: #3E7BFA; background-image: linear-gradient(45deg, rgba(255,255,255,.28) 25%, transparent 25%, transparent 50%, rgba(255,255,255,.28) 50%, rgba(255,255,255,.28) 75%, transparent 75%); background-size: 22px 22px; animation: pbarmove 1s linear infinite; }
+.pbar.ok .pbar-tr i { background-color: #1F9D55; animation: none; background-image: none; } .pbar.bad .pbar-tr i { background-color: #D93A3A; animation: none; background-image: none; } .pbar.bad { color: #B0362A; }
+@keyframes pbarmove { from { background-position: 0 0; } to { background-position: 22px 0; } } @media (prefers-reduced-motion: reduce) { .pbar-tr i { animation: none; } }`; document.head.appendChild(st); }
+  host.innerHTML = `<div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="pbar-t"><span data-l>${esc(label || "Working…")}</span><b data-p>0%</b></div><div class="pbar-tr"><i></i></div></div>`;
+  const el = host.firstElementChild, fill = el.querySelector("i"), lab = el.querySelector("[data-l]"), pc = el.querySelector("[data-p]");
+  let v = 0, from = 0, to = 0, t0 = 0, ms = 1, timer = null, over = false;
+  const draw = () => { fill.style.width = v.toFixed(1) + "%"; pc.textContent = Math.floor(v) + "%"; el.setAttribute("aria-valuenow", Math.floor(v)); };
+  const tick = () => { if (over || !el.isConnected) return; const k = (Date.now() - t0) / ms; v = Math.max(v, from + (to - from) * (1 - Math.exp(-2.5 * k)) * 0.97); draw(); timer = setTimeout(tick, 120); };
+  const P = {
+    stage(text, upTo, dur) { if (over) return P; if (text) lab.textContent = text; from = v; to = Math.max(v, Math.min(99, upTo)); t0 = Date.now(); ms = dur || 3000; clearTimeout(timer); tick(); return P; },
+    set(val, text) { if (over) return P; if (text) lab.textContent = text; v = Math.max(v, Math.min(99, val)); from = to = v; draw(); return P; },
+    label(text) { lab.textContent = text; return P; },
+    done(text) { over = true; clearTimeout(timer); v = 100; draw(); el.classList.add("ok"); if (text) lab.textContent = text; return P; },
+    fail(text) { over = true; clearTimeout(timer); el.classList.add("bad"); if (text) lab.textContent = text; return P; },
+    remove() { over = true; clearTimeout(timer); host.innerHTML = ""; },
+    el,
+  };
+  draw(); return P;
+}
 const BOARD = (() => {
   const BW = 1600, BH = 1000, G = 40;
   const PAPERS = [["plain", "Plain"], ["lined", "Lined"], ["squared", "Squared"], ["dots", "Square dots"], ["iso", "Isometric dots"]];
@@ -4285,7 +4322,7 @@ const LIVE_IDLE = 90; // seconds without touching the lesson before a student sh
 .lv-al button.nm { padding: 1px 8px; margin: 1px 0; border-color: #C77; background: #fff; text-decoration: underline dotted; }
 .lv-eye { font: 800 12px var(--body); color: var(--blue); background: #EEF3FF; border-radius: 10px; padding: 1px 6px; }
 .lv-card.on { box-shadow: 0 0 0 3px var(--blue); }
-.lv-dh { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.lv-dh { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: -12px -18px 6px; padding: 10px 18px 8px; position: sticky; top: -12px; z-index: 3; background: var(--panel, #fff); border-bottom: 1px solid var(--line); box-shadow: 0 4px 8px -6px rgba(20,24,40,.35); } /* stays in view while their questions scroll */
 .lv-dh b { font: 800 18px var(--body); } .lv-dh .muted { flex: 1; }
 .lv-dh button { font: 800 14px var(--body); padding: 4px 10px; border: 2px solid var(--ink); border-radius: 6px; background: #fff; cursor: pointer; }
 .lv-qs tr.lv-qr { cursor: pointer; } .lv-qs tr.lv-qr:hover td { background: #F6F8FC; } .lv-qs tr.lv-qr.open td { background: #EEF3FF; }
@@ -4835,13 +4872,19 @@ function chapterStats() {
   const help = Object.keys(state).reduce((n, k) => n + (((state[k] || {}).helpLog || []).filter((h) => h.what === "teacher").length), 0);
   return { v: 2, los, exit, dn, fb, tiers, mc, exitB, time, ext, help, pads: Object.keys(state.np || {}).filter((k) => NP.has(k)).length };
 }
-async function liveHandin(name, cls, score) { // tries up to three times: a whole class handing in at once can keep the script busy for a moment
+async function liveHandin(name, cls, score, pb) { // tries up to three times: a whole class handing in at once can keep the script busy for a moment
   let last = null;
-  for (let i = 0; i < 3; i++) { try { return await liveHandinOnce(name, cls, score); } catch (e) { last = e; if (/^(code|key)$/.test(e.message)) break; await new Promise((ok) => setTimeout(ok, 2500 * (i + 1) + Math.random() * 2500)); } }
+  for (let i = 0; i < 3; i++) { try { return await liveHandinOnce(name, cls, score, pb, i); } catch (e) { last = e; if (/^(code|key)$/.test(e.message)) break; if (pb && i < 2) pb.label(`Your teacher's Drive is busy: trying again (${i + 2} of 3)…`); await new Promise((ok) => setTimeout(ok, 2500 * (i + 1) + Math.random() * 2500)); } }
   REPORT.send("Hand-in failed: " + ((last && last.message) || "unknown"), `${cls} ${name}`); throw last;
 }
-async function liveHandinOnce(name, cls, score) {
-  const res = await fetch(LIVE.url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ t: "handin", lesson: L.id, name, cls, score, html: handinHTML(name, cls, score), code: state.code || "", chapter: bookChapter(score) }) });
+async function liveHandinOnce(name, cls, score, pb, attempt) {
+  const nap = () => new Promise((ok) => requestAnimationFrame(() => setTimeout(ok, 30))); // let the bar draw before the heavy part
+  if (pb) { pb.stage("Putting your work together…", 30, 2500); await nap(); }
+  const html = handinHTML(name, cls, score), chapter = bookChapter(score);
+  if (pb) pb.stage("Sending it to your teacher…", 45, 2500);
+  const sw = pb ? setTimeout(() => pb.stage(attempt ? `Making your PDF (try ${attempt + 1} of 3)…` : "Making your PDF in your teacher's Drive…", 97, 20000), 2500) : null; // the script makes the PDF before it answers
+  let res; try { res = await fetch(LIVE.url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ t: "handin", lesson: L.id, name, cls, score, html, code: state.code || "", chapter }) }); } finally { clearTimeout(sw); }
+  if (pb) pb.set(98, "Nearly done…");
   const j = await res.json(); if (!j || !j.ok) throw new Error((j && j.error) || "failed"); return j;
 }
 
@@ -5098,7 +5141,12 @@ function mirrorDoc(st, v) {
   const t = mirrorTemplate(), seed = JSON.stringify({ store: { [SAVE]: JSON.stringify(st) }, v }).replace(/</g, "\\u003c");
   return t[0] + "<scr" + "ipt>window.__MIRROR=" + seed + ";(function(){var m=window.__MIRROR.store,P=Storage.prototype;P.getItem=function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null};P.setItem=function(k,v){m[k]=String(v)};P.removeItem=function(k){delete m[k]};P.clear=function(){};})();</scr" + "ipt>" + t[1];
 }
-function openMonitor(cls0) { if (document.querySelector(".mon-ov")) return; RT.teacher().then((ok) => (ok ? openWall(cls0) : openMonitorOld(cls0))); }
+function openMonitor(cls0) {
+  if (document.querySelector(".mon-ov") || document.querySelector(".mon-wait")) return;
+  const w = document.createElement("div"); w.className = "mon-wait"; w.innerHTML = "<div></div>"; document.body.appendChild(w);
+  const pb = progressBar(w.firstElementChild, "Live screens").stage("Connecting to the live class…", 30, 2500);
+  RT.teacher().then((ok) => { pb.set(30); w.remove(); ok ? openWall(cls0) : openMonitorOld(cls0); }, () => { w.remove(); openMonitorOld(cls0); });
+}
 function openMonitorOld(cls0) {
   if (document.querySelector(".mon-ov")) return;
   if (!studentBuilt) { studentBuilt = true; buildStudent(); }
@@ -5237,9 +5285,9 @@ function openWall(cls0) {
   if (document.querySelector(".mon-ov")) return;
   if (!studentBuilt) { studentBuilt = true; buildStudent(); }
   const ov = document.createElement("div"); ov.className = "mon-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Live screens");
-  ov.innerHTML = `<div class="mon-h"><b class="t">🖥 Live screens · ${esc(L.id)}</b><span class="mon-who" data-who></span><label class="small" data-clsw>Class <select data-cls><option value="">All</option></select></label><span class="mon-size" data-sizew><button type="button" data-sz="-1" title="Smaller screens">−</button><button type="button" data-sz="1" title="Bigger screens">+</button></span><span class="mon-sp"></span>
+  ov.innerHTML = `<div class="mon-h"><b class="t">🖥 Live screens · ${esc(L.id)}</b><span class="mon-who" data-who></span><label class="small" data-clsw>Class <select data-cls><option value="">All</option></select></label><span class="mon-size" data-sizew>Screens in a row <button type="button" data-cols="1" title="One big screen in each row">1</button><button type="button" data-cols="2" title="Two screens in each row">2</button><button type="button" data-cols="3" title="Three screens in each row">3</button></span><span class="mon-sp"></span>
     <button type="button" data-back hidden>← All students</button><button type="button" data-prev hidden title="Previous student (← key)">◀</button><button type="button" data-next hidden title="Next student (→ key)">▶</button><button type="button" class="mon-x" data-x>✕ Close live screens</button></div>
-    <div class="cc-grid"><div class="mon-empty">Connecting…</div></div>
+    <div class="cc-prog" data-prog></div><div class="cc-grid"></div>
     <div class="mon-focus" hidden><div class="mon-stage" data-stage><div class="cc-host cc-big"></div><div class="mon-away" data-away hidden></div></div><div class="mon-list" data-list></div></div>
     <div class="mon-note">Each screen is the student's lesson as they see it, drawn live from what they do: typing, checking answers, scrolling and writing in their notepad. Click a screen to see it large. You see this lesson only, not other websites; a red edge means they've switched to another tab or window. Students are told on their screen that you can see it. <b>Esc</b> goes back; <b>✕ Close live screens</b> closes this.</div>`;
   document.body.appendChild(ov);
@@ -5247,7 +5295,12 @@ function openWall(cls0) {
   const topHTML = (() => { const t = document.querySelector(".topbar"); if (!t) return ""; const c = t.cloneNode(true); c.querySelectorAll("#nav, #pickBtn, #goto").forEach((x) => x.remove()); const mt = c.querySelector("#mTeacher"), ms = c.querySelector("#mStudent"); if (mt) mt.setAttribute("aria-pressed", "false"); if (ms) ms.setAttribute("aria-pressed", "true"); return c.outerHTML; })();
   const tabsHTML = (sec) => { const t = document.querySelector("#student .tabs"); if (!t) return ""; const c = t.cloneNode(true); c.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.sec === sec ? "true" : "false")); return c.outerHTML; };
   const HEAVY = new Set(["explore", "game", "board", "draw", "ext", "wb"]); // parts with moving pictures: drawn again only when the student moves to them
-  let alive = true, focus = "", size = 300, monT = null, offP = null, loopT = null; const W = {}, dirty = new Map();
+  let alive = true, focus = "", monT = null, offP = null, loopT = null, firstList = true; const W = {}, dirty = new Map();
+  // connecting: a bar until everyone's screen has arrived (or a student is shown as not connected)
+  let pb = progressBar($("[data-prog]"), "Connecting…").stage("Finding who's in the lesson…", 35, 3000), pbDone = false, pbT = setTimeout(() => endBar(), 25000);
+  function endBar(text) { if (pbDone) return; pbDone = true; clearTimeout(pbT); pb.done(text || "Connected"); setTimeout(() => { if (alive) pb.remove(); }, 1200); }
+  function barProgress() { if (pbDone || firstList) return; const list = ids(); if (!list.length) return endBar("Connected: no students have joined yet");
+    const got = list.filter((u) => (W[u] && W[u].got) || rtStatus(RTT.p[u])[0] === "off").length; pb.set(35 + (65 * got) / list.length, `Loading students' screens: ${got} of ${list.length}`); if (got >= list.length) endBar(`Connected: ${list.length} screen${list.length === 1 ? "" : "s"}`); }
   const wantCls = () => sel.value || "";
   const ids = () => Object.keys(RTT.p).filter((u) => { const p = RTT.p[u]; return p.name && (!wantCls() || String(p.cls || "").toUpperCase() === wantCls()) && RT.now() - (p.at || 0) < 3 * 3600e3; }).sort((a, b) => String(RTT.p[a].name).localeCompare(String(RTT.p[b].name)));
   function tellStudents() { if (!alive) return; RT.update(RT.root() + "/mon", { on: 1, at: RT.TS }); clearTimeout(monT); monT = setTimeout(tellStudents, 20000); }
@@ -5259,7 +5312,7 @@ function openWall(cls0) {
   }
   function attach(uid) {
     if (W[uid]) return W[uid]; const w = W[uid] = { uid, v: null, st: {}, pads: {}, cur: null, hosts: new Set(), offs: [] }, b = RT.root() + "/s/" + uid;
-    w.offs.push(RT.on(b + "/v", (raw) => { try { w.v = raw ? JSON.parse(raw) : null; } catch (e) { w.v = null; } mark(uid, "view"); }));
+    w.offs.push(RT.on(b + "/v", (raw) => { try { w.v = raw ? JSON.parse(raw) : null; } catch (e) { w.v = null; } w.got = 1; mark(uid, "view"); barProgress(); }));
     w.offs.push(RT.on(b + "/cur", (raw) => { try { w.cur = raw ? JSON.parse(raw) : null; } catch (e) { w.cur = null; } mark(uid, "cur"); }));
     w.offs.push(RT.on(b + "/wb", (val) => { const s = !val ? [] : Array.isArray(val) ? val : Object.keys(val).sort((a, c) => a - c).map((i) => val[i]); w.wb = s.filter(Boolean).map((x) => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean); mark(uid, "wb"); }));
     w.offs.push(RT.on(b + "/wbc", (raw) => { try { w.wbc = raw ? JSON.parse(raw) : null; } catch (e) { w.wbc = null; } mark(uid, "wb"); }));
@@ -5274,7 +5327,7 @@ function openWall(cls0) {
   }
   function paint(host, w, d) {
     const r = shadow(host), v = w.v, scr = r.querySelector(".scr"), wait = r.querySelector(".scr-wait");
-    if (!v || !v.w) { scr.style.display = "none"; wait.style.display = ""; wait.textContent = rtStatus(RTT.p[w.uid])[0] === "off" ? "Not connected to the lesson." : "Waiting for their screen…"; return; }
+    if (!v || !v.w) { scr.style.display = "none"; wait.style.display = ""; if (!host.classList.contains("cc-big")) host.style.height = ""; wait.textContent = rtStatus(RTT.p[w.uid])[0] === "off" ? "Not connected to the lesson." : "Waiting for their screen…"; return; }
     scr.style.display = ""; wait.style.display = "none";
     const fit = host.classList.contains("cc-big"), HW = host.clientWidth || 1, HH = host.clientHeight || 1, sc = fit ? Math.min(HW / v.w, HH / v.h) : HW / v.w;
     if (!fit) host.style.height = Math.round(v.h * sc) + "px";
@@ -5318,7 +5371,7 @@ function openWall(cls0) {
     const cs = [...new Set(Object.values(RTT.p).map((p) => String(p.cls || "").toUpperCase()).filter(Boolean))].sort(), cur = sel.value || cls0 || "";
     if (sel.options.length - 1 !== cs.length) { sel.innerHTML = `<option value="">All</option>` + cs.map((c) => `<option${c === cur ? " selected" : ""}>${esc(c)}</option>`).join(""); cls0 = ""; }
     Object.keys(W).forEach((u) => { if (!list.includes(u)) { detach(u); const t = grid.querySelector(`[data-id="${CSS.escape(u)}"]`); if (t) t.remove(); } });
-    if (!list.length) { if (!grid.querySelector(".mon-empty")) grid.innerHTML = `<div class="mon-empty">No students have joined this lesson yet. Their screens appear here as they join.</div>`; }
+    if (!list.length && !firstList) { if (!grid.querySelector(".mon-empty")) grid.innerHTML = `<div class="mon-empty">No students have joined this lesson yet. Their screens appear here as they join.</div>`; }
     else { const e = grid.querySelector(".mon-empty"); if (e) e.remove(); }
     list.forEach((u, i) => {
       let t = grid.querySelector(`[data-id="${CSS.escape(u)}"]`);
@@ -5326,6 +5379,7 @@ function openWall(cls0) {
       const h = tileHead(u); t.className = "cc-tile st-" + h.k; t.querySelector(".cc-h").innerHTML = h.html;
       if (grid.children[i] !== t) grid.insertBefore(t, grid.children[i] || null);
     });
+    barProgress();
     if (focus) { $("[data-list]").innerHTML = list.map((u) => `<button type="button" class="mon-li st-${rtStatus(RTT.p[u])[0]}${u === focus ? " on" : ""}" data-id="${esc(u)}"><i></i>${esc(RTT.p[u].name)}</button>`).join(""); $("[data-list]").querySelectorAll("[data-id]").forEach((b) => (b.onclick = () => show(b.dataset.id)));
       const p = RTT.p[focus], st = rtStatus(p), a = $("[data-away]"); $("[data-who]").innerHTML = p ? `<b>${esc(p.name)}</b> <span class="mon-chip st-${st[0]}">${st[1]}</span>` : "";
       a.hidden = !(st[0] === "away" || st[0] === "off" || (W[focus] && W[focus].v && W[focus].v.away)); if (!a.hidden) a.textContent = st[0] === "off" ? `${p ? p.name : "This student"} isn't connected to the lesson right now.` : `${p.name} isn't on the lesson right now: they've switched to another tab or window.`; }
@@ -5340,9 +5394,9 @@ function openWall(cls0) {
   }
   function step(d) { const l2 = ids(), i = l2.indexOf(focus); if (l2.length) show(l2[(i + d + l2.length) % l2.length]); }
   const ro = new ResizeObserver(() => Object.keys(W).forEach((u) => mark(u, "view"))); ro.observe(grid); ro.observe(big);
-  function setSize(d) { size = Math.max(200, Math.min(640, size + d * 80)); grid.style.setProperty("--cc", size + "px"); }
+  function setCols(n) { n = Math.max(1, Math.min(3, +n || 3)); grid.style.setProperty("--cols", n); requestAnimationFrame(() => Object.keys(W).forEach((u) => mark(u, "view"))); /* every screen redrawn at its new size */ ov.querySelectorAll("[data-cols]").forEach((b) => b.classList.toggle("on", +b.dataset.cols === n)); try { localStorage.setItem("jw-wall-cols", String(n)); } catch (e) { /* not saved */ } }
   function close() {
-    alive = false; clearTimeout(monT); clearTimeout(loopT); ro.disconnect(); if (offP) offP(); Object.keys(W).forEach(detach);
+    alive = false; clearTimeout(monT); clearTimeout(loopT); clearTimeout(pbT); ro.disconnect(); if (offP) offP(); Object.keys(W).forEach(detach);
     RT.update(RT.root() + "/mon", { on: 0, at: RT.TS }); removeEventListener("keydown", keys, true); ov.remove();
   }
   function keys(e) {
@@ -5351,8 +5405,9 @@ function openWall(cls0) {
   }
   addEventListener("keydown", keys, true);
   $("[data-x]").onclick = close; $("[data-back]").onclick = () => show(""); $("[data-prev]").onclick = () => step(-1); $("[data-next]").onclick = () => step(1); sel.onchange = sync;
-  ov.querySelectorAll("[data-sz]").forEach((b) => (b.onclick = () => setSize(+b.dataset.sz))); setSize(0);
-  let syncT = null; offP = rtPresence((uid) => { if (!alive) return; clearTimeout(syncT); syncT = setTimeout(sync, 150); if (W[uid]) mark(uid, "view"); });
+  ov.querySelectorAll("[data-cols]").forEach((b) => (b.onclick = () => setCols(b.dataset.cols))); setCols((() => { try { return localStorage.getItem("jw-wall-cols"); } catch (e) { return 3; } })() || 3);
+  let syncT = null; offP = rtPresence((uid) => { if (!alive) return; if (firstList) { firstList = false; pb.stage("Loading students' screens…", 40, 2000); } clearTimeout(syncT); syncT = setTimeout(sync, 150); if (W[uid]) mark(uid, "view"); });
+  setTimeout(() => { if (alive && firstList) { firstList = false; sync(); } }, 6000); // nobody in the lesson yet: stop waiting for them
   tellStudents(); sync(); setInterval(() => alive && sync(), 5000);
 }
 function openLive() {

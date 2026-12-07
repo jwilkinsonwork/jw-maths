@@ -12,10 +12,17 @@ Do Now pointers (Y=prev, W=4 back, M=16 back, Yr = Y7 U13 L5..L8, then Y7 U14):
  L1: U11 L12 / U11 L9 / U10 L5 / Y7 U13 L5 Highest common factor;  L2: U12 L1 / U11 L10 / U10 L6 / Y7 U13 L6 HCF and prime factorisation
  L3: U12 L2 / U11 L11 / U10 L7 / Y7 U13 L7 Lowest common multiple;  L4: U12 L3 / U11 L12 / U10 L8 / Y7 U13 L8 LCM and prime factorisation
  L5: U12 L4 / U12 L1 / U11 L1 / Y7 U14 L1;  L6: U12 L5 / U12 L2 / U11 L2 / Y7 U14 L2;  L7: U12 L6 / U12 L3 / U11 L3 / Y7 U14 L3;  L8: U12 L7 / U12 L4 / U11 L4 / Y7 U14 L4
-Live Drive ids: manifest 1ct0mRbJB1d-qEEsSUQ93Z0RHXajTvQxq, home 1LqBwDLMfH425S3kLaZI-iOYqZDzJnxYh, u12-test 1X7oTlAg29nargTMwxGTihPB3T3MHq5Jr (u11-test 1RiTZBAN-UXtza6hl9-TBkPBp90z3w2Xq)
- u12-l1 1PCjmvriQqxeSUW5QwcYF4ZrIk7hCAKHI, u12-l2 1Hfp01csWq4Bhk-nF-HZAtPY7Srq1feqm, u12-l3 1sxXu_-qxQnHZVzCYdgi7JZkgmA_OLsKq
+Live Drive ids: manifest 11GE3_Pbn-S2Ju7s5ssvL-3CBvhGQCixZ, home 1LqBwDLMfH425S3kLaZI-iOYqZDzJnxYh, u12-test 1X7oTlAg29nargTMwxGTihPB3T3MHq5Jr (u11-test 1RiTZBAN-UXtza6hl9-TBkPBp90z3w2Xq)
+ u12-l1 1rQ-cbryjEGl5BumA0-eqlhkKl0G4--s-, u12-l2 1E2quTF-Hs0LZXbOcTXtFJRuOaAhwnSo1, u12-l3 1cRxAmOk3x5leNlc-_RJ-k0xqntzedDbg
  2026-12-07: EVERY lesson (u5-l1 … u12-l3) was re-uploaded for the notepad maths tool, so the per-unit id lists in older STATE files are stale.
  To find current ids: search_files parentId = '1khfpVL0fAqvMf2MuCj7wpGzmat7oLb7f' and match titles "<id> <v>.html" to dist/manifest.json.
+
+## Engine changes 2026-12-07 (second republish of every lesson, 12:20)
+- Exit tickets: one go (qCard `once` for exA/exB keys: Submit (one go), then inputs, confidence and button locked; answer not shown if wrong). Test /tmp/mxt/t3.py.
+- progressBar(host, label): stage(text, upTo, ms) / set / done / fail / remove. Used by hand-in (liveHandin(…, pb)) and Live screens (connecting overlay .mon-wait, then .cc-prog until every screen arrives).
+- Live screens: "Screens in a row 1/2/3" (localStorage jw-wall-cols), grid-auto-rows max-content, .cc-host aspect-ratio 16/10 until the screen's real size arrives; offline tiles short. Test /tmp/mxt/twall.py (RT_TEST build /tmp/bu/l12_rt.html).
+- Live class student panel: .lv-dh sticky.
+- Live script 7 Dec: hostingDeploy in stages (HOSTED_HASHES, hostingMore one-off trigger, copyLessonsNow()). J must paste it into Apps Script.
 
 ## Notepad maths (engine, lesson.html, 2026-12-07)
 - √x Maths tool in every notepad: tap the page → MathLive math-field (type / ^ sqrt *, or LaTeX; ⌨ Keys = KS3 virtual keyboard) → stored as d.mt [{x, y baseline, tex, z, c, lk}].
