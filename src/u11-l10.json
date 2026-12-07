@@ -1,0 +1,2534 @@
+{
+ "id": "U11-L10",
+ "unit": "Year 8 · Angles in polygons",
+ "title": "Interior and exterior angles of regular polygons",
+ "objectives": [
+  {
+   "n": "1",
+   "short": "Each angle",
+   "head": "Each angle of a regular polygon",
+   "text": "I can find each interior and exterior angle of a regular polygon in two ways: sharing the angle sum (the mean), and from 360° ÷ n.",
+   "pos": "Understand how to find the interior and exterior angles of regular polygons; be able to find the interior and exterior angles of different regular polygons",
+   "cycle": "Part 1"
+  },
+  {
+   "n": "2",
+   "short": "Working backwards",
+   "head": "Working backwards and generalising",
+   "text": "I can find how many sides a regular polygon has from one of its angles, decide whether an angle is possible, and use algebra for any regular polygon.",
+   "pos": "Understand how algebra can be used to generalise the size of interior and exterior angles of any polygon",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: find each angle of a regular polygon"
+  ],
+  [
+   "24–39",
+   "Part 2: work backwards to the number of sides (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Exit ticket B slips.",
+ "prereq": [
+  {
+   "title": "The mean",
+   "remind": "Total ÷ how many.",
+   "eg": "the mean of 100, 120 and 140 is 120"
+  },
+  {
+   "title": "Exterior angles",
+   "remind": "They add up to 360°; interior + exterior = 180°.",
+   "eg": "interior 110°, exterior 70°"
+  },
+  {
+   "title": "Regular polygon",
+   "remind": "All sides equal and all angles equal.",
+   "eg": "a square"
+  }
+ ],
+ "explore": {
+  "title": "regular polygon angles",
+  "intro": "Change the number of sides. The panel shows each exterior angle, each interior angle, and the mean angle worked out from the angle sum.",
+  "prompts": [
+   "What happens to the exterior angle as the number of sides goes up?",
+   "Can an interior angle ever reach 180°?",
+   "Which numbers of sides give a whole-number angle?",
+   "Why does the mean of the angles give each angle?"
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Regular polygon",
+   "meaning": "A polygon with all sides the same length and all angles the same size.",
+   "eg": "an equilateral triangle, a square",
+   "match": "All sides equal and all angles equal.",
+   "tr": {
+    "ar": "مضلع منتظم",
+    "bn": "সুষম বহুভুজ",
+    "zh": "正多边形",
+    "fr": "Polygone régulier",
+    "pl": "Wielokąt foremny",
+    "pt": "Polígono regular",
+    "ro": "Poligon regulat",
+    "es": "Polígono regular",
+    "tr": "Düzgün çokgen",
+    "uk": "Правильний многокутник",
+    "ur": "باقاعدہ کثیرالاضلاع"
+   }
+  },
+  {
+   "word": "Exterior angle",
+   "meaning": "The angle between one side of a polygon and the next side carried on (extended) outside the shape.",
+   "eg": "each exterior angle of a square is 90°",
+   "match": "Between a side and the next side carried on.",
+   "tr": {
+    "ar": "زاوية خارجية",
+    "bn": "বহিঃস্থ কোণ",
+    "zh": "外角",
+    "fr": "Angle extérieur",
+    "pl": "Kąt zewnętrzny",
+    "pt": "Ângulo externo",
+    "ro": "Unghi exterior",
+    "es": "Ángulo exterior",
+    "tr": "Dış açı",
+    "uk": "Зовнішній кут",
+    "ur": "بیرونی زاویہ"
+   }
+  },
+  {
+   "word": "Interior angle",
+   "meaning": "An angle inside a polygon, between two sides that meet at a vertex.",
+   "eg": "each interior angle of a square is 90°",
+   "match": "An angle inside the shape at a corner.",
+   "tr": {
+    "ar": "زاوية داخلية",
+    "bn": "অন্তঃস্থ কোণ",
+    "zh": "内角",
+    "fr": "Angle intérieur",
+    "pl": "Kąt wewnętrzny",
+    "pt": "Ângulo interno",
+    "ro": "Unghi interior",
+    "es": "Ángulo interior",
+    "tr": "İç açı",
+    "uk": "Внутрішній кут",
+    "ur": "اندرونی زاویہ"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · U11 L9 Exterior angles",
+   "q": "The interior angle at a corner of a polygon is 140°. Find the exterior angle.",
+   "a": "40°"
+  },
+  {
+   "tag": "LAST WEEK · U11 L6 Sides, internal triangles and interior angles",
+   "q": "A polygon has an angle sum of 1440°. How many sides does it have?",
+   "a": "10"
+  },
+  {
+   "tag": "LAST MONTH · U10 L2 Representing bivariate data",
+   "q": "A scatter graph shows the age and the price of 10 cars. How many crosses are on the graph?",
+   "a": "10"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U13 L2 Prime building blocks",
+   "q": "What is the smallest prime number bigger than 20?",
+   "a": "23"
+  }
+ ],
+ "work": {
+  "dn1": true
+ },
+ "cycles": [
+  {
+   "short": "Each angle",
+   "title": "Each angle of a regular polygon",
+   "los": "Objective 1",
+   "sectionAnim": "each",
+   "concept": {
+    "title": "Two ways to find each angle",
+    "points": [
+     "In a regular polygon every angle is the same, so each interior angle is the mean: the angle sum ÷ n.",
+     "Or start outside: the n equal exterior angles share 360°, so each exterior angle is 360 ÷ n. Then each interior angle is 180 − the exterior angle.",
+     "In any polygon, the mean interior angle is the angle sum ÷ n: the same as each angle of the regular polygon with that many sides."
+    ],
+    "key": "Exterior = 360 ÷ n; interior = 180 − exterior = angle sum ÷ n.",
+    "graph": {
+     "poly": {
+      "pts": [
+       [
+        -0.5,
+        -0.866
+       ],
+       [
+        0.5,
+        -0.866
+       ],
+       [
+        1.0,
+        -0.0
+       ],
+       [
+        0.5,
+        0.866
+       ],
+       [
+        -0.5,
+        0.866
+       ],
+       [
+        -1.0,
+        0.0
+       ]
+      ],
+      "angs": [
+       {
+        "at": 0,
+        "t": "120°"
+       }
+      ],
+      "ext": [
+       {
+        "at": 0,
+        "t": "60°",
+        "len": 0.3
+       }
+      ],
+      "eq": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     }
+    },
+    "notes": "Regular hexagon: 720 ÷ 6 = 120°, or 360 ÷ 6 = 60° and 180 − 60 = 120°. Both routes give 120°."
+   },
+   "pairs": [
+    {
+     "change": "sharing the angle sum.",
+     "method": {
+      "title": "Angle sum ÷ n",
+      "steps": [
+       [
+        "Find the angle sum.",
+        "(6 − 2) × 180 = 720"
+       ],
+       [
+        "All the angles are equal: share it out.",
+        "720 ÷ 6"
+       ],
+       [
+        "Each interior angle.",
+        "120°"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Find each interior angle of a regular hexagon.",
+      "steps": [
+       "720",
+       "720 ÷ 6",
+       "120°"
+      ],
+      "graph": {
+       "poly": {
+        "pts": [
+         [
+          -0.5,
+          -0.866
+         ],
+         [
+          0.5,
+          -0.866
+         ],
+         [
+          1.0,
+          -0.0
+         ],
+         [
+          0.5,
+          0.866
+         ],
+         [
+          -0.5,
+          0.866
+         ],
+         [
+          -1.0,
+          0.0
+         ]
+        ],
+        "angs": [
+         {
+          "at": 0,
+          "t": "?"
+         }
+        ],
+        "ext": [],
+        "eq": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "Find each interior angle of a regular octagon.",
+      "steps": [
+       "1080",
+       "1080 ÷ 8",
+       "135°"
+      ],
+      "graph": {
+       "poly": {
+        "pts": [
+         [
+          -0.3827,
+          -0.9239
+         ],
+         [
+          0.3827,
+          -0.9239
+         ],
+         [
+          0.9239,
+          -0.3827
+         ],
+         [
+          0.9239,
+          0.3827
+         ],
+         [
+          0.3827,
+          0.9239
+         ],
+         [
+          -0.3827,
+          0.9239
+         ],
+         [
+          -0.9239,
+          0.3827
+         ],
+         [
+          -0.9239,
+          -0.3827
+         ]
+        ],
+        "angs": [
+         {
+          "at": 0,
+          "t": "?"
+         }
+        ],
+        "ext": [],
+        "eq": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "the exterior angle first.",
+     "method": {
+      "title": "360 ÷ n, then 180 −",
+      "steps": [
+       [
+        "The exterior angles share 360°.",
+        "360 ÷ 5 = 72°"
+       ],
+       [
+        "Interior + exterior = 180°.",
+        "180 − 72"
+       ],
+       [
+        "Each interior angle.",
+        "108°"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Find each exterior and interior angle of a regular pentagon.",
+      "steps": [
+       "72°",
+       "180 − 72",
+       "108°"
+      ],
+      "graph": {
+       "poly": {
+        "pts": [
+         [
+          -0.5878,
+          -0.809
+         ],
+         [
+          0.5878,
+          -0.809
+         ],
+         [
+          0.9511,
+          0.309
+         ],
+         [
+          0.0,
+          1.0
+         ],
+         [
+          -0.9511,
+          0.309
+         ]
+        ],
+        "angs": [
+         {
+          "at": 0,
+          "t": "?"
+         }
+        ],
+        "ext": [
+         {
+          "at": 0,
+          "t": "?",
+          "len": 0.3
+         }
+        ],
+        "eq": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "Find each exterior and interior angle of a regular decagon.",
+      "steps": [
+       "36°",
+       "180 − 36",
+       "144°"
+      ],
+      "graph": {
+       "poly": {
+        "pts": [
+         [
+          -0.309,
+          -0.9511
+         ],
+         [
+          0.309,
+          -0.9511
+         ],
+         [
+          0.809,
+          -0.5878
+         ],
+         [
+          1.0,
+          -0.0
+         ],
+         [
+          0.809,
+          0.5878
+         ],
+         [
+          0.309,
+          0.9511
+         ],
+         [
+          -0.309,
+          0.9511
+         ],
+         [
+          -0.809,
+          0.5878
+         ],
+         [
+          -1.0,
+          0.0
+         ],
+         [
+          -0.809,
+          -0.5878
+         ]
+        ],
+        "angs": [
+         {
+          "at": 0,
+          "t": "?"
+         }
+        ],
+        "ext": [
+         {
+          "at": 0,
+          "t": "?",
+          "len": 0.3
+         }
+        ],
+        "eq": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "the mean angle of any polygon.",
+     "method": {
+      "title": "The mean interior angle",
+      "steps": [
+       [
+        "Add the angles, or use the angle sum.",
+        "540"
+       ],
+       [
+        "Divide by the number of angles.",
+        "540 ÷ 5"
+       ],
+       [
+        "The mean: the same as a regular pentagon's angle.",
+        "108°"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A pentagon has angles 100°, 120°, 95°, 110° and 115°. Find the mean angle.",
+      "steps": [
+       "540",
+       "540 ÷ 5",
+       "108°"
+      ],
+      "graph": {
+       "poly": {
+        "pts": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          1.114,
+          0.0
+         ],
+         [
+          1.7175,
+          1.0453
+         ],
+         [
+          0.728,
+          1.7382
+         ],
+         [
+          -0.1928,
+          1.0934
+         ]
+        ],
+        "angs": [
+         {
+          "at": 0,
+          "t": "100°"
+         },
+         {
+          "at": 1,
+          "t": "120°"
+         },
+         {
+          "at": 2,
+          "t": "95°"
+         },
+         {
+          "at": 3,
+          "t": "110°"
+         },
+         {
+          "at": 4,
+          "t": "115°"
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "A hexagon has angles 130°, 115°, 140°, 100°, 125° and 110°. Find the mean angle.",
+      "steps": [
+       "720",
+       "720 ÷ 6",
+       "120°"
+      ],
+      "graph": {
+       "poly": {
+        "pts": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          1.025,
+          0.0
+         ],
+         [
+          1.473,
+          0.9607
+         ],
+         [
+          1.1694,
+          2.0937
+         ],
+         [
+          -0.0818,
+          1.9842
+         ],
+         [
+          -0.7271,
+          0.8666
+         ]
+        ],
+        "angs": [
+         {
+          "at": 0,
+          "t": "130°"
+         },
+         {
+          "at": 1,
+          "t": "115°"
+         },
+         {
+          "at": 2,
+          "t": "140°"
+         },
+         {
+          "at": 3,
+          "t": "100°"
+         },
+         {
+          "at": 4,
+          "t": "125°"
+         },
+         {
+          "at": 5,
+          "t": "110°"
+         }
+        ]
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "In a regular polygon all the angles are {equal}, so each interior angle is the angle sum {divided} by n. Each exterior angle is {360} ÷ n, and each interior angle is 180 − the {exterior} angle.",
+    "extra": [
+     "multiplied",
+     "540",
+     "diagonal"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "What is each exterior angle of a regular decagon?",
+     "opts": [
+      "36°",
+      "144°",
+      "1440°",
+      "72°"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 360 ÷ 10",
+      "That's the interior angle",
+      "That's the angle sum",
+      "360 ÷ 5"
+     ],
+     "notes": ""
+    },
+    {
+     "q": "What is the mean interior angle of any pentagon?",
+     "opts": [
+      "108°",
+      "72°",
+      "540°",
+      "90°"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 540 ÷ 5",
+      "That's 360 ÷ 5: the mean exterior angle",
+      "That's the angle sum",
+      "a guess"
+     ],
+     "notes": ""
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Mo",
+     "task": "Find each interior angle of a regular hexagon.",
+     "lines": [
+      "the angles add up to 360°",
+      "360 ÷ 6 = 60",
+      "so each interior angle is 60°"
+     ],
+     "wrong": 2,
+     "why": "360 ÷ 6 = 60° is each exterior angle: it's the exterior angles that add up to 360°. The interior angle sits on a straight line with it: 180 − 60.",
+     "fix": [
+      "the exterior angles add up to 360°",
+      "360 ÷ 6 = 60 is each exterior angle",
+      "so each interior angle is 180 − 60 = 120°"
+     ],
+     "graph": {
+      "poly": {
+       "pts": [
+        [
+         -0.5,
+         -0.866
+        ],
+        [
+         0.5,
+         -0.866
+        ],
+        [
+         1.0,
+         -0.0
+        ],
+        [
+         0.5,
+         0.866
+        ],
+        [
+         -0.5,
+         0.866
+        ],
+        [
+         -1.0,
+         0.0
+        ]
+       ],
+       "angs": [
+        {
+         "at": 0,
+         "t": "?"
+        }
+       ],
+       "ext": [
+        {
+         "at": 0,
+         "t": "?",
+         "len": 0.3
+        }
+       ],
+       "eq": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ]
+      }
+     },
+     "notes": "Sense check: a hexagon's corners are obtuse, not 60°."
+    }
+   ],
+   "activity": {
+    "title": "Each angle of a regular polygon",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Use the diagram. The shape is a regular nonagon. What is its angle sum?",
+       "a": "1260°"
+      },
+      {
+       "q": "Use the diagram. Find each exterior angle of the regular nonagon.",
+       "a": "40°"
+      },
+      {
+       "q": "Use the diagram. Find each interior angle of the regular nonagon.",
+       "a": "140°"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "Find each interior angle of a regular dodecagon (12 sides).",
+       "a": "150°"
+      },
+      {
+       "q": "Find each exterior angle of a regular polygon with 15 sides.",
+       "a": "24°"
+      },
+      {
+       "q": "A hexagon has angles 100°, 150°, 110°, 140°, 95° and 125°. Find the mean angle.",
+       "a": "120°"
+      }
+     ],
+     "red": [
+      {
+       "q": "Find each interior angle of a regular polygon with 20 sides.",
+       "a": "162°"
+      },
+      {
+       "q": "The mean interior angle of a polygon is 144°. How many sides does it have?",
+       "a": "10"
+      },
+      {
+       "q": "Each interior angle of a regular polygon is 5 times each exterior angle. How many sides does it have?",
+       "a": "12"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "poly": {
+      "pts": [
+       [
+        -0.342,
+        -0.9397
+       ],
+       [
+        0.342,
+        -0.9397
+       ],
+       [
+        0.866,
+        -0.5
+       ],
+       [
+        0.9848,
+        0.1736
+       ],
+       [
+        0.6428,
+        0.766
+       ],
+       [
+        0.0,
+        1.0
+       ],
+       [
+        -0.6428,
+        0.766
+       ],
+       [
+        -0.9848,
+        0.1736
+       ],
+       [
+        -0.866,
+        -0.5
+       ]
+      ],
+      "angs": [
+       {
+        "at": 0,
+        "t": "?"
+       }
+      ],
+      "ext": [
+       {
+        "at": 0,
+        "t": "?",
+        "len": 0.3
+       }
+      ],
+      "eq": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ]
+     }
+    }
+   },
+   "hinge": {
+    "q": "What is each interior angle of a regular octagon?",
+    "opts": [
+     "135°",
+     "45°",
+     "1080°",
+     "140°"
+    ],
+    "ans": "A",
+    "fs": "26",
+    "why": [
+     "✓ 180 − 45",
+     "Mo's mistake: that's the exterior angle",
+     "That's the angle sum",
+     "a guess"
+    ],
+    "notes": "B: stopped at 360 ÷ 8."
+   }
+  },
+  {
+   "short": "Working backwards",
+   "title": "Working backwards and generalising",
+   "los": "Objective 2",
+   "sectionAnim": "back",
+   "concept": {
+    "title": "From an angle to the number of sides",
+    "points": [
+     "n equal exterior angles make 360°, so n = 360 ÷ the exterior angle.",
+     "Given an interior angle? Find the exterior angle first: 180 − interior. Never divide 360 by the interior angle.",
+     "If 360 ÷ the exterior angle isn't a whole number, no regular polygon has that angle. With algebra: exterior = 360 ÷ n, interior = 180 − 360 ÷ n."
+    ],
+    "key": "Sides = 360 ÷ exterior angle.",
+    "graph": {
+     "poly": {
+      "pts": [
+       [
+        -0.2588,
+        -0.9659
+       ],
+       [
+        0.2588,
+        -0.9659
+       ],
+       [
+        0.7071,
+        -0.7071
+       ],
+       [
+        0.9659,
+        -0.2588
+       ],
+       [
+        0.9659,
+        0.2588
+       ],
+       [
+        0.7071,
+        0.7071
+       ],
+       [
+        0.2588,
+        0.9659
+       ],
+       [
+        -0.2588,
+        0.9659
+       ],
+       [
+        -0.7071,
+        0.7071
+       ],
+       [
+        -0.9659,
+        0.2588
+       ],
+       [
+        -0.9659,
+        -0.2588
+       ],
+       [
+        -0.7071,
+        -0.7071
+       ]
+      ],
+      "angs": [],
+      "ext": [
+       {
+        "at": 0,
+        "t": "30°",
+        "len": 0.3
+       }
+      ],
+      "eq": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11
+      ]
+     }
+    },
+    "notes": "360 ÷ 30 = 12 sides."
+   },
+   "pairs": [
+    {
+     "change": "from the exterior angle.",
+     "method": {
+      "title": "Exterior angle to sides",
+      "steps": [
+       [
+        "Sides = 360 ÷ exterior angle.",
+        "360 ÷ 30"
+       ],
+       [
+        "Number of sides.",
+        "12"
+       ],
+       [
+        "Interior angle, if you need it.",
+        "180 − 30 = 150°"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Each exterior angle of a regular polygon is 30°. How many sides does it have? Find each interior angle.",
+      "steps": [
+       "360 ÷ 30",
+       "12 sides",
+       "150°"
+      ],
+      "graph": {
+       "poly": {
+        "pts": [
+         [
+          -0.2588,
+          -0.9659
+         ],
+         [
+          0.2588,
+          -0.9659
+         ],
+         [
+          0.7071,
+          -0.7071
+         ],
+         [
+          0.9659,
+          -0.2588
+         ],
+         [
+          0.9659,
+          0.2588
+         ],
+         [
+          0.7071,
+          0.7071
+         ],
+         [
+          0.2588,
+          0.9659
+         ],
+         [
+          -0.2588,
+          0.9659
+         ],
+         [
+          -0.7071,
+          0.7071
+         ],
+         [
+          -0.9659,
+          0.2588
+         ],
+         [
+          -0.9659,
+          -0.2588
+         ],
+         [
+          -0.7071,
+          -0.7071
+         ]
+        ],
+        "angs": [],
+        "ext": [
+         {
+          "at": 0,
+          "t": "30°",
+          "len": 0.3
+         }
+        ],
+        "eq": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         10,
+         11
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "Each exterior angle of a regular polygon is 24°. How many sides does it have? Find each interior angle.",
+      "steps": [
+       "360 ÷ 24",
+       "15 sides",
+       "156°"
+      ],
+      "graph": {
+       "poly": {
+        "pts": [
+         [
+          -0.2079,
+          -0.9781
+         ],
+         [
+          0.2079,
+          -0.9781
+         ],
+         [
+          0.5878,
+          -0.809
+         ],
+         [
+          0.866,
+          -0.5
+         ],
+         [
+          0.9945,
+          -0.1045
+         ],
+         [
+          0.9511,
+          0.309
+         ],
+         [
+          0.7431,
+          0.6691
+         ],
+         [
+          0.4067,
+          0.9135
+         ],
+         [
+          0.0,
+          1.0
+         ],
+         [
+          -0.4067,
+          0.9135
+         ],
+         [
+          -0.7431,
+          0.6691
+         ],
+         [
+          -0.9511,
+          0.309
+         ],
+         [
+          -0.9945,
+          -0.1045
+         ],
+         [
+          -0.866,
+          -0.5
+         ],
+         [
+          -0.5878,
+          -0.809
+         ]
+        ],
+        "angs": [],
+        "ext": [
+         {
+          "at": 0,
+          "t": "24°",
+          "len": 0.3
+         }
+        ],
+        "eq": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         10,
+         11,
+         12,
+         13,
+         14
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "from the interior angle.",
+     "method": {
+      "title": "Interior angle to sides",
+      "steps": [
+       [
+        "Exterior angle first.",
+        "180 − 140 = 40°"
+       ],
+       [
+        "Sides = 360 ÷ exterior angle.",
+        "360 ÷ 40"
+       ],
+       [
+        "Number of sides.",
+        "9"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Each interior angle of a regular polygon is 140°. How many sides does it have?",
+      "steps": [
+       "40°",
+       "360 ÷ 40",
+       "9 sides"
+      ],
+      "graph": {
+       "poly": {
+        "pts": [
+         [
+          -0.342,
+          -0.9397
+         ],
+         [
+          0.342,
+          -0.9397
+         ],
+         [
+          0.866,
+          -0.5
+         ],
+         [
+          0.9848,
+          0.1736
+         ],
+         [
+          0.6428,
+          0.766
+         ],
+         [
+          0.0,
+          1.0
+         ],
+         [
+          -0.6428,
+          0.766
+         ],
+         [
+          -0.9848,
+          0.1736
+         ],
+         [
+          -0.866,
+          -0.5
+         ]
+        ],
+        "angs": [
+         {
+          "at": 0,
+          "t": "140°"
+         }
+        ],
+        "ext": [
+         {
+          "at": 0,
+          "t": "?",
+          "len": 0.3
+         }
+        ],
+        "eq": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "Each interior angle of a regular polygon is 162°. How many sides does it have?",
+      "steps": [
+       "18°",
+       "360 ÷ 18",
+       "20 sides"
+      ],
+      "graph": {
+       "poly": {
+        "pts": [
+         [
+          -0.1564,
+          -0.9877
+         ],
+         [
+          0.1564,
+          -0.9877
+         ],
+         [
+          0.454,
+          -0.891
+         ],
+         [
+          0.7071,
+          -0.7071
+         ],
+         [
+          0.891,
+          -0.454
+         ],
+         [
+          0.9877,
+          -0.1564
+         ],
+         [
+          0.9877,
+          0.1564
+         ],
+         [
+          0.891,
+          0.454
+         ],
+         [
+          0.7071,
+          0.7071
+         ],
+         [
+          0.454,
+          0.891
+         ],
+         [
+          0.1564,
+          0.9877
+         ],
+         [
+          -0.1564,
+          0.9877
+         ],
+         [
+          -0.454,
+          0.891
+         ],
+         [
+          -0.7071,
+          0.7071
+         ],
+         [
+          -0.891,
+          0.454
+         ],
+         [
+          -0.9877,
+          0.1564
+         ],
+         [
+          -0.9877,
+          -0.1564
+         ],
+         [
+          -0.891,
+          -0.454
+         ],
+         [
+          -0.7071,
+          -0.7071
+         ],
+         [
+          -0.454,
+          -0.891
+         ]
+        ],
+        "angs": [
+         {
+          "at": 0,
+          "t": "162°"
+         }
+        ],
+        "ext": [
+         {
+          "at": 0,
+          "t": "?",
+          "len": 0.3
+         }
+        ],
+        "eq": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         10,
+         11,
+         12,
+         13,
+         14,
+         15,
+         16,
+         17,
+         18,
+         19
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "is it possible?",
+     "method": {
+      "title": "Could it be a regular polygon?",
+      "steps": [
+       [
+        "Exterior angle.",
+        "180 − 130 = 50°"
+       ],
+       [
+        "360 ÷ exterior angle.",
+        "360 ÷ 50 = 7.2"
+       ],
+       [
+        "Whole number?",
+        "No: there's no regular polygon with 130° angles"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Could a regular polygon have interior angles of 130°?",
+      "steps": [
+       "50°",
+       "7.2",
+       "No"
+      ],
+      "graph": {
+       "polys": {
+        "panels": [
+         {
+          "pts": [
+           [
+            -0.4339,
+            -0.901
+           ],
+           [
+            0.4339,
+            -0.901
+           ],
+           [
+            0.9749,
+            -0.2225
+           ],
+           [
+            0.7818,
+            0.6235
+           ],
+           [
+            0.0,
+            1.0
+           ],
+           [
+            -0.7818,
+            0.6235
+           ],
+           [
+            -0.9749,
+            -0.2225
+           ]
+          ],
+          "angs": [],
+          "ext": [],
+          "eq": [
+           0,
+           1,
+           2,
+           3,
+           4,
+           5,
+           6
+          ],
+          "cap": "7 sides: 128.6°"
+         },
+         {
+          "pts": [
+           [
+            -0.3827,
+            -0.9239
+           ],
+           [
+            0.3827,
+            -0.9239
+           ],
+           [
+            0.9239,
+            -0.3827
+           ],
+           [
+            0.9239,
+            0.3827
+           ],
+           [
+            0.3827,
+            0.9239
+           ],
+           [
+            -0.3827,
+            0.9239
+           ],
+           [
+            -0.9239,
+            0.3827
+           ],
+           [
+            -0.9239,
+            -0.3827
+           ]
+          ],
+          "angs": [],
+          "ext": [],
+          "eq": [
+           0,
+           1,
+           2,
+           3,
+           4,
+           5,
+           6,
+           7
+          ],
+          "cap": "8 sides: 135°"
+         }
+        ],
+        "cols": 2,
+        "pa": 1.1
+       }
+      }
+     },
+     "wedo": {
+      "q": "Could a regular polygon have interior angles of 165°?",
+      "steps": [
+       "15°",
+       "24",
+       "Yes: 24 sides"
+      ],
+      "graph": {
+       "poly": {
+        "pts": [
+         [
+          -0.1305,
+          -0.9914
+         ],
+         [
+          0.1305,
+          -0.9914
+         ],
+         [
+          0.3827,
+          -0.9239
+         ],
+         [
+          0.6088,
+          -0.7934
+         ],
+         [
+          0.7934,
+          -0.6088
+         ],
+         [
+          0.9239,
+          -0.3827
+         ],
+         [
+          0.9914,
+          -0.1305
+         ],
+         [
+          0.9914,
+          0.1305
+         ],
+         [
+          0.9239,
+          0.3827
+         ],
+         [
+          0.7934,
+          0.6088
+         ],
+         [
+          0.6088,
+          0.7934
+         ],
+         [
+          0.3827,
+          0.9239
+         ],
+         [
+          0.1305,
+          0.9914
+         ],
+         [
+          -0.1305,
+          0.9914
+         ],
+         [
+          -0.3827,
+          0.9239
+         ],
+         [
+          -0.6088,
+          0.7934
+         ],
+         [
+          -0.7934,
+          0.6088
+         ],
+         [
+          -0.9239,
+          0.3827
+         ],
+         [
+          -0.9914,
+          0.1305
+         ],
+         [
+          -0.9914,
+          -0.1305
+         ],
+         [
+          -0.9239,
+          -0.3827
+         ],
+         [
+          -0.7934,
+          -0.6088
+         ],
+         [
+          -0.6088,
+          -0.7934
+         ],
+         [
+          -0.3827,
+          -0.9239
+         ]
+        ],
+        "angs": [],
+        "ext": [],
+        "eq": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         10,
+         11,
+         12,
+         13,
+         14,
+         15,
+         16,
+         17,
+         18,
+         19,
+         20,
+         21,
+         22,
+         23
+        ]
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "To find the number of sides, divide {360} by the exterior angle. If the answer isn't a {whole} number, no regular polygon has that angle. With algebra, each exterior angle is 360 ÷ {n} and each interior angle is {180} − 360 ÷ n.",
+    "extra": [
+     "720",
+     "half",
+     "x"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "Each interior angle of a regular polygon is 170°. How many sides does it have?",
+     "opts": [
+      "36",
+      "2.1",
+      "17",
+      "10"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 360 ÷ 10",
+      "Ria's mistake: 360 ÷ 170",
+      "a guess",
+      "That's the exterior angle"
+     ],
+     "notes": ""
+    },
+    {
+     "q": "Which of these can't be an interior angle of a regular polygon?",
+     "opts": [
+      "130°",
+      "120°",
+      "150°",
+      "160°"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 360 ÷ 50 = 7.2",
+      "6 sides",
+      "12 sides",
+      "18 sides"
+     ],
+     "notes": ""
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Ria",
+     "task": "Each interior angle of a regular polygon is 150°. How many sides does it have?",
+     "lines": [
+      "sides = 360 ÷ 150",
+      "= 2.4",
+      "so it has about 2 sides"
+     ],
+     "wrong": 0,
+     "why": "The 360° is shared by the exterior angles, not the interior angles. Find the exterior angle first: 180 − 150 = 30°. (And a polygon can't have 2.4 sides!)",
+     "fix": [
+      "exterior angle = 180 − 150 = 30°",
+      "sides = 360 ÷ 30",
+      "so it has 12 sides"
+     ],
+     "graph": {
+      "poly": {
+       "pts": [
+        [
+         -0.2588,
+         -0.9659
+        ],
+        [
+         0.2588,
+         -0.9659
+        ],
+        [
+         0.7071,
+         -0.7071
+        ],
+        [
+         0.9659,
+         -0.2588
+        ],
+        [
+         0.9659,
+         0.2588
+        ],
+        [
+         0.7071,
+         0.7071
+        ],
+        [
+         0.2588,
+         0.9659
+        ],
+        [
+         -0.2588,
+         0.9659
+        ],
+        [
+         -0.7071,
+         0.7071
+        ],
+        [
+         -0.9659,
+         0.2588
+        ],
+        [
+         -0.9659,
+         -0.2588
+        ],
+        [
+         -0.7071,
+         -0.7071
+        ]
+       ],
+       "angs": [
+        {
+         "at": 0,
+         "t": "150°"
+        }
+       ],
+       "ext": [
+        {
+         "at": 0,
+         "t": "?",
+         "len": 0.3
+        }
+       ],
+       "eq": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+       ]
+      }
+     },
+     "notes": "An answer that isn't a whole number is a warning sign."
+    }
+   ],
+   "activity": {
+    "title": "Working backwards and generalising",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Use the diagram. Each exterior angle of this regular polygon is 30°. How many sides does it have?",
+       "a": "12"
+      },
+      {
+       "q": "Use the diagram. Find each interior angle of the polygon.",
+       "a": "150°"
+      },
+      {
+       "q": "Use the diagram. What do the interior angles of the polygon add up to?",
+       "a": "1800°"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "Each exterior angle of a regular polygon is 20°. How many sides does it have?",
+       "a": "18"
+      },
+      {
+       "q": "Each interior angle of a regular polygon is 156°. How many sides does it have?",
+       "a": "15"
+      },
+      {
+       "q": "A regular polygon has 36 sides. Find each interior angle.",
+       "a": "170°"
+      }
+     ],
+     "red": [
+      {
+       "q": "Could a regular polygon have interior angles of 145°?",
+       "a": "No: 360 ÷ 35 isn't a whole number"
+      },
+      {
+       "q": "Each interior angle of a regular polygon is 7x and each exterior angle is 2x. How many sides does it have?",
+       "a": "9"
+      },
+      {
+       "q": "Each interior angle of a regular polygon is 168°. How many sides does it have?",
+       "a": "30"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "poly": {
+      "pts": [
+       [
+        -0.2588,
+        -0.9659
+       ],
+       [
+        0.2588,
+        -0.9659
+       ],
+       [
+        0.7071,
+        -0.7071
+       ],
+       [
+        0.9659,
+        -0.2588
+       ],
+       [
+        0.9659,
+        0.2588
+       ],
+       [
+        0.7071,
+        0.7071
+       ],
+       [
+        0.2588,
+        0.9659
+       ],
+       [
+        -0.2588,
+        0.9659
+       ],
+       [
+        -0.7071,
+        0.7071
+       ],
+       [
+        -0.9659,
+        0.2588
+       ],
+       [
+        -0.9659,
+        -0.2588
+       ],
+       [
+        -0.7071,
+        -0.7071
+       ]
+      ],
+      "angs": [],
+      "ext": [
+       {
+        "at": 0,
+        "t": "30°",
+        "len": 0.3
+       }
+      ],
+      "eq": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11
+      ]
+     }
+    }
+   },
+   "problem": {
+    "title": "Tiles round a point",
+    "context": "A square, a regular hexagon and a regular dodecagon (12 sides) all meet at one point, with no gaps.",
+    "question": "(a) Find each interior angle of the regular hexagon. (b) Find each interior angle of the regular dodecagon. (c) What do the three angles at the point add up to?",
+    "think": [
+     "Exterior angle first: 360 ÷ 6.",
+     "360 ÷ 12, then 180 −.",
+     "Add the square's 90°."
+    ],
+    "graph": {
+     "poly": {
+      "pts": [
+       [
+        0,
+        0
+       ],
+       [
+        -0.866,
+        -0.5
+       ],
+       [
+        -1.366,
+        -1.366
+       ],
+       [
+        -1.366,
+        -2.366
+       ],
+       [
+        -0.866,
+        -3.2321
+       ],
+       [
+        -0.0,
+        -3.7321
+       ],
+       [
+        1.0,
+        -3.7321
+       ],
+       [
+        1.866,
+        -3.2321
+       ],
+       [
+        2.366,
+        -2.366
+       ],
+       [
+        2.366,
+        -1.366
+       ],
+       [
+        1.866,
+        -0.5
+       ],
+       [
+        1.0,
+        0.0
+       ]
+      ],
+      "extra": [
+       {
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         1.0,
+         0.0
+        ],
+        "c": "#23264A"
+       },
+       {
+        "a": [
+         1.0,
+         0.0
+        ],
+        "b": [
+         1.0,
+         1.0
+        ],
+        "c": "#23264A"
+       },
+       {
+        "a": [
+         1.0,
+         1.0
+        ],
+        "b": [
+         0.0,
+         1.0
+        ],
+        "c": "#23264A"
+       },
+       {
+        "a": [
+         0.0,
+         1.0
+        ],
+        "b": [
+         0,
+         0
+        ],
+        "c": "#23264A"
+       },
+       {
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         0.0,
+         1.0
+        ],
+        "c": "#23264A"
+       },
+       {
+        "a": [
+         0.0,
+         1.0
+        ],
+        "b": [
+         -0.866,
+         1.5
+        ],
+        "c": "#23264A"
+       },
+       {
+        "a": [
+         -0.866,
+         1.5
+        ],
+        "b": [
+         -1.7321,
+         1.0
+        ],
+        "c": "#23264A"
+       },
+       {
+        "a": [
+         -1.7321,
+         1.0
+        ],
+        "b": [
+         -1.7321,
+         -0.0
+        ],
+        "c": "#23264A"
+       },
+       {
+        "a": [
+         -1.7321,
+         -0.0
+        ],
+        "b": [
+         -0.866,
+         -0.5
+        ],
+        "c": "#23264A"
+       },
+       {
+        "a": [
+         -0.866,
+         -0.5
+        ],
+        "b": [
+         0,
+         0
+        ],
+        "c": "#23264A"
+       }
+      ],
+      "angs": [
+       {
+        "at": 0,
+        "t": "?"
+       }
+      ],
+      "texts": [
+       {
+        "at": [
+         0.3,
+         0.3
+        ],
+        "t": "90°",
+        "c": "#E5484D"
+       },
+       {
+        "at": [
+         -0.42,
+         0.24
+        ],
+        "t": "?",
+        "c": "#E5484D"
+       }
+      ],
+      "dots": false
+     }
+    },
+    "answer": [
+     "(a) 180 − 60 = 120°.",
+     "(b) 180 − 30 = 150°.",
+     "(c) 90 + 120 + 150 = 360°: they fit exactly round the point."
+    ],
+    "notes": "This is why these three tiles can cover a floor together."
+   },
+   "hinge": {
+    "q": "Each exterior angle of a regular polygon is 40°. How many sides does it have?",
+    "opts": [
+     "9",
+     "40",
+     "7",
+     "320"
+    ],
+    "ans": "A",
+    "fs": "26",
+    "why": [
+     "✓ 360 ÷ 40",
+     "a guess",
+     "a guess",
+     "360 − 40"
+    ],
+    "notes": ""
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO1",
+    "Shapes 1: find each interior angle of the regular polygons.",
+    "A 60°, B 90°, C 108°, D 120°"
+   ],
+   [
+    "LO1",
+    "Find each exterior angle of a regular octagon.",
+    "45°"
+   ],
+   [
+    "LO2",
+    "Each exterior angle of a regular polygon is 60°. How many sides does it have?",
+    "6"
+   ],
+   [
+    "LO1",
+    "Find the mean angle of any quadrilateral.",
+    "90°"
+   ],
+   [
+    "LO2",
+    "Shapes 2: each regular polygon's exterior angle is shown. How many sides does each have?",
+    "A 8, B 10, C 12, D 9"
+   ]
+  ],
+  "silver": [
+   [
+    "LO1",
+    "Find each interior angle of a regular polygon with 18 sides.",
+    "160°"
+   ],
+   [
+    "LO2",
+    "Each interior angle of a regular polygon is 144°. How many sides does it have?",
+    "10"
+   ],
+   [
+    "LO2",
+    "Could a regular polygon have exterior angles of 25°? Explain.",
+    "No: 360 ÷ 25 = 14.4"
+   ],
+   [
+    "LO1",
+    "The mean interior angle of a polygon is 150°. How many sides does it have?",
+    "12"
+   ],
+   [
+    "LO1",
+    "Show in two different ways that each interior angle of a regular hexagon is 120°.",
+    "720 ÷ 6; 180 − 360 ÷ 6"
+   ]
+  ],
+  "gold": [
+   [
+    "LO2",
+    "Write an expression for each interior angle of a regular polygon with n sides.",
+    "180 − 360 ÷ n"
+   ],
+   [
+    "LO2",
+    "Which regular polygons with fewer than 10 sides have a whole-number interior angle?",
+    "3, 4, 5, 6, 8 and 9 sides (not 7)"
+   ],
+   [
+    "LO2",
+    "Each interior angle of a regular polygon is 3 times each exterior angle. How many sides does it have?",
+    "8"
+   ],
+   [
+    "LO1",
+    "In a regular polygon, interior angle − exterior angle = 100°. How many sides does it have?",
+    "9"
+   ],
+   [
+    "LO2",
+    "Could a regular polygon have interior angles of 179°? How many sides would it have?",
+    "Yes: 360"
+   ]
+  ]
+ },
+ "exitA": [
+  {
+   "q": "Find each interior angle of a regular octagon.",
+   "a": "135°"
+  },
+  {
+   "q": "Each exterior angle of a regular polygon is 18°. How many sides does it have?",
+   "a": "20"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "Find each interior angle of a regular decagon.",
+   "a": "144°"
+  },
+  {
+   "q": "Each exterior angle of a regular polygon is 15°. How many sides does it have?",
+   "a": "24"
+  }
+ ],
+ "plenary": {
+  "q": "Why must 360 ÷ (180 − the interior angle) be a whole number for a regular polygon to exist?",
+  "follow": "Next lesson: interior and exterior angles: putting it all together.",
+  "graph": {
+   "polys": {
+    "panels": [
+     {
+      "pts": [
+       [
+        -0.5878,
+        -0.809
+       ],
+       [
+        0.5878,
+        -0.809
+       ],
+       [
+        0.9511,
+        0.309
+       ],
+       [
+        0.0,
+        1.0
+       ],
+       [
+        -0.9511,
+        0.309
+       ]
+      ],
+      "angs": [
+       {
+        "at": 0,
+        "t": "108°"
+       }
+      ],
+      "ext": [
+       {
+        "at": 0,
+        "t": "72°",
+        "len": 0.3
+       }
+      ],
+      "eq": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ]
+     },
+     {
+      "pts": [
+       [
+        -0.342,
+        -0.9397
+       ],
+       [
+        0.342,
+        -0.9397
+       ],
+       [
+        0.866,
+        -0.5
+       ],
+       [
+        0.9848,
+        0.1736
+       ],
+       [
+        0.6428,
+        0.766
+       ],
+       [
+        0.0,
+        1.0
+       ],
+       [
+        -0.6428,
+        0.766
+       ],
+       [
+        -0.9848,
+        0.1736
+       ],
+       [
+        -0.866,
+        -0.5
+       ]
+      ],
+      "angs": [
+       {
+        "at": 0,
+        "t": "140°"
+       }
+      ],
+      "ext": [
+       {
+        "at": 0,
+        "t": "40°",
+        "len": 0.3
+       }
+      ],
+      "eq": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ]
+     },
+     {
+      "pts": [
+       [
+        -0.2588,
+        -0.9659
+       ],
+       [
+        0.2588,
+        -0.9659
+       ],
+       [
+        0.7071,
+        -0.7071
+       ],
+       [
+        0.9659,
+        -0.2588
+       ],
+       [
+        0.9659,
+        0.2588
+       ],
+       [
+        0.7071,
+        0.7071
+       ],
+       [
+        0.2588,
+        0.9659
+       ],
+       [
+        -0.2588,
+        0.9659
+       ],
+       [
+        -0.7071,
+        0.7071
+       ],
+       [
+        -0.9659,
+        0.2588
+       ],
+       [
+        -0.9659,
+        -0.2588
+       ],
+       [
+        -0.7071,
+        -0.7071
+       ]
+      ],
+      "angs": [
+       {
+        "at": 0,
+        "t": "150°"
+       }
+      ],
+      "ext": [
+       {
+        "at": 0,
+        "t": "30°",
+        "len": 0.3
+       }
+      ],
+      "eq": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11
+      ]
+     }
+    ],
+    "cols": 3,
+    "pa": 1.0
+   }
+  },
+  "notes": "It's the number of sides: the exterior angles must fit into 360° exactly."
+ }
+}
