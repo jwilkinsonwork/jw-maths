@@ -600,6 +600,14 @@ o("U11-L11", "m", "0-yellow-0", "one", 1); o("U11-L11", "m", "0-yellow-1", "drop
 o("U11-L11", "m", "1-yellow-0", "one", 1); o("U11-L11", "m", "1-yellow-1", "drop", why="a missing exterior angle: Lesson 9"); o("U11-L11", "m", "1-yellow-2", "drop", why="the same skill as 1-yellow-0")
 o("U11-L11", "h", "0-red-0", "drop", why="the same skill as the stepped question"); o("U11-L11", "h", "0-red-1", "one", 2, why="360 − the angles you know, then which regular polygon"); o("U11-L11", "h", "0-red-2", "drop", why="the same skill as 0-yellow-0")
 o("U11-L11", "h", "1-red-0", "one", 2, why="total of all five − 360"); o("U11-L11", "h", "1-red-1", "one", 2, why="set up an equation for n"); o("U11-L11", "h", "1-red-2", "drop", why="the same skill as 1-red-0")
+# U11-L12 Angle notation
+o("U11-L12", "*", "x-", "drop", why=DUP)
+o("U11-L12", "e", "0-green-0", "drop", why="reading a labelled angle"); o("U11-L12", "e", "0-green-1", "one", 1); o("U11-L12", "e", "0-green-2", "drop", why="the same skill as 0-green-1")
+o("U11-L12", "e", "1-green-0", "drop", why="the same skill as 1-yellow-0"); o("U11-L12", "e", "1-green-1", "one", 1); o("U11-L12", "e", "1-green-2", "drop", why="the same skill as the stepped question")
+o("U11-L12", "m", "0-yellow-0", "drop", why="the same skill as 0-red-1"); o("U11-L12", "m", "0-yellow-1", "drop", why="the same skill as 0-green-1"); o("U11-L12", "m", "0-yellow-2", "drop", why=CHO)
+o("U11-L12", "m", "1-yellow-0", "one", 1); o("U11-L12", "m", "1-yellow-1", "drop", why="the same skill as 1-green-1"); o("U11-L12", "m", "1-yellow-2", "drop", why="the same skill as the stepped question")
+o("U11-L12", "h", "0-red-0", "drop", why="angles in a quadrilateral: Lesson 8"); o("U11-L12", "h", "0-red-1", "one", 2, why="two triangles, then add"); o("U11-L12", "h", "0-red-2", "one", 2, why="solve for x, then the named angle")
+o("U11-L12", "h", "1-red-0", "one", 2, why="isosceles triangles at the edges"); o("U11-L12", "h", "1-red-1", "drop", why="the same skill as Lesson 11's stepped question"); o("U11-L12", "h", "1-red-2", "one", 2, why="work back from the centre angle")
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -2376,6 +2384,26 @@ def j_U11L11_set():
     return J("j-U11L11-set", 2, q, right, "Total (°)", T, f"They add up to {f(T)}°. A {pn} needs ({k} − 2) × 180 = {f(S)}°, so {who} is {'right' if right else 'wrong'}.", "Add the angles and compare with (n − 2) × 180.")
 STEPS2.update({"U11-L11": [(s_U11L11_diag, "medium")]})
 GENS2.update({"U11-L11": [(j_U11L11_set, "medium")]})
+
+# ---- Unit 11 Lesson 12 ----
+_RN12 = {5: "regular pentagon", 6: "regular hexagon", 8: "regular octagon", 9: "regular nonagon", 10: "regular decagon", 12: "regular dodecagon"}
+def s_U11L12_oab():
+    n = rng.choice([5, 6, 8, 9, 10, 12]); c = 360 // n; v = (180 - c) / 2; nm = "".join(chr(65 + k) for k in range(n))
+    fb = lambda x: f(x) if x == int(x) else str(x)
+    q = f"{nm} is a {_RN12[n]} with centre O. Find ∠OAB."
+    return STP("st-U11L12-oab", 2, q, [("∠AOB (°)", c, f"360 ÷ {n}")], ("∠OAB (°)", v), "(180-s[0])/2",
+        "The angles round O share 360°. Triangle AOB is isosceles (OA = OB).", f"∠AOB = 360 ÷ {n} = {c}°. ∠OAB = (180 − {c}) ÷ 2 = {fb(v)}°.")
+def j_U11L12_name():
+    who = rng.choice(NAMES); L = rng.choice([["P", "Q", "R"], ["A", "B", "C"], ["X", "Y", "Z"], ["L", "M", "N"]])
+    x = 5 * rng.randint(7, 16); y = 5 * rng.randint(7, 16); z = 180 - x - y
+    if z < 20: return None
+    right = rng.random() < 0.5
+    nm = f"∠{L[1]}{L[0]}{L[2]}" if right else f"∠{L[0]}{L[1]}{L[2]}"
+    q = f"In triangle {''.join(L)}, the angle at {L[0]} is {x}° and the angle at {L[1]} is {y}°. {who} says the angle at {L[0]} can be written {nm}. Is {who} right? Find ∠{L[0]}{L[2]}{L[1]}."
+    if z in nums_in(q): return None
+    return J("j-U11L12-name", 1, q, right, "Angle (°)", z, f"The vertex goes in the middle: the angle at {L[0]} is ∠{L[1]}{L[0]}{L[2]}, so {who} is {'right' if right else 'wrong'}. ∠{L[0]}{L[2]}{L[1]} is the angle at {L[2]}: 180 − {x} − {y} = {z}°.", "The middle letter is the vertex.")
+STEPS2.update({"U11-L12": [(s_U11L12_oab, "medium")]})
+GENS2.update({"U11-L12": [(j_U11L12_name, "medium")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():

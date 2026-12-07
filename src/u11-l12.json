@@ -1,0 +1,2334 @@
+{
+ "id": "U11-L12",
+ "unit": "Year 8 · Angles in polygons",
+ "title": "Angle notation",
+ "objectives": [
+  {
+   "n": "1",
+   "short": "Naming angles",
+   "head": "Naming angles with three letters",
+   "text": "I can name an angle with three letters, with the vertex in the middle, and find angles described this way.",
+   "pos": "Be able to describe angles by stating the name of vertices; understand angle notation conventions",
+   "cycle": "Part 1"
+  },
+  {
+   "n": "2",
+   "short": "Regular polygons",
+   "head": "Angle notation in regular polygons",
+   "text": "I can find angles such as ∠ABC, ∠AOB and ∠OAB in regular polygons, using what I know about their angles.",
+   "pos": "Be able to find the size of missing angles applying what is known about angles in regular polygons",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: name angles with three letters"
+  ],
+  [
+   "24–39",
+   "Part 2: find named angles in regular polygons (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Exit ticket B slips.",
+ "prereq": [
+  {
+   "title": "Angles in a triangle",
+   "remind": "They add up to 180°.",
+   "eg": "40°, 110° and 30°"
+  },
+  {
+   "title": "Regular polygon angles",
+   "remind": "Exterior 360 ÷ n; interior 180 − exterior.",
+   "eg": "regular pentagon: 72° and 108°"
+  },
+  {
+   "title": "Isosceles triangle",
+   "remind": "Two equal sides, two equal base angles.",
+   "eg": "top 72°, base angles 54° each"
+  }
+ ],
+ "explore": {
+  "title": "name the angle",
+  "intro": "An angle is marked on the shape. Click three letters to name it, then check. The vertex of the angle goes in the middle.",
+  "prompts": [
+   "Which letter always goes in the middle?",
+   "Does ∠ABC mean the same as ∠CBA?",
+   "Why isn't one letter, like ∠B, always enough?",
+   "Name an angle that isn't at a corner of the shape."
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Angle notation",
+   "meaning": "Naming an angle by three letters, with the vertex in the middle, or with a small hat (^) over the vertex letter.",
+   "eg": "angle ABC, or ∠ABC: the angle at B",
+   "match": "Three letters, vertex in the middle.",
+   "tr": {
+    "ar": "ترميز الزوايا",
+    "bn": "কোণের সংকেত",
+    "zh": "角的记法",
+    "fr": "Notation des angles",
+    "pl": "Oznaczanie kątów",
+    "pt": "Notação de ângulos",
+    "ro": "Notația unghiurilor",
+    "es": "Notación de ángulos",
+    "tr": "Açı gösterimi",
+    "uk": "Позначення кутів",
+    "ur": "زاویہ کی علامت"
+   }
+  },
+  {
+   "word": "Vertex",
+   "meaning": "A corner of a shape, where two sides meet. The plural is vertices.",
+   "eg": "a triangle has 3 vertices",
+   "match": "A corner, where two sides meet.",
+   "tr": {
+    "ar": "رأس",
+    "bn": "শীর্ষবিন্দু",
+    "zh": "顶点",
+    "fr": "Sommet",
+    "pl": "Wierzchołek",
+    "pt": "Vértice",
+    "ro": "Vârf",
+    "es": "Vértice",
+    "tr": "Köşe",
+    "uk": "Вершина",
+    "ur": "راس"
+   }
+  },
+  {
+   "word": "Interior angle",
+   "meaning": "An angle inside a polygon, between two sides that meet at a vertex.",
+   "eg": "each interior angle of a square is 90°",
+   "match": "An angle inside the shape at a corner.",
+   "tr": {
+    "ar": "زاوية داخلية",
+    "bn": "অন্তঃস্থ কোণ",
+    "zh": "内角",
+    "fr": "Angle intérieur",
+    "pl": "Kąt wewnętrzny",
+    "pt": "Ângulo interno",
+    "ro": "Unghi interior",
+    "es": "Ángulo interior",
+    "tr": "İç açı",
+    "uk": "Внутрішній кут",
+    "ur": "اندرونی زاویہ"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · U11 L11 Interior and exterior angles",
+   "q": "A regular hexagon and a square share a side. Find the angle outside both at a shared corner.",
+   "a": "150°"
+  },
+  {
+   "tag": "LAST WEEK · U11 L8 Finding missing angles in polygons",
+   "q": "A quadrilateral has angles 85°, 95° and 100°. Find the fourth angle.",
+   "a": "80°"
+  },
+  {
+   "tag": "LAST MONTH · U10 L4 Lines of best fit",
+   "q": "Find the mean of the x values 2, 4, 7, 8 and 9.",
+   "a": "6"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U13 L4 Prime deductions",
+   "q": "I am a prime number between 30 and 40. My digits add up to 4. What number am I?",
+   "a": "31"
+  }
+ ],
+ "work": {
+  "dn0": true
+ },
+ "cycles": [
+  {
+   "short": "Naming angles",
+   "title": "Naming angles with three letters",
+   "los": "Objective 1",
+   "sectionAnim": "name",
+   "concept": {
+    "title": "The vertex goes in the middle",
+    "points": [
+     "∠ABC (say \"angle ABC\") is the angle at B, between the lines BA and BC. The middle letter is the vertex.",
+     "∠ABC and ∠CBA are the same angle: the outer letters can go either way round.",
+     "Three letters matter when several angles meet at one point: at A, ∠BAC, ∠CAD and ∠BAD are all different."
+    ],
+    "key": "∠ABC: the angle at B, between BA and BC.",
+    "graph": {
+     "poly": {
+      "pts": [
+       [
+        0,
+        0
+       ],
+       [
+        1.6304,
+        -1.3681
+       ],
+       [
+        4.0,
+        0
+       ],
+       [
+        2.5196,
+        1.7643
+       ]
+      ],
+      "labels": [
+       "A",
+       "B",
+       "C",
+       "D"
+      ],
+      "diags": [
+       [
+        0,
+        2
+       ]
+      ],
+      "angs": [
+       {
+        "at": 1,
+        "t": "110°"
+       },
+       {
+        "at": 3,
+        "t": "95°"
+       }
+      ],
+      "arcs": [
+       {
+        "c": [
+         0,
+         0
+        ],
+        "a": [
+         1.6304,
+         -1.3681
+        ],
+        "b": [
+         4.0,
+         0
+        ],
+        "t": "40°"
+       },
+       {
+        "c": [
+         0,
+         0
+        ],
+        "a": [
+         4.0,
+         0
+        ],
+        "b": [
+         2.5196,
+         1.7643
+        ],
+        "t": "35°"
+       }
+      ]
+     }
+    },
+    "notes": "∠BAC = 40°, ∠CAD = 35°, so ∠BAD = 75°."
+   },
+   "pairs": [
+    {
+     "change": "naming a marked angle.",
+     "method": {
+      "title": "Name the marked angle",
+      "steps": [
+       [
+        "Find the vertex: it goes in the middle.",
+        "Q"
+       ],
+       [
+        "Find the two arms: their other ends go outside.",
+        "P and R"
+       ],
+       [
+        "Write it.",
+        "∠PQR (or ∠RQP)"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Name the marked angle.",
+      "steps": [
+       "Q",
+       "P, R",
+       "∠PQR"
+      ],
+      "graph": {
+       "poly": {
+        "pts": [
+         [
+          0,
+          0
+         ],
+         [
+          3.0,
+          0
+         ],
+         [
+          2.1697,
+          3.0987
+         ]
+        ],
+        "labels": [
+         "P",
+         "Q",
+         "R"
+        ],
+        "arcs": [
+         {
+          "c": [
+           3.0,
+           0
+          ],
+          "a": [
+           2.1697,
+           3.0987
+          ],
+          "b": [
+           0,
+           0
+          ],
+          "t": "?"
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "Name the marked angle.",
+      "steps": [
+       "Z",
+       "Y, W",
+       "∠YZW"
+      ],
+      "graph": {
+       "poly": {
+        "pts": [
+         [
+          0,
+          0
+         ],
+         [
+          3.2,
+          0
+         ],
+         [
+          3.6,
+          2.2
+         ],
+         [
+          0.4,
+          2.6
+         ]
+        ],
+        "labels": [
+         "W",
+         "X",
+         "Y",
+         "Z"
+        ],
+        "angs": [
+         {
+          "at": 3,
+          "t": "?"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "finding a named angle.",
+     "method": {
+      "title": "Find a named angle",
+      "steps": [
+       [
+        "Read each name: find each angle on the shape.",
+        "∠BAC at A, ∠ABC at B"
+       ],
+       [
+        "Use the angle fact for the shape.",
+        "angles in a triangle: 180°"
+       ],
+       [
+        "Find the missing angle.",
+        "∠ACB = 180 − 50 − 70 = 60°"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "In triangle ABC, ∠BAC = 50° and ∠ABC = 70°. Find ∠ACB.",
+      "steps": [
+       "at A and B",
+       "180°",
+       "60°"
+      ],
+      "graph": {
+       "poly": {
+        "pts": [
+         [
+          0,
+          0
+         ],
+         [
+          3.0,
+          0
+         ],
+         [
+          2.0924,
+          2.4936
+         ]
+        ],
+        "labels": [
+         "A",
+         "B",
+         "C"
+        ],
+        "angs": [
+         {
+          "at": 0,
+          "t": "50°"
+         },
+         {
+          "at": 1,
+          "t": "70°"
+         },
+         {
+          "at": 2,
+          "t": "?"
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "In quadrilateral ABCD, ∠DAB = 80°, ∠ABC = 95° and ∠BCD = 100°. Find ∠CDA.",
+      "steps": [
+       "at A, B and C",
+       "360°",
+       "85°"
+      ],
+      "graph": {
+       "poly": {
+        "pts": [
+         [
+          0,
+          0
+         ],
+         [
+          3.4,
+          0
+         ],
+         [
+          3.9,
+          2.4
+         ],
+         [
+          0.5,
+          2.9
+         ]
+        ],
+        "labels": [
+         "A",
+         "B",
+         "C",
+         "D"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "angles that aren't whole corners.",
+     "method": {
+      "title": "Part of a corner",
+      "steps": [
+       [
+        "∠BCA is at C, between CB and CA: only part of the corner.",
+        "in triangle ABC"
+       ],
+       [
+        "Use the triangle.",
+        "180 − 40 − 110"
+       ],
+       [
+        "Angle.",
+        "∠BCA = 30°"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Use the diagram. Find ∠BCA.",
+      "steps": [
+       "triangle ABC",
+       "180 − 40 − 110",
+       "30°"
+      ],
+      "graph": {
+       "poly": {
+        "pts": [
+         [
+          0,
+          0
+         ],
+         [
+          1.6304,
+          -1.3681
+         ],
+         [
+          4.0,
+          0
+         ],
+         [
+          2.5196,
+          1.7643
+         ]
+        ],
+        "labels": [
+         "A",
+         "B",
+         "C",
+         "D"
+        ],
+        "diags": [
+         [
+          0,
+          2
+         ]
+        ],
+        "angs": [
+         {
+          "at": 1,
+          "t": "110°"
+         },
+         {
+          "at": 3,
+          "t": "95°"
+         }
+        ],
+        "arcs": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "a": [
+           1.6304,
+           -1.3681
+          ],
+          "b": [
+           4.0,
+           0
+          ],
+          "t": "40°"
+         },
+         {
+          "c": [
+           0,
+           0
+          ],
+          "a": [
+           4.0,
+           0
+          ],
+          "b": [
+           2.5196,
+           1.7643
+          ],
+          "t": "35°"
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "Use the diagram. Find ∠ACD.",
+      "steps": [
+       "triangle ACD",
+       "180 − 35 − 95",
+       "50°"
+      ],
+      "graph": {
+       "poly": {
+        "pts": [
+         [
+          0,
+          0
+         ],
+         [
+          1.6304,
+          -1.3681
+         ],
+         [
+          4.0,
+          0
+         ],
+         [
+          2.5196,
+          1.7643
+         ]
+        ],
+        "labels": [
+         "A",
+         "B",
+         "C",
+         "D"
+        ],
+        "diags": [
+         [
+          0,
+          2
+         ]
+        ],
+        "angs": [
+         {
+          "at": 1,
+          "t": "110°"
+         },
+         {
+          "at": 3,
+          "t": "95°"
+         }
+        ],
+        "arcs": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "a": [
+           1.6304,
+           -1.3681
+          ],
+          "b": [
+           4.0,
+           0
+          ],
+          "t": "40°"
+         },
+         {
+          "c": [
+           0,
+           0
+          ],
+          "a": [
+           4.0,
+           0
+          ],
+          "b": [
+           2.5196,
+           1.7643
+          ],
+          "t": "35°"
+         }
+        ]
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "In ∠ABC the {middle} letter is the vertex. The angle is between the lines BA and {BC}. ∠ABC and ∠{CBA} are the same angle. Three letters are needed when several angles meet at the same {point}.",
+    "extra": [
+     "first",
+     "AC",
+     "BAC"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "In ∠PQR, where is the angle?",
+     "opts": [
+      "At Q",
+      "At P",
+      "At R",
+      "On the line PR"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ The middle letter",
+      "The first letter isn't the vertex",
+      "The last letter isn't the vertex",
+      "It's at a point"
+     ],
+     "notes": ""
+    },
+    {
+     "q": "Use the diagram on the board: ∠BAC = 40° and ∠CAD = 35°. What is ∠BAD?",
+     "opts": [
+      "75°",
+      "5°",
+      "40°",
+      "35°"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 40 + 35",
+      "Subtracted",
+      "Just ∠BAC",
+      "Just ∠CAD"
+     ],
+     "notes": "Show the concept diagram."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Sam",
+     "task": "Name the marked angle at Q in triangle PQR.",
+     "lines": [
+      "the angle is at Q",
+      "so it's ∠QPR",
+      "(or ∠QRP)"
+     ],
+     "wrong": 1,
+     "why": "The vertex goes in the middle, not first. ∠QPR would be the angle at P. The angle at Q is ∠PQR (or ∠RQP).",
+     "fix": [
+      "the angle is at Q",
+      "so it's ∠PQR",
+      "(or ∠RQP)"
+     ],
+     "graph": {
+      "poly": {
+       "pts": [
+        [
+         0,
+         0
+        ],
+        [
+         3.0,
+         0
+        ],
+        [
+         2.1697,
+         3.0987
+        ]
+       ],
+       "labels": [
+        "P",
+        "Q",
+        "R"
+       ],
+       "angs": [
+        {
+         "at": 1,
+         "t": "?"
+        }
+       ]
+      }
+     },
+     "notes": "Middle letter = vertex."
+    }
+   ],
+   "activity": {
+    "title": "Naming angles with three letters",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Use the diagram. What is ∠ABC?",
+       "a": "110°"
+      },
+      {
+       "q": "Use the diagram. Find ∠BCA.",
+       "a": "30°"
+      },
+      {
+       "q": "Use the diagram. Find ∠ACD.",
+       "a": "50°"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "Use the diagram. Find ∠BCD.",
+       "a": "80°"
+      },
+      {
+       "q": "In triangle PQR, ∠PQR = 64° and ∠QRP = 58°. Find ∠RPQ.",
+       "a": "58°"
+      },
+      {
+       "q": "Where is ∠XYZ?",
+       "a": "At Y"
+      }
+     ],
+     "red": [
+      {
+       "q": "In quadrilateral ABCD, ∠DAB = 80°, ∠ABC = 95° and ∠BCD = 100°. Find ∠CDA.",
+       "a": "85°"
+      },
+      {
+       "q": "Use the diagram. Find ∠BAD + ∠BCD.",
+       "a": "155°"
+      },
+      {
+       "q": "In triangle ABC, ∠BAC = x, ∠ABC = 2x and ∠BCA = 3x. Find ∠ABC.",
+       "a": "60°"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "poly": {
+      "pts": [
+       [
+        0,
+        0
+       ],
+       [
+        1.6304,
+        -1.3681
+       ],
+       [
+        4.0,
+        0
+       ],
+       [
+        2.5196,
+        1.7643
+       ]
+      ],
+      "labels": [
+       "A",
+       "B",
+       "C",
+       "D"
+      ],
+      "diags": [
+       [
+        0,
+        2
+       ]
+      ],
+      "angs": [
+       {
+        "at": 1,
+        "t": "110°"
+       },
+       {
+        "at": 3,
+        "t": "95°"
+       }
+      ],
+      "arcs": [
+       {
+        "c": [
+         0,
+         0
+        ],
+        "a": [
+         1.6304,
+         -1.3681
+        ],
+        "b": [
+         4.0,
+         0
+        ],
+        "t": "40°"
+       },
+       {
+        "c": [
+         0,
+         0
+        ],
+        "a": [
+         4.0,
+         0
+        ],
+        "b": [
+         2.5196,
+         1.7643
+        ],
+        "t": "35°"
+       }
+      ]
+     }
+    }
+   },
+   "hinge": {
+    "q": "In triangle PQR, where is ∠QRP?",
+    "opts": [
+     "At R",
+     "At Q",
+     "At P",
+     "Between Q and P"
+    ],
+    "ans": "A",
+    "fs": "26",
+    "why": [
+     "✓ The middle letter",
+     "Sam's mistake: the first letter",
+     "The last letter",
+     "It's at a vertex"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "short": "Regular polygons",
+   "title": "Angle notation in regular polygons",
+   "los": "Objective 2",
+   "sectionAnim": "regs",
+   "concept": {
+    "title": "Three angles to know",
+    "points": [
+     "∠ABC is an interior angle of the regular polygon: 180 − 360 ÷ n.",
+     "O is the centre. The n angles round O, like ∠AOB, are equal: 360 ÷ n each.",
+     "Triangle AOB is isosceles (OA = OB), so ∠OAB = ∠OBA = (180 − ∠AOB) ÷ 2: half the interior angle."
+    ],
+    "key": "∠AOB = 360 ÷ n; ∠OAB = (180 − ∠AOB) ÷ 2; ∠ABC = 180 − 360 ÷ n.",
+    "graph": {
+     "poly": {
+      "pts": [
+       [
+        -0.5,
+        -0.866
+       ],
+       [
+        0.5,
+        -0.866
+       ],
+       [
+        1.0,
+        -0.0
+       ],
+       [
+        0.5,
+        0.866
+       ],
+       [
+        -0.5,
+        0.866
+       ],
+       [
+        -1.0,
+        0.0
+       ]
+      ],
+      "labels": [
+       "A",
+       "B",
+       "C",
+       "D",
+       "E",
+       "F"
+      ],
+      "eq": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "extra": [
+       {
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         -0.5,
+         -0.866
+        ],
+        "c": "#3E7BFA",
+        "dash": true
+       },
+       {
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         0.5,
+         -0.866
+        ],
+        "c": "#3E7BFA",
+        "dash": true
+       }
+      ],
+      "texts": [
+       {
+        "at": [
+         0.07,
+         0.1
+        ],
+        "t": "O",
+        "c": "#23264A"
+       }
+      ],
+      "arcs": [
+       {
+        "c": [
+         0,
+         0
+        ],
+        "a": [
+         -0.5,
+         -0.866
+        ],
+        "b": [
+         0.5,
+         -0.866
+        ],
+        "t": "?"
+       }
+      ]
+     }
+    },
+    "notes": "Regular hexagon: ∠AOB = 60°, ∠OAB = 60°, ∠ABC = 120°."
+   },
+   "pairs": [
+    {
+     "change": "an interior angle.",
+     "method": {
+      "title": "∠ABC",
+      "steps": [
+       [
+        "Exterior angle.",
+        "360 ÷ 5 = 72"
+       ],
+       [
+        "Interior angle.",
+        "180 − 72"
+       ],
+       [
+        "∠ABC.",
+        "108°"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "ABCDE is a regular pentagon. Find ∠ABC.",
+      "steps": [
+       "72",
+       "180 − 72",
+       "108°"
+      ],
+      "graph": {
+       "poly": {
+        "pts": [
+         [
+          -0.5878,
+          -0.809
+         ],
+         [
+          0.5878,
+          -0.809
+         ],
+         [
+          0.9511,
+          0.309
+         ],
+         [
+          0.0,
+          1.0
+         ],
+         [
+          -0.9511,
+          0.309
+         ]
+        ],
+        "labels": [
+         "A",
+         "B",
+         "C",
+         "D",
+         "E"
+        ],
+        "eq": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "arcs": [
+         {
+          "c": [
+           0.5878,
+           -0.809
+          ],
+          "a": [
+           0.9511,
+           0.309
+          ],
+          "b": [
+           -0.5878,
+           -0.809
+          ],
+          "t": "?"
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "ABCDEFGH is a regular octagon. Find ∠BCD.",
+      "steps": [
+       "45",
+       "180 − 45",
+       "135°"
+      ],
+      "graph": {
+       "poly": {
+        "pts": [
+         [
+          -0.3827,
+          -0.9239
+         ],
+         [
+          0.3827,
+          -0.9239
+         ],
+         [
+          0.9239,
+          -0.3827
+         ],
+         [
+          0.9239,
+          0.3827
+         ],
+         [
+          0.3827,
+          0.9239
+         ],
+         [
+          -0.3827,
+          0.9239
+         ],
+         [
+          -0.9239,
+          0.3827
+         ],
+         [
+          -0.9239,
+          -0.3827
+         ]
+        ],
+        "labels": [
+         "A",
+         "B",
+         "C",
+         "D",
+         "E",
+         "F",
+         "G",
+         "H"
+        ],
+        "eq": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "arcs": [
+         {
+          "c": [
+           0.9239,
+           -0.3827
+          ],
+          "a": [
+           0.9239,
+           0.3827
+          ],
+          "b": [
+           0.3827,
+           -0.9239
+          ],
+          "t": "?"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "an angle at the centre.",
+     "method": {
+      "title": "∠AOB",
+      "steps": [
+       [
+        "Angles round O: n equal angles.",
+        "6 angles"
+       ],
+       [
+        "Share 360°.",
+        "360 ÷ 6"
+       ],
+       [
+        "∠AOB.",
+        "60°"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "ABCDEF is a regular hexagon with centre O. Find ∠AOB.",
+      "steps": [
+       "6",
+       "360 ÷ 6",
+       "60°"
+      ],
+      "graph": {
+       "poly": {
+        "pts": [
+         [
+          -0.5,
+          -0.866
+         ],
+         [
+          0.5,
+          -0.866
+         ],
+         [
+          1.0,
+          -0.0
+         ],
+         [
+          0.5,
+          0.866
+         ],
+         [
+          -0.5,
+          0.866
+         ],
+         [
+          -1.0,
+          0.0
+         ]
+        ],
+        "labels": [
+         "A",
+         "B",
+         "C",
+         "D",
+         "E",
+         "F"
+        ],
+        "eq": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "extra": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           -0.5,
+           -0.866
+          ],
+          "c": "#3E7BFA",
+          "dash": true
+         },
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           0.5,
+           -0.866
+          ],
+          "c": "#3E7BFA",
+          "dash": true
+         }
+        ],
+        "texts": [
+         {
+          "at": [
+           0.07,
+           0.1
+          ],
+          "t": "O",
+          "c": "#23264A"
+         }
+        ],
+        "arcs": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "a": [
+           -0.5,
+           -0.866
+          ],
+          "b": [
+           0.5,
+           -0.866
+          ],
+          "t": "?"
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "ABCDEFGHIJ is a regular decagon with centre O. Find ∠AOB.",
+      "steps": [
+       "10",
+       "360 ÷ 10",
+       "36°"
+      ],
+      "graph": {
+       "poly": {
+        "pts": [
+         [
+          -0.309,
+          -0.9511
+         ],
+         [
+          0.309,
+          -0.9511
+         ],
+         [
+          0.809,
+          -0.5878
+         ],
+         [
+          1.0,
+          -0.0
+         ],
+         [
+          0.809,
+          0.5878
+         ],
+         [
+          0.309,
+          0.9511
+         ],
+         [
+          -0.309,
+          0.9511
+         ],
+         [
+          -0.809,
+          0.5878
+         ],
+         [
+          -1.0,
+          0.0
+         ],
+         [
+          -0.809,
+          -0.5878
+         ]
+        ],
+        "labels": [
+         "A",
+         "B",
+         "C",
+         "D",
+         "E",
+         "F",
+         "G",
+         "H",
+         "I",
+         "J"
+        ],
+        "eq": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9
+        ],
+        "extra": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           -0.309,
+           -0.9511
+          ],
+          "c": "#3E7BFA",
+          "dash": true
+         },
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           0.309,
+           -0.9511
+          ],
+          "c": "#3E7BFA",
+          "dash": true
+         }
+        ],
+        "texts": [
+         {
+          "at": [
+           0.07,
+           0.1
+          ],
+          "t": "O",
+          "c": "#23264A"
+         }
+        ],
+        "arcs": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "a": [
+           -0.309,
+           -0.9511
+          ],
+          "b": [
+           0.309,
+           -0.9511
+          ],
+          "t": "?"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "an isosceles triangle from the centre.",
+     "method": {
+      "title": "∠OAB",
+      "steps": [
+       [
+        "∠AOB first.",
+        "360 ÷ 5 = 72"
+       ],
+       [
+        "Triangle AOB is isosceles: share what's left.",
+        "180 − 72 = 108"
+       ],
+       [
+        "∠OAB.",
+        "108 ÷ 2 = 54°"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "ABCDE is a regular pentagon with centre O. Find ∠OAB.",
+      "steps": [
+       "72",
+       "108",
+       "54°"
+      ],
+      "graph": {
+       "poly": {
+        "pts": [
+         [
+          -0.5878,
+          -0.809
+         ],
+         [
+          0.5878,
+          -0.809
+         ],
+         [
+          0.9511,
+          0.309
+         ],
+         [
+          0.0,
+          1.0
+         ],
+         [
+          -0.9511,
+          0.309
+         ]
+        ],
+        "labels": [
+         "A",
+         "B",
+         "C",
+         "D",
+         "E"
+        ],
+        "eq": [
+         0,
+         1,
+         2,
+         3,
+         4
+        ],
+        "extra": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           -0.5878,
+           -0.809
+          ],
+          "c": "#3E7BFA",
+          "dash": true
+         },
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           0.5878,
+           -0.809
+          ],
+          "c": "#3E7BFA",
+          "dash": true
+         }
+        ],
+        "texts": [
+         {
+          "at": [
+           0.07,
+           0.1
+          ],
+          "t": "O",
+          "c": "#23264A"
+         }
+        ],
+        "arcs": [
+         {
+          "c": [
+           -0.5878,
+           -0.809
+          ],
+          "a": [
+           0.5878,
+           -0.809
+          ],
+          "b": [
+           0,
+           0
+          ],
+          "t": "?"
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "ABCDEFGHI is a regular nonagon with centre O. Find ∠OAB.",
+      "steps": [
+       "40",
+       "140",
+       "70°"
+      ],
+      "graph": {
+       "poly": {
+        "pts": [
+         [
+          -0.342,
+          -0.9397
+         ],
+         [
+          0.342,
+          -0.9397
+         ],
+         [
+          0.866,
+          -0.5
+         ],
+         [
+          0.9848,
+          0.1736
+         ],
+         [
+          0.6428,
+          0.766
+         ],
+         [
+          0.0,
+          1.0
+         ],
+         [
+          -0.6428,
+          0.766
+         ],
+         [
+          -0.9848,
+          0.1736
+         ],
+         [
+          -0.866,
+          -0.5
+         ]
+        ],
+        "labels": [
+         "A",
+         "B",
+         "C",
+         "D",
+         "E",
+         "F",
+         "G",
+         "H",
+         "I"
+        ],
+        "eq": [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8
+        ],
+        "extra": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           -0.342,
+           -0.9397
+          ],
+          "c": "#3E7BFA",
+          "dash": true
+         },
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           0.342,
+           -0.9397
+          ],
+          "c": "#3E7BFA",
+          "dash": true
+         }
+        ],
+        "texts": [
+         {
+          "at": [
+           0.07,
+           0.1
+          ],
+          "t": "O",
+          "c": "#23264A"
+         }
+        ],
+        "arcs": [
+         {
+          "c": [
+           -0.342,
+           -0.9397
+          ],
+          "a": [
+           0.342,
+           -0.9397
+          ],
+          "b": [
+           0,
+           0
+          ],
+          "t": "?"
+         }
+        ]
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "In a regular polygon with centre O, ∠AOB = 360 ÷ {n}. Triangle AOB is {isosceles}, so ∠OAB = (180 − ∠AOB) ÷ {2}. ∠ABC is an {interior} angle.",
+    "extra": [
+     "exterior",
+     "equilateral",
+     "3"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "ABCDEF is a regular hexagon with centre O. What is ∠AOB?",
+     "opts": [
+      "60°",
+      "120°",
+      "30°",
+      "360°"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 360 ÷ 6",
+      "That's ∠ABC",
+      "Halved",
+      "All the way round"
+     ],
+     "notes": ""
+    },
+    {
+     "q": "ABCDEFGH is a regular octagon with centre O. What is ∠OAB?",
+     "opts": [
+      "67.5°",
+      "45°",
+      "135°",
+      "22.5°"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ (180 − 45) ÷ 2",
+      "That's ∠AOB",
+      "That's ∠ABC",
+      "45 ÷ 2"
+     ],
+     "notes": ""
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Ava",
+     "task": "ABCDEF is a regular hexagon with centre O. Find ∠AOB.",
+     "lines": [
+      "the interior angle of a regular hexagon is 120°",
+      "∠AOB is an angle of the hexagon",
+      "so ∠AOB = 120°"
+     ],
+     "wrong": 1,
+     "why": "The middle letter is O, the centre, not a corner of the hexagon. Six equal angles fit round O, so ∠AOB = 360 ÷ 6.",
+     "fix": [
+      "six equal angles fit round the centre O",
+      "360 ÷ 6 = 60",
+      "so ∠AOB = 60°"
+     ],
+     "graph": {
+      "poly": {
+       "pts": [
+        [
+         -0.5,
+         -0.866
+        ],
+        [
+         0.5,
+         -0.866
+        ],
+        [
+         1.0,
+         -0.0
+        ],
+        [
+         0.5,
+         0.866
+        ],
+        [
+         -0.5,
+         0.866
+        ],
+        [
+         -1.0,
+         0.0
+        ]
+       ],
+       "labels": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+       ],
+       "eq": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "extra": [
+        {
+         "a": [
+          0,
+          0
+         ],
+         "b": [
+          -0.5,
+          -0.866
+         ],
+         "c": "#3E7BFA",
+         "dash": true
+        },
+        {
+         "a": [
+          0,
+          0
+         ],
+         "b": [
+          0.5,
+          -0.866
+         ],
+         "c": "#3E7BFA",
+         "dash": true
+        }
+       ],
+       "texts": [
+        {
+         "at": [
+          0.07,
+          0.1
+         ],
+         "t": "O",
+         "c": "#23264A"
+        }
+       ],
+       "arcs": [
+        {
+         "c": [
+          0,
+          0
+         ],
+         "a": [
+          -0.5,
+          -0.866
+         ],
+         "b": [
+          0.5,
+          -0.866
+         ],
+         "t": "?"
+        }
+       ]
+      }
+     },
+     "notes": "Read the middle letter first."
+    }
+   ],
+   "activity": {
+    "title": "Angle notation in regular polygons",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Use the diagram. ABCDEF is a regular hexagon with centre O. Find ∠ABC.",
+       "a": "120°"
+      },
+      {
+       "q": "Use the diagram. Find ∠AOB.",
+       "a": "60°"
+      },
+      {
+       "q": "Use the diagram. Find ∠OAB.",
+       "a": "60°"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "ABCDE is a regular pentagon. Find ∠ABC.",
+       "a": "108°"
+      },
+      {
+       "q": "ABCDEFGH is a regular octagon with centre O. Find ∠AOB.",
+       "a": "45°"
+      },
+      {
+       "q": "ABCDE is a regular pentagon with centre O. Find ∠OAB.",
+       "a": "54°"
+      }
+     ],
+     "red": [
+      {
+       "q": "ABCDEF is a regular hexagon. Find ∠ACE.",
+       "a": "60°"
+      },
+      {
+       "q": "ABCDE is a regular pentagon. Find ∠ACD.",
+       "a": "72°"
+      },
+      {
+       "q": "A regular polygon has centre O, and ∠AOB = 24°. How many sides does it have?",
+       "a": "15"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "poly": {
+      "pts": [
+       [
+        -0.5,
+        -0.866
+       ],
+       [
+        0.5,
+        -0.866
+       ],
+       [
+        1.0,
+        -0.0
+       ],
+       [
+        0.5,
+        0.866
+       ],
+       [
+        -0.5,
+        0.866
+       ],
+       [
+        -1.0,
+        0.0
+       ]
+      ],
+      "labels": [
+       "A",
+       "B",
+       "C",
+       "D",
+       "E",
+       "F"
+      ],
+      "eq": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "extra": [
+       {
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         -0.5,
+         -0.866
+        ],
+        "c": "#3E7BFA",
+        "dash": true
+       },
+       {
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         0.5,
+         -0.866
+        ],
+        "c": "#3E7BFA",
+        "dash": true
+       }
+      ],
+      "texts": [
+       {
+        "at": [
+         0.07,
+         0.1
+        ],
+        "t": "O",
+        "c": "#23264A"
+       }
+      ],
+      "arcs": []
+     }
+    }
+   },
+   "problem": {
+    "title": "Inside a regular pentagon",
+    "context": "ABCDE is a regular pentagon. The diagonals AC and BD cross at X.",
+    "question": "(a) Find ∠ABC. (b) Find ∠BAC. (c) Find ∠AXB.",
+    "think": [
+     "Interior angle of a regular pentagon.",
+     "Triangle ABC is isosceles.",
+     "Triangle ABX: ∠XBA is the same size as ∠BAC."
+    ],
+    "graph": {
+     "poly": {
+      "pts": [
+       [
+        -0.5878,
+        -0.809
+       ],
+       [
+        0.5878,
+        -0.809
+       ],
+       [
+        0.9511,
+        0.309
+       ],
+       [
+        0.0,
+        1.0
+       ],
+       [
+        -0.9511,
+        0.309
+       ]
+      ],
+      "labels": [
+       "A",
+       "B",
+       "C",
+       "D",
+       "E"
+      ],
+      "diags": [
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        3
+       ]
+      ],
+      "eq": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "texts": [
+       {
+        "at": [
+         0.38330000000000003,
+         0.04200000000000001
+        ],
+        "t": "X",
+        "c": "#23264A"
+       }
+      ],
+      "arcs": [
+       {
+        "c": [
+         0.3633,
+         -0.118
+        ],
+        "a": [
+         -0.5878,
+         -0.809
+        ],
+        "b": [
+         0.5878,
+         -0.809
+        ],
+        "t": "?"
+       }
+      ]
+     }
+    },
+    "answer": [
+     "(a) 108°.",
+     "(b) (180 − 108) ÷ 2 = 36°.",
+     "(c) 180 − 36 − 36 = 108°."
+    ],
+    "notes": "∠ABD = ∠BAC = 36° by symmetry."
+   },
+   "hinge": {
+    "q": "ABCDEFGHIJ is a regular decagon with centre O. What is ∠AOB?",
+    "opts": [
+     "36°",
+     "144°",
+     "72°",
+     "18°"
+    ],
+    "ans": "A",
+    "fs": "26",
+    "why": [
+     "✓ 360 ÷ 10",
+     "Ava's mistake: the interior angle",
+     "360 ÷ 5",
+     "Halved"
+    ],
+    "notes": ""
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO1",
+    "Draw triangle XYZ and mark ∠XYZ.",
+    "The angle at Y"
+   ],
+   [
+    "LO1",
+    "In triangle ABC, ∠BAC = 45° and ∠ABC = 85°. Find ∠ACB.",
+    "50°"
+   ],
+   [
+    "LO2",
+    "ABCDEF is a regular hexagon. Find ∠BCD.",
+    "120°"
+   ],
+   [
+    "LO2",
+    "ABCD is a square with centre O. Find ∠AOB.",
+    "90°"
+   ],
+   [
+    "LO1",
+    "Write two different names for the angle at Q in triangle PQR.",
+    "∠PQR and ∠RQP"
+   ]
+  ],
+  "silver": [
+   [
+    "LO2",
+    "ABCDEFGHIJ is a regular decagon with centre O. Find ∠OAB.",
+    "72°"
+   ],
+   [
+    "LO2",
+    "ABCDEFGH is a regular octagon. Find ∠BAC.",
+    "22.5°"
+   ],
+   [
+    "LO1",
+    "In quadrilateral PQRS, ∠SPQ = 75°, ∠PQR = 105° and ∠QRS = 90°. Find ∠RSP.",
+    "90°"
+   ],
+   [
+    "LO2",
+    "ABCDEF is a regular hexagon. Find ∠ACD.",
+    "90°"
+   ],
+   [
+    "LO2",
+    "A regular polygon has centre O and ∠OAB = 75°. How many sides does it have?",
+    "12"
+   ]
+  ],
+  "gold": [
+   [
+    "LO2",
+    "ABCDE is a regular pentagon. Diagonals AC and AD are drawn. Find ∠CAD.",
+    "36°"
+   ],
+   [
+    "LO2",
+    "ABCDEFGH is a regular octagon. Find ∠ACE.",
+    "90°"
+   ],
+   [
+    "LO2",
+    "ABCDEF is a regular hexagon with centre O. Explain why triangle AOB is equilateral.",
+    "∠AOB = 60° and the base angles are 60° too"
+   ],
+   [
+    "LO1",
+    "Why is '∠A' not enough to name an angle when a diagonal is drawn from A?",
+    "More than one angle meets at A"
+   ],
+   [
+    "LO2",
+    "In a regular polygon with centre O, ∠OAB = 80°. How many sides does it have?",
+    "18"
+   ]
+  ]
+ },
+ "exitA": [
+  {
+   "q": "In triangle ABC, ∠BAC = 35° and ∠ABC = 100°. Find ∠ACB.",
+   "a": "45°"
+  },
+  {
+   "q": "ABCDEFGH is a regular octagon with centre O. Find ∠AOB.",
+   "a": "45°"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "In triangle PQR, ∠QPR = 55° and ∠PQR = 80°. Find ∠PRQ.",
+   "a": "45°"
+  },
+  {
+   "q": "ABCDEFGHIJ is a regular decagon with centre O. Find ∠AOB.",
+   "a": "36°"
+  }
+ ],
+ "plenary": {
+  "q": "Why do we put the vertex in the middle when we name an angle? What's the most useful thing you've learned about polygons in this unit?",
+  "follow": "Next unit: bearings.",
+  "graph": {
+   "poly": {
+    "pts": [
+     [
+      -0.5,
+      -0.866
+     ],
+     [
+      0.5,
+      -0.866
+     ],
+     [
+      1.0,
+      -0.0
+     ],
+     [
+      0.5,
+      0.866
+     ],
+     [
+      -0.5,
+      0.866
+     ],
+     [
+      -1.0,
+      0.0
+     ]
+    ],
+    "labels": [
+     "A",
+     "B",
+     "C",
+     "D",
+     "E",
+     "F"
+    ],
+    "eq": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "extra": [
+     {
+      "a": [
+       0,
+       0
+      ],
+      "b": [
+       -0.5,
+       -0.866
+      ],
+      "c": "#3E7BFA",
+      "dash": true
+     },
+     {
+      "a": [
+       0,
+       0
+      ],
+      "b": [
+       0.5,
+       -0.866
+      ],
+      "c": "#3E7BFA",
+      "dash": true
+     }
+    ],
+    "texts": [
+     {
+      "at": [
+       0.07,
+       0.1
+      ],
+      "t": "O",
+      "c": "#23264A"
+     }
+    ],
+    "arcs": [
+     {
+      "c": [
+       0,
+       0
+      ],
+      "a": [
+       -0.5,
+       -0.866
+      ],
+      "b": [
+       0.5,
+       -0.866
+      ],
+      "t": "?"
+     }
+    ]
+   }
+  },
+  "notes": "End of Unit 11: angle sums, exterior angles, regular polygons and notation."
+ }
+}
