@@ -1979,7 +1979,7 @@ function studentMCQ(m, key, num) {
     el.querySelector(".smc-big").textContent = i === undefined ? "?" : letters[i];
     el.querySelector(".smc-show").classList.toggle("set", i !== undefined);
   };
-  el.querySelectorAll(".smc-opt").forEach((b) => (b.onclick = () => { if (el.classList.contains("rev")) return; const i = +b.dataset.i; const o = state[key] || {}; o.pick = i; (o.log || (o.log = [])).push({ t: Date.now(), i }); state[key] = o; if (m.__id) { state.mcp = state.mcp || {}; state.mcp[m.__id] = [i, Date.now()]; } save(); pick(i); if (window.__live) window.__live.beatSoon(400); }));
+  el.querySelectorAll(".smc-opt").forEach((b) => (b.onclick = () => { if (el.classList.contains("rev")) return; const i = +b.dataset.i; const o = state[key] || {}; o.pick = i; (o.log || (o.log = [])).push({ t: Date.now(), i }); state[key] = o; (state.mcOrd || (state.mcOrd = {}))[key] = mcOrdOf(m); if (m.__id) { state.mcp = state.mcp || {}; state.mcp[m.__id] = [i, Date.now()]; } save(); pick(i); if (window.__live) window.__live.beatSoon(400); }));
   pick(st.pick); markReveal(el, m);
   return el;
 }
@@ -2060,7 +2060,7 @@ function openPrereq(slideEl) {
 const TALLY_COUNTS = {};
 function openTally(slideEl, ti) {
   const m = TALLY[ti], ai = letters.indexOf(m.ans), n = (m.graphs || m.opts).length, manual = TALLY_COUNTS[ti] || (TALLY_COUNTS[ti] = Array(n).fill(0));
-  let c = manual, live = false, hide = false, since = 0, who = Array(n).fill(null).map(() => []), pollT = null, cls = "", openWho = new Set();
+  let c = manual, live = false, hide = false, since = 0, who = Array(n).fill(null).map(() => []), pollT = null, cls = "", openWho = new Set(), lastJ = null, rtOff = null, rtT = null;
   const md = document.createElement("div"); md.className = "kw-modal";
   md.innerHTML = `<div class="ty-panel" role="dialog" aria-label="Tally the answers"><div class="mt-head"><b>Tally the answers</b><span class="muted ty-help">Click a row (or press A, B, C, D) for each student. − takes one off.</span>${LIVE.url ? `<button type="button" class="ty-live">📡 Live from class</button>` : ""}<button class="kw-close" aria-label="Close">✕</button></div>
     <div class="ty-lbar" hidden><label>Class <select class="ty-cls"><option value="">All</option></select></label><label class="ty-hide"><input type="checkbox" class="ty-hidecb"> 🙈 Hide the counts</label><button type="button" class="ty-fresh" title="Only count answers chosen from now on">↺ Start fresh</button><span class="ty-lst muted small"></span></div>
@@ -2106,18 +2106,25 @@ function openTally(slideEl, ti) {
     try {
       const j = await (await fetch(`${LIVE.url}?t=live&lesson=${encodeURIComponent(L.id)}&key=${encodeURIComponent(key)}`)).json();
       if (!j.ok) throw new Error(j.error);
-      const all = Object.values(j.students || {}), sel = q(".ty-cls"), classes = [...new Set(all.map((x) => x.cls))].sort();
-      sel.innerHTML = `<option value="">All</option>` + classes.map((k) => `<option${k === cls ? " selected" : ""}>${esc(k)}</option>`).join("");
-      const lc = Array(n).fill(0); who = Array(n).fill(null).map(() => []);
-      all.filter((x) => !cls || x.cls === cls).forEach((x) => { const v = x.mc && x.mc[m.__id]; if (v && v[0] < n && v[1] >= since) { lc[v[0]]++; who[v[0]].push(x.name); } });
-      who.forEach((w) => w.sort((a, b) => a.localeCompare(b)));
-      c = lc; const joined = all.filter((x) => !cls || x.cls === cls).length;
-      q(".ty-lst").textContent = `${c.reduce((a, b) => a + b, 0)} of ${joined} student${joined === 1 ? "" : "s"} have answered · updated ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`;
-      draw();
+      lastJ = j; recount();
     } catch (e) { q(".ty-lst").textContent = e.message === "key" ? "Your Live class key wasn't accepted. Re-enter it in ⚙ → 📡 Live class." : "Can't reach the live server. Trying again…"; }
     pollT = setTimeout(poll, 4000);
   }
+  // counts the class: the script's list of who's here, brought up to the second with the picks in the live database
+  function recount() {
+    if (!md.isConnected) return rtStop(); if (!lastJ || !live) return; if (RT.ok) rtMergeLive(lastJ);
+    const all = Object.values(lastJ.students || {}), sel = q(".ty-cls"), classes = [...new Set(all.map((x) => x.cls))].sort(), html = `<option value="">All</option>` + classes.map((k) => `<option${k === cls ? " selected" : ""}>${esc(k)}</option>`).join("");
+    if (sel.innerHTML !== html) sel.innerHTML = html;
+    const lc = Array(n).fill(0); who = Array(n).fill(null).map(() => []);
+    all.filter((x) => !cls || x.cls === cls).forEach((x) => { const v = x.mc && x.mc[m.__id]; if (v && v[0] < n && v[1] >= since) { lc[v[0]]++; who[v[0]].push(x.name); } });
+    who.forEach((w) => w.sort((a, b) => a.localeCompare(b)));
+    c = lc; const joined = all.filter((x) => !cls || x.cls === cls).length;
+    q(".ty-lst").textContent = `${c.reduce((a, b) => a + b, 0)} of ${joined} student${joined === 1 ? "" : "s"} have answered · updated ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`;
+    draw();
+  }
+  const rtStop = () => { clearTimeout(rtT); if (rtOff) { rtOff(); rtOff = null; } };
   const setLive = (on) => {
+    rtStop(); if (on && RT.ok) RT.teacher().then((ok) => { if (!ok || !live || !md.isConnected || rtOff) return; rtOff = rtPresence(() => { clearTimeout(rtT); rtT = setTimeout(recount, 250); }); }); // each pick shows within a second
     live = on; c = on ? Array(n).fill(0) : manual; q(".ty-lbar").hidden = !on; q(".ty-panel").classList.toggle("live", on);
     const lb = q(".ty-live"); if (lb) { lb.classList.toggle("on", on); lb.textContent = on ? "✋ Count by hand instead" : "📡 Live from class"; }
     q(".ty-help").textContent = on ? "Live: students' answers on their page. Click a row to see who chose it." : "Click a row (or press A, B, C, D) for each student. − takes one off.";
@@ -2131,7 +2138,7 @@ function openTally(slideEl, ti) {
   q(".ty-hidecb").onchange = (e) => { hide = e.target.checked; if (hide) { verdict.hidden = true; q(".ty-panel").classList.remove("v"); md.querySelectorAll(".ty-row").forEach((r) => r.classList.remove("right")); } draw(); };
   md.addEventListener("click", (e) => {
     e.stopPropagation();
-    if (e.target === md || e.target.closest(".kw-close")) { md.remove(); clearTimeout(pollT); document.removeEventListener("keydown", keys); return; }
+    if (e.target === md || e.target.closest(".kw-close")) { md.remove(); clearTimeout(pollT); rtStop(); document.removeEventListener("keydown", keys); return; }
     const b = e.target.closest("button"); if (!b) return;
     if (b.classList.contains("ty-live")) return setLive(!live);
     if (b.classList.contains("ty-fresh")) { since = Date.now(); reveal(false); poll(); return; }
@@ -2679,6 +2686,20 @@ function fit() {
 const SAVE = `${LID}-student`;
 let state = {};
 try { state = JSON.parse(localStorage.getItem(SAVE) || "{}"); } catch (e) { state = {}; }
+// The options of a multiple-choice or hinge question can be put in a new order (m.was: where each option came from; lessons used to have
+// the right answer at A too often). A choice saved under an older order follows its option to the new place. state.mcOrd remembers the order each was saved in.
+const mcOrdOf = (m) => (m && m.was ? m.was.join("") : "");
+function mcMigrate(keep = true) { // keep: save the result (not when drawing a student's screen for the teacher)
+  try { const ord = state.mcOrd || {}; let changed = false;
+    const fix = (m, key) => { const st = state[key], now = mcOrdOf(m), was = ord[key] || ""; if (!st || was === now) return;
+      const inv = {}; (m.was || []).forEach((a, ni) => (inv[a] = ni)); const mp = (i) => { if (typeof i !== "number") return i; const a = was ? +was[i] : i; return m.was ? inv[a] : a; };
+      if (st.pick !== undefined) st.pick = mp(st.pick); (st.log || []).forEach((x) => (x.i = mp(x.i)));
+      if (m.__id && state.mcp && state.mcp[m.__id]) state.mcp[m.__id][0] = mp(state.mcp[m.__id][0]);
+      ord[key] = now; changed = true; };
+    (L.cycles || []).forEach((cy, ci) => { (cy.mcqs || []).forEach((m, mi) => fix(m, `mc${ci}-${mi}`)); if (cy.hinge) fix(cy.hinge, `hinge${ci}`); });
+    if (changed) { state.mcOrd = ord; if (keep) localStorage.setItem(SAVE, JSON.stringify(state)); } } catch (e) { /* choices stay as they were */ }
+}
+mcMigrate();
 // The teacher's marking can't be removed by the student. "Clear everything" puts the marked pages aside,
 // and they come back as soon as the same student joins again (another student on this Chromebook doesn't see them).
 const markedWho = () => String(state.cls || "").trim().toUpperCase() + "|" + String(state.name || "").trim().toLowerCase();
@@ -5354,7 +5375,7 @@ function rtMergeLive(j) { // the Google script's picture of the class, brought u
     if (!p.name) return; const sid = String(p.cls || "").trim().toUpperCase() + "|" + String(p.name).trim(), s = j.students[sid], gone = p.gone && p.gone >= (p.at || 0);
     const fresh = { vis: p.vis, focus: p.focus, idle: rtIdle(p), sec: p.sec, bu: p.bu, r: p.r, w: p.w, vq: p.vq, vqt: p.vqt, ty: p.ty, npo: p.npo };
     if (!s) { if (gone || now - (p.at || 0) > 45000) return; j.students[sid] = Object.assign({ name: p.name, cls: String(p.cls || "").toUpperCase(), at: p.at, left: 0, np: p.np || {}, mc: p.mc || {}, help: p.help || null, ack: 0, fbi: {}, wt: {} }, fresh); return; }
-    if ((p.at || 0) >= (s.at || 0) - 3000) { Object.assign(s, fresh); s.at = Math.max(s.at || 0, p.at || 0); if (p.help && (!s.help || p.help.at > s.help.at)) s.help = { q: p.help.q, at: p.help.at }; if (p.np) s.np = Object.assign({}, s.np, p.np); if (gone) s.left = p.gone; }
+    if ((p.at || 0) >= (s.at || 0) - 3000) { Object.assign(s, fresh); s.at = Math.max(s.at || 0, p.at || 0); if (p.mc) s.mc = p.mc; /* multiple-choice picks: the live database has them at once */ if (p.help && (!s.help || p.help.at > s.help.at)) s.help = { q: p.help.q, at: p.help.at }; if (p.np) s.np = Object.assign({}, s.np, p.np); if (gone) s.left = p.gone; }
   });
 }
 function rtFb(id, k, fb, final) { // the teacher's marking straight onto the student's notepad
@@ -5375,7 +5396,7 @@ function wbStroke(c, s) { // one line from a student's whiteboard tab
 }
 function renderSec(st, sec) { // one part of the lesson, built exactly as the student's own page builds it, from their work
   const keep = state; RENDERING = true;
-  try { state = st; const f = SECMAKE && SECMAKE[sec]; const el = f ? f() : document.createElement("div"); if (!f) el.innerHTML = `<h2>${esc(sec)}</h2>`; titleCase(el); return el; }
+  try { state = st; mcMigrate(false); const f = SECMAKE && SECMAKE[sec]; const el = f ? f() : document.createElement("div"); if (!f) el.innerHTML = `<h2>${esc(sec)}</h2>`; titleCase(el); return el; }
   catch (e) { const d = document.createElement("div"); d.innerHTML = `<p class="intro">This part of the lesson can't be drawn here.</p>`; return d; }
   finally { state = keep; RENDERING = false; }
 }
