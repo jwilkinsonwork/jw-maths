@@ -13,8 +13,8 @@ Do Now pointers (Y=prev, W=4 back, M=16 back, Yr = Y7 U12 then U13):
  L7: U11 L6 / U11 L3 / U9 L11 / Y7 U12 L7 Enlargements;  L8: U11 L7 / U11 L4 / U9 L12 / Y7 U12 L8 Enlargements and area
  L9: U11 L8 / U11 L5 / U10 L1 / Y7 U13 L1 Indices;  L10: U11 L9 / U11 L6 / U10 L2 / Y7 U13 L2 Prime building blocks
  L11: U11 L10 / U11 L7 / U10 L3 / Y7 U13 L3 Prime factorisation;  L12: U11 L11 / U11 L8 / U10 L4 / Y7 U13 L4 Prime deductions
-Live Drive ids: manifest 18bKhZVVgH2JuzZE1Hyd-TRAsBtCdcwar, home 1bELj-J68nD_iYJDASAqacXpIjYDI5ut-, u11-test 1IMYopBx2AosqK0zaNO5B3WimbuD1fchz
- u11-l1 1pC70Js882btCiHxwKmvFK2g7dl_GpFe_, u11-l2 1zi94JuaAHtX-j7nBSHhScn3ItMQ1NQvr, u11-l3 1yY6szPGo3iV32ksDopzVGyWakpAUIfbO, u11-l4 1KGTBS3tZF99KX-uEOY1_Pch9wCLMxJCZ, u11-l5 19k9n6jUK1KMKrJuRHWsB5nTwQhoF5kH4, u11-l6 1aaGRE6gufujHHf4Dsaq5zIy_7Dr7Gg4S, u11-l7 1L7rEiA8k1nem21lRL5quT7WDQ8U4-sbx, u11-l8 1dXSJvneEVr0HihIlAW3rcEiLlaJrZZ6V
+Live Drive ids: manifest 1kQf3OJsfIblRVXAs_6R-n6xixkExuy1w, home 1otaC7ZdZjwHeKQQQU-jugsinCv6peXb8, u11-test 15UF2KjHCcg4V88Rdt7ffIbKf7Tc__GYB
+ u11-l1 1pC70Js882btCiHxwKmvFK2g7dl_GpFe_, u11-l2 1zi94JuaAHtX-j7nBSHhScn3ItMQ1NQvr, u11-l3 1yY6szPGo3iV32ksDopzVGyWakpAUIfbO, u11-l4 1KGTBS3tZF99KX-uEOY1_Pch9wCLMxJCZ, u11-l5 19k9n6jUK1KMKrJuRHWsB5nTwQhoF5kH4, u11-l6 1aaGRE6gufujHHf4Dsaq5zIy_7Dr7Gg4S, u11-l7 1L7rEiA8k1nem21lRL5quT7WDQ8U4-sbx, u11-l8 1dXSJvneEVr0HihIlAW3rcEiLlaJrZZ6V, u11-l9 1QgwWL2HcO7mFw4u2Frnc3fX6bzQn2G3S
 Done: L1–L5. NOTE: any change to u11.common.js re-hashes every u11 page: re-upload all changed u11 files.
 L1 Polygons (published 2026-12-06). Lesson constants suffixed L1 (SEEDL1, POOLL1 shape pool with k poly/curve/open/cross, n, reg, cc; PANELL1; NAMEL1). Explorer: dot-grid polygon builder (close, undo; reports name, crossing, convex/concave, regular, n − 3).
  Test: U11-L1 rules; stepped s_U11L1_join/diag/total (medium), perim/back (hard); j_U11L1_diag (medium); cross x_U11_frame (needs U11-L1). Sim L1-1 totals 25, none broken. Marking tu11s1.py.
@@ -63,3 +63,9 @@ L5 Sum of interior angles (published 2026-12-06). SHL5 shape library (hex, lh = 
 - home.js relaunch(): fetch the newest home page (Firebase manifest, then script ?t=lessonsrc&id=home, then this device's IndexedDB copy), store it in jw-pages, then location.replace(blob URL). Same origin, so sign-in and sessionStorage carry over. Used by ↻ Refresh, the class-list "Try again" and the home "newer version" banner.
 - Still using location.reload(): the loader's own "Try again" (only before any page shows), and the engine's reloads in lessons opened as standalone Sites pages (lesson.html can't change). Lessons opened from the home page are blob frames, where reload works.
 - Test harness: /tmp/sitetest (outer.html writes the page into an address-less iframe like Sites; t.py old|new).
+
+## U11-L9 Exterior angles (published)
+- Python helpers now shared: u11lib/angles.py (from_angles, best, simple, angd). L9 wraps angd so ext lines get len 0.26 (shorter extension = bigger shape).
+- JS: L8 helpers copied with suffix 9 (ANGD9 takes o.ext), EXTD9(A, {show, miss, lab}). Explorer: walk round the shape (data-new, data-step, data-lap).
+- L.O.1: exterior = 180 − interior; triangle exterior = sum of opposite interiors. L.O.2: exterior angles add to 360°; 180n − 360 statement.
+- Problem: robot route 360, 80, 100. Test: s_U11L9_last (medium), j_U11L9_sum (medium). Marking test /tmp/bu/tu11s9.py.

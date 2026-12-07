@@ -576,6 +576,14 @@ o("U11-L8", "m", "0-yellow-0", "drop", why="the same skill as 0-green-2"); o("U1
 o("U11-L8", "m", "1-yellow-0", "drop", why="the same skill as the stepped x question"); o("U11-L8", "m", "1-yellow-1", "drop", why="the same skill as 0-yellow-2"); o("U11-L8", "m", "1-yellow-2", "drop", why="the same skill as the stepped x question")
 o("U11-L8", "h", "0-red-0", "drop", why="the same skill as 0-yellow-2"); o("U11-L8", "h", "0-red-1", "one", 2, why="angle sum, then take off all the equal angles"); o("U11-L8", "h", "0-red-2", "drop", why="the same skill as 0-green-2")
 o("U11-L8", "h", "1-red-0", "drop", why="the same skill as the guess justify question"); o("U11-L8", "h", "1-red-1", "one", 2, why="count the x's, then solve"); o("U11-L8", "h", "1-red-2", "one", 2, why="a sum and a difference")
+# U11-L9 Exterior angles
+o("U11-L9", "*", "x-", "drop", why=DUP)
+o("U11-L9", "e", "0-green-0", "one", 1); o("U11-L9", "e", "0-green-1", "drop", why="the same skill as 0-yellow-0"); o("U11-L9", "e", "0-green-2", "drop", why="the same skill as 0-green-0")
+o("U11-L9", "e", "1-green-0", "drop", why="the answer is always 360"); o("U11-L9", "e", "1-green-1", "drop", why="a step of the working"); o("U11-L9", "e", "1-green-2", "one", 1)
+o("U11-L9", "m", "0-yellow-0", "one", 1); o("U11-L9", "m", "0-yellow-1", "one", 1); o("U11-L9", "m", "0-yellow-2", "drop", why="the same skill as 0-red-0")
+o("U11-L9", "m", "1-yellow-0", "drop", why="the same skill as 1-green-2"); o("U11-L9", "m", "1-yellow-1", "drop", why="the same skill as the stepped question"); o("U11-L9", "m", "1-yellow-2", "drop", why="the same skill as the justify question")
+o("U11-L9", "h", "0-red-0", "one", 2, why="the two angles add to 180°"); o("U11-L9", "h", "0-red-1", "drop", why="the same skill as 0-yellow-1"); o("U11-L9", "h", "0-red-2", "drop", why="the same skill as 0-red-0")
+o("U11-L9", "h", "1-red-0", "one", 2, why="the exterior angles make 360°"); o("U11-L9", "h", "1-red-1", "drop", why="the same skill as the stepped question"); o("U11-L9", "h", "1-red-2", "drop", why="regular polygons: Lesson 10")
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -2294,6 +2302,23 @@ def j_U11L8_guess():
     return J("j-U11L8-guess", 2, q, right, "Missing angle (°)", r, f"{f(S)} − {f(S - r)} = {r}°, so the guess of {g}° is too {'small' if g < r else 'big'}: {who} is {'right' if right else 'wrong'}.", "Find the real angle: angle sum − the others. Then compare.")
 STEPS2.update({"U11-L8": [(s_U11L8_x, "medium")]})
 GENS2.update({"U11-L8": [(j_U11L8_guess, "medium")]})
+
+# ---- Unit 11 Lesson 9 ----
+def s_U11L9_last():
+    while True:
+        n = rng.choice([4, 5, 6]); ex = [5 * rng.randint(9, 22) for _ in range(n - 1)]; last = 360 - sum(ex)
+        if 25 <= last <= 120: break
+    pn = {4: "quadrilateral", 5: "pentagon", 6: "hexagon"}[n]
+    q = f"{n - 1} of the exterior angles of a {pn} are {', '.join(str(e) + '°' for e in ex[:-1])} and {ex[-1]}°. Find the interior angle at the last corner."
+    return STP("st-U11L9-last", 2, q, [("Last exterior angle (°)", last, f"360 − {sum(ex)}")], ("Interior angle (°)", 180 - last), "180-s[0]",
+        "The exterior angles add up to 360°. Find the last one, then use interior + exterior = 180°.", f"360 − {sum(ex)} = {last}°, so the interior angle is 180 − {last} = {180 - last}°.")
+def j_U11L9_sum():
+    who = rng.choice(NAMES); n = rng.randint(5, 12); right = rng.random() < 0.5; claim = 360 if right else (n - 2) * 180
+    q = f"{who} says the exterior angles of a polygon with {n} sides add up to {f(claim)}°. Is {who} right? What do all its interior and exterior angles add up to together?"
+    if 180 * n in nums_in(q): return None
+    return J("j-U11L9-sum", 2, q, right, "Total (°)", 180 * n, f"Exterior angles always add up to 360°, so {who} is {'right' if right else 'wrong'}. Each corner gives 180°: {n} × 180 = {f(180 * n)}°.", "One lap is a full turn. Interior + exterior = 180° at every corner.")
+STEPS2.update({"U11-L9": [(s_U11L9_last, "medium")]})
+GENS2.update({"U11-L9": [(j_U11L9_sum, "medium")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():
