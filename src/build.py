@@ -62,5 +62,8 @@ s = s.replace('/*BOOKS_JS*/', open(W + 'books.js').read())
 assert '/*GAME_JS*/' not in s and 'cdnjs' not in s and '/*LESSON_JS*/' not in s and '/*DATA*/' not in s
 import datetime as _dt
 s = s.replace('__BUILD__', _dt.datetime.utcnow().strftime('%Y-%m-%d %H:%M'), 1)  # which build a report came from
+# MathLive (maths keyboard for the notepads), kept as inert text in the page; the notepad starts it the first time a pupil writes maths
+assert s.count('/*MATHLIVE*/') == 1
+s = s.replace('/*MATHLIVE*/', open(W + 'ml_lib/mathlive.min.js').read().replace('</script', '<\\/script').replace('//# sourceMappingURL=', '//# sourceMap='), 1)
 open(W + f'out_{LID}.html', 'w').write(s)
 print(LID, len(s))

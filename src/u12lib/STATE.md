@@ -12,9 +12,16 @@ Do Now pointers (Y=prev, W=4 back, M=16 back, Yr = Y7 U13 L5..L8, then Y7 U14):
  L1: U11 L12 / U11 L9 / U10 L5 / Y7 U13 L5 Highest common factor;  L2: U12 L1 / U11 L10 / U10 L6 / Y7 U13 L6 HCF and prime factorisation
  L3: U12 L2 / U11 L11 / U10 L7 / Y7 U13 L7 Lowest common multiple;  L4: U12 L3 / U11 L12 / U10 L8 / Y7 U13 L8 LCM and prime factorisation
  L5: U12 L4 / U12 L1 / U11 L1 / Y7 U14 L1;  L6: U12 L5 / U12 L2 / U11 L2 / Y7 U14 L2;  L7: U12 L6 / U12 L3 / U11 L3 / Y7 U14 L3;  L8: U12 L7 / U12 L4 / U11 L4 / Y7 U14 L4
-Live Drive ids: manifest 1qPZ5VN88w-GZvGNnBllKMafGWTklVdC0, home 1LqBwDLMfH425S3kLaZI-iOYqZDzJnxYh, u12-test 1X7oTlAg29nargTMwxGTihPB3T3MHq5Jr (u11-test 1RiTZBAN-UXtza6hl9-TBkPBp90z3w2Xq)
- u12-l1 1roLo_xrNVuaK10m2w81QU56Xf5p0iuYK, u12-l2 1O6NbB8oFQ9Dmo2NiTy7aGSOCdmjfUzYK, u12-l3 1KltSXz7PxejEKkYr1OH5SFMDqNZq7ceC
- (L1, L2 re-uploaded at L3: u12.common.js gained polar labelEvery and point label size ls, which re-hashes every u12 lesson; output unchanged)
+Live Drive ids: manifest 1ct0mRbJB1d-qEEsSUQ93Z0RHXajTvQxq, home 1LqBwDLMfH425S3kLaZI-iOYqZDzJnxYh, u12-test 1X7oTlAg29nargTMwxGTihPB3T3MHq5Jr (u11-test 1RiTZBAN-UXtza6hl9-TBkPBp90z3w2Xq)
+ u12-l1 1PCjmvriQqxeSUW5QwcYF4ZrIk7hCAKHI, u12-l2 1Hfp01csWq4Bhk-nF-HZAtPY7Srq1feqm, u12-l3 1sxXu_-qxQnHZVzCYdgi7JZkgmA_OLsKq
+ 2026-12-07: EVERY lesson (u5-l1 … u12-l3) was re-uploaded for the notepad maths tool, so the per-unit id lists in older STATE files are stale.
+ To find current ids: search_files parentId = '1khfpVL0fAqvMf2MuCj7wpGzmat7oLb7f' and match titles "<id> <v>.html" to dist/manifest.json.
+
+## Notepad maths (engine, lesson.html, 2026-12-07)
+- √x Maths tool in every notepad: tap the page → MathLive math-field (type / ^ sqrt *, or LaTeX; ⌨ Keys = KS3 virtual keyboard) → stored as d.mt [{x, y baseline, tex, z, c, lk}].
+- MX module (before NP): KaTeX lays out "\\displaystyle "+tex in a hidden box; glyphs, border rules and SVG paths are drawn onto canvas (open pad, teacher views, live wall, PDF all via NP.paint).
+- MathLive 0.111.4 lives in ml_lib/mathlive.min.js, embedded by build.py as inert <script type="text/plain" id="ml-src" data-ml> (≈850 KB per lesson); started on first use, fontsDirectory/soundsDirectory null (uses the page's KaTeX fonts).
+- Synced in both pad payloads (mt), rubber/undo/clear/teacher-lock handle maths; edits in place aren't kept as "gone". Tests: /tmp/mxt/t1.py.
 
 ## U12-L1 Introduction to bearings (published)
 - L.O.1: clockwise from north, three figures, past S/W, compass points. L.O.2: walking regular polygons: + 360 ÷ n per side, past 360 take 360 off; find n.
