@@ -616,6 +616,14 @@ o("U12-L1", "m", "0-yellow-0", "one", 1); o("U12-L1", "m", "0-yellow-1", "one", 
 o("U12-L1", "m", "1-yellow-0", "drop", why="the same skill as the stepped question"); o("U12-L1", "m", "1-yellow-1", "drop", why="the same skill as the stepped question"); o("U12-L1", "m", "1-yellow-2", "drop", why="the same skill as the stepped question")
 o("U12-L1", "h", "0-red-0", "drop", why="one step"); o("U12-L1", "h", "0-red-1", "drop", why=CHO); o("U12-L1", "h", "0-red-2", "one", 2, why="add, then past 360 take 360 off")
 o("U12-L1", "h", "1-red-0", "one", 2, why="the change is the exterior angle"); o("U12-L1", "h", "1-red-1", "drop", why="the same skill as the stepped question"); o("U12-L1", "h", "1-red-2", "one", 2, why="which exterior angle fits")
+# U12-L2 Bearings and the Cartesian plane
+o("U12-L2", "*", "x-", "drop", why=DUP)
+o("U12-L2", "e", "0-green-0", "one", 1); o("U12-L2", "e", "0-green-1", "drop", why="the same skill as 0-green-0"); o("U12-L2", "e", "0-green-2", "one", 1)
+o("U12-L2", "e", "1-green-0", "drop", why="the same skill as 0-yellow-1"); o("U12-L2", "e", "1-green-1", "drop", why="the same skill as 0-yellow-1"); o("U12-L2", "e", "1-green-2", "drop", why="the same skill as 0-green-2")
+o("U12-L2", "m", "0-yellow-0", "drop", why="the same skill as 0-yellow-1"); o("U12-L2", "m", "0-yellow-1", "one", 1); o("U12-L2", "m", "0-yellow-2", "one", 1)
+o("U12-L2", "m", "1-yellow-0", "drop", why=CHO); o("U12-L2", "m", "1-yellow-1", "one", 1); o("U12-L2", "m", "1-yellow-2", "all", 1, why="both coordinates")
+o("U12-L2", "h", "0-red-0", "drop", why="the same skill as 0-yellow-1"); o("U12-L2", "h", "0-red-1", "drop", why=CHO); o("U12-L2", "h", "0-red-2", "one", 2, why="count the diagonal steps")
+o("U12-L2", "h", "1-red-0", "drop", why="the same skill as 0-red-2"); o("U12-L2", "h", "1-red-1", "drop", why="the same skill as 1-yellow-1"); o("U12-L2", "h", "1-red-2", "drop", why="the same skill as the stepped route question")
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -2477,6 +2485,32 @@ def s_U12L1_kth():
         "The bearings go up by the same amount each time. Count the turns from the first side.", f"Each turn {e}°. {s0} + {k - 1} × {e} = {s0 + (k - 1) * e}" + (" − 360" if s0 + (k - 1) * e >= 360 else "") + f": {_B3(v)}.")
 STEPS2.update({"U12-L1": [(s_U12L1_walk, "medium"), (s_U12L1_turn, "medium"), (s_U12L1_half, "medium"), (s_U12L1_last, "hard"), (s_U12L1_anti, "hard"), (s_U12L1_kth, "hard")]})
 GENS2.update({"U12-L1": [(j_U12L1_cp, "medium"), (j_U12L1_hex, "hard")]})
+
+# ---- Unit 12 Lesson 2 ----
+_DIR = {0: (0, 1), 45: (1, 1), 90: (1, 0), 135: (1, -1), 180: (0, -1), 225: (-1, -1), 270: (-1, 0), 315: (-1, 1)}
+_co = lambda p: "(" + ", ".join(("−" + str(-v)) if v < 0 else str(v) for v in p) + ")"
+def s_U12L2_back():
+    b = rng.choice(list(_DIR)); k = rng.randint(2, 5); A = (rng.randint(-3, 3), rng.randint(-3, 3)); B = (A[0] + _DIR[b][0] * k, A[1] + _DIR[b][1] * k)
+    q = f"A is at {_co(A)} and B is at {_co(B)}. Find the bearing of A from B."
+    return STP("st-U12L2-back", 1, q, [("Bearing of B from A (°)", b, "how B moves from A")], ("Bearing of A from B (°)", (b + 180) % 360), "(s[0]+180)%360",
+        "Find the bearing of B from A first. The way back is the opposite direction: 180° different.", f"B from A: {_B3(b)}. A from B: {_B3(b + 180)}.")
+def s_U12L2_route():
+    a, b = rng.choice([(90, 0), (90, 180), (270, 0), (270, 180), (0, 90), (0, 270), (180, 90), (180, 270)]); k = rng.randint(2, 6)
+    R = (_DIR[a][0] * k + _DIR[b][0] * k, _DIR[a][1] * k + _DIR[b][1] * k); r = int(round(brg_of(R)))
+    q = f"P is at (0, 0). Q is {k} squares from P on a bearing of {_B3(a)}. R is {k} squares from Q on a bearing of {_B3(b)}. Find the bearing of R from P."
+    return STP("st-U12L2-route", 2, q, [("x-coordinate of R", R[0], "across"), ("y-coordinate of R", R[1], "up or down")], ("Bearing of R from P (°)", r), "{}".format(r),
+        "Find where R is. Equal amounts across and up or down give a diagonal bearing.", f"R is at {_co(R)}: equal across and up/down, so {_B3(r)}.")
+def brg_of(v):
+    import math as _m
+    return (_m.degrees(_m.atan2(v[0], v[1])) + 360) % 360
+def j_U12L2_par():
+    who = rng.choice(NAMES); a = 5 * rng.randint(1, 35); right = rng.random() < 0.5; b = (a + 180) % 360 if right else (a + rng.choice([90, 45, 135])) % 360
+    q = f"{who} says lines on bearings {_B3(a)} and {_B3(b)} are parallel. Is {who} right? What is the difference between the two bearings?"
+    d = abs(a - b)
+    if d in nums_in(q): return None
+    return J("j-U12L2-par", 2, q, right, "Difference (°)", d, f"The difference is {d}°. Parallel lines have the same bearing or bearings 180° apart, so {who} is {'right' if right else 'wrong'}.", "Parallel: the same bearing, or 180° apart.")
+STEPS2.update({"U12-L2": [(s_U12L2_back, "medium"), (s_U12L2_route, "hard")]})
+GENS2.update({"U12-L2": [(j_U12L2_par, "medium")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():
