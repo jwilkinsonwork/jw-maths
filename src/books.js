@@ -135,11 +135,12 @@ const BOOKS = (() => {
     };
   }
   function codes(roster) {
-    const o = overlay("Book codes", "Each student uses their code to open their own book.", `<button type="button" data-back>← Bookshelf</button><button type="button" class="gold" data-print>🖨 Print slips</button>`);
+    const o = overlay("Book codes", "Each student uses their code to open their own book.", `<button type="button" data-back>← Bookshelf</button><button type="button" class="gold" data-print>🖨 Print slips</button><button type="button" data-emails>✉ Add emails</button>`);
     o.tools.querySelector("[data-back]").onclick = () => shelf();
+    o.tools.querySelector("[data-emails]").onclick = () => emails(roster);
     const by = {}; roster.forEach((r) => (by[r.cls] = by[r.cls] || []).push(r));
-    const html = Object.keys(by).sort().map((c) => `<h3 style="margin:18px 0 8px">${E(c)}</h3><table><tr><th>Name</th><th>Book code</th><th></th></tr>${by[c].sort((a, b) => a.name.localeCompare(b.name)).map((r) => `<tr data-row="${E(r.cls)}|${E(r.name)}"><td>${E(r.name)}</td><td style="white-space:nowrap"><code>${E(r.code)}</code></td><td style="text-align:right;white-space:nowrap"><button type="button" class="bk-alt" style="padding:4px 10px;font-size:13px" data-ren>Rename</button> <button type="button" class="bk-alt" style="padding:4px 10px;font-size:13px" data-chg>Change code</button></td></tr>`).join("")}</table>`).join("");
-    o.body.innerHTML = `<div class="bk-msg bk-codes" style="max-width:860px"><h2>Book codes</h2><p style="margin:0;color:#5B6E73">Print the slips, cut them up and have students stick theirs in the back of their exercise book. If a student forgets their code or someone else finds it out, press Change code to give them a new one: the old code stops working straight away. Rename corrects a name or moves a student to another class; they keep their code and their book.</p>${html || "<p>No class lists yet.</p>"}</div>`;
+    const html = Object.keys(by).sort().map((c) => `<h3 style="margin:18px 0 8px">${E(c)}</h3><table><tr><th>Name</th><th>Book code</th><th>Email (for a forgotten code)</th><th></th></tr>${by[c].sort((a, b) => a.name.localeCompare(b.name)).map((r) => `<tr data-row="${E(r.cls)}|${E(r.name)}"><td>${E(r.name)}</td><td style="white-space:nowrap"><code>${E(r.code)}</code></td><td style="font-size:14px;word-break:break-all">${r.email ? E(r.email) : `<span style="color:#8A9A9E">None yet</span>`} <button type="button" class="bk-alt" style="padding:2px 8px;font-size:12px;height:auto" data-em>${r.email ? "Change" : "Add"}</button></td><td style="text-align:right;white-space:nowrap"><button type="button" class="bk-alt" style="padding:4px 10px;font-size:13px" data-ren>Rename</button> <button type="button" class="bk-alt" style="padding:4px 10px;font-size:13px" data-chg>Change code</button></td></tr>`).join("")}</table>`).join("");
+    o.body.innerHTML = `<div class="bk-msg bk-codes" style="max-width:860px"><h2>Book codes</h2><p style="margin:0;color:#5B6E73">Print the slips, cut them up and have students stick theirs in the back of their exercise book. If a student forgets their code or someone else finds it out, press Change code to give them a new one: the old code stops working straight away. Students with an email here can also reset a forgotten code themselves: they press “Forgot your code?”, get a 6-digit reset code by email and choose a new book code. You can still change anyone's code here at any time. Rename corrects a name or moves a student to another class; they keep their code and their book.</p>${html || "<p>No class lists yet.</p>"}</div>`;
     // rename a student or move them to another class: same code, same book
     o.body.querySelectorAll("[data-ren]").forEach((btn) => (btn.onclick = () => {
       const tr = btn.closest("tr"), [cls, name] = tr.dataset.row.split("|"), cell = tr.children[0], was = cell.innerHTML;
@@ -152,6 +153,18 @@ const BOOKS = (() => {
         try { const j = await post({ t: "rename", key: tkey(), cls, name, to, toCls }); if (!j.ok) { e.textContent = j.error === "taken" ? "There's already a student with that name in that class." : "Couldn't rename them."; return; } codes(j.rows); }
         catch (err) { e.textContent = "Couldn't reach the book store. Try again."; } };
       cell.querySelector("[data-ok]").onclick = save; cell.querySelectorAll("input").forEach((x) => (x.onkeydown = (ev) => { if (ev.key === "Enter") save(); }));
+    }));
+    // add, change or clear one student's email
+    o.body.querySelectorAll("[data-em]").forEach((btn) => (btn.onclick = () => {
+      const tr = btn.closest("tr"), [cls, name] = tr.dataset.row.split("|"), cell = tr.children[2], was = cell.innerHTML, cur = (roster.find((r) => r.cls === cls && r.name === name) || {}).email || "";
+      cell.innerHTML = `<input data-ne type="email" value="${E(cur)}" placeholder="Their school email" aria-label="Email" style="width:230px;padding:5px 8px;border:1px solid #C9D3D6;border-radius:6px;font:inherit"> <button type="button" class="bk-go" style="margin:0;padding:5px 12px;font-size:13px;height:auto;background:#0F3D45;color:#fff;border-color:#0F3D45" data-ok>Save</button> <button type="button" class="bk-alt" style="padding:5px 10px;font-size:13px;height:auto" data-no>Cancel</button><div data-e style="color:#B0362A;font-size:13px"></div>`;
+      const inp = cell.querySelector("[data-ne]"); inp.focus(); cell.querySelector("[data-no]").onclick = () => { cell.innerHTML = was; codes(roster); };
+      const save = async () => { const email = inp.value.trim().toLowerCase(), e = cell.querySelector("[data-e]");
+        if (email && !EMAIL.test(email)) { e.textContent = "That doesn't look like an email address."; return; }
+        e.textContent = "Saving…";
+        try { const j = await post({ t: "emails", key: tkey(), rows: [{ cls, name, email }] }); if (!j.ok || (j.bad || []).length) { e.textContent = j.error === "unknown" ? "Your teacher script needs updating first." : "Couldn't save that email."; return; } codes(j.rows); }
+        catch (err) { e.textContent = "Couldn't reach the book store. Try again."; } };
+      cell.querySelector("[data-ok]").onclick = save; inp.onkeydown = (ev) => { if (ev.key === "Enter") save(); };
     }));
     // change one student's code: type one, or have one made up
     o.body.querySelectorAll("[data-chg]").forEach((btn) => (btn.onclick = () => {
@@ -169,6 +182,69 @@ const BOOKS = (() => {
     o.tools.querySelector("[data-print]").onclick = () => printDoc(`<h2 style="font-family:Arial">Book codes</h2>${Object.keys(by).sort().map((c) => by[c].sort((a, b) => a.name.localeCompare(b.name)).map((r) => `<div style="display:inline-block;width:46%;margin:0 2% 10px 0;padding:10px 12px;border:1px dashed #999;font-family:Arial;page-break-inside:avoid"><div style="font-size:11pt">${E(r.name)} · ${E(c)}</div><div style="font-size:9pt;color:#555">My maths book code</div><div style="font:bold 18pt monospace">${E(r.code)}</div></div>`).join("")).join("")}`, "Book codes");
   }
 
+  // ---- students' emails, pasted in one go: one student per line, a name and an email in any order (a class too, if two students share a name) ----
+  const EMAIL = /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[a-z]{2,}$/i;
+  const words = (n) => String(n).toLowerCase().replace(/[^a-z' -]/g, " ").replace(/[-']/g, "").split(/\s+/).filter(Boolean).sort().join(" ");
+  function emails(roster) {
+    const o = overlay("Students' emails", "So students can reset a forgotten book code", `<button type="button" data-back>← Book codes</button>`);
+    o.tools.querySelector("[data-back]").onclick = () => codes(roster);
+    const have = roster.filter((r) => r.email).length;
+    o.body.innerHTML = `<div class="bk-msg" style="max-width:760px"><h2>Add students' emails</h2><p style="margin:0;color:#5B6E73;line-height:1.5">Paste one student per line: their name and their school email, in any order, separated by a tab, a comma or spaces. Copying two columns from a spreadsheet works. “Nia Cole” and “Cole, Nia” are both fine. If two of your students share a name, add their class on the line too. Emails you paste replace ones already saved; students you leave out keep theirs.</p>
+      <p style="margin:10px 0 0;color:#5B6E73">${have} of ${roster.length} students have an email saved.</p>
+      <label for="bkE">Names and emails</label><textarea id="bkE" placeholder="Nia Cole	n.cole@school.org.uk&#10;Cole, Sam, s.cole@school.org.uk"></textarea>
+      <button type="button" class="bk-go" data-save>Save emails</button><div data-m></div></div>`;
+    o.body.querySelector("[data-save]").onclick = async () => {
+      const m = o.body.querySelector("[data-m]"), rows = [], miss = [], seen = {};
+      o.body.querySelector("#bkE").value.split(/\n/).map((l) => l.trim()).filter(Boolean).forEach((l) => {
+        const em = (l.match(/[^\s@,;<>"]+@[^\s@,;<>"]+\.[a-z]{2,}/i) || [])[0];
+        if (!em) { miss.push(`${l} (no email on this line)`); return; }
+        let rest = l.replace(em, " "); const cl = roster.map((r) => r.cls).find((c) => new RegExp(`(^|[\\s,;])${c.replace(/[^\w]/g, "")}($|[\\s,;])`, "i").test(rest));
+        if (cl) rest = rest.replace(new RegExp(cl.replace(/[^\w]/g, ""), "i"), " ");
+        const k = words(rest), hits = roster.filter((r) => words(r.name) === k && (!cl || r.cls === cl));
+        if (hits.length !== 1) { miss.push(`${l} (${hits.length ? "two students have that name: add the class" : "no student with that name"})`); return; }
+        const id = hits[0].cls + "|" + hits[0].name; if (seen[id]) return; seen[id] = 1; rows.push({ cls: hits[0].cls, name: hits[0].name, email: em.toLowerCase() }); });
+      if (!rows.length) { m.innerHTML = `<div class="bk-err">No emails matched your students.${miss.length ? `<br>${miss.map(E).join("<br>")}` : ""}</div>`; return; }
+      m.innerHTML = "<p>Saving…</p>";
+      try { const j = await post({ t: "emails", key: tkey(), rows }); if (!j.ok) { m.innerHTML = `<div class="bk-err">${j.error === "unknown" ? "Update your live class script first (it needs the email part)." : "Couldn't save the emails."}</div>`; return; }
+        roster = j.rows; const n = rows.length - (j.bad || []).length;
+        m.innerHTML = `<p style="color:#1F8A5B;font-weight:600">✓ Saved ${n} email${n === 1 ? "" : "s"}. ${roster.filter((r) => r.email).length} of ${roster.length} students now have one.</p>${miss.length || (j.bad || []).length ? `<div class="bk-err">Not saved:<br>${miss.concat((j.bad || []).map((b) => `${b} (email not accepted)`)).map(E).join("<br>")}</div>` : ""}`; }
+      catch (e) { m.innerHTML = `<div class="bk-err">Couldn't reach the book store. Try again.</div>`; } };
+  }
+  // ---- a student who has forgotten their book code: a reset code by email, then a new book code ----
+  function forgot(p, done) {
+    if (!url()) return alertBox("This needs your teacher's live class link.");
+    const o = overlay("Forgot your book code?", `${p.name} · ${p.cls}`);
+    const first = () => { o.body.innerHTML = `<div class="bk-msg"><h2>Forgot your book code?</h2>We'll email a 6-digit reset code to <b>${E(p.name)}</b>'s school email. Then you can choose a new book code.
+      <button type="button" class="bk-go" data-send>Email me a reset code</button> <button type="button" class="bk-alt" data-no style="margin-top:14px">Cancel</button><div data-m></div></div>`;
+      o.body.querySelector("[data-no]").onclick = o.close; o.body.querySelector("[data-send]").onclick = send; };
+    const say = (j) => ({ noemail: "Your teacher hasn't added your email yet. Ask your teacher for a new book code.", wait: "We've just sent one. Wait a minute, then try again.", many: "You've asked for three reset codes this hour. Check your email, or ask your teacher.", quota: "No more reset emails can be sent today. Ask your teacher for a new book code.", unknown: "Your teacher needs to update the live class script first. Ask your teacher for a new book code.", name: "Your name isn't on the class list. Ask your teacher." }[j.error] || "Couldn't send the email. Ask your teacher for a new book code.");
+    async function send() {
+      const m = o.body.querySelector("[data-m]"); m.innerHTML = "<p>Sending…</p>";
+      try { const j = await post({ t: "forgot", cls: p.cls, name: p.name }); if (!j.ok) { m.innerHTML = `<div class="bk-err">${E(say(j))}</div>`; return; } enter(j.to); }
+      catch (e) { m.innerHTML = `<div class="bk-err">Couldn't reach your teacher's book store. Try again in a moment.</div>`; }
+    }
+    function enter(to) {
+      o.body.innerHTML = `<div class="bk-msg"><h2>Check your email</h2>We've sent a reset code to <b>${E(to)}</b>. It works for 15 minutes. It can take a minute to arrive; check your junk folder too.
+        <label for="bkT">Reset code from the email</label><input id="bkT" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 digits">
+        <label for="bkNC">Your new book code</label><input id="bkNC" autocomplete="off" maxlength="20" placeholder="Choose one, or leave blank and we'll make one up">
+        <div style="font-size:14px;color:#5B6E73;margin-top:4px">4 to 20 letters, numbers or dashes. Pick something you'll remember but others won't guess.</div>
+        <button type="button" class="bk-go" data-set>Set my new book code</button> <button type="button" class="bk-alt" data-again style="margin-top:14px">Send another email</button><div data-m></div></div>`;
+      const t = o.body.querySelector("#bkT"), nc = o.body.querySelector("#bkNC"), m = o.body.querySelector("[data-m]"); t.focus();
+      o.body.querySelector("[data-again]").onclick = () => { first(); send(); };
+      const set = async () => {
+        const token = t.value.replace(/\D/g, ""), code = nc.value.trim().toLowerCase();
+        if (token.length !== 6) { m.innerHTML = `<div class="bk-err">Type the 6-digit reset code from the email.</div>`; return t.focus(); }
+        if (code && !/^[a-z0-9-]{4,20}$/.test(code)) { m.innerHTML = `<div class="bk-err">Use 4 to 20 letters, numbers or dashes (no spaces).</div>`; return nc.focus(); }
+        m.innerHTML = "<p>Saving…</p>";
+        try { const j = await post({ t: "reset", cls: p.cls, name: p.name, token, code });
+          if (!j.ok) { m.innerHTML = `<div class="bk-err">${E({ wrong: `That reset code isn't right. ${j.left} ${j.left === 1 ? "try" : "tries"} left.`, expired: "That reset code has run out. Press Send another email.", choose: "That book code can't be used. Choose a different one.", format: "Use 4 to 20 letters, numbers or dashes." }[j.error] || "Couldn't change your code. Ask your teacher.")}</div>`; return; }
+          o.body.innerHTML = `<div class="bk-msg"><h2>✓ Your new book code</h2><p style="font:700 28px ui-monospace,monospace;margin:10px 0;letter-spacing:.5px">${E(j.code)}</p>Write it in the back of your exercise book. Your old code doesn't work any more.<br><button type="button" class="bk-go" data-in>Sign in with it</button></div>`;
+          o.body.querySelector("[data-in]").onclick = () => { o.close(); if (done) done(j.code); }; }
+        catch (e) { m.innerHTML = `<div class="bk-err">Couldn't reach your teacher's book store. Try again in a moment.</div>`; } };
+      o.body.querySelector("[data-set]").onclick = set; [t, nc].forEach((x) => (x.onkeydown = (ev) => { if (ev.key === "Enter") set(); }));
+    }
+    first();
+  }
   // ---- a student opens their own work: class, then name, then their book code ----
   async function mine(prefill) {
     if (!url()) return alertBox("Your work needs your teacher's live class link.");
@@ -180,7 +256,7 @@ const BOOKS = (() => {
     o.body.innerHTML = `<div class="bk-msg"><h2>My work</h2>Every lesson you've handed in, with your teacher's marking and what to work on next.
       <label for="bkC">Class</label>${has ? `<select id="bkC"><option value="">Choose your class</option>${cs.map((c) => `<option${c === pc ? " selected" : ""}>${E(c)}</option>`).join("")}</select>` : `<input id="bkC" value="${E(p.cls || "")}" placeholder="e.g. 8X2">`}
       <label for="bkN">Name</label>${has ? `<select id="bkN"></select>` : `<input id="bkN" value="${E(p.name || "")}" placeholder="Your name as your teacher wrote it">`}
-      <label for="bkK">Book code</label><input id="bkK" type="password" value="${E(p.code || saved)}" placeholder="e.g. owl-47" autocomplete="off"><button type="button" class="bk-go" data-go>Open my work</button><div data-m></div></div>`;
+      <label for="bkK">Book code</label><input id="bkK" type="password" value="${E(p.code || saved)}" placeholder="e.g. owl-47" autocomplete="off"><button type="button" class="bk-go" data-go>Open my work</button> <button type="button" class="bk-alt" data-forgot style="margin-top:14px">Forgot your code?</button><div data-m></div></div>`;
     const cSel = o.body.querySelector("#bkC"), nSel = o.body.querySelector("#bkN");
     if (has) { const names = () => { const l = lists[cSel.value] || []; nSel.innerHTML = `<option value="">${cSel.value ? "Choose your name" : "Choose your class first"}</option>` + l.map((n) => `<option${n === p.name ? " selected" : ""}>${E(n)}</option>`).join(""); nSel.disabled = !cSel.value; }; names(); cSel.onchange = names; }
     const go = async () => {
@@ -192,6 +268,8 @@ const BOOKS = (() => {
         home({ cls, name, code }, j.rows);
       } catch (e) { m.innerHTML = `<div class="bk-err">${e.message === "old-script" ? "Your teacher needs to update the live class script before this page works." : "Couldn't reach your teacher's book store. Try again in a moment."}</div>`; }
     };
+    o.body.querySelector("[data-forgot]").onclick = () => { const cls = cSel.value.trim(), name = nSel.value.trim(); if (!cls || !name) { o.body.querySelector("[data-m]").innerHTML = `<div class="bk-err">Choose your class and your name first, then press Forgot your code?</div>`; return; }
+      forgot({ cls, name }, (code) => mine({ cls, name, code })); };
     o.body.querySelector("[data-go]").onclick = go; o.body.querySelector("#bkK").onkeydown = (e) => { if (e.key === "Enter") go(); };
   }
   // a student's home: each unit's book, and every lesson in it, to open by unit or by lesson
@@ -280,7 +358,7 @@ const BOOKS = (() => {
     const w = window.open("", "_blank"); if (!w) return alertBox("Printing is blocked here. Open the page in its own tab and try again.");
     w.document.open(); w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${E(title)}</title></head><body>${inner}<script>setTimeout(function(){print()},400)<\/script></body></html>`); w.document.close();
   }
-  return { shelf, mine, book, home };
+  return { shelf, mine, book, home, forgot };
 })();
 // ---- one sign-in for the whole JW Maths site ----
 // Each Google Sites embed has storage of its own, so the sign-in is kept by a small page from the live class script.

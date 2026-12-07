@@ -1,3 +1,4 @@
+import re
 import os
 # stand-in for the Apps Script web app, for testing only
 import json, time
@@ -24,6 +25,8 @@ def who(q, login=False):
         return None
     a = next((x for x in ACCOUNTS if x["u"] == user), None)
     return {"role": a["role"], "user": a["u"], "name": a["name"]} if a and hk(a["s"], key) == a["h"] else None
+RESETS = {}
+def code_rows(w): return [dict(r, email=EXTRA.get(r["cls"] + "|" + nk(r["name"]), {}).get("email", "")) for r in CLASSES if may_edit(w, r["cls"])]
 def may_edit(w, c): return bool(w) and (w["role"] == "owner" or (w["role"] == "teacher" and OWNERS.get((c or "").upper()) == w["user"]))
 def may_see(w, c): return bool(w) and (w["role"] != "teacher" or OWNERS.get((c or "").upper()) == w["user"])
 def role(k): return "owner" if k == KEY else ""
@@ -148,7 +151,7 @@ class H(BaseHTTPRequestHandler):
         if q.get("t") == "codes":
             w = who(q)
             if not w or w["role"] == "leader": return self.send({"ok": False, "error": "key"})
-            return self.send({"ok": True, "rows": [r for r in CLASSES if may_edit(w, r["cls"])]})
+            return self.send({"ok": True, "rows": code_rows(w)})
         def can(q):
             if q.get("key") == KEY: return True
             return any(r["cls"] == (q.get("cls") or "").upper() and nk(r["name"]) == nk(q.get("name")) and r["code"] == (q.get("code") or "").strip().lower() for r in CLASSES) if q.get("code") else False
@@ -507,6 +510,33 @@ class H(BaseHTTPRequestHandler):
                 for r in LINKS: r.pop("hide", None)
                 return self.send({"ok": True, "links": LINKS})
             return self.send({"ok": True, "links": LINKS, "hides": True})
+        if d.get("t") == "emails":
+            w = who(d)
+            if not w or w["role"] == "leader": return self.send({"ok": False, "error": "key"})
+            bad = []
+            for r in d.get("rows", []):
+                k = r["cls"].upper() + "|" + nk(r["name"]); em = (r.get("email") or "").strip().lower()
+                if not may_edit(w, r["cls"]): continue
+                if em and not re.match(r"^[^\s@]+@[^\s@]+\.[a-z]{2,}$", em): bad.append(r["name"]); continue
+                EXTRA.setdefault(k, {"groups": [], "pcode": ""})["email"] = em
+            return self.send({"ok": True, "bad": bad, "rows": code_rows(w)})
+        if d.get("t") == "forgot":
+            k = d["cls"].upper() + "|" + nk(d["name"]); e = EXTRA.get(k, {})
+            if not e.get("email"): return self.send({"ok": False, "error": "noemail"})
+            RESETS[k] = {"t": "123456", "n": 0}; print("RESET EMAIL", e["email"], "123456", flush=True)
+            return self.send({"ok": True, "to": e["email"][0] + "•••@" + e["email"].split("@")[1]})
+        if d.get("t") == "reset":
+            k = d["cls"].upper() + "|" + nk(d["name"]); r = RESETS.get(k)
+            if not r: return self.send({"ok": False, "error": "expired"})
+            if d.get("token") != r["t"]:
+                r["n"] += 1
+                if r["n"] >= 5: RESETS.pop(k); return self.send({"ok": False, "error": "expired"})
+                return self.send({"ok": False, "error": "wrong", "left": 5 - r["n"]})
+            code = (d.get("code") or "").strip().lower() or "fresh-%d" % (len(CLASSES) + 11)
+            if any(x["code"] == code for x in CLASSES): return self.send({"ok": False, "error": "choose"})
+            for x in CLASSES:
+                if x["cls"] == d["cls"].upper() and nk(x["name"]) == nk(d["name"]): x["code"] = code
+            RESETS.pop(k); return self.send({"ok": True, "code": code})
         if d.get("t") == "setcode":
             w = who(d)
             if not may_edit(w, d.get("cls")): return self.send({"ok": False, "error": "key"})
@@ -514,7 +544,7 @@ class H(BaseHTTPRequestHandler):
             if any(r["code"] == code and not (r["cls"] == d["cls"] and r["name"] == d["name"]) for r in CLASSES): return self.send({"ok": False, "error": "taken"})
             for r in CLASSES:
                 if r["cls"] == d["cls"] and r["name"] == d["name"]: r["code"] = code
-            return self.send({"ok": True, "code": code, "rows": [x for x in CLASSES if may_edit(w, x["cls"])]})
+            return self.send({"ok": True, "code": code, "rows": code_rows(w)})
         if d.get("t") == "classes":
             w = who(d)
             if not w or w["role"] == "leader": return self.send({"ok": False, "error": "key"})

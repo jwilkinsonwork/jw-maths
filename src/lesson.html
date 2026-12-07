@@ -4920,7 +4920,7 @@ function liveBar() {
   if (hasLists()) {
     const cs = Object.keys(CLASSLISTS).sort(), cur = cs.includes(String(state.cls || "").toUpperCase()) ? String(state.cls).toUpperCase() : "";
     const gh = !G ? "" : `<div class="gate-h"><b>🔒 Sign in to your book to start this lesson</b><span>${box.dataset.changed ? "Your teacher has given you a new book code. Sign in again with it." : "Your work today is saved in your book as you go. The lesson opens once you have signed in."}</span>${box.dataset.site === "in" ? `<span class="gate-site">Signing you in from the JW Maths home page…</span>` : box.dataset.site === "wait" ? `<span class="gate-site">Checking whether you've signed in on the JW Maths home page…</span>` : ""}${GATE_HOME()}</div>`;
-    box.innerHTML = `${gh}<div class="lvb"><span>👋 ${G ? "Choose" : "Join the lesson: choose"} your class and your name, then type your book code.</span><select aria-label="Your class" data-cls><option value="">Class</option>${cs.map((c) => `<option${c === cur ? " selected" : ""}>${esc(c)}</option>`).join("")}</select><select aria-label="Your name" data-nm></select><input type="password" data-code placeholder="Book code" aria-label="Your book code" autocomplete="off" style="width:130px"><button type="button" data-join>Join</button><span class="lvb-err" data-err role="alert"></span></div>${G ? GATE_TEACHER : ""}`;
+    box.innerHTML = `${gh}<div class="lvb"><span>👋 ${G ? "Choose" : "Join the lesson: choose"} your class and your name, then type your book code.</span><select aria-label="Your class" data-cls><option value="">Class</option>${cs.map((c) => `<option${c === cur ? " selected" : ""}>${esc(c)}</option>`).join("")}</select><select aria-label="Your name" data-nm></select><input type="password" data-code placeholder="Book code" aria-label="Your book code" autocomplete="off" style="width:130px"><button type="button" data-join>Join</button><button type="button" data-forgot style="background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;font-size:14px;padding:0 4px">Forgot your code?</button><span class="lvb-err" data-err role="alert"></span></div>${G ? GATE_TEACHER : ""}`;
     if (G) teacherUnlock(box);
     const cl = box.querySelector("[data-cls]"), nm = box.querySelector("[data-nm]"), code = box.querySelector("[data-code]"), err = box.querySelector("[data-err]");
     const names = () => { const l = CLASSLISTS[cl.value] || []; nm.innerHTML = `<option value="">${cl.value ? "Your name" : "Choose your class first"}</option>` + l.map((n) => `<option${n === state.name ? " selected" : ""}>${esc(n)}</option>`).join(""); nm.disabled = !cl.value; };
@@ -4933,6 +4933,8 @@ function liveBar() {
       catch (e) { err.textContent = "Couldn't check your code. Try again in a moment."; return; }
       signedIn(cl.value, nm.value, code.value.trim()); SIGNIN.set({ cls: cl.value, name: nm.value, code: code.value.trim() }); // signs them in across the site too
     };
+    box.querySelector("[data-forgot]").onclick = () => { if (!cl.value || !nm.value) { err.textContent = "Choose your class and your name first, then press Forgot your code?"; return; }
+      BOOKS.forgot({ cls: cl.value, name: nm.value }, (c) => { code.value = c; join(); }); };
     box.querySelector("[data-join]").onclick = join; code.addEventListener("keydown", (e) => { if (e.key === "Enter") join(); });
     return;
   }

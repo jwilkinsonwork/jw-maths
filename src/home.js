@@ -99,7 +99,7 @@ const HOME = (() => {
         <label for="hC">Class</label><select id="hC" disabled><option>Loading the classes…</option></select>
         <label for="hN">${P ? "Your child's name" : "Name"}</label><select id="hN" disabled><option value="">Choose the class first</option></select>
         <label for="hK">${P ? "Parent code" : "Book code"}</label><input id="hK" type="password" autocomplete="off" placeholder="${P ? "The parent code from school" : "Your book code"}">
-        <button type="button" class="go" data-go>Sign in</button>
+        <button type="button" class="go" data-go>Sign in</button>${P ? "" : `<button type="button" class="link" data-forgot style="margin-top:10px">Forgot your book code?</button>`}
         <div class="err" data-err role="alert"></div></div>
       <button type="button" class="link" data-teach>Teachers and staff</button></section>`);
     app.querySelectorAll("[data-mode]").forEach((b) => (b.onclick = () => access("", false, b.dataset.mode)));
@@ -126,6 +126,8 @@ const HOME = (() => {
       if (P) { me = s; return home(); }
       me = s; hsWrite("s", Object.assign({ at: Date.now() }, s)); lsSet("jw-me", { cls: s.cls, name: s.name }); SIGNIN.set(s); home(); // other pages of the site learn it too, where the school allows it
     };
+    const fg = app.querySelector("[data-forgot]"); if (fg) fg.onclick = () => { if (!c.value || !n.value) { err.textContent = "Choose your class and your name first, then press Forgot your book code?"; return; }
+      BOOKS.forgot({ cls: c.value, name: n.value }, (code) => { k.value = code; go(); }); };
     app.querySelector("[data-go]").onclick = go; k.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
   }
 
