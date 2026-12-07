@@ -4,28 +4,28 @@ U12-L1,easy,Use the diagram. What is the bearing of the direction opposite east?
 U12-L1,easy,"Use the diagram. A regular pentagon is walked clockwise from A. What is the bearing of the first side, AB?",Bearing (°),One answer,1,
 U12-L1,easy,"Use the diagram. What is the bearing of the second side, BC?",Bearing (°),One answer,1,
 U12-L1,easy,Use the diagram. By how many degrees does the bearing go up at each corner?,Angle (°),One answer,1,
-U12-L1,easy,What is the bearing of north-east?,answer,Not used,,a near copy of one of the lesson's own question types
-U12-L1,easy,What is the bearing of east?,answer,Not used,,a near copy of one of the lesson's own question types
-U12-L1,easy,What is the bearing of south-west?,answer,Not used,,a near copy of one of the lesson's own question types
-U12-L1,easy,What is the bearing of west?,answer,Not used,,a near copy of one of the lesson's own question types
-U12-L1,easy,What is the bearing of north?,answer,Not used,,a near copy of one of the lesson's own question types
-U12-L1,easy,What is the bearing of south?,answer,Not used,,a near copy of one of the lesson's own question types
-U12-L1,easy,What is the bearing of north-west?,answer,Not used,,a near copy of one of the lesson's own question types
 U12-L1,easy,What is the bearing of south-east?,answer,Not used,,a near copy of one of the lesson's own question types
+U12-L1,easy,What is the bearing of north-west?,answer,Not used,,a near copy of one of the lesson's own question types
+U12-L1,easy,What is the bearing of west?,answer,Not used,,a near copy of one of the lesson's own question types
+U12-L1,easy,What is the bearing of south-west?,answer,Not used,,a near copy of one of the lesson's own question types
+U12-L1,easy,What is the bearing of east?,answer,Not used,,a near copy of one of the lesson's own question types
+U12-L1,easy,What is the bearing of south?,answer,Not used,,a near copy of one of the lesson's own question types
+U12-L1,easy,What is the bearing of north?,answer,Not used,,a near copy of one of the lesson's own question types
+U12-L1,easy,What is the bearing of north-east?,answer,Not used,,a near copy of one of the lesson's own question types
 U12-L1,medium,B is 18° clockwise from north at A. Write the bearing of B from A.,Bearing (°),One answer,1,
 U12-L1,medium,What bearing is exactly halfway between west and north-west?,Bearing (°),One answer,1,
 U12-L1,medium,A ship sails 15° clockwise past south. What is its bearing?,Bearing (°),One answer,1,
 U12-L1,medium,"A regular decagon is walked clockwise, starting on a bearing of 090°. What is the bearing of the sixth side?",Bearing (°),Not used,,the same skill as the stepped question
 U12-L1,medium,"A regular octagon is walked clockwise, starting on a bearing of 090°. What is the bearing of the seventh side?",Bearing (°),Not used,,the same skill as the stepped question
 U12-L1,medium,"A regular octagon is walked clockwise, starting on a bearing of 270°. What is the bearing of the last side?",Bearing (°),Not used,,the same skill as the stepped question
-U12-L1,medium,A ship faces 210° and turns 195° clockwise. What is its new bearing?,answer,Not used,,a near copy of one of the lesson's own question types
+U12-L1,medium,A ship faces 135° and turns 30° clockwise. What is its new bearing?,answer,Not used,,a near copy of one of the lesson's own question types
 U12-L1,hard,A plane flies on a bearing of 345°. How many degrees anticlockwise from north is that?,Angle (°),Not used,,one step
 U12-L1,hard,Which compass point is on a bearing of 135°?,Compass point,Not used,,a two- or three-option choice that can be guessed
 U12-L1,hard,A boat faces a bearing of 105°. It turns 145° clockwise. What is its new bearing?,Bearing (°),One answer,2,"add, then past 360 take 360 off"
 U12-L1,hard,"The sides of a regular polygon walked clockwise are on bearings 021°, 045°, 069°, … How many sides does it have?",Sides,One answer,2,the change is the exterior angle
 U12-L1,hard,"An equilateral triangle is walked clockwise, starting on a bearing of 180°. What is the bearing of the third side?",Bearing (°),Not used,,the same skill as the stepped question
 U12-L1,hard,A regular polygon walked clockwise from 000° has a side on a bearing of 160°. What is the fewest sides it could have?,Sides,One answer,2,which exterior angle fits
-U12-L1,hard,A regular polygon with 8 sides is walked clockwise from 160°. What is the bearing of side 5?,answer,Not used,,a near copy of one of the lesson's own question types
+U12-L1,hard,A regular polygon with 6 sides is walked clockwise from 250°. What is the bearing of side 3?,answer,Not used,,a near copy of one of the lesson's own question types
 U12-L1,medium,Noor says south is on a bearing of 180°. Is Noor right? What is the bearing of north?,Is it right? (Yes/No) · Bearing (°),Is it right? + justify,2,new question; 17 of 30 have the answer Yes
 U12-L1,hard,"A square is walked clockwise, starting on a bearing of 105°. Tom says the last side is on 015°. Is Tom right? What is the bearing of the second side?",Is it right? (Yes/No) · Bearing (°),Is it right? + justify,2,new question; 13 of 30 have the answer Yes
 U12-L1,medium,"A regular nonagon is walked clockwise, starting on a bearing of 220°. Find the bearing of the sixth side.",Turn at each corner (°) · Bearing (°),Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
@@ -40,9 +40,9 @@ U12-L2,easy,Use the diagram. D is straight down from A. What is the bearing of D
 U12-L2,easy,Use the diagram. What is the bearing of B from A?,Bearing (°),Not used,,the same skill as 0-yellow-1
 U12-L2,easy,Use the diagram. What is the bearing of D from C?,Bearing (°),Not used,,the same skill as 0-yellow-1
 U12-L2,easy,Use the diagram. What is the bearing of F from E?,Bearing (°),Not used,,the same skill as 0-green-2
-U12-L2,easy,"A is at (0, 0) and B is at (−2, 0). What is the bearing of B from A?",answer,Not used,,a near copy of one of the lesson's own question types
-U12-L2,easy,"A is at (0, 0) and B is at (0, −5). What is the bearing of B from A?",answer,Not used,,a near copy of one of the lesson's own question types
-U12-L2,easy,"A is at (0, 0) and B is at (4, 0). What is the bearing of B from A?",answer,Not used,,a near copy of one of the lesson's own question types
+U12-L2,easy,"A is at (0, 0) and B is at (0, −2). What is the bearing of B from A?",answer,Not used,,a near copy of one of the lesson's own question types
+U12-L2,easy,"A is at (0, 0) and B is at (−4, 0). What is the bearing of B from A?",answer,Not used,,a near copy of one of the lesson's own question types
+U12-L2,easy,"A is at (0, 0) and B is at (0, 2). What is the bearing of B from A?",answer,Not used,,a near copy of one of the lesson's own question types
 U12-L2,medium,"A is at (0, 0) and B is at (2, 2). What is the bearing of B from A?",Bearing (°),Not used,,the same skill as 0-yellow-1
 U12-L2,medium,"A is at (−2, −2) and B is at (−7, −7). What is the bearing of B from A?",Bearing (°),One answer,1,
 U12-L2,medium,B is 1 right and 3 down from A. Its bearing from A is between 135° and what?,Bearing (°),One answer,1,
@@ -55,8 +55,32 @@ U12-L2,hard,"From A(2, −3), a boat sails on a bearing of 045° until it reache
 U12-L2,hard,"From A(6, 4), go on a bearing of 315° until x = 4. What is the y-coordinate there?",y,Not used,,the same skill as 0-red-2
 U12-L2,hard,AB and CD are parallel. AB is on a bearing of 120°. CD points the other way. What is the bearing of D from C?,Bearing (°),Not used,,the same skill as 1-yellow-1
 U12-L2,hard,Q is 3 squares from P on a bearing of 270°. R is 3 squares from Q on a bearing of 180°. What is the bearing of R from P?,Bearing (°),Not used,,the same skill as the stepped route question
-U12-L2,hard,AB is on a bearing of 140°. What other bearing gives a line parallel to AB?,answer,Not used,,a near copy of one of the lesson's own question types
+U12-L2,hard,AB is on a bearing of 105°. What other bearing gives a line parallel to AB?,answer,Not used,,a near copy of one of the lesson's own question types
 U12-L2,medium,Noor says lines on bearings 140° and 320° are parallel. Is Noor right? What is the difference between the two bearings?,Is it right? (Yes/No) · Difference (°),Is it right? + justify,2,new question; 15 of 30 have the answer Yes
 U12-L2,medium,"A is at (0, −1) and B is at (0, 4). Find the bearing of A from B.",Bearing of B from A (°) · Bearing of A from B (°),Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
 U12-L2,hard,"P is at (0, 0). Q is 5 squares from P on a bearing of 270°. R is 5 squares from Q on a bearing of 000°. Find the bearing of R from P.",x-coordinate of R · y-coordinate of R · Bearing of R from P (°),Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
-Cross-topic,hard,"A drone flies once round a square with sides of 0.5 km, turning clockwise at each corner. It flies at 60 km/h. How many minutes does the flight take?",Total distance (km) · Time (minutes),Stepped or plain,2,new cross-topic question; appears once the lessons U12-L1 are released
+U12-L3,easy,Use the diagram. What is the bearing of B from O?,Bearing (°),One answer,1,
+U12-L3,easy,Use the diagram. How many units is C from O?,Distance,One answer,1,
+U12-L3,easy,Use the diagram. What is the bearing of D from O?,Bearing (°),Not used,,the same skill as 0-green-0
+U12-L3,easy,Use the diagram. What is the bearing of B from O?,Bearing (°),Not used,,the same skill as 0-green-0
+U12-L3,easy,Use the diagram. How many of the corners are 3 units from O?,Corners,Not used,,the same skill as 0-green-1
+U12-L3,easy,Use the diagram. What shape is ABCD?,Shape,Not used,,a two- or three-option choice that can be guessed
+U12-L3,easy,Lines every 10°: what is the bearing of line 5 clockwise from north?,answer,Not used,,a near copy of one of the lesson's own question types
+U12-L3,medium,Use the diagram. The lines are 15° apart. What is the bearing of D from O?,Bearing (°),Not used,,the same skill as 0-yellow-2
+U12-L3,medium,"A point is 2 units from O, halfway between the 270° and 000° lines. What is its bearing from O?",Bearing (°),Not used,,the same skill as the U12-L1 halfway question
+U12-L3,medium,"On a polar grid with lines every 20°, a point is on the 4th line clockwise from north. What is its bearing from O?",Bearing (°),One answer,1,
+U12-L3,medium,"A square has corners 5 units from O on bearings 060°, 150°, 240° and what?",Bearing (°),One answer,1,
+U12-L3,medium,"A rectangle has corners 4 units from O on bearings 080°, 100°, 260° and what?",Bearing (°),Not used,,the same skill as the stepped rectangle question
+U12-L3,medium,"ABCD has corners on bearings 015°, 105°, 195° and 285° from O, at distances 6, 4, 6 and 4. What shape is it?",Shape,Not used,,a two- or three-option choice that can be guessed
+U12-L3,medium,A point is halfway between the 330° and 000° lines. What is its bearing?,answer,Not used,,a near copy of one of the lesson's own question types
+U12-L3,hard,"P and Q are both 4 units from O, on bearings 165° and 345°. What is the bearing of Q from P?",Bearing (°),Not used,,the same skill as the stepped kite question
+U12-L3,hard,A is 2 units from O on a bearing of 080°. B is 4 units from O on a bearing of 260°. How far apart are A and B?,Distance,One answer,2,"see A, O and B are on one line, then add"
+U12-L3,hard,"On a grid with lines every 12°, a point is on the 20th line clockwise from north. What is its bearing?",Bearing (°),Not used,,the same skill as 0-yellow-2
+U12-L3,hard,P is 5 units from O on 295°. Q is 4 units from O on 115°. What is the bearing of Q from P?,Bearing (°),Not used,,the same skill as the stepped kite question
+U12-L3,hard,"A kite has corners A (5 units on 000°), B (3 units on 090°) and C (4 units on 180°). D completes the kite. How far is D from O?",Distance,Not used,,the same skill as the stepped kite question
+U12-L3,hard,"Points are all 4 units from O, on bearings 010°, 082°, 154°, 226°, 298°. What shape do they make?",Shape,Not used,,a two- or three-option choice that can be guessed
+U12-L3,hard,"A square has corners on 055°, 145° and 235° from its centre O. What is the bearing of the fourth corner from O?",answer,Not used,,a near copy of one of the lesson's own question types
+U12-L3,medium,"Four points are each 6 units from O, on bearings 040°, 140°, 220° and 320°. Amir says they make a square. Is Amir right? What is the angle between the bearings of the first two points?",Is it right? (Yes/No) · Angle (°),Is it right? + justify,2,new question; 16 of 30 have the answer Yes
+U12-L3,medium,"Rectangle ABCD has its diagonals crossing at O, and each corner is 7 units from O. A is on a bearing of 025° from O. Going clockwise, angle AOB is 70°. Find the bearing of D from O.",Bearing of B from O (°) · Bearing of D from O (°),Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U12-L3,hard,"Kite ABCD has AC as its line of symmetry. A is 5 units from O on a bearing of 085°, B is 2 units from O on 175° and C is 4 units from O on 265°. Find the bearing of D from B.",Bearing of D from O (°) · Bearing of D from B (°),Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+Cross-topic,hard,"A drone flies once round a regular pentagon with sides of 1.5 km, turning clockwise at each corner. It flies at 30 km/h. How many minutes does the flight take?",Total distance (km) · Time (minutes),Stepped or plain,2,new cross-topic question; appears once the lessons U12-L1 are released

@@ -563,7 +563,7 @@ const TRI = (A, B, base = 6) => { const a = (A * Math.PI) / 180, b = (B * Math.P
 //   lines: [{ a: "A" | [x, y], b, dash, arrow, c, t, w }], rays: [{ at, b: bearing, len, dash, c, arrow }],
 //   bears: [{ at, to: "B" | bearing, t, c, r }]  (arc clockwise from north at "at" to the direction of "to"),
 //   angs: [{ at, from: "N" | "S" | "E" | "W" | name | bearing, to, t, c, r, right }]  (arc clockwise from "from" to "to"),
-//   grid: { kind: "polar", rings, step, labels, at } | { kind: "sq", x0, x1, y0, y1 } | { kind: "iso", n },
+//   grid: { kind: "polar", rings, step, labels, labelEvery, ringLabels, unit, at } | { kind: "sq", x0, x1, y0, y1 } | { kind: "iso", n },
 //   compass: { at, r, eight }, circles: [{ c, r, dash, c2 }], texts: [{ at, t, c }], box: [[x0, y0], [x1, y1]], aspect, nl (north-line length) }
 const BRG = (b) => [Math.sin((b * Math.PI) / 180), Math.cos((b * Math.PI) / 180)]; // the unit vector for a bearing
 const BRGOF = (p, q) => ((Math.atan2(q[0] - p[0], q[1] - p[1]) * 180) / Math.PI + 360) % 360; // the bearing of q from p
@@ -594,7 +594,7 @@ Object.assign(EXTRA_GRAPHS, {
     if (o.grid && o.grid.kind === "polar") { const c = S(o.grid.at || [0, 0]), R = o.grid.rings, st = o.grid.step || 30;
       for (let i = 1; i <= R; i++) g += `<circle cx="${f(c[0])}" cy="${f(c[1])}" r="${f(i * k)}" fill="none" stroke="#C9D3E3" stroke-width="${f(sw * 0.6)}"/>`;
       for (let b = 0; b < 360; b += st) { const v = BRG(b), e = [c[0] + v[0] * R * k, c[1] - v[1] * R * k]; g += ln(c, e, "#C9D3E3", sw * 0.6);
-        if (o.grid.labels !== false) g += T(c[0] + v[0] * (R * k + fs * 1.1), c[1] - v[1] * (R * k + fs * 1.1) + fs * 0.32, String(b).padStart(3, "0") + "°", fs * 0.62, "#6B7393", 700, "middle", false); }
+        if (o.grid.labels !== false && b % (o.grid.labelEvery || st) === 0) g += T(c[0] + v[0] * (R * k + fs * 1.1), c[1] - v[1] * (R * k + fs * 1.1) + fs * 0.32, String(b).padStart(3, "0") + "°", fs * 0.62, "#6B7393", 700, "middle", false); }
       if (o.grid.ringLabels) for (let i = 1; i <= R; i++) g += T(c[0] + fs * 0.25, c[1] - i * k + fs * 0.9, i * (o.grid.unit || 1), fs * 0.55, "#8A93B0", 700, "start", false); }
     if (o.grid && o.grid.kind === "sq") { for (let x = Math.ceil(o.grid.x0); x <= o.grid.x1; x++) g += ln(S([x, o.grid.y0]), S([x, o.grid.y1]), x === 0 && o.grid.axes ? "#8A93B0" : "#DCE3EE", sw * 0.55);
       for (let y = Math.ceil(o.grid.y0); y <= o.grid.y1; y++) g += ln(S([o.grid.x0, y]), S([o.grid.x1, y]), y === 0 && o.grid.axes ? "#8A93B0" : "#DCE3EE", sw * 0.55); }
@@ -614,7 +614,7 @@ Object.assign(EXTRA_GRAPHS, {
     (o.bears || []).forEach((b) => arcAt(b.at, 0, dirOf(b.at, b.to), b.t, b.c || "#E5484D", b.r ? b.r * fs : 0));
     (o.angs || []).forEach((a) => arcAt(a.at, dirOf(a.at, a.from), dirOf(a.at, a.to), a.t, a.c || "#0F9D8A", a.r ? a.r * fs : 0, a.right));
     (o.pts || []).forEach((p) => { const c = S(p.at); if (p.dot !== false) g += `<circle cx="${f(c[0])}" cy="${f(c[1])}" r="${f(fs * 0.24)}" fill="#23264A"/>`;
-      const lab = p.lab === undefined ? p.n : p.lab; if (lab) { const lp = p.lp != null ? p.lp : 225, v = BRG(lp); g += T(c[0] + v[0] * fs * 1.05, c[1] - v[1] * fs * 1.05 + fs * 0.36, lab, fs * 1.0, "#23264A", 900); } });
+      const lab = p.lab === undefined ? p.n : p.lab; if (lab) { const lp = p.lp != null ? p.lp : 225, v = BRG(lp); const ls = p.ls || 1; g += T(c[0] + v[0] * fs * 1.05 * ls, c[1] - v[1] * fs * 1.05 * ls + fs * 0.36 * ls, lab, fs * ls, "#23264A", 900); } });
     (o.texts || []).forEach((t) => { const c = S(t.at); g += T(c[0], c[1] + fs * 0.35, t.t, fs * (t.s || 0.85), t.c || "#23264A", 800); });
     return g + "</svg>";
   },

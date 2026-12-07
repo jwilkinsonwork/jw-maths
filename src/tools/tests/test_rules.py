@@ -624,6 +624,14 @@ o("U12-L2", "m", "0-yellow-0", "drop", why="the same skill as 0-yellow-1"); o("U
 o("U12-L2", "m", "1-yellow-0", "drop", why=CHO); o("U12-L2", "m", "1-yellow-1", "one", 1); o("U12-L2", "m", "1-yellow-2", "all", 1, why="both coordinates")
 o("U12-L2", "h", "0-red-0", "drop", why="the same skill as 0-yellow-1"); o("U12-L2", "h", "0-red-1", "drop", why=CHO); o("U12-L2", "h", "0-red-2", "one", 2, why="count the diagonal steps")
 o("U12-L2", "h", "1-red-0", "drop", why="the same skill as 0-red-2"); o("U12-L2", "h", "1-red-1", "drop", why="the same skill as 1-yellow-1"); o("U12-L2", "h", "1-red-2", "drop", why="the same skill as the stepped route question")
+# U12-L3 Bearings and polar grids
+o("U12-L3", "*", "x-", "drop", why=DUP)
+o("U12-L3", "e", "0-green-0", "one", 1); o("U12-L3", "e", "0-green-1", "one", 1); o("U12-L3", "e", "0-green-2", "drop", why="the same skill as 0-green-0")
+o("U12-L3", "e", "1-green-0", "drop", why="the same skill as 0-green-0"); o("U12-L3", "e", "1-green-1", "drop", why="the same skill as 0-green-1"); o("U12-L3", "e", "1-green-2", "drop", why=CHO)
+o("U12-L3", "m", "0-yellow-0", "drop", why="the same skill as 0-yellow-2"); o("U12-L3", "m", "0-yellow-1", "drop", why="the same skill as the U12-L1 halfway question"); o("U12-L3", "m", "0-yellow-2", "one", 1)
+o("U12-L3", "m", "1-yellow-0", "one", 1); o("U12-L3", "m", "1-yellow-1", "drop", why="the same skill as the stepped rectangle question"); o("U12-L3", "m", "1-yellow-2", "drop", why=CHO)
+o("U12-L3", "h", "0-red-0", "drop", why="the same skill as the stepped kite question"); o("U12-L3", "h", "0-red-1", "one", 2, why="see A, O and B are on one line, then add"); o("U12-L3", "h", "0-red-2", "drop", why="the same skill as 0-yellow-2")
+o("U12-L3", "h", "1-red-0", "drop", why="the same skill as the stepped kite question"); o("U12-L3", "h", "1-red-1", "drop", why="the same skill as the stepped kite question"); o("U12-L3", "h", "1-red-2", "drop", why=CHO)
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -2511,6 +2519,26 @@ def j_U12L2_par():
     return J("j-U12L2-par", 2, q, right, "Difference (°)", d, f"The difference is {d}°. Parallel lines have the same bearing or bearings 180° apart, so {who} is {'right' if right else 'wrong'}.", "Parallel: the same bearing, or 180° apart.")
 STEPS2.update({"U12-L2": [(s_U12L2_back, "medium"), (s_U12L2_route, "hard")]})
 GENS2.update({"U12-L2": [(j_U12L2_par, "medium")]})
+# ---- Unit 12 Lesson 3 ----
+def s_U12L3_rect():
+    t = 5 * rng.randint(1, 30); g = rng.choice([40, 50, 60, 70, 110, 120, 130, 140]); d = rng.randint(2, 7); b = (t + g) % 360; v = (b + 180) % 360
+    q = f"Rectangle ABCD has its diagonals crossing at O, and each corner is {d} units from O. A is on a bearing of {_B3(t)} from O. Going clockwise, angle AOB is {g}°. Find the bearing of D from O."
+    return STP("st-U12L3-rect", 1, q, [("Bearing of B from O (°)", b, f"{t} + {g}")], ("Bearing of D from O (°)", v), "(s[0]+180)%360",
+        "Find B first. D is opposite B, so it is 180° round from B, through O.", f"B: {t} + {g} = {_B3(b)}. D: {b} + 180 = {_B3(v)}.")
+def s_U12L3_kite():
+    sb = 5 * rng.randint(0, 17); a = rng.randint(4, 7); b = rng.randint(1, 3); c = rng.randint(1, a - 1)
+    q = f"Kite ABCD has AC as its line of symmetry. A is {a} units from O on a bearing of {_B3(sb)}, B is {b} units from O on {_B3(sb + 90)} and C is {c} unit{'s' if c > 1 else ''} from O on {_B3(sb + 180)}. Find the bearing of D from B."
+    v = (sb + 270) % 360
+    return STP("st-U12L3-kite", 2, q, [("Bearing of D from O (°)", v, "reflect B in the line AC")], ("Bearing of D from B (°)", v), "s[0]",
+        "D is the reflection of B in AC, so B, O and D are on one straight line.", f"D is {b} units from O on {_B3(v)}. B, O and D are in a line, so D from B is also {_B3(v)}.")
+def j_U12L3_shape():
+    who = rng.choice(NAMES); a = 5 * rng.randint(0, 17); d = rng.randint(2, 6); right = rng.random() < 0.5; g = 90 if right else rng.choice([50, 60, 70, 80, 100, 110, 120, 130])
+    bs = [a, a + g, a + 180, a + 180 + g]
+    q = f"Four points are each {d} units from O, on bearings {', '.join(_B3(x) for x in bs[:3])} and {_B3(bs[3])}. {who} says they make a square. Is {who} right? What is the angle between the bearings of the first two points?"
+    if g in nums_in(q): return None
+    return J("j-U12L3-shape", 2, q, right, "Angle (°)", g, f"The angle is {g}°. Equal distances make the diagonals equal; they cross at right angles only if the angle is 90°, so {who} is {'right' if right else 'wrong'}{'' if right else ': it is a rectangle'}.", "Equal distances from O: a rectangle. Diagonals at 90° as well: a square.")
+STEPS2.update({"U12-L3": [(s_U12L3_rect, "medium"), (s_U12L3_kite, "hard")]})
+GENS2.update({"U12-L3": [(j_U12L3_shape, "medium")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():
