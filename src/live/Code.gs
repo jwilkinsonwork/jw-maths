@@ -836,46 +836,70 @@ function setupFirebaseHosting() { // run this ONCE from the editor (pick it in t
   ScriptApp.newTrigger("hostingCheck").timeBased().everyMinutes(10).create();
   let db; try { db = firebaseDbSetup(); Logger.log("Live database: " + db); } catch (e) { Logger.log("Problem with the live database: " + (e.message || e)); return { ok: false, error: String(e.message || e) }; }
   PropertiesService.getScriptProperties().deleteProperty("HOSTED");
-  const r = hostingCheck(); Logger.log(r.ok ? "Done: the lesson pages are on " + FB_PAGES : "Problem: " + r.error); return r;
+  const r = hostingCheck(); Logger.log(r.more ? "Started: " + r.done + " pages ready, " + r.left + " to go. It carries on by itself every minute." : r.ok ? "Done: the lesson pages are on " + FB_PAGES : "Problem: " + r.error); return r;
+}
+function copyLessonsNow() { // run this from the editor to copy the newest lessons to the lesson website straight away (and see how it went)
+  const pr = PropertiesService.getScriptProperties(); pr.deleteProperty("HOSTING_BUSY"); pr.deleteProperty("HOSTED");
+  const r = hostingCheck();
+  Logger.log(r.more ? "Part done: " + r.done + " ready, " + r.left + " still to copy. It carries on by itself in a minute: no need to run this again." : r.ok ? "Done: every lesson is on the lesson website. Reload the Google Sites page." : "Problem: " + r.error);
+  return r;
 }
 function hostingCheck() {
   const pr = PropertiesService.getScriptProperties(), busy = +pr.getProperty("HOSTING_BUSY") || 0;
-  if (Date.now() - busy < 8 * 60e3) return { ok: false, error: "already copying" }; // another copy is under way
+  if (Date.now() - busy < 7 * 60e3) return { ok: false, error: "already copying" }; // another copy is under way (a run that was cut off leaves this for 7 minutes)
   let f = null; const it = pagesFolder().getFilesByName("manifest.json"); while (it.hasNext()) { const x = it.next(); if (!f || x.getDateCreated() > f.getDateCreated()) f = x; }
   if (!f) return { ok: false, error: "no manifest.json in JW Maths lesson pages" };
   try { if (pr.getProperty("K_SET") !== keyTag()) firebaseKey(); } catch (e) { pr.setProperty("HOSTED_ERR", "live database key: " + String(e.message || e).slice(0, 300)); } // a changed teacher key reaches the live database too
   if (pr.getProperty("HOSTED") === f.getId()) return { ok: true, same: true };
   pr.setProperty("HOSTING_BUSY", String(Date.now()));
-  try { const n = hostingDeploy(JSON.parse(f.getBlob().getDataAsString("UTF-8")));
-    pr.setProperties({ HOSTED: f.getId(), HOSTED_AT: new Date().toISOString(), HOSTED_ERR: "" }); return { ok: true, pages: n }; }
+  try { const r = hostingDeploy(JSON.parse(f.getBlob().getDataAsString("UTF-8")));
+    if (r.more) { pr.setProperty("HOSTED_ERR", ""); hostingSoon(); return { ok: true, more: true, done: r.done, left: r.left }; } // too much for one run: carry on in a minute
+    pr.setProperties({ HOSTED: f.getId(), HOSTED_AT: new Date().toISOString(), HOSTED_ERR: "" }); return { ok: true, pages: r.n }; }
   catch (e) { pr.setProperty("HOSTED_ERR", String(e.message || e).slice(0, 500)); return { ok: false, error: String(e.message || e) }; }
   finally { pr.deleteProperty("HOSTING_BUSY"); }
 }
+// a big copy (every lesson changed at once) is done over several runs: each run stops well inside the script's 6-minute limit
+function hostingSoon() { try { ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === "hostingMore") ScriptApp.deleteTrigger(t); }); ScriptApp.newTrigger("hostingMore").timeBased().after(60 * 1000).create(); } catch (e) { /* the 10-minute check carries on anyway */ } }
+function hostingMore() { ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === "hostingMore") ScriptApp.deleteTrigger(t); }); hostingCheck(); }
 function hostingDeploy(m) { // Firebase Hosting's own upload steps: a new version, its files (gzipped), finalise, release
   // (billed to and allowed by your Firebase project, jw-maths-live, where Hosting is switched on; not the script's hidden project)
+  const t0 = Date.now(), BUDGET = 4 * 60e3, pr = PropertiesService.getScriptProperties();
   const api = "https://firebasehosting.googleapis.com/v1beta1/", site = "sites/" + FB_SITE, tok = ScriptApp.getOAuthToken();
   const call = function (method, url, body) {
     const r = UrlFetchApp.fetch(url, { method: method, contentType: "application/json", payload: body ? JSON.stringify(body) : "", headers: { Authorization: "Bearer " + tok, "X-Goog-User-Project": FB_SITE }, muteHttpExceptions: true });
     const c = r.getResponseCode(), t = r.getContentText(); if (c >= 300) throw new Error("Firebase said " + c + " to " + url.replace(api, "") + ": " + t.slice(0, 300)); return t ? JSON.parse(t) : {};
   };
   const hex = function (b) { return b.map(function (x) { return ("0" + ((x + 256) % 256).toString(16)).slice(-2); }).join(""); };
-  const dir = pagesFolder(), files = {}, gz = {};
-  const add = function (path, bytes) { const z = Utilities.gzip(Utilities.newBlob(bytes)).getBytes(), h = hex(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, z)); files[path] = h; gz[h] = z; };
-  Object.keys(m.files || {}).forEach(function (id) { const x = m.files[id], it = dir.getFilesByName(id + " " + x.v + ".html"); if (!it.hasNext()) throw new Error("the Drive folder is missing " + id + " " + x.v + ".html"); add("/pages/" + x.file, it.next().getBlob().getBytes()); });
-  add("/pages/manifest.json", Utilities.newBlob(JSON.stringify(m)).getBytes());
-  add("/index.html", Utilities.newBlob('<!DOCTYPE html><html lang="en-GB"><meta charset="utf-8"><title>JW Maths</title><p style="font-family:sans-serif">JW Maths lesson pages.</p></html>').getBytes());
+  const dir = pagesFolder(), files = {}, src = {};
+  // each page's gzipped fingerprint is worked out once and kept: a page's version never changes, so later copies only read the new pages
+  let known = {}; try { known = JSON.parse(pr.getProperty("HOSTED_HASHES") || "{}"); } catch (e) { known = {}; }
+  const gzOf = function (bytes) { const z = Utilities.gzip(Utilities.newBlob(bytes)).getBytes(); return { z: z, h: hex(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, z)) }; };
+  const pageBytes = function (id, x) { const it = dir.getFilesByName(id + " " + x.v + ".html"); if (!it.hasNext()) throw new Error("the Drive folder is missing " + id + " " + x.v + ".html"); return it.next().getBlob().getBytes(); };
+  const ids = Object.keys(m.files || {}), keep = {}; let left = 0;
+  ids.forEach(function (id) { const x = m.files[id], key = id + " " + x.v, path = "/pages/" + x.file; src[path] = { id: id, x: x, key: key };
+    if (!known[key] && Date.now() - t0 < BUDGET) { const g = gzOf(pageBytes(id, x)); known[key] = g.h; src[path].z = g.z; }
+    if (known[key]) { files[path] = known[key]; keep[key] = known[key]; } else left++; });
+  pr.setProperty("HOSTED_HASHES", JSON.stringify(keep)); // only the current pages
+  if (left) return { more: true, done: ids.length - left, left: left };
+  const small = {};
+  [["/pages/manifest.json", Utilities.newBlob(JSON.stringify(m)).getBytes()], ["/index.html", Utilities.newBlob('<!DOCTYPE html><html lang="en-GB"><meta charset="utf-8"><title>JW Maths</title><p style="font-family:sans-serif">JW Maths lesson pages.</p></html>').getBytes()]]
+    .forEach(function (p) { const g = gzOf(p[1]); files[p[0]] = g.h; small[g.h] = g.z; });
   const open = { "Access-Control-Allow-Origin": "*" };
   const v = call("post", api + site + "/versions", { config: { headers: [
     { glob: "/pages/*.html", headers: Object.assign({ "Cache-Control": "public, max-age=31536000, immutable" }, open) }, // a version's file never changes
     { glob: "/pages/manifest.json", headers: Object.assign({ "Cache-Control": "no-cache" }, open) } ] } });
-  const pop = call("post", api + v.name + ":populateFiles", { files: files });
-  (pop.uploadRequiredHashes || []).forEach(function (h) {
-    const r = UrlFetchApp.fetch(pop.uploadUrl + "/" + h, { method: "post", contentType: "application/octet-stream", payload: gz[h], headers: { Authorization: "Bearer " + tok, "X-Goog-User-Project": FB_SITE }, muteHttpExceptions: true });
+  const pop = call("post", api + v.name + ":populateFiles", { files: files }), need = pop.uploadRequiredHashes || [], byHash = {};
+  Object.keys(files).forEach(function (p) { byHash[files[p]] = p; });
+  for (let i = 0; i < need.length; i++) { // Firebase keeps what was uploaded, so if this run stops early the next one only sends the rest
+    if (Date.now() - t0 > BUDGET + 60e3) return { more: true, done: i, left: need.length - i };
+    const h = need[i], p = byHash[h], s = src[p]; let z = small[h] || (s && s.z);
+    if (!z && s) { const g = gzOf(pageBytes(s.id, s.x)); if (g.h !== h) { delete known[s.key]; pr.setProperty("HOSTED_HASHES", JSON.stringify(known)); throw new Error("a page changed while copying: it will be copied again next time"); } z = g.z; }
+    const r = UrlFetchApp.fetch(pop.uploadUrl + "/" + h, { method: "post", contentType: "application/octet-stream", payload: z, headers: { Authorization: "Bearer " + tok, "X-Goog-User-Project": FB_SITE }, muteHttpExceptions: true });
     if (r.getResponseCode() >= 300) throw new Error("upload failed: " + r.getResponseCode() + " " + r.getContentText().slice(0, 200));
-  });
+  }
   call("patch", api + v.name + "?update_mask=status", { status: "FINALIZED" });
   call("post", api + site + "/releases?versionName=" + encodeURIComponent(v.name));
-  return Object.keys(files).length;
+  return { n: Object.keys(files).length };
 }
 
 
