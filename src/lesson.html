@@ -3445,6 +3445,7 @@ const NP = (() => {
 .np-mxb { display: flex; gap: 4px; }
 .np-mxb button { font: 800 13px var(--body); padding: 4px 9px; border-radius: 7px; border: 2px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; }
 .np-mxb button[data-ok] { background: var(--ink); color: #fff; }
+.np-mxb button[data-mv] { cursor: grab; touch-action: none; } .np-mx.moving { opacity: .85; } .np-mx.moving button[data-mv] { cursor: grabbing; }
 .np-mxhint { padding: 6px 12px; background: #EEF3FF; border-bottom: 1px solid #C9D6F5; font: 600 14px/1.35 var(--body); color: var(--ink); }
 .np-mxhint[hidden] { display: none; } .np-mxhint kbd { font: 800 13px var(--body); background: #fff; border: 1.5px solid #555; border-bottom-width: 3px; border-radius: 5px; padding: 0 5px; }
 `; document.head.appendChild(st); })();
@@ -3476,7 +3477,7 @@ const NP = (() => {
     }
     if (opts.gone && d && d.gone) { ctx.save(); ctx.globalAlpha = 0.28; d.gone.forEach((g) => { strokes(g.s); (g.m || []).forEach((it) => MX.draw(ctx, it, k)); }); ctx.restore(); }
     strokes(d && d.s);
-    ((d && d.mt) || []).forEach((it, i) => { if (i !== opts.skipM) MX.draw(ctx, it, k, it.c || S.pen); });
+    ((d && d.mt) || []).forEach((it) => { if (it !== opts.skipM) MX.draw(ctx, it, k, it.c || S.pen); });
     if (opts.fb) { strokes(opts.fb.s); (opts.fb.w || []).forEach((it) => { // the teacher's words and ticks, written on the page
       const hand = (getComputedStyle(document.body).getPropertyValue("--hand") || "").trim() || "'Comic Sans MS', cursive";
       ctx.fillStyle = it.c || "#1E8E3E"; ctx.font = `${it.k ? 700 : 400} ${it.z * k}px ${hand}`; ctx.textBaseline = "alphabetic";
@@ -3508,7 +3509,7 @@ const NP = (() => {
       <div class="np-q">${qHTML || ""}</div>
       <div class="np-tools"><button type="button" data-tool="pen">✏️ Pen</button><button type="button" data-tool="type">⌨ Type</button><button type="button" data-tool="maths" title="Write maths properly: fractions, powers, roots and more">√x Maths</button><button type="button" data-tool="erase">🧽 Rubber</button><button type="button" data-tool="scroll" title="Move the page with your finger">✋ Scroll</button>
         <span data-sw></span><button type="button" data-undo>↶ Undo</button><button type="button" data-clear>🗑 Clear</button><span class="sp"></span><button type="button" data-set>⚙ Settings</button></div>
-      <div class="np-mxhint" data-mxhint hidden>Tap the page where you want your maths, then type it: <kbd>/</kbd> makes a fraction, <kbd>^</kbd> a power, <kbd>sqrt</kbd> a square root, <kbd>*</kbd> a times sign. Press ⌨ Keys for the maths keyboard. You can type LaTeX too, like <kbd>\\frac</kbd> or <kbd>\\pi</kbd>. Tap maths you've written to change it.</div>
+      <div class="np-mxhint" data-mxhint hidden>Tap the page where you want your maths, then type it: <kbd>/</kbd> makes a fraction, <kbd>^</kbd> a power, <kbd>sqrt</kbd> a square root, <kbd>*</kbd> a times sign. Press ⌨ Keys for the maths keyboard. You can type LaTeX too, like <kbd>\\frac</kbd> or <kbd>\\pi</kbd>. <b>Drag</b> maths to move it (while typing, drag <kbd>✥ Move</kbd>); tap it to change it.</div>
       <div class="np-scroll">${earlier(key)}<div class="np-fbnote" data-fbnote ${fb ? "" : "hidden"}>✏️ Your teacher has written on this page in green. The work they marked is locked: write your correction underneath it.</div><div class="np-page"><canvas class="fbl"></canvas><canvas class="ink"></canvas><textarea aria-label="Type your working" spellcheck="false"></textarea></div><button type="button" class="np-more" data-more>＋ More paper</button></div>
     </div>`;
     document.body.appendChild(ov);
@@ -3522,7 +3523,7 @@ const NP = (() => {
     const msig = (m) => `${m.x}|${m.y}|${m.tex}`;
     let prevS = new Map(d.s.map((st) => [sig(st), st])), prevT = d.t || "", prevM = new Map((d.mt || []).map((m) => [msig(m), m]));
     function record() {
-      const nowM = new Set((d.mt || []).map(msig)), lostM = [...prevM].filter(([g]) => !nowM.has(g)).map(([, m]) => m).filter((m) => !(d.mt || []).some((x) => x.x === m.x && x.y === m.y)); // maths changed in place isn't lost
+      const nowM = new Set((d.mt || []).map(msig)), lostM = [...prevM].filter(([g]) => !nowM.has(g)).map(([, m]) => m).filter((m) => !(d.mt || []).some((x) => (x.x === m.x && x.y === m.y) || x.tex === m.tex)); // maths changed in place, or moved, isn't lost
       prevM = new Map((d.mt || []).map((m) => [msig(m), m]));
       const now = new Set(d.s.map(sig)), lost = [...prevS].filter(([g]) => !now.has(g)).map(([, st]) => st);
       const t = d.t || "", tLost = prevT.trim() && (prevT.length - t.length >= 15 || (!t.trim() && prevT.trim().length >= 3)) ? prevT : ""; // a big chunk of typing deleted
@@ -3544,7 +3545,7 @@ const NP = (() => {
     }
     function render() {
       const k = (window.devicePixelRatio || 1) * u;
-      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); paint(ctx, d, k, { skipM: ed ? ed.idx : -1 });
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); paint(ctx, d, k, { skipM: ed ? ed.it : null });
       const fbc = fbNow(), f2 = fcv.getContext("2d"); f2.setTransform(1, 0, 0, 1, 0, 0); f2.clearRect(0, 0, fcv.width, fcv.height); if (fbc) paint(f2, { h: d.h }, k, { fb: fbc });
       if (cur && cur.p.length) paint(ctx, { s: [cur] }, k);
     }
@@ -3560,9 +3561,18 @@ const NP = (() => {
       if (changed) { d.s = out; render(); }
       return changed;
     }
+    cv.addEventListener("pointermove", (e) => { if (tool !== "maths" || e.buttons) return; const [x, y] = pos(e); cv.style.cursor = mHit(x, y) ? "move" : "text"; }); // maths can be picked up
     cv.addEventListener("pointerdown", (e) => {
-      if (tool === "maths") { e.preventDefault(); const [x, y] = pos(e); if (ed) { mDone(); return; } const i = (d.mt || []).findIndex((it) => { const b = MX.box(it); return x >= b.x0 - 8 && x <= b.x1 + 8 && y >= b.y0 - 8 && y <= b.y1 + 8; });
-        if (i >= 0 && d.mt[i].lk) { lockHint(); return; } mEdit(i, x, y); return; }
+      if (tool === "maths") { e.preventDefault(); const [x, y] = pos(e), it = mHit(x, y);
+        if (it && it.lk) { lockHint(); return; }
+        if (!it) { mEdit(null, x, y); return; } // the page: new maths here (anything being written is kept first)
+        // their maths: drag it somewhere else, or tap it to change it
+        const sx = x, sy = y, ox = it.x, oy = it.y; let moved = false; try { cv.setPointerCapture(e.pointerId); } catch (er) { /* fine */ }
+        const mv = (ev) => { const [px, py] = pos(ev); if (!moved && Math.hypot(px - sx, py - sy) < 6) return;
+          if (!moved) { moved = true; mDone(); push(); cv.style.cursor = "grabbing"; } it.x = mClampX(ox + px - sx); it.y = Math.max(TOP, oy + py - sy); render(); };
+        const up = () => { cv.removeEventListener("pointermove", mv); cv.removeEventListener("pointerup", up); cv.removeEventListener("pointercancel", up); cv.style.cursor = "move";
+          if (moved) { it.y = mSnapY(it.y, true); mGrow(it); render(); persist(); } else mEdit(it, x, y); };
+        cv.addEventListener("pointermove", mv); cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up); return; }
       if (tool === "type" || tool === "scroll") return; e.preventDefault(); cv.setPointerCapture(e.pointerId); push(); const [x, y] = pos(e);
       if (tool === "erase") { erasing = true; if (!eraseAt(x, y)) hist.pop(); return; }
       const S2 = set(); cur = { c: S2.pen, w: S2.size, p: [x, y] }; render();
@@ -3579,32 +3589,44 @@ const NP = (() => {
       if (ta.scrollHeight > ta.clientHeight + 2) { d.h += 400; layout(); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } persist(); });
     // ---- maths: a MathLive box on the page while it is being written; drawn onto the page when it is done ----
     let ed = null;
-    async function mEdit(idx, x, y) {
+    const mHit = (x, y) => { const L = d.mt || []; for (let i = L.length - 1; i >= 0; i--) { const it = L[i]; if (!it.tex || (ed && ed.it === it)) continue; const b = MX.box(it); if (x >= b.x0 - 8 && x <= b.x1 + 8 && y >= b.y0 - 8 && y <= b.y1 + 8) return it; } return null; };
+    const mClampX = (x) => Math.max(4, Math.min(W - 40, x));
+    const mSnapY = (y, near) => { const S2 = set(), g = S2.gap; if (S2.style !== "lined") return y; const n = near ? Math.round((y - TOP - g * 0.84) / g) : Math.floor((y - TOP) / g); return TOP + g * (Math.max(0, n) + 0.84); }; // sit it on a line, like writing
+    const mGrow = (it) => { const b = MX.box(it); if (b.y1 + 80 > d.h) { d.h = Math.ceil((b.y1 + 300) / 100) * 100; layout(); } };
+    async function mEdit(old, x, y) {
       mDone(); let C; try { C = await MX.load(); } catch (e) { uiNote("The maths keyboard couldn't start here. Use the pen or ⌨ Type instead."); setTool("pen"); return; }
       if (!ov.isConnected) return; const S2 = set(), g = S2.gap;
-      if (idx < 0 && S2.style === "lined") y = TOP + g * (Math.max(0, Math.floor((y - TOP) / g)) + 0.84); // sit it on the line, like writing
-      const it = idx >= 0 ? d.mt[idx] : { x: Math.max(MARGIN + 6, Math.min(W - 60, x)), y, tex: "", z: Math.round(g * 0.66 * S2.text * 10) / 10, c: S2.pen };
+      if (old && !(d.mt || []).includes(old)) old = null;
+      const it = old || { x: mClampX(x), y: mSnapY(y), tex: "", z: Math.round(g * 0.66 * S2.text * 10) / 10, c: S2.pen };
       const el = document.createElement("div"); el.className = "np-mx";
-      el.innerHTML = `<div class="np-mxb"><button type="button" data-ok>✓ Done</button><button type="button" data-kb title="Maths keyboard">⌨ Keys</button><button type="button" data-del title="Remove this maths">🗑</button></div>`;
+      el.innerHTML = `<div class="np-mxb"><button type="button" data-mv title="Drag to move this maths">✥ Move</button><button type="button" data-ok>✓ Done</button><button type="button" data-kb title="Maths keyboard">⌨ Keys</button><button type="button" data-del title="Remove this maths">🗑</button></div>`;
       const mf = new C(); mf.setAttribute("aria-label", "Write your maths"); try { mf.smartFence = true; mf.mathVirtualKeyboardPolicy = "auto"; mf.inlineShortcuts = Object.assign({}, mf.inlineShortcuts || {}, { "*": "\\times", "deg": "^{\\circ}" }); } catch (e) { /* older versions */ }
       el.appendChild(mf); mf.value = it.tex; mf.style.fontSize = Math.max(14, it.z * u) + "px"; mf.style.color = it.c || S2.pen;
-      el.style.left = Math.max(0, it.x * u - 8) + "px"; el.style.top = Math.max(0, (it.y - it.z * 1.25) * u - 34) + "px";
-      page.appendChild(el); ed = { it, idx, el, mf }; render();
+      const place = () => { el.style.left = Math.max(0, it.x * u - 8) + "px"; el.style.top = Math.max(0, (it.y - it.z * 1.25) * u - 34) + "px"; };
+      place(); page.appendChild(el); ed = { it, el, mf, place }; render();
       mf.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Escape") { e.preventDefault(); mDone(); } });
       mf.addEventListener("change", () => mDone());
       el.addEventListener("pointerdown", (e) => e.stopPropagation());
+      // drag the box by its handle, before, during or after writing
+      const grip = el.querySelector("[data-mv]");
+      grip.addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); try { grip.setPointerCapture(e.pointerId); } catch (er) { /* fine */ }
+        const [sx, sy] = pos(e), ox = it.x, oy = it.y; el.classList.add("moving");
+        const mv = (ev) => { const [px, py] = pos(ev); it.x = mClampX(ox + px - sx); it.y = Math.max(TOP, oy + py - sy); place(); };
+        const up = () => { grip.removeEventListener("pointermove", mv); grip.removeEventListener("pointerup", up); grip.removeEventListener("pointercancel", up); el.classList.remove("moving");
+          it.y = mSnapY(it.y, true); place(); if ((d.mt || []).includes(it)) { mGrow(it); persist(); } try { mf.focus(); } catch (er) { /* fine */ } };
+        grip.addEventListener("pointermove", mv); grip.addEventListener("pointerup", up); grip.addEventListener("pointercancel", up); });
       el.querySelector("[data-ok]").onclick = () => mDone();
       el.querySelector("[data-del]").onclick = () => mDone(true);
       el.querySelector("[data-kb]").onclick = () => { mf.focus(); const k = window.mathVirtualKeyboard; if (k) { if (k.visible) k.hide(); else k.show(); } };
       setTimeout(() => { try { mf.focus(); } catch (e) { /* ignore */ } }, 30);
     }
     function mDone(del) {
-      if (!ed) return; const { it, idx, el, mf } = ed; ed = null; const t = del ? "" : MX.clean(mf.value); el.remove();
+      if (!ed) return; const { it, el, mf } = ed; ed = null; const t = del ? "" : MX.clean(mf.value); el.remove();
       try { if (window.mathVirtualKeyboard && window.mathVirtualKeyboard.visible) window.mathVirtualKeyboard.hide(); } catch (e) { /* ignore */ }
-      d.mt = d.mt || []; let changed = false, now = null;
-      if (idx >= 0) { if (!t) { push(); d.mt.splice(idx, 1); changed = true; } else if (t !== it.tex) { push(); now = d.mt[idx] = Object.assign({}, it, { tex: t }); changed = true; } }
+      d.mt = d.mt || []; const idx = d.mt.indexOf(it); let changed = false, now = null;
+      if (idx >= 0) { if (!t) { push(); d.mt.splice(idx, 1); changed = true; } else if (t !== it.tex) { push(); now = d.mt[idx] = Object.assign({}, it, { tex: t }); changed = true; } else changed = true; /* it may have been moved */ }
       else if (t) { push(); now = Object.assign({}, it, { tex: t }); d.mt.push(now); changed = true; }
-      if (now) { const b = MX.box(now); if (b.y1 + 80 > d.h) { d.h = Math.ceil((b.y1 + 300) / 100) * 100; layout(); } }
+      if (now) mGrow(now);
       render(); if (changed) persist();
     }
     const offReady = MX.onReady(() => render());
