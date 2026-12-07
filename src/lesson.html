@@ -3342,19 +3342,25 @@ const MX = (() => {
         C = window.MathfieldElement || (window.MathLive && window.MathLive.MathfieldElement); }
       if (!C) return rej(new Error("maths keyboard failed"));
       try { C.fontsDirectory = null; C.soundsDirectory = null; C.keypressSound = null; C.plonkSound = null; } catch (e) { /* older versions */ }
-      try { const S5 = "[separator-5]"; window.mathVirtualKeyboard.layouts = [{ label: "123", tooltip: "Numbers and symbols", rows: [ // the keys a KS3 pupil needs
-        ["x", "y", S5, "7", "8", "9", "\\div", S5, { latex: "\\frac{#@}{#?}", tooltip: "fraction" }, { latex: "#@^{#?}", tooltip: "power" }, { latex: "\\sqrt{#0}", tooltip: "square root" }, "[backspace]"],
-        ["a", "b", S5, "4", "5", "6", "\\times", S5, "(", ")", "\\pi", "\\%"],
-        ["<", ">", S5, "1", "2", "3", "-", S5, "\\le", "\\ge", { latex: "\\degree", label: "°", tooltip: "degrees" }, "\\ne"],
-        ["n", "=", S5, "0", ".", "\\pm", "+", S5, "[left]", "[right]", "[return]"]] }, "alphabetic", "greek"]; } catch (e) { /* the standard keys */ }
+      // inside Google Sites the lesson is in a frame, and MathLive would send its keyboard to the page around it (which has none): keep it in this page
+      try { if (window !== window.top && window.MathLive && MathLive.initVirtualKeyboardInCurrentBrowsingContext) MathLive.initVirtualKeyboardInCurrentBrowsingContext(); } catch (e) { /* the keys below still work */ }
       const st = document.createElement("style"); st.textContent = `body { --keyboard-zindex: 9800; } math-field::part(menu-toggle) { display: none; } math-field::part(virtual-keyboard-toggle) { color: var(--ink, #23264A); }`; document.head.appendChild(st);
       res(C);
     });
     return mlP;
   }
+  // the keys a KS3 pupil needs, set once the keyboard has been made in this page (by the first maths box)
+  let keysSet = false;
+  function keys() { if (keysSet) return; keysSet = true;
+    try { const S5 = "[separator-5]"; window.mathVirtualKeyboard.layouts = [{ label: "123", tooltip: "Numbers and symbols", rows: [ // the keys a KS3 pupil needs
+        ["x", "y", S5, "7", "8", "9", "\\div", S5, { latex: "\\frac{#@}{#?}", tooltip: "fraction" }, { latex: "#@^{#?}", tooltip: "power" }, { latex: "\\sqrt{#0}", tooltip: "square root" }, "[backspace]"],
+        ["a", "b", S5, "4", "5", "6", "\\times", S5, "(", ")", "\\pi", "\\%"],
+        ["<", ">", S5, "1", "2", "3", "-", S5, "\\le", "\\ge", { latex: "\\degree", label: "°", tooltip: "degrees" }, "\\ne"],
+        ["n", "=", S5, "0", ".", "\\pm", "+", S5, "[left]", "[right]", "[return]"]] }, "alphabetic", "greek"]; } catch (e) { /* the standard keys */ }
+  }
   // tidy what MathLive gives back: no empty boxes left in, and a sensible length
   const clean = (t) => String(t || "").replace(/\\placeholder(\[[^\]]*\])?\{[^{}]*\}/g, "").replace(/^\s+|\s+$/g, "").slice(0, 1500);
-  return { layout, box, draw, load, clean, warm, onReady: (f) => { waiters.add(f); return () => waiters.delete(f); }, ready: () => ready };
+  return { layout, box, draw, load, clean, warm, keys, onReady: (f) => { waiters.add(f); return () => waiters.delete(f); }, ready: () => ready };
 })();
 
 // ---------- Notepads: one ruled notepad per question for written working, typed or handwritten ----------
@@ -3444,7 +3450,8 @@ const NP = (() => {
 .np-mx math-field:focus-within { border-style: solid; box-shadow: 0 0 0 3px rgba(62,123,250,.25); }
 .np-mxb { display: flex; gap: 4px; }
 .np-mxb button { font: 800 13px var(--body); padding: 4px 9px; border-radius: 7px; border: 2px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; }
-.np-mxb button[data-ok] { background: var(--ink); color: #fff; }
+.np-mxb button[data-ok] { background: var(--ink); color: #fff; } .np-mxb button[data-kb].on { background: #3E7BFA; border-color: #3E7BFA; color: #fff; }
+.np-win { position: relative; } .np-win > .ML__keyboard { position: absolute !important; } /* the maths keyboard sits inside the notepad */
 .np-mxb button[data-mv] { cursor: grab; touch-action: none; } .np-mx.moving { opacity: .85; } .np-mx.moving button[data-mv] { cursor: grabbing; }
 .np-mxhint { padding: 6px 12px; background: #EEF3FF; border-bottom: 1px solid #C9D6F5; font: 600 14px/1.35 var(--body); color: var(--ink); }
 .np-mxhint[hidden] { display: none; } .np-mxhint kbd { font: 800 13px var(--body); background: #fff; border: 1.5px solid #555; border-bottom-width: 3px; border-radius: 5px; padding: 0 5px; }
@@ -3600,10 +3607,10 @@ const NP = (() => {
       const it = old || { x: mClampX(x), y: mSnapY(y), tex: "", z: Math.round(g * 0.66 * S2.text * 10) / 10, c: S2.pen };
       const el = document.createElement("div"); el.className = "np-mx";
       el.innerHTML = `<div class="np-mxb"><button type="button" data-mv title="Drag to move this maths">✥ Move</button><button type="button" data-ok>✓ Done</button><button type="button" data-kb title="Maths keyboard">⌨ Keys</button><button type="button" data-del title="Remove this maths">🗑</button></div>`;
-      const mf = new C(); mf.setAttribute("aria-label", "Write your maths"); try { mf.smartFence = true; mf.mathVirtualKeyboardPolicy = "auto"; mf.inlineShortcuts = Object.assign({}, mf.inlineShortcuts || {}, { "*": "\\times", "deg": "^{\\circ}" }); } catch (e) { /* older versions */ }
+      const mf = new C(); mf.setAttribute("aria-label", "Write your maths"); mf.setAttribute("math-virtual-keyboard-policy", "sandboxed"); try { mf.smartFence = true; mf.mathVirtualKeyboardPolicy = "sandboxed"; /* the keyboard lives in this page, also inside a Google Sites frame; shown with ⌨ Keys */ mf.inlineShortcuts = Object.assign({}, mf.inlineShortcuts || {}, { "*": "\\times", "deg": "^{\\circ}" }); } catch (e) { /* older versions */ }
       el.appendChild(mf); mf.value = it.tex; mf.style.fontSize = Math.max(14, it.z * u) + "px"; mf.style.color = it.c || S2.pen;
       const place = () => { el.style.left = Math.max(0, it.x * u - 8) + "px"; el.style.top = Math.max(0, (it.y - it.z * 1.25) * u - 34) + "px"; };
-      place(); page.appendChild(el); ed = { it, el, mf, place }; render();
+      place(); page.appendChild(el); ed = { it, el, mf, place }; render(); MX.keys();
       mf.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Escape") { e.preventDefault(); mDone(); } });
       mf.addEventListener("change", () => mDone());
       el.addEventListener("pointerdown", (e) => e.stopPropagation());
@@ -3617,12 +3624,18 @@ const NP = (() => {
         grip.addEventListener("pointermove", mv); grip.addEventListener("pointerup", up); grip.addEventListener("pointercancel", up); });
       el.querySelector("[data-ok]").onclick = () => mDone();
       el.querySelector("[data-del]").onclick = () => mDone(true);
-      el.querySelector("[data-kb]").onclick = () => { mf.focus(); const k = window.mathVirtualKeyboard; if (k) { if (k.visible) k.hide(); else k.show(); } };
-      setTimeout(() => { try { mf.focus(); } catch (e) { /* ignore */ } }, 30);
+      // the maths keyboard: shown inside the notepad window (not at the bottom of the page, which inside Google Sites can be off screen); on and off with ⌨ Keys, remembered
+      const kbBtn = el.querySelector("[data-kb]"), kbPaint = () => kbBtn.classList.toggle("on", !!kbWant());
+      kbBtn.addEventListener("pointerdown", (e) => e.preventDefault()); // keep the cursor in the maths
+      kbBtn.onclick = () => { state.npSet = Object.assign(set(), { mkb: !kbWant() }); save(); kbPaint(); kbShow(kbWant()); try { mf.focus(); } catch (e) { /* fine */ } };
+      mf.addEventListener("focusin", () => kbShow(kbWant())); kbPaint();
+      setTimeout(() => { try { mf.focus(); } catch (e) { /* ignore */ } kbShow(kbWant()); }, 30);
     }
+    const kbWant = () => { const v = set().mkb; return v === undefined ? !!(window.matchMedia && matchMedia("(pointer: coarse)").matches) : !!v; }; // touch screens start with it on
+    function kbShow(on) { const k = window.mathVirtualKeyboard; if (!k) return; try { if (on) { const w = ov.querySelector(".np-win"); if (k.container !== w) k.container = w; k.show({ animate: true }); } else k.hide(); } catch (e) { /* older versions */ } setTimeout(kbGeo, 350); }
     function mDone(del) {
       if (!ed) return; const { it, el, mf } = ed; ed = null; const t = del ? "" : MX.clean(mf.value); el.remove();
-      try { if (window.mathVirtualKeyboard && window.mathVirtualKeyboard.visible) window.mathVirtualKeyboard.hide(); } catch (e) { /* ignore */ }
+      try { if (window.mathVirtualKeyboard && window.mathVirtualKeyboard.visible) window.mathVirtualKeyboard.hide(); } catch (e) { /* ignore */ } setTimeout(kbGeo, 350);
       d.mt = d.mt || []; const idx = d.mt.indexOf(it); let changed = false, now = null;
       if (idx >= 0) { if (!t) { push(); d.mt.splice(idx, 1); changed = true; } else if (t !== it.tex) { push(); now = d.mt[idx] = Object.assign({}, it, { tex: t }); changed = true; } else changed = true; /* it may have been moved */ }
       else if (t) { push(); now = Object.assign({}, it, { tex: t }); d.mt.push(now); changed = true; }

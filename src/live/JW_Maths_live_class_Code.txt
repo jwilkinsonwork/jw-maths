@@ -7,7 +7,7 @@
  */
 const TEACHER_KEY_HERE = "CHANGE-THIS-WORD";   // your key. Type it here once: the script remembers it, so later versions can be pasted in without retyping it.
 const FOLDER_NAME = "JW Maths hand-ins";
-const SCRIPT_VERSION = "7 Dec 2026 (copies big updates to the lesson website in stages)";
+const SCRIPT_VERSION = "7 Dec 2026 b (faster: fewer Drive and sheet look-ups)";
 // where the lessons themselves come from: built once, then every lesson page fetches the current copy through this script
 const TEACHER_KEY = teacherKey();
 function teacherKey() { // a key typed on line 8 is saved; when line 8 still says CHANGE-THIS-WORD, the saved key is used
@@ -154,8 +154,12 @@ function doGet(e) {
 // ---------- who is asking: the teacher, an admin (head of department, headteacher: read-only), a parent ----------
 // staff accounts: you (the owner: everything), teachers (their own classes) and leaders (read-only, every class).
 // Each signs in on the home page with a username and their own key. Keys are kept scrambled (hashed), never as typed.
-function accounts() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty("ACCOUNTS") || "[]"); } catch (e) { return []; } }
-function ownerUser() { return PropertiesService.getScriptProperties().getProperty("OWNER_USER") || ""; }
+// settings kept in script properties are read once per request (a class list or a mark book can ask whose class it is hundreds of times)
+const PROP_SEEN = {};
+function propGet(name) { if (!Object.prototype.hasOwnProperty.call(PROP_SEEN, name)) PROP_SEEN[name] = PropertiesService.getScriptProperties().getProperty(name); return PROP_SEEN[name]; }
+function propSet(name, v) { PropertiesService.getScriptProperties().setProperty(name, v); PROP_SEEN[name] = v; }
+function accounts() { try { return JSON.parse(propGet("ACCOUNTS") || "[]"); } catch (e) { return []; } }
+function ownerUser() { return propGet("OWNER_USER") || ""; }
 function cleanUser(u) { return String(u || "").trim().toLowerCase().replace(/[^a-z0-9._-]/g, "").slice(0, 30); }
 function hashKey(salt, key) { return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + "|" + key).map(function (b) { return ("0" + ((b + 256) % 256).toString(16)).slice(-2); }).join(""); }
 // who is asking. The lessons send your teacher key alone (that's you); the home page sends a username and key.
@@ -163,7 +167,7 @@ function who(p, login) {
   const key = String(p.key || ""), user = cleanUser(p.user); if (!key) return null;
   if (key === TEACHER_KEY) {
     const ou = ownerUser(); if (!user || user === ou) return { role: "owner", user: ou, name: "Owner" };
-    if (!ou && login) { PropertiesService.getScriptProperties().setProperty("OWNER_USER", user); return { role: "owner", user: user, name: "Owner" }; } // the first username you sign in with becomes yours
+    if (!ou && login) { propSet("OWNER_USER", user); return { role: "owner", user: user, name: "Owner" }; } // the first username you sign in with becomes yours
     return null;
   }
   if (!user) return null;
@@ -171,7 +175,7 @@ function who(p, login) {
   return a && hashKey(a.s, key) === a.h ? { role: a.role === "teacher" ? "teacher" : "leader", user: a.u, name: a.name } : null;
 }
 function isOwner(p) { const w = who(p); return !!w && w.role === "owner"; }
-function classOwners() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty("CLASS_OWNERS") || "{}"); } catch (e) { return {}; } }
+function classOwners() { try { return JSON.parse(propGet("CLASS_OWNERS") || "{}"); } catch (e) { return {}; } }
 function mayEdit(w, cls) { if (!w) return false; if (w.role === "owner") return true; return w.role === "teacher" && classOwners()[cleanCls(cls)] === w.user; } // set up, mark, send notes
 function maySee(w, cls) { if (!w) return false; return w.role !== "teacher" || classOwners()[cleanCls(cls)] === w.user; } // read books and results
 function saveAccounts(d) {
@@ -185,18 +189,18 @@ function saveAccounts(d) {
     const salt = key ? Utilities.getUuid() : was.s;
     list.push({ u: u, name: clean(a.name, 60) || u, role: a.role === "teacher" ? "teacher" : "leader", s: salt, h: key ? hashKey(salt, key) : was.h, at: key ? Date.now() : was.at || Date.now() });
   }
-  PropertiesService.getScriptProperties().setProperty("ACCOUNTS", JSON.stringify(list));
+  propSet("ACCOUNTS", JSON.stringify(list));
   const own = classOwners(); Object.keys(own).forEach(function (c) { if (!seen[own[c]] || list.filter(function (a) { return a.u === own[c]; })[0].role !== "teacher") delete own[c]; }); // a removed teacher's classes come back to you
   if (d.owners) Object.keys(d.owners).forEach(function (c) { const u = cleanUser(d.owners[c]); if (!u || u === ou) delete own[cleanCls(c)]; else if (list.some(function (a) { return a.u === u && a.role === "teacher"; })) own[cleanCls(c)] = u; });
-  PropertiesService.getScriptProperties().setProperty("CLASS_OWNERS", JSON.stringify(own));
+  propSet("CLASS_OWNERS", JSON.stringify(own));
   return { ok: true, accounts: accountList(), owners: own };
 }
 function accountList() { return accounts().map(function (a) { return { user: a.u, name: a.name, role: a.role, at: a.at }; }); }
-function settings() { let s = {}; try { s = JSON.parse(PropertiesService.getScriptProperties().getProperty("SETTINGS") || "{}") || {}; } catch (e) { s = {}; } return { parentOn: !!s.parentOn, bqDays: s.bqDays === undefined ? 7 : Math.max(0, Math.min(60, +s.bqDays || 0)) }; }
+function settings() { let s = {}; try { s = JSON.parse(propGet("SETTINGS") || "{}") || {}; } catch (e) { s = {}; } return { parentOn: !!s.parentOn, bqDays: s.bqDays === undefined ? 7 : Math.max(0, Math.min(60, +s.bqDays || 0)) }; }
 function saveSettings(d) {
   if (!isOwner(d)) return { ok: false, error: "key" };
   const s = settings(); if (d.parentOn !== undefined) s.parentOn = !!d.parentOn; if (d.bqDays !== undefined) s.bqDays = Math.max(0, Math.min(60, +d.bqDays || 0));
-  PropertiesService.getScriptProperties().setProperty("SETTINGS", JSON.stringify(s)); return { ok: true, settings: s };
+  propSet("SETTINGS", JSON.stringify(s)); return { ok: true, settings: s };
 }
 // students' groups (for the department view, e.g. PP, SEND, EAL) and parent codes, kept beside the class lists
 function extraSheet() { const ss = records(); let sh = ss.getSheetByName("Students"); if (!sh) { sh = ss.insertSheet("Students"); sh.appendRow(["Class", "Name", "Groups", "Parent code"]); } return sh; }
@@ -591,7 +595,7 @@ function folder(parent, name) { const it = parent.getFoldersByName(name); return
 
 function handin(d) {
   const lesson = clean(d.lesson, 10) || "Lesson", cls = clean(d.cls, 12).toUpperCase() || "No class", name = cleanName(d.name) || "No name";
-  const root = folder(DriveApp.getRootFolder(), FOLDER_NAME), dir = folder(folder(root, lesson), cls);
+  const dir = folderPath([FOLDER_NAME, lesson, cls]); // remembered by id: a whole class handing in doesn't search Drive 30 times
   const when = Utilities.formatDate(new Date(), "Europe/London", "yyyy-MM-dd HH.mm");
   const pdf = Utilities.newBlob(String(d.html || "").slice(0, 12000000), "text/html", "handin.html").getAs("application/pdf").setName(lesson + " " + cls + " " + name + " " + when + ".pdf");
   const file = dir.createFile(pdf);
@@ -599,7 +603,7 @@ function handin(d) {
   try { file.setSharing(DriveApp.Access.DOMAIN_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) {
     try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e2) { /* sharing restricted: the teacher still has it */ } }
   const checked = canRead({ cls: d.cls, name: d.name, code: d.code });
-  log(root, [new Date(), lesson, cls, name, clean(d.score, 200) + (classRows().length && !checked ? " · NAME NOT CHECKED (no valid book code)" : ""), file.getUrl()]);
+  log([new Date(), lesson, cls, name, clean(d.score, 200) + (classRows().length && !checked ? " · NAME NOT CHECKED (no valid book code)" : ""), file.getUrl()]);
   // only the right book code puts a lesson in a student's book; without it the PDF is still saved, marked as not checked
   if (d.chapter && d.chapter.html && checked) { try { saveChapter(d, cleanCls(d.cls), cleanName(d.name)); } catch (err) { /* the PDF is safe even if the book copy fails */ } }
   return { ok: true, url: file.getUrl() };
@@ -612,7 +616,7 @@ function marked(d) {
   const lesson = clean(d.lesson, 10) || "Lesson", cls = clean(d.cls, 12).toUpperCase() || "No class", name = cleanName(d.name) || "No name", label = clean(d.label, 80) || "a question";
   const esc = function (t) { return String(t || "").replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
   const words = (Array.isArray(d.words) ? d.words : []).slice(0, 40).map(function (t) { return esc(String(t).slice(0, 400)); });
-  const root = folder(DriveApp.getRootFolder(), FOLDER_NAME), dir = folder(folder(root, lesson), cls);
+  const dir = folderPath([FOLDER_NAME, lesson, cls]);
   const when = Utilities.formatDate(new Date(), "Europe/London", "yyyy-MM-dd HH.mm");
   const html = '<html><body style="font-family:Arial,sans-serif"><h2 style="margin:0 0 4px">' + esc(lesson) + ' · ' + esc(name) + ' · ' + esc(cls) + '</h2>' +
     '<p style="margin:0 0 10px;color:#1E6B34"><b>Teacher feedback</b> on ' + esc(label) + ', ' + esc(when) + (d.marks ? ' <b>' + esc(String(d.marks).slice(0, 60)) + '</b>' : '') + '</p>' +
@@ -621,15 +625,15 @@ function marked(d) {
   const pdf = Utilities.newBlob(html, "text/html", "marked.html").getAs("application/pdf").setName(lesson + " " + cls + " " + name + " feedback " + label.replace(/[·:]/g, "-").slice(0, 40) + " " + when + ".pdf");
   const file = dir.createFile(pdf);
   try { file.setSharing(DriveApp.Access.DOMAIN_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) { /* sharing restricted: the teacher still has it */ }
-  log(root, [new Date(), lesson, cls, name, "Teacher feedback: " + label, file.getUrl()]);
+  log([new Date(), lesson, cls, name, "Teacher feedback: " + label, file.getUrl()]);
   return { ok: true, url: file.getUrl() };
 }
 
-function log(root, row) {
-  const it = root.getFilesByName("Hand-in log");
+function log(row) {
+  const f = knownFile("rec:handinlog", function () { const it = folderPath([FOLDER_NAME]).getFilesByName("Hand-in log"); return it.hasNext() ? it.next() : null; });
   let ss;
-  if (it.hasNext()) ss = SpreadsheetApp.open(it.next());
-  else { ss = SpreadsheetApp.create("Hand-in log"); DriveApp.getFileById(ss.getId()).moveTo(root); ss.getSheets()[0].appendRow(["Time", "Lesson", "Class", "Name", "Score", "PDF"]); }
+  if (f) ss = SpreadsheetApp.open(f);
+  else { ss = SpreadsheetApp.create("Hand-in log"); DriveApp.getFileById(ss.getId()).moveTo(folderPath([FOLDER_NAME])); ss.getSheets()[0].appendRow(["Time", "Lesson", "Class", "Name", "Score", "PDF"]); }
   ss.getSheets()[0].appendRow(row);
 }
 
@@ -637,10 +641,12 @@ function log(root, row) {
 // ===== Student books: every hand-in also becomes a chapter in that student's book for the unit =====
 // A spreadsheet "JW Maths records" (in your hand-ins folder) holds your class lists, each student's book code, and an index of chapters.
 // The chapters themselves are saved in "JW Maths books / <unit> / <class> / <name>".
+let RECORDS = null; // opened once per request
 function records() {
-  const root = folder(DriveApp.getRootFolder(), FOLDER_NAME), it = root.getFilesByName("JW Maths records");
-  if (it.hasNext()) return SpreadsheetApp.open(it.next());
-  const ss = SpreadsheetApp.create("JW Maths records"); DriveApp.getFileById(ss.getId()).moveTo(root);
+  if (RECORDS) return RECORDS;
+  const f = knownFile("rec:records", function () { const it = folderPath([FOLDER_NAME]).getFilesByName("JW Maths records"); return it.hasNext() ? it.next() : null; });
+  if (f) return (RECORDS = SpreadsheetApp.open(f));
+  const root = folderPath([FOLDER_NAME]), ss = SpreadsheetApp.create("JW Maths records"); DriveApp.getFileById(ss.getId()).moveTo(root); RECORDS = ss;
   const c = ss.getSheets()[0]; c.setName("Classes"); c.appendRow(["Class", "Name", "Book code"]);
   ss.insertSheet("Books").appendRow(["Handed in", "Unit", "Unit title", "Class", "Name", "Lesson", "Lesson title", "File", "Summary", "Progress"]);
   return ss;
@@ -679,7 +685,7 @@ function saveClasses(d) {
   CacheService.getScriptCache().remove("classrows");
   if (w.role === "teacher") Object.keys(mine).forEach(function (c) { own[c] = w.user; });
   const left = {}; rows.forEach(function (r) { left[r[0]] = 1; }); Object.keys(own).forEach(function (c) { if (!left[c]) delete own[c]; }); // a deleted class forgets whose it was
-  PropertiesService.getScriptProperties().setProperty("CLASS_OWNERS", JSON.stringify(own));
+  propSet("CLASS_OWNERS", JSON.stringify(own));
   moved.forEach(function (m) { moveBooks(m[0], m[1], m[2], m[3]); });
   return { ok: true, rows: classRows().filter(function (r) { return mayEdit(w, r.cls); }) };
 }
@@ -811,7 +817,7 @@ function bookIndex() { // [time, unit, unit title, class, name, lesson, lesson t
 // one student's book for one unit: the latest hand-in of each lesson, in lesson order
 function readBook(p) {
   const unit = String(p.unit || ""), cls = cleanCls(p.cls), name = cleanName(p.name), rows = bookIndex().filter(function (r) { return r[1] === unit && r[3] === cls && nameKey(r[4]) === nameKey(name); });
-  const prog = {}; records().getSheetByName("Books").getDataRange().getValues().slice(1).forEach(function (r) { if (r[7]) prog[String(r[7])] = String(r[9] || ""); });
+  let prog = {}; try { prog = rowStats(rows); } catch (e) { records().getSheetByName("Books").getDataRange().getValues().slice(1).forEach(function (r) { if (r[7]) prog[String(r[7])] = String(r[9] || ""); }); } // each chapter's progress (remembered for 6 hours)
   const draft = function (r) { return String(r[8]).indexOf("In progress") === 0; };
   const by = {}; rows.forEach(function (r) { const k = r[5]; if (!by[k]) by[k] = { n: 0, at: [] }; if (!draft(r)) { by[k].n++; by[k].at.push(r[0]); }
     const cur = by[k].row; if (!cur || (draft(cur) && !draft(r)) || (draft(cur) === draft(r) && r[0] > cur[0])) by[k].row = r; });
@@ -953,7 +959,8 @@ function utDg(v) { let a = []; try { a = JSON.parse(v || "[]"); } catch (e) { re
 function utRows() {
   const sh = records().getSheetByName("Unit tests"); if (!sh || sh.getLastRow() < 2) return [];
   const head = sh.getRange(1, 14).getValue(); if (head !== "Steps") sh.getRange(1, 14).setValue("Steps"); // sheets made before the column existed
-  const v = sh.getRange(2, 1, sh.getLastRow() - 1, 14).getValues(), out = [];
+  const n = sh.getLastRow() - 1, a = sh.getRange(2, 1, n, 12).getValues(), st = sh.getRange(2, 14, n, 1).getValues(), out = []; // column 13 (each question in full) is only read for one attempt
+  const v = a.map(function (r, i) { return r.concat(["", st[i][0]]); });
   v.forEach(function (r) { if (!r[0]) return; out.push({ id: String(r[0]), at: new Date(r[1]).getTime(), cls: cleanCls(r[2]), name: cleanName(r[3]), unit: String(r[4]), unitName: String(r[5]), attempt: +r[6] || 1, score: +r[7] || 0, max: +r[8] || 0, inTime: +r[9] || 0, secs: +r[10] || 0, calc: String(r[11]) === "yes", dg: utDg(r[13]) }); });
   return out;
 }

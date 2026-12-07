@@ -12,8 +12,8 @@ Do Now pointers (Y=prev, W=4 back, M=16 back, Yr = Y7 U13 L5..L8, then Y7 U14):
  L1: U11 L12 / U11 L9 / U10 L5 / Y7 U13 L5 Highest common factor;  L2: U12 L1 / U11 L10 / U10 L6 / Y7 U13 L6 HCF and prime factorisation
  L3: U12 L2 / U11 L11 / U10 L7 / Y7 U13 L7 Lowest common multiple;  L4: U12 L3 / U11 L12 / U10 L8 / Y7 U13 L8 LCM and prime factorisation
  L5: U12 L4 / U12 L1 / U11 L1 / Y7 U14 L1;  L6: U12 L5 / U12 L2 / U11 L2 / Y7 U14 L2;  L7: U12 L6 / U12 L3 / U11 L3 / Y7 U14 L3;  L8: U12 L7 / U12 L4 / U11 L4 / Y7 U14 L4
-Live Drive ids: manifest 1DdgaK98mUuZpdr1jIXDXjZkQPMWY3QPQ, home 1LqBwDLMfH425S3kLaZI-iOYqZDzJnxYh, u12-test 1X7oTlAg29nargTMwxGTihPB3T3MHq5Jr (u11-test 1RiTZBAN-UXtza6hl9-TBkPBp90z3w2Xq)
- u12-l1 1Dw_0JDj2j0LJXB_33B2gqd5h384wtWDK, u12-l2 1JQQ2T2Pv83Y1hWYmAHP1SNK-mkqwVMi9, u12-l3 1HDd_iBwr60zffwVVZFwAIIalt4psvPDX
+Live Drive ids: manifest 1_I0pZ2dKhTnCyaD8Q--RH9IjDjQTXbtS, home 1LqBwDLMfH425S3kLaZI-iOYqZDzJnxYh, u12-test 1X7oTlAg29nargTMwxGTihPB3T3MHq5Jr (u11-test 1RiTZBAN-UXtza6hl9-TBkPBp90z3w2Xq)
+ u12-l1 1gbpO-ZcvJO_lcMyI1ia0K0O-tE4E4lu4, u12-l2 13yUWTJhK70cRPzS4Gwws_hFFue6qZp_D, u12-l3 1GWknc4W2FIeZjIRTbyXmt-z4TXjQpVFy
  2026-12-07: EVERY lesson (u5-l1 … u12-l3) was re-uploaded for the notepad maths tool, so the per-unit id lists in older STATE files are stale.
  To find current ids: search_files parentId = '1khfpVL0fAqvMf2MuCj7wpGzmat7oLb7f' and match titles "<id> <v>.html" to dist/manifest.json.
 
@@ -30,6 +30,9 @@ Live Drive ids: manifest 1DdgaK98mUuZpdr1jIXDXjZkQPMWY3QPQ, home 1LqBwDLMfH425S3
 - MathLive 0.111.4 lives in ml_lib/mathlive.min.js, embedded by build.py as inert <script type="text/plain" id="ml-src" data-ml> (≈850 KB per lesson); started on first use, fontsDirectory/soundsDirectory null (uses the page's KaTeX fonts).
 - 13:05 republish: maths items drag (in Maths mode: press-drag a drawn item; ✥ Move grip on the open box, before/during typing); taps on the page keep the open box and start a new one; drops snap to the nearest line on lined paper. Items handled by object (mHit/mEdit(obj)/skipM = object). Test /tmp/mxt/t4.py.
 - Synced in both pad payloads (mt), rubber/undo/clear/teacher-lock handle maths; edits in place aren't kept as "gone". Tests: /tmp/mxt/t1.py.
+
+- 13:32 republish: maths keyboard works inside Google Sites. MathLive in an iframe sends its keyboard to the parent page (which has no keyboard), so the field uses math-virtual-keyboard-policy "sandboxed" and the keyboard is placed in the notepad window (.np-win). ⌨ Keys toggles it (remembered in npSet.mkb; default on for touch screens). Test /tmp/mxt/t5.py (cross-origin iframe via http 8790/8791). Manifest 1_I0pZ2dKhTnCyaD8Q--RH9IjDjQTXbtS; u12-l1 1gbpO-ZcvJ…, l2 13yUWTJh…, l3 1GWknc4W….
+- Code.gs "7 Dec 2026 b": propGet/propSet (script properties read once per request), records() opened once per request from a remembered id (rec:records), hand-in folders via folderPath, Hand-in log via knownFile (rec:handinlog), utRows skips column 13, readBook progress from rowStats. Stand-in test /tmp/gas/stub.js + run.js (old vs new: Drive searches 54→11, sheet opens 20→2, same results).
 
 ## U12-L1 Introduction to bearings (published)
 - L.O.1: clockwise from north, three figures, past S/W, compass points. L.O.2: walking regular polygons: + 360 ÷ n per side, past 360 take 360 off; find n.
