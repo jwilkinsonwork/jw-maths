@@ -7,8 +7,8 @@ JS = r"""() => {
   const num1 = (parts) => (parts && parts.length === 1 && parts[0].t === "num" ? parts[0].v : null);
   const out = [], seen = new Set(), add = (o) => { if (!o.q || seen.has(o.q) || /\b(the|this) (graphs?|grids?|diagrams?|tables?)\b/i.test(o.q)) return;  // a book question has no picture, so it must stand on its own
     seen.add(o.q); out.push(o); };
-  L.exitA.forEach((x, i) => add({ q: plain(x.q), a: plain(x.a), n: num1(CHECKS.exitA[i]), lo: i + 1, src: "exit" }));
-  L.exitB.forEach((x, i) => add({ q: plain(x.q), a: plain(x.a), n: num1(CHECKS.exitB[i]), lo: i + 1, src: "exit" }));
+  L.exitA.forEach((x, i) => !x.graph && add({ q: plain(x.q), a: plain(x.a), n: num1(CHECKS.exitA[i]), lo: i + 1, src: "exit" }));
+  L.exitB.forEach((x, i) => !x.graph && add({ q: plain(x.q), a: plain(x.a), n: num1(CHECKS.exitB[i]), lo: i + 1, src: "exit" }));
   for (let k = 0; k < 400 && out.length < 44; k++) { const lv = k % 2 ? "hard" : "medium", g = EXT.make(lv);
     add({ q: plain(g.q), a: plain(g.work || "") + (g.keep ? ` Answer: ${g.keep}` : g.shown ? ` Answer: ${plain(g.shown)}` : ` Answer: ${Array.isArray(g.ans) ? g.ans.join(" : ") : +(+g.ans).toFixed(6)}`), n: typeof g.ans === "number" ? g.ans : null, keep: g.keep || "", lo: 0, src: lv }); }
   return { id: L.id, title: plain(L.title), objectives: L.objectives.map((o) => plain(o.head)), qs: out.map((x, i) => Object.assign({ id: L.id + "-" + (i + 1) }, x)) };

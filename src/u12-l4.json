@@ -1,0 +1,3461 @@
+{
+ "id": "U12-L4",
+ "unit": "Year 8 · Bearings",
+ "title": "Finding your bearings",
+ "objectives": [
+  {
+   "n": "1",
+   "short": "Journeys",
+   "head": "Describing journeys",
+   "text": "I can describe a journey as legs, each with a distance and a bearing, and follow a journey on an isometric grid.",
+   "pos": "Be able to describe journeys with bearings and distance",
+   "cycle": "Part 1"
+  },
+  {
+   "n": "2",
+   "short": "Undoing",
+   "head": "Doing and undoing journeys",
+   "text": "I can undo a journey: reverse the order of the legs, keep the distances and use back bearings.",
+   "pos": "Be able to compare 'doing and undoing' journeys with bearings",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: describe and follow journeys"
+  ],
+  [
+   "24–39",
+   "Part 2: undo journeys (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Isometric dotty paper. Exit ticket B slips.",
+ "prereq": [
+  {
+   "title": "Bearings",
+   "remind": "Clockwise from north, three figures.",
+   "eg": "south-west is 225°"
+  },
+  {
+   "title": "Back bearings",
+   "remind": "Add 180°, or subtract 180° if the bearing is 180° or more.",
+   "eg": "the back bearing of 060° is 240°"
+  },
+  {
+   "title": "Equilateral triangles",
+   "remind": "Three equal sides, and every angle is 60°.",
+   "eg": "the dots on isometric paper make equilateral triangles"
+  }
+ ],
+ "explore": {
+  "title": "build a journey",
+  "intro": "Choose a bearing and a distance, then add the leg. Build a journey, then press Undo it to see the way back.",
+  "prompts": [
+   "Which bearings can you use on this grid?",
+   "Make a journey that comes back to where it started.",
+   "How does the journey back compare with the journey there?",
+   "Make two different journeys that end at the same place."
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Journey",
+   "meaning": "A route made of legs done in order. Each leg is a distance and a bearing.",
+   "eg": "3 units on 090°, then 2 units on 030°",
+   "match": "Legs done in order, each a distance and a bearing.",
+   "tr": {
+    "ar": "رحلة",
+    "bn": "যাত্রা",
+    "zh": "行程",
+    "fr": "Trajet",
+    "pl": "Trasa",
+    "pt": "Percurso",
+    "ro": "Traseu",
+    "es": "Recorrido",
+    "tr": "Yolculuk",
+    "uk": "Маршрут",
+    "ur": "سفر"
+   }
+  },
+  {
+   "word": "Isometric grid",
+   "meaning": "A grid of dots arranged in equilateral triangles. Its lines go on bearings 60° apart.",
+   "eg": "lines on 030°, 090°, 150°, 210°, 270° and 330°",
+   "match": "Dots in equilateral triangles; lines 60° apart.",
+   "tr": {
+    "ar": "شبكة متساوية القياس",
+    "bn": "আইসোমেট্রিক গ্রিড",
+    "zh": "等距网格",
+    "fr": "Grille isométrique",
+    "pl": "Siatka izometryczna",
+    "pt": "Malha isométrica",
+    "ro": "Rețea izometrică",
+    "es": "Cuadrícula isométrica",
+    "tr": "İzometrik ızgara",
+    "uk": "Ізометрична сітка",
+    "ur": "آئسومیٹرک گرڈ"
+   }
+  },
+  {
+   "word": "Back bearing",
+   "meaning": "The bearing for the journey back the other way. It differs from the first bearing by 180°.",
+   "eg": "A from B is 060°, so B from A is 240°",
+   "match": "The bearing of the return journey: ± 180°.",
+   "tr": {
+    "ar": "الاتجاه المعاكس",
+    "bn": "বিপরীত বিয়ারিং",
+    "zh": "反方位角",
+    "fr": "Relèvement inverse",
+    "pl": "Namiar odwrotny",
+    "pt": "Rumo inverso",
+    "ro": "Azimut invers",
+    "es": "Rumbo inverso",
+    "tr": "Ters kerteriz",
+    "uk": "Зворотний азимут",
+    "ur": "الٹا سمتی زاویہ"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · U12 L3 Bearings and polar grids",
+   "q": "P is 4 units from O on a bearing of 120°. Q is 4 units from O on a bearing of 300°. How far apart are P and Q?",
+   "a": "8 units"
+  },
+  {
+   "tag": "LAST WEEK · U11 L12 Angle notation",
+   "q": "In triangle ABC, angle ABC = 50° and angle BCA = 60°. Find angle CAB.",
+   "a": "70°"
+  },
+  {
+   "tag": "LAST MONTH · U10 L8 Tabulating bivariate data",
+   "q": "30 students: 12 are boys. 8 of the boys and 10 of the girls walk to school. How many students do not walk to school?",
+   "a": "12"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U13 L8 LCM and prime factorisation",
+   "q": "60 = 2² × 3 × 5 and 72 = 2³ × 3². What is the lowest common multiple of 60 and 72?",
+   "a": "360"
+  }
+ ],
+ "work": {
+  "dn2": true,
+  "dn3": true
+ },
+ "cycles": [
+  {
+   "short": "Journeys",
+   "title": "Describing journeys",
+   "los": "Objective 1",
+   "sectionAnim": "trip",
+   "concept": {
+    "title": "Legs: a distance and a bearing",
+    "points": [
+     "On an isometric grid, the lines go in six directions: 030°, 090°, 150°, 210°, 270° and 330°.",
+     "A journey is made of legs. Each leg is a distance and a bearing, for example \"3 units on 090°\".",
+     "Describe the legs in order, starting from the start: \"3 units on 090°, then 2 units on 030°\"."
+    ],
+    "key": "A journey = its legs in order, each a distance and a bearing.",
+    "graph": {
+     "bear": {
+      "grid": {
+       "kind": "iso",
+       "n": 3
+      },
+      "pts": [
+       {
+        "n": "O",
+        "at": [
+         0,
+         0
+        ],
+        "north": true,
+        "lp": 200
+       }
+      ],
+      "rays": [
+       {
+        "at": "O",
+        "b": 30,
+        "len": 2.2,
+        "c": "#3E7BFA"
+       },
+       {
+        "at": "O",
+        "b": 90,
+        "len": 2.2,
+        "c": "#3E7BFA"
+       },
+       {
+        "at": "O",
+        "b": 150,
+        "len": 2.2,
+        "c": "#3E7BFA"
+       },
+       {
+        "at": "O",
+        "b": 210,
+        "len": 2.2,
+        "c": "#3E7BFA"
+       },
+       {
+        "at": "O",
+        "b": 270,
+        "len": 2.2,
+        "c": "#3E7BFA"
+       },
+       {
+        "at": "O",
+        "b": 330,
+        "len": 2.2,
+        "c": "#3E7BFA"
+       }
+      ],
+      "texts": [
+       {
+        "at": [
+         1.375,
+         2.3816
+        ],
+        "t": "030°",
+        "s": 0.7
+       },
+       {
+        "at": [
+         2.75,
+         0.0
+        ],
+        "t": "090°",
+        "s": 0.7
+       },
+       {
+        "at": [
+         1.375,
+         -2.3816
+        ],
+        "t": "150°",
+        "s": 0.7
+       },
+       {
+        "at": [
+         -1.375,
+         -2.3816
+        ],
+        "t": "210°",
+        "s": 0.7
+       },
+       {
+        "at": [
+         -2.75,
+         -0.0
+        ],
+        "t": "270°",
+        "s": 0.7
+       },
+       {
+        "at": [
+         -1.375,
+         2.3816
+        ],
+        "t": "330°",
+        "s": 0.7
+       }
+      ],
+      "box": [
+       [
+        -3,
+        -2.598076211353316
+       ],
+       [
+        3,
+        2.598076211353316
+       ]
+      ],
+      "aspect": 1.15,
+      "pad": 1.1
+     }
+    },
+    "notes": "The grid lines from any dot go on bearings 60° apart, starting at 030°."
+   },
+   "pairs": [
+    {
+     "change": "describing a journey.",
+     "method": {
+      "title": "Describe a journey",
+      "steps": [
+       [
+        "The first leg: how far, and which way?",
+        "3 units on 090°"
+       ],
+       [
+        "The next leg, starting where the first one ends.",
+        "2 units on 030°"
+       ],
+       [
+        "Write the legs in order.",
+        "3 units on 090°, then 2 units on 030°"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Describe the journey from A to B to C.",
+      "steps": [
+       "3 units on 090°",
+       "2 units on 030°",
+       "3 units on 090°, then 2 units on 030°"
+      ],
+      "graph": {
+       "bear": {
+        "grid": {
+         "kind": "iso",
+         "n": 6
+        },
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           -3,
+           -1.7321
+          ],
+          "lp": 270
+         },
+         {
+          "n": "B",
+          "at": [
+           0.0,
+           -1.7321
+          ],
+          "lp": 150
+         },
+         {
+          "n": "C",
+          "at": [
+           1.0,
+           -0.0
+          ],
+          "lp": 30
+         },
+         {
+          "n": "north",
+          "at": [
+           -3.9,
+           -0.25
+          ],
+          "north": true,
+          "dot": false,
+          "lab": ""
+         }
+        ],
+        "lines": [
+         {
+          "a": "A",
+          "b": "B",
+          "arrow": true,
+          "c": "#3E7BFA",
+          "w": 1.5
+         },
+         {
+          "a": "B",
+          "b": "C",
+          "arrow": true,
+          "c": "#3E7BFA",
+          "w": 1.5
+         }
+        ],
+        "box": [
+         [
+          -4.2,
+          -2.732
+         ],
+         [
+          2.2,
+          1.0
+         ]
+        ],
+        "aspect": 1.6,
+        "pad": 1.1,
+        "nl": 0.9
+       }
+      }
+     },
+     "wedo": {
+      "q": "Describe the journey from A to B to C.",
+      "steps": [
+       "2 units on 330°",
+       "4 units on 090°",
+       "2 units on 330°, then 4 units on 090°"
+      ],
+      "graph": {
+       "bear": {
+        "grid": {
+         "kind": "iso",
+         "n": 7
+        },
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           -3,
+           -1.7321
+          ],
+          "lp": 150
+         },
+         {
+          "n": "B",
+          "at": [
+           -4.0,
+           -0.0
+          ],
+          "lp": 300
+         },
+         {
+          "n": "C",
+          "at": [
+           0.0,
+           0.0
+          ],
+          "lp": 90
+         },
+         {
+          "n": "north",
+          "at": [
+           -4.9,
+           -0.25
+          ],
+          "north": true,
+          "dot": false,
+          "lab": ""
+         }
+        ],
+        "lines": [
+         {
+          "a": "A",
+          "b": "B",
+          "arrow": true,
+          "c": "#3E7BFA",
+          "w": 1.5
+         },
+         {
+          "a": "B",
+          "b": "C",
+          "arrow": true,
+          "c": "#3E7BFA",
+          "w": 1.5
+         }
+        ],
+        "box": [
+         [
+          -5.2,
+          -2.732
+         ],
+         [
+          1.2,
+          1.0
+         ]
+        ],
+        "aspect": 1.6,
+        "pad": 1.1,
+        "nl": 0.9
+       }
+      }
+     }
+    },
+    {
+     "change": "following a journey.",
+     "method": {
+      "title": "Follow a journey",
+      "steps": [
+       [
+        "Start at the given point.",
+        "A"
+       ],
+       [
+        "Count the dots along each leg in turn.",
+        "2 on 150°, then 3 on 270°"
+       ],
+       [
+        "Name the point you end at.",
+        "D"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Start at A. Go 2 units on 150°, then 3 units on 270°. Which point do you end at?",
+      "steps": [
+       "A",
+       "2 on 150°, then 3 on 270°",
+       "D"
+      ],
+      "graph": {
+       "bear": {
+        "grid": {
+         "kind": "iso",
+         "n": 6
+        },
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           0,
+           0.0
+          ],
+          "lp": 225
+         },
+         {
+          "n": "B",
+          "at": [
+           -1.5,
+           0.866
+          ],
+          "lp": 45
+         },
+         {
+          "n": "C",
+          "at": [
+           -3.5,
+           -0.866
+          ],
+          "lp": 45
+         },
+         {
+          "n": "D",
+          "at": [
+           -2.0,
+           -1.7321
+          ],
+          "lp": 45
+         },
+         {
+          "n": "E",
+          "at": [
+           1.5,
+           -2.5981
+          ],
+          "lp": 45
+         },
+         {
+          "n": "north",
+          "at": [
+           -4.4,
+           0.616
+          ],
+          "north": true,
+          "dot": false,
+          "lab": ""
+         }
+        ],
+        "box": [
+         [
+          -4.7,
+          -3.598
+         ],
+         [
+          2.7,
+          1.866
+         ]
+        ],
+        "aspect": 1.354294394319284,
+        "pad": 1.1,
+        "nl": 0.9
+       }
+      }
+     },
+     "wedo": {
+      "q": "Start at A. Go 3 units on 030°, then 1 unit on 150°. Which point do you end at?",
+      "steps": [
+       "A",
+       "3 on 030°, then 1 on 150°",
+       "E"
+      ],
+      "graph": {
+       "bear": {
+        "grid": {
+         "kind": "iso",
+         "n": 5
+        },
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           -2,
+           -1.7321
+          ],
+          "lp": 225
+         },
+         {
+          "n": "B",
+          "at": [
+           1.5,
+           0.866
+          ],
+          "lp": 45
+         },
+         {
+          "n": "C",
+          "at": [
+           -2,
+           0.0
+          ],
+          "lp": 45
+         },
+         {
+          "n": "E",
+          "at": [
+           -0.0,
+           -0.0
+          ],
+          "lp": 45
+         },
+         {
+          "n": "D",
+          "at": [
+           1.5,
+           -0.866
+          ],
+          "lp": 45
+         },
+         {
+          "n": "north",
+          "at": [
+           -2.9,
+           0.616
+          ],
+          "north": true,
+          "dot": false,
+          "lab": ""
+         }
+        ],
+        "box": [
+         [
+          -3.2,
+          -2.732
+         ],
+         [
+          2.7,
+          1.866
+         ]
+        ],
+        "aspect": 1.2831386877188404,
+        "pad": 1.1,
+        "nl": 0.9
+       }
+      }
+     }
+    },
+    {
+     "change": "how far altogether.",
+     "method": {
+      "title": "Total distance",
+      "steps": [
+       [
+        "List the distances of the legs.",
+        "3, 2 and 4"
+       ],
+       [
+        "Add them.",
+        "3 + 2 + 4"
+       ],
+       [
+        "The total distance travelled.",
+        "9 units"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A journey goes 3 units on 090°, then 2 units on 030°, then 4 units on 270°. How far is the journey altogether?",
+      "steps": [
+       "3, 2 and 4",
+       "3 + 2 + 4",
+       "9 units"
+      ],
+      "graph": {
+       "bear": {
+        "grid": {
+         "kind": "iso",
+         "n": 5
+        },
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           -2,
+           -1.7321
+          ],
+          "lp": 270
+         },
+         {
+          "n": "B",
+          "at": [
+           1.0,
+           -1.7321
+          ],
+          "lp": 150
+         },
+         {
+          "n": "C",
+          "at": [
+           2.0,
+           -0.0
+          ],
+          "lp": 60
+         },
+         {
+          "n": "D",
+          "at": [
+           -2.0,
+           -0.0
+          ],
+          "lp": 270
+         },
+         {
+          "n": "north",
+          "at": [
+           -2.9,
+           -0.25
+          ],
+          "north": true,
+          "dot": false,
+          "lab": ""
+         }
+        ],
+        "lines": [
+         {
+          "a": "A",
+          "b": "B",
+          "arrow": true,
+          "c": "#3E7BFA",
+          "w": 1.5
+         },
+         {
+          "a": "B",
+          "b": "C",
+          "arrow": true,
+          "c": "#3E7BFA",
+          "w": 1.5
+         },
+         {
+          "a": "C",
+          "b": "D",
+          "arrow": true,
+          "c": "#3E7BFA",
+          "w": 1.5
+         }
+        ],
+        "box": [
+         [
+          -3.2,
+          -2.732
+         ],
+         [
+          3.2,
+          1.0
+         ]
+        ],
+        "aspect": 1.6,
+        "pad": 1.1,
+        "nl": 0.9
+       }
+      }
+     },
+     "wedo": {
+      "q": "A journey goes 2 units on 150°, then 5 units on 090°, then 1 unit on 030°. How far is the journey altogether?",
+      "steps": [
+       "2, 5 and 1",
+       "2 + 5 + 1",
+       "8 units"
+      ],
+      "graph": {
+       "bear": {
+        "grid": {
+         "kind": "iso",
+         "n": 6
+        },
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           -3.5,
+           0.866
+          ],
+          "lp": 330
+         },
+         {
+          "n": "B",
+          "at": [
+           -2.5,
+           -0.8661
+          ],
+          "lp": 210
+         },
+         {
+          "n": "C",
+          "at": [
+           2.5,
+           -0.8661
+          ],
+          "lp": 150
+         },
+         {
+          "n": "D",
+          "at": [
+           3.0,
+           -0.0001
+          ],
+          "lp": 30
+         },
+         {
+          "n": "north",
+          "at": [
+           -4.4,
+           0.616
+          ],
+          "north": true,
+          "dot": false,
+          "lab": ""
+         }
+        ],
+        "lines": [
+         {
+          "a": "A",
+          "b": "B",
+          "arrow": true,
+          "c": "#3E7BFA",
+          "w": 1.5
+         },
+         {
+          "a": "B",
+          "b": "C",
+          "arrow": true,
+          "c": "#3E7BFA",
+          "w": 1.5
+         },
+         {
+          "a": "C",
+          "b": "D",
+          "arrow": true,
+          "c": "#3E7BFA",
+          "w": 1.5
+         }
+        ],
+        "box": [
+         [
+          -4.7,
+          -1.866
+         ],
+         [
+          4.2,
+          1.866
+         ]
+        ],
+        "aspect": 1.6,
+        "pad": 1.1,
+        "nl": 0.9
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "A journey is described as its {legs} in order. Each leg is a {distance} and a bearing. On an isometric grid, the lines go on bearings {60}° apart, starting at {030}°.",
+    "extra": [
+     "45",
+     "area",
+     "000"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "An isometric grid has lines on 090°. Which of these bearings is also along a grid line?",
+     "opts": [
+      "150°",
+      "045°",
+      "120°",
+      "180°"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 090 + 60",
+      "That's a diagonal on a square grid",
+      "Between the 090° and 150° lines",
+      "The lines near south are 150° and 210°"
+     ],
+     "notes": "The lines go on 030°, 090°, 150°, 210°, 270°, 330°."
+    },
+    {
+     "q": "Sam walks 3 units on 090°, then 2 units on 030°, then 3 units on 090° again. How far does he walk altogether?",
+     "opts": [
+      "8 units",
+      "6 units",
+      "5 units",
+      "3 units"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 3 + 2 + 3",
+      "Missed the 2-unit leg",
+      "Only the first two legs",
+      "Only the last leg"
+     ],
+     "notes": ""
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Ava",
+     "task": "Describe the journey from A to B to C.",
+     "lines": [
+      "first leg: 3 units on 090°",
+      "second leg: 2 units on 060°",
+      "so 3 units on 090°, then 2 units on 060°"
+     ],
+     "wrong": 1,
+     "why": "The lines on an isometric grid go on bearings 60° apart, starting at 030°: 030°, 090°, 150°, and so on. The second leg goes up and to the right along a grid line, so it's 030°, not 060°.",
+     "fix": [
+      "first leg: 3 units on 090°",
+      "second leg: 2 units on 030°",
+      "so 3 units on 090°, then 2 units on 030°"
+     ],
+     "graph": {
+      "bear": {
+       "grid": {
+        "kind": "iso",
+        "n": 6
+       },
+       "pts": [
+        {
+         "n": "A",
+         "at": [
+          -3,
+          -1.7321
+         ],
+         "lp": 270
+        },
+        {
+         "n": "B",
+         "at": [
+          0.0,
+          -1.7321
+         ],
+         "lp": 150
+        },
+        {
+         "n": "C",
+         "at": [
+          1.0,
+          -0.0
+         ],
+         "lp": 30
+        },
+        {
+         "n": "north",
+         "at": [
+          -3.9,
+          -0.25
+         ],
+         "north": true,
+         "dot": false,
+         "lab": ""
+        }
+       ],
+       "lines": [
+        {
+         "a": "A",
+         "b": "B",
+         "arrow": true,
+         "c": "#3E7BFA",
+         "w": 1.5
+        },
+        {
+         "a": "B",
+         "b": "C",
+         "arrow": true,
+         "c": "#3E7BFA",
+         "w": 1.5
+        }
+       ],
+       "box": [
+        [
+         -4.2,
+         -2.732
+        ],
+        [
+         2.2,
+         1.0
+        ]
+       ],
+       "aspect": 1.6,
+       "pad": 1.1,
+       "nl": 0.9
+      }
+     },
+     "notes": "Grid lines: 030°, 090°, 150°, 210°, 270°, 330°."
+    }
+   ],
+   "activity": {
+    "title": "Describing journeys",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Use the diagram. Describe the leg from A to B.",
+       "a": "3 units on 090°"
+      },
+      {
+       "q": "Use the diagram. Describe the leg from B to C.",
+       "a": "2 units on 030°"
+      },
+      {
+       "q": "Use the diagram. How far is the journey from A to D altogether?",
+       "a": "7 units"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "A journey goes 4 units on 150°, then 4 units on 030°. How far is it altogether?",
+       "a": "8 units"
+      },
+      {
+       "q": "An isometric grid has lines on 090°. Which grid-line bearing is between 180° and 240°?",
+       "a": "210°"
+      },
+      {
+       "q": "Ali walks 2 units on 270°, then 3 units on 330°, then 1 unit on 090°. How far does he walk?",
+       "a": "6 units"
+      }
+     ],
+     "red": [
+      {
+       "q": "Ali goes 3 units on 090°, then 3 units on 210°. What is the bearing of his start from where he finishes?",
+       "a": "330°"
+      },
+      {
+       "q": "A journey goes 2 units on 030°, then 2 units on 150°. How far is the end from the start, in a straight line?",
+       "a": "2 units"
+      },
+      {
+       "q": "Bo walks 4 units on 090°, then 4 units on 330°. On what bearing is her end from her start?",
+       "a": "030°"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "bear": {
+      "grid": {
+       "kind": "iso",
+       "n": 7
+      },
+      "pts": [
+       {
+        "n": "A",
+        "at": [
+         -4,
+         -1.7321
+        ],
+        "lp": 270
+       },
+       {
+        "n": "B",
+        "at": [
+         -1.0,
+         -1.7321
+        ],
+        "lp": 150
+       },
+       {
+        "n": "C",
+        "at": [
+         -0.0,
+         -0.0
+        ],
+        "lp": 90
+       },
+       {
+        "n": "D",
+        "at": [
+         -1.0,
+         1.7321
+        ],
+        "lp": 330
+       },
+       {
+        "n": "north",
+        "at": [
+         -4.9,
+         1.482
+        ],
+        "north": true,
+        "dot": false,
+        "lab": ""
+       }
+      ],
+      "lines": [
+       {
+        "a": "A",
+        "b": "B",
+        "arrow": true,
+        "c": "#3E7BFA",
+        "w": 1.5
+       },
+       {
+        "a": "B",
+        "b": "C",
+        "arrow": true,
+        "c": "#3E7BFA",
+        "w": 1.5
+       },
+       {
+        "a": "C",
+        "b": "D",
+        "arrow": true,
+        "c": "#3E7BFA",
+        "w": 1.5
+       }
+      ],
+      "box": [
+       [
+        -5.2,
+        -2.732
+       ],
+       [
+        1.2,
+        2.732
+       ]
+      ],
+      "aspect": 1.1712602027744228,
+      "pad": 1.1,
+      "nl": 0.9
+     }
+    }
+   },
+   "hinge": {
+    "q": "A journey goes 3 units on 090°, then 3 units on 330°. Which single leg goes straight from the start to the end?",
+    "opts": [
+     "3 units on 030°",
+     "6 units on 030°",
+     "3 units on 060°",
+     "3 units on 210°"
+    ],
+    "ans": "A",
+    "fs": "24",
+    "why": [
+     "✓ An equilateral triangle: 3 units on 030°",
+     "Added the distances",
+     "Halfway between 090° and 030°",
+     "That's from the end back to the start"
+    ],
+    "notes": "Sketch it: the two legs and the straight line make an equilateral triangle."
+   }
+  },
+  {
+   "short": "Undoing",
+   "title": "Doing and undoing journeys",
+   "los": "Objective 2",
+   "sectionAnim": "undo",
+   "concept": {
+    "title": "The way back",
+    "points": [
+     "To undo a journey, go back the way you came.",
+     "Do the legs in reverse order. Keep each distance, and turn each bearing round by 180° to its back bearing.",
+     "3 units on 090°, then 2 units on 030° is undone by 2 units on 210°, then 3 units on 270°."
+    ],
+    "key": "Undo: reverse the order, same distances, back bearings (± 180°).",
+    "graph": {
+     "bear": {
+      "grid": {
+       "kind": "iso",
+       "n": 6
+      },
+      "pts": [
+       {
+        "n": "A",
+        "at": [
+         -3,
+         -1.7321
+        ],
+        "lp": 270
+       },
+       {
+        "n": "B",
+        "at": [
+         0.0,
+         -1.7321
+        ],
+        "lp": 150
+       },
+       {
+        "n": "C",
+        "at": [
+         1.0,
+         -0.0
+        ],
+        "lp": 30
+       },
+       {
+        "n": "north",
+        "at": [
+         -3.9,
+         -0.25
+        ],
+        "north": true,
+        "dot": false,
+        "lab": ""
+       }
+      ],
+      "lines": [
+       {
+        "a": "A",
+        "b": "B",
+        "arrow": true,
+        "c": "#3E7BFA",
+        "w": 1.5
+       },
+       {
+        "a": "B",
+        "b": "C",
+        "arrow": true,
+        "c": "#3E7BFA",
+        "w": 1.5
+       },
+       {
+        "a": [
+         0.0,
+         -1.5721
+        ],
+        "b": [
+         -3.0,
+         -1.5721
+        ],
+        "arrow": true,
+        "c": "#E5484D",
+        "w": 1.1,
+        "dash": true
+       },
+       {
+        "a": [
+         0.8614,
+         0.08
+        ],
+        "b": [
+         -0.1386,
+         -1.6521
+        ],
+        "arrow": true,
+        "c": "#E5484D",
+        "w": 1.1,
+        "dash": true
+       }
+      ],
+      "box": [
+       [
+        -4.2,
+        -2.732
+       ],
+       [
+        2.2,
+        1.0
+       ]
+      ],
+      "aspect": 1.6,
+      "pad": 1.1,
+      "nl": 0.9
+     }
+    },
+    "notes": "Blue: the journey. Red dashed: the way back. You meet the last leg first."
+   },
+   "pairs": [
+    {
+     "change": "undoing one leg.",
+     "method": {
+      "title": "The back bearing",
+      "steps": [
+       [
+        "The bearing of the leg.",
+        "030°"
+       ],
+       [
+        "Add 180°, or subtract 180° if it's 180° or more.",
+        "030 + 180"
+       ],
+       [
+        "The leg back: same distance.",
+        "4 units on 210°"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A journey is 4 units on 030°. Describe the journey back to the start.",
+      "steps": [
+       "030°",
+       "030 + 180 = 210°",
+       "4 units on 210°"
+      ],
+      "graph": {
+       "bear": {
+        "grid": {
+         "kind": "iso",
+         "n": 6
+        },
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           -1.5,
+           -2.5981
+          ],
+          "lp": 210
+         },
+         {
+          "n": "B",
+          "at": [
+           0.5,
+           0.866
+          ],
+          "lp": 30
+         },
+         {
+          "n": "north",
+          "at": [
+           -2.5,
+           0.616
+          ],
+          "north": true,
+          "dot": false,
+          "lab": ""
+         }
+        ],
+        "lines": [
+         {
+          "a": "A",
+          "b": "B",
+          "arrow": true,
+          "c": "#3E7BFA",
+          "w": 1.5
+         },
+         {
+          "a": [
+           0.3614,
+           0.946
+          ],
+          "b": [
+           -1.6386,
+           -2.5181
+          ],
+          "arrow": true,
+          "c": "#E5484D",
+          "w": 1.1,
+          "dash": true
+         }
+        ],
+        "box": [
+         [
+          -2.8,
+          -3.598
+         ],
+         [
+          1.8,
+          1.866
+         ]
+        ],
+        "aspect": 0.9,
+        "pad": 1.1,
+        "nl": 0.9
+       }
+      }
+     },
+     "wedo": {
+      "q": "A journey is 3 units on 270°. Describe the journey back to the start.",
+      "steps": [
+       "270°",
+       "270 − 180 = 090°",
+       "3 units on 090°"
+      ],
+      "graph": {
+       "bear": {
+        "grid": {
+         "kind": "iso",
+         "n": 5
+        },
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           2,
+           0.0
+          ],
+          "lp": 90
+         },
+         {
+          "n": "B",
+          "at": [
+           -1.0,
+           -0.0
+          ],
+          "lp": 270
+         },
+         {
+          "n": "north",
+          "at": [
+           -1.9,
+           0.55
+          ],
+          "north": true,
+          "dot": false,
+          "lab": ""
+         }
+        ],
+        "lines": [
+         {
+          "a": "A",
+          "b": "B",
+          "arrow": true,
+          "c": "#3E7BFA",
+          "w": 1.5
+         },
+         {
+          "a": [
+           -1.0,
+           -0.16
+          ],
+          "b": [
+           2.0,
+           -0.16
+          ],
+          "arrow": true,
+          "c": "#E5484D",
+          "w": 1.1,
+          "dash": true
+         }
+        ],
+        "box": [
+         [
+          -2.2,
+          -1.8
+         ],
+         [
+          3.2,
+          1.8
+         ]
+        ],
+        "aspect": 1.5,
+        "pad": 1.1,
+        "nl": 0.9
+       }
+      }
+     }
+    },
+    {
+     "change": "undoing two legs.",
+     "method": {
+      "title": "Undo a journey",
+      "steps": [
+       [
+        "Write the legs in reverse order.",
+        "2 on 030°, then 3 on 090°"
+       ],
+       [
+        "Change each bearing to its back bearing.",
+        "030° → 210°, 090° → 270°"
+       ],
+       [
+        "The journey back.",
+        "2 units on 210°, then 3 units on 270°"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A journey goes 3 units on 090°, then 2 units on 030°. Describe the journey back to the start.",
+      "steps": [
+       "2 on 030°, then 3 on 090°",
+       "210° and 270°",
+       "2 units on 210°, then 3 units on 270°"
+      ],
+      "graph": {
+       "bear": {
+        "grid": {
+         "kind": "iso",
+         "n": 6
+        },
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           -3,
+           -1.7321
+          ],
+          "lp": 270
+         },
+         {
+          "n": "B",
+          "at": [
+           0.0,
+           -1.7321
+          ],
+          "lp": 150
+         },
+         {
+          "n": "C",
+          "at": [
+           1.0,
+           -0.0
+          ],
+          "lp": 30
+         },
+         {
+          "n": "north",
+          "at": [
+           -3.9,
+           -0.25
+          ],
+          "north": true,
+          "dot": false,
+          "lab": ""
+         }
+        ],
+        "lines": [
+         {
+          "a": "A",
+          "b": "B",
+          "arrow": true,
+          "c": "#3E7BFA",
+          "w": 1.5
+         },
+         {
+          "a": "B",
+          "b": "C",
+          "arrow": true,
+          "c": "#3E7BFA",
+          "w": 1.5
+         },
+         {
+          "a": [
+           0.0,
+           -1.5721
+          ],
+          "b": [
+           -3.0,
+           -1.5721
+          ],
+          "arrow": true,
+          "c": "#E5484D",
+          "w": 1.1,
+          "dash": true
+         },
+         {
+          "a": [
+           0.8614,
+           0.08
+          ],
+          "b": [
+           -0.1386,
+           -1.6521
+          ],
+          "arrow": true,
+          "c": "#E5484D",
+          "w": 1.1,
+          "dash": true
+         }
+        ],
+        "box": [
+         [
+          -4.2,
+          -2.732
+         ],
+         [
+          2.2,
+          1.0
+         ]
+        ],
+        "aspect": 1.6,
+        "pad": 1.1,
+        "nl": 0.9
+       }
+      }
+     },
+     "wedo": {
+      "q": "A journey goes 4 units on 150°, then 1 unit on 270°. Describe the journey back to the start.",
+      "steps": [
+       "1 on 270°, then 4 on 150°",
+       "090° and 330°",
+       "1 unit on 090°, then 4 units on 330°"
+      ],
+      "graph": {
+       "bear": {
+        "grid": {
+         "kind": "iso",
+         "n": 5
+        },
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           -1,
+           1.7321
+          ],
+          "lp": 330
+         },
+         {
+          "n": "B",
+          "at": [
+           1.0,
+           -1.732
+          ],
+          "lp": 120
+         },
+         {
+          "n": "C",
+          "at": [
+           0.0,
+           -1.732
+          ],
+          "lp": 270
+         },
+         {
+          "n": "north",
+          "at": [
+           -2.0,
+           1.482
+          ],
+          "north": true,
+          "dot": false,
+          "lab": ""
+         }
+        ],
+        "lines": [
+         {
+          "a": "A",
+          "b": "B",
+          "arrow": true,
+          "c": "#3E7BFA",
+          "w": 1.5
+         },
+         {
+          "a": "B",
+          "b": "C",
+          "arrow": true,
+          "c": "#3E7BFA",
+          "w": 1.5
+         },
+         {
+          "a": [
+           1.1386,
+           -1.652
+          ],
+          "b": [
+           -0.8614,
+           1.8121
+          ],
+          "arrow": true,
+          "c": "#E5484D",
+          "w": 1.1,
+          "dash": true
+         },
+         {
+          "a": [
+           0.0,
+           -1.892
+          ],
+          "b": [
+           1.0,
+           -1.892
+          ],
+          "arrow": true,
+          "c": "#E5484D",
+          "w": 1.1,
+          "dash": true
+         }
+        ],
+        "box": [
+         [
+          -2.3,
+          -2.732
+         ],
+         [
+          2.3,
+          2.732
+         ]
+        ],
+        "aspect": 0.9,
+        "pad": 1.1,
+        "nl": 0.9
+       }
+      }
+     }
+    },
+    {
+     "change": "a journey that comes home.",
+     "method": {
+      "title": "The missing leg",
+      "steps": [
+       [
+        "Sketch the legs you know.",
+        "3 on 090°, then 3 on 210°"
+       ],
+       [
+        "Join the end to the start.",
+        "an equilateral triangle"
+       ],
+       [
+        "The last leg.",
+        "3 units on 330°"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A journey goes 3 units on 090°, then 3 units on 210°. One more leg takes it back to the start. Describe that leg.",
+      "steps": [
+       "3 on 090°, then 3 on 210°",
+       "an equilateral triangle",
+       "3 units on 330°"
+      ],
+      "graph": {
+       "bear": {
+        "grid": {
+         "kind": "iso",
+         "n": 5
+        },
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           -1.5,
+           0.866
+          ],
+          "lp": 270
+         },
+         {
+          "n": "B",
+          "at": [
+           1.5,
+           0.866
+          ],
+          "lp": 60
+         },
+         {
+          "n": "C",
+          "at": [
+           -0.0,
+           -1.7321
+          ],
+          "lp": 180
+         },
+         {
+          "n": "D",
+          "at": [
+           -1.5,
+           0.866
+          ],
+          "lp": 330,
+          "lab": ""
+         },
+         {
+          "n": "north",
+          "at": [
+           -2.4,
+           0.616
+          ],
+          "north": true,
+          "dot": false,
+          "lab": ""
+         }
+        ],
+        "lines": [
+         {
+          "a": "A",
+          "b": "B",
+          "arrow": true,
+          "c": "#3E7BFA",
+          "w": 1.5
+         },
+         {
+          "a": "B",
+          "b": "C",
+          "arrow": true,
+          "c": "#3E7BFA",
+          "w": 1.5
+         },
+         {
+          "a": "C",
+          "b": "D",
+          "arrow": true,
+          "c": "#3E7BFA",
+          "w": 1.5
+         }
+        ],
+        "box": [
+         [
+          -2.7,
+          -2.732
+         ],
+         [
+          2.7,
+          1.866
+         ]
+        ],
+        "aspect": 1.1743981209630063,
+        "pad": 1.1,
+        "nl": 0.9
+       }
+      }
+     },
+     "wedo": {
+      "q": "A journey goes 2 units on 030°, then 2 units on 150°. One more leg takes it back to the start. Describe that leg.",
+      "steps": [
+       "2 on 030°, then 2 on 150°",
+       "an equilateral triangle",
+       "2 units on 270°"
+      ],
+      "graph": {
+       "bear": {
+        "grid": {
+         "kind": "iso",
+         "n": 4
+        },
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           -0.5,
+           -0.866
+          ],
+          "lp": 210
+         },
+         {
+          "n": "B",
+          "at": [
+           0.5,
+           0.8661
+          ],
+          "lp": 0
+         },
+         {
+          "n": "C",
+          "at": [
+           1.5,
+           -0.866
+          ],
+          "lp": 150
+         },
+         {
+          "n": "north",
+          "at": [
+           -1.5,
+           0.616
+          ],
+          "north": true,
+          "dot": false,
+          "lab": ""
+         }
+        ],
+        "lines": [
+         {
+          "a": "A",
+          "b": "B",
+          "arrow": true,
+          "c": "#3E7BFA",
+          "w": 1.5
+         },
+         {
+          "a": "B",
+          "b": "C",
+          "arrow": true,
+          "c": "#3E7BFA",
+          "w": 1.5
+         }
+        ],
+        "box": [
+         [
+          -1.8,
+          -1.866
+         ],
+         [
+          2.8,
+          1.866
+         ]
+        ],
+        "aspect": 1.2325500388521207,
+        "pad": 1.1,
+        "nl": 0.9
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "To undo a journey, do the legs in {reverse} order. Each distance stays the {same}, and each bearing changes by {180}°, to its {back} bearing.",
+    "extra": [
+     "90",
+     "double",
+     "forward"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "A journey is 5 units on 150°. Which leg undoes it?",
+     "opts": [
+      "5 units on 330°",
+      "5 units on 150°",
+      "5 units on 030°",
+      "5 units on 210°"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 150 + 180",
+      "That's the same leg again",
+      "Took 150 away from 180",
+      "Added 60°"
+     ],
+     "notes": ""
+    },
+    {
+     "q": "A journey goes 2 units on 090°, then 4 units on 030°. Which journey undoes it?",
+     "opts": [
+      "4 units on 210°, then 2 units on 270°",
+      "2 units on 270°, then 4 units on 210°",
+      "4 units on 030°, then 2 units on 090°",
+      "4 units on 210°, then 2 units on 090°"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ Reverse order, back bearings",
+      "Back bearings, but the order isn't reversed",
+      "Reversed the order but kept the bearings",
+      "Only one back bearing"
+     ],
+     "notes": ""
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Max",
+     "task": "A journey goes 3 units on 030°, then 2 units on 090°. Describe the journey back to the start.",
+     "lines": [
+      "back bearings: 210° and 270°",
+      "so 3 units on 210°",
+      "then 2 units on 270°"
+     ],
+     "wrong": 1,
+     "why": "On the way back you meet the last leg first. Undo the 2 units on 090° first (2 units on 270°), then the 3 units on 030° (3 units on 210°).",
+     "fix": [
+      "back bearings: 210° and 270°",
+      "first 2 units on 270°",
+      "then 3 units on 210°"
+     ],
+     "graph": {
+      "bear": {
+       "grid": {
+        "kind": "iso",
+        "n": 6
+       },
+       "pts": [
+        {
+         "n": "A",
+         "at": [
+          -3,
+          -1.7321
+         ],
+         "lp": 210
+        },
+        {
+         "n": "B",
+         "at": [
+          -1.5,
+          0.866
+         ],
+         "lp": 330
+        },
+        {
+         "n": "C",
+         "at": [
+          0.5,
+          0.866
+         ],
+         "lp": 90
+        },
+        {
+         "n": "north",
+         "at": [
+          -3.9,
+          0.616
+         ],
+         "north": true,
+         "dot": false,
+         "lab": ""
+        }
+       ],
+       "lines": [
+        {
+         "a": "A",
+         "b": "B",
+         "arrow": true,
+         "c": "#3E7BFA",
+         "w": 1.5
+        },
+        {
+         "a": "B",
+         "b": "C",
+         "arrow": true,
+         "c": "#3E7BFA",
+         "w": 1.5
+        },
+        {
+         "a": [
+          -1.6386,
+          0.946
+         ],
+         "b": [
+          -3.1386,
+          -1.6521
+         ],
+         "arrow": true,
+         "c": "#E5484D",
+         "w": 1.1,
+         "dash": true
+        },
+        {
+         "a": [
+          0.5,
+          1.026
+         ],
+         "b": [
+          -1.5,
+          1.026
+         ],
+         "arrow": true,
+         "c": "#E5484D",
+         "w": 1.1,
+         "dash": true
+        }
+       ],
+       "box": [
+        [
+         -4.2,
+         -2.732
+        ],
+        [
+         1.7,
+         1.866
+        ]
+       ],
+       "aspect": 1.2831386877188404,
+       "pad": 1.1,
+       "nl": 0.9
+      }
+     },
+     "notes": "Reverse the order as well as the bearings."
+    }
+   ],
+   "activity": {
+    "title": "Doing and undoing journeys",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Use the diagram. What is the bearing of the leg back from B to A?",
+       "a": "210°"
+      },
+      {
+       "q": "Use the diagram. What is the bearing of the leg back from C to B?",
+       "a": "270°"
+      },
+      {
+       "q": "Use the diagram. How far is the journey back from C to A, through B?",
+       "a": "7 units"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "A journey is 6 units on 330°. What is the bearing of the journey back?",
+       "a": "150°"
+      },
+      {
+       "q": "A journey goes 2 units on 150°, then 5 units on 270°. Describe the first leg of the journey back.",
+       "a": "5 units on 090°"
+      },
+      {
+       "q": "A journey goes 3 units on 210°, then 1 unit on 090°. Describe the second leg of the journey back.",
+       "a": "3 units on 030°"
+      }
+     ],
+     "red": [
+      {
+       "q": "A journey goes 4 units on 090°, then 4 units on 210°. Describe the leg that takes it straight back to the start.",
+       "a": "4 units on 330°"
+      },
+      {
+       "q": "A journey goes 2 units on 030°, then 2 units on 150°, then 2 units on 270°. How far does it end from the start?",
+       "a": "0 units: it ends at the start"
+      },
+      {
+       "q": "Undo the journey 1 unit on 150°, then 2 units on 030°, then 3 units on 270°. What is the bearing of the last leg of the journey back?",
+       "a": "330°"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "bear": {
+      "grid": {
+       "kind": "iso",
+       "n": 6
+      },
+      "pts": [
+       {
+        "n": "A",
+        "at": [
+         -2.5,
+         -2.5981
+        ],
+        "lp": 210
+       },
+       {
+        "n": "B",
+        "at": [
+         -0.5,
+         0.866
+        ],
+        "lp": 330
+       },
+       {
+        "n": "C",
+        "at": [
+         2.5,
+         0.866
+        ],
+        "lp": 90
+       },
+       {
+        "n": "north",
+        "at": [
+         -3.4,
+         0.616
+        ],
+        "north": true,
+        "dot": false,
+        "lab": ""
+       }
+      ],
+      "lines": [
+       {
+        "a": "A",
+        "b": "B",
+        "arrow": true,
+        "c": "#3E7BFA",
+        "w": 1.5
+       },
+       {
+        "a": "B",
+        "b": "C",
+        "arrow": true,
+        "c": "#3E7BFA",
+        "w": 1.5
+       },
+       {
+        "a": [
+         -0.6386,
+         0.946
+        ],
+        "b": [
+         -2.6386,
+         -2.5181
+        ],
+        "arrow": true,
+        "c": "#E5484D",
+        "w": 1.1,
+        "dash": true
+       },
+       {
+        "a": [
+         2.5,
+         1.026
+        ],
+        "b": [
+         -0.5,
+         1.026
+        ],
+        "arrow": true,
+        "c": "#E5484D",
+        "w": 1.1,
+        "dash": true
+       }
+      ],
+      "box": [
+       [
+        -3.7,
+        -3.598
+       ],
+       [
+        3.7,
+        1.866
+       ]
+      ],
+      "aspect": 1.354294394319284,
+      "pad": 1.1,
+      "nl": 0.9
+     }
+    }
+   },
+   "problem": {
+    "title": "The treasure hunt",
+    "context": "Nia hides some treasure. From the tree she walks 3 units on 090°, then 2 units on 030°, then 2 units on 330°.",
+    "question": "(a) How far did Nia walk? (b) Describe the first leg of her journey back to the tree. (c) What is the bearing of the last leg of her journey back?",
+    "think": [
+     "Add the distances.",
+     "On the way back you meet her last leg first.",
+     "Her first leg was on 090°."
+    ],
+    "graph": {
+     "bear": {
+      "grid": {
+       "kind": "iso",
+       "n": 6
+      },
+      "pts": [
+       {
+        "n": "T",
+        "at": [
+         -3,
+         -1.7321
+        ],
+        "lp": 270
+       },
+       {
+        "n": "B",
+        "at": [
+         0.0,
+         -1.7321
+        ],
+        "lp": 150
+       },
+       {
+        "n": "C",
+        "at": [
+         1.0,
+         -0.0
+        ],
+        "lp": 90
+       },
+       {
+        "n": "X",
+        "at": [
+         -0.0,
+         1.7321
+        ],
+        "lp": 330
+       },
+       {
+        "n": "north",
+        "at": [
+         -3.9,
+         1.482
+        ],
+        "north": true,
+        "dot": false,
+        "lab": ""
+       }
+      ],
+      "lines": [
+       {
+        "a": "T",
+        "b": "B",
+        "arrow": true,
+        "c": "#3E7BFA",
+        "w": 1.5
+       },
+       {
+        "a": "B",
+        "b": "C",
+        "arrow": true,
+        "c": "#3E7BFA",
+        "w": 1.5
+       },
+       {
+        "a": "C",
+        "b": "X",
+        "arrow": true,
+        "c": "#3E7BFA",
+        "w": 1.5
+       }
+      ],
+      "box": [
+       [
+        -4.2,
+        -2.732
+       ],
+       [
+        2.2,
+        2.732
+       ]
+      ],
+      "aspect": 1.1712602027744228,
+      "pad": 1.1,
+      "nl": 0.9
+     }
+    },
+    "answer": [
+     "(a) 3 + 2 + 2 = 7 units.",
+     "(b) Undo the last leg: 2 units on 150°.",
+     "(c) Undo the first leg: 090 + 180 = 270°."
+    ],
+    "notes": "Her journey back: 2 units on 150°, then 2 units on 210°, then 3 units on 270°."
+   },
+   "hinge": {
+    "q": "A journey goes 3 units on 150°, then 2 units on 090°. What is the journey back to the start?",
+    "opts": [
+     "2 units on 270°, then 3 units on 330°",
+     "3 units on 330°, then 2 units on 270°",
+     "2 units on 090°, then 3 units on 150°",
+     "2 units on 270°, then 3 units on 150°"
+    ],
+    "ans": "A",
+    "fs": "22",
+    "why": [
+     "✓ Reverse order, back bearings",
+     "Back bearings, but the order isn't reversed",
+     "Reversed the order but kept the bearings",
+     "Only one back bearing"
+    ],
+    "notes": ""
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO1",
+    "Describe the journey from A to B to C.",
+    "2 units on 090°, then 3 units on 030°",
+    {
+     "ms": [
+      "First leg: 2 units",
+      "First leg on 090°",
+      "Second leg: 3 units on 030°",
+      "Legs written in order, A to B first"
+     ],
+     "twin": {
+      "q": "Describe the journey from A to B to C.",
+      "a": "3 units on 330°, then 2 units on 090°",
+      "ms": [
+       "First leg: 3 units",
+       "First leg on 330°",
+       "Second leg: 2 units on 090°",
+       "Legs written in order, A to B first"
+      ],
+      "graph": {
+       "bear": {
+        "grid": {
+         "kind": "iso",
+         "n": 6
+        },
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           -0.5,
+           -2.5981
+          ],
+          "lp": 150
+         },
+         {
+          "n": "B",
+          "at": [
+           -2.0,
+           -0.0
+          ],
+          "lp": 300
+         },
+         {
+          "n": "C",
+          "at": [
+           0.0,
+           0.0
+          ],
+          "lp": 90
+         },
+         {
+          "n": "north",
+          "at": [
+           -3.0,
+           -0.25
+          ],
+          "north": true,
+          "dot": false,
+          "lab": ""
+         }
+        ],
+        "lines": [
+         {
+          "a": "A",
+          "b": "B",
+          "arrow": true,
+          "c": "#3E7BFA",
+          "w": 1.5
+         },
+         {
+          "a": "B",
+          "b": "C",
+          "arrow": true,
+          "c": "#3E7BFA",
+          "w": 1.5
+         }
+        ],
+        "box": [
+         [
+          -3.3,
+          -3.598
+         ],
+         [
+          1.3,
+          1.0
+         ]
+        ],
+        "aspect": 1.000413214153672,
+        "pad": 1.1,
+        "nl": 0.9
+       }
+      }
+     },
+     "graph": {
+      "bear": {
+       "grid": {
+        "kind": "iso",
+        "n": 6
+       },
+       "pts": [
+        {
+         "n": "A",
+         "at": [
+          -2.5,
+          -2.5981
+         ],
+         "lp": 270
+        },
+        {
+         "n": "B",
+         "at": [
+          -0.5,
+          -2.5981
+         ],
+         "lp": 150
+        },
+        {
+         "n": "C",
+         "at": [
+          1.0,
+          -0.0
+         ],
+         "lp": 30
+        },
+        {
+         "n": "north",
+         "at": [
+          -3.4,
+          -0.25
+         ],
+         "north": true,
+         "dot": false,
+         "lab": ""
+        }
+       ],
+       "lines": [
+        {
+         "a": "A",
+         "b": "B",
+         "arrow": true,
+         "c": "#3E7BFA",
+         "w": 1.5
+        },
+        {
+         "a": "B",
+         "b": "C",
+         "arrow": true,
+         "c": "#3E7BFA",
+         "w": 1.5
+        }
+       ],
+       "box": [
+        [
+         -3.7,
+         -3.598
+        ],
+        [
+         2.2,
+         1.0
+        ]
+       ],
+       "aspect": 1.2831386877188404,
+       "pad": 1.1,
+       "nl": 0.9
+      }
+     }
+    }
+   ],
+   [
+    "LO1",
+    "A journey goes 4 units on 150°, then 2 units on 090°, then 3 units on 030°. How far is it altogether?",
+    "9 units",
+    {
+     "ms": [
+      "Lists the distances: 4, 2 and 3",
+      "Adds them: 4 + 2 + 3",
+      "9 units"
+     ],
+     "twin": {
+      "q": "A journey goes 5 units on 270°, then 1 unit on 330°, then 2 units on 030°. How far is it altogether?",
+      "a": "8 units",
+      "ms": [
+       "Lists the distances: 5, 1 and 2",
+       "Adds them: 5 + 1 + 2",
+       "8 units"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A journey is 3 units on 090°. Describe the journey back to the start.",
+    "3 units on 270°",
+    {
+     "ms": [
+      "Back bearing: 090 + 180",
+      "= 270°",
+      "Same distance: 3 units"
+     ],
+     "twin": {
+      "q": "A journey is 5 units on 030°. Describe the journey back to the start.",
+      "a": "5 units on 210°",
+      "ms": [
+       "Back bearing: 030 + 180",
+       "= 210°",
+       "Same distance: 5 units"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A journey is 2 units on 330°. Describe the journey back to the start.",
+    "2 units on 150°",
+    {
+     "ms": [
+      "Back bearing: 330 − 180 (it's more than 180°)",
+      "= 150°",
+      "Same distance: 2 units"
+     ],
+     "twin": {
+      "q": "A journey is 4 units on 210°. Describe the journey back to the start.",
+      "a": "4 units on 030°",
+      "ms": [
+       "Back bearing: 210 − 180 (it's more than 180°)",
+       "= 030°",
+       "Same distance: 4 units"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Start at A. Go 2 units on 030°, then 2 units on 090°. Which point do you end at?",
+    "D",
+    {
+     "ms": [
+      "2 units on 030° from A (2 dots up and to the right)",
+      "then 2 units on 090° (2 dots to the right)",
+      "Ends at D"
+     ],
+     "twin": {
+      "q": "Start at A. Go 3 units on 330°, then 1 unit on 270°. Which point do you end at?",
+      "a": "C",
+      "ms": [
+       "3 units on 330° from A (3 dots up and to the left)",
+       "then 1 unit on 270° (1 dot to the left)",
+       "Ends at C"
+      ],
+      "graph": {
+       "bear": {
+        "grid": {
+         "kind": "iso",
+         "n": 6
+        },
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           1.5,
+           -0.866
+          ],
+          "lp": 225
+         },
+         {
+          "n": "E",
+          "at": [
+           -1.5,
+           2.5981
+          ],
+          "lp": 45
+         },
+         {
+          "n": "C",
+          "at": [
+           -1.0,
+           1.7321
+          ],
+          "lp": 45
+         },
+         {
+          "n": "D",
+          "at": [
+           1,
+           1.7321
+          ],
+          "lp": 45
+         },
+         {
+          "n": "B",
+          "at": [
+           -3,
+           0.0
+          ],
+          "lp": 45
+         },
+         {
+          "n": "north",
+          "at": [
+           -3.9,
+           2.348
+          ],
+          "north": true,
+          "dot": false,
+          "lab": ""
+         }
+        ],
+        "box": [
+         [
+          -4.2,
+          -1.866
+         ],
+         [
+          2.7,
+          3.598
+         ]
+        ],
+        "aspect": 1.2627880163247378,
+        "pad": 1.1,
+        "nl": 0.9
+       }
+      }
+     },
+     "graph": {
+      "bear": {
+       "grid": {
+        "kind": "iso",
+        "n": 5
+       },
+       "pts": [
+        {
+         "n": "A",
+         "at": [
+          -1.5,
+          -0.866
+         ],
+         "lp": 225
+        },
+        {
+         "n": "B",
+         "at": [
+          -1,
+          1.7321
+         ],
+         "lp": 45
+        },
+        {
+         "n": "C",
+         "at": [
+          -2.5,
+          0.866
+         ],
+         "lp": 45
+        },
+        {
+         "n": "D",
+         "at": [
+          1.5,
+          0.8661
+         ],
+         "lp": 45
+        },
+        {
+         "n": "E",
+         "at": [
+          2.5,
+          -0.866
+         ],
+         "lp": 45
+        },
+        {
+         "n": "north",
+         "at": [
+          -3.4,
+          1.482
+         ],
+         "north": true,
+         "dot": false,
+         "lab": ""
+        }
+       ],
+       "box": [
+        [
+         -3.7,
+         -1.866
+        ],
+        [
+         3.7,
+         2.732
+        ]
+       ],
+       "aspect": 1.6,
+       "pad": 1.1,
+       "nl": 0.9
+      }
+     }
+    }
+   ]
+  ],
+  "silver": [
+   [
+    "LO2",
+    "A journey goes 3 units on 090°, then 2 units on 150°. Describe the journey back to the start.",
+    "2 units on 330°, then 3 units on 270°",
+    {
+     "ms": [
+      "Legs in reverse order: the 2-unit leg first",
+      "150° becomes 330°",
+      "090° becomes 270°",
+      "2 units on 330°, then 3 units on 270°"
+     ],
+     "twin": {
+      "q": "A journey goes 4 units on 030°, then 1 unit on 270°. Describe the journey back to the start.",
+      "a": "1 unit on 090°, then 4 units on 210°",
+      "ms": [
+       "Legs in reverse order: the 1-unit leg first",
+       "270° becomes 090°",
+       "030° becomes 210°",
+       "1 unit on 090°, then 4 units on 210°"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Describe the journey from A to D.",
+    "2 units on 030°, then 3 units on 090°, then 2 units on 150°",
+    {
+     "ms": [
+      "A to B: 2 units on 030°",
+      "B to C: 3 units on 090°",
+      "C to D: 2 units on 150°",
+      "All three legs, in order"
+     ],
+     "twin": {
+      "q": "Describe the journey from A to D.",
+      "a": "1 unit on 330°, then 4 units on 090°, then 3 units on 210°",
+      "ms": [
+       "A to B: 1 unit on 330°",
+       "B to C: 4 units on 090°",
+       "C to D: 3 units on 210°",
+       "All three legs, in order"
+      ],
+      "graph": {
+       "bear": {
+        "grid": {
+         "kind": "iso",
+         "n": 6
+        },
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           -3,
+           0.0
+          ],
+          "lp": 150
+         },
+         {
+          "n": "B",
+          "at": [
+           -3.5,
+           0.866
+          ],
+          "lp": 300
+         },
+         {
+          "n": "C",
+          "at": [
+           0.5,
+           0.866
+          ],
+          "lp": 60
+         },
+         {
+          "n": "D",
+          "at": [
+           -1.0,
+           -1.7321
+          ],
+          "lp": 210
+         },
+         {
+          "n": "north",
+          "at": [
+           -4.4,
+           0.616
+          ],
+          "north": true,
+          "dot": false,
+          "lab": ""
+         }
+        ],
+        "lines": [
+         {
+          "a": "A",
+          "b": "B",
+          "arrow": true,
+          "c": "#3E7BFA",
+          "w": 1.5
+         },
+         {
+          "a": "B",
+          "b": "C",
+          "arrow": true,
+          "c": "#3E7BFA",
+          "w": 1.5
+         },
+         {
+          "a": "C",
+          "b": "D",
+          "arrow": true,
+          "c": "#3E7BFA",
+          "w": 1.5
+         }
+        ],
+        "box": [
+         [
+          -4.7,
+          -2.732
+         ],
+         [
+          1.7,
+          1.866
+         ]
+        ],
+        "aspect": 1.3918792544746743,
+        "pad": 1.1,
+        "nl": 0.9
+       }
+      }
+     },
+     "graph": {
+      "bear": {
+       "grid": {
+        "kind": "iso",
+        "n": 7
+       },
+       "pts": [
+        {
+         "n": "A",
+         "at": [
+          -4,
+          -1.7321
+         ],
+         "lp": 210
+        },
+        {
+         "n": "B",
+         "at": [
+          -3.0,
+          -0.0
+         ],
+         "lp": 330
+        },
+        {
+         "n": "C",
+         "at": [
+          0.0,
+          0.0
+         ],
+         "lp": 30
+        },
+        {
+         "n": "D",
+         "at": [
+          1.0,
+          -1.7321
+         ],
+         "lp": 150
+        },
+        {
+         "n": "north",
+         "at": [
+          -4.9,
+          -0.25
+         ],
+         "north": true,
+         "dot": false,
+         "lab": ""
+        }
+       ],
+       "lines": [
+        {
+         "a": "A",
+         "b": "B",
+         "arrow": true,
+         "c": "#3E7BFA",
+         "w": 1.5
+        },
+        {
+         "a": "B",
+         "b": "C",
+         "arrow": true,
+         "c": "#3E7BFA",
+         "w": 1.5
+        },
+        {
+         "a": "C",
+         "b": "D",
+         "arrow": true,
+         "c": "#3E7BFA",
+         "w": 1.5
+        }
+       ],
+       "box": [
+        [
+         -5.2,
+         -2.732
+        ],
+        [
+         2.2,
+         1.0
+        ]
+       ],
+       "aspect": 1.6,
+       "pad": 1.1,
+       "nl": 0.9
+      }
+     }
+    }
+   ],
+   [
+    "LO1",
+    "A journey goes 2 units on 030°, then 2 units on 150°. What single leg goes straight from the start to the end?",
+    "2 units on 090°",
+    {
+     "ms": [
+      "Sketches both legs",
+      "Sees an equilateral triangle (every angle 60°)",
+      "The straight leg is 2 units",
+      "on 090°"
+     ],
+     "twin": {
+      "q": "A journey goes 3 units on 330°, then 3 units on 210°. What single leg goes straight from the start to the end?",
+      "a": "3 units on 270°",
+      "ms": [
+       "Sketches both legs",
+       "Sees an equilateral triangle (every angle 60°)",
+       "The straight leg is 3 units",
+       "on 270°"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A journey goes 4 units on 270°, then 4 units on 030°. One more leg takes it back to the start. Describe that leg.",
+    "4 units on 150°",
+    {
+     "ms": [
+      "Sketches the two legs",
+      "Sees an equilateral triangle",
+      "The last leg is 4 units",
+      "on 150°"
+     ],
+     "twin": {
+      "q": "A journey goes 2 units on 090°, then 2 units on 330°. One more leg takes it back to the start. Describe that leg.",
+      "a": "2 units on 210°",
+      "ms": [
+       "Sketches the two legs",
+       "Sees an equilateral triangle",
+       "The last leg is 2 units",
+       "on 210°"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Ella says the journey back from \"3 units on 030°, then 2 units on 090°\" is \"3 units on 210°, then 2 units on 270°\". Is Ella right? Justify.",
+    "No. The legs must be done in reverse order: 2 units on 270°, then 3 units on 210°.",
+    {
+     "ms": [
+      "Says no",
+      "The legs must be done in reverse order",
+      "2 units on 270° first",
+      "then 3 units on 210°"
+     ],
+     "twin": {
+      "q": "Kai says the journey back from \"4 units on 150°, then 1 unit on 270°\" is \"1 unit on 090°, then 4 units on 150°\". Is Kai right? Justify.",
+      "a": "No. The back bearing of 150° is 330°: 1 unit on 090°, then 4 units on 330°.",
+      "ms": [
+       "Says no",
+       "Every bearing changes to its back bearing",
+       "The back bearing of 150° is 330°",
+       "1 unit on 090°, then 4 units on 330°"
+      ]
+     }
+    }
+   ]
+  ],
+  "gold": [
+   [
+    "LO1",
+    "Bo walks 4 units on 090°, then 4 units on 330°. How far is she from her start, and on what bearing?",
+    "4 units on 030°",
+    {
+     "ms": [
+      "Sketches the journey",
+      "An equilateral triangle: all sides 4 units",
+      "4 units from the start",
+      "on 030°"
+     ],
+     "twin": {
+      "q": "Cal walks 3 units on 270°, then 3 units on 150°. How far is he from his start, and on what bearing?",
+      "a": "3 units on 210°",
+      "ms": [
+       "Sketches the journey",
+       "An equilateral triangle: all sides 3 units",
+       "3 units from the start",
+       "on 210°"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Undo the journey 1 unit on 150°, then 2 units on 030°, then 3 units on 270°.",
+    "3 units on 090°, then 2 units on 210°, then 1 unit on 330°",
+    {
+     "ms": [
+      "Legs in reverse order: 3, then 2, then 1",
+      "270° becomes 090°",
+      "030° becomes 210°",
+      "150° becomes 330°"
+     ],
+     "twin": {
+      "q": "Undo the journey 2 units on 330°, then 1 unit on 090°, then 2 units on 210°.",
+      "a": "2 units on 030°, then 1 unit on 270°, then 2 units on 150°",
+      "ms": [
+       "Legs in reverse order: 2, then 1, then 2",
+       "210° becomes 030°",
+       "090° becomes 270°",
+       "330° becomes 150°"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A journey goes 2 units on 030°, then 2 units on 150°, then 2 units on 270°. Where does it finish? Explain.",
+    "Back at the start: the three legs make an equilateral triangle.",
+    {
+     "ms": [
+      "Sketches the three legs",
+      "Each leg turns through 120°, making an equilateral triangle",
+      "It finishes back at the start"
+     ],
+     "twin": {
+      "q": "A journey goes 3 units on 090°, then 3 units on 210°, then 3 units on 330°. Where does it finish? Explain.",
+      "a": "Back at the start: the three legs make an equilateral triangle.",
+      "ms": [
+       "Sketches the three legs",
+       "Each leg turns through 120°, making an equilateral triangle",
+       "It finishes back at the start"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Plan a journey with three legs, along the lines of an isometric grid, that ends 2 units on 090° from its start. Give its legs.",
+    "For example: 1 unit on 030°, then 2 units on 090°, then 1 unit on 210°",
+    {
+     "ms": [
+      "Three legs, each a distance and a bearing",
+      "Every bearing is along a grid line (030°, 090°, 150°, …)",
+      "Checked by drawing: the end is 2 units on 090° from the start"
+     ],
+     "twin": {
+      "q": "Plan a journey with three legs, along the lines of an isometric grid, that ends 3 units on 270° from its start. Give its legs.",
+      "a": "For example: 1 unit on 330°, then 3 units on 270°, then 1 unit on 150°",
+      "ms": [
+       "Three legs, each a distance and a bearing",
+       "Every bearing is along a grid line (030°, 090°, 150°, …)",
+       "Checked by drawing: the end is 3 units on 270° from the start"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A journey and the journey back are 14 units long altogether. The journey has two legs. The first leg is 3 units. How long is the second leg?",
+    "4 units",
+    {
+     "ms": [
+      "The journey back is as long as the journey",
+      "The journey is 14 ÷ 2 = 7 units",
+      "Second leg: 7 − 3 = 4 units"
+     ],
+     "twin": {
+      "q": "A journey and the journey back are 20 units long altogether. The journey has two legs. The first leg is 7 units. How long is the second leg?",
+      "a": "3 units",
+      "ms": [
+       "The journey back is as long as the journey",
+       "The journey is 20 ÷ 2 = 10 units",
+       "Second leg: 10 − 7 = 3 units"
+      ]
+     }
+    }
+   ]
+  ]
+ },
+ "exitWritten": true,
+ "exitA": [
+  {
+   "q": "Describe the journey from A to B to C.",
+   "a": "3 units on 030°, then 2 units on 090°",
+   "graph": {
+    "bear": {
+     "grid": {
+      "kind": "iso",
+      "n": 6
+     },
+     "pts": [
+      {
+       "n": "A",
+       "at": [
+        -3,
+        -1.7321
+       ],
+       "lp": 210
+      },
+      {
+       "n": "B",
+       "at": [
+        -1.5,
+        0.866
+       ],
+       "lp": 330
+      },
+      {
+       "n": "C",
+       "at": [
+        0.5,
+        0.866
+       ],
+       "lp": 90
+      },
+      {
+       "n": "north",
+       "at": [
+        -3.9,
+        0.616
+       ],
+       "north": true,
+       "dot": false,
+       "lab": ""
+      }
+     ],
+     "lines": [
+      {
+       "a": "A",
+       "b": "B",
+       "arrow": true,
+       "c": "#3E7BFA",
+       "w": 1.5
+      },
+      {
+       "a": "B",
+       "b": "C",
+       "arrow": true,
+       "c": "#3E7BFA",
+       "w": 1.5
+      }
+     ],
+     "box": [
+      [
+       -4.2,
+       -2.732
+      ],
+      [
+       1.7,
+       1.866
+      ]
+     ],
+     "aspect": 1.2831386877188404,
+     "pad": 1.1,
+     "nl": 0.9
+    }
+   }
+  },
+  {
+   "q": "A journey goes 4 units on 090°, then 2 units on 150°. Describe the journey back to the start.",
+   "a": "2 units on 330°, then 4 units on 270°"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "Describe the journey from A to B to C.",
+   "a": "2 units on 150°, then 3 units on 090°",
+   "graph": {
+    "bear": {
+     "grid": {
+      "kind": "iso",
+      "n": 6
+     },
+     "pts": [
+      {
+       "n": "A",
+       "at": [
+        -3,
+        1.7321
+       ],
+       "lp": 330
+      },
+      {
+       "n": "B",
+       "at": [
+        -2.0,
+        0.0
+       ],
+       "lp": 210
+      },
+      {
+       "n": "C",
+       "at": [
+        1.0,
+        0.0
+       ],
+       "lp": 90
+      },
+      {
+       "n": "north",
+       "at": [
+        -3.9,
+        1.482
+       ],
+       "north": true,
+       "dot": false,
+       "lab": ""
+      }
+     ],
+     "lines": [
+      {
+       "a": "A",
+       "b": "B",
+       "arrow": true,
+       "c": "#3E7BFA",
+       "w": 1.5
+      },
+      {
+       "a": "B",
+       "b": "C",
+       "arrow": true,
+       "c": "#3E7BFA",
+       "w": 1.5
+      }
+     ],
+     "box": [
+      [
+       -4.2,
+       -1.0
+      ],
+      [
+       2.2,
+       2.732
+      ]
+     ],
+     "aspect": 1.6,
+     "pad": 1.1,
+     "nl": 0.9
+    }
+   }
+  },
+  {
+   "q": "A journey goes 3 units on 210°, then 1 unit on 090°. Describe the journey back to the start.",
+   "a": "1 unit on 270°, then 3 units on 030°"
+  }
+ ],
+ "plenary": {
+  "q": "To undo a journey, why isn't it enough to change every bearing to its back bearing?",
+  "follow": "Next lesson: finding missing angles with bearings.",
+  "graph": {
+   "bear": {
+    "grid": {
+     "kind": "iso",
+     "n": 6
+    },
+    "pts": [
+     {
+      "n": "A",
+      "at": [
+       -3,
+       -1.7321
+      ],
+      "lp": 270
+     },
+     {
+      "n": "B",
+      "at": [
+       0.0,
+       -1.7321
+      ],
+      "lp": 150
+     },
+     {
+      "n": "C",
+      "at": [
+       1.0,
+       -0.0
+      ],
+      "lp": 30
+     },
+     {
+      "n": "north",
+      "at": [
+       -3.9,
+       -0.25
+      ],
+      "north": true,
+      "dot": false,
+      "lab": ""
+     }
+    ],
+    "lines": [
+     {
+      "a": "A",
+      "b": "B",
+      "arrow": true,
+      "c": "#3E7BFA",
+      "w": 1.5
+     },
+     {
+      "a": "B",
+      "b": "C",
+      "arrow": true,
+      "c": "#3E7BFA",
+      "w": 1.5
+     },
+     {
+      "a": [
+       0.0,
+       -1.5721
+      ],
+      "b": [
+       -3.0,
+       -1.5721
+      ],
+      "arrow": true,
+      "c": "#E5484D",
+      "w": 1.1,
+      "dash": true
+     },
+     {
+      "a": [
+       0.8614,
+       0.08
+      ],
+      "b": [
+       -0.1386,
+       -1.6521
+      ],
+      "arrow": true,
+      "c": "#E5484D",
+      "w": 1.1,
+      "dash": true
+     }
+    ],
+    "box": [
+     [
+      -4.2,
+      -2.732
+     ],
+     [
+      2.2,
+      1.0
+     ]
+    ],
+    "aspect": 1.6,
+    "pad": 1.1,
+    "nl": 0.9
+   }
+  },
+  "notes": "On the way back you meet the last leg first, so the order of the legs reverses too."
+ }
+}

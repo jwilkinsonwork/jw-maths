@@ -632,6 +632,14 @@ o("U12-L3", "m", "0-yellow-0", "drop", why="the same skill as 0-yellow-2"); o("U
 o("U12-L3", "m", "1-yellow-0", "one", 1); o("U12-L3", "m", "1-yellow-1", "drop", why="the same skill as the stepped rectangle question"); o("U12-L3", "m", "1-yellow-2", "drop", why=CHO)
 o("U12-L3", "h", "0-red-0", "drop", why="the same skill as the stepped kite question"); o("U12-L3", "h", "0-red-1", "one", 2, why="see A, O and B are on one line, then add"); o("U12-L3", "h", "0-red-2", "drop", why="the same skill as 0-yellow-2")
 o("U12-L3", "h", "1-red-0", "drop", why="the same skill as the stepped kite question"); o("U12-L3", "h", "1-red-1", "drop", why="the same skill as the stepped kite question"); o("U12-L3", "h", "1-red-2", "drop", why=CHO)
+# U12-L4 Finding your bearings (journeys on an isometric grid)
+o("U12-L4", "*", "x-", "drop", why=DUP)
+o("U12-L4", "e", "0-green-0", "all", 1, why="distance and bearing of one leg"); o("U12-L4", "e", "0-green-1", "drop", why="the same skill as 0-green-0"); o("U12-L4", "e", "0-green-2", "drop", why="the same skill as 0-yellow-2")
+o("U12-L4", "e", "1-green-0", "one", 1); o("U12-L4", "e", "1-green-1", "drop", why="the same skill as 1-green-0"); o("U12-L4", "e", "1-green-2", "drop", why="the same skill as 0-yellow-2")
+o("U12-L4", "m", "0-yellow-0", "drop", why="the same skill as 0-yellow-2"); o("U12-L4", "m", "0-yellow-1", "one", 1); o("U12-L4", "m", "0-yellow-2", "one", 1)
+o("U12-L4", "m", "1-yellow-0", "drop", why="the same skill as 1-green-0"); o("U12-L4", "m", "1-yellow-1", "drop", why="the same skill as the order judgement"); o("U12-L4", "m", "1-yellow-2", "drop", why="the same skill as the order judgement")
+o("U12-L4", "h", "0-red-0", "drop", why="the same skill as the stepped closed journey"); o("U12-L4", "h", "0-red-1", "drop", why="a step of the stepped closed journey"); o("U12-L4", "h", "0-red-2", "one", 2, why="an equilateral triangle, then the bearing of the end")
+o("U12-L4", "h", "1-red-0", "drop", why="the same skill as the stepped closed journey"); o("U12-L4", "h", "1-red-1", "drop", why="the same skill as the stepped closed journey"); o("U12-L4", "h", "1-red-2", "drop", why="the same skill as the order judgement")
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -2539,6 +2547,31 @@ def j_U12L3_shape():
     return J("j-U12L3-shape", 2, q, right, "Angle (°)", g, f"The angle is {g}°. Equal distances make the diagonals equal; they cross at right angles only if the angle is 90°, so {who} is {'right' if right else 'wrong'}{'' if right else ': it is a rectangle'}.", "Equal distances from O: a rectangle. Diagonals at 90° as well: a square.")
 STEPS2.update({"U12-L3": [(s_U12L3_rect, "medium"), (s_U12L3_kite, "hard")]})
 GENS2.update({"U12-L3": [(j_U12L3_shape, "medium")]})
+def s_U12L4_back():
+    while True:
+        b1, b2 = rng.sample(range(0, 360, 30), 2); a, c = rng.randint(2, 6), rng.randint(2, 6)
+        if abs(b1 - b2) != 180: break
+    q = f"A journey goes {a} units on a bearing of {_B3(b1)}, then {c} units on {_B3(b2)}. Describe the second leg of the journey back to the start."
+    return STP("st-U12L4-back", 2, q, [("Bearing of the first leg back (°)", (b2 + 180) % 360, "undo the last leg first")], ("Bearing of the second leg back (°)", (b1 + 180) % 360), "{}".format((b1 + 180) % 360),
+        "Undo the legs in reverse order. Keep each distance and turn each bearing round by 180°.", f"First leg back: {c} units on {_B3((b2 + 180) % 360)}. Second leg back: {a} units on {_B3((b1 + 180) % 360)}.")
+def s_U12L4_closed():
+    b = rng.choice(range(30, 360, 60)); d = rng.randint(2, 7); v = (b + 240) % 360
+    q = f"A journey on an isometric grid goes {d} units on a bearing of {_B3(b)}, then {d} units on {_B3(b + 120)}. One more leg takes it straight back to the start. On what bearing is that leg?"
+    if v in nums_in(q) or 120 in nums_in(q): return None
+    return STP("st-U12L4-closed", 2, q, [("Angle the journey turns at each corner (°)", 120, "equal legs on an isometric grid make an equilateral triangle")], ("Bearing of the last leg (°)", v), "({}+s[0])%360".format((b + 120) % 360),
+        "The bearings go up by 120° at the first corner, so the journey is an equilateral triangle: it turns another 120° at the second corner.", f"{_B3((b + 120) % 360)} + 120° = {_B3(v)}.")
+def j_U12L4_order():
+    who = rng.choice(NAMES)
+    while True:
+        b1, b2 = rng.sample(range(30, 360, 60), 2); a, c = rng.sample(range(2, 7), 2)
+        if abs(b1 - b2) != 180: break
+    right = rng.random() < 0.5; r1, r2 = (b1 + 180) % 360, (b2 + 180) % 360
+    plan = f"{c} units on {_B3(r2)}, then {a} units on {_B3(r1)}" if right else f"{a} units on {_B3(r1)}, then {c} units on {_B3(r2)}"
+    q = f"A journey goes {a} units on a bearing of {_B3(b1)}, then {c} units on {_B3(b2)}. {who} says the journey back is {plan}. Is {who} right? What is the total distance of the journey back?"
+    if a + c in nums_in(q): return None
+    return J("j-U12L4-order", 2, q, right, "Total distance (units)", a + c, f"The journey back is {a + c} units. The legs are undone in reverse order, so the first leg back is {c} units on {_B3(r2)}: {who} is {'right' if right else 'wrong'}{'' if right else ', the legs are in the wrong order'}.", "Undo the last leg first: same distances, bearings turned round by 180°.")
+STEPS2.update({"U12-L4": [(s_U12L4_closed, "hard")]})
+GENS2.update({"U12-L4": [(j_U12L4_order, "medium")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():

@@ -342,7 +342,7 @@ button.primary { background: var(--ink); color: #fff; border-color: var(--ink); 
 .conf button { font: 600 15px var(--body); padding: 6px 12px; }
 .conf button b { display: inline-block; width: 22px; height: 22px; line-height: 22px; border-radius: 50%; background: var(--ink); color: #fff; text-align: center; margin-right: 4px; }
 .conf button.on { background: var(--hl, #FFE66D); }
-.conf-need { color: #D33A44; font-size: 14px; } .conf.set .conf-need { display: none; }
+.conf-need { color: #D33A44; font-size: 14px; } .conf.set .conf-need { display: none; } .once-done .conf-need { display: none; }
 .conf-slide { font-size: 19px; color: var(--ink2); margin: -6px 0 10px; } .conf-slide b { color: var(--margin, #E8505B); }
 .pr-wrap { position: fixed; inset: 0; z-index: 6000; background: #E9E6DC; display: flex; flex-direction: column; }
 .pr-bar { display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: var(--ink); color: #fff; }
@@ -1692,7 +1692,7 @@ function buildSlides() {
     slide("tier", t, head("tier", t) + `<ol class="fit practice-list">${T[k].map(([lo, q, a]) => `<li><span class="chip lo-chip" style="background:${c}">${String(lo).replace(/^LO\s*(\d+)$/i, "L.O.$1")}</span> ${tex(q)}<span class="a rv" style="display:block;color:var(--teal);font-weight:800">${tex(a)}</span></li>`).join("")}</ol>`);
   });
   slide("ext", `Extension: ${EXT.title}`, head("ext", `Extension: ${EXT.title}`) + `<div class="sbody" style="display:block;overflow:auto"><div data-ext></div></div>`);
-  const exitHTML = (items, gspec, title, sub) => head("exit", title, sub ? null : 4) + `${sub ? `<div class="small" style="color:var(--coral);margin:-8px 0 8px"><i>${sub}</i></div>` : ""}<div class="conf-slide">After each answer, write how sure you are: <b>1</b> guessing · <b>2</b> fairly sure · <b>3</b> certain</div><div class="sbody"><ol class="col mid fit" style="margin:0;padding-left:28px">${items.map((it, i) => `<li style="margin-bottom:12px"><b style="color:var(--blue)">${esc(L.objectives[i].short)}</b> ${tex(it.q)}<span class="a rv" style="display:block;color:var(--teal);font-weight:800">${tex(it.a)}</span></li>`).join("")}</ol>${gspec ? `<div class="svgwrap" style="width:440px;align-self:center">${graph(gspec, 440)}</div>` : ""}</div>`;
+  const exitHTML = (items, gspec, title, sub) => head("exit", title, sub ? null : 4) + `${sub ? `<div class="small" style="color:var(--coral);margin:-8px 0 8px"><i>${sub}</i></div>` : ""}<div class="conf-slide">After each answer, write how sure you are: <b>1</b> guessing · <b>2</b> fairly sure · <b>3</b> certain</div><div class="sbody"><ol class="col mid fit" style="margin:0;padding-left:28px">${items.map((it, i) => `<li style="margin-bottom:12px"><b style="color:var(--blue)">${esc(L.objectives[i].short)}</b> ${tex(it.q)}${it.graph ? `<div class="svgwrap" style="max-width:280px;margin:6px 0">${graph(it.graph, 280)}</div>` : ""}<span class="a rv" style="display:block;color:var(--teal);font-weight:800">${tex(it.a)}</span></li>`).join("")}</ol>${gspec ? `<div class="svgwrap" style="width:440px;align-self:center">${graph(gspec, 440)}</div>` : ""}</div>`;
   slide("exit", "Exit ticket A", exitHTML(L.exitA, L.exitAGraph, "Exit ticket A"));
   slide("exit", "Exit ticket B", exitHTML(L.exitB, L.exitBGraph, "Exit ticket B", "Only do the questions you got wrong on Exit ticket A."));
   slide("plen", "Plenary", head("plen", "Plenary") + `<div class="sbody"><div class="col"><div class="big" style="font-weight:800">${tex(L.plenary.q)}</div><div class="mid muted">${tex(L.plenary.follow || "")}</div></div><div class="svgwrap" style="width:400px">${graph(L.plenary.graph || {}, 400)}</div></div>`);
@@ -2241,9 +2241,9 @@ function printDoc(key) {
   });
   const T = L.tiered;
   h += `<section class="pr-part"><h2>Practice</h2><div class="pr-pairs">${PRACTICE_VIS.items.map((it) => `<div><b>${esc(it.label)}</b>${graph(it.spec, 200)}</div>`).join("")}</div>`;
-  [["bronze", "Bronze"], ["silver", "Silver"], ["gold", "Gold"]].forEach(([k, lab]) => { h += `<h3>${lab}</h3><ol class="pr-list">${T[k].map(([lo, q, a]) => `<li class="pr-q">${tex(q)}${ans(a)}${sp(16)}</li>`).join("")}</ol>`; });
+  [["bronze", "Bronze"], ["silver", "Silver"], ["gold", "Gold"]].forEach(([k, lab]) => { h += `<h3>${lab}</h3><ol class="pr-list">${T[k].map(([lo, q, a, x]) => `<li class="pr-q">${tex(q)}${x && x.graph ? `<div class="pr-graph">${graph(x.graph, 260)}</div>` : ""}${ans(a)}${sp(16)}</li>`).join("")}</ol>`; });
   h += `</section>`;
-  const ex = (items, g, title, sub) => `<section class="pr-part"><h2>${title}</h2>${sub ? `<p><i>${sub}</i></p>` : ""}${K ? "" : `<p>After each answer, circle how sure you are.</p>`}<ol class="pr-list">${items.map((it, i) => `<li class="pr-q">${tex(it.qText && !/grid|graph/i.test(it.q) ? it.qText : it.q)}${g && /grid|graph/i.test(it.q) ? `<div class="pr-graph">${graph(g, 260)}</div>` : ""}${ans(it.a)}${sp(24)}${K ? "" : conf}</li>`).join("")}</ol></section>`;
+  const ex = (items, g, title, sub) => `<section class="pr-part"><h2>${title}</h2>${sub ? `<p><i>${sub}</i></p>` : ""}${K ? "" : `<p>After each answer, circle how sure you are.</p>`}<ol class="pr-list">${items.map((it, i) => `<li class="pr-q">${tex(it.qText && !/grid|graph/i.test(it.q) ? it.qText : it.q)}${g && /grid|graph/i.test(it.q) ? `<div class="pr-graph">${graph(g, 260)}</div>` : ""}${it.graph ? `<div class="pr-graph">${graph(it.graph, 260)}</div>` : ""}${ans(it.a)}${sp(24)}${K ? "" : conf}</li>`).join("")}</ol></section>`;
   h += ex(L.exitA, L.exitAGraph, "Exit ticket A") + ex(L.exitB, L.exitBGraph, "Exit ticket B", "Only do the questions you got wrong on Exit ticket A.");
   h += `<footer class="pr-foot">${CREDIT}</footer></div>`;
   return h;
@@ -2772,12 +2772,13 @@ function checkPart(spec, val) {
 // One question card. key: storage key; parts: check specs or null for self-mark.
 // exit ticket: students must say how sure they are before they can check
 function withConfidence(card, key) {
-  const st = state[key] || (state[key] = { v: [], tries: 0 }), chk = card.querySelector("[data-check]");
+  const st = state[key] || (state[key] = { v: [], tries: 0 }), chk = card.querySelector("[data-check]") || card.querySelector("[data-hand]");
   const row = document.createElement("div"); row.className = "conf";
   row.innerHTML = `<span class="conf-h">How sure are you of this answer?</span>${[["1", "Guessing"], ["2", "Fairly sure"], ["3", "Certain"]].map(([v, t]) => `<button type="button" data-conf="${v}" aria-pressed="false"><b>${v}</b> ${t}</button>`).join("")}<span class="conf-need">Choose one before you check.</span>`;
   const paint = () => { row.querySelectorAll("[data-conf]").forEach((b) => { const on = +b.dataset.conf === st.conf; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); row.classList.toggle("set", !!st.conf); if (chk && !st.ok) chk.disabled = !st.conf; };
   row.addEventListener("click", (e) => { const b = e.target.closest("[data-conf]"); if (!b) return; st.conf = +b.dataset.conf; save(); paint(); });
   const actions = card.querySelector(".qactions"); actions.parentNode.insertBefore(row, actions); paint();
+  if (card.querySelector("[data-hand]")) row.querySelector(".conf-need").textContent = "Choose one before you hand in.";
   if (card.classList.contains("once-done")) row.querySelectorAll("button").forEach((b) => (b.disabled = true)); // an exit ticket answer that's locked in
   return card;
 }
@@ -2817,6 +2818,75 @@ function workNeeded(key) {
   for (const p of Object.keys(o)) if (p.endsWith("*") && base.startsWith(p.slice(0, -1))) return !!o[p];
   return false;
 }
+// ---------- written questions ----------
+// Practice: write the method in the notepad, then "show me the answer" locks what's written. The student marks it against the method
+// points in blue pen (corrections in blue too); anything short of full marks brings a twin question (same method, new numbers).
+// Exit tickets: written, handed in once, marked by the teacher (✓ Correct / ✗ Not yet on the student's notepad); ✗ on A opens B.
+const CORR = "#1E6FFF", VERDICT = { ok: "✓ Correct", no: "✗ Not yet" };
+function exVerdict(k) { const f = state.npFb && state.npFb[k], v = ((f && f.w) || []).filter((x) => x.k && (x.s === VERDICT.ok || x.s === VERDICT.no)).pop(); return v ? v.s === VERDICT.ok : null; }
+const WORK_LOW = 40; // less ink than this before seeing the answer: barely any working
+function wCard(key, num, numCol, item, o = {}) {
+  const st = state[key] || (state[key] = {}), ms = item.ms || [];
+  QTEXT[key] = { q: item.q, parts: null }; st.q = item.q; st.a = item.a;
+  const el = document.createElement("div"); el.className = "q wq"; el.dataset.key = key;
+  el.innerHTML = `<div class="qt"><button type="button" class="npbtn" data-np="${esc(key)}">📝 Notepad</button><span class="wk-tag">✏️ Write your method</span><span class="qn" style="background:${numCol}">${num}</span>${tex(item.q)}</div>${o.note || ""}${item.graph ? `<div class="svgwrap" style="max-width:300px">${graph(item.graph, 300)}</div>` : ""}
+    <div class="wq-go"><p class="small muted">Write your full method in the notepad. When you've finished, press the button: what you've written is locked, then you see the answer and mark your own work.</p><div class="qactions"><button class="primary" data-reveal>I've finished: show me the answer</button><span class="fb small"></span></div></div>
+    <div class="wq-after" hidden><div class="model"><b>Answer:</b> ${tex(item.a)}</div>
+      <div class="wq-ms"><b>Mark your work.</b> Look at your notepad. Does your working have each of these?${ms.map((m, i) => `<div class="wq-row" data-i="${i}"><span>${tex(m)}</span><button type="button" data-v="1">✓ Yes</button><button type="button" data-v="0">✗ No</button></div>`).join("")}</div>
+      <div class="qactions"><button type="button" class="npbtn wq-blue" data-np="${esc(key)}">🔵 Mark it in blue pen</button><button class="primary" data-done>Done marking</button><span class="fb small"></span></div></div>
+    <div class="wq-next"></div>`;
+  const go = el.querySelector(".wq-go"), after = el.querySelector(".wq-after"), next = el.querySelector(".wq-next"), f1 = go.querySelector(".fb"), f2 = after.querySelector(".fb"), rows = [...el.querySelectorAll(".wq-row")];
+  const score = () => (st.sm || []).filter((v) => v === 1).length;
+  const paint = () => {
+    go.hidden = !!st.shownAt; after.hidden = !st.shownAt;
+    rows.forEach((r, i) => r.querySelectorAll("button").forEach((b) => b.classList.toggle("sel", !!st.sm && st.sm[i] === +b.dataset.v)));
+    if (!st.markedAt) return;
+    const n = score(), all = n === ms.length;
+    f2.textContent = all ? `${n} out of ${ms.length}: everything's there. Well done.` : o.twin ? `${n} out of ${ms.length}. Look at your blue corrections, then put your hand up: your teacher will go through it with you.` : `${n} out of ${ms.length}. Correct your work in blue pen, then try the twin question below.`;
+    f2.style.color = all ? "var(--teal)" : "var(--coral)";
+    if (!all && item.twin && !o.twin && !next.firstChild) next.appendChild(wCard(`${key}~t`, "↻", numCol, item.twin, { twin: true, note: `<div class="small muted" style="margin:-2px 0 6px"><i>Twin question: the same method with new numbers. Try it without looking back at the answer above.</i></div>` }));
+    if (!all && o.twin && LIVE.url && !after.querySelector("[data-askt]")) { const b = document.createElement("button"); b.type = "button"; b.dataset.askt = 1; b.textContent = "✋ Ask my teacher"; b.onclick = () => { gather(); askHelp(QLABEL[key.split("~")[0]] || "a practice question"); b.textContent = "✋ Asked"; b.disabled = true; }; after.querySelector(".qactions").appendChild(b); }
+  };
+  el.querySelector("[data-reveal]").onclick = () => {
+    if (!NP.hasWork(key)) { st.noWork = (st.noWork || 0) + 1; save(); f1.style.color = "var(--coral)"; f1.innerHTML = `Write your method in the notepad first. <button type="button" class="wk-go" data-np="${esc(key)}">📝 Open the notepad</button>`; return; }
+    st.w0 = NP.amount(key); st.shownAt = st.shownAt || Date.now(); st.shown = true; NP.lock(key, true); save(); paint();
+  };
+  rows.forEach((r, i) => r.querySelectorAll("button").forEach((b) => (b.onclick = () => { st.sm = st.sm || ms.map(() => null); st.sm[i] = +b.dataset.v; save(); paint(); })));
+  el.querySelector("[data-done]").onclick = () => {
+    if (!st.sm || st.sm.some((v) => v !== 0 && v !== 1)) { f2.textContent = "Mark every point first: ✓ Yes or ✗ No."; f2.style.color = "var(--coral)"; return; }
+    st.ok = score() === ms.length; st.w1 = NP.amount(key); st.tries = (st.tries || 0) + 1;
+    if (!st.markedAt) { st.markedAt = Date.now(); (st.log || (st.log = [])).push({ t: Date.now(), ok: st.ok, v: [`${score()}/${ms.length}`] }); }
+    save(); paint(); el.dispatchEvent(new CustomEvent("checked", { bubbles: true }));
+  };
+  paint();
+  return el;
+}
+function exWCard(key, num, item) {
+  const st = state[key] || (state[key] = {});
+  QTEXT[key] = { q: item.q, parts: null }; st.q = item.q; st.a = item.a;
+  const el = document.createElement("div"); el.className = "q wq"; el.dataset.key = key;
+  el.innerHTML = `<div class="qt"><button type="button" class="npbtn" data-np="${esc(key)}">📝 Notepad</button><span class="wk-tag">✏️ Write your method</span><span class="qn" style="background:var(--ink2)">${num}</span>${tex(item.q)}</div>${item.graph ? `<div class="svgwrap" style="max-width:300px">${graph(item.graph, 300)}</div>` : ""}<div class="qactions"><button class="primary" data-hand>Hand in (one go)</button><span class="fb small"></span></div>`;
+  const f = el.querySelector(".fb"), hb = el.querySelector("[data-hand]");
+  const paint = () => {
+    const v = exVerdict(key);
+    if (v !== null && st.ok !== v) { st.ok = v; st.tries = 1; st.log = [{ t: Date.now(), ok: v, v: [v ? "✓" : "✗"] }]; save(); }
+    hb.hidden = !!st.sub; el.classList.toggle("once-done", !!st.sub);
+    if (!st.sub) return;
+    f.textContent = v === null ? "Handed in. Your teacher will mark it." : v ? "✓ Your teacher marked this correct." : /^exA/.test(key) ? "✗ Not yet. Do the matching Exit ticket B question below." : "✗ Not yet. Your teacher will go through it with you.";
+    f.style.color = v === null ? "var(--ink2)" : v ? "var(--teal)" : "var(--coral)";
+  };
+  hb.onclick = async () => {
+    if (!NP.hasWork(key)) { f.style.color = "var(--coral)"; f.innerHTML = `Write your method in the notepad first. <button type="button" class="wk-go" data-np="${esc(key)}">📝 Open the notepad</button>`; return; }
+    if (!(await uiAsk("Hand in this answer? You get one go: you can't change it afterwards.", "Hand it in", "Not yet"))) return;
+    st.w0 = NP.amount(key); st.sub = Date.now(); NP.lock(key, true); save(); paint(); el.dispatchEvent(new CustomEvent("checked", { bubbles: true }));
+    if (window.__live) window.__live.beatSoon(900, true); // the script learns about this page now, so the teacher can mark it
+  };
+  el.addEventListener("npfb", paint);
+  paint();
+  return el;
+}
+document.addEventListener("npfb", (e) => document.querySelectorAll(`.wq[data-key="${CSS.escape(String(e.detail || ""))}"]`).forEach((c) => { c.dispatchEvent(new CustomEvent("npfb")); c.dispatchEvent(new CustomEvent("checked", { bubbles: true })); }));
+const WRITTEN_PRACTICE = !!(L && L.tiered && Object.values(L.tiered).some((a) => (a || []).some((r) => r && r[3] && r[3].ms)));
 function qCard(key, num, numCol, qText, model, parts, extra = "", retry = null) {
   const st = state[key] || (state[key] = { v: [], tries: 0 });
   QTEXT[key] = { q: qText, parts: parts || null };
@@ -2990,19 +3060,20 @@ function buildStudent() {
     p2() { return partSection(1); },
     practice() {
       const d = document.createElement("div");
-      d.innerHTML = `<h2>Tiered practice</h2><p class="intro">Choose your challenge. Move up a tier after five correct in a row.</p><div class="tierpick"><button class="g" data-t="bronze">Bronze</button><button class="y" data-t="silver">Silver</button><button class="r" data-t="gold">Gold</button></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;background:#fff;border-radius:14px;padding:10px">${PRACTICE_VIS.items.map((it) => `<div style="text-align:center"><b class="small">${esc(it.label)}</b><div class="svgwrap">${graph(it.spec, 170)}</div></div>`).join("")}</div><div data-list></div>`;
+      d.innerHTML = `<h2>Tiered practice</h2><p class="intro">${WRITTEN_PRACTICE ? "Choose your challenge. For each question, write your full method in the notepad, then see the answer and mark your own work in blue pen. Not quite right? A twin question with new numbers appears for you to try." : "Choose your challenge. Move up a tier after five correct in a row."}</p><div class="tierpick"><button class="g" data-t="bronze">Bronze</button><button class="y" data-t="silver">Silver</button><button class="r" data-t="gold">Gold</button></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;background:#fff;border-radius:14px;padding:10px">${PRACTICE_VIS.items.map((it) => `<div style="text-align:center"><b class="small">${esc(it.label)}</b><div class="svgwrap">${graph(it.spec, 170)}</div></div>`).join("")}</div><div data-list></div>`;
       const list = d.querySelector("[data-list]");
       const pick = (t) => {
         state.tier = t; save();
         d.querySelectorAll(".tierpick button").forEach((b) => b.classList.toggle("primary", b.dataset.t === t));
         list.innerHTML = "";
-        L.tiered[t].forEach(([lo, q, a], i) => list.appendChild(qCard(`tp-${t}-${i}`, i + 1, "var(--amber)", q, a, null)));
+        L.tiered[t].forEach(([lo, q, a, x], i) => list.appendChild(x && x.ms ? wCard(`tp-${t}-${i}`, i + 1, "var(--amber)", Object.assign({ q, a }, x)) : qCard(`tp-${t}-${i}`, i + 1, "var(--amber)", q, a, null)));
       };
       d.querySelectorAll(".tierpick button").forEach((b) => (b.onclick = () => pick(b.dataset.t)));
       if (state.tier) setTimeout(() => pick(state.tier), 0);
       return d;
     },
     exit() {
+      if (L.exitWritten) return writtenExit();
       const d = document.createElement("div");
       d.innerHTML = `<h2>Exit ticket A</h2><p class="intro">Do these on your own. <b>You get one go at each question:</b> make sure you're happy with your answer before you press Submit. Any you get wrong, you then do on Exit ticket B.</p>${L.exitAGraph ? `<div class="svgwrap" style="max-width:320px">${graph(L.exitAGraph, 320)}</div>` : ""}`;
       L.exitA.forEach((q, i) => d.appendChild(withConfidence(qCard(`exA${i}`, i + 1, "var(--ink2)", q.q, q.a, CHECKS.exitA[i]), `exA${i}`)));
@@ -3021,6 +3092,25 @@ function buildStudent() {
       return d;
     },
   };
+  function writtenExit() {
+    const d = document.createElement("div");
+    d.innerHTML = `<h2>Exit ticket A</h2><p class="intro">Do these on your own, writing your full method in the notepad. <b>You get one go:</b> when you press Hand in, your answer is locked and your teacher marks it. If your teacher marks a question ✗ Not yet, the matching Exit ticket B question opens here.</p>${L.exitAGraph ? `<div class="svgwrap" style="max-width:320px">${graph(L.exitAGraph, 320)}</div>` : ""}`;
+    L.exitA.forEach((q, i) => d.appendChild(withConfidence(exWCard(`exA${i}`, i + 1, q), `exA${i}`)));
+    const sum = document.createElement("div"); sum.className = "summary"; d.appendChild(sum);
+    const hw = document.createElement("div"); d.appendChild(hw);
+    const update = () => {
+      const n = L.exitA.length, sub = L.exitA.map((_, i) => !!(state[`exA${i}`] || {}).sub), v = L.exitA.map((_, i) => exVerdict(`exA${i}`));
+      if (!sub.every(Boolean)) sum.textContent = `Hand in all ${n} questions. Your teacher will mark them.`;
+      else if (v.some((x) => x === null)) sum.textContent = "All handed in. Your teacher is marking them: a ✓ or ✗ appears on each one.";
+      else { const sc = v.filter(Boolean).length; sum.innerHTML = `<b>Score: ${sc} out of ${n}.</b> ${sc === n ? "All correct: no Exit ticket B questions for you. Well done." : "Now do the Exit ticket B question" + (n - sc > 1 ? "s" : "") + " below."}`; }
+      const wrong = v.map((x) => x === false), have = [...hw.querySelectorAll(".wq")].map((c) => c.dataset.key).join(), want = L.exitB.map((_, i) => (wrong[i] ? `exB${i}` : "")).filter(Boolean).join();
+      if (have === want) return;
+      hw.innerHTML = wrong.some(Boolean) ? `<h2>Exit ticket B</h2>${L.exitBGraph && wrong[1] ? `<div class="svgwrap" style="max-width:320px">${graph(L.exitBGraph, 320)}</div>` : ""}` : "";
+      L.exitB.forEach((q, i) => { if (wrong[i]) hw.appendChild(withConfidence(exWCard(`exB${i}`, i + 1, q), `exB${i}`)); });
+    };
+    d.addEventListener("checked", update); setTimeout(update, 0);
+    return d;
+  }
   make.handin = () => handinSection();
   make.ext = () => { const d = document.createElement("div"); d.innerHTML = `<h2>Extension: ${esc(EXT.title)}</h2><p class="intro">${EXT.intro}</p>`; d.appendChild(EXT.widget(false)); return d; };
   function retryCard(ci, t, i, n, c, qq, g0) {
@@ -3151,9 +3241,22 @@ function gather() {
       if (st && st.first !== undefined) { const ok = st.first === total; status = ok ? "Right first time" : "Wrong first pick"; cls = ok ? "ok" : "no"; }
       rows.push({ sec, label, status, cls, ok: cls === "ok", tried: !!cls, note }); return;
     }
+    if (kind === "self" && st && st.sm) { // written practice: the student's own marking against the method, their twin, and any warning signs
+      const n = st.sm.filter((v) => v === 1).length, tw = state[key + "~t"], tn = tw && tw.sm ? tw.sm.filter((v) => v === 1).length : -1;
+      status = st.markedAt ? `Self-marked ${n}/${st.sm.length}` + (tn > -1 && tw.markedAt ? ` · twin ${tn}/${tw.sm.length}` : tw ? " · twin started" : "") : "Seen the answer, not marked yet";
+      cls = st.ok || (tw && tw.ok) ? "ok" : st.markedAt ? "no" : "";
+      const flags = [st, tw].filter(Boolean).flatMap((x) => [x.shownAt && (x.w0 || 0) < WORK_LOW ? "little working before seeing the answer" : "", x.markedAt && (x.w1 || 0) > 3 * (x.w0 || 0) + 60 ? "most of the writing came after seeing the answer" : ""]).filter(Boolean);
+      if (flags.length) note = "Check: " + [...new Set(flags)].join("; ");
+      rows.push({ sec, label, status, cls, ok: cls === "ok", tried: !!st.shownAt, note }); return;
+    }
     if (kind === "self") {
       if (st && st.ok !== undefined) { status = st.ok ? "Self-marked: got it" : "Self-marked: not yet"; cls = st.ok ? "ok" : "no"; }
       rows.push({ sec, label, status, cls, ok: cls === "ok", tried: !!cls, note }); return;
+    }
+    if (st && st.sub && /^ex[AB]/.test(key)) { // a written exit ticket: handed in, then marked by the teacher
+      const v = exVerdict(key); status = v === null ? "Handed in, not marked yet" : v ? "Marked ✓ Correct" : "Marked ✗ Not yet"; cls = v === null ? "" : v ? "ok" : "no";
+      if (st.conf) status += ` · sure: ${st.conf}/3`; if ((st.w0 || 0) < WORK_LOW) note = "Very little working";
+      rows.push({ sec, label, status, cls, ok: v === true, tried: true, note }); return;
     }
     if (st && st.tries > 0) {
       if (st.ok) { status = st.tries === 1 ? "Correct first try" : `Correct after ${st.tries} tries`; cls = "ok"; }
@@ -3440,7 +3543,7 @@ const PEN = (() => {
 const NP = (() => {
   const W = 800, TOP = 56, MARGIN = 78;
   const PAPERS = { white: "#FFFFFF", cream: "#FFFBEA", yellow: "#FFF5B8", blue: "#E3F0FF", green: "#E4F6E4", pink: "#FBE6EF", grey: "#EFEFEF" };
-  const PENS = ["#1D2C7A", "#111111", "#1565C0", "#7A2BB5", "#B0186E", "#B05A00"]; // no greens: green pen is the teacher's
+  const PENS = ["#1D2C7A", "#111111", "#455A64", "#7A2BB5", "#B0186E", "#B05A00"]; // no greens: green pen is the teacher's. No bright blue: blue pen is for marking and corrections
   const FONTS = { hand: "var(--hand), 'Comic Sans MS', cursive", clear: "var(--body), Arial, sans-serif", dys: "'Atkinson Hyperlegible', Verdana, sans-serif" };
   const DEF = { pen: PENS[0], size: 3, paper: "cream", style: "lined", gap: 40, font: "hand", text: 1, left: false, steady: "on", ink: "ink" };
   try { if (state.npSet && state.npSet.pen && !PENS.includes(state.npSet.pen)) state.npSet.pen = PENS[0]; } catch (e) {}
@@ -3448,11 +3551,23 @@ const NP = (() => {
   const pad = (key) => state.np && state.np[key];
   const has = (key) => { const d = pad(key); return !!(d && ((d.s && d.s.length) || (d.t && d.t.trim()) || (d.mt && d.mt.length))); };
   // enough on the page to count as working: a real pen stroke or a few typed characters
+  // how much is written on a page (a full method, or a token mark?): points of ink, plus maths and typed characters
+  const amount = (key) => { const d = pad(key); if (!d) return 0; let n = 0; (d.s || []).forEach((x) => (n += ((x.p || []).length) / 2)); (d.mt || []).forEach((m) => (n += 6 * String(m.tex || "").length)); n += 4 * String(d.t || "").replace(/\s/g, "").length; return Math.round(n); };
   const hasWork = (key) => { const d = pad(key); return !!(d && ((d.s || []).some((st) => st.p && st.p.length >= 8) || (d.t || "").replace(/\s/g, "").length >= 3 || (d.mt || []).some((m) => m.tex && m.tex.length >= 1))); };
   const hasFb = (key) => { const f = state.npFb && state.npFb[key]; return !!(f && (((f.s || []).length) || ((f.w || []).length))); };
   (() => { const st = document.createElement("style"); st.textContent = `
 .npbtn { float: right; margin: -2px 0 4px 8px; font: 800 13px var(--body); padding: 4px 10px; border-radius: 20px; border: 2px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; position: relative; }
 .npbtn.has { background: #EEF3FF; border-color: var(--blue); }
+.wq-ms { margin: 10px 0; padding: 8px 12px; border-radius: 12px; background: #F2F7FF; border: 2px solid #CFE0FF; }
+.wq-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid #DCE6FA; flex-wrap: wrap; } .wq-ms > b + .wq-row { margin-top: 6px; }
+.wq-row span { flex: 1; min-width: 200px; } .wq-row button.sel[data-v="1"] { background: var(--teal); color: #fff; border-color: var(--teal); } .wq-row button.sel[data-v="0"] { background: var(--coral); color: #fff; border-color: var(--coral); }
+.wq-blue { color: #1E6FFF !important; border-color: #1E6FFF !important; }
+.wq-next:not(:empty) { margin-top: 10px; padding-left: 12px; border-left: 4px solid #CFE0FF; }
+.np-crnote { margin: 0 12px 6px; padding: 6px 10px; border-radius: 10px; background: #EAF2FF; color: #0B3D91; font: 700 14px var(--body); }
+.np-bluepen { color: #1E6FFF; font: 800 14px var(--body); padding: 0 6px; }
+.exm-list { flex: 1; min-height: 0; overflow: auto; padding: 6px 16px 16px; } .exm-s { padding: 10px 0; border-bottom: 1px solid #E3E7EF; }
+.exm-pages { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; } .exm-t { width: 392px; border: 1px solid #DDE2EC; border-radius: 10px; padding: 6px; background: #fff; }
+.exm-h { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; } .exm-h .sp { flex: 1; } .exm-h button.on.ok { background: #1E8E3E; color: #fff; } .exm-h button.on.no { background: #C62828; color: #fff; } .exm-tag { font: 700 12px var(--body); color: #B05A00; margin-left: 6px; }
 .wk-tag { float: right; margin: 0 0 4px 8px; font: 800 12px var(--body); padding: 4px 9px; border-radius: 20px; background: #FFF4D6; color: #7A5200; border: 2px dashed #C98A00; }
 .npbtn.wk-need { animation: wkpulse .9s ease 2; } @keyframes wkpulse { 50% { box-shadow: 0 0 0 6px rgba(201,138,0,.35); background: #FFF4D6; } }
 .wk-go { font: 800 13px var(--body); padding: 3px 10px; border-radius: 16px; border: 2px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; margin-left: 4px; }
@@ -3585,7 +3700,7 @@ const NP = (() => {
     const ov = document.createElement("div"); ov.className = "np-ov"; ov.dataset.k = key;
     ov.innerHTML = `<div class="np-win${S.left ? " left" : ""}" role="dialog" aria-label="Notepad">
       <div class="np-head"><b>📝 Notepad · ${esc(label)}</b><span class="np-saved" data-saved>Saved</span><button type="button" data-close>✓ Done</button></div>
-      <div class="np-q">${qHTML || ""}</div>
+      <div class="np-q">${qHTML || ""}</div>${d.cr ? `<div class="np-crnote">🔵 Blue pen: tick ✓ and cross ✗ your work, and write your corrections. What you wrote first stays as it was.</div>` : ""}
       <div class="np-tools"><button type="button" data-tool="pen">✏️ Pen</button><button type="button" data-tool="type">⌨ Type</button><button type="button" data-tool="maths" title="Write maths properly: fractions, powers, roots and more">√x Maths</button><button type="button" data-tool="erase">🧽 Rubber</button><button type="button" data-tool="scroll" title="Move the page with your finger">✋ Scroll</button>
         <span data-sw></span><button type="button" data-undo>↶ Undo</button><button type="button" data-clear>🗑 Clear</button><span class="sp"></span><button type="button" data-set>⚙ Settings</button></div>
       <div class="np-mxhint" data-mxhint hidden>Tap the page where you want your maths, then type it: <kbd>/</kbd> makes a fraction, <kbd>^</kbd> a power, <kbd>sqrt</kbd> a square root, <kbd>*</kbd> a times sign. Press ⌨ Keys for the maths keyboard. You can type LaTeX too, like <kbd>\\frac</kbd> or <kbd>\\pi</kbd>. <b>Drag</b> maths to move it (while typing, drag <kbd>✥ Move</kbd>); tap it to change it.</div>
@@ -3663,7 +3778,7 @@ const NP = (() => {
         cv.addEventListener("pointermove", mv); cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up); return; }
       if (tool === "type" || tool === "scroll") return; e.preventDefault(); cv.setPointerCapture(e.pointerId); push(); const [x, y] = pos(e);
       if (tool === "erase") { erasing = true; if (!eraseAt(x, y)) hist.pop(); return; }
-      const S2 = set(), [rx, ry] = raw(e); cur = { c: S2.pen, w: S2.size, p: [] }; if (S2.ink !== "even") cur.q = [];
+      const S2 = set(), [rx, ry] = raw(e); cur = { c: d.cr ? CORR : S2.pen, w: S2.size, p: [] }; if (S2.ink !== "even") cur.q = [];
       rec = PEN.recorder(cur, { steady: S2.steady !== "off" }); rec.add(rx, ry, e.timeStamp, e); liveDraw();
     });
     cv.addEventListener("pointermove", (e) => {
@@ -3687,7 +3802,7 @@ const NP = (() => {
       mDone(); let C; try { C = await MX.load(); } catch (e) { uiNote("The maths keyboard couldn't start here. Use the pen or ⌨ Type instead."); setTool("pen"); return; }
       if (!ov.isConnected) return; const S2 = set(), g = S2.gap;
       if (old && !(d.mt || []).includes(old)) old = null;
-      const it = old || { x: mClampX(x), y: mSnapY(y), tex: "", z: Math.round(g * 0.66 * S2.text * 10) / 10, c: S2.pen };
+      const it = old || { x: mClampX(x), y: mSnapY(y), tex: "", z: Math.round(g * 0.66 * S2.text * 10) / 10, c: d.cr ? CORR : S2.pen };
       const el = document.createElement("div"); el.className = "np-mx";
       el.innerHTML = `<div class="np-mxb"><button type="button" data-mv title="Drag to move this maths">✥ Move</button><button type="button" data-ok>✓ Done</button><button type="button" data-kb title="Maths keyboard">⌨ Keys</button><button type="button" data-del title="Remove this maths">🗑</button></div>`;
       const mf = new C(); mf.setAttribute("aria-label", "Write your maths"); mf.setAttribute("math-virtual-keyboard-policy", "sandboxed"); try { mf.smartFence = true; mf.mathVirtualKeyboardPolicy = "sandboxed"; /* the keyboard lives in this page, also inside a Google Sites frame; shown with ⌨ Keys */ mf.inlineShortcuts = Object.assign({}, mf.inlineShortcuts || {}, { "*": "\\times", "deg": "^{\\circ}" }); } catch (e) { /* older versions */ }
@@ -3729,7 +3844,7 @@ const NP = (() => {
     const kbGeo = () => { const k = window.mathVirtualKeyboard, sc = ov.querySelector(".np-scroll"); if (!k || !sc) return; const h = k.visible && k.boundingRect ? k.boundingRect.height : 0; sc.style.paddingBottom = h ? h + 24 + "px" : ""; if (h && ed) ed.el.scrollIntoView({ block: "nearest" }); };
     function setTool(t) { if (t !== "maths") mDone(); ov.querySelector("[data-mxhint]").hidden = t !== "maths"; if (t === "maths") { MX.load().then(() => { try { window.mathVirtualKeyboard.addEventListener("geometrychange", kbGeo); } catch (e) { /* ignore */ } }).catch(() => {}); }
       tool = t; ov.querySelectorAll("[data-tool]").forEach((b) => b.classList.toggle("on", b.dataset.tool === t)); page.classList.toggle("mode-type", t === "type"); cv.style.cursor = t === "erase" ? "cell" : t === "scroll" ? "grab" : t === "maths" ? "text" : "crosshair"; cv.style.touchAction = page.style.touchAction = t === "scroll" ? "pan-y" : "none"; if (t === "type") ta.focus(); }
-    function swatches() { const S2 = set(); ov.querySelector("[data-sw]").innerHTML = PENS.map((c) => `<button type="button" class="sw${c === S2.pen ? " on" : ""}" data-pen="${c}" style="background:${c}" aria-label="Pen colour"></button>`).join(""); ov.querySelectorAll("[data-pen]").forEach((b) => (b.onclick = () => { state.npSet = Object.assign(set(), { pen: b.dataset.pen }); save(); swatches(); ta.style.color = b.dataset.pen; if (tool === "erase") setTool("pen"); })); }
+    function swatches() { const S2 = set(); if (d.cr) { ov.querySelector("[data-sw]").innerHTML = `<b class="np-bluepen">🔵 Blue pen</b>`; return; } ov.querySelector("[data-sw]").innerHTML = PENS.map((c) => `<button type="button" class="sw${c === S2.pen ? " on" : ""}" data-pen="${c}" style="background:${c}" aria-label="Pen colour"></button>`).join(""); ov.querySelectorAll("[data-pen]").forEach((b) => (b.onclick = () => { state.npSet = Object.assign(set(), { pen: b.dataset.pen }); save(); swatches(); ta.style.color = b.dataset.pen; if (tool === "erase") setTool("pen"); })); }
     ov.querySelectorAll("[data-tool]").forEach((b) => (b.onclick = () => setTool(b.dataset.tool)));
     const keepLocked = (s) => { const have = new Set(s.map((x) => JSON.stringify(x.p))); return [...d.s.filter((x) => x.lk && !have.has(JSON.stringify(x.p))), ...s]; };
     ov.querySelector("[data-undo]").onclick = () => { mDone(); const h = hist.pop(); if (!h) return; const o = JSON.parse(h); d.s = keepLocked(o.s); { const om = o.mt || [], have = new Set(om.map(msig)); d.mt = [...(d.mt || []).filter((m) => m.lk && !have.has(msig(m))), ...om]; } if (!d.tl || String(o.t || "").startsWith(d.tl)) d.t = o.t; ta.value = d.t; render(); persist(); };
@@ -3785,7 +3900,7 @@ const NP = (() => {
   function sync(key) {
     if (!window.__live || !LIVE.url || !String(state.name || "").trim()) return;
     clearTimeout(syncT[key]);
-    syncT[key] = setTimeout(() => { const d = pad(key); if (!d) return; const body = JSON.stringify({ t: "np", lesson: L.id, name: state.name, cls: state.cls, q: key, label: (QLABEL[key] || QLABEL[key.split("~")[0]] || key), data: JSON.stringify({ s: d.s, t: d.t, mt: d.mt, h: d.h, tc: d.tc, v: d.v, gone: d.gone, goneCut: d.goneCut, upd: d.upd, set: state.npSet || null }).slice(0, 95000) });
+    syncT[key] = setTimeout(() => { const d = pad(key); if (!d) return; const body = JSON.stringify({ t: "np", lesson: L.id, name: state.name, cls: state.cls, q: key, label: (QLABEL[key] || QLABEL[key.split("~")[0]] || key), data: JSON.stringify({ s: d.s, t: d.t, mt: d.mt, h: d.h, tc: d.tc, v: d.v, cr: d.cr, tl: d.tl, gone: d.gone, goneCut: d.goneCut, upd: d.upd, set: state.npSet || null }).slice(0, 95000) });
       try { fetch(LIVE.url, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body }).catch(() => {}); } catch (e) { /* offline */ } }, watching[key] > Date.now() ? 600 : 1800);
   }
   function index() { const o = {}; Object.keys(state.np || {}).forEach((k) => { if (has(k)) o[k] = state.np[k].v || 1; }); return o; }
@@ -3796,6 +3911,8 @@ const NP = (() => {
         if (j && j.ok && j.fb) got(k, j.fb); } catch (e) { /* try next time */ }
     }
   }
+  // a written question has been handed in or its answer seen: what's written stays as it was, and anything added from now on is in blue pen
+  function lockPage(k, blue) { const d = state.np && state.np[k]; if (!d) return; lockMarked(k); if (blue) d.cr = 1; d.v = (d.v || 0) + 1; save(); try { sync(k); } catch (e) { /* saved on the Chromebook; sent next time */ } }
   function lockMarked(k) { // the teacher has marked this page: what the student wrote up to now stays, so the marking always has its working beside it
     const d = state.np && state.np[k]; if (!d) return; (d.s || []).forEach((s) => (s.lk = 1)); (d.mt || []).forEach((m) => (m.lk = 1)); if ((d.t || "").trim()) d.tl = d.t;
     if (openPad && openPad.key === k && openPad.lock) openPad.lock();
@@ -3804,7 +3921,7 @@ const NP = (() => {
     const mine = state.npFb && state.npFb[k]; if (mine && mine.at === f.at && !!mine.final === !!f.final) return;
     state.npFb = state.npFb || {}; const isOpen = openPad && openPad.key === k;
     if ((f.s && f.s.length) || (f.w && f.w.length)) lockMarked(k);
-    state.npFb[k] = Object.assign(f, { seen: isOpen ? Date.now() : 0 }); save(); badges();
+    state.npFb[k] = Object.assign(f, { seen: isOpen ? Date.now() : 0 }); save(); badges(); document.dispatchEvent(new CustomEvent("npfb", { detail: k }));
     if (isOpen) openPad.refresh(); else if (f.final || !pillOff[k]) fbPill(k, !f.final);
   }
   // the teacher has a notepad open: check it every two seconds so their writing appears as they write
@@ -3829,7 +3946,7 @@ const NP = (() => {
     p.querySelector("[data-x]").onclick = () => { p.remove(); if (writing) pillOff[k] = true; };
     p.querySelector("[data-o]").onclick = () => { p.remove(); goToQuestion(k); const b = document.querySelector(`[data-np="${CSS.escape(k)}"]`); if (b) { b.closest(".q") && b.closest(".q").scrollIntoView({ block: "center" }); b.click(); } else open(k, QLABEL[k] || QLABEL[k.split("~")[0]] || "Question", QTEXT[k] ? tex(QTEXT[k].q) : ""); };
   }
-  return { open, paint, image, has, hasWork, hasFb, badges, sync, index, pullFeedback, watched, got, W, pad, set, PAPERS, used, fbBottom, mBottom, extent: NP_fbExtent };
+  return { open, paint, image, has, hasWork, amount, lock: lockPage, hasFb, badges, sync, index, pullFeedback, watched, got, W, pad, set, PAPERS, used, fbBottom, mBottom, extent: NP_fbExtent };
 })();
 // show the tab a question is on (the notepad alert can come in while the student is somewhere else)
 function goToQuestion(k) {
@@ -4575,7 +4692,7 @@ RT.ready.then((ok) => { if (!ok) return;
     Object.keys(sent).forEach((k) => { if (!(k in st)) { delete sent[k]; up["st/" + RT.enc(k)] = null; } });
     if (Object.keys(up).length) RT.update(base(), up); view(); }, 350); }
   function pad(k) { if (!monOn || !k) return; clearTimeout(nT[k]); nT[k] = setTimeout(() => { const d = state.np && state.np[k]; if (!d) return; const ek = "np/" + RT.enc(k), s = d.s || [], was = padSent[k] || { n: -1, m: "", first: "" };
-    const m = JSON.stringify({ t: d.t, mt: d.mt, h: d.h, tc: d.tc, v: d.v, gone: d.gone, goneCut: d.goneCut, set: d.set }), up = {}, first = s.length ? JSON.stringify(s[0]) : "";
+    const m = JSON.stringify({ t: d.t, mt: d.mt, h: d.h, tc: d.tc, v: d.v, cr: d.cr, tl: d.tl, gone: d.gone, goneCut: d.goneCut, set: d.set }), up = {}, first = s.length ? JSON.stringify(s[0]) : "";
     if (was.n >= 0 && s.length >= was.n && first === was.first) { for (let i = was.n; i < s.length; i++) up[ek + "/s/" + i] = JSON.stringify(s[i]); if (m !== was.m) up[ek + "/m"] = m; }
     else { const all = {}; s.forEach((x, i) => (all[i] = JSON.stringify(x))); up[ek] = { m, s: all }; }
     padSent[k] = { n: s.length, m, first }; if (Object.keys(up).length) RT.update(base(), up); }, 250); }
@@ -5532,7 +5649,7 @@ function openWall(cls0) {
 function openLive() {
   if (!studentBuilt) { studentBuilt = true; buildStudent(); } // so every question's text is known here too
   const ov = document.createElement("div"); ov.className = "lv-ov";
-  ov.innerHTML = `<div class="lv-p" role="dialog" aria-label="Live class"><div class="lv-h"><b class="t">📡 Live class · ${esc(L.id)}</b><label class="small">Class <select data-cls><option value="">All</option></select></label><label class="snd"><input type="checkbox" data-snd checked> 🔔 Sound</label><button type="button" data-gb title="Put a board on several students' screens, or the whole class">🖐 Shared board</button><button type="button" data-wall>📝 Notepads wall</button><button type="button" data-mon title="Every student's lesson screen, live">🖥 Live screens</button><button type="button" data-key>🔑 Key</button><button type="button" data-x>✕ Close</button></div><div class="lv-counts"></div><div class="lv-alerts" aria-live="polite"></div><div class="lv-grid"><div class="lv-empty">Connecting…</div></div><div class="lv-det" hidden></div><div class="lv-note">✋ = a student asked for help. ⚠️ = 3 wrong answers in a row on the same question. Click a name in an alert to open their work for that question; ✕ hides an alert. Click a student, then any question, to see their answer and write on their notepad. Updates every 5 seconds.</div></div>`;
+  ov.innerHTML = `<div class="lv-p" role="dialog" aria-label="Live class"><div class="lv-h"><b class="t">📡 Live class · ${esc(L.id)}</b><label class="small">Class <select data-cls><option value="">All</option></select></label><label class="snd"><input type="checkbox" data-snd checked> 🔔 Sound</label><button type="button" data-gb title="Put a board on several students' screens, or the whole class">🖐 Shared board</button><button type="button" data-wall>📝 Notepads wall</button><button type="button" data-mon title="Every student's lesson screen, live">🖥 Live screens</button>${L.exitWritten ? `<button type="button" data-exm title="Every student's written exit ticket on one screen: mark each one ✓ or ✗">✓ Mark exit tickets</button>` : ""}<button type="button" data-key>🔑 Key</button><button type="button" data-x>✕ Close</button></div><div class="lv-counts"></div><div class="lv-alerts" aria-live="polite"></div><div class="lv-grid"><div class="lv-empty">Connecting…</div></div><div class="lv-det" hidden></div><div class="lv-note">✋ = a student asked for help. ⚠️ = 3 wrong answers in a row on the same question. Click a name in an alert to open their work for that question; ✕ hides an alert. Click a student, then any question, to see their answer and write on their notepad. Updates every 5 seconds.</div></div>`;
   document.body.appendChild(ov);
   const grid = ov.querySelector(".lv-grid"), counts = ov.querySelector(".lv-counts"), det = ov.querySelector(".lv-det"), sel = ov.querySelector("[data-cls]"), alerts = ov.querySelector(".lv-alerts");
   const seenAlerts = new Set(); let firstPoll = true, ac = null, title0 = document.title;
@@ -5640,6 +5757,56 @@ function openLive() {
     if (TB && TB.h.alive) { if (await uiAsk(`You have a shared board open with ${TB.h.count} student${TB.h.count === 1 ? "" : "s"}. Add ${s.name} to it?`, "Add them", "Not now")) { try { await livePost({ t: "gb", op: "add", b: TB.b, ids: [sid(s)] }); } catch (e) { /* the board shows its own errors */ } TB.h.show(); } return; }
     startBoard([{ id: sid(s), name: s.name, cls: s.cls }], "copy");
   }
+  // written exit tickets: each student's pages on one screen, marked with one press each. The mark goes onto the student's notepad
+  // straight away, and ✗ on an Exit ticket A question opens the matching Exit ticket B question for them.
+  function openExitMark() {
+    const w = document.createElement("div"); w.className = "lv-ov";
+    w.innerHTML = `<div class="lv-p" role="dialog" aria-label="Mark exit tickets"><div class="lv-h"><b class="t">✓ Mark exit tickets · ${esc(L.id)}${sel.value ? " · " + esc(sel.value) : ""}</b><span class="muted small" data-ws>Loading…</span><button type="button" data-r>↻ Refresh</button><button type="button" data-x>✕ Close</button></div><div class="lv-note" style="border:0">Press <b>✓ Correct</b> or <b>✗ Not yet</b> on each answer. The student sees your mark on their notepad straight away, and ✗ on Exit ticket A opens the matching Exit ticket B question for them. ✏️ opens the page so you can write on it in green.</div><div class="exm-list"></div></div>`;
+    document.body.appendChild(w);
+    const listEl = w.querySelector(".exm-list"), ws = w.querySelector("[data-ws]"), keys = [...L.exitA.map((_, i) => `exA${i}`), ...L.exitB.map((_, i) => `exB${i}`)];
+    const lab = (k) => `Exit ${k[2]} Q${+k.slice(3) + 1}`, qOf = (k) => (((k[2] === "A" ? L.exitA : L.exitB)[+k.slice(3)] || {}).q || "");
+    const isV = (x) => x.k && (x.s === VERDICT.ok || x.s === VERDICT.no);
+    let run = 0;
+    w.querySelector("[data-x]").onclick = () => { run++; w.remove(); };
+    async function load(ask) {
+      if (ask && RT.ok) { ws.textContent = "Asking students' pages…"; const go = await RT.teacher(); if (go) { RT.update(RT.root() + "/mon", { bump: RT.TS }); await new Promise((r) => setTimeout(r, 4000)); } } // every student checks in, so pages handed in a moment ago are there
+      const me = ++run, studs = Object.values(data.students || {}).filter((s) => !sel.value || s.cls === sel.value).sort((a, b) => a.name.localeCompare(b.name));
+      listEl.innerHTML = studs.length ? "" : `<div class="lv-empty">No students yet.</div>`; let done = 0, toMark = 0;
+      const rows = studs.map((s) => { const r = document.createElement("div"); r.className = "exm-s"; r.innerHTML = `<div class="exm-n"><b>${esc(s.name)}</b> <span class="muted small">${esc(s.cls)}</span></div><div class="exm-pages"><span class="muted small">Loading…</span></div>`; listEl.appendChild(r); return [s, r]; });
+      const one = async ([s, r]) => {
+        let j = null; try { j = await npFetch(sid(s)); } catch (e) { /* shown below */ }
+        if (me !== run) return; done++; const count = () => (ws.textContent = done < studs.length ? `Loading ${done} of ${studs.length}…` : `${studs.length} student${studs.length === 1 ? "" : "s"} · ${toMark} to mark`); count();
+        const pages = r.querySelector(".exm-pages"); pages.innerHTML = "";
+        if (!j || !j.ok) { pages.innerHTML = `<span class="muted small">Couldn't load. Press ↻ Refresh.</span>`; return; }
+        const got = keys.filter((k) => j.pads && j.pads[k] && j.pads[k].data);
+        if (!got.length) { pages.innerHTML = `<span class="muted small">Nothing written yet.</span>`; return; }
+        got.forEach((k) => {
+          const p = j.pads[k], d = JSON.parse(p.data || "{}"), handed = !!d.cr || (d.s || []).some((x) => x.lk); let fb = Object.assign({ s: [], w: [] }, (j.fbs || {})[k] || {});
+          const tile = document.createElement("div"); tile.className = "exm-t"; pages.appendChild(tile);
+          const verdict = () => { const v = (fb.w || []).filter(isV).pop(); return v ? v.s === VERDICT.ok : null; };
+          if (handed && verdict() === null) toMark++;
+          const draw = () => {
+            const v = verdict();
+            tile.innerHTML = `<div class="exm-h"><b>${lab(k)}</b>${handed ? "" : `<span class="exm-tag">still writing</span>`}<span class="sp"></span><button type="button" data-v="1" class="${v === true ? "on ok" : ""}">✓ Correct</button><button type="button" data-v="0" class="${v === false ? "on no" : ""}">✗ Not yet</button><button type="button" data-w title="Write on it in green">✏️</button></div><div class="exm-c"></div>`;
+            tile.querySelector(".exm-c").appendChild(npCanvas(d, fb, 380, true));
+            tile.querySelectorAll("[data-v]").forEach((b) => (b.onclick = async () => {
+              const ok = b.dataset.v === "1", was = verdict(); if (was === ok) return;
+              fb = { s: fb.s || [], w: (fb.w || []).filter((x) => !isV(x)).concat([{ x: NP.W - 210, y: 44, s: ok ? VERDICT.ok : VERDICT.no, c: ok ? "#1E8E3E" : "#C62828", z: 34, k: 1 }]) };
+              if (was === null) { toMark = Math.max(0, toMark - 1); ws.textContent = `${studs.length} student${studs.length === 1 ? "" : "s"} · ${toMark} to mark`; }
+              draw(); rtFb(sid(s), k, fb, true);
+              try { const r2 = await livePost({ t: "fb", id: sid(s), q: k, fb, label: lab(k), final: 1 }); if (!r2.ok) throw new Error(r2.error); } catch (e) { uiNote("Couldn't save that mark. Check the connection and press it again."); }
+            }));
+            tile.querySelector("[data-w]").onclick = () => npTeacherOne(s, k, { label: lab(k), pad: p, fb, q: qOf(k), onClose: () => load() });
+          };
+          draw();
+        });
+        count();
+      };
+      const queue = rows.slice(); await Promise.all([0, 1, 2, 3].map(async () => { while (queue.length && me === run) await one(queue.shift()); }));
+    }
+    w.querySelector("[data-r]").onclick = () => load(true);
+    load(true);
+  }
   // every student's latest notepad at a glance, refreshing every few seconds; click one to open it
   function openWall() {
     const w = document.createElement("div"); w.className = "lv-ov";
@@ -5676,6 +5843,7 @@ function openLive() {
     tick();
   }
   ov.querySelector("[data-wall]").onclick = () => { if (!liveKey()) return askKey(); openWall(); };
+  if (ov.querySelector("[data-exm]")) ov.querySelector("[data-exm]").onclick = () => { if (!liveKey()) return askKey(); openExitMark(); };
   ov.querySelector("[data-mon]").onclick = () => { if (!liveKey()) return askKey(); openMonitor(sel.value); };
   ov.querySelector("[data-gb]").onclick = async () => { if (!liveKey()) return askKey(); if (TB && TB.h.alive) return TB.h.show(); if (await rejoinBoard()) return; const got = await pickStudents({ cls: sel.value }); if (got) startBoard(got.list, got.mode); };
   boardBtns(); rejoinBoard(true);

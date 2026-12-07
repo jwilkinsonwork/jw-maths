@@ -12,8 +12,8 @@ Do Now pointers (Y=prev, W=4 back, M=16 back, Yr = Y7 U13 L5..L8, then Y7 U14):
  L1: U11 L12 / U11 L9 / U10 L5 / Y7 U13 L5 Highest common factor;  L2: U12 L1 / U11 L10 / U10 L6 / Y7 U13 L6 HCF and prime factorisation
  L3: U12 L2 / U11 L11 / U10 L7 / Y7 U13 L7 Lowest common multiple;  L4: U12 L3 / U11 L12 / U10 L8 / Y7 U13 L8 LCM and prime factorisation
  L5: U12 L4 / U12 L1 / U11 L1 / Y7 U14 L1;  L6: U12 L5 / U12 L2 / U11 L2 / Y7 U14 L2;  L7: U12 L6 / U12 L3 / U11 L3 / Y7 U14 L3;  L8: U12 L7 / U12 L4 / U11 L4 / Y7 U14 L4
-Live Drive ids: manifest 1GRW--cZqTYYZ4QyYVTrm3gOtKZizMGPl, home 1LqBwDLMfH425S3kLaZI-iOYqZDzJnxYh, u12-test 1X7oTlAg29nargTMwxGTihPB3T3MHq5Jr (u11-test 1RiTZBAN-UXtza6hl9-TBkPBp90z3w2Xq)
- u12-l1 1wtWoLvXA2KEz8w1A2DSIxIIwXOJt2wRA, u12-l2 10NA7K0Q74lqw16ZZnDO0fHn1tlceiHzo, u12-l3 1K_XSA8f4QL1cM3RKhbiRZZnoVlV7vNWW
+Live Drive ids (20:36 republish): manifest 1qD4KqUiFMesjcERBGllMdE1Y6f3KeLpi, home 1FDxpp59SZX79wRgXc7CzsMrgz6J2YBo5, u12-test 1CZ4TzXJMisvqhCGL0pZs4LoFR64z7ZxS (u11-test 1RiTZBAN-UXtza6hl9-TBkPBp90z3w2Xq)
+ u12-l1 1XJnuJqx14Zt79UbY8G8VJ62WuvB3gJ0m, u12-l2 1-yrPOvnEnkoYls16msMwGgRvi7U0F95N, u12-l3 1Xl36N02FnQeweMOuOH8927kZU2dsS7XW, u12-l4 1h5PIH_py2iMe65dEPOO553HU76MX5O0a
  2026-12-07: EVERY lesson (u5-l1 … u12-l3) was re-uploaded for the notepad maths tool, so the per-unit id lists in older STATE files are stale.
  To find current ids: search_files parentId = '1khfpVL0fAqvMf2MuCj7wpGzmat7oLb7f' and match titles "<id> <v>.html" to dist/manifest.json.
 
@@ -37,6 +37,19 @@ Live Drive ids: manifest 1GRW--cZqTYYZ4QyYVTrm3gOtKZizMGPl, home 1LqBwDLMfH425S3
 - 14:26 republish: smoother handwriting. PEN module (before NP; INK is the handwriting-recognition module): PEN.draw curves through points (corner rounding capped at R=4 units so long straight lines keep sharp corners), ink width per point in s.q (width×20; no q = even line, so old work draws as before but smoother); PEN.recorder (steady pen: speed-adaptive smoothing tau = 4+10·e^(−v/400) ms; ink: stylus pressure or speed); PEN.tidy on pen-up (Douglas–Peucker 0.3 units, keeps width changes); PEN.points = coalesced events. Notepad draws the stroke being written on canvas.live. Settings: npSet.steady "on"/"off", npSet.ink "ink"/"even" (defaults on/ink). Eraser keeps q aligned. Shared boards and the teacher's marking pen draw with PEN.draw. Tests /tmp/mxt/t6.py (saved data, rubber, settings), t7.py (old vs new pictures, compare.png).
 
 - 15:36 republish: (1) Live tally lag fixed. Students on the live database only check in with the script every 90 s, and the tally read its counts from the script. Now rtMergeLive also merges p.mc, and the tally subscribes to rtPresence (recount 250 ms after a change). Test /tmp/mxt/t8.py: 0.6 s. (2) MCQ/hinge answers were A in 377 of 426. build.py now runs mcq_order.order(L, LID) for u* lessons: deterministic balanced positions (seed lesson id), right answer moved, other options keep their order, why[] and graphs move too, notes relettered (option letters only; "A circle" left alone), m.was = where each option came from. Lessons are still WRITTEN with the right answer at A; the build does the rest. Engine mcMigrate() moves saved picks (state[key].pick, log[].i, mcp) using state.mcOrd[key] (the order each was saved in); renderSec calls mcMigrate(false). Distribution now A 103, B 99, C 100, D 100. Add "keepOrder": true to an MCQ to stop it being moved.
+
+- 20:36 republish (every lesson + new u12-l4): WRITTEN QUESTIONS (pilot on U12-L4; roll out to all 67 after J reviews).
+  * Practice (L.tiered rows [lo, q, a, x], written when x.ms = mark-scheme rows; x.twin {q, a, ms, graph}; x.graph): wCard. Write in the notepad → "I've finished: show me the answer" (needs NP.hasWork) → page locked (NP.lock(key, true): lk on strokes/maths, tl on text, d.cr = 1 blue pen), answer + mark scheme shown → student ticks ✓/✗ each row (st.sm), corrects in 🔵 blue pen (CORR #1E6FFF; locked original stays) → Done marking (st.ok, st.w0/w1 = NP.amount before/after reveal, st.tries, st.log). Short of full marks → twin card key `${key}~t`; twin short too → ✋ Ask my teacher.
+  * Exit ticket (L.exitWritten): writtenExit(); exWCard: confidence (required) → "Hand in (one go)" → locked, beatSoon(900, true) so the script's np index has the page. Teacher marks; ✗ on exA{i} opens exB{i} in the lesson. Verdict = fb.w item {s "✓ Correct"/"✗ Not yet", k: 1} (no Code.gs change). exVerdict(key).
+  * Teacher: Live class "✓ Mark exit tickets" (data-exm) → openExitMark: bumps RT /mon (every student checks in), waits 4 s, npFetch per student (4 at a time), tile per exA/exB page with ✓/✗/✏️; count of pages to mark. Rows show self-marked n/m, twin n/m, flags for little working before the answer / most writing after.
+  * Notepad payloads (script + RT) now carry cr and tl. exitHTML and the worksheet draw each exit item's own graph; worksheet practice draws x.graph.
+  * Tests: /tmp/mxt/t10.py (RT_TEST build /tmp/bu/u12l4_rt.html; restart /tmp/bu/mock.py first: it keeps state).
+
+## U12-L4 Finding your bearings (published, written-question pilot)
+- L.O.1 describing journeys on an isometric grid (legs = distance + bearing on 030/090/150/…); L.O.2 doing and undoing (reverse order, each bearing ±180°), closed equilateral journeys (+120° per corner).
+- make_u12l4.py (u12lib/kw4.py adds journey, isometric grid): jy(start, legs, names, back, extra, north, labs) with fit() box, shift() offset way-back lines, no repeated label when the journey closes; ends() = which point you end at. JS twins in u12-l4.lesson.js: FITBOXB4, SHIFTB4, JYB4.
+- Every tiered item has ms + twin. exitWritten: true; exit items carry their own graph.
+- Test: s_U12L4_closed (hard, step = 120° turn), j_U12L4_order (medium, reverse order; asks total distance back). Slots kept: 0-green-0 (all), 1-green-0, 0-yellow-1, 0-yellow-2, 0-red-2. Sim L1-4 totals 26-27, none broken. make_bank skips exit items that have a graph.
 
 ## U12-L1 Introduction to bearings (published)
 - L.O.1: clockwise from north, three figures, past S/W, compass points. L.O.2: walking regular polygons: + 360 ÷ n per side, past 360 take 360 off; find n.

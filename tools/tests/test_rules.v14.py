@@ -219,6 +219,420 @@ o("U7-L7", "m", "1-yellow-0", "each"); o("U7-L7", "m", "1-yellow-1", "last", 2, 
 o("U7-L7", "h", "0-red-0", "one", 2, why="time out, the wait, and time back"); o("U7-L7", "h", "0-red-1", "one", 2, why="two speeds and one total time"); o("U7-L7", "h", "0-red-2", "drop", why="the same skill as 0-yellow-2")
 o("U7-L7", "h", "1-red-0", "last", 2, q=[(r"How long does the whole run take\? ", "")], why="the distance out, the time back, then total ÷ total"); o("U7-L7", "h", "1-red-1", "one", 2, why="the time each way, then total ÷ total"); o("U7-L7", "h", "1-red-2", "one", 2, why="work back from an average speed")
 
+# U7-L8 Displacement-time graphs (2)
+o("U7-L8", "*", "x-", "drop", why=DUP)
+o("U7-L8", "e", "0-green-0", "one", 1); o("U7-L8", "e", "0-green-1", "one", 1); o("U7-L8", "e", "0-green-2", "one", 1)
+o("U7-L8", "e", "1-green-0", "drop", why="the same skill as Lesson 5's distance = speed × time"); o("U7-L8", "e", "1-green-1", "all", 1, why="distance and displacement only count together"); o("U7-L8", "e", "1-green-2", "drop", why=CHO)
+o("U7-L8", "m", "0-yellow-0", "each"); o("U7-L8", "m", "0-yellow-1", "each"); o("U7-L8", "m", "0-yellow-2", "drop", why="the displacement is the diameter given in the question")
+o("U7-L8", "m", "1-yellow-0", "drop", why="the same skill as 0-green-1"); o("U7-L8", "m", "1-yellow-1", "each"); o("U7-L8", "m", "1-yellow-2", "drop", why="the same skill as Lesson 5's speed from a graph")
+o("U7-L8", "h", "0-red-0", "all", 2, why="both corners one side from the start"); o("U7-L8", "h", "0-red-1", "drop", why="the same skill as 1-yellow-1"); o("U7-L8", "h", "0-red-2", "drop", why=CHO)
+o("U7-L8", "h", "1-red-0", "each"); o("U7-L8", "h", "1-red-1", "drop", why="replaced by a version that can be stepped or plain"); o("U7-L8", "h", "1-red-2", "each")
+
+# ================= Unit 8 Direct and inverse proportion =================
+# U8-L1 Multiplicative relationships
+o("U8-L1", "*", "x-", "drop", why=DUP)
+o("U8-L1", "e", "0-green-0", "each"); o("U8-L1", "e", "0-green-1", "one", 1); o("U8-L1", "e", "0-green-2", "drop", why=CHO)
+o("U8-L1", "e", "1-green-0", "drop", why=HINT); o("U8-L1", "e", "1-green-1", "one", 1); o("U8-L1", "e", "1-green-2", "one", 1)
+o("U8-L1", "m", "0-yellow-0", "drop", why=REPL); o("U8-L1", "m", "0-yellow-1", "each"); o("U8-L1", "m", "0-yellow-2", "drop", why=CHO)
+o("U8-L1", "m", "1-yellow-0", "drop", why=CHO); o("U8-L1", "m", "1-yellow-1", "each"); o("U8-L1", "m", "1-yellow-2", "drop", why="the same skill as 1-yellow-1")
+o("U8-L1", "h", "0-red-0", "one", 2, mv="medium", why="find the scale factor from one part"); o("U8-L1", "h", "0-red-1", "each"); o("U8-L1", "h", "0-red-2", "one", 2, why="add, then simplify")
+o("U8-L1", "h", "1-red-0", "drop", why=REPL); o("U8-L1", "h", "1-red-1", "each"); o("U8-L1", "h", "1-red-2", "dep", d=0, why="the two areas justify which is proportional")
+
+# U8-L2 Introduction to conversion
+o("U8-L2", "*", "x-", "drop", why=DUP)
+o("U8-L2", "e", "0-green-0", "drop", why="the same skill as Lesson 1's constant from a table"); o("U8-L2", "e", "0-green-1", "one", 1); o("U8-L2", "e", "0-green-2", "drop", why=CHO)
+o("U8-L2", "e", "1-green-0", "one", 1); o("U8-L2", "e", "1-green-1", "one", 1); o("U8-L2", "e", "1-green-2", "drop", why="the same skill as Lesson 1's ratio table")
+o("U8-L2", "m", "0-yellow-0", "each"); o("U8-L2", "m", "0-yellow-1", "each"); o("U8-L2", "m", "0-yellow-2", "drop", why="the same skill as 0-yellow-1")
+o("U8-L2", "m", "1-yellow-0", "each"); o("U8-L2", "m", "1-yellow-1", "each"); o("U8-L2", "m", "1-yellow-2", "drop", why="the same skill as 0-yellow-1")
+o("U8-L2", "h", "0-red-0", "each"); o("U8-L2", "h", "0-red-1", "drop", why="the same skill as 0-yellow-1"); o("U8-L2", "h", "0-red-2", "each")
+o("U8-L2", "h", "1-red-0", "each"); o("U8-L2", "h", "1-red-1", "dep", d=1, why="the mass in kg justifies over or not"); o("U8-L2", "h", "1-red-2", "each")
+
+# U8-L3 Direct proportion in the Cartesian plane
+o("U8-L3", "*", "x-", "drop", why=DUP)
+o("U8-L3", "e", "0-green-0", "one", 1); o("U8-L3", "e", "0-green-1", "drop", why=HINT); o("U8-L3", "e", "0-green-2", "drop", why=CHO)
+o("U8-L3", "e", "1-green-0", "one", 1); o("U8-L3", "e", "1-green-1", "drop", why="the same skill as Lesson 2's conversions"); o("U8-L3", "e", "1-green-2", "drop", why="the same skill as reading the conversion graph")
+o("U8-L3", "m", "0-yellow-0", "drop", why="the same skill as Lesson 1's constant questions"); o("U8-L3", "m", "0-yellow-1", "one", 1); o("U8-L3", "m", "0-yellow-2", "last", 1, q=[(r"Is the cost directly proportional to the miles\? ", "")])
+o("U8-L3", "m", "1-yellow-0", "drop", why="the same skill as Lesson 2's conversions both ways"); o("U8-L3", "m", "1-yellow-1", "one", 1); o("U8-L3", "m", "1-yellow-2", "dep", d=0, why="the distance in km justifies which is further")
+o("U8-L3", "h", "0-red-0", "drop", why=CHO); o("U8-L3", "h", "0-red-1", "last", 2, q=[(r"Does it pass through \(\d+, \d+\)\? ", "")], why="a constant that isn't a whole number"); o("U8-L3", "h", "0-red-2", "last", 2, why="choose the graph through the origin, then use it")
+o("U8-L3", "h", "1-red-0", "each"); o("U8-L3", "h", "1-red-1", "one", 2, why="two conversions in a row"); o("U8-L3", "h", "1-red-2", "last", 2, q=[(r"Is it direct proportion\? ", "")], why="a straight line that isn't direct proportion")
+
+# U8-L4 Gradient and the constant of proportionality
+o("U8-L4", "*", "x-", "drop", why=DUP)
+o("U8-L4", "e", "0-green-0", "one", 1); o("U8-L4", "e", "0-green-1", "drop", why="the same skill as Lesson 1's y = kx"); o("U8-L4", "e", "0-green-2", "drop", why=CHO)
+o("U8-L4", "e", "1-green-0", "drop", why="the same skill as Lesson 2's conversions"); o("U8-L4", "e", "1-green-1", "drop", why="the same skill as Lesson 2's conversions"); o("U8-L4", "e", "1-green-2", "one", 1)
+o("U8-L4", "m", "0-yellow-0", "drop", why="the same skill as Lesson 3's line through the origin"); o("U8-L4", "m", "0-yellow-1", "each"); o("U8-L4", "m", "0-yellow-2", "dep", d=0, why="the gradient justifies which line is steeper")
+o("U8-L4", "m", "1-yellow-0", "each"); o("U8-L4", "m", "1-yellow-1", "each"); o("U8-L4", "m", "1-yellow-2", "drop", why="the same skill as 1-yellow-0")
+o("U8-L4", "h", "0-red-0", "last", 2, q=[(r"Does it pass through \(\d+, \d+\)\? ", "")], why="a decimal gradient, used backwards"); o("U8-L4", "h", "0-red-1", "one", 2, why="two gradients at the same x"); o("U8-L4", "h", "0-red-2", "one", 2, why="find a gradient, scale it, then use it")
+o("U8-L4", "h", "1-red-0", "each"); o("U8-L4", "h", "1-red-1", "one", 2, why="swap the axes: the reciprocal gradient"); o("U8-L4", "h", "1-red-2", "each")
+
+# U8-L5 Unitary method
+o("U8-L5", "*", "x-", "drop", why=DUP)
+o("U8-L5", "e", "0-green-0", "one", 1); o("U8-L5", "e", "0-green-1", "drop", why="the same skill as Lesson 1's multiplying up"); o("U8-L5", "e", "0-green-2", "drop", why="the same skill as 0-yellow-0")
+o("U8-L5", "e", "1-green-0", "one", 1); o("U8-L5", "e", "1-green-1", "one", 1); o("U8-L5", "e", "1-green-2", "drop", why="the same skill as 1-green-0")
+o("U8-L5", "m", "0-yellow-0", "each"); o("U8-L5", "m", "0-yellow-1", "drop", why="the same skill as 0-yellow-0"); o("U8-L5", "m", "0-yellow-2", "dep", d=1, why="the cost of one can justifies the choice")
+o("U8-L5", "m", "1-yellow-0", "each"); o("U8-L5", "m", "1-yellow-1", "each"); o("U8-L5", "m", "1-yellow-2", "one", 1)
+o("U8-L5", "h", "0-red-0", "each"); o("U8-L5", "h", "0-red-1", "one", 2, why="rate per litre, then scale"); o("U8-L5", "h", "0-red-2", "each")
+o("U8-L5", "h", "1-red-0", "drop", why="the same skill as 1-yellow-0"); o("U8-L5", "h", "1-red-1", "one", 2, why="a fraction constant used backwards"); o("U8-L5", "h", "1-red-2", "each")
+
+# U8-L6 Non-integer constants and reciprocals
+o("U8-L6", "*", "x-", "drop", why=DUP)
+o("U8-L6", "e", "0-green-0", "one", 1); o("U8-L6", "e", "0-green-1", "one", 1); o("U8-L6", "e", "0-green-2", "drop", why="the same skill as 0-yellow-1")
+o("U8-L6", "e", "1-green-0", "drop", why="the same skill as 1-green-1"); o("U8-L6", "e", "1-green-1", "one", 1); o("U8-L6", "e", "1-green-2", "drop", why="the same skill as 1-yellow-1")
+o("U8-L6", "m", "0-yellow-0", "each"); o("U8-L6", "m", "0-yellow-1", "each"); o("U8-L6", "m", "0-yellow-2", "one", 1)
+o("U8-L6", "m", "1-yellow-0", "one", 1); o("U8-L6", "m", "1-yellow-1", "each"); o("U8-L6", "m", "1-yellow-2", "drop", why="the same skill as 1-red-0")
+o("U8-L6", "h", "0-red-0", "each"); o("U8-L6", "h", "0-red-1", "each"); o("U8-L6", "h", "0-red-2", "dep", d=1, why="the costs per kg justify the choice")
+o("U8-L6", "h", "1-red-0", "each"); o("U8-L6", "h", "1-red-1", "drop", why="a 4-way choice the number can't justify"); o("U8-L6", "h", "1-red-2", "each")
+
+# U8-L7 Inverse proportion (1)
+o("U8-L7", "*", "x-", "drop", why=DUP)
+o("U8-L7", "e", "0-green-0", "one", 1); o("U8-L7", "e", "0-green-1", "drop", why="the same skill as 0-green-0"); o("U8-L7", "e", "0-green-2", "drop", why="the same skill as 0-green-0")
+o("U8-L7", "e", "1-green-0", "drop", why="the same skill as 1-green-1"); o("U8-L7", "e", "1-green-1", "dep", d=1, why="the product justifies the choice"); o("U8-L7", "e", "1-green-2", "dep", d=1, why="the product or quotient justifies the choice")
+o("U8-L7", "m", "0-yellow-0", "each"); o("U8-L7", "m", "0-yellow-1", "drop", why="the same skill as 0-yellow-0"); o("U8-L7", "m", "0-yellow-2", "drop", why="the same skill as 0-yellow-0")
+o("U8-L7", "m", "1-yellow-0", "each"); o("U8-L7", "m", "1-yellow-1", "dep", d=1, why="the missing value shows the type was used"); o("U8-L7", "m", "1-yellow-2", "dep", d=1, why="the missing value shows the type was used")
+o("U8-L7", "h", "0-red-0", "each"); o("U8-L7", "h", "0-red-1", "one", 2, why="scale the width, so divide the length"); o("U8-L7", "h", "0-red-2", "drop", why="the same skill as 0-red-0")
+o("U8-L7", "h", "1-red-0", "drop", why="the same skill as 1-yellow-0"); o("U8-L7", "h", "1-red-1", "dep", d=1, why="the product shows why it is neither"); o("U8-L7", "h", "1-red-2", "drop", why=YN)
+
+# U8-L8 Inverse proportion (2)
+o("U8-L8", "*", "x-", "drop", why=DUP)
+o("U8-L8", "e", "0-green-0", "drop", why="the same skill as Lesson 7's product"); o("U8-L8", "e", "0-green-1", "drop", why="the same skill as 0-yellow-0"); o("U8-L8", "e", "0-green-2", "one", 1)
+o("U8-L8", "e", "1-green-0", "one", 1); o("U8-L8", "e", "1-green-1", "one", 1); o("U8-L8", "e", "1-green-2", "drop", why="the same skill as 1-yellow-0")
+o("U8-L8", "m", "0-yellow-0", "one", 1); o("U8-L8", "m", "0-yellow-1", "one", 2, why="distance first, then time"); o("U8-L8", "m", "0-yellow-2", "each")
+o("U8-L8", "m", "1-yellow-0", "one", 1); o("U8-L8", "m", "1-yellow-1", "each"); o("U8-L8", "m", "1-yellow-2", "drop", why="the same skill as 1-red-1")
+o("U8-L8", "h", "0-red-0", "each"); o("U8-L8", "h", "0-red-1", "drop", why="the same skill as 0-yellow-1"); o("U8-L8", "h", "0-red-2", "one", 2, why="the new total of dogs, then the product")
+o("U8-L8", "h", "1-red-0", "drop", why="the same skill as 1-yellow-1"); o("U8-L8", "h", "1-red-1", "each"); o("U8-L8", "h", "1-red-2", "one", 2, why="person-days, then divide by the days")
+
+# U8-L9 Direct and inverse proportion
+o("U8-L9", "*", "x-", "drop", why=DUP)
+o("U8-L9", "e", "0-green-0", "drop", why="the same skill as Lesson 7's direct-or-inverse tables"); o("U8-L9", "e", "0-green-1", "drop", why="the same skill as Lesson 7's direct-or-inverse tables"); o("U8-L9", "e", "0-green-2", "drop", why="the same skill as Lesson 7's graphs")
+o("U8-L9", "e", "1-green-0", "one", 1); o("U8-L9", "e", "1-green-1", "drop", why="the same skill as Lesson 7's product"); o("U8-L9", "e", "1-green-2", "each")
+o("U8-L9", "m", "0-yellow-0", "dep", d=1, why="the constant shows the type was understood"); o("U8-L9", "m", "0-yellow-1", "drop", why="the same skill as 0-yellow-0"); o("U8-L9", "m", "0-yellow-2", "dep", d=1, why="the next value shows the pattern was understood")
+o("U8-L9", "m", "1-yellow-0", "each"); o("U8-L9", "m", "1-yellow-1", "each"); o("U8-L9", "m", "1-yellow-2", "drop", why="the same skill as Lesson 5's unitary method")
+o("U8-L9", "h", "0-red-0", "drop", why="the same skill as Lesson 7's direct-or-inverse tables"); o("U8-L9", "h", "0-red-1", "dep", d=1, why="the constant justifies the type"); o("U8-L9", "h", "0-red-2", "dep", d=1, why="the corrected value justifies 'neither'")
+o("U8-L9", "h", "1-red-0", "each"); o("U8-L9", "h", "1-red-1", "drop", why="the same skill as Lesson 8's taps"); o("U8-L9", "h", "1-red-2", "dep", d=1, why="the missing value shows the type was used")
+
+# U8-L10 Generalising proportion
+o("U8-L10", "*", "x-", "drop", why=DUP)
+o("U8-L10", "e", "0-green-0", "drop", why="the same skill as Lesson 9's direct constant"); o("U8-L10", "e", "0-green-1", "drop", why="the same skill as Lesson 9's inverse constant"); o("U8-L10", "e", "0-green-2", "dep", d=1, why="k shows the form was chosen correctly")
+o("U8-L10", "e", "1-green-0", "dep", d=1, why="the value shows the equation was used"); o("U8-L10", "e", "1-green-1", "drop", why="the same skill as 1-green-0"); o("U8-L10", "e", "1-green-2", "drop", why="the same skill as Lesson 7's graphs")
+o("U8-L10", "m", "0-yellow-0", "drop", why="the same skill as Lesson 9's stepped direct question"); o("U8-L10", "m", "0-yellow-1", "drop", why="the same skill as Lesson 9's stepped inverse question"); o("U8-L10", "m", "0-yellow-2", "drop", why="the same skill as 0-green-2")
+o("U8-L10", "m", "1-yellow-0", "dep", d=1, why="the value shows the equation was used"); o("U8-L10", "m", "1-yellow-1", "each"); o("U8-L10", "m", "1-yellow-2", "one", 1)
+o("U8-L10", "h", "0-red-0", "each"); o("U8-L10", "h", "0-red-1", "each"); o("U8-L10", "h", "0-red-2", "drop", why="the same skill as 0-red-0")
+o("U8-L10", "h", "1-red-0", "one", 2, why="solve with a decimal"); o("U8-L10", "h", "1-red-1", "one", 2, why="classify four equations"); o("U8-L10", "h", "1-red-2", "each")
+
+# U8-L11 Speed, distance and time
+o("U8-L11", "*", "x-", "drop", why=DUP)
+o("U8-L11", "e", "0-green-0", "one", 1); o("U8-L11", "e", "0-green-1", "dep", d=1, why="the constant shows why it is direct"); o("U8-L11", "e", "0-green-2", "drop", why="the same skill as Lesson 4's gradient")
+o("U8-L11", "e", "1-green-0", "one", 1); o("U8-L11", "e", "1-green-1", "one", 1); o("U8-L11", "e", "1-green-2", "drop", why="the same skill as 0-green-0")
+o("U8-L11", "m", "0-yellow-0", "drop", why="the same skill as 0-green-0"); o("U8-L11", "m", "0-yellow-1", "drop", why="the same skill as Lesson 8's speed and time"); o("U8-L11", "m", "0-yellow-2", "dep", d=1, why="the distance shows why it is direct")
+o("U8-L11", "m", "1-yellow-0", "one", 1); o("U8-L11", "m", "1-yellow-1", "each"); o("U8-L11", "m", "1-yellow-2", "one", 2, why="minutes into hours, then divide")
+o("U8-L11", "h", "0-red-0", "dep", d=1, why="the constant justifies 'inverse'"); o("U8-L11", "h", "0-red-1", "each"); o("U8-L11", "h", "0-red-2", "one", 2, why="the distance first, then the speed")
+o("U8-L11", "h", "1-red-0", "each"); o("U8-L11", "h", "1-red-1", "each"); o("U8-L11", "h", "1-red-2", "dep", d=1, why="the difference shows who is faster")
+
+# U8-L12 Percentage change with speed, distance and time
+o("U8-L12", "*", "x-", "drop", why=DUP)
+o("U8-L12", "e", "0-green-0", "one", 1); o("U8-L12", "e", "0-green-1", "drop", why="the same skill as 0-green-0"); o("U8-L12", "e", "0-green-2", "one", 1)
+o("U8-L12", "e", "1-green-0", "one", 1); o("U8-L12", "e", "1-green-1", "drop", why="the same skill as 1-yellow-0"); o("U8-L12", "e", "1-green-2", "drop", why="the same skill as Lesson 8's speed and time")
+o("U8-L12", "m", "0-yellow-0", "each"); o("U8-L12", "m", "0-yellow-1", "drop", why="the same skill as 0-yellow-0"); o("U8-L12", "m", "0-yellow-2", "each")
+o("U8-L12", "m", "1-yellow-0", "one", 1); o("U8-L12", "m", "1-yellow-1", "one", 2, why="the reciprocal, then compare with 100%"); o("U8-L12", "m", "1-yellow-2", "drop", why="the same skill as 1-yellow-1")
+o("U8-L12", "h", "0-red-0", "each"); o("U8-L12", "h", "0-red-1", "drop", why="needs decimal × decimal"); o("U8-L12", "h", "0-red-2", "one", 2, why="the distance multiplier gives the speed change")
+o("U8-L12", "h", "1-red-0", "one", 2, why="time multiplier, then its reciprocal"); o("U8-L12", "h", "1-red-1", "one", 2, why="hours to minutes, then the reciprocal"); o("U8-L12", "h", "1-red-2", "drop", why="a rounded answer")
+
+# ================= Unit 9 Univariate data =================
+# U9-L1 Types of data
+o("U9-L1", "*", "x-", "drop", why=DUP)
+o("U9-L1", "e", "0-green-0", "drop", why=CHO); o("U9-L1", "e", "0-green-1", "drop", why=CHO); o("U9-L1", "e", "0-green-2", "one", 1)
+o("U9-L1", "e", "1-green-0", "drop", why=CHO); o("U9-L1", "e", "1-green-1", "drop", why=CHO); o("U9-L1", "e", "1-green-2", "one", 1)
+o("U9-L1", "m", "0-yellow-0", "drop", why=CHO); o("U9-L1", "m", "0-yellow-1", "drop", why=CHO); o("U9-L1", "m", "0-yellow-2", "each")
+o("U9-L1", "m", "1-yellow-0", "drop", why=CHO); o("U9-L1", "m", "1-yellow-1", "drop", why=CHO); o("U9-L1", "m", "1-yellow-2", "drop", why="the same skill as the easy missing-box question")
+o("U9-L1", "h", "0-red-0", "dep", d=1, why="the count of amounts shows why it is discrete"); o("U9-L1", "h", "0-red-1", "drop", why=CHO); o("U9-L1", "h", "0-red-2", "drop", why=CHO)
+o("U9-L1", "h", "1-red-0", "drop", why=YN); o("U9-L1", "h", "1-red-1", "drop", why=CHO); o("U9-L1", "h", "1-red-2", "drop", why=CHO)
+
+# U9-L2 Data collection
+o("U9-L2", "*", "x-", "drop", why=DUP)
+o("U9-L2", "e", "0-green-0", "one", 1); o("U9-L2", "e", "0-green-1", "drop", why="the same skill as 0-green-0"); o("U9-L2", "e", "0-green-2", "one", 1)
+o("U9-L2", "e", "1-green-0", "drop", why=CHO); o("U9-L2", "e", "1-green-1", "one", 1); o("U9-L2", "e", "1-green-2", "one", 1)
+o("U9-L2", "m", "0-yellow-0", "each"); o("U9-L2", "m", "0-yellow-1", "one", 1); o("U9-L2", "m", "0-yellow-2", "one", 2, why="work out blue and green, then add")
+o("U9-L2", "m", "1-yellow-0", "one", 1); o("U9-L2", "m", "1-yellow-1", "drop", why="the same skill as 1-green-2"); o("U9-L2", "m", "1-yellow-2", "drop", why="the same skill as 1-green-1")
+o("U9-L2", "h", "0-red-0", "one", 2, why="the missing frequency, then a percentage"); o("U9-L2", "h", "0-red-1", "drop", why="the same skill as 0-green-0"); o("U9-L2", "h", "0-red-2", "one", 2, why="share what's left in a ratio")
+o("U9-L2", "h", "1-red-0", "drop", why="replaced by the stepped grouped percentage question"); o("U9-L2", "h", "1-red-1", "drop", why=YN); o("U9-L2", "h", "1-red-2", "drop", why="the same skill as 1-green-1")
+
+# U9-L3 Representing data
+o("U9-L3", "*", "x-", "drop", why=DUP)
+o("U9-L3", "e", "0-green-0", "drop", why="the same skill as 0-green-2"); o("U9-L3", "e", "0-green-1", "drop", why="the same skill as Lesson 2's tallies"); o("U9-L3", "e", "0-green-2", "one", 1)
+o("U9-L3", "e", "1-green-0", "drop", why=CHO); o("U9-L3", "e", "1-green-1", "one", 1); o("U9-L3", "e", "1-green-2", "each")
+o("U9-L3", "m", "0-yellow-0", "each"); o("U9-L3", "m", "0-yellow-1", "drop", why=REPL); o("U9-L3", "m", "0-yellow-2", "drop", why="the same skill as Lesson 2's grouped percentage")
+o("U9-L3", "m", "1-yellow-0", "drop", why="the same skill as the stepped missing bar"); o("U9-L3", "m", "1-yellow-1", "one", 1); o("U9-L3", "m", "1-yellow-2", "drop", why="the same skill as 0-green-2")
+o("U9-L3", "h", "0-red-0", "one", 2, why="read a scale part of the way between gridlines"); o("U9-L3", "h", "0-red-1", "one", 2, why="form and solve an equation from bar heights"); o("U9-L3", "h", "0-red-2", "one", 2, why="three related bars from a total")
+o("U9-L3", "h", "1-red-0", "each"); o("U9-L3", "h", "1-red-1", "one", 2, why="overlapping groups count people twice"); o("U9-L3", "h", "1-red-2", "one", 2, why="a skipped number shifts the scale")
+
+# U9-L4 Comparing representations
+o("U9-L4", "*", "x-", "drop", why=DUP)
+o("U9-L4", "e", "0-green-0", "drop", why="the same skill as 0-green-2"); o("U9-L4", "e", "0-green-1", "one", 1); o("U9-L4", "e", "0-green-2", "one", 1)
+o("U9-L4", "e", "1-green-0", "one", 1); o("U9-L4", "e", "1-green-1", "drop", why=CHO); o("U9-L4", "e", "1-green-2", "drop", why="the same skill as 1-green-0")
+o("U9-L4", "m", "0-yellow-0", "one", 1); o("U9-L4", "m", "0-yellow-1", "drop", why="the same skill as the stepped comparison"); o("U9-L4", "m", "0-yellow-2", "one", 1)
+o("U9-L4", "m", "1-yellow-0", "drop", why="the same skill as 0-red-1"); o("U9-L4", "m", "1-yellow-1", "drop", why="the same skill as 1-green-0"); o("U9-L4", "m", "1-yellow-2", "each")
+o("U9-L4", "h", "0-red-0", "drop", why=REPL); o("U9-L4", "h", "0-red-1", "one", 2, why="two sectors, then the rest"); o("U9-L4", "h", "0-red-2", "one", 2, why="from a non-unit fraction to the total, then another sector")
+o("U9-L4", "h", "1-red-0", "one", 2, why="a total from a fraction, then a missing bar"); o("U9-L4", "h", "1-red-1", "one", 2, why="compare two sectors to scale a bar"); o("U9-L4", "h", "1-red-2", "drop", why="the same skill as the stepped comparison")
+
+# U9-L5 The mean
+o("U9-L5", "*", "x-", "drop", why=DUP)
+o("U9-L5", "e", "0-green-0", "drop", why="the same skill as 0-green-2"); o("U9-L5", "e", "0-green-1", "drop", why="the same skill as 0-green-2"); o("U9-L5", "e", "0-green-2", "one", 1)
+o("U9-L5", "e", "1-green-0", "one", 1); o("U9-L5", "e", "1-green-1", "drop", why=REPL); o("U9-L5", "e", "1-green-2", "drop", why="the same skill as the stepped missing value")
+o("U9-L5", "m", "0-yellow-0", "one", 1); o("U9-L5", "m", "0-yellow-1", "one", 1); o("U9-L5", "m", "0-yellow-2", "drop", why="the same skill as 0-green-2")
+o("U9-L5", "m", "1-yellow-0", "drop", why="the same skill as the stepped missing value"); o("U9-L5", "m", "1-yellow-1", "drop", why="the same skill as the stepped missing value"); o("U9-L5", "m", "1-yellow-2", "drop", why="the same skill as the stepped missing value")
+o("U9-L5", "h", "0-red-0", "one", 2, why="find the level, then the cubes to move"); o("U9-L5", "h", "0-red-1", "one", 2, why="a total from two groups, then share"); o("U9-L5", "h", "0-red-2", "one", 2, why="reason about every value changing")
+o("U9-L5", "h", "1-red-0", "one", 2, why="the total, then share between equal unknowns"); o("U9-L5", "h", "1-red-1", "drop", why="the same skill as 1-red-0"); o("U9-L5", "h", "1-red-2", "one", 2, why="two totals from two means")
+
+# U9-L6 Using the mean
+o("U9-L6", "*", "x-", "drop", why=DUP)
+o("U9-L6", "e", "0-green-0", "one", 1); o("U9-L6", "e", "0-green-1", "drop", why="the same skill as 0-green-0"); o("U9-L6", "e", "0-green-2", "drop", why="the same skill as 0-green-0")
+o("U9-L6", "e", "1-green-0", "one", 1); o("U9-L6", "e", "1-green-1", "drop", why="the same skill as 1-green-0"); o("U9-L6", "e", "1-green-2", "drop", why="the same skill as 1-green-0")
+o("U9-L6", "m", "0-yellow-0", "drop", why=REPL); o("U9-L6", "m", "0-yellow-1", "one", 1); o("U9-L6", "m", "0-yellow-2", "drop", why="the same skill as the stepped comparison")
+o("U9-L6", "m", "1-yellow-0", "drop", why=CHO); o("U9-L6", "m", "1-yellow-1", "drop", why="the same skill as 1-green-0"); o("U9-L6", "m", "1-yellow-2", "one", 1)
+o("U9-L6", "h", "0-red-0", "one", 2, why="see that the total doesn't change, then share"); o("U9-L6", "h", "0-red-1", "one", 2, why="two totals, then the mean of what's left"); o("U9-L6", "h", "0-red-2", "drop", why="the same skill as 0-red-1")
+o("U9-L6", "h", "1-red-0", "one", 2, why="reason about the smallest other values"); o("U9-L6", "h", "1-red-1", "drop", why="the same skill as 1-yellow-2"); o("U9-L6", "h", "1-red-2", "one", 2, why="a total from a decimal mean, then a missing value")
+
+# U9-L7 A changing mean
+o("U9-L7", "*", "x-", "drop", why=DUP)
+o("U9-L7", "e", "0-green-0", "one", 1); o("U9-L7", "e", "0-green-1", "drop", why="the same skill as 0-green-0"); o("U9-L7", "e", "0-green-2", "drop", why="the same skill as 0-green-0")
+o("U9-L7", "e", "1-green-0", "one", 1); o("U9-L7", "e", "1-green-1", "drop", why="the same skill as 1-green-0"); o("U9-L7", "e", "1-green-2", "drop", why="the same skill as 1-green-0")
+o("U9-L7", "m", "0-yellow-0", "one", 1); o("U9-L7", "m", "0-yellow-1", "drop", why="the same skill as 0-green-0"); o("U9-L7", "m", "0-yellow-2", "one", 1)
+o("U9-L7", "m", "1-yellow-0", "drop", why="the same skill as 1-green-0"); o("U9-L7", "m", "1-yellow-1", "drop", why="the same skill as 1-green-0"); o("U9-L7", "m", "1-yellow-2", "drop", why=REPL)
+o("U9-L7", "h", "0-red-0", "one", 2, why="several new values change the total and the count"); o("U9-L7", "h", "0-red-1", "drop", why="the same skill as 0-green-0"); o("U9-L7", "h", "0-red-2", "one", 2, why="a replacement: same count, new total")
+o("U9-L7", "h", "1-red-0", "one", 2, why="the change in total shared between two values"); o("U9-L7", "h", "1-red-1", "one", 2, why="a group's mean from the combined mean"); o("U9-L7", "h", "1-red-2", "one", 2, why="a changed value from the change in total")
+
+# U9-L8 Means from frequency tables
+o("U9-L8", "*", "x-", "drop", why=DUP)
+o("U9-L8", "e", "0-green-0", "one", 1); o("U9-L8", "e", "0-green-1", "drop", why="the same skill as 0-green-0"); o("U9-L8", "e", "0-green-2", "drop", why="the same skill as 0-green-0")
+o("U9-L8", "e", "1-green-0", "one", 1); o("U9-L8", "e", "1-green-1", "drop", why="the same skill as the stepped mean"); o("U9-L8", "e", "1-green-2", "drop", why=REPL)
+o("U9-L8", "m", "0-yellow-0", "one", 1); o("U9-L8", "m", "0-yellow-1", "one", 1); o("U9-L8", "m", "0-yellow-2", "drop", why="the same skill as 0-green-0")
+o("U9-L8", "m", "1-yellow-0", "drop", why="the same skill as the stepped mean"); o("U9-L8", "m", "1-yellow-1", "drop", why="the same skill as the stepped mean"); o("U9-L8", "m", "1-yellow-2", "drop", why="the same skill as the stepped mean")
+o("U9-L8", "h", "0-red-0", "one", 2, why="a total from a percentage, then a missing frequency"); o("U9-L8", "h", "0-red-1", "one", 2, why="a frequency that is a fraction of a total that includes it"); o("U9-L8", "h", "0-red-2", "drop", why="the same skill as 0-yellow-2")
+o("U9-L8", "h", "1-red-0", "one", 2, why="a missing frequency from the mean"); o("U9-L8", "h", "1-red-1", "one", 2, why="form and solve an equation from the mean"); o("U9-L8", "h", "1-red-2", "drop", why="the same skill as 1-red-1")
+
+# U9-L9 Mode, median and range
+o("U9-L9", "*", "x-", "drop", why=DUP)
+o("U9-L9", "e", "0-green-0", "one", 1); o("U9-L9", "e", "0-green-1", "drop", why="the same skill as 0-yellow-1"); o("U9-L9", "e", "0-green-2", "drop", why="the same skill as the stepped median")
+o("U9-L9", "e", "1-green-0", "one", 1); o("U9-L9", "e", "1-green-1", "drop", why="the same skill as Lesson 5"); o("U9-L9", "e", "1-green-2", "drop", why="the same skill as 1-green-0")
+o("U9-L9", "m", "0-yellow-0", "drop", why=REPL); o("U9-L9", "m", "0-yellow-1", "one", 1); o("U9-L9", "m", "0-yellow-2", "drop", why="the same skill as the stepped median")
+o("U9-L9", "m", "1-yellow-0", "drop", why="the same skill as Lesson 5"); o("U9-L9", "m", "1-yellow-1", "one", 1); o("U9-L9", "m", "1-yellow-2", "one", 1)
+o("U9-L9", "h", "0-red-0", "one", 2, why="combine mode, median and range"); o("U9-L9", "h", "0-red-1", "one", 2, why="a missing value from the median"); o("U9-L9", "h", "0-red-2", "drop", why="the same skill as 0-yellow-1")
+o("U9-L9", "h", "1-red-0", "one", 2, why="use the median and the mean together"); o("U9-L9", "h", "1-red-1", "one", 2, why="the mean from the median, then x"); o("U9-L9", "h", "1-red-2", "drop", why="the same skill as Lesson 7")
+
+# U9-L10 Changing mean, median, mode and range
+o("U9-L10", "*", "x-", "drop", why=DUP)
+o("U9-L10", "e", "0-green-0", "one", 1); o("U9-L10", "e", "0-green-1", "one", 1); o("U9-L10", "e", "0-green-2", "drop", why="the same skill as 0-yellow-0")
+o("U9-L10", "e", "1-green-0", "one", 1); o("U9-L10", "e", "1-green-1", "one", 1); o("U9-L10", "e", "1-green-2", "drop", why="the same skill as 1-green-0")
+o("U9-L10", "m", "0-yellow-0", "one", 1); o("U9-L10", "m", "0-yellow-1", "one", 1); o("U9-L10", "m", "0-yellow-2", "drop", why="the same skill as 0-green-0")
+o("U9-L10", "m", "1-yellow-0", "drop", why="the same skill as Lesson 9"); o("U9-L10", "m", "1-yellow-1", "drop", why=REPL); o("U9-L10", "m", "1-yellow-2", "drop", why="the same skill as Lesson 5")
+o("U9-L10", "h", "0-red-0", "one", 2, why="two changes in a row"); o("U9-L10", "h", "0-red-1", "drop", why="the same skill as 0-red-0"); o("U9-L10", "h", "0-red-2", "one", 2, why="find the multiplier from the range, then use it")
+o("U9-L10", "h", "1-red-0", "one", 2, why="build five numbers from four measures"); o("U9-L10", "h", "1-red-1", "one", 2, why="build four numbers from mode, median and mean"); o("U9-L10", "h", "1-red-2", "drop", why="the same skill as 1-green-0")
+
+# U9-L11 Averages from bar charts and frequency tables
+o("U9-L11", "*", "x-", "drop", why=DUP)
+o("U9-L11", "e", "0-green-0", "drop", why="the same skill as 0-green-2"); o("U9-L11", "e", "0-green-1", "one", 1); o("U9-L11", "e", "0-green-2", "one", 1)
+o("U9-L11", "e", "1-green-0", "drop", why="the same skill as 0-green-2"); o("U9-L11", "e", "1-green-1", "drop", why="the same skill as 0-green-1"); o("U9-L11", "e", "1-green-2", "drop", why=REPL)
+o("U9-L11", "m", "0-yellow-0", "drop", why="the same skill as the stepped median"); o("U9-L11", "m", "0-yellow-1", "drop", why="the same skill as the stepped median"); o("U9-L11", "m", "0-yellow-2", "drop", why="the same skill as Lesson 8")
+o("U9-L11", "m", "1-yellow-0", "drop", why="the same skill as the stepped median"); o("U9-L11", "m", "1-yellow-1", "drop", why="the same skill as the stepped median"); o("U9-L11", "m", "1-yellow-2", "drop", why="the same skill as Lesson 8")
+o("U9-L11", "h", "0-red-0", "drop", why="the same skill as Lesson 8"); o("U9-L11", "h", "0-red-1", "one", 2, why="a frequency that makes a unique mode"); o("U9-L11", "h", "0-red-2", "one", 2, why="test values of k against the median")
+o("U9-L11", "h", "1-red-0", "one", 2, why="satisfy the mode and the median together"); o("U9-L11", "h", "1-red-1", "one", 2, why="a new middle position after adding data"); o("U9-L11", "h", "1-red-2", "drop", why="the same skill as Lesson 8")
+
+# U9-L12 The 'average' Year 8 student
+o("U9-L12", "*", "x-", "drop", why=DUP)
+o("U9-L12", "e", "0-green-0", "drop", why=CHO); o("U9-L12", "e", "0-green-1", "drop", why=CHO); o("U9-L12", "e", "0-green-2", "drop", why=CHO)
+o("U9-L12", "e", "1-green-0", "drop", why="the same skill as Lesson 4"); o("U9-L12", "e", "1-green-1", "drop", why=CHO); o("U9-L12", "e", "1-green-2", "drop", why="the same skill as Lesson 4")
+o("U9-L12", "m", "0-yellow-0", "drop", why="too simple for medium"); o("U9-L12", "m", "0-yellow-1", "drop", why=REPL); o("U9-L12", "m", "0-yellow-2", "drop", why="the same skill as Lesson 9")
+o("U9-L12", "m", "1-yellow-0", "drop", why="the same skill as Lesson 8"); o("U9-L12", "m", "1-yellow-1", "drop", why="the same skill as Lesson 9"); o("U9-L12", "m", "1-yellow-2", "one", 1)
+o("U9-L12", "h", "0-red-0", "drop", why="the same skill as Lesson 7"); o("U9-L12", "h", "0-red-1", "one", 2, why="make the mode, median and mean agree"); o("U9-L12", "h", "0-red-2", "drop", why="the same skill as Lesson 7")
+o("U9-L12", "h", "1-red-0", "drop", why="the same skill as Lesson 11"); o("U9-L12", "h", "1-red-1", "drop", why="the same skill as Lesson 4"); o("U9-L12", "h", "1-red-2", "drop", why="the same skill as Lesson 7")
+
+# ================= Unit 10 Bivariate data =================
+# U10-L1 Univariate and bivariate data
+o("U10-L1", "*", "x-", "drop", why=DUP)
+o("U10-L1", "e", "0-green-0", "one", 1); o("U10-L1", "e", "0-green-1", "drop", why=CHO); o("U10-L1", "e", "0-green-2", "drop", why=CHO)
+o("U10-L1", "e", "1-green-0", "one", 1); o("U10-L1", "e", "1-green-1", "one", 1); o("U10-L1", "e", "1-green-2", "drop", why=CHO)
+o("U10-L1", "m", "0-yellow-0", "one", 1); o("U10-L1", "m", "0-yellow-1", "drop", why=CHO); o("U10-L1", "m", "0-yellow-2", "drop", why="one step: replaced by an easy version")
+o("U10-L1", "m", "1-yellow-0", "drop", why=REPL); o("U10-L1", "m", "1-yellow-1", "drop", why=REPL); o("U10-L1", "m", "1-yellow-2", "one", 1)
+o("U10-L1", "h", "0-red-0", "one", 2, why="count every pair of variables"); o("U10-L1", "h", "0-red-1", "drop", why=CHO); o("U10-L1", "h", "0-red-2", "drop", why=REPL)
+o("U10-L1", "h", "1-red-0", "drop", why=REPL); o("U10-L1", "h", "1-red-1", "one", 2, why="find the counterexample"); o("U10-L1", "h", "1-red-2", "drop", why=REPL)
+# U10-L2 Representing bivariate data
+o("U10-L2", "*", "x-", "drop", why=DUP)
+o("U10-L2", "e", "0-green-0", "drop", why="the same skill as 0-green-2: count crosses"); o("U10-L2", "e", "0-green-1", "one", 1); o("U10-L2", "e", "0-green-2", "one", 1)
+o("U10-L2", "e", "1-green-0", "one", 1); o("U10-L2", "e", "1-green-1", "one", 1); o("U10-L2", "e", "1-green-2", "one", 1)
+o("U10-L2", "m", "0-yellow-0", "one", 1); o("U10-L2", "m", "0-yellow-1", "one", 1); o("U10-L2", "m", "0-yellow-2", "drop", why="the same skill as 0-yellow-0: read across from one cross")
+o("U10-L2", "m", "1-yellow-0", "drop", why=REPL); o("U10-L2", "m", "1-yellow-1", "drop", why=CHO); o("U10-L2", "m", "1-yellow-2", "drop", why="the same skill as the stepped scale question")
+o("U10-L2", "h", "0-red-0", "one", 2, why="read the crosses, then find their mean"); o("U10-L2", "h", "0-red-1", "drop", why=CHO); o("U10-L2", "h", "0-red-2", "one", 2, why="two conditions on a graph")
+o("U10-L2", "h", "1-red-0", "drop", why=REPL); o("U10-L2", "h", "1-red-1", "drop", why=CHO); o("U10-L2", "h", "1-red-2", "drop", why=CHO)
+# U10-L3 Correlation (most of its questions are choices of type or strength, which can be guessed)
+o("U10-L3", "*", "x-", "drop", why=DUP)
+o("U10-L3", "e", "0-green-0", "one", 1); o("U10-L3", "e", "0-green-1", "drop", why=CHO); o("U10-L3", "e", "0-green-2", "drop", why=CHO)
+o("U10-L3", "e", "1-green-0", "one", 1); o("U10-L3", "e", "1-green-1", "drop", why=CHO); o("U10-L3", "e", "1-green-2", "drop", why=CHO)
+o("U10-L3", "m", "0-yellow-0", "drop", why=CHO); o("U10-L3", "m", "0-yellow-1", "drop", why="the same skill as 0-green-0: count graphs of one type"); o("U10-L3", "m", "0-yellow-2", "drop", why=CHO)
+o("U10-L3", "m", "1-yellow-0", "one", 1); o("U10-L3", "m", "1-yellow-1", "drop", why=CHO); o("U10-L3", "m", "1-yellow-2", "drop", why=CHO)
+o("U10-L3", "h", "0-red-0", "drop", why=CHO); o("U10-L3", "h", "0-red-1", "drop", why=CHO); o("U10-L3", "h", "0-red-2", "drop", why=CHO)
+o("U10-L3", "h", "1-red-0", "drop", why=CHO); o("U10-L3", "h", "1-red-1", "drop", why=CHO); o("U10-L3", "h", "1-red-2", "one", 2, why="carry the trend on beyond the data")
+# U10-L4 Lines of best fit
+o("U10-L4", "*", "x-", "drop", why=DUP)
+o("U10-L4", "e", "0-green-0", "all", 1, why="above and below together"); o("U10-L4", "e", "0-green-1", "drop", why="the mean: taught in Unit 9"); o("U10-L4", "e", "0-green-2", "each", 1)
+o("U10-L4", "e", "1-green-0", "drop", why=CHO); o("U10-L4", "e", "1-green-1", "drop", why=CHO); o("U10-L4", "e", "1-green-2", "one", 1)
+o("U10-L4", "m", "0-yellow-0", "drop", why=CHO); o("U10-L4", "m", "0-yellow-1", "drop", why="the same skill as 1-red-0: a point on a line through two points"); o("U10-L4", "m", "0-yellow-2", "drop", why=CHO)
+o("U10-L4", "m", "1-yellow-0", "drop", why=CHO); o("U10-L4", "m", "1-yellow-1", "drop", why=REPL); o("U10-L4", "m", "1-yellow-2", "drop", why=CHO)
+o("U10-L4", "h", "0-red-0", "drop", why=CHO); o("U10-L4", "h", "0-red-1", "drop", why="the same skill as 1-red-0"); o("U10-L4", "h", "0-red-2", "drop", why=CHO)
+o("U10-L4", "h", "1-red-0", "one", 2, why="work back along the line to x = 0"); o("U10-L4", "h", "1-red-1", "drop", why=CHO); o("U10-L4", "h", "1-red-2", "drop", why="estimating from the line: Lesson 5")
+# U10-L5 Using the line of best fit (estimates read from a graph accept a small square either way)
+o("U10-L5", "*", "x-", "drop", why=DUP)
+o("U10-L5", "e", "0-green-0", "drop", why="the same skill as 0-green-1: read the line"); o("U10-L5", "e", "0-green-1", "one", 1); o("U10-L5", "e", "0-green-2", "one", 1)
+o("U10-L5", "e", "1-green-0", "drop", why=CHO); o("U10-L5", "e", "1-green-1", "drop", why=CHO); o("U10-L5", "e", "1-green-2", "drop", why="the same skill as 0-green-1")
+o("U10-L5", "m", "0-yellow-0", "one", 1); o("U10-L5", "m", "0-yellow-1", "one", 1); o("U10-L5", "m", "0-yellow-2", "drop", why="the same skill as 0-yellow-1")
+o("U10-L5", "m", "1-yellow-0", "drop", why=CHO); o("U10-L5", "m", "1-yellow-1", "one", 1); o("U10-L5", "m", "1-yellow-2", "drop", why=CHO)
+o("U10-L5", "h", "0-red-0", "drop", why=CHO); o("U10-L5", "h", "0-red-1", "one", 2, why="the rise per hour from the line"); o("U10-L5", "h", "0-red-2", "drop", why="the same skill as 1-red-0")
+o("U10-L5", "h", "1-red-0", "one", 2, why="extrapolate from two points"); o("U10-L5", "h", "1-red-1", "drop", why=CHO); o("U10-L5", "h", "1-red-2", "drop", why="the median: Lesson 6")
+# U10-L6 Median and range from scatter graphs
+o("U10-L6", "*", "x-", "drop", why=DUP)
+o("U10-L6", "e", "0-green-0", "drop", why="a step of the median, not the skill"); o("U10-L6", "e", "0-green-1", "one", 1); o("U10-L6", "e", "0-green-2", "one", 1)
+o("U10-L6", "e", "1-green-0", "drop", why="a step of the range"); o("U10-L6", "e", "1-green-1", "one", 1); o("U10-L6", "e", "1-green-2", "drop", why="the same skill as 1-green-1")
+o("U10-L6", "m", "0-yellow-0", "each", 1); o("U10-L6", "m", "0-yellow-1", "drop", why=CHO); o("U10-L6", "m", "0-yellow-2", "one", 1)
+o("U10-L6", "m", "1-yellow-0", "one", 1); o("U10-L6", "m", "1-yellow-1", "drop", why="the same skill as 1-yellow-0"); o("U10-L6", "m", "1-yellow-2", "drop", why=REPL)
+o("U10-L6", "h", "0-red-0", "one", 2, why="work back from a median of 8 values"); o("U10-L6", "h", "0-red-1", "one", 2, why="the median after adding a value"); o("U10-L6", "h", "0-red-2", "drop", why="the same skill as 1-green-1")
+o("U10-L6", "h", "1-red-0", "drop", why=CHO); o("U10-L6", "h", "1-red-1", "drop", why="the same skill as 1-yellow-0, with a distractor"); o("U10-L6", "h", "1-red-2", "drop", why="causation: Lesson 7")
+# U10-L7 Correlation and causation
+o("U10-L7", "*", "x-", "drop", why=DUP)
+o("U10-L7", "e", "0-green-0", "drop", why=CHO); o("U10-L7", "e", "0-green-1", "drop", why=CHO); o("U10-L7", "e", "0-green-2", "one", 1)
+o("U10-L7", "e", "1-green-0", "drop", why=CHO); o("U10-L7", "e", "1-green-1", "drop", why=CHO); o("U10-L7", "e", "1-green-2", "drop", why="reading one cross: Lesson 2")
+o("U10-L7", "m", "0-yellow-0", "drop", why="the same skill as 0-green-2"); o("U10-L7", "m", "0-yellow-1", "drop", why=CHO); o("U10-L7", "m", "0-yellow-2", "one", 1)
+o("U10-L7", "m", "1-yellow-0", "drop", why=CHO); o("U10-L7", "m", "1-yellow-1", "drop", why=CHO); o("U10-L7", "m", "1-yellow-2", "one", 1)
+o("U10-L7", "h", "0-red-0", "one", 2, why="the change over several steps of x"); o("U10-L7", "h", "0-red-1", "one", 2, why="compare a value with the line's prediction"); o("U10-L7", "h", "0-red-2", "drop", why=CHO)
+o("U10-L7", "h", "1-red-0", "drop", why="the same skill as 0-red-0"); o("U10-L7", "h", "1-red-1", "drop", why="the same skill as 0-green-2"); o("U10-L7", "h", "1-red-2", "drop", why=CHO)
+# U10-L8 Tabulating bivariate data
+o("U10-L8", "*", "x-", "drop", why=DUP)
+o("U10-L8", "e", "0-green-0", "one", 1); o("U10-L8", "e", "0-green-1", "drop", why="the same skill as 0-green-0: read the table"); o("U10-L8", "e", "0-green-2", "drop", why="the same skill as 0-green-0: read the table")
+o("U10-L8", "e", "1-green-0", "one", 1); o("U10-L8", "e", "1-green-1", "drop", why="the same skill as 0-green-0: read the table"); o("U10-L8", "e", "1-green-2", "drop", why="the same skill as 0-green-0: read the table")
+o("U10-L8", "m", "0-yellow-0", "one", 1); o("U10-L8", "m", "0-yellow-1", "drop", why="two reads and a subtraction"); o("U10-L8", "m", "0-yellow-2", "drop", why="the same skill as 0-yellow-0: total minus a part")
+o("U10-L8", "m", "1-yellow-0", "one", 1); o("U10-L8", "m", "1-yellow-1", "one", 1); o("U10-L8", "m", "1-yellow-2", "drop", why="the same skill as 1-yellow-1")
+o("U10-L8", "h", "0-red-0", "one", 2, why="a missing total from the other totals"); o("U10-L8", "h", "0-red-1", "drop", why="the same skill as 1-yellow-1"); o("U10-L8", "h", "0-red-2", "drop", why="replaced by the Is it right? question")
+o("U10-L8", "h", "1-red-0", "drop", why=CHO); o("U10-L8", "h", "1-red-1", "one", 2, why="a fraction of each group, then add"); o("U10-L8", "h", "1-red-2", "drop", why="the same skill as 0-red-0")
+# U11-L1 Polygons
+o("U11-L1", "*", "x-", "drop", why=DUP)
+o("U11-L1", "e", "0-green-0", "one", 1); o("U11-L1", "e", "0-green-1", "one", 1); o("U11-L1", "e", "0-green-2", "drop", why=CHO)
+o("U11-L1", "e", "1-green-0", "one", 1); o("U11-L1", "e", "1-green-1", "one", 1); o("U11-L1", "e", "1-green-2", "one", 1)
+o("U11-L1", "m", "0-yellow-0", "drop", why=CHO); o("U11-L1", "m", "0-yellow-1", "drop", why=REPL); o("U11-L1", "m", "0-yellow-2", "one", 1)
+o("U11-L1", "m", "1-yellow-0", "drop", why=CHO); o("U11-L1", "m", "1-yellow-1", "drop", why="the same skill as 1-green-2"); o("U11-L1", "m", "1-yellow-2", "one", 1)
+o("U11-L1", "h", "0-red-0", "drop", why="inside the stepped perimeter question"); o("U11-L1", "h", "0-red-1", "drop", why=CHO); o("U11-L1", "h", "0-red-2", "drop", why=REPL)
+o("U11-L1", "h", "1-red-0", "one", 2, why="work back from the diagonals to the sides"); o("U11-L1", "h", "1-red-1", "drop", why=CHO); o("U11-L1", "h", "1-red-2", "drop", why=REPL)
+# U11-L2 Interior angles 1
+o("U11-L2", "*", "x-", "drop", why=DUP)
+o("U11-L2", "e", "0-green-0", "one", 1); o("U11-L2", "e", "0-green-1", "one", 1); o("U11-L2", "e", "0-green-2", "drop", why="the same skill as 0-green-1")
+o("U11-L2", "e", "1-green-0", "drop", why="a step of 1-green-2"); o("U11-L2", "e", "1-green-1", "drop", why="a step of 1-green-2"); o("U11-L2", "e", "1-green-2", "one", 1)
+o("U11-L2", "m", "0-yellow-0", "drop", why=CHO); o("U11-L2", "m", "0-yellow-1", "one", 1); o("U11-L2", "m", "0-yellow-2", "one", 1)
+o("U11-L2", "m", "1-yellow-0", "drop", why=REPL); o("U11-L2", "m", "1-yellow-1", "one", 1); o("U11-L2", "m", "1-yellow-2", "drop", why="the same skill as the ratio question")
+o("U11-L2", "h", "0-red-0", "one", 2, why="the interior angle first, then the straight line"); o("U11-L2", "h", "0-red-1", "drop", why=CHO); o("U11-L2", "h", "0-red-2", "one", 2, why="isosceles reasoning")
+o("U11-L2", "h", "1-red-0", "one", 2, why="take off the known angle, then share in a ratio"); o("U11-L2", "h", "1-red-1", "drop", why=REPL); o("U11-L2", "h", "1-red-2", "drop", why="the same skill as the ratio question")
+# U11-L3 Interior angles 2
+o("U11-L3", "*", "x-", "drop", why=DUP)
+o("U11-L3", "e", "0-green-0", "one", 1); o("U11-L3", "e", "0-green-1", "drop", why="the same skill as 0-green-0"); o("U11-L3", "e", "0-green-2", "one", 1)
+o("U11-L3", "e", "1-green-0", "drop", why="a step of 1-green-1"); o("U11-L3", "e", "1-green-1", "one", 1); o("U11-L3", "e", "1-green-2", "drop", why="the same skill as 1-green-1")
+o("U11-L3", "m", "0-yellow-0", "drop", why=REPL); o("U11-L3", "m", "0-yellow-1", "drop", why=REPL); o("U11-L3", "m", "0-yellow-2", "one", 1)
+o("U11-L3", "m", "1-yellow-0", "one", 1); o("U11-L3", "m", "1-yellow-1", "one", 1); o("U11-L3", "m", "1-yellow-2", "one", 1)
+o("U11-L3", "h", "0-red-0", "one", 2, why="count the triangles, then × 180"); o("U11-L3", "h", "0-red-1", "one", 2, why="form an equation from 'twice'"); o("U11-L3", "h", "0-red-2", "drop", why=CHO)
+o("U11-L3", "h", "1-red-0", "drop", why=REPL); o("U11-L3", "h", "1-red-1", "one", 2, why="share the interior angle equally"); o("U11-L3", "h", "1-red-2", "drop", why="the same skill as 0-red-0")
+# U11-L4 Compounding triangles
+o("U11-L4", "*", "x-", "drop", why=DUP)
+o("U11-L4", "e", "0-green-0", "one", 1); o("U11-L4", "e", "0-green-1", "one", 1); o("U11-L4", "e", "0-green-2", "drop", why="the answer is always 2")
+o("U11-L4", "e", "1-green-0", "one", 1); o("U11-L4", "e", "1-green-1", "one", 1); o("U11-L4", "e", "1-green-2", "drop", why="the answer is always 180")
+o("U11-L4", "m", "0-yellow-0", "one", 1); o("U11-L4", "m", "0-yellow-1", "drop", why="the answer is always 360"); o("U11-L4", "m", "0-yellow-2", "one", 1)
+o("U11-L4", "m", "1-yellow-0", "drop", why=REPL); o("U11-L4", "m", "1-yellow-1", "drop", why="the same skill as 1-green-0"); o("U11-L4", "m", "1-yellow-2", "one", 1)
+o("U11-L4", "h", "0-red-0", "one", 2, why="add the angles that meet"); o("U11-L4", "h", "0-red-1", "drop", why="the same skill as the stepped angle sum"); o("U11-L4", "h", "0-red-2", "drop", why="only three possible answers")
+o("U11-L4", "h", "1-red-0", "drop", why="the answer is in the question"); o("U11-L4", "h", "1-red-1", "drop", why=REPL); o("U11-L4", "h", "1-red-2", "drop", why=CHO)
+# U11-L5 Sum of interior angles of a polygon
+L4S = "the same skill as Lesson 4's angle sum questions"
+o("U11-L5", "*", "x-", "drop", why=DUP)
+o("U11-L5", "e", "0-green-0", "drop", why=L4S); o("U11-L5", "e", "0-green-1", "drop", why=L4S); o("U11-L5", "e", "0-green-2", "drop", why=L4S)
+o("U11-L5", "e", "1-green-0", "one", 1); o("U11-L5", "e", "1-green-1", "drop", why=CHO); o("U11-L5", "e", "1-green-2", "drop", why=L4S)
+o("U11-L5", "m", "0-yellow-0", "drop", why=L4S); o("U11-L5", "m", "0-yellow-1", "one", 1); o("U11-L5", "m", "0-yellow-2", "drop", why=REPL)
+o("U11-L5", "m", "1-yellow-0", "one", 1); o("U11-L5", "m", "1-yellow-1", "drop", why=REPL); o("U11-L5", "m", "1-yellow-2", "one", 1)
+o("U11-L5", "h", "0-red-0", "one", 2, why="the angle sum, then a reflex angle"); o("U11-L5", "h", "0-red-1", "drop", why=CHO); o("U11-L5", "h", "0-red-2", "drop", why=L4S)
+o("U11-L5", "h", "1-red-0", "drop", why="the same skill as 0-red-0"); o("U11-L5", "h", "1-red-1", "drop", why="the answer is always 270"); o("U11-L5", "h", "1-red-2", "drop", why=CHO)
+# U11-L6 Sides, internal triangles and interior angles
+o("U11-L6", "*", "x-", "drop", why=DUP)
+o("U11-L6", "e", "0-green-0", "drop", why=L4S); o("U11-L6", "e", "0-green-1", "drop", why=L4S); o("U11-L6", "e", "0-green-2", "drop", why="diagonals from one vertex: Lesson 1")
+o("U11-L6", "e", "1-green-0", "one", 1); o("U11-L6", "e", "1-green-1", "drop", why="the same skill as the stepped join question"); o("U11-L6", "e", "1-green-2", "one", 1)
+o("U11-L6", "m", "0-yellow-0", "drop", why=L4S); o("U11-L6", "m", "0-yellow-1", "drop", why=L4S); o("U11-L6", "m", "0-yellow-2", "one", 1)
+o("U11-L6", "m", "1-yellow-0", "one", 1); o("U11-L6", "m", "1-yellow-1", "drop", why="the answer is always 360"); o("U11-L6", "m", "1-yellow-2", "drop", why=REPL)
+o("U11-L6", "h", "0-red-0", "drop", why=CHO); o("U11-L6", "h", "0-red-1", "one", 2, why="angle sum to sides to diagonals"); o("U11-L6", "h", "0-red-2", "one", 2, why="find the angle sum first")
+o("U11-L6", "h", "1-red-0", "one", 2, why="count the corners of a compound shape"); o("U11-L6", "h", "1-red-1", "one", 2, why="spot the straight angles"); o("U11-L6", "h", "1-red-2", "drop", why=CHO)
+# U11-L7 Generalising the sum of interior angles of polygons
+o("U11-L7", "*", "x-", "drop", why=DUP)
+o("U11-L7", "e", "0-green-0", "one", 1); o("U11-L7", "e", "0-green-1", "drop", why="the same skill as the stepped point-inside question"); o("U11-L7", "e", "0-green-2", "drop", why="the answer is always 360 or 180")
+o("U11-L7", "e", "1-green-0", "drop", why="the same skill as 1-green-1"); o("U11-L7", "e", "1-green-1", "one", 1); o("U11-L7", "e", "1-green-2", "one", 1)
+o("U11-L7", "m", "0-yellow-0", "drop", why="the same skill as the stepped point-inside question"); o("U11-L7", "m", "0-yellow-1", "drop", why="the same skill as the point-on-a-side justify question"); o("U11-L7", "m", "0-yellow-2", "drop", why="the same skill as the point-on-a-side justify question")
+o("U11-L7", "m", "1-yellow-0", "drop", why="compound shapes on a grid: Lesson 6"); o("U11-L7", "m", "1-yellow-1", "drop", why="compound shapes on a grid: Lesson 6"); o("U11-L7", "m", "1-yellow-2", "drop", why="the same skill as the stepped star question")
+o("U11-L7", "h", "0-red-0", "drop", why="the same skill as the stepped point-inside question"); o("U11-L7", "h", "0-red-1", "drop", why="the same skill as the point-on-a-side justify question"); o("U11-L7", "h", "0-red-2", "drop", why=CHO)
+o("U11-L7", "h", "1-red-0", "one", 2, why="find the sides from the pattern first"); o("U11-L7", "h", "1-red-1", "drop", why="the same skill as the stepped star question"); o("U11-L7", "h", "1-red-2", "drop", why=CHO)
+# U11-L8 Finding missing angles in polygons
+o("U11-L8", "*", "x-", "drop", why=DUP)
+o("U11-L8", "e", "0-green-0", "drop", why="angle sum only: Lessons 5 and 6"); o("U11-L8", "e", "0-green-1", "drop", why="a step of the working"); o("U11-L8", "e", "0-green-2", "one", 1)
+o("U11-L8", "e", "1-green-0", "drop", why="a step of the working"); o("U11-L8", "e", "1-green-1", "drop", why="a step of the working"); o("U11-L8", "e", "1-green-2", "drop", why="the same skill as the stepped x question")
+o("U11-L8", "m", "0-yellow-0", "drop", why="the same skill as 0-green-2"); o("U11-L8", "m", "0-yellow-1", "one", 1); o("U11-L8", "m", "0-yellow-2", "one", 1)
+o("U11-L8", "m", "1-yellow-0", "drop", why="the same skill as the stepped x question"); o("U11-L8", "m", "1-yellow-1", "drop", why="the same skill as 0-yellow-2"); o("U11-L8", "m", "1-yellow-2", "drop", why="the same skill as the stepped x question")
+o("U11-L8", "h", "0-red-0", "drop", why="the same skill as 0-yellow-2"); o("U11-L8", "h", "0-red-1", "one", 2, why="angle sum, then take off all the equal angles"); o("U11-L8", "h", "0-red-2", "drop", why="the same skill as 0-green-2")
+o("U11-L8", "h", "1-red-0", "drop", why="the same skill as the guess justify question"); o("U11-L8", "h", "1-red-1", "one", 2, why="count the x's, then solve"); o("U11-L8", "h", "1-red-2", "one", 2, why="a sum and a difference")
+# U11-L9 Exterior angles
+o("U11-L9", "*", "x-", "drop", why=DUP)
+o("U11-L9", "e", "0-green-0", "one", 1); o("U11-L9", "e", "0-green-1", "drop", why="the same skill as 0-yellow-0"); o("U11-L9", "e", "0-green-2", "drop", why="the same skill as 0-green-0")
+o("U11-L9", "e", "1-green-0", "drop", why="the answer is always 360"); o("U11-L9", "e", "1-green-1", "drop", why="a step of the working"); o("U11-L9", "e", "1-green-2", "one", 1)
+o("U11-L9", "m", "0-yellow-0", "one", 1); o("U11-L9", "m", "0-yellow-1", "one", 1); o("U11-L9", "m", "0-yellow-2", "drop", why="the same skill as 0-red-0")
+o("U11-L9", "m", "1-yellow-0", "drop", why="the same skill as 1-green-2"); o("U11-L9", "m", "1-yellow-1", "drop", why="the same skill as the stepped question"); o("U11-L9", "m", "1-yellow-2", "drop", why="the same skill as the justify question")
+o("U11-L9", "h", "0-red-0", "one", 2, why="the two angles add to 180°"); o("U11-L9", "h", "0-red-1", "drop", why="the same skill as 0-yellow-1"); o("U11-L9", "h", "0-red-2", "drop", why="the same skill as 0-red-0")
+o("U11-L9", "h", "1-red-0", "one", 2, why="the exterior angles make 360°"); o("U11-L9", "h", "1-red-1", "drop", why="the same skill as the stepped question"); o("U11-L9", "h", "1-red-2", "drop", why="regular polygons: Lesson 10")
+# U11-L10 Interior and exterior angles of regular polygons
+o("U11-L10", "*", "x-", "drop", why=DUP)
+o("U11-L10", "e", "0-green-0", "drop", why="angle sum only: Lessons 5 and 6"); o("U11-L10", "e", "0-green-1", "one", 1); o("U11-L10", "e", "0-green-2", "drop", why="the same skill as 0-yellow-0")
+o("U11-L10", "e", "1-green-0", "one", 1); o("U11-L10", "e", "1-green-1", "drop", why="interior from exterior: Lesson 9"); o("U11-L10", "e", "1-green-2", "drop", why="the same skill as the stepped question")
+o("U11-L10", "m", "0-yellow-0", "one", 1); o("U11-L10", "m", "0-yellow-1", "drop", why="the same skill as 0-green-1"); o("U11-L10", "m", "0-yellow-2", "one", 1)
+o("U11-L10", "m", "1-yellow-0", "drop", why="the same skill as 1-green-0"); o("U11-L10", "m", "1-yellow-1", "drop", why="the same skill as the stepped question"); o("U11-L10", "m", "1-yellow-2", "drop", why="the same skill as 0-yellow-0")
+o("U11-L10", "h", "0-red-0", "drop", why="the same skill as 0-yellow-0"); o("U11-L10", "h", "0-red-1", "one", 2, why="180 − the mean gives the exterior angle"); o("U11-L10", "h", "0-red-2", "one", 2, why="split 180° in a ratio first")
+o("U11-L10", "h", "1-red-0", "drop", why=CHO); o("U11-L10", "h", "1-red-1", "drop", why="the same skill as 0-red-2"); o("U11-L10", "h", "1-red-2", "drop", why="the same skill as the stepped question")
+# U11-L11 Interior and exterior angles (consolidation)
+o("U11-L11", "*", "x-", "drop", why=DUP)
+o("U11-L11", "e", "0-green-0", "drop", why="regular polygon angles: Lesson 10"); o("U11-L11", "e", "0-green-1", "drop", why="the answer is always 90"); o("U11-L11", "e", "0-green-2", "one", 1)
+o("U11-L11", "e", "1-green-0", "drop", why="a step of the working"); o("U11-L11", "e", "1-green-1", "drop", why="angle sum: Lesson 5"); o("U11-L11", "e", "1-green-2", "drop", why="sides from the angle sum: Lesson 6")
+o("U11-L11", "m", "0-yellow-0", "one", 1); o("U11-L11", "m", "0-yellow-1", "drop", why="the same skill as 0-green-2"); o("U11-L11", "m", "0-yellow-2", "one", 1)
+o("U11-L11", "m", "1-yellow-0", "one", 1); o("U11-L11", "m", "1-yellow-1", "drop", why="a missing exterior angle: Lesson 9"); o("U11-L11", "m", "1-yellow-2", "drop", why="the same skill as 1-yellow-0")
+o("U11-L11", "h", "0-red-0", "drop", why="the same skill as the stepped question"); o("U11-L11", "h", "0-red-1", "one", 2, why="360 − the angles you know, then which regular polygon"); o("U11-L11", "h", "0-red-2", "drop", why="the same skill as 0-yellow-0")
+o("U11-L11", "h", "1-red-0", "one", 2, why="total of all five − 360"); o("U11-L11", "h", "1-red-1", "one", 2, why="set up an equation for n"); o("U11-L11", "h", "1-red-2", "drop", why="the same skill as 1-red-0")
+# U11-L12 Angle notation
+o("U11-L12", "*", "x-", "drop", why=DUP)
+o("U11-L12", "e", "0-green-0", "drop", why="reading a labelled angle"); o("U11-L12", "e", "0-green-1", "one", 1); o("U11-L12", "e", "0-green-2", "drop", why="the same skill as 0-green-1")
+o("U11-L12", "e", "1-green-0", "drop", why="the same skill as 1-yellow-0"); o("U11-L12", "e", "1-green-1", "one", 1); o("U11-L12", "e", "1-green-2", "drop", why="the same skill as the stepped question")
+o("U11-L12", "m", "0-yellow-0", "drop", why="the same skill as 0-red-1"); o("U11-L12", "m", "0-yellow-1", "drop", why="the same skill as 0-green-1"); o("U11-L12", "m", "0-yellow-2", "drop", why=CHO)
+o("U11-L12", "m", "1-yellow-0", "one", 1); o("U11-L12", "m", "1-yellow-1", "drop", why="the same skill as 1-green-1"); o("U11-L12", "m", "1-yellow-2", "drop", why="the same skill as the stepped question")
+o("U11-L12", "h", "0-red-0", "drop", why="angles in a quadrilateral: Lesson 8"); o("U11-L12", "h", "0-red-1", "one", 2, why="two triangles, then add"); o("U11-L12", "h", "0-red-2", "one", 2, why="solve for x, then the named angle")
+o("U11-L12", "h", "1-red-0", "one", 2, why="isosceles triangles at the edges"); o("U11-L12", "h", "1-red-1", "drop", why="the same skill as Lesson 11's stepped question"); o("U11-L12", "h", "1-red-2", "one", 2, why="work back from the centre angle")
+# U12-L1 Introduction to bearings
+o("U12-L1", "*", "x-", "drop", why=DUP)
+o("U12-L1", "e", "0-green-0", "one", 1); o("U12-L1", "e", "0-green-1", "one", 1); o("U12-L1", "e", "0-green-2", "drop", why="the same skill as 0-green-0")
+o("U12-L1", "e", "1-green-0", "one", 1); o("U12-L1", "e", "1-green-1", "one", 1); o("U12-L1", "e", "1-green-2", "one", 1)
+o("U12-L1", "m", "0-yellow-0", "one", 1); o("U12-L1", "m", "0-yellow-1", "one", 1); o("U12-L1", "m", "0-yellow-2", "one", 1)
+o("U12-L1", "m", "1-yellow-0", "drop", why="the same skill as the stepped question"); o("U12-L1", "m", "1-yellow-1", "drop", why="the same skill as the stepped question"); o("U12-L1", "m", "1-yellow-2", "drop", why="the same skill as the stepped question")
+o("U12-L1", "h", "0-red-0", "drop", why="one step"); o("U12-L1", "h", "0-red-1", "drop", why=CHO); o("U12-L1", "h", "0-red-2", "one", 2, why="add, then past 360 take 360 off")
+o("U12-L1", "h", "1-red-0", "one", 2, why="the change is the exterior angle"); o("U12-L1", "h", "1-red-1", "drop", why="the same skill as the stepped question"); o("U12-L1", "h", "1-red-2", "one", 2, why="which exterior angle fits")
+# U12-L2 Bearings and the Cartesian plane
+o("U12-L2", "*", "x-", "drop", why=DUP)
+o("U12-L2", "e", "0-green-0", "one", 1); o("U12-L2", "e", "0-green-1", "drop", why="the same skill as 0-green-0"); o("U12-L2", "e", "0-green-2", "one", 1)
+o("U12-L2", "e", "1-green-0", "drop", why="the same skill as 0-yellow-1"); o("U12-L2", "e", "1-green-1", "drop", why="the same skill as 0-yellow-1"); o("U12-L2", "e", "1-green-2", "drop", why="the same skill as 0-green-2")
+o("U12-L2", "m", "0-yellow-0", "drop", why="the same skill as 0-yellow-1"); o("U12-L2", "m", "0-yellow-1", "one", 1); o("U12-L2", "m", "0-yellow-2", "one", 1)
+o("U12-L2", "m", "1-yellow-0", "drop", why=CHO); o("U12-L2", "m", "1-yellow-1", "one", 1); o("U12-L2", "m", "1-yellow-2", "all", 1, why="both coordinates")
+o("U12-L2", "h", "0-red-0", "drop", why="the same skill as 0-yellow-1"); o("U12-L2", "h", "0-red-1", "drop", why=CHO); o("U12-L2", "h", "0-red-2", "one", 2, why="count the diagonal steps")
+o("U12-L2", "h", "1-red-0", "drop", why="the same skill as 0-red-2"); o("U12-L2", "h", "1-red-1", "drop", why="the same skill as 1-yellow-1"); o("U12-L2", "h", "1-red-2", "drop", why="the same skill as the stepped route question")
+# U12-L3 Bearings and polar grids
+o("U12-L3", "*", "x-", "drop", why=DUP)
+o("U12-L3", "e", "0-green-0", "one", 1); o("U12-L3", "e", "0-green-1", "one", 1); o("U12-L3", "e", "0-green-2", "drop", why="the same skill as 0-green-0")
+o("U12-L3", "e", "1-green-0", "drop", why="the same skill as 0-green-0"); o("U12-L3", "e", "1-green-1", "drop", why="the same skill as 0-green-1"); o("U12-L3", "e", "1-green-2", "drop", why=CHO)
+o("U12-L3", "m", "0-yellow-0", "drop", why="the same skill as 0-yellow-2"); o("U12-L3", "m", "0-yellow-1", "drop", why="the same skill as the U12-L1 halfway question"); o("U12-L3", "m", "0-yellow-2", "one", 1)
+o("U12-L3", "m", "1-yellow-0", "one", 1); o("U12-L3", "m", "1-yellow-1", "drop", why="the same skill as the stepped rectangle question"); o("U12-L3", "m", "1-yellow-2", "drop", why=CHO)
+o("U12-L3", "h", "0-red-0", "drop", why="the same skill as the stepped kite question"); o("U12-L3", "h", "0-red-1", "one", 2, why="see A, O and B are on one line, then add"); o("U12-L3", "h", "0-red-2", "drop", why="the same skill as 0-yellow-2")
+o("U12-L3", "h", "1-red-0", "drop", why="the same skill as the stepped kite question"); o("U12-L3", "h", "1-red-1", "drop", why="the same skill as the stepped kite question"); o("U12-L3", "h", "1-red-2", "drop", why=CHO)
+
 def ruling(lid, lv, s):
     for r in OVR + R:
         if r[0] == lid and r[1] in ("*", lv[0]) and s.startswith(r[2]): return r
@@ -940,6 +1354,1192 @@ def j_U7L7_avg():
 STEPS2.update({"U7-L7": [(s_U7L7_round, "medium")]})
 GENS2.update({"U7-L7": [(j_U7L7_back, "medium"), (j_U7L7_avg, "hard")]})
 
+# ---- Unit 7 Lesson 8 ----
+def s_U7L8_far():
+    while True:
+        k = rng.choice([2, 3, 4, 5, 6, 8, 10, 20]); a, b, c = (3 * k, 4 * k, 5 * k) if rng.random() < 0.5 else (4 * k, 3 * k, 5 * k); v = rng.choice([1, 2, 5])
+        if (a + b) % v == 0: break
+    q = f"A runner goes round a {a} m by {b} m field at {v} m/s, starting at a corner and running along a {a} m side first. The diagonal is {c} m. When she is furthest from the start, how much bigger is her distance travelled than her displacement?"
+    return STP("st-U7L8-far", 2, q, [("Distance travelled to the furthest point (m)", a + b, "the distance travelled")], ("How much bigger (m)", a + b - c), f"s[0]-{c}",
+        "The furthest point is the opposite corner. How far has she run? Her displacement there is the diagonal.", f"Opposite corner: {a} + {b} = {a + b} m run. Displacement {c} m. {a + b} − {c} = {a + b - c} m.")
+def j_U7L8_same():
+    a = rng.randint(3, 12) * 2; v = rng.choice([1, 2]); t = rng.randint(1, (2 * a) // v); yes = v * t <= a; who = rng.choice(NAMES)
+    q = f"A walker goes round a square with sides of {a} m at {v} m/s, starting at a corner. {who} says that after {t} seconds the walker's displacement is the same as the distance travelled. Is {who} right? Give the distance travelled after {t} seconds."
+    if v * t in nums_in(q): return None
+    return J("j-U7L8-same", 2, q, yes, "Distance travelled (m)", v * t, f"{v} × {t} = {v * t} m walked. {'That is still on the first side, so the displacement is the same.' if yes else f'That is past the first corner ({a} m), so the displacement is less.'} {who} is {'right' if yes else 'wrong'}.", "Distance travelled = speed × time. Is the walker still on the first side?")
+STEPS2.update({"U7-L8": [(s_U7L8_far, "hard")]})
+GENS2.update({"U7-L8": [(j_U7L8_same, "medium")]})
+
+# ---- Unit 8 Lesson 1 ----
+def s_U8L1_k():
+    k = rng.randint(3, 12); a = rng.randint(2, 9); c = rng.randint(10, 15)
+    q = f"y is directly proportional to x. When x = {a}, y = {k * a}. Find y when x = {c}."
+    return STP("st-U8L1-k", 2, q, [("Constant of proportionality", k, "the constant")], ("y", k * c), f"s[0]*{c}",
+        "Find the constant: y ÷ x. Then multiply the new x by it.", f"{k * a} ÷ {a} = {k}. {k} × {c} = {k * c}.")
+def j_U8L1_prop():
+    k = rng.randint(3, 9); xs = [rng.randint(2, 3), rng.randint(4, 6), rng.randint(7, 9)]; ys = [k * x for x in xs]; yes = rng.random() < 0.45
+    if not yes: ys[2] += rng.choice([-2, -1, 1, 2])
+    who = rng.choice(NAMES)
+    q = f"x is {xs[0]}, {xs[1]}, {xs[2]} and y is {ys[0]}, {ys[1]}, {ys[2]}. {who} says y is directly proportional to x. Is {who} right? Give the constant of proportionality from the first pair."
+    if k in nums_in(q): return None
+    return J("j-U8L1-prop", 2, q, yes, "Constant from the first pair", k, f"{ys[0]} ÷ {xs[0]} = {k}. {xs[2]} × {k} = {k * xs[2]}{', which matches' if yes else f', not {ys[2]}'}. So {who} is {'right' if yes else 'wrong'}.", "Work out y ÷ x for each pair. Are they all the same?")
+def j_U8L1_mix():
+    while True:
+        a, b = rng.choice([(1, 2), (2, 3), (1, 3), (3, 4), (2, 5), (3, 5), (1, 4)]); s_ = rng.choice([10, 20]); R, W = a * s_, b * s_
+        add = rng.random() < 0.55; who = rng.choice(NAMES)
+        if add:
+            n = a * rng.randint(1, 3) * 5; R2 = R + n; need = R2 * b // a
+            if R2 * b % a: continue
+            q = f"A paint is {R} ml red and {W} ml white. {who} adds {n} ml of each and says the colour is the same. Is {who} right? Give the amount of white needed with {R2} ml of red to keep the same colour."
+            yes = False
+        else:
+            k = rng.randint(2, 4); need = W * k
+            q = f"A paint is {R} ml red and {W} ml white. {who} uses {k} times as much of each and says the colour is the same. Is {who} right? Give the amount of white {who} uses."
+            yes = True
+        if need in nums_in(q): continue
+        break
+    return J("j-U8L1-mix", 1, q, yes, "White (ml)", need, f"Red : white must stay {a} : {b}. {'Adding the same amount changes the ratio' if not yes else 'Multiplying both keeps it'}: {who} is {'right' if yes else 'wrong'}.", "Keep the ratio the same: multiply, don't add.")
+def x_paint_area():  # direct proportion (Unit 8) with the area of a rectangle
+    c = rng.choice([4, 5, 6, 8, 10, 12]); L_ = rng.randint(3, 9); H = rng.randint(2, 4); n = rng.randint(2, 5)
+    if (L_ * H) % c: return None
+    per = L_ * H // c
+    return STP("xt-paint-area", 1, f"1 litre of paint covers {c} m². A wall is {L_} m long and {H} m high. How many litres of paint are needed for {n} walls like this?",
+        [("Area of one wall (m²)", L_ * H, "area of one wall"), ("Litres for one wall", per, "litres for one wall")], ("Litres for all the walls", per * n), f"s[1]*{n}",
+        "Find the area of one wall, then how many litres that needs, then scale up.", f"{L_} × {H} = {L_ * H} m². {L_ * H} ÷ {c} = {per} litres. {per} × {n} = {per * n} litres.", wd=1, ao="P", xt=1, needs=["U8-L1"])
+def s_U8L1_recipe():
+    p = rng.choice([2, 3, 4, 5, 6]); f_ = rng.randint(3, 6); g = rng.randint(2, 9) * 25; thing = rng.choice(["flour", "sugar", "butter", "rice"])
+    q = f"A recipe for {p} people uses {g} g of {thing}. How much {thing} is needed for {p * f_} people?"
+    return STP("st-U8L1-recipe", 1, q, [("Scale factor", f_, "the scale factor")], (f"{thing.capitalize()} (g)", g * f_), f"s[0]*{g}",
+        "How many times more people? Multiply the amount by the same number.", f"{p * f_} ÷ {p} = {f_}. {g} × {f_} = {g * f_} g.")
+def s_U8L1_back():
+    k = rng.randint(3, 12); a = rng.randint(2, 9); c = rng.randint(10, 15)
+    q = f"y is directly proportional to x. When x = {a}, y = {k * a}. Find x when y = {k * c}."
+    return STP("st-U8L1-back", 2, q, [("Constant of proportionality", k, "the constant")], ("x", c), f"{k * c}/s[0]",
+        "Find the constant: y ÷ x. Then divide the new y by it.", f"{k * a} ÷ {a} = {k}. {k * c} ÷ {k} = {c}.")
+def e_U8L1_back():  # direct proportion backwards: how many for a given cost
+    n = rng.randint(2, 5); c = n * rng.randint(2, 4); k = rng.randint(3, 8); thing = rng.choice([("pens", "£"), ("cans", "£"), ("tickets", "£")])
+    q = f"{n} {thing[0]} cost £{c}. How many {thing[0]} can you buy for £{c * k}?"
+    return {"s": "nb-U8L1-back", "lo": 1, "q": q, "p": [{"t": "num", "v": n * k, "l": thing[0].capitalize()}], "a": f"£{c} × {k} = £{c * k}, so {n} × {k} = {n * k} {thing[0]}.", "h": "What do you multiply the cost by? Do the same to the number.", "mk": "all", "m": 1, "ao": "F", "wd": 1}
+STEPS2.update({"U8-L1": [(s_U8L1_k, "medium"), (s_U8L1_recipe, "medium"), (s_U8L1_back, "hard"), (e_U8L1_back, "easy")]})
+GENS2.update({"U8-L1": [(j_U8L1_prop, "medium"), (j_U8L1_mix, "hard")]})
+
+# ---- Unit 8 Lesson 2 ----
+def s_U8L2_conv():
+    a, b, cur = rng.choice([(4, 5, "euros"), (5, 6, "dollars"), (2, 3, "dollars"), (3, 4, "euros")]); m = rng.randint(3, 12); sym = "€" if cur == "euros" else "$"
+    q = f"£{a} = {sym}{b}. How many pounds is {sym}{b * m}?"
+    return STP("st-U8L2-conv", 2, q, [("Scale factor", m, "the scale factor")], ("Pounds", a * m), f"s[0]*{a}",
+        f"How many times {sym}{b} is {sym}{b * m}? Do the same to £{a}.", f"{b * m} ÷ {b} = {m}. £{a} × {m} = £{a * m}.")
+def j_U8L2_sf():
+    k = rng.randint(3, 12); a = rng.randint(2, 5); m = rng.randint(2, 6); b = a * m; yes = rng.random() < 0.45; claim = m if yes else k; who = rng.choice(NAMES)
+    if k == m: return None
+    q = f"In a ratio table, x = {a} goes with y = {a * k}. The next row has x = {b}. {who} says the scale factor from the first row to the second is {claim}. Is {who} right? Give y in the second row."
+    if a * m * k in nums_in(q): return None
+    return J("j-U8L2-sf", 1, q, yes, "y in the second row", a * m * k, f"The scale factor goes down: {b} ÷ {a} = {m}. {who} {'is right' if yes else f'gave the constant ({k}), so is wrong'}. y = {a * k} × {m} = {a * m * k}.", "The scale factor compares two rows of the same quantity.")
+def s_U8L2_each():
+    n = rng.randint(3, 6); p_ = rng.randint(3, 12); q_ = rng.randint(7, 19)
+    if q_ % n == 0: return None
+    q = f"{n} cinema tickets cost £{n * p_}. Find the cost of {q_} tickets."
+    return STP("st-U8L2-each", 2, q, [("Cost of one ticket (£)", p_, "the cost of one")], ("Cost (£)", q_ * p_), f"s[0]*{q_}",
+        "There's no whole-number scale factor, so find the constant: the cost of one ticket.", f"£{n * p_} ÷ {n} = £{p_}. £{p_} × {q_} = £{q_ * p_}.")
+def s_U8L2_eggs():
+    e = rng.randint(2, 4); g = rng.choice([100, 150, 200, 250]); m = rng.randint(3, 8); F = g * m
+    q = f"A recipe uses {e} eggs for every {g} g of flour. How many eggs are needed for {F / 1000:g} kg of flour?" if F % 1000 == 0 or F > 1000 and F % 500 == 0 else f"A recipe uses {e} eggs for every {g} g of flour. How many eggs are needed for {F} g of flour?"
+    return STP("st-U8L2-eggs", 2, q, [(f"Lots of {g} g", m, "the scale factor")], ("Eggs", e * m), f"s[0]*{e}",
+        f"How many lots of {g} g are there? Use that many lots of {e} eggs.", f"{F} ÷ {g} = {m}. {e} × {m} = {e * m} eggs.")
+STEPS2.update({"U8-L2": [(s_U8L2_conv, "medium"), (s_U8L2_each, "medium"), (s_U8L2_eggs, "hard")]})
+GENS2.update({"U8-L2": [(j_U8L2_sf, "medium")]})
+
+# ---- Unit 8 Lesson 3 ----
+def s_U8L3_beyond():
+    A, B, u1, u2 = rng.choice([(50, 80, "miles", "km"), (50, 60, "pounds", "euros"), (40, 50, "pounds", "dollars"), (20, 30, "litres", "pounds")]); m = rng.randint(3, 12)
+    q = f"A conversion graph is a straight line through (0, 0) and ({A}, {B}), with {u1} across and {u2} up. Convert {A * m} {u1} to {u2}."
+    return STP("st-U8L3-beyond", 2, q, [("Scale factor", m, "the scale factor")], (u2.capitalize(), B * m), f"s[0]*{B}",
+        "The value is off the graph. Use the point you know and a scale factor.", f"{A * m} ÷ {A} = {m}. {B} × {m} = {B * m}.")
+def j_U8L3_origin():
+    k = rng.randint(2, 6); c = rng.choice([0, 0, 2, 3, 4, 5]); x1 = rng.randint(1, 3); x2 = x1 + rng.randint(2, 4); who = rng.choice(NAMES)
+    y1, y2 = k * x1 + c, k * x2 + c; yes = c == 0
+    q = f"A straight line goes through ({x1}, {y1}) and ({x2}, {y2}). {who} says it shows direct proportion. Is {who} right? Give the value of y where the line meets the y-axis."
+    if c != 0 and c in nums_in(q): return None
+    return J("j-U8L3-origin", 1, q, yes, "y where it meets the y-axis", c, f"Gradient {k}: going back {x1} from ({x1}, {y1}) gives y = {c}. {'It goes through (0, 0)' if yes else 'It misses (0, 0)'}, so {who} is {'right' if yes else 'wrong'}.", "Direct proportion must go through (0, 0). Where does this line meet the y-axis?")
+STEPS2.update({"U8-L3": [(s_U8L3_beyond, "medium")]})
+GENS2.update({"U8-L3": [(j_U8L3_origin, "hard")]})
+
+# ---- Unit 8 Lesson 4 ----
+def s_U8L4_back():
+    k = rng.choice([2.5, 1.5, 4, 6, 3.5]); a = 2 * rng.randint(1, 3); c = 2 * rng.randint(4, 12)
+    q = f"A direct proportion line goes through (0, 0) and ({a}, {k * a:g}). Find x when y = {k * c:g}."
+    return STP("st-U8L4-back", 1, q, [("Gradient", k, "the gradient")], ("x", c), f"{k * c}/s[0]",
+        "Find the gradient: rise ÷ run. Then divide the y value by it.", f"{k * a:g} ÷ {a} = {k:g}. {k * c:g} ÷ {k:g} = {c}.")
+def j_U8L4_recip():
+    a, b, u1, u2 = rng.choice([(5, 8, "miles", "km"), (4, 5, "pounds", "euros"), (2, 5, "inches", "cm")]); N = b * rng.randint(3, 12); yes = rng.random() < 0.45; who = rng.choice(NAMES)
+    k = b / a; claim = f"{a / b:g}" if yes else f"{k:g}"
+    q = f"{a} {u1} = {b} {u2}, so {u2} = {k:g} × {u1}. {who} says that to change {u2} to {u1} you multiply by {claim}. Is {who} right? Give {N} {u2} in {u1}."
+    ans = N * a / b
+    if ans in nums_in(q): return None
+    return J("j-U8L4-recip", 2, q, yes, u1.capitalize(), ans, f"Going back needs the reciprocal, {a}/{b} = {a / b:g}. {who} is {'right' if yes else 'wrong'}. {N} × {a / b:g} = {ans:g}.", "From b back to a, multiply by the reciprocal of the constant.")
+STEPS2.update({"U8-L4": [(s_U8L4_back, "medium")]})
+GENS2.update({"U8-L4": [(j_U8L4_recip, "medium")]})
+
+# ---- Unit 8 Lesson 5 ----
+def _gbp(p): return f"{p // 100}" if p % 100 == 0 else f"{p / 100:.2f}"
+def s_U8L5_unit():
+    it = rng.choice(["notebooks", "cakes", "tickets", "pens", "bottles"]); n = rng.randint(3, 8); p = 10 * rng.randint(3, 18); m = rng.randint(4, 15)
+    while m % n == 0 or n % m == 0: m = rng.randint(4, 15)
+    q = f"{n} {it} cost £{_gbp(n * p)}. Find the cost of {m} {it}."
+    return STP("st-U8L5-unit", 1, q, [("Cost of 1 (£)", p / 100, f"the cost of one")], ("Cost (£)", m * p / 100), f"{m}*s[0]",
+        "Divide to find the cost of 1. Then multiply.", f"£{_gbp(n * p)} ÷ {n} = £{_gbp(p)}. × {m} = £{_gbp(m * p)}.")
+def s_U8L5_frac():
+    x, y = rng.choice([(2, 3), (4, 5), (2, 5), (4, 7), (5, 8), (4, 3)]); g = rng.randint(2, 4); a, b = x * g, y * g; pk = rng.choice([4, 6, 8, 10, 12])
+    W = a * pk
+    q = f"A recipe for {a} people uses {W} g of pasta. Use a single fraction to find how much pasta is needed for {b} people."
+    return STP("st-U8L5-frac", 2, q, [("Scale factor", y / x, "the single fraction")], ("Pasta (g)", b * pk), f"{W}*s[0]",
+        "The scale factor from a to b is b/a. Simplify it.", f"{b}/{a} = {y}/{x}. {W} × {y}/{x} = {b * pk} g.")
+def j_U8L5_best():
+    a = rng.randint(3, 8); b = rng.randint(4, 12)
+    while b % a == 0 or a % b == 0: b = rng.randint(4, 12)
+    pa, pb = 5 * rng.randint(10, 30), 5 * rng.randint(10, 30)
+    while pa == pb: pb = 5 * rng.randint(10, 30)
+    who = rng.choice(NAMES); say = rng.choice(["A", "B"]); best = "A" if pa < pb else "B"; yes = say == best
+    q = f"Pack A has {a} cans for £{_gbp(a * pa)}. Pack B has {b} cans for £{_gbp(b * pb)}. {who} says pack {say} is better value. Is {who} right? Give the cost of one can in the better pack."
+    v = min(pa, pb) / 100
+    if v in nums_in(q): return None
+    return J("j-U8L5-best", 1, q, yes, "One can (£)", v, f"A: £{_gbp(pa)} a can. B: £{_gbp(pb)} a can. {best} is better value, so {who} is {'right' if yes else 'wrong'}.", "Find the cost of one can in each pack.")
+STEPS2.update({"U8-L5": [(s_U8L5_unit, "medium"), (s_U8L5_frac, "hard")]})
+GENS2.update({"U8-L5": [(j_U8L5_best, "medium")]})
+
+# ---- Unit 8 Lesson 6 ----
+def _d(x): x = round(x, 3); return f"{int(x)}" if float(x).is_integer() else f"{x}"
+def s_U8L6_chain():
+    k1, k2, c1, c2, c3 = rng.choice([(1.2, 1.5, "£", "€", "zloty"), (1.25, 1.2, "£", "€", "francs"), (1.5, 1.2, "£", "€", "lira")]); P = 20 * rng.randint(1, 5)
+    q = f"£1 = €{k1:.2f} and €1 = {k2:.2f} {c3}. How many {c3} is £{P}?"
+    return STP("st-U8L6-chain", 1, q, [("Euros", round(P * k1, 3), "the amount in euros")], (c3.capitalize(), round(P * k1 * k2, 3)), f"{k2}*s[0]",
+        "Change to euros first, then to the next currency.", f"£{P} × {k1} = €{_d(P * k1)}. × {k2} = {_d(P * k1 * k2)} {c3}.")
+def s_U8L6_back():
+    k, rk, step = rng.choice([(1.25, 0.8, 4), (2.5, 0.4, 2), (1.6, 0.625, 5), (0.8, 1.25, 5), (0.4, 2.5, 5)]); x = step * rng.randint(2, 9)
+    q = f"y = {k}x. Find x when y = {_d(k * x)}."
+    return STP("st-U8L6-back", 2, q, [("Reciprocal of " + str(k), rk, "the reciprocal of the constant")], ("x", x), f"{_d(k * x)}*s[0]",
+        "Write the constant as a fraction and flip it. Multiply y by it.", f"1 ÷ {k} = {rk}. {_d(k * x)} × {rk} = {x}.")
+def j_U8L6_k():
+    x, k = rng.choice([(2.5, 4), (1.5, 6), (0.5, 7), (1.25, 4), (4, 1.5), (5, 2.5), (2, 3.5), (8, 1.25)]); y = round(x * k, 3); X = round(x * rng.randint(2, 4), 3); who = rng.choice(NAMES); yes = rng.random() < 0.45
+    claim = k if yes else round(x / y, 3)
+    q = f"y is directly proportional to x. When x = {_d(x)}, y = {_d(y)}. {who} says the constant of proportionality is {_d(claim)}. Is {who} right? Find y when x = {_d(X)}."
+    v = round(X * k, 3)
+    if v in nums_in(q): return None
+    return J("j-U8L6-k", 1, q, yes, "y", v, f"k = y ÷ x = {_d(y)} ÷ {_d(x)} = {_d(k)}. {who} is {'right' if yes else 'wrong'}. {_d(X)} × {_d(k)} = {_d(v)}.", "k = y ÷ x, not x ÷ y.")
+STEPS2.update({"U8-L6": [(s_U8L6_chain, "medium"), (s_U8L6_back, "hard")]})
+GENS2.update({"U8-L6": [(j_U8L6_k, "medium")]})
+
+# ---- Unit 8 Lesson 7 ----
+def _facs(k): return [i for i in range(2, k) if k % i == 0]
+def s_U8L7_prod():
+    k = rng.choice([24, 36, 48, 60, 72]); a, b = rng.sample(_facs(k), 2)
+    q = f"x = {a} goes with y = {k // a}. x and y are in inverse proportion. Find y when x = {b}."
+    return STP("st-U8L7-prod", 1, q, [("x × y", k, "the product")], ("y", k // b), f"s[0]/{b}",
+        "Multiply the pair you know. Divide by the new x.", f"{a} × {k // a} = {k}. {k} ÷ {b} = {k // b}.")
+def s_U8L7_both():
+    a, b, y = rng.choice([(4, 6, 12), (2, 6, 9), (4, 12, 6), (6, 9, 12), (2, 8, 8), (3, 12, 8), (5, 10, 6)])
+    q = f"x = {a} goes with y = {y}. Find y when x = {b} if x and y are in inverse proportion."
+    return STP("st-U8L7-both", 1, q, [("x × y", a * y, "the product")], ("y", round(a * y / b, 3)), f"s[0]/{b}",
+        "Inverse: x × y stays the same.", f"{a} × {y} = {a * y}. {a * y} ÷ {b} = {round(a * y / b, 3):g}.")
+def j_U8L7_kind():
+    who = rng.choice(NAMES); k = rng.choice([12, 24, 36]); inv = rng.random() < 0.5
+    k = rng.choice([24, 36, 48, 60]); xs = [2, 3, 4]
+    if inv: ys = [k // 2, k // 3, k // 4]
+    else:
+        m = rng.randint(2, 4); ys = [6 + 2 * m, 6 + m, 6]
+    yes = not inv
+    q = f"x is {', '.join(map(str, xs))}. y is {', '.join(map(str, ys))}. {who} says this is not inverse proportion. Is {who} right? Give x × y for the last pair."
+    v = xs[2] * ys[2]
+    if v in nums_in(q): return None
+    return J("j-U8L7-kind", 2, q, yes, "x × y", v, f"Products: {', '.join(str(a * b) for a, b in zip(xs, ys))}. {'They are all the same, so it is inverse' if inv else 'They change, so it is not inverse'}. {who} is {'right' if yes else 'wrong'}.", "Multiply each pair. Inverse means they are all the same.")
+STEPS2.update({"U8-L7": [(s_U8L7_prod, "medium"), (s_U8L7_both, "medium")]})
+GENS2.update({"U8-L7": [(j_U8L7_kind, "medium")]})
+
+# ---- Unit 8 Lesson 8 ----
+def s_U8L8_workers():
+    w, u, wu = rng.choice([("builders", "days", "builder-days"), ("painters", "hours", "painter-hours"), ("cleaners", "hours", "cleaner-hours")])
+    k = rng.choice([24, 36, 48, 60, 72]); a, b = rng.sample([f for f in _facs(k) if f <= 12], 2)
+    q = f"{a} {w} take {k // a} {u} to finish a job. How long would {b} {w} take?"
+    return STP("st-U8L8-workers", 1, q, [(wu.capitalize(), k, "the total work")], (u.capitalize(), k // b), f"s[0]/{b}",
+        "Workers × time is the total work. Divide it by the new number of workers.", f"{a} × {k // a} = {k} {wu}. {k} ÷ {b} = {k // b} {u}.")
+def s_U8L8_speed():
+    D = rng.choice([60, 120, 180, 240]); sp = [x for x in _facs(D) if 20 <= x <= 120]; a, b = rng.sample(sp, 2)
+    q = f"A journey takes {D // a} hours at {a} km/h. How long does it take at {b} km/h?"
+    return STP("st-U8L8-speed", 1, q, [("Distance (km)", D, "the distance")], ("Hours", round(D / b, 3)), f"s[0]/{b}",
+        "Distance = speed × time. Then time = distance ÷ new speed.", f"{a} × {D // a} = {D} km. {D} ÷ {b} = {round(D / b, 3):g} hours.")
+def s_U8L8_sf():
+    a, b = rng.choice([(6, 4), (9, 6), (4, 10), (10, 4), (4, 5), (5, 4), (8, 10), (10, 8)]); T = b * rng.randint(1, 4)  # a/b terminates, so a typed decimal is exact
+    q = f"{a} workers take {T} days to finish a job. How long would {b} workers take?"
+    return STP("st-U8L8-sf", 2, q, [("Days are multiplied by", a / b, "the reciprocal of the scale factor")], ("Days", a * T // b), f"{T}*s[0]",
+        "Workers × b/a, so days × a/b.", f"Workers × {b}/{a}, so days × {a}/{b}: {T} × {a}/{b} = {a * T // b}.")
+def j_U8L8_sf():
+    a, b = rng.choice([(4, 6), (6, 9), (4, 10), (6, 8), (10, 4)]); T = b * rng.randint(2, 4); who = rng.choice(NAMES); yes = rng.random() < 0.45
+    claim = f"{a}/{b}" if yes else f"{b}/{a}"
+    q = f"{a} workers take {T} days. {who} says that for {b} workers you multiply the days by {claim}. Is {who} right? How many days do {b} workers take?"
+    v = a * T // b
+    if v in nums_in(q): return None
+    return J("j-U8L8-sf", 2, q, yes, "Days", v, f"Workers × {b}/{a}, so days × the reciprocal, {a}/{b}. {who} is {'right' if yes else 'wrong'}. {T} × {a}/{b} = {v}.", "In inverse proportion, use the reciprocal of the scale factor.")
+STEPS2.update({"U8-L8": [(s_U8L8_workers, "medium"), (s_U8L8_speed, "medium"), (s_U8L8_sf, "hard")]})
+GENS2.update({"U8-L8": [(j_U8L8_sf, "hard")]})
+
+# ---- Unit 8 Lesson 9 ----
+def s_U8L9_dir():
+    k = rng.choice([1.5, 2.5, 3.5, 4.5]); a = rng.choice([2, 4]); X = rng.choice([6, 10, 12, 14])
+    q = f"y is directly proportional to x. y = {_d(k * a)} when x = {a}. Find y when x = {X}."
+    return STP("st-U8L9-dir", 2, q, [("k", k, "the constant")], ("y", round(k * X, 3)), f"s[0]*{X}",
+        "Direct: k = y ÷ x. Then y = k × x.", f"k = {_d(k * a)} ÷ {a} = {k}. y = {k} × {X} = {_d(k * X)}.")
+def s_U8L9_inv():
+    k = rng.choice([24, 36, 48, 60, 72]); a, X = rng.sample([f for f in _facs(k) if f <= 12], 2)
+    q = f"y is inversely proportional to x. y = {k // a} when x = {a}. Find y when x = {X}."
+    return STP("st-U8L9-inv", 2, q, [("k", k, "the constant")], ("y", k // X), f"s[0]/{X}",
+        "Inverse: k = x × y. Then y = k ÷ x.", f"k = {a} × {k // a} = {k}. y = {k} ÷ {X} = {k // X}.")
+def j_U8L9_type():
+    who = rng.choice(NAMES); kind = rng.choice(["dir", "inv"]); X = 12
+    if kind == "dir":
+        k = rng.choice([1.5, 2.5, 3]); xs = [2, 4, 6]; ys = [_d(k * x) for x in xs]; v = round(k * X, 3)
+    else:
+        k = rng.choice([24, 36, 48]); xs = [2, 3, 4]; ys = [str(k // x) for x in xs]; v = round(k / X, 3)
+    say = rng.choice(["direct", "inverse"]); yes = say == ("direct" if kind == "dir" else "inverse")
+    q = f"x is {', '.join(map(str, xs))}. y is {', '.join(ys)}. {who} says this is {say} proportion. Is {who} right? Find y when x = {X}."
+    if v in nums_in(q): return None
+    return J("j-U8L9-type", 1, q, yes, "y", v, f"{'y ÷ x' if kind == 'dir' else 'x × y'} is {_d(k)} every time, so it is {'direct' if kind == 'dir' else 'inverse'}. {who} is {'right' if yes else 'wrong'}. y = {_d(v)}.", "Test y ÷ x and x × y.")
+STEPS2.update({"U8-L9": [(s_U8L9_dir, "medium"), (s_U8L9_inv, "medium")]})
+GENS2.update({"U8-L9": [(j_U8L9_type, "hard")]})
+
+# ---- Unit 8 Lesson 10 ----
+def s_U8L10_back():
+    x0, y0, Y = rng.choice([(4, 7.5, 2.5), (2.5, 8, 4), (5, 4.8, 3), (1.5, 12, 2.5), (8, 2.5, 4), (2.5, 12, 5)]); k = round(x0 * y0, 3)
+    q = f"The graph of xy = k goes through ({_d(x0)}, {_d(y0)}). Find x when y = {_d(Y)}."
+    return STP("st-U8L10-back", 2, q, [("k", k, "the constant")], ("x", round(k / Y, 3)), f"s[0]/{Y}",
+        "k = x × y at the point. Then x = k ÷ y.", f"k = {_d(x0)} × {_d(y0)} = {_d(k)}. x = {_d(k)} ÷ {_d(Y)} = {_d(k / Y)}.")
+def j_U8L10_eq():
+    who = rng.choice(NAMES); c = rng.choice([2, 3, 4, 5]); kind = rng.choice(["xc", "cx"])
+    if kind == "xc": eq = f"y = x/{c}"; truth = "direct"; X = c * rng.randint(3, 9); v = X // c
+    else: k = c * rng.choice([6, 12]); eq = f"y = {k}/x"; truth = "inverse"; X = rng.choice([f for f in _facs(k) if f <= 12]); v = k // X
+    say = rng.choice(["direct", "inverse"]); yes = say == truth
+    q = f"{who} says {eq} shows {say} proportion. Is {who} right? Find y when x = {X}."
+    if v in nums_in(q): return None
+    return J("j-U8L10-eq", 2, q, yes, "y", v, f"{eq} {'is y = (1/' + str(c) + ')x, so it is direct' if kind == 'xc' else 'is xy = k, so it is inverse'}. {who} is {'right' if yes else 'wrong'}. y = {v}.", "y = kx is direct, even if k is a fraction. xy = k is inverse.")
+STEPS2.update({"U8-L10": [(s_U8L10_back, "hard")]})
+GENS2.update({"U8-L10": [(j_U8L10_eq, "medium")]})
+
+# ---- Unit 8 Lesson 11 ----
+def s_U8L11_min():
+    D, M = rng.choice([(20, 30), (15, 20), (6, 15), (10, 15), (12, 20), (9, 45), (5, 12), (14, 20)])
+    q = f"A bus travels {D} km in {M} minutes. What is its speed in km/h?"
+    h = round(M / 60, 3)
+    if not float(h * 1000).is_integer() or abs(h * 60 - M) > 1e-9: return None
+    return STP("st-U8L11-min", 2, q, [("Time in hours", h, "the time in hours")], ("Speed (km/h)", D * 60 // M), f"{D}/s[0]",
+        "Change the minutes to hours (÷ 60). Then speed = distance ÷ time.", f"{M} ÷ 60 = {_d(h)} hours. {D} ÷ {_d(h)} = {D * 60 // M} km/h.")
+def j_U8L11_bus():
+    D, M, M2 = rng.choice([(20, 30, 45), (15, 20, 40), (10, 15, 45), (12, 20, 30), (6, 15, 30)]); S = D * 60 // M; who = rng.choice(NAMES); yes = rng.random() < 0.45
+    claim = S if yes else round(D / M, 2)
+    q = f"A bus travels {D} km in {M} minutes. {who} says its speed is {_d(claim)} km/h. Is {who} right? How far does the bus go in {M2} minutes at the same speed?"
+    v = round(S * M2 / 60, 3)
+    if v in nums_in(q): return None
+    return J("j-U8L11-bus", 2, q, yes, "Distance (km)", v, f"{M} minutes = {_d(M / 60)} hours, so the speed is {D} ÷ {_d(M / 60)} = {S} km/h. {who} is {'right' if yes else 'wrong'}. {S} × {_d(M2 / 60)} = {_d(v)} km.", "Change the minutes to hours before dividing.")
+STEPS2.update({"U8-L11": [(s_U8L11_min, "medium")]})
+GENS2.update({"U8-L11": [(j_U8L11_bus, "hard")]})
+
+# ---- Unit 8 Lesson 12 ----
+def s_U8L12_time():
+    p, rm = rng.choice([(25, 0.8), (100, 0.5), (60, 0.625), (-20, 1.25), (-50, 2)]); T = rng.choice([2, 4, 8])
+    word = f"goes up by {p}%" if p > 0 else f"goes down by {-p}%"
+    q = f"A journey takes {T} hours. The speed {word} for the same distance. What is the new time, in hours?"
+    return STP("st-U8L12-time", 2, q, [("Time multiplier", rm, "the reciprocal multiplier")], ("Hours", round(T * rm, 3)), f"{T}*s[0]",
+        "Speed multiplier, then its reciprocal for the time.", f"Speed × {_d(1 + p / 100)}, so time × {_d(rm)}. {T} × {_d(rm)} = {_d(T * rm)} hours.")
+def s_U8L12_dir():
+    s = rng.choice([40, 50, 60]); h = rng.choice([2, 3]); p = rng.choice([10, 20, 25, 30])
+    q = f"A car drives at {s} km/h for {h} hours. For the same time, its speed goes up by {p}%. How far does it go now?"
+    return STP("st-U8L12-dir", 1, q, [("Old distance (km)", s * h, "the old distance")], ("New distance (km)", round(s * h * (1 + p / 100), 3)), f"s[0]*{1 + p / 100}",
+        "Old distance, then the same multiplier as the speed.", f"{s} × {h} = {s * h} km. × {_d(1 + p / 100)} = {_d(s * h * (1 + p / 100))} km.")
+def j_U8L12_pct():
+    p, q2 = rng.choice([(25, 20), (100, 50), (60, 37.5), (150, 60)]); who = rng.choice(NAMES); yes = rng.random() < 0.45; T = rng.choice([4, 8])
+    claim = q2 if yes else p
+    q = f"A journey takes {T} hours. {who} says that if the speed goes up by {p}% for the same distance, the time goes down by {_d(claim)}%. Is {who} right? Find the new time, in hours."
+    v = round(T * (1 - q2 / 100), 3)
+    if v in nums_in(q): return None
+    return J("j-U8L12-pct", 2, q, yes, "Hours", v, f"Time × 1/{_d(1 + p / 100)} = × {_d(1 - q2 / 100)}: down {_d(q2)}%. {who} is {'right' if yes else 'wrong'}. {T} × {_d(1 - q2 / 100)} = {_d(v)}.", "In inverse proportion, use the reciprocal multiplier.")
+STEPS2.update({"U8-L12": [(s_U8L12_time, "hard"), (s_U8L12_dir, "medium")]})
+GENS2.update({"U8-L12": [(j_U8L12_pct, "hard")]})
+
+# ---- Unit 9 Lesson 1 ----
+_U9DATA = [("favourite colour", 0), ("eye colour", 0), ("type of pet", 0), ("favourite subject", 0), ("month of birth", 0), ("car make", 0),
+  ("number of pets", 1), ("goals scored", 1), ("number of siblings", 1), ("shoe size", 1), ("cars in a car park", 1), ("pages in a book", 1),
+  ("height", 2), ("mass of an apple", 2), ("time to run 100 metres", 2), ("temperature", 2), ("length of a leaf", 2), ("time on homework", 2)]
+_U9T = ["qualitative", "discrete", "continuous"]
+def _pm(p): return f"£{p // 100}.{p % 100:02d}"
+def e_U9L1_values():
+    a = rng.randint(2, 6); b = a + rng.randint(2, 4)
+    q = f"Shoe sizes go up in half sizes. How many different shoe sizes are there from size {a} to size {b}, counting both?"
+    return {"s": "nb-U9L1-values", "lo": 1, "q": q, "p": [{"t": "num", "v": 2 * (b - a) + 1, "l": "Sizes"}], "a": f"Two sizes for each whole size from {a} to {b - 1}, plus size {b}: {2 * (b - a) + 1}.", "h": "List them: 3, 3.5, 4, …", "mk": "all", "m": 1, "ao": "F", "wd": 1}
+def e_U9L1_whichbox():
+    w = rng.choice([5, 10]); n = 4; val = rng.randint(w, n * w - 1); box = val // w + 1
+    boxes = ", ".join(f"{i * w}–{i * w + w - 1}" for i in range(n))
+    q = f"The answer boxes for a question are {boxes}. Counting from the first box, which box does {val} go in? Give the box number."
+    if box in nums_in(q): return None
+    return {"s": "nb-U9L1-whichbox", "lo": 2, "q": q, "p": [{"t": "num", "v": box, "l": "Box number"}], "a": f"{val} is between {(box - 1) * w} and {box * w - 1}: box {box}.", "h": "Find the box whose ends are either side of the value.", "mk": "all", "m": 1, "ao": "F", "wd": 0}
+def e_U9L1_missing():
+    s0 = rng.randint(1, 2); w = rng.choice([2, 3])
+    boxes = ", ".join(f"{s0 + i * w}–{s0 + i * w + w - 1}" for i in range(3)) + f" and {s0 + 3 * w} or more"
+    q = f"The answer boxes for 'How many cousins do you have?' are {boxes}. Which number of cousins has no box?"
+    return {"s": "nb-U9L1-missing", "lo": 2, "q": q, "p": [{"t": "num", "v": 0, "l": "Cousins"}], "a": "0: nobody with no cousins has a box to tick.", "h": "What is the smallest possible answer?", "mk": "all", "m": 1, "ao": "F", "wd": 1}
+def m_U9L1_lead():
+    L = ["Don't you agree school starts too early?", "Isn't chocolate the best snack?", "Wouldn't a longer lunch be better?", "Don't you think homework is pointless?", "Isn't football more fun than tennis?"]
+    F = ["How many hours did you sleep last night?", "What is your favourite subject?", "How many books did you read last month?", "Which country were you born in?", "How long is your journey to school?"]
+    k = rng.randint(1, 3); qs = rng.sample(L, k) + rng.sample(F, 5 - k); rng.shuffle(qs)
+    q = "How many of these survey questions are leading? " + " ".join(f"'{x}'" for x in qs)
+    return {"s": "nb-U9L1-lead", "lo": 2, "q": q, "p": [{"t": "num", "v": k, "l": "Leading"}], "a": f"{k}: " + " ".join(f"'{x}'" for x in qs if x in L), "h": "Does the question push you towards one answer?", "mk": "all", "m": 1, "ao": "R", "wd": 1}
+def s_U9L1_money():
+    a = rng.randint(150, 480); b = a + rng.choice([15, 20, 25, 30, 35])
+    q = f"Money is discrete: it goes up in whole pence. How many different amounts of money are there from {_pm(a)} to {_pm(b)}, counting both?"
+    return STP("st-U9L1-money", 1, q, [("Pence between them", b - a, "the difference in pence")], ("Amounts", b - a + 1), "s[0]+1",
+        "Count the pence from one amount to the other, and include both ends.", f"{b - a} pence apart, plus 1 for the first amount: {b - a + 1}.", ao="R")
+def s_U9L1_boxwidth():
+    w = rng.choice([4, 5, 6]); n = rng.randint(5, 7); top = n * w - 1; val = rng.randint(w, top - 1); box = val // w + 1
+    q = f"Equal answer boxes start 0–{w - 1}, {w}–{2 * w - 1} and carry on in the same way up to {top}. Which box does {val} go in?"
+    if box in nums_in(q): return None
+    return STP("st-U9L1-boxwidth", 2, q, [("Values in each box", w, "how many values one box holds")], ("Box number", box), f"Math.floor({val}/s[0])+1",
+        "How many values does each box hold? Then count boxes up to the value.", f"Each box holds {w} values. {val} ÷ {w} = {val // w} remainder {val % w}, so box {box}.")
+def s_U9L1_shoes():
+    a = rng.randint(3, 5); b = a + rng.randint(5, 8); k = rng.randint(3, 6); n = 2 * (b - a) + 1
+    q = f"A shop sells every shoe size from {a} to {b}, including half sizes, and keeps {k} pairs of each size. How many pairs does it keep?"
+    return STP("st-U9L1-shoes", 1, q, [("Number of sizes", n, "the number of sizes")], ("Pairs", n * k), f"s[0]*{k}",
+        "Shoe sizes are discrete: count the sizes, half sizes included.", f"{b - a} whole steps, each with a half size, plus 1: {n} sizes. {n} × {k} = {n * k} pairs.", ao="R")
+def j_U9L1_time():
+    who = rng.choice(NAMES)
+    if rng.random() < 0.5:
+        h = rng.randint(1, 3); m = rng.choice([15, 45])
+        q = f"{who} says 'How long do you spend on homework each week?' gives discrete data. Is {who} right? One student spends {h} hours {m} minutes. Write this time in hours as a decimal."
+        return J("j-U9L1-time", 2, q, False, "Hours", h + m / 60, f"Time is measured, so the data is continuous. {who} is wrong. {m} minutes = {m / 60:g} hours, so {h + m / 60:g} hours.", "Is time counted or measured?")
+    h = rng.randint(1, 2); m = rng.randint(5, 50)
+    q = f"{who} says 'How long is your journey to school?' gives continuous data. Is {who} right? One journey takes {h} hour {m} minutes. How many minutes is that?"
+    return J("j-U9L1-time", 2, q, True, "Minutes", 60 * h + m, f"Time is measured, so the data is continuous. {who} is right. {h} × 60 + {m} = {60 * h + m} minutes.", "Is time counted or measured?")
+def j_U9L1_boxes():
+    w = rng.choice([5, 6]); who = rng.choice(NAMES); yes = rng.random() < 0.45
+    ends = [(i * w, i * w + w - 1) for i in range(3)]; last = f"{3 * w} or more" if yes else f"{3 * w}–{4 * w - 1}"
+    boxes = ", ".join(f"{a}–{b}" for a, b in ends) + f" and {last}"
+    val = rng.randint(w, 3 * w - 1); box = val // w + 1
+    q = f"The answer boxes for 'How many texts did you send today?' are {boxes}. {who} says every possible answer has a box. Is {who} right? Counting the boxes from the first one, which box does {val} texts go in? Give the box number."
+    return J("j-U9L1-boxes", 2, q, yes, "Box number", box, f"{'The last box has no end, so every answer fits' if yes else f'Nothing above {4 * w - 1} has a box'}: {who} is {'right' if yes else 'wrong'}. {val} is in box {box}.", "Check the smallest and the largest possible answers.")
+def j_U9L1_cont():
+    who = rng.choice(NAMES)
+    if rng.random() < 0.5:
+        a = rng.randint(10, 14); b = a + rng.randint(5, 9)
+        q = f"A coach records 100 m times to the nearest second, such as {a} s and {a + 1} s. {who} says this makes the times discrete data. Is {who} right? How many different recorded times are there from {a} s to {b} s, counting both?"
+        return J("j-U9L1-cont", 1, q, False, "Times", b - a + 1, f"Time is measured, so it is continuous: rounding doesn't change that. {who} is wrong. {b} − {a} + 1 = {b - a + 1}.", "Is time counted or measured?")
+    a = rng.randint(0, 2); b = a + rng.randint(5, 9)
+    q = f"A team records the goals it scores in each match. {who} says this is discrete data. Is {who} right? How many different numbers of goals are there from {a} to {b}, counting both?"
+    return J("j-U9L1-cont", 1, q, True, "Values", b - a + 1, f"Goals are counted, so the data is discrete. {who} is right. {b} − {a} + 1 = {b - a + 1}.", "Is it counted or measured?")
+def x_U9_survey():
+    n = rng.choice([40, 60, 80, 120]); pc = rng.choice([10, 25, 20]); f = rng.choice([(1, 4), (2, 5), (3, 8), (1, 2)])
+    if (n * f[0]) % f[1] or (n * pc) % 100: return None
+    a = n * pc // 100; b = n * f[0] // f[1]; c = n - a - b
+    if c <= 0: return None
+    q = f"{n} people answer 'How many pets do you have?'. {pc}% have no pets and {f[0]}/{f[1]} have one pet. How many people have two or more pets?"
+    return STP("xt-U9-survey", 1, q, [("No pets", a, "the number with no pets"), ("One pet", b, "the number with one pet")], ("Two or more", c), f"{n}-s[0]-s[1]",
+        "Find each group as a number of people first.", f"{pc}% of {n} = {a}. {f[0]}/{f[1]} of {n} = {b}. {n} − {a} − {b} = {c}.", ao="P", xt=1, needs=["U9-L1"])
+STEPS2.update({"U9-L1": [(e_U9L1_values, "easy"), (e_U9L1_whichbox, "easy"), (e_U9L1_missing, "easy"), (m_U9L1_lead, "medium"), (s_U9L1_money, "medium"), (s_U9L1_boxwidth, "medium"), (s_U9L1_shoes, "hard")]})
+GENS2.update({"U9-L1": [(j_U9L1_boxes, "medium"), (j_U9L1_time, "medium"), (j_U9L1_cont, "hard")]})
+
+# ---- Unit 9 Lesson 2 ----
+def s_U9L2_missing():
+    T = rng.choice([30, 40, 50]); a = rng.randint(7, 16); b = rng.randint(6, 14); c = T - a - b
+    if c < 3: return None
+    g = lambda n: f"{n // 5} gate{'s' if n // 5 != 1 else ''} and {n % 5} single mark{'s' if n % 5 != 1 else ''}"
+    q = f"{T} people were asked about their pets. The tally for cat has {g(a)}. The tally for dog has {g(b)}. Everyone else chose fish. How many chose fish?"
+    return STP("st-U9L2-missing", 1, q, [("Cat", a, "the frequency for cat"), ("Dog", b, "the frequency for dog")], ("Fish", c), f"{T}-s[0]-s[1]",
+        "Each gate is 5. Then subtract both from the total.", f"Cat {a}, dog {b}. {T} − {a} − {b} = {c}.")
+def s_U9L2_grouppct():
+    while True:
+        F = [rng.randint(2, 8), rng.randint(4, 12), rng.randint(2, 10), rng.randint(1, 6)]; T = sum(F)
+        if (sum(F[2:]) * 100) % T == 0: break
+    q = f"Times: 0–9 minutes {F[0]}, 10–19 minutes {F[1]}, 20–29 minutes {F[2]}, 30–39 minutes {F[3]}. What percentage took 20 minutes or more?"
+    return STP("st-U9L2-grouppct", 2, q, [("Total people", T, "the total"), ("20 minutes or more", sum(F[2:]), "how many took 20 minutes or more")], ("Percentage", sum(F[2:]) * 100 // T), "s[1]/s[0]*100",
+        "Add all the groups for the total, then the groups from 20 up.", f"Total {T}. {F[2]} + {F[3]} = {sum(F[2:])}. {sum(F[2:])} ÷ {T} × 100 = {sum(F[2:]) * 100 // T}%.", ao="F")
+def j_U9L2_groups():
+    who = rng.choice(NAMES); yes = rng.random() < 0.45; w = 10
+    vals = rng.sample(range(1, 40), 7)
+    if yes: groups = "0–9, 10–19, 20–29 and 30–39"; lo = rng.choice([10, 20]); v = sum(1 for x in vals if lo <= x <= lo + 9); extra = f"How many of these values go in {lo}–{lo + 9}: {', '.join(map(str, vals))}?"
+    else:
+        vals[:2] = rng.sample([10, 20, 30], 2); rng.shuffle(vals); groups = "0–10, 10–20, 20–30 and 30–40"; v = sum(1 for x in vals if x in (10, 20, 30)); extra = f"How many of these values would go in two groups: {', '.join(map(str, vals))}?"
+    q = f"{who} sorts some scores into the groups {groups}, and says every value goes in exactly one group. Is {who} right? {extra}"
+    if v == 0 or v in nums_in(q): return None
+    return J("j-U9L2-groups", 2, q, yes, "Values", v, f"{'The groups have no gaps or overlaps' if yes else 'The groups overlap at 10, 20 and 30'}, so {who} is {'right' if yes else 'wrong'}. Answer: {v}.", "Check the numbers where two groups meet.")
+STEPS2.update({"U9-L2": [(s_U9L2_missing, "medium"), (s_U9L2_grouppct, "hard")]})
+GENS2.update({"U9-L2": [(j_U9L2_groups, "medium")]})
+
+# ---- Unit 9 Lesson 3 ----
+def s_U9L3_missingbar():
+    while True:
+        F = [rng.randint(3, 10), rng.randint(5, 14), rng.randint(3, 11)]; T = rng.choice([30, 35, 40, 45, 50])
+        if 2 <= T - sum(F) <= 15: break
+    q = f"{T} people took a test. The bars for 0–9, 10–19 and 20–29 are {F[0]}, {F[1]} and {F[2]}. How tall should the bar for 30–39 be?"
+    return STP("st-U9L3-missingbar", 1, q, [("Three bars together", sum(F), "the total of the three bars")], ("30–39 bar", T - sum(F)), f"{T}-s[0]",
+        "Add the bars you know, then subtract from the total.", f"{F[0]} + {F[1]} + {F[2]} = {sum(F)}. {T} − {sum(F)} = {T - sum(F)}.")
+def j_U9L3_check():
+    who = rng.choice(NAMES); yes = rng.random() < 0.45; G = ["0–9", "10–19", "20–29", "30–39"]
+    F = [rng.randint(2, 12) for _ in G]; bars = F[:]
+    if not yes: k = rng.randint(0, 3); bars[k] += rng.choice([-2, -1, 1, 2, 3]); bars[k] = max(1, bars[k])
+    if bars == F and not yes: return None
+    q = f"The tally chart says {', '.join(f'{g}: {f}' for g, f in zip(G, F))}. The bars are {', '.join(map(str, bars))}. {who} says the bar chart matches the tally chart. Is {who} right? What total does the bar chart show?"
+    v = sum(bars)
+    if v in nums_in(q): return None
+    return J("j-U9L3-check", 2, q, yes, "Total shown", v, f"{'Every bar matches' if yes else 'One bar differs from the tally'}, so {who} is {'right' if yes else 'wrong'}. The bars add to {v}.", "Compare every bar with its tally frequency.")
+STEPS2.update({"U9-L3": [(s_U9L3_missingbar, "medium")]})
+GENS2.update({"U9-L3": [(j_U9L3_check, "medium")]})
+
+# ---- Unit 9 Lesson 4 ----
+def s_U9L4_compare():
+    while True:
+        a = rng.choice([2, 3]); b = rng.choice([4, 5, 8]); TA = a * rng.randint(4, 12); TB = b * rng.randint(4, 15)
+        if TB // b > TA // a: break
+    A, B = TA // a, TB // b
+    q = f"Class A has {TA} students and 1/{a} of them chose football. Class B has {TB} students and 1/{b} of them chose football. How many more students chose football in Class B than in Class A?"
+    return STP("st-U9L4-compare", 1, q, [("Class A football", A, f"1/{a} of {TA}"), ("Class B football", B, f"1/{b} of {TB}")], ("How many more", B - A), "s[1]-s[0]",
+        "Find each number, then compare the numbers, not the fractions.", f"{TA} ÷ {a} = {A}. {TB} ÷ {b} = {B}. {B} − {A} = {B - A}.")
+def j_U9L4_bigger():
+    who = rng.choice(NAMES)
+    n1, d1 = rng.choice([(1, 2), (1, 3), (2, 5), (3, 4), (3, 8)]); n2, d2 = rng.choice([(1, 4), (1, 5), (1, 6), (1, 8), (1, 10)])
+    if n1 / d1 <= n2 / d2: return None
+    T1 = d1 * rng.randint(3, 10); T2 = d2 * rng.randint(3, 20); X, Y = T1 * n1 // d1, T2 * n2 // d2
+    if X == Y: return None
+    yes = X > Y
+    q = f"In Class X, {n1}/{d1} of the {T1} students chose tennis. In Class Y, {n2}/{d2} of the {T2} students chose tennis. {who} says: 'A bigger fraction of Class X chose tennis, so more Class X students chose tennis.' Is {who} right? How many Class X students chose tennis?"
+    if X in nums_in(q): return None
+    return J("j-U9L4-bigger", 1, q, yes, "Class X tennis", X, f"Class X: {X}. Class Y: {Y}. {who} is {'right' if yes else 'wrong'}: compare the numbers, not the fractions.", "Find how many in each class.")
+STEPS2.update({"U9-L4": [(s_U9L4_compare, "medium")]})
+GENS2.update({"U9-L4": [(j_U9L4_bigger, "medium")]})
+
+# ---- Unit 9 Lesson 5 ----
+def s_U9L5_missing():
+    n = rng.randint(4, 5); m = rng.randint(8, 16)
+    while True:
+        K = [rng.randint(m - 6, m + 7) for _ in range(n - 1)]; x = n * m - sum(K)
+        if 1 <= x <= 30 and x != m: break
+    who = rng.choice(NAMES)
+    q = f"{who}'s mean score over {n} tests is {m}. The first {n - 1} scores are {', '.join(map(str, K))}. What was the last score?"
+    return STP("st-U9L5-missing", 2, q, [("Total of all the scores", n * m, f"{m} × {n}"), ("Total of the scores you know", sum(K), "add them")], ("Last score", x), "s[0]-s[1]",
+        "Mean × how many gives the total.", f"{m} × {n} = {n * m}. {' + '.join(map(str, K))} = {sum(K)}. {n * m} − {sum(K)} = {x}.")
+def j_U9L5_zero():
+    who = rng.choice(NAMES); n = rng.randint(4, 5)
+    while True:
+        V = [rng.randint(1, 9) for _ in range(n - 1)] + [0]; rng.shuffle(V); t = sum(V)
+        if t % n == 0 and t % (n - 1) == 0 and t // n != t // (n - 1): break
+    yes = rng.random() < 0.45; claim = t // n if yes else t // (n - 1)
+    q = f"A player scores {', '.join(map(str, V))} goals in {n} matches. {who} says the mean is {claim} goals. Is {who} right? What is the total number of goals?"
+    if t in nums_in(q): return None
+    return J("j-U9L5-zero", 1, q, yes, "Total goals", t, f"The total is {t}. There are {n} matches, the 0 included, so the mean is {t} ÷ {n} = {t // n}. {who} is {'right' if yes else 'wrong'}.", "Count every match, including the 0.")
+STEPS2.update({"U9-L5": [(s_U9L5_missing, "medium")]})
+GENS2.update({"U9-L5": [(j_U9L5_zero, "medium")]})
+
+# ---- Unit 9 Lesson 6 ----
+def s_U9L6_compare():
+    while True:
+        a, b = rng.randint(3, 7), rng.randint(3, 7); ma, mb = rng.randint(10, 19), rng.randint(10, 19)
+        if a != b and ma != mb and a * ma != b * mb and (ma > mb) != (a * ma > b * mb): break
+    A, B = a * ma, b * mb
+    q = f"Team A has {a} players with a mean of {ma} points. Team B has {b} players with a mean of {mb} points. How many more points did the team with the bigger total score?"
+    return STP("st-U9L6-compare", 1, q, [("Team A total", A, f"{ma} × {a}"), ("Team B total", B, f"{mb} × {b}")], ("How many more", abs(A - B)), "Math.abs(s[0]-s[1])",
+        "Compare totals, not means.", f"{ma} × {a} = {A}. {mb} × {b} = {B}. Difference {abs(A - B)}.")
+def j_U9L6_couldbe():
+    who = rng.choice(NAMES); m = rng.randint(4, 12); yes = rng.random() < 0.45
+    a, b = rng.randint(1, 2 * m), rng.randint(1, 2 * m); c = 3 * m - a - b + (0 if yes else rng.choice([-2, -1, 1, 2]))
+    if c < 1 or len({a, b, c}) < 2: return None
+    q = f"Three numbers have a mean of {m}. {who} says they could be {a}, {b} and {c}. Is {who} right? What must the three numbers add up to?"
+    if 3 * m in nums_in(q): return None
+    return J("j-U9L6-couldbe", 2, q, yes, "Total", 3 * m, f"They must total {m} × 3 = {3 * m}. {a} + {b} + {c} = {a + b + c}, so {who} is {'right' if yes else 'wrong'}.", "Mean × how many gives the total.")
+STEPS2.update({"U9-L6": [(s_U9L6_compare, "medium")]})
+GENS2.update({"U9-L6": [(j_U9L6_couldbe, "medium")]})
+
+# ---- Unit 9 Lesson 7 ----
+def s_U9L7_groups():
+    while True:
+        a, b = rng.randint(2, 9), rng.randint(2, 9); ma, mb = rng.randint(5, 20), rng.randint(5, 20)
+        if a != b and ma != mb and (a * ma + b * mb) % (a + b) == 0: break
+    C = (a * ma + b * mb) // (a + b)
+    q = f"Group A has {a} people with a mean score of {ma}. Group B has {b} people with a mean score of {mb}. What is the mean score of all {a + b} people?"
+    return STP("st-U9L7-groups", 2, q, [("Group A total", a * ma, f"{ma} × {a}"), ("Group B total", b * mb, f"{mb} × {b}")], ("Mean of everyone", C), f"(s[0]+s[1])/{a + b}",
+        "Add the totals, then divide by everyone.", f"{a * ma} + {b * mb} = {a * ma + b * mb}. ÷ {a + b} = {C}.")
+def j_U9L7_avg():
+    who = rng.choice(NAMES); yes = rng.random() < 0.45
+    while True:
+        a = rng.randint(2, 9); b = a if yes else rng.randint(2, 9); ma, mb = rng.randint(5, 20), rng.randint(5, 20)
+        if ma != mb and (ma + mb) % 2 == 0 and (yes or (a != b and (a * ma + b * mb) % (a + b) == 0)): break
+    T = a * ma + b * mb
+    q = f"Group A has {a} people with a mean of {ma}. Group B has {b} people with a mean of {mb}. {who} says the mean of everyone is ({ma} + {mb}) ÷ 2 = {(ma + mb) // 2}. Is {who} right? What is the total of everyone's scores?"
+    if T in nums_in(q): return None
+    return J("j-U9L7-avg", 2, q, yes, "Total", T, f"The total is {a * ma} + {b * mb} = {T}, and {T} ÷ {a + b} = {T / (a + b):g}. {who} is {'right: the groups are the same size' if yes else 'wrong: the groups are different sizes'}.", "Find each group's total.")
+STEPS2.update({"U9-L7": [(s_U9L7_groups, "medium")]})
+GENS2.update({"U9-L7": [(j_U9L7_avg, "medium")]})
+
+# ---- Unit 9 Lesson 8 ----
+def _u9l8_tab():
+    while True:
+        D = [(v, rng.randint(1, 9)) for v in range(4)]; n = sum(f for _, f in D); t = sum(v * f for v, f in D)
+        if (t * 100) % n == 0: return D, n, t
+def s_U9L8_mean():
+    D, n, t = _u9l8_tab(); m = round(t / n, 2)
+    txt = ", ".join(f"{v} goals: {f} matches" for v, f in D)
+    q = f"A frequency table shows {txt}. What is the mean number of goals per match?"
+    return STP("st-U9L8-mean", 2, q, [("Total number of goals", t, "goals × frequency, then add"), ("Total number of matches", n, "add the frequencies")], ("Mean", m), "s[0]/s[1]",
+        "Multiply each value by its frequency, add, then divide by the total frequency.", f"{' + '.join(str(v * f) for v, f in D)} = {t}. {n} matches. {t} ÷ {n} = {m:g}.")
+def j_U9L8_rows():
+    who = rng.choice(NAMES); yes = rng.random() < 0.45
+    D, n, t = _u9l8_tab(); m = round(t / n, 2); wrong = round(t / 4, 2)
+    if wrong == m: return None
+    claim = m if yes else wrong
+    txt = ", ".join(f"{v}: {f}" for v, f in D)
+    q = f"Pets: {txt}. {who} says the mean number of pets is {claim:g}. Is {who} right? How many pets are there altogether?"
+    if t in nums_in(q): return None
+    return J("j-U9L8-rows", 2, q, yes, "Total pets", t, f"There are {t} pets and {n} people, so the mean is {t} ÷ {n} = {m:g}. {who} is {'right' if yes else 'wrong: they divided by the 4 rows'}.", "Multiply each value by its frequency.")
+STEPS2.update({"U9-L8": [(s_U9L8_mean, "medium")]})
+GENS2.update({"U9-L8": [(j_U9L8_rows, "medium")]})
+
+# ---- Unit 9 Lesson 9 ----
+def s_U9L9_median():
+    n = rng.choice([6, 8]); a = rng.sample(range(1, 40), n); srt = sorted(a); s2 = srt[n // 2 - 1] + srt[n // 2]
+    q = f"Find the median of {', '.join(map(str, a))}."
+    return STP("st-U9L9-median", 1, q, [("The smaller middle value", srt[n // 2 - 1], "order the data"), ("The larger middle value", srt[n // 2], "the next one")], ("Median", s2 / 2), "(s[0]+s[1])/2",
+        "Order the data, find the middle two, then go halfway.", f"In order: {', '.join(map(str, srt))}. ({srt[n // 2 - 1]} + {srt[n // 2]}) ÷ 2 = {s2 / 2:g}.")
+def j_U9L9_typical():
+    who = rng.choice(NAMES); yes = rng.random() < 0.45
+    a = rng.sample(range(10, 25), 5)
+    if not yes: a[4] = max(a) + rng.randint(30, 60)
+    if sum(a) % 5: return None
+    m = sum(a) // 5; rg = max(a) - min(a)
+    if not yes and m <= sorted(a)[3]: return None
+    if yes and not (sorted(a)[1] <= m <= sorted(a)[3]): return None
+    q = f"The data is {', '.join(map(str, a))}. {who} says the mean, {m}, is a typical value. Is {who} right? What is the range of the data?"
+    if rg in nums_in(q): return None
+    return J("j-U9L9-typical", 2, q, yes, "Range", rg, f"The range is {max(a)} − {min(a)} = {rg}. {'There is no outlier, so the mean is typical' if yes else f'{max(a)} is an outlier pulling the mean up: the median is more typical'}, so {who} is {'right' if yes else 'wrong'}.", "Look for an outlier.")
+STEPS2.update({"U9-L9": [(s_U9L9_median, "medium")]})
+GENS2.update({"U9-L9": [(j_U9L9_typical, "medium")]})
+
+# ---- Unit 9 Lesson 10 ----
+def s_U9L10_build():
+    while True:
+        a = rng.randint(1, 10); b = rng.randint(a + 1, 14); c = rng.randint(b + 1, 25)
+        if (a + b + c) % 3 == 0: break
+    m = (a + b + c) // 3
+    q = f"Three numbers have a mean of {m}, a median of {b} and a range of {c - a}. What is the largest number?"
+    return STP("st-U9L10-build", 2, q, [("Total of the three", a + b + c, f"{m} × 3"), ("Smallest + largest", a + c, f"total − {b}")], ("Largest", c), f"(s[1]+{c - a})/2",
+        "Total, take away the median, then use the range.", f"{m} × 3 = {a + b + c}. {a + b + c} − {b} = {a + c}. The ends are {c - a} apart: {a} and {c}.")
+def j_U9L10_range():
+    who = rng.choice(NAMES); yes = rng.random() < 0.45; m = rng.randint(5, 20); rg = rng.randint(4, 15); k = rng.randint(2, 5); mult = rng.random() < 0.5
+    new_rg = rg * k if mult else rg; wrong = rg if mult else rg + k
+    claim = new_rg if yes else wrong; nm = m * k if mult else m + k
+    q = f"Some data has a mean of {m} and a range of {rg}. Every value is {'multiplied by ' + str(k) if mult else 'increased by ' + str(k)}. {who} says the new range is {claim}. Is {who} right? What is the new mean?"
+    if nm in nums_in(q): return None
+    return J("j-U9L10-range", 1, q, yes, "New mean", nm, f"The new mean is {nm}. The new range is {new_rg}: {'multiplying stretches the range' if mult else 'adding moves both ends, so the range stays the same'}. {who} is {'right' if yes else 'wrong'}.", "Adding shifts; multiplying stretches.")
+STEPS2.update({"U9-L10": [(s_U9L10_build, "medium")]})
+GENS2.update({"U9-L10": [(j_U9L10_range, "medium")]})
+
+# ---- Unit 9 Lesson 11 ----
+def _u9l11_med(D):
+    a = [v for v, f in D for _ in range(f)]; n = len(a)
+    return a[(n - 1) // 2] if n % 2 else (a[n // 2 - 1] + a[n // 2]) / 2
+def s_U9L11_median():
+    D = [(v, rng.randint(1, 9)) for v in range(1, 5)]; n = sum(f for _, f in D); md = _u9l11_med(D)
+    txt = ", ".join(f"score {v}: {f}" for v, f in D)
+    q = f"A frequency table shows {txt}. What is the median score?"
+    run, c = [], 0
+    for _, f in D: c += f; run.append(c)
+    return STP("st-U9L11-median", 2, q, [("Total frequency", n, "add the frequencies"), ("Middle position", (n + 1) / 2, "(n + 1) ÷ 2")], ("Median", md), "",
+        "Add a running total and find where it reaches the middle position.", f"n = {n}, middle position {(n + 1) / 2:g}. Running total {', '.join(map(str, run))}, so the median is {md:g}.")
+def j_U9L11_mode():
+    who = rng.choice(NAMES); yes = rng.random() < 0.45
+    while True:
+        D = [(v, rng.randint(1, 9)) for v in range(5)]; F = [f for _, f in D]
+        if F.count(max(F)) == 1 and F.index(max(F)) != max(F) and max(F) > 4: break
+    mode = F.index(max(F)); claim = mode if yes else max(F); n = sum(F)
+    txt = ", ".join(f"{v} pets: {f}" for v, f in D)
+    q = f"A bar chart shows {txt}. {who} says the mode is {claim}. Is {who} right? How many people are in the chart?"
+    if n in nums_in(q): return None
+    return J("j-U9L11-mode", 1, q, yes, "People", n, f"There are {n} people. The tallest bar is {max(F)} people with {mode} pets, so the mode is {mode}. {who} is {'right' if yes else 'wrong: ' + str(max(F)) + ' is the frequency'}.", "The mode is a value, not a bar height.")
+STEPS2.update({"U9-L11": [(s_U9L11_median, "medium")]})
+GENS2.update({"U9-L11": [(j_U9L11_mode, "medium")]})
+
+# ---- Unit 9 Lesson 12 ----
+def s_U9L12_compare():
+    while True:
+        a = [rng.randint(6, 9) for _ in range(6)] + [rng.randint(1, 3)]
+        srt = sorted(a); md = srt[3]
+        if sum(a) % 7 == 0 and md > sum(a) // 7: break
+    m = sum(a) // 7
+    q = f"Hours of sleep for 7 students: {', '.join(map(str, a))}. How much bigger is the median than the mean?"
+    return STP("st-U9L12-compare", 1, q, [("Mean", m, f"{sum(a)} ÷ 7"), ("Median", md, "the middle value in order")], ("How much bigger", md - m), "s[1]-s[0]",
+        "Find both averages, then subtract. The small outlier pulls the mean down.", f"Mean {sum(a)} ÷ 7 = {m}. In order: {', '.join(map(str, srt))}, median {md}. {md} − {m} = {md - m}.")
+def j_U9L12_consistent():
+    who = rng.choice(NAMES); yes = rng.random() < 0.45
+    ma, mb = rng.randint(50, 70), rng.randint(50, 70); ra, rb = rng.randint(5, 30), rng.randint(5, 30)
+    if ma == mb or ra == rb: return None
+    if yes != (ra < rb): ra, rb = rb, ra
+    d = abs(ma - mb)
+    q = f"Group A: mean {ma}, range {ra}. Group B: mean {mb}, range {rb}. {who} says Group A's scores are more consistent. Is {who} right? By how much is one group's mean bigger than the other's?"
+    if d in nums_in(q): return None
+    return J("j-U9L12-consistent", 1, q, yes, "Difference in means", d, f"Group A's range is {ra} and Group B's is {rb}: the smaller range is more consistent, so {who} is {'right' if yes else 'wrong'}. The means differ by {d}.", "Consistency: compare the ranges.")
+STEPS2.update({"U9-L12": [(s_U9L12_compare, "medium")]})
+GENS2.update({"U9-L12": [(j_U9L12_consistent, "medium")]})
+
+# ---- Unit 10 Lesson 1 ----
+def _rise(n, a, lo, hi):
+    y = [a]
+    for _ in range(n - 1): y.append(y[-1] + rng.randint(lo, hi))
+    return y
+def _ls(a): return ", ".join(f(x) for x in a)
+def e_U10L1_reverse():
+    a0 = rng.randint(2, 4); ages = [a0 + 2 * i for i in range(4)]; h = _rise(4, rng.randint(84, 96), 8, 14); i = rng.randint(0, 3)
+    q = f"A child's age (years): {_ls(ages)}. Their height (cm): {_ls(h)}, in the same order. How old was the child when they were {h[i]} cm tall?"
+    return {"s": "nb-U10L1-reverse", "lo": 2, "q": q, "p": [{"t": "num", "v": ages[i], "l": "Age (years)"}], "a": f"{h[i]} cm pairs with {ages[i]} years.", "h": "Find the height, then read across to the age that goes with it.", "mk": "all", "m": 1, "ao": "F", "wd": 1}
+def e_U10L1_values():
+    n = rng.randint(12, 35); thing, pair = rng.choice([("dogs", "age and mass"), ("students", "height and arm span"), ("cars", "age and price"), ("trees", "age and height")])
+    q = f"A table records the {pair} of each of {n} {thing}. How many values are in the table altogether?"
+    return {"s": "nb-U10L1-values", "lo": 1, "q": q, "p": [{"t": "num", "v": 2 * n, "l": "Values"}], "a": f"Bivariate data: 2 values for each of the {n} {thing}, so {2 * n}.", "h": "How many values does each one give?", "mk": "all", "m": 1, "ao": "F", "wd": 1}
+def s_U10L1_rate():
+    while True:
+        s = _rise(5, rng.randint(20, 40), 6, 14)
+        if (s[4] - s[0]) % 2 == 0: break
+    r = (s[4] - s[0]) / 4; r = int(r) if r.is_integer() else r
+    q = f"Hours revising: 1, 2, 3, 4, 5. Scores: {_ls(s)}, in the same order. From 1 hour to 5 hours, how many marks does each extra hour add on average?"
+    return STP("st-U10L1-rate", 2, q, [("Increase from 1 hour to 5 hours", s[4] - s[0], "last score minus first score")], ("Marks per hour", r), "s[0]/4",
+        "Find the whole increase, then share it between the 4 extra hours.", f"{s[4]} − {s[0]} = {s[4] - s[0]} marks over 4 extra hours: {f(r)} marks per hour.", ao="R")
+def s_U10L1_diff():
+    hrs = rng.sample(range(1, 10), 5); sc = [20 + 7 * h + rng.randint(-3, 3) for h in hrs]
+    i, j = hrs.index(max(hrs)), hrs.index(min(hrs))
+    q = f"Hours revising: {_ls(hrs)}. Scores: {_ls(sc)}, in the same order. What is the difference between the scores of the students who revised the most and the least?"
+    return STP("st-U10L1-diff", 2, q, [("Score of the student who revised most", sc[i], "the score paired with the most hours"), ("Score of the student who revised least", sc[j], "the score paired with the fewest hours")],
+        ("Difference", sc[i] - sc[j]), "s[0]-s[1]", "Find each student by their hours, then read across to their scores.", f"Most: {max(hrs)} hours, score {sc[i]}. Least: {min(hrs)} hours, score {sc[j]}. {sc[i]} − {sc[j]} = {sc[i] - sc[j]}.")
+def s_U10L1_mean():
+    while True:
+        s = _rise(6, rng.randint(30, 40), 3, 9); k = rng.randint(2, 4); t = s[k:]
+        if sum(t) % len(t) == 0: break
+    M = sum(t) // len(t)
+    q = f"Hours revising: 1, 2, 3, 4, 5, 6. Scores: {_ls(s)}, in the same order. What is the mean score of the students who revised for more than {k} hours?"
+    return STP("st-U10L1-mean", 2, q, [("Total of their scores", sum(t), "add the scores for more than the given hours")], ("Mean score", M), f"s[0]/{len(t)}",
+        f"Only the students who revised for {k + 1} hours or more count.", f"Scores {_ls(t)}: total {sum(t)}. {sum(t)} ÷ {len(t)} = {M}.")
+def s_U10L1_predict():
+    d = rng.randint(2, 4); a = rng.randint(2, 6); m = [a + d * j for j in range(5)]; at = rng.choice([14, 16, 18]); v = m[4] + d * (at - 10) // 2
+    q = f"A puppy's age (months): 2, 4, 6, 8, 10. Its mass (kg): {_ls(m)}, in the same order. If the trend carries on, what will its mass be at {at} months?"
+    if v in nums_in(q): return None
+    return STP("st-U10L1-predict", 2, q, [("Increase every 2 months (kg)", d, "the step between masses")], ("Mass (kg)", v), f"{m[4]}+s[0]*{(at - 10) // 2}",
+        "How much does the mass go up every 2 months? How many more 2-month steps to the age you want?", f"It goes up {d} kg every 2 months. {at} months is {(at - 10) // 2} steps after 10 months: {m[4]} + {(at - 10) // 2} × {d} = {v} kg.", ao="R")
+def j_U10L1_type():
+    who = rng.choice(NAMES); n = rng.randint(24, 32)
+    if rng.random() < 0.5:
+        q = f"Sam records the height and the arm span of each of the {n} students in 8T. {who} says this is univariate data. Is {who} right? How many values does Sam record altogether?"
+        v, yes = 2 * n, False; a = f"Each student gives two connected values, so it's bivariate: {who} is wrong. 2 × {n} = {2 * n} values."
+    else:
+        m = rng.randint(24, 32)
+        q = f"Sam records the heights of the {n} students in 8T and the heights of the {m} students in 8U. {who} says this is not bivariate data. Is {who} right? How many heights does Sam record altogether?"
+        v, yes = n + m, True; a = f"The heights aren't paired: each comes from a different student, so it isn't bivariate. {who} is right. {n} + {m} = {n + m} heights."
+    if v in nums_in(q): return None
+    return J("j-U10L1-type", 1, q, yes, "Values" if not yes else "Heights", v, a, "Does each student give one value or two?")
+def x_U10_cars():
+    while True:
+        n1 = rng.choice([4, 5]); n2 = rng.randint(1, n1 - 1); k = rng.randint(2, 4); P = rng.choice([4000, 5000, 6000])
+        old = [rng.randint(k + 1, 10) for _ in range(n1)]; young = [rng.randint(1, k) for _ in range(8 - n1)]
+        po = [P + rng.choice([500, 1000, 1500, 2000]) for _ in range(n2)] + [P - rng.choice([500, 1000, 1500, 2000]) for _ in range(n1 - n2)]
+        py = [P + rng.choice([2500, 3000, 4000, 5000]) for _ in young]
+        rows = list(zip(old, po)) + list(zip(young, py)); rng.shuffle(rows)
+        if (100 * n2) % n1 == 0: break
+    q = f"Car ages (years): {_ls([r[0] for r in rows])}. Prices (£): {_ls([r[1] for r in rows])}, in the same order. What percentage of the cars older than {k} years cost more than £{f(P)}?"
+    return STP("xt-U10-cars", 2, q, [(f"Cars older than {k} years", n1, "count the ages over the limit"), (f"Of those, cars over £{f(P)}", n2, "check the price only for those cars")], ("Percentage", 100 * n2 // n1), "s[1]/s[0]*100",
+        "Count the older cars first, then how many of them cost more, then write that as a percentage of the older cars.", f"{n1} cars are older than {k} years. {n2} of them cost more than £{f(P)}. {n2} out of {n1} = {100 * n2 // n1}%.", ao="P", xt=1, needs=["U10-L1"])
+def s_U10L1_both():
+    while True:
+        x = _rise(6, rng.randint(1, 3), 1, 3); y = _rise(6, rng.randint(10, 20), 3, 12); j = rng.randint(2, 4); y[j] = y[j - 1] - rng.randint(2, 6)
+        k = x[rng.randint(1, 2)]; c = y[rng.randint(2, 3)] - 1; n1 = sum(1 for v in x if v > k); n = sum(1 for v, w in zip(x, y) if v > k and w > c)
+        if 1 <= n < n1: break
+    q = f"Hours of sunlight: {_ls(x)}. Ice creams sold: {_ls(y)}, in the same order. On how many days were there more than {k} hours of sunlight and more than {c} ice creams sold?"
+    return STP("st-U10L1-both", 2, q, [(f"Days with more than {k} hours of sunlight", n1, "the days that pass the first condition")], ("Days", n), "",
+        "Find the days that pass the first condition, then check the second only on those days.", f"More than {k} hours: {n1} days. Of those, more than {c} ice creams: {n} days.")
+STEPS2.update({"U10-L1": [(e_U10L1_reverse, "easy"), (e_U10L1_values, "easy"), (s_U10L1_rate, "medium"), (s_U10L1_diff, "medium"), (s_U10L1_both, "medium"), (s_U10L1_mean, "hard"), (s_U10L1_predict, "hard")]})
+GENS2.update({"U10-L1": [(j_U10L1_type, "medium")]})
+
+# ---- Unit 10 Lesson 2 ----
+def s_U10L2_squares():
+    lab, sq = rng.choice([(10, 2), (20, 4), (10, 5), (20, 2), (50, 5)]); per = lab // sq; n = rng.randint(3, 5 * sq - 1); v = n * per
+    q = f"On a scatter graph the score axis starts at 0, with a label every {lab} and {sq} small squares between labels. A student scored {v}. How many small squares up from 0 should their cross go?"
+    return STP("st-U10L2-squares", 2, q, [("One small square is worth", per, "the gap between labels ÷ the squares")], ("Squares up", n), f"{v}/s[0]",
+        "Work out what one small square is worth first.", f"{lab} ÷ {sq} = {per} a square. {v} ÷ {per} = {n} squares.")
+def s_U10L2_value():
+    s0 = 10 * rng.randint(13, 16); lab, sq = rng.choice([(5, 5), (10, 5), (10, 2), (5, 2)]); per = lab / sq; per = int(per) if per == int(per) else per; L0 = s0 + lab * rng.randint(1, 3); n = rng.randint(1, sq - 1)
+    q = f"The height axis of a scatter graph starts at {s0} cm, with a label every {lab} cm and {sq} small squares between labels. A cross is {n} small squares to the right of the {L0} cm label. What height does it show?"
+    v = L0 + n * per; v = int(v) if v == int(v) else v
+    return STP("st-U10L2-value", 2, q, [("One small square is worth (cm)", per, "the gap between labels ÷ the squares")], ("Height (cm)", v), f"{L0}+{n}*s[0]",
+        "Work out what one small square is worth, then count on from the label.", f"{lab} ÷ {sq} = {f(per)} cm a square. {L0} + {n} × {f(per)} = {f(v)} cm.")
+def s_U10L2_scale():
+    while True:
+        sq = rng.choice([5, 6, 8, 10]); s0 = 10 * rng.randint(10, 16); st = rng.choice([2, 5, 10]); top = s0 + st * sq - rng.randint(0, st - 1); lo = s0 + rng.randint(1, 3)
+        best = next(x for x in (1, 2, 5, 10) if s0 + x * sq >= top); h = s0 + best * rng.randint(1, sq - 1)
+        if best == st and lo < h < top: break
+    q = f"Heights from {lo} cm to {top} cm go on an x-axis that starts at {s0} cm and has {sq} squares. Each square can be 1, 2, 5 or 10 cm: use the smallest that fits. How many squares from the start of the axis is the cross for {h} cm?"
+    return STP("st-U10L2-scale", 2, q, [("Smallest step that fits (cm)", best, "start + squares × step must reach the tallest")], ("Squares", (h - s0) // best), f"({h}-{s0})/s[0]",
+        "Find the smallest step that reaches the tallest height, then count squares from the start.", f"{s0} + {sq} × {best} = {s0 + sq * best} ≥ {top}, and a smaller step doesn't fit. ({h} − {s0}) ÷ {best} = {(h - s0) // best} squares.", ao="R")
+STEPS2.update({"U10-L2": [(s_U10L2_squares, "medium"), (s_U10L2_value, "medium"), (s_U10L2_scale, "hard")]})
+
+# ---- Unit 10 Lesson 4 ----
+def s_U10L4_compare():
+    while True:
+        a = [rng.randint(0, 4) for _ in range(5)]; b = [rng.randint(0, 3) for _ in range(5)]
+        if sum(a) != sum(b): break
+    q = f"The distances from five crosses to line A are {_ls(a)} squares. To line B they are {_ls(b)} squares. How much smaller is the better line's total distance?"
+    return STP("st-U10L4-compare", 2, q, [("Line A's total distance", sum(a), "add line A's distances"), ("Line B's total distance", sum(b), "add line B's distances")], ("How much smaller", abs(sum(a) - sum(b))), "Math.abs(s[0]-s[1])",
+        "Add each line's distances, then find the difference.", f"Line A: {sum(a)}. Line B: {sum(b)}. The better line is {'A' if sum(a) < sum(b) else 'B'}: {abs(sum(a) - sum(b))} smaller.", ao="R")
+def s_U10L4_line():
+    while True:
+        x = sorted(rng.sample(range(1, 10), 4)); d = rng.randint(1, 3); y = [d * v + rng.randint(2, 8) for v in x]
+        if sum(x) % 4 == 0 and sum(y) % 4 == 0: break
+    mx, my = sum(x) // 4, sum(y) // 4; c = my - d * mx
+    if c <= 0: return None
+    q = f"Crosses: {', '.join(f'({a}, {b})' for a, b in zip(x, y))}. A line of best fit passes through their mean point and through (0, {c}). What is its y value at x = {2 * mx}?"
+    if (2 * my - c) in nums_in(q): return None
+    return STP("st-U10L4-line", 2, q, [("Mean of the x values", mx, "add the x values, ÷ 4"), ("Mean of the y values", my, "add the y values, ÷ 4")], ("y at x = " + str(2 * mx), 2 * my - c), f"2*s[1]-{c}",
+        "Find the mean point. The line rises the same amount from the mean point to double its x as from x = 0 to the mean point.", f"Mean point ({mx}, {my}). From (0, {c}) to ({mx}, {my}) the line rises {my - c}; another {my - c} gives {2 * my - c}.", ao="R")
+STEPS2.update({"U10-L4": [(s_U10L4_compare, "medium"), (s_U10L4_line, "hard")]})
+
+# ---- Unit 10 Lesson 6 ----
+def s_U10L6_missing():
+    while True:
+        xs = sorted(rng.sample(range(1, 21), 6)); m2 = (xs[2] + xs[3]) / 2
+        if m2 != int(m2): continue
+        k = 3; miss = xs[k]; shown = [str(v) if i != k else "?" for i, v in enumerate(xs)]
+        break
+    q = f"Six crosses have x values {', '.join(shown)} in order. The median x is {f(m2)}. Find the missing value."
+    return STP("st-U10L6-missing", 2, q, [("Sum of the middle two values", int(2 * m2), "median × 2")], ("Missing value", miss), f"s[0]-{xs[2]}",
+        "The median is halfway between the 3rd and 4th values, so the 3rd + 4th = median × 2.", f"{f(m2)} × 2 = {int(2 * m2)}. {int(2 * m2)} − {xs[2]} = {miss}.", ao="R")
+STEPS2.update({"U10-L6": [(s_U10L6_missing, "medium")]})
+
+# ---- Unit 10 Lesson 8 ----
+def j_U10L8_compare():
+    who = rng.choice(NAMES)
+    while True:
+        t7, t8 = rng.sample([20, 25, 40, 50, 60, 80], 2); p7, p8 = rng.choice([20, 30, 40, 50, 60, 70]), rng.choice([20, 30, 40, 50, 60, 70])
+        w7, w8 = p7 * t7 / 100, p8 * t8 / 100
+        if w7 % 1 or w8 % 1 or w7 == w8 or p7 == p8: continue
+        w7, w8 = int(w7), int(w8); big = 7 if w7 > w8 else 8
+        yes = (p7 > p8) == (big == 7)
+        q = (f"In a two-way table, {w7} of the {t7} Year 7 students walk to school, and {w8} of the {t8} Year 8 students walk. "
+             f"{who} says Year {big} students are more likely to walk" + ("" if yes else f", because {max(w7, w8)} is more than {min(w7, w8)}") + f". Is {who} right? What percentage of Year {big} students walk?")
+        v = p7 if big == 7 else p8
+        if v in nums_in(q): continue
+        a = f"Year 7: {w7} ÷ {t7} = {p7}%. Year 8: {w8} ÷ {t8} = {p8}%. " + (f"Year {big} is more likely, so {who} is right." if yes else f"Year {15 - big} is more likely, so {who} is wrong: the groups are different sizes.")
+        return J("j-U10L8-compare", 2, q, yes, "Percentage", v, a, "The groups are different sizes: compare percentages.")
+GENS2.update({"U10-L8": [(j_U10L8_compare, "hard")]})
+
+# ---- Unit 11 Lesson 1 ----
+_PN = {3: "triangle", 4: "quadrilateral", 5: "pentagon", 6: "hexagon", 7: "heptagon", 8: "octagon", 9: "nonagon", 10: "decagon"}
+def _an(n): return ("an " if _PN[n][0] in "aeiou" else "a ") + _PN[n]
+def s_U11L1_join():
+    a, b = rng.sample([3, 4, 5, 6, 7, 8, 9, 10], 2)
+    q = f"{_an(a)[0].upper() + _an(a)[1:]} and {_an(b)} are joined along one side, with no overlap and no sides in a straight line. How many sides does the new shape have?"
+    return STP("st-U11L1-join", 1, q, [("Sides before joining", a + b, "add the sides of both shapes")], ("Sides of the new shape", a + b - 2), "s[0]-2",
+        "Add up the sides, then take off the shared side from both shapes: it's now inside.", f"{a} + {b} = {a + b}. The shared side is lost from both shapes: {a + b} − 2 = {a + b - 2}.", ao="R")
+def s_U11L1_diag():
+    n = rng.choice([5, 6, 7, 8, 9, 10])
+    q = f"How many diagonals does {_an(n)} have altogether?"
+    return STP("st-U11L1-diag", 2, q, [("Diagonals from one vertex", n - 3, "n − 3"), ("Diagonals from every vertex, counted twice", n * (n - 3), "× the number of vertices")], ("Diagonals altogether", n * (n - 3) // 2), "s[1]/2",
+        "n − 3 from each vertex, times n vertices, then halve: each diagonal was counted from both ends.", f"{n} − 3 = {n - 3}. {n} × {n - 3} = {n * (n - 3)}. ÷ 2 = {n * (n - 3) // 2}.")
+def s_U11L1_perim():
+    n = rng.randint(5, 12); sd = rng.randint(3, 9)
+    q = f"A regular polygon has a perimeter of {n * sd} cm and sides of {sd} cm. How many diagonals can be drawn from one vertex?"
+    return STP("st-U11L1-perim", 2, q, [("Number of sides", n, "perimeter ÷ one side")], ("Diagonals from one vertex", n - 3), "s[0]-3",
+        "Find the number of sides first, then use n − 3.", f"{n * sd} ÷ {sd} = {n} sides. {n} − 3 = {n - 3}.")
+def s_U11L1_back():
+    n = rng.randint(6, 12); T = n * (n - 3) // 2
+    q = f"A polygon has {T} diagonals altogether. How many diagonals can be drawn from one vertex?"
+    return STP("st-U11L1-back", 2, q, [("n × (n − 3)", 2 * T, "undo the halving"), ("Number of sides, n", n, "try numbers: which n gives that?")], ("From one vertex", n - 3), "s[1]-3",
+        "Double the total, then find n so that n × (n − 3) is that number.", f"{T} × 2 = {2 * T} = {n} × {n - 3}, so n = {n}. From one vertex: {n - 3}.", ao="R")
+def j_U11L1_diag():
+    who = rng.choice(NAMES); n = rng.choice([5, 6, 7, 8, 9, 10]); tot = n * (n - 3) // 2
+    kind = rng.choice(["right", "one", "double"]); claim = {"right": tot, "one": n - 3, "double": n * (n - 3)}[kind]
+    q = f"{who} says {_an(n)} has {claim} diagonals altogether. Is {who} right? How many diagonals can be drawn from one of its vertices?"
+    if n - 3 in nums_in(q): return None
+    a = f"From one vertex: {n} − 3 = {n - 3}. Altogether: {n} × {n - 3} ÷ 2 = {tot}, so {who} is {'right' if kind == 'right' else 'wrong'}."
+    return J("j-U11L1-diag", 2, q, kind == "right", "From one vertex", n - 3, a, "n − 3 from each vertex; each diagonal gets counted from both ends.")
+def x_U11_frame():
+    s = rng.randint(3, 9); a, b = rng.sample([3, 4, 5, 6, 8], 2)
+    rn = lambda n: {3: "an equilateral triangle", 4: "a square"}.get(n, "a regular " + _PN[n])
+    q = f"{rn(a)[0].upper() + rn(a)[1:]} and {rn(b)} both have sides of {s} cm. They are joined along one side to make a new shape. What is the perimeter of the new shape?"
+    return STP("xt-U11-frame", 1, q, [("Sides of the new shape", a + b - 2, "the shared side is no longer on the outside")], ("Perimeter (cm)", (a + b - 2) * s), f"s[0]*{s}",
+        "Count the sides on the outside of the new shape, then multiply by the side length.", f"{a} + {b} − 2 = {a + b - 2} sides. {a + b - 2} × {s} = {(a + b - 2) * s} cm.", ao="P", xt=1, needs=["U11-L1"])
+def s_U11L1_total():
+    a, b = rng.sample([3, 4, 5, 6, 7, 8, 9, 10], 2); ka, kb = rng.randint(2, 4), rng.randint(2, 3); w = rng.choice(["sides", "vertices"])
+    pl = lambda n: _PN[n] + "s"
+    q = f"How many {w} do {ka} {pl(a)} and {kb} {pl(b)} have altogether?"
+    return STP("st-U11L1-total", 1, q, [(f"{w.capitalize()} of the {pl(a)}", ka * a, f"{ka} × {a}")], (f"{w.capitalize()} altogether", ka * a + kb * b), f"s[0]+{kb * b}",
+        "Multiply for each kind of shape, then add.", f"{ka} × {a} = {ka * a}. {kb} × {b} = {kb * b}. {ka * a} + {kb * b} = {ka * a + kb * b}.")
+STEPS2.update({"U11-L1": [(s_U11L1_join, "medium"), (s_U11L1_diag, "medium"), (s_U11L1_total, "medium"), (s_U11L1_perim, "hard"), (s_U11L1_back, "hard")]})
+GENS2.update({"U11-L1": [(j_U11L1_diag, "medium")]})
+
+# ---- Unit 11 Lesson 2 ----
+_RAT = [r for r in ([1, 2, 3], [2, 3, 4], [1, 1, 2], [2, 3, 5], [1, 3, 5], [3, 4, 5], [1, 2, 6], [4, 5, 6], [1, 4, 7], [2, 3, 7], [1, 5, 6], [2, 5, 8]) if 180 % sum(r) == 0]
+def s_U11L2_ratio():
+    r = list(rng.choice(_RAT)); rng.shuffle(r); S = sum(r); big = max(r)
+    q = f"The angles of a triangle are in the ratio {r[0]} : {r[1]} : {r[2]}. Find the largest angle."
+    return STP("st-U11L2-ratio", 2, q, [("Total number of parts", S, "add the parts"), ("One part (°)", 180 // S, "180 ÷ the total")], ("Largest angle (°)", 180 // S * big), f"s[1]*{big}",
+        "The angles add to 180°: share 180 in the ratio.", f"{' + '.join(map(str, r))} = {S}. 180 ÷ {S} = {180 // S}. {big} × {180 // S} = {180 // S * big}°.")
+def s_U11L2_expr():
+    while True:
+        k = rng.randint(2, 4); x = rng.randint(15, 40); c = 180 - (k + 2) * x
+        if 5 <= c <= 60 and c % 5 == 0: break
+    big = max(x, k * x, x + c)
+    q = f"The angles of a triangle are x, {k}x and x + {c}. Find the largest angle."
+    return STP("st-U11L2-expr", 2, q, [(f"{k + 2}x (°)", 180 - c, f"180 − {c}"), ("x (°)", x, f"÷ {k + 2}")], ("Largest angle (°)", big), f"Math.max(s[1], {k}*s[1], s[1]+{c})",
+        "Add the angles: the x's and the number make 180°. Find x, then each angle.", f"{k + 2}x + {c} = 180, so {k + 2}x = {180 - c} and x = {x}. The angles are {x}°, {k * x}° and {x + c}°: the largest is {big}°.", ao="R")
+def j_U11L2_set():
+    who = rng.choice(NAMES)
+    while True:
+        a, b = rng.randint(30, 90), rng.randint(20, 80); good = rng.random() < 0.5; c = 180 - a - b if good else 180 - a - b + rng.choice([-10, -5, 5, 10, 15])
+        if c > 5 and len({a, b, c}) == 3: break
+    q = f"{who} says a triangle could have angles of {a}°, {b}° and {c}°. Is {who} right? What do the three angles add up to?"
+    if a + b + c in nums_in(q): return None
+    a_ = f"{a} + {b} + {c} = {a + b + c}°. " + ("That's 180°, so they could be a triangle's angles." if good else "A triangle's angles must add up to 180°, so they can't.")
+    return J("j-U11L2-set", 1, q, good, "Total (°)", a + b + c, a_, "Add them up. What must a triangle's angles add up to?")
+STEPS2.update({"U11-L2": [(s_U11L2_ratio, "medium"), (s_U11L2_expr, "hard")]})
+GENS2.update({"U11-L2": [(j_U11L2_set, "medium")]})
+
+# ---- Unit 11 Lesson 3 ----
+def s_U11L3_whole():
+    while True:
+        a1, b = rng.randint(30, 55), rng.randint(85, 115); c1 = 180 - a1 - b; a2, d = rng.randint(40, 65), rng.randint(70, 95); c2 = 180 - a2 - d
+        if c1 >= 20 and c2 >= 25: break
+    q = f"In quadrilateral ABCD, the diagonal AC is drawn. Angle ABC is {b}° and angle BAC is {a1}°. Angle ADC is {d}° and angle DAC is {a2}°. Find the interior angle of the quadrilateral at C."
+    return STP("st-U11L3-whole", 1, q, [("Angle BCA (°)", c1, "triangle ABC adds to 180°"), ("Angle ACD (°)", c2, "triangle ACD adds to 180°")], ("Interior angle at C (°)", c1 + c2), "s[0]+s[1]",
+        "The diagonal splits the angle at C into two parts: find each one in its own triangle, then add.", f"180 − {b} − {a1} = {c1}. 180 − {d} − {a2} = {c2}. {c1} + {c2} = {c1 + c2}°.", ao="R")
+def s_U11L3_expr():
+    while True:
+        x = rng.randint(30, 55); c = 5 * rng.randint(2, 7); b = 180 - 2 * x - c; c2 = rng.randint(35, 60)
+        if 30 <= b <= 110: break
+    q = f"In quadrilateral ABCD, the diagonal AC makes triangle ABC with angles BAC = x, BCA = x + {c} and ABC = {b}°. Angle ACD is {c2}°. Find the interior angle of the quadrilateral at C."
+    return STP("st-U11L3-expr", 2, q, [("x (°)", x, f"2x + {c + b} = 180"), ("Angle BCA (°)", x + c, f"x + {c}")], ("Interior angle at C (°)", x + c + c2), f"s[1]+{c2}",
+        "Solve for x in triangle ABC, find angle BCA, then add angle ACD.", f"2x + {c + b} = 180, so x = {x}. BCA = {x + c}. {x + c} + {c2} = {x + c + c2}°.")
+def j_U11L3_part():
+    who = rng.choice(NAMES); p1, p2 = rng.randint(25, 70), rng.randint(25, 70); claim = rng.choice([90, 100, 110, 120]); more = rng.random() < 0.5
+    q = f"In a quadrilateral, a diagonal from A splits the interior angle at A into {p1}° and {p2}°. {who} says the interior angle at A is {'more' if more else 'less'} than {claim}°. Is {who} right? What is the interior angle at A?"
+    v = p1 + p2
+    if v in nums_in(q) or v == claim: return None
+    right = (v > claim) if more else (v < claim)
+    return J("j-U11L3-part", 1, q, right, "Angle at A (°)", v, f"{p1} + {p2} = {v}°, which is {'more' if v > claim else 'less'} than {claim}°, so {who} is {'right' if right else 'wrong'}.", "The whole angle is the sum of its parts.")
+STEPS2.update({"U11-L3": [(s_U11L3_whole, "medium"), (s_U11L3_expr, "hard")]})
+GENS2.update({"U11-L3": [(j_U11L3_part, "medium")]})
+
+# ---- Unit 11 Lesson 4 ----
+_PN2 = {5: "pentagon", 6: "hexagon", 7: "heptagon", 8: "octagon", 9: "nonagon", 10: "decagon"}
+def _poly_name(n): return _PN2.get(n, f"{n}-sided polygon")
+def _a(n): w = _poly_name(n); return ("an " if w[0] in "aeiou" else "a ") + w
+def s_U11L4_sum():
+    n = rng.randint(7, 15)
+    q = f"What do the interior angles of {_a(n)} add up to?"
+    return STP("st-U11L4-sum", 2, q, [("Triangles from one vertex", n - 2, "sides − 2")], ("Angle sum (°)", (n - 2) * 180), "s[0]*180",
+        "Split it into triangles from one vertex, then multiply by 180.", f"{n} − 2 = {n - 2} triangles. {n - 2} × 180 = {(n - 2) * 180}°.")
+def s_U11L4_back():
+    n = rng.randint(7, 16); S = (n - 2) * 180
+    q = f"The interior angles of a polygon add up to {f(S)}°. How many sides does it have?"
+    return STP("st-U11L4-back", 2, q, [("Number of triangles", n - 2, "angle sum ÷ 180")], ("Sides", n), "s[0]+2",
+        "Each triangle gives 180°: find how many triangles, then add 2.", f"{f(S)} ÷ 180 = {n - 2} triangles. {n - 2} + 2 = {n} sides.", ao="R")
+def s_U11L4_inside():
+    n = rng.randint(5, 12)
+    q = f"A point inside {_a(n)} is joined to every vertex. Use the triangles to find the angle sum of the {_poly_name(n)}."
+    return STP("st-U11L4-inside", 2, q, [("Number of triangles", n, "one for each side"), ("All the triangles' angles (°)", n * 180, "× 180")], ("Angle sum (°)", n * 180 - 360), "s[1]-360",
+        "The angles round the point inside aren't interior angles: take off 360°.", f"{n} triangles. {n} × 180 = {n * 180}. {n * 180} − 360 = {n * 180 - 360}°.")
+def j_U11L4_claim():
+    who = rng.choice(NAMES); n = rng.randint(5, 10); right = rng.random() < 0.5; S = (n - 2) * 180 if right else rng.choice([n * 180, (n - 1) * 180, (n - 3) * 180])
+    q = f"{who} says the interior angles of {_a(n)} add up to {f(S)}°. Is {who} right? How many triangles does it split into from one vertex?"
+    if n - 2 in nums_in(q): return None
+    return J("j-U11L4-claim", 2, q, right, "Triangles", n - 2, f"{n} − 2 = {n - 2} triangles, so the angle sum is {n - 2} × 180 = {(n - 2) * 180}°: {who} is {'right' if right else 'wrong'}.", "Triangles from one vertex: sides − 2.")
+STEPS2.update({"U11-L4": [(s_U11L4_sum, "medium"), (s_U11L4_back, "hard"), (s_U11L4_inside, "hard")]})
+GENS2.update({"U11-L4": [(j_U11L4_claim, "medium")]})
+
+# ---- Unit 11 Lesson 5 ----
+def s_U11L5_arrow():
+    a = 5 * rng.randint(3, 8); b = 5 * rng.randint(4, 14)
+    q = f"An arrowhead (a concave quadrilateral) has acute angles of {a}°, {b}° and {a}°. Find its reflex interior angle."
+    return STP("st-U11L5-arrow", 1, q, [("Angle sum of a quadrilateral (°)", 360, "2 triangles × 180"), ("The three acute angles (°)", 2 * a + b, "add them")], ("Reflex angle (°)", 360 - 2 * a - b), "s[0]-s[1]",
+        "The reflex angle is inside the shape, so it's an interior angle: take the others from 360°.", f"360 − ({a} + {b} + {a}) = 360 − {2 * a + b} = {360 - 2 * a - b}°.")
+def s_U11L5_missing():
+    while True:
+        n = rng.choice([5, 6, 7]); S = (n - 2) * 180; A = [5 * rng.randint(18, 32) for _ in range(n - 1)]; v = S - sum(A)
+        if 30 < v < 330 and v != 180: break
+    nm = {5: "pentagon", 6: "hexagon", 7: "heptagon"}[n]
+    q = f"A {nm} has angles of {', '.join(str(x) + '°' for x in A[:-1])} and {A[-1]}°, and one more angle. Find the missing angle."
+    return STP("st-U11L5-missing", 2, q, [("Angle sum (°)", S, f"({n} − 2) × 180"), ("The angles you know (°)", sum(A), "add them")], ("Missing angle (°)", v), "s[0]-s[1]",
+        "Find the angle sum from the number of sides, then take away the angles you know.", f"({n} − 2) × 180 = {S}. The others add to {sum(A)}. {S} − {sum(A)} = {v}°.", ao="R")
+def j_U11L5_set():
+    who = rng.choice(NAMES); n = rng.choice([5, 6]); S = (n - 2) * 180; nm = {5: "pentagon", 6: "hexagon"}[n]
+    for _ in range(80):
+        A = [5 * rng.randint(18, 30) for _ in range(n - 1)]; ok = rng.random() < 0.5; last = S - sum(A) + (0 if ok else rng.choice([-20, -10, 10, 20]))
+        if 60 < last < 175: break
+    else: return None
+    A.append(last); T = sum(A)
+    q = f"{who} says {', '.join(str(x) + '°' for x in A[:-1])} and {A[-1]}° could be the angles of a {nm}. Is {who} right? What do the angles add up to?"
+    if T in nums_in(q): return None
+    return J("j-U11L5-set", 1, q, ok, "Total (°)", T, f"They add up to {T}°. A {nm}'s angles add up to {S}°, so {who} is {'right' if ok else 'wrong'}.", f"Add them up and compare with the angle sum of a {nm}.")
+STEPS2.update({"U11-L5": [(s_U11L5_arrow, "medium"), (s_U11L5_missing, "hard")]})
+GENS2.update({"U11-L5": [(j_U11L5_set, "medium")]})
+
+# ---- Unit 11 Lesson 6 ----
+_RN6 = {3: "an equilateral triangle", 4: "a square", 5: "a regular pentagon", 6: "a regular hexagon", 8: "a regular octagon"}
+_INT6 = {3: 60, 4: 90, 5: 108, 6: 120, 8: 135}
+def s_U11L6_join():
+    while True:
+        a, b = rng.sample([3, 4, 5, 6, 8], 2)
+        if _INT6[a] + _INT6[b] != 180: break
+    n = a + b - 2
+    q = f"{_RN6[a][0].upper() + _RN6[a][1:]} and {_RN6[b]} are joined along one side to make a new shape. What is the angle sum of the new shape?"
+    return STP("st-U11L6-join", 1, q, [("Sides of the new shape", n, f"{a} + {b} − 2")], ("Angle sum (°)", (n - 2) * 180), "(s[0]-2)*180",
+        "Count the sides of the new shape: the shared side is lost from both. No straight angles are made here.", f"{a} + {b} − 2 = {n} sides. ({n} − 2) × 180 = {(n - 2) * 180}°.")
+def j_U11L6_sides():
+    who = rng.choice(NAMES); n = rng.randint(7, 16); S = (n - 2) * 180; right = rng.random() < 0.5; claim = n if right else n + rng.choice([-1, 1, 3])
+    q = f"{who} says a polygon with an angle sum of {f(S)}° has {claim} sides. Is {who} right? How many internal triangles does the polygon have?"
+    if n - 2 in nums_in(q): return None
+    return J("j-U11L6-sides", 2, q, right, "Triangles", n - 2, f"{f(S)} ÷ 180 = {n - 2} triangles, so it has {n} sides: {who} is {'right' if right else 'wrong'}.", "Angle sum ÷ 180 gives the triangles; sides are 2 more.")
+STEPS2.update({"U11-L6": [(s_U11L6_join, "medium")]})
+GENS2.update({"U11-L6": [(j_U11L6_sides, "medium")]})
+
+# ---- Unit 11 Lesson 7 ----
+_PN7 = {5: "pentagon", 6: "hexagon", 7: "heptagon", 8: "octagon", 9: "nonagon", 10: "decagon", 12: "dodecagon"}
+def s_U11L7_inside():
+    n = rng.choice([5, 6, 7, 8, 9, 10, 12]); S = (n - 2) * 180
+    q = f"{'An' if _PN7[n][0] in 'aeiou' else 'A'} {_PN7[n]} is split into triangles by joining a point inside it to every vertex. Use this method to find the angle sum of the {_PN7[n]}."
+    return STP("st-U11L7-inside", 1, q, [("Number of triangles", n, "one per side"), ("Total of the triangles' angles (°)", n * 180, f"{n} × 180")], ("Angle sum (°)", S), "s[1]-360",
+        "Count the triangles, add up all their angles, then take off the 360° round the point.", f"{n} triangles: {n} × 180 = {f(n * 180)}. {f(n * 180)} − 360 = {f(S)}°.")
+def s_U11L7_star():
+    while True:
+        k = rng.choice([4, 5, 6, 8, 9, 10, 12]); t = rng.choice([20, 24, 30, 36, 40, 45, 50, 60])
+        inner = 360 - 360 // k - t
+        if inner > 185 and (k * t) % 1 == 0: break
+    S = (2 * k - 2) * 180
+    q = f"A star has {k} points. Each point has an angle of {t}°, and all the inner corners are equal. Find the size of one inner corner."
+    return STP("st-U11L7-star", 2, q, [("Number of sides", 2 * k, f"{k} points + {k} inner corners"), ("Angle sum (°)", S, f"({2 * k} − 2) × 180")], ("Inner corner (°)", inner), f"(s[1]-{k * t})/{k}",
+        "Count the points and the inner corners. Find the angle sum, take off the points, then share what's left.", f"{2 * k} sides: {f(S)}°. {f(S)} − {k} × {t} = {f(S - k * t)}. {f(S - k * t)} ÷ {k} = {inner}°.")
+def j_U11L7_side():
+    who = rng.choice(NAMES); n = rng.randint(6, 15); right = rng.random() < 0.5
+    claim = (n - 2) * 180 if right else (n - 1) * 180
+    q = f"{who} splits a polygon with {n} sides into triangles from a point on one side. {who} says its angle sum is {f(claim)}°. Is {who} right? How many triangles are made?"
+    if n - 1 in nums_in(q): return None
+    return J("j-U11L7-side", 1, q, right, "Triangles", n - 1, f"{n - 1} triangles: {n - 1} × 180 = {f((n - 1) * 180)}, minus 180° on the straight line = {f((n - 2) * 180)}°. {who} is {'right' if right else 'wrong'}.", "Count the triangles, then take off the 180° on the straight line.")
+STEPS2.update({"U11-L7": [(s_U11L7_inside, "medium"), (s_U11L7_star, "hard")]})
+GENS2.update({"U11-L7": [(j_U11L7_side, "medium")]})
+
+# ---- Unit 11 Lesson 8 ----
+_PN8 = {4: "quadrilateral", 5: "pentagon", 6: "hexagon"}
+def s_U11L8_x():
+    while True:
+        n = rng.choice([4, 5, 5, 6]); S = (n - 2) * 180
+        ex = {4: [(1, 0), (2, 0)], 5: [(1, 0), (2, 0), (1, rng.choice([20, 30, 40]))], 6: [(1, 0), (1, 0), (2, 0), (1, rng.choice([10, 20]))]}[n]
+        x = 5 * rng.randint(8, 18); vals = [k * x + c for k, c in ex]
+        if any(v < 30 or v > 170 for v in vals): continue
+        F = S - sum(vals); f1 = 5 * round((F / 2 - 20 + rng.random() * 40) / 5); f2 = F - f1
+        if not (70 <= f1 <= 170 and 70 <= f2 <= 170): continue
+        if vals.count(max(vals)) > 1 or max(vals) < max(f1, f2): continue
+        break
+    lab = lambda k, c: ("x" if k == 1 else f"{k}x") + (f" + {c}" if c else "")
+    angs = [f"{f1}°", f"{f2}°"] + [lab(k, c) for k, c in ex]
+    q = f"A {_PN8[n]} has angles {', '.join(angs[:-1])} and {angs[-1]}. Find the largest angle of the {_PN8[n]}."
+    kx = sum(k for k, _ in ex); cs = sum(c for _, c in ex); big = max(vals); kb, cb = ex[vals.index(big)]
+    return STP("st-U11L8-x", 2, q, [("x (°)", x, f"{kx}x + {f1 + f2 + cs} = {S}")], ("Largest angle (°)", big), f"{kb}*s[0]+{cb}",
+        "Add all the angles and set them equal to the angle sum. Solve for x, then work out each angle.", f"{kx}x + {f1 + f2 + cs} = {S}, so {kx}x = {S - f1 - f2 - cs} and x = {x}. The largest angle is {lab(kb, cb)} = {big}°.")
+def j_U11L8_guess():
+    who = rng.choice(NAMES); n = rng.choice([5, 6, 7]); S = (n - 2) * 180; r = 5 * rng.randint(20, 32); g = r + rng.choice([-20, -15, -10, -5, 5, 10, 15, 20])
+    small = rng.random() < 0.5; right = (g < r) == small
+    pn = {5: "pentagon", 6: "hexagon", 7: "heptagon"}[n]
+    q = f"{who} guesses the missing angle of a {pn} is {g}°. The other {n - 1} angles add up to {f(S - r)}°. {who} says the guess is too {'small' if small else 'big'}. Is {who} right? Find the missing angle."
+    if r in nums_in(q): return None
+    return J("j-U11L8-guess", 2, q, right, "Missing angle (°)", r, f"{f(S)} − {f(S - r)} = {r}°, so the guess of {g}° is too {'small' if g < r else 'big'}: {who} is {'right' if right else 'wrong'}.", "Find the real angle: angle sum − the others. Then compare.")
+STEPS2.update({"U11-L8": [(s_U11L8_x, "medium")]})
+GENS2.update({"U11-L8": [(j_U11L8_guess, "medium")]})
+
+# ---- Unit 11 Lesson 9 ----
+def s_U11L9_last():
+    while True:
+        n = rng.choice([4, 5, 6]); ex = [5 * rng.randint(9, 22) for _ in range(n - 1)]; last = 360 - sum(ex)
+        if 25 <= last <= 120: break
+    pn = {4: "quadrilateral", 5: "pentagon", 6: "hexagon"}[n]
+    q = f"{n - 1} of the exterior angles of a {pn} are {', '.join(str(e) + '°' for e in ex[:-1])} and {ex[-1]}°. Find the interior angle at the last corner."
+    return STP("st-U11L9-last", 2, q, [("Last exterior angle (°)", last, f"360 − {sum(ex)}")], ("Interior angle (°)", 180 - last), "180-s[0]",
+        "The exterior angles add up to 360°. Find the last one, then use interior + exterior = 180°.", f"360 − {sum(ex)} = {last}°, so the interior angle is 180 − {last} = {180 - last}°.")
+def j_U11L9_sum():
+    who = rng.choice(NAMES); n = rng.randint(5, 12); right = rng.random() < 0.5; claim = 360 if right else (n - 2) * 180
+    q = f"{who} says the exterior angles of a polygon with {n} sides add up to {f(claim)}°. Is {who} right? What do all its interior and exterior angles add up to together?"
+    if 180 * n in nums_in(q): return None
+    return J("j-U11L9-sum", 2, q, right, "Total (°)", 180 * n, f"Exterior angles always add up to 360°, so {who} is {'right' if right else 'wrong'}. Each corner gives 180°: {n} × 180 = {f(180 * n)}°.", "One lap is a full turn. Interior + exterior = 180° at every corner.")
+STEPS2.update({"U11-L9": [(s_U11L9_last, "medium")]})
+GENS2.update({"U11-L9": [(j_U11L9_sum, "medium")]})
+
+# ---- Unit 11 Lesson 10 ----
+def s_U11L10_sum():
+    n = rng.choice([8, 9, 10, 12, 15, 18, 20, 24]); e = 360 // n; i = 180 - e
+    q = f"Each interior angle of a regular polygon is {i}°. Find the sum of its interior angles."
+    return STP("st-U11L10-sum", 2, q, [("Exterior angle (°)", e, f"180 − {i}"), ("Number of sides", n, f"360 ÷ {e}")], ("Angle sum (°)", (n - 2) * 180), "(s[1]-2)*180",
+        "Exterior angle first, then 360 ÷ it for the number of sides, then (n − 2) × 180.", f"180 − {i} = {e}°; 360 ÷ {e} = {n} sides; ({n} − 2) × 180 = {f((n - 2) * 180)}°.")
+def j_U11L10_possible():
+    who = rng.choice(NAMES)
+    right = rng.random() < 0.5
+    e = rng.choice([8, 9, 10, 12, 15, 18, 20, 24, 30, 36, 40, 45, 60, 72] if right else [e for e in range(8, 73) if 360 % e])
+    i = 180 - e
+    q = f"{who} says a regular polygon can have interior angles of {i}°. Is {who} right? Find each exterior angle the polygon would have."
+    if e in nums_in(q): return None
+    why = f"180 − {i} = {e}°, and 360 ÷ {e} = {f(360 / e) if 360 % e else 360 // e}" + (f": a whole number, so {who} is right." if right else f", not a whole number, so {who} is wrong.")
+    return J("j-U11L10-possible", 2, q, right, "Exterior angle (°)", e, why, "Exterior angle first, then 360 ÷ it: is it a whole number?")
+STEPS2.update({"U11-L10": [(s_U11L10_sum, "medium")]})
+GENS2.update({"U11-L10": [(j_U11L10_possible, "medium")]})
+
+# ---- Unit 11 Lesson 11 ----
+_RN11 = {5: "regular pentagon", 6: "regular hexagon", 8: "regular octagon", 10: "regular decagon", 12: "regular dodecagon"}
+def s_U11L11_diag():
+    n = rng.choice([5, 6, 8, 10, 12]); i = 180 - 360 // n; b = (180 - i) / 2; v = i - b
+    nm = "".join(chr(65 + k) for k in range(n))
+    q = f"{nm} is a {_RN11[n]}. Find angle ACD."
+    fb = lambda x: f(x) if x == int(x) else str(x)
+    return STP("st-U11L11-diag", 1, q, [("Each interior angle (°)", i, f"180 − 360 ÷ {n}"), ("Angle BCA (°)", b, f"(180 − {i}) ÷ 2")], ("Angle ACD (°)", v), "s[0]-s[1]",
+        "Triangle ABC is isosceles. Find angle BCA, then take it from the interior angle at C.", f"Interior angle {i}°. Angle BCA = (180 − {i}) ÷ 2 = {fb(b)}°. Angle ACD = {i} − {fb(b)} = {fb(v)}°.")
+def j_U11L11_set():
+    who = rng.choice(NAMES); k = rng.choice([4, 5, 6]); S = (k - 2) * 180
+    while True:
+        A = [5 * rng.randint(14, 34) for _ in range(k - 1)]; last = S - sum(A)
+        if 60 <= last <= 170 and last % 5 == 0: break
+    A.append(last); right = rng.random() < 0.5
+    if not right: A[rng.randrange(k)] += rng.choice([-15, -10, -5, 5, 10, 15])
+    pn = {4: "quadrilateral", 5: "pentagon", 6: "hexagon"}[k]; T = sum(A)
+    q = f"{who} says {', '.join(str(a) + '°' for a in A[:-1])} and {A[-1]}° could be the angles of a {pn}. Is {who} right? What do the angles add up to?"
+    if T in nums_in(q): return None
+    return J("j-U11L11-set", 2, q, right, "Total (°)", T, f"They add up to {f(T)}°. A {pn} needs ({k} − 2) × 180 = {f(S)}°, so {who} is {'right' if right else 'wrong'}.", "Add the angles and compare with (n − 2) × 180.")
+STEPS2.update({"U11-L11": [(s_U11L11_diag, "medium")]})
+GENS2.update({"U11-L11": [(j_U11L11_set, "medium")]})
+
+# ---- Unit 11 Lesson 12 ----
+_RN12 = {5: "regular pentagon", 6: "regular hexagon", 8: "regular octagon", 9: "regular nonagon", 10: "regular decagon", 12: "regular dodecagon"}
+def s_U11L12_oab():
+    n = rng.choice([5, 6, 8, 9, 10, 12]); c = 360 // n; v = (180 - c) / 2; nm = "".join(chr(65 + k) for k in range(n))
+    fb = lambda x: f(x) if x == int(x) else str(x)
+    q = f"{nm} is a {_RN12[n]} with centre O. Find ∠OAB."
+    return STP("st-U11L12-oab", 2, q, [("∠AOB (°)", c, f"360 ÷ {n}")], ("∠OAB (°)", v), "(180-s[0])/2",
+        "The angles round O share 360°. Triangle AOB is isosceles (OA = OB).", f"∠AOB = 360 ÷ {n} = {c}°. ∠OAB = (180 − {c}) ÷ 2 = {fb(v)}°.")
+def j_U11L12_name():
+    who = rng.choice(NAMES); L = rng.choice([["P", "Q", "R"], ["A", "B", "C"], ["X", "Y", "Z"], ["L", "M", "N"]])
+    x = 5 * rng.randint(7, 16); y = 5 * rng.randint(7, 16); z = 180 - x - y
+    if z < 20: return None
+    right = rng.random() < 0.5
+    nm = f"∠{L[1]}{L[0]}{L[2]}" if right else f"∠{L[0]}{L[1]}{L[2]}"
+    q = f"In triangle {''.join(L)}, the angle at {L[0]} is {x}° and the angle at {L[1]} is {y}°. {who} says the angle at {L[0]} can be written {nm}. Is {who} right? Find ∠{L[0]}{L[2]}{L[1]}."
+    if z in nums_in(q): return None
+    return J("j-U11L12-name", 1, q, right, "Angle (°)", z, f"The vertex goes in the middle: the angle at {L[0]} is ∠{L[1]}{L[0]}{L[2]}, so {who} is {'right' if right else 'wrong'}. ∠{L[0]}{L[2]}{L[1]} is the angle at {L[2]}: 180 − {x} − {y} = {z}°.", "The middle letter is the vertex.")
+STEPS2.update({"U11-L12": [(s_U11L12_oab, "medium")]})
+GENS2.update({"U11-L12": [(j_U11L12_name, "medium")]})
+
+# ---- Unit 12 Lesson 1 ----
+_B3 = lambda b: f"{int(round(b)) % 360:03d}°"
+_PG12 = {4: "square", 5: "regular pentagon", 6: "regular hexagon", 8: "regular octagon", 9: "regular nonagon", 10: "regular decagon"}
+_ORD = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"]
+def s_U12L1_walk():
+    n = rng.choice([4, 5, 6, 8, 9, 10]); s = 5 * rng.randint(0, 71); k = rng.randint(3, min(n, 6)); e = 360 // n; v = (s + (k - 1) * e) % 360
+    q = f"A {_PG12[n]} is walked clockwise, starting on a bearing of {_B3(s)}. Find the bearing of the {_ORD[k - 1]} side."
+    return STP("st-U12L1-walk", 2, q, [("Turn at each corner (°)", e, f"360 ÷ {n}")], ("Bearing (°)", v), f"({s}+{k - 1}*s[0])%360",
+        "Each turn is the exterior angle, 360 ÷ n. Add it once for each corner; past 360, take 360 off.", f"360 ÷ {n} = {e}°. {s} + {k - 1} × {e} = {s + (k - 1) * e}" + (f" − 360 = {v}" if s + (k - 1) * e >= 360 else "") + f": {_B3(v)}.")
+_CP = {"north": 0, "north-east": 45, "east": 90, "south-east": 135, "south": 180, "south-west": 225, "west": 270, "north-west": 315}
+def j_U12L1_cp():
+    who = rng.choice(NAMES); a = rng.choice([k for k in _CP if k != "north"]); right = rng.random() < 0.5
+    claim = _CP[a] if right else rng.choice([(360 - _CP[a]) % 360, (_CP[a] + 90) % 360, (_CP[a] + 180) % 360])
+    if claim == _CP[a] and not right: return None
+    opp = [k for k, v in _CP.items() if v == (_CP[a] + 180) % 360][0]
+    q = f"{who} says {a} is on a bearing of {_B3(claim)}. Is {who} right? What is the bearing of {opp}?"
+    v = (_CP[a] + 180) % 360
+    if v in nums_in(q): return None
+    return J("j-U12L1-cp", 1, q, right, "Bearing (°)", v, f"{a[0].upper() + a[1:]} is {_B3(_CP[a])}, so {who} is {'right' if right else 'wrong'}. {opp[0].upper() + opp[1:]} is the opposite way: {_B3(v)}.", "Clockwise from north: N 000°, E 090°, S 180°, W 270°, and halfway between.")
+def x_U12_drone():
+    n = rng.choice([4, 5, 6, 8]); side = rng.choice([0.5, 0.8, 1.2, 1.5, 2, 2.5]); sp = rng.choice([20, 24, 30, 36, 40, 48, 60])
+    D = round(n * side, 2); t = D / sp * 60
+    if abs(t - round(t)) > 1e-9: return None
+    pg = {4: "a square", 5: "a regular pentagon", 6: "a regular hexagon", 8: "a regular octagon"}[n]
+    q = f"A drone flies once round {pg} with sides of {f(side)} km, turning clockwise at each corner. It flies at {sp} km/h. How many minutes does the flight take?"
+    return STP("xt-U12-drone", 2, q, [("Total distance (km)", D, f"{n} × {f(side)}")], ("Time (minutes)", int(round(t))), f"s[0]/{sp}*60",
+        "Find the total distance round the shape, then time = distance ÷ speed (in hours), then change to minutes.", f"{n} × {f(side)} = {f(D)} km. {f(D)} ÷ {sp} = {f(D / sp)} h = {int(round(t))} minutes.", ao="P", xt=1, needs=["U12-L1"])
+def s_U12L1_turn():
+    a = rng.choice([k for k in _CP]); t = 5 * rng.randint(8, 50); v = (_CP[a] + t) % 360
+    q = f"A ship faces {a}. It turns {t}° clockwise. What bearing is it facing now?"
+    return STP("st-U12L1-turn", 1, q, [(f"Bearing of {a} (°)", _CP[a], "clockwise from north")], ("New bearing (°)", v), f"(s[0]+{t})%360",
+        "Write the compass point as a bearing, add the turn, and take off 360 if you go past it.", f"{a[0].upper() + a[1:]} is {_B3(_CP[a])}. {_CP[a]} + {t} = {_CP[a] + t}" + (" − 360" if _CP[a] + t >= 360 else "") + f": {_B3(v)}.")
+def s_U12L1_last():
+    n = rng.choice([5, 6, 8, 9, 10, 12]); e = 360 // n; s0 = rng.randint(1, 60)
+    q = f"A regular polygon is walked clockwise. Its first two sides are on bearings {_B3(s0)} and {_B3(s0 + e)}. Find the bearing of its last side."
+    v = (s0 + (n - 1) * e) % 360
+    return STP("st-U12L1-last", 2, q, [("Turn at each corner (°)", e, f"{s0 + e} − {s0}"), ("Number of sides", n, f"360 ÷ {e}")], ("Bearing of the last side (°)", v), f"({s0}+(s[1]-1)*s[0])%360",
+        "The change in bearing is the exterior angle: 360 ÷ it gives the sides. The last side comes (n − 1) turns after the first.", f"Turn {e}°; 360 ÷ {e} = {n} sides. {s0} + {n - 1} × {e} = {s0 + (n - 1) * e}" + (" − 360" if s0 + (n - 1) * e >= 360 else "") + f": {_B3(v)}.")
+def s_U12L1_anti():
+    b = 5 * rng.randint(2, 40); t = 5 * rng.randint(10, 50); v = (b - t) % 360
+    if b - t >= 0: return None
+    q = f"A plane flies on a bearing of {_B3(b)}. It turns {t}° anticlockwise. What is its new bearing?"
+    return STP("st-U12L1-anti", 1, q, [("Bearing − turn", b - t, f"{b} − {t}")], ("New bearing (°)", v), "s[0]+360",
+        "Anticlockwise takes the angle off. A negative answer means you went past north: add 360.", f"{b} − {t} = {b - t}; {b - t} + 360 = {v}: {_B3(v)}.")
+def j_U12L1_hex():
+    who = rng.choice(NAMES); n = rng.choice([4, 6, 8]); s0 = 5 * rng.randint(1, 60); e = 360 // n; last = (s0 + (n - 1) * e) % 360; right = rng.random() < 0.5
+    claim = last if right else (s0 + n * e) % 360
+    pg = {4: "square", 6: "regular hexagon", 8: "regular octagon"}[n]
+    q = f"A {pg} is walked clockwise, starting on a bearing of {_B3(s0)}. {who} says the last side is on {_B3(claim)}. Is {who} right? What is the bearing of the second side?"
+    v = (s0 + e) % 360
+    if v in nums_in(q): return None
+    return J("j-U12L1-hex", 2, q, right, "Bearing (°)", v, f"Each turn is {e}°, so the second side is {_B3(v)} and the last side is {n - 1} turns on: {_B3(last)}. {who} is {'right' if right else 'wrong'}.", "Turns: 360 ÷ n each. The last side is n − 1 turns after the first.")
+def s_U12L1_half():
+    ks = list(_CP); i = rng.randrange(8); a, b = ks[i], ks[(i + 1) % 8]; va, vb = _CP[a], _CP[b] or 360; v = (va + vb) / 2
+    q = f"What bearing is exactly halfway between {a} and {b}?"
+    return STP("st-U12L1-half", 1, q, [(f"Bearing of {a} (°)", va, "clockwise from north"), (f"Bearing of {b} (°)", vb, "clockwise from north")], ("Halfway bearing (°)", v), "(s[0]+s[1])/2",
+        "Write both compass points as bearings, then find the number halfway between them.", f"{a[0].upper() + a[1:]} {_B3(va)}, {b} {vb}°: ({va} + {vb}) ÷ 2 = {v}°.")
+def s_U12L1_kth():
+    n = rng.choice([5, 6, 8, 9, 10, 12]); e = 360 // n; s0 = rng.randint(1, 40); k = rng.randint(4, min(n, 8)); v = (s0 + (k - 1) * e) % 360
+    q = f"The sides of a regular polygon walked clockwise are on bearings {_B3(s0)}, {_B3(s0 + e)}, {_B3(s0 + 2 * e)}, … Find the bearing of the {_ORD[k - 1]} side."
+    return STP("st-U12L1-kth", 2, q, [("Turn at each corner (°)", e, f"{s0 + e} − {s0}")], ("Bearing (°)", v), f"({s0}+{k - 1}*s[0])%360",
+        "The bearings go up by the same amount each time. Count the turns from the first side.", f"Each turn {e}°. {s0} + {k - 1} × {e} = {s0 + (k - 1) * e}" + (" − 360" if s0 + (k - 1) * e >= 360 else "") + f": {_B3(v)}.")
+STEPS2.update({"U12-L1": [(s_U12L1_walk, "medium"), (s_U12L1_turn, "medium"), (s_U12L1_half, "medium"), (s_U12L1_last, "hard"), (s_U12L1_anti, "hard"), (s_U12L1_kth, "hard")]})
+GENS2.update({"U12-L1": [(j_U12L1_cp, "medium"), (j_U12L1_hex, "hard")]})
+
+# ---- Unit 12 Lesson 2 ----
+_DIR = {0: (0, 1), 45: (1, 1), 90: (1, 0), 135: (1, -1), 180: (0, -1), 225: (-1, -1), 270: (-1, 0), 315: (-1, 1)}
+_co = lambda p: "(" + ", ".join(("−" + str(-v)) if v < 0 else str(v) for v in p) + ")"
+def s_U12L2_back():
+    b = rng.choice(list(_DIR)); k = rng.randint(2, 5); A = (rng.randint(-3, 3), rng.randint(-3, 3)); B = (A[0] + _DIR[b][0] * k, A[1] + _DIR[b][1] * k)
+    q = f"A is at {_co(A)} and B is at {_co(B)}. Find the bearing of A from B."
+    return STP("st-U12L2-back", 1, q, [("Bearing of B from A (°)", b, "how B moves from A")], ("Bearing of A from B (°)", (b + 180) % 360), "(s[0]+180)%360",
+        "Find the bearing of B from A first. The way back is the opposite direction: 180° different.", f"B from A: {_B3(b)}. A from B: {_B3(b + 180)}.")
+def s_U12L2_route():
+    a, b = rng.choice([(90, 0), (90, 180), (270, 0), (270, 180), (0, 90), (0, 270), (180, 90), (180, 270)]); k = rng.randint(2, 6)
+    R = (_DIR[a][0] * k + _DIR[b][0] * k, _DIR[a][1] * k + _DIR[b][1] * k); r = int(round(brg_of(R)))
+    q = f"P is at (0, 0). Q is {k} squares from P on a bearing of {_B3(a)}. R is {k} squares from Q on a bearing of {_B3(b)}. Find the bearing of R from P."
+    return STP("st-U12L2-route", 2, q, [("x-coordinate of R", R[0], "across"), ("y-coordinate of R", R[1], "up or down")], ("Bearing of R from P (°)", r), "{}".format(r),
+        "Find where R is. Equal amounts across and up or down give a diagonal bearing.", f"R is at {_co(R)}: equal across and up/down, so {_B3(r)}.")
+def brg_of(v):
+    import math as _m
+    return (_m.degrees(_m.atan2(v[0], v[1])) + 360) % 360
+def j_U12L2_par():
+    who = rng.choice(NAMES); a = 5 * rng.randint(1, 35); right = rng.random() < 0.5; b = (a + 180) % 360 if right else (a + rng.choice([90, 45, 135])) % 360
+    q = f"{who} says lines on bearings {_B3(a)} and {_B3(b)} are parallel. Is {who} right? What is the difference between the two bearings?"
+    d = abs(a - b)
+    if d in nums_in(q): return None
+    return J("j-U12L2-par", 2, q, right, "Difference (°)", d, f"The difference is {d}°. Parallel lines have the same bearing or bearings 180° apart, so {who} is {'right' if right else 'wrong'}.", "Parallel: the same bearing, or 180° apart.")
+STEPS2.update({"U12-L2": [(s_U12L2_back, "medium"), (s_U12L2_route, "hard")]})
+GENS2.update({"U12-L2": [(j_U12L2_par, "medium")]})
+# ---- Unit 12 Lesson 3 ----
+def s_U12L3_rect():
+    t = 5 * rng.randint(1, 30); g = rng.choice([40, 50, 60, 70, 110, 120, 130, 140]); d = rng.randint(2, 7); b = (t + g) % 360; v = (b + 180) % 360
+    q = f"Rectangle ABCD has its diagonals crossing at O, and each corner is {d} units from O. A is on a bearing of {_B3(t)} from O. Going clockwise, angle AOB is {g}°. Find the bearing of D from O."
+    return STP("st-U12L3-rect", 1, q, [("Bearing of B from O (°)", b, f"{t} + {g}")], ("Bearing of D from O (°)", v), "(s[0]+180)%360",
+        "Find B first. D is opposite B, so it is 180° round from B, through O.", f"B: {t} + {g} = {_B3(b)}. D: {b} + 180 = {_B3(v)}.")
+def s_U12L3_kite():
+    sb = 5 * rng.randint(0, 17); a = rng.randint(4, 7); b = rng.randint(1, 3); c = rng.randint(1, a - 1)
+    q = f"Kite ABCD has AC as its line of symmetry. A is {a} units from O on a bearing of {_B3(sb)}, B is {b} units from O on {_B3(sb + 90)} and C is {c} unit{'s' if c > 1 else ''} from O on {_B3(sb + 180)}. Find the bearing of D from B."
+    v = (sb + 270) % 360
+    return STP("st-U12L3-kite", 2, q, [("Bearing of D from O (°)", v, "reflect B in the line AC")], ("Bearing of D from B (°)", v), "s[0]",
+        "D is the reflection of B in AC, so B, O and D are on one straight line.", f"D is {b} units from O on {_B3(v)}. B, O and D are in a line, so D from B is also {_B3(v)}.")
+def j_U12L3_shape():
+    who = rng.choice(NAMES); a = 5 * rng.randint(0, 17); d = rng.randint(2, 6); right = rng.random() < 0.5; g = 90 if right else rng.choice([50, 60, 70, 80, 100, 110, 120, 130])
+    bs = [a, a + g, a + 180, a + 180 + g]
+    q = f"Four points are each {d} units from O, on bearings {', '.join(_B3(x) for x in bs[:3])} and {_B3(bs[3])}. {who} says they make a square. Is {who} right? What is the angle between the bearings of the first two points?"
+    if g in nums_in(q): return None
+    return J("j-U12L3-shape", 2, q, right, "Angle (°)", g, f"The angle is {g}°. Equal distances make the diagonals equal; they cross at right angles only if the angle is 90°, so {who} is {'right' if right else 'wrong'}{'' if right else ': it is a rectangle'}.", "Equal distances from O: a rectangle. Diagonals at 90° as well: a square.")
+STEPS2.update({"U12-L3": [(s_U12L3_rect, "medium"), (s_U12L3_kite, "hard")]})
+GENS2.update({"U12-L3": [(j_U12L3_shape, "medium")]})
+
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():
     m = rng.randint(2, 9); c = rng.randint(-5, 9); x = dec(1.1, 9.9); up = rng.random() < 0.5; xb = round(x + 0.05 if up else x - 0.05, 2); y = round(m * xb + c, 3); nm = "upper" if up else "lower"
@@ -977,7 +2577,7 @@ def x_tri_bounds():  # non-calculator: only the base is rounded; the height is e
     return STP("xt-tri-bounds", 2, f"A triangle has a base of {base} cm, to the nearest cm, and a height of exactly {h} cm. What is the {nm} bound of its area?",
         [(f"{nm.capitalize()} bound of the base (cm)", bb, "bound of the base")], (f"{nm.capitalize()} bound of the area (cm²)", area), f"s[0]*{h}/2",
         f"Only the base was rounded: use its {nm} bound in base × height ÷ 2.", f"{f(bb)} × {h} ÷ 2 = {f(area)} cm².", wd=0, ao="P", xt=1, needs=["U5-L2", "U5-L8"])
-CROSS = [x_graph_bounds, x_graph_est, x_gradient_est, x_patio, x_lawn, x_tri_bounds, x_ratio_est, x_line_est]
+CROSS = [x_graph_bounds, x_graph_est, x_gradient_est, x_patio, x_lawn, x_tri_bounds, x_ratio_est, x_line_est, x_paint_area, x_U9_survey, x_U10_cars, x_U11_frame, x_U12_drone]
 
 # ---------------- "give an example" reasoning: many right answers, each checked against the rule ----------------
 def EX(slot, lo, q, lab, ins, outs, eg, h, whole=0, dp=None):
@@ -1047,18 +2647,19 @@ def build(raw):
             L[lv] += items; ex = items[0]
             table.append([lid, lv, ex["q"], " · ".join(z["l"] for z in ex.get("sp", ex["p"])), "Stepped or plain" if ex.get("sp") else "Give an example" if ex["p"][0]["t"] == "ex" else "Each answer", ex["m"], ("new question; " + ("stepped: 1 mark a box, plain: all or nothing; right final answer = full marks" if ex.get("sp") else "any number that fits is right" if ex["p"][0]["t"] == "ex" else "one mark per box"))])
         for lv in ("easy", "medium", "hard"): L[lv] = [tag(x) for x in L[lv]]
-        # questions with a diagram are large: keep at most 20 versions of each of those types, so the page stays quick to load
+        # questions with a diagram are large: keep at most 10 versions of each of those types, so the page stays quick to load
         for lv in ("easy", "medium", "hard"):
             cnt = {}; keep = []
             for x in L[lv]:
                 cnt[x["s"]] = cnt.get(x["s"], 0) + 1
-                if not x.get("svg") or cnt[x["s"]] <= 20: keep.append(x)
+                if not x.get("svg") or cnt[x["s"]] <= 10: keep.append(x)
             L[lv] = keep
         out["lessons"][lid] = L
     out["cross"] = []
     for g in CROSS:
         items = []; tries = 0
         probe = g()
+        while probe is None: probe = g()
         if not set(probe.get("needs", [])) <= set(raw["lessons"]): continue  # another unit's cross-topic questions
         while len(items) < 30 and tries < 2000:
             tries += 1; x = g()
