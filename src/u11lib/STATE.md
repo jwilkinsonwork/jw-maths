@@ -13,8 +13,8 @@ Do Now pointers (Y=prev, W=4 back, M=16 back, Yr = Y7 U12 then U13):
  L7: U11 L6 / U11 L3 / U9 L11 / Y7 U12 L7 Enlargements;  L8: U11 L7 / U11 L4 / U9 L12 / Y7 U12 L8 Enlargements and area
  L9: U11 L8 / U11 L5 / U10 L1 / Y7 U13 L1 Indices;  L10: U11 L9 / U11 L6 / U10 L2 / Y7 U13 L2 Prime building blocks
  L11: U11 L10 / U11 L7 / U10 L3 / Y7 U13 L3 Prime factorisation;  L12: U11 L11 / U11 L8 / U10 L4 / Y7 U13 L4 Prime deductions
-Live Drive ids: manifest 1sJ8f1AfyzgGAf4ch2EKHSR1Uw0hOSKGz, home 1U9FKBQlrFdv2eqSD5koAT0J7ahWaKoGF, u11-test 10dZCUM1MKVebbx3ENJ5F-pi0MOV42uQe
- u11-l1 1pC70Js882btCiHxwKmvFK2g7dl_GpFe_, u11-l2 1zi94JuaAHtX-j7nBSHhScn3ItMQ1NQvr, u11-l3 1yY6szPGo3iV32ksDopzVGyWakpAUIfbO, u11-l4 1KGTBS3tZF99KX-uEOY1_Pch9wCLMxJCZ, u11-l5 19k9n6jUK1KMKrJuRHWsB5nTwQhoF5kH4, u11-l6 1aaGRE6gufujHHf4Dsaq5zIy_7Dr7Gg4S, u11-l7 1L7rEiA8k1nem21lRL5quT7WDQ8U4-sbx, u11-l8 1dXSJvneEVr0HihIlAW3rcEiLlaJrZZ6V, u11-l9 1QgwWL2HcO7mFw4u2Frnc3fX6bzQn2G3S, u11-l10 1TzLZp3lUaoovWqYuxx67vr-ldQdrO6ix
+Live Drive ids: manifest 1RZ_FnqorqQiMgwf_9Lp6hNuBYkNrJ25p, home 1vUFB7CwsoSnadOXLOmgCnYtHQMldAkZg, u11-test 1tkJ0lXevwhfEeKBKm9BjkbgZsibeZLtT
+ u11-l1 1pC70Js882btCiHxwKmvFK2g7dl_GpFe_, u11-l2 1zi94JuaAHtX-j7nBSHhScn3ItMQ1NQvr, u11-l3 1yY6szPGo3iV32ksDopzVGyWakpAUIfbO, u11-l4 1KGTBS3tZF99KX-uEOY1_Pch9wCLMxJCZ, u11-l5 19k9n6jUK1KMKrJuRHWsB5nTwQhoF5kH4, u11-l6 1aaGRE6gufujHHf4Dsaq5zIy_7Dr7Gg4S, u11-l7 1L7rEiA8k1nem21lRL5quT7WDQ8U4-sbx, u11-l8 1dXSJvneEVr0HihIlAW3rcEiLlaJrZZ6V, u11-l9 1QgwWL2HcO7mFw4u2Frnc3fX6bzQn2G3S, u11-l10 1TzLZp3lUaoovWqYuxx67vr-ldQdrO6ix, u11-l11 1Ks16D_SVKIetRn8CgTRbm6TtCGwGoK-u
 Done: L1–L5. NOTE: any change to u11.common.js re-hashes every u11 page: re-upload all changed u11 files.
 L1 Polygons (published 2026-12-06). Lesson constants suffixed L1 (SEEDL1, POOLL1 shape pool with k poly/curve/open/cross, n, reg, cc; PANELL1; NAMEL1). Explorer: dot-grid polygon builder (close, undo; reports name, crossing, convex/concave, regular, n − 3).
  Test: U11-L1 rules; stepped s_U11L1_join/diag/total (medium), perim/back (hard); j_U11L1_diag (medium); cross x_U11_frame (needs U11-L1). Sim L1-1 totals 25, none broken. Marking tu11s1.py.
@@ -75,3 +75,8 @@ L5 Sum of interior angles (published 2026-12-06). SHL5 shape library (hex, lh = 
 - Python rp(n, i=, e=) regular polygon with flat base and equal-side ticks; turtle() for the tiles-round-a-point problem (90 + 120 + 150 = 360).
 - JS RP10(n, {i, e}); explorer slider 3–24 sides (data-n, data-d).
 - Test: s_U11L10_sum (medium: exterior, sides, angle sum), j_U11L10_possible (medium, balanced yes/no). Marking test /tmp/bu/tu11s10.py.
+
+## U11-L11 Interior and exterior angles, consolidation (published)
+- L.O.1: regular polygon + square meeting (270 − interior), isosceles triangle from a diagonal (BAC, ACD, CAD = 180 ÷ n), algebra interior/exterior. L.O.2: sets of angles: total vs (k − 2) × 180, exterior sets = 360, choose angles that fit, "all a except one b".
+- Python turtle/meet/diag in make_u11l11.py; JS TURTLE11, MEET11, DIAG11 + L8 helpers with suffix 11. Explorer: polygon or not? (data-new, data-y, data-no).
+- Problem: octagon floor tiles 135, 90, 4. Test: s_U11L11_diag (medium, ACD), j_U11L11_set (medium). Marking test /tmp/bu/tu11s11.py.

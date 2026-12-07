@@ -592,6 +592,14 @@ o("U11-L10", "m", "0-yellow-0", "one", 1); o("U11-L10", "m", "0-yellow-1", "drop
 o("U11-L10", "m", "1-yellow-0", "drop", why="the same skill as 1-green-0"); o("U11-L10", "m", "1-yellow-1", "drop", why="the same skill as the stepped question"); o("U11-L10", "m", "1-yellow-2", "drop", why="the same skill as 0-yellow-0")
 o("U11-L10", "h", "0-red-0", "drop", why="the same skill as 0-yellow-0"); o("U11-L10", "h", "0-red-1", "one", 2, why="180 − the mean gives the exterior angle"); o("U11-L10", "h", "0-red-2", "one", 2, why="split 180° in a ratio first")
 o("U11-L10", "h", "1-red-0", "drop", why=CHO); o("U11-L10", "h", "1-red-1", "drop", why="the same skill as 0-red-2"); o("U11-L10", "h", "1-red-2", "drop", why="the same skill as the stepped question")
+# U11-L11 Interior and exterior angles (consolidation)
+o("U11-L11", "*", "x-", "drop", why=DUP)
+o("U11-L11", "e", "0-green-0", "drop", why="regular polygon angles: Lesson 10"); o("U11-L11", "e", "0-green-1", "drop", why="the answer is always 90"); o("U11-L11", "e", "0-green-2", "one", 1)
+o("U11-L11", "e", "1-green-0", "drop", why="a step of the working"); o("U11-L11", "e", "1-green-1", "drop", why="angle sum: Lesson 5"); o("U11-L11", "e", "1-green-2", "drop", why="sides from the angle sum: Lesson 6")
+o("U11-L11", "m", "0-yellow-0", "one", 1); o("U11-L11", "m", "0-yellow-1", "drop", why="the same skill as 0-green-2"); o("U11-L11", "m", "0-yellow-2", "one", 1)
+o("U11-L11", "m", "1-yellow-0", "one", 1); o("U11-L11", "m", "1-yellow-1", "drop", why="a missing exterior angle: Lesson 9"); o("U11-L11", "m", "1-yellow-2", "drop", why="the same skill as 1-yellow-0")
+o("U11-L11", "h", "0-red-0", "drop", why="the same skill as the stepped question"); o("U11-L11", "h", "0-red-1", "one", 2, why="360 − the angles you know, then which regular polygon"); o("U11-L11", "h", "0-red-2", "drop", why="the same skill as 0-yellow-0")
+o("U11-L11", "h", "1-red-0", "one", 2, why="total of all five − 360"); o("U11-L11", "h", "1-red-1", "one", 2, why="set up an equation for n"); o("U11-L11", "h", "1-red-2", "drop", why="the same skill as 1-red-0")
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -2345,6 +2353,29 @@ def j_U11L10_possible():
     return J("j-U11L10-possible", 2, q, right, "Exterior angle (°)", e, why, "Exterior angle first, then 360 ÷ it: is it a whole number?")
 STEPS2.update({"U11-L10": [(s_U11L10_sum, "medium")]})
 GENS2.update({"U11-L10": [(j_U11L10_possible, "medium")]})
+
+# ---- Unit 11 Lesson 11 ----
+_RN11 = {5: "regular pentagon", 6: "regular hexagon", 8: "regular octagon", 10: "regular decagon", 12: "regular dodecagon"}
+def s_U11L11_diag():
+    n = rng.choice([5, 6, 8, 10, 12]); i = 180 - 360 // n; b = (180 - i) / 2; v = i - b
+    nm = "".join(chr(65 + k) for k in range(n))
+    q = f"{nm} is a {_RN11[n]}. Find angle ACD."
+    fb = lambda x: f(x) if x == int(x) else str(x)
+    return STP("st-U11L11-diag", 1, q, [("Each interior angle (°)", i, f"180 − 360 ÷ {n}"), ("Angle BCA (°)", b, f"(180 − {i}) ÷ 2")], ("Angle ACD (°)", v), "s[0]-s[1]",
+        "Triangle ABC is isosceles. Find angle BCA, then take it from the interior angle at C.", f"Interior angle {i}°. Angle BCA = (180 − {i}) ÷ 2 = {fb(b)}°. Angle ACD = {i} − {fb(b)} = {fb(v)}°.")
+def j_U11L11_set():
+    who = rng.choice(NAMES); k = rng.choice([4, 5, 6]); S = (k - 2) * 180
+    while True:
+        A = [5 * rng.randint(14, 34) for _ in range(k - 1)]; last = S - sum(A)
+        if 60 <= last <= 170 and last % 5 == 0: break
+    A.append(last); right = rng.random() < 0.5
+    if not right: A[rng.randrange(k)] += rng.choice([-15, -10, -5, 5, 10, 15])
+    pn = {4: "quadrilateral", 5: "pentagon", 6: "hexagon"}[k]; T = sum(A)
+    q = f"{who} says {', '.join(str(a) + '°' for a in A[:-1])} and {A[-1]}° could be the angles of a {pn}. Is {who} right? What do the angles add up to?"
+    if T in nums_in(q): return None
+    return J("j-U11L11-set", 2, q, right, "Total (°)", T, f"They add up to {f(T)}°. A {pn} needs ({k} − 2) × 180 = {f(S)}°, so {who} is {'right' if right else 'wrong'}.", "Add the angles and compare with (n − 2) × 180.")
+STEPS2.update({"U11-L11": [(s_U11L11_diag, "medium")]})
+GENS2.update({"U11-L11": [(j_U11L11_set, "medium")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():
