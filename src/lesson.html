@@ -3366,12 +3366,62 @@ const MX = (() => {
 // ---------- Notepads: one ruled notepad per question for written working, typed or handwritten ----------
 // Saved in state.np[key] as { s: strokes, t: typed text, h: page height, v: version }. Strokes are { c: colour, w: width, p: [x, y, x, y, ...] }
 // in page units (the page is 800 units wide). Teacher feedback arrives in state.npFb[key] = { text, mark, s, at, seen }.
+// ---------- handwriting: smooth curves, a steady pen, ink that thins when written quickly, tidied when the pen lifts ----------
+// A stroke is { c: colour, w: width, p: [x, y, x, y, …] } and, for ink pens, q: [width × 20 at each point] (older strokes have no q: an even line).
+const PEN = (() => {
+  const R = 4; // the most a corner is rounded (page units): long straight lines keep sharp corners
+  function draw(ctx, s, k) {
+    const p = s.p; if (!p || p.length < 2) return;
+    const n = p.length >> 1, q = s.q && s.q.length === n ? s.q : null, X = (i) => p[2 * i] * k, Y = (i) => p[2 * i + 1] * k;
+    ctx.strokeStyle = s.c; ctx.lineCap = ctx.lineJoin = "round";
+    const wid = (i) => s.w * k * (q ? q[i] / 20 : 1);
+    if (n === 1) { ctx.lineWidth = wid(0); ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(0) + 0.1, Y(0)); ctx.stroke(); return; }
+    // where the curve meets each side of a corner: halfway along short sides, at most R from the corner on long ones
+    const near = (i, j) => { const dx = p[2 * j] - p[2 * i], dy = p[2 * j + 1] - p[2 * i + 1], L = Math.hypot(dx, dy) || 1, t = Math.min(0.5, R / L); return [(p[2 * i] + dx * t) * k, (p[2 * i + 1] + dy * t) * k]; };
+    let w = -1, at = [X(0), Y(0)];
+    const go = (wi) => { if (wi !== w) { if (w >= 0) ctx.stroke(); w = wi; ctx.lineWidth = wi; ctx.beginPath(); ctx.moveTo(at[0], at[1]); } };
+    for (let i = 1; i < n - 1; i++) { const a = near(i, i - 1), b = near(i, i + 1); go(wid(i)); ctx.lineTo(a[0], a[1]); ctx.quadraticCurveTo(X(i), Y(i), b[0], b[1]); at = b; }
+    go(wid(n - 1)); ctx.lineTo(X(n - 1), Y(n - 1)); ctx.stroke();
+  }
+  // records a stroke as it is written. Steady pen: small wobbles are smoothed (more when writing slowly, hardly at all when quick, so letters keep their shape).
+  // Ink: a stylus's pressure sets the width; with a finger, trackpad or mouse the line thins slightly when written quickly.
+  function recorder(s, o) {
+    const ink = !!s.q; let fx = null, fy = 0, lx = 0, ly = 0, lt = 0, v = 0, f = 1;
+    const press = (e) => (e && e.pointerType === "pen" && e.pressure > 0 && e.pressure !== 0.5 ? e.pressure : null);
+    const put = (x, y, force) => { const P = s.p, m = P.length; x = Math.round(x * 2) / 2; y = Math.round(y * 2) / 2;
+      if (m && ((P[m - 2] - x) ** 2 + (P[m - 1] - y) ** 2 < (force ? 0.01 : 1))) return false; P.push(x, y); if (ink) s.q.push(Math.round(f * 20)); return true; };
+    return {
+      add(x, y, t, e) {
+        if (fx === null) { fx = lx = x; fy = ly = y; lt = t; const pr = press(e); if (ink && pr != null) f = Math.max(0.6, Math.min(1.4, 0.55 + 0.9 * pr)); return put(x, y, true); }
+        const dt = Math.max(1, Math.min(60, t - lt || 8)), sp = (Math.hypot(x - lx, y - ly) / dt) * 1000; v = v ? v * 0.6 + sp * 0.4 : sp; lt = t; lx = x; ly = y;
+        if (o.steady) { const tau = 4 + 10 * Math.exp(-v / 400), a = 1 - Math.exp(-dt / tau); fx += a * (x - fx); fy += a * (y - fy); } else { fx = x; fy = y; }
+        if (ink) { const pr = press(e), aim = pr != null ? Math.max(0.6, Math.min(1.4, 0.55 + 0.9 * pr)) : Math.max(0.72, Math.min(1.18, 1.18 - 0.46 * Math.min(1, v / 900))); f += (aim - f) * 0.25; }
+        return put(fx, fy);
+      },
+      finish() { if (fx !== null) put(lx, ly, true); }, // the line ends where the pen lifted
+    };
+  }
+  // when the pen lifts: drop points that add nothing (the line's shape stays within a fraction of a unit), keeping changes in width
+  function tidy(s, tol = 0.3) {
+    const p = s.p, n = p.length >> 1, q = s.q && s.q.length === n ? s.q : null; if (n < 4) return s;
+    const keep = new Uint8Array(n), t2 = tol * tol, st = [[0, n - 1]]; keep[0] = keep[n - 1] = 1;
+    while (st.length) { const [a, b] = st.pop(), ax = p[2 * a], ay = p[2 * a + 1], dx = p[2 * b] - ax, dy = p[2 * b + 1] - ay, L = dx * dx + dy * dy; let best = -1, bi = -1;
+      for (let i = a + 1; i < b; i++) { const px = p[2 * i] - ax, py = p[2 * i + 1] - ay, t = L ? Math.max(0, Math.min(1, (px * dx + py * dy) / L)) : 0, ex = px - t * dx, ey = py - t * dy, d2 = ex * ex + ey * ey; if (d2 > best) { best = d2; bi = i; } }
+      if (best > t2) { keep[bi] = 1; st.push([a, bi], [bi, b]); } }
+    if (q) { let last = q[0]; for (let i = 1; i < n; i++) { if (keep[i]) last = q[i]; else if (Math.abs(q[i] - last) >= 2) { keep[i] = 1; last = q[i]; } } }
+    const P = [], Q = []; for (let i = 0; i < n; i++) if (keep[i]) { P.push(p[2 * i], p[2 * i + 1]); if (q) Q.push(q[i]); }
+    s.p = P; if (q) s.q = Q; return s;
+  }
+  // every point the screen picked up since the last move (Chromebooks sense the pen more often than the page is told)
+  const points = (e) => { try { const l = e.getCoalescedEvents ? e.getCoalescedEvents() : null; return l && l.length ? l : [e]; } catch (er) { return [e]; } };
+  return { draw, recorder, tidy, points };
+})();
 const NP = (() => {
   const W = 800, TOP = 56, MARGIN = 78;
   const PAPERS = { white: "#FFFFFF", cream: "#FFFBEA", yellow: "#FFF5B8", blue: "#E3F0FF", green: "#E4F6E4", pink: "#FBE6EF", grey: "#EFEFEF" };
   const PENS = ["#1D2C7A", "#111111", "#1565C0", "#7A2BB5", "#B0186E", "#B05A00"]; // no greens: green pen is the teacher's
   const FONTS = { hand: "var(--hand), 'Comic Sans MS', cursive", clear: "var(--body), Arial, sans-serif", dys: "'Atkinson Hyperlegible', Verdana, sans-serif" };
-  const DEF = { pen: PENS[0], size: 3, paper: "cream", style: "lined", gap: 40, font: "hand", text: 1, left: false };
+  const DEF = { pen: PENS[0], size: 3, paper: "cream", style: "lined", gap: 40, font: "hand", text: 1, left: false, steady: "on", ink: "ink" };
   try { if (state.npSet && state.npSet.pen && !PENS.includes(state.npSet.pen)) state.npSet.pen = PENS[0]; } catch (e) {}
   const set = () => Object.assign({}, DEF, state.npSet || {});
   const pad = (key) => state.np && state.np[key];
@@ -3421,6 +3471,7 @@ const NP = (() => {
 .np-page { position: relative; margin: 0 auto; width: 100%; max-width: 860px; border-radius: 4px; box-shadow: 0 2px 0 #D9D2BC, 0 4px 0 #F6F1E2, 0 5px 0 #D9D2BC, 3px 9px 18px rgba(35,38,74,.25); touch-action: none; }
 .np-page::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: calc(var(--u) * 26px); background: repeating-linear-gradient(90deg, transparent 0 calc(var(--u) * 30px), rgba(60,60,60,.55) calc(var(--u) * 30px) calc(var(--u) * 42px), transparent calc(var(--u) * 42px) calc(var(--u) * 54px)); -webkit-mask: radial-gradient(circle at 50% 60%, #000 45%, transparent 50%) 0 0 / calc(var(--u) * 54px) 100%; mask: radial-gradient(circle at 50% 60%, #000 45%, transparent 50%) 0 0 / calc(var(--u) * 54px) 100%; pointer-events: none; }
 .np-page canvas { position: absolute; inset: 0; touch-action: none; }
+.np-page canvas.live { pointer-events: none; }
 .np-page textarea { position: absolute; border: 0; outline: 0; resize: none; background: transparent; padding: 0; margin: 0; overflow: hidden; white-space: pre-wrap; }
 .np-page.mode-type textarea { z-index: 3; cursor: text; } .np-page.mode-type canvas.ink { pointer-events: none; }
 .np-page:not(.mode-type) textarea { pointer-events: none; }
@@ -3475,7 +3526,7 @@ const NP = (() => {
         if (S.style === "squared") for (let x = g; x < W; x += g) { ctx.beginPath(); ctx.moveTo(x * k, 0); ctx.lineTo(x * k, h * k); ctx.stroke(); }
         else { ctx.strokeStyle = "#E79A9A"; ctx.beginPath(); ctx.moveTo((MARGIN - 3) * k, 0); ctx.lineTo((MARGIN - 3) * k, h * k); ctx.stroke(); } }
     }
-    const strokes = (list) => (list || []).forEach((s) => { const p = s.p; if (!p || p.length < 2) return; ctx.strokeStyle = s.c; ctx.lineWidth = s.w * k; ctx.lineCap = ctx.lineJoin = "round"; ctx.beginPath(); ctx.moveTo(p[0] * k, p[1] * k); for (let i = 2; i < p.length; i += 2) ctx.lineTo(p[i] * k, p[i + 1] * k); if (p.length === 2) ctx.lineTo(p[0] * k + 0.1, p[1] * k); ctx.stroke(); });
+    const strokes = (list) => (list || []).forEach((s) => PEN.draw(ctx, s, k)); // smooth curves (and ink widths) for every notepad, wherever it's shown
     if (d && d.t && opts.text) { // typed text, wrapped onto the lines
       const fs = S.gap * 0.58 * S.text; ctx.fillStyle = d.tc || S.pen; const cssv = (v, f) => (getComputedStyle(document.body).getPropertyValue(v) || "").trim() || f;
       ctx.font = `${fs * k}px ${S.font === "hand" ? cssv("--hand", "'Comic Sans MS', cursive") : S.font === "dys" ? "'Atkinson Hyperlegible', Verdana, sans-serif" : cssv("--body", "Arial, sans-serif")}`;
@@ -3517,11 +3568,11 @@ const NP = (() => {
       <div class="np-tools"><button type="button" data-tool="pen">✏️ Pen</button><button type="button" data-tool="type">⌨ Type</button><button type="button" data-tool="maths" title="Write maths properly: fractions, powers, roots and more">√x Maths</button><button type="button" data-tool="erase">🧽 Rubber</button><button type="button" data-tool="scroll" title="Move the page with your finger">✋ Scroll</button>
         <span data-sw></span><button type="button" data-undo>↶ Undo</button><button type="button" data-clear>🗑 Clear</button><span class="sp"></span><button type="button" data-set>⚙ Settings</button></div>
       <div class="np-mxhint" data-mxhint hidden>Tap the page where you want your maths, then type it: <kbd>/</kbd> makes a fraction, <kbd>^</kbd> a power, <kbd>sqrt</kbd> a square root, <kbd>*</kbd> a times sign. Press ⌨ Keys for the maths keyboard. You can type LaTeX too, like <kbd>\\frac</kbd> or <kbd>\\pi</kbd>. <b>Drag</b> maths to move it (while typing, drag <kbd>✥ Move</kbd>); tap it to change it.</div>
-      <div class="np-scroll">${earlier(key)}<div class="np-fbnote" data-fbnote ${fb ? "" : "hidden"}>✏️ Your teacher has written on this page in green. The work they marked is locked: write your correction underneath it.</div><div class="np-page"><canvas class="fbl"></canvas><canvas class="ink"></canvas><textarea aria-label="Type your working" spellcheck="false"></textarea></div><button type="button" class="np-more" data-more>＋ More paper</button></div>
+      <div class="np-scroll">${earlier(key)}<div class="np-fbnote" data-fbnote ${fb ? "" : "hidden"}>✏️ Your teacher has written on this page in green. The work they marked is locked: write your correction underneath it.</div><div class="np-page"><canvas class="fbl"></canvas><canvas class="ink"></canvas><canvas class="live"></canvas><textarea aria-label="Type your working" spellcheck="false"></textarea></div><button type="button" class="np-more" data-more>＋ More paper</button></div>
     </div>`;
     document.body.appendChild(ov);
     if (fb && !fb.seen) { fb.seen = Date.now(); save(); badges(); }
-    const win = ov.querySelector(".np-win"), page = ov.querySelector(".np-page"), cv = ov.querySelector("canvas.ink"), fcv = ov.querySelector("canvas.fbl"), ta = ov.querySelector("textarea"), ctx = cv.getContext("2d");
+    const win = ov.querySelector(".np-win"), page = ov.querySelector(".np-page"), cv = ov.querySelector("canvas.ink"), fcv = ov.querySelector("canvas.fbl"), lcv = ov.querySelector("canvas.live"), ta = ov.querySelector("textarea"), ctx = cv.getContext("2d");
     let tool = "pen", u = 1, hist = [], cur = null, erasing = false, saveT = null;
     const snap = () => JSON.stringify({ s: d.s, t: d.t, mt: d.mt || [] });
     const push = () => { hist.push(snap()); if (hist.length > 40) hist.shift(); };
@@ -3545,7 +3596,7 @@ const NP = (() => {
       const S2 = set(); u = page.clientWidth / W; page.style.setProperty("--u", u);
       page.style.height = d.h * u + "px"; const P = paperCSS(S2, u); page.style.background = P.background; page.style.backgroundPosition = P.pos;
       const k = window.devicePixelRatio || 1;
-      [cv, fcv].forEach((c) => { c.width = page.clientWidth * k; c.height = d.h * u * k; c.style.width = page.clientWidth + "px"; c.style.height = d.h * u + "px"; });
+      [cv, fcv, lcv].forEach((c) => { c.width = page.clientWidth * k; c.height = d.h * u * k; c.style.width = page.clientWidth + "px"; c.style.height = d.h * u + "px"; });
       const fs = S2.gap * 0.58 * S2.text * u;
       Object.assign(ta.style, { left: (MARGIN + 6) * u + "px", top: (TOP + S2.gap * 0.18) * u + "px", width: (W - MARGIN - 24) * u + "px", height: (d.h - TOP - 10) * u + "px", fontSize: fs + "px", lineHeight: S2.gap * u + "px", fontFamily: FONTS[S2.font], color: d.tc || S2.pen });
       ta.value = d.t || ""; win.classList.toggle("left", !!S2.left); render();
@@ -3557,12 +3608,21 @@ const NP = (() => {
       if (cur && cur.p.length) paint(ctx, { s: [cur] }, k);
     }
     const pos = (e) => { const r = cv.getBoundingClientRect(); return [Math.round(((e.clientX - r.left) / r.width) * W * 2) / 2, Math.round(((e.clientY - r.top) / r.height) * d.h * 2) / 2]; };
+    const raw = (e) => { const r = cv.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * d.h]; };
+    // the line being written is drawn on its own layer (only the area it covers is redrawn), then joins the page when the pen lifts
+    let rec = null, liveBox = null, liveRaf = 0;
+    function liveDraw() { if (liveRaf) return; liveRaf = requestAnimationFrame(() => { liveRaf = 0; const c = lcv.getContext("2d"), k = (window.devicePixelRatio || 1) * u; c.setTransform(1, 0, 0, 1, 0, 0);
+      if (liveBox) c.clearRect(liveBox[0], liveBox[1], liveBox[2] - liveBox[0], liveBox[3] - liveBox[1]); liveBox = null;
+      if (!cur || !cur.p.length) return; const p = cur.p, m = (cur.w * 1.6 + 4) * k; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      for (let i = 0; i < p.length; i += 2) { if (p[i] < x0) x0 = p[i]; if (p[i] > x1) x1 = p[i]; if (p[i + 1] < y0) y0 = p[i + 1]; if (p[i + 1] > y1) y1 = p[i + 1]; }
+      liveBox = [Math.floor(x0 * k - m), Math.floor(y0 * k - m), Math.ceil(x1 * k + m), Math.ceil(y1 * k + m)]; PEN.draw(c, cur, k); }); }
     let hintT = 0; function lockHint() { if (Date.now() - hintT < 4000) return; hintT = Date.now(); const n = ov.querySelector("[data-fbnote]"); if (!n) return; const was = n.textContent; n.hidden = false; n.textContent = "🔒 The work your teacher marked can't be rubbed out. Write your correction underneath it."; setTimeout(() => { n.textContent = was; n.hidden = !fbNow(); }, 4000); }
     function eraseAt(x, y) { // rub out only the bits under the rubber, so work can be amended rather than restarted
       const R2 = (set().size * 3 + 10) ** 2; let changed = false; const out = [];
       for (const s of d.s) { if (s.lk) { out.push(s); if (!changed) { const p = s.p; for (let i = 0; i < p.length; i += 2) if ((p[i] - x) ** 2 + (p[i + 1] - y) ** 2 <= R2) { lockHint(); break; } } continue; } let seg = []; const p = s.p;
-        for (let i = 0; i < p.length; i += 2) { if ((p[i] - x) ** 2 + (p[i + 1] - y) ** 2 <= R2) { changed = true; if (seg.length > 2) out.push({ c: s.c, w: s.w, p: seg }); seg = []; } else seg.push(p[i], p[i + 1]); }
-        if (seg.length >= 2) out.push({ c: s.c, w: s.w, p: seg }); }
+        const q = s.q && s.q.length === p.length / 2 ? s.q : null; let sq = []; const piece = () => (q ? { c: s.c, w: s.w, p: seg, q: sq } : { c: s.c, w: s.w, p: seg });
+        for (let i = 0; i < p.length; i += 2) { if ((p[i] - x) ** 2 + (p[i + 1] - y) ** 2 <= R2) { changed = true; if (seg.length > 2) out.push(piece()); seg = []; sq = []; } else { seg.push(p[i], p[i + 1]); if (q) sq.push(q[i / 2]); } }
+        if (seg.length >= 2) out.push(piece()); }
       const mt = d.mt || [], keepM = mt.filter((it) => { if (!it.tex) return false; const b = MX.box(it), pad2 = Math.sqrt(R2), hit = x >= b.x0 - pad2 && x <= b.x1 + pad2 && y >= b.y0 - pad2 && y <= b.y1 + pad2; if (hit && it.lk) { lockHint(); return true; } return !hit; });
       if (keepM.length !== mt.length) { d.mt = keepM; changed = true; }
       if (changed) { d.s = out; render(); }
@@ -3582,13 +3642,15 @@ const NP = (() => {
         cv.addEventListener("pointermove", mv); cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up); return; }
       if (tool === "type" || tool === "scroll") return; e.preventDefault(); cv.setPointerCapture(e.pointerId); push(); const [x, y] = pos(e);
       if (tool === "erase") { erasing = true; if (!eraseAt(x, y)) hist.pop(); return; }
-      const S2 = set(); cur = { c: S2.pen, w: S2.size, p: [x, y] }; render();
+      const S2 = set(), [rx, ry] = raw(e); cur = { c: S2.pen, w: S2.size, p: [] }; if (S2.ink !== "even") cur.q = [];
+      rec = PEN.recorder(cur, { steady: S2.steady !== "off" }); rec.add(rx, ry, e.timeStamp, e); liveDraw();
     });
     cv.addEventListener("pointermove", (e) => {
       if (erasing) { const [x, y] = pos(e); eraseAt(x, y); return; }
-      if (!cur) return; const [x, y] = pos(e), n = cur.p.length; if ((cur.p[n - 2] - x) ** 2 + (cur.p[n - 1] - y) ** 2 > 2) { cur.p.push(x, y); paint(ctx, { s: [{ c: cur.c, w: cur.w, p: cur.p.slice(-4) }] }, (window.devicePixelRatio || 1) * u); if (RTS) RTS.stroke(key, cur); }
+      if (!cur || !rec) return; let got = false; for (const ev of PEN.points(e)) { const [x, y] = raw(ev); if (rec.add(x, y, ev.timeStamp || e.timeStamp, ev)) got = true; }
+      if (got) { liveDraw(); if (RTS) RTS.stroke(key, cur); }
     });
-    const end = () => { if (erasing) { erasing = false; persist(); return; } if (!cur) return; d.s.push(cur); cur = null; render(); persist(); if (RTS) { RTS.stroke(key, null); RTS.pad(key); } };
+    const end = () => { if (erasing) { erasing = false; persist(); return; } if (!cur) return; rec.finish(); PEN.tidy(cur); d.s.push(cur); cur = null; rec = null; liveDraw(); render(); persist(); if (RTS) { RTS.stroke(key, null); RTS.pad(key); } };
     cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
     let typing = null; ta.addEventListener("input", () => { if (d.tl && !ta.value.startsWith(d.tl)) { ta.value = d.t && d.t.startsWith(d.tl) ? d.t : d.tl; ta.setSelectionRange(ta.value.length, ta.value.length); lockHint(); return; }
       if (!typing) push(); clearTimeout(typing); typing = setTimeout(() => (typing = null), 1200); d.t = ta.value; d.tc = set().pen;
@@ -3681,6 +3743,8 @@ const NP = (() => {
       row("Line spacing", "gap", [[32, "Narrow"], [40, "Normal"], [52, "Wide"], [64, "Extra wide"]]) +
       row("Typing font", "font", [["hand", "Handwriting"], ["clear", "Clear"], ["dys", "Easy-read"]]) +
       row("Typing size", "text", [[0.85, "Small"], [1, "Normal"], [1.2, "Large"]]) +
+      row("Steady pen (smooths shaky writing)", "steady", [["on", "On"], ["off", "Off"]]) +
+      row("Pen style", "ink", [["ink", "Ink (thins when quick)"], ["even", "Even line"]]) +
       row("Tools on the", "left", [["false", "Right-handed"], ["true", "Left-handed"]]) +
       `<div class="row"><button type="button" data-ok class="on">✓ Done</button></div>`;
     ov.querySelector(".np-win").appendChild(b);
@@ -3884,10 +3948,7 @@ const BOARD = (() => {
     if (kind === "dots") { ctx.fillStyle = "#7C86A2"; for (let y = G; y < BH; y += G) for (let x = G; x < BW; x += G) dot(x, y, 2.6); }
     if (kind === "iso") { ctx.fillStyle = "#7C86A2"; const dx = G * Math.sqrt(3) / 2; for (let i = 0, x = G / 2; x < BW; x += dx, i++) for (let y = (i % 2 ? G : G / 2); y < BH; y += G) dot(x, y, 2.6); }
   }
-  function strokes(ctx, list, k) {
-    (list || []).forEach((s) => { const p = s.p; if (!p || p.length < 2) return; ctx.strokeStyle = s.c; ctx.lineWidth = s.w * k; ctx.lineCap = ctx.lineJoin = "round"; ctx.beginPath(); ctx.moveTo(p[0] * k, p[1] * k);
-      if (p.length === 2) ctx.lineTo(p[0] * k + 0.1, p[1] * k); for (let i = 2; i < p.length; i += 2) ctx.lineTo(p[i] * k, p[i + 1] * k); ctx.stroke(); });
-  }
+  function strokes(ctx, list, k) { (list || []).forEach((s) => PEN.draw(ctx, s, k)); } // smooth curves, as in the notepad
   // the objects as SVG in board units
   function gridSpec(o) { if (o.x0 == null) { const r = o.r || 6; return { x0: -r, x1: r, y0: -r, y1: r, xs: 1, ys: 1, xn: 1, yn: 1, eq: true, xl: "x", yl: "y" }; } return o; }
   function gfmt(v) { return String(+(+v).toFixed(6)).replace("-", "−"); }
@@ -3998,7 +4059,7 @@ const BOARD = (() => {
       if (tool === "rub") { cur = { rub: true }; const o = eraseIn(lay(myLayer()), x, y, size * 3 + 14); if (o) { S.L[myLayer()] = o; inkDraw(); } return; }
       cur = { c: pen, w: size, p: [x, y] }; strokes(ink.getContext("2d"), [cur], k); });
     ink.addEventListener("pointermove", (e) => { if (!cur) return; const [x, y] = pos(e); if (cur.rub) { const o = eraseIn(lay(myLayer()), x, y, size * 3 + 14); if (o) { S.L[myLayer()] = o; inkDraw(); } return; } const n = cur.p.length; if ((cur.p[n - 2] - x) ** 2 + (cur.p[n - 1] - y) ** 2 > 4) { cur.p.push(x, y); strokes(ink.getContext("2d"), [{ c: cur.c, w: cur.w, p: cur.p.slice(-4) }], k); } });
-    const up = () => { if (!cur) return; const was = cur; cur = null; if (!was.rub && was.p.length >= 2) lay(myLayer()).push(was); push(myLayer()); }; // the line is already on the screen: no need to redraw the board
+    const up = () => { if (!cur) return; const was = cur; cur = null; if (!was.rub && was.p.length >= 2) { lay(myLayer()).push(was); inkDraw(); } push(myLayer()); }; // redrawn so the finished line is smooth
     ink.addEventListener("pointerup", up); ink.addEventListener("pointercancel", up);
     // teacher: move, resize and delete objects
     function bindObjs() {
@@ -4497,7 +4558,7 @@ RT.ready.then((ok) => { if (!ok) return;
     if (was.n >= 0 && s.length >= was.n && first === was.first) { for (let i = was.n; i < s.length; i++) up[ek + "/s/" + i] = JSON.stringify(s[i]); if (m !== was.m) up[ek + "/m"] = m; }
     else { const all = {}; s.forEach((x, i) => (all[i] = JSON.stringify(x))); up[ek] = { m, s: all }; }
     padSent[k] = { n: s.length, m, first }; if (Object.keys(up).length) RT.update(base(), up); }, 250); }
-  function stroke(k, c) { if (!monOn) return; cur = c ? { k, c: c.c, w: c.w, p: c.p } : null; if (!c) { clearTimeout(cT); cT = null; RT.set(base() + "/cur", null); return; } if (cT) return; cT = setTimeout(() => { cT = null; if (cur) RT.set(base() + "/cur", JSON.stringify(cur)); }, 150); }
+  function stroke(k, c) { if (!monOn) return; cur = c ? (c.q ? { k, c: c.c, w: c.w, p: c.p, q: c.q } : { k, c: c.c, w: c.w, p: c.p }) : null; if (!c) { clearTimeout(cT); cT = null; RT.set(base() + "/cur", null); return; } if (cT) return; cT = setTimeout(() => { cT = null; if (cur) RT.set(base() + "/cur", JSON.stringify(cur)); }, 150); }
   function everything() { sent = {}; padSent = {}; lastV = ""; wbSent = -1; RT.set(base(), null).then(() => { view(); stateChanged(); Object.keys(state.np || {}).forEach(pad); wbSend(); }); }
   RTS = {
     start() { if (me) return presence(); me = true; RT.gone(pbase() + "/gone", RT.TS); RT.update(pbase(), { gone: null }); presence();
@@ -5022,9 +5083,11 @@ function npTeacherOne(s, k, o = {}) {
       if (tool === "type") return words(x, y);
       if (STAMP[tool]) { snap(); fb.w.push({ x: x - 14, y: y + 16, s: STAMP[tool], c: tcol, z: 46, k: 1 }); changed(); return draw(); }
       cv.setPointerCapture(e.pointerId); snap(); if (tool === "rub") { rub(x, y); cur = { rub: 1 }; return; } cur = { c: tcol, w: 3, p: [x, y] }; };
-    cv.onpointermove = (e) => { if (!cur) return; const [x, y] = pos(e); if (cur.rub) return rub(x, y); cur.p.push(x, y); const ctx = cv.getContext("2d"), k2 = cv.width / NP.W; NP.paint(ctx, { s: [{ c: cur.c, w: cur.w, p: cur.p.slice(-4) }] }, k2); };
+    cv.onpointermove = (e) => { if (!cur) return; if (cur.rub) { const [x, y] = pos(e); return rub(x, y); } const from = Math.max(0, cur.p.length - 2); PEN.points(e).forEach((ev) => { const [x, y] = pos(ev), n = cur.p.length; if ((cur.p[n - 2] - x) ** 2 + (cur.p[n - 1] - y) ** 2 >= 1) cur.p.push(x, y); });
+      if (cur.p.length > from + 2) { const ctx = cv.getContext("2d"), k2 = cv.width / NP.W, seg = cur.p.slice(from), q = []; for (let i = 2; i < seg.length; i += 2) q.push(seg[i - 2], seg[i - 1], seg[i], seg[i + 1]);
+        for (let i = 0; i < q.length; i += 4) NP.paint(ctx, { s: [{ c: cur.c, w: cur.w, p: q.slice(i, i + 4) }] }, k2); } };
     cv.onpointerup = cv.onpointercancel = () => { const c = cur; cur = null; if (!c) return; if (c.rub) return draw();
-      if (c.p.length > 1) { fb.s.push(c); changed(); if (c.p.length === 2) NP.paint(cv.getContext("2d"), { s: [c] }, cv.width / NP.W); }
+      if (c.p.length > 1) { PEN.tidy(c); fb.s.push(c); changed(); NP.paint(cv.getContext("2d"), { s: [c] }, cv.width / NP.W); }
       if (H() > shownH + 1) { const top = scroller.scrollTop; draw(); scroller.scrollTop = top; } }; // only rebuild when the page has to grow
   }
   function rub(x, y) { // rubs out the teacher's own marks only; the student's work can't be touched
