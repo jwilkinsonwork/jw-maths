@@ -220,3 +220,4 @@ Design for the rest:
 - Tests: t35_qact.py (end to end), plus all lesson/home regressions.
 - Drive: manifest 1B7i2Ba25MZP7xQreOdFll7qk_TzhLiPI (built 23:33), home 0105283f31d9 (1zYOo9bl9ikKSrF4USzJGQ1Efxkz4qWbP), 68 lessons 23:33–23:37. NOT yet trashed: the 19:31–19:35 lesson batch, homes c344fa/803435/5cbd74 and manifests 1Z_dY8/1EojuKED/1S_Mqrq8 — trash after the Firebase copy logs Done.
 - Code.gs SCRIPT_VERSION "8 Dec 2026 (question feedback, Fix my mistakes and redo from the book)"; sent to J as JW_Maths_live_class_Code.txt.
+- 23:48 home only: "Staff area" label under the wordmark (sh-wm) instead of a pill beside it. home b2efd6b52dad (18S03WDLRcsbtflWW4gfRi1ltRaWYVVQJ), manifest 1NnXnJPx7VsGX_gCI2NWtZQUQ3-jbjUcE (lessons same as 23:33). Home 0105283f31d9 and manifest 1B7i2B… now superseded too.

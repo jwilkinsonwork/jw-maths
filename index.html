@@ -342,7 +342,7 @@ html.jw-dark .ld-ov{background:rgba(16,22,24,.78)}html.jw-dark .ld-msg{color:#EA
 .fx-l{display:flex;flex-direction:column;gap:4px;font-weight:600;margin:10px 0 6px}.fx-l input{font:inherit;font-size:17px;padding:8px 10px;border:1.5px solid #C9D3D6;border-radius:10px;max-width:360px}.fx-n{color:#A3261C;font-size:14px;margin-right:auto}
 /* ---- the staff home (sh-*): side menu in groups, what needs you, classes, set work. Only sh- names here: the student pages share this document ---- */
 .sh-staff .side .sgrp{font-size:12.5px;color:#B8D0D3;padding:14px 12px 4px;font-weight:500}
-.sh-staff .side nav{gap:1px}.sh-tag{margin-left:auto;font-size:11.5px;font-weight:600;background:rgba(255,255,255,.14);border-radius:999px;padding:3px 9px;letter-spacing:0}
+.sh-staff .side nav{gap:1px}.sh-wm{display:flex;flex-direction:column;gap:3px;min-width:0}.sh-tag{font-size:12px;font-weight:500;color:#B8D0D3;letter-spacing:.01em;line-height:1}
 .sh-staff .sfoot .sh-key{margin-bottom:6px}
 .mainw main.wide{max-width:1240px}
 .sh-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:26px}
@@ -388,7 +388,7 @@ html.jw-dark .side,html.jw-dark .duecard{filter:invert(1) hue-rotate(180deg)}
 <div id="app"></div>
 <script>window.BOOKS_URL = "https://script.google.com/macros/s/AKfycbxW8AnIA09oX_ah8CICjAockfJD67rDUxPj0BhLV6TXI-c6hOMXl1qXwzTSty5GjXc/exec"; window.JW_PAGES = "https://jwilkinsonwork.github.io/jw-maths/dist/";
 (() => { // error reports from the home page and the staff area go to the live class script too
-  const seen = {}; let n = 0, built = "2026-12-08 23:33";
+  const seen = {}; let n = 0, built = "2026-12-08 23:48";
   const send = (msg, detail) => { try { if (n >= 15 || seen[msg]) return; seen[msg] = 1; n++; fetch(window.BOOKS_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ t: "err", where: document.querySelector(".sh-staff") ? "staff area" : "home page", v: built, msg: String(msg).slice(0, 300), detail: String(detail || "").slice(0, 1200), who: (document.querySelector(".who") || {}).textContent || "not signed in", ua: navigator.userAgent }) }).catch(() => {}); } catch (e) { /* never a problem itself */ } };
   window.JWREPORT = send; window.JWBUILT = built;
   addEventListener("error", (e) => { if (e.message) send(e.message, `${(e.filename || "").slice(-40)}:${e.lineno}:${e.colno} ${(e.error && e.error.stack) || ""}`); });
@@ -2423,7 +2423,7 @@ const STAFF = (() => {
     if (t === "shelf") return books();
     tab = t; window.__jwTab = t; // a Refresh comes back to this tab
     const nav = NAVG().map(([h, items]) => `${h ? `<div class="sgrp">${E(h)}</div>` : ""}${items.map(([k, l, n]) => `<button type="button" data-t="${k}"${k === tab ? ' aria-current="page"' : ""}><svg class="sni" viewBox="0 0 24 24" aria-hidden="true">${SICON[k] || ""}</svg><span class="snl">${E(l)}</span>${n ? `<span class="snc">${n}</span>` : ""}</button>`).join("")}`).join("");
-    app.innerHTML = `<div class="shell sh-staff"><aside class="side"><div class="logo">${HOME.mark(36)}<span class="wm">Succeed<sup>Ed</sup></span><span class="sh-tag">Staff</span></div><nav aria-label="Staff area">${nav}</nav>
+    app.innerHTML = `<div class="shell sh-staff"><aside class="side"><div class="logo">${HOME.mark(36)}<span class="sh-wm"><span class="wm">Succeed<sup>Ed</sup></span><span class="sh-tag">Staff area</span></span></div><nav aria-label="Staff area">${nav}</nav>
       <div class="sfoot"><b>${E(OWN() ? (S.user || "Owner") : S.name)}</b><small>${OWN() ? "Owner" : ROLE === "teacher" ? "Teacher" : "Read-only"}</small><div class="sbtns">${HOME.reloadBtn()}${HOME.darkBtn()}</div>${OWN() ? "" : `<button type="button" class="ghost out sh-key" data-mykey>My key</button>`}<button type="button" class="ghost out" data-off>Sign out</button></div></aside>
       <div class="mainw">${!OWN() && S.mustChange ? `<div class="kb-warn">Your key was set by the owner. <button type="button" class="link" data-mykey2>Choose your own key</button></div>` : ""}<main class="wide" data-main></main><footer>© J. Wilkinson 2026 · All rights reserved · version ${E(window.JWBUILT || "")}</footer></div></div>`;
     app.querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => show(b.dataset.t)));

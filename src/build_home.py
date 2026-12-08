@@ -367,7 +367,7 @@ html.jw-dark .ld-ov{background:rgba(16,22,24,.78)}html.jw-dark .ld-msg{color:#EA
 .fx-l{display:flex;flex-direction:column;gap:4px;font-weight:600;margin:10px 0 6px}.fx-l input{font:inherit;font-size:17px;padding:8px 10px;border:1.5px solid #C9D3D6;border-radius:10px;max-width:360px}.fx-n{color:#A3261C;font-size:14px;margin-right:auto}
 /* ---- the staff home (sh-*): side menu in groups, what needs you, classes, set work. Only sh- names here: the student pages share this document ---- */
 .sh-staff .side .sgrp{font-size:12.5px;color:#B8D0D3;padding:14px 12px 4px;font-weight:500}
-.sh-staff .side nav{gap:1px}.sh-tag{margin-left:auto;font-size:11.5px;font-weight:600;background:rgba(255,255,255,.14);border-radius:999px;padding:3px 9px;letter-spacing:0}
+.sh-staff .side nav{gap:1px}.sh-wm{display:flex;flex-direction:column;gap:3px;min-width:0}.sh-tag{font-size:12px;font-weight:500;color:#B8D0D3;letter-spacing:.01em;line-height:1}
 .sh-staff .sfoot .sh-key{margin-bottom:6px}
 .mainw main.wide{max-width:1240px}
 .sh-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:26px}

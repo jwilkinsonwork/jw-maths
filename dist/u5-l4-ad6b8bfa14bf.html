@@ -6650,7 +6650,7 @@ const MIRRORSEND = (() => {
   return { set(x) { if (RT.ok) return; if (x && !on) { on = true; last = ""; tick(); } else if (!x && on) { on = false; clearTimeout(tm); } }, view };
 })();
 // ---------- error reports: anything that goes wrong is sent to the live class script, so the teacher sees what failed, where and on which device ----------
-const BUILD = "2026-12-08 23:33";
+const BUILD = "2026-12-08 23:48";
 const REPORT = (() => {
   const seen = {}; let n = 0;
   function send(msg, detail) {
