@@ -439,7 +439,12 @@ function mine(p) {
   let stats = {}; try { stats = rowStats(own); } catch (e) { /* the page still works without progress */ }
   let tests = []; try { tests = utRows().filter(function (r) { return r.cls === cls && nameKey(r.name) === nameKey(name); }).map(function (r) { return { unit: r.unit, at: r.at, score: r.score, max: r.max, inTime: r.inTime, secs: r.secs, dg: r.dg }; }); } catch (e) { /* no tests yet */ }
   let redo = []; try { redo = redoRows().filter(me).filter(function (r) { return r.status === "open" || r.status === "done"; }); } catch (e) { /* none yet */ }
-  return { ok: true, parent: parent, rows: own, stats: stats, notes: notes, bq: bq, tests: tests, redo: redo, links: lessonLinks(), settings: settings(), classLessons: classLessons };
+  let due = null; try { // the lessons set for their class, their deadlines and this student's level: the home page's "due" card and week ring
+    const r = ruleOf(cls), e = extras()[cls + "|" + nameKey(name)], exc = {};
+    rowsOf("Excused", EXC_HEAD).forEach(function (x) { if (cleanCls(x[0]) === cls && nameKey(x[1]) === nameKey(name)) exc[String(x[2]).toUpperCase()] = 1; });
+    due = { level: e && e.level !== null && e.level !== undefined ? e.level : r.level, thr: r.thr, sets: setRows().filter(function (x) { return x.cls === cls && !exc[x.lesson]; }).map(function (x) { return { lesson: x.lesson, title: x.title, at: x.at, due: x.due }; }) };
+  } catch (e) { due = null; }
+  return { ok: true, parent: parent, rows: own, stats: stats, notes: notes, bq: bq, tests: tests, redo: redo, links: lessonLinks(), settings: settings(), classLessons: classLessons, due: due };
 }
 // each chapter's progress record (the Books sheet's last column), by file id. Kept in the cache (6 hours) so a whole class
 // signing in doesn't read the sheet each time; on a miss the sheet's last three columns are read once and cached for everyone.

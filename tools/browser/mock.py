@@ -223,6 +223,8 @@ class H(BaseHTTPRequestHandler):
             t = next((x for x in UTESTS if x["id"] == q.get("id")), None)
             if not t: return self.send({"ok": False, "error": "id"})
             return self.send({"ok": True, "items": t["items"]})
+        if q.get("t") == "__parent":
+            SETTINGS["parentOn"] = True; EXTRA.setdefault(ekey(q.get("cls"), q.get("name")), {})["pcode"] = "pp1234"; return self.send({"ok": True})
         if q.get("t") == "mine":
             if not can_view(q): return self.send({"ok": False, "error": "code"})
             c, n = q["cls"].upper(), q["name"]; me = mine_of(c, n); parent = not can(q) and parent_ok(q)
@@ -244,7 +246,9 @@ class H(BaseHTTPRequestHandler):
                 if rw[3] != c: continue
                 dd = done.setdefault(rw[5], {"at": rw[0], "who": set()}); dd["at"] = min(dd["at"], rw[0]); dd["who"].add(nk(rw[4]))
             cl = {l: {"at": v["at"], "n": len(v["who"])} for l, v in done.items() if len(v["who"]) >= 2}
-            return self.send({"ok": True, "redo": [r for r in redo_of(c, n) if r["status"] in ("open", "done")], "parent": parent, "rows": [b["row"] for b in BOOKS if b["row"][3] == c and nk(b["row"][4]) == nk(n)], "stats": {b["row"][7]: json.dumps(b.get("stats")) for b in BOOKS if b["row"][3] == c and nk(b["row"][4]) == nk(n) and b.get("stats")}, "notes": notes, "bq": bq, "tests": [{k: t.get(k) for k in ("unit", "at", "score", "max", "inTime", "secs", "dg")} for t in UTESTS if t["cls"] == c and nk(t["name"]) == nk(n)], "links": LINKS, "settings": SETTINGS, "classLessons": cl})
+            lv = EXTRA.get(c + "|" + nk(n), {}).get("level")
+            due = {"level": rule_of(c)["level"] if lv is None else lv, "thr": rule_of(c)["thr"], "sets": [{"lesson": x["lesson"], "title": x["title"], "at": x["at"], "due": x["due"]} for x in SETS if x["cls"] == c and (c + "|" + nk(n) + "|" + x["lesson"]) not in EXCUSED]}
+            return self.send({"ok": True, "due": due, "redo": [r for r in redo_of(c, n) if r["status"] in ("open", "done")], "parent": parent, "rows": [b["row"] for b in BOOKS if b["row"][3] == c and nk(b["row"][4]) == nk(n)], "stats": {b["row"][7]: json.dumps(b.get("stats")) for b in BOOKS if b["row"][3] == c and nk(b["row"][4]) == nk(n) and b.get("stats")}, "notes": notes, "bq": bq, "tests": [{k: t.get(k) for k in ("unit", "at", "score", "max", "inTime", "secs", "dg")} for t in UTESTS if t["cls"] == c and nk(t["name"]) == nk(n)], "links": LINKS, "settings": SETTINGS, "classLessons": cl})
         if q.get("t") == "staff":
             w = who(q)
             if not w: return self.send({"ok": False, "error": "key"})

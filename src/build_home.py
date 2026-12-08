@@ -23,6 +23,8 @@ live = os.environ.get('LIVE_URL') or json.load(open(W + 'live.json')).get('url',
 gh = os.environ['PAGES_URL'] if 'PAGES_URL' in os.environ else json.load(open(W + 'live.json')).get('pages', '')  # Firebase Hosting: where the lesson pages are fetched from first
 font = lambda w: base64.b64encode(open(W + f'fonts_src/ibm-plex-sans-latin-{w}-normal.woff2', 'rb').read()).decode()
 faces = ''.join(f'@font-face{{font-family:"IBM Plex Sans";font-weight:{w};src:url(data:font/woff2;base64,{font(w)}) format("woff2")}}' for w in (400, 600, 700))
+lex = lambda w: base64.b64encode(open(W + f'fonts_src/lexend-latin-{w}-normal.woff2', 'rb').read()).decode()
+faces += ''.join(f'@font-face{{font-family:"Lexend";font-weight:{w};font-display:swap;src:url(data:font/woff2;base64,{lex(w)}) format("woff2")}}' for w in (400, 600, 700))
 css = '''
 /* dark mode: the page inverted (hue kept); pictures, the top bar and the lesson frame turned back */
 html.jw-dark { filter: invert(1) hue-rotate(180deg); background: #fff; }
@@ -263,6 +265,54 @@ td.hm{text-align:center;font-weight:700;min-width:64px}td.hm.g{background:#DFF1E
 .lessons li{grid-template-columns:38px 1fr;gap:10px}.lessons .st{grid-column:2;justify-self:start}.lessons .open{grid-column:2;justify-self:start}.who{display:none}
 .links thead{display:none}.links tr{display:grid;grid-template-columns:1fr 1fr;gap:4px;border-bottom:1px solid var(--rule);padding:8px 0}.links td:nth-child(4){grid-column:1/-1}.teach .thead{flex-direction:column;align-items:flex-start}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ---- design D: side menu, this week's ring, the set-work card ---- */
+body{font-family:"Lexend","IBM Plex Sans",system-ui,sans-serif;background:#F3F6F6}
+.shell{display:grid;grid-template-columns:236px 1fr;min-height:100vh}
+.side{background:#0F3D45;color:#fff;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:22px 14px 18px;gap:18px;overflow-y:auto}
+.logo{font-weight:700;font-size:24px;letter-spacing:-.01em;padding:0 10px}.logo span{color:#F2B33D}
+.side nav{display:flex;flex-direction:column;gap:2px}
+.side nav button{display:flex;align-items:center;gap:12px;width:100%;background:transparent;border:0;color:rgba(255,255,255,.82);font:500 15px/1.2 inherit;font-family:inherit;text-align:left;padding:10px 12px;border-radius:10px;cursor:pointer}
+.side nav button:hover{background:rgba(255,255,255,.08);color:#fff}
+.side nav button[aria-current]{background:#fff;color:#0F3D45;font-weight:700}
+.side .sni{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.side .snl{flex:1}
+.side .snc{background:#F2B33D;color:#10292E;font-weight:700;font-size:12px;border-radius:999px;padding:2px 8px;min-width:22px;text-align:center}
+.sfoot{margin-top:auto;border-top:1px solid rgba(255,255,255,.18);padding:14px 10px 0;display:flex;flex-direction:column;gap:2px}
+.sfoot b{font-size:15px}.sfoot small{opacity:.75;font-size:13px;margin-bottom:10px}
+.sbtns{display:flex;gap:8px;margin-bottom:8px}.sbtns .ghost{height:34px;padding:0 10px;font-size:13px}.sbtns .dk{margin:0}
+.sfoot .out{width:100%}
+.mainw{min-width:0;display:flex;flex-direction:column}.mainw main{max-width:1060px;width:100%;padding:34px 32px 30px;flex:1}
+.hello2{display:flex;align-items:center;justify-content:space-between;gap:22px;margin-bottom:24px;flex-wrap:wrap}
+.hello2 h1{font-size:34px}.hello2 p{margin:0;color:#4A5F64;max-width:52ch}
+.ring{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--rule);border-radius:16px;padding:14px 20px 14px 14px}
+.ring .rg{--p:0;width:78px;height:78px;border-radius:50%;background:conic-gradient(#F2B33D calc(var(--p)*1%),#E3EAEB 0);display:grid;place-items:center;flex:none}
+.ring .rg b{width:58px;height:58px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:17px;color:#10292E}
+.ring>div>b{display:block;font-size:16px;color:#10292E;max-width:17ch}.ring small{color:#4A5F64;font-size:13px}
+.duecard{background:#0F3D45;color:#fff;border-radius:18px;padding:22px 26px;margin-bottom:24px}
+.duecard.late{background:#5A2620}.duecard.soft{background:#0F4C5C}
+.dc-top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.dc-chip{background:#F2B33D;color:#10292E;font-weight:700;font-size:13px;border-radius:999px;padding:4px 12px}
+.dc-tgt{font-size:14px;opacity:.85}
+.duecard h2{color:#fff;font-size:24px;margin:0 0 14px;line-height:1.25}
+.dc-bar{height:12px;background:rgba(255,255,255,.16);border-radius:999px;overflow:hidden}.dc-bar i{display:block;height:100%;background:#F2B33D;border-radius:999px;min-width:6px}
+.dc-row{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:14px;flex-wrap:wrap}.duecard p{color:rgba(255,255,255,.88);margin:0;font-size:15px;max-width:60ch}
+.dc-go{background:#F2B33D;color:#10292E;border:0;border-radius:12px;font:700 17px inherit;font-family:inherit;padding:12px 28px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.dc-go:hover{background:#F5C25F}
+.dc-also{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.16);display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;align-items:center}
+.dc-also>span:first-child{opacity:.75}.dc-item .link{color:#fff;font:inherit;text-decoration:underline;padding:0}
+.dc-item i{font-style:normal;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;margin-left:4px;background:rgba(255,255,255,.16)}
+.dc-item i.done{background:#CDEBD8;color:#1F6B45}.dc-item i.late{background:#F6CFC9;color:#8A2418}.dc-item i.check{background:#FDF3DC;color:#8A5A00}
+.donext.compact{padding:16px 20px}.donext.compact h2{font-size:18px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.cols .redo,.cols .progress,.cols .notes{margin-bottom:24px}
+.mainw .xview>.link{margin-bottom:8px}
+html.jw-dark .side,html.jw-dark .duecard{filter:invert(1) hue-rotate(180deg)}
+@media print{html.jw-dark .side,html.jw-dark .duecard{filter:none}.side{display:none}.shell{display:block}}
+@media (max-width:1000px){.cols{grid-template-columns:1fr}}
+@media (max-width:820px){.shell{grid-template-columns:1fr}.side{position:sticky;top:0;z-index:20;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px 12px;gap:8px}
+.logo{font-size:20px;padding:0 4px}.side nav{order:3;flex-direction:row;overflow-x:auto;width:100%;gap:4px;scrollbar-width:none}.side nav button{width:auto;white-space:nowrap;padding:8px 10px;font-size:14px}.side .sni{display:none}
+.sfoot{margin:0 0 0 auto;border:0;padding:0;flex-direction:row;align-items:center;gap:8px}.sfoot b,.sfoot small{display:none}.sbtns{margin:0}.sbtns .bar-reload{display:none}.sfoot .out{width:auto;height:34px}
+.mainw main{padding:22px 16px}.hello2 h1{font-size:28px}.ring{width:100%}.duecard{padding:18px}.dc-go{width:100%;text-align:center}}
 '''
 html = f'''<!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">

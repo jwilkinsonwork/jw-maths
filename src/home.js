@@ -71,9 +71,33 @@ const HOME = (() => {
     };
     requestAnimationFrame(tick);
   }
-  function page(inner, who) {
-    app.innerHTML = `<header class="bar"><span class="brand">SucceedEd</span><span class="sp"></span>${who ? reloadBtn() : ""}${darkBtn()}${who ? `<span class="who">${who.parent ? "Parent of " : ""}${E(who.name)} · ${E(who.cls)}</span><button type="button" class="ghost" data-out>Sign out</button>` : ""}</header><main>${inner}</main><footer>© J. Wilkinson 2026 · All rights reserved</footer>`;
+  // signed in: a side menu (design D); signed out or loading: the plain top bar
+  let NAV = "home";
+  const ICON = { home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>', all: '<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/>',
+    redo: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 3v5h5"/>', book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M8 7h7"/>', fix: '<path d="M4 12l5 5L20 6"/>',
+    kw: '<path d="M3 19l5-14 5 14"/><path d="M5 14h6"/><path d="M15 12a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM18 11v8"/>', how: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
+    ut: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 11h6M9 15h4"/>', fb: '<path d="M4 5h16v11H9l-5 4z"/>' };
+  function page(inner, who, plain) {
+    if (!who || plain) {
+      app.innerHTML = `<header class="bar"><span class="brand">SucceedEd</span><span class="sp"></span>${who ? reloadBtn() : ""}${darkBtn()}${who ? `<span class="who">${who.parent ? "Parent of " : ""}${E(who.name)} · ${E(who.cls)}</span><button type="button" class="ghost" data-out>Sign out</button>` : ""}</header><main>${inner}</main><footer>© J. Wilkinson 2026 · All rights reserved</footer>`;
+    } else {
+      const P = !!who.parent, nRedo = (D && D.redo || []).filter((r) => r.status === "open").length;
+      let nFb = 0; try { nFb = P ? 0 : fbNew(); } catch (e) { /* no feedback yet */ }
+      const items = [["home", "Home"], ["all", "All lessons"], ["redo", "To redo", nRedo], ["book", P ? "Their book" : "My book"]]
+        .concat(P ? [] : [["fix", "Fix my mistakes"], ["kw", "Key words"], ["how", "How am I doing"], ["ut", "Unit tests"], ["fb", "Feedback", nFb]]);
+      app.innerHTML = `<div class="shell"><aside class="side"><div class="logo">Succeed<span>Ed</span></div><nav aria-label="Menu">${items.map(([k, t, n]) => `<button type="button" data-nav="${k}"${NAV === k ? ' aria-current="page"' : ""}><svg class="sni" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg><span class="snl">${t}</span>${n ? `<span class="snc">${n}</span>` : ""}</button>`).join("")}</nav>
+        <div class="sfoot"><b>${P ? "Parent of " : ""}${E(who.name)}</b><small>${E(who.cls)}</small><div class="sbtns">${reloadBtn()}${darkBtn()}</div><button type="button" class="ghost out" data-out>Sign out</button></div></aside>
+        <div class="mainw"><main>${inner}</main><footer>© J. Wilkinson 2026 · All rights reserved</footer></div></div>`;
+      app.querySelectorAll("[data-nav]").forEach((b) => (b.onclick = () => go(b.dataset.nav)));
+    }
     const o = app.querySelector("[data-out]"); if (o) o.onclick = signOut;
+  }
+  // the side menu's places
+  function go(k) {
+    const L = visibleLessons(), P = !!me.parent;
+    if (k === "book") return BOOKS.home(P ? { cls: me.cls, name: me.name, pcode: me.pcode } : me, D.rows);
+    NAV = k; window.scrollTo(0, 0);
+    ({ home: () => home(), all: () => lessonsView(), redo: () => redoView(), fix: () => fixView(L), fb: () => fbView(L), kw: () => kwView(L), how: () => howView(L), ut: () => testsView(L) })[k]();
   }
 
   // ---- first: is someone already signed in on this device today? ----
@@ -167,41 +191,97 @@ const HOME = (() => {
     const d = new Date(Math.min(...at)); d.setHours(0, 0, 0, 0); const opens = d.getTime() + (SET.bqDays || 0) * 86400000;
     return Date.now() >= opens ? { k: "open", label: "Answer the book question", tries, open: true } : { k: "later", label: `Book question opens ${day(opens)}`, tries };
   }
-  function home(notShared) {
+  // what home and the lessons list both need
+  function homeData() {
     const P = !!me.parent, L = visibleLessons(), CLx = D.classLessons || {};
     // the latest lesson: the one their class did most recently (or, before any, the first one they haven't finished)
     const byClass = L.filter((x) => CLx[x.id]).sort((a, b) => CLx[b.id].at - CLx[a.id].at), latest = byClass[0] || L.find((x) => status(x.id)[0] !== "done") || null;
     const missed = P ? [] : byClass.filter((x) => x !== latest && status(x.id)[0] === "new"); // lessons their class has done that they haven't
     const units = []; L.forEach((x) => { let u = units.find((v) => v.name === (x.unit || "Lessons")); if (!u) units.push((u = { name: x.unit || "Lessons", ls: [], last: 0 })); u.ls.push(x); u.last = Math.max(u.last, CLx[x.id] ? CLx[x.id].at : 0); });
     units.sort((a, b) => b.last - a.last); // the unit they're on first; lessons stay in the order saved in the Lessons tab
-    const notes = (D.notes || []).slice().sort((a, b) => b.at - a.at), fresh = notes.filter((n) => !n.seen).length, todo = notes.filter((n) => n.ask && !n.reply).length;
     const openBtn = (x, k) => { if (P) return ""; const label = k === "done" ? "Look again" : k === "going" ? "Carry on" : "Open"; return inside(x.id) ? `<button type="button" class="open" data-open="${E(x.id)}">${label}</button>` : `<a class="open" href="${E(x.url)}" target="_blank" rel="noopener">${label}</a>`; };
     const bqRow = (x) => { const b = bqState(x); if (!b || (b.k === "later" && !b.tries.length && !/\d/.test(b.label))) return ""; return `<button type="button" class="bq ${b.k}" data-bq="${E(x.id)}"${!b.open && !b.tries.length ? " disabled" : ""}>✎ ${E(P && b.open ? (b.tries.length ? "Book question: not right yet" : "Book question: not answered yet") : b.label)}</button>`; };
-    page(`<section class="hello"><div><h1>${P ? `${E(first(me.name))}'s work` : `Hi ${E(first(me.name))}`}</h1><p>${P ? "You can read everything here, but not change it." : notShared ? "You're signed in on this page. Lessons may ask you to sign in again." : "You're signed in until the end of today. Any lesson you open, from here or from the menu, is ready for you."}</p></div><button type="button" class="work" data-work>📚 ${P ? "Their book" : "My work"}</button></section>
-      ${(() => { try { return redoHTML(L, P); } catch (e) { return ""; } })()}
-      ${P ? "" : (() => { try { return nextHTML(L, latest, missed); } catch (e) { if (window.JWREPORT) window.JWREPORT("Do next: " + e.message, ""); return ""; } })()}
+    return { P, L, CLx, latest, missed, units, openBtn, bqRow };
+  }
+
+  // ---- the work their teacher has set: what this student must do at their level ----
+  const TIERS = ["green", "yellow", "red"], PTS = ["bronze", "silver", "gold"];
+  function needOf(k, lv) {
+    if (k === "kwmatch" || /^cc\d/.test(k) || /^exA\d/.test(k)) return true;
+    let m = k.match(/^a\d+-(green|yellow|red)-/); if (m) return TIERS.indexOf(m[1]) < lv;
+    m = k.match(/^tp-(bronze|silver|gold)-/); if (m) return PTS.indexOf(m[1]) < lv;
+    return false;
+  }
+  const grpOf = (k) => { if (k === "kwmatch") return "key words"; let m = k.match(/^cc(\d+)/); if (m) return `concept check ${+m[1] + 1}`;
+    m = k.match(/^a(\d+)-(\w+)-/); if (m) return `L.O.${+m[1] + 1} ${m[2]}`; m = k.match(/^tp-(\w+)-/); if (m) return `${m[1]} practice`; return /^exA/.test(k) ? "exit ticket" : k; };
+  const TARGET = ["key words, concept checks and the exit ticket", "green (green questions and bronze practice)", "yellow (green and yellow questions, bronze and silver practice)", "red (every question)"];
+  const dueWhen = (ms) => { const d = new Date(+ms), h = d.getHours(), m = d.getMinutes(); return `${d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}, ${h % 12 || 12}${m ? ":" + String(m).padStart(2, "0") : ""}${h < 12 ? "am" : "pm"}`; };
+  function setWork(L) {
+    const due = D.due; if (!due || !due.sets || !due.sets.length) return null;
+    const lv = due.level === null || due.level === undefined ? 1 : +due.level, now = Date.now();
+    const all = due.sets.map((s) => {
+      const id = String(s.lesson).toUpperCase(), rows = D.rows.filter((r) => String(r[5]).toUpperCase() === id).sort((a, b) => b[0] - a[0]);
+      let st = null; for (const r of rows) { try { const j = JSON.parse(D.stats[r[7]] || "null"); if (j && j.req) { st = j; break; } } catch (e) { /* a damaged record */ } }
+      const handed = rows.some((r) => !/^In progress/.test(r[8])), req = st ? st.req.filter((q) => needOf(q[0], lv)) : [];
+      const done = req.filter((q) => q[1]).length, right = req.filter((q) => q[1] && q[2] === 1).length, wrong = req.filter((q) => q[1] && q[2] === 0).length;
+      const miss = []; req.forEach((q) => { if (!q[1]) { const g = grpOf(q[0]); if (!miss.includes(g)) miss.push(g); } });
+      const pct = right + wrong ? Math.round((100 * right) / (right + wrong)) : null;
+      const k = req.length ? (!done ? "new" : done < req.length ? "going" : pct !== null && pct < due.thr ? "check" : "done") : handed ? "done" : rows.length ? "going" : "new";
+      const x = L.find((l) => String(l.id).toUpperCase() === id) || (D.links || []).find((l) => String(l.id).toUpperCase() === id) || null;
+      return { s, id, x, title: (x && x.title) || s.title || "", req: req.length, done, miss, pct, k, frac: k === "done" ? 1 : req.length ? done / req.length : 0, late: !!(s.due && s.due < now && k !== "done") };
+    });
+    // this week: anything still to do, and anything due from now on
+    const week = all.filter((i) => i.k !== "done" || (i.s.due && i.s.due >= now)).sort((a, b) => (a.k === "done") - (b.k === "done") || (b.late - a.late) || ((a.s.due || 9e15) - (b.s.due || 9e15)));
+    const pct = week.length ? Math.round((100 * week.reduce((t, i) => t + i.frac, 0)) / week.length) : 100;
+    const next = week.find((i) => i.k !== "done") || null, dues = week.map((i) => i.s.due).filter((d) => d && d >= now).sort((a, b) => a - b);
+    return { lv, thr: due.thr, week, pct, next, nextDue: (next && next.s.due) || dues[0] || null };
+  }
+  const CHIP = { new: "Not started", going: "In progress", check: "Check your answers", done: "Complete" };
+  function dueHTML(W, P) {
+    const i = W.next; if (!i) return "";
+    const others = W.week.filter((o) => o !== i), lab = i.title ? `${E(i.id)} · ${E(i.title)}` : E(i.id);
+    const left = i.req ? (i.k === "check" ? `All ${i.req} done, but only ${i.pct}% right. Check the ones you got wrong.` : `${i.done} of ${i.req} done${i.miss.length ? ` · still to do: ${E(i.miss.join(", "))}` : ""}`) : i.k === "going" ? "Started" : "Not started yet";
+    const can = !P && i.x && (inside(i.x.id) || i.x.url);
+    return `<section class="duecard${i.late ? " late" : ""}"><div class="dc-top">${i.s.due ? `<span class="dc-chip">${i.late ? "Overdue: was due" : "Due"} ${E(dueWhen(i.s.due))}</span>` : `<span class="dc-chip">Set by your teacher</span>`}<span class="dc-tgt">${P ? "Their" : "Your"} target: ${E(TARGET[W.lv] || TARGET[1])}</span></div>
+      <h2>${lab}</h2><div class="dc-bar" role="progressbar" aria-label="How much is done" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(i.frac * 100)}"><i style="width:${Math.round(i.frac * 100)}%"></i></div>
+      <div class="dc-row"><p>${left}</p>${can ? (inside(i.x.id) ? `<button type="button" class="dc-go" data-open="${E(i.x.id)}">${i.k === "new" ? "Start" : "Carry on"}</button>` : `<a class="dc-go" href="${E(i.x.url)}" target="_blank" rel="noopener">${i.k === "new" ? "Start" : "Carry on"}</a>`) : ""}</div>
+      ${others.length ? `<div class="dc-also"><span>Also set this week:</span>${others.map((o) => `<span class="dc-item">${o.x && !P && inside(o.x.id) && o.k !== "done" ? `<button type="button" class="link" data-open="${E(o.x.id)}">${E(o.id)}${o.title ? " " + E(o.title) : ""}</button>` : `${E(o.id)}${o.title ? " " + E(o.title) : ""}`} <i class="${o.late ? "late" : o.k}">${o.late ? "Overdue" : CHIP[o.k]}</i></span>`).join("")}</div>` : ""}</section>`;
+  }
+  function ringHTML(W, P) {
+    if (!W) return "";
+    const pc = W.pct, msg = !W.week.length ? "Nothing set this week" : pc >= 100 ? `All of this week's work done` : `of this week's work done`;
+    return `<div class="ring" role="img" aria-label="${pc}% of this week's work done"><div class="rg" style="--p:${pc}"><b>${pc}%</b></div><div><b>${pc >= 100 || !W.week.length ? (pc >= 100 ? "✓ " : "") + msg : `${pc}% ${msg}`}</b>${W.nextDue ? `<small>Due ${E(dueWhen(W.nextDue))}</small>` : ""}</div></div>`;
+  }
+  // when nothing is set: their latest lesson, ready to carry on
+  function latestCard(latest, P) {
+    if (!latest || P) return ""; const [k] = status(latest.id); if (k === "done") return "";
+    return `<section class="duecard soft"><div class="dc-top"><span class="dc-chip">${(D.classLessons || {})[latest.id] ? "Your class's latest lesson" : "Up next"}</span></div><h2>${E(latest.id)} · ${E(latest.title || "")}</h2>
+      <div class="dc-row"><p>${k === "going" ? "You've started this one." : "You haven't started this one yet."}</p>${inside(latest.id) ? `<button type="button" class="dc-go" data-open="${E(latest.id)}">${k === "going" ? "Carry on" : "Open"}</button>` : latest.url ? `<a class="dc-go" href="${E(latest.url)}" target="_blank" rel="noopener">Open</a>` : ""}</div></section>`;
+  }
+
+  function home(notShared) {
+    NAV = "home";
+    const H = homeData(), { P, L, CLx, latest, missed, units, bqRow, openBtn } = H;
+    const notes = (D.notes || []).slice().sort((a, b) => b.at - a.at), fresh = notes.filter((n) => !n.seen).length, todo = notes.filter((n) => n.ask && !n.reply).length;
+    let W = null; try { W = setWork(L); } catch (e) { if (window.JWREPORT) window.JWREPORT("Set work: " + e.message, ""); }
+    const hero = W && W.next ? dueHTML(W, P) : latestCard(latest, P), heroIds = W && W.next ? W.week.map((i) => i.id) : latest ? [String(latest.id).toUpperCase()] : [];
+    const more = P ? "" : (() => { try { return nextHTML(L, latest && !heroIds.includes(String(latest.id).toUpperCase()) ? latest : null, missed.filter((x) => !heroIds.includes(String(x.id).toUpperCase())), true); } catch (e) { if (window.JWREPORT) window.JWREPORT("Also to do: " + e.message, ""); return ""; } })();
+    page(`<section class="hello2"><div><h1>${P ? `${E(first(me.name))}'s work` : `Hi ${E(first(me.name))}`}</h1><p>${P ? "You can read everything here, but not change it." : notShared ? "You're signed in on this page. Lessons may ask you to sign in again." : "You're signed in until the end of today. Any lesson you open, from here or from the menu, is ready for you."}</p></div>${ringHTML(W, P)}</section>
+      ${hero}
+      ${more}
+      ${P ? `${P && latest ? (() => { const [k, t] = status(latest.id), c = CLx[latest.id]; return `<section class="latest"><span class="eyebrow">${c ? "Latest lesson" : "Up next"}</span><div class="lt"><div><h2>${E(latest.title || latest.id)}</h2><p>${E(latest.id)}${latest.unit ? ` · ${E(latest.unit)}` : ""}${c ? ` · your class did this on ${day(c.at)}` : ""}</p>${bqRow(latest)}</div><div class="lr"><span class="st ${k}">${E(t)}</span>${openBtn(latest, k)}</div></div></section>`; })() : ""}
+      ${P && missed.length ? `<section class="missed"><h2>${missed.length === 1 ? "A lesson you missed" : `${missed.length} lessons you missed`}</h2><p>Your class has done ${missed.length === 1 ? "this lesson" : "these lessons"}. Catch up so your book is complete.</p><ol class="lessons">${missed.map((x) => `<li class="new"><span class="num">${E(String(x.id).replace(/^.*?L/i, ""))}</span><span class="tt"><b>${E(x.title || x.id)}</b><small>${E(x.id)} · your class did it on ${day(CLx[x.id].at)}</small></span><span class="st bad">Not started</span>${openBtn(x, "new")}</li>`).join("")}</ol></section>` : ""}` : ""}
+      <div class="cols"><div class="colL">${(() => { try { return redoHTML(L, P); } catch (e) { return ""; } })()}
       ${notes.length ? `<section class="notes"><h2>${P ? "Notes from the teacher" : "From your teacher"}${fresh && !P ? ` <span class="new">${fresh} new</span>` : ""}${todo && !P ? ` <span class="ask">${todo} to answer</span>` : ""}</h2>${notes.map((n) => `<article class="note-card${!n.seen && !P ? " unseen" : ""}" data-note="${E(n.id)}"><div class="nh"><span>${when(n.at)}${n.lesson ? ` · ${E(n.lesson)}` : ""}${n.all ? " · to the whole class" : ""}</span>${n.ask ? `<b class="tag">Needs an answer</b>` : ""}</div><p class="nt">${E(n.text)}</p>
         ${n.reply ? `<div class="reply"><b>${P ? "Their answer" : "Your answer"}</b> <span>${when(n.replyAt)}</span><p>${E(n.reply)}</p>${P ? "" : `<button type="button" class="link" data-edit>Change my answer</button>`}</div>` : ""}
-        ${n.ask && !P ? `<div class="answer"${n.reply ? " hidden" : ""}><label class="sr" for="r-${E(n.id)}">Your answer</label><textarea id="r-${E(n.id)}" rows="3" placeholder="Type your answer to your teacher">${E(n.reply)}</textarea><button type="button" class="go small" data-send>Send my answer</button><span class="err" data-nerr></span></div>` : ""}</article>`).join("")}</section>` : ""}
-      ${P && latest ? (() => { const [k, t] = status(latest.id), c = CLx[latest.id]; return `<section class="latest"><span class="eyebrow">${c ? "Latest lesson" : "Up next"}</span><div class="lt"><div><h2>${E(latest.title || latest.id)}</h2><p>${E(latest.id)}${latest.unit ? ` · ${E(latest.unit)}` : ""}${c ? ` · your class did this on ${day(c.at)}` : ""}</p>${bqRow(latest)}</div><div class="lr"><span class="st ${k}">${E(t)}</span>${openBtn(latest, k)}</div></div></section>`; })() : ""}
-      ${P && missed.length ? `<section class="missed"><h2>${missed.length === 1 ? "A lesson you missed" : `${missed.length} lessons you missed`}</h2><p>Your class has done ${missed.length === 1 ? "this lesson" : "these lessons"}. Catch up so your book is complete.</p><ol class="lessons">${missed.map((x) => `<li class="new"><span class="num">${E(String(x.id).replace(/^.*?L/i, ""))}</span><span class="tt"><b>${E(x.title || x.id)}</b><small>${E(x.id)} · your class did it on ${day(CLx[x.id].at)}</small></span><span class="st bad">Not started</span>${openBtn(x, "new")}</li>`).join("")}</ol></section>` : ""}
-      ${(() => { try { return chartHTML(units); } catch (e) { if (window.JWREPORT) window.JWREPORT("Progress chart: " + e.message, ""); return ""; } })()}
-      ${L.length ? `<section class="all"><div class="allh"><h2>All your lessons</h2><div class="lfil"><input type="search" data-q placeholder="Search lessons" aria-label="Search lessons">${units.length > 1 ? `<select data-u aria-label="Unit"><option value="">All units</option>${units.map((u) => `<option>${E(u.name)}</option>`).join("")}</select>` : ""}<div class="seg">${[["", "All"], ["new", "Not started"], ["going", "In progress"], ["done", "Handed in"]].map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${k === ""}">${l}</button>`).join("")}</div></div></div><div data-list></div></section>`
-        : `<section class="card msg">${P ? "There are no lessons listed yet." : "Your teacher hasn't put any lessons here yet. Open your lesson from the menu: you're already signed in."}</section>`}`, me);
-    // the full list: search, filter by unit and by how far they've got
-    const list = app.querySelector("[data-list]"), F = { q: "", u: "", k: "" };
-    const drawList = () => { if (!list) return; const q = F.q.toLowerCase(); let n = 0;
-      list.innerHTML = units.filter((u) => !F.u || u.name === F.u).map((u, ui) => { const ls = u.ls.filter((x) => (!F.k || status(x.id)[0] === F.k) && (!q || `${x.id} ${x.title} ${x.unit}`.toLowerCase().includes(q))); n += ls.length; if (!ls.length) return "";
-        return `<details class="unit"${ui === 0 || q || F.u || F.k ? " open" : ""}><summary><h3>${E(u.name)}</h3><span class="muted">${ls.length} lesson${ls.length === 1 ? "" : "s"}</span></summary><ol class="lessons">${ls.map((x) => { const [k, t] = status(x.id); return `<li class="${k}${x === latest ? " next" : ""}"><span class="num">${u.ls.indexOf(x) + 1}</span><span class="tt"><b>${E(x.title || x.id)}</b><small>${E(x.id)}${CLx[x.id] ? ` · class lesson ${day(CLx[x.id].at)}` : ""}</small>${bqRow(x)}</span><span class="st ${k}">${E(t)}</span>${openBtn(x, k) || "<span></span>"}</li>`; }).join("")}</ol></details>`; }).join("") || `<p class="empty">No lessons match.</p>`;
-      list.querySelectorAll("[data-bq]").forEach((b) => (b.onclick = () => bookQuestion(L.find((x) => x.id === b.dataset.bq))));
-      list.querySelectorAll("[data-open]").forEach((b) => (b.onclick = () => openLesson(L.find((x) => x.id === b.dataset.open), "student"))); };
-    if (list) { app.querySelector("[data-q]").oninput = (e) => { F.q = e.target.value.trim(); drawList(); }; const us = app.querySelector("[data-u]"); if (us) us.onchange = () => { F.u = us.value; drawList(); };
-      app.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => { F.k = b.dataset.k; app.querySelectorAll("[data-k]").forEach((z) => z.setAttribute("aria-pressed", z === b)); drawList(); })); drawList(); }
+        ${n.ask && !P ? `<div class="answer"${n.reply ? " hidden" : ""}><label class="sr" for="r-${E(n.id)}">Your answer</label><textarea id="r-${E(n.id)}" rows="3" placeholder="Type your answer to your teacher">${E(n.reply)}</textarea><button type="button" class="go small" data-send>Send my answer</button><span class="err" data-nerr></span></div>` : ""}</article>`).join("")}</section>` : ""}</div>
+      <div class="colR">${(() => { try { return chartHTML(units); } catch (e) { if (window.JWREPORT) window.JWREPORT("Progress chart: " + e.message, ""); return ""; } })()}</div></div>
+      ${L.length ? "" : `<section class="card msg">${P ? "There are no lessons listed yet." : "Your teacher hasn't put any lessons here yet. Open your lesson from the menu: you're already signed in."}</section>`}`, me);
     try { bindNext(L); } catch (e) { /* the rest of the page still works */ }
     try { bindChart(units); } catch (e) { /* the rest of the page still works */ }
     try { bindRedo(L, P); } catch (e) { /* the rest of the page still works */ }
     if (!P) testFlush();
-    app.querySelector("[data-work]").onclick = () => BOOKS.home(P ? { cls: me.cls, name: me.name, pcode: me.pcode } : me, D.rows);
+    app.querySelectorAll(".duecard [data-open]").forEach((b) => (b.onclick = () => openLesson(L.find((x) => x.id === b.dataset.open) || (D.links || []).find((x) => x.id === b.dataset.open), "student")));
     app.querySelectorAll(".latest [data-bq]").forEach((b) => (b.onclick = () => bookQuestion(L.find((x) => x.id === b.dataset.bq))));
     app.querySelectorAll(".latest [data-open], .missed [data-open]").forEach((b) => (b.onclick = () => openLesson(L.find((x) => x.id === b.dataset.open), "student")));
     app.querySelectorAll(".note-card").forEach((card) => {
@@ -210,6 +290,28 @@ const HOME = (() => {
       if (send) send.onclick = async () => { const t = card.querySelector("textarea").value.trim(), er = card.querySelector("[data-nerr]"); if (!t) return card.querySelector("textarea").focus();
         send.disabled = true; er.textContent = "Sending…"; try { const j = await post({ t: "notereply", id, cls: me.cls, name: me.name, code: me.code, text: t }); if (!j.ok) throw new Error(j.error); reload(); } catch (e) { send.disabled = false; er.textContent = "Couldn't send it. Try again."; } };
     });
+  }
+  // every lesson: search, filter by unit and by how far they've got
+  function lessonsView() {
+    NAV = "all";
+    const { P, L, CLx, latest, units, openBtn, bqRow } = homeData();
+    page(`<section class="hello2"><div><h1>All ${P ? "their" : "your"} lessons</h1><p>${P ? "Every lesson for their class, newest unit first." : "Every lesson for your class, newest unit first. Search, or show only the ones you haven't finished."}</p></div></section>
+      ${L.length ? `<section class="all"><div class="allh"><span></span><div class="lfil"><input type="search" data-q placeholder="Search lessons" aria-label="Search lessons">${units.length > 1 ? `<select data-u aria-label="Unit"><option value="">All units</option>${units.map((u) => `<option>${E(u.name)}</option>`).join("")}</select>` : ""}<div class="seg">${[["", "All"], ["new", "Not started"], ["going", "In progress"], ["done", "Handed in"]].map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${k === ""}">${l}</button>`).join("")}</div></div></div><div data-list></div></section>`
+        : `<section class="card msg">${P ? "There are no lessons listed yet." : "Your teacher hasn't put any lessons here yet. Open your lesson from the menu: you're already signed in."}</section>`}`, me);
+    const list = app.querySelector("[data-list]"), F = { q: "", u: "", k: "" };
+    const drawList = () => { if (!list) return; const q = F.q.toLowerCase(); let n = 0;
+      list.innerHTML = units.filter((u) => !F.u || u.name === F.u).map((u, ui) => { const ls = u.ls.filter((x) => (!F.k || status(x.id)[0] === F.k) && (!q || `${x.id} ${x.title} ${x.unit}`.toLowerCase().includes(q))); n += ls.length; if (!ls.length) return "";
+        return `<details class="unit"${ui === 0 || q || F.u || F.k ? " open" : ""}><summary><h3>${E(u.name)}</h3><span class="muted">${ls.length} lesson${ls.length === 1 ? "" : "s"}</span></summary><ol class="lessons">${ls.map((x) => { const [k, t] = status(x.id); return `<li class="${k}${x === latest ? " next" : ""}"><span class="num">${u.ls.indexOf(x) + 1}</span><span class="tt"><b>${E(x.title || x.id)}</b><small>${E(x.id)}${CLx[x.id] ? ` · class lesson ${day(CLx[x.id].at)}` : ""}</small>${bqRow(x)}</span><span class="st ${k}">${E(t)}</span>${openBtn(x, k) || "<span></span>"}</li>`; }).join("")}</ol></details>`; }).join("") || `<p class="empty">No lessons match.</p>`;
+      list.querySelectorAll("[data-bq]").forEach((b) => (b.onclick = () => bookQuestion(L.find((x) => x.id === b.dataset.bq))));
+      list.querySelectorAll("[data-open]").forEach((b) => (b.onclick = () => openLesson(L.find((x) => x.id === b.dataset.open), "student"))); };
+    if (list) { app.querySelector("[data-q]").oninput = (e) => { F.q = e.target.value.trim(); drawList(); }; const us = app.querySelector("[data-u]"); if (us) us.onchange = () => { F.u = us.value; drawList(); };
+      app.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => { F.k = b.dataset.k; app.querySelectorAll("[data-k]").forEach((z) => z.setAttribute("aria-pressed", z === b)); drawList(); })); drawList(); }
+  }
+  function redoView() {
+    NAV = "redo";
+    const L = visibleLessons(), P = !!me.parent;
+    page(`<section class="hello2"><div><h1>To redo</h1><p>${P ? "Work their teacher has asked them to finish or redo." : "Work your teacher has asked you to finish or redo."}</p></div></section>${redoHTML(L, P)}`, me);
+    try { bindRedo(L, P); } catch (e) { /* the rest of the page still works */ }
   }
 
   // ---- lessons the teacher has asked them to redo (all of it, or some parts) ----
@@ -347,7 +449,7 @@ const HOME = (() => {
   const LV = { secure: ["Secure", "done"], nearly: ["Nearly", "going"], notyet: ["Not yet", "bad"], none: ["Not tried", "new"] };
 
   // ---- the "Do next" list at the top of the page ----
-  function nextHTML(L, latest, missed) {
+  function nextHTML(L, latest, missed, compact) {
     const it = [], add = (icon, text, sub, btn, attr, k) => it.push(`<li class="dn-${k || "go"}"><span class="dn-i" aria-hidden="true">${icon}</span><span class="dn-t"><b>${E(text)}</b>${sub ? `<small>${E(sub)}</small>` : ""}</span><button type="button" class="open" ${attr}>${E(btn)}</button></li>`);
     if (latest) { const [k] = status(latest.id); if (k !== "done") add(k === "going" ? "▶" : "★", `${k === "going" ? "Carry on" : "Today's lesson"}: ${latest.title || latest.id}`, latest.id, k === "going" ? "Carry on" : "Open", `data-open="${E(latest.id)}"`); }
     missed.forEach((x) => add("↺", `Catch up: ${x.title || x.id}`, `Your class did this on ${day((D.classLessons || {})[x.id].at)}`, "Open", `data-open="${E(x.id)}"`, "warn"));
@@ -359,6 +461,7 @@ const HOME = (() => {
       if (going) add("⏱", `Carry on your unit test: ${u.name}`, "You started it and haven't finished", "Carry on", `data-tool="ut"`, "warn"); else if (done >= 3 && !tried) add("📝", `Try the unit test: ${u.name}`, `${done} lessons done: see how much you remember`, "Try it", `data-tool="ut"`); });
     const nm = mistakes().length; if (nm) add("✓", `Fix ${nm} mistake${nm > 1 ? "s" : ""}`, "Questions you got wrong, and new ones like them", "Fix them", `data-tool="fix"`);
     const tools = [["fix", "Fix my mistakes", nm ? `${nm} to fix` : "Practise any lesson"], ["fb", "Feedback", nf ? `${nf} new` : "Everything your teacher said"], ["kw", "My key words", "With your home language"], ["how", "How am I doing", "Each learning objective"], ["ut", "Unit tests", "Practise for a real test"]];
+    if (compact) return it.length ? `<section class="donext compact"><h2>Also to do</h2><ol class="dn-list">${it.join("")}</ol></section>` : "";
     return `<section class="donext"><h2>Do next</h2>${it.length ? `<ol class="dn-list">${it.join("")}</ol>` : `<p class="dn-done">✓ You're all caught up. Use <b>Fix my mistakes</b> or <b>My key words</b> to get ahead.</p>`}
       <div class="tools">${tools.map(([k, t, s]) => `<button type="button" class="tool" data-tool="${k}"><b>${t}</b><small>${E(s)}</small></button>`).join("")}</div></section>`;
   }
@@ -366,10 +469,10 @@ const HOME = (() => {
     app.querySelectorAll(".donext [data-open]").forEach((b) => (b.onclick = () => openLesson(L.find((x) => x.id === b.dataset.open), "student")));
     app.querySelectorAll(".donext [data-bq]").forEach((b) => (b.onclick = () => bookQuestion(L.find((x) => x.id === b.dataset.bq))));
     const gn = app.querySelector("[data-gonotes]"); if (gn) gn.onclick = () => { const n = app.querySelector(".notes"); if (n) n.scrollIntoView({ behavior: "smooth" }); };
-    app.querySelectorAll("[data-tool]").forEach((b) => (b.onclick = () => ({ fix: fixView, fb: fbView, kw: kwView, how: howView, ut: testsView })[b.dataset.tool](L)));
+    app.querySelectorAll("[data-tool]").forEach((b) => (b.onclick = () => go(b.dataset.tool)));
   }
   function view(title, sub, inner) {
-    page(`<section class="xview"><button type="button" class="link" data-back>← Back to my lessons</button><h1>${E(title)}</h1>${sub ? `<p>${sub}</p>` : ""}<div class="xbody">${inner}</div></section>`, me);
+    page(`<section class="xview"><button type="button" class="link" data-back>← Home</button><h1>${E(title)}</h1>${sub ? `<p>${sub}</p>` : ""}<div class="xbody">${inner}</div></section>`, me);
     app.querySelector("[data-back]").onclick = () => { home(); window.scrollTo(0, 0); }; window.scrollTo(0, 0);
     return app.querySelector(".xbody");
   }

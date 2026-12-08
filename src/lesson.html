@@ -4901,7 +4901,7 @@ function newerVersionCheck(id, mine, pattern) {
 if (BUILD.indexOf("__") !== 0) newerVersionCheck(L.id.toLowerCase(), BUILD, /const BUILD = "([^"]*)"/);
 // ---------- each student's lesson is kept on the teacher's Drive as they go, and comes back when they join again (any Chromebook) ----------
 KEEP = (() => {
-  let dirty = false, tm = null, busy = false, draftAt = Date.now(), draftDirty = false, checked = false, restoring = false, leaving = false;
+  let dirty = false, tm = null, busy = false, draftAt = Date.now() - 240000, draftDirty = false, checked = false, restoring = false, leaving = false;
   const who = () => String(state.cls || "").trim().toUpperCase() + "|" + String(state.name || "").trim();
   const ok = () => !MIRROR && LIVE.url && hasLists() && state.verified && state.code && state.name && state.cls;
   const wb = () => { if (WB) return JSON.stringify(WB); try { return localStorage.getItem(SAVE + "-wb") || "[]"; } catch (e) { return "[]"; } };
@@ -4916,7 +4916,7 @@ KEEP = (() => {
     if (dirty && !tm) tm = setTimeout(() => { tm = null; push(); }, gap());
     if (draftDirty && Date.now() - draftAt > 300000) draft();
   }
-  async function draft() { // the book chapter for this lesson, marked "In progress", every few minutes while they work
+  async function draft() { // the book chapter for this lesson, marked "In progress": first after a minute of work, then every few minutes
     if (!ok()) return; draftAt = Date.now(); draftDirty = false;
     try { await post(JSON.stringify({ t: "draft", lesson: L.id, cls: state.cls, name: state.name, code: state.code, chapter: bookChapter("In progress") })); } catch (e) { draftDirty = true; }
   }

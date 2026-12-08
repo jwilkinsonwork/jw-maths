@@ -116,3 +116,14 @@ Live Drive ids (00:00 08-12 republish of every lesson; home unchanged): manifest
 - Live ids: manifest 1PfGc9RQREeKMWcWK9iC3KjKtDTNpUIEF, home 1u6jSXYg350q2uuVE-LCsy64LGHu8sBkR (home-17a991e6b98d). 08:00 batch trashed.
 - Visible name "JW Maths" → "SucceedEd" in home, staff, lessons, books, loaders (future pastes), analysis CSV, emails, sign-in title, default sender name.
 - KEPT on purpose (renaming breaks lookups / loses data): Drive folders "JW Maths hand-ins / saves / books / book questions / lesson pages", "JW Maths records" sheet, Firebase-rules backups, jw-maths-live URLs, repo jw-maths, localStorage jw-* keys.
+
+## 2026-12-08 14:29 — student home redesigned (design D, "Combined")
+- home.js: signed-in pages now have a teal side menu (Home, All lessons, To redo, My book, Fix my mistakes, Key words, How am I doing, Unit tests, Feedback; parents get the first four). `NAV` + `go(k)`; `page(inner, who, plain)`.
+- Home: greeting + "this week" ring (average completion of set lessons still to do or due from now), dark set-work card (earliest unfinished set lesson: due date, target level, amber bar, what's left by group, Carry on/Start, "Also set this week" chips), compact "Also to do" (book questions, notes, tests, fixes, missed lessons), then To redo + notes | My progress.
+- "All lessons" and "To redo" are their own views now; "Do next" tool grid removed (tools live in the menu).
+- Progress per set lesson comes from the newest own row's stats.req filtered by `D.due.level` (same rules as outstanding.js needs()).
+- Code.gs mine() returns `due {level, thr, sets[]}` (excused lessons removed) → needs paste + Manage deployments.
+- Font: Lexend (fonts_src/lexend-latin-{400,600,700}). Dark mode re-inverts .side and .duecard.
+- lesson.html: first "In progress" draft now goes after ~1 minute of work (was 5), so home + Outstanding work see progress sooner.
+- Live: manifest 1rIBMNwbT4sQiM3Bfiu6-RwjzPAC7lxEH, home e24cd95b7b12 (1tTyPBjrriCY6QmU-XX1rff6ZmjAMA6c0). 13:14 batch trashed.
+- Tests: t24_home (new: student, phone, dark, parent, all menu items) + t19 t20 t21 t22 t23 t3 t10 t12 t14 t17 pass.
