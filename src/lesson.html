@@ -5082,7 +5082,7 @@ let clGot = false, clFail = false, codeRechecked = false;
 // the student page stays locked until the student signs in to their own book, or the teacher key has been accepted on this computer
 const keyOK = () => { const k = liveKey(); try { return !!k && localStorage.getItem("jw-key-ok") === k; } catch (e) { return false; } };
 const markKeyOK = (k) => { try { localStorage.setItem("jw-key-ok", k); } catch (e) { /* storage not available */ } };
-let staffHere = null; // signed in as staff (on the JW Maths home page or any lesson) on this device today
+let staffHere = null; // signed in as staff (on the SucceedEd home page or any lesson) on this device today
 const gated = () => !MIRROR && !!LIVE.url && !!window.__live && !state.verified && !keyOK() && !staffHere;
 function recheckCode() { // a student signed in on an earlier visit: if the teacher has since changed their code, they must sign in again
   if (codeRechecked || !state.verified || !state.code || !LIVE.url) return; codeRechecked = true;
@@ -5096,7 +5096,7 @@ function signedIn(cls, name, code) { // the student is who they say: the lesson 
   if (box) { delete box.dataset.edit; delete box.dataset.changed; delete box.dataset.site; } liveBar();
   document.dispatchEvent(new CustomEvent("joined")); KEEP.restore(before);
 }
-// signed in on the JW Maths home page (or another lesson) today: sign in here too. Signed out there since: sign out here too.
+// signed in on the SucceedEd home page (or another lesson) today: sign in here too. Signed out there since: sign out here too.
 let siteAsked = false;
 function siteSignin() {
   if (siteAsked || MIRROR || !LIVE.url || typeof SIGNIN === "undefined") return; siteAsked = true;
@@ -5137,7 +5137,7 @@ function teacherUnlock(box) {
   };
 }
 const HOME_URL = "https://sites.google.com/utcdartford.latrust.org.uk/jwmaths"; // the site itself opens on whichever page is set as the homepage
-const GATE_HOME = () => location.protocol === "blob:" ? "" : `<a class="gate-home" href="${HOME_URL}" target="_blank" rel="noopener">🏠 Go to the JW Maths home page</a><span class="gate-hint">Sign in there once and all your lessons open without signing in again.</span>`;
+const GATE_HOME = () => location.protocol === "blob:" ? "" : `<a class="gate-home" href="${HOME_URL}" target="_blank" rel="noopener">🏠 Go to the SucceedEd home page</a><span class="gate-hint">Sign in there once and all your lessons open without signing in again.</span>`;
 const GATE_TEACHER = `<div class="gate-t"><button type="button" class="lvb-typed" data-tk>I'm the teacher</button><span data-tkw hidden><input type="password" placeholder="Teacher key" aria-label="Teacher key" autocomplete="off"> <button type="button">Unlock</button> <span class="lvb-err" data-tke role="alert"></span></span></div>`;
 const hasLists = () => !!(CLASSLISTS && Object.keys(CLASSLISTS).length);
 function liveBar() {
@@ -5157,7 +5157,7 @@ function liveBar() {
   }
   if (hasLists()) {
     const cs = Object.keys(CLASSLISTS).sort(), cur = cs.includes(String(state.cls || "").toUpperCase()) ? String(state.cls).toUpperCase() : "";
-    const gh = !G ? "" : `<div class="gate-h"><b>🔒 Sign in to your book to start this lesson</b><span>${box.dataset.changed ? "Your teacher has given you a new book code. Sign in again with it." : "Your work today is saved in your book as you go. The lesson opens once you have signed in."}</span>${box.dataset.site === "in" ? `<span class="gate-site">Signing you in from the JW Maths home page…</span>` : box.dataset.site === "wait" ? `<span class="gate-site">Checking whether you've signed in on the JW Maths home page…</span>` : ""}${GATE_HOME()}</div>`;
+    const gh = !G ? "" : `<div class="gate-h"><b>🔒 Sign in to your book to start this lesson</b><span>${box.dataset.changed ? "Your teacher has given you a new book code. Sign in again with it." : "Your work today is saved in your book as you go. The lesson opens once you have signed in."}</span>${box.dataset.site === "in" ? `<span class="gate-site">Signing you in from the SucceedEd home page…</span>` : box.dataset.site === "wait" ? `<span class="gate-site">Checking whether you've signed in on the SucceedEd home page…</span>` : ""}${GATE_HOME()}</div>`;
     box.innerHTML = `${gh}<div class="lvb"><span>👋 ${G ? "Choose" : "Join the lesson: choose"} your class and your name, then type your book code.</span><select aria-label="Your class" data-cls><option value="">Class</option>${cs.map((c) => `<option${c === cur ? " selected" : ""}>${esc(c)}</option>`).join("")}</select><select aria-label="Your name" data-nm></select><input type="password" data-code placeholder="Book code" aria-label="Your book code" autocomplete="off" style="width:130px"><button type="button" data-join>Join</button><button type="button" data-forgot style="background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;font-size:14px;padding:0 4px">Forgot your code?</button><span class="lvb-err" data-err role="alert"></span></div>${G ? GATE_TEACHER : ""}`;
     if (G) teacherUnlock(box);
     const cl = box.querySelector("[data-cls]"), nm = box.querySelector("[data-nm]"), code = box.querySelector("[data-code]"), err = box.querySelector("[data-err]");

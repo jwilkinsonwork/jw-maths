@@ -6,7 +6,7 @@ font = lambda w: base64.b64encode(open(W + f'fonts_src/ibm-plex-sans-latin-{w}-n
 faces = ''.join(f'@font-face{{font-family:"IBM Plex Sans";font-weight:{w};src:url(data:font/woff2;base64,{font(w)}) format("woff2")}}' for w in (400, 600, 700))
 html = f'''<!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Student books · JW Maths</title><meta name="author" content="J. Wilkinson"><meta name="copyright" content="© 2026 J. Wilkinson. All rights reserved.">
+<title>Student books · SucceedEd</title><meta name="author" content="J. Wilkinson"><meta name="copyright" content="© 2026 J. Wilkinson. All rights reserved.">
 <style>{faces}
 html,body{{margin:0;height:100%;font-family:"IBM Plex Sans",system-ui,sans-serif;background:#F4F7F8;color:#0B1F24}}
 .home{{max-width:560px;margin:0 auto;padding:60px 20px;text-align:center}}

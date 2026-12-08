@@ -1,5 +1,5 @@
 /**
- * JW Maths · live class and hand-in
+ * SucceedEd · live class and hand-in
  * Students' lessons send their progress here every few seconds; your Live class view reads it.
  * Hand-ins are saved as PDFs in your Drive, in "JW Maths hand-ins / <lesson> / <class>", with a log sheet.
  *
@@ -171,7 +171,7 @@ function doGet(e) {
     if (p.key !== TEACHER_KEY) return out({ ok: false, error: "key" });
     return out({ ok: true, now: Date.now(), students: liveMap(CacheService.getScriptCache(), clean(p.lesson, 10)) });
   }
-  return out({ ok: true, hello: "JW Maths live class is running.", version: SCRIPT_VERSION });
+  return out({ ok: true, hello: "SucceedEd live class is running.", version: SCRIPT_VERSION });
 }
 
 // ---------- who is asking: the teacher, an admin (head of department, headteacher: read-only), a parent ----------
@@ -239,7 +239,7 @@ function staffForgot(d) {
   if ((sent.length && sent[sent.length - 1] > Date.now() - 60000) || sent.length >= 3 || MailApp.getRemainingDailyQuota() < 1) return { ok: true };
   const dig = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid() + Date.now());
   let n = 0; for (let i = 0; i < 6; i++) n = n * 10 + ((dig[i] + 256) % 10); const t = ("000000" + n).slice(-6);
-  try { sendMail(a.e, "JW Maths: your staff reset code is " + t, "Hello " + a.name + ",\n\nYour JW Maths staff reset code is " + t + "\n\nType it on the JW Maths sign-in page (Teachers and staff), then choose your new key. The code works for 15 minutes.\n\nIf you didn't ask for this, ignore this email: your key hasn't changed."); } catch (e) { return { ok: true }; }
+  try { sendMail(a.e, "SucceedEd: your staff reset code is " + t, "Hello " + a.name + ",\n\nYour SucceedEd staff reset code is " + t + "\n\nType it on the SucceedEd sign-in page (Teachers and staff), then choose your new key. The code works for 15 minutes.\n\nIf you didn't ask for this, ignore this email: your key hasn't changed."); } catch (e) { return { ok: true }; }
   sent.push(Date.now()); cache.put(rk, JSON.stringify(sent), 3600);
   cache.put("srs|" + u, JSON.stringify({ h: resetHash("s|" + u, t), until: Date.now() + 900000, n: 0 }), 900);
   return { ok: true };
@@ -591,7 +591,7 @@ function loadClean(d) {
   return { ok: true, folders: files };
 }
 
-// ---------- one sign-in for the whole JW Maths site ----------
+// ---------- one sign-in for the whole SucceedEd site ----------
 // Each Google Sites embed keeps its own storage, so the sign-in is kept by this small page instead: the home page and
 // every lesson open it out of sight, and it tells them who is signed in on this device today (or that they signed out).
 function authPage(p) {
@@ -609,7 +609,7 @@ function authPage(p) {
     ' localStorage.setItem(K, JSON.stringify(v)); m.s = v.s || null; m.out = v.out || 0; m.staff = v.staff || null; } catch (e) { m.ok = false; }' +
     'var w = window; for (var i = 0; i < 10 && w !== w.parent; i++) { w = w.parent; try { w.postMessage(m, "*"); } catch (e) {} }' +
     '})();<\/script></body></html>';
-  return HtmlService.createHtmlOutput(html).setTitle("JW Maths sign-in").setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  return HtmlService.createHtmlOutput(html).setTitle("SucceedEd sign-in").setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 // the lessons listed on the home page: [{ id, title, unit, url }], set by the teacher from the home page
 function lessonLinks() { // saved in pieces (one script property holds about 9 KB): LESSON_LINKS, LESSON_LINKS_1, … ; LESSON_LINKS_N says how many
@@ -975,8 +975,8 @@ function forgotCode(d) {
   if (MailApp.getRemainingDailyQuota() < 1) return { ok: false, error: "quota" };
   const dig = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid() + Date.now());
   let n = 0; for (let i = 0; i < 6; i++) n = n * 10 + ((dig[i] + 256) % 10); const t = ("000000" + n).slice(-6);
-  sendMail(e.email, "JW Maths: your reset code is " + t,
-    "Hello " + cleanName(d.name).split(",").reverse().join(" ").trim() + ",\n\nYour JW Maths reset code is " + t + "\n\nType it on the JW Maths page, then choose your new book code. The reset code works for 15 minutes.\n\nIf you didn't ask for this, you can ignore this email: your book code hasn't changed.");
+  sendMail(e.email, "SucceedEd: your reset code is " + t,
+    "Hello " + cleanName(d.name).split(",").reverse().join(" ").trim() + ",\n\nYour SucceedEd reset code is " + t + "\n\nType it on the SucceedEd page, then choose your new book code. The reset code works for 15 minutes.\n\nIf you didn't ask for this, you can ignore this email: your book code hasn't changed.");
   sent.push(Date.now()); cache.put(rk, JSON.stringify(sent), 3600);
   cache.put("rst|" + k, JSON.stringify({ h: resetHash(k, t), until: Date.now() + 900000, n: 0 }), 900);
   return { ok: true, to: maskEmail(e.email) };
@@ -997,13 +997,13 @@ function resetCode(d) {
 // ---------- who students' emails come from (Settings tab in the staff area) ----------
 // from: an address you own. If it isn't this Google account, Gmail must know it as a "Send mail as" address (Gmail > Settings > Accounts),
 // otherwise emails come from this account, with replies going to it. name: the sender's name. replyTo: where replies go (optional).
-function mailSettings() { let m = {}; try { m = JSON.parse(propGet("MAIL") || "{}") || {}; } catch (e) { m = {}; } return { from: String(m.from || ""), name: String(m.name || "JW Maths"), replyTo: String(m.replyTo || ""), me: ownerEmail() }; }
+function mailSettings() { let m = {}; try { m = JSON.parse(propGet("MAIL") || "{}") || {}; } catch (e) { m = {}; } return { from: String(m.from || ""), name: String(m.name || "SucceedEd"), replyTo: String(m.replyTo || ""), me: ownerEmail() }; }
 function ownerEmail() { try { return Session.getEffectiveUser().getEmail(); } catch (e) { return ""; } }
 function aliasOK(a) { try { return GmailApp.getAliases().map(function (x) { return String(x).toLowerCase(); }).indexOf(a) >= 0; } catch (e) { return false; } }
 function mailRoute(m) { const me = String(m.me || "").toLowerCase(); if (!m.from || m.from === me) return "owner"; return aliasOK(m.from) ? "alias" : "fallback"; }
 function saveMail(d) {
   if (!isOwner(d)) return { ok: false, error: "key" };
-  const from = String(d.from || "").trim().toLowerCase(), replyTo = String(d.replyTo || "").trim().toLowerCase(), name = clean(d.name, 60) || "JW Maths";
+  const from = String(d.from || "").trim().toLowerCase(), replyTo = String(d.replyTo || "").trim().toLowerCase(), name = clean(d.name, 60) || "SucceedEd";
   if ((from && !okEmail(from)) || (replyTo && !okEmail(replyTo))) return { ok: false, error: "email" };
   propSet("MAIL", JSON.stringify({ from: from, name: name, replyTo: replyTo }));
   const m = mailSettings(); return { ok: true, mail: m, route: mailRoute(m) };
@@ -1017,12 +1017,12 @@ function sendMail(to, subject, body) {
 function mailTest(d) { // the owner checks it: a test email to the address it's sent from
   if (!isOwner(d)) return { ok: false, error: "key" };
   const m = mailSettings(), to = m.from || m.me;
-  try { const route = sendMail(to, "JW Maths: test email", "This is how students' reset-code emails will look.\n\nSent from: " + (mailRoute(m) === "alias" ? m.from : m.me) + (m.replyTo || mailRoute(m) === "fallback" ? "\nReplies go to: " + (m.replyTo || m.from) : "") + "\nEmails left today: " + MailApp.getRemainingDailyQuota());
+  try { const route = sendMail(to, "SucceedEd: test email", "This is how students' reset-code emails will look.\n\nSent from: " + (mailRoute(m) === "alias" ? m.from : m.me) + (m.replyTo || mailRoute(m) === "fallback" ? "\nReplies go to: " + (m.replyTo || m.from) : "") + "\nEmails left today: " + MailApp.getRemainingDailyQuota());
     return { ok: true, to: to, route: route }; }
   catch (e) { return { ok: false, error: "send", detail: String(e.message || e).slice(0, 200) }; }
 }
 // run this once from the editor after pasting: it asks you to allow the script to send email, and sends you a test
-function testEmail() { const m = mailSettings(), route = sendMail(m.from || m.me, "JW Maths: email works", "Students can now reset a forgotten book code by email. Emails left today: " + MailApp.getRemainingDailyQuota()); Logger.log("Sent to " + (m.from || m.me) + (route === "fallback" ? " (from " + m.me + ": " + m.from + " isn't a Send mail as address in Gmail yet)" : "")); }
+function testEmail() { const m = mailSettings(), route = sendMail(m.from || m.me, "SucceedEd: email works", "Students can now reset a forgotten book code by email. Emails left today: " + MailApp.getRemainingDailyQuota()); Logger.log("Sent to " + (m.from || m.me) + (route === "fallback" ? " (from " + m.me + ": " + m.from + " isn't a Send mail as address in Gmail yet)" : "")); }
 function canRead(p) {
   if (p.key && p.key === TEACHER_KEY) return true;
   const code = String(p.code || "").trim().toLowerCase(); if (!code) return false;
@@ -1176,7 +1176,7 @@ function hostingDeploy(m) { // Firebase Hosting's own upload steps: a new versio
   pr.setProperty("HOSTED_HASHES", JSON.stringify(keep)); // only the current pages
   if (left) return { more: true, done: ids.length - left, left: left };
   const small = {};
-  [["/pages/manifest.json", Utilities.newBlob(JSON.stringify(m)).getBytes()], ["/index.html", Utilities.newBlob('<!DOCTYPE html><html lang="en-GB"><meta charset="utf-8"><title>JW Maths</title><p style="font-family:sans-serif">JW Maths lesson pages.</p></html>').getBytes()]]
+  [["/pages/manifest.json", Utilities.newBlob(JSON.stringify(m)).getBytes()], ["/index.html", Utilities.newBlob('<!DOCTYPE html><html lang="en-GB"><meta charset="utf-8"><title>SucceedEd</title><p style="font-family:sans-serif">JW Maths lesson pages.</p></html>').getBytes()]]
     .forEach(function (p) { const g = gzOf(p[1]); files[p[0]] = g.h; small[g.h] = g.z; });
   const open = { "Access-Control-Allow-Origin": "*" };
   const v = call("post", api + site + "/versions", { config: { headers: [

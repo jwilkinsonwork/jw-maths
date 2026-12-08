@@ -1,4 +1,4 @@
-// ---------- JW Maths home page: students sign in once here; every lesson they open today is already signed in ----------
+// ---------- SucceedEd home page: students sign in once here; every lesson they open today is already signed in ----------
 // Also: notes from the teacher, the book question for each lesson, parents (when the school turns it on) and the staff area.
 const HOME = (() => {
   const url = window.BOOKS_URL || "";
@@ -72,7 +72,7 @@ const HOME = (() => {
     requestAnimationFrame(tick);
   }
   function page(inner, who) {
-    app.innerHTML = `<header class="bar"><span class="brand">JW Maths</span><span class="sp"></span>${who ? reloadBtn() : ""}${darkBtn()}${who ? `<span class="who">${who.parent ? "Parent of " : ""}${E(who.name)} · ${E(who.cls)}</span><button type="button" class="ghost" data-out>Sign out</button>` : ""}</header><main>${inner}</main><footer>© J. Wilkinson 2026 · All rights reserved</footer>`;
+    app.innerHTML = `<header class="bar"><span class="brand">SucceedEd</span><span class="sp"></span>${who ? reloadBtn() : ""}${darkBtn()}${who ? `<span class="who">${who.parent ? "Parent of " : ""}${E(who.name)} · ${E(who.cls)}</span><button type="button" class="ghost" data-out>Sign out</button>` : ""}</header><main>${inner}</main><footer>© J. Wilkinson 2026 · All rights reserved</footer>`;
     const o = app.querySelector("[data-out]"); if (o) o.onclick = signOut;
   }
 
@@ -94,7 +94,7 @@ const HOME = (() => {
   async function access(note, bad, mode) {
     await sets; mode = SET.parentOn && mode === "parent" ? "parent" : "student";
     const P = mode === "parent";
-    page(`<section class="access"><div class="intro"><h1>${P ? "Parents: see your child's work" : "Sign in to JW Maths"}</h1><p>${P ? "Choose your child's class and name, then type the parent code from school. You'll see their book, their lessons and their teacher's notes." : "Choose your class and name, and type your book code. Your work is saved in your book as you go."}</p></div>
+    page(`<section class="access"><div class="intro"><h1>${P ? "Parents: see your child's work" : "Sign in to SucceedEd"}</h1><p>${P ? "Choose your child's class and name, then type the parent code from school. You'll see their book, their lessons and their teacher's notes." : "Choose your class and name, and type your book code. Your work is saved in your book as you go."}</p></div>
       <div class="card signin">${SET.parentOn ? `<div class="who-pick" role="tablist"><button type="button" role="tab" aria-selected="${!P}" data-mode="student">Student</button><button type="button" role="tab" aria-selected="${P}" data-mode="parent">Parent</button></div>` : ""}<div class="note${bad ? " bad" : ""}" data-note role="status">${E(note || "")}</div>
         <label for="hC">Class</label><select id="hC" disabled><option>Loading the classes…</option></select>
         <label for="hN">${P ? "Your child's name" : "Name"}</label><select id="hN" disabled><option value="">Choose the class first</option></select>

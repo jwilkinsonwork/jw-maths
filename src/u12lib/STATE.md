@@ -111,3 +111,8 @@ Live Drive ids (00:00 08-12 republish of every lesson; home unchanged): manifest
 - Staff Outstanding: "Ask them to finish this" per row (redo with q: parts = missing + wrong; "all" if not started; note "Please finish these by …"), "Ask all N to finish" (two clicks, POST redomany). Rows show "↻ Asked to finish <date>" from outstanding.redo.
 - loadWork returns need {set, due, level, thr, excused} (needFor). Lesson NEEDUI: #needbar under the redo bar (target, due, n of m done, what's left with Go buttons); hand-in warns if short (Keep working / Hand in anyway). Redo bar says "finish" when the note starts "Please finish"/"Please do this lesson".
 - Test: /tmp/mxt/t23_finish.py.
+
+## 13:14 publish (8 Dec) — renamed to SucceedEd
+- Live ids: manifest 1PfGc9RQREeKMWcWK9iC3KjKtDTNpUIEF, home 1u6jSXYg350q2uuVE-LCsy64LGHu8sBkR (home-17a991e6b98d). 08:00 batch trashed.
+- Visible name "JW Maths" → "SucceedEd" in home, staff, lessons, books, loaders (future pastes), analysis CSV, emails, sign-in title, default sender name.
+- KEPT on purpose (renaming breaks lookups / loses data): Drive folders "JW Maths hand-ins / saves / books / book questions / lesson pages", "JW Maths records" sheet, Firebase-rules backups, jw-maths-live URLs, repo jw-maths, localStorage jw-* keys.

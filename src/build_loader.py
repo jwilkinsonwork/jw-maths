@@ -7,7 +7,7 @@ PID = sys.argv[1].lower()                       # e.g. u5-l5, or home
 OUT = sys.argv[2] if len(sys.argv) > 2 else None
 live = os.environ.get('LIVE_URL') or json.load(open(W + 'live.json')).get('url', '')
 gh = os.environ['PAGES_URL'] if 'PAGES_URL' in os.environ else json.load(open(W + 'live.json')).get('pages', '')
-TITLE = {'home': 'JW Maths'}.get(PID, f'JW Maths · {PID.upper()}')
+TITLE = {'home': 'SucceedEd'}.get(PID, f'SucceedEd · {PID.upper()}')
 html = f'''<!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{TITLE}</title><meta name="author" content="J. Wilkinson"><meta name="copyright" content="© 2026 J. Wilkinson. All rights reserved.">
@@ -16,7 +16,7 @@ html = f'''<!DOCTYPE html>
 .ld p{{color:#5B6E73;margin:10px 0 0}}.ld .bar{{width:260px;max-width:80vw;height:8px;border-radius:4px;background:#DCE3E5;margin:16px auto 0;overflow:hidden}}.ld .bar i{{display:block;width:40%;height:100%;background:#0F3D45;animation:go 1.1s ease-in-out infinite}}
 .ld .bar.det i{{animation:none;transform:none;width:0;transition:width .15s linear;border-radius:4px}}.ld .pc{{font:600 14px inherit;font-family:inherit;color:#0F3D45;margin-top:8px;min-height:18px}}@keyframes go{{0%{{transform:translateX(-100%)}}100%{{transform:translateX(250%)}}}}@media (prefers-reduced-motion:reduce){{.ld .bar i{{animation:none;width:100%}}}}
 .ld button{{margin-top:14px;font:600 15px inherit;font-family:inherit;padding:8px 16px;border-radius:8px;border:0;background:#0F3D45;color:#fff;cursor:pointer}}</style></head>
-<body><div class="ld"><div><b>JW Maths</b><p data-m>Opening {"the home page" if PID == "home" else "the lesson"}…</p><div class="bar" data-bar role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="pc" data-pc></div></div></div>
+<body><div class="ld"><div><b>SucceedEd</b><p data-m>Opening {"the home page" if PID == "home" else "the lesson"}…</p><div class="bar" data-bar role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="pc" data-pc></div></div></div>
 <script>
 (function () {{
   var ID = {json.dumps(PID)}, SRC = {json.dumps(live)}, msg = document.querySelector("[data-m]");

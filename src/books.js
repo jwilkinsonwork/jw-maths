@@ -434,7 +434,7 @@ const BOOKS = (() => {
   }
   return { shelf, mine, book, home, forgot, api: { get, post, overlay, key: tkey } };
 })();
-// ---- one sign-in for the whole JW Maths site ----
+// ---- one sign-in for the whole SucceedEd site ----
 // Each Google Sites embed has storage of its own, so the sign-in is kept by a small page from the live class script.
 // The home page and every lesson open it out of sight: it says who is signed in on this device today, or stores a new sign-in.
 const SIGNIN = (() => {

@@ -82,7 +82,7 @@ const STAFF = (() => {
   function show(t, blank) { // blank: just the page frame (the student view fills it)
     if (t === "shelf") return BOOKS.shelf(Object.assign(T() ? {} : { admin: true }, { onStudent: (c, n) => openStudent(c, n) }));
     tab = t; window.__jwTab = t; // a Refresh comes back to this tab
-    app.innerHTML = `<header class="bar"><span class="brand">JW Maths</span><span class="bar-sub">Staff</span><span class="sp"></span>${HOME.reloadBtn()}${HOME.darkBtn()}<span class="who">${E(OWN() ? S.user : S.name)} · ${OWN() ? "owner" : ROLE === "teacher" ? "teacher" : "read-only"}</span>${OWN() ? "" : `<button type="button" class="ghost" data-mykey>🔑 My key</button>`}<button type="button" class="ghost" data-off>Sign out</button></header>
+    app.innerHTML = `<header class="bar"><span class="brand">SucceedEd</span><span class="bar-sub">Staff</span><span class="sp"></span>${HOME.reloadBtn()}${HOME.darkBtn()}<span class="who">${E(OWN() ? S.user : S.name)} · ${OWN() ? "owner" : ROLE === "teacher" ? "teacher" : "read-only"}</span>${OWN() ? "" : `<button type="button" class="ghost" data-mykey>🔑 My key</button>`}<button type="button" class="ghost" data-off>Sign out</button></header>
       ${!OWN() && S.mustChange ? `<div class="kb-warn">Your key was set by the owner. <button type="button" class="link" data-mykey2>Choose your own key</button></div>` : ""}
       <nav class="stabs" aria-label="Staff area">${TABS().map(([k, l]) => `<button type="button" data-t="${k}" aria-current="${k === tab}">${E(l)}</button>`).join("")}</nav><main class="wide" data-main></main><footer>© J. Wilkinson 2026 · All rights reserved · version ${E(window.JWBUILT || "")}</footer>`;
     app.querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => show(b.dataset.t)));
@@ -368,7 +368,7 @@ const STAFF = (() => {
     if (!mm) return `<section class="card set"><h2>Emails to students</h2><p class="muted">Update your live class script to choose who students' emails come from.</p></section>`;
     return `<section class="card set" data-mail><h2>Emails to students</h2><p>Students who forget their book code get a reset code by email. Choose the address it comes from: your school email, or a company address later. If it isn't ${E(mm.me || "the Google account that owns the script")}, Gmail needs it added as a “Send mail as” address first; this page tells you if it isn't.</p>
       <label>Send from <input type="email" data-mf value="${E(mm.from)}" placeholder="${E(mm.me || "you@school.org.uk")}" style="width:300px"></label>
-      <label>Sender name <input data-mn value="${E(mm.name || "JW Maths")}" maxlength="60" style="width:220px"></label>
+      <label>Sender name <input data-mn value="${E(mm.name || "SucceedEd")}" maxlength="60" style="width:220px"></label>
       <label>Replies go to (optional) <input type="email" data-mr value="${E(mm.replyTo)}" placeholder="Same as Send from" style="width:300px"></label>
       <div class="lrow"><span class="sp"></span><button type="button" data-mtest style="white-space:nowrap;flex:none">Send me a test</button><button type="button" class="go" data-msave style="white-space:nowrap;flex:none">Save and check</button></div><p class="note" data-mnote style="margin:8px 0 0"></p></section>`;
   }

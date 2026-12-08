@@ -1,4 +1,4 @@
-# The JW Maths home page: students sign in once, see their lessons and open their work. Its own Google Sites page.
+# The SucceedEd home page: students sign in once, see their lessons and open their work. Its own Google Sites page.
 import json, os, base64
 W = '/home/claude/web/'
 
@@ -266,7 +266,7 @@ td.hm{text-align:center;font-weight:700;min-width:64px}td.hm.g{background:#DFF1E
 '''
 html = f'''<!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JW Maths</title><meta name="author" content="J. Wilkinson"><meta name="copyright" content="© 2026 J. Wilkinson. All rights reserved.">
+<title>SucceedEd</title><meta name="author" content="J. Wilkinson"><meta name="copyright" content="© 2026 J. Wilkinson. All rights reserved.">
 <style>{faces}{css}</style></head><body>
 <div id="app"></div>
 <script>window.BOOKS_URL = {json.dumps(live)}; window.JW_PAGES = {json.dumps(gh)};
