@@ -93,6 +93,7 @@ p{color:var(--muted);line-height:1.5;margin:10px 0 0;font-size:16px}
 .du-t .tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:#EEF3F4;color:var(--ink,#1d2b30)}
 .du-t .tag.notstarted{background:#FBE9E5;color:#A3321D}.du-t .tag.incomplete{background:#FDF3DC;color:#8A5A00}.du-t .tag.wrong{background:#FBE9E5;color:#A3321D}.du-t .tag.complete{background:#E6F4EC;color:#1E6B43}.du-t .tag.excused{background:#EEF0F2;color:#5A6670}
 .du-t .tag.late{background:#A3321D;color:#fff}.du-t tr.late td:first-child{box-shadow:inset 3px 0 0 #A3321D}.du-miss{min-width:250px;max-width:360px}.du-miss>div{white-space:nowrap}.du-act{white-space:nowrap}.du-act>*{margin:0 4px 4px 0}
+.du-due{min-width:96px}.du-t td:nth-child(4){min-width:120px}.du-asked{color:#0F4C5C;font-weight:600;margin-top:3px}.du-bulk{margin-bottom:10px;align-items:center}.du-t .du-ask{padding:6px 12px;font-size:14px}
 .du-t a.btn{display:inline-flex;align-items:center;text-decoration:none;padding:6px 12px;border-radius:8px;font-weight:600;font-size:14px}
 @media (max-width:900px){.du-t thead{display:none}.du-t tr{display:block;border-top:1px solid var(--rule);padding:6px 0}.du-t td{display:block;border:0;padding:3px 6px}}
 /* home: notes, book questions, parents */

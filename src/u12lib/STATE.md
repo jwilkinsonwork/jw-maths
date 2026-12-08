@@ -105,3 +105,9 @@ Live Drive ids (00:00 08-12 republish of every lesson; home unchanged): manifest
 - BOOKS.api exported (get, post, overlay, key).
 - Tests: /tmp/mxt/t21_due.py, t22_markq.py. Note qview reads saved work (20–35 s save interval).
 - Not done yet (phase 3): "Ask them to finish this" one-click redo of missing/failed; student-side target + checklist before hand-in.
+
+## 08:01 publish (8 Dec) — part 3: finish requests + student target
+- Live ids: manifest 1qD4FSzsQJ8FB9wtfRjuthTPzPAKuv-eJ, home 1oaY-8S5qTX-G6ax86nDlOO8BotRVRX8o (home-57980c21dc21). 03:14 batch trashed.
+- Staff Outstanding: "Ask them to finish this" per row (redo with q: parts = missing + wrong; "all" if not started; note "Please finish these by …"), "Ask all N to finish" (two clicks, POST redomany). Rows show "↻ Asked to finish <date>" from outstanding.redo.
+- loadWork returns need {set, due, level, thr, excused} (needFor). Lesson NEEDUI: #needbar under the redo bar (target, due, n of m done, what's left with Go buttons); hand-in warns if short (Keep working / Hand in anyway). Redo bar says "finish" when the note starts "Please finish"/"Please do this lesson".
+- Test: /tmp/mxt/t23_finish.py.

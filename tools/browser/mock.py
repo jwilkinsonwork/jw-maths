@@ -114,7 +114,9 @@ class H(BaseHTTPRequestHandler):
             ok = any(r["cls"] == (q.get("cls") or "").upper() and nk(r["name"]) == nk(q.get("name")) and r["code"] == (q.get("code") or "").strip().lower() for r in CLASSES)
             if not ok: return self.send({"ok": False, "error": "code"})
             rd = [{"id": r["id"], "at": r["at"], "parts": r["parts"], "note": r["note"]} for r in redo_of(q.get("cls") or "", q.get("name")) if r["lesson"] == q.get("lesson") and r["status"] == "open"]
-            return self.send({"ok": True, "sv": SAVES.get((q.get("lesson"), (q.get("cls") or "").upper() + "|" + nk(q.get("name")))), "redo": rd})
+            c = (q.get("cls") or "").upper(); L = (q.get("lesson") or "").upper(); st = next((x for x in SETS if x["cls"] == c and x["lesson"] == L), None); lv = EXTRA.get(c + "|" + nk(q.get("name")), {}).get("level")
+            need = {"set": bool(st), "due": st["due"] if st else 0, "level": rule_of(c)["level"] if lv is None else lv, "thr": rule_of(c)["thr"], "excused": (c + "|" + nk(q.get("name")) + "|" + L) in EXCUSED}
+            return self.send({"ok": True, "sv": SAVES.get((q.get("lesson"), c + "|" + nk(q.get("name")))), "redo": rd, "need": need})
         if q.get("t") == "drafts": return self.send({"n": sum(DRAFTS.values())})
         if q.get("t") == "mv":
             if q.get("key") != KEY: return self.send({"ok": False, "error": "key"})
@@ -318,7 +320,8 @@ class H(BaseHTTPRequestHandler):
             mk = {}
             for k, v in MARKS.items():
                 if k.split("|")[0] in cl: mk[k] = v
-            return self.send({"ok": True, "now": now_ms(), "canEdit": [c for c in cl if may_edit(w, c)], "rules": {c: rule_of(c) for c in cl}, "holidays": HOLS, "sets": sets, "students": studs, "work": work, "excused": [e for e in EXCUSED if e.split("|")[0] in cl], "marks": mk, "links": [{"id": l.get("id"), "title": l.get("title", ""), "unit": l.get("unit", ""), "url": l.get("url", "")} for l in LINKS]})
+            rdo = [{"cls": r["cls"], "name": r["name"], "lesson": str(r["lesson"]).upper(), "at": r["at"], "parts": r["parts"]} for r in REDO if r["status"] == "open" and r["cls"] in cl]
+            return self.send({"ok": True, "now": now_ms(), "redo": rdo, "canEdit": [c for c in cl if may_edit(w, c)], "rules": {c: rule_of(c) for c in cl}, "holidays": HOLS, "sets": sets, "students": studs, "work": work, "excused": [e for e in EXCUSED if e.split("|")[0] in cl], "marks": mk, "links": [{"id": l.get("id"), "title": l.get("title", ""), "unit": l.get("unit", ""), "url": l.get("url", "")} for l in LINKS]})
         if q.get("t") == "qview":
             w = who(q); c = (q.get("cls") or "").upper(); key = q.get("q"); les = q.get("lesson")
             if not may_see(w, c): return self.send({"ok": False, "error": "key"})
@@ -627,6 +630,14 @@ class H(BaseHTTPRequestHandler):
                     if m.get("v") in (0, 1): MARKS.setdefault(k, {})[d["q"]] = m["v"]
                     else: MARKS.get(k, {}).pop(d["q"], None)
                 return self.send({"ok": True})
+        if d.get("t") == "redomany":
+            import urllib.request as _u
+            n = 0
+            for x in d.get("items", [])[:60]:
+                b = dict(x); b.update({"t": "redo", "key": d.get("key"), "user": d.get("user")})
+                r = json.loads(_u.urlopen(_u.Request("http://127.0.0.1:8787/exec", json.dumps(b).encode(), {"Content-Type": "text/plain"})).read())
+                n += 1 if r.get("ok") else 0
+            return self.send({"ok": True, "n": n})
         if d.get("t") == "redocancel":
             r = next((x for x in REDO if x["id"] == d.get("id")), None)
             if not r or not may_edit(who(d), r["cls"]): return self.send({"ok": False, "error": "key"})

@@ -55,6 +55,7 @@ function doPost(e) {
   if (d.t === "bqmark") return out(bqMark(d));
   if (d.t === "note") return out(noteSend(d));
   if (d.t === "redo") return out(redoSet(d));
+  if (d.t === "redomany") return out(redoMany(d));
   if (d.t === "setlesson") return out(setLesson(d));
   if (d.t === "unsetlesson") return out(unsetLesson(d));
   if (d.t === "setdue") return out(setDue(d));
@@ -369,7 +370,14 @@ function outstanding(p) {
   const work = Object.keys(latest).map(function (k) { const r = latest[k]; let st = null; try { st = prog[r[7]] ? JSON.parse(prog[r[7]]) : null; } catch (e) { st = null; }
     const h = hand[k] || { n: 0, last: 0 }; return { cls: r[3], name: r[4], lesson: String(r[5]).toUpperCase(), at: r[0], handed: h.n, handedAt: h.last, v: st ? st.v || 0 : 0, req: st ? (st.req && st.req.length ? st.req : reqFromQs(st)) : [] }; });
   const exc = rowsOf("Excused", EXC_HEAD).filter(function (r) { return classes[cleanCls(r[0])]; }).map(function (r) { return cleanCls(r[0]) + "|" + nameKey(r[1]) + "|" + String(r[2]).toUpperCase(); });
-  return { ok: true, now: Date.now(), canEdit: Object.keys(classes).filter(function (c) { return mayEdit(w, c); }), rules: rules, holidays: holidays(), sets: sets, students: students, work: work, excused: exc, marks: markMap(classes), links: lessonLinks().filter(function (l) { return !l.hide; }).map(function (l) { return { id: l.id, title: l.title || "", unit: l.unit || "", url: l.url || "" }; }) };
+  let redo = []; try { redo = redoRows().filter(function (r) { return r.status === "open" && classes[r.cls]; }).map(function (r) { return { cls: r.cls, name: r.name, lesson: String(r.lesson).toUpperCase(), at: r.at, parts: r.parts }; }); } catch (e) { redo = []; }
+  return { ok: true, now: Date.now(), redo: redo, canEdit: Object.keys(classes).filter(function (c) { return mayEdit(w, c); }), rules: rules, holidays: holidays(), sets: sets, students: students, work: work, excused: exc, marks: markMap(classes), links: lessonLinks().filter(function (l) { return !l.hide; }).map(function (l) { return { id: l.id, title: l.title || "", unit: l.unit || "", url: l.url || "" }; }) };
+}
+// what this student must do in this lesson: shown to them in the lesson and checked before they hand in
+function needFor(cls, name, lesson) {
+  const L = String(lesson).toUpperCase(), s = setRows().filter(function (r) { return r.cls === cls && r.lesson === L; })[0], r = ruleOf(cls), e = extras()[cls + "|" + nameKey(name)];
+  const ex = s ? rowsOf("Excused", EXC_HEAD).some(function (x) { return cleanCls(x[0]) === cls && nameKey(x[1]) === nameKey(name) && String(x[2]).toUpperCase() === L; }) : false;
+  return { set: !!s, due: s ? s.due : 0, level: e && e.level !== null && e.level !== undefined ? e.level : r.level, thr: r.thr, excused: ex };
 }
 // one question across a class: each student's saved answer, working and own mark, for the teacher's pass/fail
 function qView(p) {
@@ -398,6 +406,11 @@ function redoSet(d) {
   const labels = {}; if (d.labels && typeof d.labels === "object") parts.forEach(function (x) { if (/^q:/.test(x) && d.labels[x]) labels[x] = String(d.labels[x]).slice(0, 80); });
   sh.appendRow([newId(), new Date(), cls, name, lesson, clean(d.title, 80), parts.slice(0, 120).join(","), String(d.note || "").slice(0, 600), "open", "", w.user || "owner", JSON.stringify(labels)]);
   return { ok: true, redo: redoRows().filter(mineOf(cls, name)) };
+}
+function redoMany(d) { // "ask them to finish this" for several students at once
+  const list = (Array.isArray(d.items) ? d.items : []).slice(0, 60); let n = 0;
+  list.forEach(function (x) { const r = redoSet({ key: d.key, user: d.user, cls: x.cls, name: x.name, lesson: x.lesson, title: x.title, parts: x.parts, labels: x.labels, note: x.note }); if (r.ok) n++; });
+  return { ok: true, n: n };
 }
 function redoCancel(d) {
   const w = who(d), sh = sheetOf("Redo", REDO_HEAD), v = sh.getDataRange().getValues();
@@ -1045,9 +1058,10 @@ function loadWork(p) {
   if (!canRead(p)) return { ok: false, error: "code" };
   const lesson = clean(p.lesson, 10), cls = cleanCls(p.cls), name = cleanName(p.name), cache = CacheService.getScriptCache(), hit = cache.get("sv:" + lesson + ":" + cls + "|" + nameKey(name));
   let redo = []; try { redo = redoRows().filter(function (r) { return r.cls === cls && nameKey(r.name) === nameKey(name) && r.lesson === lesson && r.status === "open"; }).map(function (r) { return { id: r.id, at: r.at, parts: r.parts, note: r.note }; }); } catch (e) { /* none */ }
-  if (hit) return { ok: true, sv: JSON.parse(hit), redo: redo };
+  let need = null; try { need = needFor(cls, name, lesson); } catch (e) { need = null; }
+  if (hit) return { ok: true, sv: JSON.parse(hit), redo: redo, need: need };
   const f = knownFile(("svf:" + lesson + ":" + cls + "|" + nameKey(name)).slice(0, 240), function () { const it = saveDir(lesson, cls).getFilesByName(name + ".json"); return it.hasNext() ? it.next() : null; });
-  return { ok: true, sv: f ? JSON.parse(f.getBlob().getDataAsString() || "null") : null, redo: redo };
+  return { ok: true, sv: f ? JSON.parse(f.getBlob().getDataAsString() || "null") : null, redo: redo, need: need };
 }
 // a chapter of the student's book: each hand-in adds one; while they work, one "in progress" chapter is kept up to date
 function saveChapter(d, cls, name, draft) {

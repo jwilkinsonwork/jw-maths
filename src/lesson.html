@@ -2720,8 +2720,9 @@ function setHash(h) { try { if (location.hash !== h) history.replaceState(null, 
 const STUDENT_ONLY = /*STUDENT_ONLY*/false;
 let RENDERING = false; // true while the teacher's page draws a student's screen from their work: nothing is saved
 var KEEP = null; // set below: the copy of the student's work on the teacher's Drive
+var NEEDUI = null, HANDIN_ANYWAY = false; // set below: what this student must do in this lesson (when the teacher has set it)
 let userAt = 0; ["pointerdown", "keydown", "input", "change", "drop"].forEach((ev) => document.addEventListener(ev, () => (userAt = Date.now()), true));
-const save = () => { if (RENDERING) return; if (Date.now() - userAt < 4000) { state.savedAt = Date.now(); if (KEEP) KEEP.changed(); } try { localStorage.setItem(SAVE, JSON.stringify(state)); } catch (e) { /* storage not available */ } if (window.__live) window.__live.beatSoon(); if (RTS) RTS.stateChanged(); };
+const save = () => { if (RENDERING) return; if (Date.now() - userAt < 4000) { state.savedAt = Date.now(); if (KEEP) KEEP.changed(); } try { localStorage.setItem(SAVE, JSON.stringify(state)); } catch (e) { /* storage not available */ } if (window.__live) window.__live.beatSoon(); if (RTS) RTS.stateChanged(); if (NEEDUI) NEEDUI.soon(); };
 
 function parseNum(s) {
   let t = String(s).trim().replace(/[−–]/g, "-").replace(/\s+/g, "").replace(/^(-?)£/, "$1").replace(/(\d),(?=\d{3}(\D|$))/g, "$1").replace(/(\d)(p|cm|mm|km|kg|g|m|ml|l|s|m²|cm²|people)$/i, "$1");
@@ -3394,6 +3395,8 @@ function handinSection() {
     if (!nm.value.trim()) { msg("Type your name first."); nm.focus(); return; } render();
     if (LIVE.url) {
       if (!cl.value.trim()) { msg("Type your class first."); cl.focus(); return; }
+      if (!HANDIN_ANYWAY && NEEDUI && NEEDUI.stop(d.querySelector("[data-msg]"), () => { HANDIN_ANYWAY = true; d.querySelector("[data-pdf]").click(); })) return;
+      HANDIN_ANYWAY = false;
       const b = d.querySelector("[data-pdf]"); b.disabled = true; msg("");
       const pb = progressBar(d.querySelector("[data-prog]"), "Getting ready…").stage("Checking who you are…", 10, 2500);
       try {
@@ -3613,6 +3616,10 @@ const NP = (() => {
 .wq-mine { border: 1.5px solid var(--rule2, #C9D3D6); border-radius: 10px; background: #fff; overflow: hidden; }
 .wq-mh { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; padding: 6px 10px; border-bottom: 1px solid var(--rule2, #C9D3D6); background: #F7F9FA; }
 .wq-pad { max-height: 560px; overflow: auto; line-height: 0; }
+#needbar { margin: 8px 0; padding: 10px 14px; background: #EAF3F5; border: 1.5px solid #8BB7C1; border-radius: 10px; font-size: 16px; line-height: 1.5; } #needbar.late { background: #FBEDEA; border-color: #E0957F; } #needbar.done { background: #E8F5EC; border-color: #8CC9A2; }
+#needbar .nb-h > * { margin-right: 6px; } #needbar button { margin-left: 4px; border: 1.5px solid #0F3D45; background: #fff; color: #0F3D45; border-radius: 8px; padding: 4px 12px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+#needbar .nb-n { font-weight: 700; } #needbar .nb-l { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; } #needbar .nb-l li { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fff; border-radius: 8px; padding: 6px 10px; max-width: 520px; }
+.nb-stop { margin-top: 10px; padding: 12px 14px; background: #FFF4D6; border: 1.5px solid #F2B33D; border-radius: 10px; line-height: 1.5; } .nb-btns { display: flex; gap: 10px; margin: 10px 0 6px; flex-wrap: wrap; } .nb-btns button { border: 1.5px solid #0F3D45; background: #fff; color: #0F3D45; border-radius: 8px; padding: 8px 14px; font: inherit; font-weight: 700; cursor: pointer; } .nb-btns button.primary { background: #0F3D45; color: #fff; }
 #redobar { margin: 8px 0; padding: 10px 14px; background: #FFF4D6; border: 1.5px solid #F2B33D; border-radius: 10px; font-size: 16px; line-height: 1.45; } #redobar button { margin-left: 6px; }
 .wq-tools { display: inline-flex; gap: 6px; margin-left: auto; } .wq-tool.sel { background: #E6EEFF; border-color: #1E6FFF; color: #1E4FBF; }
 .np-inl.rub .np-inl-top { cursor: cell; }
@@ -4123,6 +4130,45 @@ const MARKQ = (() => {
 })();
 setTimeout(() => { const m = location.hash.match(/^#markq=(.*)$/); if (m && LIVE.url) MARKQ.open(decodeURIComponent(m[1])); }, 1200); // opened from the staff page's Outstanding work
 function NP_hasInk(d) { return !!(d && ((d.s || []).some((st) => st.p && st.p.length >= 8) || String(d.t || "").replace(/\s/g, "").length >= 3 || (d.mt || []).some((m) => m.tex))); }
+// ---------- the student's target: shown when the teacher has set this lesson for their class, and checked before they hand in ----------
+NEEDUI = (() => {
+  const N = { data: null }, TI = ["green", "yellow", "red"], PT = ["bronze", "silver", "gold"], LVN = ["no minimum", "green", "up to yellow", "up to red"];
+  const what = ["the concept checks, key words and exit ticket", "the concept checks, key words, green activities, bronze practice and exit ticket", "the concept checks, key words, green and yellow activities, bronze and silver practice, and exit ticket", "everything: the concept checks, key words, all the activities, all the practice and the exit ticket"];
+  let tm = null, open = false;
+  const needs = (k, lv) => { if (k === "kwmatch" || /^cc\d/.test(k) || /^exA\d/.test(k)) return true; let m = k.match(/^a\d+-(green|yellow|red)-/); if (m) return TI.indexOf(m[1]) < lv; m = k.match(/^tp-(bronze|silver|gold)-/); return m ? PT.indexOf(m[1]) < lv : false; };
+  const group = (k) => { if (k === "kwmatch") return "Key words"; let m = k.match(/^cc(\d+)/); if (m) return `L.O.${+m[1] + 1} concept check`; m = k.match(/^a(\d+)-(\w+)-/); if (m) return `L.O.${+m[1] + 1} activity: ${m[2]}`; m = k.match(/^tp-(\w+)-/); if (m) return `Practice: ${m[1]}`; return "Exit ticket"; };
+  const when = (ms) => { const d = new Date(ms), h = d.getHours(), mi = d.getMinutes(); return `${d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" })}, ${h % 12 || 12}${mi ? ":" + String(mi).padStart(2, "0") : ""}${h < 12 ? "am" : "pm"}`; };
+  N.live = () => !!(N.data && N.data.set && !N.data.excused);
+  N.check = () => { // what's left: [{g, done, of, first}], how many are done and how many aren't right yet
+    const lv = +N.data.level || 0, req = reqItems().filter((x) => needs(x[0], lv)), gs = {};
+    req.forEach(([k, d, ok]) => { const g = gs[group(k)] || (gs[group(k)] = { g: group(k), done: 0, of: 0, first: null, wrong: 0 }); g.of++; if (d) { g.done++; if (ok === 0) g.wrong++; } else if (!g.first) g.first = k; });
+    const list = Object.values(gs); return { left: list.filter((g) => g.done < g.of), done: req.filter((x) => x[1]).length, of: req.length, wrong: list.reduce((a, g) => a + g.wrong, 0), firstWrong: (req.find((x) => x[1] && x[2] === 0) || [])[0] };
+  };
+  N.bar = () => {
+    let b = document.getElementById("needbar"); if (!N.live()) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement("div"); b.id = "needbar"; const anchor = document.getElementById("redobar") || document.getElementById("livebar"); if (!anchor) return; anchor.after(b); }
+    const c = N.check(), lv = +N.data.level || 0, late = N.data.due && N.data.due < Date.now(), all = !c.left.length;
+    b.className = all ? "done" : late ? "late" : "";
+    b.innerHTML = `<div class="nb-h"><b>${all ? "✓ You've done everything you need for this lesson." : "📌 This lesson is set for your class."}</b> ${N.data.due ? `<span>${late && !all ? "It was due" : "Due"} <b>${esc(when(N.data.due))}</b>.</span>` : ""}
+      <span>Your target: <b>${esc(LVN[lv])}</b>, which means ${esc(what[lv])}.</span> <span class="nb-n">${c.done} of ${c.of} done${c.wrong ? ` · ${c.wrong} not right yet` : ""}</span>
+      ${all ? (c.wrong ? `<button type="button" data-nw>Have another go at one</button>` : `<span>Hand it in if you haven't yet.</span>`) : `<button type="button" data-nt aria-expanded="${open}">${open ? "Hide what's left" : "Show what's left"}</button>`}</div>
+      ${!all && open ? `<ul class="nb-l">${c.left.map((g) => `<li><span>${esc(g.g)}: <b>${g.done} of ${g.of}</b></span><button type="button" data-k="${esc(g.first)}">Go</button></li>`).join("")}</ul>` : ""}`;
+    const t = b.querySelector("[data-nt]"); if (t) t.onclick = () => { open = !open; N.bar(); };
+    const go = (k) => { goToQuestion(k); setTimeout(() => { const q = document.querySelector(`.q[data-key="${CSS.escape(k)}"]`) || document.querySelector(`[data-key="${CSS.escape(k)}"]`); if (q) q.scrollIntoView({ block: "center", behavior: "smooth" }); }, 300); };
+    b.querySelectorAll("[data-k]").forEach((x) => (x.onclick = () => go(x.dataset.k)));
+    const w = b.querySelector("[data-nw]"); if (w && c.firstWrong) w.onclick = () => go(c.firstWrong);
+  };
+  N.soon = () => { if (!N.live() || tm) return; tm = setTimeout(() => { tm = null; try { N.bar(); } catch (e) { /* the bar is extra */ } }, 600); };
+  // before handing in: say what's still missing, and let them keep working or hand in anyway
+  N.stop = (box, then) => {
+    if (!N.live()) return false; const c = N.check(); if (!c.left.length) return false;
+    box.innerHTML = `<div class="nb-stop"><b>You haven't reached your target for this lesson yet.</b> Still to do: ${c.left.map((g) => `${esc(g.g)} (${g.done} of ${g.of})`).join(", ")}.<div class="nb-btns"><button type="button" class="primary" data-keep>Keep working</button><button type="button" data-anyway>Hand in anyway</button></div><div class="small">If you hand in now, your teacher will see what's missing and may ask you to finish it.</div></div>`;
+    box.querySelector("[data-keep]").onclick = () => { box.innerHTML = ""; open = true; N.bar(); const nb = document.getElementById("needbar"); if (nb) nb.scrollIntoView({ block: "center", behavior: "smooth" }); };
+    box.querySelector("[data-anyway]").onclick = () => { box.innerHTML = ""; then(); };
+    return true;
+  };
+  return N;
+})();
 // ---------- what counts towards "complete" (the Outstanding work list on the staff page) ----------
 // One entry per question that can be required: [key, done 0/1, right 1 / wrong 0 / not known -1, marked by "a" (the page) | "s" (the student) | "t" (the teacher)].
 // Every L.O. activity tier and every practice tier is listed, done or not; the staff page decides which are required from each student's level.
@@ -4174,7 +4220,8 @@ const REDO = (() => {
     const secs = [...new Set(open.flatMap(R.secs))].filter((x) => x !== "ext"), first = secs[0] || "donow", fresh = (() => { try { const v = sessionStorage.getItem("jw-redo-new"); sessionStorage.removeItem("jw-redo-new"); return !!v; } catch (e) { return false; } })();
     if (!b) { b = document.createElement("div"); b.id = "redobar"; const lb = document.getElementById("livebar"); if (!lb) return; lb.after(b); }
     const notes = open.map((r) => r.note).filter(Boolean);
-    b.innerHTML = `<b>↻ Your teacher has asked you to redo ${esc(open.some((r) => (r.parts || []).includes("all")) ? "this lesson" : secs.map(NAME).join(", "))}.</b>${notes.length ? ` <span>“${esc(notes.join(" "))}”</span>` : ""} <span class="small">${fresh ? "Those parts have started again. " : ""}What you handed in before is still in your book. When you've finished, hand in again.</span> <button type="button" data-go>Go to ${esc(NAME(first))}</button>`;
+    const fin = open.some((r) => /^Please (finish|do this lesson)/.test(r.note || "")), names = secs.map(NAME), list = names.length > 6 ? `${names.slice(0, 5).join(", ")} and ${names.length - 5} more` : names.join(", ");
+    b.innerHTML = `<b>↻ Your teacher has asked you to ${fin ? "finish" : "redo"} ${esc(open.some((r) => (r.parts || []).includes("all")) ? "this lesson" : list)}.</b>${notes.length ? ` <span>“${esc(notes.join(" "))}”</span>` : ""} <span class="small">${fresh ? "Those parts have started again. " : ""}What you handed in before is still in your book. When you've finished, hand in again.</span> <button type="button" data-go>Go to ${esc(NAME(first))}</button>`;
     b.querySelector("[data-go]").onclick = () => { if (/^q:/.test(first)) { const k = first.slice(2); goToQuestion(k); setTimeout(() => { const q = document.querySelector(`.q[data-key="${CSS.escape(k)}"]`); if (q) q.scrollIntoView({ block: "center" }); }, 300); return; } const t = document.querySelector(`#student .tabs button[data-sec="${first}"]`); if (t) t.click(); scrollTo({ top: 0 }); };
     if (fresh) b.querySelector("[data-go]").click();
   };
@@ -4887,9 +4934,9 @@ KEEP = (() => {
     if (j.sv && (!mine || !state.owner || (j.sv.at || 0) > (state.savedAt || 0) + 1000)) return adopt(j.sv, me); // a Chromebook that hasn't kept this student's work yet takes the saved copy
     if (!j.sv && !mine) return adopt(null, me);
     checked = true; state.owner = me;
-    REDO.list = Array.isArray(j.redo) ? j.redo : [];
+    REDO.list = Array.isArray(j.redo) ? j.redo : []; NEEDUI.data = j.need || null;
     if (REDO.apply()) { state.savedAt = Date.now(); try { localStorage.setItem(SAVE, JSON.stringify(state)); } catch (e) { /* storage not available */ } dirty = true; await push(); try { sessionStorage.setItem("jw-redo-new", "1"); } catch (e) { /* none */ } leaving = true; location.reload(); return; }
-    REDO.bar();
+    REDO.bar(); NEEDUI.bar();
     save(); dirty = true; push(); // keep the owner on this device, so a quick refresh doesn't fetch the copy again
   }
   function adopt(sv, me) {
