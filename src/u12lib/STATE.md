@@ -164,3 +164,10 @@ Live Drive ids (00:00 08-12 republish of every lesson; home unchanged): manifest
 - Code.gs changed (settings.pmark, needFor.pm, Stuck sheet, stuck/stuckseen). Needs pasting + Manage deployments.
 - Checked: all 1,020 practice keys generate ≥6 different questions in 8, model answers pass checkPart; test t27_chain.py.
 - Live: manifest 1-eLoASzt2cNBcy0oR6F3ckOa8giusDjE, home cd46892a3975; 17:21–17:24 batch trashed.
+
+## 2026-12-08 19:10 — Notepad preview, hand-in links, own generators for 299 practice questions
+- Notepad work shows under every question (npPrevFor, on npclose / tab change / load), just above the answer box. Written cards already did this.
+- Hand-in table rows link to their question (tr[data-hgo] → jumpTo: opens the tab, scrolls, flashes). cc/peer/bu/kwmatch now carry data-key so the jump finds them.
+- psim/<lid>.js (injected by build.py after <lid>.lesson.js): PSIM["tier-i"] = (v) => {q, a, parts?, ms?, hint?}. PG helpers in lesson.html (rng, int, pick, num/text/choice/yn parts, bank, mix, mean/median/range...). PCHAIN prefers PSIM over L.pmap. Questions with no parts are always self-marked.
+- 299 of the 300 weakly matched practice questions (sim < .35 in /tmp/pq/low.txt) now have their own generator; u5-l2 silver-1 left on the activity match (already the same question type). Checker: /tmp/pq/psimchk.py <lids>; all-lessons: /tmp/pq/chk2.py (1020 keys, ≥5 different questions in 8).
+- No Code.gs change. Live: manifest 1jeilNNjFtOXqsEd7a_V5IikntAGbdC10; lessons uploaded 19:06–19:10; home still cd46892a3975; 18:13–18:17 lesson batch trashed.

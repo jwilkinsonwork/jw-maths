@@ -1,0 +1,14 @@
+// U9-L9: similar questions for the practice questions the activity generators don't match well
+const PSIM = (() => { const P = PG, S = {};
+  const RUN = (r) => { let t; do { t = [...Array(5)].map(() => P.int(r, 10, 18)); } while (new Set(t).size < 4); const o = P.int(r, 30, 45); return { t, o, all: P.shuffle(r, [...t, o]) }; };
+  S["bronze-3"] = (v) => { const x = RUN(P.rng(v)); return { q: `Six runners' times (minutes): ${P.list(x.all)}. Which time is an outlier?`, a: `${x.o}: much bigger than the rest`, parts: [P.num(x.o, "Outlier")], hint: "Which value is far from all the others?" }; };
+  S["silver-4"] = (v) => { const x = RUN(P.rng(v)); return { q: `Six runners' times (minutes): ${P.list(x.all)}. Which average best describes a typical time: the mean or the median? Why?`, a: `The median (${P.f(P.median(x.all))}): the ${x.o} pulls the mean up to ${P.f(P.r(P.mean(x.all), 2))}`, parts: [P.choice(["The mean", "The median"], 1, "Best average")], hint: "Does the outlier affect the mean or the median more?" }; };
+  S["gold-4"] = (v) => { const r = P.rng(v); let x, m, need; do { x = RUN(r); m = P.int(r, 11, 16); need = 6 * m - P.sum(x.t); } while (need < 5 || need > 25);
+    return { q: `Six runners' times (minutes): ${P.list(x.all)}. Take out the ${x.o}. What time would a new runner need so the mean of the six times is ${m}?`, a: `6 × ${m} = ${6 * m}. ${6 * m} − ${P.sum(x.t)} = ${need} minutes`, parts: [P.num(need, "Time (minutes)")], hint: "Find the total six times you need, then take away the five you have." }; };
+  const SC = (r) => { let s; do { s = [...Array(P.int(r, 6, 8))].map(() => P.int(r, 5, 25)).sort((a, b) => a - b); } while (new Set(s).size < s.length - 1); return s; };
+  S["gold-1"] = (v) => { const r = P.rng(v), s = SC(r), x = P.int(r, 3, 28), ns = [...s, x];
+    return { q: `Scores: ${P.list(s)}. One more score of ${x} is added. What is the new median?`, a: `In order: ${P.list(ns.slice().sort((a, b) => a - b))}. Median ${P.f(P.median(ns))}`, parts: [P.num(P.median(ns), "New median")], hint: "Put all the scores in order again." }; };
+  S["gold-2"] = (v) => { const r = P.rng(v); let s; do { s = SC(r); } while (s.filter((x) => x === s[s.length - 1]).length > 1 || new Set(s).size === s.length); const big = s[s.length - 1], nb = big + P.int(r, 20, 70);
+    const ns = [...s.slice(0, -1), nb], ch = [P.mean(ns) !== P.mean(s), P.median(ns) !== P.median(s), false, P.range(ns) !== P.range(s)];
+    return { q: `Scores: ${P.list(s)}. The ${big} is changed to ${nb}. Which of the mean, median, mode and range change?`, a: "The mean and the range. The median and the mode stay the same", parts: ["Mean", "Median", "Mode", "Range"].map((n, i) => P.yn(ch[i], `${n} changes?`)), hint: "Changing the biggest value doesn't change the middle or the most common." }; };
+  return S; })();

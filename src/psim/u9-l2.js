@@ -1,0 +1,18 @@
+// U9-L2: similar questions for the practice questions the activity generators don't match well
+const PSIM = (() => { const P = PG, S = {};
+  // a grouped frequency table of times (minutes), groups of width 15
+  const TB = (r) => { const w = P.pick(r, [10, 15, 20]), f = [0, 0, 0, 0].map(() => P.int(r, 2, 12)); return { w, f, g: f.map((_, i) => [i * w, i * w + w - 1]), n: P.sum(f), txt: f.map((x, i) => `${i * w}–${i * w + w - 1} minutes: ${x}`).join("; ") }; };
+  S["bronze-0"] = (v) => { const r = P.rng(v), t = TB(r), i = P.int(r, 0, 3); return { q: `A table of reading times: ${t.txt}. What is the frequency for ${t.g[i][0]}–${t.g[i][1]} minutes?`, a: `${t.f[i]}`, parts: [P.num(t.f[i], "Frequency")], hint: "The frequency is how many are in that group." }; };
+  S["bronze-4"] = (v) => { const r = P.rng(v), n = P.int(r, 6, 23), g = Math.floor(n / 5), m = n % 5;
+    return { q: `Draw the tally for a frequency of ${n}. How many gates (groups of 5) and how many single marks?`, a: `${g} gate${g === 1 ? "" : "s"} and ${m} mark${m === 1 ? "" : "s"}`, parts: [P.num(g, "Gates"), P.num(m, "Single marks")], hint: "Each gate is 5: four lines and one across." }; };
+  S["gold-0"] = (v) => { const r = P.rng(v), t = TB(r), cut = t.w + Math.floor(t.w / 3), most = t.f[0] + t.f[1], least = t.f[0];
+    return { q: `A table of reading times: ${t.txt}. What is the most people who could have read for less than ${cut} minutes? The least?`, a: `Most: ${t.f[0]} + ${t.f[1]} = ${most} (if all of ${t.g[1][0]}–${t.g[1][1]} were under ${cut}). Least: ${least}`, parts: [P.num(most, "Most"), P.num(least, "Least")], hint: `Everyone in ${t.g[0][0]}–${t.g[0][1]} is under ${cut}. The group ${t.g[1][0]}–${t.g[1][1]} might be all, or none.` }; };
+  S["gold-1"] = (v) => { const r = P.rng(v), w = P.pick(r, [5, 10, 15, 20, 25]), s = P.pick(r, [0, 0, 10]), bad = [0, 1, 2].map((i) => `${s + i * w}–${s + i * w + w}`), shared = [s + w, s + 2 * w];
+    return { q: `Why are ${bad.join(", ")} bad groups? Which values are in two groups?`, a: `${shared.join(" and ")} are in two groups. Better: ${[0, 1, 2].map((i) => `${s + i * w}–${s + i * w + w - 1}`).join(", ")} (or 'to under' for measured data)`, parts: [P.num(shared[0], "Smaller value in two groups"), P.num(shared[1], "Larger value in two groups")], hint: "Look at where one group ends and the next begins." }; };
+  S["gold-3"] = (v) => { const r = P.rng(v); let t; do { t = TB(r); } while ((100 * (t.f[2] + t.f[3]) / t.n) % 1);
+    const p = 100 * (t.f[2] + t.f[3]) / t.n;
+    return { q: `A table of reading times: ${t.txt}. What percentage read for at least ${2 * t.w} minutes?`, a: `${t.f[2] + t.f[3]} out of ${t.n} = ${p}%`, parts: [P.num(p, "Percentage")], hint: "Add the frequencies from that group up, then divide by the total." }; };
+  S["silver-1"] = (v) => { const r = P.rng(v), t = TB(r), i = P.int(r, 0, 3); return { q: `A table of reading times: ${t.txt}. What fraction read for ${t.g[i][0]}–${t.g[i][1]} minutes?`, a: `${t.f[i]}/${t.n}${P.gcd(t.f[i], t.n) > 1 ? ` = ${P.frac(t.f[i], t.n)}` : ""}`, parts: [P.num(t.f[i] / t.n, "Fraction")], hint: "Frequency of the group ÷ total frequency." }; };
+  S["silver-3"] = (v) => { const r = P.rng(v), w = P.pick(r, [2, 3, 5]), lo = P.int(r, 1, 15), n = P.pick(r, [3, 4, 5]), hi = lo + w * n - 1, g = [...Array(n)].map((_, i) => `${lo + i * w}–${lo + i * w + w - 1}`);
+    return { q: `Write equal groups of width ${w} for whole numbers from ${lo} to ${hi}. How many groups do you need? What is the last group?`, a: g.join(", "), parts: [P.num(n, "Number of groups"), P.num(lo + (n - 1) * w, "Last group starts at"), P.num(hi, "Last group ends at")], hint: `Each group holds ${w} whole numbers.` }; };
+  return S; })();

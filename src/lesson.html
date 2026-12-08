@@ -2829,12 +2829,12 @@ const CORR = "#1E6FFF", VERDICT = { ok: "✓ Correct", no: "✗ Not yet" };
 function exVerdict(k) { const f = state.npFb && state.npFb[k], v = ((f && f.w) || []).filter((x) => x.k && (x.s === VERDICT.ok || x.s === VERDICT.no)).pop(); return v ? v.s === VERDICT.ok : null; }
 const WORK_LOW = 40; // less ink than this before seeing the answer: barely any working
 // what the student has written so far, shown in the card (read-only) so they can check it before they press the button; press it to open the notepad
-function workPrev(key, box) {
+function workPrev(key, box, msg) {
   const d = state.np && state.np[key]; if (!d || !NP.hasWork(key)) { box.hidden = true; box.replaceChildren(); return; }
   box.hidden = false; const w = Math.max(260, Math.min(620, (box.parentElement && box.parentElement.clientWidth || 560) - 4));
   const cv = npCanvas(Object.assign({}, d, { set: d.set || state.npSet || null }), (state.npFb || {})[key] || null, w, true, true);
   const b = document.createElement("button"); b.type = "button"; b.className = "wq-prev-pad"; b.dataset.np = key; b.title = "Open the notepad to add to it"; b.appendChild(cv);
-  const h = document.createElement("div"); h.className = "wq-prev-h"; h.innerHTML = `<b>Your work</b><span class="small muted">check it, then press the button below. Tap your work to add to it.</span>`;
+  const h = document.createElement("div"); h.className = "wq-prev-h"; h.innerHTML = `<b>Your work</b><span class="small muted">${msg || "check it, then press the button below. Tap your work to add to it."}</span>`;
   box.replaceChildren(h, b);
 }
 function wCard(key, num, numCol, item, o = {}) {
@@ -2887,10 +2887,39 @@ function wCard(key, num, numCol, item, o = {}) {
 // after 3 wrong in a row the teacher is told (a lasting flag on the staff page, and live help if the class is live) and so is the student.
 // The questions come from the lesson's own generators for the same skill (L.pmap: practice question -> generator slots).
 // The teacher's setting (Settings: practice follow-ups) decides how they're marked: an answer box the page checks, or self-marked.
+// ---------- helpers for the practice generators written for one practice question (psim/<lesson>.js -> PSIM["bronze-3"] = (v) => question) ----------
+const PG = (() => {
+  const G = {};
+  G.rng = (v, salt = 0) => { let a = (Math.imul(v + 1, 2654435761) ^ Math.imul(salt + 7, 40503)) >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+  G.int = (r, a, b) => a + Math.floor(r() * (b - a + 1));
+  G.pick = (r, arr) => arr[Math.floor(r() * arr.length)];
+  G.shuffle = (r, arr) => { const x = arr.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; };
+  G.r = (x, dp = 10) => Math.round(x * 10 ** dp) / 10 ** dp; // tidy floating point
+  G.f = (x, dp) => { const v = dp === undefined ? G.r(x) : G.r(x, dp); const [i, d] = (dp === undefined ? String(v) : v.toFixed(dp)).split("."); return (i.replace(/\B(?=(\d{3})+(?!\d))/g, ",")) + (d !== undefined ? "." + d : ""); };
+  G.m = (x, dp = 2) => "£" + G.f(x, Number.isInteger(x) && dp === 2 ? 0 : dp); // money
+  G.num = (v, label, o = {}) => Object.assign({ t: "num", v: G.r(v), label }, o);
+  G.text = (words, label) => ({ t: "text", v: [].concat(words).map((w) => String(w).toLowerCase().replace(/\s+/g, "").replace(/[−–]/g, "-")), label });
+  G.choice = (opts, right, label) => ({ t: "choice", opts, v: typeof right === "number" ? right : opts.indexOf(right), label });
+  G.yn = (v, label) => ({ t: "yn", v: !!v, label });
+  G.gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+  G.sum = (a) => a.reduce((x, y) => x + y, 0);
+  G.mean = (a) => G.sum(a) / a.length;
+  G.median = (a) => { const s = a.slice().sort((x, y) => x - y), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
+  G.range = (a) => Math.max(...a) - Math.min(...a);
+  G.list = (a) => a.map((x) => G.f(x)).join(", ");
+  G.frac = (n, d) => { const g = G.gcd(n, d); return `${n / g}/${d / g}`; };
+  // a fixed set of questions in a shuffled order (for questions about ideas rather than numbers)
+  G.bank = (items) => (v) => { const it = items[((v % items.length) + items.length) % items.length]; return typeof it === "function" ? it(G.rng(v, 3)) : it; };
+  // a mix: each version picks one of several generators
+  G.mix = (...gens) => (v) => gens[v % gens.length](Math.floor(v / gens.length) + v);
+  return G;
+})();
 const PCHAIN = (() => {
   const NEED = 3, C = {};
-  const slots = (key) => { const m = String(key).match(/^tp-(\w+)-(\d+)$/); return m && L.pmap && typeof SIM === "object" && SIM && L.pmap[`${m[1]}-${m[2]}`] || null; };
-  C.can = (key) => !!slots(key);
+  const pk = (key) => { const m = String(key).match(/^tp-(\w+)-(\d+)$/); return m ? `${m[1]}-${m[2]}` : null; };
+  const own = (key) => { const k = pk(key); return k && typeof PSIM === "object" && PSIM && typeof PSIM[k] === "function" ? PSIM[k] : null; }; // written for this practice question
+  const slots = (key) => { const k = pk(key); return k && L.pmap && typeof SIM === "object" && SIM && L.pmap[k] || null; };
+  C.can = (key) => !!(own(key) || slots(key));
   const mode = () => (NEEDUI && NEEDUI.data && NEEDUI.data.pm === "self" ? "self" : "box");
   const seed = (key) => { let h = 0; for (const c of String(key)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return 300 + (h % 97) * 37; };
   const label = (key) => QLABEL[key] || "a practice question";
@@ -2898,15 +2927,18 @@ const PCHAIN = (() => {
   function question(key, ch, n) {
     if (!ch.qs[n]) {
       // a question is new if its wording, answer or graph is new (graph questions keep their wording and change the data)
-      const sl = slots(key), id = (Q) => `${Q.q}|${Q.a}|${Q.graph ? JSON.stringify(Q.graph).length : 0}`, seen = new Set(Object.values(ch.qs).map((x) => x.id || x.q));
+      const gen = own(key), sl = gen ? ["P"] : slots(key), id = (Q) => `${Q.q}|${Q.a}|${Q.graph ? JSON.stringify(Q.graph).length : 0}`, seen = new Set(Object.values(ch.qs).map((x) => x.id || x.q));
       let pick = null;
-      for (let j = 0; j < 40 && !pick; j++) { const s = sl[(n - 1 + j) % sl.length], v = seed(key) + n * 3 + j; try { const Q = SIM.make(s, v); if (Q && Q.q && (!seen.has(id(Q)) || j === 39)) pick = { s, v, q: Q.q, id: id(Q) }; } catch (e) { /* try the next version */ } }
+      for (let j = 0; j < 40 && !pick; j++) { const s = sl[(n - 1 + j) % sl.length], v = seed(key) + n * 3 + j; try { const Q = gen ? gen(v) : SIM.make(s, v); if (Q && Q.q && (!seen.has(id(Q)) || j === 39)) pick = { s, v, q: Q.q, id: id(Q) }; } catch (e) { /* try the next version */ } }
       if (!pick) return null;
       ch.qs[n] = Object.assign(pick, { m: mode() }); save();
     }
-    const x = ch.qs[n]; let Q; try { Q = SIM.make(x.s, x.v); } catch (e) { return null; }
-    let h = null; try { h = SIM.hint(x.s); } catch (e) { h = null; }
-    return Object.assign({}, Q, { mode: x.m, help: typeof h === "object" && h ? h : h ? { hint: h } : {} });
+    const x = ch.qs[n], gen = x.s === "P" ? own(key) : null; let Q; try { Q = gen ? gen(x.v) : SIM.make(x.s, x.v); } catch (e) { return null; }
+    if (!Q) return null;
+    let h = null; if (gen) h = Q.hint ? { hint: Q.hint, how: Q.how } : null; else { try { h = SIM.hint(x.s); } catch (e) { h = null; } }
+    // questions that can't be checked by the page (explain, sketch...) are always self-marked
+    const md = x.m === "box" && Q.parts && Q.parts.length ? "box" : "self";
+    return Object.assign({}, Q, { mode: md, help: typeof h === "object" && h ? h : h ? { hint: h } : {} });
   }
   // what the student sees before trying: the hint after 1 wrong in a row, the steps too after 2
   function helpHTML(Q, miss) {
@@ -2964,7 +2996,7 @@ const PCHAIN = (() => {
       box.innerHTML = `<div class="pc-h"><b>${ch.done ? "✓ 3 right in a row. You've got this one." : "Similar questions: get 3 right in a row"}</b><span class="pc-dots" aria-label="${ch.streak} right in a row">${dots}</span>${past ? `<span class="pc-hist">${past}</span>` : ""}</div>${ch.flagged && !ch.done ? `<div class="pc-told" role="status">✋ <b>Your teacher has been told</b> you're finding this one tricky. Keep going: read the hint and the steps, and have another go.</div>` : ""}<div class="pc-card"></div><div class="qactions pc-next" hidden><button type="button" class="primary" data-more>Next similar question</button></div>`;
       const n = ch.n, k = `${key}~c${n}`, Q = question(key, ch, n), host = box.querySelector(".pc-card");
       if (!Q) { host.innerHTML = `<p class="small muted">Couldn't make a similar question. Ask your teacher.</p>`; return; }
-      const extra = `<div class="small muted" style="margin:-2px 0 6px"><i>Similar question ${n}: the same skill with new numbers.</i></div>` + helpHTML(Q, ch.miss);
+      const extra = `<div class="small muted" style="margin:-2px 0 6px"><i>Similar question ${n}: the same skill, a new question.</i></div>` + helpHTML(Q, ch.miss);
       const finished = (ok) => {
         if (ch.hist.length >= n) return; // marked already
         ch.hist.push(ok ? 1 : 0); ch.streak = ok ? ch.streak + 1 : 0; ch.miss = ok ? 0 : ch.miss + 1;
@@ -2974,7 +3006,7 @@ const PCHAIN = (() => {
       };
       let card;
       if (Q.mode === "self") {
-        card = wCard(k, "↻", col, { q: Q.q, a: Q.a, graph: Q.graph, ms: ["Your method is written out, step by step", `Your final answer: ${Q.a}`] }, { chain: true, note: extra });
+        card = wCard(k, "↻", col, { q: Q.q, a: Q.a, graph: Q.graph, ms: Q.ms || ["Your method is written out, step by step", `Your final answer: ${Q.a}`] }, { chain: true, note: extra });
         card.addEventListener("checked", () => { const st = state[k] || {}; if (st.markedAt) finished(!!(st.log && st.log[0] ? st.log[0].ok : st.ok)); });
       } else card = boxCard(k, "↻", col, Q, extra, finished);
       host.appendChild(card);
@@ -3017,6 +3049,18 @@ function exWCard(key, num, item) {
   paint();
   return el;
 }
+// any other question: what they wrote in its notepad shows under the question when they press Done
+function npPrevFor(key) {
+  if (!key) return; const q = [...document.querySelectorAll(`#student .q[data-key="${CSS.escape(key)}"]`)].find((x) => !x.classList.contains("wq")); if (!q) return;
+  let box = q.querySelector(":scope > .np-prev");
+  if (!box) { box = document.createElement("div"); box.className = "wq-prev np-prev"; box.hidden = true; let at = q.querySelector(":scope .part, :scope .qactions"); while (at && at.parentElement !== q) at = at.parentElement; if (at) q.insertBefore(box, at); else { const qt = q.querySelector(":scope > .qt"); (qt ? qt : q.firstChild).after(box); } }
+  workPrev(key, box, "from your notepad. Tap it to add to it.");
+}
+document.addEventListener("npclose", (e) => { const k = String(e.detail || ""); requestAnimationFrame(() => npPrevFor(k)); });
+// and when a tab opens (or the page loads), for every notepad that already has work in it
+const npPrevAll = () => { if (!state.np) return; Object.keys(state.np).forEach((k) => { try { if (NP.hasWork(k)) npPrevFor(k); } catch (e) { /* the preview is extra */ } }); };
+document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("#student .tabs button[data-sec], .tierpick button")) setTimeout(npPrevAll, 80); });
+setTimeout(npPrevAll, 1200);
 document.addEventListener("npfb", (e) => document.querySelectorAll(`.wq[data-key="${CSS.escape(String(e.detail || ""))}"]`).forEach((c) => { c.dispatchEvent(new CustomEvent("npfb")); c.dispatchEvent(new CustomEvent("checked", { bubbles: true })); }));
 const WRITTEN_PRACTICE = !!(L && L.tiered && Object.values(L.tiered).some((a) => (a || []).some((r) => r && r[3] && r[3].ms)));
 // the practice diagram(s) a tiered question refers to ("Shapes 1: …", "Graph 1: …", "Grids A–D: …"), shown in its card and so in its notepad
@@ -3186,7 +3230,7 @@ function buildStudent() {
     },
     kw() {
       const d = document.createElement("div");
-      d.innerHTML = `<h2>Key Words: Match the Definitions</h2><p class="intro">Click a word, then click its definition. When every word is joined, your matches are checked.</p><div class="st-match"></div>`;
+      d.innerHTML = `<h2>Key Words: Match the Definitions</h2><p class="intro">Click a word, then click its definition. When every word is joined, your matches are checked.</p><div class="st-match" data-key="kwmatch"></div>`;
       openMatch(d.querySelector(".st-match"), { inline: true, restore: { done: !!(state.kwmatch && state.kwmatch.ok) }, onCheck: (r) => { const st = state.kwmatch || (state.kwmatch = { tries: 0 }); st.tries++; st.ok = st.ok || r.ok;
         if (!st.first) st.first = r.link; st.last = r.link; (st.log || (st.log = [])).push({ t: Date.now(), ok: !!r.ok, right: r.right, n: r.n }); save(); } });
       return d;
@@ -3278,7 +3322,7 @@ function buildStudent() {
       mountAnim(w.firstElementChild, SECVIZ[cy.sectionAnim], 400);
     }
     if (typeof BUILDUP === "object" && BUILDUP && BUILDUP[ci]) {
-      const b = document.createElement("div"); b.className = "q";
+      const b = document.createElement("div"); b.className = "q"; b.dataset.key = `bu${ci}`;
       b.innerHTML = `<div class="qt"><span class="qn" style="background:var(--green)">Build it up</span>${tex(BUILDUP[ci].title)}</div><div class="bu-host"></div>`;
       d.appendChild(b);
       mountBuildUp(b.querySelector(".bu-host"), BUILDUP[ci], { store: { load: () => state[`bu${ci}`], save: (o) => { state[`bu${ci}`] = o; save(); } } });
@@ -3290,7 +3334,7 @@ function buildStudent() {
       const W2 = p.wedo; d.appendChild(qCard(`wd${ci}-${pi}`, `We do ${pi + 1}`, "var(--blue)", W2.q, (W2.steps || []).join(" → ") || "", null, W2.graph ? `<div class="svgwrap" style="max-width:300px">${graph(W2.graph, 300)}</div>` : ""));
     });
     if (cy.cloze) {
-      const c = document.createElement("div"); c.className = "q";
+      const c = document.createElement("div"); c.className = "q"; c.dataset.key = `cc${ci}`;
       c.innerHTML = `<div class="qt"><span class="qn" style="background:var(--amber)">Concept check</span>Drag each word into a gap, or click a word and then click a gap. Then press Check.</div>${clozeHTML(cy.cloze)}`;
       d.appendChild(c);
       wireCloze(c, (r) => { const st = state[`cc${ci}`] || (state[`cc${ci}`] = {}); st.tries = r.tries; st.ok = st.ok || r.ok; (st.log || (st.log = [])).push({ t: Date.now(), fill: r.fill, ok: r.ok }); st.answers = r.answers; save(); });
@@ -3298,7 +3342,7 @@ function buildStudent() {
     cy.mcqs.forEach((m, mi) => d.appendChild(studentMCQ(m, `mc${ci}-${mi}`, mi + 1)));
     cy.miscons.forEach((m, mi) => {
       const pr = document.createElement("div"); pr.className = "q";
-      const key = `peer${ci}-${mi}`, st = state[key] || (state[key] = {});
+      const key = `peer${ci}-${mi}`, st = state[key] || (state[key] = {}); pr.dataset.key = key;
       pr.innerHTML = `<div class="qt"><span class="qn" style="background:var(--pink)">Peer review</span>${tex(m.task)}</div>${m.graph ? `<div class="svgwrap" style="max-width:280px">${graph(m.graph, 280)}</div>` : ""}<div class="work"><div class="who">${esc(m.who)}'s working: tap the first line that is wrong</div>${m.lines.map((l, i) => `<div class="wline clickline" data-i="${i}" tabindex="0" role="button"><span class="n">${i + 1}</span>${esc(l)}<span class="mk"></span></div>`).join("")}</div><div class="fb small" style="margin-top:6px"></div><div class="model hidden"><b>Line ${m.wrong + 1}:</b> ${tex(m.why)}<br><b>Correct working:</b> ${(Array.isArray(m.fix) ? m.fix : [m.fix]).map(tex).join("<br>")}</div>`;
       const pick = (i) => {
         if (st.first === undefined) st.first = i;
@@ -3359,7 +3403,8 @@ const GAMEFORM = { url: "", name: "", lesson: "", score: "", accuracy: "", stage
 const QLABEL = {}; // question key → "Part 1 · Activity Q2", filled in by gather()
 function gather() {
   const rows = [];
-  const add = (sec, label, key, total, kind) => {
+  const add = (sec, label, key, total, kind) => { const n0k = rows.length; add1(sec, label, key, total, kind); for (let i = n0k; i < rows.length; i++) if (!rows[i].key) rows[i].key = key; };
+  const add1 = (sec, label, key, total, kind) => {
     QLABEL[key] = `${sec} · ${label}`; const n0 = rows.length;
     try { return add0(sec, label, key, total, kind); } finally { for (let j = n0; j < rows.length; j++) { rows[j].key = key; rows[j].kind = kind || ""; } }
   };
@@ -3470,7 +3515,7 @@ function handinSection() {
     d.querySelector("[data-score]").innerHTML = `<b>${esc(score)}</b><br><span class="small">${rows.filter((r) => r.tried).length} of ${rows.length} questions tried</span>`;
     d.querySelector("[data-who]").textContent = `${nm.value || "(no name)"} · ${cl.value || "(no class)"} · ${new Date().toLocaleString("en-GB")}`;
     d.querySelector("[data-pads]").innerHTML = recordSummary() + workbookHTML(false);
-    d.querySelector("tbody").innerHTML = rows.map((r) => `<tr><td>${esc(r.sec)}</td><td>${esc(r.label)}</td><td class="${r.cls}">${esc(r.status)}${r.note ? `<br><span class="small muted">Their answer: ${esc(r.note)}</span>` : ""}</td></tr>`).join("");
+    d.querySelector("tbody").innerHTML = rows.map((r) => `<tr${r.key ? ` class="hgo" data-hgo="${esc(r.key)}" tabindex="0" role="link" title="Go to this question"` : ""}><td>${esc(r.sec)}</td><td>${esc(r.label)}</td><td class="${r.cls}">${esc(r.status)}${r.note ? `<br><span class="small muted">Their answer: ${esc(r.note)}</span>` : ""}</td></tr>`).join("");
     // compact text for the form: one line per section, wrong items listed with the typed answer
     const secs = [...new Set(rows.filter((r) => !r.ext).map((r) => r.sec))];
     const detail = secs.map((sc) => {
@@ -3723,6 +3768,11 @@ const NP = (() => {
 .mq-alert { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #0F3D45; color: #fff; padding: 10px 16px; border-radius: 10px; z-index: 99999; }
 @media (max-width: 800px) { .mq { grid-template-columns: 1fr; } .mq-list { position: static; max-height: 240px; } } .wq-row button.sel[data-v="1"] { background: var(--teal); color: #fff; border-color: var(--teal); } .wq-row button.sel[data-v="0"] { background: var(--coral); color: #fff; border-color: var(--coral); }
 .wq-blue { color: #1E6FFF !important; border-color: #1E6FFF !important; }
+tr.hgo { cursor: pointer; } tr.hgo:hover td, tr.hgo:focus-visible td { background: #EEF6F4; } tr.hgo:focus-visible { outline: 3px solid var(--teal, #1F8A7A); outline-offset: -3px; }
+tr.hgo td:nth-child(2) { text-decoration: underline; text-decoration-color: #9BC9C0; text-underline-offset: 3px; }
+@media print { tr.hgo td:nth-child(2) { text-decoration: none; } }
+.jump-flash { animation: jumpFlash 2.2s ease-out; } @keyframes jumpFlash { 0%, 30% { box-shadow: 0 0 0 4px #F2B33D; } 100% { box-shadow: 0 0 0 0 rgba(242,179,61,0); } }
+@media (prefers-reduced-motion: reduce) { .jump-flash { animation: none; outline: 4px solid #F2B33D; } }
 .pc { margin: 12px 0 4px; padding: 10px 12px 12px; border: 2px dashed #E7B23C; border-radius: 14px; background: #FFFBF1; }
 .pc-h { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 8px; }
 .pc-dots { display: inline-flex; gap: 6px; } .pc-dot { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #E7B23C; display: inline-grid; place-items: center; font: 700 13px var(--display, sans-serif); color: #fff; }
@@ -4351,8 +4401,20 @@ const REDO = (() => {
   return R;
 })();
 // show the tab a question is on (the notepad alert can come in while the student is somewhere else)
+// open the question's tab, scroll to it and make it flash, so the student doesn't have to hunt for it
+function jumpTo(k) {
+  goToQuestion(k);
+  const find = () => { const all = [...document.querySelectorAll("#student .q[data-key], #student [data-key]")].filter((x) => x.offsetParent);
+    const b = String(k).split("~")[0];
+    return all.find((x) => x.dataset.key === k) || all.filter((x) => String(x.dataset.key).split("~")[0] === b).pop() || null; };
+  let n = 0; const tick = () => { const el = find(); if (!el && n++ < 8) return setTimeout(tick, 120); if (!el) return;
+    el.scrollIntoView({ block: "center", behavior: "smooth" }); el.classList.remove("jump-flash"); void el.offsetWidth; el.classList.add("jump-flash"); setTimeout(() => el.classList.remove("jump-flash"), 2400); };
+  setTimeout(tick, 150);
+}
+document.addEventListener("click", (e) => { const r = e.target.closest && e.target.closest("tr[data-hgo]"); if (r && r.closest("#student")) jumpTo(r.dataset.hgo); });
+document.addEventListener("keydown", (e) => { if (e.key !== "Enter" && e.key !== " ") return; const r = e.target.closest && e.target.closest("tr[data-hgo]"); if (r && r.closest("#student")) { e.preventDefault(); jumpTo(r.dataset.hgo); } });
 function goToQuestion(k) {
-  const b = k.split("~")[0], m = b.match(/^(?:a|cc|peer|prob|mc)(\d+)/), sec = /^dn/.test(b) ? "donow" : /^tp-/.test(b) ? "practice" : /^ex[AB]/.test(b) ? "exit" : /^kw/.test(b) ? "kw" : m ? `p${+m[1] + 1}` : null;
+  const b = k.split("~")[0], m = b.match(/^(?:a|cc|peer|prob|mc|wd|bu|hinge)(\d+)/), sec = /^dn/.test(b) ? "donow" : /^tp-/.test(b) ? "practice" : /^ex[AB]/.test(b) ? "exit" : /^kw/.test(b) ? "kw" : m ? `p${+m[1] + 1}` : null;
   const t = sec && document.querySelector(`#student .tabs button[data-sec="${sec}"]`); if (t && t.getAttribute("aria-pressed") !== "true") t.click();
 }
 // open a question's notepad from its 📝 button
