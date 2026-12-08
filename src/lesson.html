@@ -2472,6 +2472,7 @@ function setMenu() {
         `<div class="set-sub set-subsw"><span>Names button on the main page</span><button type="button" class="set-sw${namesBtnOn() ? " on" : ""}" data-a="namesbtn" role="switch" aria-checked="${namesBtnOn()}"><i></i>${namesBtnOn() ? "On" : "Off"}</button></div>` +
         (LIVE.url ? `<div class="set-row"><div><b>📡 Live class</b><span>See who's working, idle or on another tab</span></div><button type="button" data-a="live">Open</button></div>` : "") +
         (LIVE.url ? `<div class="set-row"><div><b>📚 Student books</b><span>Each student's work for a unit, lesson by lesson; class lists and book codes</span></div><button type="button" data-a="books">Open</button></div>` : "") +
+        (LIVE.url ? `<div class="set-row"><div><b>✓ Mark by question</b><span>One question at a time: what everyone in a class wrote, with pass or fail for each</span></div><button type="button" data-a="markq">Open</button></div>` : "") +
         `<div class="set-row"><div><b>🖨 Print</b><span>Student worksheet or answer key</span></div><button type="button" data-a="print">Open</button></div>` : "") +
       (teacher ? `<div class="set-row"><div><b>Pace tracker</b><span>Shows if you're ahead or behind the planned timings</span></div><button type="button" class="set-sw${p.on ? " on" : ""}" data-a="pace" role="switch" aria-checked="${!!p.on}"><i></i>${p.on ? "On" : "Off"}</button></div>` +
         (p.on ? `<div class="set-sub">Lesson clock <b class="set-clock"></b><button type="button" data-a="pause">${p.paused ? "▶ Carry on" : "❚❚ Pause"}</button><button type="button" data-a="restart">↺ Restart</button></div>` : "") : "") +
@@ -2493,6 +2494,7 @@ function setMenu() {
     if (a === "names") { mn.remove(); btn.setAttribute("aria-expanded", "false"); openPicker(); }
     if (a === "live") { mn.remove(); btn.setAttribute("aria-expanded", "false"); openLive(); return; }
     if (a === "books") { mn.remove(); btn.setAttribute("aria-expanded", "false"); BOOKS.shelf(); return; }
+    if (a === "markq") { mn.remove(); btn.setAttribute("aria-expanded", "false"); MARKQ.open(); return; }
     if (a === "print") { mn.remove(); btn.setAttribute("aria-expanded", "false"); openPrint(); }
     if (a === "tr") { mn.remove(); trPanel(); }
     if (a === "english") { TR.on = false; trRevertAll(); btn.classList.remove("on"); draw(); }
@@ -3586,7 +3588,24 @@ const NP = (() => {
 .npbtn.has { background: #EEF3FF; border-color: var(--blue); }
 .wq-ms { margin: 10px 0; padding: 8px 12px; border-radius: 12px; background: #F2F7FF; border: 2px solid #CFE0FF; }
 .wq-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid #DCE6FA; flex-wrap: wrap; } .wq-ms > b + .wq-row { margin-top: 6px; }
-.wq-row > span { flex: 1; min-width: 200px; } .wq-row button.sel[data-v="1"] { background: var(--teal); color: #fff; border-color: var(--teal); } .wq-row button.sel[data-v="0"] { background: var(--coral); color: #fff; border-color: var(--coral); }
+.wq-row > span { flex: 1; min-width: 200px; }
+.mq { display: grid; grid-template-columns: 250px 1fr; gap: 18px; align-items: start; } .mq-wait { color: #5B6E73; padding: 20px; }
+.mq-list { position: sticky; top: 0; max-height: calc(100vh - 90px); overflow: auto; background: #fff; border: 1px solid #E1E8EA; border-radius: 12px; padding: 8px; }
+.mq-sec b { display: block; font-size: 13px; color: #5B6E73; margin: 10px 6px 4px; } .mq-sec button { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; text-align: left; border: 0; background: none; padding: 6px 8px; border-radius: 7px; font: inherit; font-size: 14px; cursor: pointer; }
+.mq-sec button:hover { background: #EEF3F4; } .mq-sec button[aria-current="true"] { background: #0F3D45; color: #fff; }
+.mq-sec i { width: 10px; height: 10px; border-radius: 50%; flex: none; } .mq-sec i.lv1, .mq-lv.lv1 { background: #E6F4EC; } .mq-sec i.lv2, .mq-lv.lv2 { background: #FDF3DC; } .mq-sec i.lv3, .mq-lv.lv3 { background: #FBE9E5; }
+.mq-sec i.lv1 { background: #2E9E5B; } .mq-sec i.lv2 { background: #E5A50A; } .mq-sec i.lv3 { background: #D2452F; }
+.mq-q { background: #fff; border: 1px solid #E1E8EA; border-radius: 12px; padding: 16px 18px; } .mq-h { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; } .mq-text { font-size: 17px; margin: 4px 0 8px; } .mq-a { color: #1E6B43; } .mq-g svg { max-width: 260px; height: auto; }
+.mq-lv { font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: #EEF0F2; color: #33464C; }
+.mq-bar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin: 12px 0; font-size: 14px; } .mq-bar button { border: 1.5px solid #0F3D45; background: #fff; color: #0F3D45; border-radius: 8px; padding: 7px 12px; font: inherit; font-weight: 600; cursor: pointer; }
+.mq-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
+.mq-card { background: #fff; border: 1.5px solid #E1E8EA; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; } .mq-card.pass { border-color: #2E9E5B; } .mq-card.fail { border-color: #D2452F; }
+.mq-ch { display: flex; justify-content: space-between; gap: 8px; align-items: center; } .mq-say { font-size: 14px; } .mq-none { color: #A3321D; font-weight: 600; } .mq-by { font-size: 13px; color: #5B6E73; } .mq-by.ok { color: #1E6B43; } .mq-by.no { color: #A3321D; }
+.mq-pad canvas { max-width: 100%; height: auto; border: 1px solid #E1E8EA; border-radius: 8px; } .mq-pad figure { margin: 0; } .mq-pad figcaption { font-size: 12px; color: #5B6E73; }
+.mq-btns { display: flex; gap: 8px; } .mq-btns button { flex: 1; border: 1.5px solid #CFDADD; background: #fff; border-radius: 8px; padding: 8px; font: inherit; font-weight: 700; cursor: pointer; }
+.mq-btns button[data-v="1"][aria-pressed="true"] { background: #2E9E5B; border-color: #2E9E5B; color: #fff; } .mq-btns button[data-v="0"][aria-pressed="true"] { background: #D2452F; border-color: #D2452F; color: #fff; }
+.mq-alert { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #0F3D45; color: #fff; padding: 10px 16px; border-radius: 10px; z-index: 99999; }
+@media (max-width: 800px) { .mq { grid-template-columns: 1fr; } .mq-list { position: static; max-height: 240px; } } .wq-row button.sel[data-v="1"] { background: var(--teal); color: #fff; border-color: var(--teal); } .wq-row button.sel[data-v="0"] { background: var(--coral); color: #fff; border-color: var(--coral); }
 .wq-blue { color: #1E6FFF !important; border-color: #1E6FFF !important; }
 .wq-next:not(:empty) { margin-top: 10px; padding-left: 12px; border-left: 4px solid #CFE0FF; }
 .wq-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; margin: 8px 0; }
@@ -4024,6 +4043,109 @@ const NP = (() => {
   }
   return { open, paint, image, has, hasWork, amount, lock: lockPage, inline, hasFb, badges, sync, index, pullFeedback, watched, got, W, pad, set, PAPERS, used, fbBottom, mBottom, extent: NP_fbExtent };
 })();
+// ---------- mark by question (teacher): one question, every student in a class, pass or fail ----------
+// Students below the question's level aren't expected to reach it, so they're hidden unless the teacher asks to see everyone.
+const MARKQ = (() => {
+  const TI = ["green", "yellow", "red"], PT = ["bronze", "silver", "gold"], LVN = ["No minimum", "Green", "Up to yellow", "Up to red"];
+  const cap = (t) => t[0].toUpperCase() + t.slice(1);
+  let D = null, cls = "", cur = null, Q = null, all = false, W = null;
+  const alertBox = (msg) => { const d = document.createElement("div"); d.className = "mq-alert"; d.setAttribute("role", "status"); d.textContent = msg; document.body.appendChild(d); setTimeout(() => d.remove(), 5000); };
+  function items() {
+    const out = [];
+    if ((L.keywords || []).length) out.push({ k: "kwmatch", sec: "Key words", label: "Match the definitions", lv: 0, q: "Match each key word to its meaning.", a: (L.keywords || []).map((w) => w.word).join(", ") });
+    (L.cycles || []).forEach((cy, ci) => { const s = `L.O.${ci + 1}`;
+      if (cy.cloze) out.push({ k: `cc${ci}`, sec: s, label: "Concept check", lv: 0, q: String(cy.cloze.text || "").replace(/\{[^}]*\}/g, "____"), a: (String(cy.cloze.text || "").match(/\{([^}]*)\}/g) || []).map((x) => x.slice(1, -1)).join(", ") });
+      let n = 0; TI.forEach((t, ti) => ((cy.activity && cy.activity.tiers && cy.activity.tiers[t]) || []).forEach((it, i) => { n++; out.push({ k: `a${ci}-${t}-${i}`, sec: s, label: `Activity Q${n} (${t})`, lv: ti + 1, q: it.q, a: it.a, graph: it.graph }); }));
+    });
+    PT.forEach((t, ti) => ((L.tiered && L.tiered[t]) || []).forEach((row, i) => out.push({ k: `tp-${t}-${i}`, sec: "Practice", label: `${cap(t)} Q${i + 1}`, lv: ti + 1, q: row[1], a: row[2], x: row[3] || null, graph: row[3] && row[3].graph })));
+    (L.exitA || []).forEach((e, i) => out.push({ k: `exA${i}`, sec: "Exit ticket", label: `Q${i + 1}`, lv: 0, q: e.q, a: e.a, graph: e.graph }));
+    return out;
+  }
+  const lvOf = (r) => (r.level === null || r.level === undefined ? (D.rules[cls] || { level: 1 }).level : r.level);
+  async function open(c) {
+    const api = BOOKS.api, key = api.key(); if (!key) { alertBox("Sign in as the teacher first: open Teacher, then Set up."); return; }
+    W = api.overlay("Mark by question", L.title || "", `<select data-mc aria-label="Class"></select>`);
+    W.body.innerHTML = `<div class="mq-wait">Loading your classes…</div>`;
+    try { const j = await api.get({ t: "outstanding", key }); if (!j.ok) throw new Error(j.error); D = j; } catch (e) { W.body.innerHTML = `<div class="mq-wait">Couldn't load your classes. Is the new Code.gs deployed?</div>`; return; }
+    const cs = Object.keys(D.students).sort(); cls = cs.includes(String(c || "").toUpperCase()) ? String(c).toUpperCase() : cls && cs.includes(cls) ? cls : cs[0] || "";
+    const sel = W.tools.querySelector("[data-mc]"); sel.innerHTML = cs.map((x) => `<option${x === cls ? " selected" : ""}>${esc(x)}</option>`).join(""); sel.onchange = () => { cls = sel.value; Q = null; frame(); };
+    if (!cs.length) { W.body.innerHTML = `<div class="mq-wait">You have no classes yet.</div>`; return; }
+    frame();
+  }
+  function frame() {
+    const its = items(), secs = [...new Set(its.map((x) => x.sec))];
+    W.body.innerHTML = `<div class="mq"><nav class="mq-list" aria-label="Questions">${secs.map((s) => `<div class="mq-sec"><b>${esc(s)}</b>${its.filter((x) => x.sec === s).map((x) => `<button type="button" data-k="${esc(x.k)}"${cur === x.k ? ' aria-current="true"' : ""}>${esc(x.label)}${x.lv ? `<i class="lv${x.lv}"></i>` : ""}</button>`).join("")}</div>`).join("")}</nav><section class="mq-main" data-main><p class="mq-wait">Choose a question on the left. You'll see what every student in ${esc(cls)} who was meant to reach it wrote, and you can pass or fail each one. Your mark counts over the computer's or the student's own.</p></section></div>`;
+    W.body.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => show(b.dataset.k)));
+    if (cur) show(cur);
+  }
+  async function show(k) {
+    cur = k; const it = items().find((x) => x.k === k), m = W.body.querySelector("[data-main]");
+    W.body.querySelectorAll("[data-k]").forEach((b) => b.setAttribute("aria-current", String(b.dataset.k === k)));
+    m.innerHTML = `<p class="mq-wait">Loading what everyone wrote…</p>`;
+    try { const j = await BOOKS.api.get({ t: "qview", key: BOOKS.api.key(), cls, lesson: L.id, q: k }); if (!j.ok) throw new Error(j.error); Q = j; } catch (e) { m.innerHTML = `<p class="mq-wait">Couldn't load the answers. Try again.</p>`; return; }
+    draw(it);
+  }
+  function answered(r) { const q = r.cur || r.q; if (!q && !r.np) return false; return !!(q && (q.tries > 0 || q.sub || q.markedAt || q.shownAt || q.ok)) || !!(r.twin && r.twin.markedAt) || !!(r.np && NP_hasInk(r.np)); }
+  function selfOrAuto(it, r) {
+    const q = r.cur || r.q || {};
+    if (it.x && it.x.ms) { const one = (x) => x && x.sm ? `${x.sm.filter((v) => v === 1).length}/${x.sm.length}` : ""; const a = one(r.q), b = one(r.twin);
+      return { say: r.q && r.q.markedAt ? `Marked themselves ${a}${b ? ` · twin ${b}` : ""}` : r.q && r.q.shownAt ? "Saw the answer, didn't mark it" : "", ok: (r.q && r.q.ok) || (r.twin && r.twin.ok) ? 1 : r.q && r.q.markedAt ? 0 : null, by: "Their own mark" }; }
+    if (/^exA/.test(it.k) && q.sub) { const f = (r.fb && r.fb.w || []).filter((x) => x.k && (x.s === VERDICT.ok || x.s === VERDICT.no)).pop(); return { say: "Handed in", ok: f ? (f.s === VERDICT.ok ? 1 : 0) : null, by: "Your notepad marking" }; }
+    if (!q.tries && !(r.q && r.q.hist && r.q.hist.length)) return { say: "", ok: null, by: "" };
+    const v = (q.v || []).filter((x) => x !== undefined && x !== null && x !== "").map(String).join(" | ");
+    const runs = [...((r.q && r.q.hist) || []), { ok: !!q.ok, tried: !!q.tries }].filter((x) => x.tried), ok = runs.some((x) => x.ok);
+    return { say: `${v ? `Answer: ${v} · ` : ""}${q.ok ? (q.tries === 1 ? "right first try" : `right after ${q.tries} tries`) : `wrong (${q.tries || 0} ${q.tries === 1 ? "try" : "tries"})`}${runs.length > 1 ? ` · ${runs.length} goes with new numbers` : ""}`, ok: ok ? 1 : 0, by: "The computer" };
+  }
+  function draw(it) {
+    const m = W.body.querySelector("[data-main]"), rows = Q.rows.filter((r) => !r.excused && (all || lvOf(r) >= it.lv)), hid = Q.rows.filter((r) => !r.excused && lvOf(r) < it.lv).length;
+    const n = (f) => rows.filter(f).length;
+    m.innerHTML = `<div class="mq-q"><div class="mq-h"><b>${esc(it.sec)} · ${esc(it.label)}</b>${it.lv ? `<span class="mq-lv lv${it.lv}">for ${esc(LVN[it.lv].toLowerCase())} and above</span>` : `<span class="mq-lv">everyone</span>`}</div><div class="mq-text">${tex(it.q || "")}</div>${it.graph ? `<div class="mq-g">${(() => { try { return graph(it.graph, 260); } catch (e) { return ""; } })()}</div>` : ""}<div class="mq-a"><b>Answer:</b> ${tex(it.a || "")}</div></div>
+      <div class="mq-bar"><span>${n((r) => answered(r))} of ${rows.length} answered · <b>${n((r) => r.mark === 1)}</b> passed and <b>${n((r) => r.mark === 0)}</b> failed by you</span>${hid ? `<label><input type="checkbox" data-all${all ? " checked" : ""}> Show the ${hid} below this level too</label>` : ""}<span style="flex:1"></span>${Q.canEdit ? `<button type="button" data-rest>Pass everyone who answered and isn't marked yet</button>` : ""}</div>
+      <div class="mq-cards">${rows.map((r, i) => card(it, r, i)).join("") || `<p class="mq-wait">Nobody in ${esc(cls)} is meant to reach this question.</p>`}</div>`;
+    rows.forEach((r, i) => { const box = m.querySelector(`[data-pad="${i}"]`); if (!box) return;
+      [[r.np, r.fb], [r.npt, r.fbt]].forEach(([d, fb], j) => { if (!d || !NP_hasInk(d)) return; try { const cv = npCanvas(Object.assign({}, d, { set: d.set || r.set || null }), fb || null, 300, true, true); const f = document.createElement("figure"); if (j) f.innerHTML = "<figcaption>Twin question</figcaption>"; f.prepend(cv); box.appendChild(f); } catch (e) { /* can't draw it */ } }); });
+    const all_ = m.querySelector("[data-all]"); if (all_) all_.onchange = () => { all = all_.checked; draw(it); };
+    m.querySelectorAll("[data-v]").forEach((b) => (b.onclick = () => { const r = rows[+b.closest("[data-i]").dataset.i], v = +b.dataset.v; mark(it, [{ name: r.name, v: r.mark === v ? "" : v }]); }));
+    const rest = m.querySelector("[data-rest]"); if (rest) rest.onclick = () => { const list = rows.filter((r) => r.mark !== 0 && r.mark !== 1 && answered(r)).map((r) => ({ name: r.name, v: 1 })); if (list.length) mark(it, list); };
+  }
+  function card(it, r, i) {
+    const s = selfOrAuto(it, r), ans = answered(r), lv = lvOf(r);
+    return `<div class="mq-card${r.mark === 1 ? " pass" : r.mark === 0 ? " fail" : ""}" data-i="${i}"><div class="mq-ch"><b>${esc(r.name)}</b><span class="mq-lv lv${lv}">${esc(LVN[lv])}</span></div>
+      ${ans ? `${s.say ? `<div class="mq-say">${esc(s.say)}</div>` : ""}<div class="mq-pad" data-pad="${i}"></div>${s.ok !== null ? `<div class="mq-by ${s.ok ? "ok" : "no"}">${esc(s.by)}: ${s.ok ? "✓ right" : "✗ not right"}</div>` : `<div class="mq-by">Not marked yet</div>`}` : `<div class="mq-none">Didn't answer</div>`}
+      ${Q.canEdit ? `<div class="mq-btns"><button type="button" data-v="1" aria-pressed="${r.mark === 1}">✓ Pass</button><button type="button" data-v="0" aria-pressed="${r.mark === 0}">✗ Fail</button></div>` : r.mark !== null ? `<div class="mq-by">${r.mark ? "You passed it" : "You failed it"}</div>` : ""}</div>`;
+  }
+  async function mark(it, marks) {
+    marks.forEach((x) => { const r = Q.rows.find((y) => y.name === x.name); if (r) r.mark = x.v === "" ? null : x.v; }); draw(it);
+    try { const j = await BOOKS.api.post({ t: "qmark", key: BOOKS.api.key(), cls, lesson: L.id, q: it.k, marks }); if (!j.ok) throw new Error(j.error); }
+    catch (e) { if (W && W.sub) W.sub.textContent = "That mark didn't save. Check your connection and try again."; show(it.k); }
+  }
+  return { open };
+})();
+setTimeout(() => { const m = location.hash.match(/^#markq=(.*)$/); if (m && LIVE.url) MARKQ.open(decodeURIComponent(m[1])); }, 1200); // opened from the staff page's Outstanding work
+function NP_hasInk(d) { return !!(d && ((d.s || []).some((st) => st.p && st.p.length >= 8) || String(d.t || "").replace(/\s/g, "").length >= 3 || (d.mt || []).some((m) => m.tex))); }
+// ---------- what counts towards "complete" (the Outstanding work list on the staff page) ----------
+// One entry per question that can be required: [key, done 0/1, right 1 / wrong 0 / not known -1, marked by "a" (the page) | "s" (the student) | "t" (the teacher)].
+// Every L.O. activity tier and every practice tier is listed, done or not; the staff page decides which are required from each student's level.
+function reqItems() {
+  const out = [], auto = (k) => { const st = state[k]; return st && st.tries > 0 ? [k, 1, st.ok ? 1 : 0, "a"] : [k, 0, -1, "a"]; };
+  if ((L.keywords || []).length) out.push(auto("kwmatch"));
+  (L.cycles || []).forEach((cy, ci) => {
+    if (cy.cloze) out.push(auto(`cc${ci}`));
+    ["green", "yellow", "red"].forEach((t) => ((cy.activity && cy.activity.tiers && cy.activity.tiers[t]) || []).forEach((_, i) => {
+      const k = `a${ci}-${t}-${i}`, base = state[k] || {}, ver = base.ver || 0, cur = state[ver ? `${k}~${ver}` : k] || {};
+      const runs = [...(base.hist || []), { ok: !!cur.ok, tried: !!cur.tries }].filter((r) => r.tried);
+      out.push(runs.length ? [k, 1, runs.some((r) => r.ok) ? 1 : 0, "a"] : [k, 0, -1, "a"]);
+    }));
+  });
+  ["bronze", "silver", "gold"].forEach((t) => ((L.tiered && L.tiered[t]) || []).forEach((row, i) => {
+    const k = `tp-${t}-${i}`, st = state[k], tw = state[k + "~t"], x = row && row[3];
+    if (x && x.ms) { const marked = [st, tw].some((y) => y && y.markedAt); out.push(marked ? [k, 1, (st && st.ok) || (tw && tw.ok) ? 1 : 0, "s"] : [k, 0, -1, "s"]); }
+    else out.push(auto(k));
+  }));
+  (L.exitA || []).forEach((_, i) => { const k = `exA${i}`, st = state[k];
+    if (st && st.sub) { const v = exVerdict(k); out.push([k, 1, v === null ? -1 : v ? 1 : 0, "t"]); } else out.push(auto(k)); });
+  return out;
+}
 // the part of the lesson a saved answer belongs to (its tab): donow, p1, p2…, practice, exit, kw
 function secOfKey(k) { const b = String(k).split("~")[0], m = b.match(/^(?:a|cc|peer|prob|mc|hinge|wd)(\d+)/);
   return /^dn\d/.test(b) ? "donow" : /^tp-/.test(b) ? "practice" : /^ex[AB]\d/.test(b) ? "exit" : /^kw/.test(b) ? "kw" : m ? `p${+m[1] + 1}` : null; }
@@ -5230,7 +5352,8 @@ function chapterStats() {
     if (t) items.forEach((_, i) => { const k = `tp-${t}-${i}`, x = firstOk(k), tw = state[k + "~t"]; if (!x) return; r.tried++; if (x === 1) r.first++; else if (x === 2 || (tw && tw.ok)) r.later++; else r.not++; });
     return r; })();
   let qs = []; try { qs = gather().filter((r) => r.key && /^(donow|p\d+|practice|exit)$/.test(secOfKey(r.key) || "")).map((r) => ({ k: r.key, s: r.sec, l: r.label, r: r.ok ? ((r.first !== undefined ? r.first : r.status && /first try|Correct$|Marked ✓/.test(r.status)) ? 1 : 2) : r.tried ? 3 : 0 })).slice(0, 150); } catch (e) { qs = []; }
-  return { v: 4, los, exit, dn, fb, tiers, mc, exitB, time, ext, help, prac, qs, pads: Object.keys(state.np || {}).filter((k) => NP.has(k)).length };
+  let req = []; try { req = reqItems(); } catch (e) { req = []; }
+  return { v: 5, los, exit, dn, fb, tiers, mc, exitB, time, ext, help, prac, qs, req, pads: Object.keys(state.np || {}).filter((k) => NP.has(k)).length };
 }
 async function liveHandin(name, cls, score, pb) { // tries up to three times: a whole class handing in at once can keep the script busy for a moment
   let last = null;

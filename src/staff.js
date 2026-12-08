@@ -77,7 +77,7 @@ const STAFF = (() => {
     ov.querySelector("[data-ok]").onclick = save; [k0, k1, k2].forEach((x) => x.addEventListener("keydown", (e) => { if (e.key === "Enter") save(); }));
   }
   async function refresh() { try { const j = await get({ t: "staff", key: key() }); if (j.ok) S = j; } catch (e) { /* keep */ } }
-  const TABS = () => [...(T() ? [["teach", "Teach"]] : []), ["dept", OWN() || ROLE === "leader" ? "Department view" : "My classes"], ["mark", T() ? `To mark${waiting().length ? ` (${waiting().length})` : ""}` : "Book questions"], ["notes", "Notes"], ["tests", "Unit tests"], ...(T() ? [["students", "Students"]] : []), ...(OWN() ? [["lessons", "Lessons"], ["access", "Accounts"], ["settings", "Settings"], ["health", "Health"]] : []), ["shelf", T() ? "📚 Books and classes" : "📚 Bookshelf"]];
+  const TABS = () => [...(T() ? [["teach", "Teach"]] : []), ["dept", OWN() || ROLE === "leader" ? "Department view" : "My classes"], ["due", "Outstanding work"], ["mark", T() ? `To mark${waiting().length ? ` (${waiting().length})` : ""}` : "Book questions"], ["notes", "Notes"], ["tests", "Unit tests"], ...(T() ? [["students", "Students"]] : []), ...(OWN() ? [["lessons", "Lessons"], ["access", "Accounts"], ["settings", "Settings"], ["health", "Health"]] : []), ["shelf", T() ? "📚 Books and classes" : "📚 Bookshelf"]];
   const waiting = () => S.bq.filter((b) => b.status === "waiting");
   function show(t, blank) { // blank: just the page frame (the student view fills it)
     if (t === "shelf") return BOOKS.shelf(Object.assign(T() ? {} : { admin: true }, { onStudent: (c, n) => openStudent(c, n) }));
@@ -92,7 +92,7 @@ const STAFF = (() => {
     const m = app.querySelector("[data-main]");
     if (!TABS().some(([k]) => k === t)) t = tab = "dept";
     if (blank) return;
-    ({ teach: () => teachTab(m), dept: () => ANALYSIS.mount(m, key(), S, user()), mark: () => marking(m), notes: () => notesTab(m), tests: () => testsTab(m), lessons: () => lessonsTab(m), students: () => studentsTab(m), access: () => accessTab(m), settings: () => settingsTab(m), health: () => healthTab(m) })[t]();
+    ({ teach: () => teachTab(m), dept: () => ANALYSIS.mount(m, key(), S, user()), due: () => DUE.mount(m, { get, post, key, own: OWN }), mark: () => marking(m), notes: () => notesTab(m), tests: () => testsTab(m), lessons: () => lessonsTab(m), students: () => studentsTab(m), access: () => accessTab(m), settings: () => settingsTab(m), health: () => healthTab(m) })[t]();
   }
   const classOpts = (sel, all) => `${all ? `<option value="">${all}</option>` : ""}${Object.keys(S.classes).sort().map((c) => `<option${c === sel ? " selected" : ""}>${E(c)}</option>`).join("")}`;
   const lessonTitle = (id) => { const l = (S.links || []).find((x) => x.id === id); return l ? l.title : (window.BQBANK && window.BQBANK[id] ? window.BQBANK[id].title : ""); };

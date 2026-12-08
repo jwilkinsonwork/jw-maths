@@ -432,7 +432,7 @@ const BOOKS = (() => {
     const w = window.open("", "_blank"); if (!w) return alertBox("Printing is blocked here. Open the page in its own tab and try again.");
     w.document.open(); w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${E(title)}</title></head><body>${inner}<script>setTimeout(function(){print()},400)<\/script></body></html>`); w.document.close();
   }
-  return { shelf, mine, book, home, forgot };
+  return { shelf, mine, book, home, forgot, api: { get, post, overlay, key: tkey } };
 })();
 // ---- one sign-in for the whole JW Maths site ----
 // Each Google Sites embed has storage of its own, so the sign-in is kept by a small page from the live class script.

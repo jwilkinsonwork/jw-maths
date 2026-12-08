@@ -60,6 +60,19 @@ p{color:var(--muted);line-height:1.5;margin:10px 0 0;font-size:16px}
 .links td{padding:4px 6px} .links input{width:100%;height:38px;border:1.5px solid var(--rule);border-radius:7px;padding:0 9px;font-size:14px}
 .links input.badurl{border-color:var(--red)} .links .x{border:0;background:none;color:var(--muted);font-size:16px;cursor:pointer;padding:6px}
 .lrow{display:flex;align-items:center;gap:12px;margin-top:14px} .lrow .go{margin:0}
+/* staff: outstanding work */
+.du-f{flex-wrap:wrap}.du-chips button[aria-pressed="true"]{background:var(--pet,#0F4C5C);color:#fff;border-color:var(--pet,#0F4C5C)}
+.du-note{margin:0 0 12px;background:#E6F4EC;color:#1E6B43;border-radius:9px;padding:9px 14px;font-weight:600}.du-class select,.du-class input,.du-t select{height:36px;border:1.5px solid var(--rule);border-radius:8px;padding:0 8px;background:#fff;font:inherit;font-size:14px}.du-rules{margin-bottom:6px}.du-hint{margin-bottom:14px;color:var(--muted)}
+.du-class{margin-bottom:14px}.du-class h2{margin:0 0 8px;font-size:20px}.du-class h3{margin:16px 0 6px;font-size:15px}
+.du-rules{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}.du-rules label{display:flex;gap:8px;align-items:center;font-weight:600}
+.du-sets,.du-t,.du-levels table,.du-hol table{width:100%;border-collapse:collapse}.du-sets td,.du-sets th,.du-t td,.du-t th,.du-levels td,.du-hol td{padding:7px 8px;border-top:1px solid var(--rule);text-align:left;vertical-align:top}
+.du-t th,.du-sets th{font-size:13px;color:var(--muted);font-weight:600;border-top:0}.du-setrow{margin-top:10px;gap:10px;align-items:center}
+.du-levels{margin-top:12px}.du-levels summary,.du-hol summary{cursor:pointer;padding:4px 0}.du-hol{margin-top:14px}
+.du-t .tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:#EEF3F4;color:var(--ink,#1d2b30)}
+.du-t .tag.notstarted{background:#FBE9E5;color:#A3321D}.du-t .tag.incomplete{background:#FDF3DC;color:#8A5A00}.du-t .tag.wrong{background:#FBE9E5;color:#A3321D}.du-t .tag.complete{background:#E6F4EC;color:#1E6B43}.du-t .tag.excused{background:#EEF0F2;color:#5A6670}
+.du-t .tag.late{background:#A3321D;color:#fff}.du-t tr.late td:first-child{box-shadow:inset 3px 0 0 #A3321D}.du-miss{min-width:250px;max-width:360px}.du-miss>div{white-space:nowrap}.du-act{white-space:nowrap}.du-act>*{margin:0 4px 4px 0}
+.du-t a.btn{display:inline-flex;align-items:center;text-decoration:none;padding:6px 12px;border-radius:8px;font-weight:600;font-size:14px}
+@media (max-width:900px){.du-t thead{display:none}.du-t tr{display:block;border-top:1px solid var(--rule);padding:6px 0}.du-t td{display:block;border:0;padding:3px 6px}}
 /* home: notes, book questions, parents */
 .who-pick{display:flex;background:#EEF3F4;border-radius:10px;padding:4px;margin-bottom:8px}.who-pick button{flex:1;height:38px;border:0;border-radius:8px;background:transparent;font-weight:600;cursor:pointer;color:var(--muted)}.who-pick button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(11,31,36,.12)}
 .redo{margin-bottom:30px;background:#fff;border:1px solid var(--rule);border-radius:14px;padding:18px 20px}.redo.has{background:#FFF8E6;border:1.5px solid var(--gold)}.redo .rh{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.redo .none{margin:10px 0 0;color:var(--muted)}.redo .rb{display:flex;flex-direction:column;gap:6px}.redo .open.alt{background:#fff;color:var(--pet);border:1.5px solid var(--pet)}.redo h2{margin:0 0 4px}.redo h2 .ask{font-size:13px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--gold);color:var(--ink);vertical-align:3px}.redo ol{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}.redo li{display:flex;gap:14px;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--rule);border-radius:12px;padding:12px 14px}.redo li.done{opacity:.75}.redo li p{margin:4px 0}.redo .parts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.redo .parts span{font-size:13px;font-weight:700;background:var(--midbg);color:var(--mid);border-radius:99px;padding:2px 10px}.redo small{color:var(--muted)}
@@ -231,7 +244,7 @@ td.hm{text-align:center;font-weight:700;min-width:64px}td.hm.g{background:#DFF1E
 <div id="app"></div>
 <script>window.BOOKS_URL = "https://script.google.com/macros/s/AKfycbxW8AnIA09oX_ah8CICjAockfJD67rDUxPj0BhLV6TXI-c6hOMXl1qXwzTSty5GjXc/exec"; window.JW_PAGES = "https://jwilkinsonwork.github.io/jw-maths/dist/";
 (() => { // error reports from the home page and the staff area go to the live class script too
-  const seen = {}; let n = 0, built = "2026-12-08 02:21";
+  const seen = {}; let n = 0, built = "2026-12-08 03:14";
   const send = (msg, detail) => { try { if (n >= 15 || seen[msg]) return; seen[msg] = 1; n++; fetch(window.BOOKS_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ t: "err", where: document.querySelector(".stabs") ? "staff area" : "home page", v: built, msg: String(msg).slice(0, 300), detail: String(detail || "").slice(0, 1200), who: (document.querySelector(".who") || {}).textContent || "not signed in", ua: navigator.userAgent }) }).catch(() => {}); } catch (e) { /* never a problem itself */ } };
   window.JWREPORT = send; window.JWBUILT = built;
   addEventListener("error", (e) => { if (e.message) send(e.message, `${(e.filename || "").slice(-40)}:${e.lineno}:${e.colno} ${(e.error && e.error.stack) || ""}`); });
@@ -673,7 +686,7 @@ const BOOKS = (() => {
     const w = window.open("", "_blank"); if (!w) return alertBox("Printing is blocked here. Open the page in its own tab and try again.");
     w.document.open(); w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${E(title)}</title></head><body>${inner}<script>setTimeout(function(){print()},400)<\/script></body></html>`); w.document.close();
   }
-  return { shelf, mine, book, home, forgot };
+  return { shelf, mine, book, home, forgot, api: { get, post, overlay, key: tkey } };
 })();
 // ---- one sign-in for the whole JW Maths site ----
 // Each Google Sites embed has storage of its own, so the sign-in is kept by a small page from the live class script.
@@ -1710,6 +1723,145 @@ const ANALYSIS = (() => {
   return { mount, prefetch, student };
 })();
 
+// ---------- Outstanding work (staff): the lessons set for each class, their deadlines, and who hasn't done enough ----------
+// A lesson counts once the teacher sets it for a class. Each student's level says how much of it they must do:
+// 0 none (concept checks, key words and exit ticket only), 1 green (+ bronze practice), 2 up to yellow (+ silver), 3 up to red (+ gold).
+const DUE = (() => {
+  const LV = ["No minimum", "Green", "Up to yellow", "Up to red"], TIERS = ["green", "yellow", "red"], PT = ["bronze", "silver", "gold"];
+  const ST = { notstarted: "Not started", incomplete: "Incomplete", wrong: "Mostly wrong", complete: "Complete", excused: "Excused" };
+  let D = null, C = null, F = { cls: "", unit: "", lesson: "", status: "action", miss: "", when: "all" }, box = null, note = "";
+  const E = (s) => HOME.E(s), nk = (c, n) => { n = String(n || "").replace(/\s+/g, " ").replace(/\s*,\s*/g, ", ").trim(); if (n.indexOf(",") < 0) { const w = n.split(" "); if (w.length > 1) n = w[w.length - 1] + ", " + w.slice(0, -1).join(" "); } return String(c || "").toUpperCase() + "|" + n.toLowerCase(); }; // the same as the script's nameKey
+  const lnum = (id) => { const m = String(id).match(/u(\d+)-l(\d+)/i); return m ? +m[1] * 1000 + +m[2] : 0; };
+  const unitOf = (id) => (String(id).match(/^(u\d+)/i) || ["", ""])[1].toUpperCase();
+  const linkOf = (id) => (D.links || []).find((x) => String(x.id).toUpperCase() === String(id).toUpperCase());
+  const lname = (id) => { const l = linkOf(id), s = D.sets.find((x) => x.lesson === id); return `${String(id).toUpperCase()}${(l && l.title) || (s && s.title) ? " " + ((l && l.title) || s.title) : ""}`; };
+  const when = (ms) => { if (!ms) return "No deadline"; const d = new Date(ms), h = d.getHours(), m = d.getMinutes();
+    return `${d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}, ${h % 12 || 12}${m ? ":" + String(m).padStart(2, "0") : ""}${h < 12 ? "am" : "pm"}`; };
+  const may = (c) => (D.canEdit || []).includes(c);
+  // which saved answers a student at this level must do
+  function needs(k, lv) {
+    if (k === "kwmatch" || /^cc\d/.test(k) || /^exA\d/.test(k)) return true;
+    let m = k.match(/^a\d+-(green|yellow|red)-/); if (m) return TIERS.indexOf(m[1]) < lv;
+    m = k.match(/^tp-(bronze|silver|gold)-/); if (m) return PT.indexOf(m[1]) < lv;
+    return false;
+  }
+  const group = (k) => { if (k === "kwmatch") return "Key words"; let m = k.match(/^cc(\d+)/); if (m) return `Concept check L.O.${+m[1] + 1}`;
+    m = k.match(/^a(\d+)-(\w+)-/); if (m) return `L.O.${+m[1] + 1} ${m[2]}`; m = k.match(/^tp-(\w+)-/); if (m) return `Practice ${m[1]}`; return /^exA/.test(k) ? "Exit ticket" : k; };
+  const qname = (k) => { let m = k.match(/^a(\d+)-(\w+)-(\d+)/); if (m) return `L.O.${+m[1] + 1} ${m[2]} Q${+m[3] + 1}`; m = k.match(/^tp-(\w+)-(\d+)/); if (m) return `Practice ${m[1]} Q${+m[2] + 1}`; m = k.match(/^exA(\d+)/); if (m) return `Exit ticket Q${+m[1] + 1}`; return group(k); };
+  const levelOf = (c, n) => { const s = (D.students[c] || []).find((x) => nk(c, x.name) === nk(c, n)); return s && s.level !== null && s.level !== undefined ? s.level : D.rules[c].level; };
+  // one student, one set lesson
+  function judge(set, name) {
+    const c = set.cls, k = nk(c, name), lv = levelOf(c, name), w = D.work.find((x) => x.cls === c && nk(c, x.name) === k && x.lesson === set.lesson);
+    const marks = D.marks[`${k}|${set.lesson}`] || {}, thr = D.rules[c].thr, ex = D.excused.includes(`${k}|${set.lesson}`);
+    const r = { set, name, lv, w, ex, handed: w ? w.handed : 0, old: !!(w && w.v < 5), miss: {}, missN: 0, req: 0, right: 0, wrong: [], unmarked: 0 };
+    if (w) (w.req || []).forEach(([q, d, ok, by]) => { if (!needs(q, lv)) return; r.req++;
+      const t = marks[q]; if (t === 1 || t === 0) { d = 1; ok = t; by = "t"; }
+      if (!d) { const g = group(q); r.miss[g] = r.miss[g] || [0, 0]; r.miss[g][1]++; r.missN++; return; }
+      const g = group(q); if (r.miss[g]) r.miss[g][0]++; else r.miss[g] = [1, 1, true];
+      if (ok === 1) r.right++; else if (ok === 0) r.wrong.push(q); else r.unmarked++; });
+    Object.keys(r.miss).forEach((g) => { if (r.miss[g][2]) { delete r.miss[g]; } });
+    const marked = r.right + r.wrong.length; r.pct = marked ? Math.round((100 * r.right) / marked) : null;
+    r.status = ex ? "excused" : !w || !(w.req || []).some((x) => x[1]) ? "notstarted" : r.missN ? "incomplete" : r.pct !== null && r.pct < thr ? "wrong" : "complete";
+    r.overdue = set.due && set.due < D.now && !["complete", "excused"].includes(r.status);
+    return r;
+  }
+  // done-of-total for each part still missing (counting the ones already done in that part)
+  function missText(r) {
+    if (!r.w) return "Not opened yet";
+    const tot = {}; (r.w.req || []).forEach(([q, d]) => { if (!needs(q, r.lv)) return; const g = group(q), t = tot[g] || (tot[g] = [0, 0]); t[1]++; if (d || [0, 1].includes((D.marks[`${nk(r.set.cls, r.name)}|${r.set.lesson}`] || {})[q])) t[0]++; });
+    return Object.keys(tot).filter((g) => tot[g][0] < tot[g][1]).map((g) => `<div>${E(g)}: <b>${tot[g][0]} of ${tot[g][1]}</b></div>`).join("");
+  }
+  function allRows() {
+    const out = []; D.sets.forEach((s) => (D.students[s.cls] || []).forEach((st) => out.push(judge(s, st.name))));
+    return out.sort((a, b) => (b.overdue - a.overdue) || ((a.set.due || 9e15) - (b.set.due || 9e15)) || a.set.cls.localeCompare(b.set.cls) || lnum(a.set.lesson) - lnum(b.set.lesson) || a.name.localeCompare(b.name));
+  }
+  const fits = (r) => (!F.cls || r.set.cls === F.cls) && (!F.unit || unitOf(r.set.lesson) === F.unit) && (!F.lesson || r.set.lesson === F.lesson) &&
+    (F.when === "all" || (F.when === "overdue" ? r.set.due && r.set.due < D.now : !r.set.due || r.set.due >= D.now)) &&
+    (!F.miss || Object.keys(r.miss).some((g) => g.toLowerCase().indexOf(F.miss) >= 0));
+  const lvSel = (v, dflt, attrs) => `<select ${attrs}>${dflt !== undefined ? `<option value=""${v === null || v === undefined ? " selected" : ""}>Class level (${E(LV[dflt])})</option>` : ""}${LV.map((l, i) => `<option value="${i}"${v === i ? " selected" : ""}>${E(l)}</option>`).join("")}</select>`;
+
+  async function load(c, keepNote) {
+    if (!keepNote) note = "";
+    box.innerHTML = `<section class="wait">Loading set lessons and everyone's work…</section>`;
+    try { const j = await C.get({ t: "outstanding", key: C.key() }); if (!j.ok) throw new Error(j.error || "no"); D = j; }
+    catch (e) { box.innerHTML = `<div class="card msg">${e.message === "old-script" ? "The live class script needs updating first: paste the new Code.gs and deploy a new version." : "Couldn't load the outstanding work. Is the new Code.gs deployed?"} <button type="button" class="ghost dark" data-again>Try again</button></div>`; box.querySelector("[data-again]").onclick = () => load(); return; }
+    if (c !== undefined) F.cls = c; if (F.cls && !D.students[F.cls]) F.cls = "";
+    if (!F.cls && Object.keys(D.students).length === 1) F.cls = Object.keys(D.students)[0];
+    draw();
+  }
+  function draw() {
+    const rows = allRows(), cs = Object.keys(D.students).sort(), base = rows.filter(fits), shown = base.filter((r) => F.status === "all" || (F.status === "action" ? ["notstarted", "incomplete", "wrong"].includes(r.status) : r.status === F.status));
+    const n = (s) => base.filter((r) => r.status === s).length, units = [...new Set(D.sets.filter((s) => !F.cls || s.cls === F.cls).map((s) => unitOf(s.lesson)))].sort((a, b) => lnum(a + "-l0") - lnum(b + "-l0"));
+    const lessons = [...new Set(D.sets.filter((s) => (!F.cls || s.cls === F.cls) && (!F.unit || unitOf(s.lesson) === F.unit)).map((s) => s.lesson))].sort((a, b) => lnum(a) - lnum(b));
+    box.innerHTML = `<div class="shead"><div><h1>Outstanding work</h1><p>Lessons count once you <b>set</b> them for a class. Each student's level says how much they must do: the concept checks, key words and exit ticket always, plus the L.O. activities and practice up to their colour (green with bronze, yellow with silver, red with gold). <b>Mostly wrong</b> means fewer of their marked answers are right than the class's pass mark. Your pass or fail on a question always counts over the computer's or the student's own mark.</p></div></div>
+      ${note ? `<div class="note good du-note">${E(note)}</div>` : ""}
+      <div class="filters du-f"><select data-f="cls" aria-label="Class"><option value="">All classes</option>${cs.map((c) => `<option${c === F.cls ? " selected" : ""}>${E(c)}</option>`).join("")}</select>
+        <select data-f="unit" aria-label="Unit"><option value="">All units</option>${units.map((u) => `<option${u === F.unit ? " selected" : ""}>${E(u)}</option>`).join("")}</select>
+        <select data-f="lesson" aria-label="Lesson"><option value="">All set lessons</option>${lessons.map((l) => `<option value="${E(l)}"${l === F.lesson ? " selected" : ""}>${E(lname(l))}</option>`).join("")}</select>
+        <select data-f="when" aria-label="Deadline"><option value="all">Any deadline</option><option value="overdue"${F.when === "overdue" ? " selected" : ""}>Deadline passed</option><option value="upcoming"${F.when === "upcoming" ? " selected" : ""}>Deadline still to come</option></select>
+        <select data-f="miss" aria-label="Missing"><option value="">Missing anything</option>${[["key words", "Missing key words"], ["concept check", "Missing a concept check"], ["l.o.", "Missing L.O. activities"], ["practice", "Missing practice"], ["exit", "Missing the exit ticket"]].map(([v, l]) => `<option value="${v}"${F.miss === v ? " selected" : ""}>${l}</option>`).join("")}</select></div>
+      <div class="chips du-chips">${[["action", `Needs action (${n("notstarted") + n("incomplete") + n("wrong")})`], ["notstarted", `Not started (${n("notstarted")})`], ["incomplete", `Incomplete (${n("incomplete")})`], ["wrong", `Mostly wrong (${n("wrong")})`], ["complete", `Complete (${n("complete")})`], ["excused", `Excused (${n("excused")})`], ["all", "Everyone"]].map(([v, l]) => `<button type="button" data-st="${v}" aria-pressed="${F.status === v}">${E(l)}</button>`).join("")}</div>
+      ${F.cls ? classCard(F.cls) : `<div class="card du-hint">Choose a class to set lessons, change deadlines and set each student's level.</div>`}
+      <div class="card du-list">${!D.sets.filter((s) => !F.cls || s.cls === F.cls).length ? `<p class="muted">No lessons are set${F.cls ? ` for ${E(F.cls)}` : ""} yet.</p>` : !shown.length ? `<p class="muted">Nobody here. ${F.status === "action" ? "Everyone has done enough." : ""}</p>` :
+        `<table class="du-t"><thead><tr><th>Student</th><th>Lesson</th><th>Deadline</th><th>Status</th><th>Still to do</th><th>Level</th><th></th></tr></thead><tbody>${shown.map(rowHTML).join("")}</tbody></table>`}</div>
+      ${C.own() ? holidaysCard() : ""}`;
+    wire();
+  }
+  function rowHTML(r) {
+    const c = r.set.cls, l = linkOf(r.set.lesson), wr = r.wrong.length ? `${r.wrong.length} wrong${r.pct !== null ? ` (${r.pct}% right)` : ""}` : r.pct !== null ? `${r.pct}% right` : "";
+    const stuck = r.status === "incomplete" ? missText(r) : E(r.status === "notstarted" ? (r.w ? "Opened, nothing answered" : "Not opened yet") : r.status === "wrong" ? `${wr}: ${r.wrong.slice(0, 6).map(qname).join(", ")}${r.wrong.length > 6 ? "…" : ""}` : wr);
+    return `<tr data-c="${E(c)}" data-n="${E(r.name)}" data-l="${E(r.set.lesson)}" class="du-${r.status}${r.overdue ? " late" : ""}"><td><b>${E(r.name)}</b>${F.cls ? "" : `<span class="muted"> ${E(c)}</span>`}</td><td>${E(lname(r.set.lesson))}</td>
+      <td>${E(when(r.set.due))}${r.overdue ? ` <span class="tag late">Overdue</span>` : ""}</td><td><span class="tag ${r.status}">${ST[r.status]}</span>${r.status !== "excused" && r.w ? `<div class="muted small">${r.handed ? `Handed in${r.handed > 1 ? ` ${r.handed} times` : ""}` : "Not handed in"}</div>` : ""}</td>
+      <td class="du-miss">${stuck}${r.status === "incomplete" && r.wrong.length ? `<div class="muted small">${E(wr)} so far</div>` : ""}${r.unmarked ? `<div class="muted small">${r.unmarked} waiting for your marking</div>` : ""}${r.old ? `<div class="muted small">From an older hand-in: practice tiers they didn't choose then aren't recorded. It updates when they next open the lesson.</div>` : ""}</td>
+      <td>${may(c) ? lvSel((D.students[c].find((x) => nk(c, x.name) === nk(c, r.name)) || {}).level, D.rules[c].level, `data-lv aria-label="Level for ${E(r.name)}"`) : E(LV[r.lv])}</td>
+      <td class="du-act">${may(c) ? `<button type="button" class="ghost dark" data-ex>${r.ex ? "Not excused" : "Excuse"}</button>` : ""}${l && l.url ? `<a class="ghost dark btn" href="${E(l.url)}#markq=${encodeURIComponent(c)}" target="_blank" rel="noopener">Mark questions</a>` : ""}</td></tr>`;
+  }
+  function classCard(c) {
+    const R = D.rules[c], ed = may(c), sets = D.sets.filter((s) => s.cls === c).sort((a, b) => lnum(a.lesson) - lnum(b.lesson)), free = (D.links || []).filter((l) => !sets.some((s) => s.lesson === String(l.id).toUpperCase())).sort((a, b) => lnum(a.id) - lnum(b.id));
+    return `<div class="card du-class"><h2>${E(c)}</h2>
+      <div class="du-rules">${ed ? `<label>Level for the class ${lvSel(R.level, undefined, `data-rl`)}</label>
+        <label>Deadline <select data-rd><option value="monday"${R.due === "monday" ? " selected" : ""}>The next Monday, 8am</option><option value="none"${R.due === "none" ? " selected" : ""}>No deadline</option></select></label>
+        <label>Mostly wrong below <input type="number" min="0" max="100" step="5" value="${R.thr}" data-rt style="width:72px">% right</label>` : `<span>Level: <b>${E(LV[R.level])}</b> · Deadline: <b>${R.due === "none" ? "none" : "the next Monday, 8am"}</b> · Mostly wrong below <b>${R.thr}%</b></span>`}</div>
+      <h3>Lessons set for ${E(c)}</h3>${sets.length ? `<table class="du-sets"><thead><tr><th>Lesson</th><th>Set</th><th>Deadline</th>${ed ? "<th></th>" : ""}</tr></thead><tbody>${sets.map((s) => `<tr data-id="${E(s.id)}"><td>${E(lname(s.lesson))}</td><td>${E(new Date(s.at).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }))}</td>
+        <td>${ed ? `<input type="date" data-dd value="${s.due ? new Date(s.due).toLocaleDateString("en-CA") : ""}" aria-label="Deadline for ${E(s.lesson)}"> <button type="button" class="link" data-dm>Next Monday</button> <button type="button" class="link" data-dn>No deadline</button>` : E(when(s.due))}</td>${ed ? `<td><button type="button" class="ghost dark" data-un>Unset</button></td>` : ""}</tr>`).join("")}</tbody></table>` : `<p class="muted">None yet.</p>`}
+      ${ed ? `<div class="lrow du-setrow"><select data-pick aria-label="Lesson to set"><option value="">Choose a lesson to set…</option>${free.map((l) => `<option value="${E(l.id)}">${E(l.id.toUpperCase())} ${E(l.title || "")}</option>`).join("")}</select><button type="button" class="go" data-set>Set it</button><span class="muted small">${R.due === "none" ? "No deadline." : "Due the next Monday at 8am (skipping holidays)."}</span></div>` : ""}
+      ${ed ? `<details class="du-levels"><summary>Each student's level</summary><table><tbody>${(D.students[c] || []).map((s) => `<tr data-n="${E(s.name)}"><td>${E(s.name)}</td><td>${lvSel(s.level, R.level, `data-lv aria-label="Level for ${E(s.name)}"`)}</td></tr>`).join("")}</tbody></table></details>` : ""}</div>`;
+  }
+  function holidaysCard() {
+    const H = (D.holidays || []).slice();
+    return `<details class="card du-hol"${H.length ? "" : " open"}><summary><b>Term dates: holidays</b> <span class="muted">Deadlines skip any Monday inside these dates.</span></summary>
+      <table><tbody data-hl>${H.map((h) => holRow(h)).join("")}</tbody></table><div class="lrow"><button type="button" class="ghost dark" data-ha>Add a holiday</button><span class="sp"></span><button type="button" class="go" data-hs>Save holidays</button></div></details>`;
+  }
+  const holRow = (h) => `<tr><td><input data-hn placeholder="e.g. Christmas" value="${E(h.name || "")}" style="width:160px"></td><td><input type="date" data-hf value="${E(h.from || "")}" aria-label="First day"></td><td>to <input type="date" data-ht value="${E(h.to || "")}" aria-label="Last day"></td><td><button type="button" class="link" data-hx>Remove</button></td></tr>`;
+  async function send(b, msg) { try { const j = await C.post(Object.assign({ key: C.key() }, b)); if (!j.ok) throw new Error(j.error); await load(undefined, true); note = msg; draw(); } catch (e) { note = "That didn't save. Try again."; draw(); } }
+  function wire() {
+    box.querySelectorAll("[data-f]").forEach((s) => (s.onchange = () => { F[s.dataset.f] = s.value; if (s.dataset.f === "cls") { F.unit = ""; F.lesson = ""; } if (s.dataset.f === "unit") F.lesson = ""; note = ""; draw(); }));
+    box.querySelectorAll("[data-st]").forEach((b) => (b.onclick = () => { F.status = b.dataset.st; note = ""; draw(); }));
+    const c = F.cls, q = (s) => box.querySelector(s);
+    if (q("[data-rl]")) q("[data-rl]").onchange = (e) => send({ t: "classrule", cls: c, level: +e.target.value }, `${c}'s level is now ${LV[+e.target.value]}.`);
+    if (q("[data-rd]")) q("[data-rd]").onchange = (e) => send({ t: "classrule", cls: c, due: e.target.value }, "Saved. New lessons you set get this deadline.");
+    if (q("[data-rt]")) q("[data-rt]").onchange = (e) => send({ t: "classrule", cls: c, thr: +e.target.value }, `Mostly wrong now means under ${Math.round(+e.target.value)}% right.`);
+    if (q("[data-set]")) q("[data-set]").onclick = (e) => { const id = q("[data-pick]").value; if (!id) return q("[data-pick]").focus(); const l = linkOf(id) || {}; e.target.disabled = true;
+      send({ t: "setlesson", cls: c, lesson: id, title: l.title || "", unit: unitOf(id) }, `${id.toUpperCase()} is set for ${c}.`); };
+    box.querySelectorAll(".du-sets tr[data-id]").forEach((tr) => { const id = tr.dataset.id, x = (s) => tr.querySelector(s);
+      if (x("[data-un]")) x("[data-un]").onclick = () => send({ t: "unsetlesson", id }, "Unset. It no longer counts as outstanding.");
+      if (x("[data-dm]")) x("[data-dm]").onclick = () => send({ t: "setdue", id, due: "monday" }, "Deadline set to the next Monday, 8am.");
+      if (x("[data-dn]")) x("[data-dn]").onclick = () => send({ t: "setdue", id, due: 0 }, "No deadline for that lesson.");
+      if (x("[data-dd]")) x("[data-dd]").onchange = (e) => { if (!e.target.value) return; const [y, m, d] = e.target.value.split("-").map(Number); send({ t: "setdue", id, due: new Date(y, m - 1, d, 8).getTime() }, `Deadline moved to ${when(new Date(y, m - 1, d, 8).getTime())}.`); }; });
+    box.querySelectorAll("[data-lv]").forEach((s) => (s.onchange = () => { const tr = s.closest("tr"), cl = tr.dataset.c || c, name = tr.dataset.n;
+      send({ t: "level", cls: cl, name, level: s.value === "" ? "" : +s.value }, `${name}: ${s.value === "" ? "back to the class level" : LV[+s.value]}.`); }));
+    box.querySelectorAll(".du-t [data-ex]").forEach((b) => (b.onclick = () => { const tr = b.closest("tr"), on = b.textContent === "Excuse";
+      send({ t: "excuse", cls: tr.dataset.c, name: tr.dataset.n, lesson: tr.dataset.l, on }, on ? `${tr.dataset.n} is excused from ${tr.dataset.l.toUpperCase()}.` : `${tr.dataset.n} is no longer excused.`); }));
+    const hl = q("[data-hl]");
+    if (hl) {
+      const bindX = () => hl.querySelectorAll("[data-hx]").forEach((b) => (b.onclick = () => b.closest("tr").remove())); bindX();
+      q("[data-ha]").onclick = () => { hl.insertAdjacentHTML("beforeend", holRow({})); bindX(); };
+      q("[data-hs]").onclick = () => send({ t: "holidays", list: [...hl.querySelectorAll("tr")].map((tr) => ({ name: tr.querySelector("[data-hn]").value, from: tr.querySelector("[data-hf]").value, to: tr.querySelector("[data-ht]").value || tr.querySelector("[data-hf]").value })) }, "Holidays saved. Deadlines you set from now on skip them.");
+    }
+  }
+  return { mount(m, ctx) { box = m; C = ctx; load(); } };
+})();
+
 // ---------- the staff area: the teacher (everything) and admins such as the head of department (read-only) ----------
 const STAFF = (() => {
   const { E, when, day, lnum } = HOME, app = document.getElementById("app");
@@ -1789,7 +1941,7 @@ const STAFF = (() => {
     ov.querySelector("[data-ok]").onclick = save; [k0, k1, k2].forEach((x) => x.addEventListener("keydown", (e) => { if (e.key === "Enter") save(); }));
   }
   async function refresh() { try { const j = await get({ t: "staff", key: key() }); if (j.ok) S = j; } catch (e) { /* keep */ } }
-  const TABS = () => [...(T() ? [["teach", "Teach"]] : []), ["dept", OWN() || ROLE === "leader" ? "Department view" : "My classes"], ["mark", T() ? `To mark${waiting().length ? ` (${waiting().length})` : ""}` : "Book questions"], ["notes", "Notes"], ["tests", "Unit tests"], ...(T() ? [["students", "Students"]] : []), ...(OWN() ? [["lessons", "Lessons"], ["access", "Accounts"], ["settings", "Settings"], ["health", "Health"]] : []), ["shelf", T() ? "📚 Books and classes" : "📚 Bookshelf"]];
+  const TABS = () => [...(T() ? [["teach", "Teach"]] : []), ["dept", OWN() || ROLE === "leader" ? "Department view" : "My classes"], ["due", "Outstanding work"], ["mark", T() ? `To mark${waiting().length ? ` (${waiting().length})` : ""}` : "Book questions"], ["notes", "Notes"], ["tests", "Unit tests"], ...(T() ? [["students", "Students"]] : []), ...(OWN() ? [["lessons", "Lessons"], ["access", "Accounts"], ["settings", "Settings"], ["health", "Health"]] : []), ["shelf", T() ? "📚 Books and classes" : "📚 Bookshelf"]];
   const waiting = () => S.bq.filter((b) => b.status === "waiting");
   function show(t, blank) { // blank: just the page frame (the student view fills it)
     if (t === "shelf") return BOOKS.shelf(Object.assign(T() ? {} : { admin: true }, { onStudent: (c, n) => openStudent(c, n) }));
@@ -1804,7 +1956,7 @@ const STAFF = (() => {
     const m = app.querySelector("[data-main]");
     if (!TABS().some(([k]) => k === t)) t = tab = "dept";
     if (blank) return;
-    ({ teach: () => teachTab(m), dept: () => ANALYSIS.mount(m, key(), S, user()), mark: () => marking(m), notes: () => notesTab(m), tests: () => testsTab(m), lessons: () => lessonsTab(m), students: () => studentsTab(m), access: () => accessTab(m), settings: () => settingsTab(m), health: () => healthTab(m) })[t]();
+    ({ teach: () => teachTab(m), dept: () => ANALYSIS.mount(m, key(), S, user()), due: () => DUE.mount(m, { get, post, key, own: OWN }), mark: () => marking(m), notes: () => notesTab(m), tests: () => testsTab(m), lessons: () => lessonsTab(m), students: () => studentsTab(m), access: () => accessTab(m), settings: () => settingsTab(m), health: () => healthTab(m) })[t]();
   }
   const classOpts = (sel, all) => `${all ? `<option value="">${all}</option>` : ""}${Object.keys(S.classes).sort().map((c) => `<option${c === sel ? " selected" : ""}>${E(c)}</option>`).join("")}`;
   const lessonTitle = (id) => { const l = (S.links || []).find((x) => x.id === id); return l ? l.title : (window.BQBANK && window.BQBANK[id] ? window.BQBANK[id].title : ""); };

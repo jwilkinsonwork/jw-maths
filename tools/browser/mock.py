@@ -26,6 +26,17 @@ def who(q, login=False):
     a = next((x for x in ACCOUNTS if x["u"] == user), None)
     return {"role": a["role"], "user": a["u"], "name": a["name"], "mc": bool(a.get("mc"))} if a and hk(a["s"], key) == a["h"] else None
 RESETS = {}; SRESETS = {}; REDO = []
+SETS = []; RULES = {}; HOLS = []; EXCUSED = []; MARKS = {}
+def rule_of(c):
+    r = RULES.get(c.upper(), {}); return {"level": r.get("level", 1), "due": r.get("due", "monday"), "thr": r.get("thr", 60)}
+def next_monday(ms):
+    import datetime
+    d = datetime.datetime.utcfromtimestamp(ms / 1000).date(); add = 7 - d.weekday()
+    for _ in range(30):
+        day = (d + datetime.timedelta(days=add)).isoformat()
+        if not any(h["from"] <= day <= h["to"] for h in HOLS): break
+        add += 7
+    m = d + datetime.timedelta(days=add); return int(datetime.datetime(m.year, m.month, m.day, 8, tzinfo=datetime.timezone.utc).timestamp() * 1000)
 def redo_of(c, n): return [r for r in REDO if r["cls"] == c.upper() and nk(r["name"]) == nk(n)]
 def kok(k): return len(k) >= 8 and re.search("[a-zA-Z]", k) and re.search("[0-9]", k)
 MAIL = {"from": "", "name": "JW Maths", "replyTo": ""}
@@ -284,6 +295,41 @@ class H(BaseHTTPRequestHandler):
         if q.get("t") == "mybooks":
             if not can_view(q): return self.send({"ok": False, "error": "code"})
             return self.send({"ok": True, "rows": [b["row"] for b in BOOKS if b["row"][3] == q["cls"].upper() and nk(b["row"][4]) == nk(q["name"])]})
+        if q.get("t") == "outstanding":
+            w = who(q)
+            if not w: return self.send({"ok": False, "error": "key"})
+            cl = {}
+            for r in CLASSES:
+                if may_see(w, r["cls"]): cl.setdefault(r["cls"], []).append(r["name"])
+            sets = [x for x in SETS if x["cls"] in cl]; want = {(x["cls"], x["lesson"]) for x in sets}
+            latest = {}; hand = {}
+            for b in BOOKS:
+                r = b["row"]
+                if (r[3], str(r[5]).upper()) not in want: continue
+                k = (r[3], nk(r[4]), str(r[5]).upper()); dr = str(r[8]).startswith("In progress")
+                if k not in latest or r[0] > latest[k]["row"][0]: latest[k] = b
+                if not dr: h = hand.setdefault(k, [0, 0]); h[0] += 1; h[1] = max(h[1], r[0])
+            def rq(st):
+                if not st: return []
+                if st.get("req"): return st["req"]
+                return [[x["k"], 1 if x["r"] else 0, 1 if x["r"] in (1, 2) else 0 if x["r"] == 3 else -1, "s" if x["k"].startswith("tp-") else "a"] for x in st.get("qs", []) if re.match(r"^(cc\d|a\d|tp-|exA)", x["k"])]
+            work = [{"cls": b["row"][3], "name": b["row"][4], "lesson": str(b["row"][5]).upper(), "at": b["row"][0], "handed": hand.get(k, [0, 0])[0], "handedAt": hand.get(k, [0, 0])[1], "v": (b.get("stats") or {}).get("v", 0), "req": rq(b.get("stats"))} for k, b in latest.items()]
+            studs = {c: [{"name": n, "level": EXTRA.get(c + "|" + nk(n), {}).get("level")} for n in sorted(ns)] for c, ns in cl.items()}
+            mk = {}
+            for k, v in MARKS.items():
+                if k.split("|")[0] in cl: mk[k] = v
+            return self.send({"ok": True, "now": now_ms(), "canEdit": [c for c in cl if may_edit(w, c)], "rules": {c: rule_of(c) for c in cl}, "holidays": HOLS, "sets": sets, "students": studs, "work": work, "excused": [e for e in EXCUSED if e.split("|")[0] in cl], "marks": mk, "links": [{"id": l.get("id"), "title": l.get("title", ""), "unit": l.get("unit", ""), "url": l.get("url", "")} for l in LINKS]})
+        if q.get("t") == "qview":
+            w = who(q); c = (q.get("cls") or "").upper(); key = q.get("q"); les = q.get("lesson")
+            if not may_see(w, c): return self.send({"ok": False, "error": "key"})
+            rows = []
+            for r in sorted([r for r in CLASSES if r["cls"] == c], key=lambda r: r["name"]):
+                sv = SAVES.get((les, c + "|" + nk(r["name"])))
+                try: st = json.loads(sv["st"]) if sv and sv.get("st") else {}
+                except Exception: st = {}
+                b = st.get(key) or None; npd = st.get("np") or {}; fb = st.get("npFb") or {}
+                rows.append({"name": r["name"], "level": EXTRA.get(c + "|" + nk(r["name"]), {}).get("level"), "excused": (c + "|" + nk(r["name"]) + "|" + les.upper()) in EXCUSED, "at": sv.get("at", 0) if sv else 0, "q": b, "cur": st.get(key + "~" + str(b["ver"])) if b and b.get("ver") else None, "twin": st.get(key + "~t"), "np": npd.get(key), "npt": npd.get(key + "~t"), "fb": fb.get(key), "fbt": fb.get(key + "~t"), "set": st.get("npSet"), "mark": MARKS.get(c + "|" + nk(r["name"]) + "|" + les.upper(), {}).get(key)})
+            return self.send({"ok": True, "rule": rule_of(c), "rows": rows, "canEdit": may_edit(w, c)})
         if q.get("t") == "chapterv":
             b = next((x for x in BOOKS if x["row"][7] == q.get("id")), None)
             if not b: return self.send({"ok": False, "error": "id"})
@@ -403,7 +449,11 @@ class H(BaseHTTPRequestHandler):
             if not ok: return self.send({"ok": False, "error": "code"})
             k = (d["lesson"], d["cls"].upper() + "|" + nk(d["name"]))
             if d["t"] == "save": SAVES[k] = {"at": d.get("at"), "st": d.get("st"), "wb": d.get("wb")}
-            else: DRAFTS[k] = DRAFTS.get(k, 0) + 1
+            else:
+                DRAFTS[k] = DRAFTS.get(k, 0) + 1; ch = d.get("chapter") or {}
+                if ch.get("html"):
+                    BOOKS[:] = [b for b in BOOKS if not (str(b["row"][8]).startswith("In progress") and b["row"][3] == d["cls"].upper() and nk(b["row"][4]) == nk(d["name"]) and b["row"][5] == d["lesson"])]
+                    BOOKS.append({"row": [now_ms(), ch.get("unit"), ch.get("unitTitle"), d["cls"].upper(), " ".join(d["name"].split()), d["lesson"], ch.get("title"), "DRAFT%d" % len(BOOKS), "In progress · " + ch.get("summary", "")], "html": ch["html"], "stats": ch.get("stats")})
             return self.send({"ok": True})
         if d.get("t") == "rename":
             to, tc = flip(d.get("to")), (d.get("toCls") or d["cls"]).upper(); w = who(d)
@@ -540,6 +590,43 @@ class H(BaseHTTPRequestHandler):
             if "all" in ps: ps = ["all"]
             REDO.append({"id": uuid.uuid4().hex[:12], "at": now_ms(), "cls": d["cls"].upper(), "name": d["name"], "lesson": d["lesson"], "title": d.get("title", ""), "parts": ps, "note": d.get("note", ""), "status": "open", "done": 0, "labels": {k: v for k, v in (d.get("labels") or {}).items() if k in ps}})
             return self.send({"ok": True, "redo": redo_of(d["cls"], d["name"])})
+        if d.get("t") in ("setlesson", "unsetlesson", "setdue", "classrule", "level", "holidays", "excuse", "qmark"):
+            w = who(d); t = d["t"]
+            if t == "holidays":
+                if not w or w["role"] != "owner": return self.send({"ok": False, "error": "key"})
+                HOLS[:] = [h for h in d.get("list", []) if h.get("from")]; return self.send({"ok": True, "list": HOLS})
+            if t in ("unsetlesson", "setdue"):
+                x = next((r for r in SETS if r["id"] == d.get("id")), None)
+                if not x or not may_edit(w, x["cls"]): return self.send({"ok": False, "error": "key"})
+                if t == "unsetlesson": SETS.remove(x); return self.send({"ok": True})
+                x["due"] = next_monday(x["at"]) if d.get("due") == "monday" else int(d.get("due") or 0); return self.send({"ok": True, "due": x["due"]})
+            c = (d.get("cls") or "").upper()
+            if not may_edit(w, c): return self.send({"ok": False, "error": "key"})
+            if t == "setlesson":
+                have = next((r for r in SETS if r["cls"] == c and r["lesson"] == d["lesson"].upper()), None)
+                if have: return self.send({"ok": True, "set": have, "already": True})
+                at = now_ms() - int(d.get("ago", 0)); due = int(d.get("due") or 0) or (0 if rule_of(c)["due"] == "none" else next_monday(at))
+                x = {"id": uuid.uuid4().hex[:12], "at": at, "cls": c, "lesson": d["lesson"].upper(), "title": d.get("title", ""), "unit": d.get("unit", ""), "due": due, "by": w["user"]}; SETS.append(x); return self.send({"ok": True, "set": x})
+            if t == "classrule":
+                r = rule_of(c)
+                for f in ("level", "due", "thr"):
+                    if f in d: r[f] = d[f]
+                RULES[c] = r; return self.send({"ok": True, "rule": r})
+            if t == "level":
+                for n in (d.get("names") or [d.get("name")]):
+                    EXTRA.setdefault(c + "|" + nk(n), {})["level"] = None if d.get("level") in ("", None) else int(d["level"])
+                return self.send({"ok": True})
+            if t == "excuse":
+                k = c + "|" + nk(d["name"]) + "|" + d["lesson"].upper()
+                if k in EXCUSED: EXCUSED.remove(k)
+                if d.get("on"): EXCUSED.append(k)
+                return self.send({"ok": True})
+            if t == "qmark":
+                for m in d.get("marks", []):
+                    k = c + "|" + nk(m["name"]) + "|" + d["lesson"].upper()
+                    if m.get("v") in (0, 1): MARKS.setdefault(k, {})[d["q"]] = m["v"]
+                    else: MARKS.get(k, {}).pop(d["q"], None)
+                return self.send({"ok": True})
         if d.get("t") == "redocancel":
             r = next((x for x in REDO if x["id"] == d.get("id")), None)
             if not r or not may_edit(who(d), r["cls"]): return self.send({"ok": False, "error": "key"})

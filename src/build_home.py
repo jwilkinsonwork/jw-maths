@@ -82,6 +82,19 @@ p{color:var(--muted);line-height:1.5;margin:10px 0 0;font-size:16px}
 .links td{padding:4px 6px} .links input{width:100%;height:38px;border:1.5px solid var(--rule);border-radius:7px;padding:0 9px;font-size:14px}
 .links input.badurl{border-color:var(--red)} .links .x{border:0;background:none;color:var(--muted);font-size:16px;cursor:pointer;padding:6px}
 .lrow{display:flex;align-items:center;gap:12px;margin-top:14px} .lrow .go{margin:0}
+/* staff: outstanding work */
+.du-f{flex-wrap:wrap}.du-chips button[aria-pressed="true"]{background:var(--pet,#0F4C5C);color:#fff;border-color:var(--pet,#0F4C5C)}
+.du-note{margin:0 0 12px;background:#E6F4EC;color:#1E6B43;border-radius:9px;padding:9px 14px;font-weight:600}.du-class select,.du-class input,.du-t select{height:36px;border:1.5px solid var(--rule);border-radius:8px;padding:0 8px;background:#fff;font:inherit;font-size:14px}.du-rules{margin-bottom:6px}.du-hint{margin-bottom:14px;color:var(--muted)}
+.du-class{margin-bottom:14px}.du-class h2{margin:0 0 8px;font-size:20px}.du-class h3{margin:16px 0 6px;font-size:15px}
+.du-rules{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}.du-rules label{display:flex;gap:8px;align-items:center;font-weight:600}
+.du-sets,.du-t,.du-levels table,.du-hol table{width:100%;border-collapse:collapse}.du-sets td,.du-sets th,.du-t td,.du-t th,.du-levels td,.du-hol td{padding:7px 8px;border-top:1px solid var(--rule);text-align:left;vertical-align:top}
+.du-t th,.du-sets th{font-size:13px;color:var(--muted);font-weight:600;border-top:0}.du-setrow{margin-top:10px;gap:10px;align-items:center}
+.du-levels{margin-top:12px}.du-levels summary,.du-hol summary{cursor:pointer;padding:4px 0}.du-hol{margin-top:14px}
+.du-t .tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:#EEF3F4;color:var(--ink,#1d2b30)}
+.du-t .tag.notstarted{background:#FBE9E5;color:#A3321D}.du-t .tag.incomplete{background:#FDF3DC;color:#8A5A00}.du-t .tag.wrong{background:#FBE9E5;color:#A3321D}.du-t .tag.complete{background:#E6F4EC;color:#1E6B43}.du-t .tag.excused{background:#EEF0F2;color:#5A6670}
+.du-t .tag.late{background:#A3321D;color:#fff}.du-t tr.late td:first-child{box-shadow:inset 3px 0 0 #A3321D}.du-miss{min-width:250px;max-width:360px}.du-miss>div{white-space:nowrap}.du-act{white-space:nowrap}.du-act>*{margin:0 4px 4px 0}
+.du-t a.btn{display:inline-flex;align-items:center;text-decoration:none;padding:6px 12px;border-radius:8px;font-weight:600;font-size:14px}
+@media (max-width:900px){.du-t thead{display:none}.du-t tr{display:block;border-top:1px solid var(--rule);padding:6px 0}.du-t td{display:block;border:0;padding:3px 6px}}
 /* home: notes, book questions, parents */
 .who-pick{display:flex;background:#EEF3F4;border-radius:10px;padding:4px;margin-bottom:8px}.who-pick button{flex:1;height:38px;border:0;border-radius:8px;background:transparent;font-weight:600;cursor:pointer;color:var(--muted)}.who-pick button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(11,31,36,.12)}
 .redo{margin-bottom:30px;background:#fff;border:1px solid var(--rule);border-radius:14px;padding:18px 20px}.redo.has{background:#FFF8E6;border:1.5px solid var(--gold)}.redo .rh{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.redo .none{margin:10px 0 0;color:var(--muted)}.redo .rb{display:flex;flex-direction:column;gap:6px}.redo .open.alt{background:#fff;color:var(--pet);border:1.5px solid var(--pet)}.redo h2{margin:0 0 4px}.redo h2 .ask{font-size:13px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--gold);color:var(--ink);vertical-align:3px}.redo ol{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}.redo li{display:flex;gap:14px;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--rule);border-radius:12px;padding:12px 14px}.redo li.done{opacity:.75}.redo li p{margin:4px 0}.redo .parts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.redo .parts span{font-size:13px;font-weight:700;background:var(--midbg);color:var(--mid);border-radius:99px;padding:2px 10px}.redo small{color:var(--muted)}
@@ -269,6 +282,7 @@ window.JW_CATALOGUE = {catalogue()};
 {open(W + 'pad.js').read()}
 {open(W + 'home.js').read()}
 {open(W + 'analysis.js').read()}
+{open(W + 'outstanding.js').read()}
 {open(W + 'staff.js').read()}
 // a newer version downloaded in the background (by the page's loader): say so, so a fix doesn't go unnoticed
 function newerVersionCheck(id, mine, pattern) {{

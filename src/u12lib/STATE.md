@@ -93,3 +93,15 @@ Live Drive ids (00:00 08-12 republish of every lesson; home unchanged): manifest
 - Fix: .wq-row > span (descendant rule broke KaTeX in mark-scheme rows; "+" sat over the No button).
 - Code.gs changed (no new scopes): J must paste + Manage deployments → new version.
 - Test: /tmp/mxt/t20_redoq.py.
+
+## 03:18 publish (8 Dec) — Outstanding work + Mark by question
+- Live ids: manifest 1QPrr526cIGKLrLxR-C0_ednNbOjTJXNW, home 1zyqL-QlbS5kqXCvkYE7MW_UEp6sKpK-d (home-36cb17295a35). 02:21 batch trashed.
+- Stats v5: chapterStats().req = [[key, done, right 1/0/-1, by a|s|t]] for kwmatch, cc*, a*-tier-*, tp-tier-* (all tiers), exA*. reqItems() in lesson.html.
+- Levels 0 none (cc, kw, exit only) / 1 green+bronze / 2 +yellow+silver / 3 +red+gold. Class default (CLASS_RULES property: level default 1, due monday|none, thr default 60); student override = Students sheet col 6 "Level".
+- Sheets: "Set lessons" (SET_HEAD), "Excused", "Marks" (teacher pass/fail per question; wins over computer/self). Property HOLIDAYS [{from,to,name}].
+- nextMonday(ms): next Monday 08:00 London after the set date, skipping Mondays inside holidays.
+- Endpoints: GET outstanding, qview (q = question key); POST setlesson, unsetlesson, setdue, classrule, level, holidays (owner), excuse, qmark (q = question key). Lesson ids uppercased.
+- Staff tab "Outstanding work" = web/outstanding.js (DUE). Lesson teacher menu "✓ Mark by question" = MARKQ in lesson.html; staff link opens <lesson url>#markq=<CLS>.
+- BOOKS.api exported (get, post, overlay, key).
+- Tests: /tmp/mxt/t21_due.py, t22_markq.py. Note qview reads saved work (20–35 s save interval).
+- Not done yet (phase 3): "Ask them to finish this" one-click redo of missing/failed; student-side target + checklist before hand-in.

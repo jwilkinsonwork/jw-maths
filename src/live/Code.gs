@@ -55,6 +55,14 @@ function doPost(e) {
   if (d.t === "bqmark") return out(bqMark(d));
   if (d.t === "note") return out(noteSend(d));
   if (d.t === "redo") return out(redoSet(d));
+  if (d.t === "setlesson") return out(setLesson(d));
+  if (d.t === "unsetlesson") return out(unsetLesson(d));
+  if (d.t === "setdue") return out(setDue(d));
+  if (d.t === "classrule") return out(saveRule(d));
+  if (d.t === "level") return out(saveLevel(d));
+  if (d.t === "holidays") return out(saveHolidays(d));
+  if (d.t === "excuse") return out(excuse(d));
+  if (d.t === "qmark") return out(qMark(d));
   if (d.t === "redocancel") return out(redoCancel(d));
   if (d.t === "notedel") return out(noteDelete(d));
   if (d.t === "notereply") return out(noteReply(d));
@@ -74,6 +82,8 @@ function doGet(e) {
   if (p.t === "source") return out(sourceCheck()); // the whole lesson page, current version
   if (p.t === "errors") { if (!isOwner(p)) return out({ ok: false, error: "key" }); return out({ ok: true, rows: errorRows() }); } // the JW Maths sign-in, shared by the home page and every lesson
   if (p.t === "links") return out({ ok: true, links: lessonLinks() }); // the lessons on the home page
+  if (p.t === "outstanding") return out(outstanding(p)); // set lessons, deadlines and how complete each student's work is
+  if (p.t === "qview") return out(qView(p)); // one question: what every student in a class wrote, for the teacher to pass or fail
   if (p.t === "classes") return out({ ok: true, classes: classLists() }); // names only, for students to pick from
   if (p.t === "check") return out({ ok: !!(p.code && canRead({ cls: p.cls, name: p.name, code: p.code })) }); // a student's book code, when they join a lesson
   if (p.t === "codes") { const w = who(p); if (!w || w.role === "leader") return out({ ok: false, error: "key" }); return out({ ok: true, rows: codeRows(w) }); }
@@ -253,15 +263,15 @@ function saveSettings(d) {
   propSet("SETTINGS", JSON.stringify(s)); return { ok: true, settings: s };
 }
 // students' groups (for the department view, e.g. PP, SEND, EAL) and parent codes, kept beside the class lists
-function extraSheet() { const ss = records(); let sh = ss.getSheetByName("Students"); if (!sh) { sh = ss.insertSheet("Students"); sh.appendRow(["Class", "Name", "Groups", "Parent code", "Email"]); } return sh; }
+function extraSheet() { const ss = records(); let sh = ss.getSheetByName("Students"); if (!sh) { sh = ss.insertSheet("Students"); sh.appendRow(["Class", "Name", "Groups", "Parent code", "Email", "Level"]); } return sh; }
 function extras() {
   const cache = CacheService.getScriptCache(), hit = cache.get("extras"); if (hit) return JSON.parse(hit);
-  const o = {}; extraSheet().getDataRange().getValues().slice(1).forEach(function (r) { if (r[0] && r[1]) o[cleanCls(r[0]) + "|" + nameKey(r[1])] = { groups: String(r[2] || "").split(",").map(function (g) { return clean(g, 20); }).filter(String), pcode: String(r[3] || "").trim().toLowerCase(), email: String(r[4] || "").trim().toLowerCase() }; });
+  const o = {}; extraSheet().getDataRange().getValues().slice(1).forEach(function (r) { if (r[0] && r[1]) o[cleanCls(r[0]) + "|" + nameKey(r[1])] = { groups: String(r[2] || "").split(",").map(function (g) { return clean(g, 20); }).filter(String), pcode: String(r[3] || "").trim().toLowerCase(), email: String(r[4] || "").trim().toLowerCase(), level: r[5] === "" || r[5] === null || r[5] === undefined || isNaN(+r[5]) ? null : Math.max(0, Math.min(3, +r[5])) }; });
   cache.put("extras", JSON.stringify(o), 600); return o;
 }
 function writeExtras(o) {
-  const rows = []; classRows().forEach(function (r) { const e = o[r.cls + "|" + nameKey(r.name)]; if (e && (e.groups.length || e.pcode || e.email)) rows.push([r.cls, r.name, e.groups.join(", "), e.pcode || "", e.email || ""]); });
-  const sh = extraSheet(); sh.clearContents(); sh.appendRow(["Class", "Name", "Groups", "Parent code", "Email"]); if (rows.length) sh.getRange(2, 1, rows.length, 5).setValues(rows);
+  const rows = []; classRows().forEach(function (r) { const e = o[r.cls + "|" + nameKey(r.name)]; if (e && (e.groups.length || e.pcode || e.email || e.level !== null && e.level !== undefined)) rows.push([r.cls, r.name, e.groups.join(", "), e.pcode || "", e.email || "", e.level === null || e.level === undefined ? "" : e.level]); });
+  const sh = extraSheet(); sh.clearContents(); sh.appendRow(["Class", "Name", "Groups", "Parent code", "Email", "Level"]); if (rows.length) sh.getRange(2, 1, rows.length, 6).setValues(rows);
   CacheService.getScriptCache().remove("extras");
 }
 function saveGroups(d) {
@@ -290,6 +300,90 @@ function bqRows() { return rowsOf("Book questions", BQ_HEAD).map(function (r) { 
 function noteRows() { return rowsOf("Notes", NOTE_HEAD).map(function (r) { return { id: String(r[0]), at: new Date(r[1]).getTime(), cls: cleanCls(r[2]), name: cleanName(r[3]), text: String(r[4]), ask: r[5] === true || String(r[5]).toLowerCase() === "yes", lesson: String(r[6] || "") }; }); }
 function replyRows() { return rowsOf("Note replies", REPLY_HEAD).map(function (r) { return { id: String(r[0]), cls: cleanCls(r[1]), name: cleanName(r[2]), text: String(r[3] || ""), at: r[4] ? new Date(r[4]).getTime() : 0, seen: r[5] ? new Date(r[5]).getTime() : 0 }; }); }
 const newId = function () { return Utilities.getUuid().slice(0, 13); };
+// ---------- outstanding work: the lessons set for each class, their deadlines, each student's level, and the teacher's pass/fail ----------
+// Levels: 0 none (the concept checks, key words and exit ticket only), 1 green (+ bronze practice), 2 up to yellow (+ silver), 3 up to red (+ gold).
+const SET_HEAD = ["ID", "Set", "Class", "Lesson", "Lesson title", "Unit", "Due", "Set by"];
+const EXC_HEAD = ["Class", "Name", "Lesson", "By", "At"];
+const MARK_HEAD = ["Class", "Name", "Lesson", "Question", "Verdict", "By", "At"];
+function classRules() { try { return JSON.parse(propGet("CLASS_RULES") || "{}"); } catch (e) { return {}; } }
+function ruleOf(cls) { const r = classRules()[cleanCls(cls)] || {};
+  return { level: [0, 1, 2, 3].indexOf(+r.level) >= 0 && r.level !== undefined && r.level !== null ? +r.level : 1, due: r.due === "none" ? "none" : "monday", thr: r.thr === undefined || r.thr === null ? 60 : Math.max(0, Math.min(100, +r.thr || 0)) }; }
+function holidays() { try { return JSON.parse(propGet("HOLIDAYS") || "[]"); } catch (e) { return []; } }
+// the next Monday at 8am (London) after the lesson was set, skipping any Monday that falls in a holiday
+function nextMonday(ms) {
+  const ld = Utilities.formatDate(new Date(ms), "Europe/London", "yyyy-MM-dd-u").split("-"), y = +ld[0], m = +ld[1] - 1, dd = +ld[2], wd = +ld[3];
+  let add = 8 - wd; const hol = holidays();
+  for (let i = 0; i < 30; i++) { const day = Utilities.formatDate(new Date(Date.UTC(y, m, dd + add, 12)), "UTC", "yyyy-MM-dd");
+    if (!hol.some(function (h) { return day >= h.from && day <= h.to; })) break; add += 7; }
+  const noon = new Date(Date.UTC(y, m, dd + add, 12)), z = Utilities.formatDate(noon, "Europe/London", "Z"), off = (z[0] === "-" ? -1 : 1) * (+z.slice(1, 3) * 60 + +z.slice(3, 5));
+  return Date.UTC(y, m, dd + add, 8) - off * 60000;
+}
+function setRows() { return rowsOf("Set lessons", SET_HEAD).map(function (r) { return { id: String(r[0]), at: new Date(r[1]).getTime(), cls: cleanCls(r[2]), lesson: String(r[3]).toUpperCase(), title: String(r[4] || ""), unit: String(r[5] || ""), due: r[6] ? new Date(r[6]).getTime() : 0, by: String(r[7] || "") }; }); }
+function rowIndex(name, head, id) { const sh = sheetOf(name, head), v = sh.getDataRange().getValues(); for (let i = 1; i < v.length; i++) if (String(v[i][0]) === String(id)) return { sh: sh, row: i + 1, v: v[i] }; return null; }
+function setLesson(d) {
+  const w = who(d), cls = cleanCls(d.cls), lesson = clean(d.lesson, 10).toUpperCase(); if (!mayEdit(w, cls)) return { ok: false, error: "key" }; if (!lesson) return { ok: false, error: "lesson" };
+  const have = setRows().filter(function (r) { return r.cls === cls && r.lesson === lesson; })[0]; if (have) return { ok: true, set: have, already: true };
+  const now = Date.now(), due = +d.due > 0 ? +d.due : ruleOf(cls).due === "none" ? 0 : nextMonday(now), id = newId();
+  sheetOf("Set lessons", SET_HEAD).appendRow([id, new Date(now), cls, lesson, clean(d.title, 80), clean(d.unit, 12), due ? new Date(due) : "", w.user]);
+  return { ok: true, set: { id: id, at: now, cls: cls, lesson: lesson, title: clean(d.title, 80), unit: clean(d.unit, 12), due: due, by: w.user } };
+}
+function unsetLesson(d) { const w = who(d), x = rowIndex("Set lessons", SET_HEAD, d.id); if (!x) return { ok: true }; if (!mayEdit(w, x.v[2])) return { ok: false, error: "key" }; x.sh.deleteRow(x.row); return { ok: true }; }
+function setDue(d) { const w = who(d), x = rowIndex("Set lessons", SET_HEAD, d.id); if (!x) return { ok: false, error: "id" }; if (!mayEdit(w, x.v[2])) return { ok: false, error: "key" };
+  const due = d.due === "monday" ? nextMonday(new Date(x.v[1]).getTime()) : +d.due > 0 ? +d.due : 0; x.sh.getRange(x.row, 7).setValue(due ? new Date(due) : ""); return { ok: true, due: due }; }
+function saveRule(d) { const w = who(d), cls = cleanCls(d.cls); if (!mayEdit(w, cls)) return { ok: false, error: "key" };
+  const all = classRules(), r = ruleOf(cls); if (d.level !== undefined) r.level = Math.max(0, Math.min(3, +d.level || 0)); if (d.due !== undefined) r.due = d.due === "none" ? "none" : "monday"; if (d.thr !== undefined) r.thr = Math.max(0, Math.min(100, Math.round(+d.thr || 0)));
+  all[cls] = r; propSet("CLASS_RULES", JSON.stringify(all)); return { ok: true, rule: r }; }
+function saveLevel(d) { const w = who(d), cls = cleanCls(d.cls); if (!mayEdit(w, cls)) return { ok: false, error: "key" };
+  const o = extras(), names = Array.isArray(d.names) ? d.names : [d.name], lv = d.level === "" || d.level === null || d.level === undefined ? null : Math.max(0, Math.min(3, +d.level || 0));
+  names.forEach(function (n) { const k = cls + "|" + nameKey(cleanName(n)), e = o[k] || (o[k] = { groups: [], pcode: "", email: "" }); e.level = lv; });
+  writeExtras(o); return { ok: true }; }
+function saveHolidays(d) { if (!isOwner(d)) return { ok: false, error: "key" };
+  const list = (Array.isArray(d.list) ? d.list : []).map(function (h) { return { from: String(h.from || "").slice(0, 10), to: String(h.to || h.from || "").slice(0, 10), name: clean(h.name, 40) }; })
+    .filter(function (h) { return /^\d{4}-\d{2}-\d{2}$/.test(h.from) && /^\d{4}-\d{2}-\d{2}$/.test(h.to) && h.to >= h.from; }).slice(0, 40);
+  propSet("HOLIDAYS", JSON.stringify(list)); return { ok: true, list: list }; }
+function excuse(d) { const w = who(d), cls = cleanCls(d.cls), name = cleanName(d.name), lesson = clean(d.lesson, 10).toUpperCase(); if (!mayEdit(w, cls)) return { ok: false, error: "key" };
+  const sh = sheetOf("Excused", EXC_HEAD), v = sh.getDataRange().getValues();
+  for (let i = v.length - 1; i >= 1; i--) if (cleanCls(v[i][0]) === cls && nameKey(v[i][1]) === nameKey(name) && String(v[i][2]).toUpperCase() === lesson) sh.deleteRow(i + 1);
+  if (d.on) sh.appendRow([cls, name, lesson, w.user, new Date()]); return { ok: true }; }
+function qMark(d) { // the teacher's pass (1) or fail (0) for one question (d.q), for one student or many; "" takes it away
+  const w = who(d), cls = cleanCls(d.cls), lesson = clean(d.lesson, 10).toUpperCase(), key = String(d.q || "").replace(/[^\w~-]/g, "").slice(0, 40); if (!mayEdit(w, cls)) return { ok: false, error: "key" }; if (!lesson || !key) return { ok: false, error: "q" };
+  const sh = sheetOf("Marks", MARK_HEAD), v = sh.getDataRange().getValues(), at = {}; for (let i = 1; i < v.length; i++) at[cleanCls(v[i][0]) + "|" + nameKey(v[i][1]) + "|" + String(v[i][2]).toUpperCase() + "|" + v[i][3]] = i + 1;
+  const add = [], gone = [];
+  (Array.isArray(d.marks) ? d.marks : []).slice(0, 80).forEach(function (m) { const name = cleanName(m.name), k = cls + "|" + nameKey(name) + "|" + lesson + "|" + key, row = at[k], val = m.v === 1 || m.v === 0 ? m.v : "";
+    if (val === "") { if (row) gone.push(row); return; }
+    if (row) sh.getRange(row, 5, 1, 3).setValues([[val, w.user, new Date()]]); else add.push([cls, name, lesson, key, val, w.user, new Date()]); });
+  gone.sort(function (a, b) { return b - a; }).forEach(function (r) { sh.deleteRow(r); });
+  if (add.length) sh.getRange(sh.getLastRow() + 1, 1, add.length, 7).setValues(add);
+  return { ok: true }; }
+function markMap(classes) { const o = {}; rowsOf("Marks", MARK_HEAD).forEach(function (r) { const c = cleanCls(r[0]); if (!classes[c]) return; const k = c + "|" + nameKey(r[1]) + "|" + String(r[2]).toUpperCase(); (o[k] = o[k] || {})[String(r[3])] = +r[4]; }); return o; }
+// a hand-in from before the per-question record: rebuilt from its question list (practice from tiers not chosen then is missing)
+function reqFromQs(st) { return (st && st.qs || []).filter(function (q) { return /^(cc\d|a\d|tp-|exA)/.test(q.k); }).map(function (q) { return [q.k, q.r ? 1 : 0, q.r === 1 || q.r === 2 ? 1 : q.r === 3 ? 0 : -1, /^tp-/.test(q.k) ? "s" : "a"]; }); }
+function outstanding(p) {
+  const w = who(p); if (!w) return { ok: false, error: "key" };
+  const cl = classLists(), classes = {}; Object.keys(cl).forEach(function (c) { if (maySee(w, c) && (!p.cls || cleanCls(p.cls) === c)) classes[c] = cl[c]; });
+  const sets = setRows().filter(function (r) { return classes[r.cls]; }), want = {}; sets.forEach(function (s) { want[s.cls + "|" + s.lesson] = 1; });
+  const ex = extras(), rules = {}, students = {}; Object.keys(classes).forEach(function (c) { rules[c] = ruleOf(c); students[c] = classes[c].map(function (n) { const e = ex[c + "|" + nameKey(n)]; return { name: n, level: e && e.level !== undefined ? e.level : null }; }); });
+  const latest = {}, hand = {}; bookIndex().forEach(function (r) { const L = String(r[5]).toUpperCase(); if (!want[r[3] + "|" + L]) return; const k = r[3] + "|" + nameKey(r[4]) + "|" + L, draft = String(r[8]).indexOf("In progress") === 0;
+    if (!latest[k] || r[0] > latest[k][0]) latest[k] = r; if (!draft) { const h = hand[k] || (hand[k] = { n: 0, last: 0 }); h.n++; h.last = Math.max(h.last, r[0]); } });
+  const rows = Object.keys(latest).map(function (k) { return latest[k]; }); let prog = {}; try { prog = rowStats(rows); } catch (e) { prog = {}; }
+  const work = Object.keys(latest).map(function (k) { const r = latest[k]; let st = null; try { st = prog[r[7]] ? JSON.parse(prog[r[7]]) : null; } catch (e) { st = null; }
+    const h = hand[k] || { n: 0, last: 0 }; return { cls: r[3], name: r[4], lesson: String(r[5]).toUpperCase(), at: r[0], handed: h.n, handedAt: h.last, v: st ? st.v || 0 : 0, req: st ? (st.req && st.req.length ? st.req : reqFromQs(st)) : [] }; });
+  const exc = rowsOf("Excused", EXC_HEAD).filter(function (r) { return classes[cleanCls(r[0])]; }).map(function (r) { return cleanCls(r[0]) + "|" + nameKey(r[1]) + "|" + String(r[2]).toUpperCase(); });
+  return { ok: true, now: Date.now(), canEdit: Object.keys(classes).filter(function (c) { return mayEdit(w, c); }), rules: rules, holidays: holidays(), sets: sets, students: students, work: work, excused: exc, marks: markMap(classes), links: lessonLinks().filter(function (l) { return !l.hide; }).map(function (l) { return { id: l.id, title: l.title || "", unit: l.unit || "", url: l.url || "" }; }) };
+}
+// one question across a class: each student's saved answer, working and own mark, for the teacher's pass/fail
+function qView(p) {
+  const w = who(p), cls = cleanCls(p.cls), lesson = clean(p.lesson, 10), LU = lesson.toUpperCase(), key = String(p.q || "").replace(/[^\w~-]/g, "").slice(0, 40); if (!maySee(w, cls)) return { ok: false, error: "key" };
+  const names = classLists()[cls] || [], ex = extras(), mk = markMap((function () { const o = {}; o[cls] = 1; return o; })()), cache = CacheService.getScriptCache();
+  const exc = {}; rowsOf("Excused", EXC_HEAD).forEach(function (r) { if (cleanCls(r[0]) === cls && String(r[2]).toUpperCase() === LU) exc[nameKey(r[1])] = 1; });
+  const rows = names.map(function (n) { let sv = null; const hit = cache.get("sv:" + lesson + ":" + cls + "|" + nameKey(n));
+    if (hit) { try { sv = JSON.parse(hit); } catch (e) { sv = null; } }
+    else { try { const f = knownFile(("svf:" + lesson + ":" + cls + "|" + nameKey(n)).slice(0, 240), function () { const it = saveDir(lesson, cls).getFilesByName(n + ".json"); return it.hasNext() ? it.next() : null; }); sv = f ? JSON.parse(f.getBlob().getDataAsString() || "null") : null; } catch (e) { sv = null; } }
+    let st = {}; try { st = sv && sv.st ? JSON.parse(sv.st) : {}; } catch (e) { st = {}; }
+    const np = st.np || {}, fb = st.npFb || {}, e = ex[cls + "|" + nameKey(n)], m = mk[cls + "|" + nameKey(n) + "|" + LU] || {};
+    return { name: n, level: e && e.level !== undefined ? e.level : null, excused: !!exc[nameKey(n)], at: sv ? sv.at || 0 : 0, q: st[key] || null, cur: st[key] && st[key].ver ? st[key + "~" + st[key].ver] || null : null, twin: st[key + "~t"] || null, np: np[key] || null, npt: np[key + "~t"] || null, fb: fb[key] || null, fbt: fb[key + "~t"] || null, set: st.npSet || null, mark: m[key] === 1 || m[key] === 0 ? m[key] : null }; });
+  return { ok: true, rule: ruleOf(cls), rows: rows, canEdit: mayEdit(w, cls) };
+}
 // ---------- redo: the teacher asks a student to do a lesson again, or some parts of it ----------
 // Parts: "all", or the lesson's sections: donow, p1, p2 (and so on), practice, exit. When the student next opens the lesson those parts
 // start again (what they handed in before stays in their book); the next hand-in of that lesson marks the redo done.
