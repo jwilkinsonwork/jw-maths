@@ -301,9 +301,41 @@ const STAFF = (() => {
         <label class="switch"><input type="checkbox" data-po${st.parentOn ? " checked" : ""}> Parents can sign in</label></section>
       <section class="card set"><h2>Book questions</h2><p>Each lesson's book question opens this many days after the student's lesson, so it checks what they remember (spaced retrieval). 0 means straight after the lesson. You can also open or turn off a lesson's question on the Lessons tab.</p>
         <label>Days after the lesson <input type="number" min="0" max="60" data-days value="${st.bqDays}" style="width:80px"></label></section>
-      <div class="lrow"><span class="sp"></span><span class="note" data-note>${E(note || "")}</span><button type="button" class="go" data-save>Save settings</button></div>`;
+      <div class="lrow"><span class="sp"></span><span class="note" data-note>${E(note || "")}</span><button type="button" class="go" data-save>Save settings</button></div>
+      ${mailCard(S.mail)}`;
+    mailWire(m);
     m.querySelector("[data-save]").onclick = async () => { const nt = m.querySelector("[data-note]"); nt.textContent = "Saving…";
       try { const j = await post({ t: "settings", key: key(), parentOn: m.querySelector("[data-po]").checked, bqDays: +m.querySelector("[data-days]").value || 0 }); if (!j.ok) throw new Error(); S.settings = j.settings; settingsTab(m, "Saved."); } catch (e) { nt.textContent = "Couldn't save. Try again."; } };
+  }
+  // ---- who students' emails (forgotten book codes) come from ----
+  const MAILRE = /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[a-z]{2,}$/i;
+  function mailNote(r, mm) {
+    if (!r) return "";
+    if (r === "owner") return `✓ Emails are sent from ${E(mm.me || "this Google account")}.`;
+    if (r === "alias") return `✓ Emails are sent from ${E(mm.from)}.`;
+    return `⚠ ${E(mm.from)} isn't set up yet, so for now emails come from ${E(mm.me || "the script's Google account")} and replies go to ${E(mm.replyTo || mm.from)}. To send from ${E(mm.from)}: in Gmail (${E(mm.me || "the account that owns the script")}) open Settings → See all settings → Accounts → “Send mail as” → Add another email address, follow the steps to verify it, then press Save and check here again.`;
+  }
+  function mailCard(mm) {
+    if (!mm) return `<section class="card set"><h2>Emails to students</h2><p class="muted">Update your live class script to choose who students' emails come from.</p></section>`;
+    return `<section class="card set" data-mail><h2>Emails to students</h2><p>Students who forget their book code get a reset code by email. Choose the address it comes from: your school email, or a company address later. If it isn't ${E(mm.me || "the Google account that owns the script")}, Gmail needs it added as a “Send mail as” address first; this page tells you if it isn't.</p>
+      <label>Send from <input type="email" data-mf value="${E(mm.from)}" placeholder="${E(mm.me || "you@school.org.uk")}" style="width:300px"></label>
+      <label>Sender name <input data-mn value="${E(mm.name || "JW Maths")}" maxlength="60" style="width:220px"></label>
+      <label>Replies go to (optional) <input type="email" data-mr value="${E(mm.replyTo)}" placeholder="Same as Send from" style="width:300px"></label>
+      <div class="lrow"><span class="sp"></span><button type="button" data-mtest style="white-space:nowrap;flex:none">Send me a test</button><button type="button" class="go" data-msave style="white-space:nowrap;flex:none">Save and check</button></div><p class="note" data-mnote style="margin:8px 0 0"></p></section>`;
+  }
+  function mailWire(m) {
+    const c = m.querySelector("[data-mail]"); if (!c) return; const nt = c.querySelector("[data-mnote]");
+    c.querySelector("[data-msave]").onclick = async () => {
+      const from = c.querySelector("[data-mf]").value.trim(), replyTo = c.querySelector("[data-mr]").value.trim(), name = c.querySelector("[data-mn]").value.trim();
+      if ((from && !MAILRE.test(from)) || (replyTo && !MAILRE.test(replyTo))) { nt.className = "note bad"; nt.textContent = "That doesn't look like an email address."; return; }
+      nt.className = "note"; nt.textContent = "Saving and checking…";
+      try { const j = await post({ t: "mail", key: key(), from, replyTo, name }); if (!j.ok) throw new Error(j.error === "unknown" ? "Update your live class script first." : "Couldn't save.");
+        S.mail = j.mail; nt.className = j.route === "fallback" ? "note bad" : "note"; nt.innerHTML = mailNote(j.route, j.mail); }
+      catch (e) { nt.className = "note bad"; nt.textContent = e.message || "Couldn't save. Try again."; } };
+    c.querySelector("[data-mtest]").onclick = async () => { nt.className = "note"; nt.textContent = "Sending…";
+      try { const j = await post({ t: "mailtest", key: key() }); if (!j.ok) throw new Error(j.error === "unknown" ? "Update your live class script first." : "Couldn't send: " + (j.detail || "check the address and try again."));
+        nt.innerHTML = `Test sent to ${E(j.to)}. ${j.route === "fallback" ? mailNote("fallback", S.mail) : "Check that inbox (and junk)."}`; nt.className = j.route === "fallback" ? "note bad" : "note"; }
+      catch (e) { nt.className = "note bad"; nt.textContent = e.message; } };
   }
   // ---- teach: open a lesson right here, already signed in (your teacher key goes with it) ----
   async function teachTab(m) {

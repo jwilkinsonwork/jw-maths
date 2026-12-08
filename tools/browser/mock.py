@@ -26,6 +26,8 @@ def who(q, login=False):
     a = next((x for x in ACCOUNTS if x["u"] == user), None)
     return {"role": a["role"], "user": a["u"], "name": a["name"]} if a and hk(a["s"], key) == a["h"] else None
 RESETS = {}
+MAIL = {"from": "", "name": "JW Maths", "replyTo": ""}
+def mail_route(): return "owner" if not MAIL["from"] or MAIL["from"] == "owner@gmail.com" else ("alias" if MAIL["from"] == "j.w@school.org.uk" else "fallback")
 def code_rows(w): return [dict(r, email=EXTRA.get(r["cls"] + "|" + nk(r["name"]), {}).get("email", "")) for r in CLASSES if may_edit(w, r["cls"])]
 def may_edit(w, c): return bool(w) and (w["role"] == "owner" or (w["role"] == "teacher" and OWNERS.get((c or "").upper()) == w["user"]))
 def may_see(w, c): return bool(w) and (w["role"] != "teacher" or OWNERS.get((c or "").upper()) == w["user"])
@@ -236,6 +238,7 @@ class H(BaseHTTPRequestHandler):
             see = lambda x: may_see(w, x["cls"])
             res = {"ok": True, "role": w["role"], "name": w["name"], "user": w["user"], "classes": {k: sorted(v) for k, v in o.items()}, "settings": SETTINGS, "links": LINKS, "bq": [b for b in BQ if see(b)], "notes": [n for n in NOTES if see(n)], "replies": [r for r in REPLIES if see(r)], "groups": {k: v["groups"] for k, v in EXTRA.items() if may_see(w, k.split("|")[0])}}
             if w["role"] != "leader": res["pcodes"] = {k: v["pcode"] for k, v in EXTRA.items() if v.get("pcode") and may_edit(w, k.split("|")[0])}
+            if w["role"] == "owner": res["mail"] = dict(MAIL, me="owner@gmail.com")
             if w["role"] == "owner": res["accounts"] = [{"user": a["u"], "name": a["name"], "role": a["role"], "at": 1} for a in ACCOUNTS]; res["owners"] = OWNERS; res["allClasses"] = sorted({x["cls"] for x in CLASSES})
             return self.send(res)
         if q.get("t") == "noteink":
@@ -520,6 +523,13 @@ class H(BaseHTTPRequestHandler):
                 if em and not re.match(r"^[^\s@]+@[^\s@]+\.[a-z]{2,}$", em): bad.append(r["name"]); continue
                 EXTRA.setdefault(k, {"groups": [], "pcode": ""})["email"] = em
             return self.send({"ok": True, "bad": bad, "rows": code_rows(w)})
+        if d.get("t") == "mail":
+            if (who(d) or {}).get("role") != "owner": return self.send({"ok": False, "error": "key"})
+            MAIL.update({"from": (d.get("from") or "").lower(), "replyTo": (d.get("replyTo") or "").lower(), "name": d.get("name") or "JW Maths"})
+            return self.send({"ok": True, "mail": dict(MAIL, me="owner@gmail.com"), "route": mail_route()})
+        if d.get("t") == "mailtest":
+            if (who(d) or {}).get("role") != "owner": return self.send({"ok": False, "error": "key"})
+            return self.send({"ok": True, "to": MAIL["from"] or "owner@gmail.com", "route": mail_route()})
         if d.get("t") == "forgot":
             k = d["cls"].upper() + "|" + nk(d["name"]); e = EXTRA.get(k, {})
             if not e.get("email"): return self.send({"ok": False, "error": "noemail"})
