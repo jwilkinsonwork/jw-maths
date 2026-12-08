@@ -3594,6 +3594,7 @@ const NP = (() => {
 .wq-mine { border: 1.5px solid var(--rule2, #C9D3D6); border-radius: 10px; background: #fff; overflow: hidden; }
 .wq-mh { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; padding: 6px 10px; border-bottom: 1px solid var(--rule2, #C9D3D6); background: #F7F9FA; }
 .wq-pad { max-height: 560px; overflow: auto; line-height: 0; }
+#redobar { margin: 8px 0; padding: 10px 14px; background: #FFF4D6; border: 1.5px solid #F2B33D; border-radius: 10px; font-size: 16px; line-height: 1.45; } #redobar button { margin-left: 6px; }
 .wq-tools { display: inline-flex; gap: 6px; margin-left: auto; } .wq-tool.sel { background: #E6EEFF; border-color: #1E6FFF; color: #1E4FBF; }
 .np-inl.rub .np-inl-top { cursor: cell; }
 .wq-prev { margin: 8px 0 4px; max-width: 640px; } .wq-prev-h { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin-bottom: 4px; }
@@ -3993,6 +3994,7 @@ const NP = (() => {
   }
   function got(k, f) { // new writing from the teacher on notepad k
     const mine = state.npFb && state.npFb[k]; if (mine && mine.at === f.at && !!mine.final === !!f.final) return;
+    if (REDO.cut(k) && (+f.at || 0) < REDO.cut(k)) return; // marking from before a redo
     state.npFb = state.npFb || {}; const isOpen = openPad && openPad.key === k;
     if ((f.s && f.s.length) || (f.w && f.w.length)) lockMarked(k);
     state.npFb[k] = Object.assign(f, { seen: isOpen ? Date.now() : 0 }); save(); badges(); document.dispatchEvent(new CustomEvent("npfb", { detail: k }));
@@ -4021,6 +4023,38 @@ const NP = (() => {
     p.querySelector("[data-o]").onclick = () => { p.remove(); goToQuestion(k); const b = document.querySelector(`[data-np="${CSS.escape(k)}"]`); if (b) { b.closest(".q") && b.closest(".q").scrollIntoView({ block: "center" }); b.click(); } else open(k, QLABEL[k] || QLABEL[k.split("~")[0]] || "Question", QTEXT[k] ? tex(QTEXT[k].q) : ""); };
   }
   return { open, paint, image, has, hasWork, amount, lock: lockPage, inline, hasFb, badges, sync, index, pullFeedback, watched, got, W, pad, set, PAPERS, used, fbBottom, mBottom, extent: NP_fbExtent };
+})();
+// the part of the lesson a saved answer belongs to (its tab): donow, p1, p2…, practice, exit, kw
+function secOfKey(k) { const b = String(k).split("~")[0], m = b.match(/^(?:a|cc|peer|prob|mc|hinge|wd)(\d+)/);
+  return /^dn\d/.test(b) ? "donow" : /^tp-/.test(b) ? "practice" : /^ex[AB]\d/.test(b) ? "exit" : /^kw/.test(b) ? "kw" : m ? `p${+m[1] + 1}` : null; }
+// ---------- redo: the teacher has asked for the lesson (or some parts) again ----------
+// The parts start again on this Chromebook and in the saved copy; what was handed in before stays in the student's book.
+const REDO = (() => {
+  const NAME = (p) => p === "all" ? "the whole lesson" : p === "donow" ? "Do Now" : p === "practice" ? "Practice" : p === "exit" ? "Exit ticket" : p === "ext" ? "Extension" : /^p\d+$/.test(p) ? `L.O.${p.slice(1)}` : p;
+  const ALL = () => ["donow", ...(L.cycles || []).map((_, i) => `p${i + 1}`), "practice", "exit", "ext"];
+  const R = { list: [] };
+  R.secs = (r) => (r.parts || []).includes("all") ? ALL() : r.parts || [];
+  R.apply = () => { // true when something was cleared (the page then reloads to start those parts afresh)
+    const done = state.redoDone || (state.redoDone = {}); let any = false;
+    R.list.filter((r) => !done[r.id]).forEach((r) => { const secs = R.secs(r), cut = state.redoCut || (state.redoCut = {});
+      Object.keys(state).forEach((k) => { if (k === "np" || k === "npFb") return; const sc = secOfKey(k); if (sc && secs.includes(sc) && state[k] && typeof state[k] === "object") delete state[k]; });
+      ["np", "npFb"].forEach((o) => { if (state[o]) Object.keys(state[o]).forEach((k) => { if (secs.includes(secOfKey(k))) delete state[o][k]; }); });
+      if (secs.includes("ext")) delete state.ext; if (secs.includes("practice")) delete state.tier;
+      secs.forEach((sc) => (cut[sc] = Date.now())); done[r.id] = Date.now(); any = true; });
+    return any;
+  };
+  R.cut = (k) => (state.redoCut || {})[secOfKey(k)] || 0; // teacher feedback from before the redo doesn't come back onto the fresh page
+  R.bar = () => {
+    const open = R.list.filter((r) => (state.redoDone || {})[r.id]); let b = document.getElementById("redobar");
+    if (!open.length) { if (b) b.remove(); return; }
+    const secs = [...new Set(open.flatMap(R.secs))].filter((x) => x !== "ext"), first = secs[0] === "donow" || !secs.length ? "donow" : secs[0], fresh = (() => { try { const v = sessionStorage.getItem("jw-redo-new"); sessionStorage.removeItem("jw-redo-new"); return !!v; } catch (e) { return false; } })();
+    if (!b) { b = document.createElement("div"); b.id = "redobar"; const lb = document.getElementById("livebar"); if (!lb) return; lb.after(b); }
+    const notes = open.map((r) => r.note).filter(Boolean);
+    b.innerHTML = `<b>↻ Your teacher has asked you to redo ${esc(open.some((r) => (r.parts || []).includes("all")) ? "this lesson" : secs.map(NAME).join(", "))}.</b>${notes.length ? ` <span>“${esc(notes.join(" "))}”</span>` : ""} <span class="small">${fresh ? "Those parts have started again. " : ""}What you handed in before is still in your book. When you've finished, hand in again.</span> <button type="button" data-go>Go to ${esc(NAME(first))}</button>`;
+    b.querySelector("[data-go]").onclick = () => { const t = document.querySelector(`#student .tabs button[data-sec="${first}"]`); if (t) t.click(); scrollTo({ top: 0 }); };
+    if (fresh) b.querySelector("[data-go]").click();
+  };
+  return R;
 })();
 // show the tab a question is on (the notepad alert can come in while the student is somewhere else)
 function goToQuestion(k) {
@@ -4728,7 +4762,11 @@ KEEP = (() => {
     if (!j || !j.ok) { if (!mine) return adopt(null, me); checked = true; return; }
     if (j.sv && (!mine || !state.owner || (j.sv.at || 0) > (state.savedAt || 0) + 1000)) return adopt(j.sv, me); // a Chromebook that hasn't kept this student's work yet takes the saved copy
     if (!j.sv && !mine) return adopt(null, me);
-    checked = true; state.owner = me; save(); dirty = true; push(); // keep the owner on this device, so a quick refresh doesn't fetch the copy again
+    checked = true; state.owner = me;
+    REDO.list = Array.isArray(j.redo) ? j.redo : [];
+    if (REDO.apply()) { state.savedAt = Date.now(); try { localStorage.setItem(SAVE, JSON.stringify(state)); } catch (e) { /* storage not available */ } dirty = true; await push(); try { sessionStorage.setItem("jw-redo-new", "1"); } catch (e) { /* none */ } leaving = true; location.reload(); return; }
+    REDO.bar();
+    save(); dirty = true; push(); // keep the owner on this device, so a quick refresh doesn't fetch the copy again
   }
   function adopt(sv, me) {
     leaving = true; dirty = false; clearTimeout(tm); // nothing from this page is sent now: the saved copy takes over
@@ -5158,7 +5196,9 @@ function bookChapter(score) { return { unit: UNIT.id, unitTitle: UNIT.title, tit
 function chapterStats() {
   const firstOk = (k) => { const st = state[k] || {}; return st.log && st.log.length ? (st.log[0].ok ? 1 : st.log.some((x) => x.ok) ? 2 : 3) : 0; }; // 1 first time, 2 later, 3 not yet, 0 not tried
   const ex = (k) => { const st = state[k] || {}, Q = QTEXT[k] || {}, last = st.log && st.log.length ? st.log[st.log.length - 1] : null; return { q: texPlain(st.q || Q.q || "").slice(0, 220), a: texPlain(st.a || "").slice(0, 140), gave: last ? last.v.join(" | ").slice(0, 80) : "" }; };
-  const los = L.objectives.map((o, i) => ({ n: i + 1, head: texPlain(o.head), tried: 0, first: 0, later: 0, not: 0, shown: 0, help: 0, look: [] }));
+  const los = L.objectives.map((o, i) => { const cy = (L.cycles || [])[i]; let qn = 0;
+    if (cy) { ["green", "yellow", "red"].forEach((t) => (qn += ((cy.activity || {}).tiers || {})[t] ? cy.activity.tiers[t].length : 0)); qn += (cy.problem ? 1 : 0) + (cy.mcqs || []).length + (cy.miscons || []).length + (cy.cloze ? 1 : 0); }
+    return { n: i + 1, qn, head: texPlain(o.head), tried: 0, first: 0, later: 0, not: 0, shown: 0, help: 0, look: [] }; });
   const tally = (o, res, k) => { if (!res) return; o.tried++; if (res === 1) o.first++; else if (res === 2) o.later++; else o.not++; if (res > 1 && k && o.look.length < 3) o.look.push(ex(k)); };
   L.cycles.forEach((cy, ci) => { const o = los[ci]; if (!o) return;
     ["green", "yellow", "red"].forEach((t) => cy.activity.tiers[t].forEach((_, i) => { const base = `a${ci}-${t}-${i}`, ver = (state[base] || {}).ver || 0;
@@ -5183,7 +5223,11 @@ function chapterStats() {
   const time = ts.length ? { from: Math.min(...ts), to: Math.max(...ts), answers: ts.length } : null;
   const ext = state.ext ? { tried: state.ext.tried || 0, correct: state.ext.correct || 0, best: state.ext.best || 0 } : null;
   const help = Object.keys(state).reduce((n, k) => n + (((state[k] || {}).helpLog || []).filter((h) => h.what === "teacher").length), 0);
-  return { v: 2, los, exit, dn, fb, tiers, mc, exitB, time, ext, help, pads: Object.keys(state.np || {}).filter((k) => NP.has(k)).length };
+  const prac = (() => { if (!L.tiered) return null; const t = state.tier && L.tiered[state.tier] ? state.tier : null, items = t ? L.tiered[t] : (Object.values(L.tiered).sort((a, b) => a.length - b.length)[0] || []);
+    const r = { qn: items.length, tried: 0, first: 0, later: 0, not: 0 };
+    if (t) items.forEach((_, i) => { const k = `tp-${t}-${i}`, x = firstOk(k), tw = state[k + "~t"]; if (!x) return; r.tried++; if (x === 1) r.first++; else if (x === 2 || (tw && tw.ok)) r.later++; else r.not++; });
+    return r; })();
+  return { v: 3, los, exit, dn, fb, tiers, mc, exitB, time, ext, help, prac, pads: Object.keys(state.np || {}).filter((k) => NP.has(k)).length };
 }
 async function liveHandin(name, cls, score, pb) { // tries up to three times: a whole class handing in at once can keep the script busy for a moment
   let last = null;

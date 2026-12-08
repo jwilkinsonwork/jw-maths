@@ -54,6 +54,8 @@ function doPost(e) {
   if (d.t === "utest") return out(utSubmit(d)); // a student finished a unit test
   if (d.t === "bqmark") return out(bqMark(d));
   if (d.t === "note") return out(noteSend(d));
+  if (d.t === "redo") return out(redoSet(d));
+  if (d.t === "redocancel") return out(redoCancel(d));
   if (d.t === "notedel") return out(noteDelete(d));
   if (d.t === "notereply") return out(noteReply(d));
   if (d.t === "groups") return out(saveGroups(d));
@@ -281,11 +283,35 @@ function sheetOf(name, head) { const ss = records(); let sh = ss.getSheetByName(
 const BQ_HEAD = ["ID", "Submitted", "Class", "Name", "Lesson", "Attempt", "Question ID", "Question", "Model answer", "Final answer", "Auto check", "Handwriting file", "Status", "Feedback", "Marked"];
 const NOTE_HEAD = ["ID", "Sent", "Class", "Name (empty = whole class)", "Note", "Needs an answer", "Lesson"];
 const REPLY_HEAD = ["Note ID", "Class", "Name", "Answer", "Answered", "Seen"];
+const REDO_HEAD = ["ID", "Set", "Class", "Name", "Lesson", "Lesson title", "Parts", "Note", "Status", "Done", "Set by"];
 function rowsOf(name, head) { return sheetOf(name, head).getDataRange().getValues().slice(1).filter(function (r) { return r[0]; }); }
 function bqRows() { return rowsOf("Book questions", BQ_HEAD).map(function (r) { return { id: String(r[0]), at: new Date(r[1]).getTime(), cls: cleanCls(r[2]), name: cleanName(r[3]), lesson: String(r[4]), attempt: +r[5] || 1, qid: String(r[6]), q: String(r[7]), model: String(r[8]), ans: String(r[9]), auto: String(r[10]), file: String(r[11]), status: String(r[12] || "waiting"), fb: String(r[13] || ""), markedAt: r[14] ? new Date(r[14]).getTime() : 0 }; }); }
 function noteRows() { return rowsOf("Notes", NOTE_HEAD).map(function (r) { return { id: String(r[0]), at: new Date(r[1]).getTime(), cls: cleanCls(r[2]), name: cleanName(r[3]), text: String(r[4]), ask: r[5] === true || String(r[5]).toLowerCase() === "yes", lesson: String(r[6] || "") }; }); }
 function replyRows() { return rowsOf("Note replies", REPLY_HEAD).map(function (r) { return { id: String(r[0]), cls: cleanCls(r[1]), name: cleanName(r[2]), text: String(r[3] || ""), at: r[4] ? new Date(r[4]).getTime() : 0, seen: r[5] ? new Date(r[5]).getTime() : 0 }; }); }
 const newId = function () { return Utilities.getUuid().slice(0, 13); };
+// ---------- redo: the teacher asks a student to do a lesson again, or some parts of it ----------
+// Parts: "all", or the lesson's sections: donow, p1, p2 (and so on), practice, exit. When the student next opens the lesson those parts
+// start again (what they handed in before stays in their book); the next hand-in of that lesson marks the redo done.
+const REDO_PARTS = /^(all|donow|p\d{1,2}|practice|exit|ext)$/;
+function redoRows() { return rowsOf("Redo", REDO_HEAD).map(function (r) { return { id: String(r[0]), at: new Date(r[1]).getTime(), cls: cleanCls(r[2]), name: cleanName(r[3]), lesson: String(r[4]), title: String(r[5] || ""), parts: String(r[6] || "all").split(",").filter(String), note: String(r[7] || ""), status: String(r[8] || "open"), done: r[9] ? new Date(r[9]).getTime() : 0 }; }); }
+function redoSet(d) {
+  const w = who(d), cls = cleanCls(d.cls), name = cleanName(d.name), lesson = clean(d.lesson, 10);
+  if (!mayEdit(w, cls)) return { ok: false, error: "key" }; if (!lesson || !name) return { ok: false, error: "lesson" };
+  let parts = (Array.isArray(d.parts) ? d.parts : []).map(String).filter(function (x) { return REDO_PARTS.test(x); }); if (!parts.length || parts.indexOf("all") >= 0) parts = ["all"];
+  const sh = sheetOf("Redo", REDO_HEAD), v = sh.getDataRange().getValues(); // a new request replaces one still open for the same lesson
+  for (let i = v.length - 1; i >= 1; i--) if (cleanCls(v[i][2]) === cls && nameKey(v[i][3]) === nameKey(name) && String(v[i][4]) === lesson && String(v[i][8] || "open") === "open") sh.getRange(i + 1, 9).setValue("replaced");
+  sh.appendRow([newId(), new Date(), cls, name, lesson, clean(d.title, 80), parts.join(","), String(d.note || "").slice(0, 600), "open", "", w.user || "owner"]);
+  return { ok: true, redo: redoRows().filter(mineOf(cls, name)) };
+}
+function redoCancel(d) {
+  const w = who(d), sh = sheetOf("Redo", REDO_HEAD), v = sh.getDataRange().getValues();
+  for (let i = 1; i < v.length; i++) if (String(v[i][0]) === String(d.id)) { if (!mayEdit(w, v[i][2])) return { ok: false, error: "key" }; sh.getRange(i + 1, 9).setValue("cancelled"); return { ok: true, redo: redoRows().filter(mineOf(v[i][2], v[i][3])) }; }
+  return { ok: false, error: "id" };
+}
+function redoDoneOnHandin(cls, name, lesson) { // a hand-in after the request: done
+  const sh = sheetOf("Redo", REDO_HEAD), v = sh.getDataRange().getValues();
+  for (let i = 1; i < v.length; i++) if (cleanCls(v[i][2]) === cls && nameKey(v[i][3]) === nameKey(name) && String(v[i][4]) === lesson && String(v[i][8] || "open") === "open") sh.getRange(i + 1, 9, 1, 2).setValues([["done", new Date()]]);
+}
 const mineOf = function (cls, name) { return function (r) { return r.cls === cleanCls(cls) && nameKey(r.name) === nameKey(name); }; };
 
 // ---------- the student's home page: lessons done, notes from the teacher, book questions ----------
@@ -303,7 +329,8 @@ function mine(p) {
   const own = idx.filter(function (r) { return r[3] === cls && nameKey(r[4]) === nameKey(name); });
   let stats = {}; try { stats = rowStats(own); } catch (e) { /* the page still works without progress */ }
   let tests = []; try { tests = utRows().filter(function (r) { return r.cls === cls && nameKey(r.name) === nameKey(name); }).map(function (r) { return { unit: r.unit, at: r.at, score: r.score, max: r.max, inTime: r.inTime, secs: r.secs, dg: r.dg }; }); } catch (e) { /* no tests yet */ }
-  return { ok: true, parent: parent, rows: own, stats: stats, notes: notes, bq: bq, tests: tests, links: lessonLinks(), settings: settings(), classLessons: classLessons };
+  let redo = []; try { redo = redoRows().filter(me).filter(function (r) { return r.status === "open" || r.status === "done"; }); } catch (e) { /* none yet */ }
+  return { ok: true, parent: parent, rows: own, stats: stats, notes: notes, bq: bq, tests: tests, redo: redo, links: lessonLinks(), settings: settings(), classLessons: classLessons };
 }
 // each chapter's progress record (the Books sheet's last column), by file id. Kept in the cache (6 hours) so a whole class
 // signing in doesn't read the sheet each time; on a miss the sheet's last three columns are read once and cached for everyone.
@@ -653,6 +680,7 @@ function handin(d) {
   log([new Date(), lesson, cls, name, clean(d.score, 200) + (classRows().length && !checked ? " · NAME NOT CHECKED (no valid book code)" : ""), file.getUrl()]);
   // only the right book code puts a lesson in a student's book; without it the PDF is still saved, marked as not checked
   if (d.chapter && d.chapter.html && checked) { try { saveChapter(d, cleanCls(d.cls), cleanName(d.name)); } catch (err) { /* the PDF is safe even if the book copy fails */ } }
+  if (checked) { try { redoDoneOnHandin(cleanCls(d.cls), cleanName(d.name), clean(d.lesson, 10)); } catch (err) { /* the hand-in is saved either way */ } }
   return { ok: true, url: file.getUrl() };
 }
 
@@ -920,9 +948,10 @@ function saveWork(d) {
 function loadWork(p) {
   if (!canRead(p)) return { ok: false, error: "code" };
   const lesson = clean(p.lesson, 10), cls = cleanCls(p.cls), name = cleanName(p.name), cache = CacheService.getScriptCache(), hit = cache.get("sv:" + lesson + ":" + cls + "|" + nameKey(name));
-  if (hit) return { ok: true, sv: JSON.parse(hit) };
+  let redo = []; try { redo = redoRows().filter(function (r) { return r.cls === cls && nameKey(r.name) === nameKey(name) && r.lesson === lesson && r.status === "open"; }).map(function (r) { return { id: r.id, at: r.at, parts: r.parts, note: r.note }; }); } catch (e) { /* none */ }
+  if (hit) return { ok: true, sv: JSON.parse(hit), redo: redo };
   const f = knownFile(("svf:" + lesson + ":" + cls + "|" + nameKey(name)).slice(0, 240), function () { const it = saveDir(lesson, cls).getFilesByName(name + ".json"); return it.hasNext() ? it.next() : null; });
-  return { ok: true, sv: f ? JSON.parse(f.getBlob().getDataAsString() || "null") : null };
+  return { ok: true, sv: f ? JSON.parse(f.getBlob().getDataAsString() || "null") : null, redo: redo };
 }
 // a chapter of the student's book: each hand-in adds one; while they work, one "in progress" chapter is kept up to date
 function saveChapter(d, cls, name, draft) {
@@ -966,7 +995,8 @@ function readBook(p) {
     let html = ""; try { html = DriveApp.getFileById(r[7]).getBlob().getDataAsString(); } catch (e) { html = "<p>This chapter's file could not be opened.</p>"; }
     let stats = null; try { stats = prog[r[7]] ? JSON.parse(prog[r[7]]) : null; } catch (e) { stats = null; }
     return { lesson: k, title: r[6], at: r[0], times: by[k].at.sort(), summary: r[8], html: html, stats: stats }; });
-  return { ok: true, unit: unit, unitTitle: rows.length ? rows[0][2] : "", cls: cls, name: name, chapters: chapters };
+  let redo = []; try { redo = redoRows().filter(function (r) { return r.cls === cls && nameKey(r.name) === nameKey(name) && r.status !== "replaced"; }); } catch (e) { /* none */ }
+  return { ok: true, unit: unit, unitTitle: rows.length ? rows[0][2] : "", cls: cls, name: name, chapters: chapters, redo: redo, canSet: mayEdit(who(p), cls) };
 }
 
 // Run this once from the editor (select "setup", press Run) to give the script permission to use your Drive.

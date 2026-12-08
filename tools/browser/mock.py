@@ -25,7 +25,8 @@ def who(q, login=False):
         return None
     a = next((x for x in ACCOUNTS if x["u"] == user), None)
     return {"role": a["role"], "user": a["u"], "name": a["name"], "mc": bool(a.get("mc"))} if a and hk(a["s"], key) == a["h"] else None
-RESETS = {}; SRESETS = {}
+RESETS = {}; SRESETS = {}; REDO = []
+def redo_of(c, n): return [r for r in REDO if r["cls"] == c.upper() and nk(r["name"]) == nk(n)]
 def kok(k): return len(k) >= 8 and re.search("[a-zA-Z]", k) and re.search("[0-9]", k)
 MAIL = {"from": "", "name": "JW Maths", "replyTo": ""}
 def mail_route(): return "owner" if not MAIL["from"] or MAIL["from"] == "owner@gmail.com" else ("alias" if MAIL["from"] == "j.w@school.org.uk" else "fallback")
@@ -101,7 +102,8 @@ class H(BaseHTTPRequestHandler):
         if q.get("t") == "load":
             ok = any(r["cls"] == (q.get("cls") or "").upper() and nk(r["name"]) == nk(q.get("name")) and r["code"] == (q.get("code") or "").strip().lower() for r in CLASSES)
             if not ok: return self.send({"ok": False, "error": "code"})
-            return self.send({"ok": True, "sv": SAVES.get((q.get("lesson"), (q.get("cls") or "").upper() + "|" + nk(q.get("name"))))})
+            rd = [{"id": r["id"], "at": r["at"], "parts": r["parts"], "note": r["note"]} for r in redo_of(q.get("cls") or "", q.get("name")) if r["lesson"] == q.get("lesson") and r["status"] == "open"]
+            return self.send({"ok": True, "sv": SAVES.get((q.get("lesson"), (q.get("cls") or "").upper() + "|" + nk(q.get("name")))), "redo": rd})
         if q.get("t") == "drafts": return self.send({"n": sum(DRAFTS.values())})
         if q.get("t") == "mv":
             if q.get("key") != KEY: return self.send({"ok": False, "error": "key"})
@@ -229,7 +231,7 @@ class H(BaseHTTPRequestHandler):
                 if rw[3] != c: continue
                 dd = done.setdefault(rw[5], {"at": rw[0], "who": set()}); dd["at"] = min(dd["at"], rw[0]); dd["who"].add(nk(rw[4]))
             cl = {l: {"at": v["at"], "n": len(v["who"])} for l, v in done.items() if len(v["who"]) >= 2}
-            return self.send({"ok": True, "parent": parent, "rows": [b["row"] for b in BOOKS if b["row"][3] == c and nk(b["row"][4]) == nk(n)], "stats": {b["row"][7]: json.dumps(b.get("stats")) for b in BOOKS if b["row"][3] == c and nk(b["row"][4]) == nk(n) and b.get("stats")}, "notes": notes, "bq": bq, "tests": [{k: t.get(k) for k in ("unit", "at", "score", "max", "inTime", "secs", "dg")} for t in UTESTS if t["cls"] == c and nk(t["name"]) == nk(n)], "links": LINKS, "settings": SETTINGS, "classLessons": cl})
+            return self.send({"ok": True, "redo": [r for r in redo_of(c, n) if r["status"] in ("open", "done")], "parent": parent, "rows": [b["row"] for b in BOOKS if b["row"][3] == c and nk(b["row"][4]) == nk(n)], "stats": {b["row"][7]: json.dumps(b.get("stats")) for b in BOOKS if b["row"][3] == c and nk(b["row"][4]) == nk(n) and b.get("stats")}, "notes": notes, "bq": bq, "tests": [{k: t.get(k) for k in ("unit", "at", "score", "max", "inTime", "secs", "dg")} for t in UTESTS if t["cls"] == c and nk(t["name"]) == nk(n)], "links": LINKS, "settings": SETTINGS, "classLessons": cl})
         if q.get("t") == "staff":
             w = who(q)
             if not w: return self.send({"ok": False, "error": "key"})
@@ -292,7 +294,7 @@ class H(BaseHTTPRequestHandler):
             import re as _re
             num = lambda l: int((_re.search(r"(\d+)\D*$", l) or [0, 0])[1]) if _re.search(r"(\d+)\D*$", l) else 0
             ch = [{"lesson": k, "title": e["b"]["row"][6], "at": e["b"]["row"][0], "times": sorted(e["at"]), "summary": e["b"]["row"][8], "html": e["b"]["html"], "stats": e["b"].get("stats")} for k, e in sorted(by.items(), key=lambda kv: num(kv[0]))]
-            return self.send({"ok": True, "unit": q.get("unit"), "unitTitle": rows[0]["row"][2] if rows else "", "cls": (q.get("cls") or "").upper(), "name": q.get("name"), "chapters": ch})
+            return self.send({"ok": True, "unit": q.get("unit"), "unitTitle": rows[0]["row"][2] if rows else "", "cls": (q.get("cls") or "").upper(), "name": q.get("name"), "chapters": ch, "redo": [r for r in redo_of(q.get("cls") or "", q.get("name")) if r["status"] != "replaced"], "canSet": may_edit(who(q), q.get("cls"))})
         if q.get("t") == "dump": return self.send({"live": LIVE, "handins": HANDINS, "marked": MARKED})
         self.send({"ok": True})
     def rt_post(self, d):
@@ -524,6 +526,19 @@ class H(BaseHTTPRequestHandler):
                 if em and not re.match(r"^[^\s@]+@[^\s@]+\.[a-z]{2,}$", em): bad.append(r["name"]); continue
                 EXTRA.setdefault(k, {"groups": [], "pcode": ""})["email"] = em
             return self.send({"ok": True, "bad": bad, "rows": code_rows(w)})
+        if d.get("t") == "redo":
+            w = who(d)
+            if not may_edit(w, d.get("cls")): return self.send({"ok": False, "error": "key"})
+            for r in redo_of(d["cls"], d["name"]):
+                if r["lesson"] == d["lesson"] and r["status"] == "open": r["status"] = "replaced"
+            ps = [p for p in d.get("parts", []) if re.match(r"^(all|donow|p\d+|practice|exit|ext)$", p)] or ["all"]
+            if "all" in ps: ps = ["all"]
+            REDO.append({"id": uuid.uuid4().hex[:12], "at": now_ms(), "cls": d["cls"].upper(), "name": d["name"], "lesson": d["lesson"], "title": d.get("title", ""), "parts": ps, "note": d.get("note", ""), "status": "open", "done": 0})
+            return self.send({"ok": True, "redo": redo_of(d["cls"], d["name"])})
+        if d.get("t") == "redocancel":
+            r = next((x for x in REDO if x["id"] == d.get("id")), None)
+            if not r or not may_edit(who(d), r["cls"]): return self.send({"ok": False, "error": "key"})
+            r["status"] = "cancelled"; return self.send({"ok": True, "redo": redo_of(r["cls"], r["name"])})
         if d.get("t") == "mykey":
             w = who(d)
             if not w: return self.send({"ok": False, "error": "key"})
@@ -613,6 +628,9 @@ class H(BaseHTTPRequestHandler):
             ch = d.get("chapter")
             okc = any(r["cls"] == d["cls"].upper() and nk(r["name"]) == nk(d["name"]) and r["code"] == (d.get("code") or "").strip().lower() for r in CLASSES)
             if ch and ch.get("html") and okc: BOOKS.append({"row": [now_ms(), ch.get("unit"), ch.get("unitTitle"), d["cls"].upper(), " ".join(d["name"].split()), d["lesson"], ch.get("title"), "FILE%d" % len(BOOKS), ch.get("summary", "")], "html": ch["html"], "stats": ch.get("stats")})
+            if okc:
+                for r in redo_of(d["cls"], d["name"]):
+                    if r["lesson"] == d["lesson"] and r["status"] == "open": r["status"] = "done"; r["done"] = now_ms()
             HANDINS.append({k: d.get(k) for k in ("lesson","name","cls","score")} | {"htmlLen": len(d.get("html",""))}); open('/tmp/bu/handin_last.html','w').write(d.get('html',''))
             return self.send({"ok": True, "url": "https://drive.google.com/file/d/TEST/view"})
         self.send({"ok": False})

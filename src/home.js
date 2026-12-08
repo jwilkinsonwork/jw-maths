@@ -178,12 +178,14 @@ const HOME = (() => {
     const openBtn = (x, k) => { if (P) return ""; const label = k === "done" ? "Look again" : k === "going" ? "Carry on" : "Open"; return inside(x.id) ? `<button type="button" class="open" data-open="${E(x.id)}">${label}</button>` : `<a class="open" href="${E(x.url)}" target="_blank" rel="noopener">${label}</a>`; };
     const bqRow = (x) => { const b = bqState(x); if (!b || (b.k === "later" && !b.tries.length && !/\d/.test(b.label))) return ""; return `<button type="button" class="bq ${b.k}" data-bq="${E(x.id)}"${!b.open && !b.tries.length ? " disabled" : ""}>✎ ${E(P && b.open ? (b.tries.length ? "Book question: not right yet" : "Book question: not answered yet") : b.label)}</button>`; };
     page(`<section class="hello"><div><h1>${P ? `${E(first(me.name))}'s work` : `Hi ${E(first(me.name))}`}</h1><p>${P ? "You can read everything here, but not change it." : notShared ? "You're signed in on this page. Lessons may ask you to sign in again." : "You're signed in until the end of today. Any lesson you open, from here or from the menu, is ready for you."}</p></div><button type="button" class="work" data-work>📚 ${P ? "Their book" : "My work"}</button></section>
+      ${(() => { try { return redoHTML(L, P); } catch (e) { return ""; } })()}
       ${P ? "" : (() => { try { return nextHTML(L, latest, missed); } catch (e) { if (window.JWREPORT) window.JWREPORT("Do next: " + e.message, ""); return ""; } })()}
       ${notes.length ? `<section class="notes"><h2>${P ? "Notes from the teacher" : "From your teacher"}${fresh && !P ? ` <span class="new">${fresh} new</span>` : ""}${todo && !P ? ` <span class="ask">${todo} to answer</span>` : ""}</h2>${notes.map((n) => `<article class="note-card${!n.seen && !P ? " unseen" : ""}" data-note="${E(n.id)}"><div class="nh"><span>${when(n.at)}${n.lesson ? ` · ${E(n.lesson)}` : ""}${n.all ? " · to the whole class" : ""}</span>${n.ask ? `<b class="tag">Needs an answer</b>` : ""}</div><p class="nt">${E(n.text)}</p>
         ${n.reply ? `<div class="reply"><b>${P ? "Their answer" : "Your answer"}</b> <span>${when(n.replyAt)}</span><p>${E(n.reply)}</p>${P ? "" : `<button type="button" class="link" data-edit>Change my answer</button>`}</div>` : ""}
         ${n.ask && !P ? `<div class="answer"${n.reply ? " hidden" : ""}><label class="sr" for="r-${E(n.id)}">Your answer</label><textarea id="r-${E(n.id)}" rows="3" placeholder="Type your answer to your teacher">${E(n.reply)}</textarea><button type="button" class="go small" data-send>Send my answer</button><span class="err" data-nerr></span></div>` : ""}</article>`).join("")}</section>` : ""}
       ${P && latest ? (() => { const [k, t] = status(latest.id), c = CLx[latest.id]; return `<section class="latest"><span class="eyebrow">${c ? "Latest lesson" : "Up next"}</span><div class="lt"><div><h2>${E(latest.title || latest.id)}</h2><p>${E(latest.id)}${latest.unit ? ` · ${E(latest.unit)}` : ""}${c ? ` · your class did this on ${day(c.at)}` : ""}</p>${bqRow(latest)}</div><div class="lr"><span class="st ${k}">${E(t)}</span>${openBtn(latest, k)}</div></div></section>`; })() : ""}
       ${P && missed.length ? `<section class="missed"><h2>${missed.length === 1 ? "A lesson you missed" : `${missed.length} lessons you missed`}</h2><p>Your class has done ${missed.length === 1 ? "this lesson" : "these lessons"}. Catch up so your book is complete.</p><ol class="lessons">${missed.map((x) => `<li class="new"><span class="num">${E(String(x.id).replace(/^.*?L/i, ""))}</span><span class="tt"><b>${E(x.title || x.id)}</b><small>${E(x.id)} · your class did it on ${day(CLx[x.id].at)}</small></span><span class="st bad">Not started</span>${openBtn(x, "new")}</li>`).join("")}</ol></section>` : ""}
+      ${(() => { try { return chartHTML(units); } catch (e) { if (window.JWREPORT) window.JWREPORT("Progress chart: " + e.message, ""); return ""; } })()}
       ${L.length ? `<section class="all"><div class="allh"><h2>All your lessons</h2><div class="lfil"><input type="search" data-q placeholder="Search lessons" aria-label="Search lessons">${units.length > 1 ? `<select data-u aria-label="Unit"><option value="">All units</option>${units.map((u) => `<option>${E(u.name)}</option>`).join("")}</select>` : ""}<div class="seg">${[["", "All"], ["new", "Not started"], ["going", "In progress"], ["done", "Handed in"]].map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${k === ""}">${l}</button>`).join("")}</div></div></div><div data-list></div></section>`
         : `<section class="card msg">${P ? "There are no lessons listed yet." : "Your teacher hasn't put any lessons here yet. Open your lesson from the menu: you're already signed in."}</section>`}`, me);
     // the full list: search, filter by unit and by how far they've got
@@ -196,6 +198,8 @@ const HOME = (() => {
     if (list) { app.querySelector("[data-q]").oninput = (e) => { F.q = e.target.value.trim(); drawList(); }; const us = app.querySelector("[data-u]"); if (us) us.onchange = () => { F.u = us.value; drawList(); };
       app.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => { F.k = b.dataset.k; app.querySelectorAll("[data-k]").forEach((z) => z.setAttribute("aria-pressed", z === b)); drawList(); })); drawList(); }
     try { bindNext(L); } catch (e) { /* the rest of the page still works */ }
+    try { bindChart(units); } catch (e) { /* the rest of the page still works */ }
+    app.querySelectorAll(".redo [data-open]").forEach((b) => (b.onclick = () => openLesson(L.find((x) => x.id === b.dataset.open), "student")));
     if (!P) testFlush();
     app.querySelector("[data-work]").onclick = () => BOOKS.home(P ? { cls: me.cls, name: me.name, pcode: me.pcode } : me, D.rows);
     app.querySelectorAll(".latest [data-bq]").forEach((b) => (b.onclick = () => bookQuestion(L.find((x) => x.id === b.dataset.bq))));
@@ -208,6 +212,54 @@ const HOME = (() => {
     });
   }
 
+  // ---- lessons the teacher has asked them to redo (all of it, or some parts) ----
+  const PARTNAME = (p) => p === "all" ? "The whole lesson" : p === "donow" ? "Do Now" : p === "practice" ? "Practice" : p === "exit" ? "Exit ticket" : p === "ext" ? "Extension" : /^p\d+$/.test(p) ? `L.O.${p.slice(1)}` : p;
+  function redoHTML(L, P) {
+    const R = (D.redo || []).slice().sort((a, b) => b.at - a.at), open = R.filter((r) => r.status === "open"), done = R.filter((r) => r.status === "done" && Date.now() - r.done < 14 * 86400000);
+    if (!open.length && !done.length) return "";
+    const row = (r) => { const x = L.find((l) => l.id === r.lesson), can = !P && r.status === "open" && x && inside(x.id);
+      return `<li class="${r.status}"><div><b>${E(r.lesson)} ${E((x && x.title) || r.title || "")}</b><span class="parts">${r.parts.map((p) => `<span>${E(PARTNAME(p))}</span>`).join("")}</span>${r.note ? `<p>“${E(r.note)}”</p>` : ""}<small>${r.status === "open" ? `Asked ${day(r.at)}` : `✓ Done ${day(r.done)}`}</small></div>${can ? `<button type="button" class="open" data-open="${E(x.id)}">Redo it</button>` : r.status === "open" && x && x.url && !P ? `<a class="open" href="${E(x.url)}" target="_blank" rel="noopener">Redo it</a>` : ""}</li>`; };
+    return `<section class="redo"><h2>${P ? "To redo" : "To redo"}${open.length ? ` <span class="ask">${open.length}</span>` : ""}</h2><p class="muted">${P ? "Their teacher has asked them to do these again." : "Your teacher has asked you to do these again. Open the lesson: the parts to redo start afresh, and what you handed in before stays in your book. Hand in again when you've finished."}</p><ol>${open.concat(done).map(row).join("")}</ol></section>`;
+  }
+  // ---- my progress: % of questions right in each lesson of a unit, first time or in the end ----
+  function lessonPct(id, final) {
+    const S = myStats()[id]; if (!S) return null; const s = S.s || {}; let n = 0, ok = 0;
+    arr(s.los).forEach((o) => { n += Math.max(+o.qn || 0, +o.tried || 0); ok += (+o.first || 0) + (final ? +o.later || 0 : 0); });
+    if (s.prac) { n += Math.max(+s.prac.qn || 0, +s.prac.tried || 0); ok += (+s.prac.first || 0) + (final ? +s.prac.later || 0 : 0); }
+    arr(s.exit).forEach((e) => { n++; if (e.res === 1 || (final && e.res === 2)) ok++; });
+    return n ? Math.min(100, Math.round((100 * ok) / n)) : null;
+  }
+  const CH = { u: "", final: false };
+  function chartUnits(units) { // the units in the lesson list, plus any lesson in their book that isn't listed (by the unit in their book)
+    const out = units.map((u) => ({ name: u.name, ls: u.ls.slice() })), seen = {}; out.forEach((u) => u.ls.forEach((x) => (seen[x.id] = 1)));
+    (D.rows || []).slice().sort((a, b) => String(a[5]).localeCompare(String(b[5]), undefined, { numeric: true })).forEach((r) => { if (seen[r[5]]) return; seen[r[5]] = 1;
+      const nm = `${String(r[1]).replace(/^U(\d+)$/i, "Unit $1")}${r[2] ? ": " + r[2] : ""}`; let u = out.find((v) => v.name === nm) || out.find((v) => v.ls.some((x) => String(x.id).split("-")[0] === String(r[5]).split("-")[0]));
+      if (!u) out.push((u = { name: nm, ls: [] })); u.ls.push({ id: r[5], title: r[6] }); });
+    return out.filter((u) => u.ls.length);
+  }
+  function chartHTML(units) {
+    units = chartUnits(units); if (!hasStats() || !units.length) return "";
+    if (!CH.u || !units.some((u) => u.name === CH.u)) CH.u = units[0].name;
+    return `<section class="progress"><div class="ph"><h2>${me.parent ? "Their progress" : "My progress"}</h2><div class="pf">${units.length > 1 ? `<select data-pu aria-label="Unit">${units.map((u) => `<option${u.name === CH.u ? " selected" : ""}>${E(u.name)}</option>`).join("")}</select>` : ""}<div class="seg" role="group" aria-label="Which answers"><button type="button" data-pm="first" aria-pressed="${!CH.final}">First try</button><button type="button" data-pm="final" aria-pressed="${CH.final}">Final answers</button></div></div></div>
+      <p class="muted" data-pexp></p><div class="pchart" data-pchart></div></section>`;
+  }
+  function bindChart(units) {
+    const box = app.querySelector("[data-pchart]"); if (!box) return; units = chartUnits(units);
+    const draw = () => {
+      const u = units.find((x) => x.name === CH.u) || units[0], ls = u.ls, W = Math.max(320, ls.length * 78 + 60), H = 270, top = 22, bot = 52, left = 44, ch = H - top - bot, bw = Math.min(46, (W - left - 10) / ls.length * 0.62);
+      const vals = ls.map((x) => lessonPct(x.id, CH.final)), y = (v) => top + ch - (ch * v) / 100, col = (v) => (v >= 80 ? "#1F8A5B" : v >= 50 ? "#E0A12A" : "#D0563F");
+      const grid = [0, 25, 50, 75, 100].map((v) => `<line x1="${left}" x2="${W - 6}" y1="${y(v)}" y2="${y(v)}" stroke="${v ? "#E3E9EB" : "#9FB0B4"}"/><text x="${left - 8}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="#5B6E73">${v}%</text>`).join("");
+      const bars = ls.map((x, i) => { const cx = left + ((W - left - 10) / ls.length) * (i + 0.5), v = vals[i], lab = `L${String(x.id).replace(/^.*?L/i, "")}`;
+        const body = v === null ? `<text x="${cx}" y="${y(0) - 8}" text-anchor="middle" font-size="12" fill="#8A9A9E">not done</text>` : `<rect x="${cx - bw / 2}" y="${y(v)}" width="${bw}" height="${Math.max(2, y(0) - y(v))}" rx="5" fill="${col(v)}"><title>${E(x.title || x.id)}: ${v}%</title></rect><text x="${cx}" y="${y(v) - 6}" text-anchor="middle" font-size="14" font-weight="700" fill="#0B1F24">${v}%</text>`;
+        return `${body}<text x="${cx}" y="${H - bot + 18}" text-anchor="middle" font-size="13" font-weight="700" fill="#0B1F24">${E(lab)}</text><text x="${cx}" y="${H - bot + 34}" text-anchor="middle" font-size="11" fill="#5B6E73">${E(String(x.title || "").slice(0, 12))}${String(x.title || "").length > 12 ? "…" : ""}</text>`; }).join("");
+      box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px" role="img" aria-label="Questions right in each lesson of ${E(u.name)}, ${CH.final ? "final answers" : "first try"}">${grid}${bars}</svg>`;
+      const done = vals.filter((v) => v !== null);
+      app.querySelector("[data-pexp]").textContent = (CH.final ? "Final answers: the questions you got right in the end, including after another go." : "First try: the questions you got right the first time you answered.") + (done.length ? ` Average across ${done.length} lesson${done.length === 1 ? "" : "s"}: ${Math.round(done.reduce((a, b) => a + b, 0) / done.length)}%.` : "") + " Questions you didn't answer count as not right.";
+    };
+    const us = app.querySelector("[data-pu]"); if (us) us.onchange = () => { CH.u = us.value; draw(); };
+    app.querySelectorAll("[data-pm]").forEach((b) => (b.onclick = () => { CH.final = b.dataset.pm === "final"; app.querySelectorAll("[data-pm]").forEach((z) => z.setAttribute("aria-pressed", z === b)); draw(); }));
+    draw();
+  }
   // ---- the book question: written by hand, with a final answer; the teacher marks it ----
   const hash = (s) => { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
   function pickQ(lesson, tries) {
