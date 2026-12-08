@@ -199,7 +199,7 @@ const HOME = (() => {
       app.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => { F.k = b.dataset.k; app.querySelectorAll("[data-k]").forEach((z) => z.setAttribute("aria-pressed", z === b)); drawList(); })); drawList(); }
     try { bindNext(L); } catch (e) { /* the rest of the page still works */ }
     try { bindChart(units); } catch (e) { /* the rest of the page still works */ }
-    app.querySelectorAll(".redo [data-open]").forEach((b) => (b.onclick = () => openLesson(L.find((x) => x.id === b.dataset.open), "student")));
+    try { bindRedo(L, P); } catch (e) { /* the rest of the page still works */ }
     if (!P) testFlush();
     app.querySelector("[data-work]").onclick = () => BOOKS.home(P ? { cls: me.cls, name: me.name, pcode: me.pcode } : me, D.rows);
     app.querySelectorAll(".latest [data-bq]").forEach((b) => (b.onclick = () => bookQuestion(L.find((x) => x.id === b.dataset.bq))));
@@ -213,13 +213,23 @@ const HOME = (() => {
   }
 
   // ---- lessons the teacher has asked them to redo (all of it, or some parts) ----
-  const PARTNAME = (p) => p === "all" ? "The whole lesson" : p === "donow" ? "Do Now" : p === "practice" ? "Practice" : p === "exit" ? "Exit ticket" : p === "ext" ? "Extension" : /^p\d+$/.test(p) ? `L.O.${p.slice(1)}` : p;
+  const PARTNAME = (p, lab) => /^q:/.test(p) ? ((lab && lab[p]) || p.slice(2)) : p === "all" ? "The whole lesson" : p === "donow" ? "Do Now" : p === "practice" ? "Practice" : p === "exit" ? "Exit ticket" : p === "ext" ? "Extension" : /^p\d+$/.test(p) ? `L.O.${p.slice(1)}` : p;
+  let REDOF = "open"; // the To redo section shows what's still to do, or what they've redone and handed in
   function redoHTML(L, P) {
-    const R = (D.redo || []).slice().sort((a, b) => b.at - a.at), open = R.filter((r) => r.status === "open"), done = R.filter((r) => r.status === "done" && Date.now() - r.done < 14 * 86400000);
-    if (!open.length && !done.length) return "";
+    const R = (D.redo || []).slice().sort((a, b) => (b.done || b.at) - (a.done || a.at)), open = R.filter((r) => r.status === "open"), done = R.filter((r) => r.status === "done"), show = REDOF === "done" ? done : open;
     const row = (r) => { const x = L.find((l) => l.id === r.lesson), can = !P && r.status === "open" && x && inside(x.id);
-      return `<li class="${r.status}"><div><b>${E(r.lesson)} ${E((x && x.title) || r.title || "")}</b><span class="parts">${r.parts.map((p) => `<span>${E(PARTNAME(p))}</span>`).join("")}</span>${r.note ? `<p>“${E(r.note)}”</p>` : ""}<small>${r.status === "open" ? `Asked ${day(r.at)}` : `✓ Done ${day(r.done)}`}</small></div>${can ? `<button type="button" class="open" data-open="${E(x.id)}">Redo it</button>` : r.status === "open" && x && x.url && !P ? `<a class="open" href="${E(x.url)}" target="_blank" rel="noopener">Redo it</a>` : ""}</li>`; };
-    return `<section class="redo"><h2>${P ? "To redo" : "To redo"}${open.length ? ` <span class="ask">${open.length}</span>` : ""}</h2><p class="muted">${P ? "Their teacher has asked them to do these again." : "Your teacher has asked you to do these again. Open the lesson: the parts to redo start afresh, and what you handed in before stays in your book. Hand in again when you've finished."}</p><ol>${open.concat(done).map(row).join("")}</ol></section>`;
+      return `<li class="${r.status}"><div><b>${E(r.lesson)} ${E((x && x.title) || r.title || "")}</b><span class="parts">${r.parts.map((p) => `<span>${E(PARTNAME(p, r.labels))}</span>`).join("")}</span>${r.note ? `<p>“${E(r.note)}”</p>` : ""}<small>${r.status === "open" ? `Asked ${day(r.at)}` : `Asked ${day(r.at)} · ✓ redone and handed in ${day(r.done)}`}</small></div>
+        <div class="rb">${can ? `<button type="button" class="open" data-open="${E(x.id)}">Redo it</button>` : r.status === "open" && x && x.url && !P ? `<a class="open" href="${E(x.url)}" target="_blank" rel="noopener">Redo it</a>` : ""}${r.status === "done" ? `<button type="button" class="open alt" data-inbook="${E(r.lesson)}">See it in ${P ? "their" : "my"} book</button>` : ""}</div></li>`; };
+    return `<section class="redo${open.length ? " has" : ""}" data-redosec><div class="rh"><h2>To redo${open.length ? ` <span class="ask">${open.length}</span>` : ""}</h2><div class="seg" role="group" aria-label="Show"><button type="button" data-rf="open" aria-pressed="${REDOF === "open"}">To do (${open.length})</button><button type="button" data-rf="done" aria-pressed="${REDOF === "done"}">Redone (${done.length})</button></div></div>
+      ${show.length ? `<p class="muted">${REDOF === "done" ? (P ? "Work they redid and handed in again. Their book keeps every hand-in." : "Work you redid and handed in again. Your book keeps every hand-in, newest first.") : P ? "Their teacher has asked them to do these again." : "Your teacher has asked you to do these again. Open the lesson: those parts start afresh, and what you handed in before stays in your book. Hand in again when you've finished."}</p><ol>${show.map(row).join("")}</ol>`
+        : `<p class="none">${REDOF === "done" ? "Nothing redone yet." : P ? "Nothing to redo." : "Nothing to redo. Well done!"}</p>`}</section>`;
+  }
+  function bindRedo(L, P) {
+    const sec = app.querySelector("[data-redosec]"); if (!sec) return;
+    sec.querySelectorAll("[data-rf]").forEach((b) => (b.onclick = () => { REDOF = b.dataset.rf; const n = document.createElement("div"); n.innerHTML = redoHTML(L, P); sec.replaceWith(n.firstElementChild); bindRedo(L, P); }));
+    sec.querySelectorAll("[data-open]").forEach((b) => (b.onclick = () => openLesson(L.find((x) => x.id === b.dataset.open), "student")));
+    sec.querySelectorAll("[data-inbook]").forEach((b) => (b.onclick = () => { const r = (D.rows || []).find((x) => x[5] === b.dataset.inbook); if (!r) return;
+      const who = P ? { cls: me.cls, name: me.name, pcode: me.pcode } : { cls: me.cls, name: me.name, code: me.code }; BOOKS.book(Object.assign({ unit: r[1] }, who), null, b.dataset.inbook); }));
   }
   // ---- my progress: % of questions right in each lesson of a unit, first time or in the end ----
   function lessonPct(id, final) {

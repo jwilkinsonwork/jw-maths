@@ -41,6 +41,12 @@ const BOOKS = (() => {
 .bk-redo { margin: 0 0 12px; padding: 10px 14px; background: #F4F8FF; border: 1px solid #C9D8F5; border-radius: 10px; font-size: 15px; line-height: 1.45; }
 .bk-redo .bk-rs.open { color: #8A4B00; } .bk-redo .bk-rs.done { color: #1F8A5B; } .bk-rbtns { margin-top: 6px; }
 .bk-rform { margin-top: 10px; } .bk-rall { display: inline-flex; gap: 6px; align-items: center; margin: 6px 16px 0 0; font-weight: 400; } .bk-rparts { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 6px 0 0 24px; } .bk-rparts label { display: inline-flex; gap: 5px; align-items: center; }
+.bk-rqs { margin: 6px 0 0 24px; } .bk-rqh { font-size: 14px; color: #5B6E73; margin-bottom: 6px; } .bk-rqh .bk-alt { height: auto; padding: 3px 10px; font-size: 13px; }
+.bk-rg { margin: 6px 0; } .bk-rg > b { display: block; font-size: 14px; margin-bottom: 2px; } .bk-rg label { display: flex; gap: 6px; align-items: center; font-size: 14px; padding: 2px 0; }
+.mk { font-size: 12px; font-weight: 700; border-radius: 99px; padding: 0 8px; } .mk.ok { background: #E6F4EC; color: #1F6B45; } .mk.ok2 { background: #EAF4EF; color: #2F7A55; } .mk.no { background: #FCE8E5; color: #B0362A; } .mk.nt { background: #EEF2F3; color: #5B6E73; }
+.bk-vsort { display: flex; gap: 10px; align-items: center; margin: 4px 0 10px; font-size: 14px; color: #5B6E73; } .bk-seg { display: inline-flex; border: 1.5px solid #C9D3D6; border-radius: 8px; overflow: hidden; } .bk-seg button { border: 0; background: #fff; padding: 5px 12px; font: 600 13px inherit; font-family: inherit; cursor: pointer; } .bk-seg button[aria-pressed="true"] { background: #0F3D45; color: #fff; }
+.bk-ver { border: 1px solid #E1E8EA; border-radius: 10px; margin: 0 0 12px; overflow: hidden; } .bk-vh { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 8px 12px; background: #F7F9FA; font-size: 14px; } .bk-vh .sp { flex: 1; } .bk-vh .bk-alt { height: auto; padding: 4px 10px; font-size: 13px; }
+.bk-vh .tag { font-size: 12px; font-weight: 700; border-radius: 99px; padding: 1px 9px; background: #EEF2F3; color: #3E5A60; } .bk-vh .tag.new { background: #E6F4EC; color: #1F6B45; } .bk-vh .tag.redo { background: #FFF4D6; color: #8A4B00; } .bk-vb iframe { width: 100%; border: 0; display: block; }
 .bk-rform textarea { width: 100%; box-sizing: border-box; font: inherit; border: 1.5px solid #C9D3D6; border-radius: 8px; padding: 6px 10px; }
 .bk-cls { margin: 0 0 22px; } .bk-cls h3 { margin: 0 0 10px; font-size: 18px; padding-bottom: 6px; border-bottom: 2px solid #0F3D45; }
 .bk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
@@ -348,11 +354,21 @@ const BOOKS = (() => {
       o.body.querySelector("[data-prev]").disabled = at === 0; o.body.querySelector("[data-next]").disabled = at === pages.length - 1;
       if (at === 0) pg.innerHTML = progressHTML(b, you);
       else if (at === 1) { pg.innerHTML = cover(); pg.querySelectorAll("[data-pg]").forEach((a) => (a.onclick = (e) => { e.preventDefault(); show(+a.dataset.pg + 1); })); }
-      else { const c = ch[at - 2];
-        pg.innerHTML = `<div class="bk-ph"><h2>${E(c.lesson)} ${E(c.title)}</h2><span>Handed in ${E(dt(c.at))}${c.times.length > 1 ? ` · handed in ${c.times.length} times, latest shown` : ""}</span></div>${q.key || (b.redo || []).some((r) => r.lesson === c.lesson && r.status === "open") ? `<div class="bk-redo" data-redo></div>` : ""}<iframe title="${E(c.lesson)} record" sandbox="allow-same-origin"></iframe>`;
+      else { const c = ch[at - 2], vs = c.versions && c.versions.length ? c.versions : [{ id: c.id, at: c.at, summary: c.summary, stats: c.stats }];
+        pg.innerHTML = `<div class="bk-ph"><h2>${E(c.lesson)} ${E(c.title)}</h2><span>${vs.length > 1 ? `Handed in ${vs.length} times · latest ${E(dt(c.at))}` : `Handed in ${E(dt(c.at))}`}</span></div>${q.key || (b.redo || []).some((r) => r.lesson === c.lesson) ? `<div class="bk-redo" data-redo></div>` : ""}
+          ${vs.length > 1 ? `<div class="bk-vsort"><span>Show</span><div class="bk-seg"><button type="button" data-ord="new" aria-pressed="${VORD === "new"}">Newest first</button><button type="button" data-ord="old" aria-pressed="${VORD === "old"}">Oldest first</button></div></div>` : ""}<div data-vers></div>`;
         const rb = pg.querySelector("[data-redo]"); if (rb) redoPanel(rb, b, c, q);
-        const fr = pg.querySelector("iframe"); fr.srcdoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;font-family:Arial,sans-serif;font-size:11pt;color:#222}img{max-width:100%}h2{font-size:16pt}h3{font-size:13pt}</style></head><body>${clean(c.html)}</body></html>`;
-        fr.onload = () => { try { fr.style.height = fr.contentDocument.documentElement.scrollHeight + 20 + "px"; } catch (e) { fr.style.height = "70vh"; } };
+        const draw = () => { const box = pg.querySelector("[data-vers]"), order = vs.map((v, i) => i); if (VORD === "new") order.reverse();
+          box.innerHTML = order.map((i) => { const v = vs[i], last = i === vs.length - 1, rd = redoFor(b, c.lesson, v, i);
+            return `<section class="bk-ver${last ? " open" : ""}" data-i="${i}">${vs.length > 1 ? `<div class="bk-vh"><b>Hand-in ${i + 1} of ${vs.length}</b><span>${E(dt(v.at))}</span>${last ? `<span class="tag new">Latest</span>` : i === 0 ? `<span class="tag">First hand-in</span>` : ""}${rd ? `<span class="tag redo">↻ Redo: ${E(partsText(rd.parts, rd.labels))}</span>` : ""}${v.draft ? `<span class="tag">In progress</span>` : ""}<span class="sp"></span><button type="button" class="bk-alt" data-tog>${last ? "Hide" : "Show this hand-in"}</button></div>` : ""}<div class="bk-vb"${last ? "" : " hidden"}></div></section>`; }).join("");
+          box.querySelectorAll(".bk-ver").forEach((sec) => { const i = +sec.dataset.i, v = vs[i], body = sec.querySelector(".bk-vb"), tg = sec.querySelector("[data-tog]");
+            const fill = async () => { if (body.dataset.done) return; body.dataset.done = 1; let html = i === vs.length - 1 ? c.html : VCACHE[v.id];
+              if (!html) { body.innerHTML = "<p>Opening this hand-in…</p>"; try { const j = await get(Object.assign({}, q, { t: "chapterv", id: v.id })); if (!j.ok) throw new Error(); html = VCACHE[v.id] = j.html; } catch (e) { body.innerHTML = "<p>Couldn't open this hand-in. Try again.</p>"; body.dataset.done = ""; return; } }
+              body.innerHTML = `<iframe title="${E(c.lesson)} hand-in ${i + 1}" sandbox="allow-same-origin"></iframe>`; frame(body.querySelector("iframe"), html); };
+            if (!body.hidden) fill();
+            if (tg) tg.onclick = () => { body.hidden = !body.hidden; sec.classList.toggle("open", !body.hidden); tg.textContent = body.hidden ? "Show this hand-in" : "Hide"; if (!body.hidden) fill(); }; }); };
+        pg.querySelectorAll("[data-ord]").forEach((x) => (x.onclick = () => { VORD = x.dataset.ord; pg.querySelectorAll("[data-ord]").forEach((y) => y.setAttribute("aria-pressed", y === x)); draw(); }));
+        draw();
       }
       o.body.scrollTop = 0;
     };
@@ -364,32 +380,48 @@ const BOOKS = (() => {
     if (typeof startAt === "string") { const i = ch.findIndex((c) => c.lesson === startAt); startAt = i >= 0 ? i + 2 : 0; } // open at a lesson
     show(Math.min(startAt || 0, pages.length - 1));
   }
-  // ---- redo: the teacher asks the student to do the lesson again, or some parts of it; the student sees it on their home page ----
-  const PARTNAME = (p) => p === "all" ? "the whole lesson" : p === "donow" ? "Do Now" : p === "practice" ? "Practice" : p === "exit" ? "Exit ticket" : p === "ext" ? "Extension" : /^p\d+$/.test(p) ? `L.O.${p.slice(1)}` : p;
-  const partsText = (ps) => (ps || ["all"]).map(PARTNAME).join(", ");
+  let VORD = "new"; const VCACHE = {}; // the order hand-ins are shown in; earlier hand-ins once opened
+  const frame = (fr, html) => { fr.srcdoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;font-family:Arial,sans-serif;font-size:11pt;color:#222}img{max-width:100%}h2{font-size:16pt}h3{font-size:13pt}</style></head><body>${clean(html)}</body></html>`;
+    fr.onload = () => { try { fr.style.height = fr.contentDocument.documentElement.scrollHeight + 20 + "px"; } catch (e) { fr.style.height = "70vh"; } }; };
+  // the redo request a hand-in answered (handed in while it was open, so it was marked done then)
+  const redoFor = (b, lesson, v, i) => i === 0 ? null : (b.redo || []).filter((r) => r.lesson === lesson && r.status === "done" && Math.abs(r.done - v.at) < 15 * 60000)[0] || null;
+  // ---- redo: the teacher asks the student to do the lesson again, some parts of it, or single questions; the student sees it on their home page ----
+  const PARTNAME = (p, lab) => /^q:/.test(p) ? ((lab && lab[p]) || p.slice(2)) : p === "all" ? "the whole lesson" : p === "donow" ? "Do Now" : p === "practice" ? "Practice" : p === "exit" ? "Exit ticket" : p === "ext" ? "Extension" : /^p\d+$/.test(p) ? `L.O.${p.slice(1)}` : p;
+  const partsText = (ps, lab) => (ps || ["all"]).map((p) => PARTNAME(p, lab)).join(", ");
   function redoPanel(box, b, c, q) {
     const mine = (b.redo || []).filter((r) => r.lesson === c.lesson).sort((x, y) => y.at - x.at), open = mine.find((r) => r.status === "open"), last = mine.find((r) => r.status === "done");
     const nLo = c.stats && Array.isArray(c.stats.los) && c.stats.los.length ? c.stats.los.length : 2;
     const parts = [["donow", "Do Now"], ...Array.from({ length: nLo }, (_, i) => [`p${i + 1}`, `L.O.${i + 1}`]), ["practice", "Practice"], ["exit", "Exit ticket"]];
-    const state = open ? `<div class="bk-rs open">↻ <b>Redo asked ${E(day(open.at))}:</b> ${E(partsText(open.parts))}.${open.note ? ` “${E(open.note)}”` : ""} <i>Waiting for ${q.key ? "them" : "you"} to hand it in again.</i></div>`
-      : last ? `<div class="bk-rs done">✓ Redone: handed in again ${E(day(last.done))} (${E(partsText(last.parts))}).</div>` : "";
+    const latest = (c.versions && c.versions.length ? c.versions[c.versions.length - 1].stats : c.stats) || {}, qs = Array.isArray(latest.qs) ? latest.qs : [];
+    const MARK = (r) => r === 1 ? `<span class="mk ok">✓</span>` : r === 2 ? `<span class="mk ok2">✓ after another go</span>` : r === 3 ? `<span class="mk no">✗</span>` : `<span class="mk nt">not tried</span>`;
+    const groups = []; qs.forEach((x) => { let g = groups.find((y) => y.s === x.s); if (!g) groups.push((g = { s: x.s, qs: [] })); g.qs.push(x); });
+    const state = open ? `<div class="bk-rs open">↻ <b>Redo asked ${E(day(open.at))}:</b> ${E(partsText(open.parts, open.labels))}.${open.note ? ` “${E(open.note)}”` : ""} <i>Waiting for ${q.key ? "them" : "you"} to hand it in again.</i></div>`
+      : last ? `<div class="bk-rs done">✓ Redone: handed in again ${E(day(last.done))} (${E(partsText(last.parts, last.labels))}).</div>` : "";
     if (!q.key || !b.canSet) { box.innerHTML = state; return; }
     box.innerHTML = `${state}<div class="bk-rbtns"><button type="button" class="bk-alt" data-ask>${open ? "Change the redo" : "↻ Ask them to redo this lesson"}</button>${open ? ` <button type="button" class="bk-alt" data-cancel>Cancel the redo</button>` : ""}</div>
       <div class="bk-rform" hidden><b>What should ${E(String(b.name).split(",").reverse().join(" ").trim())} redo?</b>
-        <label class="bk-rall"><input type="radio" name="rw" value="all" checked> The whole lesson</label><label class="bk-rall"><input type="radio" name="rw" value="some"> Some parts:</label>
-        <div class="bk-rparts">${parts.map(([k, t]) => `<label><input type="checkbox" value="${k}" disabled> ${t}</label>`).join("")}</div>
+        <label class="bk-rall"><input type="radio" name="rw" value="all" checked> The whole lesson</label><label class="bk-rall"><input type="radio" name="rw" value="some"> Some parts</label>${qs.length ? `<label class="bk-rall"><input type="radio" name="rw" value="qs"> Some questions</label>` : ""}
+        <div class="bk-rparts" data-w="some" hidden>${parts.map(([k, t]) => `<label><input type="checkbox" value="${k}"> ${t}</label>`).join("")}</div>
+        ${qs.length ? `<div class="bk-rqs" data-w="qs" hidden><div class="bk-rqh">From their latest hand-in. <button type="button" class="bk-alt" data-wrong>Tick the wrong ones</button> <button type="button" class="bk-alt" data-untried>Tick the not tried</button> <button type="button" class="bk-alt" data-none>Clear</button></div>${groups.map((g) => `<div class="bk-rg"><b>${E(g.s)}</b>${g.qs.map((x) => `<label><input type="checkbox" value="q:${E(x.k)}" data-r="${x.r}" data-l="${E(x.s + " · " + x.l)}"> ${E(x.l)} ${MARK(x.r)}</label>`).join("")}</div>`).join("")}</div>` : ""}
         <label for="rn" style="display:block;margin-top:8px;font-weight:600">A note for them (optional)</label><textarea id="rn" rows="2" maxlength="600" placeholder="e.g. Most of the practice wasn't finished. Have another go, showing your working.">${open ? E(open.note) : ""}</textarea>
         <div class="bk-rbtns"><button type="button" class="bk-go" data-send style="margin-top:8px">Send</button> <button type="button" class="bk-alt" data-no style="margin-top:8px">Cancel</button> <span data-m></span></div></div>`;
-    const form = box.querySelector(".bk-rform"), m = box.querySelector("[data-m]"), boxes = [...form.querySelectorAll(".bk-rparts input")];
-    form.querySelectorAll('input[name="rw"]').forEach((r) => (r.onchange = () => boxes.forEach((x) => (x.disabled = form.querySelector('input[name="rw"]:checked').value === "all"))));
-    if (open && open.parts[0] !== "all") { form.querySelector('input[value="some"]').checked = true; boxes.forEach((x) => { x.disabled = false; x.checked = open.parts.includes(x.value); }); }
+    const form = box.querySelector(".bk-rform"), m = box.querySelector("[data-m]"), mode = () => form.querySelector('input[name="rw"]:checked').value;
+    const showW = () => form.querySelectorAll("[data-w]").forEach((w) => (w.hidden = w.dataset.w !== mode()));
+    form.querySelectorAll('input[name="rw"]').forEach((r) => (r.onchange = showW));
+    const qb = () => [...form.querySelectorAll(".bk-rqs input")];
+    const wr = form.querySelector("[data-wrong]"); if (wr) wr.onclick = () => qb().forEach((x) => (x.checked = x.checked || x.dataset.r === "3"));
+    const un = form.querySelector("[data-untried]"); if (un) un.onclick = () => qb().forEach((x) => (x.checked = x.checked || x.dataset.r === "0"));
+    const nn = form.querySelector("[data-none]"); if (nn) nn.onclick = () => qb().forEach((x) => (x.checked = false));
+    if (open && open.parts[0] !== "all") { const isQ = open.parts.some((p) => /^q:/.test(p)) && qs.length; form.querySelector(`input[value="${isQ ? "qs" : "some"}"]`).checked = true; form.querySelectorAll(".bk-rparts input, .bk-rqs input").forEach((x) => (x.checked = open.parts.includes(x.value))); }
+    showW();
     box.querySelector("[data-ask]").onclick = () => { form.hidden = false; box.querySelector("[data-ask]").hidden = true; };
     form.querySelector("[data-no]").onclick = () => redoPanel(box, b, c, q);
     form.querySelector("[data-send]").onclick = async () => {
-      const all = form.querySelector('input[name="rw"]:checked').value === "all", ps = all ? ["all"] : boxes.filter((x) => x.checked).map((x) => x.value);
-      if (!ps.length) { m.className = "bk-err"; m.textContent = "Tick at least one part."; return; }
+      const md = mode(), ticked = md === "all" ? [] : [...form.querySelectorAll(md === "qs" ? ".bk-rqs input" : ".bk-rparts input")].filter((x) => x.checked), ps = md === "all" ? ["all"] : ticked.map((x) => x.value);
+      const labels = {}; ticked.forEach((x) => { if (x.dataset.l) labels[x.value] = x.dataset.l; });
+      if (!ps.length) { m.className = "bk-err"; m.textContent = md === "qs" ? "Tick at least one question." : "Tick at least one part."; return; }
       m.className = ""; m.textContent = "Sending…";
-      try { const j = await post({ t: "redo", key: tkey(), cls: b.cls, name: b.name, lesson: c.lesson, title: c.title, parts: ps, note: form.querySelector("textarea").value.trim() }); if (!j.ok) throw new Error(j.error);
+      try { const j = await post({ t: "redo", key: tkey(), cls: b.cls, name: b.name, lesson: c.lesson, title: c.title, parts: ps, labels, note: form.querySelector("textarea").value.trim() }); if (!j.ok) throw new Error(j.error);
         b.redo = j.redo; redoPanel(box, b, c, q); }
       catch (e) { m.className = "bk-err"; m.textContent = e.message === "unknown" ? "Update the live class script first." : e.message === "key" ? "Only the class's teacher can do this." : "Couldn't send it. Try again."; } };
     const cn = box.querySelector("[data-cancel]"); if (cn) cn.onclick = async () => { cn.disabled = true;

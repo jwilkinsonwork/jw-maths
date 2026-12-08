@@ -284,6 +284,10 @@ class H(BaseHTTPRequestHandler):
         if q.get("t") == "mybooks":
             if not can_view(q): return self.send({"ok": False, "error": "code"})
             return self.send({"ok": True, "rows": [b["row"] for b in BOOKS if b["row"][3] == q["cls"].upper() and nk(b["row"][4]) == nk(q["name"])]})
+        if q.get("t") == "chapterv":
+            b = next((x for x in BOOKS if x["row"][7] == q.get("id")), None)
+            if not b: return self.send({"ok": False, "error": "id"})
+            return self.send({"ok": True, "html": b["html"]})
         if q.get("t") == "book":
             if not can_view(q): return self.send({"ok": False, "error": "key" if q.get("key") else "code"})
             rows = [b for b in BOOKS if b["row"][1] == q.get("unit") and b["row"][3] == (q.get("cls") or "").upper() and nk(b["row"][4]) == nk(q.get("name"))]
@@ -293,7 +297,8 @@ class H(BaseHTTPRequestHandler):
                 if not e["b"] or b["row"][0] > e["b"]["row"][0]: e["b"] = b
             import re as _re
             num = lambda l: int((_re.search(r"(\d+)\D*$", l) or [0, 0])[1]) if _re.search(r"(\d+)\D*$", l) else 0
-            ch = [{"lesson": k, "title": e["b"]["row"][6], "at": e["b"]["row"][0], "times": sorted(e["at"]), "summary": e["b"]["row"][8], "html": e["b"]["html"], "stats": e["b"].get("stats")} for k, e in sorted(by.items(), key=lambda kv: num(kv[0]))]
+            vers = lambda k: [{"id": b["row"][7], "at": b["row"][0], "summary": b["row"][8], "draft": False, "stats": b.get("stats")} for b in sorted([x for x in rows if x["row"][5] == k], key=lambda x: x["row"][0])]
+            ch = [{"lesson": k, "title": e["b"]["row"][6], "at": e["b"]["row"][0], "times": sorted(e["at"]), "summary": e["b"]["row"][8], "html": e["b"]["html"], "stats": e["b"].get("stats"), "id": e["b"]["row"][7], "versions": vers(k)} for k, e in sorted(by.items(), key=lambda kv: num(kv[0]))]
             return self.send({"ok": True, "unit": q.get("unit"), "unitTitle": rows[0]["row"][2] if rows else "", "cls": (q.get("cls") or "").upper(), "name": q.get("name"), "chapters": ch, "redo": [r for r in redo_of(q.get("cls") or "", q.get("name")) if r["status"] != "replaced"], "canSet": may_edit(who(q), q.get("cls"))})
         if q.get("t") == "dump": return self.send({"live": LIVE, "handins": HANDINS, "marked": MARKED})
         self.send({"ok": True})
@@ -531,9 +536,9 @@ class H(BaseHTTPRequestHandler):
             if not may_edit(w, d.get("cls")): return self.send({"ok": False, "error": "key"})
             for r in redo_of(d["cls"], d["name"]):
                 if r["lesson"] == d["lesson"] and r["status"] == "open": r["status"] = "replaced"
-            ps = [p for p in d.get("parts", []) if re.match(r"^(all|donow|p\d+|practice|exit|ext)$", p)] or ["all"]
+            ps = [p for p in d.get("parts", []) if re.match(r"^(all|donow|p\d+|practice|exit|ext|q:[\w~-]{1,40})$", p)] or ["all"]
             if "all" in ps: ps = ["all"]
-            REDO.append({"id": uuid.uuid4().hex[:12], "at": now_ms(), "cls": d["cls"].upper(), "name": d["name"], "lesson": d["lesson"], "title": d.get("title", ""), "parts": ps, "note": d.get("note", ""), "status": "open", "done": 0})
+            REDO.append({"id": uuid.uuid4().hex[:12], "at": now_ms(), "cls": d["cls"].upper(), "name": d["name"], "lesson": d["lesson"], "title": d.get("title", ""), "parts": ps, "note": d.get("note", ""), "status": "open", "done": 0, "labels": {k: v for k, v in (d.get("labels") or {}).items() if k in ps}})
             return self.send({"ok": True, "redo": redo_of(d["cls"], d["name"])})
         if d.get("t") == "redocancel":
             r = next((x for x in REDO if x["id"] == d.get("id")), None)

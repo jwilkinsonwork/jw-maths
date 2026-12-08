@@ -3273,7 +3273,7 @@ function gather() {
       cls = st.ok || (tw && tw.ok) ? "ok" : st.markedAt ? "no" : "";
       const flags = [st, tw].filter(Boolean).flatMap((x) => [x.shownAt && (x.w0 || 0) < WORK_LOW ? "little working before seeing the answer" : "", x.markedAt && (x.w1 || 0) > 3 * (x.w0 || 0) + 60 ? "most of the writing came after seeing the answer" : ""]).filter(Boolean);
       if (flags.length) note = "Check: " + [...new Set(flags)].join("; ");
-      rows.push({ sec, label, status, cls, ok: cls === "ok", tried: !!st.shownAt, note }); return;
+      rows.push({ sec, label, status, cls, ok: cls === "ok", tried: !!st.shownAt, note, first: !!st.ok }); return;
     }
     if (kind === "self") {
       if (st && st.ok !== undefined) { status = st.ok ? "Self-marked: got it" : "Self-marked: not yet"; cls = st.ok ? "ok" : "no"; }
@@ -3586,7 +3586,7 @@ const NP = (() => {
 .npbtn.has { background: #EEF3FF; border-color: var(--blue); }
 .wq-ms { margin: 10px 0; padding: 8px 12px; border-radius: 12px; background: #F2F7FF; border: 2px solid #CFE0FF; }
 .wq-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid #DCE6FA; flex-wrap: wrap; } .wq-ms > b + .wq-row { margin-top: 6px; }
-.wq-row span { flex: 1; min-width: 200px; } .wq-row button.sel[data-v="1"] { background: var(--teal); color: #fff; border-color: var(--teal); } .wq-row button.sel[data-v="0"] { background: var(--coral); color: #fff; border-color: var(--coral); }
+.wq-row > span { flex: 1; min-width: 200px; } .wq-row button.sel[data-v="1"] { background: var(--teal); color: #fff; border-color: var(--teal); } .wq-row button.sel[data-v="0"] { background: var(--coral); color: #fff; border-color: var(--coral); }
 .wq-blue { color: #1E6FFF !important; border-color: #1E6FFF !important; }
 .wq-next:not(:empty) { margin-top: 10px; padding-left: 12px; border-left: 4px solid #CFE0FF; }
 .wq-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; margin: 8px 0; }
@@ -4030,28 +4030,30 @@ function secOfKey(k) { const b = String(k).split("~")[0], m = b.match(/^(?:a|cc|
 // ---------- redo: the teacher has asked for the lesson (or some parts) again ----------
 // The parts start again on this Chromebook and in the saved copy; what was handed in before stays in the student's book.
 const REDO = (() => {
-  const NAME = (p) => p === "all" ? "the whole lesson" : p === "donow" ? "Do Now" : p === "practice" ? "Practice" : p === "exit" ? "Exit ticket" : p === "ext" ? "Extension" : /^p\d+$/.test(p) ? `L.O.${p.slice(1)}` : p;
+  const NAME = (p) => /^q:/.test(p) ? (QLABEL[p.slice(2)] || p.slice(2)) : p === "all" ? "the whole lesson" : p === "donow" ? "Do Now" : p === "practice" ? "Practice" : p === "exit" ? "Exit ticket" : p === "ext" ? "Extension" : /^p\d+$/.test(p) ? `L.O.${p.slice(1)}` : p;
   const ALL = () => ["donow", ...(L.cycles || []).map((_, i) => `p${i + 1}`), "practice", "exit", "ext"];
   const R = { list: [] };
   R.secs = (r) => (r.parts || []).includes("all") ? ALL() : r.parts || [];
   R.apply = () => { // true when something was cleared (the page then reloads to start those parts afresh)
     const done = state.redoDone || (state.redoDone = {}); let any = false;
     R.list.filter((r) => !done[r.id]).forEach((r) => { const secs = R.secs(r), cut = state.redoCut || (state.redoCut = {});
-      Object.keys(state).forEach((k) => { if (k === "np" || k === "npFb") return; const sc = secOfKey(k); if (sc && secs.includes(sc) && state[k] && typeof state[k] === "object") delete state[k]; });
-      ["np", "npFb"].forEach((o) => { if (state[o]) Object.keys(state[o]).forEach((k) => { if (secs.includes(secOfKey(k))) delete state[o][k]; }); });
+      const qk = secs.filter((x) => /^q:/.test(x)).map((x) => x.slice(2)), hit = (k) => { const sc = secOfKey(k), b = String(k).split("~")[0]; return (sc && secs.includes(sc)) || qk.includes(b); };
+      Object.keys(state).forEach((k) => { if (k === "np" || k === "npFb") return; if (hit(k) && secOfKey(k) && state[k] && typeof state[k] === "object") delete state[k]; });
+      ["np", "npFb"].forEach((o) => { if (state[o]) Object.keys(state[o]).forEach((k) => { if (hit(k)) delete state[o][k]; }); });
       if (secs.includes("ext")) delete state.ext; if (secs.includes("practice")) delete state.tier;
       secs.forEach((sc) => (cut[sc] = Date.now())); done[r.id] = Date.now(); any = true; });
     return any;
   };
-  R.cut = (k) => (state.redoCut || {})[secOfKey(k)] || 0; // teacher feedback from before the redo doesn't come back onto the fresh page
+  R.cut = (k) => Math.max((state.redoCut || {})[secOfKey(k)] || 0, (state.redoCut || {})["q:" + String(k).split("~")[0]] || 0); // teacher feedback from before the redo doesn't come back onto the fresh page
   R.bar = () => {
     const open = R.list.filter((r) => (state.redoDone || {})[r.id]); let b = document.getElementById("redobar");
     if (!open.length) { if (b) b.remove(); return; }
-    const secs = [...new Set(open.flatMap(R.secs))].filter((x) => x !== "ext"), first = secs[0] === "donow" || !secs.length ? "donow" : secs[0], fresh = (() => { try { const v = sessionStorage.getItem("jw-redo-new"); sessionStorage.removeItem("jw-redo-new"); return !!v; } catch (e) { return false; } })();
+    try { gather(); } catch (e) { /* labels only */ }
+    const secs = [...new Set(open.flatMap(R.secs))].filter((x) => x !== "ext"), first = secs[0] || "donow", fresh = (() => { try { const v = sessionStorage.getItem("jw-redo-new"); sessionStorage.removeItem("jw-redo-new"); return !!v; } catch (e) { return false; } })();
     if (!b) { b = document.createElement("div"); b.id = "redobar"; const lb = document.getElementById("livebar"); if (!lb) return; lb.after(b); }
     const notes = open.map((r) => r.note).filter(Boolean);
     b.innerHTML = `<b>↻ Your teacher has asked you to redo ${esc(open.some((r) => (r.parts || []).includes("all")) ? "this lesson" : secs.map(NAME).join(", "))}.</b>${notes.length ? ` <span>“${esc(notes.join(" "))}”</span>` : ""} <span class="small">${fresh ? "Those parts have started again. " : ""}What you handed in before is still in your book. When you've finished, hand in again.</span> <button type="button" data-go>Go to ${esc(NAME(first))}</button>`;
-    b.querySelector("[data-go]").onclick = () => { const t = document.querySelector(`#student .tabs button[data-sec="${first}"]`); if (t) t.click(); scrollTo({ top: 0 }); };
+    b.querySelector("[data-go]").onclick = () => { if (/^q:/.test(first)) { const k = first.slice(2); goToQuestion(k); setTimeout(() => { const q = document.querySelector(`.q[data-key="${CSS.escape(k)}"]`); if (q) q.scrollIntoView({ block: "center" }); }, 300); return; } const t = document.querySelector(`#student .tabs button[data-sec="${first}"]`); if (t) t.click(); scrollTo({ top: 0 }); };
     if (fresh) b.querySelector("[data-go]").click();
   };
   return R;
@@ -5227,7 +5229,8 @@ function chapterStats() {
     const r = { qn: items.length, tried: 0, first: 0, later: 0, not: 0 };
     if (t) items.forEach((_, i) => { const k = `tp-${t}-${i}`, x = firstOk(k), tw = state[k + "~t"]; if (!x) return; r.tried++; if (x === 1) r.first++; else if (x === 2 || (tw && tw.ok)) r.later++; else r.not++; });
     return r; })();
-  return { v: 3, los, exit, dn, fb, tiers, mc, exitB, time, ext, help, prac, pads: Object.keys(state.np || {}).filter((k) => NP.has(k)).length };
+  let qs = []; try { qs = gather().filter((r) => r.key && /^(donow|p\d+|practice|exit)$/.test(secOfKey(r.key) || "")).map((r) => ({ k: r.key, s: r.sec, l: r.label, r: r.ok ? ((r.first !== undefined ? r.first : r.status && /first try|Correct$|Marked ✓/.test(r.status)) ? 1 : 2) : r.tried ? 3 : 0 })).slice(0, 150); } catch (e) { qs = []; }
+  return { v: 4, los, exit, dn, fb, tiers, mc, exitB, time, ext, help, prac, qs, pads: Object.keys(state.np || {}).filter((k) => NP.has(k)).length };
 }
 async function liveHandin(name, cls, score, pb) { // tries up to three times: a whole class handing in at once can keep the script busy for a moment
   let last = null;
