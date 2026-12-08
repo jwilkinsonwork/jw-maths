@@ -26,6 +26,9 @@ function doPost(e) {
   if (d.t === "marked") return out(marked(d));
   if (d.t === "classes") return out(saveClasses(d));
   if (d.t === "setcode") return out(setCode(d));
+  if (d.t === "emails") return out(saveEmails(d));
+  if (d.t === "forgot") return out(forgotCode(d));
+  if (d.t === "reset") return out(resetCode(d));
   if (d.t === "rename") return out(renameStudent(d));
   if (d.t === "mon") return out(monitor(d));
   if (d.t === "save") return out(saveWork(d));
@@ -65,7 +68,7 @@ function doGet(e) {
   if (p.t === "links") return out({ ok: true, links: lessonLinks() }); // the lessons on the home page
   if (p.t === "classes") return out({ ok: true, classes: classLists() }); // names only, for students to pick from
   if (p.t === "check") return out({ ok: !!(p.code && canRead({ cls: p.cls, name: p.name, code: p.code })) }); // a student's book code, when they join a lesson
-  if (p.t === "codes") { const w = who(p); if (!w || w.role === "leader") return out({ ok: false, error: "key" }); return out({ ok: true, rows: classRows().filter(function (r) { return mayEdit(w, r.cls); }) }); }
+  if (p.t === "codes") { const w = who(p); if (!w || w.role === "leader") return out({ ok: false, error: "key" }); return out({ ok: true, rows: codeRows(w) }); }
   if (p.t === "shelf") { const w = who(p); if (!w) return out({ ok: false, error: "key" }); return out({ ok: true, rows: bookIndex().filter(function (r) { return maySee(w, r[3]); }) }); }
   if (p.t === "mybooks") { if (!canView(p)) return out({ ok: false, error: "code" }); return out({ ok: true, rows: bookIndex().filter(function (r) { return r[3] === cleanCls(p.cls) && nameKey(r[4]) === nameKey(p.name); }) }); }
   if (p.t === "book") { if (!canView(p)) return out({ ok: false, error: p.key ? "key" : "code" }); return out(readBook(p)); }
@@ -203,15 +206,15 @@ function saveSettings(d) {
   propSet("SETTINGS", JSON.stringify(s)); return { ok: true, settings: s };
 }
 // students' groups (for the department view, e.g. PP, SEND, EAL) and parent codes, kept beside the class lists
-function extraSheet() { const ss = records(); let sh = ss.getSheetByName("Students"); if (!sh) { sh = ss.insertSheet("Students"); sh.appendRow(["Class", "Name", "Groups", "Parent code"]); } return sh; }
+function extraSheet() { const ss = records(); let sh = ss.getSheetByName("Students"); if (!sh) { sh = ss.insertSheet("Students"); sh.appendRow(["Class", "Name", "Groups", "Parent code", "Email"]); } return sh; }
 function extras() {
   const cache = CacheService.getScriptCache(), hit = cache.get("extras"); if (hit) return JSON.parse(hit);
-  const o = {}; extraSheet().getDataRange().getValues().slice(1).forEach(function (r) { if (r[0] && r[1]) o[cleanCls(r[0]) + "|" + nameKey(r[1])] = { groups: String(r[2] || "").split(",").map(function (g) { return clean(g, 20); }).filter(String), pcode: String(r[3] || "").trim().toLowerCase() }; });
+  const o = {}; extraSheet().getDataRange().getValues().slice(1).forEach(function (r) { if (r[0] && r[1]) o[cleanCls(r[0]) + "|" + nameKey(r[1])] = { groups: String(r[2] || "").split(",").map(function (g) { return clean(g, 20); }).filter(String), pcode: String(r[3] || "").trim().toLowerCase(), email: String(r[4] || "").trim().toLowerCase() }; });
   cache.put("extras", JSON.stringify(o), 600); return o;
 }
 function writeExtras(o) {
-  const rows = []; classRows().forEach(function (r) { const e = o[r.cls + "|" + nameKey(r.name)]; if (e && (e.groups.length || e.pcode)) rows.push([r.cls, r.name, e.groups.join(", "), e.pcode || ""]); });
-  const sh = extraSheet(); sh.clearContents(); sh.appendRow(["Class", "Name", "Groups", "Parent code"]); if (rows.length) sh.getRange(2, 1, rows.length, 4).setValues(rows);
+  const rows = []; classRows().forEach(function (r) { const e = o[r.cls + "|" + nameKey(r.name)]; if (e && (e.groups.length || e.pcode || e.email)) rows.push([r.cls, r.name, e.groups.join(", "), e.pcode || "", e.email || ""]); });
+  const sh = extraSheet(); sh.clearContents(); sh.appendRow(["Class", "Name", "Groups", "Parent code", "Email"]); if (rows.length) sh.getRange(2, 1, rows.length, 5).setValues(rows);
   CacheService.getScriptCache().remove("extras");
 }
 function saveGroups(d) {
@@ -720,7 +723,7 @@ function renameStudent(d) {
   sh.getRange(row + 1, 1, 1, 2).setValues([[toCls, to]]); SpreadsheetApp.flush();
   CacheService.getScriptCache().remove("classrows");
   moveBooks(cls, was, toCls, to);
-  return { ok: true, rows: classRows().filter(function (r) { return mayEdit(w, r.cls); }) };
+  return { ok: true, rows: codeRows(w) };
 }
 // point a student's handed-in lessons at their new name or class (the files themselves stay where they are)
 function moveBooks(cls, name, toCls, to) {
@@ -735,7 +738,12 @@ function moveBooks(cls, name, toCls, to) {
 // give one student a new book code (typed by the teacher, or made up); the old one stops working at once
 function setCode(d) {
   const w = who(d); if (!mayEdit(w, d.cls)) return { ok: false, error: "key" };
-  const cls = cleanCls(d.cls), name = nameKey(d.name); let code = String(d.code || "").trim().toLowerCase();
+  const r = writeCode(d.cls, d.name, d.code); if (!r.ok) return r;
+  return { ok: true, code: r.code, rows: codeRows(w) };
+}
+// writes one student's book code (blank: one is made up); used by the teacher's Change code and by a student's own reset
+function writeCode(cls_, name_, code_) {
+  const cls = cleanCls(cls_), name = nameKey(name_); let code = String(code_ || "").trim().toLowerCase();
   if (code && !/^[a-z0-9-]{4,20}$/.test(code)) return { ok: false, error: "format" };
   const sh = records().getSheetByName("Classes"), v = sh.getDataRange().getValues(), used = {}; let row = -1;
   for (let i = 1; i < v.length; i++) { const c = String(v[i][2] || "").trim().toLowerCase(); if (cleanCls(v[i][0]) === cls && nameKey(v[i][1]) === name) row = i; else if (c) used[c] = 1; }
@@ -744,8 +752,55 @@ function setCode(d) {
   if (!code) code = newCode(used);
   sh.getRange(row + 1, 3).setValue(code); SpreadsheetApp.flush();
   CacheService.getScriptCache().remove("classrows");
-  return { ok: true, code: code, rows: classRows().filter(function (r) { return mayEdit(w, r.cls); }) };
+  return { ok: true, code: code };
 }
+// the teacher's book-codes list, with each student's email (for resetting a forgotten code)
+function codeRows(w) { const ex = extras(); return classRows().filter(function (r) { return mayEdit(w, r.cls); }).map(function (r) { const e = ex[r.cls + "|" + nameKey(r.name)]; return { cls: r.cls, name: r.name, code: r.code, email: (e && e.email) || "" }; }); }
+// ---------- students' emails, and a student resetting a forgotten book code ----------
+function okEmail(e) { return /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[a-z]{2,}$/i.test(e) && e.length <= 120; }
+function saveEmails(d) { // the teacher adds, changes or clears emails: rows [{cls, name, email}]
+  const w = who(d); if (!w || w.role === "leader") return { ok: false, error: "key" };
+  const o = extras(), known = {}, bad = []; classRows().forEach(function (r) { known[r.cls + "|" + nameKey(r.name)] = 1; });
+  (Array.isArray(d.rows) ? d.rows : []).slice(0, 2000).forEach(function (r) {
+    const k = cleanCls(r.cls) + "|" + nameKey(r.name), em = String(r.email || "").trim().toLowerCase();
+    if (!known[k] || !mayEdit(w, r.cls)) return; if (em && !okEmail(em)) { bad.push(r.name); return; }
+    const e = o[k] || (o[k] = { groups: [], pcode: "" }); e.email = em; });
+  writeExtras(o); return { ok: true, bad: bad, rows: codeRows(w) };
+}
+function maskEmail(e) { const a = e.split("@"); return a[0].charAt(0) + "•••" + (a[0].length > 1 ? a[0].charAt(a[0].length - 1) : "") + "@" + a[1]; }
+function resetHash(k, t) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, "reset|" + k + "|" + t)); }
+// a student who has forgotten their code: a 6-digit reset code goes to the email their teacher added
+function forgotCode(d) {
+  const cls = cleanCls(d.cls), k = cls + "|" + nameKey(d.name);
+  if (!classRows().some(function (r) { return r.cls === cls && nameKey(r.name) === nameKey(d.name); })) return { ok: false, error: "name" };
+  const e = extras()[k]; if (!e || !e.email) return { ok: false, error: "noemail" };
+  const cache = CacheService.getScriptCache(), rk = "fgn|" + k, sent = JSON.parse(cache.get(rk) || "[]").filter(function (t) { return t > Date.now() - 3600000; });
+  if (sent.length && sent[sent.length - 1] > Date.now() - 60000) return { ok: false, error: "wait" }; // one email a minute
+  if (sent.length >= 3) return { ok: false, error: "many" };                                              // three an hour
+  if (MailApp.getRemainingDailyQuota() < 1) return { ok: false, error: "quota" };
+  const dig = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid() + Date.now());
+  let n = 0; for (let i = 0; i < 6; i++) n = n * 10 + ((dig[i] + 256) % 10); const t = ("000000" + n).slice(-6);
+  MailApp.sendEmail({ to: e.email, name: "JW Maths", subject: "JW Maths: your reset code is " + t,
+    body: "Hello " + cleanName(d.name).split(",").reverse().join(" ").trim() + ",\n\nYour JW Maths reset code is " + t + "\n\nType it on the JW Maths page, then choose your new book code. The reset code works for 15 minutes.\n\nIf you didn't ask for this, you can ignore this email: your book code hasn't changed." });
+  sent.push(Date.now()); cache.put(rk, JSON.stringify(sent), 3600);
+  cache.put("rst|" + k, JSON.stringify({ h: resetHash(k, t), until: Date.now() + 900000, n: 0 }), 900);
+  return { ok: true, to: maskEmail(e.email) };
+}
+// the student types the reset code and their new book code (blank: one is made up); five wrong tries and the reset code stops working
+function resetCode(d) {
+  const cls = cleanCls(d.cls), k = cls + "|" + nameKey(d.name), cache = CacheService.getScriptCache(), ck = "rst|" + k;
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    const r = JSON.parse(cache.get(ck) || "null"); if (!r || r.until < Date.now()) return { ok: false, error: "expired" };
+    if (resetHash(k, String(d.token || "").replace(/\D/g, "")) !== r.h) {
+      r.n++; if (r.n >= 5) { cache.remove(ck); return { ok: false, error: "expired" }; }
+      cache.put(ck, JSON.stringify(r), Math.max(1, Math.round((r.until - Date.now()) / 1000))); return { ok: false, error: "wrong", left: 5 - r.n }; }
+    const c = writeCode(cls, d.name, d.code); if (!c.ok) return c.error === "taken" ? { ok: false, error: "choose" } : c; // don't say another student has it
+    cache.remove(ck); return { ok: true, code: c.code };
+  } finally { lock.releaseLock(); }
+}
+// run this once from the editor after pasting: it asks you to allow the script to send email, and sends you a test
+function testEmail() { const me = Session.getEffectiveUser().getEmail(); MailApp.sendEmail(me, "JW Maths: email works", "Students can now reset a forgotten book code by email. Emails left today: " + MailApp.getRemainingDailyQuota()); Logger.log("Sent to " + me); }
 function canRead(p) {
   if (p.key && p.key === TEACHER_KEY) return true;
   const code = String(p.code || "").trim().toLowerCase(); if (!code) return false;
