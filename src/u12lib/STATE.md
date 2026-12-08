@@ -149,3 +149,7 @@ Live Drive ids (00:00 08-12 republish of every lesson; home unchanged): manifest
 - Wrong book/parent code: message under the field (#hK-e), red border, cleared on typing.
 - NB tests: t14 uses /tmp/bu/fghome.html and t17 keyhome.html — copy out_home.html to both (plus duehome/redohome) after each build.
 - Live: manifest 1eMUHgPLEfel6vhy7uI0E5sCUExUiBanW, home b40433b8626c (1__jdFQkOWCRyM9-K10O9HAq30tLO0PNM); previous home+manifest trashed.
+
+## 2026-12-08 17:25 — book view: "✕ Close" → "← Back"
+- books.js overlay header button now "← Back" (home, lessons, books page). Full publish: manifest 18bRkBDUG2vo0qva6AhmEgGQ7c3QwHNYM, home 70c6b6b46fab (1O8EcR5P-9L-L8E6pZteybRDUv_7onLgr); 15:20 lesson batch + 17:12 home/manifest trashed.
+- t26_back (new) passes.

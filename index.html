@@ -340,7 +340,7 @@ html.jw-dark .side,html.jw-dark .duecard{filter:invert(1) hue-rotate(180deg)}
 <div id="app"></div>
 <script>window.BOOKS_URL = "https://script.google.com/macros/s/AKfycbxW8AnIA09oX_ah8CICjAockfJD67rDUxPj0BhLV6TXI-c6hOMXl1qXwzTSty5GjXc/exec"; window.JW_PAGES = "https://jwilkinsonwork.github.io/jw-maths/dist/";
 (() => { // error reports from the home page and the staff area go to the live class script too
-  const seen = {}; let n = 0, built = "2026-12-08 17:12";
+  const seen = {}; let n = 0, built = "2026-12-08 17:21";
   const send = (msg, detail) => { try { if (n >= 15 || seen[msg]) return; seen[msg] = 1; n++; fetch(window.BOOKS_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ t: "err", where: document.querySelector(".stabs") ? "staff area" : "home page", v: built, msg: String(msg).slice(0, 300), detail: String(detail || "").slice(0, 1200), who: (document.querySelector(".who") || {}).textContent || "not signed in", ua: navigator.userAgent }) }).catch(() => {}); } catch (e) { /* never a problem itself */ } };
   window.JWREPORT = send; window.JWBUILT = built;
   addEventListener("error", (e) => { if (e.message) send(e.message, `${(e.filename || "").slice(-40)}:${e.lineno}:${e.colno} ${(e.error && e.error.stack) || ""}`); });
@@ -423,7 +423,7 @@ const BOOKS = (() => {
   function overlay(title, sub, tools) {
     document.querySelectorAll(".bk-ov").forEach((x) => x.remove());
     const ov = document.createElement("div"); ov.className = "bk-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", title);
-    ov.innerHTML = `<div class="bk-top"><b>📚 ${E(title)}</b><span class="sub" data-sub>${E(sub || "")}</span><span style="flex:1"></span><span data-tools style="display:flex;gap:8px;align-items:center">${tools || ""}</span><button type="button" data-x>✕ Close</button></div><div class="bk-body" data-b></div>`;
+    ov.innerHTML = `<div class="bk-top"><b>📚 ${E(title)}</b><span class="sub" data-sub>${E(sub || "")}</span><span style="flex:1"></span><span data-tools style="display:flex;gap:8px;align-items:center">${tools || ""}</span><button type="button" data-x aria-label="Back">← Back</button></div><div class="bk-body" data-b></div>`;
     document.body.appendChild(ov);
     const close = () => { ov.remove(); removeEventListener("keydown", keys, true); };
     const keys = (e) => { if (e.key === "Escape" && !e.target.closest("textarea, input")) { e.stopPropagation(); close(); } };

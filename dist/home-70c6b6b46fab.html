@@ -278,6 +278,13 @@ td.hm{text-align:center;font-weight:700;min-width:64px}td.hm.g{background:#DFF1E
 .sp-small{margin:8px 0 0;font-size:14px;line-height:1.5;color:var(--muted);text-align:center}
 .sp-staff{border-top:1px solid #E2E9EA;padding-top:16px;margin-top:6px;font-size:15px;color:var(--muted)}.sp-staff .link{padding:0}
 .split .who-pick{margin:0 0 6px;border-radius:11px}.split .who-pick button{height:40px;font-size:15px;font-family:inherit}
+.fld-err{margin:8px 0 0;font-size:14px;line-height:1.45;color:var(--red);font-weight:600}
+.split .signin input.bad{border-color:var(--red)}
+.otp{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.split .signin .otp input{height:58px;padding:0;text-align:center;font-size:24px;font-weight:700}
+.split .signin .otp input:focus{border-color:var(--pet);box-shadow:0 0 0 3px rgba(242,179,61,.45);outline:none}
+.sp-who{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:600}.sp-who span{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:var(--pet);color:#fff;font-weight:700}
+.newcode{font:700 34px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;color:var(--pet);background:#F3F6F6;border:1.5px dashed #9DB3B7;border-radius:12px;padding:18px;text-align:center;word-break:break-all}
 html.jw-dark .sp-brand{filter:invert(1) hue-rotate(180deg)}
 @media print{html.jw-dark .sp-brand{filter:none}}
 @media (max-width:820px){.sp-brand{flex-basis:100%;min-height:0;padding:24px}.sp-in{gap:18px}.sp-logo{font-size:38px;gap:18px}.sp-logo .sxmk{width:54px;height:54px}
@@ -333,7 +340,7 @@ html.jw-dark .side,html.jw-dark .duecard{filter:invert(1) hue-rotate(180deg)}
 <div id="app"></div>
 <script>window.BOOKS_URL = "https://script.google.com/macros/s/AKfycbxW8AnIA09oX_ah8CICjAockfJD67rDUxPj0BhLV6TXI-c6hOMXl1qXwzTSty5GjXc/exec"; window.JW_PAGES = "https://jw-maths-live.web.app/pages/";
 (() => { // error reports from the home page and the staff area go to the live class script too
-  const seen = {}; let n = 0, built = "2026-12-08 16:52";
+  const seen = {}; let n = 0, built = "2026-12-08 17:21";
   const send = (msg, detail) => { try { if (n >= 15 || seen[msg]) return; seen[msg] = 1; n++; fetch(window.BOOKS_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ t: "err", where: document.querySelector(".stabs") ? "staff area" : "home page", v: built, msg: String(msg).slice(0, 300), detail: String(detail || "").slice(0, 1200), who: (document.querySelector(".who") || {}).textContent || "not signed in", ua: navigator.userAgent }) }).catch(() => {}); } catch (e) { /* never a problem itself */ } };
   window.JWREPORT = send; window.JWBUILT = built;
   addEventListener("error", (e) => { if (e.message) send(e.message, `${(e.filename || "").slice(-40)}:${e.lineno}:${e.colno} ${(e.error && e.error.stack) || ""}`); });
@@ -416,7 +423,7 @@ const BOOKS = (() => {
   function overlay(title, sub, tools) {
     document.querySelectorAll(".bk-ov").forEach((x) => x.remove());
     const ov = document.createElement("div"); ov.className = "bk-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", title);
-    ov.innerHTML = `<div class="bk-top"><b>📚 ${E(title)}</b><span class="sub" data-sub>${E(sub || "")}</span><span style="flex:1"></span><span data-tools style="display:flex;gap:8px;align-items:center">${tools || ""}</span><button type="button" data-x>✕ Close</button></div><div class="bk-body" data-b></div>`;
+    ov.innerHTML = `<div class="bk-top"><b>📚 ${E(title)}</b><span class="sub" data-sub>${E(sub || "")}</span><span style="flex:1"></span><span data-tools style="display:flex;gap:8px;align-items:center">${tools || ""}</span><button type="button" data-x aria-label="Back">← Back</button></div><div class="bk-body" data-b></div>`;
     document.body.appendChild(ov);
     const close = () => { ov.remove(); removeEventListener("keydown", keys, true); };
     const keys = (e) => { if (e.key === "Escape" && !e.target.closest("textarea, input")) { e.stopPropagation(); close(); } };
@@ -978,8 +985,42 @@ const HOME = (() => {
       <main class="sp-form"><div class="sp-top">${darkBtn()}</div><div class="sp-box">${inner}</div><footer>© J. Wilkinson 2026 · All rights reserved</footer></main></div>`;
     app.querySelectorAll("[data-show]").forEach((b) => (b.onclick = () => { const i = app.querySelector("#" + b.dataset.show), on = i.type === "password"; i.type = on ? "text" : "password"; b.textContent = on ? "Hide" : "Show"; b.setAttribute("aria-pressed", on); i.focus(); }));
   }
-  const pwBox = (id, label, attrs) => `<label for="${id}">${label}</label><div class="pw"><input id="${id}" type="password" ${attrs}><button type="button" class="pw-show" data-show="${id}" aria-pressed="false" aria-label="Show ${label.toLowerCase()}">Show</button></div>`;
+  const pwBox = (id, label, attrs) => `<label for="${id}">${label}</label><div class="pw"><input id="${id}" type="password" aria-describedby="${id}-e" ${attrs}><button type="button" class="pw-show" data-show="${id}" aria-pressed="false" aria-label="Show ${label.toLowerCase()}">Show</button></div><p class="fld-err" id="${id}-e" role="alert" hidden></p>`;
+  const fldErr = (inp, msg) => { const e = app.querySelector("#" + inp.id + "-e"); if (!e) return; e.textContent = msg || ""; e.hidden = !msg; inp.classList.toggle("bad", !!msg); };
   const selBox = (id, label, inner) => `<label for="${id}">${label}</label><div class="selw"><select id="${id}" disabled>${inner}</select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div>`;
+
+  // a forgotten book code (home page): a reset code by email, then a new book code, in the sign-in layout
+  const FGSAY = { noemail: "Your teacher hasn't added your email yet. Ask your teacher for a new book code.", wait: "We've just sent one. Wait a minute, then try again.", many: "You've asked for three reset codes this hour. Check your email, or ask your teacher.", quota: "No more reset emails can be sent today. Ask your teacher for a new book code.", unknown: "Your teacher needs to update the live class script first. Ask your teacher for a new book code.", name: "Your name isn't on the class list. Ask your teacher." };
+  function forgotView(p, mode, info) {
+    const back = `<button type="button" class="link sp-back" data-back>Back to sign in</button>`, who = `<div class="sp-who"><span aria-hidden="true">${E(String(first(p.name))[0] || "")}</span>${E(p.name)} · ${E(p.cls)}</div>`;
+    const inner = mode === "ask" ? `${back}<h1>Forgot your book code?</h1><p class="sp-sub">We'll email a 6-digit reset code to your school email. Then you get a new book code.</p>${who}<div class="signin"><button type="button" class="go" data-send>Email me a reset code</button><div class="err" data-m role="alert"></div></div>`
+      : mode === "code" ? `${back}<h1>Check your email</h1><p class="sp-sub">We've sent a 6-digit reset code to <b>${E(info.to)}</b>. It works for 15 minutes. It can take a minute to arrive, so check your junk folder too.</p><div class="signin"><label id="otpL">Reset code</label><div class="otp" role="group" aria-labelledby="otpL">${[0, 1, 2, 3, 4, 5].map((i) => `<input inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="${i ? "off" : "one-time-code"}" aria-label="Digit ${i + 1} of 6" data-d="${i}">`).join("")}</div><button type="button" class="go" data-set>Get my new book code</button><div class="err" data-m role="alert"></div><p class="sp-small">No email? <button type="button" class="link" data-again>Send another code</button></p></div>`
+      : `<h1>Your new book code</h1><div class="newcode" aria-label="Your new book code">${E(info.code)}</div><p class="sp-sub">Copy it carefully into the back of your exercise book. Your old code doesn't work any more.</p><div class="signin"><button type="button" class="go" data-in>Sign in with it</button></div>`;
+    split("student", `<div class="access">${inner}</div>`);
+    const m = app.querySelector("[data-m]"), b = app.querySelector("[data-back]"); if (b) b.onclick = () => access("", false, "student", { cls: p.cls, name: p.name });
+    const send = async () => { const bt = app.querySelector("[data-send]"); if (bt) bt.disabled = true; if (m) m.textContent = "Sending…";
+      try { const j = await post({ t: "forgot", cls: p.cls, name: p.name }); if (!j.ok) { if (bt) bt.disabled = false; if (m) m.textContent = FGSAY[j.error] || "Couldn't send the email. Ask your teacher for a new book code."; return; } forgotView(p, "code", { to: j.to }); }
+      catch (e) { if (bt) bt.disabled = false; if (m) m.textContent = "Couldn't reach the class records. Try again in a moment."; } };
+    if (mode === "ask") { app.querySelector("[data-send]").onclick = send; return; }
+    if (mode === "done") { const i = app.querySelector("[data-in]"); i.onclick = () => access("", false, "student", { cls: p.cls, name: p.name, code: info.code }); i.focus(); return; }
+    // the six boxes: type, paste, backspace
+    const ds = [...app.querySelectorAll(".otp input")], code = () => ds.map((d) => d.value).join("");
+    ds.forEach((d, i) => {
+      d.addEventListener("input", () => { const v = d.value.replace(/\D/g, ""); if (v.length > 1) { fill(v, i); return; } d.value = v; if (v && ds[i + 1]) ds[i + 1].focus(); m.textContent = ""; });
+      d.addEventListener("keydown", (e) => { if (e.key === "Backspace" && !d.value && ds[i - 1]) { ds[i - 1].focus(); ds[i - 1].value = ""; e.preventDefault(); } else if (e.key === "Enter") set(); else if (e.key === "ArrowLeft" && ds[i - 1]) ds[i - 1].focus(); else if (e.key === "ArrowRight" && ds[i + 1]) ds[i + 1].focus(); });
+      d.addEventListener("paste", (e) => { const v = ((e.clipboardData || window.clipboardData).getData("text") || "").replace(/\D/g, ""); if (v) { e.preventDefault(); fill(v, 0); } });
+    });
+    function fill(v, from) { v.slice(0, 6 - from).split("").forEach((ch, j) => (ds[from + j].value = ch)); (ds[Math.min(5, from + v.length)] || ds[5]).focus(); }
+    ds[0].focus();
+    async function set() { const t = code(); if (t.length !== 6) { m.textContent = "Type all 6 digits of the reset code from the email."; return (ds.find((d) => !d.value) || ds[0]).focus(); }
+      m.textContent = "Checking…"; const bt = app.querySelector("[data-set]"); bt.disabled = true;
+      try { const j = await post({ t: "reset", cls: p.cls, name: p.name, token: t });
+        if (!j.ok) { bt.disabled = false; m.textContent = { wrong: `That reset code isn't right. ${j.left} ${j.left === 1 ? "try" : "tries"} left.`, expired: "That reset code has run out. Press Send another code." }[j.error] || "Couldn't change your code. Ask your teacher."; ds.forEach((d) => (d.value = "")); ds[0].focus(); return; }
+        forgotView(p, "done", { code: j.code }); }
+      catch (e) { bt.disabled = false; m.textContent = "Couldn't reach the class records. Try again in a moment."; } }
+    app.querySelector("[data-set]").onclick = set;
+    app.querySelector("[data-again]").onclick = () => forgotView(p, "ask");
+  }
   // the side menu's places
   function go(k) {
     const L = visibleLessons(), P = !!me.parent;
@@ -1003,7 +1044,7 @@ const HOME = (() => {
   }
 
   // ---- the access screen ----
-  async function access(note, bad, mode) {
+  async function access(note, bad, mode, pre) {
     await sets; mode = SET.parentOn && mode === "parent" ? "parent" : "student";
     const P = mode === "parent";
     split(P ? "parent" : "student", `<div class="access">${SET.parentOn ? `<div class="who-pick" role="tablist" aria-label="Who is signing in"><button type="button" role="tab" aria-selected="${!P}" data-mode="student">Student</button><button type="button" role="tab" aria-selected="${P}" data-mode="parent">Parent</button></div>` : ""}
@@ -1030,15 +1071,17 @@ const HOME = (() => {
       nt.querySelector("[data-notme]").onclick = () => { lsSet("jw-me", null); c.value = ""; c.onchange(); nt.textContent = ""; c.focus(); }; }
     const go = async () => {
       if (!c.value) return c.focus(); if (!n.value) return n.focus(); if (!k.value.trim()) return k.focus();
-      err.textContent = "Signing in…";
+      fldErr(k, ""); err.textContent = "Signing in…";
       const s = P ? { cls: c.value, name: n.value, pcode: k.value.trim(), parent: true } : { cls: c.value, name: n.value, code: k.value.trim() };
-      try { const j = await get(Object.assign({ t: "mine" }, s)); if (!j.ok) { err.textContent = P ? "That parent code doesn't match that name. Check the code, or contact the school." : "That code doesn't match that name. Check your code, or ask your teacher."; k.value = ""; k.focus(); return; } D = j; }
+      try { const j = await get(Object.assign({ t: "mine" }, s)); if (!j.ok) { err.textContent = ""; fldErr(k, P ? "That parent code isn't right for that name. Check it carefully, or ask your child's maths teacher." : "That book code isn't right. Check it carefully, or press Forgot your book code."); k.select(); k.focus(); return; } D = j; }
       catch (e) { err.textContent = oldScript(e) ? "Your teacher needs to update the live class script before you can sign in here." : "Couldn't check the code. Try again in a moment."; return; }
       if (P) { me = s; return home(); }
       me = s; hsWrite("s", Object.assign({ at: Date.now() }, s)); lsSet("jw-me", { cls: s.cls, name: s.name }); SIGNIN.set(s); home(); // other pages of the site learn it too, where the school allows it
     };
     const fg = app.querySelector("[data-forgot]"); if (fg) fg.onclick = () => { if (!c.value || !n.value) { err.textContent = "Choose your class and your name first, then press Forgot your book code?"; return; }
-      BOOKS.forgot({ cls: c.value, name: n.value }, (code) => { k.value = code; go(); }); };
+      forgotView({ cls: c.value, name: n.value }, "ask"); };
+    k.addEventListener("input", () => fldErr(k, ""));
+    if (pre && CL[pre.cls] && CL[pre.cls].includes(pre.name)) { c.value = pre.cls; c.onchange(); n.value = pre.name; if (pre.code) { k.value = pre.code; go(); } else k.focus(); }
     app.querySelector("[data-go]").onclick = go; k.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
   }
 

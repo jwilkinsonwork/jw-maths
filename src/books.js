@@ -73,7 +73,7 @@ const BOOKS = (() => {
   function overlay(title, sub, tools) {
     document.querySelectorAll(".bk-ov").forEach((x) => x.remove());
     const ov = document.createElement("div"); ov.className = "bk-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", title);
-    ov.innerHTML = `<div class="bk-top"><b>📚 ${E(title)}</b><span class="sub" data-sub>${E(sub || "")}</span><span style="flex:1"></span><span data-tools style="display:flex;gap:8px;align-items:center">${tools || ""}</span><button type="button" data-x>✕ Close</button></div><div class="bk-body" data-b></div>`;
+    ov.innerHTML = `<div class="bk-top"><b>📚 ${E(title)}</b><span class="sub" data-sub>${E(sub || "")}</span><span style="flex:1"></span><span data-tools style="display:flex;gap:8px;align-items:center">${tools || ""}</span><button type="button" data-x aria-label="Back">← Back</button></div><div class="bk-body" data-b></div>`;
     document.body.appendChild(ov);
     const close = () => { ov.remove(); removeEventListener("keydown", keys, true); };
     const keys = (e) => { if (e.key === "Escape" && !e.target.closest("textarea, input")) { e.stopPropagation(); close(); } };
