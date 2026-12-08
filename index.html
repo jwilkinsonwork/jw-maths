@@ -243,6 +243,45 @@ td.hm{text-align:center;font-weight:700;min-width:64px}td.hm.g{background:#DFF1E
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 .wm{white-space:nowrap;line-height:1}.wm sup{font-size:.5em;font-weight:600;color:#F2B33D;vertical-align:.95em;margin-left:.06em;line-height:0}
+
+/* ---- signed out (design A): teal squared-paper panel beside the form ---- */
+.split{position:relative;display:flex;flex-wrap:wrap;min-height:100vh;background:#fff}
+.sp-brand{flex:1.15 1 520px;min-height:340px;box-sizing:border-box;padding:64px;display:flex;flex-direction:column;justify-content:center;color:#fff;background-color:#0F3D45;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:32px 32px}
+.sp-in{width:100%;max-width:34rem;display:flex;flex-direction:column;gap:56px}
+.sp-logo{display:flex;align-items:center;gap:28px;font-weight:700;font-size:58px;letter-spacing:-.025em}.sp-logo .sxmk{flex:none;display:block}
+.sp-brand h2{margin:0;font-size:46px;line-height:1.1;font-weight:700;letter-spacing:-.03em;white-space:pre-line;color:#fff}
+.sp-f{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:18px}
+.sp-f li{display:flex;align-items:center;gap:16px;font-size:18px;line-height:1.4;color:rgba(255,255,255,.9)}
+.sp-i{flex:none;display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.sp-i svg{width:24px;height:24px;fill:none;stroke:#F2B33D;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.sp-form{flex:1 1 480px;min-width:0;box-sizing:border-box;padding:24px 32px;display:flex;flex-direction:column;align-items:center;background:#fff}
+.sp-top{align-self:flex-end;min-height:40px}.sp-top .ghost{border-color:var(--rule);color:var(--ink);background:#fff;margin:0}
+.sp-box{flex:1;width:100%;max-width:25rem;display:flex;flex-direction:column;justify-content:center;padding:24px 0}
+.sp-form footer{padding:12px 0 0}
+.split .access{display:flex;flex-direction:column;align-items:stretch;gap:14px;padding:0}.split .access>.link{grid-column:auto;margin:0}
+.split h1{font-size:32px;margin:6px 0 0;letter-spacing:-.02em}.split h1::after{display:none}
+.sp-sub{margin:-6px 0 0;font-size:16px;line-height:1.5;color:var(--muted)}
+.split .note:empty{display:none}
+.split .signin{gap:6px}
+.split .signin label{font-size:14px;margin-top:10px;color:var(--ink)}
+.split .signin select,.split .signin input{width:100%;box-sizing:border-box;height:48px;border:1.5px solid #C9D5D8;border-radius:10px;padding:0 14px;font:inherit;font-size:16px;color:var(--ink);background:#fff}
+.split .signin select:disabled{color:var(--muted);background:#F7F9FA}
+.selw{position:relative}.selw select{appearance:none;-webkit-appearance:none;padding-right:40px!important}
+.selw svg{position:absolute;right:14px;top:15px;width:18px;height:18px;pointer-events:none;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pw{position:relative}.pw input{padding-right:72px!important}
+.pw-show{position:absolute;right:6px;top:6px;height:36px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:var(--pet);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.pw-show:hover{background:#EEF3F4}
+.split .go{width:100%;height:52px;border-radius:12px;margin-top:18px}
+.sp-forgot{align-self:center;font-size:15px!important;margin-top:6px}
+.split .link{font-size:15px}
+.sp-back{align-self:flex-start;font-size:14px!important;padding:0!important}
+.sp-small{margin:8px 0 0;font-size:14px;line-height:1.5;color:var(--muted);text-align:center}
+.sp-staff{border-top:1px solid #E2E9EA;padding-top:16px;margin-top:6px;font-size:15px;color:var(--muted)}.sp-staff .link{padding:0}
+.split .who-pick{margin:0 0 6px;border-radius:11px}.split .who-pick button{height:40px;font-size:15px;font-family:inherit}
+html.jw-dark .sp-brand{filter:invert(1) hue-rotate(180deg)}
+@media print{html.jw-dark .sp-brand{filter:none}}
+@media (max-width:820px){.sp-brand{flex-basis:100%;min-height:0;padding:24px}.sp-in{gap:18px}.sp-logo{font-size:38px;gap:18px}.sp-logo .sxmk{width:54px;height:54px}
+.sp-brand h2{font-size:26px;line-height:1.12;white-space:normal}.sp-top{position:absolute;top:14px;right:14px;min-height:0}.sp-top .ghost{background:transparent;border-color:rgba(255,255,255,.55);color:#fff}.sp-f{display:none}.sp-form{padding:12px 20px 20px}.sp-box{justify-content:flex-start;padding:4px 0 16px}}
 /* ---- design D: side menu, this week's ring, the set-work card ---- */
 body{font-family:"Lexend","IBM Plex Sans",system-ui,sans-serif;background:#F3F6F6}
 .shell{display:grid;grid-template-columns:236px 1fr;min-height:100vh}
@@ -294,7 +333,7 @@ html.jw-dark .side,html.jw-dark .duecard{filter:invert(1) hue-rotate(180deg)}
 <div id="app"></div>
 <script>window.BOOKS_URL = "https://script.google.com/macros/s/AKfycbxW8AnIA09oX_ah8CICjAockfJD67rDUxPj0BhLV6TXI-c6hOMXl1qXwzTSty5GjXc/exec"; window.JW_PAGES = "https://jwilkinsonwork.github.io/jw-maths/dist/";
 (() => { // error reports from the home page and the staff area go to the live class script too
-  const seen = {}; let n = 0, built = "2026-12-08 15:20";
+  const seen = {}; let n = 0, built = "2026-12-08 16:52";
   const send = (msg, detail) => { try { if (n >= 15 || seen[msg]) return; seen[msg] = 1; n++; fetch(window.BOOKS_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ t: "err", where: document.querySelector(".stabs") ? "staff area" : "home page", v: built, msg: String(msg).slice(0, 300), detail: String(detail || "").slice(0, 1200), who: (document.querySelector(".who") || {}).textContent || "not signed in", ua: navigator.userAgent }) }).catch(() => {}); } catch (e) { /* never a problem itself */ } };
   window.JWREPORT = send; window.JWBUILT = built;
   addEventListener("error", (e) => { if (e.message) send(e.message, `${(e.filename || "").slice(-40)}:${e.lineno}:${e.colno} ${(e.error && e.error.stack) || ""}`); });
@@ -901,7 +940,7 @@ const HOME = (() => {
   // signed in: a side menu (design D); signed out or loading: the plain top bar
   let NAV = "home";
   // the logo: a tick with a raised dot, and "Succeed" with a raised "Ed" (like a power)
-  const MARK = (px, bg) => `<svg class="sxmk" viewBox="0 0 64 64" width="${px}" height="${px}" aria-hidden="true"><rect width="64" height="64" rx="15" fill="${bg || "#1D5866"}"/><path d="M14 34.5l9.5 9.5L42 24" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="15" r="5.5" fill="#F2B33D"/></svg>`;
+  const MARK = (px, bg, tick) => `<svg class="sxmk" viewBox="0 0 64 64" width="${px}" height="${px}" aria-hidden="true"><rect width="64" height="64" rx="15" fill="${bg || "#1D5866"}"/><path d="M14 34.5l9.5 9.5L42 24" fill="none" stroke="${tick || "#fff"}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="15" r="5.5" fill="#F2B33D"/></svg>`;
   const BRAND = (px) => `<span class="brand">${MARK(px)}<span class="wm">Succeed<sup>Ed</sup></span></span>`;
   const ICON = { home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>', all: '<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/>',
     redo: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 3v5h5"/>', book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M8 7h7"/>', fix: '<path d="M4 12l5 5L20 6"/>',
@@ -922,6 +961,25 @@ const HOME = (() => {
     }
     const o = app.querySelector("[data-out]"); if (o) o.onclick = signOut;
   }
+
+  // signed out (design A): a teal squared-paper panel beside the form
+  const SPLIT = {
+    student: { h: "Every lesson.\nEvery answer.\nSaved in your book.", f: [["book", "Every lesson for your class, in order"], ["chat", "Your teacher's feedback, kept in one place"], ["todo", "A clear list of what to do next"]] },
+    parent: { h: "See your child's\nmaths as they\ndo it.", f: [["book", "Their book and every lesson they've done"], ["chat", "Notes and feedback from their teacher"], ["eye", "Read only: nothing can be changed"]] },
+    staff: { h: "Teach, mark\nand follow up,\nin one place.", f: [["cal", "Set lessons with Monday deadlines"], ["tick", "Mark by question across the class"], ["people", "See who still has work to finish"]] } };
+  const SICON = { book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M8 7h7"/>', chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+    todo: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11"/><circle cx="5" cy="18" r="1.2"/>', eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', tick: '<path d="M4 12.5l5 5L20 6.5"/>',
+    people: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.5 2 4.5 4.9"/>' };
+  function split(role, inner) {
+    const b = SPLIT[role] || SPLIT.student;
+    app.innerHTML = `<div class="split"><aside class="sp-brand"><div class="sp-in"><div class="sp-logo">${MARK(84, "#fff", "#0F3D45")}<span class="wm">Succeed<sup>Ed</sup></span></div><h2>${E(b.h)}</h2>
+      <ul class="sp-f">${b.f.map(([k, t]) => `<li><span class="sp-i" aria-hidden="true"><svg viewBox="0 0 24 24">${SICON[k]}</svg></span><span>${E(t)}</span></li>`).join("")}</ul></div></aside>
+      <main class="sp-form"><div class="sp-top">${darkBtn()}</div><div class="sp-box">${inner}</div><footer>© J. Wilkinson 2026 · All rights reserved</footer></main></div>`;
+    app.querySelectorAll("[data-show]").forEach((b) => (b.onclick = () => { const i = app.querySelector("#" + b.dataset.show), on = i.type === "password"; i.type = on ? "text" : "password"; b.textContent = on ? "Hide" : "Show"; b.setAttribute("aria-pressed", on); i.focus(); }));
+  }
+  const pwBox = (id, label, attrs) => `<label for="${id}">${label}</label><div class="pw"><input id="${id}" type="password" ${attrs}><button type="button" class="pw-show" data-show="${id}" aria-pressed="false" aria-label="Show ${label.toLowerCase()}">Show</button></div>`;
+  const selBox = (id, label, inner) => `<label for="${id}">${label}</label><div class="selw"><select id="${id}" disabled>${inner}</select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div>`;
   // the side menu's places
   function go(k) {
     const L = visibleLessons(), P = !!me.parent;
@@ -948,14 +1006,13 @@ const HOME = (() => {
   async function access(note, bad, mode) {
     await sets; mode = SET.parentOn && mode === "parent" ? "parent" : "student";
     const P = mode === "parent";
-    page(`<section class="access"><div class="intro"><h1>${P ? "Parents: see your child's work" : "Sign in to SucceedEd"}</h1><p>${P ? "Choose your child's class and name, then type the parent code from school. You'll see their book, their lessons and their teacher's notes." : "Choose your class and name, and type your book code. Your work is saved in your book as you go."}</p></div>
-      <div class="card signin">${SET.parentOn ? `<div class="who-pick" role="tablist"><button type="button" role="tab" aria-selected="${!P}" data-mode="student">Student</button><button type="button" role="tab" aria-selected="${P}" data-mode="parent">Parent</button></div>` : ""}<div class="note${bad ? " bad" : ""}" data-note role="status">${E(note || "")}</div>
-        <label for="hC">Class</label><select id="hC" disabled><option>Loading the classes…</option></select>
-        <label for="hN">${P ? "Your child's name" : "Name"}</label><select id="hN" disabled><option value="">Choose the class first</option></select>
-        <label for="hK">${P ? "Parent code" : "Book code"}</label><input id="hK" type="password" autocomplete="off" placeholder="${P ? "The parent code from school" : "Your book code"}">
-        <button type="button" class="go" data-go>Sign in</button>${P ? "" : `<button type="button" class="link" data-forgot style="margin-top:10px">Forgot your book code?</button>`}
+    split(P ? "parent" : "student", `<div class="access">${SET.parentOn ? `<div class="who-pick" role="tablist" aria-label="Who is signing in"><button type="button" role="tab" aria-selected="${!P}" data-mode="student">Student</button><button type="button" role="tab" aria-selected="${P}" data-mode="parent">Parent</button></div>` : ""}
+      <h1>${P ? "Parents and carers" : "Sign in"}</h1><p class="sp-sub">${P ? "Choose your child's class and name, then type the parent code their teacher gave you." : "Choose your class and your name, then type your book code."}</p>
+      <div class="note${bad ? " bad" : ""}" data-note role="status">${E(note || "")}</div>
+      <div class="signin">${selBox("hC", "Class", "<option>Loading the classes…</option>")}${selBox("hN", P ? "Your child's name" : "Name", `<option value="">Choose the class first</option>`)}${pwBox("hK", P ? "Parent code" : "Book code", `autocomplete="off" placeholder="${P ? "The parent code from their teacher" : "Your book code"}"`)}
+        <button type="button" class="go" data-go>${P ? "See their work" : "Sign in"}</button>${P ? `<p class="sp-small">No parent code? Ask your child's maths teacher.</p>` : `<button type="button" class="link sp-forgot" data-forgot>Forgot your book code?</button>`}
         <div class="err" data-err role="alert"></div></div>
-      <button type="button" class="link" data-teach>Teachers and staff</button></section>`);
+      <div class="sp-staff">Teacher or staff? <button type="button" class="link" data-teach>Sign in here</button></div></div>`);
     app.querySelectorAll("[data-mode]").forEach((b) => (b.onclick = () => access("", false, b.dataset.mode)));
     const c = app.querySelector("#hC"), n = app.querySelector("#hN"), k = app.querySelector("#hK"), err = app.querySelector("[data-err]"), acc = app.querySelector(".access");
     acc.addEventListener("input", () => (acc.dataset.touched = "1")); acc.addEventListener("click", () => (acc.dataset.touched = "1"));
@@ -1639,7 +1696,7 @@ const HOME = (() => {
     } catch (e) { lm.textContent = ""; host.innerHTML = `<div class="lesson-wait"><p><b>The lesson didn't open.</b><br>Lots of people may be opening it at once. Wait a few seconds, then try again.</p><button type="button" class="primary" data-again>Try again</button></div>`;
       host.querySelector("[data-again]").onclick = () => { close(); openLesson(x, view); }; }
   }
-  return { brand: (px) => BRAND(px || 30), relaunch, start, access, page, waitBar, get, post, E, when, day, lnum, first, openLesson, hsWrite, darkBtn, reloadBtn, pagesReady: () => pages.then(() => PAGES), catalogue: () => CAT, pid, inside, diagGroup };
+  return { brand: (px) => BRAND(px || 30), split, pwBox, relaunch, start, access, page, waitBar, get, post, E, when, day, lnum, first, openLesson, hsWrite, darkBtn, reloadBtn, pagesReady: () => pages.then(() => PAGES), catalogue: () => CAT, pid, inside, diagGroup };
 })();
 
 // ---------- the department view: how classes, groups and students are doing, by unit, lesson and objective ----------
@@ -2061,7 +2118,7 @@ const STAFF = (() => {
     show(tab || back || "dept");
   }
   function askKey(msg) {
-    HOME.page(`<section class="card signin narrow"><h2>Teachers and staff</h2><div class="note${msg ? " bad" : ""}">${E(msg || "Sign in with your username and key.")}</div><label for="tu">Username</label><input id="tu" autocomplete="username" autocapitalize="none" spellcheck="false" value="${E(read("jw-live-user-last"))}"><label for="tk">Key</label><input id="tk" type="password" autocomplete="current-password"><button type="button" class="go" data-go>Sign in</button><button type="button" class="link" data-forgot>Forgot your key?</button><button type="button" class="link" data-back>Back to student sign-in</button></section>`);
+    HOME.split("staff", `<div class="access"><button type="button" class="link sp-back" data-back>Back to student sign-in</button><h1>Teachers and staff</h1><p class="sp-sub">Sign in with your username and key.</p><div class="note${msg ? " bad" : ""}" role="status">${E(msg || "")}</div><div class="signin"><label for="tu">Username</label><input id="tu" autocomplete="username" autocapitalize="none" spellcheck="false" value="${E(read("jw-live-user-last"))}">${HOME.pwBox("tk", "Key", 'autocomplete="current-password"')}<button type="button" class="go" data-go>Sign in</button><button type="button" class="link sp-forgot" data-forgot>Forgot your key?</button></div></div>`);
     app.querySelector("[data-forgot]").onclick = () => forgotKey(app.querySelector("#tu").value.trim().toLowerCase());
     const u = app.querySelector("#tu"), i = app.querySelector("#tk"); (u.value ? i : u).focus();
     const go = async () => { if (!u.value.trim()) return u.focus(); if (!i.value.trim()) return i.focus();
@@ -2074,10 +2131,10 @@ const STAFF = (() => {
   const KEYRULE = "At least 8 characters, with letters and numbers.";
   const keyOK = (k) => k.length >= 8 && /[a-z]/i.test(k) && /[0-9]/.test(k);
   function forgotKey(un, sent) {
-    HOME.page(`<section class="card signin narrow"><h2>Forgot your key?</h2><div class="note" data-n>${sent ? "If that username has an email address saved, a 6-digit reset code is on its way. It works for 15 minutes; check your junk folder too." : "Type your username. We'll email a reset code to the address the owner saved for you."}</div>
-      <label for="fu">Username</label><input id="fu" autocapitalize="none" spellcheck="false" value="${E(un || "")}"${sent ? " readonly" : ""}>
+    HOME.split("staff", `<div class="access"><button type="button" class="link sp-back" data-back>Back to sign in</button><h1>Forgot your key?</h1><div class="note" data-n>${sent ? "If that username has an email address saved, a 6-digit reset code is on its way. It works for 15 minutes; check your junk folder too." : "Type your username. We'll email a reset code to the address the owner saved for you."}</div>
+      <div class="signin"><label for="fu">Username</label><input id="fu" autocapitalize="none" spellcheck="false" value="${E(un || "")}"${sent ? " readonly" : ""}>
       ${sent ? `<label for="ft">Reset code from the email</label><input id="ft" inputmode="numeric" autocomplete="one-time-code" maxlength="6"><label for="fk">New key</label><input id="fk" type="password" autocomplete="new-password"><label for="fk2">New key again</label><input id="fk2" type="password" autocomplete="new-password"><div class="muted" style="font-size:14px">${KEYRULE}</div><button type="button" class="go" data-set>Set my new key</button><button type="button" class="link" data-again>Send another code</button>` : `<button type="button" class="go" data-send>Email me a reset code</button>`}
-      <button type="button" class="link" data-back>Back to sign in</button></section>`);
+      </div></div>`);
     const n = app.querySelector("[data-n]"), u = app.querySelector("#fu"); app.querySelector("[data-back]").onclick = () => askKey();
     if (!sent) { u.focus(); const send = async () => { const v = u.value.trim().toLowerCase(); if (!v) return u.focus(); n.textContent = "Sending…";
         try { const j = await HOME.post({ t: "sforgot", user: v }); if (!j.ok) throw new Error(j.error === "unknown" ? "The live class script needs updating first." : "Couldn't send. Try again."); forgotKey(v, true); } catch (e) { n.className = "note bad"; n.textContent = e.message; } };

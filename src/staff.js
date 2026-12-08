@@ -24,7 +24,7 @@ const STAFF = (() => {
     show(tab || back || "dept");
   }
   function askKey(msg) {
-    HOME.page(`<section class="card signin narrow"><h2>Teachers and staff</h2><div class="note${msg ? " bad" : ""}">${E(msg || "Sign in with your username and key.")}</div><label for="tu">Username</label><input id="tu" autocomplete="username" autocapitalize="none" spellcheck="false" value="${E(read("jw-live-user-last"))}"><label for="tk">Key</label><input id="tk" type="password" autocomplete="current-password"><button type="button" class="go" data-go>Sign in</button><button type="button" class="link" data-forgot>Forgot your key?</button><button type="button" class="link" data-back>Back to student sign-in</button></section>`);
+    HOME.split("staff", `<div class="access"><button type="button" class="link sp-back" data-back>Back to student sign-in</button><h1>Teachers and staff</h1><p class="sp-sub">Sign in with your username and key.</p><div class="note${msg ? " bad" : ""}" role="status">${E(msg || "")}</div><div class="signin"><label for="tu">Username</label><input id="tu" autocomplete="username" autocapitalize="none" spellcheck="false" value="${E(read("jw-live-user-last"))}">${HOME.pwBox("tk", "Key", 'autocomplete="current-password"')}<button type="button" class="go" data-go>Sign in</button><button type="button" class="link sp-forgot" data-forgot>Forgot your key?</button></div></div>`);
     app.querySelector("[data-forgot]").onclick = () => forgotKey(app.querySelector("#tu").value.trim().toLowerCase());
     const u = app.querySelector("#tu"), i = app.querySelector("#tk"); (u.value ? i : u).focus();
     const go = async () => { if (!u.value.trim()) return u.focus(); if (!i.value.trim()) return i.focus();
@@ -37,10 +37,10 @@ const STAFF = (() => {
   const KEYRULE = "At least 8 characters, with letters and numbers.";
   const keyOK = (k) => k.length >= 8 && /[a-z]/i.test(k) && /[0-9]/.test(k);
   function forgotKey(un, sent) {
-    HOME.page(`<section class="card signin narrow"><h2>Forgot your key?</h2><div class="note" data-n>${sent ? "If that username has an email address saved, a 6-digit reset code is on its way. It works for 15 minutes; check your junk folder too." : "Type your username. We'll email a reset code to the address the owner saved for you."}</div>
-      <label for="fu">Username</label><input id="fu" autocapitalize="none" spellcheck="false" value="${E(un || "")}"${sent ? " readonly" : ""}>
+    HOME.split("staff", `<div class="access"><button type="button" class="link sp-back" data-back>Back to sign in</button><h1>Forgot your key?</h1><div class="note" data-n>${sent ? "If that username has an email address saved, a 6-digit reset code is on its way. It works for 15 minutes; check your junk folder too." : "Type your username. We'll email a reset code to the address the owner saved for you."}</div>
+      <div class="signin"><label for="fu">Username</label><input id="fu" autocapitalize="none" spellcheck="false" value="${E(un || "")}"${sent ? " readonly" : ""}>
       ${sent ? `<label for="ft">Reset code from the email</label><input id="ft" inputmode="numeric" autocomplete="one-time-code" maxlength="6"><label for="fk">New key</label><input id="fk" type="password" autocomplete="new-password"><label for="fk2">New key again</label><input id="fk2" type="password" autocomplete="new-password"><div class="muted" style="font-size:14px">${KEYRULE}</div><button type="button" class="go" data-set>Set my new key</button><button type="button" class="link" data-again>Send another code</button>` : `<button type="button" class="go" data-send>Email me a reset code</button>`}
-      <button type="button" class="link" data-back>Back to sign in</button></section>`);
+      </div></div>`);
     const n = app.querySelector("[data-n]"), u = app.querySelector("#fu"); app.querySelector("[data-back]").onclick = () => askKey();
     if (!sent) { u.focus(); const send = async () => { const v = u.value.trim().toLowerCase(); if (!v) return u.focus(); n.textContent = "Sending…";
         try { const j = await HOME.post({ t: "sforgot", user: v }); if (!j.ok) throw new Error(j.error === "unknown" ? "The live class script needs updating first." : "Couldn't send. Try again."); forgotKey(v, true); } catch (e) { n.className = "note bad"; n.textContent = e.message; } };

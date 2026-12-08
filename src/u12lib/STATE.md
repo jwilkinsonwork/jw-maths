@@ -133,3 +133,12 @@ Live Drive ids (00:00 08-12 republish of every lesson; home unchanged): manifest
 - home.js: MARK(px,bg) / BRAND(px), HOME.brand() for staff.js. Class `sxmk` (NOT `mk`: that's an existing badge style with padding). CSS .brand/.logo/.wm in build_home.py.
 - brand_icon.svg + brand_icon_180.png + brand.py (ICON_LINKS: SVG tab icon, apple-touch-icon, theme-color) added to home, books, loader and every lesson page.
 - Live: manifest 1lj3qgbFlcUnsTN7qvlKpW6ag3T8yvMft, home c4098c1edc66 (1nx8dp_EkHjlD4TCpC86bYo-IJqwU2Jkw). 14:25 batch trashed. Code.gs unchanged.
+
+## 2026-12-08 16:53 — sign-in pages: design A (split screen on squared paper)
+- Canvas: https://claude.ai/artifact/QHpP89qSqePGNpsdJkugNV (A = live; B/C/D kept as alternatives; splash idea dropped).
+- home.js: split(role, inner) (roles student/parent/staff: headline + 3 icon points), selBox, pwBox (Show/Hide), exported as HOME.split / HOME.pwBox. access() uses it; staff.js askKey + forgotKey use it. All old ids kept (hC hN hK data-go data-forgot data-teach data-mode tu tk fu ft fk fk2).
+- No school name on sign-in ("belongs to J, not the school"). Parent copy: "the parent code their teacher gave you".
+- Phone: teal band (logo + headline, points hidden), dark button in the band.
+- Book-code forgot is still the BOOKS.forgot overlay (not redesigned yet).
+- Live: manifest 1is1rsqbuJ_WGswlcztjaL9ZAaUvTE0go, home 056e6831763f (1H8g9eh0o-f7fa2XS-VmCjUUpYi-UQmjv); old home+manifest trashed; lessons unchanged.
+- Tests: t25_signin (new), t24 t14 t17 t21 t19 t23 pass.

@@ -74,7 +74,7 @@ const HOME = (() => {
   // signed in: a side menu (design D); signed out or loading: the plain top bar
   let NAV = "home";
   // the logo: a tick with a raised dot, and "Succeed" with a raised "Ed" (like a power)
-  const MARK = (px, bg) => `<svg class="sxmk" viewBox="0 0 64 64" width="${px}" height="${px}" aria-hidden="true"><rect width="64" height="64" rx="15" fill="${bg || "#1D5866"}"/><path d="M14 34.5l9.5 9.5L42 24" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="15" r="5.5" fill="#F2B33D"/></svg>`;
+  const MARK = (px, bg, tick) => `<svg class="sxmk" viewBox="0 0 64 64" width="${px}" height="${px}" aria-hidden="true"><rect width="64" height="64" rx="15" fill="${bg || "#1D5866"}"/><path d="M14 34.5l9.5 9.5L42 24" fill="none" stroke="${tick || "#fff"}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="15" r="5.5" fill="#F2B33D"/></svg>`;
   const BRAND = (px) => `<span class="brand">${MARK(px)}<span class="wm">Succeed<sup>Ed</sup></span></span>`;
   const ICON = { home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>', all: '<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/>',
     redo: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 3v5h5"/>', book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M8 7h7"/>', fix: '<path d="M4 12l5 5L20 6"/>',
@@ -95,6 +95,25 @@ const HOME = (() => {
     }
     const o = app.querySelector("[data-out]"); if (o) o.onclick = signOut;
   }
+
+  // signed out (design A): a teal squared-paper panel beside the form
+  const SPLIT = {
+    student: { h: "Every lesson.\nEvery answer.\nSaved in your book.", f: [["book", "Every lesson for your class, in order"], ["chat", "Your teacher's feedback, kept in one place"], ["todo", "A clear list of what to do next"]] },
+    parent: { h: "See your child's\nmaths as they\ndo it.", f: [["book", "Their book and every lesson they've done"], ["chat", "Notes and feedback from their teacher"], ["eye", "Read only: nothing can be changed"]] },
+    staff: { h: "Teach, mark\nand follow up,\nin one place.", f: [["cal", "Set lessons with Monday deadlines"], ["tick", "Mark by question across the class"], ["people", "See who still has work to finish"]] } };
+  const SICON = { book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M8 7h7"/>', chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+    todo: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11"/><circle cx="5" cy="18" r="1.2"/>', eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', tick: '<path d="M4 12.5l5 5L20 6.5"/>',
+    people: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.5 2 4.5 4.9"/>' };
+  function split(role, inner) {
+    const b = SPLIT[role] || SPLIT.student;
+    app.innerHTML = `<div class="split"><aside class="sp-brand"><div class="sp-in"><div class="sp-logo">${MARK(84, "#fff", "#0F3D45")}<span class="wm">Succeed<sup>Ed</sup></span></div><h2>${E(b.h)}</h2>
+      <ul class="sp-f">${b.f.map(([k, t]) => `<li><span class="sp-i" aria-hidden="true"><svg viewBox="0 0 24 24">${SICON[k]}</svg></span><span>${E(t)}</span></li>`).join("")}</ul></div></aside>
+      <main class="sp-form"><div class="sp-top">${darkBtn()}</div><div class="sp-box">${inner}</div><footer>© J. Wilkinson 2026 · All rights reserved</footer></main></div>`;
+    app.querySelectorAll("[data-show]").forEach((b) => (b.onclick = () => { const i = app.querySelector("#" + b.dataset.show), on = i.type === "password"; i.type = on ? "text" : "password"; b.textContent = on ? "Hide" : "Show"; b.setAttribute("aria-pressed", on); i.focus(); }));
+  }
+  const pwBox = (id, label, attrs) => `<label for="${id}">${label}</label><div class="pw"><input id="${id}" type="password" ${attrs}><button type="button" class="pw-show" data-show="${id}" aria-pressed="false" aria-label="Show ${label.toLowerCase()}">Show</button></div>`;
+  const selBox = (id, label, inner) => `<label for="${id}">${label}</label><div class="selw"><select id="${id}" disabled>${inner}</select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div>`;
   // the side menu's places
   function go(k) {
     const L = visibleLessons(), P = !!me.parent;
@@ -121,14 +140,13 @@ const HOME = (() => {
   async function access(note, bad, mode) {
     await sets; mode = SET.parentOn && mode === "parent" ? "parent" : "student";
     const P = mode === "parent";
-    page(`<section class="access"><div class="intro"><h1>${P ? "Parents: see your child's work" : "Sign in to SucceedEd"}</h1><p>${P ? "Choose your child's class and name, then type the parent code from school. You'll see their book, their lessons and their teacher's notes." : "Choose your class and name, and type your book code. Your work is saved in your book as you go."}</p></div>
-      <div class="card signin">${SET.parentOn ? `<div class="who-pick" role="tablist"><button type="button" role="tab" aria-selected="${!P}" data-mode="student">Student</button><button type="button" role="tab" aria-selected="${P}" data-mode="parent">Parent</button></div>` : ""}<div class="note${bad ? " bad" : ""}" data-note role="status">${E(note || "")}</div>
-        <label for="hC">Class</label><select id="hC" disabled><option>Loading the classes…</option></select>
-        <label for="hN">${P ? "Your child's name" : "Name"}</label><select id="hN" disabled><option value="">Choose the class first</option></select>
-        <label for="hK">${P ? "Parent code" : "Book code"}</label><input id="hK" type="password" autocomplete="off" placeholder="${P ? "The parent code from school" : "Your book code"}">
-        <button type="button" class="go" data-go>Sign in</button>${P ? "" : `<button type="button" class="link" data-forgot style="margin-top:10px">Forgot your book code?</button>`}
+    split(P ? "parent" : "student", `<div class="access">${SET.parentOn ? `<div class="who-pick" role="tablist" aria-label="Who is signing in"><button type="button" role="tab" aria-selected="${!P}" data-mode="student">Student</button><button type="button" role="tab" aria-selected="${P}" data-mode="parent">Parent</button></div>` : ""}
+      <h1>${P ? "Parents and carers" : "Sign in"}</h1><p class="sp-sub">${P ? "Choose your child's class and name, then type the parent code their teacher gave you." : "Choose your class and your name, then type your book code."}</p>
+      <div class="note${bad ? " bad" : ""}" data-note role="status">${E(note || "")}</div>
+      <div class="signin">${selBox("hC", "Class", "<option>Loading the classes…</option>")}${selBox("hN", P ? "Your child's name" : "Name", `<option value="">Choose the class first</option>`)}${pwBox("hK", P ? "Parent code" : "Book code", `autocomplete="off" placeholder="${P ? "The parent code from their teacher" : "Your book code"}"`)}
+        <button type="button" class="go" data-go>${P ? "See their work" : "Sign in"}</button>${P ? `<p class="sp-small">No parent code? Ask your child's maths teacher.</p>` : `<button type="button" class="link sp-forgot" data-forgot>Forgot your book code?</button>`}
         <div class="err" data-err role="alert"></div></div>
-      <button type="button" class="link" data-teach>Teachers and staff</button></section>`);
+      <div class="sp-staff">Teacher or staff? <button type="button" class="link" data-teach>Sign in here</button></div></div>`);
     app.querySelectorAll("[data-mode]").forEach((b) => (b.onclick = () => access("", false, b.dataset.mode)));
     const c = app.querySelector("#hC"), n = app.querySelector("#hN"), k = app.querySelector("#hK"), err = app.querySelector("[data-err]"), acc = app.querySelector(".access");
     acc.addEventListener("input", () => (acc.dataset.touched = "1")); acc.addEventListener("click", () => (acc.dataset.touched = "1"));
@@ -812,5 +830,5 @@ const HOME = (() => {
     } catch (e) { lm.textContent = ""; host.innerHTML = `<div class="lesson-wait"><p><b>The lesson didn't open.</b><br>Lots of people may be opening it at once. Wait a few seconds, then try again.</p><button type="button" class="primary" data-again>Try again</button></div>`;
       host.querySelector("[data-again]").onclick = () => { close(); openLesson(x, view); }; }
   }
-  return { brand: (px) => BRAND(px || 30), relaunch, start, access, page, waitBar, get, post, E, when, day, lnum, first, openLesson, hsWrite, darkBtn, reloadBtn, pagesReady: () => pages.then(() => PAGES), catalogue: () => CAT, pid, inside, diagGroup };
+  return { brand: (px) => BRAND(px || 30), split, pwBox, relaunch, start, access, page, waitBar, get, post, E, when, day, lnum, first, openLesson, hsWrite, darkBtn, reloadBtn, pagesReady: () => pages.then(() => PAGES), catalogue: () => CAT, pid, inside, diagGroup };
 })();

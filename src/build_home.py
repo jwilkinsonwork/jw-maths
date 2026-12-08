@@ -268,6 +268,45 @@ td.hm{text-align:center;font-weight:700;min-width:64px}td.hm.g{background:#DFF1E
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 .wm{white-space:nowrap;line-height:1}.wm sup{font-size:.5em;font-weight:600;color:#F2B33D;vertical-align:.95em;margin-left:.06em;line-height:0}
+
+/* ---- signed out (design A): teal squared-paper panel beside the form ---- */
+.split{position:relative;display:flex;flex-wrap:wrap;min-height:100vh;background:#fff}
+.sp-brand{flex:1.15 1 520px;min-height:340px;box-sizing:border-box;padding:64px;display:flex;flex-direction:column;justify-content:center;color:#fff;background-color:#0F3D45;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:32px 32px}
+.sp-in{width:100%;max-width:34rem;display:flex;flex-direction:column;gap:56px}
+.sp-logo{display:flex;align-items:center;gap:28px;font-weight:700;font-size:58px;letter-spacing:-.025em}.sp-logo .sxmk{flex:none;display:block}
+.sp-brand h2{margin:0;font-size:46px;line-height:1.1;font-weight:700;letter-spacing:-.03em;white-space:pre-line;color:#fff}
+.sp-f{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:18px}
+.sp-f li{display:flex;align-items:center;gap:16px;font-size:18px;line-height:1.4;color:rgba(255,255,255,.9)}
+.sp-i{flex:none;display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.sp-i svg{width:24px;height:24px;fill:none;stroke:#F2B33D;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.sp-form{flex:1 1 480px;min-width:0;box-sizing:border-box;padding:24px 32px;display:flex;flex-direction:column;align-items:center;background:#fff}
+.sp-top{align-self:flex-end;min-height:40px}.sp-top .ghost{border-color:var(--rule);color:var(--ink);background:#fff;margin:0}
+.sp-box{flex:1;width:100%;max-width:25rem;display:flex;flex-direction:column;justify-content:center;padding:24px 0}
+.sp-form footer{padding:12px 0 0}
+.split .access{display:flex;flex-direction:column;align-items:stretch;gap:14px;padding:0}.split .access>.link{grid-column:auto;margin:0}
+.split h1{font-size:32px;margin:6px 0 0;letter-spacing:-.02em}.split h1::after{display:none}
+.sp-sub{margin:-6px 0 0;font-size:16px;line-height:1.5;color:var(--muted)}
+.split .note:empty{display:none}
+.split .signin{gap:6px}
+.split .signin label{font-size:14px;margin-top:10px;color:var(--ink)}
+.split .signin select,.split .signin input{width:100%;box-sizing:border-box;height:48px;border:1.5px solid #C9D5D8;border-radius:10px;padding:0 14px;font:inherit;font-size:16px;color:var(--ink);background:#fff}
+.split .signin select:disabled{color:var(--muted);background:#F7F9FA}
+.selw{position:relative}.selw select{appearance:none;-webkit-appearance:none;padding-right:40px!important}
+.selw svg{position:absolute;right:14px;top:15px;width:18px;height:18px;pointer-events:none;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pw{position:relative}.pw input{padding-right:72px!important}
+.pw-show{position:absolute;right:6px;top:6px;height:36px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:var(--pet);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.pw-show:hover{background:#EEF3F4}
+.split .go{width:100%;height:52px;border-radius:12px;margin-top:18px}
+.sp-forgot{align-self:center;font-size:15px!important;margin-top:6px}
+.split .link{font-size:15px}
+.sp-back{align-self:flex-start;font-size:14px!important;padding:0!important}
+.sp-small{margin:8px 0 0;font-size:14px;line-height:1.5;color:var(--muted);text-align:center}
+.sp-staff{border-top:1px solid #E2E9EA;padding-top:16px;margin-top:6px;font-size:15px;color:var(--muted)}.sp-staff .link{padding:0}
+.split .who-pick{margin:0 0 6px;border-radius:11px}.split .who-pick button{height:40px;font-size:15px;font-family:inherit}
+html.jw-dark .sp-brand{filter:invert(1) hue-rotate(180deg)}
+@media print{html.jw-dark .sp-brand{filter:none}}
+@media (max-width:820px){.sp-brand{flex-basis:100%;min-height:0;padding:24px}.sp-in{gap:18px}.sp-logo{font-size:38px;gap:18px}.sp-logo .sxmk{width:54px;height:54px}
+.sp-brand h2{font-size:26px;line-height:1.12;white-space:normal}.sp-top{position:absolute;top:14px;right:14px;min-height:0}.sp-top .ghost{background:transparent;border-color:rgba(255,255,255,.55);color:#fff}.sp-f{display:none}.sp-form{padding:12px 20px 20px}.sp-box{justify-content:flex-start;padding:4px 0 16px}}
 /* ---- design D: side menu, this week's ring, the set-work card ---- */
 body{font-family:"Lexend","IBM Plex Sans",system-ui,sans-serif;background:#F3F6F6}
 .shell{display:grid;grid-template-columns:236px 1fr;min-height:100vh}
