@@ -2,6 +2,7 @@
 # It asks the live class script for the page's current version and shows it, so later fixes arrive without pasting again.
 # It asks which version is current before opening, so a fix shows on the next visit; if that check is slow it opens the copy kept on the device.
 import json, os, sys
+from brand import ICON_LINKS
 W = '/home/claude/web/'
 PID = sys.argv[1].lower()                       # e.g. u5-l5, or home
 OUT = sys.argv[2] if len(sys.argv) > 2 else None
@@ -9,7 +10,7 @@ live = os.environ.get('LIVE_URL') or json.load(open(W + 'live.json')).get('url',
 gh = os.environ['PAGES_URL'] if 'PAGES_URL' in os.environ else json.load(open(W + 'live.json')).get('pages', '')
 TITLE = {'home': 'SucceedEd'}.get(PID, f'SucceedEd · {PID.upper()}')
 html = f'''<!DOCTYPE html>
-<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en-GB"><head><meta charset="utf-8">{ICON_LINKS}<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{TITLE}</title><meta name="author" content="J. Wilkinson"><meta name="copyright" content="© 2026 J. Wilkinson. All rights reserved.">
 <style>html,body{{margin:0;height:100%;background:#F4F7F8;color:#0B1F24;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}}
 .ld{{min-height:100%;display:grid;place-items:center;text-align:center;padding:24px;box-sizing:border-box}}.ld b{{font-size:22px}}.ld b::after{{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#F2B33D;margin-left:6px;vertical-align:3px}}

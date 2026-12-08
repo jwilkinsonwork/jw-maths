@@ -82,7 +82,7 @@ const STAFF = (() => {
   function show(t, blank) { // blank: just the page frame (the student view fills it)
     if (t === "shelf") return BOOKS.shelf(Object.assign(T() ? {} : { admin: true }, { onStudent: (c, n) => openStudent(c, n) }));
     tab = t; window.__jwTab = t; // a Refresh comes back to this tab
-    app.innerHTML = `<header class="bar"><span class="brand">SucceedEd</span><span class="bar-sub">Staff</span><span class="sp"></span>${HOME.reloadBtn()}${HOME.darkBtn()}<span class="who">${E(OWN() ? S.user : S.name)} · ${OWN() ? "owner" : ROLE === "teacher" ? "teacher" : "read-only"}</span>${OWN() ? "" : `<button type="button" class="ghost" data-mykey>🔑 My key</button>`}<button type="button" class="ghost" data-off>Sign out</button></header>
+    app.innerHTML = `<header class="bar">${HOME.brand(30)}<span class="bar-sub">Staff</span><span class="sp"></span>${HOME.reloadBtn()}${HOME.darkBtn()}<span class="who">${E(OWN() ? S.user : S.name)} · ${OWN() ? "owner" : ROLE === "teacher" ? "teacher" : "read-only"}</span>${OWN() ? "" : `<button type="button" class="ghost" data-mykey>🔑 My key</button>`}<button type="button" class="ghost" data-off>Sign out</button></header>
       ${!OWN() && S.mustChange ? `<div class="kb-warn">Your key was set by the owner. <button type="button" class="link" data-mykey2>Choose your own key</button></div>` : ""}
       <nav class="stabs" aria-label="Staff area">${TABS().map(([k, l]) => `<button type="button" data-t="${k}" aria-current="${k === tab}">${E(l)}</button>`).join("")}</nav><main class="wide" data-main></main><footer>© J. Wilkinson 2026 · All rights reserved · version ${E(window.JWBUILT || "")}</footer>`;
     app.querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => show(b.dataset.t)));

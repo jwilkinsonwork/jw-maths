@@ -4,6 +4,8 @@
 import sys, json, re, base64, glob
 LID = (sys.argv[1] if len(sys.argv) > 1 else "L9").lower()
 W = '/home/claude/web/'
+sys.path.insert(0, W)
+from brand import ICON_LINKS
 data = open(W + f'{LID}.json').read()
 L = json.loads(data)
 if LID.startswith('u'):  # multiple-choice answers in balanced, unpredictable places (lessons are written with the right answer first)
@@ -53,6 +55,7 @@ def font(m):
     w2 = re.search(r'url\((fonts/[^)]+\.woff2)\)', m.group(1)).group(1)
     return 'src:url(data:font/woff2;base64,' + base64.b64encode(open(kd + w2, 'rb').read()).decode() + ') format("woff2")'
 css = re.sub(r'src:([^;}]+)', font, css)
+s = s.replace('<head>\n<meta charset="utf-8">', '<head>\n<meta charset="utf-8">' + ICON_LINKS, 1)
 s = s.replace('<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">', '<style>' + css + '</style>')
 s = s.replace('<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>', '<script>' + open(kd + 'katex.min.js').read().replace('</script', '<\\/script') + '</script>')
 FONTS = {"FONT_KALAM_400": "kalam-latin-400-normal", "FONT_KALAM_700": "kalam-latin-700-normal", "FONT_LEXEND_400": "lexend-latin-400-normal",

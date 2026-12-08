@@ -127,3 +127,9 @@ Live Drive ids (00:00 08-12 republish of every lesson; home unchanged): manifest
 - lesson.html: first "In progress" draft now goes after ~1 minute of work (was 5), so home + Outstanding work see progress sooner.
 - Live: manifest 1rIBMNwbT4sQiM3Bfiu6-RwjzPAC7lxEH, home e24cd95b7b12 (1tTyPBjrriCY6QmU-XX1rff6ZmjAMA6c0). 13:14 batch trashed.
 - Tests: t24_home (new: student, phone, dark, parent, all menu items) + t19 t20 t21 t22 t23 t3 t10 t12 t14 t17 pass.
+
+## 2026-12-08 15:24 — new logo (H from the logo canvas)
+- Logo H: teal rounded square, white tick, raised amber dot; wordmark "Succeed" + raised "Ed" (like a power). Canvas: https://claude.ai/artifact/LScNEtuJ66JmZkttprhYfn
+- home.js: MARK(px,bg) / BRAND(px), HOME.brand() for staff.js. Class `sxmk` (NOT `mk`: that's an existing badge style with padding). CSS .brand/.logo/.wm in build_home.py.
+- brand_icon.svg + brand_icon_180.png + brand.py (ICON_LINKS: SVG tab icon, apple-touch-icon, theme-color) added to home, books, loader and every lesson page.
+- Live: manifest 1lj3qgbFlcUnsTN7qvlKpW6ag3T8yvMft, home c4098c1edc66 (1nx8dp_EkHjlD4TCpC86bYo-IJqwU2Jkw). 14:25 batch trashed. Code.gs unchanged.

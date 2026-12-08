@@ -73,19 +73,22 @@ const HOME = (() => {
   }
   // signed in: a side menu (design D); signed out or loading: the plain top bar
   let NAV = "home";
+  // the logo: a tick with a raised dot, and "Succeed" with a raised "Ed" (like a power)
+  const MARK = (px, bg) => `<svg class="sxmk" viewBox="0 0 64 64" width="${px}" height="${px}" aria-hidden="true"><rect width="64" height="64" rx="15" fill="${bg || "#1D5866"}"/><path d="M14 34.5l9.5 9.5L42 24" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="15" r="5.5" fill="#F2B33D"/></svg>`;
+  const BRAND = (px) => `<span class="brand">${MARK(px)}<span class="wm">Succeed<sup>Ed</sup></span></span>`;
   const ICON = { home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>', all: '<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/>',
     redo: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 3v5h5"/>', book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M8 7h7"/>', fix: '<path d="M4 12l5 5L20 6"/>',
     kw: '<path d="M3 19l5-14 5 14"/><path d="M5 14h6"/><path d="M15 12a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM18 11v8"/>', how: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
     ut: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 11h6M9 15h4"/>', fb: '<path d="M4 5h16v11H9l-5 4z"/>' };
   function page(inner, who, plain) {
     if (!who || plain) {
-      app.innerHTML = `<header class="bar"><span class="brand">SucceedEd</span><span class="sp"></span>${who ? reloadBtn() : ""}${darkBtn()}${who ? `<span class="who">${who.parent ? "Parent of " : ""}${E(who.name)} · ${E(who.cls)}</span><button type="button" class="ghost" data-out>Sign out</button>` : ""}</header><main>${inner}</main><footer>© J. Wilkinson 2026 · All rights reserved</footer>`;
+      app.innerHTML = `<header class="bar">${BRAND(30)}<span class="sp"></span>${who ? reloadBtn() : ""}${darkBtn()}${who ? `<span class="who">${who.parent ? "Parent of " : ""}${E(who.name)} · ${E(who.cls)}</span><button type="button" class="ghost" data-out>Sign out</button>` : ""}</header><main>${inner}</main><footer>© J. Wilkinson 2026 · All rights reserved</footer>`;
     } else {
       const P = !!who.parent, nRedo = (D && D.redo || []).filter((r) => r.status === "open").length;
       let nFb = 0; try { nFb = P ? 0 : fbNew(); } catch (e) { /* no feedback yet */ }
       const items = [["home", "Home"], ["all", "All lessons"], ["redo", "To redo", nRedo], ["book", P ? "Their book" : "My book"]]
         .concat(P ? [] : [["fix", "Fix my mistakes"], ["kw", "Key words"], ["how", "How am I doing"], ["ut", "Unit tests"], ["fb", "Feedback", nFb]]);
-      app.innerHTML = `<div class="shell"><aside class="side"><div class="logo">Succeed<span>Ed</span></div><nav aria-label="Menu">${items.map(([k, t, n]) => `<button type="button" data-nav="${k}"${NAV === k ? ' aria-current="page"' : ""}><svg class="sni" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg><span class="snl">${t}</span>${n ? `<span class="snc">${n}</span>` : ""}</button>`).join("")}</nav>
+      app.innerHTML = `<div class="shell"><aside class="side"><div class="logo">${MARK(36)}<span class="wm">Succeed<sup>Ed</sup></span></div><nav aria-label="Menu">${items.map(([k, t, n]) => `<button type="button" data-nav="${k}"${NAV === k ? ' aria-current="page"' : ""}><svg class="sni" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg><span class="snl">${t}</span>${n ? `<span class="snc">${n}</span>` : ""}</button>`).join("")}</nav>
         <div class="sfoot"><b>${P ? "Parent of " : ""}${E(who.name)}</b><small>${E(who.cls)}</small><div class="sbtns">${reloadBtn()}${darkBtn()}</div><button type="button" class="ghost out" data-out>Sign out</button></div></aside>
         <div class="mainw"><main>${inner}</main><footer>© J. Wilkinson 2026 · All rights reserved</footer></div></div>`;
       app.querySelectorAll("[data-nav]").forEach((b) => (b.onclick = () => go(b.dataset.nav)));
@@ -809,5 +812,5 @@ const HOME = (() => {
     } catch (e) { lm.textContent = ""; host.innerHTML = `<div class="lesson-wait"><p><b>The lesson didn't open.</b><br>Lots of people may be opening it at once. Wait a few seconds, then try again.</p><button type="button" class="primary" data-again>Try again</button></div>`;
       host.querySelector("[data-again]").onclick = () => { close(); openLesson(x, view); }; }
   }
-  return { relaunch, start, access, page, waitBar, get, post, E, when, day, lnum, first, openLesson, hsWrite, darkBtn, reloadBtn, pagesReady: () => pages.then(() => PAGES), catalogue: () => CAT, pid, inside, diagGroup };
+  return { brand: (px) => BRAND(px || 30), relaunch, start, access, page, waitBar, get, post, E, when, day, lnum, first, openLesson, hsWrite, darkBtn, reloadBtn, pagesReady: () => pages.then(() => PAGES), catalogue: () => CAT, pid, inside, diagGroup };
 })();

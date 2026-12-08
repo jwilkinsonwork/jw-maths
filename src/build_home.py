@@ -1,5 +1,6 @@
 # The SucceedEd home page: students sign in once, see their lessons and open their work. Its own Google Sites page.
 import json, os, base64
+from brand import ICON_LINKS
 W = '/home/claude/web/'
 
 def keywords():  # every lesson's key words, for the students' "My key words" page
@@ -37,7 +38,7 @@ html.jw-dark img, html.jw-dark video, html.jw-dark iframe, html.jw-dark .bar, ht
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .bar{background:var(--pet);color:#fff;height:56px;display:flex;align-items:center;gap:14px;padding:0 22px}
-.brand{font-weight:700;font-size:19px;letter-spacing:.01em} .brand::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-left:6px;vertical-align:2px}
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:-.02em}.brand .sxmk{flex:none;display:block}
 .sp{flex:1} .who{font-weight:600;font-size:15px;opacity:.92}
 .ghost{background:transparent;border:1px solid rgba(255,255,255,.55);color:#fff;border-radius:8px;height:36px;padding:0 14px;font-weight:600;cursor:pointer}
 .ghost.dark{border-color:var(--rule);color:var(--ink);background:#fff}
@@ -266,11 +267,12 @@ td.hm{text-align:center;font-weight:700;min-width:64px}td.hm.g{background:#DFF1E
 .links thead{display:none}.links tr{display:grid;grid-template-columns:1fr 1fr;gap:4px;border-bottom:1px solid var(--rule);padding:8px 0}.links td:nth-child(4){grid-column:1/-1}.teach .thead{flex-direction:column;align-items:flex-start}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
+.wm{white-space:nowrap;line-height:1}.wm sup{font-size:.5em;font-weight:600;color:#F2B33D;vertical-align:.95em;margin-left:.06em;line-height:0}
 /* ---- design D: side menu, this week's ring, the set-work card ---- */
 body{font-family:"Lexend","IBM Plex Sans",system-ui,sans-serif;background:#F3F6F6}
 .shell{display:grid;grid-template-columns:236px 1fr;min-height:100vh}
 .side{background:#0F3D45;color:#fff;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:22px 14px 18px;gap:18px;overflow-y:auto}
-.logo{font-weight:700;font-size:24px;letter-spacing:-.01em;padding:0 10px}.logo span{color:#F2B33D}
+.logo{display:flex;align-items:center;gap:11px;font-weight:700;font-size:23px;letter-spacing:-.025em;padding:0 8px}.logo .sxmk{flex:none;display:block}
 .side nav{display:flex;flex-direction:column;gap:2px}
 .side nav button{display:flex;align-items:center;gap:12px;width:100%;background:transparent;border:0;color:rgba(255,255,255,.82);font:500 15px/1.2 inherit;font-family:inherit;text-align:left;padding:10px 12px;border-radius:10px;cursor:pointer}
 .side nav button:hover{background:rgba(255,255,255,.08);color:#fff}
@@ -310,12 +312,12 @@ html.jw-dark .side,html.jw-dark .duecard{filter:invert(1) hue-rotate(180deg)}
 @media print{html.jw-dark .side,html.jw-dark .duecard{filter:none}.side{display:none}.shell{display:block}}
 @media (max-width:1000px){.cols{grid-template-columns:1fr}}
 @media (max-width:820px){.shell{grid-template-columns:1fr}.side{position:sticky;top:0;z-index:20;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px 12px;gap:8px}
-.logo{font-size:20px;padding:0 4px}.side nav{order:3;flex-direction:row;overflow-x:auto;width:100%;gap:4px;scrollbar-width:none}.side nav button{width:auto;white-space:nowrap;padding:8px 10px;font-size:14px}.side .sni{display:none}
+.logo{font-size:20px;padding:0 4px}.logo .sxmk{width:30px;height:30px}.side nav{order:3;flex-direction:row;overflow-x:auto;width:100%;gap:4px;scrollbar-width:none}.side nav button{width:auto;white-space:nowrap;padding:8px 10px;font-size:14px}.side .sni{display:none}
 .sfoot{margin:0 0 0 auto;border:0;padding:0;flex-direction:row;align-items:center;gap:8px}.sfoot b,.sfoot small{display:none}.sbtns{margin:0}.sbtns .bar-reload{display:none}.sfoot .out{width:auto;height:34px}
 .mainw main{padding:22px 16px}.hello2 h1{font-size:28px}.ring{width:100%}.duecard{padding:18px}.dc-go{width:100%;text-align:center}}
 '''
 html = f'''<!DOCTYPE html>
-<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en-GB"><head><meta charset="utf-8">{ICON_LINKS}<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SucceedEd</title><meta name="author" content="J. Wilkinson"><meta name="copyright" content="© 2026 J. Wilkinson. All rights reserved.">
 <style>{faces}{css}</style></head><body>
 <div id="app"></div>

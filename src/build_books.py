@@ -1,11 +1,12 @@
 # Standalone "Student books" page: the bookshelf (teacher) and My book (students), for its own Google Sites page.
 import json, os, base64
+from brand import ICON_LINKS
 W = '/home/claude/web/'
 live = os.environ.get('LIVE_URL') or json.load(open(W + 'live.json')).get('url', '')
 font = lambda w: base64.b64encode(open(W + f'fonts_src/ibm-plex-sans-latin-{w}-normal.woff2', 'rb').read()).decode()
 faces = ''.join(f'@font-face{{font-family:"IBM Plex Sans";font-weight:{w};src:url(data:font/woff2;base64,{font(w)}) format("woff2")}}' for w in (400, 600, 700))
 html = f'''<!DOCTYPE html>
-<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en-GB"><head><meta charset="utf-8">{ICON_LINKS}<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Student books · SucceedEd</title><meta name="author" content="J. Wilkinson"><meta name="copyright" content="© 2026 J. Wilkinson. All rights reserved.">
 <style>{faces}
 html,body{{margin:0;height:100%;font-family:"IBM Plex Sans",system-ui,sans-serif;background:#F4F7F8;color:#0B1F24}}
