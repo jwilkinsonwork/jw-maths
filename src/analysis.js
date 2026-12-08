@@ -10,10 +10,13 @@ const ANALYSIS = (() => {
   let A = null, KEY = "", STAFF_DATA = null, PRE = null, USER = "";
   const prefetch = (key, user) => { PRE = get({ t: "analysis", key, user: user || "" }).catch(() => null); };
   const F = { unit: "", cls: "", lesson: "", group: "" };
+  // the staff home reads the same data (the request made at sign-in, so it isn't fetched twice)
+  async function data(key, user) { if (A) return A; try { const j = (PRE && (await PRE)) || (await get({ t: "analysis", key, user: user || "" })); PRE = null; if (j && j.ok) A = j; } catch (e) { /* the home shows what it can */ } return A; }
+  const setClass = (c) => { F.cls = c || ""; };
 
   async function mount(host, key, staff, user) {
     KEY = key; STAFF_DATA = staff; USER = user || "";
-    host.innerHTML = `<div class="shead"><div><h1>Department view</h1><p class="ldg">Loading the classes' work…</p></div></div>`;
+    host.innerHTML = `<div class="shead"><div><h1>Class analysis</h1><p class="ldg">Loading the classes' work…</p></div></div>`;
     try { const j = (PRE && (await PRE)) || (await get({ t: "analysis", key, user: user || "" })); PRE = null; if (!j.ok) throw new Error(j.error); A = j; } catch (e) { host.innerHTML = `<section class="card msg">Couldn't load the department view. ${e.message === "old-script" ? "The live class script needs updating." : "Try again in a moment."}</section>`; return; }
     const units = [...new Set(A.chapters.map((c) => c.unit))].sort((a, b) => lnum(a) - lnum(b));
     if (!F.unit || !units.includes(F.unit)) F.unit = units[units.length - 1] || "";
@@ -101,7 +104,7 @@ const ANALYSIS = (() => {
     const rft = pct(R.first, R.tried), exr = pct(R.exit.first, R.exit.n), hand = pct(R.handed, R.expected), bq1 = pct(R.bqFirst.filter((b) => b.status === "correct").length, R.bqFirst.filter((b) => b.status !== "waiting").length);
     const sup = R.students.filter((s) => s.support), stars = R.students.filter((s) => s.star);
     const scope = `${F.cls || "All classes"}${F.lesson ? ` · ${F.lesson} ${R.title(F.lesson)}` : F.unit ? ` · ${unitName(F.unit)}` : ""}${F.group ? ` · ${F.group.startsWith("not:") ? "not " + F.group.slice(4) : F.group}` : ""}`;
-    if (!A.chapters.length) { host.innerHTML = `<div class="shead"><div><h1>Department view</h1><p>No lesson work has been recorded yet. As soon as students work in a lesson (U5-L5 onwards), their results appear here: by class, unit, lesson, objective, group and student.</p></div></div>`; return; }
+    if (!A.chapters.length) { host.innerHTML = `<div class="shead"><div><h1>Class analysis</h1><p>No lesson work has been recorded yet. As soon as students work in a lesson (U5-L5 onwards), their results appear here: by class, unit, lesson, objective, group and student.</p></div></div>`; return; }
 
     // strengths and areas to improve, written out
     const classLines = (single ? [F.cls] : cls).map((c) => { const os = R.objs.map((o) => ({ o, b: o.by[c] })).filter((x) => x.b && x.b.tried >= 3).map((x) => ({ ...x, r: pct(x.b.first, x.b.tried) })).sort((a, b) => b.r - a.r);
@@ -118,7 +121,7 @@ const ANALYSIS = (() => {
     const classCmp = cls.map((c) => { const x = compute({ ...F, cls: c }); return { c, n: x.roster.length, hand: pct(x.handed, x.expected), rft: pct(x.first, x.tried), ex: pct(x.exit.first, x.exit.n), conf: pct(x.exit.sureWrong, x.exit.n), red: pct(x.reachedRed.size, x.withTiers.size), bq: pct(x.bqFirst.filter((y) => y.status === "correct").length, x.bqFirst.filter((y) => y.status !== "waiting").length), shown: x.started ? (x.shown / x.started).toFixed(1) : "–", sup: x.students.filter((s) => s.support).length }; });
     const gap = (a, b) => (a === null || b === null ? "–" : `${a - b > 0 ? "+" : ""}${a - b}`);
 
-    host.innerHTML = `<div class="shead dv"><div><h1>${STAFF_DATA && STAFF_DATA.role === "teacher" ? "My classes" : "Department view"}</h1><p>${E(scope)} · ${R.roster.length} student${R.roster.length === 1 ? "" : "s"} · updated ${when(A.at)}</p></div><div class="dvbtn"><button type="button" class="ghost dark" data-csv>⬇ Students (CSV)</button><button type="button" class="ghost dark" data-print>🖨 Print report</button></div></div>
+    host.innerHTML = `<div class="shead dv"><div><h1>Class analysis</h1><p>${E(scope)} · ${R.roster.length} student${R.roster.length === 1 ? "" : "s"} · updated ${when(A.at)}</p></div><div class="dvbtn"><button type="button" class="ghost dark" data-csv>⬇ Students (CSV)</button><button type="button" class="ghost dark" data-print>🖨 Print report</button></div></div>
       <div class="filters dvf"><label>Unit <select data-f="unit">${units.map((u) => `<option value="${E(u)}"${u === F.unit ? " selected" : ""}>${E(unitName(u))}</option>`).join("")}</select></label>
         <label>Class <select data-f="cls"><option value="">All classes</option>${Object.keys(A.classes).sort().map((c) => `<option${c === F.cls ? " selected" : ""}>${E(c)}</option>`).join("")}</select></label>
         <label>Lesson <select data-f="lesson"><option value="">Whole unit</option>${lessonsIn.map((l) => `<option value="${E(l)}"${l === F.lesson ? " selected" : ""}>${E(l)} ${E(R.title(l))}</option>`).join("")}</select></label>
@@ -232,5 +235,5 @@ const ANALYSIS = (() => {
       c.querySelector("[data-send]").onclick = async () => { const t = c.querySelector("[data-nt]").value.trim(), er = c.querySelector("[data-ne]"); if (!t) return;
         er.textContent = "Sending…"; try { const j = await HOME.post({ t: "note", key: KEY, user: USER, cls, names: [name], text: t, ask: c.querySelector("[data-ask]").checked }); if (!j.ok) throw new Error(); c.innerHTML = `<p class="okline">✓ Sent. It's at the top of their home page.</p>`; } catch (e) { er.textContent = "Couldn't send it. Try again."; } }; };
   }
-  return { mount, prefetch, student };
+  return { mount, prefetch, student, data, setClass };
 })();

@@ -21,7 +21,7 @@ const STAFF = (() => {
     catch (e) { return HOME.page(`<section class="card msg">${e.message === "old-script" ? "The live class script needs updating first: paste the new Code.gs and deploy a new version." : "Couldn't reach the live class script. Try again in a moment."} <button type="button" class="link" data-back>Back</button></section>`), (app.querySelector("[data-back]").onclick = () => HOME.access()); }
     HOME.hsWrite("staff", { user: S.user || user(), key: key(), role: ROLE, name: S.name, at: Date.now() }); // lessons opened from here know who you are
     let back = ""; try { const r = JSON.parse(sessionStorage.getItem("jw-reload") || "null"); sessionStorage.removeItem("jw-reload"); if (r && Date.now() - r.at < 120000) back = r.tab || ""; } catch (e) { /* none */ }
-    show(tab || back || "dept");
+    show(tab || back || "home");
   }
   function askKey(msg) {
     HOME.split("staff", `<div class="access"><button type="button" class="link sp-back" data-back>Back to student sign-in</button><h1>Teachers and staff</h1><p class="sp-sub">Sign in with your username and key.</p><div class="note${msg ? " bad" : ""}" role="status">${E(msg || "")}</div><div class="signin"><label for="tu">Username</label><input id="tu" autocomplete="username" autocapitalize="none" spellcheck="false" value="${E(read("jw-live-user-last"))}">${HOME.pwBox("tk", "Key", 'autocomplete="current-password"')}<button type="button" class="go" data-go>Sign in</button><button type="button" class="link sp-forgot" data-forgot>Forgot your key?</button></div></div>`);
@@ -77,23 +77,93 @@ const STAFF = (() => {
     ov.querySelector("[data-ok]").onclick = save; [k0, k1, k2].forEach((x) => x.addEventListener("keydown", (e) => { if (e.key === "Enter") save(); }));
   }
   async function refresh() { try { const j = await get({ t: "staff", key: key() }); if (j.ok) S = j; } catch (e) { /* keep */ } }
-  const TABS = () => [...(T() ? [["teach", "Teach"]] : []), ["dept", OWN() || ROLE === "leader" ? "Department view" : "My classes"], ["due", "Outstanding work"], ["mark", T() ? `To mark${waiting().length + stuckOpen().length ? ` (${waiting().length + stuckOpen().length})` : ""}` : "Book questions"], ["notes", "Notes"], ["tests", "Unit tests"], ...(T() ? [["students", "Students"]] : []), ...(OWN() ? [["lessons", "Lessons"], ["access", "Accounts"], ["settings", "Settings"], ["health", "Health"]] : []), ["shelf", T() ? "📚 Books and classes" : "📚 Bookshelf"]];
+  // the side menu, in groups (set-up is the owner's only); TABS is every page in it
+  const NAVG = () => [
+    ["", [["home", "Home"], ...(T() ? [["teach", "Teach a lesson"]] : [])]],
+    ["Marking and feedback", [["mark", T() ? "To mark" : "Book questions", T() ? waiting().length + stuckOpen().length : 0], ["due", "Outstanding work"], ["notes", "Notes to students"]]],
+    ["Classes and students", [["shelf", T() ? "Books" : "Bookshelf"], ...(T() ? [["students", "Students"]] : []), ["dept", "Class analysis"], ["tests", "Unit tests"]]],
+    ...(OWN() ? [["Set-up", [["lessons", "Lessons"], ["access", "Staff accounts"], ["settings", "Settings"], ["health", "Health"]]]] : [])];
+  const TABS = () => NAVG().flatMap((g) => g[1]);
+  const navCount = () => { const b = app.querySelector('.side [data-t="mark"]'); if (!b || !T()) return; const n = waiting().length + stuckOpen().length; let c = b.querySelector(".snc");
+    if (!n) { if (c) c.remove(); return; } if (!c) { c = document.createElement("span"); c.className = "snc"; b.appendChild(c); } c.textContent = n; };
+  const SICON = { home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', teach: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>', mark: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+    due: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', notes: '<path d="M5 4h14v12l-4 4H5z"/><path d="M15 20v-4h4"/>', shelf: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>',
+    students: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.8 3.1 2.6 3.5 5.2"/>', dept: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    tests: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>', lessons: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>', access: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>', health: '<path d="M3 12h4l3-7 4 14 3-7h4"/>' };
   const waiting = () => S.bq.filter((b) => b.status === "waiting");
   const stuckOpen = () => (S.stuck || []).filter((x) => x.status === "open");
   function show(t, blank) { // blank: just the page frame (the student view fills it)
-    if (t === "shelf") return BOOKS.shelf(Object.assign(T() ? {} : { admin: true }, { onStudent: (c, n) => openStudent(c, n) }));
+    if (t === "shelf") return books();
     tab = t; window.__jwTab = t; // a Refresh comes back to this tab
-    app.innerHTML = `<header class="bar">${HOME.brand(30)}<span class="bar-sub">Staff</span><span class="sp"></span>${HOME.reloadBtn()}${HOME.darkBtn()}<span class="who">${E(OWN() ? S.user : S.name)} · ${OWN() ? "owner" : ROLE === "teacher" ? "teacher" : "read-only"}</span>${OWN() ? "" : `<button type="button" class="ghost" data-mykey>🔑 My key</button>`}<button type="button" class="ghost" data-off>Sign out</button></header>
-      ${!OWN() && S.mustChange ? `<div class="kb-warn">Your key was set by the owner. <button type="button" class="link" data-mykey2>Choose your own key</button></div>` : ""}
-      <nav class="stabs" aria-label="Staff area">${TABS().map(([k, l]) => `<button type="button" data-t="${k}" aria-current="${k === tab}">${E(l)}</button>`).join("")}</nav><main class="wide" data-main></main><footer>© J. Wilkinson 2026 · All rights reserved · version ${E(window.JWBUILT || "")}</footer>`;
+    const nav = NAVG().map(([h, items]) => `${h ? `<div class="sgrp">${E(h)}</div>` : ""}${items.map(([k, l, n]) => `<button type="button" data-t="${k}"${k === tab ? ' aria-current="page"' : ""}><svg class="sni" viewBox="0 0 24 24" aria-hidden="true">${SICON[k] || ""}</svg><span class="snl">${E(l)}</span>${n ? `<span class="snc">${n}</span>` : ""}</button>`).join("")}`).join("");
+    app.innerHTML = `<div class="shell sh-staff"><aside class="side"><div class="logo">${HOME.mark(36)}<span class="wm">Succeed<sup>Ed</sup></span><span class="sh-tag">Staff</span></div><nav aria-label="Staff area">${nav}</nav>
+      <div class="sfoot"><b>${E(OWN() ? (S.user || "Owner") : S.name)}</b><small>${OWN() ? "Owner" : ROLE === "teacher" ? "Teacher" : "Read-only"}</small><div class="sbtns">${HOME.reloadBtn()}${HOME.darkBtn()}</div>${OWN() ? "" : `<button type="button" class="ghost out sh-key" data-mykey>My key</button>`}<button type="button" class="ghost out" data-off>Sign out</button></div></aside>
+      <div class="mainw">${!OWN() && S.mustChange ? `<div class="kb-warn">Your key was set by the owner. <button type="button" class="link" data-mykey2>Choose your own key</button></div>` : ""}<main class="wide" data-main></main><footer>© J. Wilkinson 2026 · All rights reserved · version ${E(window.JWBUILT || "")}</footer></div></div>`;
     app.querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => show(b.dataset.t)));
     const mk = app.querySelector("[data-mykey]"); if (mk) mk.onclick = () => myKeyBox(false);
     const mk2 = app.querySelector("[data-mykey2]"); if (mk2) mk2.onclick = () => myKeyBox(true);
     app.querySelector("[data-off]").onclick = async (e) => { e.target.disabled = true; HOME.hsWrite("staff", null); await SIGNIN.staffOut(); setKey(""); S = null; tab = ""; HOME.access("You've signed out of the staff area, on every page of the site."); };
     const m = app.querySelector("[data-main]");
-    if (!TABS().some(([k]) => k === t)) t = tab = "dept";
+    if (!TABS().some(([k]) => k === t)) t = tab = "home";
     if (blank) return;
-    ({ teach: () => teachTab(m), dept: () => ANALYSIS.mount(m, key(), S, user()), due: () => DUE.mount(m, { get, post, key, own: OWN }), mark: () => marking(m), notes: () => notesTab(m), tests: () => testsTab(m), lessons: () => lessonsTab(m), students: () => studentsTab(m), access: () => accessTab(m), settings: () => settingsTab(m), health: () => healthTab(m) })[t]();
+    ({ home: () => homeTab(m), teach: () => teachTab(m), dept: () => ANALYSIS.mount(m, key(), S, user()), due: () => DUE.mount(m, { get, post, key, own: OWN }), mark: () => marking(m), notes: () => notesTab(m), tests: () => testsTab(m), lessons: () => lessonsTab(m), students: () => studentsTab(m), access: () => accessTab(m), settings: () => settingsTab(m), health: () => healthTab(m) })[t]();
+  }
+  // the bookshelf, opened on one class or with a name searched (set after it draws, so books.js, which every lesson carries, is unchanged)
+  const books = (o) => { o = o || {}; const p = BOOKS.shelf(Object.assign(T() ? {} : { admin: true }, { onStudent: (c, n) => openStudent(c, n) }));
+    if (o.cls || o.q) Promise.resolve(p).then(() => { const c = document.querySelector("[data-c]"), q = document.querySelector("[data-q]");
+      if (c && o.cls && [...c.options].some((x) => x.value === o.cls)) { c.value = o.cls; c.dispatchEvent(new Event("change")); }
+      if (q && o.q) { q.value = o.q; q.dispatchEvent(new Event("input")); } }); };
+
+  // ---- home: what needs the teacher today, their classes, and the work set this week ----
+  function homeTab(m) {
+    const h = new Date().getHours(), nm = /^owner$/i.test(String(S.name || "").trim()) ? "" : String(S.name || "").trim().split(/[\s,.]+/)[0], cls = Object.keys(S.classes || {}).sort();
+    const wait = waiting().sort((a, b) => a.at - b.at), stuck = stuckOpen().sort((a, b) => b.at - a.at), days = (t) => Math.max(0, Math.floor((Date.now() - t) / 864e5));
+    const tile = (go, n, label, sub, tone) => `<button type="button" class="sh-tile${tone ? " " + tone : ""}" data-go="${go}"><b>${n === null ? "…" : n}</b><span>${E(label)}</span><small data-sub="${go}">${E(sub)}</small></button>`;
+    m.innerHTML = `<div class="sh-head"><div><h1>${h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"}${nm ? ", " + E(nm) : ""}</h1><div class="sh-rule"></div>
+        <p>${E(new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }))} · ${cls.length} class${cls.length === 1 ? "" : "es"}</p></div>
+        <div class="sh-acts"><label class="sh-find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" placeholder="Find a student" aria-label="Find a student" data-find></label>${T() ? `<button type="button" class="sh-teach" data-go="teach">Teach a lesson</button>` : ""}</div></div>
+      <section class="sh-sec" aria-labelledby="sh-needs"><h2 id="sh-needs">Needs you</h2><div class="sh-tiles">
+        ${tile("mark", wait.length, T() ? "Book questions to mark" : "Book questions waiting", wait.length ? `Oldest waiting ${days(wait[0].at) ? days(wait[0].at) + " day" + (days(wait[0].at) === 1 ? "" : "s") : "today"}` : "Nothing waiting", "dark")}
+        ${tile("stuck", stuck.length, "Stuck on practice", stuck.length ? "3 wrong in a row: they've been told you know" : "Nobody stuck", stuck.length ? "red" : "")}
+        ${tile("due", null, "Redos not done yet", "Loading…", "")}
+        ${tile("late", null, "Overdue lessons", "Loading…", "amber")}</div></section>
+      <div class="sh-two">
+        <section class="sh-card" aria-labelledby="sh-stuck" id="sh-stuckc"><div class="sh-ch"><h2 id="sh-stuck">Stuck on practice</h2>${stuck.length > 4 ? `<button type="button" class="link" data-go="mark">See all ${stuck.length}</button>` : ""}</div>
+          ${stuck.length ? stuck.slice(0, 4).map((x) => `<div class="sh-row"><div><b>${E(x.name)}</b> <span class="muted">${E(x.cls)}</span><small>${E(x.lesson)} · ${E(x.q)} · ${x.n} wrong in a row · ${E(when(x.at))}</small></div><button type="button" class="sh-btn" data-stu="${E(x.cls)}" data-nm="${E(x.name)}">Open their work</button></div>`).join("") : `<p class="muted sh-none">Nobody is stuck on practice.</p>`}</section>
+        <section class="sh-card" aria-labelledby="sh-mark"><div class="sh-ch"><h2 id="sh-mark">${T() ? "Next to mark" : "Book questions waiting"}</h2>${wait.length ? `<button type="button" class="link" data-go="mark">${T() ? `Mark all ${wait.length}` : "See all"}</button>` : ""}</div>
+          ${wait.length ? wait.slice(0, 4).map((b) => `<button type="button" class="sh-row sh-rowb" data-bq="${E(b.id)}"><div><b>${E(b.name)}</b> <span class="muted">· ${E(b.lesson)} book question</span><small>${E(b.cls)} · attempt ${b.attempt} · handed in ${E(when(b.at))}</small></div><span class="sh-pill ${b.auto === "matches" ? "ok" : b.auto === "doesn't match" ? "bad" : ""}">${b.auto === "matches" ? "Answer matches" : b.auto === "doesn't match" ? "Doesn't match" : "Check by hand"}</span></button>`).join("") : `<p class="muted sh-none">Nothing to mark.</p>`}</section></div>
+      <section class="sh-sec" aria-labelledby="sh-cls"><div class="sh-ch"><h2 id="sh-cls">${T() ? "My classes" : "Classes"}</h2><button type="button" class="link" data-go="dept">Compare classes</button></div><div class="sh-classes" data-classes><p class="muted">Loading the classes' work…</p></div></section>
+      <section class="sh-card" aria-labelledby="sh-set"><div class="sh-ch"><h2 id="sh-set">Work set</h2><button type="button" class="link" data-go="due">${T() ? "Set work" : "See all"}</button></div><div data-sets><p class="muted">Loading the set lessons…</p></div></section>`;
+    const go = (k) => { if (k === "stuck") { const c = m.querySelector("#sh-stuckc"); if (c) c.scrollIntoView({ behavior: "smooth", block: "start" }); return; } if (k === "late") k = "due"; show(k); };
+    m.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => go(b.dataset.go)));
+    m.querySelectorAll("[data-stu]").forEach((b) => (b.onclick = () => openStudent(b.dataset.stu, b.dataset.nm)));
+    m.querySelectorAll("[data-bq]").forEach((b) => (b.onclick = () => { show("mark"); const mm = app.querySelector("[data-main]"), r = mm.querySelector(`.mrow[data-id="${CSS.escape(b.dataset.bq)}"]`); if (r) r.click(); }));
+    const f = m.querySelector("[data-find]"); f.onkeydown = (e) => { if (e.key === "Enter" && f.value.trim()) books({ q: f.value.trim() }); };
+    // the classes: each one's latest lesson, how many handed it in, and how many answers were right first time
+    ANALYSIS.data(key(), user()).then((A) => { const box = m.querySelector("[data-classes]"); if (!box || !box.isConnected) return;
+      if (!A) { box.innerHTML = `<p class="muted">Couldn't load the classes' work. Try Refresh.</p>`; return; }
+      const names = Object.keys(A.classes || {}).sort(); if (!names.length) { box.innerHTML = `<p class="muted">No classes yet. Add class lists in Books.</p>`; return; }
+      box.innerHTML = names.map((c) => { const ch = A.chapters.filter((x) => x.cls === c), n = (A.classes[c] || []).length;
+        const last = ch.slice().sort((a, b) => b.at - a.at)[0], L = last && last.lesson, these = ch.filter((x) => x.lesson === L), hd = new Set(these.filter((x) => x.handed).map((x) => nk(c, x.name))).size;
+        let tr = 0, f1 = 0; these.forEach((x) => (x.stats && x.stats.los || []).forEach((o) => { tr += o.tried || 0; f1 += o.first || 0; })); const rft = tr ? Math.round((100 * f1) / tr) : null, hp = n ? Math.round((100 * hd) / n) : 0;
+        return `<article class="sh-card sh-class"><div class="sh-ch"><h3>${E(c)}</h3><span class="muted">${n} student${n === 1 ? "" : "s"}</span></div>
+          <p class="sh-latest"><span class="muted">Latest lesson</span><br><b>${L ? `${E(L)} ${E(last.title || "")}` : "No work yet"}</b></p>
+          ${L ? `<div class="sh-meter"><div><span>Handed in</span><b>${hd} of ${n}</b></div><i><u style="width:${hp}%"></u></i></div><div class="sh-meter gold"><div><span>Right first time</span><b>${rft === null ? "–" : rft + "%"}</b></div><i><u style="width:${rft || 0}%"></u></i></div>` : ""}
+          <div class="sh-two-btn"><button type="button" class="sh-solid" data-cbooks="${E(c)}">Open books</button><button type="button" class="sh-line" data-cdept="${E(c)}">Class analysis</button></div></article>`; }).join("");
+      box.querySelectorAll("[data-cbooks]").forEach((b) => (b.onclick = () => books({ cls: b.dataset.cbooks })));
+      box.querySelectorAll("[data-cdept]").forEach((b) => (b.onclick = () => { ANALYSIS.setClass(b.dataset.cdept); show("dept"); })); });
+    // set work: overdue lessons, open redo requests, and each set lesson's progress
+    DUE.summary({ get, post, key, own: OWN }).then((U) => { if (!m.isConnected) return; const late = U.rows.filter((r) => r.overdue), lc = new Set(late.map((r) => r.set.cls));
+      const put = (k, n, sub) => { const t = m.querySelector(`.sh-tile[data-go="${k}"]`); if (t) { t.querySelector("b").textContent = n; t.querySelector("small").textContent = sub; } };
+      put("due", U.redo.length, U.redo.length ? `Asked of ${new Set(U.redo.map((r) => nk(r.cls, r.name))).size} student${new Set(U.redo.map((r) => nk(r.cls, r.name))).size === 1 ? "" : "s"}` : "None waiting");
+      put("late", late.length, late.length ? `Across ${lc.size} class${lc.size === 1 ? "" : "es"}` : "Nothing overdue");
+      const box = m.querySelector("[data-sets]"), wk = Date.now() - 7 * 864e5;
+      const sets = U.sets.filter((s) => !s.due || s.due >= wk || U.rows.some((r) => r.set === s && r.overdue)).sort((a, b) => (a.due || 9e15) - (b.due || 9e15));
+      box.innerHTML = !sets.length ? `<p class="muted sh-none">No lessons set at the moment.</p>` : `<div class="sh-scroll"><table class="sh-table"><thead><tr><th>Class</th><th>Lesson</th><th>Due</th><th class="sh-wcol">Finished</th><th>Overdue</th></tr></thead><tbody>${sets.map((s) => {
+        const rs = U.rows.filter((r) => r.set === s), done = rs.filter((r) => r.status === "complete" || r.status === "excused").length, od = rs.filter((r) => r.overdue).length, p = rs.length ? Math.round((100 * done) / rs.length) : 0;
+        return `<tr><td><b>${E(s.cls)}</b></td><td>${E(U.lname(s.lesson))}</td><td>${s.due ? E(new Date(s.due).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })) : "No deadline"}</td><td><div class="sh-mini"><i><u style="width:${p}%"></u></i><span>${done}/${rs.length}</span></div></td><td${od ? ' class="sh-od"' : ""}>${od}</td></tr>`; }).join("")}</tbody></table></div>`;
+    }).catch(() => { if (!m.isConnected) return; const b = m.querySelector("[data-sets]"); if (b) b.innerHTML = `<p class="muted">Couldn't load the set lessons. Try Refresh.</p>`; ["due", "late"].forEach((k) => { const t = m.querySelector(`.sh-tile[data-go="${k}"]`); if (t) { t.querySelector("b").textContent = "–"; t.querySelector("small").textContent = "Couldn't load"; } }); });
   }
   const classOpts = (sel, all) => `${all ? `<option value="">${all}</option>` : ""}${Object.keys(S.classes).sort().map((c) => `<option${c === sel ? " selected" : ""}>${E(c)}</option>`).join("")}`;
   const lessonTitle = (id) => { const l = (S.links || []).find((x) => x.id === id); return l ? l.title : (window.BQBANK && window.BQBANK[id] ? window.BQBANK[id].title : ""); };
@@ -101,7 +171,7 @@ const STAFF = (() => {
   // ---- book questions: mark the working in green, then correct or set another ----
   // one student's whole record, from Books and classes or the department view
   function openStudent(cls, name) {
-    const back = tab || "dept"; show(back, true); const m = app.querySelector("[data-main]"); app.querySelectorAll("[data-t]").forEach((b) => b.setAttribute("aria-current", "false"));
+    const back = tab || "home"; show(back, true); const m = app.querySelector("[data-main]"); app.querySelectorAll("[data-t]").forEach((b) => b.removeAttribute("aria-current"));
     ANALYSIS.student(m, cls, name, { key: key(), user: user(), staff: S, back: () => show(back), mark: (c, n) => { show("mark"); marking(app.querySelector("[data-main]"), { cls: c, lesson: "", show: "waiting", name: n }); } });
   }
   function marking(m, filt) {
@@ -117,7 +187,7 @@ const STAFF = (() => {
     m.querySelectorAll("[data-show]").forEach((b) => (b.onclick = () => { filt.show = b.dataset.show; marking(m, filt); }));
     m.querySelectorAll("[data-id]").forEach((b) => (b.onclick = () => markOne(m, list, list.findIndex((x) => x.id === b.dataset.id), filt)));
     m.querySelectorAll("[data-seen]").forEach((b) => (b.onclick = async () => { b.disabled = true; b.textContent = "Saving…";
-      try { const j = await post({ t: "stuckseen", key: key(), id: b.dataset.seen }); if (!j.ok) throw new Error(); const x = (S.stuck || []).find((y) => y.id === b.dataset.seen); if (x) { x.status = "seen"; x.seen = Date.now(); } marking(m, filt); const tb = app.querySelector('[data-t="mark"]'), lab = (TABS().find(([k]) => k === "mark") || [])[1]; if (tb && lab) tb.textContent = lab; } catch (e) { b.disabled = false; b.textContent = "Couldn't save. Try again"; } }));
+      try { const j = await post({ t: "stuckseen", key: key(), id: b.dataset.seen }); if (!j.ok) throw new Error(); const x = (S.stuck || []).find((y) => y.id === b.dataset.seen); if (x) { x.status = "seen"; x.seen = Date.now(); } marking(m, filt); navCount(); } catch (e) { b.disabled = false; b.textContent = "Couldn't save. Try again"; } }));
   }
   // students who got 3 similar practice questions wrong in a row: they've been told their teacher knows
   function stuckHTML() {
@@ -155,7 +225,7 @@ const STAFF = (() => {
     };
     m.querySelector("[data-ok]").onclick = () => send(true); m.querySelector("[data-no]").onclick = () => send(false);
   }
-  const updateTabs = () => { const b = app.querySelector('[data-t="mark"]'); if (b) b.textContent = T() ? `To mark${waiting().length ? ` (${waiting().length})` : ""}` : "Book questions"; };
+  const updateTabs = () => navCount();
 
   // ---- notes to students, outside lessons ----
   // ---- unit tests: every attempt by every student, best and latest, and each attempt question by question ----

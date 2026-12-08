@@ -186,3 +186,12 @@ Live Drive ids (00:00 08-12 republish of every lesson; home unchanged): manifest
 - Staff and student views are ONE home page (?teacher opens staff): any CSS added for students reaches the staff book view too.
 - Test: /tmp/mxt/t31_latest.py.
 - Drive: home 803435f161d2 (1Ef9dBnY284kY6lm0SnB5K_HrO45oJNY_), manifest 1EojuKEDY4KXTPeKp6h48hVfddDt_0vzU. Lessons unchanged. Firebase copy of the 19:35 lessons was still running (copied 18:58); old home c344fa and manifest 1Z_dY8 kept until the copy logs Done, then trash them.
+
+## 2026-12-08 20:58 — home only: staff area redesigned (J approved the mockup)
+- Mockup: artifact 9300c35a-3ad8-4ab1-af5f-f3f339785f50 ("SucceedEd staff home mockup").
+- staff.js: side menu in groups (NAVG/TABS; Home, Teach a lesson / Marking and feedback / Classes and students / Set-up owner-only) reusing the student .shell/.side; new Home tab (homeTab): Needs you tiles (to mark, stuck, open redo requests, overdue lessons), Stuck on practice, Next to mark, My classes (latest lesson, handed in x of n, right first time, Open books / Class analysis), Work set table. Default tab is now home.
+- Data: S (staff) + ANALYSIS.data() (shares the sign-in prefetch) + DUE.summary() (outstanding). "Department view" renamed "Class analysis" (ANALYSIS.setClass presets the class).
+- Shelf preselect (class / name search) is done from staff.js after BOOKS.shelf draws: books.js is inside EVERY lesson, so touching it re-versions all 68 lessons and means a ~1 hour Firebase copy. Keep home-only changes out of books.js.
+- CSS: sh-* names only.
+- Test: /tmp/mxt/t32_staffhome.py (home tiles/classes/sets, every menu page, student view, shelf preselect, staff book view full-size).
+- Drive: home 5cbd74c1b574 (1EaZHCJDqJXni1qeh8wd7BvdHb8uwC7eK), manifest 1S_Mqrq83Q83mGE8aUgY-KAT7roWBk3nD. Superseded but not yet trashed (wait for the copy): home c344fa3921ff, home 803435f161d2 (1Ef9dBnY…), manifests 1Z_dY8…, 1EojuKED….

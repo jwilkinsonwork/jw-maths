@@ -330,6 +330,43 @@ body{font-family:"Lexend","IBM Plex Sans",system-ui,sans-serif;background:#F3F6F
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
 .cols .redo,.cols .progress,.cols .notes{margin-bottom:24px}
 .mainw .xview>.link{margin-bottom:8px}
+/* ---- the staff home (sh-*): side menu in groups, what needs you, classes, set work. Only sh- names here: the student pages share this document ---- */
+.sh-staff .side .sgrp{font-size:12.5px;color:#B8D0D3;padding:14px 12px 4px;font-weight:500}
+.sh-staff .side nav{gap:1px}.sh-tag{margin-left:auto;font-size:11.5px;font-weight:600;background:rgba(255,255,255,.14);border-radius:999px;padding:3px 9px;letter-spacing:0}
+.sh-staff .sfoot .sh-key{margin-bottom:6px}
+.mainw main.wide{max-width:1240px}
+.sh-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:26px}
+.sh-head h1{font-size:38px;line-height:1.1;margin:0}.sh-rule{width:60px;height:5px;background:#F2B33D;border-radius:3px;margin:12px 0 10px}.sh-head p{margin:0;color:#4A5F64;font-size:16px}
+.sh-acts{display:flex;gap:12px;flex-wrap:wrap}
+.sh-find{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #D3DEE0;border-radius:12px;padding:0 14px;height:48px;min-width:230px}
+.sh-find svg{width:18px;height:18px;fill:none;stroke:#4A5F64;stroke-width:2;flex:none}.sh-find input{border:0;outline:0;font:inherit;font-size:16px;background:transparent;width:100%;padding:0;margin:0;box-shadow:none}
+.sh-find:focus-within{border-color:#0F4C5C;box-shadow:0 0 0 3px rgba(15,76,92,.18)}
+.sh-teach{height:48px;background:#F2B33D;color:#10292E;border:0;border-radius:12px;padding:0 24px;font:700 17px inherit;font-family:inherit;cursor:pointer}.sh-teach:hover{background:#F5C25F}
+.sh-sec{margin-bottom:26px}.sh-sec>h2,.sh-ch h2{font-size:21px;margin:0}
+.sh-ch{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px}.sh-ch h3{margin:0;font-size:19px}.sh-ch .link{font-weight:600;font-size:15px}
+.sh-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:12px}
+.sh-tile{background:#fff;border:1px solid #D3DEE0;color:#10292E;border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:5px;text-align:left;font:inherit;cursor:pointer}
+.sh-tile b{font-size:38px;line-height:1;font-weight:700}.sh-tile span{font-weight:700;font-size:16.5px}.sh-tile small{color:#4A5F64;font-size:13.5px}
+.sh-tile:hover{border-color:#0F4C5C}.sh-tile.dark{background:#0F3D45;border-color:#0F3D45;color:#fff}.sh-tile.dark small{color:#C9DDE0}
+.sh-tile.red b{color:#A3261C}.sh-tile.red{border-color:#F0C9C4}.sh-tile.amber b{color:#8A4B00}
+.sh-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:22px;align-items:start;margin-bottom:26px}
+.sh-card{background:#fff;border:1px solid #DCE5E6;border-radius:18px;padding:20px 22px}
+.sh-row{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid #E6EEEF;width:100%}.sh-row>div{flex:1;min-width:0}.sh-row small{display:block;color:#4A5F64;font-size:13.5px;margin-top:2px}
+.sh-rowb{background:none;border-left:0;border-right:0;border-bottom:0;font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:0}.sh-rowb:hover b{text-decoration:underline}
+.sh-none{margin:4px 0 0}
+.sh-btn{background:#F1F5F5;border:1px solid #C7D5D7;border-radius:10px;padding:9px 14px;font:600 14px inherit;font-family:inherit;color:#10292E;cursor:pointer;white-space:nowrap}.sh-btn:hover{border-color:#0F4C5C}
+.sh-pill{font-size:12.5px;font-weight:700;border-radius:999px;padding:4px 10px;background:#EEF2F3;color:#4A5F64;white-space:nowrap}.sh-pill.ok{background:#E3F3EA;color:#1F6B45}.sh-pill.bad{background:#FBE9E5;color:#A3261C}
+.sh-classes{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.sh-class{display:flex;flex-direction:column;gap:12px}.sh-class .sh-ch{margin:0}.sh-latest{margin:0;font-size:15px}
+.sh-meter>div{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}.sh-meter i,.sh-mini i{display:block;height:10px;background:#E3ECED;border-radius:999px;overflow:hidden}
+.sh-meter u,.sh-mini u{display:block;height:100%;background:#0F4C5C;border-radius:999px;text-decoration:none}.sh-meter.gold u{background:#F2B33D}
+.sh-two-btn{display:flex;gap:10px;margin-top:auto}.sh-two-btn button{flex:1;height:44px;border-radius:10px;font:700 15px inherit;font-family:inherit;cursor:pointer}
+.sh-solid{background:#0F3D45;color:#fff;border:0}.sh-solid:hover{background:#0F4C5C}.sh-line{background:#fff;color:#0F3D45;border:1.5px solid #0F3D45}.sh-line:hover{background:#F1F5F5}
+.sh-scroll{overflow-x:auto}.sh-table{width:100%;border-collapse:collapse;font-size:15px;min-width:600px}.sh-table th{text-align:left;color:#4A5F64;font-size:13px;font-weight:600;padding:8px 10px}
+.sh-table td{padding:12px 10px;border-top:1px solid #E6EEEF}.sh-table th:first-child,.sh-table td:first-child{padding-left:0}.sh-wcol{width:32%}
+.sh-mini{display:flex;align-items:center;gap:10px}.sh-mini i{flex:1;height:8px}.sh-od{color:#8A4B00;font-weight:700}
+html.jw-dark .sh-tile.dark{filter:invert(1) hue-rotate(180deg)}
+@media (max-width:820px){.sh-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sh-tile{padding:14px}.sh-tile b{font-size:30px}.sh-tile span{font-size:15px}.sh-head h1{font-size:30px}.sh-find{min-width:0;flex:1}.sh-acts{width:100%}.sh-two{grid-template-columns:1fr}.sh-staff .side .sgrp{display:none}.sh-tag{display:none}}
 html.jw-dark .side,html.jw-dark .duecard{filter:invert(1) hue-rotate(180deg)}
 @media print{html.jw-dark .side,html.jw-dark .duecard{filter:none}.side{display:none}.shell{display:block}}
 @media (max-width:1000px){.cols{grid-template-columns:1fr}}
@@ -341,8 +378,8 @@ html.jw-dark .side,html.jw-dark .duecard{filter:invert(1) hue-rotate(180deg)}
 <div id="app"></div>
 <script>window.BOOKS_URL = "https://script.google.com/macros/s/AKfycbxW8AnIA09oX_ah8CICjAockfJD67rDUxPj0BhLV6TXI-c6hOMXl1qXwzTSty5GjXc/exec"; window.JW_PAGES = "https://jwilkinsonwork.github.io/jw-maths/dist/";
 (() => { // error reports from the home page and the staff area go to the live class script too
-  const seen = {}; let n = 0, built = "2026-12-08 20:13";
-  const send = (msg, detail) => { try { if (n >= 15 || seen[msg]) return; seen[msg] = 1; n++; fetch(window.BOOKS_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ t: "err", where: document.querySelector(".stabs") ? "staff area" : "home page", v: built, msg: String(msg).slice(0, 300), detail: String(detail || "").slice(0, 1200), who: (document.querySelector(".who") || {}).textContent || "not signed in", ua: navigator.userAgent }) }).catch(() => {}); } catch (e) { /* never a problem itself */ } };
+  const seen = {}; let n = 0, built = "2026-12-08 20:57";
+  const send = (msg, detail) => { try { if (n >= 15 || seen[msg]) return; seen[msg] = 1; n++; fetch(window.BOOKS_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ t: "err", where: document.querySelector(".sh-staff") ? "staff area" : "home page", v: built, msg: String(msg).slice(0, 300), detail: String(detail || "").slice(0, 1200), who: (document.querySelector(".who") || {}).textContent || "not signed in", ua: navigator.userAgent }) }).catch(() => {}); } catch (e) { /* never a problem itself */ } };
   window.JWREPORT = send; window.JWBUILT = built;
   addEventListener("error", (e) => { if (e.message) send(e.message, `${(e.filename || "").slice(-40)}:${e.lineno}:${e.colno} ${(e.error && e.error.stack) || ""}`); });
   addEventListener("unhandledrejection", (e) => { const r = e.reason || {}; send("Unhandled: " + String(r.message || r).slice(0, 200), r.stack || ""); });
@@ -1752,7 +1789,7 @@ const HOME = (() => {
     } catch (e) { lm.textContent = ""; host.innerHTML = `<div class="lesson-wait"><p><b>The lesson didn't open.</b><br>Lots of people may be opening it at once. Wait a few seconds, then try again.</p><button type="button" class="primary" data-again>Try again</button></div>`;
       host.querySelector("[data-again]").onclick = () => { close(); openLesson(x, view); }; }
   }
-  return { brand: (px) => BRAND(px || 30), split, pwBox, relaunch, start, access, page, waitBar, get, post, E, when, day, lnum, first, openLesson, hsWrite, darkBtn, reloadBtn, pagesReady: () => pages.then(() => PAGES), catalogue: () => CAT, pid, inside, diagGroup };
+  return { brand: (px) => BRAND(px || 30), mark: (px) => MARK(px || 36), split, pwBox, relaunch, start, access, page, waitBar, get, post, E, when, day, lnum, first, openLesson, hsWrite, darkBtn, reloadBtn, pagesReady: () => pages.then(() => PAGES), catalogue: () => CAT, pid, inside, diagGroup };
 })();
 
 // ---------- the department view: how classes, groups and students are doing, by unit, lesson and objective ----------
@@ -1767,10 +1804,13 @@ const ANALYSIS = (() => {
   let A = null, KEY = "", STAFF_DATA = null, PRE = null, USER = "";
   const prefetch = (key, user) => { PRE = get({ t: "analysis", key, user: user || "" }).catch(() => null); };
   const F = { unit: "", cls: "", lesson: "", group: "" };
+  // the staff home reads the same data (the request made at sign-in, so it isn't fetched twice)
+  async function data(key, user) { if (A) return A; try { const j = (PRE && (await PRE)) || (await get({ t: "analysis", key, user: user || "" })); PRE = null; if (j && j.ok) A = j; } catch (e) { /* the home shows what it can */ } return A; }
+  const setClass = (c) => { F.cls = c || ""; };
 
   async function mount(host, key, staff, user) {
     KEY = key; STAFF_DATA = staff; USER = user || "";
-    host.innerHTML = `<div class="shead"><div><h1>Department view</h1><p class="ldg">Loading the classes' work…</p></div></div>`;
+    host.innerHTML = `<div class="shead"><div><h1>Class analysis</h1><p class="ldg">Loading the classes' work…</p></div></div>`;
     try { const j = (PRE && (await PRE)) || (await get({ t: "analysis", key, user: user || "" })); PRE = null; if (!j.ok) throw new Error(j.error); A = j; } catch (e) { host.innerHTML = `<section class="card msg">Couldn't load the department view. ${e.message === "old-script" ? "The live class script needs updating." : "Try again in a moment."}</section>`; return; }
     const units = [...new Set(A.chapters.map((c) => c.unit))].sort((a, b) => lnum(a) - lnum(b));
     if (!F.unit || !units.includes(F.unit)) F.unit = units[units.length - 1] || "";
@@ -1858,7 +1898,7 @@ const ANALYSIS = (() => {
     const rft = pct(R.first, R.tried), exr = pct(R.exit.first, R.exit.n), hand = pct(R.handed, R.expected), bq1 = pct(R.bqFirst.filter((b) => b.status === "correct").length, R.bqFirst.filter((b) => b.status !== "waiting").length);
     const sup = R.students.filter((s) => s.support), stars = R.students.filter((s) => s.star);
     const scope = `${F.cls || "All classes"}${F.lesson ? ` · ${F.lesson} ${R.title(F.lesson)}` : F.unit ? ` · ${unitName(F.unit)}` : ""}${F.group ? ` · ${F.group.startsWith("not:") ? "not " + F.group.slice(4) : F.group}` : ""}`;
-    if (!A.chapters.length) { host.innerHTML = `<div class="shead"><div><h1>Department view</h1><p>No lesson work has been recorded yet. As soon as students work in a lesson (U5-L5 onwards), their results appear here: by class, unit, lesson, objective, group and student.</p></div></div>`; return; }
+    if (!A.chapters.length) { host.innerHTML = `<div class="shead"><div><h1>Class analysis</h1><p>No lesson work has been recorded yet. As soon as students work in a lesson (U5-L5 onwards), their results appear here: by class, unit, lesson, objective, group and student.</p></div></div>`; return; }
 
     // strengths and areas to improve, written out
     const classLines = (single ? [F.cls] : cls).map((c) => { const os = R.objs.map((o) => ({ o, b: o.by[c] })).filter((x) => x.b && x.b.tried >= 3).map((x) => ({ ...x, r: pct(x.b.first, x.b.tried) })).sort((a, b) => b.r - a.r);
@@ -1875,7 +1915,7 @@ const ANALYSIS = (() => {
     const classCmp = cls.map((c) => { const x = compute({ ...F, cls: c }); return { c, n: x.roster.length, hand: pct(x.handed, x.expected), rft: pct(x.first, x.tried), ex: pct(x.exit.first, x.exit.n), conf: pct(x.exit.sureWrong, x.exit.n), red: pct(x.reachedRed.size, x.withTiers.size), bq: pct(x.bqFirst.filter((y) => y.status === "correct").length, x.bqFirst.filter((y) => y.status !== "waiting").length), shown: x.started ? (x.shown / x.started).toFixed(1) : "–", sup: x.students.filter((s) => s.support).length }; });
     const gap = (a, b) => (a === null || b === null ? "–" : `${a - b > 0 ? "+" : ""}${a - b}`);
 
-    host.innerHTML = `<div class="shead dv"><div><h1>${STAFF_DATA && STAFF_DATA.role === "teacher" ? "My classes" : "Department view"}</h1><p>${E(scope)} · ${R.roster.length} student${R.roster.length === 1 ? "" : "s"} · updated ${when(A.at)}</p></div><div class="dvbtn"><button type="button" class="ghost dark" data-csv>⬇ Students (CSV)</button><button type="button" class="ghost dark" data-print>🖨 Print report</button></div></div>
+    host.innerHTML = `<div class="shead dv"><div><h1>Class analysis</h1><p>${E(scope)} · ${R.roster.length} student${R.roster.length === 1 ? "" : "s"} · updated ${when(A.at)}</p></div><div class="dvbtn"><button type="button" class="ghost dark" data-csv>⬇ Students (CSV)</button><button type="button" class="ghost dark" data-print>🖨 Print report</button></div></div>
       <div class="filters dvf"><label>Unit <select data-f="unit">${units.map((u) => `<option value="${E(u)}"${u === F.unit ? " selected" : ""}>${E(unitName(u))}</option>`).join("")}</select></label>
         <label>Class <select data-f="cls"><option value="">All classes</option>${Object.keys(A.classes).sort().map((c) => `<option${c === F.cls ? " selected" : ""}>${E(c)}</option>`).join("")}</select></label>
         <label>Lesson <select data-f="lesson"><option value="">Whole unit</option>${lessonsIn.map((l) => `<option value="${E(l)}"${l === F.lesson ? " selected" : ""}>${E(l)} ${E(R.title(l))}</option>`).join("")}</select></label>
@@ -1989,7 +2029,7 @@ const ANALYSIS = (() => {
       c.querySelector("[data-send]").onclick = async () => { const t = c.querySelector("[data-nt]").value.trim(), er = c.querySelector("[data-ne]"); if (!t) return;
         er.textContent = "Sending…"; try { const j = await HOME.post({ t: "note", key: KEY, user: USER, cls, names: [name], text: t, ask: c.querySelector("[data-ask]").checked }); if (!j.ok) throw new Error(); c.innerHTML = `<p class="okline">✓ Sent. It's at the top of their home page.</p>`; } catch (e) { er.textContent = "Couldn't send it. Try again."; } }; };
   }
-  return { mount, prefetch, student };
+  return { mount, prefetch, student, data, setClass };
 })();
 
 // ---------- Outstanding work (staff): the lessons set for each class, their deadlines, and who hasn't done enough ----------
@@ -2145,7 +2185,9 @@ const DUE = (() => {
       q("[data-hs]").onclick = () => send({ t: "holidays", list: [...hl.querySelectorAll("tr")].map((tr) => ({ name: tr.querySelector("[data-hn]").value, from: tr.querySelector("[data-hf]").value, to: tr.querySelector("[data-ht]").value || tr.querySelector("[data-hf]").value })) }, "Holidays saved. Deadlines you set from now on skip them.");
     }
   }
-  return { mount(m, ctx) { box = m; C = ctx; load(); } };
+  // for the staff home: every set lesson judged for every student, plus the redo requests still open
+  async function summary(ctx) { C = ctx; const j = await C.get({ t: "outstanding", key: C.key() }); if (!j.ok) throw new Error(j.error || "no"); D = j; return { rows: allRows(), sets: D.sets, redo: D.redo || [], students: D.students, now: D.now, lname }; }
+  return { mount(m, ctx) { box = m; C = ctx; load(); }, summary };
 })();
 
 // ---------- the staff area: the teacher (everything) and admins such as the head of department (read-only) ----------
@@ -2171,7 +2213,7 @@ const STAFF = (() => {
     catch (e) { return HOME.page(`<section class="card msg">${e.message === "old-script" ? "The live class script needs updating first: paste the new Code.gs and deploy a new version." : "Couldn't reach the live class script. Try again in a moment."} <button type="button" class="link" data-back>Back</button></section>`), (app.querySelector("[data-back]").onclick = () => HOME.access()); }
     HOME.hsWrite("staff", { user: S.user || user(), key: key(), role: ROLE, name: S.name, at: Date.now() }); // lessons opened from here know who you are
     let back = ""; try { const r = JSON.parse(sessionStorage.getItem("jw-reload") || "null"); sessionStorage.removeItem("jw-reload"); if (r && Date.now() - r.at < 120000) back = r.tab || ""; } catch (e) { /* none */ }
-    show(tab || back || "dept");
+    show(tab || back || "home");
   }
   function askKey(msg) {
     HOME.split("staff", `<div class="access"><button type="button" class="link sp-back" data-back>Back to student sign-in</button><h1>Teachers and staff</h1><p class="sp-sub">Sign in with your username and key.</p><div class="note${msg ? " bad" : ""}" role="status">${E(msg || "")}</div><div class="signin"><label for="tu">Username</label><input id="tu" autocomplete="username" autocapitalize="none" spellcheck="false" value="${E(read("jw-live-user-last"))}">${HOME.pwBox("tk", "Key", 'autocomplete="current-password"')}<button type="button" class="go" data-go>Sign in</button><button type="button" class="link sp-forgot" data-forgot>Forgot your key?</button></div></div>`);
@@ -2227,23 +2269,93 @@ const STAFF = (() => {
     ov.querySelector("[data-ok]").onclick = save; [k0, k1, k2].forEach((x) => x.addEventListener("keydown", (e) => { if (e.key === "Enter") save(); }));
   }
   async function refresh() { try { const j = await get({ t: "staff", key: key() }); if (j.ok) S = j; } catch (e) { /* keep */ } }
-  const TABS = () => [...(T() ? [["teach", "Teach"]] : []), ["dept", OWN() || ROLE === "leader" ? "Department view" : "My classes"], ["due", "Outstanding work"], ["mark", T() ? `To mark${waiting().length + stuckOpen().length ? ` (${waiting().length + stuckOpen().length})` : ""}` : "Book questions"], ["notes", "Notes"], ["tests", "Unit tests"], ...(T() ? [["students", "Students"]] : []), ...(OWN() ? [["lessons", "Lessons"], ["access", "Accounts"], ["settings", "Settings"], ["health", "Health"]] : []), ["shelf", T() ? "📚 Books and classes" : "📚 Bookshelf"]];
+  // the side menu, in groups (set-up is the owner's only); TABS is every page in it
+  const NAVG = () => [
+    ["", [["home", "Home"], ...(T() ? [["teach", "Teach a lesson"]] : [])]],
+    ["Marking and feedback", [["mark", T() ? "To mark" : "Book questions", T() ? waiting().length + stuckOpen().length : 0], ["due", "Outstanding work"], ["notes", "Notes to students"]]],
+    ["Classes and students", [["shelf", T() ? "Books" : "Bookshelf"], ...(T() ? [["students", "Students"]] : []), ["dept", "Class analysis"], ["tests", "Unit tests"]]],
+    ...(OWN() ? [["Set-up", [["lessons", "Lessons"], ["access", "Staff accounts"], ["settings", "Settings"], ["health", "Health"]]]] : [])];
+  const TABS = () => NAVG().flatMap((g) => g[1]);
+  const navCount = () => { const b = app.querySelector('.side [data-t="mark"]'); if (!b || !T()) return; const n = waiting().length + stuckOpen().length; let c = b.querySelector(".snc");
+    if (!n) { if (c) c.remove(); return; } if (!c) { c = document.createElement("span"); c.className = "snc"; b.appendChild(c); } c.textContent = n; };
+  const SICON = { home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', teach: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>', mark: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+    due: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', notes: '<path d="M5 4h14v12l-4 4H5z"/><path d="M15 20v-4h4"/>', shelf: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>',
+    students: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.8 3.1 2.6 3.5 5.2"/>', dept: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    tests: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>', lessons: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>', access: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>', health: '<path d="M3 12h4l3-7 4 14 3-7h4"/>' };
   const waiting = () => S.bq.filter((b) => b.status === "waiting");
   const stuckOpen = () => (S.stuck || []).filter((x) => x.status === "open");
   function show(t, blank) { // blank: just the page frame (the student view fills it)
-    if (t === "shelf") return BOOKS.shelf(Object.assign(T() ? {} : { admin: true }, { onStudent: (c, n) => openStudent(c, n) }));
+    if (t === "shelf") return books();
     tab = t; window.__jwTab = t; // a Refresh comes back to this tab
-    app.innerHTML = `<header class="bar">${HOME.brand(30)}<span class="bar-sub">Staff</span><span class="sp"></span>${HOME.reloadBtn()}${HOME.darkBtn()}<span class="who">${E(OWN() ? S.user : S.name)} · ${OWN() ? "owner" : ROLE === "teacher" ? "teacher" : "read-only"}</span>${OWN() ? "" : `<button type="button" class="ghost" data-mykey>🔑 My key</button>`}<button type="button" class="ghost" data-off>Sign out</button></header>
-      ${!OWN() && S.mustChange ? `<div class="kb-warn">Your key was set by the owner. <button type="button" class="link" data-mykey2>Choose your own key</button></div>` : ""}
-      <nav class="stabs" aria-label="Staff area">${TABS().map(([k, l]) => `<button type="button" data-t="${k}" aria-current="${k === tab}">${E(l)}</button>`).join("")}</nav><main class="wide" data-main></main><footer>© J. Wilkinson 2026 · All rights reserved · version ${E(window.JWBUILT || "")}</footer>`;
+    const nav = NAVG().map(([h, items]) => `${h ? `<div class="sgrp">${E(h)}</div>` : ""}${items.map(([k, l, n]) => `<button type="button" data-t="${k}"${k === tab ? ' aria-current="page"' : ""}><svg class="sni" viewBox="0 0 24 24" aria-hidden="true">${SICON[k] || ""}</svg><span class="snl">${E(l)}</span>${n ? `<span class="snc">${n}</span>` : ""}</button>`).join("")}`).join("");
+    app.innerHTML = `<div class="shell sh-staff"><aside class="side"><div class="logo">${HOME.mark(36)}<span class="wm">Succeed<sup>Ed</sup></span><span class="sh-tag">Staff</span></div><nav aria-label="Staff area">${nav}</nav>
+      <div class="sfoot"><b>${E(OWN() ? (S.user || "Owner") : S.name)}</b><small>${OWN() ? "Owner" : ROLE === "teacher" ? "Teacher" : "Read-only"}</small><div class="sbtns">${HOME.reloadBtn()}${HOME.darkBtn()}</div>${OWN() ? "" : `<button type="button" class="ghost out sh-key" data-mykey>My key</button>`}<button type="button" class="ghost out" data-off>Sign out</button></div></aside>
+      <div class="mainw">${!OWN() && S.mustChange ? `<div class="kb-warn">Your key was set by the owner. <button type="button" class="link" data-mykey2>Choose your own key</button></div>` : ""}<main class="wide" data-main></main><footer>© J. Wilkinson 2026 · All rights reserved · version ${E(window.JWBUILT || "")}</footer></div></div>`;
     app.querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => show(b.dataset.t)));
     const mk = app.querySelector("[data-mykey]"); if (mk) mk.onclick = () => myKeyBox(false);
     const mk2 = app.querySelector("[data-mykey2]"); if (mk2) mk2.onclick = () => myKeyBox(true);
     app.querySelector("[data-off]").onclick = async (e) => { e.target.disabled = true; HOME.hsWrite("staff", null); await SIGNIN.staffOut(); setKey(""); S = null; tab = ""; HOME.access("You've signed out of the staff area, on every page of the site."); };
     const m = app.querySelector("[data-main]");
-    if (!TABS().some(([k]) => k === t)) t = tab = "dept";
+    if (!TABS().some(([k]) => k === t)) t = tab = "home";
     if (blank) return;
-    ({ teach: () => teachTab(m), dept: () => ANALYSIS.mount(m, key(), S, user()), due: () => DUE.mount(m, { get, post, key, own: OWN }), mark: () => marking(m), notes: () => notesTab(m), tests: () => testsTab(m), lessons: () => lessonsTab(m), students: () => studentsTab(m), access: () => accessTab(m), settings: () => settingsTab(m), health: () => healthTab(m) })[t]();
+    ({ home: () => homeTab(m), teach: () => teachTab(m), dept: () => ANALYSIS.mount(m, key(), S, user()), due: () => DUE.mount(m, { get, post, key, own: OWN }), mark: () => marking(m), notes: () => notesTab(m), tests: () => testsTab(m), lessons: () => lessonsTab(m), students: () => studentsTab(m), access: () => accessTab(m), settings: () => settingsTab(m), health: () => healthTab(m) })[t]();
+  }
+  // the bookshelf, opened on one class or with a name searched (set after it draws, so books.js, which every lesson carries, is unchanged)
+  const books = (o) => { o = o || {}; const p = BOOKS.shelf(Object.assign(T() ? {} : { admin: true }, { onStudent: (c, n) => openStudent(c, n) }));
+    if (o.cls || o.q) Promise.resolve(p).then(() => { const c = document.querySelector("[data-c]"), q = document.querySelector("[data-q]");
+      if (c && o.cls && [...c.options].some((x) => x.value === o.cls)) { c.value = o.cls; c.dispatchEvent(new Event("change")); }
+      if (q && o.q) { q.value = o.q; q.dispatchEvent(new Event("input")); } }); };
+
+  // ---- home: what needs the teacher today, their classes, and the work set this week ----
+  function homeTab(m) {
+    const h = new Date().getHours(), nm = /^owner$/i.test(String(S.name || "").trim()) ? "" : String(S.name || "").trim().split(/[\s,.]+/)[0], cls = Object.keys(S.classes || {}).sort();
+    const wait = waiting().sort((a, b) => a.at - b.at), stuck = stuckOpen().sort((a, b) => b.at - a.at), days = (t) => Math.max(0, Math.floor((Date.now() - t) / 864e5));
+    const tile = (go, n, label, sub, tone) => `<button type="button" class="sh-tile${tone ? " " + tone : ""}" data-go="${go}"><b>${n === null ? "…" : n}</b><span>${E(label)}</span><small data-sub="${go}">${E(sub)}</small></button>`;
+    m.innerHTML = `<div class="sh-head"><div><h1>${h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"}${nm ? ", " + E(nm) : ""}</h1><div class="sh-rule"></div>
+        <p>${E(new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }))} · ${cls.length} class${cls.length === 1 ? "" : "es"}</p></div>
+        <div class="sh-acts"><label class="sh-find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" placeholder="Find a student" aria-label="Find a student" data-find></label>${T() ? `<button type="button" class="sh-teach" data-go="teach">Teach a lesson</button>` : ""}</div></div>
+      <section class="sh-sec" aria-labelledby="sh-needs"><h2 id="sh-needs">Needs you</h2><div class="sh-tiles">
+        ${tile("mark", wait.length, T() ? "Book questions to mark" : "Book questions waiting", wait.length ? `Oldest waiting ${days(wait[0].at) ? days(wait[0].at) + " day" + (days(wait[0].at) === 1 ? "" : "s") : "today"}` : "Nothing waiting", "dark")}
+        ${tile("stuck", stuck.length, "Stuck on practice", stuck.length ? "3 wrong in a row: they've been told you know" : "Nobody stuck", stuck.length ? "red" : "")}
+        ${tile("due", null, "Redos not done yet", "Loading…", "")}
+        ${tile("late", null, "Overdue lessons", "Loading…", "amber")}</div></section>
+      <div class="sh-two">
+        <section class="sh-card" aria-labelledby="sh-stuck" id="sh-stuckc"><div class="sh-ch"><h2 id="sh-stuck">Stuck on practice</h2>${stuck.length > 4 ? `<button type="button" class="link" data-go="mark">See all ${stuck.length}</button>` : ""}</div>
+          ${stuck.length ? stuck.slice(0, 4).map((x) => `<div class="sh-row"><div><b>${E(x.name)}</b> <span class="muted">${E(x.cls)}</span><small>${E(x.lesson)} · ${E(x.q)} · ${x.n} wrong in a row · ${E(when(x.at))}</small></div><button type="button" class="sh-btn" data-stu="${E(x.cls)}" data-nm="${E(x.name)}">Open their work</button></div>`).join("") : `<p class="muted sh-none">Nobody is stuck on practice.</p>`}</section>
+        <section class="sh-card" aria-labelledby="sh-mark"><div class="sh-ch"><h2 id="sh-mark">${T() ? "Next to mark" : "Book questions waiting"}</h2>${wait.length ? `<button type="button" class="link" data-go="mark">${T() ? `Mark all ${wait.length}` : "See all"}</button>` : ""}</div>
+          ${wait.length ? wait.slice(0, 4).map((b) => `<button type="button" class="sh-row sh-rowb" data-bq="${E(b.id)}"><div><b>${E(b.name)}</b> <span class="muted">· ${E(b.lesson)} book question</span><small>${E(b.cls)} · attempt ${b.attempt} · handed in ${E(when(b.at))}</small></div><span class="sh-pill ${b.auto === "matches" ? "ok" : b.auto === "doesn't match" ? "bad" : ""}">${b.auto === "matches" ? "Answer matches" : b.auto === "doesn't match" ? "Doesn't match" : "Check by hand"}</span></button>`).join("") : `<p class="muted sh-none">Nothing to mark.</p>`}</section></div>
+      <section class="sh-sec" aria-labelledby="sh-cls"><div class="sh-ch"><h2 id="sh-cls">${T() ? "My classes" : "Classes"}</h2><button type="button" class="link" data-go="dept">Compare classes</button></div><div class="sh-classes" data-classes><p class="muted">Loading the classes' work…</p></div></section>
+      <section class="sh-card" aria-labelledby="sh-set"><div class="sh-ch"><h2 id="sh-set">Work set</h2><button type="button" class="link" data-go="due">${T() ? "Set work" : "See all"}</button></div><div data-sets><p class="muted">Loading the set lessons…</p></div></section>`;
+    const go = (k) => { if (k === "stuck") { const c = m.querySelector("#sh-stuckc"); if (c) c.scrollIntoView({ behavior: "smooth", block: "start" }); return; } if (k === "late") k = "due"; show(k); };
+    m.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => go(b.dataset.go)));
+    m.querySelectorAll("[data-stu]").forEach((b) => (b.onclick = () => openStudent(b.dataset.stu, b.dataset.nm)));
+    m.querySelectorAll("[data-bq]").forEach((b) => (b.onclick = () => { show("mark"); const mm = app.querySelector("[data-main]"), r = mm.querySelector(`.mrow[data-id="${CSS.escape(b.dataset.bq)}"]`); if (r) r.click(); }));
+    const f = m.querySelector("[data-find]"); f.onkeydown = (e) => { if (e.key === "Enter" && f.value.trim()) books({ q: f.value.trim() }); };
+    // the classes: each one's latest lesson, how many handed it in, and how many answers were right first time
+    ANALYSIS.data(key(), user()).then((A) => { const box = m.querySelector("[data-classes]"); if (!box || !box.isConnected) return;
+      if (!A) { box.innerHTML = `<p class="muted">Couldn't load the classes' work. Try Refresh.</p>`; return; }
+      const names = Object.keys(A.classes || {}).sort(); if (!names.length) { box.innerHTML = `<p class="muted">No classes yet. Add class lists in Books.</p>`; return; }
+      box.innerHTML = names.map((c) => { const ch = A.chapters.filter((x) => x.cls === c), n = (A.classes[c] || []).length;
+        const last = ch.slice().sort((a, b) => b.at - a.at)[0], L = last && last.lesson, these = ch.filter((x) => x.lesson === L), hd = new Set(these.filter((x) => x.handed).map((x) => nk(c, x.name))).size;
+        let tr = 0, f1 = 0; these.forEach((x) => (x.stats && x.stats.los || []).forEach((o) => { tr += o.tried || 0; f1 += o.first || 0; })); const rft = tr ? Math.round((100 * f1) / tr) : null, hp = n ? Math.round((100 * hd) / n) : 0;
+        return `<article class="sh-card sh-class"><div class="sh-ch"><h3>${E(c)}</h3><span class="muted">${n} student${n === 1 ? "" : "s"}</span></div>
+          <p class="sh-latest"><span class="muted">Latest lesson</span><br><b>${L ? `${E(L)} ${E(last.title || "")}` : "No work yet"}</b></p>
+          ${L ? `<div class="sh-meter"><div><span>Handed in</span><b>${hd} of ${n}</b></div><i><u style="width:${hp}%"></u></i></div><div class="sh-meter gold"><div><span>Right first time</span><b>${rft === null ? "–" : rft + "%"}</b></div><i><u style="width:${rft || 0}%"></u></i></div>` : ""}
+          <div class="sh-two-btn"><button type="button" class="sh-solid" data-cbooks="${E(c)}">Open books</button><button type="button" class="sh-line" data-cdept="${E(c)}">Class analysis</button></div></article>`; }).join("");
+      box.querySelectorAll("[data-cbooks]").forEach((b) => (b.onclick = () => books({ cls: b.dataset.cbooks })));
+      box.querySelectorAll("[data-cdept]").forEach((b) => (b.onclick = () => { ANALYSIS.setClass(b.dataset.cdept); show("dept"); })); });
+    // set work: overdue lessons, open redo requests, and each set lesson's progress
+    DUE.summary({ get, post, key, own: OWN }).then((U) => { if (!m.isConnected) return; const late = U.rows.filter((r) => r.overdue), lc = new Set(late.map((r) => r.set.cls));
+      const put = (k, n, sub) => { const t = m.querySelector(`.sh-tile[data-go="${k}"]`); if (t) { t.querySelector("b").textContent = n; t.querySelector("small").textContent = sub; } };
+      put("due", U.redo.length, U.redo.length ? `Asked of ${new Set(U.redo.map((r) => nk(r.cls, r.name))).size} student${new Set(U.redo.map((r) => nk(r.cls, r.name))).size === 1 ? "" : "s"}` : "None waiting");
+      put("late", late.length, late.length ? `Across ${lc.size} class${lc.size === 1 ? "" : "es"}` : "Nothing overdue");
+      const box = m.querySelector("[data-sets]"), wk = Date.now() - 7 * 864e5;
+      const sets = U.sets.filter((s) => !s.due || s.due >= wk || U.rows.some((r) => r.set === s && r.overdue)).sort((a, b) => (a.due || 9e15) - (b.due || 9e15));
+      box.innerHTML = !sets.length ? `<p class="muted sh-none">No lessons set at the moment.</p>` : `<div class="sh-scroll"><table class="sh-table"><thead><tr><th>Class</th><th>Lesson</th><th>Due</th><th class="sh-wcol">Finished</th><th>Overdue</th></tr></thead><tbody>${sets.map((s) => {
+        const rs = U.rows.filter((r) => r.set === s), done = rs.filter((r) => r.status === "complete" || r.status === "excused").length, od = rs.filter((r) => r.overdue).length, p = rs.length ? Math.round((100 * done) / rs.length) : 0;
+        return `<tr><td><b>${E(s.cls)}</b></td><td>${E(U.lname(s.lesson))}</td><td>${s.due ? E(new Date(s.due).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })) : "No deadline"}</td><td><div class="sh-mini"><i><u style="width:${p}%"></u></i><span>${done}/${rs.length}</span></div></td><td${od ? ' class="sh-od"' : ""}>${od}</td></tr>`; }).join("")}</tbody></table></div>`;
+    }).catch(() => { if (!m.isConnected) return; const b = m.querySelector("[data-sets]"); if (b) b.innerHTML = `<p class="muted">Couldn't load the set lessons. Try Refresh.</p>`; ["due", "late"].forEach((k) => { const t = m.querySelector(`.sh-tile[data-go="${k}"]`); if (t) { t.querySelector("b").textContent = "–"; t.querySelector("small").textContent = "Couldn't load"; } }); });
   }
   const classOpts = (sel, all) => `${all ? `<option value="">${all}</option>` : ""}${Object.keys(S.classes).sort().map((c) => `<option${c === sel ? " selected" : ""}>${E(c)}</option>`).join("")}`;
   const lessonTitle = (id) => { const l = (S.links || []).find((x) => x.id === id); return l ? l.title : (window.BQBANK && window.BQBANK[id] ? window.BQBANK[id].title : ""); };
@@ -2251,7 +2363,7 @@ const STAFF = (() => {
   // ---- book questions: mark the working in green, then correct or set another ----
   // one student's whole record, from Books and classes or the department view
   function openStudent(cls, name) {
-    const back = tab || "dept"; show(back, true); const m = app.querySelector("[data-main]"); app.querySelectorAll("[data-t]").forEach((b) => b.setAttribute("aria-current", "false"));
+    const back = tab || "home"; show(back, true); const m = app.querySelector("[data-main]"); app.querySelectorAll("[data-t]").forEach((b) => b.removeAttribute("aria-current"));
     ANALYSIS.student(m, cls, name, { key: key(), user: user(), staff: S, back: () => show(back), mark: (c, n) => { show("mark"); marking(app.querySelector("[data-main]"), { cls: c, lesson: "", show: "waiting", name: n }); } });
   }
   function marking(m, filt) {
@@ -2267,7 +2379,7 @@ const STAFF = (() => {
     m.querySelectorAll("[data-show]").forEach((b) => (b.onclick = () => { filt.show = b.dataset.show; marking(m, filt); }));
     m.querySelectorAll("[data-id]").forEach((b) => (b.onclick = () => markOne(m, list, list.findIndex((x) => x.id === b.dataset.id), filt)));
     m.querySelectorAll("[data-seen]").forEach((b) => (b.onclick = async () => { b.disabled = true; b.textContent = "Saving…";
-      try { const j = await post({ t: "stuckseen", key: key(), id: b.dataset.seen }); if (!j.ok) throw new Error(); const x = (S.stuck || []).find((y) => y.id === b.dataset.seen); if (x) { x.status = "seen"; x.seen = Date.now(); } marking(m, filt); const tb = app.querySelector('[data-t="mark"]'), lab = (TABS().find(([k]) => k === "mark") || [])[1]; if (tb && lab) tb.textContent = lab; } catch (e) { b.disabled = false; b.textContent = "Couldn't save. Try again"; } }));
+      try { const j = await post({ t: "stuckseen", key: key(), id: b.dataset.seen }); if (!j.ok) throw new Error(); const x = (S.stuck || []).find((y) => y.id === b.dataset.seen); if (x) { x.status = "seen"; x.seen = Date.now(); } marking(m, filt); navCount(); } catch (e) { b.disabled = false; b.textContent = "Couldn't save. Try again"; } }));
   }
   // students who got 3 similar practice questions wrong in a row: they've been told their teacher knows
   function stuckHTML() {
@@ -2305,7 +2417,7 @@ const STAFF = (() => {
     };
     m.querySelector("[data-ok]").onclick = () => send(true); m.querySelector("[data-no]").onclick = () => send(false);
   }
-  const updateTabs = () => { const b = app.querySelector('[data-t="mark"]'); if (b) b.textContent = T() ? `To mark${waiting().length ? ` (${waiting().length})` : ""}` : "Book questions"; };
+  const updateTabs = () => navCount();
 
   // ---- notes to students, outside lessons ----
   // ---- unit tests: every attempt by every student, best and latest, and each attempt question by question ----

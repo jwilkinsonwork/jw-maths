@@ -355,6 +355,43 @@ body{font-family:"Lexend","IBM Plex Sans",system-ui,sans-serif;background:#F3F6F
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
 .cols .redo,.cols .progress,.cols .notes{margin-bottom:24px}
 .mainw .xview>.link{margin-bottom:8px}
+/* ---- the staff home (sh-*): side menu in groups, what needs you, classes, set work. Only sh- names here: the student pages share this document ---- */
+.sh-staff .side .sgrp{font-size:12.5px;color:#B8D0D3;padding:14px 12px 4px;font-weight:500}
+.sh-staff .side nav{gap:1px}.sh-tag{margin-left:auto;font-size:11.5px;font-weight:600;background:rgba(255,255,255,.14);border-radius:999px;padding:3px 9px;letter-spacing:0}
+.sh-staff .sfoot .sh-key{margin-bottom:6px}
+.mainw main.wide{max-width:1240px}
+.sh-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:26px}
+.sh-head h1{font-size:38px;line-height:1.1;margin:0}.sh-rule{width:60px;height:5px;background:#F2B33D;border-radius:3px;margin:12px 0 10px}.sh-head p{margin:0;color:#4A5F64;font-size:16px}
+.sh-acts{display:flex;gap:12px;flex-wrap:wrap}
+.sh-find{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #D3DEE0;border-radius:12px;padding:0 14px;height:48px;min-width:230px}
+.sh-find svg{width:18px;height:18px;fill:none;stroke:#4A5F64;stroke-width:2;flex:none}.sh-find input{border:0;outline:0;font:inherit;font-size:16px;background:transparent;width:100%;padding:0;margin:0;box-shadow:none}
+.sh-find:focus-within{border-color:#0F4C5C;box-shadow:0 0 0 3px rgba(15,76,92,.18)}
+.sh-teach{height:48px;background:#F2B33D;color:#10292E;border:0;border-radius:12px;padding:0 24px;font:700 17px inherit;font-family:inherit;cursor:pointer}.sh-teach:hover{background:#F5C25F}
+.sh-sec{margin-bottom:26px}.sh-sec>h2,.sh-ch h2{font-size:21px;margin:0}
+.sh-ch{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px}.sh-ch h3{margin:0;font-size:19px}.sh-ch .link{font-weight:600;font-size:15px}
+.sh-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:12px}
+.sh-tile{background:#fff;border:1px solid #D3DEE0;color:#10292E;border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:5px;text-align:left;font:inherit;cursor:pointer}
+.sh-tile b{font-size:38px;line-height:1;font-weight:700}.sh-tile span{font-weight:700;font-size:16.5px}.sh-tile small{color:#4A5F64;font-size:13.5px}
+.sh-tile:hover{border-color:#0F4C5C}.sh-tile.dark{background:#0F3D45;border-color:#0F3D45;color:#fff}.sh-tile.dark small{color:#C9DDE0}
+.sh-tile.red b{color:#A3261C}.sh-tile.red{border-color:#F0C9C4}.sh-tile.amber b{color:#8A4B00}
+.sh-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:22px;align-items:start;margin-bottom:26px}
+.sh-card{background:#fff;border:1px solid #DCE5E6;border-radius:18px;padding:20px 22px}
+.sh-row{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid #E6EEEF;width:100%}.sh-row>div{flex:1;min-width:0}.sh-row small{display:block;color:#4A5F64;font-size:13.5px;margin-top:2px}
+.sh-rowb{background:none;border-left:0;border-right:0;border-bottom:0;font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:0}.sh-rowb:hover b{text-decoration:underline}
+.sh-none{margin:4px 0 0}
+.sh-btn{background:#F1F5F5;border:1px solid #C7D5D7;border-radius:10px;padding:9px 14px;font:600 14px inherit;font-family:inherit;color:#10292E;cursor:pointer;white-space:nowrap}.sh-btn:hover{border-color:#0F4C5C}
+.sh-pill{font-size:12.5px;font-weight:700;border-radius:999px;padding:4px 10px;background:#EEF2F3;color:#4A5F64;white-space:nowrap}.sh-pill.ok{background:#E3F3EA;color:#1F6B45}.sh-pill.bad{background:#FBE9E5;color:#A3261C}
+.sh-classes{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.sh-class{display:flex;flex-direction:column;gap:12px}.sh-class .sh-ch{margin:0}.sh-latest{margin:0;font-size:15px}
+.sh-meter>div{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}.sh-meter i,.sh-mini i{display:block;height:10px;background:#E3ECED;border-radius:999px;overflow:hidden}
+.sh-meter u,.sh-mini u{display:block;height:100%;background:#0F4C5C;border-radius:999px;text-decoration:none}.sh-meter.gold u{background:#F2B33D}
+.sh-two-btn{display:flex;gap:10px;margin-top:auto}.sh-two-btn button{flex:1;height:44px;border-radius:10px;font:700 15px inherit;font-family:inherit;cursor:pointer}
+.sh-solid{background:#0F3D45;color:#fff;border:0}.sh-solid:hover{background:#0F4C5C}.sh-line{background:#fff;color:#0F3D45;border:1.5px solid #0F3D45}.sh-line:hover{background:#F1F5F5}
+.sh-scroll{overflow-x:auto}.sh-table{width:100%;border-collapse:collapse;font-size:15px;min-width:600px}.sh-table th{text-align:left;color:#4A5F64;font-size:13px;font-weight:600;padding:8px 10px}
+.sh-table td{padding:12px 10px;border-top:1px solid #E6EEEF}.sh-table th:first-child,.sh-table td:first-child{padding-left:0}.sh-wcol{width:32%}
+.sh-mini{display:flex;align-items:center;gap:10px}.sh-mini i{flex:1;height:8px}.sh-od{color:#8A4B00;font-weight:700}
+html.jw-dark .sh-tile.dark{filter:invert(1) hue-rotate(180deg)}
+@media (max-width:820px){.sh-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sh-tile{padding:14px}.sh-tile b{font-size:30px}.sh-tile span{font-size:15px}.sh-head h1{font-size:30px}.sh-find{min-width:0;flex:1}.sh-acts{width:100%}.sh-two{grid-template-columns:1fr}.sh-staff .side .sgrp{display:none}.sh-tag{display:none}}
 html.jw-dark .side,html.jw-dark .duecard{filter:invert(1) hue-rotate(180deg)}
 @media print{html.jw-dark .side,html.jw-dark .duecard{filter:none}.side{display:none}.shell{display:block}}
 @media (max-width:1000px){.cols{grid-template-columns:1fr}}
@@ -371,7 +408,7 @@ html = f'''<!DOCTYPE html>
 <script>window.BOOKS_URL = {json.dumps(live)}; window.JW_PAGES = {json.dumps(gh)};
 (() => {{ // error reports from the home page and the staff area go to the live class script too
   const seen = {{}}; let n = 0, built = {json.dumps(__import__('datetime').datetime.utcnow().strftime('%Y-%m-%d %H:%M'))};
-  const send = (msg, detail) => {{ try {{ if (n >= 15 || seen[msg]) return; seen[msg] = 1; n++; fetch(window.BOOKS_URL, {{ method: "POST", headers: {{ "Content-Type": "text/plain" }}, body: JSON.stringify({{ t: "err", where: document.querySelector(".stabs") ? "staff area" : "home page", v: built, msg: String(msg).slice(0, 300), detail: String(detail || "").slice(0, 1200), who: (document.querySelector(".who") || {{}}).textContent || "not signed in", ua: navigator.userAgent }}) }}).catch(() => {{}}); }} catch (e) {{ /* never a problem itself */ }} }};
+  const send = (msg, detail) => {{ try {{ if (n >= 15 || seen[msg]) return; seen[msg] = 1; n++; fetch(window.BOOKS_URL, {{ method: "POST", headers: {{ "Content-Type": "text/plain" }}, body: JSON.stringify({{ t: "err", where: document.querySelector(".sh-staff") ? "staff area" : "home page", v: built, msg: String(msg).slice(0, 300), detail: String(detail || "").slice(0, 1200), who: (document.querySelector(".who") || {{}}).textContent || "not signed in", ua: navigator.userAgent }}) }}).catch(() => {{}}); }} catch (e) {{ /* never a problem itself */ }} }};
   window.JWREPORT = send; window.JWBUILT = built;
   addEventListener("error", (e) => {{ if (e.message) send(e.message, `${{(e.filename || "").slice(-40)}}:${{e.lineno}}:${{e.colno}} ${{(e.error && e.error.stack) || ""}}`); }});
   addEventListener("unhandledrejection", (e) => {{ const r = e.reason || {{}}; send("Unhandled: " + String(r.message || r).slice(0, 200), r.stack || ""); }});

@@ -151,5 +151,7 @@ const DUE = (() => {
       q("[data-hs]").onclick = () => send({ t: "holidays", list: [...hl.querySelectorAll("tr")].map((tr) => ({ name: tr.querySelector("[data-hn]").value, from: tr.querySelector("[data-hf]").value, to: tr.querySelector("[data-ht]").value || tr.querySelector("[data-hf]").value })) }, "Holidays saved. Deadlines you set from now on skip them.");
     }
   }
-  return { mount(m, ctx) { box = m; C = ctx; load(); } };
+  // for the staff home: every set lesson judged for every student, plus the redo requests still open
+  async function summary(ctx) { C = ctx; const j = await C.get({ t: "outstanding", key: C.key() }); if (!j.ok) throw new Error(j.error || "no"); D = j; return { rows: allRows(), sets: D.sets, redo: D.redo || [], students: D.students, now: D.now, lname }; }
+  return { mount(m, ctx) { box = m; C = ctx; load(); }, summary };
 })();
