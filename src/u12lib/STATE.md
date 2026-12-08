@@ -178,3 +178,4 @@ Live Drive ids (00:00 08-12 republish of every lesson; home unchanged): manifest
 - Book chapter now lists each practice similar question (`tp-…~cN`) with ✓/✗ under its practice question, and the run status.
 - Test added: /tmp/mxt/t30_book.py (opens a student's book chapter and checks the open hand-in is full-size).
 - Live: manifest 1Z_dY8aX30-A8zQvEEWCq0d8y93OGyUpX, home c344fa3921ff, lessons 19:31–19:35; older batch trashed.
+- 19:44 LESSON: a release is NOT live when the Drive upload finishes. Loaders read the Firebase Hosting copy's manifest first; the script copies the newest Drive manifest there on its 10-minute hostingCheck (several 1-minute runs when many pages change). Until then everyone gets the previous pages. After an urgent fix: ask J to run copyLessonsNow in the editor, and only say "live" once it logs "Done". Trashing old Drive files does not stop Firebase serving them.
