@@ -341,7 +341,7 @@ html.jw-dark .side,html.jw-dark .duecard{filter:invert(1) hue-rotate(180deg)}
 <div id="app"></div>
 <script>window.BOOKS_URL = "https://script.google.com/macros/s/AKfycbxW8AnIA09oX_ah8CICjAockfJD67rDUxPj0BhLV6TXI-c6hOMXl1qXwzTSty5GjXc/exec"; window.JW_PAGES = "https://jwilkinsonwork.github.io/jw-maths/dist/";
 (() => { // error reports from the home page and the staff area go to the live class script too
-  const seen = {}; let n = 0, built = "2026-12-08 19:31";
+  const seen = {}; let n = 0, built = "2026-12-08 20:13";
   const send = (msg, detail) => { try { if (n >= 15 || seen[msg]) return; seen[msg] = 1; n++; fetch(window.BOOKS_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ t: "err", where: document.querySelector(".stabs") ? "staff area" : "home page", v: built, msg: String(msg).slice(0, 300), detail: String(detail || "").slice(0, 1200), who: (document.querySelector(".who") || {}).textContent || "not signed in", ua: navigator.userAgent }) }).catch(() => {}); } catch (e) { /* never a problem itself */ } };
   window.JWREPORT = send; window.JWBUILT = built;
   addEventListener("error", (e) => { if (e.message) send(e.message, `${(e.filename || "").slice(-40)}:${e.lineno}:${e.colno} ${(e.error && e.error.stack) || ""}`); });
@@ -1147,19 +1147,24 @@ const HOME = (() => {
     m = k.match(/^a(\d+)-(\w+)-/); if (m) return `L.O.${+m[1] + 1} ${m[2]}`; m = k.match(/^tp-(\w+)-/); if (m) return `${m[1]} practice`; return /^exA/.test(k) ? "exit ticket" : k; };
   const TARGET = ["key words, concept checks and the exit ticket", "green (green questions and bronze practice)", "yellow (green and yellow questions, bronze and silver practice)", "red (every question)"];
   const dueWhen = (ms) => { const d = new Date(+ms), h = d.getHours(), m = d.getMinutes(); return `${d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}, ${h % 12 || 12}${m ? ":" + String(m).padStart(2, "0") : ""}${h < 12 ? "am" : "pm"}`; };
+  // how far a student is through one lesson: the questions it asks of them at level lv, from their latest saved record of it
+  function progOf(id, lv, thr) {
+    id = String(id).toUpperCase(); const rows = D.rows.filter((r) => String(r[5]).toUpperCase() === id).sort((a, b) => b[0] - a[0]);
+    let st = null; for (const r of rows) { try { const j = JSON.parse((D.stats || {})[r[7]] || "null"); if (j && j.req) { st = j; break; } } catch (e) { /* a damaged record */ } }
+    const handed = rows.some((r) => !/^In progress/.test(r[8])), req = st ? st.req.filter((q) => needOf(q[0], lv)) : [];
+    const done = req.filter((q) => q[1]).length, right = req.filter((q) => q[1] && q[2] === 1).length, wrong = req.filter((q) => q[1] && q[2] === 0).length;
+    const miss = []; req.forEach((q) => { if (!q[1]) { const g = grpOf(q[0]); if (!miss.includes(g)) miss.push(g); } });
+    const pct = right + wrong ? Math.round((100 * right) / (right + wrong)) : null;
+    const k = req.length ? (!done ? "new" : done < req.length ? "going" : pct !== null && pct < thr ? "check" : "done") : handed ? "done" : rows.length ? "going" : "new";
+    return { req: req.length, done, miss, pct, k, handed, rows: rows.length, frac: k === "done" ? 1 : req.length ? done / req.length : 0 };
+  }
   function setWork(L) {
     const due = D.due; if (!due || !due.sets || !due.sets.length) return null;
     const lv = due.level === null || due.level === undefined ? 1 : +due.level, now = Date.now();
     const all = due.sets.map((s) => {
-      const id = String(s.lesson).toUpperCase(), rows = D.rows.filter((r) => String(r[5]).toUpperCase() === id).sort((a, b) => b[0] - a[0]);
-      let st = null; for (const r of rows) { try { const j = JSON.parse(D.stats[r[7]] || "null"); if (j && j.req) { st = j; break; } } catch (e) { /* a damaged record */ } }
-      const handed = rows.some((r) => !/^In progress/.test(r[8])), req = st ? st.req.filter((q) => needOf(q[0], lv)) : [];
-      const done = req.filter((q) => q[1]).length, right = req.filter((q) => q[1] && q[2] === 1).length, wrong = req.filter((q) => q[1] && q[2] === 0).length;
-      const miss = []; req.forEach((q) => { if (!q[1]) { const g = grpOf(q[0]); if (!miss.includes(g)) miss.push(g); } });
-      const pct = right + wrong ? Math.round((100 * right) / (right + wrong)) : null;
-      const k = req.length ? (!done ? "new" : done < req.length ? "going" : pct !== null && pct < due.thr ? "check" : "done") : handed ? "done" : rows.length ? "going" : "new";
+      const id = String(s.lesson).toUpperCase(), g = progOf(id, lv, due.thr);
       const x = L.find((l) => String(l.id).toUpperCase() === id) || (D.links || []).find((l) => String(l.id).toUpperCase() === id) || null;
-      return { s, id, x, title: (x && x.title) || s.title || "", req: req.length, done, miss, pct, k, frac: k === "done" ? 1 : req.length ? done / req.length : 0, late: !!(s.due && s.due < now && k !== "done") };
+      return Object.assign({ s, id, x, title: (x && x.title) || s.title || "", late: !!(s.due && s.due < now && g.k !== "done") }, g);
     });
     // this week: anything still to do, and anything due from now on
     const week = all.filter((i) => i.k !== "done" || (i.s.due && i.s.due >= now)).sort((a, b) => (a.k === "done") - (b.k === "done") || (b.late - a.late) || ((a.s.due || 9e15) - (b.s.due || 9e15)));
@@ -1185,10 +1190,17 @@ const HOME = (() => {
   }
   // when nothing is set: their latest lesson, ready to carry on
   function latestCard(latest, P) {
-    if (!latest || P) return ""; const [k] = status(latest.id); if (k === "done") return "";
+    if (!latest || P) return "";
+    const lv = D.due && D.due.level !== null && D.due.level !== undefined ? +D.due.level : 1, g = progOf(latest.id, lv, (D.due && D.due.thr) || 0), pc = Math.round(g.frac * 100);
+    const k = g.handed && g.k !== "check" ? "done" : g.k === "new" && g.rows ? "going" : g.k, label = k === "done" ? "Look again" : k === "new" ? "Open" : "Carry on";
+    const note = k === "done" ? (g.req && g.done < g.req ? `Handed in · ${g.done} of ${g.req} done` : "Handed in. Well done!") : k === "check" ? `All ${g.req} done, but only ${g.pct}% right. Check the ones you got wrong.`
+      : g.req ? `${g.done} of ${g.req} done${g.miss.length ? ` · still to do: ${E(g.miss.join(", "))}` : ""}` : k === "going" ? "You've started this one." : "You haven't started this one yet.";
+    const btn = inside(latest.id) ? `<button type="button" class="dc-go" data-open="${E(latest.id)}">${label}</button>` : latest.url ? `<a class="dc-go" href="${E(latest.url)}" target="_blank" rel="noopener">${label}</a>` : "";
     return `<section class="duecard soft"><div class="dc-top"><span class="dc-chip">${(D.classLessons || {})[latest.id] ? "Your class's latest lesson" : "Up next"}</span></div><h2>${E(latest.id)} · ${E(latest.title || "")}</h2>
-      <div class="dc-row"><p>${k === "going" ? "You've started this one." : "You haven't started this one yet."}</p>${inside(latest.id) ? `<button type="button" class="dc-go" data-open="${E(latest.id)}">${k === "going" ? "Carry on" : "Open"}</button>` : latest.url ? `<a class="dc-go" href="${E(latest.url)}" target="_blank" rel="noopener">Open</a>` : ""}</div></section>`;
+      <div class="dc-bar" role="progressbar" aria-label="How much of this lesson is done" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pc}"><i style="width:${pc}%"></i></div>
+      <div class="dc-row"><p>${note}</p>${btn}</div></section>`;
   }
+
 
   function home(notShared) {
     NAV = "home";

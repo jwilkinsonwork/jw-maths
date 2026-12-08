@@ -52,8 +52,8 @@ p{color:var(--muted);line-height:1.5;margin:10px 0 0;font-size:16px}
 .tt b{display:block;font-size:17px} .tt small{color:var(--muted);font-size:13px}
 .st{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
 .st.done{background:var(--okbg);color:var(--ok)} .st.going{background:var(--midbg);color:var(--mid)} .st.new{background:#EEF3F4;color:var(--muted)}
-.open{display:inline-grid;place-items:center;height:40px;padding:0 18px;border-radius:9px;background:var(--pet);color:#fff;text-decoration:none;font-weight:700;min-width:118px}
-.done .open{background:#fff;color:var(--pet);border:1.5px solid var(--pet)}
+.opn{display:inline-grid;place-items:center;height:40px;padding:0 18px;border-radius:9px;background:var(--pet);color:#fff;text-decoration:none;font-weight:700;min-width:118px}
+.done .opn{background:#fff;color:var(--pet);border:1.5px solid var(--pet)}
 .teach .thead{display:flex;justify-content:space-between;gap:20px;align-items:flex-end;margin-bottom:20px} .tbtn{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .teach .thead p{max-width:520px}
 .links{width:100%;border-collapse:collapse;table-layout:fixed} .links th:nth-child(1){width:92px} .links th:nth-child(2){width:27%} .links th:nth-child(3){width:19%} .links th:nth-child(5){width:36px} .links th{text-align:left;font-size:13px;color:var(--muted);padding:0 6px 8px}
@@ -76,7 +76,7 @@ p{color:var(--muted);line-height:1.5;margin:10px 0 0;font-size:16px}
 @media (max-width:900px){.du-t thead{display:none}.du-t tr{display:block;border-top:1px solid var(--rule);padding:6px 0}.du-t td{display:block;border:0;padding:3px 6px}}
 /* home: notes, book questions, parents */
 .who-pick{display:flex;background:#EEF3F4;border-radius:10px;padding:4px;margin-bottom:8px}.who-pick button{flex:1;height:38px;border:0;border-radius:8px;background:transparent;font-weight:600;cursor:pointer;color:var(--muted)}.who-pick button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(11,31,36,.12)}
-.redo{margin-bottom:30px;background:#fff;border:1px solid var(--rule);border-radius:14px;padding:18px 20px}.redo.has{background:#FFF8E6;border:1.5px solid var(--gold)}.redo .rh{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.redo .none{margin:10px 0 0;color:var(--muted)}.redo .rb{display:flex;flex-direction:column;gap:6px}.redo .open.alt{background:#fff;color:var(--pet);border:1.5px solid var(--pet)}.redo h2{margin:0 0 4px}.redo h2 .ask{font-size:13px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--gold);color:var(--ink);vertical-align:3px}.redo ol{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}.redo li{display:flex;gap:14px;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--rule);border-radius:12px;padding:12px 14px}.redo li.done{opacity:.75}.redo li p{margin:4px 0}.redo .parts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.redo .parts span{font-size:13px;font-weight:700;background:var(--midbg);color:var(--mid);border-radius:99px;padding:2px 10px}.redo small{color:var(--muted)}
+.redo{margin-bottom:30px;background:#fff;border:1px solid var(--rule);border-radius:14px;padding:18px 20px}.redo.has{background:#FFF8E6;border:1.5px solid var(--gold)}.redo .rh{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.redo .none{margin:10px 0 0;color:var(--muted)}.redo .rb{display:flex;flex-direction:column;gap:6px}.redo .opn.alt{background:#fff;color:var(--pet);border:1.5px solid var(--pet)}.redo h2{margin:0 0 4px}.redo h2 .ask{font-size:13px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--gold);color:var(--ink);vertical-align:3px}.redo ol{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}.redo li{display:flex;gap:14px;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--rule);border-radius:12px;padding:12px 14px}.redo li.done{opacity:.75}.redo li p{margin:4px 0}.redo .parts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.redo .parts span{font-size:13px;font-weight:700;background:var(--midbg);color:var(--mid);border-radius:99px;padding:2px 10px}.redo small{color:var(--muted)}
 .progress{margin-bottom:30px;background:#fff;border:1px solid var(--rule);border-radius:14px;padding:18px 20px}.progress .ph{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.progress h2{margin:0}.progress .pf{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.progress select{height:38px;border-radius:8px;border:1.5px solid var(--rule);padding:0 10px;font:inherit}.progress .pchart{overflow-x:auto;margin-top:6px}
 .notes{margin-bottom:30px}.notes h2 .new,.notes h2 .ask{font-size:13px;font-weight:700;padding:3px 9px;border-radius:999px;vertical-align:3px;margin-left:6px}.notes h2 .new{background:var(--gold);color:var(--ink)}.notes h2 .ask{background:#FBE9E5;color:var(--red)}
 .note-card{background:#fff;border:1px solid var(--rule);border-left:5px solid var(--pet);border-radius:12px;padding:14px 18px;margin-bottom:10px}.note-card.unseen{border-left-color:var(--gold);box-shadow:0 2px 10px rgba(242,179,61,.25)}
@@ -123,7 +123,7 @@ p{color:var(--muted);line-height:1.5;margin:10px 0 0;font-size:16px}
 .kw-tr{display:block;font-weight:600;color:var(--mid);font-size:17px;margin-top:2px}
 .lv-key{display:flex;gap:8px}.how{background:#fff;border:1px solid var(--rule);border-radius:12px;padding:14px 18px}.how h3{margin:0 0 8px;font-size:16px;color:var(--pet)}.how ul{list-style:none;margin:0;padding:0}
 .how li{display:grid;grid-template-columns:90px 1fr auto;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--rule)}.how li:first-child{border-top:0}.how .st{text-align:center}.how-t small{display:block;color:var(--muted);font-size:13px}
-@media (max-width:760px){.tools{grid-template-columns:1fr 1fr}.dn-list li{grid-template-columns:32px 1fr}.dn-list .open{grid-column:2;justify-self:start}.kw{grid-template-columns:1fr}.how li{grid-template-columns:1fr}}
+@media (max-width:760px){.tools{grid-template-columns:1fr 1fr}.dn-list li{grid-template-columns:32px 1fr}.dn-list .opn{grid-column:2;justify-self:start}.kw{grid-template-columns:1fr}.how li{grid-template-columns:1fr}}
 /* unit tests */
 .ut{display:flex;justify-content:space-between;align-items:center;gap:16px;background:#fff;border:1px solid var(--rule);border-radius:12px;padding:14px 18px}.ut h3{margin:0;font-size:17px}.ut p{margin:4px 0 0;font-size:14px}
 .ut-start ul{margin:0 0 14px;padding-left:20px;line-height:1.6}.ut-calc{display:flex;gap:18px;margin:6px 0 4px;font-weight:600}
@@ -170,13 +170,13 @@ main.wide{max-width:1180px}
 .okmsg{color:var(--ok);font-weight:700}
 .xc{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:2px 6px;margin:1px 2px 1px 0;white-space:nowrap}.xc.g{background:#DFF1E6;color:#17603A}.xc.a{background:#FCEFCF;color:#7A5200}.xc.r{background:#F8DCD6;color:#9B2C1F}.xc.n{background:#EEF3F4;color:var(--muted)}.stud tbody th{font-weight:600}.stud tbody th small{display:block;color:var(--muted);font-weight:500}.st.new{background:#EEF3F4;color:var(--muted)}.shead .link{margin-bottom:6px}
 .lesson-wait{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px;text-align:center;font-size:18px;color:var(--ink)}.lesson-wait p{max-width:440px;line-height:1.5;margin:0}.lesson-wait button{font:700 16px var(--body);padding:10px 22px;border-radius:9px;border:0;background:#0E3B43;color:#fff;cursor:pointer}.lw-spin{width:38px;height:38px;border-radius:50%;border:4px solid #D5DEE2;border-top-color:#0E3B43;animation:lwsp 0.9s linear infinite}@keyframes lwsp{to{transform:rotate(360deg)}}@media (prefers-reduced-motion: reduce){.lw-spin{animation:none}}.lesson-ov{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column}.lesson-bar{display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;background:#0B2F35;color:#fff;font-size:14px;flex:none}.lesson-bar button{background:transparent;border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:7px;height:30px;padding:0 12px;font-weight:600;cursor:pointer}.lesson-bar .lmsg{opacity:.85}.lesson-host{flex:1;min-height:0;display:flex;flex-direction:column}.lesson-host iframe{width:100%;height:100%;border:0;display:block}
-button.open{border:0;cursor:pointer;font:inherit;font-weight:700}
+button.opn{border:0;cursor:pointer;font:inherit;font-weight:700}
 .det{white-space:pre-wrap;font-size:12px;background:#F4F7F8;border-radius:8px;padding:8px 10px;max-height:220px;overflow:auto}.okline{background:var(--okbg);color:var(--ok);border-radius:9px;padding:8px 12px;font-weight:600}.lt{margin-top:12px}.lt td.warn{background:#F8DCD6;color:#9B2C1F;font-weight:700}
 .ltab{min-width:1040px}.links.ltab th:nth-child(1){width:60px}.links.ltab th:nth-child(2){width:88px}.links.ltab th:nth-child(3){width:21%}.links.ltab th:nth-child(4){width:15%}.links.ltab th:nth-child(5){width:11%}.links.ltab th:nth-child(7){width:150px}.links.ltab th:nth-child(8){width:36px}
 /* the student's lessons: latest first, missed lessons, then everything, searchable */
 .latest{background:var(--pet);color:#fff;border-radius:16px;padding:20px 24px;margin-bottom:22px}.latest .eyebrow{display:inline-block;background:var(--gold);color:var(--ink);font-weight:700;font-size:13px;border-radius:999px;padding:3px 11px}
 .latest .lt{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;margin-top:10px}.latest h2{font-size:26px;margin:0;color:#fff}.latest p{color:rgba(255,255,255,.8);margin:4px 0 0}
-.latest .lr{display:flex;align-items:center;gap:12px}.latest .open{background:var(--gold);color:var(--ink);height:48px;font-size:17px;min-width:150px}.latest .st{background:rgba(255,255,255,.16);color:#fff}.latest .tt,.latest .bq{margin-top:10px}
+.latest .lr{display:flex;align-items:center;gap:12px}.latest .opn{background:var(--gold);color:var(--ink);height:48px;font-size:17px;min-width:150px}.latest .st{background:rgba(255,255,255,.16);color:#fff}.latest .tt,.latest .bq{margin-top:10px}
 .missed{background:#fff;border:1px solid var(--rule);border-left:5px solid var(--red);border-radius:14px;padding:16px 20px;margin-bottom:22px}.missed h2{margin:0}.missed p{margin:4px 0 12px}.missed .lessons{border:0}.missed .lessons li{padding:12px 4px}
 .all .allh{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}.all .allh h2{margin:0}
 .lfil{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.lfil input,.lfil select{height:40px;border:1.5px solid var(--rule);border-radius:8px;padding:0 10px;background:#fff;font-size:15px}.lfil input{width:200px}
@@ -239,7 +239,7 @@ td.hm{text-align:center;font-weight:700;min-width:64px}td.hm.g{background:#DFF1E
 @media print{.bar,.stabs,footer,.filters,.dvbtn,.bq-ov{display:none!important}main{padding:0;max-width:none}body{background:#fff}.card,.kpi{break-inside:avoid;border-color:#ccc}.kpis{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr 1fr}}
 @media (max-width:1000px){.kpis{grid-template-columns:repeat(3,1fr)}.two,.mgrid{grid-template-columns:1fr}.mrow{grid-template-columns:1fr 1fr}}
 @media (max-width:820px){.access{grid-template-columns:1fr;gap:20px}.access .intro{padding-top:0}.access>.link{grid-column:1;margin:0}.hello{flex-direction:column;align-items:flex-start}
-.lessons li{grid-template-columns:38px 1fr;gap:10px}.lessons .st{grid-column:2;justify-self:start}.lessons .open{grid-column:2;justify-self:start}.who{display:none}
+.lessons li{grid-template-columns:38px 1fr;gap:10px}.lessons .st{grid-column:2;justify-self:start}.lessons .opn{grid-column:2;justify-self:start}.who{display:none}
 .links thead{display:none}.links tr{display:grid;grid-template-columns:1fr 1fr;gap:4px;border-bottom:1px solid var(--rule);padding:8px 0}.links td:nth-child(4){grid-column:1/-1}.teach .thead{flex-direction:column;align-items:flex-start}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
@@ -341,7 +341,7 @@ html.jw-dark .side,html.jw-dark .duecard{filter:invert(1) hue-rotate(180deg)}
 <div id="app"></div>
 <script>window.BOOKS_URL = "https://script.google.com/macros/s/AKfycbxW8AnIA09oX_ah8CICjAockfJD67rDUxPj0BhLV6TXI-c6hOMXl1qXwzTSty5GjXc/exec"; window.JW_PAGES = "https://jw-maths-live.web.app/pages/";
 (() => { // error reports from the home page and the staff area go to the live class script too
-  const seen = {}; let n = 0, built = "2026-12-08 18:13";
+  const seen = {}; let n = 0, built = "2026-12-08 20:13";
   const send = (msg, detail) => { try { if (n >= 15 || seen[msg]) return; seen[msg] = 1; n++; fetch(window.BOOKS_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ t: "err", where: document.querySelector(".stabs") ? "staff area" : "home page", v: built, msg: String(msg).slice(0, 300), detail: String(detail || "").slice(0, 1200), who: (document.querySelector(".who") || {}).textContent || "not signed in", ua: navigator.userAgent }) }).catch(() => {}); } catch (e) { /* never a problem itself */ } };
   window.JWREPORT = send; window.JWBUILT = built;
   addEventListener("error", (e) => { if (e.message) send(e.message, `${(e.filename || "").slice(-40)}:${e.lineno}:${e.colno} ${(e.error && e.error.stack) || ""}`); });
@@ -1130,7 +1130,7 @@ const HOME = (() => {
     const missed = P ? [] : byClass.filter((x) => x !== latest && status(x.id)[0] === "new"); // lessons their class has done that they haven't
     const units = []; L.forEach((x) => { let u = units.find((v) => v.name === (x.unit || "Lessons")); if (!u) units.push((u = { name: x.unit || "Lessons", ls: [], last: 0 })); u.ls.push(x); u.last = Math.max(u.last, CLx[x.id] ? CLx[x.id].at : 0); });
     units.sort((a, b) => b.last - a.last); // the unit they're on first; lessons stay in the order saved in the Lessons tab
-    const openBtn = (x, k) => { if (P) return ""; const label = k === "done" ? "Look again" : k === "going" ? "Carry on" : "Open"; return inside(x.id) ? `<button type="button" class="open" data-open="${E(x.id)}">${label}</button>` : `<a class="open" href="${E(x.url)}" target="_blank" rel="noopener">${label}</a>`; };
+    const openBtn = (x, k) => { if (P) return ""; const label = k === "done" ? "Look again" : k === "going" ? "Carry on" : "Open"; return inside(x.id) ? `<button type="button" class="opn" data-open="${E(x.id)}">${label}</button>` : `<a class="opn" href="${E(x.url)}" target="_blank" rel="noopener">${label}</a>`; };
     const bqRow = (x) => { const b = bqState(x); if (!b || (b.k === "later" && !b.tries.length && !/\d/.test(b.label))) return ""; return `<button type="button" class="bq ${b.k}" data-bq="${E(x.id)}"${!b.open && !b.tries.length ? " disabled" : ""}>✎ ${E(P && b.open ? (b.tries.length ? "Book question: not right yet" : "Book question: not answered yet") : b.label)}</button>`; };
     return { P, L, CLx, latest, missed, units, openBtn, bqRow };
   }
@@ -1147,19 +1147,24 @@ const HOME = (() => {
     m = k.match(/^a(\d+)-(\w+)-/); if (m) return `L.O.${+m[1] + 1} ${m[2]}`; m = k.match(/^tp-(\w+)-/); if (m) return `${m[1]} practice`; return /^exA/.test(k) ? "exit ticket" : k; };
   const TARGET = ["key words, concept checks and the exit ticket", "green (green questions and bronze practice)", "yellow (green and yellow questions, bronze and silver practice)", "red (every question)"];
   const dueWhen = (ms) => { const d = new Date(+ms), h = d.getHours(), m = d.getMinutes(); return `${d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}, ${h % 12 || 12}${m ? ":" + String(m).padStart(2, "0") : ""}${h < 12 ? "am" : "pm"}`; };
+  // how far a student is through one lesson: the questions it asks of them at level lv, from their latest saved record of it
+  function progOf(id, lv, thr) {
+    id = String(id).toUpperCase(); const rows = D.rows.filter((r) => String(r[5]).toUpperCase() === id).sort((a, b) => b[0] - a[0]);
+    let st = null; for (const r of rows) { try { const j = JSON.parse((D.stats || {})[r[7]] || "null"); if (j && j.req) { st = j; break; } } catch (e) { /* a damaged record */ } }
+    const handed = rows.some((r) => !/^In progress/.test(r[8])), req = st ? st.req.filter((q) => needOf(q[0], lv)) : [];
+    const done = req.filter((q) => q[1]).length, right = req.filter((q) => q[1] && q[2] === 1).length, wrong = req.filter((q) => q[1] && q[2] === 0).length;
+    const miss = []; req.forEach((q) => { if (!q[1]) { const g = grpOf(q[0]); if (!miss.includes(g)) miss.push(g); } });
+    const pct = right + wrong ? Math.round((100 * right) / (right + wrong)) : null;
+    const k = req.length ? (!done ? "new" : done < req.length ? "going" : pct !== null && pct < thr ? "check" : "done") : handed ? "done" : rows.length ? "going" : "new";
+    return { req: req.length, done, miss, pct, k, handed, rows: rows.length, frac: k === "done" ? 1 : req.length ? done / req.length : 0 };
+  }
   function setWork(L) {
     const due = D.due; if (!due || !due.sets || !due.sets.length) return null;
     const lv = due.level === null || due.level === undefined ? 1 : +due.level, now = Date.now();
     const all = due.sets.map((s) => {
-      const id = String(s.lesson).toUpperCase(), rows = D.rows.filter((r) => String(r[5]).toUpperCase() === id).sort((a, b) => b[0] - a[0]);
-      let st = null; for (const r of rows) { try { const j = JSON.parse(D.stats[r[7]] || "null"); if (j && j.req) { st = j; break; } } catch (e) { /* a damaged record */ } }
-      const handed = rows.some((r) => !/^In progress/.test(r[8])), req = st ? st.req.filter((q) => needOf(q[0], lv)) : [];
-      const done = req.filter((q) => q[1]).length, right = req.filter((q) => q[1] && q[2] === 1).length, wrong = req.filter((q) => q[1] && q[2] === 0).length;
-      const miss = []; req.forEach((q) => { if (!q[1]) { const g = grpOf(q[0]); if (!miss.includes(g)) miss.push(g); } });
-      const pct = right + wrong ? Math.round((100 * right) / (right + wrong)) : null;
-      const k = req.length ? (!done ? "new" : done < req.length ? "going" : pct !== null && pct < due.thr ? "check" : "done") : handed ? "done" : rows.length ? "going" : "new";
+      const id = String(s.lesson).toUpperCase(), g = progOf(id, lv, due.thr);
       const x = L.find((l) => String(l.id).toUpperCase() === id) || (D.links || []).find((l) => String(l.id).toUpperCase() === id) || null;
-      return { s, id, x, title: (x && x.title) || s.title || "", req: req.length, done, miss, pct, k, frac: k === "done" ? 1 : req.length ? done / req.length : 0, late: !!(s.due && s.due < now && k !== "done") };
+      return Object.assign({ s, id, x, title: (x && x.title) || s.title || "", late: !!(s.due && s.due < now && g.k !== "done") }, g);
     });
     // this week: anything still to do, and anything due from now on
     const week = all.filter((i) => i.k !== "done" || (i.s.due && i.s.due >= now)).sort((a, b) => (a.k === "done") - (b.k === "done") || (b.late - a.late) || ((a.s.due || 9e15) - (b.s.due || 9e15)));
@@ -1185,10 +1190,17 @@ const HOME = (() => {
   }
   // when nothing is set: their latest lesson, ready to carry on
   function latestCard(latest, P) {
-    if (!latest || P) return ""; const [k] = status(latest.id); if (k === "done") return "";
+    if (!latest || P) return "";
+    const lv = D.due && D.due.level !== null && D.due.level !== undefined ? +D.due.level : 1, g = progOf(latest.id, lv, (D.due && D.due.thr) || 0), pc = Math.round(g.frac * 100);
+    const k = g.handed && g.k !== "check" ? "done" : g.k === "new" && g.rows ? "going" : g.k, label = k === "done" ? "Look again" : k === "new" ? "Open" : "Carry on";
+    const note = k === "done" ? (g.req && g.done < g.req ? `Handed in · ${g.done} of ${g.req} done` : "Handed in. Well done!") : k === "check" ? `All ${g.req} done, but only ${g.pct}% right. Check the ones you got wrong.`
+      : g.req ? `${g.done} of ${g.req} done${g.miss.length ? ` · still to do: ${E(g.miss.join(", "))}` : ""}` : k === "going" ? "You've started this one." : "You haven't started this one yet.";
+    const btn = inside(latest.id) ? `<button type="button" class="dc-go" data-open="${E(latest.id)}">${label}</button>` : latest.url ? `<a class="dc-go" href="${E(latest.url)}" target="_blank" rel="noopener">${label}</a>` : "";
     return `<section class="duecard soft"><div class="dc-top"><span class="dc-chip">${(D.classLessons || {})[latest.id] ? "Your class's latest lesson" : "Up next"}</span></div><h2>${E(latest.id)} · ${E(latest.title || "")}</h2>
-      <div class="dc-row"><p>${k === "going" ? "You've started this one." : "You haven't started this one yet."}</p>${inside(latest.id) ? `<button type="button" class="dc-go" data-open="${E(latest.id)}">${k === "going" ? "Carry on" : "Open"}</button>` : latest.url ? `<a class="dc-go" href="${E(latest.url)}" target="_blank" rel="noopener">Open</a>` : ""}</div></section>`;
+      <div class="dc-bar" role="progressbar" aria-label="How much of this lesson is done" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pc}"><i style="width:${pc}%"></i></div>
+      <div class="dc-row"><p>${note}</p>${btn}</div></section>`;
   }
+
 
   function home(notShared) {
     NAV = "home";
@@ -1252,7 +1264,7 @@ const HOME = (() => {
     const R = (D.redo || []).slice().sort((a, b) => (b.done || b.at) - (a.done || a.at)), open = R.filter((r) => r.status === "open"), done = R.filter((r) => r.status === "done"), show = REDOF === "done" ? done : open;
     const row = (r) => { const x = L.find((l) => l.id === r.lesson), can = !P && r.status === "open" && x && inside(x.id);
       return `<li class="${r.status}"><div><b>${E(r.lesson)} ${E((x && x.title) || r.title || "")}</b><span class="parts">${r.parts.map((p) => `<span>${E(PARTNAME(p, r.labels))}</span>`).join("")}</span>${r.note ? `<p>“${E(r.note)}”</p>` : ""}<small>${r.status === "open" ? `Asked ${day(r.at)}` : `Asked ${day(r.at)} · ✓ redone and handed in ${day(r.done)}`}</small></div>
-        <div class="rb">${can ? `<button type="button" class="open" data-open="${E(x.id)}">Redo it</button>` : r.status === "open" && x && x.url && !P ? `<a class="open" href="${E(x.url)}" target="_blank" rel="noopener">Redo it</a>` : ""}${r.status === "done" ? `<button type="button" class="open alt" data-inbook="${E(r.lesson)}">See it in ${P ? "their" : "my"} book</button>` : ""}</div></li>`; };
+        <div class="rb">${can ? `<button type="button" class="opn" data-open="${E(x.id)}">Redo it</button>` : r.status === "open" && x && x.url && !P ? `<a class="opn" href="${E(x.url)}" target="_blank" rel="noopener">Redo it</a>` : ""}${r.status === "done" ? `<button type="button" class="opn alt" data-inbook="${E(r.lesson)}">See it in ${P ? "their" : "my"} book</button>` : ""}</div></li>`; };
     return `<section class="redo${open.length ? " has" : ""}" data-redosec><div class="rh"><h2>To redo${open.length ? ` <span class="ask">${open.length}</span>` : ""}</h2><div class="seg" role="group" aria-label="Show"><button type="button" data-rf="open" aria-pressed="${REDOF === "open"}">To do (${open.length})</button><button type="button" data-rf="done" aria-pressed="${REDOF === "done"}">Redone (${done.length})</button></div></div>
       ${show.length ? `<p class="muted">${REDOF === "done" ? (P ? "Work they redid and handed in again. Their book keeps every hand-in." : "Work you redid and handed in again. Your book keeps every hand-in, newest first.") : P ? "Their teacher has asked them to finish or redo these." : "Your teacher has asked you to finish or redo these. Open the lesson: anything you got wrong starts afresh, and what you handed in before stays in your book. Hand in again when you've finished."}</p><ol>${show.map(row).join("")}</ol>`
         : `<p class="none">${REDOF === "done" ? "Nothing redone yet." : P ? "Nothing to redo." : "Nothing to redo. Well done!"}</p>`}</section>`;
@@ -1381,7 +1393,7 @@ const HOME = (() => {
 
   // ---- the "Do next" list at the top of the page ----
   function nextHTML(L, latest, missed, compact) {
-    const it = [], add = (icon, text, sub, btn, attr, k) => it.push(`<li class="dn-${k || "go"}"><span class="dn-i" aria-hidden="true">${icon}</span><span class="dn-t"><b>${E(text)}</b>${sub ? `<small>${E(sub)}</small>` : ""}</span><button type="button" class="open" ${attr}>${E(btn)}</button></li>`);
+    const it = [], add = (icon, text, sub, btn, attr, k) => it.push(`<li class="dn-${k || "go"}"><span class="dn-i" aria-hidden="true">${icon}</span><span class="dn-t"><b>${E(text)}</b>${sub ? `<small>${E(sub)}</small>` : ""}</span><button type="button" class="opn" ${attr}>${E(btn)}</button></li>`);
     if (latest) { const [k] = status(latest.id); if (k !== "done") add(k === "going" ? "▶" : "★", `${k === "going" ? "Carry on" : "Today's lesson"}: ${latest.title || latest.id}`, latest.id, k === "going" ? "Carry on" : "Open", `data-open="${E(latest.id)}"`); }
     missed.forEach((x) => add("↺", `Catch up: ${x.title || x.id}`, `Your class did this on ${day((D.classLessons || {})[x.id].at)}`, "Open", `data-open="${E(x.id)}"`, "warn"));
     L.forEach((x) => { const b = bqState(x); if (b && b.open) add("✎", b.k === "again" ? `Book question: try again (${x.id})` : `Book question: ${x.title || x.id}`, b.k === "again" ? "Your teacher sent it back with a new question" : "A question from this lesson, written by hand", "Answer it", `data-bq="${E(x.id)}"`, b.k === "again" ? "warn" : "go"); });
@@ -1586,7 +1598,7 @@ const HOME = (() => {
     const U = testUnits(L), mine = D.tests || [];
     const body = view("Unit tests", `${TEST_N.easy + TEST_N.medium + TEST_N.hard} questions from the lessons you've had in a unit, easy first and harder at the end; harder questions are worth more marks. Aim to finish in ${TEST_MIN} minutes. Nothing is marked until you hand in the whole test; then you see your marks and how to do any you got wrong. Take it as often as you like: the questions change every time.`,
       U.length ? U.map((u) => { const t = mine.filter((x) => x.unit === u.k), best = t.length ? Math.max(...t.map((x) => x.score)) : null, last = t[t.length - 1], going = lsGet(tKey(u.k), null), G = diagGroup(t);
-        return `<section class="ut"><div><h3>${E(u.name)}</h3><p>${u.ls.length} lesson${u.ls.length === 1 ? "" : "s"} · ${t.length ? `${t.length} attempt${t.length === 1 ? "" : "s"} · best ${best}/${last.max} · last ${day(last.at)}` : "not tried yet"}${t.length ? ` · <b>${E(G.title)}</b>` : ""}</p></div><span class="ut-btns">${G.g === "planning" ? `<button type="button" class="link" data-plan="${E(u.k)}">Practise planning</button>` : ""}<button type="button" class="open" data-ut="${E(u.k)}">${going ? "Carry on" : t.length ? "Try again" : "Start"}</button></span></section>`; }).join("")
+        return `<section class="ut"><div><h3>${E(u.name)}</h3><p>${u.ls.length} lesson${u.ls.length === 1 ? "" : "s"} · ${t.length ? `${t.length} attempt${t.length === 1 ? "" : "s"} · best ${best}/${last.max} · last ${day(last.at)}` : "not tried yet"}${t.length ? ` · <b>${E(G.title)}</b>` : ""}</p></div><span class="ut-btns">${G.g === "planning" ? `<button type="button" class="link" data-plan="${E(u.k)}">Practise planning</button>` : ""}<button type="button" class="opn" data-ut="${E(u.k)}">${going ? "Carry on" : t.length ? "Try again" : "Start"}</button></span></section>`; }).join("")
         : `<section class="card msg">No unit tests yet. They appear here when your teacher has put lessons on your page.</section>`);
     body.querySelectorAll("[data-ut]").forEach((b) => (b.onclick = () => testStart(L, U.find((u) => u.k === b.dataset.ut))));
     body.querySelectorAll("[data-plan]").forEach((b) => (b.onclick = () => planView(L, U.find((u) => u.k === b.dataset.plan))));
@@ -2546,7 +2558,7 @@ const STAFF = (() => {
     links.filter((x) => HOME.inside(x.id)).map(fix).forEach(add); HOME.catalogue().forEach((c) => add({ id: c.id, title: c.title, unit: c.unit })); // in the order of the Lessons tab, then any not in it yet
     const other = links.filter((x) => x.url && !HOME.inside(x.id));
     const units = []; L.forEach((x) => { let u = units.find((v) => v.name === (x.unit || "Lessons")); if (!u) units.push((u = { name: x.unit || "Lessons", ls: [] })); u.ls.push(x); });
-    m.querySelector("[data-tl]").innerHTML = (units.map((u) => `<section class="unit"><h2>${E(u.name)}</h2><ol class="lessons">${u.ls.map((x, i) => `<li><span class="num">${i + 1}</span><span class="tt"><b>${E(x.title || x.id)}</b><small>${E(x.id)}</small></span><span></span><button type="button" class="open" data-teachit="${E(x.id)}">Open to teach</button></li>`).join("")}</ol></section>`).join("") || `<p class="empty">No lessons are published to open here yet.</p>`)
+    m.querySelector("[data-tl]").innerHTML = (units.map((u) => `<section class="unit"><h2>${E(u.name)}</h2><ol class="lessons">${u.ls.map((x, i) => `<li><span class="num">${i + 1}</span><span class="tt"><b>${E(x.title || x.id)}</b><small>${E(x.id)}</small></span><span></span><button type="button" class="opn" data-teachit="${E(x.id)}">Open to teach</button></li>`).join("")}</ol></section>`).join("") || `<p class="empty">No lessons are published to open here yet.</p>`)
       + (other.length ? `<p class="muted">Still pasted the old way (open them from your site): ${other.map((x) => E(x.id)).join(", ")}.</p>` : "");
     m.querySelectorAll("[data-teachit]").forEach((b) => (b.onclick = () => HOME.openLesson(L.find((x) => x.id === b.dataset.teachit), "teacher")));
   }

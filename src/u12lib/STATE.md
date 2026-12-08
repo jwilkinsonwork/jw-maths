@@ -179,3 +179,10 @@ Live Drive ids (00:00 08-12 republish of every lesson; home unchanged): manifest
 - Test added: /tmp/mxt/t30_book.py (opens a student's book chapter and checks the open hand-in is full-size).
 - Live: manifest 1Z_dY8aX30-A8zQvEEWCq0d8y93OGyUpX, home c344fa3921ff, lessons 19:31–19:35; older batch trashed.
 - 19:44 LESSON: a release is NOT live when the Drive upload finishes. Loaders read the Firebase Hosting copy's manifest first; the script copies the newest Drive manifest there on its 10-minute hostingCheck (several 1-minute runs when many pages change). Until then everyone gets the previous pages. After an urgent fix: ask J to run copyLessonsNow in the editor, and only say "live" once it logs "Done". Trashing old Drive files does not stop Firebase serving them.
+
+## 2026-12-08 20:14 — home only: latest-lesson card stays after hand-in, with a progress bar
+- J: the "carry on" card vanished once the class's latest lesson was handed in (latestCard returned "" when done), and it never had a progress bar.
+- home.js: progOf(id, lv, thr) (shared with setWork, same logic); latestCard always shows the latest lesson with a bar (questions done at the class's set level, default green), "x of y done · still to do …", "Handed in. Well done!" / "Look again" once handed in.
+- Staff and student views are ONE home page (?teacher opens staff): any CSS added for students reaches the staff book view too.
+- Test: /tmp/mxt/t31_latest.py.
+- Drive: home 803435f161d2 (1Ef9dBnY284kY6lm0SnB5K_HrO45oJNY_), manifest 1EojuKEDY4KXTPeKp6h48hVfddDt_0vzU. Lessons unchanged. Firebase copy of the 19:35 lessons was still running (copied 18:58); old home c344fa and manifest 1Z_dY8 kept until the copy logs Done, then trash them.
