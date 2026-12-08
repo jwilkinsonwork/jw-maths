@@ -10,7 +10,7 @@ RTDB = {}
 LINKS = []
 ERRORS = []
 AUTH_OFF = {"on": False}
-UTESTS = []; ADMINS = []; SETTINGS = {"parentOn": False, "bqDays": 7}; EXTRA = {}; BQ = []; NOTES = []; REPLIES = []; BQINK = {}; NOTEINK = {}
+UTESTS = []; ADMINS = []; SETTINGS = {"parentOn": False, "bqDays": 7, "pmark": "box"}; STUCK = []; EXTRA = {}; BQ = []; NOTES = []; REPLIES = []; BQINK = {}; NOTEINK = {}
 import uuid
 import hashlib
 ACCOUNTS = []; OWNER = {"user": ""}; OWNERS = {}
@@ -115,7 +115,7 @@ class H(BaseHTTPRequestHandler):
             if not ok: return self.send({"ok": False, "error": "code"})
             rd = [{"id": r["id"], "at": r["at"], "parts": r["parts"], "note": r["note"]} for r in redo_of(q.get("cls") or "", q.get("name")) if r["lesson"] == q.get("lesson") and r["status"] == "open"]
             c = (q.get("cls") or "").upper(); L = (q.get("lesson") or "").upper(); st = next((x for x in SETS if x["cls"] == c and x["lesson"] == L), None); lv = EXTRA.get(c + "|" + nk(q.get("name")), {}).get("level")
-            need = {"set": bool(st), "due": st["due"] if st else 0, "level": rule_of(c)["level"] if lv is None else lv, "thr": rule_of(c)["thr"], "excused": (c + "|" + nk(q.get("name")) + "|" + L) in EXCUSED}
+            need = {"set": bool(st), "due": st["due"] if st else 0, "level": rule_of(c)["level"] if lv is None else lv, "thr": rule_of(c)["thr"], "pm": SETTINGS.get("pmark", "box"), "excused": (c + "|" + nk(q.get("name")) + "|" + L) in EXCUSED}
             return self.send({"ok": True, "sv": SAVES.get((q.get("lesson"), c + "|" + nk(q.get("name")))), "redo": rd, "need": need})
         if q.get("t") == "drafts": return self.send({"n": sum(DRAFTS.values())})
         if q.get("t") == "mv":
@@ -256,7 +256,7 @@ class H(BaseHTTPRequestHandler):
             for x in CLASSES:
                 if may_see(w, x["cls"]): o.setdefault(x["cls"], []).append(x["name"])
             see = lambda x: may_see(w, x["cls"])
-            res = {"ok": True, "role": w["role"], "name": w["name"], "user": w["user"], "mustChange": bool(w.get("mc")), "classes": {k: sorted(v) for k, v in o.items()}, "settings": SETTINGS, "links": LINKS, "bq": [b for b in BQ if see(b)], "notes": [n for n in NOTES if see(n)], "replies": [r for r in REPLIES if see(r)], "groups": {k: v["groups"] for k, v in EXTRA.items() if may_see(w, k.split("|")[0])}}
+            res = {"ok": True, "role": w["role"], "name": w["name"], "user": w["user"], "mustChange": bool(w.get("mc")), "classes": {k: sorted(v) for k, v in o.items()}, "settings": SETTINGS, "links": LINKS, "bq": [b for b in BQ if see(b)], "notes": [n for n in NOTES if see(n)], "replies": [r for r in REPLIES if see(r)], "groups": {k: v["groups"] for k, v in EXTRA.items() if may_see(w, k.split("|")[0])}, "stuck": [x for x in STUCK if see(x)]}
             if w["role"] != "leader": res["pcodes"] = {k: v["pcode"] for k, v in EXTRA.items() if v.get("pcode") and may_edit(w, k.split("|")[0])}
             if w["role"] == "owner": res["mail"] = dict(MAIL, me="owner@gmail.com")
             if w["role"] == "owner": res["accounts"] = [{"user": a["u"], "name": a["name"], "role": a["role"], "at": 1, "email": a.get("e", ""), "mc": a.get("mc", 0)} for a in ACCOUNTS]; res["owners"] = OWNERS; res["allClasses"] = sorted({x["cls"] for x in CLASSES})
@@ -510,10 +510,23 @@ class H(BaseHTTPRequestHandler):
                 if not u or u == OWNER["user"]: OWNERS.pop(c.upper(), None)
                 elif any(x["u"] == u and x["role"] == "teacher" for x in new): OWNERS[c.upper()] = u
             return self.send({"ok": True, "accounts": [{"user": a["u"], "name": a["name"], "role": a["role"], "at": 1, "email": a.get("e", ""), "mc": a.get("mc", 0)} for a in new], "owners": OWNERS})
+        if d.get("t") == "stuck":
+            if not can(d): return self.send({"ok": False, "error": "code"})
+            c = (d.get("cls") or "").upper(); hit = [x for x in STUCK if x["cls"] == c and nk(x["name"]) == nk(d.get("name")) and x["lesson"] == d.get("lesson") and x["k"] == d.get("k") and x["status"] == "open"]
+            if hit: hit[0]["n"] = max(hit[0]["n"], int(d.get("n") or 0)); hit[0]["at"] = int(time.time() * 1000); return self.send({"ok": True, "id": hit[0]["id"]})
+            STUCK.append({"id": "s%d" % (len(STUCK) + 1), "at": int(time.time() * 1000), "cls": c, "name": d.get("name"), "lesson": d.get("lesson"), "q": d.get("q", ""), "n": int(d.get("n") or 0), "status": "open", "seen": 0, "k": d.get("k")})
+            return self.send({"ok": True, "id": STUCK[-1]["id"]})
+        if d.get("t") == "stuckseen":
+            w = who(d)
+            if not w: return self.send({"ok": False, "error": "key"})
+            for x in STUCK:
+                if x["id"] in (d.get("ids") or [d.get("id")]) and may_see(w, x["cls"]): x["status"] = "seen"; x["seen"] = int(time.time() * 1000)
+            return self.send({"ok": True})
         if d.get("t") == "settings":
             if (who(d) or {}).get("role") != "owner": return self.send({"ok": False, "error": "key"})
             if "parentOn" in d: SETTINGS["parentOn"] = bool(d["parentOn"])
             if "bqDays" in d: SETTINGS["bqDays"] = max(0, min(60, int(d["bqDays"] or 0)))
+            if "pmark" in d: SETTINGS["pmark"] = "self" if d["pmark"] == "self" else "box"
             return self.send({"ok": True, "settings": SETTINGS})
         if d.get("t") == "groups":
             w = who(d)

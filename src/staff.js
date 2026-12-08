@@ -77,8 +77,9 @@ const STAFF = (() => {
     ov.querySelector("[data-ok]").onclick = save; [k0, k1, k2].forEach((x) => x.addEventListener("keydown", (e) => { if (e.key === "Enter") save(); }));
   }
   async function refresh() { try { const j = await get({ t: "staff", key: key() }); if (j.ok) S = j; } catch (e) { /* keep */ } }
-  const TABS = () => [...(T() ? [["teach", "Teach"]] : []), ["dept", OWN() || ROLE === "leader" ? "Department view" : "My classes"], ["due", "Outstanding work"], ["mark", T() ? `To mark${waiting().length ? ` (${waiting().length})` : ""}` : "Book questions"], ["notes", "Notes"], ["tests", "Unit tests"], ...(T() ? [["students", "Students"]] : []), ...(OWN() ? [["lessons", "Lessons"], ["access", "Accounts"], ["settings", "Settings"], ["health", "Health"]] : []), ["shelf", T() ? "📚 Books and classes" : "📚 Bookshelf"]];
+  const TABS = () => [...(T() ? [["teach", "Teach"]] : []), ["dept", OWN() || ROLE === "leader" ? "Department view" : "My classes"], ["due", "Outstanding work"], ["mark", T() ? `To mark${waiting().length + stuckOpen().length ? ` (${waiting().length + stuckOpen().length})` : ""}` : "Book questions"], ["notes", "Notes"], ["tests", "Unit tests"], ...(T() ? [["students", "Students"]] : []), ...(OWN() ? [["lessons", "Lessons"], ["access", "Accounts"], ["settings", "Settings"], ["health", "Health"]] : []), ["shelf", T() ? "📚 Books and classes" : "📚 Bookshelf"]];
   const waiting = () => S.bq.filter((b) => b.status === "waiting");
+  const stuckOpen = () => (S.stuck || []).filter((x) => x.status === "open");
   function show(t, blank) { // blank: just the page frame (the student view fills it)
     if (t === "shelf") return BOOKS.shelf(Object.assign(T() ? {} : { admin: true }, { onStudent: (c, n) => openStudent(c, n) }));
     tab = t; window.__jwTab = t; // a Refresh comes back to this tab
@@ -108,12 +109,21 @@ const STAFF = (() => {
     const list = S.bq.filter((b) => (!filt.cls || b.cls === filt.cls) && (!filt.name || b.name === filt.name) && (!filt.lesson || b.lesson === filt.lesson) && (filt.show === "all" || (filt.show === "waiting" ? b.status === "waiting" : b.status !== "waiting"))).sort((a, b) => (filt.show === "waiting" ? a.at - b.at : b.at - a.at));
     const lessons = [...new Set(S.bq.map((b) => b.lesson))].sort((a, b) => lnum(a) - lnum(b));
     m.innerHTML = `<div class="shead"><div><h1>${T() ? "Book questions to mark" : "Book questions"}</h1><p>Students answer one question for each lesson in their book, writing the working by hand. ${T() ? "Check the working, mark it in green, then say whether it's right. If it isn't, they get a new question with different numbers and see your feedback." : "This is a read-only view of the marking."}</p></div></div>
+      ${stuckHTML()}
       <div class="filters"><select data-f="cls" aria-label="Class">${classOpts(filt.cls, "All classes")}</select><select data-f="lesson" aria-label="Lesson"><option value="">All lessons</option>${lessons.map((l) => `<option${l === filt.lesson ? " selected" : ""}>${E(l)}</option>`).join("")}</select>
       <div class="seg">${[["waiting", "To mark"], ["marked", "Marked"], ["all", "All"]].map(([k, l]) => `<button type="button" data-show="${k}" aria-pressed="${filt.show === k}">${l}</button>`).join("")}</div><span class="count">${list.length} shown</span></div>
       ${list.length ? `<div class="mlist">${list.map((b) => `<button type="button" class="mrow" data-id="${E(b.id)}"><span class="who2"><b>${E(b.name)}</b><small>${E(b.cls)}</small></span><span><b>${E(b.lesson)}</b> ${E(lessonTitle(b.lesson))}<small>Attempt ${b.attempt} · handed in ${when(b.at)}</small></span><span class="auto ${b.auto === "matches" ? "y" : b.auto === "doesn't match" ? "n" : ""}">${b.auto === "matches" ? "Answer matches" : b.auto === "doesn't match" ? "Answer doesn't match" : "Check by hand"}</span><span class="st ${b.status === "correct" ? "done" : b.status === "waiting" ? "going" : "bad"}">${b.status === "correct" ? "✓ Correct" : b.status === "waiting" ? "To mark" : "Not yet"}</span></button>`).join("")}</div>` : `<p class="empty">${filt.show === "waiting" ? "Nothing to mark. 🎉" : "No book questions here yet."}</p>`}`;
     m.querySelectorAll("[data-f]").forEach((s) => (s.onchange = () => { filt[s.dataset.f] = s.value; marking(m, filt); }));
     m.querySelectorAll("[data-show]").forEach((b) => (b.onclick = () => { filt.show = b.dataset.show; marking(m, filt); }));
     m.querySelectorAll("[data-id]").forEach((b) => (b.onclick = () => markOne(m, list, list.findIndex((x) => x.id === b.dataset.id), filt)));
+    m.querySelectorAll("[data-seen]").forEach((b) => (b.onclick = async () => { b.disabled = true; b.textContent = "Saving…";
+      try { const j = await post({ t: "stuckseen", key: key(), id: b.dataset.seen }); if (!j.ok) throw new Error(); const x = (S.stuck || []).find((y) => y.id === b.dataset.seen); if (x) { x.status = "seen"; x.seen = Date.now(); } marking(m, filt); const tb = app.querySelector('[data-t="mark"]'), lab = (TABS().find(([k]) => k === "mark") || [])[1]; if (tb && lab) tb.textContent = lab; } catch (e) { b.disabled = false; b.textContent = "Couldn't save. Try again"; } }));
+  }
+  // students who got 3 similar practice questions wrong in a row: they've been told their teacher knows
+  function stuckHTML() {
+    const L0 = stuckOpen().sort((a, b) => b.at - a.at); if (!L0.length || !T()) return "";
+    return `<section class="card stuck"><h2>Stuck on practice (${L0.length})</h2><p>These students got 3 similar questions wrong in a row on a practice question. They've been told you know, and they're still trying. Check their notepad in the lesson, or leave them a note, then mark it seen.</p>
+      <div class="mlist">${L0.map((x) => `<div class="mrow"><span class="who2"><b>${E(x.name)}</b><small>${E(x.cls)}</small></span><span><b>${E(x.lesson)}</b> ${E(lessonTitle(x.lesson))}<small>${E(x.q)} · ${x.n} wrong in a row · ${when(x.at)}</small></span><button type="button" class="go" data-seen="${E(x.id)}">Seen</button></div>`).join("")}</div></section>`;
   }
   async function markOne(m, list, i, filt) {
     const b = list[i]; if (!b) return marking(m, filt);
@@ -350,11 +360,14 @@ const STAFF = (() => {
         <label class="switch"><input type="checkbox" data-po${st.parentOn ? " checked" : ""}> Parents can sign in</label></section>
       <section class="card set"><h2>Book questions</h2><p>Each lesson's book question opens this many days after the student's lesson, so it checks what they remember (spaced retrieval). 0 means straight after the lesson. You can also open or turn off a lesson's question on the Lessons tab.</p>
         <label>Days after the lesson <input type="number" min="0" max="60" data-days value="${st.bqDays}" style="width:80px"></label></section>
+      <section class="card set"><h2>Practice: similar questions</h2><p>When a student doesn't get full marks on a practice question, similar questions with new numbers follow until they get 3 right in a row. They always write their method in the notepad. Choose how those similar questions are marked. If a student gets 3 wrong in a row, you'll see them under <b>To mark</b>, and they're told you know.</p>
+        <label class="switch"><input type="radio" name="pmark" value="box" data-pm${st.pmark !== "self" ? " checked" : ""}> They type the answer and the page checks it</label><br>
+        <label class="switch"><input type="radio" name="pmark" value="self" data-pm${st.pmark === "self" ? " checked" : ""}> They mark their own work against the answer</label></section>
       <div class="lrow"><span class="sp"></span><span class="note" data-note>${E(note || "")}</span><button type="button" class="go" data-save>Save settings</button></div>
       ${mailCard(S.mail)}`;
     mailWire(m);
     m.querySelector("[data-save]").onclick = async () => { const nt = m.querySelector("[data-note]"); nt.textContent = "Saving…";
-      try { const j = await post({ t: "settings", key: key(), parentOn: m.querySelector("[data-po]").checked, bqDays: +m.querySelector("[data-days]").value || 0 }); if (!j.ok) throw new Error(); S.settings = j.settings; settingsTab(m, "Saved."); } catch (e) { nt.textContent = "Couldn't save. Try again."; } };
+      try { const j = await post({ t: "settings", key: key(), parentOn: m.querySelector("[data-po]").checked, bqDays: +m.querySelector("[data-days]").value || 0, pmark: (m.querySelector("[data-pm]:checked") || {}).value || "box" }); if (!j.ok) throw new Error(); S.settings = j.settings; settingsTab(m, "Saved."); } catch (e) { nt.textContent = "Couldn't save. Try again."; } };
   }
   // ---- who students' emails (forgotten book codes) come from ----
   const MAILRE = /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[a-z]{2,}$/i;

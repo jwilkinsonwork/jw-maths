@@ -153,3 +153,14 @@ Live Drive ids (00:00 08-12 republish of every lesson; home unchanged): manifest
 ## 2026-12-08 17:25 — book view: "✕ Close" → "← Back"
 - books.js overlay header button now "← Back" (home, lessons, books page). Full publish: manifest 18bRkBDUG2vo0qva6AhmEgGQ7c3QwHNYM, home 70c6b6b46fab (1O8EcR5P-9L-L8E6pZteybRDUv_7onLgr); 15:20 lesson batch + 17:12 home/manifest trashed.
 - t26_back (new) passes.
+
+## 2026-12-08 18:17 — Practice: 3 right in a row (all 68 lessons)
+- Written practice short of full marks now starts a chain of similar questions (PCHAIN in lesson.html) until 3 right in a row. Replaces the single twin (u12-l4 twins no longer used).
+- Questions come from the lesson's own SIM generators: web/pmap.json maps each practice question (tier-i) to 1–4 activity slots in the same L.O. (built by /tmp/pq/match.py: text similarity + tier preference; extra slots only where variety was low). build.py injects L.pmap.
+- Marking: Settings → "Practice: similar questions" (pmark box|self, default box). Box = answer box checked by the page, one go, working in the notepad first. Self = wCard against "method written out" + "final answer".
+- After 1 wrong in a row: hint; after 2: How-to steps; after 3: flag (POST t:"stuck" → "Stuck" sheet, one open row per question) + live help pill if live; student sees "Your teacher has been told".
+- Staff: To mark tab shows "Stuck on practice" with Seen (t:"stuckseen"); count added to the tab.
+- Hand-in row: "then 3 similar questions right in a row (n tried)"; reqItems counts a finished chain as right.
+- Code.gs changed (settings.pmark, needFor.pm, Stuck sheet, stuck/stuckseen). Needs pasting + Manage deployments.
+- Checked: all 1,020 practice keys generate ≥6 different questions in 8, model answers pass checkPart; test t27_chain.py.
+- Live: manifest 1-eLoASzt2cNBcy0oR6F3ckOa8giusDjE, home cd46892a3975; 17:21–17:24 batch trashed.

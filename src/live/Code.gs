@@ -54,6 +54,8 @@ function doPost(e) {
   if (d.t === "utest") return out(utSubmit(d)); // a student finished a unit test
   if (d.t === "bqmark") return out(bqMark(d));
   if (d.t === "note") return out(noteSend(d));
+  if (d.t === "stuck") return out(stuckFlag(d)); // a student is stuck on a practice question's similar questions
+  if (d.t === "stuckseen") return out(stuckSeen(d));
   if (d.t === "redo") return out(redoSet(d));
   if (d.t === "redomany") return out(redoMany(d));
   if (d.t === "setlesson") return out(setLesson(d));
@@ -257,10 +259,10 @@ function staffReset(d) {
     cache.remove(ck); return { ok: true, user: u };
   } finally { lock.releaseLock(); }
 }
-function settings() { let s = {}; try { s = JSON.parse(propGet("SETTINGS") || "{}") || {}; } catch (e) { s = {}; } return { parentOn: !!s.parentOn, bqDays: s.bqDays === undefined ? 7 : Math.max(0, Math.min(60, +s.bqDays || 0)) }; }
+function settings() { let s = {}; try { s = JSON.parse(propGet("SETTINGS") || "{}") || {}; } catch (e) { s = {}; } return { parentOn: !!s.parentOn, bqDays: s.bqDays === undefined ? 7 : Math.max(0, Math.min(60, +s.bqDays || 0)), pmark: s.pmark === "self" ? "self" : "box" }; }
 function saveSettings(d) {
   if (!isOwner(d)) return { ok: false, error: "key" };
-  const s = settings(); if (d.parentOn !== undefined) s.parentOn = !!d.parentOn; if (d.bqDays !== undefined) s.bqDays = Math.max(0, Math.min(60, +d.bqDays || 0));
+  const s = settings(); if (d.parentOn !== undefined) s.parentOn = !!d.parentOn; if (d.bqDays !== undefined) s.bqDays = Math.max(0, Math.min(60, +d.bqDays || 0)); if (d.pmark !== undefined) s.pmark = d.pmark === "self" ? "self" : "box";
   propSet("SETTINGS", JSON.stringify(s)); return { ok: true, settings: s };
 }
 // students' groups (for the department view, e.g. PP, SEND, EAL) and parent codes, kept beside the class lists
@@ -298,6 +300,27 @@ const REPLY_HEAD = ["Note ID", "Class", "Name", "Answer", "Answered", "Seen"];
 const REDO_HEAD = ["ID", "Set", "Class", "Name", "Lesson", "Lesson title", "Parts", "Note", "Status", "Done", "Set by", "Question names"];
 function rowsOf(name, head) { return sheetOf(name, head).getDataRange().getValues().slice(1).filter(function (r) { return r[0]; }); }
 function bqRows() { return rowsOf("Book questions", BQ_HEAD).map(function (r) { return { id: String(r[0]), at: new Date(r[1]).getTime(), cls: cleanCls(r[2]), name: cleanName(r[3]), lesson: String(r[4]), attempt: +r[5] || 1, qid: String(r[6]), q: String(r[7]), model: String(r[8]), ans: String(r[9]), auto: String(r[10]), file: String(r[11]), status: String(r[12] || "waiting"), fb: String(r[13] || ""), markedAt: r[14] ? new Date(r[14]).getTime() : 0 }; }); }
+const STUCK_HEAD = ["ID", "Flagged", "Class", "Name", "Lesson", "Question", "Wrong in a row", "Status", "Seen", "Question key"];
+function stuckRows() { return rowsOf("Stuck", STUCK_HEAD).map(function (r) { return { id: String(r[0]), at: new Date(r[1]).getTime(), cls: cleanCls(r[2]), name: cleanName(r[3]), lesson: String(r[4]), q: String(r[5] || ""), n: +r[6] || 0, status: String(r[7] || "open"), seen: r[8] ? new Date(r[8]).getTime() : 0, k: String(r[9] || "") }; }); }
+// a student keeps getting a practice question's similar questions wrong: one row per question (updated, not repeated), until the teacher marks it seen
+function stuckFlag(d) {
+  if (!canRead(d)) return { ok: false, error: "code" };
+  const cls = cleanCls(d.cls), name = cleanName(d.name), lesson = clean(d.lesson, 10), k = clean(d.k, 40), q = clean(d.q, 80), n = Math.max(0, Math.min(999, Math.round(+d.n || 0)));
+  if (!cls || !name || !lesson || !k) return { ok: false, error: "empty" };
+  const lock = LockService.getScriptLock(); if (!lock.tryLock(8000)) return { ok: false, busy: true };
+  try {
+    const sh = sheetOf("Stuck", STUCK_HEAD), v = sh.getDataRange().getValues();
+    for (let i = 1; i < v.length; i++) if (v[i][0] && cleanCls(v[i][2]) === cls && nameKey(v[i][3]) === nameKey(name) && String(v[i][4]) === lesson && String(v[i][9]) === k && String(v[i][7]) === "open") {
+      sh.getRange(i + 1, 2).setValue(new Date()); sh.getRange(i + 1, 7).setValue(Math.max(n, +v[i][6] || 0)); return { ok: true, id: String(v[i][0]) }; }
+    const id = newId(); sh.appendRow([id, new Date(), cls, name, lesson, q, n, "open", "", k]); return { ok: true, id: id };
+  } finally { lock.releaseLock(); }
+}
+function stuckSeen(d) {
+  const w = who(d); if (!w || w.role === "leader") return { ok: false, error: "key" };
+  const ids = (Array.isArray(d.ids) ? d.ids : [d.id]).map(String), sh = sheetOf("Stuck", STUCK_HEAD), v = sh.getDataRange().getValues();
+  for (let i = 1; i < v.length; i++) if (ids.indexOf(String(v[i][0])) >= 0 && maySee(w, cleanCls(v[i][2]))) { sh.getRange(i + 1, 8).setValue("seen"); sh.getRange(i + 1, 9).setValue(new Date()); }
+  return { ok: true };
+}
 function noteRows() { return rowsOf("Notes", NOTE_HEAD).map(function (r) { return { id: String(r[0]), at: new Date(r[1]).getTime(), cls: cleanCls(r[2]), name: cleanName(r[3]), text: String(r[4]), ask: r[5] === true || String(r[5]).toLowerCase() === "yes", lesson: String(r[6] || "") }; }); }
 function replyRows() { return rowsOf("Note replies", REPLY_HEAD).map(function (r) { return { id: String(r[0]), cls: cleanCls(r[1]), name: cleanName(r[2]), text: String(r[3] || ""), at: r[4] ? new Date(r[4]).getTime() : 0, seen: r[5] ? new Date(r[5]).getTime() : 0 }; }); }
 const newId = function () { return Utilities.getUuid().slice(0, 13); };
@@ -377,7 +400,7 @@ function outstanding(p) {
 function needFor(cls, name, lesson) {
   const L = String(lesson).toUpperCase(), s = setRows().filter(function (r) { return r.cls === cls && r.lesson === L; })[0], r = ruleOf(cls), e = extras()[cls + "|" + nameKey(name)];
   const ex = s ? rowsOf("Excused", EXC_HEAD).some(function (x) { return cleanCls(x[0]) === cls && nameKey(x[1]) === nameKey(name) && String(x[2]).toUpperCase() === L; }) : false;
-  return { set: !!s, due: s ? s.due : 0, level: e && e.level !== null && e.level !== undefined ? e.level : r.level, thr: r.thr, excused: ex };
+  return { set: !!s, due: s ? s.due : 0, level: e && e.level !== null && e.level !== undefined ? e.level : r.level, thr: r.thr, excused: ex, pm: settings().pmark };
 }
 // one question across a class: each student's saved answer, working and own mark, for the teacher's pass/fail
 function qView(p) {
@@ -513,6 +536,7 @@ function staffData(p) {
   const see = function (x) { return maySee(w, x.cls); }, cl = classLists(), classes = {}; Object.keys(cl).forEach(function (c) { if (maySee(w, c)) classes[c] = cl[c]; });
   const ex = extras(), out_ = { ok: true, role: w.role, name: w.name, user: w.user, mustChange: !!w.mc, classes: classes, settings: settings(), links: lessonLinks(),
     bq: bqRows().filter(see), notes: noteRows().filter(see), replies: replyRows().filter(see), groups: {} };
+  try { out_.stuck = stuckRows().filter(function (x) { return see(x) && (x.status === "open" || Date.now() - x.seen < 14 * 864e5); }); } catch (e) { out_.stuck = []; }
   Object.keys(ex).forEach(function (k) { if (maySee(w, k.split("|")[0])) out_.groups[k] = ex[k].groups; });
   if (w.role !== "leader") { out_.pcodes = {}; Object.keys(ex).forEach(function (k) { if (ex[k].pcode && mayEdit(w, k.split("|")[0])) out_.pcodes[k] = ex[k].pcode; }); }
   if (w.role === "owner") { out_.mail = mailSettings(); out_.accounts = accountList(); out_.owners = classOwners(); out_.allClasses = Object.keys(cl).sort(); }

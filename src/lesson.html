@@ -2860,8 +2860,11 @@ function wCard(key, num, numCol, item, o = {}) {
     rows.forEach((r, i) => r.querySelectorAll("button").forEach((b) => b.classList.toggle("sel", !!st.sm && st.sm[i] === +b.dataset.v)));
     if (!st.markedAt) return;
     const n = score(), all = n === ms.length;
-    f2.textContent = all ? `${n} out of ${ms.length}: everything's there. Well done.` : o.twin || !item.twin ? `${n} out of ${ms.length}. Write your corrections in blue beside the mark scheme. Still not sure? Ask your teacher.` : `${n} out of ${ms.length}. Write your corrections in blue, then try the twin question below.`;
+    const chainOK = !o.twin && !o.chain && PCHAIN.can(key);
+    f2.textContent = all ? `${n} out of ${ms.length}: everything's there. Well done.` : o.chain ? `${n} out of ${ms.length}. Write your corrections in blue beside the answer.` : chainOK ? `${n} out of ${ms.length}. Write your corrections in blue, then get 3 similar questions right in a row below.` : o.twin || !item.twin ? `${n} out of ${ms.length}. Write your corrections in blue beside the mark scheme. Still not sure? Ask your teacher.` : `${n} out of ${ms.length}. Write your corrections in blue, then try the twin question below.`;
     f2.style.color = all ? "var(--teal)" : "var(--coral)";
+    if (!all && chainOK) { if (!next.firstChild) next.appendChild(PCHAIN.mount(key, numCol)); return; }
+    if (o.chain) return;
     if (!all && item.twin && !o.twin && !next.firstChild) next.appendChild(wCard(`${key}~t`, "↻", numCol, item.twin, { twin: true, note: `<div class="small muted" style="margin:-2px 0 6px"><i>Twin question: the same method with new numbers. Try it without looking back at the answer above.</i></div>` }));
     if (!all && (o.twin || !item.twin) && LIVE.url && !after.querySelector("[data-askt]")) { const b = document.createElement("button"); b.type = "button"; b.dataset.askt = 1; b.textContent = "✋ Ask my teacher"; b.onclick = () => { gather(); askHelp(QLABEL[key.split("~")[0]] || "a practice question"); b.textContent = "✋ Asked"; b.disabled = true; }; after.querySelector(".qactions").appendChild(b); }
   };
@@ -2879,6 +2882,115 @@ function wCard(key, num, numCol, item, o = {}) {
   paint();
   return el;
 }
+// ---------- written practice: wrong (short of full marks) starts a run of similar questions with new numbers ----------
+// The run ends when the student gets 3 right in a row. After a wrong one the hint shows; after 2 wrong in a row, the steps too;
+// after 3 wrong in a row the teacher is told (a lasting flag on the staff page, and live help if the class is live) and so is the student.
+// The questions come from the lesson's own generators for the same skill (L.pmap: practice question -> generator slots).
+// The teacher's setting (Settings: practice follow-ups) decides how they're marked: an answer box the page checks, or self-marked.
+const PCHAIN = (() => {
+  const NEED = 3, C = {};
+  const slots = (key) => { const m = String(key).match(/^tp-(\w+)-(\d+)$/); return m && L.pmap && typeof SIM === "object" && SIM && L.pmap[`${m[1]}-${m[2]}`] || null; };
+  C.can = (key) => !!slots(key);
+  const mode = () => (NEEDUI && NEEDUI.data && NEEDUI.data.pm === "self" ? "self" : "box");
+  const seed = (key) => { let h = 0; for (const c of String(key)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return 300 + (h % 97) * 37; };
+  const label = (key) => QLABEL[key] || "a practice question";
+  // the n-th similar question: kept in the state so it's the same question when the page reloads
+  function question(key, ch, n) {
+    if (!ch.qs[n]) {
+      // a question is new if its wording, answer or graph is new (graph questions keep their wording and change the data)
+      const sl = slots(key), id = (Q) => `${Q.q}|${Q.a}|${Q.graph ? JSON.stringify(Q.graph).length : 0}`, seen = new Set(Object.values(ch.qs).map((x) => x.id || x.q));
+      let pick = null;
+      for (let j = 0; j < 40 && !pick; j++) { const s = sl[(n - 1 + j) % sl.length], v = seed(key) + n * 3 + j; try { const Q = SIM.make(s, v); if (Q && Q.q && (!seen.has(id(Q)) || j === 39)) pick = { s, v, q: Q.q, id: id(Q) }; } catch (e) { /* try the next version */ } }
+      if (!pick) return null;
+      ch.qs[n] = Object.assign(pick, { m: mode() }); save();
+    }
+    const x = ch.qs[n]; let Q; try { Q = SIM.make(x.s, x.v); } catch (e) { return null; }
+    let h = null; try { h = SIM.hint(x.s); } catch (e) { h = null; }
+    return Object.assign({}, Q, { mode: x.m, help: typeof h === "object" && h ? h : h ? { hint: h } : {} });
+  }
+  // what the student sees before trying: the hint after 1 wrong in a row, the steps too after 2
+  function helpHTML(Q, miss) {
+    if (!miss) return "";
+    const h = Q.help || {}, st = h.how && h.how.steps;
+    return `<div class="pc-help">${h.hint ? `<div><b>💡 Hint:</b> ${tex(h.hint)}</div>` : ""}${miss >= 2 && st ? `<div class="pc-steps"><b>📋 ${tex(h.how.title || "The steps")}</b>${st.map(([a, b], i) => `<div class="hb-s"><b>${i + 1}</b><span>${tex(a)}</span><span class="hb-e">${tex(b)}</span></div>`).join("")}</div>` : ""}</div>`;
+  }
+  // an answer box the page checks: working first (in the notepad), one go, then the answer
+  function boxCard(k, num, col, Q, extra, done) {
+    const st = state[k] || (state[k] = { v: [], tries: 0 }), parts = Q.parts || [];
+    QTEXT[k] = { q: Q.q, parts }; st.q = Q.q; st.a = Q.a; st.pl = parts.map((p) => p.label || "");
+    const el = document.createElement("div"); el.className = "q pc-q"; el.dataset.key = k;
+    const ins = parts.map((p, i) => { const lab = p.label ? `<label>${esc(p.label)}</label>` : "";
+      if (p.t === "yn") return `<div class="part" data-p="${i}">${lab}<button data-val="true">Yes</button><button data-val="false">No</button><span class="res"></span></div>`;
+      if (p.t === "choice") return `<div class="part" data-p="${i}">${lab}${p.opts.map((o, j) => `<button data-val="${j}">${tex(o)}</button>`).join("")}<span class="res"></span></div>`;
+      return `<div class="part" data-p="${i}">${lab}<input type="text" aria-label="${esc(p.label || "Answer")}"><span class="res"></span></div>`; }).join("");
+    el.innerHTML = `<div class="qt"><button type="button" class="npbtn" data-np="${esc(k)}">📝 Notepad</button><span class="wk-tag">✏️ Working needed</span><span class="qn" style="background:${col}">${num}</span>${tex(Q.q)}</div>${extra}${Q.graph ? `<div class="svgwrap" style="max-width:300px;background:#fff;border-radius:12px;padding:6px">${graph(Q.graph, 300)}</div>` : ""}
+      <div class="parts">${ins}</div><div class="qactions"><button class="primary" data-check>Check (one go)</button><span class="fb small"></span></div><div class="model hidden"><b>Answer:</b> ${tex(Q.a)}</div>`;
+    const P = [...el.querySelectorAll(".part")], f = el.querySelector(".fb"), chk = el.querySelector("[data-check]");
+    const paint = () => {
+      const did = st.tries > 0;
+      P.forEach((pe, i) => { pe.querySelectorAll("button[data-val]").forEach((b) => { const val = parts[i].t === "yn" ? b.dataset.val === "true" : +b.dataset.val; b.classList.toggle("sel", st.v[i] === val); b.disabled = did; });
+        const inp = pe.querySelector("input"); if (inp) { inp.value = st.v[i] == null ? "" : st.v[i]; inp.disabled = did; }
+        const ok = did ? checkPart(parts[i], st.v[i]) : null, r = pe.querySelector(".res"); r.textContent = ok === null ? "" : ok ? "✓" : "✗"; r.className = "res " + (ok ? "ok" : "no"); });
+      chk.hidden = did; el.querySelector(".model").classList.toggle("hidden", !did);
+      if (did) { f.textContent = st.ok ? "Correct!" : "Not this time. Read the answer and compare it with your working."; f.style.color = st.ok ? "var(--teal)" : "var(--coral)"; }
+    };
+    P.forEach((pe, i) => { pe.querySelectorAll("button[data-val]").forEach((b) => (b.onclick = () => { if (st.tries) return; st.v[i] = parts[i].t === "yn" ? b.dataset.val === "true" : +b.dataset.val; save(); paint(); }));
+      const inp = pe.querySelector("input"); if (inp) inp.oninput = () => { st.v[i] = inp.value; save(); }; });
+    chk.onclick = () => {
+      if (st.tries) return;
+      if (!NP.hasWork(k)) { st.noWork = (st.noWork || 0) + 1; save(); f.style.color = "var(--coral)"; f.innerHTML = `Show your working in the notepad first, then press Check. <button type="button" class="wk-go" data-np="${esc(k)}">📝 Open the notepad</button>`; return; }
+      if (parts.some((p, i) => st.v[i] === undefined || st.v[i] === null || st.v[i] === "")) { f.textContent = "Answer every part first."; f.style.color = "var(--coral)"; return; }
+      st.tries = 1; st.ok = parts.every((p, i) => checkPart(p, st.v[i])); st.w0 = NP.amount(k); NP.lock(k, true);
+      (st.log || (st.log = [])).push({ t: Date.now(), ok: st.ok, v: parts.map((p, i) => String(st.v[i])) }); save(); paint();
+      el.dispatchEvent(new CustomEvent("checked", { bubbles: true })); done(!!st.ok);
+    };
+    paint();
+    return el;
+  }
+  function flag(key, ch) {
+    if (ch.flagged) return; ch.flagged = Date.now(); save();
+    if (LIVE.url && state.name && state.cls) fetch(LIVE.url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ t: "stuck", lesson: L.id, cls: state.cls, name: state.name, code: state.code || "", k: key, q: label(key), n: ch.miss }) }).then((r) => r.json()).then((j) => { if (j && j.ok) { ch.sent = Date.now(); save(); } }).catch(() => {});
+    if (LIVE.url && state.name && window.__live && !state.help) { try { askHelp(label(key), true); } catch (e) { /* live help is extra */ } }
+  }
+  // resend a flag the server didn't get (offline at the time)
+  C.resend = () => { Object.keys(state).forEach((k) => { const ch = state[k] && state[k].ch; if (ch && ch.flagged && !ch.sent && !ch.done && /^tp-/.test(k)) { delete ch.flagged; flag(k, ch); } }); };
+  C.mount = (key, col) => {
+    const base = state[key] || (state[key] = {}), ch = base.ch || (base.ch = { n: 0, streak: 0, miss: 0, hist: [], qs: {} });
+    const box = document.createElement("div"); box.className = "pc";
+    const render = () => {
+      if (!ch.n) { ch.n = 1; save(); }
+      const dots = Array.from({ length: NEED }, (_, i) => `<span class="pc-dot${i < ch.streak ? " on" : ""}">${i < ch.streak ? "✓" : ""}</span>`).join("");
+      const past = ch.hist.map((h, i) => `<span class="pc-past ${h ? "ok" : "no"}" title="Similar question ${i + 1}: ${h ? "right" : "not right"}">${h ? "✓" : "✗"}</span>`).join("");
+      box.innerHTML = `<div class="pc-h"><b>${ch.done ? "✓ 3 right in a row. You've got this one." : "Similar questions: get 3 right in a row"}</b><span class="pc-dots" aria-label="${ch.streak} right in a row">${dots}</span>${past ? `<span class="pc-hist">${past}</span>` : ""}</div>${ch.flagged && !ch.done ? `<div class="pc-told" role="status">✋ <b>Your teacher has been told</b> you're finding this one tricky. Keep going: read the hint and the steps, and have another go.</div>` : ""}<div class="pc-card"></div><div class="qactions pc-next" hidden><button type="button" class="primary" data-more>Next similar question</button></div>`;
+      const n = ch.n, k = `${key}~c${n}`, Q = question(key, ch, n), host = box.querySelector(".pc-card");
+      if (!Q) { host.innerHTML = `<p class="small muted">Couldn't make a similar question. Ask your teacher.</p>`; return; }
+      const extra = `<div class="small muted" style="margin:-2px 0 6px"><i>Similar question ${n}: the same skill with new numbers.</i></div>` + helpHTML(Q, ch.miss);
+      const finished = (ok) => {
+        if (ch.hist.length >= n) return; // marked already
+        ch.hist.push(ok ? 1 : 0); ch.streak = ok ? ch.streak + 1 : 0; ch.miss = ok ? 0 : ch.miss + 1;
+        if (ch.streak >= NEED) { ch.done = Date.now(); }
+        if (ch.miss >= 3) flag(key, ch);
+        save(); render();
+      };
+      let card;
+      if (Q.mode === "self") {
+        card = wCard(k, "↻", col, { q: Q.q, a: Q.a, graph: Q.graph, ms: ["Your method is written out, step by step", `Your final answer: ${Q.a}`] }, { chain: true, note: extra });
+        card.addEventListener("checked", () => { const st = state[k] || {}; if (st.markedAt) finished(!!(st.log && st.log[0] ? st.log[0].ok : st.ok)); });
+      } else card = boxCard(k, "↻", col, Q, extra, finished);
+      host.appendChild(card);
+      const tried = ch.hist.length >= n;
+      const nx = box.querySelector(".pc-next"); nx.style.display = !tried || ch.done ? "none" : "";
+      box.querySelector("[data-more]").onclick = () => { ch.n = n + 1; save(); render(); const c = box.querySelector(".pc-card"); if (c) c.scrollIntoView({ block: "nearest", behavior: "smooth" }); };
+    };
+    render();
+    return box;
+  };
+  // for the hand-in and the teacher: how the run went
+  C.summary = (key) => { const ch = state[key] && state[key].ch; if (!ch || !ch.hist || !ch.hist.length) return ""; const t = ch.hist.length;
+    return ch.done ? `then 3 similar questions right in a row (${t} tried)` : `similar questions: ${ch.streak} right in a row so far (${t} tried)${ch.flagged ? ", stuck: teacher told" : ""}`; };
+  C.done = (key) => !!(state[key] && state[key].ch && state[key].ch.done);
+  return C;
+})();
 function exWCard(key, num, item) {
   const st = state[key] || (state[key] = {});
   QTEXT[key] = { q: item.q, parts: null }; st.q = item.q; st.a = item.a;
@@ -3089,7 +3201,7 @@ function buildStudent() {
     p2() { return partSection(1); },
     practice() {
       const d = document.createElement("div");
-      d.innerHTML = `<h2>Tiered practice</h2><p class="intro">${WRITTEN_PRACTICE ? "Choose your challenge. For each question, write your full method in the notepad, then see the answer and mark your own work in blue pen. Not quite right? A twin question with new numbers appears for you to try." : "Choose your challenge. Move up a tier after five correct in a row."}</p><div class="tierpick"><button class="g" data-t="bronze">Bronze</button><button class="y" data-t="silver">Silver</button><button class="r" data-t="gold">Gold</button></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;background:#fff;border-radius:14px;padding:10px">${PRACTICE_VIS.items.map((it) => `<div style="text-align:center"><b class="small">${esc(it.label)}</b><div class="svgwrap">${graph(it.spec, 170)}</div></div>`).join("")}</div><div data-list></div>`;
+      d.innerHTML = `<h2>Tiered practice</h2><p class="intro">${WRITTEN_PRACTICE ? "Choose your challenge. For each question, write your full method in the notepad, then see the answer and mark your own work in blue pen. Not quite right? Similar questions with new numbers follow until you get 3 right in a row." : "Choose your challenge. Move up a tier after five correct in a row."}</p><div class="tierpick"><button class="g" data-t="bronze">Bronze</button><button class="y" data-t="silver">Silver</button><button class="r" data-t="gold">Gold</button></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;background:#fff;border-radius:14px;padding:10px">${PRACTICE_VIS.items.map((it) => `<div style="text-align:center"><b class="small">${esc(it.label)}</b><div class="svgwrap">${graph(it.spec, 170)}</div></div>`).join("")}</div><div data-list></div>`;
       const list = d.querySelector("[data-list]");
       const pick = (t) => {
         state.tier = t; save();
@@ -3307,7 +3419,8 @@ function gather() {
     ["green", "yellow", "red"].forEach((t) => cy.activity.tiers[t].forEach((_, i) => { n++; add(`L.O.${ci + 1}`, `Activity Q${n} (${t})`, `a${ci}-${t}-${i}`); }));
     if (cy.problem) add(`L.O.${ci + 1}`, "Problem solving", `prob${ci}`);
   });
-  if (state.tier) L.tiered[state.tier].forEach((_, i) => add("Practice", `${state.tier[0].toUpperCase() + state.tier.slice(1)} Q${i + 1}`, `tp-${state.tier}-${i}`, 0, "self"));
+  if (state.tier) L.tiered[state.tier].forEach((_, i) => { const k = `tp-${state.tier}-${i}`; add("Practice", `${state.tier[0].toUpperCase() + state.tier.slice(1)} Q${i + 1}`, k, 0, "self");
+    const sm = PCHAIN.summary(k), r = rows[rows.length - 1]; if (sm && r) { r.status += ` · ${sm}`; if (PCHAIN.done(k)) { r.cls = "ok"; r.ok = true; } } });
   L.exitA.forEach((_, i) => add("Exit ticket A", `Q${i + 1}`, `exA${i}`));
   L.exitB.forEach((_, i) => { if (state[`exB${i}`]) add("Exit ticket B", `Q${i + 1}`, `exB${i}`); });
   const X = state.ext;
@@ -3610,6 +3723,16 @@ const NP = (() => {
 .mq-alert { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #0F3D45; color: #fff; padding: 10px 16px; border-radius: 10px; z-index: 99999; }
 @media (max-width: 800px) { .mq { grid-template-columns: 1fr; } .mq-list { position: static; max-height: 240px; } } .wq-row button.sel[data-v="1"] { background: var(--teal); color: #fff; border-color: var(--teal); } .wq-row button.sel[data-v="0"] { background: var(--coral); color: #fff; border-color: var(--coral); }
 .wq-blue { color: #1E6FFF !important; border-color: #1E6FFF !important; }
+.pc { margin: 12px 0 4px; padding: 10px 12px 12px; border: 2px dashed #E7B23C; border-radius: 14px; background: #FFFBF1; }
+.pc-h { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 8px; }
+.pc-dots { display: inline-flex; gap: 6px; } .pc-dot { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #E7B23C; display: inline-grid; place-items: center; font: 700 13px var(--display, sans-serif); color: #fff; }
+.pc-dot.on { background: var(--teal, #1F8A7A); border-color: var(--teal, #1F8A7A); }
+.pc-hist { display: inline-flex; gap: 3px; flex-wrap: wrap; } .pc-past { font: 700 12px sans-serif; padding: 1px 6px; border-radius: 8px; } .pc-past.ok { background: #DDF3EE; color: #146B5E; } .pc-past.no { background: #FDE4E1; color: #A3352A; }
+.pc-told { margin: 0 0 10px; padding: 8px 12px; border-radius: 10px; background: #EAF1FF; border: 2px solid #B9CEFA; }
+.pc-steps .hb-s { display: grid; grid-template-columns: 22px 1fr minmax(120px, 40%); gap: 8px; padding: 5px 0; border-top: 1px solid #F1E3B8; font-size: 15px; line-height: 1.35; } .pc-steps .hb-e { color: #6B5A1E; }
+@media (max-width: 640px) { .pc-steps .hb-s { grid-template-columns: 22px 1fr; } .pc-steps .hb-e { grid-column: 2; } }
+.pc-help { margin: 4px 0 10px; padding: 8px 12px; border-radius: 10px; background: #FFF4D6; border: 1.5px solid #F2CF73; } .pc-steps { margin-top: 6px; }
+.pc-q .parts .part { margin: 6px 0; }
 .wq-next:not(:empty) { margin-top: 10px; padding-left: 12px; border-left: 4px solid #CFE0FF; }
 .wq-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; margin: 8px 0; }
 .wq-side .model { margin-top: 0; }
@@ -4185,7 +4308,7 @@ function reqItems() {
   });
   ["bronze", "silver", "gold"].forEach((t) => ((L.tiered && L.tiered[t]) || []).forEach((row, i) => {
     const k = `tp-${t}-${i}`, st = state[k], tw = state[k + "~t"], x = row && row[3];
-    if (x && x.ms) { const marked = [st, tw].some((y) => y && y.markedAt); out.push(marked ? [k, 1, (st && st.ok) || (tw && tw.ok) ? 1 : 0, "s"] : [k, 0, -1, "s"]); }
+    if (x && x.ms) { const marked = [st, tw].some((y) => y && y.markedAt); out.push(marked ? [k, 1, (st && st.ok) || (tw && tw.ok) || PCHAIN.done(k) ? 1 : 0, "s"] : [k, 0, -1, "s"]); }
     else out.push(auto(k));
   }));
   (L.exitA || []).forEach((_, i) => { const k = `exA${i}`, st = state[k];
@@ -4934,7 +5057,7 @@ KEEP = (() => {
     if (j.sv && (!mine || !state.owner || (j.sv.at || 0) > (state.savedAt || 0) + 1000)) return adopt(j.sv, me); // a Chromebook that hasn't kept this student's work yet takes the saved copy
     if (!j.sv && !mine) return adopt(null, me);
     checked = true; state.owner = me;
-    REDO.list = Array.isArray(j.redo) ? j.redo : []; NEEDUI.data = j.need || null;
+    REDO.list = Array.isArray(j.redo) ? j.redo : []; NEEDUI.data = j.need || null; setTimeout(() => { try { PCHAIN.resend(); } catch (e) { /* flags are extra */ } }, 1500);
     if (REDO.apply()) { state.savedAt = Date.now(); try { localStorage.setItem(SAVE, JSON.stringify(state)); } catch (e) { /* storage not available */ } dirty = true; await push(); try { sessionStorage.setItem("jw-redo-new", "1"); } catch (e) { /* none */ } leaving = true; location.reload(); return; }
     REDO.bar(); NEEDUI.bar();
     save(); dirty = true; push(); // keep the owner on this device, so a quick refresh doesn't fetch the copy again
@@ -5056,9 +5179,9 @@ document.addEventListener("click", (e) => {
   if (what === "general") { gather(); const t = document.querySelector('#student .tabs button[aria-pressed="true"]'); what = (lastQ && (QLABEL[lastQ] || QLABEL[lastQ.split("~")[0]])) || (t ? t.textContent.trim() : "the lesson"); }
   askHelp(what);
 }, true);
-function askHelp(what) {
+function askHelp(what, auto) {
   if (!String(state.name || "").trim()) { const bar = document.getElementById("livebar"); if (bar) bar.scrollIntoView({ block: "center" }); const i = bar && bar.querySelector("input"); if (i) i.focus(); return; }
-  state.help = { q: String(what).slice(0, 80), at: Date.now() }; save(); helpPill(); window.__live.beatSoon(50);
+  state.help = { q: String(what).slice(0, 80), at: Date.now() }; if (auto) state.help.auto = 1; save(); helpPill(); window.__live.beatSoon(50);
 }
 function helpPill() {
   let p = document.getElementById("helpPill");
@@ -5066,7 +5189,7 @@ function helpPill() {
   if (!h || !window.__live || mode) { if (p) p.remove(); return; }
   if (!p) { p = document.createElement("div"); p.id = "helpPill"; p.setAttribute("role", "status"); document.body.appendChild(p); }
   p.className = h.seen ? "seen" : "";
-  p.innerHTML = h.seen ? `<span>👍 Your teacher has seen your request for help with <b>${esc(h.q)}</b>.</span><button type="button" data-x>OK</button>` : `<span>✋ You asked for help with <b>${esc(h.q)}</b>. Keep trying while you wait.</span><button type="button" data-x>Cancel</button>`;
+  p.innerHTML = h.seen ? `<span>👍 Your teacher has seen your request for help with <b>${esc(h.q)}</b>.</span><button type="button" data-x>OK</button>` : h.auto ? `<span>✋ Your teacher has been told you're stuck on <b>${esc(h.q)}</b>. Keep trying while you wait.</span><button type="button" data-x>OK</button>` : `<span>✋ You asked for help with <b>${esc(h.q)}</b>. Keep trying while you wait.</span><button type="button" data-x>Cancel</button>`;
   p.querySelector("[data-x]").onclick = () => { delete state.help; save(); helpPill(); if (window.__live) window.__live.beatSoon(50); };
 }
 

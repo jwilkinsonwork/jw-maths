@@ -183,6 +183,7 @@ main.wide{max-width:1180px}
 .empty{color:var(--muted);padding:30px;text-align:center;background:#fff;border:1px dashed var(--rule);border-radius:12px}
 .mlist{display:flex;flex-direction:column;background:#fff;border:1px solid var(--rule);border-radius:12px;overflow:hidden}
 .mrow{display:grid;grid-template-columns:200px 1fr auto auto;gap:14px;align-items:center;text-align:left;border:0;border-top:1px solid var(--rule);background:#fff;padding:12px 16px;cursor:pointer;font-size:15px}.mrow:first-child{border-top:0}.mrow:hover{background:#F7FAFA}.mrow small{display:block;color:var(--muted);font-size:13px}
+.card.stuck{border-left:5px solid #E7B23C;margin-bottom:16px}.card.stuck .mrow{cursor:default;grid-template-columns:200px 1fr auto}.card.stuck .mlist{margin-top:8px}
 .auto{font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;background:#EEF3F4;color:var(--muted)}.auto.y{background:var(--okbg);color:var(--ok)}.auto.n{background:#FBE9E5;color:var(--red)}
 .mtop{display:flex;gap:8px;margin-bottom:12px}.mgrid{display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:start}.mgrid h2{font-size:19px;margin:0 0 4px}.mgrid h3{font-size:14px;margin:18px 0 2px;color:var(--muted)}.mgrid aside p{margin-top:2px}.mgrid .q{font-size:17px;color:var(--ink);margin:0}.mgrid .fa{font-size:20px;font-weight:700;color:var(--ink);margin:0}
 .muted{color:var(--muted)}.tiny{font-size:12px;color:var(--muted)}
