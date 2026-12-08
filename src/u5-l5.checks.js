@@ -23,7 +23,7 @@ const CHECKS = {
       red: [
         [{ t: "choice", opts: ["0.3", "0.051", "0.0081", "5.1"], v: 1, label: "Hundredths" }],
         [{ t: "num", v: 0.9, label: "Its value" }],
-        [{ t: "num", v: 2, label: "Zeros at the start" }, { t: "yn", v: false, label: "Is the middle 0 a placeholder?" }],
+        [{ t: "yn", v: false, label: "Is Ava right?" }, { t: "num", v: 2, label: "Placeholder zeros" }],
       ],
     },
     // Part 2: later significant figures

@@ -529,8 +529,8 @@
        "a": "The 9 is in the tenths column: 0.9"
       },
       {
-       "q": "How many zeros are at the start of 0.0405 (count the one before the decimal point too)? Is the 0 between the 4 and the 5 a placeholder too?",
-       "a": "2 zeros at the start. No: the middle 0 comes after the first significant figure, so it is significant (next part)"
+       "q": "Ava says the 0 between the 4 and the 5 in 0.0405 is a placeholder, just like the zeros at the start. Is Ava right? Justify, and say how many of its zeros are placeholders.",
+       "a": "No. Only the 2 zeros at the start (0.0) hold the place. The 0 between the 4 and the 5 comes after the first significant figure, so it is significant."
       }
      ]
     },

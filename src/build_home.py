@@ -415,6 +415,7 @@ html = f'''<!DOCTYPE html>
 }})();
 window.BQBANK = {open(W + 'bq_bank.json').read()}; window.JW_KW = {keywords()};
 window.JW_CATALOGUE = {catalogue()};
+{open(W + 'safescroll.js').read()}
 {open(W + 'books.js').read()}
 {open(W + 'pad.js').read()}
 {open(W + 'home.js').read()}
