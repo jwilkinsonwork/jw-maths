@@ -142,3 +142,10 @@ Live Drive ids (00:00 08-12 republish of every lesson; home unchanged): manifest
 - Book-code forgot is still the BOOKS.forgot overlay (not redesigned yet).
 - Live: manifest 1is1rsqbuJ_WGswlcztjaL9ZAaUvTE0go, home 056e6831763f (1H8g9eh0o-f7fa2XS-VmCjUUpYi-UQmjv); old home+manifest trashed; lessons unchanged.
 - Tests: t25_signin (new), t24 t14 t17 t21 t19 t23 pass.
+
+## 2026-12-08 17:12 — book-code reset in the sign-in layout; wrong code shown under the field
+- home.js forgotView(p, "ask"|"code"|"done"): full screens in split("student"); 6 digit boxes (type, paste, backspace, arrows); same forgot/reset calls as before; "Sign in with it" → access(…, {cls, name, code}) signs straight in. Lessons still use BOOKS.forgot (overlay).
+- access(note, bad, mode, pre): pre fills class + name (and signs in when pre.code).
+- Wrong book/parent code: message under the field (#hK-e), red border, cleared on typing.
+- NB tests: t14 uses /tmp/bu/fghome.html and t17 keyhome.html — copy out_home.html to both (plus duehome/redohome) after each build.
+- Live: manifest 1eMUHgPLEfel6vhy7uI0E5sCUExUiBanW, home b40433b8626c (1__jdFQkOWCRyM9-K10O9HAq30tLO0PNM); previous home+manifest trashed.

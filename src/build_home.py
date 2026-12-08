@@ -303,6 +303,13 @@ td.hm{text-align:center;font-weight:700;min-width:64px}td.hm.g{background:#DFF1E
 .sp-small{margin:8px 0 0;font-size:14px;line-height:1.5;color:var(--muted);text-align:center}
 .sp-staff{border-top:1px solid #E2E9EA;padding-top:16px;margin-top:6px;font-size:15px;color:var(--muted)}.sp-staff .link{padding:0}
 .split .who-pick{margin:0 0 6px;border-radius:11px}.split .who-pick button{height:40px;font-size:15px;font-family:inherit}
+.fld-err{margin:8px 0 0;font-size:14px;line-height:1.45;color:var(--red);font-weight:600}
+.split .signin input.bad{border-color:var(--red)}
+.otp{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.split .signin .otp input{height:58px;padding:0;text-align:center;font-size:24px;font-weight:700}
+.split .signin .otp input:focus{border-color:var(--pet);box-shadow:0 0 0 3px rgba(242,179,61,.45);outline:none}
+.sp-who{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:600}.sp-who span{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:var(--pet);color:#fff;font-weight:700}
+.newcode{font:700 34px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;color:var(--pet);background:#F3F6F6;border:1.5px dashed #9DB3B7;border-radius:12px;padding:18px;text-align:center;word-break:break-all}
 html.jw-dark .sp-brand{filter:invert(1) hue-rotate(180deg)}
 @media print{html.jw-dark .sp-brand{filter:none}}
 @media (max-width:820px){.sp-brand{flex-basis:100%;min-height:0;padding:24px}.sp-in{gap:18px}.sp-logo{font-size:38px;gap:18px}.sp-logo .sxmk{width:54px;height:54px}
