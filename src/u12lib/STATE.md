@@ -205,3 +205,18 @@ Live Drive ids (00:00 08-12 republish of every lesson; home unchanged): manifest
 - Held back so the home copy (book fix + staff home) finishes first: the next publish.py run re-versions ALL lessons (lesson.html changed). Publish once J confirms the 20:58 home is live.
 - 21:45 added to the held lesson release: U5-L5 L.O.1 red Q3 rewritten as "Is X right? Justify" (placeholder zeros; SIM 0-red-2 mixes right/wrong claims, zero/zeros wording). safescroll.js (in lessons via /*SAFESCROLL*/ in build.py, and in the home page): every scrollIntoView scrolls only its own page, under the lesson's fixed top bar and sticky tabs; long smooth jumps jump most of the way first. Cause of J's cut-off top bar after hand-in row jumps: the browser's scrollIntoView also scrolled the home page and Google Sites around the lesson (proved with /tmp/bu/outer.html: outer scrolled 380px before, 0 after). Tests: t34_jumpscroll.py (+ t34_old.py shows the old behaviour), t28, t33, home and lesson regressions pass.
 - STILL HELD: publish after J confirms the 20:58 home (staff home) is live.
+
+## 2026-12-08 23:15 — IN PROGRESS: teacher actions on book questions (J's choices: both buttons; old working kept on the notepad; draw+type feedback; practice not fully right → to mark)
+Done so far (held, unpublished): sign-in loading overlay (HOME.loading, ld-* CSS, student/parent/staff sign-in); book lists practice from every colour with work (ptiers in gather), section "Practice questions", mark scheme with their ticks + answer in the book (st.ms / QTEXT.ms).
+Design for the rest:
+- Code.gs sheet "Question feedback" (QF): Time, Class, Name, Lesson, Chapter(file id), Key, Kind (fb|fix|redo|ok|fixans), Text, Ink(JSON strokes, 800-unit page = notepad units), By, Id, Status, Question, Answer. POST t:"qact" (teacher, mayEdit) adds a row (redo also makes a normal redo row parts ["q:<key>"]). readBook chapters get qact rows for that chapter; mine() gets the student's fb/fix rows; GET t:"qfb" (student code) gives a lesson's fb rows for the lesson to merge into state.npFb[k] (strokes + words).
+- Chapter HTML: blk() gets data-k so books.js can add tools per question (staff only): Feedback (PAD over the notepad PNG: pad.js opts.img), Fix my mistakes, Redo in the lesson, Fine as it is.
+- Lesson redo of a single question keeps state.np[k] + npFb, unlocks the notepad, clears the answer/marks.
+- To mark: practice req items ok 0 (from ANALYSIS chapters stats) without a QF row for that chapter+key; opens the student's book at the chapter.
+
+## 2026-12-08 23:38 — RELEASED (Drive): lessons + home + NEW Code.gs (J must paste and redeploy)
+- Everything held tonight plus: teacher actions on book questions (QF sheet "Question feedback"; qAct/fixAnswer/qfb in Code.gs; books.js qTools/act; pad.js opts.img; home Fix my mistakes "From your teacher" + Feedback items + nav count; staff to-mark: practice not fully right + fix answers, markFix dialog); book lists practice from every colour under "Practice questions" with the mark scheme ticks; sign-in loading overlay.
+- Gotcha: the chapter iframe is sandboxed (no scripts), so a <canvas> inside it shows as nothing: feedback ink is drawn in the parent and shown as an <img> data URL.
+- Tests: t35_qact.py (end to end), plus all lesson/home regressions.
+- Drive: manifest 1B7i2Ba25MZP7xQreOdFll7qk_TzhLiPI (built 23:33), home 0105283f31d9 (1zYOo9bl9ikKSrF4USzJGQ1Efxkz4qWbP), 68 lessons 23:33–23:37. NOT yet trashed: the 19:31–19:35 lesson batch, homes c344fa/803435/5cbd74 and manifests 1Z_dY8/1EojuKED/1S_Mqrq8 — trash after the Firebase copy logs Done.
+- Code.gs SCRIPT_VERSION "8 Dec 2026 (question feedback, Fix my mistakes and redo from the book)"; sent to J as JW_Maths_live_class_Code.txt.

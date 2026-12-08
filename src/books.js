@@ -23,6 +23,12 @@ const BOOKS = (() => {
     return d.body.firstChild.innerHTML;
   }
   (() => { const st = document.createElement("style"); st.textContent = `
+.qt-ov { position: fixed; inset: 0; z-index: 9950; background: rgba(11,31,36,.55); display: flex; align-items: flex-start; justify-content: center; padding: 24px 12px; overflow: auto; font-family: "IBM Plex Sans", system-ui, sans-serif; }
+.qt-win { background: #fff; border-radius: 14px; width: min(860px, 100%); padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; color: #0B1F24; }
+.qt-head { display: flex; align-items: center; gap: 10px; font-size: 17px; } .qt-head .sp, .qt-foot .sp { flex: 1; } .qt-q { margin: 0; color: #3E5A60; }
+.qt-win textarea { font: inherit; border: 1.5px solid #C9D3D6; border-radius: 10px; padding: 8px 10px; resize: vertical; } .qt-l { font-weight: 600; font-size: 14px; }
+.qt-foot { display: flex; align-items: center; gap: 10px; } .qt-n { color: #A3261C; font-size: 14px; }
+.qt-win button { font: 600 14px inherit; font-family: inherit; height: 40px; padding: 0 16px; border-radius: 9px; border: 1.5px solid #0F3D45; background: #fff; color: #0F3D45; cursor: pointer; } .qt-win button.go { background: #0F3D45; color: #fff; }
 .bk-ov { position: fixed; inset: 0; z-index: 9900; background: #F4F7F8; display: flex; flex-direction: column; font-family: "IBM Plex Sans", system-ui, sans-serif; color: #0B1F24; }
 .bk-top { flex: none; height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 20px; background: #0F3D45; color: #fff; }
 .bk-top b { font-size: 17px; font-weight: 600; white-space: nowrap; } .bk-top .sub { font-size: 14px; color: #BFD3D6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -364,7 +370,7 @@ const BOOKS = (() => {
           box.querySelectorAll(".bk-ver").forEach((sec) => { const i = +sec.dataset.i, v = vs[i], body = sec.querySelector(".bk-vb"), tg = sec.querySelector("[data-tog]");
             const fill = async () => { if (body.dataset.done) return; body.dataset.done = 1; let html = i === vs.length - 1 ? c.html : VCACHE[v.id];
               if (!html) { body.innerHTML = "<p>Opening this hand-in…</p>"; try { const j = await get(Object.assign({}, q, { t: "chapterv", id: v.id })); if (!j.ok) throw new Error(); html = VCACHE[v.id] = j.html; } catch (e) { body.innerHTML = "<p>Couldn't open this hand-in. Try again.</p>"; body.dataset.done = ""; return; } }
-              body.innerHTML = `<iframe title="${E(c.lesson)} hand-in ${i + 1}" sandbox="allow-same-origin"></iframe>`; frame(body.querySelector("iframe"), html); };
+              body.innerHTML = `<iframe title="${E(c.lesson)} hand-in ${i + 1}" sandbox="allow-same-origin"></iframe>`; frame(body.querySelector("iframe"), html, (fr) => qTools(fr, { b, c, v, q, staff: !!(q.key && b.canSet), redraw: () => { body.dataset.done = ""; fill(); } })); };
             if (!body.hidden) fill();
             if (tg) tg.onclick = () => { body.hidden = !body.hidden; sec.classList.toggle("open", !body.hidden); tg.textContent = body.hidden ? "Show this hand-in" : "Hide"; if (!body.hidden) fill(); }; }); };
         pg.querySelectorAll("[data-ord]").forEach((x) => (x.onclick = () => { VORD = x.dataset.ord; pg.querySelectorAll("[data-ord]").forEach((y) => y.setAttribute("aria-pressed", y === x)); draw(); }));
@@ -381,8 +387,54 @@ const BOOKS = (() => {
     show(Math.min(startAt || 0, pages.length - 1));
   }
   let VORD = "new"; const VCACHE = {}; // the order hand-ins are shown in; earlier hand-ins once opened
-  const frame = (fr, html) => { fr.srcdoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;font-family:Arial,sans-serif;font-size:11pt;color:#222}img{max-width:100%}h2{font-size:16pt}h3{font-size:13pt}</style></head><body>${clean(html)}</body></html>`;
-    fr.onload = () => { try { fr.style.height = fr.contentDocument.documentElement.scrollHeight + 20 + "px"; } catch (e) { fr.style.height = "70vh"; } }; };
+  const frame = (fr, html, after) => { fr.srcdoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;font-family:Arial,sans-serif;font-size:11pt;color:#222}img{max-width:100%}h2{font-size:16pt}h3{font-size:13pt}</style></head><body>${clean(html)}</body></html>`;
+    const fit = () => { try { fr.style.height = fr.contentDocument.documentElement.scrollHeight + 20 + "px"; } catch (e) { fr.style.height = "70vh"; } };
+    fr.onload = () => { if (after) { try { after(fr); } catch (e) { /* the hand-in still shows */ } } fit(); fr._fit = fit; }; };
+  // ---- the teacher's actions on one question of a hand-in, and what they've already done, shown inside the hand-in ----
+  // (feedback: green ink over the notepad page, in notepad units, 800 wide, and typed words)
+  const inkDraw = (x, ink, k) => { let d = ink; if (typeof d === "string") { try { d = JSON.parse(d); } catch (e) { return; } } ((d && d.s) || []).forEach((s) => { const p = s.p || []; if (p.length < 2) return; x.strokeStyle = s.c || "#1E8E3E"; x.fillStyle = x.strokeStyle; x.lineWidth = (s.w || 3) * k; x.lineCap = "round"; x.lineJoin = "round"; x.beginPath(); x.moveTo(p[0] * k, p[1] * k); for (let i = 2; i < p.length; i += 2) x.lineTo(p[i] * k, p[i + 1] * k); if (p.length === 2) { x.arc(p[0] * k, p[1] * k, (s.w || 3) * k / 2, 0, 7); x.fill(); } else x.stroke(); }); };
+  const KIND = { fix: "Sent to Fix my mistakes", redo: "Asked to redo it in the lesson", ok: "Marked as fine", fixmark: "" };
+  function qTools(fr, X) {
+    const doc = fr.contentDocument; if (!doc) return; const rows = ((X.c.qf || []).filter((x) => !x.ch || x.ch === X.v.id));
+    const st = doc.createElement("style"); st.textContent = `.qt-bar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}.qt-bar button{font:600 13px Arial,sans-serif;padding:6px 11px;border-radius:7px;border:1.5px solid #0F3D45;background:#fff;color:#0F3D45;cursor:pointer}.qt-bar button.main{background:#0F3D45;color:#fff}.qt-bar button:hover{background:#E7F0F1}.qt-bar button.main:hover{background:#0F4C5C}
+.qt-fb{margin:8px 0 2px;padding:6px 10px;border-left:4px solid #1E8E3E;background:#F3FAF5;color:#1E5E2E}.qt-done{display:inline-block;margin:6px 6px 0 0;font:600 12px Arial,sans-serif;border-radius:999px;padding:3px 10px;background:#EEF2F3;color:#3E5A60}`; doc.head.appendChild(st);
+    doc.querySelectorAll("[data-k]").forEach((el) => { const k = el.dataset.k, mine = rows.filter((x) => x.k === k).sort((a, b) => a.at - b.at), fbs = mine.filter((x) => x.kind === "fb");
+      const img = el.querySelector("img");
+      if (fbs.length && img) { const draw = () => { const cv = document.createElement("canvas"), w = img.naturalWidth, h = img.naturalHeight, k2 = w / 800; let hh = h; fbs.forEach((f) => { try { const d = JSON.parse(f.ink || "{}"); (d.s || []).forEach((s2) => { for (let i = 1; i < (s2.p || []).length; i += 2) hh = Math.max(hh, s2.p[i] * k2 + 20); }); } catch (e) { /* no ink */ } });
+          cv.width = w; cv.height = hh; const x = cv.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, w, hh); x.drawImage(img, 0, 0); fbs.forEach((f) => inkDraw(x, f.ink, k2));
+          img.dataset.orig = img.dataset.orig || img.src; img.src = cv.toDataURL("image/png"); img.alt = "Notepad with the teacher's marking in green"; img.style.height = "auto"; img.addEventListener("load", () => { if (fr._fit) fr._fit(); }, { once: true }); }; // drawn here, shown as a picture (the hand-in page runs no scripts, so a canvas wouldn't show)
+        if (img.complete && img.naturalWidth) draw(); else img.addEventListener("load", draw, { once: true }); }
+      const words = fbs.map((f) => f.text).filter((t) => t && t.trim());
+      if (words.length) { const d = doc.createElement("div"); d.className = "qt-fb"; d.innerHTML = `<b>Teacher:</b> ${words.map(E).join("<br>")}`; el.appendChild(d); }
+      const done = mine.filter((x) => KIND[x.kind]); if (done.length) { const d = doc.createElement("div"); d.innerHTML = done.map((x) => `<span class="qt-done">${E(KIND[x.kind])} · ${E(day(x.at))}${x.kind === "fix" && x.status ? ` · ${x.status === "done" ? "answered right" : x.status === "answered" ? "answer waiting for you" : "not answered yet"}` : ""}</span>`).join(""); el.appendChild(d); }
+      if (!X.staff) return;
+      const bar = doc.createElement("div"); bar.className = "qt-bar"; bar.innerHTML = `<button type="button" class="main" data-a="fb">✎ Feedback on their working</button><button type="button" data-a="fix">Send to Fix my mistakes</button><button type="button" data-a="redo">Redo it in the lesson</button><button type="button" data-a="ok">Fine as it is</button>`;
+      el.appendChild(bar);
+      const label = (el.querySelector("p b") || {}).textContent || k;
+      bar.querySelectorAll("[data-a]").forEach((bt) => bt.addEventListener("click", () => act(bt.dataset.a, { k, label, q: el.dataset.q || "", a: el.dataset.a || "", img: img && (img.dataset.orig || img.currentSrc || img.src), el, bt }, X)));
+    });
+    // opened from the to-mark list: go to that question
+    const fk = X.q.focusK, tgt = fk && doc.querySelector(`[data-k="${fk.replace(/"/g, "")}"]`); if (!tgt || X.focused) return; X.focused = 1; delete X.q.focusK;
+    tgt.style.outline = "3px solid #F2B33D"; tgt.style.outlineOffset = "4px";
+    setTimeout(() => { if (fr._fit) fr._fit(); let sc = fr.parentElement; while (sc && sc !== document.body) { const o = getComputedStyle(sc).overflowY; if ((o === "auto" || o === "scroll") && sc.scrollHeight > sc.clientHeight) break; sc = sc.parentElement; }
+      if (sc && sc !== document.body) sc.scrollTop += fr.getBoundingClientRect().top + tgt.getBoundingClientRect().top - sc.getBoundingClientRect().top - 90; }, 250);
+  }
+  async function act(kind, Q, X) {
+    const send = async (extra) => { const j = await post(Object.assign({ t: "qact", key: X.q.key, cls: X.b.cls, name: X.b.name, lesson: X.c.lesson, title: X.c.title, ch: X.v.id, k: Q.k, label: Q.label, q: Q.q, a: Q.a, kind }, extra || {})); if (!j.ok) throw new Error(j.error || "no"); X.c.qf = j.qf || X.c.qf; return j; };
+    if (kind !== "fb") { const was = Q.bt.textContent; Q.bt.disabled = true; Q.bt.textContent = "Saving…"; try { await send(); X.redraw(); } catch (e) { Q.bt.disabled = false; Q.bt.textContent = e.message === "old-script" ? "Update the live class script first" : "Couldn't save. Try again"; setTimeout(() => { Q.bt.textContent = was; }, 4000); } return; }
+    // feedback: write on their notepad page in green, and type a comment
+    const ov = document.createElement("div"); ov.className = "qt-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Feedback on their working");
+    ov.innerHTML = `<div class="qt-win"><div class="qt-head"><b>Feedback · ${E(Q.label)}</b><span class="sp"></span><button type="button" data-x>Cancel</button></div>${Q.q ? `<p class="qt-q">${E(Q.q)}</p>` : ""}
+      <div data-pad></div><label class="qt-l" for="qt-t">Comment</label><textarea id="qt-t" rows="3" placeholder="What did they do well? What should they do next?"></textarea>
+      <div class="qt-foot"><span class="qt-n" data-n></span><span class="sp"></span><button type="button" class="go" data-save>Send feedback</button></div></div>`;
+    document.body.appendChild(ov); const host = ov.querySelector("[data-pad]"), note = ov.querySelector("[data-n]"); let pad = null;
+    if (typeof PAD !== "undefined" && PAD.mount) pad = PAD.mount(host, { img: Q.img || null, pens: [["#1E8E3E", "Green"], ["#0B6B2B", "Dark green"], ["#C62828", "Red"]] }); else host.remove();
+    ov.querySelector("[data-x]").onclick = () => { if (pad && pad.destroy) pad.destroy(); ov.remove(); };
+    ov.querySelector("[data-save]").onclick = async (e) => { const t = ov.querySelector("textarea").value.trim(), ink = pad && !pad.empty() ? pad.get() : "";
+      if (!t && !ink) { note.textContent = "Write on their working or type a comment first."; return; }
+      e.target.disabled = true; note.textContent = "Sending…";
+      try { await send({ text: t, ink }); if (pad && pad.destroy) pad.destroy(); ov.remove(); X.redraw(); } catch (er) { e.target.disabled = false; note.textContent = er.message === "old-script" || er.message === "no" ? "Couldn't save. Is the new Code.gs deployed?" : "Couldn't save. Try again."; } };
+  }
   // the redo request a hand-in answered (handed in while it was open, so it was marked done then)
   const redoFor = (b, lesson, v, i) => i === 0 ? null : (b.redo || []).filter((r) => r.lesson === lesson && r.status === "done" && Math.abs(r.done - v.at) < 15 * 60000)[0] || null;
   // ---- redo: the teacher asks the student to do the lesson again, some parts of it, or single questions; the student sees it on their home page ----

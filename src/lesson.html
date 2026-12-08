@@ -2842,7 +2842,7 @@ function workPrev(key, box, msg) {
 }
 function wCard(key, num, numCol, item, o = {}) {
   const st = state[key] || (state[key] = {}), ms = item.ms || [];
-  QTEXT[key] = { q: item.q, parts: null }; st.q = item.q; st.a = item.a;
+  QTEXT[key] = { q: item.q, parts: null, ms: item.ms || [] }; st.q = item.q; st.a = item.a; if (item.ms && item.ms.length) st.ms = item.ms; // the book shows the mark scheme with their ticks
   const el = document.createElement("div"); el.className = "q wq"; el.dataset.key = key;
   el.innerHTML = `<div class="qt"><button type="button" class="npbtn" data-np="${esc(key)}">📝 Notepad</button><span class="wk-tag">✏️ Write your method</span><span class="qn" style="background:${numCol}">${num}</span>${tex(item.q)}</div>${o.note || ""}${item.graph ? `<div class="svgwrap" style="max-width:300px">${graph(item.graph, 300)}</div>` : ""}
     <div class="wq-go"><div class="wq-prev" hidden></div><p class="small muted">Write your full method in the notepad. When you've finished, press the button: what you've written is locked, then you see the answer and mark your own work.</p><div class="qactions"><button class="primary" data-reveal>I've finished: show me the answer</button><span class="fb small"></span></div></div>
@@ -3028,7 +3028,7 @@ const PCHAIN = (() => {
 })();
 function exWCard(key, num, item) {
   const st = state[key] || (state[key] = {});
-  QTEXT[key] = { q: item.q, parts: null }; st.q = item.q; st.a = item.a;
+  QTEXT[key] = { q: item.q, parts: null, ms: item.ms || [] }; st.q = item.q; st.a = item.a; if (item.ms && item.ms.length) st.ms = item.ms; // the book shows the mark scheme with their ticks
   const el = document.createElement("div"); el.className = "q wq"; el.dataset.key = key;
   el.innerHTML = `<div class="qt"><button type="button" class="npbtn" data-np="${esc(key)}">📝 Notepad</button><span class="wk-tag">✏️ Write your method</span><span class="qn" style="background:var(--ink2)">${num}</span>${tex(item.q)}</div>${item.graph ? `<div class="svgwrap" style="max-width:300px">${graph(item.graph, 300)}</div>` : ""}<div class="wq-prev" hidden></div><div class="qactions"><button class="primary" data-hand>Hand in (one go)</button><span class="fb small"></span></div>`;
   const f = el.querySelector(".fb"), hb = el.querySelector("[data-hand]"), prev = el.querySelector(".wq-prev");
@@ -3469,8 +3469,10 @@ function gather() {
     ["green", "yellow", "red"].forEach((t) => cy.activity.tiers[t].forEach((_, i) => { n++; add(`L.O.${ci + 1}`, `Activity Q${n} (${t})`, `a${ci}-${t}-${i}`); }));
     if (cy.problem) add(`L.O.${ci + 1}`, "Problem solving", `prob${ci}`);
   });
-  if (state.tier) L.tiered[state.tier].forEach((_, i) => { const k = `tp-${state.tier}-${i}`; add("Practice", `${state.tier[0].toUpperCase() + state.tier.slice(1)} Q${i + 1}`, k, 0, "self");
-    const sm = PCHAIN.summary(k), r = rows[rows.length - 1]; if (sm && r) { r.status += ` · ${sm}`; if (PCHAIN.done(k)) { r.cls = "ok"; r.ok = true; } } });
+  // practice: their chosen colour, and any other colour they did questions in (so that work is listed with its question, not as loose working)
+  const ptiers = ["bronze", "silver", "gold"].filter((t) => L.tiered && L.tiered[t] && (t === state.tier || L.tiered[t].some((_, i) => { const k = `tp-${t}-${i}`, st = state[k]; return (st && (st.ok !== undefined || st.shown || st.tries || (st.log && st.log.length) || st.ch || (st.work && st.work.trim()))) || NP.has(k) || NP.hasFb(k); })));
+  ptiers.forEach((tier) => L.tiered[tier].forEach((_, i) => { const k = `tp-${tier}-${i}`; add("Practice", `${tier[0].toUpperCase() + tier.slice(1)} Q${i + 1}`, k, 0, "self");
+    const sm = PCHAIN.summary(k), r = rows[rows.length - 1]; if (sm && r) { r.status += ` · ${sm}`; if (PCHAIN.done(k)) { r.cls = "ok"; r.ok = true; } } }));
   L.exitA.forEach((_, i) => add("Exit ticket A", `Q${i + 1}`, `exA${i}`));
   L.exitB.forEach((_, i) => { if (state[`exB${i}`]) add("Exit ticket B", `Q${i + 1}`, `exB${i}`); });
   const X = state.ext;
@@ -4384,10 +4386,11 @@ const REDO = (() => {
     const done = state.redoDone || (state.redoDone = {}); let any = false;
     R.list.filter((r) => !done[r.id]).forEach((r) => { const secs = R.secs(r), cut = state.redoCut || (state.redoCut = {});
       const qk = secs.filter((x) => /^q:/.test(x)).map((x) => x.slice(2)), hit = (k) => { const sc = secOfKey(k), b = String(k).split("~")[0]; return (sc && secs.includes(sc)) || qk.includes(b); };
+      const whole = (k) => { const sc = secOfKey(k); return !!(sc && secs.includes(sc)); }; // a whole part starts on a fresh page; a single question keeps its working and the teacher's marking on it, to correct
       Object.keys(state).forEach((k) => { if (k === "np" || k === "npFb") return; if (hit(k) && secOfKey(k) && state[k] && typeof state[k] === "object") delete state[k]; });
-      ["np", "npFb"].forEach((o) => { if (state[o]) Object.keys(state[o]).forEach((k) => { if (hit(k)) delete state[o][k]; }); });
+      ["np", "npFb"].forEach((o) => { if (state[o]) Object.keys(state[o]).forEach((k) => { if (whole(k)) delete state[o][k]; }); });
       if (secs.includes("ext")) delete state.ext; if (secs.includes("practice")) delete state.tier;
-      secs.forEach((sc) => (cut[sc] = Date.now())); done[r.id] = Date.now(); any = true; });
+      secs.filter((sc) => !/^q:/.test(sc)).forEach((sc) => (cut[sc] = Date.now())); done[r.id] = Date.now(); any = true; });
     return any;
   };
   R.cut = (k) => Math.max((state.redoCut || {})[secOfKey(k)] || 0, (state.redoCut || {})["q:" + String(k).split("~")[0]] || 0); // teacher feedback from before the redo doesn't come back onto the fresh page
@@ -5116,6 +5119,21 @@ KEEP = (() => {
     try { if (navigator.sendBeacon(LIVE.url, new Blob([body()], { type: "text/plain" }))) { dirty = false; sent = g; } else push(); } catch (e) { push(); }
   }
   addEventListener("pagehide", now); document.addEventListener("visibilitychange", () => { if (document.hidden) now(); });
+  // feedback the teacher wrote on this lesson's hand-in, in the book: green ink and words onto that question's notepad page
+  async function bookFeedback() {
+    if (!ok()) return; let j = null; try { j = await (await fetch(`${LIVE.url}?` + new URLSearchParams({ t: "qfb", lesson: L.id, cls: state.cls, name: state.name, code: state.code }))).json(); } catch (e) { return; }
+    if (!j || !j.ok || !Array.isArray(j.fb) || !j.fb.length) return;
+    const got = state.qfbIn || (state.qfbIn = {}); let any = false;
+    j.fb.sort((a, b) => a.at - b.at).forEach((x) => { if (got[x.id] || !x.k) return; got[x.id] = Date.now(); any = true;
+      const fb = state.npFb || (state.npFb = {}), f = fb[x.k] || (fb[x.k] = { s: [], w: [], at: x.at }); f.s = f.s || []; f.w = f.w || [];
+      let ink = null; try { ink = x.ink ? JSON.parse(x.ink) : null; } catch (e) { ink = null; }
+      ((ink && ink.s) || []).forEach((st) => f.s.push({ c: st.c || "#1E8E3E", w: st.w || 3, p: st.p || [] }));
+      if (x.text && x.text.trim()) { const d = state.np && state.np[x.k]; let y = 60; ((d && d.s) || []).concat(f.s).forEach((st) => { for (let i = 1; i < (st.p || []).length; i += 2) y = Math.max(y, st.p[i] + 50); }); f.w.forEach((it) => (y = Math.max(y, (it.y || 0) + 40)));
+        const words = String(x.text).trim().split(/\s+/), lines = []; words.forEach((w) => { const l = lines[lines.length - 1]; if (l && (l + " " + w).length <= 44) lines[lines.length - 1] = l + " " + w; else lines.push(w); });
+        f.w.push({ x: 70, y, z: 26, s: lines.join("\n"), c: "#1E8E3E" }); }
+      f.at = Math.max(f.at || 0, x.at); delete f.seen; });
+    if (!any) return; save(); try { NP.badges(); } catch (e) { /* the badges update next time */ }
+  }
   async function restore(before) { // just joined (or opened the page): bring back the saved copy if it's newer, or if this Chromebook had someone else's work
     if (!ok() || restoring || leaving) return; restoring = true; const me = who(), mine = !before || before.toLowerCase() === me.toLowerCase();
     let j = null; try { j = await (await fetch(`${LIVE.url}?` + new URLSearchParams({ t: "load", lesson: L.id, cls: state.cls, name: state.name, code: state.code }))).json(); } catch (e) { j = null; }
@@ -5123,7 +5141,7 @@ KEEP = (() => {
     if (!j || !j.ok) { if (!mine) return adopt(null, me); checked = true; return; }
     if (j.sv && (!mine || !state.owner || (j.sv.at || 0) > (state.savedAt || 0) + 1000)) return adopt(j.sv, me); // a Chromebook that hasn't kept this student's work yet takes the saved copy
     if (!j.sv && !mine) return adopt(null, me);
-    checked = true; state.owner = me;
+    checked = true; state.owner = me; setTimeout(bookFeedback, 800);
     REDO.list = Array.isArray(j.redo) ? j.redo : []; NEEDUI.data = j.need || null; setTimeout(() => { try { PCHAIN.resend(); } catch (e) { /* flags are extra */ } }, 1500);
     if (REDO.apply()) { state.savedAt = Date.now(); try { localStorage.setItem(SAVE, JSON.stringify(state)); } catch (e) { /* storage not available */ } dirty = true; await push(); try { sessionStorage.setItem("jw-redo-new", "1"); } catch (e) { /* none */ } leaving = true; location.reload(); return; }
     REDO.bar(); NEEDUI.bar();
@@ -5424,7 +5442,7 @@ function workHTML(k, plain) { // the notepad page for this question, with the te
     `<img src="${NP.image(k, 1.5, "image/png", !!plain)}" alt="Notepad" style="width:${plain ? "14cm" : "100%"};max-width:600px;border:1px solid #ccc">` +
     (w.length ? `<div style="margin:4px 0;padding:4px 8px;border-left:4px solid #1E8E3E;background:#F3FAF5;color:#1E5E2E"><b>Teacher:</b> ${w.map(esc).join("<br>")}</div>` : "") + `</div>`;
 }
-function blk(title, result, body) { return `<div style="${RS.blk}"><p style="${RS.h}"><b>${esc(title)}</b>${result ? ` · ${result}` : ""}</p>${body}</div>`; }
+function blk(title, result, body, k) { return `<div style="${RS.blk}"${k ? ` data-k="${esc(k)}" data-q="${esc(texPlain((state[k] || {}).q || (QTEXT[k] || {}).q || "").slice(0, 600))}" data-a="${esc(texPlain((state[k] || {}).a || "").slice(0, 300))}"` : ""}><p style="${RS.h}"><b>${esc(title)}</b>${result ? ` · ${result}` : ""}</p>${body}</div>`; }
 // a question with an answer box (Do Now, activities, problem solving, practice, exit tickets)
 function qRecord(k, title, plain) {
   const st = state[k] || {}, Q = QTEXT[k] || {}, q = st.q || Q.q || "", self = !st.pl && !Q.parts;
@@ -5435,6 +5453,8 @@ function qRecord(k, title, plain) {
   if (self) {
     if (st.work && st.work.trim()) body += `<div style="${RS.sm}">Written in the answer box</div><div style="border:1px solid #ccc;padding:4px 8px;white-space:pre-wrap;font-family:'Courier New',monospace;font-size:10pt">${esc(st.work)}</div>`;
     if (st.shownAt || st.shown) ev.push(`Looked at the answer${st.shownAt ? ` at ${hm(st.shownAt)}` : ""}`);
+    const msl = st.ms || Q.ms || []; // the mark scheme, each point as they marked it
+    if (msl.length && st.sm) { const n = st.sm.filter((v) => v === 1).length; body += `<div style="${RS.sm};margin-top:6px">Their marking: ${n} out of ${msl.length}</div><ul style="margin:2px 0 6px;padding-left:20px">${msl.map((m, i) => `<li>${st.sm[i] === 1 ? `<span style="${RS.ok}">✓</span>` : st.sm[i] === 0 ? `<span style="${RS.no}">✗</span>` : "–"} ${esc(texPlain(m))}</li>`).join("")}</ul>`; }
     result = st.ok === true ? `<span style="${RS.ok}">Marked it themselves: got it${st.selfAt ? ` (${hm(st.selfAt)})` : ""}</span>` : st.ok === false ? `<span style="${RS.no}">Marked it themselves: not yet${st.selfAt ? ` (${hm(st.selfAt)})` : ""}</span>` : st.shown ? `<span style="${RS.mid}">Looked at the answer, didn't mark it</span>` : `<span style="${RS.mid}">Working only</span>`;
   } else if (log.length) {
     const runs = []; log.forEach((x, i) => { const r = runs[runs.length - 1], key = (x.v || []).join("\u0001") + "|" + x.ok; if (r && r.key === key) { r.to = i; r.t2 = x.t; } else runs.push({ key, x, from: i, to: i, t2: x.t }); }); // older hand-ins could log the same answer many times
@@ -5453,7 +5473,7 @@ function qRecord(k, title, plain) {
   if (st.conf) ev.push(`How sure: ${st.conf} (${["", "guessing", "fairly sure", "certain"][st.conf]})${st.conf === 3 && st.ok === false ? " · certain but wrong: check for a misconception" : st.conf === 1 && st.ok ? " · right but guessing" : ""}`);
   if (ev.length) body += `<p style="${RS.sm};margin:2px 0">${ev.map(esc).join(" · ")}</p>`;
   if (st.a !== undefined && st.a !== "") body += `<p style="${RS.q}"><span style="${RS.sm}">Correct answer:</span> ${esc(texPlain(st.a))}</p>`;
-  return blk(title, result, body + workHTML(k, plain));
+  return blk(title, result, body + workHTML(k, plain), k);
 }
 function mcRecord(ci, mi, title) {
   const m = L.cycles[ci].mcqs[mi], st = state[`mc${ci}-${mi}`]; if (!st || st.pick === undefined) return "";
@@ -5501,7 +5521,7 @@ function workbookHTML(plain) {
       if (!h) missed.push(r.label);
       return h;
     }).join("");
-    const lo = /^L\.O\.(\d+)$/.exec(s.name), head = lo && L.objectives[+lo[1] - 1] ? `${s.name}: ${texPlain(L.objectives[+lo[1] - 1].head)}` : s.name;
+    const lo = /^L\.O\.(\d+)$/.exec(s.name), head = lo && L.objectives[+lo[1] - 1] ? `${s.name}: ${texPlain(L.objectives[+lo[1] - 1].head)}` : s.name === "Practice" ? "Practice questions" : s.name;
     const onBoard = lo ? (state.boards || []).filter((x) => boardPart(x) === +lo[1]).map(boardBlock).join("") : ""; // the I do / We do done on the board, at the start of its part
     return `<h3 style="margin:16px 0 6px;padding-bottom:3px;border-bottom:2px solid #0F3D45">${esc(head)}</h3>` + onBoard + blocks + (missed.length ? `<p style="${RS.sm}">Not attempted: ${esc(missed.join(", "))}</p>` : "");
   }).join("");

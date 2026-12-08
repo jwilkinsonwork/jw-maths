@@ -7,7 +7,7 @@
  */
 const TEACHER_KEY_HERE = "CHANGE-THIS-WORD";   // your key. Type it here once: the script remembers it, so later versions can be pasted in without retyping it.
 const FOLDER_NAME = "JW Maths hand-ins";
-const SCRIPT_VERSION = "7 Dec 2026 b (faster: fewer Drive and sheet look-ups)";
+const SCRIPT_VERSION = "8 Dec 2026 (question feedback, Fix my mistakes and redo from the book)";
 // where the lessons themselves come from: built once, then every lesson page fetches the current copy through this script
 const TEACHER_KEY = teacherKey();
 function teacherKey() { // a key typed on line 8 is saved; when line 8 still says CHANGE-THIS-WORD, the saved key is used
@@ -57,6 +57,8 @@ function doPost(e) {
   if (d.t === "stuck") return out(stuckFlag(d)); // a student is stuck on a practice question's similar questions
   if (d.t === "stuckseen") return out(stuckSeen(d));
   if (d.t === "redo") return out(redoSet(d));
+  if (d.t === "qact") return out(qAct(d)); // the teacher, on one question of a hand-in: feedback on the working, Fix my mistakes, redo in the lesson, or fine as it is
+  if (d.t === "fixans") return out(fixAnswer(d)); // a student answers a question their teacher sent to Fix my mistakes
   if (d.t === "redomany") return out(redoMany(d));
   if (d.t === "setlesson") return out(setLesson(d));
   if (d.t === "unsetlesson") return out(unsetLesson(d));
@@ -96,7 +98,8 @@ function doGet(e) {
   if (p.t === "book") { if (!canView(p)) return out({ ok: false, error: p.key ? "key" : "code" }); return out(readBook(p)); }
   if (p.t === "whoami") { const w = who(p, true); return out(w ? { ok: true, role: w.role, name: w.name, user: w.user } : { ok: false, error: "key" }); }
   if (p.t === "settings") return out({ ok: true, settings: settings() }); // whether parents can sign in, and when book questions open
-  if (p.t === "mine") return out(mine(p)); // a student's (or parent's) home page: their lessons, notes and book questions
+  if (p.t === "mine") return out(mine(p));
+  if (p.t === "qfb") { if (!canView(p)) return out({ ok: false, error: "code" }); const cls = cleanCls(p.cls), name = cleanName(p.name), l = String(p.lesson || "").toUpperCase(); let r = []; try { r = qfRows().filter(function (x) { return x.cls === cls && nameKey(x.name) === nameKey(name) && x.lesson === l && x.kind === "fb"; }).map(function (x) { return { id: x.id, k: x.k, at: x.at, text: x.text, ink: x.ink }; }); } catch (e) { r = []; } return out({ ok: true, fb: r }); } // the teacher's feedback from the book, for the lesson's notepads // a student's (or parent's) home page: their lessons, notes and book questions
   if (p.t === "staff") return out(staffData(p)); // the teacher's (or an admin's) lists: book questions to mark, notes, groups
   if (p.t === "bqink") return out(bqInk(p)); // the handwriting for one book question
   if (p.t === "utests") return out(utList(p)); // the unit test results a teacher may see
@@ -430,6 +433,39 @@ function redoSet(d) {
   sh.appendRow([newId(), new Date(), cls, name, lesson, clean(d.title, 80), parts.slice(0, 120).join(","), String(d.note || "").slice(0, 600), "open", "", w.user || "owner", JSON.stringify(labels)]);
   return { ok: true, redo: redoRows().filter(mineOf(cls, name)) };
 }
+// ---------- the teacher's actions on one question of a hand-in ----------
+// fb: feedback on the working (typed words and green ink over their notepad page, in notepad units: 800 wide), kept with that hand-in for good
+// fix: sent to the student's Fix my mistakes, to answer again on their home page (fixans: their answer; fixmark: the teacher's mark of it)
+// redo: the question opens again in the lesson (a redo request for that one question), their old working kept on the notepad
+// ok: fine as it is (it leaves the to-mark list)
+const QF_HEAD = ["Time", "Class", "Name", "Lesson", "Chapter", "Key", "Kind", "Text", "Ink", "By", "Id", "Status", "Question", "Answer"];
+function qfRows() { return rowsOf("Question feedback", QF_HEAD).map(function (r) { return { at: new Date(r[0]).getTime(), cls: cleanCls(r[1]), name: cleanName(r[2]), lesson: String(r[3]).toUpperCase(), ch: String(r[4] || ""), k: String(r[5] || ""), kind: String(r[6] || ""), text: String(r[7] || ""), ink: String(r[8] || ""), by: String(r[9] || ""), id: String(r[10] || ""), status: String(r[11] || ""), q: String(r[12] || ""), a: String(r[13] || "") }; }); }
+function qAct(d) {
+  const w = who(d), cls = cleanCls(d.cls), name = cleanName(d.name), lesson = clean(d.lesson, 10).toUpperCase(), kind = String(d.kind || ""), k = String(d.k || "").replace(/[^\w~-]/g, "").slice(0, 60);
+  if (!mayEdit(w, cls)) return { ok: false, error: "key" }; if (!name || !lesson || ["fb", "fix", "redo", "ok", "fixmark"].indexOf(kind) < 0) return { ok: false, error: "empty" };
+  const id = newId(), sh = sheetOf("Question feedback", QF_HEAD);
+  if (kind === "fixmark") { // marking the student's answer to a Fix my mistakes question: right closes it, not yet sends it back to them
+    const v = sh.getDataRange().getValues(); for (let i = 1; i < v.length; i++) if (String(v[i][10]) === String(d.of) && String(v[i][6]) === "fix") sh.getRange(i + 1, 12).setValue(d.right ? "done" : "open");
+    for (let i = 1; i < v.length; i++) if (String(v[i][10]) === String(d.ans) && String(v[i][6]) === "fixans") sh.getRange(i + 1, 12).setValue("marked");
+  }
+  sh.appendRow([new Date(), cls, name, lesson, String(d.ch || d.of || "").slice(0, 80), k, kind, String(d.text || "").slice(0, 3000), String(d.ink || "").slice(0, 45000), w.user || "owner", id, kind === "fix" ? "open" : kind === "fixmark" ? (d.right ? "right" : "wrong") : "", String(d.q || "").slice(0, 2000), String(d.a || "").slice(0, 1000)]);
+  if (kind === "redo") { // one more question for an open redo of this lesson, or a new redo of just this question
+    const open = redoRows().filter(function (r) { return r.cls === cls && nameKey(r.name) === nameKey(name) && String(r.lesson).toUpperCase() === lesson && r.status === "open"; })[0];
+    const parts = (open && open.parts.indexOf("all") < 0 ? open.parts : []).concat(["q:" + k]).filter(function (x, i, a) { return a.indexOf(x) === i; });
+    const labels = Object.assign({}, open && open.labels || {}); labels["q:" + k] = String(d.label || k).slice(0, 80);
+    const r = redoSet({ key: d.key, user: d.user, cls: cls, name: name, lesson: lesson, title: d.title || "", parts: open && open.parts.indexOf("all") >= 0 ? ["all"] : parts, labels: labels, note: open ? open.note : "Have another go at this question. Your working and my feedback are on your notepad." });
+    if (!r.ok) return r;
+  }
+  return { ok: true, id: id, qf: qfRows().filter(function (x) { return x.cls === cls && nameKey(x.name) === nameKey(name) && x.lesson === lesson; }) };
+}
+function fixAnswer(d) {
+  if (!canRead(d)) return { ok: false, error: "code" };
+  const cls = cleanCls(d.cls), name = cleanName(d.name), of = String(d.of || ""), fix = qfRows().filter(function (x) { return x.id === of && x.kind === "fix" && x.cls === cls && nameKey(x.name) === nameKey(name); })[0];
+  if (!fix) return { ok: false, error: "id" };
+  const sh = sheetOf("Question feedback", QF_HEAD), v = sh.getDataRange().getValues(); for (let i = 1; i < v.length; i++) if (String(v[i][10]) === of) sh.getRange(i + 1, 12).setValue("answered");
+  const id = newId(); sh.appendRow([new Date(), cls, name, fix.lesson, of, fix.k, "fixans", String(d.text || "").slice(0, 3000), String(d.ink || "").slice(0, 45000), name, id, "waiting", fix.q, fix.a]);
+  return { ok: true, id: id };
+}
 function redoMany(d) { // "ask them to finish this" for several students at once
   const list = (Array.isArray(d.items) ? d.items : []).slice(0, 60); let n = 0;
   list.forEach(function (x) { const r = redoSet({ key: d.key, user: d.user, cls: x.cls, name: x.name, lesson: x.lesson, title: x.title, parts: x.parts, labels: x.labels, note: x.note }); if (r.ok) n++; });
@@ -467,7 +503,8 @@ function mine(p) {
     rowsOf("Excused", EXC_HEAD).forEach(function (x) { if (cleanCls(x[0]) === cls && nameKey(x[1]) === nameKey(name)) exc[String(x[2]).toUpperCase()] = 1; });
     due = { level: e && e.level !== null && e.level !== undefined ? e.level : r.level, thr: r.thr, sets: setRows().filter(function (x) { return x.cls === cls && !exc[x.lesson]; }).map(function (x) { return { lesson: x.lesson, title: x.title, at: x.at, due: x.due }; }) };
   } catch (e) { due = null; }
-  return { ok: true, parent: parent, rows: own, stats: stats, notes: notes, bq: bq, tests: tests, redo: redo, links: lessonLinks(), settings: settings(), classLessons: classLessons, due: due };
+  let qf = []; try { qf = qfRows().filter(me).filter(function (x) { return x.kind !== "ok"; }); } catch (e) { /* none yet */ }
+  return { ok: true, parent: parent, rows: own, stats: stats, notes: notes, bq: bq, tests: tests, redo: redo, links: lessonLinks(), settings: settings(), classLessons: classLessons, due: due, qf: qf };
 }
 // each chapter's progress record (the Books sheet's last column), by file id. Kept in the cache (6 hours) so a whole class
 // signing in doesn't read the sheet each time; on a miss the sheet's last three columns are read once and cached for everyone.
@@ -536,6 +573,7 @@ function staffData(p) {
   const see = function (x) { return maySee(w, x.cls); }, cl = classLists(), classes = {}; Object.keys(cl).forEach(function (c) { if (maySee(w, c)) classes[c] = cl[c]; });
   const ex = extras(), out_ = { ok: true, role: w.role, name: w.name, user: w.user, mustChange: !!w.mc, classes: classes, settings: settings(), links: lessonLinks(),
     bq: bqRows().filter(see), notes: noteRows().filter(see), replies: replyRows().filter(see), groups: {} };
+  try { out_.qf = qfRows().filter(see).map(function (x) { return x.kind === "fixans" && x.status === "waiting" ? x : Object.assign({}, x, { ink: "" }); }); } catch (e) { out_.qf = []; }
   try { out_.stuck = stuckRows().filter(function (x) { return see(x) && (x.status === "open" || Date.now() - x.seen < 14 * 864e5); }); } catch (e) { out_.stuck = []; }
   Object.keys(ex).forEach(function (k) { if (maySee(w, k.split("|")[0])) out_.groups[k] = ex[k].groups; });
   if (w.role !== "leader") { out_.pcodes = {}; Object.keys(ex).forEach(function (k) { if (ex[k].pcode && mayEdit(w, k.split("|")[0])) out_.pcodes[k] = ex[k].pcode; }); }
@@ -1129,13 +1167,14 @@ function readBook(p) {
   const draft = function (r) { return String(r[8]).indexOf("In progress") === 0; };
   const by = {}; rows.forEach(function (r) { const k = r[5]; if (!by[k]) by[k] = { n: 0, at: [] }; if (!draft(r)) { by[k].n++; by[k].at.push(r[0]); }
     const cur = by[k].row; if (!cur || (draft(cur) && !draft(r)) || (draft(cur) === draft(r) && r[0] > cur[0])) by[k].row = r; });
+  let QF = []; try { QF = qfRows().filter(function (x) { return x.cls === cls && nameKey(x.name) === nameKey(name); }); } catch (e) { /* none yet */ }
   const num = function (l) { const m = String(l).match(/(\d+)\D*$/); return m ? +m[1] : 0; };
   const chapters = Object.keys(by).sort(function (a, b) { return num(a) - num(b); }).map(function (k) { const r = by[k].row;
     let html = ""; try { html = DriveApp.getFileById(r[7]).getBlob().getDataAsString(); } catch (e) { html = "<p>This chapter's file could not be opened.</p>"; }
     let stats = null; try { stats = prog[r[7]] ? JSON.parse(prog[r[7]]) : null; } catch (e) { stats = null; }
     const versions = rows.filter(function (x) { return x[5] === k && (!draft(x) || x === r); }).sort(function (a, b) { return a[0] - b[0]; }).map(function (x) {
       let st = null; try { st = prog[x[7]] ? JSON.parse(prog[x[7]]) : null; } catch (e) { st = null; } return { id: x[7], at: x[0], summary: x[8], draft: draft(x), stats: st }; });
-    return { lesson: k, title: r[6], at: r[0], times: by[k].at.sort(), summary: r[8], html: html, stats: stats, id: r[7], versions: versions }; });
+    return { lesson: k, title: r[6], at: r[0], times: by[k].at.sort(), summary: r[8], html: html, stats: stats, id: r[7], versions: versions, qf: QF.filter(function (x) { return x.lesson === String(k).toUpperCase() && ["fb", "fix", "redo", "ok", "fixmark"].indexOf(x.kind) >= 0; }) }; });
   let redo = []; try { redo = redoRows().filter(function (r) { return r.cls === cls && nameKey(r.name) === nameKey(name) && r.status !== "replaced"; }); } catch (e) { /* none */ }
   return { ok: true, unit: unit, unitTitle: rows.length ? rows[0][2] : "", cls: cls, name: name, chapters: chapters, redo: redo, canSet: mayEdit(who(p), cls) };
 }

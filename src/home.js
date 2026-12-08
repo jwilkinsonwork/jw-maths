@@ -58,6 +58,16 @@ const HOME = (() => {
 
   // A filling bar for the sign-in waits. These waits are a reply from the live class script, which can't report its own progress,
   // so the bar fills on a time estimate learned from this device's last few waits of the same kind, and jumps to the end the moment the page is ready.
+  // signing in: the page fades, a large spinner in the middle, and a few lines that fade in and out. Returns a function that closes it
+  function loading(lines) {
+    lines = lines || ["Loading…", "Ready to succeed?", "Finding your book…", "Getting your lessons ready…", "Nearly there…"];
+    const ov = document.createElement("div"); ov.className = "ld-ov"; ov.setAttribute("role", "status"); ov.setAttribute("aria-live", "polite");
+    ov.innerHTML = `<div class="ld-box"><div class="ld-spin" aria-hidden="true"></div><p class="ld-msg">${E(lines[0])}</p></div>`; document.body.appendChild(ov);
+    requestAnimationFrame(() => ov.classList.add("on"));
+    const m = ov.querySelector(".ld-msg"); let i = 0;
+    const iv = setInterval(() => { m.classList.add("out"); setTimeout(() => { i = (i + 1) % lines.length; m.textContent = lines[i]; m.classList.remove("out"); }, 350); }, 1900);
+    return () => { clearInterval(iv); ov.classList.remove("on"); setTimeout(() => ov.remove(), 250); };
+  }
   function waitBar(msg, key) {
     page(`<section class="wait wbar"><p>${E(msg)}</p><div class="pbar" role="progressbar" aria-label="${E(msg)}" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="pc"></div></section>`);
     const el = app.querySelector(".wbar"), bar = el.querySelector(".pbar i"), pc = el.querySelector(".pc"), t0 = Date.now(), K = "jw-wait-ms";
@@ -87,7 +97,7 @@ const HOME = (() => {
       const P = !!who.parent, nRedo = (D && D.redo || []).filter((r) => r.status === "open").length;
       let nFb = 0; try { nFb = P ? 0 : fbNew(); } catch (e) { /* no feedback yet */ }
       const items = [["home", "Home"], ["all", "All lessons"], ["redo", "To redo", nRedo], ["book", P ? "Their book" : "My book"]]
-        .concat(P ? [] : [["fix", "Fix my mistakes"], ["kw", "Key words"], ["how", "How am I doing"], ["ut", "Unit tests"], ["fb", "Feedback", nFb]]);
+        .concat(P ? [] : [["fix", "Fix my mistakes", (D && D.qf || []).filter((x) => x.kind === "fix" && x.status === "open").length], ["kw", "Key words"], ["how", "How am I doing"], ["ut", "Unit tests"], ["fb", "Feedback", nFb]]);
       app.innerHTML = `<div class="shell"><aside class="side"><div class="logo">${MARK(36)}<span class="wm">Succeed<sup>Ed</sup></span></div><nav aria-label="Menu">${items.map(([k, t, n]) => `<button type="button" data-nav="${k}"${NAV === k ? ' aria-current="page"' : ""}><svg class="sni" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg><span class="snl">${t}</span>${n ? `<span class="snc">${n}</span>` : ""}</button>`).join("")}</nav>
         <div class="sfoot"><b>${P ? "Parent of " : ""}${E(who.name)}</b><small>${E(who.cls)}</small><div class="sbtns">${reloadBtn()}${darkBtn()}</div><button type="button" class="ghost out" data-out>Sign out</button></div></aside>
         <div class="mainw"><main>${inner}</main><footer>© J. Wilkinson 2026 · All rights reserved</footer></div></div>`;
@@ -198,10 +208,11 @@ const HOME = (() => {
       nt.querySelector("[data-notme]").onclick = () => { lsSet("jw-me", null); c.value = ""; c.onchange(); nt.textContent = ""; c.focus(); }; }
     const go = async () => {
       if (!c.value) return c.focus(); if (!n.value) return n.focus(); if (!k.value.trim()) return k.focus();
-      fldErr(k, ""); err.textContent = "Signing in…";
+      fldErr(k, ""); err.textContent = ""; const done = loading(P ? ["Loading…", "Opening their book…", "Ready to succeed?", "Nearly there…"] : undefined);
       const s = P ? { cls: c.value, name: n.value, pcode: k.value.trim(), parent: true } : { cls: c.value, name: n.value, code: k.value.trim() };
-      try { const j = await get(Object.assign({ t: "mine" }, s)); if (!j.ok) { err.textContent = ""; fldErr(k, P ? "That parent code isn't right for that name. Check it carefully, or ask your child's maths teacher." : "That book code isn't right. Check it carefully, or press Forgot your book code."); k.select(); k.focus(); return; } D = j; }
-      catch (e) { err.textContent = oldScript(e) ? "Your teacher needs to update the live class script before you can sign in here." : "Couldn't check the code. Try again in a moment."; return; }
+      try { const j = await get(Object.assign({ t: "mine" }, s)); if (!j.ok) { done(); err.textContent = ""; fldErr(k, P ? "That parent code isn't right for that name. Check it carefully, or ask your child's maths teacher." : "That book code isn't right. Check it carefully, or press Forgot your book code."); k.select(); k.focus(); return; } D = j; }
+      catch (e) { done(); err.textContent = oldScript(e) ? "Your teacher needs to update the live class script before you can sign in here." : "Couldn't check the code. Try again in a moment."; return; }
+      setTimeout(done, 300);
       if (P) { me = s; return home(); }
       me = s; hsWrite("s", Object.assign({ at: Date.now() }, s)); lsSet("jw-me", { cls: s.cls, name: s.name }); SIGNIN.set(s); home(); // other pages of the site learn it too, where the school allows it
     };
@@ -498,10 +509,16 @@ const HOME = (() => {
     return out;
   }
   // everything their teacher has said or marked, newest first
+  const qName = (k) => { k = String(k || ""); let m = k.match(/^tp-(\w+)-(\d+)(~c(\d+))?/); if (m) return `Practice ${m[1]} Q${+m[2] + 1}${m[4] ? ` (similar question ${m[4]})` : ""}`; m = k.match(/^a(\d+)-(\w+)-(\d+)/); if (m) return `L.O.${+m[1] + 1} ${m[2]} activity Q${+m[3] + 1}`; m = k.match(/^exA(\d+)/); if (m) return `Exit ticket Q${+m[1] + 1}`; m = k.match(/^dn(\d+)/); if (m) return `Do Now Q${+m[1] + 1}`; return k; };
   function feedbackItems() {
     const items = [], S = myStats();
     (D.notes || []).forEach((n) => items.push({ at: +n.at, kind: "note", lesson: n.lesson || "", title: n.ask ? "A note to answer" : "A note from your teacher", text: n.text, extra: n.reply ? `Your answer: ${n.reply}` : n.ask ? "Not answered yet: answer it on your home page." : "" }));
     (D.bq || []).filter((b) => b.status === "correct" || b.status === "try again").forEach((b) => items.push({ at: +b.markedAt || +b.at, kind: b.status === "correct" ? "ok" : "again", lesson: b.lesson, title: `Book question ${b.status === "correct" ? "✓ correct" : "· try again"}`, text: b.fb || (b.status === "correct" ? "Marked correct." : "Your teacher wants you to try a new question."), extra: b.q ? `The question: ${b.q}` : "" }));
+    (D.qf || []).forEach((x) => { const where = `${qName(x.k)}`;
+      if (x.kind === "fb") items.push({ at: +x.at, kind: "pad", lesson: x.lesson, title: `On your working · ${where}`, text: x.text || "Your teacher wrote on your working.", extra: x.ink ? "Your teacher wrote on your working in green: see it in your book, or on the notepad in the lesson." : "" });
+      else if (x.kind === "fix") items.push({ at: +x.at, kind: "again", lesson: x.lesson, title: `A question to fix · ${where}`, text: "Your teacher sent this question to Fix my mistakes. Answer it there.", extra: "" });
+      else if (x.kind === "redo") items.push({ at: +x.at, kind: "again", lesson: x.lesson, title: `Redo in the lesson · ${where}`, text: "Your teacher asked you to have another go at this question in the lesson. Your working and their feedback are on your notepad.", extra: "" });
+      else if (x.kind === "fixmark") items.push({ at: +x.at, kind: x.status === "right" ? "ok" : "again", lesson: x.lesson, title: `Fixed question ${x.status === "right" ? "✓ right" : "· try again"} · ${where}`, text: x.text || (x.status === "right" ? "Marked right." : "Not right yet: have another go in Fix my mistakes."), extra: "" }); });
     Object.keys(S).forEach((lid) => arr(S[lid].s.fb).forEach((f) => { if (!f || (!f.words && !f.marks)) return; items.push({ at: S[lid].at, kind: "pad", lesson: lid, title: `On your notepad · ${f.where}`, text: f.words || "Your teacher wrote on this page (see your book).", extra: "" }); }));
     return items.sort((a, b) => b.at - a.at);
   }
@@ -570,6 +587,23 @@ const HOME = (() => {
     px.querySelector("[data-chk]").onclick = go; inp.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
     px.querySelector("[data-how]").onclick = () => (px.querySelector(".px-how").hidden = false);
   }
+  // questions the teacher sent from the book: answer with working and an answer; the teacher marks it
+  function fixFromTeacher(body) {
+    const Q = (D.qf || []).filter((x) => x.kind === "fix" && (x.status === "open" || x.status === "answered")).sort((a, b) => b.at - a.at); if (!Q.length || me.parent) return;
+    const fbOf = (x) => (D.qf || []).filter((y) => y.kind === "fb" && y.lesson === x.lesson && y.k === x.k && y.text).map((y) => y.text);
+    const lastMark = (x) => (D.qf || []).filter((y) => y.kind === "fixmark" && y.ch === x.id).sort((a, b) => b.at - a.at)[0];
+    const sec = document.createElement("section"); sec.className = "fx-teach";
+    sec.innerHTML = `<h2 class="px-h">From your teacher</h2>${Q.map((x, i) => { const fb = fbOf(x), lm = lastMark(x); return `<article class="fix" data-q="${i}"><div class="fx-h"><span>${E(x.lesson)} · ${E(qName(x.k))}</span><span>${E(when(x.at))}</span></div><p class="fx-q">${E(x.q || "Look at this question in your book.")}</p>
+      ${fb.length ? `<p class="fx-tfb"><b>Your teacher:</b> ${fb.map(E).join("<br>")}</p>` : ""}${lm && lm.status === "wrong" ? `<p class="fx-tfb"><b>Not right yet.</b> ${E(lm.text || "Have another go.")}</p>` : ""}
+      ${x.status === "answered" ? `<p class="fx-sent">✓ Sent. Your teacher will mark it.</p>` : `<p class="small muted">Write your working with the pen, then type your answer.</p><div data-pad></div><label class="fx-l">Your answer <input type="text" data-ans autocomplete="off"></label><div class="fx-btns"><span class="fx-n" data-n></span><button type="button" class="go small" data-send>Send to my teacher</button></div>`}</article>`; }).join("")}`;
+    body.prepend(sec);
+    sec.querySelectorAll("[data-q]").forEach((card) => { const x = Q[+card.dataset.q], host = card.querySelector("[data-pad]"); if (!host) return;
+      const pad = PAD.mount(host, {}), n = card.querySelector("[data-n]");
+      card.querySelector("[data-send]").onclick = async (e) => { const a = card.querySelector("[data-ans]").value.trim(); if (pad.empty() && !a) { n.textContent = "Write your working or type your answer first."; return; }
+        e.target.disabled = true; n.textContent = "Sending…";
+        try { const j = await post({ t: "fixans", cls: me.cls, name: me.name, code: me.code, of: x.id, text: a, ink: pad.empty() ? "" : pad.get() }); if (!j.ok) throw new Error(); x.status = "answered"; card.querySelector("[data-pad]").remove(); card.querySelector(".fx-l").remove(); card.querySelector(".fx-btns").outerHTML = `<p class="fx-sent">✓ Sent. Your teacher will mark it.</p>`; }
+        catch (er) { e.target.disabled = false; n.textContent = "Couldn't send. Try again."; } }; });
+  }
   function fixView(L) {
     const M = mistakes(), fixedKey = "jw-fixed:" + myKey(), lessons = L.filter((x) => bankFor(x.id).length);
     const body = view("Fix my mistakes", M.length ? "These are questions you got wrong in your lessons. Look at the right answer, then try a new one like it. Get it right and it's fixed." : "No mistakes waiting to be fixed. Practise any lesson below: every question marks itself.",
@@ -580,6 +614,7 @@ const HOME = (() => {
       const nw = card.querySelector("[data-new]"), like = likeQs(m); if (!like.length) nw.hidden = true;
       nw.onclick = () => { const t = card.querySelector("[data-try]"), q = pickFrom(like, m.id + ":" + n++); t.innerHTML = practiceHTML(q); nw.textContent = "Another one"; bindPractice(t, q, () => fixIt(m, card)); const i = t.querySelector("input"); if (i) i.focus(); };
       card.querySelector("[data-done]").onclick = () => fixIt(m, card); });
+    fixFromTeacher(body);
     body.querySelectorAll("[data-prac]").forEach((b) => { let n = 0; b.onclick = () => { const lid = b.dataset.prac, area = body.querySelector("[data-prac-area]");
       const next = () => { const q = pickFrom(bankFor(lid), lid + "p" + n); area.innerHTML = `<article class="fix"><div class="fx-h"><span>${E(lid)} · practice</span><span>question ${n + 1}</span></div><div data-try>${practiceHTML(q)}</div><div class="fx-btns"><button type="button" class="go small" data-next>Next question</button></div></article>`; bindPractice(area, q); area.querySelector("[data-next]").onclick = () => { n++; next(); }; const i = area.querySelector("input"); if (i) i.focus(); };
       body.querySelectorAll("[data-prac]").forEach((z) => z.classList.toggle("on", z === b)); next(); area.scrollIntoView({ behavior: "smooth", block: "nearest" }); }; });
@@ -878,5 +913,5 @@ const HOME = (() => {
     } catch (e) { lm.textContent = ""; host.innerHTML = `<div class="lesson-wait"><p><b>The lesson didn't open.</b><br>Lots of people may be opening it at once. Wait a few seconds, then try again.</p><button type="button" class="primary" data-again>Try again</button></div>`;
       host.querySelector("[data-again]").onclick = () => { close(); openLesson(x, view); }; }
   }
-  return { brand: (px) => BRAND(px || 30), mark: (px) => MARK(px || 36), split, pwBox, relaunch, start, access, page, waitBar, get, post, E, when, day, lnum, first, openLesson, hsWrite, darkBtn, reloadBtn, pagesReady: () => pages.then(() => PAGES), catalogue: () => CAT, pid, inside, diagGroup };
+  return { loading, brand: (px) => BRAND(px || 30), mark: (px) => MARK(px || 36), split, pwBox, relaunch, start, access, page, waitBar, get, post, E, when, day, lnum, first, openLesson, hsWrite, darkBtn, reloadBtn, pagesReady: () => pages.then(() => PAGES), catalogue: () => CAT, pid, inside, diagGroup };
 })();

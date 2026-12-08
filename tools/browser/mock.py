@@ -26,7 +26,7 @@ def who(q, login=False):
     a = next((x for x in ACCOUNTS if x["u"] == user), None)
     return {"role": a["role"], "user": a["u"], "name": a["name"], "mc": bool(a.get("mc"))} if a and hk(a["s"], key) == a["h"] else None
 RESETS = {}; SRESETS = {}; REDO = []
-SETS = []; RULES = {}; HOLS = []; EXCUSED = []; MARKS = {}
+SETS = []; RULES = {}; HOLS = []; EXCUSED = []; MARKS = {}; QF = []
 def rule_of(c):
     r = RULES.get(c.upper(), {}); return {"level": r.get("level", 1), "due": r.get("due", "monday"), "thr": r.get("thr", 60)}
 def next_monday(ms):
@@ -248,7 +248,7 @@ class H(BaseHTTPRequestHandler):
             cl = {l: {"at": v["at"], "n": len(v["who"])} for l, v in done.items() if len(v["who"]) >= 2}
             lv = EXTRA.get(c + "|" + nk(n), {}).get("level")
             due = {"level": rule_of(c)["level"] if lv is None else lv, "thr": rule_of(c)["thr"], "sets": [{"lesson": x["lesson"], "title": x["title"], "at": x["at"], "due": x["due"]} for x in SETS if x["cls"] == c and (c + "|" + nk(n) + "|" + x["lesson"]) not in EXCUSED]}
-            return self.send({"ok": True, "due": due, "redo": [r for r in redo_of(c, n) if r["status"] in ("open", "done")], "parent": parent, "rows": [b["row"] for b in BOOKS if b["row"][3] == c and nk(b["row"][4]) == nk(n)], "stats": {b["row"][7]: json.dumps(b.get("stats")) for b in BOOKS if b["row"][3] == c and nk(b["row"][4]) == nk(n) and b.get("stats")}, "notes": notes, "bq": bq, "tests": [{k: t.get(k) for k in ("unit", "at", "score", "max", "inTime", "secs", "dg")} for t in UTESTS if t["cls"] == c and nk(t["name"]) == nk(n)], "links": LINKS, "settings": SETTINGS, "classLessons": cl})
+            return self.send({"ok": True, "due": due, "redo": [r for r in redo_of(c, n) if r["status"] in ("open", "done")], "parent": parent, "rows": [b["row"] for b in BOOKS if b["row"][3] == c and nk(b["row"][4]) == nk(n)], "stats": {b["row"][7]: json.dumps(b.get("stats")) for b in BOOKS if b["row"][3] == c and nk(b["row"][4]) == nk(n) and b.get("stats")}, "notes": notes, "bq": bq, "tests": [{k: t.get(k) for k in ("unit", "at", "score", "max", "inTime", "secs", "dg")} for t in UTESTS if t["cls"] == c and nk(t["name"]) == nk(n)], "links": LINKS, "settings": SETTINGS, "classLessons": cl, "qf": [x for x in QF if x["cls"] == c and nk(x["name"]) == nk(n) and x["kind"] != "ok"]})
         if q.get("t") == "staff":
             w = who(q)
             if not w: return self.send({"ok": False, "error": "key"})
@@ -256,7 +256,7 @@ class H(BaseHTTPRequestHandler):
             for x in CLASSES:
                 if may_see(w, x["cls"]): o.setdefault(x["cls"], []).append(x["name"])
             see = lambda x: may_see(w, x["cls"])
-            res = {"ok": True, "role": w["role"], "name": w["name"], "user": w["user"], "mustChange": bool(w.get("mc")), "classes": {k: sorted(v) for k, v in o.items()}, "settings": SETTINGS, "links": LINKS, "bq": [b for b in BQ if see(b)], "notes": [n for n in NOTES if see(n)], "replies": [r for r in REPLIES if see(r)], "groups": {k: v["groups"] for k, v in EXTRA.items() if may_see(w, k.split("|")[0])}, "stuck": [x for x in STUCK if see(x)]}
+            res = {"ok": True, "role": w["role"], "name": w["name"], "user": w["user"], "mustChange": bool(w.get("mc")), "classes": {k: sorted(v) for k, v in o.items()}, "settings": SETTINGS, "links": LINKS, "bq": [b for b in BQ if see(b)], "notes": [n for n in NOTES if see(n)], "replies": [r for r in REPLIES if see(r)], "groups": {k: v["groups"] for k, v in EXTRA.items() if may_see(w, k.split("|")[0])}, "stuck": [x for x in STUCK if see(x)], "qf": [dict(x, ink=x["ink"] if (x["kind"] == "fixans" and x["status"] == "waiting") else "") for x in QF if see(x)]}
             if w["role"] != "leader": res["pcodes"] = {k: v["pcode"] for k, v in EXTRA.items() if v.get("pcode") and may_edit(w, k.split("|")[0])}
             if w["role"] == "owner": res["mail"] = dict(MAIL, me="owner@gmail.com")
             if w["role"] == "owner": res["accounts"] = [{"user": a["u"], "name": a["name"], "role": a["role"], "at": 1, "email": a.get("e", ""), "mc": a.get("mc", 0)} for a in ACCOUNTS]; res["owners"] = OWNERS; res["allClasses"] = sorted({x["cls"] for x in CLASSES})
@@ -341,6 +341,9 @@ class H(BaseHTTPRequestHandler):
             b = next((x for x in BOOKS if x["row"][7] == q.get("id")), None)
             if not b: return self.send({"ok": False, "error": "id"})
             return self.send({"ok": True, "html": b["html"]})
+        if q.get("t") == "qfb":
+            if not can_view(q): return self.send({"ok": False, "error": "code"})
+            return self.send({"ok": True, "fb": [{"id": x["id"], "k": x["k"], "at": x["at"], "text": x["text"], "ink": x["ink"]} for x in QF if x["cls"] == (q.get("cls") or "").upper() and nk(x["name"]) == nk(q.get("name")) and x["lesson"] == (q.get("lesson") or "").upper() and x["kind"] == "fb"]})
         if q.get("t") == "book":
             if not can_view(q): return self.send({"ok": False, "error": "key" if q.get("key") else "code"})
             rows = [b for b in BOOKS if b["row"][1] == q.get("unit") and b["row"][3] == (q.get("cls") or "").upper() and nk(b["row"][4]) == nk(q.get("name"))]
@@ -351,7 +354,7 @@ class H(BaseHTTPRequestHandler):
             import re as _re
             num = lambda l: int((_re.search(r"(\d+)\D*$", l) or [0, 0])[1]) if _re.search(r"(\d+)\D*$", l) else 0
             vers = lambda k: [{"id": b["row"][7], "at": b["row"][0], "summary": b["row"][8], "draft": False, "stats": b.get("stats")} for b in sorted([x for x in rows if x["row"][5] == k], key=lambda x: x["row"][0])]
-            ch = [{"lesson": k, "title": e["b"]["row"][6], "at": e["b"]["row"][0], "times": sorted(e["at"]), "summary": e["b"]["row"][8], "html": e["b"]["html"], "stats": e["b"].get("stats"), "id": e["b"]["row"][7], "versions": vers(k)} for k, e in sorted(by.items(), key=lambda kv: num(kv[0]))]
+            ch = [{"lesson": k, "title": e["b"]["row"][6], "at": e["b"]["row"][0], "times": sorted(e["at"]), "summary": e["b"]["row"][8], "html": e["b"]["html"], "stats": e["b"].get("stats"), "id": e["b"]["row"][7], "versions": vers(k), "qf": [x for x in QF if x["cls"] == (q.get("cls") or "").upper() and nk(x["name"]) == nk(q.get("name")) and x["lesson"] == k.upper() and x["kind"] in ("fb", "fix", "redo", "ok", "fixmark")]} for k, e in sorted(by.items(), key=lambda kv: num(kv[0]))]
             return self.send({"ok": True, "unit": q.get("unit"), "unitTitle": rows[0]["row"][2] if rows else "", "cls": (q.get("cls") or "").upper(), "name": q.get("name"), "chapters": ch, "redo": [r for r in redo_of(q.get("cls") or "", q.get("name")) if r["status"] != "replaced"], "canSet": may_edit(who(q), q.get("cls"))})
         if q.get("t") == "dump": return self.send({"live": LIVE, "handins": HANDINS, "marked": MARKED})
         self.send({"ok": True})
@@ -516,6 +519,28 @@ class H(BaseHTTPRequestHandler):
             if hit: hit[0]["n"] = max(hit[0]["n"], int(d.get("n") or 0)); hit[0]["at"] = int(time.time() * 1000); return self.send({"ok": True, "id": hit[0]["id"]})
             STUCK.append({"id": "s%d" % (len(STUCK) + 1), "at": int(time.time() * 1000), "cls": c, "name": d.get("name"), "lesson": d.get("lesson"), "q": d.get("q", ""), "n": int(d.get("n") or 0), "status": "open", "seen": 0, "k": d.get("k")})
             return self.send({"ok": True, "id": STUCK[-1]["id"]})
+        if d.get("t") == "qact":
+            w = who(d); c = (d.get("cls") or "").upper()
+            if not may_edit(w, c): return self.send({"ok": False, "error": "key"})
+            kind = d.get("kind"); i = uuid.uuid4().hex[:12]; k = re.sub(r"[^\w~-]", "", str(d.get("k") or ""))[:60]; L = (d.get("lesson") or "").upper()
+            if kind == "fixmark":
+                for x in QF:
+                    if x["id"] == d.get("of") and x["kind"] == "fix": x["status"] = "done" if d.get("right") else "open"
+                    if x["id"] == d.get("ans") and x["kind"] == "fixans": x["status"] = "marked"
+            QF.append({"at": now_ms(), "cls": c, "name": d.get("name"), "lesson": L, "ch": str(d.get("ch") or d.get("of") or ""), "k": k, "kind": kind, "text": d.get("text", ""), "ink": d.get("ink", ""), "by": w["user"], "id": i, "status": "open" if kind == "fix" else (("right" if d.get("right") else "wrong") if kind == "fixmark" else ""), "q": d.get("q", ""), "a": d.get("a", "")})
+            if kind == "redo":
+                op = next((r for r in redo_of(c, d.get("name")) if r["lesson"] == L and r["status"] == "open"), None)
+                parts = (op["parts"] if op and "all" not in op["parts"] else []) + ["q:" + k]
+                if op: op["status"] = "replaced"
+                REDO.append({"id": uuid.uuid4().hex[:12], "at": now_ms(), "cls": c, "name": d.get("name"), "lesson": L, "title": d.get("title", ""), "parts": ["all"] if (op and "all" in op["parts"]) else list(dict.fromkeys(parts)), "note": "Have another go at this question. Your working and my feedback are on your notepad.", "status": "open", "done": 0, "labels": dict((op or {}).get("labels") or {}, **{"q:" + k: d.get("label", k)})})
+            return self.send({"ok": True, "id": i, "qf": [x for x in QF if x["cls"] == c and nk(x["name"]) == nk(d.get("name")) and x["lesson"] == L]})
+        if d.get("t") == "fixans":
+            if not can(d): return self.send({"ok": False, "error": "code"})
+            c = (d.get("cls") or "").upper(); f = next((x for x in QF if x["id"] == d.get("of") and x["kind"] == "fix" and x["cls"] == c and nk(x["name"]) == nk(d.get("name"))), None)
+            if not f: return self.send({"ok": False, "error": "id"})
+            f["status"] = "answered"; i = uuid.uuid4().hex[:12]
+            QF.append({"at": now_ms(), "cls": c, "name": d.get("name"), "lesson": f["lesson"], "ch": f["id"], "k": f["k"], "kind": "fixans", "text": d.get("text", ""), "ink": d.get("ink", ""), "by": d.get("name"), "id": i, "status": "waiting", "q": f["q"], "a": f["a"]})
+            return self.send({"ok": True, "id": i})
         if d.get("t") == "stuckseen":
             w = who(d)
             if not w: return self.send({"ok": False, "error": "key"})

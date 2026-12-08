@@ -355,6 +355,16 @@ body{font-family:"Lexend","IBM Plex Sans",system-ui,sans-serif;background:#F3F6F
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
 .cols .redo,.cols .progress,.cols .notes{margin-bottom:24px}
 .mainw .xview>.link{margin-bottom:8px}
+/* ---- signing in: faded page, large spinner, lines fading in and out (ld-*) ---- */
+.ld-ov{position:fixed;inset:0;z-index:9000;background:rgba(241,245,245,.78);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .25s}
+.ld-ov.on{opacity:1}.ld-box{display:flex;flex-direction:column;align-items:center;gap:22px;padding:24px;text-align:center}
+.ld-spin{width:88px;height:88px;border-radius:50%;border:8px solid rgba(15,61,69,.14);border-top-color:#0F3D45;border-right-color:#F2B33D;animation:ld-turn .9s linear infinite}
+.ld-msg{margin:0;font-family:"Lexend",sans-serif;font-weight:600;font-size:24px;color:#10292E;min-height:1.3em;transition:opacity .35s}.ld-msg.out{opacity:0}
+@keyframes ld-turn{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.ld-spin{animation-duration:2.4s}.ld-msg{transition:none}}
+html.jw-dark .ld-ov{background:rgba(16,22,24,.78)}html.jw-dark .ld-msg{color:#EAF2F3}
+.fx-teach{margin-bottom:22px}.fx-tfb{margin:6px 0;padding:6px 10px;border-left:4px solid #1E8E3E;background:#F3FAF5;color:#1E5E2E}.fx-sent{color:#1F6B45;font-weight:600;margin:8px 0 0}
+.fx-l{display:flex;flex-direction:column;gap:4px;font-weight:600;margin:10px 0 6px}.fx-l input{font:inherit;font-size:17px;padding:8px 10px;border:1.5px solid #C9D3D6;border-radius:10px;max-width:360px}.fx-n{color:#A3261C;font-size:14px;margin-right:auto}
 /* ---- the staff home (sh-*): side menu in groups, what needs you, classes, set work. Only sh- names here: the student pages share this document ---- */
 .sh-staff .side .sgrp{font-size:12.5px;color:#B8D0D3;padding:14px 12px 4px;font-weight:500}
 .sh-staff .side nav{gap:1px}.sh-tag{margin-left:auto;font-size:11.5px;font-weight:600;background:rgba(255,255,255,.14);border-radius:999px;padding:3px 9px;letter-spacing:0}

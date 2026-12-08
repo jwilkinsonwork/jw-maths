@@ -21,7 +21,9 @@ const PAD = (() => {
   const bottom = (d) => { let y = 0; d.s.forEach((s) => { for (let i = 1; i < s.p.length; i += 2) y = Math.max(y, s.p[i]); }); return y ? y + 40 : 0; };
   // a pad to write on. opts: { base (read-only ink underneath), ink (this layer), pens: [[colour, name]], onChange }
   function mount(host, opts) {
-    const base = parse(opts.base), me = parse(opts.ink); me.h = Math.max(me.h, base.h, 640);
+    const base = parse(opts.base), me = parse(opts.ink); me.h = Math.max(me.h, base.h, opts.img ? 200 : 640);
+    let bg = null, bgH = 0; // a picture of their page to write over (the book's copy of their notepad)
+    if (opts.img) { bg = new Image(); bg.onload = () => { bgH = (bg.naturalHeight * W) / (bg.naturalWidth || W); me.h = Math.max(me.h, bgH + 40); size_(); }; bg.src = opts.img; }
     const pens = opts.pens || [["#14213D", "Black"], ["#1D4ED8", "Blue"]];
     host.innerHTML = `<div class="pad"><div class="pad-tools" role="toolbar" aria-label="Pen">${pens.map((p, i) => `<button type="button" class="pad-pen${i ? "" : " on"}" data-pen="${i}" aria-label="${p[1]} pen" title="${p[1]} pen"><span style="background:${p[0]}"></span></button>`).join("")}
       <span class="pad-sep"></span><button type="button" data-size="2" aria-label="Thin pen" class="on">Thin</button><button type="button" data-size="4" aria-label="Thick pen">Thick</button>
@@ -30,7 +32,7 @@ const PAD = (() => {
     const cv = host.querySelector("canvas"), page = host.querySelector(".pad-page"), x = cv.getContext("2d");
     let pen = pens[0][0], size = 2, rub = false, cur = null; const undo = [];
     function size_() { const w = page.clientWidth || 600, k = w / W, dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = w * dpr; cv.height = me.h * k * dpr; cv.style.width = w + "px"; cv.style.height = me.h * k + "px"; draw(); }
-    function draw() { const k = cv.width / W; paper(x, cv.width, cv.height, k); base.s.forEach((s) => stroke(x, s, k)); me.s.forEach((s) => stroke(x, s, k)); if (cur) stroke(x, cur, k); }
+    function draw() { const k = cv.width / W; paper(x, cv.width, cv.height, k); if (bg && bgH) x.drawImage(bg, 0, 0, cv.width, bgH * k); base.s.forEach((s) => stroke(x, s, k)); me.s.forEach((s) => stroke(x, s, k)); if (cur) stroke(x, cur, k); }
     const at = (e) => { const r = cv.getBoundingClientRect(), k = W / r.width; return [Math.round((e.clientX - r.left) * k * 10) / 10, Math.round((e.clientY - r.top) * k * 10) / 10]; };
     const changed = () => { if (opts.onChange) opts.onChange(); };
     function eraseAt(p) { const before = me.s.length, keep = me.s.filter((s) => { for (let i = 0; i < s.p.length; i += 2) if (Math.hypot(s.p[i] - p[0], s.p[i + 1] - p[1]) < 14) return false; return true; }); if (keep.length !== before) { undo.push(me.s); me.s = keep; draw(); changed(); } }

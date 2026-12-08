@@ -28,9 +28,9 @@ const STAFF = (() => {
     app.querySelector("[data-forgot]").onclick = () => forgotKey(app.querySelector("#tu").value.trim().toLowerCase());
     const u = app.querySelector("#tu"), i = app.querySelector("#tk"); (u.value ? i : u).focus();
     const go = async () => { if (!u.value.trim()) return u.focus(); if (!i.value.trim()) return i.focus();
-      const un = u.value.trim().toLowerCase(), k = i.value.trim(); app.querySelector("[data-go]").disabled = true;
-      try { const j = await HOME.get({ t: "whoami", user: un, key: k }); if (!j.ok) { app.querySelector("[data-go]").disabled = false; return askKey("That username and key don't match. Try again."); } setKey(k, j.user || un); store("jw-live-user-last", j.user || un); SIGNIN.staff(j.user || un, k); open(); }
-      catch (e) { app.querySelector("[data-go]").disabled = false; askKey(e.message === "old-script" ? "The live class script needs updating first." : "Couldn't reach the live class script. Try again in a moment."); } };
+      const un = u.value.trim().toLowerCase(), k = i.value.trim(); app.querySelector("[data-go]").disabled = true; const done = HOME.loading(["Loading…", "Ready to succeed?", "Opening the staff area…", "Nearly there…"]);
+      try { const j = await HOME.get({ t: "whoami", user: un, key: k }); if (!j.ok) { done(); app.querySelector("[data-go]").disabled = false; return askKey("That username and key don't match. Try again."); } setKey(k, j.user || un); store("jw-live-user-last", j.user || un); SIGNIN.staff(j.user || un, k); await open(); done(); }
+      catch (e) { done(); app.querySelector("[data-go]").disabled = false; askKey(e.message === "old-script" ? "The live class script needs updating first." : "Couldn't reach the live class script. Try again in a moment."); } };
     app.querySelector("[data-go]").onclick = go; [u, i].forEach((x) => x.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); })); app.querySelector("[data-back]").onclick = () => HOME.access();
   }
   // a teacher or leader who has forgotten their key: a reset code by email, then they choose a new key
@@ -115,24 +115,55 @@ const STAFF = (() => {
       if (c && o.cls && [...c.options].some((x) => x.value === o.cls)) { c.value = o.cls; c.dispatchEvent(new Event("change")); }
       if (q && o.q) { q.value = o.q; q.dispatchEvent(new Event("input")); } }); };
 
+  // ---- practice questions the student marked less than fully right, and Fix my mistakes answers: the teacher looks at each one ----
+  const qName = (k) => { k = String(k || ""); let m = k.match(/^tp-(\w+)-(\d+)/); if (m) return `Practice ${m[1]} Q${+m[2] + 1}`; m = k.match(/^a(\d+)-(\w+)-(\d+)/); if (m) return `L.O.${+m[1] + 1} ${m[2]} Q${+m[3] + 1}`; return k; };
+  const handled = (c, n, lesson, k) => (S.qf || []).some((x) => x.cls === c && nk(x.cls, x.name) === nk(c, n) && String(x.lesson).toUpperCase() === String(lesson).toUpperCase() && x.k === k && ["fb", "fix", "redo", "ok"].includes(x.kind));
+  function practiceToMark(A) {
+    const out = []; if (!A || !A.chapters) return out;
+    A.chapters.forEach((c) => { const st = c.stats; if (!st || !Array.isArray(st.req)) return;
+      st.req.forEach((r) => { const k = r[0]; if (!/^tp-/.test(k) || String(k).includes("~") || !r[1] || r[2] !== 0) return; if (handled(c.cls, c.name, c.lesson, k)) return;
+        out.push({ kind: "prac", cls: c.cls, name: c.name, lesson: c.lesson, unit: c.unit, title: c.title, k, at: c.at }); }); });
+    return out.sort((a, b) => a.at - b.at);
+  }
+  const fixToMark = () => (S.qf || []).filter((x) => x.kind === "fixans" && x.status === "waiting").sort((a, b) => a.at - b.at);
+  const tmRow = (x) => x.kind === "prac" ? `<button type="button" class="sh-row sh-rowb" data-prac="${E(x.cls)}|${E(x.name)}|${E(x.unit)}|${E(x.lesson)}|${E(x.k)}"><div><b>${E(x.name)}</b> <span class="muted">· ${E(x.lesson)} ${E(qName(x.k))}</span><small>${E(x.cls)} · they marked it not fully right · handed in ${E(when(x.at))}</small></div><span class="sh-pill bad">Practice</span></button>`
+    : `<button type="button" class="sh-row sh-rowb" data-fixans="${E(x.id)}"><div><b>${E(x.name)}</b> <span class="muted">· ${E(x.lesson)} ${E(qName(x.k))}</span><small>${E(x.cls)} · answered ${E(when(x.at))}</small></div><span class="sh-pill">Fix my mistakes</span></button>`;
+  function wireToMark(m, redraw) {
+    m.querySelectorAll("[data-prac]").forEach((b) => (b.onclick = () => { const [c, n, u, l, k] = b.dataset.prac.split("|"); BOOKS.book({ unit: u, cls: c, name: n, key: key(), focusK: k }, () => { refresh().then(() => redraw && redraw()); }, l); }));
+    m.querySelectorAll("[data-fixans]").forEach((b) => (b.onclick = () => markFix((S.qf || []).find((x) => x.id === b.dataset.fixans), redraw)));
+  }
+  // marking a Fix my mistakes answer: their working and answer, the right answer, then right or not yet (with feedback)
+  function markFix(x, redraw) {
+    if (!x) return; const ov = document.createElement("div"); ov.className = "qt-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Mark their answer");
+    ov.innerHTML = `<div class="qt-win"><div class="qt-head"><b>${E(x.name)} · ${E(x.lesson)} ${E(qName(x.k))}</b><span class="sp"></span><button type="button" data-x>Close</button></div><p class="qt-q">${E(x.q || "")}</p>
+      <p><b>Their answer:</b> ${x.text ? E(x.text) : "<i>no typed answer</i>"}</p>${x.a ? `<p class="qt-q"><b>Right answer:</b> ${E(x.a)}</p>` : ""}<div class="qt-l">Their working: write on it in green if you want</div><div data-pad></div>
+      <label class="qt-l" for="fm-t">Comment</label><textarea id="fm-t" rows="2" placeholder="Optional"></textarea>
+      <div class="qt-foot"><span class="qt-n" data-n></span><span class="sp"></span><button type="button" data-r="0">✗ Not yet: send it back</button><button type="button" class="go" data-r="1">✓ Right</button></div></div>`;
+    document.body.appendChild(ov); const pad = PAD.mount(ov.querySelector("[data-pad]"), { base: x.ink || null, pens: [["#1E8E3E", "Green"], ["#C62828", "Red"]] }), n = ov.querySelector("[data-n]");
+    ov.querySelector("[data-x]").onclick = () => { pad.destroy(); ov.remove(); };
+    ov.querySelectorAll("[data-r]").forEach((b) => (b.onclick = async () => { ov.querySelectorAll("[data-r]").forEach((z) => (z.disabled = true)); n.textContent = "Saving…";
+      try { const j = await post({ t: "qact", key: key(), kind: "fixmark", cls: x.cls, name: x.name, lesson: x.lesson, k: x.k, of: x.ch, ans: x.id, right: b.dataset.r === "1", text: ov.querySelector("textarea").value.trim(), ink: pad.empty() ? "" : pad.get(), q: x.q, a: x.a }); if (!j.ok) throw new Error();
+        x.status = "marked"; pad.destroy(); ov.remove(); await refresh(); if (redraw) redraw(); }
+      catch (e) { ov.querySelectorAll("[data-r]").forEach((z) => (z.disabled = false)); n.textContent = "Couldn't save. Is the new Code.gs deployed?"; } })); }
+
   // ---- home: what needs the teacher today, their classes, and the work set this week ----
   function homeTab(m) {
     const h = new Date().getHours(), nm = /^owner$/i.test(String(S.name || "").trim()) ? "" : String(S.name || "").trim().split(/[\s,.]+/)[0], cls = Object.keys(S.classes || {}).sort();
-    const wait = waiting().sort((a, b) => a.at - b.at), stuck = stuckOpen().sort((a, b) => b.at - a.at), days = (t) => Math.max(0, Math.floor((Date.now() - t) / 864e5));
+    const wait = waiting().sort((a, b) => a.at - b.at), stuck = stuckOpen().sort((a, b) => b.at - a.at), days = (t) => Math.max(0, Math.floor((Date.now() - t) / 864e5)), fixw = T() ? fixToMark() : [];
     const tile = (go, n, label, sub, tone) => `<button type="button" class="sh-tile${tone ? " " + tone : ""}" data-go="${go}"><b>${n === null ? "…" : n}</b><span>${E(label)}</span><small data-sub="${go}">${E(sub)}</small></button>`;
     m.innerHTML = `<div class="sh-head"><div><h1>${h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"}${nm ? ", " + E(nm) : ""}</h1><div class="sh-rule"></div>
         <p>${E(new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }))} · ${cls.length} class${cls.length === 1 ? "" : "es"}</p></div>
         <div class="sh-acts"><label class="sh-find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" placeholder="Find a student" aria-label="Find a student" data-find></label>${T() ? `<button type="button" class="sh-teach" data-go="teach">Teach a lesson</button>` : ""}</div></div>
       <section class="sh-sec" aria-labelledby="sh-needs"><h2 id="sh-needs">Needs you</h2><div class="sh-tiles">
-        ${tile("mark", wait.length, T() ? "Book questions to mark" : "Book questions waiting", wait.length ? `Oldest waiting ${days(wait[0].at) ? days(wait[0].at) + " day" + (days(wait[0].at) === 1 ? "" : "s") : "today"}` : "Nothing waiting", "dark")}
+        ${tile("mark", T() ? null : wait.length, T() ? "To mark" : "Book questions waiting", T() ? "Book questions, practice and Fix my mistakes answers" : wait.length ? `Oldest waiting ${days(wait[0].at) ? days(wait[0].at) + " day" + (days(wait[0].at) === 1 ? "" : "s") : "today"}` : "Nothing waiting", "dark")}
         ${tile("stuck", stuck.length, "Stuck on practice", stuck.length ? "3 wrong in a row: they've been told you know" : "Nobody stuck", stuck.length ? "red" : "")}
         ${tile("due", null, "Redos not done yet", "Loading…", "")}
         ${tile("late", null, "Overdue lessons", "Loading…", "amber")}</div></section>
       <div class="sh-two">
         <section class="sh-card" aria-labelledby="sh-stuck" id="sh-stuckc"><div class="sh-ch"><h2 id="sh-stuck">Stuck on practice</h2>${stuck.length > 4 ? `<button type="button" class="link" data-go="mark">See all ${stuck.length}</button>` : ""}</div>
           ${stuck.length ? stuck.slice(0, 4).map((x) => `<div class="sh-row"><div><b>${E(x.name)}</b> <span class="muted">${E(x.cls)}</span><small>${E(x.lesson)} · ${E(x.q)} · ${x.n} wrong in a row · ${E(when(x.at))}</small></div><button type="button" class="sh-btn" data-stu="${E(x.cls)}" data-nm="${E(x.name)}">Open their work</button></div>`).join("") : `<p class="muted sh-none">Nobody is stuck on practice.</p>`}</section>
-        <section class="sh-card" aria-labelledby="sh-mark"><div class="sh-ch"><h2 id="sh-mark">${T() ? "Next to mark" : "Book questions waiting"}</h2>${wait.length ? `<button type="button" class="link" data-go="mark">${T() ? `Mark all ${wait.length}` : "See all"}</button>` : ""}</div>
-          ${wait.length ? wait.slice(0, 4).map((b) => `<button type="button" class="sh-row sh-rowb" data-bq="${E(b.id)}"><div><b>${E(b.name)}</b> <span class="muted">· ${E(b.lesson)} book question</span><small>${E(b.cls)} · attempt ${b.attempt} · handed in ${E(when(b.at))}</small></div><span class="sh-pill ${b.auto === "matches" ? "ok" : b.auto === "doesn't match" ? "bad" : ""}">${b.auto === "matches" ? "Answer matches" : b.auto === "doesn't match" ? "Doesn't match" : "Check by hand"}</span></button>`).join("") : `<p class="muted sh-none">Nothing to mark.</p>`}</section></div>
+        <section class="sh-card" aria-labelledby="sh-mark"><div class="sh-ch"><h2 id="sh-mark">${T() ? "Next to mark" : "Book questions waiting"}</h2>${wait.length ? `<button type="button" class="link" data-go="mark">${T() ? "See all" : "See all"}</button>` : ""}</div><div data-tm>${fixw.slice(0, 3).map(tmRow).join("")}</div>
+          ${wait.length ? wait.slice(0, 4).map((b) => `<button type="button" class="sh-row sh-rowb" data-bq="${E(b.id)}"><div><b>${E(b.name)}</b> <span class="muted">· ${E(b.lesson)} book question</span><small>${E(b.cls)} · attempt ${b.attempt} · handed in ${E(when(b.at))}</small></div><span class="sh-pill ${b.auto === "matches" ? "ok" : b.auto === "doesn't match" ? "bad" : ""}">${b.auto === "matches" ? "Answer matches" : b.auto === "doesn't match" ? "Doesn't match" : "Check by hand"}</span></button>`).join("") : (fixw.length ? "" : `<p class="muted sh-none" data-none>Nothing to mark.</p>`)}</section></div>
       <section class="sh-sec" aria-labelledby="sh-cls"><div class="sh-ch"><h2 id="sh-cls">${T() ? "My classes" : "Classes"}</h2><button type="button" class="link" data-go="dept">Compare classes</button></div><div class="sh-classes" data-classes><p class="muted">Loading the classes' work…</p></div></section>
       <section class="sh-card" aria-labelledby="sh-set"><div class="sh-ch"><h2 id="sh-set">Work set</h2><button type="button" class="link" data-go="due">${T() ? "Set work" : "See all"}</button></div><div data-sets><p class="muted">Loading the set lessons…</p></div></section>`;
     const go = (k) => { if (k === "stuck") { const c = m.querySelector("#sh-stuckc"); if (c) c.scrollIntoView({ behavior: "smooth", block: "start" }); return; } if (k === "late") k = "due"; show(k); };
@@ -142,6 +173,9 @@ const STAFF = (() => {
     const f = m.querySelector("[data-find]"); f.onkeydown = (e) => { if (e.key === "Enter" && f.value.trim()) books({ q: f.value.trim() }); };
     // the classes: each one's latest lesson, how many handed it in, and how many answers were right first time
     ANALYSIS.data(key(), user()).then((A) => { const box = m.querySelector("[data-classes]"); if (!box || !box.isConnected) return;
+      if (T()) { const pr = practiceToMark(A), tm = m.querySelector("[data-tm]"), t = m.querySelector('.sh-tile[data-go="mark"]'), tot = wait.length + pr.length + fixw.length;
+        if (tm) { tm.insertAdjacentHTML("beforeend", pr.slice(0, 4).map(tmRow).join("")); if (pr.length) { const nn = m.querySelector("[data-none]"); if (nn) nn.remove(); } wireToMark(tm, () => show("home")); }
+        if (t) { t.querySelector("b").textContent = tot; t.querySelector("small").textContent = tot ? `${wait.length} book question${wait.length === 1 ? "" : "s"}, ${pr.length} practice, ${fixw.length} Fix my mistakes` : "Nothing waiting"; } }
       if (!A) { box.innerHTML = `<p class="muted">Couldn't load the classes' work. Try Refresh.</p>`; return; }
       const names = Object.keys(A.classes || {}).sort(); if (!names.length) { box.innerHTML = `<p class="muted">No classes yet. Add class lists in Books.</p>`; return; }
       box.innerHTML = names.map((c) => { const ch = A.chapters.filter((x) => x.cls === c), n = (A.classes[c] || []).length;
@@ -179,10 +213,12 @@ const STAFF = (() => {
     const list = S.bq.filter((b) => (!filt.cls || b.cls === filt.cls) && (!filt.name || b.name === filt.name) && (!filt.lesson || b.lesson === filt.lesson) && (filt.show === "all" || (filt.show === "waiting" ? b.status === "waiting" : b.status !== "waiting"))).sort((a, b) => (filt.show === "waiting" ? a.at - b.at : b.at - a.at));
     const lessons = [...new Set(S.bq.map((b) => b.lesson))].sort((a, b) => lnum(a) - lnum(b));
     m.innerHTML = `<div class="shead"><div><h1>${T() ? "Book questions to mark" : "Book questions"}</h1><p>Students answer one question for each lesson in their book, writing the working by hand. ${T() ? "Check the working, mark it in green, then say whether it's right. If it isn't, they get a new question with different numbers and see your feedback." : "This is a read-only view of the marking."}</p></div></div>
-      ${stuckHTML()}
+      ${stuckHTML()}${T() ? `<section class="card" data-tmc><h2>Practice and Fix my mistakes</h2><p class="muted">Practice questions students marked less than fully right, and answers to questions you sent to Fix my mistakes.</p><div data-tml><p class="muted">Loading…</p></div></section>` : ""}
       <div class="filters"><select data-f="cls" aria-label="Class">${classOpts(filt.cls, "All classes")}</select><select data-f="lesson" aria-label="Lesson"><option value="">All lessons</option>${lessons.map((l) => `<option${l === filt.lesson ? " selected" : ""}>${E(l)}</option>`).join("")}</select>
       <div class="seg">${[["waiting", "To mark"], ["marked", "Marked"], ["all", "All"]].map(([k, l]) => `<button type="button" data-show="${k}" aria-pressed="${filt.show === k}">${l}</button>`).join("")}</div><span class="count">${list.length} shown</span></div>
       ${list.length ? `<div class="mlist">${list.map((b) => `<button type="button" class="mrow" data-id="${E(b.id)}"><span class="who2"><b>${E(b.name)}</b><small>${E(b.cls)}</small></span><span><b>${E(b.lesson)}</b> ${E(lessonTitle(b.lesson))}<small>Attempt ${b.attempt} · handed in ${when(b.at)}</small></span><span class="auto ${b.auto === "matches" ? "y" : b.auto === "doesn't match" ? "n" : ""}">${b.auto === "matches" ? "Answer matches" : b.auto === "doesn't match" ? "Answer doesn't match" : "Check by hand"}</span><span class="st ${b.status === "correct" ? "done" : b.status === "waiting" ? "going" : "bad"}">${b.status === "correct" ? "✓ Correct" : b.status === "waiting" ? "To mark" : "Not yet"}</span></button>`).join("")}</div>` : `<p class="empty">${filt.show === "waiting" ? "Nothing to mark. 🎉" : "No book questions here yet."}</p>`}`;
+    const tml = m.querySelector("[data-tml]"); if (tml) ANALYSIS.data(key(), user()).then((A) => { if (!tml.isConnected) return; const L2 = fixToMark().concat(practiceToMark(A)).filter((x) => (!filt.cls || x.cls === filt.cls) && (!filt.name || x.name === filt.name));
+      tml.innerHTML = L2.length ? `<div class="sh-list">${L2.map(tmRow).join("")}</div>` : `<p class="muted">Nothing waiting.</p>`; wireToMark(tml, () => marking(m, filt)); });
     m.querySelectorAll("[data-f]").forEach((s) => (s.onchange = () => { filt[s.dataset.f] = s.value; marking(m, filt); }));
     m.querySelectorAll("[data-show]").forEach((b) => (b.onclick = () => { filt.show = b.dataset.show; marking(m, filt); }));
     m.querySelectorAll("[data-id]").forEach((b) => (b.onclick = () => markOne(m, list, list.findIndex((x) => x.id === b.dataset.id), filt)));
