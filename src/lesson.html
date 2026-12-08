@@ -480,6 +480,8 @@ body.ov-cream::after { background: #FFF1CC; } body.ov-blue::after { background: 
 .part .ok { color: var(--teal); font-weight: 800; }
 .part .no { color: var(--coral); font-weight: 800; }
 .qactions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; align-items: center; }
+.same-note { font-size: 14px; color: var(--muted, #4F6468); margin-top: 4px; }
+.same-note:empty { display: none; }
 .model { margin-top: 8px; background: var(--soft); border-radius: 10px; padding: 8px 12px; }
 textarea { width: 100%; min-height: 70px; font: 400 17px var(--body); border: 2px solid var(--line); border-radius: 10px; padding: 8px; }
 .tierpick { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
@@ -3153,7 +3155,9 @@ function qCard(key, num, numCol, qText, model, parts, extra = "", retry = null) 
   const lockOnce = () => { if (!once || !st.tries) return; el.classList.add("once-done"); el.querySelectorAll(".part input, .part button, .conf button").forEach((x) => (x.disabled = true)); if (chk) chk.hidden = true; el.querySelector("[data-show]").hidden = true;
     const f = el.querySelector(".fb"); f.textContent = st.ok ? "Correct! Your answer is locked in." : /^exA/.test(key) ? "Not this time. Your answer is locked in: do the matching Exit ticket B question below." : "Not this time. Your answer is locked in: your teacher will go through it with you."; f.style.color = st.ok ? "var(--teal)" : "var(--coral)"; };
   if (once && chk) { chk.textContent = "Submit (one go)"; chk.title = "You get one go at each exit ticket question: check your answer before you submit it"; }
-  if (chk) chk.onclick = () => { if (!workDone()) return askWork(); if (once && st.tries) return lockOnce(); if ((retry || once) && parts$.length && [...parts$].some((pe, i) => st.v[i] === undefined || st.v[i] === "")) { el.querySelector(".fb").textContent = "Answer every part first."; el.querySelector(".fb").style.color = "var(--coral)"; return; } st.tries++; const okNow = parts.every((p, i) => checkPart(p, st.v[i])); (st.log || (st.log = [])).push({ t: Date.now(), v: parts.map((p, i) => ansText(p, st.v[i])), ok: okNow }); if (retry && !okNow) st.wrongN = (st.wrongN || 0) + 1; mark(false); if (retry && !okNow && (st.wrongN || 0) >= 2 && !st.hintAt) st.hintAt = Date.now(); if (retry && !okNow && (st.wrongN || 0) >= 3 && !st.ansAt) st.ansAt = Date.now(); save(); lockOnce(); el.dispatchEvent(new CustomEvent("checked", { bubbles: true })); };
+  if (chk) chk.onclick = () => { if (!workDone()) return askWork(); if (once && st.tries) return lockOnce(); if ((retry || once) && parts$.length && [...parts$].some((pe, i) => st.v[i] === undefined || st.v[i] === "")) { el.querySelector(".fb").textContent = "Answer every part first."; el.querySelector(".fb").style.color = "var(--coral)"; return; } const vNow = parts.map((p, i) => ansText(p, st.v[i])), lastLog = st.log && st.log[st.log.length - 1];
+    if (lastLog && Array.isArray(lastLog.v) && lastLog.v.join("\u0001") === vNow.join("\u0001")) { sameNote(el); return; } // the same answer again (a held-down key, or pressing Check twice): already checked, so not counted again
+    st.tries++; const okNow = parts.every((p, i) => checkPart(p, st.v[i])); (st.log || (st.log = [])).push({ t: Date.now(), v: vNow, ok: okNow }); if (retry && !okNow) st.wrongN = (st.wrongN || 0) + 1; mark(false); if (retry && !okNow && (st.wrongN || 0) >= 2 && !st.hintAt) st.hintAt = Date.now(); if (retry && !okNow && (st.wrongN || 0) >= 3 && !st.ansAt) st.ansAt = Date.now(); save(); lockOnce(); el.dispatchEvent(new CustomEvent("checked", { bubbles: true })); };
   el.querySelector("[data-show]").onclick = () => { if (!workDone()) return askWork(); showModel(); st.shown = true; st.shownAt = st.shownAt || Date.now(); save(); };
   el.querySelectorAll("[data-self]").forEach((b) => (b.onclick = () => { if (!workDone()) return askWork(); st.ok = b.dataset.self === "1"; st.selfAt = Date.now(); save(); b.parentElement.querySelectorAll("button").forEach((x) => x.classList.toggle("sel", x === b)); }));
   if (retry) { const nb = el.querySelector("[data-new]"); nb.onclick = retry.onNew; }
@@ -5402,6 +5406,12 @@ const hm = (t) => (t ? new Date(t).toLocaleTimeString("en-GB", { hour: "2-digit"
 const RS = { blk: "page-break-inside:avoid;margin:0 0 12px;padding:8px 12px;border:1px solid #C9D3D6;border-radius:6px", h: "margin:0 0 4px;font-size:11pt", q: "margin:2px 0 6px",
   sm: "color:#555;font-size:9pt", ok: "color:#1a7f37;font-weight:bold", no: "color:#c62828;font-weight:bold", mid: "color:#9A6A0C;font-weight:bold", tb: "border-collapse:collapse;width:100%;margin:4px 0 6px",
   td: "border:1px solid #ccc;padding:3px 6px;font-size:10pt;text-align:left;vertical-align:top", th: "border:1px solid #ccc;padding:3px 6px;font-size:9pt;text-align:left;background:#EEF3F4" };
+// "you've already checked this": shown under the answer for a moment, without hiding the right/wrong feedback
+function sameNote(el) {
+  let n = el.querySelector(".same-note"); const fb = el.querySelector(".fb");
+  if (!n) { n = document.createElement("div"); n.className = "same-note"; n.setAttribute("role", "status"); if (fb && fb.parentNode) fb.parentNode.insertBefore(n, fb.nextSibling); else el.appendChild(n); }
+  n.textContent = "You've already checked this answer. Change it to check again."; clearTimeout(n._t); n._t = setTimeout(() => { n.textContent = ""; }, 4000);
+}
 function attemptsTable(rows, cols) {
   return `<table style="${RS.tb}"><tr>${cols.map((c) => `<th style="${RS.th}">${c}</th>`).join("")}</tr>${rows.map((r) => `<tr>${r.map((c) => `<td style="${RS.td}">${c}</td>`).join("")}</tr>`).join("")}</table>`;
 }
@@ -5426,7 +5436,8 @@ function qRecord(k, title, plain) {
     if (st.shownAt || st.shown) ev.push(`Looked at the answer${st.shownAt ? ` at ${hm(st.shownAt)}` : ""}`);
     result = st.ok === true ? `<span style="${RS.ok}">Marked it themselves: got it${st.selfAt ? ` (${hm(st.selfAt)})` : ""}</span>` : st.ok === false ? `<span style="${RS.no}">Marked it themselves: not yet${st.selfAt ? ` (${hm(st.selfAt)})` : ""}</span>` : st.shown ? `<span style="${RS.mid}">Looked at the answer, didn't mark it</span>` : `<span style="${RS.mid}">Working only</span>`;
   } else if (log.length) {
-    body += attemptsTable(log.map((x, i) => [String(i + 1), hm(x.t), x.v.map((v, j) => `${st.pl && st.pl[j] ? `<span style="${RS.sm}">${esc(st.pl[j])}:</span> ` : ""}${esc(v)}`).join("<br>"), mk(x.ok)]), ["Check", "Time", "Answer given", "Marked"]);
+    const runs = []; log.forEach((x, i) => { const r = runs[runs.length - 1], key = (x.v || []).join("\u0001") + "|" + x.ok; if (r && r.key === key) { r.to = i; r.t2 = x.t; } else runs.push({ key, x, from: i, to: i, t2: x.t }); }); // older hand-ins could log the same answer many times
+    body += attemptsTable(runs.map((r) => [r.to > r.from ? `${r.from + 1}–${r.to + 1}` : String(r.from + 1), hm(r.x.t) + (r.to > r.from && hm(r.t2) !== hm(r.x.t) ? `–${hm(r.t2)}` : ""), r.x.v.map((v, j) => `${st.pl && st.pl[j] ? `<span style="${RS.sm}">${esc(st.pl[j])}:</span> ` : ""}${esc(v)}`).join("<br>") + (r.to > r.from ? ` <span style="${RS.sm}">(the same answer checked ${r.to - r.from + 1} times)</span>` : ""), mk(r.x.ok)]), ["Check", "Time", "Answer given", "Marked"]);
     const firstOk = log.findIndex((x) => x.ok);
     result = firstOk === 0 ? `<span style="${RS.ok}">Correct first time</span>` : firstOk > 0 ? `<span style="${RS.ok}">Correct on check ${firstOk + 1}</span>` : st.ansAt ? `<span style="${RS.no}">Not correct: answer shown after 3 wrong</span>` : `<span style="${RS.no}">Not correct yet (${log.length} check${log.length === 1 ? "" : "s"})</span>`;
   } else if (st.tries) { // answered before the lesson kept a record of each check

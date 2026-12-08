@@ -845,8 +845,8 @@
        "a": "4, 7, 1: the 1 is in the ten thousandths column, so 0.0001"
       },
       {
-       "q": "To round 0.04716 to 2 significant figures, you look at the 3rd significant figure. What is it?",
-       "a": "1 (next lesson: it tells you to round down)"
+       "q": "Mia says the 3rd significant figure of 0.40016 is 1. Is Mia right? Justify.",
+       "a": "No: the significant figures are 4, 0, 0, 1, 6, so the 3rd is 0. Zeros after the 1st significant figure count."
       }
      ]
     },

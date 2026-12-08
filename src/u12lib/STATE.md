@@ -195,3 +195,11 @@ Live Drive ids (00:00 08-12 republish of every lesson; home unchanged): manifest
 - CSS: sh-* names only.
 - Test: /tmp/mxt/t32_staffhome.py (home tiles/classes/sets, every menu page, student view, shelf preselect, staff book view full-size).
 - Drive: home 5cbd74c1b574 (1EaZHCJDqJXni1qeh8wd7BvdHb8uwC7eK), manifest 1S_Mqrq83Q83mGE8aUgY-KAT7roWBk3nD. Superseded but not yet trashed (wait for the copy): home c344fa3921ff, home 803435f161d2 (1Ef9dBnY…), manifests 1Z_dY8…, 1EojuKED….
+
+## 2026-12-08 21:25 — READY, NOT PUBLISHED (lessons): repeat checks + U5-L5 red Q3
+- J saw 89 identical "3rd s.f.: 1 ✓" checks in Marsden's U5-L5 book (held-down key / repeated clicks on Check).
+- lesson.html: Check with the same answer as the last logged check is not logged again; a note under the answer says "You've already checked this answer. Change it to check again." (sameNote). Book (qRecord): consecutive identical checks shown as one row "1–89 … (the same answer checked 89 times)". Old saved chapters keep their old tables.
+- U5-L5 L.O.2 red Q3 rewritten (it stated a step and repeated Q2's skill): "Mia says the 3rd significant figure of 0.40016 is 1. Is Mia right? Justify." (No, 3rd s.f. 0). checks.js, SIM 1-red-2 generator (Is X right? Justify, yes ~40%), hint updated. Practice gold-2 has its own PSIM, so unaffected.
+- Noticed, not changed: U5-L5 L.O.1 red Q3 has a yes/no part "Is the middle 0 a placeholder?" (breaks the yes/no rule).
+- Test: /tmp/mxt/t33_same.py, t33b.py; lesson regressions pass.
+- Held back so the home copy (book fix + staff home) finishes first: the next publish.py run re-versions ALL lessons (lesson.html changed). Publish once J confirms the 20:58 home is live.

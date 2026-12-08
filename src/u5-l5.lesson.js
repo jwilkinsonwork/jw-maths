@@ -86,7 +86,8 @@ const SIM = (() => {
         return { q: `Find the 2nd and 3rd significant figures of ${comma(s)}.`, a: `${I[1].d} and ${I[2].d}`, parts: [{ t: "num", v: +I[1].d, label: "2nd s.f." }, { t: "num", v: +I[2].d, label: "3rd s.f." }] }; },
       "1-red-0": () => { const s = "0." + "0".repeat(int(1, 2)) + nz() + "0" + nz() + (r() < 0.5 ? "0" : ""), I = sf(s); return { q: `How many significant figures does ${s} have?`, a: `${I.length}: ${I.map((c) => c.d).join(", ")}`, parts: [{ t: "num", v: I.length, label: "Significant figures" }] }; },
       "1-red-1": () => { const s = small(1, 4, false), c = sf(s)[2]; return { q: `What is the value of the 3rd significant figure of ${s}?`, a: `${sf(s).slice(0, 3).map((x) => x.d).join(", ")}: the ${c.d} is in the ${COLN[c.p]} column, so ${valStr(c.d, c.p)}`, parts: [{ t: "num", v: val(c.d, c.p), label: "Value" }] }; },
-      "1-red-2": () => { const s = r() < 0.5 ? small(int(1, 2), 4) : whole(5), c = sf(s)[2]; return { q: `To round ${comma(s)} to 2 significant figures, you look at the 3rd significant figure. What is it?`, a: `${c.d} (next lesson: it tells you whether to round up or down)`, parts: [{ t: "num", v: +c.d, label: "3rd s.f." }] }; },
+      "1-red-2": () => { const right = r() < 0.4, s = right ? "0.00" + nz() + "0" + nz() + nz() : pick([() => nz() + ".00" + nz() + nz(), () => "0." + nz() + "00" + nz() + nz()])(), I = sf(s), claim = right ? I[2].d : I[3].d;
+        return { q: `${who} says the 3rd significant figure of ${s} is ${claim}. Is ${who} right? Justify.`, a: right ? `Yes: the zeros at the start don't count, so the significant figures are ${I.map((c) => c.d).join(", ")} and the 3rd is ${I[2].d}.` : `No: the significant figures are ${I.map((c) => c.d).join(", ")}, so the 3rd is 0. Zeros after the 1st significant figure count.`, parts: [{ t: "yn", v: right, label: `Is ${who} right?` }, { t: "num", v: +I[2].d, label: "3rd s.f." }] }; },
     };
     return (G[slot] || G["1-yellow-0"])();
   }
@@ -108,7 +109,7 @@ const SIM = (() => {
     "1-yellow-2": { how: 1, t: "Zeros after the 1st significant figure count.", look: [/0/] },
     "1-red-0": { how: 1, t: "Don't count the zeros at the start. Count every digit after the first significant figure.", look: [/0\.0+/] },
     "1-red-1": { how: 2, t: "Find the 3rd significant figure, then its column.", look: [/3rd significant figure/] },
-    "1-red-2": { how: 0, t: "Count to the 3rd significant figure.", look: [/3rd significant figure/] },
+    "1-red-2": { how: 1, t: "Write the significant figures in order: zeros at the start don't count, zeros after the 1st one do.", look: [/significant figure/] },
   };
   return { make: (slot, ver) => make(slot, hash(slot) + ver * 7919), hint: (slot) => { const h = HINT[slot], cy = L.cycles[+slot.split("-")[0]], how = cy && cy.pairs[(h && h.how) || 0] && cy.pairs[(h && h.how) || 0].method; return h ? { hint: h.t, look: h.look, lookGraph: true, how } : { hint: "Look back at the How to steps from the lesson.", how }; } };
 })();

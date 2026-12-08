@@ -41,7 +41,7 @@ const CHECKS = {
       red: [
         [{ t: "num", v: 4, label: "Significant figures" }],
         [{ t: "num", v: 0.0001, label: "Value" }],
-        [{ t: "num", v: 1, label: "3rd s.f." }],
+        [{ t: "yn", v: false, label: "Is Mia right?" }, { t: "num", v: 0, label: "3rd s.f." }],
       ],
     },
   ],
