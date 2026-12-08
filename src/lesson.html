@@ -5480,6 +5480,10 @@ function workbookHTML(plain) {
       else if (r.key && /^a\d/.test(r.key)) {
         const ver = (state[r.key] || {}).ver || 0;
         h = Array.from({ length: ver + 1 }, (_, v) => { const k = v ? `${r.key}~${v}` : r.key; used.add(k); return qRecord(k, v ? `${title} · similar question ${v + 1} (new numbers)` : title, plain); }).join("");
+      } else if (r.key && /^tp-/.test(r.key) && state[r.key] && state[r.key].ch && state[r.key].ch.n) { // practice: the question, then each similar question in its run
+        const ch = state[r.key].ch; used.add(r.key);
+        h = qRecord(r.key, title, plain) + Array.from({ length: ch.n }, (_, i) => { const k = `${r.key}~c${i + 1}`, done = i < ch.hist.length; used.add(k); return state[k] ? qRecord(k, `${title} · similar question ${i + 1}${done ? (ch.hist[i] ? " ✓" : " ✗") : " (not finished)"}`, plain) : ""; }).join("")
+          + `<p style="${RS.sm}">${ch.done ? "Run finished: 3 right in a row." : `${ch.streak} right in a row so far.`}${ch.flagged ? " Got 3 wrong in a row: teacher told." : ""}</p>`;
       } else if (r.key) { used.add(r.key); h = qRecord(r.key, title, plain); }
       if (r.key) used.add(r.key);
       if (!h) missed.push(r.label);

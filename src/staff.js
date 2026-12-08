@@ -408,7 +408,7 @@ const STAFF = (() => {
     links.filter((x) => HOME.inside(x.id)).map(fix).forEach(add); HOME.catalogue().forEach((c) => add({ id: c.id, title: c.title, unit: c.unit })); // in the order of the Lessons tab, then any not in it yet
     const other = links.filter((x) => x.url && !HOME.inside(x.id));
     const units = []; L.forEach((x) => { let u = units.find((v) => v.name === (x.unit || "Lessons")); if (!u) units.push((u = { name: x.unit || "Lessons", ls: [] })); u.ls.push(x); });
-    m.querySelector("[data-tl]").innerHTML = (units.map((u) => `<section class="unit"><h2>${E(u.name)}</h2><ol class="lessons">${u.ls.map((x, i) => `<li><span class="num">${i + 1}</span><span class="tt"><b>${E(x.title || x.id)}</b><small>${E(x.id)}</small></span><span></span><button type="button" class="open" data-teachit="${E(x.id)}">Open to teach</button></li>`).join("")}</ol></section>`).join("") || `<p class="empty">No lessons are published to open here yet.</p>`)
+    m.querySelector("[data-tl]").innerHTML = (units.map((u) => `<section class="unit"><h2>${E(u.name)}</h2><ol class="lessons">${u.ls.map((x, i) => `<li><span class="num">${i + 1}</span><span class="tt"><b>${E(x.title || x.id)}</b><small>${E(x.id)}</small></span><span></span><button type="button" class="opn" data-teachit="${E(x.id)}">Open to teach</button></li>`).join("")}</ol></section>`).join("") || `<p class="empty">No lessons are published to open here yet.</p>`)
       + (other.length ? `<p class="muted">Still pasted the old way (open them from your site): ${other.map((x) => E(x.id)).join(", ")}.</p>` : "");
     m.querySelectorAll("[data-teachit]").forEach((b) => (b.onclick = () => HOME.openLesson(L.find((x) => x.id === b.dataset.teachit), "teacher")));
   }

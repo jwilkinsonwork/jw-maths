@@ -171,3 +171,10 @@ Live Drive ids (00:00 08-12 republish of every lesson; home unchanged): manifest
 - psim/<lid>.js (injected by build.py after <lid>.lesson.js): PSIM["tier-i"] = (v) => {q, a, parts?, ms?, hint?}. PG helpers in lesson.html (rng, int, pick, num/text/choice/yn parts, bank, mix, mean/median/range...). PCHAIN prefers PSIM over L.pmap. Questions with no parts are always self-marked.
 - 299 of the 300 weakly matched practice questions (sim < .35 in /tmp/pq/low.txt) now have their own generator; u5-l2 silver-1 left on the activity match (already the same question type). Checker: /tmp/pq/psimchk.py <lids>; all-lessons: /tmp/pq/chk2.py (1020 keys, ≥5 different questions in 8).
 - No Code.gs change. Live: manifest 1jeilNNjFtOXqsEd7a_V5IikntAGbdC10; lessons uploaded 19:06–19:10; home still cd46892a3975; 18:13–18:17 lesson batch trashed.
+
+## 2026-12-08 19:36 — FIX: book view hid every hand-in
+- Cause: the home redesign added a global `.open` button class (build_home.py). books.js marks an expanded hand-in `section.bk-ver.open`, so it became a 40px dark inline-grid button: every hand-in (old ones too) looked empty. Also hit redo statuses (`.bk-rs.open`, redo `li.open`) and `.bq.open`.
+- Fix: home button class renamed `.opn` (build_home.py CSS, home.js and staff.js markup). RULE: never style bare generic class names (open, done, hidden, on, active...) globally in the home page; books.js and lessons share its document.
+- Book chapter now lists each practice similar question (`tp-…~cN`) with ✓/✗ under its practice question, and the run status.
+- Test added: /tmp/mxt/t30_book.py (opens a student's book chapter and checks the open hand-in is full-size).
+- Live: manifest 1Z_dY8aX30-A8zQvEEWCq0d8y93OGyUpX, home c344fa3921ff, lessons 19:31–19:35; older batch trashed.
