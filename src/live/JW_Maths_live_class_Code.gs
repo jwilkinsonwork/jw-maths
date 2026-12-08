@@ -26,10 +26,14 @@ function doPost(e) {
   if (d.t === "marked") return out(marked(d));
   if (d.t === "classes") return out(saveClasses(d));
   if (d.t === "setcode") return out(setCode(d));
+  if (d.t === "newcodes") return out(newClassCodes(d));
   if (d.t === "emails") return out(saveEmails(d));
   if (d.t === "forgot") return out(forgotCode(d));
   if (d.t === "reset") return out(resetCode(d));
   if (d.t === "mail") return out(saveMail(d));
+  if (d.t === "mykey") return out(myKey(d));
+  if (d.t === "sforgot") return out(staffForgot(d));
+  if (d.t === "sreset") return out(staffReset(d));
   if (d.t === "mailtest") return out(mailTest(d));
   if (d.t === "rename") return out(renameStudent(d));
   if (d.t === "mon") return out(monitor(d));
@@ -177,7 +181,7 @@ function who(p, login) {
   }
   if (!user) return null;
   const a = accounts().filter(function (x) { return x.u === user; })[0];
-  return a && hashKey(a.s, key) === a.h ? { role: a.role === "teacher" ? "teacher" : "leader", user: a.u, name: a.name } : null;
+  return a && hashKey(a.s, key) === a.h ? { role: a.role === "teacher" ? "teacher" : "leader", user: a.u, name: a.name, mc: !!a.mc } : null;
 }
 function isOwner(p) { const w = who(p); return !!w && w.role === "owner"; }
 function classOwners() { try { return JSON.parse(propGet("CLASS_OWNERS") || "{}"); } catch (e) { return {}; } }
@@ -189,10 +193,11 @@ function saveAccounts(d) {
   for (const a of (Array.isArray(d.accounts) ? d.accounts : []).slice(0, 80)) {
     const u = cleanUser(a.user), was = old[u], key = String(a.key || "").trim();
     if (!u || u === ou || seen[u]) return { ok: false, error: "user", user: u || "(empty)" }; seen[u] = 1;
-    if (!was && key.length < 6) return { ok: false, error: "newkey", user: u };
-    if (key && (key.length < 6 || key === TEACHER_KEY)) return { ok: false, error: "keyshort", user: u };
+    if (!was && !key) return { ok: false, error: "newkey", user: u };
+    if (key && (!keyOK(key) || key === TEACHER_KEY)) return { ok: false, error: "keyshort", user: u };
+    const em = String(a.email || "").trim().toLowerCase(); if (em && !okEmail(em)) return { ok: false, error: "email", user: u };
     const salt = key ? Utilities.getUuid() : was.s;
-    list.push({ u: u, name: clean(a.name, 60) || u, role: a.role === "teacher" ? "teacher" : "leader", s: salt, h: key ? hashKey(salt, key) : was.h, at: key ? Date.now() : was.at || Date.now() });
+    list.push({ u: u, name: clean(a.name, 60) || u, role: a.role === "teacher" ? "teacher" : "leader", s: salt, h: key ? hashKey(salt, key) : was.h, at: key ? Date.now() : was.at || Date.now(), e: em, mc: key ? 1 : (was.mc || 0) });
   }
   propSet("ACCOUNTS", JSON.stringify(list));
   const own = classOwners(); Object.keys(own).forEach(function (c) { if (!seen[own[c]] || list.filter(function (a) { return a.u === own[c]; })[0].role !== "teacher") delete own[c]; }); // a removed teacher's classes come back to you
@@ -200,7 +205,44 @@ function saveAccounts(d) {
   propSet("CLASS_OWNERS", JSON.stringify(own));
   return { ok: true, accounts: accountList(), owners: own };
 }
-function accountList() { return accounts().map(function (a) { return { user: a.u, name: a.name, role: a.role, at: a.at }; }); }
+function accountList() { return accounts().map(function (a) { return { user: a.u, name: a.name, role: a.role, at: a.at, email: a.e || "", mc: a.mc ? 1 : 0 }; }); }
+// staff keys: at least 8 characters, with a letter and a number. Kept scrambled: nobody (the owner included) can read them back
+function keyOK(k) { k = String(k || ""); return k.length >= 8 && k.length <= 64 && /[a-z]/i.test(k) && /[0-9]/.test(k); }
+function setStaffKey(u, key, mustChange) { const list = accounts(), a = list.filter(function (x) { return x.u === u; })[0]; if (!a) return false;
+  a.s = Utilities.getUuid(); a.h = hashKey(a.s, key); a.at = Date.now(); a.mc = mustChange ? 1 : 0; propSet("ACCOUNTS", JSON.stringify(list)); return true; }
+// a teacher or leader changes their own key (signed in, with their current key)
+function myKey(d) {
+  const w = who(d); if (!w) return { ok: false, error: "key" };
+  if (w.role === "owner") return { ok: false, error: "owner" };
+  const k = String(d.newKey || ""); if (!keyOK(k) || k === TEACHER_KEY) return { ok: false, error: "weak" }; if (k === String(d.key)) return { ok: false, error: "same" };
+  setStaffKey(w.user, k, false); return { ok: true, user: w.user };
+}
+// a teacher or leader who has forgotten their key: a 6-digit code to the email the owner saved for them. The reply is the same whether or not the username exists
+function staffForgot(d) {
+  const u = cleanUser(d.user), a = accounts().filter(function (x) { return x.u === u; })[0], cache = CacheService.getScriptCache();
+  if (!a || !a.e) return { ok: true };
+  const rk = "sfn|" + u, sent = JSON.parse(cache.get(rk) || "[]").filter(function (t) { return t > Date.now() - 3600000; });
+  if ((sent.length && sent[sent.length - 1] > Date.now() - 60000) || sent.length >= 3 || MailApp.getRemainingDailyQuota() < 1) return { ok: true };
+  const dig = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid() + Date.now());
+  let n = 0; for (let i = 0; i < 6; i++) n = n * 10 + ((dig[i] + 256) % 10); const t = ("000000" + n).slice(-6);
+  try { sendMail(a.e, "JW Maths: your staff reset code is " + t, "Hello " + a.name + ",\n\nYour JW Maths staff reset code is " + t + "\n\nType it on the JW Maths sign-in page (Teachers and staff), then choose your new key. The code works for 15 minutes.\n\nIf you didn't ask for this, ignore this email: your key hasn't changed."); } catch (e) { return { ok: true }; }
+  sent.push(Date.now()); cache.put(rk, JSON.stringify(sent), 3600);
+  cache.put("srs|" + u, JSON.stringify({ h: resetHash("s|" + u, t), until: Date.now() + 900000, n: 0 }), 900);
+  return { ok: true };
+}
+function staffReset(d) {
+  const u = cleanUser(d.user), cache = CacheService.getScriptCache(), ck = "srs|" + u, k = String(d.newKey || "");
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    const r = JSON.parse(cache.get(ck) || "null"); if (!r || r.until < Date.now()) return { ok: false, error: "expired" };
+    if (resetHash("s|" + u, String(d.token || "").replace(/\D/g, "")) !== r.h) {
+      r.n++; if (r.n >= 5) { cache.remove(ck); return { ok: false, error: "expired" }; }
+      cache.put(ck, JSON.stringify(r), Math.max(1, Math.round((r.until - Date.now()) / 1000))); return { ok: false, error: "wrong", left: 5 - r.n }; }
+    if (!keyOK(k) || k === TEACHER_KEY) return { ok: false, error: "weak" };
+    if (!setStaffKey(u, k, false)) return { ok: false, error: "expired" };
+    cache.remove(ck); return { ok: true, user: u };
+  } finally { lock.releaseLock(); }
+}
 function settings() { let s = {}; try { s = JSON.parse(propGet("SETTINGS") || "{}") || {}; } catch (e) { s = {}; } return { parentOn: !!s.parentOn, bqDays: s.bqDays === undefined ? 7 : Math.max(0, Math.min(60, +s.bqDays || 0)) }; }
 function saveSettings(d) {
   if (!isOwner(d)) return { ok: false, error: "key" };
@@ -328,7 +370,7 @@ function noteReply(d) {
 function staffData(p) {
   const w = who(p); if (!w) return { ok: false, error: "key" };
   const see = function (x) { return maySee(w, x.cls); }, cl = classLists(), classes = {}; Object.keys(cl).forEach(function (c) { if (maySee(w, c)) classes[c] = cl[c]; });
-  const ex = extras(), out_ = { ok: true, role: w.role, name: w.name, user: w.user, classes: classes, settings: settings(), links: lessonLinks(),
+  const ex = extras(), out_ = { ok: true, role: w.role, name: w.name, user: w.user, mustChange: !!w.mc, classes: classes, settings: settings(), links: lessonLinks(),
     bq: bqRows().filter(see), notes: noteRows().filter(see), replies: replyRows().filter(see), groups: {} };
   Object.keys(ex).forEach(function (k) { if (maySee(w, k.split("|")[0])) out_.groups[k] = ex[k].groups; });
   if (w.role !== "leader") { out_.pcodes = {}; Object.keys(ex).forEach(function (k) { if (ex[k].pcode && mayEdit(w, k.split("|")[0])) out_.pcodes[k] = ex[k].pcode; }); }
@@ -669,8 +711,13 @@ function classRows() {
   cache.put("classrows", JSON.stringify(v), 600); return v;
 }
 function classLists() { const o = {}; classRows().forEach(function (r) { (o[r.cls] = o[r.cls] || []).push(r.name); }); Object.keys(o).forEach(function (k) { o[k].sort(function (a, b) { return a.localeCompare(b, "en", { sensitivity: "base" }); }); }); return o; }
-const CODE_WORDS = ["owl", "fox", "elm", "oak", "kite", "moon", "star", "wave", "leaf", "bear", "lynx", "hawk", "pine", "rain", "sun", "reef", "wolf", "fern", "lark", "jade"];
-function newCode(used) { let c; do { c = CODE_WORDS[Math.floor(Math.random() * CODE_WORDS.length)] + "-" + (10 + Math.floor(Math.random() * 90)); } while (used[c]); used[c] = 1; return c; }
+// book codes: 10 random characters, lowercase letters and numbers, at least 2 of each (no i, l, o, 0 or 1: easy to misread on a slip)
+const CODE_ABC = "abcdefghjkmnpqrstuvwxyz", CODE_NUM = "23456789";
+function rndCode(n) { const all = CODE_ABC + CODE_NUM; let c = "";
+  while (true) { c = ""; const b = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid() + Math.random());
+    for (let i = 0; i < n; i++) c += all.charAt(((b[i] + 256) % 256) % all.length);
+    const d = c.replace(/[^0-9]/g, "").length; if (d >= 2 && n - d >= 2) return c; } }
+function newCode(used) { let c; do { c = rndCode(10); } while (used[c]); used[c] = 1; return c; }
 // replace the class lists (keeping everyone's existing book code)
 function saveClasses(d) {
   const w = who(d); if (!w || w.role === "leader") return { ok: false, error: "key" };
@@ -743,6 +790,15 @@ function setCode(d) {
   const r = writeCode(d.cls, d.name, d.code); if (!r.ok) return r;
   return { ok: true, code: r.code, rows: codeRows(w) };
 }
+// new book codes for a whole class at once (the old ones stop working straight away)
+function newClassCodes(d) {
+  const w = who(d), cls = cleanCls(d.cls); if (!cls || !mayEdit(w, cls)) return { ok: false, error: "key" };
+  const sh = records().getSheetByName("Classes"), v = sh.getDataRange().getValues(), used = {}; let n = 0;
+  for (let i = 1; i < v.length; i++) { const c = String(v[i][2] || "").trim().toLowerCase(); if (c && cleanCls(v[i][0]) !== cls) used[c] = 1; }
+  for (let i = 1; i < v.length; i++) if (cleanCls(v[i][0]) === cls && v[i][1]) { v[i][2] = newCode(used); n++; }
+  if (n) { sh.getRange(1, 1, v.length, v[0].length).setValues(v); SpreadsheetApp.flush(); CacheService.getScriptCache().remove("classrows"); }
+  return { ok: true, n: n, rows: codeRows(w) };
+}
 // writes one student's book code (blank: one is made up); used by the teacher's Change code and by a student's own reset
 function writeCode(cls_, name_, code_) {
   const cls = cleanCls(cls_), name = nameKey(name_); let code = String(code_ || "").trim().toLowerCase();
@@ -788,7 +844,7 @@ function forgotCode(d) {
   cache.put("rst|" + k, JSON.stringify({ h: resetHash(k, t), until: Date.now() + 900000, n: 0 }), 900);
   return { ok: true, to: maskEmail(e.email) };
 }
-// the student types the reset code and their new book code (blank: one is made up); five wrong tries and the reset code stops working
+// the student types the reset code and gets a new made-up book code; five wrong tries and the reset code stops working
 function resetCode(d) {
   const cls = cleanCls(d.cls), k = cls + "|" + nameKey(d.name), cache = CacheService.getScriptCache(), ck = "rst|" + k;
   const lock = LockService.getScriptLock(); lock.waitLock(10000);
@@ -797,7 +853,7 @@ function resetCode(d) {
     if (resetHash(k, String(d.token || "").replace(/\D/g, "")) !== r.h) {
       r.n++; if (r.n >= 5) { cache.remove(ck); return { ok: false, error: "expired" }; }
       cache.put(ck, JSON.stringify(r), Math.max(1, Math.round((r.until - Date.now()) / 1000))); return { ok: false, error: "wrong", left: 5 - r.n }; }
-    const c = writeCode(cls, d.name, d.code); if (!c.ok) return c.error === "taken" ? { ok: false, error: "choose" } : c; // don't say another student has it
+    const c = writeCode(cls, d.name, ""); if (!c.ok) return c; // always a new made-up code: students don't choose their own
     cache.remove(ck); return { ok: true, code: c.code };
   } finally { lock.releaseLock(); }
 }

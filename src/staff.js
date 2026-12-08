@@ -24,7 +24,8 @@ const STAFF = (() => {
     show(tab || back || "dept");
   }
   function askKey(msg) {
-    HOME.page(`<section class="card signin narrow"><h2>Teachers and staff</h2><div class="note${msg ? " bad" : ""}">${E(msg || "Sign in with your username and key.")}</div><label for="tu">Username</label><input id="tu" autocomplete="username" autocapitalize="none" spellcheck="false" value="${E(read("jw-live-user-last"))}"><label for="tk">Key</label><input id="tk" type="password" autocomplete="current-password"><button type="button" class="go" data-go>Sign in</button><button type="button" class="link" data-back>Back to student sign-in</button></section>`);
+    HOME.page(`<section class="card signin narrow"><h2>Teachers and staff</h2><div class="note${msg ? " bad" : ""}">${E(msg || "Sign in with your username and key.")}</div><label for="tu">Username</label><input id="tu" autocomplete="username" autocapitalize="none" spellcheck="false" value="${E(read("jw-live-user-last"))}"><label for="tk">Key</label><input id="tk" type="password" autocomplete="current-password"><button type="button" class="go" data-go>Sign in</button><button type="button" class="link" data-forgot>Forgot your key?</button><button type="button" class="link" data-back>Back to student sign-in</button></section>`);
+    app.querySelector("[data-forgot]").onclick = () => forgotKey(app.querySelector("#tu").value.trim().toLowerCase());
     const u = app.querySelector("#tu"), i = app.querySelector("#tk"); (u.value ? i : u).focus();
     const go = async () => { if (!u.value.trim()) return u.focus(); if (!i.value.trim()) return i.focus();
       const un = u.value.trim().toLowerCase(), k = i.value.trim(); app.querySelector("[data-go]").disabled = true;
@@ -32,15 +33,61 @@ const STAFF = (() => {
       catch (e) { app.querySelector("[data-go]").disabled = false; askKey(e.message === "old-script" ? "The live class script needs updating first." : "Couldn't reach the live class script. Try again in a moment."); } };
     app.querySelector("[data-go]").onclick = go; [u, i].forEach((x) => x.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); })); app.querySelector("[data-back]").onclick = () => HOME.access();
   }
+  // a teacher or leader who has forgotten their key: a reset code by email, then they choose a new key
+  const KEYRULE = "At least 8 characters, with letters and numbers.";
+  const keyOK = (k) => k.length >= 8 && /[a-z]/i.test(k) && /[0-9]/.test(k);
+  function forgotKey(un, sent) {
+    HOME.page(`<section class="card signin narrow"><h2>Forgot your key?</h2><div class="note" data-n>${sent ? "If that username has an email address saved, a 6-digit reset code is on its way. It works for 15 minutes; check your junk folder too." : "Type your username. We'll email a reset code to the address the owner saved for you."}</div>
+      <label for="fu">Username</label><input id="fu" autocapitalize="none" spellcheck="false" value="${E(un || "")}"${sent ? " readonly" : ""}>
+      ${sent ? `<label for="ft">Reset code from the email</label><input id="ft" inputmode="numeric" autocomplete="one-time-code" maxlength="6"><label for="fk">New key</label><input id="fk" type="password" autocomplete="new-password"><label for="fk2">New key again</label><input id="fk2" type="password" autocomplete="new-password"><div class="muted" style="font-size:14px">${KEYRULE}</div><button type="button" class="go" data-set>Set my new key</button><button type="button" class="link" data-again>Send another code</button>` : `<button type="button" class="go" data-send>Email me a reset code</button>`}
+      <button type="button" class="link" data-back>Back to sign in</button></section>`);
+    const n = app.querySelector("[data-n]"), u = app.querySelector("#fu"); app.querySelector("[data-back]").onclick = () => askKey();
+    if (!sent) { u.focus(); const send = async () => { const v = u.value.trim().toLowerCase(); if (!v) return u.focus(); n.textContent = "Sending…";
+        try { const j = await HOME.post({ t: "sforgot", user: v }); if (!j.ok) throw new Error(j.error === "unknown" ? "The live class script needs updating first." : "Couldn't send. Try again."); forgotKey(v, true); } catch (e) { n.className = "note bad"; n.textContent = e.message; } };
+      app.querySelector("[data-send]").onclick = send; u.onkeydown = (e) => { if (e.key === "Enter") send(); }; return; }
+    const t = app.querySelector("#ft"), k1 = app.querySelector("#fk"), k2 = app.querySelector("#fk2"); t.focus();
+    app.querySelector("[data-again]").onclick = () => forgotKey(un);
+    const set = async () => { const tok = t.value.replace(/\D/g, ""), k = k1.value;
+      if (tok.length !== 6) { n.className = "note bad"; n.textContent = "Type the 6-digit code from the email."; return t.focus(); }
+      if (!keyOK(k)) { n.className = "note bad"; n.textContent = KEYRULE; return k1.focus(); }
+      if (k !== k2.value) { n.className = "note bad"; n.textContent = "The two keys don't match."; return k2.focus(); }
+      n.className = "note"; n.textContent = "Saving…";
+      try { const j = await HOME.post({ t: "sreset", user: un, token: tok, newKey: k });
+        if (!j.ok) { n.className = "note bad"; n.textContent = j.error === "wrong" ? `That code isn't right. ${j.left} ${j.left === 1 ? "try" : "tries"} left.` : j.error === "weak" ? KEYRULE : "That code has run out. Press Send another code."; return; }
+        setKey(k, j.user || un); store("jw-live-user-last", j.user || un); SIGNIN.staff(j.user || un, k); open(); }
+      catch (e) { n.className = "note bad"; n.textContent = "Couldn't reach the live class script. Try again."; } };
+    app.querySelector("[data-set]").onclick = set; [t, k1, k2].forEach((x) => x.addEventListener("keydown", (e) => { if (e.key === "Enter") set(); }));
+  }
+  // a teacher or leader changes their own key (the owner's key is the teacher key in the live class script)
+  function myKeyBox(forced) {
+    const ov = document.createElement("div"); ov.className = "kb-ov"; ov.innerHTML = `<section class="card signin narrow" role="dialog" aria-label="Change my key"><h2>${forced ? "Choose your own key" : "Change my key"}</h2><div class="note" data-n>${forced ? "Your key was set by the owner. Choose your own now: only you will know it." : "Only you know your key: it's kept scrambled, so not even the owner can see it."}</div>
+      <label for="mk0">Current key</label><input id="mk0" type="password" autocomplete="current-password"><label for="mk1">New key</label><input id="mk1" type="password" autocomplete="new-password"><label for="mk2">New key again</label><input id="mk2" type="password" autocomplete="new-password"><div class="muted" style="font-size:14px">${KEYRULE}</div>
+      <button type="button" class="go" data-ok>Save my new key</button><button type="button" class="link" data-x>${forced ? "Later" : "Cancel"}</button></section>`;
+    document.body.appendChild(ov); const n = ov.querySelector("[data-n]"), [k0, k1, k2] = ["#mk0", "#mk1", "#mk2"].map((q) => ov.querySelector(q)); k0.focus();
+    ov.querySelector("[data-x]").onclick = () => ov.remove();
+    const save = async () => { const k = k1.value;
+      if (k0.value !== key()) { n.className = "note bad"; n.textContent = "Your current key isn't right."; return k0.focus(); }
+      if (!keyOK(k)) { n.className = "note bad"; n.textContent = KEYRULE; return k1.focus(); }
+      if (k !== k2.value) { n.className = "note bad"; n.textContent = "The two new keys don't match."; return k2.focus(); }
+      n.className = "note"; n.textContent = "Saving…";
+      try { const j = await post({ t: "mykey", key: key(), newKey: k }); if (!j.ok) throw new Error(j.error === "same" ? "That's the key you have now. Choose a different one." : j.error === "weak" ? KEYRULE : j.error === "unknown" ? "The live class script needs updating first." : "Couldn't save. Try again.");
+        setKey(k, user()); SIGNIN.staff(user(), k); HOME.hsWrite("staff", { user: S.user || user(), key: k, role: ROLE, name: S.name, at: Date.now() }); S.mustChange = false;
+        ov.querySelector("section").innerHTML = `<h2>✓ Key changed</h2><p>Use your new key next time you sign in, on any device.</p><button type="button" class="go" data-x>Done</button>`; ov.querySelector("[data-x]").onclick = () => { ov.remove(); show(tab); }; }
+      catch (e) { n.className = "note bad"; n.textContent = e.message; } };
+    ov.querySelector("[data-ok]").onclick = save; [k0, k1, k2].forEach((x) => x.addEventListener("keydown", (e) => { if (e.key === "Enter") save(); }));
+  }
   async function refresh() { try { const j = await get({ t: "staff", key: key() }); if (j.ok) S = j; } catch (e) { /* keep */ } }
   const TABS = () => [...(T() ? [["teach", "Teach"]] : []), ["dept", OWN() || ROLE === "leader" ? "Department view" : "My classes"], ["mark", T() ? `To mark${waiting().length ? ` (${waiting().length})` : ""}` : "Book questions"], ["notes", "Notes"], ["tests", "Unit tests"], ...(T() ? [["students", "Students"]] : []), ...(OWN() ? [["lessons", "Lessons"], ["access", "Accounts"], ["settings", "Settings"], ["health", "Health"]] : []), ["shelf", T() ? "📚 Books and classes" : "📚 Bookshelf"]];
   const waiting = () => S.bq.filter((b) => b.status === "waiting");
   function show(t, blank) { // blank: just the page frame (the student view fills it)
     if (t === "shelf") return BOOKS.shelf(Object.assign(T() ? {} : { admin: true }, { onStudent: (c, n) => openStudent(c, n) }));
     tab = t; window.__jwTab = t; // a Refresh comes back to this tab
-    app.innerHTML = `<header class="bar"><span class="brand">JW Maths</span><span class="bar-sub">Staff</span><span class="sp"></span>${HOME.reloadBtn()}${HOME.darkBtn()}<span class="who">${E(OWN() ? S.user : S.name)} · ${OWN() ? "owner" : ROLE === "teacher" ? "teacher" : "read-only"}</span><button type="button" class="ghost" data-off>Sign out</button></header>
+    app.innerHTML = `<header class="bar"><span class="brand">JW Maths</span><span class="bar-sub">Staff</span><span class="sp"></span>${HOME.reloadBtn()}${HOME.darkBtn()}<span class="who">${E(OWN() ? S.user : S.name)} · ${OWN() ? "owner" : ROLE === "teacher" ? "teacher" : "read-only"}</span>${OWN() ? "" : `<button type="button" class="ghost" data-mykey>🔑 My key</button>`}<button type="button" class="ghost" data-off>Sign out</button></header>
+      ${!OWN() && S.mustChange ? `<div class="kb-warn">Your key was set by the owner. <button type="button" class="link" data-mykey2>Choose your own key</button></div>` : ""}
       <nav class="stabs" aria-label="Staff area">${TABS().map(([k, l]) => `<button type="button" data-t="${k}" aria-current="${k === tab}">${E(l)}</button>`).join("")}</nav><main class="wide" data-main></main><footer>© J. Wilkinson 2026 · All rights reserved · version ${E(window.JWBUILT || "")}</footer>`;
     app.querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => show(b.dataset.t)));
+    const mk = app.querySelector("[data-mykey]"); if (mk) mk.onclick = () => myKeyBox(false);
+    const mk2 = app.querySelector("[data-mykey2]"); if (mk2) mk2.onclick = () => myKeyBox(true);
     app.querySelector("[data-off]").onclick = async (e) => { e.target.disabled = true; HOME.hsWrite("staff", null); await SIGNIN.staffOut(); setKey(""); S = null; tab = ""; HOME.access("You've signed out of the staff area, on every page of the site."); };
     const m = app.querySelector("[data-main]");
     if (!TABS().some(([k]) => k === t)) t = tab = "dept";
@@ -271,12 +318,13 @@ const STAFF = (() => {
   // ---- accounts: teachers (their own classes) and leaders (read-only, every class), each with a username and key ----
   function accessTab(m, note, fresh) {
     const A = (S.accounts || []).map((a) => Object.assign({ key: "" }, a)), owners = Object.assign({}, S.owners || {}), shown = fresh || {};
-    const make = () => { const w = ["maths", "number", "angle", "prism", "vector", "graph", "ratio", "sigma", "theta", "chord", "locus", "tangent"]; return w[Math.floor(Math.random() * w.length)] + "-" + w[Math.floor(Math.random() * w.length)] + "-" + (100 + Math.floor(Math.random() * 900)); };
+    const make = () => { const a = "abcdefghjkmnpqrstuvwxyz", d = "23456789", all = a + d, r = new Uint32Array(12); let k = "";
+      do { crypto.getRandomValues(r); k = [...r].map((x) => all[x % all.length]).join(""); } while (!/[a-z]/.test(k) || !/[0-9]/.test(k)); return k; }; // a temporary key: they choose their own when they sign in
     const draw = () => {
       const teachers = A.filter((a) => a.role === "teacher" && a.user);
       m.innerHTML = `<div class="shead"><div><h1>Accounts</h1><p>Everyone signs in under "Teachers and staff" on the home page with a <b>username</b> and their own <b>key</b>. You're the owner (username <b>${E(S.user)}</b>): you can do everything.</p>
           <ul class="facts"><li><b>Teacher</b>: sets up their own classes (class lists, book codes, groups, parent codes), sees only their classes' books and results, marks their book questions and sends notes to their classes.</li><li><b>Leader</b> (head of department, headteacher): reads every class's books, book questions, notes and the department view. Can't see book codes or parent codes, mark or change anything.</li></ul></div></div>
-        <div class="card"><table class="links"><thead><tr><th>Username</th><th>Name</th><th>Account</th><th>Key</th><th></th></tr></thead><tbody>${A.map((a, i) => `<tr data-i="${i}"><td><input data-f="user" value="${E(a.user)}" placeholder="e.g. mokoro" autocapitalize="none" spellcheck="false"${a.at ? " readonly" : ""}></td><td><input data-f="name" value="${E(a.name)}" placeholder="e.g. Mrs Okoro"></td><td><select data-f="role"><option value="teacher"${a.role === "teacher" ? " selected" : ""}>Teacher</option><option value="leader"${a.role !== "teacher" ? " selected" : ""}>Leader (read-only)</option></select></td><td>${a.key ? `<input data-f="key" value="${E(a.key)}"><small class="muted">Give them this key now. Once saved it's kept scrambled and can't be shown again.</small>` : shown[a.user] ? `<code>${E(shown[a.user])}</code>` : `<button type="button" class="ghost dark" data-newkey="${i}">Set a new key</button>`}</td><td><button type="button" class="x" data-del="${i}" aria-label="Remove ${E(a.user)}">✕</button></td></tr>`).join("") || `<tr><td colspan="5" class="muted">No accounts yet.</td></tr>`}</tbody></table>
+        <div class="card"><table class="links"><thead><tr><th>Username</th><th>Name</th><th>Email (for a forgotten key)</th><th>Account</th><th>Key</th><th></th></tr></thead><tbody>${A.map((a, i) => `<tr data-i="${i}"><td><input data-f="user" value="${E(a.user)}" placeholder="e.g. mokoro" autocapitalize="none" spellcheck="false"${a.at ? " readonly" : ""}></td><td><input data-f="name" value="${E(a.name)}" placeholder="e.g. Mrs Okoro"></td><td><input data-f="email" type="email" value="${E(a.email || "")}" placeholder="their school email"></td><td><select data-f="role"><option value="teacher"${a.role === "teacher" ? " selected" : ""}>Teacher</option><option value="leader"${a.role !== "teacher" ? " selected" : ""}>Leader (read-only)</option></select></td><td>${a.key ? `<input data-f="key" value="${E(a.key)}"><small class="muted">A temporary key: give it to them now. Once saved it's kept scrambled and can't be shown again; they'll be asked to choose their own when they sign in.</small>` : shown[a.user] ? `<code>${E(shown[a.user])}</code>` : `${a.mc ? `<small class="muted">Temporary key (not changed yet)</small> ` : `<small class="muted">Their own key</small> `}<button type="button" class="ghost dark" data-newkey="${i}">Reset their key</button>`}</td><td><button type="button" class="x" data-del="${i}" aria-label="Remove ${E(a.user)}">✕</button></td></tr>`).join("") || `<tr><td colspan="6" class="muted">No accounts yet.</td></tr>`}</tbody></table>
           <div class="lrow"><button type="button" class="ghost dark" data-add>+ Add a person</button></div></div>
         ${(S.allClasses || []).length ? `<section class="card"><h2>Whose classes</h2><p class="muted">Each class belongs to you unless you give it to a teacher here. Teachers can also add classes of their own. Removing a teacher gives their classes back to you; their students' books stay.</p><div class="owners">${S.allClasses.map((c) => `<label>${E(c)} <select data-own="${E(c)}"><option value="">You</option>${teachers.map((t) => `<option value="${E(t.user)}"${owners[c] === t.user ? " selected" : ""}>${E(t.name || t.user)}</option>`).join("")}</select></label>`).join("")}</div></section>` : ""}
         <div class="lrow"><span class="sp"></span><span class="note" data-note>${E(note || "")}</span><button type="button" class="go" data-save>Save accounts</button></div>`;
@@ -286,9 +334,10 @@ const STAFF = (() => {
       m.querySelectorAll("[data-newkey]").forEach((b) => (b.onclick = () => { rd(); A[+b.dataset.newkey].key = make(); draw(); }));
       m.querySelectorAll("[data-f=role]").forEach((sel) => (sel.onchange = () => { rd(); draw(); }));
       m.querySelector("[data-save]").onclick = async () => { rd(); const nt = m.querySelector("[data-note]");
-        const bad = A.find((a) => !/^[a-z0-9._-]{2,30}$/.test(a.user)) || A.find((a) => a.key && a.key.length < 6); if (bad) { nt.className = "note bad"; nt.textContent = !/^[a-z0-9._-]{2,30}$/.test(bad.user) ? "Usernames use letters, numbers, dots or dashes, 2 to 30 characters." : `${bad.user}'s key needs at least 6 characters.`; return; }
+        const EM = /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[a-z]{2,}$/i;
+        const bad = A.find((a) => !/^[a-z0-9._-]{2,30}$/.test(a.user)) || A.find((a) => a.key && !keyOK(a.key)) || A.find((a) => a.email && !EM.test(a.email)); if (bad) { nt.className = "note bad"; nt.textContent = !/^[a-z0-9._-]{2,30}$/.test(bad.user) ? "Usernames use letters, numbers, dots or dashes, 2 to 30 characters." : bad.email && !EM.test(bad.email) ? `${bad.user}'s email doesn't look right.` : `${bad.user}'s key: ${KEYRULE.toLowerCase()}`; return; }
         nt.className = "note"; nt.textContent = "Saving…"; const given = {}; A.forEach((a) => { if (a.key) given[a.user] = a.key; });
-        try { const j = await post({ t: "accounts", key: key(), accounts: A.map((a) => ({ user: a.user, name: a.name, role: a.role, key: a.key })), owners }); if (!j.ok) throw new Error(j.error === "user" ? `The username "${j.user}" is used twice, or is yours.` : j.error === "newkey" ? `${j.user} needs a key.` : j.error === "keyshort" ? `${j.user}'s key is too short (or is your teacher key).` : "Couldn't save.");
+        try { const j = await post({ t: "accounts", key: key(), accounts: A.map((a) => ({ user: a.user, name: a.name, email: a.email || "", role: a.role, key: a.key })), owners }); if (!j.ok) throw new Error(j.error === "user" ? `The username "${j.user}" is used twice, or is yours.` : j.error === "newkey" ? `${j.user} needs a key.` : j.error === "keyshort" ? `${j.user}'s key: ${KEYRULE.toLowerCase()} (and not your teacher key).` : j.error === "email" ? `${j.user}'s email doesn't look right.` : "Couldn't save.");
           S.accounts = j.accounts; S.owners = j.owners; accessTab(m, `Saved. ${j.accounts.length} account${j.accounts.length === 1 ? "" : "s"}.${Object.keys(given).length ? " Give each new key to its owner now: it can't be shown again after you leave this page." : ""}`, given); }
         catch (e) { nt.className = "note bad"; nt.textContent = e.message; } };
     };

@@ -24,8 +24,9 @@ def who(q, login=False):
         if not OWNER["user"] and login: OWNER["user"] = user; return {"role": "owner", "user": user, "name": "Owner"}
         return None
     a = next((x for x in ACCOUNTS if x["u"] == user), None)
-    return {"role": a["role"], "user": a["u"], "name": a["name"]} if a and hk(a["s"], key) == a["h"] else None
-RESETS = {}
+    return {"role": a["role"], "user": a["u"], "name": a["name"], "mc": bool(a.get("mc"))} if a and hk(a["s"], key) == a["h"] else None
+RESETS = {}; SRESETS = {}
+def kok(k): return len(k) >= 8 and re.search("[a-zA-Z]", k) and re.search("[0-9]", k)
 MAIL = {"from": "", "name": "JW Maths", "replyTo": ""}
 def mail_route(): return "owner" if not MAIL["from"] or MAIL["from"] == "owner@gmail.com" else ("alias" if MAIL["from"] == "j.w@school.org.uk" else "fallback")
 def code_rows(w): return [dict(r, email=EXTRA.get(r["cls"] + "|" + nk(r["name"]), {}).get("email", "")) for r in CLASSES if may_edit(w, r["cls"])]
@@ -236,10 +237,10 @@ class H(BaseHTTPRequestHandler):
             for x in CLASSES:
                 if may_see(w, x["cls"]): o.setdefault(x["cls"], []).append(x["name"])
             see = lambda x: may_see(w, x["cls"])
-            res = {"ok": True, "role": w["role"], "name": w["name"], "user": w["user"], "classes": {k: sorted(v) for k, v in o.items()}, "settings": SETTINGS, "links": LINKS, "bq": [b for b in BQ if see(b)], "notes": [n for n in NOTES if see(n)], "replies": [r for r in REPLIES if see(r)], "groups": {k: v["groups"] for k, v in EXTRA.items() if may_see(w, k.split("|")[0])}}
+            res = {"ok": True, "role": w["role"], "name": w["name"], "user": w["user"], "mustChange": bool(w.get("mc")), "classes": {k: sorted(v) for k, v in o.items()}, "settings": SETTINGS, "links": LINKS, "bq": [b for b in BQ if see(b)], "notes": [n for n in NOTES if see(n)], "replies": [r for r in REPLIES if see(r)], "groups": {k: v["groups"] for k, v in EXTRA.items() if may_see(w, k.split("|")[0])}}
             if w["role"] != "leader": res["pcodes"] = {k: v["pcode"] for k, v in EXTRA.items() if v.get("pcode") and may_edit(w, k.split("|")[0])}
             if w["role"] == "owner": res["mail"] = dict(MAIL, me="owner@gmail.com")
-            if w["role"] == "owner": res["accounts"] = [{"user": a["u"], "name": a["name"], "role": a["role"], "at": 1} for a in ACCOUNTS]; res["owners"] = OWNERS; res["allClasses"] = sorted({x["cls"] for x in CLASSES})
+            if w["role"] == "owner": res["accounts"] = [{"user": a["u"], "name": a["name"], "role": a["role"], "at": 1, "email": a.get("e", ""), "mc": a.get("mc", 0)} for a in ACCOUNTS]; res["owners"] = OWNERS; res["allClasses"] = sorted({x["cls"] for x in CLASSES})
             return self.send(res)
         if q.get("t") == "noteink":
             x = next((y for y in NOTES if y["id"] == q.get("id")), None)
@@ -433,10 +434,10 @@ class H(BaseHTTPRequestHandler):
                 u, key = cu(a.get("user")), str(a.get("key") or "").strip(); was = old.get(u)
                 if not u or u == OWNER["user"] or u in seen: return self.send({"ok": False, "error": "user", "user": u or "(empty)"})
                 seen.add(u)
-                if not was and len(key) < 6: return self.send({"ok": False, "error": "newkey", "user": u})
-                if key and (len(key) < 6 or key == KEY): return self.send({"ok": False, "error": "keyshort", "user": u})
+                if not was and not key: return self.send({"ok": False, "error": "newkey", "user": u})
+                if key and (not kok(key) or key == KEY): return self.send({"ok": False, "error": "keyshort", "user": u})
                 salt = uuid.uuid4().hex if key else was["s"]
-                new.append({"u": u, "name": (a.get("name") or u)[:60], "role": "teacher" if a.get("role") == "teacher" else "leader", "s": salt, "h": hk(salt, key) if key else was["h"]})
+                new.append({"u": u, "name": (a.get("name") or u)[:60], "role": "teacher" if a.get("role") == "teacher" else "leader", "s": salt, "h": hk(salt, key) if key else was["h"], "e": (a.get("email") or "").lower(), "mc": 1 if key else (was or {}).get("mc", 0), "at": 1})
             ACCOUNTS[:] = new
             for c in list(OWNERS):
                 if not any(x["u"] == OWNERS[c] and x["role"] == "teacher" for x in new): del OWNERS[c]
@@ -444,7 +445,7 @@ class H(BaseHTTPRequestHandler):
                 u = cu(u)
                 if not u or u == OWNER["user"]: OWNERS.pop(c.upper(), None)
                 elif any(x["u"] == u and x["role"] == "teacher" for x in new): OWNERS[c.upper()] = u
-            return self.send({"ok": True, "accounts": [{"user": a["u"], "name": a["name"], "role": a["role"], "at": 1} for a in new], "owners": OWNERS})
+            return self.send({"ok": True, "accounts": [{"user": a["u"], "name": a["name"], "role": a["role"], "at": 1, "email": a.get("e", ""), "mc": a.get("mc", 0)} for a in new], "owners": OWNERS})
         if d.get("t") == "settings":
             if (who(d) or {}).get("role") != "owner": return self.send({"ok": False, "error": "key"})
             if "parentOn" in d: SETTINGS["parentOn"] = bool(d["parentOn"])
@@ -523,6 +524,30 @@ class H(BaseHTTPRequestHandler):
                 if em and not re.match(r"^[^\s@]+@[^\s@]+\.[a-z]{2,}$", em): bad.append(r["name"]); continue
                 EXTRA.setdefault(k, {"groups": [], "pcode": ""})["email"] = em
             return self.send({"ok": True, "bad": bad, "rows": code_rows(w)})
+        if d.get("t") == "mykey":
+            w = who(d)
+            if not w: return self.send({"ok": False, "error": "key"})
+            if w["role"] == "owner": return self.send({"ok": False, "error": "owner"})
+            k = d.get("newKey") or ""
+            if not kok(k): return self.send({"ok": False, "error": "weak"})
+            if k == d.get("key"): return self.send({"ok": False, "error": "same"})
+            a = next(x for x in ACCOUNTS if x["u"] == w["user"]); a["s"] = uuid.uuid4().hex; a["h"] = hk(a["s"], k); a["mc"] = 0
+            return self.send({"ok": True, "user": a["u"]})
+        if d.get("t") == "sforgot":
+            u = cu(d.get("user")); a = next((x for x in ACCOUNTS if x["u"] == u), None)
+            if a and a.get("e"): SRESETS[u] = {"t": "654321", "n": 0}; print("STAFF RESET", a["e"], flush=True)
+            return self.send({"ok": True})
+        if d.get("t") == "sreset":
+            u = cu(d.get("user")); r = SRESETS.get(u)
+            if not r: return self.send({"ok": False, "error": "expired"})
+            if d.get("token") != r["t"]:
+                r["n"] += 1
+                if r["n"] >= 5: SRESETS.pop(u); return self.send({"ok": False, "error": "expired"})
+                return self.send({"ok": False, "error": "wrong", "left": 5 - r["n"]})
+            k = d.get("newKey") or ""
+            if not kok(k): return self.send({"ok": False, "error": "weak"})
+            a = next(x for x in ACCOUNTS if x["u"] == u); a["s"] = uuid.uuid4().hex; a["h"] = hk(a["s"], k); a["mc"] = 0; SRESETS.pop(u)
+            return self.send({"ok": True, "user": u})
         if d.get("t") == "mail":
             if (who(d) or {}).get("role") != "owner": return self.send({"ok": False, "error": "key"})
             MAIL.update({"from": (d.get("from") or "").lower(), "replyTo": (d.get("replyTo") or "").lower(), "name": d.get("name") or "JW Maths"})
@@ -542,11 +567,16 @@ class H(BaseHTTPRequestHandler):
                 r["n"] += 1
                 if r["n"] >= 5: RESETS.pop(k); return self.send({"ok": False, "error": "expired"})
                 return self.send({"ok": False, "error": "wrong", "left": 5 - r["n"]})
-            code = (d.get("code") or "").strip().lower() or "fresh-%d" % (len(CLASSES) + 11)
-            if any(x["code"] == code for x in CLASSES): return self.send({"ok": False, "error": "choose"})
+            code = "k" + uuid.uuid4().hex[:9]
             for x in CLASSES:
                 if x["cls"] == d["cls"].upper() and nk(x["name"]) == nk(d["name"]): x["code"] = code
             RESETS.pop(k); return self.send({"ok": True, "code": code})
+        if d.get("t") == "newcodes":
+            w = who(d)
+            if not may_edit(w, d.get("cls")): return self.send({"ok": False, "error": "key"})
+            for r in CLASSES:
+                if r["cls"] == d["cls"].upper(): r["code"] = "n" + uuid.uuid4().hex[:9]
+            return self.send({"ok": True, "rows": code_rows(w)})
         if d.get("t") == "setcode":
             w = who(d)
             if not may_edit(w, d.get("cls")): return self.send({"ok": False, "error": "key"})
