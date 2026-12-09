@@ -273,12 +273,12 @@ const HOME = (() => {
   }
 
   // ---- the work their teacher has set: what this student must do at their level ----
-  const CAT_RULES = (() => { const base = [[/^dn\d+$/, 0], [/^kwmatch$/, 0], [/^cc\d+$/, 0], [/^exA\d+$/, 0]], G = /^a\d+-green-/, Y = /^a\d+-yellow-/, R = /^a\d+-red-/, B = /^tp-bronze-/, S = /^tp-silver-/, Au = /^tp-gold-/;
+  const CAT_RULES = (() => { const base = [[/^dn\d+$/, 0], [/^kwmatch$/, 0], [/^cc\d+$/, 0], [/^exA\d+$/, 0]], G = /^a\d+-green-/, Y = /^a\d+-yellow-/, R = /^a(\d+)-red-/, B = /^tp-bronze-/, S = /^tp-silver-/, Au = /^tp-gold-/;
     return [base, base.concat([[G, 0], [B, 0]]), base.concat([[G, 0], [Y, 0], [R, 1], [B, 0], [S, 0], [Au, 1]]), base.concat([[Y, 0], [R, 0], [S, 0], [Au, 0]])]; })(); // 0 no category, 1 Bronze, 2 Silver, 3 Gold: [question keys, 0 all of them / 1 at least one]
-  const catReq = (req, lv) => { const out = []; (CAT_RULES[lv] || CAT_RULES[0]).forEach(([re, one]) => { const g = req.filter((x) => re.test(x[0])); if (!g.length) return; if (!one) out.push(...g); else { const d = g.filter((x) => x[1]); out.push(...(d.length ? d : g.slice(0, 1))); } }); return out; };
+  const catReq = (req, lv) => { const out = []; (CAT_RULES[lv] || CAT_RULES[0]).forEach(([re, one]) => { const g = req.filter((x) => re.test(x[0])); if (!g.length) return; if (!one) { out.push(...g); return; } const by = {}; g.forEach((x) => { const m = re.exec(x[0]); (by[(m && m[1]) || ""] = by[(m && m[1]) || ""] || []).push(x); }); Object.values(by).forEach((p) => { const d = p.filter((x) => x[1]); out.push(...(d.length ? d : p.slice(0, 1))); }); }); return out; }; // "at least one" is per L.O. for activities, per lesson for practice
   const grpOf = (k) => { if (k === "kwmatch") return "key words"; if (/^dn\d/.test(k)) return "Do Now"; let m = k.match(/^cc(\d+)/); if (m) return `concept check ${+m[1] + 1}`;
     m = k.match(/^a(\d+)-(\w+)-/); if (m) return `L.O.${+m[1] + 1} ${m[2]}`; m = k.match(/^tp-(\w+)-/); if (m) return `${m[1]} practice`; return /^exA/.test(k) ? "exit ticket" : k; };
-  const TARGET = ["the Do Now, key words, concept checks and exit ticket", "Bronze (every green question and all the bronze practice)", "Silver (every green and yellow question, at least one red, all the bronze and silver practice and at least one gold)", "Gold (every yellow and red question, and all the silver and gold practice)"];
+  const TARGET = ["the Do Now, key words, concept checks and exit ticket", "Bronze (every green question and all the bronze practice)", "Silver (every green and yellow question, at least one red in each L.O., all the bronze and silver practice and at least one gold)", "Gold (every yellow and red question, and all the silver and gold practice)"];
   const dueWhen = (ms) => { const d = new Date(+ms), h = d.getHours(), m = d.getMinutes(); return `${d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}, ${h % 12 || 12}${m ? ":" + String(m).padStart(2, "0") : ""}${h < 12 ? "am" : "pm"}`; };
   // how far a student is through one lesson: the questions it asks of them at level lv, from their latest saved record of it
   function progOf(id, lv, thr) {

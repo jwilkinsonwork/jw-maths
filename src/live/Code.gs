@@ -7,7 +7,7 @@
  */
 const TEACHER_KEY_HERE = "CHANGE-THIS-WORD";   // your key. Type it here once: the script remembers it, so later versions can be pasted in without retyping it.
 const FOLDER_NAME = "JW Maths hand-ins";
-const SCRIPT_VERSION = "9 Dec 2026 f (Bronze, Silver, Gold and auto-set)";
+const SCRIPT_VERSION = "9 Dec 2026 g (Bronze, Silver, Gold and auto-set; one red per L.O.)";
 // where the lessons themselves come from: built once, then every lesson page fetches the current copy through this script
 const TEACHER_KEY = teacherKey();
 function teacherKey() { // a key typed on line 8 is saved; when line 8 still says CHANGE-THIS-WORD, the saved key is used
@@ -449,10 +449,11 @@ function qView(p) {
 }
 // ---------- student categories and auto-set ----------
 // What each category must do: 0 no category, 1 Bronze, 2 Silver, 3 Gold. Each rule: [question keys, 0 = all of them, 1 = at least one]. The same rules are in the lesson, the home page and Outstanding work.
-const CAT_RULES = (function () { const base = [[/^dn\d+$/, 0], [/^kwmatch$/, 0], [/^cc\d+$/, 0], [/^exA\d+$/, 0]], G = /^a\d+-green-/, Y = /^a\d+-yellow-/, R = /^a\d+-red-/, B = /^tp-bronze-/, S = /^tp-silver-/, Au = /^tp-gold-/;
+const CAT_RULES = (function () { const base = [[/^dn\d+$/, 0], [/^kwmatch$/, 0], [/^cc\d+$/, 0], [/^exA\d+$/, 0]], G = /^a\d+-green-/, Y = /^a\d+-yellow-/, R = /^a(\d+)-red-/, B = /^tp-bronze-/, S = /^tp-silver-/, Au = /^tp-gold-/;
   return [base, base.concat([[G, 0], [B, 0]]), base.concat([[G, 0], [Y, 0], [R, 1], [B, 0], [S, 0], [Au, 1]]), base.concat([[Y, 0], [R, 0], [S, 0], [Au, 0]])]; })();
 function catReq(req, lv) { const out = []; (CAT_RULES[lv] || CAT_RULES[0]).forEach(function (rule) { const g = req.filter(function (x) { return rule[0].test(x[0]); }); if (!g.length) return;
-  if (!rule[1]) { Array.prototype.push.apply(out, g); return; } const d = g.filter(function (x) { return x[1]; }); Array.prototype.push.apply(out, d.length ? d : g.slice(0, 1)); }); return out; }
+  if (!rule[1]) { Array.prototype.push.apply(out, g); return; } const by = {}; g.forEach(function (x) { const m = rule[0].exec(x[0]), k = (m && m[1]) || ""; (by[k] = by[k] || []).push(x); }); // "at least one": per L.O. for activities, per lesson for practice
+  Object.keys(by).forEach(function (k) { const d = by[k].filter(function (x) { return x[1]; }); Array.prototype.push.apply(out, d.length ? d : by[k].slice(0, 1)); }); }); return out; }
 function qNameOf(k) { let m = k.match(/^a(\d+)-(\w+)-(\d+)/); if (m) return "L.O." + (+m[1] + 1) + " " + m[2] + " Q" + (+m[3] + 1); m = k.match(/^tp-(\w+)-(\d+)/); if (m) return "Practice " + m[1] + " Q" + (+m[2] + 1);
   m = k.match(/^exA(\d+)/); if (m) return "Exit ticket Q" + (+m[1] + 1); m = k.match(/^dn(\d+)/); if (m) return "Do Now Q" + (+m[1] + 1); m = k.match(/^cc(\d+)/); if (m) return "Concept check L.O." + (+m[1] + 1); return k === "kwmatch" ? "Key words" : k; }
 // Auto-set: for each class with it on, each counted lesson (set, or taught) at least N days old, each student who hasn't done what their category needs

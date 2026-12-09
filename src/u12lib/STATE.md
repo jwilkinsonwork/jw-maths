@@ -301,3 +301,8 @@ Design for the rest:
 - Students' lesson bar: "You're in Silver, so you need …". Didn't lock tier choice (J didn't follow that question; students still pick practice tiers).
 - Drive: manifest 12qW7k_axMVCkIBwa9F6Sde6rqgwviloz, home d30631de5abc (1Bdmtd8lw2qAg2mWS51TR5CKBDgY_w7MW), lessons 19:40–19:44. Superseded: 18:20–18:23 batch, home 2b179a…, manifest 1BAG3P….
 - Tests: t49_cat (mock autoask), t21 (details now open by default), t22, t23, t36, t39, t43, t45, t47, t48 pass.
+
+## 2026-12-09 20:34 — FULL PUBLISH: Silver's "at least one red" is per L.O. (Code.gs "9 Dec 2026 g")
+- J confirmed: one red per L.O.; concept checks and Do Now required. catReq groups "at least one" rules by the rule's capture (R = /^a(\d+)-red-/ → per L.O.; practice gold has no capture → per lesson). Same in lesson.html, home.js, outstanding.js, Code.gs, mock.
+- Drive: manifest 12PFVNc48nkDzIevULZQSnnXiMqDmaPZ-, home f545903d3e63 (1n3JncuYHhv5SoZhutDKwNpTmlF2x02hh), lessons 20:31–20:34. Superseded: 19:40–19:44 batch, home d30631…, manifest 12qW7k….
+- Asked J whether "Mostly wrong" (done everything, under the class pass mark) should also be auto-set.

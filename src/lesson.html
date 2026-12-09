@@ -4273,14 +4273,14 @@ tr.hgo td:nth-child(2) { text-decoration: underline; text-decoration-color: #9BC
   return { open, paint, image, has, hasWork, amount, lock: lockPage, inline, hasFb, badges, sync, index, pullFeedback, watched, got, W, pad, set, PAPERS, used, fbBottom, mBottom, extent: NP_fbExtent };
 })();
 // ---------- student categories: what each must do. 0 no category, 1 Bronze, 2 Silver, 3 Gold. Each rule: [question keys, 0 = all of them, 1 = at least one] ----------
-const CAT_RULES = (() => { const base = [[/^dn\d+$/, 0], [/^kwmatch$/, 0], [/^cc\d+$/, 0], [/^exA\d+$/, 0]], G = /^a\d+-green-/, Y = /^a\d+-yellow-/, R = /^a\d+-red-/, B = /^tp-bronze-/, S = /^tp-silver-/, Au = /^tp-gold-/;
+const CAT_RULES = (() => { const base = [[/^dn\d+$/, 0], [/^kwmatch$/, 0], [/^cc\d+$/, 0], [/^exA\d+$/, 0]], G = /^a\d+-green-/, Y = /^a\d+-yellow-/, R = /^a(\d+)-red-/, B = /^tp-bronze-/, S = /^tp-silver-/, Au = /^tp-gold-/;
   return [base, base.concat([[G, 0], [B, 0]]), base.concat([[G, 0], [Y, 0], [R, 1], [B, 0], [S, 0], [Au, 1]]), base.concat([[Y, 0], [R, 0], [S, 0], [Au, 0]])]; })();
 const CATN = ["No category", "Bronze", "Silver", "Gold"];
 const CAT_WHAT = ["the Do Now, key words, concept checks and exit ticket", "the Do Now, key words, concept checks and exit ticket, every green question and all the bronze practice",
-  "the Do Now, key words, concept checks and exit ticket, every green and yellow question and at least one red, all the bronze and silver practice and at least one gold",
+  "the Do Now, key words, concept checks and exit ticket, every green and yellow question and at least one red in each L.O., all the bronze and silver practice and at least one gold",
   "the Do Now, key words, concept checks and exit ticket, every yellow and red question, and all the silver and gold practice"];
 // from the lesson's list [key, done, right, by]: the ones this category must do (for "at least one", a done one if there is one, else the first)
-const catReq = (req, lv) => { const out = []; (CAT_RULES[lv] || CAT_RULES[0]).forEach(([re, one]) => { const g = req.filter((x) => re.test(x[0])); if (!g.length) return; if (!one) out.push(...g); else { const d = g.filter((x) => x[1]); out.push(...(d.length ? d : g.slice(0, 1))); } }); return out; };
+const catReq = (req, lv) => { const out = []; (CAT_RULES[lv] || CAT_RULES[0]).forEach(([re, one]) => { const g = req.filter((x) => re.test(x[0])); if (!g.length) return; if (!one) { out.push(...g); return; } const by = {}; g.forEach((x) => { const m = re.exec(x[0]); (by[(m && m[1]) || ""] = by[(m && m[1]) || ""] || []).push(x); }); Object.values(by).forEach((p) => { const d = p.filter((x) => x[1]); out.push(...(d.length ? d : p.slice(0, 1))); }); }); return out; }; // "at least one" is per L.O. for activities, per lesson for practice
 const catHas = (k, lv) => (CAT_RULES[lv] || CAT_RULES[0]).some(([re]) => re.test(k));
 // ---------- mark by question (teacher): one question, every student in a class, pass or fail ----------
 // Students below the question's level aren't expected to reach it, so they're hidden unless the teacher asks to see everyone.

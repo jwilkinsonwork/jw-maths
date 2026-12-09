@@ -811,7 +811,7 @@ class H(BaseHTTPRequestHandler):
             if not may_edit(w, c): return self.send({"ok": False, "error": "key"})
             o = json.loads(_u.urlopen("http://127.0.0.1:8787/exec?t=outstanding&key=" + str(d.get("key"))).read())
             base = [(r"^dn\d+$", 0), (r"^kwmatch$", 0), (r"^cc\d+$", 0), (r"^exA\d+$", 0)]
-            G, Y, R, B, S, A = r"^a\d+-green-", r"^a\d+-yellow-", r"^a\d+-red-", r"^tp-bronze-", r"^tp-silver-", r"^tp-gold-"
+            G, Y, R, B, S, A = r"^a\d+-green-", r"^a\d+-yellow-", r"^a(\d+)-red-", r"^tp-bronze-", r"^tp-silver-", r"^tp-gold-"
             RU = [base, base + [(G, 0), (B, 0)], base + [(G, 0), (Y, 0), (R, 1), (B, 0), (S, 0), (A, 1)], base + [(Y, 0), (R, 0), (S, 0), (A, 0)]]
             def catreq(req, lv):
                 out = []
@@ -819,7 +819,10 @@ class H(BaseHTTPRequestHandler):
                     g = [x for x in req if re.match(rx, x[0])]
                     if not g: continue
                     if not one: out += g
-                    else: dn = [x for x in g if x[1]]; out += dn if dn else g[:1]
+                    else:
+                        by = {}
+                        for x in g: m_ = re.match(rx, x[0]); by.setdefault(m_.group(1) if m_.groups() else "", []).append(x)
+                        for p_ in by.values(): dn = [x for x in p_ if x[1]]; out += dn if dn else p_[:1]
                 return out
             days = rule_of(c)["ask"] if d.get("days") is None else int(d["days"]); n = 0; who_ = []
             for st in o["sets"]:
