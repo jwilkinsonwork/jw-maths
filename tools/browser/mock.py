@@ -551,6 +551,9 @@ class H(BaseHTTPRequestHandler):
             f["status"] = "answered"; i = uuid.uuid4().hex[:12]
             QF.append({"at": now_ms(), "cls": c, "name": d.get("name"), "lesson": f["lesson"], "ch": f["id"], "k": f["k"], "kind": "fixans", "text": d.get("text", ""), "ink": d.get("ink", ""), "by": d.get("name"), "id": i, "status": "waiting", "q": f["q"], "a": f["a"]})
             return self.send({"ok": True, "id": i})
+        if d.get("t") == "striphk":  # tests only: make the hand-ins look like ones made before the question markers
+            for bk in BOOKS: bk["html"] = re.sub(r' data-(k|q|a)="[^"]*"', "", bk.get("html") or "").replace("Practice questions", "Other working")
+            return self.send({"ok": True})
         if d.get("t") == "stuckseen":
             w = who(d)
             if not w: return self.send({"ok": False, "error": "key"})

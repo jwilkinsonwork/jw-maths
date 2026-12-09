@@ -398,6 +398,7 @@ const BOOKS = (() => {
     const doc = fr.contentDocument; if (!doc) return; const rows = ((X.c.qf || []).filter((x) => !x.ch || x.ch === X.v.id));
     const st = doc.createElement("style"); st.textContent = `.qt-bar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}.qt-bar button{font:600 13px Arial,sans-serif;padding:6px 11px;border-radius:7px;border:1.5px solid #0F3D45;background:#fff;color:#0F3D45;cursor:pointer}.qt-bar button.main{background:#0F3D45;color:#fff}.qt-bar button:hover{background:#E7F0F1}.qt-bar button.main:hover{background:#0F4C5C}
 .qt-fb{margin:8px 0 2px;padding:6px 10px;border-left:4px solid #1E8E3E;background:#F3FAF5;color:#1E5E2E}.qt-done{display:inline-block;margin:6px 6px 0 0;font:600 12px Arial,sans-serif;border-radius:999px;padding:3px 10px;background:#EEF2F3;color:#3E5A60}`; doc.head.appendChild(st);
+    legacyKeys(doc);
     doc.querySelectorAll("[data-k]").forEach((el) => { const k = el.dataset.k, mine = rows.filter((x) => x.k === k).sort((a, b) => a.at - b.at), fbs = mine.filter((x) => x.kind === "fb");
       const img = el.querySelector("img");
       if (fbs.length && img) { const draw = () => { const cv = document.createElement("canvas"), w = img.naturalWidth, h = img.naturalHeight, k2 = w / 800; let hh = h; fbs.forEach((f) => { try { const d = JSON.parse(f.ink || "{}"); (d.s || []).forEach((s2) => { for (let i = 1; i < (s2.p || []).length; i += 2) hh = Math.max(hh, s2.p[i] * k2 + 20); }); } catch (e) { /* no ink */ } });
@@ -418,6 +419,18 @@ const BOOKS = (() => {
     tgt.style.outline = "3px solid #F2B33D"; tgt.style.outlineOffset = "4px";
     setTimeout(() => { if (fr._fit) fr._fit(); let sc = fr.parentElement; while (sc && sc !== document.body) { const o = getComputedStyle(sc).overflowY; if ((o === "auto" || o === "scroll") && sc.scrollHeight > sc.clientHeight) break; sc = sc.parentElement; }
       if (sc && sc !== document.body) sc.scrollTop += fr.getBoundingClientRect().top + tgt.getBoundingClientRect().top - sc.getBoundingClientRect().top - 90; }, 250);
+  }
+  // hand-ins made before the book had question markers: work out each block's question from its title, so the tools work on older work too
+  function legacyKeys(doc) {
+    if (doc.querySelector("[data-k]")) return; const TI = ["green", "yellow", "red"];
+    doc.querySelectorAll("div > p > b:first-child").forEach((b) => { const p = b.parentElement, el = p.parentElement; if (!el || el.dataset.k || el === doc.body) return;
+      const t = (b.textContent || "").trim(); let k = "", m;
+      if ((m = t.match(/^(tp-(?:bronze|silver|gold)-\d+(?:~c\d+)?|a\d+-(?:green|yellow|red)-\d+(?:~\d+)?)$/))) k = m[1]; // listed as loose working: the title is the key
+      else if ((m = t.match(/^Practice · (Bronze|Silver|Gold) Q(\d+)(?: · similar question (\d+))?/))) k = `tp-${m[1].toLowerCase()}-${+m[2] - 1}${m[3] ? `~c${m[3]}` : ""}`;
+      else if ((m = t.match(/^L\.O\.(\d+) · Activity Q(\d+) \((green|yellow|red)\)(?: · similar question (\d+))?/))) { const q = +m[2] - 1 - 3 * TI.indexOf(m[3]); k = `a${+m[1] - 1}-${m[3]}-${q >= 0 && q < 3 ? q : (+m[2] - 1) % 3}${m[4] ? `~${+m[4] - 1}` : ""}`; }
+      else if ((m = t.match(/^Exit ticket A · Q(\d+)/))) k = `exA${+m[1] - 1}`;
+      if (!k || !el.querySelector("img")) return; // the tools need their working
+      el.dataset.k = k; const qp = p.nextElementSibling; if (qp && qp.tagName === "P" && !/Working in the notepad/.test(qp.textContent)) el.dataset.q = qp.textContent.trim().slice(0, 600); });
   }
   async function act(kind, Q, X) {
     const send = async (extra) => { const j = await post(Object.assign({ t: "qact", key: X.q.key, cls: X.b.cls, name: X.b.name, lesson: X.c.lesson, title: X.c.title, ch: X.v.id, k: Q.k, label: Q.label, q: Q.q, a: Q.a, kind }, extra || {})); if (!j.ok) throw new Error(j.error || "no"); X.c.qf = j.qf || X.c.qf; return j; };

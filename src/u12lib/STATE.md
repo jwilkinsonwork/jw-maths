@@ -235,3 +235,8 @@ Design for the rest:
 - Held so tonight's Firebase copy (manifest 00:21) finishes first. Next publish re-versions all lessons.
 - J's next idea (not started): students peer-mark each other's I do / We do.
 - 01:20 PEER MARKING SPEC (J's answers, not built): during a live We do / I do, the teacher presses "Swap and mark"; the system pairs students at random (live class, never their own); the marker sees the partner's notepad working for that question and WRITES ON IT (draw only, no checklist, no typed WWW/EBI); it goes back to the owner as feedback only (doesn't count towards results). Anonymous to students ("A classmate marked this"); the teacher copy of the book records who marked whom. Needs live-class plumbing (Code.gs + lesson + book).
+
+## 2026-12-09 01:18 — home only: book tools on OLDER hand-ins (J: "you have not done what I asked")
+- books.js legacyKeys(): hand-ins made before data-k markers get keys from block titles (tp-bronze-2 loose working; "Practice · Bronze Q1"; "L.O.n · Activity Qm (tier)" assuming 3 per tier; "Exit ticket A · Qn"; similar-question suffixes) and only where there's a notepad picture. Test: /tmp/mxt/t38_legacy.py (mock POST striphk strips markers).
+- Released home-only with an interim manifest (live lessons unchanged; dist restored from HEAD + new home): home dcff75f65f2d (1nmEmqoeGRqQ-BDw0LOVsecGoBtM1ZWjf), manifest 1fnc1VbupJuWO1jmApgbldr-QIyHyVHAq.
+- STILL HELD for the next lesson release: whiteboard snapshots (lesson.html). books.js change also reaches lessons then.
