@@ -650,6 +650,20 @@ class H(BaseHTTPRequestHandler):
             f["status"] = "answered"; i = uuid.uuid4().hex[:12]
             QF.append({"at": now_ms(), "cls": c, "name": d.get("name"), "lesson": f["lesson"], "ch": f["id"], "k": f["k"], "kind": "fixans", "text": d.get("text", ""), "ink": d.get("ink", ""), "by": d.get("name"), "id": i, "status": "waiting", "q": f["q"], "a": f["a"]})
             return self.send({"ok": True, "id": i})
+        if d.get("t") == "mkstray":  # tests only: a hand-in from before practice was always listed: its practice working under "Other working", titled by its key, with no question
+            from bs4 import BeautifulSoup
+            for bk in BOOKS:
+                so = BeautifulSoup(bk.get("html") or "", "html.parser"); el = so.find(attrs={"data-k": "tp-bronze-0"})
+                if not el: continue
+                for at in ("data-k", "data-q", "data-a"): del el[at]
+                ps = el.find_all("p", recursive=False); ps[0].clear(); bb = so.new_tag("b"); bb.string = "tp-bronze-0"; ps[0].append(bb)
+                for x in ps[1:]: x.decompose()
+                for x in el.find_all(["table", "ul"], recursive=False): x.decompose()
+                for x in el.find_all("div", recursive=False):
+                    if not x.find("img"): x.decompose()
+                h = so.new_tag("h3"); h.string = "Other working"; par = el.parent; el.extract(); par.append(h); par.append(el)
+                bk["html"] = str(so)
+            return self.send({"ok": True})
         if d.get("t") == "striphk":  # tests only: make the hand-ins look like ones made before the question markers
             for bk in BOOKS: bk["html"] = re.sub(r' data-(k|q|a)="[^"]*"', "", bk.get("html") or "").replace("Practice questions", "Other working")
             return self.send({"ok": True})

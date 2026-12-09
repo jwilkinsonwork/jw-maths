@@ -725,12 +725,12 @@ details.qt-part>summary::before,details.qt-part[open]>summary::before{content:no
     legacyKeys(doc); const parts = doc.querySelectorAll("h3").length;
     const st = doc.createElement("style"); st.textContent = `.qt-bar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}.qt-bar button{font:600 13px Arial,sans-serif;padding:6px 11px;border-radius:7px;border:1.5px solid #0F3D45;background:#fff;color:#0F3D45;cursor:pointer}.qt-bar button.main{background:#0F3D45;color:#fff}.qt-bar button:hover:not(:disabled){background:#E7F0F1}.qt-bar button.main:hover{background:#0F4C5C}.qt-bar button:disabled{cursor:default;border-color:#9FB3B7;color:#3E5A60;background:#EEF2F3}
 .qt-fb{margin:8px 0 2px;padding:6px 10px;border-left:4px solid #1E8E3E;background:#F3FAF5;color:#1E5E2E}.qt-done{display:inline-block;margin:6px 6px 0 0;font:600 12px Arial,sans-serif;border-radius:999px;padding:3px 10px;background:#EEF2F3;color:#3E5A60}
-.qt-flash{margin:10px 0 0;padding:9px 12px;border-radius:8px;background:#1E6B45;color:#fff;font:600 14px Arial,sans-serif}.qt-later{margin:12px 0 0;padding:10px 12px;border:1.5px dashed #9FB3B7;border-radius:8px;background:#FAFCFC}.qt-later h4{margin:0 0 6px;font-size:11.5pt}.qt-reply{border-color:#7FA6C9;background:#F6FAFD}.qt-seen{font:600 13px Arial,sans-serif;padding:5px 12px;border-radius:7px;border:1.5px solid #0F3D45;background:#fff;color:#0F3D45;cursor:pointer}
+.qt-flash{margin:10px 0 0;padding:9px 12px;border-radius:8px;background:#1E6B45;color:#fff;font:600 14px Arial,sans-serif}.qt-later{margin:12px 0 0;padding:10px 12px;border:1.5px dashed #9FB3B7;border-radius:8px;background:#FAFCFC}.qt-later h4{margin:0 0 6px;font-size:11.5pt}.qt-mk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.qt-mk input{flex:1 1 220px;font:14px Arial,sans-serif;padding:6px 8px;border:1.5px solid #9FB3B7;border-radius:7px}.qt-mk button{font:600 13px Arial,sans-serif;padding:6px 11px;border-radius:7px;border:1.5px solid #0F3D45;background:#fff;color:#0F3D45;cursor:pointer}.qt-mk button.main{background:#0F3D45;color:#fff}.qt-mk [data-n]{font:13px Arial,sans-serif;color:#3E5A60}.qt-reply{border-color:#7FA6C9;background:#F6FAFD}.qt-seen{font:600 13px Arial,sans-serif;padding:5px 12px;border-radius:7px;border:1.5px solid #0F3D45;background:#fff;color:#0F3D45;cursor:pointer}
 details.qt-part{border:1px solid #DCE5E6;border-radius:10px;margin:0 0 10px;padding:0 12px;background:#fff}details.qt-part>summary{cursor:pointer;list-style:none;font-weight:bold;font-size:13pt;padding:10px 0;display:flex;align-items:center;gap:8px}
 details.qt-part>summary::-webkit-details-marker{display:none}details.qt-part>summary::before{content:"▸";color:#0F3D45}details.qt-part[open]>summary::before{content:"▾"}details.qt-part[open]>summary{border-bottom:1px solid #E6EEEF;margin-bottom:8px}
 details.qt-part>summary{flex-wrap:wrap}.qt-st{flex:1 1 200px;min-width:0}.qt-dots{display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap;max-width:240px}.qt-d{width:15px;height:15px;border-radius:50%;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;font:700 9px Arial,sans-serif;line-height:1}.qt-d.r1{background:#0F3D45}.qt-d.r2{border:2px solid #0F3D45;color:#0F3D45}.qt-d.r3{background:#B0362A;color:#fff}.qt-d.r0{border:1.5px dashed #8FA3A8}.qt-d.rf{background:#F2B33D;color:#0B1F24}.qt-num{display:flex;flex-direction:column;font:600 13px Arial,sans-serif;min-width:78px;line-height:1.3}.qt-num small{font-weight:400;color:#4F6267;font-size:11.5px}.qt-num.low{color:#B0362A}.qt-line{flex-basis:100%;font:400 13px Arial,sans-serif;color:#33464B;padding:0 0 4px 18px;line-height:1.45}.qt-tag{font:600 12px Arial,sans-serif;padding:3px 9px;border-radius:999px;background:#FDF3DC;color:#7A5000;white-space:nowrap}.qt-cls{margin:2px 0 6px;font:400 12.5px Arial,sans-serif;color:#4F6267}.qt-cls b{color:#B0362A}.qt-meta{margin-left:auto;font:500 12.5px Arial,sans-serif;color:#3E5A60}.qt-meta.no{color:#A3261C;font-weight:600}.qt-ask{font:600 12.5px Arial,sans-serif;padding:6px 11px;border-radius:7px;border:1.5px solid #0F3D45;background:#fff;color:#0F3D45;cursor:pointer}.qt-ask:hover:not(:disabled){background:#E7F0F1}.qt-ask:disabled{cursor:default;color:#1E6B45;border-color:#9FC5B0}.qt-fold{display:flex;gap:8px;margin:0 0 10px}.qt-fold button{font:600 13px Arial,sans-serif;padding:5px 11px;border-radius:7px;border:1.5px solid #0F3D45;background:#fff;color:#0F3D45;cursor:pointer}
 @media print{details.qt-part{border:0;padding:0}details.qt-part>summary::before{content:none}.qt-bar,.qt-fold,.qt-flash,.qt-ask,.qt-cls{display:none}}`; doc.head.appendChild(st);
-    addMissing(doc); fold(doc, X.print); partTools(doc, X);
+    addMissing(doc); const rehomed = rehome(doc, X.c.lesson); fold(doc, X.print); partTools(doc, X);
     if (!X.print && parts > 1) { const bar = doc.createElement("div"); bar.className = "qt-fold"; bar.innerHTML = `<button type="button" data-f="1">Open every part</button><button type="button" data-f="0">Close every part</button>${doc.querySelector("details.qt-bad") ? `<button type="button" data-f="m">Open only parts with mistakes or gaps</button>` : ""}`;
       const first = doc.querySelector("details.qt-part"); if (first) first.parentNode.insertBefore(bar, first);
       bar.querySelectorAll("[data-f]").forEach((b) => b.addEventListener("click", () => { doc.querySelectorAll("details.qt-part").forEach((d) => (d.open = b.dataset.f === "1" || (b.dataset.f === "m" && d.classList.contains("qt-bad")))); if (X.fit) X.fit(); })); }
@@ -749,7 +749,13 @@ details.qt-part>summary{flex-wrap:wrap}.qt-st{flex:1 1 200px;min-width:0}.qt-dot
           const pic = a.ink ? inkImg(a.ink, 640) : "";
           box.innerHTML = `<h4>${a.kind === "redoans" ? "Done again" : "Fixed later"}${ans.length > 1 ? ` (try ${i + 1})` : ""} · ${E(day(a.at))}</h4>${pic ? `<img src="${pic}" alt="Their working when they fixed it" style="max-width:100%;width:520px;border:1px solid #ccc">` : ""}<p style="margin:6px 0 0"><b>Their answer:</b> ${a.text ? E(a.text) : "<i>no typed answer</i>"}</p>
             <p style="margin:4px 0 0">${m ? (m.status === "right" ? `<b style="color:#1E6B45">✓ Marked right</b>` : `<b style="color:#A3261C">✗ Not yet</b>`) + (m.text ? ` · ${E(m.text)}` : "") : `<span style="color:#3E5A60">Waiting for the teacher to mark it</span>`}</p>`;
-          el.appendChild(box); }); });
+          el.appendChild(box);
+          if (!m && X.staff && !X.print) { const mk2 = doc.createElement("div"); mk2.className = "qt-mk"; mk2.innerHTML = `<input type="text" placeholder="Comment for them (optional)" aria-label="Comment for them"><button type="button" data-r="1" class="main">✓ Right</button><button type="button" data-r="0">✗ Not yet: send it back</button><span data-n></span>`;
+            box.appendChild(mk2); mk2.querySelectorAll("[data-r]").forEach((bt) => bt.addEventListener("click", async () => { const right = bt.dataset.r === "1", txt = mk2.querySelector("input").value.trim(), n = mk2.querySelector("[data-n]"); mk2.querySelectorAll("button").forEach((z) => (z.disabled = true)); n.textContent = "Saving…";
+              try { const j = await post({ t: "qact", key: X.key, kind: "fixmark", cls: X.b.cls, name: X.b.name, lesson: X.c.lesson, k, of: fx.id, ans: a.id, right, text: txt, q: fx.q || el.dataset.q || "", a: fx.a || el.dataset.a || "" }); if (!j.ok) throw new Error(j.error || "no");
+                a.status = "marked"; (X.c.qf = X.c.qf || []).push({ kind: "fixmark", ch: fx.id, id: "local" + Date.now(), status: right ? "right" : "wrong", text: txt, at: Date.now(), k, lesson: X.c.lesson });
+                box.querySelector("p:last-of-type").innerHTML = (right ? `<b style="color:#1E6B45">✓ Marked right</b>` : `<b style="color:#A3261C">✗ Not yet</b>`) + (txt ? ` · ${E(txt)}` : ""); mk2.remove(); try { window.dispatchEvent(new Event("sd-marked")); } catch (e) { /* only the staff page listens */ } }
+              catch (e) { mk2.querySelectorAll("button").forEach((z) => (z.disabled = false)); n.textContent = "Couldn't save. Try again."; } })); } }); });
       rows.filter((x) => x.kind === "reply" && x.k === k).sort((a, b) => a.at - b.at).forEach((r) => { const seen = rows.filter((y) => y.kind === "replyseen" && y.ch === r.id).sort((a, b) => a.at - b.at).pop(), box = doc.createElement("div"); box.className = "qt-later qt-reply";
         const pic = r.ink && r.ink.length > 2 ? inkImg(r.ink, 640) : "";
         box.innerHTML = `<h4>${X.staff ? "Their reply" : "Your reply"} · ${E(day(r.at))}</h4>${pic ? `<img src="${pic}" alt="What they wrote back" style="max-width:100%;width:520px;border:1px solid #ccc">` : ""}${r.text ? `<p style="margin:6px 0 0">${E(r.text)}</p>` : ""}
@@ -767,7 +773,7 @@ details.qt-part>summary{flex-wrap:wrap}.qt-st{flex:1 1 200px;min-width:0}.qt-dot
       el.appendChild(bar); const label = (el.querySelector("p b") || {}).textContent || k;
       bar.querySelectorAll("[data-a]").forEach((bt) => bt.addEventListener("click", () => X.onAct(bt.dataset.a, { k, label, q: el.dataset.q || "", a: el.dataset.a || "", img: img && (img.dataset.orig || img.getAttribute("src")), el, bt })));
     });
-    await Promise.all(jobs);
+    if (rehomed) jobs.push(rehomed); await Promise.all(jobs);
     const go = X.flash ? X.flash.k : X.focusK, tgt = go && doc.querySelector(`[data-k="${String(go).replace(/"/g, "")}"]`);
     if (tgt) { const d = tgt.closest("details"); if (d) d.open = true; if (X.focusK && !X.flash) { tgt.style.outline = "3px solid #F2B33D"; tgt.style.outlineOffset = "4px"; } }
     return tgt;
@@ -782,6 +788,45 @@ details.qt-part>summary{flex-wrap:wrap}.qt-st{flex:1 1 200px;min-width:0}.qt-dot
   // the question's words, from the lesson itself, when the hand-in didn't keep them
   async function qWords(Q, lesson) { if (Q.q || typeof HOME === "undefined" || !HOME.lessonQ) return; try { const x = await HOME.lessonQ(lesson, Q.k); if (x) { Q.q = x.q || ""; Q.a = Q.a || x.a || ""; } } catch (e) { /* send without it */ } }
   // hand-ins made before the book had question markers: work out each block's question from its title, so the tools work on older work too
+  // older hand-ins listed some questions' working under "Other working", with no question: move each to its own part, under its question, titled and with the question's words
+  const SUPM = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "-": "⁻", "−": "⁻", "+": "⁺", "n": "ⁿ", "(": "⁽", ")": "⁾" };
+  function mathPlain(x) { let s = String(x);
+    for (let i = 0; i < 4; i++) s = s.replace(/\\[td]?frac\{([^{}]*)\}\{([^{}]*)\}/g, (m, a, b) => `${a.length > 1 ? "(" + a + ")" : a}/${b.length > 1 ? "(" + b + ")" : b}`);
+    s = s.replace(/\\sqrt\{([^{}]*)\}/g, "√($1)").replace(/\^\{([^{}]*)\}|\^(.)/g, (m, a, b) => [...(a !== undefined ? a : b)].map((c) => SUPM[c] || c).join("")).replace(/_\{([^{}]*)\}/g, "$1").replace(/\\(text|mathrm|mathbf|textbf|operatorname|mathit)\{([^{}]*)\}/g, "$2")
+      .replace(/\\times/g, "×").replace(/\\div/g, "÷").replace(/\\cdot/g, "·").replace(/\\pm/g, "±").replace(/\\leq?\b/g, "≤").replace(/\\geq?\b/g, "≥").replace(/\\neq/g, "≠").replace(/\\approx/g, "≈").replace(/\\pi/g, "π").replace(/\\lt/g, "<").replace(/\\gt/g, ">")
+      .replace(/\\(left|right|quad|qquad)/g, " ").replace(/\\[,;!]/g, " ").replace(/\{,\}/g, ",").replace(/\\%/g, "%").replace(/\\[a-zA-Z]+/g, "").replace(/[{}]/g, "").replace(/(^|[^a-z])-/gi, "$1−");
+    return s.replace(/\s+/g, " ").trim(); }
+  const texPlain = (t) => String(t == null ? "" : t).replace(/\$\$?([^$]+)\$\$?/g, (m, x) => mathPlain(x)).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  const TIERS = { bronze: 0, silver: 1, gold: 2, green: 0, yellow: 1, red: 2 }, cap = (t) => t[0].toUpperCase() + t.slice(1);
+  function whereOf(k) { let m; // the part a question belongs to, its title, and its place in that part
+    if ((m = k.match(/^tp-(bronze|silver|gold)-(\d+)(?:~c(\d+))?$/))) return { part: /^Practice/, fam: "tp-", ord: TIERS[m[1]] * 1e4 + +m[2] * 100 + +(m[3] || 0), title: `Practice · ${cap(m[1])} Q${+m[2] + 1}${m[3] ? ` · similar question ${m[3]}` : ""}`, sim: !!m[3] };
+    if ((m = k.match(/^a(\d+)-(green|yellow|red)-(\d+)(?:~(\d+))?$/))) return { part: new RegExp(`^L\\.O\\.${+m[1] + 1}(?!\\d)`), fam: `a${m[1]}-`, ord: TIERS[m[2]] * 1e4 + +m[3] * 100 + +(m[4] || 0), title: `L.O.${+m[1] + 1} · Activity Q${TIERS[m[2]] * 3 + +m[3] + 1} (${m[2]})${m[4] ? ` · similar question ${+m[4] + 1} (new numbers)` : ""}`, sim: !!m[4] };
+    if ((m = k.match(/^exA(\d+)$/))) return { part: /^Exit ticket A/, fam: "exA", ord: +m[1], title: `Exit ticket A · Q${+m[1] + 1}` };
+    return null; }
+  function rehome(doc, lesson) {
+    const oh = [...doc.querySelectorAll("h3")].find((h) => /^Other working/.test((h.textContent || "").trim())); if (!oh) return null;
+    const stop = (n) => !n || (n.nodeType === 1 && (n.tagName === "H3" || n.tagName === "H2")), strays = [];
+    for (let n = oh.nextElementSibling; !stop(n); n = n.nextElementSibling) strays.push(n);
+    const asks = [];
+    strays.forEach((el) => { const b = el.querySelector("p > b:first-child"); let k = el.dataset.k || ""; if (!k && b) { const t = (b.textContent || "").trim(), m = t.match(/^(tp-(?:bronze|silver|gold)-\d+(?:~c\d+)?|a\d+-(?:green|yellow|red)-\d+(?:~\d+)?|exA\d+)$/); if (m) k = m[1];
+        else { const m2 = t.match(/^Practice · (Bronze|Silver|Gold) Q(\d+)(?: · similar question (\d+))?/); if (m2) k = `tp-${m2[1].toLowerCase()}-${+m2[2] - 1}${m2[3] ? `~c${m2[3]}` : ""}`; } }
+      const W = k && whereOf(k); if (!W) return; const h = [...doc.querySelectorAll("h3")].find((x) => x !== oh && W.part.test((x.textContent || "").trim())); if (!h) return;
+      const inPart = []; for (let n = h.nextElementSibling; !stop(n); n = n.nextElementSibling) inPart.push(n);
+      const fam = inPart.filter((x) => x.dataset && x.dataset.k && x.dataset.k.startsWith(W.fam) && whereOf(x.dataset.k)), before = fam.filter((x) => whereOf(x.dataset.k).ord <= W.ord).pop();
+      let at = null; // insert before this (null: end of the part)
+      if (before) { at = before.nextElementSibling; while (!stop(at) && !at.dataset.k && at.tagName === "P" && /right in a row|Run finished/.test(at.textContent || "")) at = at.nextElementSibling; }
+      else { at = fam.find((x) => whereOf(x.dataset.k).ord > W.ord) || inPart.find((x) => x.dataset && /^prob/.test(x.dataset.k || "")) || inPart.find((x) => x.tagName === "P" && /^Not attempted/.test((x.textContent || "").trim())) || null; }
+      if (stop(at)) at = null;
+      if (at) at.parentNode.insertBefore(el, at); else { const nx = inPart.length ? inPart[inPart.length - 1].nextSibling : h.nextSibling; h.parentNode.insertBefore(el, nx); }
+      inPart.filter((x) => x.dataset && x.dataset.empty).forEach((x) => x.remove());
+      el.dataset.k = k; if (b) b.textContent = W.title;
+      if (!el.dataset.q && b) { const qp = doc.createElement("p"); qp.setAttribute("style", "margin:2px 0 6px"); b.parentElement.after(qp);
+        if (W.sim) qp.innerHTML = `<i style="color:#555">A similar question with new numbers. This hand-in didn't keep its wording.</i>`;
+        else { qp.innerHTML = `<i style="color:#555">Loading the question…</i>`; asks.push((typeof HOME !== "undefined" && HOME.lessonQ ? HOME.lessonQ(lesson, k) : Promise.resolve(null)).catch(() => null).then((r) => {
+          if (r && r.q) { const q = texPlain(r.q); qp.textContent = q; el.dataset.q = q.slice(0, 600); if (r.a && !el.dataset.a) el.dataset.a = texPlain(r.a).slice(0, 300); } else qp.innerHTML = `<i style="color:#555">The question's wording isn't in this hand-in.</i>`; })); } } });
+    if (stop(oh.nextElementSibling)) oh.remove();
+    return asks.length ? Promise.all(asks) : null;
+  }
   function legacyKeys(doc) {
     if (doc.querySelector("[data-k]")) return; const TI = ["green", "yellow", "red"];
     doc.querySelectorAll("div > p > b:first-child").forEach((b) => { const p = b.parentElement, el = p.parentElement; if (!el || el.dataset.k || el === doc.body) return;

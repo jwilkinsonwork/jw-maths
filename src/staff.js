@@ -80,11 +80,11 @@ const STAFF = (() => {
   // the side menu, in groups (set-up is the owner's only); TABS is every page in it
   const NAVG = () => [
     ["", [["home", "Home"], ...(T() ? [["teach", "Teach a lesson"]] : [])]],
-    ["Marking and feedback", [["mark", T() ? "To mark" : "Book questions", T() ? waiting().length + stuckOpen().length : 0], ["due", "Outstanding work"], ["notes", "Notes to students"]]],
+    ["Marking and feedback", [["mark", T() ? "To mark" : "Book questions", T() ? waiting().length + stuckOpen().length + fixToMark().length : 0], ["due", "Outstanding work"], ["notes", "Notes to students"]]],
     ["Classes and students", [["shelf", T() ? "Books" : "Bookshelf"], ...(T() ? [["students", "Students"]] : []), ["dept", "Class analysis"], ["tests", "Unit tests"]]],
     ...(OWN() ? [["Set-up", [["lessons", "Lessons"], ["access", "Staff accounts"], ["settings", "Settings"], ["health", "Health"]]]] : [])];
   const TABS = () => NAVG().flatMap((g) => g[1]);
-  const navCount = () => { const b = app.querySelector('.side [data-t="mark"]'); if (!b || !T()) return; const n = waiting().length + stuckOpen().length; let c = b.querySelector(".snc");
+  const navCount = () => { const b = app.querySelector('.side [data-t="mark"]'); if (!b || !T()) return; const n = waiting().length + stuckOpen().length + fixToMark().length; let c = b.querySelector(".snc");
     if (!n) { if (c) c.remove(); return; } if (!c) { c = document.createElement("span"); c.className = "snc"; b.appendChild(c); } c.textContent = n; };
   const SICON = { home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', teach: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>', mark: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
     due: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', notes: '<path d="M5 4h14v12l-4 4H5z"/><path d="M15 20v-4h4"/>', shelf: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>',
@@ -194,7 +194,7 @@ const STAFF = (() => {
       <div class="sh-two">
         <section class="sh-card" aria-labelledby="sh-stuck" id="sh-stuckc"><div class="sh-ch"><h2 id="sh-stuck">Stuck on practice</h2>${stuck.length > 4 ? `<button type="button" class="link" data-go="mark">See all ${stuck.length}</button>` : ""}</div>
           ${stuck.length ? stuck.slice(0, 4).map((x) => `<div class="sh-row"><div><b>${E(x.name)}</b> <span class="muted">${E(x.cls)}</span><small>${E(x.lesson)} · ${E(x.q)} · ${x.n} wrong in a row · ${E(when(x.at))}</small></div><button type="button" class="sh-btn" data-stu="${E(x.cls)}" data-nm="${E(x.name)}">Open their work</button></div>`).join("") : `<p class="muted sh-none">Nobody is stuck on practice.</p>`}</section>
-        <section class="sh-card" aria-labelledby="sh-mark"><div class="sh-ch"><h2 id="sh-mark">${T() ? "Next to mark" : "Book questions waiting"}</h2>${wait.length ? `<button type="button" class="link" data-go="mark">${T() ? "See all" : "See all"}</button>` : ""}</div><div data-tm>${fixw.slice(0, 3).map(tmRow).join("")}</div>
+        <section class="sh-card" aria-labelledby="sh-mark"><div class="sh-ch"><h2 id="sh-mark">${T() ? "Next to mark" : "Book questions waiting"}</h2>${wait.length || fixw.length > 3 ? `<button type="button" class="link" data-go="mark">See all</button>` : ""}</div><div data-tm>${fixw.slice(0, 3).map(tmRow).join("")}</div>
           ${wait.length ? wait.slice(0, 4).map((b) => `<button type="button" class="sh-row sh-rowb" data-bq="${E(b.id)}"><div><b>${E(b.name)}</b> <span class="muted">· ${E(b.lesson)} book question</span><small>${E(b.cls)} · attempt ${b.attempt} · handed in ${E(when(b.at))}</small></div><span class="sh-pill ${b.auto === "matches" ? "ok" : b.auto === "doesn't match" ? "bad" : ""}">${b.auto === "matches" ? "Answer matches" : b.auto === "doesn't match" ? "Doesn't match" : "Check by hand"}</span></button>`).join("") : (fixw.length ? "" : `<p class="muted sh-none" data-none>Nothing to mark.</p>`)}</section></div>
       <section class="sh-sec" aria-labelledby="sh-cls"><div class="sh-ch"><h2 id="sh-cls">${T() ? "My classes" : "Classes"}</h2><button type="button" class="link" data-go="dept">Compare classes</button></div><div class="sh-classes" data-classes><p class="muted">Loading the classes' work…</p></div></section>
       <section class="sh-card" aria-labelledby="sh-set"><div class="sh-ch"><h2 id="sh-set">Lessons to complete</h2><button type="button" class="link" data-go="due">${T() ? "Set work" : "See all"}</button></div><div data-sets><p class="muted">Loading the set lessons…</p></div></section>`;
@@ -249,7 +249,9 @@ const STAFF = (() => {
       <div class="filters"><select data-f="cls" aria-label="Class">${classOpts(filt.cls, "All classes")}</select><select data-f="lesson" aria-label="Lesson"><option value="">All lessons</option>${lessons.map((l) => `<option${l === filt.lesson ? " selected" : ""}>${E(l)}</option>`).join("")}</select>
       <div class="seg">${[["waiting", "To mark"], ["marked", "Marked"], ["all", "All"]].map(([k, l]) => `<button type="button" data-show="${k}" aria-pressed="${filt.show === k}">${l}</button>`).join("")}</div><span class="count">${list.length} shown</span></div>
       ${list.length ? `<div class="mlist">${list.map((b) => `<button type="button" class="mrow" data-id="${E(b.id)}"><span class="who2"><b>${E(b.name)}</b><small>${E(b.cls)}</small></span><span><b>${E(b.lesson)}</b> ${E(lessonTitle(b.lesson))}<small>Attempt ${b.attempt} · handed in ${when(b.at)}</small></span><span class="auto ${b.auto === "matches" ? "y" : b.auto === "doesn't match" ? "n" : ""}">${b.auto === "matches" ? "Answer matches" : b.auto === "doesn't match" ? "Answer doesn't match" : "Check by hand"}</span><span class="st ${b.status === "correct" ? "done" : b.status === "waiting" ? "going" : "bad"}">${b.status === "correct" ? "✓ Correct" : b.status === "waiting" ? "To mark" : "Not yet"}</span></button>`).join("")}</div>` : `<p class="empty">${filt.show === "waiting" ? "Nothing to mark. 🎉" : "No book questions here yet."}</p>`}`;
-    const tml = m.querySelector("[data-tml]"); if (tml) ANALYSIS.data(key(), user()).then((A) => { if (!tml.isConnected) return; const L2 = fixToMark().concat(practiceToMark(A)).filter((x) => (!filt.cls || x.cls === filt.cls) && (!filt.name || x.name === filt.name));
+    const tml = m.querySelector("[data-tml]"), fx0 = fixToMark().filter((x) => (!filt.cls || x.cls === filt.cls) && (!filt.name || x.name === filt.name));
+    if (tml && fx0.length) { tml.innerHTML = `<div class="sh-list">${fx0.map(tmRow).join("")}</div><p class="muted small">Loading practice to mark…</p>`; wireToMark(tml, () => marking(m, filt)); }
+    if (tml) ANALYSIS.data(key(), user()).then((A) => { if (!tml.isConnected) return; const L2 = fixToMark().concat(practiceToMark(A)).filter((x) => (!filt.cls || x.cls === filt.cls) && (!filt.name || x.name === filt.name));
       tml.innerHTML = L2.length ? `<div class="sh-list">${L2.map(tmRow).join("")}</div>` : `<p class="muted">Nothing waiting.</p>`; wireToMark(tml, () => marking(m, filt)); });
     m.querySelectorAll("[data-f]").forEach((s) => (s.onchange = () => { filt[s.dataset.f] = s.value; marking(m, filt); }));
     m.querySelectorAll("[data-show]").forEach((b) => (b.onclick = () => { filt.show = b.dataset.show; marking(m, filt); }));
@@ -294,6 +296,9 @@ const STAFF = (() => {
     m.querySelector("[data-ok]").onclick = () => send(true); m.querySelector("[data-no]").onclick = () => send(false);
   }
   const updateTabs = () => navCount();
+  let lastFresh = Date.now(); const freshen = async () => { if (!S || !T()) return; lastFresh = Date.now(); await refresh(); navCount(); };
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && Date.now() - lastFresh > 120000) freshen(); });
+  window.addEventListener("sd-marked", () => freshen());
 
   // ---- notes to students, outside lessons ----
   // ---- unit tests: every attempt by every student, best and latest, and each attempt question by question ----
