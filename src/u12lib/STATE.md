@@ -221,3 +221,10 @@ Design for the rest:
 - Drive: manifest 1B7i2Ba25MZP7xQreOdFll7qk_TzhLiPI (built 23:33), home 0105283f31d9 (1zYOo9bl9ikKSrF4USzJGQ1Efxkz4qWbP), 68 lessons 23:33–23:37. NOT yet trashed: the 19:31–19:35 lesson batch, homes c344fa/803435/5cbd74 and manifests 1Z_dY8/1EojuKED/1S_Mqrq8 — trash after the Firebase copy logs Done.
 - Code.gs SCRIPT_VERSION "8 Dec 2026 (question feedback, Fix my mistakes and redo from the book)"; sent to J as JW_Maths_live_class_Code.txt.
 - 23:48 home only: "Staff area" label under the wordmark (sh-wm) instead of a pill beside it. home b2efd6b52dad (18S03WDLRcsbtflWW4gfRi1ltRaWYVVQJ), manifest 1NnXnJPx7VsGX_gCI2NWtZQUQ3-jbjUcE (lessons same as 23:33). Home 0105283f31d9 and manifest 1B7i2B… now superseded too.
+
+## 2026-12-09 00:22 — taught lessons count in Outstanding work (home + NEW Code.gs again)
+- J: a lesson counts when taught live to the class (3+ of its students in the live lesson; recorded by noteTaught in the t:"live" poll into sheet "Taught"), when set, or when more than half the class has handed it in. Absent students still count (Excuse exists). Previewing an untaught lesson doesn't count.
+- Code.gs: taughtSets() adds virtual sets id "t:<cls>|<lesson>" (due = class rule, next Monday after taught), auto: "live"|"handed"; unsetlesson on them writes sheet "Not counted"; setdue on them creates a real set. SCRIPT_VERSION "9 Dec 2026 (taught lessons count in Outstanding work)".
+- outstanding.js: "Lessons counted for <class>", "Taught live"/"Most of the class handed in" note, "Don't count it". Staff home section renamed "Lessons to complete".
+- Test: /tmp/mxt/t36_taught.py (mock mirrors the handed-in rule; the live rule is untested in the mock).
+- Drive: home 868ddb786bdb (1v0HSnUEGhVUcgl9NBxD4zHp85ZQez4Hd), manifest 1fHuN2i2oXQJHX0pc7nixHyR5bmnxYpZW. Superseded, still to trash after the copy: homes b2efd6/0105283/5cbd74/803435/c344fa, manifests 1NnXnJ…/1B7i2B…/1S_Mqrq…/1EojuK…/1Z_dY8…, the 19:31–19:35 lesson batch.

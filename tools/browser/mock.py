@@ -26,7 +26,7 @@ def who(q, login=False):
     a = next((x for x in ACCOUNTS if x["u"] == user), None)
     return {"role": a["role"], "user": a["u"], "name": a["name"], "mc": bool(a.get("mc"))} if a and hk(a["s"], key) == a["h"] else None
 RESETS = {}; SRESETS = {}; REDO = []
-SETS = []; RULES = {}; HOLS = []; EXCUSED = []; MARKS = {}; QF = []
+SETS = []; RULES = {}; HOLS = []; EXCUSED = []; MARKS = {}; QF = []; SKIPPED = set()
 def rule_of(c):
     r = RULES.get(c.upper(), {}); return {"level": r.get("level", 1), "due": r.get("due", "monday"), "thr": r.get("thr", 60)}
 def next_monday(ms):
@@ -307,7 +307,17 @@ class H(BaseHTTPRequestHandler):
             cl = {}
             for r in CLASSES:
                 if may_see(w, r["cls"]): cl.setdefault(r["cls"], []).append(r["name"])
-            sets = [x for x in SETS if x["cls"] in cl]; want = {(x["cls"], x["lesson"]) for x in sets}
+            sets = [x for x in SETS if x["cls"] in cl]; have = {(x["cls"], x["lesson"]) for x in sets}
+            byL = {}
+            for b in BOOKS:
+                r = b["row"]
+                if str(r[8]).startswith("In progress") or r[3] not in cl: continue
+                d = byL.setdefault((r[3], str(r[5]).upper()), {}); n = nk(r[4]); d[n] = min(d.get(n, r[0]), r[0])
+            for (c, L), d in byL.items():
+                half = len(cl[c]) // 2 + 1; ts = sorted(d.values())
+                if (c, L) in have or (c + "|" + L) in SKIPPED or len(ts) < half: continue
+                sets.append({"id": "t:" + c + "|" + L, "at": ts[half - 1], "cls": c, "lesson": L, "title": "", "unit": "", "due": next_monday(ts[half - 1]), "by": "most of the class handed in", "auto": "handed"})
+            want = {(x["cls"], x["lesson"]) for x in sets}
             latest = {}; hand = {}
             for b in BOOKS:
                 r = b["row"]
@@ -640,6 +650,12 @@ class H(BaseHTTPRequestHandler):
             if t == "holidays":
                 if not w or w["role"] != "owner": return self.send({"ok": False, "error": "key"})
                 HOLS[:] = [h for h in d.get("list", []) if h.get("from")]; return self.send({"ok": True, "list": HOLS})
+            if t in ("unsetlesson", "setdue") and str(d.get("id", "")).startswith("t:"):
+                c, L = str(d["id"])[2:].split("|", 1)
+                if not may_edit(w, c): return self.send({"ok": False, "error": "key"})
+                if t == "unsetlesson": SKIPPED.add(c + "|" + L); return self.send({"ok": True})
+                at = int(d.get("at") or now_ms()); due = next_monday(at) if d.get("due") == "monday" else int(d.get("due") or 0)
+                x = {"id": uuid.uuid4().hex[:12], "at": at, "cls": c, "lesson": L, "title": "", "unit": "", "due": due, "by": w["user"]}; SETS.append(x); return self.send({"ok": True, "due": due, "set": x})
             if t in ("unsetlesson", "setdue"):
                 x = next((r for r in SETS if r["id"] == d.get("id")), None)
                 if not x or not may_edit(w, x["cls"]): return self.send({"ok": False, "error": "key"})

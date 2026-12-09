@@ -7,7 +7,7 @@
  */
 const TEACHER_KEY_HERE = "CHANGE-THIS-WORD";   // your key. Type it here once: the script remembers it, so later versions can be pasted in without retyping it.
 const FOLDER_NAME = "JW Maths hand-ins";
-const SCRIPT_VERSION = "8 Dec 2026 (question feedback, Fix my mistakes and redo from the book)";
+const SCRIPT_VERSION = "9 Dec 2026 (taught lessons count in Outstanding work)";
 // where the lessons themselves come from: built once, then every lesson page fetches the current copy through this script
 const TEACHER_KEY = teacherKey();
 function teacherKey() { // a key typed on line 8 is saved; when line 8 still says CHANGE-THIS-WORD, the saved key is used
@@ -174,7 +174,8 @@ function doGet(e) {
   }
   if (p.t === "live") {
     if (p.key !== TEACHER_KEY) return out({ ok: false, error: "key" });
-    return out({ ok: true, now: Date.now(), students: liveMap(CacheService.getScriptCache(), clean(p.lesson, 10)) });
+    const cache_ = CacheService.getScriptCache(), lsn = clean(p.lesson, 10), st_ = liveMap(cache_, lsn); try { noteTaught(cache_, lsn, st_); } catch (e) { /* the live view still works */ }
+    return out({ ok: true, now: Date.now(), students: st_ });
   }
   return out({ ok: true, hello: "SucceedEd live class is running.", version: SCRIPT_VERSION });
 }
@@ -345,6 +346,23 @@ function nextMonday(ms) {
   const noon = new Date(Date.UTC(y, m, dd + add, 12)), z = Utilities.formatDate(noon, "Europe/London", "Z"), off = (z[0] === "-" ? -1 : 1) * (+z.slice(1, 3) * 60 + +z.slice(3, 5));
   return Date.UTC(y, m, dd + add, 8) - off * 60000;
 }
+// ---------- lessons taught to a class: they count in Outstanding work like a set lesson ----------
+// taught = you taught it live to the class (3 or more of its students in the lesson at once), you set it, or more than half the class has handed it in
+const TAUGHT_HEAD = ["Time", "Class", "Lesson"], SKIP_HEAD = ["Time", "Class", "Lesson", "By"];
+function noteTaught(cache, lesson, live) {
+  const n = {}; Object.keys(live || {}).forEach(function (id) { const c = cleanCls(String(id).split("|")[0]); if (c) n[c] = (n[c] || 0) + 1; });
+  const L = String(lesson).toUpperCase(); Object.keys(n).forEach(function (c) { if (n[c] < 3) return; const k = ("taught:" + c + "|" + L).slice(0, 240); if (cache.get(k)) return;
+    const have = rowsOf("Taught", TAUGHT_HEAD).some(function (r) { return cleanCls(r[1]) === c && String(r[2]).toUpperCase() === L; }); if (!have) sheetOf("Taught", TAUGHT_HEAD).appendRow([new Date(), c, L]); cache.put(k, "1", 21600); });
+}
+function taughtSets(classes, real) { // the lessons each class has been taught that aren't set already, as sets with the class's usual deadline
+  const out = {}, add = function (c, L, at, how) { if (!classes[c] || real[c + "|" + L]) return; const k = c + "|" + L; if (!out[k] || at < out[k].at) out[k] = { cls: c, lesson: L, at: at, how: how }; };
+  rowsOf("Taught", TAUGHT_HEAD).forEach(function (r) { add(cleanCls(r[1]), String(r[2]).toUpperCase(), new Date(r[0]).getTime(), "live"); });
+  const by = {}; bookIndex().forEach(function (r) { if (String(r[8]).indexOf("In progress") === 0) return; const c = r[3], L = String(r[5]).toUpperCase(); if (!classes[c]) return; const k = c + "|" + L, b = by[k] || (by[k] = {}), nk2 = nameKey(r[4]); if (!b[nk2] || r[0] < b[nk2]) b[nk2] = r[0]; });
+  Object.keys(by).forEach(function (k) { const c = k.split("|")[0], L = k.split("|")[1], times = Object.keys(by[k]).map(function (x) { return by[k][x]; }).sort(function (a, b) { return a - b; }), half = Math.floor((classes[c] || []).length / 2) + 1;
+    if ((classes[c] || []).length && times.length >= half) add(c, L, times[half - 1], "handed"); });
+  const skip = {}; rowsOf("Not counted", SKIP_HEAD).forEach(function (r) { skip[cleanCls(r[1]) + "|" + String(r[2]).toUpperCase()] = 1; });
+  return Object.keys(out).filter(function (k) { return !skip[k]; }).map(function (k) { const x = out[k], r = ruleOf(x.cls); return { id: "t:" + k, at: x.at, cls: x.cls, lesson: x.lesson, title: "", unit: "", due: r.due === "none" ? 0 : nextMonday(x.at), by: x.how === "live" ? "taught live" : "most of the class handed in", auto: x.how }; });
+}
 function setRows() { return rowsOf("Set lessons", SET_HEAD).map(function (r) { return { id: String(r[0]), at: new Date(r[1]).getTime(), cls: cleanCls(r[2]), lesson: String(r[3]).toUpperCase(), title: String(r[4] || ""), unit: String(r[5] || ""), due: r[6] ? new Date(r[6]).getTime() : 0, by: String(r[7] || "") }; }); }
 function rowIndex(name, head, id) { const sh = sheetOf(name, head), v = sh.getDataRange().getValues(); for (let i = 1; i < v.length; i++) if (String(v[i][0]) === String(id)) return { sh: sh, row: i + 1, v: v[i] }; return null; }
 function setLesson(d) {
@@ -354,8 +372,12 @@ function setLesson(d) {
   sheetOf("Set lessons", SET_HEAD).appendRow([id, new Date(now), cls, lesson, clean(d.title, 80), clean(d.unit, 12), due ? new Date(due) : "", w.user]);
   return { ok: true, set: { id: id, at: now, cls: cls, lesson: lesson, title: clean(d.title, 80), unit: clean(d.unit, 12), due: due, by: w.user } };
 }
-function unsetLesson(d) { const w = who(d), x = rowIndex("Set lessons", SET_HEAD, d.id); if (!x) return { ok: true }; if (!mayEdit(w, x.v[2])) return { ok: false, error: "key" }; x.sh.deleteRow(x.row); return { ok: true }; }
-function setDue(d) { const w = who(d), x = rowIndex("Set lessons", SET_HEAD, d.id); if (!x) return { ok: false, error: "id" }; if (!mayEdit(w, x.v[2])) return { ok: false, error: "key" };
+function autoId(d) { const m = String(d.id || "").match(/^t:([^|]+)\|(.+)$/); return m ? { cls: cleanCls(m[1]), lesson: clean(m[2], 10).toUpperCase() } : null; }
+function unsetLesson(d) { const t = autoId(d); if (t) { const w = who(d); if (!mayEdit(w, t.cls)) return { ok: false, error: "key" }; sheetOf("Not counted", SKIP_HEAD).appendRow([new Date(), t.cls, t.lesson, w.user || "owner"]); return { ok: true }; }
+  const w = who(d), x = rowIndex("Set lessons", SET_HEAD, d.id); if (!x) return { ok: true }; if (!mayEdit(w, x.v[2])) return { ok: false, error: "key" }; x.sh.deleteRow(x.row); return { ok: true }; }
+function setDue(d) { const t = autoId(d); if (t) { const at = +d.at > 0 ? +d.at : Date.now(), r = setLesson({ key: d.key, user: d.user, cls: t.cls, lesson: t.lesson, title: d.title || "", due: d.due === "monday" ? nextMonday(at) : +d.due > 0 ? +d.due : 0 });
+    if (r.ok && r.set && d.due !== "monday" && !(+d.due > 0)) { const y = rowIndex("Set lessons", SET_HEAD, r.set.id); if (y) y.sh.getRange(y.row, 7).setValue(""); r.set.due = 0; } return r.ok ? { ok: true, due: r.set.due, set: r.set } : r; }
+  const w = who(d), x = rowIndex("Set lessons", SET_HEAD, d.id); if (!x) return { ok: false, error: "id" }; if (!mayEdit(w, x.v[2])) return { ok: false, error: "key" };
   const due = d.due === "monday" ? nextMonday(new Date(x.v[1]).getTime()) : +d.due > 0 ? +d.due : 0; x.sh.getRange(x.row, 7).setValue(due ? new Date(due) : ""); return { ok: true, due: due }; }
 function saveRule(d) { const w = who(d), cls = cleanCls(d.cls); if (!mayEdit(w, cls)) return { ok: false, error: "key" };
   const all = classRules(), r = ruleOf(cls); if (d.level !== undefined) r.level = Math.max(0, Math.min(3, +d.level || 0)); if (d.due !== undefined) r.due = d.due === "none" ? "none" : "monday"; if (d.thr !== undefined) r.thr = Math.max(0, Math.min(100, Math.round(+d.thr || 0)));
@@ -388,7 +410,9 @@ function reqFromQs(st) { return (st && st.qs || []).filter(function (q) { return
 function outstanding(p) {
   const w = who(p); if (!w) return { ok: false, error: "key" };
   const cl = classLists(), classes = {}; Object.keys(cl).forEach(function (c) { if (maySee(w, c) && (!p.cls || cleanCls(p.cls) === c)) classes[c] = cl[c]; });
-  const sets = setRows().filter(function (r) { return classes[r.cls]; }), want = {}; sets.forEach(function (s) { want[s.cls + "|" + s.lesson] = 1; });
+  const real = setRows().filter(function (r) { return classes[r.cls]; }), have = {}; real.forEach(function (s) { have[s.cls + "|" + s.lesson] = 1; });
+  let auto = []; try { auto = taughtSets(classes, have); } catch (e) { auto = []; }
+  const sets = real.concat(auto), want = {}; sets.forEach(function (s) { want[s.cls + "|" + s.lesson] = 1; });
   const ex = extras(), rules = {}, students = {}; Object.keys(classes).forEach(function (c) { rules[c] = ruleOf(c); students[c] = classes[c].map(function (n) { const e = ex[c + "|" + nameKey(n)]; return { name: n, level: e && e.level !== undefined ? e.level : null }; }); });
   const latest = {}, hand = {}; bookIndex().forEach(function (r) { const L = String(r[5]).toUpperCase(); if (!want[r[3] + "|" + L]) return; const k = r[3] + "|" + nameKey(r[4]) + "|" + L, draft = String(r[8]).indexOf("In progress") === 0;
     if (!latest[k] || r[0] > latest[k][0]) latest[k] = r; if (!draft) { const h = hand[k] || (hand[k] = { n: 0, last: 0 }); h.n++; h.last = Math.max(h.last, r[0]); } });
