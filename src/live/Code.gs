@@ -7,7 +7,7 @@
  */
 const TEACHER_KEY_HERE = "CHANGE-THIS-WORD";   // your key. Type it here once: the script remembers it, so later versions can be pasted in without retyping it.
 const FOLDER_NAME = "JW Maths hand-ins";
-const SCRIPT_VERSION = "9 Dec 2026 b (fixed answers in the book)";
+const SCRIPT_VERSION = "9 Dec 2026 c (book summary, class figures, class and student lists)";
 // where the lessons themselves come from: built once, then every lesson page fetches the current copy through this script
 const TEACHER_KEY = teacherKey();
 function teacherKey() { // a key typed on line 8 is saved; when line 8 still says CHANGE-THIS-WORD, the saved key is used
@@ -92,6 +92,7 @@ function doGet(e) {
   if (p.t === "classes") return out({ ok: true, classes: classLists() }); // names only, for students to pick from
   if (p.t === "check") return out({ ok: !!(p.code && canRead({ cls: p.cls, name: p.name, code: p.code })) }); // a student's book code, when they join a lesson
   if (p.t === "codes") { const w = who(p); if (!w || w.role === "leader") return out({ ok: false, error: "key" }); return out({ ok: true, rows: codeRows(w) }); }
+  if (p.t === "roster") { const w = who(p); if (!w) return out({ ok: false, error: "key" }); return out({ ok: true, role: w.role, user: w.user, classes: rosterFor(w) }); }
   if (p.t === "shelf") { const w = who(p); if (!w) return out({ ok: false, error: "key" }); return out({ ok: true, rows: bookIndex().filter(function (r) { return maySee(w, r[3]); }) }); }
   if (p.t === "mybooks") { if (!canView(p)) return out({ ok: false, error: "code" }); return out({ ok: true, rows: bookIndex().filter(function (r) { return r[3] === cleanCls(p.cls) && nameKey(r[4]) === nameKey(p.name); }) }); }
   if (p.t === "chapterv") return out(readVersion(p)); // one earlier hand-in of a lesson, for the book
@@ -1174,6 +1175,7 @@ function saveChapter(d, cls, name, draft) {
     const f = dir().createFile(Utilities.newBlob(html, "text/html", lesson + " " + when + ".html"));
     sh.appendRow([new Date(), unit, unitTitle, cls, name, lesson, title, f.getId(), summary, stats]);
     try { CacheService.getScriptCache().put("bst:" + f.getId(), String(stats), 21600); } catch (e) { /* read from the sheet next time */ }
+    try { saveResult(cls, name, lesson, c.stats || {}); CacheService.getScriptCache().remove(("cst:" + cls + "|" + lesson).slice(0, 240)); } catch (e) { /* the hand-in is saved either way */ }
   }
   CacheService.getScriptCache().remove("bookindex");
 }
@@ -1183,6 +1185,68 @@ function bookIndex() { // [time, unit, unit title, class, name, lesson, lesson t
     .map(function (r) { return [new Date(r[0]).getTime(), String(r[1]), String(r[2]), cleanCls(r[3]), cleanName(r[4]), String(r[5]), String(r[6]), String(r[7]), String(r[8] || "")]; });
   try { cache.put("bookindex", JSON.stringify(v), 300); } catch (e) { /* too big to cache: read each time */ }
   return v;
+}
+// ---------- results: one row per student per lesson (their latest hand-in), so class figures are read, not worked out ----------
+// Data: { at, rf: right first time, tot: questions tried, tq: tries per question, min: minutes answering, sec: { part: { f, t, q, m } }, q: { key: [result 1 first|2 later|3 not, tries, seconds since the answer before] } }
+const RESULTS_HEAD = ["Time", "Class", "Name", "Lesson", "Data"];
+function compactOf(st, at) {
+  const qs = (st && st.qs) || [], q = {}, sec = {}; let f = 0, tot = 0, n = 0, nn = 0;
+  qs.forEach(function (x) { if (!x || !x.k) return; q[x.k] = [x.r || 0, x.n || 0, x.g === undefined || x.g === null ? -1 : x.g];
+    const s = sec[x.s] || (sec[x.s] = { f: 0, t: 0, q: 0, a: 0, b: 0 }); s.q++;
+    if (x.r) { tot++; s.t++; if (x.r === 1) { f++; s.f++; } } if (x.n) { n += x.n; nn++; }
+    if (x.t0) { s.a = s.a ? Math.min(s.a, x.t0) : x.t0; s.b = Math.max(s.b, x.t1 || x.t0); } });
+  const out = {}; Object.keys(sec).forEach(function (k) { const s = sec[k]; out[k] = { f: s.f, t: s.t, q: s.q, m: s.a && s.b ? Math.max(1, Math.round((s.b - s.a) / 60000)) : null }; });
+  const tm = st && st.time && st.time.to ? Math.max(1, Math.round((st.time.to - st.time.from) / 60000)) : null;
+  return { at: at || Date.now(), rf: f, tot: tot, tq: nn ? Math.round(n / nn * 10) / 10 : null, min: tm, sec: out, q: q };
+}
+function saveResult(cls, name, lesson, stats, at) {
+  if (!stats || !stats.qs) return; const sh = sheetOf("Results", RESULTS_HEAD), data = JSON.stringify(compactOf(stats, at)).slice(0, 45000), v = sh.getDataRange().getValues();
+  for (let i = v.length - 1; i >= 1; i--) if (cleanCls(v[i][1]) === cls && nameKey(v[i][2]) === nameKey(name) && String(v[i][3]) === lesson) { sh.getRange(i + 1, 1, 1, 5).setValues([[new Date(at || Date.now()), cls, name, lesson, data]]); CacheService.getScriptCache().remove("results"); return; }
+  sh.appendRow([new Date(at || Date.now()), cls, name, lesson, data]); CacheService.getScriptCache().remove("results");
+}
+function resultRows() { // [{ cls, name, lesson, d }]
+  const cache = CacheService.getScriptCache(), hit = cache.get("results"); if (hit) { try { return JSON.parse(hit); } catch (e) { /* read the sheet */ } }
+  const out = rowsOf("Results", RESULTS_HEAD).map(function (r) { let d = null; try { d = JSON.parse(String(r[4] || "")); } catch (e) { d = null; } return d ? { cls: cleanCls(r[1]), name: cleanName(r[2]), lesson: String(r[3]), d: d } : null; }).filter(Boolean);
+  try { const j = JSON.stringify(out); if (j.length < 95000) cache.put("results", j, 600); } catch (e) { /* too big to keep: read each time */ }
+  return out;
+}
+// hand-ins from before results were kept: filled in from the stats already saved with each hand-in, the first time a class's lesson is looked at
+function fillResults(cls, lesson) {
+  const pk = "RF:" + cls + "|" + lesson; if (propGet(pk)) return false;
+  const rows = bookIndex().filter(function (r) { return r[3] === cls && r[5] === lesson && String(r[8]).indexOf("In progress") !== 0; }); if (!rows.length) { propSet(pk, "1"); return false; }
+  const latest = {}; rows.forEach(function (r) { const k = nameKey(r[4]); if (!latest[k] || r[0] > latest[k][0]) latest[k] = r; });
+  const have = {}; resultRows().forEach(function (x) { if (x.cls === cls && x.lesson === lesson) have[nameKey(x.name)] = 1; });
+  const todo = Object.keys(latest).filter(function (k) { return !have[k]; }).map(function (k) { return latest[k]; }); let prog = {}; try { prog = rowStats(todo); } catch (e) { prog = {}; }
+  todo.forEach(function (r) { let st = null; try { st = prog[r[7]] ? JSON.parse(prog[r[7]]) : null; } catch (e) { st = null; } if (st && st.qs) saveResult(cls, r[4], lesson, st, r[0]); });
+  propSet(pk, "1"); return true;
+}
+const median = function (a) { const v = a.filter(function (x) { return x !== null && x !== undefined && !isNaN(x); }).sort(function (x, y) { return x - y; }); if (!v.length) return null; const m = Math.floor(v.length / 2); return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; };
+function classStats(cls, lesson) {
+  const ck = ("cst:" + cls + "|" + lesson).slice(0, 240), cache = CacheService.getScriptCache(), hit = cache.get(ck); if (hit) { try { return JSON.parse(hit); } catch (e) { /* work it out */ } }
+  try { fillResults(cls, lesson); } catch (e) { /* only what's stored */ }
+  const rs = resultRows().filter(function (x) { return x.cls === cls && x.lesson === lesson; }); if (!rs.length) return null;
+  const sec = {}, q = {};
+  rs.forEach(function (x) { const d = x.d; Object.keys(d.sec || {}).forEach(function (k) { const s = sec[k] || (sec[k] = { f: [], m: [], q: 0 }); s.f.push(d.sec[k].f); if (d.sec[k].m) s.m.push(d.sec[k].m); s.q = Math.max(s.q, d.sec[k].q); });
+    Object.keys(d.q || {}).forEach(function (k) { const r = d.q[k][0]; if (!r) return; const o = q[k] || (q[k] = [0, 0]); o[1]++; if (r === 1) o[0]++; }); });
+  const out = { n: rs.length, rf: median(rs.map(function (x) { return x.d.tot ? 100 * x.d.rf / x.d.tot : null; })), min: median(rs.map(function (x) { return x.d.min; })), tq: median(rs.map(function (x) { return x.d.tq; })), sec: {}, q: {} };
+  Object.keys(sec).forEach(function (k) { const s = sec[k]; out.sec[k] = { f: Math.round(10 * s.f.reduce(function (a, b) { return a + b; }, 0) / s.f.length) / 10, m: median(s.m), q: s.q }; });
+  Object.keys(q).forEach(function (k) { out.q[k] = Math.round(100 * q[k][0] / q[k][1]); });
+  try { cache.put(ck, JSON.stringify(out), 600); } catch (e) { /* work it out next time */ }
+  return out;
+}
+// each student's right-first-time % lesson by lesson (for the book's sidebar, the last-five line and "their usual")
+function historyOf(cls, name) { return resultRows().filter(function (x) { return x.cls === cls && nameKey(x.name) === nameKey(name); }).map(function (x) { return { lesson: x.lesson, at: x.d.at, pct: x.d.tot ? Math.round(100 * x.d.rf / x.d.tot) : null }; }).sort(function (a, b) { return a.at - b.at; }); }
+// the classes and students a member of staff can see, for the book's class and student lists and search
+function rosterFor(w) {
+  const own = classOwners(), acc = {}; accounts().forEach(function (a) { acc[a.u] = a.name || a.u; }); const ou = ownerUser(), lists = classLists(), out = [];
+  let qf = []; try { qf = qfRows(); } catch (e) { qf = []; }
+  const handed = {}; bookIndex().forEach(function (r) { if (String(r[8]).indexOf("In progress") === 0) return; const k = r[3] + "|" + nameKey(r[4]); (handed[k] = handed[k] || {})[r[5]] = Math.max((handed[k] || {})[r[5]] || 0, r[0]); });
+  const pct = {}; resultRows().forEach(function (x) { const k = x.cls + "|" + nameKey(x.name); (pct[k] = pct[k] || {})[x.lesson] = x.d.tot ? Math.round(100 * x.d.rf / x.d.tot) : null; });
+  Object.keys(lists).sort().forEach(function (c) { if (!maySee(w, c)) return; const ow = own[c] || ou;
+    out.push({ cls: c, owner: ow, ownerName: ow === ou ? "Owner" : acc[ow] || ow, mine: ow === w.user || (w.role === "owner" && !own[c]),
+      students: lists[c].map(function (n) { const k = c + "|" + nameKey(n), mine = qf.filter(function (x) { return x.cls === c && nameKey(x.name) === nameKey(n); });
+        return { name: n, h: handed[k] || {}, p: pct[k] || {}, need: mine.filter(function (x) { return x.kind === "fixans" && x.status === "waiting"; }).length, wait: mine.filter(function (x) { return x.kind === "fix" && x.status === "open"; }).length }; }) }); });
+  return out;
 }
 // one student's book for one unit: the latest hand-in of each lesson, in lesson order
 function readBook(p) {
@@ -1200,7 +1264,9 @@ function readBook(p) {
       let st = null; try { st = prog[x[7]] ? JSON.parse(prog[x[7]]) : null; } catch (e) { st = null; } return { id: x[7], at: x[0], summary: x[8], draft: draft(x), stats: st }; });
     return { lesson: k, title: r[6], at: r[0], times: by[k].at.sort(), summary: r[8], html: html, stats: stats, id: r[7], versions: versions, qf: QF.filter(function (x) { return x.lesson === String(k).toUpperCase() && ["fb", "fix", "redo", "ok", "fixans", "fixmark"].indexOf(x.kind) >= 0; }) }; }); // fixans: their later answer, shown under the question
   let redo = []; try { redo = redoRows().filter(function (r) { return r.cls === cls && nameKey(r.name) === nameKey(name) && r.status !== "replaced"; }); } catch (e) { /* none */ }
-  return { ok: true, unit: unit, unitTitle: rows.length ? rows[0][2] : "", cls: cls, name: name, chapters: chapters, redo: redo, canSet: mayEdit(who(p), cls) };
+  const wh = p.key ? who(p) : null; let hist = [];
+  if (wh) { chapters.forEach(function (c) { try { c.cs = classStats(cls, c.lesson); } catch (e) { c.cs = null; } }); try { hist = historyOf(cls, name); } catch (e) { hist = []; } } // class figures are for staff only
+  return { ok: true, unit: unit, unitTitle: rows.length ? rows[0][2] : "", cls: cls, name: name, chapters: chapters, redo: redo, canSet: mayEdit(who(p), cls), hist: hist };
 }
 
 function readVersion(p) {

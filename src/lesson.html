@@ -5650,7 +5650,9 @@ function chapterStats() {
     const r = { qn: items.length, tried: 0, first: 0, later: 0, not: 0 };
     if (t) items.forEach((_, i) => { const k = `tp-${t}-${i}`, x = firstOk(k), tw = state[k + "~t"]; if (!x) return; r.tried++; if (x === 1) r.first++; else if (x === 2 || (tw && tw.ok)) r.later++; else r.not++; });
     return r; })();
-  let qs = []; try { qs = gather().filter((r) => r.key && /^(donow|p\d+|practice|exit)$/.test(secOfKey(r.key) || "")).map((r) => ({ k: r.key, s: r.sec, l: r.label, r: r.ok ? ((r.first !== undefined ? r.first : r.status && /first try|Correct$|Marked ✓/.test(r.status)) ? 1 : 2) : r.tried ? 3 : 0 })).slice(0, 150); } catch (e) { qs = []; }
+  let qs = []; try { const allT = ts.slice().sort((x, y) => x - y), when = (k) => { const st = state[k] || {}, lg = (Array.isArray(st.log) ? st.log : []).map((x) => x && x.t).filter(Boolean); if (st.shownAt) lg.push(st.shownAt); if (st.markedAt) lg.push(st.markedAt); return lg.length ? [Math.min(...lg), Math.max(...lg), Array.isArray(st.log) ? st.log.length : st.tries || 0] : [0, 0, st.tries || 0]; };
+    qs = gather().filter((r) => r.key && /^(donow|p\d+|practice|exit)$/.test(secOfKey(r.key) || "")).map((r) => { const [t0, t1, n] = when(r.key), prev = t0 ? allT.filter((x) => x < t0).pop() : 0;
+      return { k: r.key, s: r.sec, l: r.label, r: r.ok ? ((r.first !== undefined ? r.first : r.status && /first try|Correct$|Marked ✓/.test(r.status)) ? 1 : 2) : r.tried ? 3 : 0, n, t0, t1, g: t0 && prev ? Math.round((t0 - prev) / 1000) : null }; }).slice(0, 150); } catch (e) { qs = []; } // n: tries; t0/t1: first and last answer; g: seconds since the answer before it
   let req = []; try { req = reqItems(); } catch (e) { req = []; }
   return { v: 5, los, exit, dn, fb, tiers, mc, exitB, time, ext, help, prac, qs, req, pads: Object.keys(state.np || {}).filter((k) => NP.has(k)).length };
 }

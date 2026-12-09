@@ -31,6 +31,22 @@ const BOOKS = (() => {
 .qt-win button { font: 600 14px inherit; font-family: inherit; height: 40px; padding: 0 16px; border-radius: 9px; border: 1.5px solid #0F3D45; background: #fff; color: #0F3D45; cursor: pointer; } .qt-win button.go { background: #0F3D45; color: #fff; }
 .bk-ov { position: fixed; inset: 0; z-index: 9900; background: #F4F7F8; display: flex; flex-direction: column; font-family: "IBM Plex Sans", system-ui, sans-serif; color: #0B1F24; }
 .bk-top { flex: none; height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 20px; background: #0F3D45; color: #fff; }
+.bk-pick { flex: none; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; padding: 10px 20px 12px; background: #fff; border-bottom: 1px solid #DCE3E5; position: relative; z-index: 5; color: #0B1F24; }
+.bk-pick .f { display: flex; flex-direction: column; gap: 3px; position: relative; } .bk-pick label, .bk-pick .lb { font-size: 12px; font-weight: 600; color: #4F6267; }
+.bk-pick .dd { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 42px; padding: 0 12px; background: #fff; border: 1.5px solid #9FB3B7; border-radius: 8px; font-family: inherit; font-weight: 500; font-size: 15px; color: #0B1F24; cursor: pointer; text-align: left; }
+.bk-pick .dd[aria-expanded="true"] { border-color: #0F3D45; border-width: 2px; } .bk-pick .dd small { color: #4F6267; font-weight: 400; }
+.bk-pick .nb { min-height: 42px; padding: 0 14px; background: #fff; border: 1.5px solid #0F3D45; border-radius: 8px; color: #0F3D45; font-family: inherit; font-weight: 600; font-size: 14px; cursor: pointer; } .bk-pick .nb:disabled { opacity: .45; cursor: default; }
+.bk-pick .cnt { font-size: 13px; color: #4F6267; align-self: center; } .bk-pick .sp { flex: 1; }
+.bk-pick .srch { display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 12px; background: #F4F7F8; border: 1.5px solid #9FB3B7; border-radius: 8px; width: min(340px, 80vw); box-sizing: border-box; }
+.bk-pick .srch input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 15px; color: #0B1F24; outline: none; }
+.bk-pick .srch:focus-within { border-color: #0F3D45; background: #fff; }
+.bk-pop { position: absolute; top: calc(100% + 6px); left: 0; min-width: 300px; max-width: min(420px, 92vw); max-height: 60vh; overflow: auto; background: #fff; border: 1px solid #C9D3D6; border-radius: 10px; box-shadow: 0 8px 24px rgba(11,31,36,.16); padding: 6px; z-index: 20; display: flex; flex-direction: column; gap: 2px; }
+.bk-pop.r { left: auto; right: 0; } .bk-pop .g { padding: 9px 10px 3px; font-size: 12px; font-weight: 600; color: #4F6267; } .bk-pop .ft { margin-top: 4px; padding: 8px 10px 4px; border-top: 1px solid #E6EDEE; font-size: 12.5px; color: #4F6267; }
+.bk-pop [role=option] { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px; border-radius: 6px; cursor: pointer; } .bk-pop [role=option]:hover, .bk-pop [role=option]:focus { background: #F0F5F6; outline: none; }
+.bk-pop [role=option][aria-selected="true"] { background: #E8F1F2; font-weight: 600; } .bk-pop .o { flex: 1; min-width: 0; display: flex; flex-direction: column; } .bk-pop .o span { font-size: 15px; } .bk-pop .o small { font-size: 12.5px; color: #4F6267; font-weight: 400; } .bk-pop mark { background: #FDF3DC; color: inherit; font-weight: 700; }
+.bk-chip { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; white-space: nowrap; } .bk-chip.need { background: #FCEBE8; color: #9E2F24; } .bk-chip.fix { background: #FDF3DC; color: #7A5000; } .bk-chip.ok { background: #E6F4EC; color: #1F6B45; } .bk-chip.none { background: #EEF2F3; color: #4F6267; }
+.bk-pop .seg { display: flex; gap: 6px; padding: 4px 6px 6px; } .bk-pop .seg button { font-family: inherit; font-weight: 600; font-size: 12.5px; padding: 5px 10px; border-radius: 999px; border: 1.5px solid #9FB3B7; background: #fff; color: #0F3D45; cursor: pointer; } .bk-pop .seg button[aria-pressed="true"] { background: #0F3D45; border-color: #0F3D45; color: #fff; }
+.bk-role { font-size: 12px; padding: 3px 10px; border-radius: 999px; background: #1E5560; color: #fff; white-space: nowrap; }
 .bk-top b { font-size: 17px; font-weight: 600; white-space: nowrap; } .bk-top .sub { font-size: 14px; color: #BFD3D6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bk-top input, .bk-top select { font: 500 14px inherit; font-family: inherit; height: 34px; border-radius: 8px; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.1); color: #fff; padding: 0 10px; }
 .bk-top input::placeholder { color: #BFD3D6; } .bk-top select option { color: #0B1F24; }
@@ -73,6 +89,57 @@ const BOOKS = (() => {
 .bk-cover .line { width: 72px; height: 6px; border-radius: 3px; background: #F2B33D; margin: 14px 0 18px; }
 .bk-cover table { border-collapse: collapse; width: 100%; margin-top: 14px; } .bk-cover td, .bk-cover th { text-align: left; border-bottom: 1px solid #E1E8EA; padding: 8px 6px; font-size: 14px; vertical-align: top; } .bk-cover th { color: #5B6E73; font-size: 13px; }
 .bk-codes table { border-collapse: collapse; width: 100%; } .bk-codes td, .bk-codes th { border-bottom: 1px solid #E1E8EA; padding: 6px 8px; text-align: left; font-size: 15px; } .bk-codes code { font: 600 16px ui-monospace, monospace; }
+.bk-top b { font-size: 17px; font-weight: 600; white-space: nowrap; } .bk-top .sub { font-size: 14px; color: #BFD3D6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bk-top input, .bk-top select { font: 500 14px inherit; font-family: inherit; height: 34px; border-radius: 8px; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.1); color: #fff; padding: 0 10px; }
+.bk-top input::placeholder { color: #BFD3D6; } .bk-top select option { color: #0B1F24; }
+.bk-top button, .bk-btn { font: 600 13px inherit; font-family: inherit; height: 34px; padding: 0 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,.3); background: transparent; color: #fff; cursor: pointer; white-space: nowrap; }
+.bk-top button.gold { background: #F2B33D; color: #0B1F24; border-color: #F2B33D; }
+.bk-body { flex: 1; min-height: 0; overflow: auto; padding: 22px 24px 40px; }
+.bk-msg { max-width: 640px; margin: 40px auto; background: #fff; border: 1px solid #E1E8EA; border-radius: 14px; padding: 24px 28px; font-size: 16px; line-height: 1.5; }
+.bk-msg h2 { margin: 0 0 8px; font-size: 24px; } .bk-msg label { display: block; font-weight: 600; font-size: 14px; margin: 12px 0 4px; }
+.bk-msg input, .bk-msg select, .bk-msg textarea { font: 500 16px inherit; font-family: inherit; width: 100%; height: 42px; border: 1.5px solid #C9D3D6; border-radius: 8px; padding: 0 12px; box-sizing: border-box; }
+.bk-msg textarea { height: 180px; padding: 8px 12px; line-height: 1.4; }
+.bk-go { font: 600 15px inherit; font-family: inherit; height: 42px; padding: 0 18px; border-radius: 8px; border: 1px solid #0F3D45; background: #0F3D45; color: #fff; cursor: pointer; margin-top: 14px; }
+.bk-alt { font: 600 14px inherit; font-family: inherit; height: 38px; padding: 0 14px; border-radius: 8px; border: 1px solid #C9D3D6; background: #fff; color: #0B1F24; cursor: pointer; }
+.bk-err { color: #C2412D; font-weight: 600; margin-top: 10px; }
+.bk-redo { margin: 0 0 12px; padding: 10px 14px; background: #F4F8FF; border: 1px solid #C9D8F5; border-radius: 10px; font-size: 15px; line-height: 1.45; }
+.bk-redo .bk-rs.open { color: #8A4B00; } .bk-redo .bk-rs.done { color: #1F8A5B; } .bk-rbtns { margin-top: 6px; }
+.bk-rform { margin-top: 10px; } .bk-rall { display: inline-flex; gap: 6px; align-items: center; margin: 6px 16px 0 0; font-weight: 400; } .bk-rparts { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 6px 0 0 24px; } .bk-rparts label { display: inline-flex; gap: 5px; align-items: center; }
+.bk-rqs { margin: 6px 0 0 24px; } .bk-rqh { font-size: 14px; color: #5B6E73; margin-bottom: 6px; } .bk-rqh .bk-alt { height: auto; padding: 3px 10px; font-size: 13px; }
+.bk-rg { margin: 6px 0; } .bk-rg > b { display: block; font-size: 14px; margin-bottom: 2px; } .bk-rg label { display: flex; gap: 6px; align-items: center; font-size: 14px; padding: 2px 0; }
+.mk { font-size: 12px; font-weight: 700; border-radius: 99px; padding: 0 8px; } .mk.ok { background: #E6F4EC; color: #1F6B45; } .mk.ok2 { background: #EAF4EF; color: #2F7A55; } .mk.no { background: #FCE8E5; color: #B0362A; } .mk.nt { background: #EEF2F3; color: #5B6E73; }
+.bk-vsort { display: flex; gap: 10px; align-items: center; margin: 4px 0 10px; font-size: 14px; color: #5B6E73; } .bk-seg { display: inline-flex; border: 1.5px solid #C9D3D6; border-radius: 8px; overflow: hidden; } .bk-seg button { border: 0; background: #fff; padding: 5px 12px; font: 600 13px inherit; font-family: inherit; cursor: pointer; } .bk-seg button[aria-pressed="true"] { background: #0F3D45; color: #fff; }
+.bk-ver { border: 1px solid #E1E8EA; border-radius: 10px; margin: 0 0 12px; overflow: hidden; } .bk-vh { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 8px 12px; background: #F7F9FA; font-size: 14px; } .bk-vh .sp { flex: 1; } .bk-vh .bk-alt { height: auto; padding: 4px 10px; font-size: 13px; }
+.bk-vh .tag { font-size: 12px; font-weight: 700; border-radius: 99px; padding: 1px 9px; background: #EEF2F3; color: #3E5A60; } .bk-vh .tag.new { background: #E6F4EC; color: #1F6B45; } .bk-vh .tag.redo { background: #FFF4D6; color: #8A4B00; } .bk-vb iframe { width: 100%; border: 0; display: block; }
+.bk-rform textarea { width: 100%; box-sizing: border-box; font: inherit; border: 1.5px solid #C9D3D6; border-radius: 8px; padding: 6px 10px; }
+.bk-cls { margin: 0 0 22px; } .bk-cls h3 { margin: 0 0 10px; font-size: 18px; padding-bottom: 6px; border-bottom: 2px solid #0F3D45; }
+.bk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.bk-st { background: #fff; border: 1px solid #E1E8EA; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.bk-st b { font-size: 16px; } .bk-who { text-align: left; border: 0; background: none; padding: 0; font: 700 16px inherit; font-family: inherit; color: #0B1F24; cursor: pointer; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; } .bk-who span { font-size: 13px; font-weight: 600; color: #0F3D45; text-decoration: underline; } .bk-who:hover span { color: #C98A0B; } .bk-st .none { font-size: 13px; color: #8A9A9E; }
+.bk-unit { display: flex; align-items: center; gap: 8px; text-align: left; font: 500 14px inherit; font-family: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid #C9D3D6; background: #EEF3F4; color: #0B1F24; cursor: pointer; }
+.bk-unit:hover { border-color: #0F3D45; } .bk-unit .n { margin-left: auto; font-size: 12px; color: #5B6E73; white-space: nowrap; }
+.bk-book { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 20px; max-width: 1240px; margin: 0 auto; }
+.bk-toc { position: sticky; top: 0; align-self: start; background: #fff; border: 1px solid #E1E8EA; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 2px; }
+.bk-toc button { text-align: left; font: 500 14px inherit; font-family: inherit; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; color: #3E5A60; cursor: pointer; line-height: 1.3; }
+.bk-toc button span { display: block; font-size: 12px; color: #8A9A9E; } .bk-toc button.on { background: #EEF3F4; color: #0B1F24; font-weight: 700; box-shadow: inset 4px 0 0 #F2B33D; }
+.bk-page { background: #fff; border: 1px solid #E1E8EA; border-radius: 6px; box-shadow: 0 10px 30px rgba(11,31,36,.08); padding: 34px 44px; min-height: 70vh; }
+.bk-page iframe { width: 100%; border: 0; display: block; min-height: 300px; }
+.bk-ph { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; border-bottom: 2px solid #0F3D45; padding-bottom: 8px; margin-bottom: 14px; }
+.bk-ph h2 { margin: 0; font-size: 26px; } .bk-ph span { color: #5B6E73; font-size: 14px; }
+.bk-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 0 0; }
+.bk-cover h1 { font-size: 40px; line-height: 1.1; margin: 10px 0 6px; letter-spacing: -0.01em; } .bk-cover .k { color: #5B6E73; font-weight: 600; }
+.bk-cover .line { width: 72px; height: 6px; border-radius: 3px; background: #F2B33D; margin: 14px 0 18px; }
+.bk-cover table { border-collapse: collapse; width: 100%; margin-top: 14px; } .bk-cover td, .bk-cover th { text-align: left; border-bottom: 1px solid #E1E8EA; padding: 8px 6px; font-size: 14px; vertical-align: top; } .bk-cover th { color: #5B6E73; font-size: 13px; }
+.bk-codes table { border-collapse: collapse; width: 100%; } .bk-codes td, .bk-codes th { border-bottom: 1px solid #E1E8EA; padding: 6px 8px; text-align: left; font-size: 15px; } .bk-codes code { font: 600 16px ui-monospace, monospace; }
+.bk-sum { border: 1px solid #DCE3E5; border-radius: 12px; padding: 14px 16px; margin: 0 0 16px; background: #FBFCFC; }
+.bk-sum .top { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 16px; justify-content: space-between; margin: 0 0 10px; } .bk-sum .top p { margin: 0; color: #3E5A60; font-size: 14px; }
+.bk-spark { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #4F6267; text-align: right; line-height: 1.3; }
+.bk-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.bk-tile { background: #fff; border: 1px solid #E1E8EA; border-radius: 10px; padding: 9px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.bk-tile .l { font-size: 12.5px; color: #4F6267; } .bk-tile .v { font: 600 20px Lexend, "IBM Plex Sans", sans-serif; color: #0B1F24; } .bk-tile .v.low { color: #B0362A; } .bk-tile .s { font-size: 12.5px; color: #4F6267; line-height: 1.35; }
+.bk-out { margin: 12px 0 0; } .bk-out h3 { margin: 0 0 4px; font-size: 15px; color: #0F3D45; } .bk-out ul { margin: 0; padding-left: 20px; line-height: 1.5; font-size: 14px; } .bk-out .acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; }
+.bk-out .acts button { font-family: inherit; font-weight: 600; font-size: 14px; min-height: 38px; padding: 0 14px; border-radius: 8px; border: 1.5px solid #0F3D45; background: #fff; color: #0F3D45; cursor: pointer; } .bk-out .acts button.go { background: #0F3D45; color: #fff; } .bk-out .acts button:disabled { opacity: .75; cursor: default; }
+.bk-toc button span b { font-weight: 700; color: #0F3D45; } .bk-toc button span b.low { color: #B0362A; }
 @media (max-width: 800px) { .bk-book { grid-template-columns: 1fr; } .bk-toc { position: static; } .bk-page { padding: 18px; } }
 `; document.head.appendChild(st); })();
 
@@ -82,7 +149,7 @@ const BOOKS = (() => {
     ov.innerHTML = `<div class="bk-top"><b>📚 ${E(title)}</b><span class="sub" data-sub>${E(sub || "")}</span><span style="flex:1"></span><span data-tools style="display:flex;gap:8px;align-items:center">${tools || ""}</span><button type="button" data-x aria-label="Back">← Back</button></div><div class="bk-body" data-b></div>`;
     document.body.appendChild(ov);
     const close = () => { ov.remove(); removeEventListener("keydown", keys, true); };
-    const keys = (e) => { if (e.key === "Escape" && !e.target.closest("textarea, input")) { e.stopPropagation(); close(); } };
+    const keys = (e) => { if (e.key === "Escape" && !e.target.closest("textarea, input") && !document.querySelector(".bk-pop")) { e.stopPropagation(); close(); } }; // an open class or student list closes first
     addEventListener("keydown", keys, true); ov.querySelector("[data-x]").onclick = close;
     return { ov, body: ov.querySelector("[data-b]"), tools: ov.querySelector("[data-tools]"), sub: ov.querySelector("[data-sub]"), close };
   }
@@ -338,10 +405,168 @@ const BOOKS = (() => {
         ${x.k !== "secure" && (x.o.look.length || (x.ex && x.ex.look)) ? `<div style="margin-top:6px"><b style="font-size:14px">Look at these again</b><ul style="margin:2px 0 0;padding-left:22px;font-size:14px">${[...(x.ex && x.ex.look ? [x.ex.look] : []), ...x.o.look].slice(0, 3).map(look).join("")}</ul></div>` : ""}</div>`).join("")}`;
   }
 
+
+  // ---- the teacher's summary at the top of a lesson: how it went against the class and against their own usual, and what stands out ----
+  const SECOF = (part) => part === "donow" ? "Do Now" : /^p\d+$/.test(part) ? "L.O." + part.slice(1) : part === "practice" ? "Practice" : part === "exit" ? "Exit ticket A" : "";
+  const qsIn = (st, sec) => ((st && st.qs) || []).filter((x) => x.s === sec || (sec === "Exit ticket A" && /^Exit ticket/.test(x.s || "")));
+  const pctOf = (a, b) => (b ? Math.round((100 * a) / b) : null);
+  const r1 = (x) => (Math.round(x * 10) / 10).toString();
+  function usual(b, lesson) { const v = (b.hist || []).filter((h) => h.lesson !== lesson && h.pct !== null).map((h) => h.pct).sort((x, y) => x - y); if (!v.length) return null; const m = Math.floor(v.length / 2); return v.length % 2 ? v[m] : Math.round((v[m - 1] + v[m]) / 2); }
+  function spark(b) { const v = (b.hist || []).filter((h) => h.pct !== null).slice(-5); if (v.length < 2) return ""; const W = 110, H = 30, x = (i) => 4 + (i * (W - 8)) / (v.length - 1), y = (p) => H - 4 - ((H - 8) * p) / 100;
+    return `<div class="bk-spark"><span>Right first time,<br>last ${v.length} lessons</span><svg width="${W}" height="${H}" role="img" aria-label="Right first time in the last ${v.length} lessons: ${v.map((h) => h.pct + "%").join(", ")}"><polyline points="${v.map((h, i) => x(i) + "," + y(h.pct)).join(" ")}" fill="none" stroke="#9FB3B7" stroke-width="1.5"></polyline>${v.map((h, i) => `<circle cx="${x(i)}" cy="${y(h.pct)}" r="${i === v.length - 1 ? 4 : 3}" fill="${i === v.length - 1 ? "#B0362A" : "#0F3D45"}"></circle>`).join("")}</svg></div>`; }
+  const LABEL = (x) => (x.s && x.l ? `${x.s} ${x.l}` : x.l || x.k);
+  function needsYou(c) { const rows = c.qf || [], st = c.stats || {}, acted = new Set(rows.filter((x) => ["fb", "fix", "redo", "ok"].includes(x.kind)).map((x) => x.k));
+    const mark = qsIn(st, "Practice").filter((x) => x.r === 3 && !acted.has(x.k)).length, fixes = rows.filter((x) => x.kind === "fixans" && x.status === "waiting").length, open = rows.filter((x) => x.kind === "fix" && x.status === "open").length;
+    return { mark, fixes, open, n: mark + fixes }; }
+  function standsOut(c, b) { const st = c.stats || {}, cs = c.cs, out = [];
+    const mcw = (st.mc || []).filter((m) => !m.ok && m.why); if (mcw.length) { const m = mcw[0]; out.push(`${m.kind === "hinge" ? "Hinge" : "Multiple choice " + m.n} in L.O.${m.lo}: picked ${m.first}. ${m.why}`); }
+    const parts = ["L.O.1", "L.O.2", "L.O.3", "L.O.4", "Practice"].map((s) => { const q = qsIn(st, s), tried = q.filter((x) => x.r), f = q.filter((x) => x.r === 1).length, cf = cs && cs.sec && cs.sec[s]; return { s, q, tried: tried.length, f, cf: cf ? cf.f : null, m: (st.qs || []).length ? null : null, cm: cf ? cf.m : null }; }).filter((x) => x.tried >= 2);
+    const weak = parts.filter((x) => x.f / x.tried < 0.6).sort((a, b2) => a.f / a.tried - b2.f / b2.tried)[0];
+    if (weak) out.push(`The gap is ${weak.s}: ${weak.f} of ${weak.tried} right first time${weak.cf !== null ? `, against a class average of ${r1(weak.cf)}` : ""}.${weak.q.filter((x) => x.r === 3).length ? ` Not right yet: ${weak.q.filter((x) => x.r === 3).map((x) => x.l).slice(0, 3).join(", ")}.` : ""}`);
+    const dn = st.dn || [], dw = dn.filter((d) => d.res > 1); if (dw.length) out.push(`Do Now: ${dw.map((d) => `${d.topic || "a question"}${d.when ? ` (${d.when.toLowerCase()})` : ""}`).join(" and ")} ${dw.length === 1 ? "was" : "were"} not right first time.${dn.length > dw.length ? ` The other ${dn.length - dw.length} ${dn.length - dw.length === 1 ? "was" : "were"} right.` : ""}`);
+    const quick = (st.qs || []).filter((x) => x.r && x.g !== null && x.g !== undefined && x.g >= 0 && x.g < 10), qw = quick.filter((x) => x.r !== 1).length; if (quick.length >= 2 && qw >= 2) out.push(`${quick.length} answers came within 10 seconds of the one before, and ${qw} of them were wrong: possibly rushing.`);
+    const ex = (st.exit || []).filter((e) => e.res === 3 && e.conf === 3); if (ex.length) out.push(`Exit ticket: certain but wrong on question ${ex.map((e) => e.lo).join(" and ")}. Worth talking through.`);
+    return { lines: out.slice(0, 3), weak: weak ? weak.s : null };
+  }
+  function summaryHTML(c, b) { const st = c.stats || {}, cs = c.cs, qs = st.qs || [];
+    if (!qs.length) return `<div class="bk-sum"><p style="margin:0;color:#4F6267">This hand-in was made before the lesson summary was recorded. Hand-ins from now on show it here.</p></div>`;
+    const tried = qs.filter((x) => x.r), f = tried.filter((x) => x.r === 1).length, p = pctOf(f, tried.length), u = usual(b, c.lesson), low = (cs && cs.rf !== null && p !== null && p < cs.rf - 10) || (u !== null && p !== null && p < u - 10);
+    const ex = st.exit || [], exf = ex.filter((e) => e.res === 1).length, sec = ex.map((e) => `L.O.${e.lo} ${e.res === 1 ? "secure" : e.res ? "not yet" : "not done"}`).join(", ");
+    const mins = st.time && st.time.to ? Math.max(1, Math.round((st.time.to - st.time.from) / 60000)) : null;
+    const tn = qs.filter((x) => x.n), tq = tn.length ? tn.reduce((a, x) => a + x.n, 0) / tn.length : null;
+    const quick = qs.filter((x) => x.r && x.g !== null && x.g !== undefined && x.g >= 0 && x.g < 10), nd = needsYou(c), so = standsOut(c, b);
+    const tile = (l, v, sub, bad) => `<div class="bk-tile"><span class="l">${l}</span><span class="v${bad ? " low" : ""}">${v}</span><span class="s">${sub || ""}</span></div>`;
+    return `<div class="bk-sum"><div class="top"><p>Lesson at a glance${cs && cs.n ? `, compared with ${cs.n} student${cs.n === 1 ? "" : "s"} in ${E(b.cls)} who handed it in` : ""}.</p>${spark(b)}</div><div class="bk-tiles">
+      ${tile("Right first time", `${f} of ${tried.length}`, `${p}%.${cs && cs.rf !== null ? ` Class ${Math.round(cs.rf)}%` : ""}${u !== null ? `${cs && cs.rf !== null ? "," : ""} usual ${u}%` : ""}`, low)}
+      ${ex.length ? tile("Exit ticket", `${exf} of ${ex.length}`, sec, exf < ex.length) : ""}
+      ${mins ? tile("Time answering", `${mins} min`, cs && cs.min ? `Class median ${Math.round(cs.min)} min` : "", cs && cs.min && mins > cs.min * 1.4) : ""}
+      ${tq !== null ? tile("Tries per question", r1(tq), cs && cs.tq ? `Class ${r1(cs.tq)}` : "", cs && cs.tq && tq > cs.tq * 1.3) : ""}
+      ${quick.length ? tile("Answered in under 10 s", String(quick.length), `${quick.filter((x) => x.r !== 1).length} of them wrong`, quick.filter((x) => x.r !== 1).length >= 2) : ""}
+      ${tile("Needs you", String(nd.n), [nd.mark ? `${nd.mark} to mark` : "", nd.fixes ? `${nd.fixes} fix${nd.fixes === 1 ? "" : "es"} to mark` : "", nd.open ? `${nd.open} waiting on them` : ""].filter(Boolean).join(", ") || "Nothing waiting", nd.n > 0)}
+    </div>${so.lines.length ? `<div class="bk-out"><h3>What stands out</h3><ul>${so.lines.map((l) => `<li>${E(l)}</li>`).join("")}</ul>${so.weak && b.canSet ? `<div class="acts"><button type="button" class="go" data-weak="${E(so.weak)}">Set a redo of ${E(so.weak)}</button></div>` : ""}</div>` : ""}</div>`;
+  }
+  function wireSummary(box, c, b, q) { const bt = box.querySelector("[data-weak]"); if (!bt) return; const sec = bt.dataset.weak, part = sec === "Practice" ? "practice" : "p" + sec.replace(/\D/g, "");
+    const open = (b.redo || []).find((r) => r.status === "open" && r.lesson === c.lesson && (r.parts || []).some((x) => x === part || x === "all")); if (open) { bt.disabled = true; bt.textContent = `✓ Redo of ${sec} set · ${day(open.at)}`; return; }
+    bt.onclick = async () => { bt.disabled = true; bt.textContent = "Sending…";
+      try { const j = await post({ t: "redo", key: tkey(), cls: b.cls, name: b.name, lesson: c.lesson, title: c.title, parts: [part], labels: {}, note: `Have another go at ${sec}. What you handed in before stays in your book.` }); if (!j.ok) throw new Error(); b.redo = j.redo; bt.textContent = `✓ Redo of ${sec} set. They'll see it under To redo and at the top of the lesson.`; }
+      catch (e) { bt.disabled = false; bt.textContent = "Couldn't send. Try again"; } }; }
+
+  // ---- choosing a class and a student from inside a book: a teacher sees their own classes, the owner and leaders every class ----
+  let ROSTER = null, SORT = "az";
+  const rosterGet = async () => { if (ROSTER && Date.now() - ROSTER.at < 300000) return ROSTER; const j = await get({ t: "roster", key: tkey() }); if (!j.ok) throw new Error(j.error || "no"); ROSTER = Object.assign(j, { at: Date.now() }); return ROSTER; };
+  function picker(o, q, back, lessonNow) {
+    const bar = document.createElement("div"); bar.className = "bk-pick"; bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "Choose a class and a student");
+    bar.innerHTML = `<div class="bk-msg" style="padding:6px 0;margin:0;font-size:13px">Loading your classes…</div>`; o.ov.querySelector(".bk-top").after(bar);
+    rosterGet().then((R) => draw(R)).catch(() => bar.remove());
+    const chev = `<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="#0F3D45" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    const esc = (t) => E(t), mark = (t, k) => { const i = t.toLowerCase().indexOf(k); return i < 0 || !k ? esc(t) : esc(t.slice(0, i)) + `<mark>${esc(t.slice(i, i + k.length))}</mark>` + esc(t.slice(i + k.length)); };
+    let close = () => {};
+    function popup(anchor, html, right) { close(); const p = document.createElement("div"); p.className = "bk-pop" + (right ? " r" : ""); p.innerHTML = html; anchor.parentElement.appendChild(p);
+      const btn = anchor.tagName === "BUTTON" ? anchor : null; if (btn) btn.setAttribute("aria-expanded", "true");
+      const outside = (e) => { if (!p.contains(e.target) && e.target !== anchor && !anchor.contains(e.target)) close(); };
+      const keys = (e) => { const opts = [...p.querySelectorAll("[role=option]")], i = opts.indexOf(document.activeElement);
+        if (e.key === "Escape") { e.stopPropagation(); close(); anchor.focus(); } else if (e.key === "ArrowDown") { e.preventDefault(); (opts[i + 1] || opts[0]) && (opts[i + 1] || opts[0]).focus(); } else if (e.key === "ArrowUp") { e.preventDefault(); (opts[i - 1] || opts[opts.length - 1]) && (opts[i - 1] || opts[opts.length - 1]).focus(); } else if ((e.key === "Enter" || e.key === " ") && i >= 0) { e.preventDefault(); opts[i].click(); } };
+      const escK = (e) => { if (e.key === "Escape" && !p.contains(e.target)) { close(); } };
+      setTimeout(() => document.addEventListener("click", outside, true), 0); p.addEventListener("keydown", keys, true); document.addEventListener("keydown", escK);
+      close = () => { p.remove(); document.removeEventListener("click", outside, true); document.removeEventListener("keydown", escK); if (btn) btn.setAttribute("aria-expanded", "false"); close = () => {}; };
+      return p; }
+    function draw(R) {
+      const C = R.classes || [], me = C.find((c) => c.cls === String(q.cls).toUpperCase()) || C[0]; if (!me) { bar.remove(); return; }
+      const roleTxt = R.role === "teacher" ? "Teacher view" : R.role === "leader" ? "Leader view" : "Admin view", top = o.ov.querySelector(".bk-top .sub");
+      if (top && !o.ov.querySelector(".bk-role")) top.insertAdjacentHTML("afterend", `<span class="bk-role">${roleTxt}</span>`);
+      const lessonOf = () => (lessonNow && lessonNow()) || "";
+      const latest = (st) => { const ls = Object.keys(st.h || {}).sort((a, b) => st.h[b] - st.h[a]); return ls[0] || ""; };
+      const chip = (st) => { const L = lessonOf(); return st.need ? `<span class="bk-chip need">${st.need} need${st.need === 1 ? "s" : ""} you</span>` : st.wait ? `<span class="bk-chip fix">${st.wait} fix waiting</span>` : L && st.h && st.h[L] ? `<span class="bk-chip ok">Handed in</span>` : L ? `<span class="bk-chip none">Not in</span>` : ""; };
+      const subOf = (st) => { const L = lessonOf() || latest(st); if (!L) return "Nothing handed in yet"; if (!(st.h || {})[L]) return `${L} not handed in`; const p = (st.p || {})[L]; return `Latest: ${L}${p !== null && p !== undefined ? `, ${p}% first time` : ""}`; };
+      const order = (list) => { const a = list.slice().sort((x, y) => x.name.localeCompare(y.name)); return SORT === "need" ? a.sort((x, y) => (y.need * 10 + y.wait) - (x.need * 10 + x.wait)) : a; };
+      const studs = order(me.students), at = studs.findIndex((s) => s.name.toLowerCase() === String(q.name).toLowerCase());
+      bar.innerHTML = `<div class="f"><span class="lb" id="bkpc">Class</span><button type="button" class="dd" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="bkpc" data-pc style="min-width:190px"><span>${esc(me.cls)} <small>(${me.students.length} students)</small></span>${chev}</button></div>
+        <div class="f"><span class="lb" id="bkps">Student</span><button type="button" class="dd" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="bkps" data-ps style="min-width:230px"><span>${esc(q.name)}</span>${chev}</button></div>
+        <button type="button" class="nb" data-prv ${at <= 0 ? "disabled" : ""}>Previous</button><button type="button" class="nb" data-nxt ${at < 0 || at >= studs.length - 1 ? "disabled" : ""}>Next student</button><span class="cnt">${at >= 0 ? `${at + 1} of ${studs.length}` : ""}</span>
+        <span class="sp"></span><div class="f"><label for="bkfind">Find a student in ${R.role === "teacher" ? "your classes" : "any class"}</label><div class="srch"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="#4F6267" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="#4F6267" stroke-width="2" stroke-linecap="round"/></svg><input id="bkfind" type="search" placeholder="Type a name" autocomplete="off" aria-autocomplete="list"></div></div>`;
+      const go = (cls, name) => { close(); o.close(); book({ unit: q.unit, cls, name, key: q.key }, back, lessonOf() || undefined); };
+      const opt = (main, sub, sel, ch, data) => `<div role="option" tabindex="-1" aria-selected="${sel ? "true" : "false"}" ${data}><div class="o"><span>${main}</span><small>${sub}</small></div>${ch || ""}</div>`;
+      bar.querySelector("[data-pc]").onclick = (e) => { const b0 = e.currentTarget; if (b0.getAttribute("aria-expanded") === "true") return close();
+        const mine = C.filter((c) => c.mine), others = C.filter((c) => !c.mine), byT = {}; others.forEach((c) => (byT[c.ownerName] = byT[c.ownerName] || []).push(c));
+        const row = (c) => opt(esc(c.cls), `${c.students.length} students`, c.cls === me.cls, "", `data-c="${esc(c.cls)}"`);
+        const p = popup(b0, (mine.length ? (others.length ? `<div class="g">Your classes</div>` : "") + mine.map(row).join("") : "") + Object.keys(byT).sort().map((t) => `<div class="g">${esc(t)}</div>` + byT[t].map(row).join("")).join("") + `<div class="ft">${R.role === "teacher" ? "Only the classes you teach are listed." : `All ${C.length} class${C.length === 1 ? "" : "es"}${others.length ? ", grouped by teacher" : ""}.`}</div>`);
+        p.querySelectorAll("[data-c]").forEach((x) => (x.onclick = () => { const c = C.find((y) => y.cls === x.dataset.c); close(); if (c.cls === me.cls) return; const first = order(c.students)[0]; if (first) go(c.cls, first.name); }));
+        const sel = p.querySelector('[aria-selected="true"]') || p.querySelector("[role=option]"); if (sel) sel.focus(); };
+      bar.querySelector("[data-ps]").onclick = (e) => { const b0 = e.currentTarget; if (b0.getAttribute("aria-expanded") === "true") return close();
+        const list = order(me.students), p = popup(b0, `<div class="seg" role="group" aria-label="Order"><button type="button" data-o="az" aria-pressed="${SORT === "az"}">A to Z</button><button type="button" data-o="need" aria-pressed="${SORT === "need"}">Needs you first</button></div>` + list.map((st) => opt(esc(st.name), esc(subOf(st)), st.name.toLowerCase() === String(q.name).toLowerCase(), chip(st), `data-n="${esc(st.name)}"`)).join("") + `<div class="ft">${list.length} students. Previous and Next follow this order.</div>`);
+        p.querySelectorAll("[data-n]").forEach((x) => (x.onclick = () => go(me.cls, x.dataset.n)));
+        p.querySelectorAll("[data-o]").forEach((x) => (x.onclick = (ev) => { ev.stopPropagation(); SORT = x.dataset.o; close(); draw(R); bar.querySelector("[data-ps]").click(); }));
+        const sel = p.querySelector('[aria-selected="true"]'); if (sel) { sel.focus(); sel.scrollIntoView({ block: "nearest" }); } };
+      bar.querySelector("[data-prv]").onclick = () => at > 0 && go(me.cls, studs[at - 1].name);
+      bar.querySelector("[data-nxt]").onclick = () => at < studs.length - 1 && go(me.cls, studs[at + 1].name);
+      const inp = bar.querySelector("#bkfind");
+      const find = () => { const k = inp.value.trim().toLowerCase(); if (!k) return close(); const hits = []; C.forEach((c) => c.students.forEach((st) => { if (st.name.toLowerCase().includes(k)) hits.push({ c, st }); }));
+        const p = popup(inp, hits.length ? hits.slice(0, 30).map((h) => opt(mark(h.st.name, k), `${esc(h.c.cls)}. ${esc(subOf(h.st))}`, false, chip(h.st), `data-fc="${esc(h.c.cls)}" data-fn="${esc(h.st.name)}"`)).join("") + `<div class="ft">${hits.length} match${hits.length === 1 ? "" : "es"} in ${R.role === "teacher" ? `your ${C.length} class${C.length === 1 ? "" : "es"}` : `all ${C.length} class${C.length === 1 ? "" : "es"}`}. Enter opens the first.</div>` : `<div class="ft" style="border:0;margin:0">No student matches “${esc(inp.value.trim())}”.</div>`, true);
+        p.querySelectorAll("[data-fn]").forEach((x) => (x.onclick = () => go(x.dataset.fc, x.dataset.fn))); inp.focus(); };
+      inp.oninput = find; inp.onkeydown = (e) => { if (e.key === "Enter") { const f = bar.querySelector(".bk-pop [data-fn]"); if (f) f.click(); } else if (e.key === "ArrowDown") { const f = bar.querySelector(".bk-pop [role=option]"); if (f) { e.preventDefault(); f.focus(); } } else if (e.key === "Escape") { inp.value = ""; close(); } };
+    }
+  }
+
+  // ---- the book as a PDF: a student copy (their work, the teacher's marking, what they put right later) and, for staff, a teacher copy (adds times, tries, what was done and class figures) ----
+  const PDFCSS = `<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet"><style>
+@page{size:A4;margin:14mm 14mm 16mm}body{font-family:"IBM Plex Sans",Arial,sans-serif;color:#0B1F24;font-size:10.5pt}.pb{page-break-before:always}.pk{page-break-inside:avoid}
+.wm{font:700 15pt Lexend,Arial,sans-serif;color:#0F3D45}.wm span{color:#B07A12}.rh{display:flex;justify-content:space-between;align-items:baseline;font-size:9pt;color:#4F6267;border-bottom:1px solid #DCE3E5;padding-bottom:4px;margin-bottom:10px}
+.cv h1{font:600 40pt/1.05 Lexend,Arial,sans-serif;margin:6px 0 4px;letter-spacing:-.5px}.cv .u{display:flex;align-items:center;gap:12px;margin:26px 0 22px;font:500 17pt Lexend,Arial,sans-serif;color:#0F3D45}.cv .u i{display:block;width:44px;height:5px;background:#F2B33D;border-radius:3px}
+table.ct{width:100%;border-collapse:collapse;font-size:10pt}table.ct th{text-align:left;font-size:9pt;color:#4F6267;border-bottom:1.5px solid #0F3D45;padding:0 6px 5px}table.ct td{border-bottom:1px solid #DCE3E5;padding:8px 6px;vertical-align:middle}
+.bars{display:flex;gap:3px;width:120px}.bars b{flex:1;height:8px;border-radius:2px;background:#E3EAEC;position:relative;overflow:hidden;display:block}.bars b i{position:absolute;top:0;bottom:0;left:0;background:#0F3D45}.bars b em{position:absolute;top:0;bottom:0;background:#F2B33D}
+.key{display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;font-size:9.5pt;margin-top:18px}.key div{display:flex;gap:8px;align-items:flex-start}
+.lh h1{font:600 19pt Lexend,Arial,sans-serif;margin:2px 0}.lh .s{font-size:9.5pt;color:#4F6267}.rib{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0 14px}.rib div{font-size:8.5pt;color:#0B1F24}.rib .bar{height:7px;border-radius:2px;background:#E3EAEC;position:relative;overflow:hidden;margin-bottom:3px}.rib .bar i{position:absolute;top:0;bottom:0;left:0;background:#0F3D45}.rib .bar em{position:absolute;top:0;bottom:0;background:#F2B33D}
+.tstrip{background:#0F3D45;color:#fff;border-radius:5px;padding:5px 10px;font-size:9pt;display:flex;justify-content:space-between;margin-bottom:12px}.tstrip b{font-family:Lexend,Arial,sans-serif}
+table.tt{width:100%;border-collapse:collapse;font-size:9pt}table.tt th{text-align:left;color:#4F6267;border-bottom:1.5px solid #0F3D45;padding:0 4px 4px}table.tt td{border-bottom:1px solid #DCE3E5;padding:6px 4px}table.tt td.n{white-space:nowrap}
+h2.sec{font:600 13pt Lexend,Arial,sans-serif;color:#0F3D45;margin:18px 0 6px}.wl li{margin:3px 0}
+details.qt-part>summary{font-family:Lexend,Arial,sans-serif;font-size:12.5pt;color:#0F3D45;border-bottom:2px solid #0F3D45 !important;margin-bottom:6px}
+details.qt-part>summary::before,details.qt-part[open]>summary::before{content:none !important}details.qt-part{border:0 !important;padding:0 !important}.qt-tn{margin:6px 0 2px;padding:6px 9px;border-left:3px solid #9FB3B7;background:#F7FAFA;font-size:9pt;color:#33464B}.qt-tn b{color:#0B1F24}
+</style>`;
+  const segs = (st) => { const P = [["Do Now", "Do Now"], ["L.O.1", "L.O.1"], ["L.O.2", "L.O.2"], ["L.O.3", "L.O.3"], ["Practice", "Practice"], ["Exit ticket A", "Exit ticket"]];
+    return P.map(([sec, name]) => { const q = qsIn(st, sec); if (!q.length) return null; return { name, q: q.length, f: q.filter((x) => x.r === 1).length, l: q.filter((x) => x.r === 2).length, tried: q.filter((x) => x.r).length }; }).filter(Boolean); };
+  const barHTML = (g) => `<b><i style="width:${g.q ? Math.round((100 * g.f) / g.q) : 0}%"></i><em style="left:${g.q ? Math.round((100 * g.f) / g.q) : 0}%;width:${g.q ? Math.round((100 * g.l) / g.q) : 0}%"></em></b>`;
+  const lessonNo = (l) => { const m = String(l).match(/L(\d+)$/i); return m ? m[1] : l; };
+  async function pdfBook(b, teacher, you) {
+    const ch = b.chapters, today = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    const ready = async (c) => { const doc = new DOMParser().parseFromString(`<!DOCTYPE html><html><head></head><body>${clean(c.html)}</body></html>`, "text/html");
+      try { await decorate(doc, { c, v: { id: c.id, stats: c.stats }, b, staff: teacher, print: true }); } catch (e) { /* the plain hand-in */ }
+      if (teacher) doc.querySelectorAll("[data-k]").forEach((el) => { const k = el.dataset.k, sq = ((c.stats || {}).qs || []).find((x) => x.k === k), acts = (c.qf || []).filter((x) => x.k === k || (x.kind === "fixans" || x.kind === "fixmark")).filter((x) => x.k === k).sort((a, z) => a.at - z.at);
+        const NAMES = { fb: "feedback sent", fix: "sent to Fix my mistakes", redo: "asked to redo it in the lesson", ok: "marked as fine", fixans: "they sent their fix", fixmark: "you marked their fix" };
+        const bits = []; if (sq) { if (sq.r) bits.push(`${sq.r === 1 ? "Right first time" : sq.r === 2 ? `Right after ${sq.n || 2} tries` : `Not right${sq.n ? ` after ${sq.n} tr${sq.n === 1 ? "y" : "ies"}` : ""}`}`); if (sq.t0) bits.push(`first answer ${new Date(sq.t0).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`); if (sq.g !== null && sq.g !== undefined && sq.g >= 0) bits.push(`${sq.g < 120 ? sq.g + " s" : Math.round(sq.g / 60) + " min"} after the answer before`); }
+        const cp = c.cs && c.cs.q ? c.cs.q[k] : undefined; if (cp !== undefined) bits.push(`class ${cp}% right first time`);
+        if (!bits.length && !acts.length) return; const d = doc.createElement("div"); d.className = "qt-tn"; d.innerHTML = `<b>Teacher's note:</b> ${E(bits.join(" · "))}${acts.length ? `<br><b>What happened:</b> ${acts.map((x) => `${E(new Date(x.at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))} ${E(NAMES[x.kind] || x.kind)}`).join("; ")}` : ""}`; el.appendChild(d); });
+      doc.querySelectorAll("details").forEach((d) => (d.open = true)); doc.querySelectorAll(".qt-cls").forEach((x) => x.remove());
+      return { c, html: doc.head.innerHTML + doc.body.innerHTML }; };
+    const parts = await Promise.all(ch.map(ready));
+    const head = (pg) => `<div class="rh"><span class="wm">Succeed<span>Ed</span></span><span>${E(b.name)}, ${E(b.cls)}${teacher ? " · Teacher copy" : ""}</span></div>`;
+    const strip = teacher ? `<div class="tstrip"><b>Teacher copy</b><span>Has times, tries, what was done and class figures. Keep it with staff.</span></div>` : "";
+    const rows = ch.map((c) => { const st = c.stats || {}, q = st.qs || [], tr = q.filter((x) => x.r), f = tr.filter((x) => x.r === 1).length, later = tr.filter((x) => x.r === 2).length; return { c, g: segs(st), f, later, tried: tr.length, has: !!q.length }; });
+    const cover = teacher
+      ? `${strip}<div class="cv"><div class="wm">Succeed<span>Ed</span></div><h1>${E(b.name)}</h1><div>${E(b.cls)}. ${E(unitName(b.unit, b.unitTitle))}</div></div>
+        <h2 class="sec">Lessons at a glance</h2><table class="tt"><tr><th>Lesson</th><th>In</th><th>Time</th>${["Do Now", "L.O.1", "L.O.2", "Practice", "Exit"].map((h) => `<th>${h}</th>`).join("")}<th>Class</th><th>Fixes</th></tr>
+        ${rows.map((r) => { const st = r.c.stats || {}, mins = st.time && st.time.to ? Math.max(1, Math.round((st.time.to - st.time.from) / 60000)) + " min" : "–", cell = (sec) => { const q = qsIn(st, sec); return q.length ? `${q.filter((x) => x.r === 1).length}/${q.length}` : "–"; }, fx = (r.c.qf || []).filter((x) => x.kind === "fix"), open = fx.filter((x) => x.status === "open").length;
+          return `<tr><td><b>${E(r.c.lesson)}</b> ${E(r.c.title)}</td><td class="n">${E(day(r.c.at))}</td><td class="n">${mins}</td>${["Do Now", "L.O.1", "L.O.2", "Practice", "Exit ticket A"].map((sec) => `<td class="n">${cell(sec)}</td>`).join("")}<td class="n">${r.c.cs && r.c.cs.rf !== null && r.c.cs.rf !== undefined ? Math.round(r.c.cs.rf) + "%" : "–"}</td><td class="n">${fx.length ? `${fx.length}${open ? `, ${open} waiting` : ""}` : "–"}</td></tr>`; }).join("")}</table>
+        <p style="font-size:9pt;color:#4F6267">Right first time out of the questions in each part. Class: the class's middle right-first-time score for that lesson.</p>
+        <h2 class="sec">Waiting</h2>${(() => { const w = []; ch.forEach((c) => { (c.qf || []).filter((x) => x.kind === "fix" && x.status === "open").forEach((x) => w.push(`${c.lesson}: ${x.q ? x.q.slice(0, 80) : x.k} is on their Fix my mistakes page, not answered yet.`)); (c.qf || []).filter((x) => x.kind === "fixans" && x.status === "waiting").forEach((x) => w.push(`${c.lesson}: a fix to mark.`)); const n = needsYou(c).mark; if (n) w.push(`${c.lesson}: ${n} practice question${n === 1 ? "" : "s"} to mark.`); }); return w.length ? `<ul class="wl">${w.map((x) => `<li>${E(x)}</li>`).join("")}</ul>` : "<p>Nothing waiting.</p>"; })()}
+        <p style="margin-top:28px;font-size:9pt;color:#4F6267">Printed ${E(today)}. Pages follow the same order as ${E(b.name)}'s own copy.</p>`
+      : `<div class="cv"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="wm">Succeed<span>Ed</span></span><span style="font-size:10pt;color:#4F6267">Maths book</span></div>
+        <div style="margin-top:70px;font-size:11pt;color:#4F6267">This book belongs to</div><h1>${E(b.name)}</h1><div style="font-size:12pt">Class ${E(b.cls)}</div><div class="u"><i></i>${E(unitName(b.unit, b.unitTitle))}</div></div>
+        <table class="ct"><tr><th>Lesson</th><th>Title</th><th>The parts</th><th>Right first time</th></tr>${rows.map((r) => `<tr><td><b style="font-family:Lexend,Arial;color:#0F3D45">${E(lessonNo(r.c.lesson))}</b></td><td>${E(r.c.title)}<br><span style="font-size:8.5pt;color:#4F6267">Handed in ${E(day(r.c.at))}</span></td><td>${r.g.length ? `<div class="bars">${r.g.map(barHTML).join("")}</div>` : ""}</td><td>${r.has ? `${r.f} of ${r.tried}${r.later ? `, ${r.later} put right` : ""}` : ""}</td></tr>`).join("")}</table>
+        <div class="key"><div><span style="font:600 13pt cursive;color:#1F3E8F;width:34px">abc</span><span>Your own working, as you wrote it.</span></div><div><span style="font:600 13pt cursive;color:#1E8E3E;width:34px">abc</span><span>Your teacher's pen and comments.</span></div>
+        <div><span style="display:flex;gap:3px;padding-top:3px;width:34px"><i style="width:14px;height:8px;background:#0F3D45;border-radius:2px;display:block"></i><i style="width:14px;height:8px;background:#F2B33D;border-radius:2px;display:block"></i></span><span>Each bar is one part of the lesson. Dark: right first time. Gold: right after another try.</span></div>
+        <div><span style="width:34px;height:14px;border:1.5px dashed #6F8A90;border-radius:4px;display:block"></span><span>A dashed box under a question is the fix you sent in later.</span></div></div>
+        <p style="margin-top:22px;font-size:9pt;color:#4F6267">Printed ${E(today)}</p>`;
+    const lessons = parts.map((x, i) => { const r = rows[i], st = x.c.stats || {}, fixed = (x.c.qf || []).filter((y) => y.kind === "fixmark" && y.status === "right").length;
+      return `<div class="pb">${strip}${head()}<div class="lh"><div class="s">${E(unitName(b.unit, b.unitTitle))}, lesson ${E(lessonNo(x.c.lesson))}</div><h1>${E(x.c.title)}</h1><div class="s">Handed in ${E(day(x.c.at))}.${r.has ? ` ${r.f} of ${r.tried} right first time${fixed ? `, ${fixed} put right later` : ""}.` : ""}${teacher && x.c.cs && x.c.cs.rf !== null && x.c.cs.rf !== undefined ? ` Class: ${Math.round(x.c.cs.rf)}%.` : ""}</div></div>
+        ${r.g.length ? `<div class="rib">${r.g.map((g) => `<div><div class="bar"><i style="width:${Math.round((100 * g.f) / g.q)}%"></i><em style="left:${Math.round((100 * g.f) / g.q)}%;width:${Math.round((100 * g.l) / g.q)}%"></em></div><b>${E(g.name)}</b><br>${g.f} of ${g.q} first time</div>`).join("")}</div>` : ""}${x.html}</div>`; }).join("");
+    const next = `<div class="pb">${head()}${progressHTML(b, you)}</div>`;
+    return `${PDFCSS}<div>${cover}${lessons}${next}</div>`;
+  }
   // ---- reading a book: cover, then one lesson per page ----
   async function book(q, back, startAt) {
     const o = overlay(q.name, `${q.cls} · ${unitName(q.unit, "")}`, `${back ? `<button type="button" data-back>← ${q.key ? "Bookshelf" : q.pcode ? "Their work" : "My work"}</button>` : ""}<button type="button" class="gold" data-pdf>⬇ Download book (PDF)</button>`);
     if (back) o.tools.querySelector("[data-back]").onclick = back;
+    let curLesson = typeof startAt === "string" ? startAt : ""; if (q.key) picker(o, q, back, () => curLesson);
     busy(o.body, "Opening the book…");
     let b; try { b = await get(Object.assign({ t: "book" }, q)); if (!b.ok) throw new Error(b.error); } catch (e) { o.body.innerHTML = `<div class="bk-msg">Couldn't open this book.</div>`; return; }
     o.sub.textContent = `${b.cls} · ${unitName(b.unit, b.unitTitle)}`;
@@ -350,7 +575,7 @@ const BOOKS = (() => {
       <p style="margin:0;color:#3E5A60;line-height:1.5">This book holds the work handed in for each lesson of the unit, in lesson order. Each chapter is the record made from the student's own answers: the questions, every answer given with the time, their working and the teacher's marking.</p>
       <table><tr><th>Lesson</th><th>Title</th><th>Handed in</th><th>Summary</th></tr>${ch.map((c, i) => `<tr><td><a href="#" data-pg="${i + 1}">${E(c.lesson)}</a></td><td>${E(c.title)}</td><td>${E(dt(c.at))}${c.times.length > 1 ? `<br><span style="color:#5B6E73;font-size:12px">${c.times.length} hand-ins: latest shown</span>` : ""}</td><td>${E(c.summary)}</td></tr>`).join("")}</table>
       ${ch.length ? "" : "<p>No lessons handed in yet.</p>"}</div>`;
-    o.body.innerHTML = `<div class="bk-book"><nav class="bk-toc" aria-label="Contents"><button type="button" data-p="0">What to work on<span>Gaps and next steps</span></button><button type="button" data-p="1">Contents<span>Every lesson</span></button>${ch.map((c, i) => `<button type="button" data-p="${i + 2}">${E(c.lesson)} ${E(c.title)}<span>${E(day(c.at))}</span></button>`).join("")}</nav><div><div class="bk-page" data-page></div><div class="bk-nav"><button type="button" class="bk-alt" data-prev>← Previous</button><span data-pn style="color:#5B6E73;font-size:14px"></span><button type="button" class="bk-alt" data-next>Next →</button></div></div></div>`;
+    o.body.innerHTML = `<div class="bk-book"><nav class="bk-toc" aria-label="Contents"><button type="button" data-p="0">What to work on<span>Gaps and next steps</span></button><button type="button" data-p="1">Contents<span>Every lesson</span></button>${ch.map((c, i) => { const h = q.key ? (b.hist || []).find((x) => x.lesson === c.lesson) : null, u = h && h.pct !== null ? usual(b, "") : null; return `<button type="button" data-p="${i + 2}">${E(c.lesson)} ${E(c.title)}<span>${E(day(c.at))}${h && h.pct !== null ? ` · <b class="${u !== null && h.pct < u - 10 ? "low" : ""}">${h.pct}%</b> first time` : ""}</span></button>`; }).join("")}</nav><div><div class="bk-page" data-page></div><div class="bk-nav"><button type="button" class="bk-alt" data-prev>← Previous</button><span data-pn style="color:#5B6E73;font-size:14px"></span><button type="button" class="bk-alt" data-next>Next →</button></div></div></div>`;
     const pg = o.body.querySelector("[data-page]");
     let at = 0;
     const show = (i) => {
@@ -360,10 +585,10 @@ const BOOKS = (() => {
       o.body.querySelector("[data-prev]").disabled = at === 0; o.body.querySelector("[data-next]").disabled = at === pages.length - 1;
       if (at === 0) pg.innerHTML = progressHTML(b, you);
       else if (at === 1) { pg.innerHTML = cover(); pg.querySelectorAll("[data-pg]").forEach((a) => (a.onclick = (e) => { e.preventDefault(); show(+a.dataset.pg + 1); })); }
-      else { const c = ch[at - 2], vs = c.versions && c.versions.length ? c.versions : [{ id: c.id, at: c.at, summary: c.summary, stats: c.stats }];
-        pg.innerHTML = `<div class="bk-ph"><h2>${E(c.lesson)} ${E(c.title)}</h2><span>${vs.length > 1 ? `Handed in ${vs.length} times · latest ${E(dt(c.at))}` : `Handed in ${E(dt(c.at))}`}</span></div>${q.key || (b.redo || []).some((r) => r.lesson === c.lesson) ? `<div class="bk-redo" data-redo></div>` : ""}
+      else { const c = ch[at - 2]; curLesson = c.lesson; const vs = c.versions && c.versions.length ? c.versions : [{ id: c.id, at: c.at, summary: c.summary, stats: c.stats }];
+        pg.innerHTML = `<div class="bk-ph"><h2>${E(c.lesson)} ${E(c.title)}</h2><span>${vs.length > 1 ? `Handed in ${vs.length} times · latest ${E(dt(c.at))}` : `Handed in ${E(dt(c.at))}`}</span></div>${q.key ? `<div data-sum>${summaryHTML(c, b)}</div>` : ""}${q.key || (b.redo || []).some((r) => r.lesson === c.lesson) ? `<div class="bk-redo" data-redo></div>` : ""}
           ${vs.length > 1 ? `<div class="bk-vsort"><span>Show</span><div class="bk-seg"><button type="button" data-ord="new" aria-pressed="${VORD === "new"}">Newest first</button><button type="button" data-ord="old" aria-pressed="${VORD === "old"}">Oldest first</button></div></div>` : ""}<div data-vers></div>`;
-        const rb = pg.querySelector("[data-redo]"); if (rb) redoPanel(rb, b, c, q);
+        const rb = pg.querySelector("[data-redo]"); if (rb) redoPanel(rb, b, c, q); const sb = pg.querySelector("[data-sum]"); if (sb) wireSummary(sb, c, b, q);
         const draw = () => { const box = pg.querySelector("[data-vers]"), order = vs.map((v, i) => i); if (VORD === "new") order.reverse();
           box.innerHTML = order.map((i) => { const v = vs[i], last = i === vs.length - 1, rd = redoFor(b, c.lesson, v, i);
             return `<section class="bk-ver${last ? " open" : ""}" data-i="${i}">${vs.length > 1 ? `<div class="bk-vh"><b>Hand-in ${i + 1} of ${vs.length}</b><span>${E(dt(v.at))}</span>${last ? `<span class="tag new">Latest</span>` : i === 0 ? `<span class="tag">First hand-in</span>` : ""}${rd ? `<span class="tag redo">↻ Redo: ${E(partsText(rd.parts, rd.labels))}</span>` : ""}${v.draft ? `<span class="tag">In progress</span>` : ""}<span class="sp"></span><button type="button" class="bk-alt" data-tog>${last ? "Hide" : "Show this hand-in"}</button></div>` : ""}<div class="bk-vb"${last ? "" : " hidden"}></div></section>`; }).join("");
@@ -383,7 +608,16 @@ const BOOKS = (() => {
     const keys = (e) => { if (!document.body.contains(o.ov)) return removeEventListener("keydown", keys); if (e.target.closest("input, textarea, select")) return; if (e.key === "ArrowRight") show(at + 1); if (e.key === "ArrowLeft") show(at - 1); };
     addEventListener("keydown", keys);
     const ready = async (c) => { const doc = new DOMParser().parseFromString(`<!DOCTYPE html><html><head></head><body>${clean(c.html)}</body></html>`, "text/html"); try { await decorate(doc, { c, v: { id: c.id }, staff: false, print: true }); } catch (e) { /* the plain hand-in */ } return { c, html: doc.head.innerHTML + doc.body.innerHTML }; };
-    o.tools.querySelector("[data-pdf]").onclick = async () => { const w0 = typeof printCopy === "function" ? null : window.open("", "_blank"); if (w0) w0.document.write("<p style='font-family:Arial;padding:20px'>Getting the book ready…</p>"); printDoc(`<div style="font-family:Arial,sans-serif"><div style="page-break-after:always">${progressHTML(b, you)}</div><div style="padding-top:40mm"><div style="color:#555;font-weight:bold">${E(unitName(b.unit, b.unitTitle))}</div><h1 style="font-size:34pt;margin:8px 0">${E(b.name)}</h1><div style="color:#555">${E(b.cls)}</div><table style="border-collapse:collapse;width:100%;margin-top:30px">${ch.map((c) => `<tr><td style="border-bottom:1px solid #ccc;padding:6px">${E(c.lesson)} ${E(c.title)}</td><td style="border-bottom:1px solid #ccc;padding:6px">${E(dt(c.at))}</td><td style="border-bottom:1px solid #ccc;padding:6px">${E(c.summary)}</td></tr>`).join("")}</table></div>${(await Promise.all(ch.map((c) => ready(c)))).map((x) => `<div style="page-break-before:always"><h2 style="border-bottom:2px solid #0F3D45;padding-bottom:4px">${E(x.c.lesson)} ${E(x.c.title)} <span style="font-size:10pt;color:#555;font-weight:normal">· handed in ${E(dt(x.c.at))}</span></h2>${x.html}</div>`).join("")}</div>`, `${b.name} ${b.cls} ${unitName(b.unit, "")}`, w0); };
+    o.tools.querySelector("[data-pdf]").onclick = async (e) => {
+      const make = async (teacher) => { const w0 = typeof printCopy === "function" ? null : window.open("", "_blank"); if (w0) w0.document.write("<p style='font-family:Arial;padding:20px'>Getting the book ready…</p>");
+        printDoc(await pdfBook(b, teacher, you), `${b.name} ${b.cls} ${unitName(b.unit, "")}${teacher ? " teacher copy" : ""}`, w0); };
+      if (!q.key) return make(false);
+      const bt = e.currentTarget, open = o.ov.querySelector(".bk-pdfm"); if (open) return open.remove();
+      const m = document.createElement("div"); m.className = "bk-pop r bk-pdfm"; m.style.cssText = "position:fixed;top:52px;right:20px;left:auto;min-width:280px";
+      m.innerHTML = `<div role="option" tabindex="0" data-cp="s"><div class="o"><span>Student copy</span><small>Their work, your marking and what they put right</small></div></div><div role="option" tabindex="0" data-cp="t"><div class="o"><span>Teacher copy</span><small>Adds times, tries, what you did and class figures</small></div></div>`;
+      o.ov.appendChild(m); m.querySelector("[role=option]").focus();
+      m.querySelectorAll("[data-cp]").forEach((x) => { x.onclick = () => { m.remove(); make(x.dataset.cp === "t"); }; x.onkeydown = (ev) => { if (ev.key === "Enter") x.click(); if (ev.key === "Escape") m.remove(); }; });
+      setTimeout(() => document.addEventListener("click", function off(ev) { if (!m.contains(ev.target) && ev.target !== bt) { m.remove(); document.removeEventListener("click", off, true); } }, true), 0); };
     if (typeof startAt === "string") { const i = ch.findIndex((c) => c.lesson === startAt); startAt = i >= 0 ? i + 2 : 0; } // open at a lesson
     show(Math.min(startAt || 0, pages.length - 1));
   }
@@ -419,20 +653,47 @@ const BOOKS = (() => {
   const PNAME = (p, lab) => p === "q:kwmatch" ? "Key words" : /^q:/.test(p) ? (lab && lab[p]) || p.slice(2) : p === "all" ? "the whole lesson" : p === "donow" ? "Do Now" : p === "practice" ? "Practice" : p === "exit" ? "Exit ticket" : p === "ext" ? "Extension" : /^p\d+$/.test(p) ? "L.O." + p.slice(1) : p;
   const PORD = (p) => p === "donow" ? 0 : p === "q:kwmatch" ? 1 : /^p\d+$/.test(p) ? 1 + +p.slice(1) : p === "practice" ? 50 : p === "exit" ? 60 : p === "ext" ? 70 : 40; // lesson order
   const andList = (a) => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+  const mins = (q) => { const t = q.filter((x) => x.t0); if (!t.length) return null; return Math.max(1, Math.round((Math.max(...t.map((x) => x.t1 || x.t0)) - Math.min(...t.map((x) => x.t0))) / 60000)); };
+  function partLine(part, q, st) { // one sentence on what went wrong in a part, readable without opening it
+    const wrong = q.filter((x) => x.r === 3), later = q.filter((x) => x.r === 2), none = q.filter((x) => !x.r), bits = [];
+    if (part === "donow") { const dn = st.dn || [], w = dn.filter((d) => d.res > 1); if (w.length) bits.push(`${w.map((d) => `${d.topic || "a question"}${d.when ? ` (${d.when.toLowerCase()})` : ""}`).join(" and ")} not right first time.`); if (w.length && dn.length > w.length) bits.push(`The other ${dn.length - w.length} right.`); }
+    const lo = /^p(\d+)$/.exec(part); if (lo) (st.mc || []).filter((m) => m.lo === +lo[1] && !m.ok).forEach((m) => bits.push(`${m.kind === "hinge" ? "Hinge" : "Multiple choice " + m.n}: picked ${m.first}.${m.why ? " " + m.why : ""}`));
+    if (part !== "donow" && wrong.length) bits.push(`Not right yet: ${wrong.map((x) => x.l).slice(0, 4).join(", ")}${wrong.length > 4 ? ` and ${wrong.length - 4} more` : ""}.`);
+    if (later.length && !wrong.length && part !== "donow") bits.push(`Right after more tries: ${later.map((x) => x.l).slice(0, 3).join(", ")}.`);
+    if (none.length && q.length > none.length) bits.push(`${none.length} not answered.`);
+    const quick = q.filter((x) => x.r && x.r !== 1 && x.g !== null && x.g !== undefined && x.g >= 0 && x.g < 10); if (quick.length) bits.push(`${quick.length} wrong answer${quick.length === 1 ? "" : "s"} came within 10 s of the one before.`);
+    return bits.join(" ");
+  }
   function partTools(doc, X) {
-    const pf = X.c._pflash; X.c._pflash = null;
+    const pf = X.c._pflash; X.c._pflash = null; const st = (X.v && X.v.stats) || X.c.stats || {}, cs = X.staff ? X.c.cs : null, rows = X.c.qf || [];
+    const fixRight = new Set(rows.filter((x) => x.kind === "fixmark" && x.status === "right").map((x) => x.ch)), putRight = new Set(rows.filter((x) => x.kind === "fix" && fixRight.has(x.id)).map((x) => x.k));
+    const acted = new Set(rows.filter((x) => ["fb", "fix", "redo", "ok"].includes(x.kind)).map((x) => x.k));
     doc.querySelectorAll("details.qt-part").forEach((d) => {
       const sm = d.querySelector("summary"), part = PARTOF((sm.textContent || "").trim()); if (!part) return;
       const miss = [...d.querySelectorAll(":scope > p")].map((p) => ((p.textContent || "").match(/^Not attempted:\s*(.+)$/) || [])[1]).filter(Boolean).join(", ").split(/,\s*/).filter(Boolean).length;
       const other = [...d.children].filter((e) => e !== sm && !(e.tagName === "P" && (/^Not attempted:/.test(e.textContent || "") || e.dataset.empty))).length;
       const state = !other ? "Not started" : miss ? `${miss} not done` : "";
-      const meta = doc.createElement("span"); meta.className = "qt-meta" + (state ? " no" : ""); meta.textContent = state || "All done"; sm.appendChild(meta);
+      sm.innerHTML = `<span class="qt-st">${sm.innerHTML}</span>`;
+      const sec = SECOF(part), q = sec ? qsIn(st, sec) : [];
+      if (q.length && !q.some((x) => x.r)) d.classList.add("qt-bad"); // nothing answered: the part just says Not started
+      if (q.length && q.some((x) => x.r)) { const f = q.filter((x) => x.r === 1).length, cf = cs && cs.sec && cs.sec[sec], m = mins(q), bad = q.some((x) => x.r !== 1);
+        if (bad) d.classList.add("qt-bad");
+        const dots = doc.createElement("span"); dots.className = "qt-dots"; dots.setAttribute("aria-label", "Each question, in order");
+        dots.innerHTML = q.map((x) => { const k = putRight.has(x.k) ? "rf" : "r" + (x.r || 0), t = k === "rf" ? "Put right later" : x.r === 1 ? "Right first time" : x.r === 2 ? `Right after ${x.n || 2} tries` : x.r === 3 ? "Not right" : "Not answered";
+          return `<span class="qt-d ${k}" title="${E(x.l)}: ${t}">${k === "r2" ? Math.min(x.n || 2, 9) : k === "r3" ? "✕" : k === "rf" ? "✓" : ""}</span>`; }).join("");
+        sm.appendChild(dots);
+        const sc = doc.createElement("span"); sc.className = "qt-num" + (cf && f < cf.f - 1 ? " low" : ""); sc.innerHTML = `${f} of ${q.length}${cf ? `<small>Class ${r1(cf.f)} of ${cf.q || q.length}</small>` : "<small>right first time</small>"}`; sm.appendChild(sc);
+        if (m) { const tm = doc.createElement("span"); tm.className = "qt-num" + (cf && cf.m && m > cf.m * 1.4 ? " low" : ""); tm.innerHTML = `${m} min${cf && cf.m ? `<small>Class ${Math.round(cf.m)} min</small>` : ""}`; sm.appendChild(tm); }
+        if (X.staff && part === "practice") { const n = q.filter((x) => x.r === 3 && !acted.has(x.k)).length; if (n) { const t = doc.createElement("span"); t.className = "qt-tag"; t.textContent = `${n} to mark`; sm.appendChild(t); } }
+      } else if (state) d.classList.add("qt-bad");
+      const meta = doc.createElement("span"); meta.className = "qt-meta" + (state ? " no" : ""); meta.textContent = state || (q.length ? "" : "All done"); if (meta.textContent) sm.appendChild(meta);
       if (pf === part) { const f = doc.createElement("div"); f.className = "qt-flash"; f.setAttribute("role", "status"); f.textContent = `✓ Asked to finish ${PNAME(part)}. They'll see it under To redo on their home page and at the top of the lesson. What they've done stays.`; sm.after(f); d.open = true; }
-      if (!X.staff || X.print || !state || !X.b) return;
+      const addLine = () => { if (!X.staff || !q.length) return; const t = partLine(part, q, st); if (!t) return; const ln = doc.createElement("span"); ln.className = "qt-line"; ln.textContent = t; sm.appendChild(ln); };
+      if (!X.staff || X.print || !state || !X.b) return addLine();
       const ask = (X.b.redo || []).find((r) => r.status === "open" && r.lesson === X.c.lesson && (r.parts || []).some((p) => p === part || p === "all"));
       const bt = doc.createElement("button"); bt.type = "button"; bt.className = "qt-ask";
-      if (ask) { bt.disabled = true; bt.textContent = `✓ Asked to finish · ${day(ask.at)}`; sm.appendChild(bt); return; }
-      bt.textContent = "Ask them to finish this part"; sm.appendChild(bt);
+      if (ask) { bt.disabled = true; bt.textContent = `✓ Asked to finish · ${day(ask.at)}`; sm.appendChild(bt); return addLine(); }
+      bt.textContent = "Ask them to finish this part"; sm.appendChild(bt); addLine();
       bt.addEventListener("click", async (e) => { e.preventDefault(); e.stopPropagation(); bt.disabled = true; bt.textContent = "Sending…";
         const open = (X.b.redo || []).find((r) => r.status === "open" && r.lesson === X.c.lesson), parts = [...new Set([...(open ? open.parts || [] : []), part])].sort((x, y) => PORD(x) - PORD(y)), labels = Object.assign({}, (open && open.labels) || {});
         if (part === "q:kwmatch") labels["q:kwmatch"] = "Key words";
@@ -448,12 +709,12 @@ const BOOKS = (() => {
 .qt-flash{margin:10px 0 0;padding:9px 12px;border-radius:8px;background:#1E6B45;color:#fff;font:600 14px Arial,sans-serif}.qt-later{margin:12px 0 0;padding:10px 12px;border:1.5px dashed #9FB3B7;border-radius:8px;background:#FAFCFC}.qt-later h4{margin:0 0 6px;font-size:11.5pt}
 details.qt-part{border:1px solid #DCE5E6;border-radius:10px;margin:0 0 10px;padding:0 12px;background:#fff}details.qt-part>summary{cursor:pointer;list-style:none;font-weight:bold;font-size:13pt;padding:10px 0;display:flex;align-items:center;gap:8px}
 details.qt-part>summary::-webkit-details-marker{display:none}details.qt-part>summary::before{content:"▸";color:#0F3D45}details.qt-part[open]>summary::before{content:"▾"}details.qt-part[open]>summary{border-bottom:1px solid #E6EEEF;margin-bottom:8px}
-.qt-meta{margin-left:auto;font:500 12.5px Arial,sans-serif;color:#3E5A60}.qt-meta.no{color:#A3261C;font-weight:600}.qt-ask{font:600 12.5px Arial,sans-serif;padding:6px 11px;border-radius:7px;border:1.5px solid #0F3D45;background:#fff;color:#0F3D45;cursor:pointer}.qt-ask:hover:not(:disabled){background:#E7F0F1}.qt-ask:disabled{cursor:default;color:#1E6B45;border-color:#9FC5B0}.qt-fold{display:flex;gap:8px;margin:0 0 10px}.qt-fold button{font:600 13px Arial,sans-serif;padding:5px 11px;border-radius:7px;border:1.5px solid #0F3D45;background:#fff;color:#0F3D45;cursor:pointer}
-@media print{details.qt-part{border:0;padding:0}details.qt-part>summary::before{content:none}.qt-bar,.qt-fold,.qt-flash,.qt-ask{display:none}}`; doc.head.appendChild(st);
+details.qt-part>summary{flex-wrap:wrap}.qt-st{flex:1 1 200px;min-width:0}.qt-dots{display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap;max-width:240px}.qt-d{width:15px;height:15px;border-radius:50%;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;font:700 9px Arial,sans-serif;line-height:1}.qt-d.r1{background:#0F3D45}.qt-d.r2{border:2px solid #0F3D45;color:#0F3D45}.qt-d.r3{background:#B0362A;color:#fff}.qt-d.r0{border:1.5px dashed #8FA3A8}.qt-d.rf{background:#F2B33D;color:#0B1F24}.qt-num{display:flex;flex-direction:column;font:600 13px Arial,sans-serif;min-width:78px;line-height:1.3}.qt-num small{font-weight:400;color:#4F6267;font-size:11.5px}.qt-num.low{color:#B0362A}.qt-line{flex-basis:100%;font:400 13px Arial,sans-serif;color:#33464B;padding:0 0 4px 18px;line-height:1.45}.qt-tag{font:600 12px Arial,sans-serif;padding:3px 9px;border-radius:999px;background:#FDF3DC;color:#7A5000;white-space:nowrap}.qt-cls{margin:2px 0 6px;font:400 12.5px Arial,sans-serif;color:#4F6267}.qt-cls b{color:#B0362A}.qt-meta{margin-left:auto;font:500 12.5px Arial,sans-serif;color:#3E5A60}.qt-meta.no{color:#A3261C;font-weight:600}.qt-ask{font:600 12.5px Arial,sans-serif;padding:6px 11px;border-radius:7px;border:1.5px solid #0F3D45;background:#fff;color:#0F3D45;cursor:pointer}.qt-ask:hover:not(:disabled){background:#E7F0F1}.qt-ask:disabled{cursor:default;color:#1E6B45;border-color:#9FC5B0}.qt-fold{display:flex;gap:8px;margin:0 0 10px}.qt-fold button{font:600 13px Arial,sans-serif;padding:5px 11px;border-radius:7px;border:1.5px solid #0F3D45;background:#fff;color:#0F3D45;cursor:pointer}
+@media print{details.qt-part{border:0;padding:0}details.qt-part>summary::before{content:none}.qt-bar,.qt-fold,.qt-flash,.qt-ask,.qt-cls{display:none}}`; doc.head.appendChild(st);
     addMissing(doc); fold(doc, X.print); partTools(doc, X);
-    if (!X.print && parts > 1) { const bar = doc.createElement("div"); bar.className = "qt-fold"; bar.innerHTML = `<button type="button" data-f="1">Open every part</button><button type="button" data-f="0">Close every part</button>`;
+    if (!X.print && parts > 1) { const bar = doc.createElement("div"); bar.className = "qt-fold"; bar.innerHTML = `<button type="button" data-f="1">Open every part</button><button type="button" data-f="0">Close every part</button>${doc.querySelector("details.qt-bad") ? `<button type="button" data-f="m">Open only parts with mistakes or gaps</button>` : ""}`;
       const first = doc.querySelector("details.qt-part"); if (first) first.parentNode.insertBefore(bar, first);
-      bar.querySelectorAll("[data-f]").forEach((b) => b.addEventListener("click", () => { doc.querySelectorAll("details.qt-part").forEach((d) => (d.open = b.dataset.f === "1")); if (X.fit) X.fit(); })); }
+      bar.querySelectorAll("[data-f]").forEach((b) => b.addEventListener("click", () => { doc.querySelectorAll("details.qt-part").forEach((d) => (d.open = b.dataset.f === "1" || (b.dataset.f === "m" && d.classList.contains("qt-bad")))); if (X.fit) X.fit(); })); }
     if (X.fit) doc.addEventListener("toggle", () => X.fit(), true);
     const rows = X.c.qf || [], here = rows.filter((x) => ["fb", "fix", "redo", "ok"].includes(x.kind) && (!x.ch || x.ch === X.v.id)), fixIds = new Set(here.filter((x) => x.kind === "fix").map((x) => x.id));
     const later = rows.filter((x) => (x.kind === "fixans" || x.kind === "fixmark") && fixIds.has(x.ch)), jobs = [];
@@ -474,6 +735,8 @@ details.qt-part>summary::-webkit-details-marker{display:none}details.qt-part>sum
       if (done.length && !X.staff) { const d = doc.createElement("div"); d.innerHTML = done.map((x) => `<span class="qt-done">${E(ACTED[x.kind].slice(2))} · ${E(day(x.at))}</span>`).join(""); el.appendChild(d); }
       if (X.flash && X.flash.k === k) { const f = doc.createElement("div"); f.className = "qt-flash"; f.setAttribute("role", "status"); f.textContent = FLASH[X.flash.kind] || "✓ Saved."; el.appendChild(f); }
       if (!X.staff) return;
+      { const sq = (((X.v && X.v.stats) || X.c.stats || {}).qs || []).find((x) => x.k === k), cp = X.c.cs && X.c.cs.q ? X.c.cs.q[k] : undefined, quick = sq && sq.r && sq.r !== 1 && sq.g !== null && sq.g !== undefined && sq.g >= 0 && sq.g < 10;
+        if (cp !== undefined || quick) { const ln = doc.createElement("div"); ln.className = "qt-cls"; ln.innerHTML = [cp !== undefined ? `Class: ${cp}% right first time` : "", quick ? `<b>Answered ${sq.g} s after the one before</b>` : ""].filter(Boolean).join(" · "); const p0 = el.querySelector("p"); if (p0) p0.after(ln); else el.prepend(ln); } }
       const has = (kd) => done.some((x) => x.kind === kd), bar = doc.createElement("div"); bar.className = "qt-bar";
       bar.innerHTML = `<button type="button" class="main" data-a="fb">✎ ${fbs.length ? "More feedback on their working" : "Feedback on their working"}</button>${[["fix", "Send to Fix my mistakes"], ["redo", "Redo it in the lesson"], ["ok", "Fine as it is"]].map(([kd, l]) => has(kd) ? `<button type="button" disabled>${ACTED[kd]}</button>` : `<button type="button" data-a="${kd}">${l}</button>`).join("")}`;
       el.appendChild(bar); const label = (el.querySelector("p b") || {}).textContent || k;

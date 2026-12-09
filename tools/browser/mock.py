@@ -82,6 +82,69 @@ def nk(n): return flip(n).lower()
 
 MARKED = []; PADS = {}; FBS = {}; ANS = {}; REV = {}; BRD = {}; GBS = {}; GB = {}
 now_ms = lambda: int(time.time()*1000)
+
+def compact_of(st):
+    qs = (st or {}).get("qs") or []; q = {}; sec = {}; f = tot = n = nn = 0
+    for x in qs:
+        if not x or not x.get("k"): continue
+        q[x["k"]] = [x.get("r") or 0, x.get("n") or 0, -1 if x.get("g") is None else x.get("g")]
+        s = sec.setdefault(x.get("s"), {"f": 0, "t": 0, "q": 0, "a": 0, "b": 0}); s["q"] += 1
+        if x.get("r"):
+            tot += 1; s["t"] += 1
+            if x["r"] == 1: f += 1; s["f"] += 1
+        if x.get("n"): n += x["n"]; nn += 1
+        if x.get("t0"): s["a"] = min(s["a"], x["t0"]) if s["a"] else x["t0"]; s["b"] = max(s["b"], x.get("t1") or x["t0"])
+    out = {k: {"f": v["f"], "t": v["t"], "q": v["q"], "m": max(1, round((v["b"] - v["a"]) / 60000)) if v["a"] and v["b"] else None} for k, v in sec.items()}
+    tm = (st or {}).get("time"); tm = max(1, round((tm["to"] - tm["from"]) / 60000)) if tm and tm.get("to") else None
+    return {"rf": f, "tot": tot, "tq": round(n / nn, 1) if nn else None, "min": tm, "sec": out, "q": q}
+def med(a):
+    v = sorted(x for x in a if x is not None)
+    if not v: return None
+    m = len(v) // 2; return v[m] if len(v) % 2 else (v[m - 1] + v[m]) / 2
+def latest_results():
+    lat = {}
+    for b in BOOKS:
+        r = b["row"]
+        if str(r[8]).startswith("In progress") or not b.get("stats"): continue
+        k = (r[3], nk(r[4]), r[5])
+        if k not in lat or r[0] > lat[k][0]: lat[k] = (r[0], r[3], r[4], r[5], compact_of(b["stats"]))
+    return [{"at": v[0], "cls": v[1], "name": v[2], "lesson": v[3], "d": v[4]} for v in lat.values()]
+def class_stats(c, lesson):
+    rs = [x for x in latest_results() if x["cls"] == c and x["lesson"] == lesson]
+    if not rs: return None
+    sec = {}; q = {}
+    for x in rs:
+        for k, v in x["d"]["sec"].items():
+            s = sec.setdefault(k, {"f": [], "m": [], "q": 0}); s["f"].append(v["f"]); s["q"] = max(s["q"], v["q"])
+            if v["m"]: s["m"].append(v["m"])
+        for k, v in x["d"]["q"].items():
+            if not v[0]: continue
+            o = q.setdefault(k, [0, 0]); o[1] += 1
+            if v[0] == 1: o[0] += 1
+    return {"n": len(rs), "rf": med([100 * x["d"]["rf"] / x["d"]["tot"] if x["d"]["tot"] else None for x in rs]), "min": med([x["d"]["min"] for x in rs]), "tq": med([x["d"]["tq"] for x in rs]),
+            "sec": {k: {"f": round(sum(v["f"]) / len(v["f"]), 1), "m": med(v["m"]), "q": v["q"]} for k, v in sec.items()}, "q": {k: round(100 * v[0] / v[1]) for k, v in q.items()}}
+def history_of(c, n):
+    return sorted([{"lesson": x["lesson"], "at": x["at"], "pct": round(100 * x["d"]["rf"] / x["d"]["tot"]) if x["d"]["tot"] else None} for x in latest_results() if x["cls"] == c and nk(x["name"]) == nk(n)], key=lambda x: x["at"])
+def roster_for(w):
+    out = []; byc = {}
+    for x in CLASSES: byc.setdefault(x["cls"], []).append(x["name"])
+    res = latest_results()
+    for c in sorted(byc):
+        if not may_see(w, c): continue
+        ow = OWNERS.get(c) or OWNER["user"]
+        st = []
+        for n in sorted(byc[c]):
+            h = {}
+            for b in BOOKS:
+                r = b["row"]
+                if r[3] == c and nk(r[4]) == nk(n) and not str(r[8]).startswith("In progress"): h[r[5]] = max(h.get(r[5], 0), r[0])
+            p = {x["lesson"]: (round(100 * x["d"]["rf"] / x["d"]["tot"]) if x["d"]["tot"] else None) for x in res if x["cls"] == c and nk(x["name"]) == nk(n)}
+            mine = [x for x in QF if x["cls"] == c and nk(x["name"]) == nk(n)]
+            st.append({"name": n, "h": h, "p": p, "need": len([x for x in mine if x["kind"] == "fixans" and x.get("status") == "waiting"]), "wait": len([x for x in mine if x["kind"] == "fix" and x.get("status") == "open"])})
+        acc = {a["u"]: a.get("name") or a["u"] for a in ACCOUNTS}
+        out.append({"cls": c, "owner": ow, "ownerName": "Owner" if ow == OWNER["user"] else acc.get(ow, ow), "mine": ow == w["user"] or (w["role"] == "owner" and not OWNERS.get(c)), "students": st})
+    return out
+
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def send(self, o):
@@ -294,6 +357,10 @@ class H(BaseHTTPRequestHandler):
             see = lambda x: may_see(w, x["cls"])
             return self.send({"ok": True, "at": now_ms(), "classes": {k: sorted(v) for k, v in o.items()}, "groups": {k: v["groups"] for k, v in EXTRA.items() if may_see(w, k.split("|")[0])}, "links": LINKS, "chapters": ch,
                 "bq": [{k: b[k] for k in ("cls", "name", "lesson", "attempt", "status", "at", "markedAt", "auto")} for b in BQ if see(b)], "notes": [{"cls": x["cls"], "name": x["name"], "at": x["at"], "ask": x["ask"]} for x in NOTES if see(x)], "replies": [{"cls": x["cls"], "name": x["name"], "at": x["at"], "answered": bool(x["text"])} for x in REPLIES if see(x)]})
+        if q.get("t") == "roster":
+            w = who(q)
+            if not w: return self.send({"ok": False, "error": "key"})
+            return self.send({"ok": True, "role": w["role"], "user": w["user"], "classes": roster_for(w)})
         if q.get("t") == "shelf":
             w = who(q)
             if not w: return self.send({"ok": False, "error": "key"})
@@ -365,7 +432,9 @@ class H(BaseHTTPRequestHandler):
             num = lambda l: int((_re.search(r"(\d+)\D*$", l) or [0, 0])[1]) if _re.search(r"(\d+)\D*$", l) else 0
             vers = lambda k: [{"id": b["row"][7], "at": b["row"][0], "summary": b["row"][8], "draft": False, "stats": b.get("stats")} for b in sorted([x for x in rows if x["row"][5] == k], key=lambda x: x["row"][0])]
             ch = [{"lesson": k, "title": e["b"]["row"][6], "at": e["b"]["row"][0], "times": sorted(e["at"]), "summary": e["b"]["row"][8], "html": e["b"]["html"], "stats": e["b"].get("stats"), "id": e["b"]["row"][7], "versions": vers(k), "qf": [x for x in QF if x["cls"] == (q.get("cls") or "").upper() and nk(x["name"]) == nk(q.get("name")) and x["lesson"] == k.upper() and x["kind"] in ("fb", "fix", "redo", "ok", "fixans", "fixmark")]} for k, e in sorted(by.items(), key=lambda kv: num(kv[0]))]
-            return self.send({"ok": True, "unit": q.get("unit"), "unitTitle": rows[0]["row"][2] if rows else "", "cls": (q.get("cls") or "").upper(), "name": q.get("name"), "chapters": ch, "redo": [r for r in redo_of(q.get("cls") or "", q.get("name")) if r["status"] != "replaced"], "canSet": may_edit(who(q), q.get("cls"))})
+            if who(q):
+                for c_ in ch: c_["cs"] = class_stats((q.get("cls") or "").upper(), c_["lesson"])
+            return self.send({"ok": True, "unit": q.get("unit"), "unitTitle": rows[0]["row"][2] if rows else "", "cls": (q.get("cls") or "").upper(), "name": q.get("name"), "chapters": ch, "redo": [r for r in redo_of(q.get("cls") or "", q.get("name")) if r["status"] != "replaced"], "canSet": may_edit(who(q), q.get("cls")), "hist": history_of((q.get("cls") or "").upper(), q.get("name")) if who(q) else []})
         if q.get("t") == "dump": return self.send({"live": LIVE, "handins": HANDINS, "marked": MARKED})
         self.send({"ok": True})
     def rt_post(self, d):
