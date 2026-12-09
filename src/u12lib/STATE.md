@@ -240,3 +240,12 @@ Design for the rest:
 - books.js legacyKeys(): hand-ins made before data-k markers get keys from block titles (tp-bronze-2 loose working; "Practice · Bronze Q1"; "L.O.n · Activity Qm (tier)" assuming 3 per tier; "Exit ticket A · Qn"; similar-question suffixes) and only where there's a notepad picture. Test: /tmp/mxt/t38_legacy.py (mock POST striphk strips markers).
 - Released home-only with an interim manifest (live lessons unchanged; dist restored from HEAD + new home): home dcff75f65f2d (1nmEmqoeGRqQ-BDw0LOVsecGoBtM1ZWjf), manifest 1fnc1VbupJuWO1jmApgbldr-QIyHyVHAq.
 - STILL HELD for the next lesson release: whiteboard snapshots (lesson.html). books.js change also reaches lessons then.
+
+## 2026-12-09 10:30 — FULL PUBLISH: book tools confirmations, folding, fixed answers in the book
+- J's 10:10 asks: (1) book-question buttons now flash a clear message and stay marked ("✓ Sent to Fix my mistakes" etc.); (2) Fix my mistakes cards show the question (HOME.lessonQ reads the lesson's `const L = {...}` with string-aware brace matching — lesson data is multi-line in builds); the student's fixed answer + working + mark show as "Fixed later" under the old work in the book and PDF; (3) books/PDF fold by lesson part (details.qt-part, Open/Close every part).
+- Also in this release (held since last night): whiteboard snapshots, U5-L5 changes, safescroll.
+- Drive: manifest 1S5-fts9mRsZAy_0JPiwQK6LtbXK1UsuV, home 72513da1fc0a (1q1KOqMtnqozxkq7GOJtBdTp5eWx3gUaK), 68 lessons 10:26–10:30.
+- Code.gs "9 Dec 2026 b (fixed answers in the book)" sent to J — needs paste + key + Manage deployments → New version.
+- Superseded, trash after the Firebase copy shows this manifest: homes dcff75/868ddb/b2efd6/0105283/5cbd74/803435/c344fa, all older manifests, lesson batches 23:33–23:37 and 19:31–19:35.
+- Tests: t39_book2, t40_lq, t38, t32, t30, t31, t24, t21, t36, t28, t33, t37 all pass.
+- NEXT: PDF book mockup (student + teacher) on the Design canvas; peer marking later.

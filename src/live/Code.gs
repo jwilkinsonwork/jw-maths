@@ -7,7 +7,7 @@
  */
 const TEACHER_KEY_HERE = "CHANGE-THIS-WORD";   // your key. Type it here once: the script remembers it, so later versions can be pasted in without retyping it.
 const FOLDER_NAME = "JW Maths hand-ins";
-const SCRIPT_VERSION = "9 Dec 2026 (taught lessons count in Outstanding work)";
+const SCRIPT_VERSION = "9 Dec 2026 b (fixed answers in the book)";
 // where the lessons themselves come from: built once, then every lesson page fetches the current copy through this script
 const TEACHER_KEY = teacherKey();
 function teacherKey() { // a key typed on line 8 is saved; when line 8 still says CHANGE-THIS-WORD, the saved key is used
@@ -1198,7 +1198,7 @@ function readBook(p) {
     let stats = null; try { stats = prog[r[7]] ? JSON.parse(prog[r[7]]) : null; } catch (e) { stats = null; }
     const versions = rows.filter(function (x) { return x[5] === k && (!draft(x) || x === r); }).sort(function (a, b) { return a[0] - b[0]; }).map(function (x) {
       let st = null; try { st = prog[x[7]] ? JSON.parse(prog[x[7]]) : null; } catch (e) { st = null; } return { id: x[7], at: x[0], summary: x[8], draft: draft(x), stats: st }; });
-    return { lesson: k, title: r[6], at: r[0], times: by[k].at.sort(), summary: r[8], html: html, stats: stats, id: r[7], versions: versions, qf: QF.filter(function (x) { return x.lesson === String(k).toUpperCase() && ["fb", "fix", "redo", "ok", "fixmark"].indexOf(x.kind) >= 0; }) }; });
+    return { lesson: k, title: r[6], at: r[0], times: by[k].at.sort(), summary: r[8], html: html, stats: stats, id: r[7], versions: versions, qf: QF.filter(function (x) { return x.lesson === String(k).toUpperCase() && ["fb", "fix", "redo", "ok", "fixans", "fixmark"].indexOf(x.kind) >= 0; }) }; }); // fixans: their later answer, shown under the question
   let redo = []; try { redo = redoRows().filter(function (r) { return r.cls === cls && nameKey(r.name) === nameKey(name) && r.status !== "replaced"; }); } catch (e) { /* none */ }
   return { ok: true, unit: unit, unitTitle: rows.length ? rows[0][2] : "", cls: cls, name: name, chapters: chapters, redo: redo, canSet: mayEdit(who(p), cls) };
 }

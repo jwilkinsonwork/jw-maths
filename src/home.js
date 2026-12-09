@@ -593,10 +593,13 @@ const HOME = (() => {
     const fbOf = (x) => (D.qf || []).filter((y) => y.kind === "fb" && y.lesson === x.lesson && y.k === x.k && y.text).map((y) => y.text);
     const lastMark = (x) => (D.qf || []).filter((y) => y.kind === "fixmark" && y.ch === x.id).sort((a, b) => b.at - a.at)[0];
     const sec = document.createElement("section"); sec.className = "fx-teach";
-    sec.innerHTML = `<h2 class="px-h">From your teacher</h2>${Q.map((x, i) => { const fb = fbOf(x), lm = lastMark(x); return `<article class="fix" data-q="${i}"><div class="fx-h"><span>${E(x.lesson)} · ${E(qName(x.k))}</span><span>${E(when(x.at))}</span></div><p class="fx-q">${E(x.q || "Look at this question in your book.")}</p>
+    sec.innerHTML = `<h2 class="px-h">From your teacher</h2>${Q.map((x, i) => { const fb = fbOf(x), lm = lastMark(x); return `<article class="fix" data-q="${i}"><div class="fx-h"><span>${E(x.lesson)} · ${E(qName(x.k))}</span><span>${E(when(x.at))}</span></div><p class="fx-q">${E(x.q || "")}</p><p class="small"><button type="button" class="link" data-mybook="${i}">See my first try and my teacher's marking in my book</button></p>
       ${fb.length ? `<p class="fx-tfb"><b>Your teacher:</b> ${fb.map(E).join("<br>")}</p>` : ""}${lm && lm.status === "wrong" ? `<p class="fx-tfb"><b>Not right yet.</b> ${E(lm.text || "Have another go.")}</p>` : ""}
       ${x.status === "answered" ? `<p class="fx-sent">✓ Sent. Your teacher will mark it.</p>` : `<p class="small muted">Write your working with the pen, then type your answer.</p><div data-pad></div><label class="fx-l">Your answer <input type="text" data-ans autocomplete="off"></label><div class="fx-btns"><span class="fx-n" data-n></span><button type="button" class="go small" data-send>Send to my teacher</button></div>`}</article>`; }).join("")}`;
     body.prepend(sec);
+    sec.querySelectorAll("[data-q]").forEach((card) => { const x = Q[+card.dataset.q]; if (x.q) return; const p = card.querySelector(".fx-q"); p.textContent = "Getting the question…";
+      lessonQ(x.lesson, x.k).then((r) => { if (r && r.q) { x.q = r.q; p.textContent = r.q; } else p.textContent = "Open your book to see this question: it's under " + qName(x.k) + "."; }).catch(() => { p.textContent = "Open your book to see this question: it's under " + qName(x.k) + "."; }); });
+    sec.querySelectorAll("[data-mybook]").forEach((b) => (b.onclick = () => { const x = Q[+b.dataset.mybook]; const r = (D.rows || []).find((y) => String(y[5]).toUpperCase() === String(x.lesson).toUpperCase()); if (!r) return; BOOKS.book({ unit: r[1], cls: me.cls, name: me.name, code: me.code, focusK: x.k }, null, r[5]); }));
     sec.querySelectorAll("[data-q]").forEach((card) => { const x = Q[+card.dataset.q], host = card.querySelector("[data-pad]"); if (!host) return;
       const pad = PAD.mount(host, {}), n = card.querySelector("[data-n]");
       card.querySelector("[data-send]").onclick = async (e) => { const a = card.querySelector("[data-ans]").value.trim(); if (pad.empty() && !a) { n.textContent = "Write your working or type your answer first."; return; }
@@ -895,6 +898,20 @@ const HOME = (() => {
     if (!t) { if (c && c.html) return c.html; throw new Error("empty page"); }
     idbPut(d, id, { v, html: t, at: Date.now() }); return t;
   }
+  // a question's words from the lesson itself (for hand-ins that didn't keep them): practice tp-<colour>-<n>, L.O. activity a<n>-<colour>-<n>, exit ticket exA<n>
+  const LQ = {};
+  async function lessonQ(lesson, k) {
+    const id = pid(lesson); let L = LQ[id];
+    if (!L) { const t = await lessonHTML(id), i = t.indexOf("const L = "); if (i < 0) return null; // the lesson's data: one JSON object, on one line or many
+      let d = 0, q = false, e = -1; for (let j = i + 10; j < t.length; j++) { const ch = t[j]; if (q) { if (ch === "\\") j++; else if (ch === '"') q = false; continue; } if (ch === '"') q = true; else if (ch === "{") d++; else if (ch === "}" && --d === 0) { e = j + 1; break; } }
+      if (e < 0) return null; try { L = LQ[id] = JSON.parse(t.slice(i + 10, e)); } catch (er) { return null; } }
+    const it = (x) => (!x ? null : Array.isArray(x) ? { q: x[1], a: x[2] } : { q: x.q, a: x.a });
+    k = String(k || "").replace(/~.*$/, ""); let m;
+    if ((m = k.match(/^tp-(\w+)-(\d+)$/))) return it(((L.tiered || {})[m[1]] || [])[+m[2]]);
+    if ((m = k.match(/^a(\d+)-(\w+)-(\d+)$/))) { const c = (L.cycles || [])[+m[1]], t = c && (c.activity || {}).tiers; return it(t && (t[m[2]] || [])[+m[3]]); }
+    if ((m = k.match(/^exA(\d+)$/))) return it((L.exitA || [])[+m[1]]);
+    return null;
+  }
   let openNow = null;
   async function openLesson(x, view) {
     if (!x) return; const id = pid(x.id);
@@ -913,5 +930,5 @@ const HOME = (() => {
     } catch (e) { lm.textContent = ""; host.innerHTML = `<div class="lesson-wait"><p><b>The lesson didn't open.</b><br>Lots of people may be opening it at once. Wait a few seconds, then try again.</p><button type="button" class="primary" data-again>Try again</button></div>`;
       host.querySelector("[data-again]").onclick = () => { close(); openLesson(x, view); }; }
   }
-  return { loading, brand: (px) => BRAND(px || 30), mark: (px) => MARK(px || 36), split, pwBox, relaunch, start, access, page, waitBar, get, post, E, when, day, lnum, first, openLesson, hsWrite, darkBtn, reloadBtn, pagesReady: () => pages.then(() => PAGES), catalogue: () => CAT, pid, inside, diagGroup };
+  return { loading, lessonQ, brand: (px) => BRAND(px || 30), mark: (px) => MARK(px || 36), split, pwBox, relaunch, start, access, page, waitBar, get, post, E, when, day, lnum, first, openLesson, hsWrite, darkBtn, reloadBtn, pagesReady: () => pages.then(() => PAGES), catalogue: () => CAT, pid, inside, diagGroup };
 })();
