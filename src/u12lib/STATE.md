@@ -310,3 +310,11 @@ Design for the rest:
 ## 2026-12-09 20:44 — HOME-ONLY: auto-set also asks Mostly wrong students to retry (Code.gs "9 Dec 2026 h")
 - autoAsk: a student who has done everything their category needs but whose marked answers are under the class pass mark (Math.round(100*right/(right+wrong)) < thr, teacher marks override) gets one Redo by "auto:wrong" for just the wrong ones ("Please have another go at these. They weren't right yet."). Separate once-per-lesson allowance from the "finish" request (by "auto"); an open request blocks both. Outstanding shows both as "↻ Auto-set". Logic tested in node with stubs (/tmp/autoask_test.js): finish → retry once → nothing repeated.
 - Drive: home 2132a0bc249e (1TQaHbOh3LxYl2ufMOODqQaU3opEKlcZ5), interim manifest 14bumoJGY7ewEiZUfVUskEWFSJhw86D7M (lessons = 20:31 batch).
+
+## 2026-12-09 21:09 — FULL PUBLISH (lessons only): STEP 1 of the board plan, boards open instantly
+- J's 3-step plan (20:54): 1) faster opening now; 2) live drawing over the live database behind a switch (off by default) with fallback; 3) additive RTDB rules for board paths only.
+- Step 1 (lesson.html): boardStarter() runs the script's gb start in the background; teacherBoard wraps io/ctl so requests wait for it (and retry it); whoIsHere() takes who's here from RTDB /p (RT.once, 1.5 s cap) with the script as fallback; slide boards open at once and set mon.b after the start succeeds; students open a whole-class board straight from mon.b (SBOARD.check in the RT mon handler); boards for chosen students write L/<lid>/ts/<uid>/int = b via rtTellBoard (cleared at remove/end; TOLD map). No rules or Code.gs change needed.
+- Timing with the mock at 1.5 s per script call (/tmp/bu/tslide_time.py, SCRIPT_DELAY env in mock): teacher 3.3 s → 0.3 s; students 5.4 s → 1.7 s.
+- Board tests pass: tslide, tboard10, tgroup, tlate, trejoin. tboard (old u5l1_live.html) and tgroup_rt (old typed-name join) fail the same on the old build: outdated.
+- Drive: 68 lessons 21:05–21:09, manifest 1SaPRfxSsalZ5zaFyqEy7z2ruLcg-RBFo (home unchanged 2132a0bc249e).
+- NEXT: step 2+3.

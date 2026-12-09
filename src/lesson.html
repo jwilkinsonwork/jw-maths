@@ -5246,7 +5246,7 @@ RT.ready.then((ok) => { if (!ok) return;
   RTS = {
     start() { if (me) return presence(); me = true; RT.gone(pbase() + "/gone", RT.TS); RT.update(pbase(), { gone: null }); presence();
       setInterval(() => { if (me) RT.update(pbase(), { at: RT.TS }); }, 15000);
-      let lastB = "", lastBump = null, firstMon = true; RT.on(RT.root() + "/mon", (m) => { if (m && m.b && m.b !== lastB) { lastB = m.b; if (window.__live) window.__live.beatSoon(30 + Math.random() * 1500, true); }
+      let lastB = "", lastBump = null, firstMon = true; RT.on(RT.root() + "/mon", (m) => { if (m && m.b && m.b !== lastB) { lastB = m.b; try { SBOARD.check(m.b); } catch (e) { /* the script's answer opens it instead */ } if (window.__live) window.__live.beatSoon(30 + Math.random() * 1500, true); }
         const bump = (m && m.bump) || null; if (bump !== lastBump && !firstMon && window.__live) window.__live.beatSoon(Math.random() * 2500, true); lastBump = bump; firstMon = false; // the teacher changed a board: ask the script which one I'm on
         if (m && m.revAt) { const mine = String(state.cls || "").trim().toUpperCase(), rev = {}; Object.entries(m.rev || {}).forEach(([q, x]) => { if (x && (!x.cls || x.cls === mine)) rev[RT.dec(q)] = x.at; }); applyReveals(rev); } const on = !!(m && m.on && Math.abs(RT.now() - (m.at || 0)) < 60000); if (on === monOn) return; monOn = on; if (on) everything(); else RT.set(base(), null); });
       setInterval(() => { RT.once(RT.root() + "/mon").then((m) => { const on = !!(m && m.on && Math.abs(RT.now() - (m.at || 0)) < 60000); if (!on && monOn) { monOn = false; RT.set(base(), null); } }).catch(() => {}); }, 30000);
@@ -5859,17 +5859,36 @@ function liveStatus(s, now) {
 let TB = null; // the board the teacher has open: { b, h }
 const TBK = () => `jw-board-${L.id}`;
 function boardBtns() { document.querySelectorAll(".lv-h [data-gb]").forEach((x) => { const on = TB && TB.h.alive; x.textContent = on ? `🖐 Back to the board (${TB.h.count})` : TB && TB.pending ? "🖐 Back to the board" : "🖐 Shared board"; x.classList.toggle("hot", !!(on || (TB && TB.pending))); }); }
+// the script's "start this board", run in the background so the board opens at once; everything the board asks waits for it, and it's tried again if it failed
+function boardStarter(payload, onKey) {
+  let p = null, j = null;
+  const go = () => (p = livePost(payload).then((r) => { if (r && r.ok) { j = r; return r; } p = null; if (r && r.error === "key") onKey && onKey(); throw new Error((r && r.error) || "no"); }, (e) => { p = null; throw e; }));
+  go();
+  return { ready: () => (j ? Promise.resolve(j) : p || go()), get done() { return !!j; } };
+}
+// who's in the lesson now, from the live database (no wait on the script); falls back to the script
+async function whoIsHere() {
+  if (RT.ok) { try { const ok = await Promise.race([RT.teacher(), new Promise((r) => setTimeout(() => r(false), 1500))]);
+      const v = ok ? await Promise.race([RT.once(RT.root() + "/p"), new Promise((r) => setTimeout(() => r(null), 1500))]) : null;
+      if (v && typeof v === "object") { const now = RT.now(), out = [];
+        Object.values(v).forEach((x) => { let q = {}; try { q = JSON.parse(x.p || "{}"); } catch (e) { return; } if (!q.name || (x.gone && x.gone >= (x.at || 0)) || now - (x.at || 0) > 120000) return;
+          const cls = String(q.cls || "").trim().toUpperCase(), name = String(q.name).trim(); out.push({ id: cls + "|" + name, name, cls }); });
+        if (out.length) return out; } } catch (e) { /* ask the script */ } }
+  try { const j = await liveGet({ t: "live" }); if (j && j.error === "key") return null; const now = (j && j.now) || Date.now();
+    return Object.entries((j && j.students) || {}).filter(([, s]) => !s.left && now - s.at < 120000).map(([id, s]) => ({ id, name: s.name, cls: s.cls })); } catch (e) { return []; }
+}
 function teacherBoard(b, mode, members, title, extra = {}) {
+  const st = extra.start || { ready: () => Promise.resolve({ ok: true }) }, w = (f) => async (...a) => { await st.ready(); return f(...a); };
   const ctl = {
-    nominate: (id, on) => livePost({ t: "gb", op: "nom", b, ids: [id], on: on ? 1 : 0 }),
-    setMode: (m) => livePost({ t: "gb", op: "mode", b, mode: m }),
-    add: async (have) => { const got = await pickStudents({ exclude: have, adding: true }); if (!got) return []; const r = await livePost({ t: "gb", op: "add", b, ids: got.list.map((x) => x.id) }); return r && r.ok ? got.list.filter((x) => r.mem.includes(x.id)) : []; },
-    remove: (id) => livePost({ t: "gb", op: "remove", b, ids: [id] }),
-    wipe: (id) => livePost({ t: "gb", op: "wipe", b, ids: [id] }),
+    nominate: w((id, on) => livePost({ t: "gb", op: "nom", b, ids: [id], on: on ? 1 : 0 })),
+    setMode: w((m) => livePost({ t: "gb", op: "mode", b, mode: m })),
+    add: w(async (have) => { const got = await pickStudents({ exclude: have, adding: true }); if (!got) return []; const r = await livePost({ t: "gb", op: "add", b, ids: got.list.map((x) => x.id) }); if (r && r.ok) rtTellBoard(r.mem.filter((x) => !have.includes(x)), b); return r && r.ok ? got.list.filter((x) => r.mem.includes(x.id)) : []; }),
+    remove: w((id) => { rtTellBoard([id], null, b); return livePost({ t: "gb", op: "remove", b, ids: [id] }); }),
+    wipe: w((id) => livePost({ t: "gb", op: "wipe", b, ids: [id] })),
   };
-  const io = { send: (n, data) => livePost({ t: "gbw", b, who: n, data }), poll: (since) => liveGet({ t: "gb", b, since: since || 0 }) };
+  const io = { send: w((n, data) => livePost({ t: "gbw", b, who: n, data })), poll: w((since) => liveGet({ t: "gb", b, since: since || 0 })) };
   const h = BOARD.open("t", title, io, { mode, members, ctl, onMin: boardBtns, bg: extra.bg || "", title: extra.title || "",
-    onEnd: () => { livePost({ t: "gb", op: "end", b }).catch(() => {}); if (extra.bg) RT.teacher().then((ok) => ok && RT.update(RT.root() + "/mon", { b: null })); TB = null; try { localStorage.removeItem(TBK()); } catch (e) { /* storage not available */ } boardBtns(); } });
+    onEnd: () => { livePost({ t: "gb", op: "end", b }).catch(() => {}); if (TOLD[b]) { rtTellBoard([...TOLD[b]], null); delete TOLD[b]; } if (extra.bg) RT.teacher().then((ok) => ok && RT.update(RT.root() + "/mon", { b: null })); TB = null; try { localStorage.removeItem(TBK()); } catch (e) { /* storage not available */ } boardBtns(); } });
   TB = { b, h, bg: extra.bg || "" }; try { localStorage.setItem(TBK(), b); } catch (e) { /* storage not available */ } boardBtns();
 }
 // ---------- the slide whiteboard: write on an I do / We do slide; the whole class gets the slide to do the We do ----------
@@ -5880,14 +5899,11 @@ async function startSlideBoard(i) {
   if (TB && TB.h && TB.h.alive) { if (TB.bg === String(i)) return TB.h.show();
     if (!(await uiAsk("You already have a board open. Close it for everyone and open the whiteboard for this slide?", "Close it and open this one", "Keep the open board"))) return TB.h.show();
     TB.h.close(); livePost({ t: "gb", op: "end", b: TB.b }).catch(() => {}); TB = null; }
-  let list = [];
-  try { const j = await liveGet({ t: "live" }); if (j && j.error === "key") return uiNote("Your teacher key wasn't right. Type it again in Live class.");
-    const now = (j && j.now) || Date.now(); list = Object.entries((j && j.students) || {}).filter(([, s]) => !s.left && now - s.at < 120000).map(([id, s]) => ({ id, name: s.name, cls: s.cls })); } catch (e) { /* the board still opens; students who join are added */ }
+  const list = await whoIsHere(); if (list === null) return uiNote("Your teacher key wasn't right. Type it again in Live class.");
   const b = "w" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  let j; try { j = await livePost({ t: "gb", op: "start", b, mode: "copy", ids: list.map((x) => x.id), bg: String(i), title, all: 1 }); } catch (e) { j = null; }
-  if (!j || !j.ok) return uiNote(j && j.error === "key" ? "Your teacher key wasn't right." : "Couldn't reach the live server. Check your key and try again.");
-  teacherBoard(b, "copy", list.filter((x) => j.mem.includes(x.id)), `✏️ ${title}: whiteboard`, { bg: String(i), title });
-  RT.teacher().then((ok) => ok && RT.update(RT.root() + "/mon", { b, bat: RT.TS })); // with the live database, students' screens switch at once
+  const start = boardStarter({ t: "gb", op: "start", b, mode: "copy", ids: list.map((x) => x.id), bg: String(i), title, all: 1 }, () => { uiNote("Your teacher key wasn't right. Type it again in Live class."); if (TB && TB.b === b && TB.h) TB.h.close(); });
+  teacherBoard(b, "copy", list, `✏️ ${title}: whiteboard`, { bg: String(i), title, start }); // on screen now; the list is put right by the board's first look at the script
+  start.ready().then(() => RT.teacher().then((ok) => ok && RT.update(RT.root() + "/mon", { b, bat: RT.TS })), () => {}); // with the live database, students' screens switch as soon as the board exists
 }
 document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-slideboard]"); if (!b) return; e.preventDefault(); e.stopPropagation(); const sl = b.closest(".slide"); if (sl) startSlideBoard(+sl.dataset.i); }, true);
 const SLIDEIMG = {};
@@ -5907,10 +5923,18 @@ function slideImage(i) { // a picture of a slide, for board thumbnails and stude
 async function startBoard(list, mode) {
   if (TB && TB.h && TB.h.alive) { if (!(await uiAsk(`You already have a shared board open with ${TB.h.count} student${TB.h.count === 1 ? "" : "s"}. Close it and start this one?`, "Close it and start this one", "Keep the open board"))) return TB.h.show(); TB.h.close(); livePost({ t: "gb", op: "end", b: TB.b }).catch(() => {}); TB = null; }
   const b = "b" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  let j; try { j = await livePost({ t: "gb", op: "start", b, mode, ids: list.map((x) => x.id) }); } catch (e) { j = null; }
-  if (!j || !j.ok) return uiNote(j && j.error === "key" ? "Your teacher key wasn't right." : "Couldn't reach the live server. Check your key and try again.");
-  const mem = list.filter((x) => j.mem.includes(x.id)); if (!mem.length) return uiNote("Those students aren't connected any more.");
-  teacherBoard(b, mode, mem, mem.length === 1 ? `🖐 Shared board with ${mem[0].name} (${mem[0].cls})` : `🖐 Shared board`);
+  const start = boardStarter({ t: "gb", op: "start", b, mode, ids: list.map((x) => x.id) }, () => { uiNote("Your teacher key wasn't right."); if (TB && TB.b === b && TB.h) TB.h.close(); });
+  teacherBoard(b, mode, list, list.length === 1 ? `🖐 Shared board with ${list[0].name} (${list[0].cls})` : `🖐 Shared board`, { start });
+  start.ready().then((j) => { if (!(j.mem || []).length && TB && TB.b === b && TB.h) { TB.h.close(); uiNote("Those students aren't connected any more."); return; } rtTellBoard(j.mem, b); }, () => {});
+}
+// each student's screen switches to the board at once (their "ts" in the live database; the script's next answer says the same)
+const TOLD = {}; // board → the students told about it through the live database (told again with null when it ends)
+async function rtTellBoard(ids, b, was) {
+  if (b) (TOLD[b] = TOLD[b] || new Set()), ids.forEach((x) => TOLD[b].add(x)); else if (was && TOLD[was]) ids.forEach((x) => TOLD[was].delete(x));
+  if (!RT.ok || !(ids || []).length) return; try { if (!(await RT.teacher())) return;
+    const want = new Set(ids.map((x) => String(x).toUpperCase())), up = {}, v = (await RT.once(RT.root() + "/p")) || {};
+    Object.entries(v).forEach(([uid, x]) => { let q = {}; try { q = JSON.parse(x.p || "{}"); } catch (e) { return; } const id = (String(q.cls || "").trim() + "|" + String(q.name || "").trim()).toUpperCase(); if (want.has(id)) up[`ts/${uid}/int`] = b || null; });
+    if (Object.keys(up).length) RT.update(RT.root(), up); } catch (e) { /* the script tells them instead */ }
 }
 // after a page reload: the board is still on the students' screens, so offer to go back to it
 async function rejoinBoard(check) {

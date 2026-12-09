@@ -152,6 +152,7 @@ class H(BaseHTTPRequestHandler):
         b = json.dumps(o).encode(); self.send_response(200); self.send_header("Content-Type","application/json"); self.send_header("Access-Control-Allow-Origin","*"); self.end_headers(); self.wfile.write(b)
     def do_GET(self):
         q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
+        if os.environ.get("SCRIPT_DELAY") and urlparse(self.path).path.endswith("/exec"): import time as _t; _t.sleep(float(os.environ["SCRIPT_DELAY"]))  # tests: as slow as the real Google script
         if urlparse(self.path).path.startswith("/page/"):  # test pages, served over http like Google Sites
             b = open("/tmp/bu/" + os.path.basename(urlparse(self.path).path), "rb").read(); self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8"); self.end_headers(); self.wfile.write(b); return
         if urlparse(self.path).path.endswith("/rt"): return self.send({"v": rt_get(q.get("path", ""))})
@@ -448,6 +449,7 @@ class H(BaseHTTPRequestHandler):
     def do_POST(self):
         d = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
         if urlparse(self.path).path.endswith("/rt"): return self.rt_post(d)
+        if os.environ.get("SCRIPT_DELAY") and urlparse(self.path).path.endswith("/exec"): import time as _t; _t.sleep(float(os.environ["SCRIPT_DELAY"]))
         if d.get("t") in ("beat", "bye"):
             m = LIVE.setdefault(d["lesson"], {}); i = d["cls"].upper() + "|" + d["name"]; now = int(time.time()*1000)
             if d["t"] == "bye":
