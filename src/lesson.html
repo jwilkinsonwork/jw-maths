@@ -1988,6 +1988,22 @@ function studentMCQ(m, key, num) {
 }
 // ---------- student page: whiteboard with pen and eraser ----------
 let WB = null; // strokes, kept while the page is open and saved with the lesson
+// whiteboard snapshots: the board as it was 1 minute after it's first used, again 1 minute after each later use, and just before it's cleared,
+// so the book shows how the work went, even what was wiped. Each stroke is kept once (state.wbLog.s by id); a snapshot lists the ids on the board then.
+const WBS = (() => {
+  const L = () => state.wbLog || (state.wbLog = { n: 0, s: {}, snaps: [] });
+  const ids = () => (WB || []).map((st) => { const g = L(); if (!st.i) { st.i = ++g.n; } if (!g.s[st.i]) g.s[st.i] = { tool: st.tool, col: st.col, size: st.size, pts: st.pts }; return st.i; });
+  let timer = 0, from = 0;
+  const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+  function snap(why) { clearTimeout(timer); timer = 0; const g = L(), now = ids(), last = g.snaps[g.snaps.length - 1];
+    if (!now.length || (last && same(last.ids, now))) { from = 0; return; }
+    g.snaps.push({ from: from || Date.now(), to: Date.now(), ids: now, why: why || "" }); if (g.snaps.length > 40) g.snaps.splice(1, 1); from = 0; save(); }
+  return {
+    used() { if (!from) from = Date.now(); if (!timer) timer = setTimeout(() => snap(""), 60000); }, // a stroke: start the minute if it isn't running
+    beforeClear() { snap("before it was cleared"); },
+    final() { clearTimeout(timer); timer = 0; const g = L(), now = ids(), last = g.snaps[g.snaps.length - 1]; return { snaps: g.snaps, log: g.s, end: now.length && !(last && same(last.ids, now)) ? now : null, from }; },
+  };
+})();
 function mountBoard() {
   if (!WB) { try { WB = JSON.parse(localStorage.getItem(SAVE + "-wb") || "[]"); } catch (e) { WB = []; } }
   const wrap = document.createElement("div"); wrap.className = "wb";
@@ -2014,7 +2030,7 @@ function mountBoard() {
     for (const ev of e.getCoalescedEvents ? e.getCoalescedEvents() : [e]) { const q = at(ev), l = cur.pts[cur.pts.length - 1]; if (Math.hypot(q[0] - l[0], q[1] - l[1]) >= 1.5) cur.pts.push(q); }
     const p = cur.pts, n = p.length; if (n < 2) return; style(cur); ctx.beginPath(); ctx.moveTo(p[Math.max(0, n - 3)][0], p[Math.max(0, n - 3)][1]); for (let i = Math.max(1, n - 2); i < n; i++) ctx.lineTo(p[i][0], p[i][1]); ctx.stroke(); if (RTS) RTS.wbCur(cur);
   });
-  const end = () => { if (!cur) return; cur = null; redraw(); if (RTS) RTS.wbCur(null); store(); };
+  const end = () => { if (!cur) return; cur = null; redraw(); if (RTS) RTS.wbCur(null); store(); WBS.used(); };
   cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
   const tools = wrap.querySelector(".wb-tools");
   tools.addEventListener("click", (e) => {
@@ -2023,7 +2039,7 @@ function mountBoard() {
     if (b.dataset.col) { col = b.dataset.col; tools.querySelectorAll(".wb-col").forEach((x) => x.classList.toggle("on", x === b)); if (tool !== "pen") tools.querySelector('[data-tool="pen"]').click(); }
     if (b.dataset.size) { size = +b.dataset.size; tools.querySelectorAll(".wb-size").forEach((x) => x.classList.toggle("on", x === b)); }
     if (b.dataset.act === "undo") { WB.pop(); redraw(); store(); }
-    if (b.dataset.act === "clear" && WB.length && confirmClear(b)) { WB.length = 0; redraw(); store(); }
+    if (b.dataset.act === "clear" && WB.length && confirmClear(b)) { WBS.beforeClear(); WB.length = 0; redraw(); store(); }
     if (b.dataset.act === "full") setMax(!wrap.classList.contains("wb-max"));
   });
   // two clicks to clear, so one slip doesn't wipe the board
@@ -5548,8 +5564,22 @@ function recordSummary() {
   return `<p style="margin:2px 0 8px">${lo ? `Answering from <b>${hm(lo)}</b> to <b>${hm(hi)}</b> on ${new Date(lo).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}. ` : ""}${cnt.q} answer-box questions checked: <b>${cnt.first}</b> right first time, <b>${cnt.later}</b> right after more tries, <b>${cnt.not}</b> not right yet. Answers revealed: ${cnt.shown}. Asked the teacher for help: ${cnt.help}. Notepad pages of working: ${cnt.pads}.</p>`;
 }
 /*BOOKS_JS*/
-function myBoardHTML() { // the Whiteboard tab, as a picture, so it's in the hand-in and the book
-  let s = WB; if (!s) { try { s = JSON.parse(localStorage.getItem(SAVE + "-wb") || "[]"); } catch (e) { s = []; } }
+function wbPicture(strokes) { // a list of whiteboard strokes as a picture
+  const s = (strokes || []).filter((x) => x && x.pts && x.pts.length); if (!s.length) return "";
+  let w = 0, h = 0; s.forEach((x) => x.pts.forEach((p) => { w = Math.max(w, p[0]); h = Math.max(h, p[1]); }));
+  const c = document.createElement("canvas"); c.width = Math.ceil(w + 30); c.height = Math.ceil(h + 30); const x = c.getContext("2d");
+  const ink = document.createElement("canvas"); ink.width = c.width; ink.height = c.height; s.forEach((st) => wbStroke(ink.getContext("2d"), st));
+  x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(ink, 0, 0); return c.toDataURL("image/jpeg", 0.85);
+}
+function myBoardHTML() { // the Whiteboard tab: a picture for each snapshot (1 minute after each use, and before each clear), then the board at hand-in
+  if (!WB) { try { WB = JSON.parse(localStorage.getItem(SAVE + "-wb") || "[]"); } catch (e) { WB = []; } }
+  const F = WBS.final(), pic = (ids) => wbPicture(ids.map((i) => F.log[i])), img = (src, alt) => `<img src="${src}" alt="${esc(alt)}" style="max-width:100%;border:1px solid #ccc;border-radius:6px">`;
+  if (F.snaps.length) {
+    const blocks = F.snaps.map((x, n) => { const src = pic(x.ids); return src ? `<div style="page-break-inside:avoid;margin:0 0 14px"><p style="margin:4px 0" class="small"><b>Whiteboard ${n + 1}</b> · ${hm(x.from)}–${hm(x.to)}${x.why ? ` · ${esc(x.why)}` : ""}</p>${img(src, `The whiteboard, ${hm(x.from)} to ${hm(x.to)}`)}</div>` : ""; });
+    const endSrc = F.end ? pic(F.end) : ""; if (endSrc) blocks.push(`<div style="page-break-inside:avoid;margin:0 0 14px"><p style="margin:4px 0" class="small"><b>Whiteboard ${F.snaps.length + 1}</b> · when they handed in</p>${img(endSrc, "The whiteboard when they handed in")}</div>`);
+    return `<h3 style="margin:18px 0 6px">My whiteboard</h3><p style="margin:0 0 8px" class="small">A picture of the board a minute after each time it was used, and before it was cleared.</p>` + blocks.join("");
+  }
+  let s = WB;
   s = (s || []).filter((x) => x && x.pts && x.pts.length); if (!s.length) return "";
   let w = 0, h = 0; s.forEach((x) => x.pts.forEach((p) => { w = Math.max(w, p[0]); h = Math.max(h, p[1]); }));
   const c = document.createElement("canvas"); c.width = Math.ceil(w + 30); c.height = Math.ceil(h + 30); const x = c.getContext("2d");

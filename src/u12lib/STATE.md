@@ -228,3 +228,9 @@ Design for the rest:
 - outstanding.js: "Lessons counted for <class>", "Taught live"/"Most of the class handed in" note, "Don't count it". Staff home section renamed "Lessons to complete".
 - Test: /tmp/mxt/t36_taught.py (mock mirrors the handed-in rule; the live rule is untested in the mock).
 - Drive: home 868ddb786bdb (1v0HSnUEGhVUcgl9NBxD4zHp85ZQez4Hd), manifest 1fHuN2i2oXQJHX0pc7nixHyR5bmnxYpZW. Superseded, still to trash after the copy: homes b2efd6/0105283/5cbd74/803435/c344fa, manifests 1NnXnJ…/1B7i2B…/1S_Mqrq…/1EojuK…/1Z_dY8…, the 19:31–19:35 lesson batch.
+
+## 2026-12-09 01:15 — READY, NOT PUBLISHED (lessons): whiteboard snapshots
+- J: the student's Whiteboard tab (not I do / We do boards) keeps separate pictures: 1 minute after it's first used, again 1 minute after each later use, and just before Clear; no duplicate when nothing changed; the board at hand-in last. lesson.html WBS (state.wbLog = { n, s: strokes by id, snaps: [{from,to,ids,why}] }, max 40), myBoardHTML → "Whiteboard n · hh:mm–hh:mm".
+- Test: /tmp/mxt/t37_wbsnap.py (Playwright clock).
+- Held so tonight's Firebase copy (manifest 00:21) finishes first. Next publish re-versions all lessons.
+- J's next idea (not started): students peer-mark each other's I do / We do.
