@@ -272,3 +272,12 @@ Design for the rest:
 - Code.gs "9 Dec 2026 d" (skipAsk, qAct kinds skipok/skipno) — sent to J.
 - Drive: home aa6b7f64396f (1LdPq6tI1-AwqP5PX9pAMPSAsQJoSF3Mp), interim manifest 1ye7MuLI2wPlieZD-pRJy1eK97qEjt5dj (lessons unchanged from 15:17 batch).
 - Tests t44_skip (refuse), t44b_skip (allow); t39/t24/t21/t32/t35/t43 pass.
+
+## 2026-12-09 17:51 — FULL PUBLISH: Feedback page cards open; reply and redo right there
+- home.js Feedback page: each item with a lesson + question is a <details> card (fbd). Opening it calls BOOKS.question (fetches the book once, cached 2 min) and shows that question's block as the book shows it (work, teacher's ink, marks, later boxes). Actions: fb/notepad → "Reply on my work" (PAD over their marked work + text → POST qreply kind reply); fix → "Answer it now" (goes to Fix my mistakes, scrolls to .fx-teach [data-fixid]); redo → "Do it again here" (PAD + answer → qreply kind redoans) or "Do it in the lesson instead"; all → "Open my book at this question". New items: "Redone/Fixed question ✓ right / not yet", "Your teacher read your reply" (+ their word back).
+- Code.gs "9 Dec 2026 e": qReply (reply → status new; redoans → source redo status answered, row waiting), qAct replyseen, fixmark also marks redo/redoans and drops the q:k part from the open Redo row when right (redoDropPart), roster need counts these, student home qf ink stripped to a flag (home lighter).
+- books.js: reply boxes (Their reply / Your reply, ✓ Read by the teacher + note) and "Done again" boxes under the question; exported question(host, o).
+- staff.js To mark: "Redone" rows (markFix) and "Reply" rows → replyView dialog (their ink + text, optional word back, ✓ Seen → qact replyseen).
+- Performance: nothing extra loads until a card is opened; replies are one small save; home payload smaller (no ink).
+- Drive: manifest 1mNrUmFvmQ8YWzd_yRSLKQ1mXyBDML8yJ, home d582612007de (1-iQjOcL2C9ledDsR3QQVvDAa2AnM-cTz), 68 lessons 17:47–17:51. Superseded (trash after copy): 15:17–15:21 batch, homes 38312e…/aa6b7f…, manifests 1zO1Ha…, 1ye7Mu….
+- Tests t45_fbreply (student reply + redo here → teacher To mark → seen/marked → student sees outcome, Redo list cleared, book shows both); t39/t43/t44/t44b/t42 pass.

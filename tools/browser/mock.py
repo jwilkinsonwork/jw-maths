@@ -311,7 +311,7 @@ class H(BaseHTTPRequestHandler):
             cl = {l: {"at": v["at"], "n": len(v["who"])} for l, v in done.items() if len(v["who"]) >= 2}
             lv = EXTRA.get(c + "|" + nk(n), {}).get("level")
             due = {"level": rule_of(c)["level"] if lv is None else lv, "thr": rule_of(c)["thr"], "sets": [{"lesson": x["lesson"], "title": x["title"], "at": x["at"], "due": x["due"]} for x in SETS if x["cls"] == c and (c + "|" + nk(n) + "|" + x["lesson"]) not in EXCUSED]}
-            return self.send({"ok": True, "due": due, "redo": [r for r in redo_of(c, n) if r["status"] in ("open", "done")], "parent": parent, "rows": [b["row"] for b in BOOKS if b["row"][3] == c and nk(b["row"][4]) == nk(n)], "stats": {b["row"][7]: json.dumps(b.get("stats")) for b in BOOKS if b["row"][3] == c and nk(b["row"][4]) == nk(n) and b.get("stats")}, "notes": notes, "bq": bq, "tests": [{k: t.get(k) for k in ("unit", "at", "score", "max", "inTime", "secs", "dg")} for t in UTESTS if t["cls"] == c and nk(t["name"]) == nk(n)], "links": LINKS, "settings": SETTINGS, "classLessons": cl, "qf": [x for x in QF if x["cls"] == c and nk(x["name"]) == nk(n) and x["kind"] != "ok"]})
+            return self.send({"ok": True, "due": due, "redo": [r for r in redo_of(c, n) if r["status"] in ("open", "done")], "parent": parent, "rows": [b["row"] for b in BOOKS if b["row"][3] == c and nk(b["row"][4]) == nk(n)], "stats": {b["row"][7]: json.dumps(b.get("stats")) for b in BOOKS if b["row"][3] == c and nk(b["row"][4]) == nk(n) and b.get("stats")}, "notes": notes, "bq": bq, "tests": [{k: t.get(k) for k in ("unit", "at", "score", "max", "inTime", "secs", "dg")} for t in UTESTS if t["cls"] == c and nk(t["name"]) == nk(n)], "links": LINKS, "settings": SETTINGS, "classLessons": cl, "qf": [dict(x, ink="1" if x.get("ink") else "") for x in QF if x["cls"] == c and nk(x["name"]) == nk(n) and x["kind"] != "ok"]})
         if q.get("t") == "staff":
             w = who(q)
             if not w: return self.send({"ok": False, "error": "key"})
@@ -431,7 +431,7 @@ class H(BaseHTTPRequestHandler):
             import re as _re
             num = lambda l: int((_re.search(r"(\d+)\D*$", l) or [0, 0])[1]) if _re.search(r"(\d+)\D*$", l) else 0
             vers = lambda k: [{"id": b["row"][7], "at": b["row"][0], "summary": b["row"][8], "draft": False, "stats": b.get("stats")} for b in sorted([x for x in rows if x["row"][5] == k], key=lambda x: x["row"][0])]
-            ch = [{"lesson": k, "title": e["b"]["row"][6], "at": e["b"]["row"][0], "times": sorted(e["at"]), "summary": e["b"]["row"][8], "html": e["b"]["html"], "stats": e["b"].get("stats"), "id": e["b"]["row"][7], "versions": vers(k), "qf": [x for x in QF if x["cls"] == (q.get("cls") or "").upper() and nk(x["name"]) == nk(q.get("name")) and x["lesson"] == k.upper() and x["kind"] in ("fb", "fix", "redo", "ok", "fixans", "fixmark")]} for k, e in sorted(by.items(), key=lambda kv: num(kv[0]))]
+            ch = [{"lesson": k, "title": e["b"]["row"][6], "at": e["b"]["row"][0], "times": sorted(e["at"]), "summary": e["b"]["row"][8], "html": e["b"]["html"], "stats": e["b"].get("stats"), "id": e["b"]["row"][7], "versions": vers(k), "qf": [x for x in QF if x["cls"] == (q.get("cls") or "").upper() and nk(x["name"]) == nk(q.get("name")) and x["lesson"] == k.upper() and x["kind"] in ("fb", "fix", "redo", "ok", "fixans", "fixmark", "reply", "replyseen", "redoans")]} for k, e in sorted(by.items(), key=lambda kv: num(kv[0]))]
             if who(q):
                 for c_ in ch: c_["cs"] = class_stats((q.get("cls") or "").upper(), c_["lesson"])
             return self.send({"ok": True, "unit": q.get("unit"), "unitTitle": rows[0]["row"][2] if rows else "", "cls": (q.get("cls") or "").upper(), "name": q.get("name"), "chapters": ch, "redo": [r for r in redo_of(q.get("cls") or "", q.get("name")) if r["status"] != "replaced"], "canSet": may_edit(who(q), q.get("cls")), "hist": history_of((q.get("cls") or "").upper(), q.get("name")) if who(q) else []})
@@ -602,13 +602,22 @@ class H(BaseHTTPRequestHandler):
             w = who(d); c = (d.get("cls") or "").upper()
             if not may_edit(w, c): return self.send({"ok": False, "error": "key"})
             kind = d.get("kind"); i = uuid.uuid4().hex[:12]; k = re.sub(r"[^\w~-]", "", str(d.get("k") or ""))[:60]; L = (d.get("lesson") or "").upper()
+            if kind == "replyseen":
+                for x in QF:
+                    if x["id"] == d.get("of") and x["kind"] == "reply": x["status"] = "seen"
             if kind in ("skipok", "skipno"):
                 for x in QF:
                     if x["id"] == d.get("of") and x["kind"] == "skip": x["status"] = "allowed" if kind == "skipok" else "refused"
             if kind == "fixmark":
+                was_redo = False
                 for x in QF:
-                    if x["id"] == d.get("of") and x["kind"] == "fix": x["status"] = "done" if d.get("right") else "open"
-                    if x["id"] == d.get("ans") and x["kind"] == "fixans": x["status"] = "marked"
+                    if x["id"] == d.get("of") and x["kind"] in ("fix", "redo"): x["status"] = "done" if d.get("right") else "open"; was_redo = was_redo or x["kind"] == "redo"
+                    if x["id"] == d.get("ans") and x["kind"] in ("fixans", "redoans"): x["status"] = "marked"
+                if was_redo and d.get("right"):
+                    for r in REDO:
+                        if r["cls"] == c and nk(r["name"]) == nk(d.get("name")) and r["lesson"] == L and r["status"] == "open" and ("q:" + k) in r["parts"]:
+                            r["parts"] = [p_ for p_ in r["parts"] if p_ != "q:" + k]
+                            if not r["parts"]: r["status"] = "done"; r["done"] = now_ms()
             QF.append({"at": now_ms(), "cls": c, "name": d.get("name"), "lesson": L, "ch": str(d.get("ch") or d.get("of") or ""), "k": k, "kind": kind, "text": d.get("text", ""), "ink": d.get("ink", ""), "by": w["user"], "id": i, "status": "open" if kind == "fix" else (("right" if d.get("right") else "wrong") if kind == "fixmark" else ""), "q": d.get("q", ""), "a": d.get("a", "")})
             if kind == "redo":
                 op = next((r for r in redo_of(c, d.get("name")) if r["lesson"] == L and r["status"] == "open"), None)
@@ -616,6 +625,17 @@ class H(BaseHTTPRequestHandler):
                 if op: op["status"] = "replaced"
                 REDO.append({"id": uuid.uuid4().hex[:12], "at": now_ms(), "cls": c, "name": d.get("name"), "lesson": L, "title": d.get("title", ""), "parts": ["all"] if (op and "all" in op["parts"]) else list(dict.fromkeys(parts)), "note": "Have another go at this question. Your working and my feedback are on your notepad.", "status": "open", "done": 0, "labels": dict((op or {}).get("labels") or {}, **{"q:" + k: d.get("label", k)})})
             return self.send({"ok": True, "id": i, "qf": [x for x in QF if x["cls"] == c and nk(x["name"]) == nk(d.get("name")) and x["lesson"] == L]})
+        if d.get("t") == "qreply":
+            if not can(d): return self.send({"ok": False, "error": "code"})
+            c = (d.get("cls") or "").upper(); kind = d.get("kind"); of = str(d.get("of") or ""); L = (d.get("lesson") or "").upper(); k = re.sub(r"[^\w~-]", "", str(d.get("k") or ""))[:60]
+            if kind not in ("reply", "redoans") or not (d.get("text") or d.get("ink")): return self.send({"ok": False, "error": "empty"})
+            q = d.get("q") or d.get("where") or ""; a = ""
+            if kind == "redoans":
+                src = next((x for x in QF if x["id"] == of and x["kind"] == "redo" and x["cls"] == c and nk(x["name"]) == nk(d.get("name"))), None)
+                if not src: return self.send({"ok": False, "error": "id"})
+                src["status"] = "answered"; q = src.get("q") or q; a = src.get("a") or ""
+            i = uuid.uuid4().hex[:12]; QF.append({"at": now_ms(), "cls": c, "name": d.get("name"), "lesson": L, "ch": of, "k": k, "kind": kind, "text": d.get("text", ""), "ink": d.get("ink", ""), "by": d.get("name"), "id": i, "status": "waiting" if kind == "redoans" else "new", "q": q, "a": a})
+            return self.send({"ok": True, "id": i})
         if d.get("t") == "skipask":
             if not can(d): return self.send({"ok": False, "error": "code"})
             c = (d.get("cls") or "").upper(); ch = re.sub(r"[^\w~-]", "", str(d.get("id") or ""))[:80]

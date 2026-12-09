@@ -7,7 +7,7 @@
  */
 const TEACHER_KEY_HERE = "CHANGE-THIS-WORD";   // your key. Type it here once: the script remembers it, so later versions can be pasted in without retyping it.
 const FOLDER_NAME = "JW Maths hand-ins";
-const SCRIPT_VERSION = "9 Dec 2026 d (asking to skip a Fix my mistakes question)";
+const SCRIPT_VERSION = "9 Dec 2026 e (replies and redos on the Feedback page)";
 // where the lessons themselves come from: built once, then every lesson page fetches the current copy through this script
 const TEACHER_KEY = teacherKey();
 function teacherKey() { // a key typed on line 8 is saved; when line 8 still says CHANGE-THIS-WORD, the saved key is used
@@ -59,6 +59,7 @@ function doPost(e) {
   if (d.t === "redo") return out(redoSet(d));
   if (d.t === "qact") return out(qAct(d)); // the teacher, on one question of a hand-in: feedback on the working, Fix my mistakes, redo in the lesson, or fine as it is
   if (d.t === "fixans") return out(fixAnswer(d)); // a student answers a question their teacher sent to Fix my mistakes
+  if (d.t === "qreply") return out(qReply(d)); // a student answers feedback on the Feedback page: a reply on their work, or a redo done there
   if (d.t === "skipask") return out(skipAsk(d)); // a student asks to skip a Fix my mistakes question: the teacher says yes or no
   if (d.t === "redomany") return out(redoMany(d));
   if (d.t === "setlesson") return out(setLesson(d));
@@ -468,12 +469,14 @@ const QF_HEAD = ["Time", "Class", "Name", "Lesson", "Chapter", "Key", "Kind", "T
 function qfRows() { return rowsOf("Question feedback", QF_HEAD).map(function (r) { return { at: new Date(r[0]).getTime(), cls: cleanCls(r[1]), name: cleanName(r[2]), lesson: String(r[3]).toUpperCase(), ch: String(r[4] || ""), k: String(r[5] || ""), kind: String(r[6] || ""), text: String(r[7] || ""), ink: String(r[8] || ""), by: String(r[9] || ""), id: String(r[10] || ""), status: String(r[11] || ""), q: String(r[12] || ""), a: String(r[13] || "") }; }); }
 function qAct(d) {
   const w = who(d), cls = cleanCls(d.cls), name = cleanName(d.name), lesson = clean(d.lesson, 10).toUpperCase(), kind = String(d.kind || ""), k = String(d.k || "").replace(/[^\w~-]/g, "").slice(0, 60);
-  if (!mayEdit(w, cls)) return { ok: false, error: "key" }; if (!name || !lesson || ["fb", "fix", "redo", "ok", "fixmark", "skipok", "skipno"].indexOf(kind) < 0) return { ok: false, error: "empty" };
+  if (!mayEdit(w, cls)) return { ok: false, error: "key" }; if (!name || !lesson || ["fb", "fix", "redo", "ok", "fixmark", "skipok", "skipno", "replyseen"].indexOf(kind) < 0) return { ok: false, error: "empty" };
   const id = newId(), sh = sheetOf("Question feedback", QF_HEAD);
   if (kind === "fixmark") { // marking the student's answer to a Fix my mistakes question: right closes it, not yet sends it back to them
-    const v = sh.getDataRange().getValues(); for (let i = 1; i < v.length; i++) if (String(v[i][10]) === String(d.of) && String(v[i][6]) === "fix") sh.getRange(i + 1, 12).setValue(d.right ? "done" : "open");
-    for (let i = 1; i < v.length; i++) if (String(v[i][10]) === String(d.ans) && String(v[i][6]) === "fixans") sh.getRange(i + 1, 12).setValue("marked");
+    const v = sh.getDataRange().getValues(); let wasRedo = false; for (let i = 1; i < v.length; i++) if (String(v[i][10]) === String(d.of) && (String(v[i][6]) === "fix" || String(v[i][6]) === "redo")) { sh.getRange(i + 1, 12).setValue(d.right ? "done" : "open"); if (String(v[i][6]) === "redo") wasRedo = true; }
+    for (let i = 1; i < v.length; i++) if (String(v[i][10]) === String(d.ans) && (String(v[i][6]) === "fixans" || String(v[i][6]) === "redoans")) sh.getRange(i + 1, 12).setValue("marked");
+    if (wasRedo && d.right && k) try { redoDropPart(cls, name, lesson, "q:" + k); } catch (e) { /* the mark is saved */ }
   }
+  if (kind === "replyseen") { const v = sh.getDataRange().getValues(); for (let i = 1; i < v.length; i++) if (String(v[i][10]) === String(d.of) && String(v[i][6]) === "reply") sh.getRange(i + 1, 12).setValue("seen"); }
   if (kind === "skipok" || kind === "skipno") { // the teacher's answer to a request to skip a Fix my mistakes question
     const v = sh.getDataRange().getValues(); for (let i = 1; i < v.length; i++) if (String(v[i][10]) === String(d.of) && String(v[i][6]) === "skip") sh.getRange(i + 1, 12).setValue(kind === "skipok" ? "allowed" : "refused");
   }
@@ -486,6 +489,22 @@ function qAct(d) {
     if (!r.ok) return r;
   }
   return { ok: true, id: id, qf: qfRows().filter(function (x) { return x.cls === cls && nameKey(x.name) === nameKey(name) && x.lesson === lesson; }) };
+}
+function qReply(d) {
+  if (!canRead(d)) return { ok: false, error: "code" };
+  const cls = cleanCls(d.cls), name = cleanName(d.name), lesson = clean(d.lesson, 10).toUpperCase(), kind = String(d.kind || ""), of = String(d.of || ""), k = String(d.k || "").replace(/[^\w~-]/g, "").slice(0, 60);
+  if (!name || !lesson || ["reply", "redoans"].indexOf(kind) < 0) return { ok: false, error: "empty" }; if (!String(d.text || "").trim() && !String(d.ink || "").trim()) return { ok: false, error: "empty" };
+  const sh = sheetOf("Question feedback", QF_HEAD), id = newId(); let q = String(d.q || d.where || ""), a = "";
+  if (kind === "redoans") { const src = qfRows().filter(function (x) { return x.id === of && x.kind === "redo" && x.cls === cls && nameKey(x.name) === nameKey(name); })[0]; if (!src) return { ok: false, error: "id" };
+    q = src.q || q; a = src.a || ""; const v = sh.getDataRange().getValues(); for (let i = 1; i < v.length; i++) if (String(v[i][10]) === of) sh.getRange(i + 1, 12).setValue("answered"); }
+  sh.appendRow([new Date(), cls, name, lesson, of, k, kind, String(d.text || "").slice(0, 3000), String(d.ink || "").slice(0, 45000), name, id, kind === "redoans" ? "waiting" : "new", q.slice(0, 2000), a.slice(0, 1000)]);
+  return { ok: true, id: id };
+}
+function redoDropPart(cls, name, lesson, part) { // a question redone on the Feedback page and marked right: it's no longer part of the lesson redo
+  const sh = sheetOf("Redo", REDO_HEAD), v = sh.getDataRange().getValues();
+  for (let i = 1; i < v.length; i++) if (cleanCls(v[i][2]) === cls && nameKey(v[i][3]) === nameKey(name) && String(v[i][4]).toUpperCase() === lesson && String(v[i][8] || "open") === "open") {
+    const parts = String(v[i][6] || "").split(",").filter(String); if (parts.indexOf(part) < 0) continue; const left = parts.filter(function (x) { return x !== part; });
+    if (left.length) sh.getRange(i + 1, 7).setValue(left.join(",")); else sh.getRange(i + 1, 9, 1, 2).setValues([["done", new Date()]]); }
 }
 function skipAsk(d) {
   if (!canRead(d)) return { ok: false, error: "code" };
@@ -539,7 +558,7 @@ function mine(p) {
     rowsOf("Excused", EXC_HEAD).forEach(function (x) { if (cleanCls(x[0]) === cls && nameKey(x[1]) === nameKey(name)) exc[String(x[2]).toUpperCase()] = 1; });
     due = { level: e && e.level !== null && e.level !== undefined ? e.level : r.level, thr: r.thr, sets: setRows().filter(function (x) { return x.cls === cls && !exc[x.lesson]; }).map(function (x) { return { lesson: x.lesson, title: x.title, at: x.at, due: x.due }; }) };
   } catch (e) { due = null; }
-  let qf = []; try { qf = qfRows().filter(me).filter(function (x) { return x.kind !== "ok"; }); } catch (e) { /* none yet */ }
+  let qf = []; try { qf = qfRows().filter(me).filter(function (x) { return x.kind !== "ok"; }).map(function (x) { return Object.assign({}, x, { ink: x.ink ? "1" : "" }); }); } catch (e) { /* none yet */ } // ink stays out: the Feedback page reads it from the book when a card is opened
   return { ok: true, parent: parent, rows: own, stats: stats, notes: notes, bq: bq, tests: tests, redo: redo, links: lessonLinks(), settings: settings(), classLessons: classLessons, due: due, qf: qf };
 }
 // each chapter's progress record (the Books sheet's last column), by file id. Kept in the cache (6 hours) so a whole class
@@ -609,7 +628,7 @@ function staffData(p) {
   const see = function (x) { return maySee(w, x.cls); }, cl = classLists(), classes = {}; Object.keys(cl).forEach(function (c) { if (maySee(w, c)) classes[c] = cl[c]; });
   const ex = extras(), out_ = { ok: true, role: w.role, name: w.name, user: w.user, mustChange: !!w.mc, classes: classes, settings: settings(), links: lessonLinks(),
     bq: bqRows().filter(see), notes: noteRows().filter(see), replies: replyRows().filter(see), groups: {} };
-  try { out_.qf = qfRows().filter(see).map(function (x) { return x.kind === "fixans" && x.status === "waiting" ? x : Object.assign({}, x, { ink: "" }); }); } catch (e) { out_.qf = []; }
+  try { out_.qf = qfRows().filter(see).map(function (x) { return (x.kind === "fixans" || x.kind === "redoans") && x.status === "waiting" || x.kind === "reply" && x.status === "new" ? x : Object.assign({}, x, { ink: "" }); }); } catch (e) { out_.qf = []; }
   try { out_.stuck = stuckRows().filter(function (x) { return see(x) && (x.status === "open" || Date.now() - x.seen < 14 * 864e5); }); } catch (e) { out_.stuck = []; }
   Object.keys(ex).forEach(function (k) { if (maySee(w, k.split("|")[0])) out_.groups[k] = ex[k].groups; });
   if (w.role !== "leader") { out_.pcodes = {}; Object.keys(ex).forEach(function (k) { if (ex[k].pcode && mayEdit(w, k.split("|")[0])) out_.pcodes[k] = ex[k].pcode; }); }
@@ -1256,7 +1275,7 @@ function rosterFor(w) {
   Object.keys(lists).sort().forEach(function (c) { if (!maySee(w, c)) return; const ow = own[c] || ou;
     out.push({ cls: c, owner: ow, ownerName: ow === ou ? "Owner" : acc[ow] || ow, mine: ow === w.user || (w.role === "owner" && !own[c]),
       students: lists[c].map(function (n) { const k = c + "|" + nameKey(n), mine = qf.filter(function (x) { return x.cls === c && nameKey(x.name) === nameKey(n); });
-        return { name: n, h: handed[k] || {}, p: pct[k] || {}, need: mine.filter(function (x) { return x.kind === "fixans" && x.status === "waiting"; }).length, wait: mine.filter(function (x) { return x.kind === "fix" && x.status === "open"; }).length }; }) }); });
+        return { name: n, h: handed[k] || {}, p: pct[k] || {}, need: mine.filter(function (x) { return (x.kind === "fixans" || x.kind === "redoans") && x.status === "waiting" || x.kind === "reply" && x.status === "new" || x.kind === "skip" && x.status === "asked"; }).length, wait: mine.filter(function (x) { return x.kind === "fix" && x.status === "open"; }).length }; }) }); });
   return out;
 }
 // one student's book for one unit: the latest hand-in of each lesson, in lesson order
@@ -1273,7 +1292,7 @@ function readBook(p) {
     let stats = null; try { stats = prog[r[7]] ? JSON.parse(prog[r[7]]) : null; } catch (e) { stats = null; }
     const versions = rows.filter(function (x) { return x[5] === k && (!draft(x) || x === r); }).sort(function (a, b) { return a[0] - b[0]; }).map(function (x) {
       let st = null; try { st = prog[x[7]] ? JSON.parse(prog[x[7]]) : null; } catch (e) { st = null; } return { id: x[7], at: x[0], summary: x[8], draft: draft(x), stats: st }; });
-    return { lesson: k, title: r[6], at: r[0], times: by[k].at.sort(), summary: r[8], html: html, stats: stats, id: r[7], versions: versions, qf: QF.filter(function (x) { return x.lesson === String(k).toUpperCase() && ["fb", "fix", "redo", "ok", "fixans", "fixmark"].indexOf(x.kind) >= 0; }) }; }); // fixans: their later answer, shown under the question
+    return { lesson: k, title: r[6], at: r[0], times: by[k].at.sort(), summary: r[8], html: html, stats: stats, id: r[7], versions: versions, qf: QF.filter(function (x) { return x.lesson === String(k).toUpperCase() && ["fb", "fix", "redo", "ok", "fixans", "fixmark", "reply", "replyseen", "redoans"].indexOf(x.kind) >= 0; }) }; }); // fixans: their later answer, shown under the question
   let redo = []; try { redo = redoRows().filter(function (r) { return r.cls === cls && nameKey(r.name) === nameKey(name) && r.status !== "replaced"; }); } catch (e) { /* none */ }
   const wh = p.key ? who(p) : null; let hist = [];
   if (wh) { chapters.forEach(function (c) { try { c.cs = classStats(cls, c.lesson); } catch (e) { c.cs = null; } }); try { hist = historyOf(cls, name); } catch (e) { hist = []; } } // class figures are for staff only

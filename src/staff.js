@@ -125,14 +125,30 @@ const STAFF = (() => {
         out.push({ kind: "prac", cls: c.cls, name: c.name, lesson: c.lesson, unit: c.unit, title: c.title, k, at: c.at }); }); });
     return out.sort((a, b) => a.at - b.at);
   }
-  const fixToMark = () => (S.qf || []).filter((x) => (x.kind === "fixans" && x.status === "waiting") || (x.kind === "skip" && x.status === "asked")).sort((a, b) => a.at - b.at);
+  const fixToMark = () => (S.qf || []).filter((x) => ((x.kind === "fixans" || x.kind === "redoans") && x.status === "waiting") || (x.kind === "skip" && x.status === "asked") || (x.kind === "reply" && x.status === "new")).sort((a, b) => a.at - b.at);
   const tmRow = (x) => x.kind === "prac" ? `<button type="button" class="sh-row sh-rowb" data-prac="${E(x.cls)}|${E(x.name)}|${E(x.unit)}|${E(x.lesson)}|${E(x.k)}"><div><b>${E(x.name)}</b> <span class="muted">· ${E(x.lesson)} ${E(qName(x.k))}</span><small>${E(x.cls)} · they marked it not fully right · handed in ${E(when(x.at))}</small></div><span class="sh-pill bad">Practice</span></button>`
+    : x.kind === "reply" ? `<button type="button" class="sh-row sh-rowb" data-reply="${E(x.id)}"><div><b>${E(x.name)}</b> <span class="muted">· ${E(x.lesson)} ${E(qName(x.k))}</span><small>${E(x.cls)} · wrote back about your feedback · ${E(when(x.at))}</small></div><span class="sh-pill">Reply</span></button>`
     : x.kind === "skip" ? `<button type="button" class="sh-row sh-rowb" data-skip="${E(x.id)}"><div><b>${E(x.name)}</b> <span class="muted">· ${E(x.lesson)}</span><small>${E(x.cls)} · asked to skip a Fix my mistakes question · ${E(when(x.at))}</small></div><span class="sh-pill">Asked to skip</span></button>`
-    : `<button type="button" class="sh-row sh-rowb" data-fixans="${E(x.id)}"><div><b>${E(x.name)}</b> <span class="muted">· ${E(x.lesson)} ${E(qName(x.k))}</span><small>${E(x.cls)} · answered ${E(when(x.at))}</small></div><span class="sh-pill">Fix my mistakes</span></button>`;
+    : `<button type="button" class="sh-row sh-rowb" data-fixans="${E(x.id)}"><div><b>${E(x.name)}</b> <span class="muted">· ${E(x.lesson)} ${E(qName(x.k))}</span><small>${E(x.cls)} · answered ${E(when(x.at))}</small></div><span class="sh-pill">${x.kind === "redoans" ? "Redone" : "Fix my mistakes"}</span></button>`;
   function wireToMark(m, redraw) {
     m.querySelectorAll("[data-prac]").forEach((b) => (b.onclick = () => { const [c, n, u, l, k] = b.dataset.prac.split("|"); BOOKS.book({ unit: u, cls: c, name: n, key: key(), focusK: k }, () => { refresh().then(() => redraw && redraw()); }, l); }));
     m.querySelectorAll("[data-fixans]").forEach((b) => (b.onclick = () => markFix((S.qf || []).find((x) => x.id === b.dataset.fixans), redraw)));
     m.querySelectorAll("[data-skip]").forEach((b) => (b.onclick = () => skipAnswer((S.qf || []).find((x) => x.id === b.dataset.skip), redraw)));
+    m.querySelectorAll("[data-reply]").forEach((b) => (b.onclick = () => replyView((S.qf || []).find((x) => x.id === b.dataset.reply), redraw)));
+  }
+  // a student wrote back about feedback, on the Feedback page: read it, add a word if you like, mark it seen
+  function replyView(x, redraw) {
+    if (!x) return; const ov = document.createElement("div"); ov.className = "qt-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Their reply");
+    ov.innerHTML = `<div class="qt-win"><div class="qt-head"><b>${E(x.name)} · ${E(x.lesson)} ${E(qName(x.k))} · their reply</b><span class="sp"></span><button type="button" data-x>Close</button></div>${x.q ? `<p class="qt-q">${E(x.q)}</p>` : ""}
+      ${x.text ? `<p><b>They wrote:</b> ${E(x.text)}</p>` : ""}${x.ink && x.ink.length > 2 ? `<div class="qt-l">What they wrote on their work</div><div data-pad></div>` : ""}
+      <label class="qt-l" for="rp-t">A word back</label><textarea id="rp-t" rows="2" placeholder="Optional. They see it on their Feedback page."></textarea>
+      <div class="qt-foot"><span class="qt-n" data-n></span><span class="sp"></span><button type="button" class="go" data-ok>✓ Seen</button></div></div>`;
+    document.body.appendChild(ov); const host = ov.querySelector("[data-pad]"), pad = host ? PAD.mount(host, { base: x.ink, pens: [["#1E8E3E", "Green"]] }) : null, n = ov.querySelector("[data-n]");
+    const shut = () => { if (pad && pad.destroy) pad.destroy(); ov.remove(); }; ov.querySelector("[data-x]").onclick = shut; ov.querySelector("[data-ok]").focus();
+    ov.querySelector("[data-ok]").onclick = async (e) => { e.target.disabled = true; n.textContent = "Saving…";
+      try { const j = await post({ t: "qact", key: key(), kind: "replyseen", cls: x.cls, name: x.name, lesson: x.lesson, k: x.k, of: x.id, ch: x.id, text: ov.querySelector("#rp-t").value.trim() }); if (!j.ok) throw new Error(j.error || "no");
+        x.status = "seen"; n.textContent = "✓ Marked as seen."; setTimeout(() => { shut(); if (redraw) redraw(); }, 1000); }
+      catch (er) { e.target.disabled = false; n.textContent = "Couldn't save. Try again."; } };
   }
   // a student asks to skip a Fix my mistakes question: let them, or say they must do it
   function skipAnswer(x, redraw) {

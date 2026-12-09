@@ -514,12 +514,14 @@ const HOME = (() => {
     const items = [], S = myStats();
     (D.notes || []).forEach((n) => items.push({ at: +n.at, kind: "note", lesson: n.lesson || "", title: n.ask ? "A note to answer" : "A note from your teacher", text: n.text, extra: n.reply ? `Your answer: ${n.reply}` : n.ask ? "Not answered yet: answer it on your home page." : "" }));
     (D.bq || []).filter((b) => b.status === "correct" || b.status === "try again").forEach((b) => items.push({ at: +b.markedAt || +b.at, kind: b.status === "correct" ? "ok" : "again", lesson: b.lesson, title: `Book question ${b.status === "correct" ? "✓ correct" : "· try again"}`, text: b.fb || (b.status === "correct" ? "Marked correct." : "Your teacher wants you to try a new question."), extra: b.q ? `The question: ${b.q}` : "" }));
-    (D.qf || []).forEach((x) => { const where = `${qName(x.k)}`;
-      if (x.kind === "fb") items.push({ at: +x.at, kind: "pad", lesson: x.lesson, title: `On your working · ${where}`, text: x.text || "Your teacher wrote on your working.", extra: x.ink ? "Your teacher wrote on your working in green: see it in your book, or on the notepad in the lesson." : "" });
-      else if (x.kind === "fix") items.push({ at: +x.at, kind: "again", lesson: x.lesson, title: `A question to fix · ${where}`, text: "Your teacher sent this question to Fix my mistakes. Answer it there.", extra: "" });
-      else if (x.kind === "redo") items.push({ at: +x.at, kind: "again", lesson: x.lesson, title: `Redo in the lesson · ${where}`, text: "Your teacher asked you to have another go at this question in the lesson. Your working and their feedback are on your notepad.", extra: "" });
-      else if (x.kind === "fixmark") items.push({ at: +x.at, kind: x.status === "right" ? "ok" : "again", lesson: x.lesson, title: `Fixed question ${x.status === "right" ? "✓ right" : "· try again"} · ${where}`, text: x.text || (x.status === "right" ? "Marked right." : "Not right yet: have another go in Fix my mistakes."), extra: "" }); });
-    Object.keys(S).forEach((lid) => arr(S[lid].s.fb).forEach((f) => { if (!f || (!f.words && !f.marks)) return; items.push({ at: S[lid].at, kind: "pad", lesson: lid, title: `On your notepad · ${f.where}`, text: f.words || "Your teacher wrote on this page (see your book).", extra: "" }); }));
+    const Q = D.qf || [], src = (id) => Q.find((y) => y.id === id) || {};
+    Q.forEach((x) => { const where = `${qName(x.k)}`, base = { lesson: x.lesson, k: x.k, src: x };
+      if (x.kind === "fb") items.push(Object.assign({ at: +x.at, kind: "pad", act: "reply", title: `On your working · ${where}`, text: x.text || "Your teacher wrote on your working.", extra: "" }, base));
+      else if (x.kind === "fix") items.push(Object.assign({ at: +x.at, kind: "again", act: "fix", title: `A question to fix · ${where}`, text: x.status === "answered" ? "You've answered it. Your teacher will mark it." : x.status === "done" ? "Fixed and marked right." : "Your teacher sent this question to Fix my mistakes. Open this to see your work, then answer it.", extra: "" }, base));
+      else if (x.kind === "redo") items.push(Object.assign({ at: +x.at, kind: "again", act: "redo", title: `Redo · ${where}`, text: x.status === "answered" ? "You've done it again. Your teacher will mark it." : x.status === "done" ? "Done again and marked right." : "Your teacher asked you to have another go at this question. Open this to see your work and do it here, or in the lesson.", extra: "" }, base));
+      else if (x.kind === "fixmark") { const of = src(x.ch); items.push(Object.assign({ at: +x.at, kind: x.status === "right" ? "ok" : "again", act: x.status === "right" ? "" : of.kind === "redo" ? "redo" : "fix", title: `${of.kind === "redo" ? "Redone" : "Fixed"} question ${x.status === "right" ? "✓ right" : "· not yet"} · ${where}`, text: x.text || (x.status === "right" ? "Marked right." : "Not right yet: have another go."), extra: "" }, base, { src: of.id ? of : x })); }
+      else if (x.kind === "replyseen") { const r = src(x.ch); items.push(Object.assign({ at: +x.at, kind: "ok", act: "", title: `Your teacher read your reply · ${qName(r.k || x.k)}`, text: x.text || "Your teacher has read what you wrote back.", extra: "" }, base, { k: r.k || x.k })); } });
+    Object.keys(S).forEach((lid) => arr(S[lid].s.fb).forEach((f) => { if (!f || (!f.words && !f.marks)) return; items.push({ at: S[lid].at, kind: "pad", act: "reply", lesson: lid, where: f.where, title: `On your notepad · ${f.where}`, text: f.words || "Your teacher wrote on this page.", extra: "" }); }));
     return items.sort((a, b) => b.at - a.at);
   }
   const fbNew = () => { const seen = lsGet("jw-fbseen:" + myKey(), 0); return feedbackItems().filter((x) => x.at > seen).length; };
@@ -593,7 +595,7 @@ const HOME = (() => {
     const fbOf = (x) => (D.qf || []).filter((y) => y.kind === "fb" && y.lesson === x.lesson && y.k === x.k && y.text).map((y) => y.text);
     const lastMark = (x) => (D.qf || []).filter((y) => y.kind === "fixmark" && y.ch === x.id).sort((a, b) => b.at - a.at)[0];
     const sec = document.createElement("section"); sec.className = "fx-teach";
-    sec.innerHTML = `<h2 class="px-h">From your teacher</h2>${Q.map((x, i) => { const fb = fbOf(x), lm = lastMark(x); return `<article class="fix" data-q="${i}"><div class="fx-h"><span>${E(x.lesson)} · ${E(qName(x.k))}</span><span>${E(when(x.at))}</span></div><p class="fx-q">${E(x.q || "")}</p><p class="small"><button type="button" class="link" data-mybook="${i}">See my first try and my teacher's marking in my book</button></p>
+    sec.innerHTML = `<h2 class="px-h">From your teacher</h2>${Q.map((x, i) => { const fb = fbOf(x), lm = lastMark(x); return `<article class="fix" data-q="${i}" data-fixid="${E(x.id)}"><div class="fx-h"><span>${E(x.lesson)} · ${E(qName(x.k))}</span><span>${E(when(x.at))}</span></div><p class="fx-q">${E(x.q || "")}</p><p class="small"><button type="button" class="link" data-mybook="${i}">See my first try and my teacher's marking in my book</button></p>
       ${fb.length ? `<p class="fx-tfb"><b>Your teacher:</b> ${fb.map(E).join("<br>")}</p>` : ""}${lm && lm.status === "wrong" ? `<p class="fx-tfb"><b>Not right yet.</b> ${E(lm.text || "Have another go.")}</p>` : ""}
       ${x.status === "answered" ? `<p class="fx-sent">✓ Sent. Your teacher will mark it.</p>` : `<p class="small muted">Write your working with the pen, then type your answer.</p><div data-pad></div><label class="fx-l">Your answer <input type="text" data-ans autocomplete="off"></label><div class="fx-btns"><span class="fx-n" data-n></span><button type="button" class="go small" data-send>Send to my teacher</button></div>`}</article>`; }).join("")}`;
     body.prepend(sec);
@@ -632,10 +634,44 @@ const HOME = (() => {
       const next = () => { const q = pickFrom(bankFor(lid), lid + "p" + n); area.innerHTML = `<article class="fix"><div class="fx-h"><span>${E(lid)} · practice</span><span>question ${n + 1}</span></div><div data-try>${practiceHTML(q)}</div><div class="fx-btns"><button type="button" class="go small" data-next>Next question</button></div></article>`; bindPractice(area, q); area.querySelector("[data-next]").onclick = () => { n++; next(); }; const i = area.querySelector("input"); if (i) i.focus(); };
       body.querySelectorAll("[data-prac]").forEach((z) => z.classList.toggle("on", z === b)); next(); area.scrollIntoView({ behavior: "smooth", block: "nearest" }); }; });
   }
+
+  // one piece of feedback, opened: their work as the book shows it, then what they can do about it right here
+  async function fbOpen(x, host) {
+    const r = (D.rows || []).find((y) => String(y[5]).toUpperCase() === String(x.lesson).toUpperCase()); if (!r) { host.innerHTML = `<p class="muted">This lesson isn't in your book yet.</p>`; return; }
+    host.innerHTML = `<div data-qv></div><div class="fb-acts" data-acts></div>`;
+    const got = await BOOKS.question(host.querySelector("[data-qv]"), Object.assign({ unit: r[1], cls: me.cls, name: me.name, lesson: x.lesson, k: x.k, where: x.where }, me.parent ? { pcode: me.pcode } : { code: me.code }));
+    const acts = host.querySelector("[data-acts]"), s0 = x.src || {}, L = (D.links || []).find((l) => pid(l.id) === pid(x.lesson));
+    if (me.parent) return;
+    const btns = []; const k = (got && got.k) || x.k || "";
+    if (x.act === "reply") btns.push(`<button type="button" class="go small" data-do="reply">Reply on my work</button>`);
+    if (x.act === "fix") { const f = s0.kind === "fix" ? s0 : null; if (f && f.status !== "done") btns.push(f.status === "answered" ? `<span class="fx-sent">✓ Answered: your teacher will mark it.</span>` : `<button type="button" class="go small" data-do="fix">Answer it now</button>`); }
+    if (x.act === "redo") { const rd = s0.kind === "redo" ? s0 : null; if (rd && rd.status === "answered") btns.push(`<span class="fx-sent">✓ Done again: your teacher will mark it.</span>`); else if (rd && rd.status !== "done") { btns.push(`<button type="button" class="go small" data-do="redo">Do it again here</button>`); if (L && inside(L.id)) btns.push(`<button type="button" class="link" data-do="lesson">Do it in the lesson instead</button>`); } }
+    btns.push(`<button type="button" class="link" data-do="book">Open my book at this question</button>`);
+    acts.innerHTML = btns.join("");
+    const go0 = go, btn = (dk) => acts.querySelector(`[data-do="${dk}"]`) || {};
+    btn("book").onclick = () => BOOKS.book({ unit: r[1], cls: me.cls, name: me.name, code: me.code, focusK: k }, null, r[5]);
+    btn("lesson").onclick = () => openLesson(L, "student");
+    btn("fix").onclick = () => { const id = s0.id; go0("fix"); setTimeout(() => { const c = app.querySelector(`.fx-teach [data-fixid="${id}"]`); if (c) { c.scrollIntoView({ behavior: "smooth", block: "start" }); c.classList.add("hl"); const i = c.querySelector("[data-ans]"); if (i) setTimeout(() => i.focus(), 500); } }, 400); };
+    const editor = (mode) => { acts.innerHTML = `<div class="fb-write"><p class="small muted">${mode === "redo" ? "Do the question again. Write your working with the pen, then type your answer." : "Write back on your work with the pen, or type a message, or both."}</p><div data-pad></div>
+        <label class="fx-l">${mode === "redo" ? "Your answer" : "Your message"} <input type="text" data-txt autocomplete="off"></label><div class="fx-btns"><span class="fx-n" data-n></span><button type="button" class="link" data-cancel>Cancel</button><button type="button" class="go small" data-send>${mode === "redo" ? "Send to my teacher" : "Send my reply"}</button></div></div>`;
+      const pad = PAD.mount(acts.querySelector("[data-pad]"), got && got.work ? { img: got.work } : {}), n = acts.querySelector("[data-n]");
+      acts.querySelector("[data-cancel]").onclick = () => { if (pad.destroy) pad.destroy(); fbOpen(x, host); };
+      acts.querySelector("[data-send]").onclick = async (e) => { const t = acts.querySelector("[data-txt]").value.trim(); if (pad.empty() && !t) { n.textContent = mode === "redo" ? "Write your working or type your answer first." : "Write or type something first."; return; }
+        e.target.disabled = true; n.textContent = "Sending…";
+        try { const j = await post({ t: "qreply", kind: mode === "redo" ? "redoans" : "reply", cls: me.cls, name: me.name, code: me.code, lesson: x.lesson, k, of: mode === "redo" ? s0.id : s0.id || "", where: x.where || "", q: (got && got.q) || "", text: t, ink: pad.empty() ? "" : pad.get() }); if (!j.ok) throw new Error();
+          if (mode === "redo") { s0.status = "answered"; (D.qf = D.qf || []).push({ kind: "redoans", ch: s0.id, id: j.id, status: "waiting", at: Date.now(), lesson: x.lesson, k }); }
+          else (D.qf = D.qf || []).push({ kind: "reply", ch: s0.id || "", id: j.id, status: "new", at: Date.now(), lesson: x.lesson, k });
+          if (pad.destroy) pad.destroy(); acts.innerHTML = `<p class="fx-sent">✓ Sent. ${mode === "redo" ? "Your teacher will mark it, and it goes in your book under your first try." : "Your teacher will see it, and it goes in your book under this question."}</p>`; }
+        catch (er) { e.target.disabled = false; n.textContent = "Couldn't send. Try again."; } }; };
+    btn("reply").onclick = () => editor("reply"); btn("redo").onclick = () => editor("redo");
+  }
   // ---- feedback: all of it in one place ----
   function fbView() {
     const items = feedbackItems(), seen = lsGet("jw-fbseen:" + myKey(), 0);
-    view("Feedback", "Everything your teacher has said about your work, newest first.", items.length ? items.map((x) => `<article class="fbi ${x.kind}${x.at > seen ? " fresh" : ""}"><div class="fx-h"><span>${E(x.title)}${x.at > seen ? ` <span class="new">new</span>` : ""}</span><span>${x.lesson ? E(x.lesson) + " · " : ""}${x.at ? when(x.at) : ""}</span></div><p class="fbt">${E(x.text)}</p>${x.extra ? `<p class="fbx">${E(x.extra)}</p>` : ""}</article>`).join("") : `<section class="card msg">No feedback yet. When your teacher marks your work or writes to you, it shows here.</section>`);
+    const body = view("Feedback", "Everything your teacher has said about your work, newest first. Open one to see your work with your teacher's marking, and what to do next.", items.length ? items.map((x, i) => { const open = !!(x.lesson && (x.k || x.where));
+      const head = `<div class="fx-h"><span>${E(x.title)}${x.at > seen ? ` <span class="new">new</span>` : ""}</span><span>${x.lesson ? E(x.lesson) + " · " : ""}${x.at ? when(x.at) : ""}</span></div><p class="fbt">${E(x.text)}</p>${x.extra ? `<p class="fbx">${E(x.extra)}</p>` : ""}`;
+      return open ? `<details class="fbi fbd ${x.kind}${x.at > seen ? " fresh" : ""}" data-fi="${i}"><summary>${head}<span class="fb-more" aria-hidden="true"></span></summary><div class="fb-body" data-fb></div></details>` : `<article class="fbi ${x.kind}${x.at > seen ? " fresh" : ""}">${head}</article>`; }).join("") : `<section class="card msg">No feedback yet. When your teacher marks your work or writes to you, it shows here.</section>`);
+    body.querySelectorAll("details[data-fi]").forEach((d) => d.addEventListener("toggle", () => { if (d.open && !d.dataset.got) { d.dataset.got = "1"; fbOpen(items[+d.dataset.fi], d.querySelector("[data-fb]")); } }));
     if (!me.parent) lsSet("jw-fbseen:" + myKey(), Date.now());
   }
   // ---- key words: every word from their lessons, with a translation in the language they choose ----

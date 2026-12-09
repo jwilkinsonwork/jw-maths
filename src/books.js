@@ -562,6 +562,25 @@ details.qt-part>summary::before,details.qt-part[open]>summary::before{content:no
     const next = `<div class="pb">${head()}${progressHTML(b, you)}</div>`;
     return `${PDFCSS}<div>${cover}${lessons}${next}</div>`;
   }
+
+  // ---- one question from a book, as the book shows it (their working, the teacher's pen and words, what they did later), for the Feedback page ----
+  const QBOOK = {};
+  async function question(host, o) {
+    host.innerHTML = `<p class="muted" style="margin:6px 0">Getting your work…</p>`;
+    try { const ck = [o.cls, o.name, o.unit].join("|"); const b = QBOOK[ck] && Date.now() - QBOOK[ck].at < 120000 ? QBOOK[ck].b : await get(Object.assign({ t: "book", unit: o.unit, cls: o.cls, name: o.name }, o.pcode ? { pcode: o.pcode } : { code: o.code }));
+      if (!b.ok) throw new Error(b.error || "no"); QBOOK[ck] = { b, at: Date.now() };
+      const c = (b.chapters || []).find((x) => String(x.lesson).toUpperCase() === String(o.lesson).toUpperCase()); if (!c) { host.innerHTML = `<p class="muted">This lesson isn't in your book yet.</p>`; return null; }
+      const doc = new DOMParser().parseFromString(`<!DOCTYPE html><html><head></head><body>${clean(c.html)}</body></html>`, "text/html");
+      await decorate(doc, { c, v: { id: c.id, stats: c.stats }, b, staff: false, print: true });
+      let el = o.k ? doc.querySelector(`[data-k="${String(o.k).replace(/"/g, "")}"]`) : null;
+      if (!el && o.where) { const w = String(o.where).replace(/\s+/g, " ").trim().toLowerCase(); el = [...doc.querySelectorAll("[data-k], div > p > b:first-child")].map((x) => (x.matches("[data-k]") ? x : x.parentElement.parentElement)).find((x) => { const t = ((x.querySelector("p b") || {}).textContent || "").replace(/\s+/g, " ").trim().toLowerCase(); return t && (t === w || t.startsWith(w) || w.startsWith(t)); }); }
+      if (!el) { host.innerHTML = `<p class="muted">Couldn't find this question in your book. Open your book to see it.</p>`; return null; }
+      const img = el.querySelector("img"), work = img ? img.getAttribute("src") : "";
+      const fr = document.createElement("iframe"); fr.className = "fb-qframe"; fr.title = "Your work and your teacher's marking"; fr.setAttribute("sandbox", "allow-same-origin"); fr.style.cssText = "width:100%;border:0;display:block;min-height:120px";
+      host.innerHTML = ""; host.appendChild(fr); frame(fr, doc.head.innerHTML + el.outerHTML);
+      return { work, q: el.dataset.q || "", a: el.dataset.a || "", k: el.dataset.k || o.k || "" };
+    } catch (e) { host.innerHTML = `<p class="muted">Couldn't get your work just now. Try again in a moment, or open your book.</p>`; return null; }
+  }
   // ---- reading a book: cover, then one lesson per page ----
   async function book(q, back, startAt) {
     const o = overlay(q.name, `${q.cls} · ${unitName(q.unit, "")}`, `${back ? `<button type="button" data-back>← ${q.key ? "Bookshelf" : q.pcode ? "Their work" : "My work"}</button>` : ""}<button type="button" class="gold" data-pdf>⬇ Download book (PDF)</button>`);
@@ -706,7 +725,7 @@ details.qt-part>summary::before,details.qt-part[open]>summary::before{content:no
     legacyKeys(doc); const parts = doc.querySelectorAll("h3").length;
     const st = doc.createElement("style"); st.textContent = `.qt-bar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}.qt-bar button{font:600 13px Arial,sans-serif;padding:6px 11px;border-radius:7px;border:1.5px solid #0F3D45;background:#fff;color:#0F3D45;cursor:pointer}.qt-bar button.main{background:#0F3D45;color:#fff}.qt-bar button:hover:not(:disabled){background:#E7F0F1}.qt-bar button.main:hover{background:#0F4C5C}.qt-bar button:disabled{cursor:default;border-color:#9FB3B7;color:#3E5A60;background:#EEF2F3}
 .qt-fb{margin:8px 0 2px;padding:6px 10px;border-left:4px solid #1E8E3E;background:#F3FAF5;color:#1E5E2E}.qt-done{display:inline-block;margin:6px 6px 0 0;font:600 12px Arial,sans-serif;border-radius:999px;padding:3px 10px;background:#EEF2F3;color:#3E5A60}
-.qt-flash{margin:10px 0 0;padding:9px 12px;border-radius:8px;background:#1E6B45;color:#fff;font:600 14px Arial,sans-serif}.qt-later{margin:12px 0 0;padding:10px 12px;border:1.5px dashed #9FB3B7;border-radius:8px;background:#FAFCFC}.qt-later h4{margin:0 0 6px;font-size:11.5pt}
+.qt-flash{margin:10px 0 0;padding:9px 12px;border-radius:8px;background:#1E6B45;color:#fff;font:600 14px Arial,sans-serif}.qt-later{margin:12px 0 0;padding:10px 12px;border:1.5px dashed #9FB3B7;border-radius:8px;background:#FAFCFC}.qt-later h4{margin:0 0 6px;font-size:11.5pt}.qt-reply{border-color:#7FA6C9;background:#F6FAFD}.qt-seen{font:600 13px Arial,sans-serif;padding:5px 12px;border-radius:7px;border:1.5px solid #0F3D45;background:#fff;color:#0F3D45;cursor:pointer}
 details.qt-part{border:1px solid #DCE5E6;border-radius:10px;margin:0 0 10px;padding:0 12px;background:#fff}details.qt-part>summary{cursor:pointer;list-style:none;font-weight:bold;font-size:13pt;padding:10px 0;display:flex;align-items:center;gap:8px}
 details.qt-part>summary::-webkit-details-marker{display:none}details.qt-part>summary::before{content:"▸";color:#0F3D45}details.qt-part[open]>summary::before{content:"▾"}details.qt-part[open]>summary{border-bottom:1px solid #E6EEEF;margin-bottom:8px}
 details.qt-part>summary{flex-wrap:wrap}.qt-st{flex:1 1 200px;min-width:0}.qt-dots{display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap;max-width:240px}.qt-d{width:15px;height:15px;border-radius:50%;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;font:700 9px Arial,sans-serif;line-height:1}.qt-d.r1{background:#0F3D45}.qt-d.r2{border:2px solid #0F3D45;color:#0F3D45}.qt-d.r3{background:#B0362A;color:#fff}.qt-d.r0{border:1.5px dashed #8FA3A8}.qt-d.rf{background:#F2B33D;color:#0B1F24}.qt-num{display:flex;flex-direction:column;font:600 13px Arial,sans-serif;min-width:78px;line-height:1.3}.qt-num small{font-weight:400;color:#4F6267;font-size:11.5px}.qt-num.low{color:#B0362A}.qt-line{flex-basis:100%;font:400 13px Arial,sans-serif;color:#33464B;padding:0 0 4px 18px;line-height:1.45}.qt-tag{font:600 12px Arial,sans-serif;padding:3px 9px;border-radius:999px;background:#FDF3DC;color:#7A5000;white-space:nowrap}.qt-cls{margin:2px 0 6px;font:400 12.5px Arial,sans-serif;color:#4F6267}.qt-cls b{color:#B0362A}.qt-meta{margin-left:auto;font:500 12.5px Arial,sans-serif;color:#3E5A60}.qt-meta.no{color:#A3261C;font-weight:600}.qt-ask{font:600 12.5px Arial,sans-serif;padding:6px 11px;border-radius:7px;border:1.5px solid #0F3D45;background:#fff;color:#0F3D45;cursor:pointer}.qt-ask:hover:not(:disabled){background:#E7F0F1}.qt-ask:disabled{cursor:default;color:#1E6B45;border-color:#9FC5B0}.qt-fold{display:flex;gap:8px;margin:0 0 10px}.qt-fold button{font:600 13px Arial,sans-serif;padding:5px 11px;border-radius:7px;border:1.5px solid #0F3D45;background:#fff;color:#0F3D45;cursor:pointer}
@@ -716,8 +735,8 @@ details.qt-part>summary{flex-wrap:wrap}.qt-st{flex:1 1 200px;min-width:0}.qt-dot
       const first = doc.querySelector("details.qt-part"); if (first) first.parentNode.insertBefore(bar, first);
       bar.querySelectorAll("[data-f]").forEach((b) => b.addEventListener("click", () => { doc.querySelectorAll("details.qt-part").forEach((d) => (d.open = b.dataset.f === "1" || (b.dataset.f === "m" && d.classList.contains("qt-bad")))); if (X.fit) X.fit(); })); }
     if (X.fit) doc.addEventListener("toggle", () => X.fit(), true);
-    const rows = X.c.qf || [], here = rows.filter((x) => ["fb", "fix", "redo", "ok"].includes(x.kind) && (!x.ch || x.ch === X.v.id)), fixIds = new Set(here.filter((x) => x.kind === "fix").map((x) => x.id));
-    const later = rows.filter((x) => (x.kind === "fixans" || x.kind === "fixmark") && fixIds.has(x.ch)), jobs = [];
+    const rows = X.c.qf || [], here = rows.filter((x) => ["fb", "fix", "redo", "ok"].includes(x.kind) && (!x.ch || x.ch === X.v.id)), fixIds = new Set(here.filter((x) => x.kind === "fix" || x.kind === "redo").map((x) => x.id));
+    const later = rows.filter((x) => (x.kind === "fixans" || x.kind === "redoans" || x.kind === "fixmark") && fixIds.has(x.ch)), jobs = [];
     doc.querySelectorAll("[data-k]").forEach((el) => { const k = el.dataset.k, mine = here.filter((x) => x.k === k).sort((a, b) => a.at - b.at), fbs = mine.filter((x) => x.kind === "fb"), img = el.querySelector("img");
       if (fbs.length && img) jobs.push(loadImg(img.getAttribute("src")).then((im) => { if (!im || !im.naturalWidth) return; const w = im.naturalWidth, k2 = w / 800; let hh = im.naturalHeight;
         fbs.forEach((f) => { try { (JSON.parse(f.ink || "{}").s || []).forEach((s2) => { for (let i = 1; i < (s2.p || []).length; i += 2) hh = Math.max(hh, s2.p[i] * k2 + 20); }); } catch (e) { /* words only */ } });
@@ -725,12 +744,18 @@ details.qt-part>summary{flex-wrap:wrap}.qt-st{flex:1 1 200px;min-width:0}.qt-dot
         img.dataset.orig = img.getAttribute("src"); img.setAttribute("src", cv.toDataURL("image/png")); img.setAttribute("alt", "Their working, with the teacher's marking in green"); img.style.height = "auto"; })); // drawn here and shown as a picture: the hand-in page runs no scripts
       const words = fbs.map((f) => f.text).filter((t) => t && t.trim());
       if (words.length) { const d = doc.createElement("div"); d.className = "qt-fb"; d.innerHTML = `<b>Teacher:</b> ${words.map(E).join("<br>")}`; el.appendChild(d); }
-      mine.filter((x) => x.kind === "fix").forEach((fx) => { const ans = later.filter((y) => y.kind === "fixans" && y.ch === fx.id).sort((a, b) => a.at - b.at), mk = later.filter((y) => y.kind === "fixmark" && y.ch === fx.id).sort((a, b) => a.at - b.at);
+      mine.filter((x) => x.kind === "fix" || x.kind === "redo").forEach((fx) => { const ans = later.filter((y) => (y.kind === "fixans" || y.kind === "redoans") && y.ch === fx.id).sort((a, b) => a.at - b.at), mk = later.filter((y) => y.kind === "fixmark" && y.ch === fx.id).sort((a, b) => a.at - b.at);
         ans.forEach((a, i) => { const nxt = ans[i + 1], m = mk.find((y) => y.at > a.at && (!nxt || y.at < nxt.at)), box = doc.createElement("div"); box.className = "qt-later";
           const pic = a.ink ? inkImg(a.ink, 640) : "";
-          box.innerHTML = `<h4>Fixed later${ans.length > 1 ? ` (try ${i + 1})` : ""} · ${E(day(a.at))}</h4>${pic ? `<img src="${pic}" alt="Their working when they fixed it" style="max-width:100%;width:520px;border:1px solid #ccc">` : ""}<p style="margin:6px 0 0"><b>Their answer:</b> ${a.text ? E(a.text) : "<i>no typed answer</i>"}</p>
+          box.innerHTML = `<h4>${a.kind === "redoans" ? "Done again" : "Fixed later"}${ans.length > 1 ? ` (try ${i + 1})` : ""} · ${E(day(a.at))}</h4>${pic ? `<img src="${pic}" alt="Their working when they fixed it" style="max-width:100%;width:520px;border:1px solid #ccc">` : ""}<p style="margin:6px 0 0"><b>Their answer:</b> ${a.text ? E(a.text) : "<i>no typed answer</i>"}</p>
             <p style="margin:4px 0 0">${m ? (m.status === "right" ? `<b style="color:#1E6B45">✓ Marked right</b>` : `<b style="color:#A3261C">✗ Not yet</b>`) + (m.text ? ` · ${E(m.text)}` : "") : `<span style="color:#3E5A60">Waiting for the teacher to mark it</span>`}</p>`;
           el.appendChild(box); }); });
+      rows.filter((x) => x.kind === "reply" && x.k === k).sort((a, b) => a.at - b.at).forEach((r) => { const seen = rows.filter((y) => y.kind === "replyseen" && y.ch === r.id).sort((a, b) => a.at - b.at).pop(), box = doc.createElement("div"); box.className = "qt-later qt-reply";
+        const pic = r.ink && r.ink.length > 2 ? inkImg(r.ink, 640) : "";
+        box.innerHTML = `<h4>${X.staff ? "Their reply" : "Your reply"} · ${E(day(r.at))}</h4>${pic ? `<img src="${pic}" alt="What they wrote back" style="max-width:100%;width:520px;border:1px solid #ccc">` : ""}${r.text ? `<p style="margin:6px 0 0">${E(r.text)}</p>` : ""}
+          <p style="margin:4px 0 0">${seen || r.status === "seen" ? `<b style="color:#1E6B45">✓ Read by the teacher</b>${seen && seen.text ? ` · ${E(seen.text)}` : ""}` : X.staff && !X.print ? `<button type="button" class="qt-seen" data-seen="${E(r.id)}">✓ Seen</button>` : `<span style="color:#3E5A60">Sent to the teacher</span>`}</p>`;
+        el.appendChild(box); const sb = box.querySelector("[data-seen]");
+        if (sb) sb.addEventListener("click", async () => { sb.disabled = true; sb.textContent = "Saving…"; try { const j = await post({ t: "qact", key: X.key, kind: "replyseen", cls: X.b.cls, name: X.b.name, lesson: X.c.lesson, k, of: r.id, ch: r.id, text: "" }); if (!j.ok) throw new Error(); r.status = "seen"; sb.outerHTML = `<b style="color:#1E6B45">✓ Read</b>`; } catch (e) { sb.disabled = false; sb.textContent = "Couldn't save. Try again"; } }); });
       const done = mine.filter((x) => ACTED[x.kind]);
       if (done.length && !X.staff) { const d = doc.createElement("div"); d.innerHTML = done.map((x) => `<span class="qt-done">${E(ACTED[x.kind].slice(2))} · ${E(day(x.at))}</span>`).join(""); el.appendChild(d); }
       if (X.flash && X.flash.k === k) { const f = doc.createElement("div"); f.className = "qt-flash"; f.setAttribute("role", "status"); f.textContent = FLASH[X.flash.kind] || "✓ Saved."; el.appendChild(f); }
@@ -833,7 +858,7 @@ details.qt-part>summary{flex-wrap:wrap}.qt-st{flex:1 1 200px;min-width:0}.qt-dot
     const w = w0 || window.open("", "_blank"); if (!w) return alertBox("Printing is blocked here. Open the page in its own tab and try again.");
     w.document.open(); w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${E(title)}</title></head><body>${inner}<script>setTimeout(function(){print()},400)<\/script></body></html>`); w.document.close();
   }
-  return { shelf, mine, book, home, forgot, api: { get, post, overlay, key: tkey } };
+  return { shelf, mine, book, home, forgot, question, api: { get, post, overlay, key: tkey } };
 })();
 // ---- one sign-in for the whole SucceedEd site ----
 // Each Google Sites embed has storage of its own, so the sign-in is kept by a small page from the live class script.
