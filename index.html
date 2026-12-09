@@ -388,7 +388,7 @@ html.jw-dark .side,html.jw-dark .duecard{filter:invert(1) hue-rotate(180deg)}
 <div id="app"></div>
 <script>window.BOOKS_URL = "https://script.google.com/macros/s/AKfycbxW8AnIA09oX_ah8CICjAockfJD67rDUxPj0BhLV6TXI-c6hOMXl1qXwzTSty5GjXc/exec"; window.JW_PAGES = "https://jwilkinsonwork.github.io/jw-maths/dist/";
 (() => { // error reports from the home page and the staff area go to the live class script too
-  const seen = {}; let n = 0, built = "2026-12-09 21:26";
+  const seen = {}; let n = 0, built = "2026-12-09 22:25";
   const send = (msg, detail) => { try { if (n >= 15 || seen[msg]) return; seen[msg] = 1; n++; fetch(window.BOOKS_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ t: "err", where: document.querySelector(".sh-staff") ? "staff area" : "home page", v: built, msg: String(msg).slice(0, 300), detail: String(detail || "").slice(0, 1200), who: (document.querySelector(".who") || {}).textContent || "not signed in", ua: navigator.userAgent }) }).catch(() => {}); } catch (e) { /* never a problem itself */ } };
   window.JWREPORT = send; window.JWBUILT = built;
   addEventListener("error", (e) => { if (e.message) send(e.message, `${(e.filename || "").slice(-40)}:${e.lineno}:${e.colno} ${(e.error && e.error.stack) || ""}`); });
@@ -573,6 +573,35 @@ const BOOKS = (() => {
 .bk-out { margin: 12px 0 0; } .bk-out h3 { margin: 0 0 4px; font-size: 15px; color: #0F3D45; } .bk-out ul { margin: 0; padding-left: 20px; line-height: 1.5; font-size: 14px; } .bk-out .acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; }
 .bk-out .acts button { font-family: inherit; font-weight: 600; font-size: 14px; min-height: 38px; padding: 0 14px; border-radius: 8px; border: 1.5px solid #0F3D45; background: #fff; color: #0F3D45; cursor: pointer; } .bk-out .acts button.go { background: #0F3D45; color: #fff; } .bk-out .acts button:disabled { opacity: .75; cursor: default; }
 .bk-toc button span b { font-weight: 700; color: #0F3D45; } .bk-toc button span b.low { color: #B0362A; }
+
+/* the on-screen book, as agreed on the design canvas (On-screen book: lesson overview) */
+.bk-book.bk2 { grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); gap: 24px; max-width: none; margin: 0; }
+.bk2 .bk-toc { padding: 14px; gap: 4px; border-color: #DCE3E5; }
+.bk2 .bk-toc button { display: flex; justify-content: space-between; gap: 10px; padding: 10px 12px; color: #0B1F24; font-size: 14px; font-weight: 500; }
+.bk2 .bk-toc button.ww { display: flex; flex-direction: column; justify-content: flex-start; gap: 0; padding: 8px 12px; font-size: 15px; font-weight: 400; }
+.bk2 .bk-toc button span { color: #4F6267; } .bk2 .bk-toc .ls .t { display: flex; flex-direction: column; min-width: 0; font-size: 14px; color: #0B1F24; } .bk2 .bk-toc .ls .t span { font-size: 12px; color: #4F6267; font-weight: 400; }
+.bk2 .bk-toc .ls > b { font-size: 13px; font-weight: 600; color: #0F3D45; white-space: nowrap; } .bk2 .bk-toc .ls > b.low { color: #B0362A; }
+.bk2 .bk-toc button.on { background: #E9F0F1; box-shadow: inset 3px 0 0 #F2B33D; font-weight: 600; } .bk2 .bk-toc button.on .t { font-weight: 600; }
+.bk2 .bk-toc .lh { display: flex; justify-content: space-between; padding: 12px 12px 4px; font-size: 12px; color: #4F6267; }
+.bk2 .bk-page.bare { background: transparent; border: 0; box-shadow: none; padding: 0; min-height: 0; }
+.bk2 .bk-sum { display: flex; flex-direction: column; gap: 16px; padding: 22px 24px; margin: 0 0 18px; background: #fff; border: 1px solid #DCE3E5; border-radius: 12px; }
+.bk2 .bk-sum .top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 0; }
+.bk2 .bk-sum .ttl { display: flex; flex-direction: column; gap: 4px; } .bk2 .bk-sum h1 { margin: 0; font: 600 28px Lexend, "IBM Plex Sans", sans-serif; letter-spacing: -0.3px; color: #0B1F24; } .bk2 .bk-sum .ttl > span { font-size: 14px; color: #4F6267; }
+.bk2 .bk-sum h1::after { content: none; display: none; }
+.bk2 .bk-sum .old { margin: 0; color: #4F6267; } .bk2 .bk-sum .old:empty { display: none; }
+.bk2 .bk-spark { gap: 10px; font-size: 12.5px; line-height: 1.35; }
+.bk2 .bk-tiles { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.bk2 .bk-tile { background: #F6F9F9; border: 0; border-radius: 8px; padding: 12px 14px; gap: 3px; } .bk2 .bk-tile .s { color: #33464B; }
+.bk2 .bk-out { margin: 0; padding-top: 4px; display: flex; flex-direction: column; gap: 8px; } .bk2 .bk-out h2 { margin: 0; font: 600 16px Lexend, "IBM Plex Sans", sans-serif; color: #0F3D45; }
+.bk2 .bk-out ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14.5px; line-height: 1.5; }
+.bk2 .bk-out .acts { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 6px; margin: 0; align-items: center; }
+.bk2 .bk-out .acts > button, .bk2 .bk-out .acts .bk-rbtns button { min-height: 44px; height: auto; padding: 0 16px; border-radius: 8px; border: 1.5px solid #0F3D45; background: #fff; color: #0F3D45; font: 600 14.5px inherit; font-family: inherit; cursor: pointer; }
+.bk2 .bk-out .acts > button.go { border: 0; background: #0F3D45; color: #fff; } .bk2 .bk-out .acts button:disabled { cursor: default; opacity: .75; }
+.bk2 .acts .bk-redo, .bk2 .acts .bk-rbtns { display: contents; } .bk2 .acts .bk-rs, .bk2 .acts .bk-rform { flex-basis: 100%; }
+.bk2 .bk-redo { background: transparent; border: 0; padding: 0; margin: 0; } .bk2 .bk-rs { font-size: 14px; }
+.bk2 [data-vers].one .bk-ver { border: 0; border-radius: 0; overflow: visible; }
+.bk2 .bk-vb iframe, .bk2 .bk-page iframe { background: transparent; }
+@media (max-width: 800px) { .bk-book.bk2 { grid-template-columns: 1fr; } }
 @media (max-width: 800px) { .bk-book { grid-template-columns: 1fr; } .bk-toc { position: static; } .bk-page { padding: 18px; } }
 `; document.head.appendChild(st); })();
 
@@ -845,40 +874,52 @@ const BOOKS = (() => {
   const pctOf = (a, b) => (b ? Math.round((100 * a) / b) : null);
   const r1 = (x) => (Math.round(x * 10) / 10).toString();
   function usual(b, lesson) { const v = (b.hist || []).filter((h) => h.lesson !== lesson && h.pct !== null).map((h) => h.pct).sort((x, y) => x - y); if (!v.length) return null; const m = Math.floor(v.length / 2); return v.length % 2 ? v[m] : Math.round((v[m - 1] + v[m]) / 2); }
-  function spark(b) { const v = (b.hist || []).filter((h) => h.pct !== null).slice(-5); if (v.length < 2) return ""; const W = 110, H = 30, x = (i) => 4 + (i * (W - 8)) / (v.length - 1), y = (p) => H - 4 - ((H - 8) * p) / 100;
-    return `<div class="bk-spark"><span>Right first time,<br>last ${v.length} lessons</span><svg width="${W}" height="${H}" role="img" aria-label="Right first time in the last ${v.length} lessons: ${v.map((h) => h.pct + "%").join(", ")}"><polyline points="${v.map((h, i) => x(i) + "," + y(h.pct)).join(" ")}" fill="none" stroke="#9FB3B7" stroke-width="1.5"></polyline>${v.map((h, i) => `<circle cx="${x(i)}" cy="${y(h.pct)}" r="${i === v.length - 1 ? 4 : 3}" fill="${i === v.length - 1 ? "#B0362A" : "#0F3D45"}"></circle>`).join("")}</svg></div>`; }
+  function spark(b) { const v = (b.hist || []).filter((h) => h.pct !== null).slice(-5); if (v.length < 2) return ""; const W = 158, H = 40, x = (i) => 4 + (i * (W - 8)) / (v.length - 1), y = (p) => H - 4 - ((H - 8) * p) / 100;
+    return `<div class="bk-spark"><span>Right first time,<br>last ${v.length} lessons</span><svg width="${W}" height="${H}" role="img" aria-label="Right first time in the last ${v.length} lessons: ${v.map((h) => h.pct + "%").join(", ")}"><polyline points="${v.map((h, i) => x(i) + "," + y(h.pct)).join(" ")}" fill="none" stroke="#9FB3B7" stroke-width="2"></polyline>${v.map((h, i) => `<circle cx="${x(i)}" cy="${y(h.pct)}" r="${i === v.length - 1 ? 4 : 2.5}" fill="${i === v.length - 1 ? "#B0362A" : "#0F3D45"}"></circle>`).join("")}</svg></div>`; }
   const LABEL = (x) => (x.s && x.l ? `${x.s} ${x.l}` : x.l || x.k);
   function needsYou(c) { const rows = c.qf || [], st = c.stats || {}, acted = new Set(rows.filter((x) => ["fb", "fix", "redo", "ok"].includes(x.kind)).map((x) => x.k));
     const mark = qsIn(st, "Practice").filter((x) => x.r === 3 && !acted.has(x.k)).length, fixes = rows.filter((x) => x.kind === "fixans" && x.status === "waiting").length, open = rows.filter((x) => x.kind === "fix" && x.status === "open").length;
     return { mark, fixes, open, n: mark + fixes }; }
   function standsOut(c, b) { const st = c.stats || {}, cs = c.cs, out = [];
     const mcw = (st.mc || []).filter((m) => !m.ok && m.why); if (mcw.length) { const m = mcw[0]; out.push(`${m.kind === "hinge" ? "Hinge" : "Multiple choice " + m.n} in L.O.${m.lo}: picked ${m.first}. ${m.why}`); }
-    const parts = ["L.O.1", "L.O.2", "L.O.3", "L.O.4", "Practice"].map((s) => { const q = qsIn(st, s), tried = q.filter((x) => x.r), f = q.filter((x) => x.r === 1).length, cf = cs && cs.sec && cs.sec[s]; return { s, q, tried: tried.length, f, cf: cf ? cf.f : null, m: (st.qs || []).length ? null : null, cm: cf ? cf.m : null }; }).filter((x) => x.tried >= 2);
+    const parts = ["L.O.1", "L.O.2", "L.O.3", "L.O.4", "Practice"].map((s) => { const q = qsIn(st, s), tried = q.filter((x) => x.r), f = q.filter((x) => x.r === 1).length, cf = cs && cs.sec && cs.sec[s]; return { s, q, tried: tried.length, f, cf: cf ? cf.f : null, cq: cf ? cf.q : 0, m: (st.qs || []).length ? null : null, cm: cf ? cf.m : null }; }).filter((x) => x.tried >= 2);
     const weak = parts.filter((x) => x.f / x.tried < 0.6).sort((a, b2) => a.f / a.tried - b2.f / b2.tried)[0];
-    if (weak) out.push(`The gap is ${weak.s}: ${weak.f} of ${weak.tried} right first time${weak.cf !== null ? `, against a class average of ${r1(weak.cf)}` : ""}.${weak.q.filter((x) => x.r === 3).length ? ` Not right yet: ${weak.q.filter((x) => x.r === 3).map((x) => x.l).slice(0, 3).join(", ")}.` : ""}`);
+    if (weak) out.push(`The gap is ${weak.s}: ${weak.f} of ${weak.tried} right first time${weak.cf !== null && weak.cq ? ` (${Math.round((100 * weak.f) / weak.tried)}%), against ${Math.round((100 * weak.cf) / weak.cq)}% for the class` : ""}.${weak.q.filter((x) => x.r === 3).length ? ` Not right yet: ${weak.q.filter((x) => x.r === 3).map((x) => x.l).slice(0, 3).join(", ")}.` : ""}`);
     const dn = st.dn || [], dw = dn.filter((d) => d.res > 1); if (dw.length) out.push(`Do Now: ${dw.map((d) => `${d.topic || "a question"}${d.when ? ` (${d.when.toLowerCase()})` : ""}`).join(" and ")} ${dw.length === 1 ? "was" : "were"} not right first time.${dn.length > dw.length ? ` The other ${dn.length - dw.length} ${dn.length - dw.length === 1 ? "was" : "were"} right.` : ""}`);
     const quick = (st.qs || []).filter((x) => x.r && x.g !== null && x.g !== undefined && x.g >= 0 && x.g < 10), qw = quick.filter((x) => x.r !== 1).length; if (quick.length >= 2 && qw >= 2) out.push(`${quick.length} answers came within 10 seconds of the one before, and ${qw} of them were wrong: possibly rushing.`);
     const ex = (st.exit || []).filter((e) => e.res === 3 && e.conf === 3); if (ex.length) out.push(`Exit ticket: certain but wrong on question ${ex.map((e) => e.lo).join(" and ")}. Worth talking through.`);
-    return { lines: out.slice(0, 3), weak: weak ? weak.s : null };
+    return { lines: out.slice(0, 3).map((x) => (/[.!?]$/.test(x.trim()) ? x : x + ".")), weak: weak ? weak.s : null };
   }
-  function summaryHTML(c, b) { const st = c.stats || {}, cs = c.cs, qs = st.qs || [];
-    if (!qs.length) return `<div class="bk-sum"><p style="margin:0;color:#4F6267">This hand-in was made before the lesson summary was recorded. Hand-ins from now on show it here.</p></div>`;
-    const tried = qs.filter((x) => x.r), f = tried.filter((x) => x.r === 1).length, p = pctOf(f, tried.length), u = usual(b, c.lesson), low = (cs && cs.rf !== null && p !== null && p < cs.rf - 10) || (u !== null && p !== null && p < u - 10);
+  const handedIn = (t) => { const d = new Date(+t); return `${d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })} at ${d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`; };
+  // the first practice question still to mark: its label, for the "Mark …" button
+  const toMark = (c) => { const rows = c.qf || [], acted = new Set(rows.filter((x) => ["fb", "fix", "redo", "ok"].includes(x.kind)).map((x) => x.k)); return qsIn(c.stats || {}, "Practice").find((x) => x.r === 3 && !acted.has(x.k)) || null; };
+  const markLabel = (x) => { const m = String(x.l || "").match(/(Bronze|Silver|Gold)\D*(\d+)/i); return m ? `${m[1].toLowerCase()} question ${m[2]}` : x.l || "the practice"; };
+  function summaryHTML(c, b, staff, nv) { const st = c.stats || {}, cs = c.cs, qs = st.qs || [];
+    const head = `<div class="top"><div class="ttl"><h1>${E(c.lesson)} ${E(c.title)}</h1><span>${nv > 1 ? `Handed in ${nv} times. Latest ${E(handedIn(c.at))}` : `Handed in ${E(handedIn(c.at))}`}</span></div>${staff ? spark(b) : ""}</div>`;
+    const redo = staff || (b.redo || []).some((r) => r.lesson === c.lesson) ? `<div class="bk-redo" data-redo></div>` : "";
+    const tile = (l, v, sub, bad) => `<div class="bk-tile"><span class="l">${l}</span><span class="v${bad ? " low" : ""}">${v}</span><span class="s">${sub || ""}</span></div>`;
+    if (!qs.length) return `<section class="bk-sum">${head}<p class="old">${staff ? "This hand-in was made before the lesson summary was recorded. Hand-ins from now on show it here." : ""}</p>${redo}</section>`;
+    const tried = qs.filter((x) => x.r), f = tried.filter((x) => x.r === 1).length, p = pctOf(f, tried.length), u = staff ? usual(b, c.lesson) : null, low = (cs && cs.rf !== null && p !== null && p < cs.rf - 10) || (u !== null && p !== null && p < u - 10);
     const ex = st.exit || [], exf = ex.filter((e) => e.res === 1).length, sec = ex.map((e) => `L.O.${e.lo} ${e.res === 1 ? "secure" : e.res ? "not yet" : "not done"}`).join(", ");
+    if (!staff) return `<section class="bk-sum">${head}<div class="bk-tiles">${tile("Right first time", `${f} of ${tried.length}`, p !== null ? `${p}%` : "")}${ex.length ? tile("Exit ticket", `${exf} of ${ex.length}`, sec) : ""}</div>${redo}</section>`;
     const mins = st.time && st.time.to ? Math.max(1, Math.round((st.time.to - st.time.from) / 60000)) : null;
     const tn = qs.filter((x) => x.n), tq = tn.length ? tn.reduce((a, x) => a + x.n, 0) / tn.length : null;
-    const quick = qs.filter((x) => x.r && x.g !== null && x.g !== undefined && x.g >= 0 && x.g < 10), nd = needsYou(c), so = standsOut(c, b);
-    const tile = (l, v, sub, bad) => `<div class="bk-tile"><span class="l">${l}</span><span class="v${bad ? " low" : ""}">${v}</span><span class="s">${sub || ""}</span></div>`;
-    return `<div class="bk-sum"><div class="top"><p>Lesson at a glance${cs && cs.n ? `, compared with ${cs.n} student${cs.n === 1 ? "" : "s"} in ${E(b.cls)} who handed it in` : ""}.</p>${spark(b)}</div><div class="bk-tiles">
-      ${tile("Right first time", `${f} of ${tried.length}`, `${p}%.${cs && cs.rf !== null ? ` Class ${Math.round(cs.rf)}%` : ""}${u !== null ? `${cs && cs.rf !== null ? "," : ""} usual ${u}%` : ""}`, low)}
-      ${ex.length ? tile("Exit ticket", `${exf} of ${ex.length}`, sec, exf < ex.length) : ""}
-      ${mins ? tile("Time answering", `${mins} min`, cs && cs.min ? `Class median ${Math.round(cs.min)} min` : "", cs && cs.min && mins > cs.min * 1.4) : ""}
-      ${tq !== null ? tile("Tries per question", r1(tq), cs && cs.tq ? `Class ${r1(cs.tq)}` : "", cs && cs.tq && tq > cs.tq * 1.3) : ""}
-      ${quick.length ? tile("Answered in under 10 s", String(quick.length), `${quick.filter((x) => x.r !== 1).length} of them wrong`, quick.filter((x) => x.r !== 1).length >= 2) : ""}
-      ${tile("Needs you", String(nd.n), [nd.mark ? `${nd.mark} to mark` : "", nd.fixes ? `${nd.fixes} fix${nd.fixes === 1 ? "" : "es"} to mark` : "", nd.open ? `${nd.open} waiting on them` : ""].filter(Boolean).join(", ") || "Nothing waiting", nd.n > 0)}
-    </div>${so.lines.length ? `<div class="bk-out"><h3>What stands out</h3><ul>${so.lines.map((l) => `<li>${E(l)}</li>`).join("")}</ul>${so.weak && b.canSet ? `<div class="acts"><button type="button" class="go" data-weak="${E(so.weak)}">Set a redo of ${E(so.weak)}</button></div>` : ""}</div>` : ""}</div>`;
+    const quick = qs.filter((x) => x.r && x.g !== null && x.g !== undefined && x.g >= 0 && x.g < 10), qw = quick.filter((x) => x.r !== 1).length, nd = needsYou(c), so = standsOut(c, b), tm = toMark(c);
+    return `<section class="bk-sum">${head}<div class="bk-tiles">
+      ${tile("Right first time", `${f} of ${tried.length}`, `${p}%.${cs && cs.rf !== null && cs.rf !== undefined ? ` Class ${Math.round(cs.rf)}%` : ""}${u !== null ? `${cs && cs.rf !== null && cs.rf !== undefined ? "," : ""} their usual ${u}%` : ""}`, low)}
+      ${tile("Exit ticket", ex.length ? `${exf} of ${ex.length}` : "–", ex.length ? sec : "Not done", ex.length && exf < ex.length)}
+      ${tile("Time in lesson", mins ? `${mins} min` : "–", cs && cs.min ? `Class median ${Math.round(cs.min)} min` : "", mins && cs && cs.min && mins > cs.min * 1.4)}
+      ${tile("Tries per question", tq !== null ? r1(tq) : "–", cs && cs.tq ? `Class ${r1(cs.tq)}` : "", tq !== null && cs && cs.tq && tq > cs.tq * 1.3)}
+      ${tile("Answered in under 10 s", String(quick.length), quick.length ? `${qw} of them wrong` : "None", qw >= 2)}
+      ${tile("Needs you", String(nd.n), [nd.mark ? `${nd.mark} to mark` : "", nd.fixes ? `${nd.fixes} fix${nd.fixes === 1 ? "" : "es"} waiting` : "", nd.open ? `${nd.open} waiting on them` : ""].filter(Boolean).join(", ") || "Nothing waiting")}
+    </div><div class="bk-out">${so.lines.length ? `<h2>What stands out</h2><ul>${so.lines.map((l) => `<li>${E(l)}</li>`).join("")}</ul>` : ""}
+      <div class="acts">${so.weak && b.canSet ? `<button type="button" class="go" data-weak="${E(so.weak)}">Set a redo of ${E(so.weak)}</button>` : ""}${tm ? `<button type="button" data-markk="${E(tm.k)}">Mark ${E(markLabel(tm))}</button>` : ""}${redo}</div></div></section>`;
   }
-  function wireSummary(box, c, b, q) { const bt = box.querySelector("[data-weak]"); if (!bt) return; const sec = bt.dataset.weak, part = sec === "Practice" ? "practice" : "p" + sec.replace(/\D/g, "");
+  function wireSummary(box, c, b, q, docOf) {
+    const mb = box.querySelector("[data-markk]"); if (mb) mb.onclick = () => { const d = docOf && docOf(), el = d && d.querySelector(`[data-k="${mb.dataset.markk.replace(/"/g, "")}"]`); if (!el) return; const pt = el.closest("details"); if (pt) pt.open = true;
+      setTimeout(() => { const fr = [...document.querySelectorAll(".bk-ver.open iframe")].find((f) => f.contentDocument === d); if (fr && fr._fit) fr._fit(); let sc = fr && fr.parentElement; while (sc && sc !== document.body) { const o = getComputedStyle(sc).overflowY; if ((o === "auto" || o === "scroll") && sc.scrollHeight > sc.clientHeight) break; sc = sc.parentElement; }
+        if (sc && fr) sc.scrollTop += fr.getBoundingClientRect().top + el.getBoundingClientRect().top - sc.getBoundingClientRect().top - 100; el.classList.add("sx-hl"); setTimeout(() => el.classList.remove("sx-hl"), 2500); }, 120); };
+    const bt = box.querySelector("[data-weak]"); if (!bt) return; const sec = bt.dataset.weak, part = sec === "Practice" ? "practice" : "p" + sec.replace(/\D/g, "");
     const open = (b.redo || []).find((r) => r.status === "open" && r.lesson === c.lesson && (r.parts || []).some((x) => x === part || x === "all")); if (open) { bt.disabled = true; bt.textContent = `✓ Redo of ${sec} set · ${day(open.at)}`; return; }
     bt.onclick = async () => { bt.disabled = true; bt.textContent = "Sending…";
       try { const j = await post({ t: "redo", key: tkey(), cls: b.cls, name: b.name, lesson: c.lesson, title: c.title, parts: [part], labels: {}, note: `Have another go at ${sec}. What you handed in before stays in your book.` }); if (!j.ok) throw new Error(); b.redo = j.redo; bt.textContent = `✓ Redo of ${sec} set. They'll see it under To redo and at the top of the lesson.`; }
@@ -1022,25 +1063,25 @@ details.qt-part>summary::before,details.qt-part[open]>summary::before{content:no
     busy(o.body, "Opening the book…");
     let b; try { b = await get(Object.assign({ t: "book" }, q)); if (!b.ok) throw new Error(b.error); } catch (e) { o.body.innerHTML = `<div class="bk-msg">Couldn't open this book.</div>`; return; }
     o.sub.textContent = `${b.cls} · ${unitName(b.unit, b.unitTitle)}`;
-    const ch = b.chapters, pages = ["progress", "cover", ...ch.map((_, i) => i)], you = !q.key && !q.pcode;
+    const ch = b.chapters, pages = ["progress", ...ch.map((_, i) => i)], you = !q.key && !q.pcode;
     const cover = () => `<div class="bk-cover"><div class="k">${E(unitName(b.unit, b.unitTitle))}</div><h1>${E(b.name)}</h1><div class="k">${E(b.cls)}</div><div class="line"></div>
       <p style="margin:0;color:#3E5A60;line-height:1.5">This book holds the work handed in for each lesson of the unit, in lesson order. Each chapter is the record made from the student's own answers: the questions, every answer given with the time, their working and the teacher's marking.</p>
       <table><tr><th>Lesson</th><th>Title</th><th>Handed in</th><th>Summary</th></tr>${ch.map((c, i) => `<tr><td><a href="#" data-pg="${i + 1}">${E(c.lesson)}</a></td><td>${E(c.title)}</td><td>${E(dt(c.at))}${c.times.length > 1 ? `<br><span style="color:#5B6E73;font-size:12px">${c.times.length} hand-ins: latest shown</span>` : ""}</td><td>${E(c.summary)}</td></tr>`).join("")}</table>
       ${ch.length ? "" : "<p>No lessons handed in yet.</p>"}</div>`;
-    o.body.innerHTML = `<div class="bk-book"><nav class="bk-toc" aria-label="Contents"><button type="button" data-p="0">What to work on<span>Gaps and next steps</span></button><button type="button" data-p="1">Contents<span>Every lesson</span></button>${ch.map((c, i) => { const h = q.key ? (b.hist || []).find((x) => x.lesson === c.lesson) : null, u = h && h.pct !== null ? usual(b, "") : null; return `<button type="button" data-p="${i + 2}">${E(c.lesson)} ${E(c.title)}<span>${E(day(c.at))}${h && h.pct !== null ? ` · <b class="${u !== null && h.pct < u - 10 ? "low" : ""}">${h.pct}%</b> first time` : ""}</span></button>`; }).join("")}</nav><div><div class="bk-page" data-page></div><div class="bk-nav"><button type="button" class="bk-alt" data-prev>← Previous</button><span data-pn style="color:#5B6E73;font-size:14px"></span><button type="button" class="bk-alt" data-next>Next →</button></div></div></div>`;
+    const lowOf = (h) => { const u = usual(b, h.lesson); return u !== null && h.pct < u - 10; };
+    o.body.innerHTML = `<div class="bk-book bk2"><nav class="bk-toc" aria-label="Lessons in this book"><button type="button" class="ww" data-p="0">What to work on<span>Gaps across the unit</span></button>
+      <div class="lh"><span>Lessons</span>${q.key ? "<span>Right first time</span>" : ""}</div>${ch.map((c, i) => { const h = q.key ? (b.hist || []).find((x) => x.lesson === c.lesson) : null; return `<button type="button" class="ls" data-p="${i + 1}"><span class="t">${E(c.lesson)} ${E(c.title)}<span>${E(new Date(+c.at).toLocaleDateString("en-GB", { day: "numeric", month: "short" }))}</span></span>${h && h.pct !== null ? `<b class="${lowOf(h) ? "low" : ""}">${h.pct}%</b>` : ""}</button>`; }).join("")}</nav><div><div class="bk-page" data-page></div></div></div>`;
     const pg = o.body.querySelector("[data-page]");
     let at = 0;
     const show = (i) => {
       at = Math.max(0, Math.min(pages.length - 1, i));
       o.body.querySelectorAll("[data-p]").forEach((x) => x.classList.toggle("on", +x.dataset.p === at));
-      o.body.querySelector("[data-pn]").textContent = `Page ${at + 1} of ${pages.length}`;
-      o.body.querySelector("[data-prev]").disabled = at === 0; o.body.querySelector("[data-next]").disabled = at === pages.length - 1;
+      pg.classList.toggle("bare", at > 0);
       if (at === 0) pg.innerHTML = progressHTML(b, you);
-      else if (at === 1) { pg.innerHTML = cover(); pg.querySelectorAll("[data-pg]").forEach((a) => (a.onclick = (e) => { e.preventDefault(); show(+a.dataset.pg + 1); })); }
-      else { const c = ch[at - 2]; curLesson = c.lesson; const vs = c.versions && c.versions.length ? c.versions : [{ id: c.id, at: c.at, summary: c.summary, stats: c.stats }];
-        pg.innerHTML = `<div class="bk-ph"><h2>${E(c.lesson)} ${E(c.title)}</h2><span>${vs.length > 1 ? `Handed in ${vs.length} times · latest ${E(dt(c.at))}` : `Handed in ${E(dt(c.at))}`}</span></div>${q.key ? `<div data-sum>${summaryHTML(c, b)}</div>` : ""}${q.key || (b.redo || []).some((r) => r.lesson === c.lesson) ? `<div class="bk-redo" data-redo></div>` : ""}
-          ${vs.length > 1 ? `<div class="bk-vsort"><span>Show</span><div class="bk-seg"><button type="button" data-ord="new" aria-pressed="${VORD === "new"}">Newest first</button><button type="button" data-ord="old" aria-pressed="${VORD === "old"}">Oldest first</button></div></div>` : ""}<div data-vers></div>`;
-        const rb = pg.querySelector("[data-redo]"); if (rb) redoPanel(rb, b, c, q); const sb = pg.querySelector("[data-sum]"); if (sb) wireSummary(sb, c, b, q);
+      else { const c = ch[at - 1]; curLesson = c.lesson; const vs = c.versions && c.versions.length ? c.versions : [{ id: c.id, at: c.at, summary: c.summary, stats: c.stats }];
+        pg.innerHTML = `${summaryHTML(c, b, !!q.key, vs.length)}
+          ${vs.length > 1 ? `<div class="bk-vsort"><span>Show</span><div class="bk-seg"><button type="button" data-ord="new" aria-pressed="${VORD === "new"}">Newest first</button><button type="button" data-ord="old" aria-pressed="${VORD === "old"}">Oldest first</button></div></div>` : ""}<div data-vers class="${vs.length > 1 ? "" : "one"}"></div>`;
+        const rb = pg.querySelector("[data-redo]"); if (rb) redoPanel(rb, b, c, q); const sb = pg.querySelector(".bk-sum"); if (sb) wireSummary(sb, c, b, q, () => { const fr = pg.querySelector(".bk-ver.open iframe"); return fr && fr.contentDocument; });
         const draw = () => { const box = pg.querySelector("[data-vers]"), order = vs.map((v, i) => i); if (VORD === "new") order.reverse();
           box.innerHTML = order.map((i) => { const v = vs[i], last = i === vs.length - 1, rd = redoFor(b, c.lesson, v, i);
             return `<section class="bk-ver${last ? " open" : ""}" data-i="${i}">${vs.length > 1 ? `<div class="bk-vh"><b>Hand-in ${i + 1} of ${vs.length}</b><span>${E(dt(v.at))}</span>${last ? `<span class="tag new">Latest</span>` : i === 0 ? `<span class="tag">First hand-in</span>` : ""}${rd ? `<span class="tag redo">↻ Redo: ${E(partsText(rd.parts, rd.labels))}</span>` : ""}${v.draft ? `<span class="tag">In progress</span>` : ""}<span class="sp"></span><button type="button" class="bk-alt" data-tog>${last ? "Hide" : "Show this hand-in"}</button></div>` : ""}<div class="bk-vb"${last ? "" : " hidden"}></div></section>`; }).join("");
@@ -1056,7 +1097,6 @@ details.qt-part>summary::before,details.qt-part[open]>summary::before{content:no
       o.body.scrollTop = 0;
     };
     o.body.querySelectorAll("[data-p]").forEach((x) => (x.onclick = () => show(+x.dataset.p)));
-    o.body.querySelector("[data-prev]").onclick = () => show(at - 1); o.body.querySelector("[data-next]").onclick = () => show(at + 1);
     const keys = (e) => { if (!document.body.contains(o.ov)) return removeEventListener("keydown", keys); if (e.target.closest("input, textarea, select")) return; if (e.key === "ArrowRight") show(at + 1); if (e.key === "ArrowLeft") show(at - 1); };
     addEventListener("keydown", keys);
     const ready = async (c) => { const doc = new DOMParser().parseFromString(`<!DOCTYPE html><html><head></head><body>${clean(c.html)}</body></html>`, "text/html"); try { await decorate(doc, { c, v: { id: c.id }, staff: false, print: true }); } catch (e) { /* the plain hand-in */ } return { c, html: doc.head.innerHTML + doc.body.innerHTML }; };
@@ -1070,8 +1110,11 @@ details.qt-part>summary::before,details.qt-part[open]>summary::before{content:no
       o.ov.appendChild(m); m.querySelector("[role=option]").focus();
       m.querySelectorAll("[data-cp]").forEach((x) => { x.onclick = () => { m.remove(); make(x.dataset.cp === "t"); }; x.onkeydown = (ev) => { if (ev.key === "Enter") x.click(); if (ev.key === "Escape") m.remove(); }; });
       setTimeout(() => document.addEventListener("click", function off(ev) { if (!m.contains(ev.target) && ev.target !== bt) { m.remove(); document.removeEventListener("click", off, true); } }, true), 0); };
-    if (typeof startAt === "string") { const i = ch.findIndex((c) => c.lesson === startAt); startAt = i >= 0 ? i + 2 : 0; } // open at a lesson
-    show(Math.min(startAt || 0, pages.length - 1));
+    // where it opens: a lesson asked for, What to work on (0), or the latest lesson
+    if (typeof startAt === "string") { const i = ch.findIndex((c) => String(c.lesson).toUpperCase() === String(startAt).toUpperCase()); startAt = i >= 0 ? i + 1 : ch.length; }
+    else if (typeof startAt === "number") startAt = startAt >= 2 ? startAt - 1 : startAt === 1 ? Math.min(1, ch.length) : 0;
+    else startAt = ch.length;
+    show(Math.min(startAt, pages.length - 1));
   }
   let VORD = "new"; const VCACHE = {}; // the order hand-ins are shown in; earlier hand-ins once opened
   const frame = (fr, html, after) => { fr.srcdoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;font-family:Arial,sans-serif;font-size:11pt;color:#222}img{max-width:100%}h2{font-size:16pt}h3{font-size:13pt}</style></head><body>${clean(html)}</body></html>`;
@@ -1114,7 +1157,7 @@ details.qt-part>summary::before,details.qt-part[open]>summary::before{content:no
     if (later.length && !wrong.length && part !== "donow") bits.push(`Right after more tries: ${later.map((x) => x.l).slice(0, 3).join(", ")}.`);
     if (none.length && q.length > none.length) bits.push(`${none.length} not answered.`);
     const quick = q.filter((x) => x.r && x.r !== 1 && x.g !== null && x.g !== undefined && x.g >= 0 && x.g < 10); if (quick.length) bits.push(`${quick.length} wrong answer${quick.length === 1 ? "" : "s"} came within 10 s of the one before.`);
-    return bits.join(" ");
+    return bits.map((x) => (/[.!?]$/.test(x.trim()) ? x : x + ".")).join(" ");
   }
   function partTools(doc, X) {
     const pf = X.c._pflash; X.c._pflash = null; const st = (X.v && X.v.stats) || X.c.stats || {}, cs = X.staff ? X.c.cs : null, rows = X.c.qf || [];
@@ -1207,9 +1250,126 @@ details.qt-part>summary{flex-wrap:wrap}.qt-st{flex:1 1 200px;min-width:0}.qt-dot
       bar.querySelectorAll("[data-a]").forEach((bt) => bt.addEventListener("click", () => X.onAct(bt.dataset.a, { k, label, q: el.dataset.q || "", a: el.dataset.a || "", img: img && (img.dataset.orig || img.getAttribute("src")), el, bt })));
     });
     if (rehomed) jobs.push(rehomed); await Promise.all(jobs);
+    if (!X.print) try { screenLook(doc, X); } catch (e) { console.error(e); } // on screen: the agreed layout (the PDF keeps the printed one)
     const go = X.flash ? X.flash.k : X.focusK, tgt = go && doc.querySelector(`[data-k="${String(go).replace(/"/g, "")}"]`);
     if (tgt) { const d = tgt.closest("details"); if (d) d.open = true; if (X.focusK && !X.flash) { tgt.style.outline = "3px solid #F2B33D"; tgt.style.outlineOffset = "4px"; } }
     return tgt;
+  }
+
+  // ---- on screen, the hand-in laid out as agreed on the design canvas: one row per part that reads while closed
+  // (a dot per question, right first time against the class, time, what needs the teacher, one line on what went wrong),
+  // and inside a part, each question with its number and dot, the tries as chips, the working beside them, the actions under ----
+  const FONTS = () => { try { return [...document.styleSheets].flatMap((x) => { try { return [...x.cssRules]; } catch (e) { return []; } }).filter((r) => r.type === 5).map((r) => r.cssText).join("\n"); } catch (e) { return ""; } };
+  const ORD = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
+  const secs = (x) => x < 60 ? `${Math.max(1, Math.round(x))} s` : `${Math.floor(x / 60)} min${Math.round(x % 60) ? ` ${Math.round(x % 60)} s` : ""}`;
+  const DOTK = (d) => d.put ? ["rf", "Put right later", "✓"] : d.r === 1 ? ["r1", "Right first time", ""] : d.r === 2 ? ["r2", `Right after ${d.n || 2} tries`, String(Math.min(d.n || 2, 9))] : d.r === 3 ? ["r3", "Not right", "×"] : ["r0", "Not answered", ""];
+  const dotHTML = (d) => { const [k, t, x] = DOTK(d); return `<span class="sx-d ${k}" title="${E((d.l ? d.l + ": " : "") + t)}">${x}</span>`; };
+  function screenLook(doc, X) {
+    const st = (X.v && X.v.stats) || X.c.stats || {}, cs = X.staff ? X.c.cs : null, rows = X.c.qf || [];
+    const fixRight = new Set(rows.filter((x) => x.kind === "fixmark" && x.status === "right").map((x) => x.ch)), putRight = new Set(rows.filter((x) => x.kind === "fix" && fixRight.has(x.id)).map((x) => x.k));
+    const acted = new Set(rows.filter((x) => ["fb", "fix", "redo", "ok"].includes(x.kind)).map((x) => x.k));
+    const sty = doc.createElement("style"); sty.textContent = FONTS() + `
+body.sx{margin:0;background:transparent;font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:15px;color:#0B1F24}
+.sx-qh{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 10px}.sx-qh h2{margin:0;font:600 20px Lexend,"IBM Plex Sans",sans-serif}.sx-qh .sp{flex:1}
+.sx-qh button,.sx-btn{min-height:40px;padding:0 14px;border-radius:8px;border:1.5px solid #0F3D45;background:#fff;color:#0F3D45;font:600 14px "IBM Plex Sans",sans-serif;cursor:pointer}.sx-qh button:hover,.sx-btn:hover{background:#E7F0F1}
+.sx-key{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:12.5px;color:#33464B;margin:0 0 10px}.sx-key>span{display:flex;align-items:center;gap:6px}
+.sx-cols{display:flex;flex-wrap:wrap;gap:10px 18px;padding:0 18px;margin:0 0 10px;font-size:12px;color:#4F6267}
+.sx-d{width:18px;height:18px;border-radius:9px;box-sizing:border-box;flex:none;display:inline-flex;align-items:center;justify-content:center;font:700 11px "IBM Plex Sans",sans-serif;line-height:1}
+.sx-d.r1{background:#0F3D45}.sx-d.r2{border:2px solid #0F3D45;color:#0F3D45}.sx-d.r3{background:#B0362A;color:#fff}.sx-d.rf{background:#F2B33D;color:#0B1F24}.sx-d.r0{border:2px dashed #8A9CA0}
+.c1{flex:1 1 280px;min-width:0}.c2{flex:1 1 200px;min-width:0}.c3{width:108px}.c4{width:84px}.c5{width:172px;text-align:right}
+details.qt-part{border:1px solid #DCE3E5;border-radius:10px;margin:0 0 10px;padding:0;background:#fff}details.qt-part[open]{border-color:#0F3D45}
+details.qt-part>summary{display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:8px;padding:14px 18px;margin:0;border:0;font:inherit;cursor:pointer;list-style:none}details.qt-part>summary::before,details.qt-part[open]>summary::before{content:none;display:none}details.qt-part[open]>summary{border-bottom:1px solid #E6EDEE;margin:0}
+.sx-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;width:100%}
+.sx-t{display:flex;align-items:center;gap:10px}.sx-t svg{flex:none;transition:transform .15s}details[open]>summary .sx-t svg{transform:rotate(90deg)}.sx-t b{display:block;font:600 16.5px Lexend,"IBM Plex Sans",sans-serif;color:#0B1F24}.sx-t small{display:block;font-size:12.5px;color:#4F6267}
+.sx-dots{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.sx-none{font-size:13px;color:#4F6267}
+.sx-n{display:flex;flex-direction:column}.sx-n b{font-size:15px;font-weight:600}.sx-n small{font-size:12px;color:#4F6267}.sx-n.low b{color:#B0362A}
+.sx-tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}.sx-tag{font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:999px;background:#FDF3DC;color:#7A5000;white-space:nowrap}.sx-tag.bad{background:#FBE9E6;color:#B0362A}
+.sx-line{font-size:13.5px;line-height:1.45;color:#33464B;padding-left:24px}
+.sx-body{padding:0 18px 4px}.sx-ask{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #E6EDEE;font-size:14px;color:#33464B}.sx-ask .qt-ask{min-height:40px;padding:0 14px;border-radius:8px;border:1.5px solid #0F3D45;background:#fff;color:#0F3D45;font:600 14px "IBM Plex Sans",sans-serif;cursor:pointer}
+.sx-q{display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:12px;padding:16px 0;border-top:1px solid #E6EDEE;margin:0!important;border-radius:0!important;border-left:0!important;border-right:0!important;border-bottom:0!important}.sx-body>.sx-q:first-child,.sx-ask+.sx-q{border-top:0}
+.sx-q.sx-hl{background:#FFF8E6}
+.sx-g{display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:2px}.sx-g span:first-child{font-size:12.5px;color:#4F6267}
+.sx-m{display:flex;flex-direction:column;gap:10px;min-width:0}
+.sx-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}.sx-top .qq{flex:1 1 360px;font-size:15px;line-height:1.45}.sx-top .lbl{display:block;font-size:12px;color:#4F6267;margin-bottom:2px}.sx-cl{font-size:12.5px;color:#4F6267}.sx-quick{font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:999px;background:#FBE9E6;color:#B0362A;white-space:nowrap}
+.sx-w{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}.sx-pic{flex:none;width:210px}.sx-pic img{width:210px!important;max-width:100%!important;height:auto;border:1px solid #DCE3E5!important;border-radius:8px;display:block;cursor:zoom-in;background:#fff}.sx-pic.big{width:100%}.sx-pic.big img{width:100%!important;max-width:640px!important;cursor:zoom-out}
+.sx-r{flex:1 1 320px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.sx-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.sx-chip{display:flex;align-items:baseline;gap:6px;padding:4px 10px;border-radius:6px;background:#FBE9E6;font-size:13px}.sx-chip.ok{background:#E6F4EC}.sx-chip .o{color:#4F6267}.sx-chip .a{font-weight:600;font-size:16px;line-height:1.1;color:#1F3E8F}.sx-chip .m{color:#B0362A;font-weight:700}.sx-chip.ok .m{color:#1F6B45}.sx-chip .s{color:#4F6267}.sx-arr{color:#8A9CA0}
+.sx-note{font-size:13.5px;color:#33464B}.sx-note p{margin:0}.sx-note table{border-collapse:collapse;width:100%;font-size:13px}.sx-note td,.sx-note th{border:1px solid #DCE3E5!important;padding:4px 8px!important}
+.sx-r .qt-bar{margin:0;gap:8px}.sx-r .qt-bar button{min-height:40px;padding:0 12px;border-radius:8px;border:1.5px solid #0F3D45;background:#fff;color:#0F3D45;font:600 13px "IBM Plex Sans",sans-serif}.sx-r .qt-bar button.main{background:#fff;color:#0F3D45}.sx-r .qt-bar button:disabled{background:#1E6B45;border-color:#1E6B45;color:#fff;opacity:1}
+.sx-r .qt-fb{margin:0;border-radius:0 6px 6px 0;font-size:14px}.sx-r .qt-later{margin:0}.sx-r .qt-flash{margin:0}.sx-r .qt-done{margin:0 6px 0 0}
+.sx-old{padding:12px 0;font-size:14px;color:#4F6267}`;
+    doc.head.appendChild(sty); doc.body.classList.add("sx");
+    // the printed introduction is for the PDF: on screen the lesson card above says it
+    const first = doc.querySelector("details.qt-part"); if (first) { let n = first.previousSibling; while (n) { const pv = n.previousSibling; if (n.nodeType !== 1 || /^(P|H2|DIV)$/.test(n.tagName)) n.remove(); n = pv; } }
+    const parts = [...doc.querySelectorAll("details.qt-part")]; if (!parts.length) return;
+    const head = doc.createElement("div"); head.innerHTML = `<div class="sx-qh"><h2>Question by question</h2><span class="sp"></span><button type="button" data-f="1">Open every part</button>${parts.some((d) => d.classList.contains("qt-bad")) ? `<button type="button" data-f="m">Open only parts with mistakes</button>` : ""}</div>
+      <div class="sx-key">${[{ r: 1 }, { r: 2, n: 2 }, { r: 3 }, { put: 1 }, { r: 0 }].map((d) => `<span>${dotHTML(d)}<span>${DOTK(d)[1]}</span></span>`).join("")}</div>
+      <div class="sx-cols"><span class="c1">Part</span><span class="c2">Each question, in order</span><span class="c3">Right first time</span>${X.staff ? `<span class="c4">Time</span><span class="c5">Needs you</span>` : ""}</div>`;
+    first.parentNode.insertBefore(head, first);
+    const allBtn = head.querySelector('[data-f="1"]');
+    const setAll = () => { allBtn.textContent = parts.every((d) => d.open) ? "Close every part" : "Open every part"; };
+    head.querySelectorAll("[data-f]").forEach((b) => b.addEventListener("click", () => { const m = b.dataset.f === "m", close = !m && parts.every((d) => d.open); parts.forEach((d) => (d.open = m ? d.classList.contains("qt-bad") : !close)); setAll(); if (X.fit) X.fit(); }));
+    doc.addEventListener("toggle", setAll, true);
+    const CHEV = `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 3 L9 7 L5 11" fill="none" stroke="#0F3D45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>`;
+    parts.forEach((d) => {
+      const sm = d.querySelector("summary"), tEl = sm.querySelector(".qt-st"), title = ((tEl || sm).textContent || "").trim(), part = PARTOF(title), sec = SECOF(part);
+      const ask = sm.querySelector(".qt-ask"), flash = d.querySelector(":scope > .qt-flash"), meta = sm.querySelector(".qt-meta"), state = meta && meta.classList.contains("no") ? meta.textContent : "";
+      // the dots: multiple choice and the hinge first (they come first in the lesson), then each answer-box question
+      let dots = sec ? qsIn(st, sec).map((x) => ({ r: x.r || 0, n: x.n, l: x.l, put: putRight.has(x.k), k: x.k, x })) : [];
+      const lo = /^p(\d+)$/.exec(part); if (lo) (st.mc || []).filter((m) => m.lo === +lo[1] && m.kind === "hinge").forEach((m) => { // the hinge isn't in the question list: it goes after the multiple choice
+        const at = dots.map((x) => /^mc/.test(x.k || "")).lastIndexOf(true) + 1; dots.splice(at, 0, { r: m.ok ? 1 : m.last === m.ans ? 2 : 3, n: 2, l: "Hinge", mc: m }); });
+      if (part === "q:kwmatch") { const tb = d.querySelector("table"); if (tb) dots = [...tb.querySelectorAll("tr")].slice(1).map((tr) => { const c = tr.cells[tr.cells.length - 1], ok = /✓/.test(c ? c.textContent : ""); return { r: ok ? 1 : 3, l: ((tr.cells[0] || {}).textContent || "").trim() }; }); }
+      const tried = dots.filter((x) => x.r), f = dots.filter((x) => x.r === 1).length, n = dots.length, qOnly = dots.filter((x) => x.x).map((x) => x.x);
+      const cf = cs && cs.sec && sec ? cs.sec[sec] : null, hasMc = dots.some((x) => x.mc), m = qOnly.length ? mins(qOnly) : null;
+      const clsTxt = cf ? (hasMc || cf.q !== n ? `Class ${Math.round((100 * cf.f) / (cf.q || 1))}%` : `Class ${r1(cf.f)} of ${cf.q}`) : "", lowF = cf && n && f / n < cf.f / (cf.q || 1) - 0.15;
+      const tags = []; if (X.staff) {
+        if (state) tags.push(["bad", state === "Not started" ? "Not started" : state]);
+        if (lo && (st.mc || []).some((mm) => mm.lo === +lo[1] && mm.kind === "hinge" && !mm.ok)) tags.push(["bad", "Hinge wrong"]);
+        if (part === "practice") { const k = qOnly.filter((x) => x.r === 3 && !acted.has(x.k)).length; if (k) tags.push(["", `${k} to mark`]); }
+        const ks = new Set(qOnly.map((x) => x.k)), fixes = rows.filter((x) => x.kind === "fix" && ks.has(x.k)).map((x) => x.id), w = rows.filter((x) => x.kind === "fixans" && x.status === "waiting" && fixes.includes(x.ch)).length; if (w) tags.push(["", `${w} fix${w === 1 ? "" : "es"} waiting`]); }
+      const sub = part === "donow" ? (n ? `${["", "One question", "Two questions", "Three questions", "Four questions", "Five questions"][n] || n + " questions"} from earlier topics` : "") : lo ? `Part ${lo[1]}` : part === "practice" ? [...new Set([...d.querySelectorAll("[data-k^='tp-']")].map((e) => (e.dataset.k.match(/^tp-([a-z]+)/) || [])[1]).filter(Boolean))].map((t, i) => (i ? t : cap(t))).join(", then ") : "";
+      const pics = d.querySelectorAll("img").length, line = X.staff && qOnly.length ? partLine(part, qOnly, st) : "";
+      sm.innerHTML = `<div class="sx-row"><div class="sx-t c1">${CHEV}<div><b>${E(title)}</b>${sub ? `<small>${E(sub)}</small>` : ""}</div></div>
+        <div class="c2">${n ? `<div class="sx-dots" aria-label="Each question, in order">${dots.map(dotHTML).join("")}</div>` : `<span class="sx-none">${state ? "Nothing done" : "No questions"}</span>`}</div>
+        <div class="sx-n c3${lowF ? " low" : ""}">${n ? `<b>${f} of ${n}</b>${clsTxt ? `<small>${clsTxt}</small>` : ""}` : pics ? `<b>${pics} picture${pics === 1 ? "" : "s"}</b>` : ""}</div>
+        ${X.staff ? `<div class="sx-n c4${cf && cf.m && m && m > cf.m * 1.4 ? " low" : ""}">${m ? `<b>${m} min</b>${cf && cf.m ? `<small>Class ${Math.round(cf.m)} min</small>` : ""}` : ""}</div><div class="sx-tags c5">${tags.map(([k, t]) => `<span class="sx-tag ${k}">${E(t)}</span>`).join("")}</div>` : ""}</div>${line ? `<div class="sx-line">${E(line)}</div>` : ""}`;
+      // the part's contents: the finish button first, then each question
+      const body = doc.createElement("div"); body.className = "sx-body"; [...d.childNodes].filter((x) => x !== sm).forEach((x) => body.appendChild(x)); d.appendChild(body);
+      if (ask) { const a = doc.createElement("div"); a.className = "sx-ask"; a.innerHTML = `<span>${state ? `${E(state)}.` : ""} What they've done so far stays.</span>`; a.appendChild(ask); body.prepend(a); }
+      if (flash) body.prepend(flash);
+      let i = 0; [...body.children].forEach((el) => { if (el.tagName !== "DIV" || el.classList.contains("sx-ask") || el.classList.contains("qt-flash") || !el.querySelector(":scope > p > b")) return; i++; shapeQ(doc, el, i, X, st, putRight); });
+      body.querySelectorAll(":scope > p").forEach((p) => p.classList.add("sx-old"));
+    });
+  }
+  function shapeQ(doc, el, i, X, st, putRight) { // one question, laid out as on the design
+    const k = el.dataset.k || "", sq = k ? (st.qs || []).find((x) => x.k === k) : null, tl = el.querySelector(":scope > p"), label = ((tl.querySelector("b") || {}).textContent || "").trim();
+    const mcm = !k && /Multiple choice (\d+)/.exec(label), lo = (label.match(/^L\.O\.(\d+)/) || [])[1], mc = mcm && (st.mc || []).find((m) => m.kind === "mc" && m.n === +mcm[1] && m.lo === +lo);
+    const dot = sq ? { r: sq.r || 0, n: sq.n, put: putRight.has(k) } : mc ? { r: mc.ok ? 1 : mc.last === mc.ans ? 2 : 3, n: 2 } : null;
+    const result = tl.cloneNode(true); result.querySelector("b").remove(); const resTxt = (result.textContent || "").replace(/^\s*·\s*/, "").trim();
+    const kids = [...el.children].filter((x) => x !== tl), qp = kids.find((x) => x.tagName === "P" && !x.querySelector("span") && (x.textContent || "").trim()), tb = el.querySelector(":scope > table");
+    const work = kids.find((x) => x.tagName === "DIV" && x.querySelector(":scope > img")), img = work && work.querySelector("img");
+    const later = kids.filter((x) => x.classList && (x.classList.contains("qt-fb") || x.classList.contains("qt-later") || x.classList.contains("qt-flash") || (x.tagName === "DIV" && x.querySelector(".qt-done")))), bar = el.querySelector(":scope > .qt-bar"), cls = el.querySelector(".qt-cls");
+    const rest = kids.filter((x) => x !== qp && x !== tb && x !== work && x !== bar && x !== cls && !later.includes(x));
+    // the tries, as chips: what they put, right or not, and how long it took
+    let chips = ""; if (tb) { const hd = [...tb.rows[0].cells].map((c) => c.textContent.trim()), ti = hd.indexOf("Time"), ts = String(el.dataset.ts || "").split(",").filter(Boolean).map(Number);
+      chips = [...tb.rows].slice(1).map((tr, j) => { const c = [...tr.cells], mk = c[c.length - 1], ok = /✓/.test(mk.textContent), ans = c[c.length - 2], from = +((c[0].textContent.match(/^(\d+)/) || [])[1] || j + 1);
+        const dur = ts.length > j ? (j ? (ts[j] - ts[j - 1]) / 1000 : sq && sq.g !== null && sq.g !== undefined && sq.g >= 0 && sq.g < 3600 ? sq.g : null) : null, tm = dur !== null && dur >= 0 ? secs(dur) : ti >= 0 ? c[ti].textContent.trim() : "";
+        return `${j ? `<span class="sx-arr" aria-hidden="true">›</span>` : ""}<span class="sx-chip${ok ? " ok" : ""}"><span class="o">${ORD(hd[0] === "Check" ? from : j + 1)}</span><span class="a">${ans.innerHTML}</span><span class="m">${ok ? "✓" : "×"}</span>${tm ? `<span class="s">${E(tm)}</span>` : ""}</span>`; }).join(""); }
+    const cp = X.staff && X.c.cs && X.c.cs.q && k ? X.c.cs.q[k] : undefined, quick = X.staff && sq && sq.r && sq.r !== 1 && sq.g !== null && sq.g !== undefined && sq.g >= 0 && sq.g < 10;
+    const sim = /similar question/.test(label) ? label.replace(/^.*?·\s*/, "") : "";
+    if (tb && tb.rows.length > 1 && dot && !dot.put) { const oks = [...tb.rows].slice(1).map((tr) => /✓/.test(tr.cells[tr.cells.length - 1].textContent)), firstN = +(((tb.rows[1].cells[0] || {}).textContent || "").match(/^\d+[–-](\d+)/) || [])[1] || 0; // the dot says what the tries beside it say
+      const at = oks.indexOf(true); dot.r = at === 0 && !firstN ? 1 : at >= 0 ? 2 : 3; if (dot.r === 2) dot.n = Math.max(dot.n || 0, at + 1); }
+    const g = doc.createElement("div"); g.className = "sx-g"; g.title = label; g.innerHTML = `<span>${i}</span>${dot ? dotHTML(dot) : ""}`;
+    const m = doc.createElement("div"); m.className = "sx-m";
+    m.innerHTML = `<div class="sx-top"><span class="qq">${sim ? `<span class="lbl">${E(sim)}</span>` : ""}${qp ? qp.innerHTML : `<b>${E(label.replace(/^.*?·\s*/, ""))}</b>`}</span>${cp !== undefined ? `<span class="sx-cl">Class: ${cp}% first time</span>` : ""}${quick ? `<span class="sx-quick">Answered in ${sq.g} s</span>` : ""}</div><div class="sx-w"></div>`;
+    const w = m.querySelector(".sx-w"); if (img) { const pc = doc.createElement("div"); pc.className = "sx-pic"; pc.appendChild(img); img.title = "Click to see it bigger"; img.addEventListener("click", () => { pc.classList.toggle("big"); if (X.fit) X.fit(); }); w.appendChild(pc); }
+    const r = doc.createElement("div"); r.className = "sx-r"; w.appendChild(r);
+    if (chips) r.insertAdjacentHTML("beforeend", `<div class="sx-chips">${chips}</div>`);
+    if (!chips && resTxt) r.insertAdjacentHTML("beforeend", `<div class="sx-note">${result.innerHTML.replace(/^\s*·\s*/, "")}</div>`);
+    rest.forEach((x) => { const nt = doc.createElement("div"); nt.className = "sx-note"; nt.appendChild(x); r.appendChild(nt); });
+    later.forEach((x) => r.appendChild(x)); if (bar) r.appendChild(bar);
+    if (cls) cls.remove(); if (qp) qp.remove(); if (tb) tb.remove(); if (work) work.remove(); tl.remove();
+    el.removeAttribute("style"); el.classList.add("sx-q"); el.prepend(g); el.appendChild(m);
   }
   function qTools(fr, X) {
     const doc = fr.contentDocument; if (!doc) return; const fit = () => { if (fr._fit) fr._fit(); };

@@ -5559,7 +5559,8 @@ function workHTML(k, plain) { // the notepad page for this question, with the te
     `<img src="${NP.image(k, 1.5, "image/png", !!plain)}" alt="Notepad" style="width:${plain ? "14cm" : "100%"};max-width:600px;border:1px solid #ccc">` +
     (w.length ? `<div style="margin:4px 0;padding:4px 8px;border-left:4px solid #1E8E3E;background:#F3FAF5;color:#1E5E2E"><b>Teacher:</b> ${w.map(esc).join("<br>")}</div>` : "") + `</div>`;
 }
-function blk(title, result, body, k) { return `<div style="${RS.blk}"${k ? ` data-k="${esc(k)}" data-q="${esc(texPlain((state[k] || {}).q || (QTEXT[k] || {}).q || "").slice(0, 600))}" data-a="${esc(texPlain((state[k] || {}).a || "").slice(0, 300))}"` : ""}><p style="${RS.h}"><b>${esc(title)}</b>${result ? ` · ${result}` : ""}</p>${body}</div>`; }
+function blk(title, result, body, k) { const ts = k && state[k] && Array.isArray(state[k].log) ? state[k].log.map((x) => x && x.t).filter(Boolean).join(",") : ""; // each check's time, so the book can say how long each try took
+  return `<div style="${RS.blk}"${k ? ` data-k="${esc(k)}" data-q="${esc(texPlain((state[k] || {}).q || (QTEXT[k] || {}).q || "").slice(0, 600))}" data-a="${esc(texPlain((state[k] || {}).a || "").slice(0, 300))}"${ts ? ` data-ts="${ts}"` : ""}` : ""}><p style="${RS.h}"><b>${esc(title)}</b>${result ? ` · ${result}` : ""}</p>${body}</div>`; }
 // a question with an answer box (Do Now, activities, problem solving, practice, exit tickets)
 function qRecord(k, title, plain) {
   const st = state[k] || {}, Q = QTEXT[k] || {}, q = st.q || Q.q || "", self = !st.pl && !Q.parts;
