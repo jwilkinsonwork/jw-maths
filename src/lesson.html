@@ -4598,6 +4598,8 @@ const BOARD = (() => {
 .sb-pick .bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .sb-pick .bar .sp { flex: 1; }
 @media (max-width: 600px) { .sb-pick .modes { grid-template-columns: 1fr; } }
 .lv-h [data-gb].hot { background: #FFE66D; }
+.sb-rtd { display: inline-flex; align-items: center; gap: 5px; font: 700 13px var(--body); color: var(--ink2, #3A4A50); padding: 3px 8px; border: 1.5px dashed #B9C3C6; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+.sb-rtd input { margin: 0; }
 .sb-pill { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 9700; background: var(--ink); color: #fff; border-radius: 30px; padding: 10px 16px; font: 800 16px var(--body); display: flex; gap: 10px; align-items: center; box-shadow: 0 6px 20px rgba(0,0,0,.3); }
 .sb-pill button { font: 800 15px var(--body); padding: 5px 12px; border-radius: 20px; border: 0; background: #FFE66D; cursor: pointer; }
 `; document.head.appendChild(css);
@@ -4670,13 +4672,14 @@ const BOARD = (() => {
     let pen = (T ? TPEN : SPEN)[T ? 1 : 0], size = 4, tool = "pen", cur = null, hist = [], sel = null, alive = true, pushT = {}, last = {}, since = 0, every = 1500;
     const seenAt = {}, wrote = new Set(), act = {}, dirty = new Set();
     let wipeSeen = "", objImg = null, allOpen = false, bgKey = String(opts.bg || ""), nominated = false, noms = [], slideImg = null;
+    let rtOn = false; const liveK = {}; // live drawing: on, and the lines other people are drawing right now
     const cLayers = () => Object.keys(S.L).filter((n) => n.startsWith("c:"));
     const lay = (n) => S.L[n] || (S.L[n] = []);
     const myLayer = () => (T ? target : (nominated ? "c:" : "s:") + me);
     const nameOf = (id) => { const m = members.find((x) => x.id === id); return m ? m.name : String(id).split("|")[1] || id; };
     const first = (id) => { const n = nameOf(id), i = n.indexOf(","); return esc((i >= 0 ? n.slice(i + 1) : n).trim().split(" ")[0] || n); }; // "Cole, Nia" → Nia
     const ov = document.createElement("div"); ov.className = "sb-ov";
-    ov.innerHTML = `<div class="sb-win" role="dialog" aria-label="Shared board"><div class="sb-head"><b data-title>${esc(title)}</b><span class="st" data-st>Connecting…</span><span data-hc></span>${T ? `<button type="button" data-min title="Hide the board and go back to the Live class. It stays open on the students' screens.">— Hide</button><button type="button" data-end>✕ Close for everyone</button>` : `<button type="button" data-hide>✕ Close</button>`}</div>
+    ov.innerHTML = `<div class="sb-win" role="dialog" aria-label="Shared board"><div class="sb-head"><b data-title>${esc(title)}</b><span class="st" data-st>Connecting…</span><span data-hc></span>${T && opts.rtb ? `<label class="sb-rtd" title="New: lines appear on the other screens while they're being drawn, through the live database. If it isn't working, untick it: the board carries on as before."><input type="checkbox" data-rtd> ⚡ Live drawing (new)</label>` : ""}${T ? `<button type="button" data-min title="Hide the board and go back to the Live class. It stays open on the students' screens.">— Hide</button><button type="button" data-end>✕ Close for everyone</button>` : `<button type="button" data-hide>✕ Close</button>`}</div>
       <div class="sb-tools"><button type="button" data-t="pen" class="on">✏️ Pen</button><button type="button" data-t="rub">🧽 Rubber</button>${T ? `<button type="button" data-t="move">✋ Move / resize</button>` : ""}<button type="button" data-u>↶ Undo</button><button type="button" data-clr>🗑 Clear my writing</button>
         <span class="sep"></span><span data-sw></span>${T ? `<span class="sep"></span><button type="button" data-add="grid">➕ Coordinate grid</button><button type="button" data-add="sq">➕ Square dots</button><button type="button" data-add="iso">➕ Isometric dots</button><button type="button" data-add="table">➕ Table</button>` : ""}<span class="sep"></span><button type="button" data-set>⚙ Settings</button></div>
       <div class="sb-view" data-view></div>
@@ -4684,7 +4687,7 @@ const BOARD = (() => {
     document.body.appendChild(ov);
     const q = (x) => ov.querySelector(x), board = q(".sb-board"), bg = q("canvas.bg"), ink = q("canvas.ink"), svg = q("svg"), stage = q(".sb-stage");
     const status = (t, c) => { q("[data-st]").textContent = t; q("[data-st]").style.color = c || ""; };
-    const liveMsg = () => (T ? (members.length === 1 ? "● Live on their screen" : `● Live on ${members.length} screens`) : "● Live with your teacher");
+    const liveMsg = () => (T ? (members.length === 1 ? "● Live on their screen" : `● Live on ${members.length} screens`) : "● Live with your teacher") + (rtOn ? " ⚡" : "");
     let k = 1;
     function slideBg() { // the slide (I do and We do) behind everyone's writing
       const box = q(".sb-slide"); box.innerHTML = ""; slideImg = null; if (!bgKey) return;
@@ -4701,7 +4704,7 @@ const BOARD = (() => {
       return out;
     }
     function drawAll() { paper(bg.getContext("2d"), S.paper, k); svg.innerHTML = S.objs.map((o) => objSVG(o, T && tool === "move" && sel === o.id)).join(""); inkDraw(); bindObjs(); }
-    function inkDraw() { const c = ink.getContext("2d"); c.clearRect(0, 0, ink.width, ink.height); visible().forEach((n) => strokes(c, S.L[n], k)); if (cur) strokes(c, [cur], k); }
+    function inkDraw() { const c = ink.getContext("2d"); c.clearRect(0, 0, ink.width, ink.height); visible().forEach((n) => { strokes(c, S.L[n], k); if (liveK[n]) strokes(c, [liveK[n]], k); }); if (cur) strokes(c, [cur], k); }
     const swatches = () => { q("[data-sw]").innerHTML = (T ? TPEN : SPEN).map((c) => `<button type="button" class="sw${c === pen ? " on" : ""}" data-pen="${c}" style="background:${c}" aria-label="Pen colour"></button>`).join(""); q("[data-sw]").querySelectorAll("[data-pen]").forEach((b) => (b.onclick = () => { pen = b.dataset.pen; if (tool !== "pen") setTool("pen"); swatches(); })); };
     function setTool(t) { tool = t; ov.querySelectorAll("[data-t]").forEach((b) => b.classList.toggle("on", b.dataset.t === t)); board.classList.toggle("moving", t === "move"); ink.style.pointerEvents = t === "move" ? "none" : "auto"; if (t !== "move") sel = null; drawAll(); }
     const pos = (e) => { const r = ink.getBoundingClientRect(); return [Math.round(((e.clientX - r.left) / r.width) * BW), Math.round(((e.clientY - r.top) / r.height) * BH)]; };
@@ -4710,7 +4713,7 @@ const BOARD = (() => {
     const touch = (n) => { if (!T) return; if (n === "t" || n === "o") members.forEach((m) => dirty.add(m.id)); else dirty.add(n.slice(2)); };
     // send a layer I write; my copy is the one that counts from now on
     function push(n) {
-      wrote.add(n); touch(n); if (n === "o") objImg = null; clearTimeout(pushT[n]);
+      rtSend(n); wrote.add(n); touch(n); if (n === "o") objImg = null; clearTimeout(pushT[n]);
       pushT[n] = setTimeout(async () => { if (!alive) return; const data = n === "o" ? JSON.stringify({ paper: S.paper, objs: S.objs }) : JSON.stringify(lay(n)); if (data === last[n]) return;
         try { const r = await io.send(n, data);
           if (r && r.ok) { last[n] = data; if (r.at) seenAt[n] = r.at; status(liveMsg(), "#1F9D55"); }
@@ -4721,9 +4724,9 @@ const BOARD = (() => {
     }
     ink.addEventListener("pointerdown", (e) => { if (tool === "move") return; e.preventDefault(); ink.setPointerCapture(e.pointerId); snap(); const [x, y] = pos(e);
       if (tool === "rub") { cur = { rub: true }; const o = eraseIn(lay(myLayer()), x, y, size * 3 + 14); if (o) { S.L[myLayer()] = o; inkDraw(); } return; }
-      cur = { c: pen, w: size, p: [x, y] }; strokes(ink.getContext("2d"), [cur], k); });
+      cur = { c: pen, w: size, p: [x, y] }; strokes(ink.getContext("2d"), [cur], k); rtLine(true); });
     ink.addEventListener("pointermove", (e) => { if (!cur) return; const [x, y] = pos(e); if (cur.rub) { const o = eraseIn(lay(myLayer()), x, y, size * 3 + 14); if (o) { S.L[myLayer()] = o; inkDraw(); } return; } const n = cur.p.length; if ((cur.p[n - 2] - x) ** 2 + (cur.p[n - 1] - y) ** 2 > 4) { cur.p.push(x, y); strokes(ink.getContext("2d"), [{ c: cur.c, w: cur.w, p: cur.p.slice(-4) }], k); } });
-    const up = () => { if (!cur) return; const was = cur; cur = null; if (!was.rub && was.p.length >= 2) { lay(myLayer()).push(was); inkDraw(); } push(myLayer()); }; // redrawn so the finished line is smooth
+    const up = () => { if (!cur) return; const was = cur; cur = null; rtLine(false); if (!was.rub && was.p.length >= 2) { lay(myLayer()).push(was); inkDraw(); } push(myLayer()); }; // redrawn so the finished line is smooth
     ink.addEventListener("pointerup", up); ink.addEventListener("pointercancel", up);
     // teacher: move, resize and delete objects
     function bindObjs() {
@@ -4811,7 +4814,7 @@ const BOARD = (() => {
     q("[data-clr]").onclick = () => { if (!lay(myLayer()).length) return; snap(); S.L[myLayer()] = []; inkDraw(); push(myLayer()); };
     q("[data-set]").onclick = settings;
     ov.querySelectorAll("[data-add]").forEach((b) => (b.onclick = () => (b.dataset.add === "table" ? tableAsk() : b.dataset.add === "grid" ? gridAsk() : add(b.dataset.add))));
-    const shut = () => { alive = false; ov.remove(); removeEventListener("resize", fit); removeEventListener("keydown", keys); };
+    const shut = () => { alive = false; try { rtSwitch(false); if (rtOnOff) rtOnOff(); } catch (e) { /* nothing to stop */ } ov.remove(); removeEventListener("resize", fit); removeEventListener("keydown", keys); };
     if (T) { q("[data-end]").onclick = async () => { if (members.length > 1 && !(await uiAsk(`Close the board for all ${members.length} students? It closes on their screens too.`, "Close the board"))) return; shut(); opts.onEnd && opts.onEnd(); };
       q("[data-min]").onclick = () => { ov.style.display = "none"; opts.onMin && opts.onMin(); }; }
     else q("[data-hide]").onclick = () => { ov.style.display = "none"; opts.onHide && opts.onHide(); };
@@ -4885,6 +4888,68 @@ const BOARD = (() => {
       if (e.key === "ArrowRight" || e.key === "ArrowLeft") { const i = members.findIndex((m) => m.id === view), d = e.key === "ArrowRight" ? 1 : -1; setView(members[i < 0 ? (d > 0 ? 0 : members.length - 1) : (i + d + members.length) % members.length].id); } }
     addEventListener("keydown", keys);
 
+    // ---- live drawing (a switch, off unless the teacher turns it on): lines go through the live database as they're drawn ----
+    // The script still gets every finished layer and stays the record (books, reloads, late joiners). The database only carries
+    // what's new: each finished line once (s/<i>), the line being drawn in small pieces (k), and a full copy only after an undo,
+    // rub-out or clear (a new g). If the database can't be reached, nothing changes: the script's copy arrives as before.
+    const RP = opts.rtb && RT && typeof RT.root === "function" ? RT.root() + "/bd/" + RT.enc(opts.rtb) : "";
+    const rtSent = {}, rtKey = {}, rtAt = {}, rtUid = {}; let rtOffs = [], rtUOff = null, rtOnOff = null, kT = null, kN = 0, kAt = 0, rtDrawT = 0, rtTilesT = 0;
+    const rtPath = (n) => (T ? RP + "/x/" + RT.enc(n) : RP + (String(n).startsWith("c:") ? "/c/" : "/u/") + RT.uid);
+    const gen = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const arr = (v) => (Array.isArray(v) ? v : v && typeof v === "object" ? Object.keys(v).sort((a, b) => a - b).map((x) => v[x]) : []).filter(Boolean);
+    const rtFresh = (n) => rtKey[n] !== undefined && Date.now() - (rtAt[n] || 0) < 8000;
+    function rtSend(n) {
+      if (!rtOn || !RP || (!T && n === "o")) return;
+      if (n === "o") { RT.set(rtPath(n), { g: gen(), d: JSON.stringify({ paper: S.paper, objs: S.objs }) }); return; }
+      const a = lay(n), now = a.map((x) => JSON.stringify(x)), was = rtSent[n];
+      if (was && now.length >= was.length && was.every((x, i) => x === now[i])) { // only new lines
+        const up = { n, k: null }; for (let i = was.length; i < a.length; i++) up["s/" + i] = a[i]; RT.update(rtPath(n), up);
+      } else RT.set(rtPath(n), { n, g: gen(), s: a, k: null }); // something was undone, rubbed out or cleared: a full copy
+      rtSent[n] = now;
+    }
+    function rtLine(on) { // the line I'm drawing, about ten times a second
+      clearInterval(kT); kT = null; if (!rtOn || !RP || !on || !cur || cur.rub) return;
+      const n = myLayer(), line = cur; kN = 0; kAt = 0;
+      kT = setInterval(() => { if (cur !== line) { clearInterval(kT); kT = null; return; } const pts = line.p.slice(kAt); if (!pts.length) return; kAt = line.p.length;
+        RT.update(rtPath(n), kN === 0 ? { n, k: { c: line.c, w: line.w, q: [pts] } } : { n, ["k/q/" + kN]: pts }); kN++; }, 100);
+    }
+    function rtSoon(lines) { // redraw at most once a frame; the teacher's thumbnails at most twice a second
+      if (!rtDrawT) rtDrawT = requestAnimationFrame(() => { rtDrawT = 0; if (alive) inkDraw(); });
+      if (lines && T && !rtTilesT) rtTilesT = setTimeout(() => { rtTilesT = 0; if (alive) tiles(); }, 500);
+    }
+    function rtGot(n, E) {
+      if (!n || !alive) return;
+      if (T ? n === "t" || n === "o" || n.startsWith("p:") : n === "s:" + me || n === "c:" + me) return; // mine: I have it
+      if (!E) { if (liveK[n]) { liveK[n] = null; rtSoon(); } return; }
+      if (n === "o") { if (rtKey.o === E.g) return; rtKey.o = E.g; rtAt.o = Date.now(); try { const o = JSON.parse(E.d || "{}"); S.paper = o.paper || "squared"; S.objs = o.objs || []; objImg = null; } catch (e) { return; } touch("o"); fit(); return; }
+      const s = arr(E.s), key = (E.g || "") + ":" + s.length; let lines = false;
+      if (rtKey[n] !== key) { rtKey[n] = key; rtAt[n] = Date.now(); S.L[n] = s; touch(n); lines = true; if (T && n.startsWith("s:")) act[n.slice(2)] = Date.now(); }
+      const kk = E.k && E.k.q ? { c: E.k.c, w: E.k.w, p: [].concat(...arr(E.k.q)) } : null;
+      if ((liveK[n] ? liveK[n].p.length : 0) !== (kk ? kk.p.length : 0)) { liveK[n] = kk && kk.p.length >= 2 ? kk : null; rtAt[n] = Date.now(); }
+      rtSoon(lines);
+    }
+    function rtSubs() { // what this screen listens to: only what it can show
+      if (!rtOn) return;
+      if (T) { if (!rtOffs.length) rtOffs.push(RT.kids(RP + "/u", (uid, E) => { if (E && E.n) rtUid[uid] = E.n; rtGot(rtUid[uid], E); }), RT.kids(RP + "/c", (uid, E) => { if (E && E.n) rtUid["c" + uid] = E.n; rtGot(rtUid["c" + uid], E); })); return; }
+      if (!rtOffs.length) { rtOffs.push(RT.on(RP + "/x/t", (E) => rtGot("t", E)), RT.on(RP + "/x/o", (E) => rtGot("o", E)), RT.on(RP + "/x/" + RT.enc("p:" + me), (E) => rtGot("p:" + me, E)),
+        RT.kids(RP + "/c", (uid, E) => { if (uid === RT.uid) return; if (E && E.n) rtUid["c" + uid] = E.n; rtGot(rtUid["c" + uid], E); })); }
+      if (mode === "collab" && !rtUOff) rtUOff = RT.kids(RP + "/u", (uid, E) => { if (uid === RT.uid) return; if (E && E.n) rtUid[uid] = E.n; rtGot(rtUid[uid], E); }); // everyone's writing: only when everyone sees it
+      if (mode !== "collab" && rtUOff) { rtUOff(); rtUOff = null; }
+    }
+    function rtSwitch(on) {
+      on = !!on && !!RP && RT.ok; if (on === rtOn) return; rtOn = on;
+      if (on) { Object.keys(rtSent).forEach((n) => delete rtSent[n]); rtSubs(); [...wrote].forEach((n) => rtSend(n)); } // a full copy of what I've written so far, so the others start from the same board
+      else { rtOffs.forEach((f) => f()); rtOffs = []; if (rtUOff) rtUOff(); rtUOff = null; Object.keys(liveK).forEach((n) => (liveK[n] = null)); Object.keys(rtKey).forEach((n) => delete rtKey[n]); clearInterval(kT); }
+      if (/●/.test(q("[data-st]").textContent)) status(liveMsg(), "#1F9D55");
+    }
+    if (RP && RT.ok) {
+      if (T) { const box = q("[data-rtd]"), pref = () => { try { return localStorage.getItem("jw-board-livedraw") === "1"; } catch (e) { return false; } };
+        const set = async (on) => { if (on && !(await RT.teacher())) { box.checked = false; status("Live drawing needs the live database. The board carries on as before.", "#B8860B"); return; }
+          try { localStorage.setItem("jw-board-livedraw", on ? "1" : "0"); } catch (e) { /* not kept */ } rtSwitch(on); RT.set(RP + "/on", on ? true : null); };
+        if (box) { box.checked = pref(); box.onchange = () => set(box.checked); if (box.checked) set(true); } }
+      else rtOnOff = RT.on(RP + "/on", (v) => rtSwitch(!!v)); // the teacher's switch
+    }
+
     // ---- what arrives: other people's writing, the paper and objects, who's on the board, the mode ----
     async function follow() {
       while (alive) {
@@ -4895,7 +4960,7 @@ const BOARD = (() => {
               if (j.me && j.me !== me) { const o2 = "s:" + me, n2 = "s:" + j.me; if (S.L[o2]) { S.L[n2] = S.L[o2]; delete S.L[o2]; if (wrote.has(o2)) wrote.add(n2); } me = j.me; }
               every = T ? (j.n > 15 ? 2000 : j.n > 6 ? 1500 : 1000) : (j.n > 8 ? 2000 : 1000);
               let redraw = false, refit = false;
-              let again = false; if (j.mode && j.mode !== mode && !T) { mode = j.mode; head(); redraw = true; again = true; } // a new mode can show older writing: fetch everything once more
+              let again = false; if (j.mode && j.mode !== mode && !T) { mode = j.mode; head(); redraw = true; again = true; rtSubs(); } // a new mode can show older writing: fetch everything once more
               if (j.bg && j.bg !== bgKey) { bgKey = j.bg; if (j.title) opts.title = j.title; slideBg(); head(); }
               if (!T && "nom" in j && !!j.nom !== nominated) { nominated = !!j.nom; head(); redraw = true; }
               if (T && Array.isArray(j.nom) && j.nom.join() !== noms.join()) { noms = j.nom.slice(); side(); banner(); }
@@ -4903,8 +4968,9 @@ const BOARD = (() => {
               if (j.now) since = again ? 0 : Math.max(0, j.now - 3000);
               Object.entries(j.L || {}).forEach(([n, v]) => {
                 const i = v.indexOf("|"), at = v.slice(0, i), data = v.slice(i + 1); if (seenAt[n] === at) return; seenAt[n] = at;
+                if (rtOn && rtFresh(n)) return; // the live database brought this already (the script's copy can be a moment behind)
                 const mine2 = T ? n === "t" || n === "o" || n.startsWith("p:") : n === "s:" + me || n === "c:" + me;
-                if (mine2 && wrote.has(n)) { if (!T && at[0] === "w" && at !== wipeSeen) { wipeSeen = at; S.L[n] = []; last[n] = "[]"; redraw = true; } return; } // I'm the one writing this; only a teacher's "clear" overrides it
+                if (mine2 && wrote.has(n)) { if (!T && at[0] === "w" && at !== wipeSeen) { wipeSeen = at; S.L[n] = []; last[n] = "[]"; rtSend(n); redraw = true; } return; } // I'm the one writing this; only a teacher's "clear" overrides it
                 if (n === "o") { try { const o = JSON.parse(data || "{}"); S.paper = o.paper || "squared"; S.objs = o.objs || []; objImg = null; } catch (e) { /* ignore */ } refit = true; touch("o"); return; }
                 try { S.L[n] = JSON.parse(data || "[]"); } catch (e) { return; }
                 if (mine2) { wrote.add(n); last[n] = data; if (at[0] === "w") wipeSeen = at; } // picked up my own earlier work (after a reload)
@@ -4945,7 +5011,7 @@ const SBOARD = (() => {
   function start(bid) {
     if (b) { b.close(); showPill(false); }
     active = bid; const me = String(state.cls || "").toUpperCase() + "|" + state.name;
-    const h = BOARD.open("s", "🖐 Your teacher's board", mk(bid), { me, onHide: () => showPill(true),
+    const h = BOARD.open("s", "🖐 Your teacher's board", mk(bid), { me, rtb: bid, onHide: () => showPill(true),
       onEnd: async () => { if (active === bid) { active = ""; b = null; showPill(false); } clearInterval(keepT); await keep(); } });
     b = h;
     // the board goes in the student's book: kept every so often while it's open, and when it ends
@@ -5887,8 +5953,8 @@ function teacherBoard(b, mode, members, title, extra = {}) {
     wipe: w((id) => livePost({ t: "gb", op: "wipe", b, ids: [id] })),
   };
   const io = { send: w((n, data) => livePost({ t: "gbw", b, who: n, data })), poll: w((since) => liveGet({ t: "gb", b, since: since || 0 })) };
-  const h = BOARD.open("t", title, io, { mode, members, ctl, onMin: boardBtns, bg: extra.bg || "", title: extra.title || "",
-    onEnd: () => { livePost({ t: "gb", op: "end", b }).catch(() => {}); if (TOLD[b]) { rtTellBoard([...TOLD[b]], null); delete TOLD[b]; } if (extra.bg) RT.teacher().then((ok) => ok && RT.update(RT.root() + "/mon", { b: null })); TB = null; try { localStorage.removeItem(TBK()); } catch (e) { /* storage not available */ } boardBtns(); } });
+  const h = BOARD.open("t", title, io, { mode, members, ctl, onMin: boardBtns, bg: extra.bg || "", title: extra.title || "", rtb: b,
+    onEnd: () => { livePost({ t: "gb", op: "end", b }).catch(() => {}); RT.teacher().then((ok) => ok && RT.set(RT.root() + "/bd/" + RT.enc(b), null)); /* live drawing: nothing left behind */ if (TOLD[b]) { rtTellBoard([...TOLD[b]], null); delete TOLD[b]; } if (extra.bg) RT.teacher().then((ok) => ok && RT.update(RT.root() + "/mon", { b: null })); TB = null; try { localStorage.removeItem(TBK()); } catch (e) { /* storage not available */ } boardBtns(); } });
   TB = { b, h, bg: extra.bg || "" }; try { localStorage.setItem(TBK(), b); } catch (e) { /* storage not available */ } boardBtns();
 }
 // ---------- the slide whiteboard: write on an I do / We do slide; the whole class gets the slide to do the We do ----------

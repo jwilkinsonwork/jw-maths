@@ -7,7 +7,7 @@
  */
 const TEACHER_KEY_HERE = "CHANGE-THIS-WORD";   // your key. Type it here once: the script remembers it, so later versions can be pasted in without retyping it.
 const FOLDER_NAME = "JW Maths hand-ins";
-const SCRIPT_VERSION = "9 Dec 2026 h (auto-set also asks Mostly wrong students to retry)";
+const SCRIPT_VERSION = "9 Dec 2026 i (live drawing on shared boards: adds the board permission to the live database by itself)";
 // where the lessons themselves come from: built once, then every lesson page fetches the current copy through this script
 const TEACHER_KEY = teacherKey();
 function teacherKey() { // a key typed on line 8 is saved; when line 8 still says CHANGE-THIS-WORD, the saved key is used
@@ -1384,6 +1384,7 @@ function hostingCheck() {
   let f = null; const it = pagesFolder().getFilesByName("manifest.json"); while (it.hasNext()) { const x = it.next(); if (!f || x.getDateCreated() > f.getDateCreated()) f = x; }
   if (!f) return { ok: false, error: "no manifest.json in JW Maths lesson pages" };
   try { if (pr.getProperty("K_SET") !== keyTag()) firebaseKey(); } catch (e) { pr.setProperty("HOSTED_ERR", "live database key: " + String(e.message || e).slice(0, 300)); } // a changed teacher key reaches the live database too
+  try { firebaseBoardRules(); } catch (e) { pr.setProperty("HOSTED_ERR", "live database board rules: " + String(e.message || e).slice(0, 300)); } // Live drawing on boards: once, by itself
   if (pr.getProperty("HOSTED") === f.getId()) return { ok: true, same: true };
   pr.setProperty("HOSTING_BUSY", String(Date.now()));
   try { const r = hostingDeploy(JSON.parse(f.getBlob().getDataAsString("UTF-8")));
@@ -1453,9 +1454,27 @@ function fbRules() {
       s: { $uid: { ".write": me } }, // their screen, while the teacher has Live screens open
       a: { $uid: { ".write": me, ".validate": "newData.isString() && newData.val().length < 100000" } }, // what they've answered
       fb: { $uid: { ".read": me } }, // the teacher's marking on their notepads
-      ts: { $uid: { ".read": me } } // what the teacher has set for them ("On my way", which board)
+      ts: { $uid: { ".read": me } }, // what the teacher has set for them ("On my way", which board)
+      bd: boardRules() // shared boards with Live drawing on: the lines as they're drawn
     } }
   } };
+}
+function boardRules() { // a board's lines: anyone signed in reads them (like mon); each student writes only their own
+  const me = "auth != null && auth.uid === $uid", own = { ".write": me, ".validate": "newData.child('n').isString() && newData.child('n').val().length < 200" };
+  return { $b: { ".read": "auth != null", u: { $uid: own }, c: { $uid: own } } };
+}
+function firebaseBoardRules() { // ADDS the board rules to the rules that are there now, changing nothing else (runs by itself from hostingCheck)
+  const pr = PropertiesService.getScriptProperties(), want = boardRules(), tag = Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, JSON.stringify(want))).slice(0, 16);
+  if (pr.getProperty("BD_RULES") === tag) return "board rules already there";
+  const was = fbRest("get", "/.settings/rules.json"); let r;
+  try { r = JSON.parse(was); } catch (e) { throw new Error("the live database rules have comments in them, so they weren't changed. Run firebaseDbSetup once from the editor."); }
+  const L = r && r.rules && r.rules.L, lid = L && Object.keys(L).find(function (k) { return k.charAt(0) === "$"; });
+  if (!lid) throw new Error("the live database rules don't have the lesson part (L/$lid), so they weren't changed. Run firebaseDbSetup once from the editor.");
+  if (JSON.stringify(L[lid].bd) !== JSON.stringify(want)) {
+    DriveApp.getRootFolder().createFile("JW Maths Firebase rules before " + Utilities.formatDate(new Date(), "Europe/London", "yyyy-MM-dd HH.mm") + ".json", was, "application/json");
+    L[lid].bd = want; fbRest("put", "/.settings/rules.json", JSON.stringify(r, null, 2));
+  }
+  pr.setProperty("BD_RULES", tag); return "board rules added";
 }
 function keyTag() { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, "jw|" + TEACHER_KEY)).slice(0, 16); }
 function fbRest(method, path, body) {

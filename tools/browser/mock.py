@@ -54,7 +54,20 @@ def can(q):
     return any(r["cls"] == (q.get("cls") or "").upper() and nk(r["name"]) == nk(q.get("name")) and r["code"] == (q.get("code") or "").strip().lower() for r in CLASSES) if q.get("code") else False
 def can_view(q): return can(q) or may_see(who(q), q.get("cls")) or parent_ok(q)
 def mine_of(c, n): return lambda r: r["cls"] == (c or "").upper() and nk(r["name"]) == nk(n)
-def rt_get(path):
+def rt_arr(v):  # like the real database: a node whose keys are 0, 1, 2… comes back as a list
+    if isinstance(v, dict):
+        v = {k: rt_arr(x) for k, x in v.items()}
+        if v and all(k.isdigit() for k in v) and max(int(k) for k in v) < 2 * len(v):
+            out = [None] * (max(int(k) for k in v) + 1)
+            for k, x in v.items(): out[int(k)] = x
+            return out
+    return v
+def rt_dict(v):
+    if isinstance(v, list): return {str(i): rt_dict(x) for i, x in enumerate(v) if x is not None}
+    if isinstance(v, dict): return {k: rt_dict(x) for k, x in v.items()}
+    return v
+def rt_get(path): return rt_arr(rt_get0(path))
+def rt_get0(path):
     node = RTDB
     for k in [x for x in path.split("/") if x]:
         if not isinstance(node, dict) or k not in node: return None
@@ -66,7 +79,7 @@ def rt_set(path, v):
         if not isinstance(node.get(k), dict): node[k] = {}
         node = node[k]
     if v is None: node.pop(ks[-1], None)
-    else: node[ks[-1]] = v
+    else: node[ks[-1]] = rt_dict(v)
 def rt_prune(d):
     if not isinstance(d, dict): return d
     for k in list(d):
