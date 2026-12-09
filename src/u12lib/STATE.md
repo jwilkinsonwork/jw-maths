@@ -234,3 +234,4 @@ Design for the rest:
 - Test: /tmp/mxt/t37_wbsnap.py (Playwright clock).
 - Held so tonight's Firebase copy (manifest 00:21) finishes first. Next publish re-versions all lessons.
 - J's next idea (not started): students peer-mark each other's I do / We do.
+- 01:20 PEER MARKING SPEC (J's answers, not built): during a live We do / I do, the teacher presses "Swap and mark"; the system pairs students at random (live class, never their own); the marker sees the partner's notepad working for that question and WRITES ON IT (draw only, no checklist, no typed WWW/EBI); it goes back to the owner as feedback only (doesn't count towards results). Anonymous to students ("A classmate marked this"); the teacher copy of the book records who marked whom. Needs live-class plumbing (Code.gs + lesson + book).
