@@ -4400,13 +4400,13 @@ const REDO = (() => {
   R.secs = (r) => (r.parts || []).includes("all") ? ALL() : r.parts || [];
   R.apply = () => { // true when something was cleared (the page then reloads to start those parts afresh)
     const done = state.redoDone || (state.redoDone = {}); let any = false;
-    R.list.filter((r) => !done[r.id]).forEach((r) => { const secs = R.secs(r), cut = state.redoCut || (state.redoCut = {});
-      const qk = secs.filter((x) => /^q:/.test(x)).map((x) => x.slice(2)), hit = (k) => { const sc = secOfKey(k), b = String(k).split("~")[0]; return (sc && secs.includes(sc)) || qk.includes(b); };
-      const whole = (k) => { const sc = secOfKey(k); return !!(sc && secs.includes(sc)); }; // a whole part starts on a fresh page; a single question keeps its working and the teacher's marking on it, to correct
+    R.list.filter((r) => !done[r.id]).forEach((r) => { const secs = R.secs(r), cut = state.redoCut || (state.redoCut = {}), fin = /^Please finish/.test(r.note || ""); // finish: what they did stays; only named questions start again
+      const qk = secs.filter((x) => /^q:/.test(x)).map((x) => x.slice(2)), hit = (k) => { const sc = secOfKey(k), b = String(k).split("~")[0]; return (!fin && sc && secs.includes(sc)) || qk.includes(b); };
+      const whole = (k) => { const sc = secOfKey(k); return !fin && !!(sc && secs.includes(sc)); }; // a whole part starts on a fresh page; a single question keeps its working and the teacher's marking on it, to correct
       Object.keys(state).forEach((k) => { if (k === "np" || k === "npFb") return; if (hit(k) && secOfKey(k) && state[k] && typeof state[k] === "object") delete state[k]; });
       ["np", "npFb"].forEach((o) => { if (state[o]) Object.keys(state[o]).forEach((k) => { if (whole(k)) delete state[o][k]; }); });
-      if (secs.includes("ext")) delete state.ext; if (secs.includes("practice")) delete state.tier;
-      secs.filter((sc) => !/^q:/.test(sc)).forEach((sc) => (cut[sc] = Date.now())); done[r.id] = Date.now(); any = true; });
+      if (!fin && secs.includes("ext")) delete state.ext; if (!fin && secs.includes("practice")) delete state.tier;
+      if (!fin) secs.filter((sc) => !/^q:/.test(sc)).forEach((sc) => (cut[sc] = Date.now())); done[r.id] = Date.now(); any = true; });
     return any;
   };
   R.cut = (k) => Math.max((state.redoCut || {})[secOfKey(k)] || 0, (state.redoCut || {})["q:" + String(k).split("~")[0]] || 0); // teacher feedback from before the redo doesn't come back onto the fresh page
@@ -4418,7 +4418,7 @@ const REDO = (() => {
     if (!b) { b = document.createElement("div"); b.id = "redobar"; const lb = document.getElementById("livebar"); if (!lb) return; lb.after(b); }
     const notes = open.map((r) => r.note).filter(Boolean);
     const fin = open.some((r) => /^Please (finish|do this lesson)/.test(r.note || "")), names = secs.map(NAME), list = names.length > 6 ? `${names.slice(0, 5).join(", ")} and ${names.length - 5} more` : names.join(", ");
-    b.innerHTML = `<b>↻ Your teacher has asked you to ${fin ? "finish" : "redo"} ${esc(open.some((r) => (r.parts || []).includes("all")) ? "this lesson" : list)}.</b>${notes.length ? ` <span>“${esc(notes.join(" "))}”</span>` : ""} <span class="small">${fresh ? "Those parts have started again. " : ""}What you handed in before is still in your book. When you've finished, hand in again.</span> <button type="button" data-go>Go to ${esc(NAME(first))}</button>`;
+    b.innerHTML = `<b>↻ Your teacher has asked you to ${fin ? "finish" : "redo"} ${esc(open.some((r) => (r.parts || []).includes("all")) ? "this lesson" : list)}.</b>${notes.length ? ` <span>“${esc(notes.join(" "))}”</span>` : ""} <span class="small">${fresh && !fin ? "Those parts have started again. " : ""}What you handed in before is still in your book. When you've finished, hand in again.</span> <button type="button" data-go>Go to ${esc(NAME(first))}</button>`;
     b.querySelector("[data-go]").onclick = () => { if (/^q:/.test(first)) { const k = first.slice(2); goToQuestion(k); setTimeout(() => { const q = document.querySelector(`.q[data-key="${CSS.escape(k)}"]`); if (q) q.scrollIntoView({ block: "center" }); }, 300); return; } const t = document.querySelector(`#student .tabs button[data-sec="${first}"]`); if (t) t.click(); scrollTo({ top: 0 }); };
     if (fresh) b.querySelector("[data-go]").click();
   };
@@ -5515,6 +5515,7 @@ function clozeRecord(ci, title) {
 function workbookHTML(plain) {
   const rows = gather(), secs = [];
   rows.forEach((r) => { let s = secs.find((x) => x.name === r.sec); if (!s) secs.push((s = { name: r.sec, rows: [] })); s.rows.push(r); });
+  if (L.tiered && !secs.some((x) => x.name === "Practice")) { const at = secs.findIndex((x) => /^Exit ticket/.test(x.name)); secs.splice(at < 0 ? secs.length : at, 0, { name: "Practice", rows: [] }); } // always a Practice part, so the teacher can see it was not done
   const used = new Set();
   const body = secs.map((s) => {
     const missed = [], blocks = s.rows.map((r) => {
@@ -5539,7 +5540,7 @@ function workbookHTML(plain) {
     }).join("");
     const lo = /^L\.O\.(\d+)$/.exec(s.name), head = lo && L.objectives[+lo[1] - 1] ? `${s.name}: ${texPlain(L.objectives[+lo[1] - 1].head)}` : s.name === "Practice" ? "Practice questions" : s.name;
     const onBoard = lo ? (state.boards || []).filter((x) => boardPart(x) === +lo[1]).map(boardBlock).join("") : ""; // the I do / We do done on the board, at the start of its part
-    return `<h3 style="margin:16px 0 6px;padding-bottom:3px;border-bottom:2px solid #0F3D45">${esc(head)}</h3>` + onBoard + blocks + (missed.length ? `<p style="${RS.sm}">Not attempted: ${esc(missed.join(", "))}</p>` : "");
+    return `<h3 style="margin:16px 0 6px;padding-bottom:3px;border-bottom:2px solid #0F3D45">${esc(head)}</h3>` + onBoard + (blocks || onBoard ? "" : `<p style="${RS.sm}" data-empty="1"><b>Nothing done in this part.</b></p>`) + blocks + (missed.length ? `<p style="${RS.sm}">Not attempted: ${esc(missed.join(", "))}</p>` : "");
   }).join("");
   const other = Object.keys(state.np || {}).filter((k) => (NP.has(k) || NP.hasFb(k)) && !used.has(k)).concat(Object.keys(state.npFb || {}).filter((k) => NP.hasFb(k) && !used.has(k) && !(state.np || {})[k]));
   const otherH = other.length ? `<h3 style="margin:16px 0 6px;padding-bottom:3px;border-bottom:2px solid #0F3D45">Other working</h3>` + [...new Set(other)].map((k) => blk(QLABEL[k] || QLABEL[k.split("~")[0]] || k, "", workHTML(k, plain))).join("") : "";

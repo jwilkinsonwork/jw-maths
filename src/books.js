@@ -407,6 +407,40 @@ const BOOKS = (() => {
     [...doc.querySelectorAll("h3")].forEach((h) => { if (h.closest("details")) return; const d = doc.createElement("details"); d.className = "qt-part"; if (open) d.open = true; const sm = doc.createElement("summary"); sm.innerHTML = h.innerHTML; h.parentNode.insertBefore(d, h); d.appendChild(sm);
       let n = h.nextSibling; h.remove(); while (n && !(n.nodeType === 1 && (n.tagName === "H3" || n.tagName === "H2"))) { const nx = n.nextSibling; d.appendChild(n); n = nx; } });
   }
+  // hand-ins from before every part was listed: a Practice part with nothing in it, so a missing Practice shows
+  function addMissing(doc) {
+    const hs = [...doc.querySelectorAll("h3")], t = (h) => (h.textContent || "").trim(); if (!hs.length || hs.some((h) => /^Practice/.test(t(h)))) return;
+    const ex = hs.find((h) => /^Exit ticket/.test(t(h))); if (!ex) return;
+    const h = doc.createElement("h3"); h.setAttribute("style", ex.getAttribute("style") || ""); h.textContent = "Practice questions";
+    const p = doc.createElement("p"); p.dataset.empty = "1"; p.innerHTML = "<b>Nothing done in this part.</b>"; ex.parentNode.insertBefore(h, ex); ex.parentNode.insertBefore(p, ex);
+  }
+  // each lesson part says, while closed, whether it was done; for the teacher, a button to ask the student to finish it (their work stays)
+  const PARTOF = (t) => { const m = t.match(/^L\.O\.(\d+)/); return /^Do Now/.test(t) ? "donow" : /^Key words/.test(t) ? "q:kwmatch" : m ? "p" + m[1] : /^Practice/.test(t) ? "practice" : /^Exit ticket/.test(t) ? "exit" : /^Extension/.test(t) ? "ext" : ""; };
+  const PNAME = (p, lab) => p === "q:kwmatch" ? "Key words" : /^q:/.test(p) ? (lab && lab[p]) || p.slice(2) : p === "all" ? "the whole lesson" : p === "donow" ? "Do Now" : p === "practice" ? "Practice" : p === "exit" ? "Exit ticket" : p === "ext" ? "Extension" : /^p\d+$/.test(p) ? "L.O." + p.slice(1) : p;
+  const PORD = (p) => p === "donow" ? 0 : p === "q:kwmatch" ? 1 : /^p\d+$/.test(p) ? 1 + +p.slice(1) : p === "practice" ? 50 : p === "exit" ? 60 : p === "ext" ? 70 : 40; // lesson order
+  const andList = (a) => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+  function partTools(doc, X) {
+    const pf = X.c._pflash; X.c._pflash = null;
+    doc.querySelectorAll("details.qt-part").forEach((d) => {
+      const sm = d.querySelector("summary"), part = PARTOF((sm.textContent || "").trim()); if (!part) return;
+      const miss = [...d.querySelectorAll(":scope > p")].map((p) => ((p.textContent || "").match(/^Not attempted:\s*(.+)$/) || [])[1]).filter(Boolean).join(", ").split(/,\s*/).filter(Boolean).length;
+      const other = [...d.children].filter((e) => e !== sm && !(e.tagName === "P" && (/^Not attempted:/.test(e.textContent || "") || e.dataset.empty))).length;
+      const state = !other ? "Not started" : miss ? `${miss} not done` : "";
+      const meta = doc.createElement("span"); meta.className = "qt-meta" + (state ? " no" : ""); meta.textContent = state || "All done"; sm.appendChild(meta);
+      if (pf === part) { const f = doc.createElement("div"); f.className = "qt-flash"; f.setAttribute("role", "status"); f.textContent = `✓ Asked to finish ${PNAME(part)}. They'll see it under To redo on their home page and at the top of the lesson. What they've done stays.`; sm.after(f); d.open = true; }
+      if (!X.staff || X.print || !state || !X.b) return;
+      const ask = (X.b.redo || []).find((r) => r.status === "open" && r.lesson === X.c.lesson && (r.parts || []).some((p) => p === part || p === "all"));
+      const bt = doc.createElement("button"); bt.type = "button"; bt.className = "qt-ask";
+      if (ask) { bt.disabled = true; bt.textContent = `✓ Asked to finish · ${day(ask.at)}`; sm.appendChild(bt); return; }
+      bt.textContent = "Ask them to finish this part"; sm.appendChild(bt);
+      bt.addEventListener("click", async (e) => { e.preventDefault(); e.stopPropagation(); bt.disabled = true; bt.textContent = "Sending…";
+        const open = (X.b.redo || []).find((r) => r.status === "open" && r.lesson === X.c.lesson), parts = [...new Set([...(open ? open.parts || [] : []), part])].sort((x, y) => PORD(x) - PORD(y)), labels = Object.assign({}, (open && open.labels) || {});
+        if (part === "q:kwmatch") labels["q:kwmatch"] = "Key words";
+        const note = open && !/^Please finish/.test(open.note || "") ? open.note : `Please finish ${andList(parts.map((p) => PNAME(p, labels)))}.`;
+        try { const j = await post({ t: "redo", key: X.key, cls: X.b.cls, name: X.b.name, lesson: X.c.lesson, title: X.c.title, parts, labels, note }); if (!j.ok) throw new Error(j.error || "no");
+          X.b.redo = j.redo; X.c._pflash = part; if (X.redraw) X.redraw(); } catch (er) { bt.disabled = false; bt.textContent = "Couldn't send. Try again"; } });
+    });
+  }
   async function decorate(doc, X) { // X: { c, v, staff, print, flash, focusK, fit, onAct }
     legacyKeys(doc); const parts = doc.querySelectorAll("h3").length;
     const st = doc.createElement("style"); st.textContent = `.qt-bar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}.qt-bar button{font:600 13px Arial,sans-serif;padding:6px 11px;border-radius:7px;border:1.5px solid #0F3D45;background:#fff;color:#0F3D45;cursor:pointer}.qt-bar button.main{background:#0F3D45;color:#fff}.qt-bar button:hover:not(:disabled){background:#E7F0F1}.qt-bar button.main:hover{background:#0F4C5C}.qt-bar button:disabled{cursor:default;border-color:#9FB3B7;color:#3E5A60;background:#EEF2F3}
@@ -414,9 +448,9 @@ const BOOKS = (() => {
 .qt-flash{margin:10px 0 0;padding:9px 12px;border-radius:8px;background:#1E6B45;color:#fff;font:600 14px Arial,sans-serif}.qt-later{margin:12px 0 0;padding:10px 12px;border:1.5px dashed #9FB3B7;border-radius:8px;background:#FAFCFC}.qt-later h4{margin:0 0 6px;font-size:11.5pt}
 details.qt-part{border:1px solid #DCE5E6;border-radius:10px;margin:0 0 10px;padding:0 12px;background:#fff}details.qt-part>summary{cursor:pointer;list-style:none;font-weight:bold;font-size:13pt;padding:10px 0;display:flex;align-items:center;gap:8px}
 details.qt-part>summary::-webkit-details-marker{display:none}details.qt-part>summary::before{content:"▸";color:#0F3D45}details.qt-part[open]>summary::before{content:"▾"}details.qt-part[open]>summary{border-bottom:1px solid #E6EEEF;margin-bottom:8px}
-.qt-fold{display:flex;gap:8px;margin:0 0 10px}.qt-fold button{font:600 13px Arial,sans-serif;padding:5px 11px;border-radius:7px;border:1.5px solid #0F3D45;background:#fff;color:#0F3D45;cursor:pointer}
-@media print{details.qt-part{border:0;padding:0}details.qt-part>summary::before{content:none}.qt-bar,.qt-fold,.qt-flash{display:none}}`; doc.head.appendChild(st);
-    fold(doc, X.print);
+.qt-meta{margin-left:auto;font:500 12.5px Arial,sans-serif;color:#3E5A60}.qt-meta.no{color:#A3261C;font-weight:600}.qt-ask{font:600 12.5px Arial,sans-serif;padding:6px 11px;border-radius:7px;border:1.5px solid #0F3D45;background:#fff;color:#0F3D45;cursor:pointer}.qt-ask:hover:not(:disabled){background:#E7F0F1}.qt-ask:disabled{cursor:default;color:#1E6B45;border-color:#9FC5B0}.qt-fold{display:flex;gap:8px;margin:0 0 10px}.qt-fold button{font:600 13px Arial,sans-serif;padding:5px 11px;border-radius:7px;border:1.5px solid #0F3D45;background:#fff;color:#0F3D45;cursor:pointer}
+@media print{details.qt-part{border:0;padding:0}details.qt-part>summary::before{content:none}.qt-bar,.qt-fold,.qt-flash,.qt-ask{display:none}}`; doc.head.appendChild(st);
+    addMissing(doc); fold(doc, X.print); partTools(doc, X);
     if (!X.print && parts > 1) { const bar = doc.createElement("div"); bar.className = "qt-fold"; bar.innerHTML = `<button type="button" data-f="1">Open every part</button><button type="button" data-f="0">Close every part</button>`;
       const first = doc.querySelector("details.qt-part"); if (first) first.parentNode.insertBefore(bar, first);
       bar.querySelectorAll("[data-f]").forEach((b) => b.addEventListener("click", () => { doc.querySelectorAll("details.qt-part").forEach((d) => (d.open = b.dataset.f === "1")); if (X.fit) X.fit(); })); }
@@ -453,7 +487,7 @@ details.qt-part>summary::-webkit-details-marker{display:none}details.qt-part>sum
   function qTools(fr, X) {
     const doc = fr.contentDocument; if (!doc) return; const fit = () => { if (fr._fit) fr._fit(); };
     const flash = X.c._flash; X.c._flash = null; const focusK = !X.focused ? X.q.focusK : null; if (focusK) { X.focused = 1; delete X.q.focusK; }
-    decorate(doc, { c: X.c, v: X.v, staff: X.staff, flash, focusK, fit, onAct: (kind, Q) => act(kind, Q, X) }).then((tgt) => { fit();
+    decorate(doc, { c: X.c, v: X.v, b: X.b, key: X.q.key, redraw: X.redraw, staff: X.staff, flash, focusK, fit, onAct: (kind, Q) => act(kind, Q, X) }).then((tgt) => { fit();
       if (!tgt) return; setTimeout(() => { fit(); let sc = fr.parentElement; while (sc && sc !== document.body) { const o = getComputedStyle(sc).overflowY; if ((o === "auto" || o === "scroll") && sc.scrollHeight > sc.clientHeight) break; sc = sc.parentElement; }
         if (sc && sc !== document.body) sc.scrollTop += fr.getBoundingClientRect().top + tgt.getBoundingClientRect().top - sc.getBoundingClientRect().top - 90; }, 200); });
   }

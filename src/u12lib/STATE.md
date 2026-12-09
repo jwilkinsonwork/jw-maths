@@ -249,3 +249,11 @@ Design for the rest:
 - Superseded, trash after the Firebase copy shows this manifest: homes dcff75/868ddb/b2efd6/0105283/5cbd74/803435/c344fa, all older manifests, lesson batches 23:33–23:37 and 19:31–19:35.
 - Tests: t39_book2, t40_lq, t38, t32, t30, t31, t24, t21, t36, t28, t33, t37 all pass.
 - NEXT: PDF book mockup (student + teacher) on the Design canvas; peer marking later.
+
+## 2026-12-09 14:27 — FULL PUBLISH: every lesson part always in the book + "Ask them to finish this part"
+- lesson.html workbookHTML: a Practice part is always listed (secs.splice before Exit ticket) and an empty part says "Nothing done in this part." (data-empty). gather() untouched (other code indexes its rows).
+- lesson.html REDO.apply: a request whose note starts "Please finish" no longer wipes whole parts; only q: keys it names restart (no redoCut either). The bar doesn't say "Those parts have started again" for finish requests.
+- books.js: addMissing() adds an empty Practice part to old hand-ins (before Exit ticket); partTools() puts "Not started" / "N not done" / "All done" on each part's summary, and for staff an "Ask them to finish this part" button (t:"redo", parts merged with any open request in lesson order, note "Please finish X and Y."). Parts: donow, q:kwmatch, pN, practice, exit, ext. Shows "✓ Asked to finish · date" when an open request covers the part. No Code.gs change.
+- Tests t41_parts (book buttons + student keeps practice work), t42_empty; t39/t38/t19/t30/t32/t28/t33/t37/t24 pass.
+- Drive: manifest 1HOSGMweoHi1CklQwvKeXyhVWRyUuyZcn, home a47cd38d2d16 (1b4Le0KnL6mAp_ion9xgjnHgYbwxevL18), lessons 14:23–14:27. Superseded (trash after copy): the 10:26–10:30 batch + home 72513da… + manifest 1S5-fts9….
+- CORRECTION to what I told J at 14:03: staff accounts with roles already exist (owner, teacher = own classes via classOwners, leader = sees all). The class/student picker can use them; no new sign-in needed.
