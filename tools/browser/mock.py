@@ -28,7 +28,7 @@ def who(q, login=False):
 RESETS = {}; SRESETS = {}; REDO = []
 SETS = []; RULES = {}; HOLS = []; EXCUSED = []; MARKS = {}; QF = []; SKIPPED = set()
 def rule_of(c):
-    r = RULES.get(c.upper(), {}); return {"level": r.get("level", 1), "due": r.get("due", "monday"), "thr": r.get("thr", 60)}
+    r = RULES.get(c.upper(), {}); return {"level": r.get("level", 1), "due": r.get("due", "monday"), "thr": r.get("thr", 60), "ask": int(r.get("ask", 0) or 0)}
 def next_monday(ms):
     import datetime
     d = datetime.datetime.utcfromtimestamp(ms / 1000).date(); add = 7 - d.weekday()
@@ -37,6 +37,7 @@ def next_monday(ms):
         if not any(h["from"] <= day <= h["to"] for h in HOLS): break
         add += 7
     m = d + datetime.timedelta(days=add); return int(datetime.datetime(m.year, m.month, m.day, 8, tzinfo=datetime.timezone.utc).timestamp() * 1000)
+AUTOLAST = {}
 def redo_of(c, n): return [r for r in REDO if r["cls"] == c.upper() and nk(r["name"]) == nk(n)]
 def kok(k): return len(k) >= 8 and re.search("[a-zA-Z]", k) and re.search("[0-9]", k)
 MAIL = {"from": "", "name": "JW Maths", "replyTo": ""}
@@ -401,8 +402,8 @@ class H(BaseHTTPRequestHandler):
             mk = {}
             for k, v in MARKS.items():
                 if k.split("|")[0] in cl: mk[k] = v
-            rdo = [{"cls": r["cls"], "name": r["name"], "lesson": str(r["lesson"]).upper(), "at": r["at"], "parts": r["parts"]} for r in REDO if r["status"] == "open" and r["cls"] in cl]
-            return self.send({"ok": True, "now": now_ms(), "redo": rdo, "canEdit": [c for c in cl if may_edit(w, c)], "rules": {c: rule_of(c) for c in cl}, "holidays": HOLS, "sets": sets, "students": studs, "work": work, "excused": [e for e in EXCUSED if e.split("|")[0] in cl], "marks": mk, "links": [{"id": l.get("id"), "title": l.get("title", ""), "unit": l.get("unit", ""), "url": l.get("url", "")} for l in LINKS]})
+            rdo = [{"cls": r["cls"], "name": r["name"], "lesson": str(r["lesson"]).upper(), "at": r["at"], "parts": r["parts"], "auto": 1 if r.get("by") == "auto" else 0} for r in REDO if r["status"] == "open" and r["cls"] in cl]
+            return self.send({"ok": True, "now": now_ms(), "autoLast": AUTOLAST.get("x"), "redo": rdo, "canEdit": [c for c in cl if may_edit(w, c)], "rules": {c: rule_of(c) for c in cl}, "holidays": HOLS, "sets": sets, "students": studs, "work": work, "excused": [e for e in EXCUSED if e.split("|")[0] in cl], "marks": mk, "links": [{"id": l.get("id"), "title": l.get("title", ""), "unit": l.get("unit", ""), "url": l.get("url", "")} for l in LINKS]})
         if q.get("t") == "qview":
             w = who(q); c = (q.get("cls") or "").upper(); key = q.get("q"); les = q.get("lesson")
             if not may_see(w, c): return self.send({"ok": False, "error": "key"})
@@ -786,12 +787,12 @@ class H(BaseHTTPRequestHandler):
                 x = {"id": uuid.uuid4().hex[:12], "at": at, "cls": c, "lesson": d["lesson"].upper(), "title": d.get("title", ""), "unit": d.get("unit", ""), "due": due, "by": w["user"]}; SETS.append(x); return self.send({"ok": True, "set": x})
             if t == "classrule":
                 r = rule_of(c)
-                for f in ("level", "due", "thr"):
+                for f in ("level", "due", "thr", "ask"):
                     if f in d: r[f] = d[f]
                 RULES[c] = r; return self.send({"ok": True, "rule": r})
             if t == "level":
                 for n in (d.get("names") or [d.get("name")]):
-                    EXTRA.setdefault(c + "|" + nk(n), {})["level"] = None if d.get("level") in ("", None) else int(d["level"])
+                    EXTRA.setdefault(c + "|" + nk(n), {"groups": []})["level"] = None if d.get("level") in ("", None) else int(d["level"])
                 return self.send({"ok": True})
             if t == "excuse":
                 k = c + "|" + nk(d["name"]) + "|" + d["lesson"].upper()
@@ -804,6 +805,39 @@ class H(BaseHTTPRequestHandler):
                     if m.get("v") in (0, 1): MARKS.setdefault(k, {})[d["q"]] = m["v"]
                     else: MARKS.get(k, {}).pop(d["q"], None)
                 return self.send({"ok": True})
+        if d.get("t") == "autoask":
+            import urllib.request as _u
+            w = who(d); c = (d.get("cls") or "").upper()
+            if not may_edit(w, c): return self.send({"ok": False, "error": "key"})
+            o = json.loads(_u.urlopen("http://127.0.0.1:8787/exec?t=outstanding&key=" + str(d.get("key"))).read())
+            base = [(r"^dn\d+$", 0), (r"^kwmatch$", 0), (r"^cc\d+$", 0), (r"^exA\d+$", 0)]
+            G, Y, R, B, S, A = r"^a\d+-green-", r"^a\d+-yellow-", r"^a\d+-red-", r"^tp-bronze-", r"^tp-silver-", r"^tp-gold-"
+            RU = [base, base + [(G, 0), (B, 0)], base + [(G, 0), (Y, 0), (R, 1), (B, 0), (S, 0), (A, 1)], base + [(Y, 0), (R, 0), (S, 0), (A, 0)]]
+            def catreq(req, lv):
+                out = []
+                for rx, one in RU[lv]:
+                    g = [x for x in req if re.match(rx, x[0])]
+                    if not g: continue
+                    if not one: out += g
+                    else: dn = [x for x in g if x[1]]; out += dn if dn else g[:1]
+                return out
+            days = rule_of(c)["ask"] if d.get("days") is None else int(d["days"]); n = 0; who_ = []
+            for st in o["sets"]:
+                if st["cls"] != c or now_ms() - st["at"] < days * 864e5: continue
+                for s_ in o["students"][c]:
+                    k = c + "|" + nk(s_["name"]) + "|" + st["lesson"]
+                    if k in EXCUSED or any(r["cls"] == c and nk(r["name"]) == nk(s_["name"]) and str(r["lesson"]).upper() == st["lesson"] and (r["status"] == "open" or r.get("by") == "auto") for r in REDO): continue
+                    lv = s_["level"] if s_["level"] is not None else rule_of(c)["level"]
+                    wk = next((x for x in o["work"] if x["cls"] == c and nk(x["name"]) == nk(s_["name"]) and x["lesson"] == st["lesson"]), None)
+                    mk = MARKS.get(k, {}); all0 = (wk or {}).get("req") or []
+                    req = catreq([[q[0], 1, mk[q[0]], "t"] if mk.get(q[0]) in (0, 1) else q for q in all0], lv)
+                    started = any(q[1] for q in all0); miss = [q[0] for q in req if not q[1]]
+                    if started and not miss: continue
+                    parts = ["q:" + q for q in miss] if started else ["all"]
+                    REDO.append({"id": uuid.uuid4().hex[:12], "at": now_ms(), "cls": c, "name": s_["name"], "lesson": st["lesson"], "title": "", "parts": parts, "note": "Please finish these. They're what you still need to do in this lesson." if started else "Please do this lesson. It's set for your class and it isn't started yet.", "status": "open", "done": 0, "labels": {}, "by": "auto"})
+                    n += 1; who_.append({"cls": c, "name": s_["name"], "lesson": st["lesson"], "parts": len(parts)})
+            AUTOLAST["x"] = {"at": now_ms(), "n": n}
+            return self.send({"ok": True, "n": n, "who": who_})
         if d.get("t") == "redomany":
             import urllib.request as _u
             n = 0

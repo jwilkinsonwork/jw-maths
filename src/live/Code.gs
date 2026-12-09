@@ -7,7 +7,7 @@
  */
 const TEACHER_KEY_HERE = "CHANGE-THIS-WORD";   // your key. Type it here once: the script remembers it, so later versions can be pasted in without retyping it.
 const FOLDER_NAME = "JW Maths hand-ins";
-const SCRIPT_VERSION = "9 Dec 2026 e (replies and redos on the Feedback page)";
+const SCRIPT_VERSION = "9 Dec 2026 f (Bronze, Silver, Gold and auto-set)";
 // where the lessons themselves come from: built once, then every lesson page fetches the current copy through this script
 const TEACHER_KEY = teacherKey();
 function teacherKey() { // a key typed on line 8 is saved; when line 8 still says CHANGE-THIS-WORD, the saved key is used
@@ -66,6 +66,7 @@ function doPost(e) {
   if (d.t === "unsetlesson") return out(unsetLesson(d));
   if (d.t === "setdue") return out(setDue(d));
   if (d.t === "classrule") return out(saveRule(d));
+  if (d.t === "autoask") { const w = who(d), c = cleanCls(d.cls); if (!mayEdit(w, c)) return out({ ok: false, error: "key" }); return out(autoAsk(c, d.days === undefined ? null : +d.days)); } // the teacher's "Ask now"
   if (d.t === "level") return out(saveLevel(d));
   if (d.t === "holidays") return out(saveHolidays(d));
   if (d.t === "excuse") return out(excuse(d));
@@ -338,7 +339,7 @@ const EXC_HEAD = ["Class", "Name", "Lesson", "By", "At"];
 const MARK_HEAD = ["Class", "Name", "Lesson", "Question", "Verdict", "By", "At"];
 function classRules() { try { return JSON.parse(propGet("CLASS_RULES") || "{}"); } catch (e) { return {}; } }
 function ruleOf(cls) { const r = classRules()[cleanCls(cls)] || {};
-  return { level: [0, 1, 2, 3].indexOf(+r.level) >= 0 && r.level !== undefined && r.level !== null ? +r.level : 1, due: r.due === "none" ? "none" : "monday", thr: r.thr === undefined || r.thr === null ? 60 : Math.max(0, Math.min(100, +r.thr || 0)) }; }
+  return { level: [0, 1, 2, 3].indexOf(+r.level) >= 0 && r.level !== undefined && r.level !== null ? +r.level : 1, due: r.due === "none" ? "none" : "monday", thr: r.thr === undefined || r.thr === null ? 60 : Math.max(0, Math.min(100, +r.thr || 0)), ask: Math.max(0, Math.min(14, Math.round(+r.ask || 0))) }; }
 function holidays() { try { return JSON.parse(propGet("HOLIDAYS") || "[]"); } catch (e) { return []; } }
 // the next Monday at 8am (London) after the lesson was set, skipping any Monday that falls in a holiday
 function nextMonday(ms) {
@@ -383,7 +384,7 @@ function setDue(d) { const t = autoId(d); if (t) { const at = +d.at > 0 ? +d.at 
   const w = who(d), x = rowIndex("Set lessons", SET_HEAD, d.id); if (!x) return { ok: false, error: "id" }; if (!mayEdit(w, x.v[2])) return { ok: false, error: "key" };
   const due = d.due === "monday" ? nextMonday(new Date(x.v[1]).getTime()) : +d.due > 0 ? +d.due : 0; x.sh.getRange(x.row, 7).setValue(due ? new Date(due) : ""); return { ok: true, due: due }; }
 function saveRule(d) { const w = who(d), cls = cleanCls(d.cls); if (!mayEdit(w, cls)) return { ok: false, error: "key" };
-  const all = classRules(), r = ruleOf(cls); if (d.level !== undefined) r.level = Math.max(0, Math.min(3, +d.level || 0)); if (d.due !== undefined) r.due = d.due === "none" ? "none" : "monday"; if (d.thr !== undefined) r.thr = Math.max(0, Math.min(100, Math.round(+d.thr || 0)));
+  const all = classRules(), r = ruleOf(cls); if (d.level !== undefined) r.level = Math.max(0, Math.min(3, +d.level || 0)); if (d.due !== undefined) r.due = d.due === "none" ? "none" : "monday"; if (d.thr !== undefined) r.thr = Math.max(0, Math.min(100, Math.round(+d.thr || 0))); if (d.ask !== undefined) r.ask = Math.max(0, Math.min(14, Math.round(+d.ask || 0)));
   all[cls] = r; propSet("CLASS_RULES", JSON.stringify(all)); return { ok: true, rule: r }; }
 function saveLevel(d) { const w = who(d), cls = cleanCls(d.cls); if (!mayEdit(w, cls)) return { ok: false, error: "key" };
   const o = extras(), names = Array.isArray(d.names) ? d.names : [d.name], lv = d.level === "" || d.level === null || d.level === undefined ? null : Math.max(0, Math.min(3, +d.level || 0));
@@ -423,8 +424,9 @@ function outstanding(p) {
   const work = Object.keys(latest).map(function (k) { const r = latest[k]; let st = null; try { st = prog[r[7]] ? JSON.parse(prog[r[7]]) : null; } catch (e) { st = null; }
     const h = hand[k] || { n: 0, last: 0 }; return { cls: r[3], name: r[4], lesson: String(r[5]).toUpperCase(), at: r[0], handed: h.n, handedAt: h.last, v: st ? st.v || 0 : 0, req: st ? (st.req && st.req.length ? st.req : reqFromQs(st)) : [] }; });
   const exc = rowsOf("Excused", EXC_HEAD).filter(function (r) { return classes[cleanCls(r[0])]; }).map(function (r) { return cleanCls(r[0]) + "|" + nameKey(r[1]) + "|" + String(r[2]).toUpperCase(); });
-  let redo = []; try { redo = redoRows().filter(function (r) { return r.status === "open" && classes[r.cls]; }).map(function (r) { return { cls: r.cls, name: r.name, lesson: String(r.lesson).toUpperCase(), at: r.at, parts: r.parts }; }); } catch (e) { redo = []; }
-  return { ok: true, now: Date.now(), redo: redo, canEdit: Object.keys(classes).filter(function (c) { return mayEdit(w, c); }), rules: rules, holidays: holidays(), sets: sets, students: students, work: work, excused: exc, marks: markMap(classes), links: lessonLinks().filter(function (l) { return !l.hide; }).map(function (l) { return { id: l.id, title: l.title || "", unit: l.unit || "", url: l.url || "" }; }) };
+  let redo = []; try { redo = redoRows().filter(function (r) { return r.status === "open" && classes[r.cls]; }).map(function (r) { return { cls: r.cls, name: r.name, lesson: String(r.lesson).toUpperCase(), at: r.at, parts: r.parts, auto: r.by === "auto" ? 1 : 0 }; }); } catch (e) { redo = []; }
+  let last = null; try { last = JSON.parse(PropertiesService.getScriptProperties().getProperty("AUTOASK_LAST") || "null"); } catch (e) { last = null; }
+  return { ok: true, now: Date.now(), autoLast: last, redo: redo, canEdit: Object.keys(classes).filter(function (c) { return mayEdit(w, c); }), rules: rules, holidays: holidays(), sets: sets, students: students, work: work, excused: exc, marks: markMap(classes), links: lessonLinks().filter(function (l) { return !l.hide; }).map(function (l) { return { id: l.id, title: l.title || "", unit: l.unit || "", url: l.url || "" }; }) };
 }
 // what this student must do in this lesson: shown to them in the lesson and checked before they hand in
 function needFor(cls, name, lesson) {
@@ -445,11 +447,53 @@ function qView(p) {
     return { name: n, level: e && e.level !== undefined ? e.level : null, excused: !!exc[nameKey(n)], at: sv ? sv.at || 0 : 0, q: st[key] || null, cur: st[key] && st[key].ver ? st[key + "~" + st[key].ver] || null : null, twin: st[key + "~t"] || null, np: np[key] || null, npt: np[key + "~t"] || null, fb: fb[key] || null, fbt: fb[key + "~t"] || null, set: st.npSet || null, mark: m[key] === 1 || m[key] === 0 ? m[key] : null }; });
   return { ok: true, rule: ruleOf(cls), rows: rows, canEdit: mayEdit(w, cls) };
 }
+// ---------- student categories and auto-set ----------
+// What each category must do: 0 no category, 1 Bronze, 2 Silver, 3 Gold. Each rule: [question keys, 0 = all of them, 1 = at least one]. The same rules are in the lesson, the home page and Outstanding work.
+const CAT_RULES = (function () { const base = [[/^dn\d+$/, 0], [/^kwmatch$/, 0], [/^cc\d+$/, 0], [/^exA\d+$/, 0]], G = /^a\d+-green-/, Y = /^a\d+-yellow-/, R = /^a\d+-red-/, B = /^tp-bronze-/, S = /^tp-silver-/, Au = /^tp-gold-/;
+  return [base, base.concat([[G, 0], [B, 0]]), base.concat([[G, 0], [Y, 0], [R, 1], [B, 0], [S, 0], [Au, 1]]), base.concat([[Y, 0], [R, 0], [S, 0], [Au, 0]])]; })();
+function catReq(req, lv) { const out = []; (CAT_RULES[lv] || CAT_RULES[0]).forEach(function (rule) { const g = req.filter(function (x) { return rule[0].test(x[0]); }); if (!g.length) return;
+  if (!rule[1]) { Array.prototype.push.apply(out, g); return; } const d = g.filter(function (x) { return x[1]; }); Array.prototype.push.apply(out, d.length ? d : g.slice(0, 1)); }); return out; }
+function qNameOf(k) { let m = k.match(/^a(\d+)-(\w+)-(\d+)/); if (m) return "L.O." + (+m[1] + 1) + " " + m[2] + " Q" + (+m[3] + 1); m = k.match(/^tp-(\w+)-(\d+)/); if (m) return "Practice " + m[1] + " Q" + (+m[2] + 1);
+  m = k.match(/^exA(\d+)/); if (m) return "Exit ticket Q" + (+m[1] + 1); m = k.match(/^dn(\d+)/); if (m) return "Do Now Q" + (+m[1] + 1); m = k.match(/^cc(\d+)/); if (m) return "Concept check L.O." + (+m[1] + 1); return k === "kwmatch" ? "Key words" : k; }
+// Auto-set: for each class with it on, each counted lesson (set, or taught) at least N days old, each student who hasn't done what their category needs
+// gets a redo request for exactly what's missing (the whole lesson if they haven't started). Once per student per lesson; never over an open request.
+function autoAsk(only, days) {
+  const cl = classLists(), now = Date.now(), classes = {}; Object.keys(cl).forEach(function (c) { if (only ? c === only : ruleOf(c).ask > 0) classes[c] = cl[c]; });
+  if (!Object.keys(classes).length) return { ok: true, n: 0, who: [] };
+  const real = setRows().filter(function (r) { return classes[r.cls]; }), have = {}; real.forEach(function (x) { have[x.cls + "|" + x.lesson] = 1; });
+  let auto = []; try { auto = taughtSets(classes, have); } catch (e) { auto = []; }
+  const sets = real.concat(auto).filter(function (x) { const n = days === null || days === undefined || isNaN(days) ? ruleOf(x.cls).ask : Math.max(0, days); return now - x.at >= n * 864e5; });
+  if (!sets.length) return { ok: true, n: 0, who: [] };
+  const want = {}; sets.forEach(function (x) { want[x.cls + "|" + x.lesson] = 1; });
+  const latest = {}; bookIndex().forEach(function (r) { const L = String(r[5]).toUpperCase(); if (!want[r[3] + "|" + L]) return; const k = r[3] + "|" + nameKey(r[4]) + "|" + L; if (!latest[k] || r[0] > latest[k][0]) latest[k] = r; });
+  let prog = {}; try { prog = rowStats(Object.keys(latest).map(function (k) { return latest[k]; })); } catch (e) { prog = {}; }
+  const exc = {}; rowsOf("Excused", EXC_HEAD).forEach(function (r) { exc[cleanCls(r[0]) + "|" + nameKey(r[1]) + "|" + String(r[2]).toUpperCase()] = 1; });
+  const marks = markMap(classes), ex = extras(), asked = {}; redoRows().forEach(function (r) { const k = r.cls + "|" + nameKey(r.name) + "|" + String(r.lesson).toUpperCase(); if (r.status === "open" || r.by === "auto") asked[k] = 1; });
+  const titles = {}; lessonLinks().forEach(function (l) { titles[String(l.id).toUpperCase()] = l.title || ""; });
+  const rows = [], who_ = [];
+  sets.forEach(function (x) { (classes[x.cls] || []).forEach(function (n) { const k = x.cls + "|" + nameKey(n) + "|" + x.lesson; if (exc[k] || asked[k]) return;
+    const e = ex[x.cls + "|" + nameKey(n)], lv = e && e.level !== null && e.level !== undefined ? e.level : ruleOf(x.cls).level, r = latest[k], mk = marks[k] || {};
+    let st = null; try { st = r && prog[r[7]] ? JSON.parse(prog[r[7]]) : null; } catch (er) { st = null; }
+    const all0 = st ? (st.req && st.req.length ? st.req : reqFromQs(st)) : [], req = catReq(all0.map(function (q) { const t = mk[q[0]]; return t === 1 || t === 0 ? [q[0], 1, t, "t"] : q; }), lv);
+    const started = all0.some(function (q) { return q[1]; }), miss = req.filter(function (q) { return !q[1]; }).map(function (q) { return q[0]; });
+    if (started && !miss.length) return; // done what their category needs
+    const parts = started ? miss.slice(0, 120).map(function (q) { return "q:" + q; }) : ["all"], labels = {}; if (started) miss.forEach(function (q) { labels["q:" + q] = qNameOf(q); });
+    const note = started ? "Please finish these. They're what you still need to do in this lesson." : "Please do this lesson. It's set for your class and it isn't started yet.";
+    rows.push([newId(), new Date(), x.cls, n, x.lesson, titles[x.lesson] || x.title || "", parts.join(","), note, "open", "", "auto", JSON.stringify(labels)]); who_.push({ cls: x.cls, name: n, lesson: x.lesson, parts: parts.length }); asked[k] = 1; }); });
+  if (rows.length) { const sh = sheetOf("Redo", REDO_HEAD); sh.getRange(sh.getLastRow() + 1, 1, rows.length, rows[0].length).setValues(rows); }
+  return { ok: true, n: rows.length, who: who_ };
+}
+// once a day, from 7am (London): run by the 10-minute check the script already has, so there's nothing extra to switch on
+function autoAskDaily() {
+  const pr = PropertiesService.getScriptProperties(), now = new Date(), day = Utilities.formatDate(now, "Europe/London", "yyyy-MM-dd"), hr = +Utilities.formatDate(now, "Europe/London", "H");
+  if (hr < 7 || pr.getProperty("AUTOASK_DAY") === day) return; pr.setProperty("AUTOASK_DAY", day);
+  try { const r = autoAsk(null, null); pr.setProperty("AUTOASK_LAST", JSON.stringify({ at: Date.now(), n: r.n })); } catch (e) { pr.setProperty("AUTOASK_LAST", JSON.stringify({ at: Date.now(), error: String(e.message || e).slice(0, 200) })); }
+}
 // ---------- redo: the teacher asks a student to do a lesson again, or some parts of it ----------
 // Parts: "all", or the lesson's sections: donow, p1, p2 (and so on), practice, exit. When the student next opens the lesson those parts
 // start again (what they handed in before stays in their book); the next hand-in of that lesson marks the redo done.
 const REDO_PARTS = /^(all|donow|p\d{1,2}|practice|exit|ext|q:[\w~-]{1,40})$/; // q:<question key> is one question
-function redoRows() { return rowsOf("Redo", REDO_HEAD).map(function (r) { return { id: String(r[0]), at: new Date(r[1]).getTime(), cls: cleanCls(r[2]), name: cleanName(r[3]), lesson: String(r[4]), title: String(r[5] || ""), parts: String(r[6] || "all").split(",").filter(String), note: String(r[7] || ""), status: String(r[8] || "open"), done: r[9] ? new Date(r[9]).getTime() : 0, labels: (function () { try { return JSON.parse(r[11] || "{}") || {}; } catch (e) { return {}; } })() }; }); }
+function redoRows() { return rowsOf("Redo", REDO_HEAD).map(function (r) { return { id: String(r[0]), at: new Date(r[1]).getTime(), cls: cleanCls(r[2]), name: cleanName(r[3]), lesson: String(r[4]), title: String(r[5] || ""), parts: String(r[6] || "all").split(",").filter(String), note: String(r[7] || ""), status: String(r[8] || "open"), done: r[9] ? new Date(r[9]).getTime() : 0, by: String(r[10] || ""), labels: (function () { try { return JSON.parse(r[11] || "{}") || {}; } catch (e) { return {}; } })() }; }); }
 function redoSet(d) {
   const w = who(d), cls = cleanCls(d.cls), name = cleanName(d.name), lesson = clean(d.lesson, 10);
   if (!mayEdit(w, cls)) return { ok: false, error: "key" }; if (!lesson || !name) return { ok: false, error: "lesson" };
@@ -1327,6 +1371,7 @@ function copyLessonsNow() { // run this from the editor to copy the newest lesso
   return r;
 }
 function hostingCheck() {
+  try { autoAskDaily(); } catch (e) { /* the copy below carries on */ }
   const pr = PropertiesService.getScriptProperties(), busy = +pr.getProperty("HOSTING_BUSY") || 0;
   if (Date.now() - busy < 7 * 60e3) return { ok: false, error: "already copying" }; // another copy is under way (a run that was cut off leaves this for 7 minutes)
   let f = null; const it = pagesFolder().getFilesByName("manifest.json"); while (it.hasNext()) { const x = it.next(); if (!f || x.getDateCreated() > f.getDateCreated()) f = x; }

@@ -4272,11 +4272,21 @@ tr.hgo td:nth-child(2) { text-decoration: underline; text-decoration-color: #9BC
   }
   return { open, paint, image, has, hasWork, amount, lock: lockPage, inline, hasFb, badges, sync, index, pullFeedback, watched, got, W, pad, set, PAPERS, used, fbBottom, mBottom, extent: NP_fbExtent };
 })();
+// ---------- student categories: what each must do. 0 no category, 1 Bronze, 2 Silver, 3 Gold. Each rule: [question keys, 0 = all of them, 1 = at least one] ----------
+const CAT_RULES = (() => { const base = [[/^dn\d+$/, 0], [/^kwmatch$/, 0], [/^cc\d+$/, 0], [/^exA\d+$/, 0]], G = /^a\d+-green-/, Y = /^a\d+-yellow-/, R = /^a\d+-red-/, B = /^tp-bronze-/, S = /^tp-silver-/, Au = /^tp-gold-/;
+  return [base, base.concat([[G, 0], [B, 0]]), base.concat([[G, 0], [Y, 0], [R, 1], [B, 0], [S, 0], [Au, 1]]), base.concat([[Y, 0], [R, 0], [S, 0], [Au, 0]])]; })();
+const CATN = ["No category", "Bronze", "Silver", "Gold"];
+const CAT_WHAT = ["the Do Now, key words, concept checks and exit ticket", "the Do Now, key words, concept checks and exit ticket, every green question and all the bronze practice",
+  "the Do Now, key words, concept checks and exit ticket, every green and yellow question and at least one red, all the bronze and silver practice and at least one gold",
+  "the Do Now, key words, concept checks and exit ticket, every yellow and red question, and all the silver and gold practice"];
+// from the lesson's list [key, done, right, by]: the ones this category must do (for "at least one", a done one if there is one, else the first)
+const catReq = (req, lv) => { const out = []; (CAT_RULES[lv] || CAT_RULES[0]).forEach(([re, one]) => { const g = req.filter((x) => re.test(x[0])); if (!g.length) return; if (!one) out.push(...g); else { const d = g.filter((x) => x[1]); out.push(...(d.length ? d : g.slice(0, 1))); } }); return out; };
+const catHas = (k, lv) => (CAT_RULES[lv] || CAT_RULES[0]).some(([re]) => re.test(k));
 // ---------- mark by question (teacher): one question, every student in a class, pass or fail ----------
 // Students below the question's level aren't expected to reach it, so they're hidden unless the teacher asks to see everyone.
 const MARKQ = (() => {
-  const TI = ["green", "yellow", "red"], PT = ["bronze", "silver", "gold"], LVN = ["No minimum", "Green", "Up to yellow", "Up to red"];
-  const cap = (t) => t[0].toUpperCase() + t.slice(1);
+  const TI = ["green", "yellow", "red"], PT = ["bronze", "silver", "gold"], LVN = CATN;
+  const cap = (t) => t[0].toUpperCase() + t.slice(1), forWho = (k) => [0, 1, 2, 3].filter((lv) => catHas(k, lv));
   let D = null, cls = "", cur = null, Q = null, all = false, W = null;
   const alertBox = (msg) => { const d = document.createElement("div"); d.className = "mq-alert"; d.setAttribute("role", "status"); d.textContent = msg; document.body.appendChild(d); setTimeout(() => d.remove(), 5000); };
   function items() {
@@ -4326,9 +4336,9 @@ const MARKQ = (() => {
     return { say: `${v ? `Answer: ${v} · ` : ""}${q.ok ? (q.tries === 1 ? "right first try" : `right after ${q.tries} tries`) : `wrong (${q.tries || 0} ${q.tries === 1 ? "try" : "tries"})`}${runs.length > 1 ? ` · ${runs.length} goes with new numbers` : ""}`, ok: ok ? 1 : 0, by: "The computer" };
   }
   function draw(it) {
-    const m = W.body.querySelector("[data-main]"), rows = Q.rows.filter((r) => !r.excused && (all || lvOf(r) >= it.lv)), hid = Q.rows.filter((r) => !r.excused && lvOf(r) < it.lv).length;
+    const m = W.body.querySelector("[data-main]"), rows = Q.rows.filter((r) => !r.excused && (all || catHas(it.k, lvOf(r)))), hid = Q.rows.filter((r) => !r.excused && !catHas(it.k, lvOf(r))).length, fw = forWho(it.k);
     const n = (f) => rows.filter(f).length;
-    m.innerHTML = `<div class="mq-q"><div class="mq-h"><b>${esc(it.sec)} · ${esc(it.label)}</b>${it.lv ? `<span class="mq-lv lv${it.lv}">for ${esc(LVN[it.lv].toLowerCase())} and above</span>` : `<span class="mq-lv">everyone</span>`}</div><div class="mq-text">${tex(it.q || "")}</div>${it.graph ? `<div class="mq-g">${(() => { try { return graph(it.graph, 260); } catch (e) { return ""; } })()}</div>` : ""}<div class="mq-a"><b>Answer:</b> ${tex(it.a || "")}</div></div>
+    m.innerHTML = `<div class="mq-q"><div class="mq-h"><b>${esc(it.sec)} · ${esc(it.label)}</b>${fw.length < 4 ? `<span class="mq-lv lv${fw[0] || 0}">for ${esc(fw.map((x) => LVN[x]).join(", "))}</span>` : `<span class="mq-lv">everyone</span>`}</div><div class="mq-text">${tex(it.q || "")}</div>${it.graph ? `<div class="mq-g">${(() => { try { return graph(it.graph, 260); } catch (e) { return ""; } })()}</div>` : ""}<div class="mq-a"><b>Answer:</b> ${tex(it.a || "")}</div></div>
       <div class="mq-bar"><span>${n((r) => answered(r))} of ${rows.length} answered · <b>${n((r) => r.mark === 1)}</b> passed and <b>${n((r) => r.mark === 0)}</b> failed by you</span>${hid ? `<label><input type="checkbox" data-all${all ? " checked" : ""}> Show the ${hid} below this level too</label>` : ""}<span style="flex:1"></span>${Q.canEdit ? `<button type="button" data-rest>Pass everyone who answered and isn't marked yet</button>` : ""}</div>
       <div class="mq-cards">${rows.map((r, i) => card(it, r, i)).join("") || `<p class="mq-wait">Nobody in ${esc(cls)} is meant to reach this question.</p>`}</div>`;
     rows.forEach((r, i) => { const box = m.querySelector(`[data-pad="${i}"]`); if (!box) return;
@@ -4354,15 +4364,13 @@ setTimeout(() => { const m = location.hash.match(/^#markq=(.*)$/); if (m && LIVE
 function NP_hasInk(d) { return !!(d && ((d.s || []).some((st) => st.p && st.p.length >= 8) || String(d.t || "").replace(/\s/g, "").length >= 3 || (d.mt || []).some((m) => m.tex))); }
 // ---------- the student's target: shown when the teacher has set this lesson for their class, and checked before they hand in ----------
 NEEDUI = (() => {
-  const N = { data: null }, TI = ["green", "yellow", "red"], PT = ["bronze", "silver", "gold"], LVN = ["no minimum", "green", "up to yellow", "up to red"];
-  const what = ["the concept checks, key words and exit ticket", "the concept checks, key words, green activities, bronze practice and exit ticket", "the concept checks, key words, green and yellow activities, bronze and silver practice, and exit ticket", "everything: the concept checks, key words, all the activities, all the practice and the exit ticket"];
+  const N = { data: null }, LVN = CATN, what = CAT_WHAT;
   let tm = null, open = false;
-  const needs = (k, lv) => { if (k === "kwmatch" || /^cc\d/.test(k) || /^exA\d/.test(k)) return true; let m = k.match(/^a\d+-(green|yellow|red)-/); if (m) return TI.indexOf(m[1]) < lv; m = k.match(/^tp-(bronze|silver|gold)-/); return m ? PT.indexOf(m[1]) < lv : false; };
-  const group = (k) => { if (k === "kwmatch") return "Key words"; let m = k.match(/^cc(\d+)/); if (m) return `L.O.${+m[1] + 1} concept check`; m = k.match(/^a(\d+)-(\w+)-/); if (m) return `L.O.${+m[1] + 1} activity: ${m[2]}`; m = k.match(/^tp-(\w+)-/); if (m) return `Practice: ${m[1]}`; return "Exit ticket"; };
+  const group = (k) => { if (k === "kwmatch") return "Key words"; if (/^dn\d/.test(k)) return "Do Now"; let m = k.match(/^cc(\d+)/); if (m) return `L.O.${+m[1] + 1} concept check`; m = k.match(/^a(\d+)-(\w+)-/); if (m) return `L.O.${+m[1] + 1} activity: ${m[2]}`; m = k.match(/^tp-(\w+)-/); if (m) return `Practice: ${m[1]}`; return "Exit ticket"; };
   const when = (ms) => { const d = new Date(ms), h = d.getHours(), mi = d.getMinutes(); return `${d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" })}, ${h % 12 || 12}${mi ? ":" + String(mi).padStart(2, "0") : ""}${h < 12 ? "am" : "pm"}`; };
   N.live = () => !!(N.data && N.data.set && !N.data.excused);
   N.check = () => { // what's left: [{g, done, of, first}], how many are done and how many aren't right yet
-    const lv = +N.data.level || 0, req = reqItems().filter((x) => needs(x[0], lv)), gs = {};
+    const lv = +N.data.level || 0, req = catReq(reqItems(), lv), gs = {};
     req.forEach(([k, d, ok]) => { const g = gs[group(k)] || (gs[group(k)] = { g: group(k), done: 0, of: 0, first: null, wrong: 0 }); g.of++; if (d) { g.done++; if (ok === 0) g.wrong++; } else if (!g.first) g.first = k; });
     const list = Object.values(gs); return { left: list.filter((g) => g.done < g.of), done: req.filter((x) => x[1]).length, of: req.length, wrong: list.reduce((a, g) => a + g.wrong, 0), firstWrong: (req.find((x) => x[1] && x[2] === 0) || [])[0] };
   };
@@ -4372,7 +4380,7 @@ NEEDUI = (() => {
     const c = N.check(), lv = +N.data.level || 0, late = N.data.due && N.data.due < Date.now(), all = !c.left.length;
     b.className = all ? "done" : late ? "late" : "";
     b.innerHTML = `<div class="nb-h"><b>${all ? "✓ You've done everything you need for this lesson." : "📌 This lesson is set for your class."}</b> ${N.data.due ? `<span>${late && !all ? "It was due" : "Due"} <b>${esc(when(N.data.due))}</b>.</span>` : ""}
-      <span>Your target: <b>${esc(LVN[lv])}</b>, which means ${esc(what[lv])}.</span> <span class="nb-n">${c.done} of ${c.of} done${c.wrong ? ` · ${c.wrong} not right yet` : ""}</span>
+      <span>${lv ? `You're in <b>${esc(LVN[lv])}</b>, so you need ${esc(what[lv])}.` : `You need ${esc(what[0])}.`}</span> <span class="nb-n">${c.done} of ${c.of} done${c.wrong ? ` · ${c.wrong} not right yet` : ""}</span>
       ${all ? (c.wrong ? `<button type="button" data-nw>Have another go at one</button>` : `<span>Hand it in if you haven't yet.</span>`) : `<button type="button" data-nt aria-expanded="${open}">${open ? "Hide what's left" : "Show what's left"}</button>`}</div>
       ${!all && open ? `<ul class="nb-l">${c.left.map((g) => `<li><span>${esc(g.g)}: <b>${g.done} of ${g.of}</b></span><button type="button" data-k="${esc(g.first)}">Go</button></li>`).join("")}</ul>` : ""}`;
     const t = b.querySelector("[data-nt]"); if (t) t.onclick = () => { open = !open; N.bar(); };
@@ -4396,6 +4404,7 @@ NEEDUI = (() => {
 // Every L.O. activity tier and every practice tier is listed, done or not; the staff page decides which are required from each student's level.
 function reqItems() {
   const out = [], auto = (k) => { const st = state[k]; return st && st.tries > 0 ? [k, 1, st.ok ? 1 : 0, "a"] : [k, 0, -1, "a"]; };
+  (L.doNow || []).forEach((_, i) => out.push(auto(`dn${i}`)));
   if ((L.keywords || []).length) out.push(auto("kwmatch"));
   (L.cycles || []).forEach((cy, ci) => {
     if (cy.cloze) out.push(auto(`cc${ci}`));

@@ -290,3 +290,14 @@ Design for the rest:
 - Code.gs unchanged since "9 Dec 2026 e" (J still needs to deploy e).
 - Drive: manifest 1BAG3P5pMr6_PX6lXSoWgd1QLiWKuuPbF, home 2b179a1166e6 (12KhrcQlTUodStk1BBwG0DLOM3mIh_cHQ), lessons 18:20–18:23. Superseded: the 17:47–17:51 batch, home d58261…, manifest 1mNrUm….
 - Tests: t46_stray (mock POST mkstray), t47_fixnote (badge, To mark page, inline mark), t48_lock (2 students, lock, live); t38/t39/t41–t45 pass. Mock dist needs u12-l4 in /tmp/bu/dist/manifest.json for lessonQ.
+
+## 2026-12-09 19:44 — FULL PUBLISH: Bronze / Silver / Gold categories + auto-set (Code.gs "9 Dec 2026 f")
+- J (19:15): put students in Bronze/Silver/Gold; auto-set unfinished work after N days (adjustable), by button or automatically.
+- Rules (the existing per-student "level" 0–3, renamed: No category, Bronze, Silver, Gold; class default unchanged = 1):
+  everyone: Do Now (new in reqItems), key words, concept checks (kept), exit ticket A.
+  Bronze: all green + all bronze practice. Silver: all green + all yellow + ≥1 red (anywhere in the lesson) + all bronze + all silver + ≥1 gold attempted. Gold: all yellow + all red + all silver + all gold (green optional).
+  Same CAT_RULES/catReq in lesson.html (NEEDUI, MARKQ via catHas), home.js (progOf, TARGET), outstanding.js (judge, missText), Code.gs (autoAsk). "At least one" = a done one if any, else the first one.
+- Auto-set: class rule `ask` (days, 0 off, max 14) in Outstanding work → class card "Auto-set unfinished work" (select + "Ask now" → POST t=autoask). autoAsk(): counted lessons (set + taught) at least N days old; per student not excused, no open redo for it, never auto-asked for it before → Redo row by "auto" (parts q:keys with labels, or "all" if not started). Runs daily from 7am London from hostingCheck (autoAskDaily, property AUTOASK_DAY / AUTOASK_LAST) — no new trigger. Outstanding shows "↻ Auto-set <date>".
+- Students' lesson bar: "You're in Silver, so you need …". Didn't lock tier choice (J didn't follow that question; students still pick practice tiers).
+- Drive: manifest 12qW7k_axMVCkIBwa9F6Sde6rqgwviloz, home d30631de5abc (1Bdmtd8lw2qAg2mWS51TR5CKBDgY_w7MW), lessons 19:40–19:44. Superseded: 18:20–18:23 batch, home 2b179a…, manifest 1BAG3P….
+- Tests: t49_cat (mock autoask), t21 (details now open by default), t22, t23, t36, t39, t43, t45, t47, t48 pass.
