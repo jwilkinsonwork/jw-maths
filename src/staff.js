@@ -94,7 +94,6 @@ const STAFF = (() => {
   const waiting = () => S.bq.filter((b) => b.status === "waiting");
   const stuckOpen = () => (S.stuck || []).filter((x) => x.status === "open");
   function show(t, blank) { // blank: just the page frame (the student view fills it)
-    if (t === "shelf") return books();
     tab = t; window.__jwTab = t; // a Refresh comes back to this tab
     const nav = NAVG().map(([h, items]) => `${h ? `<div class="sgrp">${E(h)}</div>` : ""}${items.map(([k, l, n]) => `<button type="button" data-t="${k}"${k === tab ? ' aria-current="page"' : ""}><svg class="sni" viewBox="0 0 24 24" aria-hidden="true">${SICON[k] || ""}</svg><span class="snl">${E(l)}</span>${n ? `<span class="snc">${n}</span>` : ""}</button>`).join("")}`).join("");
     app.innerHTML = `<div class="shell sh-staff"><aside class="side"><div class="logo">${HOME.mark(36)}<span class="sh-wm"><span class="wm">Succeed<sup>Ed</sup></span><span class="sh-tag">Staff area</span></span></div><nav aria-label="Staff area">${nav}</nav>
@@ -107,13 +106,113 @@ const STAFF = (() => {
     const m = app.querySelector("[data-main]");
     if (!TABS().some(([k]) => k === t)) t = tab = "home";
     if (blank) return;
-    ({ home: () => homeTab(m), teach: () => teachTab(m), dept: () => ANALYSIS.mount(m, key(), S, user()), due: () => DUE.mount(m, { get, post, key, own: OWN }), mark: () => marking(m), notes: () => notesTab(m), tests: () => testsTab(m), lessons: () => lessonsTab(m), students: () => studentsTab(m), access: () => accessTab(m), settings: () => settingsTab(m), health: () => healthTab(m) })[t]();
+    ({ home: () => homeTab(m), teach: () => teachTab(m), dept: () => ANALYSIS.mount(m, key(), S, user()), due: () => DUE.mount(m, { get, post, key, own: OWN }), mark: () => marking(m), shelf: () => booksTab(m), notes: () => notesTab(m), tests: () => testsTab(m), lessons: () => lessonsTab(m), students: () => studentsTab(m), access: () => accessTab(m), settings: () => settingsTab(m), health: () => healthTab(m) })[t]();
   }
   // the bookshelf, opened on one class or with a name searched (set after it draws, so books.js, which every lesson carries, is unchanged)
-  const books = (o) => { o = o || {}; const p = BOOKS.shelf(Object.assign(T() ? {} : { admin: true }, { onStudent: (c, n) => openStudent(c, n) }));
-    if (o.cls || o.q) Promise.resolve(p).then(() => { const c = document.querySelector("[data-c]"), q = document.querySelector("[data-q]");
-      if (c && o.cls && [...c.options].some((x) => x.value === o.cls)) { c.value = o.cls; c.dispatchEvent(new Event("change")); }
-      if (q && o.q) { q.value = o.q; q.dispatchEvent(new Event("input")); } }); };
+  const books = (o) => { o = o || {}; if (o.cls) BK.cls = o.cls; BK.q = o.q || ""; show("shelf"); };
+
+  // ---- Books: one class at a time, inside the staff area, from the data fetched at sign-in (no loading page) ----
+  // Each student: their latest lesson handed in or not, a square per lesson in the book, right first time over their last five lessons,
+  // what needs you (each one opens the place you mark it), then Open book and Profile.
+  const BK = { cls: "", unit: "", sort: "az", q: "" };
+  (() => { const st = document.createElement("style"); st.textContent = `
+.bkt-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin:0 0 20px}.bkt-top h1{font-size:38px;line-height:1.1;margin:0}.bkt-top p{margin:12px 0 0;color:#4F6267;max-width:720px}
+.bkt-acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.bkt-acts .sh-find{height:44px;min-width:250px}
+.bkt-btn{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid #0F3D45;background:#fff;color:#0F3D45;font-weight:600;font-size:14.5px;font-family:inherit;cursor:pointer}.bkt-btn:hover{background:#E7F0F1}
+.bkt-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 16px}.bkt-bar .sp{flex:1}
+.bkt-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:4px;background:#fff;border:1px solid #DCE3E5;border-radius:12px}.bkt-tabs button{border:0;background:transparent;padding:8px 16px;border-radius:9px;font-weight:600;font-size:15px;font-family:inherit;color:#0F3D45;cursor:pointer}.bkt-tabs button span{font-weight:400;color:#4F6267;margin-left:4px}.bkt-tabs button[aria-pressed=true]{background:#0F3D45;color:#fff}.bkt-tabs button[aria-pressed=true] span{color:#C9DDE0}
+.bkt-unit{min-height:44px;padding:0 12px;border:1.5px solid #C9D3D6;border-radius:10px;background:#fff;font-weight:500;font-size:15px;font-family:inherit;color:#0B1F24}
+.bkt-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 16px}.bkt-tile{display:flex;flex-direction:column;gap:3px;padding:14px 16px;background:#fff;border:1px solid #DCE3E5;border-radius:12px}.bkt-tile span{font-size:13px;color:#4F6267}.bkt-tile b{font-size:24px;line-height:1.2}.bkt-tile b.low{color:#B0362A}.bkt-tile small{font-size:12.5px;color:#33464B}
+.bkt-card{background:#fff;border:1px solid #DCE3E5;border-radius:12px;overflow:hidden}.bkt-ch{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 20px}.bkt-ch h2{margin:0;font-size:18px}.bkt-ch .sp{flex:1}.bkt-ch .muted{font-size:14px}
+.bkt-sort{display:flex;border:1.5px solid #C9D3D6;border-radius:9px;overflow:hidden}.bkt-sort button{border:0;background:#fff;padding:7px 12px;font-weight:600;font-size:13.5px;font-family:inherit;color:#0F3D45;cursor:pointer}.bkt-sort button[aria-pressed=true]{background:#0F3D45;color:#fff}
+.bkt-row{display:grid;grid-template-columns:minmax(170px,1.3fr) 130px 150px 160px minmax(150px,1fr) 214px;align-items:center;gap:14px;padding:12px 20px;border-top:1px solid #E6EDEE}.bkt-row.hd{padding:8px 20px;background:#F6F9F9;font-size:12.5px;color:#4F6267}
+.bkt-nm{font-size:15.5px;font-weight:600;color:#0B1F24;background:none;border:0;padding:0;text-align:left;cursor:pointer;font-family:inherit}.bkt-nm:hover{text-decoration:underline}.bkt-nm small{display:block;font-weight:400;font-size:12.5px;color:#4F6267}
+.bkt-st{font-size:13px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}.bkt-st.y{background:#E6F4EC;color:#1F6B45}.bkt-st.n{background:#FBE9E6;color:#B0362A}
+.bkt-sq{display:flex;flex-wrap:wrap;gap:4px}.bkt-sq i{width:14px;height:14px;border-radius:4px;box-sizing:border-box;background:#0F3D45}.bkt-sq i.no{background:transparent;border:2px dashed #9FB3B7}
+.bkt-rf{display:flex;align-items:center;gap:10px}.bkt-rf b{font-size:15px}.bkt-rf b.low{color:#B0362A}.bkt-rf .none{color:#8A9A9E}
+.bkt-need{display:flex;flex-wrap:wrap;gap:6px}.bkt-need button,.bkt-need span{font-weight:600;font-size:12.5px;font-family:inherit;padding:4px 10px;border-radius:999px;border:0;background:#FDF3DC;color:#7A5000;white-space:nowrap}.bkt-need button{cursor:pointer}.bkt-need button:hover{background:#F8E3B0;text-decoration:underline}.bkt-need button.bad{background:#FBE9E6;color:#B0362A}.bkt-need .wait{background:#EEF2F3;color:#4A5F64}.bkt-need .nothing{background:none;color:#8A9A9E;font-weight:400;padding:4px 0}
+.bkt-go{display:flex;gap:8px;justify-content:flex-end}.bkt-go button{min-height:38px;padding:0 14px;border-radius:8px;font-weight:600;font-size:14px;font-family:inherit;cursor:pointer;border:1.5px solid #0F3D45;background:#fff;color:#0F3D45;white-space:nowrap}.bkt-go button.solid{background:#0F3D45;color:#fff;border-color:#0F3D45}
+.bkt-foot{padding:12px 20px;border-top:1px solid #E6EDEE;font-size:13.5px;color:#4F6267}
+@media(max-width:1100px){.bkt-row{grid-template-columns:minmax(150px,1fr) 120px 140px 214px}.bkt-row>:nth-child(3),.bkt-row>:nth-child(5){display:none}.bkt-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}`; document.head.appendChild(st); })();
+  const rfOf = (st) => { const q = (st && st.qs) || [], t = q.filter((x) => x.r); return t.length ? Math.round((100 * t.filter((x) => x.r === 1).length) / t.length) : null; };
+  const medOf = (a) => { if (!a.length) return null; const s = a.slice().sort((x, y) => x - y), m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : Math.round((s[m - 1] + s[m]) / 2); };
+  const sparkOf = (v, low) => { if (v.length < 2) return `<svg width="96" height="28" aria-hidden="true"></svg>`; const W = 96, H = 28, x = (i) => 4 + (i * (W - 8)) / (v.length - 1), y = (p) => H - 4 - ((H - 8) * p) / 100;
+    return `<svg width="${W}" height="${H}" role="img" aria-label="Right first time, last ${v.length} lessons: ${v.join("%, ")}%"><polyline points="${v.map((p, i) => x(i) + "," + y(p)).join(" ")}" fill="none" stroke="#9FB3B7" stroke-width="1.8"></polyline>${v.map((p, i) => `<circle cx="${x(i)}" cy="${y(p)}" r="${i === v.length - 1 ? 3.5 : 2.2}" fill="${i === v.length - 1 && low ? "#B0362A" : "#0F3D45"}"></circle>`).join("")}</svg>`; };
+  async function booksTab(m) {
+    let A = ANALYSIS.peek ? ANALYSIS.peek() : null;
+    if (!A) { m.innerHTML = `<div class="bkt-top"><div><h1>Books</h1><div class="sh-rule"></div></div></div><p class="muted">Getting the classes' work…</p>`; A = await ANALYSIS.data(key(), user()); if (!m.isConnected || tab !== "shelf") return; }
+    if (!A) { m.innerHTML = `<div class="bkt-top"><div><h1>Books</h1><div class="sh-rule"></div></div></div><section class="card msg">Couldn't load the classes' work. Try Refresh.</section>`; return; }
+    const classes = Object.keys(A.classes || {}).sort(); if (!classes.includes(BK.cls)) BK.cls = classes[0] || "";
+    const allCh = (A.chapters || []).filter((x) => x.handed);
+    const back = () => { document.querySelectorAll(".bk-ov").forEach((x) => x.remove()); refresh().then(() => { tab = "shelf"; show("shelf"); }); };
+    // what needs you, for one student: each kind once, with how many, opening the oldest
+    const needs = (c, n) => { if (!T()) return [];
+      const me = (x) => x.cls === c && nk(x.cls, x.name) === nk(c, n), out = [];
+      const pr = practiceToMark(A).filter(me); if (pr.length) out.push({ t: `${pr.length} to mark`, x: pr[0], go: "prac", bad: false, n: pr.length });
+      const fx = fixToMark().filter(me), by = (k) => fx.filter((x) => x.kind === k);
+      [["fixans", (k) => `${k} fix${k === 1 ? "" : "es"} to mark`], ["redoans", (k) => `${k} redone to mark`], ["reply", (k) => `${k} repl${k === 1 ? "y" : "ies"} to read`], ["skip", () => "Asked to skip"]].forEach(([k, l]) => { const a = by(k); if (a.length) out.push({ t: l(a.length), x: a[0], go: k, n: a.length }); });
+      const bq = waiting().filter(me); if (bq.length) out.push({ t: `${bq.length} book question${bq.length === 1 ? "" : "s"}`, x: bq[0], go: "bq", n: bq.length });
+      const sk = stuckOpen().filter(me); if (sk.length) out.push({ t: "Stuck on practice", x: sk[0], go: "stuck", bad: true, n: sk.length });
+      return out; };
+    const draw = () => {
+      const q = BK.q.trim().toLowerCase(), names = (A.classes[BK.cls] || []).slice();
+      const units = [...new Set(allCh.filter((x) => x.cls === BK.cls).map((x) => x.unit))].sort((a, b) => lnum(a) - lnum(b));
+      const latestCh = allCh.filter((x) => x.cls === BK.cls).sort((a, b) => b.at - a.at)[0];
+      if (!units.includes(BK.unit)) BK.unit = latestCh ? latestCh.unit : units[units.length - 1] || "";
+      const uch = allCh.filter((x) => x.cls === BK.cls && x.unit === BK.unit), uTitle = (uch[0] && uch[0].unitTitle) || "";
+      const lessons = [...new Set(uch.map((x) => x.lesson))].sort((a, b) => lnum(a) - lnum(b)), last = uch.slice().sort((a, b) => b.at - a.at)[0], L = last && last.lesson;
+      const rows = names.map((n) => { const mine = uch.filter((x) => nk(x.cls, x.name) === nk(BK.cls, n)), has = new Set(mine.map((x) => x.lesson));
+        const byL = lessons.map((l) => { const ch = mine.filter((x) => x.lesson === l).sort((a, b) => b.at - a.at)[0]; return ch ? rfOf(ch.stats) : null; }).filter((v) => v !== null), v5 = byL.slice(-5);
+        const lastP = L && has.has(L) ? (() => { const ch = mine.filter((x) => x.lesson === L).sort((a, b) => b.at - a.at)[0]; return rfOf(ch.stats); })() : null;
+        const prev = byL.slice(0, -1), usual = medOf(prev), low = lastP !== null && usual !== null && lastP < usual - 10, nd = needs(BK.cls, n);
+        return { n, has, in: !!(L && has.has(L)), v5, lastP, low, nd }; });
+      const pcts = rows.filter((r) => r.lastP !== null).map((r) => r.lastP), med = medOf(pcts), hd = rows.filter((r) => r.in).length, ndAll = rows.reduce((a, r) => a + r.nd.reduce((b, x) => b + (x.n || 1), 0), 0);
+      const ndKinds = {}; rows.forEach((r) => r.nd.forEach((x) => (ndKinds[x.go] = (ndKinds[x.go] || 0) + (x.n || 1))));
+      let shown = rows; if (BK.sort === "need") shown = rows.slice().sort((a, b) => b.nd.length - a.nd.length || a.n.localeCompare(b.n)); else if (BK.sort === "out") shown = rows.slice().sort((a, b) => a.in - b.in || a.n.localeCompare(b.n)); else if (BK.sort === "low") shown = rows.slice().sort((a, b) => (a.lastP === null ? 999 : a.lastP) - (b.lastP === null ? 999 : b.lastP) || a.n.localeCompare(b.n)); else shown = rows.slice().sort((a, b) => a.n.localeCompare(b.n));
+      // a search looks in every class
+      let found = null; if (q) { found = []; classes.forEach((c) => (A.classes[c] || []).forEach((n) => { if (n.toLowerCase().includes(q) || firstLast(n).toLowerCase().includes(q)) found.push({ c, n }); })); }
+      const rowHTML = (r, c) => `<div class="bkt-row"><button type="button" class="bkt-nm" data-prof="${E(c)}|${E(r.n)}">${E(r.n)}${c !== BK.cls ? `<small>${E(c)}</small>` : ""}</button>
+          <div>${L && !r.nos ? `<span class="bkt-st ${r.in ? "y" : "n"}">${r.in ? "Handed in" : "Not handed in"}</span>` : ""}</div>
+          <div class="bkt-sq" aria-label="Lessons in the book">${lessons.map((l) => `<i class="${r.has.has(l) ? "" : "no"}" title="${E(l)}: ${r.has.has(l) ? "handed in" : "not handed in"}"></i>`).join("")}</div>
+          <div class="bkt-rf">${sparkOf(r.v5, r.low)}${r.lastP !== null ? `<b class="${r.low ? "low" : ""}">${r.lastP}%</b>` : `<span class="none">–</span>`}</div>
+          <div class="bkt-need">${r.nd.length ? r.nd.map((x, i) => `<button type="button" class="${x.bad ? "bad" : ""}" data-need="${E(c)}|${E(r.n)}|${i}" title="Open it to mark">${E(x.t)}</button>`).join("") : `<span class="nothing">Nothing</span>`}</div>
+          <div class="bkt-go"><button type="button" class="solid" data-book="${E(c)}|${E(r.n)}">Open book</button><button type="button" data-prof="${E(c)}|${E(r.n)}">Profile</button></div></div>`;
+      const head = `<div class="bkt-row hd"><span>Student</span><span>Latest lesson</span><span>Lessons in the book</span><span>Right first time</span><span>Needs you</span><span></span></div>`;
+      m.innerHTML = `<div class="bkt-top"><div><h1>Books</h1><div class="sh-rule"></div><p>Every student's book for the unit. Open a book to see the lessons, or their profile for everything they've done.</p></div>
+          <div class="bkt-acts"><label class="sh-find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" placeholder="Find a student" aria-label="Find a student" data-bq value="${E(BK.q)}"></label>${T() ? `<button type="button" class="bkt-btn" data-adm="lists">Class lists</button><button type="button" class="bkt-btn" data-adm="codes">Book codes</button>` : ""}</div></div>
+        ${classes.length ? "" : `<section class="card msg">No classes yet. ${T() ? "Add them in Class lists." : ""}</section>`}
+        ${found ? `<div class="bkt-card"><div class="bkt-ch"><h2>Students matching “${E(BK.q)}”</h2><span class="muted">${found.length} in all your classes</span></div>${found.length ? head : `<div class="bkt-foot">Nobody matches. Check the spelling, or try their surname.</div>`}</div>` : `
+        <div class="bkt-bar"><div class="bkt-tabs" role="group" aria-label="Class">${classes.map((c) => `<button type="button" data-cls="${E(c)}" aria-pressed="${c === BK.cls}">${E(c)}<span>${(A.classes[c] || []).length}</span></button>`).join("")}</div><span class="sp"></span>
+          ${units.length ? `<select class="bkt-unit" data-unit aria-label="Unit">${units.map((u) => { const t = (allCh.find((x) => x.unit === u) || {}).unitTitle || ""; return `<option value="${E(u)}"${u === BK.unit ? " selected" : ""}>${E(String(u).replace(/^U(\d+)$/i, "Unit $1"))}${t ? ": " + E(t) : ""}</option>`; }).join("")}</select>` : ""}</div>
+        <div class="bkt-tiles"><div class="bkt-tile"><span>Latest lesson</span><b>${L ? E(L) : "–"}</b><small>${L ? `${E(last.title || "")}${last.at ? ", " + E(new Date(last.at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })) : ""}` : "Nothing handed in yet"}</small></div>
+          <div class="bkt-tile"><span>Handed in</span><b class="${L && hd < names.length ? "low" : ""}">${L ? `${hd} of ${names.length}` : "–"}</b><small>${L ? (hd < names.length ? `${names.length - hd} still to hand it in` : "Everyone") : ""}</small></div>
+          <div class="bkt-tile"><span>Right first time</span><b>${med === null ? "–" : med + "%"}</b><small>${L ? `Class middle score in ${E(L)}` : ""}</small></div>
+          <div class="bkt-tile"><span>Needs you</span><b>${T() ? ndAll : "–"}</b><small>${T() ? ([ndKinds.prac ? `${ndKinds.prac} practice to mark` : "", ndKinds.fixans || ndKinds.redoans ? `${(ndKinds.fixans || 0) + (ndKinds.redoans || 0)} fix${(ndKinds.fixans || 0) + (ndKinds.redoans || 0) === 1 ? "" : "es"} waiting` : "", ndKinds.bq ? `${ndKinds.bq} book question${ndKinds.bq === 1 ? "" : "s"}` : "", ndKinds.reply ? `${ndKinds.reply} repl${ndKinds.reply === 1 ? "y" : "ies"}` : "", ndKinds.stuck ? `${ndKinds.stuck} stuck` : ""].filter(Boolean).join(", ") || "Nothing waiting") : "Read-only"}</small></div></div>
+        <div class="bkt-card"><div class="bkt-ch"><h2>${E(BK.cls)}</h2><span class="muted">${names.length} student${names.length === 1 ? "" : "s"}</span><span class="sp"></span><span class="muted">Show first</span>
+          <div class="bkt-sort" role="group" aria-label="Order">${[["az", "A to Z"], ...(T() ? [["need", "Needs you"]] : []), ["out", "Not handed in"], ["low", "Lowest score"]].map(([k, l]) => `<button type="button" data-sort="${k}" aria-pressed="${BK.sort === k}">${l}</button>`).join("")}</div></div>
+          ${names.length ? head + shown.map((r) => rowHTML(r, BK.cls)).join("") : `<div class="bkt-foot">No students in this class yet.</div>`}</div>`}`;
+      if (found && found.length) { const card = m.querySelector(".bkt-card"); card.insertAdjacentHTML("beforeend", found.map(({ c, n }) => { const mine = allCh.filter((x) => x.cls === c && nk(x.cls, x.name) === nk(c, n)), has = new Set(mine.filter((x) => x.unit === BK.unit).map((x) => x.lesson));
+          return rowHTML({ nos: true, n, has, in: false, v5: mine.sort((a, b) => a.at - b.at).map((x) => rfOf(x.stats)).filter((v) => v !== null).slice(-5), lastP: null, low: false, nd: needs(c, n) }, c); }).join("")); }
+      // what each button does
+      const inp = m.querySelector("[data-bq]"); inp.oninput = () => { BK.q = inp.value; const pos = inp.selectionStart; draw(); const i2 = m.querySelector("[data-bq]"); i2.focus(); try { i2.setSelectionRange(pos, pos); } catch (e) { /* not a text box */ } };
+      m.querySelectorAll("[data-cls]").forEach((b) => (b.onclick = () => { BK.cls = b.dataset.cls; BK.unit = ""; draw(); }));
+      const us = m.querySelector("[data-unit]"); if (us) us.onchange = () => { BK.unit = us.value; draw(); };
+      m.querySelectorAll("[data-sort]").forEach((b) => (b.onclick = () => { BK.sort = b.dataset.sort; draw(); }));
+      m.querySelectorAll("[data-adm]").forEach((b) => (b.onclick = () => BOOKS.admin(b.dataset.adm, back)));
+      m.querySelectorAll("[data-prof]").forEach((b) => (b.onclick = () => { const [c, n] = b.dataset.prof.split("|"); openStudent(c, n); }));
+      m.querySelectorAll("[data-book]").forEach((b) => (b.onclick = () => { const [c, n] = b.dataset.book.split("|"), u = BK.unit || ((allCh.filter((x) => x.cls === c && nk(x.cls, x.name) === nk(c, n)).sort((a, z) => z.at - a.at)[0]) || {}).unit;
+        if (!u) { b.disabled = true; b.textContent = "No lessons yet"; return; } BOOKS.book({ unit: u, cls: c, name: n, key: key() }, back); }));
+      m.querySelectorAll("[data-need]").forEach((b) => (b.onclick = () => { const [c, n, i] = b.dataset.need.split("|"), x = needs(c, n)[+i]; if (!x) return draw(); const it = x.x, redraw = () => { tab = "shelf"; show("shelf"); };
+        if (x.go === "prac") BOOKS.book({ unit: it.unit, cls: it.cls, name: it.name, key: key(), focusK: it.k }, back, it.lesson);
+        else if (x.go === "fixans" || x.go === "redoans") markFix(it, redraw);
+        else if (x.go === "skip") skipAnswer(it, redraw);
+        else if (x.go === "reply") replyView(it, redraw);
+        else if (x.go === "bq") { show("mark"); const mm = app.querySelector("[data-main]"), r = mm.querySelector(`.mrow[data-id="${CSS.escape(it.id)}"]`); if (r) r.click(); }
+        else if (x.go === "stuck") { show("mark"); const mm = app.querySelector("[data-main]"), s2 = mm.querySelector(`[data-seen="${CSS.escape(it.id)}"]`); if (s2) s2.scrollIntoView({ block: "center" }); } }));
+    };
+    draw();
+    if (Date.now() - (A.at || 0) > 120000 && !booksTab.busy) { booksTab.busy = 1; ANALYSIS.reload(key(), user()).then((A2) => { booksTab.busy = 0; if (A2 && A2 !== A && m.isConnected && tab === "shelf" && !document.querySelector(".bk-ov, .qt-ov")) booksTab(m); }); } // new hand-ins since sign-in
+  }
 
   // ---- practice questions the student marked less than fully right, and Fix my mistakes answers: the teacher looks at each one ----
   const qName = (k) => { k = String(k || ""); let m = k.match(/^tp-(\w+)-(\d+)/); if (m) return `Practice ${m[1]} Q${+m[2] + 1}`; m = k.match(/^a(\d+)-(\w+)-(\d+)/); if (m) return `L.O.${+m[1] + 1} ${m[2]} Q${+m[3] + 1}`; return k; };

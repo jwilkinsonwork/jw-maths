@@ -13,6 +13,7 @@ const ANALYSIS = (() => {
   // the staff home reads the same data (the request made at sign-in, so it isn't fetched twice)
   async function data(key, user) { if (A) return A; try { const j = (PRE && (await PRE)) || (await get({ t: "analysis", key, user: user || "" })); PRE = null; if (j && j.ok) A = j; } catch (e) { /* the home shows what it can */ } return A; }
   const setClass = (c) => { F.cls = c || ""; };
+  async function reload(key, user) { try { const j = await get({ t: "analysis", key, user: user || "" }); if (j && j.ok) A = j; } catch (e) { /* keep what we have */ } return A; } // the Books tab freshens itself in the background
 
   async function mount(host, key, staff, user) {
     KEY = key; STAFF_DATA = staff; USER = user || "";
@@ -235,5 +236,5 @@ const ANALYSIS = (() => {
       c.querySelector("[data-send]").onclick = async () => { const t = c.querySelector("[data-nt]").value.trim(), er = c.querySelector("[data-ne]"); if (!t) return;
         er.textContent = "Sending…"; try { const j = await HOME.post({ t: "note", key: KEY, user: USER, cls, names: [name], text: t, ask: c.querySelector("[data-ask]").checked }); if (!j.ok) throw new Error(); c.innerHTML = `<p class="okline">✓ Sent. It's at the top of their home page.</p>`; } catch (e) { er.textContent = "Couldn't send it. Try again."; } }; };
   }
-  return { mount, prefetch, student, data, setClass };
+  return { mount, prefetch, student, data, setClass, reload, peek: () => A };
 })();

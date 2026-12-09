@@ -185,8 +185,12 @@ const BOOKS = (() => {
   const busy = (b, t) => (b.innerHTML = `<div class="bk-msg">${E(t || "Loading…")}</div>`);
 
   // ---- the teacher's bookshelf ----
+  // the staff area's Books tab opens Class lists and Book codes from here; their "← Books" goes back to it
+  let BACK = null; const toShelf = () => { if (!BACK) return shelf(); document.querySelectorAll(".bk-ov").forEach((x) => x.remove()); BACK(); };
+  async function admin(what, back) { BACK = back || null; const o = overlay(what === "lists" ? "Class lists" : "Book codes", "", `<button type="button" data-back>← Books</button>`); o.tools.querySelector("[data-back]").onclick = toShelf; busy(o.body);
+    try { const j = await get({ t: "codes", key: tkey() }); if (!j.ok) throw new Error(j.error || "no"); (what === "lists" ? lists : codes)(j.rows); } catch (e) { o.body.innerHTML = `<div class="bk-msg">Couldn't load the class lists. Try again in a moment.</div>`; } }
   async function shelf(opt) {
-    opt = opt || {}; const ADM = !!opt.admin; // an admin (read-only): no class lists or book codes
+    opt = opt || {}; BACK = null; const ADM = !!opt.admin; // an admin (read-only): no class lists or book codes
     if (!url()) return alertBox("Student books need the live class link. Set it up in Settings first.");
     if (!tkey()) return askKey(() => shelf(opt));
     const o = overlay("Student books", "", `<input type="search" placeholder="Search a name" aria-label="Search a name" data-q style="width:200px"><select aria-label="Class" data-c><option value="">All classes</option></select><button type="button" data-lists>Class lists</button><button type="button" data-codes>Book codes</button>`);
@@ -206,7 +210,7 @@ const BOOKS = (() => {
       if (!Object.keys(people).length) { o.body.innerHTML = `<div class="bk-msg"><h2>No books yet</h2>Add your class lists first (Class lists, top right). Students then pick their name when they join a lesson, and each lesson they hand in becomes a chapter in their book for that unit.</div>`; return; }
       if (!list.length) { o.body.innerHTML = `<div class="bk-msg">No student matches “${E(qIn.value)}”.</div>`; return; }
       const byC = {}; list.forEach((p) => (byC[p.cls] = byC[p.cls] || []).push(p));
-      o.body.innerHTML = Object.keys(byC).sort().map((k) => `<section class="bk-cls"><h3>${E(k)} <span style="font-weight:500;color:#5B6E73;font-size:14px">${byC[k].length} student${byC[k].length === 1 ? "" : "s"}</span></h3><div class="bk-grid">${byC[k].sort((a, b) => a.name.localeCompare(b.name)).map((p) => `<div class="bk-st">${opt.onStudent ? `<button type="button" class="bk-who" data-who="${E(p.cls)}|${E(p.name)}">${E(p.name)} <span>All their work →</span></button>` : `<b>${E(p.name)}</b>`}${Object.keys(p.units).length ? Object.keys(p.units).sort((a, b) => lnum(a) - lnum(b)).map((u) => `<button type="button" class="bk-unit" data-u="${E(u)}" data-c="${E(p.cls)}" data-n="${E(p.name)}">📘 ${E(unitName(u, ""))}<span class="n">${p.units[u].lessons.size} lesson${p.units[u].lessons.size === 1 ? "" : "s"} · ${day(p.units[u].last)}</span></button>`).join("") : `<span class="none">Nothing handed in yet</span>`}</div>`).join("")}</div></section>`).join("");
+      o.body.innerHTML = Object.keys(byC).sort().map((k) => `<section class="bk-cls"><h3>${E(k)} <span style="font-weight:500;color:#5B6E73;font-size:14px">${byC[k].length} student${byC[k].length === 1 ? "" : "s"}</span></h3><div class="bk-grid">${byC[k].sort((a, b) => a.name.localeCompare(b.name)).map((p) => `<div class="bk-st">${opt.onStudent ? `<button type="button" class="bk-who" data-who="${E(p.cls)}|${E(p.name)}">${E(p.name)} <span>Profile →</span></button>` : `<b>${E(p.name)}</b>`}${Object.keys(p.units).length ? Object.keys(p.units).sort((a, b) => lnum(a) - lnum(b)).map((u) => `<button type="button" class="bk-unit" data-u="${E(u)}" data-c="${E(p.cls)}" data-n="${E(p.name)}">📘 ${E(unitName(u, ""))}<span class="n">${p.units[u].lessons.size} lesson${p.units[u].lessons.size === 1 ? "" : "s"} · ${day(p.units[u].last)}</span></button>`).join("") : `<span class="none">Nothing handed in yet</span>`}</div>`).join("")}</div></section>`).join("");
       o.body.querySelectorAll("[data-u]").forEach((b) => (b.onclick = () => book({ unit: b.dataset.u, cls: b.dataset.c, name: b.dataset.n, key: tkey() }, () => shelf(opt))));
       o.body.querySelectorAll("[data-who]").forEach((b) => (b.onclick = () => { const [c, ...n] = b.dataset.who.split("|"); o.close(); opt.onStudent(c, n.join("|")); }));
     };
@@ -224,7 +228,7 @@ const BOOKS = (() => {
   // ---- class lists: one name per line; book codes are made for new names ----
   function lists(roster) {
     const o = overlay("Class lists", "One student per line. Students choose from these when they join a lesson.", `<button type="button" data-back>← Bookshelf</button>`);
-    o.tools.querySelector("[data-back]").onclick = () => shelf();
+    o.tools.querySelector("[data-back]").onclick = toShelf; if (BACK) o.tools.querySelector("[data-back]").textContent = "← Books";
     const by = {}; roster.forEach((r) => (by[r.cls] = by[r.cls] || []).push(r.name));
     let local = {}; try { local = (JSON.parse(localStorage.getItem("jw-class-lists") || "{}").list) || {}; } catch (e) { /* none */ }
     const block = (c, names) => `<div class="bk-cl" style="margin:0 0 16px"><div style="display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:160px"><label>Class</label><input data-cn value="${E(c)}" placeholder="e.g. 8X2" style="max-width:200px"></div><button type="button" class="bk-alt" data-delcls style="color:#B0362A">Delete this class</button></div><label>Names</label><textarea data-cs placeholder="One student per line, e.g.&#10;Nia Cole&#10;Amir Khan">${E(names.join("\n"))}</textarea></div>`;
@@ -248,7 +252,7 @@ const BOOKS = (() => {
   }
   function codes(roster) {
     const o = overlay("Book codes", "Each student uses their code to open their own book.", `<button type="button" data-back>← Bookshelf</button><button type="button" class="gold" data-print>🖨 Print slips</button><button type="button" data-emails>✉ Add emails</button>`);
-    o.tools.querySelector("[data-back]").onclick = () => shelf();
+    o.tools.querySelector("[data-back]").onclick = toShelf; if (BACK) o.tools.querySelector("[data-back]").textContent = "← Books";
     o.tools.querySelector("[data-emails]").onclick = () => emails(roster);
     const by = {}; roster.forEach((r) => (by[r.cls] = by[r.cls] || []).push(r));
     const html = Object.keys(by).sort().map((c) => `<h3 style="margin:18px 0 8px;display:flex;gap:12px;align-items:center">${E(c)} <button type="button" class="bk-alt" style="padding:3px 10px;font-size:13px;height:auto" data-newall="${E(c)}">New codes for ${E(c)}</button></h3><table><tr><th>Name</th><th>Book code</th><th>Email (for a forgotten code)</th><th></th></tr>${by[c].sort((a, b) => a.name.localeCompare(b.name)).map((r) => `<tr data-row="${E(r.cls)}|${E(r.name)}"><td>${E(r.name)}</td><td style="white-space:nowrap"><code>${E(r.code)}</code></td><td style="font-size:14px;word-break:break-all">${r.email ? E(r.email) : `<span style="color:#8A9A9E">None yet</span>`} <button type="button" class="bk-alt" style="padding:2px 8px;font-size:12px;height:auto" data-em>${r.email ? "Change" : "Add"}</button></td><td style="text-align:right;white-space:nowrap"><button type="button" class="bk-alt" style="padding:4px 10px;font-size:13px" data-ren>Rename</button> <button type="button" class="bk-alt" style="padding:4px 10px;font-size:13px" data-chg>Change code</button></td></tr>`).join("")}</table>`).join("");
@@ -624,7 +628,7 @@ details.qt-part>summary::before,details.qt-part[open]>summary::before{content:no
   }
   // ---- reading a book: cover, then one lesson per page ----
   async function book(q, back, startAt) {
-    const o = overlay(q.name, `${q.cls} · ${unitName(q.unit, "")}`, `${back ? `<button type="button" data-back>← ${q.key ? "Bookshelf" : q.pcode ? "Their work" : "My work"}</button>` : ""}<button type="button" class="gold" data-pdf>⬇ Download book (PDF)</button>`);
+    const o = overlay(q.name, `${q.cls} · ${unitName(q.unit, "")}`, `${back ? `<button type="button" data-back>← ${q.key ? "Books" : q.pcode ? "Their work" : "My work"}</button>` : ""}<button type="button" class="gold" data-pdf>⬇ Download book (PDF)</button>`);
     if (back) o.tools.querySelector("[data-back]").onclick = back;
     let curLesson = typeof startAt === "string" ? startAt : ""; if (q.key) picker(o, q, back, () => curLesson);
     busy(o.body, "Opening the book…");
@@ -1063,7 +1067,7 @@ details.qt-part>summary{display:flex;flex-direction:column;align-items:stretch;t
     const w = w0 || window.open("", "_blank"); if (!w) return alertBox("Printing is blocked here. Open the page in its own tab and try again.");
     w.document.open(); w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${E(title)}</title></head><body>${inner}<script>setTimeout(function(){print()},400)<\/script></body></html>`); w.document.close();
   }
-  return { shelf, mine, book, home, forgot, question, api: { get, post, overlay, key: tkey } };
+  return { shelf, mine, book, home, forgot, question, admin, api: { get, post, overlay, key: tkey } };
 })();
 // ---- one sign-in for the whole SucceedEd site ----
 // Each Google Sites embed has storage of its own, so the sign-in is kept by a small page from the live class script.
