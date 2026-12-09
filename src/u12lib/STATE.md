@@ -265,3 +265,10 @@ Design for the rest:
 - Drive: manifest 1zO1HaTQEuv-DjbI88IlPIt-LWP4yvFX_, home 38312e829664 (1v8-Fl9q8NCEmC0Jd1uMiZ9I-7jCnRS0b), lessons 15:17–15:21. Superseded: 14:23–14:27 batch, home a47cd38…, manifest 1HOSGMwe…; 10:26–10:30 batch etc.
 - Tests t43_summary (summary, parts, picker, both PDFs), all earlier tests pass (t39 now picks Student copy from the PDF menu).
 - Not built: swap-and-mark record (peer marking isn't built yet), whiteboard snapshot count on the teacher cover.
+
+## 2026-12-09 17:27 — HOME-ONLY RELEASE: asking to skip a Fix my mistakes question
+- Fix my mistakes (auto list from lesson stats): "I understand it now" no longer clears it; it's "I understand it now: ask to skip it" → POST t=skipask → QF row kind "skip", ch = the mistake id (qhash of lesson|question), status asked. Card shows waiting / refused (+ teacher's note) / "✓ Your teacher let you skip it" (then fixed locally). Getting a new one right still fixes it without the teacher.
+- Staff To mark: "Asked to skip" rows (fixToMark includes skip asked) → skipAnswer dialog → qact kind skipok/skipno (of = skip id) sets skip status allowed/refused; skipno text is the note.
+- Code.gs "9 Dec 2026 d" (skipAsk, qAct kinds skipok/skipno) — sent to J.
+- Drive: home aa6b7f64396f (1LdPq6tI1-AwqP5PX9pAMPSAsQJoSF3Mp), interim manifest 1ye7MuLI2wPlieZD-pRJy1eK97qEjt5dj (lessons unchanged from 15:17 batch).
+- Tests t44_skip (refuse), t44b_skip (allow); t39/t24/t21/t32/t35/t43 pass.

@@ -7,7 +7,7 @@
  */
 const TEACHER_KEY_HERE = "CHANGE-THIS-WORD";   // your key. Type it here once: the script remembers it, so later versions can be pasted in without retyping it.
 const FOLDER_NAME = "JW Maths hand-ins";
-const SCRIPT_VERSION = "9 Dec 2026 c (book summary, class figures, class and student lists)";
+const SCRIPT_VERSION = "9 Dec 2026 d (asking to skip a Fix my mistakes question)";
 // where the lessons themselves come from: built once, then every lesson page fetches the current copy through this script
 const TEACHER_KEY = teacherKey();
 function teacherKey() { // a key typed on line 8 is saved; when line 8 still says CHANGE-THIS-WORD, the saved key is used
@@ -59,6 +59,7 @@ function doPost(e) {
   if (d.t === "redo") return out(redoSet(d));
   if (d.t === "qact") return out(qAct(d)); // the teacher, on one question of a hand-in: feedback on the working, Fix my mistakes, redo in the lesson, or fine as it is
   if (d.t === "fixans") return out(fixAnswer(d)); // a student answers a question their teacher sent to Fix my mistakes
+  if (d.t === "skipask") return out(skipAsk(d)); // a student asks to skip a Fix my mistakes question: the teacher says yes or no
   if (d.t === "redomany") return out(redoMany(d));
   if (d.t === "setlesson") return out(setLesson(d));
   if (d.t === "unsetlesson") return out(unsetLesson(d));
@@ -467,11 +468,14 @@ const QF_HEAD = ["Time", "Class", "Name", "Lesson", "Chapter", "Key", "Kind", "T
 function qfRows() { return rowsOf("Question feedback", QF_HEAD).map(function (r) { return { at: new Date(r[0]).getTime(), cls: cleanCls(r[1]), name: cleanName(r[2]), lesson: String(r[3]).toUpperCase(), ch: String(r[4] || ""), k: String(r[5] || ""), kind: String(r[6] || ""), text: String(r[7] || ""), ink: String(r[8] || ""), by: String(r[9] || ""), id: String(r[10] || ""), status: String(r[11] || ""), q: String(r[12] || ""), a: String(r[13] || "") }; }); }
 function qAct(d) {
   const w = who(d), cls = cleanCls(d.cls), name = cleanName(d.name), lesson = clean(d.lesson, 10).toUpperCase(), kind = String(d.kind || ""), k = String(d.k || "").replace(/[^\w~-]/g, "").slice(0, 60);
-  if (!mayEdit(w, cls)) return { ok: false, error: "key" }; if (!name || !lesson || ["fb", "fix", "redo", "ok", "fixmark"].indexOf(kind) < 0) return { ok: false, error: "empty" };
+  if (!mayEdit(w, cls)) return { ok: false, error: "key" }; if (!name || !lesson || ["fb", "fix", "redo", "ok", "fixmark", "skipok", "skipno"].indexOf(kind) < 0) return { ok: false, error: "empty" };
   const id = newId(), sh = sheetOf("Question feedback", QF_HEAD);
   if (kind === "fixmark") { // marking the student's answer to a Fix my mistakes question: right closes it, not yet sends it back to them
     const v = sh.getDataRange().getValues(); for (let i = 1; i < v.length; i++) if (String(v[i][10]) === String(d.of) && String(v[i][6]) === "fix") sh.getRange(i + 1, 12).setValue(d.right ? "done" : "open");
     for (let i = 1; i < v.length; i++) if (String(v[i][10]) === String(d.ans) && String(v[i][6]) === "fixans") sh.getRange(i + 1, 12).setValue("marked");
+  }
+  if (kind === "skipok" || kind === "skipno") { // the teacher's answer to a request to skip a Fix my mistakes question
+    const v = sh.getDataRange().getValues(); for (let i = 1; i < v.length; i++) if (String(v[i][10]) === String(d.of) && String(v[i][6]) === "skip") sh.getRange(i + 1, 12).setValue(kind === "skipok" ? "allowed" : "refused");
   }
   sh.appendRow([new Date(), cls, name, lesson, String(d.ch || d.of || "").slice(0, 80), k, kind, String(d.text || "").slice(0, 3000), String(d.ink || "").slice(0, 45000), w.user || "owner", id, kind === "fix" ? "open" : kind === "fixmark" ? (d.right ? "right" : "wrong") : "", String(d.q || "").slice(0, 2000), String(d.a || "").slice(0, 1000)]);
   if (kind === "redo") { // one more question for an open redo of this lesson, or a new redo of just this question
@@ -482,6 +486,13 @@ function qAct(d) {
     if (!r.ok) return r;
   }
   return { ok: true, id: id, qf: qfRows().filter(function (x) { return x.cls === cls && nameKey(x.name) === nameKey(name) && x.lesson === lesson; }) };
+}
+function skipAsk(d) {
+  if (!canRead(d)) return { ok: false, error: "code" };
+  const cls = cleanCls(d.cls), name = cleanName(d.name), lesson = clean(d.lesson, 10).toUpperCase(), ch = String(d.id || "").replace(/[^\w~-]/g, "").slice(0, 80); if (!name || !lesson || !ch) return { ok: false, error: "empty" };
+  const had = qfRows().filter(function (x) { return x.kind === "skip" && x.ch === ch && x.cls === cls && nameKey(x.name) === nameKey(name) && x.status === "asked"; })[0]; if (had) return { ok: true, id: had.id, already: true };
+  const id = newId(); sheetOf("Question feedback", QF_HEAD).appendRow([new Date(), cls, name, lesson, ch, "", "skip", String(d.gave || "").slice(0, 300), "", name, id, "asked", String(d.q || "").slice(0, 2000), String(d.a || "").slice(0, 1000)]);
+  return { ok: true, id: id };
 }
 function fixAnswer(d) {
   if (!canRead(d)) return { ok: false, error: "code" };

@@ -363,7 +363,7 @@ body{font-family:"Lexend","IBM Plex Sans",system-ui,sans-serif;background:#F3F6F
 @keyframes ld-turn{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.ld-spin{animation-duration:2.4s}.ld-msg{transition:none}}
 html.jw-dark .ld-ov{background:rgba(16,22,24,.78)}html.jw-dark .ld-msg{color:#EAF2F3}
-.fx-teach{margin-bottom:22px}.fx-tfb{margin:6px 0;padding:6px 10px;border-left:4px solid #1E8E3E;background:#F3FAF5;color:#1E5E2E}.fx-sent{color:#1F6B45;font-weight:600;margin:8px 0 0}
+.fx-skip{margin:8px 0 0;padding:6px 10px;border-radius:8px;background:#EEF4F5;color:#21454C;font-size:14px}.fx-skip.no{background:#FDF0EE;color:#8E2A20}.fx-teach{margin-bottom:22px}.fx-tfb{margin:6px 0;padding:6px 10px;border-left:4px solid #1E8E3E;background:#F3FAF5;color:#1E5E2E}.fx-sent{color:#1F6B45;font-weight:600;margin:8px 0 0}
 .fx-l{display:flex;flex-direction:column;gap:4px;font-weight:600;margin:10px 0 6px}.fx-l input{font:inherit;font-size:17px;padding:8px 10px;border:1.5px solid #C9D3D6;border-radius:10px;max-width:360px}.fx-n{color:#A3261C;font-size:14px;margin-right:auto}
 /* ---- the staff home (sh-*): side menu in groups, what needs you, classes, set work. Only sh- names here: the student pages share this document ---- */
 .sh-staff .side .sgrp{font-size:12.5px;color:#B8D0D3;padding:14px 12px 4px;font-weight:500}

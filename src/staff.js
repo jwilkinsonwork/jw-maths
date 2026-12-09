@@ -125,12 +125,28 @@ const STAFF = (() => {
         out.push({ kind: "prac", cls: c.cls, name: c.name, lesson: c.lesson, unit: c.unit, title: c.title, k, at: c.at }); }); });
     return out.sort((a, b) => a.at - b.at);
   }
-  const fixToMark = () => (S.qf || []).filter((x) => x.kind === "fixans" && x.status === "waiting").sort((a, b) => a.at - b.at);
+  const fixToMark = () => (S.qf || []).filter((x) => (x.kind === "fixans" && x.status === "waiting") || (x.kind === "skip" && x.status === "asked")).sort((a, b) => a.at - b.at);
   const tmRow = (x) => x.kind === "prac" ? `<button type="button" class="sh-row sh-rowb" data-prac="${E(x.cls)}|${E(x.name)}|${E(x.unit)}|${E(x.lesson)}|${E(x.k)}"><div><b>${E(x.name)}</b> <span class="muted">· ${E(x.lesson)} ${E(qName(x.k))}</span><small>${E(x.cls)} · they marked it not fully right · handed in ${E(when(x.at))}</small></div><span class="sh-pill bad">Practice</span></button>`
+    : x.kind === "skip" ? `<button type="button" class="sh-row sh-rowb" data-skip="${E(x.id)}"><div><b>${E(x.name)}</b> <span class="muted">· ${E(x.lesson)}</span><small>${E(x.cls)} · asked to skip a Fix my mistakes question · ${E(when(x.at))}</small></div><span class="sh-pill">Asked to skip</span></button>`
     : `<button type="button" class="sh-row sh-rowb" data-fixans="${E(x.id)}"><div><b>${E(x.name)}</b> <span class="muted">· ${E(x.lesson)} ${E(qName(x.k))}</span><small>${E(x.cls)} · answered ${E(when(x.at))}</small></div><span class="sh-pill">Fix my mistakes</span></button>`;
   function wireToMark(m, redraw) {
     m.querySelectorAll("[data-prac]").forEach((b) => (b.onclick = () => { const [c, n, u, l, k] = b.dataset.prac.split("|"); BOOKS.book({ unit: u, cls: c, name: n, key: key(), focusK: k }, () => { refresh().then(() => redraw && redraw()); }, l); }));
     m.querySelectorAll("[data-fixans]").forEach((b) => (b.onclick = () => markFix((S.qf || []).find((x) => x.id === b.dataset.fixans), redraw)));
+    m.querySelectorAll("[data-skip]").forEach((b) => (b.onclick = () => skipAnswer((S.qf || []).find((x) => x.id === b.dataset.skip), redraw)));
+  }
+  // a student asks to skip a Fix my mistakes question: let them, or say they must do it
+  function skipAnswer(x, redraw) {
+    if (!x) return; const ov = document.createElement("div"); ov.className = "qt-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Asked to skip a question");
+    ov.innerHTML = `<div class="qt-win"><div class="qt-head"><b>${E(x.name)} · ${E(x.lesson)} · asked to skip</b><span class="sp"></span><button type="button" data-x>Close</button></div>
+      <p>${E(x.name)} says they understand this one now and has asked to take it off their Fix my mistakes page.</p><p class="qt-q">${E(x.q || "")}</p>
+      ${x.text ? `<p><b>What they put in the lesson:</b> ${E(x.text)}</p>` : ""}${x.a ? `<p class="qt-q"><b>Right answer:</b> ${E(x.a)}</p>` : ""}
+      <label class="qt-l" for="sk-t">A note for them</label><textarea id="sk-t" rows="2" placeholder="Optional. They see it if you say they must do it."></textarea>
+      <div class="qt-foot"><span class="qt-n" data-n></span><span class="sp"></span><button type="button" data-r="0">They must do it</button><button type="button" class="go" data-r="1">Let them skip it</button></div></div>`;
+    document.body.appendChild(ov); const n = ov.querySelector("[data-n]"); ov.querySelector("[data-x]").onclick = () => ov.remove(); ov.querySelector("[data-r='1']").focus();
+    ov.querySelectorAll("[data-r]").forEach((b) => (b.onclick = async () => { ov.querySelectorAll("[data-r]").forEach((z) => (z.disabled = true)); n.textContent = "Saving…"; const ok = b.dataset.r === "1";
+      try { const j = await post({ t: "qact", key: key(), kind: ok ? "skipok" : "skipno", cls: x.cls, name: x.name, lesson: x.lesson, of: x.id, ch: x.id, text: ov.querySelector("#sk-t").value.trim() }); if (!j.ok) throw new Error(j.error || "no");
+        x.status = ok ? "allowed" : "refused"; n.textContent = ok ? "✓ Done: it's off their Fix my mistakes page." : "✓ Done: it stays on their Fix my mistakes page, with your note."; setTimeout(() => { ov.remove(); if (redraw) redraw(); }, 1400); }
+      catch (e) { ov.querySelectorAll("[data-r]").forEach((z) => (z.disabled = false)); n.textContent = "Couldn't save. Try again."; } }));
   }
   // marking a Fix my mistakes answer: their working and answer, the right answer, then right or not yet (with feedback)
   function markFix(x, redraw) {

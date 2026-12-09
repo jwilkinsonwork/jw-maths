@@ -602,6 +602,9 @@ class H(BaseHTTPRequestHandler):
             w = who(d); c = (d.get("cls") or "").upper()
             if not may_edit(w, c): return self.send({"ok": False, "error": "key"})
             kind = d.get("kind"); i = uuid.uuid4().hex[:12]; k = re.sub(r"[^\w~-]", "", str(d.get("k") or ""))[:60]; L = (d.get("lesson") or "").upper()
+            if kind in ("skipok", "skipno"):
+                for x in QF:
+                    if x["id"] == d.get("of") and x["kind"] == "skip": x["status"] = "allowed" if kind == "skipok" else "refused"
             if kind == "fixmark":
                 for x in QF:
                     if x["id"] == d.get("of") and x["kind"] == "fix": x["status"] = "done" if d.get("right") else "open"
@@ -613,6 +616,13 @@ class H(BaseHTTPRequestHandler):
                 if op: op["status"] = "replaced"
                 REDO.append({"id": uuid.uuid4().hex[:12], "at": now_ms(), "cls": c, "name": d.get("name"), "lesson": L, "title": d.get("title", ""), "parts": ["all"] if (op and "all" in op["parts"]) else list(dict.fromkeys(parts)), "note": "Have another go at this question. Your working and my feedback are on your notepad.", "status": "open", "done": 0, "labels": dict((op or {}).get("labels") or {}, **{"q:" + k: d.get("label", k)})})
             return self.send({"ok": True, "id": i, "qf": [x for x in QF if x["cls"] == c and nk(x["name"]) == nk(d.get("name")) and x["lesson"] == L]})
+        if d.get("t") == "skipask":
+            if not can(d): return self.send({"ok": False, "error": "code"})
+            c = (d.get("cls") or "").upper(); ch = re.sub(r"[^\w~-]", "", str(d.get("id") or ""))[:80]
+            had = next((x for x in QF if x["kind"] == "skip" and x["ch"] == ch and x["cls"] == c and nk(x["name"]) == nk(d.get("name")) and x["status"] == "asked"), None)
+            if had: return self.send({"ok": True, "id": had["id"], "already": True})
+            i = uuid.uuid4().hex[:12]; QF.append({"at": now_ms(), "cls": c, "name": d.get("name"), "lesson": (d.get("lesson") or "").upper(), "ch": ch, "k": "", "kind": "skip", "text": d.get("gave", ""), "ink": "", "by": d.get("name"), "id": i, "status": "asked", "q": d.get("q", ""), "a": d.get("a", "")})
+            return self.send({"ok": True, "id": i})
         if d.get("t") == "fixans":
             if not can(d): return self.send({"ok": False, "error": "code"})
             c = (d.get("cls") or "").upper(); f = next((x for x in QF if x["id"] == d.get("of") and x["kind"] == "fix" and x["cls"] == c and nk(x["name"]) == nk(d.get("name"))), None)
