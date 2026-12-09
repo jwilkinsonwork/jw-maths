@@ -402,7 +402,7 @@ class H(BaseHTTPRequestHandler):
             mk = {}
             for k, v in MARKS.items():
                 if k.split("|")[0] in cl: mk[k] = v
-            rdo = [{"cls": r["cls"], "name": r["name"], "lesson": str(r["lesson"]).upper(), "at": r["at"], "parts": r["parts"], "auto": 1 if r.get("by") == "auto" else 0} for r in REDO if r["status"] == "open" and r["cls"] in cl]
+            rdo = [{"cls": r["cls"], "name": r["name"], "lesson": str(r["lesson"]).upper(), "at": r["at"], "parts": r["parts"], "auto": 1 if str(r.get("by", "")).startswith("auto") else 0} for r in REDO if r["status"] == "open" and r["cls"] in cl]
             return self.send({"ok": True, "now": now_ms(), "autoLast": AUTOLAST.get("x"), "redo": rdo, "canEdit": [c for c in cl if may_edit(w, c)], "rules": {c: rule_of(c) for c in cl}, "holidays": HOLS, "sets": sets, "students": studs, "work": work, "excused": [e for e in EXCUSED if e.split("|")[0] in cl], "marks": mk, "links": [{"id": l.get("id"), "title": l.get("title", ""), "unit": l.get("unit", ""), "url": l.get("url", "")} for l in LINKS]})
         if q.get("t") == "qview":
             w = who(q); c = (q.get("cls") or "").upper(); key = q.get("q"); les = q.get("lesson")
@@ -829,13 +829,19 @@ class H(BaseHTTPRequestHandler):
                 if st["cls"] != c or now_ms() - st["at"] < days * 864e5: continue
                 for s_ in o["students"][c]:
                     k = c + "|" + nk(s_["name"]) + "|" + st["lesson"]
-                    if k in EXCUSED or any(r["cls"] == c and nk(r["name"]) == nk(s_["name"]) and str(r["lesson"]).upper() == st["lesson"] and (r["status"] == "open" or r.get("by") == "auto") for r in REDO): continue
+                    if k in EXCUSED or any(r["cls"] == c and nk(r["name"]) == nk(s_["name"]) and str(r["lesson"]).upper() == st["lesson"] and r["status"] == "open" for r in REDO): continue
                     lv = s_["level"] if s_["level"] is not None else rule_of(c)["level"]
                     wk = next((x for x in o["work"] if x["cls"] == c and nk(x["name"]) == nk(s_["name"]) and x["lesson"] == st["lesson"]), None)
                     mk = MARKS.get(k, {}); all0 = (wk or {}).get("req") or []
                     req = catreq([[q[0], 1, mk[q[0]], "t"] if mk.get(q[0]) in (0, 1) else q for q in all0], lv)
                     started = any(q[1] for q in all0); miss = [q[0] for q in req if not q[1]]
-                    if started and not miss: continue
+                    if not started or miss:
+                        if any(r["cls"] == c and nk(r["name"]) == nk(s_["name"]) and str(r["lesson"]).upper() == st["lesson"] and r.get("by") == "auto" for r in REDO): continue
+                    if started and not miss:
+                        wr = [q[0] for q in req if q[1] and q[2] == 0]; rt = len([q for q in req if q[1] and q[2] == 1])
+                        if wr and not any(r["cls"] == c and nk(r["name"]) == nk(s_["name"]) and str(r["lesson"]).upper() == st["lesson"] and r.get("by") == "auto:wrong" for r in REDO) and round(100 * rt / (rt + len(wr))) < rule_of(c)["thr"]:
+                            REDO.append({"id": uuid.uuid4().hex[:12], "at": now_ms(), "cls": c, "name": s_["name"], "lesson": st["lesson"], "title": "", "parts": ["q:" + q for q in wr], "note": "Please have another go at these. They weren't right yet.", "status": "open", "done": 0, "labels": {}, "by": "auto:wrong"}); n += 1; who_.append({"cls": c, "name": s_["name"], "lesson": st["lesson"], "parts": len(wr), "wrong": 1})
+                        continue
                     parts = ["q:" + q for q in miss] if started else ["all"]
                     REDO.append({"id": uuid.uuid4().hex[:12], "at": now_ms(), "cls": c, "name": s_["name"], "lesson": st["lesson"], "title": "", "parts": parts, "note": "Please finish these. They're what you still need to do in this lesson." if started else "Please do this lesson. It's set for your class and it isn't started yet.", "status": "open", "done": 0, "labels": {}, "by": "auto"})
                     n += 1; who_.append({"cls": c, "name": s_["name"], "lesson": st["lesson"], "parts": len(parts)})

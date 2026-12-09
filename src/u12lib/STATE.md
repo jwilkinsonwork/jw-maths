@@ -306,3 +306,7 @@ Design for the rest:
 - J confirmed: one red per L.O.; concept checks and Do Now required. catReq groups "at least one" rules by the rule's capture (R = /^a(\d+)-red-/ → per L.O.; practice gold has no capture → per lesson). Same in lesson.html, home.js, outstanding.js, Code.gs, mock.
 - Drive: manifest 12PFVNc48nkDzIevULZQSnnXiMqDmaPZ-, home f545903d3e63 (1n3JncuYHhv5SoZhutDKwNpTmlF2x02hh), lessons 20:31–20:34. Superseded: 19:40–19:44 batch, home d30631…, manifest 12qW7k….
 - Asked J whether "Mostly wrong" (done everything, under the class pass mark) should also be auto-set.
+
+## 2026-12-09 20:44 — HOME-ONLY: auto-set also asks Mostly wrong students to retry (Code.gs "9 Dec 2026 h")
+- autoAsk: a student who has done everything their category needs but whose marked answers are under the class pass mark (Math.round(100*right/(right+wrong)) < thr, teacher marks override) gets one Redo by "auto:wrong" for just the wrong ones ("Please have another go at these. They weren't right yet."). Separate once-per-lesson allowance from the "finish" request (by "auto"); an open request blocks both. Outstanding shows both as "↻ Auto-set". Logic tested in node with stubs (/tmp/autoask_test.js): finish → retry once → nothing repeated.
+- Drive: home 2132a0bc249e (1TQaHbOh3LxYl2ufMOODqQaU3opEKlcZ5), interim manifest 14bumoJGY7ewEiZUfVUskEWFSJhw86D7M (lessons = 20:31 batch).

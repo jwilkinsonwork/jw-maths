@@ -7,7 +7,7 @@
  */
 const TEACHER_KEY_HERE = "CHANGE-THIS-WORD";   // your key. Type it here once: the script remembers it, so later versions can be pasted in without retyping it.
 const FOLDER_NAME = "JW Maths hand-ins";
-const SCRIPT_VERSION = "9 Dec 2026 g (Bronze, Silver, Gold and auto-set; one red per L.O.)";
+const SCRIPT_VERSION = "9 Dec 2026 h (auto-set also asks Mostly wrong students to retry)";
 // where the lessons themselves come from: built once, then every lesson page fetches the current copy through this script
 const TEACHER_KEY = teacherKey();
 function teacherKey() { // a key typed on line 8 is saved; when line 8 still says CHANGE-THIS-WORD, the saved key is used
@@ -424,7 +424,7 @@ function outstanding(p) {
   const work = Object.keys(latest).map(function (k) { const r = latest[k]; let st = null; try { st = prog[r[7]] ? JSON.parse(prog[r[7]]) : null; } catch (e) { st = null; }
     const h = hand[k] || { n: 0, last: 0 }; return { cls: r[3], name: r[4], lesson: String(r[5]).toUpperCase(), at: r[0], handed: h.n, handedAt: h.last, v: st ? st.v || 0 : 0, req: st ? (st.req && st.req.length ? st.req : reqFromQs(st)) : [] }; });
   const exc = rowsOf("Excused", EXC_HEAD).filter(function (r) { return classes[cleanCls(r[0])]; }).map(function (r) { return cleanCls(r[0]) + "|" + nameKey(r[1]) + "|" + String(r[2]).toUpperCase(); });
-  let redo = []; try { redo = redoRows().filter(function (r) { return r.status === "open" && classes[r.cls]; }).map(function (r) { return { cls: r.cls, name: r.name, lesson: String(r.lesson).toUpperCase(), at: r.at, parts: r.parts, auto: r.by === "auto" ? 1 : 0 }; }); } catch (e) { redo = []; }
+  let redo = []; try { redo = redoRows().filter(function (r) { return r.status === "open" && classes[r.cls]; }).map(function (r) { return { cls: r.cls, name: r.name, lesson: String(r.lesson).toUpperCase(), at: r.at, parts: r.parts, auto: String(r.by).indexOf("auto") === 0 ? 1 : 0 }; }); } catch (e) { redo = []; }
   let last = null; try { last = JSON.parse(PropertiesService.getScriptProperties().getProperty("AUTOASK_LAST") || "null"); } catch (e) { last = null; }
   return { ok: true, now: Date.now(), autoLast: last, redo: redo, canEdit: Object.keys(classes).filter(function (c) { return mayEdit(w, c); }), rules: rules, holidays: holidays(), sets: sets, students: students, work: work, excused: exc, marks: markMap(classes), links: lessonLinks().filter(function (l) { return !l.hide; }).map(function (l) { return { id: l.id, title: l.title || "", unit: l.unit || "", url: l.url || "" }; }) };
 }
@@ -469,15 +469,21 @@ function autoAsk(only, days) {
   const latest = {}; bookIndex().forEach(function (r) { const L = String(r[5]).toUpperCase(); if (!want[r[3] + "|" + L]) return; const k = r[3] + "|" + nameKey(r[4]) + "|" + L; if (!latest[k] || r[0] > latest[k][0]) latest[k] = r; });
   let prog = {}; try { prog = rowStats(Object.keys(latest).map(function (k) { return latest[k]; })); } catch (e) { prog = {}; }
   const exc = {}; rowsOf("Excused", EXC_HEAD).forEach(function (r) { exc[cleanCls(r[0]) + "|" + nameKey(r[1]) + "|" + String(r[2]).toUpperCase()] = 1; });
-  const marks = markMap(classes), ex = extras(), asked = {}; redoRows().forEach(function (r) { const k = r.cls + "|" + nameKey(r.name) + "|" + String(r.lesson).toUpperCase(); if (r.status === "open" || r.by === "auto") asked[k] = 1; });
+  const marks = markMap(classes), ex = extras(), asked = {}; redoRows().forEach(function (r) { const k = r.cls + "|" + nameKey(r.name) + "|" + String(r.lesson).toUpperCase(); if (r.status === "open") { asked[k] = 1; asked[k + "|wrong"] = 1; } if (r.by === "auto") asked[k] = 1; if (r.by === "auto:wrong") asked[k + "|wrong"] = 1; }); // one "finish it" and one "have another go" each, per lesson
   const titles = {}; lessonLinks().forEach(function (l) { titles[String(l.id).toUpperCase()] = l.title || ""; });
   const rows = [], who_ = [];
-  sets.forEach(function (x) { (classes[x.cls] || []).forEach(function (n) { const k = x.cls + "|" + nameKey(n) + "|" + x.lesson; if (exc[k] || asked[k]) return;
+  sets.forEach(function (x) { (classes[x.cls] || []).forEach(function (n) { const k = x.cls + "|" + nameKey(n) + "|" + x.lesson; if (exc[k] || (asked[k] && asked[k + "|wrong"])) return;
     const e = ex[x.cls + "|" + nameKey(n)], lv = e && e.level !== null && e.level !== undefined ? e.level : ruleOf(x.cls).level, r = latest[k], mk = marks[k] || {};
     let st = null; try { st = r && prog[r[7]] ? JSON.parse(prog[r[7]]) : null; } catch (er) { st = null; }
     const all0 = st ? (st.req && st.req.length ? st.req : reqFromQs(st)) : [], req = catReq(all0.map(function (q) { const t = mk[q[0]]; return t === 1 || t === 0 ? [q[0], 1, t, "t"] : q; }), lv);
     const started = all0.some(function (q) { return q[1]; }), miss = req.filter(function (q) { return !q[1]; }).map(function (q) { return q[0]; });
-    if (started && !miss.length) return; // done what their category needs
+    if (started && !miss.length) { // done what their category needs: Mostly wrong (marked answers under the class's pass mark) gets the wrong ones again
+      if (asked[k + "|wrong"]) return; const wrong = req.filter(function (q) { return q[1] && q[2] === 0; }).map(function (q) { return q[0]; }), right = req.filter(function (q) { return q[1] && q[2] === 1; }).length;
+      if (!wrong.length || Math.round((100 * right) / (right + wrong.length)) >= ruleOf(x.cls).thr) return;
+      const lw = {}; wrong.forEach(function (q) { lw["q:" + q] = qNameOf(q); });
+      rows.push([newId(), new Date(), x.cls, n, x.lesson, titles[x.lesson] || x.title || "", wrong.slice(0, 120).map(function (q) { return "q:" + q; }).join(","), "Please have another go at these. They weren't right yet.", "open", "", "auto:wrong", JSON.stringify(lw)]);
+      who_.push({ cls: x.cls, name: n, lesson: x.lesson, parts: wrong.length, wrong: 1 }); asked[k + "|wrong"] = 1; return; }
+    if (asked[k]) return;
     const parts = started ? miss.slice(0, 120).map(function (q) { return "q:" + q; }) : ["all"], labels = {}; if (started) miss.forEach(function (q) { labels["q:" + q] = qNameOf(q); });
     const note = started ? "Please finish these. They're what you still need to do in this lesson." : "Please do this lesson. It's set for your class and it isn't started yet.";
     rows.push([newId(), new Date(), x.cls, n, x.lesson, titles[x.lesson] || x.title || "", parts.join(","), note, "open", "", "auto", JSON.stringify(labels)]); who_.push({ cls: x.cls, name: n, lesson: x.lesson, parts: parts.length }); asked[k] = 1; }); });
