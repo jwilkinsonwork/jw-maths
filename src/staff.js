@@ -171,7 +171,8 @@ const STAFF = (() => {
       let shown = rows; if (BK.sort === "need") shown = rows.slice().sort((a, b) => b.nd.length - a.nd.length || a.n.localeCompare(b.n)); else if (BK.sort === "out") shown = rows.slice().sort((a, b) => a.in - b.in || a.n.localeCompare(b.n)); else if (BK.sort === "low") shown = rows.slice().sort((a, b) => (a.lastP === null ? 999 : a.lastP) - (b.lastP === null ? 999 : b.lastP) || a.n.localeCompare(b.n)); else shown = rows.slice().sort((a, b) => a.n.localeCompare(b.n));
       // a search looks in every class
       let found = null; if (q) { found = []; classes.forEach((c) => (A.classes[c] || []).forEach((n) => { if (n.toLowerCase().includes(q) || firstLast(n).toLowerCase().includes(q)) found.push({ c, n }); })); }
-      const rowHTML = (r, c) => `<div class="bkt-row"><button type="button" class="bkt-nm" data-prof="${E(c)}|${E(r.n)}">${E(r.n)}${c !== BK.cls ? `<small>${E(c)}</small>` : ""}</button>
+      const hf = (c, n) => { try { const x = ANALYSIS.homeFlag && ANALYSIS.homeFlag(c, n); return x && x.flag ? `<small class="bkt-home" title="Right first time: ${x.inR}% in school, ${x.outR}% out of hours (class's usual gap ${x.norm > 0 ? "+" : ""}${x.norm} points)">Much better out of hours</small>` : ""; } catch (e) { return ""; } };
+      const rowHTML = (r, c) => `<div class="bkt-row"><button type="button" class="bkt-nm" data-prof="${E(c)}|${E(r.n)}">${E(r.n)}${c !== BK.cls ? `<small>${E(c)}</small>` : ""}${hf(c, r.n)}</button>
           <div>${L && !r.nos ? `<span class="bkt-st ${r.in ? "y" : "n"}">${r.in ? "Handed in" : "Not handed in"}</span>` : ""}</div>
           <div class="bkt-sq" aria-label="Lessons in the book">${lessons.map((l) => `<i class="${r.has.has(l) ? "" : "no"}" title="${E(l)}: ${r.has.has(l) ? "handed in" : "not handed in"}"></i>`).join("")}</div>
           <div class="bkt-rf">${sparkOf(r.v5, r.low)}${r.lastP !== null ? `<b class="${r.low ? "low" : ""}">${r.lastP}%</b>` : `<span class="none">–</span>`}</div>
@@ -615,11 +616,18 @@ const STAFF = (() => {
       <section class="card set"><h2>Practice: similar questions</h2><p>When a student doesn't get full marks on a practice question, similar questions with new numbers follow until they get 3 right in a row. They always write their method in the notepad. Choose how those similar questions are marked. If a student gets 3 wrong in a row, you'll see them under <b>To mark</b>, and they're told you know.</p>
         <label class="switch"><input type="radio" name="pmark" value="box" data-pm${st.pmark !== "self" ? " checked" : ""}> They type the answer and the page checks it</label><br>
         <label class="switch"><input type="radio" name="pmark" value="self" data-pm${st.pmark === "self" ? " checked" : ""}> They mark their own work against the answer</label></section>
+      <section class="card set"><h2>School hours</h2><p>Used to compare each student's work in school with their work out of hours (on their profile, in Class analysis and in Books). Weekends and the holidays you've entered under Outstanding work count as out of hours.</p>
+        <table class="hrs"><tbody>${["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"].map((dn, i) => { const h = (st.hours || {})[i + 1] || (st.hours || {})[String(i + 1)] || ["08:30", "15:30"], off = !h.length;
+          return `<tr data-hd="${i + 1}"><th>${dn}</th><td><input type="time" data-h0 value="${off ? "08:30" : E(h[0])}"${off ? " disabled" : ""} aria-label="${dn} start"> to <input type="time" data-h1 value="${off ? "15:30" : E(h[1])}"${off ? " disabled" : ""} aria-label="${dn} end"></td><td><label class="check"><input type="checkbox" data-hoff${off ? " checked" : ""}> No school</label></td></tr>`; }).join("")}</tbody></table></section>
       <div class="lrow"><span class="sp"></span><span class="note" data-note>${E(note || "")}</span><button type="button" class="go" data-save>Save settings</button></div>
       ${mailCard(S.mail)}`;
+    m.querySelectorAll("[data-hoff]").forEach((c) => (c.onchange = () => c.closest("tr").querySelectorAll("input[type=time]").forEach((x) => (x.disabled = c.checked))));
     mailWire(m);
+    const hoursIn = () => { const o = {}; m.querySelectorAll("[data-hd]").forEach((tr) => { const d = tr.dataset.hd, a = tr.querySelector("[data-h0]").value, b = tr.querySelector("[data-h1]").value; o[d] = tr.querySelector("[data-hoff]").checked ? [] : [a, b]; }); return o; };
     m.querySelector("[data-save]").onclick = async () => { const nt = m.querySelector("[data-note]"); nt.textContent = "Saving…";
-      try { const j = await post({ t: "settings", key: key(), parentOn: m.querySelector("[data-po]").checked, bqDays: +m.querySelector("[data-days]").value || 0, pmark: (m.querySelector("[data-pm]:checked") || {}).value || "box" }); if (!j.ok) throw new Error(); S.settings = j.settings; settingsTab(m, "Saved."); } catch (e) { nt.textContent = "Couldn't save. Try again."; } };
+      const bad = [...m.querySelectorAll("[data-hd]")].find((tr) => !tr.querySelector("[data-hoff]").checked && !(tr.querySelector("[data-h0]").value < tr.querySelector("[data-h1]").value));
+      if (bad) { nt.textContent = `${bad.querySelector("th").textContent}: the end of the school day must be after the start.`; return; }
+      try { const j = await post({ t: "settings", key: key(), parentOn: m.querySelector("[data-po]").checked, bqDays: +m.querySelector("[data-days]").value || 0, pmark: (m.querySelector("[data-pm]:checked") || {}).value || "box", hours: hoursIn() }); if (!j.ok) throw new Error(); S.settings = j.settings; settingsTab(m, "Saved."); } catch (e) { nt.textContent = "Couldn't save. Try again."; } };
   }
   // ---- who students' emails (forgotten book codes) come from ----
   const MAILRE = /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[a-z]{2,}$/i;

@@ -96,6 +96,35 @@ const ANALYSIS = (() => {
   const tile = (v, label, sub, k) => `<div class="kpi ${k || ""}"><b>${v}</b><span>${E(label)}</span>${sub ? `<small>${sub}</small>` : ""}</div>`;
   const cell = (v, title) => `<td class="hm ${rag(v)}" title="${E(title || "")}">${P(v)}</td>`;
 
+  // ---- in school vs out of hours: right first time on the same kinds of question, in school hours and outside them ----
+  const HRS = { 1: ["08:30", "15:30"], 2: ["08:30", "15:30"], 3: ["08:30", "15:30"], 4: ["08:30", "15:30"], 5: ["08:30", "15:30"] };
+  const hoursNow = () => (STAFF_DATA && STAFF_DATA.settings && STAFF_DATA.settings.hours) || (A && A.settings && A.settings.hours) || HRS; // the staff copy changes when Settings are saved
+  const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  function inSchool(ms) { const d = new Date(ms), h = hoursNow()[d.getDay()] || hoursNow()[String(d.getDay())]; if (!h || h.length !== 2) return false;
+    const t = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`, day = ymd(d); if (t < h[0] || t >= h[1]) return false;
+    return !((A && A.holidays) || []).some((x) => x.from <= day && day <= (x.to || x.from)); }
+  const kindOf = (k) => { k = String(k || ""); let m; if (/^dn/.test(k)) return "Do Now"; if ((m = k.match(/^a\d+-(green|yellow|red)/))) return "L.O. " + m[1]; if ((m = k.match(/^tp-(bronze|silver|gold)/))) return "Practice " + m[1]; if (/^ex/.test(k)) return "Exit ticket"; return "Other"; };
+  const HMIN = 15, HGAP = 25, HTOP = 80; // at least 15 answers each way; flagged when the gap is 25+ points above the class's usual gap and they get 80%+ out of hours
+  function homeGap(chs) { const S = {};
+    chs.forEach((c) => ((c.stats && c.stats.qs) || []).forEach((q) => { if (!q.r || !q.t0) return; const b = inSchool(q.t0) ? "i" : "o", k = kindOf(q.k), x = S[k] || (S[k] = { i: { n: 0, f: 0 }, o: { n: 0, f: 0 } }); x[b].n++; if (q.r === 1) x[b].f++; }));
+    let w = 0, wi = 0, wo = 0, ni = 0, no = 0, ai = 0, ao = 0; const kinds = [];
+    Object.keys(S).forEach((k) => { const x = S[k]; ai += x.i.n; ao += x.o.n; if (!x.i.n || !x.o.n) return; const ww = Math.min(x.i.n, x.o.n); w += ww; wi += (ww * x.i.f) / x.i.n; wo += (ww * x.o.f) / x.o.n; ni += x.i.n; no += x.o.n; kinds.push(k); });
+    const inR = w ? Math.round((100 * wi) / w) : null, outR = w ? Math.round((100 * wo) / w) : null;
+    return { ni, no, ai, ao, inR, outR, gap: w ? outR - inR : null, enough: ni >= HMIN && no >= HMIN, kinds }; }
+  let HG = null; // per analysis data: every student's gap, and each class's usual gap
+  function homeGaps() { const hk = JSON.stringify(hoursNow()); if (HG && HG.A === A && HG.hk === hk) return HG; const by = {}, cls = {}; (A ? A.chapters : []).forEach((c) => (by[nk(c.cls, c.name)] = by[nk(c.cls, c.name)] || []).push(c));
+    const g = {}; Object.keys(by).forEach((k) => { g[k] = homeGap(by[k]); const c = k.split("|")[0]; if (g[k].enough) (cls[c] = cls[c] || []).push(g[k].gap); });
+    const norm = {}; Object.keys(cls).forEach((c) => (norm[c] = cls[c].length >= 3 ? med(cls[c]) : 0)); HG = { A, g, norm, hk }; return HG; }
+  function homeFlag(cls, name) { if (!A) return null; const H = homeGaps(), k = nk(cls, name), x = H.g[k]; if (!x) return null; const norm = Math.max(0, H.norm[String(cls).toUpperCase()] || 0);
+    return Object.assign({}, x, { norm, flag: x.enough && x.gap - norm >= HGAP && x.outR >= HTOP }); }
+  const hoursText = () => { const h = hoursNow(), d = ["", "Mon", "Tue", "Wed", "Thu", "Fri"], same = [1, 2, 3, 4, 5].every((i) => JSON.stringify(h[i] || h[String(i)]) === JSON.stringify(h[1] || h["1"]));
+    return same ? `Mon–Fri ${(h[1] || h["1"] || []).join("–")}` : [1, 2, 3, 4, 5].map((i) => { const x = h[i] || h[String(i)] || []; return `${d[i]} ${x.length ? x.join("–") : "no school"}`; }).join(", "); };
+  function homeCard(cls, name) { const x = homeFlag(cls, name); if (!x) return "";
+    const head = `<section class="card hgap${x.flag ? " hflag" : ""}"><h2>In school vs out of hours</h2><p class="muted">Right first time on the same kinds of question (${x.kinds.length ? E(x.kinds.join(", ")) : "none yet"}), in school hours (${E(hoursText())}, not in holidays) and outside them.</p>`;
+    if (!x.enough) return head + `<p>Not enough to compare yet: ${x.ni} answer${x.ni === 1 ? "" : "s"} in school and ${x.no} out of hours on the same kinds of question. It needs ${HMIN} of each.</p></section>`;
+    return head + `<div class="hg2"><div><b>${x.inR}%</b><span>In school</span><small>${x.ni} answers</small></div><div><b>${x.outR}%</b><span>Out of hours</span><small>${x.no} answers</small></div><div><b>${x.gap > 0 ? "+" : ""}${x.gap}</b><span>Gap (points)</span><small>Class's usual gap ${x.norm > 0 ? "+" : ""}${x.norm}</small></div></div>
+      ${x.flag ? `<p class="hgflag">⚑ <b>Much better out of hours than in school</b>, by far more than the rest of the class. It isn't proof of anything (help at home looks the same), but worth checking: ask them to do a similar question in class.</p>` : `<p class="muted">No big difference compared with the class.</p>`}</section>`; }
+
   function draw(host) {
     const units = [...new Set(A.chapters.map((c) => c.unit))].sort((a, b) => lnum(a) - lnum(b));
     const unitName = (u) => { const c = A.chapters.find((x) => x.unit === u); return c ? `${u}${c.unitTitle ? " · " + c.unitTitle : ""}` : u; };
@@ -152,6 +181,10 @@ const ANALYSIS = (() => {
 
       <section class="card"><h2>Feedback and marking</h2><ul class="facts"><li><b>${R.fbItems}</b> questions with teacher feedback written in lessons (green pen)</li><li><b>${R.bqMarked.length}</b> book questions marked${R.turn.length ? `, typically within <b>${med(R.turn) < 24 ? Math.max(1, Math.round(med(R.turn))) + " hours" : Math.round(med(R.turn) / 24) + " days"}</b>` : ""}; ${R.bq.filter((b) => b.status === "try again").length} sent back with a new question</li><li><b>${R.notes.length}</b> notes sent to students outside lessons; ${R.replies.filter((r) => r.answered).length} answers received</li></ul></section>
 
+      ${(() => { try { const ks = R.students.map((s) => ({ s, x: homeFlag(s.cls, s.name) })).filter((y) => y.x), fl = ks.filter((y) => y.x.flag), en = ks.filter((y) => y.x.enough).length;
+        return `<section class="card hgap"><h2>In school vs out of hours</h2><p class="muted">Right first time on the same kinds of question in school hours (${E(hoursText())}, not in holidays) and outside them. A student is flagged when they do far better out of hours than in school, by ${HGAP}+ points more than their class's usual gap. ${en} of ${ks.length} students have enough answers both ways to compare. School hours are set in Settings.</p>
+          ${fl.length ? `<ul class="facts">${fl.map(({ s, x }) => `<li><button type="button" class="link" data-hk="${E(s.k)}">${E(firstLast(s.name))}</button> <span class="muted">${E(s.cls)}</span> · in school <b>${x.inR}%</b> (${x.ni}) · out of hours <b>${x.outR}%</b> (${x.no}) · gap +${x.gap}, class usual ${x.norm > 0 ? "+" : ""}${x.norm}</li>`).join("")}</ul>` : `<p>No one stands out.</p>`}</section>`; } catch (e) { return ""; } })()}
+
       <section class="card"><h2>Students</h2><p class="muted">Select a student to see their lessons, objectives, book questions and notes. ⚑ marks students who may need support; ★ students working above expectations.</p>
         <div class="filters"><input type="search" data-sq placeholder="Search a name" aria-label="Search a name"><div class="seg">${[["all", "Everyone"], ["sup", `To support (${sup.length})`], ["star", `Above expectations (${stars.length})`]].map(([k, l]) => `<button type="button" data-sv="${k}" aria-pressed="${k === "all"}">${l}</button>`).join("")}</div></div>
         <div class="tscroll"><table class="sts"><thead><tr><th data-sort="name">Student</th><th data-sort="cls">Class</th><th data-sort="handed">Handed in</th><th data-sort="rft">Right first time</th><th data-sort="exr">Exit tickets</th><th data-sort="secure">Secure objectives</th><th data-sort="bOk">Book questions</th><th>Why flagged</th></tr></thead><tbody data-st></tbody></table></div></section>`;
@@ -166,6 +199,7 @@ const ANALYSIS = (() => {
       host.querySelector("[data-st]").innerHTML = list.map((s) => `<tr data-k="${E(s.k)}" tabindex="0"><th>${s.support ? `<span class="flag" title="${E(s.flags.join(", "))}">⚑</span>` : s.star ? `<span class="star">★</span>` : ""}${E(s.name)}${s.groups.length ? ` <small class="muted">${E(s.groups.join(", "))}</small>` : ""}</th><td>${E(s.cls)}</td><td>${s.handed}/${s.taught}</td>${cell(s.rft, `${s.tried} answers`)}${cell(s.exr, `${s.ex} exit questions`)}<td>${s.secure}/${s.objN}</td><td>${s.bOk ? `✓ ${s.bOk}` : ""}${s.bAgain ? ` · ✗ ${s.bAgain}` : ""}${s.bWait ? ` · ${s.bWait} to mark` : ""}</td><td>${E(s.flags.join(", "))}</td></tr>`).join("") || `<tr><td colspan="8" class="muted">No students match.</td></tr>`;
       host.querySelectorAll("[data-st] tr[data-k]").forEach((tr) => { const go = () => { const s = R.students.find((x) => x.k === tr.dataset.k); student(host, s.cls, s.name, { key: KEY, user: USER, staff: STAFF_DATA, back: () => draw(host) }); }; tr.onclick = go; tr.onkeydown = (e) => { if (e.key === "Enter") go(); }; }); };
     host.querySelector("[data-sq]").oninput = st;
+    host.querySelectorAll("[data-hk]").forEach((b) => (b.onclick = () => { const s = R.students.find((x) => x.k === b.dataset.hk); if (s) student(host, s.cls, s.name, { key: KEY, user: USER, staff: STAFF_DATA, back: () => draw(host) }); }));
     host.querySelectorAll("[data-sv]").forEach((b) => (b.onclick = () => { view = b.dataset.sv; host.querySelectorAll("[data-sv]").forEach((z) => z.setAttribute("aria-pressed", z === b)); st(); }));
     host.querySelectorAll("[data-sort]").forEach((th) => (th.onclick = () => { const k = th.dataset.sort; dir = sortK === k ? -dir : k === "name" || k === "cls" ? 1 : -1; sortK = k; st(); }));
     st();
@@ -215,6 +249,7 @@ const ANALYSIS = (() => {
     host.innerHTML = `<div class="shead"><div><button type="button" class="link" data-back>← Back</button><h1>${E(firstLast(name))}</h1><p>${E(cls)}${groups.length ? ` · ${E(groups.join(", "))}` : ""}</p></div><div class="dvbtn"><button type="button" class="ghost dark" data-book>📚 Their book</button>${canEdit ? `<button type="button" class="ghost dark" data-note>✉ Send a note</button>` : ""}</div></div>
       <section class="kpis small">${tile(`${mine.filter((c) => c.handed).length}/${rows.filter((r) => st(r) !== "new" || r.c).length || rows.length}`, "Lessons handed in")}${tile(P(pct(tot.f, tot.t)), "Right first time", `${tot.f} of ${tot.t} answers`, rag(pct(tot.f, tot.t)))}${tile(P(pct(tot.eo, tot.e)), "Exit tickets right", `${tot.eo} of ${tot.e}`, rag(pct(tot.eo, tot.e)))}${tile(`${objs.filter((x) => x.v === "done").length}/${objs.length}`, "Secure objectives")}</section>
       <div data-compose></div>
+      ${(() => { try { return homeCard(cls, name); } catch (e) { return ""; } })()}
       <section class="card"><div class="allh"><h2>Lessons</h2><div class="lfil">${units.length > 1 ? `<select data-fu aria-label="Unit"><option value="">All units</option>${units.map((u) => `<option>${E(u)}</option>`).join("")}</select>` : ""}<div class="seg">${[["", "All"], ["done", "Handed in"], ["going", "In progress"], ["missed", "Missed"], ["new", "Not started"]].map(([v, l]) => `<button type="button" data-fs="${v}" aria-pressed="${v === ""}">${l}</button>`).join("")}</div></div></div>
         <div class="tscroll"><table class="sts stud"><thead><tr><th>Lesson</th><th>Status</th><th>Right first time</th><th>Exit ticket</th><th>Book question</th><th>Feedback</th><th></th></tr></thead><tbody data-rows></tbody></table></div><p class="tiny">Exit ticket: ✓ right first time · ✓* right after a retry · ✗ not right · ● the student was certain (a ✗ with ● points to a misconception).</p></section>
       <div class="two"><section class="card"><h2>What to work on</h2>${todo.length ? `<ul class="facts">${todo.map((x) => `<li><span class="st ${x.v}">${x.v === "bad" ? "Needs work" : "Getting there"}</span> <b>${E(x.head)}</b> <span class="muted">${E(x.lesson)} · ${x.o.first}/${x.o.tried} right first time${x.ex && x.ex.res ? `, exit ticket ${x.ex.res === 1 ? "right" : x.ex.res === 2 ? "right after a retry" : "not right"}` : ""}</span></li>`).join("")}</ul>` : `<p class="muted">${objs.length ? "Every objective so far is secure." : "Nothing recorded yet."}</p>`}</section>
@@ -236,5 +271,5 @@ const ANALYSIS = (() => {
       c.querySelector("[data-send]").onclick = async () => { const t = c.querySelector("[data-nt]").value.trim(), er = c.querySelector("[data-ne]"); if (!t) return;
         er.textContent = "Sending…"; try { const j = await HOME.post({ t: "note", key: KEY, user: USER, cls, names: [name], text: t, ask: c.querySelector("[data-ask]").checked }); if (!j.ok) throw new Error(); c.innerHTML = `<p class="okline">✓ Sent. It's at the top of their home page.</p>`; } catch (e) { er.textContent = "Couldn't send it. Try again."; } }; };
   }
-  return { mount, prefetch, student, data, setClass, reload, peek: () => A };
+  return { mount, prefetch, student, data, setClass, reload, peek: () => A, homeFlag };
 })();

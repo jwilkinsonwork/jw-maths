@@ -10,7 +10,7 @@ RTDB = {}
 LINKS = []
 ERRORS = []
 AUTH_OFF = {"on": False}
-UTESTS = []; UVOIDS = []; ADMINS = []; SETTINGS = {"parentOn": False, "bqDays": 7, "pmark": "box"}; STUCK = []; EXTRA = {}; BQ = []; NOTES = []; REPLIES = []; BQINK = {}; NOTEINK = {}
+UTESTS = []; UVOIDS = []; ADMINS = []; SETTINGS = {"parentOn": False, "bqDays": 7, "pmark": "box", "hours": {str(d): ["08:30", "15:30"] for d in range(1, 6)}}; STUCK = []; EXTRA = {}; BQ = []; NOTES = []; REPLIES = []; BQINK = {}; NOTEINK = {}
 import uuid
 import hashlib
 ACCOUNTS = []; OWNER = {"user": ""}; OWNERS = {}
@@ -371,7 +371,7 @@ class H(BaseHTTPRequestHandler):
             for x in CLASSES:
                 if may_see(w, x["cls"]): o.setdefault(x["cls"], []).append(x["name"])
             see = lambda x: may_see(w, x["cls"])
-            return self.send({"ok": True, "at": now_ms(), "classes": {k: sorted(v) for k, v in o.items()}, "groups": {k: v["groups"] for k, v in EXTRA.items() if may_see(w, k.split("|")[0])}, "links": LINKS, "chapters": ch,
+            return self.send({"ok": True, "at": now_ms(), "classes": {k: sorted(v) for k, v in o.items()}, "groups": {k: v["groups"] for k, v in EXTRA.items() if may_see(w, k.split("|")[0])}, "links": LINKS, "chapters": ch, "settings": SETTINGS, "holidays": HOLS,
                 "bq": [{k: b[k] for k in ("cls", "name", "lesson", "attempt", "status", "at", "markedAt", "auto")} for b in BQ if see(b)], "notes": [{"cls": x["cls"], "name": x["name"], "at": x["at"], "ask": x["ask"]} for x in NOTES if see(x)], "replies": [{"cls": x["cls"], "name": x["name"], "at": x["at"], "answered": bool(x["text"])} for x in REPLIES if see(x)]})
         if q.get("t") == "roster":
             w = who(q)
@@ -695,6 +695,7 @@ class H(BaseHTTPRequestHandler):
             if "parentOn" in d: SETTINGS["parentOn"] = bool(d["parentOn"])
             if "bqDays" in d: SETTINGS["bqDays"] = max(0, min(60, int(d["bqDays"] or 0)))
             if "pmark" in d: SETTINGS["pmark"] = "self" if d["pmark"] == "self" else "box"
+            if "hours" in d: SETTINGS["hours"] = {str(k): v for k, v in (d["hours"] or {}).items()}
             return self.send({"ok": True, "settings": SETTINGS})
         if d.get("t") == "groups":
             w = who(d)

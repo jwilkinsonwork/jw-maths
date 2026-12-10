@@ -7,7 +7,7 @@
  */
 const TEACHER_KEY_HERE = "CHANGE-THIS-WORD";   // your key. Type it here once: the script remembers it, so later versions can be pasted in without retyping it.
 const FOLDER_NAME = "JW Maths hand-ins";
-const SCRIPT_VERSION = "10 Dec 2026 j (unit tests in one go: stopped attempts are recorded without a score; rest breaks; includes i)";
+const SCRIPT_VERSION = "10 Dec 2026 k (school hours setting for the in-school vs out-of-hours comparison; includes j and i)";
 // where the lessons themselves come from: built once, then every lesson page fetches the current copy through this script
 const TEACHER_KEY = teacherKey();
 function teacherKey() { // a key typed on line 8 is saved; when line 8 still says CHANGE-THIS-WORD, the saved key is used
@@ -268,10 +268,14 @@ function staffReset(d) {
     cache.remove(ck); return { ok: true, user: u };
   } finally { lock.releaseLock(); }
 }
-function settings() { let s = {}; try { s = JSON.parse(propGet("SETTINGS") || "{}") || {}; } catch (e) { s = {}; } return { parentOn: !!s.parentOn, bqDays: s.bqDays === undefined ? 7 : Math.max(0, Math.min(60, +s.bqDays || 0)), pmark: s.pmark === "self" ? "self" : "box" }; }
+function settings() { let s = {}; try { s = JSON.parse(propGet("SETTINGS") || "{}") || {}; } catch (e) { s = {}; } return { parentOn: !!s.parentOn, bqDays: s.bqDays === undefined ? 7 : Math.max(0, Math.min(60, +s.bqDays || 0)), pmark: s.pmark === "self" ? "self" : "box", hours: schoolHours(s.hours) }; }
+// the school day, Monday (1) to Friday (5): [start, end] as "HH:MM", or [] for no school that day. Weekends and the holidays list are out of school.
+function schoolHours(h) { const def = { 1: ["08:30", "15:30"], 2: ["08:30", "15:30"], 3: ["08:30", "15:30"], 4: ["08:30", "15:30"], 5: ["08:30", "15:30"] }, ok = function (t) { return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(t || "")); }, o = {};
+  if (!h || typeof h !== "object") return def;
+  [1, 2, 3, 4, 5].forEach(function (d) { const x = h[d] || h[String(d)]; o[d] = Array.isArray(x) && x.length === 2 && ok(x[0]) && ok(x[1]) && x[0] < x[1] ? [x[0], x[1]] : Array.isArray(x) && !x.length ? [] : def[d]; }); return o; }
 function saveSettings(d) {
   if (!isOwner(d)) return { ok: false, error: "key" };
-  const s = settings(); if (d.parentOn !== undefined) s.parentOn = !!d.parentOn; if (d.bqDays !== undefined) s.bqDays = Math.max(0, Math.min(60, +d.bqDays || 0)); if (d.pmark !== undefined) s.pmark = d.pmark === "self" ? "self" : "box";
+  const s = settings(); if (d.parentOn !== undefined) s.parentOn = !!d.parentOn; if (d.bqDays !== undefined) s.bqDays = Math.max(0, Math.min(60, +d.bqDays || 0)); if (d.pmark !== undefined) s.pmark = d.pmark === "self" ? "self" : "box"; if (d.hours !== undefined) s.hours = schoolHours(d.hours);
   propSet("SETTINGS", JSON.stringify(s)); return { ok: true, settings: s };
 }
 // students' groups (for the department view, e.g. PP, SEND, EAL) and parent codes, kept beside the class lists
@@ -699,7 +703,7 @@ function analysisData(p) {
     return { cls: cleanCls(x[3]), name: cleanName(x[4]), unit: String(x[1]), unitTitle: String(x[2]), lesson: String(x[5]), title: String(x[6]), at: b.at, handed: !b.draft, summary: String(x[8]), stats: st }; });
   const ex = extras(), groups = {}, see = function (x) { return maySee(w, x.cls); }; Object.keys(ex).forEach(function (k) { if (maySee(w, k.split("|")[0])) groups[k] = ex[k].groups; });
   const cl = classLists(), classes = {}; Object.keys(cl).forEach(function (c) { if (maySee(w, c)) classes[c] = cl[c]; });
-  return { ok: true, at: Date.now(), classes: classes, groups: groups, links: lessonLinks(), chapters: chapters,
+  return { ok: true, at: Date.now(), classes: classes, groups: groups, links: lessonLinks(), chapters: chapters, settings: settings(), holidays: holidays(),
     bq: bqRows().filter(see).map(function (b) { return { cls: b.cls, name: b.name, lesson: b.lesson, attempt: b.attempt, status: b.status, at: b.at, markedAt: b.markedAt, auto: b.auto }; }),
     notes: noteRows().filter(see).map(function (n) { return { cls: n.cls, name: n.name, at: n.at, ask: n.ask }; }), replies: replyRows().filter(see).map(function (x) { return { cls: x.cls, name: x.name, at: x.at, answered: !!x.text }; }) };
 }
