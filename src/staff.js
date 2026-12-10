@@ -774,15 +774,107 @@ const STAFF = (() => {
     roster.forEach((n) => { const r = exitSort(mine[nk(EG.cls, n)]); G[r.g].push({ n, why: r.why }); });
     const los = {}; Object.values(mine).forEach((c) => ((c.stats && c.stats.exit) || []).forEach((x) => { if (!x.res) return; const o = (los[x.lo] = los[x.lo] || { n: 0, f: 0 }); o.n++; if (x.res === 1) o.f++; }));
     const col = (k, h, hint) => `<div class="exg-col exg-${k}"><h3>${h} <span>${G[k].length}</span></h3><p class="muted">${hint}</p>${G[k].length ? `<ul>${G[k].map((x) => `<li><b>${E(x.n)}</b>${x.why.length ? `<small>${E(x.why.join(" · "))}</small>` : ""}</li>`).join("")}</ul>` : `<p class="exg-none">Nobody</p>`}</div>`;
-    box.innerHTML = `<div class="exg-h"><h2>Groups from the last exit ticket</h2><label>Class <select data-egc>${classes.map((c) => `<option${c === EG.cls ? " selected" : ""}>${E(c)}</option>`).join("")}</select></label><label>Lesson <select data-egl>${lessons.map((l) => `<option value="${E(l)}"${l === EG.lesson ? " selected" : ""}>${E(l)} ${E(title(l))}</option>`).join("")}</select></label><span class="exg-sp"></span><button type="button" data-egcopy>Copy the lists</button><button type="button" data-egprint>Print</button></div>
+    box.innerHTML = `<div class="exg-h"><h2>Groups from the last exit ticket</h2><label>Class <select data-egc>${classes.map((c) => `<option${c === EG.cls ? " selected" : ""}>${E(c)}</option>`).join("")}</select></label><label>Lesson <select data-egl>${lessons.map((l) => `<option value="${E(l)}"${l === EG.lesson ? " selected" : ""}>${E(l)} ${E(title(l))}</option>`).join("")}</select></label><span class="exg-sp"></span><button type="button" class="exg-wcf" data-wcf>📝 Whole-class feedback</button><button type="button" data-egcopy>Copy the lists</button><button type="button" data-egprint>Print</button></div>
       <p class="exg-los">${Object.keys(los).sort((a, b) => a - b).map((lo) => { const o = los[lo], p = Math.round((100 * o.f) / o.n); return `<span class="${p < 50 ? "bad" : p < 75 ? "mid" : "ok"}">L.O.${lo}: ${o.f} of ${o.n} right first time</span>`; }).join("")}</p>
       <div class="exg-cols">${col("ready", "✅ Ready to move on", "Right first time on every question, and not guessing.")}${col("check", "🟠 Needs a check", "Got there after a retry, guessed, or left a question out.")}${col("reteach", "🔴 Needs reteaching", "Still not right on at least one objective.")}</div>
       ${G.none.length ? `<p class="muted exg-nt"><b>No exit ticket for this lesson (${G.none.length}):</b> ${G.none.map((x) => E(x.n)).join(", ")}</p>` : ""}`;
     box.querySelector("[data-egc]").onchange = (e) => { EG.cls = e.target.value; EG.lesson = ""; exitGroups(box); };
     box.querySelector("[data-egl]").onchange = (e) => { EG.lesson = e.target.value; exitGroups(box); };
+    box.querySelector("[data-wcf]").onclick = () => wcfOpen(A, EG.cls, EG.lesson, title(EG.lesson), roster, mine);
     const text = () => [`${EG.cls} · ${EG.lesson} ${title(EG.lesson)}: groups from the exit ticket`, ...[["ready", "Ready to move on"], ["check", "Needs a check"], ["reteach", "Needs reteaching"], ["none", "No exit ticket"]].map(([k, h]) => `\n${h} (${G[k].length}):\n${G[k].map((x) => `- ${x.n}${x.why.length ? ` (${x.why.join("; ")})` : ""}`).join("\n") || "- nobody"}`)].join("\n");
     box.querySelector("[data-egcopy]").onclick = async (e) => { const b = e.currentTarget; try { await navigator.clipboard.writeText(text()); b.textContent = "Copied ✓"; } catch (err) { b.textContent = "Couldn't copy"; } setTimeout(() => (b.textContent = "Copy the lists"), 2000); };
     box.querySelector("[data-egprint]").onclick = () => { const w = window.open("", "_blank"); if (!w) return; w.document.write(`<!doctype html><title>Exit ticket groups</title><style>body{font:14px system-ui,sans-serif;margin:24px}h1{font-size:20px}h2{font-size:16px;margin:18px 0 6px}li{margin:3px 0}small{color:#555}</style><h1>${E(EG.cls)} · ${E(EG.lesson)} ${E(title(EG.lesson))}: groups from the exit ticket</h1>${[["ready", "Ready to move on"], ["check", "Needs a check"], ["reteach", "Needs reteaching"], ["none", "No exit ticket"]].map(([k, h]) => `<h2>${h} (${G[k].length})</h2><ul>${G[k].map((x) => `<li>${E(x.n)}${x.why.length ? ` <small>(${E(x.why.join("; "))})</small>` : ""}</li>`).join("") || "<li>Nobody</li>"}</ul>`).join("")}`); w.document.close(); w.print(); };
+  }
+  // ---- whole-class feedback: one sheet for the board and print (no names unless you choose), and a personal copy for each student ----
+  async function wcfOpen(A, cls, lesson, ltitle, roster, mine) {
+    document.querySelectorAll(".wcf-ov").forEach((x) => x.remove());
+    const chs = Object.values(mine), K = `jw-wcf:${cls}|${lesson}`, unit = (chs[0] || {}).unit || "";
+    const res = (c, k) => { const q = ((c && c.stats && c.stats.qs) || []).find((x) => x.k === k || String(x.k).split("~")[0] === k); return q ? q.r || 0 : 0; };
+    // every question with a right or wrong answer, most "not right first time" first
+    const Q = {}; chs.forEach((c) => ((c.stats && c.stats.qs) || []).forEach((x) => { const k = String(x.k).split("~")[0]; if (/^(mc|kwmatch|bu|peer|wd)/.test(k)) return; const o = (Q[k] = Q[k] || { k, lab: `${x.s} · ${x.l}`, n: 0, f: 0, later: 0, not: 0 }); if (!x.r) return; o.n++; if (x.r === 1) o.f++; else if (x.r === 2) o.later++; else o.not++; }));
+    const ranked = Object.values(Q).filter((o) => o.n >= Math.min(3, chs.length)).sort((a, b) => (b.not + b.later) / b.n - (a.not + a.later) / a.n || b.not - a.not || b.n - a.n);
+    // objectives that went well
+    const los = {}; chs.forEach((c) => ((c.stats && c.stats.los) || []).forEach((o) => { const x = (los[o.n] = los[o.n] || { n: o.n, head: o.head, t: 0, f: 0 }); x.t += o.tried; x.f += o.first; }));
+    const good = Object.values(los).filter((o) => o.t).map((o) => Object.assign(o, { p: Math.round((100 * o.f) / o.t) })).sort((a, b) => b.p - a.p);
+    // praise ideas: best right first time, and the biggest rise since their last lesson
+    const rft = (c) => { const q = ((c && c.stats && c.stats.qs) || []).filter((x) => x.r); return q.length >= 4 ? q.filter((x) => x.r === 1).length / q.length : null; };
+    const before = (n) => (A.chapters || []).filter((x) => x.cls === cls && nk(x.cls, x.name) === nk(cls, n) && x.lesson !== lesson && x.at < ((mine[nk(cls, n)] || {}).at || 0)).sort((a, b) => b.at - a.at)[0];
+    const scored = roster.map((n) => ({ n, r: rft(mine[nk(cls, n)]), prev: rft(before(n)) })).filter((x) => x.r !== null);
+    const praise0 = [...new Set([...scored.slice().sort((a, b) => b.r - a.r).slice(0, 3).filter((x) => x.r >= 0.75).map((x) => x.n), ...scored.filter((x) => x.prev !== null && x.r - x.prev >= 0.2).sort((a, b) => b.r - b.prev - (a.r - a.prev)).slice(0, 1).map((x) => x.n)])];
+    let D = null; try { D = JSON.parse(localStorage.getItem(K) || "null"); } catch (e) { D = null; }
+    if (!D) D = { well: good.filter((o) => o.p >= 70).slice(0, 2).map((o) => `L.O.${o.n} ${o.head}: ${o.f} of ${o.t} answers right first time.`).join("\n") || (good[0] ? `L.O.${good[0].n} ${good[0].head} went best: ${good[0].p}% right first time.` : ""),
+      errs: ranked.slice(0, 3).map((o) => ({ k: o.k, mis: "", fix: "" })), praise: praise0, praiseMsg: "Great work in this lesson. Keep it up!", showNames: false,
+      tasks: { reteach: "Sit with me: we'll go through the mistakes together, then redo them.", check: "Do the fix-it question for the one you got wrong.", ready: "Try the challenge question." }, lit: "", sent: 0 };
+    const save = () => { try { localStorage.setItem(K, JSON.stringify(D)); } catch (e) { /* not kept */ } };
+    // the questions' words and answers, from the students' own handed-in books
+    const QA = {};
+    const ov = document.createElement("div"); ov.className = "wcf-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Whole-class feedback");
+    ov.innerHTML = `<div class="wcf-h"><b>📝 Whole-class feedback · ${E(cls)} · ${E(lesson)} ${E(ltitle)}</b><span class="wcf-sp"></span><button type="button" data-board>🖥 Show on board</button><button type="button" data-print>🖨 Print</button><button type="button" class="wcf-go" data-send>📨 Send a personal copy to each student</button><button type="button" class="wcf-x" data-x>✕ Close</button></div><div class="wcf-body"><p class="muted">Getting the questions from the students' books…</p></div>`;
+    document.body.appendChild(ov);
+    const body = ov.querySelector(".wcf-body"), close = () => { save(); ov.remove(); removeEventListener("keydown", esc, true); }, esc = (e) => { if (e.key === "Escape" && !document.querySelector(".wcf-board")) { e.preventDefault(); close(); } };
+    addEventListener("keydown", esc, true); ov.querySelector("[data-x]").onclick = close;
+    const want = () => [...new Set([...D.errs.map((e) => e.k), ...ranked.slice(0, 8).map((o) => o.k)])];
+    for (const c of chs.slice().sort((a, b) => (b.handed ? 1 : 0) - (a.handed ? 1 : 0)).slice(0, 4)) { if (want().every((k) => QA[k])) break;
+      try { const b = await get({ t: "book", unit: c.unit || unit, cls, name: c.name, key: key() }); const ch = b && b.ok && (b.chapters || []).find((x) => x.lesson === lesson); if (!ch || !ch.html) continue;
+        const doc = new DOMParser().parseFromString(`<body>${ch.html}</body>`, "text/html"); doc.querySelectorAll("[data-k]").forEach((el) => { const k = String(el.dataset.k).split("~")[0]; if (!QA[k] && (el.dataset.q || el.dataset.a)) QA[k] = { q: el.dataset.q || "", a: el.dataset.a || "" }; }); } catch (e) { /* try the next book */ } }
+    if (!ov.isConnected) return;
+    const qOf = (k) => (QA[k] && QA[k].q) || (Q[k] || {}).lab || k, aOf = (k) => (QA[k] && QA[k].a) || "", labOf = (k) => (Q[k] || {}).lab || k;
+    const groupOf = (n) => { const g = exitSort(mine[nk(cls, n)]).g; return g === "none" ? "check" : g; };
+    const GN = { reteach: "🔴 Needs reteaching", check: "🟠 Needs a check", ready: "✅ Ready to move on" };
+    const you = (r) => (r === 1 ? "✓ You got this right first time." : r === 2 ? "✓ You got there after a retry." : r === 3 ? "✗ You haven't got this right yet: read the fix." : "– You didn't try this one.");
+    function sheet(forBoard) {
+      const names = D.showNames && D.praise.length ? `<p class="wcf-names">⭐ ${D.praise.map((n) => E(firstLast(n))).join(" · ")}</p>` : "";
+      return `<div class="wcf-sheet${forBoard ? " big" : ""}"><h1>Whole-class feedback</h1><div class="wcf-sub">${E(cls)} · ${E(lesson)} ${E(ltitle)}</div>
+        <section class="wcf-s ok"><h2>⭐ What went well</h2><p>${E(D.well || "")}</p>${names}</section>
+        <section class="wcf-s bad"><h2>❌ The most common mistakes</h2>${D.errs.map((e, i) => `<div class="wcf-err"><div class="wcf-q"><b>${i + 1}.</b> ${E(qOf(e.k))}${aOf(e.k) ? ` <span class="wcf-a">Answer: ${E(aOf(e.k))}</span>` : ""}</div>${e.mis ? `<p><b>The mistake:</b> ${E(e.mis)}</p>` : ""}${e.fix ? `<p><b>The fix:</b> ${E(e.fix)}</p>` : ""}</div>`).join("")}</section>
+        <section class="wcf-s"><h2>📋 What to do now</h2><p class="muted">Your book tells you which colour you are.</p><ul class="wcf-t">${["reteach", "check", "ready"].map((g) => `<li><b>${GN[g]}:</b> ${E(D.tasks[g])}</li>`).join("")}</ul></section>
+        ${D.lit ? `<section class="wcf-s"><h2>✏️ Remember</h2><p>${E(D.lit)}</p></section>` : ""}</div>`;
+    }
+    function personal(n) {
+      const c = mine[nk(cls, n)], g = groupOf(n), L = [`Whole-class feedback · ${lesson} ${ltitle}`, "", "⭐ What went well", D.well || "", "", "❌ The most common mistakes"];
+      D.errs.forEach((e, i) => { L.push(`${i + 1}. ${qOf(e.k)}${aOf(e.k) ? ` (answer: ${aOf(e.k)})` : ""}`, `   ${you(res(c, e.k))}`); if (e.mis) L.push(`   The mistake: ${e.mis}`); if (e.fix) L.push(`   The fix: ${e.fix}`); });
+      L.push("", `📋 Your task (${GN[g]}): ${D.tasks[g]}`); if (D.praise.includes(n)) L.push("", `⭐ ${D.praiseMsg}`); if (D.lit) L.push("", `✏️ ${D.lit}`);
+      return L.join("\n").slice(0, 1990);
+    }
+    function draw() {
+      const opts = (sel) => ranked.map((o) => `<option value="${E(o.k)}"${o.k === sel ? " selected" : ""}>${E(o.lab)}: ${o.not + o.later} of ${o.n} not right first time</option>`).join("");
+      const cnt = { reteach: 0, check: 0, ready: 0 }; roster.forEach((n) => cnt[groupOf(n)]++);
+      body.innerHTML = `<div class="wcf-ed">
+        <section class="card"><h2>⭐ What went well</h2><textarea data-well rows="3">${E(D.well)}</textarea>
+          <h3>Praise <small class="muted">(only these students see a praise line in their copy)</small></h3><div class="wcf-chips">${D.praise.map((n) => `<span class="wcf-chip">${E(firstLast(n))}<button type="button" data-unp="${E(n)}" aria-label="Remove">×</button></span>`).join("") || `<span class="muted">Nobody yet.</span>`}<select data-addp><option value="">＋ Add a student</option>${roster.filter((n) => !D.praise.includes(n)).map((n) => `<option value="${E(n)}">${E(firstLast(n))}</option>`).join("")}</select></div>
+          <label>Their praise line <input data-pmsg value="${E(D.praiseMsg)}"></label>
+          <label class="check"><input type="checkbox" data-shown${D.showNames ? " checked" : ""}> Show the praise names on the board and print too</label></section>
+        <section class="card"><h2>❌ The most common mistakes</h2>${D.errs.map((e, i) => `<div class="wcf-ee"><label>Mistake ${i + 1} <select data-ek="${i}">${opts(e.k)}</select></label><div class="wcf-qq">${E(qOf(e.k))}${aOf(e.k) ? ` <b>Answer: ${E(aOf(e.k))}</b>` : ""}</div>
+          <label>The mistake <input data-mis="${i}" value="${E(e.mis)}" placeholder="e.g. Rounded to the nearest 10 instead of 100"></label><label>The fix <input data-fix="${i}" value="${E(e.fix)}" placeholder="e.g. Look at the tens digit: 4 means round down, so 7300"></label><button type="button" class="link" data-edel="${i}">Remove this mistake</button></div>`).join("")}${D.errs.length < 3 && ranked.length > D.errs.length ? `<button type="button" data-eadd>＋ Add a mistake</button>` : ""}${ranked.length ? "" : `<p class="muted">No questions with enough answers yet.</p>`}</section>
+        <section class="card"><h2>📋 What each group does</h2>${["reteach", "check", "ready"].map((g) => `<label>${GN[g]} <small class="muted">(${cnt[g]} student${cnt[g] === 1 ? "" : "s"})</small><input data-task="${g}" value="${E(D.tasks[g])}"></label>`).join("")}<p class="muted">Groups come from the exit ticket. Students with no exit ticket get the 🟠 task.</p>
+          <label>✏️ Literacy or presentation (optional) <input data-lit value="${E(D.lit)}" placeholder="e.g. Show your working on every line"></label></section>
+        </div><div class="wcf-prev"><h2 class="muted">The class version (board and print)</h2>${sheet(false)}<h2 class="muted">One student's copy, for example</h2><pre class="wcf-pc">${E(personal(roster.find((n) => mine[nk(cls, n)]) || roster[0] || ""))}</pre></div>`;
+      const on = (sel, ev, f) => body.querySelectorAll(sel).forEach((x) => x.addEventListener(ev, f));
+      const prev = () => { save(); body.querySelector(".wcf-prev").innerHTML = `<h2 class="muted">The class version (board and print)</h2>${sheet(false)}<h2 class="muted">One student's copy, for example</h2><pre class="wcf-pc">${E(personal(roster.find((n) => mine[nk(cls, n)]) || roster[0] || ""))}</pre>`; };
+      on("[data-well]", "input", (e) => { D.well = e.target.value; prev(); }); on("[data-pmsg]", "input", (e) => { D.praiseMsg = e.target.value; prev(); }); on("[data-lit]", "input", (e) => { D.lit = e.target.value; prev(); });
+      on("[data-shown]", "change", (e) => { D.showNames = e.target.checked; prev(); });
+      on("[data-mis]", "input", (e) => { D.errs[+e.target.dataset.mis].mis = e.target.value; prev(); }); on("[data-fix]", "input", (e) => { D.errs[+e.target.dataset.fix].fix = e.target.value; prev(); });
+      on("[data-task]", "input", (e) => { D.tasks[e.target.dataset.task] = e.target.value; prev(); });
+      on("[data-ek]", "change", (e) => { D.errs[+e.target.dataset.ek] = { k: e.target.value, mis: "", fix: "" }; save(); draw(); });
+      on("[data-edel]", "click", (e) => { D.errs.splice(+e.target.dataset.edel, 1); save(); draw(); });
+      on("[data-eadd]", "click", () => { const k = (ranked.find((o) => !D.errs.some((e) => e.k === o.k)) || {}).k; if (k) D.errs.push({ k, mis: "", fix: "" }); save(); draw(); });
+      on("[data-unp]", "click", (e) => { D.praise = D.praise.filter((n) => n !== e.currentTarget.dataset.unp); save(); draw(); });
+      on("[data-addp]", "change", (e) => { if (e.target.value) D.praise.push(e.target.value); save(); draw(); });
+    }
+    draw();
+    ov.querySelector("[data-board]").onclick = () => { const b = document.createElement("div"); b.className = "wcf-board"; b.innerHTML = `<button type="button" class="wcf-bx">✕ Close (Esc)</button>${sheet(true)}`; document.body.appendChild(b);
+      const off = () => { b.remove(); removeEventListener("keydown", k2, true); }, k2 = (e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); off(); } }; addEventListener("keydown", k2, true); b.querySelector(".wcf-bx").onclick = off; try { const fp = b.requestFullscreen && b.requestFullscreen(); if (fp && fp.catch) fp.catch(() => {}); } catch (e) { /* full screen isn't allowed here: the board still fills the page */ } };
+    ov.querySelector("[data-print]").onclick = () => { const w = window.open("", "_blank"); if (!w) return; w.document.write(`<!doctype html><title>Whole-class feedback</title><style>body{font:15px system-ui,sans-serif;margin:24px;color:#0B1F24}h1{font-size:24px;margin:0}h2{font-size:18px;margin:18px 0 6px}.wcf-sub{color:#555;margin-bottom:8px}.wcf-err{margin:8px 0 12px}.wcf-q{font-weight:600}.wcf-a{font-weight:400;color:#1F6B45;margin-left:8px}p{margin:4px 0}.muted{color:#666;font-size:13px}ul{padding-left:20px}li{margin:4px 0}</style>${sheet(false)}`); w.document.close(); w.print(); };
+    ov.querySelector("[data-send]").onclick = async (e) => {
+      const btn = e.currentTarget, who = roster.filter((n) => mine[nk(cls, n)] || true);
+      if (D.sent && !btn.dataset.sure) { btn.dataset.sure = 1; btn.textContent = `Already sent ${new Date(D.sent).toLocaleString()}: press again to send again`; return; }
+      if (!btn.dataset.sure2) { btn.dataset.sure2 = 1; btn.textContent = `Send to all ${who.length} students in ${cls}? Press again`; return; }
+      btn.disabled = true; let done = 0, bad = 0; const q = who.slice();
+      const one = async () => { while (q.length) { const n = q.shift(); try { const j = await post({ t: "note", key: key(), cls, names: [n], text: personal(n), ask: false, lesson }); if (!j.ok) bad++; } catch (err) { bad++; } done++; btn.textContent = `Sending… ${done} of ${who.length}`; } };
+      await Promise.all([one(), one(), one()]);
+      if (!bad) { D.sent = Date.now(); save(); }
+      btn.textContent = bad ? `${bad} didn't send: press to try again` : `✓ Sent to ${who.length} students`; btn.disabled = false; delete btn.dataset.sure; delete btn.dataset.sure2;
+    };
   }
   // ---- health: which version each page is on, problems the pages have reported, and a load test with a pretend class ----
   async function healthTab(m) {
