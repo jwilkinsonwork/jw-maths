@@ -1,45 +1,40 @@
 import asyncio
 from playwright.async_api import async_playwright
-URL="file:///tmp/bu/l10_live.html"
+async def ctxk(b, **kw):
+    c = await b.new_context(**kw); await c.add_init_script("try{localStorage.setItem('jw-live-key','owl');localStorage.setItem('jw-key-ok','owl')}catch(e){} document.addEventListener('DOMContentLoaded',()=>{new MutationObserver(()=>{const b=document.querySelector('[data-asst]'); if(b) b.click();}).observe(document.documentElement,{childList:true,subtree:true})})"); return c
+URL="file:///tmp/bu/l5_rt.html"
+async def chk(pg, key, val):
+    q = pg.locator(f'#secs .q[data-key="{key}"]'); await q.locator("input").first.fill(val); await q.locator("[data-check]").first.click(); await asyncio.sleep(0.4)
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path="/usr/bin/google-chrome")
-        S = await (await b.new_context(viewport={"width":1280,"height":800})).new_page(); eS=[]; S.on("pageerror", lambda x: eS.append(str(x)))
-        await S.goto(URL); await S.wait_for_timeout(800)
-        bar = S.locator("#livebar"); await bar.locator("input").nth(0).fill("Nia Cole"); await bar.locator("input").nth(1).fill("8X2"); await bar.locator("button").click(); await S.wait_for_timeout(300)
-        await S.evaluate("window.__live.send('beat')"); await S.wait_for_timeout(800)
-        T = await (await b.new_context(viewport={"width":1400,"height":900})).new_page(); eT=[]; T.on("pageerror", lambda x: eT.append(str(x)))
-        await T.goto(URL+"#teacher"); await T.wait_for_timeout(900); await T.evaluate("localStorage.setItem('jw-live-key','owl')")
-        await T.click("button[aria-label*='Settings'], button:has-text('⚙')"); await T.wait_for_timeout(200); await T.click('[data-a="live"]'); await T.wait_for_timeout(1500)
-        await T.locator(".lv-card", has_text="Nia Cole").click(); await T.wait_for_timeout(600)
-        await T.click(".lv-det [data-sb]"); await T.wait_for_timeout(1500)
-        W = T.locator(".sb-ov")
-        await W.locator('[data-add="grid"]').click(); await T.wait_for_timeout(300)
-        await T.screenshot(path="/tmp/bu/g_dialog.png")
-        # bad input
-        await T.fill('.sb-gpop [data-g="x1"]', "-8"); await T.click(".sb-gpop [data-ok]"); print("error shown:", await T.inner_text(".sb-gpop .gerr"))
-        # real-life graph: time 0-10, distance 0-50
-        await T.click('.sb-gpop [data-pre="5"]'); await T.fill('.sb-gpop [data-g="xl"]', "Time (seconds)"); await T.fill('.sb-gpop [data-g="yl"]', "Distance (m)")
-        await T.click(".sb-gpop [data-ok]"); await T.wait_for_timeout(300)
-        # second grid: -3..8 by 0.5 lines, numbered every 1, same scale
-        await W.locator('[data-add="grid"]').click(); await T.wait_for_timeout(200)
-        for k,v in {"x0":"-3","x1":"8","xs":"0.5","xn":"1","y0":"-2","y1":"5","ys":"0.5","yn":"1"}.items(): await T.fill(f'.sb-gpop [data-g="{k}"]', v)
-        await T.click(".sb-gpop [data-ok]"); await T.wait_for_timeout(300)
-        print("objects:", await T.evaluate("document.querySelectorAll('.sb-obj').length"))
-        # stretch the first grid into a wide rectangle (no longer forced square)
-        g = T.locator(".sb-obj").nth(0); await g.click(position={"x":30,"y":30}); g = T.locator(".sb-obj").last; await T.wait_for_timeout(150); h = await T.locator(".sb-obj.sel .sb-h").bounding_box()
-        await T.mouse.move(h['x']+8, h['y']+8); await T.mouse.down(); await T.mouse.move(h['x']+200, h['y']-150, steps=5); await T.mouse.up(); await T.wait_for_timeout(200)
-        print("first grid size:", await T.evaluate("(()=>{const r=[...document.querySelectorAll('.sb-obj')].find(e=>e.textContent.includes('Time')).querySelector('rect');return [r.getAttribute('width'),r.getAttribute('height')]})()"))
-        # edit the second grid with the gear
-        gb = await T.locator(".sb-obj", has_text="−3").bounding_box(); await T.mouse.click(gb['x']+40, gb['y']+gb['height']-20); await T.wait_for_timeout(150)
-        await T.locator(".sb-obj.sel .sb-edit").click(); await T.wait_for_timeout(200)
-        print("edit dialog prefilled x0:", await T.input_value('.sb-gpop [data-g="x0"]'), "xs:", await T.input_value('.sb-gpop [data-g="xs"]'))
-        await T.fill('.sb-gpop [data-g="x1"]', "10"); await T.click(".sb-gpop [data-ok]"); await T.wait_for_timeout(300)
-        await T.click(".sb-board", position={"x":5,"y":5}) if False else None
-        await T.screenshot(path="/tmp/bu/g_teacher.png")
-        await S.evaluate("window.__live.send('beat')"); await S.wait_for_timeout(3500)
-        print("student objects:", await S.evaluate("document.querySelectorAll('.sb-obj').length"), "| student gear buttons:", await S.evaluate("document.querySelectorAll('.sb-edit').length"))
-        print("student sees labels:", await S.evaluate("[...document.querySelectorAll('.sb-obj text')].map(t=>t.textContent).filter(t=>t.length>3)"))
-        await S.screenshot(path="/tmp/bu/g_student.png")
-        print("errors:", eS, eT); await b.close()
+        b = await p.chromium.launch(executable_path="/usr/bin/google-chrome"); errs=[]; S={}
+        for nm, cl in [("Nia Cole","8X2"),("Amir Khan","8X2"),("Zoe Brown","8X2"),("Leo Hart","8X2")]:
+            pg = await (await ctxk(b, viewport={"width":1280,"height":760})).new_page(); pg.on("pageerror", lambda x, nm=nm: errs.append(nm+": "+str(x)))
+            await pg.goto(URL+"#student-donow"); await pg.wait_for_timeout(700)
+            bar = pg.locator("#livebar"); await bar.locator("input").nth(0).fill(nm); await bar.locator("input").nth(1).fill(cl); await bar.locator("button").first.click(); await pg.wait_for_timeout(300)
+            S[nm.split()[0]] = pg
+        await chk(S["Nia"], "dn1", "7300")
+        await chk(S["Amir"], "dn1", "999"); await chk(S["Amir"], "dn1", "999")
+        await chk(S["Zoe"], "dn1", "999"); await chk(S["Leo"], "dn1", "12"); await chk(S["Leo"], "dn1", "7300")
+        await asyncio.sleep(1.5)
+        print("Amir payload:", await S["Amir"].evaluate("(()=>{const p=window.__live.payload('beat');return [p.rk.slice(0,60),p.g.slice(0,10),p.gw.slice(0,10)]})()"))
+        T = await (await ctxk(b, viewport={"width":1440,"height":900})).new_page(); T.on("pageerror", lambda x: errs.append("T: "+str(x)))
+        await T.goto(URL+"#teacher"); await T.wait_for_timeout(800)
+        await T.click("#setBtn"); await T.wait_for_timeout(200); await T.click('[data-a="live"]'); await T.wait_for_timeout(1500)
+        await T.click(".lv-h [data-mon]"); await asyncio.sleep(4)
+        print("tiles:", await T.locator(".cc-tile").count())
+        await T.click('[data-view="grid"]'); await asyncio.sleep(1)
+        print("grid shown:", await T.evaluate("[!document.querySelector('.gv').hidden, document.querySelector('.cc-grid').hidden, document.querySelectorAll('.gv-t tbody tr').length, document.querySelectorAll('.gv-t [data-gk]').length]"))
+        print("rows:", await T.evaluate("[...document.querySelectorAll('.gv-t tbody tr')].map(r=>r.querySelector('.gv-n').innerText.trim()+': '+[...r.querySelectorAll('.gv-c')].slice(0,4).map(c=>c.className.match(/k\\d/)[0]+(c.innerText||'')).join(' '))"))
+        print("footer dn0:", await T.evaluate("document.querySelectorAll('.gv-t tfoot td')[2].innerText.replace(/\\n/g,' ')"))
+        await T.click('.gv-t [data-gk="dn1"]'); await asyncio.sleep(2)
+        print("panel:", (await T.locator(".gv-side").inner_text())[:600])
+        await T.screenshot(path="/tmp/bu/grid.png")
+        await T.locator(".gv-t tbody .gv-n", has_text="Zoe").click(); await asyncio.sleep(1.5)
+        print("focus on Zoe:", await T.evaluate("[!document.querySelector('.mon-focus').hidden, document.querySelector('.gv').hidden]"))
+        await T.keyboard.press("Escape"); await asyncio.sleep(0.5)
+        print("back to grid:", await T.evaluate("[!document.querySelector('.gv').hidden, document.querySelector('.cc-grid').hidden]"))
+        await T.click('[data-view="tiles"]'); await asyncio.sleep(2)
+        print("tiles again, painted:", await T.evaluate("[document.querySelector('.cc-grid').hidden, [...document.querySelectorAll('.cc-host')].filter(h=>h.shadowRoot&&h.shadowRoot.querySelector('.q[data-key]')).length]"))
+        print("errors:", errs[:5]); await b.close()
 asyncio.run(main())

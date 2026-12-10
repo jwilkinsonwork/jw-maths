@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live screens: grid view (mock-up)</title>
+<style>
+:root { --pet: #0F3D45; --gold: #F2B33D; --text: #0B1F24; --muted: #5B6E73; --rule: #C9D3D6;
+  --ok: #1F8A5B; --late: #E3A82B; --bad: #C0392B; --none: #E4E9EB; --body: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #F3F6F7; color: var(--text); font: 14px var(--body); }
+.mon-h { display: flex; align-items: center; gap: 10px; padding: 10px 18px; background: var(--pet); color: #fff; flex-wrap: wrap; position: sticky; top: 0; z-index: 5; }
+.mon-h b.t { font: 700 19px var(--body); }
+.mon-h label { color: #fff; font-weight: 600; display: flex; gap: 6px; align-items: center; }
+.mon-h select { font: 600 14px var(--body); padding: 5px 8px; border-radius: 6px; border: 0; }
+.sp { flex: 1; }
+.mon-h button { font: 600 14px var(--body); padding: 7px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,.55); background: transparent; color: #fff; cursor: pointer; }
+.mon-h .x { background: var(--gold); color: var(--text); border-color: var(--gold); font-weight: 700; }
+.seg { display: inline-flex; border: 1px solid rgba(255,255,255,.55); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; padding: 7px 14px; }
+.seg button[aria-pressed=true] { background: #fff; color: var(--pet); }
+.mockbar { background: #FFF6DA; border-bottom: 1px solid #E8D59A; padding: 8px 18px; font-size: 13px; }
+.wrap { display: flex; gap: 14px; padding: 14px 18px; align-items: flex-start; }
+.key { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; padding: 0 18px; margin-top: 12px; color: var(--muted); font-size: 13px; }
+.key i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; }
+.gridbox { flex: 1; overflow: auto; background: #fff; border: 1.5px solid var(--rule); border-radius: 10px; max-height: calc(100vh - 150px); }
+table { border-collapse: separate; border-spacing: 0; font-size: 13px; }
+th, td { padding: 0; }
+thead th { position: sticky; background: #fff; z-index: 2; }
+thead tr.sec th { top: 0; height: 26px; font: 700 12px var(--body); color: #fff; background: var(--pet); border-left: 2px solid #fff; }
+thead tr.qs th { top: 26px; height: 30px; font-weight: 700; color: var(--muted); border-bottom: 1.5px solid var(--rule); cursor: pointer; min-width: 38px; }
+thead tr.qs th:hover, thead tr.qs th.on { background: #E8F0F1; color: var(--pet); }
+th.name, td.name { position: sticky; left: 0; background: #fff; z-index: 3; text-align: left; padding: 0 10px; min-width: 190px; border-right: 1.5px solid var(--rule); }
+thead th.name { z-index: 4; }
+td.name { height: 34px; border-left: 5px solid #9AA9AD; cursor: pointer; white-space: nowrap; }
+td.name small { color: var(--muted); font-size: 12px; margin-left: 6px; }
+tr.st-on td.name { border-left-color: var(--ok); } tr.st-idle td.name { border-left-color: #C98A00; }
+tr.st-away td.name { border-left-color: var(--bad); background: #FFF6F4; } tr.st-off td { opacity: .55; }
+tr:hover td.name { background: #E8F0F1; }
+td.c { text-align: center; border-bottom: 1px solid #EEF2F3; }
+td.c span { display: inline-block; width: 28px; height: 24px; border-radius: 4px; line-height: 24px; font-weight: 700; font-size: 12px; color: #fff; }
+td.c.k1 span { background: var(--ok); } td.c.k2 span { background: var(--late); color: var(--text); } td.c.k3 span { background: var(--bad); } td.c.k0 span { background: var(--none); }
+td.c.now span { box-shadow: 0 0 0 3px var(--pet); }
+td.c.colon { background: #F2F7F8; }
+td.sb { border-left: 2px solid #D5DEE0; }
+tfoot td { position: sticky; bottom: 0; background: #F7FAFA; border-top: 1.5px solid var(--rule); height: 44px; text-align: center; font-weight: 700; font-size: 12px; z-index: 2; }
+tfoot td.name { z-index: 3; color: var(--muted); font-weight: 600; }
+tfoot td .pc { display: block; }
+tfoot td.flag { background: #FDECEA; color: var(--bad); }
+tfoot td.flag .rt { display: block; font-size: 10px; text-transform: none; }
+.side { width: 330px; flex: none; background: #fff; border: 1.5px solid var(--rule); border-radius: 10px; padding: 14px 16px; position: sticky; top: 70px; }
+.side h3 { margin: 0 0 4px; font-size: 16px; } .side .qt { background: #F3F6F7; border-radius: 8px; padding: 10px; margin: 8px 0 12px; font-size: 15px; }
+.side .bars div { display: flex; align-items: center; gap: 8px; margin: 4px 0; } .side .bars b { width: 92px; font-size: 13px; }
+.side .bars i { height: 12px; border-radius: 3px; display: inline-block; }
+.side h4 { margin: 14px 0 6px; font-size: 13px; color: var(--muted); }
+.side ul { margin: 0; padding-left: 18px; } .side li { margin: 3px 0; }
+.side .wa li b { font-family: Consolas, monospace; background: #FDECEA; padding: 0 5px; border-radius: 4px; }
+.side .note { font-size: 12px; color: var(--muted); margin-top: 12px; border-top: 1px dashed var(--rule); padding-top: 8px; }
+.side button { margin-top: 10px; font: 600 14px var(--body); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--pet); background: var(--pet); color: #fff; cursor: pointer; }
+.side .empty { color: var(--muted); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; padding: 14px 18px; }
+.tile { background: #fff; border: 1.5px solid var(--rule); border-left: 6px solid var(--ok); border-radius: 10px; padding: 10px 12px; min-height: 120px; }
+.tile.away { border-left-color: var(--bad); background: #FFF6F4; } .tile.idle { border-left-color: #C98A00; }
+.tile .m { color: var(--muted); font-size: 13px; margin-top: 6px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="mon-h">
+  <b class="t">🖥 Live screens · U9-L4</b>
+  <label>Class <select><option>All</option><option selected>8X2</option></select></label>
+  <span class="sp"></span>
+  <span class="seg" role="group" aria-label="View"><button type="button" data-v="tiles" aria-pressed="false">Tiles</button><button type="button" data-v="grid" aria-pressed="true">Grid</button></span>
+  <label data-sortw>Sort <select data-sort><option value="name">Name</option><option value="red">Most red</option><option value="far">Furthest behind</option></select></label>
+  <button type="button" class="x">Close</button>
+</div>
+<div class="mockbar"><b>Mock-up:</b> made-up names and answers. Click a question number to see who's wrong and what they put. Click a name to open their screen large (as now). Tiles still works exactly as it does today.</div>
+
+<div data-gridview>
+  <div class="key">
+    <span><i style="background:var(--ok)"></i>Right first time</span>
+    <span><i style="background:var(--late)"></i>Right after a wrong try</span>
+    <span><i style="background:var(--bad)"></i>Tried, still wrong</span>
+    <span><i style="background:var(--none)"></i>Not tried yet</span>
+    <span><i style="background:#fff;box-shadow:inset 0 0 0 3px var(--pet)"></i>On this question now</span>
+    <span>The number in a cell is how many wrong tries.</span>
+  </div>
+  <div class="wrap">
+    <div class="gridbox"><table data-t></table></div>
+    <aside class="side" data-side><p class="empty"><b>Click a question number</b> to see the question, who's still wrong and the wrong answers they gave.</p><p class="empty">Columns turn red at the bottom when 40% or more of the pupils who've tried it are still wrong.</p></aside>
+  </div>
+</div>
+<div class="tiles" data-tilesview hidden></div>
+
+<script>
+const SECS = [["LO1", 4], ["LO2", 4], ["Practice", 6], ["Exit ticket", 4]];
+const COLS = []; SECS.forEach(([s, n]) => { for (let i = 1; i <= n; i++) COLS.push({ s, n: i }); });
+const QT = {
+  "LO1 Q1": "Gradient of a line that goes up 6 for every 2 across", "LO1 Q2": "Gradient of a line that goes down 4 for every 1 across",
+  "LO1 Q3": "Which line is steeper: gradient 3 or gradient ½?", "LO1 Q4": "Gradient of a horizontal line",
+  "LO2 Q1": "Gradient through (1, 2) and (3, 8)", "LO2 Q2": "Gradient through (0, 5) and (4, 1)",
+  "LO2 Q3": "Gradient through (2, 3) and (6, 5)", "LO2 Q4": "Gradient through (−1, 4) and (2, −2)",
+  "Practice Q1": "Gradient through (0, 0) and (5, 10)", "Practice Q2": "Gradient through (1, 7) and (4, 1)", "Practice Q3": "Gradient through (3, 2) and (5, 3)",
+  "Practice Q4": "Gradient through (−2, −1) and (2, 7)", "Practice Q5": "Show the line through (1, 1) and (3, 7) has gradient 3", "Practice Q6": "Find k if the gradient through (1, k) and (3, 9) is 2",
+  "Exit ticket Q1": "Gradient through (2, 1) and (4, 9)", "Exit ticket Q2": "Gradient through (1, 6) and (5, 4)", "Exit ticket Q3": "Gradient through (0, 2) and (6, 5)", "Exit ticket Q4": "Which is steeper: (0,0)→(2,6) or (0,0)→(3,6)?"
+};
+const WA = { "LO2 Q3": [["2", "run ÷ rise: upside down"], ["½x", "wrote x into the gradient"]], "Practice Q3": [["2", "run ÷ rise: upside down"], ["1", "rise only"]], "Exit ticket Q3": [["2", "run ÷ rise: upside down"]], "LO2 Q2": [["1", "sign dropped"], ["−4", "rise only"]], "Practice Q2": [["2", "sign dropped"]], "LO2 Q4": [["2", "sign dropped"], ["−½", "upside down"]] };
+const NAMES = ["Ava Brook", "Ben Carter", "Chloe Dunn", "Daniel Evans", "Ella Ford", "Finley Grant", "Grace Hale", "Harry Ince", "Isla James", "Jack Kerr", "Katie Lowe", "Leo Marsh", "Mia Nash", "Noah Owen", "Olivia Price", "Oscar Quinn", "Poppy Reid", "Ryan Shaw", "Sophie Todd", "Theo Usher", "Ruby Vance", "Will Ward", "Zara Young", "Alfie Zane"];
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const HARD = { "LO2 Q3": 1.3, "Practice Q3": 1.1, "Exit ticket Q3": .9, "LO2 Q2": .2, "LO2 Q4": .3, "Practice Q2": .2, "Practice Q6": .3 };
+const P = NAMES.map((name, i) => {
+  const skill = .55 + rnd() * .45, reach = Math.min(COLS.length, Math.floor(8 + rnd() * 12 + skill * 4));
+  const cells = COLS.map((c, j) => { const key = c.s + " Q" + c.n; if (j >= reach) return { k: 0, w: 0 };
+    const h = (HARD[key] || .08) * (1.4 - skill); const x = rnd();
+    if (x < h * .7) return { k: 3, w: 1 + Math.floor(rnd() * 3) }; if (x < h) return { k: 2, w: 1 + Math.floor(rnd() * 2) }; return { k: 1, w: 0 }; });
+  const st = i === 5 || i === 17 ? "away" : i === 11 ? "idle" : "on";
+  return { name, cells, now: Math.min(reach, COLS.length - 1), st, help: i === 3 || i === 14 };
+});
+let sort = "name", col = -1;
+const t = document.querySelector("[data-t]"), side = document.querySelector("[data-side]");
+const red = (p) => p.cells.filter((c) => c.k === 3).length, done = (p) => p.cells.filter((c) => c.k).length;
+function draw() {
+  const L = P.slice().sort(sort === "name" ? (a, b) => a.name.localeCompare(b.name) : sort === "red" ? (a, b) => red(b) - red(a) || a.name.localeCompare(b.name) : (a, b) => done(a) - done(b));
+  let h = `<thead><tr class="sec"><th class="name" rowspan="2" style="top:0;background:#fff;color:var(--muted);border-bottom:1.5px solid var(--rule)">${L.length} students</th>` + SECS.map(([s, n]) => `<th colspan="${n}">${s}</th>`).join("") + `</tr><tr class="qs">`;
+  h += COLS.map((c, j) => `<th data-col="${j}" class="${j === col ? "on" : ""}${c.n === 1 ? " sb" : ""}" title="${QT[c.s + " Q" + c.n]}">Q${c.n}</th>`).join("") + `</tr></thead><tbody>`;
+  h += L.map((p) => `<tr class="st-${p.st}"><td class="name" title="Open their screen">${p.help ? "✋ " : ""}<b>${p.name}</b><small>${p.st === "away" ? "Not on the lesson" : p.st === "idle" ? "Idle" : ""}</small></td>` +
+    p.cells.map((c, j) => `<td class="c k${c.k}${j === p.now ? " now" : ""}${j === col ? " colon" : ""}${COLS[j].n === 1 ? " sb" : ""}"><span>${c.w ? c.w : ""}</span></td>`).join("") + `</tr>`).join("");
+  h += `</tbody><tfoot><tr><td class="name">Right (of those who tried)</td>` + COLS.map((c, j) => { const tr = P.filter((p) => p.cells[j].k), r = tr.filter((p) => p.cells[j].k !== 3).length, still = tr.length - r;
+    const flag = tr.length >= 3 && still / tr.length >= .4; return `<td class="${flag ? "flag" : ""}${c.n === 1 ? " sb" : ""}"><span class="pc">${tr.length ? Math.round(100 * r / tr.length) + "%" : "–"}</span>${flag ? `<span class="rt">Reteach?</span>` : ""}</td>`; }).join("") + `</tr></tfoot>`;
+  t.innerHTML = h;
+  t.querySelectorAll("[data-col]").forEach((th) => (th.onclick = () => { col = +th.dataset.col; draw(); panel(); }));
+  t.querySelectorAll("td.name").forEach((td) => (td.onclick = () => alert("Opens " + td.querySelector("b").textContent + "'s screen large, exactly as Live screens does now.")));
+}
+function panel() {
+  const c = COLS[col], key = c.s + " Q" + c.n, tried = P.filter((p) => p.cells[col].k);
+  const n = [1, 2, 3].map((k) => tried.filter((p) => p.cells[col].k === k).length), notT = P.length - tried.length;
+  const wrong = P.filter((p) => p.cells[col].k === 3);
+  const wa = WA[key] || [];
+  side.innerHTML = `<h3>${c.s} · Q${c.n}</h3><div class="qt">${QT[key]}</div>
+    <div class="bars">${[["Right first time", n[0], "var(--ok)"], ["Right later", n[1], "var(--late)"], ["Still wrong", n[2], "var(--bad)"], ["Not tried", notT, "var(--none)"]].map(([l, v, cl]) => `<div><b>${l}</b><i style="width:${v * 7}px;background:${cl}"></i>${v}</div>`).join("")}</div>
+    <h4>Still wrong (${wrong.length})</h4>${wrong.length ? `<ul>${wrong.map((p) => `<li>${p.name}</li>`).join("")}</ul>` : `<p class="empty">Nobody.</p>`}
+    <h4>Most common wrong answers</h4>${wa.length ? `<ul class="wa">${wa.map(([a, why], i) => `<li><b>${a}</b> × ${Math.max(1, Math.round(wrong.length * (i ? .3 : .6)))}: ${why}</li>`).join("")}</ul>` : `<p class="empty">No pattern: wrong answers are all different.</p>`}
+    <button type="button" onclick="alert('Puts this question on the board for the whole class, as the board does now.')">Put this question on the board</button>
+    <div class="note">Wrong answers: the lesson already sends these to the script. Showing them here may need a small addition, which I'll check when building.</div>`;
+}
+document.querySelector("[data-sort]").onchange = (e) => { sort = e.target.value; draw(); };
+document.querySelectorAll(".seg button").forEach((b) => (b.onclick = () => {
+  document.querySelectorAll(".seg button").forEach((x) => x.setAttribute("aria-pressed", x === b)); const g = b.dataset.v === "grid";
+  document.querySelector("[data-gridview]").hidden = !g; document.querySelector("[data-tilesview]").hidden = g; document.querySelector("[data-sortw]").hidden = !g;
+}));
+document.querySelector("[data-tilesview]").innerHTML = P.map((p) => `<div class="tile ${p.st}"><b>${p.name}</b><div class="m">${p.cells[p.now] ? COLS[p.now].s + " · Q" + COLS[p.now].n : ""}</div><div class="m">${p.cells.filter((c) => c.k === 1 || c.k === 2).length} right of ${done(p)} tried${p.help ? " · ✋ asked for help" : ""}</div><div class="m">(Today's tiles, unchanged)</div></div>`).join("");
+draw();
+</script>
+</body>
+</html>

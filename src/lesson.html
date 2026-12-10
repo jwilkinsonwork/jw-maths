@@ -796,6 +796,47 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .cc-big { position: absolute; inset: 0; width: auto; height: auto; aspect-ratio: auto; background: transparent; }
 .cc-tile.st-off .cc-host:not([style*="height"]) { aspect-ratio: auto; height: 64px; } /* not connected and no screen to show: a short tile */
 .mon-size { display: flex; gap: 4px; align-items: center; color: #fff; font-weight: 600; } .mon-size button { min-width: 36px; font-size: 16px !important; line-height: 1; padding: 6px 10px !important; } .mon-size button.on { background: #fff !important; color: var(--pet, #0F3D45) !important; font-weight: 800; }
+/* Live screens, grid view: a row per student, a column per question */
+.mon-seg { display: inline-flex; border: 1px solid rgba(255,255,255,.55); border-radius: 8px; overflow: hidden; } .mon-seg[hidden] { display: none !important; }
+.mon-seg button { border: 0 !important; border-radius: 0 !important; padding: 6px 13px !important; background: transparent; color: #fff; font: 600 14px var(--body); cursor: pointer; }
+.mon-seg button[aria-pressed=true] { background: #fff !important; color: var(--pet, #0F3D45) !important; }
+.gv { flex: 1; min-height: 0; display: flex; flex-direction: column; } .gv[hidden] { display: none; }
+.gv-key { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 10px 18px 0; color: #5B6E73; font-size: 13px; }
+.gv-key i, .gv-bars i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; }
+.gv .k1 { background: #1F8A5B; } .gv .k2 { background: #E3A82B; } .gv .k3 { background: #C0392B; } .gv .k4 { background: #BFD6F2; } .gv .k5 { background: #9FB3BA; } .gv .k0 { background: #E4E9EB; } .gv .kn { background: #fff; box-shadow: inset 0 0 0 3px var(--pet, #0F3D45); }
+.gv-wrap { flex: 1; min-height: 0; display: flex; gap: 14px; padding: 10px 18px 14px; }
+.gv-box { flex: 1; min-width: 0; overflow: auto; background: #fff; border: 1.5px solid #C9D3D6; border-radius: 10px; }
+.gv-t { border-collapse: separate; border-spacing: 0; font: 13px var(--body); color: #0B1F24; }
+.gv-t th, .gv-t td { padding: 0; }
+.gv-t thead th { position: sticky; background: #fff; z-index: 2; }
+.gv-t tr.gv-sec th { top: 0; height: 26px; font: 700 12px var(--body); color: #fff; background: var(--pet, #0F3D45); border-left: 2px solid #fff; white-space: nowrap; padding: 0 6px; }
+.gv-t tr.gv-qs th { top: 26px; height: 30px; font-weight: 700; color: #5B6E73; border-bottom: 1.5px solid #C9D3D6; cursor: pointer; min-width: 34px; }
+.gv-t tr.gv-qs th:hover, .gv-t tr.gv-qs th.on { background: #E8F0F1; color: var(--pet, #0F3D45); }
+.gv-t .gv-n { position: sticky; left: 0; background: #fff; z-index: 3; text-align: left; padding: 0 10px; min-width: 190px; border-right: 1.5px solid #C9D3D6; white-space: nowrap; }
+.gv-t thead .gv-n, .gv-t tr.gv-sec th.gv-n { z-index: 4; top: 0; color: #5B6E73; font-weight: 600; background: #fff; border-bottom: 1.5px solid #C9D3D6; }
+.gv-t tbody .gv-n { height: 34px; border-left: 5px solid #9AA9AD; cursor: pointer; }
+.gv-t tbody .gv-n small { color: #5B6E73; font-size: 12px; margin-left: 6px; }
+.gv-t tr.st-on .gv-n { border-left-color: #1F8A5B; } .gv-t tr.st-idle .gv-n { border-left-color: #C98A00; } .gv-t tr.st-away .gv-n { border-left-color: #C0392B; background: #FFF6F4; } .gv-t tr.st-off td { opacity: .55; }
+.gv-t tbody tr:hover .gv-n { background: #E8F0F1; }
+.gv-c { text-align: center; border-bottom: 1px solid #EEF2F3; }
+.gv-c span { display: inline-block; width: 26px; height: 24px; border-radius: 4px; line-height: 24px; font-weight: 700; font-size: 12px; color: #fff; background: #E4E9EB; }
+.gv-c.k1 span { background: #1F8A5B; } .gv-c.k2 span { background: #E3A82B; color: #0B1F24; } .gv-c.k3 span { background: #C0392B; } .gv-c.k4 span { background: #BFD6F2; color: #1F3F66; } .gv-c.k5 span { background: #9FB3BA; }
+.gv-c.now span { box-shadow: 0 0 0 3px var(--pet, #0F3D45); } .gv-c.col { background: #F2F7F8; }
+.gv-t .sb { border-left: 2px solid #D5DEE0; }
+.gv-t tfoot td { position: sticky; bottom: 0; background: #F7FAFA; border-top: 1.5px solid #C9D3D6; height: 42px; text-align: center; font-size: 12px; z-index: 2; }
+.gv-t tfoot td b { display: block; } .gv-t tfoot td small { display: block; font-size: 10px; font-weight: 700; }
+.gv-t tfoot td.gv-n { z-index: 3; color: #5B6E73; font-weight: 600; text-align: left; }
+.gv-t tfoot td.flag { background: #FDECEA; color: #C0392B; }
+.gv-none { padding: 30px 24px; color: #5B6E73; font-size: 16px; }
+.gv-side { width: 330px; flex: none; overflow: auto; background: #fff; border: 1.5px solid #C9D3D6; border-radius: 10px; padding: 14px 16px; font: 14px var(--body); color: #0B1F24; }
+.gv-side h3 { margin: 0 0 6px; font-size: 16px; } .gv-side h4 { margin: 14px 0 6px; font-size: 13px; color: #5B6E73; }
+.gv-q { background: #F3F6F7; border-radius: 8px; padding: 10px; margin: 6px 0 12px; font-size: 15px; max-height: 220px; overflow: auto; }
+.gv-bars div { display: flex; align-items: center; gap: 8px; margin: 4px 0; } .gv-bars b { width: 130px; font-size: 13px; font-weight: 600; } .gv-bars i { height: 12px; margin: 0; }
+.gv-side ul { margin: 0; padding-left: 18px; } .gv-side li { margin: 3px 0; }
+.gv-side button.link { background: none !important; border: 0 !important; padding: 0 !important; color: var(--pet, #0F3D45); text-decoration: underline; cursor: pointer; font: inherit; }
+.gv-wa code { background: #FDECEA; padding: 1px 6px; border-radius: 4px; font: 600 13px Consolas, monospace; } .gv-wa small { display: block; color: #5B6E73; font-size: 12px; }
+.gv-empty { color: #5B6E73; margin: 4px 0; }
+@media (max-width: 1000px) { .gv-side { display: none; } }
 .cc-prog { padding: 6px 18px 0; } .cc-prog:empty { display: none; } .cc-prog .pbar { max-width: 640px; }
 .mon-wait { position: fixed; inset: 0; z-index: 9800; background: rgba(15,61,69,.55); display: flex; align-items: center; justify-content: center; } .mon-wait > div { background: #fff; border-radius: 14px; padding: 18px 22px; width: min(520px, 92vw); box-shadow: 0 20px 50px rgba(11,31,36,.25); }
 /* the slide whiteboard */
@@ -3465,14 +3506,14 @@ function gather() {
       const first = runs[0], more = runs.slice(1);
       const status = word(first)[0].toUpperCase() + word(first).slice(1) + (more.length ? ` · then ${more.length} more with new numbers: ${more.map(mark).join(", ")}` : "");
       const ok = runs.some((r) => r.ok);
-      rows.push({ sec, label, status, cls: ok ? "ok" : "no", ok, tried: true, note: "", wrong: cur.ok ? 0 : cur.wrongN || 0 }); return;
+      rows.push({ sec, label, status, cls: ok ? "ok" : "no", ok, tried: true, note: "", wrong: cur.ok ? 0 : cur.wrongN || 0, g: first.ok ? (first.wrong ? 2 : 1) : ok ? 2 : 3, gw: runs.reduce((t, r) => t + (r.wrong || 0), 0) }); return;
     }
     const ver = 0;
     const st = state[key];
     let status = "Not tried", cls = "", note = "";
     if (kind === "peer") {
       if (st && st.first !== undefined) { const ok = st.first === total; status = ok ? "Right first time" : "Wrong first pick"; cls = ok ? "ok" : "no"; }
-      rows.push({ sec, label, status, cls, ok: cls === "ok", tried: !!cls, note }); return;
+      rows.push({ sec, label, status, cls, ok: cls === "ok", tried: !!cls, note, g: cls === "ok" ? 1 : cls ? 3 : 0 }); return;
     }
     if (kind === "self" && st && st.sm) { // written practice: the student's own marking against the method, their twin, and any warning signs
       const n = st.sm.filter((v) => v === 1).length, tw = state[key + "~t"], tn = tw && tw.sm ? tw.sm.filter((v) => v === 1).length : -1;
@@ -3480,16 +3521,16 @@ function gather() {
       cls = st.ok || (tw && tw.ok) ? "ok" : st.markedAt ? "no" : "";
       const flags = [st, tw].filter(Boolean).flatMap((x) => [x.shownAt && (x.w0 || 0) < WORK_LOW ? "little working before seeing the answer" : "", x.markedAt && (x.w1 || 0) > 3 * (x.w0 || 0) + 60 ? "most of the writing came after seeing the answer" : ""]).filter(Boolean);
       if (flags.length) note = "Check: " + [...new Set(flags)].join("; ");
-      rows.push({ sec, label, status, cls, ok: cls === "ok", tried: !!st.shownAt, note, first: !!st.ok }); return;
+      rows.push({ sec, label, status, cls, ok: cls === "ok", tried: !!st.shownAt, note, first: !!st.ok, g: st.ok ? 1 : tw && tw.ok ? 2 : st.markedAt ? 3 : st.shownAt ? 4 : 0 }); return;
     }
     if (kind === "self") {
       if (st && st.ok !== undefined) { status = st.ok ? "Self-marked: got it" : "Self-marked: not yet"; cls = st.ok ? "ok" : "no"; }
-      rows.push({ sec, label, status, cls, ok: cls === "ok", tried: !!cls, note }); return;
+      rows.push({ sec, label, status, cls, ok: cls === "ok", tried: !!cls, note, g: cls === "ok" ? 1 : cls ? 3 : 0 }); return;
     }
     if (st && st.sub && /^ex[AB]/.test(key)) { // a written exit ticket: handed in, then marked by the teacher
       const v = exVerdict(key); status = v === null ? "Handed in, not marked yet" : v ? "Marked ✓ Correct" : "Marked ✗ Not yet"; cls = v === null ? "" : v ? "ok" : "no";
       if (st.conf) status += ` · sure: ${st.conf}/3`; if ((st.w0 || 0) < WORK_LOW) note = "Very little working";
-      rows.push({ sec, label, status, cls, ok: v === true, tried: true, note }); return;
+      rows.push({ sec, label, status, cls, ok: v === true, tried: true, note, g: v === null ? 4 : v ? 1 : 3 }); return;
     }
     if (st && st.tries > 0) {
       if (st.ok) { status = st.tries === 1 ? "Correct first try" : `Correct after ${st.tries} tries`; cls = "ok"; }
@@ -3497,7 +3538,7 @@ function gather() {
       if (st.shown && !(st.ok && st.tries === 1)) status += ", looked at answer";
       if (/^ex[AB]/.test(key) && st.conf) { status += ` · sure: ${st.conf}/3`; if (st.conf === 3 && !st.ok) note = "Certain but wrong: check for a misconception"; else if (st.conf === 1 && st.ok) note = "Right but guessing"; }
     } else if (st && st.shown) status = "Looked at answer only";
-    rows.push({ sec, label, status, cls, ok: cls === "ok", tried: !!(st && st.tries), note, wrong: st && !st.ok ? st.tries || 0 : 0 });
+    rows.push({ sec, label, status, cls, ok: cls === "ok", tried: !!(st && st.tries), note, wrong: st && !st.ok ? st.tries || 0 : 0, g: st && st.tries > 0 ? (st.ok ? (st.tries === 1 ? 1 : 2) : 3) : st && st.shown ? 3 : 0, gw: st && st.tries > 0 ? (st.ok ? st.tries - 1 : st.tries) : 0 });
   };
   L.doNow.forEach((_, i) => add("Do Now", `Q${i + 1}`, `dn${i}`));
   add("Key words", "Match the definitions", "kwmatch");
@@ -5364,13 +5405,17 @@ window.__live = (() => {
   let mv = 0; addEventListener("pointermove", () => { const t = Date.now(); if (t - mv > 3000) { mv = t; touch(); } }, { passive: true });
   document.addEventListener("visibilitychange", () => beatSoon(150));
   addEventListener("focus", () => beatSoon(150)); addEventListener("blur", () => beatSoon(1500));
+  function gridCodes(rows) { // for the teacher's grid: each question's key, how it went (1 right first time, 2 right later, 3 still wrong, 4 waiting to be marked, 5 answered, 0 not tried) and wrong tries
+    const k = rows.filter((r) => r.key);
+    return { rk: k.map((r) => r.key).join(","), g: k.map((r) => (r.g !== undefined ? r.g : r.ok ? 1 : r.tried ? 5 : 0)).join(""), gw: k.map((r) => Math.min(9, r.gw !== undefined ? r.gw : r.wrong || 0)).join("") };
+  }
   function payload(t) {
     const rows = gather(), btn = document.querySelector('#student .tabs button[aria-pressed="true"]');
     const bu = typeof BUILDUP === "object" && BUILDUP ? Object.keys(BUILDUP).map((ci) => `${(state["bu" + ci] && state["bu" + ci].done) || 0}/${BUILDUP[ci].cards.length}`).join(" ") : "";
     let ans; try { const a = JSON.stringify(answersNow()); if (a !== lastAns || ++ansN % 5 === 0) { ans = a.length < 90000 ? JSON.parse(a) : undefined; lastAns = a; } } catch (e) { /* answers are optional */ }
     const npl = state.npLast && state.np && state.np[state.npLast] && NP.has(state.npLast) ? { k: state.npLast, at: state.np[state.npLast].upd || 0 } : undefined;
     const off = OFF.pending(), offx = off.length ? { off, code: state.code || "" } : {};
-    return { t, ans, npl, ...offx, ...inView(), mc: state.mcp || {}, lesson: L.id, name: String(state.name || "").trim(), cls: String(state.cls || "").trim(), vis: document.hidden ? "hidden" : "visible", focus: document.hasFocus(), idle: Math.round((Date.now() - lastInput) / 1000), sec: btn ? btn.textContent.trim() : "", bu, r: rows.map((r) => (r.ok ? "1" : r.tried ? "2" : "0")).join(""), w: rows.map((r) => Math.min(9, r.wrong || 0)).join(""), help: state.help && !state.help.seen ? state.help : null, np: NP.index() };
+    return { t, ans, npl, ...offx, ...inView(), mc: state.mcp || {}, lesson: L.id, name: String(state.name || "").trim(), cls: String(state.cls || "").trim(), vis: document.hidden ? "hidden" : "visible", focus: document.hasFocus(), idle: Math.round((Date.now() - lastInput) / 1000), sec: btn ? btn.textContent.trim() : "", bu, r: rows.map((r) => (r.ok ? "1" : r.tried ? "2" : "0")).join(""), w: rows.map((r) => Math.min(9, r.wrong || 0)).join(""), ...gridCodes(rows), help: state.help && !state.help.seen ? state.help : null, np: NP.index() };
   }
   function send(t) {
     if (!started) return; const p = payload(t); if (!p.name) return; const body = JSON.stringify(p);
@@ -6217,9 +6262,11 @@ function openWall(cls0) {
   if (document.querySelector(".mon-ov")) return;
   if (!studentBuilt) { studentBuilt = true; buildStudent(); }
   const ov = document.createElement("div"); ov.className = "mon-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Live screens");
-  ov.innerHTML = `<div class="mon-h"><b class="t">🖥 Live screens · ${esc(L.id)}</b><span class="mon-who" data-who></span><label class="small" data-clsw>Class <select data-cls><option value="">All</option></select></label><span class="mon-size" data-sizew>Screens in a row <button type="button" data-cols="1" title="One big screen in each row">1</button><button type="button" data-cols="2" title="Two screens in each row">2</button><button type="button" data-cols="3" title="Three screens in each row">3</button></span><span class="mon-sp"></span>
+  ov.innerHTML = `<div class="mon-h"><b class="t">🖥 Live screens · ${esc(L.id)}</b><span class="mon-who" data-who></span><label class="small" data-clsw>Class <select data-cls><option value="">All</option></select></label><span class="mon-size" data-sizew>Screens in a row <button type="button" data-cols="1" title="One big screen in each row">1</button><button type="button" data-cols="2" title="Two screens in each row">2</button><button type="button" data-cols="3" title="Three screens in each row">3</button></span><span class="mon-seg" data-vieww role="group" aria-label="View"><button type="button" data-view="tiles">Tiles</button><button type="button" data-view="grid">Grid</button></span><label class="small" data-sortw hidden>Sort <select data-sort><option value="name">Name</option><option value="red">Most red</option><option value="far">Furthest behind</option></select></label><span class="mon-sp"></span>
     <button type="button" data-back hidden>← All students</button><button type="button" data-prev hidden title="Previous student (← key)">◀</button><button type="button" data-next hidden title="Next student (→ key)">▶</button><button type="button" class="mon-x" data-x>✕ Close live screens</button></div>
     <div class="cc-prog" data-prog></div><div class="cc-grid"></div>
+    <div class="gv" hidden><div class="gv-key"><span><i class="k1"></i>Right first time</span><span><i class="k2"></i>Right after a wrong try</span><span><i class="k3"></i>Tried, still wrong</span><span><i class="k4"></i>Waiting for marking</span><span><i class="k5"></i>Answered (no right or wrong)</span><span><i class="k0"></i>Not tried yet</span><span><i class="kn"></i>On this question now</span><span>The number is how many wrong tries.</span></div>
+      <div class="gv-wrap"><div class="gv-box"><table class="gv-t"></table></div><aside class="gv-side"><p class="gv-empty"><b>Click a question</b> to see it, who's still wrong and the wrong answers they gave.</p><p class="gv-empty">A column turns red at the bottom when 40% or more of the students who've tried it are still wrong.</p></aside></div></div>
     <div class="mon-focus" hidden><div class="mon-stage" data-stage><div class="cc-host cc-big"></div><div class="mon-away" data-away hidden></div></div><div class="mon-list" data-list></div></div>
     <div class="mon-note">Each screen is the student's lesson as they see it, drawn live from what they do: typing, checking answers, scrolling and writing in their notepad. Click a screen to see it large. You see this lesson only, not other websites; a red edge means they've switched to another tab or window. Students are told on their screen that you can see it. <b>Esc</b> goes back; <b>✕ Close live screens</b> closes this.</div>`;
   document.body.appendChild(ov);
@@ -6227,7 +6274,7 @@ function openWall(cls0) {
   const topHTML = (() => { const t = document.querySelector(".topbar"); if (!t) return ""; const c = t.cloneNode(true); c.querySelectorAll("#nav, #pickBtn, #goto").forEach((x) => x.remove()); const mt = c.querySelector("#mTeacher"), ms = c.querySelector("#mStudent"); if (mt) mt.setAttribute("aria-pressed", "false"); if (ms) ms.setAttribute("aria-pressed", "true"); return c.outerHTML; })();
   const tabsHTML = (sec) => { const t = document.querySelector("#student .tabs"); if (!t) return ""; const c = t.cloneNode(true); c.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.sec === sec ? "true" : "false")); return c.outerHTML; };
   const HEAVY = new Set(["explore", "game", "board", "draw", "ext", "wb"]); // parts with moving pictures: drawn again only when the student moves to them
-  let alive = true, focus = "", monT = null, offP = null, loopT = null, firstList = true; const W = {}, dirty = new Map();
+  let alive = true, focus = "", monT = null, offP = null, loopT = null, firstList = true, view = (() => { try { return localStorage.getItem("jw-wall-view") === "grid" ? "grid" : "tiles"; } catch (e) { return "tiles"; } })(), gsort = "name", gcol = ""; const W = {}, dirty = new Map();
   // connecting: a bar until everyone's screen has arrived (or a student is shown as not connected)
   let pb = progressBar($("[data-prog]"), "Connecting…").stage("Finding who's in the lesson…", 35, 3000), pbDone = false, pbT = setTimeout(() => endBar(), 25000);
   function endBar(text) { if (pbDone) return; pbDone = true; clearTimeout(pbT); pb.done(text || "Connected"); setTimeout(() => { if (alive) pb.remove(); }, 1200); }
@@ -6238,7 +6285,7 @@ function openWall(cls0) {
   function tellStudents() { if (!alive) return; RT.update(RT.root() + "/mon", { on: 1, at: RT.TS }); clearTimeout(monT); monT = setTimeout(tellStudents, 20000); }
   function mark(uid, what) { const d = dirty.get(uid) || {}; d[what] = 1; dirty.set(uid, d); if (!loopT) loopT = setTimeout(flush, 100); }
   function flush() {
-    loopT = null; const t = Date.now(), gap = Object.keys(W).length > 12 ? 700 : 400;
+    loopT = null; if (view === "grid" && !focus) { dirty.clear(); return; } /* tiles are hidden: they're drawn again when you go back to them */ const t = Date.now(), gap = Object.keys(W).length > 12 ? 700 : 400;
     dirty.forEach((d, uid) => { const w = W[uid]; if (!w) { dirty.delete(uid); return; } if ((d.full || d.np) && t - (w.lastFull || 0) < gap) return; dirty.delete(uid); w.hosts.forEach((h) => paint(h, w, d)); if (d.full || d.np) w.lastFull = t; });
     if (dirty.size && !loopT && alive) loopT = setTimeout(flush, 150);
   }
@@ -6311,14 +6358,14 @@ function openWall(cls0) {
       const h = tileHead(u); t.className = "cc-tile st-" + h.k; t.querySelector(".cc-h").innerHTML = h.html;
       if (grid.children[i] !== t) grid.insertBefore(t, grid.children[i] || null);
     });
-    barProgress();
+    barProgress(); if (view === "grid" && !focus) drawGrid();
     if (focus) { $("[data-list]").innerHTML = list.map((u) => `<button type="button" class="mon-li st-${rtStatus(RTT.p[u])[0]}${u === focus ? " on" : ""}" data-id="${esc(u)}"><i></i>${esc(RTT.p[u].name)}</button>`).join(""); $("[data-list]").querySelectorAll("[data-id]").forEach((b) => (b.onclick = () => show(b.dataset.id)));
       const p = RTT.p[focus], st = rtStatus(p), a = $("[data-away]"); $("[data-who]").innerHTML = p ? `<b>${esc(p.name)}</b> <span class="mon-chip st-${st[0]}">${st[1]}</span>` : "";
       a.hidden = !(st[0] === "away" || st[0] === "off" || (W[focus] && W[focus].v && W[focus].v.away)); if (!a.hidden) a.textContent = st[0] === "off" ? `${p ? p.name : "This student"} isn't connected to the lesson right now.` : `${p.name} isn't on the lesson right now: they've switched to another tab or window.`; }
   }
   function show(u) {
     if (focus && W[focus]) W[focus].hosts.delete(big);
-    focus = u || ""; grid.hidden = !!focus; focusEl.hidden = !focus; ["[data-back]", "[data-prev]", "[data-next]"].forEach((q) => ($(q).hidden = !focus)); $("[data-clsw]").hidden = !!focus; $("[data-sizew]").hidden = !!focus; $("[data-who]").innerHTML = "";
+    focus = u || ""; focusEl.hidden = !focus; ["[data-back]", "[data-prev]", "[data-next]"].forEach((q) => ($(q).hidden = !focus)); $("[data-clsw]").hidden = !!focus; $("[data-vieww]").hidden = !!focus; $("[data-who]").innerHTML = ""; layout();
     big._sec = null; big._np = null; if (big.shadowRoot) big.shadowRoot.innerHTML = `<div class="scr"><div class="scr-page"><div id="student"><div id="livebar"></div><div class="tabs-slot"></div><div id="secs"></div></div></div>${topHTML}<div class="scr-np"></div></div><div class="scr-wait">Waiting for their screen…</div>`;
     if (focus) { const w = attach(focus); w.hosts.add(big); mark(focus, "full"); }
     else grid.querySelectorAll(".cc-host").forEach((h) => { const u = h.parentElement.dataset.id; if (W[u]) mark(u, "full"); });
@@ -6327,6 +6374,77 @@ function openWall(cls0) {
   function step(d) { const l2 = ids(), i = l2.indexOf(focus); if (l2.length) show(l2[(i + d + l2.length) % l2.length]); }
   const ro = new ResizeObserver(() => Object.keys(W).forEach((u) => mark(u, "view"))); ro.observe(grid); ro.observe(big);
   function setCols(n) { n = Math.max(1, Math.min(3, +n || 3)); grid.style.setProperty("--cols", n); requestAnimationFrame(() => Object.keys(W).forEach((u) => mark(u, "view"))); /* every screen redrawn at its new size */ ov.querySelectorAll("[data-cols]").forEach((b) => b.classList.toggle("on", +b.dataset.cols === n)); try { localStorage.setItem("jw-wall-cols", String(n)); } catch (e) { /* not saved */ } }
+  // ---------- grid view: a row per student, a column per question, so patterns across the class show at once ----------
+  const gv = $(".gv"), gt = $(".gv-t"), side = $(".gv-side");
+  function layout() {
+    const g = view === "grid";
+    grid.hidden = !!focus || g; gv.hidden = !!focus || !g; $("[data-sizew]").hidden = !!focus || g; $("[data-sortw]").hidden = !!focus || !g;
+    ov.querySelectorAll("[data-view]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
+  }
+  function setView(v) {
+    view = v === "grid" ? "grid" : "tiles"; try { localStorage.setItem("jw-wall-view", view); } catch (e) { /* not saved */ }
+    layout(); if (view === "grid") drawGrid(); else grid.querySelectorAll(".cc-host").forEach((h) => { const u = h.parentElement.dataset.id; if (W[u]) mark(u, "full"); });
+  }
+  const gSec = (k) => { const l = QLABEL[k]; if (l) return l.split(" · ")[0]; let m;
+    if (/^dn\d/.test(k)) return "Do Now"; if (k === "kwmatch") return "Key words"; if ((m = /^(?:wd|cc|mc|peer|a|prob|bu)(\d+)/.exec(k))) return `L.O.${+m[1] + 1}`;
+    if (/^tp-/.test(k)) return "Practice"; if (/^exA/.test(k)) return "Exit ticket A"; if (/^exB/.test(k)) return "Exit ticket B"; return "Other"; };
+  const gShort = (k) => { let m;
+    if ((m = /^(?:dn|exA|exB)(\d+)$/.exec(k))) return "Q" + (+m[1] + 1); if (k === "kwmatch") return "KW"; if ((m = /^wd\d+-(\d+)$/.exec(k))) return "W" + (+m[1] + 1);
+    if (/^cc\d/.test(k)) return "CC"; if ((m = /^mc\d+-(\d+)$/.exec(k))) return "M" + (+m[1] + 1); if ((m = /^peer\d+-(\d+)$/.exec(k))) return "P" + (+m[1] + 1);
+    if (/^prob\d/.test(k)) return "PS"; if ((m = /^tp-(\w)\w*-(\d+)$/.exec(k))) return m[1].toUpperCase() + (+m[2] + 1);
+    const l = QLABEL[k]; if (l && (m = /Activity Q(\d+)/.exec(l))) return "A" + m[1]; if (/^bu\d/.test(k)) return "BU"; if (/^a\d/.test(k)) return "A"; return k.slice(0, 3); };
+  const gLong = (k) => QLABEL[k] || `${gSec(k)} · ${gShort(k)}`;
+  const gText = (k) => { const Q = QTEXT[k]; if (!Q || !Q.q) return ""; const d = document.createElement("div"); d.innerHTML = Q.q; d.querySelectorAll(".katex-mathml").forEach((x) => x.remove()); return d.textContent.replace(/\s+/g, " ").trim(); };
+  function gRow(u) { // this student's questions: key → [code, wrong tries]
+    const p = RTT.p[u] || {}, ks = p.rk ? String(p.rk).split(",") : null, g = String(p.g || ""), w = String(p.gw || ""), m = {};
+    if (ks) ks.forEach((k, i) => { if (k) m[k] = [+g[i] || 0, +w[i] || 0]; }); return { p, m, old: !ks };
+  }
+  function gCols(rows) { // every question any student has, in lesson order
+    const out = [];
+    rows.forEach((r) => { if (r.old) return; let at = -1; String(r.p.rk).split(",").forEach((k) => { if (!k) return; const i = out.indexOf(k); if (i > -1) { at = i; return; } out.splice(at + 1, 0, k); at++; }); });
+    return out;
+  }
+  function drawGrid() {
+    if (!alive || view !== "grid" || focus) return;
+    const us = ids(), rows = us.map((u) => Object.assign({ u }, gRow(u))), cols = gCols(rows);
+    const red = (r) => Object.values(r.m).filter((x) => x[0] === 3).length, done = (r) => Object.values(r.m).filter((x) => x[0]).length;
+    rows.sort(gsort === "red" ? (a, b) => red(b) - red(a) || String(a.p.name).localeCompare(String(b.p.name)) : gsort === "far" ? (a, b) => done(a) - done(b) || String(a.p.name).localeCompare(String(b.p.name)) : (a, b) => String(a.p.name).localeCompare(String(b.p.name)));
+    if (!us.length) { gt.innerHTML = `<tbody><tr><td class="gv-none">No students have joined this lesson yet. They appear here as they join.</td></tr></tbody>`; return; }
+    if (!cols.length) { gt.innerHTML = `<tbody><tr><td class="gv-none">Waiting for the students' answers… Students on an older copy of the lesson need to refresh their page to appear in the grid.</td></tr></tbody>`; return; }
+    const secs = []; cols.forEach((k) => { const sc = gSec(k); if (secs.length && secs[secs.length - 1][0] === sc) secs[secs.length - 1][1]++; else secs.push([sc, 1]); });
+    const first = new Set(); let n = 0; secs.forEach(([, c]) => { first.add(n); n += c; });
+    let h = `<thead><tr class="gv-sec"><th class="gv-n" rowspan="2">${us.length} student${us.length === 1 ? "" : "s"}</th>${secs.map(([sc, c]) => `<th colspan="${c}">${esc(sc)}</th>`).join("")}</tr><tr class="gv-qs">`;
+    h += cols.map((k, j) => `<th data-gk="${esc(k)}" class="${k === gcol ? "on" : ""}${first.has(j) ? " sb" : ""}" title="${esc(gLong(k) + (gText(k) ? ": " + gText(k).slice(0, 120) : ""))}">${esc(gShort(k))}</th>`).join("") + `</tr></thead><tbody>`;
+    h += rows.map((r) => { const [sk, st] = rtStatus(r.p), now = String(r.p.vq || "").split("~")[0];
+      return `<tr class="st-${sk}"><td class="gv-n" data-gu="${esc(r.u)}" title="See ${esc(r.p.name || "")}'s screen">${r.p.help ? "✋ " : ""}<b>${esc(r.p.name || "")}</b><small>${sk === "on" ? "" : esc(st)}${r.old ? " · older page: ask them to refresh" : ""}</small></td>` +
+        cols.map((k, j) => { const x = r.m[k] || [0, 0]; return `<td class="gv-c k${x[0]}${k === now ? " now" : ""}${k === gcol ? " col" : ""}${first.has(j) ? " sb" : ""}"><span>${x[0] === 4 ? "…" : x[1] && x[0] !== 1 ? x[1] : ""}</span></td>`; }).join("") + `</tr>`; }).join("");
+    h += `</tbody><tfoot><tr><td class="gv-n">Right, of those who tried</td>` + cols.map((k, j) => {
+      const got = rows.map((r) => (r.m[k] || [0])[0]).filter((c) => c >= 1 && c <= 3), right = got.filter((c) => c < 3).length, still = got.length - right, flag = got.length >= 3 && still / got.length >= 0.4;
+      return `<td class="${flag ? "flag" : ""}${first.has(j) ? " sb" : ""}"><b>${got.length ? Math.round((100 * right) / got.length) + "%" : "–"}</b>${flag ? "<small>Reteach?</small>" : ""}</td>`; }).join("") + `</tr></tfoot>`;
+    gt.innerHTML = h;
+    gt.querySelectorAll("[data-gk]").forEach((th) => (th.onclick = () => { gcol = th.dataset.gk; drawGrid(); gPanel(); }));
+    gt.querySelectorAll("[data-gu]").forEach((td) => (td.onclick = () => show(td.dataset.gu)));
+  }
+  let gPanelN = 0;
+  async function gPanel() {
+    const k = gcol, my = ++gPanelN; if (!k) return;
+    const rows = ids().map((u) => Object.assign({ u }, gRow(u))), code = (r) => (r.m[k] || [0])[0], cnt = (c) => rows.filter((r) => code(r) === c).length;
+    const wrong = rows.filter((r) => code(r) === 3).sort((a, b) => String(a.p.name).localeCompare(String(b.p.name))), Q = QTEXT[k];
+    const bars = [["Right first time", cnt(1), "k1"], ["Right later", cnt(2), "k2"], ["Still wrong", cnt(3), "k3"], ["Waiting for marking", cnt(4), "k4"], ["Answered", cnt(5), "k5"], ["Not tried", cnt(0), "k0"]].filter((b, i) => b[1] || i < 3 || i === 5);
+    side.innerHTML = `<h3>${esc(gLong(k))}</h3><div class="gv-q">${Q && Q.q ? Q.q : esc(gShort(k))}</div>
+      <div class="gv-bars">${bars.map(([l, v, c]) => `<div><b>${l}</b><i class="${c}" style="width:${Math.min(170, v * 8)}px"></i>${v}</div>`).join("")}</div>
+      <h4>Still wrong (${wrong.length})</h4>${wrong.length ? `<ul>${wrong.map((r) => `<li><button type="button" class="link" data-gu="${esc(r.u)}">${esc(r.p.name || "")}</button></li>`).join("")}</ul>` : `<p class="gv-empty">Nobody.</p>`}
+      <h4>Their wrong answers now</h4><div data-wa>${wrong.length ? `<p class="gv-empty">Loading…</p>` : `<p class="gv-empty">None.</p>`}</div>`;
+    side.querySelectorAll("[data-gu]").forEach((b) => (b.onclick = () => show(b.dataset.gu)));
+    if (!wrong.length) return;
+    const got = await Promise.all(wrong.map(async (r) => { try { const a = await RT.once(`${RT.root()}/a/${r.u}`); const o = a ? JSON.parse(a) : {}; const x = o[k] || o[k.split("~")[0]]; return x && x.a ? { a: String(x.a).trim(), who: r.p.name } : null; } catch (e) { return null; } }));
+    if (my !== gPanelN || !alive) return;
+    const by = new Map(); got.filter(Boolean).forEach((x) => { const key = x.a.toLowerCase().replace(/\s+/g, ""); const e = by.get(key) || { a: x.a, who: [] }; e.who.push(x.who); by.set(key, e); });
+    const list = [...by.values()].sort((a, b) => b.who.length - a.who.length), box = side.querySelector("[data-wa]");
+    if (box) box.innerHTML = list.length ? `<ul class="gv-wa">${list.slice(0, 6).map((e) => `<li><code>${esc(e.a.slice(0, 80))}</code> × ${e.who.length}<small>${esc(e.who.join(", "))}</small></li>`).join("")}</ul>${list.length > 6 ? `<p class="gv-empty">and ${list.length - 6} more different answers.</p>` : ""}${list.length > 1 && list[0].who.length > 1 ? "" : `<p class="gv-empty">${list.length > 1 ? "No shared wrong answer: they're all different." : ""}</p>`}` : `<p class="gv-empty">Their answers haven't arrived yet, or they cleared the box.</p>`;
+  }
+  ov.querySelectorAll("[data-view]").forEach((b) => (b.onclick = () => setView(b.dataset.view)));
+  $("[data-sort]").onchange = (e) => { gsort = e.target.value; drawGrid(); };
   function close() {
     alive = false; clearTimeout(monT); clearTimeout(loopT); clearTimeout(pbT); ro.disconnect(); if (offP) offP(); Object.keys(W).forEach(detach);
     RT.update(RT.root() + "/mon", { on: 0, at: RT.TS }); removeEventListener("keydown", keys, true); ov.remove();
@@ -6337,7 +6455,7 @@ function openWall(cls0) {
   }
   addEventListener("keydown", keys, true);
   $("[data-x]").onclick = close; $("[data-back]").onclick = () => show(""); $("[data-prev]").onclick = () => step(-1); $("[data-next]").onclick = () => step(1); sel.onchange = sync;
-  ov.querySelectorAll("[data-cols]").forEach((b) => (b.onclick = () => setCols(b.dataset.cols))); setCols((() => { try { return localStorage.getItem("jw-wall-cols"); } catch (e) { return 3; } })() || 3);
+  ov.querySelectorAll("[data-cols]").forEach((b) => (b.onclick = () => setCols(b.dataset.cols))); setCols((() => { try { return localStorage.getItem("jw-wall-cols"); } catch (e) { return 3; } })() || 3); layout();
   let syncT = null; offP = rtPresence((uid) => { if (!alive) return; if (firstList) { firstList = false; pb.stage("Loading students' screens…", 40, 2000); } clearTimeout(syncT); syncT = setTimeout(sync, 150); if (W[uid]) mark(uid, "view"); });
   setTimeout(() => { if (alive && firstList) { firstList = false; sync(); } }, 6000); // nobody in the lesson yet: stop waiting for them
   tellStudents(); sync(); setInterval(() => alive && sync(), 5000);
