@@ -7,7 +7,7 @@
  */
 const TEACHER_KEY_HERE = "CHANGE-THIS-WORD";   // your key. Type it here once: the script remembers it, so later versions can be pasted in without retyping it.
 const FOLDER_NAME = "JW Maths hand-ins";
-const SCRIPT_VERSION = "10 Dec 2026 l (leaving the lesson: recorded in school hours only, off until switched on in Settings; includes k, j and i)";
+const SCRIPT_VERSION = "10 Dec 2026 m (sign-in record: sign-ins, coming back, lessons opened and closed; includes l, k, j and i)";
 // where the lessons themselves come from: built once, then every lesson page fetches the current copy through this script
 const TEACHER_KEY = teacherKey();
 function teacherKey() { // a key typed on line 8 is saved; when line 8 still says CHANGE-THIS-WORD, the saved key is used
@@ -107,7 +107,8 @@ function doGet(e) {
   if (p.t === "qfb") { if (!canView(p)) return out({ ok: false, error: "code" }); const cls = cleanCls(p.cls), name = cleanName(p.name), l = String(p.lesson || "").toUpperCase(); let r = []; try { r = qfRows().filter(function (x) { return x.cls === cls && nameKey(x.name) === nameKey(name) && x.lesson === l && x.kind === "fb"; }).map(function (x) { return { id: x.id, k: x.k, at: x.at, text: x.text, ink: x.ink }; }); } catch (e) { r = []; } return out({ ok: true, fb: r }); } // the teacher's feedback from the book, for the lesson's notepads // a student's (or parent's) home page: their lessons, notes and book questions
   if (p.t === "staff") return out(staffData(p)); // the teacher's (or an admin's) lists: book questions to mark, notes, groups
   if (p.t === "bqink") return out(bqInk(p)); // the handwriting for one book question
-  if (p.t === "offtab") return out(offRows(p)); // when students left their lessons (school hours, if switched on)
+  if (p.t === "offtab") return out(offRows(p));
+  if (p.t === "visits") return out(visitRows(p)); // the sign-in record // when students left their lessons (school hours, if switched on)
   if (p.t === "utests") return out(utList(p)); // the unit test results a teacher may see
   if (p.t === "utest") return out(utOne(p)); // one attempt, question by question
   if (p.t === "analysis") return out(analysisData(p)); // everything the department view needs
@@ -614,6 +615,7 @@ const mineOf = function (cls, name) { return function (r) { return r.cls === cle
 function mine(p) {
   if (!canView(p)) return { ok: false, error: "code" };
   const cls = cleanCls(p.cls), name = cleanName(p.name), me = mineOf(cls, name), parent = !canRead(p) && parentOK(p);
+  if (!parent && !p.key && (p.ev === "in" || p.ev === "back")) { try { visit(cls, name, p.ev === "in" ? "Signed in" : "Came back", "", ""); } catch (e) { /* the page still opens */ } }
   const replies = replyRows().filter(me), notes = noteRows().filter(function (n) { return n.cls === cls && (!n.name || nameKey(n.name) === nameKey(name)); })
     .map(function (n) { const r = replies.filter(function (x) { return x.id === n.id; })[0]; return { id: n.id, at: n.at, text: n.text, ask: n.ask, lesson: n.lesson, all: !n.name, reply: r ? r.text : "", replyAt: r ? r.at : 0, seen: r ? r.seen : 0 }; });
   if (!parent && !p.key) { const unseen = notes.filter(function (n) { return !n.seen; }); if (unseen.length) { const lock = LockService.getScriptLock(); if (lock.tryLock(5000)) { try { const sh = sheetOf("Note replies", REPLY_HEAD), v = sh.getDataRange().getValues();
@@ -942,13 +944,15 @@ function beat(d) {
   const cache = CacheService.getScriptCache(), id = cls + "|" + name, now = Date.now(), sk = stKey(lesson, id);
   const got = cache.getAll([sk, tkKey(lesson, id), roKey(lesson), "gball:" + lesson, "rev:" + lesson, "mon:" + lesson]);
   const was = JSON.parse(got[sk] || "{}"); let t = JSON.parse(got[tkKey(lesson, id)] || "{}");
-  if (d.t === "bye") { if (got[sk]) { was.left = now; cache.put(sk, JSON.stringify(was), 10800); } }
+  if (d.t === "bye") { if (got[sk]) { if (!was.left) { try { visit(cls, name, "Closed lesson", lesson, (now - (was.st || was.at || now)) / 60000); } catch (e) { /* not recorded */ } } was.left = now; cache.put(sk, JSON.stringify(was), 10800); } }
   else {
     const rec = { name: name, cls: cls, at: now, vis: d.vis === "hidden" ? "hidden" : "visible", focus: !!d.focus, idle: Math.max(0, +d.idle || 0), sec: clean(d.sec, 24), bu: clean(d.bu, 30), vq: String(d.vq || "").slice(0, 60), vqt: String(d.vqt || "").slice(0, 100), ty: String(d.ty || "").slice(0, 60), npo: String(d.npo || "").slice(0, 60),
       r: String(d.r || "").replace(/[^012]/g, "").slice(0, 200), w: String(d.w || "").replace(/[^0-9]/g, "").slice(0, 200),
       help: d.help && d.help.at ? { q: clean(d.help.q, 80), at: +d.help.at } : null, left: 0,
       np: (function () { const o = {}; Object.keys(d.np || {}).slice(0, 80).forEach(function (k) { o[String(k).slice(0, 60)] = +d.np[k] || 1; }); return o; })(), mc: (function () { const o = {}; Object.keys(d.mc || {}).slice(0, 40).forEach(function (k) { const v = d.mc[k]; if (Array.isArray(v) && v[0] >= 0 && v[0] < 6) o[String(k).slice(0, 8)] = [Math.floor(v[0]), +v[1] || 0]; }); return o; })(), npl: d.npl && d.npl.k ? { k: String(d.npl.k).slice(0, 60), at: +d.npl.at || 0 } : was.npl || null };
+    const fresh = !was.at || was.left || now - was.at > 20 * 60000; rec.st = fresh ? now : (was.st || was.at); // a new visit to this lesson: not here before, closed it, or away 20+ minutes
     cache.put(sk, JSON.stringify(rec), 10800);
+    if (fresh) { try { visit(cls, name, "Opened lesson", lesson, ""); } catch (e) { /* not recorded */ } }
     let ro = []; try { ro = JSON.parse(got[roKey(lesson)] || "[]"); } catch (e) { ro = []; }
     const all = got["gball:" + lesson]; let s2 = null, joinBoard = false; // a whole-class board (the slide whiteboard): students who join late are put on it too
     if (all) { s2 = JSON.parse(cache.get(gbSes(lesson, all)) || "null"); joinBoard = !!(s2 && s2.on && ((s2.mem.indexOf(id) < 0 && (s2.out || []).indexOf(id) < 0) || (s2.mem.indexOf(id) >= 0 && !t.int))); }
@@ -1549,6 +1553,14 @@ function utSubmit(d) {
 function utList(p) { const w = who(p); if (!w) return { ok: false, error: "key" }; let voids = []; try { voids = voidRows().filter(function (r) { return maySee(w, r.cls); }); } catch (e) { voids = []; }
   return { ok: true, rows: utRows().filter(function (r) { return maySee(w, r.cls); }), voids: voids }; }
 // unit tests that stopped because the student left them (another tab or app, the lid, full screen, split screen, refreshing): when, why and how far they got. No score.
+// ---------- the sign-in record: when each student signed in, came back (already signed in), opened a lesson and closed it (server time) ----------
+const VISIT_HEAD = ["When", "Class", "Name", "What", "Lesson", "Minutes"];
+function visit(cls, name, what, lesson, mins) { // "Came back" and "Opened lesson" at most once every 20 minutes per student (and lesson)
+  if (what === "Came back" || what === "Opened lesson") { const c = CacheService.getScriptCache(), k = "vis:" + what.charAt(0) + ":" + cls + "|" + nameKey(name) + "|" + (lesson || ""); if (c.get(k)) return; c.put(k, "1", 1200); }
+  sheetOf("Sign-ins", VISIT_HEAD).appendRow([new Date(), cls, name, what, lesson || "", mins === "" || mins === undefined ? "" : Math.max(0, Math.round(mins))]); }
+function visitRows(p) { const w = who(p); if (!w) return { ok: false, error: "key" }; let rows = [];
+  try { rows = rowsOf("Sign-ins", VISIT_HEAD).filter(function (r) { return maySee(w, cleanCls(r[1])); }).map(function (r) { return { at: new Date(r[0]).getTime(), cls: cleanCls(r[1]), name: String(r[2]), what: String(r[3]), lesson: String(r[4]), mins: r[5] === "" ? null : +r[5] }; }); } catch (e) { rows = []; }
+  return { ok: true, rows: rows, settings: settings(), holidays: holidays() }; }
 const VOID_HEAD = ["ID", "Stopped", "Class", "Name", "Unit", "Unit name", "Why", "Got to question", "Answered", "Questions", "Seconds", "Started"];
 function utVoid(d) {
   if (!canRead(d) || d.key) return { ok: false, error: "code" };

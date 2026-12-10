@@ -211,7 +211,7 @@ const HOME = (() => {
       if (!c.value) return c.focus(); if (!n.value) return n.focus(); if (!k.value.trim()) return k.focus();
       fldErr(k, ""); err.textContent = ""; const done = loading(P ? ["Loading…", "Opening their book…", "Ready to succeed?", "Nearly there…"] : undefined);
       const s = P ? { cls: c.value, name: n.value, pcode: k.value.trim(), parent: true } : { cls: c.value, name: n.value, code: k.value.trim() };
-      try { const j = await get(Object.assign({ t: "mine" }, s)); if (!j.ok) { done(); err.textContent = ""; fldErr(k, P ? "That parent code isn't right for that name. Check it carefully, or ask your child's maths teacher." : "That book code isn't right. Check it carefully, or press Forgot your book code."); k.select(); k.focus(); return; } D = j; }
+      try { const j = await get(Object.assign({ t: "mine", ev: "in" }, s)); if (!j.ok) { done(); err.textContent = ""; fldErr(k, P ? "That parent code isn't right for that name. Check it carefully, or ask your child's maths teacher." : "That book code isn't right. Check it carefully, or press Forgot your book code."); k.select(); k.focus(); return; } D = j; }
       catch (e) { done(); err.textContent = oldScript(e) ? "Your teacher needs to update the live class script before you can sign in here." : "Couldn't check the code. Try again in a moment."; return; }
       setTimeout(done, 300);
       if (P) { me = s; return home(); }
@@ -227,7 +227,7 @@ const HOME = (() => {
   // ---- signed in: their lessons, book questions, notes and work ----
   async function enter(s) {
     waitBar("Opening your lessons…", "lessons");
-    try { const j = await get({ t: "mine", cls: s.cls, name: s.name, code: s.code }); if (!j.ok) { await SIGNIN.out(); return access("Your teacher has given you a new book code. Sign in again with it.", true); } D = j; SET = j.settings || SET; }
+    try { const j = await get({ t: "mine", ev: "back", cls: s.cls, name: s.name, code: s.code }); if (!j.ok) { await SIGNIN.out(); return access("Your teacher has given you a new book code. Sign in again with it.", true); } D = j; SET = j.settings || SET; }
     catch (e) { return access(oldScript(e) ? "Your teacher needs to update the live class script." : "Couldn't open your lessons. Check you're online, then sign in.", true); }
     me = s; hsWrite("s", Object.assign({ at: s.at || Date.now() }, s)); home();
   }

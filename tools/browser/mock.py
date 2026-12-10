@@ -10,7 +10,14 @@ RTDB = {}
 LINKS = []
 ERRORS = []
 AUTH_OFF = {"on": False}
-UTESTS = []; UVOIDS = []; OFFT = []; ADMINS = []; SETTINGS = {"parentOn": False, "bqDays": 7, "pmark": "box", "hours": {str(d): ["08:30", "15:30"] for d in range(1, 6)}}; STUCK = []; EXTRA = {}; BQ = []; NOTES = []; REPLIES = []; BQINK = {}; NOTEINK = {}
+UTESTS = []; UVOIDS = []; OFFT = []; VISITS = []; VTH = {}
+def visit(c, n, what, lesson="", mins=None):
+    if what in ("Came back", "Opened lesson"):
+        k = (what, c, nk(n), lesson); now = time.time()
+        if VTH.get(k, 0) > now: return
+        VTH[k] = now + 1200
+    VISITS.append({"at": int(time.time() * 1000), "cls": c, "name": n, "what": what, "lesson": lesson, "mins": None if mins is None else max(0, round(mins))})
+ADMINS = []; SETTINGS = {"parentOn": False, "bqDays": 7, "pmark": "box", "hours": {str(d): ["08:30", "15:30"] for d in range(1, 6)}}; STUCK = []; EXTRA = {}; BQ = []; NOTES = []; REPLIES = []; BQINK = {}; NOTEINK = {}
 import uuid
 import hashlib
 ACCOUNTS = []; OWNER = {"user": ""}; OWNERS = {}
@@ -293,6 +300,10 @@ class H(BaseHTTPRequestHandler):
         if q.get("t") == "whoami":
             w = who(q, True); return self.send(dict(ok=True, **w) if w else {"ok": False, "error": "key"})
         if q.get("t") == "settings": return self.send({"ok": True, "settings": SETTINGS})
+        if q.get("t") == "visits":
+            w = who(q)
+            if not w: return self.send({"ok": False, "error": "key"})
+            return self.send({"ok": True, "rows": [r for r in VISITS if may_see(w, r["cls"])], "settings": SETTINGS, "holidays": HOLS})
         if q.get("t") == "offtab":
             w = who(q)
             if not w: return self.send({"ok": False, "error": "key"})
@@ -310,6 +321,7 @@ class H(BaseHTTPRequestHandler):
         if q.get("t") == "mine":
             if not can_view(q): return self.send({"ok": False, "error": "code"})
             c, n = q["cls"].upper(), q["name"]; me = mine_of(c, n); parent = not can(q) and parent_ok(q)
+            if not parent and not q.get("key") and q.get("ev") in ("in", "back"): visit(c, n, "Signed in" if q["ev"] == "in" else "Came back")
             reps = [r for r in REPLIES if me(r)]; notes = []
             for x in NOTES:
                 if x["cls"] == c and (not x["name"] or nk(x["name"]) == nk(n)):
@@ -482,9 +494,13 @@ class H(BaseHTTPRequestHandler):
             offon = bool(SETTINGS.get("offtab")) and school_at(time.time() * 1000)
             m = LIVE.setdefault(d["lesson"], {}); i = d["cls"].upper() + "|" + d["name"]; now = int(time.time()*1000)
             if d["t"] == "bye":
-                if i in m: m[i]["left"] = now
+                if i in m:
+                    if not m[i].get("left"): visit(d["cls"].upper(), d["name"], "Closed lesson", d["lesson"], (now - m[i].get("st", m[i]["at"])) / 60000)
+                    m[i]["left"] = now
             else:
-                was = m.get(i, {}); m[i] = {**{k: d.get(k) for k in ("name","vis","focus","idle","sec","bu","r","w","help","np","vq","vqt","ty","npo")}, "cls": d["cls"].upper(), "at": now, "left": 0, "ack": was.get("ack", 0), "fbi": was.get("fbi", {}), "wt": was.get("wt", {}), "npl": d.get("npl") or was.get("npl"), "mc": d.get("mc") or {}, "int": was.get("int", 0)}
+                was = m.get(i, {}); fresh = not was.get("at") or was.get("left") or now - was["at"] > 20 * 60000
+                if fresh: visit(d["cls"].upper(), d["name"], "Opened lesson", d["lesson"])
+                m[i] = {"st": now if fresh else was.get("st", was.get("at")), **{k: d.get(k) for k in ("name","vis","focus","idle","sec","bu","r","w","help","np","vq","vqt","ty","npo")}, "cls": d["cls"].upper(), "at": now, "left": 0, "ack": was.get("ack", 0), "fbi": was.get("fbi", {}), "wt": was.get("wt", {}), "npl": d.get("npl") or was.get("npl"), "mc": d.get("mc") or {}, "int": was.get("int", 0)}
                 if d.get("ans") is not None: ANS[(d["lesson"], i)] = d["ans"]
                 gb = GBALL.get(d["lesson"]); s2 = GBS.get((d["lesson"], gb)) if gb else None
                 if s2 and s2["on"]:
