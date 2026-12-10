@@ -796,6 +796,25 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .cc-big { position: absolute; inset: 0; width: auto; height: auto; aspect-ratio: auto; background: transparent; }
 .cc-tile.st-off .cc-host:not([style*="height"]) { aspect-ratio: auto; height: 64px; } /* not connected and no screen to show: a short tile */
 .mon-size { display: flex; gap: 4px; align-items: center; color: #fff; font-weight: 600; } .mon-size button { min-width: 36px; font-size: 16px !important; line-height: 1; padding: 6px 10px !important; } .mon-size button.on { background: #fff !important; color: var(--pet, #0F3D45) !important; font-weight: 800; }
+/* bring class / lock screens */
+#ccGo, #ccLock { flex: none; background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.45); border-radius: 8px; padding: 6px 12px; font: 700 14px var(--body); white-space: nowrap; cursor: pointer; }
+#ccGo[hidden], #ccLock[hidden] { display: none; }
+[data-cc="lock"].cc-on { background: #C0392B !important; border-color: #C0392B !important; color: #fff !important; }
+.cc-menu { position: fixed; z-index: 2147483001; background: #fff; color: #0B1F24; border-radius: 10px; box-shadow: 0 10px 34px rgba(0,0,0,.25); padding: 6px; min-width: 230px; max-height: 80vh; overflow: auto; font-family: var(--body); }
+.cc-menu .cc-mh { font: 600 13px var(--body); color: #5B6E73; padding: 6px 10px 4px; }
+.cc-menu button { display: block; width: 100%; text-align: left; border: 0 !important; background: none !important; box-shadow: none !important; padding: 8px 12px !important; font: 600 15px var(--body) !important; color: #0B1F24 !important; border-radius: 6px !important; cursor: pointer; }
+.cc-menu button:hover, .cc-menu button:focus { background: #E8F0F1 !important; }
+.cc-menu .cc-here { border-bottom: 1px solid #E1E6EA !important; border-radius: 6px 6px 0 0 !important; margin-bottom: 4px; }
+.cc-toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 2147483002; background: #0F3D45; color: #fff; padding: 12px 18px; border-radius: 10px; font: 600 16px var(--body); box-shadow: 0 8px 26px rgba(0,0,0,.25); max-width: 92vw; text-align: center; }
+.cc-toast.bad { background: #C0392B; }
+.gv-send { margin-top: 12px; font: 600 14px var(--body); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--pet, #0F3D45); background: var(--pet, #0F3D45); color: #fff; cursor: pointer; }
+.lk-ov { position: fixed; inset: 0; z-index: 2147483000; display: flex; align-items: center; justify-content: center; background: rgba(226,236,242,.38); -webkit-backdrop-filter: blur(14px) saturate(.7); backdrop-filter: blur(14px) saturate(.7); animation: lkin .35s ease-out; cursor: not-allowed; }
+.lk-ov.lk-out { animation: lkout .3s ease-in forwards; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .lk-ov { background: rgba(226,236,242,.94); } }
+.lk-card { background: rgba(255,255,255,.78); border: 1px solid rgba(255,255,255,.9); border-radius: 18px; padding: 26px 36px; text-align: center; box-shadow: 0 12px 40px rgba(15,61,69,.18); color: #0B1F24; font: 18px var(--body); max-width: min(520px, 90vw); display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.lk-card .lk-ic { font-size: 46px; line-height: 1; } .lk-card b { font: 800 28px var(--display, var(--body)); } .lk-card span { color: #33474C; }
+@keyframes lkin { from { opacity: 0; } to { opacity: 1; } } @keyframes lkout { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .lk-ov, .lk-ov.lk-out { animation: none; } }
 /* Live screens, grid view: a row per student, a column per question */
 .mon-seg { display: inline-flex; border: 1px solid rgba(255,255,255,.55); border-radius: 8px; overflow: hidden; } .mon-seg[hidden] { display: none !important; }
 .mon-seg button { border: 0 !important; border-radius: 0 !important; padding: 6px 13px !important; background: transparent; color: #fff; font: 600 14px var(--body); cursor: pointer; }
@@ -874,6 +893,8 @@ html.jw-dark .katex img { filter: none; }
   <div class="nav" id="nav">
     <button id="prev" aria-label="Previous">◀</button><span class="counter"><input id="goto" type="text" inputmode="numeric" aria-label="Go to slide number" title="Type a slide number and press Enter"> / <span id="total"></span></span><button id="next" aria-label="Next">▶</button>
   </div>
+  <button id="ccGo" type="button" hidden data-cc="go" title="Take every student's screen to one part of the lesson">📍 Bring class</button>
+  <button id="ccLock" type="button" hidden data-cc="lock" title="Lock every student's screen while you explain">🔒 Lock screens</button>
   <button id="pickBtn" hidden title="Pick a student's name at random">🎲 Names</button>
   <button id="fs" title="Full screen" aria-label="Full screen">⛶</button>
   <button id="darkBtn" type="button" title="Dark mode: on or off for this device" aria-label="Dark mode" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z" fill="currentColor"/></svg></button>
@@ -2367,6 +2388,75 @@ function openPrint() {
     }
     if (b.classList.contains("pr-x")) { w.remove(); document.body.classList.remove("printing"); }
   });
+}
+// ---------- teacher: bring the whole class to one place, and lock / unlock their screens (through the live database) ----------
+const CC = { lk: 0, since: 0, keepT: null, tickT: null, resumed: false };
+const ccOn = () => typeof STUDENT_ONLY !== "undefined" && !STUDENT_ONLY && !!liveKey() && typeof RT === "object" && RT.ok;
+const CC_SECS = { donow: "donow", kw: "kw", explore: "explore", ext: "ext", exit: "exit", tier: "practice" };
+function ccSlideSec() { const s = slides[cur]; if (!s) return ""; return s.part ? `p${s.part}` : CC_SECS[s.kind] || ""; }
+function ccToast(t, bad) { document.querySelectorAll(".cc-toast").forEach((x) => x.remove()); const d = document.createElement("div"); d.className = "cc-toast" + (bad ? " bad" : ""); d.setAttribute("role", "status"); d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 4000); }
+function ccSync() {
+  const on = ccOn(); ["ccGo", "ccLock"].forEach((id) => { const b = document.getElementById(id); if (b) b.hidden = !on; });
+  const t = CC.lk ? Math.floor((Date.now() - CC.since) / 1000) : 0, lab = CC.lk ? `🔓 Unlock screens · ${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}` : "🔒 Lock screens";
+  document.querySelectorAll('[data-cc="lock"]').forEach((b) => { b.textContent = lab; b.classList.toggle("cc-on", !!CC.lk); b.setAttribute("aria-pressed", String(!!CC.lk)); });
+  if (on && !CC.resumed) { CC.resumed = true; RT.teacher().then((ok) => ok && RT.once(RT.root() + "/mon")).then((m) => { const lk = m && m.lk; if (lk && lk.on && Math.abs(RT.now() - (lk.at || 0)) < 150000 && !CC.lk) ccLock(true, true); }).catch(() => {}); } // a refresh while locked: carry on keeping it locked
+}
+async function ccMon(o) {
+  try { if (!(await RT.teacher())) { ccToast("Couldn't reach the live class. Open 📡 Live class and check your key (🔑).", true); return false; } await RT.update(RT.root() + "/mon", o); return true; }
+  catch (e) { ccToast("Couldn't reach the live class. Check the internet connection and try again.", true); return false; }
+}
+async function ccLock(on, quiet) {
+  clearInterval(CC.keepT); clearInterval(CC.tickT); CC.lk = on ? 1 : 0; CC.since = Date.now(); ccSync();
+  if (on) { CC.keepT = setInterval(() => ccMon({ lk: { on: 1, at: RT.TS } }), 60000); CC.tickT = setInterval(ccSync, 1000); } // students unlock by themselves if this stops for 2½ minutes (laptop closed)
+  const ok = await ccMon({ lk: { on: on ? 1 : 0, at: RT.TS } });
+  if (!ok) { CC.lk = 0; clearInterval(CC.keepT); clearInterval(CC.tickT); ccSync(); return; }
+  if (!quiet) ccToast(on ? "🔒 Students' screens are locked. Press Unlock when you're done." : "🔓 Students' screens are unlocked.");
+}
+async function ccSend(sec, q, lab) { if (await ccMon({ go: { sec: sec || "", q: q || "", lab: lab || "", at: RT.TS } })) ccToast(`📍 Everyone in this lesson has been taken to ${lab}.`); }
+function ccMenu(btn) {
+  document.querySelectorAll(".cc-menu").forEach((x) => x.remove());
+  if (!studentBuilt) { studentBuilt = true; buildStudent(); }
+  const tabs = [...document.querySelectorAll("#student .tabs button[data-sec]")].map((b) => [b.dataset.sec, b.textContent.trim()]).filter(([k]) => !["board", "handin"].includes(k));
+  const here = !document.getElementById("teacher").classList.contains("hidden") ? ccSlideSec() : "", hereT = tabs.find(([k]) => k === here);
+  const m = document.createElement("div"); m.className = "cc-menu"; m.setAttribute("role", "menu");
+  m.innerHTML = `<div class="cc-mh">Take everyone's screen to…</div>${hereT ? `<button type="button" class="cc-here" data-s="${hereT[0]}" data-l="${esc(hereT[1])}">Where my slide is: <b>${esc(hereT[1])}</b></button>` : ""}${tabs.map(([k, t]) => `<button type="button" data-s="${k}" data-l="${esc(t)}">${esc(t)}</button>`).join("")}`;
+  document.body.appendChild(m); const r = btn.getBoundingClientRect(); m.style.top = Math.min(innerHeight - m.offsetHeight - 8, r.bottom + 6) + "px"; m.style.left = Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, r.left)) + "px";
+  const off = (e) => { if (e.type === "keydown" ? e.key === "Escape" : !m.contains(e.target) && e.target !== btn) { m.remove(); removeEventListener("pointerdown", off, true); removeEventListener("keydown", off, true); } };
+  setTimeout(() => { addEventListener("pointerdown", off, true); addEventListener("keydown", off, true); });
+  m.querySelectorAll("[data-s]").forEach((b) => (b.onclick = () => { m.remove(); removeEventListener("pointerdown", off, true); removeEventListener("keydown", off, true); ccSend(b.dataset.s, "", b.dataset.l); }));
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest("[data-cc], [data-cc-q]"); if (!b) return;
+  if (b.dataset.ccQ) return ccSend("", b.dataset.ccQ, b.dataset.ccLab || "that question");
+  if (b.dataset.cc === "lock") ccLock(!CC.lk); else if (b.dataset.cc === "go") ccMenu(b);
+});
+setTimeout(() => { try { RT.ready.then(() => { ccSync(); // RT is defined further down the page
+  if (RT.ok && !liveKey()) RT.on(RT.root() + "/mon", (m) => { ccLast = m || null; ccLockApply(); if (!ccT) ccT = setInterval(ccLockApply, 10000); }); // a student's page is locked even before they've joined, so refreshing doesn't get round it
+}); } catch (e) { /* no live database on this page */ } }, 0);
+// the student's side: the teacher's lock (frosted glass over the lesson) and "bring class"
+let ccLast = null, ccT = null;
+function ccStudent(m) {
+  ccLast = m || null; ccLockApply(); if (!ccT) ccT = setInterval(ccLockApply, 10000);
+  const g = m && m.go; if (!g || !g.at || g.at === state.goSeen || Math.abs(RT.now() - g.at) > 90000) return;
+  state.goSeen = g.at; save(); setTimeout(() => ccGoHere(g), 60);
+}
+function ccGoHere(g) {
+  if (document.getElementById("student").classList.contains("hidden")) setMode("student");
+  const np = document.querySelector(".np-ov .np-head button"); if (np) np.click(); // their notepad is saved and closed first
+  if (g.q) { goToQuestion(g.q); setTimeout(() => { const b = g.q.split("~")[0], q = document.querySelector(`#student .q[data-key="${CSS.escape(g.q)}"]`) || document.querySelector(`#student .q[data-key="${CSS.escape(b)}"]`); if (q) q.scrollIntoView({ block: "center", behavior: "smooth" }); }, 350); }
+  else { const t = document.querySelector(`#student .tabs button[data-sec="${CSS.escape(g.sec)}"]`); if (t) t.click(); scrollTo({ top: 0, behavior: "smooth" }); }
+  document.querySelectorAll(".cc-toast").forEach((x) => x.remove()); const d = document.createElement("div"); d.className = "cc-toast"; d.textContent = `📍 Your teacher has taken you to ${g.lab || "this part of the lesson"}.`; document.body.appendChild(d); setTimeout(() => d.remove(), 5000);
+}
+function ccKeys(e) { if (document.querySelector(".lk-ov")) { e.preventDefault(); e.stopPropagation(); } }
+function ccLockApply() {
+  const lk = ccLast && ccLast.lk, on = !!(lk && lk.on && Math.abs(RT.now() - (lk.at || 0)) < 150000), ov = document.querySelector(".lk-ov");
+  if (on && !ov) {
+    if (document.fullscreenElement && document.fullscreenElement !== document.documentElement) { try { document.exitFullscreen(); } catch (e) { /* fine */ } }
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    const d = document.createElement("div"); d.className = "lk-ov"; d.setAttribute("role", "alertdialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", "Screen locked by your teacher");
+    d.innerHTML = `<div class="lk-card"><div class="lk-ic" aria-hidden="true">🔒</div><b>Eyes on your teacher</b><span>Your screen is locked while your teacher explains. Your work is saved.</span></div>`;
+    document.body.appendChild(d); addEventListener("keydown", ccKeys, true); addEventListener("keypress", ccKeys, true);
+  } else if (!on && ov) { ov.classList.add("lk-out"); setTimeout(() => ov.remove(), 300); removeEventListener("keydown", ccKeys, true); removeEventListener("keypress", ccKeys, true); }
 }
 // ---------- teacher: pace tracker (lesson clock against the planned timings) ----------
 const PACE_KEY = "jw-pace";
@@ -5353,7 +5443,7 @@ RT.ready.then((ok) => { if (!ok) return;
   RTS = {
     start() { if (me) return presence(); me = true; RT.gone(pbase() + "/gone", RT.TS); RT.update(pbase(), { gone: null }); presence();
       setInterval(() => { if (me) RT.update(pbase(), { at: RT.TS }); }, 15000);
-      let lastB = "", lastBump = null, firstMon = true; RT.on(RT.root() + "/mon", (m) => { if (m && m.b && m.b !== lastB) { lastB = m.b; try { SBOARD.check(m.b); } catch (e) { /* the script's answer opens it instead */ } if (window.__live) window.__live.beatSoon(30 + Math.random() * 1500, true); }
+      let lastB = "", lastBump = null, firstMon = true; RT.on(RT.root() + "/mon", (m) => { ccStudent(m); if (m && m.b && m.b !== lastB) { lastB = m.b; try { SBOARD.check(m.b); } catch (e) { /* the script's answer opens it instead */ } if (window.__live) window.__live.beatSoon(30 + Math.random() * 1500, true); }
         const bump = (m && m.bump) || null; if (bump !== lastBump && !firstMon && window.__live) window.__live.beatSoon(Math.random() * 2500, true); lastBump = bump; firstMon = false; // the teacher changed a board: ask the script which one I'm on
         if (m && m.revAt) { const mine = String(state.cls || "").trim().toUpperCase(), rev = {}; Object.entries(m.rev || {}).forEach(([q, x]) => { if (x && (!x.cls || x.cls === mine)) rev[RT.dec(q)] = x.at; }); applyReveals(rev); } const on = !!(m && m.on && Math.abs(RT.now() - (m.at || 0)) < 60000); if (on === monOn) return; monOn = on; if (on) everything(); else RT.set(base(), null); });
       setInterval(() => { RT.once(RT.root() + "/mon").then((m) => { const on = !!(m && m.on && Math.abs(RT.now() - (m.at || 0)) < 60000); if (!on && monOn) { monOn = false; RT.set(base(), null); } }).catch(() => {}); }, 30000);
@@ -6262,7 +6352,7 @@ function openWall(cls0) {
   if (document.querySelector(".mon-ov")) return;
   if (!studentBuilt) { studentBuilt = true; buildStudent(); }
   const ov = document.createElement("div"); ov.className = "mon-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Live screens");
-  ov.innerHTML = `<div class="mon-h"><b class="t">🖥 Live screens · ${esc(L.id)}</b><span class="mon-who" data-who></span><label class="small" data-clsw>Class <select data-cls><option value="">All</option></select></label><span class="mon-size" data-sizew>Screens in a row <button type="button" data-cols="1" title="One big screen in each row">1</button><button type="button" data-cols="2" title="Two screens in each row">2</button><button type="button" data-cols="3" title="Three screens in each row">3</button></span><span class="mon-seg" data-vieww role="group" aria-label="View"><button type="button" data-view="tiles">Tiles</button><button type="button" data-view="grid">Grid</button></span><label class="small" data-sortw hidden>Sort <select data-sort><option value="name">Name</option><option value="red">Most red</option><option value="far">Furthest behind</option></select></label><span class="mon-sp"></span>
+  ov.innerHTML = `<div class="mon-h"><b class="t">🖥 Live screens · ${esc(L.id)}</b><span class="mon-who" data-who></span><label class="small" data-clsw>Class <select data-cls><option value="">All</option></select></label><span class="mon-size" data-sizew>Screens in a row <button type="button" data-cols="1" title="One big screen in each row">1</button><button type="button" data-cols="2" title="Two screens in each row">2</button><button type="button" data-cols="3" title="Three screens in each row">3</button></span><span class="mon-seg" data-vieww role="group" aria-label="View"><button type="button" data-view="tiles">Tiles</button><button type="button" data-view="grid">Grid</button></span><button type="button" data-cc="go" title="Take every student's screen to one part of the lesson">📍 Bring class</button><button type="button" data-cc="lock" title="Lock every student's screen while you explain">🔒 Lock screens</button><label class="small" data-sortw hidden>Sort <select data-sort><option value="name">Name</option><option value="red">Most red</option><option value="far">Furthest behind</option></select></label><span class="mon-sp"></span>
     <button type="button" data-back hidden>← All students</button><button type="button" data-prev hidden title="Previous student (← key)">◀</button><button type="button" data-next hidden title="Next student (→ key)">▶</button><button type="button" class="mon-x" data-x>✕ Close live screens</button></div>
     <div class="cc-prog" data-prog></div><div class="cc-grid"></div>
     <div class="gv" hidden><div class="gv-key"><span><i class="k1"></i>Right first time</span><span><i class="k2"></i>Right after a wrong try</span><span><i class="k3"></i>Tried, still wrong</span><span><i class="k4"></i>Waiting for marking</span><span><i class="k5"></i>Answered (no right or wrong)</span><span><i class="k0"></i>Not tried yet</span><span><i class="kn"></i>On this question now</span><span>The number is how many wrong tries.</span></div>
@@ -6434,6 +6524,7 @@ function openWall(cls0) {
     side.innerHTML = `<h3>${esc(gLong(k))}</h3><div class="gv-q">${Q && Q.q ? Q.q : esc(gShort(k))}</div>
       <div class="gv-bars">${bars.map(([l, v, c]) => `<div><b>${l}</b><i class="${c}" style="width:${Math.min(170, v * 8)}px"></i>${v}</div>`).join("")}</div>
       <h4>Still wrong (${wrong.length})</h4>${wrong.length ? `<ul>${wrong.map((r) => `<li><button type="button" class="link" data-gu="${esc(r.u)}">${esc(r.p.name || "")}</button></li>`).join("")}</ul>` : `<p class="gv-empty">Nobody.</p>`}
+      <button type="button" class="gv-send" data-cc-q="${esc(k)}" data-cc-lab="${esc(gLong(k))}">📍 Send everyone to this question</button>
       <h4>Their wrong answers now</h4><div data-wa>${wrong.length ? `<p class="gv-empty">Loading…</p>` : `<p class="gv-empty">None.</p>`}</div>`;
     side.querySelectorAll("[data-gu]").forEach((b) => (b.onclick = () => show(b.dataset.gu)));
     if (!wrong.length) return;
@@ -6463,7 +6554,7 @@ function openWall(cls0) {
 function openLive() {
   if (!studentBuilt) { studentBuilt = true; buildStudent(); } // so every question's text is known here too
   const ov = document.createElement("div"); ov.className = "lv-ov";
-  ov.innerHTML = `<div class="lv-p" role="dialog" aria-label="Live class"><div class="lv-h"><b class="t">📡 Live class · ${esc(L.id)}</b><label class="small">Class <select data-cls><option value="">All</option></select></label><label class="snd"><input type="checkbox" data-snd checked> 🔔 Sound</label><button type="button" data-gb title="Put a board on several students' screens, or the whole class">🖐 Shared board</button><button type="button" data-wall>📝 Notepads wall</button><button type="button" data-mon title="Every student's lesson screen, live">🖥 Live screens</button>${L.exitWritten ? `<button type="button" data-exm title="Every student's written exit ticket on one screen: mark each one ✓ or ✗">✓ Mark exit tickets</button>` : ""}<button type="button" data-key>🔑 Key</button><button type="button" data-x>✕ Close</button></div><div class="lv-counts"></div><div class="lv-alerts" aria-live="polite"></div><div class="lv-grid"><div class="lv-empty">Connecting…</div></div><div class="lv-det" hidden></div><div class="lv-note">✋ = a student asked for help. ⚠️ = 3 wrong answers in a row on the same question. Click a name in an alert to open their work for that question; ✕ hides an alert. Click a student, then any question, to see their answer and write on their notepad. Updates every 5 seconds.</div></div>`;
+  ov.innerHTML = `<div class="lv-p" role="dialog" aria-label="Live class"><div class="lv-h"><b class="t">📡 Live class · ${esc(L.id)}</b><label class="small">Class <select data-cls><option value="">All</option></select></label><label class="snd"><input type="checkbox" data-snd checked> 🔔 Sound</label><button type="button" data-gb title="Put a board on several students' screens, or the whole class">🖐 Shared board</button><button type="button" data-wall>📝 Notepads wall</button><button type="button" data-mon title="Every student's lesson screen, live">🖥 Live screens</button><button type="button" data-cc="go" title="Take every student's screen to one part of the lesson">📍 Bring class</button><button type="button" data-cc="lock" title="Lock every student's screen while you explain">🔒 Lock screens</button>${L.exitWritten ? `<button type="button" data-exm title="Every student's written exit ticket on one screen: mark each one ✓ or ✗">✓ Mark exit tickets</button>` : ""}<button type="button" data-key>🔑 Key</button><button type="button" data-x>✕ Close</button></div><div class="lv-counts"></div><div class="lv-alerts" aria-live="polite"></div><div class="lv-grid"><div class="lv-empty">Connecting…</div></div><div class="lv-det" hidden></div><div class="lv-note">✋ = a student asked for help. ⚠️ = 3 wrong answers in a row on the same question. Click a name in an alert to open their work for that question; ✕ hides an alert. Click a student, then any question, to see their answer and write on their notepad. Updates every 5 seconds.</div></div>`;
   document.body.appendChild(ov);
   const grid = ov.querySelector(".lv-grid"), counts = ov.querySelector(".lv-counts"), det = ov.querySelector(".lv-det"), sel = ov.querySelector("[data-cls]"), alerts = ov.querySelector(".lv-alerts");
   const seenAlerts = new Set(); let firstPoll = true, ac = null, title0 = document.title;
@@ -7069,6 +7160,7 @@ function setMode(m) {
   if (t) { const pn = document.querySelector(".a11y-panel"); if (pn) pn.remove(); }
   document.querySelectorAll(".set-menu").forEach((x) => x.remove());
   if (typeof namesBtnSync === "function") namesBtnSync();
+  if (typeof ccSync === "function") ccSync();
   if (typeof a11yApply === "function") { a11yApply(); paceTick(); if (TR.on) { trRevertAll(); trAfterRender(); } }
   if (!t && !studentBuilt) { studentBuilt = true; buildStudent(); }
   if (t) { fit(); fitSlides(); if (location.hash.startsWith("#student")) setHash("#teacher"); }
