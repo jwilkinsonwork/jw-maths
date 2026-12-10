@@ -7,7 +7,7 @@
  */
 const TEACHER_KEY_HERE = "CHANGE-THIS-WORD";   // your key. Type it here once: the script remembers it, so later versions can be pasted in without retyping it.
 const FOLDER_NAME = "JW Maths hand-ins";
-const SCRIPT_VERSION = "9 Dec 2026 i (live drawing on shared boards: adds the board permission to the live database by itself)";
+const SCRIPT_VERSION = "10 Dec 2026 j (unit tests in one go: stopped attempts are recorded without a score; rest breaks; includes i)";
 // where the lessons themselves come from: built once, then every lesson page fetches the current copy through this script
 const TEACHER_KEY = teacherKey();
 function teacherKey() { // a key typed on line 8 is saved; when line 8 still says CHANGE-THIS-WORD, the saved key is used
@@ -52,6 +52,7 @@ function doPost(e) {
   if (d.t === "refresh") { if (!isOwner(d)) return out({ ok: false, error: "key" }); CacheService.getScriptCache().remove("manifest"); return out({ ok: true, manifest: manifest() }); }
   if (d.t === "bqsubmit") return out(bqSubmit(d));
   if (d.t === "utest") return out(utSubmit(d)); // a student finished a unit test
+  if (d.t === "utvoid") return out(utVoid(d)); // a unit test stopped because the student left it: recorded, no score
   if (d.t === "bqmark") return out(bqMark(d));
   if (d.t === "note") return out(noteSend(d));
   if (d.t === "stuck") return out(stuckFlag(d)); // a student is stuck on a practice question's similar questions
@@ -610,7 +611,8 @@ function mine(p) {
     due = { level: e && e.level !== null && e.level !== undefined ? e.level : r.level, thr: r.thr, sets: setRows().filter(function (x) { return x.cls === cls && !exc[x.lesson]; }).map(function (x) { return { lesson: x.lesson, title: x.title, at: x.at, due: x.due }; }) };
   } catch (e) { due = null; }
   let qf = []; try { qf = qfRows().filter(me).filter(function (x) { return x.kind !== "ok"; }).map(function (x) { return Object.assign({}, x, { ink: x.ink ? "1" : "" }); }); } catch (e) { /* none yet */ } // ink stays out: the Feedback page reads it from the book when a card is opened
-  return { ok: true, parent: parent, rows: own, stats: stats, notes: notes, bq: bq, tests: tests, redo: redo, links: lessonLinks(), settings: settings(), classLessons: classLessons, due: due, qf: qf };
+  let rest = false; try { const ex = extras()[cls + "|" + nameKey(name)]; rest = !!(ex && (ex.groups || []).some(function (g) { return String(g).toLowerCase() === "rest breaks"; })); } catch (e) { rest = false; } // allowed rest breaks in tests: leaving pauses the test
+  return { ok: true, parent: parent, rest: rest, rows: own, stats: stats, notes: notes, bq: bq, tests: tests, redo: redo, links: lessonLinks(), settings: settings(), classLessons: classLessons, due: due, qf: qf };
 }
 // each chapter's progress record (the Books sheet's last column), by file id. Kept in the cache (6 hours) so a whole class
 // signing in doesn't read the sheet each time; on a miss the sheet's last three columns are read once and cached for everyone.
@@ -1522,7 +1524,20 @@ function utSubmit(d) {
     sh.appendRow([newId(), new Date(), cls, name, unit, clean(d.unitName, 80), n, score, max, inTime, Math.max(0, Math.round(+d.secs || 0)), d.calc ? "yes" : "no", JSON.stringify(items).slice(0, 45000), JSON.stringify(dg)]);
     return { ok: true, attempt: n }; } finally { lock.releaseLock(); }
 }
-function utList(p) { const w = who(p); if (!w) return { ok: false, error: "key" }; return { ok: true, rows: utRows().filter(function (r) { return maySee(w, r.cls); }) }; }
+function utList(p) { const w = who(p); if (!w) return { ok: false, error: "key" }; let voids = []; try { voids = voidRows().filter(function (r) { return maySee(w, r.cls); }); } catch (e) { voids = []; }
+  return { ok: true, rows: utRows().filter(function (r) { return maySee(w, r.cls); }), voids: voids }; }
+// unit tests that stopped because the student left them (another tab or app, the lid, full screen, split screen, refreshing): when, why and how far they got. No score.
+const VOID_HEAD = ["ID", "Stopped", "Class", "Name", "Unit", "Unit name", "Why", "Got to question", "Answered", "Questions", "Seconds", "Started"];
+function utVoid(d) {
+  if (!canRead(d) || d.key) return { ok: false, error: "code" };
+  const cls = cleanCls(d.cls), name = cleanName(d.name), unit = clean(d.unit, 12); if (!name || !unit) return { ok: false };
+  const started = +d.started || 0, lock = LockService.getScriptLock(); if (!lock.tryLock(10000)) return { ok: false, error: "busy" };
+  try { const sh = sheetOf("Test voids", VOID_HEAD);
+    if (started && voidRows().some(function (r) { return r.cls === cls && nameKey(r.name) === nameKey(name) && r.unit === unit && r.started === started; })) return { ok: true, dup: true }; // sent twice
+    sh.appendRow([newId(), new Date(), cls, name, unit, clean(d.unitName, 80), String(d.why || "").slice(0, 80), Math.max(0, +d.reached || 0), Math.max(0, +d.answered || 0), Math.max(0, +d.of || 0), Math.max(0, Math.round(+d.secs || 0)), started ? new Date(started) : ""]);
+    return { ok: true }; } finally { lock.releaseLock(); }
+}
+function voidRows() { return rowsOf("Test voids", VOID_HEAD).map(function (r) { return { id: String(r[0]), at: r[1] instanceof Date ? r[1].getTime() : +r[1] || 0, cls: cleanCls(r[2]), name: String(r[3]), unit: String(r[4]), unitName: String(r[5]), why: String(r[6]), reached: +r[7] || 0, answered: +r[8] || 0, of: +r[9] || 0, secs: +r[10] || 0, started: r[11] instanceof Date ? r[11].getTime() : +r[11] || 0 }; }); }
 function utOne(p) {
   const sh = records().getSheetByName("Unit tests"); if (!sh) return { ok: false, error: "id" };
   const v = sh.getRange(2, 1, Math.max(1, sh.getLastRow() - 1), 13).getValues(); let row = null; for (let i = 0; i < v.length; i++) if (String(v[i][0]) === String(p.id)) row = v[i];

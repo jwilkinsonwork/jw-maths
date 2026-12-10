@@ -10,7 +10,7 @@ RTDB = {}
 LINKS = []
 ERRORS = []
 AUTH_OFF = {"on": False}
-UTESTS = []; ADMINS = []; SETTINGS = {"parentOn": False, "bqDays": 7, "pmark": "box"}; STUCK = []; EXTRA = {}; BQ = []; NOTES = []; REPLIES = []; BQINK = {}; NOTEINK = {}
+UTESTS = []; UVOIDS = []; ADMINS = []; SETTINGS = {"parentOn": False, "bqDays": 7, "pmark": "box"}; STUCK = []; EXTRA = {}; BQ = []; NOTES = []; REPLIES = []; BQINK = {}; NOTEINK = {}
 import uuid
 import hashlib
 ACCOUNTS = []; OWNER = {"user": ""}; OWNERS = {}
@@ -296,7 +296,7 @@ class H(BaseHTTPRequestHandler):
         if q.get("t") == "utests":
             w = who(q)
             if not w: return self.send({"ok": False, "error": "key"})
-            return self.send({"ok": True, "rows": [{k: v for k, v in t.items() if k != "items"} for t in UTESTS if may_see(w, t["cls"])]})
+            return self.send({"ok": True, "rows": [{k: v for k, v in t.items() if k != "items"} for t in UTESTS if may_see(w, t["cls"])], "voids": [v for v in UVOIDS if may_see(w, v["cls"])]})
         if q.get("t") == "utest":
             t = next((x for x in UTESTS if x["id"] == q.get("id")), None)
             if not t: return self.send({"ok": False, "error": "id"})
@@ -326,7 +326,8 @@ class H(BaseHTTPRequestHandler):
             cl = {l: {"at": v["at"], "n": len(v["who"])} for l, v in done.items() if len(v["who"]) >= 2}
             lv = EXTRA.get(c + "|" + nk(n), {}).get("level")
             due = {"level": rule_of(c)["level"] if lv is None else lv, "thr": rule_of(c)["thr"], "sets": [{"lesson": x["lesson"], "title": x["title"], "at": x["at"], "due": x["due"]} for x in SETS if x["cls"] == c and (c + "|" + nk(n) + "|" + x["lesson"]) not in EXCUSED]}
-            return self.send({"ok": True, "due": due, "redo": [r for r in redo_of(c, n) if r["status"] in ("open", "done")], "parent": parent, "rows": [b["row"] for b in BOOKS if b["row"][3] == c and nk(b["row"][4]) == nk(n)], "stats": {b["row"][7]: json.dumps(b.get("stats")) for b in BOOKS if b["row"][3] == c and nk(b["row"][4]) == nk(n) and b.get("stats")}, "notes": notes, "bq": bq, "tests": [{k: t.get(k) for k in ("unit", "at", "score", "max", "inTime", "secs", "dg")} for t in UTESTS if t["cls"] == c and nk(t["name"]) == nk(n)], "links": LINKS, "settings": SETTINGS, "classLessons": cl, "qf": [dict(x, ink="1" if x.get("ink") else "") for x in QF if x["cls"] == c and nk(x["name"]) == nk(n) and x["kind"] != "ok"]})
+            rest = any(str(g).lower() == "rest breaks" for g in EXTRA.get(ekey(c, n), {}).get("groups", []))
+            return self.send({"ok": True, "rest": rest, "due": due, "redo": [r for r in redo_of(c, n) if r["status"] in ("open", "done")], "parent": parent, "rows": [b["row"] for b in BOOKS if b["row"][3] == c and nk(b["row"][4]) == nk(n)], "stats": {b["row"][7]: json.dumps(b.get("stats")) for b in BOOKS if b["row"][3] == c and nk(b["row"][4]) == nk(n) and b.get("stats")}, "notes": notes, "bq": bq, "tests": [{k: t.get(k) for k in ("unit", "at", "score", "max", "inTime", "secs", "dg")} for t in UTESTS if t["cls"] == c and nk(t["name"]) == nk(n)], "links": LINKS, "settings": SETTINGS, "classLessons": cl, "qf": [dict(x, ink="1" if x.get("ink") else "") for x in QF if x["cls"] == c and nk(x["name"]) == nk(n) and x["kind"] != "ok"]})
         if q.get("t") == "staff":
             w = who(q)
             if not w: return self.send({"ok": False, "error": "key"})
@@ -719,6 +720,12 @@ class H(BaseHTTPRequestHandler):
             except Exception: auto = "check by hand"
             i = uuid.uuid4().hex[:13]; BQ.append({"id": i, "at": now_ms(), "cls": c, "name": n, "lesson": L2, "attempt": len(mine) + 1, "qid": d.get("qid", ""), "q": d.get("q", ""), "model": d.get("model", ""), "ans": d.get("ans", ""), "auto": auto, "status": "waiting", "fb": "", "markedAt": 0})
             BQINK[i] = {"ink": d["ink"], "fb": ""}; return self.send({"ok": True, "id": i, "attempt": len(mine) + 1})
+        if d.get("t") == "utvoid":
+            c = (d.get("cls") or "").upper(); n = d.get("name") or ""
+            if not any(x["cls"] == c and nk(x["name"]) == nk(n) and x["code"] == d.get("code") for x in CLASSES): return self.send({"ok": False, "error": "code"})
+            if any(v["cls"] == c and nk(v["name"]) == nk(n) and v["unit"] == d.get("unit") and v["started"] == d.get("started") for v in UVOIDS): return self.send({"ok": True, "dup": True})
+            UVOIDS.append({"id": uuid.uuid4().hex[:13], "at": now_ms(), "cls": c, "name": n, "unit": d.get("unit"), "unitName": d.get("unitName", ""), "why": d.get("why", ""), "reached": d.get("reached", 0), "answered": d.get("answered", 0), "of": d.get("of", 0), "secs": d.get("secs", 0), "started": d.get("started", 0)})
+            return self.send({"ok": True})
         if d.get("t") == "utest":
             c = (d.get("cls") or "").upper(); n = d.get("name") or ""
             if not any(x["cls"] == c and nk(x["name"]) == nk(n) and x["code"] == d.get("code") for x in CLASSES): return self.send({"ok": False, "error": "code"})

@@ -91,6 +91,7 @@ const HOME = (() => {
     kw: '<path d="M3 19l5-14 5 14"/><path d="M5 14h6"/><path d="M15 12a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM18 11v8"/>', how: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
     ut: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 11h6M9 15h4"/>', fb: '<path d="M4 5h16v11H9l-5 4z"/>' };
   function page(inner, who, plain) {
+    if (RUN && !RUN.allow) RUN.stop("left", "Left the test page");
     if (!who || plain) {
       app.innerHTML = `<header class="bar">${BRAND(30)}<span class="sp"></span>${who ? reloadBtn() : ""}${darkBtn()}${who ? `<span class="who">${who.parent ? "Parent of " : ""}${E(who.name)} · ${E(who.cls)}</span><button type="button" class="ghost" data-out>Sign out</button>` : ""}</header><main>${inner}</main><footer>© J. Wilkinson 2026 · All rights reserved</footer>`;
     } else {
@@ -336,7 +337,7 @@ const HOME = (() => {
 
 
   function home(notShared) {
-    NAV = "home";
+    NAV = "home"; if (me && !me.parent && !RUN) { try { leftovers(); } catch (e) { /* the page still works */ } } // a test left running (closed or refreshed) is stopped before the page lists it
     const H = homeData(), { P, L, CLx, latest, missed, units, bqRow, openBtn } = H;
     const notes = (D.notes || []).slice().sort((a, b) => b.at - a.at), fresh = notes.filter((n) => !n.seen).length, todo = notes.filter((n) => n.ask && !n.reply).length;
     let W = null; try { W = setWork(L); } catch (e) { if (window.JWREPORT) window.JWREPORT("Set work: " + e.message, ""); }
@@ -356,7 +357,7 @@ const HOME = (() => {
     try { bindNext(L); } catch (e) { /* the rest of the page still works */ }
     try { bindChart(units); } catch (e) { /* the rest of the page still works */ }
     try { bindRedo(L, P); } catch (e) { /* the rest of the page still works */ }
-    if (!P) testFlush();
+    if (!P) { testFlush(); sendVoids(); }
     app.querySelectorAll(".duecard [data-open]").forEach((b) => (b.onclick = () => openLesson(L.find((x) => x.id === b.dataset.open) || (D.links || []).find((x) => x.id === b.dataset.open), "student")));
     app.querySelectorAll(".latest [data-bq]").forEach((b) => (b.onclick = () => bookQuestion(L.find((x) => x.id === b.dataset.bq))));
     app.querySelectorAll(".latest [data-open], .missed [data-open]").forEach((b) => (b.onclick = () => openLesson(L.find((x) => x.id === b.dataset.open), "student")));
@@ -811,23 +812,70 @@ const HOME = (() => {
   }
   async function testStart(L, u) {
     if (me.parent) return;
-    const going = lsGet(tKey(u.k), null); if (going && going.items && going.items.length && going.v === 2) return testRun(L, u, going);
+    const going = lsGet(tKey(u.k), null);
+    if (going && going.items && going.items.length && going.v === 2) return testRun(L, u, going); // started before the uninterrupted rule
+    if (going && going.items && going.items.length && going.v === 3) { if (!D.rest) return testVoided(L, u, going, going.why || "Left the test page"); return testPaused(L, u, going); }
     const y = yearOf(), choose = y >= 10;
     const body = view(`${u.name}: unit test`, `${TEST_N.easy + TEST_N.medium + TEST_N.hard} questions · aim for ${TEST_MIN} minutes`,
       `<section class="card ut-start"><ul><li>Questions get harder as you go. Each one shows how many marks it's worth.</li><li>You won't see whether an answer is right until you hand in the whole test.</li><li>Some questions are broken into steps, each with its own box and mark. A right final answer gets all the marks.</li><li>When a question asks "Is … right?", you need the Yes/No <b>and</b> the number that shows it: the Yes/No mark only counts if your number is right.</li><li>A timer shows how long you've taken. You can keep going after ${TEST_MIN} minutes; your results show the marks you had at ${TEST_MIN} minutes and at the end.</li><li>Write any working on paper or a mini whiteboard${choose ? "" : ". <b>No calculator.</b>"}</li></ul>
+        ${D.rest ? `<div class="ut-warn rest"><b>You can take rest breaks.</b> The test opens full screen. If you leave it (another tab, minimising, closing the lid or leaving full screen), the test pauses and the clock stops. Come back to carry on.</div>`
+          : `<div class="ut-warn"><b>Take the test in one go.</b> It opens full screen. Once you start, stay on it until you hand in. Switching to another tab or app, minimising, closing the lid, refreshing the page or leaving full screen <b>ends the test</b>: that attempt won't count, and your teacher sees that it was stopped. You can then start a new test with different questions.</div>`}
         ${choose ? `<div class="ut-calc" role="radiogroup" aria-label="Calculator"><label><input type="radio" name="calc" value="0" checked> Non-calculator</label><label><input type="radio" name="calc" value="1"> Calculator allowed</label></div>` : ""}
         <button type="button" class="go" data-begin>Start the test</button><div class="err" data-err role="alert"></div></section>`);
-    body.querySelector("[data-begin]").onclick = async (e) => { const er = body.querySelector("[data-err]"); e.target.disabled = true; er.textContent = "Getting your questions…";
+    body.querySelector("[data-begin]").onclick = async (e) => { const er = body.querySelector("[data-err]");
+      const fs = await goFull(); if (!fs && narrow()) { er.textContent = "Make the window full size first (not split screen), then press Start."; return; }
+      e.target.disabled = true; er.textContent = "Getting your questions…";
       try { const bank = await testBank(u.k), calc = choose && body.querySelector('input[name="calc"]:checked').value === "1", ids = u.ls.map((x) => x.id).filter((id) => bank.lessons[id]);
         if (!ids.length) throw new Error("none"); const items = buildTest(bank, ids, calc);
-        const st = { v: 2, unit: u.k, name: u.name, calc, start: Date.now(), items, ans: items.map(() => []), at: items.map(() => 0), snap: null }; lsSet(tKey(u.k), st); testRun(L, u, st); }
-      catch (x) { e.target.disabled = false; er.textContent = "Couldn't get the questions. Check you're online and try again."; } };
+        const st = { v: 3, unit: u.k, name: u.name, calc, start: Date.now(), items, ans: items.map(() => []), at: items.map(() => 0), snap: null, fs, paused: 0 }; lsSet(tKey(u.k), st); testRun(L, u, st); }
+      catch (x) { e.target.disabled = false; er.textContent = "Couldn't get the questions. Check you're online and try again."; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } };
+  }
+  // ---- taking a test in one go: full screen, and leaving it (tab, app, lid, refresh, full screen, split screen) ends it, or pauses it for students with rest breaks ----
+  let RUN = null;
+  const narrow = () => { try { const w = window.outerWidth; return screen.availWidth > 0 && w > 0 && w < screen.availWidth * 0.8; } catch (e) { return false; } }; // the browser window much narrower than the screen: split screen
+  async function goFull() { const el = document.documentElement; if (!document.fullscreenEnabled || !el.requestFullscreen) return false; if (document.fullscreenElement) return true;
+    try { await el.requestFullscreen(); return !!document.fullscreenElement; } catch (e) { return false; } }
+  const elapsed = (st) => Date.now() - st.start - (st.paused || 0);
+  function guard(L, u, st) {
+    const on = (t, ev, f) => (t.addEventListener(ev, f), () => t.removeEventListener(ev, f)), offs = [];
+    if (st.v !== 3) return { st, allow: false, done: false }; // tests started before the rule: as before
+    const R = RUN = { st, allow: false, done: false, stop: (kind, why) => { if (R.done) return; R.done = true; offs.forEach((f) => f()); if (R.offs) R.offs(); RUN = null; clearInterval(R.tm);
+      if (D.rest) { st.leftAt = Date.now(); st.why = why; lsSet(tKey(u.k), st); return testPaused(L, u, st); }
+      st.why = why; lsSet(tKey(u.k), st); return testVoided(L, u, st, why); } };
+    offs.push(on(document, "visibilitychange", () => { if (document.hidden) R.stop("away", "Left the page (another tab or app, minimised, or the lid closed)"); }));
+    offs.push(on(document, "fullscreenchange", () => { if (st.fs && !document.fullscreenElement) R.stop("away", "Left full screen"); }));
+    offs.push(on(window, "resize", () => { if (!st.fs && narrow()) R.stop("away", "Made the window smaller (split screen)"); }));
+    offs.push(on(window, "pagehide", () => { st.why = "Closed or refreshed the page"; lsSet(tKey(u.k), st); }));
+    return R;
+  }
+  function voidRec(st, why) { const ans = st.at.map((t, i) => (t ? i : -1)).filter((i) => i >= 0);
+    return { unit: st.unit, unitName: st.name, why, reached: ans.length ? Math.max(...ans) + 1 : 0, answered: ans.length, of: st.items.length, secs: Math.round(elapsed(st) / 1000), started: st.start }; }
+  async function sendVoids() { const q = lsGet("jw-voidq:" + myKey(), []); if (!q.length || me.parent) return; const left = [];
+    for (const r of q) { try { const j = await post(Object.assign({ t: "utvoid", cls: me.cls, name: me.name, code: me.code }, r)); if (!j || !j.ok) left.push(r); } catch (e) { left.push(r); } }
+    lsSet("jw-voidq:" + myKey(), left); }
+  function voidIt(st, why) { // keeps a record (no score), and the questions count as seen so the next test is different
+    lsSet("jw-voidq:" + myKey(), lsGet("jw-voidq:" + myKey(), []).concat([voidRec(st, why)]));
+    lsSet(tHist(st.unit), lsGet(tHist(st.unit), []).concat([st.items.map((it) => it.key)]).slice(-4)); lsSet(tKey(st.unit), null);
+    D.voids = (D.voids || []).concat([{ unit: st.unit, at: Date.now(), why }]); sendVoids(); }
+  function testVoided(L, u, st, why) {
+    voidIt(st, why); if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    const body = view(`${u.name}: test stopped`, "", `<section class="card ut-void"><h2>This attempt doesn't count</h2><p>The test stopped because: <b>${E(why)}</b>.</p><p>Unit tests have to be taken in one go, so this attempt has no score. Your teacher can see that it was stopped and when.</p><p>When you're ready, start a new test. It has different questions. Stay on it until you hand in.</p>
+      <div class="ut-end"><button type="button" class="go" data-again>Start a new test</button><button type="button" class="link" data-all>All unit tests</button></div></section>`);
+    body.querySelector("[data-again]").onclick = () => testStart(L, u); body.querySelector("[data-all]").onclick = () => testsView(L);
+  }
+  function testPaused(L, u, st) { // students with rest breaks: the clock stopped when they left
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    const body = view(`${u.name}: test paused`, "", `<section class="card ut-void rest"><h2>Your test is paused</h2><p>The clock stopped when you left the test. Your answers are saved.</p><p>It's on ${mmss(elapsed(st) / 1000 - (st.leftAt ? (Date.now() - st.leftAt) / 1000 : 0))}. Carry on when you're ready.</p>
+      <div class="ut-end"><button type="button" class="go" data-carry>Carry on with the test</button><span class="err" data-err></span></div></section>`);
+    body.querySelector("[data-carry]").onclick = async () => { const fs = await goFull(); if (!fs && narrow()) { body.querySelector("[data-err]").textContent = "Make the window full size first (not split screen)."; return; }
+      if (st.leftAt) { st.paused = (st.paused || 0) + (Date.now() - st.leftAt); st.leftAt = 0; } st.fs = fs; st.why = ""; lsSet(tKey(u.k), st); testRun(L, u, st); };
   }
   const boxHTML = (p, id) => (p.t === "num" || p.t === "ex" || p.t === "ratio" ? `<input id="${id}" type="text" ${p.t === "ratio" ? "" : 'inputmode="decimal" '}autocomplete="off" placeholder="${p.t === "ratio" ? "e.g. 3 : 5" : "Answer"}">`
     : p.t === "yn" ? `<span class="ut-pick"><button type="button" data-v="true">Yes</button><button type="button" data-v="false">No</button></span>` : `<span class="ut-pick">${(p.o || []).map((o, k) => `<button type="button" data-v="${k}">${E(o)}</button>`).join("")}</span>`);
   const partsHTML = (ps, pre) => ps.map((p, j) => `<div class="ut-p${j === ps.length - 1 && ps.length > 1 && ps[0].sk ? " fin" : ""}" data-j="${j}">${p.l ? `<label for="${pre}-${j}">${E(p.l)}</label>` : ""}${boxHTML(p, `${pre}-${j}`)}</div>`).join("");
   function testRun(L, u, st) {
     const total = st.items.reduce((a, it) => a + it.m, 0), lim = TEST_MIN * 60;
+    if (RUN) { RUN.allow = true; RUN.done = true; RUN = null; }
     const body = view(`${u.name}: unit test`, `${st.items.length} questions · ${total} marks${st.calc ? " · calculator allowed" : " · no calculator"}`,
       `<div class="ut-bar" role="timer" aria-live="off"><span data-clock>0:00</span><span class="ut-of">of ${TEST_MIN}:00</span><span class="sp"></span><span data-done>0 of ${st.items.length} answered</span></div>
       <ol class="ut-qs">${st.items.map((it, i) => `<li class="ut-q ${it.level}" data-i="${i}"><div class="ut-qh"><span class="ut-n">${i + 1}</span><p>${E(it.q.q)}</p><span class="ut-m">[${it.m} mark${it.m > 1 ? "s" : ""}]</span></div>${it.q.svg ? `<div class="ut-svg">${it.q.svg}</div>` : ""}
@@ -842,15 +890,22 @@ const HOME = (() => {
     body.querySelectorAll(".ut-pick [data-v]").forEach((b) => { const pe = b.closest(".ut-p"), i = +pe.closest(".ut-q").dataset.i, j = +pe.dataset.j;
       b.onclick = () => { pe.querySelectorAll("[data-v]").forEach((z) => z.setAttribute("aria-pressed", String(z === b))); setA(i, j, JSON.parse(b.dataset.v)); }; });
     const clock = body.querySelector("[data-clock]"), bar = body.querySelector(".ut-bar");
-    const tick = () => { if (!app.contains(clock)) return clearInterval(tm); const s = (Date.now() - st.start) / 1000; clock.textContent = mmss(s);
+    const tick = () => { if (!app.contains(clock)) return clearInterval(tm); const s = elapsed(st) / 1000; clock.textContent = mmss(s);
       if (s >= lim) { bar.classList.add("over"); if (!st.snap) { st.snap = JSON.parse(JSON.stringify(st.ans)); keep(); } } };
-    const tm = setInterval(tick, 1000); tick(); count();
+    const tm = setInterval(tick, 1000); tick(); count(); const G = guard(L, u, st); G.tm = tm;
+    if (st.v === 3) { // the menu, Home, Refresh and Sign out need a second press during the test
+      let armed = null, tmo = 0; const warnEl = document.createElement("div"); warnEl.className = "ut-leave"; warnEl.setAttribute("role", "alert"); warnEl.hidden = true; bar.after(warnEl);
+      const cap = (e) => { const t = e.target.closest && e.target.closest("[data-nav], .xview [data-back], [data-out], [data-reload]"); if (!t || !RUN) return;
+        if (armed === t) { armed = null; return; } e.preventDefault(); e.stopImmediatePropagation(); armed = t; clearTimeout(tmo);
+        warnEl.textContent = D.rest ? "Leaving pauses your test. Press it again to leave." : "Leaving ends your test and it won't count. Press it again to leave, or carry on with the test."; warnEl.hidden = false;
+        tmo = setTimeout(() => { armed = null; warnEl.hidden = true; }, 5000); };
+      app.addEventListener("click", cap, true); G.offs = () => app.removeEventListener("click", cap, true); }
     body.querySelector("[data-finish]").onclick = () => { const left = st.items.length - count(), er = body.querySelector("[data-ferr]");
       if (left && !er.dataset.sure) { er.dataset.sure = "1"; er.textContent = `${left} question${left === 1 ? " isn't" : "s aren't"} fully answered. Press again to hand in anyway.`; return; }
-      clearInterval(tm); testFinish(L, u, st); };
+      clearInterval(tm); G.allow = true; G.done = true; if (G.offs) G.offs(); RUN = null; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); testFinish(L, u, st); };
   }
   async function testFinish(L, u, st) {
-    const end = Date.now(), secs = Math.round((end - st.start) / 1000), lim = TEST_MIN * 60, snap = st.snap || st.ans;
+    const end = Date.now(), secs = Math.round(elapsed(st) / 1000), lim = TEST_MIN * 60, snap = st.snap || st.ans;
     const M = st.items.map((it, i) => markParts(it, st.ans[i])), marks = M.map((x) => x[0]), inTime = st.items.reduce((a, it, i) => a + markQ(it, snap[i]), 0), score = marks.reduce((a, b) => a + b, 0), max = st.items.reduce((a, it) => a + it.m, 0);
     const dg = st.items.map((it, i) => { const ps = partsOf(it), miss = it.v === "s" ? ps.findIndex((p, j) => j < ps.length - 1 && !M[i][1][j]) : -1; return [it.level, it.q.sp ? it.v : "", marks[i] === it.m ? 1 : 0, miss >= 0 ? ps[miss].sk || "" : "", it.key]; });
     const res = { unit: st.unit, unitName: st.name, score, max, inTime: secs > lim ? inTime : score, secs, calc: !!st.calc, dg,
@@ -879,6 +934,12 @@ const HOME = (() => {
     body.querySelectorAll("[data-plan]").forEach((b) => (b.onclick = () => planView(L, u)));
     body.querySelector("[data-again]").onclick = () => testStart(L, u); body.querySelector("[data-all]").onclick = () => testsView(L);
   }
+  function leftovers() { // a test still marked as running when the home page opens was closed or refreshed: it doesn't count (with rest breaks it waits, paused)
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!k || k.indexOf(`jw-test:${myKey()}:`) !== 0) continue; const st = lsGet(k, null);
+      if (!st || st.v !== 3 || !st.items || !st.items.length) continue;
+      if (D.rest) { if (!st.leftAt) { st.leftAt = Date.now(); st.why = st.why || "Closed or refreshed the page"; lsSet(k, st); } continue; }
+      voidIt(st, st.why || "Closed or refreshed the page"); i = -1; }
+    sendVoids(); }
   async function testFlush() { const q = lsGet("jw-testq:" + myKey(), []); if (!q.length || me.parent) return; const left = [];
     for (const r of q) { try { const j = await post(Object.assign({ t: "utest", cls: me.cls, name: me.name, code: me.code }, r)); if (!j || !j.ok) left.push(r); } catch (e) { left.push(r); } }
     lsSet("jw-testq:" + myKey(), left); }
