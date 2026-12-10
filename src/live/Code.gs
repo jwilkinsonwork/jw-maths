@@ -7,7 +7,7 @@
  */
 const TEACHER_KEY_HERE = "CHANGE-THIS-WORD";   // your key. Type it here once: the script remembers it, so later versions can be pasted in without retyping it.
 const FOLDER_NAME = "JW Maths hand-ins";
-const SCRIPT_VERSION = "10 Dec 2026 n (Finished marking: takes marked practice questions off To mark; includes m, l, k, j and i)";
+const SCRIPT_VERSION = "10 Dec 2026 o (My mistakes: saves each student's revision of their mistakes; includes n, m, l, k, j and i)";
 // where the lessons themselves come from: built once, then every lesson page fetches the current copy through this script
 const TEACHER_KEY = teacherKey();
 function teacherKey() { // a key typed on line 8 is saved; when line 8 still says CHANGE-THIS-WORD, the saved key is used
@@ -75,6 +75,7 @@ function doPost(e) {
   if (d.t === "redocancel") return out(redoCancel(d));
   if (d.t === "notedel") return out(noteDelete(d));
   if (d.t === "notereply") return out(noteReply(d));
+  if (d.t === "rev") return out(revSave(d));
   if (d.t === "groups") return out(saveGroups(d));
   if (d.t === "parentcodes") return out(parentCodes(d));
   if (d.t === "settings") return out(saveSettings(d));
@@ -641,7 +642,8 @@ function mine(p) {
   } catch (e) { due = null; }
   let qf = []; try { qf = qfRows().filter(me).filter(function (x) { return x.kind !== "ok" && x.kind !== "done"; }).map(function (x) { return Object.assign({}, x, { ink: x.ink ? "1" : "" }); }); } catch (e) { /* none yet */ } // ink stays out: the Feedback page reads it from the book when a card is opened
   let rest = false; try { const ex = extras()[cls + "|" + nameKey(name)]; rest = !!(ex && (ex.groups || []).some(function (g) { return String(g).toLowerCase() === "rest breaks"; })); } catch (e) { rest = false; } // allowed rest breaks in tests: leaving pauses the test
-  return { ok: true, parent: parent, rest: rest, rows: own, stats: stats, notes: notes, bq: bq, tests: tests, redo: redo, links: lessonLinks(), settings: settings(), classLessons: classLessons, due: due, qf: qf };
+  let rev = []; try { rev = revRows().filter(me); } catch (e) { /* none yet */ }
+  return { ok: true, parent: parent, rest: rest, rows: own, stats: stats, notes: notes, bq: bq, tests: tests, redo: redo, links: lessonLinks(), settings: settings(), classLessons: classLessons, due: due, qf: qf, rev: rev };
 }
 // each chapter's progress record (the Books sheet's last column), by file id. Kept in the cache (6 hours) so a whole class
 // signing in doesn't read the sheet each time; on a miss the sheet's last three columns are read once and cached for everyone.
@@ -695,6 +697,19 @@ function noteDelete(d) {
   const sh = sheetOf("Notes", NOTE_HEAD), v = sh.getDataRange().getValues(); for (let i = v.length - 1; i >= 1; i--) if (String(v[i][0]) === String(d.id) && mayEdit(w, v[i][2])) sh.deleteRow(i + 1);
   return { ok: true };
 }
+// ---------- My mistakes: each student marks the questions they've revised ("got it" or "not yet") ----------
+const REV_HEAD = ["When", "Class", "Student", "Unit", "Lesson", "Question", "Status"];
+function revRows() { return rowsOf("Revision", REV_HEAD).map(function (r) { return { at: new Date(r[0]).getTime(), cls: cleanCls(r[1]), name: cleanName(r[2]), unit: String(r[3] || ""), lesson: String(r[4] || ""), k: String(r[5] || ""), st: String(r[6] || "") }; }); }
+function revSave(d) {
+  if (!canRead(d) || d.key) return { ok: false, error: "code" };
+  const cls = cleanCls(d.cls), name = cleanName(d.name), lesson = clean(d.lesson, 12), k = String(d.k || "").replace(/[^\w\-~.]/g, "").slice(0, 40), st = d.st === "got" ? "got" : "not"; if (!lesson || !k) return { ok: false, error: "empty" };
+  const lock = LockService.getScriptLock(); if (!lock.tryLock(10000)) return { ok: false, error: "busy" };
+  try { const sh = sheetOf("Revision", REV_HEAD), v = sh.getDataRange().getValues(); let row = -1;
+    for (let i = 1; i < v.length; i++) if (cleanCls(v[i][1]) === cls && nameKey(v[i][2]) === nameKey(name) && String(v[i][4]) === lesson && String(v[i][5]) === k) row = i;
+    const vals = [new Date(), cls, name, clean(d.unit, 8), lesson, k, st]; if (row > 0) sh.getRange(row + 1, 1, 1, 7).setValues([vals]); else sh.appendRow(vals);
+  } finally { lock.releaseLock(); }
+  return { ok: true };
+}
 function noteReply(d) {
   if (!canRead(d) || d.key) return { ok: false, error: "code" };
   const cls = cleanCls(d.cls), name = cleanName(d.name), text = String(d.text || "").trim().slice(0, 2000); if (!text) return { ok: false, error: "empty" };
@@ -730,6 +745,7 @@ function analysisData(p) {
   const cl = classLists(), classes = {}; Object.keys(cl).forEach(function (c) { if (maySee(w, c)) classes[c] = cl[c]; });
   return { ok: true, at: Date.now(), classes: classes, groups: groups, links: lessonLinks(), chapters: chapters, settings: settings(), holidays: holidays(),
     bq: bqRows().filter(see).map(function (b) { return { cls: b.cls, name: b.name, lesson: b.lesson, attempt: b.attempt, status: b.status, at: b.at, markedAt: b.markedAt, auto: b.auto }; }),
+    rev: (function () { try { return revRows().filter(see); } catch (e) { return []; } })(),
     notes: noteRows().filter(see).map(function (n) { return { cls: n.cls, name: n.name, at: n.at, ask: n.ask }; }), replies: replyRows().filter(see).map(function (x) { return { cls: x.cls, name: x.name, at: x.at, answered: !!x.text }; }) };
 }
 

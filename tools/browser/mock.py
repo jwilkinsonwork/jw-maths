@@ -5,7 +5,9 @@ import json, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 LIVE = {}; KEY = "owl"; HANDINS = []
-CLASSES = []; BOOKS = []; MON = {}; MV = {}; GBALL = {}; SAVES = {}; DRAFTS = {}
+CLASSES = []; BOOKS = []
+REV = []; MON = {}; MV = {}; GBALL = {}; SAVES = {}; DRAFTS = {}
+REVS = []
 RTDB = {}
 LINKS = []
 ERRORS = []
@@ -343,7 +345,7 @@ class H(BaseHTTPRequestHandler):
             lv = EXTRA.get(c + "|" + nk(n), {}).get("level")
             due = {"level": rule_of(c)["level"] if lv is None else lv, "thr": rule_of(c)["thr"], "sets": [{"lesson": x["lesson"], "title": x["title"], "at": x["at"], "due": x["due"]} for x in SETS if x["cls"] == c and (c + "|" + nk(n) + "|" + x["lesson"]) not in EXCUSED]}
             rest = any(str(g).lower() == "rest breaks" for g in EXTRA.get(ekey(c, n), {}).get("groups", []))
-            return self.send({"ok": True, "rest": rest, "due": due, "redo": [r for r in redo_of(c, n) if r["status"] in ("open", "done")], "parent": parent, "rows": [b["row"] for b in BOOKS if b["row"][3] == c and nk(b["row"][4]) == nk(n)], "stats": {b["row"][7]: json.dumps(b.get("stats")) for b in BOOKS if b["row"][3] == c and nk(b["row"][4]) == nk(n) and b.get("stats")}, "notes": notes, "bq": bq, "tests": [{k: t.get(k) for k in ("unit", "at", "score", "max", "inTime", "secs", "dg")} for t in UTESTS if t["cls"] == c and nk(t["name"]) == nk(n)], "links": LINKS, "settings": SETTINGS, "classLessons": cl, "qf": [dict(x, ink="1" if x.get("ink") else "") for x in QF if x["cls"] == c and nk(x["name"]) == nk(n) and x["kind"] != "ok"]})
+            return self.send({"ok": True, "rev": [r for r in REVS if r["cls"] == c and r["name"].lower() == n.lower()], "rest": rest, "due": due, "redo": [r for r in redo_of(c, n) if r["status"] in ("open", "done")], "parent": parent, "rows": [b["row"] for b in BOOKS if b["row"][3] == c and nk(b["row"][4]) == nk(n)], "stats": {b["row"][7]: json.dumps(b.get("stats")) for b in BOOKS if b["row"][3] == c and nk(b["row"][4]) == nk(n) and b.get("stats")}, "notes": notes, "bq": bq, "tests": [{k: t.get(k) for k in ("unit", "at", "score", "max", "inTime", "secs", "dg")} for t in UTESTS if t["cls"] == c and nk(t["name"]) == nk(n)], "links": LINKS, "settings": SETTINGS, "classLessons": cl, "qf": [dict(x, ink="1" if x.get("ink") else "") for x in QF if x["cls"] == c and nk(x["name"]) == nk(n) and x["kind"] != "ok"]})
         if q.get("t") == "staff":
             w = who(q)
             if not w: return self.send({"ok": False, "error": "key"})
@@ -388,7 +390,7 @@ class H(BaseHTTPRequestHandler):
                 if may_see(w, x["cls"]): o.setdefault(x["cls"], []).append(x["name"])
             see = lambda x: may_see(w, x["cls"])
             return self.send({"ok": True, "at": now_ms(), "classes": {k: sorted(v) for k, v in o.items()}, "groups": {k: v["groups"] for k, v in EXTRA.items() if may_see(w, k.split("|")[0])}, "links": LINKS, "chapters": ch, "settings": SETTINGS, "holidays": HOLS,
-                "bq": [{k: b[k] for k in ("cls", "name", "lesson", "attempt", "status", "at", "markedAt", "auto")} for b in BQ if see(b)], "notes": [{"cls": x["cls"], "name": x["name"], "at": x["at"], "ask": x["ask"]} for x in NOTES if see(x)], "replies": [{"cls": x["cls"], "name": x["name"], "at": x["at"], "answered": bool(x["text"])} for x in REPLIES if see(x)]})
+                "rev": [r for r in REVS if see(r)], "bq": [{k: b[k] for k in ("cls", "name", "lesson", "attempt", "status", "at", "markedAt", "auto")} for b in BQ if see(b)], "notes": [{"cls": x["cls"], "name": x["name"], "at": x["at"], "ask": x["ask"]} for x in NOTES if see(x)], "replies": [{"cls": x["cls"], "name": x["name"], "at": x["at"], "answered": bool(x["text"])} for x in REPLIES if see(x)]})
         if q.get("t") == "roster":
             w = who(q)
             if not w: return self.send({"ok": False, "error": "key"})
@@ -620,6 +622,7 @@ class H(BaseHTTPRequestHandler):
             CLASSES[:] = [x for x in CLASSES if x["cls"] != "ZZLOAD"]; BOOKS[:] = [b for b in BOOKS if b["row"][3] != "ZZLOAD"]; return self.send({"ok": True, "folders": 3})
         if d.get("t") == "seed":  # tests only: lessons already handed in, with their results
             for b in d.get("books", []): BOOKS.append(b)
+            for t in d.get("utests", []): UTESTS.append(t)
             return self.send({"ok": True})
         if d.get("t") == "accounts":
             if (who(d) or {}).get("role") != "owner": return self.send({"ok": False, "error": "key"})
@@ -786,6 +789,13 @@ class H(BaseHTTPRequestHandler):
         if d.get("t") == "notedel":
             w = who(d)
             NOTES[:] = [x for x in NOTES if not (x["id"] == d.get("id") and may_edit(w, x["cls"]))]; return self.send({"ok": True})
+        if d.get("t") == "rev":
+            if d.get("key"): return self.send({"ok": False, "error": "code"})
+            c, n = (d.get("cls") or "").upper(), d.get("name") or ""
+            for r in REVS:
+                if r["cls"] == c and r["name"].lower() == n.lower() and r["lesson"] == d.get("lesson") and r["k"] == d.get("k"): r.update(at=now_ms(), st="got" if d.get("st") == "got" else "not"); break
+            else: REVS.append({"at": now_ms(), "cls": c, "name": n, "unit": d.get("unit", ""), "lesson": d.get("lesson"), "k": d.get("k"), "st": "got" if d.get("st") == "got" else "not"})
+            return self.send({"ok": True})
         if d.get("t") == "notereply":
             if not can(d) or d.get("key"): return self.send({"ok": False, "error": "code"})
             c, n = d["cls"].upper(), d["name"]

@@ -231,7 +231,7 @@ const HOME = (() => {
     catch (e) { return access(oldScript(e) ? "Your teacher needs to update the live class script." : "Couldn't open your lessons. Check you're online, then sign in.", true); }
     me = s; hsWrite("s", Object.assign({ at: s.at || Date.now() }, s)); home();
   }
-  async function reload() { try { const j = await get(Object.assign({ t: "mine" }, me.parent ? { cls: me.cls, name: me.name, pcode: me.pcode } : { cls: me.cls, name: me.name, code: me.code })); if (j.ok) D = j; } catch (e) { /* keep what's shown */ } home(); }
+  async function reload(then) { try { const j = await get(Object.assign({ t: "mine" }, me.parent ? { cls: me.cls, name: me.name, pcode: me.pcode } : { cls: me.cls, name: me.name, code: me.code })); if (j.ok) D = j; } catch (e) { /* keep what's shown */ } (typeof then === "function" ? then : home)(); }
   const classYear = (c) => (String(c || "").match(/^(\d{1,2})/) || [])[1] || "";
   function visibleLessons() {
     const cls = String(me.cls || "").toUpperCase(), yr = classYear(cls);
@@ -804,24 +804,90 @@ const HOME = (() => {
   function testsView(L) {
     const U = testUnits(L), mine = D.tests || [];
     const body = view("Unit tests", `${TEST_N.easy + TEST_N.medium + TEST_N.hard} questions from the lessons you've had in a unit, easy first and harder at the end; harder questions are worth more marks. Aim to finish in ${TEST_MIN} minutes. Nothing is marked until you hand in the whole test; then you see your marks and how to do any you got wrong. Take it as often as you like: the questions change every time.`,
-      U.length ? U.map((u) => { const t = mine.filter((x) => x.unit === u.k), best = t.length ? Math.max(...t.map((x) => x.score)) : null, last = t[t.length - 1], going = lsGet(tKey(u.k), null), G = diagGroup(t);
-        return `<section class="ut"><div><h3>${E(u.name)}</h3><p>${u.ls.length} lesson${u.ls.length === 1 ? "" : "s"} · ${t.length ? `${t.length} attempt${t.length === 1 ? "" : "s"} · best ${best}/${last.max} · last ${day(last.at)}` : "not tried yet"}${t.length ? ` · <b>${E(G.title)}</b>` : ""}</p></div><span class="ut-btns">${G.g === "planning" ? `<button type="button" class="link" data-plan="${E(u.k)}">Practise planning</button>` : ""}<button type="button" class="opn" data-ut="${E(u.k)}">${going ? "Carry on" : t.length ? "Try again" : "Start"}</button></span></section>`; }).join("")
+      U.length ? U.map((u) => { const t = mine.filter((x) => x.unit === u.k), best = t.length ? Math.max(...t.map((x) => x.score)) : null, last = t[t.length - 1], going = lsGet(tKey(u.k), null), G = diagGroup(t), rl = revLeft(u.k).length;
+        return `<section class="ut"><div><h3>${E(u.name)}</h3><p>${u.ls.length} lesson${u.ls.length === 1 ? "" : "s"} · ${t.length ? `${t.length} attempt${t.length === 1 ? "" : "s"} · best ${best}/${last.max} · last ${day(last.at)}` : "not tried yet"}${t.length ? ` · <b>${E(G.title)}</b>` : ""}</p></div><span class="ut-btns">${rl ? `<button type="button" class="link ut-revb" data-rev="${E(u.k)}">🔁 Revise ${rl} mistake${rl === 1 ? "" : "s"} first</button>` : ""}${G.g === "planning" ? `<button type="button" class="link" data-plan="${E(u.k)}">Practise planning</button>` : ""}<button type="button" class="opn" data-ut="${E(u.k)}">${going ? "Carry on" : t.length ? "Try again" : "Start"}</button></span></section>`; }).join("")
         : `<section class="card msg">No unit tests yet. They appear here when your teacher has put lessons on your page.</section>`);
     body.querySelectorAll("[data-ut]").forEach((b) => (b.onclick = () => testStart(L, U.find((u) => u.k === b.dataset.ut))));
     body.querySelectorAll("[data-plan]").forEach((b) => (b.onclick = () => planView(L, U.find((u) => u.k === b.dataset.plan))));
+    body.querySelectorAll("[data-rev]").forEach((b) => (b.onclick = () => revView(L, U.find((u) => u.k === b.dataset.rev))));
+  }
+  // ---- My mistakes: before a unit test, the questions from the unit's lessons that weren't right first time (Do Now left out) ----
+  // Each student gets them in their own random order, still-wrong ones first. They try each on paper, check the answer and say whether they got it.
+  // "Got it" is saved (on the device and to the live class script) so the teacher can see how much they revised before the test.
+  const REV_SKIP = /^(dn|mc|hinge|kw|bu|peer|wd)/, REVQ = {};
+  function revItems(S, uk) {
+    const out = []; Object.keys(S).forEach((lid) => { if (unitKey(lid) !== uk) return;
+      arr((S[lid].s || {}).qs).forEach((x) => { if (!x || !x.k || (x.r !== 2 && x.r !== 3) || REV_SKIP.test(String(x.k).split("~")[0])) return; out.push({ lesson: lid, title: S[lid].title, k: String(x.k), r: x.r }); }); });
+    return out;
+  }
+  const revId = (x) => String(x.lesson).toUpperCase() + "|" + x.k, revKey = () => "jw-rev:" + myKey();
+  function revState() {
+    const m = {}; (D.rev || []).forEach((r) => { const id = revId(r); if (!m[id] || r.at > m[id].at) m[id] = { st: r.st, at: r.at, sent: 1 }; });
+    const loc = lsGet(revKey(), {}); Object.keys(loc).forEach((id) => { if (!m[id] || loc[id].at > m[id].at) m[id] = loc[id]; }); return m;
+  }
+  const revLeft = (uk) => { if (me.parent || !hasStats()) return []; const st = revState(); return revItems(myStats(), uk).filter((x) => !(st[revId(x)] && st[revId(x)].st === "got")); };
+  function revSend(x, unit, rec) {
+    return post({ t: "rev", cls: me.cls, name: me.name, code: me.code, unit, lesson: x.lesson, k: x.k, st: rec.st }).then((j) => { if (!j || !j.ok) return;
+      const loc = lsGet(revKey(), {}), id = revId(x); if (loc[id] && loc[id].at === rec.at) { loc[id].sent = 1; lsSet(revKey(), loc); } }).catch(() => { /* sent again next time */ });
+  }
+  function revView(L, u) {
+    if (!u || me.parent) return;
+    const all = revItems(myStats(), u.k), st = revState(), isGot = (x) => !!x && !!st[revId(x)] && st[revId(x)].st === "got", left = () => all.filter((x) => !isGot(x));
+    Object.keys(st).forEach((id) => { const r = st[id]; if (r.sent) return; const x = all.find((y) => revId(y) === id); if (x) revSend(x, u.k, r); }); // anything saved while offline
+    const round = () => { const l = left(); return shuffle(l.filter((x) => x.r === 3)).concat(shuffle(l.filter((x) => x.r === 2))).map(revId); };
+    const R = REVQ[u.k] || (REVQ[u.k] = { ids: round(), i: 0 }); // the order is kept while the page is open, so coming back from a lesson carries on
+    const body = view(`My mistakes: ${u.name}`, "The questions from this unit's lessons you didn't get right first time (Do Now questions aren't included). Work each one out on paper, then check the answer and say whether you got it. Revising these is the quickest way to pick up marks in the unit test.", `<div data-rv></div>`);
+    const host = body.querySelector("[data-rv]"), lessonOf = (id) => L.find((y) => pid(y.id) === pid(id)) || { id, title: "" }, byId = (id) => all.find((y) => revId(y) === id);
+    const test = () => testStart(L, u);
+    const draw = () => {
+      if (!hasStats()) { host.innerHTML = noStats; return; }
+      const got = all.length - left().length, bar = `<div class="rv-top"><div class="rv-bar"><i style="width:${all.length ? Math.round((100 * got) / all.length) : 0}%"></i></div><span><b>${got}</b> of ${all.length} sorted</span></div>`;
+      if (!all.length) { host.innerHTML = `<section class="card rv-done"><h2>Nothing to revise</h2><p>Everything you've handed in from this unit was right first time. You're ready for the test.</p><div class="rv-acts"><button type="button" class="go" data-test>Start the test</button></div></section>`; host.querySelector("[data-test]").onclick = test; return; }
+      while (R.i < R.ids.length && (!byId(R.ids[R.i]) || isGot(byId(R.ids[R.i])))) R.i++;
+      const x = byId(R.ids[R.i]);
+      if (!x) { const n = left().length;
+        host.innerHTML = bar + (n ? `<section class="card rv-done"><h2>Round finished</h2><p>${n} still to sort. Go round again: they come in a new order.</p><div class="rv-acts"><button type="button" class="go" data-again>Go round again</button><button type="button" class="link" data-test>Start the test</button></div></section>`
+          : `<section class="card rv-done"><h2>All ${all.length} sorted ✓</h2><p>You've been back over every mistake from this unit. You're ready for the test.</p><div class="rv-acts"><button type="button" class="go" data-test>Start the test</button></div></section>`);
+        const ag = host.querySelector("[data-again]"); if (ag) ag.onclick = () => { R.ids = round(); R.i = 0; draw(); }; host.querySelector("[data-test]").onclick = test; return; }
+      const red = x.r === 3;
+      host.innerHTML = bar + `<article class="rv-card"><div class="rv-h"><span class="rv-tag ${red ? "red" : "amb"}">${red ? "Not right yet" : "Right after more tries"}</span><span class="rv-where">${E(x.lesson)} · ${E(x.title || "")} · ${E(qName(x.k))}</span><span class="rv-n">${R.i + 1} of ${R.ids.length}</span></div>
+        <p class="rv-q" data-q>Getting the question…</p><p class="rv-tip">Work it out on paper first.</p><div class="rv-a" data-a hidden></div><div class="rv-work" data-work hidden></div><div class="rv-wq" data-wq aria-hidden="true"></div>
+        <div class="rv-acts" data-acts><button type="button" class="go" data-show>Show the answer</button><button type="button" class="link" data-seew>See my work</button><button type="button" class="link" data-prac>Practise it in the lesson</button><button type="button" class="link" data-skip>Skip for now</button></div>
+        <div class="rv-acts rv-mark" data-mark hidden><span>Did you get it right?</span><button type="button" class="go" data-got>✓ Got it</button><button type="button" class="go no" data-not>✗ Not yet</button></div></article>`;
+      const card = host.querySelector(".rv-card"), qEl = card.querySelector("[data-q]"), aEl = card.querySelector("[data-a]"), wk = card.querySelector("[data-work]");
+      const row = (D.rows || []).find((r) => String(r[5]).toUpperCase() === String(x.lesson).toUpperCase());
+      const o = { unit: row ? row[1] : unitKey(x.lesson).toUpperCase(), cls: me.cls, name: me.name, lesson: x.lesson, k: x.k, code: me.code };
+      let QA = null; const getQA = async () => { if (QA) return QA;
+        let r = null; try { r = await BOOKS.question(card.querySelector("[data-wq]"), o); } catch (e) { r = null; }
+        if (!r || !r.q || !r.a) { try { const t = await lessonQ(x.lesson, x.k); if (t) r = { q: (r && r.q) || t.q || "", a: (r && r.a) || t.a || "" }; } catch (e) { /* the book still shows it */ } }
+        return (QA = r || {}); };
+      const seeWork = () => { if (!wk.hidden) return; wk.hidden = false; const b = card.querySelector("[data-seew]"); if (b) b.remove(); BOOKS.question(wk, o); };
+      getQA().then((r) => { if (!card.isConnected) return; if (r.q) qEl.textContent = r.q; else { qEl.textContent = "This question is in your work below."; seeWork(); } });
+      card.querySelector("[data-seew]").onclick = seeWork;
+      card.querySelector("[data-show]").onclick = async (e) => { const b = e.currentTarget; b.disabled = true; const r = await getQA(); if (!card.isConnected) return; aEl.hidden = false;
+        if (r.a) aEl.innerHTML = `<b>Answer:</b> ${E(r.a)}`; else { aEl.textContent = "The answer is with your work below: look at how it was marked."; seeWork(); }
+        b.remove(); card.querySelector("[data-mark]").hidden = false; card.querySelector("[data-got]").focus(); };
+      const mark = (v) => { const rec = { st: v, at: Date.now() }, id = revId(x), loc = lsGet(revKey(), {}); st[id] = rec; loc[id] = rec; lsSet(revKey(), loc); revSend(x, u.k, rec); R.i++; draw(); window.scrollTo(0, 0); };
+      card.querySelector("[data-got]").onclick = () => mark("got"); card.querySelector("[data-not]").onclick = () => mark("not");
+      card.querySelector("[data-skip]").onclick = () => { R.ids.push(R.ids.splice(R.i, 1)[0]); draw(); };
+      card.querySelector("[data-prac]").onclick = () => openLesson(Object.assign({}, lessonOf(x.lesson), { q: x.k, after: () => revView(L, u) }), "student");
+    };
+    draw();
   }
   async function testStart(L, u) {
     if (me.parent) return;
     const going = lsGet(tKey(u.k), null);
     if (going && going.items && going.items.length && going.v === 2) return testRun(L, u, going); // started before the uninterrupted rule
     if (going && going.items && going.items.length && going.v === 3) { if (!D.rest) return testVoided(L, u, going, going.why || "Left the test page"); return testPaused(L, u, going); }
-    const y = yearOf(), choose = y >= 10;
+    const y = yearOf(), choose = y >= 10, nRev = revLeft(u.k).length;
     const body = view(`${u.name}: unit test`, `${TEST_N.easy + TEST_N.medium + TEST_N.hard} questions · aim for ${TEST_MIN} minutes`,
       `<section class="card ut-start"><ul><li>Questions get harder as you go. Each one shows how many marks it's worth.</li><li>You won't see whether an answer is right until you hand in the whole test.</li><li>Some questions are broken into steps, each with its own box and mark. A right final answer gets all the marks.</li><li>When a question asks "Is … right?", you need the Yes/No <b>and</b> the number that shows it: the Yes/No mark only counts if your number is right.</li><li>A timer shows how long you've taken. You can keep going after ${TEST_MIN} minutes; your results show the marks you had at ${TEST_MIN} minutes and at the end.</li><li>Write any working on paper or a mini whiteboard${choose ? "" : ". <b>No calculator.</b>"}</li></ul>
         ${D.rest ? `<div class="ut-warn rest"><b>You can take rest breaks.</b> The test opens full screen. If you leave it (another tab, minimising, closing the lid or leaving full screen), the test pauses and the clock stops. Come back to carry on.</div>`
           : `<div class="ut-warn"><b>Take the test in one go.</b> It opens full screen. Once you start, stay on it until you hand in. Switching to another tab or app, minimising, closing the lid, refreshing the page or leaving full screen <b>ends the test</b>: that attempt won't count, and your teacher sees that it was stopped. You can then start a new test with different questions.</div>`}
         ${choose ? `<div class="ut-calc" role="radiogroup" aria-label="Calculator"><label><input type="radio" name="calc" value="0" checked> Non-calculator</label><label><input type="radio" name="calc" value="1"> Calculator allowed</label></div>` : ""}
-        <button type="button" class="go" data-begin>Start the test</button><div class="err" data-err role="alert"></div></section>`);
+        ${nRev ? `<div class="ut-rev"><p><b>🔁 You have ${nRev} mistake${nRev === 1 ? "" : "s"} from this unit to revise.</b> Going over them first is the quickest way to pick up marks.</p><button type="button" class="go" data-rev>Revise my mistakes first</button></div>` : ""}
+        <button type="button" class="${nRev ? "link ut-anyway" : "go"}" data-begin>${nRev ? "Start the test anyway" : "Start the test"}</button><div class="err" data-err role="alert"></div></section>`);
+    { const rb = body.querySelector("[data-rev]"); if (rb) rb.onclick = () => revView(L, u); }
     body.querySelector("[data-begin]").onclick = async (e) => { const er = body.querySelector("[data-err]");
       const fs = await goFull(); if (!fs && narrow()) { er.textContent = "Make the window full size first (not split screen), then press Start."; return; }
       e.target.disabled = true; er.textContent = "Getting your questions…";
@@ -1021,17 +1087,17 @@ const HOME = (() => {
     const ov = document.createElement("div"); ov.className = "lesson-ov";
     ov.innerHTML = `<div class="lesson-bar"><button type="button" data-back>← ${view === "teacher" ? "Back to the staff area" : "Back to my lessons"}</button><b>${E(x.id)} · ${E(x.title || "")}</b><span class="sp"></span><span class="lmsg" data-lm>Opening…</span><button type="button" data-relesson title="If the lesson has stopped working: open it again. Your work is kept.">↻ Reload lesson</button></div><div class="lesson-host"></div>`;
     document.body.appendChild(ov); document.body.style.overflow = "hidden";
-    let blob = ""; const close = () => { const f = ov.querySelector("iframe"); if (f) f.remove(); if (blob) setTimeout(() => URL.revokeObjectURL(blob), 2000); ov.remove(); document.body.style.overflow = ""; openNow = null; if (view !== "teacher" && me) reload(); };
+    let blob = ""; const close = () => { const f = ov.querySelector("iframe"); if (f) f.remove(); if (blob) setTimeout(() => URL.revokeObjectURL(blob), 2000); ov.remove(); document.body.style.overflow = ""; openNow = null; if (view !== "teacher" && me) reload(x.after); };
     ov.querySelector("[data-back]").onclick = close; openNow = close;
     ov.querySelector("[data-relesson]").onclick = () => { close(); openLesson(x, view); }; // the lesson keeps its work on this device after every change, so it comes straight back
     const lm = ov.querySelector("[data-lm]"), host = ov.querySelector(".lesson-host");
     host.innerHTML = `<div class="lesson-wait"><div class="lw-spin"></div><p data-lw>Opening the lesson…</p></div>`;
     try {
       const html = await lessonHTML(id, (i) => { const w = ov.querySelector("[data-lw]"); if (w) w.textContent = `The lesson is busy. Trying again (${i + 1} of 4)…`; }); host.innerHTML = ""; blob = URL.createObjectURL(new Blob([html], { type: "text/html" }));
-      const f = document.createElement("iframe"); f.title = x.title || x.id; f.allow = "fullscreen; clipboard-write"; f.src = blob + (view === "teacher" ? "#teacher" : "#student");
+      const f = document.createElement("iframe"); f.title = x.title || x.id; f.allow = "fullscreen; clipboard-write"; f.src = blob + (view === "teacher" ? "#teacher" : x.q ? "#student-q=" + encodeURIComponent(x.q) : "#student");
       ov.querySelector(".lesson-host").appendChild(f); f.onload = () => { const m = ov.querySelector("[data-lm]"); if (m) m.textContent = ""; };
     } catch (e) { lm.textContent = ""; host.innerHTML = `<div class="lesson-wait"><p><b>The lesson didn't open.</b><br>Lots of people may be opening it at once. Wait a few seconds, then try again.</p><button type="button" class="primary" data-again>Try again</button></div>`;
       host.querySelector("[data-again]").onclick = () => { close(); openLesson(x, view); }; }
   }
-  return { loading, lessonQ, brand: (px) => BRAND(px || 30), mark: (px) => MARK(px || 36), split, pwBox, relaunch, start, access, page, waitBar, get, post, E, when, day, lnum, first, openLesson, hsWrite, darkBtn, reloadBtn, pagesReady: () => pages.then(() => PAGES), catalogue: () => CAT, pid, inside, diagGroup };
+  return { loading, lessonQ, brand: (px) => BRAND(px || 30), mark: (px) => MARK(px || 36), split, pwBox, relaunch, start, access, page, waitBar, get, post, E, when, day, lnum, first, openLesson, hsWrite, darkBtn, reloadBtn, pagesReady: () => pages.then(() => PAGES), catalogue: () => CAT, pid, inside, diagGroup, revItems, revId };
 })();

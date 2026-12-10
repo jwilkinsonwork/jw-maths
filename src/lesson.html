@@ -859,6 +859,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .gv-t th, .gv-t td { padding: 0; }
 .gv-t thead th { position: sticky; background: #fff; z-index: 2; }
 .gv-t tr.gv-sec th { top: 0; height: 26px; font: 700 12px var(--body); color: #fff; background: var(--pet, #0F3D45); border-left: 2px solid #fff; white-space: nowrap; padding: 0 6px; }
+#student .q.jq-hi { outline: 3px solid #F2B33D; outline-offset: 6px; border-radius: 10px; transition: outline-color 1s; }
 .gv-t tr.gv-qs th { top: 26px; height: 30px; font-weight: 700; color: #5B6E73; border-bottom: 1.5px solid #C9D3D6; cursor: pointer; min-width: 34px; }
 .gv-t tr.gv-qs th:hover, .gv-t tr.gv-qs th.on { background: #E8F0F1; color: var(--pet, #0F3D45); }
 .gv-t .gv-n { position: sticky; left: 0; background: #fff; z-index: 3; text-align: left; padding: 0 10px; min-width: 190px; border-right: 1.5px solid #C9D3D6; white-space: nowrap; }
@@ -2921,6 +2922,8 @@ function restoreMarked() {
     state.np = Object.assign({}, m.np, state.np || {}); state.npFb = Object.assign({}, m.npFb, state.npFb || {}); localStorage.removeItem(SAVE + "-marked"); } catch (e) { /* nothing kept */ }
 }
 restoreMarked();
+// opened from the student's "My mistakes" page: go to that question (read now, before the first section's hash replaces it)
+const JUMPQ = (() => { try { const m = location.hash.match(/^#student-q=(.+)$/); return m ? decodeURIComponent(m[1]) : ""; } catch (e) { return ""; } })();
 function setHash(h) { try { if (location.hash !== h) history.replaceState(null, "", h); } catch (e) { /* not allowed inside some embeds: ignore */ } }
 // Student-only copy: no teacher view (built by build.py as a separate file).
 const STUDENT_ONLY = /*STUDENT_ONLY*/false;
@@ -4521,6 +4524,10 @@ const MARKQ = (() => {
   }
   return { open };
 })();
+setTimeout(() => { if (!JUMPQ || document.getElementById("student").classList.contains("hidden")) return; goToQuestion(JUMPQ);
+  setTimeout(() => { const b = JUMPQ.split("~")[0], q = document.querySelector(`#student .q[data-key="${CSS.escape(JUMPQ)}"]`) || document.querySelector(`#student .q[data-key="${CSS.escape(b)}"]`) || document.querySelector(`#student .q[data-key^="${CSS.escape(b)}~"]`);
+    if (q) { q.scrollIntoView({ block: "center" }); q.classList.add("jq-hi"); setTimeout(() => q.classList.remove("jq-hi"), 8000); }
+    const d = document.createElement("div"); d.className = "cc-toast"; d.textContent = q ? "🔁 Here's the question from My mistakes. Have another go. If it's already answered, use the button under it for new numbers." : "🔁 The question from My mistakes is in this part of the lesson."; document.body.appendChild(d); setTimeout(() => d.remove(), 7000); }, 450); }, 900);
 setTimeout(() => { const m = location.hash.match(/^#markq=(.*)$/); if (m && LIVE.url) MARKQ.open(decodeURIComponent(m[1])); }, 1200); // opened from the staff page's Outstanding work
 function NP_hasInk(d) { return !!(d && ((d.s || []).some((st) => st.p && st.p.length >= 8) || String(d.t || "").replace(/\s/g, "").length >= 3 || (d.mt || []).some((m) => m.tex))); }
 // ---------- the student's target: shown when the teacher has set this lesson for their class, and checked before they hand in ----------
