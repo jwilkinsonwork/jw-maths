@@ -802,7 +802,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .anb-h > b { font: 700 18px var(--body); }
 .anb-h button { font: 600 14px var(--body); padding: 6px 11px; border-radius: 8px; border: 1px solid rgba(255,255,255,.55); background: transparent; color: #fff; cursor: pointer; }
 .anb-h button[aria-pressed=true], .anb-pen button.on { background: #fff; color: var(--pet, #0F3D45); }
-.anb-seg, .anb-pen, .anb-nav { display: inline-flex; gap: 4px; } .anb-nav[hidden] { display: none; } .anb-sp { flex: 1; }
+.anb-seg, .anb-pen, .anb-nav, .anb-rnd { display: inline-flex; gap: 4px; align-items: center; } .anb-nav[hidden], .anb-rnd[hidden] { display: none; } .anb-rnd > span { font-size: 18px; margin-right: 2px; } .anb-sp { flex: 1; }
 .anb-pen i { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -2px; border: 2px solid #fff; }
 .anb-h .anb-x { background: var(--gold, #F2B33D); color: #0B1F24; border-color: var(--gold, #F2B33D); font-weight: 700; }
 .anb-q { padding: 14px 24px; font-size: 24px; background: #fff; border-bottom: 1.5px solid #D5DEE0; max-height: 26vh; overflow: auto; }
@@ -6577,9 +6577,19 @@ function openWall(cls0) {
     const grp = (x) => (x.code === 3 ? 0 : x.code === 4 || (!x.code && x.pad) ? 1 : 2); P.sort((a, b) => grp(a) - grp(b) || (b.pad ? 1 : 0) - (a.pad ? 1 : 0) || a.n - b.n);
     const st = { mode: startU ? "one" : "one", cur: Math.max(0, P.findIndex((x) => x.u === startU)), A: -1, B: -1, fill: "A", drawer: !startU, pen: "#D12E2E", strokes: [], live: null };
     const firstOf = (g) => { const i = P.findIndex((x) => grp(x) === g && x.pad); return i > -1 ? i : P.findIndex((x) => grp(x) === g); };
-    const w0 = firstOf(0), r0 = firstOf(2); if (w0 > -1 && r0 > -1) { if (Math.random() < 0.5) { st.A = w0; st.B = r0; } else { st.A = r0; st.B = w0; } } else { st.A = P.length ? 0 : -1; st.B = P.length > 1 ? 1 : -1; }
+    st.rnd = "rw";
+    function pickTwo(kind, quiet) { // two at random from the right / wrong groups; written working first when there's enough of it
+      const pool = (g) => { const all = P.map((x, i) => [x, i]).filter(([x]) => grp(x) === g), wk = all.filter(([x]) => x.pad); return (kind === "rw" ? wk.length >= 1 : wk.length >= 2) && wk.length ? wk : all; };
+      const take = (L, not) => { const c = L.filter(([, i]) => i !== not); return c.length ? c[Math.floor(Math.random() * c.length)][1] : -1; };
+      let a = -1, b = -1;
+      if (kind === "rw") { a = take(pool(2)); b = take(pool(0)); }
+      else { const L = pool(kind === "rr" ? 2 : 0), prev = [st.A, st.B]; let tries = 0; do { a = take(L); b = take(L, a); tries++; } while (L.length > 2 && tries < 8 && prev.includes(a) && prev.includes(b)); }
+      if (a < 0 || b < 0) { if (!quiet) ccToast(kind === "rr" ? "There aren't two right answers to choose from yet." : kind === "ww" ? "There aren't two wrong answers to choose from yet." : "You need at least one right and one wrong answer for this.", true); return false; }
+      if (Math.random() < 0.5) [a, b] = [b, a]; st.A = a; st.B = b; st.rnd = kind; return true;
+    }
+    if (!pickTwo("rw", true) && !pickTwo("ww", true) && !pickTwo("rr", true)) { st.A = P.length ? 0 : -1; st.B = P.length > 1 ? 1 : -1; }
     const ov = document.createElement("div"); ov.className = "anb-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Work on the board");
-    ov.innerHTML = `<div class="anb-h"><b>🖼 ${esc(lab)}</b><span class="anb-seg" role="group" aria-label="What to show"><button type="button" data-m="one">One piece</button><button type="button" data-m="cmp">Right next to wrong</button><button type="button" data-m="wrong">Wrong answers</button></span><span class="anb-nav"><button type="button" data-prev title="Previous (← key)">◀</button><button type="button" data-next title="Next (→ key)">▶</button></span><span class="anb-sp"></span>
+    ov.innerHTML = `<div class="anb-h"><b>🖼 ${esc(lab)}</b><span class="anb-seg" role="group" aria-label="What to show"><button type="button" data-m="one">One piece</button><button type="button" data-m="cmp">Right next to wrong</button><button type="button" data-m="wrong">Wrong answers</button></span><span class="anb-nav"><button type="button" data-prev title="Previous (← key)">◀</button><button type="button" data-next title="Next (→ key)">▶</button></span><span class="anb-rnd" role="group" aria-label="Choose two at random"><span>🎲</span><button type="button" data-rnd="rr" title="Two right answers at random (e.g. two different methods)">Both right</button><button type="button" data-rnd="rw" title="One right and one wrong at random, in a random order">Right + wrong</button><button type="button" data-rnd="ww" title="Two wrong answers at random">Both wrong</button></span><span class="anb-sp"></span>
       <span class="anb-pen" role="group" aria-label="Pen"><button type="button" data-pen="#D12E2E" title="Red pen" class="on"><i style="background:#D12E2E"></i></button><button type="button" data-pen="#1F5BD3" title="Blue pen"><i style="background:#1F5BD3"></i></button><button type="button" data-pen="hl" title="Highlighter"><i style="background:#F7D433"></i></button><button type="button" data-pen="" title="No pen: click and scroll as normal">✋</button><button type="button" data-undo title="Undo the last line">↶</button><button type="button" data-clear title="Rub out all the pen">🗑</button></span>
       <button type="button" data-drawer>👥 Choose work</button><button type="button" class="anb-x" data-x>✕ Close</button></div>
       <div class="anb-q">${Q && Q.q ? Q.q : esc(lab)}</div>
@@ -6599,7 +6609,8 @@ function openWall(cls0) {
       return L.length ? `<div class="anb-wrong"><h3>Wrong answers the class gave</h3>${L.map((e) => `<div class="anb-wr"><code>${esc(e.a.slice(0, 120))}</code><i style="width:${Math.round((100 * e.n) / max)}%"></i><b>${e.n}</b></div>`).join("")}<p>What did they do? Which one is the most common mistake?</p></div>` : `<div class="anb-card anb-empty">No wrong answers have come in for this question yet.</div>`;
     }
     function render() {
-      ov.querySelectorAll("[data-m]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.m === st.mode))); $$(".anb-nav").hidden = st.mode !== "one";
+      ov.querySelectorAll("[data-m]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.m === st.mode))); $$(".anb-nav").hidden = st.mode !== "one"; $$(".anb-rnd").hidden = st.mode !== "cmp";
+      ov.querySelectorAll("[data-rnd]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.rnd === st.rnd)));
       show.className = "anb-show anb-" + st.mode;
       show.innerHTML = st.mode === "one" ? card(st.cur, P[st.cur] ? `Pupil ${P[st.cur].n}` : "") : st.mode === "cmp" ? card(st.A, "A") + card(st.B, "B") : wrongs();
       requestAnimationFrame(() => { fillPads(); sizeInk(); }); st.strokes = []; drawInk(); drawerHTML();
@@ -6608,7 +6619,7 @@ function openWall(cls0) {
       drawer.hidden = !st.drawer; $$("[data-drawer]").setAttribute("aria-pressed", String(st.drawer)); if (!st.drawer) return;
       const sec = (g, h) => { const L = P.map((x, i) => [x, i]).filter(([x]) => grp(x) === g); return L.length ? `<h4>${h} (${L.length})</h4>${L.map(([x, i]) => `<div class="anb-pick${(st.mode === "one" && i === st.cur) || (st.mode === "cmp" && (i === st.A || i === st.B)) ? " on" : ""}"><span><b>Pupil ${x.n}</b>${x.pad ? " ✏️" : ""}<small>${esc((x.ans || (x.pad ? "written working" : "")).slice(0, 40))}</small></span>${st.mode === "cmp" ? `<button type="button" data-put="A" data-i="${i}">A</button><button type="button" data-put="B" data-i="${i}">B</button>` : `<button type="button" data-put="one" data-i="${i}">Show</button>`}</div>`).join("")}` : ""; };
       drawer.innerHTML = P.length ? `<p class="anb-tip">Numbers aren't in register order. ✏️ = has written working.${st.mode === "wrong" ? " Switch to One piece or Right next to wrong to choose." : ""}</p>${sec(0, "Still wrong")}${sec(1, "Waiting for marking")}${sec(2, "Right")}` : `<p class="anb-tip">Nobody has answered this question yet.</p>`;
-      drawer.querySelectorAll("[data-put]").forEach((b) => (b.onclick = () => { const i = +b.dataset.i; if (b.dataset.put === "one") st.cur = i; else st[b.dataset.put] = i; render(); }));
+      drawer.querySelectorAll("[data-put]").forEach((b) => (b.onclick = () => { const i = +b.dataset.i; if (b.dataset.put === "one") st.cur = i; else { st[b.dataset.put] = i; st.rnd = ""; } render(); }));
     }
     // the pen: drawn over whatever is on the board, rubbed out when the work changes
     function sizeInk() { const r = stage.getBoundingClientRect(), d = devicePixelRatio || 1; ink.width = Math.round(r.width * d); ink.height = Math.round(stage.scrollHeight * d); ink.style.height = stage.scrollHeight + "px"; drawInk(); }
@@ -6621,6 +6632,7 @@ function openWall(cls0) {
     ov.querySelectorAll("[data-pen]").forEach((b) => (b.onclick = () => setPen(b.dataset.pen)));
     $$("[data-undo]").onclick = () => { st.strokes.pop(); drawInk(); }; $$("[data-clear]").onclick = () => { st.strokes = []; drawInk(); };
     ov.querySelectorAll("[data-m]").forEach((b) => (b.onclick = () => { st.mode = b.dataset.m; render(); }));
+    ov.querySelectorAll("[data-rnd]").forEach((b) => (b.onclick = () => { if (pickTwo(b.dataset.rnd)) render(); })); // press again for another two
     const step = (d) => { if (st.mode !== "one" || !P.length) return; st.cur = (st.cur + d + P.length) % P.length; render(); };
     $$("[data-prev]").onclick = () => step(-1); $$("[data-next]").onclick = () => step(1);
     $$("[data-drawer]").onclick = () => { st.drawer = !st.drawer; drawerHTML(); requestAnimationFrame(sizeInk); };

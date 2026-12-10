@@ -16,7 +16,7 @@ async def draw(pg, key):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path="/usr/bin/google-chrome"); errs=[]; S={}
-        for nm in ["Nia Cole","Amir Khan","Zoe Brown"]:
+        for nm in ["Nia Cole","Amir Khan","Zoe Brown","Leo Hart"]:
             pg = await (await ctxk(b, viewport={"width":1280,"height":760})).new_page(); pg.on("pageerror", lambda x, nm=nm: errs.append(nm+": "+str(x)))
             await pg.goto(URL+"#student-donow"); await pg.wait_for_timeout(700)
             bar = pg.locator("#livebar"); await bar.locator("input").nth(0).fill(nm); await bar.locator("input").nth(1).fill("8X2"); await bar.locator("button").first.click(); await pg.wait_for_timeout(300)
@@ -27,7 +27,7 @@ async def main():
         await T.click(".lv-h [data-mon]"); await asyncio.sleep(3)
         await chk(S["Nia"], "dn1", "7300"); await draw(S["Nia"], "dn1")
         await chk(S["Amir"], "dn1", "999"); await draw(S["Amir"], "dn1")
-        await chk(S["Zoe"], "dn1", "999")
+        await chk(S["Zoe"], "dn1", "999"); await chk(S["Leo"], "dn1", "7300")
         await asyncio.sleep(3)
         await T.click('[data-view="grid"]'); await asyncio.sleep(1); await T.click('.gv-t [data-gk="dn1"]'); await asyncio.sleep(1.5)
         await T.click('[data-anbq]'); await asyncio.sleep(2.5)
@@ -38,6 +38,10 @@ async def main():
         await T.screenshot(path="/tmp/bu/anb_one.png")
         await T.click('[data-m="cmp"]'); await asyncio.sleep(1)
         print("compare:", await T.evaluate("[...document.querySelectorAll('.anb-show .anb-card')].map(c=>c.querySelector('.anb-lab')?.textContent+':'+(c.querySelector('.anb-ans')?.innerText.replace(/\\n/,' ')||'-')+':ink='+!!c.querySelector('canvas'))"))
+        ans = "[...document.querySelectorAll('.anb-show .anb-card')].map(c=>(c.querySelector('.anb-ans')?.innerText.includes('7300')?'right':'wrong')).join('+')"
+        for kind in ["rr","ww","rw","rw","rw"]:
+            await T.click(f'[data-rnd="{kind}"]'); await asyncio.sleep(0.4); print(kind, "->", await T.evaluate(ans))
+        print("random group shown only in compare:", await T.evaluate("!document.querySelector('.anb-rnd').hidden"))
         # pen
         st = T.locator(".anb-stage"); bb = await st.bounding_box(); await T.mouse.move(bb["x"]+200, bb["y"]+150); await T.mouse.down()
         for i in range(15): await T.mouse.move(bb["x"]+200+i*15, bb["y"]+150+(i%3)*10)
