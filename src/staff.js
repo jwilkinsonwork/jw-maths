@@ -211,7 +211,14 @@ const STAFF = (() => {
         else if (x.go === "stuck") { show("mark"); const mm = app.querySelector("[data-main]"), s2 = mm.querySelector(`[data-seen="${CSS.escape(it.id)}"]`); if (s2) s2.scrollIntoView({ block: "center" }); } }));
     };
     draw();
-    if (Date.now() - (A.at || 0) > 120000 && !booksTab.busy) { booksTab.busy = 1; ANALYSIS.reload(key(), user()).then((A2) => { booksTab.busy = 0; if (A2 && A2 !== A && m.isConnected && tab === "shelf" && !document.querySelector(".bk-ov, .qt-ov")) booksTab(m); }); } // new hand-ins since sign-in
+    // Keep the page fresh: straight away if the data is over 2 minutes old, then every 2 minutes while Books is showing.
+    // Skipped while a book or dialog is open, while typing in the search, or while the browser tab is hidden.
+    const fresh = (force) => { if (booksTab.busy || !m.isConnected || tab !== "shelf") return; if (!force && Date.now() - ((ANALYSIS.peek() || A)._at || 0) < (window.__bkEvery || 120000) - 500) return;
+      if (document.hidden || document.querySelector(".bk-ov, .qt-ov, dialog[open], .sd-ov") || (document.activeElement && document.activeElement.matches && document.activeElement.matches("[data-bq]"))) return;
+      booksTab.busy = 1; Promise.all([ANALYSIS.reload(key(), user()), refresh()]).then(([A2]) => { booksTab.busy = 0; navCount();
+        if (A2 && m.isConnected && tab === "shelf" && !document.querySelector(".bk-ov, .qt-ov")) { const y = scrollY; booksTab(m).then(() => scrollTo(0, y)); } }).catch(() => { booksTab.busy = 0; }); };
+    clearInterval(booksTab.timer); booksTab.timer = setInterval(() => { if (!m.isConnected || tab !== "shelf") return clearInterval(booksTab.timer); fresh(false); }, Math.min(window.__bkEvery || 120000, 60000));
+    if (Date.now() - (A._at || 0) > (window.__bkEvery || 120000)) fresh(true);
   }
 
   // ---- practice questions the student marked less than fully right, and Fix my mistakes answers: the teacher looks at each one ----

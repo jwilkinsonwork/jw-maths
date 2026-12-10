@@ -8,12 +8,12 @@ const ANALYSIS = (() => {
   const rag = (v) => (v === null ? "none" : v >= 75 ? "g" : v >= 50 ? "a" : "r");
   const firstLast = (n) => { const p = String(n).split(","); return p.length > 1 ? `${p[1].trim()} ${p[0].trim()}` : n; };
   let A = null, KEY = "", STAFF_DATA = null, PRE = null, USER = "";
-  const prefetch = (key, user) => { PRE = get({ t: "analysis", key, user: user || "" }).catch(() => null); };
+  const prefetch = (key, user) => { PRE = get({ t: "analysis", key, user: user || "" }).then((j) => { if (j) j._at = Date.now(); return j; }).catch(() => null); };
   const F = { unit: "", cls: "", lesson: "", group: "" };
   // the staff home reads the same data (the request made at sign-in, so it isn't fetched twice)
-  async function data(key, user) { if (A) return A; try { const j = (PRE && (await PRE)) || (await get({ t: "analysis", key, user: user || "" })); PRE = null; if (j && j.ok) A = j; } catch (e) { /* the home shows what it can */ } return A; }
+  async function data(key, user) { if (A) return A; try { const j = (PRE && (await PRE)) || (await get({ t: "analysis", key, user: user || "" })); PRE = null; if (j && j.ok) { j._at = j._at || Date.now(); A = j; } } catch (e) { /* the home shows what it can */ } return A; }
   const setClass = (c) => { F.cls = c || ""; };
-  async function reload(key, user) { try { const j = await get({ t: "analysis", key, user: user || "" }); if (j && j.ok) A = j; } catch (e) { /* keep what we have */ } return A; } // the Books tab freshens itself in the background
+  async function reload(key, user) { try { const j = await get({ t: "analysis", key, user: user || "" }); if (j && j.ok) { j._at = Date.now(); A = j; } } catch (e) { /* keep what we have */ } return A; } // the Books tab freshens itself in the background
 
   async function mount(host, key, staff, user) {
     KEY = key; STAFF_DATA = staff; USER = user || "";
