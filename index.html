@@ -388,7 +388,7 @@ html.jw-dark .side,html.jw-dark .duecard{filter:invert(1) hue-rotate(180deg)}
 <div id="app"></div>
 <script>window.BOOKS_URL = "https://script.google.com/macros/s/AKfycbxW8AnIA09oX_ah8CICjAockfJD67rDUxPj0BhLV6TXI-c6hOMXl1qXwzTSty5GjXc/exec"; window.JW_PAGES = "https://jwilkinsonwork.github.io/jw-maths/dist/";
 (() => { // error reports from the home page and the staff area go to the live class script too
-  const seen = {}; let n = 0, built = "2026-12-10 10:46";
+  const seen = {}; let n = 0, built = "2026-12-10 14:04";
   const send = (msg, detail) => { try { if (n >= 15 || seen[msg]) return; seen[msg] = 1; n++; fetch(window.BOOKS_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ t: "err", where: document.querySelector(".sh-staff") ? "staff area" : "home page", v: built, msg: String(msg).slice(0, 300), detail: String(detail || "").slice(0, 1200), who: (document.querySelector(".who") || {}).textContent || "not signed in", ua: navigator.userAgent }) }).catch(() => {}); } catch (e) { /* never a problem itself */ } };
   window.JWREPORT = send; window.JWBUILT = built;
   addEventListener("error", (e) => { if (e.message) send(e.message, `${(e.filename || "").slice(-40)}:${e.lineno}:${e.colno} ${(e.error && e.error.stack) || ""}`); });
@@ -485,6 +485,8 @@ const BOOKS = (() => {
 .bk-top input::placeholder { color: #BFD3D6; } .bk-top select option { color: #0B1F24; }
 .bk-top button, .bk-btn { font: 600 13px inherit; font-family: inherit; height: 34px; padding: 0 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,.3); background: transparent; color: #fff; cursor: pointer; white-space: nowrap; }
 .bk-top button.gold { background: #F2B33D; color: #0B1F24; border-color: #F2B33D; }
+.bk-top button.bk-fin { background: #1E6B45; color: #fff; border-color: #1E6B45; } .bk-top button.bk-fin:disabled { opacity: .7; }
+.bk-toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 2147483000; background: #1E6B45; color: #fff; font: 600 15px "IBM Plex Sans", Arial, sans-serif; padding: 12px 18px; border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.25); max-width: 90vw; }
 .bk-body { flex: 1; min-height: 0; overflow: auto; padding: 22px 24px 40px; }
 .bk-msg { max-width: 640px; margin: 40px auto; background: #fff; border: 1px solid #E1E8EA; border-radius: 14px; padding: 24px 28px; font-size: 16px; line-height: 1.5; }
 .bk-msg h2 { margin: 0 0 8px; font-size: 24px; } .bk-msg label { display: block; font-weight: 600; font-size: 14px; margin: 12px 0 4px; }
@@ -527,6 +529,8 @@ const BOOKS = (() => {
 .bk-top input::placeholder { color: #BFD3D6; } .bk-top select option { color: #0B1F24; }
 .bk-top button, .bk-btn { font: 600 13px inherit; font-family: inherit; height: 34px; padding: 0 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,.3); background: transparent; color: #fff; cursor: pointer; white-space: nowrap; }
 .bk-top button.gold { background: #F2B33D; color: #0B1F24; border-color: #F2B33D; }
+.bk-top button.bk-fin { background: #1E6B45; color: #fff; border-color: #1E6B45; } .bk-top button.bk-fin:disabled { opacity: .7; }
+.bk-toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 2147483000; background: #1E6B45; color: #fff; font: 600 15px "IBM Plex Sans", Arial, sans-serif; padding: 12px 18px; border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.25); max-width: 90vw; }
 .bk-body { flex: 1; min-height: 0; overflow: auto; padding: 22px 24px 40px; }
 .bk-msg { max-width: 640px; margin: 40px auto; background: #fff; border: 1px solid #E1E8EA; border-radius: 14px; padding: 24px 28px; font-size: 16px; line-height: 1.5; }
 .bk-msg h2 { margin: 0 0 8px; font-size: 24px; } .bk-msg label { display: block; font-weight: 600; font-size: 14px; margin: 12px 0 4px; }
@@ -605,12 +609,14 @@ const BOOKS = (() => {
 @media (max-width: 800px) { .bk-book { grid-template-columns: 1fr; } .bk-toc { position: static; } .bk-page { padding: 18px; } }
 `; document.head.appendChild(st); })();
 
-  function overlay(title, sub, tools) {
+  let FIN = null; // set by the staff area: which practice questions are still on To mark for a student's lesson, and what to do once they're finished
+  const toast = (t) => { document.querySelectorAll(".bk-toast").forEach((x) => x.remove()); const d = document.createElement("div"); d.className = "bk-toast"; d.setAttribute("role", "status"); d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 5000); };
+  function overlay(title, sub, tools, onX) { // onX: also run when it's closed with ← Back or Escape (so the page underneath catches up)
     document.querySelectorAll(".bk-ov").forEach((x) => x.remove());
     const ov = document.createElement("div"); ov.className = "bk-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", title);
     ov.innerHTML = `<div class="bk-top"><b>📚 ${E(title)}</b><span class="sub" data-sub>${E(sub || "")}</span><span style="flex:1"></span><span data-tools style="display:flex;gap:8px;align-items:center">${tools || ""}</span><button type="button" data-x aria-label="Back">← Back</button></div><div class="bk-body" data-b></div>`;
     document.body.appendChild(ov);
-    const close = () => { ov.remove(); removeEventListener("keydown", keys, true); };
+    const close = () => { ov.remove(); removeEventListener("keydown", keys, true); if (onX) onX(); };
     const keys = (e) => { if (e.key === "Escape" && !e.target.closest("textarea, input") && !document.querySelector(".bk-pop")) { e.stopPropagation(); close(); } }; // an open class or student list closes first
     addEventListener("keydown", keys, true); ov.querySelector("[data-x]").onclick = close;
     return { ov, body: ov.querySelector("[data-b]"), tools: ov.querySelector("[data-tools]"), sub: ov.querySelector("[data-sub]"), close };
@@ -881,7 +887,7 @@ const BOOKS = (() => {
   function spark(b) { const v = (b.hist || []).filter((h) => h.pct !== null).slice(-5); if (v.length < 2) return ""; const W = 158, H = 40, x = (i) => 4 + (i * (W - 8)) / (v.length - 1), y = (p) => H - 4 - ((H - 8) * p) / 100;
     return `<div class="bk-spark"><span>Right first time,<br>last ${v.length} lessons</span><svg width="${W}" height="${H}" role="img" aria-label="Right first time in the last ${v.length} lessons: ${v.map((h) => h.pct + "%").join(", ")}"><polyline points="${v.map((h, i) => x(i) + "," + y(h.pct)).join(" ")}" fill="none" stroke="#9FB3B7" stroke-width="2"></polyline>${v.map((h, i) => `<circle cx="${x(i)}" cy="${y(h.pct)}" r="${i === v.length - 1 ? 4 : 2.5}" fill="${i === v.length - 1 ? "#B0362A" : "#0F3D45"}"></circle>`).join("")}</svg></div>`; }
   const LABEL = (x) => (x.s && x.l ? `${x.s} ${x.l}` : x.l || x.k);
-  function needsYou(c) { const rows = c.qf || [], st = c.stats || {}, acted = new Set(rows.filter((x) => ["fb", "fix", "redo", "ok"].includes(x.kind)).map((x) => x.k));
+  function needsYou(c) { const rows = c.qf || [], st = c.stats || {}, acted = new Set(rows.filter((x) => ["fb", "fix", "redo", "ok", "done"].includes(x.kind)).map((x) => x.k));
     const mark = qsIn(st, "Practice").filter((x) => x.r === 3 && !acted.has(x.k)).length, fixes = rows.filter((x) => x.kind === "fixans" && x.status === "waiting").length, open = rows.filter((x) => x.kind === "fix" && x.status === "open").length;
     return { mark, fixes, open, n: mark + fixes }; }
   function standsOut(c, b) { const st = c.stats || {}, cs = c.cs, out = [];
@@ -896,7 +902,7 @@ const BOOKS = (() => {
   }
   const handedIn = (t) => { const d = new Date(+t); return `${d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })} at ${d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`; };
   // the first practice question still to mark: its label, for the "Mark …" button
-  const toMark = (c) => { const rows = c.qf || [], acted = new Set(rows.filter((x) => ["fb", "fix", "redo", "ok"].includes(x.kind)).map((x) => x.k)); return qsIn(c.stats || {}, "Practice").find((x) => x.r === 3 && !acted.has(x.k)) || null; };
+  const toMark = (c) => { const rows = c.qf || [], acted = new Set(rows.filter((x) => ["fb", "fix", "redo", "ok", "done"].includes(x.kind)).map((x) => x.k)); return qsIn(c.stats || {}, "Practice").find((x) => x.r === 3 && !acted.has(x.k)) || null; };
   const markLabel = (x) => { const m = String(x.l || "").match(/(Bronze|Silver|Gold)\D*(\d+)/i); return m ? `${m[1].toLowerCase()} question ${m[2]}` : x.l || "the practice"; };
   function summaryHTML(c, b, staff, nv) { const st = c.stats || {}, cs = c.cs, qs = st.qs || [];
     const head = `<div class="top"><div class="ttl"><h1>${E(c.lesson)} ${E(c.title)}</h1><span>${nv > 1 ? `Handed in ${nv} times. Latest ${E(handedIn(c.at))}` : `Handed in ${E(handedIn(c.at))}`}</span></div>${staff ? spark(b) : ""}</div>`;
@@ -1061,11 +1067,24 @@ details.qt-part>summary::before,details.qt-part[open]>summary::before{content:no
   }
   // ---- reading a book: cover, then one lesson per page ----
   async function book(q, back, startAt) {
-    const o = overlay(q.name, `${q.cls} · ${unitName(q.unit, "")}`, `${back ? `<button type="button" data-back>← ${q.key ? "Books" : q.pcode ? "Their work" : "My work"}</button>` : ""}<button type="button" class="gold" data-pdf>⬇ Download book (PDF)</button>`);
+    const o = overlay(q.name, `${q.cls} · ${unitName(q.unit, "")}`, `${back ? `<button type="button" data-back>← ${q.key ? "Books" : q.pcode ? "Their work" : "My work"}</button>` : ""}<button type="button" class="gold" data-pdf>⬇ Download book (PDF)</button>`, back && q.key ? () => back() : null);
     if (back) o.tools.querySelector("[data-back]").onclick = back;
     let curLesson = typeof startAt === "string" ? startAt : ""; if (q.key) picker(o, q, back, () => curLesson);
+    // Finished marking (staff): takes this student's practice questions for the lesson on screen off To mark. Their work stays in the book.
+    const fin = document.createElement("button"); fin.type = "button"; fin.className = "bk-fin"; fin.hidden = true; if (q.key && FIN) o.tools.prepend(fin);
+    const finSync = () => { if (!q.key || !FIN || !curLesson || !bk) { fin.hidden = true; return; } const ks = FIN.keys(bk.cls, bk.name, curLesson); fin.hidden = !ks.length; fin.disabled = false;
+      fin.textContent = `✓ Finished marking ${curLesson}${ks.length > 1 ? ` (${ks.length} questions)` : ""}`; fin.title = "Takes this lesson off your To mark list. Everything you've marked stays in their book."; };
+    let bk = null; fin.onclick = async () => { const ks = FIN.keys(bk.cls, bk.name, curLesson); if (!ks.length) return finSync();
+      const c0 = (bk.chapters || []).find((x) => x.lesson === curLesson), left = ks.filter((k) => !((c0 && c0.qf) || []).some((x) => x.k === k && ["fb", "fix", "redo", "ok"].includes(x.kind)));
+      if (left.length && !fin.dataset.sure) { fin.dataset.sure = "1"; fin.textContent = `${left.length} of ${ks.length} not marked yet. Press again to finish anyway`; setTimeout(() => { if (fin.isConnected && !fin.disabled) { delete fin.dataset.sure; finSync(); } }, 5000); return; }
+      delete fin.dataset.sure; fin.disabled = true; fin.textContent = "Saving…";
+      try { const j = await post({ t: "qact", key: q.key, cls: bk.cls, name: bk.name, lesson: curLesson, kind: "done", keys: ks }); if (!j.ok) throw new Error(j.error || "no");
+        FIN.done(bk.cls, bk.name, curLesson, ks); const c = (bk.chapters || []).find((x) => x.lesson === curLesson); if (c && j.qf) c.qf = j.qf;
+        toast(`Finished marking ${bk.name.split(",").reverse().join(" ").trim()}'s ${curLesson}. It's off To mark and still in their book.`); if (back) back(); else finSync(); }
+      catch (e) { fin.disabled = false; fin.textContent = e.message === "empty" ? "Couldn't save: is the new Code.gs deployed?" : "Couldn't save. Try again"; } };
     busy(o.body, "Opening the book…");
     let b; try { b = await get(Object.assign({ t: "book" }, q)); if (!b.ok) throw new Error(b.error); } catch (e) { o.body.innerHTML = `<div class="bk-msg">Couldn't open this book.</div>`; return; }
+    bk = b;
     o.sub.textContent = `${b.cls} · ${unitName(b.unit, b.unitTitle)}`;
     const ch = b.chapters, pages = ["progress", ...ch.map((_, i) => i)], you = !q.key && !q.pcode;
     const cover = () => `<div class="bk-cover"><div class="k">${E(unitName(b.unit, b.unitTitle))}</div><h1>${E(b.name)}</h1><div class="k">${E(b.cls)}</div><div class="line"></div>
@@ -1081,8 +1100,8 @@ details.qt-part>summary::before,details.qt-part[open]>summary::before{content:no
       at = Math.max(0, Math.min(pages.length - 1, i));
       o.body.querySelectorAll("[data-p]").forEach((x) => x.classList.toggle("on", +x.dataset.p === at));
       pg.classList.toggle("bare", at > 0);
-      if (at === 0) pg.innerHTML = progressHTML(b, you);
-      else { const c = ch[at - 1]; curLesson = c.lesson; const vs = c.versions && c.versions.length ? c.versions : [{ id: c.id, at: c.at, summary: c.summary, stats: c.stats }];
+      if (at === 0) { pg.innerHTML = progressHTML(b, you); curLesson = ""; finSync(); }
+      else { const c = ch[at - 1]; curLesson = c.lesson; finSync(); const vs = c.versions && c.versions.length ? c.versions : [{ id: c.id, at: c.at, summary: c.summary, stats: c.stats }];
         pg.innerHTML = `${summaryHTML(c, b, !!q.key, vs.length)}
           ${vs.length > 1 ? `<div class="bk-vsort"><span>Show</span><div class="bk-seg"><button type="button" data-ord="new" aria-pressed="${VORD === "new"}">Newest first</button><button type="button" data-ord="old" aria-pressed="${VORD === "old"}">Oldest first</button></div></div>` : ""}<div data-vers class="${vs.length > 1 ? "" : "one"}"></div>`;
         const rb = pg.querySelector("[data-redo]"); if (rb) redoPanel(rb, b, c, q); const sb = pg.querySelector(".bk-sum"); if (sb) wireSummary(sb, c, b, q, () => { const fr = pg.querySelector(".bk-ver.open iframe"); return fr && fr.contentDocument; });
@@ -1271,7 +1290,7 @@ details.qt-part>summary{flex-wrap:wrap}.qt-st{flex:1 1 200px;min-width:0}.qt-dot
   function screenLook(doc, X) {
     const st = (X.v && X.v.stats) || X.c.stats || {}, cs = X.staff ? X.c.cs : null, rows = X.c.qf || [];
     const fixRight = new Set(rows.filter((x) => x.kind === "fixmark" && x.status === "right").map((x) => x.ch)), putRight = new Set(rows.filter((x) => x.kind === "fix" && fixRight.has(x.id)).map((x) => x.k));
-    const acted = new Set(rows.filter((x) => ["fb", "fix", "redo", "ok"].includes(x.kind)).map((x) => x.k));
+    const acted = new Set(rows.filter((x) => ["fb", "fix", "redo", "ok", "done"].includes(x.kind)).map((x) => x.k));
     const sty = doc.createElement("style"); sty.textContent = FONTS() + `
 body.sx{margin:0;background:transparent;font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:15px;color:#0B1F24}
 .sx-qh{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 10px}.sx-qh h2{margin:0;font:600 20px Lexend,"IBM Plex Sans",sans-serif}.sx-qh .sp{flex:1}
@@ -1436,7 +1455,7 @@ details.qt-part>summary{display:flex;flex-direction:column;align-items:stretch;t
       el.dataset.k = k; const qp = p.nextElementSibling; if (qp && qp.tagName === "P" && !/Working in the notepad/.test(qp.textContent)) el.dataset.q = qp.textContent.trim().slice(0, 600); });
   }
   async function act(kind, Q, X) {
-    const send = async (extra) => { if (kind === "fix") await qWords(Q, X.c.lesson); const j = await post(Object.assign({ t: "qact", key: X.q.key, cls: X.b.cls, name: X.b.name, lesson: X.c.lesson, title: X.c.title, ch: X.v.id, k: Q.k, label: Q.label, q: Q.q, a: Q.a, kind }, extra || {})); if (!j.ok) throw new Error(j.error || "no"); X.c.qf = j.qf || X.c.qf; X.c._flash = { k: Q.k, kind }; return j; };
+    const send = async (extra) => { if (kind === "fix") await qWords(Q, X.c.lesson); const j = await post(Object.assign({ t: "qact", key: X.q.key, cls: X.b.cls, name: X.b.name, lesson: X.c.lesson, title: X.c.title, ch: X.v.id, k: Q.k, label: Q.label, q: Q.q, a: Q.a, kind }, extra || {})); if (!j.ok) throw new Error(j.error || "no"); X.c.qf = j.qf || X.c.qf; if (FIN && FIN.acted) try { FIN.acted(X.b.cls, X.b.name, X.c.lesson, Q.k, kind); } catch (e) { /* the list catches up on refresh */ } X.c._flash = { k: Q.k, kind }; return j; };
     if (kind !== "fb") { const was = Q.bt.textContent; Q.bt.disabled = true; Q.bt.textContent = "Sending…"; try { await send(); X.redraw(); } catch (e) { Q.bt.disabled = false; Q.bt.textContent = e.message === "old-script" || e.message === "no" ? "Couldn't save: is the new Code.gs deployed?" : "Couldn't save. Try again"; setTimeout(() => { Q.bt.textContent = was; }, 5000); } return; }
     // feedback: write on their notepad page in green, and type a comment
     const ov = document.createElement("div"); ov.className = "qt-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Feedback on their working");
@@ -1500,7 +1519,7 @@ details.qt-part>summary{display:flex;flex-direction:column;align-items:stretch;t
     const w = w0 || window.open("", "_blank"); if (!w) return alertBox("Printing is blocked here. Open the page in its own tab and try again.");
     w.document.open(); w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${E(title)}</title></head><body>${inner}<script>setTimeout(function(){print()},400)<\/script></body></html>`); w.document.close();
   }
-  return { shelf, mine, book, home, forgot, question, admin, api: { get, post, overlay, key: tkey } };
+  return { shelf, mine, book, home, forgot, question, admin, setFinish: (f) => { FIN = f; }, api: { get, post, overlay, key: tkey } };
 })();
 // ---- one sign-in for the whole SucceedEd site ----
 // Each Google Sites embed has storage of its own, so the sign-in is kept by a small page from the live class script.
@@ -3297,7 +3316,12 @@ const STAFF = (() => {
 
   // ---- practice questions the student marked less than fully right, and Fix my mistakes answers: the teacher looks at each one ----
   const qName = (k) => { k = String(k || ""); let m = k.match(/^tp-(\w+)-(\d+)/); if (m) return `Practice ${m[1]} Q${+m[2] + 1}`; m = k.match(/^a(\d+)-(\w+)-(\d+)/); if (m) return `L.O.${+m[1] + 1} ${m[2]} Q${+m[3] + 1}`; return k; };
-  const handled = (c, n, lesson, k) => (S.qf || []).some((x) => x.cls === c && nk(x.cls, x.name) === nk(c, n) && String(x.lesson).toUpperCase() === String(lesson).toUpperCase() && x.k === k && ["fb", "fix", "redo", "ok"].includes(x.kind));
+  const handled = (c, n, lesson, k) => (S.qf || []).some((x) => x.cls === c && nk(x.cls, x.name) === nk(c, n) && String(x.lesson).toUpperCase() === String(lesson).toUpperCase() && x.k === k && x.kind === "done"); // a practice question stays on To mark until you press Finished marking in their book
+  // the book's Finished marking button: this student's practice questions still on To mark for the lesson on screen, and taking them off once finished
+  if (typeof BOOKS !== "undefined" && BOOKS.setFinish) BOOKS.setFinish({
+    keys: (c, n, lesson) => { try { return practiceToMark(ANALYSIS.peek ? ANALYSIS.peek() : null).filter((x) => x.cls === c && nk(x.cls, x.name) === nk(c, n) && String(x.lesson).toUpperCase() === String(lesson).toUpperCase()).map((x) => x.k); } catch (e) { return []; } },
+    acted: (c, n, lesson, k, kind) => { S.qf = (S.qf || []).concat([{ cls: c, name: n, lesson: String(lesson).toUpperCase(), k, kind, at: Date.now() }]); },
+    done: (c, n, lesson, ks) => { S.qf = (S.qf || []).concat(ks.map((k) => ({ cls: c, name: n, lesson: String(lesson).toUpperCase(), k, kind: "done", at: Date.now() }))); try { navCount(); } catch (e) { /* the count catches up */ } } });
   function practiceToMark(A) {
     const out = []; if (!A || !A.chapters) return out;
     A.chapters.forEach((c) => { const st = c.stats; if (!st || !Array.isArray(st.req)) return;
@@ -3306,12 +3330,13 @@ const STAFF = (() => {
     return out.sort((a, b) => a.at - b.at);
   }
   const fixToMark = () => (S.qf || []).filter((x) => ((x.kind === "fixans" || x.kind === "redoans") && x.status === "waiting") || (x.kind === "skip" && x.status === "asked") || (x.kind === "reply" && x.status === "new")).sort((a, b) => a.at - b.at);
-  const tmRow = (x) => x.kind === "prac" ? `<button type="button" class="sh-row sh-rowb" data-prac="${E(x.cls)}|${E(x.name)}|${E(x.unit)}|${E(x.lesson)}|${E(x.k)}"><div><b>${E(x.name)}</b> <span class="muted">· ${E(x.lesson)} ${E(qName(x.k))}</span><small>${E(x.cls)} · they marked it not fully right · handed in ${E(when(x.at))}</small></div><span class="sh-pill bad">Practice</span></button>`
+  const markedYet = (x) => (S.qf || []).some((y) => nk(y.cls, y.name) === nk(x.cls, x.name) && String(y.lesson).toUpperCase() === String(x.lesson).toUpperCase() && y.k === x.k && ["fb", "fix", "redo", "ok"].includes(y.kind));
+  const tmRow = (x) => x.kind === "prac" ? `<button type="button" class="sh-row sh-rowb" data-prac="${E(x.cls)}|${E(x.name)}|${E(x.unit)}|${E(x.lesson)}|${E(x.k)}"><div><b>${E(x.name)}</b> <span class="muted">· ${E(x.lesson)} ${E(qName(x.k))}</span><small>${E(x.cls)} · they marked it not fully right · handed in ${E(when(x.at))}${markedYet(x) ? ` · <b>you've marked it: press Finished marking in their book</b>` : ""}</small></div><span class="sh-pill ${markedYet(x) ? "" : "bad"}">${markedYet(x) ? "Marked" : "Practice"}</span></button>`
     : x.kind === "reply" ? `<button type="button" class="sh-row sh-rowb" data-reply="${E(x.id)}"><div><b>${E(x.name)}</b> <span class="muted">· ${E(x.lesson)} ${E(qName(x.k))}</span><small>${E(x.cls)} · wrote back about your feedback · ${E(when(x.at))}</small></div><span class="sh-pill">Reply</span></button>`
     : x.kind === "skip" ? `<button type="button" class="sh-row sh-rowb" data-skip="${E(x.id)}"><div><b>${E(x.name)}</b> <span class="muted">· ${E(x.lesson)}</span><small>${E(x.cls)} · asked to skip a Fix my mistakes question · ${E(when(x.at))}</small></div><span class="sh-pill">Asked to skip</span></button>`
     : `<button type="button" class="sh-row sh-rowb" data-fixans="${E(x.id)}"><div><b>${E(x.name)}</b> <span class="muted">· ${E(x.lesson)} ${E(qName(x.k))}</span><small>${E(x.cls)} · answered ${E(when(x.at))}</small></div><span class="sh-pill">${x.kind === "redoans" ? "Redone" : "Fix my mistakes"}</span></button>`;
   function wireToMark(m, redraw) {
-    m.querySelectorAll("[data-prac]").forEach((b) => (b.onclick = () => { const [c, n, u, l, k] = b.dataset.prac.split("|"); BOOKS.book({ unit: u, cls: c, name: n, key: key(), focusK: k }, () => { refresh().then(() => redraw && redraw()); }, l); }));
+    m.querySelectorAll("[data-prac]").forEach((b) => (b.onclick = () => { const [c, n, u, l, k] = b.dataset.prac.split("|"); BOOKS.book({ unit: u, cls: c, name: n, key: key(), focusK: k }, () => { document.querySelectorAll(".bk-ov").forEach((x) => x.remove()); refresh().then(() => redraw && redraw()); }, l); }));
     m.querySelectorAll("[data-fixans]").forEach((b) => (b.onclick = () => markFix((S.qf || []).find((x) => x.id === b.dataset.fixans), redraw)));
     m.querySelectorAll("[data-skip]").forEach((b) => (b.onclick = () => skipAnswer((S.qf || []).find((x) => x.id === b.dataset.skip), redraw)));
     m.querySelectorAll("[data-reply]").forEach((b) => (b.onclick = () => replyView((S.qf || []).find((x) => x.id === b.dataset.reply), redraw)));
@@ -3425,7 +3450,7 @@ const STAFF = (() => {
     const list = S.bq.filter((b) => (!filt.cls || b.cls === filt.cls) && (!filt.name || b.name === filt.name) && (!filt.lesson || b.lesson === filt.lesson) && (filt.show === "all" || (filt.show === "waiting" ? b.status === "waiting" : b.status !== "waiting"))).sort((a, b) => (filt.show === "waiting" ? a.at - b.at : b.at - a.at));
     const lessons = [...new Set(S.bq.map((b) => b.lesson))].sort((a, b) => lnum(a) - lnum(b));
     m.innerHTML = `<div class="shead"><div><h1>${T() ? "Book questions to mark" : "Book questions"}</h1><p>Students answer one question for each lesson in their book, writing the working by hand. ${T() ? "Check the working, mark it in green, then say whether it's right. If it isn't, they get a new question with different numbers and see your feedback." : "This is a read-only view of the marking."}</p></div></div>
-      ${stuckHTML()}${T() ? `<section class="card" data-tmc><h2>Practice and Fix my mistakes</h2><p class="muted">Practice questions students marked less than fully right, and answers to questions you sent to Fix my mistakes.</p><div data-tml><p class="muted">Loading…</p></div></section>` : ""}
+      ${stuckHTML()}${T() ? `<section class="card" data-tmc><h2>Practice and Fix my mistakes</h2><p class="muted">Practice questions students marked less than fully right, and answers to questions you sent to Fix my mistakes. A practice question stays here until you press <b>Finished marking</b> at the top of the student's book; what you marked stays in their book.</p><div data-tml><p class="muted">Loading…</p></div></section>` : ""}
       <div class="filters"><select data-f="cls" aria-label="Class">${classOpts(filt.cls, "All classes")}</select><select data-f="lesson" aria-label="Lesson"><option value="">All lessons</option>${lessons.map((l) => `<option${l === filt.lesson ? " selected" : ""}>${E(l)}</option>`).join("")}</select>
       <div class="seg">${[["waiting", "To mark"], ["marked", "Marked"], ["all", "All"]].map(([k, l]) => `<button type="button" data-show="${k}" aria-pressed="${filt.show === k}">${l}</button>`).join("")}</div><span class="count">${list.length} shown</span></div>
       ${list.length ? `<div class="mlist">${list.map((b) => `<button type="button" class="mrow" data-id="${E(b.id)}"><span class="who2"><b>${E(b.name)}</b><small>${E(b.cls)}</small></span><span><b>${E(b.lesson)}</b> ${E(lessonTitle(b.lesson))}<small>Attempt ${b.attempt} · handed in ${when(b.at)}</small></span><span class="auto ${b.auto === "matches" ? "y" : b.auto === "doesn't match" ? "n" : ""}">${b.auto === "matches" ? "Answer matches" : b.auto === "doesn't match" ? "Answer doesn't match" : "Check by hand"}</span><span class="st ${b.status === "correct" ? "done" : b.status === "waiting" ? "going" : "bad"}">${b.status === "correct" ? "✓ Correct" : b.status === "waiting" ? "To mark" : "Not yet"}</span></button>`).join("")}</div>` : `<p class="empty">${filt.show === "waiting" ? "Nothing to mark. 🎉" : "No book questions here yet."}</p>`}`;

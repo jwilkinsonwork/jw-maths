@@ -650,6 +650,9 @@ class H(BaseHTTPRequestHandler):
             w = who(d); c = (d.get("cls") or "").upper()
             if not may_edit(w, c): return self.send({"ok": False, "error": "key"})
             kind = d.get("kind"); i = uuid.uuid4().hex[:12]; k = re.sub(r"[^\w~-]", "", str(d.get("k") or ""))[:60]; L = (d.get("lesson") or "").upper()
+            if kind == "done":
+                for kk in (d.get("keys") or []): QF.append({"at": int(time.time() * 1000), "cls": c, "name": d.get("name"), "lesson": L, "ch": "", "k": re.sub(r"[^\w~-]", "", str(kk))[:60], "kind": "done", "text": "", "ink": "", "by": "owner", "id": uuid.uuid4().hex[:12], "status": "", "q": "", "a": ""})
+                return self.send({"ok": True, "qf": [x for x in QF if x["cls"] == c and nk(x["name"]) == nk(d.get("name")) and x["lesson"] == L]})
             if kind == "replyseen":
                 for x in QF:
                     if x["id"] == d.get("of") and x["kind"] == "reply": x["status"] = "seen"
