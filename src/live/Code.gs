@@ -7,7 +7,7 @@
  */
 const TEACHER_KEY_HERE = "CHANGE-THIS-WORD";   // your key. Type it here once: the script remembers it, so later versions can be pasted in without retyping it.
 const FOLDER_NAME = "JW Maths hand-ins";
-const SCRIPT_VERSION = "10 Dec 2026 k (school hours setting for the in-school vs out-of-hours comparison; includes j and i)";
+const SCRIPT_VERSION = "10 Dec 2026 l (leaving the lesson: recorded in school hours only, off until switched on in Settings; includes k, j and i)";
 // where the lessons themselves come from: built once, then every lesson page fetches the current copy through this script
 const TEACHER_KEY = teacherKey();
 function teacherKey() { // a key typed on line 8 is saved; when line 8 still says CHANGE-THIS-WORD, the saved key is used
@@ -107,6 +107,7 @@ function doGet(e) {
   if (p.t === "qfb") { if (!canView(p)) return out({ ok: false, error: "code" }); const cls = cleanCls(p.cls), name = cleanName(p.name), l = String(p.lesson || "").toUpperCase(); let r = []; try { r = qfRows().filter(function (x) { return x.cls === cls && nameKey(x.name) === nameKey(name) && x.lesson === l && x.kind === "fb"; }).map(function (x) { return { id: x.id, k: x.k, at: x.at, text: x.text, ink: x.ink }; }); } catch (e) { r = []; } return out({ ok: true, fb: r }); } // the teacher's feedback from the book, for the lesson's notepads // a student's (or parent's) home page: their lessons, notes and book questions
   if (p.t === "staff") return out(staffData(p)); // the teacher's (or an admin's) lists: book questions to mark, notes, groups
   if (p.t === "bqink") return out(bqInk(p)); // the handwriting for one book question
+  if (p.t === "offtab") return out(offRows(p)); // when students left their lessons (school hours, if switched on)
   if (p.t === "utests") return out(utList(p)); // the unit test results a teacher may see
   if (p.t === "utest") return out(utOne(p)); // one attempt, question by question
   if (p.t === "analysis") return out(analysisData(p)); // everything the department view needs
@@ -268,14 +269,30 @@ function staffReset(d) {
     cache.remove(ck); return { ok: true, user: u };
   } finally { lock.releaseLock(); }
 }
-function settings() { let s = {}; try { s = JSON.parse(propGet("SETTINGS") || "{}") || {}; } catch (e) { s = {}; } return { parentOn: !!s.parentOn, bqDays: s.bqDays === undefined ? 7 : Math.max(0, Math.min(60, +s.bqDays || 0)), pmark: s.pmark === "self" ? "self" : "box", hours: schoolHours(s.hours) }; }
+function settings() { let s = {}; try { s = JSON.parse(propGet("SETTINGS") || "{}") || {}; } catch (e) { s = {}; } return { parentOn: !!s.parentOn, bqDays: s.bqDays === undefined ? 7 : Math.max(0, Math.min(60, +s.bqDays || 0)), pmark: s.pmark === "self" ? "self" : "box", hours: schoolHours(s.hours), offtab: !!s.offtab }; }
+// is this moment in school hours (the school hours setting, not a weekend, not in the holidays list)? In the script's time zone.
+function schoolAt(ms, st) { st = st || settings(); const f = Utilities.formatDate(new Date(ms), Session.getScriptTimeZone(), "u|HH:mm|yyyy-MM-dd").split("|"), h = st.hours[+f[0]];
+  if (!h || h.length !== 2 || f[1] < h[0] || f[1] >= h[1]) return false; return !holidays().some(function (x) { return x.from <= f[2] && f[2] <= (x.to || x.from); }); }
+// ---------- leaving the lesson (switched on in Settings; school hours only): another tab or app or minimised, another window with the lesson still on screen (split screen), and the lid closed (kept apart, not counted) ----------
+const OFF_HEAD = ["Left", "Class", "Name", "Lesson", "Section", "Kind", "Seconds", "Question", "Window narrowed", "Back"];
+function offStore(d, cls, name, lesson) { // events the lesson sends with its check-in; returns the ones it can forget
+  const list = (Array.isArray(d.off) ? d.off : []).slice(0, 60), done = list.map(function (e) { return +e.t0 || 0; }); if (!list.length) return done;
+  const st = settings(); if (!st.offtab || !canRead({ cls: cls, name: name, code: d.code })) return done; // off, or not this student: nothing is kept
+  const rows = list.filter(function (e) { return (e.k === "tab" || e.k === "lid" || e.k === "win") && +e.t0 > 0 && +e.t1 >= +e.t0 && schoolAt(+e.t0, st); })
+    .map(function (e) { return [new Date(+e.t0), cls, name, lesson, clean(e.sec, 30), e.k === "tab" ? "Another tab or app" : e.k === "lid" ? "Lid closed or asleep" : "Another window (lesson on screen)", Math.round((+e.t1 - +e.t0) / 1000), String(e.q || "").slice(0, 60), e.nw ? "yes" : "", new Date(+e.t1)]; });
+  if (!rows.length) return done; const lock = LockService.getScriptLock(); if (!lock.tryLock(8000)) return [];
+  try { const sh = sheetOf("Leaving lessons", OFF_HEAD); sh.getRange(sh.getLastRow() + 1, 1, rows.length, OFF_HEAD.length).setValues(rows); } finally { lock.releaseLock(); }
+  return done; }
+function offRows(p) { const w = who(p); if (!w) return { ok: false, error: "key" }; const st = settings();
+  let rows = []; try { rows = rowsOf("Leaving lessons", OFF_HEAD).filter(function (r) { return maySee(w, cleanCls(r[1])); }).map(function (r) { return { at: new Date(r[0]).getTime(), cls: cleanCls(r[1]), name: String(r[2]), lesson: String(r[3]), sec: String(r[4]), k: String(r[5]).indexOf("Lid") === 0 ? "lid" : String(r[5]).indexOf("Another window") === 0 ? "win" : "tab", secs: +r[6] || 0, q: String(r[7]), nw: r[8] === "yes" }; }); } catch (e) { rows = []; }
+  return { ok: true, on: st.offtab, rows: rows }; }
 // the school day, Monday (1) to Friday (5): [start, end] as "HH:MM", or [] for no school that day. Weekends and the holidays list are out of school.
 function schoolHours(h) { const def = { 1: ["08:30", "15:30"], 2: ["08:30", "15:30"], 3: ["08:30", "15:30"], 4: ["08:30", "15:30"], 5: ["08:30", "15:30"] }, ok = function (t) { return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(t || "")); }, o = {};
   if (!h || typeof h !== "object") return def;
   [1, 2, 3, 4, 5].forEach(function (d) { const x = h[d] || h[String(d)]; o[d] = Array.isArray(x) && x.length === 2 && ok(x[0]) && ok(x[1]) && x[0] < x[1] ? [x[0], x[1]] : Array.isArray(x) && !x.length ? [] : def[d]; }); return o; }
 function saveSettings(d) {
   if (!isOwner(d)) return { ok: false, error: "key" };
-  const s = settings(); if (d.parentOn !== undefined) s.parentOn = !!d.parentOn; if (d.bqDays !== undefined) s.bqDays = Math.max(0, Math.min(60, +d.bqDays || 0)); if (d.pmark !== undefined) s.pmark = d.pmark === "self" ? "self" : "box"; if (d.hours !== undefined) s.hours = schoolHours(d.hours);
+  const s = settings(); if (d.parentOn !== undefined) s.parentOn = !!d.parentOn; if (d.bqDays !== undefined) s.bqDays = Math.max(0, Math.min(60, +d.bqDays || 0)); if (d.pmark !== undefined) s.pmark = d.pmark === "self" ? "self" : "box"; if (d.hours !== undefined) s.hours = schoolHours(d.hours); if (d.offtab !== undefined) s.offtab = !!d.offtab;
   propSet("SETTINGS", JSON.stringify(s)); return { ok: true, settings: s };
 }
 // students' groups (for the department view, e.g. PP, SEND, EAL) and parent codes, kept beside the class lists
@@ -950,7 +967,8 @@ function beat(d) {
   const rv = JSON.parse(got["rev:" + lesson] || "{}"), rev = {}; // multiple-choice answers the teacher has revealed to this student's class
   Object.keys(rv).forEach(function (q) { if (!rv[q].cls || rv[q].cls === cls) rev[q] = rv[q].at; });
   const mo = JSON.parse(got["mon:" + lesson] || "null"), mon = { on: mo && mo.until > now ? 1 : 0, me: mo && mo.until > now && mo.focus === id ? 1 : 0 };
-  return { ok: true, ack: (here && t.ack) || 0, fb: (here && t.fbi) || {}, wt: wt, rev: rev, int: (here && t.int) || 0, mon: mon, now: now };
+  let offok = [], offon = false; try { const st = settings(); offon = st.offtab && schoolAt(now, st); if (d.off) offok = offStore(d, cls, name, lesson); } catch (e) { offok = []; }
+  return { ok: true, ack: (here && t.ack) || 0, fb: (here && t.fbi) || {}, wt: wt, rev: rev, int: (here && t.int) || 0, mon: mon, now: now, offon: offon, offok: offok };
 }
 
 function folder(parent, name) { const it = parent.getFoldersByName(name); return it.hasNext() ? it.next() : parent.createFolder(name); }

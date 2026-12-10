@@ -81,7 +81,7 @@ const STAFF = (() => {
   const NAVG = () => [
     ["", [["home", "Home"], ...(T() ? [["teach", "Teach a lesson"]] : [])]],
     ["Marking and feedback", [["mark", T() ? "To mark" : "Book questions", T() ? waiting().length + stuckOpen().length + fixToMark().length : 0], ["due", "Outstanding work"], ["notes", "Notes to students"]]],
-    ["Classes and students", [["shelf", T() ? "Books" : "Bookshelf"], ...(T() ? [["students", "Students"]] : []), ["dept", "Class analysis"], ["tests", "Unit tests"]]],
+    ["Classes and students", [["shelf", T() ? "Books" : "Bookshelf"], ...(T() ? [["students", "Students"]] : []), ["dept", "Class analysis"], ["tests", "Unit tests"], ["leave", "Leaving lessons"]]],
     ...(OWN() ? [["Set-up", [["lessons", "Lessons"], ["access", "Staff accounts"], ["settings", "Settings"], ["health", "Health"]]]] : [])];
   const TABS = () => NAVG().flatMap((g) => g[1]);
   const navCount = () => { const b = app.querySelector('.side [data-t="mark"]'); if (!b || !T()) return; const n = waiting().length + stuckOpen().length + fixToMark().length; let c = b.querySelector(".snc");
@@ -89,7 +89,7 @@ const STAFF = (() => {
   const SICON = { home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', teach: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>', mark: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
     due: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', notes: '<path d="M5 4h14v12l-4 4H5z"/><path d="M15 20v-4h4"/>', shelf: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>',
     students: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.8 3.1 2.6 3.5 5.2"/>', dept: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
-    tests: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>', lessons: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>', access: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',
+    tests: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>', leave: '<rect x="3" y="4" width="13" height="16" rx="2"/><path d="M12 12h9M18 9l3 3-3 3"/>', lessons: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>', access: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',
     settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>', health: '<path d="M3 12h4l3-7 4 14 3-7h4"/>' };
   const waiting = () => S.bq.filter((b) => b.status === "waiting");
   const stuckOpen = () => (S.stuck || []).filter((x) => x.status === "open");
@@ -106,7 +106,7 @@ const STAFF = (() => {
     const m = app.querySelector("[data-main]");
     if (!TABS().some(([k]) => k === t)) t = tab = "home";
     if (blank) return;
-    ({ home: () => homeTab(m), teach: () => teachTab(m), dept: () => ANALYSIS.mount(m, key(), S, user()), due: () => DUE.mount(m, { get, post, key, own: OWN }), mark: () => marking(m), shelf: () => booksTab(m), notes: () => notesTab(m), tests: () => testsTab(m), lessons: () => lessonsTab(m), students: () => studentsTab(m), access: () => accessTab(m), settings: () => settingsTab(m), health: () => healthTab(m) })[t]();
+    ({ home: () => homeTab(m), teach: () => teachTab(m), dept: () => ANALYSIS.mount(m, key(), S, user()), due: () => DUE.mount(m, { get, post, key, own: OWN }), mark: () => marking(m), shelf: () => booksTab(m), notes: () => notesTab(m), tests: () => testsTab(m), leave: () => leaveTab(m), lessons: () => lessonsTab(m), students: () => studentsTab(m), access: () => accessTab(m), settings: () => settingsTab(m), health: () => healthTab(m) })[t]();
   }
   // the bookshelf, opened on one class or with a name searched (set after it draws, so books.js, which every lesson carries, is unchanged)
   const books = (o) => { o = o || {}; if (o.cls) BK.cls = o.cls; BK.q = o.q || ""; show("shelf"); };
@@ -408,6 +408,42 @@ const STAFF = (() => {
   window.addEventListener("sd-marked", () => freshen());
 
   // ---- notes to students, outside lessons ----
+  // ---- leaving lessons: when students left a lesson in school hours (recorded only when switched on in Settings) ----
+  const LV = { cls: "", lesson: "", n: 5, min: 3, who: "" };
+  try { const x = JSON.parse(localStorage.getItem("jw-leave") || "{}"); if (x.n) LV.n = x.n; if (x.min) LV.min = x.min; } catch (e) { /* defaults */ }
+  async function leaveTab(m) {
+    m.innerHTML = `<div class="shead"><div><h1>Leaving lessons</h1><p>When it's switched on in Settings, lessons record each time a student leaves during school hours: going to another tab or app, or minimising, and spending a minute or more in another window with the lesson still on screen (split screen). Closing the lid is recorded separately and isn't counted. Nothing is recorded out of school hours. It can't see which site they went to, or a phone.</p></div></div><div data-lv><p class="ldg">Loading…</p></div>`;
+    const box = m.querySelector("[data-lv]"); let j;
+    try { j = await get({ t: "offtab", key: key() }); if (!j.ok) throw new Error(j.error); } catch (e) { box.innerHTML = `<section class="card msg">Couldn't load this. ${e.message === "key" ? "" : "If this keeps happening, the live class script may need updating."}</section>`; return; }
+    const R = j.rows || [], A = ANALYSIS.peek ? ANALYSIS.peek() : null, cs = Object.keys(S.classes).sort(); if (!cs.includes(LV.cls)) LV.cls = cs[0] || "";
+    const mins = (s) => (s >= 60 ? `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ""}` : `${s} s`), dt = (t) => { const d = new Date(t); return `${d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}, ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+    const kindTxt = { tab: "Another tab or app", win: "Another window, lesson on screen", lid: "Lid closed or asleep" };
+    const draw = () => {
+      const names = (S.classes[LV.cls] || []).slice().sort(), ev = R.filter((r) => r.cls === LV.cls), lessons = [...new Set(ev.map((r) => r.lesson))].sort((a, b) => HOME.lnum(a) - HOME.lnum(b));
+      const use = ev.filter((r) => !LV.lesson || r.lesson === LV.lesson), cnt = use.filter((r) => r.k !== "lid");
+      const lessonsOf = (n) => { const set = new Set(ev.filter((r) => nk(r.cls, r.name) === nk(LV.cls, n)).map((r) => r.lesson)); if (A) A.chapters.filter((c) => nk(c.cls, c.name) === nk(LV.cls, n)).forEach((c) => set.add(c.lesson)); return LV.lesson ? 1 : Math.max(1, set.size); };
+      const rows = names.map((n) => { const mine = cnt.filter((r) => nk(r.cls, r.name) === nk(LV.cls, n)), lid = use.filter((r) => r.k === "lid" && nk(r.cls, r.name) === nk(LV.cls, n)).length, L = lessonsOf(n);
+        const secs = mine.reduce((a, r) => a + r.secs, 0), per = mine.length / L, perMin = secs / 60 / L, bySec = {}; mine.forEach((r) => (bySec[r.sec || "–"] = (bySec[r.sec || "–"] || 0) + 1));
+        const top = Object.entries(bySec).sort((a, b) => b[1] - a[1])[0]; return { n, mine, lid, L, secs, per, perMin, win: mine.filter((r) => r.k === "win").length, longest: mine.reduce((a, r) => Math.max(a, r.secs), 0), top: top ? top[0] : "", flag: mine.length && (per >= LV.n || perMin >= LV.min) }; })
+        .sort((a, b) => b.flag - a.flag || b.per - a.per || a.n.localeCompare(b.n));
+      // when it happens: school days by hour, and by section
+      const grid = {}, hrs = new Set(); cnt.forEach((r) => { const d = new Date(r.at), wd = d.getDay(), h = d.getHours(); if (wd < 1 || wd > 5) return; hrs.add(h); grid[wd + "|" + h] = (grid[wd + "|" + h] || 0) + 1; });
+      const hs = [...hrs].sort((a, b) => a - b), mx = Math.max(1, ...Object.values(grid)), secAll = {}; cnt.forEach((r) => (secAll[r.sec || "–"] = (secAll[r.sec || "–"] || 0) + 1));
+      box.innerHTML = `${j.on ? "" : `<section class="card msg lv-off"><b>Switched off: nothing is being recorded.</b> ${OWN() ? `Switch it on in <button type="button" class="link" data-goset>Settings</button>` : "The owner can switch it on in Settings"} once your school's data protection officer has agreed. Anything shown below was recorded while it was on.</section>`}
+        <div class="row lv-f"><label>Class <select data-lc>${cs.map((c) => `<option${c === LV.cls ? " selected" : ""}>${E(c)}</option>`).join("")}</select></label><label>Lesson <select data-ll><option value="">All lessons (average per lesson)</option>${lessons.map((l) => `<option${l === LV.lesson ? " selected" : ""}>${E(l)}</option>`).join("")}</select></label>
+          <label>Flag when a student leaves <input type="number" min="1" max="50" data-ln value="${LV.n}"> times or <input type="number" min="1" max="60" data-lm value="${LV.min}"> minutes in a lesson</label></div>
+        <section class="card"><table class="ttab lv-t"><thead><tr><th>Student</th><th>${LV.lesson ? "Times left" : "Times left per lesson"}</th><th>${LV.lesson ? "Time away" : "Time away per lesson"}</th><th>Longest</th><th>Another window</th><th>Most often in</th><th>Lid closed</th><th></th></tr></thead><tbody>${rows.map((r) => `<tr${r.flag ? ' class="lv-flag"' : ""}><td><b>${E(r.n)}</b>${r.flag ? ' <span class="bkt-home lvf">Leaves often</span>' : ""}</td><td>${r.mine.length ? (LV.lesson ? r.mine.length : (Math.round(r.per * 10) / 10)) : 0}${!LV.lesson && r.mine.length ? ` <small class="muted">(${r.mine.length} in ${r.L} lesson${r.L === 1 ? "" : "s"})</small>` : ""}</td><td>${r.secs ? mins(Math.round(LV.lesson ? r.secs : r.secs / r.L)) : "–"}</td><td>${r.longest ? mins(r.longest) : "–"}</td><td>${r.win || "–"}</td><td>${E(r.top || "–")}</td><td class="muted">${r.lid || "–"}</td><td>${r.mine.length || r.lid ? `<button type="button" class="link" data-lw="${E(r.n)}">${LV.who === r.n ? "Hide" : "Every time"}</button>` : ""}</td></tr>${LV.who === r.n ? `<tr class="tdet"><td colspan="8">${use.filter((x) => nk(x.cls, x.name) === nk(LV.cls, r.n)).sort((a, b) => b.at - a.at).map((x) => `<div class="tatt${x.k === "lid" ? " muted" : ""}"><b>${E(dt(x.at))}</b> · ${E(x.lesson)} · ${E(x.sec || "–")} · ${E(kindTxt[x.k])}${x.nw ? " (window narrowed)" : ""} · ${mins(x.secs)}${x.q ? ` · on ${E(x.q)}` : ""}${x.k === "lid" ? " · not counted" : ""}</div>`).join("")}</td></tr>` : ""}`).join("")}</tbody></table></section>
+        <div class="two"><section class="card"><h2>When it happens</h2><p class="muted">Times students in ${E(LV.cls)} left${LV.lesson ? ` ${E(LV.lesson)}` : ""}, by school day and hour (lid closes not counted).</p>${hs.length ? `<table class="lv-g"><thead><tr><th></th>${hs.map((h) => `<th>${String(h).padStart(2, "0")}:00</th>`).join("")}</tr></thead><tbody>${["", "Mon", "Tue", "Wed", "Thu", "Fri"].map((d, i) => i ? `<tr><th>${d}</th>${hs.map((h) => { const v = grid[i + "|" + h] || 0; return `<td style="background:rgba(192,57,43,${(v / mx) * 0.75})" title="${v}">${v || ""}</td>`; }).join("")}</tr>` : "").join("")}</tbody></table>` : `<p>Nothing recorded yet.</p>`}</section>
+          <section class="card"><h2>Which part of the lesson</h2>${Object.keys(secAll).length ? `<ul class="facts">${Object.entries(secAll).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<li><b>${v}</b> ${E(k)}</li>`).join("")}</ul>` : `<p>Nothing recorded yet.</p>`}</section></div>`;
+      box.querySelector("[data-lc]").onchange = (e) => { LV.cls = e.target.value; LV.lesson = ""; LV.who = ""; draw(); };
+      box.querySelector("[data-ll]").onchange = (e) => { LV.lesson = e.target.value; draw(); };
+      const keep = () => { try { localStorage.setItem("jw-leave", JSON.stringify({ n: LV.n, min: LV.min })); } catch (e) { /* this time only */ } };
+      box.querySelector("[data-ln]").onchange = (e) => { LV.n = Math.max(1, +e.target.value || 5); keep(); draw(); }; box.querySelector("[data-lm]").onchange = (e) => { LV.min = Math.max(1, +e.target.value || 3); keep(); draw(); };
+      box.querySelectorAll("[data-lw]").forEach((b) => (b.onclick = () => { LV.who = LV.who === b.dataset.lw ? "" : b.dataset.lw; draw(); }));
+      const gs = box.querySelector("[data-goset]"); if (gs) gs.onclick = () => show("settings");
+    };
+    draw();
+  }
   // ---- unit tests: every attempt by every student, best and latest, and each attempt question by question ----
   async function testsTab(m) {
     m.innerHTML = `<div class="shead"><div><h1>Unit tests</h1><p>Students take a unit test from their home page: 15 questions from the lessons released so far (5 easy, 6 medium, 4 hard), aiming for 30 minutes. Each answer box is right or wrong, and a right final answer gets every mark. Some medium and hard questions show their steps, each with a mark; the same kinds of question come without steps in other attempts. The group compares the two over all a student's attempts (it needs at least two). They can take it as often as they like, with different questions each time. "At 30 min" is what they had scored when 30 minutes were up. Tests are taken in one go, full screen: if a student leaves (another tab or app, the lid, full screen, split screen, refreshing), the test stops and that attempt has no score; it shows here as <b>Stopped</b>, with when, why and how far they got. Students in the <b>Rest breaks</b> group (Students page) get a pause instead.</p></div></div><div data-tb><p class="wait">Loading the results…</p></div>`;
@@ -616,6 +652,8 @@ const STAFF = (() => {
       <section class="card set"><h2>Practice: similar questions</h2><p>When a student doesn't get full marks on a practice question, similar questions with new numbers follow until they get 3 right in a row. They always write their method in the notepad. Choose how those similar questions are marked. If a student gets 3 wrong in a row, you'll see them under <b>To mark</b>, and they're told you know.</p>
         <label class="switch"><input type="radio" name="pmark" value="box" data-pm${st.pmark !== "self" ? " checked" : ""}> They type the answer and the page checks it</label><br>
         <label class="switch"><input type="radio" name="pmark" value="self" data-pm${st.pmark === "self" ? " checked" : ""}> They mark their own work against the answer</label></section>
+      <section class="card set"><h2>Leaving lessons</h2><p>When this is on, lessons record each time a student leaves during school hours (another tab or app, minimising, or a long spell in another window). You see it under <b>Leaving lessons</b>. Nothing is recorded out of school hours. <b>Only turn this on once your school's data protection officer has agreed</b>, and tell students and parents it's happening.</p>
+        <label class="switch"><input type="checkbox" data-offtab${st.offtab ? " checked" : ""}> Record when students leave a lesson (school hours only)</label></section>
       <section class="card set"><h2>School hours</h2><p>Used to compare each student's work in school with their work out of hours (on their profile, in Class analysis and in Books). Weekends and the holidays you've entered under Outstanding work count as out of hours.</p>
         <table class="hrs"><tbody>${["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"].map((dn, i) => { const h = (st.hours || {})[i + 1] || (st.hours || {})[String(i + 1)] || ["08:30", "15:30"], off = !h.length;
           return `<tr data-hd="${i + 1}"><th>${dn}</th><td><input type="time" data-h0 value="${off ? "08:30" : E(h[0])}"${off ? " disabled" : ""} aria-label="${dn} start"> to <input type="time" data-h1 value="${off ? "15:30" : E(h[1])}"${off ? " disabled" : ""} aria-label="${dn} end"></td><td><label class="check"><input type="checkbox" data-hoff${off ? " checked" : ""}> No school</label></td></tr>`; }).join("")}</tbody></table></section>
@@ -627,7 +665,7 @@ const STAFF = (() => {
     m.querySelector("[data-save]").onclick = async () => { const nt = m.querySelector("[data-note]"); nt.textContent = "Saving…";
       const bad = [...m.querySelectorAll("[data-hd]")].find((tr) => !tr.querySelector("[data-hoff]").checked && !(tr.querySelector("[data-h0]").value < tr.querySelector("[data-h1]").value));
       if (bad) { nt.textContent = `${bad.querySelector("th").textContent}: the end of the school day must be after the start.`; return; }
-      try { const j = await post({ t: "settings", key: key(), parentOn: m.querySelector("[data-po]").checked, bqDays: +m.querySelector("[data-days]").value || 0, pmark: (m.querySelector("[data-pm]:checked") || {}).value || "box", hours: hoursIn() }); if (!j.ok) throw new Error(); S.settings = j.settings; settingsTab(m, "Saved."); } catch (e) { nt.textContent = "Couldn't save. Try again."; } };
+      try { const j = await post({ t: "settings", key: key(), parentOn: m.querySelector("[data-po]").checked, bqDays: +m.querySelector("[data-days]").value || 0, pmark: (m.querySelector("[data-pm]:checked") || {}).value || "box", hours: hoursIn(), offtab: m.querySelector("[data-offtab]").checked }); if (!j.ok) throw new Error(); S.settings = j.settings; settingsTab(m, "Saved."); } catch (e) { nt.textContent = "Couldn't save. Try again."; } };
   }
   // ---- who students' emails (forgotten book codes) come from ----
   const MAILRE = /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[a-z]{2,}$/i;

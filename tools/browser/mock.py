@@ -10,7 +10,7 @@ RTDB = {}
 LINKS = []
 ERRORS = []
 AUTH_OFF = {"on": False}
-UTESTS = []; UVOIDS = []; ADMINS = []; SETTINGS = {"parentOn": False, "bqDays": 7, "pmark": "box", "hours": {str(d): ["08:30", "15:30"] for d in range(1, 6)}}; STUCK = []; EXTRA = {}; BQ = []; NOTES = []; REPLIES = []; BQINK = {}; NOTEINK = {}
+UTESTS = []; UVOIDS = []; OFFT = []; ADMINS = []; SETTINGS = {"parentOn": False, "bqDays": 7, "pmark": "box", "hours": {str(d): ["08:30", "15:30"] for d in range(1, 6)}}; STUCK = []; EXTRA = {}; BQ = []; NOTES = []; REPLIES = []; BQINK = {}; NOTEINK = {}
 import uuid
 import hashlib
 ACCOUNTS = []; OWNER = {"user": ""}; OWNERS = {}
@@ -293,6 +293,10 @@ class H(BaseHTTPRequestHandler):
         if q.get("t") == "whoami":
             w = who(q, True); return self.send(dict(ok=True, **w) if w else {"ok": False, "error": "key"})
         if q.get("t") == "settings": return self.send({"ok": True, "settings": SETTINGS})
+        if q.get("t") == "offtab":
+            w = who(q)
+            if not w: return self.send({"ok": False, "error": "key"})
+            return self.send({"ok": True, "on": bool(SETTINGS.get("offtab")), "rows": [r for r in OFFT if may_see(w, r["cls"])]})
         if q.get("t") == "utests":
             w = who(q)
             if not w: return self.send({"ok": False, "error": "key"})
@@ -465,6 +469,17 @@ class H(BaseHTTPRequestHandler):
         if urlparse(self.path).path.endswith("/rt"): return self.rt_post(d)
         if os.environ.get("SCRIPT_DELAY") and urlparse(self.path).path.endswith("/exec"): import time as _t; _t.sleep(float(os.environ["SCRIPT_DELAY"]))
         if d.get("t") in ("beat", "bye"):
+            import datetime as _dt
+            def school_at(ms):
+                t = _dt.datetime.fromtimestamp(ms / 1000); h = SETTINGS.get("hours", {}).get(str(t.isoweekday()))
+                if t.isoweekday() > 5 or not h or len(h) != 2: return False
+                hm = t.strftime("%H:%M"); day = t.strftime("%Y-%m-%d")
+                return h[0] <= hm < h[1] and not any(x["from"] <= day <= x.get("to", x["from"]) for x in HOLS)
+            offok = [int(e.get("t0", 0)) for e in (d.get("off") or [])]
+            if d.get("off") and SETTINGS.get("offtab") and any(x["cls"] == d["cls"].upper() and nk(x["name"]) == nk(d["name"]) and x["code"] == d.get("code") for x in CLASSES):
+                for e in d["off"]:
+                    if e.get("k") in ("tab", "lid", "win") and school_at(e["t0"]): OFFT.append({"at": e["t0"], "cls": d["cls"].upper(), "name": d["name"], "lesson": d["lesson"], "sec": e.get("sec", ""), "k": e["k"], "secs": round((e["t1"] - e["t0"]) / 1000), "q": e.get("q", ""), "nw": bool(e.get("nw"))})
+            offon = bool(SETTINGS.get("offtab")) and school_at(time.time() * 1000)
             m = LIVE.setdefault(d["lesson"], {}); i = d["cls"].upper() + "|" + d["name"]; now = int(time.time()*1000)
             if d["t"] == "bye":
                 if i in m: m[i]["left"] = now
@@ -477,7 +492,7 @@ class H(BaseHTTPRequestHandler):
                     if i in s2["mem"] and not m[i].get("int"): m[i]["int"] = gb
             wt = {k: v for k, v in (m.get(i, {}).get("wt") or {}).items() if v > now}
             rv = REV.get(d["lesson"], {}); rev = {q: v["at"] for q, v in rv.items() if not v["cls"] or v["cls"] == d["cls"].upper()}
-            return self.send({"ok": True, "ack": m.get(i, {}).get("ack", 0), "fb": m.get(i, {}).get("fbi", {}), "wt": wt, "rev": rev, "int": m.get(i, {}).get("int", 0), "mon": {"on": 1 if MON.get(d["lesson"], {}).get("until", 0) > now else 0, "me": 1 if MON.get(d["lesson"], {}).get("until", 0) > now and MON.get(d["lesson"], {}).get("focus") == i else 0}, "now": now})
+            return self.send({"ok": True, "offon": offon, "offok": offok, "ack": m.get(i, {}).get("ack", 0), "fb": m.get(i, {}).get("fbi", {}), "wt": wt, "rev": rev, "int": m.get(i, {}).get("int", 0), "mon": {"on": 1 if MON.get(d["lesson"], {}).get("until", 0) > now else 0, "me": 1 if MON.get(d["lesson"], {}).get("until", 0) > now and MON.get(d["lesson"], {}).get("focus") == i else 0}, "now": now})
         if d.get("t") == "mon":
             if d.get("key") != KEY: return self.send({"ok": False, "error": "key"})
             MON[d["lesson"]] = {"until": int(time.time()*1000) + 40000 if d.get("on") else 0, "focus": d.get("focus") or ""}; return self.send({"ok": True})
@@ -696,6 +711,7 @@ class H(BaseHTTPRequestHandler):
             if "bqDays" in d: SETTINGS["bqDays"] = max(0, min(60, int(d["bqDays"] or 0)))
             if "pmark" in d: SETTINGS["pmark"] = "self" if d["pmark"] == "self" else "box"
             if "hours" in d: SETTINGS["hours"] = {str(k): v for k, v in (d["hours"] or {}).items()}
+            if "offtab" in d: SETTINGS["offtab"] = bool(d["offtab"])
             return self.send({"ok": True, "settings": SETTINGS})
         if d.get("t") == "groups":
             w = who(d)

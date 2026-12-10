@@ -141,7 +141,7 @@ details.fbd>summary{list-style:none;cursor:pointer;position:relative;padding-rig
 .ut-how{margin:10px 0 0 46px;background:#F4F7F8;border-radius:9px;padding:10px 14px}.ut-how p{margin:4px 0 0;color:var(--ink);font-size:15px}
 .tools{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
 .ttab{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--rule);border-radius:12px;overflow:hidden;margin-top:10px}.ttab th,.ttab td{text-align:left;padding:9px 12px;border-top:1px solid var(--rule);font-size:15px}.ttab th{background:#F4F7F8;border-top:0}
-.tatt{padding:8px 0;border-top:1px dashed var(--rule)}.tatt.tvoid{color:#9B2C1F}.tstop{color:#C0392B}.tatt:first-child{border-top:0}.tq{list-style:none;margin:8px 0 0;padding:0}.tq li{display:grid;grid-template-columns:46px 1fr minmax(160px,30%);gap:10px;padding:5px 8px;border-left:4px solid var(--ok);margin:3px 0;background:#FAFCFC;font-size:14px}.tq li.part{border-left-color:var(--gold)}.tq li.no{border-left-color:var(--red)}
+.lv-f{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin:0 0 14px}.lv-f input[type=number]{width:60px}.lv-t tr.lv-flag td{background:#FDF6F5}.lv-g{border-collapse:collapse;font-size:13px}.lv-g th,.lv-g td{padding:6px 8px;text-align:center;border:1px solid var(--rule)}.lv-g td{min-width:38px;font-weight:700}.lv-off{border-left:5px solid #C0392B}.hrs th{text-align:left;padding:4px 12px 4px 0}.hrs td{padding:4px 12px 4px 0}.tatt{padding:8px 0;border-top:1px dashed var(--rule)}.tatt.tvoid{color:#9B2C1F}.tstop{color:#C0392B}.tatt:first-child{border-top:0}.tq{list-style:none;margin:8px 0 0;padding:0}.tq li{display:grid;grid-template-columns:46px 1fr minmax(160px,30%);gap:10px;padding:5px 8px;border-left:4px solid var(--ok);margin:3px 0;background:#FAFCFC;font-size:14px}.tq li.part{border-left-color:var(--gold)}.tq li.no{border-left-color:var(--red)}
 /* unit tests 2: groups, steps, practice */
 .ut-grp{background:#fff;border:1px solid var(--rule);border-left:6px solid #9BC5CC;border-radius:14px;padding:14px 20px}.ut-grp b{font-size:18px}.ut-grp p{margin:6px 0;color:var(--ink)}.ut-grp small{display:block;color:var(--muted)}.ut-grp .go{display:block;margin-top:12px}
 .ut-grp.g-planning{border-left-color:var(--gold)}.ut-grp.g-secure{border-left-color:var(--ok)}.ut-grp.g-content,.ut-grp.g-step{border-left-color:var(--red)}
@@ -198,7 +198,7 @@ h2.sec{margin:26px 0 10px}
 main.wide .card{margin-bottom:16px}main.wide .card h2{margin:0 0 8px;font-size:20px}main.wide .card h3{margin:0 0 8px;font-size:17px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .lines{margin:0;padding-left:20px;line-height:1.6}.lines i{font-style:normal;font-weight:600}
 .tscroll{overflow-x:auto}
-.hmt,.cmp,.mis,.sts,.conf{width:100%;border-collapse:collapse;font-size:14px}.hmt th,.hmt td,.cmp th,.cmp td,.mis th,.mis td,.sts th,.sts td,.conf th,.conf td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+.hgap.hflag{border-left:5px solid #C0392B}.hg2{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0}.hg2>div{flex:1 1 140px;border:1px solid var(--rule);border-radius:12px;padding:10px 14px}.hg2 b{display:block;font-size:26px}.hg2 span{display:block;font-weight:600}.hg2 small{color:var(--muted)}.hgflag{background:#FDF1EF;border-radius:10px;padding:10px 14px;margin:6px 0 0}.bkt-nm small.bkt-home{display:table;margin-top:4px;font-size:12px;font-weight:700;color:#9B2C1F;background:#FDF1EF;border-radius:999px;padding:2px 8px}.hmt,.cmp,.mis,.sts,.conf{width:100%;border-collapse:collapse;font-size:14px}.hmt th,.hmt td,.cmp th,.cmp td,.mis th,.mis td,.sts th,.sts td,.conf th,.conf td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
 .hmt thead th,.cmp thead th,.mis thead th,.sts thead th{font-size:13px;color:var(--muted);white-space:nowrap}.hmt tbody th{font-weight:600;min-width:240px}.hmt tbody th small{display:block;color:var(--muted);font-weight:500}
 td.hm{text-align:center;font-weight:700;min-width:64px}td.hm.g{background:#DFF1E6;color:#17603A}td.hm.a{background:#FCEFCF;color:#7A5200}td.hm.r{background:#F8DCD6;color:#9B2C1F}td.hm.none{color:#A0AEB2}
 .conf{max-width:360px;margin-top:10px}.conf td{text-align:center}.conf td.warn{background:#F8DCD6;color:#9B2C1F;font-weight:700}
@@ -388,7 +388,7 @@ html.jw-dark .side,html.jw-dark .duecard{filter:invert(1) hue-rotate(180deg)}
 <div id="app"></div>
 <script>window.BOOKS_URL = "https://script.google.com/macros/s/AKfycbxW8AnIA09oX_ah8CICjAockfJD67rDUxPj0BhLV6TXI-c6hOMXl1qXwzTSty5GjXc/exec"; window.JW_PAGES = "https://jw-maths-live.web.app/pages/";
 (() => { // error reports from the home page and the staff area go to the live class script too
-  const seen = {}; let n = 0, built = "2026-12-10 09:04";
+  const seen = {}; let n = 0, built = "2026-12-10 09:22";
   const send = (msg, detail) => { try { if (n >= 15 || seen[msg]) return; seen[msg] = 1; n++; fetch(window.BOOKS_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ t: "err", where: document.querySelector(".sh-staff") ? "staff area" : "home page", v: built, msg: String(msg).slice(0, 300), detail: String(detail || "").slice(0, 1200), who: (document.querySelector(".who") || {}).textContent || "not signed in", ua: navigator.userAgent }) }).catch(() => {}); } catch (e) { /* never a problem itself */ } };
   window.JWREPORT = send; window.JWBUILT = built;
   addEventListener("error", (e) => { if (e.message) send(e.message, `${(e.filename || "").slice(-40)}:${e.lineno}:${e.colno} ${(e.error && e.error.stack) || ""}`); });
@@ -2727,6 +2727,35 @@ const ANALYSIS = (() => {
   const tile = (v, label, sub, k) => `<div class="kpi ${k || ""}"><b>${v}</b><span>${E(label)}</span>${sub ? `<small>${sub}</small>` : ""}</div>`;
   const cell = (v, title) => `<td class="hm ${rag(v)}" title="${E(title || "")}">${P(v)}</td>`;
 
+  // ---- in school vs out of hours: right first time on the same kinds of question, in school hours and outside them ----
+  const HRS = { 1: ["08:30", "15:30"], 2: ["08:30", "15:30"], 3: ["08:30", "15:30"], 4: ["08:30", "15:30"], 5: ["08:30", "15:30"] };
+  const hoursNow = () => (STAFF_DATA && STAFF_DATA.settings && STAFF_DATA.settings.hours) || (A && A.settings && A.settings.hours) || HRS; // the staff copy changes when Settings are saved
+  const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  function inSchool(ms) { const d = new Date(ms), h = hoursNow()[d.getDay()] || hoursNow()[String(d.getDay())]; if (!h || h.length !== 2) return false;
+    const t = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`, day = ymd(d); if (t < h[0] || t >= h[1]) return false;
+    return !((A && A.holidays) || []).some((x) => x.from <= day && day <= (x.to || x.from)); }
+  const kindOf = (k) => { k = String(k || ""); let m; if (/^dn/.test(k)) return "Do Now"; if ((m = k.match(/^a\d+-(green|yellow|red)/))) return "L.O. " + m[1]; if ((m = k.match(/^tp-(bronze|silver|gold)/))) return "Practice " + m[1]; if (/^ex/.test(k)) return "Exit ticket"; return "Other"; };
+  const HMIN = 15, HGAP = 25, HTOP = 80; // at least 15 answers each way; flagged when the gap is 25+ points above the class's usual gap and they get 80%+ out of hours
+  function homeGap(chs) { const S = {};
+    chs.forEach((c) => ((c.stats && c.stats.qs) || []).forEach((q) => { if (!q.r || !q.t0) return; const b = inSchool(q.t0) ? "i" : "o", k = kindOf(q.k), x = S[k] || (S[k] = { i: { n: 0, f: 0 }, o: { n: 0, f: 0 } }); x[b].n++; if (q.r === 1) x[b].f++; }));
+    let w = 0, wi = 0, wo = 0, ni = 0, no = 0, ai = 0, ao = 0; const kinds = [];
+    Object.keys(S).forEach((k) => { const x = S[k]; ai += x.i.n; ao += x.o.n; if (!x.i.n || !x.o.n) return; const ww = Math.min(x.i.n, x.o.n); w += ww; wi += (ww * x.i.f) / x.i.n; wo += (ww * x.o.f) / x.o.n; ni += x.i.n; no += x.o.n; kinds.push(k); });
+    const inR = w ? Math.round((100 * wi) / w) : null, outR = w ? Math.round((100 * wo) / w) : null;
+    return { ni, no, ai, ao, inR, outR, gap: w ? outR - inR : null, enough: ni >= HMIN && no >= HMIN, kinds }; }
+  let HG = null; // per analysis data: every student's gap, and each class's usual gap
+  function homeGaps() { const hk = JSON.stringify(hoursNow()); if (HG && HG.A === A && HG.hk === hk) return HG; const by = {}, cls = {}; (A ? A.chapters : []).forEach((c) => (by[nk(c.cls, c.name)] = by[nk(c.cls, c.name)] || []).push(c));
+    const g = {}; Object.keys(by).forEach((k) => { g[k] = homeGap(by[k]); const c = k.split("|")[0]; if (g[k].enough) (cls[c] = cls[c] || []).push(g[k].gap); });
+    const norm = {}; Object.keys(cls).forEach((c) => (norm[c] = cls[c].length >= 3 ? med(cls[c]) : 0)); HG = { A, g, norm, hk }; return HG; }
+  function homeFlag(cls, name) { if (!A) return null; const H = homeGaps(), k = nk(cls, name), x = H.g[k]; if (!x) return null; const norm = Math.max(0, H.norm[String(cls).toUpperCase()] || 0);
+    return Object.assign({}, x, { norm, flag: x.enough && x.gap - norm >= HGAP && x.outR >= HTOP }); }
+  const hoursText = () => { const h = hoursNow(), d = ["", "Mon", "Tue", "Wed", "Thu", "Fri"], same = [1, 2, 3, 4, 5].every((i) => JSON.stringify(h[i] || h[String(i)]) === JSON.stringify(h[1] || h["1"]));
+    return same ? `Mon–Fri ${(h[1] || h["1"] || []).join("–")}` : [1, 2, 3, 4, 5].map((i) => { const x = h[i] || h[String(i)] || []; return `${d[i]} ${x.length ? x.join("–") : "no school"}`; }).join(", "); };
+  function homeCard(cls, name) { const x = homeFlag(cls, name); if (!x) return "";
+    const head = `<section class="card hgap${x.flag ? " hflag" : ""}"><h2>In school vs out of hours</h2><p class="muted">Right first time on the same kinds of question (${x.kinds.length ? E(x.kinds.join(", ")) : "none yet"}), in school hours (${E(hoursText())}, not in holidays) and outside them.</p>`;
+    if (!x.enough) return head + `<p>Not enough to compare yet: ${x.ni} answer${x.ni === 1 ? "" : "s"} in school and ${x.no} out of hours on the same kinds of question. It needs ${HMIN} of each.</p></section>`;
+    return head + `<div class="hg2"><div><b>${x.inR}%</b><span>In school</span><small>${x.ni} answers</small></div><div><b>${x.outR}%</b><span>Out of hours</span><small>${x.no} answers</small></div><div><b>${x.gap > 0 ? "+" : ""}${x.gap}</b><span>Gap (points)</span><small>Class's usual gap ${x.norm > 0 ? "+" : ""}${x.norm}</small></div></div>
+      ${x.flag ? `<p class="hgflag">⚑ <b>Much better out of hours than in school</b>, by far more than the rest of the class. It isn't proof of anything (help at home looks the same), but worth checking: ask them to do a similar question in class.</p>` : `<p class="muted">No big difference compared with the class.</p>`}</section>`; }
+
   function draw(host) {
     const units = [...new Set(A.chapters.map((c) => c.unit))].sort((a, b) => lnum(a) - lnum(b));
     const unitName = (u) => { const c = A.chapters.find((x) => x.unit === u); return c ? `${u}${c.unitTitle ? " · " + c.unitTitle : ""}` : u; };
@@ -2783,6 +2812,10 @@ const ANALYSIS = (() => {
 
       <section class="card"><h2>Feedback and marking</h2><ul class="facts"><li><b>${R.fbItems}</b> questions with teacher feedback written in lessons (green pen)</li><li><b>${R.bqMarked.length}</b> book questions marked${R.turn.length ? `, typically within <b>${med(R.turn) < 24 ? Math.max(1, Math.round(med(R.turn))) + " hours" : Math.round(med(R.turn) / 24) + " days"}</b>` : ""}; ${R.bq.filter((b) => b.status === "try again").length} sent back with a new question</li><li><b>${R.notes.length}</b> notes sent to students outside lessons; ${R.replies.filter((r) => r.answered).length} answers received</li></ul></section>
 
+      ${(() => { try { const ks = R.students.map((s) => ({ s, x: homeFlag(s.cls, s.name) })).filter((y) => y.x), fl = ks.filter((y) => y.x.flag), en = ks.filter((y) => y.x.enough).length;
+        return `<section class="card hgap"><h2>In school vs out of hours</h2><p class="muted">Right first time on the same kinds of question in school hours (${E(hoursText())}, not in holidays) and outside them. A student is flagged when they do far better out of hours than in school, by ${HGAP}+ points more than their class's usual gap. ${en} of ${ks.length} students have enough answers both ways to compare. School hours are set in Settings.</p>
+          ${fl.length ? `<ul class="facts">${fl.map(({ s, x }) => `<li><button type="button" class="link" data-hk="${E(s.k)}">${E(firstLast(s.name))}</button> <span class="muted">${E(s.cls)}</span> · in school <b>${x.inR}%</b> (${x.ni}) · out of hours <b>${x.outR}%</b> (${x.no}) · gap +${x.gap}, class usual ${x.norm > 0 ? "+" : ""}${x.norm}</li>`).join("")}</ul>` : `<p>No one stands out.</p>`}</section>`; } catch (e) { return ""; } })()}
+
       <section class="card"><h2>Students</h2><p class="muted">Select a student to see their lessons, objectives, book questions and notes. ⚑ marks students who may need support; ★ students working above expectations.</p>
         <div class="filters"><input type="search" data-sq placeholder="Search a name" aria-label="Search a name"><div class="seg">${[["all", "Everyone"], ["sup", `To support (${sup.length})`], ["star", `Above expectations (${stars.length})`]].map(([k, l]) => `<button type="button" data-sv="${k}" aria-pressed="${k === "all"}">${l}</button>`).join("")}</div></div>
         <div class="tscroll"><table class="sts"><thead><tr><th data-sort="name">Student</th><th data-sort="cls">Class</th><th data-sort="handed">Handed in</th><th data-sort="rft">Right first time</th><th data-sort="exr">Exit tickets</th><th data-sort="secure">Secure objectives</th><th data-sort="bOk">Book questions</th><th>Why flagged</th></tr></thead><tbody data-st></tbody></table></div></section>`;
@@ -2797,6 +2830,7 @@ const ANALYSIS = (() => {
       host.querySelector("[data-st]").innerHTML = list.map((s) => `<tr data-k="${E(s.k)}" tabindex="0"><th>${s.support ? `<span class="flag" title="${E(s.flags.join(", "))}">⚑</span>` : s.star ? `<span class="star">★</span>` : ""}${E(s.name)}${s.groups.length ? ` <small class="muted">${E(s.groups.join(", "))}</small>` : ""}</th><td>${E(s.cls)}</td><td>${s.handed}/${s.taught}</td>${cell(s.rft, `${s.tried} answers`)}${cell(s.exr, `${s.ex} exit questions`)}<td>${s.secure}/${s.objN}</td><td>${s.bOk ? `✓ ${s.bOk}` : ""}${s.bAgain ? ` · ✗ ${s.bAgain}` : ""}${s.bWait ? ` · ${s.bWait} to mark` : ""}</td><td>${E(s.flags.join(", "))}</td></tr>`).join("") || `<tr><td colspan="8" class="muted">No students match.</td></tr>`;
       host.querySelectorAll("[data-st] tr[data-k]").forEach((tr) => { const go = () => { const s = R.students.find((x) => x.k === tr.dataset.k); student(host, s.cls, s.name, { key: KEY, user: USER, staff: STAFF_DATA, back: () => draw(host) }); }; tr.onclick = go; tr.onkeydown = (e) => { if (e.key === "Enter") go(); }; }); };
     host.querySelector("[data-sq]").oninput = st;
+    host.querySelectorAll("[data-hk]").forEach((b) => (b.onclick = () => { const s = R.students.find((x) => x.k === b.dataset.hk); if (s) student(host, s.cls, s.name, { key: KEY, user: USER, staff: STAFF_DATA, back: () => draw(host) }); }));
     host.querySelectorAll("[data-sv]").forEach((b) => (b.onclick = () => { view = b.dataset.sv; host.querySelectorAll("[data-sv]").forEach((z) => z.setAttribute("aria-pressed", z === b)); st(); }));
     host.querySelectorAll("[data-sort]").forEach((th) => (th.onclick = () => { const k = th.dataset.sort; dir = sortK === k ? -dir : k === "name" || k === "cls" ? 1 : -1; sortK = k; st(); }));
     st();
@@ -2846,6 +2880,7 @@ const ANALYSIS = (() => {
     host.innerHTML = `<div class="shead"><div><button type="button" class="link" data-back>← Back</button><h1>${E(firstLast(name))}</h1><p>${E(cls)}${groups.length ? ` · ${E(groups.join(", "))}` : ""}</p></div><div class="dvbtn"><button type="button" class="ghost dark" data-book>📚 Their book</button>${canEdit ? `<button type="button" class="ghost dark" data-note>✉ Send a note</button>` : ""}</div></div>
       <section class="kpis small">${tile(`${mine.filter((c) => c.handed).length}/${rows.filter((r) => st(r) !== "new" || r.c).length || rows.length}`, "Lessons handed in")}${tile(P(pct(tot.f, tot.t)), "Right first time", `${tot.f} of ${tot.t} answers`, rag(pct(tot.f, tot.t)))}${tile(P(pct(tot.eo, tot.e)), "Exit tickets right", `${tot.eo} of ${tot.e}`, rag(pct(tot.eo, tot.e)))}${tile(`${objs.filter((x) => x.v === "done").length}/${objs.length}`, "Secure objectives")}</section>
       <div data-compose></div>
+      ${(() => { try { return homeCard(cls, name); } catch (e) { return ""; } })()}
       <section class="card"><div class="allh"><h2>Lessons</h2><div class="lfil">${units.length > 1 ? `<select data-fu aria-label="Unit"><option value="">All units</option>${units.map((u) => `<option>${E(u)}</option>`).join("")}</select>` : ""}<div class="seg">${[["", "All"], ["done", "Handed in"], ["going", "In progress"], ["missed", "Missed"], ["new", "Not started"]].map(([v, l]) => `<button type="button" data-fs="${v}" aria-pressed="${v === ""}">${l}</button>`).join("")}</div></div></div>
         <div class="tscroll"><table class="sts stud"><thead><tr><th>Lesson</th><th>Status</th><th>Right first time</th><th>Exit ticket</th><th>Book question</th><th>Feedback</th><th></th></tr></thead><tbody data-rows></tbody></table></div><p class="tiny">Exit ticket: ✓ right first time · ✓* right after a retry · ✗ not right · ● the student was certain (a ✗ with ● points to a misconception).</p></section>
       <div class="two"><section class="card"><h2>What to work on</h2>${todo.length ? `<ul class="facts">${todo.map((x) => `<li><span class="st ${x.v}">${x.v === "bad" ? "Needs work" : "Getting there"}</span> <b>${E(x.head)}</b> <span class="muted">${E(x.lesson)} · ${x.o.first}/${x.o.tried} right first time${x.ex && x.ex.res ? `, exit ticket ${x.ex.res === 1 ? "right" : x.ex.res === 2 ? "right after a retry" : "not right"}` : ""}</span></li>`).join("")}</ul>` : `<p class="muted">${objs.length ? "Every objective so far is secure." : "Nothing recorded yet."}</p>`}</section>
@@ -2867,7 +2902,7 @@ const ANALYSIS = (() => {
       c.querySelector("[data-send]").onclick = async () => { const t = c.querySelector("[data-nt]").value.trim(), er = c.querySelector("[data-ne]"); if (!t) return;
         er.textContent = "Sending…"; try { const j = await HOME.post({ t: "note", key: KEY, user: USER, cls, names: [name], text: t, ask: c.querySelector("[data-ask]").checked }); if (!j.ok) throw new Error(); c.innerHTML = `<p class="okline">✓ Sent. It's at the top of their home page.</p>`; } catch (e) { er.textContent = "Couldn't send it. Try again."; } }; };
   }
-  return { mount, prefetch, student, data, setClass, reload, peek: () => A };
+  return { mount, prefetch, student, data, setClass, reload, peek: () => A, homeFlag };
 })();
 
 // ---------- Outstanding work (staff): the lessons set for each class, their deadlines, and who hasn't done enough ----------
@@ -3119,7 +3154,7 @@ const STAFF = (() => {
   const NAVG = () => [
     ["", [["home", "Home"], ...(T() ? [["teach", "Teach a lesson"]] : [])]],
     ["Marking and feedback", [["mark", T() ? "To mark" : "Book questions", T() ? waiting().length + stuckOpen().length + fixToMark().length : 0], ["due", "Outstanding work"], ["notes", "Notes to students"]]],
-    ["Classes and students", [["shelf", T() ? "Books" : "Bookshelf"], ...(T() ? [["students", "Students"]] : []), ["dept", "Class analysis"], ["tests", "Unit tests"]]],
+    ["Classes and students", [["shelf", T() ? "Books" : "Bookshelf"], ...(T() ? [["students", "Students"]] : []), ["dept", "Class analysis"], ["tests", "Unit tests"], ["leave", "Leaving lessons"]]],
     ...(OWN() ? [["Set-up", [["lessons", "Lessons"], ["access", "Staff accounts"], ["settings", "Settings"], ["health", "Health"]]]] : [])];
   const TABS = () => NAVG().flatMap((g) => g[1]);
   const navCount = () => { const b = app.querySelector('.side [data-t="mark"]'); if (!b || !T()) return; const n = waiting().length + stuckOpen().length + fixToMark().length; let c = b.querySelector(".snc");
@@ -3127,7 +3162,7 @@ const STAFF = (() => {
   const SICON = { home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', teach: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>', mark: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
     due: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', notes: '<path d="M5 4h14v12l-4 4H5z"/><path d="M15 20v-4h4"/>', shelf: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>',
     students: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.8 3.1 2.6 3.5 5.2"/>', dept: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
-    tests: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>', lessons: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>', access: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',
+    tests: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>', leave: '<rect x="3" y="4" width="13" height="16" rx="2"/><path d="M12 12h9M18 9l3 3-3 3"/>', lessons: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>', access: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',
     settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>', health: '<path d="M3 12h4l3-7 4 14 3-7h4"/>' };
   const waiting = () => S.bq.filter((b) => b.status === "waiting");
   const stuckOpen = () => (S.stuck || []).filter((x) => x.status === "open");
@@ -3144,7 +3179,7 @@ const STAFF = (() => {
     const m = app.querySelector("[data-main]");
     if (!TABS().some(([k]) => k === t)) t = tab = "home";
     if (blank) return;
-    ({ home: () => homeTab(m), teach: () => teachTab(m), dept: () => ANALYSIS.mount(m, key(), S, user()), due: () => DUE.mount(m, { get, post, key, own: OWN }), mark: () => marking(m), shelf: () => booksTab(m), notes: () => notesTab(m), tests: () => testsTab(m), lessons: () => lessonsTab(m), students: () => studentsTab(m), access: () => accessTab(m), settings: () => settingsTab(m), health: () => healthTab(m) })[t]();
+    ({ home: () => homeTab(m), teach: () => teachTab(m), dept: () => ANALYSIS.mount(m, key(), S, user()), due: () => DUE.mount(m, { get, post, key, own: OWN }), mark: () => marking(m), shelf: () => booksTab(m), notes: () => notesTab(m), tests: () => testsTab(m), leave: () => leaveTab(m), lessons: () => lessonsTab(m), students: () => studentsTab(m), access: () => accessTab(m), settings: () => settingsTab(m), health: () => healthTab(m) })[t]();
   }
   // the bookshelf, opened on one class or with a name searched (set after it draws, so books.js, which every lesson carries, is unchanged)
   const books = (o) => { o = o || {}; if (o.cls) BK.cls = o.cls; BK.q = o.q || ""; show("shelf"); };
@@ -3209,7 +3244,8 @@ const STAFF = (() => {
       let shown = rows; if (BK.sort === "need") shown = rows.slice().sort((a, b) => b.nd.length - a.nd.length || a.n.localeCompare(b.n)); else if (BK.sort === "out") shown = rows.slice().sort((a, b) => a.in - b.in || a.n.localeCompare(b.n)); else if (BK.sort === "low") shown = rows.slice().sort((a, b) => (a.lastP === null ? 999 : a.lastP) - (b.lastP === null ? 999 : b.lastP) || a.n.localeCompare(b.n)); else shown = rows.slice().sort((a, b) => a.n.localeCompare(b.n));
       // a search looks in every class
       let found = null; if (q) { found = []; classes.forEach((c) => (A.classes[c] || []).forEach((n) => { if (n.toLowerCase().includes(q) || firstLast(n).toLowerCase().includes(q)) found.push({ c, n }); })); }
-      const rowHTML = (r, c) => `<div class="bkt-row"><button type="button" class="bkt-nm" data-prof="${E(c)}|${E(r.n)}">${E(r.n)}${c !== BK.cls ? `<small>${E(c)}</small>` : ""}</button>
+      const hf = (c, n) => { try { const x = ANALYSIS.homeFlag && ANALYSIS.homeFlag(c, n); return x && x.flag ? `<small class="bkt-home" title="Right first time: ${x.inR}% in school, ${x.outR}% out of hours (class's usual gap ${x.norm > 0 ? "+" : ""}${x.norm} points)">Much better out of hours</small>` : ""; } catch (e) { return ""; } };
+      const rowHTML = (r, c) => `<div class="bkt-row"><button type="button" class="bkt-nm" data-prof="${E(c)}|${E(r.n)}">${E(r.n)}${c !== BK.cls ? `<small>${E(c)}</small>` : ""}${hf(c, r.n)}</button>
           <div>${L && !r.nos ? `<span class="bkt-st ${r.in ? "y" : "n"}">${r.in ? "Handed in" : "Not handed in"}</span>` : ""}</div>
           <div class="bkt-sq" aria-label="Lessons in the book">${lessons.map((l) => `<i class="${r.has.has(l) ? "" : "no"}" title="${E(l)}: ${r.has.has(l) ? "handed in" : "not handed in"}"></i>`).join("")}</div>
           <div class="bkt-rf">${sparkOf(r.v5, r.low)}${r.lastP !== null ? `<b class="${r.low ? "low" : ""}">${r.lastP}%</b>` : `<span class="none">–</span>`}</div>
@@ -3445,6 +3481,42 @@ const STAFF = (() => {
   window.addEventListener("sd-marked", () => freshen());
 
   // ---- notes to students, outside lessons ----
+  // ---- leaving lessons: when students left a lesson in school hours (recorded only when switched on in Settings) ----
+  const LV = { cls: "", lesson: "", n: 5, min: 3, who: "" };
+  try { const x = JSON.parse(localStorage.getItem("jw-leave") || "{}"); if (x.n) LV.n = x.n; if (x.min) LV.min = x.min; } catch (e) { /* defaults */ }
+  async function leaveTab(m) {
+    m.innerHTML = `<div class="shead"><div><h1>Leaving lessons</h1><p>When it's switched on in Settings, lessons record each time a student leaves during school hours: going to another tab or app, or minimising, and spending a minute or more in another window with the lesson still on screen (split screen). Closing the lid is recorded separately and isn't counted. Nothing is recorded out of school hours. It can't see which site they went to, or a phone.</p></div></div><div data-lv><p class="ldg">Loading…</p></div>`;
+    const box = m.querySelector("[data-lv]"); let j;
+    try { j = await get({ t: "offtab", key: key() }); if (!j.ok) throw new Error(j.error); } catch (e) { box.innerHTML = `<section class="card msg">Couldn't load this. ${e.message === "key" ? "" : "If this keeps happening, the live class script may need updating."}</section>`; return; }
+    const R = j.rows || [], A = ANALYSIS.peek ? ANALYSIS.peek() : null, cs = Object.keys(S.classes).sort(); if (!cs.includes(LV.cls)) LV.cls = cs[0] || "";
+    const mins = (s) => (s >= 60 ? `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ""}` : `${s} s`), dt = (t) => { const d = new Date(t); return `${d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}, ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+    const kindTxt = { tab: "Another tab or app", win: "Another window, lesson on screen", lid: "Lid closed or asleep" };
+    const draw = () => {
+      const names = (S.classes[LV.cls] || []).slice().sort(), ev = R.filter((r) => r.cls === LV.cls), lessons = [...new Set(ev.map((r) => r.lesson))].sort((a, b) => HOME.lnum(a) - HOME.lnum(b));
+      const use = ev.filter((r) => !LV.lesson || r.lesson === LV.lesson), cnt = use.filter((r) => r.k !== "lid");
+      const lessonsOf = (n) => { const set = new Set(ev.filter((r) => nk(r.cls, r.name) === nk(LV.cls, n)).map((r) => r.lesson)); if (A) A.chapters.filter((c) => nk(c.cls, c.name) === nk(LV.cls, n)).forEach((c) => set.add(c.lesson)); return LV.lesson ? 1 : Math.max(1, set.size); };
+      const rows = names.map((n) => { const mine = cnt.filter((r) => nk(r.cls, r.name) === nk(LV.cls, n)), lid = use.filter((r) => r.k === "lid" && nk(r.cls, r.name) === nk(LV.cls, n)).length, L = lessonsOf(n);
+        const secs = mine.reduce((a, r) => a + r.secs, 0), per = mine.length / L, perMin = secs / 60 / L, bySec = {}; mine.forEach((r) => (bySec[r.sec || "–"] = (bySec[r.sec || "–"] || 0) + 1));
+        const top = Object.entries(bySec).sort((a, b) => b[1] - a[1])[0]; return { n, mine, lid, L, secs, per, perMin, win: mine.filter((r) => r.k === "win").length, longest: mine.reduce((a, r) => Math.max(a, r.secs), 0), top: top ? top[0] : "", flag: mine.length && (per >= LV.n || perMin >= LV.min) }; })
+        .sort((a, b) => b.flag - a.flag || b.per - a.per || a.n.localeCompare(b.n));
+      // when it happens: school days by hour, and by section
+      const grid = {}, hrs = new Set(); cnt.forEach((r) => { const d = new Date(r.at), wd = d.getDay(), h = d.getHours(); if (wd < 1 || wd > 5) return; hrs.add(h); grid[wd + "|" + h] = (grid[wd + "|" + h] || 0) + 1; });
+      const hs = [...hrs].sort((a, b) => a - b), mx = Math.max(1, ...Object.values(grid)), secAll = {}; cnt.forEach((r) => (secAll[r.sec || "–"] = (secAll[r.sec || "–"] || 0) + 1));
+      box.innerHTML = `${j.on ? "" : `<section class="card msg lv-off"><b>Switched off: nothing is being recorded.</b> ${OWN() ? `Switch it on in <button type="button" class="link" data-goset>Settings</button>` : "The owner can switch it on in Settings"} once your school's data protection officer has agreed. Anything shown below was recorded while it was on.</section>`}
+        <div class="row lv-f"><label>Class <select data-lc>${cs.map((c) => `<option${c === LV.cls ? " selected" : ""}>${E(c)}</option>`).join("")}</select></label><label>Lesson <select data-ll><option value="">All lessons (average per lesson)</option>${lessons.map((l) => `<option${l === LV.lesson ? " selected" : ""}>${E(l)}</option>`).join("")}</select></label>
+          <label>Flag when a student leaves <input type="number" min="1" max="50" data-ln value="${LV.n}"> times or <input type="number" min="1" max="60" data-lm value="${LV.min}"> minutes in a lesson</label></div>
+        <section class="card"><table class="ttab lv-t"><thead><tr><th>Student</th><th>${LV.lesson ? "Times left" : "Times left per lesson"}</th><th>${LV.lesson ? "Time away" : "Time away per lesson"}</th><th>Longest</th><th>Another window</th><th>Most often in</th><th>Lid closed</th><th></th></tr></thead><tbody>${rows.map((r) => `<tr${r.flag ? ' class="lv-flag"' : ""}><td><b>${E(r.n)}</b>${r.flag ? ' <span class="bkt-home lvf">Leaves often</span>' : ""}</td><td>${r.mine.length ? (LV.lesson ? r.mine.length : (Math.round(r.per * 10) / 10)) : 0}${!LV.lesson && r.mine.length ? ` <small class="muted">(${r.mine.length} in ${r.L} lesson${r.L === 1 ? "" : "s"})</small>` : ""}</td><td>${r.secs ? mins(Math.round(LV.lesson ? r.secs : r.secs / r.L)) : "–"}</td><td>${r.longest ? mins(r.longest) : "–"}</td><td>${r.win || "–"}</td><td>${E(r.top || "–")}</td><td class="muted">${r.lid || "–"}</td><td>${r.mine.length || r.lid ? `<button type="button" class="link" data-lw="${E(r.n)}">${LV.who === r.n ? "Hide" : "Every time"}</button>` : ""}</td></tr>${LV.who === r.n ? `<tr class="tdet"><td colspan="8">${use.filter((x) => nk(x.cls, x.name) === nk(LV.cls, r.n)).sort((a, b) => b.at - a.at).map((x) => `<div class="tatt${x.k === "lid" ? " muted" : ""}"><b>${E(dt(x.at))}</b> · ${E(x.lesson)} · ${E(x.sec || "–")} · ${E(kindTxt[x.k])}${x.nw ? " (window narrowed)" : ""} · ${mins(x.secs)}${x.q ? ` · on ${E(x.q)}` : ""}${x.k === "lid" ? " · not counted" : ""}</div>`).join("")}</td></tr>` : ""}`).join("")}</tbody></table></section>
+        <div class="two"><section class="card"><h2>When it happens</h2><p class="muted">Times students in ${E(LV.cls)} left${LV.lesson ? ` ${E(LV.lesson)}` : ""}, by school day and hour (lid closes not counted).</p>${hs.length ? `<table class="lv-g"><thead><tr><th></th>${hs.map((h) => `<th>${String(h).padStart(2, "0")}:00</th>`).join("")}</tr></thead><tbody>${["", "Mon", "Tue", "Wed", "Thu", "Fri"].map((d, i) => i ? `<tr><th>${d}</th>${hs.map((h) => { const v = grid[i + "|" + h] || 0; return `<td style="background:rgba(192,57,43,${(v / mx) * 0.75})" title="${v}">${v || ""}</td>`; }).join("")}</tr>` : "").join("")}</tbody></table>` : `<p>Nothing recorded yet.</p>`}</section>
+          <section class="card"><h2>Which part of the lesson</h2>${Object.keys(secAll).length ? `<ul class="facts">${Object.entries(secAll).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<li><b>${v}</b> ${E(k)}</li>`).join("")}</ul>` : `<p>Nothing recorded yet.</p>`}</section></div>`;
+      box.querySelector("[data-lc]").onchange = (e) => { LV.cls = e.target.value; LV.lesson = ""; LV.who = ""; draw(); };
+      box.querySelector("[data-ll]").onchange = (e) => { LV.lesson = e.target.value; draw(); };
+      const keep = () => { try { localStorage.setItem("jw-leave", JSON.stringify({ n: LV.n, min: LV.min })); } catch (e) { /* this time only */ } };
+      box.querySelector("[data-ln]").onchange = (e) => { LV.n = Math.max(1, +e.target.value || 5); keep(); draw(); }; box.querySelector("[data-lm]").onchange = (e) => { LV.min = Math.max(1, +e.target.value || 3); keep(); draw(); };
+      box.querySelectorAll("[data-lw]").forEach((b) => (b.onclick = () => { LV.who = LV.who === b.dataset.lw ? "" : b.dataset.lw; draw(); }));
+      const gs = box.querySelector("[data-goset]"); if (gs) gs.onclick = () => show("settings");
+    };
+    draw();
+  }
   // ---- unit tests: every attempt by every student, best and latest, and each attempt question by question ----
   async function testsTab(m) {
     m.innerHTML = `<div class="shead"><div><h1>Unit tests</h1><p>Students take a unit test from their home page: 15 questions from the lessons released so far (5 easy, 6 medium, 4 hard), aiming for 30 minutes. Each answer box is right or wrong, and a right final answer gets every mark. Some medium and hard questions show their steps, each with a mark; the same kinds of question come without steps in other attempts. The group compares the two over all a student's attempts (it needs at least two). They can take it as often as they like, with different questions each time. "At 30 min" is what they had scored when 30 minutes were up. Tests are taken in one go, full screen: if a student leaves (another tab or app, the lid, full screen, split screen, refreshing), the test stops and that attempt has no score; it shows here as <b>Stopped</b>, with when, why and how far they got. Students in the <b>Rest breaks</b> group (Students page) get a pause instead.</p></div></div><div data-tb><p class="wait">Loading the results…</p></div>`;
@@ -3653,11 +3725,20 @@ const STAFF = (() => {
       <section class="card set"><h2>Practice: similar questions</h2><p>When a student doesn't get full marks on a practice question, similar questions with new numbers follow until they get 3 right in a row. They always write their method in the notepad. Choose how those similar questions are marked. If a student gets 3 wrong in a row, you'll see them under <b>To mark</b>, and they're told you know.</p>
         <label class="switch"><input type="radio" name="pmark" value="box" data-pm${st.pmark !== "self" ? " checked" : ""}> They type the answer and the page checks it</label><br>
         <label class="switch"><input type="radio" name="pmark" value="self" data-pm${st.pmark === "self" ? " checked" : ""}> They mark their own work against the answer</label></section>
+      <section class="card set"><h2>Leaving lessons</h2><p>When this is on, lessons record each time a student leaves during school hours (another tab or app, minimising, or a long spell in another window). You see it under <b>Leaving lessons</b>. Nothing is recorded out of school hours. <b>Only turn this on once your school's data protection officer has agreed</b>, and tell students and parents it's happening.</p>
+        <label class="switch"><input type="checkbox" data-offtab${st.offtab ? " checked" : ""}> Record when students leave a lesson (school hours only)</label></section>
+      <section class="card set"><h2>School hours</h2><p>Used to compare each student's work in school with their work out of hours (on their profile, in Class analysis and in Books). Weekends and the holidays you've entered under Outstanding work count as out of hours.</p>
+        <table class="hrs"><tbody>${["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"].map((dn, i) => { const h = (st.hours || {})[i + 1] || (st.hours || {})[String(i + 1)] || ["08:30", "15:30"], off = !h.length;
+          return `<tr data-hd="${i + 1}"><th>${dn}</th><td><input type="time" data-h0 value="${off ? "08:30" : E(h[0])}"${off ? " disabled" : ""} aria-label="${dn} start"> to <input type="time" data-h1 value="${off ? "15:30" : E(h[1])}"${off ? " disabled" : ""} aria-label="${dn} end"></td><td><label class="check"><input type="checkbox" data-hoff${off ? " checked" : ""}> No school</label></td></tr>`; }).join("")}</tbody></table></section>
       <div class="lrow"><span class="sp"></span><span class="note" data-note>${E(note || "")}</span><button type="button" class="go" data-save>Save settings</button></div>
       ${mailCard(S.mail)}`;
+    m.querySelectorAll("[data-hoff]").forEach((c) => (c.onchange = () => c.closest("tr").querySelectorAll("input[type=time]").forEach((x) => (x.disabled = c.checked))));
     mailWire(m);
+    const hoursIn = () => { const o = {}; m.querySelectorAll("[data-hd]").forEach((tr) => { const d = tr.dataset.hd, a = tr.querySelector("[data-h0]").value, b = tr.querySelector("[data-h1]").value; o[d] = tr.querySelector("[data-hoff]").checked ? [] : [a, b]; }); return o; };
     m.querySelector("[data-save]").onclick = async () => { const nt = m.querySelector("[data-note]"); nt.textContent = "Saving…";
-      try { const j = await post({ t: "settings", key: key(), parentOn: m.querySelector("[data-po]").checked, bqDays: +m.querySelector("[data-days]").value || 0, pmark: (m.querySelector("[data-pm]:checked") || {}).value || "box" }); if (!j.ok) throw new Error(); S.settings = j.settings; settingsTab(m, "Saved."); } catch (e) { nt.textContent = "Couldn't save. Try again."; } };
+      const bad = [...m.querySelectorAll("[data-hd]")].find((tr) => !tr.querySelector("[data-hoff]").checked && !(tr.querySelector("[data-h0]").value < tr.querySelector("[data-h1]").value));
+      if (bad) { nt.textContent = `${bad.querySelector("th").textContent}: the end of the school day must be after the start.`; return; }
+      try { const j = await post({ t: "settings", key: key(), parentOn: m.querySelector("[data-po]").checked, bqDays: +m.querySelector("[data-days]").value || 0, pmark: (m.querySelector("[data-pm]:checked") || {}).value || "box", hours: hoursIn(), offtab: m.querySelector("[data-offtab]").checked }); if (!j.ok) throw new Error(); S.settings = j.settings; settingsTab(m, "Saved."); } catch (e) { nt.textContent = "Couldn't save. Try again."; } };
   }
   // ---- who students' emails (forgotten book codes) come from ----
   const MAILRE = /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[a-z]{2,}$/i;

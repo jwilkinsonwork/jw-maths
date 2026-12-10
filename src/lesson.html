@@ -5337,6 +5337,25 @@ function inView() {
   let vqt = ""; if (qe) { const c = qe.cloneNode(true); c.querySelectorAll("button, .wk-tag, .katex-mathml, .np-badge, [data-help], .qn, .wrongs").forEach((x) => x.remove()); vqt = c.textContent.replace(/\s+/g, " ").trim().slice(0, 100); }
   return { vq: k, vqt, ty, npo: npo ? npo.dataset.k || "" : "" };
 }
+// ---- leaving the lesson: only recorded when the teacher has switched it on in Settings and it's school hours (each check-in says so) ----
+// "tab": another tab or app, or minimised; "lid": the page stopped completely while hidden (lid closed or asleep: kept apart, not counted); "win": another window for a minute or more with the lesson still on screen (split screen)
+const OFF = (() => {
+  let on = false, cur = null, ticks = [], tk = null; const KQ = () => "jw-off:" + L.id;
+  const q = () => { try { return JSON.parse(localStorage.getItem(KQ()) || "[]"); } catch (e) { return []; } }, put = (a) => { try { localStorage.setItem(KQ(), JSON.stringify(a.slice(-60))); } catch (e) { /* full */ } };
+  const sec = () => { const b = document.querySelector('#student .tabs button[aria-pressed="true"]'); return b ? b.textContent.trim() : ""; };
+  const narrow = () => { try { const w = window.outerWidth; return screen.availWidth > 0 && w > 0 && w < screen.availWidth * 0.8; } catch (e) { return false; } };
+  const student = () => !!(window.__live && window.__live.started());
+  function begin(k) { if (!on || cur || !student()) return; let vq = ""; try { const iv = inView(); vq = (iv.vqt || iv.vq || "").slice(0, 60); } catch (e) { /* none */ } cur = { k, t0: Date.now(), sec: sec(), q: vq, nw: narrow() }; ticks = [cur.t0]; clearInterval(tk); if (k === "tab") tk = setInterval(() => ticks.push(Date.now()), 1000); }
+  function end() { if (!cur) return; clearInterval(tk); const e = cur; cur = null; e.t1 = Date.now(); const dur = e.t1 - e.t0;
+    if (e.k === "tab") { ticks.push(e.t1); let gap = 0; for (let i = 1; i < ticks.length; i++) gap = Math.max(gap, ticks[i] - ticks[i - 1]); if (dur >= 5000 && gap >= dur * 0.8) e.k = "lid"; } // a hidden page keeps ticking (at least once a minute); an asleep one doesn't tick at all
+    if (dur < 1000 || (e.k === "win" && dur < 60000)) return; e.nw = e.nw || narrow();
+    put(q().concat([e])); if (window.__live && document.visibilityState === "visible") window.__live.beatSoon(1500, true); }
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { if (cur && cur.k === "win") end(); begin("tab"); } else end(); });
+  addEventListener("blur", () => setTimeout(() => { if (document.hidden || document.hasFocus()) return; const a = document.activeElement; if (a && a.tagName === "IFRAME") return; begin("win"); }, 300)); // focus moving into one of the lesson's own frames isn't leaving
+  addEventListener("focus", () => { if (cur && cur.k === "win") end(); });
+  addEventListener("pagehide", () => { if (cur) end(); });
+  return { set: (v) => { on = !!v; if (!on && cur) { clearInterval(tk); cur = null; } }, pending: () => q(), done: (ids) => { if (!ids || !ids.length) return; const s = new Set(ids.map(Number)); put(q().filter((e) => !s.has(e.t0))); } };
+})();
 window.__live = (() => {
   if (!LIVE.url) return null;
   let lastInput = Date.now(), timer = null, soon = null, started = false, lastAns = "", ansN = 0;
@@ -5350,14 +5369,15 @@ window.__live = (() => {
     const bu = typeof BUILDUP === "object" && BUILDUP ? Object.keys(BUILDUP).map((ci) => `${(state["bu" + ci] && state["bu" + ci].done) || 0}/${BUILDUP[ci].cards.length}`).join(" ") : "";
     let ans; try { const a = JSON.stringify(answersNow()); if (a !== lastAns || ++ansN % 5 === 0) { ans = a.length < 90000 ? JSON.parse(a) : undefined; lastAns = a; } } catch (e) { /* answers are optional */ }
     const npl = state.npLast && state.np && state.np[state.npLast] && NP.has(state.npLast) ? { k: state.npLast, at: state.np[state.npLast].upd || 0 } : undefined;
-    return { t, ans, npl, ...inView(), mc: state.mcp || {}, lesson: L.id, name: String(state.name || "").trim(), cls: String(state.cls || "").trim(), vis: document.hidden ? "hidden" : "visible", focus: document.hasFocus(), idle: Math.round((Date.now() - lastInput) / 1000), sec: btn ? btn.textContent.trim() : "", bu, r: rows.map((r) => (r.ok ? "1" : r.tried ? "2" : "0")).join(""), w: rows.map((r) => Math.min(9, r.wrong || 0)).join(""), help: state.help && !state.help.seen ? state.help : null, np: NP.index() };
+    const off = OFF.pending(), offx = off.length ? { off, code: state.code || "" } : {};
+    return { t, ans, npl, ...offx, ...inView(), mc: state.mcp || {}, lesson: L.id, name: String(state.name || "").trim(), cls: String(state.cls || "").trim(), vis: document.hidden ? "hidden" : "visible", focus: document.hasFocus(), idle: Math.round((Date.now() - lastInput) / 1000), sec: btn ? btn.textContent.trim() : "", bu, r: rows.map((r) => (r.ok ? "1" : r.tried ? "2" : "0")).join(""), w: rows.map((r) => Math.min(9, r.wrong || 0)).join(""), help: state.help && !state.help.seen ? state.help : null, np: NP.index() };
   }
   function send(t) {
     if (!started) return; const p = payload(t); if (!p.name) return; const body = JSON.stringify(p);
     if (t === "bye" && navigator.sendBeacon) { try { if (navigator.sendBeacon(LIVE.url, new Blob([body], { type: "text/plain" }))) return; } catch (e) { /* fall through */ } }
     try {
       fetch(LIVE.url, { method: "POST", headers: { "Content-Type": "text/plain" }, body, keepalive: true })
-        .then((r) => r.json()).then((j) => { if (j && j.ack && state.help && !state.help.seen && j.ack >= state.help.at) { state.help.seen = Date.now(); save(); helpPill(); } if (j && j.fb) NP.pullFeedback(j.fb); if (j && "mon" in j) { speed(!!(j.mon && j.mon.on)); MIRRORSEND.set(!!(j.mon && j.mon.me)); } if (j && j.wt) NP.watched(j.wt, j.now); if (j && j.rev) applyReveals(j.rev); if (j && j.int) SBOARD.check(j.int); })
+        .then((r) => r.json()).then((j) => { if (j && "offon" in j) OFF.set(j.offon); if (j && j.offok) OFF.done(j.offok); if (j && j.ack && state.help && !state.help.seen && j.ack >= state.help.at) { state.help.seen = Date.now(); save(); helpPill(); } if (j && j.fb) NP.pullFeedback(j.fb); if (j && "mon" in j) { speed(!!(j.mon && j.mon.on)); MIRRORSEND.set(!!(j.mon && j.mon.me)); } if (j && j.wt) NP.watched(j.wt, j.now); if (j && j.rev) applyReveals(j.rev); if (j && j.int) SBOARD.check(j.int); })
         .catch(() => {}); // the next check-in follows shortly: never resend straight away
     } catch (e) { /* offline */ }
   }
