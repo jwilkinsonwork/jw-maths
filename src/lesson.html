@@ -859,6 +859,15 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .gv-t th, .gv-t td { padding: 0; }
 .gv-t thead th { position: sticky; background: #fff; z-index: 2; }
 .gv-t tr.gv-sec th { top: 0; height: 26px; font: 700 12px var(--body); color: #fff; background: var(--pet, #0F3D45); border-left: 2px solid #fff; white-space: nowrap; padding: 0 6px; }
+#student .rd-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px; align-items: start; margin: 0 0 18px; }
+#student .rd-pair > .rd-new > .q { margin-top: 0; }
+@media (max-width: 900px) { #student .rd-pair { grid-template-columns: minmax(0, 1fr); } }
+#student .rd-old { background: #F7F3E8; border: 2px dashed #C9B07A; border-radius: 14px; padding: 14px 16px; color: #3B3426; }
+#student .rd-h { font: 800 15px var(--display, inherit); margin: 0 0 8px; color: #7A5B12; }
+#student .rd-new > .rd-h { color: var(--teal, #0F6E6E); }
+#student .rd-q { font-size: 17px; margin: 0 0 8px; } #student .rd-a ul { margin: 4px 0 8px; padding-left: 20px; } #student .rd-a li.ok b { color: #1E8E3E; } #student .rd-a li.no b { color: #C0392B; }
+#student .rd-m { background: #E8F4EC; border-radius: 8px; padding: 6px 10px; margin: 0 0 8px; } #student .rd-img { width: 100%; border: 1px solid #DDD3BC; border-radius: 8px; background: #fff; display: block; margin: 4px 0 8px; }
+#student .rd-tip { font-size: 13.5px; color: #6B5D40; }
 #student .q.jq-hi { outline: 3px solid #F2B33D; outline-offset: 6px; border-radius: 10px; transition: outline-color 1s; }
 .gv-t tr.gv-qs th { top: 26px; height: 30px; font-weight: 700; color: #5B6E73; border-bottom: 1.5px solid #C9D3D6; cursor: pointer; min-width: 34px; }
 .gv-t tr.gv-qs th:hover, .gv-t tr.gv-qs th.on { background: #E8F0F1; color: var(--pet, #0F3D45); }
@@ -3129,6 +3138,11 @@ const PCHAIN = (() => {
   const own = (key) => { const k = pk(key); return k && typeof PSIM === "object" && PSIM && typeof PSIM[k] === "function" ? PSIM[k] : null; }; // written for this practice question
   const slots = (key) => { const k = pk(key); return k && L.pmap && typeof SIM === "object" && SIM && L.pmap[k] || null; };
   C.can = (key) => !!(own(key) || slots(key));
+  C.selfMode = () => mode() === "self";
+  // a redo: a new version of the question (not the one they had), kept as {s, v} so it's the same after a reload
+  C.fresh = (key, n, not) => { const gen = own(key), sl = gen ? ["P"] : slots(key); if (!sl || !sl.length) return null;
+    for (let j = 0; j < 30; j++) { const s = sl[(n + j) % sl.length], v = seed(key) + 5003 + n * 17 + j * 3; try { const Q = gen ? gen(v) : SIM.make(s, v); if (Q && Q.q && Q.q !== not) return { s, v }; } catch (e) { /* the next version */ } } return null; };
+  C.build = (key, x) => { const gen = x.s === "P" ? own(key) : null; try { return gen ? gen(x.v) : SIM.make(x.s, x.v); } catch (e) { return null; } };
   const mode = () => (NEEDUI && NEEDUI.data && NEEDUI.data.pm === "self" ? "self" : "box");
   const seed = (key) => { let h = 0; for (const c of String(key)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return 300 + (h % 97) * 37; };
   const label = (key) => QLABEL[key] || "a practice question";
@@ -3280,6 +3294,29 @@ function pvFor(q) {
   let hit = items.filter((it) => { const k = String(it.label || "").split(":")[0].trim(); return k && (rx(k).test(t) || plural(k)); });
   if (!hit.length && items.length === 1 && /\b(diagrams?|grids?|graphs?|charts?|tables?|cards?|shapes?)\s+([A-H](?![a-z])|\d)|\b(each|these|the) (diagrams?|grids?|shapes?)\b|\buse the (diagram|grid|graph|chart|table)\b|\bwhich (card|diagram|grid|shape)\b/i.test(t)) hit = items;
   return hit.map((it) => `<div class="pv-q"><b>${esc(it.label)}</b><div class="svgwrap">${graph(it.spec, 420)}</div></div>`).join("");
+}
+// ---- a question the teacher asked them to redo: the new question (new numbers where the lesson can make them) beside their first try ----
+function redoNew(k) {
+  const w = state.redoWas && state.redoWas[k]; if (!w) return null;
+  const m = k.match(/^tp-(\w+)-(\d+)$/), row = m && L.tiered && L.tiered[m[1]] && L.tiered[m[1]][+m[2]], x = row && row[3];
+  if (w.twin && x && x.twin) return { item: Object.assign({}, x.twin, { twin: null }) };
+  if (w.gen) { const Q = PCHAIN.build(k, w.gen); if (Q && Q.q) return x && x.ms || PCHAIN.selfMode() ? { item: { q: Q.q, a: Q.a, graph: Q.graph, ms: Q.ms || ["Your method is written out, step by step", `Your final answer: ${Q.a}`] } } : { Q }; } // written practice stays written: method, then the answer and their own marking
+  return null;
+}
+function redoOld(w) {
+  const d = document.createElement("div"); d.className = "rd-old";
+  const ans = w.sm ? "" : (w.log || []).map((l) => `<li class="${l.ok ? "ok" : "no"}">${esc(l.v.join(", "))} <b>${l.ok ? "✓" : "✗"}</b></li>`).join("");
+  let img = ""; try { img = w.np || w.fb ? NP.imageOf(w.np || { s: [], t: "", h: 1000 }, w.fb, 0.5) : ""; } catch (e) { img = ""; }
+  d.innerHTML = `<div class="rd-h">Your first try</div>${w.q ? `<div class="rd-q">${tex(w.q)}</div>` : ""}${ans ? `<div class="rd-a"><b>You put:</b><ul>${ans}</ul></div>` : ""}${w.sm ? `<div class="rd-a"><b>You marked yourself:</b> ${w.sm.filter((v) => v === 1).length} out of ${w.sm.length}</div>` : ""}${w.a ? `<div class="rd-m"><b>The answer was:</b> ${tex(w.a)}</div>` : ""}${img ? `<img class="rd-img" src="${img}" alt="Your working on the first try, with your teacher's marking">` : ""}<div class="rd-tip">Look at what went wrong, then do the ${w.ver || w.gen || w.twin ? "new question" : "question again"}.</div>`;
+  return d;
+}
+function redoPairs(root) {
+  const W = state.redoWas || {}; if (!root || !Object.keys(W).length) return;
+  root.querySelectorAll(".q[data-key]").forEach((q) => { if (q.closest(".rd-pair")) return;
+    const k = q.dataset.key, b = k.split("~")[0], w = W[b]; if (!w || /~(t|c\d+)$/.test(k)) return; // the main card only, not its twin or similar questions
+    if (w.ver && k !== `${b}~${w.ver}`) return;
+    const p = document.createElement("div"); p.className = "rd-pair"; q.before(p); p.appendChild(redoOld(w));
+    const nw = document.createElement("div"); nw.className = "rd-new"; nw.innerHTML = `<div class="rd-h">${w.ver || w.gen || w.twin ? "New question" : "Try it again"}</div>`; nw.appendChild(q); p.appendChild(nw); });
 }
 function qCard(key, num, numCol, qText, model, parts, extra = "", retry = null) {
   const st = state[key] || (state[key] = { v: [], tries: 0 });
@@ -3462,7 +3499,10 @@ function buildStudent() {
         state.tier = t; save();
         d.querySelectorAll(".tierpick button").forEach((b) => b.classList.toggle("primary", b.dataset.t === t));
         list.innerHTML = "";
-        L.tiered[t].forEach(([lo, q, a, x], i) => list.appendChild(x && x.ms ? wCard(`tp-${t}-${i}`, i + 1, "var(--amber)", Object.assign({ q, a }, x), { note: x.graph ? "" : pvFor(q) }) : qCard(`tp-${t}-${i}`, i + 1, "var(--amber)", q, a, null, pvFor(q))));
+        L.tiered[t].forEach(([lo, q, a, x], i) => { const k = `tp-${t}-${i}`, rn = redoNew(k), nt = `<div class="small muted" style="margin:-4px 0 6px"><i>A new question: the same skill with new numbers.</i></div>`;
+          list.appendChild(rn && rn.item ? wCard(k, i + 1, "var(--amber)", rn.item, { note: nt }) : rn && rn.Q ? qCard(k, i + 1, "var(--amber)", rn.Q.q, rn.Q.a, null, nt + (rn.Q.graph ? `<div class="svgwrap" style="max-width:300px;background:#fff;border-radius:12px;padding:6px">${graph(rn.Q.graph, 300)}</div>` : ""))
+            : x && x.ms ? wCard(k, i + 1, "var(--amber)", Object.assign({ q, a }, x), { note: x.graph ? "" : pvFor(q) }) : qCard(k, i + 1, "var(--amber)", q, a, null, pvFor(q))); });
+        redoPairs(list);
       };
       d.querySelectorAll(".tierpick button").forEach((b) => (b.onclick = () => pick(b.dataset.t)));
       if (state.tier) setTimeout(() => pick(state.tier), 0);
@@ -3590,7 +3630,7 @@ function buildStudent() {
   const open = (k) => {
     root.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.sec === k));
     if (window.__stopGame) { window.__stopGame(); window.__stopGame = null; }
-    box.innerHTML = ""; box.appendChild(make[k]()); titleCase(box); a11yDecorate(box); trAfterRender();
+    box.innerHTML = ""; box.appendChild(make[k]()); try { redoPairs(box); } catch (e) { /* the questions still work */ } titleCase(box); a11yDecorate(box); trAfterRender();
     state.sec = k; save();
     setHash("#student-" + k);
     window.scrollTo(0, 0);
@@ -4434,7 +4474,9 @@ tr.hgo td:nth-child(2) { text-decoration: underline; text-decoration-color: #9BC
     p.querySelector("[data-x]").onclick = () => { p.remove(); if (writing) pillOff[k] = true; };
     p.querySelector("[data-o]").onclick = () => { p.remove(); goToQuestion(k); const b = document.querySelector(`[data-np="${CSS.escape(k)}"]`); if (b) { b.closest(".q") && b.closest(".q").scrollIntoView({ block: "center" }); b.click(); } else open(k, QLABEL[k] || QLABEL[k.split("~")[0]] || "Question", QTEXT[k] ? tex(QTEXT[k].q) : ""); };
   }
-  return { open, paint, image, has, hasWork, amount, lock: lockPage, inline, hasFb, badges, sync, index, pullFeedback, watched, got, W, pad, set, PAPERS, used, fbBottom, mBottom, extent: NP_fbExtent };
+  function imageOf(d, fb, scale = 0.5) { if (!d) return null; const cv = document.createElement("canvas"), h = used(d, fb); cv.width = W * scale; cv.height = h * scale;
+    paint(cv.getContext("2d"), d, scale, { paper: true, text: true, set: state.npSet, fb }); return cv.toDataURL("image/png"); }
+  return { open, paint, image, imageOf, has, hasWork, amount, lock: lockPage, inline, hasFb, badges, sync, index, pullFeedback, watched, got, W, pad, set, PAPERS, used, fbBottom, mBottom, extent: NP_fbExtent };
 })();
 // ---------- student categories: what each must do. 0 no category, 1 Bronze, 2 Silver, 3 Gold. Each rule: [question keys, 0 = all of them, 1 = at least one] ----------
 const CAT_RULES = (() => { const base = [[/^dn\d+$/, 0], [/^kwmatch$/, 0], [/^cc\d+$/, 0], [/^exA\d+$/, 0]], G = /^a\d+-green-/, Y = /^a\d+-yellow-/, R = /^a(\d+)-red-/, B = /^tp-bronze-/, S = /^tp-silver-/, Au = /^tp-gold-/;
@@ -4605,13 +4647,31 @@ const REDO = (() => {
     const done = state.redoDone || (state.redoDone = {}); let any = false;
     R.list.filter((r) => !done[r.id]).forEach((r) => { const secs = R.secs(r), cut = state.redoCut || (state.redoCut = {}), fin = /^Please finish/.test(r.note || ""); // finish: what they did stays; only named questions start again
       const qk = secs.filter((x) => /^q:/.test(x)).map((x) => x.slice(2)), hit = (k) => { const sc = secOfKey(k), b = String(k).split("~")[0]; return (!fin && sc && secs.includes(sc)) || qk.includes(b); };
-      const whole = (k) => { const sc = secOfKey(k); return !fin && !!(sc && secs.includes(sc)); }; // a whole part starts on a fresh page; a single question keeps its working and the teacher's marking on it, to correct
+      const whole = (k) => { const sc = secOfKey(k); return !fin && !!(sc && secs.includes(sc)) || (!fin && qk.includes(String(k).split("~")[0])); }; // a whole part starts on a fresh page; a single question too: its first try (working and marking) is kept and shown beside a new one
+      if (!fin) qk.forEach((b) => keep(b, r.id));
       Object.keys(state).forEach((k) => { if (k === "np" || k === "npFb") return; if (hit(k) && secOfKey(k) && state[k] && typeof state[k] === "object") delete state[k]; });
       ["np", "npFb"].forEach((o) => { if (state[o]) Object.keys(state[o]).forEach((k) => { if (whole(k)) delete state[o][k]; }); });
       if (!fin && secs.includes("ext")) delete state.ext; if (!fin && secs.includes("practice")) delete state.tier;
-      if (!fin) secs.filter((sc) => !/^q:/.test(sc)).forEach((sc) => (cut[sc] = Date.now())); done[r.id] = Date.now(); any = true; });
+      if (!fin) secs.filter((sc) => !/^q:/.test(sc)).forEach((sc) => (cut[sc] = Date.now()));
+      if (!fin) qk.forEach((b) => { cut["q:" + b] = Date.now(); const w = (state.redoWas || {})[b]; if (w && w.ver) state[b] = { v: [], tries: 0, ver: w.ver }; }); // an activity question: its next version has new numbers
+      done[r.id] = Date.now(); any = true; });
     return any;
   };
+  // the first try at a question the teacher wants redone: the question, what they put, the answer, their working with the teacher's marking
+  function keep(b, id) {
+    const was = state.redoWas || (state.redoWas = {}), am = /^a\d+-\w+-\d+$/.test(b), base = state[b] || {}, cur = am && base.ver ? `${b}~${base.ver}` : b, st = state[cur] || {};
+    const pm = b.match(/^tp-(\w+)-(\d+)$/), row = pm && L.tiered && L.tiered[pm[1]] && L.tiered[pm[1]][+pm[2]], x = row && row[3];
+    const cp = (o) => (o ? JSON.parse(JSON.stringify(o)) : null), n = ((was[b] && was[b].n) || 0) + 1;
+    const o = { id, at: Date.now(), n, q: st.q || (QTEXT[cur] || {}).q || (row && row[1]) || "", a: st.a || (row && row[2]) || "", log: (st.log || []).filter((l) => l && Array.isArray(l.v)).slice(-4), sm: Array.isArray(st.sm) ? st.sm.slice() : null,
+      np: cp(state.np && state.np[cur]), fb: cp(state.npFb && state.npFb[cur]) };
+    if (am) o.ver = (base.ver || 0) + 1; // activity questions: the next version has new numbers
+    else if (pm) { if (x && x.ms && x.twin && !state[b + "~t"]) o.twin = 1; else if (PCHAIN.can(b)) { const f = PCHAIN.fresh(b, n, o.q); if (f) o.gen = f; } }
+    was[b] = o;
+  }
+  // when the teacher's request is finished (handed in again or cancelled), the first try goes back to being only in their book
+  R.prune = () => { const W = state.redoWas; if (!W) return; let gone = false;
+    Object.keys(W).forEach((b) => { if (!R.list.some((r) => r.id === W[b].id)) { delete W[b]; gone = true; } });
+    if (gone) { save(); document.querySelectorAll(".rd-pair").forEach((p) => { const q = p.querySelector(".rd-new > .q"); if (q) p.replaceWith(q); else p.remove(); }); } };
   R.cut = (k) => Math.max((state.redoCut || {})[secOfKey(k)] || 0, (state.redoCut || {})["q:" + String(k).split("~")[0]] || 0); // teacher feedback from before the redo doesn't come back onto the fresh page
   R.bar = () => {
     const open = R.list.filter((r) => (state.redoDone || {})[r.id]); let b = document.getElementById("redobar");
@@ -5427,7 +5487,7 @@ KEEP = (() => {
     if (j.sv && (!mine || !state.owner || (j.sv.at || 0) > (state.savedAt || 0) + 1000)) return adopt(j.sv, me); // a Chromebook that hasn't kept this student's work yet takes the saved copy
     if (!j.sv && !mine) return adopt(null, me);
     checked = true; state.owner = me; setTimeout(bookFeedback, 800);
-    REDO.list = Array.isArray(j.redo) ? j.redo : []; NEEDUI.data = j.need || null; setTimeout(() => { try { PCHAIN.resend(); } catch (e) { /* flags are extra */ } }, 1500);
+    REDO.list = Array.isArray(j.redo) ? j.redo : []; try { REDO.prune(); } catch (e) { /* the first tries stay */ } NEEDUI.data = j.need || null; setTimeout(() => { try { PCHAIN.resend(); } catch (e) { /* flags are extra */ } }, 1500);
     if (REDO.apply()) { state.savedAt = Date.now(); try { localStorage.setItem(SAVE, JSON.stringify(state)); } catch (e) { /* storage not available */ } dirty = true; await push(); try { sessionStorage.setItem("jw-redo-new", "1"); } catch (e) { /* none */ } leaving = true; location.reload(); return; }
     REDO.bar(); NEEDUI.bar();
     save(); dirty = true; push(); // keep the owner on this device, so a quick refresh doesn't fetch the copy again
