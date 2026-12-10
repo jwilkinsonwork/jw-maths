@@ -796,6 +796,36 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .cc-big { position: absolute; inset: 0; width: auto; height: auto; aspect-ratio: auto; background: transparent; }
 .cc-tile.st-off .cc-host:not([style*="height"]) { aspect-ratio: auto; height: 64px; } /* not connected and no screen to show: a short tile */
 .mon-size { display: flex; gap: 4px; align-items: center; color: #fff; font-weight: 600; } .mon-size button { min-width: 36px; font-size: 16px !important; line-height: 1; padding: 6px 10px !important; } .mon-size button.on { background: #fff !important; color: var(--pet, #0F3D45) !important; font-weight: 800; }
+/* the board: students' work with no names */
+.anb-ov { position: fixed; inset: 0; z-index: 9900; background: #F7F9FA; display: flex; flex-direction: column; font-family: var(--body); color: #0B1F24; }
+.anb-h { display: flex; align-items: center; gap: 10px; padding: 8px 16px; background: var(--pet, #0F3D45); color: #fff; flex-wrap: wrap; }
+.anb-h > b { font: 700 18px var(--body); }
+.anb-h button { font: 600 14px var(--body); padding: 6px 11px; border-radius: 8px; border: 1px solid rgba(255,255,255,.55); background: transparent; color: #fff; cursor: pointer; }
+.anb-h button[aria-pressed=true], .anb-pen button.on { background: #fff; color: var(--pet, #0F3D45); }
+.anb-seg, .anb-pen, .anb-nav { display: inline-flex; gap: 4px; } .anb-nav[hidden] { display: none; } .anb-sp { flex: 1; }
+.anb-pen i { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -2px; border: 2px solid #fff; }
+.anb-h .anb-x { background: var(--gold, #F2B33D); color: #0B1F24; border-color: var(--gold, #F2B33D); font-weight: 700; }
+.anb-q { padding: 14px 24px; font-size: 24px; background: #fff; border-bottom: 1.5px solid #D5DEE0; max-height: 26vh; overflow: auto; }
+.anb-body { flex: 1; min-height: 0; display: flex; }
+.anb-stage { position: relative; flex: 1; min-width: 0; overflow: auto; padding: 18px 24px; }
+.anb-ink { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; touch-action: none; }
+.anb-show.anb-one { max-width: 1100px; margin: 0 auto; } .anb-show.anb-cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.anb-card { background: #fff; border: 2px solid #C9D3D6; border-radius: 14px; padding: 14px 18px; min-height: 160px; }
+.anb-card.anb-empty { display: flex; align-items: center; justify-content: center; color: #5B6E73; font-size: 18px; }
+.anb-lab { display: inline-block; font: 800 20px var(--body); background: var(--pet, #0F3D45); color: #fff; border-radius: 8px; padding: 2px 12px; margin-bottom: 10px; }
+.anb-ans { font-size: 26px; margin-bottom: 10px; } .anb-ans span { font: 600 14px var(--body); color: #5B6E73; margin-right: 10px; text-transform: none; }
+.anb-pad canvas { display: block; max-width: 100%; border-radius: 6px; } .anb-none { color: #5B6E73; font-size: 17px; }
+.anb-wrong { max-width: 900px; margin: 0 auto; background: #fff; border: 2px solid #C9D3D6; border-radius: 14px; padding: 18px 22px; }
+.anb-wrong h3 { margin: 0 0 12px; font-size: 22px; } .anb-wrong p { color: #33474C; font-size: 18px; margin: 14px 0 0; }
+.anb-wr { display: grid; grid-template-columns: minmax(120px, 280px) 1fr 40px; gap: 12px; align-items: center; margin: 8px 0; }
+.anb-wr code { font: 700 24px Consolas, monospace; background: #FDECEA; border-radius: 6px; padding: 2px 10px; overflow-wrap: anywhere; } .anb-wr i { height: 18px; border-radius: 4px; background: #C0392B; } .anb-wr b { font-size: 22px; }
+.anb-drawer { width: 290px; flex: none; overflow: auto; background: #fff; border-left: 1.5px solid #D5DEE0; padding: 12px 14px; } .anb-drawer[hidden] { display: none; }
+.anb-drawer h4 { margin: 12px 0 6px; font-size: 13px; color: #5B6E73; } .anb-tip { font-size: 12px; color: #5B6E73; margin: 0; }
+.anb-pick { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 8px; border: 1px solid #E1E6EA; margin: 4px 0; } .anb-pick.on { border-color: var(--pet, #0F3D45); background: #EEF5F6; }
+.anb-pick > span { flex: 1; min-width: 0; } .anb-pick small { display: block; color: #5B6E73; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.anb-pick button { font: 600 13px var(--body); padding: 4px 9px; border-radius: 6px; border: 1px solid var(--pet, #0F3D45); background: #fff; color: var(--pet, #0F3D45); cursor: pointer; }
+.gv-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; } .gv-acts .gv-send { margin-top: 0; }
+@media (max-width: 900px) { .anb-show.anb-cmp { grid-template-columns: 1fr; } .anb-drawer { width: 220px; } }
 /* bring class / lock screens */
 #ccGo, #ccLock { flex: none; background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.45); border-radius: 8px; padding: 6px 12px; font: 700 14px var(--body); white-space: nowrap; cursor: pointer; }
 #ccGo[hidden], #ccLock[hidden] { display: none; }
@@ -6353,7 +6383,7 @@ function openWall(cls0) {
   if (!studentBuilt) { studentBuilt = true; buildStudent(); }
   const ov = document.createElement("div"); ov.className = "mon-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Live screens");
   ov.innerHTML = `<div class="mon-h"><b class="t">🖥 Live screens · ${esc(L.id)}</b><span class="mon-who" data-who></span><label class="small" data-clsw>Class <select data-cls><option value="">All</option></select></label><span class="mon-size" data-sizew>Screens in a row <button type="button" data-cols="1" title="One big screen in each row">1</button><button type="button" data-cols="2" title="Two screens in each row">2</button><button type="button" data-cols="3" title="Three screens in each row">3</button></span><span class="mon-seg" data-vieww role="group" aria-label="View"><button type="button" data-view="tiles">Tiles</button><button type="button" data-view="grid">Grid</button></span><button type="button" data-cc="go" title="Take every student's screen to one part of the lesson">📍 Bring class</button><button type="button" data-cc="lock" title="Lock every student's screen while you explain">🔒 Lock screens</button><label class="small" data-sortw hidden>Sort <select data-sort><option value="name">Name</option><option value="red">Most red</option><option value="far">Furthest behind</option></select></label><span class="mon-sp"></span>
-    <button type="button" data-back hidden>← All students</button><button type="button" data-prev hidden title="Previous student (← key)">◀</button><button type="button" data-next hidden title="Next student (→ key)">▶</button><button type="button" class="mon-x" data-x>✕ Close live screens</button></div>
+    <button type="button" data-anbme hidden title="Put this student's work for the question they're on onto the board, with no name">🖼 Show on board</button><button type="button" data-back hidden>← All students</button><button type="button" data-prev hidden title="Previous student (← key)">◀</button><button type="button" data-next hidden title="Next student (→ key)">▶</button><button type="button" class="mon-x" data-x>✕ Close live screens</button></div>
     <div class="cc-prog" data-prog></div><div class="cc-grid"></div>
     <div class="gv" hidden><div class="gv-key"><span><i class="k1"></i>Right first time</span><span><i class="k2"></i>Right after a wrong try</span><span><i class="k3"></i>Tried, still wrong</span><span><i class="k4"></i>Waiting for marking</span><span><i class="k5"></i>Answered (no right or wrong)</span><span><i class="k0"></i>Not tried yet</span><span><i class="kn"></i>On this question now</span><span>The number is how many wrong tries.</span></div>
       <div class="gv-wrap"><div class="gv-box"><table class="gv-t"></table></div><aside class="gv-side"><p class="gv-empty"><b>Click a question</b> to see it, who's still wrong and the wrong answers they gave.</p><p class="gv-empty">A column turns red at the bottom when 40% or more of the students who've tried it are still wrong.</p></aside></div></div>
@@ -6455,7 +6485,7 @@ function openWall(cls0) {
   }
   function show(u) {
     if (focus && W[focus]) W[focus].hosts.delete(big);
-    focus = u || ""; focusEl.hidden = !focus; ["[data-back]", "[data-prev]", "[data-next]"].forEach((q) => ($(q).hidden = !focus)); $("[data-clsw]").hidden = !!focus; $("[data-vieww]").hidden = !!focus; $("[data-who]").innerHTML = ""; layout();
+    focus = u || ""; focusEl.hidden = !focus; ["[data-back]", "[data-prev]", "[data-next]"].forEach((q) => ($(q).hidden = !focus)); $("[data-clsw]").hidden = !!focus; $("[data-vieww]").hidden = !!focus; $("[data-anbme]").hidden = !focus; $("[data-who]").innerHTML = ""; layout();
     big._sec = null; big._np = null; if (big.shadowRoot) big.shadowRoot.innerHTML = `<div class="scr"><div class="scr-page"><div id="student"><div id="livebar"></div><div class="tabs-slot"></div><div id="secs"></div></div></div>${topHTML}<div class="scr-np"></div></div><div class="scr-wait">Waiting for their screen…</div>`;
     if (focus) { const w = attach(focus); w.hosts.add(big); mark(focus, "full"); }
     else grid.querySelectorAll(".cc-host").forEach((h) => { const u = h.parentElement.dataset.id; if (W[u]) mark(u, "full"); });
@@ -6524,9 +6554,9 @@ function openWall(cls0) {
     side.innerHTML = `<h3>${esc(gLong(k))}</h3><div class="gv-q">${Q && Q.q ? Q.q : esc(gShort(k))}</div>
       <div class="gv-bars">${bars.map(([l, v, c]) => `<div><b>${l}</b><i class="${c}" style="width:${Math.min(170, v * 8)}px"></i>${v}</div>`).join("")}</div>
       <h4>Still wrong (${wrong.length})</h4>${wrong.length ? `<ul>${wrong.map((r) => `<li><button type="button" class="link" data-gu="${esc(r.u)}">${esc(r.p.name || "")}</button></li>`).join("")}</ul>` : `<p class="gv-empty">Nobody.</p>`}
-      <button type="button" class="gv-send" data-cc-q="${esc(k)}" data-cc-lab="${esc(gLong(k))}">📍 Send everyone to this question</button>
+      <div class="gv-acts"><button type="button" class="gv-send" data-anbq="${esc(k)}">🖼 Show on board</button><button type="button" class="gv-send" data-cc-q="${esc(k)}" data-cc-lab="${esc(gLong(k))}">📍 Send everyone to this question</button></div>
       <h4>Their wrong answers now</h4><div data-wa>${wrong.length ? `<p class="gv-empty">Loading…</p>` : `<p class="gv-empty">None.</p>`}</div>`;
-    side.querySelectorAll("[data-gu]").forEach((b) => (b.onclick = () => show(b.dataset.gu)));
+    side.querySelectorAll("[data-gu]").forEach((b) => (b.onclick = () => show(b.dataset.gu))); side.querySelectorAll("[data-anbq]").forEach((b) => (b.onclick = () => anbOpen(b.dataset.anbq)));
     if (!wrong.length) return;
     const got = await Promise.all(wrong.map(async (r) => { try { const a = await RT.once(`${RT.root()}/a/${r.u}`); const o = a ? JSON.parse(a) : {}; const x = o[k] || o[k.split("~")[0]]; return x && x.a ? { a: String(x.a).trim(), who: r.p.name } : null; } catch (e) { return null; } }));
     if (my !== gPanelN || !alive) return;
@@ -6534,6 +6564,73 @@ function openWall(cls0) {
     const list = [...by.values()].sort((a, b) => b.who.length - a.who.length), box = side.querySelector("[data-wa]");
     if (box) box.innerHTML = list.length ? `<ul class="gv-wa">${list.slice(0, 6).map((e) => `<li><code>${esc(e.a.slice(0, 80))}</code> × ${e.who.length}<small>${esc(e.who.join(", "))}</small></li>`).join("")}</ul>${list.length > 6 ? `<p class="gv-empty">and ${list.length - 6} more different answers.</p>` : ""}${list.length > 1 && list[0].who.length > 1 ? "" : `<p class="gv-empty">${list.length > 1 ? "No shared wrong answer: they're all different." : ""}</p>`}` : `<p class="gv-empty">Their answers haven't arrived yet, or they cleared the box.</p>`;
   }
+  // ---------- the board: students' work with no names (one piece, right next to wrong, or the class's wrong answers), with a pen ----------
+  const ANB = { open: false, key: () => {} };
+  async function anbOpen(k, startU) {
+    document.querySelectorAll(".anb-ov").forEach((x) => x.remove());
+    const base = String(k).split("~")[0], Q = QTEXT[k] || QTEXT[base], lab = gLong(base);
+    const padOf = (u) => { const w = W[u]; if (!w || !w.pads) return null; const ks = Object.keys(w.pads), kk = w.pads[k] ? k : w.pads[base] ? base : ks.find((x) => x.split("~")[0] === base), pad = kk && w.pads[kk];
+      return pad && ((pad.s && pad.s.length) || pad.t) ? Object.assign({ s: [], t: "", h: 1000 }, pad, !pad.set && w.st && w.st.npSet ? { set: w.st.npSet } : {}) : null; };
+    let P = ids().map((u) => ({ u, code: ((gRow(u).m[base] || gRow(u).m[k] || [0])[0]) || 0, pad: padOf(u), ans: "" })).filter((x) => (x.code >= 1 && x.code <= 4) || x.pad || x.u === startU); // the student you were looking at is always there
+    for (let i = P.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [P[i], P[j]] = [P[j], P[i]]; } // numbers that don't follow the register
+    P.forEach((x, i) => (x.n = i + 1));
+    const grp = (x) => (x.code === 3 ? 0 : x.code === 4 || (!x.code && x.pad) ? 1 : 2); P.sort((a, b) => grp(a) - grp(b) || (b.pad ? 1 : 0) - (a.pad ? 1 : 0) || a.n - b.n);
+    const st = { mode: startU ? "one" : "one", cur: Math.max(0, P.findIndex((x) => x.u === startU)), A: -1, B: -1, fill: "A", drawer: !startU, pen: "#D12E2E", strokes: [], live: null };
+    const firstOf = (g) => { const i = P.findIndex((x) => grp(x) === g && x.pad); return i > -1 ? i : P.findIndex((x) => grp(x) === g); };
+    const w0 = firstOf(0), r0 = firstOf(2); if (w0 > -1 && r0 > -1) { if (Math.random() < 0.5) { st.A = w0; st.B = r0; } else { st.A = r0; st.B = w0; } } else { st.A = P.length ? 0 : -1; st.B = P.length > 1 ? 1 : -1; }
+    const ov = document.createElement("div"); ov.className = "anb-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Work on the board");
+    ov.innerHTML = `<div class="anb-h"><b>🖼 ${esc(lab)}</b><span class="anb-seg" role="group" aria-label="What to show"><button type="button" data-m="one">One piece</button><button type="button" data-m="cmp">Right next to wrong</button><button type="button" data-m="wrong">Wrong answers</button></span><span class="anb-nav"><button type="button" data-prev title="Previous (← key)">◀</button><button type="button" data-next title="Next (→ key)">▶</button></span><span class="anb-sp"></span>
+      <span class="anb-pen" role="group" aria-label="Pen"><button type="button" data-pen="#D12E2E" title="Red pen" class="on"><i style="background:#D12E2E"></i></button><button type="button" data-pen="#1F5BD3" title="Blue pen"><i style="background:#1F5BD3"></i></button><button type="button" data-pen="hl" title="Highlighter"><i style="background:#F7D433"></i></button><button type="button" data-pen="" title="No pen: click and scroll as normal">✋</button><button type="button" data-undo title="Undo the last line">↶</button><button type="button" data-clear title="Rub out all the pen">🗑</button></span>
+      <button type="button" data-drawer>👥 Choose work</button><button type="button" class="anb-x" data-x>✕ Close</button></div>
+      <div class="anb-q">${Q && Q.q ? Q.q : esc(lab)}</div>
+      <div class="anb-body"><div class="anb-stage"><div class="anb-show"></div><canvas class="anb-ink"></canvas></div><aside class="anb-drawer"></aside></div>`;
+    document.body.appendChild(ov); ANB.open = true;
+    const $$ = (q) => ov.querySelector(q), show = $$(".anb-show"), stage = $$(".anb-stage"), ink = $$(".anb-ink"), drawer = $$(".anb-drawer");
+    try { const got = await Promise.all(P.map((x) => RT.once(`${RT.root()}/a/${x.u}`).then((a) => { const o = a ? JSON.parse(a) : {}, y = o[base] || o[k]; return y && y.a ? String(y.a).trim() : ""; }).catch(() => ""))); got.forEach((a, i) => (P[i].ans = a)); } catch (e) { /* answers are optional */ }
+    if (!ov.isConnected) return;
+    function card(i, label) {
+      const x = P[i]; if (!x) return `<div class="anb-card anb-empty">Choose a piece of work from 👥 Choose work.</div>`;
+      return `<div class="anb-card" data-ci="${i}"><div class="anb-lab">${esc(label)}</div>${x.ans ? `<div class="anb-ans"><span>Answer</span>${esc(x.ans)}</div>` : ""}<div class="anb-pad">${x.pad ? "" : `<p class="anb-none">${x.ans ? "No written working for this question." : "No answer or working yet."}</p>`}</div></div>`;
+    }
+    function fillPads() { show.querySelectorAll(".anb-card[data-ci]").forEach((c) => { const x = P[+c.dataset.ci], box = c.querySelector(".anb-pad"); if (!x || !x.pad || !box) return; const wdt = Math.max(240, Math.min(box.clientWidth, 1100)); box.appendChild(npCanvas(x.pad, null, wdt, true)); }); }
+    function wrongs() {
+      const by = new Map(); P.filter((x) => x.code === 3 && x.ans).forEach((x) => { const key = x.ans.toLowerCase().replace(/\s+/g, ""); const e = by.get(key) || { a: x.ans, n: 0 }; e.n++; by.set(key, e); });
+      const L = [...by.values()].sort((a, b) => b.n - a.n), max = Math.max(1, ...L.map((e) => e.n));
+      return L.length ? `<div class="anb-wrong"><h3>Wrong answers the class gave</h3>${L.map((e) => `<div class="anb-wr"><code>${esc(e.a.slice(0, 120))}</code><i style="width:${Math.round((100 * e.n) / max)}%"></i><b>${e.n}</b></div>`).join("")}<p>What did they do? Which one is the most common mistake?</p></div>` : `<div class="anb-card anb-empty">No wrong answers have come in for this question yet.</div>`;
+    }
+    function render() {
+      ov.querySelectorAll("[data-m]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.m === st.mode))); $$(".anb-nav").hidden = st.mode !== "one";
+      show.className = "anb-show anb-" + st.mode;
+      show.innerHTML = st.mode === "one" ? card(st.cur, P[st.cur] ? `Pupil ${P[st.cur].n}` : "") : st.mode === "cmp" ? card(st.A, "A") + card(st.B, "B") : wrongs();
+      requestAnimationFrame(() => { fillPads(); sizeInk(); }); st.strokes = []; drawInk(); drawerHTML();
+    }
+    function drawerHTML() {
+      drawer.hidden = !st.drawer; $$("[data-drawer]").setAttribute("aria-pressed", String(st.drawer)); if (!st.drawer) return;
+      const sec = (g, h) => { const L = P.map((x, i) => [x, i]).filter(([x]) => grp(x) === g); return L.length ? `<h4>${h} (${L.length})</h4>${L.map(([x, i]) => `<div class="anb-pick${(st.mode === "one" && i === st.cur) || (st.mode === "cmp" && (i === st.A || i === st.B)) ? " on" : ""}"><span><b>Pupil ${x.n}</b>${x.pad ? " ✏️" : ""}<small>${esc((x.ans || (x.pad ? "written working" : "")).slice(0, 40))}</small></span>${st.mode === "cmp" ? `<button type="button" data-put="A" data-i="${i}">A</button><button type="button" data-put="B" data-i="${i}">B</button>` : `<button type="button" data-put="one" data-i="${i}">Show</button>`}</div>`).join("")}` : ""; };
+      drawer.innerHTML = P.length ? `<p class="anb-tip">Numbers aren't in register order. ✏️ = has written working.${st.mode === "wrong" ? " Switch to One piece or Right next to wrong to choose." : ""}</p>${sec(0, "Still wrong")}${sec(1, "Waiting for marking")}${sec(2, "Right")}` : `<p class="anb-tip">Nobody has answered this question yet.</p>`;
+      drawer.querySelectorAll("[data-put]").forEach((b) => (b.onclick = () => { const i = +b.dataset.i; if (b.dataset.put === "one") st.cur = i; else st[b.dataset.put] = i; render(); }));
+    }
+    // the pen: drawn over whatever is on the board, rubbed out when the work changes
+    function sizeInk() { const r = stage.getBoundingClientRect(), d = devicePixelRatio || 1; ink.width = Math.round(r.width * d); ink.height = Math.round(stage.scrollHeight * d); ink.style.height = stage.scrollHeight + "px"; drawInk(); }
+    function drawInk() { const c = ink.getContext("2d"), d = devicePixelRatio || 1; c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, ink.width, ink.height); [...st.strokes, st.live].filter(Boolean).forEach((s) => { c.globalAlpha = s.hl ? 0.35 : 1; c.strokeStyle = s.c; c.lineWidth = s.hl ? 22 : 4; c.lineCap = c.lineJoin = "round"; c.beginPath(); s.p.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); if (s.p.length === 1) c.lineTo(s.p[0][0] + 0.1, s.p[0][1]); c.stroke(); }); c.globalAlpha = 1; }
+    const pt = (e) => { const r = ink.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    ink.onpointerdown = (e) => { if (!st.pen) return; ink.setPointerCapture(e.pointerId); st.live = { c: st.pen === "hl" ? "#F7D433" : st.pen, hl: st.pen === "hl", p: [pt(e)] }; drawInk(); };
+    ink.onpointermove = (e) => { if (!st.live) return; st.live.p.push(pt(e)); drawInk(); };
+    ink.onpointerup = ink.onpointercancel = () => { if (!st.live) return; st.strokes.push(st.live); st.live = null; drawInk(); };
+    const setPen = (v) => { st.pen = v; ink.style.pointerEvents = v ? "auto" : "none"; ink.style.cursor = v ? "crosshair" : ""; ov.querySelectorAll("[data-pen]").forEach((b) => b.classList.toggle("on", b.dataset.pen === v)); };
+    ov.querySelectorAll("[data-pen]").forEach((b) => (b.onclick = () => setPen(b.dataset.pen)));
+    $$("[data-undo]").onclick = () => { st.strokes.pop(); drawInk(); }; $$("[data-clear]").onclick = () => { st.strokes = []; drawInk(); };
+    ov.querySelectorAll("[data-m]").forEach((b) => (b.onclick = () => { st.mode = b.dataset.m; render(); }));
+    const step = (d) => { if (st.mode !== "one" || !P.length) return; st.cur = (st.cur + d + P.length) % P.length; render(); };
+    $$("[data-prev]").onclick = () => step(-1); $$("[data-next]").onclick = () => step(1);
+    $$("[data-drawer]").onclick = () => { st.drawer = !st.drawer; drawerHTML(); requestAnimationFrame(sizeInk); };
+    const close = () => { ANB.open = false; removeEventListener("resize", onRs); ov.remove(); };
+    const onRs = () => { if (ov.isConnected) render(); }; addEventListener("resize", onRs);
+    $$("[data-x]").onclick = close;
+    ANB.key = (e) => { if (/input|textarea|select/i.test(e.target.tagName || "")) return; if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); e.stopPropagation(); step(e.key === "ArrowRight" ? 1 : -1); } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); st.strokes.pop(); drawInk(); } };
+    setPen(st.pen); render();
+  }
+  $("[data-anbme]").onclick = () => { const p = RTT.p[focus] || {}, w = W[focus], k = (w && w.v && w.v.np) || p.vq; if (!k) return ccToast("Their screen isn't on a question yet. Wait until they scroll to one.", true); anbOpen(k, focus); };
   ov.querySelectorAll("[data-view]").forEach((b) => (b.onclick = () => setView(b.dataset.view)));
   $("[data-sort]").onchange = (e) => { gsort = e.target.value; drawGrid(); };
   function close() {
@@ -6541,6 +6638,7 @@ function openWall(cls0) {
     RT.update(RT.root() + "/mon", { on: 0, at: RT.TS }); removeEventListener("keydown", keys, true); ov.remove();
   }
   function keys(e) {
+    if (ANB.open) return ANB.key(e);
     if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); if (focus) show(""); else close(); }
     else if (focus && (e.key === "ArrowRight" || e.key === "ArrowLeft")) { e.preventDefault(); e.stopPropagation(); step(e.key === "ArrowRight" ? 1 : -1); }
   }
