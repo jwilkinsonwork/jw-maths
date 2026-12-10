@@ -142,6 +142,7 @@ details.fbd>summary{list-style:none;cursor:pointer;position:relative;padding-rig
 .tools{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
 .ttab{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--rule);border-radius:12px;overflow:hidden;margin-top:10px}.ttab th,.ttab td{text-align:left;padding:9px 12px;border-top:1px solid var(--rule);font-size:15px}.ttab th{background:#F4F7F8;border-top:0}
 .lv-f{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin:0 0 14px}.lv-f input[type=number]{width:60px}.lv-t tr.lv-flag td{background:#FDF6F5}.lv-g{border-collapse:collapse;font-size:13px}.lv-g th,.lv-g td{padding:6px 8px;text-align:center;border:1px solid var(--rule)}.lv-g td{min-width:38px;font-weight:700}.lv-off{border-left:5px solid #C0392B}.lv-g td.vs-in{outline:2px solid var(--pet);outline-offset:-2px}.hrs th{text-align:left;padding:4px 12px 4px 0}.hrs td{padding:4px 12px 4px 0}.tatt{padding:8px 0;border-top:1px dashed var(--rule)}.tatt.tvoid{color:#9B2C1F}.tstop{color:#C0392B}.tatt:first-child{border-top:0}.tq{list-style:none;margin:8px 0 0;padding:0}.tq li{display:grid;grid-template-columns:46px 1fr minmax(160px,30%);gap:10px;padding:5px 8px;border-left:4px solid var(--ok);margin:3px 0;background:#FAFCFC;font-size:14px}.tq li.part{border-left-color:var(--gold)}.tq li.no{border-left-color:var(--red)}
+.exg{margin:0 0 18px}.exg-h{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.exg-h h2{margin:0;flex:none}.exg-h label{display:flex;gap:6px;align-items:center;font-weight:600}.exg-h select{max-width:300px}.exg-sp{flex:1}.exg-los{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.exg-los span{padding:3px 10px;border-radius:999px;font-size:13px;font-weight:600;background:#E7F4EC;color:#1F6B45}.exg-los span.mid{background:#FFF3D6;color:#7A5300}.exg-los span.bad{background:#FDECEA;color:#A0302A}.exg-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.exg-col{border:1.5px solid #D5DEE0;border-top-width:5px;border-radius:10px;padding:10px 12px;background:#fff}.exg-col h3{margin:0;font-size:16px;display:flex;justify-content:space-between}.exg-col h3 span{font-size:20px}.exg-col>p.muted{margin:2px 0 8px;font-size:12px}.exg-ready{border-top-color:#1F8A5B}.exg-check{border-top-color:#E3A82B}.exg-reteach{border-top-color:#C0392B}.exg-col ul{margin:0;padding:0;list-style:none}.exg-col li{padding:5px 0;border-top:1px solid #EEF2F3}.exg-col li small{display:block;color:#5B6E73;font-size:12px}.exg-none{color:#9AA9AD;margin:6px 0}.exg-nt{margin:10px 0 0}@media(max-width:800px){.exg-cols{grid-template-columns:1fr}}
 /* unit tests 2: groups, steps, practice */
 .ut-grp{background:#fff;border:1px solid var(--rule);border-left:6px solid #9BC5CC;border-radius:14px;padding:14px 20px}.ut-grp b{font-size:18px}.ut-grp p{margin:6px 0;color:var(--ink)}.ut-grp small{display:block;color:var(--muted)}.ut-grp .go{display:block;margin-top:12px}
 .ut-grp.g-planning{border-left-color:var(--gold)}.ut-grp.g-secure{border-left-color:var(--ok)}.ut-grp.g-content,.ut-grp.g-step{border-left-color:var(--red)}
@@ -388,7 +389,7 @@ html.jw-dark .side,html.jw-dark .duecard{filter:invert(1) hue-rotate(180deg)}
 <div id="app"></div>
 <script>window.BOOKS_URL = "https://script.google.com/macros/s/AKfycbxW8AnIA09oX_ah8CICjAockfJD67rDUxPj0BhLV6TXI-c6hOMXl1qXwzTSty5GjXc/exec"; window.JW_PAGES = "https://jwilkinsonwork.github.io/jw-maths/dist/";
 (() => { // error reports from the home page and the staff area go to the live class script too
-  const seen = {}; let n = 0, built = "2026-12-10 19:48";
+  const seen = {}; let n = 0, built = "2026-12-10 20:10";
   const send = (msg, detail) => { try { if (n >= 15 || seen[msg]) return; seen[msg] = 1; n++; fetch(window.BOOKS_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ t: "err", where: document.querySelector(".sh-staff") ? "staff area" : "home page", v: built, msg: String(msg).slice(0, 300), detail: String(detail || "").slice(0, 1200), who: (document.querySelector(".who") || {}).textContent || "not signed in", ua: navigator.userAgent }) }).catch(() => {}); } catch (e) { /* never a problem itself */ } };
   window.JWREPORT = send; window.JWBUILT = built;
   addEventListener("error", (e) => { if (e.message) send(e.message, `${(e.filename || "").slice(-40)}:${e.lineno}:${e.colno} ${(e.error && e.error.stack) || ""}`); });
@@ -3826,7 +3827,8 @@ const STAFF = (() => {
   }
   // ---- teach: open a lesson right here, already signed in (your teacher key goes with it) ----
   async function teachTab(m) {
-    m.innerHTML = `<div class="shead"><div><h1>Teach</h1><p>Open a lesson here and it's ready to teach: you're signed in, so Live class, live screens and the board work straight away.${OWN() ? "" : " (Live class, live screens and the board use the owner's teacher key for now.)"}</p></div></div><div data-tl class="muted">Loading the lessons…</div>`;
+    m.innerHTML = `<div class="shead"><div><h1>Teach</h1><p>Open a lesson here and it's ready to teach: you're signed in, so Live class, live screens and the board work straight away.${OWN() ? "" : " (Live class, live screens and the board use the owner's teacher key for now.)"}</p></div></div><section class="card exg" data-exg><h2>Groups from the last exit ticket</h2><p class="muted">Loading the exit tickets…</p></section><div data-tl class="muted">Loading the lessons…</div>`;
+    exitGroups(m.querySelector("[data-exg]"));
     await HOME.pagesReady(); const links = S.links || [], seen = {}, L = [];
     const add = (x) => { const k = HOME.pid(x.id); if (seen[k]) return; seen[k] = 1; L.push(x); };
     const cat = (id) => HOME.catalogue().find((c) => HOME.pid(c.id) === HOME.pid(id)), fix = (x) => { const c = cat(x.id); return c ? Object.assign({}, x, { title: c.title || x.title, unit: c.unit || x.unit }) : x; };
@@ -3836,6 +3838,44 @@ const STAFF = (() => {
     m.querySelector("[data-tl]").innerHTML = (units.map((u) => `<section class="unit"><h2>${E(u.name)}</h2><ol class="lessons">${u.ls.map((x, i) => `<li><span class="num">${i + 1}</span><span class="tt"><b>${E(x.title || x.id)}</b><small>${E(x.id)}</small></span><span></span><button type="button" class="opn" data-teachit="${E(x.id)}">Open to teach</button></li>`).join("")}</ol></section>`).join("") || `<p class="empty">No lessons are published to open here yet.</p>`)
       + (other.length ? `<p class="muted">Still pasted the old way (open them from your site): ${other.map((x) => E(x.id)).join(", ")}.</p>` : "");
     m.querySelectorAll("[data-teachit]").forEach((b) => (b.onclick = () => HOME.openLesson(L.find((x) => x.id === b.dataset.teachit), "teacher")));
+  }
+  // ---- exit ticket groups: who's ready to move on, who needs a check, who needs reteaching (from the last lesson's exit ticket) ----
+  const EG = { cls: "", lesson: "" };
+  function exitSort(c) { // one student's exit ticket for one lesson → { g: "ready" | "check" | "reteach" | "none", why: [] }
+    const st = c && c.stats, xs = (st && st.exit) || [], B = (st && st.exitB) || [];
+    if (!xs.some((x) => x.res)) return { g: "none", why: [] };
+    const why = [], res = xs.map((x) => { let r = x.res; const b = B.find((y) => y.lo === x.lo); if (r === 3 && b && b.res === 1) r = 2; return { lo: x.lo, r, conf: x.conf || 0, b: r === 2 && x.res === 3 }; });
+    const not = res.filter((x) => x.r === 3), later = res.filter((x) => x.r === 2), skip = res.filter((x) => !x.r), guess = res.filter((x) => x.r === 1 && x.conf === 1), sure = not.filter((x) => x.conf === 3);
+    if (not.length) { why.push(`not right: ${not.map((x) => "L.O." + x.lo).join(", ")}`); if (sure.length) why.push("certain but wrong"); return { g: "reteach", why }; }
+    if (later.length) why.push(`right after a retry: ${later.map((x) => "L.O." + x.lo + (x.b ? " (on exit ticket B)" : "")).join(", ")}`);
+    if (guess.length) why.push(`right but guessing: ${guess.map((x) => "L.O." + x.lo).join(", ")}`);
+    if (skip.length) why.push(`didn't answer: ${skip.map((x) => "L.O." + x.lo).join(", ")}`);
+    return { g: why.length ? "check" : "ready", why };
+  }
+  async function exitGroups(box) {
+    let A = ANALYSIS.peek ? ANALYSIS.peek() : null; if (!A) A = await ANALYSIS.data(key(), user()); if (!box.isConnected) return;
+    if (!A) { box.innerHTML = `<h2>Groups from the last exit ticket</h2><p class="muted">Couldn't load the exit tickets. Try Refresh.</p>`; return; }
+    const ch = (A.chapters || []).filter((c) => c.stats && (c.stats.exit || []).some((x) => x.res)), classes = Object.keys(A.classes || {}).filter((c) => ch.some((x) => x.cls === c)).sort();
+    if (!classes.length) { box.innerHTML = `<h2>Groups from the last exit ticket</h2><p class="muted">No exit tickets yet. After a lesson, the students who did its exit ticket are sorted here into ready to move on, needs a check and needs reteaching.</p>`; return; }
+    const latest = (c) => ch.filter((x) => x.cls === c).sort((a, b) => b.at - a.at)[0];
+    if (!classes.includes(EG.cls)) EG.cls = (ch.slice().sort((a, b) => b.at - a.at)[0] || {}).cls || classes[0];
+    const lessons = [...new Set(ch.filter((x) => x.cls === EG.cls).sort((a, b) => b.at - a.at).map((x) => x.lesson))];
+    if (!lessons.includes(EG.lesson)) EG.lesson = (latest(EG.cls) || {}).lesson || lessons[0];
+    const title = (l) => (ch.find((x) => x.lesson === l) || {}).title || l, roster = (A.classes[EG.cls] || []).slice().sort((a, b) => a.localeCompare(b));
+    const mine = {}; (A.chapters || []).filter((x) => x.cls === EG.cls && x.lesson === EG.lesson).forEach((x) => { const k = nk(x.cls, x.name), o = mine[k]; if (!o || (x.handed && !o.handed) || (x.handed === o.handed && x.at > o.at)) mine[k] = x; });
+    const G = { ready: [], check: [], reteach: [], none: [] };
+    roster.forEach((n) => { const r = exitSort(mine[nk(EG.cls, n)]); G[r.g].push({ n, why: r.why }); });
+    const los = {}; Object.values(mine).forEach((c) => ((c.stats && c.stats.exit) || []).forEach((x) => { if (!x.res) return; const o = (los[x.lo] = los[x.lo] || { n: 0, f: 0 }); o.n++; if (x.res === 1) o.f++; }));
+    const col = (k, h, hint) => `<div class="exg-col exg-${k}"><h3>${h} <span>${G[k].length}</span></h3><p class="muted">${hint}</p>${G[k].length ? `<ul>${G[k].map((x) => `<li><b>${E(x.n)}</b>${x.why.length ? `<small>${E(x.why.join(" · "))}</small>` : ""}</li>`).join("")}</ul>` : `<p class="exg-none">Nobody</p>`}</div>`;
+    box.innerHTML = `<div class="exg-h"><h2>Groups from the last exit ticket</h2><label>Class <select data-egc>${classes.map((c) => `<option${c === EG.cls ? " selected" : ""}>${E(c)}</option>`).join("")}</select></label><label>Lesson <select data-egl>${lessons.map((l) => `<option value="${E(l)}"${l === EG.lesson ? " selected" : ""}>${E(l)} ${E(title(l))}</option>`).join("")}</select></label><span class="exg-sp"></span><button type="button" data-egcopy>Copy the lists</button><button type="button" data-egprint>Print</button></div>
+      <p class="exg-los">${Object.keys(los).sort((a, b) => a - b).map((lo) => { const o = los[lo], p = Math.round((100 * o.f) / o.n); return `<span class="${p < 50 ? "bad" : p < 75 ? "mid" : "ok"}">L.O.${lo}: ${o.f} of ${o.n} right first time</span>`; }).join("")}</p>
+      <div class="exg-cols">${col("ready", "✅ Ready to move on", "Right first time on every question, and not guessing.")}${col("check", "🟠 Needs a check", "Got there after a retry, guessed, or left a question out.")}${col("reteach", "🔴 Needs reteaching", "Still not right on at least one objective.")}</div>
+      ${G.none.length ? `<p class="muted exg-nt"><b>No exit ticket for this lesson (${G.none.length}):</b> ${G.none.map((x) => E(x.n)).join(", ")}</p>` : ""}`;
+    box.querySelector("[data-egc]").onchange = (e) => { EG.cls = e.target.value; EG.lesson = ""; exitGroups(box); };
+    box.querySelector("[data-egl]").onchange = (e) => { EG.lesson = e.target.value; exitGroups(box); };
+    const text = () => [`${EG.cls} · ${EG.lesson} ${title(EG.lesson)}: groups from the exit ticket`, ...[["ready", "Ready to move on"], ["check", "Needs a check"], ["reteach", "Needs reteaching"], ["none", "No exit ticket"]].map(([k, h]) => `\n${h} (${G[k].length}):\n${G[k].map((x) => `- ${x.n}${x.why.length ? ` (${x.why.join("; ")})` : ""}`).join("\n") || "- nobody"}`)].join("\n");
+    box.querySelector("[data-egcopy]").onclick = async (e) => { const b = e.currentTarget; try { await navigator.clipboard.writeText(text()); b.textContent = "Copied ✓"; } catch (err) { b.textContent = "Couldn't copy"; } setTimeout(() => (b.textContent = "Copy the lists"), 2000); };
+    box.querySelector("[data-egprint]").onclick = () => { const w = window.open("", "_blank"); if (!w) return; w.document.write(`<!doctype html><title>Exit ticket groups</title><style>body{font:14px system-ui,sans-serif;margin:24px}h1{font-size:20px}h2{font-size:16px;margin:18px 0 6px}li{margin:3px 0}small{color:#555}</style><h1>${E(EG.cls)} · ${E(EG.lesson)} ${E(title(EG.lesson))}: groups from the exit ticket</h1>${[["ready", "Ready to move on"], ["check", "Needs a check"], ["reteach", "Needs reteaching"], ["none", "No exit ticket"]].map(([k, h]) => `<h2>${h} (${G[k].length})</h2><ul>${G[k].map((x) => `<li>${E(x.n)}${x.why.length ? ` <small>(${E(x.why.join("; "))})</small>` : ""}</li>`).join("") || "<li>Nobody</li>"}</ul>`).join("")}`); w.document.close(); w.print(); };
   }
   // ---- health: which version each page is on, problems the pages have reported, and a load test with a pretend class ----
   async function healthTab(m) {

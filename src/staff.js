@@ -734,7 +734,8 @@ const STAFF = (() => {
   }
   // ---- teach: open a lesson right here, already signed in (your teacher key goes with it) ----
   async function teachTab(m) {
-    m.innerHTML = `<div class="shead"><div><h1>Teach</h1><p>Open a lesson here and it's ready to teach: you're signed in, so Live class, live screens and the board work straight away.${OWN() ? "" : " (Live class, live screens and the board use the owner's teacher key for now.)"}</p></div></div><div data-tl class="muted">Loading the lessons…</div>`;
+    m.innerHTML = `<div class="shead"><div><h1>Teach</h1><p>Open a lesson here and it's ready to teach: you're signed in, so Live class, live screens and the board work straight away.${OWN() ? "" : " (Live class, live screens and the board use the owner's teacher key for now.)"}</p></div></div><section class="card exg" data-exg><h2>Groups from the last exit ticket</h2><p class="muted">Loading the exit tickets…</p></section><div data-tl class="muted">Loading the lessons…</div>`;
+    exitGroups(m.querySelector("[data-exg]"));
     await HOME.pagesReady(); const links = S.links || [], seen = {}, L = [];
     const add = (x) => { const k = HOME.pid(x.id); if (seen[k]) return; seen[k] = 1; L.push(x); };
     const cat = (id) => HOME.catalogue().find((c) => HOME.pid(c.id) === HOME.pid(id)), fix = (x) => { const c = cat(x.id); return c ? Object.assign({}, x, { title: c.title || x.title, unit: c.unit || x.unit }) : x; };
@@ -744,6 +745,44 @@ const STAFF = (() => {
     m.querySelector("[data-tl]").innerHTML = (units.map((u) => `<section class="unit"><h2>${E(u.name)}</h2><ol class="lessons">${u.ls.map((x, i) => `<li><span class="num">${i + 1}</span><span class="tt"><b>${E(x.title || x.id)}</b><small>${E(x.id)}</small></span><span></span><button type="button" class="opn" data-teachit="${E(x.id)}">Open to teach</button></li>`).join("")}</ol></section>`).join("") || `<p class="empty">No lessons are published to open here yet.</p>`)
       + (other.length ? `<p class="muted">Still pasted the old way (open them from your site): ${other.map((x) => E(x.id)).join(", ")}.</p>` : "");
     m.querySelectorAll("[data-teachit]").forEach((b) => (b.onclick = () => HOME.openLesson(L.find((x) => x.id === b.dataset.teachit), "teacher")));
+  }
+  // ---- exit ticket groups: who's ready to move on, who needs a check, who needs reteaching (from the last lesson's exit ticket) ----
+  const EG = { cls: "", lesson: "" };
+  function exitSort(c) { // one student's exit ticket for one lesson → { g: "ready" | "check" | "reteach" | "none", why: [] }
+    const st = c && c.stats, xs = (st && st.exit) || [], B = (st && st.exitB) || [];
+    if (!xs.some((x) => x.res)) return { g: "none", why: [] };
+    const why = [], res = xs.map((x) => { let r = x.res; const b = B.find((y) => y.lo === x.lo); if (r === 3 && b && b.res === 1) r = 2; return { lo: x.lo, r, conf: x.conf || 0, b: r === 2 && x.res === 3 }; });
+    const not = res.filter((x) => x.r === 3), later = res.filter((x) => x.r === 2), skip = res.filter((x) => !x.r), guess = res.filter((x) => x.r === 1 && x.conf === 1), sure = not.filter((x) => x.conf === 3);
+    if (not.length) { why.push(`not right: ${not.map((x) => "L.O." + x.lo).join(", ")}`); if (sure.length) why.push("certain but wrong"); return { g: "reteach", why }; }
+    if (later.length) why.push(`right after a retry: ${later.map((x) => "L.O." + x.lo + (x.b ? " (on exit ticket B)" : "")).join(", ")}`);
+    if (guess.length) why.push(`right but guessing: ${guess.map((x) => "L.O." + x.lo).join(", ")}`);
+    if (skip.length) why.push(`didn't answer: ${skip.map((x) => "L.O." + x.lo).join(", ")}`);
+    return { g: why.length ? "check" : "ready", why };
+  }
+  async function exitGroups(box) {
+    let A = ANALYSIS.peek ? ANALYSIS.peek() : null; if (!A) A = await ANALYSIS.data(key(), user()); if (!box.isConnected) return;
+    if (!A) { box.innerHTML = `<h2>Groups from the last exit ticket</h2><p class="muted">Couldn't load the exit tickets. Try Refresh.</p>`; return; }
+    const ch = (A.chapters || []).filter((c) => c.stats && (c.stats.exit || []).some((x) => x.res)), classes = Object.keys(A.classes || {}).filter((c) => ch.some((x) => x.cls === c)).sort();
+    if (!classes.length) { box.innerHTML = `<h2>Groups from the last exit ticket</h2><p class="muted">No exit tickets yet. After a lesson, the students who did its exit ticket are sorted here into ready to move on, needs a check and needs reteaching.</p>`; return; }
+    const latest = (c) => ch.filter((x) => x.cls === c).sort((a, b) => b.at - a.at)[0];
+    if (!classes.includes(EG.cls)) EG.cls = (ch.slice().sort((a, b) => b.at - a.at)[0] || {}).cls || classes[0];
+    const lessons = [...new Set(ch.filter((x) => x.cls === EG.cls).sort((a, b) => b.at - a.at).map((x) => x.lesson))];
+    if (!lessons.includes(EG.lesson)) EG.lesson = (latest(EG.cls) || {}).lesson || lessons[0];
+    const title = (l) => (ch.find((x) => x.lesson === l) || {}).title || l, roster = (A.classes[EG.cls] || []).slice().sort((a, b) => a.localeCompare(b));
+    const mine = {}; (A.chapters || []).filter((x) => x.cls === EG.cls && x.lesson === EG.lesson).forEach((x) => { const k = nk(x.cls, x.name), o = mine[k]; if (!o || (x.handed && !o.handed) || (x.handed === o.handed && x.at > o.at)) mine[k] = x; });
+    const G = { ready: [], check: [], reteach: [], none: [] };
+    roster.forEach((n) => { const r = exitSort(mine[nk(EG.cls, n)]); G[r.g].push({ n, why: r.why }); });
+    const los = {}; Object.values(mine).forEach((c) => ((c.stats && c.stats.exit) || []).forEach((x) => { if (!x.res) return; const o = (los[x.lo] = los[x.lo] || { n: 0, f: 0 }); o.n++; if (x.res === 1) o.f++; }));
+    const col = (k, h, hint) => `<div class="exg-col exg-${k}"><h3>${h} <span>${G[k].length}</span></h3><p class="muted">${hint}</p>${G[k].length ? `<ul>${G[k].map((x) => `<li><b>${E(x.n)}</b>${x.why.length ? `<small>${E(x.why.join(" · "))}</small>` : ""}</li>`).join("")}</ul>` : `<p class="exg-none">Nobody</p>`}</div>`;
+    box.innerHTML = `<div class="exg-h"><h2>Groups from the last exit ticket</h2><label>Class <select data-egc>${classes.map((c) => `<option${c === EG.cls ? " selected" : ""}>${E(c)}</option>`).join("")}</select></label><label>Lesson <select data-egl>${lessons.map((l) => `<option value="${E(l)}"${l === EG.lesson ? " selected" : ""}>${E(l)} ${E(title(l))}</option>`).join("")}</select></label><span class="exg-sp"></span><button type="button" data-egcopy>Copy the lists</button><button type="button" data-egprint>Print</button></div>
+      <p class="exg-los">${Object.keys(los).sort((a, b) => a - b).map((lo) => { const o = los[lo], p = Math.round((100 * o.f) / o.n); return `<span class="${p < 50 ? "bad" : p < 75 ? "mid" : "ok"}">L.O.${lo}: ${o.f} of ${o.n} right first time</span>`; }).join("")}</p>
+      <div class="exg-cols">${col("ready", "✅ Ready to move on", "Right first time on every question, and not guessing.")}${col("check", "🟠 Needs a check", "Got there after a retry, guessed, or left a question out.")}${col("reteach", "🔴 Needs reteaching", "Still not right on at least one objective.")}</div>
+      ${G.none.length ? `<p class="muted exg-nt"><b>No exit ticket for this lesson (${G.none.length}):</b> ${G.none.map((x) => E(x.n)).join(", ")}</p>` : ""}`;
+    box.querySelector("[data-egc]").onchange = (e) => { EG.cls = e.target.value; EG.lesson = ""; exitGroups(box); };
+    box.querySelector("[data-egl]").onchange = (e) => { EG.lesson = e.target.value; exitGroups(box); };
+    const text = () => [`${EG.cls} · ${EG.lesson} ${title(EG.lesson)}: groups from the exit ticket`, ...[["ready", "Ready to move on"], ["check", "Needs a check"], ["reteach", "Needs reteaching"], ["none", "No exit ticket"]].map(([k, h]) => `\n${h} (${G[k].length}):\n${G[k].map((x) => `- ${x.n}${x.why.length ? ` (${x.why.join("; ")})` : ""}`).join("\n") || "- nobody"}`)].join("\n");
+    box.querySelector("[data-egcopy]").onclick = async (e) => { const b = e.currentTarget; try { await navigator.clipboard.writeText(text()); b.textContent = "Copied ✓"; } catch (err) { b.textContent = "Couldn't copy"; } setTimeout(() => (b.textContent = "Copy the lists"), 2000); };
+    box.querySelector("[data-egprint]").onclick = () => { const w = window.open("", "_blank"); if (!w) return; w.document.write(`<!doctype html><title>Exit ticket groups</title><style>body{font:14px system-ui,sans-serif;margin:24px}h1{font-size:20px}h2{font-size:16px;margin:18px 0 6px}li{margin:3px 0}small{color:#555}</style><h1>${E(EG.cls)} · ${E(EG.lesson)} ${E(title(EG.lesson))}: groups from the exit ticket</h1>${[["ready", "Ready to move on"], ["check", "Needs a check"], ["reteach", "Needs reteaching"], ["none", "No exit ticket"]].map(([k, h]) => `<h2>${h} (${G[k].length})</h2><ul>${G[k].map((x) => `<li>${E(x.n)}${x.why.length ? ` <small>(${E(x.why.join("; "))})</small>` : ""}</li>`).join("") || "<li>Nobody</li>"}</ul>`).join("")}`); w.document.close(); w.print(); };
   }
   // ---- health: which version each page is on, problems the pages have reported, and a load test with a pretend class ----
   async function healthTab(m) {
