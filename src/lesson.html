@@ -859,6 +859,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .gv-t th, .gv-t td { padding: 0; }
 .gv-t thead th { position: sticky; background: #fff; z-index: 2; }
 .gv-t tr.gv-sec th { top: 0; height: 26px; font: 700 12px var(--body); color: #fff; background: var(--pet, #0F3D45); border-left: 2px solid #fff; white-space: nowrap; padding: 0 6px; }
+#student .mt-card { background: #FFF6DA; border: 2px solid #E9B949; border-radius: 14px; padding: 12px 16px; margin: -6px 0 18px; color: #3B3426; }
+#student .mt-card.done { background: #EEF7F0; border-color: #8CC49B; } #student .mt-h { font-weight: 800; color: #8A5A00; margin: 0 0 4px; } #student .mt-card.done .mt-h { color: #1E6B3A; }
+#student .mt-tag code { background: #FDECEA; padding: 1px 6px; border-radius: 4px; } #student .mt-why { margin: 6px 0 8px; font-size: 16px; line-height: 1.5; } #student .mt-fix { font-weight: 700; margin: 4px 0 6px; }
+#student .mt-card > .q { margin: 6px 0 0; } #student .mt-ok { border: 1.5px solid #0F3D45; background: #fff; color: #0F3D45; border-radius: 8px; padding: 6px 12px; font-weight: 700; cursor: pointer; }
 #student .rd-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px; align-items: start; margin: 0 0 18px; }
 #student .rd-pair > .rd-new > .q { margin-top: 0; }
 @media (max-width: 900px) { #student .rd-pair { grid-template-columns: minmax(0, 1fr); } }
@@ -894,6 +898,16 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .gv-side ul { margin: 0; padding-left: 18px; } .gv-side li { margin: 3px 0; }
 .gv-side button.link { background: none !important; border: 0 !important; padding: 0 !important; color: var(--pet, #0F3D45); text-decoration: underline; cursor: pointer; font: inherit; }
 .gv-wa code { background: #FDECEA; padding: 1px 6px; border-radius: 4px; font: 600 13px Consolas, monospace; } .gv-wa small { display: block; color: #5B6E73; font-size: 12px; }
+.tg-g { border: 1px solid #E3E9EA; border-radius: 10px; padding: 8px 10px; margin: 0 0 8px; background: #fff; } .tg-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.tg-row code { background: #FDECEA; padding: 1px 7px; border-radius: 4px; font: 600 14px Consolas, monospace; color: #8C2A1E; } .tg-n { font-weight: 700; } .tg-row small { flex: 1 1 100%; order: 5; color: #5B6E73; font-size: 12px; }
+.tg-b { margin-left: auto; border: 1.5px solid #0F3D45 !important; background: #fff !important; color: #0F3D45 !important; border-radius: 8px !important; padding: 4px 10px !important; font: 600 13px var(--body, inherit) !important; cursor: pointer; }
+.tg-sent { background: #E8F4EC; color: #1E6B3A; border-radius: 12px; padding: 2px 9px; font-size: 12.5px; font-weight: 600; }
+.tg-form { margin-top: 8px; border-top: 1px dashed #D5DEE0; padding-top: 8px; font-size: 13.5px; color: #1F3237; } .tg-h { margin: 0 0 4px; font-weight: 700; } .tg-ch { display: flex; flex-direction: column; gap: 4px; margin: 0 0 6px; } .tg-ch label { display: flex; gap: 6px; align-items: baseline; line-height: 1.35; }
+.tg-tag, .tg-why { width: 100%; box-sizing: border-box; border: 1px solid #C9D4D6; border-radius: 6px; padding: 6px 8px; font: 14px var(--body, inherit); margin: 2px 0 6px; } .tg-tag[hidden] { display: none; } .tg-l { display: block; font-weight: 600; }
+.tg-who { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 2px 0 6px; } .tg-who span { font-weight: 600; } .tg-l2 { display: flex; gap: 6px; align-items: baseline; margin: 0 0 8px; }
+.tg-acts { display: flex; align-items: center; gap: 10px; } .tg-send { background: #0F3D45 !important; color: #fff !important; border: 0 !important; border-radius: 8px !important; padding: 7px 14px !important; font: 700 14px var(--body, inherit) !important; cursor: pointer; } .tg-send:disabled { opacity: .5; }
+.tg-msg { color: #B3261E; font-size: 13px; } .tg-note { margin: 6px 0 0; color: #5B6E73; font-size: 12.5px; } .tg-wait { color: #5B6E73; font-size: 13px; } .tg-sub { font-weight: 400; color: #5B6E73; font-size: 12px; }
+.mq-tags { border: 1.5px solid #E6C98F; background: #FFFBF1; border-radius: 12px; padding: 8px 12px; margin: 0 0 14px; } .mq-tags summary { font-weight: 700; cursor: pointer; padding: 4px 0; } .mq-tags .tg-box { margin-top: 8px; }
 .gv-empty { color: #5B6E73; margin: 4px 0; }
 @media (max-width: 1000px) { .gv-side { display: none; } }
 .cc-prog { padding: 6px 18px 0; } .cc-prog:empty { display: none; } .cc-prog .pbar { max-width: 640px; }
@@ -2477,6 +2491,7 @@ setTimeout(() => { try { RT.ready.then(() => { ccSync(); // RT is defined furthe
 let ccLast = null, ccT = null;
 function ccStudent(m) {
   ccLast = m || null; ccLockApply(); if (!ccT) ccT = setInterval(ccLockApply, 10000);
+  const mt = m && m.mt; if (mt && mt.at && mt.at !== state.mtNudge && Array.isArray(mt.h) && mt.h.includes(mtHash(String(state.cls || "").toUpperCase() + "|" + String(state.name || "").trim()))) { state.mtNudge = mt.at; save(); setTimeout(mtPull, 300 + Math.random() * 1500); } // a tag for me: collect it now
   const g = m && m.go; if (!g || !g.at || g.at === state.goSeen || Math.abs(RT.now() - g.at) > 90000) return;
   state.goSeen = g.at; save(); setTimeout(() => ccGoHere(g), 60);
 }
@@ -3296,6 +3311,45 @@ function pvFor(q) {
   return hit.map((it) => `<div class="pv-q"><b>${esc(it.label)}</b><div class="svgwrap">${graph(it.spec, 420)}</div></div>`).join("");
 }
 // ---- a question the teacher asked them to redo: the new question (new numbers where the lesson can make them) beside their first try ----
+// ---- a mistake the teacher tagged (misconception tags): under the question, what went wrong, why, and a question like it to fix it ----
+// state.mt: this lesson's tags for this student (from the live class script); the fix-it question is `${key}~m1`, the same numbers after a reload
+function mtHash(s) { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 100003; return h; }
+function mtFixQ(b, id) {
+  const n = 40 + (mtHash(id) % 50), am = b.match(/^a(\d+)-(\w+)-(\d+)$/); let Q = null;
+  try { if (am) Q = SIM.make(`${am[1]}-${am[2]}-${am[3]}`, n); else if (/^tp-/.test(b) && PCHAIN.can(b)) { const f = PCHAIN.fresh(b, n, (QTEXT[b] || {}).q || ""); if (f) Q = PCHAIN.build(b, f); } } catch (e) { Q = null; }
+  return Q && Q.q ? Q : null;
+}
+function mtLatest() { const by = {}; (state.mt || []).forEach((t) => { if (!by[t.k] || t.at > by[t.k].at) by[t.k] = t; }); return by; }
+function mtCards(root) {
+  if (!root || !state.mt || !state.mt.length) return; const by = mtLatest();
+  Object.keys(by).forEach((b) => { const t = by[b];
+    const q = [...root.querySelectorAll(".q[data-key]")].find((e) => { const k = e.dataset.key; return (k === b || (k.split("~")[0] === b && !/~(t|c\d+|m\d+)$/.test(k))) && !e.closest(".mt-card") && !e.closest(".rd-old"); });
+    if (!q) return; const anchor = q.closest(".rd-pair") || q; if (anchor.nextElementSibling && anchor.nextElementSibling.classList.contains("mt-card")) return;
+    const fx = state.mtFix || (state.mtFix = {}), fk = `${b}~m1`; if (fx[b] !== t.id) { delete state[fk]; fx[b] = t.id; save(); }
+    const done = t.st === "done" || (state.mtDone || {})[t.id], Q = mtFixQ(b, t.id), c = document.createElement("div"); c.className = "mt-card" + (done ? " done" : ""); c.dataset.mt = t.id;
+    c.innerHTML = `<div class="mt-h">${done ? "✓ Mistake fixed" : "🏷 Your teacher spotted a mistake"}</div><div class="mt-tag"><b>${esc(t.tag)}</b>${t.ans ? ` · you put <code>${esc(t.ans)}</code>` : ""}</div><p class="mt-why">${esc(t.why || "")}</p>`
+      + (Q ? `<div class="mt-fix">Fix it: try this one.</div>` : `<div class="mt-fix">Look at the question again with this in mind, then press the button.</div><button type="button" class="mt-ok" data-mtok${done ? " disabled" : ""}>${done ? "Done" : "I've put it right"}</button>`);
+    if (Q) { const card = qCard(fk, "🏷", "var(--coral)", Q.q, Q.a, Q.parts || null, Q.graph ? `<div class="svgwrap" style="max-width:300px;background:#fff;border-radius:12px;padding:6px">${graph(Q.graph, 300)}</div>` : ""); c.appendChild(card); }
+    anchor.after(c); const ok = c.querySelector("[data-mtok]"); if (ok) ok.onclick = () => mtDone(t, c);
+  });
+}
+function mtDone(t, c) {
+  const d = state.mtDone || (state.mtDone = {}); if (d[t.id]) return; d[t.id] = Date.now(); save();
+  if (c) { c.classList.add("done"); const h = c.querySelector(".mt-h"); if (h) h.textContent = "✓ Mistake fixed"; const b = c.querySelector("[data-mtok]"); if (b) { b.disabled = true; b.textContent = "Done"; } }
+  try { if (LIVE.url) fetch(LIVE.url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(Object.assign({ t: "mtdone", id: t.id, cls: state.cls, name: state.name, lesson: L.id }, state.code ? { code: state.code } : {})) }).catch(() => {}); } catch (e) { /* told next time */ }
+}
+async function mtPull() {
+  if (!LIVE.url || !state.name) return;
+  try { const j = await (await fetch(`${LIVE.url}?` + new URLSearchParams(Object.assign({ t: "mtget", lesson: L.id, cls: state.cls || "", name: state.name }, state.code ? { code: state.code } : {})))).json(); if (!j || !j.ok || !Array.isArray(j.tags)) return;
+    const had = new Set((state.mt || []).map((t) => t.id)), fresh = j.tags.filter((t) => !had.has(t.id)); state.mt = j.tags; state.mtAt = Date.now(); save();
+    document.querySelectorAll(".mt-card").forEach((x) => x.remove()); mtCards(document.getElementById("student"));
+    if (fresh.length) { const d = document.createElement("div"); d.className = "cc-toast"; d.textContent = `🏷 Your teacher has left feedback on ${fresh.length === 1 ? "a question" : fresh.length + " questions"}. Look for the yellow box under ${fresh.length === 1 ? "it" : "them"}.`; document.body.appendChild(d); setTimeout(() => d.remove(), 8000); }
+  } catch (e) { /* next time */ }
+}
+setInterval(() => { // the fix-it question answered right: tell the teacher
+  if (!state.mt || !state.mt.length) return; const by = mtLatest();
+  Object.values(by).forEach((t) => { const st = state[`${t.k}~m1`], orig = state[t.k]; if (((st && st.ok) || (orig && orig.ok)) && !(state.mtDone || {})[t.id] && t.st !== "done") mtDone(t, document.querySelector(`.mt-card[data-mt="${CSS.escape(t.id)}"]`)); });
+}, 2500);
 function redoNew(k) {
   const w = state.redoWas && state.redoWas[k]; if (!w) return null;
   const m = k.match(/^tp-(\w+)-(\d+)$/), row = m && L.tiered && L.tiered[m[1]] && L.tiered[m[1]][+m[2]], x = row && row[3];
@@ -3502,7 +3556,7 @@ function buildStudent() {
         L.tiered[t].forEach(([lo, q, a, x], i) => { const k = `tp-${t}-${i}`, rn = redoNew(k), nt = `<div class="small muted" style="margin:-4px 0 6px"><i>A new question: the same skill with new numbers.</i></div>`;
           list.appendChild(rn && rn.item ? wCard(k, i + 1, "var(--amber)", rn.item, { note: nt }) : rn && rn.Q ? qCard(k, i + 1, "var(--amber)", rn.Q.q, rn.Q.a, null, nt + (rn.Q.graph ? `<div class="svgwrap" style="max-width:300px;background:#fff;border-radius:12px;padding:6px">${graph(rn.Q.graph, 300)}</div>` : ""))
             : x && x.ms ? wCard(k, i + 1, "var(--amber)", Object.assign({ q, a }, x), { note: x.graph ? "" : pvFor(q) }) : qCard(k, i + 1, "var(--amber)", q, a, null, pvFor(q))); });
-        redoPairs(list);
+        redoPairs(list); try { mtCards(list); } catch (e) { /* the questions still work */ }
       };
       d.querySelectorAll(".tierpick button").forEach((b) => (b.onclick = () => pick(b.dataset.t)));
       if (state.tier) setTimeout(() => pick(state.tier), 0);
@@ -3630,7 +3684,7 @@ function buildStudent() {
   const open = (k) => {
     root.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.sec === k));
     if (window.__stopGame) { window.__stopGame(); window.__stopGame = null; }
-    box.innerHTML = ""; box.appendChild(make[k]()); try { redoPairs(box); } catch (e) { /* the questions still work */ } titleCase(box); a11yDecorate(box); trAfterRender();
+    box.innerHTML = ""; box.appendChild(make[k]()); try { redoPairs(box); mtCards(box); } catch (e) { /* the questions still work */ } titleCase(box); a11yDecorate(box); trAfterRender();
     state.sec = k; save();
     setHash("#student-" + k);
     window.scrollTo(0, 0);
@@ -4490,6 +4544,60 @@ const catReq = (req, lv) => { const out = []; (CAT_RULES[lv] || CAT_RULES[0]).fo
 const catHas = (k, lv) => (CAT_RULES[lv] || CAT_RULES[0]).some(([re]) => re.test(k));
 // ---------- mark by question (teacher): one question, every student in a class, pass or fail ----------
 // Students below the question's level aren't expected to reach it, so they're hidden unless the teacher asks to see everyone.
+// ---------- misconception tags (teacher): a wrong answer, the mistake behind it, and the explanation sent to the students who gave it ----------
+// used in Live screens (the grid's side panel, during the lesson) and in Mark by question (after it). Suggestions: the tag used before for the same answer to
+// this question (any class), then tags already used on it, then the lesson's own written-up misconceptions. Nothing goes to students until the teacher presses Send.
+const TAGUI = (() => {
+  const nk = (a) => String(a || "").toLowerCase().replace(/\s+/g, "").slice(0, 80);
+  const first = (s) => { const t = String(texPlain(String(s || ""))).replace(/\s+/g, " ").trim(), m = t.match(/^(.{12,90}?[.!?])(\s|$)/); return m ? m[1].trim() : t.length > 90 ? t.slice(0, 88).replace(/\s+\S*$/, "") + "…" : t; };
+  function miscList(k) {
+    if (/^dn/.test(k)) return []; // Do Now questions come from earlier lessons: this lesson's misconceptions don't fit them
+    const am = String(k).match(/^a(\d+)-/), cy = (L.cycles || []).map((c, i) => ({ c, i })), out = [];
+    cy.sort((a, b) => (am && a.i === +am[1] ? -1 : 0) - (am && b.i === +am[1] ? -1 : 0)).forEach(({ c }) => (c.miscons || []).forEach((m) => { if (m && m.why) out.push({ tag: first(m.why), why: String(texPlain(m.why)) + (m.fix && m.fix.length ? " Fix: " + m.fix.map((x) => texPlain(x)).join("; ") + "." : "") }); }));
+    return out;
+  }
+  async function load(k) { try { const j = await BOOKS.api.get({ t: "tags", key: BOOKS.api.key(), lesson: L.id, q: k }); if (j && j.ok) return j.tags || []; } catch (e) { /* no suggestions */ } return []; }
+  async function mount(host, o) {
+    host.innerHTML = `<p class="tg-wait">Loading…</p>`; const T = await load(o.k); if (!host.isConnected) return;
+    const sugg = (a) => T.filter((t) => nk(t.ans) === nk(a)).sort((p, q) => q.at - p.at)[0] || null;
+    const sent = (g) => { const seen = new Set(); return T.filter((t) => nk(t.ans) === nk(g.a) && g.who.some((p) => t.name && t.name === p.name && t.cls === String(p.cls || "").toUpperCase())).reverse().filter((t) => { const id = t.cls + "|" + t.name; if (seen.has(id)) return false; seen.add(id); return true; }).reverse(); }; // each student once: their latest tag
+    const gs = o.groups.slice(0, 10).map((g) => { const seen = new Set(); return Object.assign({}, g, { who: g.who.filter((p) => { const id = String(p.cls || "").toUpperCase() + "|" + p.name; if (seen.has(id)) return false; seen.add(id); return true; }) }); }); // one student open on two devices counts once
+    host.innerHTML = gs.length ? gs.map((g, i) => { const sg = sugg(g.a), dn = sent(g);
+      return `<div class="tg-g" data-i="${i}"><div class="tg-row"><code>${esc(String(g.a || "(no typed answer)").slice(0, 80))}</code><span class="tg-n">× ${g.who.length}</span><small>${esc(g.who.map((p) => p.name).join(", "))}</small>
+        ${dn.length ? `<span class="tg-sent">🏷 ${esc(dn[dn.length - 1].tag)} · sent to ${dn.length}${dn.filter((t) => t.st === "done").length ? ` · ${dn.filter((t) => t.st === "done").length} fixed` : ""}</span>` : ""}<button type="button" class="tg-b" data-open>${dn.length ? "Tag again" : sg ? "🏷 Tag (suggested)" : "🏷 Tag the mistake"}</button></div><div class="tg-form" hidden></div></div>`; }).join("")
+      + (o.groups.length > gs.length ? `<p class="tg-wait">and ${o.groups.length - gs.length} more different answers.</p>` : "") : `<p class="tg-wait">${esc(o.none || "No wrong answers.")}</p>`;
+    host.querySelectorAll(".tg-g").forEach((el) => { const g = gs[+el.dataset.i]; el.querySelector("[data-open]").onclick = () => form(el, g, sugg(g.a), o, T); });
+  }
+  function form(el, g, sg, o, T) {
+    const f = el.querySelector(".tg-form"); if (!f.hidden) { f.hidden = true; return; } f.hidden = false;
+    const ch = [], seen = new Set(), add = (c) => { if (c.tag && !seen.has(c.tag)) { seen.add(c.tag); ch.push(c); } }, nm = "tg" + Math.random().toString(36).slice(2, 8);
+    if (sg) add({ tag: sg.tag, why: sg.why, sug: 1 }); T.slice().reverse().forEach((t) => add({ tag: t.tag, why: t.why })); miscList(o.k).forEach(add);
+    f.innerHTML = `<p class="tg-h">What went wrong?</p><div class="tg-ch">${ch.map((c, i) => `<label><input type="radio" name="${nm}" value="${i}"${i === 0 && sg ? " checked" : ""}> ${c.sug ? "<b>Suggested (used before for this answer):</b> " : ""}${esc(c.tag)}</label>`).join("")}<label><input type="radio" name="${nm}" value="new"${sg ? "" : " checked"}> Something else…</label></div>
+      <input type="text" class="tg-tag" maxlength="120" placeholder="The mistake in a few words, e.g. dropped the placeholder zeros">
+      <label class="tg-l">What the students will read<textarea class="tg-why" rows="3" maxlength="600" placeholder="Explain the mistake and how to put it right"></textarea></label>
+      <div class="tg-who"><span>Send to:</span>${g.who.map((p, i) => `<label><input type="checkbox" data-p="${i}" checked> ${esc(p.name)}</label>`).join("")}</div>
+      <label class="tg-l2"><input type="checkbox" class="tg-redo"> Also ask them to redo the question (new numbers, their first try beside it)</label>
+      <div class="tg-acts"><button type="button" class="tg-send">Send to ${g.who.length}</button><span class="tg-msg" role="status"></span></div>
+      <p class="tg-note">They'll see this under the question in their lesson, with a question like it to fix it.</p>`;
+    const tagIn = f.querySelector(".tg-tag"), why = f.querySelector(".tg-why"), send = f.querySelector(".tg-send"), msg = f.querySelector(".tg-msg"), cur = () => (f.querySelector(`input[name="${nm}"]:checked`) || {}).value;
+    const pick = () => { const v = cur(); tagIn.hidden = v !== "new"; if (v === "new") { why.value = ""; tagIn.focus(); } else if (v !== undefined) why.value = ch[+v].why || ""; };
+    f.querySelectorAll(`input[name="${nm}"]`).forEach((r) => (r.onchange = pick)); pick();
+    f.querySelectorAll("[data-p]").forEach((c) => (c.onchange = () => { const n = f.querySelectorAll("[data-p]:checked").length; send.textContent = `Send to ${n}`; send.disabled = !n; }));
+    send.onclick = async () => {
+      const v = cur(), tag = v === "new" ? tagIn.value.trim() : v !== undefined ? ch[+v].tag : "", w = why.value.trim(), pupils = g.who.filter((p, i) => f.querySelector(`[data-p="${i}"]`).checked);
+      if (!tag) { msg.textContent = "Choose the mistake, or type it."; return; } if (!w) { msg.textContent = "Write what the students will read."; return; }
+      send.disabled = true; msg.textContent = "Sending…";
+      try { const j = await BOOKS.api.post({ t: "tag", key: BOOKS.api.key(), lesson: L.id, q: o.k, ans: g.a || "", tag, why: w, pupils: pupils.map((p) => ({ cls: p.cls, name: p.name })), redo: f.querySelector(".tg-redo").checked, title: L.title || "", label: o.label || "" });
+        if (!j || !j.ok) throw new Error((j && j.error) || "x");
+        pupils.forEach((p) => T.push({ at: Date.now(), k: o.k, ans: g.a || "", tag, why: w, cls: String(p.cls || "").toUpperCase(), name: p.name, st: "open" }));
+        try { if (RT.ok) RT.teacher().then((ok) => ok && RT.update(RT.root() + "/mon", { mt: { at: Date.now(), h: pupils.map((p) => mtHash(String(p.cls || "").toUpperCase() + "|" + String(p.name || "").trim())) } })); } catch (e) { /* they collect it at their next check-in */ } // tell their open lessons now (names as numbers only)
+        f.hidden = true; const row = el.querySelector(".tg-row"), old = row.querySelector(".tg-sent"); if (old) old.remove();
+        const sp = document.createElement("span"); sp.className = "tg-sent"; sp.textContent = `🏷 ${tag} · sent to ${pupils.length}`; row.insertBefore(sp, row.querySelector("[data-open]")); row.querySelector("[data-open]").textContent = "Tag again";
+      } catch (e) { send.disabled = false; msg.textContent = e.message === "key" || e.message === "pupils" ? "You can only tag students in your own classes." : "That didn't send. Check your connection and try again."; }
+    };
+  }
+  return { mount, nk };
+})();
 const MARKQ = (() => {
   const TI = ["green", "yellow", "red"], PT = ["bronze", "silver", "gold"], LVN = CATN;
   const cap = (t) => t[0].toUpperCase() + t.slice(1), forWho = (k) => [0, 1, 2, 3].filter((lv) => catHas(k, lv));
@@ -4546,12 +4654,22 @@ const MARKQ = (() => {
     const n = (f) => rows.filter(f).length;
     m.innerHTML = `<div class="mq-q"><div class="mq-h"><b>${esc(it.sec)} · ${esc(it.label)}</b>${fw.length < 4 ? `<span class="mq-lv lv${fw[0] || 0}">for ${esc(fw.map((x) => LVN[x]).join(", "))}</span>` : `<span class="mq-lv">everyone</span>`}</div><div class="mq-text">${tex(it.q || "")}</div>${it.graph ? `<div class="mq-g">${(() => { try { return graph(it.graph, 260); } catch (e) { return ""; } })()}</div>` : ""}<div class="mq-a"><b>Answer:</b> ${tex(it.a || "")}</div></div>
       <div class="mq-bar"><span>${n((r) => answered(r))} of ${rows.length} answered · <b>${n((r) => r.mark === 1)}</b> passed and <b>${n((r) => r.mark === 0)}</b> failed by you</span>${hid ? `<label><input type="checkbox" data-all${all ? " checked" : ""}> Show the ${hid} below this level too</label>` : ""}<span style="flex:1"></span>${Q.canEdit ? `<button type="button" data-rest>Pass everyone who answered and isn't marked yet</button>` : ""}</div>
+      ${Q.canEdit ? `<details class="mq-tags"${wrongGroups(it, rows).length ? " open" : ""}><summary>🏷 Wrong answers: tag the mistake behind each one (${wrongGroups(it, rows).reduce((n, g) => n + g.who.length, 0)})</summary><div class="tg-box" data-tgbox></div></details>` : ""}
       <div class="mq-cards">${rows.map((r, i) => card(it, r, i)).join("") || `<p class="mq-wait">Nobody in ${esc(cls)} is meant to reach this question.</p>`}</div>`;
+    { const tb = m.querySelector("[data-tgbox]"); if (tb) TAGUI.mount(tb, { k: it.k, label: `${it.sec} · ${it.label}`, groups: wrongGroups(it, rows), none: "Nobody has a wrong answer here yet." }); }
     rows.forEach((r, i) => { const box = m.querySelector(`[data-pad="${i}"]`); if (!box) return;
       [[r.np, r.fb], [r.npt, r.fbt]].forEach(([d, fb], j) => { if (!d || !NP_hasInk(d)) return; try { const cv = npCanvas(Object.assign({}, d, { set: d.set || r.set || null }), fb || null, 300, true, true); const f = document.createElement("figure"); if (j) f.innerHTML = "<figcaption>Twin question</figcaption>"; f.prepend(cv); box.appendChild(f); } catch (e) { /* can't draw it */ } }); });
     const all_ = m.querySelector("[data-all]"); if (all_) all_.onchange = () => { all = all_.checked; draw(it); };
     m.querySelectorAll("[data-v]").forEach((b) => (b.onclick = () => { const r = rows[+b.closest("[data-i]").dataset.i], v = +b.dataset.v; mark(it, [{ name: r.name, v: r.mark === v ? "" : v }]); }));
     const rest = m.querySelector("[data-rest]"); if (rest) rest.onclick = () => { const list = rows.filter((r) => r.mark !== 0 && r.mark !== 1 && answered(r)).map((r) => ({ name: r.name, v: 1 })); if (list.length) mark(it, list); };
+  }
+  // wrong answers, grouped by what they put: the computer marked them wrong, they marked themselves wrong, or you failed them
+  function wrongGroups(it, rows) {
+    const by = new Map();
+    rows.forEach((r) => { const s = selfOrAuto(it, r); if (!(r.mark === 0 || (r.mark !== 1 && s.ok === 0))) return;
+      const q = r.cur || r.q || {}, a = (q.v || []).filter((x) => x !== undefined && x !== null && x !== "").map(String).join(" | ").trim(), key = TAGUI.nk(a) || "~";
+      const e = by.get(key) || { a, who: [] }; e.who.push({ name: r.name, cls }); by.set(key, e); });
+    return [...by.values()].sort((x, y) => (y.a ? 1 : 0) - (x.a ? 1 : 0) || y.who.length - x.who.length);
   }
   function card(it, r, i) {
     const s = selfOrAuto(it, r), ans = answered(r), lv = lvOf(r);
@@ -5486,7 +5604,7 @@ KEEP = (() => {
     if (!j || !j.ok) { if (!mine) return adopt(null, me); checked = true; return; }
     if (j.sv && (!mine || !state.owner || (j.sv.at || 0) > (state.savedAt || 0) + 1000)) return adopt(j.sv, me); // a Chromebook that hasn't kept this student's work yet takes the saved copy
     if (!j.sv && !mine) return adopt(null, me);
-    checked = true; state.owner = me; setTimeout(bookFeedback, 800);
+    checked = true; state.owner = me; setTimeout(bookFeedback, 800); setTimeout(mtPull, 1200);
     REDO.list = Array.isArray(j.redo) ? j.redo : []; try { REDO.prune(); } catch (e) { /* the first tries stay */ } NEEDUI.data = j.need || null; setTimeout(() => { try { PCHAIN.resend(); } catch (e) { /* flags are extra */ } }, 1500);
     if (REDO.apply()) { state.savedAt = Date.now(); try { localStorage.setItem(SAVE, JSON.stringify(state)); } catch (e) { /* storage not available */ } dirty = true; await push(); try { sessionStorage.setItem("jw-redo-new", "1"); } catch (e) { /* none */ } leaving = true; location.reload(); return; }
     REDO.bar(); NEEDUI.bar();
@@ -5609,7 +5727,7 @@ window.__live = (() => {
     if (t === "bye" && navigator.sendBeacon) { try { if (navigator.sendBeacon(LIVE.url, new Blob([body], { type: "text/plain" }))) return; } catch (e) { /* fall through */ } }
     try {
       fetch(LIVE.url, { method: "POST", headers: { "Content-Type": "text/plain" }, body, keepalive: true })
-        .then((r) => r.json()).then((j) => { if (j && "offon" in j) OFF.set(j.offon); if (j && j.offok) OFF.done(j.offok); if (j && j.ack && state.help && !state.help.seen && j.ack >= state.help.at) { state.help.seen = Date.now(); save(); helpPill(); } if (j && j.fb) NP.pullFeedback(j.fb); if (j && "mon" in j) { speed(!!(j.mon && j.mon.on)); MIRRORSEND.set(!!(j.mon && j.mon.me)); } if (j && j.wt) NP.watched(j.wt, j.now); if (j && j.rev) applyReveals(j.rev); if (j && j.int) SBOARD.check(j.int); })
+        .then((r) => r.json()).then((j) => { if (j && "offon" in j) OFF.set(j.offon); if (j && j.offok) OFF.done(j.offok); if (j && j.ack && state.help && !state.help.seen && j.ack >= state.help.at) { state.help.seen = Date.now(); save(); helpPill(); } if (j && j.fb) NP.pullFeedback(j.fb); if (j && j.mt && j.mt > (state.mtAt || 0)) mtPull(); if (j && "mon" in j) { speed(!!(j.mon && j.mon.on)); MIRRORSEND.set(!!(j.mon && j.mon.me)); } if (j && j.wt) NP.watched(j.wt, j.now); if (j && j.rev) applyReveals(j.rev); if (j && j.int) SBOARD.check(j.int); })
         .catch(() => {}); // the next check-in follows shortly: never resend straight away
     } catch (e) { /* offline */ }
   }
@@ -5889,6 +6007,7 @@ function workbookHTML(plain) {
           + `<p style="${RS.sm}">${ch.done ? "Run finished: 3 right in a row." : `${ch.streak} right in a row so far.`}${ch.flagged ? " Got 3 wrong in a row: teacher told." : ""}</p>`;
       } else if (r.key) { used.add(r.key); h = qRecord(r.key, title, plain); }
       if (r.key) used.add(r.key);
+      if (r.key && state[r.key + "~m1"] && (state[r.key + "~m1"].tries || state[r.key + "~m1"].ok !== undefined)) { used.add(r.key + "~m1"); h = (h || "") + qRecord(r.key + "~m1", `${title} · fix-it question (your teacher's feedback)`, plain); }
       if (!h) missed.push(r.label);
       return h;
     }).join("");
@@ -6622,14 +6741,14 @@ function openWall(cls0) {
       <div class="gv-bars">${bars.map(([l, v, c]) => `<div><b>${l}</b><i class="${c}" style="width:${Math.min(170, v * 8)}px"></i>${v}</div>`).join("")}</div>
       <h4>Still wrong (${wrong.length})</h4>${wrong.length ? `<ul>${wrong.map((r) => `<li><button type="button" class="link" data-gu="${esc(r.u)}">${esc(r.p.name || "")}</button></li>`).join("")}</ul>` : `<p class="gv-empty">Nobody.</p>`}
       <div class="gv-acts"><button type="button" class="gv-send" data-anbq="${esc(k)}">🖼 Show on board</button><button type="button" class="gv-send" data-cc-q="${esc(k)}" data-cc-lab="${esc(gLong(k))}">📍 Send everyone to this question</button></div>
-      <h4>Their wrong answers now</h4><div data-wa>${wrong.length ? `<p class="gv-empty">Loading…</p>` : `<p class="gv-empty">None.</p>`}</div>`;
+      <h4>Their wrong answers now <small class="tg-sub">· tag the mistake to send them feedback</small></h4><div data-wa class="tg-box">${wrong.length ? `<p class="gv-empty">Loading…</p>` : `<p class="gv-empty">None.</p>`}</div>`;
     side.querySelectorAll("[data-gu]").forEach((b) => (b.onclick = () => show(b.dataset.gu))); side.querySelectorAll("[data-anbq]").forEach((b) => (b.onclick = () => anbOpen(b.dataset.anbq)));
     if (!wrong.length) return;
-    const got = await Promise.all(wrong.map(async (r) => { try { const a = await RT.once(`${RT.root()}/a/${r.u}`); const o = a ? JSON.parse(a) : {}; const x = o[k] || o[k.split("~")[0]]; return x && x.a ? { a: String(x.a).trim(), who: r.p.name } : null; } catch (e) { return null; } }));
+    const got = await Promise.all(wrong.map(async (r) => { try { const a = await RT.once(`${RT.root()}/a/${r.u}`); const o = a ? JSON.parse(a) : {}; const x = o[k] || o[k.split("~")[0]]; return x && x.a ? { a: String(x.a).trim(), who: r.p.name, cls: r.p.cls } : null; } catch (e) { return null; } }));
     if (my !== gPanelN || !alive) return;
-    const by = new Map(); got.filter(Boolean).forEach((x) => { const key = x.a.toLowerCase().replace(/\s+/g, ""); const e = by.get(key) || { a: x.a, who: [] }; e.who.push(x.who); by.set(key, e); });
+    const by = new Map(); got.filter(Boolean).forEach((x) => { const key = x.a.toLowerCase().replace(/\s+/g, ""); const e = by.get(key) || { a: x.a, who: [], ps: [] }; e.who.push(x.who); e.ps.push({ name: x.who, cls: x.cls }); by.set(key, e); });
     const list = [...by.values()].sort((a, b) => b.who.length - a.who.length), box = side.querySelector("[data-wa]");
-    if (box) box.innerHTML = list.length ? `<ul class="gv-wa">${list.slice(0, 6).map((e) => `<li><code>${esc(e.a.slice(0, 80))}</code> × ${e.who.length}<small>${esc(e.who.join(", "))}</small></li>`).join("")}</ul>${list.length > 6 ? `<p class="gv-empty">and ${list.length - 6} more different answers.</p>` : ""}${list.length > 1 && list[0].who.length > 1 ? "" : `<p class="gv-empty">${list.length > 1 ? "No shared wrong answer: they're all different." : ""}</p>`}` : `<p class="gv-empty">Their answers haven't arrived yet, or they cleared the box.</p>`;
+    if (box) { if (!list.length) box.innerHTML = `<p class="gv-empty">Their answers haven't arrived yet, or they cleared the box.</p>`; else TAGUI.mount(box, { k: k.split("~")[0], label: gLong(k), groups: list.map((e) => ({ a: e.a, who: e.ps })) }); } // grouped, most common first, each with the mistake to tag
   }
   // ---------- the board: students' work with no names (one piece, right next to wrong, or the class's wrong answers), with a pen ----------
   const ANB = { open: false, key: () => {} };

@@ -8,6 +8,8 @@ LIVE = {}; KEY = "owl"; HANDINS = []
 CLASSES = []; BOOKS = []
 REV = []; MON = {}; MV = {}; GBALL = {}; SAVES = {}; DRAFTS = {}
 REVS = []
+TAGS = []
+MT = {}
 RTDB = {}
 LINKS = []
 ERRORS = []
@@ -390,7 +392,7 @@ class H(BaseHTTPRequestHandler):
                 if may_see(w, x["cls"]): o.setdefault(x["cls"], []).append(x["name"])
             see = lambda x: may_see(w, x["cls"])
             return self.send({"ok": True, "at": now_ms(), "classes": {k: sorted(v) for k, v in o.items()}, "groups": {k: v["groups"] for k, v in EXTRA.items() if may_see(w, k.split("|")[0])}, "links": LINKS, "chapters": ch, "settings": SETTINGS, "holidays": HOLS,
-                "rev": [r for r in REVS if see(r)], "bq": [{k: b[k] for k in ("cls", "name", "lesson", "attempt", "status", "at", "markedAt", "auto")} for b in BQ if see(b)], "notes": [{"cls": x["cls"], "name": x["name"], "at": x["at"], "ask": x["ask"]} for x in NOTES if see(x)], "replies": [{"cls": x["cls"], "name": x["name"], "at": x["at"], "answered": bool(x["text"])} for x in REPLIES if see(x)]})
+                "rev": [r for r in REVS if see(r)], "tags": [dict(x) for x in TAGS if see(x)], "bq": [{k: b[k] for k in ("cls", "name", "lesson", "attempt", "status", "at", "markedAt", "auto")} for b in BQ if see(b)], "notes": [{"cls": x["cls"], "name": x["name"], "at": x["at"], "ask": x["ask"]} for x in NOTES if see(x)], "replies": [{"cls": x["cls"], "name": x["name"], "at": x["at"], "answered": bool(x["text"])} for x in REPLIES if see(x)]})
         if q.get("t") == "roster":
             w = who(q)
             if not w: return self.send({"ok": False, "error": "key"})
@@ -452,6 +454,14 @@ class H(BaseHTTPRequestHandler):
             b = next((x for x in BOOKS if x["row"][7] == q.get("id")), None)
             if not b: return self.send({"ok": False, "error": "id"})
             return self.send({"ok": True, "html": b["html"]})
+        if q.get("t") == "tags":
+            w = who(q)
+            if not w: return self.send({"ok": False, "error": "key"})
+            L = (q.get("lesson") or "").upper(); k = q.get("q") or ""
+            return self.send({"ok": True, "tags": [dict(x, name=x["name"] if may_edit(w, x["cls"]) else "") for x in TAGS if x["lesson"] == L and (not k or x["k"] == k)]})
+        if q.get("t") == "mtget":
+            if q.get("code") and not can_view(q): return self.send({"ok": False, "error": "code"})
+            return self.send({"ok": True, "tags": [x for x in TAGS if x["cls"] == (q.get("cls") or "").upper() and nk(x["name"]) == nk(q.get("name")) and x["lesson"] == (q.get("lesson") or "").upper()]})
         if q.get("t") == "qfb":
             if not can_view(q): return self.send({"ok": False, "error": "code"})
             return self.send({"ok": True, "fb": [{"id": x["id"], "k": x["k"], "at": x["at"], "text": x["text"], "ink": x["ink"]} for x in QF if x["cls"] == (q.get("cls") or "").upper() and nk(x["name"]) == nk(q.get("name")) and x["lesson"] == (q.get("lesson") or "").upper() and x["kind"] == "fb"]})
@@ -510,7 +520,7 @@ class H(BaseHTTPRequestHandler):
                     if i in s2["mem"] and not m[i].get("int"): m[i]["int"] = gb
             wt = {k: v for k, v in (m.get(i, {}).get("wt") or {}).items() if v > now}
             rv = REV.get(d["lesson"], {}); rev = {q: v["at"] for q, v in rv.items() if not v["cls"] or v["cls"] == d["cls"].upper()}
-            return self.send({"ok": True, "offon": offon, "offok": offok, "ack": m.get(i, {}).get("ack", 0), "fb": m.get(i, {}).get("fbi", {}), "wt": wt, "rev": rev, "int": m.get(i, {}).get("int", 0), "mon": {"on": 1 if MON.get(d["lesson"], {}).get("until", 0) > now else 0, "me": 1 if MON.get(d["lesson"], {}).get("until", 0) > now and MON.get(d["lesson"], {}).get("focus") == i else 0}, "now": now})
+            return self.send({"ok": True, "mt": MT.get((d["lesson"].upper(), i.upper().split("|")[0] + "|" + d["name"]), 0), "offon": offon, "offok": offok, "ack": m.get(i, {}).get("ack", 0), "fb": m.get(i, {}).get("fbi", {}), "wt": wt, "rev": rev, "int": m.get(i, {}).get("int", 0), "mon": {"on": 1 if MON.get(d["lesson"], {}).get("until", 0) > now else 0, "me": 1 if MON.get(d["lesson"], {}).get("until", 0) > now and MON.get(d["lesson"], {}).get("focus") == i else 0}, "now": now})
         if d.get("t") == "mon":
             if d.get("key") != KEY: return self.send({"ok": False, "error": "key"})
             MON[d["lesson"]] = {"until": int(time.time()*1000) + 40000 if d.get("on") else 0, "focus": d.get("focus") or ""}; return self.send({"ok": True})
@@ -821,6 +831,21 @@ class H(BaseHTTPRequestHandler):
                 if em and not re.match(r"^[^\s@]+@[^\s@]+\.[a-z]{2,}$", em): bad.append(r["name"]); continue
                 EXTRA.setdefault(k, {"groups": [], "pcode": ""})["email"] = em
             return self.send({"ok": True, "bad": bad, "rows": code_rows(w)})
+        if d.get("t") == "tag":
+            w = who(d)
+            if not w: return self.send({"ok": False, "error": "key"})
+            L = (d.get("lesson") or "").upper(); k = d.get("q") or ""; ps = [x for x in (d.get("pupils") or []) if x.get("name") and may_edit(w, x.get("cls"))]
+            if not L or not k or not d.get("tag"): return self.send({"ok": False, "error": "empty"})
+            if not ps: return self.send({"ok": False, "error": "pupils"})
+            for x in ps:
+                TAGS.append({"id": uuid.uuid4().hex[:12], "at": now_ms(), "lesson": L, "k": k, "ans": d.get("ans", ""), "tag": d["tag"], "why": d.get("why", ""), "cls": x["cls"].upper(), "name": x["name"], "st": "open"})
+                MT[(L, x["cls"].upper() + "|" + x["name"])] = now_ms()
+                if d.get("redo"): REDO.append({"id": uuid.uuid4().hex[:12], "at": now_ms(), "cls": x["cls"].upper(), "name": x["name"], "lesson": d["lesson"], "title": d.get("title", ""), "parts": ["q:" + k], "note": "Your teacher's feedback: " + d["tag"], "status": "open", "done": 0, "labels": {}})
+            return self.send({"ok": True, "n": len(ps)})
+        if d.get("t") == "mtdone":
+            for x in TAGS:
+                if x["id"] == d.get("id") and x["cls"] == (d.get("cls") or "").upper() and nk(x["name"]) == nk(d.get("name")): x["st"] = "done"
+            return self.send({"ok": True})
         if d.get("t") == "redo":
             w = who(d)
             if not may_edit(w, d.get("cls")): return self.send({"ok": False, "error": "key"})

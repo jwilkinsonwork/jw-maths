@@ -7,7 +7,7 @@
  */
 const TEACHER_KEY_HERE = "CHANGE-THIS-WORD";   // your key. Type it here once: the script remembers it, so later versions can be pasted in without retyping it.
 const FOLDER_NAME = "JW Maths hand-ins";
-const SCRIPT_VERSION = "10 Dec 2026 o (My mistakes: saves each student's revision of their mistakes; includes n, m, l, k, j and i)";
+const SCRIPT_VERSION = "11 Dec 2026 p (Misconception tags: tag a wrong answer, students get the explanation and a fix-it question; includes o, n, m, l, k, j and i)";
 // where the lessons themselves come from: built once, then every lesson page fetches the current copy through this script
 const TEACHER_KEY = teacherKey();
 function teacherKey() { // a key typed on line 8 is saved; when line 8 still says CHANGE-THIS-WORD, the saved key is used
@@ -58,6 +58,8 @@ function doPost(e) {
   if (d.t === "stuck") return out(stuckFlag(d)); // a student is stuck on a practice question's similar questions
   if (d.t === "stuckseen") return out(stuckSeen(d));
   if (d.t === "redo") return out(redoSet(d));
+  if (d.t === "tag") return out(tagSave(d)); // the teacher tags a wrong answer with the misconception behind it
+  if (d.t === "mtdone") return out(tagDone(d)); // a student got the fix-it question right
   if (d.t === "qact") return out(qAct(d)); // the teacher, on one question of a hand-in: feedback on the working, Fix my mistakes, redo in the lesson, or fine as it is
   if (d.t === "fixans") return out(fixAnswer(d)); // a student answers a question their teacher sent to Fix my mistakes
   if (d.t === "qreply") return out(qReply(d)); // a student answers feedback on the Feedback page: a reply on their work, or a redo done there
@@ -105,6 +107,9 @@ function doGet(e) {
   if (p.t === "whoami") { const w = who(p, true); return out(w ? { ok: true, role: w.role, name: w.name, user: w.user } : { ok: false, error: "key" }); }
   if (p.t === "settings") return out({ ok: true, settings: settings() }); // whether parents can sign in, and when book questions open
   if (p.t === "mine") return out(mine(p));
+  if (p.t === "tags") { const w = who(p); if (!w) return out({ ok: false, error: "key" }); const l = String(p.lesson || "").toUpperCase(), k = String(p.q || ""); let r = []; try { r = tagRows().filter(function (x) { return x.lesson === l && (!k || x.k === k); }); } catch (e) { r = []; } // earlier tags on this question, from any class: the suggestions (names only for your own classes)
+    return out({ ok: true, tags: r.slice(-400).map(function (x) { return { at: x.at, k: x.k, ans: x.ans, tag: x.tag, why: x.why, cls: x.cls, name: maySee(w, x.cls) ? x.name : "", st: x.st }; }) }); }
+  if (p.t === "mtget") { if (p.code && !canView(p)) return out({ ok: false, error: "code" }); const cls = cleanCls(p.cls), name = cleanName(p.name), l = String(p.lesson || "").toUpperCase(); let r = []; try { r = tagRows().filter(function (x) { return x.cls === cls && nameKey(x.name) === nameKey(name) && x.lesson === l; }).map(function (x) { return { id: x.id, k: x.k, ans: x.ans, tag: x.tag, why: x.why, at: x.at, st: x.st }; }); } catch (e) { r = []; } return out({ ok: true, tags: r }); } // a student's tags in this lesson
   if (p.t === "qfb") { if (!canView(p)) return out({ ok: false, error: "code" }); const cls = cleanCls(p.cls), name = cleanName(p.name), l = String(p.lesson || "").toUpperCase(); let r = []; try { r = qfRows().filter(function (x) { return x.cls === cls && nameKey(x.name) === nameKey(name) && x.lesson === l && x.kind === "fb"; }).map(function (x) { return { id: x.id, k: x.k, at: x.at, text: x.text, ink: x.ink }; }); } catch (e) { r = []; } return out({ ok: true, fb: r }); } // the teacher's feedback from the book, for the lesson's notepads // a student's (or parent's) home page: their lessons, notes and book questions
   if (p.t === "staff") return out(staffData(p)); // the teacher's (or an admin's) lists: book questions to mark, notes, groups
   if (p.t === "bqink") return out(bqInk(p)); // the handwriting for one book question
@@ -525,6 +530,32 @@ function autoAskDaily() {
 // start again (what they handed in before stays in their book); the next hand-in of that lesson marks the redo done.
 const REDO_PARTS = /^(all|donow|p\d{1,2}|practice|exit|ext|q:[\w~-]{1,40})$/; // q:<question key> is one question
 function redoRows() { return rowsOf("Redo", REDO_HEAD).map(function (r) { return { id: String(r[0]), at: new Date(r[1]).getTime(), cls: cleanCls(r[2]), name: cleanName(r[3]), lesson: String(r[4]), title: String(r[5] || ""), parts: String(r[6] || "all").split(",").filter(String), note: String(r[7] || ""), status: String(r[8] || "open"), done: r[9] ? new Date(r[9]).getTime() : 0, by: String(r[10] || ""), labels: (function () { try { return JSON.parse(r[11] || "{}") || {}; } catch (e) { return {}; } })() }; }); }
+// ---------- misconception tags: the teacher tags a wrong answer with the mistake behind it; those students get the explanation and a question to fix it ----------
+const TAG_HEAD = ["When", "Lesson", "Question", "Answer", "Misconception", "Why", "Class", "Student", "By", "Id", "Status", "Done"];
+function tagRows() { return rowsOf("Tags", TAG_HEAD).map(function (r) { return { at: new Date(r[0]).getTime(), lesson: String(r[1]).toUpperCase(), k: String(r[2] || ""), ans: String(r[3] || ""), tag: String(r[4] || ""), why: String(r[5] || ""), cls: cleanCls(r[6]), name: cleanName(r[7]), by: String(r[8] || ""), id: String(r[9] || ""), st: String(r[10] || "open"), done: r[11] ? new Date(r[11]).getTime() : 0 }; }); }
+function tagSave(d) {
+  const w = who(d); if (!w) return { ok: false, error: "key" };
+  const lesson = clean(d.lesson, 10).toUpperCase(), k = String(d.q || "").replace(/[^\w\-~.]/g, "").slice(0, 40), tag = String(d.tag || "").trim().slice(0, 120), why = String(d.why || "").trim().slice(0, 600), ans = String(d.ans || "").slice(0, 120);
+  if (!lesson || !k || !tag) return { ok: false, error: "empty" };
+  const ps = (Array.isArray(d.pupils) ? d.pupils : []).slice(0, 60).map(function (x) { return { cls: cleanCls(x && x.cls), name: cleanName(x && x.name) }; }).filter(function (x) { return x.name && mayEdit(w, x.cls); });
+  if (!ps.length) return { ok: false, error: "pupils" };
+  const now = new Date(), rows = ps.map(function (x) { return [now, lesson, k, ans, tag, why, x.cls, x.name, w.user || "owner", newId(), "open", ""]; });
+  const lock = LockService.getScriptLock(); if (!lock.tryLock(10000)) return { ok: false, error: "busy" };
+  try { const sh = sheetOf("Tags", TAG_HEAD); sh.getRange(sh.getLastRow() + 1, 1, rows.length, TAG_HEAD.length).setValues(rows);
+    const cache = CacheService.getScriptCache(); ps.forEach(function (x) { tkEdit(cache, lesson, x.cls + "|" + x.name, function (t) { t.mt = now.getTime(); }); }); // their open lesson collects it at its next check-in
+    if (d.redo) { const rs = sheetOf("Redo", REDO_HEAD); ps.forEach(function (x) { rs.appendRow([newId(), new Date(), x.cls, x.name, lesson, clean(d.title, 80), "q:" + k, ("Your teacher's feedback: " + tag).slice(0, 600), "open", "", w.user || "owner", JSON.stringify({ ["q:" + k]: String(d.label || "").slice(0, 80) })]); }); }
+  } finally { lock.releaseLock(); }
+  return { ok: true, n: ps.length };
+}
+function tagDone(d) {
+  if (d.key || (d.code && !canRead(d))) return { ok: false, error: "code" };
+  const cls = cleanCls(d.cls), name = cleanName(d.name), id = String(d.id || "");
+  const lock = LockService.getScriptLock(); if (!lock.tryLock(10000)) return { ok: false, error: "busy" };
+  try { const sh = sheetOf("Tags", TAG_HEAD), v = sh.getDataRange().getValues();
+    for (let i = v.length - 1; i >= 1; i--) if (String(v[i][9]) === id && cleanCls(v[i][6]) === cls && nameKey(v[i][7]) === nameKey(name)) { sh.getRange(i + 1, 11, 1, 2).setValues([["done", new Date()]]); break; }
+  } finally { lock.releaseLock(); }
+  return { ok: true };
+}
 function redoSet(d) {
   const w = who(d), cls = cleanCls(d.cls), name = cleanName(d.name), lesson = clean(d.lesson, 10);
   if (!mayEdit(w, cls)) return { ok: false, error: "key" }; if (!lesson || !name) return { ok: false, error: "lesson" };
@@ -746,6 +777,7 @@ function analysisData(p) {
   return { ok: true, at: Date.now(), classes: classes, groups: groups, links: lessonLinks(), chapters: chapters, settings: settings(), holidays: holidays(),
     bq: bqRows().filter(see).map(function (b) { return { cls: b.cls, name: b.name, lesson: b.lesson, attempt: b.attempt, status: b.status, at: b.at, markedAt: b.markedAt, auto: b.auto }; }),
     rev: (function () { try { return revRows().filter(see); } catch (e) { return []; } })(),
+    tags: (function () { try { return tagRows().filter(see).map(function (x) { return { at: x.at, lesson: x.lesson, k: x.k, ans: x.ans, tag: x.tag, why: x.why, cls: x.cls, name: x.name, st: x.st }; }); } catch (e) { return []; } })(),
     notes: noteRows().filter(see).map(function (n) { return { cls: n.cls, name: n.name, at: n.at, ask: n.ask }; }), replies: replyRows().filter(see).map(function (x) { return { cls: x.cls, name: x.name, at: x.at, answered: !!x.text }; }) };
 }
 
@@ -994,7 +1026,7 @@ function beat(d) {
   Object.keys(rv).forEach(function (q) { if (!rv[q].cls || rv[q].cls === cls) rev[q] = rv[q].at; });
   const mo = JSON.parse(got["mon:" + lesson] || "null"), mon = { on: mo && mo.until > now ? 1 : 0, me: mo && mo.until > now && mo.focus === id ? 1 : 0 };
   let offok = [], offon = false; try { const st = settings(); offon = st.offtab && schoolAt(now, st); if (d.off) offok = offStore(d, cls, name, lesson); } catch (e) { offok = []; }
-  return { ok: true, ack: (here && t.ack) || 0, fb: (here && t.fbi) || {}, wt: wt, rev: rev, int: (here && t.int) || 0, mon: mon, now: now, offon: offon, offok: offok };
+  return { ok: true, ack: (here && t.ack) || 0, mt: (here && t.mt) || 0, fb: (here && t.fbi) || {}, wt: wt, rev: rev, int: (here && t.int) || 0, mon: mon, now: now, offon: offon, offok: offok };
 }
 
 function folder(parent, name) { const it = parent.getFoldersByName(name); return it.hasNext() ? it.next() : parent.createFolder(name); }

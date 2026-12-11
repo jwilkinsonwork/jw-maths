@@ -815,6 +815,13 @@ const STAFF = (() => {
     if (!D) D = { well: good.filter((o) => o.p >= 70).slice(0, 2).map((o) => `L.O.${o.n} ${o.head}: ${o.f} of ${o.t} answers right first time.`).join("\n") || (good[0] ? `L.O.${good[0].n} ${good[0].head} went best: ${good[0].p}% right first time.` : ""),
       errs: ranked.slice(0, 3).map((o) => ({ k: o.k, mis: "", fix: "" })), praise: praise0, praiseMsg: "Great work in this lesson. Keep it up!", showNames: false,
       tasks: { reteach: "Sit with me: we'll go through the mistakes together, then redo them.", check: "Do the fix-it question for the one you got wrong.", ready: "Try the challenge question." }, lit: "", sent: 0 };
+    // misconception tags you've sent for this lesson and class: the most common one on each question fills in "the mistake" and "the fix" (only where you haven't written your own)
+    const topTag = (k) => { const ts = (A.tags || []).filter((t) => t.lesson === String(lesson).toUpperCase() && String(t.k).split("~")[0] === k && t.cls === cls), by = {};
+      ts.forEach((t) => { const x = (by[t.tag] = by[t.tag] || { tag: t.tag, why: t.why || "", n: 0, ans: {} }); x.n++; if (t.ans) x.ans[t.ans] = (x.ans[t.ans] || 0) + 1; });
+      const best = Object.values(by).sort((p, q) => q.n - p.n)[0]; if (!best) return null; const a = Object.entries(best.ans).sort((p, q) => q[1] - p[1])[0]; return Object.assign(best, { a: a ? a[0] : "" }); };
+    D.errs.forEach((e) => { const t = topTag(e.k); if (!t) return; if (!e.mis) e.mis = `${t.tag}${t.a ? ` (the most common wrong answer was ${t.a})` : ""}.`; if (!e.fix && t.why) e.fix = t.why; });
+    { const tagged = [...new Set((A.tags || []).filter((t) => t.lesson === String(lesson).toUpperCase() && t.cls === cls).map((t) => String(t.k).split("~")[0]))].filter((k) => !D.errs.some((e) => e.k === k) && Q[k]);
+      if (D.errs.length < 3) tagged.slice(0, 3 - D.errs.length).forEach((k) => { const t = topTag(k); D.errs.push({ k, mis: `${t.tag}${t.a ? ` (the most common wrong answer was ${t.a})` : ""}.`, fix: t.why || "" }); }); }
     const save = () => { try { localStorage.setItem(K, JSON.stringify(D)); } catch (e) { /* not kept */ } };
     // the questions' words and answers, from the students' own handed-in books
     const QA = {};
