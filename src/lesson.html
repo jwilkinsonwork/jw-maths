@@ -2491,6 +2491,7 @@ setTimeout(() => { try { RT.ready.then(() => { ccSync(); // RT is defined furthe
 let ccLast = null, ccT = null;
 function ccStudent(m) {
   ccLast = m || null; ccLockApply(); if (!ccT) ccT = setInterval(ccLockApply, 10000);
+  const nq = m && m.np; if (nq && nq.at && nq.at !== state.npPull && Math.abs(Date.now() - nq.at) < 120000 && nq.h === mtHash(String(state.cls || "").toUpperCase() + "|" + String(state.name || "").trim())) { state.npPull = nq.at; save(); setTimeout(() => npPulled(nq.k), 80); } // the teacher opened my notepad from my help request
   const mt = m && m.mt; if (mt && mt.at && mt.at !== state.mtNudge && Array.isArray(mt.h) && mt.h.includes(mtHash(String(state.cls || "").toUpperCase() + "|" + String(state.name || "").trim()))) { state.mtNudge = mt.at; save(); setTimeout(mtPull, 300 + Math.random() * 1500); } // a tag for me: collect it now
   const g = m && m.go; if (!g || !g.at || g.at === state.goSeen || Math.abs(RT.now() - g.at) > 90000) return;
   state.goSeen = g.at; save(); setTimeout(() => ccGoHere(g), 60);
@@ -3099,7 +3100,7 @@ function wCard(key, num, numCol, item, o = {}) {
     if (!all && chainOK) { if (!next.firstChild) next.appendChild(PCHAIN.mount(key, numCol)); return; }
     if (o.chain) return;
     if (!all && item.twin && !o.twin && !next.firstChild) next.appendChild(wCard(`${key}~t`, "↻", numCol, item.twin, { twin: true, note: `<div class="small muted" style="margin:-2px 0 6px"><i>Twin question: the same method with new numbers. Try it without looking back at the answer above.</i></div>` }));
-    if (!all && (o.twin || !item.twin) && LIVE.url && !after.querySelector("[data-askt]")) { const b = document.createElement("button"); b.type = "button"; b.dataset.askt = 1; b.textContent = "✋ Ask my teacher"; b.onclick = () => { gather(); askHelp(QLABEL[key.split("~")[0]] || "a practice question"); b.textContent = "✋ Asked"; b.disabled = true; }; after.querySelector(".qactions").appendChild(b); }
+    if (!all && (o.twin || !item.twin) && LIVE.url && !after.querySelector("[data-askt]")) { const b = document.createElement("button"); b.type = "button"; b.dataset.askt = 1; b.textContent = "✋ Ask my teacher"; b.onclick = () => { gather(); askHelp(QLABEL[key.split("~")[0]] || "a practice question", false, key); b.textContent = "✋ Asked"; b.disabled = true; }; after.querySelector(".qactions").appendChild(b); }
   };
   el.querySelector("[data-reveal]").onclick = () => {
     if (!NP.hasWork(key)) { st.noWork = (st.noWork || 0) + 1; save(); f1.style.color = "var(--coral)"; f1.innerHTML = `Write your method in the notepad first. <button type="button" class="wk-go" data-np="${esc(key)}">📝 Open the notepad</button>`; return; }
@@ -3220,7 +3221,7 @@ const PCHAIN = (() => {
   function flag(key, ch) {
     if (ch.flagged) return; ch.flagged = Date.now(); save();
     if (LIVE.url && state.name && state.cls) fetch(LIVE.url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ t: "stuck", lesson: L.id, cls: state.cls, name: state.name, code: state.code || "", k: key, q: label(key), n: ch.miss }) }).then((r) => r.json()).then((j) => { if (j && j.ok) { ch.sent = Date.now(); save(); } }).catch(() => {});
-    if (LIVE.url && state.name && window.__live && !state.help) { try { askHelp(label(key), true); } catch (e) { /* live help is extra */ } }
+    if (LIVE.url && state.name && window.__live && !state.help) { try { askHelp(label(key), true, key); } catch (e) { /* live help is extra */ } }
   }
   // resend a flag the server didn't get (offline at the time)
   C.resend = () => { Object.keys(state).forEach((k) => { const ch = state[k] && state[k].ch; if (ch && ch.flagged && !ch.sent && !ch.done && /^tp-/.test(k)) { delete ch.flagged; flag(k, ch); } }); };
@@ -3313,6 +3314,13 @@ function pvFor(q) {
 // ---- a question the teacher asked them to redo: the new question (new numbers where the lesson can make them) beside their first try ----
 // ---- a mistake the teacher tagged (misconception tags): under the question, what went wrong, why, and a question like it to fix it ----
 // state.mt: this lesson's tags for this student (from the live class script); the fix-it question is `${key}~m1`, the same numbers after a reload
+// the teacher answered a help request by opening this question's notepad: go to the question and open the same notepad here
+function npPulled(k) {
+  const b = String(k || "").split("~")[0]; if (!b) return; try { goToQuestion(k); } catch (e) { /* stay here */ }
+  setTimeout(() => { const btn = document.querySelector(`#student [data-np="${CSS.escape(k)}"]`) || [...document.querySelectorAll("#student [data-np]")].find((x) => String(x.dataset.np).split("~")[0] === b);
+    const d = document.createElement("div"); d.className = "cc-toast"; d.textContent = "📝 Your teacher has opened your notepad for this question. They can see and write on it."; document.body.appendChild(d); setTimeout(() => d.remove(), 7000);
+    if (btn) { btn.closest(".q") && btn.closest(".q").scrollIntoView({ block: "center" }); const cur = document.querySelector(".np-ov"); if (cur && cur.dataset.k === btn.dataset.np) return; if (cur) { const x = cur.querySelector("[data-close]"); if (x) x.click(); } setTimeout(() => btn.click(), cur ? 250 : 0); } }, 450);
+}
 function mtHash(s) { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 100003; return h; }
 function mtFixQ(b, id) {
   const n = 40 + (mtHash(id) % 50), am = b.match(/^a(\d+)-(\w+)-(\d+)$/); let Q = null;
@@ -3484,7 +3492,7 @@ function qCard(key, num, numCol, qText, model, parts, extra = "", retry = null) 
       const cur = st.helpLvl || 0, next = levels[cur];
       if (!next) return;
       (st.helpLog || (st.helpLog = [])).push({ t: Date.now(), what: next });
-      if (next === "teacher") { gather(); askHelp(QLABEL[key] || QLABEL[key.split("~")[0]] || "a question"); st.helpLvl = cur + 1; save(); showUpTo(st.helpLvl); return; }
+      if (next === "teacher") { gather(); askHelp(QLABEL[key] || QLABEL[key.split("~")[0]] || "a question", false, key); st.helpLvl = cur + 1; save(); showUpTo(st.helpLvl); return; }
       st.helpLvl = cur + 1; save(); showUpTo(st.helpLvl);
       if (next === "steps") hb.scrollIntoView({ block: "nearest", behavior: "smooth" });
     };
@@ -5746,14 +5754,14 @@ document.addEventListener("focusin", (e) => { const q = e.target.closest && e.ta
 document.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest("[data-help]"); if (!b || !window.__live) return;
   e.preventDefault(); e.stopPropagation();
-  let what = b.dataset.help;
+  let what = b.dataset.help; const qk = ((b.closest("#student .q[data-key]") || {}).dataset || {}).key || (what === "general" ? lastQ : "");
   if (what === "general" && lastQ) { const qe = document.querySelector(`#student .q[data-key="${CSS.escape(lastQ)}"] [data-ladder]`); if (qe && qe.offsetParent && !qe.classList.contains("on")) { qe.closest(".q").scrollIntoView({ block: "center", behavior: "smooth" }); qe.click(); return; } }
   if (what === "general") { gather(); const t = document.querySelector('#student .tabs button[aria-pressed="true"]'); what = (lastQ && (QLABEL[lastQ] || QLABEL[lastQ.split("~")[0]])) || (t ? t.textContent.trim() : "the lesson"); }
-  askHelp(what);
+  askHelp(what, false, qk);
 }, true);
-function askHelp(what, auto) {
+function askHelp(what, auto, key) {
   if (!String(state.name || "").trim()) { const bar = document.getElementById("livebar"); if (bar) bar.scrollIntoView({ block: "center" }); const i = bar && bar.querySelector("input"); if (i) i.focus(); return; }
-  state.help = { q: String(what).slice(0, 80), at: Date.now() }; if (auto) state.help.auto = 1; save(); helpPill(); window.__live.beatSoon(50);
+  state.help = { q: String(what).slice(0, 80), at: Date.now() }; if (auto) state.help.auto = 1; if (key) state.help.k = String(key).slice(0, 40); save(); helpPill(); window.__live.beatSoon(50); // k: which question, so the teacher can open its notepad
 }
 function helpPill() {
   let p = document.getElementById("helpPill");
@@ -6539,7 +6547,7 @@ function rtMergeLive(j) { // the Google script's picture of the class, brought u
     if (!p.name) return; const sid = String(p.cls || "").trim().toUpperCase() + "|" + String(p.name).trim(), s = j.students[sid], gone = p.gone && p.gone >= (p.at || 0);
     const fresh = { vis: p.vis, focus: p.focus, idle: rtIdle(p), sec: p.sec, bu: p.bu, r: p.r, w: p.w, vq: p.vq, vqt: p.vqt, ty: p.ty, npo: p.npo };
     if (!s) { if (gone || now - (p.at || 0) > 45000) return; j.students[sid] = Object.assign({ name: p.name, cls: String(p.cls || "").toUpperCase(), at: p.at, left: 0, np: p.np || {}, mc: p.mc || {}, help: p.help || null, ack: 0, fbi: {}, wt: {} }, fresh); return; }
-    if ((p.at || 0) >= (s.at || 0) - 3000) { Object.assign(s, fresh); s.at = Math.max(s.at || 0, p.at || 0); if (p.mc) s.mc = p.mc; /* multiple-choice picks: the live database has them at once */ if (p.help && (!s.help || p.help.at > s.help.at)) s.help = { q: p.help.q, at: p.help.at }; if (p.np) s.np = Object.assign({}, s.np, p.np); if (gone) s.left = p.gone; }
+    if ((p.at || 0) >= (s.at || 0) - 3000) { Object.assign(s, fresh); s.at = Math.max(s.at || 0, p.at || 0); if (p.mc) s.mc = p.mc; /* multiple-choice picks: the live database has them at once */ if (p.help && (!s.help || p.help.at > s.help.at || (p.help.at === s.help.at && p.help.k && !s.help.k))) s.help = { q: p.help.q, at: p.help.at, k: p.help.k || "" }; if (p.np) s.np = Object.assign({}, s.np, p.np); if (gone) s.left = p.gone; }
   });
 }
 function rtFb(id, k, fb, final) { // the teacher's marking straight onto the student's notepad
@@ -6890,14 +6898,15 @@ function openLive() {
     const uid = RTT.sid[id]; if (uid && (await RT.teacher())) { try { const a = await RT.once(`${RT.root()}/a/${uid}`); if (a) { answers[id] = JSON.parse(a); return; } } catch (e) { /* ask the script */ } }
     try { const j = await liveGet({ t: "ans", id }); if (j && j.ok) answers[id] = j.ans || {}; } catch (e) { /* keep the last copy */ } }
   // open a student's notepad for question row i (from an alert or their answers)
-  async function openPad(s, i, k0) {
+  async function openPad(s, i, k0, o = {}) {
+    if (k0 && i > -1 && keysByLabel[i] !== k0.split("~")[0]) k0 = undefined; // the label match wins when both are known
     const id = sid(s), base = k0 ? k0.split("~")[0] : keysByLabel[i]; if (!base) return;
     if (i === undefined || i < 0) i = keysByLabel.indexOf(base);
     if (!answers[id]) await loadAnswers(id);
     const an = (answers[id] || {})[base], k = k0 || (an && an.k) || npKey(s, base) || base, lk = `${id}|${i}`;
     let pad = null, fb = null; try { const j = await liveGet({ t: "pad", id, q: k }); if (j && j.ok) { pad = j.pad; fb = j.fb; } } catch (e) { /* open a fresh page */ }
     npTeacherOne(s, k, { label: i > -1 ? labelText(i) : QLABEL[k] || QLABEL[base] || k, q: (an && an.q) || (QTEXT[k] || QTEXT[base] || {}).q || "", pad, fb,
-      onOpen: () => { looking.add(lk); draw(); },
+      onOpen: () => { looking.add(lk); draw(); if (o.pull) try { if (RT.ok) RT.teacher().then((ok) => ok && RT.update(RT.root() + "/mon", { np: { at: Date.now(), h: mtHash(String(s.cls || "").toUpperCase() + "|" + String(s.name || "").trim()), k } })); } catch (e) { /* their notepad stays where it is */ } },
       onClose: () => { looking.delete(lk); draw(); },
       onFinish: () => { if (i > -1) { handled[lk] = Math.max(1, +((s.w || "")[i] || 0)); saveHandled(); } if (s.help && i > -1 && s.help.q === labelText(i)) ack(id); else poll(); } });
   }
@@ -6913,14 +6922,15 @@ function openLive() {
     const stuck = {}, isStuck = (s, i) => { const w = +((s.w || "")[i] || 0); return w >= STUCK && (s.r || "")[i] !== "1" && !(handled[`${sid(s)}|${i}`] >= w); };
     list.forEach((s) => { for (let i = 0; i < (s.w || "").length; i++) if (isStuck(s, i)) (stuck[i] || (stuck[i] = [])).push(s); });
     const fresh = [], eye = (s, i) => (looking.has(`${sid(s)}|${i}`) ? ` <span class="lv-eye">👀 open</span>` : "");
-    const html = helpers.map((s) => { const id = `h|${sid(s)}|${s.help.at}`, nw = !seenAlerts.has(id), i = labels.findIndex((_, j) => labelText(j) === s.help.q); if (nw) { seenAlerts.add(id); fresh.push(id); }
-      return `<div class="lv-al help${nw && !firstPoll ? " new" : ""}">✋ <span><b>${esc(s.name)}</b> (${esc(s.cls)}) needs help with <b>${esc(s.help.q)}</b>${i > -1 ? eye(s, i) : ""} <span class="ago">${ago(now - s.help.at)}</span></span><span class="sp"></span>${i > -1 ? `<button type="button" data-open="${esc(sid(s))}" data-i="${i}">📝 Open their work</button>` : ""}<button type="button" data-ack="${esc(sid(s))}">✓ On my way</button><button type="button" class="x" data-ack="${esc(sid(s))}" title="Hide this alert">✕</button></div>`; }).concat(
+    const helpKey = (h) => { if (h.k) return h.k; const k = Object.keys(QLABEL).find((x) => QLABEL[x] === h.q); return k || ""; }; // older pages send only the question's name
+    const html = helpers.map((s) => { const id = `h|${sid(s)}|${s.help.at}`, nw = !seenAlerts.has(id), hk = helpKey(s.help); let i = labels.findIndex((_, j) => labelText(j) === s.help.q); if (i < 0 && hk) i = keysByLabel.indexOf(hk.split("~")[0]); if (nw) { seenAlerts.add(id); fresh.push(id); }
+      return `<div class="lv-al help${nw && !firstPoll ? " new" : ""}">✋ <span><b>${esc(s.name)}</b> (${esc(s.cls)}) needs help with <b>${esc(s.help.q)}</b>${i > -1 ? eye(s, i) : ""} <span class="ago">${ago(now - s.help.at)}</span></span><span class="sp"></span>${i > -1 || hk ? `<button type="button" data-open="${esc(sid(s))}" data-i="${i}" data-k="${esc(hk)}" data-pull="1" title="Opens their notepad for this question, on your screen and on theirs">📝 Open their notepad</button>` : ""}<button type="button" data-ack="${esc(sid(s))}">✓ On my way</button><button type="button" class="x" data-ack="${esc(sid(s))}" title="Hide this alert">✕</button></div>`; }).concat(
       Object.entries(stuck).sort((a, b) => b[1].length - a[1].length).map(([i, ss]) => { const id = `s|${i}|${ss.map((x) => x.name).sort().join(",")}`, nw = !seenAlerts.has(id); if (nw) { seenAlerts.add(id); fresh.push(id); }
         return `<div class="lv-al stuck${nw && !firstPoll ? " new" : ""}">⚠️ <span><b>${ss.length === 1 ? "1 student is" : ss.length + " students are"}</b> stuck on <b>${esc(labelText(i))}</b>: ${ss.map((x) => `<button type="button" class="nm" data-open="${esc(sid(x))}" data-i="${i}" title="Open their work">${esc(x.name)}</button>${eye(x, i)}`).join(" ")}</span><span class="sp"></span><button type="button" class="x" data-dis="${i}" title="Hide this alert">✕</button></div>`; })).join("");
     alerts.innerHTML = html;
     alerts.querySelectorAll("[data-ack]").forEach((b) => (b.onclick = () => { b.disabled = true; ack(b.dataset.ack); }));
     alerts.querySelectorAll("[data-dis]").forEach((b) => (b.onclick = () => { const i = +b.dataset.dis; (stuck[i] || []).forEach((s) => (handled[`${sid(s)}|${i}`] = +((s.w || "")[i] || 0))); saveHandled(); draw(); }));
-    alerts.querySelectorAll("[data-open]").forEach((b) => (b.onclick = () => { const s = list.find((x) => sid(x) === b.dataset.open); if (s) openPad(s, +b.dataset.i); }));
+    alerts.querySelectorAll("[data-open]").forEach((b) => (b.onclick = () => { const s = list.find((x) => sid(x) === b.dataset.open); if (s) openPad(s, +b.dataset.i, b.dataset.k || undefined, { pull: !!b.dataset.pull }); }));
     if (fresh.length && !firstPoll) { chime(); document.title = `(${helpers.length || "!"}) ${title0}`; setTimeout(() => (document.title = title0), 8000); }
     firstPoll = false;
     if (!list.length) { grid.innerHTML = `<div class="lv-empty">No students yet. They appear when they type their name and class at the top of the lesson.</div>`; det.hidden = true; return; }
