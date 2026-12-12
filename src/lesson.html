@@ -5183,9 +5183,13 @@ const RELEARN = (() => {
     if (!LIVE.url || S.sent) return; const o = was(b) || {}, ql = S.q.log.map((x) => (x.ok ? "✓" : "✗")).join(" "), mk = Object.values(S.k.res || {}).filter(Boolean), gx = slips(S), gs = S.end === "done" && guessed(S);
     const text = [S.end === "done" ? (gs ? `RELEARNED, BUT GUESSED: ${need(S)} right in a row in the end.` : `Relearned: ${need(S)} right in a row.`) : "Relearn: still stuck.", `Method: ${gx.m ? gx.m + " wrong pick" + (gx.m === 1 ? "" : "s") + " (answer shown)" : "all right first time"}.`,
       mk.length ? `Common mistakes: ${mk.filter((x) => x.first).length} of ${mk.length} right first time.` : "", gx.f ? `Clicked too fast to read: ${gx.f} time${gx.f === 1 ? "" : "s"}.` : "", `Questions: ${ql}${S.q.log.length ? "" : "none"}.`, S.up ? `Harder one (${S.up.level}): ${S.up.ok ? "right" : "not yet"}.` : ""].filter(Boolean).join("\n");
-    fetch(LIVE.url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(Object.assign({ t: "relearn", cls: state.cls || "", name: state.name, lesson: L.id, k: b, status: S.end === "done" && guessed(S) ? "guessed" : S.end, text, q: o.q || "", a: o.a || "" }, state.code ? { code: state.code } : {})) })
+    fetch(LIVE.url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(Object.assign({ t: "relearn", cls: state.cls || "", name: state.name, lesson: L.id, k: b, status: S.end === "done" && guessed(S) ? "guessed" : S.end, text, drop: dropOf(b, S), q: o.q || "", a: o.a || "" }, state.code ? { code: state.code } : {})) })
       .then((r) => r.json()).then((j) => { if (j && j.ok) { S.sent = Date.now(); save(); } }).catch(() => { /* sent again next time the lesson opens */ });
   }
+  function dropOf(b, S) { if (S.end !== "done") return []; const SQ = state.redoSecQ || {}, out = [];
+    (REDO.list || []).forEach((r) => { if ((r.status || "open") !== "open") return; const qs = SQ[r.id] || []; if (!qs.includes(b)) return; const sc = secOfKey(b);
+      if ((r.parts || []).includes(sc) && qs.filter((x) => secOfKey(x) === sc).every((x) => ((state.relearn || {})[x] || {}).end === "done") && !out.includes(sc)) out.push(sc); }); return out; }
+  function tellHome(b, S) { if (S.end !== "done") return; try { if (window.parent !== window) window.parent.postMessage({ jw: "relearned", lesson: L.id, k: b, drop: dropOf(b, S) }, "*"); } catch (e) { /* not inside the home page */ } }
   R.resend = () => { Object.keys(state.relearn || {}).forEach((b) => { const S = state.relearn[b]; if (S && S.end && !S.sent) post(b, S); }); };
   R.open = (b) => {
     if (!R.can(b) && !((state.relearn || {})[b] || {}).end) { jumpTo(b); return; }
@@ -5318,7 +5322,7 @@ const RELEARN = (() => {
         body.querySelector("[data-fb]").innerHTML = ok ? `<b class="rl-ok">✓ Right: well done.</b>` : `<b class="rl-bad">Not this time.</b> The answer was ${tex(it.Q.a)}.`;
         const bt = body.querySelector("[data-check]"); bt.textContent = "See my result"; bt.onclick = () => finish("done"); }, head);
     }
-    function finish(how) { S.end = how; S.endAt = Date.now(); S.step = lastStep(); save(); post(b, S); draw(); }
+    function finish(how) { S.end = how; S.endAt = Date.now(); S.step = lastStep(); save(); post(b, S); tellHome(b, S); draw(); }
     function result() {
       const ok = S.end === "done";
       body.innerHTML = `<div class="rl-end"><div class="rl-big ${ok ? "good" : "stuck"}">${ok ? "✓" : "!"}</div><h2>${ok ? `Relearned: ${need(S)} right in a row` : "Not yet. Your teacher will help you with this one."}</h2>
@@ -5351,6 +5355,7 @@ const RELEARN = (() => {
   R.boot = () => { let m = null; const SK = "jw-rl-hub:" + L.id; try { m = location.hash.match(/^#student-relearn=(.+)$/); } catch (e) { /* none */ }
     if (m) { try { sessionStorage.setItem(SK, m[1]); } catch (e) { /* the address is enough */ } } else { try { const v = sessionStorage.getItem(SK); if (v) m = [null, v]; } catch (e) { /* none */ } } if (!m) return;
     const toks = [...new Set(decodeURIComponent(m[1]).split(",").map((x) => x.split("~")[0].trim()).filter(Boolean))]; if (!toks.length) return;
+    window.RL_MODE = true; // the teacher slides aren't built, and the page doesn't reload itself, until they go into the lesson
     document.body.classList.add("rl-only"); // the address stays until they leave: the lesson reloads itself the first time a redo arrives, and must come back here
     const hub = document.createElement("div"); hub.className = "rl-hub"; document.body.appendChild(hub);
     const SEC = { donow: "Do Now", practice: "Practice", exit: "Exit ticket", ext: "Extension", all: "The whole lesson" }, secName = (x) => SEC[x] || (/^p\d+$/.test(x) ? `L.O.${x.slice(1)}` : x);
@@ -5361,29 +5366,35 @@ const RELEARN = (() => {
     const groups = () => toks.map((t) => { if (t[0] !== "@") return { name: null, ks: [t] }; const sc = t.slice(1), SQ = state.redoSecQ || {};
       const ks = [...new Set(rows().filter((r) => R_secs(r).includes(sc)).flatMap((r) => (SQ[r.id] || []).filter((b) => secOfKey(b) === sc)))]; return { name: secName(sc), sc, ks }; });
     const R_secs = (r) => ((r.parts || []).includes("all") ? ["donow", ...(L.cycles || []).map((_, i) => `p${i + 1}`), "practice", "exit"] : r.parts || []);
-    const leave = (sc, b) => { try { sessionStorage.removeItem(SK); } catch (e) { /* none */ } R.hub = null; hub.remove(); document.body.classList.remove("rl-only"); setHash("#student"); if (b) setTimeout(() => jumpTo(b), 300); else if (sc) setTimeout(() => { const t = document.querySelector(`#student .tabs button[data-sec="${sc}"]`); if (t) t.click(); }, 300); };
-    const rowHTML = (b) => { const S = st(b), can = ok(b), pv = String((was(b) || {}).q || (QTEXT[b] || {}).q || "").replace(/<[^>]+>/g, " ").replace(/\$/g, "").replace(/\s+/g, " ").trim(),
-      tag = S.end === "done" ? `<span class="rl-tag ok">Done</span>` : S.end ? `<span class="rl-tag no">Your teacher will help</span>` : S.step > 1 ? `<span class="rl-tag">Started</span>` : "";
-      return `<div class="rl-hubrow"><div><b>${esc(qName(b))}</b>${tag}${pv ? `<div class="rl-mut rl-pv">${esc(pv.length > 140 ? pv.slice(0, 137) + "…" : pv)}</div>` : ""}</div>${can ? `<button type="button" class="rl-btn${S.end ? "" : " rl-go"}" data-rl="${esc(b)}">${S.end ? "Look again" : S.step > 1 ? "Carry on" : "Start"}</button>` : `<span class="rl-mut">Not ready on this Chromebook</span>`}</div>`; };
+    const leave = (sc, b) => { try { sessionStorage.removeItem(SK); } catch (e) { /* none */ } R.hub = null; window.RL_MODE = false;
+      if (window.RL_RELOAD) { try { sessionStorage.setItem("jw-redo-new", "1"); } catch (e) { /* none */ } setHash("#student"); save(); location.reload(); return; }
+      if (window.RL_DEFER) { const f = window.RL_DEFER; window.RL_DEFER = null; try { f(); } catch (e) { /* the slides are for the teacher */ } }
+      hub.remove(); document.body.classList.remove("rl-only"); setHash("#student"); if (b) setTimeout(() => jumpTo(b), 300); else if (sc) setTimeout(() => { const t = document.querySelector(`#student .tabs button[data-sec="${sc}"]`); if (t) t.click(); }, 300); };
+    const home = () => { try { if (window.parent !== window) { window.parent.postMessage({ jw: "close" }, "*"); return; } } catch (e) { /* not inside the home page */ } leave(); };
+    const gone = (b) => !st(b).end && !openRow(b) && Array.isArray(REDO.list); // done on another Chromebook, or cancelled
+    const rowHTML = (b) => { const S = st(b), can = ok(b) && !gone(b), pv = String((was(b) || {}).q || (QTEXT[b] || {}).q || "").replace(/<[^>]+>/g, " ").replace(/\$/g, "").replace(/\s+/g, " ").trim(),
+      tag = S.end === "done" || gone(b) ? `<span class="rl-tag ok">Done</span>` : S.end ? `<span class="rl-tag no">Your teacher will help</span>` : S.step > 1 ? `<span class="rl-tag">Started</span>` : "";
+      return `<div class="rl-hubrow"><div><b>${esc(qName(b))}</b>${tag}${pv ? `<div class="rl-mut rl-pv">${esc(pv.length > 140 ? pv.slice(0, 137) + "…" : pv)}</div>` : ""}</div>${can || S.end ? `<button type="button" class="rl-btn${S.end ? "" : " rl-go"}" data-rl="${esc(b)}">${S.end ? "Look again" : S.step > 1 ? "Carry on" : "Start"}</button>` : gone(b) ? "" : `<span class="rl-mut">Not ready on this Chromebook</span>`}</div>`; };
     function draw() {
       if (!hub.isConnected) return;
-      if (!ready) { hub.innerHTML = `<div class="rl-hubin"><h1>Relearn · ${esc(L.id)}</h1><p class="rl-mut">${n > 40 ? "Your questions didn't load. You may need to sign in first." : "Getting your questions ready…"}</p>${n > 40 ? `<button type="button" class="rl-btn rl-go" data-lesson>Sign in</button>` : ""}</div>`;
+      if (!ready) { hub.innerHTML = `<div class="rl-hubin"><h1>Relearn · ${esc(L.id)}</h1><p class="rl-mut">${n > 80 ? "Your questions didn't load. You may need to sign in first." : "Getting your questions ready…"}</p>${n > 80 ? `<button type="button" class="rl-btn rl-go" data-lesson>Sign in</button>` : ""}</div>`;
         const lb = hub.querySelector("[data-lesson]"); if (lb) lb.onclick = () => leave(); return; }
-      const G = groups(), all = G.flatMap((g) => g.ks), notes = [...new Set(rows().map((r) => r.note).filter(Boolean))], fin = all.length && all.every((b) => st(b).end);
+      const G = groups(), all = G.flatMap((g) => g.ks), notes = [...new Set(rows().map((r) => r.note).filter(Boolean))], fin = !G.some((g) => g.name && !g.ks.length && rows().some((r) => R_secs(r).includes(g.sc))) && all.every((b) => st(b).end || gone(b));
       hub.innerHTML = `<div class="rl-hubin"><h1>Relearn · ${esc(L.id)} ${esc(L.title || "")}</h1>
-        <p class="rl-mut">${fin ? "You've done them all. Your teacher can see how you got on." : `Your teacher has asked you to relearn ${all.length === 1 ? "this question" : `these ${all.length} questions`}. Pick one to start. Each one goes through the method, the common mistakes, then new questions until you get 3 right in a row.`}</p>
+        ${fin ? `<div class="rl-card rl-yes"><b>All done.</b> There's nothing left to relearn in this lesson. Your teacher can see how you got on.<div style="margin-top:10px"><button type="button" class="rl-btn rl-go" data-home>Back to my lessons</button></div></div>` : ""}<p class="rl-mut">${fin ? "" : `Your teacher has asked you to relearn ${all.length === 1 ? "this question" : `these ${all.length} questions`}. Pick one to start. Each one goes through the method, the common mistakes, then new questions until you get 3 right in a row (more if you guess).`}</p>
         ${notes.length ? `<div class="rl-card rl-teach"><div class="rl-lab">YOUR TEACHER</div><div>${esc(notes.join(" "))}</div></div>` : ""}
         ${G.filter((g) => !g.name).length ? `<div class="rl-hublist">${G.filter((g) => !g.name).map((g) => rowHTML(g.ks[0])).join("")}</div>` : ""}
         ${G.filter((g) => g.name).map((g) => `<h2 class="rl-hubh">${esc(g.name)}</h2>${g.ks.length ? `<div class="rl-hublist">${g.ks.map(rowHTML).join("")}</div>` : `<div class="rl-hubrow"><div class="rl-mut">Nothing you got wrong here to relearn: your teacher wants you to do this part again.</div><button type="button" class="rl-btn" data-sec="${esc(g.sc)}">Do it now</button></div>`}`).join("")}</div>`;
       hub.querySelectorAll("[data-rl]").forEach((x) => (x.onclick = () => R.open(x.dataset.rl)));
       hub.querySelectorAll("[data-sec]").forEach((x) => (x.onclick = () => leave(x.dataset.sec)));
+      const hb = hub.querySelector("[data-home]"); if (hb) hb.onclick = home;
     }
     R.hub = draw;
     const keysNow = () => groups().flatMap((g) => g.ks);
-    const tick = () => { const ks = keysNow(), loaded = Array.isArray(REDO.list) && REDO.list.length;
-      if (loaded && (ks.length ? ks.every(ok) || n > 12 : n > 8)) { ready = true; draw(); if (toks.length === 1 && ks.length === 1 && ok(ks[0]) && !st(ks[0]).end) setTimeout(() => R.open(ks[0]), 250); return; }
-      n++; draw(); if (n <= 40) setTimeout(tick, 300); };
-    draw(); setTimeout(tick, 600); };
+    const tick = () => { const ks = keysNow(), loaded = Array.isArray(REDO.list);
+      if (loaded && (ks.every((b) => ok(b) || gone(b)) || n > 24)) { ready = true; draw(); if (toks.length === 1 && ks.length === 1 && ok(ks[0]) && !gone(ks[0]) && !st(ks[0]).end) setTimeout(() => R.open(ks[0]), 100); return; }
+      n++; draw(); if (n <= 80) setTimeout(tick, 150); };
+    draw(); setTimeout(tick, 50); };
   return R;
 })();
 RELEARN.boot();
@@ -6172,7 +6183,8 @@ KEEP = (() => {
     if (!j.sv && !mine) return adopt(null, me);
     checked = true; state.owner = me; setTimeout(bookFeedback, 800); setTimeout(mtPull, 1200);
     REDO.list = Array.isArray(j.redo) ? j.redo : []; try { REDO.prune(); } catch (e) { /* the first tries stay */ } NEEDUI.data = j.need || null; setTimeout(() => { try { PCHAIN.resend(); } catch (e) { /* flags are extra */ } }, 1500);
-    if (REDO.apply()) { state.savedAt = Date.now(); try { localStorage.setItem(SAVE, JSON.stringify(state)); } catch (e) { /* storage not available */ } dirty = true; await push(); try { sessionStorage.setItem("jw-redo-new", "1"); } catch (e) { /* none */ } leaving = true; location.reload(); return; }
+    if (REDO.apply()) { state.savedAt = Date.now(); try { localStorage.setItem(SAVE, JSON.stringify(state)); } catch (e) { /* storage not available */ } dirty = true;
+      if (window.RL_MODE) { window.RL_RELOAD = true; push(); } else { await push(); try { sessionStorage.setItem("jw-redo-new", "1"); } catch (e) { /* none */ } leaving = true; location.reload(); return; } }
     REDO.bar(); NEEDUI.bar(); try { RELEARN.resend(); RELEARN.cards(document.getElementById("secs")); } catch (e) { /* the box opens from the question */ }
     save(); dirty = true; push(); // keep the owner on this device, so a quick refresh doesn't fetch the copy again
   }
@@ -8069,6 +8081,8 @@ document.getElementById("stage").addEventListener("click", (e) => { if (e.target
 window.addEventListener("resize", fit);
 if (STUDENT_ONLY) {
   document.querySelector(".modes").style.display = "none";
+} else if (window.RL_MODE) {
+  window.RL_DEFER = () => { buildSlides(); try { cur = +localStorage.getItem(`${LID}-slide`) || 0; } catch (e) { cur = 0; } renderStage(); fit(); };
 } else {
   buildSlides();
   try { cur = +localStorage.getItem(`${LID}-slide`) || 0; } catch (e) { cur = 0; }
@@ -8091,7 +8105,7 @@ if (MIRROR) {
     const sc = document.querySelector(".np-ov .np-scroll"); if (sc) sc.scrollTop = v.npy || 0;
   };
 }
-document.fonts && document.fonts.ready.then(() => { fit(); fitSlides(); });
+document.fonts && document.fonts.ready.then(() => { fit(); if (!window.RL_DEFER) fitSlides(); });
 </script>
 <script type="text/plain" id="ml-src" data-ml>/*MATHLIVE*/</script>
 </body>

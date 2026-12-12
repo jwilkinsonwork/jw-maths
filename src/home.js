@@ -231,7 +231,14 @@ const HOME = (() => {
     catch (e) { return access(oldScript(e) ? "Your teacher needs to update the live class script." : "Couldn't open your lessons. Check you're online, then sign in.", true); }
     me = s; hsWrite("s", Object.assign({ at: s.at || Date.now() }, s)); home();
   }
-  async function reload(then) { try { const j = await get(Object.assign({ t: "mine" }, me.parent ? { cls: me.cls, name: me.name, pcode: me.pcode } : { cls: me.cls, name: me.name, code: me.code })); if (j.ok) D = j; } catch (e) { /* keep what's shown */ } (typeof then === "function" ? then : home)(); }
+  // a relearn finished in the open lesson: off To redo and Feedback straight away, even before the server's copy catches up
+  const RLDONE = [];
+  function patchRedo() { if (!D || !Array.isArray(D.redo)) return; RLDONE.forEach((x) => D.redo.forEach((r) => { if (r.status !== "open" || String(r.lesson).toUpperCase() !== x.lesson) return;
+    const left = (r.parts || []).filter((p) => p !== "q:" + x.k && !x.drop.includes(p)); if (left.length !== (r.parts || []).length) { r.parts = left; if (!left.length) { r.status = "done"; r.done = Date.now(); } } })); }
+  window.addEventListener("message", (e) => { const f = document.querySelector(".lesson-ov iframe"), m = e.data || {}; if (!f || e.source !== f.contentWindow || typeof m !== "object") return;
+    if (m.jw === "relearned" && m.lesson && m.k) { RLDONE.push({ lesson: String(m.lesson).toUpperCase(), k: String(m.k), drop: Array.isArray(m.drop) ? m.drop.map(String) : [] }); patchRedo(); }
+    if (m.jw === "close" && openNow) openNow(); });
+  async function reload(then) { try { const j = await get(Object.assign({ t: "mine" }, me.parent ? { cls: me.cls, name: me.name, pcode: me.pcode } : { cls: me.cls, name: me.name, code: me.code })); if (j.ok) { D = j; patchRedo(); } } catch (e) { /* keep what's shown */ } (typeof then === "function" ? then : home)(); }
   const classYear = (c) => (String(c || "").match(/^(\d{1,2})/) || [])[1] || "";
   function visibleLessons() {
     const cls = String(me.cls || "").toUpperCase(), yr = classYear(cls);

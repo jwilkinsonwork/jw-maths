@@ -7,7 +7,7 @@
  */
 const TEACHER_KEY_HERE = "CHANGE-THIS-WORD";   // your key. Type it here once: the script remembers it, so later versions can be pasted in without retyping it.
 const FOLDER_NAME = "JW Maths hand-ins";
-const SCRIPT_VERSION = "12 Dec 2026 u (relearn: guessed shows on To mark; includes t, r, q, p, o, n, m, l, k, j and i)";
+const SCRIPT_VERSION = "12 Dec 2026 v (relearn clears its sections; includes u, t, s, r, q, p, o, n, m, l, k, j and i)";
 // where the lessons themselves come from: built once, then every lesson page fetches the current copy through this script
 const TEACHER_KEY = teacherKey();
 function teacherKey() { // a key typed on line 8 is saved; when line 8 still says CHANGE-THIS-WORD, the saved key is used
@@ -638,7 +638,9 @@ function relearnSave(d) {
   const sh = sheetOf("Question feedback", QF_HEAD), id = newId(), row = [new Date(), cls, name, lesson, "", k, "relearn", String(d.text || "").slice(0, 3000), "", name, id, st, String(d.q || "").slice(0, 2000), String(d.a || "").slice(0, 500)];
   row.length = QF_HEAD.length; sh.appendRow(row);
   if (st !== "stuck") { const v = sh.getDataRange().getValues(); for (let i = 1; i < v.length; i++) if (String(v[i][6]) === "redo" && cleanCls(v[i][1]) === cls && nameKey(v[i][2]) === nameKey(name) && String(v[i][3]).toUpperCase() === lesson && String(v[i][5]).split("~")[0] === k.split("~")[0] && String(v[i][11] || "open") !== "done") sh.getRange(i + 1, 12).setValue("done");
-    try { redoDropPart(cls, name, lesson, "q:" + k.split("~")[0]); } catch (e) { /* saved */ } }
+    try { redoDropPart(cls, name, lesson, "q:" + k.split("~")[0]); } catch (e) { /* saved */ }
+    // every wrong question in a section (the exit ticket, say) now relearned: that section is done too
+    (Array.isArray(d.drop) ? d.drop : []).slice(0, 8).forEach(function (p) { p = String(p); if (/^(donow|p\d{1,2}|practice|exit|ext)$/.test(p)) try { redoDropPart(cls, name, lesson, p); } catch (e) { /* saved */ } }); }
   return { ok: true, id: id };
 }
 function redoDropPart(cls, name, lesson, part) { // a question redone on the Feedback page and marked right: it's no longer part of the lesson redo
