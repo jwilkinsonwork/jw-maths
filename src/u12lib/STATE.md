@@ -389,3 +389,8 @@ Design for the rest:
 - Lookups: classPairs(cls) / sidPairs(ids): every class+name a student has had. Used by the Do Now (dnClassStats, tags) and mine (their own lesson records from earlier classes).
 - books.js: after saving class lists, "N students kept their records…" (Not the same student) and "Which student is this?" (The one in 8X2 / Neither).
 - Tested: /tmp/bu/sid_test.js (real Code.gs: first IDs, rollover, unclear name, link, rename, Do Now mix reaching last year), /tmp/bu/tsid.py (dialog buttons).
+
+## 12 Dec 2026 — EAL (#7): parked until the very end, before SucceedEd is sold
+- Agreed plan for then (mockups: claude.ai/artifact/HFRpkhDAXzXy3RY47nzKav): method steps (I do) translated under the English, questions stay English with a key word tap, home language saved with the student (teacher sets it on Book codes), My key words with translated meanings, "doesn't make sense" button, checking sheets per language. Translate unit by unit once the English is final.
+- Languages: French, Spanish, Italian, German, Polish, Urdu, Pashto, Arabic, Bengali (for Sylheti), Russian, Mandarin, Romanian, Punjabi (both Gurmukhi and Shahmukhi), Gujarati, Asante Twi, Portuguese, Somali, Tamil. ~17,000 words per language.
+- Known now: the in-lesson "Translate this page" can't work for students (Chrome's on-device translator is blocked inside the Google Sites frame); the key word panel defaults to Polish when no language is chosen. Both left as they are for now (J's call).
