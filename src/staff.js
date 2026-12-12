@@ -237,19 +237,34 @@ const STAFF = (() => {
         out.push({ kind: "prac", cls: c.cls, name: c.name, lesson: c.lesson, unit: c.unit, title: c.title, k, at: c.at }); }); });
     return out.sort((a, b) => a.at - b.at);
   }
-  const fixToMark = () => (S.qf || []).filter((x) => ((x.kind === "fixans" || x.kind === "redoans") && x.status === "waiting") || (x.kind === "skip" && x.status === "asked") || (x.kind === "reply" && x.status === "new")).sort((a, b) => a.at - b.at);
+  const fixToMark = () => (S.qf || []).filter((x) => ((x.kind === "fixans" || x.kind === "redoans") && x.status === "waiting") || (x.kind === "skip" && x.status === "asked") || (x.kind === "reply" && x.status === "new") || (x.kind === "relearn" && x.status === "stuck")).sort((a, b) => a.at - b.at);
   const markedYet = (x) => (S.qf || []).some((y) => nk(y.cls, y.name) === nk(x.cls, x.name) && String(y.lesson).toUpperCase() === String(x.lesson).toUpperCase() && y.k === x.k && ["fb", "fix", "redo", "ok"].includes(y.kind));
   const tmRow = (x) => x.kind === "prac" ? `<button type="button" class="sh-row sh-rowb" data-prac="${E(x.cls)}|${E(x.name)}|${E(x.unit)}|${E(x.lesson)}|${E(x.k)}"><div><b>${E(x.name)}</b> <span class="muted">· ${E(x.lesson)} ${E(qName(x.k))}</span><small>${E(x.cls)} · they marked it not fully right · handed in ${E(when(x.at))}${markedYet(x) ? ` · <b>you've marked it: press Finished marking in their book</b>` : ""}</small></div><span class="sh-pill ${markedYet(x) ? "" : "bad"}">${markedYet(x) ? "Marked" : "Practice"}</span></button>`
     : x.kind === "reply" ? `<button type="button" class="sh-row sh-rowb" data-reply="${E(x.id)}"><div><b>${E(x.name)}</b> <span class="muted">· ${E(x.lesson)} ${E(qName(x.k))}</span><small>${E(x.cls)} · wrote back about your feedback · ${E(when(x.at))}</small></div><span class="sh-pill">Reply</span></button>`
+    : x.kind === "relearn" ? `<button type="button" class="sh-row sh-rowb" data-relearn="${E(x.id)}"><div><b>${E(x.name)}</b> <span class="muted">· ${E(x.lesson)} ${E(qName(x.k))}</span><small>${E(x.cls)} · still stuck after relearning · ${E(when(x.at))}</small></div><span class="sh-pill">Still stuck</span></button>`
     : x.kind === "skip" ? `<button type="button" class="sh-row sh-rowb" data-skip="${E(x.id)}"><div><b>${E(x.name)}</b> <span class="muted">· ${E(x.lesson)}</span><small>${E(x.cls)} · asked to skip a Fix my mistakes question · ${E(when(x.at))}</small></div><span class="sh-pill">Asked to skip</span></button>`
-    : `<button type="button" class="sh-row sh-rowb" data-fixans="${E(x.id)}"><div><b>${E(x.name)}</b> <span class="muted">· ${E(x.lesson)} ${E(qName(x.k))}</span><small>${E(x.cls)} · answered ${E(when(x.at))}</small></div><span class="sh-pill">${x.kind === "redoans" ? "Redone" : "Fix my mistakes"}</span></button>`;
+    : `<button type="button" class="sh-row sh-rowb" data-fixans="${E(x.id)}"><div><b>${E(x.name)}</b> <span class="muted">· ${E(x.lesson)} ${E(qName(x.k))}</span><small>${E(x.cls)} · answered ${E(when(x.at))}</small></div><span class="sh-pill">${x.kind === "redoans" ? "Redone" : "Fix it"}</span></button>`;
   function wireToMark(m, redraw) {
     m.querySelectorAll("[data-prac]").forEach((b) => (b.onclick = () => { const [c, n, u, l, k] = b.dataset.prac.split("|"); BOOKS.book({ unit: u, cls: c, name: n, key: key(), focusK: k }, () => { document.querySelectorAll(".bk-ov").forEach((x) => x.remove()); refresh().then(() => redraw && redraw()); }, l); }));
     m.querySelectorAll("[data-fixans]").forEach((b) => (b.onclick = () => markFix((S.qf || []).find((x) => x.id === b.dataset.fixans), redraw)));
     m.querySelectorAll("[data-skip]").forEach((b) => (b.onclick = () => skipAnswer((S.qf || []).find((x) => x.id === b.dataset.skip), redraw)));
     m.querySelectorAll("[data-reply]").forEach((b) => (b.onclick = () => replyView((S.qf || []).find((x) => x.id === b.dataset.reply), redraw)));
+    m.querySelectorAll("[data-relearn]").forEach((b) => (b.onclick = () => stuckView((S.qf || []).find((x) => x.id === b.dataset.relearn), redraw)));
   }
   // a student wrote back about feedback, on the Feedback page: read it, add a word if you like, mark it seen
+  // a student went through Relearn and was still wrong 3 times: what they did in it, their book, and "seen"
+  function stuckView(x, redraw) {
+    if (!x) return; const ov = document.createElement("div"); ov.className = "qt-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Still stuck after relearning");
+    ov.innerHTML = `<div class="qt-win"><div class="qt-head"><b>${E(x.name)} · ${E(x.lesson)} ${E(qName(x.k))} · still stuck after relearning</b><span class="sp"></span><button type="button" data-x>Close</button></div>${x.q ? `<p class="qt-q">${E(x.q)}</p>` : ""}
+      <p class="muted">They went through the method and the common mistakes, then got 3 of the new questions wrong. It needs you now: a word in class, or sit with them.</p>${x.text ? `<p style="white-space:pre-line">${E(x.text)}</p>` : ""}
+      <div class="qt-foot"><span class="qt-n" data-n></span><span class="sp"></span><button type="button" data-book>Open their book at this question</button><button type="button" class="go" data-ok>✓ Seen: I'll help them</button></div></div>`;
+    document.body.appendChild(ov); const n = ov.querySelector("[data-n]"), shut = () => ov.remove(); ov.querySelector("[data-x]").onclick = shut;
+    ov.querySelector("[data-book]").onclick = () => { const ch = ((typeof A !== "undefined" && A && A.chapters) || []).filter((c) => nk(c.cls, c.name) === nk(x.cls, x.name) && String(c.lesson).toUpperCase() === x.lesson)[0]; shut(); BOOKS.book({ unit: ch ? ch.unit : String(x.lesson).split("-")[0], cls: x.cls, name: x.name, key: key(), focusK: x.k }, () => { document.querySelectorAll(".bk-ov").forEach((o) => o.remove()); }, x.lesson); };
+    ov.querySelector("[data-ok]").onclick = async (e) => { e.target.disabled = true; n.textContent = "Saving…";
+      try { const j = await post({ t: "qact", key: key(), kind: "stuckseen", cls: x.cls, name: x.name, lesson: x.lesson, k: x.k, of: x.id }); if (!j.ok) throw new Error(j.error || "no");
+        x.status = "seen"; n.textContent = "✓ Seen."; setTimeout(() => { shut(); if (redraw) redraw(); }, 900); }
+      catch (er) { e.target.disabled = false; n.textContent = "Couldn't save: is the new Code.gs deployed?"; } };
+  }
   function replyView(x, redraw) {
     if (!x) return; const ov = document.createElement("div"); ov.className = "qt-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Their reply");
     ov.innerHTML = `<div class="qt-win"><div class="qt-head"><b>${E(x.name)} · ${E(x.lesson)} ${E(qName(x.k))} · their reply</b><span class="sp"></span><button type="button" data-x>Close</button></div>${x.q ? `<p class="qt-q">${E(x.q)}</p>` : ""}
@@ -280,12 +295,17 @@ const STAFF = (() => {
   // marking a Fix my mistakes answer: their working and answer, the right answer, then right or not yet (with feedback)
   function markFix(x, redraw) {
     if (!x) return; const ov = document.createElement("div"); ov.className = "qt-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Mark their answer");
+    const fx = (S.qf || []).find((y) => y.id === x.ch) || {}, twice = x.kind === "fixans" && (S.qf || []).filter((y) => y.kind === "fixmark" && y.ch === x.ch && y.status === "wrong").length >= 2; // wrong twice: offer Relearn instead
     ov.innerHTML = `<div class="qt-win"><div class="qt-head"><b>${E(x.name)} · ${E(x.lesson)} ${E(qName(x.k))}</b><span class="sp"></span><button type="button" data-x>Close</button></div><p class="qt-q">${E(x.q || "")}</p>
       <p><b>Their answer:</b> ${x.text ? E(x.text) : "<i>no typed answer</i>"}</p>${x.a ? `<p class="qt-q"><b>Right answer:</b> ${E(x.a)}</p>` : ""}<div class="qt-l">Their working: write on it in green if you want</div><div data-pad></div>
       <label class="qt-l" for="fm-t">Comment</label><textarea id="fm-t" rows="2" placeholder="Optional"></textarea>
-      <div class="qt-foot"><span class="qt-n" data-n></span><span class="sp"></span><button type="button" data-r="0">✗ Not yet: send it back</button><button type="button" class="go" data-r="1">✓ Right</button></div></div>`;
+      <div class="qt-foot"><span class="qt-n" data-n></span><span class="sp"></span>${twice ? `<button type="button" data-rl title="Closes this Fix. They go back into the lesson: the method, the common mistakes, then new numbers until 3 right in a row.">↻ Send them back into the lesson instead</button>` : ""}<button type="button" data-r="0">✗ Not yet: send it back</button><button type="button" class="go" data-r="1">✓ Right</button></div></div>`;
     document.body.appendChild(ov); const pad = PAD.mount(ov.querySelector("[data-pad]"), { base: x.ink || null, pens: [["#1E8E3E", "Green"], ["#C62828", "Red"]] }), n = ov.querySelector("[data-n]");
     ov.querySelector("[data-x]").onclick = () => { pad.destroy(); ov.remove(); };
+    const rl = ov.querySelector("[data-rl]"); if (rl) rl.onclick = async () => { ov.querySelectorAll("button").forEach((z) => (z.disabled = true)); n.textContent = "Saving…";
+      try { const j = await post({ t: "qact", key: key(), kind: "redo", from: x.ch, ans: x.id, cls: x.cls, name: x.name, lesson: x.lesson, k: x.k, ch: fx.ch || "", label: qName(x.k), q: x.q, a: x.a, text: ov.querySelector("textarea").value.trim() }); if (!j.ok) throw new Error();
+        x.status = "marked"; pad.destroy(); ov.remove(); await refresh(); if (redraw) redraw(); }
+      catch (e) { ov.querySelectorAll("button").forEach((z) => (z.disabled = false)); n.textContent = "Couldn't save. Is the new Code.gs deployed?"; } };
     ov.querySelectorAll("[data-r]").forEach((b) => (b.onclick = async () => { ov.querySelectorAll("[data-r]").forEach((z) => (z.disabled = true)); n.textContent = "Saving…";
       try { const j = await post({ t: "qact", key: key(), kind: "fixmark", cls: x.cls, name: x.name, lesson: x.lesson, k: x.k, of: x.ch, ans: x.id, right: b.dataset.r === "1", text: ov.querySelector("textarea").value.trim(), ink: pad.empty() ? "" : pad.get(), q: x.q, a: x.a }); if (!j.ok) throw new Error();
         x.status = "marked"; pad.destroy(); ov.remove(); await refresh(); if (redraw) redraw(); }

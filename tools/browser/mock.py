@@ -36,10 +36,10 @@ def who(q, login=False):
         return None
     a = next((x for x in ACCOUNTS if x["u"] == user), None)
     return {"role": a["role"], "user": a["u"], "name": a["name"], "mc": bool(a.get("mc"))} if a and hk(a["s"], key) == a["h"] else None
-RESETS = {}; SRESETS = {}; REDO = []
+RESETS = {}; SRESETS = {}; REDO = []; RELEARNLOG = []
 SETS = []; RULES = {}; HOLS = []; EXCUSED = []; MARKS = {}; QF = []; SKIPPED = set()
 def rule_of(c):
-    r = RULES.get(c.upper(), {}); return {"level": r.get("level", 1), "due": r.get("due", "monday"), "thr": r.get("thr", 60), "ask": int(r.get("ask", 0) or 0), "dnMode": r.get("dnMode", "spaced"), "dnThr": int(r.get("dnThr", 30))}
+    r = RULES.get(c.upper(), {}); return {"level": r.get("level", 1), "due": r.get("due", "monday"), "thr": r.get("thr", 60), "ask": int(r.get("ask", 0) or 0), "dnMode": r.get("dnMode", "spaced"), "dnThr": int(r.get("dnThr", 30)), "relearnPush": r.get("relearnPush", True)}
 def next_monday(ms):
     import datetime
     d = datetime.datetime.utcfromtimestamp(ms / 1000).date(); add = 7 - d.weekday()
@@ -218,7 +218,7 @@ class H(BaseHTTPRequestHandler):
         if q.get("t") == "load":
             ok = any(r["cls"] == (q.get("cls") or "").upper() and nk(r["name"]) == nk(q.get("name")) and r["code"] == (q.get("code") or "").strip().lower() for r in CLASSES)
             if not ok: return self.send({"ok": False, "error": "code"})
-            rd = [{"id": r["id"], "at": r["at"], "parts": r["parts"], "note": r["note"]} for r in redo_of(q.get("cls") or "", q.get("name")) if r["lesson"] == q.get("lesson") and r["status"] == "open"]
+            rd = [{"id": r["id"], "at": r["at"], "parts": r["parts"], "note": r["note"], "labels": r.get("labels") or {}} for r in redo_of(q.get("cls") or "", q.get("name")) if r["lesson"] == q.get("lesson") and r["status"] == "open"]
             c = (q.get("cls") or "").upper(); L = (q.get("lesson") or "").upper(); st = next((x for x in SETS if x["cls"] == c and x["lesson"] == L), None); lv = EXTRA.get(c + "|" + nk(q.get("name")), {}).get("level")
             need = {"set": bool(st), "due": st["due"] if st else 0, "level": rule_of(c)["level"] if lv is None else lv, "thr": rule_of(c)["thr"], "pm": SETTINGS.get("pmark", "box"), "excused": (c + "|" + nk(q.get("name")) + "|" + L) in EXCUSED}
             return self.send({"ok": True, "sv": SAVES.get((q.get("lesson"), c + "|" + nk(q.get("name")))), "redo": rd, "need": need})
@@ -475,6 +475,7 @@ class H(BaseHTTPRequestHandler):
             if not w: return self.send({"ok": False, "error": "key"})
             L = (q.get("lesson") or "").upper(); k = q.get("q") or ""
             return self.send({"ok": True, "tags": [dict(x, name=x["name"] if may_edit(w, x["cls"]) else "") for x in TAGS if x["lesson"] == L and (not k or x["k"] == k)]})
+        if q.get("t") == "rldump": return self.send({"ok": True, "log": RELEARNLOG, "redo": REDO, "qf": [x for x in QF if x["kind"] in ("relearn", "redo")]})
         if q.get("t") == "dnlog": return self.send({"ok": True, "log": DNLOG, "def": DNMODE})
         if q.get("t") == "dnset":
             cls = (q.get("cls") or "").upper(); L = (q.get("lesson") or "").upper()
@@ -704,12 +705,29 @@ class H(BaseHTTPRequestHandler):
                             r["parts"] = [p_ for p_ in r["parts"] if p_ != "q:" + k]
                             if not r["parts"]: r["status"] = "done"; r["done"] = now_ms()
             QF.append({"at": now_ms(), "cls": c, "name": d.get("name"), "lesson": L, "ch": str(d.get("ch") or d.get("of") or ""), "k": k, "kind": kind, "text": d.get("text", ""), "ink": d.get("ink", ""), "by": w["user"], "id": i, "status": "open" if kind == "fix" else (("right" if d.get("right") else "wrong") if kind == "fixmark" else ""), "q": d.get("q", ""), "a": d.get("a", "")})
+            if kind == "redo" and d.get("from"):
+                for x in QF:
+                    if x["id"] == d.get("from") and x["kind"] == "fix": x["status"] = "relearn"
+                    if d.get("ans") and x["id"] == d.get("ans") and x["kind"] == "fixans": x["status"] = "marked"
             if kind == "redo":
                 op = next((r for r in redo_of(c, d.get("name")) if r["lesson"] == L and r["status"] == "open"), None)
                 parts = (op["parts"] if op and "all" not in op["parts"] else []) + ["q:" + k]
                 if op: op["status"] = "replaced"
-                REDO.append({"id": uuid.uuid4().hex[:12], "at": now_ms(), "cls": c, "name": d.get("name"), "lesson": L, "title": d.get("title", ""), "parts": ["all"] if (op and "all" in op["parts"]) else list(dict.fromkeys(parts)), "note": "Have another go at this question. Your working and my feedback are on your notepad.", "status": "open", "done": 0, "labels": dict((op or {}).get("labels") or {}, **{"q:" + k: d.get("label", k)})})
+                REDO.append({"id": uuid.uuid4().hex[:12], "at": now_ms(), "cls": c, "name": d.get("name"), "lesson": L, "title": d.get("title", ""), "parts": ["all"] if (op and "all" in op["parts"]) else list(dict.fromkeys(parts)), "note": "Have another go at this question. Your working and my feedback are on your notepad.", "status": "open", "done": 0, "labels": dict((op or {}).get("labels") or {}, **{"q:" + k: d.get("label", k), "_push": "1" if rule_of(c)["relearnPush"] else "0"})})
             return self.send({"ok": True, "id": i, "qf": [x for x in QF if x["cls"] == c and nk(x["name"]) == nk(d.get("name")) and x["lesson"] == L]})
+        if d.get("t") == "_redo": REDO.append(d["row"]); QF.extend(d.get("qf") or []); return self.send({"ok": True})
+        if d.get("t") == "relearn":
+            c = (d.get("cls") or "").upper(); L = (d.get("lesson") or "").upper(); k = d.get("k", ""); st = "stuck" if d.get("status") == "stuck" else "done"
+            QF.append({"id": uuid.uuid4().hex[:12], "at": now_ms(), "cls": c, "name": d.get("name"), "lesson": L, "ch": "", "k": k, "kind": "relearn", "text": d.get("text", ""), "status": st, "q": d.get("q", ""), "a": d.get("a", ""), "ink": ""})
+            RELEARNLOG.append(d)
+            if st == "done":
+                for x in QF:
+                    if x["kind"] == "redo" and x["cls"] == c and nk(x["name"]) == nk(d.get("name")) and x["lesson"] == L and x["k"].split("~")[0] == k.split("~")[0]: x["status"] = "done"
+                for r in REDO:
+                    if r["cls"] == c and nk(r["name"]) == nk(d.get("name")) and r["lesson"] == L and r["status"] == "open" and "q:" + k in r["parts"]:
+                        r["parts"] = [p for p in r["parts"] if p != "q:" + k]
+                        if not r["parts"]: r["status"] = "done"
+            return self.send({"ok": True})
         if d.get("t") == "qreply":
             if not can(d): return self.send({"ok": False, "error": "code"})
             c = (d.get("cls") or "").upper(); kind = d.get("kind"); of = str(d.get("of") or ""); L = (d.get("lesson") or "").upper(); k = re.sub(r"[^\w~-]", "", str(d.get("k") or ""))[:60]
@@ -908,7 +926,7 @@ class H(BaseHTTPRequestHandler):
                 x = {"id": uuid.uuid4().hex[:12], "at": at, "cls": c, "lesson": d["lesson"].upper(), "title": d.get("title", ""), "unit": d.get("unit", ""), "due": due, "by": w["user"]}; SETS.append(x); return self.send({"ok": True, "set": x})
             if t == "classrule":
                 r = rule_of(c)
-                for f in ("level", "due", "thr", "ask", "dnMode", "dnThr"):
+                for f in ("level", "due", "thr", "ask", "dnMode", "dnThr", "relearnPush"):
                     if f in d: r[f] = d[f]
                 if "dnMode" in d: DNMODE[c] = d["dnMode"]
                 RULES[c] = r; return self.send({"ok": True, "rule": r})

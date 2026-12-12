@@ -7,7 +7,7 @@
  */
 const TEACHER_KEY_HERE = "CHANGE-THIS-WORD";   // your key. Type it here once: the script remembers it, so later versions can be pasted in without retyping it.
 const FOLDER_NAME = "JW Maths hand-ins";
-const SCRIPT_VERSION = "12 Dec 2026 r (Student IDs that stay the same across classes and years; includes q, p, o, n, m, l, k, j and i)";
+const SCRIPT_VERSION = "12 Dec 2026 s (Relearn box: method, mistakes, 3 in a row, harder one; includes r, q, p, o, n, m, l, k, j and i)";
 // where the lessons themselves come from: built once, then every lesson page fetches the current copy through this script
 const TEACHER_KEY = teacherKey();
 function teacherKey() { // a key typed on line 8 is saved; when line 8 still says CHANGE-THIS-WORD, the saved key is used
@@ -62,6 +62,7 @@ function doPost(e) {
   if (d.t === "mtdone") return out(tagDone(d)); // a student got the fix-it question right
   if (d.t === "qact") return out(qAct(d)); // the teacher, on one question of a hand-in: feedback on the working, Fix my mistakes, redo in the lesson, or fine as it is
   if (d.t === "fixans") return out(fixAnswer(d)); // a student answers a question their teacher sent to Fix my mistakes
+  if (d.t === "relearn") return out(relearnSave(d)); // a student finished a Relearn (done), or is still stuck after it
   if (d.t === "qreply") return out(qReply(d)); // a student answers feedback on the Feedback page: a reply on their work, or a redo done there
   if (d.t === "skipask") return out(skipAsk(d)); // a student asks to skip a Fix my mistakes question: the teacher says yes or no
   if (d.t === "redomany") return out(redoMany(d));
@@ -372,7 +373,7 @@ const EXC_HEAD = ["Class", "Name", "Lesson", "By", "At"];
 const MARK_HEAD = ["Class", "Name", "Lesson", "Question", "Verdict", "By", "At"];
 function classRules() { try { return JSON.parse(propGet("CLASS_RULES") || "{}"); } catch (e) { return {}; } }
 function ruleOf(cls) { const r = classRules()[cleanCls(cls)] || {};
-  return { level: [0, 1, 2, 3].indexOf(+r.level) >= 0 && r.level !== undefined && r.level !== null ? +r.level : 1, due: r.due === "none" ? "none" : "monday", thr: r.thr === undefined || r.thr === null ? 60 : Math.max(0, Math.min(100, +r.thr || 0)), ask: Math.max(0, Math.min(14, Math.round(+r.ask || 0))), dnMode: DN_MODES.indexOf(r.dnMode) >= 0 ? r.dnMode : "spaced", dnThr: r.dnThr === undefined || r.dnThr === null ? 30 : Math.max(5, Math.min(100, Math.round(+r.dnThr || 0))) }; }
+  return { level: [0, 1, 2, 3].indexOf(+r.level) >= 0 && r.level !== undefined && r.level !== null ? +r.level : 1, due: r.due === "none" ? "none" : "monday", thr: r.thr === undefined || r.thr === null ? 60 : Math.max(0, Math.min(100, +r.thr || 0)), ask: Math.max(0, Math.min(14, Math.round(+r.ask || 0))), dnMode: DN_MODES.indexOf(r.dnMode) >= 0 ? r.dnMode : "spaced", dnThr: r.dnThr === undefined || r.dnThr === null ? 30 : Math.max(5, Math.min(100, Math.round(+r.dnThr || 0))), relearnPush: r.relearnPush === undefined ? true : !!r.relearnPush }; }
 function holidays() { try { return JSON.parse(propGet("HOLIDAYS") || "[]"); } catch (e) { return []; } }
 // the next Monday at 8am (London) after the lesson was set, skipping any Monday that falls in a holiday
 function nextMonday(ms) {
@@ -418,7 +419,7 @@ function setDue(d) { const t = autoId(d); if (t) { const at = +d.at > 0 ? +d.at 
   const due = d.due === "monday" ? nextMonday(new Date(x.v[1]).getTime()) : +d.due > 0 ? +d.due : 0; x.sh.getRange(x.row, 7).setValue(due ? new Date(due) : ""); return { ok: true, due: due }; }
 function saveRule(d) { const w = who(d), cls = cleanCls(d.cls); if (!mayEdit(w, cls)) return { ok: false, error: "key" };
   const all = classRules(), r = ruleOf(cls); if (d.level !== undefined) r.level = Math.max(0, Math.min(3, +d.level || 0)); if (d.due !== undefined) r.due = d.due === "none" ? "none" : "monday"; if (d.thr !== undefined) r.thr = Math.max(0, Math.min(100, Math.round(+d.thr || 0))); if (d.ask !== undefined) r.ask = Math.max(0, Math.min(14, Math.round(+d.ask || 0)));
-  if (d.dnMode !== undefined && DN_MODES.indexOf(d.dnMode) >= 0) r.dnMode = d.dnMode; if (d.dnThr !== undefined) r.dnThr = Math.max(5, Math.min(100, Math.round(+d.dnThr || 0)));
+  if (d.dnMode !== undefined && DN_MODES.indexOf(d.dnMode) >= 0) r.dnMode = d.dnMode; if (d.dnThr !== undefined) r.dnThr = Math.max(5, Math.min(100, Math.round(+d.dnThr || 0))); if (d.relearnPush !== undefined) r.relearnPush = !!d.relearnPush;
   all[cls] = r; propSet("CLASS_RULES", JSON.stringify(all)); return { ok: true, rule: r }; }
 function saveLevel(d) { const w = who(d), cls = cleanCls(d.cls); if (!mayEdit(w, cls)) return { ok: false, error: "key" };
   const o = extras(), names = Array.isArray(d.names) ? d.names : [d.name], lv = d.level === "" || d.level === null || d.level === undefined ? null : Math.max(0, Math.min(3, +d.level || 0));
@@ -572,6 +573,7 @@ function redoSet(d) {
   const sh = sheetOf("Redo", REDO_HEAD), v = sh.getDataRange().getValues(); // a new request replaces one still open for the same lesson
   for (let i = v.length - 1; i >= 1; i--) if (cleanCls(v[i][2]) === cls && nameKey(v[i][3]) === nameKey(name) && String(v[i][4]) === lesson && String(v[i][8] || "open") === "open") sh.getRange(i + 1, 9).setValue("replaced");
   const labels = {}; if (d.labels && typeof d.labels === "object") parts.forEach(function (x) { if (/^q:/.test(x) && d.labels[x]) labels[x] = String(d.labels[x]).slice(0, 80); });
+  if (d.push !== undefined) labels._push = d.push ? "1" : "0"; // Relearn: finish with a harder question (the class's setting)
   sh.appendRow([newId(), new Date(), cls, name, lesson, clean(d.title, 80), parts.slice(0, 120).join(","), String(d.note || "").slice(0, 600), "open", "", w.user || "owner", JSON.stringify(labels)]);
   return { ok: true, redo: redoRows().filter(mineOf(cls, name)) };
 }
@@ -584,8 +586,9 @@ const QF_HEAD = ["Time", "Class", "Name", "Lesson", "Chapter", "Key", "Kind", "T
 function qfRows() { return rowsOf("Question feedback", QF_HEAD).map(function (r) { return { at: new Date(r[0]).getTime(), cls: cleanCls(r[1]), name: cleanName(r[2]), lesson: String(r[3]).toUpperCase(), ch: String(r[4] || ""), k: String(r[5] || ""), kind: String(r[6] || ""), text: String(r[7] || ""), ink: String(r[8] || ""), by: String(r[9] || ""), id: String(r[10] || ""), status: String(r[11] || ""), q: String(r[12] || ""), a: String(r[13] || "") }; }); }
 function qAct(d) {
   const w = who(d), cls = cleanCls(d.cls), name = cleanName(d.name), lesson = clean(d.lesson, 10).toUpperCase(), kind = String(d.kind || ""), k = String(d.k || "").replace(/[^\w~-]/g, "").slice(0, 60);
-  if (!mayEdit(w, cls)) return { ok: false, error: "key" }; if (!name || !lesson || ["fb", "fix", "redo", "ok", "fixmark", "skipok", "skipno", "replyseen", "done"].indexOf(kind) < 0) return { ok: false, error: "empty" };
+  if (!mayEdit(w, cls)) return { ok: false, error: "key" }; if (!name || !lesson || ["fb", "fix", "redo", "ok", "fixmark", "skipok", "skipno", "replyseen", "done", "stuckseen"].indexOf(kind) < 0) return { ok: false, error: "empty" };
   const id = newId(), sh = sheetOf("Question feedback", QF_HEAD);
+  if (kind === "stuckseen") { const v = sh.getDataRange().getValues(); for (let i = 1; i < v.length; i++) if (String(v[i][10]) === String(d.of) && String(v[i][6]) === "relearn") sh.getRange(i + 1, 12).setValue("seen"); return { ok: true }; } // "still stuck after relearning": the teacher has seen it
   if (kind === "done") { // the teacher pressed Finished marking: these practice questions come off To mark (nothing changes for the student; the work stays in their book)
     const ks = (Array.isArray(d.keys) ? d.keys : []).map(function (x) { return String(x || "").replace(/[^\w~-]/g, "").slice(0, 60); }).filter(String).slice(0, 60); if (!ks.length) return { ok: false, error: "empty" };
     const now = new Date(), rows = ks.map(function (kk) { return [now, cls, name, lesson, String(d.ch || "").slice(0, 80), kk, "done", "", "", w.user || "owner", newId(), "", "", ""]; });
@@ -603,10 +606,13 @@ function qAct(d) {
   }
   sh.appendRow([new Date(), cls, name, lesson, String(d.ch || d.of || "").slice(0, 80), k, kind, String(d.text || "").slice(0, 3000), String(d.ink || "").slice(0, 45000), w.user || "owner", id, kind === "fix" ? "open" : kind === "fixmark" ? (d.right ? "right" : "wrong") : "", String(d.q || "").slice(0, 2000), String(d.a || "").slice(0, 1000)]);
   if (kind === "redo") { // one more question for an open redo of this lesson, or a new redo of just this question
+    if (d.from) { const vv = sh.getDataRange().getValues(); for (let i = 1; i < vv.length; i++) { // a Fix wrong twice, sent to Relearn instead: the Fix closes, their last answer counts as marked
+      if (String(vv[i][10]) === String(d.from) && String(vv[i][6]) === "fix") sh.getRange(i + 1, 12).setValue("relearn");
+      if (d.ans && String(vv[i][10]) === String(d.ans) && String(vv[i][6]) === "fixans") sh.getRange(i + 1, 12).setValue("marked"); } }
     const open = redoRows().filter(function (r) { return r.cls === cls && nameKey(r.name) === nameKey(name) && String(r.lesson).toUpperCase() === lesson && r.status === "open"; })[0];
     const parts = (open && open.parts.indexOf("all") < 0 ? open.parts : []).concat(["q:" + k]).filter(function (x, i, a) { return a.indexOf(x) === i; });
     const labels = Object.assign({}, open && open.labels || {}); labels["q:" + k] = String(d.label || k).slice(0, 80);
-    const r = redoSet({ key: d.key, user: d.user, cls: cls, name: name, lesson: lesson, title: d.title || "", parts: open && open.parts.indexOf("all") >= 0 ? ["all"] : parts, labels: labels, note: open ? open.note : "Have another go at this question. Your working and my feedback are on your notepad." });
+    const r = redoSet({ key: d.key, user: d.user, push: ruleOf(cls).relearnPush, cls: cls, name: name, lesson: lesson, title: d.title || "", parts: open && open.parts.indexOf("all") >= 0 ? ["all"] : parts, labels: labels, note: open ? open.note : "Have another go at this question. Your working and my feedback are on your notepad." });
     if (!r.ok) return r;
   }
   return { ok: true, id: id, qf: qfRows().filter(function (x) { return x.cls === cls && nameKey(x.name) === nameKey(name) && x.lesson === lesson; }) };
@@ -619,6 +625,19 @@ function qReply(d) {
   if (kind === "redoans") { const src = qfRows().filter(function (x) { return x.id === of && x.kind === "redo" && x.cls === cls && nameKey(x.name) === nameKey(name); })[0]; if (!src) return { ok: false, error: "id" };
     q = src.q || q; a = src.a || ""; const v = sh.getDataRange().getValues(); for (let i = 1; i < v.length; i++) if (String(v[i][10]) === of) sh.getRange(i + 1, 12).setValue("answered"); }
   sh.appendRow([new Date(), cls, name, lesson, of, k, kind, String(d.text || "").slice(0, 3000), String(d.ink || "").slice(0, 45000), name, id, kind === "redoans" ? "waiting" : "new", q.slice(0, 2000), a.slice(0, 1000)]);
+  return { ok: true, id: id };
+}
+// ---------- Relearn: the student went through the method, the common mistakes and new questions in the lesson's Relearn box ----------
+// done: 3 right in a row (and the harder one, if the class has it on): the question leaves their redo, To redo and Do next.
+// stuck: wrong 3 times in the box: it goes on the teacher's To mark list as "Still stuck after relearning".
+function relearnSave(d) {
+  if (!canRead(d)) return { ok: false, error: "code" };
+  const cls = cleanCls(d.cls), name = cleanName(d.name), lesson = clean(d.lesson, 10).toUpperCase(), k = String(d.k || "").replace(/[^\w~-]/g, "").slice(0, 60), st = d.status === "stuck" ? "stuck" : "done";
+  if (!name || !lesson || !k) return { ok: false, error: "empty" };
+  const sh = sheetOf("Question feedback", QF_HEAD), id = newId(), row = [new Date(), cls, name, lesson, "", k, "relearn", String(d.text || "").slice(0, 3000), "", name, id, st, String(d.q || "").slice(0, 2000), String(d.a || "").slice(0, 500)];
+  row.length = QF_HEAD.length; sh.appendRow(row);
+  if (st === "done") { const v = sh.getDataRange().getValues(); for (let i = 1; i < v.length; i++) if (String(v[i][6]) === "redo" && cleanCls(v[i][1]) === cls && nameKey(v[i][2]) === nameKey(name) && String(v[i][3]).toUpperCase() === lesson && String(v[i][5]).split("~")[0] === k.split("~")[0] && String(v[i][11] || "open") !== "done") sh.getRange(i + 1, 12).setValue("done");
+    try { redoDropPart(cls, name, lesson, "q:" + k.split("~")[0]); } catch (e) { /* saved */ } }
   return { ok: true, id: id };
 }
 function redoDropPart(cls, name, lesson, part) { // a question redone on the Feedback page and marked right: it's no longer part of the lesson redo
@@ -1528,7 +1547,7 @@ function saveWork(d) {
 function loadWork(p) {
   if (!canRead(p)) return { ok: false, error: "code" };
   const lesson = clean(p.lesson, 10), cls = cleanCls(p.cls), name = cleanName(p.name), cache = CacheService.getScriptCache(), hit = cache.get("sv:" + lesson + ":" + cls + "|" + nameKey(name));
-  let redo = []; try { redo = redoRows().filter(function (r) { return r.cls === cls && nameKey(r.name) === nameKey(name) && r.lesson === lesson && r.status === "open"; }).map(function (r) { return { id: r.id, at: r.at, parts: r.parts, note: r.note }; }); } catch (e) { /* none */ }
+  let redo = []; try { redo = redoRows().filter(function (r) { return r.cls === cls && nameKey(r.name) === nameKey(name) && r.lesson === lesson && r.status === "open"; }).map(function (r) { return { id: r.id, at: r.at, parts: r.parts, note: r.note, labels: r.labels }; }); } catch (e) { /* none */ }
   let need = null; try { need = needFor(cls, name, lesson); } catch (e) { need = null; }
   if (hit) return { ok: true, sv: JSON.parse(hit), redo: redo, need: need };
   const f = knownFile(("svf:" + lesson + ":" + cls + "|" + nameKey(name)).slice(0, 240), function () { const it = saveDir(lesson, cls).getFilesByName(name + ".json"); return it.hasNext() ? it.next() : null; });
@@ -1624,7 +1643,7 @@ function rosterFor(w) {
   Object.keys(lists).sort().forEach(function (c) { if (!maySee(w, c)) return; const ow = own[c] || ou;
     out.push({ cls: c, owner: ow, ownerName: ow === ou ? "Owner" : acc[ow] || ow, mine: ow === w.user || (w.role === "owner" && !own[c]),
       students: lists[c].map(function (n) { const k = c + "|" + nameKey(n), mine = qf.filter(function (x) { return x.cls === c && nameKey(x.name) === nameKey(n); });
-        return { name: n, h: handed[k] || {}, p: pct[k] || {}, need: mine.filter(function (x) { return (x.kind === "fixans" || x.kind === "redoans") && x.status === "waiting" || x.kind === "reply" && x.status === "new" || x.kind === "skip" && x.status === "asked"; }).length, wait: mine.filter(function (x) { return x.kind === "fix" && x.status === "open"; }).length }; }) }); });
+        return { name: n, h: handed[k] || {}, p: pct[k] || {}, need: mine.filter(function (x) { return (x.kind === "fixans" || x.kind === "redoans") && x.status === "waiting" || x.kind === "reply" && x.status === "new" || x.kind === "skip" && x.status === "asked" || x.kind === "relearn" && x.status === "stuck"; }).length, wait: mine.filter(function (x) { return x.kind === "fix" && x.status === "open"; }).length }; }) }); });
   return out;
 }
 // one student's book for one unit: the latest hand-in of each lesson, in lesson order
@@ -1641,7 +1660,7 @@ function readBook(p) {
     let stats = null; try { stats = prog[r[7]] ? JSON.parse(prog[r[7]]) : null; } catch (e) { stats = null; }
     const versions = rows.filter(function (x) { return x[5] === k && (!draft(x) || x === r); }).sort(function (a, b) { return a[0] - b[0]; }).map(function (x) {
       let st = null; try { st = prog[x[7]] ? JSON.parse(prog[x[7]]) : null; } catch (e) { st = null; } return { id: x[7], at: x[0], summary: x[8], draft: draft(x), stats: st }; });
-    return { lesson: k, title: r[6], at: r[0], times: by[k].at.sort(), summary: r[8], html: html, stats: stats, id: r[7], versions: versions, qf: QF.filter(function (x) { return x.lesson === String(k).toUpperCase() && ["fb", "fix", "redo", "ok", "done", "fixans", "fixmark", "reply", "replyseen", "redoans"].indexOf(x.kind) >= 0; }) }; }); // fixans: their later answer, shown under the question
+    return { lesson: k, title: r[6], at: r[0], times: by[k].at.sort(), summary: r[8], html: html, stats: stats, id: r[7], versions: versions, qf: QF.filter(function (x) { return x.lesson === String(k).toUpperCase() && ["fb", "fix", "redo", "ok", "done", "fixans", "fixmark", "reply", "replyseen", "redoans", "relearn"].indexOf(x.kind) >= 0; }) }; }); // fixans: their later answer, shown under the question
   let redo = []; try { redo = redoRows().filter(function (r) { return r.cls === cls && nameKey(r.name) === nameKey(name) && r.status !== "replaced"; }); } catch (e) { /* none */ }
   const wh = p.key ? who(p) : null; let hist = [];
   if (wh) { chapters.forEach(function (c) { try { c.cs = classStats(cls, c.lesson); } catch (e) { c.cs = null; } }); try { hist = historyOf(cls, name); } catch (e) { hist = []; } } // class figures are for staff only

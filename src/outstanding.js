@@ -105,6 +105,7 @@ const DUE = (() => {
         <label>Mostly wrong below <input type="number" min="0" max="100" step="5" value="${R.thr}" data-rt style="width:72px">% right</label>` : `<span>Category: <b>${E(LV[R.level])}</b> · Deadline: <b>${R.due === "none" ? "none" : "the next Monday, 8am"}</b> · Mostly wrong below <b>${R.thr}%</b></span>`}</div>
       ${autoCard(c, ed)}
       ${dnCard(c, ed)}
+      ${rlCard(c, ed)}
       <h3>Lessons counted for ${E(c)}</h3><p class="muted small">Lessons you set, and lessons taught to the class: taught live with you, or handed in by more than half the class. A lesson a student only opened early doesn't count until then.</p>${sets.length ? `<table class="du-sets"><thead><tr><th>Lesson</th><th>Set</th><th>Deadline</th>${ed ? "<th></th>" : ""}</tr></thead><tbody>${sets.map((s) => `<tr data-id="${E(s.id)}" data-at="${s.at}"><td>${E(lname(s.lesson))}</td><td>${E(new Date(s.at).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }))}${s.auto ? `<div class="muted small">${s.auto === "live" ? "Taught live" : "Most of the class handed in"}</div>` : ""}</td>
         <td>${ed ? `<input type="date" data-dd value="${s.due ? new Date(s.due).toLocaleDateString("en-CA") : ""}" aria-label="Deadline for ${E(s.lesson)}"> <button type="button" class="link" data-dm>Next Monday</button> <button type="button" class="link" data-dn>No deadline</button>` : E(when(s.due))}</td>${ed ? `<td><button type="button" class="ghost dark" data-un>${s.auto ? "Don't count it" : "Unset"}</button></td>` : ""}</tr>`).join("")}</tbody></table>` : `<p class="muted">None yet.</p>`}
       ${ed ? `<div class="lrow du-setrow"><select data-pick aria-label="Lesson to set"><option value="">Choose a lesson to set…</option>${free.map((l) => `<option value="${E(l.id)}">${E(l.id.toUpperCase())} ${E(l.title || "")}</option>`).join("")}</select><button type="button" class="go" data-set>Set it</button><span class="muted small">${R.due === "none" ? "No deadline." : "Due the next Monday at 8am (skipping holidays)."}</span></div>` : ""}
@@ -117,6 +118,12 @@ const DUE = (() => {
       ${ed ? `<div class="lrow"><label>Send it <select data-ak aria-label="Auto-set for ${E(c)}"><option value="0"${!n ? " selected" : ""}>Off</option>${[1, 2, 3, 4, 5, 7, 10, 14].map((d) => `<option value="${d}"${n === d ? " selected" : ""}>${d} day${d === 1 ? "" : "s"} after the lesson</option>`).join("")}</select></label><button type="button" class="go" data-an>Ask now</button><span class="muted small">${n ? `Ask now sends it to anyone with a lesson ${n} day${n === 1 ? "" : "s"} old or more.` : "Ask now sends it for every counted lesson."}</span></div>` : `<p>${n ? `On: ${n} day${n === 1 ? "" : "s"} after the lesson.` : "Off."}</p>`}</div>`;
   }
   // the Do Now: spaced, the class's mistakes, or a mix; the threshold for a class mistake; the questions to reteach
+  // Relearn (a question sent back into the lesson): after 3 right in a row, one question from the level above
+  function rlCard(c, ed) {
+    const on = D.rules[c].relearnPush !== false;
+    return `<div class="du-auto"><h3>Relearn</h3><p class="muted small">When you send a question back into the lesson, they go over the method and the common mistakes, then answer new questions until they get 3 right in a row.</p>
+      ${ed ? `<label class="lrow"><input type="checkbox" data-rp${on ? " checked" : ""}> Finish with one harder question (green to yellow, yellow to red, bronze to silver, silver to gold)</label>` : `<p class="small">Finish with a harder question: <b>${on ? "on" : "off"}</b></p>`}</div>`;
+  }
   function dnCard(c, ed) {
     const R = D.rules[c], I = (D.dn || {})[c] || { reteach: [], active: 0, secured: 0, done: 0 }, mode = R.dnMode || "spaced", thr = R.dnThr === undefined ? 30 : R.dnThr;
     const M = { spaced: "Spaced: each lesson's own four questions", mistakes: "Our mistakes: this class's recent mistakes", mix: "Mix: the spaced times, each with that time's worst mistake" };
@@ -142,6 +149,7 @@ const DUE = (() => {
     if (q("[data-an]")) q("[data-an]").onclick = async (e) => { const b = e.target; b.disabled = true; b.textContent = "Checking…";
       try { const j = await C.post({ t: "autoask", key: C.key(), cls: c }); if (!j.ok) throw new Error(j.error); await load(undefined, true); note = j.n ? `Sent ${j.n} request${j.n === 1 ? "" : "s"}: ${[...new Set(j.who.map((x) => x.name))].slice(0, 8).join(", ")}${j.who.length > 8 ? "…" : ""}.` : "Nobody to ask: everyone has done what their category needs and isn't Mostly wrong, or has already been asked."; draw(); }
       catch (er) { note = er.message === "old-script" || er.message === "no" ? "Ask now needs the new Code.gs deployed." : "That didn't work. Try again."; draw(); } };
+    if (q("[data-rp]")) q("[data-rp]").onchange = (e) => send({ t: "classrule", cls: c, relearnPush: e.target.checked }, e.target.checked ? `${c}'s relearns now finish with a harder question.` : `${c}'s relearns now stop at 3 right in a row.`);
     if (q("[data-dm]")) q("[data-dm]").onchange = (e) => send({ t: "classrule", cls: c, dnMode: e.target.value }, `${c}'s Do Now is now ${({ spaced: "Spaced", mistakes: "Our mistakes", mix: "the Mix" })[e.target.value]}, from the next lesson anyone in the class opens.`);
     if (q("[data-dt]")) q("[data-dt]").onchange = (e) => send({ t: "classrule", cls: c, dnThr: +e.target.value }, `A class mistake for ${c} is now ${Math.round(+e.target.value)}% or more wrong first time.`);
     box.querySelectorAll("[data-rtd]").forEach((b) => (b.onclick = () => send({ t: "dnretaught", cls: c, src: b.dataset.rtd }, "Done. It comes back in the Do Now as a check in a week.")));

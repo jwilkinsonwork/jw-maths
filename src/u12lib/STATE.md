@@ -398,3 +398,11 @@ Design for the rest:
 ## 12 Dec 2026 — Relearn box (planned, not built yet): use the mockup's exact colours (J asked)
 - Mockup: claude.ai/artifact/Me2Mw8SR4TpkNUckmVcDtW (Main = 4 steps; Step2 = work-through option).
 - Colours: header/primary buttons #0F3D45; done/step numbers #12806E; result chips #FDF0D5; box #F7FAFA over rgba(15,61,69,.45); cards #FFFFFF, border #DDE5E7, outline buttons border #C9D3D6; muted text #4A5560 / #6B7680; inactive dots #E3E9EB; teacher feedback #1E8E3E border, #1E6B35 text; wrong/hints #C2412D; diagram line #3A6FE0, angle arc #F0603A, ink #23264A; right ✓ #E3F6EC/#1F8A5B; stuck #FFF4E0/#B26A00. Font IBM Plex Sans.
+
+## 12 Dec 2026: Relearn box + Fix it / Relearn it (Code.gs "12 Dec 2026 s")
+- Book buttons: "Fix it: same question" (teacher marks) and "Relearn it: new numbers" (marks itself). Student: "Fix this question" / "Relearn it in the lesson" ("Do it again here" removed).
+- Relearn box (lesson.html RELEARN module, mockup colours exactly): 1 why you're here (first try + teacher words) · 2 method worked through by tapping (pair picked by word overlap; wrong options from We do / other pairs) · 3 common mistakes: find the wrong line in each misconception (first 2) + the hinge, must answer · 4 questions until 3 right in a row: Q1 = the page's new-version card (activity), then the other slots in the same LO+tier with new numbers (practice: PCHAIN variants in between); wrong 1 → answer shown, wrong 2 → We do, wrong 3 → stuck · 5 harder one (class rule relearnPush, default on): tier above (green→yellow→red, bronze→silver→gold; top = different top slot) · result.
+- Opens from: redo bar button, a "Relearn it" card under the question, #student-relearn=<k> (home Do next / To redo). State in state.relearn[b]; record card .rl-rec under the question (also in hand-in copy via renderSec).
+- Code.gs: POST relearn (QF kind "relearn", status done/stuck; done drops q:k from the redo row and closes the qf redo item); qact stuckseen; redo with d.from = Fix converted (fix status "relearn"); labels._push on redo rows; lesson redo rows now carry labels.
+- Staff To mark: "Still stuck after relearning" rows (stuckView). Fix marked not yet twice → "Send them back into the lesson instead" (books.js + staff.js markFix).
+- Class card: "Finish with one harder question" toggle (outstanding.js rlCard).
