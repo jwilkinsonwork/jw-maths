@@ -42,7 +42,7 @@ button,input,select{font:inherit;color:inherit}
 .sp{flex:1} .who{font-weight:600;font-size:15px;opacity:.92}
 .ghost{background:transparent;border:1px solid rgba(255,255,255,.55);color:#fff;border-radius:8px;height:36px;padding:0 14px;font-weight:600;cursor:pointer}
 .ghost.dark{border-color:var(--rule);color:var(--ink);background:#fff}
-main{max-width:980px;margin:0 auto;padding:40px 22px 30px;min-height:calc(100vh - 120px)}
+main{max-width:980px;margin:0 auto;padding:40px 22px 30px;min-height:calc(100vh / var(--pz, 1) - 120px)}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:0 0 22px}
 h1{font-size:34px;line-height:1.15;margin:0 0 6px} h1::after{content:"";display:block;width:56px;height:5px;border-radius:3px;background:var(--gold);margin-top:12px}
 h2{font-size:21px;margin:0 0 12px}
@@ -281,7 +281,7 @@ td.hm{text-align:center;font-weight:700;min-width:64px}td.hm.g{background:#DFF1E
 .wm{white-space:nowrap;line-height:1}.wm sup{font-size:.5em;font-weight:600;color:#F2B33D;vertical-align:.95em;margin-left:.06em;line-height:0}
 
 /* ---- signed out (design A): teal squared-paper panel beside the form ---- */
-.split{position:relative;display:flex;flex-wrap:wrap;min-height:100vh;background:#fff}
+.split{position:relative;display:flex;flex-wrap:wrap;min-height:calc(100vh / var(--pz, 1));background:#fff}
 .sp-brand{flex:1.15 1 520px;min-height:340px;box-sizing:border-box;padding:64px;display:flex;flex-direction:column;justify-content:center;color:#fff;background-color:#0F3D45;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:32px 32px}
 .sp-in{width:100%;max-width:34rem;display:flex;flex-direction:column;gap:56px}
 .sp-logo{display:flex;align-items:center;gap:28px;font-weight:700;font-size:58px;letter-spacing:-.025em}.sp-logo .sxmk{flex:none;display:block}
@@ -327,8 +327,8 @@ html.jw-dark .sp-brand{filter:invert(1) hue-rotate(180deg)}
 .sp-brand h2{font-size:26px;line-height:1.12;white-space:normal}.sp-top{position:absolute;top:14px;right:14px;min-height:0}.sp-top .ghost{background:transparent;border-color:rgba(255,255,255,.55);color:#fff}.sp-f{display:none}.sp-form{padding:12px 20px 20px}.sp-box{justify-content:flex-start;padding:4px 0 16px}}
 /* ---- design D: side menu, this week's ring, the set-work card ---- */
 body{font-family:"Lexend","IBM Plex Sans",system-ui,sans-serif;background:#F3F6F6}
-.shell{display:grid;grid-template-columns:236px 1fr;min-height:100vh}
-.side{background:#0F3D45;color:#fff;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:22px 14px 18px;gap:18px;overflow-y:auto}
+.shell{display:grid;grid-template-columns:236px 1fr;min-height:calc(100vh / var(--pz, 1))}
+.side{background:#0F3D45;color:#fff;position:sticky;top:0;height:calc(100vh / var(--pz, 1));display:flex;flex-direction:column;padding:22px 14px 18px;gap:18px;overflow-y:auto}
 .logo{display:flex;align-items:center;gap:11px;font-weight:700;font-size:23px;letter-spacing:-.025em;padding:0 8px}.logo .sxmk{flex:none;display:block}
 .side nav{display:flex;flex-direction:column;gap:2px}
 .side nav button{display:flex;align-items:center;gap:12px;width:100%;background:transparent;border:0;color:rgba(255,255,255,.82);font:500 15px/1.2 inherit;font-family:inherit;text-align:left;padding:10px 12px;border-radius:10px;cursor:pointer}
@@ -421,7 +421,11 @@ html.jw-dark .side,html.jw-dark .duecard{filter:invert(1) hue-rotate(180deg)}
 .mainw main{padding:22px 16px}.hello2 h1{font-size:28px}.ring{width:100%}.duecard{padding:18px}.dc-go{width:100%;text-align:center}}
 '''
 html = f'''<!DOCTYPE html>
-<html lang="en-GB"><head><meta charset="utf-8">{ICON_LINKS}<meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en-GB"><head><meta charset="utf-8">{ICON_LINKS}<meta name="viewport" content="width=device-width, initial-scale=1"><script>(function () {{ // big screens (a 4K classroom screen, a large monitor): the whole page grows in proportion, as the slides do. A laptop or Chromebook is unchanged.
+  var R = document.documentElement;
+  function fit() {{ var f = Math.min(innerWidth / 1920, innerHeight / 1080); f = f >= 1.15 ? Math.min(2.5, Math.round(f * 20) / 20) : 1; R.style.zoom = f === 1 ? "" : String(f); R.style.setProperty("--pz", String(f)); }}
+  fit(); addEventListener("resize", fit); window.pageZoom = function () {{ return parseFloat(R.style.zoom) || 1; }};
+}})();</script>
 <title>SucceedEd</title><meta name="author" content="J. Wilkinson"><meta name="copyright" content="© 2026 J. Wilkinson. All rights reserved.">
 <style>{faces}{css}</style></head><body>
 <div id="app"></div>
