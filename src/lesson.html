@@ -958,7 +958,7 @@ body.rl-only { overflow: hidden; }
 .rl-dots { display: flex; gap: 8px 14px; flex: 1; justify-content: center; flex-wrap: wrap; font-size: 13px; font-weight: 600; }
 .rl-dot { display: flex; align-items: center; gap: 6px; color: #6B7680; }
 .rl-dot > span { width: 24px; height: 24px; border-radius: 50%; background: #E3E9EB; color: #4A5560; display: flex; align-items: center; justify-content: center; font-size: 12px; }
-.rl-dot.done > span { background: #12806E; color: #fff; } .rl-dot.now { color: #0F3D45; } .rl-dot.now > span { background: #0F3D45; color: #fff; }
+.rl-dot.done > span { background: #12806E; color: #fff; } .rl-dot.help > span { background: #F2C14E; color: #5A3B00; } .rl-dot.now { color: #0F3D45; } .rl-dot.now > span { background: #0F3D45; color: #fff; }
 .rl-body { flex: 1; padding: 18px 22px; display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow: auto; }
 .rl-body h2 { margin: 0; font-size: 22px; font-family: inherit; } .rl-h3 { margin: 0; font-size: 19px; }
 .rl-foot { display: flex; align-items: center; gap: 12px; padding: 12px 22px; background: #fff; border-top: 1px solid #DDE5E7; }
@@ -970,7 +970,7 @@ body.rl-only { overflow: hidden; }
 .rl-lab { font-size: 12px; font-weight: 700; color: #4A5560; letter-spacing: .02em; }
 .rl-mut { color: #4A5560; font-size: 16px; margin: 0; } .rl-small { font-size: 14px; }
 .rl-row { display: flex; gap: 16px; } .rl-row.rl-top0 { align-items: flex-start; } .rl-col { flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.rl-side { width: 270px; flex: none; align-items: center; } .rl-side .rl-lab { align-self: flex-start; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.rl-side { width: 270px; flex: none; align-items: center; } .rl-side .rl-lab, .rl-side .rl-task { align-self: flex-start; }
 .rl-teach { width: 360px; flex: none; border-color: #1E8E3E; color: #1E6B35; font-size: 16px; line-height: 1.5; } .rl-teach .rl-lab { color: #1E6B35; }
 .rl-hd { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .rl-sline { display: flex; gap: 10px; align-items: center; } .rl-sline b { flex: 1; font-size: 16px; }
@@ -983,7 +983,7 @@ body.rl-only { overflow: hidden; }
 .rl-gopt { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .rl-no { font-size: 14px; color: #C2412D; } .rl-ok { color: #1F8A5B; } .rl-bad { color: #C2412D; }
 .rl-noc { border-color: #C2412D; } .rl-noc p { margin: 6px 0 0; }
-.rl-yes { background: #E3F6EC; border-color: #1F8A5B; } .rl-yes > b { color: #1F8A5B; }
+.rl-yes { background: #E3F6EC; border-color: #1F8A5B; } .rl-yes > b { color: #1F8A5B; } .rl-why { background: #F4F6F7; border-color: #C9D2D6; } .rl-why > b { color: #0F3D45; }
 .rl-task { font-size: 16px; font-weight: 600; }
 .rl-line { display: flex; gap: 12px; align-items: baseline; text-align: left; font: 16px "IBM Plex Sans", Arial, sans-serif; color: #23264A; background: #fff; border: 1px solid #C9D3D6; border-radius: 8px; padding: 8px 12px; cursor: pointer; }
 .rl-line.bad { border-color: #C2412D; background: #FFF4F1; } .rl-line[disabled] { cursor: default; }
@@ -5112,6 +5112,9 @@ function goToQuestion(k) {
 // objective and level, new numbers each time) · 5 one harder question (the class's setting) · the result.
 // Saved as it goes in state.relearn[b], so closing the box carries on next time. Done or stuck is sent to Code.gs (t: "relearn").
 const RELEARN = (() => {
+  // guessing costs: each wrong pick in the method or the common mistakes adds one to the run of right answers needed (3, up to 5)
+  const slips = (S) => { const m = Object.values(((S || {}).m || {}).w || {}).filter((x) => x > 0).length + ((S && S.mprev) || 0), k = Object.values(((S || {}).k || {}).res || {}).filter((r) => r && r.first === false).length; return { m, k, f: (S && S.fast) || 0, n: m + k }; };
+  const need = (S) => Math.min(5, 3 + slips(S).n), guessed = (S) => { const x = slips(S); return x.f > 0 || x.n >= 3; };
   const PT = { bronze: "green", silver: "yellow", gold: "red" }, UP = { green: "yellow", yellow: "red", red: "red" }, PUP = { bronze: "silver", silver: "gold", gold: "gold" };
   const LEVEL = { green: "green", yellow: "yellow", red: "red", bronze: "bronze", silver: "silver", gold: "gold" };
   const hsh = (s) => { let x = 7; for (const c of String(s)) x = (x * 31 + c.charCodeAt(0)) >>> 0; return x; };
@@ -5177,10 +5180,10 @@ const RELEARN = (() => {
   const gHTML = (g, px) => { if (!g) return ""; try { return `<div class="rl-g svgwrap">${graph(g, px || 240)}</div>`; } catch (e) { return ""; } };
   const firstPut = (o) => { const l = (o.log || []).filter((x) => x && Array.isArray(x.v)).slice(-1)[0]; return l ? l.v.join(", ") : ""; };
   function post(b, S) {
-    if (!LIVE.url || S.sent) return; const o = was(b) || {}, ql = S.q.log.map((x) => (x.ok ? "✓" : "✗")).join(" "), mk = S.k.res;
-    const text = [`Relearn ${S.end === "done" ? "finished" : "still stuck"}.`, `Method: ${Object.keys(S.m.shown).length ? "needed " + Object.keys(S.m.shown).length + " step" + (Object.keys(S.m.shown).length === 1 ? "" : "s") + " shown" : "worked through"}.`,
-      mk.length ? `Common mistakes: ${mk.filter((x) => x.first).length} of ${mk.length} right first time.` : "", `Questions: ${ql}${S.q.log.length ? "" : "none"}.`, S.up ? `Harder one (${S.up.level}): ${S.up.ok ? "right" : "not yet"}.` : ""].filter(Boolean).join("\n");
-    fetch(LIVE.url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(Object.assign({ t: "relearn", cls: state.cls || "", name: state.name, lesson: L.id, k: b, status: S.end, text, q: o.q || "", a: o.a || "" }, state.code ? { code: state.code } : {})) })
+    if (!LIVE.url || S.sent) return; const o = was(b) || {}, ql = S.q.log.map((x) => (x.ok ? "✓" : "✗")).join(" "), mk = Object.values(S.k.res || {}).filter(Boolean), gx = slips(S), gs = S.end === "done" && guessed(S);
+    const text = [S.end === "done" ? (gs ? `RELEARNED, BUT GUESSED: ${need(S)} right in a row in the end.` : `Relearned: ${need(S)} right in a row.`) : "Relearn: still stuck.", `Method: ${gx.m ? gx.m + " wrong pick" + (gx.m === 1 ? "" : "s") + " (answer shown)" : "all right first time"}.`,
+      mk.length ? `Common mistakes: ${mk.filter((x) => x.first).length} of ${mk.length} right first time.` : "", gx.f ? `Clicked too fast to read: ${gx.f} time${gx.f === 1 ? "" : "s"}.` : "", `Questions: ${ql}${S.q.log.length ? "" : "none"}.`, S.up ? `Harder one (${S.up.level}): ${S.up.ok ? "right" : "not yet"}.` : ""].filter(Boolean).join("\n");
+    fetch(LIVE.url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(Object.assign({ t: "relearn", cls: state.cls || "", name: state.name, lesson: L.id, k: b, status: S.end === "done" && guessed(S) ? "guessed" : S.end, text, q: o.q || "", a: o.a || "" }, state.code ? { code: state.code } : {})) })
       .then((r) => r.json()).then((j) => { if (j && j.ok) { S.sent = Date.now(); save(); } }).catch(() => { /* sent again next time the lesson opens */ });
   }
   R.resend = () => { Object.keys(state.relearn || {}).forEach((b) => { const S = state.relearn[b]; if (S && S.end && !S.sent) post(b, S); }); };
@@ -5199,7 +5202,8 @@ const RELEARN = (() => {
     const go = (n) => { S.step = n; save(); draw(); };
     const lastStep = () => STEPS(S).length;
     function drawDots() { const names = STEPS(S), at = S.end ? names.length : S.step;
-      dots.innerHTML = names.map((t, i) => { const n = i + 1, done = n < at || (S.end === "done" && n === names.length), now = n === at; return `<span class="rl-dot${done ? " done" : now ? " now" : ""}" title="${esc(t)}"><span>${done ? "✓" : n}</span>${now ? esc(t) : `<i class="rl-vh">${esc(t)}</i>`}</span>`; }).join(""); }
+      const slip = { 2: slips(S).m > 0, 3: Object.values((S.k || {}).res || {}).some((r) => r && r.first === false), 4: ((S.q || {}).log || []).some((r) => r && r.ok === false) };
+      dots.innerHTML = names.map((t, i) => { const n = i + 1, done = n < at || (S.end === "done" && n === names.length), now = n === at, hp = done && slip[n]; return `<span class="rl-dot${hp ? " help" : done ? " done" : now ? " now" : ""}" title="${esc(t)}${hp ? ": done, after a wrong answer" : ""}"><span>${hp ? "!" : done ? "✓" : n}</span>${now ? esc(t) : `<i class="rl-vh">${esc(t)}</i>`}</span>`; }).join(""); }
     const fb = (o.fb && o.fb.text) || row.note || "";
     function step1() {
       body.innerHTML = `<h2>Why you're here</h2><div class="rl-row"><div class="rl-card rl-grow" data-old></div>${fb ? `<div class="rl-card rl-teach"><div class="rl-lab">YOUR TEACHER</div><div>${esc(fb)}</div></div>` : ""}</div>
@@ -5207,22 +5211,27 @@ const RELEARN = (() => {
       try { const d = redoOld(o); const tip = d.querySelector(".rd-tip"); if (tip) tip.remove(); const h = d.querySelector(".rd-h"); if (h) h.className = "rl-lab"; body.querySelector("[data-old]").appendChild(d); } catch (e) { body.querySelector("[data-old]").innerHTML = `<div class="rl-lab">YOUR FIRST TRY</div>${tex(o.q || "")}`; }
       foot.innerHTML = `<span class="rl-sp"></span><button type="button" class="rl-btn rl-go" data-next>Show me the method</button>`; foot.querySelector("[data-next]").onclick = () => go(2);
     }
+    let shownAt = 0;
+    const tooFast = () => { if (Date.now() - shownAt >= 2000) return false; S.fast = (S.fast || 0) + 1; save();
+      let n = body.querySelector(".rl-slow"); if (!n) { n = document.createElement("div"); n.className = "rl-no rl-slow"; n.setAttribute("role", "alert"); body.prepend(n); } n.textContent = "Slow down and read it first. Clicking without reading is counted as a guess."; return true; };
     function step2() {
       const p = pair, st = (p && p.method && p.method.steps) || [], ex = p && p.ido; const M = S.m;
       if (!p || !st.length || !ex) { body.innerHTML = `<h2>The method</h2><div class="rl-card">${p && ex ? `${tex(ex.q)}${gHTML(ex.graph)}<ol>${(ex.steps || []).map((x) => `<li>${tex(x)}</li>`).join("")}</ol>` : "Look back at the I do in the lesson for this one."}</div>`;
         foot.innerHTML = `<button type="button" class="rl-btn" data-back>Back</button><span class="rl-sp"></span><button type="button" class="rl-btn rl-go" data-next>Next: common mistakes</button>`; foot.querySelector("[data-back]").onclick = () => go(1); foot.querySelector("[data-next]").onclick = () => go(3); return; }
-      const ps = (L.cycles[w.ci].pairs || []), right = (s) => (ex.steps || [])[s] != null ? ex.steps[s] : st[s][1];
+      const ps = (L.cycles[w.ci].pairs || []), right = (s) => st[s][1] != null && String(st[s][1]).trim() !== "" ? st[s][1] : (ex.steps || [])[s];
       const opts = (s) => { const c = right(s), pool = []; const add = (x) => { if (x != null && x !== "" && norm(x) !== norm(c) && !pool.some((y) => norm(y) === norm(x))) pool.push(x); };
-        add(p.wedo && (p.wedo.steps || [])[s]); ps.forEach((q) => { if (q !== p) { add(q.ido && (q.ido.steps || [])[s]); add(q.wedo && (q.wedo.steps || [])[s]); } }); (ex.steps || []).forEach((x, i) => { if (i !== s) add(x); });
+        const same = []; (L.cycles || []).forEach((cy2) => (cy2.pairs || []).forEach((q) => { if (q !== p) ((q.method || {}).steps || []).forEach((y) => { if (norm(y[0]) === norm(st[s][0]) && y[1] && norm(y[1]) !== norm(c) && !same.some((z) => norm(z) === norm(y[1]))) same.push(y[1]); }); }));
+        if (same.length) add(same[hsh(b + s) % same.length]); st.forEach((y, i) => { if (i !== s) add(y[1]); }); same.forEach(add); ps.forEach((q) => { if (q !== p) add(((q.method || {}).steps || [])[s] && q.method.steps[s][1]); });
         const all = [c].concat(pool.slice(0, 3)); return all.map((x, i) => [x, hsh(b + s + i) % 97]).sort((a, z) => a[1] - z[1]).map((x) => x[0]); };
-      body.innerHTML = `<div class="rl-hd"><h2>The method: work through it with me</h2><span class="rl-mut">Answer each step to see the next.</span></div><div class="rl-row rl-top0"><div class="rl-card rl-side"><div class="rl-lab">I DO · ${esc(texPlain(ex.q).toUpperCase())}</div>${gHTML(ex.graph, 230)}</div>
+      body.innerHTML = `<div class="rl-hd"><h2>The method: work through it with me</h2><span class="rl-mut">Answer each step to see the next.</span></div><div class="rl-row rl-top0"><div class="rl-card rl-side"><div class="rl-lab">I DO</div><div class="rl-task">${tex(ex.q)}</div>${gHTML(ex.graph, 230)}</div>
         <div class="rl-col">${st.map((x, s) => { const done = s < M.s, now = s === M.s, wr = M.w[s] || 0;
           return `<div class="rl-card rl-step${!done && !now ? " later" : ""}"><div class="rl-sline"><span class="rl-n">${s + 1}</span><b>${tex(x[0])}</b>${done ? `<span class="rl-chip">${tex(right(s))}</span>` : ""}</div>
-            ${now ? `<div class="rl-opts">${opts(s).map((o2) => `<button type="button" class="rl-opt" data-pick="${esc(o2)}">${tex(o2)}</button>`).join("")}</div>${wr ? `<div class="rl-no">Not that one. Look at the example again: ${tex(x[0])}</div>` : ""}` : ""}${done && M.shown[s] ? `<div class="rl-mut rl-small">Shown to you: read it before you go on.</div>` : ""}</div>`; }).join("")}</div></div>`;
-      body.querySelectorAll("[data-pick]").forEach((bt) => (bt.onclick = () => { const s = M.s; if (norm(bt.dataset.pick) === norm(right(s))) M.s++; else { M.w[s] = (M.w[s] || 0) + 1; if (M.w[s] >= 2) { M.shown[s] = 1; M.s++; } } save(); step2(); }));
+            ${now ? `<div class="rl-opts">${opts(s).map((o2) => `<button type="button" class="rl-opt" data-pick="${esc(o2)}">${tex(o2)}</button>`).join("")}</div>${wr ? `<div class="rl-no">Not that one. Look at the example again: ${tex(x[0])}</div>` : ""}` : ""}${done && M.shown[s] ? `<div class="rl-no rl-small">${M.pk && M.pk[s] != null ? `You picked ${tex(M.pk[s])}: not that one. ` : ""}The right one is shown. Read it before you go on: it means one more right in a row later.</div>` : ""}</div>`; }).join("")}</div></div>`;
+      shownAt = Date.now();
+      body.querySelectorAll("[data-pick]").forEach((bt) => (bt.onclick = () => { if (tooFast()) return; const s = M.s; if (norm(bt.dataset.pick) === norm(right(s))) M.s++; else { M.w[s] = 1; M.shown[s] = 1; (M.pk || (M.pk = {}))[s] = bt.dataset.pick; M.s++; } save(); step2(); }));
       const fin = M.s >= st.length;
       foot.innerHTML = `<button type="button" class="rl-btn" data-back>Back</button><button type="button" class="rl-btn" data-reset>Start this example again</button><span class="rl-sp"></span><button type="button" class="rl-btn rl-go" data-next${fin ? "" : " disabled"}>Next: common mistakes</button>`;
-      foot.querySelector("[data-back]").onclick = () => go(1); foot.querySelector("[data-reset]").onclick = () => { S.m = { s: 0, w: {}, shown: {} }; save(); draw(); }; foot.querySelector("[data-next]").onclick = () => go(3);
+      foot.querySelector("[data-back]").onclick = () => go(1); foot.querySelector("[data-reset]").onclick = () => { S.mprev = slips(S).m; S.m = { s: 0, w: {}, shown: {} }; save(); draw(); }; foot.querySelector("[data-next]").onclick = () => go(3);
     }
     // the common mistakes: each worked answer with a wrong line to find, then the hinge question. They answer each one to go on
     // the common mistakes: two "which line is wrong?" and the hinge question; after a wrong answer, two right in a row from the objective's others
@@ -5247,17 +5256,18 @@ const RELEARN = (() => {
           <div class="rl-row rl-top0"><div class="rl-col"><div class="rl-card"><div class="rl-lab">${esc(String(m.who || "THEIR").toUpperCase())}'S WORKING</div><div class="rl-task">${tex(m.task || "")}</div>
           ${(m.lines || []).map((l, i) => `<button type="button" class="rl-line${res && i === m.wrong ? " bad" : ""}${res && !res.first && i === res.pick ? " picked" : ""}" data-line="${i}"${res ? " disabled" : ""}><span class="rl-n">Line ${i + 1}</span>${tex(l)}</button>`).join("")}</div>
           ${after}
-          ${res ? `<div class="rl-card rl-yes"><b>${res.first ? "Yes: " : ""}Line ${m.wrong + 1} is wrong.</b> ${tex(m.why || "")}<div class="rl-lab" style="margin-top:8px">THE RIGHT WORKING</div>${(Array.isArray(m.fix) ? m.fix : [m.fix]).filter(Boolean).map((x) => `<div>${tex(x)}</div>`).join("")}</div>` : ""}</div>${m.graph ? `<div class="rl-card rl-side">${gHTML(m.graph, 230)}</div>` : ""}</div>`;
-        body.querySelectorAll("[data-line]").forEach((bt) => (bt.onclick = () => { const i = +bt.dataset.line; mark(i === m.wrong, i); }));
+          ${res ? `<div class="rl-card ${res.first ? "rl-yes" : "rl-why"}"><b>${res.first ? "Yes: " : ""}Line ${m.wrong + 1} is wrong.</b> ${tex(m.why || "")}<div class="rl-lab" style="margin-top:8px">THE RIGHT WORKING</div>${(Array.isArray(m.fix) ? m.fix : [m.fix]).filter(Boolean).map((x) => `<div>${tex(x)}</div>`).join("")}</div>` : ""}</div>${m.graph ? `<div class="rl-card rl-side">${gHTML(m.graph, 230)}</div>` : ""}</div>`;
+        body.querySelectorAll("[data-line]").forEach((bt) => (bt.onclick = () => { if (tooFast()) return; const i = +bt.dataset.line; mark(i === m.wrong, i); }));
       } else {
         const opts = m.graphs ? m.graphs.map((g, i) => `<button type="button" class="rl-opt rl-gopt${res && letters[i] === m.ans ? " good" : ""}${res && !res.first && i === res.pick ? " picked" : ""}" data-h="${i}"${res ? " disabled" : ""}><b>${letters[i]}</b>${gHTML(g, 150)}</button>`) : (m.opts || []).map((x, i) => `<button type="button" class="rl-opt${res && letters[i] === m.ans ? " good" : ""}${res && !res.first && i === res.pick ? " picked" : ""}" data-h="${i}"${res ? " disabled" : ""}><b>${letters[i]}</b> ${tex(x)}</button>`);
         const ai = letters.indexOf(m.ans), why = m.why || [];
         body.innerHTML = `<div class="rl-hd"><h2>Common mistakes</h2><span class="rl-mut">${head}</span></div>
           <div class="rl-card"><div class="rl-task">${tex(m.q || "")}</div>${m.graph ? gHTML(m.graph, 220) : ""}<div class="rl-opts">${opts.join("")}</div></div>
           ${res && !res.first ? `<div class="rl-no">Not ${letters[res.pick]}. ${why[res.pick] ? tex(String(why[res.pick]).replace(/^[✓✗]\s*/, "")) + "." : ""} Read why, then get ${NEED_ROW} right in a row to move on.</div>` : ""}
-          ${res ? `<div class="rl-card rl-yes"><b>${res.first ? "Yes: " : "It's "}${m.ans}.</b> ${why[ai] ? tex(String(why[ai]).replace(/^[✓✗]\s*/, "")) : ""}</div>` : ""}`;
-        body.querySelectorAll("[data-h]").forEach((bt) => (bt.onclick = () => { const i = +bt.dataset.h; mark(letters[i] === m.ans, i); }));
+          ${res ? `<div class="rl-card ${res.first ? "rl-yes" : "rl-why"}"><b>${res.first ? "Yes: " : "It's "}${m.ans}.</b> ${why[ai] ? tex(String(why[ai]).replace(/^[✓✗]\s*/, "")) : ""}</div>` : ""}`;
+        body.querySelectorAll("[data-h]").forEach((bt) => (bt.onclick = () => { if (tooFast()) return; const i = +bt.dataset.h; mark(letters[i] === m.ans, i); }));
       }
+      if (!res) shownAt = Date.now();
       const last = K.i + 1 >= MIS.length;
       foot.innerHTML = `<button type="button" class="rl-btn" data-back>Back</button><span class="rl-sp"></span><button type="button" class="rl-btn rl-go" data-next${res ? "" : " disabled"}>${last ? "Now your questions" : K.owe ? "Next one" : "Next mistake"}</button>`;
       foot.querySelector("[data-back]").onclick = () => { if (K.i > 0 && K.res[K.i - 1]) { K.i--; save(); step3(); } else go(2); };
@@ -5281,9 +5291,9 @@ const RELEARN = (() => {
         save(); onDone(ok, shown);
       };
     }
-    const streakHTML = () => `<span class="rl-pips" aria-label="${S.q.streak} right in a row">${[0, 1, 2].map((i) => `<span class="${i < S.q.streak ? "on" : ""}"></span>`).join("")} ${S.q.streak} of 3 in a row</span>`;
+    const streakHTML = () => `<span class="rl-pips" aria-label="${S.q.streak} right in a row">${[...Array(need(S)).keys()].map((i) => `<span class="${i < S.q.streak ? "on" : ""}"></span>`).join("")} ${S.q.streak} of ${need(S)} in a row</span>`;
     function step4() {
-      const Qs = S.q; if (Qs.streak >= 3) { if (S.pushOn) go(5); else finish("done"); return; }
+      const Qs = S.q; if (Qs.streak >= need(S)) { if (S.pushOn) go(5); else finish("done"); return; }
       const it = qAt(b, Qs.n); if (!it) { finish("done"); return; }
       const head = `<div class="rl-hd"><h2>Your questions</h2>${streakHTML()}<span class="rl-sp"></span><span class="rl-mut rl-small">Your first try: <b>${esc(firstPut(o) || "–")}</b> ✗${o.a ? ` (answer ${tex(o.a)})` : ""}</span></div>`;
       if (Qs.phase === "wrong" || Qs.phase === "wedo") { const last = Qs.log[Qs.log.length - 1] || {};
@@ -5291,10 +5301,10 @@ const RELEARN = (() => {
         else { const we = pair && pair.wedo, ms = (pair && pair.method && pair.method.steps) || [];
           body.innerHTML = `${head}<h3 class="rl-h3">Not yet. Let's do one together.</h3><div class="rl-row rl-top0"><div class="rl-card rl-grow"><div class="rl-lab">WE DO${we ? " · " + esc(texPlain(we.q).toUpperCase()) : ""}</div>${we ? `<p class="rl-mut rl-small">The same steps as the method, on a new example. Follow each one on the diagram.</p>` + (we.steps || []).map((x, s) => `<div class="rl-sline"><span class="rl-n">Step ${s + 1}</span><span class="rl-grow rl-mut rl-small">${ms[s] ? esc(texPlain(ms[s][0]).split(/[?.:]/)[0]) : ""}</span><span class="rl-chip">${tex(x)}</span></div>`).join("") : `The answer was ${tex(last.a || "")}.`}</div>${we && we.graph ? `<div class="rl-card rl-side">${gHTML(we.graph, 230)}</div>` : ""}</div>`; }
         foot.innerHTML = `<span class="rl-sp"></span><button type="button" class="rl-btn rl-go" data-next>Try a new question</button>`; foot.querySelector("[data-next]").onclick = () => { Qs.phase = "ask"; Qs.n++; save(); step4(); }; return; }
-      foot.innerHTML = `<span class="rl-mut rl-small">Get 3 right in a row. Each one is new.</span><span class="rl-sp"></span>`;
+      foot.innerHTML = `<span class="rl-mut rl-small">${need(S) > 3 ? `Get ${need(S)} right in a row: one more for each wrong pick earlier (${slips(S).n}).` : "Get 3 right in a row."} Each one is new.</span><span class="rl-sp"></span>`;
       askCard(it, (ok, shown) => {
         Qs.log.push({ n: Qs.n, key: it.key, q: it.Q.q, a: it.Q.a, v: shown, ok, at: Date.now(), hint: (() => { try { const x = it.slot && SIM.hint(it.slot); return typeof x === "object" && x ? x.hint || "" : x || ""; } catch (e) { return ""; } })() });
-        if (ok) { Qs.streak++; save(); if (Qs.streak >= 3) { if (S.pushOn) go(5); else finish("done"); return; }
+        if (ok) { Qs.streak++; save(); if (Qs.streak >= need(S)) { if (S.pushOn) go(5); else finish("done"); return; }
           body.querySelector("[data-fb]").innerHTML = `<b class="rl-ok">✓ Right.</b> ${Qs.streak} in a row.`; const pp = body.querySelector(".rl-pips"); if (pp) pp.outerHTML = streakHTML(); const bt = body.querySelector("[data-check]"); bt.textContent = "Next question"; bt.onclick = () => { Qs.n++; save(); step4(); }; return; }
         Qs.streak = 0; Qs.wrong++; save(); if (Qs.wrong >= 3) { finish("stuck"); return; } Qs.phase = Qs.wrong === 2 && pair && pair.wedo ? "wedo" : "wrong"; save(); step4();
       }, head);
@@ -5311,7 +5321,7 @@ const RELEARN = (() => {
     function finish(how) { S.end = how; S.endAt = Date.now(); S.step = lastStep(); save(); post(b, S); draw(); }
     function result() {
       const ok = S.end === "done";
-      body.innerHTML = `<div class="rl-end"><div class="rl-big ${ok ? "good" : "stuck"}">${ok ? "✓" : "!"}</div><h2>${ok ? "Relearned: 3 right in a row" : "Not yet. Your teacher will help you with this one."}</h2>
+      body.innerHTML = `<div class="rl-end"><div class="rl-big ${ok ? "good" : "stuck"}">${ok ? "✓" : "!"}</div><h2>${ok ? `Relearned: ${need(S)} right in a row` : "Not yet. Your teacher will help you with this one."}</h2>
         <p>${ok ? `It's saved in your book under this question, and it's off your To redo list.${S.up ? S.up.ok ? " You got the harder one too." : " The harder one was a step up: you'll get there." : ""} Well done for going back over it.` : "You've tried hard. We've told your teacher, and your answers are saved so they can see where it goes wrong."}</p>
         ${ok ? "" : `<span class="rl-tag">Your teacher sees: <b>Still stuck after relearning</b> · ${esc(L.id)} ${esc(QLABEL[b] || b)}</span>`}</div>`;
       foot.innerHTML = `${ok ? "" : `<button type="button" class="rl-btn" data-again>Start again from the method</button>`}<span class="rl-sp"></span><button type="button" class="rl-btn rl-go" data-close2>Back to the lesson</button>`;
@@ -5329,9 +5339,9 @@ const RELEARN = (() => {
       const anchor = q.closest(".rd-pair") || q; if (anchor.nextElementSibling && anchor.nextElementSibling.classList.contains("rl-rec")) return;
       const S = all[b], live = !RENDERING && R.can(b); if (!S && !live) return; if (S && !S.end && !live && S.step < 2) return;
       const d = document.createElement("div"); d.className = "rl-rec"; d.style.cssText = "background:#F7FAFA;border:1px solid #DDE5E7;border-left:4px solid #12806E;border-radius:12px;padding:10px 14px;margin:-4px 0 18px;font-family:'IBM Plex Sans',Arial,sans-serif;color:#23264A";
-      const log = S ? S.q.log : [], mk = S ? S.k.res : [];
-      d.innerHTML = S && (S.end || log.length) ? `<div style="font-weight:700;color:#0F3D45">↻ Relearn ${S.end === "done" ? "<span style='color:#1F8A5B'>✓ done: 3 right in a row</span>" : S.end === "stuck" ? "<span style='color:#B26A00'>· still stuck: your teacher will help</span>" : "· not finished yet"}</div>
-        <div style="font-size:14px;color:#4A5560;margin:4px 0">${mk.length ? `Common mistakes: ${mk.filter((x) => x.first).length} of ${mk.length} right first time. ` : ""}Questions: ${log.map((x) => x.ok ? "<b style='color:#1F8A5B'>✓</b>" : "<b style='color:#C2412D'>✗</b>").join(" ") || "none yet"}${S.up ? ` · Harder one (${esc(S.up.level)}): ${S.up.ok ? "<b style='color:#1F8A5B'>✓</b>" : "<b style='color:#C2412D'>✗</b>"}` : ""}</div>
+      const log = S ? S.q.log : [], mk = S ? Object.values(S.k.res || {}).filter(Boolean) : [], gx = S ? slips(S) : null;
+      d.innerHTML = S && (S.end || log.length) ? `<div style="font-weight:700;color:#0F3D45">↻ Relearn ${S.end === "done" && guessed(S) ? `<span style='color:#B26A00'>✓ done, but guessed: ${need(S)} right in a row</span>` : S.end === "done" ? `<span style='color:#1F8A5B'>✓ done: ${need(S)} right in a row</span>` : S.end === "stuck" ? "<span style='color:#B26A00'>· still stuck: your teacher will help</span>" : "· not finished yet"}</div>
+        <div style="font-size:14px;color:#4A5560;margin:4px 0">Method: ${gx.m ? `${gx.m} wrong pick${gx.m === 1 ? "" : "s"}` : "all right first time"}. ${mk.length ? `Common mistakes: ${mk.filter((x) => x.first).length} of ${mk.length} right first time. ` : ""}${gx.f ? `<b style='color:#B26A00'>Clicked too fast to read: ${gx.f}.</b> ` : ""}Questions: ${log.map((x) => x.ok ? "<b style='color:#1F8A5B'>✓</b>" : "<b style='color:#C2412D'>✗</b>").join(" ") || "none yet"}${S.up ? ` · Harder one (${esc(S.up.level)}): ${S.up.ok ? "<b style='color:#1F8A5B'>✓</b>" : "<b style='color:#C2412D'>✗</b>"}` : ""}</div>
         <ol style="margin:4px 0 0 18px;padding:0;font-size:14px">${log.concat(S.up ? [Object.assign({ h: 1 }, S.up)] : []).map((x) => `<li style="margin:2px 0">${x.h ? "<b>Harder:</b> " : ""}${tex(x.q)} <span style="color:#4A5560">You put</span> <b>${esc((x.v || []).join(", "))}</b> ${x.ok ? "<b style='color:#1F8A5B'>✓</b>" : `<b style='color:#C2412D'>✗</b> <span style="color:#4A5560">(answer ${tex(x.a)})</span>`}</li>`).join("")}</ol>` : `<div style="font-weight:700;color:#0F3D45">↻ Your teacher wants you to relearn this question</div><div style="font-size:14px;color:#4A5560">The method, the common mistakes, then new questions until you get 3 right in a row.</div>`;
       if (live && !(S && S.end === "done")) { const bt = document.createElement("button"); bt.type = "button"; bt.className = "rl-btn rl-go"; bt.style.marginTop = "8px"; bt.textContent = S && S.step > 1 && !S.end ? "Carry on relearning" : S && S.end === "stuck" ? "Have another go" : "Relearn it: new numbers"; bt.onclick = () => R.open(b); d.appendChild(bt); }
       anchor.after(d); });
