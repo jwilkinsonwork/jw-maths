@@ -427,3 +427,8 @@ Design for the rest:
 - No Code.gs change. All 68 lessons + manifest uploaded.
 
 - Later the same evening: icons removed from the We do slide buttons (Whiteboard, Class answers) and the Class answers panel/work view; plain words only ("(changed)" replaces ✎, Previous/Next/Close replace arrows and ✕). .wd-btn right 178px.
+
+## 12 Dec 2026 (night): similar questions never harder than the original
+- psim/u5-l8.js: S["silver-2"] (area ÷ coverage, round up; floor/patio/lawn) and S["silver-3"] (largest area, nearest metre). Before, silver-2 used 1-red-0 (adds 10% extra), silver-3 used 1-red-1 (both bounds).
+- pmap.json: bronze/silver entries drop red slots wherever a non-red slot exists (120 entries). 36 bronze/silver questions still map ONLY to red slots: need checking / own PSIM (list: run the audit in this entry's commit message).
+- 52 lessons rebuilt + manifest uploaded. Backups /tmp/bu/pmap.bak.json, /tmp/bu/psim_u5l8.bak.js.
