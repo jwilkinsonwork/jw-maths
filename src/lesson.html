@@ -950,7 +950,7 @@ body.rl-only { overflow: hidden; }
 .rl-hubin { max-width: 760px; margin: 0 auto; padding: 28px 18px 60px; } .rl-hubin h1 { font-size: 26px; margin: 0 0 8px; }
 .rl-hublist { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
 .rl-hubrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #fff; border: 1px solid #DDE5E7; border-radius: 12px; padding: 14px 16px; } .rl-hubrow b { font-size: 18px; margin-right: 10px; }
-.rl-pv { font-size: 15px; margin-top: 4px; } .rl-tag { display: inline-block; font-size: 13px; font-weight: 600; padding: 2px 10px; border-radius: 12px; background: #EEF2F3; color: #3E4C52; } .rl-tag.ok { background: #E3F3EA; color: #1F8A5B; } .rl-tag.no { background: #FBE9E5; color: #C2412D; }
+.rl-hubh { font-size: 20px; margin: 22px 0 0; } .rl-pv { font-size: 15px; margin-top: 4px; } .rl-tag { display: inline-block; font-size: 13px; font-weight: 600; padding: 2px 10px; border-radius: 12px; background: #EEF2F3; color: #3E4C52; } .rl-tag.ok { background: #E3F3EA; color: #1F8A5B; } .rl-tag.no { background: #FBE9E5; color: #C2412D; }
 .rl-ov { position: fixed; inset: 0; z-index: 9400; background: rgba(15,61,69,.45); display: flex; align-items: center; justify-content: center; padding: 12px; font-family: "IBM Plex Sans", Arial, sans-serif; color: #23264A; }
 .rl-box { width: min(1040px, 100%); height: min(618px, 100%); box-sizing: border-box; background: #F7FAFA; border-radius: 18px; box-shadow: 0 20px 60px rgba(0,0,0,.3); display: flex; flex-direction: column; overflow: hidden; }
 .rl-top { display: flex; align-items: center; gap: 18px; padding: 14px 22px; background: #fff; border-bottom: 1px solid #DDE5E7; }
@@ -5047,6 +5047,10 @@ const REDO = (() => {
       const qk = secs.filter((x) => /^q:/.test(x)).map((x) => x.slice(2)), hit = (k) => { const sc = secOfKey(k), b = String(k).split("~")[0]; return (!fin && sc && secs.includes(sc)) || qk.includes(b); };
       const whole = (k) => { const sc = secOfKey(k); return !fin && !!(sc && secs.includes(sc)) || (!fin && qk.includes(String(k).split("~")[0])); }; // a whole part starts on a fresh page; a single question too: its first try (working and marking) is kept and shown beside a new one
       if (!fin) qk.forEach((b) => keep(b, r.id));
+      if (!fin) { const SQ = state.redoSecQ || (state.redoSecQ = {}), got = new Set(qk);
+        Object.keys(state).forEach((k) => { const b = String(k).split("~")[0], sc = secOfKey(k), st = state[k];
+          if (!sc || !secs.includes(sc) || got.has(b) || /~[a-z]/i.test(k) || !st || typeof st !== "object" || !st.tries || st.ok !== false) return;
+          if (!/^(a\d+-\w+-\d+|tp-\w+-\d+|ex[AB]\d+)$/.test(b)) return; got.add(b); keep(b, r.id); (SQ[r.id] || (SQ[r.id] = [])).push(b); }); }
       Object.keys(state).forEach((k) => { if (k === "np" || k === "npFb") return; if (hit(k) && secOfKey(k) && state[k] && typeof state[k] === "object") delete state[k]; });
       ["np", "npFb"].forEach((o) => { if (state[o]) Object.keys(state[o]).forEach((k) => { if (whole(k)) delete state[o][k]; }); });
       if (!fin && secs.includes("ext")) delete state.ext; if (!fin && secs.includes("practice")) delete state.tier;
@@ -5129,7 +5133,7 @@ const RELEARN = (() => {
   const simQ = (slot, ver) => { try { return typeof SIM === "object" && SIM ? usable(SIM.make(slot, ver)) : null; } catch (e) { return null; } };
   const pcQ = (k, n, q) => { try { if (!PCHAIN.can(k)) return null; const f = PCHAIN.fresh(k, n, q || ""); return f ? usable(PCHAIN.build(k, f)) : null; } catch (e) { return null; } };
   const was = (b) => (state.redoWas || {})[b] || null;
-  const openRow = (b) => (REDO.list || []).find((r) => (r.status || "open") === "open" && (r.parts || []).includes("q:" + b));
+  const openRow = (b) => (REDO.list || []).find((r) => (r.status || "open") === "open" && ((r.parts || []).includes("q:" + b) || ((state.redoSecQ || {})[r.id] || []).includes(b)));
   // question n of step 4. The first is the page's own new question (so the side-by-side shows it answered); then the other
   // questions on the same objective and level take turns, each with new numbers (practice: the same question, new numbers, in between)
   function qAt(b, n) {
@@ -5320,29 +5324,41 @@ const RELEARN = (() => {
   };
   // opened from their home page (Do next, To redo): #student-relearn=<question>,<question>…
   // Only the Relearn page shows, over the lesson: one button per question their teacher asked for, each opening its own carousel.
-  R.boot = () => { let m = null; try { m = location.hash.match(/^#student-relearn=(.+)$/); } catch (e) { /* none */ } if (!m) return;
-    const ks = [...new Set(decodeURIComponent(m[1]).split(",").map((x) => x.split("~")[0].trim()).filter(Boolean))]; if (!ks.length) return;
-    setHash("#student"); document.body.classList.add("rl-only");
+  R.boot = () => { let m = null; const SK = "jw-rl-hub:" + L.id; try { m = location.hash.match(/^#student-relearn=(.+)$/); } catch (e) { /* none */ }
+    if (m) { try { sessionStorage.setItem(SK, m[1]); } catch (e) { /* the address is enough */ } } else { try { const v = sessionStorage.getItem(SK); if (v) m = [null, v]; } catch (e) { /* none */ } } if (!m) return;
+    const toks = [...new Set(decodeURIComponent(m[1]).split(",").map((x) => x.split("~")[0].trim()).filter(Boolean))]; if (!toks.length) return;
+    document.body.classList.add("rl-only"); // the address stays until they leave: the lesson reloads itself the first time a redo arrives, and must come back here
     const hub = document.createElement("div"); hub.className = "rl-hub"; document.body.appendChild(hub);
+    const SEC = { donow: "Do Now", practice: "Practice", exit: "Exit ticket", ext: "Extension", all: "The whole lesson" }, secName = (x) => SEC[x] || (/^p\d+$/.test(x) ? `L.O.${x.slice(1)}` : x);
     let n = 0, ready = false;
     const st = (b) => (state.relearn || {})[b] || {}, ok = (b) => R.can(b) || !!st(b).end;
-    const leave = (b) => { R.hub = null; hub.remove(); document.body.classList.remove("rl-only"); if (b) setTimeout(() => jumpTo(b), 300); };
+    const rows = () => (REDO.list || []).filter((r) => (r.status || "open") === "open");
+    // each part asked for: a question, or a section expanded into the questions they got wrong in it
+    const groups = () => toks.map((t) => { if (t[0] !== "@") return { name: null, ks: [t] }; const sc = t.slice(1), SQ = state.redoSecQ || {};
+      const ks = [...new Set(rows().filter((r) => R_secs(r).includes(sc)).flatMap((r) => (SQ[r.id] || []).filter((b) => secOfKey(b) === sc)))]; return { name: secName(sc), sc, ks }; });
+    const R_secs = (r) => ((r.parts || []).includes("all") ? ["donow", ...(L.cycles || []).map((_, i) => `p${i + 1}`), "practice", "exit"] : r.parts || []);
+    const leave = (sc, b) => { try { sessionStorage.removeItem(SK); } catch (e) { /* none */ } R.hub = null; hub.remove(); document.body.classList.remove("rl-only"); setHash("#student"); if (b) setTimeout(() => jumpTo(b), 300); else if (sc) setTimeout(() => { const t = document.querySelector(`#student .tabs button[data-sec="${sc}"]`); if (t) t.click(); }, 300); };
+    const rowHTML = (b) => { const S = st(b), can = ok(b), pv = String((was(b) || {}).q || (QTEXT[b] || {}).q || "").replace(/<[^>]+>/g, " ").replace(/\$/g, "").replace(/\s+/g, " ").trim(),
+      tag = S.end === "done" ? `<span class="rl-tag ok">Done</span>` : S.end ? `<span class="rl-tag no">Your teacher will help</span>` : S.step > 1 ? `<span class="rl-tag">Started</span>` : "";
+      return `<div class="rl-hubrow"><div><b>${esc(qName(b))}</b>${tag}${pv ? `<div class="rl-mut rl-pv">${esc(pv.length > 140 ? pv.slice(0, 137) + "…" : pv)}</div>` : ""}</div>${can ? `<button type="button" class="rl-btn${S.end ? "" : " rl-go"}" data-rl="${esc(b)}">${S.end ? "Look again" : S.step > 1 ? "Carry on" : "Start"}</button>` : `<span class="rl-mut">Not ready on this Chromebook</span>`}</div>`; };
     function draw() {
       if (!hub.isConnected) return;
-      if (!ready) { hub.innerHTML = `<div class="rl-hubin"><h1>Relearn · ${esc(L.id)}</h1><p class="rl-mut">${n > 40 ? "Your questions didn't load. You may need to sign in first." : "Getting your questions ready…"}</p>${n > 40 ? `<button type="button" class="rl-btn rl-go" data-lesson>Show the lesson so I can sign in</button>` : ""}</div>`;
+      if (!ready) { hub.innerHTML = `<div class="rl-hubin"><h1>Relearn · ${esc(L.id)}</h1><p class="rl-mut">${n > 40 ? "Your questions didn't load. You may need to sign in first." : "Getting your questions ready…"}</p>${n > 40 ? `<button type="button" class="rl-btn rl-go" data-lesson>Sign in</button>` : ""}</div>`;
         const lb = hub.querySelector("[data-lesson]"); if (lb) lb.onclick = () => leave(); return; }
-      const row = ks.map(openRow).find(Boolean) || (REDO.list || []).find((r) => (r.parts || []).some((p) => ks.includes(String(p).slice(2)))) || {};
-      const all = ks.every((b) => st(b).end);
+      const G = groups(), all = G.flatMap((g) => g.ks), notes = [...new Set(rows().map((r) => r.note).filter(Boolean))], fin = all.length && all.every((b) => st(b).end);
       hub.innerHTML = `<div class="rl-hubin"><h1>Relearn · ${esc(L.id)} ${esc(L.title || "")}</h1>
-        <p class="rl-mut">${all ? "You've done them all. Your teacher can see how you got on." : `Your teacher has asked you to relearn ${ks.length === 1 ? "this question" : `these ${ks.length} questions`}. For each one: the method, the common mistakes, then new questions until you get 3 right in a row.`}</p>
-        ${row.note ? `<div class="rl-card rl-teach"><div class="rl-lab">YOUR TEACHER</div><div>${esc(row.note)}</div></div>` : ""}
-        <div class="rl-hublist">${ks.map((b) => { const S = st(b), can = ok(b), lab = qName(b), pv = String((was(b) || {}).q || (QTEXT[b] || {}).q || "").replace(/<[^>]+>/g, " ").replace(/\$/g, "").trim(), tag = S.end === "done" ? `<span class="rl-tag ok">Done</span>` : S.end ? `<span class="rl-tag no">Your teacher will help</span>` : S.step > 1 ? `<span class="rl-tag">Started</span>` : "";
-          return `<div class="rl-hubrow"><div><b>${esc(lab)}</b>${tag}${pv ? `<div class="rl-mut rl-pv">${esc(pv.length > 140 ? pv.slice(0, 137) + "…" : pv)}</div>` : ""}</div>${can ? `<button type="button" class="rl-btn${S.end ? "" : " rl-go"}" data-rl="${esc(b)}">${S.end === "done" ? "Look again" : S.end ? "Look again" : S.step > 1 ? "Carry on" : "Start"}</button>` : `<button type="button" class="rl-btn" data-jump="${esc(b)}">Open it in the lesson</button>`}</div>`; }).join("")}</div></div>`;
+        <p class="rl-mut">${fin ? "You've done them all. Your teacher can see how you got on." : `Your teacher has asked you to relearn ${all.length === 1 ? "this question" : `these ${all.length} questions`}. Pick one to start. Each one goes through the method, the common mistakes, then new questions until you get 3 right in a row.`}</p>
+        ${notes.length ? `<div class="rl-card rl-teach"><div class="rl-lab">YOUR TEACHER</div><div>${esc(notes.join(" "))}</div></div>` : ""}
+        ${G.filter((g) => !g.name).length ? `<div class="rl-hublist">${G.filter((g) => !g.name).map((g) => rowHTML(g.ks[0])).join("")}</div>` : ""}
+        ${G.filter((g) => g.name).map((g) => `<h2 class="rl-hubh">${esc(g.name)}</h2>${g.ks.length ? `<div class="rl-hublist">${g.ks.map(rowHTML).join("")}</div>` : `<div class="rl-hubrow"><div class="rl-mut">Nothing you got wrong here to relearn: your teacher wants you to do this part again.</div><button type="button" class="rl-btn" data-sec="${esc(g.sc)}">Do it now</button></div>`}`).join("")}</div>`;
       hub.querySelectorAll("[data-rl]").forEach((x) => (x.onclick = () => R.open(x.dataset.rl)));
-      hub.querySelectorAll("[data-jump]").forEach((x) => (x.onclick = () => leave(x.dataset.jump)));
+      hub.querySelectorAll("[data-sec]").forEach((x) => (x.onclick = () => leave(x.dataset.sec)));
     }
     R.hub = draw;
-    const tick = () => { if (ks.some(ok) && (ks.every(ok) || n > 12)) { ready = true; draw(); const first = ks.length === 1 && ok(ks[0]) && !st(ks[0]).end ? ks[0] : null; if (first) setTimeout(() => R.open(first), 250); return; } n++; draw(); if (n <= 40) setTimeout(tick, 300); };
+    const keysNow = () => groups().flatMap((g) => g.ks);
+    const tick = () => { const ks = keysNow(), loaded = Array.isArray(REDO.list) && REDO.list.length;
+      if (loaded && (ks.length ? ks.every(ok) || n > 12 : n > 8)) { ready = true; draw(); if (toks.length === 1 && ks.length === 1 && ok(ks[0]) && !st(ks[0]).end) setTimeout(() => R.open(ks[0]), 250); return; }
+      n++; draw(); if (n <= 40) setTimeout(tick, 300); };
     draw(); setTimeout(tick, 600); };
   return R;
 })();
