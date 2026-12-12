@@ -3448,6 +3448,7 @@ function redoPairs(root) {
 // ---- the Do Now a class gets: this lesson's own four questions (spaced), the class's own mistakes, or a mix of both ----
 // Code.gs makes it the first time anyone in the class opens the lesson (the class's usual choice), the same for everyone; the teacher
 // can switch it on the Do Now slide. Each question is a whole question from an earlier lesson, with new numbers where it has them.
+let DNSET_WORK = null; // the lesson's own 'working needed' flags for its Do Now
 const DNSET = (() => {
   const own = L.doNow.map((d) => Object.assign({}, d)), ownC = (CHECKS.doNow || []).map((c) => c), MODES = { spaced: "Spaced", mistakes: "Our mistakes", mix: "Mix" };
   let cur = null, busy = false, tCls = "", classes = null;
@@ -3455,7 +3456,7 @@ const DNSET = (() => {
   const cardsHTML = () => L.doNow.map((d, i) => `<div class="card"><div class="small" style="color:var(--blue);font-weight:800">${i + 1} · ${esc(d.tag)}</div><div class="mid">${tex(d.q)}</div>${d.line ? `<div class="svgwrap" style="max-width:460px">${numberLine(d.line)}</div>` : ""}${d.graph ? `<div class="svgwrap" style="max-width:300px;background:#fff;border-radius:12px;padding:4px">${graph(d.graph, 300)}</div>` : ""}<div class="ans rv" style="margin-top:8px">${tex(d.a)}</div></div>`).join("");
   function set(s, quiet) { // s: { mode, made, qs: [question or null] × 4 } (null: the lesson's own question)
     cur = s && s.qs ? s : null;
-    L.doNow.forEach((_, i) => { const q = cur && cur.qs[i]; L.doNow[i] = q ? { tag: q.tag, q: q.q, a: q.a, graph: q.graph || null, line: q.line || null, src: q.src, why: q.why } : Object.assign({}, own[i]); CHECKS.doNow[i] = q ? q.parts : ownC[i]; });
+    const w0 = DNSET_WORK || (DNSET_WORK = Object.assign({}, L.work || {})); if (!L.work) L.work = {}; L.doNow.forEach((_, i) => { const q = cur && cur.qs[i]; if (q) L.work[`dn${i}`] = false; else if (`dn${i}` in w0) L.work[`dn${i}`] = w0[`dn${i}`]; else delete L.work[`dn${i}`]; L.doNow[i] = q ? { tag: q.tag, q: q.q, a: q.a, graph: q.graph || null, line: q.line || null, src: q.src, why: q.why } : Object.assign({}, own[i]); CHECKS.doNow[i] = q ? q.parts : ownC[i]; });
     if (!quiet) redraw();
   }
   function keep(s) { // a student's Do Now changed: answers to questions that are no longer there are cleared
@@ -6481,7 +6482,7 @@ function chapterStats() {
     qs = gather().filter((r) => r.key && /^(donow|p\d+|practice|exit)$/.test(secOfKey(r.key) || "")).map((r) => { const [t0, t1, n] = when(r.key), prev = t0 ? allT.filter((x) => x < t0).pop() : 0;
       return { k: r.key, s: r.sec, l: r.label, r: r.ok ? ((r.first !== undefined ? r.first : r.status && /first try|Correct$|Marked ✓/.test(r.status)) ? 1 : 2) : r.tried ? 3 : 0, n, t0, t1, g: t0 && prev ? Math.round((t0 - prev) / 1000) : null }; }).slice(0, 150); } catch (e) { qs = []; } // n: tries; t0/t1: first and last answer; g: seconds since the answer before it
   let req = []; try { req = reqItems(); } catch (e) { req = []; }
-  return { v: 5, los, exit, dn, fb, tiers, mc, exitB, time, ext, help, prac, qs, req, pads: Object.keys(state.np || {}).filter((k) => NP.has(k)).length, np: (() => { try { const S = NP.set(); return { paper: S.paper, style: S.style, gap: S.gap, pen: S.pen, size: S.size, left: S.left, font: S.font }; } catch (e) { return null; } })() }; // np: their notepad settings, so Fix my mistakes and the teacher's marking use the same paper
+  return { v: 5, los, exit, dn, fb, tiers, mc, exitB, time, ext, help, prac, qs, req, pads: Object.keys(state.np || {}).filter((k) => NP.has(k)).length, np: (() => { try { const S = NP.set(); return { paper: S.paper, style: S.style, gap: S.gap, pen: S.pen, size: S.size, left: S.left, font: S.font, steady: S.steady }; } catch (e) { return null; } })() }; // np: their notepad settings, so Fix my mistakes and the teacher's marking use the same paper
 }
 async function liveHandin(name, cls, score, pb) { // tries up to three times: a whole class handing in at once can keep the script busy for a moment
   let last = null;

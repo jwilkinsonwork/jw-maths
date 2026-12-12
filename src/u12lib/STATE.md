@@ -412,3 +412,5 @@ Design for the rest:
 - pad.js: opts.set draws their paper (colour; lined/squared/dots/iso/plain; spacing); student pad gets their pen colour + size (4 sizes like the notepad); set is saved inside the ink JSON, so the teacher's marking pad (staff markFix base ink) and book pictures (books.js inkImg) show the same paper. PAD.fromStats(stats).
 - home.js npSetOf(lesson): latest hand-in's stats, else this Chromebook's saved lesson (<lesson>-student npSet). Used on Fix my mistakes and the reply/redo pad; easy-read font carries to the typed answer.
 - books.js: teacher's feedback pad over the book page uses the student's paper (from X.c.stats).
+- Pad also carries steady pen (same smoothing as the notepad, student pad only) and left-handed (tools on the right). Stats np now includes steady.
+- FIX: Do Now 'working needed' flags (L.work dnN) followed the SLOT; in Our mistakes / Mix a swapped-in question inherited the gate. DNSET now clears dnN for swapped slots and restores the lesson's own flags in Spaced.
