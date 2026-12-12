@@ -425,3 +425,5 @@ Design for the rest:
 - lesson.html openWdTally: fetches ?t=classes; "Not answered yet" group lists joined-but-not-sent students, then class-list students not in the lesson (dashed chips). Anonymous "Student n" unless Show names; clicking a not-answered chip shows/hides that name.
 - Work view: "👁 Reveal who" / "🙈 Hide name" button (per student, remembered while the panel is open; "Write on it" appears once revealed).
 - No Code.gs change. All 68 lessons + manifest uploaded.
+
+- Later the same evening: icons removed from the We do slide buttons (Whiteboard, Class answers) and the Class answers panel/work view; plain words only ("(changed)" replaces ✎, Previous/Next/Close replace arrows and ✕). .wd-btn right 178px.
