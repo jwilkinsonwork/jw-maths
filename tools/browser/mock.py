@@ -39,7 +39,7 @@ def who(q, login=False):
 RESETS = {}; SRESETS = {}; REDO = []
 SETS = []; RULES = {}; HOLS = []; EXCUSED = []; MARKS = {}; QF = []; SKIPPED = set()
 def rule_of(c):
-    r = RULES.get(c.upper(), {}); return {"level": r.get("level", 1), "due": r.get("due", "monday"), "thr": r.get("thr", 60), "ask": int(r.get("ask", 0) or 0)}
+    r = RULES.get(c.upper(), {}); return {"level": r.get("level", 1), "due": r.get("due", "monday"), "thr": r.get("thr", 60), "ask": int(r.get("ask", 0) or 0), "dnMode": r.get("dnMode", "spaced"), "dnThr": int(r.get("dnThr", 30))}
 def next_monday(ms):
     import datetime
     d = datetime.datetime.utcfromtimestamp(ms / 1000).date(); add = 7 - d.weekday()
@@ -170,6 +170,22 @@ def roster_for(w):
         out.append({"cls": c, "owner": ow, "ownerName": "Owner" if ow == OWNER["user"] else acc.get(ow, ow), "mine": ow == w["user"] or (w["role"] == "owner" and not OWNERS.get(c)), "students": st})
     return out
 
+
+DNS = {}; DNMODE = {}; DNLOG = []
+_DNB = None
+def dn_bank():
+    global _DNB
+    if _DNB is None: _DNB = json.load(open("/home/claude/web/recap_bank.json"))
+    return _DNB
+def dn_make(cls, L, mode):
+    mode = mode or DNMODE.get(cls, "spaced"); qs = [None] * 4
+    if mode != "spaced":
+        B = dn_bank(); picks = [("U12-L1", "a0-red-0", "mistake"), ("U11-L5", "a1-red-2", "tag"), ("U11-L10", "a0-yellow-1", "mistake"), ("U12-L2", "a1-yellow-0", "mistake")]
+        slot = ["LAST LESSON", "LAST WEEK", "LAST MONTH", "LAST YEAR"]; why = {"tag": "MISCONCEPTION", "mistake": "OUR MISTAKES"}
+        for n, (LL, k, w) in enumerate(picks[:3] if mode == "mix" else picks):
+            v = B[LL]["i"][k]["v"][0]
+            qs[n] = {"src": LL + "|" + k, "why": w, "tag": (slot[n] if mode == "mix" else why[w]) + " · " + LL.replace("-", " ") + " " + B[LL]["t"], "q": v["q"], "a": v["a"], "parts": v["p"], "graph": v.get("g"), "line": v.get("line")}
+    DNS[(cls, L)] = {"mode": mode, "made": now_ms(), "qs": qs}; return DNS[(cls, L)]
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def send(self, o):
@@ -438,7 +454,7 @@ class H(BaseHTTPRequestHandler):
             for k, v in MARKS.items():
                 if k.split("|")[0] in cl: mk[k] = v
             rdo = [{"cls": r["cls"], "name": r["name"], "lesson": str(r["lesson"]).upper(), "at": r["at"], "parts": r["parts"], "auto": 1 if str(r.get("by", "")).startswith("auto") else 0} for r in REDO if r["status"] == "open" and r["cls"] in cl]
-            return self.send({"ok": True, "now": now_ms(), "autoLast": AUTOLAST.get("x"), "redo": rdo, "canEdit": [c for c in cl if may_edit(w, c)], "rules": {c: rule_of(c) for c in cl}, "holidays": HOLS, "sets": sets, "students": studs, "work": work, "excused": [e for e in EXCUSED if e.split("|")[0] in cl], "marks": mk, "links": [{"id": l.get("id"), "title": l.get("title", ""), "unit": l.get("unit", ""), "url": l.get("url", "")} for l in LINKS]})
+            return self.send({"dn": {c: {"reteach": [{"src": "U11-L10|a0-yellow-1", "title": "Interior and exterior angles of regular polygons", "label": "L.O.1 yellow Q2", "pct": 55, "shown": 3}] if c == "8X2" else [], "active": 3, "secured": 2, "done": 1} for c in cl}, "ok": True, "now": now_ms(), "autoLast": AUTOLAST.get("x"), "redo": rdo, "canEdit": [c for c in cl if may_edit(w, c)], "rules": {c: rule_of(c) for c in cl}, "holidays": HOLS, "sets": sets, "students": studs, "work": work, "excused": [e for e in EXCUSED if e.split("|")[0] in cl], "marks": mk, "links": [{"id": l.get("id"), "title": l.get("title", ""), "unit": l.get("unit", ""), "url": l.get("url", "")} for l in LINKS]})
         if q.get("t") == "qview":
             w = who(q); c = (q.get("cls") or "").upper(); key = q.get("q"); les = q.get("lesson")
             if not may_see(w, c): return self.send({"ok": False, "error": "key"})
@@ -459,6 +475,11 @@ class H(BaseHTTPRequestHandler):
             if not w: return self.send({"ok": False, "error": "key"})
             L = (q.get("lesson") or "").upper(); k = q.get("q") or ""
             return self.send({"ok": True, "tags": [dict(x, name=x["name"] if may_edit(w, x["cls"]) else "") for x in TAGS if x["lesson"] == L and (not k or x["k"] == k)]})
+        if q.get("t") == "dnlog": return self.send({"ok": True, "log": DNLOG, "def": DNMODE})
+        if q.get("t") == "dnset":
+            cls = (q.get("cls") or "").upper(); L = (q.get("lesson") or "").upper()
+            x = DNS.get((cls, L)) or dn_make(cls, L, "")
+            return self.send(dict({"ok": True, "cls": cls, "def": DNMODE.get(cls, "spaced")}, **x))
         if q.get("t") == "mtget":
             if q.get("code") and not can_view(q): return self.send({"ok": False, "error": "code"})
             return self.send({"ok": True, "tags": [x for x in TAGS if x["cls"] == (q.get("cls") or "").upper() and nk(x["name"]) == nk(q.get("name")) and x["lesson"] == (q.get("lesson") or "").upper()]})
@@ -520,7 +541,7 @@ class H(BaseHTTPRequestHandler):
                     if i in s2["mem"] and not m[i].get("int"): m[i]["int"] = gb
             wt = {k: v for k, v in (m.get(i, {}).get("wt") or {}).items() if v > now}
             rv = REV.get(d["lesson"], {}); rev = {q: v["at"] for q, v in rv.items() if not v["cls"] or v["cls"] == d["cls"].upper()}
-            return self.send({"ok": True, "mt": MT.get((d["lesson"].upper(), i.upper().split("|")[0] + "|" + d["name"]), 0), "offon": offon, "offok": offok, "ack": m.get(i, {}).get("ack", 0), "fb": m.get(i, {}).get("fbi", {}), "wt": wt, "rev": rev, "int": m.get(i, {}).get("int", 0), "mon": {"on": 1 if MON.get(d["lesson"], {}).get("until", 0) > now else 0, "me": 1 if MON.get(d["lesson"], {}).get("until", 0) > now and MON.get(d["lesson"], {}).get("focus") == i else 0}, "now": now})
+            dnx = DNS.get((d["cls"].upper(), d["lesson"].upper())); return self.send({"dnv": dnx["made"] if dnx else 0, "ok": True, "mt": MT.get((d["lesson"].upper(), i.upper().split("|")[0] + "|" + d["name"]), 0), "offon": offon, "offok": offok, "ack": m.get(i, {}).get("ack", 0), "fb": m.get(i, {}).get("fbi", {}), "wt": wt, "rev": rev, "int": m.get(i, {}).get("int", 0), "mon": {"on": 1 if MON.get(d["lesson"], {}).get("until", 0) > now else 0, "me": 1 if MON.get(d["lesson"], {}).get("until", 0) > now and MON.get(d["lesson"], {}).get("focus") == i else 0}, "now": now})
         if d.get("t") == "mon":
             if d.get("key") != KEY: return self.send({"ok": False, "error": "key"})
             MON[d["lesson"]] = {"until": int(time.time()*1000) + 40000 if d.get("on") else 0, "focus": d.get("focus") or ""}; return self.send({"ok": True})
@@ -842,7 +863,14 @@ class H(BaseHTTPRequestHandler):
                 MT[(L, x["cls"].upper() + "|" + x["name"])] = now_ms()
                 if d.get("redo"): REDO.append({"id": uuid.uuid4().hex[:12], "at": now_ms(), "cls": x["cls"].upper(), "name": x["name"], "lesson": d["lesson"], "title": d.get("title", ""), "parts": ["q:" + k], "note": "Your teacher's feedback: " + d["tag"], "status": "open", "done": 0, "labels": {}})
             return self.send({"ok": True, "n": len(ps)})
+        if d.get("t") == "dnretaught": DNLOG.append(("retaught", d.get("cls"), d.get("src"))); return self.send({"ok": True})
+        if d.get("t") == "dnmode":
+            w = who(d)
+            if not may_edit(w, d.get("cls")): return self.send({"ok": False, "error": "key"})
+            cls = d["cls"].upper(); x = dn_make(cls, d["lesson"].upper(), d.get("mode") or ""); DNLOG.append(("mode", cls, x["mode"]))
+            return self.send(dict({"ok": True, "cls": cls, "def": DNMODE.get(cls, "spaced")}, **x))
         if d.get("t") == "mtdone":
+            if d.get("src"): DNLOG.append(("mtdone", d.get("name"), d.get("src")))
             for x in TAGS:
                 if x["id"] == d.get("id") and x["cls"] == (d.get("cls") or "").upper() and nk(x["name"]) == nk(d.get("name")): x["st"] = "done"
             return self.send({"ok": True})
@@ -880,8 +908,9 @@ class H(BaseHTTPRequestHandler):
                 x = {"id": uuid.uuid4().hex[:12], "at": at, "cls": c, "lesson": d["lesson"].upper(), "title": d.get("title", ""), "unit": d.get("unit", ""), "due": due, "by": w["user"]}; SETS.append(x); return self.send({"ok": True, "set": x})
             if t == "classrule":
                 r = rule_of(c)
-                for f in ("level", "due", "thr", "ask"):
+                for f in ("level", "due", "thr", "ask", "dnMode", "dnThr"):
                     if f in d: r[f] = d[f]
+                if "dnMode" in d: DNMODE[c] = d["dnMode"]
                 RULES[c] = r; return self.send({"ok": True, "rule": r})
             if t == "level":
                 for n in (d.get("names") or [d.get("name")]):

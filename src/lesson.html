@@ -939,6 +939,11 @@ html.jw-dark .katex img { filter: none; }
 #darkBtn { flex: none; width: 38px; height: 34px; display: inline-flex; align-items: center; justify-content: center; background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.45); border-radius: 8px; padding: 0; font: 400 18px/1 var(--body); cursor: pointer; }
 #darkBtn:hover { background: rgba(255,255,255,.12); }
 @media print { html.jw-dark, html.jw-dark img, html.jw-dark video, html.jw-dark iframe, html.jw-dark .topbar, html.jw-dark .jw-keep { filter: none; } }
+.dn-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -6px 0 8px; font-size: 13px; color: var(--ink2, #555); } .dn-pick:empty { display: none; }
+.dn-pick select { font: inherit; padding: 3px 6px; border-radius: 8px; border: 1px solid #C9D3D6; margin-left: 4px; }
+.dn-pk-m { display: inline-flex; border: 1px solid #C9D3D6; border-radius: 999px; overflow: hidden; } .dn-pk-m button { font: inherit; font-weight: 700; border: 0; background: transparent; padding: 4px 12px; cursor: pointer; color: inherit; } .dn-pk-m button[aria-pressed=true] { background: var(--pet, #0F3D45); color: #fff; }
+.dn-pk-n { font-style: italic; } .dn-src { margin: -4px 0 6px; font-weight: 700; letter-spacing: .02em; }
+@media print { .dn-pick { display: none; } }
 </style>
 </head>
 <body>
@@ -1783,7 +1788,7 @@ function mountBuildUp(host, B, { big = false, store = null } = {}) {
 
 function buildSlides() {
   // the Do Now opens the lesson; the lesson title sits at the top of it
-  slide("donow", "Do Now", `<div class="dn-title"><div class="dn-unit">${esc(L.unit || "Year 8 · Linear graphs")} · ${esc(L.id)}</div><h1>${tex(L.title)}</h1><div class="dn-date">${new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</div></div>` + head("donow", "Do Now", 5).replace("<h2>Do Now</h2>", `<h2>Do Now</h2><span class="dn-ins">Write the date and title, then answer in your book.</span>`) + `<div class="grid2 fit dn-grid" style="flex:1">${L.doNow.map((d, i) => `<div class="card"><div class="small" style="color:var(--blue);font-weight:800">${i + 1} · ${esc(d.tag)}</div><div class="mid">${tex(d.q)}</div>${d.line ? `<div class="svgwrap" style="max-width:460px">${numberLine(d.line)}</div>` : ""}<div class="ans rv" style="margin-top:8px">${tex(d.a)}</div></div>`).join("")}</div>`);
+  slide("donow", "Do Now", `<div class="dn-title"><div class="dn-unit">${esc(L.unit || "Year 8 · Linear graphs")} · ${esc(L.id)}</div><h1>${tex(L.title)}</h1><div class="dn-date">${new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</div></div>` + head("donow", "Do Now", 5).replace("<h2>Do Now</h2>", `<h2>Do Now</h2><span class="dn-ins">Write the date and title, then answer in your book.</span>`) + `<div class="dn-pick" data-dnpick></div><div class="grid2 fit dn-grid" style="flex:1">${DNSET.cardsHTML()}</div>`);
   slide("obj", "Today's learning objectives", head("obj", "Today's learning objectives") + (L.prereq && L.prereq.length ? `<button class="kw-matchbtn pq-btn" type="button" aria-label="Show the prerequisite knowledge for this lesson">⟲ Prerequisite knowledge</button>` : "") + `<div class="sbody">${L.objectives.map((o) => `<div class="col card"><div style="display:flex;align-items:center;gap:12px"><span class="badge" style="background:var(--coral)">${o.n}</span><div class="mid" style="font-weight:800">${tex(o.head)}</div></div><div class="small">${tex(o.text)}</div>${objExit(o.n - 1)}</div>`).join("")}</div>`);
   slide("kw", "Key words", head("kw", "Key words") + `<button class="kw-matchbtn" type="button" aria-label="Open the match the definitions exercise">⇄ Match the definitions</button><div class="small muted" style="margin:-8px 0 10px"><i>Click a word to flip it. Click again to flip it back.</i></div><div class="kwgrid">${kwCards()}</div>`);
   slide("explore", `Explore: ${L.explore.title}`, head("explore", `Explore: ${L.explore.title}`) + `<div class="sbody"><div class="explorer-host" style="flex:1" data-explorer></div><div class="card small" style="width:300px"><b style="color:var(--coral)">Ask the class</b><ol style="padding-left:20px">${L.explore.prompts.map((p) => `<li style="margin-bottom:8px">${tex(p)}</li>`).join("")}</ol></div></div>`, { explorer: true });
@@ -2395,7 +2400,7 @@ function printDoc(key) {
   const GQ = GRAPHQ;
   let h = `<div class="pr-doc${K ? " key" : ""}"><header class="pr-head"><div><div class="pr-unit">${esc(L.unit || "")} · ${esc(L.id)}</div><h1>${tex(L.title)}${K ? " · Answer key" : ""}</h1></div>${K ? "" : `<div class="pr-who">Name ____________________<br>Date ____________ Class ______</div>`}</header>`;
   h += `<div class="pr-obj"><b>Learning objectives</b><ol>${L.objectives.map((o) => `<li>${tex(o.text)}</li>`).join("")}</ol></div>`;
-  h += `<section><h2>Do Now</h2><ol class="pr-list">${L.doNow.map((d) => `<li class="pr-q">${tex(d.qText || d.q)}${d.line ? `<div class="pr-graph" style="width:90mm">${numberLine(d.line, 420)}</div>` : ""}${ans(d.a)}${sp(14)}</li>`).join("")}</ol></section>`;
+  h += `<section><h2>Do Now</h2><ol class="pr-list">${L.doNow.map((d) => `<li class="pr-q">${tex(d.qText || d.q)}${d.line ? `<div class="pr-graph" style="width:90mm">${numberLine(d.line, 420)}</div>` : ""}${d.graph ? `<div class="pr-graph" style="width:70mm">${graph(d.graph, 300)}</div>` : ""}${ans(d.a)}${sp(14)}</li>`).join("")}</ol></section>`;
   L.cycles.forEach((cy, ci) => {
     h += `<section class="pr-part"><h2>L.O.${ci + 1}: ${tex(cy.title)}</h2>`;
     if (cy.cloze) h += cloze(cy.cloze);
@@ -2495,6 +2500,7 @@ setTimeout(() => { try { RT.ready.then(() => { ccSync(); // RT is defined furthe
 // the student's side: the teacher's lock (frosted glass over the lesson) and "bring class"
 let ccLast = null, ccT = null;
 function ccStudent(m) {
+  if (m && m.dn) DNSET.nudge(m.dn); // the teacher changed the Do Now for my class
   ccLast = m || null; ccLockApply(); if (!ccT) ccT = setInterval(ccLockApply, 10000);
   const nq = m && m.np; if (nq && nq.at && nq.at !== state.npPull && Math.abs(Date.now() - nq.at) < 120000 && nq.h === mtHash(String(state.cls || "").toUpperCase() + "|" + String(state.name || "").trim())) { state.npPull = nq.at; save(); setTimeout(() => npPulled(nq.k), 80); } // the teacher opened my notepad from my help request
   const mt = m && m.mt; if (mt && mt.at && mt.at !== state.mtNudge && Array.isArray(mt.h) && mt.h.includes(mtHash(String(state.cls || "").toUpperCase() + "|" + String(state.name || "").trim()))) { state.mtNudge = mt.at; save(); setTimeout(mtPull, 300 + Math.random() * 1500); } // a tag for me: collect it now
@@ -3385,6 +3391,66 @@ function redoPairs(root) {
     const p = document.createElement("div"); p.className = "rd-pair"; q.before(p); p.appendChild(redoOld(w));
     const nw = document.createElement("div"); nw.className = "rd-new"; nw.innerHTML = `<div class="rd-h">${w.ver || w.gen || w.twin ? "New question" : "Try it again"}</div>`; nw.appendChild(q); p.appendChild(nw); });
 }
+// ---- the Do Now a class gets: this lesson's own four questions (spaced), the class's own mistakes, or a mix of both ----
+// Code.gs makes it the first time anyone in the class opens the lesson (the class's usual choice), the same for everyone; the teacher
+// can switch it on the Do Now slide. Each question is a whole question from an earlier lesson, with new numbers where it has them.
+const DNSET = (() => {
+  const own = L.doNow.map((d) => Object.assign({}, d)), ownC = (CHECKS.doNow || []).map((c) => c), MODES = { spaced: "Spaced", mistakes: "Our mistakes", mix: "Mix" };
+  let cur = null, busy = false, tCls = "", classes = null;
+  const isT = () => { const t = document.getElementById("teacher"); return !!t && !t.classList.contains("hidden"); };
+  const cardsHTML = () => L.doNow.map((d, i) => `<div class="card"><div class="small" style="color:var(--blue);font-weight:800">${i + 1} · ${esc(d.tag)}</div><div class="mid">${tex(d.q)}</div>${d.line ? `<div class="svgwrap" style="max-width:460px">${numberLine(d.line)}</div>` : ""}${d.graph ? `<div class="svgwrap" style="max-width:300px;background:#fff;border-radius:12px;padding:4px">${graph(d.graph, 300)}</div>` : ""}<div class="ans rv" style="margin-top:8px">${tex(d.a)}</div></div>`).join("");
+  function set(s, quiet) { // s: { mode, made, qs: [question or null] × 4 } (null: the lesson's own question)
+    cur = s && s.qs ? s : null;
+    L.doNow.forEach((_, i) => { const q = cur && cur.qs[i]; L.doNow[i] = q ? { tag: q.tag, q: q.q, a: q.a, graph: q.graph || null, line: q.line || null, src: q.src, why: q.why } : Object.assign({}, own[i]); CHECKS.doNow[i] = q ? q.parts : ownC[i]; });
+    if (!quiet) redraw();
+  }
+  function keep(s) { // a student's Do Now changed: answers to questions that are no longer there are cleared
+    const was = state.dnQ || own.map((d) => d.q); set(s); const now = L.doNow.map((d) => d.q);
+    now.forEach((q, i) => { if (was[i] !== q) Object.keys(state).forEach((k) => { if (k === `dn${i}` || k.indexOf(`dn${i}~`) === 0) delete state[k]; }); });
+    state.dnQ = now; state.dnSet = s ? Object.assign({ lesson: L.id }, s) : null; save();
+  }
+  function redraw() {
+    const sl = slides.find((s) => s.kind === "donow"); if (sl) sl.html = sl.html.replace(/(<div class="grid2 fit dn-grid"[^>]*>)[\s\S]*$/, `$1${cardsHTML()}</div>`);
+    document.querySelectorAll(".dn-grid").forEach((g) => { g.innerHTML = cardsHTML(); }); ctl(); try { fitSlides(); } catch (e) { /* sized next time */ }
+    if (!isT() && state.sec === "donow") { const b = document.querySelector('#student .tabs button[data-sec="donow"]'); if (b) b.click(); }
+  }
+  function ctl() { // the teacher's switch on the Do Now slide
+    document.querySelectorAll("[data-dnpick]").forEach((box) => {
+      if (!LIVE.url) { box.innerHTML = ""; return; }
+      const m = cur ? cur.mode : "spaced", opts = (classes || []).map((c) => `<option${c === tCls ? " selected" : ""}>${esc(c)}</option>`).join("");
+      box.innerHTML = `<label class="dn-pk-c">Do Now for <select data-dncls aria-label="Class for this Do Now">${tCls ? "" : `<option value="">class…</option>`}${opts}</select></label>${tCls ? `<span class="dn-pk-m" role="group" aria-label="Which Do Now">${Object.keys(MODES).map((k) => `<button type="button" data-dnmode="${k}" aria-pressed="${m === k}">${MODES[k]}</button>`).join("")}</span>${busy ? `<span class="dn-pk-n">Making it…</span>` : cur && cur.def && cur.def !== m ? `<span class="dn-pk-n">${esc(tCls)} usually has ${MODES[cur.def]}</span>` : ""}` : ""}`;
+    });
+  }
+  async function load(force) { // a student: their class's Do Now for this lesson
+    if (!LIVE.url || !state.name || !state.cls || isT()) return;
+    try { const j = await (await fetch(`${LIVE.url}?` + new URLSearchParams({ t: "dnset", cls: String(state.cls).toUpperCase(), lesson: L.id }))).json(); if (!j || !j.ok) return;
+      const had = state.dnSet || {}; if (!force && had.made === j.made && had.lesson === L.id) return; keep(j.mode === "spaced" ? { mode: "spaced", made: j.made, qs: [null, null, null, null] } : j);
+      if (had.made && had.made !== j.made) { const d = document.createElement("div"); d.className = "cc-toast"; d.textContent = "📋 Your teacher has changed the Do Now."; document.body.appendChild(d); setTimeout(() => d.remove(), 5000); }
+    } catch (e) { /* the lesson's own Do Now stays */ }
+  }
+  async function teacher(cls, mode) { // the teacher picks a class (and a Do Now for it)
+    tCls = cls || ""; try { localStorage.setItem("jw-dncls", tCls); } catch (e) { /* this time only */ }
+    if (!tCls) { set(null); return; }
+    busy = true; ctl();
+    try { const j = mode ? await BOOKS.api.post({ t: "dnmode", key: BOOKS.api.key(), cls: tCls, lesson: L.id, mode }) : await BOOKS.api.get({ t: "dnset", cls: tCls, lesson: L.id });
+      busy = false; if (!j || !j.ok) { set(cur); alertBox(j && j.error === "key" ? `Only ${tCls}'s teacher can change its Do Now. Sign in as the teacher first (🔑).` : j && j.error === "unknown" ? "This needs the new Code.gs deployed." : "Couldn't get the Do Now. Try again."); return; }
+      set(j); if (mode) RT.teacher().then((ok) => ok && RT.update(RT.root() + "/mon", { dn: { at: Date.now(), cls: tCls } })).catch(() => {});
+    } catch (e) { busy = false; set(cur); alertBox("Couldn't reach the live class. Try again."); }
+  }
+  async function teacherInit() {
+    if (!LIVE.url || classes) return; classes = [];
+    try { const j = await (await fetch(`${LIVE.url}?t=classes`)).json(); classes = Object.keys((j && j.classes) || {}).sort(); } catch (e) { classes = []; }
+    let c = ""; try { c = localStorage.getItem("jw-dncls") || ""; } catch (e) { c = ""; }
+    if (c && classes.includes(c)) teacher(c); else ctl();
+  }
+  document.addEventListener("change", (e) => { const s = e.target.closest && e.target.closest("[data-dncls]"); if (s) teacher(s.value); });
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-dnmode]"); if (!b || busy) return; e.stopPropagation(); teacher(tCls, b.dataset.dnmode); }, true);
+  // a question from a misconception tag, right first time: the student's tag on it is ticked off
+  setInterval(() => { if (isT() || !LIVE.url || !state.name) return; L.doNow.forEach((d, i) => { const st = state[`dn${i}`] || {}; if (!d.src || !st.log || !st.log.length || !st.log[0].ok) return; const t = state.dnTick || (state.dnTick = {}); if (t[d.src]) return; t[d.src] = Date.now(); save();
+    fetch(LIVE.url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(Object.assign({ t: "mtdone", src: d.src, cls: state.cls, name: state.name, lesson: L.id }, state.code ? { code: state.code } : {})) }).catch(() => {}); }); }, 4000);
+  if (state.dnSet && state.dnSet.lesson === L.id && Array.isArray(state.dnSet.qs)) set(state.dnSet, true); // straight away from this device, then checked with the server
+  return { cardsHTML, load, teacherInit, ctl, made: () => (state.dnSet && state.dnSet.lesson === L.id ? state.dnSet.made : 0), nudge: (m) => { if (m && m.cls === String(state.cls || "").toUpperCase() && m.at !== state.dnNudge) { state.dnNudge = m.at; save(); setTimeout(() => load(), 300 + Math.random() * 1500); } } };
+})();
 function qCard(key, num, numCol, qText, model, parts, extra = "", retry = null) {
   const st = state[key] || (state[key] = { v: [], tries: 0 });
   QTEXT[key] = { q: qText, parts: parts || null };
@@ -3521,7 +3587,7 @@ function buildStudent() {
     donow() {
       const d = document.createElement("div");
       d.innerHTML = `<h2>Do Now</h2><p class="intro">Four questions from earlier lessons. Check each one.</p>`;
-      L.doNow.forEach((q, i) => d.appendChild(qCard(`dn${i}`, i + 1, "var(--purple)", q.qText || q.q, q.a, CHECKS.doNow[i], q.line ? `<div class="svgwrap" style="max-width:420px">${numberLine(q.line)}</div>` : "")));
+      L.doNow.forEach((q, i) => d.appendChild(qCard(`dn${i}`, i + 1, "var(--purple)", q.qText || q.q, q.a, CHECKS.doNow[i], (q.src ? `<div class="small muted dn-src">${esc(q.tag)}</div>` : "") + (q.line ? `<div class="svgwrap" style="max-width:420px">${numberLine(q.line)}</div>` : "") + (q.graph ? `<div class="svgwrap" style="max-width:300px;background:#fff;border-radius:12px;padding:6px">${graph(q.graph, 300)}</div>` : ""))));
       return d;
     },
     game() {
@@ -5740,7 +5806,7 @@ window.__live = (() => {
     if (t === "bye" && navigator.sendBeacon) { try { if (navigator.sendBeacon(LIVE.url, new Blob([body], { type: "text/plain" }))) return; } catch (e) { /* fall through */ } }
     try {
       fetch(LIVE.url, { method: "POST", headers: { "Content-Type": "text/plain" }, body, keepalive: true })
-        .then((r) => r.json()).then((j) => { if (j && "offon" in j) OFF.set(j.offon); if (j && j.offok) OFF.done(j.offok); if (j && j.ack && state.help && !state.help.seen && j.ack >= state.help.at) { state.help.seen = Date.now(); save(); helpPill(); } if (j && j.fb) NP.pullFeedback(j.fb); if (j && j.mt && j.mt > (state.mtAt || 0)) mtPull(); if (j && "mon" in j) { speed(!!(j.mon && j.mon.on)); MIRRORSEND.set(!!(j.mon && j.mon.me)); } if (j && j.wt) NP.watched(j.wt, j.now); if (j && j.rev) applyReveals(j.rev); if (j && j.int) SBOARD.check(j.int); })
+        .then((r) => r.json()).then((j) => { if (j && "offon" in j) OFF.set(j.offon); if (j && j.offok) OFF.done(j.offok); if (j && j.ack && state.help && !state.help.seen && j.ack >= state.help.at) { state.help.seen = Date.now(); save(); helpPill(); } if (j && j.fb) NP.pullFeedback(j.fb); if (j && j.mt && j.mt > (state.mtAt || 0)) mtPull(); if (j && "mon" in j) { speed(!!(j.mon && j.mon.on)); MIRRORSEND.set(!!(j.mon && j.mon.me)); } if (j && j.wt) NP.watched(j.wt, j.now); if (j && j.rev) applyReveals(j.rev); if (j && j.int) SBOARD.check(j.int); if (j && j.dnv && j.dnv !== DNSET.made()) DNSET.load(); })
         .catch(() => {}); // the next check-in follows shortly: never resend straight away
     } catch (e) { /* offline */ }
   }
@@ -5800,7 +5866,7 @@ function recheckCode() { // a student signed in on an earlier visit: if the teac
 }
 function signedIn(cls, name, code) { // the student is who they say: the lesson opens, and their saved work comes back
   const box = document.getElementById("livebar"), before = state.owner || (state.name ? String(state.cls || "").trim().toUpperCase() + "|" + String(state.name).trim() : "");
-  state.name = name; state.cls = cls; state.code = code; state.verified = true; state.signedAt = Date.now(); restoreMarked(); save();
+  state.name = name; state.cls = cls; state.code = code; state.verified = true; state.signedAt = Date.now(); restoreMarked(); save(); setTimeout(() => DNSET.load(), 600);
   if (box) { delete box.dataset.edit; delete box.dataset.changed; delete box.dataset.site; } liveBar();
   document.dispatchEvent(new CustomEvent("joined")); KEEP.restore(before);
 }
@@ -5891,7 +5957,7 @@ function liveBar() {
     return;
   }
   box.innerHTML = `<div class="lvb"><span>👋 Type your name and class to join the lesson:</span><input type="text" placeholder="Your name" aria-label="Your name" value="${esc(state.name || "")}"><input class="c" type="text" placeholder="Class" aria-label="Your class" value="${esc(state.cls || "")}"><button type="button">Join</button></div>`;
-  const [nm, cl] = box.querySelectorAll("input"), go = () => { if (!nm.value.trim()) return nm.focus(); if (!cl.value.trim()) return cl.focus(); state.name = nm.value.trim(); state.cls = cl.value.trim().toUpperCase(); restoreMarked(); save(); delete box.dataset.edit; liveBar(); const h = document.querySelector("#hiName"), c = document.querySelector("#hiClass"); if (h) h.value = state.name; if (c) c.value = state.cls; };
+  const [nm, cl] = box.querySelectorAll("input"), go = () => { if (!nm.value.trim()) return nm.focus(); if (!cl.value.trim()) return cl.focus(); state.name = nm.value.trim(); state.cls = cl.value.trim().toUpperCase(); restoreMarked(); save(); setTimeout(() => DNSET.load(), 600); delete box.dataset.edit; liveBar(); const h = document.querySelector("#hiName"), c = document.querySelector("#hiClass"); if (h) h.value = state.name; if (c) c.value = state.cls; };
   box.querySelector("button").onclick = go; [nm, cl].forEach((i) => i.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); }));
 }
 
@@ -7462,6 +7528,7 @@ let studentBuilt = false;
 function setMode(m) {
   if (STUDENT_ONLY) m = "student";
   const t = m === "teacher";
+  setTimeout(() => { try { if (t) DNSET.teacherInit(); else DNSET.load(); } catch (e) { /* the lesson's own Do Now */ } }, 900);
   try { localStorage.setItem(`${LID}-mode`, m); } catch (e) { /* storage not available */ }
   document.getElementById("teacher").classList.toggle("hidden", !t);
   document.getElementById("nav").classList.toggle("hidden", !t);
@@ -7511,7 +7578,7 @@ document.getElementById("pickBtn").onclick = () => openPicker();
 namesBtnSync();
 setInterval(paceTick, 1000);
 a11yApply();
-document.getElementById("stage").addEventListener("click", (e) => { if (e.target.closest("button, input, canvas, .explorer, .ext, .kwcard, .kw-modal, .cloze, .bu")) return; const sl = e.target.closest(".slide"); if (sl && sl.querySelector("[data-buildup]")) return; step(1); }); // tapping a Build it up slide never moves on: students draw and write on it
+document.getElementById("stage").addEventListener("click", (e) => { if (e.target.closest("button, input, select, canvas, .explorer, .ext, .kwcard, .kw-modal, .cloze, .bu, .dn-pick")) return; const sl = e.target.closest(".slide"); if (sl && sl.querySelector("[data-buildup]")) return; step(1); }); // tapping a Build it up slide never moves on: students draw and write on it
 window.addEventListener("resize", fit);
 if (STUDENT_ONLY) {
   document.querySelector(".modes").style.display = "none";

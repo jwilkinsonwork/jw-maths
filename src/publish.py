@@ -24,6 +24,14 @@ for pid in PAGES + TESTS + ['home']:
     for f in glob.glob(DIST + f'{pid}-*.html'):
         if os.path.basename(f) not in keep: os.remove(f)
     print(pid, v, len(html), 'bytes', '(changed)' if not old or old['v'] != v else '(same)')
+# the Do Now recap bank (tools/recap_bank.py makes recap_bank.json from the built lessons: run it again when lessons' questions change).
+# Not a page: Code.gs reads it from Drive as "recap <v>.json", so it isn't in files (which are copied to Firebase Hosting).
+if os.path.exists(W + 'recap_bank.json'):
+    rb = open(W + 'recap_bank.json', 'rb').read(); rv = hashlib.sha256(rb).hexdigest()[:12]; rname = f'recap-{rv}.json'
+    open(DIST + rname, 'wb').write(rb); old = man.get('recap')
+    for f in glob.glob(DIST + 'recap-*.json'):
+        if os.path.basename(f) not in ({rname} | ({old['file']} if old else set())): os.remove(f)
+    man['recap'] = {'v': rv, 'file': rname, 'size': len(rb)}; print('recap', rv, len(rb), 'bytes', '(changed)' if not old or old['v'] != rv else '(same)')
 man['built'] = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
 json.dump(man, open(man_path, 'w'), indent=1)
 
