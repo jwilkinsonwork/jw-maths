@@ -727,7 +727,9 @@ details.qt-part>summary::before,details.qt-part[open]>summary::before{content:no
   const ACTED = { fix: "✓ Sent to Fix it", redo: "✓ Sent to Relearn", ok: "✓ Marked as fine" };
   const FLASH = { fb: "✓ Feedback sent. They'll see it on their Feedback page and on their notepad in the lesson.", fix: "✓ Sent to Fix it: they do this exact question again with working. Their answer will appear here for you to mark.", redo: "✓ Sent to Relearn: back into the lesson with the method, the common mistakes and new numbers. It marks itself, and what they did appears here.", ok: "✓ Marked as fine. It's off your to-mark list." };
   const inkImg = (ink, w0) => { let d = ink; if (typeof d === "string") { try { d = JSON.parse(d); } catch (e) { return ""; } } if (!d || !(d.s || []).length) return ""; // a drawing on a blank page, as a picture
-    let h = 120; d.s.forEach((st) => { for (let i = 1; i < (st.p || []).length; i += 2) h = Math.max(h, st.p[i] + 30); }); const k = (w0 || 800) / 800, cv = document.createElement("canvas"); cv.width = 800 * k; cv.height = h * k;
+    let h = 120; d.s.forEach((st) => { for (let i = 1; i < (st.p || []).length; i += 2) h = Math.max(h, st.p[i] + 30); });
+    if (d.set && typeof PAD !== "undefined" && PAD.canvas) try { return PAD.canvas({ s: d.s, h, set: d.set }, null, w0 || 800).toDataURL("image/png"); } catch (e) { /* plain paper below */ } // on their own paper (lined, squared, colour)
+    const k = (w0 || 800) / 800, cv = document.createElement("canvas"); cv.width = 800 * k; cv.height = h * k;
     const x = cv.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, cv.width, cv.height); x.strokeStyle = "#E3E8EA"; x.lineWidth = 1; for (let y = 40 * k; y < cv.height; y += 40 * k) { x.beginPath(); x.moveTo(0, y); x.lineTo(cv.width, y); x.stroke(); }
     inkDraw(x, d, k); return cv.toDataURL("image/png"); };
   const loadImg = (src) => new Promise((ok) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
@@ -1045,7 +1047,7 @@ details.qt-part>summary{display:flex;flex-direction:column;align-items:stretch;t
       <div data-pad></div><label class="qt-l" for="qt-t">Comment</label><textarea id="qt-t" rows="3" placeholder="What did they do well? What should they do next?"></textarea>
       <div class="qt-foot"><span class="qt-n" data-n></span><span class="sp"></span><button type="button" class="go" data-save>Send feedback</button></div></div>`;
     document.body.appendChild(ov); const host = ov.querySelector("[data-pad]"), note = ov.querySelector("[data-n]"); let pad = null;
-    if (typeof PAD !== "undefined" && PAD.mount) pad = PAD.mount(host, { img: Q.img || null, pens: [["#1E8E3E", "Green"], ["#0B6B2B", "Dark green"], ["#C62828", "Red"]] }); else host.remove();
+    if (typeof PAD !== "undefined" && PAD.mount) pad = PAD.mount(host, { img: Q.img || null, set: PAD.fromStats ? PAD.fromStats(X.c.stats) : null, pens: [["#1E8E3E", "Green"], ["#0B6B2B", "Dark green"], ["#C62828", "Red"]] }); else host.remove();
     ov.querySelector("[data-x]").onclick = () => { if (pad && pad.destroy) pad.destroy(); ov.remove(); };
     ov.querySelector("[data-save]").onclick = async (e) => { const t = ov.querySelector("textarea").value.trim(), ink = pad && !pad.empty() ? pad.get() : "";
       if (!t && !ink) { note.textContent = "Write on their working or type a comment first."; return; }

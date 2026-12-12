@@ -488,6 +488,9 @@ const HOME = (() => {
   const myKey = () => `${me.cls}|${me.name}`;
   const lsGet = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v === null ? d : v; } catch (e) { return d; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage not available */ } };
+  // the notepad settings they used in that lesson (paper, lines or squares, spacing, pen, typing font): Fix my mistakes uses the same page, and so does the teacher marking it
+  const npSetOf = (lesson) => { try { const rs = (D.rows || []).filter((r) => String(r[5]).toUpperCase() === String(lesson || "").toUpperCase()).sort((a, b) => b[0] - a[0]); for (const r of rs) { const s = PAD.fromStats((D.stats || {})[r[7]]); if (s) return s; } const o = JSON.parse(localStorage.getItem(String(lesson || "").toLowerCase() + "-student") || "null"); if (o && o.npSet) return PAD.fromStats({ np: Object.assign({ paper: "cream", style: "lined", gap: 40 }, o.npSet) }); } catch (e) { /* plain paper */ } return null; }; // older hand-ins: the settings saved on this Chromebook
+  const answerFont = (inp, set) => { if (inp && set && set.font === "dys") inp.style.fontFamily = "'Atkinson Hyperlegible', Verdana, sans-serif"; };
   const hasStats = () => !!(D && D.stats); // the script sends each chapter's progress (from the 4 Dec update)
   // each lesson's most recent chapter and its progress record
   function myStats() {
@@ -601,7 +604,7 @@ const HOME = (() => {
       lessonQ(x.lesson, x.k).then((r) => { if (r && r.q) { x.q = r.q; p.textContent = r.q; } else p.textContent = "Open your book to see this question: it's under " + qName(x.k) + "."; }).catch(() => { p.textContent = "Open your book to see this question: it's under " + qName(x.k) + "."; }); });
     sec.querySelectorAll("[data-mybook]").forEach((b) => (b.onclick = () => { const x = Q[+b.dataset.mybook]; const r = (D.rows || []).find((y) => String(y[5]).toUpperCase() === String(x.lesson).toUpperCase()); if (!r) return; BOOKS.book({ unit: r[1], cls: me.cls, name: me.name, code: me.code, focusK: x.k }, null, r[5]); }));
     sec.querySelectorAll("[data-q]").forEach((card) => { const x = Q[+card.dataset.q], host = card.querySelector("[data-pad]"); if (!host) return;
-      const pad = PAD.mount(host, {}), n = card.querySelector("[data-n]");
+      const set = npSetOf(x.lesson), pad = PAD.mount(host, { set }), n = card.querySelector("[data-n]"); answerFont(card.querySelector("[data-ans]"), set);
       card.querySelector("[data-send]").onclick = async (e) => { const a = card.querySelector("[data-ans]").value.trim(); if (pad.empty() && !a) { n.textContent = "Write your working or type your answer first."; return; }
         e.target.disabled = true; n.textContent = "Sending…";
         try { const j = await post({ t: "fixans", cls: me.cls, name: me.name, code: me.code, of: x.id, text: a, ink: pad.empty() ? "" : pad.get() }); if (!j.ok) throw new Error(); x.status = "answered"; card.querySelector("[data-pad]").remove(); card.querySelector(".fx-l").remove(); card.querySelector(".fx-btns").outerHTML = `<p class="fx-sent">✓ Sent. Your teacher will mark it.</p>`; }
@@ -653,7 +656,7 @@ const HOME = (() => {
     btn("fix").onclick = () => { const id = s0.id; go0("fix"); setTimeout(() => { const c = app.querySelector(`.fx-teach [data-fixid="${id}"]`); if (c) { c.scrollIntoView({ behavior: "smooth", block: "start" }); c.classList.add("hl"); const i = c.querySelector("[data-ans]"); if (i) setTimeout(() => i.focus(), 500); } }, 400); };
     const editor = (mode) => { acts.innerHTML = `<div class="fb-write"><p class="small muted">${mode === "redo" ? "Do the question again. Write your working with the pen, then type your answer." : "Write back on your work with the pen, or type a message, or both."}</p><div data-pad></div>
         <label class="fx-l">${mode === "redo" ? "Your answer" : "Your message"} <input type="text" data-txt autocomplete="off"></label><div class="fx-btns"><span class="fx-n" data-n></span><button type="button" class="link" data-cancel>Cancel</button><button type="button" class="go small" data-send>${mode === "redo" ? "Send to my teacher" : "Send my reply"}</button></div></div>`;
-      const pad = PAD.mount(acts.querySelector("[data-pad]"), got && got.work ? { img: got.work } : {}), n = acts.querySelector("[data-n]");
+      const set = npSetOf(x.lesson), pad = PAD.mount(acts.querySelector("[data-pad]"), Object.assign(got && got.work ? { img: got.work } : {}, { set })), n = acts.querySelector("[data-n]"); answerFont(acts.querySelector("[data-txt]"), set);
       acts.querySelector("[data-cancel]").onclick = () => { if (pad.destroy) pad.destroy(); fbOpen(x, host); };
       acts.querySelector("[data-send]").onclick = async (e) => { const t = acts.querySelector("[data-txt]").value.trim(); if (pad.empty() && !t) { n.textContent = mode === "redo" ? "Write your working or type your answer first." : "Write or type something first."; return; }
         e.target.disabled = true; n.textContent = "Sending…";

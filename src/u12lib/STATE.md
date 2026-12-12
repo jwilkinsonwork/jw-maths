@@ -406,3 +406,9 @@ Design for the rest:
 - Code.gs: POST relearn (QF kind "relearn", status done/stuck; done drops q:k from the redo row and closes the qf redo item); qact stuckseen; redo with d.from = Fix converted (fix status "relearn"); labels._push on redo rows; lesson redo rows now carry labels.
 - Staff To mark: "Still stuck after relearning" rows (stuckView). Fix marked not yet twice → "Send them back into the lesson instead" (books.js + staff.js markFix).
 - Class card: "Finish with one harder question" toggle (outstanding.js rlCard).
+
+## 12 Dec 2026 (later): Fix my mistakes uses the student's own paper
+- Hand-in stats now carry np: {paper, style, gap, pen, size, left, font} (lesson chapterStats).
+- pad.js: opts.set draws their paper (colour; lined/squared/dots/iso/plain; spacing); student pad gets their pen colour + size (4 sizes like the notepad); set is saved inside the ink JSON, so the teacher's marking pad (staff markFix base ink) and book pictures (books.js inkImg) show the same paper. PAD.fromStats(stats).
+- home.js npSetOf(lesson): latest hand-in's stats, else this Chromebook's saved lesson (<lesson>-student npSet). Used on Fix my mistakes and the reply/redo pad; easy-read font carries to the typed answer.
+- books.js: teacher's feedback pad over the book page uses the student's paper (from X.c.stats).

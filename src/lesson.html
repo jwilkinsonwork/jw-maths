@@ -6481,7 +6481,7 @@ function chapterStats() {
     qs = gather().filter((r) => r.key && /^(donow|p\d+|practice|exit)$/.test(secOfKey(r.key) || "")).map((r) => { const [t0, t1, n] = when(r.key), prev = t0 ? allT.filter((x) => x < t0).pop() : 0;
       return { k: r.key, s: r.sec, l: r.label, r: r.ok ? ((r.first !== undefined ? r.first : r.status && /first try|Correct$|Marked ✓/.test(r.status)) ? 1 : 2) : r.tried ? 3 : 0, n, t0, t1, g: t0 && prev ? Math.round((t0 - prev) / 1000) : null }; }).slice(0, 150); } catch (e) { qs = []; } // n: tries; t0/t1: first and last answer; g: seconds since the answer before it
   let req = []; try { req = reqItems(); } catch (e) { req = []; }
-  return { v: 5, los, exit, dn, fb, tiers, mc, exitB, time, ext, help, prac, qs, req, pads: Object.keys(state.np || {}).filter((k) => NP.has(k)).length };
+  return { v: 5, los, exit, dn, fb, tiers, mc, exitB, time, ext, help, prac, qs, req, pads: Object.keys(state.np || {}).filter((k) => NP.has(k)).length, np: (() => { try { const S = NP.set(); return { paper: S.paper, style: S.style, gap: S.gap, pen: S.pen, size: S.size, left: S.left, font: S.font }; } catch (e) { return null; } })() }; // np: their notepad settings, so Fix my mistakes and the teacher's marking use the same paper
 }
 async function liveHandin(name, cls, score, pb) { // tries up to three times: a whole class handing in at once can keep the script busy for a moment
   let last = null;

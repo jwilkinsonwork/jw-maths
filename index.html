@@ -402,7 +402,7 @@ html.jw-dark .side,html.jw-dark .duecard{filter:invert(1) hue-rotate(180deg)}
 <div id="app"></div>
 <script>window.BOOKS_URL = "https://script.google.com/macros/s/AKfycbxW8AnIA09oX_ah8CICjAockfJD67rDUxPj0BhLV6TXI-c6hOMXl1qXwzTSty5GjXc/exec"; window.JW_PAGES = "https://jwilkinsonwork.github.io/jw-maths/dist/";
 (() => { // error reports from the home page and the staff area go to the live class script too
-  const seen = {}; let n = 0, built = "2026-12-12 18:10";
+  const seen = {}; let n = 0, built = "2026-12-12 18:40";
   const send = (msg, detail) => { try { if (n >= 15 || seen[msg]) return; seen[msg] = 1; n++; fetch(window.BOOKS_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ t: "err", where: document.querySelector(".sh-staff") ? "staff area" : "home page", v: built, msg: String(msg).slice(0, 300), detail: String(detail || "").slice(0, 1200), who: (document.querySelector(".who") || {}).textContent || "not signed in", ua: navigator.userAgent }) }).catch(() => {}); } catch (e) { /* never a problem itself */ } };
   window.JWREPORT = send; window.JWBUILT = built;
   addEventListener("error", (e) => { if (e.message) send(e.message, `${(e.filename || "").slice(-40)}:${e.lineno}:${e.colno} ${(e.error && e.error.stack) || ""}`); });
@@ -1174,7 +1174,9 @@ details.qt-part>summary::before,details.qt-part[open]>summary::before{content:no
   const ACTED = { fix: "✓ Sent to Fix it", redo: "✓ Sent to Relearn", ok: "✓ Marked as fine" };
   const FLASH = { fb: "✓ Feedback sent. They'll see it on their Feedback page and on their notepad in the lesson.", fix: "✓ Sent to Fix it: they do this exact question again with working. Their answer will appear here for you to mark.", redo: "✓ Sent to Relearn: back into the lesson with the method, the common mistakes and new numbers. It marks itself, and what they did appears here.", ok: "✓ Marked as fine. It's off your to-mark list." };
   const inkImg = (ink, w0) => { let d = ink; if (typeof d === "string") { try { d = JSON.parse(d); } catch (e) { return ""; } } if (!d || !(d.s || []).length) return ""; // a drawing on a blank page, as a picture
-    let h = 120; d.s.forEach((st) => { for (let i = 1; i < (st.p || []).length; i += 2) h = Math.max(h, st.p[i] + 30); }); const k = (w0 || 800) / 800, cv = document.createElement("canvas"); cv.width = 800 * k; cv.height = h * k;
+    let h = 120; d.s.forEach((st) => { for (let i = 1; i < (st.p || []).length; i += 2) h = Math.max(h, st.p[i] + 30); });
+    if (d.set && typeof PAD !== "undefined" && PAD.canvas) try { return PAD.canvas({ s: d.s, h, set: d.set }, null, w0 || 800).toDataURL("image/png"); } catch (e) { /* plain paper below */ } // on their own paper (lined, squared, colour)
+    const k = (w0 || 800) / 800, cv = document.createElement("canvas"); cv.width = 800 * k; cv.height = h * k;
     const x = cv.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, cv.width, cv.height); x.strokeStyle = "#E3E8EA"; x.lineWidth = 1; for (let y = 40 * k; y < cv.height; y += 40 * k) { x.beginPath(); x.moveTo(0, y); x.lineTo(cv.width, y); x.stroke(); }
     inkDraw(x, d, k); return cv.toDataURL("image/png"); };
   const loadImg = (src) => new Promise((ok) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
@@ -1492,7 +1494,7 @@ details.qt-part>summary{display:flex;flex-direction:column;align-items:stretch;t
       <div data-pad></div><label class="qt-l" for="qt-t">Comment</label><textarea id="qt-t" rows="3" placeholder="What did they do well? What should they do next?"></textarea>
       <div class="qt-foot"><span class="qt-n" data-n></span><span class="sp"></span><button type="button" class="go" data-save>Send feedback</button></div></div>`;
     document.body.appendChild(ov); const host = ov.querySelector("[data-pad]"), note = ov.querySelector("[data-n]"); let pad = null;
-    if (typeof PAD !== "undefined" && PAD.mount) pad = PAD.mount(host, { img: Q.img || null, pens: [["#1E8E3E", "Green"], ["#0B6B2B", "Dark green"], ["#C62828", "Red"]] }); else host.remove();
+    if (typeof PAD !== "undefined" && PAD.mount) pad = PAD.mount(host, { img: Q.img || null, set: PAD.fromStats ? PAD.fromStats(X.c.stats) : null, pens: [["#1E8E3E", "Green"], ["#0B6B2B", "Dark green"], ["#C62828", "Red"]] }); else host.remove();
     ov.querySelector("[data-x]").onclick = () => { if (pad && pad.destroy) pad.destroy(); ov.remove(); };
     ov.querySelector("[data-save]").onclick = async (e) => { const t = ov.querySelector("textarea").value.trim(), ink = pad && !pad.empty() ? pad.get() : "";
       if (!t && !ink) { note.textContent = "Write on their working or type a comment first."; return; }
@@ -1582,7 +1584,12 @@ const SIGNIN = (() => {
 // ink: { w, h, s: [{ c, w, p: [x, y, x, y, ...] }] } in page units (800 wide)
 const PAD = (() => {
   const W = 800;
-  const parse = (j) => { if (!j) return { w: W, h: 700, s: [] }; if (typeof j === "string") { try { j = JSON.parse(j); } catch (e) { return { w: W, h: 700, s: [] }; } } return { w: W, h: j.h || 700, s: Array.isArray(j.s) ? j.s : [] }; };
+  const parse = (j) => { if (!j) return { w: W, h: 700, s: [] }; if (typeof j === "string") { try { j = JSON.parse(j); } catch (e) { return { w: W, h: 700, s: [] }; } } return { w: W, h: j.h || 700, s: Array.isArray(j.s) ? j.s : [], set: j.set && typeof j.set === "object" ? j.set : null }; };
+  // the student's notepad settings from the lesson (paper colour, lined/squared/dots/isometric/plain, line spacing, pen): their page looks the same here,
+  // for them and for the teacher marking over it. Kept inside the ink, so it travels with their answer.
+  const PAPERS = { white: "#FFFFFF", cream: "#FFFBEA", yellow: "#FFF5B8", blue: "#E3F0FF", green: "#E4F6E4", pink: "#FBE6EF", grey: "#EFEFEF" };
+  const SET_KEYS = ["paper", "style", "gap", "pen", "size", "left", "font"];
+  const cleanSet = (o) => { if (!o || typeof o !== "object") return null; const r = {}; SET_KEYS.forEach((k) => { if (o[k] !== undefined && o[k] !== null) r[k] = o[k]; }); return Object.keys(r).length ? r : null; };
   function stroke(x, s, k) {
     const p = s.p; if (!p || p.length < 2) return;
     x.strokeStyle = s.c; x.fillStyle = s.c; x.lineWidth = s.w * k; x.lineCap = "round"; x.lineJoin = "round";
@@ -1591,28 +1598,39 @@ const PAD = (() => {
     for (let i = 2; i < p.length - 2; i += 2) { const mx = (p[i] + p[i + 2]) / 2, my = (p[i + 1] + p[i + 3]) / 2; x.quadraticCurveTo(p[i] * k, p[i + 1] * k, mx * k, my * k); }
     x.lineTo(p[p.length - 2] * k, p[p.length - 1] * k); x.stroke();
   }
-  function paper(x, w, h, k) { x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.strokeStyle = "#E3EBF0"; x.lineWidth = 1; for (let y = 48 * k; y < h; y += 40 * k) { x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke(); } x.strokeStyle = "#F3C9C4"; x.beginPath(); x.moveTo(56 * k, 0); x.lineTo(56 * k, h); x.stroke(); }
+  function paper(x, w, h, k, set) {
+    if (set) { const S = Object.assign({ paper: "cream", style: "lined", gap: 40 }, set), g = (+S.gap || 40) * k;
+      x.fillStyle = PAPERS[S.paper] || PAPERS.cream; x.fillRect(0, 0, w, h);
+      if (S.style === "squared") { x.strokeStyle = "rgba(120,160,210,.45)"; x.lineWidth = Math.max(1, k); for (let y = g / 2; y < h; y += g / 2) { x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke(); } for (let xx = g / 2; xx < w; xx += g / 2) { x.beginPath(); x.moveTo(xx, 0); x.lineTo(xx, h); x.stroke(); } return; }
+      if (S.style === "dots" || S.style === "iso") { x.fillStyle = "rgba(70,90,130,.75)"; const r = Math.max(1.6, 2.4 * k), hh = S.style === "iso" ? g * Math.sqrt(3) / 2 : g;
+        for (let row = 0, y = (S.style === "iso" ? hh / 2 : g / 2); y < h; row++, y += hh) for (let xx = g / 2 + (S.style === "iso" && row % 2 ? g / 2 : 0); xx < w; xx += g) { x.beginPath(); x.arc(xx, y, r, 0, Math.PI * 2); x.fill(); } return; }
+      if (S.style === "plain") return;
+      x.strokeStyle = "rgba(110,150,205,.75)"; x.lineWidth = Math.max(1, 1.5 * k); for (let y = 56 * k + g; y < h; y += g) { x.beginPath(); x.moveTo(0, y - 0.75 * k); x.lineTo(w, y - 0.75 * k); x.stroke(); }
+      x.strokeStyle = "#E79A9A"; x.lineWidth = Math.max(1, 1.5 * k); x.beginPath(); x.moveTo(75 * k, 0); x.lineTo(75 * k, h); x.stroke(); return; }
+    x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.strokeStyle = "#E3EBF0"; x.lineWidth = 1; for (let y = 48 * k; y < h; y += 40 * k) { x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke(); } x.strokeStyle = "#F3C9C4"; x.beginPath(); x.moveTo(56 * k, 0); x.lineTo(56 * k, h); x.stroke(); }
   // a picture of the page (for reading back, or the marking list)
   function canvas(base, fb, width) {
-    const b = parse(base), f = parse(fb), h = Math.max(b.h, f.h, bottom(b), bottom(f)), k = width / W, dpr = Math.min(2, window.devicePixelRatio || 1), c = document.createElement("canvas");
+    const b = parse(base), f = parse(fb), set = b.set || f.set, h = Math.max(b.h, f.h, bottom(b), bottom(f)), k = width / W, dpr = Math.min(2, window.devicePixelRatio || 1), c = document.createElement("canvas");
     c.width = width * dpr; c.height = h * k * dpr; c.style.width = width + "px"; c.style.maxWidth = "100%"; c.style.height = "auto"; const x = c.getContext("2d");
-    paper(x, c.width, c.height, k * dpr); b.s.forEach((s) => stroke(x, s, k * dpr)); f.s.forEach((s) => stroke(x, s, k * dpr)); return c;
+    paper(x, c.width, c.height, k * dpr, set); b.s.forEach((s) => stroke(x, s, k * dpr)); f.s.forEach((s) => stroke(x, s, k * dpr)); return c;
   }
   const bottom = (d) => { let y = 0; d.s.forEach((s) => { for (let i = 1; i < s.p.length; i += 2) y = Math.max(y, s.p[i]); }); return y ? y + 40 : 0; };
-  // a pad to write on. opts: { base (read-only ink underneath), ink (this layer), pens: [[colour, name]], onChange }
+  // a pad to write on. opts: { base (read-only ink underneath), ink (this layer), pens: [[colour, name]], set (the student's notepad settings), onChange }
   function mount(host, opts) {
-    const base = parse(opts.base), me = parse(opts.ink); me.h = Math.max(me.h, base.h, opts.img ? 200 : 640);
+    const base = parse(opts.base), me = parse(opts.ink), set = cleanSet(opts.set) || base.set || me.set; me.h = Math.max(me.h, base.h, opts.img ? 200 : 640);
+    const mine = !opts.pens; // the student's own pad: their pen colour and size too (the teacher keeps their green and red)
     let bg = null, bgH = 0; // a picture of their page to write over (the book's copy of their notepad)
     if (opts.img) { bg = new Image(); bg.onload = () => { bgH = (bg.naturalHeight * W) / (bg.naturalWidth || W); me.h = Math.max(me.h, bgH + 40); size_(); }; bg.src = opts.img; }
-    const pens = opts.pens || [["#14213D", "Black"], ["#1D4ED8", "Blue"]];
+    const pens = opts.pens || (set && set.pen && !/^#1D4ED8$/i.test(set.pen) ? [[set.pen, "Your own"], ["#14213D", "Black"]] : [["#14213D", "Black"], ["#1D4ED8", "Blue"]]);
+    const SIZES = set ? [[2, "Thin"], [3, "Medium"], [5, "Thick"], [8, "Extra thick"]] : [[2, "Thin"], [4, "Thick"]], size0 = mine && set && SIZES.some((z) => z[0] === +set.size) ? +set.size : SIZES[0][0];
     host.innerHTML = `<div class="pad"><div class="pad-tools" role="toolbar" aria-label="Pen">${pens.map((p, i) => `<button type="button" class="pad-pen${i ? "" : " on"}" data-pen="${i}" aria-label="${p[1]} pen" title="${p[1]} pen"><span style="background:${p[0]}"></span></button>`).join("")}
-      <span class="pad-sep"></span><button type="button" data-size="2" aria-label="Thin pen" class="on">Thin</button><button type="button" data-size="4" aria-label="Thick pen">Thick</button>
+      <span class="pad-sep"></span>${SIZES.map(([v, t]) => `<button type="button" data-size="${v}" aria-label="${t} pen"${v === size0 ? ' class="on"' : ""}>${t}</button>`).join("")}
       <span class="pad-sep"></span><button type="button" data-rub aria-label="Rubber">Rubber</button><button type="button" data-undo>Undo</button><button type="button" data-clear>Clear</button><span class="pad-sp"></span><button type="button" data-more>More space</button></div>
       <div class="pad-page"><canvas></canvas></div></div>`;
     const cv = host.querySelector("canvas"), page = host.querySelector(".pad-page"), x = cv.getContext("2d");
-    let pen = pens[0][0], size = 2, rub = false, cur = null; const undo = [];
+    let pen = pens[0][0], size = size0, rub = false, cur = null; const undo = [];
     function size_() { const w = page.clientWidth || 600, k = w / W, dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = w * dpr; cv.height = me.h * k * dpr; cv.style.width = w + "px"; cv.style.height = me.h * k + "px"; draw(); }
-    function draw() { const k = cv.width / W; paper(x, cv.width, cv.height, k); if (bg && bgH) x.drawImage(bg, 0, 0, cv.width, bgH * k); base.s.forEach((s) => stroke(x, s, k)); me.s.forEach((s) => stroke(x, s, k)); if (cur) stroke(x, cur, k); }
+    function draw() { const k = cv.width / W; paper(x, cv.width, cv.height, k, set); if (bg && bgH) x.drawImage(bg, 0, 0, cv.width, bgH * k); base.s.forEach((s) => stroke(x, s, k)); me.s.forEach((s) => stroke(x, s, k)); if (cur) stroke(x, cur, k); }
     const at = (e) => { const r = cv.getBoundingClientRect(), k = W / r.width; return [Math.round((e.clientX - r.left) * k * 10) / 10, Math.round((e.clientY - r.top) * k * 10) / 10]; };
     const changed = () => { if (opts.onChange) opts.onChange(); };
     function eraseAt(p) { const before = me.s.length, keep = me.s.filter((s) => { for (let i = 0; i < s.p.length; i += 2) if (Math.hypot(s.p[i] - p[0], s.p[i + 1] - p[1]) < 14) return false; return true; }); if (keep.length !== before) { undo.push(me.s); me.s = keep; draw(); changed(); } }
@@ -1627,7 +1645,7 @@ const PAD = (() => {
     host.querySelector("[data-clear]").onclick = () => { if (!me.s.length) return; undo.push(me.s); me.s = []; draw(); changed(); };
     host.querySelector("[data-more]").onclick = () => { me.h += 320; size_(); };
     const ro = new ResizeObserver(() => size_()); ro.observe(page); size_();
-    return { get: () => JSON.stringify({ w: W, h: me.h, s: me.s }), empty: () => !me.s.length, inked: () => me.s.reduce((n, s) => n + s.p.length / 2, 0), destroy: () => ro.disconnect() };
+    return { get: () => JSON.stringify(Object.assign({ w: W, h: me.h, s: me.s }, set ? { set } : {})), set, empty: () => !me.s.length, inked: () => me.s.reduce((n, s) => n + s.p.length / 2, 0), destroy: () => ro.disconnect() };
   }
   const CSS = `.pad{border:1.5px solid #C9D3D6;border-radius:12px;overflow:hidden;background:#fff}
 .pad-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;background:#F4F7F8;border-bottom:1px solid #DCE3E5}
@@ -1637,7 +1655,9 @@ const PAD = (() => {
 .pad-sep{width:1px;height:24px;background:#DCE3E5;margin:0 2px}.pad-sp{flex:1}
 .pad-page{max-height:62vh;overflow:auto;touch-action:none}.pad-page canvas{display:block;touch-action:none;cursor:crosshair}`;
   (() => { const st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st); })();
-  return { mount, canvas, parse };
+  // the notepad settings a lesson's hand-in recorded (its stats), as an object or a JSON string
+  const fromStats = (st) => { try { const o = typeof st === "string" ? JSON.parse(st) : st; return cleanSet(o && o.np); } catch (e) { return null; } };
+  return { mount, canvas, parse, fromStats, PAPERS };
 })();
 
 // ---------- SucceedEd home page: students sign in once here; every lesson they open today is already signed in ----------
@@ -2130,6 +2150,9 @@ const HOME = (() => {
   const myKey = () => `${me.cls}|${me.name}`;
   const lsGet = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v === null ? d : v; } catch (e) { return d; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage not available */ } };
+  // the notepad settings they used in that lesson (paper, lines or squares, spacing, pen, typing font): Fix my mistakes uses the same page, and so does the teacher marking it
+  const npSetOf = (lesson) => { try { const rs = (D.rows || []).filter((r) => String(r[5]).toUpperCase() === String(lesson || "").toUpperCase()).sort((a, b) => b[0] - a[0]); for (const r of rs) { const s = PAD.fromStats((D.stats || {})[r[7]]); if (s) return s; } const o = JSON.parse(localStorage.getItem(String(lesson || "").toLowerCase() + "-student") || "null"); if (o && o.npSet) return PAD.fromStats({ np: Object.assign({ paper: "cream", style: "lined", gap: 40 }, o.npSet) }); } catch (e) { /* plain paper */ } return null; }; // older hand-ins: the settings saved on this Chromebook
+  const answerFont = (inp, set) => { if (inp && set && set.font === "dys") inp.style.fontFamily = "'Atkinson Hyperlegible', Verdana, sans-serif"; };
   const hasStats = () => !!(D && D.stats); // the script sends each chapter's progress (from the 4 Dec update)
   // each lesson's most recent chapter and its progress record
   function myStats() {
@@ -2243,7 +2266,7 @@ const HOME = (() => {
       lessonQ(x.lesson, x.k).then((r) => { if (r && r.q) { x.q = r.q; p.textContent = r.q; } else p.textContent = "Open your book to see this question: it's under " + qName(x.k) + "."; }).catch(() => { p.textContent = "Open your book to see this question: it's under " + qName(x.k) + "."; }); });
     sec.querySelectorAll("[data-mybook]").forEach((b) => (b.onclick = () => { const x = Q[+b.dataset.mybook]; const r = (D.rows || []).find((y) => String(y[5]).toUpperCase() === String(x.lesson).toUpperCase()); if (!r) return; BOOKS.book({ unit: r[1], cls: me.cls, name: me.name, code: me.code, focusK: x.k }, null, r[5]); }));
     sec.querySelectorAll("[data-q]").forEach((card) => { const x = Q[+card.dataset.q], host = card.querySelector("[data-pad]"); if (!host) return;
-      const pad = PAD.mount(host, {}), n = card.querySelector("[data-n]");
+      const set = npSetOf(x.lesson), pad = PAD.mount(host, { set }), n = card.querySelector("[data-n]"); answerFont(card.querySelector("[data-ans]"), set);
       card.querySelector("[data-send]").onclick = async (e) => { const a = card.querySelector("[data-ans]").value.trim(); if (pad.empty() && !a) { n.textContent = "Write your working or type your answer first."; return; }
         e.target.disabled = true; n.textContent = "Sending…";
         try { const j = await post({ t: "fixans", cls: me.cls, name: me.name, code: me.code, of: x.id, text: a, ink: pad.empty() ? "" : pad.get() }); if (!j.ok) throw new Error(); x.status = "answered"; card.querySelector("[data-pad]").remove(); card.querySelector(".fx-l").remove(); card.querySelector(".fx-btns").outerHTML = `<p class="fx-sent">✓ Sent. Your teacher will mark it.</p>`; }
@@ -2295,7 +2318,7 @@ const HOME = (() => {
     btn("fix").onclick = () => { const id = s0.id; go0("fix"); setTimeout(() => { const c = app.querySelector(`.fx-teach [data-fixid="${id}"]`); if (c) { c.scrollIntoView({ behavior: "smooth", block: "start" }); c.classList.add("hl"); const i = c.querySelector("[data-ans]"); if (i) setTimeout(() => i.focus(), 500); } }, 400); };
     const editor = (mode) => { acts.innerHTML = `<div class="fb-write"><p class="small muted">${mode === "redo" ? "Do the question again. Write your working with the pen, then type your answer." : "Write back on your work with the pen, or type a message, or both."}</p><div data-pad></div>
         <label class="fx-l">${mode === "redo" ? "Your answer" : "Your message"} <input type="text" data-txt autocomplete="off"></label><div class="fx-btns"><span class="fx-n" data-n></span><button type="button" class="link" data-cancel>Cancel</button><button type="button" class="go small" data-send>${mode === "redo" ? "Send to my teacher" : "Send my reply"}</button></div></div>`;
-      const pad = PAD.mount(acts.querySelector("[data-pad]"), got && got.work ? { img: got.work } : {}), n = acts.querySelector("[data-n]");
+      const set = npSetOf(x.lesson), pad = PAD.mount(acts.querySelector("[data-pad]"), Object.assign(got && got.work ? { img: got.work } : {}, { set })), n = acts.querySelector("[data-n]"); answerFont(acts.querySelector("[data-txt]"), set);
       acts.querySelector("[data-cancel]").onclick = () => { if (pad.destroy) pad.destroy(); fbOpen(x, host); };
       acts.querySelector("[data-send]").onclick = async (e) => { const t = acts.querySelector("[data-txt]").value.trim(); if (pad.empty() && !t) { n.textContent = mode === "redo" ? "Write your working or type your answer first." : "Write or type something first."; return; }
         e.target.disabled = true; n.textContent = "Sending…";
