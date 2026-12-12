@@ -394,3 +394,7 @@ Design for the rest:
 - Agreed plan for then (mockups: claude.ai/artifact/HFRpkhDAXzXy3RY47nzKav): method steps (I do) translated under the English, questions stay English with a key word tap, home language saved with the student (teacher sets it on Book codes), My key words with translated meanings, "doesn't make sense" button, checking sheets per language. Translate unit by unit once the English is final.
 - Languages: French, Spanish, Italian, German, Polish, Urdu, Pashto, Arabic, Bengali (for Sylheti), Russian, Mandarin, Romanian, Punjabi (both Gurmukhi and Shahmukhi), Gujarati, Asante Twi, Portuguese, Somali, Tamil. ~17,000 words per language.
 - Known now: the in-lesson "Translate this page" can't work for students (Chrome's on-device translator is blocked inside the Google Sites frame); the key word panel defaults to Polish when no language is chosen. Both left as they are for now (J's call).
+
+## 12 Dec 2026 — Relearn box (planned, not built yet): use the mockup's exact colours (J asked)
+- Mockup: claude.ai/artifact/Me2Mw8SR4TpkNUckmVcDtW (Main = 4 steps; Step2 = work-through option).
+- Colours: header/primary buttons #0F3D45; done/step numbers #12806E; result chips #FDF0D5; box #F7FAFA over rgba(15,61,69,.45); cards #FFFFFF, border #DDE5E7, outline buttons border #C9D3D6; muted text #4A5560 / #6B7680; inactive dots #E3E9EB; teacher feedback #1E8E3E border, #1E6B35 text; wrong/hints #C2412D; diagram line #3A6FE0, angle arc #F0603A, ink #23264A; right ✓ #E3F6EC/#1F8A5B; stuck #FFF4E0/#B26A00. Font IBM Plex Sans.
