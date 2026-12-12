@@ -1006,6 +1006,7 @@ html.jw-dark .katex img { filter: none; }
 .wd-row { display: grid; grid-template-columns: minmax(160px, 1.2fr) 1fr 40px; gap: 6px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid #E3E9EB; }
 .wd-a { font-size: 20px; font-weight: 600; } .wd-n { font-size: 20px; text-align: right; } .wd-who { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
 .wd-who button { font: 600 14px var(--body); border: 1px solid #C9D3D6; background: #F7FAFA; color: #0F3D45; border-radius: 16px; padding: 4px 12px; cursor: pointer; } .wd-who button:hover { background: #E7F0F1; }
+.wd-none .wd-a { color: #6B7680; } .wd-none .ty-bar i { background: #B8C2C6; } .wd-who button.wd-out { opacity: .6; border-style: dashed; }
 .wd-model { margin-top: 12px; padding: 10px 14px; background: #E3F6EC; border: 1px solid #1F8A5B; border-radius: 10px; font-size: 18px; }
 .wdw-ov { position: absolute; inset: 0; background: rgba(15,61,69,.55); display: flex; align-items: center; justify-content: center; z-index: 5; border-radius: inherit; }
 .wdw { background: #fff; border-radius: 14px; width: 94%; max-height: 94%; overflow: auto; padding: 14px 18px; box-shadow: 0 16px 50px rgba(0,0,0,.3); }
@@ -2428,19 +2429,23 @@ function wdLive(card, key) {
 }
 function openWdTally(slideEl, ci, pi) {
   const key = `wd${ci}-${pi}`, W2 = L.cycles[ci].pairs[pi].wedo, tk = () => { try { return localStorage.getItem("jw-live-key") || ""; } catch (e) { return ""; } };
-  let lastJ = null, pollT = null, rtOff = null, rtT = null, cls = "", names = false, since = 0, order = [], shown = false;
+  let lastJ = null, pollT = null, rtOff = null, rtT = null, cls = "", names = false, since = 0, order = [], none = [], shown = false, CL = {};
+  const rev = new Set(), sidOf = (x) => String(x.cls || "").toUpperCase() + "|" + x.name; // names revealed one at a time
+  fetch(`${LIVE.url}?t=classes`).then((r) => r.json()).then((j) => { if (j && j.ok && j.classes) { CL = j.classes; recount(); } }).catch(() => { /* only students who've joined are listed */ });
   const md = document.createElement("div"); md.className = "kw-modal wd-modal";
   md.innerHTML = `<div class="ty-panel wd-panel" role="dialog" aria-label="The class's We do answers"><div class="mt-head"><b>We do ${pi + 1}: the class's answers</b><span class="sp"></span><button type="button" class="kw-close" aria-label="Close">✕</button></div>
     <div class="wd-qq">${tex(W2.q)}</div>
     <div class="ty-lbar wd-bar"><label>Class <select class="ty-cls"><option value="">All</option></select></label><label class="wd-nm"><input type="checkbox" class="wd-names"> Show names</label><button type="button" class="wd-fresh" title="Only count answers sent from now on">↺ Start fresh</button><button type="button" class="wd-ans">✓ Show the answer</button><span class="sp"></span><span class="ty-lst muted small">Connecting…</span></div>
-    <div class="wd-rows"></div><div class="wd-model" hidden></div><p class="muted small wd-tip">Click a name to put their working on the board.</p></div>`;
+    <div class="wd-rows"></div><div class="wd-model" hidden></div><p class="muted small wd-tip">Click a name to put their working on the board. Click a name under "Not answered yet" to show or hide who it is.</p></div>`;
   slideEl.appendChild(md); const q = (s) => md.querySelector(s);
   const norm = (a) => { const s = String(a || "").toLowerCase().replace(/[−–]/g, "-").replace(/≈|~|approx\w*|about/g, "").replace(/(\d),(?=\d{3}(\D|$))/g, "$1").trim(), n = s.match(/-?\d+(\.\d+)?/g); return n ? n.map(Number).join(",") : s.replace(/[^a-z0-9]+/g, " ").trim(); };
-  const label = (i) => names ? order[i].x.name : `Student ${i + 1}`;
+  const label = (i) => names || rev.has(sidOf(order[i].x)) ? order[i].x.name : `Student ${i + 1}`;
+  const nlabel = (k) => names || rev.has(sidOf(none[k])) ? none[k].name : `Student ${order.length + k + 1}`;
   function draw(joined) {
     const G = {}; order.forEach((o, i) => { const g = norm(o.v[0]); (G[g] || (G[g] = { a: o.v[0], list: [] })).list.push(i); });
     const groups = Object.values(G).sort((a, b) => b.list.length - a.list.length), mx = Math.max(1, ...groups.map((g) => g.list.length));
     q(".wd-rows").innerHTML = groups.length ? groups.map((g) => `<div class="wd-row"><div class="wd-a">${tex(g.a)}</div><span class="ty-bar"><i style="width:${(g.list.length / mx) * 100}%"></i></span><b class="wd-n">${g.list.length}</b><div class="wd-who">${g.list.map((i) => `<button type="button" data-wi="${i}"${Array.isArray(order[i].v[2]) && order[i].v[2].length ? ` title="Changed their answer after sending"` : ""}>${esc(label(i))}${Array.isArray(order[i].v[2]) && order[i].v[2].length ? " ✎" : ""}</button>`).join("")}</div></div>`).join("") : `<p class="muted">No answers yet. They appear here as students send them.</p>`;
+    if (none.length) q(".wd-rows").insertAdjacentHTML("beforeend", `<div class="wd-row wd-none"><div class="wd-a">Not answered yet</div><span class="ty-bar"><i style="width:${(none.length / Math.max(mx, none.length)) * 100}%"></i></span><b class="wd-n">${none.length}</b><div class="wd-who">${none.map((x, k) => `<button type="button" data-ni="${k}"${x.out ? ` class="wd-out" title="Not in the lesson yet. Click to show or hide the name."` : ` title="Click to show or hide the name"`}>${esc(nlabel(k))}</button>`).join("")}</div></div>`);
     q(".ty-lst").textContent = `${order.length} of ${joined} sent · ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`;
   }
   function recount() {
@@ -2449,7 +2454,13 @@ function openWdTally(slideEl, ci, pi) {
     if (sel.innerHTML !== html) sel.innerHTML = html;
     const mine = all.filter((x) => !cls || x.cls === cls);
     order = mine.map((x) => ({ x, v: x.wd && x.wd[key] })).filter((o) => o.v && String(o.v[0] || "").trim() && o.v[1] >= since).sort((a, b) => a.v[1] - b.v[1]);
-    draw(mine.length);
+    // everyone else: joined but not sent, then on the class list but not in the lesson
+    const sent = new Set(order.map((o) => sidOf(o.x))), seen = new Set(mine.map(sidOf)), clsUp = {}; Object.keys(CL).forEach((k) => (clsUp[k.toUpperCase()] = CL[k]));
+    const lists = cls ? [cls.toUpperCase()] : [...new Set(mine.map((x) => String(x.cls || "").toUpperCase()))];
+    none = mine.filter((x) => !sent.has(sidOf(x))).map((x) => ({ name: x.name, cls: x.cls, out: false }))
+      .concat(lists.flatMap((c) => (clsUp[c] || []).filter((n) => !seen.has(c + "|" + n)).map((n) => ({ name: n, cls: c, out: true }))))
+      .sort((a, b) => a.out - b.out || a.name.localeCompare(b.name, "en", { sensitivity: "base" }));
+    draw(order.length + none.length);
   }
   async function poll() {
     clearTimeout(pollT); if (!md.isConnected) return; if (!tk()) { q(".ty-lst").textContent = "Open ⚙ → 📡 Live class once and type your key first."; return; }
@@ -2468,9 +2479,10 @@ function openWdTally(slideEl, ci, pi) {
   async function showWork(i) {
     md.querySelectorAll(".wdw-ov").forEach((x) => x.remove()); const o = order[i]; if (!o) return;
     const ov = document.createElement("div"); ov.className = "wdw-ov";
-    ov.innerHTML = `<div class="wdw"><div class="wdw-h"><button type="button" data-p ${i ? "" : "disabled"} aria-label="Previous">‹</button><b>${esc(label(i))}</b><span class="muted small">${i + 1} of ${order.length}</span><span class="sp"></span>${names ? `<button type="button" data-mk>✏️ Write on it</button>` : ""}<button type="button" data-n ${i < order.length - 1 ? "" : "disabled"} aria-label="Next">›</button><button type="button" data-x>✕ Close</button></div>
+    ov.innerHTML = `<div class="wdw"><div class="wdw-h"><button type="button" data-p ${i ? "" : "disabled"} aria-label="Previous">‹</button><b>${esc(label(i))}</b><span class="muted small">${i + 1} of ${order.length}</span><span class="sp"></span>${names ? "" : `<button type="button" data-rv>${rev.has(sidOf(o.x)) ? "🙈 Hide name" : "👁 Reveal who"}</button>`}${names || rev.has(sidOf(o.x)) ? `<button type="button" data-mk>✏️ Write on it</button>` : ""}<button type="button" data-n ${i < order.length - 1 ? "" : "disabled"} aria-label="Next">›</button><button type="button" data-x>✕ Close</button></div>
       <div class="wdw-a">Answer: <b>${tex(o.v[0])}</b> <span class="muted small">sent ${new Date(o.v[1]).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</span></div><div class="wdw-pad muted">Loading their working…</div><div class="wdw-later"></div></div>`;
     md.appendChild(ov); let j = null, pad = null, d = null;
+    const rv = ov.querySelector("[data-rv]"); if (rv) rv.onclick = () => { const sid = sidOf(o.x); rev.has(sid) ? rev.delete(sid) : rev.add(sid); recount(); showWork(i); };
     ov.querySelector("[data-x]").onclick = () => ov.remove(); ov.querySelector("[data-p]").onclick = () => showWork(i - 1); ov.querySelector("[data-n]").onclick = () => showWork(i + 1);
     const host = ov.querySelector(".wdw-pad");
     for (let tryN = 0; tryN < 4 && ov.isConnected; tryN++) { // their working reaches the server a few seconds after they send: try again for a little while
@@ -2490,6 +2502,7 @@ function openWdTally(slideEl, ci, pi) {
     if (e.target === md || e.target.closest(".kw-close")) { stop(); md.remove(); return; }
     const b = e.target.closest("button"); if (!b || b.closest(".wdw-ov")) return;
     if (b.dataset.wi !== undefined) return showWork(+b.dataset.wi);
+    if (b.dataset.ni !== undefined) { const x = none[+b.dataset.ni]; if (x && !names) { const sid = sidOf(x); rev.has(sid) ? rev.delete(sid) : rev.add(sid); recount(); } return; }
     if (b.classList.contains("wd-fresh")) { since = Date.now(); if (shown) { shown = false; reveal(false); q(".wd-model").hidden = true; b.parentElement.querySelector(".wd-ans").textContent = "✓ Show the answer"; } recount(); return; }
     if (b.classList.contains("wd-ans")) { shown = !shown; reveal(shown); const mm = q(".wd-model"); mm.hidden = !shown; mm.innerHTML = `<b>Answer:</b> ${(W2.steps || []).map(tex).join(" → ")}`; b.textContent = shown ? "Hide the answer" : "✓ Show the answer"; }
   });

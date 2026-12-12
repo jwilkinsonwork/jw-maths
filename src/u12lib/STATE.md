@@ -420,3 +420,8 @@ Design for the rest:
 - Teacher: "📊 Class answers" on each I do / We do slide (openWdTally): live groups by answer (numbers normalised), anonymous Student n / Show names, ✎ = changed after sending, Start fresh, Show the answer. Click a name → their FIRST sent answer + working (~s1) big, ‹ › through the class, later changes faded underneath (teacher only); "Write on it" (names on) → npTeacherOne.
 - I got it / Not yet: now shows the choice (green/red), a line of feedback, and stays marked on return.
 - Code.gs: beat keeps wd {key: [a, t, history]}.
+
+## 12 Dec 2026 (evening): We do class answers: reveal + not answered
+- lesson.html openWdTally: fetches ?t=classes; "Not answered yet" group lists joined-but-not-sent students, then class-list students not in the lesson (dashed chips). Anonymous "Student n" unless Show names; clicking a not-answered chip shows/hides that name.
+- Work view: "👁 Reveal who" / "🙈 Hide name" button (per student, remembered while the panel is open; "Write on it" appears once revealed).
+- No Code.gs change. All 68 lessons + manifest uploaded.
