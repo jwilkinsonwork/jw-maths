@@ -7,7 +7,7 @@
  */
 const TEACHER_KEY_HERE = "CHANGE-THIS-WORD";   // your key. Type it here once: the script remembers it, so later versions can be pasted in without retyping it.
 const FOLDER_NAME = "JW Maths hand-ins";
-const SCRIPT_VERSION = "12 Dec 2026 s (Relearn box: method, mistakes, 3 in a row, harder one; includes r, q, p, o, n, m, l, k, j and i)";
+const SCRIPT_VERSION = "12 Dec 2026 t (We do answers to the teacher; includes s, r, q, p, o, n, m, l, k, j and i)";
 // where the lessons themselves come from: built once, then every lesson page fetches the current copy through this script
 const TEACHER_KEY = teacherKey();
 function teacherKey() { // a key typed on line 8 is saved; when line 8 still says CHANGE-THIS-WORD, the saved key is used
@@ -1169,7 +1169,8 @@ function beat(d) {
     const rec = { name: name, cls: cls, at: now, vis: d.vis === "hidden" ? "hidden" : "visible", focus: !!d.focus, idle: Math.max(0, +d.idle || 0), sec: clean(d.sec, 24), bu: clean(d.bu, 30), vq: String(d.vq || "").slice(0, 60), vqt: String(d.vqt || "").slice(0, 100), ty: String(d.ty || "").slice(0, 60), npo: String(d.npo || "").slice(0, 60),
       r: String(d.r || "").replace(/[^012]/g, "").slice(0, 200), w: String(d.w || "").replace(/[^0-9]/g, "").slice(0, 200),
       help: d.help && d.help.at ? { q: clean(d.help.q, 80), at: +d.help.at } : null, left: 0,
-      np: (function () { const o = {}; Object.keys(d.np || {}).slice(0, 80).forEach(function (k) { o[String(k).slice(0, 60)] = +d.np[k] || 1; }); return o; })(), mc: (function () { const o = {}; Object.keys(d.mc || {}).slice(0, 40).forEach(function (k) { const v = d.mc[k]; if (Array.isArray(v) && v[0] >= 0 && v[0] < 6) o[String(k).slice(0, 8)] = [Math.floor(v[0]), +v[1] || 0]; }); return o; })(), npl: d.npl && d.npl.k ? { k: String(d.npl.k).slice(0, 60), at: +d.npl.at || 0 } : was.npl || null };
+      np: (function () { const o = {}; Object.keys(d.np || {}).slice(0, 80).forEach(function (k) { o[String(k).slice(0, 60)] = +d.np[k] || 1; }); return o; })(), mc: (function () { const o = {}; Object.keys(d.mc || {}).slice(0, 40).forEach(function (k) { const v = d.mc[k]; if (Array.isArray(v) && v[0] >= 0 && v[0] < 6) o[String(k).slice(0, 8)] = [Math.floor(v[0]), +v[1] || 0]; }); return o; })(), npl: d.npl && d.npl.k ? { k: String(d.npl.k).slice(0, 60), at: +d.npl.at || 0 } : was.npl || null,
+      wd: (function () { const o = {}; Object.keys(d.wd || {}).slice(0, 30).forEach(function (k) { const v = d.wd[k]; if (Array.isArray(v) && String(v[0] || "").trim()) o[String(k).replace(/[^\w-]/g, "").slice(0, 16)] = [String(v[0]).slice(0, 60), +v[1] || 0, (Array.isArray(v[2]) ? v[2] : []).slice(-5).map(function (h) { return [String((h || [])[0] || "").slice(0, 60), +(h || [])[1] || 0]; })]; }); return o; })() }; // We do answers sent to the teacher: the class's tally on the We do slide
     const fresh = !was.at || was.left || now - was.at > 20 * 60000; rec.st = fresh ? now : (was.st || was.at); // a new visit to this lesson: not here before, closed it, or away 20+ minutes
     cache.put(sk, JSON.stringify(rec), 10800);
     if (fresh) { try { visit(cls, name, "Opened lesson", lesson, ""); } catch (e) { /* not recorded */ } }

@@ -414,3 +414,9 @@ Design for the rest:
 - books.js: teacher's feedback pad over the book page uses the student's paper (from X.c.stats).
 - Pad also carries steady pen (same smoothing as the notepad, student pad only) and left-handed (tools on the right). Stats np now includes steady.
 - FIX: Do Now 'working needed' flags (L.work dnN) followed the SLOT; in Our mistakes / Mix a swapped-in question inherited the gate. DNSET now clears dnN for swapped slots and restores the lesson's own flags in Spaced.
+
+## 12 Dec 2026 (evening): We do sent to the teacher (Code.gs "t")
+- Student We do card (wdLive): textarea → "Your answer" box + "Send to my teacher" / "Update my answer". Each send is a version: state.wdp[key] = [first answer, first time, [[later answer, time]…]]; notepad snapshot per send posted as pad `${key}~sN` (listed in the beat's np via state.wdSnap). Show the answer hidden until the teacher reveals ("W"+key via the reveal path) or 10 min after sending. beatSoon(900, true) on send so the script lists the snapshot.
+- Teacher: "📊 Class answers" on each I do / We do slide (openWdTally): live groups by answer (numbers normalised), anonymous Student n / Show names, ✎ = changed after sending, Start fresh, Show the answer. Click a name → their FIRST sent answer + working (~s1) big, ‹ › through the class, later changes faded underneath (teacher only); "Write on it" (names on) → npTeacherOne.
+- I got it / Not yet: now shows the choice (green/red), a line of feedback, and stays marked on return.
+- Code.gs: beat keeps wd {key: [a, t, history]}.

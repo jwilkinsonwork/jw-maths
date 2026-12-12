@@ -534,7 +534,7 @@ class H(BaseHTTPRequestHandler):
             else:
                 was = m.get(i, {}); fresh = not was.get("at") or was.get("left") or now - was["at"] > 20 * 60000
                 if fresh: visit(d["cls"].upper(), d["name"], "Opened lesson", d["lesson"])
-                m[i] = {"st": now if fresh else was.get("st", was.get("at")), **{k: d.get(k) for k in ("name","vis","focus","idle","sec","bu","r","w","help","np","vq","vqt","ty","npo")}, "cls": d["cls"].upper(), "at": now, "left": 0, "ack": was.get("ack", 0), "fbi": was.get("fbi", {}), "wt": was.get("wt", {}), "npl": d.get("npl") or was.get("npl"), "mc": d.get("mc") or {}, "int": was.get("int", 0)}
+                m[i] = {"st": now if fresh else was.get("st", was.get("at")), **{k: d.get(k) for k in ("name","vis","focus","idle","sec","bu","r","w","help","np","vq","vqt","ty","npo")}, "cls": d["cls"].upper(), "at": now, "left": 0, "ack": was.get("ack", 0), "fbi": was.get("fbi", {}), "wt": was.get("wt", {}), "npl": d.get("npl") or was.get("npl"), "mc": d.get("mc") or {}, "wd": d.get("wd") or {}, "int": was.get("int", 0)}
                 if d.get("ans") is not None: ANS[(d["lesson"], i)] = d["ans"]
                 gb = GBALL.get(d["lesson"]); s2 = GBS.get((d["lesson"], gb)) if gb else None
                 if s2 and s2["on"]:
