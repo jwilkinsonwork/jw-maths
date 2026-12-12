@@ -13,32 +13,80 @@
   },
   {
    "n": 2,
-   "short": "Is it definitely enough?",
-   "head": "Use estimates, bounds and accuracy to make decisions",
-   "text": "I can decide how much to buy and whether there is definitely enough, using exact answers, upper bounds and rounding up, and give answers to a sensible degree of accuracy.",
+   "short": "Estimate to decide",
+   "head": "Use estimates to make decisions",
+   "text": "I can use estimates to decide how many tins or packs to buy and roughly what it will cost, and say whether my estimate is safe by checking if the lengths were rounded up or down.",
    "pos": "Experience drawing connections between the concepts covered in this unit",
    "cycle": "Part 2"
   }
  ],
  "timing": [
-  ["0–5", "Do Now"],
-  ["5–9", "Key words and explore"],
-  ["9–24", "Part 1: estimating areas"],
-  ["24–39", "Part 2: is it definitely enough? (with problem solving)"],
-  ["39–54", "Tiered practice"],
-  ["54–58", "Exit ticket A and self-mark"],
-  ["58–60", "Plenary"]
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: estimating areas"
+  ],
+  [
+   "24–39",
+   "Part 2: estimate to decide (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
  ],
  "pace": {
-  "donow": [0, 5],
-  "obj": [5, 6],
-  "kw": [6, 8],
-  "explore": [8, 9],
-  "p1": [9, 24],
-  "p2": [24, 39],
-  "tier": [39, 54],
-  "exit": [54, 58],
-  "plen": [58, 60]
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
  },
  "resources": "Calculators. Exit ticket B slips.",
  "prereq": [
@@ -74,35 +122,95 @@
    "meaning": "The amount of flat space a shape covers, measured in square units.",
    "eg": "A rectangle 6 metres by 4 metres has an area of 24 square metres",
    "match": "The flat space a shape covers.",
-   "tr": {"ar": "المساحة", "bn": "ক্ষেত্রফল", "zh": "面积", "fr": "Aire", "pl": "Pole powierzchni", "pt": "Área", "ro": "Arie", "es": "Área", "tr": "Alan", "uk": "Площа", "ur": "رقبہ"}
+   "tr": {
+    "ar": "المساحة",
+    "bn": "ক্ষেত্রফল",
+    "zh": "面积",
+    "fr": "Aire",
+    "pl": "Pole powierzchni",
+    "pt": "Área",
+    "ro": "Arie",
+    "es": "Área",
+    "tr": "Alan",
+    "uk": "Площа",
+    "ur": "رقبہ"
+   }
   },
   {
    "word": "Square metre",
    "meaning": "The area of a square 1 metre long and 1 metre wide. We write m² for short.",
    "eg": "A wall 5 metres by 2 metres is 10 square metres",
    "match": "The area of a square 1 metre by 1 metre.",
-   "tr": {"ar": "متر مربع", "bn": "বর্গমিটার", "zh": "平方米", "fr": "Mètre carré", "pl": "Metr kwadratowy", "pt": "Metro quadrado", "ro": "Metru pătrat", "es": "Metro cuadrado", "tr": "Metrekare", "uk": "Квадратний метр", "ur": "مربع میٹر"}
+   "tr": {
+    "ar": "متر مربع",
+    "bn": "বর্গমিটার",
+    "zh": "平方米",
+    "fr": "Mètre carré",
+    "pl": "Metr kwadratowy",
+    "pt": "Metro quadrado",
+    "ro": "Metru pătrat",
+    "es": "Metro cuadrado",
+    "tr": "Metrekare",
+    "uk": "Квадратний метр",
+    "ur": "مربع میٹر"
+   }
   },
   {
    "word": "Estimate",
    "meaning": "An approximate answer, found by rounding the numbers first.",
    "eg": "18.7 × 6.2 ≈ 20 × 6 = 120",
    "match": "An approximate answer found by rounding first.",
-   "tr": {"ar": "تقدير", "bn": "আনুমানিক হিসাব", "zh": "估算", "fr": "Estimation", "pl": "Szacowanie", "pt": "Estimativa", "ro": "Estimare", "es": "Estimación", "tr": "Tahmin", "uk": "Оцінка", "ur": "تخمینہ"}
+   "tr": {
+    "ar": "تقدير",
+    "bn": "আনুমানিক হিসাব",
+    "zh": "估算",
+    "fr": "Estimation",
+    "pl": "Szacowanie",
+    "pt": "Estimativa",
+    "ro": "Estimare",
+    "es": "Estimación",
+    "tr": "Tahmin",
+    "uk": "Оцінка",
+    "ur": "تخمینہ"
+   }
   },
   {
    "word": "Upper bound",
    "meaning": "The largest a rounded measurement could really be: half a step above it.",
    "eg": "4 metres, to the nearest metre: upper bound 4.5 metres",
    "match": "The largest a rounded measurement could be.",
-   "tr": {"ar": "الحد الأعلى", "bn": "ঊর্ধ্ব সীমা", "zh": "上限", "fr": "Borne supérieure", "pl": "Górna granica", "pt": "Limite superior", "ro": "Limita superioară", "es": "Límite superior", "tr": "Üst sınır", "uk": "Верхня межа", "ur": "بالائی حد"}
+   "tr": {
+    "ar": "الحد الأعلى",
+    "bn": "ঊর্ধ্ব সীমা",
+    "zh": "上限",
+    "fr": "Borne supérieure",
+    "pl": "Górna granica",
+    "pt": "Limite superior",
+    "ro": "Limita superioară",
+    "es": "Límite superior",
+    "tr": "Üst sınır",
+    "uk": "Верхня межа",
+    "ur": "بالائی حد"
+   }
   },
   {
    "word": "Compound shape",
    "meaning": "A shape made from simpler shapes, such as two rectangles. Split it up, find each area, then add.",
    "eg": "An L-shaped room is two rectangles",
    "match": "A shape made from simpler shapes.",
-   "tr": {"ar": "شكل مركب", "bn": "যৌগিক আকৃতি", "zh": "组合图形", "fr": "Figure composée", "pl": "Figura złożona", "pt": "Figura composta", "ro": "Figură compusă", "es": "Figura compuesta", "tr": "Bileşik şekil", "uk": "Складена фігура", "ur": "مرکب شکل"}
+   "tr": {
+    "ar": "شكل مركب",
+    "bn": "যৌগিক আকৃতি",
+    "zh": "组合图形",
+    "fr": "Figure composée",
+    "pl": "Figura złożona",
+    "pt": "Figura composta",
+    "ro": "Figură compusă",
+    "es": "Figura compuesta",
+    "tr": "Bileşik şekil",
+    "uk": "Складена фігура",
+    "ur": "مرکب شکل"
+   }
   }
  ],
  "doNow": [
@@ -141,7 +249,14 @@
      "For a compound shape, split it into rectangles, estimate each one, then add."
     ],
     "key": "Round each length to 1 s.f. first. Then use the formula. Say whether your estimate is too big or too small.",
-    "graph": {"shape": {"kind": "rect", "w": 18.7, "h": 6.2, "est": true}},
+    "graph": {
+     "shape": {
+      "kind": "rect",
+      "w": 18.7,
+      "h": 6.2,
+      "est": true
+     }
+    },
     "notes": "Ask: both lengths were rounded which way? So is 120 too big or too small? (Exact: 115.94.)"
    },
    "pairs": [
@@ -150,20 +265,49 @@
      "method": {
       "title": "Estimate the area of a rectangle",
       "steps": [
-       ["Round each length to 1 s.f.", "18.7 → 20, 6.2 → 6"],
-       ["Multiply.", "20 × 6 = 120"],
-       ["Write the units.", "≈ 120 square metres"]
+       [
+        "Round each length to 1 s.f.",
+        "18.7 → 20, 6.2 → 6"
+       ],
+       [
+        "Multiply.",
+        "20 × 6 = 120"
+       ],
+       [
+        "Write the units.",
+        "≈ 120 square metres"
+       ]
       ]
      },
      "ido": {
       "q": "A garden is 18.7 metres long and 6.2 metres wide. Estimate its area.",
-      "steps": ["18.7 → 20 and 6.2 → 6", "20 × 6 = 120", "≈ 120 square metres (exact 115.94)"],
-      "graph": {"shape": {"kind": "rect", "w": 18.7, "h": 6.2}}
+      "steps": [
+       "18.7 → 20 and 6.2 → 6",
+       "20 × 6 = 120",
+       "≈ 120 square metres (exact 115.94)"
+      ],
+      "graph": {
+       "shape": {
+        "kind": "rect",
+        "w": 18.7,
+        "h": 6.2
+       }
+      }
      },
      "wedo": {
       "q": "A playground is 41.5 metres long and 28.9 metres wide. Estimate its area.",
-      "steps": ["41.5 → 40 and 28.9 → 30", "40 × 30 = 1,200", "≈ 1,200 square metres (exact 1,199.35)"],
-      "graph": {"shape": {"kind": "rect", "w": 41.5, "h": 28.9}}
+      "steps": [
+       "41.5 → 40 and 28.9 → 30",
+       "40 × 30 = 1,200",
+       "≈ 1,200 square metres (exact 1,199.35)"
+      ],
+      "graph": {
+       "shape": {
+        "kind": "rect",
+        "w": 41.5,
+        "h": 28.9
+       }
+      }
      }
     },
     {
@@ -171,20 +315,49 @@
      "method": {
       "title": "Estimate the area of a triangle",
       "steps": [
-       ["Round the base and the height to 1 s.f.", "9.8 → 10, 4.3 → 4"],
-       ["½ × base × height.", "½ × 10 × 4 = 20"],
-       ["Write the units.", "≈ 20 square metres"]
+       [
+        "Round the base and the height to 1 s.f.",
+        "9.8 → 10, 4.3 → 4"
+       ],
+       [
+        "½ × base × height.",
+        "½ × 10 × 4 = 20"
+       ],
+       [
+        "Write the units.",
+        "≈ 20 square metres"
+       ]
       ]
      },
      "ido": {
       "q": "A triangular sail has a base of 9.8 metres and a height of 4.3 metres. Estimate its area.",
-      "steps": ["9.8 → 10 and 4.3 → 4", "½ × 10 × 4 = 20", "≈ 20 square metres (exact 21.07)"],
-      "graph": {"shape": {"kind": "tri", "w": 9.8, "h": 4.3}}
+      "steps": [
+       "9.8 → 10 and 4.3 → 4",
+       "½ × 10 × 4 = 20",
+       "≈ 20 square metres (exact 21.07)"
+      ],
+      "graph": {
+       "shape": {
+        "kind": "tri",
+        "w": 9.8,
+        "h": 4.3
+       }
+      }
      },
      "wedo": {
       "q": "A triangular flower bed has a base of 3.2 metres and a height of 7.6 metres. Estimate its area.",
-      "steps": ["3.2 → 3 and 7.6 → 8", "½ × 3 × 8 = 12", "≈ 12 square metres (exact 12.16)"],
-      "graph": {"shape": {"kind": "tri", "w": 3.2, "h": 7.6}}
+      "steps": [
+       "3.2 → 3 and 7.6 → 8",
+       "½ × 3 × 8 = 12",
+       "≈ 12 square metres (exact 12.16)"
+      ],
+      "graph": {
+       "shape": {
+        "kind": "tri",
+        "w": 3.2,
+        "h": 7.6
+       }
+      }
      }
     },
     {
@@ -192,31 +365,81 @@
      "method": {
       "title": "Estimate the area of a compound shape",
       "steps": [
-       ["Split it into rectangles.", "A and B"],
-       ["Estimate each area.", "A ≈ 8 × 4 = 32, B ≈ 3 × 3 = 9"],
-       ["Add.", "≈ 41 square metres"]
+       [
+        "Split it into rectangles.",
+        "A and B"
+       ],
+       [
+        "Estimate each area.",
+        "A ≈ 8 × 4 = 32, B ≈ 3 × 3 = 9"
+       ],
+       [
+        "Add.",
+        "≈ 41 square metres"
+       ]
       ]
      },
      "ido": {
       "q": "An L-shaped room is made of a 7.8 metre by 4.1 metre rectangle and a 3.2 metre by 2.9 metre rectangle. Estimate the floor area.",
-      "steps": ["A: 8 × 4 = 32", "B: 3 × 3 = 9", "≈ 41 square metres (exact 41.26)"],
-      "graph": {"shape": {"kind": "L", "a": [7.8, 4.1], "b": [3.2, 2.9]}}
+      "steps": [
+       "A: 8 × 4 = 32",
+       "B: 3 × 3 = 9",
+       "≈ 41 square metres (exact 41.26)"
+      ],
+      "graph": {
+       "shape": {
+        "kind": "L",
+        "a": [
+         7.8,
+         4.1
+        ],
+        "b": [
+         3.2,
+         2.9
+        ]
+       }
+      }
      },
      "wedo": {
       "q": "An L-shaped patio is made of a 5.9 metre by 3.8 metre rectangle and a 2.2 metre by 1.7 metre rectangle. Estimate its area.",
-      "steps": ["A: 6 × 4 = 24", "B: 2 × 2 = 4", "≈ 28 square metres (exact 26.16)"],
-      "graph": {"shape": {"kind": "L", "a": [5.9, 3.8], "b": [2.2, 1.7]}}
+      "steps": [
+       "A: 6 × 4 = 24",
+       "B: 2 × 2 = 4",
+       "≈ 28 square metres (exact 26.16)"
+      ],
+      "graph": {
+       "shape": {
+        "kind": "L",
+        "a": [
+         5.9,
+         3.8
+        ],
+        "b": [
+         2.2,
+         1.7
+        ]
+       }
+      }
      }
     }
    ],
    "cloze": {
     "text": "To estimate an area, round each {length} to 1 significant figure first. For a {triangle}, multiply the base by the height and then {halve}. For a compound shape, split it into {rectangles} and add the areas.",
-    "extra": ["double", "circles", "answer"]
+    "extra": [
+     "double",
+     "circles",
+     "answer"
+    ]
    },
    "mcqs": [
     {
      "q": "Which is the best estimate for the area of a rectangle 31.6 metres by 8.7 metres?",
-     "opts": ["270", "240", "2,700", "300"],
+     "opts": [
+      "270",
+      "240",
+      "2,700",
+      "300"
+     ],
      "ans": "A",
      "why": [
       "✓ 30 × 9 = 270",
@@ -228,7 +451,12 @@
     },
     {
      "q": "Estimate the area of a triangle with base 19.4 metres and height 6.2 metres.",
-     "opts": ["60", "120", "62", "600"],
+     "opts": [
+      "60",
+      "120",
+      "62",
+      "600"
+     ],
      "ans": "A",
      "why": [
       "✓ ½ × 20 × 6 = 60",
@@ -243,19 +471,35 @@
     {
      "who": "Leo",
      "task": "Estimate the area of a triangle with base 7.8 metres and height 5.1 metres.",
-     "lines": ["7.8 → 8 and 5.1 → 5", "8 × 5 = 40", "so the area is about 40 square metres"],
+     "lines": [
+      "7.8 → 8 and 5.1 → 5",
+      "8 × 5 = 40",
+      "so the area is about 40 square metres"
+     ],
      "wrong": 2,
      "why": "8 × 5 is the area of the rectangle around the triangle. A triangle is half of it: ½ × 8 × 5 = 20 square metres.",
-     "fix": ["7.8 → 8 and 5.1 → 5", "½ × 8 × 5 = 20", "the area is about 20 square metres"],
+     "fix": [
+      "7.8 → 8 and 5.1 → 5",
+      "½ × 8 × 5 = 20",
+      "the area is about 20 square metres"
+     ],
      "notes": "Sketch the rectangle around the triangle."
     },
     {
      "who": "Zara",
      "task": "An L-shape is made of a 6.2 by 3.9 rectangle and a 2.1 by 1.8 rectangle (metres). Estimate its area.",
-     "lines": ["6.2 + 2.1 = 8.3 → 8", "3.9 + 1.8 = 5.7 → 6", "8 × 6 = 48 square metres"],
+     "lines": [
+      "6.2 + 2.1 = 8.3 → 8",
+      "3.9 + 1.8 = 5.7 → 6",
+      "8 × 6 = 48 square metres"
+     ],
      "wrong": 0,
      "why": "Adding the lengths and multiplying makes one big rectangle that isn't the shape. Find each area, then add: 6 × 4 = 24 and 2 × 2 = 4, so about 28 square metres.",
-     "fix": ["A: 6 × 4 = 24", "B: 2 × 2 = 4", "about 24 + 4 = 28 square metres"],
+     "fix": [
+      "A: 6 × 4 = 24",
+      "B: 2 × 2 = 4",
+      "about 24 + 4 = 28 square metres"
+     ],
      "notes": "Draw Zara's 8 by 6 rectangle over the L-shape: it covers far too much."
     }
    ],
@@ -264,26 +508,65 @@
     "mins": 7,
     "tiers": {
      "green": [
-      {"q": "A rug is 3.8 metres by 2.1 metres. 3.8 rounds to 4 and 2.1 rounds to 2. Estimate the area of the rug.", "a": "4 × 2 = 8 square metres"},
-      {"q": "A triangle has a base of 5.9 metres and a height of 4.2 metres. Round both, multiply, then halve. Estimate its area.", "a": "½ × 6 × 4 = 12 square metres"},
-      {"q": "An L-shape is made of a 4.8 by 3.1 rectangle and a 2.2 by 1.9 rectangle (metres). Estimate each area, then add.", "a": "5 × 3 = 15 and 2 × 2 = 4, so about 19 square metres"}
+      {
+       "q": "A rug is 3.8 metres by 2.1 metres. 3.8 rounds to 4 and 2.1 rounds to 2. Estimate the area of the rug.",
+       "a": "4 × 2 = 8 square metres"
+      },
+      {
+       "q": "A triangle has a base of 5.9 metres and a height of 4.2 metres. Round both, multiply, then halve. Estimate its area.",
+       "a": "½ × 6 × 4 = 12 square metres"
+      },
+      {
+       "q": "An L-shape is made of a 4.8 by 3.1 rectangle and a 2.2 by 1.9 rectangle (metres). Estimate each area, then add.",
+       "a": "5 × 3 = 15 and 2 × 2 = 4, so about 19 square metres"
+      }
      ],
      "yellow": [
-      {"q": "A sports pitch is 98.4 metres by 61.7 metres. Estimate its area.", "a": "100 × 60 = 6,000 square metres"},
-      {"q": "The triangular end of a roof has a base of 8.6 metres and a height of 3.4 metres. Estimate its area.", "a": "½ × 9 × 3 = 13.5 square metres"},
-      {"q": "An L-shaped kitchen floor is made of a 5.3 by 3.8 rectangle and a 2.9 by 2.2 rectangle (metres). Estimate the floor area.", "a": "5 × 4 = 20 and 3 × 2 = 6, so about 26 square metres"}
+      {
+       "q": "A sports pitch is 98.4 metres by 61.7 metres. Estimate its area.",
+       "a": "100 × 60 = 6,000 square metres"
+      },
+      {
+       "q": "The triangular end of a roof has a base of 8.6 metres and a height of 3.4 metres. Estimate its area.",
+       "a": "½ × 9 × 3 = 13.5 square metres"
+      },
+      {
+       "q": "An L-shaped kitchen floor is made of a 5.3 by 3.8 rectangle and a 2.9 by 2.2 rectangle (metres). Estimate the floor area.",
+       "a": "5 × 4 = 20 and 3 × 2 = 6, so about 26 square metres"
+      }
      ],
      "red": [
-      {"q": "A field is 182 metres by 47.5 metres. Estimate its area. Is your estimate too big or too small?", "a": "200 × 50 = 10,000 square metres. Both lengths were rounded up, so it's too big (exact 8,645)"},
-      {"q": "Mia estimates the area of a tile 0.48 metres by 0.62 metres as 0 × 1 = 0. What should the estimate be?", "a": "0.5 × 0.6 = 0.3 square metres"},
-      {"q": "A wall is 4.7 metres by 2.4 metres. One tin of paint covers 5 square metres. Use an estimate to say how many tins are needed. Is your estimate definitely enough?", "a": "5 × 2 = 10, so 2 tins. Exact area 11.28 square metres, so 2 tins aren't enough (next: making sure)"}
+      {
+       "q": "A field is 182 metres by 47.5 metres. Estimate its area. Is your estimate too big or too small?",
+       "a": "200 × 50 = 10,000 square metres. Both lengths were rounded up, so it's too big (exact 8,645)"
+      },
+      {
+       "q": "Mia estimates the area of a tile 0.48 metres by 0.62 metres as 0 × 1 = 0. What should the estimate be?",
+       "a": "0.5 × 0.6 = 0.3 square metres"
+      },
+      {
+       "q": "A wall is 4.7 metres by 2.4 metres. One tin of paint covers 5 square metres. Use an estimate to say how many tins are needed. Is your estimate definitely enough?",
+       "a": "5 × 2 = 10, so 2 tins. Exact area 11.28 square metres, so 2 tins aren't enough"
+      }
      ]
     },
-    "graph": {"tier": "green", "shape": {"kind": "rect", "w": 3.8, "h": 2.1}}
+    "graph": {
+     "tier": "green",
+     "shape": {
+      "kind": "rect",
+      "w": 3.8,
+      "h": 2.1
+     }
+    }
    },
    "hinge": {
     "q": "Which is the best estimate for the area of a triangle with base 39.2 metres and height 11.8 metres?",
-    "opts": ["200", "400", "240", "2,000"],
+    "opts": [
+     "200",
+     "400",
+     "240",
+     "2,000"
+    ],
     "ans": "A",
     "fs": 30,
     "why": [
@@ -296,20 +579,52 @@
    }
   },
   {
-   "short": "Is it definitely enough?",
-   "title": "Is it definitely enough?",
+   "short": "Estimate to decide",
+   "title": "Estimate to decide",
    "los": "Objective 2",
    "sectionAnim": "enough",
    "concept": {
-    "title": "Estimate, then make sure",
+    "title": "Estimate, then decide",
     "points": [
-     "An estimate tells you roughly how much. To be sure you have enough, use the exact answer, or the upper bound if the lengths were rounded.",
-     "When you buy whole items, like tins, packs or rolls, always round up: 2.3 tins means you must buy 3.",
-     "Give the answer to a sensible degree of accuracy: money to the nearest penny, and whole numbers of things you buy."
+     "Round each length to 1 significant figure to estimate the area. Use the estimate to decide how many to buy or roughly what it will cost.",
+     "You buy whole tins, packs or rolls, so always round up: 2.3 tins means you buy 3.",
+     "Check your estimate. If both lengths were rounded down, the real area is bigger than the estimate, so you might need more."
     ],
-    "key": "Estimate first. For 'definitely enough', use the exact value or the upper bounds, then round up to whole items.",
-    "graph": {"nl": {"from": 8, "to": 16, "major": 2, "minor": 0.5, "dp": 0, "hl": {"from": 10, "to": 15, "color": "accent2"}, "marks": [{"v": 10, "label": "2 tins: 10", "color": "accent1", "lift": 2.3}, {"v": 11.28, "label": "wall 11.28", "color": "accent3"}, {"v": 15, "label": "3 tins: 15", "color": "accent5", "lift": 2.3}]}},
-    "notes": "The wall needs 11.28 square metres: 2 tins (10) fall short, 3 tins (15) are enough."
+    "key": "Estimate first, round up to whole items, then check: were the lengths rounded up or down?",
+    "graph": {
+     "nl": {
+      "from": 8,
+      "to": 16,
+      "major": 2,
+      "minor": 0.5,
+      "dp": 0,
+      "hl": {
+       "from": 10,
+       "to": 15,
+       "color": "accent2"
+      },
+      "marks": [
+       {
+        "v": 10,
+        "label": "estimate 10",
+        "color": "accent1",
+        "lift": 2.3
+       },
+       {
+        "v": 12.72,
+        "label": "real wall 12.72",
+        "color": "accent3"
+       },
+       {
+        "v": 15,
+        "label": "3 tins: 15",
+        "color": "accent5",
+        "lift": 2.3
+       }
+      ]
+     }
+    },
+    "notes": "A wall 5.3 m by 2.4 m: the estimate 5 × 2 = 10 says 2 tins of 5 square metres. Both lengths were rounded down, so the real wall (12.72) is bigger: 2 tins aren't enough."
    },
    "pairs": [
     {
@@ -317,73 +632,175 @@
      "method": {
       "title": "How many do you need?",
       "steps": [
-       ["Find the exact area.", "4.7 × 2.4 = 11.28"],
-       ["Divide by what one item covers.", "11.28 ÷ 5 = 2.256"],
-       ["Round up to a whole number.", "3 tins"]
+       [
+        "Round each length to 1 s.f.",
+        "5 and 3"
+       ],
+       [
+        "Estimate the area.",
+        "5 × 3 = 15"
+       ],
+       [
+        "Divide, then round up.",
+        "15 ÷ 4 = 3.75, so 4 tins"
+       ]
       ]
      },
      "ido": {
-      "q": "A wall is 4.7 metres by 2.4 metres. One tin of paint covers 5 square metres. How many tins must you buy?",
-      "steps": ["4.7 × 2.4 = 11.28 square metres", "11.28 ÷ 5 = 2.256", "Round up: 3 tins"],
-      "graph": {"shape": {"kind": "rect", "w": 4.7, "h": 2.4}}
+      "q": "A wall is 4.8 metres by 2.9 metres. One tin of paint covers 4 square metres. Estimate how many tins you need.",
+      "steps": [
+       "5 × 3 = 15 square metres",
+       "15 ÷ 4 = 3.75",
+       "Round up: 4 tins"
+      ],
+      "graph": {
+       "shape": {
+        "kind": "rect",
+        "w": 4.8,
+        "h": 2.9,
+        "est": true
+       }
+      }
      },
      "wedo": {
-      "q": "A floor is 6.3 metres by 4.8 metres. One pack of tiles covers 2.5 square metres. How many packs must you buy?",
-      "steps": ["6.3 × 4.8 = 30.24 square metres", "30.24 ÷ 2.5 = 12.096", "Round up: 13 packs"],
-      "graph": {"shape": {"kind": "rect", "w": 6.3, "h": 4.8}}
+      "q": "A floor is 6.2 metres by 3.9 metres. One pack of tiles covers 5 square metres. Estimate how many packs you need.",
+      "steps": [
+       "6 × 4 = 24 square metres",
+       "24 ÷ 5 = 4.8",
+       "Round up: 5 packs"
+      ],
+      "graph": {
+       "shape": {
+        "kind": "rect",
+        "w": 6.2,
+        "h": 3.9,
+        "est": true
+       }
+      }
      }
     },
     {
-     "change": "lengths that were rounded: use the upper bounds.",
+     "change": "estimating a cost.",
      "method": {
-      "title": "Is it definitely enough?",
+      "title": "Estimate the cost",
       "steps": [
-       ["Find the upper bound of each length.", "4.5 and 3.5"],
-       ["Work out the largest possible area.", "4.5 × 3.5 = 15.75"],
-       ["Compare with what you have.", "15.75 > 14: not definitely"]
+       [
+        "Estimate the area.",
+        "8 × 6 = 48"
+       ],
+       [
+        "Round the price to 1 s.f.",
+        "£3.79 ≈ £4"
+       ],
+       [
+        "Multiply.",
+        "48 × £4 = £192"
+       ]
       ]
      },
      "ido": {
-      "q": "A patio is 4 metres by 3 metres, each to the nearest metre. Jo has paving for 14 square metres. Is that definitely enough?",
-      "steps": ["Upper bounds: 4.5 and 3.5", "Largest area: 4.5 × 3.5 = 15.75", "15.75 > 14: no, not definitely"],
-      "graph": {"nl": {"from": 3, "to": 5, "major": 1, "minor": 0.1, "dp": 0, "halves": [{"v": 3.5, "label": ""}, {"v": 4.5, "label": ""}], "marks": [{"v": 4, "label": "", "color": "accent1"}]}}
+      "q": "Turf costs £3.79 per square metre. A lawn is 8.3 metres by 6.1 metres. Estimate the cost of the turf.",
+      "steps": [
+       "8 × 6 = 48 square metres",
+       "£3.79 ≈ £4",
+       "48 × £4 ≈ £192"
+      ],
+      "graph": {
+       "shape": {
+        "kind": "rect",
+        "w": 8.3,
+        "h": 6.1,
+        "est": true
+       }
+      }
      },
      "wedo": {
-      "q": "A lawn is 9 metres by 6 metres, each to the nearest metre. Sam has turf for 64 square metres. Is that definitely enough?",
-      "steps": ["Upper bounds: 9.5 and 6.5", "Largest area: 9.5 × 6.5 = 61.75", "61.75 < 64: yes, definitely"],
-      "graph": {"nl": {"from": 8, "to": 10, "major": 1, "minor": 0.1, "dp": 0, "halves": [{"v": 8.5, "label": ""}, {"v": 9.5, "label": ""}], "marks": [{"v": 9, "label": "", "color": "accent1"}]}}
+      "q": "Carpet costs £9.75 per square metre. A room is 4.2 metres by 2.9 metres. Estimate the cost of the carpet.",
+      "steps": [
+       "4 × 3 = 12 square metres",
+       "£9.75 ≈ £10",
+       "12 × £10 ≈ £120"
+      ],
+      "graph": {
+       "shape": {
+        "kind": "rect",
+        "w": 4.2,
+        "h": 2.9,
+        "est": true
+       }
+      }
      }
     },
     {
-     "change": "a cost to a sensible degree of accuracy.",
+     "change": "checking whether an estimate is safe.",
      "method": {
-      "title": "Give a sensible answer",
+      "title": "Is the estimate enough?",
       "steps": [
-       ["Estimate first.", "7 × 6 × £4 ≈ £170"],
-       ["Use a calculator.", "41.44 × 4.35 = 180.264"],
-       ["Round sensibly and check.", "£180.26: close to the estimate"]
+       [
+        "Estimate.",
+        "5 × 2 = 10, so 2 tins"
+       ],
+       [
+        "Were the lengths rounded up or down?",
+        "5.3 → 5 and 2.4 → 2: both down"
+       ],
+       [
+        "Decide.",
+        "The wall is bigger than 10: 2 tins might not be enough"
+       ]
       ]
      },
      "ido": {
-      "q": "Turf costs £4.35 per square metre. A lawn is 7.4 metres by 5.6 metres. Find the cost of the turf.",
-      "steps": ["Estimate: 7 × 6 = 42, × £4 ≈ £170", "7.4 × 5.6 = 41.44; 41.44 × 4.35 = 180.264", "£180.26 (to the nearest penny)"],
-      "graph": {"shape": {"kind": "rect", "w": 7.4, "h": 5.6}}
+      "q": "A wall is 5.3 metres by 2.4 metres. One tin of paint covers 5 square metres. Lee estimates 2 tins. Is that definitely enough?",
+      "steps": [
+       "Estimate: 5 × 2 = 10, so 2 tins",
+       "Both lengths were rounded down, so the wall is bigger than 10 square metres",
+       "No: 2 tins might not be enough. Buy 3 to be safe"
+      ],
+      "graph": {
+       "shape": {
+        "kind": "rect",
+        "w": 5.3,
+        "h": 2.4,
+        "est": true
+       }
+      }
      },
      "wedo": {
-      "q": "Carpet costs £12.99 per square metre. A room is 3.65 metres by 4.2 metres. Find the cost of the carpet.",
-      "steps": ["Estimate: 4 × 4 = 16, × £10 ≈ £160", "3.65 × 4.2 = 15.33; 15.33 × 12.99 = 199.1367", "£199.14 (to the nearest penny)"],
-      "graph": {"shape": {"kind": "rect", "w": 3.65, "h": 4.2}}
+      "q": "A patio is 3.8 metres by 2.7 metres. A pack of slabs covers 3 square metres. Mia estimates 4 packs. Is that definitely enough?",
+      "steps": [
+       "Estimate: 4 × 3 = 12, so 4 packs",
+       "Both lengths were rounded up, so the patio is smaller than 12 square metres",
+       "Yes: 4 packs are definitely enough"
+      ],
+      "graph": {
+       "shape": {
+        "kind": "rect",
+        "w": 3.8,
+        "h": 2.7,
+        "est": true
+       }
+      }
      }
     }
    ],
    "cloze": {
-    "text": "When you buy whole tins or packs, always round {up}. To be sure there is enough, use the {upper} bound of each length. Money is given to the nearest {penny}. An {estimate} checks the exact answer.",
-    "extra": ["down", "lower", "pound"]
+    "text": "When you buy whole tins or packs, always round {up}. If both lengths were rounded {down}, the real area is {bigger} than the estimate, so you might need more. To estimate, round each length to 1 {significant} figure.",
+    "extra": [
+     "smaller",
+     "decimal",
+     "nearest"
+    ]
    },
    "mcqs": [
     {
      "q": "A wall needs 3.2 tins of paint. How many tins must you buy?",
-     "opts": ["4", "3", "3.2", "5"],
+     "opts": [
+      "4",
+      "3",
+      "3.2",
+      "5"
+     ],
      "ans": "A",
      "why": [
       "✓ 3 tins aren't quite enough, so round up",
@@ -394,87 +811,169 @@
      "notes": "B is Omar's misconception (next slide)."
     },
     {
-     "q": "A room is 5 metres by 4 metres, each to the nearest metre. What is the largest its area could be?",
-     "opts": ["24.75 square metres", "20 square metres", "30 square metres", "22.5 square metres"],
+     "q": "Turf costs £4.20 per square metre. A lawn is 6.8 metres by 3.1 metres. Which is the best estimate of the cost?",
+     "opts": [
+      "£84",
+      "£88.54",
+      "£63",
+      "£210"
+     ],
      "ans": "A",
      "why": [
-      "✓ 5.5 × 4.5 = 24.75: both upper bounds",
-      "That uses the rounded lengths",
-      "That adds a whole metre to each length",
-      "That only uses one upper bound"
+      "✓ 7 × 3 = 21, and 21 × £4 = £84",
+      "That's the exact cost: an estimate uses rounded numbers",
+      "That rounds £4.20 to £3",
+      "That rounds £4.20 to £10"
      ],
-     "notes": "C: a whole step up instead of half a step."
+     "notes": "B: they've worked it out exactly instead of estimating."
     }
    ],
    "miscons": [
     {
      "who": "Omar",
      "task": "A wall needs 12.1 square metres of paint. One tin covers 5 square metres. How many tins must he buy?",
-     "lines": ["12.1 ÷ 5 = 2.42", "round to the nearest whole number", "buy 2 tins"],
+     "lines": [
+      "12.1 ÷ 5 = 2.42",
+      "round to the nearest whole number",
+      "buy 2 tins"
+     ],
      "wrong": 1,
      "why": "2 tins only cover 10 square metres. When you buy things, you can't round down: round up to 3 tins.",
-     "fix": ["12.1 ÷ 5 = 2.42", "2 tins aren't enough: round up", "buy 3 tins"],
+     "fix": [
+      "12.1 ÷ 5 = 2.42",
+      "2 tins aren't enough: round up",
+      "buy 3 tins"
+     ],
      "notes": "Ask: would 2 tins finish the wall?"
     },
     {
      "who": "Maya",
-     "task": "A garden is 8 metres by 5 metres, each to the nearest metre. Is turf for 42 square metres definitely enough?",
-     "lines": ["the area is 8 × 5 = 40 square metres", "40 is less than 42", "so 42 is definitely enough"],
-     "wrong": 0,
-     "why": "8 and 5 were rounded. The garden could be up to 8.5 by 5.5 metres: 8.5 × 5.5 = 46.75 square metres. 42 might not be enough.",
-     "fix": ["upper bounds: 8.5 and 5.5", "largest area: 8.5 × 5.5 = 46.75", "42 is not definitely enough"],
-     "notes": "Rounded lengths hide how big it could really be."
+     "task": "A floor is 6.4 metres by 4.3 metres. One pack of tiles covers 5 square metres. Is 5 packs definitely enough?",
+     "lines": [
+      "estimate: 6 × 4 = 24 square metres",
+      "24 ÷ 5 = 4.8, so 5 packs",
+      "so 5 packs are definitely enough"
+     ],
+     "wrong": 2,
+     "why": "Both lengths were rounded down, so the floor is bigger than 24 square metres (it's 27.52). 5 packs only cover 25 square metres, so they might not be enough.",
+     "fix": [
+      "estimate: 6 × 4 = 24 square metres",
+      "24 ÷ 5 = 4.8, so about 5 packs",
+      "both lengths were rounded down: the floor is bigger, so buy 6 to be sure"
+     ],
+     "notes": "Ask: were the lengths rounded up or down?"
     }
    ],
    "activity": {
-    "title": "Is it definitely enough?",
+    "title": "Estimate to decide",
     "mins": 7,
     "tiers": {
      "green": [
-      {"q": "A wall needs 2.3 tins of paint. You can only buy whole tins. How many tins must you buy?", "a": "3 tins"},
-      {"q": "A room is 6 metres by 4 metres, each to the nearest metre. The upper bounds are 6.5 metres and 4.5 metres. What is the largest the area could be?", "a": "6.5 × 4.5 = 29.25 square metres"},
-      {"q": "A calculator gives the cost of a carpet as £152.6849. Write it to the nearest penny.", "a": "£152.68"}
+      {
+       "q": "A wall needs 2.3 tins of paint. You can only buy whole tins. How many tins must you buy?",
+       "a": "3 tins"
+      },
+      {
+       "q": "Carpet costs £9.80 per square metre. A room needs 21.3 square metres of carpet. Estimate the cost.",
+       "a": "20 × £10 = £200"
+      },
+      {
+       "q": "A wall is about 18 square metres. One tin of paint covers 5 square metres. How many tins must you buy?",
+       "a": "18 ÷ 5 = 3.6, so 4 tins"
+      }
      ],
      "yellow": [
-      {"q": "A wall is 5.6 metres by 2.5 metres. One tin of paint covers 6 square metres. How many tins must you buy?", "a": "5.6 × 2.5 = 14; 14 ÷ 6 = 2.33…, so 3 tins"},
-      {"q": "A yard is 7 metres by 3 metres, each to the nearest metre. Is gravel for 25 square metres definitely enough?", "a": "No: it could be 7.5 × 3.5 = 26.25 square metres"},
-      {"q": "Fencing costs £8.75 per metre. A garden needs 23.4 metres of fencing. Estimate the cost, then find the exact cost.", "a": "Estimate 20 × £9 = £180. Exact: £204.75"}
+      {
+       "q": "A wall is 5.8 metres by 2.7 metres. One tin of paint covers 4 square metres. Estimate how many tins you need.",
+       "a": "6 × 3 = 18; 18 ÷ 4 = 4.5, so 5 tins"
+      },
+      {
+       "q": "Turf costs £3.85 per square metre. A lawn is 7.8 metres by 4.6 metres. Estimate the cost of the turf.",
+       "a": "8 × 5 = 40; 40 × £4 = £160"
+      },
+      {
+       "q": "Ben works out that a floor 6.2 metres by 3.9 metres has an area of 241.8 square metres. Use an estimate to check. Is Ben right?",
+       "a": "6 × 4 = 24, so the area is about 24 square metres. No: 241.8 is ten times too big (it's 24.18)"
+      }
      ],
      "red": [
-      {"q": "A floor is 4.65 metres by 3.2 metres. Tiles come in packs that cover 1.5 square metres. You need 10% extra for cutting. How many packs must you buy?", "a": "14.88 × 1.1 = 16.368; 16.368 ÷ 1.5 = 10.9…, so 11 packs"},
-      {"q": "A rectangle is 12 metres by 8 metres, each to the nearest metre. Find the smallest and largest its area could be.", "a": "11.5 × 7.5 = 86.25 and 12.5 × 8.5 = 106.25 square metres"},
-      {"q": "A wall is 6.8 metres by 2.6 metres. A 2.5 litre tin covers 30 square metres and costs £24.99. A 1 litre tin covers 12 square metres and costs £11.49. What is the cheapest way to buy enough paint?", "a": "The wall is 17.68 square metres. Two 1 litre tins cover 24 for £22.98: cheapest"}
+      {
+       "q": "A wall is 5.3 metres by 2.4 metres. One tin of paint covers 4 square metres. Mia estimates 3 tins. Is that definitely enough?",
+       "a": "5 × 2 = 10; 10 ÷ 4 = 2.5, so 3 tins. Both lengths were rounded down, so the wall is bigger than 10 square metres. No: it's 12.72, which needs 4 tins"
+      },
+      {
+       "q": "A floor is 4.8 metres by 3.9 metres. Tiles come in packs that cover 2 square metres. You need 10% extra for cutting. Estimate how many packs to buy.",
+       "a": "5 × 4 = 20; 10% extra makes 22; 22 ÷ 2 = 11 packs"
+      },
+      {
+       "q": "A path is 7 metres by 2 metres, each to the nearest metre. Paving slabs cover 16 square metres. Is that definitely enough?",
+       "a": "No: it could be 7.5 × 2.5 = 18.75 square metres"
+      }
      ]
     },
-    "graph": {"tier": "green", "nl": {"from": 0, "to": 4, "major": 1, "minor": 0.1, "dp": 0, "marks": [{"v": 2.3, "label": "2.3 tins"}], "arrows": [{"from": 2.3, "to": 3}]}}
+    "graph": {
+     "tier": "green",
+     "nl": {
+      "from": 0,
+      "to": 4,
+      "major": 1,
+      "minor": 0.1,
+      "dp": 0,
+      "marks": [
+       {
+        "v": 2.3,
+        "label": "2.3 tins"
+       }
+      ],
+      "arrows": [
+       {
+        "from": 2.3,
+        "to": 3
+       }
+      ]
+     }
+    }
    },
    "problem": {
     "title": "Turfing the lawn",
-    "context": "A lawn is a rectangle 12 metres by 8 metres, with a triangular flower bed in one corner (base 4 metres, height 3 metres) that doesn't need turf. Every length is to the nearest metre. Turf comes in rolls that cover 10 square metres and cost £18.50 each. Sam's estimate says 9 rolls.",
-    "question": "Is 9 rolls definitely enough? How many rolls should Sam buy to be sure, and how much will they cost?",
+    "context": "A lawn is a rectangle 9.7 metres by 7.8 metres, with a triangular flower bed in one corner (base 4.2 metres, height 2.9 metres) that doesn't need turf. Turf comes in rolls that cover 10 square metres and cost £18.50 each.",
+    "question": "Estimate how many rolls Sam needs and roughly how much they will cost. Is your estimate likely to be enough?",
     "think": [
-     "Estimate the turf area first: the rectangle minus the triangle.",
-     "For the most turf possible, the lawn must be as big as it could be and the flower bed as small as it could be.",
-     "Rolls are whole items: round up."
+     "Estimate the lawn and the flower bed, then subtract.",
+     "Rolls are whole items: round up.",
+     "Were the lawn's lengths rounded up or down? What does that mean for your estimate?"
     ],
-    "graph": {"shape": {"kind": "rectcut", "w": 12, "h": 8, "tw": 4, "th": 3}},
+    "graph": {
+     "shape": {
+      "kind": "rectcut",
+      "w": 9.7,
+      "h": 7.8,
+      "tw": 4.2,
+      "th": 2.9
+     }
+    },
     "answer": [
-     "Estimate: 12 × 8 − ½ × 4 × 3 = 96 − 6 = 90 square metres, so 9 rolls.",
-     "Most turf: the lawn up to 12.5 × 8.5 = 106.25, the flower bed down to ½ × 3.5 × 2.5 = 4.375. 106.25 − 4.375 = 101.875 square metres.",
-     "9 rolls (90) aren't definitely enough. 101.875 ÷ 10 = 10.2 rolls, so buy 11.",
-     "11 × £18.50 = £203.50."
+     "Lawn: 10 × 8 = 80. Flower bed: ½ × 4 × 3 = 6. Turf: 80 − 6 = 74 square metres.",
+     "74 ÷ 10 = 7.4, so 8 rolls.",
+     "Cost: about 8 × £20 = £160 (exactly 8 × £18.50 = £148).",
+     "The lawn's lengths were both rounded up, so the real lawn is smaller than 80: 8 rolls will be enough."
     ]
    },
    "hinge": {
-    "q": "A path is 9 metres by 2 metres, each to the nearest metre. Paving slabs cover 20 square metres. Is that definitely enough?",
-    "opts": ["No: it could be up to 23.75 square metres", "Yes: 9 × 2 = 18", "Yes: 20 is more than 18", "No: it could be up to 30 square metres"],
+    "q": "A wall is 5.4 metres by 2.3 metres. One tin covers 5 square metres. Lee estimates 5 × 2 = 10, so 2 tins. Is 2 tins definitely enough?",
+    "opts": [
+     "No: both lengths were rounded down, so the wall is bigger than 10",
+     "Yes: 10 ÷ 5 = 2",
+     "Yes: an estimate is always close enough",
+     "No: you should always buy one extra tin"
+    ],
     "ans": "A",
     "fs": 26,
     "why": [
-     "✓ 9.5 × 2.5 = 23.75, which is more than 20",
-     "That uses the rounded lengths",
-     "That uses the rounded lengths",
-     "That adds a whole metre to each length, not half"
+     "✓ 5.4 → 5 and 2.3 → 2 are both rounded down: the real wall (12.42) is bigger than 10",
+     "That trusts the estimate without checking how it was rounded",
+     "Estimates can be too big or too small",
+     "Only when the estimate could be too small"
     ],
     "notes": "B and C: Maya's misconception."
    }
@@ -482,41 +981,124 @@
  ],
  "tiered": {
   "bronze": [
-   ["LO1", "Estimate the area of a rectangle 6.8 metres by 3.1 metres.", "7 × 3 = 21 square metres"],
-   ["LO1", "Estimate the area of a triangle with base 8.2 metres and height 5.9 metres.", "½ × 8 × 6 = 24 square metres"],
-   ["LO1", "Estimate the area of a tile 0.42 metres by 0.78 metres.", "0.4 × 0.8 = 0.32 square metres"],
-   ["LO2", "A wall needs 4.2 tins of paint. How many tins must you buy?", "5"],
-   ["LO2", "A calculator gives a cost of £73.4651. Write it to the nearest penny.", "£73.47"]
+   [
+    "LO1",
+    "Estimate the area of a rectangle 6.8 metres by 3.1 metres.",
+    "7 × 3 = 21 square metres"
+   ],
+   [
+    "LO1",
+    "Estimate the area of a triangle with base 8.2 metres and height 5.9 metres.",
+    "½ × 8 × 6 = 24 square metres"
+   ],
+   [
+    "LO1",
+    "Estimate the area of a tile 0.42 metres by 0.78 metres.",
+    "0.4 × 0.8 = 0.32 square metres"
+   ],
+   [
+    "LO2",
+    "A wall needs 4.2 tins of paint. How many tins must you buy?",
+    "5"
+   ],
+   [
+    "LO2",
+    "Turf costs £3.90 per square metre. Estimate the cost of 19 square metres of turf.",
+    "20 × £4 = £80"
+   ]
   ],
   "silver": [
-   ["LO1", "An L-shape is made of a 9.7 by 4.2 rectangle and a 3.1 by 2.8 rectangle (metres). Estimate its area.", "10 × 4 = 40 and 3 × 3 = 9, so about 49 square metres"],
-   ["LO1", "A triangular field has a base of 214 metres and a height of 87 metres. Estimate its area.", "½ × 200 × 90 = 9,000 square metres"],
-   ["LO2", "A floor is 5.2 metres by 4.4 metres. A pack of tiles covers 2 square metres. How many packs must you buy?", "22.88 ÷ 2 = 11.44, so 12 packs"],
-   ["LO2", "A room is 7 metres by 5 metres, each to the nearest metre. What is the largest its area could be?", "7.5 × 5.5 = 41.25 square metres"],
-   ["LO2", "Turf costs £3.79 per square metre. A lawn is 8.3 metres by 6.1 metres. Find the cost to the nearest penny.", "50.63 × 3.79 = 191.8877, so £191.89"]
+   [
+    "LO1",
+    "An L-shape is made of a 9.7 by 4.2 rectangle and a 3.1 by 2.8 rectangle (metres). Estimate its area.",
+    "10 × 4 = 40 and 3 × 3 = 9, so about 49 square metres"
+   ],
+   [
+    "LO1",
+    "A triangular field has a base of 214 metres and a height of 87 metres. Estimate its area.",
+    "½ × 200 × 90 = 9,000 square metres"
+   ],
+   [
+    "LO2",
+    "A floor is 4.8 metres by 3.9 metres. A pack of tiles covers 2 square metres. Estimate how many packs you need.",
+    "5 × 4 = 20; 20 ÷ 2 = 10 packs"
+   ],
+   [
+    "LO2",
+    "Ali works out that a floor 6.2 metres by 4.9 metres has an area of 303.8 square metres. Use an estimate to check. Is Ali right?",
+    "6 × 5 = 30, so about 30 square metres. No: 303.8 is ten times too big (it's 30.38)"
+   ],
+   [
+    "LO2",
+    "Turf costs £3.79 per square metre. A lawn is 8.3 metres by 6.1 metres. Estimate the cost of the turf.",
+    "8 × 6 = 48; 48 × £4 = £192"
+   ]
   ],
   "gold": [
-   ["LO1", "Estimate the area of a strip 0.0487 metres wide and 312 metres long.", "0.05 × 300 = 15 square metres"],
-   ["LO1", "Two estimates for a 14.6 by 25.3 rectangle: 10 × 30 and 15 × 25. Which is closer, and why?", "15 × 25 = 375 (exact 369.38). Rounding 14.6 down to 10 throws away almost a third of it"],
-   ["LO2", "A square is 10 metres by 10 metres, to the nearest metre. What is the difference between its largest and smallest possible areas?", "10.5 × 10.5 − 9.5 × 9.5 = 110.25 − 90.25 = 20 square metres"],
-   ["LO2", "A room has four walls, each 3.6 metres wide and 2.5 metres high. Paint covers 12 square metres per litre and comes in 2.5 litre tins. How many tins for two coats?", "4 × 9 = 36; two coats 72; 72 ÷ 12 = 6 litres; 6 ÷ 2.5 = 2.4, so 3 tins"],
-   ["LO2", "Explain why you use upper bounds, not the rounded lengths, to check there is definitely enough.", "The real lengths could be up to half a step bigger, so the real area could be bigger than the rounded area"],
-   ["LO2", "A floor is 4.8 metres by 3.6 metres. Tiles come in packs that cover 2.5 square metres. You need 10% extra for cutting. How many packs must you buy?", "4.8 × 3.6 = 17.28; 17.28 × 1.1 = 19.008; 19.008 ÷ 2.5 = 7.6…, so 8 packs"]
+   [
+    "LO1",
+    "Estimate the area of a strip 0.0487 metres wide and 312 metres long.",
+    "0.05 × 300 = 15 square metres"
+   ],
+   [
+    "LO1",
+    "Two estimates for a 14.6 by 25.3 rectangle: 10 × 30 and 15 × 25. Which is closer, and why?",
+    "15 × 25 = 375 (exact 369.38). Rounding 14.6 down to 10 throws away almost a third of it"
+   ],
+   [
+    "LO2",
+    "A wall is 5.3 metres by 2.4 metres. One tin of paint covers 5 square metres. Lee estimates 2 tins. Is that definitely enough? Explain.",
+    "5 × 2 = 10, so 2 tins. Both lengths were rounded down, so the wall is bigger than 10 square metres: 2 tins might not be enough (it's 12.72, which needs 3)"
+   ],
+   [
+    "LO2",
+    "A room has four walls, each 3.6 metres wide and 2.4 metres high. You need two coats of paint. One tin covers 10 square metres. Estimate how many tins to buy.",
+    "One wall: 4 × 2 = 8. Four walls: 32. Two coats: 64. 64 ÷ 10 = 6.4, so 7 tins"
+   ],
+   [
+    "LO2",
+    "Explain why you use upper bounds, not the rounded lengths, to check there is definitely enough.",
+    "The real lengths could be up to half a step bigger, so the real area could be bigger than the rounded area"
+   ],
+   [
+    "LO2",
+    "A floor is 5.8 metres by 4.7 metres. Tiles come in packs that cover 4 square metres. You need 10% extra for cutting. Estimate how many packs to buy.",
+    "6 × 5 = 30; 10% extra makes 33; 33 ÷ 4 = 8.25, so 9 packs"
+   ]
   ]
  },
  "exitA": [
-  {"q": "Estimate the area of a triangle with base 18.6 metres and height 7.2 metres.", "a": "½ × 20 × 7 = 70 square metres"},
-  {"q": "A wall is 5.3 metres by 2.6 metres. One tin of paint covers 4 square metres. How many tins must you buy?", "a": "5.3 × 2.6 = 13.78; 13.78 ÷ 4 = 3.4…, so 4 tins"}
+  {
+   "q": "Estimate the area of a triangle with base 18.6 metres and height 7.2 metres.",
+   "a": "½ × 20 × 7 = 70 square metres"
+  },
+  {
+   "q": "A wall is 5.8 metres by 2.9 metres. One tin of paint covers 5 square metres. Estimate how many tins you need.",
+   "a": "6 × 3 = 18; 18 ÷ 5 = 3.6, so 4 tins"
+  }
  ],
  "exitB": [
-  {"q": "Estimate the area of a triangle with base 29.4 metres and height 5.8 metres.", "a": "½ × 30 × 6 = 90 square metres"},
-  {"q": "A floor is 4.6 metres by 3.7 metres. One pack of tiles covers 3 square metres. How many packs must you buy?", "a": "4.6 × 3.7 = 17.02; 17.02 ÷ 3 = 5.6…, so 6 packs"}
+  {
+   "q": "Estimate the area of a triangle with base 29.4 metres and height 5.8 metres.",
+   "a": "½ × 30 × 6 = 90 square metres"
+  },
+  {
+   "q": "A floor is 3.9 metres by 2.8 metres. One pack of tiles covers 2 square metres. Estimate how many packs you need.",
+   "a": "4 × 3 = 12; 12 ÷ 2 = 6 packs"
+  }
  ],
  "plenary": {
   "q": "Which ideas from this unit did you use today? Give an example of each: rounding, significant figures, bounds and estimating.",
   "follow": "That's the end of Unit 5: Accuracy and estimation. Next unit: ratio review.",
-  "graph": {"shape": {"kind": "rect", "w": 18.7, "h": 6.2, "est": true}},
-  "notes": "Rounding (to whole tins, to the nearest penny), significant figures (rounding lengths to 1 s.f.), bounds (the largest possible area), estimating (checking the calculator answer)."
+  "graph": {
+   "shape": {
+    "kind": "rect",
+    "w": 18.7,
+    "h": 6.2,
+    "est": true
+   }
+  },
+  "notes": "Rounding (lengths to 1 s.f., and up to whole tins), significant figures (rounding lengths and prices), bounds (the largest possible area), estimating (amounts to buy, costs, checking an answer, and whether an estimate is safe)."
  },
  "work": {
   "dn0": true,

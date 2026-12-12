@@ -26,26 +26,26 @@ const CHECKS = {
         [{ t: "num", v: 2, label: "Estimate (tins)" }, { t: "yn", v: false, label: "Definitely enough?" }],
       ],
     },
-    // Part 2: is it definitely enough?
+    // Part 2: estimate to decide
     {
       green: [
         [{ t: "num", v: 3, label: "Tins" }],
-        [{ t: "num", v: 29.25, label: "Largest area (square metres)" }],
-        [{ t: "num", v: 152.68, label: "£" }],
+        [{ t: "num", v: 200, label: "Estimate (£)" }],
+        [{ t: "num", v: 4, label: "Tins" }],
       ],
       yellow: [
-        [{ t: "num", v: 3, label: "Tins" }],
-        [{ t: "yn", v: false, label: "Definitely enough?" }],
-        [{ t: "num", v: 180, alt: [200, 207, 210], label: "Estimate (£)" }, { t: "num", v: 204.75, label: "Exact cost (£)" }],
+        [{ t: "num", v: 18, label: "Estimate of the area (square metres)" }, { t: "num", v: 5, label: "Tins" }],
+        [{ t: "num", v: 40, label: "Estimate of the area (square metres)" }, { t: "num", v: 160, label: "Estimate (£)" }],
+        [{ t: "num", v: 24, label: "Estimate of the area (square metres)" }, { t: "yn", v: false, label: "Is Ben right?" }],
       ],
       red: [
-        [{ t: "num", v: 11, label: "Packs" }],
-        [{ t: "num", v: 86.25, label: "Smallest (square metres)" }, { t: "num", v: 106.25, label: "Largest (square metres)" }],
-        [{ t: "choice", opts: ["one 2.5 litre tin", "two 1 litre tins", "one of each"], v: 1, label: "Cheapest" }],
+        [{ t: "choice", opts: ["up", "down"], v: 1, label: "Both lengths were rounded" }, { t: "yn", v: false, label: "Definitely enough?" }],
+        [{ t: "num", v: 20, label: "Estimate of the area (square metres)" }, { t: "num", v: 22, label: "With 10% extra (square metres)" }, { t: "num", v: 11, label: "Packs" }],
+        [{ t: "num", v: 18.75, label: "Largest possible area (square metres)" }, { t: "yn", v: false, label: "Definitely enough?" }],
       ],
     },
   ],
-  problem: [[{ t: "yn", v: false, label: "Are 9 rolls definitely enough?" }, { t: "num", v: 11, label: "Rolls to be sure" }, { t: "num", v: 203.5, label: "Cost (£)" }]],
+  problem: [[{ t: "num", v: 74, label: "Estimate of the turf area (square metres)" }, { t: "num", v: 8, label: "Rolls" }, { t: "yn", v: true, label: "Is 8 rolls likely to be enough?" }]],
   exitA: [
     [{ t: "num", v: 70, label: "Estimate (square metres)" }],
     [{ t: "num", v: 4, label: "Tins" }],

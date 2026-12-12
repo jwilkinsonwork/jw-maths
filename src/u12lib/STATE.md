@@ -433,3 +433,7 @@ Design for the rest:
 - pmap.json: bronze/silver entries drop red slots wherever a non-red slot exists (120 entries). 36 bronze/silver questions still map ONLY to red slots: need checking / own PSIM (list: run the audit in this entry's commit message).
 - 52 lessons rebuilt + manifest uploaded. Backups /tmp/bu/pmap.bak.json, /tmp/bu/psim_u5l8.bak.js.
 - U5-L8 Gold 6 added: the 10% extra tiles question (4.8 × 3.6, packs of 2.5 → 8). pmap gold-5 → 1-red-0.
+
+## 12 Dec 2026 (night): U5-L8 L.O.2 rebuilt as "Estimate to decide"
+- PoS L8 = using estimation to solve real-life area problems; old L.O.2 was exact calculator work (nearest penny, exact tins, bounds products). New L.O.2: estimate how many to buy (1 s.f. lengths, round up), estimate a cost, check an answer by estimating, is the estimate safe (both lengths rounded up/down), 10% extra estimate (red + Gold 6), bounds only in red with b = 2 or 3.
+- Changed: u5-l8.json (objective 2, timing, cycle 1 concept/pairs/cloze/mcq2/Maya/activity/problem/hinge, practice bronze-4 silver-2/3/4 gold-2/3/5, exits A2/B2, plenary notes), u5-l8.checks.js (Part 2, problem, exits), u5-l8.lesson.js (SIM 1-* + HINT 1-*, SECVIZ enough, EXT hard), pmap u5-l8, psim/u5-l8.js silver-2/3 removed. Recap bank rerun for all lessons (also picks up the pmap red-drop). Backups /tmp/bu/*bak_lo2*.

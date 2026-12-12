@@ -102,8 +102,8 @@ const SECVIZ = {
   area: (t) => { const C = [{ kind: "rect", w: 18.7, h: 6.2 }, { kind: "tri", w: 9.8, h: 4.3 }, { kind: "L", a: [7.8, 4.1], b: [3.2, 2.9] }, { kind: "rect", w: 41.5, h: 28.9 }], o = C[Math.floor(t / 2.5) % C.length];
     return { spec: SH(o.kind, Object.assign({}, o, { est: true })), step: `≈ ${F(estOf(o))}`, cap: `${working(o)} = <b>${F(estOf(o))}</b> (exact ${F(FX(+areaOf(o).toFixed(2)))})` }; },
   // how many tins? the area needed against whole tins
-  enough: (t) => { const C = [[11.28, 5, "tins"], [30.24, 2.5, "packs"], [13.78, 4, "tins"], [101.875, 10, "rolls"]], [A, c, it] = C[Math.floor(t / 2.5) % C.length], n = UP(A / c);
-    return { spec: { nl: { from: 0, to: (n + 1) * c, major: c, minor: c / 5, dp: U5.dpOf(c), hl: { from: 0, to: A, color: "accent3" }, marks: [{ v: A, label: `needs ${F(A)}`, color: "accent3" }, { v: n * c, label: `${n} ${it} ✓`, color: "accent2", lift: 2.3 }] } }, step: `${n} ${it}`, cap: `${F(A)} ÷ ${F(c)} = ${F(FX(+(A / c).toFixed(2)))}…: round <b>up</b> to ${n} ${it}` }; },
+  enough: (t) => { const C = [[15, 4, "tins"], [24, 5, "packs"], [18, 5, "tins"], [74, 10, "rolls"]], [A, c, it] = C[Math.floor(t / 2.5) % C.length], n = UP(A / c);
+    return { spec: { nl: { from: 0, to: (n + 1) * c, major: c, minor: c / 5, dp: U5.dpOf(c), hl: { from: 0, to: A, color: "accent3" }, marks: [{ v: A, label: `estimate ${F(A)}`, color: "accent3" }, { v: n * c, label: `${n} ${it} ✓`, color: "accent2", lift: 2.3 }] } }, step: `${n} ${it}`, cap: `${F(A)} ÷ ${F(c)} = ${F(FX(+(A / c).toFixed(2)))}…: round <b>up</b> to ${n} ${it}` }; },
 };
 
 // ---------- similar questions for the Part 1 and 2 activities ----------
@@ -129,19 +129,25 @@ const SIM = (() => {
       "0-red-2": () => { let w, h, c, eT, need; do { w = nonHalf(3.1, 6.4); h = nonHalf(2.1, 3.4); c = pick([4, 5, 6]); eT = UP(R1(w) * R1(h) / c); need = UP(w * h / c); } while (false);
         return { q: `A wall is ${F(w)} metres by ${F(h)} metres. One tin of paint covers ${c} ${SQ}. Use an estimate to say how many tins are needed. Is your estimate definitely enough?`, a: `${F(R1(w))} × ${F(R1(h))} = ${F(R1(w) * R1(h))}, so ${eT} tin${eT === 1 ? "" : "s"}. Exact area ${F(FX(w * h))}, which needs ${need}: ${eT >= need ? "yes, enough" : "no, not enough"}`, parts: [{ t: "num", v: eT, label: "Estimate (tins)" }, { t: "yn", v: eT >= need, label: "Definitely enough?" }] }; },
       "1-green-0": () => { const x = FX(int(1, 5) + int(1, 9) / 10), it = pick(["tins of paint", "packs of tiles", "rolls of turf"]); return { q: `A job needs ${F(x)} ${it}. You can only buy whole ones. How many must you buy?`, a: `${UP(x)}`, parts: [{ t: "num", v: UP(x), label: "How many?" }], graph: { nl: { from: 0, to: UP(x) + 1, major: 1, minor: 0.1, dp: 0, marks: [{ v: x, label: F(x) }], arrows: [{ from: x, to: UP(x) }] } } }; },
-      "1-green-1": () => { const a = int(3, 12), b = int(2, 9); return { q: `A room is ${a} metres by ${b} metres, each to the nearest metre. The upper bounds are ${a + 0.5} metres and ${b + 0.5} metres. What is the largest the area could be?`, a: `${a + 0.5} × ${b + 0.5} = ${F(FX((a + 0.5) * (b + 0.5)))} ${SQ}`, parts: [{ t: "num", v: FX((a + 0.5) * (b + 0.5)), label: `Largest area (${SQ})` }] }; },
-      "1-green-2": () => { const v = FX(int(20, 400) + int(1, 9999) / 10000); return { q: `A calculator gives a cost of £${String(v)}. Write it to the nearest penny.`, a: `£${F(P2(v), { dp: 2 })}`, parts: Object.assign([{ t: "num", v: P2(v), label: "£" }], {}) }; },
-      "1-yellow-0": () => { const w = nonHalf(3.1, 7.4), h = nonHalf(2.1, 3.4), c = pick([4, 5, 6]); return { q: `A wall is ${F(w)} metres by ${F(h)} metres. One tin of paint covers ${c} ${SQ}. How many tins must you buy?`, a: `${F(w)} × ${F(h)} = ${F(FX(w * h))}; ÷ ${c} = ${F(FX(+(w * h / c).toFixed(2)))}…, so ${UP(w * h / c)} tins`, parts: [{ t: "num", v: UP(w * h / c), label: "Tins" }] }; },
-      "1-yellow-1": () => { const a = int(4, 10), b = int(2, 6), mx = (a + 0.5) * (b + 0.5), g = pick([a * b + 1, a * b + 2, Math.ceil(mx) + 1, Math.ceil(mx) + 3]), ok = mx <= g;
-        return { q: `A yard is ${a} metres by ${b} metres, each to the nearest metre. Is gravel for ${g} ${SQ} definitely enough?`, a: `It could be ${a + 0.5} × ${b + 0.5} = ${F(FX(mx))} ${SQ}: ${ok ? "yes" : "no"}`, parts: [{ t: "yn", v: ok, label: "Definitely enough?" }] }; },
-      "1-yellow-2": () => { const p = FX(int(5, 12) + pick([0.25, 0.5, 0.75, 0.49, 0.99])), L = d1(11, 39), E = FX(R1(L) * R1(p)), X = P2(L * p);
-        return { q: `Fencing costs £${F(p, { dp: 2 })} per metre. A garden needs ${F(L)} metres of fencing. Estimate the cost, then find the exact cost.`, a: `Estimate ${F(R1(L))} × £${F(R1(p))} = £${F(E)}. Exact: £${F(X, { dp: 2 })}`, parts: [{ t: "num", v: E, alt: [FX(Math.round(L) * Math.round(p)), FX(R1(L) * Math.round(p)), FX(Math.round(L) * R1(p))], label: "Estimate (£)" }, { t: "num", v: X, label: "Exact cost (£)" }] }; },
-      "1-red-0": () => { const w = FX(int(31, 59) / 10 + pick([0, 0.05])), h = d1(2.1, 4.4), c = pick([1.5, 2, 2.5]), n = UP(FX(w * h * 1.1) / c);
-        return { q: `A floor is ${F(w)} metres by ${F(h)} metres. Tiles come in packs that cover ${F(c)} ${SQ}. You need 10% extra for cutting. How many packs must you buy?`, a: `${F(FX(w * h))} × 1.1 = ${F(FX(+(w * h * 1.1).toFixed(3)))}; ÷ ${F(c)} = ${F(FX(+(w * h * 1.1 / c).toFixed(2)))}…, so ${n} packs`, parts: [{ t: "num", v: n, label: "Packs" }] }; },
-      "1-red-1": () => { const a = int(5, 15), b = int(3, 9); return { q: `A rectangle is ${a} metres by ${b} metres, each to the nearest metre. Find the smallest and largest its area could be.`, a: `${a - 0.5} × ${b - 0.5} = ${F(FX((a - 0.5) * (b - 0.5)))} and ${a + 0.5} × ${b + 0.5} = ${F(FX((a + 0.5) * (b + 0.5)))} ${SQ}`, parts: [{ t: "num", v: FX((a - 0.5) * (b - 0.5)), label: `Smallest (${SQ})` }, { t: "num", v: FX((a + 0.5) * (b + 0.5)), label: `Largest (${SQ})` }] }; },
-      "1-red-2": () => { let w, h, A; do { w = nonHalf(4.1, 11.4); h = FX(2.4 + int(0, 4) / 10); A = w * h; } while (!(A > 12 && A <= 30)); const big = [30, 24.99], small = [12, 11.49];
-        const opts = [["one 2.5 litre tin", big[1], big[0]], ["two 1 litre tins", 2 * small[1], 2 * small[0]], ["one of each", big[1] + small[1], big[0] + small[0]]].filter((o) => o[2] >= A), best = opts.reduce((m, o) => (o[1] < m[1] ? o : m)), names = ["one 2.5 litre tin", "two 1 litre tins", "one of each"];
-        return { q: `A wall is ${F(w)} metres by ${F(h)} metres. A 2.5 litre tin covers 30 ${SQ} and costs £24.99. A 1 litre tin covers 12 ${SQ} and costs £11.49. What is the cheapest way to buy enough paint?`, a: `The wall is ${F(FX(A))} ${SQ}. ${best[0][0].toUpperCase() + best[0].slice(1)} (£${F(FX(best[1]), { dp: 2 })}) is cheapest`, parts: [{ t: "choice", opts: names, v: names.indexOf(best[0]), label: "Cheapest" }] }; },
+      "1-green-1": () => { const A = FX(int(1, 4) * 10 + pick([1, 2, 3, 4, 6, 7, 8, 9]) + int(1, 9) / 10), p = FX(int(2, 9) + pick([0.15, 0.2, 0.25, 0.75, 0.8, 0.85, 0.95])), it = pick([["Carpet", "a room needs", "carpet"], ["Turf", "a lawn needs", "turf"], ["Flooring", "a hall needs", "flooring"]]), E = FX(R1(A) * R1(p));
+        return { q: `${it[0]} costs £${F(p, { dp: 2 })} per square metre. ${it[1][0].toUpperCase() + it[1].slice(1)} ${F(A)} ${SQ} of ${it[2]}. Estimate the cost.`, a: `${F(R1(A))} × £${F(R1(p))} = £${F(E)}`, parts: [{ t: "num", v: E, label: "Estimate (£)" }] }; },
+      "1-green-2": () => { const c = pick([2, 4, 5, 6]); let A; do { A = int(9, 29); } while (A % c === 0); const n = UP(A / c);
+        return { q: `A wall is about ${A} ${SQ}. One tin of paint covers ${c} ${SQ}. How many tins must you buy?`, a: `${A} ÷ ${c} = ${F(FX(+(A / c).toFixed(2)))}…, so ${n} tins`, parts: [{ t: "num", v: n, label: "Tins" }] }; },
+      "1-yellow-0": () => { let w, h, c, E, n; do { w = nonHalf(3.1, 8.4); h = nonHalf(2.1, 3.9); c = pick([2, 4, 5, 6]); E = FX(R1(w) * R1(h)); n = UP(E / c); } while (UP(w * h / c) > n);
+        const it = pick([["wall", "One tin of paint", "tins"], ["floor", "One pack of tiles", "packs"]]);
+        return { q: `A ${it[0]} is ${F(w)} metres by ${F(h)} metres. ${it[1]} covers ${c} ${SQ}. Estimate how many ${it[2]} you need.`, a: `${F(R1(w))} × ${F(R1(h))} = ${F(E)}; ${F(E)} ÷ ${c} = ${F(FX(+(E / c).toFixed(2)))}, so ${n} ${it[2]}`, parts: [est(E), { t: "num", v: n, label: it[2][0].toUpperCase() + it[2].slice(1) }], graph: SH("rect", { w, h, est: true }) }; },
+      "1-yellow-1": () => { const w = nonHalf(3.1, 9.4), h = nonHalf(2.1, 5.4), p = FX(int(2, 5) + pick([0.15, 0.2, 0.25, 0.75, 0.8, 0.85])), A = FX(R1(w) * R1(h)), E = FX(A * R1(p)), it = pick([["Turf", "A lawn", "turf"], ["Carpet", "A room", "carpet"]]);
+        return { q: `${it[0]} costs £${F(p, { dp: 2 })} per square metre. ${it[1]} is ${F(w)} metres by ${F(h)} metres. Estimate the cost of the ${it[2]}.`, a: `${F(R1(w))} × ${F(R1(h))} = ${F(A)}; ${F(A)} × £${F(R1(p))} = £${F(E)}`, parts: [est(A), { t: "num", v: E, label: "Estimate (£)" }], graph: SH("rect", { w, h, est: true }) }; },
+      "1-yellow-2": () => { const w = nonHalf(2.1, 9.4), h = nonHalf(2.1, 6.4), X = FX(w * h), k = pick([10, 0.1, 1]), V = FX(X * k), E = FX(R1(w) * R1(h)), ok = k === 1;
+        return { q: `${who} works out that a floor ${F(w)} metres by ${F(h)} metres has an area of ${F(V)} ${SQ}. Use an estimate to check. Is ${who} right?`, a: `${F(R1(w))} × ${F(R1(h))} = ${F(E)}, so the area is about ${F(E)} ${SQ}. ${ok ? `Yes: ${F(V)} is close to ${F(E)}` : `No: ${F(V)} is ten times too ${k > 1 ? "big" : "small"} (it's ${F(X)})`}`, parts: [est(E), { t: "yn", v: ok, label: `Is ${who} right?` }] }; },
+      "1-red-0": () => { const down = r() < 0.5, c = pick([4, 5, 6]), it = pick([["wall", "One tin of paint", "tins"], ["floor", "One pack of tiles", "packs"]]); let w, h, E, n, m;
+        do { w = down ? FX(int(3, 8) + int(1, 4) / 10) : FX(int(2, 7) + int(6, 9) / 10); h = down ? FX(int(2, 3) + int(1, 4) / 10) : FX(int(1, 3) + int(6, 9) / 10); E = FX(R1(w) * R1(h)); n = UP(E / c); m = UP(w * h / c); } while (down ? m <= n : false);
+        return { q: `A ${it[0]} is ${F(w)} metres by ${F(h)} metres. ${it[1]} covers ${c} ${SQ}. ${who} estimates ${n} ${it[2]}. Is that definitely enough?`, a: `${F(R1(w))} × ${F(R1(h))} = ${F(E)}, so ${n} ${it[2]}. Both lengths were rounded ${down ? `down, so the real ${it[0]} is bigger than ${F(E)}. No: it's ${F(FX(w * h))}, which needs ${m}` : `up, so the real ${it[0]} is smaller than ${F(E)}. Yes: ${n} ${it[2]} are definitely enough`}`, parts: [{ t: "choice", opts: ["up", "down"], v: down ? 1 : 0, label: "Both lengths were rounded" }, { t: "yn", v: !down, label: "Definitely enough?" }], graph: SH("rect", { w, h, est: true }) }; },
+      "1-red-1": () => { let w, h, E; do { w = FX(int(2, 6) + int(6, 9) / 10); h = FX(int(1, 4) + int(6, 9) / 10); E = FX(R1(w) * R1(h)); } while (E % 10 !== 0);
+        const c = pick([2, 3, 4, 5]), T = FX(E * 1.1), n = UP(T / c);
+        return { q: `A floor is ${F(w)} metres by ${F(h)} metres. Tiles come in packs that cover ${c} ${SQ}. You need 10% extra for cutting. Estimate how many packs to buy.`, a: `${F(R1(w))} × ${F(R1(h))} = ${F(E)}; 10% extra makes ${F(T)}; ${F(T)} ÷ ${c} = ${F(FX(+(T / c).toFixed(2)))}, so ${n} packs`, parts: [est(E), { t: "num", v: T, label: `With 10% extra (${SQ})` }, { t: "num", v: n, label: "Packs" }] }; },
+      "1-red-2": () => { const a = int(4, 9), b = int(2, 3), mx = FX((a + 0.5) * (b + 0.5)), g = pick([a * b + 1, a * b + 2, Math.ceil(mx) + 1, Math.ceil(mx) + 2]), ok = mx <= g, it = pick(["path", "patio", "yard"]);
+        return { q: `A ${it} is ${a} metres by ${b} metres, each to the nearest metre. Paving slabs cover ${g} ${SQ}. Is that definitely enough?`, a: `It could be ${a + 0.5} × ${b + 0.5} = ${F(mx)} ${SQ}: ${ok ? "yes" : "no"}`, parts: [{ t: "num", v: mx, label: `Largest possible area (${SQ})` }, { t: "yn", v: ok, label: "Definitely enough?" }] }; },
     };
     return (G[slot] || G["0-yellow-0"])();
   }
@@ -156,14 +162,14 @@ const SIM = (() => {
     "0-red-1": { how: 0, t: "Round each decimal to 1 significant figure, not to the nearest whole number.", look: [/0 × 1 = 0/] },
     "0-red-2": { how: 0, t: "Estimate the area, then divide by what one tin covers. Then find the exact area.", look: [/covers \d+/] },
     "1-green-0": { how: 0, t: "Round up: the part left over still needs a whole one.", look: [/only buy whole/] },
-    "1-green-1": { how: 1, t: "Multiply the two upper bounds.", look: [/upper bounds are/] },
-    "1-green-2": { how: 2, t: "Look at the third decimal place: it decides.", look: [/nearest penny/] },
-    "1-yellow-0": { how: 0, t: "Exact area ÷ what one tin covers, then round up.", look: [/covers \d+/] },
-    "1-yellow-1": { how: 1, t: "Use the upper bounds: half a metre more on each length.", look: [/nearest metre/] },
-    "1-yellow-2": { how: 2, t: "Estimate with 1 s.f. numbers, then use a calculator and round to the nearest penny.", look: [/per metre/] },
-    "1-red-0": { how: 0, t: "Area × 1.1 adds 10%. Then divide by one pack and round up.", look: [/10% extra/] },
-    "1-red-1": { how: 1, t: "Smallest: both lower bounds. Largest: both upper bounds.", look: [/nearest metre/] },
-    "1-red-2": { how: 0, t: "Find the area. Which combinations cover it? Which of those costs least?", look: [/covers 30/, /covers 12/] },
+    "1-green-1": { how: 1, t: "Round the area and the price to 1 significant figure, then multiply.", look: [/per square metre/] },
+    "1-green-2": { how: 0, t: "Divide by what one tin covers, then round up.", look: [/covers \d+/] },
+    "1-yellow-0": { how: 0, t: "Round each length to 1 s.f. and multiply. Divide by what one covers, then round up.", look: [/covers \d+/] },
+    "1-yellow-1": { how: 1, t: "Estimate the area first. Then round the price to 1 s.f. and multiply.", look: [/per square metre/] },
+    "1-yellow-2": { how: 0, t: "Round both lengths to 1 s.f. and multiply. Is their answer close to yours?", look: [/area of [\d.,]+/] },
+    "1-red-0": { how: 2, t: "Were both lengths rounded up or down? If down, the real area is bigger than the estimate.", look: [/estimates \d+/] },
+    "1-red-1": { how: 0, t: "Estimate the area, add 10% of it, then divide by one pack and round up.", look: [/10% extra/] },
+    "1-red-2": { how: 2, t: "Use the upper bounds: half a metre more on each length.", look: [/nearest metre/] },
   };
   return { make: (slot, ver) => make(slot, hash(slot) + ver * 7919), hint: (slot) => { const h = HINT[slot], cy = L.cycles[+slot.split("-")[0]], how = cy && cy.pairs[(h && h.how) || 0] && cy.pairs[(h && h.how) || 0].method; return h ? { hint: h.t, look: h.look, lookGraph: true, how } : { hint: "Look back at the How to steps from the lesson.", how }; } };
 })();
@@ -171,15 +177,15 @@ const SIM = (() => {
 // ---------- extension: estimate it, buy it ----------
 const EXT = u5Ext({
   title: "Estimate it, buy it", visLabel: "Show the diagram", intro: "A new job every time. Estimate an area, or work out how much to buy. Then check. Pick your level.",
-  note: "Easy: estimate the area of a rectangle. Medium: triangles and L-shapes. Hard: how many tins or packs to buy, and the largest possible area.",
+  note: "Easy: estimate the area of a rectangle. Medium: triangles and L-shapes. Hard: estimate how many tins or packs to buy, and the largest possible area.",
   make(level) {
     const R = U5.R, P = U5.pick, d1 = (a, b) => FX(R(a * 10, b * 10) / 10);
     const ask = (o) => ({ q: `Estimate the area of ${o.kind === "rect" ? `a rectangle ${F(o.w)} metres by ${F(o.h)} metres` : o.kind === "tri" ? `a triangle with base ${F(o.w)} metres and height ${F(o.h)} metres` : `an L-shape made of a ${F(o.a[0])} by ${F(o.a[1])} rectangle and a ${F(o.b[0])} by ${F(o.b[1])} rectangle (metres)`}.`, ans: estOf(o), spec: SH(o.kind, Object.assign({}, o, { est: true })), work: `${working(o)} = ${F(estOf(o))} ${SQ}. The exact area is ${F(FX(+areaOf(o).toFixed(2)))} ${SQ}.` });
     if (level === "easy") return ask({ kind: "rect", w: d1(2, 60), h: d1(1.5, 30) });
     if (level === "medium") return P([() => ask({ kind: "tri", w: d1(2, 30), h: d1(1.5, 20) }), () => ask({ kind: "L", a: [d1(4, 12), d1(2, 6)], b: [d1(1.5, 4), d1(1.5, 4)] })])();
     return P([
-      () => { const w = d1(3, 8), h = d1(2, 3.5), c = P([2.5, 4, 5, 6]), it = P(["tins of paint", "packs of tiles"]), n = UP(w * h / c); return { q: `A wall is ${F(w)} metres by ${F(h)} metres. One of the ${it} covers ${F(c)} ${SQ}. How many ${it} must you buy?`, ans: n, spec: SH("rect", { w, h }), work: `${F(w)} × ${F(h)} = ${F(FX(w * h))}. ÷ ${F(c)} = ${F(FX(+(w * h / c).toFixed(2)))}…, so round up to ${n}.` }; },
-      () => { const a = R(3, 15), b = R(2, 9), mx = FX((a + 0.5) * (b + 0.5)); return { q: `A room is ${a} metres by ${b} metres, each to the nearest metre. What is the largest its area could be?`, ans: mx, spec: { nl: BLN(a, 1, { unit: 0 }).nl }, work: `Upper bounds: ${a + 0.5} and ${b + 0.5}. ${a + 0.5} × ${b + 0.5} = ${F(mx)} ${SQ}.` }; },
+      () => { const w = d1(3, 8), h = d1(2, 3.4), c = P([2, 4, 5, 6]), it = P(["tins of paint", "packs of tiles"]), E = FX(R1(w) * R1(h)), n = UP(E / c); return { q: `A wall is ${F(w)} metres by ${F(h)} metres. One of the ${it} covers ${F(c)} ${SQ}. Estimate how many ${it} you need.`, ans: n, spec: SH("rect", { w, h, est: true }), work: `Estimate: ${F(R1(w))} × ${F(R1(h))} = ${F(E)}. ${F(E)} ÷ ${F(c)} = ${F(FX(+(E / c).toFixed(2)))}, so round up to ${n}.` }; },
+      () => { const a = R(3, 9), b = R(2, 3), mx = FX((a + 0.5) * (b + 0.5)); return { q: `A room is ${a} metres by ${b} metres, each to the nearest metre. What is the largest its area could be?`, ans: mx, spec: { nl: BLN(a, 1, { unit: 0 }).nl }, work: `Upper bounds: ${a + 0.5} and ${b + 0.5}. ${a + 0.5} × ${b + 0.5} = ${F(mx)} ${SQ}.` }; },
     ])();
   },
 });

@@ -21,15 +21,4 @@ const PSIM = (() => { const P = PG, S = {};
       { q: "When is it safe to use the lower bounds instead of the upper bounds? Give an example.", a: "When you need to be sure something is at least big enough to hold or fit, e.g. checking a shelf is long enough for books, you use the lower bound of the shelf.", ms: ["Use lower bounds when the thing must be big enough for something else", "A suitable example"] },
       { q: "A carpet is 3 m by 2 m to the nearest metre. Will the real area always be more than 6 m²? Explain.", a: "No: the lengths could be as small as 2.5 m and 1.5 m, giving 3.75 m², or as big as 3.5 m and 2.5 m, giving 8.75 m².", ms: ["The area could be less than 6 m² (lower bounds 2.5 × 1.5)", "It could also be more (upper bounds 3.5 × 2.5)"] },
     ]));
-  // silver-2: area, divide by what one pack covers, round up (no extra steps)
-  S["silver-2"] = (v) => { const r = P.rng(v); let w, h, c, A, n;
-    do { w = P.int(r, 31, 69) / 10; h = P.int(r, 21, 49) / 10; c = P.pick(r, [1.5, 2, 2.5, 3]); A = P.r(w * h, 2); n = A / c; } while (Math.abs(n - Math.round(n)) < 0.05);
-    const it = P.pick(r, [["floor", "A pack of tiles", "packs"], ["floor", "A pack of laminate", "packs"], ["patio", "A pack of paving slabs", "packs"], ["lawn", "A roll of turf", "rolls"]]), N = Math.ceil(n);
-    return { q: `A ${it[0]} is ${P.f(w)} metres by ${P.f(h)} metres. ${it[1]} covers ${P.f(c)} square metres. How many ${it[2]} must you buy?`,
-      a: `${P.f(w)} × ${P.f(h)} = ${P.f(A)}; ${P.f(A)} ÷ ${P.f(c)} = ${P.f(P.r(n, 2))}…, so ${N} ${it[2]}`,
-      parts: [P.num(A, "Area (m²)"), P.num(N, it[2][0].toUpperCase() + it[2].slice(1))], hint: "Find the area, divide by what one covers, then round up: you can't buy part of one." }; };
-  // silver-3: largest area from lengths to the nearest metre
-  S["silver-3"] = (v) => { const r = P.rng(v), a = P.int(r, 4, 12), b = P.int(r, 3, Math.min(9, a)), it = P.pick(r, ["room", "garden", "patio", "classroom", "yard"]), A = P.r((a + 0.5) * (b + 0.5), 2);
-    return { q: `A ${it} is ${a} metres by ${b} metres, each to the nearest metre. What is the largest its area could be?`,
-      a: `${a}.5 × ${b}.5 = ${P.f(A)} square metres`, parts: [P.num(A, "Largest area (m²)")], hint: "Use the upper bound of each length: half a metre more." }; };
   return S; })();
