@@ -382,3 +382,10 @@ Design for the rest:
 - lesson.html: DNSET module (before qCard) swaps L.doNow/CHECKS.doNow, keeps keys dn0–dn3 so records/grid/summary are unchanged; clears a slot's answer when its question changes; teacher nudge via RT /mon.dn; Do Now cards can show a graph. outstanding.js: dnCard.
 - Tested: node harness running the real Code.gs (/tmp/bu/dn_test.js) through the whole cycle + mix; browser test /tmp/bu/tdn.py (pupil default, teacher switch, pupil updates live, auto-tick, mix, back to spaced); tdncard.py (class card).
 - Stage 2 (J agreed): a student ID that stays the same across years, so the mix reaches earlier years' records.
+
+## 12 Dec 2026 15:11 — Student IDs, stage 2 (68 lessons + home; Code.gs "12 Dec 2026 r")
+- Classes column D "Student ID" (s + 8 chars). sidEnsure() gives one to every row without (first run after deploy: each student their own). Sheet "Student history": ID, Class, Name, From, Until.
+- saveClasses keeps ID + code for the same class+name; a new name takes the ID of the same name in a class of the same year that is leaving its class (a move) or of the year below (8X2 → 9X2, current or history), if only one ID fits; it carries the book code when the old row is gone. Several → new ID and returned in `check`; matches returned in `linked`. renameStudent writes history. POST sidlink {cls,name,fromCls} or {fresh:1}.
+- Lookups: classPairs(cls) / sidPairs(ids): every class+name a student has had. Used by the Do Now (dnClassStats, tags) and mine (their own lesson records from earlier classes).
+- books.js: after saving class lists, "N students kept their records…" (Not the same student) and "Which student is this?" (The one in 8X2 / Neither).
+- Tested: /tmp/bu/sid_test.js (real Code.gs: first IDs, rollover, unclear name, link, rename, Do Now mix reaching last year), /tmp/bu/tsid.py (dialog buttons).

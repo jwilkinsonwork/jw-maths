@@ -1065,7 +1065,9 @@ class H(BaseHTTPRequestHandler):
             if w["role"] == "teacher":
                 for c in mine: OWNERS[c] = w["user"]
             for c in [c for c in OWNERS if not any(x["cls"] == c for x in CLASSES)]: del OWNERS[c]
-            return self.send({"ok": True, "rows": [x for x in CLASSES if may_edit(w, x["cls"])]})
+            allnames = [(c.upper(), flip(n)) for c, ns in (d.get("classes") or {}).items() for n in ns]
+            return self.send({"ok": True, "linked": [{"name": n, "cls": c, "from": "8X2"} for c, n in allnames if nk(n) != nk("Sam Lee")][:2], "check": [{"name": n, "cls": c, "options": ["8X2", "8Y1"]} for c, n in allnames if nk(n) == nk("Sam Lee")], "rows": [x for x in CLASSES if may_edit(w, x["cls"])]})
+        if d.get("t") == "sidlink": DNLOG.append(("sidlink", d.get("cls"), d.get("name"), d.get("fromCls"), d.get("fresh"))); return self.send({"ok": True, "id": "sx"})
         if d.get("t") == "handin":
             ch = d.get("chapter")
             okc = any(r["cls"] == d["cls"].upper() and nk(r["name"]) == nk(d["name"]) and r["code"] == (d.get("code") or "").strip().lower() for r in CLASSES)

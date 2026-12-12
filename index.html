@@ -402,7 +402,7 @@ html.jw-dark .side,html.jw-dark .duecard{filter:invert(1) hue-rotate(180deg)}
 <div id="app"></div>
 <script>window.BOOKS_URL = "https://script.google.com/macros/s/AKfycbxW8AnIA09oX_ah8CICjAockfJD67rDUxPj0BhLV6TXI-c6hOMXl1qXwzTSty5GjXc/exec"; window.JW_PAGES = "https://jwilkinsonwork.github.io/jw-maths/dist/";
 (() => { // error reports from the home page and the staff area go to the live class script too
-  const seen = {}; let n = 0, built = "2026-12-12 13:12";
+  const seen = {}; let n = 0, built = "2026-12-12 15:07";
   const send = (msg, detail) => { try { if (n >= 15 || seen[msg]) return; seen[msg] = 1; n++; fetch(window.BOOKS_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ t: "err", where: document.querySelector(".sh-staff") ? "staff area" : "home page", v: built, msg: String(msg).slice(0, 300), detail: String(detail || "").slice(0, 1200), who: (document.querySelector(".who") || {}).textContent || "not signed in", ua: navigator.userAgent }) }).catch(() => {}); } catch (e) { /* never a problem itself */ } };
   window.JWREPORT = send; window.JWBUILT = built;
   addEventListener("error", (e) => { if (e.message) send(e.message, `${(e.filename || "").slice(-40)}:${e.lineno}:${e.colno} ${(e.error && e.error.stack) || ""}`); });
@@ -693,13 +693,22 @@ const BOOKS = (() => {
     blocks.addEventListener("click", (e) => { const d = e.target.closest("[data-delcls]"); if (!d) return; const b = d.closest(".bk-cl"), c = b.querySelector("[data-cn]").value.trim().toUpperCase() || "this class";
       if (!confirm(`Delete ${c}? Its students won't be able to sign in any more, but their books stay saved. Press "Save class lists" afterwards to make it final.`)) return; b.remove(); const m = o.body.querySelector("[data-m]"); m.innerHTML = `<p style="color:#8A5A00;font-weight:600">${E(c)} removed from the list. Press "Save class lists" to delete it.</p>`; });
     const lb = o.body.querySelector("[data-local]"); if (lb) lb.onclick = () => { Object.keys(local).forEach((c) => { const ex = [...blocks.querySelectorAll(".bk-cl")].find((b) => b.querySelector("[data-cn]").value.trim().toUpperCase() === c.toUpperCase()); if (ex) return; const v = local[c]; blocks.insertAdjacentHTML("beforeend", block(c, Array.isArray(v) ? v : (v && v.names) || [])); }); };
-    o.body.querySelector("[data-save]").onclick = async () => {
+
+    // after saving class lists: who kept their Student ID (and records) from an earlier class, and any name that could be more than one student
+    function sidMsg(j) {
+      const L = j.linked || [], C = j.check || [], btn = (x, t) => `<button type="button" class="bk-alt" style="padding:3px 10px;font-size:13px" data-sl="${E(JSON.stringify(x))}">${t}</button>`;
+      return (L.length ? `<details style="margin:6px 0"><summary>${L.length} student${L.length === 1 ? "" : "s"} kept their records from an earlier class</summary><ul style="margin:6px 0 0 18px">${L.map((x) => `<li>${E(x.name)} (${E(x.cls)}) ← ${E(x.from)} ${btn({ cls: x.cls, name: x.name, fresh: 1 }, "Not the same student")}</li>`).join("")}</ul></details>` : "")
+        + (C.length ? `<div class="bk-err" style="background:#FFF7E0;border-color:#E9C46A;color:#5C4400"><b>Which student is this?</b> These names were in more than one class last time. Pick the one they were, so their records come with them.<ul style="margin:6px 0 0 18px">${C.map((x) => `<li>${E(x.name)} (${E(x.cls)}): ${x.options.map((o) => btn({ cls: x.cls, name: x.name, fromCls: o }, `The one in ${E(o)}`)).join(" ")} ${btn({ cls: x.cls, name: x.name, fresh: 1 }, "Neither")}</li>`).join("")}</ul></div>` : "");
+    }    o.body.querySelector("[data-save]").onclick = async () => {
       const classes = {}; blocks.querySelectorAll(".bk-cl").forEach((b) => { const c = b.querySelector("[data-cn]").value.trim().toUpperCase(); if (!c) return; classes[c] = (classes[c] || []).concat(b.querySelector("[data-cs]").value.split(/\n/).map((x) => x.trim()).filter(Boolean)); });
       const m = o.body.querySelector("[data-m]"); m.innerHTML = `<p>Saving…</p>`;
       try { const j = await post({ t: "classes", key: tkey(), classes }); if (!j.ok) throw new Error(j.error === "taken" ? "taken:" + (j.classes || []).join(", ") : j.error);
         try { const d = JSON.parse(localStorage.getItem("jw-class-lists") || "{}"); d.list = d.list || {}; Object.keys(classes).forEach((c) => { const was = d.list[c] || {}; d.list[c] = { names: classes[c], used: (was.used || []).filter((x) => classes[c].includes(x)) }; }); localStorage.setItem("jw-class-lists", JSON.stringify(d)); } catch (e) { /* the name picker keeps its own lists */ }
         roster.splice(0, roster.length, ...j.rows); lists(roster); // show the lists as saved (surname first, in order)
-        const m2 = document.querySelector(".bk-ov [data-m]") || m; m2.innerHTML = `<p style="color:#1F8A5B;font-weight:600">✓ Saved: ${j.rows.length} students in ${Object.keys(classes).length} class${Object.keys(classes).length === 1 ? "" : "es"}. Each new student has a book code (Book codes, top right).</p>`; }
+        const m2 = document.querySelector(".bk-ov [data-m]") || m; m2.innerHTML = `<p style="color:#1F8A5B;font-weight:600">✓ Saved: ${j.rows.length} students in ${Object.keys(classes).length} class${Object.keys(classes).length === 1 ? "" : "es"}. Each new student has a book code (Book codes, top right).</p>${sidMsg(j)}`;
+        m2.querySelectorAll("[data-sl]").forEach((b) => (b.onclick = async () => { const x = JSON.parse(b.dataset.sl); b.disabled = true;
+          try { const r = await post(Object.assign({ t: "sidlink", key: tkey() }, x)); const li = b.closest("li"); li.innerHTML = r.ok ? `✓ ${E(x.name)} (${E(x.cls)}): ${x.fresh ? "a different student, with records of their own" : `the same student as ${E(x.fromCls)}'s, with their records`}` : `Couldn't save that. ${r.error === "unknown" ? "Deploy the latest Code.gs first." : "Try again."}`; }
+          catch (e) { b.disabled = false; } })); }
       catch (e) { m.innerHTML = `<div class="bk-err">Couldn't save. ${/^taken:/.test(e.message) ? `${E(e.message.slice(6))} already belong${e.message.includes(",") ? "" : "s"} to someone else. Use a different class name, or ask the owner to give it to you (Accounts).` : e.message === "key" ? "Your teacher key wasn't right." : "Check the connection and that the latest script is deployed."}</div>`; }
     };
   }
@@ -1559,6 +1568,7 @@ const SIGNIN = (() => {
   const same = (a, b) => !!a && !!b && String(a.cls || "").toUpperCase() === String(b.cls || "").toUpperCase() && String(a.name || "").trim().toLowerCase() === String(b.name || "").trim().toLowerCase();
   return { read: () => ask("read"), set: (s) => ask("set", { cls: s.cls, name: s.name, code: s.code, until: endOfDay() }), out: () => ask("out"), same,
     staff: (u, k) => ask("staff", { user: u, key: k, until: endOfDay() }), staffOut: () => ask("staffout") }; // staff stay signed in across the site until the end of the day
+
 })();
 // ===BOOKS_END===
 

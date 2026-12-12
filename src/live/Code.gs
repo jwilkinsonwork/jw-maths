@@ -7,7 +7,7 @@
  */
 const TEACHER_KEY_HERE = "CHANGE-THIS-WORD";   // your key. Type it here once: the script remembers it, so later versions can be pasted in without retyping it.
 const FOLDER_NAME = "JW Maths hand-ins";
-const SCRIPT_VERSION = "12 Dec 2026 q (Do Now modes: spaced, our mistakes or a mix, with each mistake's cycle; includes p, o, n, m, l, k, j and i)";
+const SCRIPT_VERSION = "12 Dec 2026 r (Student IDs that stay the same across classes and years; includes q, p, o, n, m, l, k, j and i)";
 // where the lessons themselves come from: built once, then every lesson page fetches the current copy through this script
 const TEACHER_KEY = teacherKey();
 function teacherKey() { // a key typed on line 8 is saved; when line 8 still says CHANGE-THIS-WORD, the saved key is used
@@ -69,6 +69,7 @@ function doPost(e) {
   if (d.t === "unsetlesson") return out(unsetLesson(d));
   if (d.t === "setdue") return out(setDue(d));
   if (d.t === "classrule") return out(saveRule(d));
+  if (d.t === "sidlink") return out(sidLink(d)); // the teacher says which earlier student this is
   if (d.t === "dnmode") return out(dnMode(d)); // the teacher switches one lesson's Do Now for a class
   if (d.t === "dnretaught") return out(dnReteachDone(d)); // a Reteach question has been retaught
   if (d.t === "autoask") { const w = who(d), c = cleanCls(d.cls); if (!mayEdit(w, c)) return out({ ok: false, error: "key" }); return out(autoAsk(c, d.days === undefined ? null : +d.days)); } // the teacher's "Ask now"
@@ -670,7 +671,8 @@ function mine(p) {
   const bq = bqRows().filter(me).map(function (b) { return { id: b.id, at: b.at, lesson: b.lesson, attempt: b.attempt, qid: b.qid, q: b.q, ans: b.ans, status: b.status, fb: b.fb, markedAt: b.markedAt, model: b.status === "waiting" ? "" : b.model }; });
   const idx = bookIndex(), done = {}; idx.forEach(function (r) { if (r[3] !== cls) return; const d = done[r[5]] || (done[r[5]] = { at: r[0], who: {} }); d.at = Math.min(d.at, r[0]); d.who[nameKey(r[4])] = 1; });
   const classLessons = {}; Object.keys(done).forEach(function (l) { const n = Object.keys(done[l].who).length; if (n >= 2) classLessons[l] = { at: done[l].at, n: n }; });
-  const own = idx.filter(function (r) { return r[3] === cls && nameKey(r[4]) === nameKey(name); });
+  let mp = {}; try { mp = sidPairs([sidOf(cls, name)]); } catch (e) { mp = {}; } // their lessons in earlier classes too (same Student ID)
+  const own = idx.filter(function (r) { return (r[3] === cls && nameKey(r[4]) === nameKey(name)) || mp[r[3] + "|" + nameKey(r[4])]; });
   let stats = {}; try { stats = rowStats(own); } catch (e) { /* the page still works without progress */ }
   let tests = []; try { tests = utRows().filter(function (r) { return r.cls === cls && nameKey(r.name) === nameKey(name); }).map(function (r) { return { unit: r.unit, at: r.at, score: r.score, max: r.max, inTime: r.inTime, secs: r.secs, dg: r.dg }; }); } catch (e) { /* no tests yet */ }
   let redo = []; try { redo = redoRows().filter(me).filter(function (r) { return r.status === "open" || r.status === "done"; }); } catch (e) { /* none yet */ }
@@ -824,8 +826,8 @@ function dnCycleSet(C, cls, src, x) { // one question's row in "Do Now cycle"
   C.o[src] = y;
 }
 function dnClassStats(cls) { // the lessons this class has done: when (taught live, or the second student's first record) and each student's latest record
-  const latest = {}, starts = {}, at = {};
-  bookIndex().forEach(function (r) { if (r[3] !== cls) return; const L = String(r[5]).toUpperCase(), n = nameKey(r[4]), k = n + "|" + L; if (!latest[k] || r[0] > latest[k][0]) latest[k] = r; const s = starts[L] || (starts[L] = {}); if (!s[n] || r[0] < s[n]) s[n] = r[0]; });
+  const latest = {}, starts = {}, at = {}, P = classPairs(cls); // the class's students' records in this class and their earlier classes (Student IDs)
+  bookIndex().forEach(function (r) { const pid = P[r[3] + "|" + nameKey(r[4])]; if (!pid) return; const L = String(r[5]).toUpperCase(), n = pid, k = n + "|" + L; if (!latest[k] || r[0] > latest[k][0]) latest[k] = r; const s = starts[L] || (starts[L] = {}); if (!s[n] || r[0] < s[n]) s[n] = r[0]; });
   Object.keys(starts).forEach(function (L) { const t = Object.keys(starts[L]).map(function (n) { return starts[L][n]; }).sort(function (a, b) { return a - b; }); at[L] = t[Math.min(1, t.length - 1)]; });
   rowsOf("Taught", TAUGHT_HEAD).forEach(function (r) { if (cleanCls(r[1]) !== cls) return; const L = String(r[2]).toUpperCase(), t = new Date(r[0]).getTime(); if (!at[L] || t < at[L]) at[L] = t; });
   const rows = Object.keys(latest).map(function (k) { return latest[k]; }); let prog = {}; try { prog = rowStats(rows); } catch (e) { prog = {}; }
@@ -857,7 +859,7 @@ function dnCandidates(cls, cur, S, C, R, B, thr) {
   const recent = done.slice(0, 5), c = {}, add = function (src, o) { if (!c[src]) c[src] = { src: src, L: src.split("|")[0], k: src.split("|")[1], pct: 0, n: 0, tags: 0, recent: false }; Object.assign(c[src], o); };
   done.forEach(function (L) { const t = {}; (S.stats[L] || []).forEach(function (st) { const seen = {}; (st.qs || []).forEach(function (q) { const k = String(q.k || "").split("~")[0]; if (!q.r || seen[k] || !B[L].i[k]) return; seen[k] = 1; const x = t[k] || (t[k] = { n: 0, w: 0 }); x.n++; if (q.r > 1) x.w++; }); });
     Object.keys(t).forEach(function (k) { const x = t[k]; if (x.n < 3) return; const pct = Math.round(100 * x.w / x.n); if (pct >= thr) add(L + "|" + k, { pct: pct, n: x.n, recent: recent.indexOf(L) >= 0 }); }); });
-  try { tagRows().forEach(function (x) { if (x.cls !== cls || x.st === "done" || x.lesson === cur) return; const k = x.k.split("~")[0], src = x.lesson + "|" + k; if (!B[x.lesson] || !B[x.lesson].i[k]) return; add(src, { tags: ((c[src] || {}).tags || 0) + 1 }); if (!S.at[x.lesson]) S.at[x.lesson] = x.at; }); } catch (e) { /* no tags yet */ } // a tagged lesson with no records yet: dated by the tag
+  const P = classPairs(cls); try { tagRows().forEach(function (x) { if (!P[x.cls + "|" + nameKey(x.name)] || x.st === "done" || x.lesson === cur) return; const k = x.k.split("~")[0], src = x.lesson + "|" + k; if (!B[x.lesson] || !B[x.lesson].i[k]) return; add(src, { tags: ((c[src] || {}).tags || 0) + 1 }); if (!S.at[x.lesson]) S.at[x.lesson] = x.at; }); } catch (e) { /* no tags yet */ } // a tagged lesson with no records yet: dated by the tag
   const list = [];
   Object.keys(c).forEach(function (src) { const x = c[src], e = dnEligible(C.o[src], R, now); if (!e || (e === "new" && !x.recent && !x.tags)) return; x.why = e === "check" ? "check" : e === "again" ? "again" : x.tags ? "tag" : "mistake"; list.push(x); });
   Object.keys(C.o).forEach(function (src) { if (c[src]) return; const L = src.split("|")[0], k = src.split("|")[1], e = dnEligible(C.o[src], R, now); if (L === cur || !B[L] || !B[L].i[k] || (e !== "check" && e !== "again")) return; list.push({ src: src, L: L, k: k, pct: C.o[src].pct || 0, n: 0, tags: 0, why: e }); });
@@ -880,7 +882,7 @@ function dnMake(cls, cur, mode, R) { // a new Do Now for this class and lesson, 
   const prev = R.rows.filter(function (s) { return s.lesson === cur; })[0];
   if (prev) prev.qs.forEach(function (q) { if (q && q.src && q.was && !q.ev) dnCycleSet(C, cls, q.src, q.was); }); // a remade Do Now: the questions it had go back to how they were
   if (mode !== "spaced") {
-    const S = dnClassStats(cls), lessons = Object.keys(S.at); try { tagRows().forEach(function (x) { if (x.cls === cls) lessons.push(x.lesson); }); } catch (e) { /* no tags */ }
+    const S = dnClassStats(cls), lessons = Object.keys(S.at); try { const P = classPairs(cls); tagRows().forEach(function (x) { if (P[x.cls + "|" + nameKey(x.name)]) lessons.push(x.lesson); }); } catch (e) { /* no tags */ }
     Object.keys(C.o).forEach(function (src) { lessons.push(src.split("|")[0]); });
     const B = dnBank(lessons); dnEvaluate(cls, cur, S, C, R, thr);
     const pick = dnPick(mode, dnCandidates(cls, cur, S, C, R, B, thr), S.at);
@@ -972,8 +974,8 @@ const LOAD_CLASS = "ZZLOAD";
 function loadSetup(d) { // adds the pretend class, leaving every real class as it is
   if (!isOwner(d)) return { ok: false, error: "key" };
   loadClean(d); const used = {}; classRows().forEach(function (r) { used[r.code] = 1; });
-  const n = Math.max(1, Math.min(40, +d.n || 30)), rows = []; for (let i = 1; i <= n; i++) rows.push([LOAD_CLASS, "Student" + ("0" + i).slice(-2) + ", Test", "zz-" + newCode(used)]);
-  const sh = records().getSheetByName("Classes"); sh.getRange(sh.getLastRow() + 1, 1, rows.length, 3).setValues(rows); CacheService.getScriptCache().remove("classrows");
+  const n = Math.max(1, Math.min(40, +d.n || 30)), rows = []; for (let i = 1; i <= n; i++) rows.push([LOAD_CLASS, "Student" + ("0" + i).slice(-2) + ", Test", "zz-" + newCode(used), "zz-s" + i]);
+  const sh = records().getSheetByName("Classes"); sh.getRange(sh.getLastRow() + 1, 1, rows.length, 4).setValues(rows); CacheService.getScriptCache().remove("classrows");
   return { ok: true, students: rows.map(function (r) { return { cls: r[0], name: r[1], code: r[2] }; }) };
 }
 function loadClean(d) {
@@ -1231,7 +1233,7 @@ function records() {
   const f = knownFile("rec:records", function () { const it = folderPath([FOLDER_NAME]).getFilesByName("JW Maths records"); return it.hasNext() ? it.next() : null; });
   if (f) return (RECORDS = SpreadsheetApp.open(f));
   const root = folderPath([FOLDER_NAME]), ss = SpreadsheetApp.create("JW Maths records"); DriveApp.getFileById(ss.getId()).moveTo(root); RECORDS = ss;
-  const c = ss.getSheets()[0]; c.setName("Classes"); c.appendRow(["Class", "Name", "Book code"]);
+  const c = ss.getSheets()[0]; c.setName("Classes"); c.appendRow(["Class", "Name", "Book code", "Student ID"]);
   ss.insertSheet("Books").appendRow(["Handed in", "Unit", "Unit title", "Class", "Name", "Lesson", "Lesson title", "File", "Summary", "Progress"]);
   return ss;
 }
@@ -1243,8 +1245,9 @@ function sid(cls, name) { return cleanCls(cls) + "|" + cleanName(name); } // a s
 function nid(id) { id = String(id || ""); const i = id.indexOf("|"); return (i < 0 ? id : sid(id.slice(0, i), id.slice(i + 1))).slice(0, 60); } // keeps accents (Zoë, Siân)
 function classRows() {
   const cache = CacheService.getScriptCache(), hit = cache.get("classrows"); if (hit) return JSON.parse(hit);
+  sidEnsure(); // every student has a Student ID (column D)
   const v = records().getSheetByName("Classes").getDataRange().getValues().slice(1)
-    .filter(function (r) { return r[0] && r[1]; }).map(function (r) { return { cls: cleanCls(r[0]), name: cleanName(r[1]), code: String(r[2] || "").trim().toLowerCase() }; });
+    .filter(function (r) { return r[0] && r[1]; }).map(function (r) { return { cls: cleanCls(r[0]), name: cleanName(r[1]), code: String(r[2] || "").trim().toLowerCase(), id: String(r[3] || "") }; });
   cache.put("classrows", JSON.stringify(v), 600); return v;
 }
 function classLists() { const o = {}; classRows().forEach(function (r) { (o[r.cls] = o[r.cls] || []).push(r.name); }); Object.keys(o).forEach(function (k) { o[k].sort(function (a, b) { return a.localeCompare(b, "en", { sensitivity: "base" }); }); }); return o; }
@@ -1255,7 +1258,59 @@ function rndCode(n) { const all = CODE_ABC + CODE_NUM; let c = "";
     for (let i = 0; i < n; i++) c += all.charAt(((b[i] + 256) % 256) % all.length);
     const d = c.replace(/[^0-9]/g, "").length; if (d >= 2 && n - d >= 2) return c; } }
 function newCode(used) { let c; do { c = rndCode(10); } while (used[c]); used[c] = 1; return c; }
-// replace the class lists (keeping everyone's existing book code)
+// ---------- a Student ID that stays the same across classes and years ----------
+// Column D of Classes. A student keeps it when they're renamed or moved, and when next year's lists are saved: a name in a new class
+// takes the ID of the same name in this year's class or the year below (8X2 → 9X2), as long as only one student could be meant;
+// otherwise the teacher is asked which. "Student history" keeps every class and name each ID has had, so their records from
+// earlier classes stay theirs (the Do Now's mix reaches back to them, and so do their own lesson records).
+const SIDH_HEAD = ["Student ID", "Class", "Name", "From", "Until"];
+function newSid(used) { let c; do { c = "s" + rndCode(8); } while (used[c]); used[c] = 1; return c; }
+function clsYear(c) { const m = String(c || "").match(/^(\d{1,2})/); return m ? +m[1] : null; }
+function sidEnsure() { // gives a Student ID to any student without one (once: the first time after this version is deployed, and for rows typed into the sheet)
+  const sh = records().getSheetByName("Classes"); if (!sh) return; const v = sh.getDataRange().getValues(); if (v.length < 2) return;
+  if (String(v[0][3] || "") !== "Student ID") sh.getRange(1, 4).setValue("Student ID");
+  const miss = []; for (let i = 1; i < v.length; i++) if (v[i][0] && v[i][1] && !String(v[i][3] || "")) miss.push(i); if (!miss.length) return;
+  const lock = LockService.getScriptLock(); if (!lock.tryLock(20000)) return;
+  try { const w = sh.getDataRange().getValues(), used = {}, h = sheetOf("Student history", SIDH_HEAD), add = [], now = new Date();
+    for (let i = 1; i < w.length; i++) { const id = String(w[i][3] || ""); if (id) used[id] = 1; }
+    for (let i = 1; i < w.length; i++) { if (!w[i][0] || !w[i][1] || String(w[i][3] || "")) continue; const id = newSid(used); w[i][3] = id; add.push([id, cleanCls(w[i][0]), cleanName(w[i][1]), now, ""]); } // each its own: two students can share a name
+    sh.getRange(1, 1, w.length, 4).setValues(w.map(function (r) { return [r[0], r[1], r[2], r[3]]; })); if (add.length) h.getRange(h.getLastRow() + 1, 1, add.length, 5).setValues(add); SpreadsheetApp.flush();
+    CacheService.getScriptCache().removeAll(["classrows", "sidhist"]);
+  } finally { lock.releaseLock(); }
+}
+function sidHist() { const cache = CacheService.getScriptCache(), hit = cache.get("sidhist"); if (hit) return JSON.parse(hit);
+  const v = rowsOf("Student history", SIDH_HEAD).map(function (r) { return { id: String(r[0]), cls: cleanCls(r[1]), name: cleanName(r[2]), from: r[3] ? new Date(r[3]).getTime() : 0, until: r[4] ? new Date(r[4]).getTime() : 0 }; });
+  try { cache.put("sidhist", JSON.stringify(v), 600); } catch (e) { /* too big to cache: read each time */ } return v; }
+function sidOf(cls, name) { const c = cleanCls(cls), k = nameKey(name), r = classRows().filter(function (x) { return x.cls === c && nameKey(x.name) === k; })[0]; if (r && r.id) return r.id;
+  const h = sidHist().filter(function (x) { return x.cls === c && nameKey(x.name) === k; }).sort(function (a, b) { return b.from - a.from; })[0]; return h ? h.id : ""; }
+function sidPairs(ids) { // every "CLASS|name" these Student IDs have had → the ID
+  const want = {}, o = {}; ids.forEach(function (i) { if (i) want[i] = 1; });
+  sidHist().forEach(function (x) { if (want[x.id]) o[x.cls + "|" + nameKey(x.name)] = x.id; });
+  classRows().forEach(function (x) { if (want[x.id]) o[x.cls + "|" + nameKey(x.name)] = x.id; });
+  return o;
+}
+function classPairs(cls) { // the class's current students, with every class and name each has had
+  const c = cleanCls(cls), cur = classRows().filter(function (r) { return r.cls === c; }), o = sidPairs(cur.map(function (r) { return r.id; }));
+  cur.forEach(function (r) { o[r.cls + "|" + nameKey(r.name)] = r.id || (r.cls + "|" + nameKey(r.name)); }); return o;
+}
+function sidHistWrite(open, close) { // open: [[id, cls, name]] new pairs; close: [[id, cls, name]] pairs that ended
+  if (!open.length && !close.length) return; const h = sheetOf("Student history", SIDH_HEAD), now = new Date();
+  if (close.length) { const v = h.getDataRange().getValues(); close.forEach(function (c) { for (let i = v.length - 1; i >= 1; i--) if (String(v[i][0]) === c[0] && cleanCls(v[i][1]) === cleanCls(c[1]) && nameKey(v[i][2]) === nameKey(c[2]) && !v[i][4]) { h.getRange(i + 1, 5).setValue(now); break; } }); }
+  if (open.length) h.getRange(h.getLastRow() + 1, 1, open.length, 5).setValues(open.map(function (o) { return [o[0], cleanCls(o[1]), cleanName(o[2]), now, ""]; }));
+  CacheService.getScriptCache().remove("sidhist");
+}
+function sidLink(d) { // the teacher says which earlier student this is: { cls, name, fromCls, fromName }, or { cls, name, fresh: 1 } for a different student
+  const w = who(d), cls = cleanCls(d.cls); if (!mayEdit(w, cls)) return { ok: false, error: "key" };
+  const id = d.fresh ? newSid({}) : sidOf(d.fromCls, d.fromName || d.name); if (!id) return { ok: false, error: "none" }; // fresh: not the student it was matched with
+  const sh = records().getSheetByName("Classes"), v = sh.getDataRange().getValues(); let row = -1, was = "";
+  for (let i = 1; i < v.length; i++) if (cleanCls(v[i][0]) === cls && nameKey(v[i][1]) === nameKey(d.name)) { row = i; was = String(v[i][3] || ""); }
+  if (row < 0) return { ok: false, error: "name" };
+  sh.getRange(row + 1, 4).setValue(id); SpreadsheetApp.flush();
+  const h = sheetOf("Student history", SIDH_HEAD), hv = h.getDataRange().getValues(); for (let i = 1; i < hv.length; i++) if (String(hv[i][0]) === was && cleanCls(hv[i][1]) === cls) h.getRange(i + 1, 1).setValue(id);
+  CacheService.getScriptCache().removeAll(["classrows", "sidhist"]);
+  return { ok: true, id: id };
+}
+// replace the class lists (keeping everyone's book code and Student ID)
 function saveClasses(d) {
   const w = who(d); if (!w || w.role === "leader") return { ok: false, error: "key" };
   const lists = d.classes || {}, old = {}, used = {}, rows = [], moved = [], own = classOwners(), mine = {};
@@ -1264,19 +1319,34 @@ function saveClasses(d) {
     const clash = Object.keys(mine).filter(function (c) { return (own[c] && own[c] !== w.user) || (!own[c] && classRows().some(function (r) { return r.cls === c; })); });
     if (clash.length) return { ok: false, error: "taken", classes: clash };
   }
-  classRows().forEach(function (r) { old[r.cls + "|" + nameKey(r.name)] = r; used[r.code] = 1; });
-  if (w.role === "teacher") classRows().forEach(function (r) { if (!mayEdit(w, r.cls)) rows.push([r.cls, r.name, r.code]); }); // everyone else's classes stay as they are
+  const before = classRows(), sids = {}, linked = [], check = [], hist = sidHist();
+  before.forEach(function (r) { old[r.cls + "|" + nameKey(r.name)] = r; used[r.code] = 1; if (r.id) sids[r.id] = 1; }); hist.forEach(function (x) { sids[x.id] = 1; });
+  if (w.role === "teacher") before.forEach(function (r) { if (!mayEdit(w, r.cls)) rows.push([r.cls, r.name, r.code, r.id]); }); // everyone else's classes stay as they are
+  const kept = {}; Object.keys(lists).forEach(function (k) { const cls = cleanCls(k); (lists[k] || []).map(flip).filter(String).forEach(function (n) { kept[cls + "|" + nameKey(n)] = 1; }); });
+  const ask = function (cls, n) { // the Student ID a new name in a class should have: the same student in this year's class or the year below, if only one could be meant
+    const nk = nameKey(n), y = clsYear(cls), ok = function (c) { const a = clsYear(c); return y !== null && a !== null && (y === a || y === a + 1); }, ids = {};
+    before.forEach(function (r) { if (nameKey(r.name) === nk && r.id && r.cls !== cls && ok(r.cls) && (clsYear(r.cls) !== y || !kept[r.cls + "|" + nk])) ids[r.id] = (ids[r.id] || []).concat([r.cls]); }); // the same year: only a student leaving their class (a move)
+    hist.forEach(function (x) { if (nameKey(x.name) === nk && x.cls !== cls && ok(x.cls) && !before.some(function (r) { return r.id === x.id; })) ids[x.id] = (ids[x.id] || []).concat([x.cls]); });
+    return ids; };
   Object.keys(lists).forEach(function (k) { const cls = cleanCls(k); if (!cls) return;
-    (lists[k] || []).map(flip).filter(String).forEach(function (n) { const id = cls + "|" + nameKey(n); if (rows.some(function (r) { return r[0] + "|" + nameKey(r[1]) === id; })) return; const was = old[id];
-      if (was && was.name !== n) moved.push([cls, was.name, cls, n]); rows.push([cls, n, was ? was.code : newCode(used)]); }); });
-  const sh = records().getSheetByName("Classes"); sh.clearContents(); sh.appendRow(["Class", "Name", "Book code"]);
-  if (rows.length) sh.getRange(2, 1, rows.length, 3).setValues(rows);
+    (lists[k] || []).map(flip).filter(String).forEach(function (n) { const key = cls + "|" + nameKey(n); if (rows.some(function (r) { return r[0] + "|" + nameKey(r[1]) === key; })) return; const was = old[key];
+      if (was) { if (was.name !== n) moved.push([cls, was.name, cls, n]); rows.push([cls, n, was.code, was.id || newSid(sids)]); return; }
+      const ids = ask(cls, n), list = Object.keys(ids);
+      if (list.length === 1) { const id = list[0], from = before.filter(function (r) { return r.id === id; })[0], leaving = from && !kept[from.cls + "|" + nameKey(from.name)];
+        rows.push([cls, n, leaving ? from.code : newCode(used), id]); linked.push({ name: n, cls: cls, from: ids[id].filter(function (c, j, a) { return a.indexOf(c) === j; }).join(", ") }); return; }
+      if (list.length > 1) check.push({ name: n, cls: cls, options: list.map(function (id) { return ids[id][0]; }).filter(function (c, j, a) { return a.indexOf(c) === j; }) });
+      rows.push([cls, n, newCode(used), newSid(sids)]); }); });
+  const sh = records().getSheetByName("Classes"); sh.clearContents(); sh.appendRow(["Class", "Name", "Book code", "Student ID"]);
+  if (rows.length) sh.getRange(2, 1, rows.length, 4).setValues(rows);
+  const now = {}; rows.forEach(function (r) { now[r[0] + "|" + nameKey(r[1])] = r[3]; });
+  sidHistWrite(rows.filter(function (r) { return !old[r[0] + "|" + nameKey(r[1])]; }).map(function (r) { return [r[3], r[0], r[1]]; }),
+    before.filter(function (r) { return !now[r.cls + "|" + nameKey(r.name)]; }).map(function (r) { return [r.id, r.cls, r.name]; }));
   CacheService.getScriptCache().remove("classrows");
   if (w.role === "teacher") Object.keys(mine).forEach(function (c) { own[c] = w.user; });
   const left = {}; rows.forEach(function (r) { left[r[0]] = 1; }); Object.keys(own).forEach(function (c) { if (!left[c]) delete own[c]; }); // a deleted class forgets whose it was
   propSet("CLASS_OWNERS", JSON.stringify(own));
   moved.forEach(function (m) { moveBooks(m[0], m[1], m[2], m[3]); });
-  return { ok: true, rows: classRows().filter(function (r) { return mayEdit(w, r.cls); }) };
+  return { ok: true, linked: linked, check: check, rows: classRows().filter(function (r) { return mayEdit(w, r.cls); }) };
 }
 // Live screens: the teacher has it open (students check in faster), and which student they're looking at
 function monitor(d) {
@@ -1305,8 +1375,9 @@ function renameStudent(d) {
   for (let i = 1; i < v.length; i++) { const same = cleanCls(v[i][0]) === cls && nameKey(v[i][1]) === nameKey(name);
     if (same) row = i; else if (cleanCls(v[i][0]) === toCls && nameKey(v[i][1]) === nameKey(to)) return { ok: false, error: "taken" }; }
   if (row < 0) return { ok: false, error: "name" };
-  const was = cleanName(v[row][1]);
+  const was = cleanName(v[row][1]), id = String(v[row][3] || "");
   sh.getRange(row + 1, 1, 1, 2).setValues([[toCls, to]]); SpreadsheetApp.flush();
+  if (id) sidHistWrite([[id, toCls, to]], [[id, cls, was]]); // the same Student ID, a new class or name
   CacheService.getScriptCache().remove("classrows");
   moveBooks(cls, was, toCls, to);
   return { ok: true, rows: codeRows(w) };
