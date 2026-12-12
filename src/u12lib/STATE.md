@@ -432,3 +432,4 @@ Design for the rest:
 - psim/u5-l8.js: S["silver-2"] (area ÷ coverage, round up; floor/patio/lawn) and S["silver-3"] (largest area, nearest metre). Before, silver-2 used 1-red-0 (adds 10% extra), silver-3 used 1-red-1 (both bounds).
 - pmap.json: bronze/silver entries drop red slots wherever a non-red slot exists (120 entries). 36 bronze/silver questions still map ONLY to red slots: need checking / own PSIM (list: run the audit in this entry's commit message).
 - 52 lessons rebuilt + manifest uploaded. Backups /tmp/bu/pmap.bak.json, /tmp/bu/psim_u5l8.bak.js.
+- U5-L8 Gold 6 added: the 10% extra tiles question (4.8 × 3.6, packs of 2.5 → 8). pmap gold-5 → 1-red-0.

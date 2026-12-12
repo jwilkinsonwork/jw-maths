@@ -500,7 +500,8 @@
    ["LO1", "Two estimates for a 14.6 by 25.3 rectangle: 10 × 30 and 15 × 25. Which is closer, and why?", "15 × 25 = 375 (exact 369.38). Rounding 14.6 down to 10 throws away almost a third of it"],
    ["LO2", "A square is 10 metres by 10 metres, to the nearest metre. What is the difference between its largest and smallest possible areas?", "10.5 × 10.5 − 9.5 × 9.5 = 110.25 − 90.25 = 20 square metres"],
    ["LO2", "A room has four walls, each 3.6 metres wide and 2.5 metres high. Paint covers 12 square metres per litre and comes in 2.5 litre tins. How many tins for two coats?", "4 × 9 = 36; two coats 72; 72 ÷ 12 = 6 litres; 6 ÷ 2.5 = 2.4, so 3 tins"],
-   ["LO2", "Explain why you use upper bounds, not the rounded lengths, to check there is definitely enough.", "The real lengths could be up to half a step bigger, so the real area could be bigger than the rounded area"]
+   ["LO2", "Explain why you use upper bounds, not the rounded lengths, to check there is definitely enough.", "The real lengths could be up to half a step bigger, so the real area could be bigger than the rounded area"],
+   ["LO2", "A floor is 4.8 metres by 3.6 metres. Tiles come in packs that cover 2.5 square metres. You need 10% extra for cutting. How many packs must you buy?", "4.8 × 3.6 = 17.28; 17.28 × 1.1 = 19.008; 19.008 ÷ 2.5 = 7.6…, so 8 packs"]
   ]
  },
  "exitA": [
