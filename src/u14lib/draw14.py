@@ -169,3 +169,13 @@ def pyrnet(base, h, labs=None, **o):
     d = {"faces": pyrnet_faces(base, h)}
     if labs: d["labs"] = labs
     d.update(o); return {"net": d}
+def cylnet(r, h, labs=True, unit="cm", circ=None, rlab=None, **o):
+    """flat net of a cylinder: a rectangle 2πr by h, with the two circles touching its top and bottom edges near the left"""
+    C = 2 * math.pi * r; cx = r + 0.2 * r
+    circ_pts = lambda cy: [[round(cx + r * math.cos(2 * math.pi * k / 48), 4), round(cy + r * math.sin(2 * math.pi * k / 48), 4)] for k in range(48)]
+    F = [{"p": [[0, 0], [C, 0], [C, h], [0, h]]}, {"p": circ_pts(-r)}, {"p": circ_pts(h + r)}]
+    d = {"faces": F, "fc": {1: "#9DBDFC", 2: "#9DBDFC"}}
+    if labs:
+        d["dims"] = [{"a": [0, 0], "b": [0, h], "t": f"{num(h)} {unit}"}]; d["labs"] = [circ or f"2πr = {num(round(C, 1))} {unit}", "", ""]
+        d["em"] = [{"a": [cx, -r], "b": [cx + r, -r], "t": rlab or f"{num(r)} {unit}", "c": "#E5484D", "side": -1}]
+    d.update(o); return {"net": d}

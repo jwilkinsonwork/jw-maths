@@ -794,6 +794,14 @@ o("U14-L7", "m", "0-yellow-0", "one", 1); o("U14-L7", "m", "0-yellow-1", "one", 
 o("U14-L7", "m", "1-yellow-0", "one", 1, mv="easy", why="one step: perimeter × length"); o("U14-L7", "m", "1-yellow-1", "drop", why="the same skill as the stepped 2A + PL question"); o("U14-L7", "m", "1-yellow-2", "one", 1)
 o("U14-L7", "h", "0-red-0", "one", 2, why="the trapezium's area, then the strip"); o("U14-L7", "h", "0-red-1", "one", 2, why="decimal ends, then the strip"); o("U14-L7", "h", "0-red-2", "drop", why="the same skill as the stepped length question")
 o("U14-L7", "h", "1-red-0", "drop", why="the same skill as the stepped length question"); o("U14-L7", "h", "1-red-1", "one", 2, why="take away the strip, then halve"); o("U14-L7", "h", "1-red-2", "one", 2, why="see the cubes as one prism")
+# U14-L8 Cylinders
+o("U14-L8", "*", "x-", "drop", why=DUP)
+o("U14-L8", "e", "0-green-0", "one", 1); o("U14-L8", "e", "0-green-1", "one", 1); o("U14-L8", "e", "0-green-2", "drop", why="area of a circle is U13's skill")
+o("U14-L8", "e", "1-green-0", "one", 1); o("U14-L8", "e", "1-green-1", "one", 1); o("U14-L8", "e", "1-green-2", "drop", why="the same skill as the stepped surface-area question")
+o("U14-L8", "m", "0-yellow-0", "one", 1, mv="easy", why="one idea: flat faces"); o("U14-L8", "m", "0-yellow-1", "drop", why="the same skill as 0-green-1"); o("U14-L8", "m", "0-yellow-2", "one", 1)
+o("U14-L8", "m", "1-yellow-0", "drop", why="the same skill as the stepped π question"); o("U14-L8", "m", "1-yellow-1", "drop", why="the same skill as the stepped surface-area question"); o("U14-L8", "m", "1-yellow-2", "one", 1)
+o("U14-L8", "h", "0-red-0", "one", 2, why="the circumference, then × the height"); o("U14-L8", "h", "0-red-1", "one", 1, mv="medium", why="one step: ÷ 2π"); o("U14-L8", "h", "0-red-2", "one", 1, mv="medium", why="one idea: the label is 2πrh")
+o("U14-L8", "h", "1-red-0", "one", 2, why="one end only, then the curve"); o("U14-L8", "h", "1-red-1", "drop", why="the same skill as the stepped height question"); o("U14-L8", "h", "1-red-2", "one", 2, why="change the units, then 2πrh")
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -3270,6 +3278,36 @@ def j_U14L7_double():
     return J("j-U14L7-double", 2, q, right, "New surface area (cm²)", v, f"The ends don't change; the strip doubles from {P * L} to {2 * P * L}. New SA = {2 * A} + {2 * P * L} = {v} cm², so {who} is {'right' if right else 'wrong'}.", "Which part depends on the length?")
 STEPS2.update({"U14-L7": [(s_U14L7_tri, "medium"), (s_U14L7_sa, "medium"), (s_U14L7_len, "hard")]})
 GENS2.update({"U14-L7": [(j_U14L7_ends, "medium"), (j_U14L7_double, "hard")]})
+def _rh8():
+    r = rng.choice(range(1, 10)); h = rng.choice([x for x in range(2, 16) if x != r]); return r, h
+def s_U14L8_sa():
+    r, h = _rh8(); E = _d1(2 * math.pi * r * r); C = _d1(2 * math.pi * r * h); T = _d1(2 * math.pi * r * (r + h))
+    q = f"A cylinder has radius {r} cm and height {h} cm. Find its surface area to 1 d.p."
+    return STP("st-U14L8-sa", 2, q, [("Both ends, to 1 d.p. (cm²)", E, f"2 × π × {r}²"), ("Curved surface, to 1 d.p. (cm²)", C, f"2 × π × {r} × {h}")], ("Surface area, to 1 d.p. (cm²)", T), f"2*Math.PI*{r}*{r + h}",
+        "Two circles (πr² each) and the rectangle (2πr × h).", f"2π × {r}² = {E}; 2π × {r} × {h} = {C}; total {T} cm² ({2 * r * r + 2 * r * h}π).", wd=1)
+def s_U14L8_pi():
+    r, h = _rh8(); a, b = 2 * r * r, 2 * r * h
+    q = f"A cylinder has radius {r} cm and height {h} cm. Find its surface area in terms of π. (Give the number in front of π.)"
+    if a + b in nums_in(q): return None
+    return STP("st-U14L8-pi", 2, q, [("Ends: __π", a, f"2 × {r}²"), ("Curved: __π", b, f"2 × {r} × {h}")], ("Surface area: __π", a + b), "s[0]+s[1]",
+        "Ends 2r²π, curved 2rhπ: add the numbers in front of π.", f"{a}π + {b}π = {a + b}π cm².", wd=1)
+def s_U14L8_h():
+    r, h = _rh8(); k = 2 * r * r + 2 * r * h
+    q = f"A cylinder has radius {r} cm and surface area {k}π cm². Find its height."
+    if h in nums_in(q): return None
+    return STP("st-U14L8-h", 2, q, [("Ends: __π", 2 * r * r, f"2 × {r}²"), ("Curved: __π", 2 * r * h, f"{k} − {2 * r * r}")], ("Height (cm)", h), f"s[1]/{2 * r}",
+        "Take away the ends; the curved surface is 2πr × h.", f"{k}π − {2 * r * r}π = {2 * r * h}π = 2π × {r} × h, so h = {h} cm.", wd=1)
+def j_U14L8_prism():
+    who = rng.choice(NAMES); r = rng.choice(range(2, 10)); right = rng.random() < 0.5; A = _d1(math.pi * r * r)
+    q = f"{who} says a cylinder {'is not' if right else 'is'} a prism. Is {who} right? A cylinder has radius {r} cm: find the area of a slice parallel to its ends, to 1 d.p."
+    return J("j-U14L8-prism", 1, q, right, "Area, to 1 d.p. (cm²)", A, f"Its slices are congruent circles, but its side is curved and a prism's faces must be flat: it is not a prism, so {who} is {'right' if right else 'wrong'}. Slice: π × {r}² = {A} cm².", "Are all its faces flat?")
+def j_U14L8_csa():
+    who = rng.choice(NAMES); r, h = _rh8(); right = rng.random() < 0.5; c = 2 * r * h if right else r * h; k = 2 * r * r + 2 * r * h
+    q = f"A cylinder has radius {r} cm and height {h} cm. {who} says its curved surface area is {c}π cm². Is {who} right? Find its total surface area in terms of π. (Give the number in front of π.)"
+    if k in nums_in(q): return None
+    return J("j-U14L8-csa", 2, q, right, "Surface area: __π", k, f"Curved: 2π × {r} × {h} = {2 * r * h}π, so {who} is {'right' if right else 'wrong: the rectangle is 2πr long'}. Total {2 * r * r}π + {2 * r * h}π = {k}π.", "The rectangle's length is the circumference.")
+STEPS2.update({"U14-L8": [(s_U14L8_sa, "medium"), (s_U14L8_pi, "medium"), (s_U14L8_h, "hard")]})
+GENS2.update({"U14-L8": [(j_U14L8_prism, "medium"), (j_U14L8_csa, "hard")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():

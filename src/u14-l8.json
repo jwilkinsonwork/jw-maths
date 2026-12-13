@@ -1,0 +1,4058 @@
+{
+ "id": "U14-L8",
+ "unit": "Year 8 · Volume and surface area of prisms",
+ "title": "Cylinders",
+ "objectives": [
+  {
+   "n": "1",
+   "short": "Cylinders",
+   "head": "Cylinders and their nets",
+   "text": "I can explain why a cylinder isn't a prism even though it has the same cross-section all the way through, and describe its net: two circles and a rectangle 2πr long.",
+   "pos": "Understand a prism must have flat faces; understand a cylinder shares several properties with, but is not, a prism; experience visualising the net of a cylinder",
+   "cycle": "Part 1"
+  },
+  {
+   "n": "2",
+   "short": "Surface area",
+   "head": "Surface area of a cylinder",
+   "text": "I can calculate the surface area of a cylinder: 2πr² + 2πrh, using what I know about circles.",
+   "pos": "Be able to calculate the surface area of a cylinder; experience connecting knowledge about circles to solving problems with cylinders",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: cylinders and their nets"
+  ],
+  [
+   "24–39",
+   "Part 2: surface area of a cylinder (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "A tin with a paper label to peel off; a cardboard tube. Calculators. Exit ticket B slips.",
+ "prereq": [
+  {
+   "title": "Circumference",
+   "remind": "C = 2πr (or πd).",
+   "eg": "r = 3: C = 6π = 18.8"
+  },
+  {
+   "title": "Area of a circle",
+   "remind": "A = πr².",
+   "eg": "r = 3: A = 9π = 28.3"
+  },
+  {
+   "title": "Surface area of a prism",
+   "remind": "2 × area of the cross-section + perimeter × length.",
+   "eg": "2A + PL"
+  }
+ ],
+ "explore": {
+  "title": "unroll a cylinder",
+  "intro": "A guided investigation, then free play. Give a prism more and more sides and watch it turn into a cylinder. Then unroll the cylinder into its net.",
+  "prompts": [
+   "What happens to a prism as its cross-section gets more and more sides?",
+   "Why isn't a cylinder a prism?",
+   "What shape is the curved surface when it's unrolled? How long is it?",
+   "How can you find the surface area of a cylinder?"
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Cylinder",
+   "meaning": "A 3-D shape with two identical circular ends joined by one curved surface.",
+   "eg": "a tin of beans",
+   "match": "Two circles and a curved surface.",
+   "tr": {
+    "ar": "أسطوانة",
+    "bn": "বেলন",
+    "zh": "圆柱",
+    "fr": "Cylindre",
+    "pl": "Walec",
+    "pt": "Cilindro",
+    "ro": "Cilindru",
+    "es": "Cilindro",
+    "tr": "Silindir",
+    "uk": "Циліндр",
+    "ur": "استوانہ"
+   }
+  },
+  {
+   "word": "Prism",
+   "meaning": "A 3-D shape with two identical, parallel end faces joined by rectangles. It has the same cross-section all the way through.",
+   "eg": "a triangular prism, like a tent",
+   "match": "The same shape all the way through.",
+   "tr": {
+    "ar": "منشور",
+    "bn": "প্রিজম",
+    "zh": "棱柱",
+    "fr": "Prisme",
+    "pl": "Graniastosłup",
+    "pt": "Prisma",
+    "ro": "Prismă",
+    "es": "Prisma",
+    "tr": "Prizma",
+    "uk": "Призма",
+    "ur": "منشور"
+   }
+  },
+  {
+   "word": "Cross-section",
+   "meaning": "The shape you see when you slice straight through a solid. For a prism it is the same all the way along.",
+   "eg": "a triangular prism has a triangle cross-section",
+   "match": "The shape of a slice.",
+   "tr": {
+    "ar": "المقطع العرضي",
+    "bn": "প্রস্থচ্ছেদ",
+    "zh": "横截面",
+    "fr": "Section",
+    "pl": "Przekrój",
+    "pt": "Secção transversal",
+    "ro": "Secțiune transversală",
+    "es": "Sección transversal",
+    "tr": "Kesit",
+    "uk": "Поперечний переріз",
+    "ur": "تراشہ"
+   }
+  },
+  {
+   "word": "Net",
+   "meaning": "A 3-D shape opened out flat. It folds up to make the shape.",
+   "eg": "six squares in a cross fold into a cube",
+   "match": "A 3-D shape opened out flat.",
+   "tr": {
+    "ar": "شبكة",
+    "bn": "জাল",
+    "zh": "展开图",
+    "fr": "Patron",
+    "pl": "Siatka",
+    "pt": "Planificação",
+    "ro": "Desfășurare",
+    "es": "Desarrollo",
+    "tr": "Açınım",
+    "uk": "Розгортка",
+    "ur": "جال"
+   }
+  },
+  {
+   "word": "Surface area",
+   "meaning": "The total area of all the faces of a 3-D shape: the area of its net.",
+   "eg": "a 1 cm cube: 6 cm²",
+   "match": "The area of all the faces.",
+   "tr": {
+    "ar": "مساحة السطح",
+    "bn": "পৃষ্ঠতলের ক্ষেত্রফল",
+    "zh": "表面积",
+    "fr": "Aire totale",
+    "pl": "Pole powierzchni",
+    "pt": "Área da superfície",
+    "ro": "Aria suprafeței",
+    "es": "Área total",
+    "tr": "Yüzey alanı",
+    "uk": "Площа поверхні",
+    "ur": "سطحی رقبہ"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · U14 L7 Surface area of prisms",
+   "q": "A prism's cross-section has area 10 cm² and perimeter 14 cm. It is 5 cm long. Find its surface area.",
+   "a": "90 cm²"
+  },
+  {
+   "tag": "LAST WEEK · U14 L4 Surface area of cuboids",
+   "q": "A cube has edges 5 cm long. Find its surface area.",
+   "a": "150 cm²"
+  },
+  {
+   "tag": "LAST MONTH · U12 L8 Bearings and loci",
+   "q": "What shape is the locus of points exactly 3 km from a lighthouse?",
+   "a": "A circle"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U15 L12 Distributivity",
+   "q": "Work out ³⁄₇ × 5 + ³⁄₇ × 2.",
+   "a": "3"
+  }
+ ],
+ "cycles": [
+  {
+   "short": "Cylinders",
+   "title": "Cylinders and their nets",
+   "los": "Objective 1",
+   "sectionAnim": "roll",
+   "concept": {
+    "title": "Like a prism, but curved",
+    "points": [
+     "A cylinder has the same circular cross-section all the way through, like a prism.",
+     "But a prism's faces must all be flat (its ends are polygons). A cylinder has a curved surface, so it is not a prism.",
+     "Unroll a cylinder: two circles and a rectangle. The rectangle is as long as the circumference (2πr) and as wide as the height."
+    ],
+    "key": "Net: 2 circles + a rectangle 2πr by h.",
+    "graph": {
+     "net": {
+      "faces": [
+       {
+        "p": [
+         [
+          0,
+          0
+         ],
+         [
+          18.84955592153876,
+          0
+         ],
+         [
+          18.84955592153876,
+          10
+         ],
+         [
+          0,
+          10
+         ]
+        ]
+       },
+       {
+        "p": [
+         [
+          6.6,
+          -3.0
+         ],
+         [
+          6.5743,
+          -2.6084
+         ],
+         [
+          6.4978,
+          -2.2235
+         ],
+         [
+          6.3716,
+          -1.8519
+         ],
+         [
+          6.1981,
+          -1.5
+         ],
+         [
+          5.9801,
+          -1.1737
+         ],
+         [
+          5.7213,
+          -0.8787
+         ],
+         [
+          5.4263,
+          -0.6199
+         ],
+         [
+          5.1,
+          -0.4019
+         ],
+         [
+          4.7481,
+          -0.2284
+         ],
+         [
+          4.3765,
+          -0.1022
+         ],
+         [
+          3.9916,
+          -0.0257
+         ],
+         [
+          3.6,
+          0.0
+         ],
+         [
+          3.2084,
+          -0.0257
+         ],
+         [
+          2.8235,
+          -0.1022
+         ],
+         [
+          2.4519,
+          -0.2284
+         ],
+         [
+          2.1,
+          -0.4019
+         ],
+         [
+          1.7737,
+          -0.6199
+         ],
+         [
+          1.4787,
+          -0.8787
+         ],
+         [
+          1.2199,
+          -1.1737
+         ],
+         [
+          1.0019,
+          -1.5
+         ],
+         [
+          0.8284,
+          -1.8519
+         ],
+         [
+          0.7022,
+          -2.2235
+         ],
+         [
+          0.6257,
+          -2.6084
+         ],
+         [
+          0.6,
+          -3.0
+         ],
+         [
+          0.6257,
+          -3.3916
+         ],
+         [
+          0.7022,
+          -3.7765
+         ],
+         [
+          0.8284,
+          -4.1481
+         ],
+         [
+          1.0019,
+          -4.5
+         ],
+         [
+          1.2199,
+          -4.8263
+         ],
+         [
+          1.4787,
+          -5.1213
+         ],
+         [
+          1.7737,
+          -5.3801
+         ],
+         [
+          2.1,
+          -5.5981
+         ],
+         [
+          2.4519,
+          -5.7716
+         ],
+         [
+          2.8235,
+          -5.8978
+         ],
+         [
+          3.2084,
+          -5.9743
+         ],
+         [
+          3.6,
+          -6.0
+         ],
+         [
+          3.9916,
+          -5.9743
+         ],
+         [
+          4.3765,
+          -5.8978
+         ],
+         [
+          4.7481,
+          -5.7716
+         ],
+         [
+          5.1,
+          -5.5981
+         ],
+         [
+          5.4263,
+          -5.3801
+         ],
+         [
+          5.7213,
+          -5.1213
+         ],
+         [
+          5.9801,
+          -4.8263
+         ],
+         [
+          6.1981,
+          -4.5
+         ],
+         [
+          6.3716,
+          -4.1481
+         ],
+         [
+          6.4978,
+          -3.7765
+         ],
+         [
+          6.5743,
+          -3.3916
+         ]
+        ]
+       },
+       {
+        "p": [
+         [
+          6.6,
+          13.0
+         ],
+         [
+          6.5743,
+          13.3916
+         ],
+         [
+          6.4978,
+          13.7765
+         ],
+         [
+          6.3716,
+          14.1481
+         ],
+         [
+          6.1981,
+          14.5
+         ],
+         [
+          5.9801,
+          14.8263
+         ],
+         [
+          5.7213,
+          15.1213
+         ],
+         [
+          5.4263,
+          15.3801
+         ],
+         [
+          5.1,
+          15.5981
+         ],
+         [
+          4.7481,
+          15.7716
+         ],
+         [
+          4.3765,
+          15.8978
+         ],
+         [
+          3.9916,
+          15.9743
+         ],
+         [
+          3.6,
+          16.0
+         ],
+         [
+          3.2084,
+          15.9743
+         ],
+         [
+          2.8235,
+          15.8978
+         ],
+         [
+          2.4519,
+          15.7716
+         ],
+         [
+          2.1,
+          15.5981
+         ],
+         [
+          1.7737,
+          15.3801
+         ],
+         [
+          1.4787,
+          15.1213
+         ],
+         [
+          1.2199,
+          14.8263
+         ],
+         [
+          1.0019,
+          14.5
+         ],
+         [
+          0.8284,
+          14.1481
+         ],
+         [
+          0.7022,
+          13.7765
+         ],
+         [
+          0.6257,
+          13.3916
+         ],
+         [
+          0.6,
+          13.0
+         ],
+         [
+          0.6257,
+          12.6084
+         ],
+         [
+          0.7022,
+          12.2235
+         ],
+         [
+          0.8284,
+          11.8519
+         ],
+         [
+          1.0019,
+          11.5
+         ],
+         [
+          1.2199,
+          11.1737
+         ],
+         [
+          1.4787,
+          10.8787
+         ],
+         [
+          1.7737,
+          10.6199
+         ],
+         [
+          2.1,
+          10.4019
+         ],
+         [
+          2.4519,
+          10.2284
+         ],
+         [
+          2.8235,
+          10.1022
+         ],
+         [
+          3.2084,
+          10.0257
+         ],
+         [
+          3.6,
+          10.0
+         ],
+         [
+          3.9916,
+          10.0257
+         ],
+         [
+          4.3765,
+          10.1022
+         ],
+         [
+          4.7481,
+          10.2284
+         ],
+         [
+          5.1,
+          10.4019
+         ],
+         [
+          5.4263,
+          10.6199
+         ],
+         [
+          5.7213,
+          10.8787
+         ],
+         [
+          5.9801,
+          11.1737
+         ],
+         [
+          6.1981,
+          11.5
+         ],
+         [
+          6.3716,
+          11.8519
+         ],
+         [
+          6.4978,
+          12.2235
+         ],
+         [
+          6.5743,
+          12.6084
+         ]
+        ]
+       }
+      ],
+      "fc": {
+       "1": "#9DBDFC",
+       "2": "#9DBDFC"
+      },
+      "dims": [
+       {
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         0,
+         10
+        ],
+        "t": "10 cm"
+       }
+      ],
+      "labs": [
+       "2π × 3 = 18.8 cm",
+       "",
+       ""
+      ],
+      "em": [
+       {
+        "a": [
+         3.6,
+         -3
+        ],
+        "b": [
+         6.6,
+         -3
+        ],
+        "t": "3 cm",
+        "c": "#E5484D",
+        "side": -1
+       }
+      ]
+     }
+    },
+    "notes": "Peel the label off a tin: it's a rectangle as long as the tin's circumference."
+   },
+   "pairs": [
+    {
+     "change": "prism or not.",
+     "method": {
+      "title": "Is it a prism?",
+      "steps": [
+       [
+        "Is every slice congruent?",
+        "yes: circles"
+       ],
+       [
+        "Are all the faces flat?",
+        "no: the side is curved"
+       ],
+       [
+        "Prism needs both.",
+        "a cylinder is not a prism"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Is a cylinder a prism? Explain.",
+      "steps": [
+       "Congruent circular slices",
+       "But a curved surface",
+       "Not a prism"
+      ],
+      "graph": {
+       "solid": {
+        "cyl": {
+         "r": 3,
+         "h": 10
+        },
+        "rl": "3 cm",
+        "hl": "10 cm"
+       }
+      }
+     },
+     "wedo": {
+      "q": "Is a hexagonal prism a prism? Explain.",
+      "steps": [
+       "Congruent hexagon slices",
+       "All faces flat",
+       "Yes"
+      ],
+      "graph": {
+       "solid": {
+        "v": [
+         [
+          -1.0,
+          0,
+          -1.73205
+         ],
+         [
+          1.0,
+          0,
+          -1.73205
+         ],
+         [
+          2.0,
+          0,
+          0.0
+         ],
+         [
+          1.0,
+          0,
+          1.73205
+         ],
+         [
+          -1.0,
+          0,
+          1.73205
+         ],
+         [
+          -2.0,
+          0,
+          -0.0
+         ],
+         [
+          -1.0,
+          5,
+          -1.73205
+         ],
+         [
+          1.0,
+          5,
+          -1.73205
+         ],
+         [
+          2.0,
+          5,
+          0.0
+         ],
+         [
+          1.0,
+          5,
+          1.73205
+         ],
+         [
+          -1.0,
+          5,
+          1.73205
+         ],
+         [
+          -2.0,
+          5,
+          -0.0
+         ]
+        ],
+        "f": [
+         [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+         ],
+         [
+          11,
+          10,
+          9,
+          8,
+          7,
+          6
+         ],
+         [
+          0,
+          6,
+          7,
+          1
+         ],
+         [
+          1,
+          7,
+          8,
+          2
+         ],
+         [
+          2,
+          8,
+          9,
+          3
+         ],
+         [
+          3,
+          9,
+          10,
+          4
+         ],
+         [
+          4,
+          10,
+          11,
+          5
+         ],
+         [
+          5,
+          11,
+          6,
+          0
+         ]
+        ],
+        "hf": [
+         0
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "the net.",
+     "method": {
+      "title": "The net of a cylinder",
+      "steps": [
+       [
+        "Two circles: the ends.",
+        "radius 3 cm"
+       ],
+       [
+        "A rectangle as wide as the height.",
+        "10 cm"
+       ],
+       [
+        "As long as the circumference.",
+        "2π × 3 = 18.8 cm"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A cylinder has radius 3 cm and height 10 cm. Describe its net.",
+      "steps": [
+       "2 circles, radius 3 cm",
+       "Rectangle 10 cm wide",
+       "and 18.8 cm long"
+      ],
+      "graph": {
+       "net": {
+        "faces": [
+         {
+          "p": [
+           [
+            0,
+            0
+           ],
+           [
+            18.84955592153876,
+            0
+           ],
+           [
+            18.84955592153876,
+            10
+           ],
+           [
+            0,
+            10
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            6.6,
+            -3.0
+           ],
+           [
+            6.5743,
+            -2.6084
+           ],
+           [
+            6.4978,
+            -2.2235
+           ],
+           [
+            6.3716,
+            -1.8519
+           ],
+           [
+            6.1981,
+            -1.5
+           ],
+           [
+            5.9801,
+            -1.1737
+           ],
+           [
+            5.7213,
+            -0.8787
+           ],
+           [
+            5.4263,
+            -0.6199
+           ],
+           [
+            5.1,
+            -0.4019
+           ],
+           [
+            4.7481,
+            -0.2284
+           ],
+           [
+            4.3765,
+            -0.1022
+           ],
+           [
+            3.9916,
+            -0.0257
+           ],
+           [
+            3.6,
+            0.0
+           ],
+           [
+            3.2084,
+            -0.0257
+           ],
+           [
+            2.8235,
+            -0.1022
+           ],
+           [
+            2.4519,
+            -0.2284
+           ],
+           [
+            2.1,
+            -0.4019
+           ],
+           [
+            1.7737,
+            -0.6199
+           ],
+           [
+            1.4787,
+            -0.8787
+           ],
+           [
+            1.2199,
+            -1.1737
+           ],
+           [
+            1.0019,
+            -1.5
+           ],
+           [
+            0.8284,
+            -1.8519
+           ],
+           [
+            0.7022,
+            -2.2235
+           ],
+           [
+            0.6257,
+            -2.6084
+           ],
+           [
+            0.6,
+            -3.0
+           ],
+           [
+            0.6257,
+            -3.3916
+           ],
+           [
+            0.7022,
+            -3.7765
+           ],
+           [
+            0.8284,
+            -4.1481
+           ],
+           [
+            1.0019,
+            -4.5
+           ],
+           [
+            1.2199,
+            -4.8263
+           ],
+           [
+            1.4787,
+            -5.1213
+           ],
+           [
+            1.7737,
+            -5.3801
+           ],
+           [
+            2.1,
+            -5.5981
+           ],
+           [
+            2.4519,
+            -5.7716
+           ],
+           [
+            2.8235,
+            -5.8978
+           ],
+           [
+            3.2084,
+            -5.9743
+           ],
+           [
+            3.6,
+            -6.0
+           ],
+           [
+            3.9916,
+            -5.9743
+           ],
+           [
+            4.3765,
+            -5.8978
+           ],
+           [
+            4.7481,
+            -5.7716
+           ],
+           [
+            5.1,
+            -5.5981
+           ],
+           [
+            5.4263,
+            -5.3801
+           ],
+           [
+            5.7213,
+            -5.1213
+           ],
+           [
+            5.9801,
+            -4.8263
+           ],
+           [
+            6.1981,
+            -4.5
+           ],
+           [
+            6.3716,
+            -4.1481
+           ],
+           [
+            6.4978,
+            -3.7765
+           ],
+           [
+            6.5743,
+            -3.3916
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            6.6,
+            13.0
+           ],
+           [
+            6.5743,
+            13.3916
+           ],
+           [
+            6.4978,
+            13.7765
+           ],
+           [
+            6.3716,
+            14.1481
+           ],
+           [
+            6.1981,
+            14.5
+           ],
+           [
+            5.9801,
+            14.8263
+           ],
+           [
+            5.7213,
+            15.1213
+           ],
+           [
+            5.4263,
+            15.3801
+           ],
+           [
+            5.1,
+            15.5981
+           ],
+           [
+            4.7481,
+            15.7716
+           ],
+           [
+            4.3765,
+            15.8978
+           ],
+           [
+            3.9916,
+            15.9743
+           ],
+           [
+            3.6,
+            16.0
+           ],
+           [
+            3.2084,
+            15.9743
+           ],
+           [
+            2.8235,
+            15.8978
+           ],
+           [
+            2.4519,
+            15.7716
+           ],
+           [
+            2.1,
+            15.5981
+           ],
+           [
+            1.7737,
+            15.3801
+           ],
+           [
+            1.4787,
+            15.1213
+           ],
+           [
+            1.2199,
+            14.8263
+           ],
+           [
+            1.0019,
+            14.5
+           ],
+           [
+            0.8284,
+            14.1481
+           ],
+           [
+            0.7022,
+            13.7765
+           ],
+           [
+            0.6257,
+            13.3916
+           ],
+           [
+            0.6,
+            13.0
+           ],
+           [
+            0.6257,
+            12.6084
+           ],
+           [
+            0.7022,
+            12.2235
+           ],
+           [
+            0.8284,
+            11.8519
+           ],
+           [
+            1.0019,
+            11.5
+           ],
+           [
+            1.2199,
+            11.1737
+           ],
+           [
+            1.4787,
+            10.8787
+           ],
+           [
+            1.7737,
+            10.6199
+           ],
+           [
+            2.1,
+            10.4019
+           ],
+           [
+            2.4519,
+            10.2284
+           ],
+           [
+            2.8235,
+            10.1022
+           ],
+           [
+            3.2084,
+            10.0257
+           ],
+           [
+            3.6,
+            10.0
+           ],
+           [
+            3.9916,
+            10.0257
+           ],
+           [
+            4.3765,
+            10.1022
+           ],
+           [
+            4.7481,
+            10.2284
+           ],
+           [
+            5.1,
+            10.4019
+           ],
+           [
+            5.4263,
+            10.6199
+           ],
+           [
+            5.7213,
+            10.8787
+           ],
+           [
+            5.9801,
+            11.1737
+           ],
+           [
+            6.1981,
+            11.5
+           ],
+           [
+            6.3716,
+            11.8519
+           ],
+           [
+            6.4978,
+            12.2235
+           ],
+           [
+            6.5743,
+            12.6084
+           ]
+          ]
+         }
+        ],
+        "fc": {
+         "1": "#9DBDFC",
+         "2": "#9DBDFC"
+        },
+        "dims": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           0,
+           10
+          ],
+          "t": "10 cm"
+         }
+        ],
+        "labs": [
+         "2π × 3 = 18.8 cm",
+         "",
+         ""
+        ],
+        "em": [
+         {
+          "a": [
+           3.6,
+           -3
+          ],
+          "b": [
+           6.6,
+           -3
+          ],
+          "t": "3 cm",
+          "c": "#E5484D",
+          "side": -1
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "A cylinder has radius 5 cm and height 4 cm. Describe its net.",
+      "steps": [
+       "2 circles, radius 5 cm",
+       "Rectangle 4 cm wide",
+       "and 31.4 cm long"
+      ],
+      "graph": {
+       "net": {
+        "faces": [
+         {
+          "p": [
+           [
+            0,
+            0
+           ],
+           [
+            31.41592653589793,
+            0
+           ],
+           [
+            31.41592653589793,
+            4
+           ],
+           [
+            0,
+            4
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            11.0,
+            -5.0
+           ],
+           [
+            10.9572,
+            -4.3474
+           ],
+           [
+            10.8296,
+            -3.7059
+           ],
+           [
+            10.6194,
+            -3.0866
+           ],
+           [
+            10.3301,
+            -2.5
+           ],
+           [
+            9.9668,
+            -1.9562
+           ],
+           [
+            9.5355,
+            -1.4645
+           ],
+           [
+            9.0438,
+            -1.0332
+           ],
+           [
+            8.5,
+            -0.6699
+           ],
+           [
+            7.9134,
+            -0.3806
+           ],
+           [
+            7.2941,
+            -0.1704
+           ],
+           [
+            6.6526,
+            -0.0428
+           ],
+           [
+            6.0,
+            0.0
+           ],
+           [
+            5.3474,
+            -0.0428
+           ],
+           [
+            4.7059,
+            -0.1704
+           ],
+           [
+            4.0866,
+            -0.3806
+           ],
+           [
+            3.5,
+            -0.6699
+           ],
+           [
+            2.9562,
+            -1.0332
+           ],
+           [
+            2.4645,
+            -1.4645
+           ],
+           [
+            2.0332,
+            -1.9562
+           ],
+           [
+            1.6699,
+            -2.5
+           ],
+           [
+            1.3806,
+            -3.0866
+           ],
+           [
+            1.1704,
+            -3.7059
+           ],
+           [
+            1.0428,
+            -4.3474
+           ],
+           [
+            1.0,
+            -5.0
+           ],
+           [
+            1.0428,
+            -5.6526
+           ],
+           [
+            1.1704,
+            -6.2941
+           ],
+           [
+            1.3806,
+            -6.9134
+           ],
+           [
+            1.6699,
+            -7.5
+           ],
+           [
+            2.0332,
+            -8.0438
+           ],
+           [
+            2.4645,
+            -8.5355
+           ],
+           [
+            2.9562,
+            -8.9668
+           ],
+           [
+            3.5,
+            -9.3301
+           ],
+           [
+            4.0866,
+            -9.6194
+           ],
+           [
+            4.7059,
+            -9.8296
+           ],
+           [
+            5.3474,
+            -9.9572
+           ],
+           [
+            6.0,
+            -10.0
+           ],
+           [
+            6.6526,
+            -9.9572
+           ],
+           [
+            7.2941,
+            -9.8296
+           ],
+           [
+            7.9134,
+            -9.6194
+           ],
+           [
+            8.5,
+            -9.3301
+           ],
+           [
+            9.0438,
+            -8.9668
+           ],
+           [
+            9.5355,
+            -8.5355
+           ],
+           [
+            9.9668,
+            -8.0438
+           ],
+           [
+            10.3301,
+            -7.5
+           ],
+           [
+            10.6194,
+            -6.9134
+           ],
+           [
+            10.8296,
+            -6.2941
+           ],
+           [
+            10.9572,
+            -5.6526
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            11.0,
+            9.0
+           ],
+           [
+            10.9572,
+            9.6526
+           ],
+           [
+            10.8296,
+            10.2941
+           ],
+           [
+            10.6194,
+            10.9134
+           ],
+           [
+            10.3301,
+            11.5
+           ],
+           [
+            9.9668,
+            12.0438
+           ],
+           [
+            9.5355,
+            12.5355
+           ],
+           [
+            9.0438,
+            12.9668
+           ],
+           [
+            8.5,
+            13.3301
+           ],
+           [
+            7.9134,
+            13.6194
+           ],
+           [
+            7.2941,
+            13.8296
+           ],
+           [
+            6.6526,
+            13.9572
+           ],
+           [
+            6.0,
+            14.0
+           ],
+           [
+            5.3474,
+            13.9572
+           ],
+           [
+            4.7059,
+            13.8296
+           ],
+           [
+            4.0866,
+            13.6194
+           ],
+           [
+            3.5,
+            13.3301
+           ],
+           [
+            2.9562,
+            12.9668
+           ],
+           [
+            2.4645,
+            12.5355
+           ],
+           [
+            2.0332,
+            12.0438
+           ],
+           [
+            1.6699,
+            11.5
+           ],
+           [
+            1.3806,
+            10.9134
+           ],
+           [
+            1.1704,
+            10.2941
+           ],
+           [
+            1.0428,
+            9.6526
+           ],
+           [
+            1.0,
+            9.0
+           ],
+           [
+            1.0428,
+            8.3474
+           ],
+           [
+            1.1704,
+            7.7059
+           ],
+           [
+            1.3806,
+            7.0866
+           ],
+           [
+            1.6699,
+            6.5
+           ],
+           [
+            2.0332,
+            5.9562
+           ],
+           [
+            2.4645,
+            5.4645
+           ],
+           [
+            2.9562,
+            5.0332
+           ],
+           [
+            3.5,
+            4.6699
+           ],
+           [
+            4.0866,
+            4.3806
+           ],
+           [
+            4.7059,
+            4.1704
+           ],
+           [
+            5.3474,
+            4.0428
+           ],
+           [
+            6.0,
+            4.0
+           ],
+           [
+            6.6526,
+            4.0428
+           ],
+           [
+            7.2941,
+            4.1704
+           ],
+           [
+            7.9134,
+            4.3806
+           ],
+           [
+            8.5,
+            4.6699
+           ],
+           [
+            9.0438,
+            5.0332
+           ],
+           [
+            9.5355,
+            5.4645
+           ],
+           [
+            9.9668,
+            5.9562
+           ],
+           [
+            10.3301,
+            6.5
+           ],
+           [
+            10.6194,
+            7.0866
+           ],
+           [
+            10.8296,
+            7.7059
+           ],
+           [
+            10.9572,
+            8.3474
+           ]
+          ]
+         }
+        ],
+        "fc": {
+         "1": "#9DBDFC",
+         "2": "#9DBDFC"
+        },
+        "dims": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           0,
+           4
+          ],
+          "t": "4 cm"
+         }
+        ],
+        "labs": [
+         "2π × 5 = 31.4 cm",
+         "",
+         ""
+        ],
+        "em": [
+         {
+          "a": [
+           6.0,
+           -5
+          ],
+          "b": [
+           11.0,
+           -5
+          ],
+          "t": "5 cm",
+          "c": "#E5484D",
+          "side": -1
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "the ends.",
+     "method": {
+      "title": "The area of the ends",
+      "steps": [
+       [
+        "Area of one circle: πr².",
+        "π × 3² = 28.3 cm²"
+       ],
+       [
+        "There are two.",
+        "2 × 28.3"
+       ],
+       [
+        "Total.",
+        "56.5 cm²"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A cylinder has radius 3 cm. Find the total area of its two ends, to 1 d.p.",
+      "steps": [
+       "π × 9 = 28.27",
+       "× 2",
+       "56.5 cm²"
+      ]
+     },
+     "wedo": {
+      "q": "A cylinder has radius 4 cm. Find the total area of its two ends, to 1 d.p.",
+      "steps": [
+       "π × 16 = 50.27",
+       "× 2",
+       "100.5 cm²"
+      ]
+     }
+    }
+   ],
+   "cloze": {
+    "text": "A {cylinder} has the same circular cross-section all the way through, but it is not a {prism} because its side is {curved}. Its net is two circles and a rectangle as long as the {circumference}.",
+    "extra": [
+     "cone",
+     "flat",
+     "diameter"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "Why isn't a cylinder a prism?",
+     "opts": [
+      "It has a curved surface",
+      "Its slices aren't congruent",
+      "It has no faces",
+      "It's too round to have a net"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ A prism's faces must be flat",
+      "They are congruent circles",
+      "It has 2 flat ends",
+      "It does have a net"
+     ],
+     "notes": ""
+    },
+    {
+     "q": "A cylinder has radius 2 cm. How long is the rectangle in its net?",
+     "opts": [
+      "12.6 cm",
+      "6.3 cm",
+      "12.6 cm²",
+      "4 cm"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 2π × 2",
+      "That's π × 2 (used r as d)",
+      "It's a length, not an area",
+      "That's the diameter"
+     ],
+     "notes": ""
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Sam",
+     "task": "A cylinder has radius 3 cm and height 10 cm. How long is the rectangle in its net?",
+     "lines": [
+      "It goes round the circle",
+      "so it's π × 3 = 9.4 cm"
+     ],
+     "wrong": 1,
+     "why": "The circumference is 2πr (or πd), not πr: 2 × π × 3 = 18.8 cm.",
+     "fix": [
+      "It goes round the circle",
+      "so it's 2 × π × 3 = 18.8 cm"
+     ],
+     "graph": {
+      "net": {
+       "faces": [
+        {
+         "p": [
+          [
+           0,
+           0
+          ],
+          [
+           18.84955592153876,
+           0
+          ],
+          [
+           18.84955592153876,
+           10
+          ],
+          [
+           0,
+           10
+          ]
+         ]
+        },
+        {
+         "p": [
+          [
+           6.6,
+           -3.0
+          ],
+          [
+           6.5743,
+           -2.6084
+          ],
+          [
+           6.4978,
+           -2.2235
+          ],
+          [
+           6.3716,
+           -1.8519
+          ],
+          [
+           6.1981,
+           -1.5
+          ],
+          [
+           5.9801,
+           -1.1737
+          ],
+          [
+           5.7213,
+           -0.8787
+          ],
+          [
+           5.4263,
+           -0.6199
+          ],
+          [
+           5.1,
+           -0.4019
+          ],
+          [
+           4.7481,
+           -0.2284
+          ],
+          [
+           4.3765,
+           -0.1022
+          ],
+          [
+           3.9916,
+           -0.0257
+          ],
+          [
+           3.6,
+           0.0
+          ],
+          [
+           3.2084,
+           -0.0257
+          ],
+          [
+           2.8235,
+           -0.1022
+          ],
+          [
+           2.4519,
+           -0.2284
+          ],
+          [
+           2.1,
+           -0.4019
+          ],
+          [
+           1.7737,
+           -0.6199
+          ],
+          [
+           1.4787,
+           -0.8787
+          ],
+          [
+           1.2199,
+           -1.1737
+          ],
+          [
+           1.0019,
+           -1.5
+          ],
+          [
+           0.8284,
+           -1.8519
+          ],
+          [
+           0.7022,
+           -2.2235
+          ],
+          [
+           0.6257,
+           -2.6084
+          ],
+          [
+           0.6,
+           -3.0
+          ],
+          [
+           0.6257,
+           -3.3916
+          ],
+          [
+           0.7022,
+           -3.7765
+          ],
+          [
+           0.8284,
+           -4.1481
+          ],
+          [
+           1.0019,
+           -4.5
+          ],
+          [
+           1.2199,
+           -4.8263
+          ],
+          [
+           1.4787,
+           -5.1213
+          ],
+          [
+           1.7737,
+           -5.3801
+          ],
+          [
+           2.1,
+           -5.5981
+          ],
+          [
+           2.4519,
+           -5.7716
+          ],
+          [
+           2.8235,
+           -5.8978
+          ],
+          [
+           3.2084,
+           -5.9743
+          ],
+          [
+           3.6,
+           -6.0
+          ],
+          [
+           3.9916,
+           -5.9743
+          ],
+          [
+           4.3765,
+           -5.8978
+          ],
+          [
+           4.7481,
+           -5.7716
+          ],
+          [
+           5.1,
+           -5.5981
+          ],
+          [
+           5.4263,
+           -5.3801
+          ],
+          [
+           5.7213,
+           -5.1213
+          ],
+          [
+           5.9801,
+           -4.8263
+          ],
+          [
+           6.1981,
+           -4.5
+          ],
+          [
+           6.3716,
+           -4.1481
+          ],
+          [
+           6.4978,
+           -3.7765
+          ],
+          [
+           6.5743,
+           -3.3916
+          ]
+         ]
+        },
+        {
+         "p": [
+          [
+           6.6,
+           13.0
+          ],
+          [
+           6.5743,
+           13.3916
+          ],
+          [
+           6.4978,
+           13.7765
+          ],
+          [
+           6.3716,
+           14.1481
+          ],
+          [
+           6.1981,
+           14.5
+          ],
+          [
+           5.9801,
+           14.8263
+          ],
+          [
+           5.7213,
+           15.1213
+          ],
+          [
+           5.4263,
+           15.3801
+          ],
+          [
+           5.1,
+           15.5981
+          ],
+          [
+           4.7481,
+           15.7716
+          ],
+          [
+           4.3765,
+           15.8978
+          ],
+          [
+           3.9916,
+           15.9743
+          ],
+          [
+           3.6,
+           16.0
+          ],
+          [
+           3.2084,
+           15.9743
+          ],
+          [
+           2.8235,
+           15.8978
+          ],
+          [
+           2.4519,
+           15.7716
+          ],
+          [
+           2.1,
+           15.5981
+          ],
+          [
+           1.7737,
+           15.3801
+          ],
+          [
+           1.4787,
+           15.1213
+          ],
+          [
+           1.2199,
+           14.8263
+          ],
+          [
+           1.0019,
+           14.5
+          ],
+          [
+           0.8284,
+           14.1481
+          ],
+          [
+           0.7022,
+           13.7765
+          ],
+          [
+           0.6257,
+           13.3916
+          ],
+          [
+           0.6,
+           13.0
+          ],
+          [
+           0.6257,
+           12.6084
+          ],
+          [
+           0.7022,
+           12.2235
+          ],
+          [
+           0.8284,
+           11.8519
+          ],
+          [
+           1.0019,
+           11.5
+          ],
+          [
+           1.2199,
+           11.1737
+          ],
+          [
+           1.4787,
+           10.8787
+          ],
+          [
+           1.7737,
+           10.6199
+          ],
+          [
+           2.1,
+           10.4019
+          ],
+          [
+           2.4519,
+           10.2284
+          ],
+          [
+           2.8235,
+           10.1022
+          ],
+          [
+           3.2084,
+           10.0257
+          ],
+          [
+           3.6,
+           10.0
+          ],
+          [
+           3.9916,
+           10.0257
+          ],
+          [
+           4.3765,
+           10.1022
+          ],
+          [
+           4.7481,
+           10.2284
+          ],
+          [
+           5.1,
+           10.4019
+          ],
+          [
+           5.4263,
+           10.6199
+          ],
+          [
+           5.7213,
+           10.8787
+          ],
+          [
+           5.9801,
+           11.1737
+          ],
+          [
+           6.1981,
+           11.5
+          ],
+          [
+           6.3716,
+           11.8519
+          ],
+          [
+           6.4978,
+           12.2235
+          ],
+          [
+           6.5743,
+           12.6084
+          ]
+         ]
+        }
+       ],
+       "fc": {
+        "1": "#9DBDFC",
+        "2": "#9DBDFC"
+       },
+       "dims": [
+        {
+         "a": [
+          0,
+          0
+         ],
+         "b": [
+          0,
+          10
+         ],
+         "t": "10 cm"
+        }
+       ],
+       "labs": [
+        "2π × 3 = 18.8 cm",
+        "",
+        ""
+       ],
+       "em": [
+        {
+         "a": [
+          3.6,
+          -3
+         ],
+         "b": [
+          6.6,
+          -3
+         ],
+         "t": "3 cm",
+         "c": "#E5484D",
+         "side": -1
+        }
+       ]
+      }
+     },
+     "notes": ""
+    }
+   ],
+   "activity": {
+    "title": "Cylinders and their nets",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Use the diagram. How many circles are in the net?",
+       "a": "2"
+      },
+      {
+       "q": "Use the diagram. How wide is the rectangle?",
+       "a": "6 cm"
+      },
+      {
+       "q": "Use the diagram. How long is the rectangle, to 1 d.p.?",
+       "a": "12.6 cm"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "Is a cylinder a prism?",
+       "a": "No"
+      },
+      {
+       "q": "A cylinder has radius 5 cm and height 8 cm. How long is the rectangle in its net, to 1 d.p.?",
+       "a": "31.4 cm"
+      },
+      {
+       "q": "The same cylinder: find the area of one end, to 1 d.p.",
+       "a": "78.5 cm²"
+      }
+     ],
+     "red": [
+      {
+       "q": "A cylinder has diameter 10 cm and height 7 cm. Find the area of the rectangle in its net, to 1 d.p.",
+       "a": "219.9 cm²"
+      },
+      {
+       "q": "The rectangle in a cylinder's net is 31.4 cm long. What is the radius, to the nearest cm?",
+       "a": "5 cm"
+      },
+      {
+       "q": "A label covers the curved surface of a tin with radius 4 cm and height 11 cm. Find the area of the label, to 1 d.p.",
+       "a": "276.5 cm²"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "net": {
+      "faces": [
+       {
+        "p": [
+         [
+          0,
+          0
+         ],
+         [
+          12.566370614359172,
+          0
+         ],
+         [
+          12.566370614359172,
+          6
+         ],
+         [
+          0,
+          6
+         ]
+        ]
+       },
+       {
+        "p": [
+         [
+          4.4,
+          -2.0
+         ],
+         [
+          4.3829,
+          -1.7389
+         ],
+         [
+          4.3319,
+          -1.4824
+         ],
+         [
+          4.2478,
+          -1.2346
+         ],
+         [
+          4.1321,
+          -1.0
+         ],
+         [
+          3.9867,
+          -0.7825
+         ],
+         [
+          3.8142,
+          -0.5858
+         ],
+         [
+          3.6175,
+          -0.4133
+         ],
+         [
+          3.4,
+          -0.2679
+         ],
+         [
+          3.1654,
+          -0.1522
+         ],
+         [
+          2.9176,
+          -0.0681
+         ],
+         [
+          2.6611,
+          -0.0171
+         ],
+         [
+          2.4,
+          0.0
+         ],
+         [
+          2.1389,
+          -0.0171
+         ],
+         [
+          1.8824,
+          -0.0681
+         ],
+         [
+          1.6346,
+          -0.1522
+         ],
+         [
+          1.4,
+          -0.2679
+         ],
+         [
+          1.1825,
+          -0.4133
+         ],
+         [
+          0.9858,
+          -0.5858
+         ],
+         [
+          0.8133,
+          -0.7825
+         ],
+         [
+          0.6679,
+          -1.0
+         ],
+         [
+          0.5522,
+          -1.2346
+         ],
+         [
+          0.4681,
+          -1.4824
+         ],
+         [
+          0.4171,
+          -1.7389
+         ],
+         [
+          0.4,
+          -2.0
+         ],
+         [
+          0.4171,
+          -2.2611
+         ],
+         [
+          0.4681,
+          -2.5176
+         ],
+         [
+          0.5522,
+          -2.7654
+         ],
+         [
+          0.6679,
+          -3.0
+         ],
+         [
+          0.8133,
+          -3.2175
+         ],
+         [
+          0.9858,
+          -3.4142
+         ],
+         [
+          1.1825,
+          -3.5867
+         ],
+         [
+          1.4,
+          -3.7321
+         ],
+         [
+          1.6346,
+          -3.8478
+         ],
+         [
+          1.8824,
+          -3.9319
+         ],
+         [
+          2.1389,
+          -3.9829
+         ],
+         [
+          2.4,
+          -4.0
+         ],
+         [
+          2.6611,
+          -3.9829
+         ],
+         [
+          2.9176,
+          -3.9319
+         ],
+         [
+          3.1654,
+          -3.8478
+         ],
+         [
+          3.4,
+          -3.7321
+         ],
+         [
+          3.6175,
+          -3.5867
+         ],
+         [
+          3.8142,
+          -3.4142
+         ],
+         [
+          3.9867,
+          -3.2175
+         ],
+         [
+          4.1321,
+          -3.0
+         ],
+         [
+          4.2478,
+          -2.7654
+         ],
+         [
+          4.3319,
+          -2.5176
+         ],
+         [
+          4.3829,
+          -2.2611
+         ]
+        ]
+       },
+       {
+        "p": [
+         [
+          4.4,
+          8.0
+         ],
+         [
+          4.3829,
+          8.2611
+         ],
+         [
+          4.3319,
+          8.5176
+         ],
+         [
+          4.2478,
+          8.7654
+         ],
+         [
+          4.1321,
+          9.0
+         ],
+         [
+          3.9867,
+          9.2175
+         ],
+         [
+          3.8142,
+          9.4142
+         ],
+         [
+          3.6175,
+          9.5867
+         ],
+         [
+          3.4,
+          9.7321
+         ],
+         [
+          3.1654,
+          9.8478
+         ],
+         [
+          2.9176,
+          9.9319
+         ],
+         [
+          2.6611,
+          9.9829
+         ],
+         [
+          2.4,
+          10.0
+         ],
+         [
+          2.1389,
+          9.9829
+         ],
+         [
+          1.8824,
+          9.9319
+         ],
+         [
+          1.6346,
+          9.8478
+         ],
+         [
+          1.4,
+          9.7321
+         ],
+         [
+          1.1825,
+          9.5867
+         ],
+         [
+          0.9858,
+          9.4142
+         ],
+         [
+          0.8133,
+          9.2175
+         ],
+         [
+          0.6679,
+          9.0
+         ],
+         [
+          0.5522,
+          8.7654
+         ],
+         [
+          0.4681,
+          8.5176
+         ],
+         [
+          0.4171,
+          8.2611
+         ],
+         [
+          0.4,
+          8.0
+         ],
+         [
+          0.4171,
+          7.7389
+         ],
+         [
+          0.4681,
+          7.4824
+         ],
+         [
+          0.5522,
+          7.2346
+         ],
+         [
+          0.6679,
+          7.0
+         ],
+         [
+          0.8133,
+          6.7825
+         ],
+         [
+          0.9858,
+          6.5858
+         ],
+         [
+          1.1825,
+          6.4133
+         ],
+         [
+          1.4,
+          6.2679
+         ],
+         [
+          1.6346,
+          6.1522
+         ],
+         [
+          1.8824,
+          6.0681
+         ],
+         [
+          2.1389,
+          6.0171
+         ],
+         [
+          2.4,
+          6.0
+         ],
+         [
+          2.6611,
+          6.0171
+         ],
+         [
+          2.9176,
+          6.0681
+         ],
+         [
+          3.1654,
+          6.1522
+         ],
+         [
+          3.4,
+          6.2679
+         ],
+         [
+          3.6175,
+          6.4133
+         ],
+         [
+          3.8142,
+          6.5858
+         ],
+         [
+          3.9867,
+          6.7825
+         ],
+         [
+          4.1321,
+          7.0
+         ],
+         [
+          4.2478,
+          7.2346
+         ],
+         [
+          4.3319,
+          7.4824
+         ],
+         [
+          4.3829,
+          7.7389
+         ]
+        ]
+       }
+      ],
+      "fc": {
+       "1": "#9DBDFC",
+       "2": "#9DBDFC"
+      },
+      "dims": [
+       {
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         0,
+         6
+        ],
+        "t": "6 cm"
+       }
+      ],
+      "labs": [
+       "? cm",
+       "",
+       ""
+      ],
+      "em": [
+       {
+        "a": [
+         2.4,
+         -2
+        ],
+        "b": [
+         4.4,
+         -2
+        ],
+        "t": "2 cm",
+        "c": "#E5484D",
+        "side": -1
+       }
+      ]
+     }
+    }
+   },
+   "hinge": {
+    "q": "Which describes the net of a cylinder with radius r and height h?",
+    "opts": [
+     "2 circles and a rectangle 2πr by h",
+     "1 circle and a rectangle r by h",
+     "2 circles and a rectangle πr by h",
+     "2 circles and a square"
+    ],
+    "ans": "A",
+    "fs": "24",
+    "why": [
+     "✓",
+     "Two ends, and the length is the circumference",
+     "2πr, not πr",
+     "Only if h = 2πr"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "short": "Surface area",
+   "title": "Surface area of a cylinder",
+   "los": "Objective 2",
+   "sectionAnim": "csa",
+   "concept": {
+    "title": "Two circles and a rectangle",
+    "points": [
+     "Surface area of a cylinder = the two circles + the rectangle.",
+     "Two circles: 2 × πr². Rectangle: 2πr × h.",
+     "Surface area = 2πr² + 2πrh. Give answers to 1 d.p., or in terms of π (like 78π) for an exact answer."
+    ],
+    "key": "SA = 2πr² + 2πrh",
+    "graph": {
+     "solid": {
+      "cyl": {
+       "r": 3,
+       "h": 10
+      },
+      "rl": "3 cm",
+      "hl": "10 cm"
+     }
+    },
+    "notes": "r = 3, h = 10: 18π + 60π = 78π = 245.0 cm²."
+   },
+   "pairs": [
+    {
+     "change": "step by step.",
+     "method": {
+      "title": "Surface area of a cylinder",
+      "steps": [
+       [
+        "The two ends: 2πr².",
+        "2 × π × 3² = 56.5"
+       ],
+       [
+        "The curved surface: 2πrh.",
+        "2 × π × 3 × 10 = 188.5"
+       ],
+       [
+        "Add.",
+        "245.0 cm²"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Find the surface area of this cylinder, to 1 d.p.",
+      "steps": [
+       "56.5",
+       "188.5",
+       "245.0 cm²"
+      ],
+      "graph": {
+       "solid": {
+        "cyl": {
+         "r": 3,
+         "h": 10
+        },
+        "rl": "3 cm",
+        "hl": "10 cm"
+       }
+      }
+     },
+     "wedo": {
+      "q": "Find the surface area of this cylinder, to 1 d.p.",
+      "steps": [
+       "25.1",
+       "62.8",
+       "88.0 cm²"
+      ],
+      "graph": {
+       "solid": {
+        "cyl": {
+         "r": 2,
+         "h": 5
+        },
+        "rl": "2 cm",
+        "hl": "5 cm"
+       }
+      }
+     }
+    },
+    {
+     "change": "in terms of π.",
+     "method": {
+      "title": "In terms of π",
+      "steps": [
+       [
+        "Ends: 2 × r² lots of π.",
+        "2 × 9 = 18π"
+       ],
+       [
+        "Curved: 2 × r × h lots of π.",
+        "2 × 3 × 10 = 60π"
+       ],
+       [
+        "Add the πs.",
+        "78π cm²"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A cylinder has radius 3 cm and height 10 cm. Find its surface area in terms of π.",
+      "steps": [
+       "18π",
+       "60π",
+       "78π cm²"
+      ]
+     },
+     "wedo": {
+      "q": "A cylinder has radius 5 cm and height 4 cm. Find its surface area in terms of π.",
+      "steps": [
+       "50π",
+       "40π",
+       "90π cm²"
+      ]
+     }
+    },
+    {
+     "change": "open ends.",
+     "method": {
+      "title": "Open cylinders",
+      "steps": [
+       [
+        "Decide which faces are there.",
+        "a tin with no lid: 1 end"
+       ],
+       [
+        "Find the radius from the diameter.",
+        "8 ÷ 2 = 4"
+       ],
+       [
+        "Add what's there.",
+        "16π + 80π = 96π = 301.6 cm²"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "An open tin (no lid) has diameter 8 cm and height 10 cm. Find its outside surface area, to 1 d.p.",
+      "steps": [
+       "1 end",
+       "r = 4",
+       "96π = 301.6 cm²"
+      ]
+     },
+     "wedo": {
+      "q": "A pipe (no ends) has diameter 6 cm and length 20 cm. Find its curved surface area, to 1 d.p.",
+      "steps": [
+       "No ends",
+       "r = 3",
+       "120π = 377.0 cm²"
+      ]
+     }
+    }
+   ],
+   "cloze": {
+    "text": "Surface area of a cylinder = 2π{r²} for the two ends + 2πr{h} for the curved surface. The rectangle's length is the {circumference}.",
+    "extra": [
+     "d",
+     "area",
+     "diameter"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "A cylinder has radius 2 cm and height 5 cm. What is its surface area, in terms of π?",
+     "opts": [
+      "28π cm²",
+      "24π cm²",
+      "20π cm²",
+      "14π cm²"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 8π + 20π",
+      "Check each part: 2 × 4 = 8 and 2 × 2 × 5 = 20",
+      "Only the curved surface",
+      "Forgot to double: 4π + 10π"
+     ],
+     "notes": ""
+    },
+    {
+     "q": "Which is the curved surface area of a cylinder?",
+     "opts": [
+      "2πrh",
+      "πr²h",
+      "2πr²",
+      "πrh"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ circumference × height",
+      "That's the volume",
+      "That's the two ends",
+      "Half of it"
+     ],
+     "notes": ""
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Noor",
+     "task": "Find the surface area of a cylinder with radius 3 cm and height 10 cm.",
+     "lines": [
+      "Ends: π × 3² = 28.3",
+      "Curved: 2 × π × 3 × 10 = 188.5",
+      "Total: 28.3 + 188.5 = 216.8 cm²"
+     ],
+     "wrong": 2,
+     "why": "There are two ends: 2 × 28.3 = 56.5. Total 56.5 + 188.5 = 245.0 cm².",
+     "fix": [
+      "Ends: 2 × π × 3² = 56.5",
+      "Curved: 2 × π × 3 × 10 = 188.5",
+      "Total: 245.0 cm²"
+     ],
+     "graph": {
+      "solid": {
+       "cyl": {
+        "r": 3,
+        "h": 10
+       },
+       "rl": "3 cm",
+       "hl": "10 cm"
+      }
+     },
+     "notes": "Count the faces in the net: 3."
+    }
+   ],
+   "activity": {
+    "title": "Surface area of a cylinder",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Use the diagram. Find the area of one end, to 1 d.p.",
+       "a": "50.3 cm²"
+      },
+      {
+       "q": "Use the diagram. Find the curved surface area, to 1 d.p.",
+       "a": "251.3 cm²"
+      },
+      {
+       "q": "Use the diagram. Find the total surface area, to 1 d.p.",
+       "a": "351.9 cm²"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "A cylinder has radius 3 cm and height 5 cm. Find its surface area in terms of π. (Type the number in front of π.)",
+       "a": "48π cm²"
+      },
+      {
+       "q": "A cylinder has radius 6 cm and height 10 cm. Find its surface area, to 1 d.p.",
+       "a": "603.2 cm²"
+      },
+      {
+       "q": "A cylinder has diameter 10 cm and height 4 cm. Find its surface area, to 1 d.p.",
+       "a": "282.7 cm²"
+      }
+     ],
+     "red": [
+      {
+       "q": "An open tin (no lid) has diameter 8 cm and height 10 cm. Find its outside surface area, to 1 d.p.",
+       "a": "301.6 cm²"
+      },
+      {
+       "q": "A cylinder has radius 5 cm and surface area 220π cm². Find its height.",
+       "a": "17 cm"
+      },
+      {
+       "q": "A pipe (no ends) has radius 2 cm and is 3 metres long. Find its curved surface area in cm², to 1 d.p.",
+       "a": "3769.9 cm²"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "solid": {
+      "cyl": {
+       "r": 4,
+       "h": 10
+      },
+      "rl": "4 cm",
+      "hl": "10 cm"
+     }
+    }
+   },
+   "problem": {
+    "title": "Tins of beans",
+    "context": "A tin is a cylinder with radius 4 cm and height 11 cm. A paper label covers its curved surface. The tin is made of metal, including both ends.",
+    "question": "(a) Find the area of the label, to 1 d.p. (b) Find the area of metal in one tin, to 1 d.p. (c) How many tins can be made from 1 m² of metal (ignoring waste)?",
+    "think": [
+     "The label is the rectangle: 2πr × h.",
+     "Metal: the label's area + two ends.",
+     "1 m² = 10 000 cm²."
+    ],
+    "graph": {
+     "solid": {
+      "cyl": {
+       "r": 4,
+       "h": 11
+      },
+      "rl": "4 cm",
+      "hl": "11 cm"
+     }
+    },
+    "answer": [
+     "(a) 2 × π × 4 × 11 = 88π = 276.5 cm².",
+     "(b) 88π + 2 × 16π = 120π = 377.0 cm².",
+     "(c) 10 000 ÷ 377.0 = 26.5, so 26 tins."
+    ],
+    "notes": "Round down in (c): you can't make half a tin."
+   },
+   "hinge": {
+    "q": "A cylinder has radius 1 cm and height 1 cm. What is its surface area?",
+    "opts": [
+     "4π cm²",
+     "2π cm²",
+     "3π cm²",
+     "π cm²"
+    ],
+    "ans": "A",
+    "fs": "26",
+    "why": [
+     "✓ 2π + 2π",
+     "Only one part",
+     "Only one end",
+     "Only one end, no side"
+    ],
+    "notes": ""
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO1",
+    "Use the diagram. Describe the net of this cylinder.",
+    "2 circles of radius 3 cm and a rectangle 10 cm by 18.8 cm",
+    {
+     "ms": [
+      "2 circles, radius 3",
+      "Rectangle 10 cm wide",
+      "2π × 3 = 18.8 cm long"
+     ],
+     "twin": {
+      "q": "Use the diagram. Describe the net of this cylinder.",
+      "a": "2 circles of radius 2 cm and a rectangle 5 cm by 12.6 cm",
+      "ms": [
+       "2 circles, radius 2",
+       "5 cm wide",
+       "12.6 cm long"
+      ],
+      "graph": {
+       "solid": {
+        "cyl": {
+         "r": 2,
+         "h": 5
+        },
+        "rl": "2 cm",
+        "hl": "5 cm"
+       }
+      }
+     },
+     "graph": {
+      "solid": {
+       "cyl": {
+        "r": 3,
+        "h": 10
+       },
+       "rl": "3 cm",
+       "hl": "10 cm"
+      }
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Explain why a cylinder is not a prism.",
+    "Its side is curved: a prism's faces must all be flat.",
+    {
+     "ms": [
+      "Same circular slices",
+      "But a curved surface",
+      "So not a prism"
+     ],
+     "twin": {
+      "q": "Give one way a cylinder is like a prism.",
+      "a": "Every slice parallel to its ends is congruent (the same circle).",
+      "ms": [
+       "Slice it",
+       "Same circle",
+       "Like a prism"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "A cylinder has radius 7 cm. How long is the rectangle in its net, to 1 d.p.?",
+    "44.0 cm",
+    {
+     "ms": [
+      "Circumference",
+      "2 × π × 7",
+      "44.0 cm"
+     ],
+     "twin": {
+      "q": "A cylinder has diameter 9 cm. How long is the rectangle in its net, to 1 d.p.?",
+      "a": "28.3 cm",
+      "ms": [
+       "Circumference = πd",
+       "π × 9",
+       "28.3 cm"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A cylinder has radius 2 cm and height 10 cm. Find its curved surface area, to 1 d.p.",
+    "125.7 cm²",
+    {
+     "ms": [
+      "2πrh",
+      "2 × π × 2 × 10",
+      "125.7 cm²"
+     ],
+     "twin": {
+      "q": "A cylinder has radius 5 cm and height 3 cm. Find its curved surface area, to 1 d.p.",
+      "a": "94.2 cm²",
+      "ms": [
+       "2πrh",
+       "2 × π × 5 × 3",
+       "94.2 cm²"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A cylinder has radius 1 cm and height 4 cm. Find its surface area in terms of π.",
+    "10π cm²",
+    {
+     "ms": [
+      "Ends 2π",
+      "Curved 8π",
+      "10π cm²"
+     ],
+     "twin": {
+      "q": "A cylinder has radius 2 cm and height 3 cm. Find its surface area in terms of π.",
+      "a": "20π cm²",
+      "ms": [
+       "Ends 8π",
+       "Curved 12π",
+       "20π cm²"
+      ]
+     }
+    }
+   ]
+  ],
+  "silver": [
+   [
+    "LO2",
+    "Find the surface area of a cylinder with radius 5 cm and height 12 cm, to 1 d.p.",
+    "534.1 cm²",
+    {
+     "ms": [
+      "Ends 50π = 157.1",
+      "Curved 120π = 377.0",
+      "170π = 534.1 cm²"
+     ],
+     "twin": {
+      "q": "Find the surface area of a cylinder with diameter 6 cm and height 9 cm, to 1 d.p.",
+      "a": "226.2 cm²",
+      "ms": [
+       "r = 3: ends 18π",
+       "Curved 54π",
+       "72π = 226.2 cm²"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A cylinder's curved surface area is 60π cm² and its radius is 3 cm. Find its height.",
+    "10 cm",
+    {
+     "ms": [
+      "2πrh = 60π",
+      "6h = 60",
+      "h = 10 cm"
+     ],
+     "twin": {
+      "q": "A cylinder's curved surface area is 40π cm² and its height is 5 cm. Find its radius.",
+      "a": "4 cm",
+      "ms": [
+       "2πr × 5 = 40π",
+       "10r = 40",
+       "r = 4 cm"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "The rectangle in a cylinder's net is 25.1 cm by 6 cm. The 25.1 cm side wraps round. Find the radius to the nearest cm.",
+    "4 cm",
+    {
+     "ms": [
+      "2πr = 25.1",
+      "r = 25.1 ÷ (2π)",
+      "= 3.99, so 4 cm"
+     ],
+     "twin": {
+      "q": "The rectangle in a cylinder's net is 18.8 cm long. Find the radius to the nearest cm.",
+      "a": "3 cm",
+      "ms": [
+       "2πr = 18.8",
+       "÷ 2π",
+       "3 cm"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "An open-topped bin is a cylinder with radius 15 cm and height 40 cm. Find the area of metal, to the nearest cm².",
+    "4477 cm²",
+    {
+     "ms": [
+      "Base 225π = 706.9",
+      "Side 1200π = 3769.9",
+      "1425π = 4476.8, so 4477 cm²"
+     ],
+     "twin": {
+      "q": "A cardboard tube (no ends) has radius 2 cm and length 30 cm. Find its area, to 1 d.p.",
+      "a": "377.0 cm²",
+      "ms": [
+       "No ends",
+       "120π",
+       "377.0 cm²"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "A rectangle 12 cm by 20 cm is rolled up so the 20 cm sides meet, making a tube 12 cm tall. Find the radius of the tube to 1 d.p.",
+    "3.2 cm",
+    {
+     "ms": [
+      "Circumference = 20",
+      "r = 20 ÷ 2π",
+      "3.2 cm"
+     ],
+     "twin": {
+      "q": "The same rectangle is rolled the other way (tube 20 cm tall). Find its radius to 1 d.p.",
+      "a": "1.9 cm",
+      "ms": [
+       "Circumference = 12",
+       "12 ÷ 2π",
+       "1.9 cm"
+      ]
+     }
+    }
+   ]
+  ],
+  "gold": [
+   [
+    "LO2",
+    "A cylinder has radius 3 cm and surface area 66π cm². Find its height.",
+    "8 cm",
+    {
+     "ms": [
+      "Ends 18π",
+      "Curved 66π − 18π = 48π",
+      "6πh = 48π, h = 8 cm"
+     ],
+     "twin": {
+      "q": "A cylinder has radius 4 cm and surface area 112π cm². Find its height.",
+      "a": "10 cm",
+      "ms": [
+       "Ends 32π",
+       "80π",
+       "8πh = 80π, h = 10"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Which has the bigger surface area: a cylinder with r = 2, h = 8, or one with r = 4, h = 2? By how much (in terms of π)?",
+    "The r = 4, h = 2 cylinder, by 8π cm²",
+    {
+     "ms": [
+      "8π + 32π = 40π",
+      "32π + 16π = 48π",
+      "The second, by 8π cm²"
+     ],
+     "twin": {
+      "q": "A cylinder's radius is doubled and its height halved. Does its curved surface area change?",
+      "a": "No: 2π(2r)(h/2) = 2πrh",
+      "ms": [
+       "2π × 2r × h/2",
+       "= 2πrh",
+       "No change"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Why can a cylinder's net have its circles anywhere along the rectangle's long edges?",
+    "Every point on the long edge joins the circle's edge, so a circle can touch it anywhere (one on each long edge).",
+    {
+     "ms": [
+      "The long edges wrap round the circles",
+      "Any point can be the join",
+      "One circle on each long edge"
+     ],
+     "twin": {
+      "q": "Could both circles go on the same long edge of the rectangle? Explain.",
+      "a": "No: they'd both cover the same end.",
+      "ms": [
+       "Each long edge is one end",
+       "Both on one edge: same end",
+       "No"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A cylinder's height equals its diameter. Show its surface area is 6πr².",
+    "2πr² + 2πr × 2r = 2πr² + 4πr² = 6πr²",
+    {
+     "ms": [
+      "h = 2r",
+      "2πr² + 2πr(2r)",
+      "= 6πr²"
+     ],
+     "twin": {
+      "q": "For that cylinder with r = 5 cm, find the surface area in terms of π.",
+      "a": "150π cm²",
+      "ms": [
+       "6πr²",
+       "6π × 25",
+       "150π"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A tin of radius 4 cm and height 11 cm uses 120π cm² of metal. A company makes the tin 1 cm taller and 1 cm narrower in radius. Does it use more or less metal? By how much, to 1 d.p.?",
+    "Less: 90π instead of 120π, 94.2 cm² less",
+    {
+     "ms": [
+      "New: r = 3, h = 12",
+      "2π × 9 + 2π × 3 × 12 = 18π + 72π = 90π",
+      "120π − 90π = 30π = 94.2 cm² less"
+     ],
+     "twin": {
+      "q": "Same tin, 1 cm wider in radius and 1 cm shorter. More or less metal, and by how much in terms of π?",
+      "a": "More: 50π + 100π = 150π, 30π more",
+      "ms": [
+       "r = 5, h = 10",
+       "50π + 100π = 150π",
+       "30π more"
+      ]
+     }
+    }
+   ]
+  ]
+ },
+ "exitWritten": true,
+ "exitA": [
+  {
+   "q": "Why isn't a cylinder a prism?",
+   "a": "It has a curved surface: a prism's faces are all flat"
+  },
+  {
+   "q": "Find the surface area of a cylinder with radius 2 cm and height 5 cm, to 1 d.p.",
+   "a": "88.0 cm²"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "Describe the net of a cylinder.",
+   "a": "2 circles and a rectangle 2πr by h"
+  },
+  {
+   "q": "A cylinder has radius 1 cm and height 3 cm. Find its surface area in terms of π.",
+   "a": "8π cm²"
+  }
+ ],
+ "plenary": {
+  "q": "How is finding the surface area of a cylinder like finding the surface area of a prism?",
+  "follow": "Next week: volume.",
+  "graph": {
+   "net": {
+    "faces": [
+     {
+      "p": [
+       [
+        0,
+        0
+       ],
+       [
+        18.84955592153876,
+        0
+       ],
+       [
+        18.84955592153876,
+        10
+       ],
+       [
+        0,
+        10
+       ]
+      ]
+     },
+     {
+      "p": [
+       [
+        6.6,
+        -3.0
+       ],
+       [
+        6.5743,
+        -2.6084
+       ],
+       [
+        6.4978,
+        -2.2235
+       ],
+       [
+        6.3716,
+        -1.8519
+       ],
+       [
+        6.1981,
+        -1.5
+       ],
+       [
+        5.9801,
+        -1.1737
+       ],
+       [
+        5.7213,
+        -0.8787
+       ],
+       [
+        5.4263,
+        -0.6199
+       ],
+       [
+        5.1,
+        -0.4019
+       ],
+       [
+        4.7481,
+        -0.2284
+       ],
+       [
+        4.3765,
+        -0.1022
+       ],
+       [
+        3.9916,
+        -0.0257
+       ],
+       [
+        3.6,
+        0.0
+       ],
+       [
+        3.2084,
+        -0.0257
+       ],
+       [
+        2.8235,
+        -0.1022
+       ],
+       [
+        2.4519,
+        -0.2284
+       ],
+       [
+        2.1,
+        -0.4019
+       ],
+       [
+        1.7737,
+        -0.6199
+       ],
+       [
+        1.4787,
+        -0.8787
+       ],
+       [
+        1.2199,
+        -1.1737
+       ],
+       [
+        1.0019,
+        -1.5
+       ],
+       [
+        0.8284,
+        -1.8519
+       ],
+       [
+        0.7022,
+        -2.2235
+       ],
+       [
+        0.6257,
+        -2.6084
+       ],
+       [
+        0.6,
+        -3.0
+       ],
+       [
+        0.6257,
+        -3.3916
+       ],
+       [
+        0.7022,
+        -3.7765
+       ],
+       [
+        0.8284,
+        -4.1481
+       ],
+       [
+        1.0019,
+        -4.5
+       ],
+       [
+        1.2199,
+        -4.8263
+       ],
+       [
+        1.4787,
+        -5.1213
+       ],
+       [
+        1.7737,
+        -5.3801
+       ],
+       [
+        2.1,
+        -5.5981
+       ],
+       [
+        2.4519,
+        -5.7716
+       ],
+       [
+        2.8235,
+        -5.8978
+       ],
+       [
+        3.2084,
+        -5.9743
+       ],
+       [
+        3.6,
+        -6.0
+       ],
+       [
+        3.9916,
+        -5.9743
+       ],
+       [
+        4.3765,
+        -5.8978
+       ],
+       [
+        4.7481,
+        -5.7716
+       ],
+       [
+        5.1,
+        -5.5981
+       ],
+       [
+        5.4263,
+        -5.3801
+       ],
+       [
+        5.7213,
+        -5.1213
+       ],
+       [
+        5.9801,
+        -4.8263
+       ],
+       [
+        6.1981,
+        -4.5
+       ],
+       [
+        6.3716,
+        -4.1481
+       ],
+       [
+        6.4978,
+        -3.7765
+       ],
+       [
+        6.5743,
+        -3.3916
+       ]
+      ]
+     },
+     {
+      "p": [
+       [
+        6.6,
+        13.0
+       ],
+       [
+        6.5743,
+        13.3916
+       ],
+       [
+        6.4978,
+        13.7765
+       ],
+       [
+        6.3716,
+        14.1481
+       ],
+       [
+        6.1981,
+        14.5
+       ],
+       [
+        5.9801,
+        14.8263
+       ],
+       [
+        5.7213,
+        15.1213
+       ],
+       [
+        5.4263,
+        15.3801
+       ],
+       [
+        5.1,
+        15.5981
+       ],
+       [
+        4.7481,
+        15.7716
+       ],
+       [
+        4.3765,
+        15.8978
+       ],
+       [
+        3.9916,
+        15.9743
+       ],
+       [
+        3.6,
+        16.0
+       ],
+       [
+        3.2084,
+        15.9743
+       ],
+       [
+        2.8235,
+        15.8978
+       ],
+       [
+        2.4519,
+        15.7716
+       ],
+       [
+        2.1,
+        15.5981
+       ],
+       [
+        1.7737,
+        15.3801
+       ],
+       [
+        1.4787,
+        15.1213
+       ],
+       [
+        1.2199,
+        14.8263
+       ],
+       [
+        1.0019,
+        14.5
+       ],
+       [
+        0.8284,
+        14.1481
+       ],
+       [
+        0.7022,
+        13.7765
+       ],
+       [
+        0.6257,
+        13.3916
+       ],
+       [
+        0.6,
+        13.0
+       ],
+       [
+        0.6257,
+        12.6084
+       ],
+       [
+        0.7022,
+        12.2235
+       ],
+       [
+        0.8284,
+        11.8519
+       ],
+       [
+        1.0019,
+        11.5
+       ],
+       [
+        1.2199,
+        11.1737
+       ],
+       [
+        1.4787,
+        10.8787
+       ],
+       [
+        1.7737,
+        10.6199
+       ],
+       [
+        2.1,
+        10.4019
+       ],
+       [
+        2.4519,
+        10.2284
+       ],
+       [
+        2.8235,
+        10.1022
+       ],
+       [
+        3.2084,
+        10.0257
+       ],
+       [
+        3.6,
+        10.0
+       ],
+       [
+        3.9916,
+        10.0257
+       ],
+       [
+        4.3765,
+        10.1022
+       ],
+       [
+        4.7481,
+        10.2284
+       ],
+       [
+        5.1,
+        10.4019
+       ],
+       [
+        5.4263,
+        10.6199
+       ],
+       [
+        5.7213,
+        10.8787
+       ],
+       [
+        5.9801,
+        11.1737
+       ],
+       [
+        6.1981,
+        11.5
+       ],
+       [
+        6.3716,
+        11.8519
+       ],
+       [
+        6.4978,
+        12.2235
+       ],
+       [
+        6.5743,
+        12.6084
+       ]
+      ]
+     }
+    ],
+    "fc": {
+     "1": "#9DBDFC",
+     "2": "#9DBDFC"
+    },
+    "dims": [
+     {
+      "a": [
+       0,
+       0
+      ],
+      "b": [
+       0,
+       10
+      ],
+      "t": "10 cm"
+     }
+    ],
+    "labs": [
+     "2π × 3 = 18.8 cm",
+     "",
+     ""
+    ],
+    "em": [
+     {
+      "a": [
+       3.6,
+       -3
+      ],
+      "b": [
+       6.6,
+       -3
+      ],
+      "t": "3 cm",
+      "c": "#E5484D",
+      "side": -1
+     }
+    ]
+   }
+  },
+  "notes": "Both: 2 × the end + (distance round the end) × length. For a cylinder: 2πr² + 2πr × h."
+ }
+}

@@ -718,7 +718,7 @@ function SOLIDGEO(o, az, el) {
   const ek = (i, j) => (i < j ? `${i}-${j}` : `${j}-${i}`), edges = {};
   faces.forEach((fc) => fc.f.forEach((k, t) => { const j = fc.f[(t + 1) % fc.f.length], key = ek(k, j); (edges[key] = edges[key] || { a: Math.min(k, j), b: Math.max(k, j), fs: [] }).fs.push(fc); }));
   Object.values(edges).forEach((ed) => (ed.hidden = !ed.fs.some((fc) => fc.front && !(o.flat && ed.fs.length === 2 && ed.fs.every((x) => x.front) && Math.abs(V3.dot(ed.fs[0].n, ed.fs[1].n) - 1) < 1e-6))));
-  Object.values(edges).forEach((ed) => (ed.seam = ed.fs.length === 2 && Math.abs(V3.dot(ed.fs[0].n, ed.fs[1].n) - 1) < 1e-6)); // two faces in one plane: not a real edge
+  Object.values(edges).forEach((ed) => (ed.seam = ed.fs.length === 2 && V3.dot(ed.fs[0].n, ed.fs[1].n) > (o.smooth || 1 - 1e-6))); // two faces in one plane: not a real edge
   const vfront = V.map((_, k) => faces.some((fc) => fc.front && fc.f.includes(k)));
   return { S, faces: faces.sort((p, q) => q.depth - p.depth), edges: Object.values(edges), vfront };
 }
@@ -737,6 +737,11 @@ Object.assign(EXTRA_GRAPHS, {
     if (o.paint) { G.faces.forEach((F) => { const col = fc[F.i] || (hf.has(F.i) ? "#3E7BFA" : base);
         g += `<path d="M${F.f.map((i) => P2[i].map(f).join(" ")).join(" L")} Z" fill="${F.front ? SHADE3(col, F.n) : fc[F.i] || hf.has(F.i) ? col : "#F3DDB0"}" fill-opacity="${o.glass === false ? (F.front || !(fc[F.i] || hf.has(F.i)) ? 1 : 0.5) : F.front ? 0.45 : 0.3}" stroke="${o.glass === false ? "#23264A" : "none"}" stroke-width="${f(sw * 1.1)}" stroke-linejoin="round" data-f="${F.i}"/>`;
         if (o.flabs && o.flabs[F.i]) { const m = F.f.reduce((s, i) => [s[0] + P2[i][0] / F.f.length, s[1] + P2[i][1] / F.f.length], [0, 0]); g += T(m[0], m[1] + fs * 0.35, o.flabs[F.i], fs * 0.9, "#23264A", 900); } });
+      if (o.glass !== false && o.smooth) { const r3 = (p) => p.map((x) => (Math.round(x * 500) / 500 + 0).toFixed(3)).join(","), E = {};
+        G.faces.forEach((F) => F.f.forEach((i, t) => { const j = F.f[(t + 1) % F.f.length], ka = r3(o.v[i]), kb = r3(o.v[j]), key = ka < kb ? ka + "|" + kb : kb + "|" + ka; (E[key] = E[key] || { a: i, b: j, fs: [] }).fs.push(F); }));
+        Object.values(E).forEach((ed) => { if (ed.fs.length >= 2 && (!o.groups || o.groups[ed.fs[0].i] === o.groups[ed.fs[1].i]) && Math.abs(V3.dot(ed.fs[0].n, ed.fs[1].n)) > o.smooth) return; const fr = ed.fs.some((F) => F.front), a2 = P2[ed.a], b2 = P2[ed.b];
+          g += `<line x1="${f(a2[0])}" y1="${f(a2[1])}" x2="${f(b2[0])}" y2="${f(b2[1])}" stroke="#23264A" stroke-width="${f(sw * (fr ? 1.1 : 0.8))}" stroke-opacity="${fr ? 1 : 0.6}"${fr ? "" : ` stroke-dasharray="${f(sw * 2.6)} ${f(sw * 2)}"`} stroke-linecap="round"/>`; });
+        return g + "</svg>"; }
       if (o.glass !== false) G.faces.forEach((F) => (g += `<path d="M${F.f.map((i) => P2[i].map(f).join(" ")).join(" L")} Z" fill="none" stroke="#23264A" stroke-width="${f(sw * (F.front ? 1.1 : 0.8))}" stroke-opacity="${F.front ? 1 : 0.6}"${F.front ? "" : ` stroke-dasharray="${f(sw * 2.6)} ${f(sw * 2)}"`} stroke-linejoin="round"/>`));
       return g + "</svg>"; }
     G.faces.forEach((F) => { if (!F.front) return; const col = fc[F.i] || (hf.has(F.i) ? "#3E7BFA" : base);
