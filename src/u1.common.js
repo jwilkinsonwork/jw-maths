@@ -882,12 +882,16 @@ Object.assign(EXTRA_GRAPHS, {
   // a number grid: cols columns, rows rows, counting from start. o.hl: highlighted column indices (0-based); o.only: show numbers only in highlighted columns;
   // o.q: values shown as "?"; o.ring: values circled; o.arrows: draw "+cols" arrows down the first highlighted column
   ngrid(o, px) {
+    // o.fill: shade every number up to this one (the full rows in a tracking calculation); o.rowlab: "row 1, row 2 …" (or a label word) on the left; o.heads: a heading above each column
     const cols = o.cols, rows = o.rows || 5, st = o.start != null ? o.start : 1, A = o.aspect || Math.max(1.25, Math.min(2.4, cols / rows * 1.1)), W = px * A, H = px, pad = 10, ar = o.arrows ? 46 : 0;
-    const s = Math.min((W - 2 * pad - ar) / cols, (H - 2 * pad) / rows), x0 = (W - ar - cols * s) / 2, y0 = (H - rows * s) / 2, f = (v) => v.toFixed(1), fs = s * (String(st + cols * rows).length > 2 ? 0.36 : 0.44);
+    const lw = o.rowlab ? 1 : 0, hdr = o.heads ? 1 : 0;
+    const s = Math.min((W - 2 * pad - ar) / (cols + lw * 1.25), (H - 2 * pad) / (rows + hdr * 0.55)), x0 = (W - ar - cols * s + lw * 1.25 * s) / 2, y0 = (H - rows * s + hdr * 0.55 * s) / 2, f = (v) => v.toFixed(1), fs = s * (String(st + cols * rows).length > 2 ? 0.36 : 0.44);
     const hl = new Map((o.hl || []).map((c, i) => [c, (o.hlc || [])[i] || ["#FCE7B2", "#CFE0FD", "#D6F5EC", "#FBD5D5"][i % 4]])), q = new Set(o.q || []), ring = new Set(o.ring || []);
     let g = `<svg viewBox="0 0 ${f(W)} ${f(H)}" role="img" aria-label="Number grid" style="font-family:var(--body,sans-serif)">`;
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const v = st + r * cols + c, x = x0 + c * s, y = y0 + r * s, h = hl.get(c);
-      g += `<rect x="${f(x)}" y="${f(y)}" width="${f(s)}" height="${f(s)}" fill="${h || "#fff"}" stroke="#9AA3B5" stroke-width="1.4"/>`;
+      g += `<rect x="${f(x)}" y="${f(y)}" width="${f(s)}" height="${f(s)}" fill="${h || (o.fill != null && v <= o.fill ? "#DCEBEE" : "#fff")}" stroke="#9AA3B5" stroke-width="1.4"/>`;
+      if (c === 0 && o.rowlab) g += `<text x="${f(x - 8)}" y="${f(y + s / 2 + fs * 0.3)}" text-anchor="end" font-size="${f(fs * 0.72)}" font-weight="800" fill="#6B7280">${typeof o.rowlab === "string" ? o.rowlab + " " : "row "}${r + 1}</text>`;
+      if (r === 0 && o.heads) g += `<text x="${f(x + s / 2)}" y="${f(y - 8)}" text-anchor="middle" font-size="${f(fs * 0.72)}" font-weight="800" fill="#6B7280">${esc(String(o.heads[c] || ""))}</text>`;
       if (o.only && !h) continue;
       const t = q.has(v) ? "?" : String(v);
       g += `<text x="${f(x + s / 2)}" y="${f(y + s / 2 + fs * 0.36)}" text-anchor="middle" font-size="${f(fs)}" font-weight="${h ? 900 : 600}" fill="${q.has(v) ? "#E5484D" : "#23264A"}">${t}</text>`;

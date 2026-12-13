@@ -746,6 +746,14 @@ o("U1-L1", "m", "0-yellow-0", "one", 1, mv="easy", why="one idea: the difference
 o("U1-L1", "m", "1-yellow-0", "all", 2); o("U1-L1", "m", "1-yellow-1", "one", 1, mv="easy", why="one multiple, then shift it"); o("U1-L1", "m", "1-yellow-2", "drop", why="a yes/no answer")
 o("U1-L1", "h", "0-red-0", "one", 1, mv="medium", why="one step: the gap is the columns"); o("U1-L1", "h", "0-red-1", "drop", why="a yes/no answer"); o("U1-L1", "h", "0-red-2", "drop", why="the same skill as the stepped column question")
 o("U1-L1", "h", "1-red-0", "one", 1, mv="medium", why="one multiple, then shift it"); o("U1-L1", "h", "1-red-1", "drop", why="the same skill as the stepped two-sequences question"); o("U1-L1", "h", "1-red-2", "drop", why="the same skill as the stepped which-column question")
+# U1-L2 Tracking calculations
+o("U1-L2", "*", "x-", "drop", why=DUP)
+o("U1-L2", "e", "0-green-0", "drop", why="counting shaded rows is too small a step"); o("U1-L2", "e", "0-green-1", "all", 2); o("U1-L2", "e", "0-green-2", "drop", why="the same skill as 0-yellow-0")
+o("U1-L2", "e", "1-green-0", "drop", why="too small a step"); o("U1-L2", "e", "1-green-1", "drop", why="a step of 1-green-2"); o("U1-L2", "e", "1-green-2", "all", 2)
+o("U1-L2", "m", "0-yellow-0", "all", 2); o("U1-L2", "m", "0-yellow-1", "all", 2); o("U1-L2", "m", "0-yellow-2", "one", 1, mv="easy", why="one calculation")
+o("U1-L2", "m", "1-yellow-0", "all", 2); o("U1-L2", "m", "1-yellow-1", "one", 1); o("U1-L2", "m", "1-yellow-2", "all", 2, mv="easy", why="substitute three times")
+o("U1-L2", "h", "0-red-0", "one", 1, mv="medium", why="one step: take off the column, divide by the full rows"); o("U1-L2", "h", "0-red-1", "drop", why="a yes/no answer"); o("U1-L2", "h", "0-red-2", "all", 2, mv="easy", why="one multiplication")
+o("U1-L2", "h", "1-red-0", "one", 1); o("U1-L2", "h", "1-red-1", "drop", why="a yes/no answer"); o("U1-L2", "h", "1-red-2", "all", 2, mv="medium", why="read the calculation: no working")
 # U14-L1 Faces, edges and vertices
 o("U14-L1", "*", "x-", "drop", why=DUP)
 o("U14-L1", "e", "0-green-0", "one", 1); o("U14-L1", "e", "0-green-1", "one", 1); o("U14-L1", "e", "0-green-2", "one", 1)
@@ -3157,6 +3165,60 @@ def s_U1L1_both():
         "Both sequences are shifted by the same amount, so they meet where the times tables meet.", f"{p_} and {q_} first meet at {L}; shifted up {sft}: {L + sft}.", wd=1)
 STEPS2.update({"U1-L1": [(s_U1L1_nth, "medium"), (s_U1L1_shift, "medium"), (s_U1L1_col, "medium"), (s_U1L1_which, "hard"), (s_U1L1_both, "hard"), (x_U1_pct, "hard")]})
 GENS2.update({"U1-L1": [(j_U1L1_below, "medium"), (j_U1L1_shift, "hard")]})
+def _ord2(n): return f"{n}{'th' if n % 100 in (11, 12, 13) else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+def s_U1L2_cell():
+    c = rng.choice(range(5, 13)); r = rng.choice(range(8, 26)); k = rng.choice(range(1, c + 1)); v = c * (r - 1) + k
+    q = f"{_an1(c)} {c}-column number grid starts at 1. Use a tracking calculation to find the number in row {r}, column {k}."
+    if v in nums_in(q) or c * (r - 1) in nums_in(q): return None
+    return STP("st-U1L2-cell", 1, q, [("Full rows above it", r - 1, f"row {r} − 1")], ("Number", v), f"{c}*s[0]+{k}",
+        "Count the full rows above the number, multiply by the columns, then go across to the column.", f"{r - 1} full rows: {c} × {r - 1} + {k} = {v}.", wd=1)
+def s_U1L2_where():
+    c = rng.choice(range(5, 13)); X = rng.choice(range(70, 220)); k = (X - 1) % c + 1; m = X - k; r = m // c + 1
+    if m == 0: return None
+    q = f"{_an1(c)} {c}-column number grid starts at 1. Which row is {X} in?"
+    if r in nums_in(q) or m in nums_in(q): return None
+    return STP("st-U1L2-where", 1, q, [(f"Full rows before {X}", m // c, f"{m} = {m // c} × {c}")], ("Row", r), "s[0]+1",
+        "Split the number into full rows of the columns and the rest. It is in the next row.", f"{X} = {c} × {m // c} + {k}: {m // c} full rows, so row {r}.", wd=1)
+def s_U1L2_nth():
+    d = rng.choice(range(4, 13)); sh = rng.choice(range(1, d)); a = d - sh; n = rng.choice(range(15, 61)); v = d * n - sh
+    q = f"{a}, {a + d}, {a + 2 * d}, {a + 3 * d}, … is a column of {_an1(d).lower()} {d}-column grid. Use a tracking calculation to find its {_ord2(n)} term."
+    if v in nums_in(q) or d * n in nums_in(q): return None
+    return STP("st-U1L2-nth", 2, q, [(f"End of row {n}", d * n, f"{d} × {n}")], (f"{_ord2(n)} term", v), f"s[0]-{sh}",
+        "The row is the position. Row n ends at columns × n; the column is the same number back every row.", f"{d} × {n} − {sh} = {v}.", wd=1)
+def s_U1L2_pos():
+    d = rng.choice(range(4, 13)); sh = rng.choice(range(1, d)); a = d - sh; n = rng.choice(range(18, 80)); X = d * n - sh
+    q = f"Which position in the sequence {a}, {a + d}, {a + 2 * d}, {a + 3 * d}, … is {X}?"
+    if n in nums_in(q) or X + sh in nums_in(q): return None
+    return STP("st-U1L2-pos", 2, q, [(f"{X} + {sh}", X + sh, f"undo − {sh}")], ("Position", n), f"s[0]/{d}",
+        "The tracking calculation is columns × position − shift. Undo it: add the shift back, then divide.", f"{X} + {sh} = {X + sh} = {d} × {n}: position {n}.", wd=1)
+def s_U1L2_cols():
+    c = rng.choice(range(5, 13)); r = rng.choice(range(5, 13)); k = rng.choice(range(1, c)); v = c * (r - 1) + k
+    q = f"In a number grid starting at 1, the number in row {r}, column {k} is {v}. How many columns does the grid have?"
+    if c in nums_in(q) or v - k in nums_in(q): return None
+    return STP("st-U1L2-cols", 1, q, [(f"{v} − {k}", v - k, "take off the column")], ("Columns", c), f"s[0]/{r - 1}",
+        "Take off the column number: what's left is the full rows, each the width of the grid.", f"{v} − {k} = {v - k} = {r - 1} full rows × {c}: {c} columns.", ao="R", wd=1)
+def x_U1L2_ratio():
+    d = rng.choice(range(4, 11)); sh = rng.choice(range(1, d)); n = rng.choice(range(6, 21)); t = d * n - sh; p_, q_ = rng.choice([(1, 2), (2, 3), (1, 3), (3, 4), (2, 5), (1, 4)])
+    if t % (p_ + q_): return None
+    big = t // (p_ + q_) * q_
+    q = f"The tracking calculation for a sequence is {d} × n − {sh}. Share its {_ord2(n)} term in the ratio {p_} : {q_}. What is the larger share?"
+    if t in nums_in(q) or big in nums_in(q): return None
+    return STP("xt-U1L2-ratio", 2, q, [(f"The {_ord2(n)} term", t, f"{d} × {n} − {sh}")], ("Larger share", big), f"s[0]/{p_ + q_}*{q_}",
+        "Find the term first, then split it into equal parts.", f"{d} × {n} − {sh} = {t}; {p_ + q_} parts of {t // (p_ + q_)}; larger share {q_} × {t // (p_ + q_)} = {big}.", ao="P", xt=1, needs=["U1-L2"])
+def j_U1L2_rows():
+    who = rng.choice(NAMES); c = rng.choice(range(5, 13)); r = rng.choice(range(6, 15)); k = rng.choice(range(1, c + 1)); right = rng.random() < 0.5
+    claim = f"{c} × {r - 1} + {k}" if right else f"{c} × {r} + {k}"; r2 = r + rng.choice(range(5, 11)); v = c * (r2 - 1) + k
+    q = f"{who} says the number in row {r}, column {k} of {_an1(c).lower()} {c}-column grid starting at 1 is {claim}. Is {who} right? Find the number in row {r2}, column {k}."
+    if v in nums_in(q): return None
+    return J("j-U1L2-rows", 1, q, right, "Number", v, f"Row {r} has {r - 1} full rows above it, so it is {c} × {r - 1} + {k}: {who} is {'right' if right else 'wrong: row ' + str(r) + ' is not full'}. Row {r2}: {c} × {r2 - 1} + {k} = {v}.", "How many full rows are above row " + str(r) + "?")
+def j_U1L2_nth():
+    who = rng.choice(NAMES); d = rng.choice(range(4, 11)); sh = rng.choice(range(1, d)); a = d - sh; right = rng.random() < 0.5
+    claim = f"{d} × n − {sh}" if right else f"{d} × n + {a}"; n = rng.choice([25, 30, 40, 50]); v = d * n - sh
+    q = f"{who} says the term in position n of {a}, {a + d}, {a + 2 * d}, … is {claim}. Is {who} right? Find its {_ord2(n)} term."
+    if v in nums_in(q): return None
+    return J("j-U1L2-nth", 2, q, right, f"{_ord2(n)} term", v, f"Check the 1st term: {d} × 1 − {sh} = {a}{'' if right else f', but {d} × 1 + {a} = {d + a}'}. {who} is {'right' if right else 'wrong'}. {d} × {n} − {sh} = {v}.", "Put n = 1 into the calculation.")
+STEPS2.update({"U1-L2": [(s_U1L2_cell, "medium"), (s_U1L2_nth, "medium"), (s_U1L2_where, "medium"), (s_U1L2_pos, "hard"), (s_U1L2_cols, "hard"), (x_U1L2_ratio, "hard")]})
+GENS2.update({"U1-L2": [(j_U1L2_rows, "medium"), (j_U1L2_nth, "hard")]})
 def s_U14L1_prism():
     n = rng.choice(range(5, 13)); q = f"A prism has {3 * n} edges. How many faces does it have?"
     if n + 2 in nums_in(q): return None

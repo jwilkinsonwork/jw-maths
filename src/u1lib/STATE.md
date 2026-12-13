@@ -39,3 +39,17 @@
   students × objectives (grouped by lesson), "Need work" % row (needs ÷ students with a status), top 3 objectives needing work, Lesson order / Most needing work first,
   click a square → that student's profile opened on that objective (MAST.mount focus), Back returns. Old script → "needs the updated live class script (13 Dec 2026 y)".
 - Test tools/tests/tgrid.py (mastsrv.js gained __classes).
+
+## BACKLOG (J, 13 Dec 2026): class coverage / resume — explore later, not now
+- Record per class how far each lesson got (L.O. reached; semi-automatic from the teacher's slide, confirmed at the end). "Resume at L.O.2" next period (still with a Do Now at the start).
+- Use it to filter unit tests, Revise checks, practice tiers and exit tickets to what was taught; show "Not taught yet" (distinct from Not checked yet) on profile + class grid.
+- Later: carry straight on into the next lesson (specific warning; skip that lesson's Do Now when crossing mid-period; cross-lesson bring = L9 channel says "go to L10", home opens it).
+
+## 13 Dec 23:43 — U1-L2 Tracking calculations released
+- make_u1l2.py → u1-l2.json; u1-l2.lesson.js (explorer "tracking grid": column handle 2–12, tap a cell → full rows shaded + c×(r−1)+k; 5 guided steps → free play with "see its whole column" = c×n−back); u1-l2.checks.js.
+- u1.common.js ngrid gained fill / rowlab / heads (L1 re-rendered: grid slides pixel-identical, so L1 changed only by hash).
+- Tests: tex2.py (explorer), tkw2a.py (key words), tsim2a.py (SIM; choice parts now skipped in the a≠parts check), tu1s2.py (marking incl. problem). All pass, no errors.
+- test_rules: U1-L2 o() rules + STEPS2 (cell, nth, where, pos, cols[R], xt ratio[P]) + GENS2 (rows, nth). Backup test_rules.v86.py. sim1: broken rules {} for L1–1 and L1–2.
+- pmap.json u1-l2; publish PAGES; recap bank u1-l2 (18 questions).
+- Drive: u1-l2 2de8c63678e4, u1-l1 e743136ce585, u1-test 70caf2e92741, home 73e72e873f03, recap 9d2004d3b757, manifest. Superseded versions trashed.
+- Next: U1-L3 Generalising linear sequences.
