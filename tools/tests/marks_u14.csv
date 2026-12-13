@@ -1,0 +1,42 @@
+Lesson,Level,Example question,Answer boxes,How it's marked,Marks,Why / notes
+U14-L1,easy,Use the diagram. How many faces does this octagonal prism have?,Faces,One answer,1,
+U14-L1,easy,Use the diagram. How many edges does this octagonal prism have?,Edges,One answer,1,
+U14-L1,easy,Use the diagram. How many vertices does this triangular-based pyramid have?,Vertices,One answer,1,
+U14-L1,easy,Use the diagram. What shape is the blue face?,Shape,Not used,,the answer is always triangle
+U14-L1,easy,Use the diagram. How many triangular faces does this pentagon-based pyramid have?,Triangular faces,Not used,,the same skill as 1-green-2
+U14-L1,easy,Use the diagram. How many faces does this heptagon-based pyramid have altogether?,Faces,One answer,1,
+U14-L1,easy,How many edges does this triangular prism have?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L1,easy,How many edges does this heptagonal prism have?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L1,easy,How many edges does this hexagonal prism have?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L1,easy,How many edges does this pentagon-based pyramid have?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L1,easy,How many edges does this square-based pyramid have?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L1,easy,How many edges does this pentagonal prism have?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L1,easy,How many edges does this cuboid have?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L1,easy,How many edges does this octagonal prism have?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L1,easy,How many edges does this heptagon-based pyramid have?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L1,easy,How many edges does this triangular-based pyramid have?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L1,easy,How many edges does this hexagon-based pyramid have?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L1,easy,How many edges does this octagon-based pyramid have?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L1,medium,How many faces does a cuboid have?,Faces,Not used,,the same skill as 0-green-0
+U14-L1,medium,How many edges does a hexagon-based pyramid have?,Edges,One answer,1,
+U14-L1,medium,How many vertices does a triangular-based pyramid have?,Vertices,One answer,1,
+U14-L1,easy,How many rectangular faces does a heptagonal prism have?,Rectangular faces,One answer,1,one idea: one rectangle per side
+U14-L1,medium,What shape are the two end faces of a octagonal prism?,Shape,One answer,1,
+U14-L1,medium,A prism has ends with 12 sides. How many edges does it have?,Edges,One answer,1,
+U14-L1,medium,A pyramid has a base with 15 sides. How many vertices does it have?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L1,medium,A prism has a cross-section with 10 sides. How many vertices does it have?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L1,hard,A prism has 12 faces. How many edges does it have?,Edges,One answer,2,"find the number of sides, then the edges"
+U14-L1,hard,A pyramid has 12 edges. How many vertices does it have?,Vertices,One answer,2,"find the number of sides, then the vertices"
+U14-L1,hard,A prism has 6 vertices. How many faces does it have?,Faces,Not used,,the same skill as the stepped prism question
+U14-L1,hard,A prism has 33 edges. How many faces does it have?,Faces,Not used,,the same skill as 0-red-0
+U14-L1,hard,A pyramid has 7 faces. What shape is its base?,Shape,One answer,2,"faces − 1 sides, then name the polygon"
+U14-L1,hard,A solid has 6 faces and 8 vertices. Use F + V − E = 2 to find how many edges it has.,Edges,One answer,2,"substitute into F + V − E = 2, then solve"
+U14-L1,hard,A solid has 7 faces and 15 edges. How many vertices does it have?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L1,medium,Noor says a prism with 8-sided ends has 10 faces. Is Noor right? How many vertices does the prism have?,Is it right? (Yes/No) · Vertices,Is it right? + justify,2,new question; 14 of 30 have the answer Yes
+U14-L1,hard,A pyramid has 5 faces and 5 vertices. Ava says it has 8 edges. Is Ava right? How many sides does its base have?,Is it right? (Yes/No) · Sides on the base,Is it right? + justify,2,new question; 15 of 30 have the answer Yes
+U14-L1,medium,A prism has 15 edges. How many faces does it have?,Sides on each end · Faces,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U14-L1,medium,A pyramid has 7 vertices. How many edges does it have?,Sides on the base · Edges,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U14-L1,medium,A pyramid has 14 edges. How many faces and vertices does it have?,Sides on the base · Faces,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U14-L1,hard,A solid has 7 faces and 7 vertices. Use F + V − E = 2 to find how many edges it has.,F + V · Edges,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U14-L1,hard,A prism has 39 edges. How many more vertices than faces does it have?,Sides on each end · Vertices · Faces · How many more,Stepped or plain,4,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+Cross-topic,hard,"A prism has n-sided ends. Its faces and edges add up to 54. Write an equation in n, solve it, and find how many vertices the prism has.",4n + 2 = … (the total) · n · Vertices,Stepped or plain,3,new cross-topic question; appears once the lessons U14-L1 are released

@@ -1,0 +1,6 @@
+global.EXTRA_GRAPHS={}; global.esc=(s)=>s;
+const src=require('fs').readFileSync('/home/claude/web/u14.common.js','utf8'); eval('//'+src.split('// ---------- Unit 14')[1].replace(/^const /gm,'global.__x=0;var '));
+const c=CUBOID3(5,3,2); let s=EXTRA_GRAPHS.solid({...c, el2:[{e:[0,1],t:'5 cm'}]}); console.log('cuboid', (s.match(/stroke-dasharray/g)||[]).length, 'hidden edges', (s.match(/data-f/g)||[]).length,'front faces');
+const p=PRISM3([[0,0],[4,0],[2,3]],6); s=EXTRA_GRAPHS.solid(p); console.log('triprism', (s.match(/stroke-dasharray/g)||[]).length, (s.match(/data-f/g)||[]).length);
+const py=PYRAMID3(REGPOLY3(4,3,Math.PI/4),[0,0,4]); s=EXTRA_GRAPHS.solid(py); console.log('pyr', (s.match(/stroke-dasharray/g)||[]).length, (s.match(/data-f/g)||[]).length);
+require('fs').writeFileSync('/tmp/bu/solids.html','<html><body>'+[EXTRA_GRAPHS.solid({...c, el2:[{e:[0,1],t:'5 cm'},{e:[1,2],t:'3 cm'},{e:[1,5],t:'2 cm'}]}),EXTRA_GRAPHS.solid(p),EXTRA_GRAPHS.solid(py),EXTRA_GRAPHS.solid({...PRISM3([[0,0],[6,0],[6,2],[2,2],[2,5],[0,5]],4)}),EXTRA_GRAPHS.cyl({cyl:{r:3,h:7},rl:'3 cm',hl:'7 cm'})].map(x=>'<div style="width:320px;display:inline-block;border:1px solid #ccc">'+x+'</div>').join('')+'</body></html>');

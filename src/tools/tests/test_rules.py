@@ -737,6 +737,15 @@ o("U13-L8", "m", "0-yellow-0", "drop", why="the same skill as the stepped lap qu
 o("U13-L8", "m", "1-yellow-0", "drop", why="the same skill as the stepped area question"); o("U13-L8", "m", "1-yellow-1", "drop", why="the same skill as the stepped lane question"); o("U13-L8", "m", "1-yellow-2", "one", 1, mv="easy", why="one idea: big circle − small circle")
 o("U13-L8", "h", "0-red-0", "one", 2, why="take the circle off the lap, then halve"); o("U13-L8", "h", "0-red-1", "one", 2, why="count the lanes out, then π × 2w for each"); o("U13-L8", "h", "0-red-2", "one", 1, mv="medium", why="one idea: there are two straights")
 o("U13-L8", "h", "1-red-0", "one", 3, why="the straight, the rectangle, then add the circle"); o("U13-L8", "h", "1-red-1", "one", 2, why="the area, then the cost"); o("U13-L8", "h", "1-red-2", "one", 2, why="both areas, then the difference")
+# ================= Unit 14 Volume and surface area of prisms =================
+# U14-L1 Faces, edges and vertices
+o("U14-L1", "*", "x-", "drop", why=DUP)
+o("U14-L1", "e", "0-green-0", "one", 1); o("U14-L1", "e", "0-green-1", "one", 1); o("U14-L1", "e", "0-green-2", "one", 1)
+o("U14-L1", "e", "1-green-0", "drop", why="the answer is always triangle"); o("U14-L1", "e", "1-green-1", "drop", why="the same skill as 1-green-2"); o("U14-L1", "e", "1-green-2", "one", 1)
+o("U14-L1", "m", "0-yellow-0", "drop", why="the same skill as 0-green-0"); o("U14-L1", "m", "0-yellow-1", "one", 1); o("U14-L1", "m", "0-yellow-2", "one", 1)
+o("U14-L1", "m", "1-yellow-0", "one", 1, mv="easy", why="one idea: one rectangle per side"); o("U14-L1", "m", "1-yellow-1", "one", 1); o("U14-L1", "m", "1-yellow-2", "one", 1)
+o("U14-L1", "h", "0-red-0", "one", 2, why="find the number of sides, then the edges"); o("U14-L1", "h", "0-red-1", "one", 2, why="find the number of sides, then the vertices"); o("U14-L1", "h", "0-red-2", "drop", why="the same skill as the stepped prism question")
+o("U14-L1", "h", "1-red-0", "drop", why="the same skill as 0-red-0"); o("U14-L1", "h", "1-red-1", "one", 2, why="faces − 1 sides, then name the polygon"); o("U14-L1", "h", "1-red-2", "one", 2, why="substitute into F + V − E = 2, then solve")
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -2995,6 +3004,53 @@ def j_U13L8_stagger():
 STEPS2.update({"U13-L8": [(s_U13L8_lap, "medium"), (s_U13L8_area, "medium"), (s_U13L8_lane, "hard")]})
 GENS2.update({"U13-L8": [(j_U13L8_bends, "medium"), (j_U13L8_stagger, "hard")]})
 
+ADJ14 = {3: "triangular", 5: "pentagonal", 6: "hexagonal", 7: "heptagonal", 8: "octagonal", 9: "nonagonal", 10: "decagonal"}
+def s_U14L1_prism():
+    n = rng.choice(range(5, 13)); q = f"A prism has {3 * n} edges. How many faces does it have?"
+    if n + 2 in nums_in(q): return None
+    return STP("st-U14L1-prism", 1, q, [("Sides on each end", n, f"{3 * n} ÷ 3")], ("Faces", n + 2), "s[0]+2",
+        "A prism with n-sided ends has 3n edges and n + 2 faces.", f"{3 * n} ÷ 3 = {n} sides on each end. Faces = {n} rectangles + 2 ends = {n + 2}.", wd=1)
+def s_U14L1_pyr():
+    n = rng.choice(range(5, 13)); q = f"A pyramid has {2 * n} edges. How many faces and vertices does it have?"
+    if n + 1 in nums_in(q): return None
+    return STP("st-U14L1-pyr", 1, q, [("Sides on the base", n, f"{2 * n} ÷ 2")], ("Faces", n + 1), "s[0]+1",
+        "A pyramid with an n-sided base has 2n edges, n + 1 faces and n + 1 vertices.", f"{2 * n} ÷ 2 = {n} sides on the base. Faces = {n} triangles + the base = {n + 1}. Vertices = {n} + the apex = {n + 1}.", wd=1)
+def s_U14L1_euler():
+    kind = rng.choice(["prism", "pyramid"]); n = rng.choice(range(5, 13))
+    F, E, V = (n + 2, 3 * n, 2 * n) if kind == "prism" else (n + 1, 2 * n, n + 1)
+    q = f"A solid has {F} faces and {V} vertices. Use F + V − E = 2 to find how many edges it has."
+    if E in nums_in(q): return None
+    return STP("st-U14L1-euler", 2, q, [("F + V", F + V, f"{F} + {V}")], ("Edges", E), "s[0]-2",
+        "F + V − E = 2, so E = F + V − 2.", f"{F} + {V} = {F + V}. {F + V} − E = 2, so E = {E}.", wd=1)
+def j_U14L1_faces():
+    who = rng.choice(NAMES); n = rng.choice(range(5, 11)); right = rng.random() < 0.5; c = n + 2 if right else 3 * n
+    q = f"{who} says a prism with {n}-sided ends has {c} faces. Is {who} right? How many vertices does the prism have?"
+    if 2 * n in nums_in(q): return None
+    return J("j-U14L1-faces", 1, q, right, "Vertices", 2 * n, f"{n} rectangles round the sides + 2 ends = {n + 2} faces: {who} is {'right' if right else 'wrong (' + str(3 * n) + ' is the number of edges)'}. Vertices = {n} + {n} = {2 * n}.", "Count the ends, then one rectangle for each side.")
+def j_U14L1_euler():
+    who = rng.choice(NAMES); n = rng.choice(range(4, 10)); right = rng.random() < 0.5; F, V = n + 1, n + 1; E = 2 * n; c = E if right else E + 2
+    q = f"A pyramid has {F} faces and {V} vertices. {who} says it has {c} edges. Is {who} right? How many sides does its base have?"
+    if n in nums_in(q): return None
+    return J("j-U14L1-euler", 2, q, right, "Sides on the base", n, f"F + V − E = 2: {F} + {V} − E = 2, so E = {E}. {who} is {'right' if right else 'wrong'}. The base has {F} − 1 = {n} sides.", "Use F + V − E = 2.")
+def s_U14L1_diff():
+    n = rng.choice(range(6, 14)); q = f"A prism has {3 * n} edges. How many more vertices than faces does it have?"
+    if n - 2 in nums_in(q): return None
+    return STP("st-U14L1-diff", 2, q, [("Sides on each end", n, f"{3 * n} ÷ 3"), ("Vertices", 2 * n, f"2 × {n}"), ("Faces", n + 2, f"{n} + 2")], ("How many more", n - 2), "s[1]-s[2]",
+        "Find n from the edges, then the vertices (2n) and the faces (n + 2).", f"n = {3 * n} ÷ 3 = {n}. Vertices = {2 * n}, faces = {n + 2}. {2 * n} − {n + 2} = {n - 2}.", wd=1)
+def x_U14_equation():
+    n = rng.choice(range(5, 15)); T = 4 * n + 2
+    q = f"A prism has n-sided ends. Its faces and edges add up to {T}. Write an equation in n, solve it, and find how many vertices the prism has."
+    if 2 * n in nums_in(q) or n in nums_in(q): return None
+    return STP("xt-U14-equation", 2, q, [("4n + 2 = … (the total)", T, f"(n + 2) + 3n = 4n + 2"), ("n", n, f"({T} − 2) ÷ 4")], ("Vertices", 2 * n), "2*s[1]",
+        "Faces = n + 2 and edges = 3n, so faces + edges = 4n + 2.", f"(n + 2) + 3n = 4n + 2 = {T}, so 4n = {T - 2} and n = {n}. Vertices = 2 × {n} = {2 * n}.", ao="P", xt=1, needs=["U14-L1"])
+def s_U14L1_pyrv():
+    n = rng.choice(range(5, 13)); q = f"A pyramid has {n + 1} vertices. How many edges does it have?"
+    if 2 * n in nums_in(q): return None
+    return STP("st-U14L1-pyrv", 1, q, [("Sides on the base", n, f"{n + 1} − 1 (the apex)")], ("Edges", 2 * n), "2*s[0]",
+        "Take away the apex to find the sides of the base. Edges = round the base + up to the apex.", f"{n + 1} − 1 = {n} sides. Edges = {n} + {n} = {2 * n}.", wd=1)
+STEPS2.update({"U14-L1": [(s_U14L1_prism, "medium"), (s_U14L1_pyrv, "medium"), (s_U14L1_pyr, "medium"), (s_U14L1_euler, "hard"), (s_U14L1_diff, "hard")]})
+GENS2.update({"U14-L1": [(j_U14L1_faces, "medium"), (j_U14L1_euler, "hard")]})
+
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():
     m = rng.randint(2, 9); c = rng.randint(-5, 9); x = dec(1.1, 9.9); up = rng.random() < 0.5; xb = round(x + 0.05 if up else x - 0.05, 2); y = round(m * xb + c, 3); nm = "upper" if up else "lower"
@@ -3032,7 +3088,7 @@ def x_tri_bounds():  # non-calculator: only the base is rounded; the height is e
     return STP("xt-tri-bounds", 2, f"A triangle has a base of {base} cm, to the nearest cm, and a height of exactly {h} cm. What is the {nm} bound of its area?",
         [(f"{nm.capitalize()} bound of the base (cm)", bb, "bound of the base")], (f"{nm.capitalize()} bound of the area (cm²)", area), f"s[0]*{h}/2",
         f"Only the base was rounded: use its {nm} bound in base × height ÷ 2.", f"{f(bb)} × {h} ÷ 2 = {f(area)} cm².", wd=0, ao="P", xt=1, needs=["U5-L2", "U5-L8"])
-CROSS = [x_graph_bounds, x_graph_est, x_gradient_est, x_patio, x_lawn, x_tri_bounds, x_ratio_est, x_line_est, x_paint_area, x_U9_survey, x_U10_cars, x_U11_frame, x_U12_drone, x_U13_ratio]
+CROSS = [x_graph_bounds, x_graph_est, x_gradient_est, x_patio, x_lawn, x_tri_bounds, x_ratio_est, x_line_est, x_paint_area, x_U9_survey, x_U10_cars, x_U11_frame, x_U12_drone, x_U13_ratio, x_U14_equation]
 
 # ---------------- "give an example" reasoning: many right answers, each checked against the rule ----------------
 def EX(slot, lo, q, lab, ins, outs, eg, h, whole=0, dp=None):

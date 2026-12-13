@@ -1,0 +1,15 @@
+# Unit 14 Volume and surface area of prisms: state
+
+## Shared code
+- u14lib/common.py: u13 common + solid(**o).
+- u14lib/kw.py: key words with 11 translations (face, edge, vertex, prism, pyramid, net, cube, opposite faces, cuboid, dimensions, 3-D, surface area, cross-section, congruent, cylinder, volume, cubic units, apex).
+- u14lib/draw14.py: cuboid, prism (cross-section in x–z, extruded along y), pyramid, regpoly, nprism, npyramid, cylinder. Faces wound anticlockwise seen from outside.
+- u14.common.js: V3, VIEW3, NORM3, SOLIDGEO, SHADE3, EXTRA_GRAPHS.solid / .cyl, SOLID(), CUBOID3, PRISM3, PYRAMID3, REGPOLY3, NPRISM3, NPYRAMID3, NETFOLD3 (folds a net about hinges), SQNET3 (unit-square nets → hinge tree).
+- Tests: /tmp/tests sim14.js, test_rules "Unit 14" section (copied to tools/tests).
+
+## Do Now pointers
+Y = previous lesson, W = 4 back, M = 16 back (U12 L1–L8 then U13 L1–L4 for L1–L12), Yr = Y7 U15 (L5 dividing fractions by integers onwards).
+
+## Lessons
+- L1 Faces, edges and vertices: explorer "turning solids round" (drag to rotate; tap faces/edges/vertices; cuboid 6/12/8 → triangular prism → F + V − E = 2 → free play). Released (see log).
+- 2026-12-13 16:01 release: u14-l1 a196db40e34b, u14-test b49ee16cf4b9, home cecd1c5c19a8, recap 6c9ef5b3e87e, manifest. Checks: renders clean, explorer all 5 steps + free play, 5/5 key words animate, SIM 18 slots OK, marking ✓/✗, unit sim broken rules {} (totals 26).
