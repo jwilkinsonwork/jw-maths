@@ -88,7 +88,7 @@
    60
   ]
  },
- "resources": "Squared paper, compasses. Exit ticket B slips.",
+ "resources": "Squared paper, compasses, rulers. Exit ticket B slips.",
  "prereq": [
   {
    "title": "Circles",
@@ -2045,22 +2045,22 @@
     }
    ],
    [
-    "LO2",
-    "A and B are 8 km apart. How many points are 4 km from A and 4 km from B? Explain.",
-    "1: 4 + 4 = 8, so the circles just touch, halfway between A and B.",
+    "LO1",
+    "Construct it. On squared paper, use 1 cm for 1 km. Mark L at (0, 0) and P at (−7, 2). With compasses, draw all the points 5 km from L. With a ruler, draw the line due east from P. Mark where the ship could be, and estimate the coordinates.",
+    "Two positions: about (−4.6, 2) and (4.6, 2).",
     {
      "ms": [
-      "4 + 4 = 8",
-      "The same as AB, so the circles just touch",
-      "1 point, halfway between A and B"
+      "Circle drawn with compasses: centre L, radius 5 cm",
+      "Line drawn from P going right, along y = 2",
+      "Both crossings marked: about (−4.6, 2) and (4.6, 2), within 0.2"
      ],
      "twin": {
-      "q": "A and B are 10 km apart. How many points are 5 km from A and 5 km from B? Explain.",
-      "a": "1: 5 + 5 = 10, so the circles just touch, halfway between A and B.",
+      "q": "Construct it. On squared paper, use 1 cm for 1 km. Mark L at (0, 0) and Q at (2, −8). With compasses, draw all the points 5 km from L. With a ruler, draw the line due north from Q. Mark where the ship could be, and estimate the coordinates.",
+      "a": "Two positions: about (2, −4.6) and (2, 4.6).",
       "ms": [
-       "5 + 5 = 10",
-       "The same as AB, so the circles just touch",
-       "1 point, halfway between A and B"
+       "Circle drawn with compasses: centre L, radius 5 cm",
+       "Line drawn from Q going up, along x = 2",
+       "Both crossings marked: about (2, −4.6) and (2, 4.6), within 0.2"
       ]
      }
     }

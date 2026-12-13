@@ -467,3 +467,4 @@ Design for the rest:
 - Marking tests /tmp/bu/tu12s7.py and tu12s8.py all ✓. Test rules: U12-L7/L8 o() rules + s_U12L7_angle, s_U12L8_two (stepped, hard) + j_U12L7_meet, j_U12L8_two (judgement, medium). sim12 L1-8 broken rules {}.
 - Do Now "last year": Y7 U14 L3 Fair shares, L4 Equivalence (from KS3_Detailed_Programme_of_Study.pdf, text copy /home/claude/ks3_pos.txt, not in the repo).
 - 02:33 Do Now fix: u12-l7 dd27cc320a5b, u12-l8 5fc2d368e8e3, manifest.
+- 02:43 L8 Silver 3 is now a compass construction (L (0,0), P (−7, 2), estimate ≈(±4.6, 2)); pmap silver-2 → 0-green-0/0-yellow-1. u12-l8 330114558037, home c74892db92f0, recap 7c2243833c06, manifest.
