@@ -826,6 +826,14 @@ o("U14-L11", "m", "0-yellow-0", "one", 1, mv="easy", why="one step: area × leng
 o("U14-L11", "m", "1-yellow-0", "drop", why="the same skill as the stepped cylinder"); o("U14-L11", "m", "1-yellow-1", "one", 1); o("U14-L11", "m", "1-yellow-2", "one", 1)
 o("U14-L11", "h", "0-red-0", "one", 1, mv="medium", why="one idea: which face is the cross-section"); o("U14-L11", "h", "0-red-1", "one", 2, why="two volumes, then subtract"); o("U14-L11", "h", "0-red-2", "drop", why="the same skill as the stepped triangular prism")
 o("U14-L11", "h", "1-red-0", "drop", why="the same skill as the stepped working-back question"); o("U14-L11", "h", "1-red-1", "one", 2, why="r² first, then divide"); o("U14-L11", "h", "1-red-2", "one", 2, why="the area, then its side")
+# U14-L12 Volume and surface area
+o("U14-L12", "*", "x-", "drop", why=DUP)
+o("U14-L12", "e", "0-green-0", "drop", why="counting cubes is Lesson 9"); o("U14-L12", "e", "0-green-1", "drop", why="one face is too small a step"); o("U14-L12", "e", "0-green-2", "one", 1)
+o("U14-L12", "e", "1-green-0", "drop", why="the same skill as Lesson 10"); o("U14-L12", "e", "1-green-1", "one", 1); o("U14-L12", "e", "1-green-2", "drop", why="the same skill as the stepped rearranging question")
+o("U14-L12", "m", "0-yellow-0", "drop", why="the same skill as the stepped surface area question"); o("U14-L12", "m", "0-yellow-1", "drop", why="the same skill as 1-green-1"); o("U14-L12", "m", "0-yellow-2", "one", 1, mv="easy", why="one idea: inside or outside")
+o("U14-L12", "m", "1-yellow-0", "one", 1); o("U14-L12", "m", "1-yellow-1", "one", 1); o("U14-L12", "m", "1-yellow-2", "one", 1, mv="easy", why="one step: 6 × edge²")
+o("U14-L12", "h", "0-red-0", "drop", why="the same skill as 1-green-1"); o("U14-L12", "h", "0-red-1", "one", 2, why="a face, the edge, then cube it"); o("U14-L12", "h", "0-red-2", "one", 2, why="the height, then the surface area")
+o("U14-L12", "h", "1-red-0", "one", 1, mv="medium", why="one idea: area scales by m²"); o("U14-L12", "h", "1-red-1", "drop", why="the same idea as 1-red-0"); o("U14-L12", "h", "1-red-2", "drop", why="the same skill as 1-yellow-1")
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -3423,6 +3431,40 @@ def j_U14L11_diam():
     return J("j-U14L11-diam", 2, q, right, "Volume: __π (cm³)", r * r * L, f"The radius is {2 * r} ÷ 2 = {r} cm, so {who} is {'right' if right else 'wrong: that used the diameter'}. π × {r}² × {L} = {r * r * L}π cm³.", "Radius or diameter?")
 STEPS2.update({"U14-L11": [(s_U14L11_tri, "medium"), (s_U14L11_cyl, "medium"), (s_U14L11_back, "hard")]})
 GENS2.update({"U14-L11": [(j_U14L11_half, "medium"), (j_U14L11_diam, "hard")]})
+def _sa12(l, w, h): return 2 * (l * w + l * h + w * h)
+def s_U14L12_sa():
+    l = rng.choice(range(2, 11)); w = rng.choice(range(2, 9)); h = rng.choice(range(1, 8))
+    if len({l, w, h}) < 3: return None
+    t = l * w + l * h + w * h; S = 2 * t
+    q = f"A cuboid is {l} cm by {w} cm by {h} cm. Find its surface area."
+    if S in nums_in(q) or t in nums_in(q): return None
+    return STP("st-U14L12-sa", 1, q, [("The three different faces added (cm²)", t, f"{l * w} + {l * h} + {w * h}")], ("Surface area (cm²)", S), "2*s[0]",
+        "Each face has a matching opposite face: add three different faces and double.", f"{l * w} + {l * h} + {w * h} = {t}; × 2 = {S} cm².", wd=1)
+def s_U14L12_cube():
+    k = rng.choice(range(2, 13)); S = 6 * k * k
+    q = f"A cube has a surface area of {S} cm². Find its volume."
+    if k ** 3 in nums_in(q): return None
+    return STP("st-U14L12-cube", 1, q, [("Area of one face (cm²)", k * k, f"{S} ÷ 6")], ("Volume (cm³)", k ** 3), "Math.round(Math.sqrt(s[0]))**3",
+        "Divide by 6 for one face, find the edge, then cube it.", f"{S} ÷ 6 = {k * k}; edge {k} cm; {k}³ = {k ** 3} cm³.", wd=1)
+def s_U14L12_rearr():
+    k = rng.choice([2, 3, 4]); V = k ** 3; a = 6 * k * k; b = 4 * V + 2
+    q = f"A {k} cm cube is made of {V} one-centimetre cubes. They are rearranged into a 1 by 1 by {V} line. By how much does the surface area increase?"
+    if b - a in nums_in(q): return None
+    return STP("st-U14L12-rearr", 2, q, [("Surface area of the cube (cm²)", a, f"6 × {k}²"), ("Surface area of the line (cm²)", b, f"4 × {V} + 2")], ("Increase (cm²)", b - a), "s[1]-s[0]",
+        "Same volume, different surface area: find both, then subtract.", f"Cube: {a} cm². Line: 4 × {V} + 2 = {b} cm². Increase {b - a} cm².", wd=1)
+def j_U14L12_same():
+    who = rng.choice(NAMES); V = rng.choice([12, 16, 18, 20, 24, 30, 36]); C = [(a, b, V // (a * b)) for a in range(1, V + 1) for b in range(a, V + 1) if a * b <= V and V % (a * b) == 0 and V // (a * b) >= b]
+    x, y = C[0], C[-1]; right = rng.random() < 0.5; claim = "different surface areas" if right else "the same surface area, because they use the same cubes"
+    d = _sa12(*x) - _sa12(*y); dims = lambda t: " × ".join(map(str, t))
+    q = f"{who} says a {dims(x)} cuboid and a {dims(y)} cuboid have {claim}. Is {who} right? Find the difference between their surface areas."
+    return J("j-U14L12-same", 2, q, right, "Difference (cm²)", d, f"{dims(x)}: {_sa12(*x)} cm²; {dims(y)}: {_sa12(*y)} cm². Same volume, different surface areas: {who} is {'right' if right else 'wrong'}. Difference {d} cm².", "Find both surface areas.")
+def j_U14L12_double():
+    who = rng.choice(NAMES); k = rng.choice(range(2, 9)); right = rng.random() < 0.5; claim = "4 times as big" if right else "twice as big"
+    q = f"A cube has edges of {k} cm. {who} says that if the edges are doubled, the surface area becomes {claim}. Is {who} right? Find the new surface area."
+    if 24 * k * k in nums_in(q): return None
+    return J("j-U14L12-double", 2, q, right, "New surface area (cm²)", 24 * k * k, f"{6 * k * k} cm² → 6 × {2 * k}² = {24 * k * k} cm²: × 4, because each face is 2 × 2 times as big. {who} is {'right' if right else 'wrong'}.", "What happens to the area of one face?")
+STEPS2.update({"U14-L12": [(s_U14L12_sa, "medium"), (s_U14L12_rearr, "medium"), (s_U14L12_cube, "hard")]})
+GENS2.update({"U14-L12": [(j_U14L12_same, "medium"), (j_U14L12_double, "hard")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():
@@ -3536,7 +3578,7 @@ def build(raw):
             cnt = {}; keep = []
             for x in L[lv]:
                 cnt[x["s"]] = cnt.get(x["s"], 0) + 1
-                if not x.get("svg") or cnt[x["s"]] <= (3 if raw["unit"] == "u14" else 10): keep.append(x)
+                if not x.get("svg") or cnt[x["s"]] <= 10: keep.append(x)
             L[lv] = keep
         out["lessons"][lid] = L
     out["cross"] = []

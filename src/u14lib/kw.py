@@ -43,6 +43,10 @@ KW = {
    ["ناتج الضرب", "গুণফল", "积", "Produit", "Iloczyn", "Produto", "Produs", "Producto", "Çarpım", "Добуток", "حاصل ضرب"]),
  "formula": k("Formula", "A rule written with letters that shows how to work something out.", "V = l × w × h", "A rule written with letters.",
    ["صيغة", "সূত্র", "公式", "Formule", "Wzór", "Fórmula", "Formulă", "Fórmula", "Formül", "Формула", "فارمولا"]),
+ "conjecture": k("Conjecture", "A statement you think might be true but have not yet proved. You test it with examples.", "'the more cube-like the cuboid, the smaller its surface area'", "A guess you then test.",
+   ["حدسية", "অনুমান", "猜想", "Conjecture", "Hipoteza", "Conjetura", "Conjectură", "Conjetura", "Varsayım", "Гіпотеза", "قیاس"]),
+ "systematic": k("Systematic", "Working in an order so that you find every possibility and miss none.", "1×1×12, 1×2×6, 1×3×4, 2×2×3", "In order, missing nothing.",
+   ["منهجي", "নিয়মতান্ত্রিক", "系统的", "Méthodique", "Systematyczny", "Sistemático", "Sistematic", "Sistemático", "Sistematik", "Систематичний", "منظم"]),
  "apex": k("Apex", "The point at the top of a pyramid, where the triangular faces meet.", "the tip of a pyramid", "The top point of a pyramid.",
    ["القمة", "শীর্ষ", "顶点（锥顶）", "Sommet principal", "Wierzchołek ostrosłupa", "Ápice", "Apex", "Ápice", "Tepe noktası", "Вершина піраміди", "چوٹی"]),
 }
