@@ -19,3 +19,16 @@
   Found: tile flipped Not connected ↔ Not on the lesson every minute (45 s presence timeout). Fix: HIDDEN_GRACE 180 s when the page's last presence said vis=hidden (also the Apps Script path).
   Retest 7 min: steady "Not on the lesson" + Not responding from 64 s; cleared 2 s after the tab came back.
 - Tests: tools/tests/tboard_smooth.py, tbg2.py (needs xvfb-run, pip websockets), tpanel.py. Real Firebase latency not testable here (Google hosts blocked) → use the panel's Measured delay in class.
+
+## 2026-12-13 21:18 — MASTERY RECORD (one status per student per objective) — all 93 lessons + home + manifest; Code.gs "13 Dec 2026 x" (J must deploy)
+- Code.gs: sheets "Mastery evidence" (append-only history: When, Student ID, Class, Name, Objective "U14-L10#1", Source, Right, Out of, Ref, Detail, By) and "Mastery" (cache per student+objective, State JSON).
+  mastApply = the one status function (none/needs/developing/improving/secure). Weights MAST.w; independent sources exit/marked/fix/test/check/teacher.
+  Gap rule: needs → only secure again with an independent right ≥ 7 days after flagging (else improving; due = 7 days after entering improving). Teacher judgement decides at once.
+  Same ref replaces (latest hand-in of a lesson, a changed mark). Writers: saveChapter (hand-in), qMark, utSubmit (items carry o), revSave, relearnSave, qAct fixmark, mcheck (Revise check), mjudge.
+  Readers: GET mastery (student/parent/staff; staff + ev=1 gets evidence), GET masteryclass, mine() includes mastery. Busy lock → MDIRTY:<sid> → rebuilt on read. masteryBackfill (owner, once), masteryRebuild (rules change).
+- lesson.html: qObj(k) → hand-in qs rows carry o (L.O.; practice via tiered row[0] "LO1"; Do Now 0). Unit test banks already had lo on every item (slots and STP/J generators); home sends o.
+- home.js Revise (My mistakes): reads D.mastery — needs work first, then due checks (2 fresh bank questions for the objective, computer-marked, POST mcheck), then improving/developing; mistakes on secure objectives dropped;
+  needs-work objectives with no own mistake get a lesson question (a{n}-yellow-0). "Got it" before the objective last became needs doesn't count (nd). Old behaviour when no record.
+  FIXED old bug: .rv-acts{display:flex} overrode [hidden], so Got it / Not yet showed before Show the answer.
+- analysis.js student profile: "Strengths and weaknesses" (MAST.mount): status filter, by unit, score bar, sources, since/check due/resolved, expand → history + evidence + teacher judgement (not leaders). "What to work on" and the objectives tile read the record (old calculation only if the script isn't updated). Owner: "Build the record from earlier work" (mbackfill) when empty.
+- Tests: tools/tests/mast_test.js (engine), mastsrv.js (real Code.gs behind the mock, port 8788) + tmast.py (Revise → check → profile → judgement), tqobj.py. dn_test/rl_test were already broken before this (mock drift), unchanged.

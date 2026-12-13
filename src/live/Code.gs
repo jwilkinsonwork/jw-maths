@@ -7,7 +7,7 @@
  */
 const TEACHER_KEY_HERE = "CHANGE-THIS-WORD";   // your key. Type it here once: the script remembers it, so later versions can be pasted in without retyping it.
 const FOLDER_NAME = "JW Maths hand-ins";
-const SCRIPT_VERSION = "12 Dec 2026 w (relearn attempts; hand-in keeps questions to relearn; includes v, u, t, s, r, q, p, o, n, m, l, k, j and i)";
+const SCRIPT_VERSION = "13 Dec 2026 x (mastery record: one status per student per objective; includes w, v, u, t, s, r, q, p, o, n, m, l, k, j and i)";
 // where the lessons themselves come from: built once, then every lesson page fetches the current copy through this script
 const TEACHER_KEY = teacherKey();
 function teacherKey() { // a key typed on line 8 is saved; when line 8 still says CHANGE-THIS-WORD, the saved key is used
@@ -82,6 +82,10 @@ function doPost(e) {
   if (d.t === "notedel") return out(noteDelete(d));
   if (d.t === "notereply") return out(noteReply(d));
   if (d.t === "rev") return out(revSave(d));
+  if (d.t === "mcheck") return out(masteryCheck(d)); // a student's Revise check on an objective that's due
+  if (d.t === "mjudge") return out(masteryJudge(d)); // the teacher's own judgement on one objective for one student
+  if (d.t === "mbackfill") return out(masteryBackfill(d)); // owner: the mastery record from everything recorded before it existed
+  if (d.t === "mrebuild") return out(masteryRebuild(d)); // owner: every status worked out again (after the rules change)
   if (d.t === "groups") return out(saveGroups(d));
   if (d.t === "parentcodes") return out(parentCodes(d));
   if (d.t === "settings") return out(saveSettings(d));
@@ -119,6 +123,8 @@ function doGet(e) {
   if (p.t === "bqink") return out(bqInk(p)); // the handwriting for one book question
   if (p.t === "offtab") return out(offRows(p));
   if (p.t === "visits") return out(visitRows(p)); // the sign-in record // when students left their lessons (school hours, if switched on)
+  if (p.t === "mastery") return out(masteryGet(p)); // one student's objectives: status, how it was reached, history (staff: and the evidence)
+  if (p.t === "masteryclass") return out(masteryClass(p)); // a class's students, how many objectives each has in each status
   if (p.t === "utests") return out(utList(p)); // the unit test results a teacher may see
   if (p.t === "utest") return out(utOne(p)); // one attempt, question by question
   if (p.t === "dnset") return out(dnSet(p)); // a class's Do Now for a lesson: spaced, our mistakes or a mix
@@ -442,6 +448,9 @@ function qMark(d) { // the teacher's pass (1) or fail (0) for one question (d.q)
     if (row) sh.getRange(row, 5, 1, 3).setValues([[val, w.user, new Date()]]); else add.push([cls, name, lesson, key, val, w.user, new Date()]); });
   gone.sort(function (a, b) { return b - a; }).forEach(function (r) { sh.deleteRow(r); });
   if (add.length) sh.getRange(sh.getLastRow() + 1, 1, add.length, 7).setValues(add);
+  mastSafe(function () { const ex = /^ex([AB])(\d+)$/.exec(key), src = ex ? (ex[1] === "A" ? "exit" : "exitB") : "marked", ref = (ex ? "E:" : "M:") + lesson + ":" + key;
+    (Array.isArray(d.marks) ? d.marks : []).slice(0, 80).forEach(function (m) { const val = m.v === 1 || m.v === 0 ? m.v : null;
+      mastAdd(cls, m.name, [{ obj: mastObj(lesson, key, d.o), src: src, right: val === 1 ? 1 : 0, out: val === null ? 0 : 1, ref: ref, detail: val === null ? "Teacher's mark taken away" : "Marked by the teacher: " + (val ? "pass" : "not yet") }], w.user || "owner"); }); });
   return { ok: true }; }
 function markMap(classes) { const o = {}; rowsOf("Marks", MARK_HEAD).forEach(function (r) { const c = cleanCls(r[0]); if (!classes[c]) return; const k = c + "|" + nameKey(r[1]) + "|" + String(r[2]).toUpperCase(); (o[k] = o[k] || {})[String(r[3])] = +r[4]; }); return o; }
 // a hand-in from before the per-question record: rebuilt from its question list (practice from tiers not chosen then is missing)
@@ -599,6 +608,7 @@ function qAct(d) {
     const v = sh.getDataRange().getValues(); let wasRedo = false; for (let i = 1; i < v.length; i++) if (String(v[i][10]) === String(d.of) && (String(v[i][6]) === "fix" || String(v[i][6]) === "redo")) { sh.getRange(i + 1, 12).setValue(d.right ? "done" : "open"); if (String(v[i][6]) === "redo") wasRedo = true; }
     for (let i = 1; i < v.length; i++) if (String(v[i][10]) === String(d.ans) && (String(v[i][6]) === "fixans" || String(v[i][6]) === "redoans")) sh.getRange(i + 1, 12).setValue("marked");
     if (wasRedo && d.right && k) try { redoDropPart(cls, name, lesson, "q:" + k); } catch (e) { /* the mark is saved */ }
+    if (k) mastSafe(function () { mastAdd(cls, name, [{ obj: mastObj(lesson, k.split("~")[0], d.o), src: "fix", right: d.right ? 1 : 0, out: 1, ref: "F:" + lesson + ":" + k.split("~")[0], detail: "Fix it, marked " + (d.right ? "right" : "not yet") }], w.user || "owner"); });
   }
   if (kind === "replyseen") { const v = sh.getDataRange().getValues(); for (let i = 1; i < v.length; i++) if (String(v[i][10]) === String(d.of) && String(v[i][6]) === "reply") sh.getRange(i + 1, 12).setValue("seen"); }
   if (kind === "skipok" || kind === "skipno") { // the teacher's answer to a request to skip a Fix my mistakes question
@@ -640,6 +650,7 @@ function relearnSave(d) {
   { const v = sh.getDataRange().getValues(); for (let i = 1; i < v.length; i++) if (String(v[i][6]) === "relearn" && cleanCls(v[i][1]) === cls && nameKey(v[i][2]) === nameKey(name) && String(v[i][3]).toUpperCase() === lesson && String(v[i][5]).split("~")[0] === k.split("~")[0] && ["stuck", "guessed", "retry"].indexOf(String(v[i][11])) >= 0) sh.getRange(i + 1, 12).setValue("seen"); } // an earlier attempt: this one tells the story now
   const row = [new Date(), cls, name, lesson, "", k, "relearn", String(d.text || "").slice(0, 3000), "", name, id, st, String(d.q || "").slice(0, 2000), String(d.a || "").slice(0, 500)];
   row.length = QF_HEAD.length; sh.appendRow(row);
+  if (st !== "retry") mastSafe(function () { mastAdd(cls, name, [{ obj: mastObj(lesson, k.split("~")[0], d.o), src: "relearn", right: st === "done" ? 1 : 0, out: 1, ref: "L:" + lesson + ":" + k.split("~")[0], detail: "Relearn: " + (st === "done" ? "done (3 right in a row)" : st === "stuck" ? "still stuck" : "guessed") }], name); });
   if (st !== "stuck") { const v = sh.getDataRange().getValues(); for (let i = 1; i < v.length; i++) if (String(v[i][6]) === "redo" && cleanCls(v[i][1]) === cls && nameKey(v[i][2]) === nameKey(name) && String(v[i][3]).toUpperCase() === lesson && String(v[i][5]).split("~")[0] === k.split("~")[0] && String(v[i][11] || "open") !== "done") sh.getRange(i + 1, 12).setValue("done");
     try { redoDropPart(cls, name, lesson, "q:" + k.split("~")[0]); } catch (e) { /* saved */ }
     // every wrong question in a section (the exit ticket, say) now relearned: that section is done too
@@ -712,7 +723,8 @@ function mine(p) {
   let qf = []; try { qf = qfRows().filter(me).filter(function (x) { return x.kind !== "ok" && x.kind !== "done"; }).map(function (x) { return Object.assign({}, x, { ink: x.ink ? "1" : "" }); }); } catch (e) { /* none yet */ } // ink stays out: the Feedback page reads it from the book when a card is opened
   let rest = false; try { const ex = extras()[cls + "|" + nameKey(name)]; rest = !!(ex && (ex.groups || []).some(function (g) { return String(g).toLowerCase() === "rest breaks"; })); } catch (e) { rest = false; } // allowed rest breaks in tests: leaving pauses the test
   let rev = []; try { rev = revRows().filter(me); } catch (e) { /* none yet */ }
-  return { ok: true, parent: parent, rest: rest, rows: own, stats: stats, notes: notes, bq: bq, tests: tests, redo: redo, links: lessonLinks(), settings: settings(), classLessons: classLessons, due: due, qf: qf, rev: rev };
+  let mastery = []; try { mastery = mastRows(mastSid(cls, name), false); } catch (e) { mastery = []; } // their objectives: what Revise works on
+  return { ok: true, mastery: mastery, parent: parent, rest: rest, rows: own, stats: stats, notes: notes, bq: bq, tests: tests, redo: redo, links: lessonLinks(), settings: settings(), classLessons: classLessons, due: due, qf: qf, rev: rev };
 }
 // each chapter's progress record (the Books sheet's last column), by file id. Kept in the cache (6 hours) so a whole class
 // signing in doesn't read the sheet each time; on a miss the sheet's last three columns are read once and cached for everyone.
@@ -776,6 +788,7 @@ function revSave(d) {
   try { const sh = sheetOf("Revision", REV_HEAD), v = sh.getDataRange().getValues(); let row = -1;
     for (let i = 1; i < v.length; i++) if (cleanCls(v[i][1]) === cls && nameKey(v[i][2]) === nameKey(name) && String(v[i][4]) === lesson && String(v[i][5]) === k) row = i;
     const vals = [new Date(), cls, name, clean(d.unit, 8), lesson, k, st]; if (row > 0) sh.getRange(row + 1, 1, 1, 7).setValues([vals]); else sh.appendRow(vals);
+    mastSafe(function () { mastAdd(cls, name, [{ obj: mastObj(lesson, k, d.o), src: "revise", right: st === "got" ? 1 : 0, out: 1, ref: "R:" + lesson.toUpperCase() + ":" + k, detail: st === "got" ? "Revise: got it" : "Revise: not yet" }], name); });
   } finally { lock.releaseLock(); }
   return { ok: true };
 }
@@ -1584,6 +1597,7 @@ function saveChapter(d, cls, name, draft) {
     sh.appendRow([new Date(), unit, unitTitle, cls, name, lesson, title, f.getId(), summary, stats]);
     try { CacheService.getScriptCache().put("bst:" + f.getId(), String(stats), 21600); } catch (e) { /* read from the sheet next time */ }
     try { saveResult(cls, name, lesson, c.stats || {}); CacheService.getScriptCache().remove(("cst:" + cls + "|" + lesson).slice(0, 240)); } catch (e) { /* the hand-in is saved either way */ }
+    mastSafe(function () { mastAdd(cls, name, mastFromStats(cls, name, lesson, c.stats || {}, Date.now()), name); });
   }
   CacheService.getScriptCache().remove("bookindex");
 }
@@ -1599,7 +1613,7 @@ function bookIndex() { // [time, unit, unit title, class, name, lesson, lesson t
 const RESULTS_HEAD = ["Time", "Class", "Name", "Lesson", "Data"];
 function compactOf(st, at) {
   const qs = (st && st.qs) || [], q = {}, sec = {}; let f = 0, tot = 0, n = 0, nn = 0;
-  qs.forEach(function (x) { if (!x || !x.k) return; q[x.k] = [x.r || 0, x.n || 0, x.g === undefined || x.g === null ? -1 : x.g];
+  qs.forEach(function (x) { if (!x || !x.k) return; q[x.k] = [x.r || 0, x.n || 0, x.g === undefined || x.g === null ? -1 : x.g]; if (x.o) q[x.k].push(+x.o);
     const s = sec[x.s] || (sec[x.s] = { f: 0, t: 0, q: 0, a: 0, b: 0 }); s.q++;
     if (x.r) { tot++; s.t++; if (x.r === 1) { f++; s.f++; } } if (x.n) { n += x.n; nn++; }
     if (x.t0) { s.a = s.a ? Math.min(s.a, x.t0) : x.t0; s.b = Math.max(s.b, x.t1 || x.t0); } });
@@ -1841,12 +1855,14 @@ function utRows() {
 function utSubmit(d) {
   if (!canRead(d) || d.key) return { ok: false, error: "code" };
   const cls = cleanCls(d.cls), name = cleanName(d.name), unit = clean(d.unit, 12); if (!name || !unit) return { ok: false };
-  const items = (Array.isArray(d.items) ? d.items : []).slice(0, 30).map(function (x) { return { l: clean(x.l, 10), s: String(x.s || "").slice(0, 70), lv: clean(x.lv, 8), v: x.v === "s" || x.v === "p" ? x.v : "", m: +x.m || 0, got: +x.got || 0, q: String(x.q || "").slice(0, 400), a: (x.a || []).slice(0, 6).map(function (v) { return String(v).slice(0, 40); }), r: (x.r || []).slice(0, 6).map(function (v) { return String(v).slice(0, 40); }) }; });
+  const items = (Array.isArray(d.items) ? d.items : []).slice(0, 30).map(function (x) { return { l: clean(x.l, 10), o: x.o === undefined || x.o === null || x.o === "" || isNaN(+x.o) ? undefined : +x.o, s: String(x.s || "").slice(0, 70), lv: clean(x.lv, 8), v: x.v === "s" || x.v === "p" ? x.v : "", m: +x.m || 0, got: +x.got || 0, q: String(x.q || "").slice(0, 400), a: (x.a || []).slice(0, 6).map(function (v) { return String(v).slice(0, 40); }), r: (x.r || []).slice(0, 6).map(function (v) { return String(v).slice(0, 40); }) }; });
   const dg = (Array.isArray(d.dg) ? d.dg : []).slice(0, 30).map(function (x) { x = Array.isArray(x) ? x : []; return [clean(x[0], 8), x[1] === "s" || x[1] === "p" ? x[1] : "", x[2] ? 1 : 0, String(x[3] || "").slice(0, 60), String(x[4] || "").slice(0, 80)]; });
   const max = items.reduce(function (a, x) { return a + x.m; }, 0), score = Math.min(max, items.reduce(function (a, x) { return a + Math.min(x.got, x.m); }, 0)), inTime = Math.min(score, Math.max(0, +d.inTime || 0));
   const lock = LockService.getScriptLock(); if (!lock.tryLock(10000)) return { ok: false, error: "busy" };
-  try { const sh = sheetOf("Unit tests", UT_HEAD), n = utRows().filter(function (r) { return r.cls === cls && nameKey(r.name) === nameKey(name) && r.unit === unit; }).length + 1;
-    sh.appendRow([newId(), new Date(), cls, name, unit, clean(d.unitName, 80), n, score, max, inTime, Math.max(0, Math.round(+d.secs || 0)), d.calc ? "yes" : "no", JSON.stringify(items).slice(0, 45000), JSON.stringify(dg)]);
+  let tid = "";
+  try { const sh = sheetOf("Unit tests", UT_HEAD), n = utRows().filter(function (r) { return r.cls === cls && nameKey(r.name) === nameKey(name) && r.unit === unit; }).length + 1; tid = newId();
+    sh.appendRow([tid, new Date(), cls, name, unit, clean(d.unitName, 80), n, score, max, inTime, Math.max(0, Math.round(+d.secs || 0)), d.calc ? "yes" : "no", JSON.stringify(items).slice(0, 45000), JSON.stringify(dg)]);
+    mastSafe(function () { mastAdd(cls, name, mastFromTest(tid, Date.now(), items), name); });
     return { ok: true, attempt: n }; } finally { lock.releaseLock(); }
 }
 function utList(p) { const w = who(p); if (!w) return { ok: false, error: "key" }; let voids = []; try { voids = voidRows().filter(function (r) { return maySee(w, r.cls); }); } catch (e) { voids = []; }
@@ -1878,3 +1894,167 @@ function utOne(p) {
   const w = who(p); if (!maySee(w, row[2]) && !canView({ cls: row[2], name: row[3], code: p.code, pcode: p.pcode })) return { ok: false, error: "key" };
   let items = []; try { items = JSON.parse(row[12] || "[]"); } catch (e) { /* damaged */ } return { ok: true, items: items };
 }
+
+// ---------- MASTERY: one record of each student's strengths and weaknesses, objective by objective ----------
+// Every piece of evidence about a student on an objective (classwork, exit tickets, the teacher's marks, unit tests, Revise,
+// Relearn, Fix it, the teacher's own judgement) goes through mastAdd into "Mastery evidence", and is never changed: that sheet is the history.
+// One function, mastApply, turns the evidence into a status. "Mastery" keeps each student's current status per objective, every change of status
+// and how it was reached, so screens read it quickly; it can always be rebuilt from the evidence (mastRebuild).
+// An objective is a lesson and its L.O. number: "U14-L10#1". "#0" is the lesson as a whole (a question that isn't tied to one L.O.).
+// Statuses: none (not checked yet), needs (needs work), developing, improving (was needs work, getting better), secure.
+const MEV_HEAD = ["When", "Student ID", "Class", "Name", "Objective", "Source", "Right", "Out of", "Ref", "Detail", "By"];
+const MST_HEAD = ["Student ID", "Class", "Name", "Objective", "Title", "Status", "Score", "Flagged", "Due", "Updated", "State"];
+const MAST = {
+  w: { lesson: 1, exitB: 1, exit: 2, marked: 2, fix: 2, test: 3, check: 2, relearn: 1.5, revise: 0.5, teacher: 4 }, // how much each kind of evidence counts
+  indep: { exit: 1, marked: 1, fix: 1, test: 1, check: 1, teacher: 1 }, // checks the student can't mark for themselves (check: Revise's fresh questions, marked by the computer)
+  half: 60 * 864e5, // evidence counts half as much 60 days before the newest evidence
+  secure: 0.75, needs: 0.5, // score at or above: secure; below: needs work
+  gap: 7 * 864e5 // a gap (needs work) only closes with an independent check at least this long after it was flagged; Revise "Got it" sets a check this long ahead
+};
+function mastObj(lesson, k, o) { // which objective a question key belongs to
+  lesson = String(lesson || "").toUpperCase(); if (!lesson) return ""; if (o !== undefined && o !== null && o !== "" && !isNaN(+o)) return lesson + "#" + Math.max(0, Math.round(+o));
+  const m = /^(?:a|prob|exA|exB|mc|peer|hinge|cc)(\d+)/.exec(String(k || "")); return lesson + "#" + (m ? +m[1] + 1 : 0); }
+function mastNew() { return { act: {}, st: "none", s: null, flag: 0, due: 0, res: 0, hist: [] }; }
+function mastScore(S) {
+  const a = S.act, refs = Object.keys(a); let latest = 0, num = 0, den = 0; refs.forEach(function (r) { latest = Math.max(latest, a[r][0]); });
+  refs.forEach(function (r) { const e = a[r]; if (!(e[3] > 0)) return; const w = (MAST.w[e[1]] || 1) * Math.pow(0.5, (latest - e[0]) / MAST.half); num += w * Math.min(1, e[2] / e[3]); den += w; });
+  return den ? num / den : null; }
+// one more piece of evidence (ev: {t, src, right, out, ref}): the same ref again replaces the earlier one (a later hand-in of the same lesson, a mark changed)
+function mastApply(S, ev) {
+  S.act[ev.ref] = [ev.t, ev.src, ev.right, ev.out];
+  const s = mastScore(S), was = S.st || "none"; let st;
+  if (ev.src === "teacher" && ev.out > 0) st = ev.right >= ev.out ? "secure" : "needs"; // the teacher's own judgement decides, there and then (later evidence can move it again)
+  else if (s === null) st = "none";
+  else if (s < MAST.needs) st = "needs";
+  else if (S.flag) { // a gap is open: it closes only when they're secure again AND an independent check, a week or more after the gap was flagged, was right
+    const late = Object.keys(S.act).some(function (r) { const e = S.act[r]; return MAST.indep[e[1]] && e[3] > 0 && e[2] / e[3] >= MAST.secure && e[0] >= S.flag + MAST.gap; });
+    st = s >= MAST.secure && late ? "secure" : "improving"; }
+  else st = s >= MAST.secure ? "secure" : "developing";
+  if (st === "needs") { if (!S.flag) S.flag = ev.t; S.due = 0; }
+  if (st === "improving" && was !== "improving") S.due = ev.t + MAST.gap; // check it again a week on
+  if (st === "secure" && S.flag) { S.res = ev.t; S.flag = 0; S.due = 0; } // resolved
+  S.s = s === null ? null : Math.round(s * 100) / 100;
+  if (st !== was) S.hist.push([ev.t, st, ev.src, S.s]);
+  S.st = st; return S; }
+function mastSid(cls, name) { let id = ""; try { id = sidOf(cls, name); } catch (e) { id = ""; } return id || (cleanCls(cls) + "|" + nameKey(name)); }
+// evs: [{obj, src, right, out, ref, t, detail, title}] for one student. by: who (the teacher's username, or the student)
+function mastAdd(cls, name, evs, by) {
+  cls = cleanCls(cls); name = cleanName(name); evs = (evs || []).filter(function (e) { return e && e.obj && e.src && e.ref && isFinite(+e.out); }); if (!name || !evs.length) return 0;
+  const sid = mastSid(cls, name), now = Date.now();
+  evs.forEach(function (e) { e.t = +e.t || now; e.right = Math.max(0, +e.right || 0); e.out = Math.max(0, +e.out || 0); });
+  evs.sort(function (a, b) { return a.t - b.t; });
+  const rows = evs.map(function (e) { return [new Date(e.t), sid, cls, name, e.obj, e.src, e.right, e.out, String(e.ref).slice(0, 80), String(e.detail || "").slice(0, 200), String(by || "").slice(0, 40)]; });
+  const ev = sheetOf("Mastery evidence", MEV_HEAD); ev.getRange(ev.getLastRow() + 1, 1, rows.length, MEV_HEAD.length).setValues(rows);
+  const L = LockService.getScriptLock(), had = L.hasLock(); if (!had && !L.tryLock(15000)) { propSet("MDIRTY:" + sid, "1"); return rows.length; } // busy: worked out next time it's read
+  try { const T = mastLoad(sid), titles = {}; evs.forEach(function (e) { if (e.title) titles[e.obj] = String(e.title).slice(0, 160); });
+    evs.forEach(function (e) { const r = T.rows[e.obj] || (T.rows[e.obj] = { at: 0, S: mastNew(), title: "" }); mastApply(r.S, e); r.dirty = 1; if (titles[e.obj] && !r.title) r.title = titles[e.obj]; });
+    mastSave(T, sid, cls, name); } finally { if (!had) L.releaseLock(); }
+  return rows.length; }
+// one student's rows of "Mastery" (found with a text search on the Student ID, so the whole sheet isn't read)
+function mastLoad(sid) {
+  const sh = sheetOf("Mastery", MST_HEAD), T = { sh: sh, rows: {} }; if (sh.getLastRow() < 2) return T;
+  sh.getRange(2, 1, sh.getLastRow() - 1, 1).createTextFinder(sid).matchEntireCell(true).findAll().forEach(function (c) { const i = c.getRow(), v = sh.getRange(i, 1, 1, MST_HEAD.length).getValues()[0];
+    let S = null; try { S = JSON.parse(String(v[10] || "")); } catch (e) { S = null; } if (!S || !S.act) return; T.rows[String(v[3])] = { at: i, S: S, title: String(v[4] || "") }; });
+  return T; }
+function mastSave(T, sid, cls, name) {
+  const add = [], now = new Date(), line = function (o, r) { return [sid, cls, name, o, r.title || "", r.S.st, r.S.s === null ? "" : r.S.s, r.S.flag ? new Date(r.S.flag) : "", r.S.due ? new Date(r.S.due) : "", now, JSON.stringify(r.S).slice(0, 49000)]; };
+  Object.keys(T.rows).forEach(function (o) { const r = T.rows[o]; if (!r.dirty) return; if (r.at) T.sh.getRange(r.at, 1, 1, MST_HEAD.length).setValues([line(o, r)]); else add.push(line(o, r)); });
+  if (add.length) T.sh.getRange(T.sh.getLastRow() + 1, 1, add.length, MST_HEAD.length).setValues(add); }
+function mastEvRows(sid) { // one student's evidence, oldest first
+  const sh = sheetOf("Mastery evidence", MEV_HEAD); if (sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 2, sh.getLastRow() - 1, 1).createTextFinder(sid).matchEntireCell(true).findAll().map(function (c) { const v = sh.getRange(c.getRow(), 1, 1, MEV_HEAD.length).getValues()[0];
+    return { t: new Date(v[0]).getTime(), sid: String(v[1]), cls: cleanCls(v[2]), name: cleanName(v[3]), obj: String(v[4]), src: String(v[5]), right: +v[6] || 0, out: +v[7] || 0, ref: String(v[8]), detail: String(v[9] || ""), by: String(v[10] || "") }; })
+    .sort(function (a, b) { return a.t - b.t; }); }
+// rebuild one student's statuses from their evidence (after a busy moment, or when the rules change)
+function mastRebuildStudent(sid) {
+  const ev = mastEvRows(sid); if (!ev.length) { propDel("MDIRTY:" + sid); return 0; }
+  const T = mastLoad(sid), cls = ev[ev.length - 1].cls, name = ev[ev.length - 1].name;
+  Object.keys(T.rows).forEach(function (o) { T.rows[o].S = mastNew(); T.rows[o].dirty = 1; });
+  ev.forEach(function (e) { const r = T.rows[e.obj] || (T.rows[e.obj] = { at: 0, S: mastNew(), title: "" }); mastApply(r.S, e); r.dirty = 1; });
+  mastSave(T, sid, cls, name); propDel("MDIRTY:" + sid); return ev.length; }
+function propDel(name) { PropertiesService.getScriptProperties().deleteProperty(name); delete PROP_SEEN[name]; }
+// what screens read: a student's objectives (dirty ones worked out first)
+function mastRows(sid, full) {
+  if (propGet("MDIRTY:" + sid)) { const L = LockService.getScriptLock(); if (L.tryLock(15000)) { try { mastRebuildStudent(sid); } finally { L.releaseLock(); } } }
+  const T = mastLoad(sid), now = Date.now();
+  return Object.keys(T.rows).sort().map(function (o) { const r = T.rows[o], S = r.S, by = {};
+    Object.keys(S.act).forEach(function (k) { const e = S.act[k]; if (!(e[3] > 0)) return; const b = by[e[1]] || (by[e[1]] = [0, 0, 0, 0]); b[0] += e[2]; b[1] += e[3]; b[2]++; b[3] = Math.max(b[3], e[0]); });
+    let nd = 0; (S.hist || []).forEach(function (h) { if (h[1] === "needs") nd = Math.max(nd, h[0]); }); // when it last became "needs work": Revise's "Got it" from before then no longer counts
+    const x = { o: o, title: r.title, st: S.st, s: S.s, flag: S.flag || 0, due: S.due || 0, over: S.st === "improving" && S.due && S.due <= now ? 1 : 0, res: S.res || 0, nd: nd, by: by };
+    if (full) x.hist = S.hist; return x; }); }
+// the evidence each status rests on, for the profile page (one student, newest last)
+function mastEvidence(sid) { return mastEvRows(sid).map(function (e) { return { t: e.t, o: e.obj, src: e.src, right: e.right, out: e.out, ref: e.ref, d: e.detail, by: e.by }; }); }
+
+// ---- the writers: each turns what happened into evidence ----
+// a hand-in: classwork per L.O. (activity, problem solving, practice), exit ticket A and B question by question
+function mastFromStats(cls, name, lesson, stats, at) {
+  lesson = String(lesson || "").toUpperCase(); if (!stats || !lesson) return [];
+  const per = {}, evs = [], heads = (stats.los || []).map(function (o) { return o && o.head; });
+  (stats.qs || []).forEach(function (x) { if (!x || !x.k) return; const k = String(x.k); if (!/^(a\d|prob\d|tp-)/.test(k)) return; const r = +x.r; if (r < 1 || r > 3) return;
+    const o = mastObj(lesson, k, x.o), p = per[o] || (per[o] = [0, 0, 0, 0, 0]); p[0] += r === 1 ? 1 : r === 2 ? 0.5 : 0; p[1]++; p[r + 1]++; });
+  Object.keys(per).forEach(function (o) { const p = per[o], n = +o.split("#")[1]; evs.push({ obj: o, src: "lesson", right: p[0], out: p[1], ref: "H:" + o, t: at, title: heads[n - 1] || "", detail: p[2] + " right first time, " + p[3] + " after more tries, " + p[4] + " not yet" }); });
+  (stats.exit || []).forEach(function (x, i) { const r = +x.res; if (r < 1 || r > 3) return; const o = lesson + "#" + (+x.lo || i + 1);
+    evs.push({ obj: o, src: "exit", right: r === 1 ? 1 : r === 2 ? 0.5 : 0, out: 1, ref: "E:" + lesson + ":exA" + ((+x.lo || i + 1) - 1), t: at, title: heads[(+x.lo || i + 1) - 1] || "", detail: "Exit ticket A: " + (r === 1 ? "right" : r === 2 ? "right after another try" : "not yet") + (x.conf ? " (confidence " + x.conf + ")" : "") }); });
+  (stats.exitB || []).forEach(function (x) { const r = +x.res; if (r < 1 || r > 3) return; const o = lesson + "#" + (+x.lo || 1);
+    evs.push({ obj: o, src: "exitB", right: r === 1 ? 1 : r === 2 ? 0.5 : 0, out: 1, ref: "E:" + lesson + ":exB" + ((+x.lo || 1) - 1), t: at, detail: "Exit ticket B: " + (r === 1 ? "right" : r === 2 ? "right after another try" : "not yet") }); });
+  return evs; }
+// a unit test attempt: each objective's marks
+function mastFromTest(id, at, items) {
+  const per = {}; (items || []).forEach(function (x) { if (!x || !x.l || x.l === "X") return; let o = x.o;
+    if (o === undefined || o === null || o === "") { const m = /^(\d+)-(green|yellow|red)-\d+$/.exec(String(x.s || "")); o = m ? +m[1] + 1 : 0; }
+    const ob = mastObj(x.l, "", o), p = per[ob] || (per[ob] = [0, 0, 0]); p[0] += Math.min(+x.got || 0, +x.m || 0); p[1] += +x.m || 0; p[2]++; });
+  return Object.keys(per).filter(function (o) { return per[o][1] > 0; }).map(function (o) { const p = per[o]; return { obj: o, src: "test", right: p[0], out: p[1], ref: "T:" + id + ":" + o, t: at, detail: "Unit test: " + p[0] + " of " + p[1] + " marks (" + p[2] + " question" + (p[2] === 1 ? "" : "s") + ")" }; }); }
+function mastSafe(fn) { try { return fn(); } catch (e) { try { logError({ msg: "Mastery: " + (e && e.message), where: "Code.gs" }); } catch (x) { /* nothing more to do */ } return null; } }
+
+// ---- the readers ----
+function masteryGet(p) { // a student's objectives: the student (Revise), their parent, or staff who may see the class (with history and evidence)
+  if (!canView(p)) return { ok: false, error: p.key ? "key" : "code" };
+  const cls = cleanCls(p.cls), name = cleanName(p.name), sid = mastSid(cls, name), staff = !!p.key && !!who(p);
+  return { ok: true, sid: sid, rows: mastRows(sid, staff), ev: staff && p.ev ? mastEvidence(sid) : undefined, rules: { secure: MAST.secure, needs: MAST.needs, gapDays: MAST.gap / 864e5 } }; }
+function masteryClass(p) { // a class at a glance: every student's count of each status, and what needs work
+  const w = who(p), cls = cleanCls(p.cls); if (!maySee(w, cls)) return { ok: false, error: "key" };
+  const kids = classRows().filter(function (r) { return r.cls === cls; }), ids = {}; kids.forEach(function (r) { ids[r.id || (cls + "|" + nameKey(r.name))] = r.name; });
+  const sh = sheetOf("Mastery", MST_HEAD), out = {}, now = Date.now(); Object.keys(ids).forEach(function (id) { out[id] = { name: ids[id], n: { none: 0, needs: 0, developing: 0, improving: 0, secure: 0 }, over: 0, needs: [] }; });
+  if (sh.getLastRow() >= 2) sh.getRange(2, 1, sh.getLastRow() - 1, 9).getValues().forEach(function (v) { const x = out[String(v[0])]; if (!x) return; const st = String(v[5]) || "none"; x.n[st] = (x.n[st] || 0) + 1;
+    if (st === "needs") x.needs.push(String(v[3])); if (st === "improving" && v[8] && new Date(v[8]).getTime() <= now) x.over++; });
+  return { ok: true, cls: cls, students: Object.keys(out).map(function (id) { return Object.assign({ sid: id }, out[id]); }) }; }
+function masteryCheck(d) { // Revise's check on an objective that's due: fresh questions from the unit test bank, marked by the computer
+  if (!canRead(d) || d.key) return { ok: false, error: "code" };
+  const cls = cleanCls(d.cls), name = cleanName(d.name), o = String(d.o || "").toUpperCase().replace(/[^\w\-#]/g, "").slice(0, 20), max = Math.max(0, Math.min(20, +d.max || 0)), got = Math.max(0, Math.min(max, +d.got || 0));
+  if (!name || !/^[A-Z0-9-]+#\d+$/.test(o) || !max) return { ok: false, error: "empty" };
+  mastAdd(cls, name, [{ obj: o, src: "check", right: got, out: max, ref: "C:" + o + ":" + Date.now(), detail: "Revise check: " + got + " of " + max + " marks (fresh questions, marked by the computer)" + (d.q ? " · " + String(d.q).slice(0, 120) : "") }], name);
+  return { ok: true, rows: mastRows(mastSid(cls, name), false) }; }
+function masteryJudge(d) { // the teacher's own judgement on one objective: secure, needs work, or "" to take it back
+  const w = who(d), cls = cleanCls(d.cls), name = cleanName(d.name), o = String(d.o || "").toUpperCase().replace(/[^\w\-#]/g, "").slice(0, 20);
+  if (!mayEdit(w, cls)) return { ok: false, error: "key" }; if (!name || !/^[A-Z0-9-]+#\d+$/.test(o)) return { ok: false, error: "empty" };
+  const v = d.v === "secure" ? 1 : d.v === "needs" ? 0 : null, note = String(d.note || "").slice(0, 200);
+  mastAdd(cls, name, [{ obj: o, src: "teacher", right: v === 1 ? 1 : 0, out: v === null ? 0 : 1, ref: "J:" + o, detail: v === null ? "Teacher's judgement taken back" : (v ? "Teacher: secure" : "Teacher: needs work") + (note ? " · " + note : "") }], w.user || "owner");
+  return { ok: true, rows: mastRows(mastSid(cls, name), true) }; }
+// once: evidence from everything recorded before the mastery record existed, then every status worked out. Owner only; run again with force to start over.
+function masteryBackfill(d) {
+  if (!isOwner(d)) return { ok: false, error: "key" };
+  const ev = sheetOf("Mastery evidence", MEV_HEAD), ms = sheetOf("Mastery", MST_HEAD);
+  if (ev.getLastRow() > 1 && !d.force) return { ok: false, error: "done", rows: ev.getLastRow() - 1 };
+  if (d.force) { ev.clearContents(); ev.appendRow(MEV_HEAD); }
+  ms.clearContents(); ms.appendRow(MST_HEAD);
+  const by = {}, add = function (cls, name, e) { if (!e) return; const k = cleanCls(cls) + "|" + nameKey(name); (by[k] = by[k] || { cls: cleanCls(cls), name: cleanName(name), evs: [] }).evs.push(e); };
+  resultRows().forEach(function (x) { const q = (x.d && x.d.q) || {}, qs = Object.keys(q).map(function (k) { return { k: k, r: q[k][0], o: q[k][3] }; });
+    mastFromStats(x.cls, x.name, x.lesson, { qs: qs, exit: [], exitB: [] }, x.d.at).forEach(function (e) { add(x.cls, x.name, e); });
+    Object.keys(q).forEach(function (k) { const m = /^ex([AB])(\d+)$/.exec(k), r = +q[k][0]; if (!m || r < 1 || r > 3) return;
+      add(x.cls, x.name, { obj: x.lesson.toUpperCase() + "#" + (+m[2] + 1), src: m[1] === "A" ? "exit" : "exitB", right: r === 1 ? 1 : r === 2 ? 0.5 : 0, out: 1, ref: "E:" + x.lesson.toUpperCase() + ":ex" + m[1] + m[2], t: x.d.at, detail: "Exit ticket " + m[1] + " (from earlier records)" }); }); });
+  const ut = records().getSheetByName("Unit tests");
+  if (ut && ut.getLastRow() > 1) ut.getRange(2, 1, ut.getLastRow() - 1, 13).getValues().forEach(function (r) { if (!r[0]) return; let items = []; try { items = JSON.parse(r[12] || "[]"); } catch (e) { items = []; }
+    mastFromTest(String(r[0]), new Date(r[1]).getTime(), items).forEach(function (e) { add(r[2], r[3], e); }); });
+  revRows().forEach(function (r) { add(r.cls, r.name, { obj: mastObj(r.lesson, r.k), src: "revise", right: r.st === "got" ? 1 : 0, out: 1, ref: "R:" + String(r.lesson).toUpperCase() + ":" + r.k, t: r.at, detail: r.st === "got" ? "Revise: got it" : "Revise: not yet" }); });
+  qfRows().forEach(function (x) { if (x.kind === "relearn" && ["done", "stuck", "guessed"].indexOf(x.status) >= 0) add(x.cls, x.name, { obj: mastObj(x.lesson, x.k.split("~")[0]), src: "relearn", right: x.status === "done" ? 1 : 0, out: 1, ref: "L:" + x.lesson + ":" + x.k.split("~")[0], t: x.at, detail: "Relearn: " + (x.status === "done" ? "done (3 right in a row)" : x.status === "stuck" ? "still stuck" : "guessed") });
+    if (x.kind === "fixmark" && (x.status === "right" || x.status === "wrong")) add(x.cls, x.name, { obj: mastObj(x.lesson, x.k.split("~")[0]), src: "fix", right: x.status === "right" ? 1 : 0, out: 1, ref: "F:" + x.lesson + ":" + x.k.split("~")[0], t: x.at, detail: "Fix it, marked " + x.status }); });
+  rowsOf("Marks", MARK_HEAD).forEach(function (r) { const key = String(r[3]), v = +r[4], lesson = String(r[2]).toUpperCase(), ex = /^ex([AB])(\d+)$/.exec(key);
+    add(r[0], r[1], { obj: mastObj(lesson, key), src: ex ? (ex[1] === "A" ? "exit" : "exitB") : "marked", right: v ? 1 : 0, out: 1, ref: (ex ? "E:" : "M:") + lesson + ":" + key, t: r[6] ? new Date(r[6]).getTime() : Date.now(), detail: "Marked by the teacher: " + (v ? "pass" : "not yet") }); });
+  let n = 0; Object.keys(by).forEach(function (k) { const g = by[k]; n += mastAdd(g.cls, g.name, g.evs, "earlier records"); });
+  return { ok: true, evidence: n, students: Object.keys(by).length }; }
+function masteryRebuild(d) { // the rules changed: every status worked out again from the evidence
+  if (!isOwner(d)) return { ok: false, error: "key" };
+  const ev = sheetOf("Mastery evidence", MEV_HEAD); if (ev.getLastRow() < 2) return { ok: true, students: 0 };
+  const ids = {}; ev.getRange(2, 2, ev.getLastRow() - 1, 1).getValues().forEach(function (r) { if (r[0]) ids[String(r[0])] = 1; });
+  const ms = sheetOf("Mastery", MST_HEAD); ms.clearContents(); ms.appendRow(MST_HEAD);
+  Object.keys(ids).forEach(function (id) { mastRebuildStudent(id); }); return { ok: true, students: Object.keys(ids).length }; }

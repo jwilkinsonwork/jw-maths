@@ -156,10 +156,12 @@ details.fbd>summary{list-style:none;cursor:pointer;position:relative;padding-rig
 .rv-top{display:flex;align-items:center;gap:12px;margin:0 0 14px;color:var(--muted)}.rv-bar{flex:1;height:10px;background:#E6ECEE;border-radius:6px;overflow:hidden}.rv-bar i{display:block;height:100%;background:var(--ok);border-radius:6px;transition:width .4s}
 .rv-card{background:#fff;border:1px solid var(--rule);border-radius:14px;padding:18px 20px;max-width:760px}.rv-h{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;color:var(--muted);font-size:13px}.rv-where{flex:1}
 .rv-tag{font-weight:700;border-radius:20px;padding:2px 10px;font-size:12.5px}.rv-tag.red{background:#FDF0EE;color:var(--red)}.rv-tag.amb{background:var(--midbg);color:var(--mid)}
+.rv-tag.chk{background:#E6F4F1;color:#0F5C52}.rv-obj{display:inline-block;margin:8px 0 0;font-size:13px;font-weight:600;border-radius:8px;padding:3px 10px;background:#F2F5F6;color:#3A4650}.rv-obj.st-needs{background:#FDF0EE;color:#A8321F}.rv-obj.st-improving{background:#FFF6E3;color:#8A5A00}.rv-obj.st-developing{background:#EEF2FB;color:#2E4C8F}.rv-obj.st-secure{background:#E3F6EC;color:#1F6E46}
+.rv-check .ut-qs{margin:12px 0 0;padding:0;list-style:none}.rv-check .ut-q{border:1px solid var(--rule);border-radius:12px;padding:12px 14px;margin:0 0 10px}.rv-check .ut-q.ok{border-color:#1F8A5B;background:#F4FBF7}.rv-check .ut-q.part{border-color:#C98A00;background:#FFFAF0}.rv-check .ut-q.no{border-color:#C2412D;background:#FFF7F5}.rv-res{margin-top:8px;font-size:14px}
 .rv-q{font-size:20px;line-height:1.5;margin:16px 0 4px;color:var(--ink);white-space:pre-wrap}.rv-tip{color:var(--muted);font-size:14px;margin:0 0 12px}
 .rv-a{background:var(--okbg);color:var(--ok);border-radius:10px;padding:10px 14px;font-size:18px;margin:0 0 12px}.rv-work{margin:0 0 12px;border:1px dashed var(--rule);border-radius:10px;padding:6px}
 .rv-wq{position:absolute;left:-10000px;top:0;width:700px;height:1px;overflow:hidden}
-.rv-acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px}.rv-mark span{font-weight:700;margin-right:4px}.rv-acts .go,.ut-rev .go{margin:0;height:44px;font-size:16px}.rv-done{max-width:760px}.rv-done h2{margin-top:0}.ut-p.fin{border-top:1px dashed var(--rule);padding-top:8px}.ut-p.fin label{font-weight:700}
+.rv-acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px}.rv-acts[hidden]{display:none}.rv-mark span{font-weight:700;margin-right:4px}.rv-acts .go,.ut-rev .go{margin:0;height:44px;font-size:16px}.rv-done{max-width:760px}.rv-done h2{margin-top:0}.ut-p.fin{border-top:1px dashed var(--rule);padding-top:8px}.ut-p.fin label{font-weight:700}
 .pv{margin-top:12px}.pv h3{margin:0 0 6px;font-size:16px;color:var(--pet)}.pv-q{font-size:17px;margin:0 0 10px}.pv .ut-parts,.pv .ut-res{margin-left:0}.pv-steps{background:#F4F7F8;border-radius:9px;padding:10px 14px}.pv-ok{color:var(--ok)}.pv-help{background:#FFF7E0;border-radius:9px;padding:10px 14px}.pv-help p{margin:4px 0}
 .tgrp{display:flex;gap:14px;flex-wrap:wrap}.tgrp span{background:#F4F7F8;border-radius:20px;padding:3px 12px;font-size:14px}.tg{border-radius:20px;padding:2px 10px;font-size:13px;background:#EEF3F4;white-space:nowrap}.tg.g-planning{background:#FFF1C9}.tg.g-secure{background:#E2F3E7}.tg.g-content,.tg.g-step{background:#FBE3E1}
 /* staff area */
@@ -402,7 +404,7 @@ html.jw-dark .side,html.jw-dark .duecard{filter:invert(1) hue-rotate(180deg)}
 <div id="app"></div>
 <script>window.BOOKS_URL = "https://script.google.com/macros/s/AKfycbxW8AnIA09oX_ah8CICjAockfJD67rDUxPj0BhLV6TXI-c6hOMXl1qXwzTSty5GjXc/exec"; window.JW_PAGES = "https://jwilkinsonwork.github.io/jw-maths/dist/";
 (() => { // error reports from the home page and the staff area go to the live class script too
-  const seen = {}; let n = 0, built = "2026-12-13 20:35";
+  const seen = {}; let n = 0, built = "2026-12-13 21:13";
   const send = (msg, detail) => { try { if (n >= 15 || seen[msg]) return; seen[msg] = 1; n++; fetch(window.BOOKS_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ t: "err", where: document.querySelector(".sh-staff") ? "staff area" : "home page", v: built, msg: String(msg).slice(0, 300), detail: String(detail || "").slice(0, 1200), who: (document.querySelector(".who") || {}).textContent || "not signed in", ua: navigator.userAgent }) }).catch(() => {}); } catch (e) { /* never a problem itself */ } };
   window.JWREPORT = send; window.JWBUILT = built;
   addEventListener("error", (e) => { if (e.message) send(e.message, `${(e.filename || "").slice(-40)}:${e.lineno}:${e.colno} ${(e.error && e.error.stack) || ""}`); });
@@ -2493,65 +2495,93 @@ const HOME = (() => {
     const U = testUnits(L), mine = D.tests || [];
     const body = view("Unit tests", `${TEST_N.easy + TEST_N.medium + TEST_N.hard} questions from the lessons you've had in a unit, easy first and harder at the end; harder questions are worth more marks. Aim to finish in ${TEST_MIN} minutes. Nothing is marked until you hand in the whole test; then you see your marks and how to do any you got wrong. Take it as often as you like: the questions change every time.`,
       U.length ? U.map((u) => { const t = mine.filter((x) => x.unit === u.k), best = t.length ? Math.max(...t.map((x) => x.score)) : null, last = t[t.length - 1], going = lsGet(tKey(u.k), null), G = diagGroup(t), rl = revLeft(u.k).length;
-        return `<section class="ut"><div><h3>${E(u.name)}</h3><p>${u.ls.length} lesson${u.ls.length === 1 ? "" : "s"} · ${t.length ? `${t.length} attempt${t.length === 1 ? "" : "s"} · best ${best}/${last.max} · last ${day(last.at)}` : "not tried yet"}${t.length ? ` · <b>${E(G.title)}</b>` : ""}</p></div><span class="ut-btns">${rl ? `<button type="button" class="link ut-revb" data-rev="${E(u.k)}">🔁 Revise ${rl} mistake${rl === 1 ? "" : "s"} first</button>` : ""}${G.g === "planning" ? `<button type="button" class="link" data-plan="${E(u.k)}">Practise planning</button>` : ""}<button type="button" class="opn" data-ut="${E(u.k)}">${going ? "Carry on" : t.length ? "Try again" : "Start"}</button></span></section>`; }).join("")
+        return `<section class="ut"><div><h3>${E(u.name)}</h3><p>${u.ls.length} lesson${u.ls.length === 1 ? "" : "s"} · ${t.length ? `${t.length} attempt${t.length === 1 ? "" : "s"} · best ${best}/${last.max} · last ${day(last.at)}` : "not tried yet"}${t.length ? ` · <b>${E(G.title)}</b>` : ""}</p></div><span class="ut-btns">${rl ? `<button type="button" class="link ut-revb" data-rev="${E(u.k)}">🔁 Revise first: ${rl} to work on</button>` : ""}${G.g === "planning" ? `<button type="button" class="link" data-plan="${E(u.k)}">Practise planning</button>` : ""}<button type="button" class="opn" data-ut="${E(u.k)}">${going ? "Carry on" : t.length ? "Try again" : "Start"}</button></span></section>`; }).join("")
         : `<section class="card msg">No unit tests yet. They appear here when your teacher has put lessons on your page.</section>`);
     body.querySelectorAll("[data-ut]").forEach((b) => (b.onclick = () => testStart(L, U.find((u) => u.k === b.dataset.ut))));
     body.querySelectorAll("[data-plan]").forEach((b) => (b.onclick = () => planView(L, U.find((u) => u.k === b.dataset.plan))));
     body.querySelectorAll("[data-rev]").forEach((b) => (b.onclick = () => revView(L, U.find((u) => u.k === b.dataset.rev))));
   }
-  // ---- My mistakes: before a unit test, the questions from the unit's lessons that weren't right first time (Do Now left out) ----
-  // Each student gets them in their own random order, still-wrong ones first. They try each on paper, check the answer and say whether they got it.
-  // "Got it" is saved (on the device and to the live class script) so the teacher can see how much they revised before the test.
+  // ---- My mistakes (Revise): what to work on comes from the student's mastery record, one status per objective (the same record the
+  // teacher's Student profile shows). Needs work first (oldest first), then objectives whose week-on check is due, then the rest still
+  // improving or developing. A mistake on an objective that's now secure is done with. An objective that needs work but has no mistake of
+  // its own here (it showed up in a unit test) gets a question from its lesson. A due check is two fresh questions from the unit test bank,
+  // marked by the computer: that's what can close a gap (Revise "Got it" on its own only takes it as far as Improving).
+  // Without the record (an older live class script), it works as before: every question not right first time.
   const REV_SKIP = /^(dn|mc|hinge|kw|bu|peer|wd)/, REVQ = {};
+  const MST = () => (Array.isArray(D.mastery) && D.mastery.length ? D.mastery : null);
+  const objKey = (lesson, k, o) => { lesson = String(lesson || "").toUpperCase(); if (o) return lesson + "#" + o; const m = /^(?:a|prob|exA|exB|mc|peer|hinge|cc)(\d+)/.exec(String(k || "")); return lesson + "#" + (m ? +m[1] + 1 : 0); };
+  const objTitle = (o) => { const [l, n] = String(o).split("#"), b = (window.BQBANK || {})[l], r = (MST() || []).find((x) => x.o === o); return (b && b.objectives && b.objectives[+n - 1]) || (r && r.title) || (+n ? `L.O.${n}` : "the lesson as a whole"); };
+  const ST_NAME = { needs: "Needs work", improving: "Improving", developing: "Developing", secure: "Secure", none: "Not checked yet" };
   function revItems(S, uk) {
-    const out = []; Object.keys(S).forEach((lid) => { if (unitKey(lid) !== uk) return;
-      arr((S[lid].s || {}).qs).forEach((x) => { if (!x || !x.k || (x.r !== 2 && x.r !== 3) || REV_SKIP.test(String(x.k).split("~")[0])) return; out.push({ lesson: lid, title: S[lid].title, k: String(x.k), r: x.r }); }); });
-    return out;
+    const raw = []; Object.keys(S).forEach((lid) => { if (unitKey(lid) !== uk) return;
+      arr((S[lid].s || {}).qs).forEach((x) => { if (!x || !x.k || (x.r !== 2 && x.r !== 3) || REV_SKIP.test(String(x.k).split("~")[0])) return; raw.push({ lesson: lid, title: S[lid].title, k: String(x.k), r: x.r, o: objKey(lid, String(x.k).split("~")[0], x.o) }); }); });
+    const M = MST(); if (!M) return raw;
+    const by = {}; M.forEach((r) => (by[r.o] = r));
+    const items = raw.filter((x) => !by[x.o] || by[x.o].st !== "secure"); // mistakes on an objective that's secure now are done with
+    M.forEach((r) => { const [lid, n] = r.o.split("#"); if (r.st !== "needs" || !+n || unitKey(lid) !== uk || items.some((x) => x.o === r.o)) return;
+      items.push({ lesson: lid, title: (S[lid] && S[lid].title) || "", k: `a${+n - 1}-yellow-0`, r: 3, o: r.o, fresh: 1 }); }); // needs work from a unit test: a question from its lesson
+    items.forEach((x) => { const r = by[x.o]; x.rank = !r ? 2 : r.st === "needs" ? 0 : r.st === "improving" ? 3 : 4; x.flag = r ? r.flag || r.nd || 0 : 0; x.nd = r ? r.nd || 0 : 0; });
+    return items;
   }
-  const revId = (x) => String(x.lesson).toUpperCase() + "|" + x.k, revKey = () => "jw-rev:" + myKey();
+  // objectives in this unit whose week-on check is due: Revise checks them with fresh, computer-marked questions
+  const revChecks = (uk) => (MST() || []).filter((r) => r.st === "improving" && r.over && unitKey(r.o.split("#")[0]) === uk && +r.o.split("#")[1] > 0).map((r) => ({ check: 1, o: r.o, lesson: r.o.split("#")[0], rank: 1, flag: r.flag || 0 }));
+  const revId = (x) => (x.check ? "C|" + x.o : String(x.lesson).toUpperCase() + "|" + x.k), revKey = () => "jw-rev:" + myKey();
   function revState() {
     const m = {}; (D.rev || []).forEach((r) => { const id = revId(r); if (!m[id] || r.at > m[id].at) m[id] = { st: r.st, at: r.at, sent: 1 }; });
     const loc = lsGet(revKey(), {}); Object.keys(loc).forEach((id) => { if (!m[id] || loc[id].at > m[id].at) m[id] = loc[id]; }); return m;
   }
-  const revLeft = (uk) => { if (me.parent || !hasStats()) return []; const st = revState(); return revItems(myStats(), uk).filter((x) => !(st[revId(x)] && st[revId(x)].st === "got")); };
+  const isGotIn = (st, x) => { const r = !!x && !x.check && st[revId(x)]; return !!r && r.st === "got" && !(x.nd && r.at < x.nd); }; // "Got it" before the objective last went back to needs work doesn't count
+  const revLeft = (uk) => { if (me.parent || !hasStats()) return []; const st = revState(); return revItems(myStats(), uk).filter((x) => !isGotIn(st, x)).concat(revChecks(uk)); };
   function revSend(x, unit, rec) {
-    return post({ t: "rev", cls: me.cls, name: me.name, code: me.code, unit, lesson: x.lesson, k: x.k, st: rec.st }).then((j) => { if (!j || !j.ok) return;
+    return post({ t: "rev", cls: me.cls, name: me.name, code: me.code, unit, lesson: x.lesson, k: x.k, o: x.o ? +String(x.o).split("#")[1] : undefined, st: rec.st }).then((j) => { if (!j || !j.ok) return;
       const loc = lsGet(revKey(), {}), id = revId(x); if (loc[id] && loc[id].at === rec.at) { loc[id].sent = 1; lsSet(revKey(), loc); } }).catch(() => { /* sent again next time */ });
+  }
+  // two fresh questions on one objective from the unit test bank (no calculator unless the year group chooses), the easier levels first
+  async function checkQs(uk, o) {
+    const [lid, n] = o.split("#"), bank = await testBank(uk), B = bank.lessons[lid]; if (!B) return [];
+    const pool = (lv) => shuffle((B[lv] || []).filter((q) => +q.lo === +n && !noCalc(q) && !q.xt)), out = [], seenS = new Set();
+    ["easy", "medium", "hard"].forEach((lv) => pool(lv).forEach((q) => { if (out.length < 2 && !seenS.has(q.s)) { seenS.add(q.s); out.push({ q, v: q.sp ? "p" : "", m: q.m || 1, level: lv }); } }));
+    return out;
   }
   function revView(L, u) {
     if (!u || me.parent) return;
-    const all = revItems(myStats(), u.k), st = revState(), isGot = (x) => !!x && !!st[revId(x)] && st[revId(x)].st === "got", left = () => all.filter((x) => !isGot(x));
+    const items = () => revItems(myStats(), u.k).concat(revChecks(u.k)), st = revState(), done = {}, isGot = (x) => !!x && (x.check ? !!done[revId(x)] : isGotIn(st, x));
+    let all = items(); const left = () => all.filter((x) => !isGot(x));
     Object.keys(st).forEach((id) => { const r = st[id]; if (r.sent) return; const x = all.find((y) => revId(y) === id); if (x) revSend(x, u.k, r); }); // anything saved while offline
-    const round = () => { const l = left(); return shuffle(l.filter((x) => x.r === 3)).concat(shuffle(l.filter((x) => x.r === 2))).map(revId); };
+    const round = () => { const l = left(), rk = (x) => x.rank || 0, grp = (r) => shuffle(l.filter((x) => rk(x) === r && !x.check && x.r === 3)).concat(shuffle(l.filter((x) => rk(x) === r && !x.check && x.r !== 3)));
+      return [0, 1, 2, 3, 4].map((r) => (r === 1 ? shuffle(l.filter((x) => x.check)) : grp(r))).reduce((a, b) => a.concat(b), []).map(revId); };
     const R = REVQ[u.k] || (REVQ[u.k] = { ids: round(), i: 0 }); // the order is kept while the page is open, so coming back from a lesson carries on
-    const body = view(`My mistakes: ${u.name}`, "The questions from this unit's lessons you didn't get right first time (Do Now questions aren't included). Work each one out on paper, then check the answer and say whether you got it. Revising these is the quickest way to pick up marks in the unit test.", `<div data-rv></div>`);
+    { const now = new Set(all.map(revId)); R.ids = R.ids.filter((id) => now.has(id)).concat(round().filter((id) => !R.ids.includes(id))); } // the record may have changed since
+    const body = view(`My mistakes: ${u.name}`, MST() ? "What to work on in this unit, from everything you've done: your lessons, exit tickets, unit tests and revision. The things that need most work come first. Work each one out on paper, then check the answer and say whether you got it. When something has been getting better for a week, you'll get a quick check marked for you." : "The questions from this unit's lessons you didn't get right first time (Do Now questions aren't included). Work each one out on paper, then check the answer and say whether you got it. Revising these is the quickest way to pick up marks in the unit test.", `<div data-rv></div>`);
     const host = body.querySelector("[data-rv]"), lessonOf = (id) => L.find((y) => pid(y.id) === pid(id)) || { id, title: "" }, byId = (id) => all.find((y) => revId(y) === id);
     const test = () => testStart(L, u);
+    const objLine = (x) => { const r = (MST() || []).find((y) => y.o === x.o); return r ? `<span class="rv-obj st-${r.st}">${E(objTitle(x.o))} · ${E(ST_NAME[r.st] || r.st)}${r.over ? " · check due" : ""}</span>` : ""; };
     const draw = () => {
       if (!hasStats()) { host.innerHTML = noStats; return; }
       const got = all.length - left().length, bar = `<div class="rv-top"><div class="rv-bar"><i style="width:${all.length ? Math.round((100 * got) / all.length) : 0}%"></i></div><span><b>${got}</b> of ${all.length} sorted</span></div>`;
-      if (!all.length) { host.innerHTML = `<section class="card rv-done"><h2>Nothing to revise</h2><p>Everything you've handed in from this unit was right first time. You're ready for the test.</p><div class="rv-acts"><button type="button" class="go" data-test>Start the test</button></div></section>`; host.querySelector("[data-test]").onclick = test; return; }
+      if (!all.length) { host.innerHTML = `<section class="card rv-done"><h2>Nothing to revise</h2><p>${MST() ? "Nothing in this unit needs work right now." : "Everything you've handed in from this unit was right first time."} You're ready for the test.</p><div class="rv-acts"><button type="button" class="go" data-test>Start the test</button></div></section>`; host.querySelector("[data-test]").onclick = test; return; }
       while (R.i < R.ids.length && (!byId(R.ids[R.i]) || isGot(byId(R.ids[R.i])))) R.i++;
       const x = byId(R.ids[R.i]);
       if (!x) { const n = left().length;
         host.innerHTML = bar + (n ? `<section class="card rv-done"><h2>Round finished</h2><p>${n} still to sort. Go round again: they come in a new order.</p><div class="rv-acts"><button type="button" class="go" data-again>Go round again</button><button type="button" class="link" data-test>Start the test</button></div></section>`
-          : `<section class="card rv-done"><h2>All ${all.length} sorted ✓</h2><p>You've been back over every mistake from this unit. You're ready for the test.</p><div class="rv-acts"><button type="button" class="go" data-test>Start the test</button></div></section>`);
+          : `<section class="card rv-done"><h2>All ${all.length} sorted ✓</h2><p>You've been back over everything for this unit. You're ready for the test.</p><div class="rv-acts"><button type="button" class="go" data-test>Start the test</button></div></section>`);
         const ag = host.querySelector("[data-again]"); if (ag) ag.onclick = () => { R.ids = round(); R.i = 0; draw(); }; host.querySelector("[data-test]").onclick = test; return; }
+      if (x.check) return drawCheck(x, bar);
       const red = x.r === 3;
-      host.innerHTML = bar + `<article class="rv-card"><div class="rv-h"><span class="rv-tag ${red ? "red" : "amb"}">${red ? "Not right yet" : "Right after more tries"}</span><span class="rv-where">${E(x.lesson)} · ${E(x.title || "")} · ${E(qName(x.k))}</span><span class="rv-n">${R.i + 1} of ${R.ids.length}</span></div>
+      host.innerHTML = bar + `<article class="rv-card"><div class="rv-h"><span class="rv-tag ${red ? "red" : "amb"}">${x.fresh ? "Needs work" : red ? "Not right yet" : "Right after more tries"}</span><span class="rv-where">${E(x.lesson)} · ${E(x.title || "")} · ${E(x.fresh ? "a question from the lesson" : qName(x.k))}</span><span class="rv-n">${R.i + 1} of ${R.ids.length}</span></div>${objLine(x)}
         <p class="rv-q" data-q>Getting the question…</p><p class="rv-tip">Work it out on paper first.</p><div class="rv-a" data-a hidden></div><div class="rv-work" data-work hidden></div><div class="rv-wq" data-wq aria-hidden="true"></div>
-        <div class="rv-acts" data-acts><button type="button" class="go" data-show>Show the answer</button><button type="button" class="link" data-seew>See my work</button><button type="button" class="link" data-prac>Practise it in the lesson</button><button type="button" class="link" data-skip>Skip for now</button></div>
+        <div class="rv-acts" data-acts><button type="button" class="go" data-show>Show the answer</button>${x.fresh ? "" : `<button type="button" class="link" data-seew>See my work</button>`}<button type="button" class="link" data-prac>Practise it in the lesson</button><button type="button" class="link" data-skip>Skip for now</button></div>
         <div class="rv-acts rv-mark" data-mark hidden><span>Did you get it right?</span><button type="button" class="go" data-got>✓ Got it</button><button type="button" class="go no" data-not>✗ Not yet</button></div></article>`;
       const card = host.querySelector(".rv-card"), qEl = card.querySelector("[data-q]"), aEl = card.querySelector("[data-a]"), wk = card.querySelector("[data-work]");
       const row = (D.rows || []).find((r) => String(r[5]).toUpperCase() === String(x.lesson).toUpperCase());
       const o = { unit: row ? row[1] : unitKey(x.lesson).toUpperCase(), cls: me.cls, name: me.name, lesson: x.lesson, k: x.k, code: me.code };
       let QA = null; const getQA = async () => { if (QA) return QA;
-        let r = null; try { r = await BOOKS.question(card.querySelector("[data-wq]"), o); } catch (e) { r = null; }
+        let r = null; if (!x.fresh) { try { r = await BOOKS.question(card.querySelector("[data-wq]"), o); } catch (e) { r = null; } }
         if (!r || !r.q || !r.a) { try { const t = await lessonQ(x.lesson, x.k); if (t) r = { q: (r && r.q) || t.q || "", a: (r && r.a) || t.a || "" }; } catch (e) { /* the book still shows it */ } }
         return (QA = r || {}); };
-      const seeWork = () => { if (!wk.hidden) return; wk.hidden = false; const b = card.querySelector("[data-seew]"); if (b) b.remove(); BOOKS.question(wk, o); };
+      const seeWork = () => { if (!wk.hidden || x.fresh) return; wk.hidden = false; const b = card.querySelector("[data-seew]"); if (b) b.remove(); BOOKS.question(wk, o); };
       getQA().then((r) => { if (!card.isConnected) return; if (r.q) qEl.textContent = r.q; else { qEl.textContent = "This question is in your work below."; seeWork(); } });
-      card.querySelector("[data-seew]").onclick = seeWork;
+      { const sw = card.querySelector("[data-seew]"); if (sw) sw.onclick = seeWork; }
       card.querySelector("[data-show]").onclick = async (e) => { const b = e.currentTarget; b.disabled = true; const r = await getQA(); if (!card.isConnected) return; aEl.hidden = false;
         if (r.a) aEl.innerHTML = `<b>Answer:</b> ${E(r.a)}`; else { aEl.textContent = "The answer is with your work below: look at how it was marked."; seeWork(); }
         b.remove(); card.querySelector("[data-mark]").hidden = false; card.querySelector("[data-got]").focus(); };
@@ -2559,6 +2589,31 @@ const HOME = (() => {
       card.querySelector("[data-got]").onclick = () => mark("got"); card.querySelector("[data-not]").onclick = () => mark("not");
       card.querySelector("[data-skip]").onclick = () => { R.ids.push(R.ids.splice(R.i, 1)[0]); draw(); };
       card.querySelector("[data-prac]").onclick = () => openLesson(Object.assign({}, lessonOf(x.lesson), { q: x.k, after: () => revView(L, u) }), "student");
+    };
+    // a due check: two fresh questions, typed answers, marked by the computer; the result goes into the mastery record
+    const drawCheck = async (x, bar) => {
+      host.innerHTML = bar + `<article class="rv-card rv-check"><div class="rv-h"><span class="rv-tag chk">Check</span><span class="rv-where">${E(x.lesson)} · ${E(objTitle(x.o))}</span><span class="rv-n">${R.i + 1} of ${R.ids.length}</span></div>
+        <p class="rv-tip">You've been getting better at this for a week. Two fresh questions to check it has stuck: type your answers, and they're marked for you.</p><div data-cq>Getting the questions…</div></article>`;
+      const box = host.querySelector("[data-cq]"); let qs = []; try { qs = await checkQs(u.k, x.o); } catch (e) { qs = []; }
+      if (!box.isConnected) return;
+      if (!qs.length) { box.innerHTML = `<p>There aren't check questions for this one yet. Your next unit test will check it.</p><div class="rv-acts"><button type="button" class="go" data-next>Next</button></div>`; box.querySelector("[data-next]").onclick = () => { done[revId(x)] = 1; R.i++; draw(); }; return; }
+      const ans = qs.map(() => []);
+      box.innerHTML = `<ol class="ut-qs">${qs.map((it, i) => `<li class="ut-q" data-i="${i}"><div class="ut-qh"><span class="ut-n">${i + 1}</span><p>${E(it.q.q)}</p><span class="ut-m">[${it.m} mark${it.m > 1 ? "s" : ""}]</span></div>${it.q.svg ? `<div class="ut-svg">${it.q.svg}</div>` : ""}<div class="ut-parts">${partsHTML(partsOf(it), "c" + i)}</div><div class="rv-res" data-res hidden></div></li>`).join("")}</ol>
+        <div class="rv-acts"><button type="button" class="go" data-mk>Mark my answers</button><span class="err" data-cerr></span></div>`;
+      box.querySelectorAll(".ut-p input").forEach((inp) => { const pe = inp.closest(".ut-p"), i = +pe.closest(".ut-q").dataset.i, j = +pe.dataset.j; inp.oninput = () => (ans[i][j] = inp.value.trim()); });
+      box.querySelectorAll(".ut-pick [data-v]").forEach((b) => { const pe = b.closest(".ut-p"), i = +pe.closest(".ut-q").dataset.i, j = +pe.dataset.j; b.onclick = () => { pe.querySelectorAll("[data-v]").forEach((z) => z.setAttribute("aria-pressed", String(z === b))); ans[i][j] = JSON.parse(b.dataset.v); }; });
+      box.querySelector("[data-mk]").onclick = async (e) => { const b = e.currentTarget, er = box.querySelector("[data-cerr]");
+        if (qs.some((it, i) => partsOf(it).some((_, j) => ans[i][j] === undefined || ans[i][j] === "")) && !er.dataset.sure) { er.dataset.sure = "1"; er.textContent = "Some boxes are empty. Press again to mark anyway."; return; }
+        b.disabled = true; let got = 0, max = 0;
+        qs.forEach((it, i) => { const [m, ok] = markParts(it, ans[i]); got += m; max += it.m; const li = box.querySelector(`.ut-q[data-i="${i}"]`), res = li.querySelector("[data-res]"); li.classList.add(m === it.m ? "ok" : m ? "part" : "no");
+          li.querySelectorAll("input, .ut-pick button").forEach((z) => (z.disabled = true)); res.hidden = false;
+          res.innerHTML = `<b>${m === it.m ? "✓ Right" : m ? `${m} of ${it.m}` : "✗ Not this time"}</b>${m === it.m ? "" : ` · the answer: ${partsOf(it).map((p) => E(rightAns(p))).join(", ")}`}${it.q.a && m !== it.m ? `<br><small>${E(it.q.a)}</small>` : ""}`; void ok; });
+        er.textContent = "Saving…";
+        try { const j = await post({ t: "mcheck", cls: me.cls, name: me.name, code: me.code, o: x.o, got, max, q: qs.map((it) => it.q.s).join(", ") }); if (!j || !j.ok) throw new Error("save");
+          if (Array.isArray(j.rows)) D.mastery = j.rows; er.textContent = ""; } catch (z) { er.textContent = "Couldn't save the check: it'll count next time you're online."; }
+        const r = (MST() || []).find((y) => y.o === x.o), verdict = !r ? "" : r.st === "secure" ? "✓ Secure now: well done, that gap is closed." : r.st === "needs" ? "This still needs work: it's back at the top of your list." : "Getting there: keep going and it'll come round again.";
+        done[revId(x)] = 1; const nx = document.createElement("div"); nx.className = "rv-acts"; nx.innerHTML = `<span><b>${got} of ${max}</b>${verdict ? " · " + E(verdict) : ""}</span><button type="button" class="go" data-next>Next</button>`; box.appendChild(nx);
+        nx.querySelector("[data-next]").onclick = () => { all = items(); R.ids = R.ids.filter((id) => byId(id) || id === revId(x)); R.i++; draw(); window.scrollTo(0, 0); }; };
     };
     draw();
   }
@@ -2573,7 +2628,7 @@ const HOME = (() => {
         ${D.rest ? `<div class="ut-warn rest"><b>You can take rest breaks.</b> The test opens full screen. If you leave it (another tab, minimising, closing the lid or leaving full screen), the test pauses and the clock stops. Come back to carry on.</div>`
           : `<div class="ut-warn"><b>Take the test in one go.</b> It opens full screen. Once you start, stay on it until you hand in. Switching to another tab or app, minimising, closing the lid, refreshing the page or leaving full screen <b>ends the test</b>: that attempt won't count, and your teacher sees that it was stopped. You can then start a new test with different questions.</div>`}
         ${choose ? `<div class="ut-calc" role="radiogroup" aria-label="Calculator"><label><input type="radio" name="calc" value="0" checked> Non-calculator</label><label><input type="radio" name="calc" value="1"> Calculator allowed</label></div>` : ""}
-        ${nRev ? `<div class="ut-rev"><p><b>🔁 You have ${nRev} mistake${nRev === 1 ? "" : "s"} from this unit to revise.</b> Going over them first is the quickest way to pick up marks.</p><button type="button" class="go" data-rev>Revise my mistakes first</button></div>` : ""}
+        ${nRev ? `<div class="ut-rev"><p><b>🔁 You have ${nRev} thing${nRev === 1 ? "" : "s"} to work on in this unit.</b> Going over them first is the quickest way to pick up marks.</p><button type="button" class="go" data-rev>Revise first</button></div>` : ""}
         <button type="button" class="${nRev ? "link ut-anyway" : "go"}" data-begin>${nRev ? "Start the test anyway" : "Start the test"}</button><div class="err" data-err role="alert"></div></section>`);
     { const rb = body.querySelector("[data-rev]"); if (rb) rb.onclick = () => revView(L, u); }
     body.querySelector("[data-begin]").onclick = async (e) => { const er = body.querySelector("[data-err]");
@@ -2663,7 +2718,7 @@ const HOME = (() => {
     const M = st.items.map((it, i) => markParts(it, st.ans[i])), marks = M.map((x) => x[0]), inTime = st.items.reduce((a, it, i) => a + markQ(it, snap[i]), 0), score = marks.reduce((a, b) => a + b, 0), max = st.items.reduce((a, it) => a + it.m, 0);
     const dg = st.items.map((it, i) => { const ps = partsOf(it), miss = it.v === "s" ? ps.findIndex((p, j) => j < ps.length - 1 && !M[i][1][j]) : -1; return [it.level, it.q.sp ? it.v : "", marks[i] === it.m ? 1 : 0, miss >= 0 ? ps[miss].sk || "" : "", it.key]; });
     const res = { unit: st.unit, unitName: st.name, score, max, inTime: secs > lim ? inTime : score, secs, calc: !!st.calc, dg,
-      items: st.items.map((it, i) => ({ l: it.lid, s: it.q.s, lv: it.level, v: it.q.sp ? it.v : "", m: it.m, got: marks[i], q: it.q.q, a: partsOf(it).map((p, j) => showAns(p, (st.ans[i] || [])[j])), r: partsOf(it).map(rightAns) })) };
+      items: st.items.map((it, i) => ({ l: it.lid, o: it.q.lo, s: it.q.s, lv: it.level, v: it.q.sp ? it.v : "", m: it.m, got: marks[i], q: it.q.q, a: partsOf(it).map((p, j) => showAns(p, (st.ans[i] || [])[j])), r: partsOf(it).map(rightAns) })) };
     lsSet(tHist(st.unit), lsGet(tHist(st.unit), []).concat([st.items.map((it) => it.key)]).slice(-4));
     const ver = lsGet(tVer(st.unit), {}); st.items.forEach((it) => { if (it.q.sp) ver[it.key] = it.v; }); lsSet(tVer(st.unit), ver); lsSet(tKey(st.unit), null);
     let sent = true; try { const j = await post(Object.assign({ t: "utest", cls: me.cls, name: me.name, code: me.code }, res)); if (!j || !j.ok) throw new Error(j && j.error); }
@@ -3015,6 +3070,78 @@ const ANALYSIS = (() => {
     ov.querySelector("[data-book]").onclick = () => { const u = ch.length ? ch[ch.length - 1].unit : F.unit; close(); BOOKS.book({ unit: u, cls: s.cls, name: s.name, key: KEY }); };
   }
   // ---- one student: every lesson's work, exit tickets, book questions, notes and what to work on ----
+  // ---- Strengths and weaknesses: the student's mastery record (one status per objective, built by the live class script from classwork,
+  // exit tickets, the teacher's marks, unit tests, Revise, Relearn, Fix it and the teacher's own judgement). Revise reads and writes the same record.
+  const MAST = (() => {
+    const NAME = { needs: "Needs work", improving: "Improving", developing: "Developing", secure: "Secure", none: "Not checked yet" }, ORDER = ["needs", "improving", "developing", "secure", "none"];
+    const SRC = { lesson: "Classwork", exit: "Exit ticket", exitB: "Exit ticket B", marked: "Your marks", fix: "Fix it", test: "Unit test", check: "Revise check", relearn: "Relearn", revise: "Revise", teacher: "Teacher's judgement" };
+    const dt = (t) => (t ? new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "2-digit" }) : "");
+    (() => { const st = document.createElement("style"); st.textContent = `
+.ms-card h2{margin:0}.ms-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 0 12px}.ms-top p{margin:4px 0 0;color:#4F6267;font-size:14px;max-width:760px}
+.ms-sum{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.ms-sum button{border:1.5px solid #DCE3E5;background:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-weight:600;font-size:14px;cursor:pointer;color:#0B1F24}.ms-sum button[aria-pressed=true]{border-color:#0F3D45;box-shadow:0 0 0 1px #0F3D45}
+.ms-sum b{margin-right:6px}.ms-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+.ms-st{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.st-needs .ms-dot,.ms-st.needs{background:#C2412D}.ms-st.needs{background:#FDECE9;color:#A8321F}.st-improving .ms-dot{background:#D99A1E}.ms-st.improving{background:#FFF3DC;color:#8A5A00}.st-developing .ms-dot{background:#4A6FB5}.ms-st.developing{background:#EAF0FB;color:#2E4C8F}.st-secure .ms-dot{background:#1F8A5B}.ms-st.secure{background:#E3F6EC;color:#1F6E46}.st-none .ms-dot{background:#B7C3C6}.ms-st.none{background:#F0F3F4;color:#5A6A6E}
+.ms-unit{margin:16px 0 6px;font-size:13px;font-weight:700;color:#4F6267;text-transform:none}
+.ms-row{display:grid;grid-template-columns:minmax(220px,2.2fr) 120px 110px minmax(180px,1.6fr) 96px;gap:12px;align-items:center;padding:10px 12px;border-top:1px solid #E6EDEE;cursor:pointer;background:#fff;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left;font:inherit;color:inherit}
+.ms-row:hover{background:#F7FAFA}.ms-row .t b{display:block;font-size:14.5px}.ms-row .t small{color:#4F6267;font-size:12.5px}
+.ms-bar{height:8px;border-radius:6px;background:#E8EEEF;overflow:hidden}.ms-bar i{display:block;height:100%;border-radius:6px;background:#0F3D45}.ms-pc{font-size:12px;color:#4F6267;margin-top:3px}
+.ms-src{display:flex;flex-wrap:wrap;gap:4px}.ms-src span{font-size:11.5px;font-weight:600;border-radius:6px;padding:2px 7px;background:#F0F4F5;color:#33464B;white-space:nowrap}.ms-src span.ind{background:#E4EEF0;color:#0F3D45}
+.ms-when{font-size:12.5px;color:#4F6267}.ms-when.over{color:#A8321F;font-weight:700}
+.ms-more{padding:4px 14px 14px;border-top:1px dashed #DCE3E5;background:#FAFCFC}
+.ms-hist{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0}.ms-hist .ar{color:#9FB3B7}.ms-hist small{color:#4F6267}
+.ms-ev{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 0}.ms-ev th,.ms-ev td{text-align:left;padding:5px 8px;border-top:1px solid #E6EDEE;vertical-align:top}.ms-ev th{font-size:12px;color:#4F6267;font-weight:600}
+.ms-judge{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 0}.ms-judge input{min-width:240px;height:36px;border:1.5px solid #C9D3D6;border-radius:8px;padding:0 10px;font:inherit}
+.ms-judge button{min-height:36px;padding:0 12px;border-radius:8px;border:1.5px solid #0F3D45;background:#fff;color:#0F3D45;font:inherit;font-weight:600;cursor:pointer}
+.ms-empty{color:#4F6267}.ms-key{font-size:12.5px;color:#4F6267;margin:12px 0 0}
+@media(max-width:900px){.ms-row{grid-template-columns:1fr 110px}.ms-row>:nth-child(3),.ms-row>:nth-child(4),.ms-row>:nth-child(5){display:none}}`; document.head.appendChild(st); })();
+    function title(o, r) { const [l, n] = String(o).split("#"), b = (window.BQBANK || {})[l]; return (b && b.objectives && b.objectives[+n - 1]) || (r && r.title) || (+n ? `L.O.${n}` : "The lesson as a whole"); }
+    function lessonOf(o, links) { const l = String(o).split("#")[0], x = (links || []).find((y) => String(y.id).toUpperCase() === l), b = (window.BQBANK || {})[l]; return { id: l, title: (x && x.title) || (b && b.title) || l, unit: (x && x.unit) || l.replace(/-L\d+$/, "") }; }
+    const srcChips = (by) => Object.keys(SRC).filter((k) => by[k]).map((k) => `<span class="${["exit", "marked", "fix", "test", "check", "teacher"].includes(k) ? "ind" : ""}" title="${E(SRC[k])}: ${by[k][0]} of ${by[k][1]} (${by[k][2]} time${by[k][2] === 1 ? "" : "s"}, latest ${dt(by[k][3])})">${E(SRC[k])} ${Math.round((100 * by[k][0]) / Math.max(1, by[k][1]))}%</span>`).join("");
+    const whenLine = (r) => r.st === "needs" ? `Since ${dt(r.flag || r.nd)}` : r.st === "improving" ? (r.over ? `Check overdue (${dt(r.due)})` : `Check due ${dt(r.due)}`) : r.st === "secure" && r.res ? `Resolved ${dt(r.res)}` : r.hist && r.hist.length ? `Since ${dt(r.hist[r.hist.length - 1][0])}` : "";
+    async function mount(host, cls, name, ctx) {
+      const box = host.querySelector("[data-mast]"); if (!box) return;
+      box.innerHTML = `<section class="card ms-card"><h2>Strengths and weaknesses</h2><p class="muted">Loading their record…</p></section>`;
+      let j = null; try { j = await HOME.get({ t: "mastery", key: ctx.key, user: ctx.user, cls, name, ev: 1 }); } catch (e) { j = null; }
+      if (!box.isConnected) return;
+      if (!j || !j.ok || j.hello) { box.innerHTML = !j || j.hello || j.error === "unknown" ? `<section class="card ms-card"><h2>Strengths and weaknesses</h2><p class="ms-empty">This needs the updated live class script (13 Dec 2026 x). Until it's deployed, "What to work on" below comes from their latest hand-ins only.</p></section>` : ""; return; }
+      const rows = j.rows || [], ev = j.ev || [], F = { st: "" };
+      // What to work on and the objectives tile now read the same record
+      const work = host.querySelector("[data-mwork]"), tileH = host.querySelector("[data-mobj]");
+      if (rows.length) {
+        const need = rows.filter((r) => r.st === "needs").sort((a, b) => (a.flag || 0) - (b.flag || 0)), due = rows.filter((r) => r.st === "improving").sort((a, b) => b.over - a.over || a.due - b.due);
+        if (work) work.innerHTML = `<h2>What to work on</h2>${need.length + due.length ? `<ul class="facts">${need.concat(due).slice(0, 8).map((r) => { const L = lessonOf(r.o, ctx.links); return `<li><span class="ms-st ${r.st}">${NAME[r.st]}</span> <b>${E(title(r.o, r))}</b> <span class="muted">${E(L.id)} · ${E(whenLine(r))}</span></li>`; }).join("")}</ul><p class="tiny">From their mastery record: the same list Revise works through with them.</p>` : `<p class="muted">Nothing needs work right now.</p>`}`;
+        if (tileH) tileH.innerHTML = `<div class="kpi"><b>${rows.filter((r) => r.st === "secure").length}/${rows.filter((r) => r.st !== "none").length}</b><span>Secure objectives</span><small>${rows.filter((r) => r.st === "needs").length} need work</small></div>`;
+      }
+      const draw = () => {
+        const n = {}; rows.forEach((r) => (n[r.st] = (n[r.st] || 0) + 1));
+        const list = rows.filter((r) => !F.st || r.st === F.st).sort((a, b) => { const la = lessonOf(a.o, ctx.links), lb = lessonOf(b.o, ctx.links); return lnum(la.id) - lnum(lb.id) || la.id.localeCompare(lb.id) || a.o.localeCompare(b.o); });
+        const units = [...new Set(list.map((r) => lessonOf(r.o, ctx.links).unit))];
+        box.innerHTML = `<section class="card ms-card"><div class="ms-top"><div><h2>Strengths and weaknesses</h2><p>Every objective they've met, from all their work: classwork, exit tickets, your marks, unit tests and Revise. Revise works through the same record with them. Click an objective to see how it got there.</p></div>${ctx.own && !rows.length ? `<button type="button" class="ghost dark" data-mbf>Build the record from earlier work</button>` : ""}</div>
+          ${rows.length ? `<div class="ms-sum">${[["", "All", rows.length]].concat(ORDER.filter((k) => n[k]).map((k) => [k, NAME[k], n[k]])).map(([k, l, c]) => `<button type="button" class="st-${k || "all"}" data-mf="${k}" aria-pressed="${F.st === k}">${k ? '<span class="ms-dot"></span>' : ""}<b>${c}</b>${E(l)}</button>`).join("")}</div>
+          ${units.map((u) => `<div class="ms-unit">${E(u)}</div>${list.filter((r) => lessonOf(r.o, ctx.links).unit === u).map((r) => { const L = lessonOf(r.o, ctx.links), sc = r.s === null || r.s === undefined ? null : Math.round(r.s * 100);
+            return `<button type="button" class="ms-row" data-mo="${E(r.o)}" aria-expanded="false"><span class="t"><b>${E(title(r.o, r))}</b><small>${E(L.id)} · ${E(L.title)}${+r.o.split("#")[1] ? ` · L.O.${r.o.split("#")[1]}` : ""}</small></span><span><span class="ms-st ${r.st}">${NAME[r.st]}</span></span>
+              <span>${sc === null ? "" : `<div class="ms-bar"><i style="width:${sc}%"></i></div><div class="ms-pc">${sc}%</div>`}</span><span class="ms-src">${srcChips(r.by || {})}</span><span class="ms-when${r.over ? " over" : ""}">${E(whenLine(r))}</span></button><div class="ms-more" data-mm="${E(r.o)}" hidden></div>`; }).join("")}`).join("")}
+          <p class="ms-key">Needs work: under ${Math.round(100 * j.rules.needs)}%. Secure: ${Math.round(100 * j.rules.secure)}% or more. Once something needs work, it only counts as secure again after a check they can't mark themselves (an exit ticket, your marks, a unit test or a Revise check marked by the computer) at least ${j.rules.gapDays} days after it was flagged; until then it shows as Improving. Your own judgement counts straight away. Highlighted sources are those checks.</p>`
+          : `<p class="ms-empty">Nothing recorded yet. Their record fills in as they hand in lessons, take unit tests and revise.${ctx.own ? " To include work from before the record existed, use the button." : ""}</p>`}</section>`;
+        box.querySelectorAll("[data-mf]").forEach((b) => (b.onclick = () => { F.st = b.dataset.mf; draw(); }));
+        box.querySelectorAll("[data-mo]").forEach((b) => (b.onclick = () => { const o = b.dataset.mo, m = box.querySelector(`[data-mm="${CSS.escape(o)}"]`), open = m.hidden; m.hidden = !open; b.setAttribute("aria-expanded", String(open)); if (open) more(m, rows.find((r) => r.o === o)); }));
+        const bf = box.querySelector("[data-mbf]"); if (bf) bf.onclick = async () => { bf.disabled = true; bf.textContent = "Building… (this can take a minute)";
+          try { const r = await HOME.post({ t: "mbackfill", key: ctx.key, user: ctx.user }); if (!r.ok && r.error !== "done") throw new Error(); mount(host, cls, name, ctx); } catch (e) { bf.disabled = false; bf.textContent = "Couldn't build it: try again"; } };
+      };
+      const more = (m, r) => {
+        const h = (r.hist || []).map((x) => `<span class="ms-st ${x[1]}">${NAME[x[1]] || x[1]}</span><small>${dt(x[0])} · ${E(SRC[x[2]] || x[2])}</small>`).join('<span class="ar">→</span>');
+        const mine = ev.filter((e) => e.o === r.o).slice().reverse();
+        m.innerHTML = `<div class="ms-hist">${h || '<small>No changes yet.</small>'}</div>
+          <table class="ms-ev"><thead><tr><th>When</th><th>From</th><th>Result</th><th>Detail</th></tr></thead><tbody>${mine.map((e) => `<tr><td>${dt(e.t)}</td><td>${E(SRC[e.src] || e.src)}</td><td>${e.out ? `${+(+e.right).toFixed(1)} of ${e.out}` : "taken back"}</td><td>${E(e.d || "")}${e.by && e.by !== name && e.src !== "lesson" ? ` <span class="muted">· ${E(e.by)}</span>` : ""}</td></tr>`).join("")}</tbody></table>
+          ${ctx.canEdit ? `<div class="ms-judge"><input type="text" maxlength="200" placeholder="A note on your judgement (optional)" data-jn><button type="button" data-jv="secure">They're secure on this</button><button type="button" data-jv="needs">This needs work</button>${(r.by || {}).teacher ? `<button type="button" data-jv="">Take back my judgement</button>` : ""}<span class="err" data-je></span></div>` : ""}`;
+        m.querySelectorAll("[data-jv]").forEach((b) => (b.onclick = async () => { const er = m.querySelector("[data-je]"); er.textContent = "Saving…";
+          try { const x = await HOME.post({ t: "mjudge", key: ctx.key, user: ctx.user, cls, name, o: r.o, v: b.dataset.jv, note: m.querySelector("[data-jn]").value.trim() }); if (!x || !x.ok) throw new Error(); mount(host, cls, name, ctx); } catch (e) { er.textContent = "Couldn't save. Try again."; } }));
+      };
+      draw();
+    }
+    return { mount };
+  })();
   async function student(host, cls, name, ctx) {
     KEY = ctx.key; USER = ctx.user || ""; STAFF_DATA = ctx.staff || STAFF_DATA;
     host.innerHTML = `<div class="shead"><div><h1>${E(firstLast(name))}</h1><p class="ldg">Loading their work…</p></div></div>`;
@@ -3039,12 +3166,13 @@ const ANALYSIS = (() => {
     const tot = mine.reduce((a, c) => { ((c.stats && c.stats.los) || []).forEach((o) => { a.t += o.tried; a.f += o.first; }); ((c.stats && c.stats.exit) || []).forEach((x) => { if (x.res) { a.e++; if (x.res === 1) a.eo++; } }); return a; }, { t: 0, f: 0, e: 0, eo: 0 });
     const F = { u: "", s: "" };
     host.innerHTML = `<div class="shead"><div><button type="button" class="link" data-back>← Back</button><h1>${E(firstLast(name))}</h1><p>${E(cls)}${groups.length ? ` · ${E(groups.join(", "))}` : ""}</p></div><div class="dvbtn"><button type="button" class="ghost dark" data-book>📚 Their book</button>${canEdit ? `<button type="button" class="ghost dark" data-note>✉ Send a note</button>` : ""}</div></div>
-      <section class="kpis small">${tile(`${mine.filter((c) => c.handed).length}/${rows.filter((r) => st(r) !== "new" || r.c).length || rows.length}`, "Lessons handed in")}${tile(P(pct(tot.f, tot.t)), "Right first time", `${tot.f} of ${tot.t} answers`, rag(pct(tot.f, tot.t)))}${tile(P(pct(tot.eo, tot.e)), "Exit tickets right", `${tot.eo} of ${tot.e}`, rag(pct(tot.eo, tot.e)))}${tile(`${objs.filter((x) => x.v === "done").length}/${objs.length}`, "Secure objectives")}</section>
+      <section class="kpis small">${tile(`${mine.filter((c) => c.handed).length}/${rows.filter((r) => st(r) !== "new" || r.c).length || rows.length}`, "Lessons handed in")}${tile(P(pct(tot.f, tot.t)), "Right first time", `${tot.f} of ${tot.t} answers`, rag(pct(tot.f, tot.t)))}${tile(P(pct(tot.eo, tot.e)), "Exit tickets right", `${tot.eo} of ${tot.e}`, rag(pct(tot.eo, tot.e)))}${`<div data-mobj>${tile(`${objs.filter((x) => x.v === "done").length}/${objs.length}`, "Secure objectives")}</div>`}</section>
       <div data-compose></div>
+      <div data-mast></div>
       ${(() => { try { return homeCard(cls, name); } catch (e) { return ""; } })()}
       <section class="card"><div class="allh"><h2>Lessons</h2><div class="lfil">${units.length > 1 ? `<select data-fu aria-label="Unit"><option value="">All units</option>${units.map((u) => `<option>${E(u)}</option>`).join("")}</select>` : ""}<div class="seg">${[["", "All"], ["done", "Handed in"], ["going", "In progress"], ["missed", "Missed"], ["new", "Not started"]].map(([v, l]) => `<button type="button" data-fs="${v}" aria-pressed="${v === ""}">${l}</button>`).join("")}</div></div></div>
         <div class="tscroll"><table class="sts stud"><thead><tr><th>Lesson</th><th>Status</th><th>Right first time</th><th>Exit ticket</th><th>Book question</th><th>Feedback</th><th></th></tr></thead><tbody data-rows></tbody></table></div><p class="tiny">Exit ticket: ✓ right first time · ✓* right after a retry · ✗ not right · ● the student was certain (a ✗ with ● points to a misconception).</p></section>
-      <div class="two"><section class="card"><h2>What to work on</h2>${todo.length ? `<ul class="facts">${todo.map((x) => `<li><span class="st ${x.v}">${x.v === "bad" ? "Needs work" : "Getting there"}</span> <b>${E(x.head)}</b> <span class="muted">${E(x.lesson)} · ${x.o.first}/${x.o.tried} right first time${x.ex && x.ex.res ? `, exit ticket ${x.ex.res === 1 ? "right" : x.ex.res === 2 ? "right after a retry" : "not right"}` : ""}</span></li>`).join("")}</ul>` : `<p class="muted">${objs.length ? "Every objective so far is secure." : "Nothing recorded yet."}</p>`}</section>
+      <div class="two"><section class="card" data-mwork><h2>What to work on</h2>${todo.length ? `<ul class="facts">${todo.map((x) => `<li><span class="st ${x.v}">${x.v === "bad" ? "Needs work" : "Getting there"}</span> <b>${E(x.head)}</b> <span class="muted">${E(x.lesson)} · ${x.o.first}/${x.o.tried} right first time${x.ex && x.ex.res ? `, exit ticket ${x.ex.res === 1 ? "right" : x.ex.res === 2 ? "right after a retry" : "not right"}` : ""}</span></li>`).join("")}</ul>` : `<p class="muted">${objs.length ? "Every objective so far is secure." : "Nothing recorded yet."}</p>`}</section>
         <section class="card"><h2>Book questions</h2>${bqs.length ? `<ul class="facts">${bqs.sort((a, b) => b.at - a.at).map((b) => `<li><b>${E(b.lesson)}</b> attempt ${b.attempt} · ${when(b.at)} <span class="st ${b.status === "correct" ? "done" : b.status === "waiting" ? "going" : "bad"}">${b.status === "correct" ? "Correct" : b.status === "waiting" ? "To mark" : "Not yet"}</span>${b.fb ? `<br><span class="muted">“${E(b.fb)}”</span>` : ""}</li>`).join("")}</ul>${canEdit && bqs.some((b) => b.status === "waiting") ? `<button type="button" class="ghost dark" data-markit>Mark their book questions</button>` : ""}` : `<p class="muted">None answered yet.</p>`}</section></div>
       <section class="card"><h2>Notes</h2>${notes.length ? notes.sort((a, b) => b.at - a.at).map((n) => { const r = reps.find((x) => x.id === n.id); return `<div class="objrow"><b>${when(n.at)}</b><small>${n.name ? "To them" : "To the class"}${n.ask ? " · needs an answer" : ""}${r && r.seen ? " · seen" : ""}</small><p class="nt" style="flex-basis:100%;margin:2px 0 4px">${E(n.text || "")}</p>${r && r.text ? `<p style="flex-basis:100%;margin:0" class="muted"><b>Their answer:</b> ${E(r.text)}</p>` : ""}</div>`; }).join("") : `<p class="muted">No notes yet.</p>`}</section>`;
     const drawRows = () => { const list = rows.filter((r) => (!F.u || r.unit === F.u) && (!F.s || st(r) === F.s));
@@ -3054,6 +3182,7 @@ const ANALYSIS = (() => {
     const fu = host.querySelector("[data-fu]"); if (fu) fu.onchange = () => { F.u = fu.value; drawRows(); };
     host.querySelectorAll("[data-fs]").forEach((b) => (b.onclick = () => { F.s = b.dataset.fs; host.querySelectorAll("[data-fs]").forEach((z) => z.setAttribute("aria-pressed", z === b)); drawRows(); }));
     drawRows();
+    MAST.mount(host, cls, name, { canEdit, own: S.role === "owner" || !S.role || ctx.own, links, key: KEY, user: USER });
     host.querySelector("[data-back]").onclick = () => (ctx.back ? ctx.back() : null);
     host.querySelector("[data-book]").onclick = () => { const u = mine.length ? mine[mine.length - 1].unit : (rows[0] && rows[0].unitKey) || ""; BOOKS.book({ unit: u, cls, name, key: KEY }); };
     const mk = host.querySelector("[data-markit]"); if (mk && ctx.mark) mk.onclick = () => ctx.mark(cls, name);

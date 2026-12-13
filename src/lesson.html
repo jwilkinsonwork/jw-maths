@@ -6849,6 +6849,9 @@ function handinHTML(name, cls, score) {
 const UNIT = { id: L.unitId || ((/^U\d+/i.exec(L.id) || [])[0] || "").toUpperCase() || "Unit", title: String(L.unit || "").replace(/^Year\s*\d+\s*·\s*/i, "") };
 function bookChapter(score) { return { unit: UNIT.id, unitTitle: UNIT.title, title: texPlain(L.title), summary: score, html: recordSummary() + workbookHTML(true), stats: chapterStats() }; }
 // what the "What to work on" page needs: for each objective, how the questions went (first time, after more tries, not yet), the exit ticket, and examples to look at again
+// which L.O. a question belongs to (1, 2 …), or 0 when it isn't one L.O.'s (the Do Now): feeds each student's mastery record
+function qObj(k) { k = String(k || "").split("~")[0]; let m = /^(?:a|prob|exA|exB|mc|peer|hinge|cc)(\d+)/.exec(k); if (m) return +m[1] + 1;
+  m = /^tp-(\w+)-(\d+)$/.exec(k); const row = m && L.tiered && L.tiered[m[1]] && L.tiered[m[1]][+m[2]], lo = row && /(\d+)/.exec(String(row[0] || "")); return lo ? +lo[1] : 0; }
 function chapterStats() {
   const firstOk = (k) => { const st = state[k] || {}; return st.log && st.log.length ? (st.log[0].ok ? 1 : st.log.some((x) => x.ok) ? 2 : 3) : 0; }; // 1 first time, 2 later, 3 not yet, 0 not tried
   const ex = (k) => { const st = state[k] || {}, Q = QTEXT[k] || {}, last = st.log && st.log.length ? st.log[st.log.length - 1] : null; return { q: texPlain(st.q || Q.q || "").slice(0, 220), a: texPlain(st.a || "").slice(0, 140), gave: last ? last.v.join(" | ").slice(0, 80) : "" }; };
@@ -6885,7 +6888,7 @@ function chapterStats() {
     return r; })();
   let qs = []; try { const allT = ts.slice().sort((x, y) => x - y), when = (k) => { const st = state[k] || {}, lg = (Array.isArray(st.log) ? st.log : []).map((x) => x && x.t).filter(Boolean); if (st.shownAt) lg.push(st.shownAt); if (st.markedAt) lg.push(st.markedAt); return lg.length ? [Math.min(...lg), Math.max(...lg), Array.isArray(st.log) ? st.log.length : st.tries || 0] : [0, 0, st.tries || 0]; };
     qs = gather().filter((r) => r.key && /^(donow|p\d+|practice|exit)$/.test(secOfKey(r.key) || "")).map((r) => { const [t0, t1, n] = when(r.key), prev = t0 ? allT.filter((x) => x < t0).pop() : 0;
-      return { k: r.key, s: r.sec, l: r.label, r: r.ok ? ((r.first !== undefined ? r.first : r.status && /first try|Correct$|Marked ✓/.test(r.status)) ? 1 : 2) : r.tried ? 3 : 0, n, t0, t1, g: t0 && prev ? Math.round((t0 - prev) / 1000) : null }; }).slice(0, 150); } catch (e) { qs = []; } // n: tries; t0/t1: first and last answer; g: seconds since the answer before it
+      return { k: r.key, s: r.sec, l: r.label, o: qObj(r.key), r: r.ok ? ((r.first !== undefined ? r.first : r.status && /first try|Correct$|Marked ✓/.test(r.status)) ? 1 : 2) : r.tried ? 3 : 0, n, t0, t1, g: t0 && prev ? Math.round((t0 - prev) / 1000) : null }; }).slice(0, 150); } catch (e) { qs = []; } // n: tries; t0/t1: first and last answer; g: seconds since the answer before it
   let req = []; try { req = reqItems(); } catch (e) { req = []; }
   return { v: 5, los, exit, dn, fb, tiers, mc, exitB, time, ext, help, prac, qs, req, pads: Object.keys(state.np || {}).filter((k) => NP.has(k)).length, np: (() => { try { const S = NP.set(); return { paper: S.paper, style: S.style, gap: S.gap, pen: S.pen, size: S.size, left: S.left, font: S.font, steady: S.steady }; } catch (e) { return null; } })() }; // np: their notepad settings, so Fix my mistakes and the teacher's marking use the same paper
 }

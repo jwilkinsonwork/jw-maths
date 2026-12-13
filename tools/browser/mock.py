@@ -188,6 +188,12 @@ def dn_make(cls, L, mode):
     DNS[(cls, L)] = {"mode": mode, "made": now_ms(), "qs": qs}; return DNS[(cls, L)]
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
+    def mast(self, f, a):  # the real Code.gs mastery code (tools/tests mastsrv.js on port 8788)
+        import urllib.request
+        try:
+            rq = urllib.request.Request("http://127.0.0.1:8788/", data=json.dumps({"f": f, "a": a}).encode(), headers={"Content-Type": "application/json"})
+            return json.loads(urllib.request.urlopen(rq, timeout=10).read())
+        except Exception as e: return {"ok": False, "error": "mastery bridge: " + str(e)}
     def send(self, o):
         b = json.dumps(o).encode(); self.send_response(200); self.send_header("Content-Type","application/json"); self.send_header("Access-Control-Allow-Origin","*"); self.end_headers(); self.wfile.write(b)
     def do_GET(self):
@@ -196,6 +202,14 @@ class H(BaseHTTPRequestHandler):
         if urlparse(self.path).path.startswith("/page/"):  # test pages, served over http like Google Sites
             b = open("/tmp/bu/" + os.path.basename(urlparse(self.path).path), "rb").read(); self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8"); self.end_headers(); self.wfile.write(b); return
         if urlparse(self.path).path.endswith("/rt"): return self.send({"v": rt_get(q.get("path", ""))})
+        if q.get("t") in ("mastery", "masteryclass") and not os.environ.get("OLD"):
+            w = who(q) if q.get("key") else None
+            if q.get("key") and not w: return self.send({"ok": False, "error": "key"})
+            a = dict(q); a["role"] = w["role"] if w else ""
+            if not w: a.pop("key", None)
+            return self.send(self.mast("masteryGet" if q["t"] == "mastery" else "masteryClass", a))
+        if q.get("t") == "__mdays": return self.send(self.mast("__days", {"days": float(q.get("days", 0))}))
+        if q.get("t") == "__mreset": return self.send(self.mast("__reset", {}))
         if os.environ.get("OLD") and q.get("t") in ("shelf", "codes", "check", "classes", "mybooks", "book"): return self.send({"ok": True, "hello": "JW Maths live class is running."})
         if q.get("t") == "live":
             if q.get("key") != KEY: return self.send({"ok": False, "error": "key"})
@@ -363,7 +377,8 @@ class H(BaseHTTPRequestHandler):
             lv = EXTRA.get(c + "|" + nk(n), {}).get("level")
             due = {"level": rule_of(c)["level"] if lv is None else lv, "thr": rule_of(c)["thr"], "sets": [{"lesson": x["lesson"], "title": x["title"], "at": x["at"], "due": x["due"]} for x in SETS if x["cls"] == c and (c + "|" + nk(n) + "|" + x["lesson"]) not in EXCUSED]}
             rest = any(str(g).lower() == "rest breaks" for g in EXTRA.get(ekey(c, n), {}).get("groups", []))
-            return self.send({"ok": True, "rev": [r for r in REVS if r["cls"] == c and r["name"].lower() == n.lower()], "rest": rest, "due": due, "redo": [r for r in redo_of(c, n) if r["status"] in ("open", "done")], "parent": parent, "rows": [b["row"] for b in BOOKS if b["row"][3] == c and nk(b["row"][4]) == nk(n)], "stats": {b["row"][7]: json.dumps(b.get("stats")) for b in BOOKS if b["row"][3] == c and nk(b["row"][4]) == nk(n) and b.get("stats")}, "notes": notes, "bq": bq, "tests": [{k: t.get(k) for k in ("unit", "at", "score", "max", "inTime", "secs", "dg")} for t in UTESTS if t["cls"] == c and nk(t["name"]) == nk(n)], "links": LINKS, "settings": SETTINGS, "classLessons": cl, "qf": [dict(x, ink="1" if x.get("ink") else "") for x in QF if x["cls"] == c and nk(x["name"]) == nk(n) and x["kind"] != "ok"]})
+            mst = [] if os.environ.get("OLD") else (self.mast("__rows", {"cls": c, "name": n}).get("rows") or [])
+            return self.send({"ok": True, "mastery": mst, "rev": [r for r in REVS if r["cls"] == c and r["name"].lower() == n.lower()], "rest": rest, "due": due, "redo": [r for r in redo_of(c, n) if r["status"] in ("open", "done")], "parent": parent, "rows": [b["row"] for b in BOOKS if b["row"][3] == c and nk(b["row"][4]) == nk(n)], "stats": {b["row"][7]: json.dumps(b.get("stats")) for b in BOOKS if b["row"][3] == c and nk(b["row"][4]) == nk(n) and b.get("stats")}, "notes": notes, "bq": bq, "tests": [{k: t.get(k) for k in ("unit", "at", "score", "max", "inTime", "secs", "dg")} for t in UTESTS if t["cls"] == c and nk(t["name"]) == nk(n)], "links": LINKS, "settings": SETTINGS, "classLessons": cl, "qf": [dict(x, ink="1" if x.get("ink") else "") for x in QF if x["cls"] == c and nk(x["name"]) == nk(n) and x["kind"] != "ok"]})
         if q.get("t") == "staff":
             w = who(q)
             if not w: return self.send({"ok": False, "error": "key"})
@@ -514,6 +529,16 @@ class H(BaseHTTPRequestHandler):
         d = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
         if urlparse(self.path).path.endswith("/rt"): return self.rt_post(d)
         if os.environ.get("SCRIPT_DELAY") and urlparse(self.path).path.endswith("/exec"): import time as _t; _t.sleep(float(os.environ["SCRIPT_DELAY"]))
+        if d.get("t") in ("mjudge", "mcheck", "mbackfill", "mrebuild"):
+            w = who(d) if d.get("key") else None
+            if d["t"] != "mcheck" and not w: return self.send({"ok": False, "error": "key"})
+            a = dict(d); a["role"] = w["role"] if w else ""
+            if not w: a.pop("key", None)
+            return self.send(self.mast({"mjudge": "masteryJudge", "mcheck": "masteryCheck", "mbackfill": "masteryBackfill", "mrebuild": "masteryRebuild"}[d["t"]], a))
+        if d.get("t") == "rev" and not d.get("key"): self.mast("revSave", d)
+        if d.get("t") == "utest": self.mast("utSubmit", d)
+        if d.get("t") == "relearn": self.mast("relearnSave", d)
+        if d.get("t") == "handin" and isinstance(d.get("chapter"), dict): self.mast("__handin", {"cls": d.get("cls"), "name": d.get("name"), "lesson": d.get("lesson"), "stats": d["chapter"].get("stats") or {}})
         if d.get("t") in ("beat", "bye"):
             import datetime as _dt
             def school_at(ms):

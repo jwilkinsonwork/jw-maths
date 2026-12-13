@@ -823,65 +823,93 @@ const HOME = (() => {
     const U = testUnits(L), mine = D.tests || [];
     const body = view("Unit tests", `${TEST_N.easy + TEST_N.medium + TEST_N.hard} questions from the lessons you've had in a unit, easy first and harder at the end; harder questions are worth more marks. Aim to finish in ${TEST_MIN} minutes. Nothing is marked until you hand in the whole test; then you see your marks and how to do any you got wrong. Take it as often as you like: the questions change every time.`,
       U.length ? U.map((u) => { const t = mine.filter((x) => x.unit === u.k), best = t.length ? Math.max(...t.map((x) => x.score)) : null, last = t[t.length - 1], going = lsGet(tKey(u.k), null), G = diagGroup(t), rl = revLeft(u.k).length;
-        return `<section class="ut"><div><h3>${E(u.name)}</h3><p>${u.ls.length} lesson${u.ls.length === 1 ? "" : "s"} · ${t.length ? `${t.length} attempt${t.length === 1 ? "" : "s"} · best ${best}/${last.max} · last ${day(last.at)}` : "not tried yet"}${t.length ? ` · <b>${E(G.title)}</b>` : ""}</p></div><span class="ut-btns">${rl ? `<button type="button" class="link ut-revb" data-rev="${E(u.k)}">🔁 Revise ${rl} mistake${rl === 1 ? "" : "s"} first</button>` : ""}${G.g === "planning" ? `<button type="button" class="link" data-plan="${E(u.k)}">Practise planning</button>` : ""}<button type="button" class="opn" data-ut="${E(u.k)}">${going ? "Carry on" : t.length ? "Try again" : "Start"}</button></span></section>`; }).join("")
+        return `<section class="ut"><div><h3>${E(u.name)}</h3><p>${u.ls.length} lesson${u.ls.length === 1 ? "" : "s"} · ${t.length ? `${t.length} attempt${t.length === 1 ? "" : "s"} · best ${best}/${last.max} · last ${day(last.at)}` : "not tried yet"}${t.length ? ` · <b>${E(G.title)}</b>` : ""}</p></div><span class="ut-btns">${rl ? `<button type="button" class="link ut-revb" data-rev="${E(u.k)}">🔁 Revise first: ${rl} to work on</button>` : ""}${G.g === "planning" ? `<button type="button" class="link" data-plan="${E(u.k)}">Practise planning</button>` : ""}<button type="button" class="opn" data-ut="${E(u.k)}">${going ? "Carry on" : t.length ? "Try again" : "Start"}</button></span></section>`; }).join("")
         : `<section class="card msg">No unit tests yet. They appear here when your teacher has put lessons on your page.</section>`);
     body.querySelectorAll("[data-ut]").forEach((b) => (b.onclick = () => testStart(L, U.find((u) => u.k === b.dataset.ut))));
     body.querySelectorAll("[data-plan]").forEach((b) => (b.onclick = () => planView(L, U.find((u) => u.k === b.dataset.plan))));
     body.querySelectorAll("[data-rev]").forEach((b) => (b.onclick = () => revView(L, U.find((u) => u.k === b.dataset.rev))));
   }
-  // ---- My mistakes: before a unit test, the questions from the unit's lessons that weren't right first time (Do Now left out) ----
-  // Each student gets them in their own random order, still-wrong ones first. They try each on paper, check the answer and say whether they got it.
-  // "Got it" is saved (on the device and to the live class script) so the teacher can see how much they revised before the test.
+  // ---- My mistakes (Revise): what to work on comes from the student's mastery record, one status per objective (the same record the
+  // teacher's Student profile shows). Needs work first (oldest first), then objectives whose week-on check is due, then the rest still
+  // improving or developing. A mistake on an objective that's now secure is done with. An objective that needs work but has no mistake of
+  // its own here (it showed up in a unit test) gets a question from its lesson. A due check is two fresh questions from the unit test bank,
+  // marked by the computer: that's what can close a gap (Revise "Got it" on its own only takes it as far as Improving).
+  // Without the record (an older live class script), it works as before: every question not right first time.
   const REV_SKIP = /^(dn|mc|hinge|kw|bu|peer|wd)/, REVQ = {};
+  const MST = () => (Array.isArray(D.mastery) && D.mastery.length ? D.mastery : null);
+  const objKey = (lesson, k, o) => { lesson = String(lesson || "").toUpperCase(); if (o) return lesson + "#" + o; const m = /^(?:a|prob|exA|exB|mc|peer|hinge|cc)(\d+)/.exec(String(k || "")); return lesson + "#" + (m ? +m[1] + 1 : 0); };
+  const objTitle = (o) => { const [l, n] = String(o).split("#"), b = (window.BQBANK || {})[l], r = (MST() || []).find((x) => x.o === o); return (b && b.objectives && b.objectives[+n - 1]) || (r && r.title) || (+n ? `L.O.${n}` : "the lesson as a whole"); };
+  const ST_NAME = { needs: "Needs work", improving: "Improving", developing: "Developing", secure: "Secure", none: "Not checked yet" };
   function revItems(S, uk) {
-    const out = []; Object.keys(S).forEach((lid) => { if (unitKey(lid) !== uk) return;
-      arr((S[lid].s || {}).qs).forEach((x) => { if (!x || !x.k || (x.r !== 2 && x.r !== 3) || REV_SKIP.test(String(x.k).split("~")[0])) return; out.push({ lesson: lid, title: S[lid].title, k: String(x.k), r: x.r }); }); });
-    return out;
+    const raw = []; Object.keys(S).forEach((lid) => { if (unitKey(lid) !== uk) return;
+      arr((S[lid].s || {}).qs).forEach((x) => { if (!x || !x.k || (x.r !== 2 && x.r !== 3) || REV_SKIP.test(String(x.k).split("~")[0])) return; raw.push({ lesson: lid, title: S[lid].title, k: String(x.k), r: x.r, o: objKey(lid, String(x.k).split("~")[0], x.o) }); }); });
+    const M = MST(); if (!M) return raw;
+    const by = {}; M.forEach((r) => (by[r.o] = r));
+    const items = raw.filter((x) => !by[x.o] || by[x.o].st !== "secure"); // mistakes on an objective that's secure now are done with
+    M.forEach((r) => { const [lid, n] = r.o.split("#"); if (r.st !== "needs" || !+n || unitKey(lid) !== uk || items.some((x) => x.o === r.o)) return;
+      items.push({ lesson: lid, title: (S[lid] && S[lid].title) || "", k: `a${+n - 1}-yellow-0`, r: 3, o: r.o, fresh: 1 }); }); // needs work from a unit test: a question from its lesson
+    items.forEach((x) => { const r = by[x.o]; x.rank = !r ? 2 : r.st === "needs" ? 0 : r.st === "improving" ? 3 : 4; x.flag = r ? r.flag || r.nd || 0 : 0; x.nd = r ? r.nd || 0 : 0; });
+    return items;
   }
-  const revId = (x) => String(x.lesson).toUpperCase() + "|" + x.k, revKey = () => "jw-rev:" + myKey();
+  // objectives in this unit whose week-on check is due: Revise checks them with fresh, computer-marked questions
+  const revChecks = (uk) => (MST() || []).filter((r) => r.st === "improving" && r.over && unitKey(r.o.split("#")[0]) === uk && +r.o.split("#")[1] > 0).map((r) => ({ check: 1, o: r.o, lesson: r.o.split("#")[0], rank: 1, flag: r.flag || 0 }));
+  const revId = (x) => (x.check ? "C|" + x.o : String(x.lesson).toUpperCase() + "|" + x.k), revKey = () => "jw-rev:" + myKey();
   function revState() {
     const m = {}; (D.rev || []).forEach((r) => { const id = revId(r); if (!m[id] || r.at > m[id].at) m[id] = { st: r.st, at: r.at, sent: 1 }; });
     const loc = lsGet(revKey(), {}); Object.keys(loc).forEach((id) => { if (!m[id] || loc[id].at > m[id].at) m[id] = loc[id]; }); return m;
   }
-  const revLeft = (uk) => { if (me.parent || !hasStats()) return []; const st = revState(); return revItems(myStats(), uk).filter((x) => !(st[revId(x)] && st[revId(x)].st === "got")); };
+  const isGotIn = (st, x) => { const r = !!x && !x.check && st[revId(x)]; return !!r && r.st === "got" && !(x.nd && r.at < x.nd); }; // "Got it" before the objective last went back to needs work doesn't count
+  const revLeft = (uk) => { if (me.parent || !hasStats()) return []; const st = revState(); return revItems(myStats(), uk).filter((x) => !isGotIn(st, x)).concat(revChecks(uk)); };
   function revSend(x, unit, rec) {
-    return post({ t: "rev", cls: me.cls, name: me.name, code: me.code, unit, lesson: x.lesson, k: x.k, st: rec.st }).then((j) => { if (!j || !j.ok) return;
+    return post({ t: "rev", cls: me.cls, name: me.name, code: me.code, unit, lesson: x.lesson, k: x.k, o: x.o ? +String(x.o).split("#")[1] : undefined, st: rec.st }).then((j) => { if (!j || !j.ok) return;
       const loc = lsGet(revKey(), {}), id = revId(x); if (loc[id] && loc[id].at === rec.at) { loc[id].sent = 1; lsSet(revKey(), loc); } }).catch(() => { /* sent again next time */ });
+  }
+  // two fresh questions on one objective from the unit test bank (no calculator unless the year group chooses), the easier levels first
+  async function checkQs(uk, o) {
+    const [lid, n] = o.split("#"), bank = await testBank(uk), B = bank.lessons[lid]; if (!B) return [];
+    const pool = (lv) => shuffle((B[lv] || []).filter((q) => +q.lo === +n && !noCalc(q) && !q.xt)), out = [], seenS = new Set();
+    ["easy", "medium", "hard"].forEach((lv) => pool(lv).forEach((q) => { if (out.length < 2 && !seenS.has(q.s)) { seenS.add(q.s); out.push({ q, v: q.sp ? "p" : "", m: q.m || 1, level: lv }); } }));
+    return out;
   }
   function revView(L, u) {
     if (!u || me.parent) return;
-    const all = revItems(myStats(), u.k), st = revState(), isGot = (x) => !!x && !!st[revId(x)] && st[revId(x)].st === "got", left = () => all.filter((x) => !isGot(x));
+    const items = () => revItems(myStats(), u.k).concat(revChecks(u.k)), st = revState(), done = {}, isGot = (x) => !!x && (x.check ? !!done[revId(x)] : isGotIn(st, x));
+    let all = items(); const left = () => all.filter((x) => !isGot(x));
     Object.keys(st).forEach((id) => { const r = st[id]; if (r.sent) return; const x = all.find((y) => revId(y) === id); if (x) revSend(x, u.k, r); }); // anything saved while offline
-    const round = () => { const l = left(); return shuffle(l.filter((x) => x.r === 3)).concat(shuffle(l.filter((x) => x.r === 2))).map(revId); };
+    const round = () => { const l = left(), rk = (x) => x.rank || 0, grp = (r) => shuffle(l.filter((x) => rk(x) === r && !x.check && x.r === 3)).concat(shuffle(l.filter((x) => rk(x) === r && !x.check && x.r !== 3)));
+      return [0, 1, 2, 3, 4].map((r) => (r === 1 ? shuffle(l.filter((x) => x.check)) : grp(r))).reduce((a, b) => a.concat(b), []).map(revId); };
     const R = REVQ[u.k] || (REVQ[u.k] = { ids: round(), i: 0 }); // the order is kept while the page is open, so coming back from a lesson carries on
-    const body = view(`My mistakes: ${u.name}`, "The questions from this unit's lessons you didn't get right first time (Do Now questions aren't included). Work each one out on paper, then check the answer and say whether you got it. Revising these is the quickest way to pick up marks in the unit test.", `<div data-rv></div>`);
+    { const now = new Set(all.map(revId)); R.ids = R.ids.filter((id) => now.has(id)).concat(round().filter((id) => !R.ids.includes(id))); } // the record may have changed since
+    const body = view(`My mistakes: ${u.name}`, MST() ? "What to work on in this unit, from everything you've done: your lessons, exit tickets, unit tests and revision. The things that need most work come first. Work each one out on paper, then check the answer and say whether you got it. When something has been getting better for a week, you'll get a quick check marked for you." : "The questions from this unit's lessons you didn't get right first time (Do Now questions aren't included). Work each one out on paper, then check the answer and say whether you got it. Revising these is the quickest way to pick up marks in the unit test.", `<div data-rv></div>`);
     const host = body.querySelector("[data-rv]"), lessonOf = (id) => L.find((y) => pid(y.id) === pid(id)) || { id, title: "" }, byId = (id) => all.find((y) => revId(y) === id);
     const test = () => testStart(L, u);
+    const objLine = (x) => { const r = (MST() || []).find((y) => y.o === x.o); return r ? `<span class="rv-obj st-${r.st}">${E(objTitle(x.o))} · ${E(ST_NAME[r.st] || r.st)}${r.over ? " · check due" : ""}</span>` : ""; };
     const draw = () => {
       if (!hasStats()) { host.innerHTML = noStats; return; }
       const got = all.length - left().length, bar = `<div class="rv-top"><div class="rv-bar"><i style="width:${all.length ? Math.round((100 * got) / all.length) : 0}%"></i></div><span><b>${got}</b> of ${all.length} sorted</span></div>`;
-      if (!all.length) { host.innerHTML = `<section class="card rv-done"><h2>Nothing to revise</h2><p>Everything you've handed in from this unit was right first time. You're ready for the test.</p><div class="rv-acts"><button type="button" class="go" data-test>Start the test</button></div></section>`; host.querySelector("[data-test]").onclick = test; return; }
+      if (!all.length) { host.innerHTML = `<section class="card rv-done"><h2>Nothing to revise</h2><p>${MST() ? "Nothing in this unit needs work right now." : "Everything you've handed in from this unit was right first time."} You're ready for the test.</p><div class="rv-acts"><button type="button" class="go" data-test>Start the test</button></div></section>`; host.querySelector("[data-test]").onclick = test; return; }
       while (R.i < R.ids.length && (!byId(R.ids[R.i]) || isGot(byId(R.ids[R.i])))) R.i++;
       const x = byId(R.ids[R.i]);
       if (!x) { const n = left().length;
         host.innerHTML = bar + (n ? `<section class="card rv-done"><h2>Round finished</h2><p>${n} still to sort. Go round again: they come in a new order.</p><div class="rv-acts"><button type="button" class="go" data-again>Go round again</button><button type="button" class="link" data-test>Start the test</button></div></section>`
-          : `<section class="card rv-done"><h2>All ${all.length} sorted ✓</h2><p>You've been back over every mistake from this unit. You're ready for the test.</p><div class="rv-acts"><button type="button" class="go" data-test>Start the test</button></div></section>`);
+          : `<section class="card rv-done"><h2>All ${all.length} sorted ✓</h2><p>You've been back over everything for this unit. You're ready for the test.</p><div class="rv-acts"><button type="button" class="go" data-test>Start the test</button></div></section>`);
         const ag = host.querySelector("[data-again]"); if (ag) ag.onclick = () => { R.ids = round(); R.i = 0; draw(); }; host.querySelector("[data-test]").onclick = test; return; }
+      if (x.check) return drawCheck(x, bar);
       const red = x.r === 3;
-      host.innerHTML = bar + `<article class="rv-card"><div class="rv-h"><span class="rv-tag ${red ? "red" : "amb"}">${red ? "Not right yet" : "Right after more tries"}</span><span class="rv-where">${E(x.lesson)} · ${E(x.title || "")} · ${E(qName(x.k))}</span><span class="rv-n">${R.i + 1} of ${R.ids.length}</span></div>
+      host.innerHTML = bar + `<article class="rv-card"><div class="rv-h"><span class="rv-tag ${red ? "red" : "amb"}">${x.fresh ? "Needs work" : red ? "Not right yet" : "Right after more tries"}</span><span class="rv-where">${E(x.lesson)} · ${E(x.title || "")} · ${E(x.fresh ? "a question from the lesson" : qName(x.k))}</span><span class="rv-n">${R.i + 1} of ${R.ids.length}</span></div>${objLine(x)}
         <p class="rv-q" data-q>Getting the question…</p><p class="rv-tip">Work it out on paper first.</p><div class="rv-a" data-a hidden></div><div class="rv-work" data-work hidden></div><div class="rv-wq" data-wq aria-hidden="true"></div>
-        <div class="rv-acts" data-acts><button type="button" class="go" data-show>Show the answer</button><button type="button" class="link" data-seew>See my work</button><button type="button" class="link" data-prac>Practise it in the lesson</button><button type="button" class="link" data-skip>Skip for now</button></div>
+        <div class="rv-acts" data-acts><button type="button" class="go" data-show>Show the answer</button>${x.fresh ? "" : `<button type="button" class="link" data-seew>See my work</button>`}<button type="button" class="link" data-prac>Practise it in the lesson</button><button type="button" class="link" data-skip>Skip for now</button></div>
         <div class="rv-acts rv-mark" data-mark hidden><span>Did you get it right?</span><button type="button" class="go" data-got>✓ Got it</button><button type="button" class="go no" data-not>✗ Not yet</button></div></article>`;
       const card = host.querySelector(".rv-card"), qEl = card.querySelector("[data-q]"), aEl = card.querySelector("[data-a]"), wk = card.querySelector("[data-work]");
       const row = (D.rows || []).find((r) => String(r[5]).toUpperCase() === String(x.lesson).toUpperCase());
       const o = { unit: row ? row[1] : unitKey(x.lesson).toUpperCase(), cls: me.cls, name: me.name, lesson: x.lesson, k: x.k, code: me.code };
       let QA = null; const getQA = async () => { if (QA) return QA;
-        let r = null; try { r = await BOOKS.question(card.querySelector("[data-wq]"), o); } catch (e) { r = null; }
+        let r = null; if (!x.fresh) { try { r = await BOOKS.question(card.querySelector("[data-wq]"), o); } catch (e) { r = null; } }
         if (!r || !r.q || !r.a) { try { const t = await lessonQ(x.lesson, x.k); if (t) r = { q: (r && r.q) || t.q || "", a: (r && r.a) || t.a || "" }; } catch (e) { /* the book still shows it */ } }
         return (QA = r || {}); };
-      const seeWork = () => { if (!wk.hidden) return; wk.hidden = false; const b = card.querySelector("[data-seew]"); if (b) b.remove(); BOOKS.question(wk, o); };
+      const seeWork = () => { if (!wk.hidden || x.fresh) return; wk.hidden = false; const b = card.querySelector("[data-seew]"); if (b) b.remove(); BOOKS.question(wk, o); };
       getQA().then((r) => { if (!card.isConnected) return; if (r.q) qEl.textContent = r.q; else { qEl.textContent = "This question is in your work below."; seeWork(); } });
-      card.querySelector("[data-seew]").onclick = seeWork;
+      { const sw = card.querySelector("[data-seew]"); if (sw) sw.onclick = seeWork; }
       card.querySelector("[data-show]").onclick = async (e) => { const b = e.currentTarget; b.disabled = true; const r = await getQA(); if (!card.isConnected) return; aEl.hidden = false;
         if (r.a) aEl.innerHTML = `<b>Answer:</b> ${E(r.a)}`; else { aEl.textContent = "The answer is with your work below: look at how it was marked."; seeWork(); }
         b.remove(); card.querySelector("[data-mark]").hidden = false; card.querySelector("[data-got]").focus(); };
@@ -889,6 +917,31 @@ const HOME = (() => {
       card.querySelector("[data-got]").onclick = () => mark("got"); card.querySelector("[data-not]").onclick = () => mark("not");
       card.querySelector("[data-skip]").onclick = () => { R.ids.push(R.ids.splice(R.i, 1)[0]); draw(); };
       card.querySelector("[data-prac]").onclick = () => openLesson(Object.assign({}, lessonOf(x.lesson), { q: x.k, after: () => revView(L, u) }), "student");
+    };
+    // a due check: two fresh questions, typed answers, marked by the computer; the result goes into the mastery record
+    const drawCheck = async (x, bar) => {
+      host.innerHTML = bar + `<article class="rv-card rv-check"><div class="rv-h"><span class="rv-tag chk">Check</span><span class="rv-where">${E(x.lesson)} · ${E(objTitle(x.o))}</span><span class="rv-n">${R.i + 1} of ${R.ids.length}</span></div>
+        <p class="rv-tip">You've been getting better at this for a week. Two fresh questions to check it has stuck: type your answers, and they're marked for you.</p><div data-cq>Getting the questions…</div></article>`;
+      const box = host.querySelector("[data-cq]"); let qs = []; try { qs = await checkQs(u.k, x.o); } catch (e) { qs = []; }
+      if (!box.isConnected) return;
+      if (!qs.length) { box.innerHTML = `<p>There aren't check questions for this one yet. Your next unit test will check it.</p><div class="rv-acts"><button type="button" class="go" data-next>Next</button></div>`; box.querySelector("[data-next]").onclick = () => { done[revId(x)] = 1; R.i++; draw(); }; return; }
+      const ans = qs.map(() => []);
+      box.innerHTML = `<ol class="ut-qs">${qs.map((it, i) => `<li class="ut-q" data-i="${i}"><div class="ut-qh"><span class="ut-n">${i + 1}</span><p>${E(it.q.q)}</p><span class="ut-m">[${it.m} mark${it.m > 1 ? "s" : ""}]</span></div>${it.q.svg ? `<div class="ut-svg">${it.q.svg}</div>` : ""}<div class="ut-parts">${partsHTML(partsOf(it), "c" + i)}</div><div class="rv-res" data-res hidden></div></li>`).join("")}</ol>
+        <div class="rv-acts"><button type="button" class="go" data-mk>Mark my answers</button><span class="err" data-cerr></span></div>`;
+      box.querySelectorAll(".ut-p input").forEach((inp) => { const pe = inp.closest(".ut-p"), i = +pe.closest(".ut-q").dataset.i, j = +pe.dataset.j; inp.oninput = () => (ans[i][j] = inp.value.trim()); });
+      box.querySelectorAll(".ut-pick [data-v]").forEach((b) => { const pe = b.closest(".ut-p"), i = +pe.closest(".ut-q").dataset.i, j = +pe.dataset.j; b.onclick = () => { pe.querySelectorAll("[data-v]").forEach((z) => z.setAttribute("aria-pressed", String(z === b))); ans[i][j] = JSON.parse(b.dataset.v); }; });
+      box.querySelector("[data-mk]").onclick = async (e) => { const b = e.currentTarget, er = box.querySelector("[data-cerr]");
+        if (qs.some((it, i) => partsOf(it).some((_, j) => ans[i][j] === undefined || ans[i][j] === "")) && !er.dataset.sure) { er.dataset.sure = "1"; er.textContent = "Some boxes are empty. Press again to mark anyway."; return; }
+        b.disabled = true; let got = 0, max = 0;
+        qs.forEach((it, i) => { const [m, ok] = markParts(it, ans[i]); got += m; max += it.m; const li = box.querySelector(`.ut-q[data-i="${i}"]`), res = li.querySelector("[data-res]"); li.classList.add(m === it.m ? "ok" : m ? "part" : "no");
+          li.querySelectorAll("input, .ut-pick button").forEach((z) => (z.disabled = true)); res.hidden = false;
+          res.innerHTML = `<b>${m === it.m ? "✓ Right" : m ? `${m} of ${it.m}` : "✗ Not this time"}</b>${m === it.m ? "" : ` · the answer: ${partsOf(it).map((p) => E(rightAns(p))).join(", ")}`}${it.q.a && m !== it.m ? `<br><small>${E(it.q.a)}</small>` : ""}`; void ok; });
+        er.textContent = "Saving…";
+        try { const j = await post({ t: "mcheck", cls: me.cls, name: me.name, code: me.code, o: x.o, got, max, q: qs.map((it) => it.q.s).join(", ") }); if (!j || !j.ok) throw new Error("save");
+          if (Array.isArray(j.rows)) D.mastery = j.rows; er.textContent = ""; } catch (z) { er.textContent = "Couldn't save the check: it'll count next time you're online."; }
+        const r = (MST() || []).find((y) => y.o === x.o), verdict = !r ? "" : r.st === "secure" ? "✓ Secure now: well done, that gap is closed." : r.st === "needs" ? "This still needs work: it's back at the top of your list." : "Getting there: keep going and it'll come round again.";
+        done[revId(x)] = 1; const nx = document.createElement("div"); nx.className = "rv-acts"; nx.innerHTML = `<span><b>${got} of ${max}</b>${verdict ? " · " + E(verdict) : ""}</span><button type="button" class="go" data-next>Next</button>`; box.appendChild(nx);
+        nx.querySelector("[data-next]").onclick = () => { all = items(); R.ids = R.ids.filter((id) => byId(id) || id === revId(x)); R.i++; draw(); window.scrollTo(0, 0); }; };
     };
     draw();
   }
@@ -903,7 +956,7 @@ const HOME = (() => {
         ${D.rest ? `<div class="ut-warn rest"><b>You can take rest breaks.</b> The test opens full screen. If you leave it (another tab, minimising, closing the lid or leaving full screen), the test pauses and the clock stops. Come back to carry on.</div>`
           : `<div class="ut-warn"><b>Take the test in one go.</b> It opens full screen. Once you start, stay on it until you hand in. Switching to another tab or app, minimising, closing the lid, refreshing the page or leaving full screen <b>ends the test</b>: that attempt won't count, and your teacher sees that it was stopped. You can then start a new test with different questions.</div>`}
         ${choose ? `<div class="ut-calc" role="radiogroup" aria-label="Calculator"><label><input type="radio" name="calc" value="0" checked> Non-calculator</label><label><input type="radio" name="calc" value="1"> Calculator allowed</label></div>` : ""}
-        ${nRev ? `<div class="ut-rev"><p><b>🔁 You have ${nRev} mistake${nRev === 1 ? "" : "s"} from this unit to revise.</b> Going over them first is the quickest way to pick up marks.</p><button type="button" class="go" data-rev>Revise my mistakes first</button></div>` : ""}
+        ${nRev ? `<div class="ut-rev"><p><b>🔁 You have ${nRev} thing${nRev === 1 ? "" : "s"} to work on in this unit.</b> Going over them first is the quickest way to pick up marks.</p><button type="button" class="go" data-rev>Revise first</button></div>` : ""}
         <button type="button" class="${nRev ? "link ut-anyway" : "go"}" data-begin>${nRev ? "Start the test anyway" : "Start the test"}</button><div class="err" data-err role="alert"></div></section>`);
     { const rb = body.querySelector("[data-rev]"); if (rb) rb.onclick = () => revView(L, u); }
     body.querySelector("[data-begin]").onclick = async (e) => { const er = body.querySelector("[data-err]");
@@ -993,7 +1046,7 @@ const HOME = (() => {
     const M = st.items.map((it, i) => markParts(it, st.ans[i])), marks = M.map((x) => x[0]), inTime = st.items.reduce((a, it, i) => a + markQ(it, snap[i]), 0), score = marks.reduce((a, b) => a + b, 0), max = st.items.reduce((a, it) => a + it.m, 0);
     const dg = st.items.map((it, i) => { const ps = partsOf(it), miss = it.v === "s" ? ps.findIndex((p, j) => j < ps.length - 1 && !M[i][1][j]) : -1; return [it.level, it.q.sp ? it.v : "", marks[i] === it.m ? 1 : 0, miss >= 0 ? ps[miss].sk || "" : "", it.key]; });
     const res = { unit: st.unit, unitName: st.name, score, max, inTime: secs > lim ? inTime : score, secs, calc: !!st.calc, dg,
-      items: st.items.map((it, i) => ({ l: it.lid, s: it.q.s, lv: it.level, v: it.q.sp ? it.v : "", m: it.m, got: marks[i], q: it.q.q, a: partsOf(it).map((p, j) => showAns(p, (st.ans[i] || [])[j])), r: partsOf(it).map(rightAns) })) };
+      items: st.items.map((it, i) => ({ l: it.lid, o: it.q.lo, s: it.q.s, lv: it.level, v: it.q.sp ? it.v : "", m: it.m, got: marks[i], q: it.q.q, a: partsOf(it).map((p, j) => showAns(p, (st.ans[i] || [])[j])), r: partsOf(it).map(rightAns) })) };
     lsSet(tHist(st.unit), lsGet(tHist(st.unit), []).concat([st.items.map((it) => it.key)]).slice(-4));
     const ver = lsGet(tVer(st.unit), {}); st.items.forEach((it) => { if (it.q.sp) ver[it.key] = it.v; }); lsSet(tVer(st.unit), ver); lsSet(tKey(st.unit), null);
     let sent = true; try { const j = await post(Object.assign({ t: "utest", cls: me.cls, name: me.name, code: me.code }, res)); if (!j || !j.ok) throw new Error(j && j.error); }

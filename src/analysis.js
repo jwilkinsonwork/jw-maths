@@ -223,6 +223,78 @@ const ANALYSIS = (() => {
     ov.querySelector("[data-book]").onclick = () => { const u = ch.length ? ch[ch.length - 1].unit : F.unit; close(); BOOKS.book({ unit: u, cls: s.cls, name: s.name, key: KEY }); };
   }
   // ---- one student: every lesson's work, exit tickets, book questions, notes and what to work on ----
+  // ---- Strengths and weaknesses: the student's mastery record (one status per objective, built by the live class script from classwork,
+  // exit tickets, the teacher's marks, unit tests, Revise, Relearn, Fix it and the teacher's own judgement). Revise reads and writes the same record.
+  const MAST = (() => {
+    const NAME = { needs: "Needs work", improving: "Improving", developing: "Developing", secure: "Secure", none: "Not checked yet" }, ORDER = ["needs", "improving", "developing", "secure", "none"];
+    const SRC = { lesson: "Classwork", exit: "Exit ticket", exitB: "Exit ticket B", marked: "Your marks", fix: "Fix it", test: "Unit test", check: "Revise check", relearn: "Relearn", revise: "Revise", teacher: "Teacher's judgement" };
+    const dt = (t) => (t ? new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "2-digit" }) : "");
+    (() => { const st = document.createElement("style"); st.textContent = `
+.ms-card h2{margin:0}.ms-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 0 12px}.ms-top p{margin:4px 0 0;color:#4F6267;font-size:14px;max-width:760px}
+.ms-sum{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.ms-sum button{border:1.5px solid #DCE3E5;background:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-weight:600;font-size:14px;cursor:pointer;color:#0B1F24}.ms-sum button[aria-pressed=true]{border-color:#0F3D45;box-shadow:0 0 0 1px #0F3D45}
+.ms-sum b{margin-right:6px}.ms-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+.ms-st{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.st-needs .ms-dot,.ms-st.needs{background:#C2412D}.ms-st.needs{background:#FDECE9;color:#A8321F}.st-improving .ms-dot{background:#D99A1E}.ms-st.improving{background:#FFF3DC;color:#8A5A00}.st-developing .ms-dot{background:#4A6FB5}.ms-st.developing{background:#EAF0FB;color:#2E4C8F}.st-secure .ms-dot{background:#1F8A5B}.ms-st.secure{background:#E3F6EC;color:#1F6E46}.st-none .ms-dot{background:#B7C3C6}.ms-st.none{background:#F0F3F4;color:#5A6A6E}
+.ms-unit{margin:16px 0 6px;font-size:13px;font-weight:700;color:#4F6267;text-transform:none}
+.ms-row{display:grid;grid-template-columns:minmax(220px,2.2fr) 120px 110px minmax(180px,1.6fr) 96px;gap:12px;align-items:center;padding:10px 12px;border-top:1px solid #E6EDEE;cursor:pointer;background:#fff;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left;font:inherit;color:inherit}
+.ms-row:hover{background:#F7FAFA}.ms-row .t b{display:block;font-size:14.5px}.ms-row .t small{color:#4F6267;font-size:12.5px}
+.ms-bar{height:8px;border-radius:6px;background:#E8EEEF;overflow:hidden}.ms-bar i{display:block;height:100%;border-radius:6px;background:#0F3D45}.ms-pc{font-size:12px;color:#4F6267;margin-top:3px}
+.ms-src{display:flex;flex-wrap:wrap;gap:4px}.ms-src span{font-size:11.5px;font-weight:600;border-radius:6px;padding:2px 7px;background:#F0F4F5;color:#33464B;white-space:nowrap}.ms-src span.ind{background:#E4EEF0;color:#0F3D45}
+.ms-when{font-size:12.5px;color:#4F6267}.ms-when.over{color:#A8321F;font-weight:700}
+.ms-more{padding:4px 14px 14px;border-top:1px dashed #DCE3E5;background:#FAFCFC}
+.ms-hist{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0}.ms-hist .ar{color:#9FB3B7}.ms-hist small{color:#4F6267}
+.ms-ev{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 0}.ms-ev th,.ms-ev td{text-align:left;padding:5px 8px;border-top:1px solid #E6EDEE;vertical-align:top}.ms-ev th{font-size:12px;color:#4F6267;font-weight:600}
+.ms-judge{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 0}.ms-judge input{min-width:240px;height:36px;border:1.5px solid #C9D3D6;border-radius:8px;padding:0 10px;font:inherit}
+.ms-judge button{min-height:36px;padding:0 12px;border-radius:8px;border:1.5px solid #0F3D45;background:#fff;color:#0F3D45;font:inherit;font-weight:600;cursor:pointer}
+.ms-empty{color:#4F6267}.ms-key{font-size:12.5px;color:#4F6267;margin:12px 0 0}
+@media(max-width:900px){.ms-row{grid-template-columns:1fr 110px}.ms-row>:nth-child(3),.ms-row>:nth-child(4),.ms-row>:nth-child(5){display:none}}`; document.head.appendChild(st); })();
+    function title(o, r) { const [l, n] = String(o).split("#"), b = (window.BQBANK || {})[l]; return (b && b.objectives && b.objectives[+n - 1]) || (r && r.title) || (+n ? `L.O.${n}` : "The lesson as a whole"); }
+    function lessonOf(o, links) { const l = String(o).split("#")[0], x = (links || []).find((y) => String(y.id).toUpperCase() === l), b = (window.BQBANK || {})[l]; return { id: l, title: (x && x.title) || (b && b.title) || l, unit: (x && x.unit) || l.replace(/-L\d+$/, "") }; }
+    const srcChips = (by) => Object.keys(SRC).filter((k) => by[k]).map((k) => `<span class="${["exit", "marked", "fix", "test", "check", "teacher"].includes(k) ? "ind" : ""}" title="${E(SRC[k])}: ${by[k][0]} of ${by[k][1]} (${by[k][2]} time${by[k][2] === 1 ? "" : "s"}, latest ${dt(by[k][3])})">${E(SRC[k])} ${Math.round((100 * by[k][0]) / Math.max(1, by[k][1]))}%</span>`).join("");
+    const whenLine = (r) => r.st === "needs" ? `Since ${dt(r.flag || r.nd)}` : r.st === "improving" ? (r.over ? `Check overdue (${dt(r.due)})` : `Check due ${dt(r.due)}`) : r.st === "secure" && r.res ? `Resolved ${dt(r.res)}` : r.hist && r.hist.length ? `Since ${dt(r.hist[r.hist.length - 1][0])}` : "";
+    async function mount(host, cls, name, ctx) {
+      const box = host.querySelector("[data-mast]"); if (!box) return;
+      box.innerHTML = `<section class="card ms-card"><h2>Strengths and weaknesses</h2><p class="muted">Loading their record…</p></section>`;
+      let j = null; try { j = await HOME.get({ t: "mastery", key: ctx.key, user: ctx.user, cls, name, ev: 1 }); } catch (e) { j = null; }
+      if (!box.isConnected) return;
+      if (!j || !j.ok || j.hello) { box.innerHTML = !j || j.hello || j.error === "unknown" ? `<section class="card ms-card"><h2>Strengths and weaknesses</h2><p class="ms-empty">This needs the updated live class script (13 Dec 2026 x). Until it's deployed, "What to work on" below comes from their latest hand-ins only.</p></section>` : ""; return; }
+      const rows = j.rows || [], ev = j.ev || [], F = { st: "" };
+      // What to work on and the objectives tile now read the same record
+      const work = host.querySelector("[data-mwork]"), tileH = host.querySelector("[data-mobj]");
+      if (rows.length) {
+        const need = rows.filter((r) => r.st === "needs").sort((a, b) => (a.flag || 0) - (b.flag || 0)), due = rows.filter((r) => r.st === "improving").sort((a, b) => b.over - a.over || a.due - b.due);
+        if (work) work.innerHTML = `<h2>What to work on</h2>${need.length + due.length ? `<ul class="facts">${need.concat(due).slice(0, 8).map((r) => { const L = lessonOf(r.o, ctx.links); return `<li><span class="ms-st ${r.st}">${NAME[r.st]}</span> <b>${E(title(r.o, r))}</b> <span class="muted">${E(L.id)} · ${E(whenLine(r))}</span></li>`; }).join("")}</ul><p class="tiny">From their mastery record: the same list Revise works through with them.</p>` : `<p class="muted">Nothing needs work right now.</p>`}`;
+        if (tileH) tileH.innerHTML = `<div class="kpi"><b>${rows.filter((r) => r.st === "secure").length}/${rows.filter((r) => r.st !== "none").length}</b><span>Secure objectives</span><small>${rows.filter((r) => r.st === "needs").length} need work</small></div>`;
+      }
+      const draw = () => {
+        const n = {}; rows.forEach((r) => (n[r.st] = (n[r.st] || 0) + 1));
+        const list = rows.filter((r) => !F.st || r.st === F.st).sort((a, b) => { const la = lessonOf(a.o, ctx.links), lb = lessonOf(b.o, ctx.links); return lnum(la.id) - lnum(lb.id) || la.id.localeCompare(lb.id) || a.o.localeCompare(b.o); });
+        const units = [...new Set(list.map((r) => lessonOf(r.o, ctx.links).unit))];
+        box.innerHTML = `<section class="card ms-card"><div class="ms-top"><div><h2>Strengths and weaknesses</h2><p>Every objective they've met, from all their work: classwork, exit tickets, your marks, unit tests and Revise. Revise works through the same record with them. Click an objective to see how it got there.</p></div>${ctx.own && !rows.length ? `<button type="button" class="ghost dark" data-mbf>Build the record from earlier work</button>` : ""}</div>
+          ${rows.length ? `<div class="ms-sum">${[["", "All", rows.length]].concat(ORDER.filter((k) => n[k]).map((k) => [k, NAME[k], n[k]])).map(([k, l, c]) => `<button type="button" class="st-${k || "all"}" data-mf="${k}" aria-pressed="${F.st === k}">${k ? '<span class="ms-dot"></span>' : ""}<b>${c}</b>${E(l)}</button>`).join("")}</div>
+          ${units.map((u) => `<div class="ms-unit">${E(u)}</div>${list.filter((r) => lessonOf(r.o, ctx.links).unit === u).map((r) => { const L = lessonOf(r.o, ctx.links), sc = r.s === null || r.s === undefined ? null : Math.round(r.s * 100);
+            return `<button type="button" class="ms-row" data-mo="${E(r.o)}" aria-expanded="false"><span class="t"><b>${E(title(r.o, r))}</b><small>${E(L.id)} · ${E(L.title)}${+r.o.split("#")[1] ? ` · L.O.${r.o.split("#")[1]}` : ""}</small></span><span><span class="ms-st ${r.st}">${NAME[r.st]}</span></span>
+              <span>${sc === null ? "" : `<div class="ms-bar"><i style="width:${sc}%"></i></div><div class="ms-pc">${sc}%</div>`}</span><span class="ms-src">${srcChips(r.by || {})}</span><span class="ms-when${r.over ? " over" : ""}">${E(whenLine(r))}</span></button><div class="ms-more" data-mm="${E(r.o)}" hidden></div>`; }).join("")}`).join("")}
+          <p class="ms-key">Needs work: under ${Math.round(100 * j.rules.needs)}%. Secure: ${Math.round(100 * j.rules.secure)}% or more. Once something needs work, it only counts as secure again after a check they can't mark themselves (an exit ticket, your marks, a unit test or a Revise check marked by the computer) at least ${j.rules.gapDays} days after it was flagged; until then it shows as Improving. Your own judgement counts straight away. Highlighted sources are those checks.</p>`
+          : `<p class="ms-empty">Nothing recorded yet. Their record fills in as they hand in lessons, take unit tests and revise.${ctx.own ? " To include work from before the record existed, use the button." : ""}</p>`}</section>`;
+        box.querySelectorAll("[data-mf]").forEach((b) => (b.onclick = () => { F.st = b.dataset.mf; draw(); }));
+        box.querySelectorAll("[data-mo]").forEach((b) => (b.onclick = () => { const o = b.dataset.mo, m = box.querySelector(`[data-mm="${CSS.escape(o)}"]`), open = m.hidden; m.hidden = !open; b.setAttribute("aria-expanded", String(open)); if (open) more(m, rows.find((r) => r.o === o)); }));
+        const bf = box.querySelector("[data-mbf]"); if (bf) bf.onclick = async () => { bf.disabled = true; bf.textContent = "Building… (this can take a minute)";
+          try { const r = await HOME.post({ t: "mbackfill", key: ctx.key, user: ctx.user }); if (!r.ok && r.error !== "done") throw new Error(); mount(host, cls, name, ctx); } catch (e) { bf.disabled = false; bf.textContent = "Couldn't build it: try again"; } };
+      };
+      const more = (m, r) => {
+        const h = (r.hist || []).map((x) => `<span class="ms-st ${x[1]}">${NAME[x[1]] || x[1]}</span><small>${dt(x[0])} · ${E(SRC[x[2]] || x[2])}</small>`).join('<span class="ar">→</span>');
+        const mine = ev.filter((e) => e.o === r.o).slice().reverse();
+        m.innerHTML = `<div class="ms-hist">${h || '<small>No changes yet.</small>'}</div>
+          <table class="ms-ev"><thead><tr><th>When</th><th>From</th><th>Result</th><th>Detail</th></tr></thead><tbody>${mine.map((e) => `<tr><td>${dt(e.t)}</td><td>${E(SRC[e.src] || e.src)}</td><td>${e.out ? `${+(+e.right).toFixed(1)} of ${e.out}` : "taken back"}</td><td>${E(e.d || "")}${e.by && e.by !== name && e.src !== "lesson" ? ` <span class="muted">· ${E(e.by)}</span>` : ""}</td></tr>`).join("")}</tbody></table>
+          ${ctx.canEdit ? `<div class="ms-judge"><input type="text" maxlength="200" placeholder="A note on your judgement (optional)" data-jn><button type="button" data-jv="secure">They're secure on this</button><button type="button" data-jv="needs">This needs work</button>${(r.by || {}).teacher ? `<button type="button" data-jv="">Take back my judgement</button>` : ""}<span class="err" data-je></span></div>` : ""}`;
+        m.querySelectorAll("[data-jv]").forEach((b) => (b.onclick = async () => { const er = m.querySelector("[data-je]"); er.textContent = "Saving…";
+          try { const x = await HOME.post({ t: "mjudge", key: ctx.key, user: ctx.user, cls, name, o: r.o, v: b.dataset.jv, note: m.querySelector("[data-jn]").value.trim() }); if (!x || !x.ok) throw new Error(); mount(host, cls, name, ctx); } catch (e) { er.textContent = "Couldn't save. Try again."; } }));
+      };
+      draw();
+    }
+    return { mount };
+  })();
   async function student(host, cls, name, ctx) {
     KEY = ctx.key; USER = ctx.user || ""; STAFF_DATA = ctx.staff || STAFF_DATA;
     host.innerHTML = `<div class="shead"><div><h1>${E(firstLast(name))}</h1><p class="ldg">Loading their work…</p></div></div>`;
@@ -247,12 +319,13 @@ const ANALYSIS = (() => {
     const tot = mine.reduce((a, c) => { ((c.stats && c.stats.los) || []).forEach((o) => { a.t += o.tried; a.f += o.first; }); ((c.stats && c.stats.exit) || []).forEach((x) => { if (x.res) { a.e++; if (x.res === 1) a.eo++; } }); return a; }, { t: 0, f: 0, e: 0, eo: 0 });
     const F = { u: "", s: "" };
     host.innerHTML = `<div class="shead"><div><button type="button" class="link" data-back>← Back</button><h1>${E(firstLast(name))}</h1><p>${E(cls)}${groups.length ? ` · ${E(groups.join(", "))}` : ""}</p></div><div class="dvbtn"><button type="button" class="ghost dark" data-book>📚 Their book</button>${canEdit ? `<button type="button" class="ghost dark" data-note>✉ Send a note</button>` : ""}</div></div>
-      <section class="kpis small">${tile(`${mine.filter((c) => c.handed).length}/${rows.filter((r) => st(r) !== "new" || r.c).length || rows.length}`, "Lessons handed in")}${tile(P(pct(tot.f, tot.t)), "Right first time", `${tot.f} of ${tot.t} answers`, rag(pct(tot.f, tot.t)))}${tile(P(pct(tot.eo, tot.e)), "Exit tickets right", `${tot.eo} of ${tot.e}`, rag(pct(tot.eo, tot.e)))}${tile(`${objs.filter((x) => x.v === "done").length}/${objs.length}`, "Secure objectives")}</section>
+      <section class="kpis small">${tile(`${mine.filter((c) => c.handed).length}/${rows.filter((r) => st(r) !== "new" || r.c).length || rows.length}`, "Lessons handed in")}${tile(P(pct(tot.f, tot.t)), "Right first time", `${tot.f} of ${tot.t} answers`, rag(pct(tot.f, tot.t)))}${tile(P(pct(tot.eo, tot.e)), "Exit tickets right", `${tot.eo} of ${tot.e}`, rag(pct(tot.eo, tot.e)))}${`<div data-mobj>${tile(`${objs.filter((x) => x.v === "done").length}/${objs.length}`, "Secure objectives")}</div>`}</section>
       <div data-compose></div>
+      <div data-mast></div>
       ${(() => { try { return homeCard(cls, name); } catch (e) { return ""; } })()}
       <section class="card"><div class="allh"><h2>Lessons</h2><div class="lfil">${units.length > 1 ? `<select data-fu aria-label="Unit"><option value="">All units</option>${units.map((u) => `<option>${E(u)}</option>`).join("")}</select>` : ""}<div class="seg">${[["", "All"], ["done", "Handed in"], ["going", "In progress"], ["missed", "Missed"], ["new", "Not started"]].map(([v, l]) => `<button type="button" data-fs="${v}" aria-pressed="${v === ""}">${l}</button>`).join("")}</div></div></div>
         <div class="tscroll"><table class="sts stud"><thead><tr><th>Lesson</th><th>Status</th><th>Right first time</th><th>Exit ticket</th><th>Book question</th><th>Feedback</th><th></th></tr></thead><tbody data-rows></tbody></table></div><p class="tiny">Exit ticket: ✓ right first time · ✓* right after a retry · ✗ not right · ● the student was certain (a ✗ with ● points to a misconception).</p></section>
-      <div class="two"><section class="card"><h2>What to work on</h2>${todo.length ? `<ul class="facts">${todo.map((x) => `<li><span class="st ${x.v}">${x.v === "bad" ? "Needs work" : "Getting there"}</span> <b>${E(x.head)}</b> <span class="muted">${E(x.lesson)} · ${x.o.first}/${x.o.tried} right first time${x.ex && x.ex.res ? `, exit ticket ${x.ex.res === 1 ? "right" : x.ex.res === 2 ? "right after a retry" : "not right"}` : ""}</span></li>`).join("")}</ul>` : `<p class="muted">${objs.length ? "Every objective so far is secure." : "Nothing recorded yet."}</p>`}</section>
+      <div class="two"><section class="card" data-mwork><h2>What to work on</h2>${todo.length ? `<ul class="facts">${todo.map((x) => `<li><span class="st ${x.v}">${x.v === "bad" ? "Needs work" : "Getting there"}</span> <b>${E(x.head)}</b> <span class="muted">${E(x.lesson)} · ${x.o.first}/${x.o.tried} right first time${x.ex && x.ex.res ? `, exit ticket ${x.ex.res === 1 ? "right" : x.ex.res === 2 ? "right after a retry" : "not right"}` : ""}</span></li>`).join("")}</ul>` : `<p class="muted">${objs.length ? "Every objective so far is secure." : "Nothing recorded yet."}</p>`}</section>
         <section class="card"><h2>Book questions</h2>${bqs.length ? `<ul class="facts">${bqs.sort((a, b) => b.at - a.at).map((b) => `<li><b>${E(b.lesson)}</b> attempt ${b.attempt} · ${when(b.at)} <span class="st ${b.status === "correct" ? "done" : b.status === "waiting" ? "going" : "bad"}">${b.status === "correct" ? "Correct" : b.status === "waiting" ? "To mark" : "Not yet"}</span>${b.fb ? `<br><span class="muted">“${E(b.fb)}”</span>` : ""}</li>`).join("")}</ul>${canEdit && bqs.some((b) => b.status === "waiting") ? `<button type="button" class="ghost dark" data-markit>Mark their book questions</button>` : ""}` : `<p class="muted">None answered yet.</p>`}</section></div>
       <section class="card"><h2>Notes</h2>${notes.length ? notes.sort((a, b) => b.at - a.at).map((n) => { const r = reps.find((x) => x.id === n.id); return `<div class="objrow"><b>${when(n.at)}</b><small>${n.name ? "To them" : "To the class"}${n.ask ? " · needs an answer" : ""}${r && r.seen ? " · seen" : ""}</small><p class="nt" style="flex-basis:100%;margin:2px 0 4px">${E(n.text || "")}</p>${r && r.text ? `<p style="flex-basis:100%;margin:0" class="muted"><b>Their answer:</b> ${E(r.text)}</p>` : ""}</div>`; }).join("") : `<p class="muted">No notes yet.</p>`}</section>`;
     const drawRows = () => { const list = rows.filter((r) => (!F.u || r.unit === F.u) && (!F.s || st(r) === F.s));
@@ -262,6 +335,7 @@ const ANALYSIS = (() => {
     const fu = host.querySelector("[data-fu]"); if (fu) fu.onchange = () => { F.u = fu.value; drawRows(); };
     host.querySelectorAll("[data-fs]").forEach((b) => (b.onclick = () => { F.s = b.dataset.fs; host.querySelectorAll("[data-fs]").forEach((z) => z.setAttribute("aria-pressed", z === b)); drawRows(); }));
     drawRows();
+    MAST.mount(host, cls, name, { canEdit, own: S.role === "owner" || !S.role || ctx.own, links, key: KEY, user: USER });
     host.querySelector("[data-back]").onclick = () => (ctx.back ? ctx.back() : null);
     host.querySelector("[data-book]").onclick = () => { const u = mine.length ? mine[mine.length - 1].unit : (rows[0] && rows[0].unitKey) || ""; BOOKS.book({ unit: u, cls, name, key: KEY }); };
     const mk = host.querySelector("[data-markit]"); if (mk && ctx.mark) mk.onclick = () => ctx.mark(cls, name);
