@@ -646,7 +646,8 @@ const BEARS = (panels, o = {}) => ({ bears: { panels, ...o } });
 //   segs: [{ a, b, c, w, dash, t, side, ticks }], arcs: [{ c, r, from, to, col, w, t }] (anticlockwise from → to),
 //   sectors: [{ c, r, from, to, fill, t }], csegs: [{ c, r, from, to, fill, t }] (the piece cut off by the chord from → to),
 //   angs: [{ at, a, b, t, r, right, c }] (the angle at "at" between the lines to a and b: the smaller one),
-//   texts: [{ at, t, s, c }], box: [[x0, y0], [x1, y1]], aspect, pad }
+//   texts: [{ at, t, s, c }], box: [[x0, y0], [x1, y1]], aspect, pad,
+//   polys: [{ p: [[x, y], …], fill, op }] (filled, drawn first), sectors[].op (fill opacity: 1 with fill #fff makes a cut-out) }
 const OC = (c, r, d) => [+(c[0] + r * Math.cos((d * Math.PI) / 180)).toFixed(4), +(c[1] + r * Math.sin((d * Math.PI) / 180)).toFixed(4)];
 const ANG = (p, q) => ((Math.atan2(q[1] - p[1], q[0] - p[0]) * 180) / Math.PI + 360) % 360; // the direction of q from p, maths degrees
 Object.assign(EXTRA_GRAPHS, {
@@ -655,6 +656,7 @@ Object.assign(EXTRA_GRAPHS, {
     const P = {}; (o.pts || []).forEach((p) => (P[p.n] = p.at)); const pt = (x) => (Array.isArray(x) ? x : P[x]);
     const all = []; Object.values(P).forEach((p) => all.push(p)); (o.segs || []).forEach((l) => all.push(pt(l.a), pt(l.b)));
     (o.circles || []).forEach((c) => { const p = pt(c.c); all.push([p[0] - c.r, p[1] - c.r], [p[0] + c.r, p[1] + c.r]); });
+    (o.polys || []).forEach((q) => q.p.forEach((p) => all.push(p)));
     if (o.box) all.push(o.box[0], o.box[1]);
     const x0 = Math.min(...all.map((p) => p[0])), x1 = Math.max(...all.map((p) => p[0])), y0 = Math.min(...all.map((p) => p[1])), y1 = Math.max(...all.map((p) => p[1]));
     const pad = fs * (o.pad != null ? o.pad : 1.6), k = Math.min((W - 2 * pad) / ((x1 - x0) || 1), (H - 2 * pad) / ((y1 - y0) || 1)), ox = (W - (x1 - x0) * k) / 2, oy = (H - (y1 - y0) * k) / 2;
@@ -664,7 +666,8 @@ Object.assign(EXTRA_GRAPHS, {
       return `${from ? "" : "M"}${f(p0[0])} ${f(p0[1])} A${f(R)} ${f(R)} 0 ${sw_ > 180 ? 1 : 0} 0 ${f(p1[0])} ${f(p1[1])}`; };
     const mid = (c, r, a0, a1, rr) => { const sw_ = (((a1 - a0) % 360) + 360) % 360; return OC(c, rr == null ? r : rr, a0 + sw_ / 2); };
     let g = `<svg viewBox="0 0 ${f(W)} ${f(H)}" role="img" aria-label="Circle diagram" style="font-family:Nunito,sans-serif">`;
-    (o.sectors || []).forEach((s) => { const c = pt(s.c), C = S(c); g += `<path d="M${f(C[0])} ${f(C[1])} L${arcPath(c, s.r, s.from, s.to, true)} Z" fill="${s.fill || "#F2B33D"}" fill-opacity=".35" stroke="none"/>`;
+    (o.polys || []).forEach((q) => { g += `<path d="M${q.p.map((p) => S(p).map(f).join(" ")).join(" L")} Z" fill="${q.fill || "#F2B33D"}" fill-opacity="${q.op != null ? q.op : 0.35}" stroke="none"/>`; });
+    (o.sectors || []).forEach((s) => { const c = pt(s.c), C = S(c); g += `<path d="M${f(C[0])} ${f(C[1])} L${arcPath(c, s.r, s.from, s.to, true)} Z" fill="${s.fill || "#F2B33D"}" fill-opacity="${s.op != null ? s.op : 0.35}" stroke="none"/>`;
       if (s.t) { const m = S(mid(c, s.r, s.from, s.to, s.r * 0.6)); g += T(m[0], m[1] + fs * 0.35, s.t, fs * 0.85, "#23264A", 800); } });
     (o.csegs || []).forEach((s) => { const c = pt(s.c); g += `<path d="${arcPath(c, s.r, s.from, s.to)} Z" fill="${s.fill || "#3E7BFA"}" fill-opacity=".25" stroke="none"/>`;
       if (s.t) { const m = S(mid(c, s.r, s.from, s.to, s.r * 0.88)); g += T(m[0], m[1] + fs * 0.35, s.t, fs * 0.85, "#23264A", 800); } });

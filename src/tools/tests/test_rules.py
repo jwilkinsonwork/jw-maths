@@ -697,6 +697,14 @@ o("U13-L3", "m", "0-yellow-0", "one", 1, mv="easy", why="one step: π × d"); o(
 o("U13-L3", "m", "1-yellow-0", "one", 1); o("U13-L3", "m", "1-yellow-1", "drop", why="the same skill as the stepped semicircle question"); o("U13-L3", "m", "1-yellow-2", "one", 2, why="the diameter first, then half the circumference plus the diameter")
 o("U13-L3", "h", "0-red-0", "one", 2, why="rearrange C = πd"); o("U13-L3", "h", "0-red-1", "one", 1, mv="medium", why="read the diameter from the π form"); o("U13-L3", "h", "0-red-2", "one", 2, why="two circumferences, then the difference")
 o("U13-L3", "h", "1-red-0", "one", 2, why="a quarter of the circumference plus two radii"); o("U13-L3", "h", "1-red-1", "one", 1, mv="medium", why="work back from half the circumference"); o("U13-L3", "h", "1-red-2", "one", 3, why="three sides, the semicircle's curve, then add")
+# U13-L4 Perimeter of compound shapes
+o("U13-L4", "*", "x-", "drop", why=DUP)
+o("U13-L4", "e", "0-green-0", "one", 1); o("U13-L4", "e", "0-green-1", "drop", why="the same skill as 0-green-0"); o("U13-L4", "e", "0-green-2", "drop", why="the same skill as the stepped L-shape question")
+o("U13-L4", "e", "1-green-0", "one", 1); o("U13-L4", "e", "1-green-1", "one", 1); o("U13-L4", "e", "1-green-2", "drop", why="the same skill as the stepped semicircle question")
+o("U13-L4", "m", "0-yellow-0", "one", 1, mv="easy", why="one idea: the join disappears"); o("U13-L4", "m", "0-yellow-1", "one", 1, mv="easy", why="one idea: five equal outside edges"); o("U13-L4", "m", "0-yellow-2", "one", 2, why="the hidden lengths, then add")
+o("U13-L4", "m", "1-yellow-0", "one", 2, why="two semicircles make a circle, then add"); o("U13-L4", "m", "1-yellow-1", "drop", why="the same skill as the stepped cut-out question"); o("U13-L4", "m", "1-yellow-2", "one", 2, why="four straight edges, then a quarter of the circumference")
+o("U13-L4", "h", "0-red-0", "one", 1, mv="medium", why="one idea: the same perimeter as the rectangle round it"); o("U13-L4", "h", "0-red-1", "one", 2, why="sketch it, then go round the outside"); o("U13-L4", "h", "0-red-2", "one", 2, why="halve the perimeter, then subtract the width")
+o("U13-L4", "h", "1-red-0", "one", 2, why="no straight edges: four semicircles make two circles"); o("U13-L4", "h", "1-red-1", "one", 2, why="three curves, then add"); o("U13-L4", "h", "1-red-2", "one", 3, why="two shortened sides, the quarter circle, then add")
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -2782,6 +2790,43 @@ def j_U13L3_rad():
     return J("j-U13L3-rad", 1, q, right, "Circumference, to 1 d.p. (cm)", v, f"C = πd and d = 2 × {fr_(r)} = {fr_(2 * r)} cm, so C = {fr_(2 * r)}π = {v} cm. {who} is {'right' if right else 'wrong: they used the radius as the diameter'}.", "Is the number in front of π the radius or the diameter?")
 STEPS2.update({"U13-L3": [(s_U13L3_semi, "medium"), (s_U13L3_wheel, "hard")]})
 GENS2.update({"U13-L3": [(j_U13L3_rad, "medium")]})
+def s_U13L4_lsh():
+    W = rng.randint(8, 16); H = rng.randint(6, 13); a = rng.randint(2, W - 3); b = rng.randint(2, H - 3)
+    q = f"An L-shape is {W} cm wide and {H} cm tall. Its top edge is {a} cm long and its right-hand edge is {b} cm long. Find its perimeter."
+    return STP("st-U13L4-lsh", 1, q, [("The missing length across (cm)", W - a, f"{W} − {a}"), ("The missing length up (cm)", H - b, f"{H} − {b}")], ("Perimeter (cm)", 2 * (W + H)), f"{W}+{b}+s[0]+s[1]+{a}+{H}",
+        "The edges across the top add up to the full width, and the edges up the side add up to the full height. Then add all six sides.", f"Across: {W} − {a} = {W - a} cm. Up: {H} − {b} = {H - b} cm. Perimeter = {W} + {b} + {W - a} + {H - b} + {a} + {H} = {2 * (W + H)} cm.", wd=0)
+def s_U13L4_rsemi():
+    L_ = rng.randint(6, 25); w = rng.randint(3, 14)
+    if w >= L_: return None
+    st = 2 * L_ + w; arc = _d1(math.pi * w / 2); per = _d1(st + math.pi * w / 2)
+    if abs(_d1(st + arc) - per) > 1e-9: return None
+    q = f"A rectangle {L_} cm by {w} cm has a semicircle on one {w} cm end. Find the perimeter to 1 d.p."
+    return STP("st-U13L4-rsemi", 2, q, [("The straight edges on the outside (cm)", st, f"{L_} + {w} + {L_}: the join is inside"), ("The curved edge, to 1 d.p. (cm)", arc, f"π × {w} ÷ 2")], ("Perimeter, to 1 d.p. (cm)", per), "s[0]+s[1]",
+        "Leave out the edge under the semicircle: it's inside. Add the curve: half the circumference.", f"Straight: {L_} + {w} + {L_} = {st} cm. Curve: π × {w} ÷ 2 = {arc} cm. Perimeter = {per} cm.", wd=1)
+def s_U13L4_cut():
+    W = rng.randint(8, 20); H = rng.randint(5, 12); d = rng.randint(2, min(W - 2, 2 * H - 2))
+    st = 2 * W + 2 * H - d; arc = _d1(math.pi * d / 2); per = _d1(st + math.pi * d / 2)
+    if abs(_d1(st + arc) - per) > 1e-9: return None
+    q = f"A semicircle of diameter {d} cm is cut from the middle of a {W} cm side of a {W} cm by {H} cm rectangle. Find the perimeter to 1 d.p."
+    return STP("st-U13L4-cut", 2, q, [("The straight edges that are left (cm)", st, f"{W} + {H} + {H} + ({W} − {d})"), ("The curved edge, to 1 d.p. (cm)", arc, f"π × {d} ÷ 2")], ("Perimeter, to 1 d.p. (cm)", per), "s[0]+s[1]",
+        "The gap isn't an edge any more, but the perimeter goes round the curve of the gap.", f"Straight: {W} + {H} + {H} + {W - d} = {st} cm. Curve: π × {d} ÷ 2 = {arc} cm. Perimeter = {per} cm.", wd=1)
+def j_U13L4_join():
+    who = rng.choice(NAMES); h = rng.randint(2, 8); a = rng.randint(3, 12); b = rng.randint(2, 10)
+    if h in (a, b): return None
+    right = rng.random() < 0.5; k = 2 * h if right else h
+    q = f"A {a} cm by {h} cm rectangle and a {b} cm by {h} cm rectangle are joined along their {h} cm sides. {who} says the new perimeter is {k} cm less than the two separate perimeters added together. Is {who} right? Find the new perimeter."
+    v = 2 * (a + b + h)
+    if v in nums_in(q): return None
+    return J("j-U13L4-join", 1, q, right, "Perimeter (cm)", v, f"The {h} cm join was in both perimeters and is now inside, so it comes off twice: {2 * h} cm less. {who} is {'right' if right else 'wrong'}. New perimeter = 2 × ({a} + {b} + {h}) = {v} cm.", "How many times was the join counted in the two separate perimeters?")
+def j_U13L4_semi():
+    who = rng.choice(NAMES); L_ = rng.randint(6, 20); w = 2 * rng.randint(2, 6)
+    if w >= L_: return None
+    right = rng.random() < 0.5; st = 2 * L_ + w if right else 2 * L_ + 2 * w
+    q = f"A rectangle {L_} cm by {w} cm has a semicircle on one {w} cm end. {who} says its perimeter is {st} + {w // 2}π cm. Is {who} right? Find the perimeter to 1 d.p."
+    v = _d1(2 * L_ + w + math.pi * w / 2)
+    return J("j-U13L4-semi", 2, q, right, "Perimeter, to 1 d.p. (cm)", v, f"The straight edges on the outside are {L_} + {w} + {L_} = {2 * L_ + w} cm (the {w} cm join is inside), and the curve is π × {w} ÷ 2 = {w // 2}π. {who} is {'right' if right else 'wrong: they counted the join'}. Perimeter = {2 * L_ + w} + {w // 2}π = {v} cm.", "Is the edge under the semicircle on the outside?")
+STEPS2.update({"U13-L4": [(s_U13L4_lsh, "medium"), (s_U13L4_rsemi, "medium"), (s_U13L4_cut, "hard")]})
+GENS2.update({"U13-L4": [(j_U13L4_join, "medium"), (j_U13L4_semi, "hard")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():

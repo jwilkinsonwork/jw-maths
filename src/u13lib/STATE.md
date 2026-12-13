@@ -51,3 +51,16 @@ STANDING RULES for every lesson from now: animated key words; an interactive, dr
   Included in sync data, RT monitor, teacher views (npCanvas) and hand-in PDF. NPIMG.bake() inlines CSS colours.
 - u13.common.js circ angle labels: 1-char labels (e.g. "?") sit closer to the arc (off 0.55).
 - STANDING RULE: every new lesson's question diagrams must be <svg> with a viewBox so the copy button appears.
+
+## U13-L4 Perimeter of compound shapes (released 13 Dec 2026, 14:14)
+- u13lib/draw4.py: outline(pieces, joins) — pieces in order round the outside: ("L", a, b, label) / ("A", c, r, a0, a1, label[, out]) (a1 < a0 = clockwise); fill = outline with arcs sampled;
+  joins = dashed inside edges (a, b, label, side). Shapes: lsh(W, H, a, b, split, semi_top), house(w, h, s), tee(W, h1, w2, h2), rsemi(L, w, ends), window(w, h), rcut(W, H, d), sqq(s), corners(W, H, r).
+  JS mirrors: OUTC4, LSHC4, HOUSEC4, TEEC4, RSEMIC4, RCUTC4, SQQC4, SQCUTC4, CORNC4. Outline pad 2.5 so side labels aren't clipped.
+- u13.common.js circ: NEW polys [{p, fill, op}] (filled, drawn first, part of the fit) and sectors[].op. (u13-l1..l3 rebuilt: no visual change.)
+- KW perimeter (from u7lib), compound shape, semicircle, quarter circle defined in make_u13l4.py. Animated KWVIZ: pieces slide together, dot walks round an L, arcs sweep.
+- Explorer: squared-paper builder (18 × 11 cm, 32 px/cm). Tools Add squares / Remove / Semicircle on / Cut semicircle / Clear. Semicircles go along a straight outside edge (validated: no overlap,
+  fits on the grid / inside the shape; dropped if later edits break them). Readout: straight + curved (π form) = perimeter. Side lengths labelled on every run.
+  Guided: 6 by 4 rectangle → join a rectangle to make an L (shows 2 × (W + H)) → two hidden lengths typed in (painting locked) → semicircle on → semicircle cut (before/after: longer) → free.
+  Tests: /tmp/bu/tex13d.py (every step), tkw13d.py, tu13s4.py (marking incl. 2 d.p. and π = 3.14; student explorer).
+- Test: o() rules; stepped s_U13L4_lsh, s_U13L4_rsemi (medium), s_U13L4_cut (hard); J j_U13L4_join (medium), j_U13L4_semi (hard). sim13 L1-4 totals 29–30, none broken.
+- Released: u13-l4 935f4104fee9, u13-l1 3c822c2b4636, u13-l2 55be01d52d63, u13-l3 7b4ecda23dfd, u13-test 2b60a6b83cdf, home b54bb2d1f0b6, recap afd38a2d59ad, manifest.
