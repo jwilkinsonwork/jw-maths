@@ -681,6 +681,14 @@ o("U13-L1", "m", "0-yellow-0", "one", 1, mv="easy", why="one step: doubling"); o
 o("U13-L1", "m", "1-yellow-0", "one", 1); o("U13-L1", "m", "1-yellow-1", "one", 2, why="the other base angle, then 180 − both"); o("U13-L1", "m", "1-yellow-2", "one", 1)
 o("U13-L1", "h", "0-red-0", "one", 2, why="change a diameter to a radius, then subtract"); o("U13-L1", "h", "0-red-1", "one", 2, why="length and width in diameters, then the perimeter"); o("U13-L1", "h", "0-red-2", "one", 1, mv="medium", why="one idea: the longest chord is the diameter")
 o("U13-L1", "h", "1-red-0", "one", 2, why="see six equilateral triangles, then the perimeter"); o("U13-L1", "h", "1-red-1", "one", 2, why="see that every side is a radius"); o("U13-L1", "h", "1-red-2", "drop", why="the same skill as the stepped angle question")
+# U13-L2 Circle constructions
+o("U13-L2", "*", "x-", "drop", why=DUP)
+o("U13-L2", "e", "0-green-0", "one", 1); o("U13-L2", "e", "0-green-1", "drop", why="the same skill as 0-green-0"); o("U13-L2", "e", "0-green-2", "one", 1)
+o("U13-L2", "e", "1-green-0", "one", 1); o("U13-L2", "e", "1-green-1", "one", 1); o("U13-L2", "e", "1-green-2", "drop", why="the same skill as 0-green-0")
+o("U13-L2", "m", "0-yellow-0", "one", 1, mv="easy", why="one idea: every side is the radius"); o("U13-L2", "m", "0-yellow-1", "one", 1); o("U13-L2", "m", "0-yellow-2", "drop", why="a yes/no box on its own: it's in the triangle judgement")
+o("U13-L2", "m", "1-yellow-0", "one", 1); o("U13-L2", "m", "1-yellow-1", "drop", why="the same skill as the stepped kite question"); o("U13-L2", "m", "1-yellow-2", "one", 1)
+o("U13-L2", "h", "0-red-0", "one", 2, why="the circles must cross: compare with the sum and the difference"); o("U13-L2", "h", "0-red-1", "one", 2, why="see six steps of one radius"); o("U13-L2", "h", "0-red-2", "one", 2, why="see that all four sides are radii")
+o("U13-L2", "h", "1-red-0", "drop", why="the same skill as the stepped missing-radius question"); o("U13-L2", "h", "1-red-1", "one", 2, why="two equilateral triangles, then halve or add"); o("U13-L2", "h", "1-red-2", "one", 2, why="see the equilateral triangle OPQ")
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -2724,6 +2732,27 @@ def x_U13_ratio():
         "Halve the diameter to get the radius, then share it in the ratio.", f"Bigger radius = {D} ÷ 2 = {R_} cm = {b} parts, so one part = {k} cm. Smaller radius = {a} × {k} = {a * k} cm.", ao="P", xt=1, needs=["U13-L1"])
 STEPS2.update({"U13-L1": [(s_U13L1_base, "medium"), (s_U13L1_rect, "medium"), (s_U13L1_per, "medium"), (s_U13L1_abc, "hard"), (s_U13L1_hex, "hard"), (s_U13L1_ring, "hard")]})
 GENS2.update({"U13-L1": [(j_U13L1_chord, "medium"), (j_U13L1_equi, "hard")]})
+def s_U13L2_kite():
+    ra = rng.choice(range(2, 10)); rb = rng.choice(range(ra + 1, 15)); P_ = 2 * (ra + rb)
+    q = f"A circle centre A radius {ra} cm and a circle centre B radius {rb} cm cross at C and D. Find the perimeter of ACBD."
+    if P_ in nums_in(q) or 2 * ra in nums_in(q) or 2 * rb in nums_in(q): return None
+    return STP("st-U13L2-kite", 2, q, [("AC + AD (cm)", 2 * ra, "both are radii of the circle centred on A"), ("BC + BD (cm)", 2 * rb, "both are radii of the circle centred on B")], ("Perimeter (cm)", P_), "s[0]+s[1]",
+        "Each side of ACBD is a radius: two from each circle.", f"AC + AD = {ra} + {ra} = {2 * ra} cm. BC + BD = {rb} + {rb} = {2 * rb} cm. Perimeter = {P_} cm.", wd=1)
+def s_U13L2_r():
+    r = rng.choice(range(2, 9)); rb = rng.choice(range(r + 1, 15)); P_ = 2 * (r + rb)
+    q = f"A kite ACBD is made from a circle centre A radius r cm and a circle centre B radius {rb} cm. Its perimeter is {P_} cm. Find r."
+    if r in nums_in(q) or 2 * r in nums_in(q) or 2 * rb in nums_in(q): return None
+    return STP("st-U13L2-r", 2, q, [("BC + BD (cm)", 2 * rb, f"{rb} + {rb}"), ("AC + AD (cm)", 2 * r, f"the rest of the perimeter")], ("r", r), "s[1]/2",
+        "BC and BD are radii of the circle centred on B; AC and AD are radii of the circle centred on A.", f"BC + BD = {2 * rb} cm, so AC + AD = {P_} − {2 * rb} = {2 * r} cm, and r = {2 * r} ÷ 2 = {r}.", wd=1)
+def j_U13L2_tri():
+    who = rng.choice(NAMES); c = rng.choice(range(6, 16)); a = rng.choice(range(2, c - 1)); right = rng.random() < 0.5
+    b = rng.choice(range(c - a + 1, c + 1)) if right else rng.choice(range(1, c - a)) if c - a > 1 else None
+    if b is None or b < 1: return None
+    q = f"{who} says a triangle with sides {min(a, b)} cm, {max(a, b)} cm and {c} cm can be constructed. Is {who} right? What do the two shorter sides add up to?"
+    if a + b in nums_in(q): return None
+    return J("j-U13L2-tri", 1, q, right, "Total of the two shorter sides (cm)", a + b, f"{a} + {b} = {a + b}, which is {'more' if right else 'less'} than {c}: the circles {'cross' if right else 'never meet'}, so {who} is {'right' if right else 'wrong'}.", "Do the two shorter sides reach across the longest one?")
+STEPS2.update({"U13-L2": [(s_U13L2_kite, "medium"), (s_U13L2_r, "hard")]})
+GENS2.update({"U13-L2": [(j_U13L2_tri, "medium")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():

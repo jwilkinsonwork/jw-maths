@@ -24,3 +24,12 @@ Do Now pointers (Y = previous lesson, W = 4 back, M = 16 back, Yr = Y7 U14 L5.. 
   radius → diameter → chord → longest chord → two radii and a chord (isosceles, base angles live) → free drawing; wrong kinds get feedback and are removed; earlier lines fade (l.old).
   Tests: /tmp/bu/tex13.py (drives every step), /tmp/bu/tkw13.py (every key word animates), tu13s1.py (student explorer draws a radius). Released u13-l1 726cf8a8108e + manifest.
 STANDING RULES for every lesson from now: animated key words; an interactive, draggable explorer covering every L.O., guided first then free exploration.
+
+## U13-L2 Circle constructions (released 13 Dec 2026, 13:19)
+- u13lib/draw2.py: meet2(d, ra, rb), cons(d, ra, rb, join, lab_r, lab_sides, both, angs), sss(c, b, a), hexc(r, step). JS: MEETC2, CONSC2(d, ra, rb, {join, both, labr, sides, angs}), SSSC2.
+  Side labels sit outside: AC −1, BC +1, AD +1, BD −1, AB +1. KW added: construct, compasses, rhombus, kite.
+- Explorer: ruler-and-compasses simulator (viewBox 520×420, 1 cm = 26 px; A (182, 210), B (338, 210)). Tools Compasses / Ruler / Move. Circles in creation order; crossings named C, D, E… (key j-i-s, s 0 = upper);
+  crossings usable as centres. Guided: circle centre A through B → centre B through A → triangle ABC (equilateral, angles) → rhombus ACBD → drag B's circle edge → kite; then free.
+  Tests: /tmp/bu/tex13b.py (every step), tkw13b.py (key words animate), tu13s2.py (marking + student explorer).
+- Test: o() rules; stepped s_U13L2_kite (medium), s_U13L2_r (hard); J j_U13L2_tri (medium). sim13 L1-2 totals 29, none broken.
+- Released: u13-l2 8488dd7d6ca5, u13-test 837072655e33, home dae50bc4c5e1, recap 8132a0f2749f, manifest.

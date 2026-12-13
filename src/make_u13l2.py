@@ -1,0 +1,223 @@
+# Builds u13-l2.json: Year 8 Unit 13 Lesson 2, Circle constructions
+# L.O.1 constructing with circles: equilateral triangles, triangles from three sides, when a triangle can't be built, the regular hexagon
+# L.O.2 reading properties from a construction: equal circles give a rhombus, different circles a kite; circles through each other's centres give 60° angles
+import sys; sys.path.insert(0, "/home/claude/web/u13lib")
+from common import *
+from draw2 import cons, sss, hexc
+from kw import KW
+
+def item(lo, q, a, ms, twin, graph=None):
+    x = {"ms": ms, "twin": twin}
+    if graph: x["graph"] = graph
+    return [lo, q, a, x]
+def tw(q, a, ms, graph=None):
+    t = {"q": q, "a": a, "ms": ms}
+    if graph: t["graph"] = graph
+    return t
+
+ACT1 = sss(6, 5, 4)
+ACT2 = cons(6, 5, join="ACBCADBD", lab_r=False, both=True)
+
+Ld = {
+ "id": "U13-L2", "unit": "Year 8 · Circles", "title": "Circle constructions",
+ "objectives": [
+  {"n": "1", "short": "Construct", "head": "Constructing with circles",
+   "text": "I can use circles (a pair of compasses) to construct triangles and other shapes from given lengths, and say when a triangle can't be built.",
+   "pos": "Understand that circle properties can be used to construct polygons; be able to use circle properties to construct shapes; experience creating constructions", "cycle": "Part 1"},
+  {"n": "2", "short": "Properties", "head": "What the construction tells you",
+   "text": "I can use the radii in a construction to name the shape I've made and find its sides and angles.",
+   "pos": "Be able to identify shape properties based on circle constructions; experience reasoning with circle geometry", "cycle": "Part 2"}],
+ "timing": TIMING("constructing with circles", "what the construction tells you"), "pace": PACE,
+ "resources": "Rulers, sharp pencils and a pair of compasses each. Plain paper. Exit ticket B slips.",
+ "prereq": [
+  {"title": "Radius", "remind": "Every point on a circle is the same distance, the radius, from the centre.", "eg": "radius 5 cm: every point 5 cm away"},
+  {"title": "Using compasses", "remind": "Set the compasses against a ruler, then keep the width fixed while you draw.", "eg": "point on the centre, turn the pencil"},
+  {"title": "Triangles", "remind": "The angles of a triangle add up to 180°. Equilateral: three equal sides, every angle 60°.", "eg": "60 + 60 + 60 = 180"}],
+ "explore": {"title": "ruler and compasses",
+  "intro": "A guided construction, then free drawing. Compasses: press on a point and drag out to draw a circle. Ruler: drag from one point to another. Move: drag A or B, or drag the edge of a circle to change its radius.",
+  "prompts": ["Why is every side of triangle ABC the same length?", "What shape are A, C, B and D? How do you know without measuring?", "What changes when the two circles have different radii?", "Can you construct a regular hexagon using only the compasses?"]},
+ "keywords": [KW["construct"], KW["compasses"], KW["equilateral triangle"], KW["rhombus"], KW["kite"]],
+ "doNow": [
+  {"tag": "YESTERDAY · U13 L1 Anatomy of a circle", "q": "A circle has diameter 19 cm. Find its radius.", "a": "9.5 cm"},
+  {"tag": "LAST WEEK · U12 L6 Generalising A from B and B from A", "q": "The bearing of B from A is 130°. Find the bearing of A from B.", "a": "310°"},
+  {"tag": "LAST MONTH · U11 L6 Sides, internal triangles and interior angles", "q": "A polygon's angle sum is 1260°. How many sides does it have?", "a": "9"},
+  {"tag": "LAST YEAR · Y7 U14 L6 Comparing fractions II", "q": "Which is bigger: 5/8 or 7/12?", "a": "5/8"}],
+ "cycles": [
+  {"short": "Construct", "title": "Constructing with circles", "los": "Objective 1", "sectionAnim": "build",
+   "concept": {"title": "Compasses keep a length",
+    "points": ["Every point on a circle is the same distance from its centre: the compasses keep that length fixed.",
+               "To find C, 5 cm from A and 4 cm from B: draw a circle centre A radius 5 cm and a circle centre B radius 4 cm. C is where they cross.",
+               "Two circles cross twice, so there are two places for C, one each side of AB. If they don't reach each other, there's no triangle."],
+    "key": "Where two circles cross is the right distance from both centres.",
+    "graph": sss(6, 5, 4, both=True),
+    "notes": "AC = 5 cm because C is on the circle centre A; BC = 4 cm because C is on the circle centre B."},
+   "pairs": [
+    {"change": "an equilateral triangle.",
+     "method": {"title": "Equilateral triangle", "steps": [["Draw the base AB.", "AB = 6 cm"], ["Circles centre A and centre B, both with radius AB.", "radius 6 cm"], ["Join A and B to where they cross.", "every side 6 cm"]]},
+     "ido": {"q": "Construct an equilateral triangle with sides 6 cm.", "steps": ["AB = 6 cm", "radius 6 cm", "every side 6 cm"], "graph": cons(6, 6)},
+     "wedo": {"q": "Construct an equilateral triangle with sides 4.5 cm.", "steps": ["AB = 4.5 cm", "radius 4.5 cm", "every side 4.5 cm"], "graph": cons(4.5, 4.5)}},
+    {"change": "three given sides.",
+     "method": {"title": "Three given sides", "steps": [["Draw the longest side as the base.", "AB = 7 cm"], ["Circle centre A radius AC; circle centre B radius BC.", "5 cm and 4 cm"], ["Join A and B to where they cross.", "C"]]},
+     "ido": {"q": "Construct triangle ABC with AB = 7 cm, AC = 5 cm and BC = 4 cm.", "steps": ["AB = 7 cm", "5 cm and 4 cm", "C"], "graph": sss(7, 5, 4)},
+     "wedo": {"q": "Construct triangle ABC with AB = 8 cm, AC = 6 cm and BC = 5 cm.", "steps": ["AB = 8 cm", "6 cm and 5 cm", "C"], "graph": sss(8, 6, 5)}},
+    {"change": "can it be built?",
+     "method": {"title": "Can it be built?", "steps": [["Draw the longest side as the base.", "AB = 8 cm"], ["Do the other two circles reach each other?", "3 + 4 = 7, less than 8"], ["If the circles don't cross, there's no triangle.", "No"]]},
+     "ido": {"q": "Can you construct a triangle with sides 3 cm, 4 cm and 8 cm?", "steps": ["AB = 8 cm", "3 + 4 = 7, less than 8", "No"],
+             "graph": circ(circles=[{"c": "A", "r": 3, "col": "#8B5CF6", "w": 0.8, "dash": True}, {"c": "B", "r": 4, "col": "#8B5CF6", "w": 0.8, "dash": True}], pts=[P("A", [0, 0], lp=180), P("B", [8, 0], lp=0)], segs=[{"a": "A", "b": "B", "t": "8 cm", "side": 1}], pad=1.4, aspect=1.9)},
+     "wedo": {"q": "Can you construct a triangle with sides 5 cm, 6 cm and 9 cm?", "steps": ["AB = 9 cm", "5 + 6 = 11, more than 9", "Yes"], "graph": sss(9, 5, 6)}}],
+   "cloze": {"text": "To make a point 5 cm from A, draw a {circle} with centre A and radius 5 cm. The point C is where two circles {cross}. If the two radii add up to less than AB, the circles don't {meet}, so there is no {triangle}.",
+             "extra": ["square", "radius", "line"]},
+   "mcqs": [
+    {"q": "Why does a circle centre A, radius 5 cm, help you find a point 5 cm from A?", "opts": ["Every point on it is 5 cm from A", "It is round", "Its diameter is 5 cm", "It passes through B"], "ans": "A",
+     "why": ["✓ That's what a circle is", "Being round isn't the reason", "Its diameter is 10 cm", "Not necessarily"], "notes": ""},
+    {"q": "The circles centre A and centre B cross twice. How many triangles ABC can you construct on the base AB?", "opts": ["2", "1", "3", "4"], "ans": "A",
+     "why": ["✓ One each side of AB: mirror images", "There are two crossings", "Two circles cross at most twice", "Two circles cross at most twice"], "notes": "They're congruent: mirror images."}],
+   "miscons": [
+    {"who": "Kai", "task": "Construct triangle ABC with AB = 7 cm, AC = 5 cm and BC = 4 cm.",
+     "lines": ["circle centre A, radius 4 cm", "circle centre B, radius 5 cm", "join to where they cross: C"], "wrong": 0,
+     "why": "C has to be 5 cm from A, so the circle centred on A needs radius AC = 5 cm. Kai swapped the radii, so his AC is 4 cm.",
+     "fix": ["circle centre A, radius AC = 5 cm", "circle centre B, radius BC = 4 cm", "join to where they cross: C"],
+     "graph": sss(7, 5, 4), "notes": "The circle centred on A sets the length of the side from A."}],
+   "activity": {"title": "Constructing with circles", "mins": 7,
+    "tiers": {"green": [
+       {"q": "Use the diagram. The circle centred on A has radius 5 cm. How long is AC?", "a": "5 cm"},
+       {"q": "Use the diagram. The circle centred on B has radius 4 cm. How long is BC?", "a": "4 cm"},
+       {"q": "Use the diagram. AB = 6 cm. Find the perimeter of triangle ABC.", "a": "15 cm"}],
+     "yellow": [
+       {"q": "You construct an equilateral triangle with sides 7.5 cm. What do you set the compasses to?", "a": "7.5 cm"},
+       {"q": "Triangle PQR has PQ = 9 cm, PR = 6 cm and QR = 5 cm. PQ is the base. What radius is the circle centred on Q?", "a": "5 cm"},
+       {"q": "Can you construct a triangle with sides 4 cm, 5 cm and 10 cm?", "a": "No: 4 + 5 = 9, less than 10"}],
+     "red": [
+       {"q": "A triangle has sides 5 cm, 7 cm and x cm, where x is a whole number. What is the largest x can be?", "a": "11"},
+       {"q": "You set the compasses to 4 cm and step them round a circle of radius 4 cm, marking points. How many points do you mark before you get back to the start?", "a": "6"},
+       {"q": "Circles of radius 6 cm, centres A and B, are 6 cm apart and cross at C and D. Find the perimeter of ACBD.", "a": "24 cm"}]},
+    "graph": {"tier": "green", **ACT1}},
+   "hinge": {"q": "AB = 8 cm. You want C to be 6 cm from A and 5 cm from B. Which circles do you draw?", "opts": ["Centre A radius 6 cm, centre B radius 5 cm", "Centre A radius 5 cm, centre B radius 6 cm", "Both radius 8 cm", "Centre C radius 6 cm and 5 cm"], "ans": "A", "fs": "22",
+    "why": ["✓ The circle centred on A sets the distance from A", "Swapped: that makes AC 5 cm", "That makes an equilateral triangle", "We don't know where C is yet"], "notes": "Distance from A: circle centred on A."}},
+  {"short": "Properties", "title": "What the construction tells you", "los": "Objective 2", "sectionAnim": "shapes",
+   "concept": {"title": "Radii tell you which sides are equal",
+    "points": ["Every line from a centre to a crossing point is a radius, so you know its length without measuring.",
+               "Two equal circles: AC = BC = AD = BD, so ACBD is a rhombus. Two different circles: AC = AD and BC = BD, so ACBD is a kite.",
+               "Circles through each other's centres: AB is a radius too, so the triangles are equilateral and every angle is 60°."],
+    "key": "Radii tell you which sides are equal.",
+    "graph": cons(6, 5, join="ACBCADBD", both=True, lab_r=False),
+    "notes": "Point to each side and say which circle it's a radius of."},
+   "pairs": [
+    {"change": "a rhombus.",
+     "method": {"title": "Two equal circles", "steps": [["AC, BC, AD and BD are all radii.", "all 5 cm"], ["Four equal sides.", "a rhombus"], ["The perimeter.", "4 × 5 = 20 cm"]]},
+     "ido": {"q": "Circles of radius 5 cm, centres A and B, cross at C and D. Name ACBD and find its perimeter.", "steps": ["all 5 cm", "a rhombus", "4 × 5 = 20 cm"], "graph": cons(6, 5, join="ACBCADBD", both=True, lab_r=False)},
+     "wedo": {"q": "Circles of radius 3.5 cm, centres A and B, cross at C and D. Name ACBD and find its perimeter.", "steps": ["all 3.5 cm", "a rhombus", "4 × 3.5 = 14 cm"], "graph": cons(4, 3.5, join="ACBCADBD", both=True, lab_r=False)}},
+    {"change": "a kite.",
+     "method": {"title": "Two different circles", "steps": [["AC and AD are radii of the circle centre A.", "4 cm each"], ["BC and BD are radii of the circle centre B.", "7 cm each"], ["Two pairs of equal sides, next to each other: a kite.", "perimeter 22 cm"]]},
+     "ido": {"q": "A circle centre A radius 4 cm and a circle centre B radius 7 cm cross at C and D. Name ACBD and find its perimeter.", "steps": ["4 cm each", "7 cm each", "perimeter 22 cm"], "graph": cons(8, 4, 7, join="ACBCADBD", both=True, lab_r=False)},
+     "wedo": {"q": "A circle centre A radius 5 cm and a circle centre B radius 8 cm cross at C and D. Name ACBD and find its perimeter.", "steps": ["5 cm each", "8 cm each", "perimeter 26 cm"], "graph": cons(9, 5, 8, join="ACBCADBD", both=True, lab_r=False)}},
+    {"change": "the angles.",
+     "method": {"title": "Circles through each other's centres", "steps": [["Triangle ABC: AB, AC and BC are all radii.", "equilateral: 60°"], ["Triangle ABD: AB, AD and BD are all radii.", "equilateral: 60°"], ["Add the two angles at A.", "60 + 60 = 120°"]]},
+     "ido": {"q": "Circles of radius 6 cm pass through each other's centres A and B, and cross at C and D. Find angle CAD.", "steps": ["equilateral: 60°", "equilateral: 60°", "60 + 60 = 120°"],
+             "graph": cons(6, 6, join="ACBCADBD", both=True, lab_r=False, angs=[{"at": "A", "a": "C", "b": "D", "t": "?", "c": "#E5484D"}])},
+     "wedo": {"q": "Circles of radius 4 cm pass through each other's centres A and B, and cross at C and D. Find angle CBD.", "steps": ["equilateral: 60°", "equilateral: 60°", "60 + 60 = 120°"],
+              "graph": cons(4, 4, join="ACBCADBD", both=True, lab_r=False, angs=[{"at": "B", "a": "C", "b": "D", "t": "?", "c": "#E5484D"}])}}],
+   "cloze": {"text": "Lines from a centre to a crossing point are {radii}, so they're equal. Two equal circles make a {rhombus}. Two different circles make a {kite}. Circles through each other's centres make {equilateral} triangles.",
+             "extra": ["square", "diameters", "rectangle"]},
+   "mcqs": [
+    {"q": "Two equal circles, centres A and B, cross at C and D. Which is always true?", "opts": ["AC = BC = AD = BD", "AB = CD", "ACBD is a square", "AC = AB"], "ans": "A",
+     "why": ["✓ All four are radii of equal circles", "Only for one special distance", "Only when AB = CD", "Only when the circles pass through each other's centres"], "notes": ""},
+    {"q": "Two circles pass through each other's centres A and B and cross at C. The angles of triangle ABC are…", "opts": ["all 60°", "90°, 45° and 45°", "120°, 30° and 30°", "it depends on the radius"], "ans": "A",
+     "why": ["✓ AB, AC and BC are all radii: equilateral", "No side is longer than the others", "No side is longer than the others", "Any radius gives an equilateral triangle"], "notes": "Equilateral every time."}],
+   "miscons": [
+    {"who": "Zoe", "task": "A circle centre A radius 4 cm and a circle centre B radius 6 cm cross at C and D. What shape is ACBD?",
+     "lines": ["AC = 4 cm and BC = 6 cm", "AD = 4 cm and BD = 6 cm", "two pairs of equal sides, so it's a parallelogram"], "wrong": 2,
+     "why": "The equal sides AC and AD meet at A: they're next to each other, not opposite. Two pairs of equal sides next to each other make a kite. A parallelogram has equal opposite sides.",
+     "fix": ["AC = 4 cm and BC = 6 cm", "AD = 4 cm and BD = 6 cm", "two pairs of equal sides next to each other: a kite"],
+     "graph": cons(7, 4, 6, join="ACBCADBD", both=True), "notes": "Trace round ACBD: 4, 6, 6, 4."}],
+   "activity": {"title": "What the construction tells you", "mins": 7,
+    "tiers": {"green": [
+       {"q": "Use the diagram. Both circles have radius 5 cm. What shape is ACBD?", "a": "A rhombus"},
+       {"q": "Use the diagram. Find the perimeter of ACBD.", "a": "20 cm"},
+       {"q": "Use the diagram. How long is BD?", "a": "5 cm"}],
+     "yellow": [
+       {"q": "A circle centre A radius 3 cm and a circle centre B radius 8 cm cross at C and D. What shape is ACBD?", "a": "A kite"},
+       {"q": "A circle centre A radius 3 cm and a circle centre B radius 8 cm cross at C and D. Find the perimeter of ACBD.", "a": "22 cm"},
+       {"q": "Circles of radius 4 cm pass through each other's centres A and B, and cross at C. Find angle ABC.", "a": "60°"}],
+     "red": [
+       {"q": "Circles of radius 7 cm pass through each other's centres A and B, and cross at C and D. Find angle CBD.", "a": "120°"},
+       {"q": "A kite ACBD is made from a circle centre A radius r cm and a circle centre B radius 9 cm. Its perimeter is 26 cm. Find r.", "a": "4"},
+       {"q": "A regular hexagon is constructed by stepping 5 cm round a circle centre O. P and Q are neighbouring corners. Find angle POQ.", "a": "60°"}]},
+    "graph": {"tier": "green", **ACT2}},
+   "problem": {"title": "The rhombus",
+    "context": "Two circles of radius 5 cm have centres A and B, 6 cm apart. They cross at C and D, and CD = 8 cm. The line AB crosses CD at M.",
+    "question": "(a) Find the perimeter of ACBD. (b) How far is A from M? (c) Find the area of ACBD.",
+    "think": ["Which sides of ACBD are radii?", "The construction is symmetrical: M is halfway between A and B.", "CD splits ACBD into two triangles. Each has base CD; what is its height?"],
+    "graph": circ(circles=[{"c": "A", "r": 5, "col": "#8B5CF6", "w": 0.8, "dash": True}, {"c": "B", "r": 5, "col": "#8B5CF6", "w": 0.8, "dash": True}],
+                  pts=[P("A", [0, 0], lp=180), P("B", [6, 0], lp=0), P("C", [3, 4], lp=90), P("D", [3, -4], lp=270), P("M", [3, 0], lp=315)],
+                  segs=[{"a": "A", "b": "B", "t": "6 cm", "side": 1, "tf": 0.22}, {"a": "C", "b": "D", "c": "#E5484D", "t": "8 cm", "side": -1, "tf": 0.22}] + [{"a": a, "b": b, "c": "#3E7BFA", "w": 1.5} for a, b in (("A", "C"), ("B", "C"), ("A", "D"), ("B", "D"))], pad=1.3, aspect=1.4),
+    "answer": ["(a) Every side is a radius: 4 × 5 = 20 cm.", "(b) M is halfway between A and B: 6 ÷ 2 = 3 cm.", "(c) Two triangles, each with base 8 cm and height 3 cm: 2 × ½ × 8 × 3 = 24 cm²."],
+    "notes": "Check (b): AM = 3, MC = 4, AC = 5: a 3, 4, 5 triangle."},
+   "hinge": {"q": "A circle centre A radius 4 cm and a circle centre B radius 6 cm cross at C and D. What shape is ACBD?", "opts": ["A kite", "A rhombus", "A square", "A rectangle"], "ans": "A", "fs": "26",
+    "why": ["✓ AC = AD and BC = BD: equal sides next to each other", "The circles aren't equal", "The sides aren't all equal", "Opposite sides aren't equal"], "notes": "Trace round: 4, 6, 6, 4."}}],
+ "tiered": {
+  "bronze": [
+   item("LO1", "Construct an equilateral triangle with sides 5 cm. Describe your steps.", "AB = 5 cm; circles (or arcs) radius 5 cm centred on A and on B; join A and B to where they cross.",
+        ["Draws AB = 5 cm", "Circles or arcs centre A and centre B, radius 5 cm", "Joins to the crossing point; all three sides 5 cm"],
+        tw("Construct an equilateral triangle with sides 7 cm. Describe your steps.", "AB = 7 cm; circles (or arcs) radius 7 cm centred on A and on B; join A and B to where they cross.", ["Draws AB = 7 cm", "Circles or arcs centre A and centre B, radius 7 cm", "Joins to the crossing point; all three sides 7 cm"])),
+   item("LO1", "Construct triangle ABC with AB = 8 cm, AC = 6 cm and BC = 5 cm.", "AB = 8 cm, arcs radius 6 cm from A and 5 cm from B, C where they cross.",
+        ["Base AB drawn 8 cm", "Arc centre A radius 6 cm and arc centre B radius 5 cm", "C at the crossing; AC and BC measure correct to 1 mm"],
+        tw("Construct triangle ABC with AB = 7 cm, AC = 4 cm and BC = 5 cm.", "AB = 7 cm, arcs radius 4 cm from A and 5 cm from B, C where they cross.", ["Base AB drawn 7 cm", "Arc centre A radius 4 cm and arc centre B radius 5 cm", "C at the crossing; AC and BC measure correct to 1 mm"])),
+   item("LO2", "Circles of radius 4 cm, centres A and B, cross at C and D. What shape is ACBD? Find its perimeter.", "A rhombus; 16 cm.",
+        ["All four sides are radii: 4 cm", "So ACBD is a rhombus", "4 × 4 = 16 cm"],
+        tw("Circles of radius 6 cm, centres A and B, cross at C and D. What shape is ACBD? Find its perimeter.", "A rhombus; 24 cm.", ["All four sides are radii: 6 cm", "So ACBD is a rhombus", "4 × 6 = 24 cm"])),
+   item("LO1", "Can you construct a triangle with sides 2 cm, 3 cm and 6 cm? Explain.", "No: 2 + 3 = 5, less than 6, so the circles don't meet.",
+        ["Uses 6 cm as the base", "2 + 3 = 5, less than 6", "The circles don't meet, so no triangle"],
+        tw("Can you construct a triangle with sides 4 cm, 5 cm and 8 cm? Explain.", "Yes: 4 + 5 = 9, more than 8, so the circles cross.", ["Uses 8 cm as the base", "4 + 5 = 9, more than 8", "The circles cross, so yes"])),
+   item("LO2", "Use the diagram. What shape is ACBD? Give a reason.", "A kite: AC = AD (radii of the circle centre A) and BC = BD (radii of the circle centre B).",
+        ["AC and AD are radii of the same circle", "BC and BD are radii of the other circle", "Two pairs of equal sides next to each other: a kite"],
+        tw("Use the diagram. What shape is ACBD? Give a reason.", "A rhombus: all four sides are radii of equal circles.", ["AC, AD, BC and BD are all radii", "The circles are equal", "Four equal sides: a rhombus"], cons(6, 4.5, join="ACBCADBD", both=True)),
+        cons(6, 4, 5.5, join="ACBCADBD", both=True))],
+  "silver": [
+   item("LO2", "A circle centre A radius 5 cm and a circle centre B radius 8 cm cross at C and D. Find the perimeter of ACBD.", "26 cm",
+        ["AC = AD = 5 cm", "BC = BD = 8 cm", "5 + 5 + 8 + 8 = 26 cm"],
+        tw("A circle centre A radius 3.5 cm and a circle centre B radius 6 cm cross at C and D. Find the perimeter of ACBD.", "19 cm", ["AC = AD = 3.5 cm", "BC = BD = 6 cm", "3.5 + 3.5 + 6 + 6 = 19 cm"])),
+   item("LO2", "Circles of radius 6 cm pass through each other's centres A and B, and cross at C and D. Find angle CAD. Explain.", "120°: triangles ABC and ABD are equilateral, so angle CAD = 60 + 60.",
+        ["AB, AC, BC, AD and BD are all radii", "Triangles ABC and ABD are equilateral: 60° angles", "Angle CAD = 60 + 60 = 120°"],
+        tw("Circles of radius 3 cm pass through each other's centres A and B, and cross at C. Find angle ACB. Explain.", "60°: AB, AC and BC are all radii, so triangle ABC is equilateral.", ["AB, AC and BC are all radii", "Triangle ABC is equilateral", "Angle ACB = 60°"])),
+   item("LO1", "Construct a regular hexagon with sides 4 cm using only a ruler and compasses. Describe your method.", "Draw a circle of radius 4 cm. Keeping the compasses at 4 cm, step round it to make 6 marks. Join the marks.",
+        ["Circle of radius 4 cm", "Steps the compasses (still 4 cm) round the circle: 6 marks", "Joins the marks: a regular hexagon with sides 4 cm"],
+        tw("Construct a regular hexagon with sides 3 cm using only a ruler and compasses. Describe your method.", "Draw a circle of radius 3 cm. Keeping the compasses at 3 cm, step round it to make 6 marks. Join the marks.",
+           ["Circle of radius 3 cm", "Steps the compasses (still 3 cm) round the circle: 6 marks", "Joins the marks: a regular hexagon with sides 3 cm"]), hexc(4, 3)),
+   item("LO1", "A triangle has sides 6 cm, 9 cm and x cm, where x is a whole number. What are the smallest and largest values x can take?", "4 and 14",
+        ["The circles must cross: x < 6 + 9 = 15, so at most 14", "And 6 + x must be more than 9, so x > 3", "Smallest 4, largest 14"],
+        tw("A triangle has sides 5 cm, 8 cm and x cm, where x is a whole number. What are the smallest and largest values x can take?", "4 and 12", ["x < 5 + 8 = 13, so at most 12", "5 + x must be more than 8, so x > 3", "Smallest 4, largest 12"])),
+   item("LO2", "A kite ACBD is made from a circle centre A radius r cm and a circle centre B radius 9 cm. Its perimeter is 26 cm. Find r.", "4",
+        ["BC + BD = 9 + 9 = 18 cm", "AC + AD = 26 − 18 = 8 cm", "r = 8 ÷ 2 = 4"],
+        tw("A kite ACBD is made from a circle centre A radius r cm and a circle centre B radius 10 cm. Its perimeter is 30 cm. Find r.", "5", ["BC + BD = 10 + 10 = 20 cm", "AC + AD = 30 − 20 = 10 cm", "r = 10 ÷ 2 = 5"]))],
+  "gold": [
+   item("LO2", "Explain why two equal circles that cross always make a rhombus ACBD with their centres A and B.", "AC and AD are radii of one circle, BC and BD are radii of the other. The circles are equal, so all four sides are equal: a rhombus.",
+        ["AC and AD are radii of the circle centre A", "BC and BD are radii of the circle centre B", "The radii are all equal, so four equal sides: a rhombus"],
+        tw("Explain why two different circles that cross always make a kite ACBD with their centres A and B.", "AC = AD (radii of one circle) and BC = BD (radii of the other), and these pairs meet at A and at B: a kite.",
+           ["AC = AD: radii of the circle centre A", "BC = BD: radii of the circle centre B", "Two pairs of equal sides next to each other: a kite"])),
+   item("LO1", "Construct a rhombus with sides 5 cm and one diagonal 6 cm. Describe your method, then measure the other diagonal.", "Draw the 6 cm diagonal AB; circles radius 5 cm from A and B; join A and B to both crossings. The other diagonal is 8 cm.",
+        ["Draws the 6 cm diagonal AB", "Circles (arcs) radius 5 cm centred on A and B; joins to both crossings", "Measures the other diagonal: 8 cm"],
+        tw("Construct a rhombus with sides 5 cm and one diagonal 8 cm. Describe your method, then measure the other diagonal.", "Draw the 8 cm diagonal AB; circles radius 5 cm from A and B; join A and B to both crossings. The other diagonal is 6 cm.",
+           ["Draws the 8 cm diagonal AB", "Circles (arcs) radius 5 cm centred on A and B; joins to both crossings", "Measures the other diagonal: 6 cm"])),
+   item("LO2", "A regular hexagon has its corners on a circle centre O. P and Q are neighbouring corners. Find angle OPQ. Explain.", "60°: OP = OQ (radii) and PQ = the radius (stepped with the compasses), so triangle OPQ is equilateral.",
+        ["OP and OQ are radii", "PQ is the compass setting: also the radius", "Triangle OPQ is equilateral: angle OPQ = 60°"],
+        tw("A regular hexagon has its corners on a circle centre O. Use triangles from O to find each interior angle of the hexagon. Explain.", "120°: each corner has two 60° angles from neighbouring equilateral triangles.",
+           ["The hexagon splits into 6 equilateral triangles from O", "Each corner has two of their 60° angles", "60 + 60 = 120°"])),
+   item("LO1", "Circles centre A radius 4 cm and centre B radius 6 cm. For which distances AB do they cross at two points? Explain.", "Between 2 cm and 10 cm: AB must be less than 4 + 6 and more than 6 − 4.",
+        ["They reach each other if AB < 4 + 6 = 10 cm", "The small one is not inside the big one if AB > 6 − 4 = 2 cm", "2 cm < AB < 10 cm"],
+        tw("Circles centre A radius 3 cm and centre B radius 7 cm. For which distances AB do they cross at two points? Explain.", "Between 4 cm and 10 cm: AB must be less than 3 + 7 and more than 7 − 3.",
+           ["They reach each other if AB < 3 + 7 = 10 cm", "The small one is not inside the big one if AB > 7 − 3 = 4 cm", "4 cm < AB < 10 cm"])),
+   item("LO2", "Circles of radius 5 cm have centres A and B, 6 cm apart. They cross at C and D, and CD = 8 cm. Find the area of ACBD.", "24 cm²",
+        ["CD splits ACBD into triangles ACD and BCD", "Each has base 8 cm and height 3 cm (half of AB)", "2 × ½ × 8 × 3 = 24 cm²"],
+        tw("Circles of radius 13 cm have centres A and B, 10 cm apart. They cross at C and D, and CD = 24 cm. Find the area of ACBD.", "120 cm²", ["CD splits ACBD into triangles ACD and BCD", "Each has base 24 cm and height 5 cm (half of AB)", "2 × ½ × 24 × 5 = 120 cm²"]))]},
+ "exitWritten": True,
+ "exitA": [{"q": "Triangle ABC has AB = 9 cm, AC = 7 cm and BC = 4 cm. AB is the base. What radius is the circle centred on A?", "a": "7 cm"},
+           {"q": "Circles of radius 4.5 cm, centres A and B, cross at C and D. Find the perimeter of ACBD.", "a": "18 cm"}],
+ "exitB": [{"q": "Can you construct a triangle with sides 3 cm, 5 cm and 9 cm? Explain.", "a": "No: 3 + 5 = 8, less than 9"},
+           {"q": "A circle centre A radius 3 cm and a circle centre B radius 5 cm cross at C and D. What shape is ACBD?", "a": "A kite"}],
+ "plenary": {"q": "How can you tell what shape a construction makes without measuring anything?",
+   "follow": "Next lesson: circumference and π.",
+   "graph": cons(6, 5, join="ACBCADBD", both=True, lab_r=False),
+   "notes": "Find the radii: lines from a centre to a crossing point are equal. Equal circles: rhombus. Different circles: kite."},
+}
+save(Ld, "u13-l2")

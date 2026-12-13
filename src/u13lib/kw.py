@@ -25,4 +25,12 @@ KW = {
    ["مثلث متساوي الساقين", "সমদ্বিবাহু ত্রিভুজ", "等腰三角形", "Triangle isocèle", "Trójkąt równoramienny", "Triângulo isósceles", "Triunghi isoscel", "Triángulo isósceles", "İkizkenar üçgen", "Рівнобедрений трикутник", "مساوی الساقین مثلث"]),
  "equilateral triangle": k("Equilateral triangle", "A triangle with three equal sides. Every angle is 60°.", "two equal circles through each other's centres", "Three equal sides, all angles 60°.",
    ["مثلث متساوي الأضلاع", "সমবাহু ত্রিভুজ", "等边三角形", "Triangle équilatéral", "Trójkąt równoboczny", "Triângulo equilátero", "Triunghi echilateral", "Triángulo equilátero", "Eşkenar üçgen", "Рівносторонній трикутник", "متساوی الاضلاع مثلث"]),
+ "construct": k("Construct", "To draw a shape accurately using only a ruler and a pair of compasses.", "construct a triangle with sides 5 cm, 4 cm and 3 cm", "Draw accurately with a ruler and compasses.",
+   ["يُنشئ (رسم هندسي)", "অঙ্কন করা", "尺规作图", "Construire", "Konstruować", "Construir", "A construi", "Construir", "Çizmek (inşa etmek)", "Побудувати", "ہندسی طور پر بنانا"]),
+ "compasses": k("Compasses", "A tool for drawing circles and arcs. It keeps one length (the radius) fixed.", "set the compasses to 4 cm", "The tool that draws circles.",
+   ["فرجار", "কম্পাস", "圆规", "Compas", "Cyrkiel", "Compasso", "Compas", "Compás", "Pergel", "Циркуль", "پرکار"]),
+ "rhombus": k("Rhombus", "A quadrilateral with four equal sides. Opposite sides are parallel.", "two equal circles crossing make a rhombus with their centres", "Four equal sides.",
+   ["معين", "রম্বস", "菱形", "Losange", "Romb", "Losango", "Romb", "Rombo", "Eşkenar dörtgen", "Ромб", "معین"]),
+ "kite": k("Kite", "A quadrilateral with two pairs of equal sides next to each other.", "two different circles crossing make a kite with their centres", "Two pairs of equal sides, next to each other.",
+   ["شكل الطائرة الورقية", "ঘুড়ি আকৃতি", "筝形", "Cerf-volant", "Deltoid", "Papagaio (deltoide)", "Deltoid", "Cometa (deltoide)", "Deltoid", "Дельтоїд", "پتنگ نما شکل"]),
 }
