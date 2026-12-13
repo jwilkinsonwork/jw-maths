@@ -5,33 +5,33 @@ U14-L1,easy,Use the diagram. How many vertices does this triangular-based pyrami
 U14-L1,easy,Use the diagram. What shape is the blue face?,Shape,Not used,,the answer is always triangle
 U14-L1,easy,Use the diagram. How many triangular faces does this pentagon-based pyramid have?,Triangular faces,Not used,,the same skill as 1-green-2
 U14-L1,easy,Use the diagram. How many faces does this heptagon-based pyramid have altogether?,Faces,One answer,1,
-U14-L1,easy,How many edges does this octagon-based pyramid have?,answer,Not used,,a near copy of one of the lesson's own question types
-U14-L1,easy,How many edges does this octagonal prism have?,answer,Not used,,a near copy of one of the lesson's own question types
 U14-L1,easy,How many edges does this pentagon-based pyramid have?,answer,Not used,,a near copy of one of the lesson's own question types
-U14-L1,easy,How many edges does this heptagonal prism have?,answer,Not used,,a near copy of one of the lesson's own question types
 U14-L1,easy,How many edges does this triangular-based pyramid have?,answer,Not used,,a near copy of one of the lesson's own question types
-U14-L1,easy,How many edges does this heptagon-based pyramid have?,answer,Not used,,a near copy of one of the lesson's own question types
-U14-L1,easy,How many edges does this pentagonal prism have?,answer,Not used,,a near copy of one of the lesson's own question types
-U14-L1,easy,How many edges does this cuboid have?,answer,Not used,,a near copy of one of the lesson's own question types
-U14-L1,easy,How many edges does this hexagon-based pyramid have?,answer,Not used,,a near copy of one of the lesson's own question types
-U14-L1,easy,How many edges does this triangular prism have?,answer,Not used,,a near copy of one of the lesson's own question types
-U14-L1,easy,How many edges does this square-based pyramid have?,answer,Not used,,a near copy of one of the lesson's own question types
 U14-L1,easy,How many edges does this hexagonal prism have?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L1,easy,How many edges does this heptagon-based pyramid have?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L1,easy,How many edges does this hexagon-based pyramid have?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L1,easy,How many edges does this heptagonal prism have?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L1,easy,How many edges does this octagon-based pyramid have?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L1,easy,How many edges does this cuboid have?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L1,easy,How many edges does this pentagonal prism have?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L1,easy,How many edges does this octagonal prism have?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L1,easy,How many edges does this square-based pyramid have?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L1,easy,How many edges does this triangular prism have?,answer,Not used,,a near copy of one of the lesson's own question types
 U14-L1,medium,How many faces does a cuboid have?,Faces,Not used,,the same skill as 0-green-0
 U14-L1,medium,How many edges does a hexagon-based pyramid have?,Edges,One answer,1,
 U14-L1,medium,How many vertices does a triangular-based pyramid have?,Vertices,One answer,1,
 U14-L1,easy,How many rectangular faces does a heptagonal prism have?,Rectangular faces,One answer,1,one idea: one rectangle per side
 U14-L1,medium,What shape are the two end faces of a octagonal prism?,Shape,One answer,1,
 U14-L1,medium,A prism has ends with 12 sides. How many edges does it have?,Edges,One answer,1,
-U14-L1,medium,A pyramid has a base with 9 sides. How many vertices does it have?,answer,Not used,,a near copy of one of the lesson's own question types
-U14-L1,medium,A prism has a cross-section with 11 sides. How many vertices does it have?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L1,medium,A pyramid has a base with 8 sides. How many vertices does it have?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L1,medium,A prism has a cross-section with 10 sides. How many vertices does it have?,answer,Not used,,a near copy of one of the lesson's own question types
 U14-L1,hard,A prism has 12 faces. How many edges does it have?,Edges,One answer,2,"find the number of sides, then the edges"
 U14-L1,hard,A pyramid has 12 edges. How many vertices does it have?,Vertices,One answer,2,"find the number of sides, then the vertices"
 U14-L1,hard,A prism has 6 vertices. How many faces does it have?,Faces,Not used,,the same skill as the stepped prism question
 U14-L1,hard,A prism has 33 edges. How many faces does it have?,Faces,Not used,,the same skill as 0-red-0
 U14-L1,hard,A pyramid has 7 faces. What shape is its base?,Shape,One answer,2,"faces − 1 sides, then name the polygon"
 U14-L1,hard,A solid has 6 faces and 8 vertices. Use F + V − E = 2 to find how many edges it has.,Edges,One answer,2,"substitute into F + V − E = 2, then solve"
-U14-L1,hard,A solid has 6 faces and 12 edges. How many vertices does it have?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L1,hard,A solid has 7 faces and 12 edges. How many vertices does it have?,answer,Not used,,a near copy of one of the lesson's own question types
 U14-L1,medium,Noor says a prism with 8-sided ends has 10 faces. Is Noor right? How many vertices does the prism have?,Is it right? (Yes/No) · Vertices,Is it right? + justify,2,new question; 14 of 30 have the answer Yes
 U14-L1,hard,A pyramid has 5 faces and 5 vertices. Ava says it has 8 edges. Is Ava right? How many sides does its base have?,Is it right? (Yes/No) · Sides on the base,Is it right? + justify,2,new question; 15 of 30 have the answer Yes
 U14-L1,medium,A prism has 15 edges. How many faces does it have?,Sides on each end · Faces,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
@@ -45,7 +45,7 @@ U14-L2,easy,Use the diagram. Will this net fold to make a cube?,Will it fold?,No
 U14-L2,easy,Use the diagram. Which face is opposite face C?,Face,One answer,1,
 U14-L2,easy,Use the diagram. The net is folded with face D on the bottom. Which face is on the top?,Face,Not used,,the same skill as 1-green-0
 U14-L2,easy,"Use the diagram. When the net is folded, which face does the red edge join?",Face,One answer,1,
-U14-L2,easy,A cube has edges 3 cm long. Find the area of its net (cm²).,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L2,easy,A cube has edges 5 cm long. Find the area of its net (cm²).,answer,Not used,,a near copy of one of the lesson's own question types
 U14-L2,easy,A cube has edges 3 cm long. What is the area of one square in its net?,Area (cm²),One answer,1,one step: edge × edge
 U14-L2,medium,A cube has edges 10 cm long. Find the area of its net.,Area (cm²),Not used,,the same skill as the stepped net-area question
 U14-L2,medium,Six squares are in a row. Will they fold to make a cube?,Will it fold?,One answer,1,
@@ -59,10 +59,36 @@ U14-L2,hard,A cube with edges 2 cm is made from a net cut from a 9 cm by 7 cm sh
 U14-L2,hard,"The 6 squares of a net of a cube have how many edges altogether, counting each square's edges separately?",Edges,One answer,2,"24 square edges, 10 used by the folds, then pair up the rest"
 U14-L2,medium,"A dice net has four squares in a row, numbered 2, 4, 5 and 3. The other two squares are 6 and what number?",Number,One answer,1,one idea: the two flaps are opposite
 U14-L2,hard,This is the net of a dice. Opposite faces add up to 7. What number goes on the square marked ?,Number,One answer,2,"find the opposite square, then 7 − it"
-U14-L2,hard,"A dice net has four squares in a row: 6, 3, 1, 4. The other two squares are 5 and what?",answer,Not used,,a near copy of one of the lesson's own question types
+U14-L2,hard,"A dice net has four squares in a row: 6, 5, 1, 2. The other two squares are 4 and what?",answer,Not used,,a near copy of one of the lesson's own question types
 U14-L2,medium,Ava says the net of a cube with edges 9 cm has an area of 324 cm². Is Ava right? What is the area of one face?,Is it right? (Yes/No) · One face (cm²),Is it right? + justify,2,new question; 17 of 30 have the answer Yes
 U14-L2,hard,A cube has edges 4 cm. Ben says that doubling the edge multiplies the area of its net by 2. Is Ben right? Find the area of the net when the edge is 8 cm.,Is it right? (Yes/No) · Area (cm²),Is it right? + justify,2,new question; 18 of 30 have the answer Yes
 U14-L2,medium,A cube has edges 12 cm long. Find the area of its net.,Area of one square (cm²) · Area of the net (cm²),Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
 U14-L2,hard,The total area of a net of a cube is 864 cm². How long is each edge of the cube?,Area of one square (cm²) · Edge (cm),Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
 U14-L2,hard,A cube with edges 5 cm is made from a net cut from a 22 cm by 12 cm sheet of card. What area of card is wasted?,Area of the card (cm²) · Area of the net (cm²) · Wasted (cm²),Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
-Cross-topic,hard,"A prism has n-sided ends. Its faces and edges add up to 30. Write an equation in n, solve it, and find how many vertices the prism has.",4n + 2 = … (the total) · n · Vertices,Stepped or plain,3,new cross-topic question; appears once the lessons U14-L1 are released
+U14-L3,easy,Use the diagram. What is the width of the cuboid?,Width (cm),One answer,1,
+U14-L3,easy,Use the diagram. How many faces measure 4 cm by 9 cm?,Faces,One answer,1,
+U14-L3,easy,Use the diagram. How many of the cuboid's edges are 7 cm long?,Edges,One answer,1,
+U14-L3,easy,Use the diagram. How many rectangles in the net measure 4 cm by 3 cm?,Rectangles,Not used,,the same skill as 0-green-1
+U14-L3,easy,Use the diagram. What is the height of the cuboid the net makes?,Height (cm),One answer,1,
+U14-L3,easy,"Use the diagram. How wide is the net, from side to side?",Width (cm),Not used,,the same skill as the stepped card question
+U14-L3,easy,A cuboid is 6 cm by 2 cm by 6 cm. Find the total length of its edges (cm).,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L3,medium,"A cuboid is 3 cm long, 4 cm wide and 11 cm high. How many of its faces measure 4 cm by 11 cm?",Faces,Not used,,the same skill as 0-green-1
+U14-L3,easy,A cuboid is 10 cm by 6 cm by 3 cm. How many of its edges are 3 cm long?,Edges,One answer,1,one idea: 4 edges of each length
+U14-L3,medium,A cuboid is 7 cm by 2 cm by 2 cm. How many of its faces are squares?,Square faces,One answer,1,
+U14-L3,medium,A net of a cuboid 7 cm by 6 cm by 8 cm is drawn. How many of its rectangles measure 6 cm by 8 cm?,Rectangles,Not used,,the same skill as 0-green-1
+U14-L3,medium,A net of a cuboid 6 cm by 4 cm by 5 cm is drawn on 1 cm squared paper. How many squares does the net cover?,Squares,Not used,,the same skill as the stepped squares question
+U14-L3,medium,"A net of a cuboid has two 8 cm by 8 cm squares and four 8 cm by 7 cm rectangles. What is the height of the cuboid, if a square is its base?",Height (cm),One answer,1,
+U14-L3,medium,How many squares of 1 cm squared paper does a net of a 5 by 2 by 1 cuboid cover?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L3,hard,A cuboid is 14 cm by 8 cm by 8 cm. Find the total length of its edges.,Total (cm),Not used,,the same skill as the stepped edges question
+U14-L3,hard,The edges of a cuboid add up to 72 cm. It is 8 cm long and 3 cm wide. How high is it?,Height (cm),One answer,2,"divide by 4, then take away two dimensions"
+U14-L3,hard,A cuboid has faces 2 cm by 9 cm and 9 cm by 7 cm. Find the area of one of its other faces.,Area (cm²),One answer,2,"find the three dimensions, then the other face"
+U14-L3,medium,"A cuboid is 11 cm long, 9 cm wide and 8 cm high. Its net is a cross: the base in the middle, the sides either side, and the lid on the back. How wide is the net (side + base + side)?",Width (cm),One answer,1,one step: side + base + side
+U14-L3,hard,"A cuboid is 5 cm long, 10 cm wide and 7 cm high. Its net is a cross with the lid on the back. How long is the net, from the top of the lid to the bottom of the front?",Length (cm),One answer,2,lid + back + base + front
+U14-L3,hard,A net of a cuboid 5 cm by 4 cm by 8 cm is drawn on 1 cm squared paper. How many squares does it cover?,Squares,Not used,,the same skill as the stepped squares question
+U14-L3,hard,"A cuboid has faces of area 18 cm², 9 cm² and 2 cm². How long is its longest edge (cm)?",answer,Not used,,a near copy of one of the lesson's own question types
+U14-L3,medium,A cuboid is 6 cm by 7 cm by 2 cm. Sam says one of its faces is 6 cm by 2 cm. Is Sam right? Find the area of its largest face.,Is it right? (Yes/No) · Area (cm²),Is it right? + justify,2,new question; 16 of 30 have the answer Yes
+U14-L3,hard,The edges of a cuboid add up to 88 cm. It is 6 cm long and 9 cm wide. Kai says it is 73 cm high. Is Kai right? Find the area of its front face (length × height).,Is it right? (Yes/No) · Area (cm²),Is it right? + justify,2,new question; 18 of 30 have the answer Yes
+U14-L3,medium,A cuboid is 8 cm by 6 cm by 7 cm. Find the total length of its edges.,The 4 length edges (cm) · The 4 width edges (cm) · The 4 height edges (cm) · Total (cm),Stepped or plain,4,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U14-L3,hard,A net of a cuboid 5 cm by 8 cm by 7 cm is drawn on 1 cm squared paper. How many squares does it cover?,Top and bottom · Front and back · The two ends · Squares,Stepped or plain,4,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U14-L3,hard,"A cuboid is 8 cm long, 3 cm wide and 2 cm high. Its net is a cross: the base in the middle, the sides either side, the lid on the back. It is cut from the smallest rectangle of card it fits. Find the area of the card.",Width of the net (cm) · Length of the net (cm) · Area of the card (cm²),Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+Cross-topic,hard,"A prism has n-sided ends. Its faces and edges add up to 34. Write an equation in n, solve it, and find how many vertices the prism has.",4n + 2 = … (the total) · n · Vertices,Stepped or plain,3,new cross-topic question; appears once the lessons U14-L1 are released

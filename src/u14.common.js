@@ -757,13 +757,13 @@ Object.assign(EXTRA_GRAPHS, {
       return EXTRA_GRAPHS.solid({ ...sh, paint: true, auto: true, fc, flabs: o.labs, az: o.az != null ? o.az : -30, el: o.el != null ? o.el : 34, aspect: o.aspect }, px); }
     const faces = o.faces ? o.faces.map((F) => F.p) : o.cells.map(([c, r]) => [[c, r], [c + 1, r], [c + 1, r + 1], [c, r + 1]]);
     const all = [].concat(...faces).concat((o.caps || []).map((c) => c.at)), A = o.aspect || 1.25, W = px * A, H = px, fs = Math.max(13, px / 15) * (o.fsz || 1), sw = Math.max(2, px / 120), f = (v) => v.toFixed(1);
-    const x0 = Math.min(...all.map((p) => p[0])), x1 = Math.max(...all.map((p) => p[0])), y0 = Math.min(...all.map((p) => p[1])), y1 = Math.max(...all.map((p) => p[1])), pad = fs * (o.pad != null ? o.pad : 1.6);
+    const x0 = Math.min(...all.map((p) => p[0])), x1 = Math.max(...all.map((p) => p[0])), y0 = Math.min(...all.map((p) => p[1])), y1 = Math.max(...all.map((p) => p[1])), pad = fs * (o.pad != null ? o.pad : o.dims && o.dims.length ? 2.7 : 1.6);
     const k = Math.min((W - 2 * pad) / ((x1 - x0) || 1), (H - 2 * pad) / ((y1 - y0) || 1)), ox = (W - (x1 - x0) * k) / 2, oy = (H - (y1 - y0) * k) / 2, X = (x) => ox + (x - x0) * k, Y = (y) => oy + (y - y0) * k;
     const T = (x, y, t, sz, col, wt = 900) => `<text x="${f(x)}" y="${f(y)}" font-size="${f(sz)}" text-anchor="middle" fill="${col}" font-weight="${wt}" stroke="#fff" stroke-width="${f(sz / 5)}" paint-order="stroke">${esc(String(t))}</text>`;
     let g = `<svg viewBox="0 0 ${f(W)} ${f(H)}" role="img" aria-label="Net diagram" style="font-family:Nunito,sans-serif">`;
     if (o.grid) { for (let x = Math.floor(x0) - 1; x <= x1 + 1; x++) if (X(x) > 0 && X(x) < W) g += `<line x1="${f(X(x))}" y1="0" x2="${f(X(x))}" y2="${f(H)}" stroke="#E3E8F0" stroke-width="1"/>`; for (let y = Math.floor(y0) - 1; y <= y1 + 1; y++) if (Y(y) > 0 && Y(y) < H) g += `<line x1="0" y1="${f(Y(y))}" x2="${f(W)}" y2="${f(Y(y))}" stroke="#E3E8F0" stroke-width="1"/>`; }
     const hl = new Set(o.hl || []), fc = o.fc || {}, base = o.col || "#F7D58B";
-    faces.forEach((P, i) => { g += `<path d="M${P.map((q) => f(X(q[0])) + " " + f(Y(q[1]))).join(" L")} Z" fill="${fc[i] || (hl.has(i) ? "#9DBDFC" : base)}" stroke="#23264A" stroke-width="${f(sw * 1.1)}" stroke-linejoin="round" data-f="${i}"/>`; });
+    faces.forEach((P, i) => { g += `<path d="M${P.map((q) => f(X(q[0])) + " " + f(Y(q[1]))).join(" L")} Z" fill="${fc[i] || (hl.has(i) ? "#9DBDFC" : base)}"${o.fop != null ? ` fill-opacity="${o.fop}"` : ""} stroke="#23264A" stroke-width="${f(sw * 1.1)}" stroke-linejoin="round" data-f="${i}"/>`; });
     faces.forEach((P, i) => { if (!o.labs || o.labs[i] == null || o.labs[i] === "") return; const m = P.reduce((s, q) => [s[0] + q[0] / P.length, s[1] + q[1] / P.length], [0, 0]); g += T(X(m[0]), Y(m[1]) + fs * 0.4, o.labs[i], fs * 1.05, "#23264A"); });
     const cen = [(x0 + x1) / 2, (y0 + y1) / 2];
     (o.em || []).forEach((E) => { g += `<line x1="${f(X(E.a[0]))}" y1="${f(Y(E.a[1]))}" x2="${f(X(E.b[0]))}" y2="${f(Y(E.b[1]))}" stroke="${E.c || "#E5484D"}" stroke-width="${f(sw * 2.6)}" stroke-linecap="round"/>`;
@@ -810,6 +810,18 @@ function NETFOLD3(net, t) {
   net.forEach((F, i) => { const idx = []; F.p.slice().reverse().forEach((q) => { let p = [q[0], q[1], 0], k = i; while (k >= 0 && rots[k]) { p = V3.rot(p, rots[k].a, rots[k].d, rots[k].ang); k = net[k].parent; } idx.push(v.length); v.push(p); }); f.push(idx); });
   return { v, f };
 }
+// the net of an l by w by h cuboid, base in the middle: back above it, front below, sides left and right, the lid on the back, front, left or right face.
+// faces 0 base, 1 back, 2 front, 3 left, 4 right, 5 lid. rects are row-down [x0, y0, x1, y1]; net is for NETFOLD3.
+const CUBNET3 = (l, w, h, lid = "back") => {
+  const R = [[h, h, h + l, h + w], [h, 0, h + l, h], [h, h + w, h + l, 2 * h + w], [0, h, h, h + w], [h + l, h, 2 * h + l, h + w],
+    { back: [h, -w, h + l, 0], front: [h, 2 * h + w, h + l, 2 * h + 2 * w], left: [-l, h, 0, h + w], right: [2 * h + l, h, 2 * h + 2 * l, h + w] }[lid]];
+  const H = [null, [[h, h], [h + l, h]], [[h, h + w], [h + l, h + w]], [[h, h], [h, h + w]], [[h + l, h], [h + l, h + w]],
+    { back: [[h, 0], [h + l, 0]], front: [[h, 2 * h + w], [h + l, 2 * h + w]], left: [[0, h], [0, h + w]], right: [[2 * h + l, h], [2 * h + l, h + w]] }[lid]];
+  const par = [-1, 0, 0, 0, 0, { back: 1, front: 2, left: 3, right: 4 }[lid]], mn = [Math.min(...R.map((r) => r[0])), Math.min(...R.map((r) => r[1]))];
+  const rects = R.map(([a, b, c, d]) => [a - mn[0], b - mn[1], c - mn[0], d - mn[1]]);
+  const net = rects.map(([x0, y0, x1, y1], i) => ({ p: [[x0, -y1], [x1, -y1], [x1, -y0], [x0, -y0]], parent: par[i], hinge: H[i] && H[i].map(([x, y]) => [x - mn[0], -(y - mn[1])]) }));
+  return { rects, net, faces: rects.map(([x0, y0, x1, y1]) => ({ p: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]] })) };
+};
 const SQNET3 = (cells, root = 0) => { // a net of unit squares: cells [[col, row], …]; builds the hinge tree outwards from the root square
   const key = (c) => `${c[0]},${c[1]}`, at = new Map(cells.map((c, i) => [key(c), i])), net = cells.map(() => null), q = [root];
   net[root] = { p: [[cells[root][0], -cells[root][1]], [cells[root][0] + 1, -cells[root][1]], [cells[root][0] + 1, -cells[root][1] + 1], [cells[root][0], -cells[root][1] + 1]], parent: -1 };

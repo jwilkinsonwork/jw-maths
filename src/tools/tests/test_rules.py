@@ -754,6 +754,14 @@ o("U14-L2", "m", "0-yellow-0", "one", 1, mv="easy", why="one step: edge × edge"
 o("U14-L2", "m", "1-yellow-0", "one", 1, mv="easy", why="one step: 7 − n"); o("U14-L2", "m", "1-yellow-1", "drop", why="a fact to recall, not a skill"); o("U14-L2", "m", "1-yellow-2", "one", 1)
 o("U14-L2", "h", "0-red-0", "drop", why="the same skill as the stepped net-area question"); o("U14-L2", "h", "0-red-1", "drop", why="the same skill as the stepped edge question"); o("U14-L2", "h", "0-red-2", "drop", why="the same skill as the stepped card question")
 o("U14-L2", "h", "1-red-0", "one", 2, why="24 square edges, 10 used by the folds, then pair up the rest"); o("U14-L2", "h", "1-red-1", "one", 1, mv="medium", why="one idea: the two flaps are opposite"); o("U14-L2", "h", "1-red-2", "one", 2, why="find the opposite square, then 7 − it")
+# U14-L3 Nets of cuboids
+o("U14-L3", "*", "x-", "drop", why=DUP)
+o("U14-L3", "e", "0-green-0", "one", 1); o("U14-L3", "e", "0-green-1", "one", 1); o("U14-L3", "e", "0-green-2", "one", 1)
+o("U14-L3", "e", "1-green-0", "drop", why="the same skill as 0-green-1"); o("U14-L3", "e", "1-green-1", "one", 1); o("U14-L3", "e", "1-green-2", "drop", why="the same skill as the stepped card question")
+o("U14-L3", "m", "0-yellow-0", "drop", why="the same skill as 0-green-1"); o("U14-L3", "m", "0-yellow-1", "one", 1, mv="easy", why="one idea: 4 edges of each length"); o("U14-L3", "m", "0-yellow-2", "one", 1)
+o("U14-L3", "m", "1-yellow-0", "drop", why="the same skill as 0-green-1"); o("U14-L3", "m", "1-yellow-1", "drop", why="the same skill as the stepped squares question"); o("U14-L3", "m", "1-yellow-2", "one", 1)
+o("U14-L3", "h", "0-red-0", "drop", why="the same skill as the stepped edges question"); o("U14-L3", "h", "0-red-1", "one", 2, why="divide by 4, then take away two dimensions"); o("U14-L3", "h", "0-red-2", "one", 2, why="find the three dimensions, then the other face")
+o("U14-L3", "h", "1-red-0", "one", 1, mv="medium", why="one step: side + base + side"); o("U14-L3", "h", "1-red-1", "one", 2, why="lid + back + base + front"); o("U14-L3", "h", "1-red-2", "drop", why="the same skill as the stepped squares question")
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -3088,6 +3096,37 @@ def j_U14L2_double():
     return J("j-U14L2-double", 2, q, right, "Area (cm²)", v, f"Edge {a}: 6 × {a * a} = {6 * a * a} cm². Edge {2 * a}: 6 × {4 * a * a} = {v} cm², which is 4 times as big: {who} is {'right' if right else 'wrong'}.", "Work out both areas and compare.")
 STEPS2.update({"U14-L2": [(s_U14L2_area, "medium"), (s_U14L2_edge, "hard"), (s_U14L2_card, "hard")]})
 GENS2.update({"U14-L2": [(j_U14L2_area, "medium"), (j_U14L2_double, "hard")]})
+def _d3():
+    l = rng.choice(range(3, 13)); w = rng.choice([x for x in range(2, 10) if x != l]); h = rng.choice([x for x in range(1, 9) if x not in (l, w)]); return l, w, h
+def s_U14L3_edges():
+    l, w, h = _d3(); q = f"A cuboid is {l} cm by {w} cm by {h} cm. Find the total length of its edges."
+    if 4 * (l + w + h) in nums_in(q): return None
+    return STP("st-U14L3-edges", 1, q, [("The 4 length edges (cm)", 4 * l, f"4 × {l}"), ("The 4 width edges (cm)", 4 * w, f"4 × {w}"), ("The 4 height edges (cm)", 4 * h, f"4 × {h}")], ("Total (cm)", 4 * (l + w + h)), "s[0]+s[1]+s[2]",
+        "A cuboid has 12 edges: 4 of each dimension.", f"4 × {l} + 4 × {w} + 4 × {h} = {4 * l} + {4 * w} + {4 * h} = {4 * (l + w + h)} cm.", wd=1)
+def s_U14L3_squares():
+    l, w, h = _d3(); v = 2 * (l * w + l * h + w * h); q = f"A net of a cuboid {l} cm by {w} cm by {h} cm is drawn on 1 cm squared paper. How many squares does it cover?"
+    if v in nums_in(q): return None
+    return STP("st-U14L3-squares", 2, q, [("Top and bottom", 2 * l * w, f"2 × {l} × {w}"), ("Front and back", 2 * l * h, f"2 × {l} × {h}"), ("The two ends", 2 * w * h, f"2 × {w} × {h}")], ("Squares", v), "s[0]+s[1]+s[2]",
+        "6 rectangles, two of each size: add their areas.", f"2 × {l * w} + 2 × {l * h} + 2 × {w * h} = {2 * l * w} + {2 * l * h} + {2 * w * h} = {v}.", wd=1)
+def s_U14L3_card():
+    l, w, h = _d3(); A, B = 2 * h + l, 2 * w + 2 * h
+    q = f"A cuboid is {l} cm long, {w} cm wide and {h} cm high. Its net is a cross: the base in the middle, the sides either side, the lid on the back. It is cut from the smallest rectangle of card it fits. Find the area of the card."
+    if A * B in nums_in(q): return None
+    return STP("st-U14L3-card", 2, q, [("Width of the net (cm)", A, f"{h} + {l} + {h}"), ("Length of the net (cm)", B, f"{w} + {h} + {w} + {h}")], ("Area of the card (cm²)", A * B), "s[0]*s[1]",
+        "Across: side + base + side. Down: lid + back + base + front.", f"Across: {h} + {l} + {h} = {A} cm. Down: {w} + {h} + {w} + {h} = {B} cm. Card: {A} × {B} = {A * B} cm².", wd=1)
+def j_U14L3_face():
+    who = rng.choice(NAMES); l, w, h = _d3(); right = rng.random() < 0.5; a, b = (l, h) if right else (l, l)
+    big = max(l * w, l * h, w * h)
+    q = f"A cuboid is {l} cm by {w} cm by {h} cm. {who} says one of its faces is {a} cm by {b} cm. Is {who} right? Find the area of its largest face."
+    if big in nums_in(q): return None
+    return J("j-U14L3-face", 1, q, right, "Area (cm²)", big, f"The faces are {l} by {w}, {l} by {h} and {w} by {h}, so {who} is {'right' if right else 'wrong: no face uses the same dimension twice'}. Largest: {big} cm².", "Each face uses two different dimensions.")
+def j_U14L3_height():
+    who = rng.choice(NAMES); l, w, h = _d3(); T = 4 * (l + w + h); right = rng.random() < 0.5; c = h if right else T - l - w
+    q = f"The edges of a cuboid add up to {T} cm. It is {l} cm long and {w} cm wide. {who} says it is {c} cm high. Is {who} right? Find the area of its front face (length × height)."
+    if l * h in nums_in(q): return None
+    return J("j-U14L3-height", 2, q, right, "Area (cm²)", l * h, f"{T} ÷ 4 = {l + w + h}, so the height is {l + w + h} − {l} − {w} = {h} cm: {who} is {'right' if right else 'wrong: there are 4 edges of each length'}. Front: {l} × {h} = {l * h} cm².", "There are 4 edges of each dimension.")
+STEPS2.update({"U14-L3": [(s_U14L3_edges, "medium"), (s_U14L3_squares, "hard"), (s_U14L3_card, "hard")]})
+GENS2.update({"U14-L3": [(j_U14L3_face, "medium"), (j_U14L3_height, "hard")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():

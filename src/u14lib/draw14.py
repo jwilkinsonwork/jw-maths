@@ -9,7 +9,7 @@ def cuboid(l, w, h, labs=True, unit="cm", **o):
     v = [[0, 0, 0], [l, 0, 0], [l, w, 0], [0, w, 0], [0, 0, h], [l, 0, h], [l, w, h], [0, w, h]]
     f = [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]]
     d = {"v": v, "f": f}
-    if labs is True: d["el2"] = [{"e": [0, 1], "t": f"{num(l)} {unit}"}, {"e": [1, 2], "t": f"{num(w)} {unit}"}, {"e": [1, 5], "t": f"{num(h)} {unit}"}]
+    if labs is True: d["el2"] = [{"e": [0, 1], "t": f"{num(l)} {unit}"}, {"e": [1, 2], "t": f"{num(w)} {unit}"}, {"e": [0, 4], "t": f"{num(h)} {unit}"}]
     elif labs: d["el2"] = labs
     d.update(o); return solid(**d)
 
@@ -110,3 +110,25 @@ def nets(items, gap=1.2, **o):
             faces.append({"p": [[c2, r2], [c2 + 1, r2], [c2 + 1, r2 + 1], [c2, r2 + 1]]})
         caps.append({"at": [x + w / 2, 0.3], "t": cap}); x += w + gap
     d = {"faces": faces, "caps": caps}; d.update(o); return {"net": d}
+def cubnet_rects(l, w, h, lid="back"):
+    """mirror of CUBNET3: faces 0 base, 1 back, 2 front, 3 left, 4 right, 5 lid; row-down rects [x0, y0, x1, y1]"""
+    R = [[h, h, h + l, h + w], [h, 0, h + l, h], [h, h + w, h + l, 2 * h + w], [0, h, h, h + w], [h + l, h, 2 * h + l, h + w],
+         {"back": [h, -w, h + l, 0], "front": [h, 2 * h + w, h + l, 2 * h + 2 * w], "left": [-l, h, 0, h + w], "right": [2 * h + l, h, 2 * h + 2 * l, h + w]}[lid]]
+    mx = min(r[0] for r in R); my = min(r[1] for r in R)
+    return [[a - mx, b - my, c - mx, d - my] for a, b, c, d in R]
+def cubnet(l, w, h, lid="back", labs=None, dims=True, unit="cm", grid=False, hl=None, rects=None, **o):
+    """flat net of an l × w × h cuboid with its three dimensions labelled once each (on outside edges)"""
+    R = rects or cubnet_rects(l, w, h, lid)
+    faces = [{"p": [[a, b], [c, b], [c, d], [a, d]]} for a, b, c, d in R]
+    d = {"faces": faces}
+    u = (lambda v: f"{_n(v)} {unit}") if unit else (lambda v: _n(v))
+    if dims:
+        F, B, L_ = R[2], R[1], R[3]   # front: length along its bottom edge; height up its left side; left face: width on its left edge
+        d["dims"] = [{"a": [F[0], F[3]], "b": [F[2], F[3]], "t": u(l)}, {"a": [F[2], F[1]], "b": [F[2], F[3]], "t": u(h)}, {"a": [L_[0], L_[1]], "b": [L_[0], L_[3]], "t": u(w)}]
+        if lid == "front": d["dims"][0] = {"a": [B[0], B[1]], "b": [B[2], B[1]], "t": u(l)}
+        if lid == "left": d["dims"][2] = {"a": [R[4][2], R[4][1]], "b": [R[4][2], R[4][3]], "t": u(w)}
+    if labs: d["labs"] = labs
+    if hl: d["hl"] = hl
+    if grid: d.update(grid=True, fop=0.72)
+    d.update(o); return {"net": d}
+def _n(v): return int(v) if float(v).is_integer() else v
