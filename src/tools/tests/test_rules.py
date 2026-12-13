@@ -656,6 +656,22 @@ o("U12-L6", "m", "0-yellow-0", "drop", why="the same skill as the U12-L4 back be
 o("U12-L6", "m", "1-yellow-0", "one", 2, why="form the equation, then solve"); o("U12-L6", "m", "1-yellow-1", "drop", why="the same skill as the stepped total question"); o("U12-L6", "m", "1-yellow-2", "drop", why="the same skill as 1-yellow-0")
 o("U12-L6", "h", "0-red-0", "drop", why="the same skill as the stepped total question"); o("U12-L6", "h", "0-red-1", "drop", why="the same skill as the U12-L4 back bearings"); o("U12-L6", "h", "0-red-2", "drop", why="the same skill as 1-red-0")
 o("U12-L6", "h", "1-red-0", "one", 2, why="which is larger, then solve"); o("U12-L6", "h", "1-red-1", "all", 2, why="x and kx, then both bearings"); o("U12-L6", "h", "1-red-2", "one", 2, why="see one straight line, then the bearing back")
+# U12-L7 Bearing intersections
+o("U12-L7", "*", "x-", "drop", why=DUP)
+o("U12-L7", "e", "0-green-0", "drop", why="a step of the stepped angle question"); o("U12-L7", "e", "0-green-1", "drop", why="a step of the stepped angle question"); o("U12-L7", "e", "0-green-2", "one", 1)
+o("U12-L7", "e", "1-green-0", "all", 1); o("U12-L7", "e", "1-green-1", "drop", why="reading a compass point off the diagram"); o("U12-L7", "e", "1-green-2", "one", 1)
+o("U12-L7", "m", "0-yellow-0", "one", 1); o("U12-L7", "m", "0-yellow-1", "drop", why="the same skill as the stepped angle question"); o("U12-L7", "m", "0-yellow-2", "drop", why="a yes/no box on its own: it's in the meeting judgement")
+o("U12-L7", "m", "1-yellow-0", "all", 1); o("U12-L7", "m", "1-yellow-1", "all", 1); o("U12-L7", "m", "1-yellow-2", "all", 2, why="one straight line and one diagonal")
+o("U12-L7", "h", "0-red-0", "one", 2, why="the angles at A and B, then C"); o("U12-L7", "h", "0-red-1", "one", 3, why="angle at B, then at A, then x"); o("U12-L7", "h", "0-red-2", "one", 2, why="AB points north: both angles, then C")
+o("U12-L7", "h", "1-red-0", "all", 2, why="step along a diagonal to meet a straight line"); o("U12-L7", "h", "1-red-1", "one", 2, why="find C, then the bearing from D"); o("U12-L7", "h", "1-red-2", "drop", why="the same skill as 1-yellow-2")
+# U12-L8 Bearings and loci
+o("U12-L8", "*", "x-", "drop", why=DUP)
+o("U12-L8", "e", "0-green-0", "one", 1); o("U12-L8", "e", "0-green-1", "all", 1); o("U12-L8", "e", "0-green-2", "drop", why="the same skill as 0-green-1")
+o("U12-L8", "e", "1-green-0", "one", 1); o("U12-L8", "e", "1-green-1", "all", 1); o("U12-L8", "e", "1-green-2", "drop", why="the same skill as 1-green-1")
+o("U12-L8", "m", "0-yellow-0", "all", 1, mv="easy", why="one step: a distance along a compass direction"); o("U12-L8", "m", "0-yellow-1", "one", 1); o("U12-L8", "m", "0-yellow-2", "one", 2, why="both crossings, then which way from P")
+o("U12-L8", "m", "1-yellow-0", "drop", why="a yes/no style count: it's in the circles judgement"); o("U12-L8", "m", "1-yellow-1", "all", 2, why="both crossings, then the side"); o("U12-L8", "m", "1-yellow-2", "all", 1)
+o("U12-L8", "h", "0-red-0", "all", 2, why="both crossings, then which side of P"); o("U12-L8", "h", "0-red-1", "all", 2, why="just touching: the top and bottom (or sides) of the circle"); o("U12-L8", "h", "0-red-2", "all", 3, why="both crossings, the bearing range, then pick one")
+o("U12-L8", "h", "1-red-0", "one", 2, why="add the distances, compare with AB"); o("U12-L8", "h", "1-red-1", "all", 2, why="both crossings, then the bearing range"); o("U12-L8", "h", "1-red-2", "drop", why="the same skill as the stepped two-circle question")
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -2617,6 +2633,31 @@ def j_U12L6_pair():
     return J("j-U12L6-pair", 1, q, right, "Difference (°)", d, f"{b} − {a} = {d}°. A pair of bearings differs by exactly 180°, so {who} is {'right' if right else 'wrong'}.", "A pair: there and back, a half turn apart.")
 STEPS2.update({"U12-L6": [(s_U12L6_total, "medium")]})
 GENS2.update({"U12-L6": [(j_U12L6_pair, "medium")]})
+def s_U12L7_angle():
+    a = rng.choice(range(10, 85, 5)); b = rng.choice(range(280, 355, 5)); c = a - b + 360
+    if c < 20: return None
+    q = f"B is due east of A. C is on a bearing of {_B3(a)} from A and {_B3(b)} from B. Find angle ACB."
+    if c in nums_in(q) or 90 - a in nums_in(q) or b - 270 in nums_in(q): return None
+    return STP("st-U12L7-angle", 1, q, [("Angle CAB (°)", 90 - a, "AB points east: 90 − the bearing from A"), ("Angle CBA (°)", b - 270, "BA points west: the bearing from B − 270")], ("Angle ACB (°)", c), "180-s[0]-s[1]",
+        "Measure the triangle's angles from the line AB, not from north. Then use angles in a triangle.", f"Angle CAB = 90 − {a} = {90 - a}°. Angle CBA = {b} − 270 = {b - 270}°. Angle ACB = 180 − {90 - a} − {b - 270} = {c}°.", wd=1)
+def j_U12L7_meet():
+    who = rng.choice(NAMES); a = rng.choice(range(10, 85, 5)); right = rng.random() < 0.5; b = rng.choice(range(280, 355, 5)) if right else a
+    q = f"B is due east of A. {who} says a line on {_B3(a)} from A and a line on {_B3(b)} from B meet. Is {who} right? What is the angle between AB and the line from A?"
+    if 90 - a in nums_in(q): return None
+    return J("j-U12L7-meet", 1, q, right, "Angle (°)", 90 - a, f"The angle between AB (east) and the line from A is 90 − {a} = {90 - a}°. " + (f"The line from B points back over AB, so the lines meet once: {who} is right." if right else f"The bearings are the same, so the lines are parallel and never meet: {who} is wrong."), "The same bearing from two points: what kind of lines?")
+LAT8 = [((6, 0), 5, 4), ((8, 0), 5, 3), ((0, 6), 5, 4), ((0, 8), 5, 3)]
+def s_U12L8_two():
+    (B, r, h) = rng.choice(LAT8); k = rng.choice([1, 2]); B = (B[0] * k, B[1] * k); r *= k; h *= k
+    vert = B[0] == 0; q = f"A is at (0, 0) and B is at ({B[0]}, {B[1]}). Two points are {r} km from A and {r} km from B. Find the distance between them."
+    if 2 * h in nums_in(q) or h in nums_in(q): return None
+    return STP("st-U12L8-two", 2, q, [(f"The {'x' if vert else 'y'}-coordinate of the point {'east' if vert else 'north'} of AB", h, "draw both circles and read where they cross")], ("Distance between the points (km)", 2 * h), "2*s[0]",
+        "Draw both circles: they cross either side of AB, the same distance from it.", f"The points are {h} km either side of AB, so they are {h} + {h} = {2 * h} km apart.", wd=1)
+def j_U12L8_two():
+    who = rng.choice(NAMES); r = rng.choice(range(3, 9)); d = rng.choice([2 * r - 2, 2 * r - 1, 2 * r, 2 * r + 1, 2 * r + 2]); n = 2 if 2 * r > d else 1 if 2 * r == d else 0; right = n == 2
+    q = f"A and B are {d} km apart. {who} says circles of radius {r} km round A and round B cross twice. Is {who} right? How many points are {r} km from both?"
+    return J("j-U12L8-two", 2, q, right, "Number of points", n, f"{r} + {r} = {2 * r}, " + ("more than" if n == 2 else "the same as" if n == 1 else "less than") + f" {d}: " + ("they cross twice" if n == 2 else "they just touch once" if n == 1 else "they never meet") + f", so {who} is {'right' if right else 'wrong'}.", "Add the two radii and compare with AB.")
+STEPS2.update({"U12-L7": [(s_U12L7_angle, "hard")], "U12-L8": [(s_U12L8_two, "hard")]})
+GENS2.update({"U12-L7": [(j_U12L7_meet, "medium")], "U12-L8": [(j_U12L8_two, "medium")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():

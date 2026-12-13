@@ -459,3 +459,10 @@ Design for the rest:
 - Diagrams use draw5 (par with back → pad 3.4; coastguard pad 3.6). Marking test /tmp/bu/tu12s6.py all ✓.
 - Test rules: U12-L6 o() rules + s_U12L6_total (stepped, medium) + j_U12L6_pair (judgement). sim12 L1-6 broken rules {}.
 - Next: U12-L7 Bearing intersections (Do Now U12 L6 / U12 L3 / U11 L3 / Y7 U14 L3), then U12-L8 Bearings and loci.
+
+## U12-L7 and U12-L8 released (13 Dec 2026, 02:12) — Unit 12 complete
+- U12-L7 "Bearing intersections": u12-l7 1b9fa7be7b43. U12-L8 "Bearings and loci": u12-l8 a38d4870b66f. Also u12-test 570ed72efe89 (L1–L8), home 8913462e9e23, recap 5738923894c6, manifest.
+- New u12lib/draw7.py: cross(a, b) (B due east of A, lines meet at C), gridx(A, B, a, b, showC, lines) (square grid), hits(c, r, p, b), locus(circles, rays, pts_, dots, box, lp).
+  JS mirrors: CROSSB7/GRIDB7/MEETB7 (L7), HITSB8/TWOPTSB8/LOCB8/SHIPB8/TWOB8 (L8). Coordinates answered as two num parts (x, y).
+- Marking tests /tmp/bu/tu12s7.py and tu12s8.py all ✓. Test rules: U12-L7/L8 o() rules + s_U12L7_angle, s_U12L8_two (stepped, hard) + j_U12L7_meet, j_U12L8_two (judgement, medium). sim12 L1-8 broken rules {}.
+- Do Now "last year" titles Y7 U14 L3 "Fractions of amounts" and L4 "Finding the whole" are guesses (no Y7 programme on file): check with J.

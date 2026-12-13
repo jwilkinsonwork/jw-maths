@@ -1,0 +1,2478 @@
+{
+ "id": "U12-L8",
+ "unit": "Year 8 · Bearings",
+ "title": "Bearings and loci",
+ "objectives": [
+  {
+   "n": "1",
+   "short": "Line and circle",
+   "head": "A distance and a bearing",
+   "text": "I can find where a ship could be when I know its distance from one point and its bearing from another.",
+   "pos": "Be able to deduce possible locations involving loci and bearings",
+   "cycle": "Part 1"
+  },
+  {
+   "n": "2",
+   "short": "Two circles",
+   "head": "Two distances",
+   "text": "I can reason about where two circles cross, and use extra facts to pick out one position.",
+   "pos": "Experience reasoning about the intersection(s) of straight lines and curved lines",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: a distance and a bearing"
+  ],
+  [
+   "24–39",
+   "Part 2: two distances (with problem solving) (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Squared paper, compasses. Exit ticket B slips.",
+ "prereq": [
+  {
+   "title": "Circles",
+   "remind": "Every point on a circle is the same distance (the radius) from the centre.",
+   "eg": "radius 5: (5, 0), (0, 5), (3, 4)"
+  },
+  {
+   "title": "Due north, east, south, west",
+   "remind": "Due east or west: y stays the same. Due north or south: x stays the same.",
+   "eg": "due east of (−8, 3): y = 3"
+  },
+  {
+   "title": "Coordinates",
+   "remind": "Across first, then up: (x, y).",
+   "eg": "(−4, 3) is 4 left and 3 up"
+  }
+ ],
+ "explore": {
+  "title": "a line and a circle",
+  "intro": "The circle shows every point a fixed distance from L. Move P, change its direction and change the radius. The panel shows where the line from P crosses the circle.",
+  "prompts": [
+   "How many times can the line cross the circle?",
+   "Find a place for P where the line just touches the circle.",
+   "Put P inside the circle. How many crossings now?",
+   "When does the line miss the circle completely?"
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Locus",
+   "meaning": "All the points that follow a rule. Points a fixed distance from a point make a circle.",
+   "eg": "points 3 km from A: a circle",
+   "match": "All the points that follow a rule.",
+   "tr": {
+    "ar": "المحل الهندسي",
+    "bn": "সঞ্চারপথ",
+    "zh": "轨迹",
+    "fr": "Lieu géométrique",
+    "pl": "Miejsce geometryczne",
+    "pt": "Lugar geométrico",
+    "ro": "Loc geometric",
+    "es": "Lugar geométrico",
+    "tr": "Geometrik yer",
+    "uk": "Геометричне місце точок",
+    "ur": "محل"
+   }
+  },
+  {
+   "word": "Distance",
+   "meaning": "How far apart two places are. A bearing and a distance together describe a position.",
+   "eg": "5 km on a bearing of 120°",
+   "match": "How far it is from one place to another.",
+   "tr": {
+    "ar": "مسافة",
+    "bn": "দূরত্ব",
+    "zh": "距离",
+    "fr": "Distance",
+    "pl": "Odległość",
+    "pt": "Distância",
+    "ro": "Distanță",
+    "es": "Distancia",
+    "tr": "Uzaklık",
+    "uk": "Відстань",
+    "ur": "فاصلہ"
+   }
+  },
+  {
+   "word": "Intersection",
+   "meaning": "The point where two lines (or a line and a curve) cross.",
+   "eg": "the lines of two bearings meet at one point",
+   "match": "Where lines cross.",
+   "tr": {
+    "ar": "تقاطع",
+    "bn": "ছেদবিন্দু",
+    "zh": "交点",
+    "fr": "Intersection",
+    "pl": "Punkt przecięcia",
+    "pt": "Interseção",
+    "ro": "Intersecție",
+    "es": "Intersección",
+    "tr": "Kesişim",
+    "uk": "Перетин",
+    "ur": "تقاطع"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · U12 L7 Bearing intersections",
+   "q": "B is due east of A. C is on a bearing of 040° from A and 320° from B. Find angle ACB.",
+   "a": "80°"
+  },
+  {
+   "tag": "LAST WEEK · U12 L4 Finding your bearings",
+   "q": "A ship sails 5 km on a bearing of 060°. On what bearing must it sail to get straight back?",
+   "a": "240°"
+  },
+  {
+   "tag": "LAST MONTH · U11 L4 Compounding triangles",
+   "q": "What is the angle sum of an octagon?",
+   "a": "1080°"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U14 L4 Finding the whole",
+   "q": "²⁄₃ of a number is 18. What is the number?",
+   "a": "27"
+  }
+ ],
+ "cycles": [
+  {
+   "short": "Line and circle",
+   "title": "A distance and a bearing",
+   "los": "Objective 1",
+   "sectionAnim": "circle",
+   "concept": {
+    "title": "A circle and a line",
+    "points": [
+     "All the points 5 km from L make a circle, centre L, radius 5 km. This is a locus.",
+     "A bearing from P makes a straight line out of P.",
+     "A straight line can cross a circle twice, touch it once, or miss it. Only the part of the line going the right way from P counts."
+    ],
+    "key": "A line and a circle meet 0, 1 or 2 times.",
+    "graph": {
+     "bear": {
+      "grid": {
+       "kind": "sq",
+       "x0": -9,
+       "x1": 6,
+       "y0": -6,
+       "y1": 6,
+       "axes": true
+      },
+      "pts": [
+       {
+        "n": "L",
+        "at": [
+         0,
+         0
+        ],
+        "lab": "L (0, 0)",
+        "lp": 225
+       },
+       {
+        "n": "P",
+        "at": [
+         -8,
+         3
+        ],
+        "lab": "P (−8, 3)",
+        "lp": 270
+       },
+       {
+        "n": "x0",
+        "at": [
+         -4.0,
+         3.0
+        ],
+        "lab": ""
+       },
+       {
+        "n": "x1",
+        "at": [
+         4.0,
+         3.0
+        ],
+        "lab": ""
+       }
+      ],
+      "circles": [
+       {
+        "c": "L",
+        "r": 5,
+        "col": "#8B5CF6"
+       }
+      ],
+      "rays": [
+       {
+        "at": "P",
+        "b": 90,
+        "len": 14,
+        "c": "#3E7BFA"
+       }
+      ],
+      "aspect": 1.25,
+      "pad": 1.6
+     }
+    },
+    "notes": "The line y = 3 crosses the circle at (−4, 3) and (4, 3): both are east of P."
+   },
+   "pairs": [
+    {
+     "change": "a bearing from the centre.",
+     "method": {
+      "title": "A bearing from L",
+      "steps": [
+       [
+        "All the points 5 km from L.",
+        "a circle, radius 5"
+       ],
+       [
+        "The line from L on 090°: due east.",
+        "y = 0, going right"
+       ],
+       [
+        "Where it meets the circle: once.",
+        "(5, 0)"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "L is at (0, 0). A ship is 5 km from L, on a bearing of 090° from L. Where is the ship?",
+      "steps": [
+       "a circle, radius 5",
+       "y = 0, going right",
+       "(5, 0)"
+      ],
+      "graph": {
+       "bear": {
+        "grid": {
+         "kind": "sq",
+         "x0": -6,
+         "x1": 6,
+         "y0": -6,
+         "y1": 6,
+         "axes": true
+        },
+        "pts": [
+         {
+          "n": "L",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "L (0, 0)",
+          "lp": 225
+         },
+         {
+          "n": "x0",
+          "at": [
+           5.0,
+           0.0
+          ],
+          "lab": ""
+         }
+        ],
+        "circles": [
+         {
+          "c": "L",
+          "r": 5,
+          "col": "#8B5CF6"
+         }
+        ],
+        "rays": [
+         {
+          "at": "L",
+          "b": 90,
+          "len": 6,
+          "c": "#3E7BFA"
+         }
+        ],
+        "aspect": 1.0,
+        "pad": 1.6
+       }
+      }
+     },
+     "wedo": {
+      "q": "L is at (0, 0). A ship is 4 km from L, on a bearing of 180° from L. Where is the ship?",
+      "steps": [
+       "a circle, radius 4",
+       "x = 0, going down",
+       "(0, −4)"
+      ],
+      "graph": {
+       "bear": {
+        "grid": {
+         "kind": "sq",
+         "x0": -5,
+         "x1": 5,
+         "y0": -5,
+         "y1": 5,
+         "axes": true
+        },
+        "pts": [
+         {
+          "n": "L",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "L (0, 0)",
+          "lp": 315
+         },
+         {
+          "n": "x0",
+          "at": [
+           0.0,
+           -4.0
+          ],
+          "lab": ""
+         }
+        ],
+        "circles": [
+         {
+          "c": "L",
+          "r": 4,
+          "col": "#8B5CF6"
+         }
+        ],
+        "rays": [
+         {
+          "at": "L",
+          "b": 180,
+          "len": 5,
+          "c": "#3E7BFA"
+         }
+        ],
+        "aspect": 1.0,
+        "pad": 1.6
+       }
+      }
+     }
+    },
+    {
+     "change": "a bearing from another point.",
+     "method": {
+      "title": "A bearing from P",
+      "steps": [
+       [
+        "The circle, radius 5, round L.",
+        "through (±4, 3) and (±3, 4)"
+       ],
+       [
+        "The line due east from P (−8, 3).",
+        "y = 3, going right"
+       ],
+       [
+        "Where they cross, east of P.",
+        "(−4, 3) and (4, 3)"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "L is at (0, 0). A ship is 5 km from L and due east of P (−8, 3). Find the possible positions.",
+      "steps": [
+       "through (±4, 3) and (±3, 4)",
+       "y = 3, going right",
+       "(−4, 3) and (4, 3)"
+      ],
+      "graph": {
+       "bear": {
+        "grid": {
+         "kind": "sq",
+         "x0": -9,
+         "x1": 6,
+         "y0": -6,
+         "y1": 6,
+         "axes": true
+        },
+        "pts": [
+         {
+          "n": "L",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "L (0, 0)",
+          "lp": 225
+         },
+         {
+          "n": "P",
+          "at": [
+           -8,
+           3
+          ],
+          "lab": "P (−8, 3)",
+          "lp": 270
+         },
+         {
+          "n": "x0",
+          "at": [
+           -4.0,
+           3.0
+          ],
+          "lab": ""
+         },
+         {
+          "n": "x1",
+          "at": [
+           4.0,
+           3.0
+          ],
+          "lab": ""
+         }
+        ],
+        "circles": [
+         {
+          "c": "L",
+          "r": 5,
+          "col": "#8B5CF6"
+         }
+        ],
+        "rays": [
+         {
+          "at": "P",
+          "b": 90,
+          "len": 14,
+          "c": "#3E7BFA"
+         }
+        ],
+        "aspect": 1.25,
+        "pad": 1.6
+       }
+      }
+     },
+     "wedo": {
+      "q": "L is at (0, 0). A ship is 5 km from L and due north of Q (3, −8). Find the possible positions.",
+      "steps": [
+       "through (3, ±4) and (4, ±3)",
+       "x = 3, going up",
+       "(3, −4) and (3, 4)"
+      ],
+      "graph": {
+       "bear": {
+        "grid": {
+         "kind": "sq",
+         "x0": -6,
+         "x1": 6,
+         "y0": -9,
+         "y1": 6,
+         "axes": true
+        },
+        "pts": [
+         {
+          "n": "L",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "L (0, 0)",
+          "lp": 225
+         },
+         {
+          "n": "Q",
+          "at": [
+           3,
+           -8
+          ],
+          "lab": "Q (3, −8)",
+          "lp": 180
+         },
+         {
+          "n": "x0",
+          "at": [
+           3.0,
+           -4.0
+          ],
+          "lab": ""
+         },
+         {
+          "n": "x1",
+          "at": [
+           3.0,
+           4.0
+          ],
+          "lab": ""
+         }
+        ],
+        "circles": [
+         {
+          "c": "L",
+          "r": 5,
+          "col": "#8B5CF6"
+         }
+        ],
+        "rays": [
+         {
+          "at": "Q",
+          "b": 0,
+          "len": 14,
+          "c": "#3E7BFA"
+         }
+        ],
+        "aspect": 1.0,
+        "pad": 1.6
+       }
+      }
+     }
+    },
+    {
+     "change": "how many positions?",
+     "method": {
+      "title": "Which way does the line go?",
+      "steps": [
+       [
+        "Where the whole line y = 4 crosses the circle.",
+        "(−3, 4) and (3, 4)"
+       ],
+       [
+        "Due east of P (0, 4): only points to the right of P.",
+        "x > 0"
+       ],
+       [
+        "Count them.",
+        "1: (3, 4)"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "L is at (0, 0). A ship is 5 km from L and due east of P (0, 4). How many positions are possible?",
+      "steps": [
+       "(−3, 4) and (3, 4)",
+       "x > 0",
+       "1: (3, 4)"
+      ],
+      "graph": {
+       "bear": {
+        "grid": {
+         "kind": "sq",
+         "x0": -6,
+         "x1": 6,
+         "y0": -6,
+         "y1": 6,
+         "axes": true
+        },
+        "pts": [
+         {
+          "n": "L",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "L (0, 0)",
+          "lp": 225
+         },
+         {
+          "n": "P",
+          "at": [
+           0,
+           4
+          ],
+          "lab": "P (0, 4)",
+          "lp": 270
+         },
+         {
+          "n": "x0",
+          "at": [
+           3.0,
+           4.0
+          ],
+          "lab": ""
+         }
+        ],
+        "circles": [
+         {
+          "c": "L",
+          "r": 5,
+          "col": "#8B5CF6"
+         }
+        ],
+        "rays": [
+         {
+          "at": "P",
+          "b": 90,
+          "len": 6,
+          "c": "#3E7BFA"
+         }
+        ],
+        "aspect": 1.0,
+        "pad": 1.6
+       }
+      }
+     },
+     "wedo": {
+      "q": "L is at (0, 0). A ship is 5 km from L and due east of P (6, 3). How many positions are possible?",
+      "steps": [
+       "(−4, 3) and (4, 3)",
+       "x > 6",
+       "0"
+      ],
+      "graph": {
+       "bear": {
+        "grid": {
+         "kind": "sq",
+         "x0": -6,
+         "x1": 7,
+         "y0": -6,
+         "y1": 6,
+         "axes": true
+        },
+        "pts": [
+         {
+          "n": "L",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "L (0, 0)",
+          "lp": 225
+         },
+         {
+          "n": "P",
+          "at": [
+           6,
+           3
+          ],
+          "lab": "P (6, 3)",
+          "lp": 270
+         }
+        ],
+        "circles": [
+         {
+          "c": "L",
+          "r": 5,
+          "col": "#8B5CF6"
+         }
+        ],
+        "rays": [
+         {
+          "at": "P",
+          "b": 90,
+          "len": 1,
+          "c": "#3E7BFA"
+         }
+        ],
+        "aspect": 1.0833333333333333,
+        "pad": 1.6
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "All the points 5 km from L make a {circle}. A bearing from P makes a straight {line}. A line can cross a circle at most {twice}. Only the part of the line going the right way from {P} counts.",
+    "extra": [
+     "square",
+     "once",
+     "L"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "What shape do all the points 4 km from A make?",
+     "opts": [
+      "A circle, centre A, radius 4 km",
+      "A square round A",
+      "A straight line through A",
+      "A circle, centre A, radius 8 km"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ The same distance in every direction",
+      "The corners of a square are further away",
+      "A line goes off to any distance",
+      "8 km is the diameter, not the radius"
+     ],
+     "notes": ""
+    },
+    {
+     "q": "At most how many times can a straight line cross a circle?",
+     "opts": [
+      "2",
+      "1",
+      "3",
+      "4"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ In one side and out of the other",
+      "That's when it just touches",
+      "A straight line can't turn back in",
+      "A straight line can't turn back in"
+     ],
+     "notes": "In, then out."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Oli",
+     "task": "L is at (0, 0). A ship is 5 km from L and due east of P (0, 4). How many positions are possible?",
+     "lines": [
+      "the line y = 4 crosses the circle at (−3, 4) and (3, 4)",
+      "so there are 2 positions"
+     ],
+     "wrong": 1,
+     "why": "Due east of P only goes right from P, so x must be more than 0. (−3, 4) is west of P.",
+     "fix": [
+      "the line y = 4 crosses the circle at (−3, 4) and (3, 4)",
+      "only (3, 4) is east of P, so there is 1 position"
+     ],
+     "graph": {
+      "bear": {
+       "grid": {
+        "kind": "sq",
+        "x0": -6,
+        "x1": 6,
+        "y0": -6,
+        "y1": 6,
+        "axes": true
+       },
+       "pts": [
+        {
+         "n": "L",
+         "at": [
+          0,
+          0
+         ],
+         "lab": "L (0, 0)",
+         "lp": 225
+        },
+        {
+         "n": "P",
+         "at": [
+          0,
+          4
+         ],
+         "lab": "P (0, 4)",
+         "lp": 270
+        },
+        {
+         "n": "x0",
+         "at": [
+          3.0,
+          4.0
+         ],
+         "lab": ""
+        }
+       ],
+       "circles": [
+        {
+         "c": "L",
+         "r": 5,
+         "col": "#8B5CF6"
+        }
+       ],
+       "rays": [
+        {
+         "at": "P",
+         "b": 90,
+         "len": 6,
+         "c": "#3E7BFA"
+        }
+       ],
+       "aspect": 1.0,
+       "pad": 1.6
+      }
+     },
+     "notes": "A bearing is a line going one way from the point, not both ways."
+    }
+   ],
+   "activity": {
+    "title": "A distance and a bearing",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Use the diagram. How many points are 5 km from L and due east of P?",
+       "a": "2"
+      },
+      {
+       "q": "Use the diagram. Write the coordinates of the crossing nearer to P.",
+       "a": "(−4, 3)"
+      },
+      {
+       "q": "Use the diagram. Write the coordinates of the other crossing.",
+       "a": "(4, 3)"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "L is at (0, 0). A ship is 5 km from L, on a bearing of 270° from L. Where is the ship?",
+       "a": "(−5, 0)"
+      },
+      {
+       "q": "L is at (0, 0). A ship is 5 km from L and due north of Q (4, −8). How many positions are possible?",
+       "a": "2"
+      },
+      {
+       "q": "L is at (0, 0). A ship is 5 km from L and due west of P (−2, 4). How many positions are possible?",
+       "a": "1"
+      }
+     ],
+     "red": [
+      {
+       "q": "L is at (0, 0). A ship is 5 km from L and due south of P (3, 2). Find the ship.",
+       "a": "(3, −4)"
+      },
+      {
+       "q": "L is at (0, 0). A ship is 5 km from L and due east of P (−1, 6). How many positions are possible?",
+       "a": "0"
+      },
+      {
+       "q": "L is at (0, 0). A ship is 5 km from L and due north of P (5, −7). Find the ship.",
+       "a": "(5, 0)"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "bear": {
+      "grid": {
+       "kind": "sq",
+       "x0": -9,
+       "x1": 6,
+       "y0": -6,
+       "y1": 6,
+       "axes": true
+      },
+      "pts": [
+       {
+        "n": "L",
+        "at": [
+         0,
+         0
+        ],
+        "lab": "L (0, 0)",
+        "lp": 225
+       },
+       {
+        "n": "P",
+        "at": [
+         -8,
+         3
+        ],
+        "lab": "P (−8, 3)",
+        "lp": 270
+       }
+      ],
+      "circles": [
+       {
+        "c": "L",
+        "r": 5,
+        "col": "#8B5CF6"
+       }
+      ],
+      "rays": [
+       {
+        "at": "P",
+        "b": 90,
+        "len": 14,
+        "c": "#3E7BFA"
+       }
+      ],
+      "aspect": 1.25,
+      "pad": 1.6
+     }
+    }
+   },
+   "hinge": {
+    "q": "L is at (0, 0). How many points are 5 km from L and due east of P (0, 7)?",
+    "opts": [
+     "0",
+     "1",
+     "2",
+     "As many as you like"
+    ],
+    "ans": "A",
+    "fs": "26",
+    "why": [
+     "✓ y = 7 is above the circle (the top is y = 5)",
+     "That's y = 5: it would just touch",
+     "That needs y between −5 and 5",
+     "The circle is only 5 km round L"
+    ],
+    "notes": "Sketch the circle first."
+   }
+  },
+  {
+   "short": "Two circles",
+   "title": "Two distances",
+   "los": "Objective 2",
+   "sectionAnim": "two",
+   "concept": {
+    "title": "Where two circles meet",
+    "points": [
+     "Points 5 km from A make a circle round A. Points 5 km from B make a circle round B.",
+     "Points 5 km from both are where the circles cross: two circles meet 0, 1 or 2 times.",
+     "The two radii add up to more than AB: they cross twice. Exactly AB: they touch once, halfway. Less: they never meet."
+    ],
+    "key": "Two circles meet 0, 1 or 2 times.",
+    "graph": {
+     "bear": {
+      "grid": {
+       "kind": "sq",
+       "x0": -6,
+       "x1": 12,
+       "y0": -6,
+       "y1": 6,
+       "axes": true
+      },
+      "pts": [
+       {
+        "n": "A",
+        "at": [
+         0,
+         0
+        ],
+        "lab": "A (0, 0)",
+        "lp": 180
+       },
+       {
+        "n": "B",
+        "at": [
+         6,
+         0
+        ],
+        "lab": "B (6, 0)",
+        "lp": 0
+       },
+       {
+        "n": "x0",
+        "at": [
+         3.0,
+         4.0
+        ],
+        "lab": ""
+       },
+       {
+        "n": "x1",
+        "at": [
+         3.0,
+         -4.0
+        ],
+        "lab": ""
+       }
+      ],
+      "circles": [
+       {
+        "c": "A",
+        "r": 5,
+        "col": "#8B5CF6"
+       },
+       {
+        "c": "B",
+        "r": 5,
+        "col": "#8B5CF6"
+       }
+      ],
+      "rays": [],
+      "aspect": 1.5,
+      "pad": 1.6
+     }
+    },
+    "notes": "5 + 5 = 10 is more than 6, so they cross twice: (3, 4) and (3, −4)."
+   },
+   "pairs": [
+    {
+     "change": "two crossings.",
+     "method": {
+      "title": "Two circles",
+      "steps": [
+       [
+        "Add the two distances. Compare with AB.",
+        "5 + 5 = 10, more than 6"
+       ],
+       [
+        "So the circles cross twice, either side of AB.",
+        "2 points"
+       ],
+       [
+        "Read them off the grid.",
+        "(3, 4) and (3, −4)"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A is at (0, 0) and B is at (6, 0). Find the points that are 5 km from A and 5 km from B.",
+      "steps": [
+       "5 + 5 = 10, more than 6",
+       "2 points",
+       "(3, 4) and (3, −4)"
+      ],
+      "graph": {
+       "bear": {
+        "grid": {
+         "kind": "sq",
+         "x0": -6,
+         "x1": 12,
+         "y0": -6,
+         "y1": 6,
+         "axes": true
+        },
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "A (0, 0)",
+          "lp": 180
+         },
+         {
+          "n": "B",
+          "at": [
+           6,
+           0
+          ],
+          "lab": "B (6, 0)",
+          "lp": 0
+         },
+         {
+          "n": "x0",
+          "at": [
+           3.0,
+           4.0
+          ],
+          "lab": ""
+         },
+         {
+          "n": "x1",
+          "at": [
+           3.0,
+           -4.0
+          ],
+          "lab": ""
+         }
+        ],
+        "circles": [
+         {
+          "c": "A",
+          "r": 5,
+          "col": "#8B5CF6"
+         },
+         {
+          "c": "B",
+          "r": 5,
+          "col": "#8B5CF6"
+         }
+        ],
+        "rays": [],
+        "aspect": 1.5,
+        "pad": 1.6
+       }
+      }
+     },
+     "wedo": {
+      "q": "A is at (0, 0) and B is at (8, 0). Find the points that are 5 km from A and 5 km from B.",
+      "steps": [
+       "5 + 5 = 10, more than 8",
+       "2 points",
+       "(4, 3) and (4, −3)"
+      ],
+      "graph": {
+       "bear": {
+        "grid": {
+         "kind": "sq",
+         "x0": -6,
+         "x1": 14,
+         "y0": -6,
+         "y1": 6,
+         "axes": true
+        },
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "A (0, 0)",
+          "lp": 180
+         },
+         {
+          "n": "B",
+          "at": [
+           8,
+           0
+          ],
+          "lab": "B (8, 0)",
+          "lp": 0
+         },
+         {
+          "n": "x0",
+          "at": [
+           4.0,
+           3.0
+          ],
+          "lab": ""
+         },
+         {
+          "n": "x1",
+          "at": [
+           4.0,
+           -3.0
+          ],
+          "lab": ""
+         }
+        ],
+        "circles": [
+         {
+          "c": "A",
+          "r": 5,
+          "col": "#8B5CF6"
+         },
+         {
+          "c": "B",
+          "r": 5,
+          "col": "#8B5CF6"
+         }
+        ],
+        "rays": [],
+        "aspect": 1.6,
+        "pad": 1.6
+       }
+      }
+     }
+    },
+    {
+     "change": "touch or miss.",
+     "method": {
+      "title": "Touch or miss?",
+      "steps": [
+       [
+        "Add the two distances.",
+        "4 + 4 = 8"
+       ],
+       [
+        "Compare with AB.",
+        "the same as AB"
+       ],
+       [
+        "Equal: they touch once, halfway. Less: never.",
+        "1 point: (4, 0)"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A is at (0, 0) and B is at (8, 0). How many points are 4 km from A and 4 km from B?",
+      "steps": [
+       "4 + 4 = 8",
+       "the same as AB",
+       "1 point: (4, 0)"
+      ],
+      "graph": {
+       "bear": {
+        "grid": {
+         "kind": "sq",
+         "x0": -5,
+         "x1": 13,
+         "y0": -5,
+         "y1": 5,
+         "axes": true
+        },
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "A (0, 0)",
+          "lp": 180
+         },
+         {
+          "n": "B",
+          "at": [
+           8,
+           0
+          ],
+          "lab": "B (8, 0)",
+          "lp": 0
+         },
+         {
+          "n": "x0",
+          "at": [
+           4.0,
+           0.0
+          ],
+          "lab": ""
+         }
+        ],
+        "circles": [
+         {
+          "c": "A",
+          "r": 4,
+          "col": "#8B5CF6"
+         },
+         {
+          "c": "B",
+          "r": 4,
+          "col": "#8B5CF6"
+         }
+        ],
+        "rays": [],
+        "aspect": 1.6,
+        "pad": 1.6
+       }
+      }
+     },
+     "wedo": {
+      "q": "A is at (0, 0) and B is at (10, 0). How many points are 4 km from A and 4 km from B?",
+      "steps": [
+       "4 + 4 = 8",
+       "less than AB (10)",
+       "0 points"
+      ],
+      "graph": {
+       "bear": {
+        "grid": {
+         "kind": "sq",
+         "x0": -5,
+         "x1": 15,
+         "y0": -5,
+         "y1": 5,
+         "axes": true
+        },
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "A (0, 0)",
+          "lp": 180
+         },
+         {
+          "n": "B",
+          "at": [
+           10,
+           0
+          ],
+          "lab": "B (10, 0)",
+          "lp": 0
+         }
+        ],
+        "circles": [
+         {
+          "c": "A",
+          "r": 4,
+          "col": "#8B5CF6"
+         },
+         {
+          "c": "B",
+          "r": 4,
+          "col": "#8B5CF6"
+         }
+        ],
+        "rays": [],
+        "aspect": 1.6,
+        "pad": 1.6
+       }
+      }
+     }
+    },
+    {
+     "change": "an extra fact.",
+     "method": {
+      "title": "Pick one with an extra fact",
+      "steps": [
+       [
+        "Where the two circles cross.",
+        "(4, 3) and (−4, 3)"
+       ],
+       [
+        "The extra fact: east of A, so x > 0.",
+        "x > 0"
+       ],
+       [
+        "The one point left.",
+        "C (4, 3)"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A is at (0, 0) and B is at (0, 6). C is 5 km from A and 5 km from B, and east of A. Find C.",
+      "steps": [
+       "(4, 3) and (−4, 3)",
+       "x > 0",
+       "C (4, 3)"
+      ],
+      "graph": {
+       "bear": {
+        "grid": {
+         "kind": "sq",
+         "x0": -6,
+         "x1": 6,
+         "y0": -6,
+         "y1": 12,
+         "axes": true
+        },
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "A (0, 0)",
+          "lp": 270
+         },
+         {
+          "n": "B",
+          "at": [
+           0,
+           6
+          ],
+          "lab": "B (0, 6)",
+          "lp": 90
+         },
+         {
+          "n": "x0",
+          "at": [
+           -4.0,
+           3.0
+          ],
+          "lab": ""
+         },
+         {
+          "n": "x1",
+          "at": [
+           4.0,
+           3.0
+          ],
+          "lab": ""
+         }
+        ],
+        "circles": [
+         {
+          "c": "A",
+          "r": 5,
+          "col": "#8B5CF6"
+         },
+         {
+          "c": "B",
+          "r": 5,
+          "col": "#8B5CF6"
+         }
+        ],
+        "rays": [],
+        "aspect": 1.0,
+        "pad": 1.6
+       }
+      }
+     },
+     "wedo": {
+      "q": "A is at (0, 0) and B is at (6, 0). C is 5 km from A and 5 km from B, and south of AB. Find C.",
+      "steps": [
+       "(3, 4) and (3, −4)",
+       "y < 0",
+       "C (3, −4)"
+      ],
+      "graph": {
+       "bear": {
+        "grid": {
+         "kind": "sq",
+         "x0": -6,
+         "x1": 12,
+         "y0": -6,
+         "y1": 6,
+         "axes": true
+        },
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "A (0, 0)",
+          "lp": 180
+         },
+         {
+          "n": "B",
+          "at": [
+           6,
+           0
+          ],
+          "lab": "B (6, 0)",
+          "lp": 0
+         },
+         {
+          "n": "x0",
+          "at": [
+           3.0,
+           4.0
+          ],
+          "lab": ""
+         },
+         {
+          "n": "x1",
+          "at": [
+           3.0,
+           -4.0
+          ],
+          "lab": ""
+         }
+        ],
+        "circles": [
+         {
+          "c": "A",
+          "r": 5,
+          "col": "#8B5CF6"
+         },
+         {
+          "c": "B",
+          "r": 5,
+          "col": "#8B5CF6"
+         }
+        ],
+        "rays": [],
+        "aspect": 1.5,
+        "pad": 1.6
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "Two circles can cross {twice}, touch {once}, or never meet. If the two distances add up to less than AB, the circles {never} meet. An extra fact, like a bearing, can pick out {one} position.",
+    "extra": [
+     "three",
+     "always",
+     "every"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "A and B are 6 km apart. Circles of radius 5 km round A and round B…",
+     "opts": [
+      "cross twice",
+      "touch once",
+      "never meet",
+      "cross three times"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 5 + 5 = 10, more than 6",
+      "That needs 5 + 5 = 6",
+      "That needs 5 + 5 less than 6",
+      "Two circles meet at most twice"
+     ],
+     "notes": ""
+    },
+    {
+     "q": "A and B are 8 km apart. Circles of radius 4 km round A and round B…",
+     "opts": [
+      "touch once, halfway between A and B",
+      "cross twice",
+      "never meet",
+      "are the same circle"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 4 + 4 = 8, exactly AB",
+      "That needs more than 8",
+      "That needs less than 8",
+      "They have different centres"
+     ],
+     "notes": "Equal: they just touch."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Ava",
+     "task": "A and B are 10 km apart. How many points are 4 km from A and 4 km from B?",
+     "lines": [
+      "4 + 4 = 8",
+      "two circles always cross twice",
+      "so there are 2 points"
+     ],
+     "wrong": 1,
+     "why": "8 is less than 10: the circles don't reach each other, so they never meet.",
+     "fix": [
+      "4 + 4 = 8, less than 10",
+      "the circles don't reach each other",
+      "so there are no points"
+     ],
+     "graph": {
+      "bear": {
+       "grid": {
+        "kind": "sq",
+        "x0": -5,
+        "x1": 15,
+        "y0": -5,
+        "y1": 5,
+        "axes": true
+       },
+       "pts": [
+        {
+         "n": "A",
+         "at": [
+          0,
+          0
+         ],
+         "lab": "A (0, 0)",
+         "lp": 180
+        },
+        {
+         "n": "B",
+         "at": [
+          10,
+          0
+         ],
+         "lab": "B (10, 0)",
+         "lp": 0
+        }
+       ],
+       "circles": [
+        {
+         "c": "A",
+         "r": 4,
+         "col": "#8B5CF6"
+        },
+        {
+         "c": "B",
+         "r": 4,
+         "col": "#8B5CF6"
+        }
+       ],
+       "rays": [],
+       "aspect": 1.6,
+       "pad": 1.6
+      }
+     },
+     "notes": "Sketch it: there's a gap in the middle."
+    }
+   ],
+   "activity": {
+    "title": "Two distances",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Use the diagram. How many points are 5 km from A and 5 km from B?",
+       "a": "2"
+      },
+      {
+       "q": "Use the diagram. Write the coordinates of the point north of AB.",
+       "a": "(3, 4)"
+      },
+      {
+       "q": "Use the diagram. Write the coordinates of the point south of AB.",
+       "a": "(3, −4)"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "A is at (0, 0) and B is at (8, 0). How many points are 4 km from A and 4 km from B?",
+       "a": "1"
+      },
+      {
+       "q": "A is at (0, 0) and B is at (12, 0). How many points are 5 km from A and 5 km from B?",
+       "a": "0"
+      },
+      {
+       "q": "A is at (0, 0) and B is at (0, 6). C is 5 km from A and 5 km from B, and west of A. Find C.",
+       "a": "(−4, 3)"
+      }
+     ],
+     "red": [
+      {
+       "q": "A is at (0, 0) and B is at (6, 0). C is 5 km from A, 5 km from B, and on a bearing between 090° and 180° from A. Find C.",
+       "a": "(3, −4)"
+      },
+      {
+       "q": "A and B are 10 km apart. C is the same distance from A and from B, and there is only one possible point. How far is C from A?",
+       "a": "5 km"
+      },
+      {
+       "q": "A is at (2, 1) and B is at (8, 1). C is 5 km from A and 5 km from B, and north of AB. Find C.",
+       "a": "(5, 5)"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "bear": {
+      "grid": {
+       "kind": "sq",
+       "x0": -6,
+       "x1": 12,
+       "y0": -6,
+       "y1": 6,
+       "axes": true
+      },
+      "pts": [
+       {
+        "n": "A",
+        "at": [
+         0,
+         0
+        ],
+        "lab": "A (0, 0)",
+        "lp": 180
+       },
+       {
+        "n": "B",
+        "at": [
+         6,
+         0
+        ],
+        "lab": "B (6, 0)",
+        "lp": 0
+       }
+      ],
+      "circles": [
+       {
+        "c": "A",
+        "r": 5,
+        "col": "#8B5CF6"
+       },
+       {
+        "c": "B",
+        "r": 5,
+        "col": "#8B5CF6"
+       }
+      ],
+      "rays": [],
+      "aspect": 1.5,
+      "pad": 1.6
+     }
+    }
+   },
+   "problem": {
+    "title": "The treasure",
+    "context": "Each square is 1 metre. The treasure is 5 metres from the oak tree O (0, 0) and 5 metres from the well W (0, 6). It is also due east of the gate G (−2, 3).",
+    "question": "(a) How many points are 5 metres from both O and W? (b) Find the x-coordinate of the treasure. (c) Find its y-coordinate.",
+    "think": [
+     "Draw both circles: where do they cross?",
+     "Due east of G: the line y = 3, going right from G.",
+     "Which crossing is east of G?"
+    ],
+    "graph": {
+     "bear": {
+      "grid": {
+       "kind": "sq",
+       "x0": -6,
+       "x1": 6,
+       "y0": -6,
+       "y1": 12,
+       "axes": true
+      },
+      "pts": [
+       {
+        "n": "O",
+        "at": [
+         0,
+         0
+        ],
+        "lab": "O (0, 0)",
+        "lp": 270
+       },
+       {
+        "n": "W",
+        "at": [
+         0,
+         6
+        ],
+        "lab": "W (0, 6)",
+        "lp": 90
+       },
+       {
+        "n": "G",
+        "at": [
+         -2,
+         3
+        ],
+        "lab": "G (−2, 3)",
+        "lp": 90
+       }
+      ],
+      "circles": [
+       {
+        "c": "O",
+        "r": 5,
+        "col": "#8B5CF6"
+       },
+       {
+        "c": "W",
+        "r": 5,
+        "col": "#8B5CF6"
+       }
+      ],
+      "rays": [],
+      "aspect": 1.0,
+      "pad": 1.6
+     }
+    },
+    "answer": [
+     "(a) 5 + 5 = 10, more than 6: the circles cross twice, at (−4, 3) and (4, 3).",
+     "(b) Only (4, 3) is east of G (x > −2): x = 4.",
+     "(c) y = 3."
+    ],
+    "notes": "Check: (4, 3) is 5 metres from O (a 3-4-5 triangle) and 5 metres from W."
+   },
+   "hinge": {
+    "q": "A and B are 10 km apart. How many points are 3 km from A and 3 km from B?",
+    "opts": [
+     "0",
+     "1",
+     "2",
+     "4"
+    ],
+    "ans": "A",
+    "fs": "26",
+    "why": [
+     "✓ 3 + 3 = 6, less than 10: they never meet",
+     "That needs 3 + 3 = 10",
+     "That needs 3 + 3 more than 10",
+     "Two circles meet at most twice"
+    ],
+    "notes": "Add the distances, compare with AB."
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO1",
+    "Describe all the points that are 3 km from A.",
+    "A circle, centre A, radius 3 km.",
+    {
+     "ms": [
+      "A circle",
+      "Centre A",
+      "Radius 3 km"
+     ],
+     "twin": {
+      "q": "Describe all the points that are 6 km from B.",
+      "a": "A circle, centre B, radius 6 km.",
+      "ms": [
+       "A circle",
+       "Centre B",
+       "Radius 6 km"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "L is at (0, 0). A ship is 5 km from L, on a bearing of 000° from L. Where is the ship?",
+    "(0, 5)",
+    {
+     "ms": [
+      "The circle, radius 5, round L",
+      "Due north from L: x = 0",
+      "(0, 5)"
+     ],
+     "twin": {
+      "q": "L is at (0, 0). A ship is 3 km from L, on a bearing of 270° from L. Where is the ship?",
+      "a": "(−3, 0)",
+      "ms": [
+       "The circle, radius 3, round L",
+       "Due west from L: y = 0",
+       "(−3, 0)"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Use the diagram. How many points are 5 km from L and due east of P?",
+    "2",
+    {
+     "ms": [
+      "The line due east from P: y = 4",
+      "It crosses the circle twice: (−3, 4) and (3, 4)",
+      "Both are east of P: 2"
+     ],
+     "twin": {
+      "q": "Use the diagram. How many points are 5 km from L and due east of P?",
+      "a": "1",
+      "ms": [
+       "The line due east from P: y = 5",
+       "It just touches the circle at (0, 5)",
+       "1"
+      ],
+      "graph": {
+       "bear": {
+        "grid": {
+         "kind": "sq",
+         "x0": -8,
+         "x1": 6,
+         "y0": -6,
+         "y1": 6,
+         "axes": true
+        },
+        "pts": [
+         {
+          "n": "L",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "L (0, 0)",
+          "lp": 225
+         },
+         {
+          "n": "P",
+          "at": [
+           -7,
+           5
+          ],
+          "lab": "P (−7, 5)",
+          "lp": 270
+         }
+        ],
+        "circles": [
+         {
+          "c": "L",
+          "r": 5,
+          "col": "#8B5CF6"
+         }
+        ],
+        "rays": [
+         {
+          "at": "P",
+          "b": 90,
+          "len": 13,
+          "c": "#3E7BFA"
+         }
+        ],
+        "aspect": 1.1666666666666667,
+        "pad": 1.6
+       }
+      }
+     },
+     "graph": {
+      "bear": {
+       "grid": {
+        "kind": "sq",
+        "x0": -8,
+        "x1": 6,
+        "y0": -6,
+        "y1": 6,
+        "axes": true
+       },
+       "pts": [
+        {
+         "n": "L",
+         "at": [
+          0,
+          0
+         ],
+         "lab": "L (0, 0)",
+         "lp": 225
+        },
+        {
+         "n": "P",
+         "at": [
+          -7,
+          4
+         ],
+         "lab": "P (−7, 4)",
+         "lp": 270
+        }
+       ],
+       "circles": [
+        {
+         "c": "L",
+         "r": 5,
+         "col": "#8B5CF6"
+        }
+       ],
+       "rays": [
+        {
+         "at": "P",
+         "b": 90,
+         "len": 13,
+         "c": "#3E7BFA"
+        }
+       ],
+       "aspect": 1.1666666666666667,
+       "pad": 1.6
+      }
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A and B are 6 km apart. How many points are 5 km from A and 5 km from B?",
+    "2",
+    {
+     "ms": [
+      "5 + 5 = 10",
+      "More than 6, so the circles cross",
+      "2 points"
+     ],
+     "twin": {
+      "q": "A and B are 12 km apart. How many points are 5 km from A and 5 km from B?",
+      "a": "0",
+      "ms": [
+       "5 + 5 = 10",
+       "Less than 12, so the circles never meet",
+       "0 points"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A is at (0, 0) and B is at (6, 0). Find the points that are 5 km from A and 5 km from B.",
+    "(3, 4) and (3, −4)",
+    {
+     "ms": [
+      "Draws both circles, radius 5",
+      "They cross twice",
+      "(3, 4) and (3, −4)"
+     ],
+     "twin": {
+      "q": "A is at (0, 0) and B is at (0, 6). Find the points that are 5 km from A and 5 km from B.",
+      "a": "(4, 3) and (−4, 3)",
+      "ms": [
+       "Draws both circles, radius 5",
+       "They cross twice",
+       "(4, 3) and (−4, 3)"
+      ]
+     }
+    }
+   ]
+  ],
+  "silver": [
+   [
+    "LO1",
+    "L is at (0, 0). A ship is 5 km from L and due north of Q (3, −8). Find the possible positions.",
+    "(3, −4) and (3, 4)",
+    {
+     "ms": [
+      "The circle, radius 5, round L",
+      "The line x = 3, going up from Q",
+      "(3, −4) and (3, 4): both are north of Q"
+     ],
+     "twin": {
+      "q": "L is at (0, 0). A ship is 5 km from L and due north of Q (−4, −9). Find the possible positions.",
+      "a": "(−4, −3) and (−4, 3)",
+      "ms": [
+       "The circle, radius 5, round L",
+       "The line x = −4, going up from Q",
+       "(−4, −3) and (−4, 3): both are north of Q"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "L is at (0, 0). A ship is 5 km from L and due east of P (0, 3). How many positions are possible? Explain.",
+    "1: (4, 3). (−4, 3) is west of P.",
+    {
+     "ms": [
+      "y = 3 crosses the circle at (−4, 3) and (4, 3)",
+      "Only points east of P (x > 0) count",
+      "1 position: (4, 3)"
+     ],
+     "twin": {
+      "q": "L is at (0, 0). A ship is 5 km from L and due east of P (5, 4). How many positions are possible? Explain.",
+      "a": "0: the crossings (−3, 4) and (3, 4) are both west of P.",
+      "ms": [
+       "y = 4 crosses the circle at (−3, 4) and (3, 4)",
+       "Only points east of P (x > 5) count",
+       "0 positions"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A and B are 8 km apart. How many points are 4 km from A and 4 km from B? Explain.",
+    "1: 4 + 4 = 8, so the circles just touch, halfway between A and B.",
+    {
+     "ms": [
+      "4 + 4 = 8",
+      "The same as AB, so the circles just touch",
+      "1 point, halfway between A and B"
+     ],
+     "twin": {
+      "q": "A and B are 10 km apart. How many points are 5 km from A and 5 km from B? Explain.",
+      "a": "1: 5 + 5 = 10, so the circles just touch, halfway between A and B.",
+      "ms": [
+       "5 + 5 = 10",
+       "The same as AB, so the circles just touch",
+       "1 point, halfway between A and B"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A is at (0, 0) and B is at (6, 0). C is 5 km from A and 5 km from B, and south of AB. Find C.",
+    "(3, −4)",
+    {
+     "ms": [
+      "The circles cross at (3, 4) and (3, −4)",
+      "South of AB: y < 0",
+      "C (3, −4)"
+     ],
+     "twin": {
+      "q": "A is at (0, 0) and B is at (0, 6). C is 5 km from A and 5 km from B, and west of AB. Find C.",
+      "a": "(−4, 3)",
+      "ms": [
+       "The circles cross at (4, 3) and (−4, 3)",
+       "West of AB: x < 0",
+       "C (−4, 3)"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Use the diagram. Which of the points P, Q, R and S are within 5 km of L and on a bearing between 000° and 090° from L?",
+    "P and S",
+    {
+     "ms": [
+      "The region: inside the circle, between the 000° and 090° lines (north-east)",
+      "P and S are inside it",
+      "Q is north-west of L; R is outside the circle"
+     ],
+     "twin": {
+      "q": "Use the diagram. Which of the points P, Q, R and S are within 5 km of L and on a bearing between 090° and 180° from L?",
+      "a": "P only",
+      "ms": [
+       "The region: inside the circle, between the 090° and 180° lines (south-east)",
+       "P is inside it",
+       "Q is outside the circle; R and S are on the wrong side"
+      ],
+      "graph": {
+       "bear": {
+        "grid": {
+         "kind": "sq",
+         "x0": -6,
+         "x1": 6,
+         "y0": -6,
+         "y1": 6,
+         "axes": true
+        },
+        "pts": [
+         {
+          "n": "L",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "L (0, 0)",
+          "lp": 315.0
+         },
+         {
+          "n": "P",
+          "at": [
+           2,
+           -2
+          ],
+          "lab": "P (2, −2)",
+          "lp": 225
+         },
+         {
+          "n": "Q",
+          "at": [
+           4,
+           -4
+          ],
+          "lab": "Q (4, −4)",
+          "lp": 225
+         },
+         {
+          "n": "R",
+          "at": [
+           -1,
+           -3
+          ],
+          "lab": "R (−1, −3)",
+          "lp": 225
+         },
+         {
+          "n": "S",
+          "at": [
+           -2,
+           2
+          ],
+          "lab": "S (−2, 2)",
+          "lp": 225
+         }
+        ],
+        "circles": [
+         {
+          "c": "L",
+          "r": 5,
+          "col": "#8B5CF6"
+         }
+        ],
+        "rays": [
+         {
+          "at": "L",
+          "b": 90,
+          "len": 5,
+          "c": "#E5484D",
+          "arrow": false
+         },
+         {
+          "at": "L",
+          "b": 180,
+          "len": 5,
+          "c": "#E5484D",
+          "arrow": false
+         }
+        ],
+        "aspect": 1.0,
+        "pad": 1.6
+       }
+      }
+     },
+     "graph": {
+      "bear": {
+       "grid": {
+        "kind": "sq",
+        "x0": -6,
+        "x1": 6,
+        "y0": -6,
+        "y1": 6,
+        "axes": true
+       },
+       "pts": [
+        {
+         "n": "L",
+         "at": [
+          0,
+          0
+         ],
+         "lab": "L (0, 0)",
+         "lp": 225.0
+        },
+        {
+         "n": "P",
+         "at": [
+          2,
+          2
+         ],
+         "lab": "P (2, 2)",
+         "lp": 225
+        },
+        {
+         "n": "Q",
+         "at": [
+          -2,
+          3
+         ],
+         "lab": "Q (−2, 3)",
+         "lp": 225
+        },
+        {
+         "n": "R",
+         "at": [
+          4,
+          4
+         ],
+         "lab": "R (4, 4)",
+         "lp": 225
+        },
+        {
+         "n": "S",
+         "at": [
+          1,
+          4
+         ],
+         "lab": "S (1, 4)",
+         "lp": 225
+        }
+       ],
+       "circles": [
+        {
+         "c": "L",
+         "r": 5,
+         "col": "#8B5CF6"
+        }
+       ],
+       "rays": [
+        {
+         "at": "L",
+         "b": 0,
+         "len": 5,
+         "c": "#E5484D",
+         "arrow": false
+        },
+        {
+         "at": "L",
+         "b": 90,
+         "len": 5,
+         "c": "#E5484D",
+         "arrow": false
+        }
+       ],
+       "aspect": 1.0,
+       "pad": 1.6
+      }
+     }
+    }
+   ]
+  ],
+  "gold": [
+   [
+    "LO2",
+    "A and B are 10 km apart. C is the same distance, d km, from A and from B, and there is only one possible point C. Find d.",
+    "5",
+    {
+     "ms": [
+      "Only one point: the circles just touch",
+      "d + d = 10",
+      "d = 5"
+     ],
+     "twin": {
+      "q": "A and B are 14 km apart. C is the same distance, d km, from A and from B, and there is only one possible point C. Find d.",
+      "a": "7",
+      "ms": [
+       "Only one point: the circles just touch",
+       "d + d = 14",
+       "d = 7"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "L is at (0, 0). A ship is 5 km from L, due east of P (−6, 3), and on a bearing between 000° and 090° from L. Find the ship.",
+    "(4, 3)",
+    {
+     "ms": [
+      "y = 3 crosses the circle at (−4, 3) and (4, 3): both east of P",
+      "Between 000° and 090° from L: north-east, so x > 0",
+      "(4, 3)"
+     ],
+     "twin": {
+      "q": "L is at (0, 0). A ship is 5 km from L, due north of Q (−3, −7), and on a bearing between 270° and 360° from L. Find the ship.",
+      "a": "(−3, 4)",
+      "ms": [
+       "x = −3 crosses the circle at (−3, −4) and (−3, 4): both north of Q",
+       "Between 270° and 360° from L: north-west, so y > 0",
+       "(−3, 4)"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A is at (0, 0) and B is at (6, 0). Tom says there are 4 points 5 km from A and 5 km from B, because each circle gives 2. Is he right? Explain.",
+    "No: two circles meet at most twice. The points are (3, 4) and (3, −4).",
+    {
+     "ms": [
+      "Says no",
+      "Two circles meet at most twice",
+      "2 points: (3, 4) and (3, −4)"
+     ],
+     "twin": {
+      "q": "A is at (0, 0) and B is at (6, 0). Jess says circles of radius 3 km round A and B cross twice. Is she right? Explain.",
+      "a": "No: 3 + 3 = 6 = AB, so they just touch once, at (3, 0).",
+      "ms": [
+       "Says no",
+       "3 + 3 = 6, the same as AB",
+       "They touch once, at (3, 0)"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "L is at (0, 0). P is at (−8, k). Find the two values of k for which exactly one point is 5 km from L and due east of P.",
+    "k = 5 or k = −5",
+    {
+     "ms": [
+      "One point: the line y = k just touches the circle",
+      "The top and bottom of the circle are (0, 5) and (0, −5)",
+      "k = 5 or k = −5"
+     ],
+     "twin": {
+      "q": "L is at (0, 0). Q is at (k, −9). Find the two values of k for which exactly one point is 4 km from L and due north of Q.",
+      "a": "k = 4 or k = −4",
+      "ms": [
+       "One point: the line x = k just touches the circle",
+       "The sides of the circle are (4, 0) and (−4, 0)",
+       "k = 4 or k = −4"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A is at (0, 0) and B is at (0, 6). Find the distance between the two points that are 5 km from A and 5 km from B.",
+    "8 km",
+    {
+     "ms": [
+      "The points are (4, 3) and (−4, 3)",
+      "The same y, so subtract the x's",
+      "4 − (−4) = 8 km"
+     ],
+     "twin": {
+      "q": "A is at (0, 0) and B is at (8, 0). Find the distance between the two points that are 5 km from A and 5 km from B.",
+      "a": "6 km",
+      "ms": [
+       "The points are (4, 3) and (4, −3)",
+       "The same x, so subtract the y's",
+       "3 − (−3) = 6 km"
+      ]
+     }
+    }
+   ]
+  ]
+ },
+ "exitWritten": true,
+ "exitA": [
+  {
+   "q": "L is at (0, 0). A ship is 5 km from L and due north of Q (4, −7). Find the possible positions.",
+   "a": "(4, −3) and (4, 3)"
+  },
+  {
+   "q": "A and B are 9 km apart. How many points are 4 km from A and 4 km from B?",
+   "a": "0"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "L is at (0, 0). A ship is 5 km from L, on a bearing of 270° from L. Where is the ship?",
+   "a": "(−5, 0)"
+  },
+  {
+   "q": "A is at (0, 0) and B is at (6, 0). How many points are 5 km from A and 5 km from B?",
+   "a": "2"
+  }
+ ],
+ "plenary": {
+  "q": "Why can a straight line and a circle meet at most twice, but two straight lines at most once?",
+  "follow": "End of the unit: bearings. Next: the unit test.",
+  "graph": {
+   "bear": {
+    "grid": {
+     "kind": "sq",
+     "x0": -9,
+     "x1": 6,
+     "y0": -6,
+     "y1": 6,
+     "axes": true
+    },
+    "pts": [
+     {
+      "n": "L",
+      "at": [
+       0,
+       0
+      ],
+      "lab": "L (0, 0)",
+      "lp": 225
+     },
+     {
+      "n": "P",
+      "at": [
+       -8,
+       3
+      ],
+      "lab": "P (−8, 3)",
+      "lp": 270
+     },
+     {
+      "n": "x0",
+      "at": [
+       -4.0,
+       3.0
+      ],
+      "lab": ""
+     },
+     {
+      "n": "x1",
+      "at": [
+       4.0,
+       3.0
+      ],
+      "lab": ""
+     }
+    ],
+    "circles": [
+     {
+      "c": "L",
+      "r": 5,
+      "col": "#8B5CF6"
+     }
+    ],
+    "rays": [
+     {
+      "at": "P",
+      "b": 90,
+      "len": 14,
+      "c": "#3E7BFA"
+     }
+    ],
+    "aspect": 1.25,
+    "pad": 1.6
+   }
+  },
+  "notes": "A line goes in one side of a circle and out of the other. Two straight lines cross once and then move apart."
+ }
+}

@@ -1,0 +1,2471 @@
+{
+ "id": "U12-L7",
+ "unit": "Year 8 · Bearings",
+ "title": "Bearing intersections",
+ "objectives": [
+  {
+   "n": "1",
+   "short": "Meeting",
+   "head": "Where two bearings meet",
+   "text": "I can explain why lines on two bearings from different points meet at most once, and find the angles in the triangle they make.",
+   "pos": "Understand two bearings from separate positions will intersect at most one time; experience visualising the intersection of bearings as they relate to compass points",
+   "cycle": "Part 1"
+  },
+  {
+   "n": "2",
+   "short": "Position",
+   "head": "Finding a position",
+   "text": "I can find the exact position of a point from its bearings from two other points.",
+   "pos": "Be able to find an exact position from its bearing from 2 other positions",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: where two bearings meet"
+  ],
+  [
+   "24–39",
+   "Part 2: finding a position (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Squared paper. Exit ticket B slips.",
+ "prereq": [
+  {
+   "title": "Compass points",
+   "remind": "NE is 045°, SE is 135°, SW is 225° and NW is 315°.",
+   "eg": "north-west is 315°"
+  },
+  {
+   "title": "Angles in a triangle",
+   "remind": "The three angles of a triangle add up to 180°.",
+   "eg": "40° and 60° leave 80°"
+  },
+  {
+   "title": "Coordinates",
+   "remind": "Across first, then up: (x, y).",
+   "eg": "(3, 2) is 3 right and 2 up"
+  }
+ ],
+ "explore": {
+  "title": "two bearings meeting",
+  "intro": "B is due east of A. Turn the line from A and the line from B. The panel shows whether they meet, and the angles of the triangle when they do.",
+  "prompts": [
+   "Can you make the two lines meet twice?",
+   "Make the two bearings the same. What happens?",
+   "When they meet, add the angle at A and the angle at B. What do you notice?",
+   "Make the lines point away from each other. Do they ever meet?"
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Intersection",
+   "meaning": "The point where two lines (or a line and a curve) cross.",
+   "eg": "the lines of two bearings meet at one point",
+   "match": "Where lines cross.",
+   "tr": {
+    "ar": "تقاطع",
+    "bn": "ছেদবিন্দু",
+    "zh": "交点",
+    "fr": "Intersection",
+    "pl": "Punkt przecięcia",
+    "pt": "Interseção",
+    "ro": "Intersecție",
+    "es": "Intersección",
+    "tr": "Kesişim",
+    "uk": "Перетин",
+    "ur": "تقاطع"
+   }
+  },
+  {
+   "word": "Compass point",
+   "meaning": "One of the directions on a compass: N, E, S, W and the ones between them (NE, SE, SW, NW).",
+   "eg": "SE is halfway between south and east: 135°",
+   "match": "N, NE, E, SE, S, SW, W or NW.",
+   "tr": {
+    "ar": "نقطة البوصلة",
+    "bn": "কম্পাসের দিক",
+    "zh": "罗盘方位",
+    "fr": "Point cardinal",
+    "pl": "Kierunek główny",
+    "pt": "Ponto cardeal",
+    "ro": "Punct cardinal",
+    "es": "Punto cardinal",
+    "tr": "Ana yön",
+    "uk": "Сторона світу",
+    "ur": "قطب نما کی سمت"
+   }
+  },
+  {
+   "word": "Parallel lines",
+   "meaning": "Lines that go in the same direction and never meet. All north lines are parallel.",
+   "eg": "the north lines at A and B",
+   "match": "Lines that never meet.",
+   "tr": {
+    "ar": "خطوط متوازية",
+    "bn": "সমান্তরাল রেখা",
+    "zh": "平行线",
+    "fr": "Droites parallèles",
+    "pl": "Proste równoległe",
+    "pt": "Retas paralelas",
+    "ro": "Drepte paralele",
+    "es": "Rectas paralelas",
+    "tr": "Paralel doğrular",
+    "uk": "Паралельні прямі",
+    "ur": "متوازی خطوط"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · U12 L6 Generalising A from B and B from A",
+   "q": "The bearing of B from A is 075°. Find the bearing of A from B.",
+   "a": "255°"
+  },
+  {
+   "tag": "LAST WEEK · U12 L3 Bearings and polar grids",
+   "q": "A square has corners 5 units from O on bearings 045°, 135° and 225°. What is the bearing of the fourth corner?",
+   "a": "315°"
+  },
+  {
+   "tag": "LAST MONTH · U11 L3 Interior angles 2",
+   "q": "In triangle ABC inside a pentagon, angle ABC is 108° and angle BAC is 36°. Find angle BCA.",
+   "a": "36°"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U14 L3 Fractions of amounts",
+   "q": "Find ²⁄₅ of 35.",
+   "a": "14"
+  }
+ ],
+ "cycles": [
+  {
+   "short": "Meeting",
+   "title": "Where two bearings meet",
+   "los": "Objective 1",
+   "sectionAnim": "meet",
+   "concept": {
+    "title": "Two lines, one crossing",
+    "points": [
+     "A bearing from A is a straight line out of A. A bearing from B is a straight line out of B.",
+     "Two straight lines cross at most once. If the bearings are the same, the lines are parallel and never meet.",
+     "Where they meet, A, B and C make a triangle. Measure its angles from the line AB, not from north."
+    ],
+    "key": "Two bearings from different points meet at most once.",
+    "graph": {
+     "bear": {
+      "pts": [
+       {
+        "n": "A",
+        "at": [
+         0,
+         0
+        ],
+        "north": true,
+        "lp": 225
+       },
+       {
+        "n": "B",
+        "at": [
+         6,
+         0
+        ],
+        "north": true,
+        "lp": 78
+       },
+       {
+        "n": "C",
+        "at": [
+         3.0,
+         2.5173
+        ],
+        "lp": 0
+       }
+      ],
+      "lines": [
+       {
+        "a": "A",
+        "b": "B",
+        "c": "#8A93B0",
+        "w": 1
+       },
+       {
+        "a": "A",
+        "b": "C",
+        "arrow": true,
+        "c": "#3E7BFA",
+        "w": 1.5
+       },
+       {
+        "a": "B",
+        "b": "C",
+        "arrow": true,
+        "c": "#3E7BFA",
+        "w": 1.5
+       }
+      ],
+      "bears": [
+       {
+        "at": "A",
+        "to": "C",
+        "t": "050°"
+       },
+       {
+        "at": "B",
+        "to": "C",
+        "t": "310°",
+        "r": 0.8
+       }
+      ],
+      "angs": [],
+      "nl": 1.6,
+      "pad": 3.2
+     }
+    },
+    "notes": "Angle CAB = 90 − 50 = 40°, angle CBA = 310 − 270 = 40°, so angle ACB = 100°."
+   },
+   "pairs": [
+    {
+     "change": "compass points.",
+     "method": {
+      "title": "Sketch with compass points",
+      "steps": [
+       [
+        "The bearing of C from A.",
+        "045°"
+       ],
+       [
+        "The bearing of C from B.",
+        "315°"
+       ],
+       [
+        "Where the two lines cross.",
+        "C is north of the middle of AB"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "B is due east of A. C is north-east of A and north-west of B. Where is C?",
+      "steps": [
+       "045°",
+       "315°",
+       "C is north of the middle of AB"
+      ],
+      "graph": {
+       "bear": {
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           0,
+           0
+          ],
+          "north": true,
+          "lp": 225
+         },
+         {
+          "n": "B",
+          "at": [
+           6,
+           0
+          ],
+          "north": true,
+          "lp": 79
+         },
+         {
+          "n": "C",
+          "at": [
+           3.0,
+           3.0
+          ],
+          "lp": 0
+         }
+        ],
+        "lines": [
+         {
+          "a": "A",
+          "b": "B",
+          "c": "#8A93B0",
+          "w": 1
+         },
+         {
+          "a": "A",
+          "b": "C",
+          "arrow": true,
+          "c": "#3E7BFA",
+          "w": 1.5
+         },
+         {
+          "a": "B",
+          "b": "C",
+          "arrow": true,
+          "c": "#3E7BFA",
+          "w": 1.5
+         }
+        ],
+        "bears": [
+         {
+          "at": "A",
+          "to": "C",
+          "t": "045°"
+         },
+         {
+          "at": "B",
+          "to": "C",
+          "t": "315°",
+          "r": 0.8
+         }
+        ],
+        "angs": [],
+        "nl": 1.6,
+        "pad": 3.2
+       }
+      }
+     },
+     "wedo": {
+      "q": "B is due east of A. C is south-east of A and south-west of B. Where is C?",
+      "steps": [
+       "135°",
+       "225°",
+       "C is south of the middle of AB"
+      ],
+      "graph": {
+       "bear": {
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           0,
+           0
+          ],
+          "north": true,
+          "lp": 248
+         },
+         {
+          "n": "B",
+          "at": [
+           6,
+           0
+          ],
+          "north": true,
+          "lp": 56
+         },
+         {
+          "n": "C",
+          "at": [
+           3.0,
+           -3.0
+          ],
+          "lp": 180
+         }
+        ],
+        "lines": [
+         {
+          "a": "A",
+          "b": "B",
+          "c": "#8A93B0",
+          "w": 1
+         },
+         {
+          "a": "A",
+          "b": "C",
+          "arrow": true,
+          "c": "#3E7BFA",
+          "w": 1.5
+         },
+         {
+          "a": "B",
+          "b": "C",
+          "arrow": true,
+          "c": "#3E7BFA",
+          "w": 1.5
+         }
+        ],
+        "bears": [
+         {
+          "at": "A",
+          "to": "C",
+          "t": "135°"
+         },
+         {
+          "at": "B",
+          "to": "C",
+          "t": "225°",
+          "r": 0.8
+         }
+        ],
+        "angs": [],
+        "nl": 1.6,
+        "pad": 3.2
+       }
+      }
+     }
+    },
+    {
+     "change": "the angles in the triangle.",
+     "method": {
+      "title": "Angles in the triangle",
+      "steps": [
+       [
+        "Angle CAB: from AB (east) to AC.",
+        "90 − 50 = 40°"
+       ],
+       [
+        "Angle CBA: from BA (west) to BC.",
+        "310 − 270 = 40°"
+       ],
+       [
+        "Angle ACB: angles in a triangle.",
+        "180 − 40 − 40 = 100°"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "B is due east of A. C is on a bearing of 050° from A and 310° from B. Find angle ACB.",
+      "steps": [
+       "90 − 50 = 40°",
+       "310 − 270 = 40°",
+       "180 − 40 − 40 = 100°"
+      ],
+      "graph": {
+       "bear": {
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           0,
+           0
+          ],
+          "north": true,
+          "lp": 225
+         },
+         {
+          "n": "B",
+          "at": [
+           6,
+           0
+          ],
+          "north": true,
+          "lp": 78
+         },
+         {
+          "n": "C",
+          "at": [
+           3.0,
+           2.5173
+          ],
+          "lp": 0
+         }
+        ],
+        "lines": [
+         {
+          "a": "A",
+          "b": "B",
+          "c": "#8A93B0",
+          "w": 1
+         },
+         {
+          "a": "A",
+          "b": "C",
+          "arrow": true,
+          "c": "#3E7BFA",
+          "w": 1.5
+         },
+         {
+          "a": "B",
+          "b": "C",
+          "arrow": true,
+          "c": "#3E7BFA",
+          "w": 1.5
+         }
+        ],
+        "bears": [
+         {
+          "at": "A",
+          "to": "C",
+          "t": "050°"
+         },
+         {
+          "at": "B",
+          "to": "C",
+          "t": "310°",
+          "r": 0.8
+         }
+        ],
+        "angs": [],
+        "nl": 1.6,
+        "pad": 3.2
+       }
+      }
+     },
+     "wedo": {
+      "q": "B is due east of A. C is on a bearing of 030° from A and 300° from B. Find angle ACB.",
+      "steps": [
+       "90 − 30 = 60°",
+       "300 − 270 = 30°",
+       "180 − 60 − 30 = 90°"
+      ],
+      "graph": {
+       "bear": {
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           0,
+           0
+          ],
+          "north": true,
+          "lp": 225
+         },
+         {
+          "n": "B",
+          "at": [
+           6,
+           0
+          ],
+          "north": true,
+          "lp": 75
+         },
+         {
+          "n": "C",
+          "at": [
+           1.5,
+           2.5981
+          ],
+          "lp": 330
+         }
+        ],
+        "lines": [
+         {
+          "a": "A",
+          "b": "B",
+          "c": "#8A93B0",
+          "w": 1
+         },
+         {
+          "a": "A",
+          "b": "C",
+          "arrow": true,
+          "c": "#3E7BFA",
+          "w": 1.5
+         },
+         {
+          "a": "B",
+          "b": "C",
+          "arrow": true,
+          "c": "#3E7BFA",
+          "w": 1.5
+         }
+        ],
+        "bears": [
+         {
+          "at": "A",
+          "to": "C",
+          "t": "030°"
+         },
+         {
+          "at": "B",
+          "to": "C",
+          "t": "300°",
+          "r": 0.8
+         }
+        ],
+        "angs": [],
+        "nl": 1.6,
+        "pad": 3.2
+       }
+      }
+     }
+    },
+    {
+     "change": "do they meet?",
+     "method": {
+      "title": "Do they meet?",
+      "steps": [
+       [
+        "The angle at A, between AB and the line from A.",
+        "90 − 70 = 20°"
+       ],
+       [
+        "The angle at B, between BA and the line from B.",
+        "90 + 20 = 110°"
+       ],
+       [
+        "Less than 180° in total: they meet once. 180°: parallel, never.",
+        "130°: yes, once"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "B is due east of A. Does a line on 070° from A meet a line on 020° from B?",
+      "steps": [
+       "90 − 70 = 20°",
+       "90 + 20 = 110°",
+       "130°: yes, once"
+      ],
+      "graph": {
+       "bear": {
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           0,
+           0
+          ],
+          "north": true,
+          "lp": 225
+         },
+         {
+          "n": "B",
+          "at": [
+           6,
+           0
+          ],
+          "north": true,
+          "lp": 145
+         },
+         {
+          "n": "C",
+          "at": [
+           6.9162,
+           2.5173
+          ],
+          "lp": 57
+         }
+        ],
+        "lines": [
+         {
+          "a": "A",
+          "b": "B",
+          "c": "#8A93B0",
+          "w": 1
+         },
+         {
+          "a": "A",
+          "b": "C",
+          "arrow": true,
+          "c": "#3E7BFA",
+          "w": 1.5
+         },
+         {
+          "a": "B",
+          "b": "C",
+          "arrow": true,
+          "c": "#3E7BFA",
+          "w": 1.5
+         }
+        ],
+        "bears": [
+         {
+          "at": "A",
+          "to": "C",
+          "t": "070°"
+         },
+         {
+          "at": "B",
+          "to": "C",
+          "t": "020°",
+          "r": 0.8
+         }
+        ],
+        "angs": [],
+        "nl": 1.6,
+        "pad": 3.2
+       }
+      }
+     },
+     "wedo": {
+      "q": "B is due east of A. Does a line on 040° from A meet a line on 040° from B?",
+      "steps": [
+       "90 − 40 = 50°",
+       "90 + 40 = 130°",
+       "180°: parallel, never"
+      ]
+     }
+    }
+   ],
+   "cloze": {
+    "text": "Two lines from different points meet at {most} once. If the two bearings are the {same}, the lines are {parallel} and never meet. For the angles in the triangle, measure from the line {AB}, not from north.",
+    "extra": [
+     "twice",
+     "north",
+     "different"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "Lines on two bearings start at different points A and B. At most how many times can they meet?",
+     "opts": [
+      "Once",
+      "Twice",
+      "Never",
+      "As many times as you like"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ Two straight lines cross at most once",
+      "Straight lines can't cross back",
+      "They can meet, unless they're parallel",
+      "Only if they're the same line"
+     ],
+     "notes": ""
+    },
+    {
+     "q": "B is due east of A. C is south-east of A and south-west of B. Where is C?",
+     "opts": [
+      "South of the middle of AB",
+      "North of the middle of AB",
+      "Due south of A",
+      "Due east of B"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 135° from A and 225° from B: a mirror image",
+      "South-east is below AB",
+      "Due south of A would be 180°",
+      "East of B is 090° from B"
+     ],
+     "notes": "Sketch it."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Leo",
+     "task": "B is due east of A. C is on a bearing of 060° from A and 330° from B. Find angle ACB.",
+     "lines": [
+      "angle CAB = 60°",
+      "angle CBA = 330 − 270 = 60°",
+      "angle ACB = 180 − 60 − 60 = 60°"
+     ],
+     "wrong": 0,
+     "why": "060° is measured from north, but angle CAB is between AB (east) and AC. So angle CAB = 90 − 60 = 30°.",
+     "fix": [
+      "angle CAB = 90 − 60 = 30°",
+      "angle CBA = 330 − 270 = 60°",
+      "angle ACB = 180 − 30 − 60 = 90°"
+     ],
+     "graph": {
+      "bear": {
+       "pts": [
+        {
+         "n": "A",
+         "at": [
+          0,
+          0
+         ],
+         "north": true,
+         "lp": 225
+        },
+        {
+         "n": "B",
+         "at": [
+          6,
+          0
+         ],
+         "north": true,
+         "lp": 82
+        },
+        {
+         "n": "C",
+         "at": [
+          4.5,
+          2.5981
+         ],
+         "lp": 30
+        }
+       ],
+       "lines": [
+        {
+         "a": "A",
+         "b": "B",
+         "c": "#8A93B0",
+         "w": 1
+        },
+        {
+         "a": "A",
+         "b": "C",
+         "arrow": true,
+         "c": "#3E7BFA",
+         "w": 1.5
+        },
+        {
+         "a": "B",
+         "b": "C",
+         "arrow": true,
+         "c": "#3E7BFA",
+         "w": 1.5
+        }
+       ],
+       "bears": [
+        {
+         "at": "A",
+         "to": "C",
+         "t": "060°"
+        },
+        {
+         "at": "B",
+         "to": "C",
+         "t": "330°",
+         "r": 0.8
+        }
+       ],
+       "angs": [],
+       "nl": 1.6,
+       "pad": 3.2
+      }
+     },
+     "notes": "The bearing and the triangle's angle share the line AC, not the line AB."
+    }
+   ],
+   "activity": {
+    "title": "Where two bearings meet",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Use the diagram. B is due east of A. Find angle CAB.",
+       "a": "40°"
+      },
+      {
+       "q": "Use the diagram. Find angle CBA.",
+       "a": "50°"
+      },
+      {
+       "q": "Use the diagram. Find angle ACB.",
+       "a": "90°"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "B is due east of A. C is north-east of A and north-west of B. Find angle ACB.",
+       "a": "90°"
+      },
+      {
+       "q": "B is due east of A. C is on a bearing of 070° from A and 300° from B. Find angle ACB.",
+       "a": "130°"
+      },
+      {
+       "q": "B is due east of A. Does a line on 040° from A meet a line on 040° from B?",
+       "a": "No: they're parallel"
+      }
+     ],
+     "red": [
+      {
+       "q": "B is due east of A. A line on 080° from A meets a line on 010° from B at C. Find angle ACB.",
+       "a": "70°"
+      },
+      {
+       "q": "B is due east of A. C is on a bearing of x° from A and 300° from B. Angle ACB = 90°. Find x.",
+       "a": "30"
+      },
+      {
+       "q": "B is due north of A. C is on a bearing of 030° from A and 120° from B. Find angle ACB.",
+       "a": "90°"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "bear": {
+      "pts": [
+       {
+        "n": "A",
+        "at": [
+         0,
+         0
+        ],
+        "north": true,
+        "lp": 225
+       },
+       {
+        "n": "B",
+        "at": [
+         6,
+         0
+        ],
+        "north": true,
+        "lp": 80
+       },
+       {
+        "n": "C",
+        "at": [
+         3.5209,
+         2.9544
+        ],
+        "lp": 10
+       }
+      ],
+      "lines": [
+       {
+        "a": "A",
+        "b": "B",
+        "c": "#8A93B0",
+        "w": 1
+       },
+       {
+        "a": "A",
+        "b": "C",
+        "arrow": true,
+        "c": "#3E7BFA",
+        "w": 1.5
+       },
+       {
+        "a": "B",
+        "b": "C",
+        "arrow": true,
+        "c": "#3E7BFA",
+        "w": 1.5
+       }
+      ],
+      "bears": [
+       {
+        "at": "A",
+        "to": "C",
+        "t": "050°"
+       },
+       {
+        "at": "B",
+        "to": "C",
+        "t": "320°",
+        "r": 0.8
+       }
+      ],
+      "angs": [],
+      "nl": 1.6,
+      "pad": 3.2
+     }
+    }
+   },
+   "hinge": {
+    "q": "B is due east of A. Which pair of lines never meet?",
+    "opts": [
+     "045° from A and 045° from B",
+     "045° from A and 315° from B",
+     "060° from A and 300° from B",
+     "080° from A and 010° from B"
+    ],
+    "ans": "A",
+    "fs": "24",
+    "why": [
+     "✓ The same bearing: parallel",
+     "They meet north of AB",
+     "They meet north of AB",
+     "20° + 100° = 120°: they meet"
+    ],
+    "notes": "The same bearing from two points: parallel lines."
+   }
+  },
+  {
+   "short": "Position",
+   "title": "Finding a position",
+   "los": "Objective 2",
+   "sectionAnim": "grid",
+   "concept": {
+    "title": "Where the lines cross",
+    "points": [
+     "On a grid, draw the line from each point on its bearing.",
+     "045° goes 1 right and 1 up each step. 315° goes 1 left and 1 up. 090° and 270° go along, 000° and 180° go up and down.",
+     "C is the one point on both lines: read its coordinates where they cross."
+    ],
+    "key": "Two bearings from two points fix one exact position.",
+    "graph": {
+     "bear": {
+      "grid": {
+       "kind": "sq",
+       "x0": -1,
+       "x1": 7,
+       "y0": -1,
+       "y1": 4.0,
+       "axes": true
+      },
+      "pts": [
+       {
+        "n": "A",
+        "at": [
+         0,
+         0
+        ],
+        "lab": "A (0, 0)",
+        "lp": 135
+       },
+       {
+        "n": "B",
+        "at": [
+         6,
+         0
+        ],
+        "lab": "B (6, 0)",
+        "lp": 158
+       },
+       {
+        "n": "C",
+        "at": [
+         3.0,
+         3.0
+        ],
+        "lp": 0
+       }
+      ],
+      "lines": [
+       {
+        "a": "A",
+        "b": [
+         3.0,
+         3.0
+        ],
+        "c": "#3E7BFA",
+        "w": 1.5,
+        "arrow": true
+       },
+       {
+        "a": "B",
+        "b": [
+         3.0,
+         3.0
+        ],
+        "c": "#3E7BFA",
+        "w": 1.5,
+        "arrow": true
+       }
+      ],
+      "texts": [
+       {
+        "at": [
+         1.3808,
+         0.5861
+        ],
+        "t": "045°",
+        "c": "#E5484D",
+        "s": 0.7
+       },
+       {
+        "at": [
+         4.6192,
+         0.5861
+        ],
+        "t": "315°",
+        "c": "#E5484D",
+        "s": 0.7
+       }
+      ],
+      "aspect": 1.6,
+      "pad": 1.6
+     }
+    },
+    "notes": "From A: (1, 1), (2, 2), (3, 3). From B: (5, 1), (4, 2), (3, 3). They cross at (3, 3)."
+   },
+   "pairs": [
+    {
+     "change": "two diagonal bearings.",
+     "method": {
+      "title": "Step along both lines",
+      "steps": [
+       [
+        "From A on 045°: 1 right, 1 up.",
+        "(1, 1), (2, 2), (3, 3)"
+       ],
+       [
+        "From B on 315°: 1 left, 1 up.",
+        "(5, 1), (4, 2), (3, 3)"
+       ],
+       [
+        "Where they cross.",
+        "C (3, 3)"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A is at (0, 0) and B is at (6, 0). C is on a bearing of 045° from A and 315° from B. Find C.",
+      "steps": [
+       "(1, 1), (2, 2), (3, 3)",
+       "(5, 1), (4, 2), (3, 3)",
+       "C (3, 3)"
+      ],
+      "graph": {
+       "bear": {
+        "grid": {
+         "kind": "sq",
+         "x0": -1,
+         "x1": 7,
+         "y0": -1,
+         "y1": 4.0,
+         "axes": true
+        },
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "A (0, 0)",
+          "lp": 135
+         },
+         {
+          "n": "B",
+          "at": [
+           6,
+           0
+          ],
+          "lab": "B (6, 0)",
+          "lp": 158
+         },
+         {
+          "n": "C",
+          "at": [
+           3.0,
+           3.0
+          ],
+          "lp": 0
+         }
+        ],
+        "lines": [
+         {
+          "a": "A",
+          "b": [
+           3.0,
+           3.0
+          ],
+          "c": "#3E7BFA",
+          "w": 1.5,
+          "arrow": true
+         },
+         {
+          "a": "B",
+          "b": [
+           3.0,
+           3.0
+          ],
+          "c": "#3E7BFA",
+          "w": 1.5,
+          "arrow": true
+         }
+        ],
+        "texts": [
+         {
+          "at": [
+           1.3808,
+           0.5861
+          ],
+          "t": "045°",
+          "c": "#E5484D",
+          "s": 0.7
+         },
+         {
+          "at": [
+           4.6192,
+           0.5861
+          ],
+          "t": "315°",
+          "c": "#E5484D",
+          "s": 0.7
+         }
+        ],
+        "aspect": 1.6,
+        "pad": 1.6
+       }
+      }
+     },
+     "wedo": {
+      "q": "A is at (0, 0) and B is at (8, 0). C is on a bearing of 135° from A and 225° from B. Find C.",
+      "steps": [
+       "(1, −1), (2, −2), (3, −3), (4, −4)",
+       "(7, −1), (6, −2), (5, −3), (4, −4)",
+       "C (4, −4)"
+      ],
+      "graph": {
+       "bear": {
+        "grid": {
+         "kind": "sq",
+         "x0": -1,
+         "x1": 9,
+         "y0": -5.0,
+         "y1": 1,
+         "axes": true
+        },
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "A (0, 0)",
+          "lp": 225
+         },
+         {
+          "n": "B",
+          "at": [
+           8,
+           0
+          ],
+          "lab": "B (8, 0)",
+          "lp": 112
+         },
+         {
+          "n": "C",
+          "at": [
+           4.0,
+           -4.0
+          ],
+          "lp": 180
+         }
+        ],
+        "lines": [
+         {
+          "a": "A",
+          "b": [
+           4.0,
+           -4.0
+          ],
+          "c": "#3E7BFA",
+          "w": 1.5,
+          "arrow": true
+         },
+         {
+          "a": "B",
+          "b": [
+           4.0,
+           -4.0
+          ],
+          "c": "#3E7BFA",
+          "w": 1.5,
+          "arrow": true
+         }
+        ],
+        "texts": [
+         {
+          "at": [
+           0.5861,
+           -1.3808
+          ],
+          "t": "135°",
+          "c": "#E5484D",
+          "s": 0.7
+         },
+         {
+          "at": [
+           7.4139,
+           -1.3808
+          ],
+          "t": "225°",
+          "c": "#E5484D",
+          "s": 0.7
+         }
+        ],
+        "aspect": 1.6,
+        "pad": 1.6
+       }
+      }
+     }
+    },
+    {
+     "change": "one straight bearing.",
+     "method": {
+      "title": "A straight bearing and a diagonal",
+      "steps": [
+       [
+        "From A on 000°: straight up, so x stays 0.",
+        "x = 0"
+       ],
+       [
+        "From B on 315°: 1 left, 1 up.",
+        "(3, 1), (2, 2), (1, 3), (0, 4)"
+       ],
+       [
+        "Where they cross.",
+        "C (0, 4)"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A is at (0, 0) and B is at (4, 0). C is on a bearing of 000° from A and 315° from B. Find C.",
+      "steps": [
+       "x = 0",
+       "(3, 1), (2, 2), (1, 3), (0, 4)",
+       "C (0, 4)"
+      ],
+      "graph": {
+       "bear": {
+        "grid": {
+         "kind": "sq",
+         "x0": -1,
+         "x1": 5,
+         "y0": -1,
+         "y1": 5.0,
+         "axes": true
+        },
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "A (0, 0)",
+          "lp": 90
+         },
+         {
+          "n": "B",
+          "at": [
+           4,
+           0
+          ],
+          "lab": "B (4, 0)",
+          "lp": 158
+         },
+         {
+          "n": "C",
+          "at": [
+           0.0,
+           4.0
+          ],
+          "lp": 333
+         }
+        ],
+        "lines": [
+         {
+          "a": "A",
+          "b": [
+           0.0,
+           4.0
+          ],
+          "c": "#3E7BFA",
+          "w": 1.5,
+          "arrow": true
+         },
+         {
+          "a": "B",
+          "b": [
+           0.0,
+           4.0
+          ],
+          "c": "#3E7BFA",
+          "w": 1.5,
+          "arrow": true
+         }
+        ],
+        "texts": [
+         {
+          "at": [
+           0.5619,
+           1.3908
+          ],
+          "t": "000°",
+          "c": "#E5484D",
+          "s": 0.7
+         },
+         {
+          "at": [
+           2.6192,
+           0.5861
+          ],
+          "t": "315°",
+          "c": "#E5484D",
+          "s": 0.7
+         }
+        ],
+        "aspect": 1.0,
+        "pad": 1.6
+       }
+      }
+     },
+     "wedo": {
+      "q": "A is at (0, 0) and B is at (2, 6). C is on a bearing of 090° from A and 135° from B. Find C.",
+      "steps": [
+       "y = 0",
+       "(3, 5), (4, 4) … (8, 0)",
+       "C (8, 0)"
+      ],
+      "graph": {
+       "bear": {
+        "grid": {
+         "kind": "sq",
+         "x0": -1,
+         "x1": 9.0,
+         "y0": -1,
+         "y1": 7,
+         "axes": true
+        },
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "A (0, 0)",
+          "lp": 180
+         },
+         {
+          "n": "B",
+          "at": [
+           2,
+           6
+          ],
+          "lab": "B (2, 6)",
+          "lp": 248
+         },
+         {
+          "n": "C",
+          "at": [
+           8.0,
+           0.0
+          ],
+          "lp": 113
+         }
+        ],
+        "lines": [
+         {
+          "a": "A",
+          "b": [
+           8.0,
+           0.0
+          ],
+          "c": "#3E7BFA",
+          "w": 1.5,
+          "arrow": true
+         },
+         {
+          "a": "B",
+          "b": [
+           8.0,
+           0.0
+          ],
+          "c": "#3E7BFA",
+          "w": 1.5,
+          "arrow": true
+         }
+        ],
+        "texts": [
+         {
+          "at": [
+           1.3908,
+           -0.5619
+          ],
+          "t": "090°",
+          "c": "#E5484D",
+          "s": 0.7
+         },
+         {
+          "at": [
+           3.3808,
+           5.4139
+          ],
+          "t": "135°",
+          "c": "#E5484D",
+          "s": 0.7
+         }
+        ],
+        "aspect": 1.25,
+        "pad": 1.6
+       }
+      }
+     }
+    },
+    {
+     "change": "a bearing from the new point.",
+     "method": {
+      "title": "A bearing from C",
+      "steps": [
+       [
+        "Find C first.",
+        "C (3, 3)"
+       ],
+       [
+        "C is 315° from B, so B from C is the bearing back.",
+        "315 − 180"
+       ],
+       [
+        "The bearing of B from C.",
+        "135°"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A is at (0, 0) and B is at (6, 0). C is on a bearing of 045° from A and 315° from B. Find the bearing of B from C.",
+      "steps": [
+       "C (3, 3)",
+       "315 − 180",
+       "135°"
+      ]
+     },
+     "wedo": {
+      "q": "A is at (0, 0) and B is at (8, 0). C is on a bearing of 135° from A and 225° from B. Find the bearing of A from C.",
+      "steps": [
+       "C (4, −4)",
+       "135 + 180",
+       "315°"
+      ]
+     }
+    }
+   ],
+   "cloze": {
+    "text": "On a grid, 045° goes 1 {right} and 1 up each step. 315° goes 1 {left} and 1 up. The position is where the two lines {cross}: the only point on {both} lines.",
+    "extra": [
+     "down",
+     "parallel",
+     "twice"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "A is at (0, 0). Which point is on a bearing of 045° from A?",
+     "opts": [
+      "(3, 3)",
+      "(3, 0)",
+      "(0, 3)",
+      "(3, −3)"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 1 right, 1 up, three times",
+      "That's 090° (due east)",
+      "That's 000° (due north)",
+      "That's 135° (south-east)"
+     ],
+     "notes": ""
+    },
+    {
+     "q": "B is at (6, 0). Which point is on a bearing of 315° from B?",
+     "opts": [
+      "(4, 2)",
+      "(8, 2)",
+      "(4, −2)",
+      "(6, 2)"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 2 left, 2 up",
+      "That's 045° (north-east)",
+      "That's 225° (south-west)",
+      "That's 000° (due north)"
+     ],
+     "notes": "315° is north-west: left and up."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Maya",
+     "task": "A is at (0, 0) and B is at (6, 0). C is on a bearing of 045° from A and 315° from B. Find C.",
+     "lines": [
+      "from A on 045°: (1, 1), (2, 2), (3, 3)",
+      "from B on 315°: (7, 1), (8, 2), (9, 3)",
+      "the lines never meet"
+     ],
+     "wrong": 1,
+     "why": "315° is north-west: 1 LEFT and 1 up each step. From B: (5, 1), (4, 2), (3, 3).",
+     "fix": [
+      "from A on 045°: (1, 1), (2, 2), (3, 3)",
+      "from B on 315°: (5, 1), (4, 2), (3, 3)",
+      "they cross at C (3, 3)"
+     ],
+     "graph": {
+      "bear": {
+       "grid": {
+        "kind": "sq",
+        "x0": -1,
+        "x1": 7,
+        "y0": -1,
+        "y1": 4.0,
+        "axes": true
+       },
+       "pts": [
+        {
+         "n": "A",
+         "at": [
+          0,
+          0
+         ],
+         "lab": "A (0, 0)",
+         "lp": 135
+        },
+        {
+         "n": "B",
+         "at": [
+          6,
+          0
+         ],
+         "lab": "B (6, 0)",
+         "lp": 158
+        },
+        {
+         "n": "C",
+         "at": [
+          3.0,
+          3.0
+         ],
+         "lp": 0
+        }
+       ],
+       "lines": [
+        {
+         "a": "A",
+         "b": [
+          3.0,
+          3.0
+         ],
+         "c": "#3E7BFA",
+         "w": 1.5,
+         "arrow": true
+        },
+        {
+         "a": "B",
+         "b": [
+          3.0,
+          3.0
+         ],
+         "c": "#3E7BFA",
+         "w": 1.5,
+         "arrow": true
+        }
+       ],
+       "texts": [
+        {
+         "at": [
+          1.3808,
+          0.5861
+         ],
+         "t": "045°",
+         "c": "#E5484D",
+         "s": 0.7
+        },
+        {
+         "at": [
+          4.6192,
+          0.5861
+         ],
+         "t": "315°",
+         "c": "#E5484D",
+         "s": 0.7
+        }
+       ],
+       "aspect": 1.6,
+       "pad": 1.6
+      }
+     },
+     "notes": "Say the compass point first: 315° is NW."
+    }
+   ],
+   "activity": {
+    "title": "Finding a position",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Use the diagram. Write the coordinates of C.",
+       "a": "(3, 3)"
+      },
+      {
+       "q": "Use the diagram. What is the bearing of C from B?",
+       "a": "315°"
+      },
+      {
+       "q": "Use the diagram. What is the bearing of B from C?",
+       "a": "135°"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "A is at (0, 0) and B is at (8, 0). C is on a bearing of 045° from A and 315° from B. Find C.",
+       "a": "(4, 4)"
+      },
+      {
+       "q": "A is at (0, 0) and B is at (5, 3). C is due north of A and due west of B. Find C.",
+       "a": "(0, 3)"
+      },
+      {
+       "q": "A is at (0, 0) and B is at (4, 0). C is on a bearing of 000° from A and 315° from B. Find C.",
+       "a": "(0, 4)"
+      }
+     ],
+     "red": [
+      {
+       "q": "A is at (1, 1) and B is at (7, 3). C is on a bearing of 045° from A and 270° from B. Find C.",
+       "a": "(3, 3)"
+      },
+      {
+       "q": "A is at (0, 0) and B is at (6, 0). C is on a bearing of 045° from A and 315° from B. What is the bearing of A from C?",
+       "a": "225°"
+      },
+      {
+       "q": "A is at (0, 0) and B is at (2, 8). C is on a bearing of 090° from A and 135° from B. Find C.",
+       "a": "(10, 0)"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "bear": {
+      "grid": {
+       "kind": "sq",
+       "x0": -1,
+       "x1": 7,
+       "y0": -1,
+       "y1": 4.0,
+       "axes": true
+      },
+      "pts": [
+       {
+        "n": "A",
+        "at": [
+         0,
+         0
+        ],
+        "lab": "A (0, 0)",
+        "lp": 135
+       },
+       {
+        "n": "B",
+        "at": [
+         6,
+         0
+        ],
+        "lab": "B (6, 0)",
+        "lp": 158
+       },
+       {
+        "n": "C",
+        "at": [
+         3.0,
+         3.0
+        ],
+        "lp": 0
+       }
+      ],
+      "lines": [
+       {
+        "a": "A",
+        "b": [
+         3.0,
+         3.0
+        ],
+        "c": "#3E7BFA",
+        "w": 1.5,
+        "arrow": true
+       },
+       {
+        "a": "B",
+        "b": [
+         3.0,
+         3.0
+        ],
+        "c": "#3E7BFA",
+        "w": 1.5,
+        "arrow": true
+       }
+      ],
+      "texts": [
+       {
+        "at": [
+         1.3808,
+         0.5861
+        ],
+        "t": "045°",
+        "c": "#E5484D",
+        "s": 0.7
+       },
+       {
+        "at": [
+         4.6192,
+         0.5861
+        ],
+        "t": "315°",
+        "c": "#E5484D",
+        "s": 0.7
+       }
+      ],
+      "aspect": 1.6,
+      "pad": 1.6
+     }
+    }
+   },
+   "problem": {
+    "title": "The lost hiker",
+    "context": "Two rangers are at A (0, 0) and B (9, 1). Each square is 1 km. The lost hiker is on a bearing of 045° from A and 315° from B.",
+    "question": "(a) Find the hiker's x-coordinate. (b) Find the hiker's y-coordinate. (c) Find the bearing of B from the hiker.",
+    "think": [
+     "Step along each line on squared paper: 045° is 1 right, 1 up; 315° is 1 left, 1 up.",
+     "Where do the two lines cross?",
+     "The bearing of B from the hiker is the bearing back of 315°."
+    ],
+    "graph": {
+     "bear": {
+      "grid": {
+       "kind": "sq",
+       "x0": -1,
+       "x1": 10,
+       "y0": -1,
+       "y1": 6.0,
+       "axes": true
+      },
+      "pts": [
+       {
+        "n": "A",
+        "at": [
+         0,
+         0
+        ],
+        "lab": "A (0, 0)",
+        "lp": 135
+       },
+       {
+        "n": "B",
+        "at": [
+         9,
+         1
+        ],
+        "lab": "B (9, 1)",
+        "lp": 158
+       }
+      ],
+      "lines": [],
+      "texts": [],
+      "aspect": 1.5714285714285714,
+      "pad": 1.6
+     }
+    },
+    "answer": [
+     "(a) From A: (1, 1), (2, 2) … From B: (8, 2), (7, 3), (6, 4), (5, 5). They cross at x = 5.",
+     "(b) y = 5.",
+     "(c) 315 − 180 = 135°."
+    ],
+    "notes": "Check: (5, 5) is 5 right and 5 up from A, and 4 left and 4 up from B."
+   },
+   "hinge": {
+    "q": "A is at (0, 0) and B is at (4, 0). C is on a bearing of 045° from A and 315° from B. Where is C?",
+    "opts": [
+     "(2, 2)",
+     "(4, 4)",
+     "(2, −2)",
+     "(0, 4)"
+    ],
+    "ans": "A",
+    "fs": "26",
+    "why": [
+     "✓ (1, 1), (2, 2) from A; (3, 1), (2, 2) from B",
+     "That's on the line from A, but not from B",
+     "That's south: 135° and 225°",
+     "That's 000° from A"
+    ],
+    "notes": "Step along both lines."
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO1",
+    "B is due east of A. C is north-east of A and north-west of B. Write the bearing of C from A and the bearing of C from B.",
+    "045° and 315°",
+    {
+     "ms": [
+      "North-east: 045°",
+      "North-west: 315°"
+     ],
+     "twin": {
+      "q": "B is due east of A. C is south-east of A and south-west of B. Write the bearing of C from A and the bearing of C from B.",
+      "a": "135° and 225°",
+      "ms": [
+       "South-east: 135°",
+       "South-west: 225°"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Use the diagram. B is due east of A. Find angle ACB.",
+    "100°",
+    {
+     "ms": [
+      "Angle CAB = 90 − 50 = 40°",
+      "Angle CBA = 310 − 270 = 40°",
+      "Angle ACB = 180 − 40 − 40 = 100°"
+     ],
+     "twin": {
+      "q": "Use the diagram. B is due east of A. Find angle ACB.",
+      "a": "90°",
+      "ms": [
+       "Angle CAB = 90 − 30 = 60°",
+       "Angle CBA = 300 − 270 = 30°",
+       "Angle ACB = 180 − 60 − 30 = 90°"
+      ],
+      "graph": {
+       "bear": {
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           0,
+           0
+          ],
+          "north": true,
+          "lp": 225
+         },
+         {
+          "n": "B",
+          "at": [
+           6,
+           0
+          ],
+          "north": true,
+          "lp": 75
+         },
+         {
+          "n": "C",
+          "at": [
+           1.5,
+           2.5981
+          ],
+          "lp": 330
+         }
+        ],
+        "lines": [
+         {
+          "a": "A",
+          "b": "B",
+          "c": "#8A93B0",
+          "w": 1
+         },
+         {
+          "a": "A",
+          "b": "C",
+          "arrow": true,
+          "c": "#3E7BFA",
+          "w": 1.5
+         },
+         {
+          "a": "B",
+          "b": "C",
+          "arrow": true,
+          "c": "#3E7BFA",
+          "w": 1.5
+         }
+        ],
+        "bears": [
+         {
+          "at": "A",
+          "to": "C",
+          "t": "030°"
+         },
+         {
+          "at": "B",
+          "to": "C",
+          "t": "300°",
+          "r": 0.8
+         }
+        ],
+        "angs": [],
+        "nl": 1.6,
+        "pad": 3.2
+       }
+      }
+     },
+     "graph": {
+      "bear": {
+       "pts": [
+        {
+         "n": "A",
+         "at": [
+          0,
+          0
+         ],
+         "north": true,
+         "lp": 225
+        },
+        {
+         "n": "B",
+         "at": [
+          6,
+          0
+         ],
+         "north": true,
+         "lp": 78
+        },
+        {
+         "n": "C",
+         "at": [
+          3.0,
+          2.5173
+         ],
+         "lp": 0
+        }
+       ],
+       "lines": [
+        {
+         "a": "A",
+         "b": "B",
+         "c": "#8A93B0",
+         "w": 1
+        },
+        {
+         "a": "A",
+         "b": "C",
+         "arrow": true,
+         "c": "#3E7BFA",
+         "w": 1.5
+        },
+        {
+         "a": "B",
+         "b": "C",
+         "arrow": true,
+         "c": "#3E7BFA",
+         "w": 1.5
+        }
+       ],
+       "bears": [
+        {
+         "at": "A",
+         "to": "C",
+         "t": "050°"
+        },
+        {
+         "at": "B",
+         "to": "C",
+         "t": "310°",
+         "r": 0.8
+        }
+       ],
+       "angs": [],
+       "nl": 1.6,
+       "pad": 3.2
+      }
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A is at (0, 0) and B is at (6, 0). C is on a bearing of 045° from A and 315° from B. Find the coordinates of C.",
+    "(3, 3)",
+    {
+     "ms": [
+      "From A: (1, 1), (2, 2), (3, 3)",
+      "From B: (5, 1), (4, 2), (3, 3)",
+      "C (3, 3)"
+     ],
+     "twin": {
+      "q": "A is at (0, 0) and B is at (10, 0). C is on a bearing of 045° from A and 315° from B. Find the coordinates of C.",
+      "a": "(5, 5)",
+      "ms": [
+       "From A: (1, 1) … (5, 5)",
+       "From B: (9, 1) … (5, 5)",
+       "C (5, 5)"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A is at (0, 0) and B is at (4, 2). C is due east of A and due south of B. Find C.",
+    "(4, 0)",
+    {
+     "ms": [
+      "Due east of A: y = 0",
+      "Due south of B: x = 4",
+      "C (4, 0)"
+     ],
+     "twin": {
+      "q": "A is at (0, 0) and B is at (5, 4). C is due north of A and due west of B. Find C.",
+      "a": "(0, 4)",
+      "ms": [
+       "Due north of A: x = 0",
+       "Due west of B: y = 4",
+       "C (0, 4)"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Can lines on two bearings from different points meet twice? Explain.",
+    "No: two straight lines cross at most once.",
+    {
+     "ms": [
+      "Says no",
+      "The lines are straight, so they keep the same direction",
+      "Once they've crossed, they move apart"
+     ],
+     "twin": {
+      "q": "B is due east of A. Do lines on 050° from A and 050° from B meet? Explain.",
+      "a": "No: the same bearing means parallel lines, which never meet.",
+      "ms": [
+       "Says no",
+       "The same bearing: parallel",
+       "Parallel lines never meet"
+      ]
+     }
+    }
+   ]
+  ],
+  "silver": [
+   [
+    "LO1",
+    "B is due east of A. C is on a bearing of 070° from A and 300° from B. Find angle ACB.",
+    "130°",
+    {
+     "ms": [
+      "Angle CAB = 90 − 70 = 20°",
+      "Angle CBA = 300 − 270 = 30°",
+      "Angle ACB = 180 − 20 − 30 = 130°"
+     ],
+     "twin": {
+      "q": "B is due east of A. C is on a bearing of 020° from A and 340° from B. Find angle ACB.",
+      "a": "40°",
+      "ms": [
+       "Angle CAB = 90 − 20 = 70°",
+       "Angle CBA = 340 − 270 = 70°",
+       "Angle ACB = 180 − 70 − 70 = 40°"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A is at (0, 0) and B is at (2, 6). C is on a bearing of 090° from A and 135° from B. Find C.",
+    "(8, 0)",
+    {
+     "ms": [
+      "From A on 090°: y = 0",
+      "From B on 135°: (3, 5), (4, 4) … (8, 0)",
+      "C (8, 0)"
+     ],
+     "twin": {
+      "q": "A is at (0, 0) and B is at (1, 5). C is on a bearing of 090° from A and 135° from B. Find C.",
+      "a": "(6, 0)",
+      "ms": [
+       "From A on 090°: y = 0",
+       "From B on 135°: (2, 4), (3, 3) … (6, 0)",
+       "C (6, 0)"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "B is due east of A. Does a line on 080° from A meet a line on 010° from B? Explain.",
+    "Yes: the angles at A and B are 10° and 100°, which add up to less than 180°.",
+    {
+     "ms": [
+      "Angle at A = 90 − 80 = 10°",
+      "Angle at B = 90 + 10 = 100°",
+      "10 + 100 = 110, less than 180, so they meet once"
+     ],
+     "twin": {
+      "q": "B is due east of A. Does a line on 030° from A meet a line on 060° from B? Explain.",
+      "a": "No: the angles at A and B are 60° and 150°, which add up to more than 180°.",
+      "ms": [
+       "Angle at A = 90 − 30 = 60°",
+       "Angle at B = 90 + 60 = 150°",
+       "60 + 150 = 210, more than 180, so they never meet"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A is at (0, 0) and B is at (6, 0). C is on a bearing of 045° from A and 315° from B. Find the bearing of A from C.",
+    "225°",
+    {
+     "ms": [
+      "C (3, 3)",
+      "A from C is the bearing back of 045°",
+      "045 + 180 = 225°"
+     ],
+     "twin": {
+      "q": "A is at (0, 0) and B is at (6, 0). C is on a bearing of 045° from A and 315° from B. Find the bearing of B from C.",
+      "a": "135°",
+      "ms": [
+       "C (3, 3)",
+       "B from C is the bearing back of 315°",
+       "315 − 180 = 135°"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "B is due north of A. C is on a bearing of 040° from A and 130° from B. Find angle ACB.",
+    "90°",
+    {
+     "ms": [
+      "Angle CAB = 40° (AB points north)",
+      "Angle ABC = 180 − 130 = 50°",
+      "Angle ACB = 180 − 40 − 50 = 90°"
+     ],
+     "twin": {
+      "q": "B is due north of A. C is on a bearing of 050° from A and 110° from B. Find angle ACB.",
+      "a": "60°",
+      "ms": [
+       "Angle CAB = 50° (AB points north)",
+       "Angle ABC = 180 − 110 = 70°",
+       "Angle ACB = 180 − 50 − 70 = 60°"
+      ]
+     }
+    }
+   ]
+  ],
+  "gold": [
+   [
+    "LO1",
+    "B is due east of A. C is on a bearing of 060° from A and x° from B. Angle ACB = 80°. Find x.",
+    "340",
+    {
+     "ms": [
+      "Angle CAB = 90 − 60 = 30°",
+      "Angle CBA = 180 − 30 − 80 = 70°",
+      "x = 270 + 70 = 340"
+     ],
+     "twin": {
+      "q": "B is due east of A. C is on a bearing of 040° from A and x° from B. Angle ACB = 70°. Find x.",
+      "a": "330",
+      "ms": [
+       "Angle CAB = 90 − 40 = 50°",
+       "Angle CBA = 180 − 50 − 70 = 60°",
+       "x = 270 + 60 = 330"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A is at (1, 2) and B is at (9, 2). C is on a bearing of 045° from A and 315° from B. D is at (5, 10). Find the bearing of C from D.",
+    "180°",
+    {
+     "ms": [
+      "C (5, 6)",
+      "D is directly above C",
+      "The bearing of C from D is 180°"
+     ],
+     "twin": {
+      "q": "A is at (0, 1) and B is at (8, 1). C is on a bearing of 045° from A and 315° from B. D is at (10, 5). Find the bearing of C from D.",
+      "a": "270°",
+      "ms": [
+       "C (4, 5)",
+       "D is directly to the right of C",
+       "The bearing of C from D is 270°"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "B is 6 km due east of A. Lines on 045° from A and 315° from B meet at C. How far north of AB is C? Explain.",
+    "3 km: C is above the middle of AB and the triangle has two 45° angles, so it's as tall as half of AB.",
+    {
+     "ms": [
+      "C is above the middle of AB",
+      "Angles CAB and CBA are both 45°",
+      "So C is 3 km north of AB (half of 6)"
+     ],
+     "twin": {
+      "q": "B is 10 km due east of A. Lines on 045° from A and 315° from B meet at C. How far north of AB is C? Explain.",
+      "a": "5 km: C is above the middle of AB and the triangle has two 45° angles, so it's as tall as half of AB.",
+      "ms": [
+       "C is above the middle of AB",
+       "Angles CAB and CBA are both 45°",
+       "So C is 5 km north of AB (half of 10)"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "B is due east of A. Ben says lines on 060° from A and 060° from B meet a long way off. Is he right? Explain.",
+    "No: the same bearing means parallel lines, which never meet.",
+    {
+     "ms": [
+      "Says no",
+      "The same bearing: the lines are parallel",
+      "Parallel lines never meet, however far they go"
+     ],
+     "twin": {
+      "q": "B is due east of A. Ella says lines on 120° from A and 120° from B meet south of AB. Is she right? Explain.",
+      "a": "No: the same bearing means parallel lines, which never meet.",
+      "ms": [
+       "Says no",
+       "The same bearing: the lines are parallel",
+       "Parallel lines never meet"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A is at (0, 0), B is at (8, 0) and D is at (0, 8). C is on a bearing of 045° from A and 315° from B. Is C on a bearing of 135° from D? Explain.",
+    "Yes: C is (4, 4), and from D on 135°: (1, 7), (2, 6), (3, 5), (4, 4).",
+    {
+     "ms": [
+      "C (4, 4)",
+      "From D on 135°: 1 right, 1 down: (1, 7), (2, 6), (3, 5), (4, 4)",
+      "Yes: all three lines meet at C"
+     ],
+     "twin": {
+      "q": "A is at (0, 0), B is at (8, 0) and D is at (0, 6). C is on a bearing of 045° from A and 315° from B. Is C on a bearing of 135° from D? Explain.",
+      "a": "No: C is (4, 4), but from D on 135° the line reaches (4, 2).",
+      "ms": [
+       "C (4, 4)",
+       "From D on 135°: (1, 5), (2, 4), (3, 3), (4, 2)",
+       "No: the line from D misses C"
+      ]
+     }
+    }
+   ]
+  ]
+ },
+ "exitWritten": true,
+ "exitA": [
+  {
+   "q": "B is due east of A. C is on a bearing of 060° from A and 300° from B. Find angle ACB.",
+   "a": "120°"
+  },
+  {
+   "q": "A is at (0, 0) and B is at (10, 0). C is on a bearing of 045° from A and 315° from B. Find the coordinates of C.",
+   "a": "(5, 5)"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "B is due east of A. C is on a bearing of 030° from A and 320° from B. Find angle ACB.",
+   "a": "70°"
+  },
+  {
+   "q": "A is at (0, 0) and B is at (4, 6). C is due east of A and on a bearing of 135° from B. Find the coordinates of C.",
+   "a": "(10, 0)"
+  }
+ ],
+ "plenary": {
+  "q": "Why can lines on two bearings from different points meet at most once?",
+  "follow": "Next lesson: bearings and loci.",
+  "graph": {
+   "bear": {
+    "pts": [
+     {
+      "n": "A",
+      "at": [
+       0,
+       0
+      ],
+      "north": true,
+      "lp": 225
+     },
+     {
+      "n": "B",
+      "at": [
+       6,
+       0
+      ],
+      "north": true,
+      "lp": 78
+     },
+     {
+      "n": "C",
+      "at": [
+       3.0,
+       2.5173
+      ],
+      "lp": 0
+     }
+    ],
+    "lines": [
+     {
+      "a": "A",
+      "b": "B",
+      "c": "#8A93B0",
+      "w": 1
+     },
+     {
+      "a": "A",
+      "b": "C",
+      "arrow": true,
+      "c": "#3E7BFA",
+      "w": 1.5
+     },
+     {
+      "a": "B",
+      "b": "C",
+      "arrow": true,
+      "c": "#3E7BFA",
+      "w": 1.5
+     }
+    ],
+    "bears": [
+     {
+      "at": "A",
+      "to": "C",
+      "t": "050°"
+     },
+     {
+      "at": "B",
+      "to": "C",
+      "t": "310°",
+      "r": 0.8
+     }
+    ],
+    "angs": [],
+    "nl": 1.6,
+    "pad": 3.2
+   }
+  },
+  "notes": "Straight lines keep the same direction: once they've crossed, they only move apart. The same bearing gives parallel lines, which never meet."
+ }
+}
