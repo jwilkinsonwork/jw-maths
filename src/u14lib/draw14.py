@@ -179,3 +179,20 @@ def cylnet(r, h, labs=True, unit="cm", circ=None, rlab=None, **o):
         d["dims"] = [{"a": [0, 0], "b": [0, h], "t": f"{num(h)} {unit}"}]; d["labs"] = [circ or f"2πr = {num(round(C, 1))} {unit}", "", ""]
         d["em"] = [{"a": [cx, -r], "b": [cx + r, -r], "t": rlab or f"{num(r)} {unit}", "c": "#E5484D", "side": -1}]
     d.update(o); return {"net": d}
+def _vox_faces(cells):
+    """exposed faces of unit cubes at integer cells (x, y, z), wound anticlockwise from outside"""
+    S = set(map(tuple, cells)); v = []; f = []
+    dirs = [((1, 0, 0), [(1, 0, 0), (1, 1, 0), (1, 1, 1), (1, 0, 1)]), ((-1, 0, 0), [(0, 0, 0), (0, 0, 1), (0, 1, 1), (0, 1, 0)]),
+            ((0, 1, 0), [(0, 1, 0), (0, 1, 1), (1, 1, 1), (1, 1, 0)]), ((0, -1, 0), [(0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1)]),
+            ((0, 0, 1), [(0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1)]), ((0, 0, -1), [(0, 0, 0), (0, 1, 0), (1, 1, 0), (1, 0, 0)])]
+    for (x, y, z) in sorted(S):
+        for d, quad in dirs:
+            if (x + d[0], y + d[1], z + d[2]) in S: continue
+            f.append([len(v) + k for k in range(4)]); v.extend([[x + a, y + b, z + c] for a, b, c in quad])
+    return v, f
+def hmap_cells(H):
+    """H[row][col] heights: col along x, row going back along y"""
+    return [(x, y, z) for y, row in enumerate(H) for x, hgt in enumerate(row) for z in range(hgt)]
+def voxels(cells=None, H=None, **o):
+    cells = cells if cells is not None else hmap_cells(H); v, f = _vox_faces(cells)
+    d = {"v": v, "f": f, "paint": True, "glass": False, "col": "#F2B33D"}; d.update(o); return solid(**d)

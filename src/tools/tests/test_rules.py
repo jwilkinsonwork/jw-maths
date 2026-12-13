@@ -802,6 +802,14 @@ o("U14-L8", "m", "0-yellow-0", "one", 1, mv="easy", why="one idea: flat faces");
 o("U14-L8", "m", "1-yellow-0", "drop", why="the same skill as the stepped π question"); o("U14-L8", "m", "1-yellow-1", "drop", why="the same skill as the stepped surface-area question"); o("U14-L8", "m", "1-yellow-2", "one", 1)
 o("U14-L8", "h", "0-red-0", "one", 2, why="the circumference, then × the height"); o("U14-L8", "h", "0-red-1", "one", 1, mv="medium", why="one step: ÷ 2π"); o("U14-L8", "h", "0-red-2", "one", 1, mv="medium", why="one idea: the label is 2πrh")
 o("U14-L8", "h", "1-red-0", "one", 2, why="one end only, then the curve"); o("U14-L8", "h", "1-red-1", "drop", why="the same skill as the stepped height question"); o("U14-L8", "h", "1-red-2", "one", 2, why="change the units, then 2πrh")
+# U14-L9 Volume by counting cubes
+o("U14-L9", "*", "x-", "drop", why=DUP)
+o("U14-L9", "e", "0-green-0", "one", 1); o("U14-L9", "e", "0-green-1", "drop", why="counting layers on its own is too small a step"); o("U14-L9", "e", "0-green-2", "drop", why="the same skill as the stepped layers question")
+o("U14-L9", "e", "1-green-0", "drop", why="counting one column is too small a step"); o("U14-L9", "e", "1-green-1", "one", 1); o("U14-L9", "e", "1-green-2", "one", 1)
+o("U14-L9", "m", "0-yellow-0", "drop", why="the same skill as the stepped layers question"); o("U14-L9", "m", "0-yellow-1", "one", 1, mv="easy", why="one step: layer × layers"); o("U14-L9", "m", "0-yellow-2", "one", 1, mv="easy", why="one layer")
+o("U14-L9", "m", "1-yellow-0", "one", 1, mv="easy", why="one idea: dimensions and units"); o("U14-L9", "m", "1-yellow-1", "drop", why="the same skill as the stepped cube question"); o("U14-L9", "m", "1-yellow-2", "one", 1)
+o("U14-L9", "h", "0-red-0", "one", 2, why="the full cube, then take away the corners"); o("U14-L9", "h", "0-red-1", "one", 1, mv="medium", why="one step: total ÷ layer"); o("U14-L9", "h", "0-red-2", "one", 2, why="add the columns, then × the depth")
+o("U14-L9", "h", "1-red-0", "one", 2, why="the full cube, then the tunnel"); o("U14-L9", "h", "1-red-1", "one", 2, why="whole 2 cm cubes along each edge"); o("U14-L9", "h", "1-red-2", "drop", why="the same skill as the stepped painted-cube question")
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -3308,6 +3316,33 @@ def j_U14L8_csa():
     return J("j-U14L8-csa", 2, q, right, "Surface area: __π", k, f"Curved: 2π × {r} × {h} = {2 * r * h}π, so {who} is {'right' if right else 'wrong: the rectangle is 2πr long'}. Total {2 * r * r}π + {2 * r * h}π = {k}π.", "The rectangle's length is the circumference.")
 STEPS2.update({"U14-L8": [(s_U14L8_sa, "medium"), (s_U14L8_pi, "medium"), (s_U14L8_h, "hard")]})
 GENS2.update({"U14-L8": [(j_U14L8_prism, "medium"), (j_U14L8_csa, "hard")]})
+def s_U14L9_layers():
+    l = rng.choice(range(3, 10)); w = rng.choice(range(2, 7)); h = rng.choice(range(2, 7)); v = l * w * h
+    q = f"A cuboid made of 1 cm cubes is {l} cubes long, {w} cubes wide and {h} cubes high. What is its volume?"
+    if v in nums_in(q): return None
+    return STP("st-U14L9-layers", 1, q, [("Cubes in one layer", l * w, f"{l} × {w}")], ("Volume (cm³)", v), f"s[0]*{h}",
+        "Count one layer, then multiply by the number of layers.", f"One layer: {l} × {w} = {l * w}. {h} layers: {v} cm³.", wd=1)
+def s_U14L9_cube():
+    k = rng.choice(range(3, 11)); q = f"A {k} cm cube is built from 1 cm cubes. How many cubes does it use?"
+    if k ** 3 in nums_in(q): return None
+    return STP("st-U14L9-cube", 2, q, [("Cubes in one layer", k * k, f"{k} × {k}")], ("Cubes", k ** 3), f"s[0]*{k}",
+        "A k cm cube has k layers of k × k cubes.", f"One layer: {k * k}. {k} layers: {k ** 3}.", wd=1)
+def s_U14L9_paint():
+    n = rng.choice(range(3, 9)); q = f"A {n} cm cube is painted on the outside, then cut into 1 cm cubes. How many small cubes have no paint on them?"
+    if (n - 2) ** 3 in nums_in(q): return None
+    return STP("st-U14L9-paint", 2, q, [("Edge of the unpainted cube inside (cm)", n - 2, f"{n} − 2")], ("Unpainted cubes", (n - 2) ** 3), "s[0]*s[0]*s[0]",
+        "Peel off one layer of cubes on every side: a smaller cube is left.", f"{n} − 2 = {n - 2}; {n - 2}³ = {(n - 2) ** 3}.", wd=1)
+def j_U14L9_unit():
+    who = rng.choice(NAMES); l, w, h = _d3(); right = rng.random() < 0.5; u = "cm³" if right else "cm²"
+    q = f"{who} says the volume of a box is measured in {u}. Is {who} right? The box holds 1 cm cubes in a {l} by {w} by {h} arrangement: find its volume."
+    if l * w * h in nums_in(q): return None
+    return J("j-U14L9-unit", 1, q, right, "Volume (cm³)", l * w * h, f"Volume has 3 dimensions: cm³, so {who} is {'right' if right else 'wrong (cm² is area)'}. {l} × {w} × {h} = {l * w * h} cm³.", "How many dimensions does volume have?")
+def j_U14L9_kcube():
+    who = rng.choice(NAMES); k = rng.choice(range(3, 11)); right = rng.random() < 0.5; c = f"{k} × {k} × {k}" if right else f"{k} × {k}"
+    q = f"{who} says a {k} cm cube needs {c} one-centimetre cubes. Is {who} right? How many does it need?"
+    return J("j-U14L9-kcube", 2, q, right, "Cubes", k ** 3, f"{k} × {k} = {k * k} is one layer; there are {k} layers: {k ** 3}. {who} is {'right' if right else 'wrong'}.", "How many layers are there?")
+STEPS2.update({"U14-L9": [(s_U14L9_layers, "medium"), (s_U14L9_cube, "medium"), (s_U14L9_paint, "hard")]})
+GENS2.update({"U14-L9": [(j_U14L9_unit, "medium"), (j_U14L9_kcube, "hard")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():
@@ -3421,7 +3456,7 @@ def build(raw):
             cnt = {}; keep = []
             for x in L[lv]:
                 cnt[x["s"]] = cnt.get(x["s"], 0) + 1
-                if not x.get("svg") or cnt[x["s"]] <= (5 if raw["unit"] == "u14" else 10): keep.append(x)
+                if not x.get("svg") or cnt[x["s"]] <= (3 if raw["unit"] == "u14" else 10): keep.append(x)
             L[lv] = keep
         out["lessons"][lid] = L
     out["cross"] = []

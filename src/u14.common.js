@@ -859,6 +859,13 @@ const PYRNET3 = (base, h, c) => {
 // does a net close up properly? (fold it fully: every face in its own place, every corner shared by 3 or more faces)
 const NETCHECK3 = (net) => { const S = NETFOLD3(net, 1), r = (x) => (Math.round(x * 100) / 100 + 0).toFixed(2).replace("-0.00", "0.00"), C = S.f.map((f) => f.reduce((s, i) => V3.add(s, S.v[i]), [0, 0, 0]).map((x) => r(x / f.length)).join(","));
   const cnt = {}; S.f.forEach((f) => f.forEach((i) => { const k = S.v[i].map(r).join(","); cnt[k] = (cnt[k] || 0) + 1; })); return new Set(C).size === C.length && Object.values(cnt).every((c) => c >= 3); };
+// unit cubes: cells [[x, y, z], …] → the exposed faces (anticlockwise from outside), for paint mode. HMAPCELLS3(H): H[row][col] heights, col along x, row going back along y.
+const VOX3 = (cells) => { const S = new Set(cells.map((c) => c.join(","))), v = [], f = [];
+  const dirs = [[[1, 0, 0], [[1, 0, 0], [1, 1, 0], [1, 1, 1], [1, 0, 1]]], [[-1, 0, 0], [[0, 0, 0], [0, 0, 1], [0, 1, 1], [0, 1, 0]]], [[0, 1, 0], [[0, 1, 0], [0, 1, 1], [1, 1, 1], [1, 1, 0]]], [[0, -1, 0], [[0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 1]]], [[0, 0, 1], [[0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]]], [[0, 0, -1], [[0, 0, 0], [0, 1, 0], [1, 1, 0], [1, 0, 0]]]];
+  [...cells].sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]).forEach(([x, y, z]) => dirs.forEach(([d, quad]) => { if (S.has([x + d[0], y + d[1], z + d[2]].join(","))) return; f.push([0, 1, 2, 3].map((k) => v.length + k)); quad.forEach(([a, b, c]) => v.push([x + a, y + b, z + c])); }));
+  return { v, f }; };
+const HMAPCELLS3 = (H) => { const out = []; H.forEach((row, y) => row.forEach((h, x) => { for (let z = 0; z < h; z++) out.push([x, y, z]); })); return out; };
+const VOXSPEC3 = (cells, o = {}) => SOLID({ ...VOX3(cells), paint: true, glass: false, col: "#F2B33D", ...o });
 const SQNET3 = (cells, root = 0) => { // a net of unit squares: cells [[col, row], …]; builds the hinge tree outwards from the root square
   const key = (c) => `${c[0]},${c[1]}`, at = new Map(cells.map((c, i) => [key(c), i])), net = cells.map(() => null), q = [root];
   net[root] = { p: [[cells[root][0], -cells[root][1]], [cells[root][0] + 1, -cells[root][1]], [cells[root][0] + 1, -cells[root][1] + 1], [cells[root][0], -cells[root][1] + 1]], parent: -1 };
