@@ -23,6 +23,7 @@ http.createServer((rq, rs) => { let b = ""; rq.on("data", (c) => (b += c)); rq.o
   try { const { f, a } = JSON.parse(b || "{}");
     if (f === "__reset") { boot(); out = { ok: true }; } else if (f === "__days") { OFF += (+a.days || 0) * 864e5; out = { ok: true, now: FakeDate.now() }; }
     else if (f === "__handin") out = { ok: true, n: ctx.mastAdd(a.cls, a.name, ctx.mastFromStats(a.cls, a.name, a.lesson, a.stats || {}, FakeDate.now()), a.name) };
+    else if (f === "__classes") { SS.sh["Classes"].v = [["Class", "Name", "Book code"]].concat(a.rows); ctx.classRows(); out = { ok: true, rows: ctx.classRows().length }; }
     else if (f === "__rows") out = { ok: true, rows: ctx.mastRows(ctx.mastSid(a.cls, a.name), !!a.full) };
     else out = ctx[f](a); } catch (e) { out = { ok: false, error: String(e && e.stack || e).slice(0, 400) }; }
   rs.writeHead(200, { "Content-Type": "application/json" }); rs.end(JSON.stringify(out)); }); }).listen(8788, () => console.log("mastery on 8788"));

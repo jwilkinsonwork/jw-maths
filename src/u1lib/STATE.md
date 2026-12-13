@@ -32,3 +32,10 @@
   FIXED old bug: .rv-acts{display:flex} overrode [hidden], so Got it / Not yet showed before Show the answer.
 - analysis.js student profile: "Strengths and weaknesses" (MAST.mount): status filter, by unit, score bar, sources, since/check due/resolved, expand → history + evidence + teacher judgement (not leaders). "What to work on" and the objectives tile read the record (old calculation only if the script isn't updated). Owner: "Build the record from earlier work" (mbackfill) when empty.
 - Tests: tools/tests/mast_test.js (engine), mastsrv.js (real Code.gs behind the mock, port 8788) + tmast.py (Revise → check → profile → judgement), tqobj.py. dn_test/rl_test were already broken before this (mock drift), unchanged.
+
+## 2026-12-13 21:46 — Class objective grid (home 9d101c9f816e + manifest; Code.gs "13 Dec 2026 y")
+- Code.gs masteryClass: each student now also carries o: {objective: [status, score, check overdue, flagged at]}.
+- analysis.js MGRID in Class analysis (after "Strengths and areas to improve"): one class at a time (All classes → class buttons), scoped by the Unit/Lesson filters;
+  students × objectives (grouped by lesson), "Need work" % row (needs ÷ students with a status), top 3 objectives needing work, Lesson order / Most needing work first,
+  click a square → that student's profile opened on that objective (MAST.mount focus), Back returns. Old script → "needs the updated live class script (13 Dec 2026 y)".
+- Test tools/tests/tgrid.py (mastsrv.js gained __classes).

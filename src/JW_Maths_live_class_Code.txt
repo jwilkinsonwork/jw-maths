@@ -7,7 +7,7 @@
  */
 const TEACHER_KEY_HERE = "CHANGE-THIS-WORD";   // your key. Type it here once: the script remembers it, so later versions can be pasted in without retyping it.
 const FOLDER_NAME = "JW Maths hand-ins";
-const SCRIPT_VERSION = "13 Dec 2026 x (mastery record: one status per student per objective; includes w, v, u, t, s, r, q, p, o, n, m, l, k, j and i)";
+const SCRIPT_VERSION = "13 Dec 2026 y (class objective grid; mastery record: one status per student per objective; includes w, v, u, t, s, r, q, p, o, n, m, l, k, j and i)";
 // where the lessons themselves come from: built once, then every lesson page fetches the current copy through this script
 const TEACHER_KEY = teacherKey();
 function teacherKey() { // a key typed on line 8 is saved; when line 8 still says CHANGE-THIS-WORD, the saved key is used
@@ -2014,9 +2014,10 @@ function masteryGet(p) { // a student's objectives: the student (Revise), their 
 function masteryClass(p) { // a class at a glance: every student's count of each status, and what needs work
   const w = who(p), cls = cleanCls(p.cls); if (!maySee(w, cls)) return { ok: false, error: "key" };
   const kids = classRows().filter(function (r) { return r.cls === cls; }), ids = {}; kids.forEach(function (r) { ids[r.id || (cls + "|" + nameKey(r.name))] = r.name; });
-  const sh = sheetOf("Mastery", MST_HEAD), out = {}, now = Date.now(); Object.keys(ids).forEach(function (id) { out[id] = { name: ids[id], n: { none: 0, needs: 0, developing: 0, improving: 0, secure: 0 }, over: 0, needs: [] }; });
+  const sh = sheetOf("Mastery", MST_HEAD), out = {}, now = Date.now(); Object.keys(ids).forEach(function (id) { out[id] = { name: ids[id], n: { none: 0, needs: 0, developing: 0, improving: 0, secure: 0 }, over: 0, needs: [], o: {} }; });
   if (sh.getLastRow() >= 2) sh.getRange(2, 1, sh.getLastRow() - 1, 9).getValues().forEach(function (v) { const x = out[String(v[0])]; if (!x) return; const st = String(v[5]) || "none"; x.n[st] = (x.n[st] || 0) + 1;
-    if (st === "needs") x.needs.push(String(v[3])); if (st === "improving" && v[8] && new Date(v[8]).getTime() <= now) x.over++; });
+    const ov = st === "improving" && v[8] && new Date(v[8]).getTime() <= now ? 1 : 0; if (st === "needs") x.needs.push(String(v[3])); if (ov) x.over++;
+    x.o[String(v[3])] = [st, v[6] === "" ? null : +v[6], ov, v[7] ? new Date(v[7]).getTime() : 0]; }); // each objective: status, score, check overdue, when flagged (the class grid)
   return { ok: true, cls: cls, students: Object.keys(out).map(function (id) { return Object.assign({ sid: id }, out[id]); }) }; }
 function masteryCheck(d) { // Revise's check on an objective that's due: fresh questions from the unit test bank, marked by the computer
   if (!canRead(d) || d.key) return { ok: false, error: "code" };

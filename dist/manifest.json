@@ -6,9 +6,9 @@
    "size": 3425467
   },
   "home": {
-   "v": "60f9dcfe6c41",
-   "file": "home-60f9dcfe6c41.html",
-   "size": 1902280
+   "v": "9d101c9f816e",
+   "file": "home-9d101c9f816e.html",
+   "size": 1912424
   },
   "u5-l1": {
    "v": "ef5be58cc805",
@@ -526,7 +526,7 @@
    "size": 266235
   }
  },
- "built": "2026-12-13 21:13 UTC",
+ "built": "2026-12-13 21:45 UTC",
  "recap": {
   "v": "50c5749c0dab",
   "file": "recap-50c5749c0dab.json",

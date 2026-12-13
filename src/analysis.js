@@ -161,6 +161,8 @@ const ANALYSIS = (() => {
 
       <section class="card"><h2>Strengths and areas to improve</h2><ul class="lines">${classLines}</ul>${misc.length ? `<p><b>Most common misconception:</b> ${misc[0].share}% of answers to “${E(misc[0].q.q)}” (${misc[0].q.lesson}) chose ${E(misc[0].pick)}${misc[0].why ? `: ${E(misc[0].why)}` : ""}.</p>` : ""}${R.exit.sureWrong ? `<p><b>Confident but wrong:</b> ${R.exit.sureWrong} exit ticket answer${R.exit.sureWrong === 1 ? " was" : "s were"} wrong although the student was certain. These are the misconceptions most worth reteaching.</p>` : ""}</section>
 
+      <div data-mgrid></div>
+
       <section class="card"><h2>Objectives${single ? "" : " by class"}</h2><p class="muted">Percentage of answers right first time for each lesson objective, then exit tickets. Green 75%+, amber 50–74%, red below 50%.</p>
         <div class="tscroll"><table class="hmt"><thead><tr><th>Objective</th>${(single ? [F.cls] : cls).map((c) => `<th>${E(c)}</th>`).join("")}${single ? "" : "<th>All</th>"}<th>Exit ticket</th></tr></thead><tbody>${R.objs.map((o) => `<tr><th><small>${E(o.lesson)} · L.O.${o.n}</small>${E(o.head)}</th>${(single ? [F.cls] : cls).map((c) => { const b = o.by[c]; return cell(b ? pct(b.first, b.tried) : null, b ? `${b.first} of ${b.tried} right first time; ${b.secure} of ${b.n} students secure` : "No answers yet"); }).join("")}${single ? "" : cell(rftOf(o), `${o.first} of ${o.tried}`)}${cell(pct(o.exOk, o.ex), `${o.exOk} of ${o.ex} right first time`)}</tr>`).join("") || `<tr><td colspan="9" class="muted">No answers yet.</td></tr>`}</tbody></table></div></section>
 
@@ -189,6 +191,7 @@ const ANALYSIS = (() => {
         <div class="filters"><input type="search" data-sq placeholder="Search a name" aria-label="Search a name"><div class="seg">${[["all", "Everyone"], ["sup", `To support (${sup.length})`], ["star", `Above expectations (${stars.length})`]].map(([k, l]) => `<button type="button" data-sv="${k}" aria-pressed="${k === "all"}">${l}</button>`).join("")}</div></div>
         <div class="tscroll"><table class="sts"><thead><tr><th data-sort="name">Student</th><th data-sort="cls">Class</th><th data-sort="handed">Handed in</th><th data-sort="rft">Right first time</th><th data-sort="exr">Exit tickets</th><th data-sort="secure">Secure objectives</th><th data-sort="bOk">Book questions</th><th>Why flagged</th></tr></thead><tbody data-st></tbody></table></div></section>`;
 
+    MGRID.mount(host, F, A, { key: KEY, user: USER, open: (cls, name, o) => student(host, cls, name, { key: KEY, user: USER, staff: STAFF_DATA, focus: o, back: () => draw(host) }) });
     host.querySelectorAll("[data-f]").forEach((s) => (s.onchange = () => { F[s.dataset.f] = s.value; if (s.dataset.f === "unit") F.lesson = ""; draw(host); }));
     host.querySelector("[data-print]").onclick = () => window.print();
     host.querySelector("[data-csv]").onclick = () => { const rows = [["Student", "Class", "Groups", "Lessons taught", "Handed in", "Right first time %", "Exit tickets %", "Secure objectives", "Objectives", "Book questions correct", "Book questions to retry", "Flags"]].concat(R.students.map((s) => [s.name, s.cls, s.groups.join(" "), s.taught, s.handed, s.rft ?? "", s.exr ?? "", s.secure, s.objN, s.bOk, s.bAgain, s.flags.join("; ")]));
@@ -292,6 +295,70 @@ const ANALYSIS = (() => {
           try { const x = await HOME.post({ t: "mjudge", key: ctx.key, user: ctx.user, cls, name, o: r.o, v: b.dataset.jv, note: m.querySelector("[data-jn]").value.trim() }); if (!x || !x.ok) throw new Error(); mount(host, cls, name, ctx); } catch (e) { er.textContent = "Couldn't save. Try again."; } }));
       };
       draw();
+      if (ctx.focus) { const b = box.querySelector(`.ms-row[data-mo="${CSS.escape(ctx.focus)}"]`); if (b) { b.click(); b.scrollIntoView({ block: "center" }); } } // opened from the class grid
+    }
+    return { mount };
+  })();
+  // ---- The class grid: every student against every objective, from the same mastery record (one class at a time) ----
+  const MGRID = (() => {
+    const NAME = { needs: "Needs work", improving: "Improving", developing: "Developing", secure: "Secure", none: "Not checked yet" }, CACHE = {};
+    const S = { sort: "order" };
+    (() => { const st = document.createElement("style"); st.textContent = `
+.mg-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 0 10px}.mg-top p{margin:4px 0 0;color:#4F6267;font-size:14px;max-width:820px}
+.mg-key{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:#33464B;margin:0 0 10px}.mg-key span{display:inline-flex;align-items:center;gap:6px}
+.mg-c{display:inline-block;width:22px;height:22px;border-radius:5px;vertical-align:middle;position:relative}.mg-c.needs{background:#C2412D}.mg-c.improving{background:#E3A62F}.mg-c.developing{background:#6F8FCB}.mg-c.secure{background:#1F8A5B}.mg-c.none{background:#E3E9EB}
+.mg-c.over::after{content:"";position:absolute;right:-3px;top:-3px;width:9px;height:9px;border-radius:50%;background:#7A1F12;border:2px solid #fff}
+.mg-wrap{overflow:auto;max-height:70vh;border:1px solid #E6EDEE;border-radius:10px}
+.mg{border-collapse:separate;border-spacing:0;font-size:13px}.mg th,.mg td{padding:4px 5px;text-align:center;background:#fff;border-bottom:1px solid #EEF2F3}
+.mg thead th{position:sticky;top:0;z-index:2;background:#F6F9F9;font-weight:600;color:#33464B;vertical-align:bottom}.mg thead tr.l2 th{top:30px}.mg thead tr.l3 th{top:var(--mg3,94px)}
+.mg th.nm{position:sticky;left:0;z-index:1;text-align:left;white-space:nowrap;font-weight:600;padding-right:14px;background:#fff}.mg thead th.nm{z-index:3;background:#F6F9F9}
+.mg .les{border-left:2px solid #DCE3E5;font-size:12px;white-space:nowrap}.mg .ob{writing-mode:vertical-rl;transform:rotate(180deg);height:120px;max-height:120px;overflow:hidden;text-overflow:ellipsis;font-weight:500;font-size:12px;text-align:left;line-height:1.15}
+.mg td.first,.mg th.first{border-left:2px solid #DCE3E5}.mg td button{border:0;background:none;padding:0;cursor:pointer;line-height:0}.mg td button:focus-visible{outline:2px solid #0F3D45;outline-offset:2px;border-radius:6px}
+.mg .pc{font-weight:700;font-size:12px}.mg .pc.hi{color:#A8321F}.mg .pc.md{color:#8A5A00}.mg .pc.lo{color:#1F6E46}.mg .pc small{display:block;font-weight:400;color:#6B7680}
+.mg-top3{margin:0 0 12px;padding:0;list-style:none}.mg-top3 li{margin:4px 0;font-size:14px}.mg-top3 b{color:#A8321F}
+.mg-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.mg-bar .seg button{font-size:13px}`; document.head.appendChild(st); })();
+    const title = (o) => { const [l, n] = o.split("#"), b = (window.BQBANK || {})[l]; return (b && b.objectives && b.objectives[+n - 1]) || (+n ? `L.O.${n}` : "The lesson as a whole"); };
+    const lesTitle = (l) => { const b = (window.BQBANK || {})[l]; return (b && b.title) || ""; };
+    const fullName = (n) => { const m = String(n).split(", "); return m.length === 2 ? `${m[1]} ${m[0]}` : n; };
+    async function mount(host, F, A, ctx) {
+      const box = host.querySelector("[data-mgrid]"); if (!box) return;
+      const head = `<h2>Objectives across the class</h2>`;
+      if (!F.cls) { const cs = Object.keys((A && A.classes) || {}).sort();
+        box.innerHTML = `<section class="card">${head}<p class="muted">Every student against every objective, from their mastery record. Choose a class to see it.</p>${cs.length ? `<div class="mg-bar">${cs.map((c) => `<button type="button" class="ghost dark" data-mgc="${E(c)}">${E(c)}</button>`).join("")}</div>` : ""}</section>`;
+        box.querySelectorAll("[data-mgc]").forEach((b) => (b.onclick = () => { const s = host.querySelector('[data-f="cls"]'); if (s) { s.value = b.dataset.mgc; s.dispatchEvent(new Event("change")); } })); return; }
+      box.innerHTML = `<section class="card">${head}<p class="muted">Loading the class's record…</p></section>`;
+      let j = CACHE[F.cls] && Date.now() - CACHE[F.cls].at < 120000 ? CACHE[F.cls].j : null;
+      if (!j) { try { j = await HOME.get({ t: "masteryclass", key: ctx.key, user: ctx.user, cls: F.cls }); } catch (e) { j = null; } if (j && j.ok && !j.hello) CACHE[F.cls] = { at: Date.now(), j }; }
+      if (!box.isConnected) return;
+      if (!j || !j.ok || j.hello || !(j.students || []).every((x) => x.o)) { box.innerHTML = `<section class="card">${head}<p class="muted">This needs the updated live class script (13 Dec 2026 y).</p></section>`; return; }
+      const inScope = (o) => { const l = o.split("#")[0]; return F.lesson ? l === F.lesson.toUpperCase() : !F.unit || l.split("-")[0] === String(F.unit).toUpperCase(); };
+      const kids = j.students.slice().sort((a, b) => String(a.name).localeCompare(String(b.name)));
+      let objs = [...new Set([].concat(...kids.map((k) => Object.keys(k.o))))].filter(inScope);
+      const col = (o) => { const n = { needs: 0, improving: 0, developing: 0, secure: 0, none: 0 }; let seen = 0; kids.forEach((k) => { const x = k.o[o]; if (x) { n[x[0]] = (n[x[0]] || 0) + 1; if (x[0] !== "none") seen++; } else n.none++; }); return { n, seen, p: seen ? Math.round((100 * n.needs) / seen) : null }; };
+      const C = {}; objs.forEach((o) => (C[o] = col(o)));
+      const order = (a, b) => { const [la, na] = a.split("#"), [lb, nb] = b.split("#"); return lnum(la) - lnum(lb) || la.localeCompare(lb) || +na - +nb; };
+      const draw = () => {
+        const list = objs.slice().sort(S.sort === "weak" ? (a, b) => (C[b].p ?? -1) - (C[a].p ?? -1) || order(a, b) : order);
+        const top = objs.filter((o) => C[o].n.needs).sort((a, b) => C[b].n.needs - C[a].n.needs || order(a, b)).slice(0, 3);
+        if (!list.length) { box.innerHTML = `<section class="card">${head}<p class="muted">Nothing recorded for ${E(F.cls)}${F.lesson ? ` in ${E(F.lesson)}` : F.unit ? ` in this unit` : ""} yet. It fills in as they hand in lessons, take unit tests and revise.</p></section>`; return; }
+        const lessons = []; list.forEach((o, i) => { const l = o.split("#")[0]; if (S.sort === "order" && lessons.length && lessons[lessons.length - 1].l === l) lessons[lessons.length - 1].n++; else lessons.push({ l, n: 1, i }); });
+        const firsts = new Set(lessons.map((x) => x.i));
+        box.innerHTML = `<section class="card"><div class="mg-top"><div>${head}<p>${E(F.cls)} · every student against every objective${F.lesson ? ` in ${E(F.lesson)}` : F.unit ? " in this unit" : ""}, from their mastery record (classwork, exit tickets, your marks, unit tests and Revise). Click a square to open that student on that objective.</p></div>
+            <div class="mg-bar"><div class="seg">${[["order", "Lesson order"], ["weak", "Most needing work first"]].map(([k, l]) => `<button type="button" data-mgs="${k}" aria-pressed="${S.sort === k}">${l}</button>`).join("")}</div></div></div>
+          ${top.length ? `<ul class="mg-top3">${top.map((o) => `<li><b>${C[o].n.needs} of ${C[o].seen}</b> need work on <b style="color:inherit">${E(title(o))}</b> <span class="muted">${E(o.split("#")[0])}${C[o].n.improving ? ` · ${C[o].n.improving} improving` : ""}</span></li>`).join("")}</ul>` : `<p class="muted">No objective needs work for anyone here right now.</p>`}
+          <div class="mg-key">${["needs", "improving", "developing", "secure", "none"].map((k) => `<span><i class="mg-c ${k}"></i>${NAME[k]}</span>`).join("")}<span><i class="mg-c improving over"></i>Check overdue</span></div>
+          <div class="mg-wrap"><table class="mg"><thead>
+            ${S.sort === "order" ? `<tr><th class="nm"></th>${lessons.map((x) => `<th class="les" colspan="${x.n}" title="${E(lesTitle(x.l))}">${E(x.l)}</th>`).join("")}</tr>` : ""}
+            <tr class="${S.sort === "order" ? "l2" : ""}"><th class="nm">Student</th>${list.map((o, i) => `<th class="${firsts.has(i) ? "first" : ""}" title="${E(o.split("#")[0])} · ${E(title(o))}"><div class="ob">${S.sort === "order" ? "" : E(o.split("#")[0]) + " · "}${E(title(o))}</div></th>`).join("")}</tr>
+            <tr class="l3"><th class="nm">Need work</th>${list.map((o, i) => { const c = C[o]; return `<th class="${firsts.has(i) ? "first" : ""}"><span class="pc ${c.p === null ? "" : c.p >= 30 ? "hi" : c.p >= 10 ? "md" : "lo"}">${c.p === null ? "–" : c.p + "%"}<small>${c.n.needs}/${c.seen}</small></span></th>`; }).join("")}</tr></thead>
+          <tbody>${kids.map((k) => `<tr><th class="nm">${E(fullName(k.name))}</th>${list.map((o, i) => { const x = k.o[o], st = x ? x[0] : "none";
+            return `<td class="${firsts.has(i) ? "first" : ""}"><button type="button" data-mo="${E(o)}" data-sn="${E(k.name)}" aria-label="${E(fullName(k.name))}, ${E(title(o))}: ${NAME[st]}" title="${E(fullName(k.name))} · ${E(title(o))}
+${NAME[st]}${x && x[1] !== null ? ` (${Math.round(x[1] * 100)}%)` : ""}${x && x[2] ? " · check overdue" : ""}"><i class="mg-c ${st}${x && x[2] ? " over" : ""}"></i></button></td>`; }).join("")}</tr>`).join("")}</tbody></table></div></section>`;
+        { const t = box.querySelector(".mg thead tr.l2 th"), t3 = box.querySelector(".mg thead tr.l2"); if (t && t3) box.querySelector(".mg").style.setProperty("--mg3", 30 + t3.getBoundingClientRect().height + "px"); else { const r2 = box.querySelector(".mg thead tr:first-child"); if (r2) box.querySelector(".mg").style.setProperty("--mg3", r2.getBoundingClientRect().height + "px"); } }
+        box.querySelectorAll("[data-mgs]").forEach((b) => (b.onclick = () => { S.sort = b.dataset.mgs; draw(); }));
+        box.querySelectorAll(".mg td button").forEach((b) => (b.onclick = () => ctx.open(F.cls, b.dataset.sn, b.dataset.mo)));
+      };
+      draw();
     }
     return { mount };
   })();
@@ -335,7 +402,7 @@ const ANALYSIS = (() => {
     const fu = host.querySelector("[data-fu]"); if (fu) fu.onchange = () => { F.u = fu.value; drawRows(); };
     host.querySelectorAll("[data-fs]").forEach((b) => (b.onclick = () => { F.s = b.dataset.fs; host.querySelectorAll("[data-fs]").forEach((z) => z.setAttribute("aria-pressed", z === b)); drawRows(); }));
     drawRows();
-    MAST.mount(host, cls, name, { canEdit, own: S.role === "owner" || !S.role || ctx.own, links, key: KEY, user: USER });
+    MAST.mount(host, cls, name, { canEdit, own: S.role === "owner" || !S.role || ctx.own, links, key: KEY, user: USER, focus: ctx.focus });
     host.querySelector("[data-back]").onclick = () => (ctx.back ? ctx.back() : null);
     host.querySelector("[data-book]").onclick = () => { const u = mine.length ? mine[mine.length - 1].unit : (rows[0] && rows[0].unitKey) || ""; BOOKS.book({ unit: u, cls, name, key: KEY }); };
     const mk = host.querySelector("[data-markit]"); if (mk && ctx.mark) mk.onclick = () => ctx.mark(cls, name);
