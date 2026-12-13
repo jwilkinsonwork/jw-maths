@@ -762,6 +762,14 @@ o("U14-L3", "m", "0-yellow-0", "drop", why="the same skill as 0-green-1"); o("U1
 o("U14-L3", "m", "1-yellow-0", "drop", why="the same skill as 0-green-1"); o("U14-L3", "m", "1-yellow-1", "drop", why="the same skill as the stepped squares question"); o("U14-L3", "m", "1-yellow-2", "one", 1)
 o("U14-L3", "h", "0-red-0", "drop", why="the same skill as the stepped edges question"); o("U14-L3", "h", "0-red-1", "one", 2, why="divide by 4, then take away two dimensions"); o("U14-L3", "h", "0-red-2", "one", 2, why="find the three dimensions, then the other face")
 o("U14-L3", "h", "1-red-0", "one", 1, mv="medium", why="one step: side + base + side"); o("U14-L3", "h", "1-red-1", "one", 2, why="lid + back + base + front"); o("U14-L3", "h", "1-red-2", "drop", why="the same skill as the stepped squares question")
+# U14-L4 Surface area of cuboids
+o("U14-L4", "*", "x-", "drop", why=DUP)
+o("U14-L4", "e", "0-green-0", "one", 1); o("U14-L4", "e", "0-green-1", "drop", why="the same skill as 0-green-0"); o("U14-L4", "e", "0-green-2", "drop", why="the same skill as the stepped surface-area question")
+o("U14-L4", "e", "1-green-0", "one", 1); o("U14-L4", "e", "1-green-1", "one", 1); o("U14-L4", "e", "1-green-2", "one", 1)
+o("U14-L4", "m", "0-yellow-0", "one", 1, mv="easy", why="one idea: 6 equal faces"); o("U14-L4", "m", "0-yellow-1", "drop", why="the same skill as the stepped surface-area question"); o("U14-L4", "m", "0-yellow-2", "drop", why="the same skill as the stepped surface-area question")
+o("U14-L4", "m", "1-yellow-0", "one", 1, mv="easy", why="one step: ÷ 6"); o("U14-L4", "m", "1-yellow-1", "drop", why="the same skill as the stepped cube question"); o("U14-L4", "m", "1-yellow-2", "one", 1)
+o("U14-L4", "h", "0-red-0", "one", 2, why="three face areas with a decimal, then double"); o("U14-L4", "h", "0-red-1", "one", 2, why="spot that one face is missing"); o("U14-L4", "h", "0-red-2", "one", 2, why="change the units, then the surface area")
+o("U14-L4", "h", "1-red-0", "drop", why="the same skill as the stepped height question"); o("U14-L4", "h", "1-red-1", "one", 2, why="find the dimensions from the face areas"); o("U14-L4", "h", "1-red-2", "one", 2, why="write the surface area in terms of the edge, then solve")
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -3127,6 +3135,33 @@ def j_U14L3_height():
     return J("j-U14L3-height", 2, q, right, "Area (cm²)", l * h, f"{T} ÷ 4 = {l + w + h}, so the height is {l + w + h} − {l} − {w} = {h} cm: {who} is {'right' if right else 'wrong: there are 4 edges of each length'}. Front: {l} × {h} = {l * h} cm².", "There are 4 edges of each dimension.")
 STEPS2.update({"U14-L3": [(s_U14L3_edges, "medium"), (s_U14L3_squares, "hard"), (s_U14L3_card, "hard")]})
 GENS2.update({"U14-L3": [(j_U14L3_face, "medium"), (j_U14L3_height, "hard")]})
+def s_U14L4_sa():
+    l, w, h = _d3(); v = 2 * (l * w + l * h + w * h); q = f"Find the surface area of a cuboid {l} cm by {w} cm by {h} cm."
+    if v in nums_in(q): return None
+    return STP("st-U14L4-sa", 1, q, [("Top (cm²)", l * w, f"{l} × {w}"), ("Front (cm²)", l * h, f"{l} × {h}"), ("End (cm²)", w * h, f"{w} × {h}")], ("Surface area (cm²)", v), "2*(s[0]+s[1]+s[2])",
+        "Find the three different faces, add, and double.", f"{l * w} + {l * h} + {w * h} = {l * w + l * h + w * h}; × 2 = {v} cm².", wd=1)
+def s_U14L4_cube():
+    a = rng.choice(range(2, 16)); S = 6 * a * a; q = f"A cube has a surface area of {S} cm². How long is each edge?"
+    if a in nums_in(q): return None
+    return STP("st-U14L4-cube", 2, q, [("Area of one face (cm²)", a * a, f"{S} ÷ 6")], ("Edge (cm)", a), "Math.sqrt(s[0])",
+        "Divide by 6 for one face, then find the number that squares to make it.", f"{S} ÷ 6 = {a * a} cm²; {a} × {a} = {a * a}, so {a} cm.", wd=1)
+def s_U14L4_height():
+    l, w, h = _d3(); S = 2 * (l * w + l * h + w * h); q = f"A cuboid is {l} cm long and {w} cm wide. Its surface area is {S} cm². How high is it?"
+    if h in nums_in(q): return None
+    return STP("st-U14L4-height", 2, q, [("Top and bottom (cm²)", 2 * l * w, f"2 × {l} × {w}"), ("The four sides (cm²)", S - 2 * l * w, f"{S} − {2 * l * w}")], ("Height (cm)", h), f"s[1]/{2 * (l + w)}",
+        "Take away the top and bottom; the four sides are 2 × length × h + 2 × width × h.", f"{S} − {2 * l * w} = {S - 2 * l * w} = {2 * (l + w)}h, so h = {h} cm.", wd=1)
+def j_U14L4_double():
+    who = rng.choice(NAMES); l, w, h = _d3(); half = l * w + l * h + w * h; right = rng.random() < 0.5; c = 2 * half if right else half; m = min(l * w, l * h, w * h)
+    q = f"{who} says the surface area of a cuboid {l} cm by {w} cm by {h} cm is {c} cm². Is {who} right? Find the area of its smallest face."
+    if m in nums_in(q): return None
+    return J("j-U14L4-double", 1, q, right, "Smallest face (cm²)", m, f"The surface area is 2 × ({l * w} + {l * h} + {w * h}) = {2 * half} cm², so {who} is {'right' if right else 'wrong: that is only three of the six faces'}. Smallest face: {m} cm².", "There are 6 faces, two of each.")
+def j_U14L4_edge():
+    who = rng.choice(NAMES); a = rng.choice(range(2, 13)); S = 6 * a * a; right = rng.random() < 0.5; c = a if right else a * a
+    q = f"A cube has a surface area of {S} cm². {who} says each edge is {c} cm long. Is {who} right? Find the total length of all its edges."
+    if 12 * a in nums_in(q): return None
+    return J("j-U14L4-edge", 2, q, right, "Total (cm)", 12 * a, f"{S} ÷ 6 = {a * a} cm² for one face, so the edge is {a} cm: {who} is {'right' if right else 'wrong, ' + str(a * a) + ' cm² is the area of a face'}. 12 × {a} = {12 * a} cm.", "Divide by 6, then square-root.")
+STEPS2.update({"U14-L4": [(s_U14L4_sa, "medium"), (s_U14L4_cube, "medium"), (s_U14L4_height, "hard")]})
+GENS2.update({"U14-L4": [(j_U14L4_double, "medium"), (j_U14L4_edge, "hard")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():
