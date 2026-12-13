@@ -3,7 +3,7 @@
 // 0 none (concept checks, key words and exit ticket only), 1 green (+ bronze practice), 2 up to yellow (+ silver), 3 up to red (+ gold).
 const DUE = (() => {
   const LV = ["No category", "Bronze", "Silver", "Gold"];
-  const ST = { notstarted: "Not started", incomplete: "Incomplete", wrong: "Mostly wrong", complete: "Complete", excused: "Excused" };
+  const ST = { check: "Handed in: check", notstarted: "Not started", incomplete: "Incomplete", wrong: "Mostly wrong", complete: "Complete", excused: "Excused" };
   let D = null, C = null, F = { cls: "", unit: "", lesson: "", status: "action", miss: "", when: "all" }, box = null, note = "";
   const E = (s) => HOME.E(s), nk = (c, n) => { n = String(n || "").replace(/\s+/g, " ").replace(/\s*,\s*/g, ", ").trim(); if (n.indexOf(",") < 0) { const w = n.split(" "); if (w.length > 1) n = w[w.length - 1] + ", " + w.slice(0, -1).join(" "); } return String(c || "").toUpperCase() + "|" + n.toLowerCase(); }; // the same as the script's nameKey
   const lnum = (id) => { const m = String(id).match(/u(\d+)-l(\d+)/i); return m ? +m[1] * 1000 + +m[2] : 0; };
@@ -33,7 +33,7 @@ const DUE = (() => {
       if (ok === 1) r.right++; else if (ok === 0) r.wrong.push(q); else r.unmarked++; });
     Object.keys(r.miss).forEach((g) => { if (r.miss[g][2]) { delete r.miss[g]; } });
     const marked = r.right + r.wrong.length; r.pct = marked ? Math.round((100 * r.right) / marked) : null;
-    r.status = ex ? "excused" : !w || !(w.req || []).some((x) => x[1]) ? "notstarted" : r.missN ? "incomplete" : r.pct !== null && r.pct < thr ? "wrong" : "complete";
+    r.status = ex ? "excused" : w && w.handed && !(w.req || []).some((x) => x[1]) ? "check" : !w || !(w.req || []).some((x) => x[1]) ? "notstarted" : r.missN ? "incomplete" : r.pct !== null && r.pct < thr ? "wrong" : "complete";
     r.overdue = set.due && set.due < D.now && !["complete", "excused"].includes(r.status);
     return r;
   }
@@ -41,7 +41,7 @@ const DUE = (() => {
   function missText(r) {
     if (!r.w) return "Not opened yet";
     const mk = D.marks[`${nk(r.set.cls, r.name)}|${r.set.lesson}`] || {}, tot = {}; catReq((r.w.req || []).map(([q, d, ok, by]) => [q, d || [0, 1].includes(mk[q]) ? 1 : 0, ok, by]), r.lv).forEach(([q, d]) => { const g = group(q), t = tot[g] || (tot[g] = [0, 0]); t[1]++; if (d) t[0]++; });
-    return Object.keys(tot).filter((g) => tot[g][0] < tot[g][1]).map((g) => `<div>${E(g)}: <b>${tot[g][0]} of ${tot[g][1]}</b></div>`).join("");
+    return Object.keys(tot).filter((g) => tot[g][0] < tot[g][1]).map((g) => `<div class="du-ml">${E(g)}: <b>${tot[g][0]} of ${tot[g][1]}</b></div>`).join("");
   }
   function allRows() {
     const out = []; D.sets.forEach((s) => (D.students[s.cls] || []).forEach((st) => out.push(judge(s, st.name))));
@@ -72,7 +72,7 @@ const DUE = (() => {
         <select data-f="lesson" aria-label="Lesson"><option value="">All set lessons</option>${lessons.map((l) => `<option value="${E(l)}"${l === F.lesson ? " selected" : ""}>${E(lname(l))}</option>`).join("")}</select>
         <select data-f="when" aria-label="Deadline"><option value="all">Any deadline</option><option value="overdue"${F.when === "overdue" ? " selected" : ""}>Deadline passed</option><option value="upcoming"${F.when === "upcoming" ? " selected" : ""}>Deadline still to come</option></select>
         <select data-f="miss" aria-label="Missing"><option value="">Missing anything</option>${[["key words", "Missing key words"], ["concept check", "Missing a concept check"], ["l.o.", "Missing L.O. activities"], ["practice", "Missing practice"], ["exit", "Missing the exit ticket"]].map(([v, l]) => `<option value="${v}"${F.miss === v ? " selected" : ""}>${l}</option>`).join("")}</select></div>
-      <div class="chips du-chips">${[["action", `Needs action (${n("notstarted") + n("incomplete") + n("wrong")})`], ["notstarted", `Not started (${n("notstarted")})`], ["incomplete", `Incomplete (${n("incomplete")})`], ["wrong", `Mostly wrong (${n("wrong")})`], ["complete", `Complete (${n("complete")})`], ["excused", `Excused (${n("excused")})`], ["all", "Everyone"]].map(([v, l]) => `<button type="button" data-st="${v}" aria-pressed="${F.status === v}">${E(l)}</button>`).join("")}</div>
+      <div class="chips du-chips">${[["action", `Needs action (${n("notstarted") + n("incomplete") + n("wrong")})`], ["notstarted", `Not started (${n("notstarted")})`], ["incomplete", `Incomplete (${n("incomplete")})`], ["wrong", `Mostly wrong (${n("wrong")})`], ["complete", `Complete (${n("complete")})`], ...(n("check") ? [["check", `Handed in: check (${n("check")})`]] : []), ["excused", `Excused (${n("excused")})`], ["all", "Everyone"]].map(([v, l]) => `<button type="button" data-st="${v}" aria-pressed="${F.status === v}">${E(l)}</button>`).join("")}</div>
       ${F.cls ? classCard(F.cls) : `<div class="card du-hint">Choose a class to set lessons, change deadlines, put each student in a category and turn on auto-set.</div>`}
       <div class="card du-list">${!D.sets.filter((s) => !F.cls || s.cls === F.cls).length ? `<p class="muted">No lessons are set${F.cls ? ` for ${E(F.cls)}` : ""} yet.</p>` : !shown.length ? `<p class="muted">Nobody here. ${F.status === "action" ? "Everyone has done enough." : ""}</p>` :
         `${shown.filter(canAsk).length > 1 ? `<div class="lrow du-bulk"><span class="muted">${shown.filter(canAsk).length} students here still need to do something.</span><span class="sp"></span><button type="button" class="go" data-askall>Ask all ${shown.filter(canAsk).length} to finish</button></div>` : ""}<table class="du-t"><thead><tr><th>Student</th><th>Lesson</th><th>Deadline</th><th>Status</th><th>Still to do</th><th>Level</th><th></th></tr></thead><tbody>${shown.map(rowHTML).join("")}</tbody></table>`}</div>
@@ -90,10 +90,10 @@ const DUE = (() => {
   const canAsk = (r) => may(r.set.cls) && ["notstarted", "incomplete", "wrong"].includes(r.status);
   function rowHTML(r) {
     const c = r.set.cls, l = linkOf(r.set.lesson), wr = r.wrong.length ? `${r.wrong.length} wrong${r.pct !== null ? ` (${r.pct}% right)` : ""}` : r.pct !== null ? `${r.pct}% right` : "";
-    const stuck = r.status === "incomplete" ? missText(r) : E(r.status === "notstarted" ? (r.w ? "Opened, nothing answered" : "Not opened yet") : r.status === "wrong" ? `${wr}: ${r.wrong.slice(0, 6).map(qname).join(", ")}${r.wrong.length > 6 ? "…" : ""}` : wr);
+    const stuck = r.status === "check" ? `Handed in${r.handed > 1 ? ` ${r.handed} times` : ""}, but from before the platform recorded each question, so it can't tell what's missing. Open their book to check, or ask them to open the lesson once: it updates then.` : r.status === "incomplete" ? missText(r) : E(r.status === "notstarted" ? (r.w ? "Opened, nothing answered" : "Not opened yet") : r.status === "wrong" ? `${wr}: ${r.wrong.slice(0, 6).map(qname).join(", ")}${r.wrong.length > 6 ? "…" : ""}` : wr);
     return `<tr data-c="${E(c)}" data-n="${E(r.name)}" data-l="${E(r.set.lesson)}" class="du-${r.status}${r.overdue ? " late" : ""}"><td><b>${E(r.name)}</b>${F.cls ? "" : `<span class="muted"> ${E(c)}</span>`}</td><td><b>${E(r.set.lesson)}</b><div class="muted small">${E(((linkOf(r.set.lesson) || {}).title) || r.set.title || "")}</div></td>
       <td class="du-due">${E(when(r.set.due))}${r.overdue ? ` <span class="tag late">Overdue</span>` : ""}</td><td><span class="tag ${r.status}">${ST[r.status]}</span>${r.status !== "excused" && r.w ? `<div class="muted small">${r.handed ? `Handed in${r.handed > 1 ? ` ${r.handed} times` : ""}` : "Not handed in"}</div>` : ""}${r.asked ? `<div class="small du-asked">↻ ${r.asked.auto ? "Auto-set" : "Asked to finish"} ${E(new Date(r.asked.at).toLocaleDateString("en-GB", { day: "numeric", month: "short" }))}</div>` : ""}</td>
-      <td class="du-miss">${stuck}${r.status === "incomplete" && r.wrong.length ? `<div class="muted small">${E(wr)} so far</div>` : ""}${r.unmarked ? `<div class="muted small">${r.unmarked} waiting for your marking</div>` : ""}${r.old ? `<div class="muted small">From an older hand-in: practice tiers they didn't choose then aren't recorded. It updates when they next open the lesson.</div>` : ""}</td>
+      <td class="du-miss">${stuck}${r.status === "incomplete" && r.wrong.length ? `<div class="muted small">${E(wr)} so far</div>` : ""}${r.unmarked ? `<div class="muted small">${r.unmarked} waiting for your marking</div>` : ""}${r.old && r.status !== "check" ? `<div class="muted small">From an older hand-in: practice tiers they didn't choose then aren't recorded. It updates when they next open the lesson.</div>` : ""}</td>
       <td>${may(c) ? lvSel((D.students[c].find((x) => nk(c, x.name) === nk(c, r.name)) || {}).level, D.rules[c].level, `data-lv aria-label="Category for ${E(r.name)}"`) : E(LV[r.lv])}</td>
       <td class="du-act">${canAsk(r) ? `<button type="button" class="go du-ask" data-ask>${r.asked ? "Ask again" : "Ask them to finish this"}</button>` : ""}${may(c) ? `<button type="button" class="ghost dark" data-ex>${r.ex ? "Not excused" : "Excuse"}</button>` : ""}${l && l.url ? `<a class="ghost dark btn" href="${E(l.url)}#markq=${encodeURIComponent(c)}" target="_blank" rel="noopener">Mark questions</a>` : ""}</td></tr>`;
   }

@@ -7,7 +7,7 @@
  */
 const TEACHER_KEY_HERE = "CHANGE-THIS-WORD";   // your key. Type it here once: the script remembers it, so later versions can be pasted in without retyping it.
 const FOLDER_NAME = "JW Maths hand-ins";
-const SCRIPT_VERSION = "12 Dec 2026 v (relearn clears its sections; includes u, t, s, r, q, p, o, n, m, l, k, j and i)";
+const SCRIPT_VERSION = "12 Dec 2026 w (relearn attempts; hand-in keeps questions to relearn; includes v, u, t, s, r, q, p, o, n, m, l, k, j and i)";
 // where the lessons themselves come from: built once, then every lesson page fetches the current copy through this script
 const TEACHER_KEY = teacherKey();
 function teacherKey() { // a key typed on line 8 is saved; when line 8 still says CHANGE-THIS-WORD, the saved key is used
@@ -629,13 +629,16 @@ function qReply(d) {
 }
 // ---------- Relearn: the student went through the method, the common mistakes and new questions in the lesson's Relearn box ----------
 // done: 3 right in a row (and the harder one, if the class has it on): the question leaves their redo, To redo and Do next.
+// retry: done, but not on the first attempt (it was stuck before): on the To mark list so you know. Any earlier attempt's item is marked seen.
 // guessed: done, but with 3+ wrong picks or clicks too fast to read: cleared like done, and on the To mark list so you see it.
 // stuck: wrong 3 times in the box: it goes on the teacher's To mark list as "Still stuck after relearning".
 function relearnSave(d) {
   if (!canRead(d)) return { ok: false, error: "code" };
-  const cls = cleanCls(d.cls), name = cleanName(d.name), lesson = clean(d.lesson, 10).toUpperCase(), k = String(d.k || "").replace(/[^\w~-]/g, "").slice(0, 60), st = d.status === "stuck" ? "stuck" : d.status === "guessed" ? "guessed" : "done";
+  const cls = cleanCls(d.cls), name = cleanName(d.name), lesson = clean(d.lesson, 10).toUpperCase(), k = String(d.k || "").replace(/[^\w~-]/g, "").slice(0, 60), st = ["stuck", "guessed", "retry"].indexOf(d.status) >= 0 ? d.status : "done";
   if (!name || !lesson || !k) return { ok: false, error: "empty" };
-  const sh = sheetOf("Question feedback", QF_HEAD), id = newId(), row = [new Date(), cls, name, lesson, "", k, "relearn", String(d.text || "").slice(0, 3000), "", name, id, st, String(d.q || "").slice(0, 2000), String(d.a || "").slice(0, 500)];
+  const sh = sheetOf("Question feedback", QF_HEAD), id = newId();
+  { const v = sh.getDataRange().getValues(); for (let i = 1; i < v.length; i++) if (String(v[i][6]) === "relearn" && cleanCls(v[i][1]) === cls && nameKey(v[i][2]) === nameKey(name) && String(v[i][3]).toUpperCase() === lesson && String(v[i][5]).split("~")[0] === k.split("~")[0] && ["stuck", "guessed", "retry"].indexOf(String(v[i][11])) >= 0) sh.getRange(i + 1, 12).setValue("seen"); } // an earlier attempt: this one tells the story now
+  const row = [new Date(), cls, name, lesson, "", k, "relearn", String(d.text || "").slice(0, 3000), "", name, id, st, String(d.q || "").slice(0, 2000), String(d.a || "").slice(0, 500)];
   row.length = QF_HEAD.length; sh.appendRow(row);
   if (st !== "stuck") { const v = sh.getDataRange().getValues(); for (let i = 1; i < v.length; i++) if (String(v[i][6]) === "redo" && cleanCls(v[i][1]) === cls && nameKey(v[i][2]) === nameKey(name) && String(v[i][3]).toUpperCase() === lesson && String(v[i][5]).split("~")[0] === k.split("~")[0] && String(v[i][11] || "open") !== "done") sh.getRange(i + 1, 12).setValue("done");
     try { redoDropPart(cls, name, lesson, "q:" + k.split("~")[0]); } catch (e) { /* saved */ }
@@ -676,7 +679,10 @@ function redoCancel(d) {
 }
 function redoDoneOnHandin(cls, name, lesson) { // a hand-in after the request: done
   const sh = sheetOf("Redo", REDO_HEAD), v = sh.getDataRange().getValues();
-  for (let i = 1; i < v.length; i++) if (cleanCls(v[i][2]) === cls && nameKey(v[i][3]) === nameKey(name) && String(v[i][4]) === lesson && String(v[i][8] || "open") === "open") sh.getRange(i + 1, 9, 1, 2).setValues([["done", new Date()]]);
+  for (let i = 1; i < v.length; i++) if (cleanCls(v[i][2]) === cls && nameKey(v[i][3]) === nameKey(name) && String(v[i][4]) === lesson && String(v[i][8] || "open") === "open") {
+    // the sections are done by handing in again; a question to relearn stays until it's relearned
+    const left = String(v[i][6] || "").split(",").filter(function (p) { return /^q:/.test(p); });
+    if (left.length) sh.getRange(i + 1, 7).setValue(left.join(",")); else sh.getRange(i + 1, 9, 1, 2).setValues([["done", new Date()]]); }
 }
 const mineOf = function (cls, name) { return function (r) { return r.cls === cleanCls(cls) && nameKey(r.name) === nameKey(name); }; };
 
@@ -1647,7 +1653,7 @@ function rosterFor(w) {
   Object.keys(lists).sort().forEach(function (c) { if (!maySee(w, c)) return; const ow = own[c] || ou;
     out.push({ cls: c, owner: ow, ownerName: ow === ou ? "Owner" : acc[ow] || ow, mine: ow === w.user || (w.role === "owner" && !own[c]),
       students: lists[c].map(function (n) { const k = c + "|" + nameKey(n), mine = qf.filter(function (x) { return x.cls === c && nameKey(x.name) === nameKey(n); });
-        return { name: n, h: handed[k] || {}, p: pct[k] || {}, need: mine.filter(function (x) { return (x.kind === "fixans" || x.kind === "redoans") && x.status === "waiting" || x.kind === "reply" && x.status === "new" || x.kind === "skip" && x.status === "asked" || x.kind === "relearn" && (x.status === "stuck" || x.status === "guessed"); }).length, wait: mine.filter(function (x) { return x.kind === "fix" && x.status === "open"; }).length }; }) }); });
+        return { name: n, h: handed[k] || {}, p: pct[k] || {}, need: mine.filter(function (x) { return (x.kind === "fixans" || x.kind === "redoans") && x.status === "waiting" || x.kind === "reply" && x.status === "new" || x.kind === "skip" && x.status === "asked" || x.kind === "relearn" && (x.status === "stuck" || x.status === "guessed" || x.status === "retry"); }).length, wait: mine.filter(function (x) { return x.kind === "fix" && x.status === "open"; }).length }; }) }); });
   return out;
 }
 // one student's book for one unit: the latest hand-in of each lesson, in lesson order

@@ -5180,10 +5180,10 @@ const RELEARN = (() => {
   const gHTML = (g, px) => { if (!g) return ""; try { return `<div class="rl-g svgwrap">${graph(g, px || 240)}</div>`; } catch (e) { return ""; } };
   const firstPut = (o) => { const l = (o.log || []).filter((x) => x && Array.isArray(x.v)).slice(-1)[0]; return l ? l.v.join(", ") : ""; };
   function post(b, S) {
-    if (!LIVE.url || S.sent) return; const o = was(b) || {}, ql = S.q.log.map((x) => (x.ok ? "✓" : "✗")).join(" "), mk = Object.values(S.k.res || {}).filter(Boolean), gx = slips(S), gs = S.end === "done" && guessed(S);
-    const text = [S.end === "done" ? (gs ? `RELEARNED, BUT GUESSED: ${need(S)} right in a row in the end.` : `Relearned: ${need(S)} right in a row.`) : "Relearn: still stuck.", `Method: ${gx.m ? gx.m + " wrong pick" + (gx.m === 1 ? "" : "s") + " (answer shown)" : "all right first time"}.`,
+    if (!LIVE.url || S.sent) return; const o = was(b) || {}, ql = S.q.log.map((x) => (x.ok ? "✓" : "✗")).join(" "), mk = Object.values(S.k.res || {}).filter(Boolean), gx = slips(S), gs = S.end === "done" && guessed(S), at = (S.tries || 0) + 1, atx = at > 1 ? ` on attempt ${at} (stuck ${at - 1} time${at === 2 ? "" : "s"} before)` : "";
+    const text = [S.end === "done" ? (gs ? `RELEARNED${atx.toUpperCase()}, BUT GUESSED: ${need(S)} right in a row in the end.` : `Relearned${atx}: ${need(S)} right in a row.`) : `Relearn: still stuck${at > 1 ? ` (attempt ${at})` : ""}.`, `Method: ${gx.m ? gx.m + " wrong pick" + (gx.m === 1 ? "" : "s") + " (answer shown)" : "all right first time"}.`,
       mk.length ? `Common mistakes: ${mk.filter((x) => x.first).length} of ${mk.length} right first time.` : "", gx.f ? `Clicked too fast to read: ${gx.f} time${gx.f === 1 ? "" : "s"}.` : "", `Questions: ${ql}${S.q.log.length ? "" : "none"}.`, S.up ? `Harder one (${S.up.level}): ${S.up.ok ? "right" : "not yet"}.` : ""].filter(Boolean).join("\n");
-    fetch(LIVE.url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(Object.assign({ t: "relearn", cls: state.cls || "", name: state.name, lesson: L.id, k: b, status: S.end === "done" && guessed(S) ? "guessed" : S.end, text, drop: dropOf(b, S), q: o.q || "", a: o.a || "" }, state.code ? { code: state.code } : {})) })
+    fetch(LIVE.url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(Object.assign({ t: "relearn", cls: state.cls || "", name: state.name, lesson: L.id, k: b, status: S.end === "done" ? (guessed(S) ? "guessed" : (S.tries || 0) > 0 ? "retry" : "done") : S.end, n: (S.tries || 0) + 1, text, drop: dropOf(b, S), q: o.q || "", a: o.a || "" }, state.code ? { code: state.code } : {})) })
       .then((r) => r.json()).then((j) => { if (j && j.ok) { S.sent = Date.now(); save(); } }).catch(() => { /* sent again next time the lesson opens */ });
   }
   function dropOf(b, S) { if (S.end !== "done") return []; const SQ = state.redoSecQ || {}, out = [];
@@ -5420,7 +5420,7 @@ document.addEventListener("click", (e) => {
 function uiAsk(msg, yes = "Yes", no = "Cancel") {
   return new Promise((res) => {
     const d = document.createElement("div"); d.className = "ui-ask"; d.setAttribute("role", "alertdialog"); d.setAttribute("aria-modal", "true");
-    d.innerHTML = `<div class="ui-ask-box"><p>${esc(msg)}</p><div class="ui-ask-b">${no ? `<button type="button" data-n>${esc(no)}</button>` : ""}<button type="button" data-y class="y">${esc(yes)}</button></div></div>`;
+    d.innerHTML = `<div class="ui-ask-box${no ? "" : " one"}"><p>${esc(msg)}</p><div class="ui-ask-b">${no ? `<button type="button" data-n>${esc(no)}</button>` : ""}<button type="button" data-y class="y">${esc(yes)}</button></div></div>`;
     const k = (e) => { if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); done(false); } };
     const done = (v) => { d.remove(); removeEventListener("keydown", k, true); res(v); };
     d.querySelector("[data-y]").onclick = () => done(true);
@@ -5465,6 +5465,7 @@ const BOARD = (() => {
 .ui-ask-box { background: #fff; border: 2px solid var(--ink); border-radius: 14px; padding: 20px 22px 16px; width: min(460px, 100%); box-shadow: 0 12px 36px rgba(0,0,0,.3); }
 .ui-ask-box p { margin: 0 0 16px; font: 700 18px/1.4 var(--body); color: var(--ink); }
 .ui-ask-b { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+.ui-ask-box.one { width: auto; max-width: min(460px, 100%); text-align: center; } .ui-ask-box.one .ui-ask-b { justify-content: center; }
 .ui-ask-b button { font: 800 15px var(--body); padding: 8px 16px; border: 2px solid var(--ink); border-radius: 10px; background: #fff; color: var(--ink); cursor: pointer; }
 .ui-ask-b button.y { background: var(--ink); color: #fff; }
 .sb-ov { position: fixed; inset: 0; z-index: 9800; background: rgba(20,24,44,.55); display: flex; align-items: center; justify-content: center; padding: 10px; }
@@ -8091,7 +8092,7 @@ if (STUDENT_ONLY) {
 // open in the view last used on this device; a new device (a student's) opens in the student view
 let lastMode = null; try { lastMode = localStorage.getItem(`${LID}-mode`); } catch (e) { /* storage not available */ }
 setMode(MIRROR ? "student" : location.hash.startsWith("#student") ? "student" : location.hash.startsWith("#teacher") ? "teacher" : lastMode || "student");
-try { const back = sessionStorage.getItem("jw-restored"); if (back !== null) { sessionStorage.removeItem("jw-restored"); if (back === "1") setTimeout(() => uiNote("✓ Your work from earlier is back, just as you left it."), 700); } } catch (e) { /* none */ }
+try { const back = sessionStorage.getItem("jw-restored"); if (back !== null) { sessionStorage.removeItem("jw-restored"); if (back === "1" && !window.RL_MODE) setTimeout(() => uiNote("✓ Your work from earlier is back, just as you left it."), 700); } } catch (e) { /* none */ }
 if (MIRROR) {
   document.documentElement.classList.add("mirror");
   const ms = document.createElement("style"); ms.textContent = "html.mirror body::after{content:'';position:fixed;inset:0;z-index:2147483647} html.mirror #livebar{display:none!important} html.mirror{scroll-behavior:auto!important}"; document.head.appendChild(ms);
