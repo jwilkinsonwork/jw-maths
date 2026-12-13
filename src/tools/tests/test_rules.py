@@ -672,6 +672,15 @@ o("U12-L8", "m", "0-yellow-0", "all", 1, mv="easy", why="one step: a distance al
 o("U12-L8", "m", "1-yellow-0", "drop", why="a yes/no style count: it's in the circles judgement"); o("U12-L8", "m", "1-yellow-1", "all", 2, why="both crossings, then the side"); o("U12-L8", "m", "1-yellow-2", "all", 1)
 o("U12-L8", "h", "0-red-0", "all", 2, why="both crossings, then which side of P"); o("U12-L8", "h", "0-red-1", "all", 2, why="just touching: the top and bottom (or sides) of the circle"); o("U12-L8", "h", "0-red-2", "all", 3, why="both crossings, the bearing range, then pick one")
 o("U12-L8", "h", "1-red-0", "one", 2, why="add the distances, compare with AB"); o("U12-L8", "h", "1-red-1", "all", 2, why="both crossings, then the bearing range"); o("U12-L8", "h", "1-red-2", "drop", why="the same skill as the stepped two-circle question")
+# ================= Unit 13 Circles =================
+# U13-L1 Anatomy of a circle
+o("U13-L1", "*", "x-", "drop", why=DUP)
+o("U13-L1", "e", "0-green-0", "one", 1); o("U13-L1", "e", "0-green-1", "one", 1); o("U13-L1", "e", "0-green-2", "drop", why="the same skill as 0-yellow-0")
+o("U13-L1", "e", "1-green-0", "drop", why="the answer is always the two radii"); o("U13-L1", "e", "1-green-1", "drop", why="a step of the stepped angle question"); o("U13-L1", "e", "1-green-2", "one", 1)
+o("U13-L1", "m", "0-yellow-0", "one", 1, mv="easy", why="one step: doubling"); o("U13-L1", "m", "0-yellow-1", "one", 1, mv="easy", why="one step: halving"); o("U13-L1", "m", "0-yellow-2", "drop", why="a yes/no box on its own: it's in the chord judgement")
+o("U13-L1", "m", "1-yellow-0", "one", 1); o("U13-L1", "m", "1-yellow-1", "one", 2, why="the other base angle, then 180 − both"); o("U13-L1", "m", "1-yellow-2", "one", 1)
+o("U13-L1", "h", "0-red-0", "one", 2, why="change a diameter to a radius, then subtract"); o("U13-L1", "h", "0-red-1", "one", 2, why="length and width in diameters, then the perimeter"); o("U13-L1", "h", "0-red-2", "one", 1, mv="medium", why="one idea: the longest chord is the diameter")
+o("U13-L1", "h", "1-red-0", "one", 2, why="see six equilateral triangles, then the perimeter"); o("U13-L1", "h", "1-red-1", "one", 2, why="see that every side is a radius"); o("U13-L1", "h", "1-red-2", "drop", why="the same skill as the stepped angle question")
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -2658,6 +2667,63 @@ def j_U12L8_two():
     return J("j-U12L8-two", 2, q, right, "Number of points", n, f"{r} + {r} = {2 * r}, " + ("more than" if n == 2 else "the same as" if n == 1 else "less than") + f" {d}: " + ("they cross twice" if n == 2 else "they just touch once" if n == 1 else "they never meet") + f", so {who} is {'right' if right else 'wrong'}.", "Add the two radii and compare with AB.")
 STEPS2.update({"U12-L7": [(s_U12L7_angle, "hard")], "U12-L8": [(s_U12L8_two, "hard")]})
 GENS2.update({"U12-L7": [(j_U12L7_meet, "medium")], "U12-L8": [(j_U12L8_two, "medium")]})
+def s_U13L1_abc():
+    x = rng.choice(range(50, 170, 10)); y = rng.choice(range(50, 170, 10))
+    if not 180 < x + y < 340: return None
+    a, c = (180 - x) // 2, (180 - y) // 2
+    q = f"O is the centre. A, B and C are on the circle, with O inside triangle ABC. Angle AOB = {x}° and angle BOC = {y}°. Find angle ABC."
+    if a + c in nums_in(q) or a in nums_in(q) or c in nums_in(q): return None
+    return STP("st-U13L1-abc", 2, q, [("Angle OBA (°)", a, "triangle OAB is isosceles: (180 − angle AOB) ÷ 2"), ("Angle OBC (°)", c, "triangle OBC is isosceles too")], ("Angle ABC (°)", a + c), "s[0]+s[1]",
+        "OA = OB = OC: each triangle with two radii is isosceles. Find the base angle at B in each, then add.", f"Angle OBA = (180 − {x}) ÷ 2 = {a}°. Angle OBC = (180 − {y}) ÷ 2 = {c}°. Angle ABC = {a} + {c} = {a + c}°.", wd=1)
+def j_U13L1_chord():
+    who = rng.choice(NAMES); r = rng.choice([x / 2 for x in range(6, 31)]); d = 2 * r; c = rng.choice([d - 2, d - 1, d - 0.5, d + 0.5, d + 1, d + 2]); right = c <= d
+    fr_ = lambda v: int(v) if float(v).is_integer() else v
+    q = f"A circle has radius {fr_(r)} cm. {who} says it has a chord {fr_(c)} cm long. Could {who} be right? What is the length of the longest chord?"
+    if d in nums_in(q): return None
+    return J("j-U13L1-chord", 1, q, right, "Longest chord (cm)", fr_(d), f"The longest chord is the diameter: 2 × {fr_(r)} = {fr_(d)} cm. {fr_(c)} cm is {'not more than that, so ' + who + ' could be right' if right else 'longer than that, so ' + who + ' is wrong'}.", "What is the longest chord of any circle?")
+def _cf(v): return int(v) if float(v).is_integer() else v
+def s_U13L1_base():
+    th = rng.choice(range(20, 170, 10)); q = f"O is the centre. A and B are on the circle. Angle AOB = {th}°. Find angle OAB."
+    if (180 - th) // 2 in nums_in(q) or 180 - th in nums_in(q): return None
+    return STP("st-U13L1-base", 2, q, [("The two base angles together (°)", 180 - th, f"180 − {th}")], ("Angle OAB (°)", (180 - th) // 2), "s[0]/2",
+        "OA = OB (radii), so triangle OAB is isosceles: its base angles are equal.", f"180 − {th} = {180 - th}. The two base angles are equal: {180 - th} ÷ 2 = {(180 - th) // 2}°.", wd=1)
+def s_U13L1_rect():
+    n = rng.choice([2, 3, 4, 5]); r = rng.choice([1.5, 2, 2.5, 3, 3.5, 4, 5]); d = 2 * r; Lg = n * d; P_ = 2 * (Lg + d)
+    q = f"{['', '', 'Two', 'Three', 'Four', 'Five'][n]} circles, each of radius {_cf(r)} cm, sit in a row, touching, inside a rectangle that fits them exactly. Find the perimeter of the rectangle."
+    if _cf(P_) in nums_in(q) or _cf(Lg) in nums_in(q): return None
+    return STP("st-U13L1-rect", 1, q, [("Length of the rectangle (cm)", _cf(Lg), f"{n} diameters of {_cf(d)} cm"), ("Width of the rectangle (cm)", _cf(d), "one diameter")], ("Perimeter (cm)", _cf(P_)), "2*(s[0]+s[1])",
+        "Each circle takes up one diameter of the length. The width is one diameter.", f"Diameter = {_cf(d)} cm. Length = {n} × {_cf(d)} = {_cf(Lg)} cm, width = {_cf(d)} cm. Perimeter = 2 × ({_cf(Lg)} + {_cf(d)}) = {_cf(P_)} cm.", wd=1)
+def s_U13L1_per():
+    r = rng.choice(range(4, 16)); ab = rng.choice(range(2, 2 * r)); P_ = 2 * r + ab
+    q = f"O is the centre. Triangle OAB has perimeter {P_} cm and the chord AB is {ab} cm. Find the radius."
+    if r in nums_in(q) or 2 * r in nums_in(q): return None
+    return STP("st-U13L1-per", 2, q, [("OA + OB (cm)", 2 * r, f"{P_} − {ab}")], ("Radius (cm)", r), "s[0]/2",
+        "OA and OB are both radii, so they are equal.", f"OA + OB = {P_} − {ab} = {2 * r} cm. They are equal: {2 * r} ÷ 2 = {r} cm.", wd=1)
+def s_U13L1_hex():
+    d = rng.choice(range(5, 31)); r = d / 2; q = f"A regular hexagon has its six corners on a circle of diameter {d} cm. Find the perimeter of the hexagon."
+    if _cf(6 * r) in nums_in(q): return None
+    return STP("st-U13L1-hex", 2, q, [("Radius (cm)", _cf(r), f"{d} ÷ 2")], ("Perimeter (cm)", _cf(6 * r)), "6*s[0]",
+        "Join the centre to the corners: six equilateral triangles, so each side of the hexagon is a radius.", f"Radius = {d} ÷ 2 = {_cf(r)} cm. Each side is a radius: 6 × {_cf(r)} = {_cf(6 * r)} cm.", wd=1)
+def s_U13L1_ring():
+    d1 = rng.choice(range(4, 14, 2)); d2 = rng.choice(range(d1 + 4, 31, 2)); g = (d2 - d1) // 2
+    q = f"Two circles have the same centre. Their diameters are {d1} cm and {d2} cm. How far apart are the two circles?"
+    if g in nums_in(q) or d2 - d1 in nums_in(q): return None
+    return STP("st-U13L1-ring", 2, q, [("Radius of the small circle (cm)", d1 // 2, f"{d1} ÷ 2"), ("Radius of the big circle (cm)", d2 // 2, f"{d2} ÷ 2")], ("Distance apart (cm)", g), "s[1]-s[0]",
+        "Both radii start at the centre, so the gap is the difference between the radii.", f"Radii: {d1 // 2} cm and {d2 // 2} cm. {d2 // 2} − {d1 // 2} = {g} cm.", wd=1)
+def j_U13L1_equi():
+    who = rng.choice(NAMES); r = rng.choice([x / 2 for x in range(4, 25)]); right = rng.random() < 0.5
+    claim = "triangle ABC is equilateral" if right else "triangle ABC is isosceles but not equilateral"
+    q = f"Two circles of radius {_cf(r)} cm pass through each other's centres A and B. They cross at C. {who} says {claim}. Is {who} right? What is the perimeter of triangle ABC?"
+    if _cf(3 * r) in nums_in(q): return None
+    return J("j-U13L1-equi", 2, q, right, "Perimeter (cm)", _cf(3 * r), f"AB, AC and BC are all radii of {_cf(r)} cm, so triangle ABC is equilateral: {who} is {'right' if right else 'wrong'}. Perimeter = 3 × {_cf(r)} = {_cf(3 * r)} cm.", "Which of AB, AC and BC are radii?")
+def x_U13_ratio():
+    a, b = rng.choice([(1, 2), (2, 3), (3, 4), (2, 5), (3, 5), (1, 3)]); k = rng.choice(range(1, 6)); R_ = b * k; D = 2 * R_
+    q = f"The radii of two circles are in the ratio {a} : {b}. The bigger circle has diameter {D} cm. Find the radius of the smaller circle."
+    if a * k in nums_in(q) or R_ in nums_in(q): return None
+    return STP("xt-U13-ratio", 2, q, [("Radius of the bigger circle (cm)", R_, f"{D} ÷ 2"), ("One part (cm)", k, f"{R_} ÷ {b}")], ("Radius of the smaller circle (cm)", a * k), f"s[1]*{a}",
+        "Halve the diameter to get the radius, then share it in the ratio.", f"Bigger radius = {D} ÷ 2 = {R_} cm = {b} parts, so one part = {k} cm. Smaller radius = {a} × {k} = {a * k} cm.", ao="P", xt=1, needs=["U13-L1"])
+STEPS2.update({"U13-L1": [(s_U13L1_base, "medium"), (s_U13L1_rect, "medium"), (s_U13L1_per, "medium"), (s_U13L1_abc, "hard"), (s_U13L1_hex, "hard"), (s_U13L1_ring, "hard")]})
+GENS2.update({"U13-L1": [(j_U13L1_chord, "medium"), (j_U13L1_equi, "hard")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():
@@ -2696,7 +2762,7 @@ def x_tri_bounds():  # non-calculator: only the base is rounded; the height is e
     return STP("xt-tri-bounds", 2, f"A triangle has a base of {base} cm, to the nearest cm, and a height of exactly {h} cm. What is the {nm} bound of its area?",
         [(f"{nm.capitalize()} bound of the base (cm)", bb, "bound of the base")], (f"{nm.capitalize()} bound of the area (cm²)", area), f"s[0]*{h}/2",
         f"Only the base was rounded: use its {nm} bound in base × height ÷ 2.", f"{f(bb)} × {h} ÷ 2 = {f(area)} cm².", wd=0, ao="P", xt=1, needs=["U5-L2", "U5-L8"])
-CROSS = [x_graph_bounds, x_graph_est, x_gradient_est, x_patio, x_lawn, x_tri_bounds, x_ratio_est, x_line_est, x_paint_area, x_U9_survey, x_U10_cars, x_U11_frame, x_U12_drone]
+CROSS = [x_graph_bounds, x_graph_est, x_gradient_est, x_patio, x_lawn, x_tri_bounds, x_ratio_est, x_line_est, x_paint_area, x_U9_survey, x_U10_cars, x_U11_frame, x_U12_drone, x_U13_ratio]
 
 # ---------------- "give an example" reasoning: many right answers, each checked against the rule ----------------
 def EX(slot, lo, q, lab, ins, outs, eg, h, whole=0, dp=None):

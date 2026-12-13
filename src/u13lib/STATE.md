@@ -1,0 +1,20 @@
+# Unit 13 build state (Circles, 8 lessons)
+Workflow per lesson: as Unit 12 (u12lib/STATE.md): make_u13lN.py (u13lib/common.py + kw.py + drawN.py) → u13-lN.lesson.js → u13-lN.checks.js → build → /tmp/bu/tu6.py u13-lN (render) →
+/tmp/bu/tsimN (similar questions) → marking test /tmp/bu/tu13sN.py → make_tests.py u13 <lessons> → raw_bank_u13.json → test_rules (Unit 13 section) → node sim13.js → /tmp/bank/make_bank.py u13-lN →
+recap_bank → publish.py (PAGES; TESTS has u13-test) → Drive upload + manifest → STATE → sync_github (copy test_rules/make_tests/sim13 to tools/tests).
+Programme of study: /home/claude/ks3_pos.txt (text of KS3_Detailed_Programme_of_Study.pdf; NOT in the repo). Year 8 Unit 13 at lines ~2219–2290.
+u13.common.js = u12.common.js + EXTRA_GRAPHS circ (circle diagram, aria-label "Circle diagram") + CIRC(o), OC(c, r, deg), ANG(p, q). Maths coordinates, degrees anticlockwise from east.
+ circ spec: circles [{c, r, col, w, dash, fill}], pts [{n, at, lab, lp, dot, ls}], segs [{a, b, c, w, dash, t, side, ticks, tf (label position 0..1)}], arcs [{c, r, from, to, col, w, t}],
+ sectors [{c, r, from, to, fill, t}], csegs [{c, r, from, to, fill, t}] (cut off by a chord), angs [{at, a, b, t, r, right, c}] (smaller angle), texts, box, aspect, pad.
+Python u13lib/common.py = u12 common + oc(c, r, d), circ(**o), num(v). build.py: u13 uses mathfmt_u11. make_tests svgOf includes circ.
+Do Now pointers (Y = previous lesson, W = 4 back, M = 16 back, Yr = Y7 U14 L5.. then Y7 U15):
+ L1: U12 L8 / U12 L5 / U11 L5 / Y7 U14 L5 Comparing fractions I;  L2: U13 L1 / U12 L6 / U11 L6 / Y7 U14 L6 Comparing fractions II
+ L3: U13 L2 / U12 L7 / U11 L7 / Y7 U14 L7 Ordering decimal fractions;  L4: U13 L3 / U12 L8 / U11 L8 / Y7 U14 L8 Mixed comparisons
+ L5: U13 L4 / U13 L1 / U11 L9 / Y7 U15 L1 Modelling multiplication I;  L6: U13 L5 / U13 L2 / U11 L10 / Y7 U15 L2 Modelling multiplication II
+ L7: U13 L6 / U13 L3 / U11 L11 / Y7 U15 L3 Multiplying fractions I;  L8: U13 L7 / U13 L4 / U11 L12 / Y7 U15 L4 Multiplying fractions II
+
+## U13-L1 Anatomy of a circle (released 13 Dec 2026, 03:01)
+- u13lib/draw1.py: anat(parts, lab, names), tri(theta, r, ab, at_o, at_a, names), two(r, rh), row(n, d). JS: ANATC1, TRIC1, TWOC1, ROWC1.
+- Part 1 parts of a circle (radius/diameter, name the part, longest chord); Part 2 shapes from circles (base angles, perimeter of OAB, two circles through centres). Problem "The flower".
+- Marking /tmp/bu/tu13s1.py all ✓. Test: o() rules; stepped s_U13L1_base/rect/per (medium), abc/hex/ring (hard); J j_U13L1_chord (medium), equi (hard); cross x_U13_ratio (needs U13-L1). sim13 L1-1 totals 26-27, none broken.
+- Released: u13-l1 dea48851b43e, u13-test 8ba01f5306b4, home e5b60062e29b, recap 51aa614bd6a1, manifest.

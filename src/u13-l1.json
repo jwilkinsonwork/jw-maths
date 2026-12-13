@@ -1,0 +1,2874 @@
+{
+ "id": "U13-L1",
+ "unit": "Year 8 · Circles",
+ "title": "Anatomy of a circle",
+ "objectives": [
+  {
+   "n": "1",
+   "short": "Parts",
+   "head": "The parts of a circle",
+   "text": "I can name the parts of a circle, and use the fact that the diameter is twice the radius.",
+   "pos": "Understand the anatomy of a circle; be able to identify and use features of a circle",
+   "cycle": "Part 1"
+  },
+  {
+   "n": "2",
+   "short": "Shapes",
+   "head": "Shapes from circles",
+   "text": "I can use the fact that every radius is the same length to find lengths and angles in shapes made from circles.",
+   "pos": "Be able to use circle properties to form shapes; experience reasoning geometrically",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: the parts of a circle"
+  ],
+  [
+   "24–39",
+   "Part 2: shapes from circles (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Compasses and rulers. Exit ticket B slips.",
+ "prereq": [
+  {
+   "title": "Circles",
+   "remind": "A circle is all the points the same distance from its centre.",
+   "eg": "draw one with compasses"
+  },
+  {
+   "title": "Angles in a triangle",
+   "remind": "The three angles of a triangle add up to 180°.",
+   "eg": "40° and 70° leave 70°"
+  },
+  {
+   "title": "Isosceles triangles",
+   "remind": "Two equal sides, and the two angles opposite them are equal.",
+   "eg": "base angles 70° and 70°"
+  }
+ ],
+ "explore": {
+  "title": "two radii and a chord",
+  "intro": "O is the centre. Move A and B round the circle, or change the radius. The panel shows the triangle OAB: its sides and its angles.",
+  "prompts": [
+   "What do you notice about angles OAB and OBA? Does it ever change?",
+   "Make angle AOB 180°. What is AB now?",
+   "How long can AB be? Why?",
+   "Make AB the same length as the radius. What is angle AOB?"
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Radius",
+   "meaning": "A straight line from the centre of a circle to the circle. Every radius of a circle is the same length.",
+   "eg": "radius 5 cm",
+   "match": "From the centre to the edge.",
+   "tr": {
+    "ar": "نصف القطر",
+    "bn": "ব্যাসার্ধ",
+    "zh": "半径",
+    "fr": "Rayon",
+    "pl": "Promień",
+    "pt": "Raio",
+    "ro": "Rază",
+    "es": "Radio",
+    "tr": "Yarıçap",
+    "uk": "Радіус",
+    "ur": "رداس"
+   }
+  },
+  {
+   "word": "Diameter",
+   "meaning": "A straight line across a circle through the centre. It is twice the radius.",
+   "eg": "radius 5 cm, so diameter 10 cm",
+   "match": "Across the circle through the centre: 2 radii.",
+   "tr": {
+    "ar": "القطر",
+    "bn": "ব্যাস",
+    "zh": "直径",
+    "fr": "Diamètre",
+    "pl": "Średnica",
+    "pt": "Diâmetro",
+    "ro": "Diametru",
+    "es": "Diámetro",
+    "tr": "Çap",
+    "uk": "Діаметр",
+    "ur": "قطر"
+   }
+  },
+  {
+   "word": "Chord",
+   "meaning": "A straight line joining two points on a circle. The diameter is the longest chord.",
+   "eg": "AB joins two points on the circle",
+   "match": "A line joining two points on the circle.",
+   "tr": {
+    "ar": "وتر",
+    "bn": "জ্যা",
+    "zh": "弦",
+    "fr": "Corde",
+    "pl": "Cięciwa",
+    "pt": "Corda",
+    "ro": "Coardă",
+    "es": "Cuerda",
+    "tr": "Kiriş",
+    "uk": "Хорда",
+    "ur": "وتر"
+   }
+  },
+  {
+   "word": "Arc",
+   "meaning": "Part of the circumference of a circle.",
+   "eg": "the curved edge of a slice of pizza",
+   "match": "Part of the way round a circle.",
+   "tr": {
+    "ar": "قوس",
+    "bn": "বৃত্তচাপ",
+    "zh": "弧",
+    "fr": "Arc",
+    "pl": "Łuk",
+    "pt": "Arco",
+    "ro": "Arc",
+    "es": "Arco",
+    "tr": "Yay",
+    "uk": "Дуга",
+    "ur": "قوس"
+   }
+  },
+  {
+   "word": "Isosceles triangle",
+   "meaning": "A triangle with two equal sides. The two angles opposite them (the base angles) are equal.",
+   "eg": "two radii and a chord",
+   "match": "Two equal sides, two equal angles.",
+   "tr": {
+    "ar": "مثلث متساوي الساقين",
+    "bn": "সমদ্বিবাহু ত্রিভুজ",
+    "zh": "等腰三角形",
+    "fr": "Triangle isocèle",
+    "pl": "Trójkąt równoramienny",
+    "pt": "Triângulo isósceles",
+    "ro": "Triunghi isoscel",
+    "es": "Triángulo isósceles",
+    "tr": "İkizkenar üçgen",
+    "uk": "Рівнобедрений трикутник",
+    "ur": "مساوی الساقین مثلث"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · U12 L8 Bearings and loci",
+   "q": "A and B are 8 km apart. How many points are 5 km from A and 5 km from B?",
+   "a": "2"
+  },
+  {
+   "tag": "LAST WEEK · U12 L5 Bearings: finding missing angles",
+   "q": "The bearing of B from A is 060°. Angle BAC = 50°, with C clockwise from B. Find the bearing of C from A.",
+   "a": "110°"
+  },
+  {
+   "tag": "LAST MONTH · U11 L5 Sum of interior angles of a polygon",
+   "q": "What is the sum of the interior angles of a hexagon?",
+   "a": "720°"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U14 L5 Comparing fractions I",
+   "q": "Which is bigger: ³⁄₇ or ³⁄₈?",
+   "a": "³⁄₇"
+  }
+ ],
+ "cycles": [
+  {
+   "short": "Parts",
+   "title": "The parts of a circle",
+   "los": "Objective 1",
+   "sectionAnim": "parts",
+   "concept": {
+    "title": "The anatomy of a circle",
+    "points": [
+     "The centre is the middle. Every point on the circle is the same distance from it: that distance is the radius.",
+     "A diameter goes across through the centre: it is 2 radii. A chord joins any two points on the circle; the diameter is the longest chord.",
+     "The circumference is the distance round; part of it is an arc. A sector is a slice between two radii; a segment is cut off by a chord. A tangent touches the circle once."
+    ],
+    "key": "Diameter = 2 × radius.",
+    "graph": {
+     "circ": {
+      "circles": [
+       {
+        "c": "O",
+        "r": 4
+       }
+      ],
+      "pts": [
+       {
+        "n": "O",
+        "at": [
+         0,
+         0
+        ],
+        "lp": 250
+       },
+       {
+        "n": "A",
+        "at": [
+         3.6252,
+         1.6905
+        ],
+        "lp": 25,
+        "lab": ""
+       },
+       {
+        "n": "B",
+        "at": [
+         -2.0,
+         3.4641
+        ],
+        "lp": 120,
+        "lab": ""
+       },
+       {
+        "n": "C",
+        "at": [
+         2.0,
+         -3.4641
+        ],
+        "lp": 300,
+        "lab": ""
+       },
+       {
+        "n": "D",
+        "at": [
+         -3.8637,
+         -1.0353
+        ],
+        "lp": 195,
+        "lab": ""
+       },
+       {
+        "n": "E",
+        "at": [
+         -1.0353,
+         -3.8637
+        ],
+        "lp": 255,
+        "lab": ""
+       },
+       {
+        "n": "F",
+        "at": [
+         1.6905,
+         3.6252
+        ],
+        "lp": 65,
+        "lab": ""
+       }
+      ],
+      "segs": [
+       {
+        "a": "O",
+        "b": "A",
+        "c": "#3E7BFA",
+        "w": 1.6,
+        "t": "radius",
+        "side": -1
+       },
+       {
+        "a": "B",
+        "b": "C",
+        "c": "#E5484D",
+        "w": 1.6,
+        "t": "diameter",
+        "side": 1,
+        "tf": 0.7
+       },
+       {
+        "a": "D",
+        "b": "E",
+        "c": "#0F9D8A",
+        "w": 1.6,
+        "t": "chord",
+        "side": 1
+       },
+       {
+        "a": [
+         -0.6659,
+         4.724
+        ],
+        "b": [
+         4.0469,
+         2.5264
+        ],
+        "c": "#8B5CF6",
+        "w": 1.6,
+        "t": "tangent",
+        "side": -1
+       }
+      ],
+      "pad": 1.8,
+      "sectors": [
+       {
+        "c": "O",
+        "r": 4,
+        "from": 130,
+        "to": 190,
+        "t": "sector"
+       }
+      ],
+      "csegs": [
+       {
+        "c": "O",
+        "r": 4,
+        "from": 280,
+        "to": 20,
+        "t": "segment"
+       }
+      ],
+      "arcs": [
+       {
+        "c": "O",
+        "r": 4,
+        "from": 340,
+        "to": 20,
+        "t": "arc"
+       }
+      ]
+     }
+    },
+    "notes": "Point at each part on the diagram as you say its name."
+   },
+   "pairs": [
+    {
+     "change": "radius and diameter.",
+     "method": {
+      "title": "Radius and diameter",
+      "steps": [
+       [
+        "The diameter is two radii.",
+        "d = 2r"
+       ],
+       [
+        "Put in what you know.",
+        "d = 2 × 7"
+       ],
+       [
+        "Work it out.",
+        "d = 14 cm"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A circle has radius 7 cm. Find its diameter.",
+      "steps": [
+       "d = 2r",
+       "d = 2 × 7",
+       "d = 14 cm"
+      ]
+     },
+     "wedo": {
+      "q": "A circle has diameter 18 cm. Find its radius.",
+      "steps": [
+       "d = 2r",
+       "18 = 2 × r",
+       "r = 9 cm"
+      ]
+     }
+    },
+    {
+     "change": "naming a part.",
+     "method": {
+      "title": "Name the part",
+      "steps": [
+       [
+        "Is it a line or a region? Where are its ends or edges?",
+        "a line, both ends on the circle"
+       ],
+       [
+        "Does it go through the centre?",
+        "no"
+       ],
+       [
+        "Name it.",
+        "a chord"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Name the line DE.",
+      "steps": [
+       "a line, both ends on the circle",
+       "no",
+       "a chord"
+      ],
+      "graph": {
+       "circ": {
+        "circles": [
+         {
+          "c": "O",
+          "r": 4
+         }
+        ],
+        "pts": [
+         {
+          "n": "O",
+          "at": [
+           0,
+           0
+          ],
+          "lp": 250
+         },
+         {
+          "n": "A",
+          "at": [
+           3.6252,
+           1.6905
+          ],
+          "lp": 25,
+          "lab": "A"
+         },
+         {
+          "n": "B",
+          "at": [
+           -2.0,
+           3.4641
+          ],
+          "lp": 120,
+          "lab": "B"
+         },
+         {
+          "n": "C",
+          "at": [
+           2.0,
+           -3.4641
+          ],
+          "lp": 300,
+          "lab": "C"
+         },
+         {
+          "n": "D",
+          "at": [
+           -3.8637,
+           -1.0353
+          ],
+          "lp": 195,
+          "lab": "D"
+         },
+         {
+          "n": "E",
+          "at": [
+           -1.0353,
+           -3.8637
+          ],
+          "lp": 255,
+          "lab": "E"
+         }
+        ],
+        "segs": [
+         {
+          "a": "O",
+          "b": "A",
+          "c": "#3E7BFA",
+          "w": 1.6,
+          "t": null,
+          "side": -1
+         },
+         {
+          "a": "B",
+          "b": "C",
+          "c": "#E5484D",
+          "w": 1.6,
+          "t": null,
+          "side": 1,
+          "tf": 0.7
+         },
+         {
+          "a": "D",
+          "b": "E",
+          "c": "#0F9D8A",
+          "w": 1.6,
+          "t": null,
+          "side": 1
+         }
+        ],
+        "pad": 1.8
+       }
+      }
+     },
+     "wedo": {
+      "q": "Name the shaded region.",
+      "steps": [
+       "a region: two radii and an arc",
+       "yes: it's a slice from the centre",
+       "a sector"
+      ],
+      "graph": {
+       "circ": {
+        "circles": [
+         {
+          "c": "O",
+          "r": 4
+         }
+        ],
+        "pts": [
+         {
+          "n": "O",
+          "at": [
+           0,
+           0
+          ],
+          "lp": 250
+         }
+        ],
+        "segs": [],
+        "pad": 1.8,
+        "sectors": [
+         {
+          "c": "O",
+          "r": 4,
+          "from": 130,
+          "to": 190,
+          "t": null
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "the longest chord.",
+     "method": {
+      "title": "Can the chord be that long?",
+      "steps": [
+       [
+        "The longest chord is the diameter.",
+        "2 × 6 = 12 cm"
+       ],
+       [
+        "Compare.",
+        "13 cm > 12 cm"
+       ],
+       [
+        "Decide.",
+        "No"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A circle has radius 6 cm. Can a chord be 13 cm long?",
+      "steps": [
+       "2 × 6 = 12 cm",
+       "13 cm > 12 cm",
+       "No"
+      ]
+     },
+     "wedo": {
+      "q": "A circle has radius 4.5 cm. Can a chord be 8 cm long?",
+      "steps": [
+       "2 × 4.5 = 9 cm",
+       "8 cm < 9 cm",
+       "Yes"
+      ]
+     }
+    }
+   ],
+   "cloze": {
+    "text": "The {radius} goes from the centre to the circle. The {diameter} goes across through the centre and is twice as long. A {chord} joins two points on the circle. Part of the circumference is an {arc}.",
+    "extra": [
+     "tangent",
+     "sector",
+     "half"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "Which is the longest chord of a circle?",
+     "opts": [
+      "The diameter",
+      "A radius",
+      "A tangent",
+      "An arc"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ It goes right across, through the centre",
+      "A radius is half a diameter",
+      "A tangent touches at one point: not a chord",
+      "An arc is curved: not a chord"
+     ],
+     "notes": ""
+    },
+    {
+     "q": "A circle has radius 4 cm. What is its diameter?",
+     "opts": [
+      "8 cm",
+      "2 cm",
+      "4 cm",
+      "16 cm"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 2 × 4",
+      "Halved it",
+      "That's the radius",
+      "Squared it"
+     ],
+     "notes": "Diameter = 2 × radius."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Ruby",
+     "task": "A circle has diameter 12 cm. Find its radius.",
+     "lines": [
+      "the radius is twice the diameter",
+      "2 × 12 = 24",
+      "the radius is 24 cm"
+     ],
+     "wrong": 0,
+     "why": "It's the other way round: the diameter is twice the radius. So the radius is half the diameter: 12 ÷ 2 = 6 cm.",
+     "fix": [
+      "the diameter is twice the radius",
+      "12 ÷ 2 = 6",
+      "the radius is 6 cm"
+     ],
+     "graph": {
+      "circ": {
+       "circles": [
+        {
+         "c": "O",
+         "r": 4
+        }
+       ],
+       "pts": [
+        {
+         "n": "O",
+         "at": [
+          0,
+          0
+         ],
+         "lp": 250
+        },
+        {
+         "n": "A",
+         "at": [
+          3.6252,
+          1.6905
+         ],
+         "lp": 25,
+         "lab": "A"
+        },
+        {
+         "n": "B",
+         "at": [
+          -2.0,
+          3.4641
+         ],
+         "lp": 120,
+         "lab": "B"
+        },
+        {
+         "n": "C",
+         "at": [
+          2.0,
+          -3.4641
+         ],
+         "lp": 300,
+         "lab": "C"
+        }
+       ],
+       "segs": [
+        {
+         "a": "O",
+         "b": "A",
+         "c": "#3E7BFA",
+         "w": 1.6,
+         "t": null,
+         "side": -1
+        },
+        {
+         "a": "B",
+         "b": "C",
+         "c": "#E5484D",
+         "w": 1.6,
+         "t": null,
+         "side": 1,
+         "tf": 0.7
+        }
+       ],
+       "pad": 1.8
+      }
+     },
+     "notes": "Check: the radius should be shorter than the diameter."
+    }
+   ],
+   "activity": {
+    "title": "The parts of a circle",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Use the diagram. O is the centre. What is the line OA called?",
+       "a": "A radius"
+      },
+      {
+       "q": "Use the diagram. What is the line BC called?",
+       "a": "A diameter"
+      },
+      {
+       "q": "Use the diagram. What is the line DE called?",
+       "a": "A chord"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "A circle has radius 8.5 cm. Find its diameter.",
+       "a": "17 cm"
+      },
+      {
+       "q": "A circle has diameter 23 cm. Find its radius.",
+       "a": "11.5 cm"
+      },
+      {
+       "q": "A circle has radius 5 cm. Can a chord be 11 cm long?",
+       "a": "No: the longest chord is 10 cm"
+      }
+     ],
+     "red": [
+      {
+       "q": "Two circles have the same centre. The small one has radius 3 cm. The big one has diameter 14 cm. How far apart are the two circles?",
+       "a": "4 cm"
+      },
+      {
+       "q": "Three circles, each of diameter 4 cm, sit in a row, touching, inside a rectangle that fits them exactly. Find the length of the rectangle.",
+       "a": "12 cm"
+      },
+      {
+       "q": "The longest chord of a circle is 10 cm. Find the radius.",
+       "a": "5 cm"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "circ": {
+      "circles": [
+       {
+        "c": "O",
+        "r": 4
+       }
+      ],
+      "pts": [
+       {
+        "n": "O",
+        "at": [
+         0,
+         0
+        ],
+        "lp": 250
+       },
+       {
+        "n": "A",
+        "at": [
+         3.6252,
+         1.6905
+        ],
+        "lp": 25,
+        "lab": "A"
+       },
+       {
+        "n": "B",
+        "at": [
+         -2.0,
+         3.4641
+        ],
+        "lp": 120,
+        "lab": "B"
+       },
+       {
+        "n": "C",
+        "at": [
+         2.0,
+         -3.4641
+        ],
+        "lp": 300,
+        "lab": "C"
+       },
+       {
+        "n": "D",
+        "at": [
+         -3.8637,
+         -1.0353
+        ],
+        "lp": 195,
+        "lab": "D"
+       },
+       {
+        "n": "E",
+        "at": [
+         -1.0353,
+         -3.8637
+        ],
+        "lp": 255,
+        "lab": "E"
+       }
+      ],
+      "segs": [
+       {
+        "a": "O",
+        "b": "A",
+        "c": "#3E7BFA",
+        "w": 1.6,
+        "t": null,
+        "side": -1
+       },
+       {
+        "a": "B",
+        "b": "C",
+        "c": "#E5484D",
+        "w": 1.6,
+        "t": null,
+        "side": 1,
+        "tf": 0.7
+       },
+       {
+        "a": "D",
+        "b": "E",
+        "c": "#0F9D8A",
+        "w": 1.6,
+        "t": null,
+        "side": 1
+       }
+      ],
+      "pad": 1.8
+     }
+    }
+   },
+   "hinge": {
+    "q": "A circle has diameter 15 cm. What is its radius?",
+    "opts": [
+     "7.5 cm",
+     "30 cm",
+     "15 cm",
+     "5 cm"
+    ],
+    "ans": "A",
+    "fs": "26",
+    "why": [
+     "✓ 15 ÷ 2",
+     "Doubled the diameter",
+     "That's the diameter",
+     "Divided by 3"
+    ],
+    "notes": "The radius is half the diameter."
+   }
+  },
+  {
+   "short": "Shapes",
+   "title": "Shapes from circles",
+   "los": "Objective 2",
+   "sectionAnim": "radii",
+   "concept": {
+    "title": "Every radius is equal",
+    "points": [
+     "Every radius of a circle is the same length.",
+     "Join the centre O to two points A and B on the circle: OA = OB. So triangle OAB is isosceles, and its base angles OAB and OBA are equal.",
+     "Two equal circles, each through the other's centre, make an equilateral triangle: every side is a radius, so every angle is 60°."
+    ],
+    "key": "Two radii and a chord make an isosceles triangle.",
+    "graph": {
+     "circ": {
+      "circles": [
+       {
+        "c": "O",
+        "r": 4
+       }
+      ],
+      "pts": [
+       {
+        "n": "O",
+        "at": [
+         0,
+         0
+        ],
+        "lp": 270
+       },
+       {
+        "n": "A",
+        "at": [
+         -1.6905,
+         3.6252
+        ],
+        "lp": 115.0
+       },
+       {
+        "n": "B",
+        "at": [
+         1.6905,
+         3.6252
+        ],
+        "lp": 65.0
+       }
+      ],
+      "segs": [
+       {
+        "a": "O",
+        "b": "A",
+        "c": "#3E7BFA",
+        "w": 1.4,
+        "ticks": 1,
+        "t": null,
+        "side": 1
+       },
+       {
+        "a": "O",
+        "b": "B",
+        "c": "#3E7BFA",
+        "w": 1.4,
+        "ticks": 1
+       },
+       {
+        "a": "A",
+        "b": "B",
+        "c": "#0F9D8A",
+        "w": 1.4,
+        "t": null,
+        "side": 1
+       }
+      ],
+      "angs": [
+       {
+        "at": "O",
+        "a": "A",
+        "b": "B",
+        "t": "50°",
+        "c": "#E5484D"
+       }
+      ],
+      "pad": 1.8
+     }
+    },
+    "notes": "The tick marks show OA = OB."
+   },
+   "pairs": [
+    {
+     "change": "the base angles.",
+     "method": {
+      "title": "Base angles",
+      "steps": [
+       [
+        "OA = OB (radii), so the base angles are equal.",
+        "OAB = OBA"
+       ],
+       [
+        "Take angle AOB from 180°.",
+        "180 − 70 = 110"
+       ],
+       [
+        "Share it between the two base angles.",
+        "110 ÷ 2 = 55°"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "O is the centre. Angle AOB = 70°. Find angle OAB.",
+      "steps": [
+       "OAB = OBA",
+       "180 − 70 = 110",
+       "110 ÷ 2 = 55°"
+      ],
+      "graph": {
+       "circ": {
+        "circles": [
+         {
+          "c": "O",
+          "r": 4
+         }
+        ],
+        "pts": [
+         {
+          "n": "O",
+          "at": [
+           0,
+           0
+          ],
+          "lp": 270
+         },
+         {
+          "n": "A",
+          "at": [
+           -2.2943,
+           3.2766
+          ],
+          "lp": 125.0
+         },
+         {
+          "n": "B",
+          "at": [
+           2.2943,
+           3.2766
+          ],
+          "lp": 55.0
+         }
+        ],
+        "segs": [
+         {
+          "a": "O",
+          "b": "A",
+          "c": "#3E7BFA",
+          "w": 1.4,
+          "ticks": 1,
+          "t": null,
+          "side": 1
+         },
+         {
+          "a": "O",
+          "b": "B",
+          "c": "#3E7BFA",
+          "w": 1.4,
+          "ticks": 1
+         },
+         {
+          "a": "A",
+          "b": "B",
+          "c": "#0F9D8A",
+          "w": 1.4,
+          "t": null,
+          "side": 1
+         }
+        ],
+        "angs": [
+         {
+          "at": "O",
+          "a": "A",
+          "b": "B",
+          "t": "70°",
+          "c": "#E5484D"
+         },
+         {
+          "at": "A",
+          "a": "O",
+          "b": "B",
+          "t": "?"
+         }
+        ],
+        "pad": 1.8
+       }
+      }
+     },
+     "wedo": {
+      "q": "O is the centre. Angle AOB = 100°. Find angle OAB.",
+      "steps": [
+       "OAB = OBA",
+       "180 − 100 = 80",
+       "80 ÷ 2 = 40°"
+      ],
+      "graph": {
+       "circ": {
+        "circles": [
+         {
+          "c": "O",
+          "r": 4
+         }
+        ],
+        "pts": [
+         {
+          "n": "O",
+          "at": [
+           0,
+           0
+          ],
+          "lp": 270
+         },
+         {
+          "n": "A",
+          "at": [
+           -3.0642,
+           2.5712
+          ],
+          "lp": 140.0
+         },
+         {
+          "n": "B",
+          "at": [
+           3.0642,
+           2.5712
+          ],
+          "lp": 40.0
+         }
+        ],
+        "segs": [
+         {
+          "a": "O",
+          "b": "A",
+          "c": "#3E7BFA",
+          "w": 1.4,
+          "ticks": 1,
+          "t": null,
+          "side": 1
+         },
+         {
+          "a": "O",
+          "b": "B",
+          "c": "#3E7BFA",
+          "w": 1.4,
+          "ticks": 1
+         },
+         {
+          "a": "A",
+          "b": "B",
+          "c": "#0F9D8A",
+          "w": 1.4,
+          "t": null,
+          "side": 1
+         }
+        ],
+        "angs": [
+         {
+          "at": "O",
+          "a": "A",
+          "b": "B",
+          "t": "100°",
+          "c": "#E5484D"
+         },
+         {
+          "at": "A",
+          "a": "O",
+          "b": "B",
+          "t": "?"
+         }
+        ],
+        "pad": 1.8
+       }
+      }
+     }
+    },
+    {
+     "change": "a perimeter.",
+     "method": {
+      "title": "Perimeter of OAB",
+      "steps": [
+       [
+        "OA and OB are radii.",
+        "5 cm each"
+       ],
+       [
+        "Add the three sides.",
+        "5 + 5 + 6"
+       ],
+       [
+        "The perimeter.",
+        "16 cm"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "O is the centre. The radius is 5 cm and the chord AB is 6 cm. Find the perimeter of triangle OAB.",
+      "steps": [
+       "5 cm each",
+       "5 + 5 + 6",
+       "16 cm"
+      ],
+      "graph": {
+       "circ": {
+        "circles": [
+         {
+          "c": "O",
+          "r": 4
+         }
+        ],
+        "pts": [
+         {
+          "n": "O",
+          "at": [
+           0,
+           0
+          ],
+          "lp": 270
+         },
+         {
+          "n": "A",
+          "at": [
+           -2.435,
+           3.1734
+          ],
+          "lp": 127.5
+         },
+         {
+          "n": "B",
+          "at": [
+           2.435,
+           3.1734
+          ],
+          "lp": 52.5
+         }
+        ],
+        "segs": [
+         {
+          "a": "O",
+          "b": "A",
+          "c": "#3E7BFA",
+          "w": 1.4,
+          "ticks": 1,
+          "t": "5 cm",
+          "side": 1
+         },
+         {
+          "a": "O",
+          "b": "B",
+          "c": "#3E7BFA",
+          "w": 1.4,
+          "ticks": 1
+         },
+         {
+          "a": "A",
+          "b": "B",
+          "c": "#0F9D8A",
+          "w": 1.4,
+          "t": "6 cm",
+          "side": 1
+         }
+        ],
+        "angs": [],
+        "pad": 1.8
+       }
+      }
+     },
+     "wedo": {
+      "q": "O is the centre. The radius is 7 cm and the chord AB is 9 cm. Find the perimeter of triangle OAB.",
+      "steps": [
+       "7 cm each",
+       "7 + 7 + 9",
+       "23 cm"
+      ],
+      "graph": {
+       "circ": {
+        "circles": [
+         {
+          "c": "O",
+          "r": 4
+         }
+        ],
+        "pts": [
+         {
+          "n": "O",
+          "at": [
+           0,
+           0
+          ],
+          "lp": 270
+         },
+         {
+          "n": "A",
+          "at": [
+           -2.5712,
+           3.0642
+          ],
+          "lp": 130.0
+         },
+         {
+          "n": "B",
+          "at": [
+           2.5712,
+           3.0642
+          ],
+          "lp": 50.0
+         }
+        ],
+        "segs": [
+         {
+          "a": "O",
+          "b": "A",
+          "c": "#3E7BFA",
+          "w": 1.4,
+          "ticks": 1,
+          "t": "7 cm",
+          "side": 1
+         },
+         {
+          "a": "O",
+          "b": "B",
+          "c": "#3E7BFA",
+          "w": 1.4,
+          "ticks": 1
+         },
+         {
+          "a": "A",
+          "b": "B",
+          "c": "#0F9D8A",
+          "w": 1.4,
+          "t": "9 cm",
+          "side": 1
+         }
+        ],
+        "angs": [],
+        "pad": 1.8
+       }
+      }
+     }
+    },
+    {
+     "change": "two circles.",
+     "method": {
+      "title": "Two circles through each other's centres",
+      "steps": [
+       [
+        "AB, AC and BC are all radii.",
+        "4 cm each"
+       ],
+       [
+        "So the triangle is equilateral.",
+        "every angle 60°"
+       ],
+       [
+        "The perimeter.",
+        "12 cm"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Two circles of radius 4 cm pass through each other's centres A and B. They cross at C. Find the perimeter of triangle ABC.",
+      "steps": [
+       "4 cm each",
+       "every angle 60°",
+       "12 cm"
+      ],
+      "graph": {
+       "circ": {
+        "circles": [
+         {
+          "c": "A",
+          "r": 4
+         },
+         {
+          "c": "B",
+          "r": 4
+         }
+        ],
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           0,
+           0
+          ],
+          "lp": 180
+         },
+         {
+          "n": "B",
+          "at": [
+           4,
+           0
+          ],
+          "lp": 0
+         },
+         {
+          "n": "C",
+          "at": [
+           2.0,
+           3.4641
+          ],
+          "lp": 90
+         },
+         {
+          "n": "D",
+          "at": [
+           2.0,
+           -3.4641
+          ],
+          "lp": 270
+         }
+        ],
+        "segs": [
+         {
+          "a": "A",
+          "b": "B",
+          "c": "#3E7BFA",
+          "w": 1.3
+         },
+         {
+          "a": "A",
+          "b": "C",
+          "c": "#3E7BFA",
+          "w": 1.3
+         },
+         {
+          "a": "B",
+          "b": "C",
+          "c": "#3E7BFA",
+          "w": 1.3
+         }
+        ],
+        "pad": 1.6,
+        "aspect": 1.35
+       }
+      }
+     },
+     "wedo": {
+      "q": "Two circles of radius 6.5 cm pass through each other's centres A and B. They cross at C. Find the perimeter of triangle ABC.",
+      "steps": [
+       "6.5 cm each",
+       "every angle 60°",
+       "19.5 cm"
+      ],
+      "graph": {
+       "circ": {
+        "circles": [
+         {
+          "c": "A",
+          "r": 6.5
+         },
+         {
+          "c": "B",
+          "r": 6.5
+         }
+        ],
+        "pts": [
+         {
+          "n": "A",
+          "at": [
+           0,
+           0
+          ],
+          "lp": 180
+         },
+         {
+          "n": "B",
+          "at": [
+           6.5,
+           0
+          ],
+          "lp": 0
+         },
+         {
+          "n": "C",
+          "at": [
+           3.25,
+           5.6292
+          ],
+          "lp": 90
+         },
+         {
+          "n": "D",
+          "at": [
+           3.25,
+           -5.6292
+          ],
+          "lp": 270
+         }
+        ],
+        "segs": [
+         {
+          "a": "A",
+          "b": "B",
+          "c": "#3E7BFA",
+          "w": 1.3
+         },
+         {
+          "a": "A",
+          "b": "C",
+          "c": "#3E7BFA",
+          "w": 1.3
+         },
+         {
+          "a": "B",
+          "b": "C",
+          "c": "#3E7BFA",
+          "w": 1.3
+         }
+        ],
+        "pad": 1.6,
+        "aspect": 1.35
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "Every radius of a circle is the same {length}, so a triangle made of two radii and a chord is {isosceles}. Its two {base} angles are equal. If every side is a radius, the triangle is {equilateral}.",
+    "extra": [
+     "scalene",
+     "right",
+     "longer"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "O is the centre and A, B are on the circle. Which is always true?",
+     "opts": [
+      "OA = OB",
+      "OA = AB",
+      "AB = 2 × OA",
+      "Angle AOB = 60°"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ Both are radii",
+      "Only when the triangle is equilateral",
+      "Only when AB is a diameter",
+      "It depends where A and B are"
+     ],
+     "notes": ""
+    },
+    {
+     "q": "Two circles of radius 5 cm pass through each other's centres A and B, and cross at C. Triangle ABC is…",
+     "opts": [
+      "equilateral",
+      "right-angled",
+      "scalene",
+      "isosceles but not equilateral"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ AB, AC and BC are all 5 cm radii",
+      "Its angles are all 60°",
+      "All three sides are equal",
+      "All three sides are equal, not just two"
+     ],
+     "notes": "Every side is a radius."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Amir",
+     "task": "O is the centre. Angle AOB = 70°. Find angle OAB.",
+     "lines": [
+      "triangle OAB is isosceles",
+      "180 − 70 = 110",
+      "so angle OAB = 110°"
+     ],
+     "wrong": 2,
+     "why": "110° is what's left for the two base angles together. They are equal, so each is 110 ÷ 2 = 55°.",
+     "fix": [
+      "triangle OAB is isosceles",
+      "180 − 70 = 110",
+      "110 ÷ 2 = 55, so angle OAB = 55°"
+     ],
+     "graph": {
+      "circ": {
+       "circles": [
+        {
+         "c": "O",
+         "r": 4
+        }
+       ],
+       "pts": [
+        {
+         "n": "O",
+         "at": [
+          0,
+          0
+         ],
+         "lp": 270
+        },
+        {
+         "n": "A",
+         "at": [
+          -2.2943,
+          3.2766
+         ],
+         "lp": 125.0
+        },
+        {
+         "n": "B",
+         "at": [
+          2.2943,
+          3.2766
+         ],
+         "lp": 55.0
+        }
+       ],
+       "segs": [
+        {
+         "a": "O",
+         "b": "A",
+         "c": "#3E7BFA",
+         "w": 1.4,
+         "ticks": 1,
+         "t": null,
+         "side": 1
+        },
+        {
+         "a": "O",
+         "b": "B",
+         "c": "#3E7BFA",
+         "w": 1.4,
+         "ticks": 1
+        },
+        {
+         "a": "A",
+         "b": "B",
+         "c": "#0F9D8A",
+         "w": 1.4,
+         "t": null,
+         "side": 1
+        }
+       ],
+       "angs": [
+        {
+         "at": "O",
+         "a": "A",
+         "b": "B",
+         "t": "70°",
+         "c": "#E5484D"
+        },
+        {
+         "at": "A",
+         "a": "O",
+         "b": "B",
+         "t": "?"
+        }
+       ],
+       "pad": 1.8
+      }
+     },
+     "notes": "Check: 70 + 55 + 55 = 180."
+    }
+   ],
+   "activity": {
+    "title": "Shapes from circles",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Use the diagram. O is the centre. Which two sides of triangle OAB are equal?",
+       "a": "OA and OB"
+      },
+      {
+       "q": "Use the diagram. Angle AOB = 50°. Find angle OAB.",
+       "a": "65°"
+      },
+      {
+       "q": "Use the diagram. The radius is 6 cm and AB is 5 cm. Find the perimeter of triangle OAB.",
+       "a": "17 cm"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "O is the centre. Angle AOB = 110°. Find angle OAB.",
+       "a": "35°"
+      },
+      {
+       "q": "O is the centre. Angle OAB = 25°. Find angle AOB.",
+       "a": "130°"
+      },
+      {
+       "q": "O is the centre. The radius is 9 cm and triangle OAB has perimeter 25 cm. Find AB.",
+       "a": "7 cm"
+      }
+     ],
+     "red": [
+      {
+       "q": "A regular hexagon has its six corners on a circle of radius 5 cm. Find the perimeter of the hexagon.",
+       "a": "30 cm"
+      },
+      {
+       "q": "Two circles of radius 3 cm pass through each other's centres A and B. They cross at C and D. Find the perimeter of ACBD.",
+       "a": "12 cm"
+      },
+      {
+       "q": "O is the centre. A, B and C are on the circle. Angle AOB = 90° and angle BOC = 120°. Find angle ABC.",
+       "a": "75°"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "circ": {
+      "circles": [
+       {
+        "c": "O",
+        "r": 4
+       }
+      ],
+      "pts": [
+       {
+        "n": "O",
+        "at": [
+         0,
+         0
+        ],
+        "lp": 270
+       },
+       {
+        "n": "A",
+        "at": [
+         -1.6905,
+         3.6252
+        ],
+        "lp": 115.0
+       },
+       {
+        "n": "B",
+        "at": [
+         1.6905,
+         3.6252
+        ],
+        "lp": 65.0
+       }
+      ],
+      "segs": [
+       {
+        "a": "O",
+        "b": "A",
+        "c": "#3E7BFA",
+        "w": 1.4,
+        "ticks": 1,
+        "t": null,
+        "side": 1
+       },
+       {
+        "a": "O",
+        "b": "B",
+        "c": "#3E7BFA",
+        "w": 1.4,
+        "ticks": 1
+       },
+       {
+        "a": "A",
+        "b": "B",
+        "c": "#0F9D8A",
+        "w": 1.4,
+        "t": null,
+        "side": 1
+       }
+      ],
+      "angs": [
+       {
+        "at": "O",
+        "a": "A",
+        "b": "B",
+        "t": "50°",
+        "c": "#E5484D"
+       }
+      ],
+      "pad": 1.8
+     }
+    }
+   },
+   "problem": {
+    "title": "The flower",
+    "context": "Seven circles, each of radius 2 cm. One is in the middle. The other six sit round it: each touches the middle circle and its two neighbours. Their six centres make a regular hexagon.",
+    "question": "(a) How far apart are the centres of two touching circles? (b) Find the perimeter of the hexagon. (c) How far is it from the middle centre to the furthest point of an outer circle?",
+    "think": [
+     "Two touching circles: from one centre to the touching point is a radius, then another radius to the other centre.",
+     "The hexagon's sides join centres of touching circles.",
+     "Middle centre → outer centre → the far edge of that circle."
+    ],
+    "graph": {
+     "circ": {
+      "circles": [
+       {
+        "c": [
+         0,
+         0
+        ],
+        "r": 2,
+        "col": "#3E7BFA"
+       },
+       {
+        "c": [
+         4.0,
+         0.0
+        ],
+        "r": 2,
+        "col": "#3E7BFA"
+       },
+       {
+        "c": [
+         2.0,
+         3.4641
+        ],
+        "r": 2,
+        "col": "#3E7BFA"
+       },
+       {
+        "c": [
+         -2.0,
+         3.4641
+        ],
+        "r": 2,
+        "col": "#3E7BFA"
+       },
+       {
+        "c": [
+         -4.0,
+         0.0
+        ],
+        "r": 2,
+        "col": "#3E7BFA"
+       },
+       {
+        "c": [
+         -2.0,
+         -3.4641
+        ],
+        "r": 2,
+        "col": "#3E7BFA"
+       },
+       {
+        "c": [
+         2.0,
+         -3.4641
+        ],
+        "r": 2,
+        "col": "#3E7BFA"
+       }
+      ],
+      "pts": [
+       {
+        "n": "M",
+        "at": [
+         0,
+         0
+        ],
+        "lp": 270
+       },
+       {
+        "n": "c0",
+        "at": [
+         4.0,
+         0.0
+        ],
+        "lab": ""
+       },
+       {
+        "n": "c1",
+        "at": [
+         2.0,
+         3.4641
+        ],
+        "lab": ""
+       },
+       {
+        "n": "c2",
+        "at": [
+         -2.0,
+         3.4641
+        ],
+        "lab": ""
+       },
+       {
+        "n": "c3",
+        "at": [
+         -4.0,
+         0.0
+        ],
+        "lab": ""
+       },
+       {
+        "n": "c4",
+        "at": [
+         -2.0,
+         -3.4641
+        ],
+        "lab": ""
+       },
+       {
+        "n": "c5",
+        "at": [
+         2.0,
+         -3.4641
+        ],
+        "lab": ""
+       }
+      ],
+      "segs": [
+       {
+        "a": [
+         4.0,
+         0.0
+        ],
+        "b": [
+         2.0,
+         3.4641
+        ],
+        "c": "#E5484D",
+        "w": 1.2,
+        "dash": true
+       },
+       {
+        "a": [
+         2.0,
+         3.4641
+        ],
+        "b": [
+         -2.0,
+         3.4641
+        ],
+        "c": "#E5484D",
+        "w": 1.2,
+        "dash": true
+       },
+       {
+        "a": [
+         -2.0,
+         3.4641
+        ],
+        "b": [
+         -4.0,
+         0.0
+        ],
+        "c": "#E5484D",
+        "w": 1.2,
+        "dash": true
+       },
+       {
+        "a": [
+         -4.0,
+         0.0
+        ],
+        "b": [
+         -2.0,
+         -3.4641
+        ],
+        "c": "#E5484D",
+        "w": 1.2,
+        "dash": true
+       },
+       {
+        "a": [
+         -2.0,
+         -3.4641
+        ],
+        "b": [
+         2.0,
+         -3.4641
+        ],
+        "c": "#E5484D",
+        "w": 1.2,
+        "dash": true
+       },
+       {
+        "a": [
+         2.0,
+         -3.4641
+        ],
+        "b": [
+         4.0,
+         -0.0
+        ],
+        "c": "#E5484D",
+        "w": 1.2,
+        "dash": true
+       }
+      ],
+      "pad": 1.0
+     }
+    },
+    "answer": [
+     "(a) 2 + 2 = 4 cm (a radius to the touching point, then another).",
+     "(b) 6 × 4 = 24 cm.",
+     "(c) 4 + 2 = 6 cm."
+    ],
+    "notes": "The hexagon is 6 equilateral triangles: from the middle centre to each outer centre is also 4 cm."
+   },
+   "hinge": {
+    "q": "O is the centre. Angle AOB = 80°. Find angle OAB.",
+    "opts": [
+     "50°",
+     "100°",
+     "80°",
+     "40°"
+    ],
+    "ans": "A",
+    "fs": "26",
+    "why": [
+     "✓ (180 − 80) ÷ 2",
+     "180 − 80, not halved",
+     "That's angle AOB",
+     "80 ÷ 2"
+    ],
+    "notes": "Check: 80 + 50 + 50 = 180."
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO1",
+    "A circle has radius 6.5 cm. Find its diameter.",
+    "13 cm",
+    {
+     "ms": [
+      "Diameter = 2 × radius",
+      "2 × 6.5",
+      "13 cm"
+     ],
+     "twin": {
+      "q": "A circle has radius 9.5 cm. Find its diameter.",
+      "a": "19 cm",
+      "ms": [
+       "Diameter = 2 × radius",
+       "2 × 9.5",
+       "19 cm"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Use the diagram. Name the parts labelled a, b and c.",
+    "a: radius, b: chord, c: tangent",
+    {
+     "ms": [
+      "a: radius",
+      "b: chord",
+      "c: tangent"
+     ],
+     "twin": {
+      "q": "Use the diagram. Name the parts labelled a, b and c.",
+      "a": "a: diameter, b: segment, c: sector",
+      "ms": [
+       "a: diameter",
+       "b: segment",
+       "c: sector"
+      ],
+      "graph": {
+       "circ": {
+        "circles": [
+         {
+          "c": "O",
+          "r": 4
+         }
+        ],
+        "pts": [
+         {
+          "n": "O",
+          "at": [
+           0,
+           0
+          ],
+          "lp": 250
+         },
+         {
+          "n": "B",
+          "at": [
+           -2.0,
+           3.4641
+          ],
+          "lp": 120,
+          "lab": ""
+         },
+         {
+          "n": "C",
+          "at": [
+           2.0,
+           -3.4641
+          ],
+          "lp": 300,
+          "lab": ""
+         }
+        ],
+        "segs": [
+         {
+          "a": "B",
+          "b": "C",
+          "c": "#E5484D",
+          "w": 1.6,
+          "t": "a",
+          "side": 1,
+          "tf": 0.7
+         }
+        ],
+        "pad": 1.8,
+        "sectors": [
+         {
+          "c": "O",
+          "r": 4,
+          "from": 130,
+          "to": 190,
+          "t": "c"
+         }
+        ],
+        "csegs": [
+         {
+          "c": "O",
+          "r": 4,
+          "from": 280,
+          "to": 20,
+          "t": "b"
+         }
+        ]
+       }
+      }
+     },
+     "graph": {
+      "circ": {
+       "circles": [
+        {
+         "c": "O",
+         "r": 4
+        }
+       ],
+       "pts": [
+        {
+         "n": "O",
+         "at": [
+          0,
+          0
+         ],
+         "lp": 250
+        },
+        {
+         "n": "A",
+         "at": [
+          3.6252,
+          1.6905
+         ],
+         "lp": 25,
+         "lab": ""
+        },
+        {
+         "n": "D",
+         "at": [
+          -3.8637,
+          -1.0353
+         ],
+         "lp": 195,
+         "lab": ""
+        },
+        {
+         "n": "E",
+         "at": [
+          -1.0353,
+          -3.8637
+         ],
+         "lp": 255,
+         "lab": ""
+        },
+        {
+         "n": "F",
+         "at": [
+          1.6905,
+          3.6252
+         ],
+         "lp": 65,
+         "lab": ""
+        }
+       ],
+       "segs": [
+        {
+         "a": "O",
+         "b": "A",
+         "c": "#3E7BFA",
+         "w": 1.6,
+         "t": "a",
+         "side": -1
+        },
+        {
+         "a": "D",
+         "b": "E",
+         "c": "#0F9D8A",
+         "w": 1.6,
+         "t": "b",
+         "side": 1
+        },
+        {
+         "a": [
+          -0.6659,
+          4.724
+         ],
+         "b": [
+          4.0469,
+          2.5264
+         ],
+         "c": "#8B5CF6",
+         "w": 1.6,
+         "t": "c",
+         "side": -1
+        }
+       ],
+       "pad": 1.8
+      }
+     }
+    }
+   ],
+   [
+    "LO2",
+    "O is the centre. Angle AOB = 60°. Find angle OAB.",
+    "60°",
+    {
+     "ms": [
+      "OA = OB, so the base angles are equal",
+      "180 − 60 = 120",
+      "120 ÷ 2 = 60°"
+     ],
+     "twin": {
+      "q": "O is the centre. Angle AOB = 120°. Find angle OAB.",
+      "a": "30°",
+      "ms": [
+       "OA = OB, so the base angles are equal",
+       "180 − 120 = 60",
+       "60 ÷ 2 = 30°"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "O is the centre. The radius is 4 cm and the chord AB is 5 cm. Find the perimeter of triangle OAB.",
+    "13 cm",
+    {
+     "ms": [
+      "OA = OB = 4 cm",
+      "4 + 4 + 5",
+      "13 cm"
+     ],
+     "twin": {
+      "q": "O is the centre. The radius is 6 cm and the chord AB is 7 cm. Find the perimeter of triangle OAB.",
+      "a": "19 cm",
+      "ms": [
+       "OA = OB = 6 cm",
+       "6 + 6 + 7",
+       "19 cm"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "A circle has diameter 9 cm. Can a chord be 10 cm long? Explain.",
+    "No: the longest chord is the diameter, 9 cm.",
+    {
+     "ms": [
+      "The longest chord is the diameter",
+      "The diameter is 9 cm",
+      "10 cm is longer, so no"
+     ],
+     "twin": {
+      "q": "A circle has diameter 12 cm. Can a chord be 11 cm long? Explain.",
+      "a": "Yes: 11 cm is less than the diameter, 12 cm.",
+      "ms": [
+       "The longest chord is the diameter",
+       "The diameter is 12 cm",
+       "11 cm is shorter, so yes"
+      ]
+     }
+    }
+   ]
+  ],
+  "silver": [
+   [
+    "LO2",
+    "O is the centre. Angle OAB = 35°. Find angle AOB.",
+    "110°",
+    {
+     "ms": [
+      "Angle OBA = 35° too (base angles)",
+      "35 + 35 = 70",
+      "180 − 70 = 110°"
+     ],
+     "twin": {
+      "q": "O is the centre. Angle OAB = 50°. Find angle AOB.",
+      "a": "80°",
+      "ms": [
+       "Angle OBA = 50° too (base angles)",
+       "50 + 50 = 100",
+       "180 − 100 = 80°"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Two circles have the same centre. Their radii are 4 cm and 9 cm. How far apart are the two circles?",
+    "5 cm",
+    {
+     "ms": [
+      "Both radii start at the centre",
+      "9 − 4",
+      "5 cm"
+     ],
+     "twin": {
+      "q": "Two circles have the same centre. Their diameters are 6 cm and 20 cm. How far apart are the two circles?",
+      "a": "7 cm",
+      "ms": [
+       "Radii: 3 cm and 10 cm",
+       "10 − 3",
+       "7 cm"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A regular hexagon has its six corners on a circle of radius 7 cm. Find its perimeter. Explain.",
+    "42 cm: the hexagon is 6 equilateral triangles, so each side is a radius.",
+    {
+     "ms": [
+      "Joins the centre to each corner: 6 triangles with angle 60° at the centre",
+      "Each triangle is equilateral, so each side is 7 cm",
+      "6 × 7 = 42 cm"
+     ],
+     "twin": {
+      "q": "A regular hexagon has its six corners on a circle of radius 4.5 cm. Find its perimeter. Explain.",
+      "a": "27 cm: the hexagon is 6 equilateral triangles, so each side is a radius.",
+      "ms": [
+       "Joins the centre to each corner: 6 triangles with angle 60° at the centre",
+       "Each triangle is equilateral, so each side is 4.5 cm",
+       "6 × 4.5 = 27 cm"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "O is the centre. Triangle OAB has perimeter 30 cm and the chord AB is 8 cm. Find the radius.",
+    "11 cm",
+    {
+     "ms": [
+      "OA + OB = 30 − 8 = 22",
+      "OA = OB",
+      "22 ÷ 2 = 11 cm"
+     ],
+     "twin": {
+      "q": "O is the centre. Triangle OAB has perimeter 26 cm and the chord AB is 10 cm. Find the radius.",
+      "a": "8 cm",
+      "ms": [
+       "OA + OB = 26 − 10 = 16",
+       "OA = OB",
+       "16 ÷ 2 = 8 cm"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Four circles, each of diameter 5 cm, sit in a row, touching, inside a rectangle that fits them exactly. Find the perimeter of the rectangle.",
+    "50 cm",
+    {
+     "ms": [
+      "Length: 4 × 5 = 20 cm",
+      "Width: one diameter, 5 cm",
+      "2 × (20 + 5) = 50 cm"
+     ],
+     "twin": {
+      "q": "Three circles, each of radius 3 cm, sit in a row, touching, inside a rectangle that fits them exactly. Find the perimeter of the rectangle.",
+      "a": "48 cm",
+      "ms": [
+       "Diameter 6 cm, so length 3 × 6 = 18 cm",
+       "Width: one diameter, 6 cm",
+       "2 × (18 + 6) = 48 cm"
+      ],
+      "graph": {
+       "circ": {
+        "circles": [
+         {
+          "c": [
+           3.0,
+           3.0
+          ],
+          "r": 3.0,
+          "col": "#3E7BFA"
+         },
+         {
+          "c": [
+           9.0,
+           3.0
+          ],
+          "r": 3.0,
+          "col": "#3E7BFA"
+         },
+         {
+          "c": [
+           15.0,
+           3.0
+          ],
+          "r": 3.0,
+          "col": "#3E7BFA"
+         }
+        ],
+        "segs": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           18,
+           0
+          ],
+          "c": "#23264A",
+          "w": 1.2
+         },
+         {
+          "a": [
+           18,
+           0
+          ],
+          "b": [
+           18,
+           6
+          ],
+          "c": "#23264A",
+          "w": 1.2
+         },
+         {
+          "a": [
+           18,
+           6
+          ],
+          "b": [
+           0,
+           6
+          ],
+          "c": "#23264A",
+          "w": 1.2
+         },
+         {
+          "a": [
+           0,
+           6
+          ],
+          "b": [
+           0,
+           0
+          ],
+          "c": "#23264A",
+          "w": 1.2
+         }
+        ],
+        "pad": 1.2,
+        "aspect": 2.4
+       }
+      }
+     },
+     "graph": {
+      "circ": {
+       "circles": [
+        {
+         "c": [
+          2.5,
+          2.5
+         ],
+         "r": 2.5,
+         "col": "#3E7BFA"
+        },
+        {
+         "c": [
+          7.5,
+          2.5
+         ],
+         "r": 2.5,
+         "col": "#3E7BFA"
+        },
+        {
+         "c": [
+          12.5,
+          2.5
+         ],
+         "r": 2.5,
+         "col": "#3E7BFA"
+        },
+        {
+         "c": [
+          17.5,
+          2.5
+         ],
+         "r": 2.5,
+         "col": "#3E7BFA"
+        }
+       ],
+       "segs": [
+        {
+         "a": [
+          0,
+          0
+         ],
+         "b": [
+          20,
+          0
+         ],
+         "c": "#23264A",
+         "w": 1.2
+        },
+        {
+         "a": [
+          20,
+          0
+         ],
+         "b": [
+          20,
+          5
+         ],
+         "c": "#23264A",
+         "w": 1.2
+        },
+        {
+         "a": [
+          20,
+          5
+         ],
+         "b": [
+          0,
+          5
+         ],
+         "c": "#23264A",
+         "w": 1.2
+        },
+        {
+         "a": [
+          0,
+          5
+         ],
+         "b": [
+          0,
+          0
+         ],
+         "c": "#23264A",
+         "w": 1.2
+        }
+       ],
+       "pad": 1.2,
+       "aspect": 2.4
+      }
+     }
+    }
+   ]
+  ],
+  "gold": [
+   [
+    "LO2",
+    "O is the centre. A, B and C are on the circle, with O inside triangle ABC. Angle AOB = 100° and angle BOC = 140°. Find angle ABC.",
+    "60°",
+    {
+     "ms": [
+      "Angle OBA = (180 − 100) ÷ 2 = 40°",
+      "Angle OBC = (180 − 140) ÷ 2 = 20°",
+      "Angle ABC = 40 + 20 = 60°"
+     ],
+     "twin": {
+      "q": "O is the centre. A, B and C are on the circle, with O inside triangle ABC. Angle AOB = 80° and angle BOC = 120°. Find angle ABC.",
+      "a": "80°",
+      "ms": [
+       "Angle OBA = (180 − 80) ÷ 2 = 50°",
+       "Angle OBC = (180 − 120) ÷ 2 = 30°",
+       "Angle ABC = 50 + 30 = 80°"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Two circles of radius 5 cm pass through each other's centres A and B. They cross at C and D. Find angle CAD. Explain.",
+    "120°: triangles ABC and ABD are equilateral, so angle CAD = 60 + 60.",
+    {
+     "ms": [
+      "AB, AC, BC (and AD, BD) are all radii",
+      "Triangles ABC and ABD are equilateral: 60° each",
+      "Angle CAD = 60 + 60 = 120°"
+     ],
+     "twin": {
+      "q": "Two circles of radius 8 cm pass through each other's centres A and B. They cross at C. Find angle ACB. Explain.",
+      "a": "60°: AB, AC and BC are all radii, so triangle ABC is equilateral.",
+      "ms": [
+       "AB, AC and BC are all radii",
+       "So triangle ABC is equilateral",
+       "Angle ACB = 60°"
+      ]
+     },
+     "graph": {
+      "circ": {
+       "circles": [
+        {
+         "c": "A",
+         "r": 5
+        },
+        {
+         "c": "B",
+         "r": 5
+        }
+       ],
+       "pts": [
+        {
+         "n": "A",
+         "at": [
+          0,
+          0
+         ],
+         "lp": 180
+        },
+        {
+         "n": "B",
+         "at": [
+          5,
+          0
+         ],
+         "lp": 0
+        },
+        {
+         "n": "C",
+         "at": [
+          2.5,
+          4.3301
+         ],
+         "lp": 90
+        },
+        {
+         "n": "D",
+         "at": [
+          2.5,
+          -4.3301
+         ],
+         "lp": 270
+        }
+       ],
+       "segs": [
+        {
+         "a": "A",
+         "b": "B",
+         "c": "#3E7BFA",
+         "w": 1.3
+        },
+        {
+         "a": "A",
+         "b": "C",
+         "c": "#3E7BFA",
+         "w": 1.3
+        },
+        {
+         "a": "B",
+         "b": "C",
+         "c": "#3E7BFA",
+         "w": 1.3
+        },
+        {
+         "a": "A",
+         "b": "D",
+         "c": "#3E7BFA",
+         "w": 1.3
+        },
+        {
+         "a": "B",
+         "b": "D",
+         "c": "#3E7BFA",
+         "w": 1.3
+        }
+       ],
+       "pad": 1.6,
+       "aspect": 1.35
+      }
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Explain why a diameter is the longest chord of a circle.",
+    "For any chord AB, the straight line AB is no longer than going A → O → B, which is 2 radii: a diameter.",
+    {
+     "ms": [
+      "Draws the radii OA and OB to the ends of the chord",
+      "The straight line AB is the shortest way from A to B, so AB is at most OA + OB",
+      "OA + OB = 2 × radius = the diameter"
+     ],
+     "twin": {
+      "q": "Explain why no chord of a circle of radius 5 cm can be 11 cm long.",
+      "a": "Any chord AB is no longer than OA + OB = 5 + 5 = 10 cm, the diameter.",
+      "ms": [
+       "Draws the radii OA and OB to the ends of the chord",
+       "AB is at most OA + OB",
+       "OA + OB = 10 cm, less than 11 cm"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "O is the centre. Angle AOB = x°. Write an expression for angle OAB.",
+    "(180 − x) ÷ 2, or 90 − x/2",
+    {
+     "ms": [
+      "The base angles are equal",
+      "Together they make 180 − x",
+      "Each is (180 − x) ÷ 2"
+     ],
+     "twin": {
+      "q": "O is the centre. Angle OAB = y°. Write an expression for angle AOB.",
+      "a": "180 − 2y",
+      "ms": [
+       "Angle OBA = y° too",
+       "The base angles make 2y",
+       "Angle AOB = 180 − 2y"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Three circles of radius 2 cm each touch the other two. Their centres make a triangle. Find its perimeter, and say what type of triangle it is.",
+    "12 cm: equilateral.",
+    {
+     "ms": [
+      "Touching circles: centres are 2 + 2 = 4 cm apart",
+      "All three sides are 4 cm: equilateral",
+      "3 × 4 = 12 cm"
+     ],
+     "twin": {
+      "q": "Three circles of radius 3.5 cm each touch the other two. Their centres make a triangle. Find its perimeter, and say what type of triangle it is.",
+      "a": "21 cm: equilateral.",
+      "ms": [
+       "Touching circles: centres are 3.5 + 3.5 = 7 cm apart",
+       "All three sides are 7 cm: equilateral",
+       "3 × 7 = 21 cm"
+      ]
+     }
+    }
+   ]
+  ]
+ },
+ "exitWritten": true,
+ "exitA": [
+  {
+   "q": "A circle has diameter 17 cm. Find its radius.",
+   "a": "8.5 cm"
+  },
+  {
+   "q": "O is the centre. Angle AOB = 30°. Find angle OAB.",
+   "a": "75°"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "A circle has radius 12 cm. Find its diameter.",
+   "a": "24 cm"
+  },
+  {
+   "q": "O is the centre. Angle AOB = 140°. Find angle OAB.",
+   "a": "20°"
+  }
+ ],
+ "plenary": {
+  "q": "Why is every triangle made from two radii and a chord isosceles?",
+  "follow": "Next lesson: circle constructions.",
+  "graph": {
+   "circ": {
+    "circles": [
+     {
+      "c": "O",
+      "r": 4
+     }
+    ],
+    "pts": [
+     {
+      "n": "O",
+      "at": [
+       0,
+       0
+      ],
+      "lp": 270
+     },
+     {
+      "n": "A",
+      "at": [
+       -1.6905,
+       3.6252
+      ],
+      "lp": 115.0
+     },
+     {
+      "n": "B",
+      "at": [
+       1.6905,
+       3.6252
+      ],
+      "lp": 65.0
+     }
+    ],
+    "segs": [
+     {
+      "a": "O",
+      "b": "A",
+      "c": "#3E7BFA",
+      "w": 1.4,
+      "ticks": 1,
+      "t": null,
+      "side": 1
+     },
+     {
+      "a": "O",
+      "b": "B",
+      "c": "#3E7BFA",
+      "w": 1.4,
+      "ticks": 1
+     },
+     {
+      "a": "A",
+      "b": "B",
+      "c": "#0F9D8A",
+      "w": 1.4,
+      "t": null,
+      "side": 1
+     }
+    ],
+    "angs": [
+     {
+      "at": "O",
+      "a": "A",
+      "b": "B",
+      "t": "50°",
+      "c": "#E5484D"
+     }
+    ],
+    "pad": 1.8
+   }
+  },
+  "notes": "Every radius of a circle is the same length, so OA = OB: two equal sides."
+ }
+}

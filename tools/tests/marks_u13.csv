@@ -1,0 +1,31 @@
+Lesson,Level,Example question,Answer boxes,How it's marked,Marks,Why / notes
+U13-L1,easy,Use the diagram. O is the centre. What is the line OA called?,It is…,One answer,1,
+U13-L1,easy,Use the diagram. What is the shaded part called?,It is…,One answer,1,
+U13-L1,easy,Use the diagram. O is the centre and the radius OA is 9.5 cm. Find the diameter.,Length (cm),Not used,,the same skill as 0-yellow-0
+U13-L1,easy,Use the diagram. O is the centre. Which two sides of triangle OXY are equal?,Equal sides,Not used,,the answer is always the two radii
+U13-L1,easy,Use the diagram. O is the centre. Angle AOB = 60°. Find angle OAB.,Angle (°),Not used,,a step of the stepped angle question
+U13-L1,easy,Use the diagram. O is the centre. The radius is 11 cm and AB is 2 cm. Find the perimeter of triangle OAB.,Length (cm),One answer,1,
+U13-L1,easy,"A circle has radius 19.5 cm. Find its diameter, in cm.",answer,Not used,,a near copy of one of the lesson's own question types
+U13-L1,easy,"A circle has diameter 29 cm. Find its radius, in cm.",answer,Not used,,a near copy of one of the lesson's own question types
+U13-L1,easy,A circle has radius 5 cm. Find its diameter.,Length (cm),One answer,1,one step: doubling
+U13-L1,easy,A circle has diameter 32 cm. Find its radius.,Length (cm),One answer,1,one step: halving
+U13-L1,medium,A circle has radius 7.5 cm. Can a chord be 13 cm long?,Can it?,Not used,,a yes/no box on its own: it's in the chord judgement
+U13-L1,medium,O is the centre. Angle AOB = 120°. Find angle OAB.,Angle (°),One answer,1,
+U13-L1,medium,O is the centre. Angle OAB = 85°. Find angle AOB.,Angle (°),One answer,2,"the other base angle, then 180 − both"
+U13-L1,medium,O is the centre. The radius is 14 cm and triangle OAB has perimeter 49 cm. Find AB.,Length (cm),One answer,1,
+U13-L1,hard,Two circles have the same centre. The small one has radius 6 cm. The big one has diameter 22 cm. How far apart are the two circles?,Length (cm),One answer,2,"change a diameter to a radius, then subtract"
+U13-L1,hard,"Four circles, each of radius 1.5 cm, sit in a row, touching, inside a rectangle that fits them exactly. Find the perimeter of the rectangle.",Length (cm),One answer,2,"length and width in diameters, then the perimeter"
+U13-L1,medium,The longest chord of a circle is 5 cm. Find the radius.,Length (cm),One answer,1,one idea: the longest chord is the diameter
+U13-L1,hard,A regular hexagon has perimeter 63 cm. Its six corners are on a circle. Find the radius of the circle.,Length (cm),One answer,2,"see six equilateral triangles, then the perimeter"
+U13-L1,hard,Two circles of radius 4.5 cm pass through each other's centres A and B. They cross at C and D. Find angle CAD.,Angle (°),One answer,2,see that every side is a radius
+U13-L1,hard,"O is the centre. A, B and C are on the circle, with O inside triangle ABC. Angle AOB = 140° and angle BOC = 70°. Find angle ABC.",Angle (°),Not used,,the same skill as the stepped angle question
+U13-L1,hard,"O is the centre. A, B and C are on the circle, with O inside triangle ABC. Angle AOB = 110° and angle BOC = 160°. Find angle ABC.",answer,Not used,,a near copy of one of the lesson's own question types
+U13-L1,medium,A circle has radius 10.5 cm. Noor says it has a chord 19 cm long. Could Noor be right? What is the length of the longest chord?,Is it right? (Yes/No) · Longest chord (cm),Is it right? + justify,2,new question; 16 of 30 have the answer Yes
+U13-L1,hard,Two circles of radius 9.5 cm pass through each other's centres A and B. They cross at C. Leo says triangle ABC is equilateral. Is Leo right? What is the perimeter of triangle ABC?,Is it right? (Yes/No) · Perimeter (cm),Is it right? + justify,2,new question; 15 of 30 have the answer Yes
+U13-L1,medium,O is the centre. A and B are on the circle. Angle AOB = 130°. Find angle OAB.,The two base angles together (°) · Angle OAB (°),Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U13-L1,medium,"Five circles, each of radius 5 cm, sit in a row, touching, inside a rectangle that fits them exactly. Find the perimeter of the rectangle.",Length of the rectangle (cm) · Width of the rectangle (cm) · Perimeter (cm),Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U13-L1,medium,O is the centre. Triangle OAB has perimeter 24 cm and the chord AB is 6 cm. Find the radius.,OA + OB (cm) · Radius (cm),Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U13-L1,hard,"O is the centre. A, B and C are on the circle, with O inside triangle ABC. Angle AOB = 90° and angle BOC = 140°. Find angle ABC.",Angle OBA (°) · Angle OBC (°) · Angle ABC (°),Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U13-L1,hard,A regular hexagon has its six corners on a circle of diameter 8 cm. Find the perimeter of the hexagon.,Radius (cm) · Perimeter (cm),Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U13-L1,hard,Two circles have the same centre. Their diameters are 12 cm and 16 cm. How far apart are the two circles?,Radius of the small circle (cm) · Radius of the big circle (cm) · Distance apart (cm),Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+Cross-topic,hard,The radii of two circles are in the ratio 2 : 5. The bigger circle has diameter 40 cm. Find the radius of the smaller circle.,Radius of the bigger circle (cm) · One part (cm) · Radius of the smaller circle (cm),Stepped or plain,3,new cross-topic question; appears once the lessons U13-L1 are released
