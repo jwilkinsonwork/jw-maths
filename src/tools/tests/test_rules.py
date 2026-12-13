@@ -713,6 +713,14 @@ o("U13-L5", "m", "0-yellow-0", "one", 1, mv="easy", why="one step: π × r²"); 
 o("U13-L5", "m", "1-yellow-0", "drop", why="the same skill as the stepped ring question"); o("U13-L5", "m", "1-yellow-1", "drop", why="the same skill as the stepped square question"); o("U13-L5", "m", "1-yellow-2", "one", 2, why="the whole circle, then halve")
 o("U13-L5", "h", "0-red-0", "drop", why="the same skill as the stepped backwards question"); o("U13-L5", "h", "0-red-1", "one", 1, mv="medium", why="one idea: the number in front of π is r²"); o("U13-L5", "h", "0-red-2", "one", 2, why="both areas, then divide")
 o("U13-L5", "h", "1-red-0", "one", 2, why="halve the diameters, then whole − hole"); o("U13-L5", "h", "1-red-1", "one", 2, why="the big circle, then take away two small ones"); o("U13-L5", "h", "1-red-2", "one", 2, why="add the small circle back, then square root")
+# U13-L6 Area of sectors
+o("U13-L6", "*", "x-", "drop", why=DUP)
+o("U13-L6", "e", "0-green-0", "one", 1); o("U13-L6", "e", "0-green-1", "drop", why="a step of the stepped sector question"); o("U13-L6", "e", "0-green-2", "one", 1)
+o("U13-L6", "e", "1-green-0", "drop", why="the area of a circle on its own: Lesson 5"); o("U13-L6", "e", "1-green-1", "one", 1); o("U13-L6", "e", "1-green-2", "drop", why="the same skill as the stepped major-sector question")
+o("U13-L6", "m", "0-yellow-0", "one", 1, mv="easy", why="one step: a simple fraction of πr²"); o("U13-L6", "m", "0-yellow-1", "drop", why="the same skill as the stepped sector question"); o("U13-L6", "m", "0-yellow-2", "one", 1)
+o("U13-L6", "m", "1-yellow-0", "one", 1); o("U13-L6", "m", "1-yellow-1", "drop", why="the same skill as 1-yellow-0"); o("U13-L6", "m", "1-yellow-2", "one", 1)
+o("U13-L6", "h", "0-red-0", "drop", why="the same skill as the stepped major-sector question"); o("U13-L6", "h", "0-red-1", "one", 2, why="the fraction, then that fraction of the area"); o("U13-L6", "h", "0-red-2", "one", 2, why="the fraction of the circle, then × 360")
+o("U13-L6", "h", "1-red-0", "drop", why="the same skill as 0-red-2"); o("U13-L6", "h", "1-red-1", "drop", why="the same skill as the stepped angle question"); o("U13-L6", "h", "1-red-2", "one", 1, mv="medium", why="one idea: how many sectors make 360°")
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -2870,6 +2878,39 @@ def j_U13L5_ring():
     return J("j-U13L5-ring", 2, q, right, "Area, to 1 d.p. (cm²)", v, f"Ring = π × {R_}² − π × {r}² = {R_ * R_ - r * r}π = {v} cm². {who} is {'right' if right else 'wrong: π × (' + str(R_) + ' − ' + str(r) + ')² is a small circle, not the ring'}.", "Whole − hole: areas, not radii.")
 STEPS2.update({"U13-L5": [(s_U13L5_d, "medium"), (s_U13L5_ring, "medium"), (s_U13L5_back, "hard"), (s_U13L5_sq, "hard")]})
 GENS2.update({"U13-L5": [(j_U13L5_sq, "medium"), (j_U13L5_ring, "hard")]})
+def _nice2(v): return abs(v * 100 - round(v * 100)) < 1e-9
+def _n2(v): v = round(v, 2); return int(v) if float(v).is_integer() else v
+def s_U13L6_frac():
+    th = rng.choice([90, 180, 120, 60, 45, 270, 30, 240]); r = rng.randint(2, 15); A = _d1(th / 360 * math.pi * r * r)
+    q = f"A sector has angle {th}° and radius {r} cm. Find its area to 1 d.p."
+    return STP("st-U13L6-frac", 1, q, [("Whole circle = __π (cm²)", r * r, f"{r}²")], ("Area, to 1 d.p. (cm²)", A), f"s[0]*{th}/360*Math.PI",
+        "Angle ÷ 360 gives the fraction of the circle. Take that fraction of the circle's area.", f"Whole circle = π × {r}² = {r * r}π. {th}/360 × {r * r}π = {_n2(th / 360 * r * r)}π = {A} cm².", wd=1)
+def s_U13L6_major():
+    th = rng.choice([90, 60, 120, 45, 30, 72, 40]); r = rng.randint(3, 15); A = _d1((360 - th) / 360 * math.pi * r * r)
+    q = f"A {th}° sector is cut out of a circle of radius {r} cm. Find the area that is left, to 1 d.p."
+    return STP("st-U13L6-major", 1, q, [("The angle that is left (°)", 360 - th, f"360 − {th}")], ("Area left, to 1 d.p. (cm²)", A), f"s[0]/360*Math.PI*{r * r}",
+        "The rest of the circle is a sector too: its angle is 360° minus the angle cut out.", f"360 − {th} = {360 - th}°. {360 - th}/360 × π × {r}² = {A} cm².", wd=1)
+def s_U13L6_back():
+    r = rng.randint(3, 10); C = math.pi * r * r; A = rng.randint(5, int(C * 0.9)); c1 = _d1(C); v = round(A / C * 360)
+    if round(A / c1 * 360) != v or abs(A / C * 360 - v) > 0.45: return None
+    q = f"A sector of a circle of radius {r} cm has area {A} cm². Find its angle to the nearest degree."
+    return STP("st-U13L6-back", 2, q, [("Area of the whole circle, to 1 d.p. (cm²)", c1, f"π × {r}²")], ("Angle, to the nearest degree (°)", v), f"Math.round({A}/s[0]*360)",
+        "The sector's area ÷ the circle's area gives the fraction of the circle. Multiply by 360.", f"Circle = π × {r}² = {c1} cm². {A} ÷ {c1} × 360 = {round(A / C * 360, 1)}…, so {v}°.", wd=0)
+def j_U13L6_sq():
+    who = rng.choice(NAMES); th = rng.choice([90, 180, 120, 60, 45, 270, 30]); r = rng.randint(2, 12); good = th / 360 * r * r; bad = th / 360 * r
+    if not (_nice2(good) and _nice2(bad)) or abs(good - bad) < 1e-9: return None
+    right = rng.random() < 0.5; k = good if right else bad
+    q = f"A sector has angle {th}° and radius {r} cm. {who} says its area is {_n2(k)}π cm². Is {who} right? Find the area to 1 d.p."
+    v = _d1(good * math.pi)
+    return J("j-U13L6-sq", 1, q, right, "Area, to 1 d.p. (cm²)", v, f"{th}/360 × π × {r}² = {_n2(good)}π = {v} cm². {who} is {'right' if right else 'wrong: they used π × ' + str(r) + ' instead of π × ' + str(r) + '²'}.", "Is the radius squared?")
+def j_U13L6_double():
+    who = rng.choice(NAMES); th = rng.choice([30, 40, 45, 60, 90, 120]); r = rng.randint(2, 8); right = rng.random() < 0.5; k = 8 if right else rng.choice([2, 4])
+    q = f"A {th}° sector has radius {r} cm. {who} says a sector with double the angle and double the radius has {k} times the area. Is {who} right? Find the area of the bigger sector to 1 d.p."
+    v = _d1(2 * th / 360 * math.pi * (2 * r) ** 2)
+    if v in nums_in(q): return None
+    return J("j-U13L6-double", 2, q, right, "Area, to 1 d.p. (cm²)", v, f"Doubling the angle doubles the area; doubling the radius multiplies it by 2² = 4. Together: 8 times. {who} is {'right' if right else 'wrong'}. {2 * th}/360 × π × {2 * r}² = {v} cm².", "What does doubling the radius do to r²?")
+STEPS2.update({"U13-L6": [(s_U13L6_frac, "medium"), (s_U13L6_major, "medium"), (s_U13L6_back, "hard")]})
+GENS2.update({"U13-L6": [(j_U13L6_sq, "medium"), (j_U13L6_double, "hard")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():

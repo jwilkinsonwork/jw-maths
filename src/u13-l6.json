@@ -1,0 +1,3966 @@
+{
+ "id": "U13-L6",
+ "unit": "Year 8 · Circles",
+ "title": "Area of sectors",
+ "objectives": [
+  {
+   "n": "1",
+   "short": "Fractions",
+   "head": "Sectors as fractions",
+   "text": "I can see a sector as a fraction of a whole circle (angle ÷ 360) and use it to find the sector's area.",
+   "pos": "Understand sectors as fractions of whole circles",
+   "cycle": "Part 1"
+  },
+  {
+   "n": "2",
+   "short": "Any sector",
+   "head": "Area of any sector",
+   "text": "I can find the area of a sector with any angle, use proportional reasoning, and work back to the angle.",
+   "pos": "Be able to work out the area of sectors given their angle; experience connecting circle geometry to representations of proportional reasoning",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: sectors as fractions"
+  ],
+  [
+   "24–39",
+   "Part 2: area of any sector (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Calculators with a π button. Paper circles to fold into halves, quarters and eighths if you want a hands-on start. Exit ticket B slips.",
+ "prereq": [
+  {
+   "title": "Area of a circle",
+   "remind": "A = π × r².",
+   "eg": "r = 6 cm: 36π = 113.1 cm²"
+  },
+  {
+   "title": "Angles round a point",
+   "remind": "The angles round a point add up to 360°.",
+   "eg": "a quarter turn is 90°"
+  },
+  {
+   "title": "Fractions of amounts",
+   "remind": "To find ³⁄₄ of something, divide by 4, then multiply by 3.",
+   "eg": "³⁄₄ of 20 = 15"
+  }
+ ],
+ "explore": {
+  "title": "slicing a circle",
+  "intro": "A guided investigation, then free play. Drag the red dot round the circle to open up a sector, and drag the blue dot to change the radius. The panel shows the fraction of the circle and the sector's area.",
+  "prompts": [
+   "What fraction of the circle is a 90° sector? A 120° sector? A 45° sector?",
+   "How do you get the fraction from the angle?",
+   "What happens to the area when you double the angle?",
+   "How could you find the angle from the area?"
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Sector",
+   "meaning": "The part of a circle between two radii and an arc, like a slice of pizza.",
+   "eg": "a quarter of a circle is a sector",
+   "match": "A slice between two radii.",
+   "tr": {
+    "ar": "قطاع دائري",
+    "bn": "বৃত্তকলা",
+    "zh": "扇形",
+    "fr": "Secteur",
+    "pl": "Wycinek koła",
+    "pt": "Setor circular",
+    "ro": "Sector de cerc",
+    "es": "Sector circular",
+    "tr": "Daire dilimi",
+    "uk": "Сектор",
+    "ur": "قطاع"
+   }
+  },
+  {
+   "word": "Angle at the centre",
+   "meaning": "The angle between the two radii of a sector, at the centre of the circle. All the angles at the centre add up to 360°.",
+   "eg": "a quarter circle: 90°",
+   "match": "The angle between two radii.",
+   "tr": {
+    "ar": "الزاوية المركزية",
+    "bn": "কেন্দ্রস্থ কোণ",
+    "zh": "圆心角",
+    "fr": "Angle au centre",
+    "pl": "Kąt środkowy",
+    "pt": "Ângulo ao centro",
+    "ro": "Unghi la centru",
+    "es": "Ángulo central",
+    "tr": "Merkez açı",
+    "uk": "Центральний кут",
+    "ur": "مرکزی زاویہ"
+   }
+  },
+  {
+   "word": "Arc",
+   "meaning": "Part of the circumference of a circle.",
+   "eg": "the curved edge of a slice of pizza",
+   "match": "Part of the way round a circle.",
+   "tr": {
+    "ar": "قوس",
+    "bn": "বৃত্তচাপ",
+    "zh": "弧",
+    "fr": "Arc",
+    "pl": "Łuk",
+    "pt": "Arco",
+    "ro": "Arc",
+    "es": "Arco",
+    "tr": "Yay",
+    "uk": "Дуга",
+    "ur": "قوس"
+   }
+  },
+  {
+   "word": "Proportional",
+   "meaning": "Two amounts are proportional when doubling one doubles the other, halving one halves the other, and so on.",
+   "eg": "double the angle, double the sector's area",
+   "match": "Grow and shrink together by the same factor.",
+   "tr": {
+    "ar": "متناسب",
+    "bn": "সমানুপাতিক",
+    "zh": "成比例",
+    "fr": "Proportionnel",
+    "pl": "Proporcjonalny",
+    "pt": "Proporcional",
+    "ro": "Proporțional",
+    "es": "Proporcional",
+    "tr": "Orantılı",
+    "uk": "Пропорційний",
+    "ur": "متناسب"
+   }
+  },
+  {
+   "word": "Major sector",
+   "meaning": "The bigger of the two sectors made by two radii. The smaller one is the minor sector.",
+   "eg": "a 90° slice leaves a 270° major sector",
+   "match": "The bigger slice.",
+   "tr": {
+    "ar": "القطاع الأكبر",
+    "bn": "বৃহৎ বৃত্তকলা",
+    "zh": "优扇形",
+    "fr": "Grand secteur",
+    "pl": "Wycinek większy",
+    "pt": "Setor maior",
+    "ro": "Sector mare",
+    "es": "Sector mayor",
+    "tr": "Büyük daire dilimi",
+    "uk": "Більший сектор",
+    "ur": "بڑا قطاع"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · U13 L5 Area of circles",
+   "q": "A circle has radius 4 cm. Find its area to 1 d.p.",
+   "a": "50.3 cm²"
+  },
+  {
+   "tag": "LAST WEEK · U13 L2 Circle constructions",
+   "q": "Two circles each have radius 5 cm, and each passes through the other's centre. How far apart are the centres?",
+   "a": "5 cm"
+  },
+  {
+   "tag": "LAST MONTH · U11 L10 Interior and exterior angles of regular polygons",
+   "q": "Find the exterior angle of a regular octagon.",
+   "a": "45°"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U15 L2 Modelling multiplication II",
+   "q": "Work out ³⁄₄ of 20.",
+   "a": "15"
+  }
+ ],
+ "cycles": [
+  {
+   "short": "Fractions",
+   "title": "Sectors as fractions",
+   "los": "Objective 1",
+   "sectionAnim": "pie",
+   "concept": {
+    "title": "What fraction of the circle?",
+    "points": [
+     "A sector is a slice of a circle between two radii, like a slice of pizza.",
+     "The angle at the centre tells you the fraction: angle ÷ 360. A 90° sector is ⁹⁰⁄₃₆₀ = ¹⁄₄ of the circle.",
+     "So the sector's area is that fraction of the circle's area: θ/360 × πr²."
+    ],
+    "key": "Sector area = θ/360 × πr²",
+    "graph": {
+     "circ": {
+      "circles": [
+       {
+        "c": [
+         0,
+         0
+        ],
+        "r": 4,
+        "col": "#C9CEDA",
+        "w": 1.0,
+        "dash": true
+       }
+      ],
+      "sectors": [
+       {
+        "c": [
+         0,
+         0
+        ],
+        "r": 4,
+        "from": 0,
+        "to": 90,
+        "fill": "#F2B33D"
+       }
+      ],
+      "arcs": [
+       {
+        "c": [
+         0,
+         0
+        ],
+        "r": 4,
+        "from": 0,
+        "to": 90,
+        "col": "#E5484D",
+        "w": 1.8
+       }
+      ],
+      "segs": [
+       {
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         4.0,
+         0.0
+        ],
+        "c": "#3E7BFA",
+        "w": 1.6,
+        "t": "6 cm",
+        "side": 1,
+        "tc": "#3E7BFA"
+       },
+       {
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         0.0,
+         4.0
+        ],
+        "c": "#3E7BFA",
+        "w": 1.6
+       }
+      ],
+      "angs": [
+       {
+        "at": [
+         0,
+         0
+        ],
+        "a": [
+         4.0,
+         0.0
+        ],
+        "b": [
+         0.0,
+         4.0
+        ],
+        "t": "90°",
+        "c": "#0F9D8A"
+       }
+      ],
+      "texts": [],
+      "pts": [
+       {
+        "n": "O",
+        "at": [
+         0,
+         0
+        ],
+        "lab": "",
+        "dot": true
+       }
+      ],
+      "box": [
+       [
+        -4,
+        -4
+       ],
+       [
+        4,
+        4
+       ]
+      ],
+      "pad": 1.5
+     }
+    },
+    "notes": "Four 90° sectors fill the circle, so each one is a quarter."
+   },
+   "pairs": [
+    {
+     "change": "a quarter of a circle.",
+     "method": {
+      "title": "Area of a sector",
+      "steps": [
+       [
+        "The fraction of the circle: angle ÷ 360.",
+        "⁹⁰⁄₃₆₀ = ¹⁄₄"
+       ],
+       [
+        "The area of the whole circle.",
+        "π × 6² = 36π"
+       ],
+       [
+        "Take that fraction, then round.",
+        "¹⁄₄ × 36π = 9π = 28.3 cm²"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Find the area of the sector, in terms of π and to 1 d.p.",
+      "steps": [
+       "⁹⁰⁄₃₆₀ = ¹⁄₄",
+       "π × 6² = 36π",
+       "¹⁄₄ × 36π = 9π = 28.3 cm²"
+      ],
+      "graph": {
+       "circ": {
+        "circles": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "col": "#C9CEDA",
+          "w": 1.0,
+          "dash": true
+         }
+        ],
+        "sectors": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "from": 0,
+          "to": 90,
+          "fill": "#F2B33D"
+         }
+        ],
+        "arcs": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "from": 0,
+          "to": 90,
+          "col": "#E5484D",
+          "w": 1.8
+         }
+        ],
+        "segs": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           4.0,
+           0.0
+          ],
+          "c": "#3E7BFA",
+          "w": 1.6,
+          "t": "6 cm",
+          "side": 1,
+          "tc": "#3E7BFA"
+         },
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           0.0,
+           4.0
+          ],
+          "c": "#3E7BFA",
+          "w": 1.6
+         }
+        ],
+        "angs": [
+         {
+          "at": [
+           0,
+           0
+          ],
+          "a": [
+           4.0,
+           0.0
+          ],
+          "b": [
+           0.0,
+           4.0
+          ],
+          "t": "90°",
+          "c": "#0F9D8A"
+         }
+        ],
+        "texts": [],
+        "pts": [
+         {
+          "n": "O",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "",
+          "dot": true
+         }
+        ],
+        "box": [
+         [
+          -4,
+          -4
+         ],
+         [
+          4,
+          4
+         ]
+        ],
+        "pad": 1.5
+       }
+      }
+     },
+     "wedo": {
+      "q": "Find the area of the sector, in terms of π and to 1 d.p.",
+      "steps": [
+       "²⁷⁰⁄₃₆₀ = ³⁄₄",
+       "π × 4² = 16π",
+       "³⁄₄ × 16π = 12π = 37.7 cm²"
+      ],
+      "graph": {
+       "circ": {
+        "circles": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "col": "#C9CEDA",
+          "w": 1.0,
+          "dash": true
+         }
+        ],
+        "sectors": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "from": 0,
+          "to": 270,
+          "fill": "#F2B33D"
+         }
+        ],
+        "arcs": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "from": 0,
+          "to": 270,
+          "col": "#E5484D",
+          "w": 1.8
+         }
+        ],
+        "segs": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           4.0,
+           0.0
+          ],
+          "c": "#3E7BFA",
+          "w": 1.6,
+          "t": "4 cm",
+          "side": 1,
+          "tc": "#3E7BFA"
+         },
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           -0.0,
+           -4.0
+          ],
+          "c": "#3E7BFA",
+          "w": 1.6
+         }
+        ],
+        "angs": [],
+        "texts": [
+         {
+          "at": [
+           -0.9192,
+           0.9192
+          ],
+          "t": "270°",
+          "c": "#0F9D8A"
+         }
+        ],
+        "pts": [
+         {
+          "n": "O",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "",
+          "dot": true
+         }
+        ],
+        "box": [
+         [
+          -4,
+          -4
+         ],
+         [
+          4,
+          4
+         ]
+        ],
+        "pad": 1.5
+       }
+      }
+     }
+    },
+    {
+     "change": "simplify the fraction first.",
+     "method": {
+      "title": "Simplify, then use the fraction",
+      "steps": [
+       [
+        "Simplify angle ÷ 360.",
+        "¹²⁰⁄₃₆₀ = ¹⁄₃"
+       ],
+       [
+        "The area of the whole circle.",
+        "π × 9² = 81π"
+       ],
+       [
+        "Take that fraction, then round.",
+        "¹⁄₃ × 81π = 27π = 84.8 cm²"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A sector has angle 120° and radius 9 cm. Find its area to 1 d.p.",
+      "steps": [
+       "¹²⁰⁄₃₆₀ = ¹⁄₃",
+       "π × 9² = 81π",
+       "¹⁄₃ × 81π = 27π = 84.8 cm²"
+      ],
+      "graph": {
+       "circ": {
+        "circles": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "col": "#C9CEDA",
+          "w": 1.0,
+          "dash": true
+         }
+        ],
+        "sectors": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "from": 0,
+          "to": 120,
+          "fill": "#F2B33D"
+         }
+        ],
+        "arcs": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "from": 0,
+          "to": 120,
+          "col": "#E5484D",
+          "w": 1.8
+         }
+        ],
+        "segs": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           4.0,
+           0.0
+          ],
+          "c": "#3E7BFA",
+          "w": 1.6,
+          "t": "9 cm",
+          "side": 1,
+          "tc": "#3E7BFA"
+         },
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           -2.0,
+           3.4641
+          ],
+          "c": "#3E7BFA",
+          "w": 1.6
+         }
+        ],
+        "angs": [
+         {
+          "at": [
+           0,
+           0
+          ],
+          "a": [
+           4.0,
+           0.0
+          ],
+          "b": [
+           -2.0,
+           3.4641
+          ],
+          "t": "120°",
+          "c": "#0F9D8A"
+         }
+        ],
+        "texts": [],
+        "pts": [
+         {
+          "n": "O",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "",
+          "dot": true
+         }
+        ],
+        "box": [
+         [
+          -4,
+          -4
+         ],
+         [
+          4,
+          4
+         ]
+        ],
+        "pad": 1.5
+       }
+      }
+     },
+     "wedo": {
+      "q": "A sector has angle 60° and radius 12 cm. Find its area to 1 d.p.",
+      "steps": [
+       "⁶⁰⁄₃₆₀ = ¹⁄₆",
+       "π × 12² = 144π",
+       "¹⁄₆ × 144π = 24π = 75.4 cm²"
+      ],
+      "graph": {
+       "circ": {
+        "circles": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "col": "#C9CEDA",
+          "w": 1.0,
+          "dash": true
+         }
+        ],
+        "sectors": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "from": 0,
+          "to": 60,
+          "fill": "#F2B33D"
+         }
+        ],
+        "arcs": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "from": 0,
+          "to": 60,
+          "col": "#E5484D",
+          "w": 1.8
+         }
+        ],
+        "segs": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           4.0,
+           0.0
+          ],
+          "c": "#3E7BFA",
+          "w": 1.6,
+          "t": "12 cm",
+          "side": 1,
+          "tc": "#3E7BFA"
+         },
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           2.0,
+           3.4641
+          ],
+          "c": "#3E7BFA",
+          "w": 1.6
+         }
+        ],
+        "angs": [
+         {
+          "at": [
+           0,
+           0
+          ],
+          "a": [
+           4.0,
+           0.0
+          ],
+          "b": [
+           2.0,
+           3.4641
+          ],
+          "t": "60°",
+          "c": "#0F9D8A"
+         }
+        ],
+        "texts": [],
+        "pts": [
+         {
+          "n": "O",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "",
+          "dot": true
+         }
+        ],
+        "box": [
+         [
+          -4,
+          -4
+         ],
+         [
+          4,
+          4
+         ]
+        ],
+        "pad": 1.5
+       }
+      }
+     }
+    },
+    {
+     "change": "the rest of the circle.",
+     "method": {
+      "title": "The major sector",
+      "steps": [
+       [
+        "The angle that's left.",
+        "360 − 90 = 270°: ³⁄₄ of the circle"
+       ],
+       [
+        "The area of the whole circle.",
+        "π × 10² = 100π"
+       ],
+       [
+        "Take that fraction, then round.",
+        "³⁄₄ × 100π = 75π = 235.6 cm²"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A 90° sector is cut out of a circle of radius 10 cm. Find the area that is left, to 1 d.p.",
+      "steps": [
+       "360 − 90 = 270°: ³⁄₄ of the circle",
+       "π × 10² = 100π",
+       "³⁄₄ × 100π = 75π = 235.6 cm²"
+      ],
+      "graph": {
+       "circ": {
+        "circles": [],
+        "sectors": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "from": 90,
+          "to": 360,
+          "fill": "#F2B33D"
+         }
+        ],
+        "arcs": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "from": 90,
+          "to": 360,
+          "col": "#23264A",
+          "w": 1.4
+         },
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "from": 0,
+          "to": 90,
+          "col": "#C9CEDA",
+          "w": 1.0
+         }
+        ],
+        "segs": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           4.0,
+           0.0
+          ],
+          "c": "#3E7BFA",
+          "w": 1.6,
+          "t": "10 cm",
+          "side": 1,
+          "tc": "#3E7BFA"
+         },
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           0.0,
+           4.0
+          ],
+          "c": "#3E7BFA",
+          "w": 1.6
+         }
+        ],
+        "angs": [
+         {
+          "at": [
+           0,
+           0
+          ],
+          "a": [
+           4.0,
+           0.0
+          ],
+          "b": [
+           0.0,
+           4.0
+          ],
+          "t": "90°",
+          "c": "#0F9D8A"
+         }
+        ],
+        "texts": [],
+        "pts": [
+         {
+          "n": "O",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "",
+          "dot": true
+         }
+        ],
+        "box": [
+         [
+          -4,
+          -4
+         ],
+         [
+          4,
+          4
+         ]
+        ],
+        "pad": 1.5
+       }
+      }
+     },
+     "wedo": {
+      "q": "A 60° sector is cut out of a circle of radius 6 cm. Find the area that is left, to 1 d.p.",
+      "steps": [
+       "360 − 60 = 300°: ⁵⁄₆ of the circle",
+       "π × 6² = 36π",
+       "⁵⁄₆ × 36π = 30π = 94.2 cm²"
+      ],
+      "graph": {
+       "circ": {
+        "circles": [],
+        "sectors": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "from": 60,
+          "to": 360,
+          "fill": "#F2B33D"
+         }
+        ],
+        "arcs": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "from": 60,
+          "to": 360,
+          "col": "#23264A",
+          "w": 1.4
+         },
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "from": 0,
+          "to": 60,
+          "col": "#C9CEDA",
+          "w": 1.0
+         }
+        ],
+        "segs": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           4.0,
+           0.0
+          ],
+          "c": "#3E7BFA",
+          "w": 1.6,
+          "t": "6 cm",
+          "side": 1,
+          "tc": "#3E7BFA"
+         },
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           2.0,
+           3.4641
+          ],
+          "c": "#3E7BFA",
+          "w": 1.6
+         }
+        ],
+        "angs": [
+         {
+          "at": [
+           0,
+           0
+          ],
+          "a": [
+           4.0,
+           0.0
+          ],
+          "b": [
+           2.0,
+           3.4641
+          ],
+          "t": "60°",
+          "c": "#0F9D8A"
+         }
+        ],
+        "texts": [],
+        "pts": [
+         {
+          "n": "O",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "",
+          "dot": true
+         }
+        ],
+        "box": [
+         [
+          -4,
+          -4
+         ],
+         [
+          4,
+          4
+         ]
+        ],
+        "pad": 1.5
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "A sector's angle ÷ {360} gives the fraction of the circle. 90° is one {quarter}. The sector's area is that {fraction} of πr². The rest of the circle has angle 360° − θ.",
+    "extra": [
+     "180",
+     "half",
+     "radius"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "What fraction of a circle is a sector of 72°?",
+     "opts": [
+      "¹⁄₅",
+      "¹⁄₄",
+      "⁷²⁄₁₀₀",
+      "¹⁄₇₂"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ ⁷²⁄₃₆₀ = ¹⁄₅",
+      "That's 90°",
+      "Out of 360, not 100",
+      "That's a 5° sector"
+     ],
+     "notes": "Angle ÷ 360."
+    },
+    {
+     "q": "A circle has area 30 cm². What's the area of a 120° sector of it?",
+     "opts": [
+      "10 cm²",
+      "90 cm²",
+      "15 cm²",
+      "3 cm²"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ ¹²⁰⁄₃₆₀ = ¹⁄₃, and ¹⁄₃ of 30 = 10",
+      "Multiplied by 3 instead of dividing",
+      "Took 120° as half the circle",
+      "Divided by 10, not 3"
+     ],
+     "notes": ""
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Leo",
+     "task": "A sector has angle 60° and radius 6 cm. Find its area in terms of π.",
+     "lines": [
+      "60/360 = 1/6",
+      "1/6 × π × 6 = π",
+      "area = π cm²"
+     ],
+     "wrong": 1,
+     "why": "The whole circle's area is π × 6² = 36π, not π × 6. So the sector is ¹⁄₆ × 36π = 6π cm².",
+     "fix": [
+      "60/360 = 1/6",
+      "1/6 × π × 6² = 1/6 × 36π",
+      "area = 6π cm²"
+     ],
+     "graph": {
+      "circ": {
+       "circles": [
+        {
+         "c": [
+          0,
+          0
+         ],
+         "r": 4,
+         "col": "#C9CEDA",
+         "w": 1.0,
+         "dash": true
+        }
+       ],
+       "sectors": [
+        {
+         "c": [
+          0,
+          0
+         ],
+         "r": 4,
+         "from": 0,
+         "to": 60,
+         "fill": "#F2B33D"
+        }
+       ],
+       "arcs": [
+        {
+         "c": [
+          0,
+          0
+         ],
+         "r": 4,
+         "from": 0,
+         "to": 60,
+         "col": "#E5484D",
+         "w": 1.8
+        }
+       ],
+       "segs": [
+        {
+         "a": [
+          0,
+          0
+         ],
+         "b": [
+          4.0,
+          0.0
+         ],
+         "c": "#3E7BFA",
+         "w": 1.6,
+         "t": "6 cm",
+         "side": 1,
+         "tc": "#3E7BFA"
+        },
+        {
+         "a": [
+          0,
+          0
+         ],
+         "b": [
+          2.0,
+          3.4641
+         ],
+         "c": "#3E7BFA",
+         "w": 1.6
+        }
+       ],
+       "angs": [
+        {
+         "at": [
+          0,
+          0
+         ],
+         "a": [
+          4.0,
+          0.0
+         ],
+         "b": [
+          2.0,
+          3.4641
+         ],
+         "t": "60°",
+         "c": "#0F9D8A"
+        }
+       ],
+       "texts": [],
+       "pts": [
+        {
+         "n": "O",
+         "at": [
+          0,
+          0
+         ],
+         "lab": "",
+         "dot": true
+        }
+       ],
+       "box": [
+        [
+         -4,
+         -4
+        ],
+        [
+         4,
+         4
+        ]
+       ],
+       "pad": 1.5
+      }
+     },
+     "notes": "Square the radius: the area of a circle is πr²."
+    }
+   ],
+   "activity": {
+    "title": "Sectors as fractions",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Use the diagram. What fraction of the circle is the sector?",
+       "a": "¹⁄₄"
+      },
+      {
+       "q": "Use the diagram. Write the area of the whole circle in terms of π: __π cm².",
+       "a": "100π cm²"
+      },
+      {
+       "q": "Use the diagram. Find the area of the sector to 1 d.p.",
+       "a": "78.5 cm²"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "A sector has angle 180° and radius 8 cm. Find its area to 1 d.p.",
+       "a": "100.5 cm²"
+      },
+      {
+       "q": "A sector has angle 120° and radius 3 cm. Find its area to 1 d.p.",
+       "a": "9.4 cm²"
+      },
+      {
+       "q": "A sector has angle 45° and radius 4 cm. Write its area in terms of π: __π cm².",
+       "a": "2π cm²"
+      }
+     ],
+     "red": [
+      {
+       "q": "A 90° sector is cut out of a circle of radius 8 cm. Find the area that is left, to 1 d.p.",
+       "a": "150.8 cm²"
+      },
+      {
+       "q": "A circle has area 72 cm². Find the area of a 40° sector of it.",
+       "a": "8 cm²"
+      },
+      {
+       "q": "A sector has area 9π cm² and radius 6 cm. Find its angle.",
+       "a": "90°"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "circ": {
+      "circles": [
+       {
+        "c": [
+         0,
+         0
+        ],
+        "r": 4,
+        "col": "#C9CEDA",
+        "w": 1.0,
+        "dash": true
+       }
+      ],
+      "sectors": [
+       {
+        "c": [
+         0,
+         0
+        ],
+        "r": 4,
+        "from": 0,
+        "to": 90,
+        "fill": "#F2B33D"
+       }
+      ],
+      "arcs": [
+       {
+        "c": [
+         0,
+         0
+        ],
+        "r": 4,
+        "from": 0,
+        "to": 90,
+        "col": "#E5484D",
+        "w": 1.8
+       }
+      ],
+      "segs": [
+       {
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         4.0,
+         0.0
+        ],
+        "c": "#3E7BFA",
+        "w": 1.6,
+        "t": "10 cm",
+        "side": 1,
+        "tc": "#3E7BFA"
+       },
+       {
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         0.0,
+         4.0
+        ],
+        "c": "#3E7BFA",
+        "w": 1.6
+       }
+      ],
+      "angs": [
+       {
+        "at": [
+         0,
+         0
+        ],
+        "a": [
+         4.0,
+         0.0
+        ],
+        "b": [
+         0.0,
+         4.0
+        ],
+        "t": "90°",
+        "c": "#0F9D8A"
+       }
+      ],
+      "texts": [],
+      "pts": [
+       {
+        "n": "O",
+        "at": [
+         0,
+         0
+        ],
+        "lab": "",
+        "dot": true
+       }
+      ],
+      "box": [
+       [
+        -4,
+        -4
+       ],
+       [
+        4,
+        4
+       ]
+      ],
+      "pad": 1.5
+     }
+    }
+   },
+   "hinge": {
+    "q": "A sector has angle 90° and radius 4 cm. Its area is…",
+    "opts": [
+     "4π cm²",
+     "16π cm²",
+     "π cm²",
+     "8π cm²"
+    ],
+    "ans": "A",
+    "fs": "26",
+    "why": [
+     "✓ ¹⁄₄ of 16π",
+     "That's the whole circle",
+     "¹⁄₄ of 4π: didn't square the radius",
+     "Half of 16π: 90° is a quarter, not a half"
+    ],
+    "notes": "Fraction × whole circle."
+   }
+  },
+  {
+   "short": "Any sector",
+   "title": "Area of any sector",
+   "los": "Objective 2",
+   "sectionAnim": "sweep",
+   "concept": {
+    "title": "Area is proportional to the angle",
+    "points": [
+     "For any angle: sector area = θ ÷ 360 × π × r². Type it into your calculator in one go.",
+     "Double the angle and you double the area: area and angle are proportional. A ratio table shows this.",
+     "Working backwards: angle = sector area ÷ circle area × 360."
+    ],
+    "key": "θ/360 = sector area ÷ circle area",
+    "graph": {
+     "circ": {
+      "circles": [
+       {
+        "c": [
+         0,
+         0
+        ],
+        "r": 4,
+        "col": "#C9CEDA",
+        "w": 1.0,
+        "dash": true
+       }
+      ],
+      "sectors": [
+       {
+        "c": [
+         0,
+         0
+        ],
+        "r": 4,
+        "from": 10,
+        "to": 150,
+        "fill": "#F2B33D"
+       }
+      ],
+      "arcs": [
+       {
+        "c": [
+         0,
+         0
+        ],
+        "r": 4,
+        "from": 10,
+        "to": 150,
+        "col": "#E5484D",
+        "w": 1.8
+       }
+      ],
+      "segs": [
+       {
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         3.9392,
+         0.6946
+        ],
+        "c": "#3E7BFA",
+        "w": 1.6,
+        "t": "5 cm",
+        "side": 1,
+        "tc": "#3E7BFA"
+       },
+       {
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         -3.4641,
+         2.0
+        ],
+        "c": "#3E7BFA",
+        "w": 1.6
+       }
+      ],
+      "angs": [
+       {
+        "at": [
+         0,
+         0
+        ],
+        "a": [
+         3.9392,
+         0.6946
+        ],
+        "b": [
+         -3.4641,
+         2.0
+        ],
+        "t": "140°",
+        "c": "#0F9D8A"
+       }
+      ],
+      "texts": [],
+      "pts": [
+       {
+        "n": "O",
+        "at": [
+         0,
+         0
+        ],
+        "lab": "",
+        "dot": true
+       }
+      ],
+      "box": [
+       [
+        -4,
+        -4
+       ],
+       [
+        4,
+        4
+       ]
+      ],
+      "pad": 1.5
+     }
+    },
+    "notes": "140° isn't a friendly fraction, so use θ ÷ 360 on the calculator."
+   },
+   "pairs": [
+    {
+     "change": "any angle.",
+     "method": {
+      "title": "Area of any sector",
+      "steps": [
+       [
+        "Write the fraction.",
+        "¹⁴⁰⁄₃₆₀"
+       ],
+       [
+        "Multiply by the circle's area.",
+        "140 ÷ 360 × π × 5²"
+       ],
+       [
+        "Calculate, then round.",
+        "30.5 cm²"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A sector has angle 140° and radius 5 cm. Find its area to 1 d.p.",
+      "steps": [
+       "¹⁴⁰⁄₃₆₀",
+       "140 ÷ 360 × π × 5²",
+       "30.5 cm²"
+      ],
+      "graph": {
+       "circ": {
+        "circles": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "col": "#C9CEDA",
+          "w": 1.0,
+          "dash": true
+         }
+        ],
+        "sectors": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "from": 10,
+          "to": 150,
+          "fill": "#F2B33D"
+         }
+        ],
+        "arcs": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "from": 10,
+          "to": 150,
+          "col": "#E5484D",
+          "w": 1.8
+         }
+        ],
+        "segs": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           3.9392,
+           0.6946
+          ],
+          "c": "#3E7BFA",
+          "w": 1.6,
+          "t": "5 cm",
+          "side": 1,
+          "tc": "#3E7BFA"
+         },
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           -3.4641,
+           2.0
+          ],
+          "c": "#3E7BFA",
+          "w": 1.6
+         }
+        ],
+        "angs": [
+         {
+          "at": [
+           0,
+           0
+          ],
+          "a": [
+           3.9392,
+           0.6946
+          ],
+          "b": [
+           -3.4641,
+           2.0
+          ],
+          "t": "140°",
+          "c": "#0F9D8A"
+         }
+        ],
+        "texts": [],
+        "pts": [
+         {
+          "n": "O",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "",
+          "dot": true
+         }
+        ],
+        "box": [
+         [
+          -4,
+          -4
+         ],
+         [
+          4,
+          4
+         ]
+        ],
+        "pad": 1.5
+       }
+      }
+     },
+     "wedo": {
+      "q": "A sector has angle 75° and radius 8 cm. Find its area to 1 d.p.",
+      "steps": [
+       "⁷⁵⁄₃₆₀",
+       "75 ÷ 360 × π × 8²",
+       "41.9 cm²"
+      ],
+      "graph": {
+       "circ": {
+        "circles": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "col": "#C9CEDA",
+          "w": 1.0,
+          "dash": true
+         }
+        ],
+        "sectors": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "from": 10,
+          "to": 85,
+          "fill": "#F2B33D"
+         }
+        ],
+        "arcs": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "from": 10,
+          "to": 85,
+          "col": "#E5484D",
+          "w": 1.8
+         }
+        ],
+        "segs": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           3.9392,
+           0.6946
+          ],
+          "c": "#3E7BFA",
+          "w": 1.6,
+          "t": "8 cm",
+          "side": 1,
+          "tc": "#3E7BFA"
+         },
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           0.3486,
+           3.9848
+          ],
+          "c": "#3E7BFA",
+          "w": 1.6
+         }
+        ],
+        "angs": [
+         {
+          "at": [
+           0,
+           0
+          ],
+          "a": [
+           3.9392,
+           0.6946
+          ],
+          "b": [
+           0.3486,
+           3.9848
+          ],
+          "t": "75°",
+          "c": "#0F9D8A"
+         }
+        ],
+        "texts": [],
+        "pts": [
+         {
+          "n": "O",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "",
+          "dot": true
+         }
+        ],
+        "box": [
+         [
+          -4,
+          -4
+         ],
+         [
+          4,
+          4
+         ]
+        ],
+        "pad": 1.5
+       }
+      }
+     }
+    },
+    {
+     "change": "a ratio table.",
+     "method": {
+      "title": "Ratio table",
+      "steps": [
+       [
+        "Start with the whole circle.",
+        "360° → 100π"
+       ],
+       [
+        "Divide to get an easy angle.",
+        "36° → 10π (÷ 10)"
+       ],
+       [
+        "Multiply up to the angle you want.",
+        "108° → 30π = 94.2 cm² (× 3)"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A circle has radius 10 cm. Use a ratio table to find the area of a 108° sector, to 1 d.p.",
+      "steps": [
+       "360° → 100π",
+       "36° → 10π (÷ 10)",
+       "108° → 30π = 94.2 cm² (× 3)"
+      ]
+     },
+     "wedo": {
+      "q": "A circle has radius 6 cm. Use a ratio table to find the area of a 150° sector, to 1 d.p.",
+      "steps": [
+       "360° → 36π",
+       "30° → 3π (÷ 12)",
+       "150° → 15π = 47.1 cm² (× 5)"
+      ]
+     }
+    },
+    {
+     "change": "backwards.",
+     "method": {
+      "title": "The angle from the area",
+      "steps": [
+       [
+        "The area of the whole circle.",
+        "π × 6² = 36π"
+       ],
+       [
+        "What fraction of it is the sector?",
+        "12π ÷ 36π = ¹⁄₃"
+       ],
+       [
+        "That fraction of 360°.",
+        "¹⁄₃ × 360 = 120°"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A sector of a circle of radius 6 cm has area 12π cm². Find its angle.",
+      "steps": [
+       "π × 6² = 36π",
+       "12π ÷ 36π = ¹⁄₃",
+       "¹⁄₃ × 360 = 120°"
+      ]
+     },
+     "wedo": {
+      "q": "A sector of a circle of radius 10 cm has area 15π cm². Find its angle.",
+      "steps": [
+       "π × 10² = 100π",
+       "15π ÷ 100π = ¹⁵⁄₁₀₀",
+       "¹⁵⁄₁₀₀ × 360 = 54°"
+      ]
+     }
+    }
+   ],
+   "cloze": {
+    "text": "A sector's area is {proportional} to its angle: double the angle, double the {area}. θ ÷ 360 = sector area ÷ {circle} area. To find the angle, multiply the fraction by {360}.",
+    "extra": [
+     "equal",
+     "radius",
+     "100"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "A 40° sector has area 7 cm². What's the area of an 80° sector of the same circle?",
+     "opts": [
+      "14 cm²",
+      "49 cm²",
+      "7 cm²",
+      "28 cm²"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ Double the angle, double the area",
+      "Squared the area",
+      "The angle doubled, so the area must change",
+      "× 4: that's what doubling the radius does"
+     ],
+     "notes": "Area is proportional to the angle."
+    },
+    {
+     "q": "A sector is a quarter of its circle's area. Its angle is…",
+     "opts": [
+      "90°",
+      "25°",
+      "4°",
+      "45°"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ ¹⁄₄ of 360°",
+      "Took a quarter of 100",
+      "360 ÷ 90",
+      "That's an eighth"
+     ],
+     "notes": ""
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Ava",
+     "task": "A sector of a circle of radius 5 cm has area 15 cm². Find its angle to the nearest degree.",
+     "lines": [
+      "whole circle = π × 5² = 78.5 cm²",
+      "angle = 78.5 ÷ 15 × 360",
+      "= 1884°"
+     ],
+     "wrong": 1,
+     "why": "The fraction is sector ÷ whole, not whole ÷ sector. 15 ÷ 78.5… × 360 = 68.7…, so 69°. An angle bigger than 360° is a warning sign.",
+     "fix": [
+      "whole circle = π × 5² = 78.5 cm²",
+      "angle = 15 ÷ 78.5… × 360",
+      "= 69°"
+     ],
+     "graph": {
+      "circ": {
+       "circles": [
+        {
+         "c": [
+          0,
+          0
+         ],
+         "r": 4,
+         "col": "#C9CEDA",
+         "w": 1.0,
+         "dash": true
+        }
+       ],
+       "sectors": [
+        {
+         "c": [
+          0,
+          0
+         ],
+         "r": 4,
+         "from": 10,
+         "to": 79,
+         "fill": "#F2B33D"
+        }
+       ],
+       "arcs": [
+        {
+         "c": [
+          0,
+          0
+         ],
+         "r": 4,
+         "from": 10,
+         "to": 79,
+         "col": "#E5484D",
+         "w": 1.8
+        }
+       ],
+       "segs": [
+        {
+         "a": [
+          0,
+          0
+         ],
+         "b": [
+          3.9392,
+          0.6946
+         ],
+         "c": "#3E7BFA",
+         "w": 1.6,
+         "t": "5 cm",
+         "side": 1,
+         "tc": "#3E7BFA"
+        },
+        {
+         "a": [
+          0,
+          0
+         ],
+         "b": [
+          0.7632,
+          3.9265
+         ],
+         "c": "#3E7BFA",
+         "w": 1.6
+        }
+       ],
+       "angs": [
+        {
+         "at": [
+          0,
+          0
+         ],
+         "a": [
+          3.9392,
+          0.6946
+         ],
+         "b": [
+          0.7632,
+          3.9265
+         ],
+         "t": "?",
+         "c": "#0F9D8A"
+        }
+       ],
+       "texts": [],
+       "pts": [
+        {
+         "n": "O",
+         "at": [
+          0,
+          0
+         ],
+         "lab": "",
+         "dot": true
+        }
+       ],
+       "box": [
+        [
+         -4,
+         -4
+        ],
+        [
+         4,
+         4
+        ]
+       ],
+       "pad": 1.5
+      }
+     },
+     "notes": "Sanity check: 15 is about a fifth of 78.5, and a fifth of 360° is 72°."
+    }
+   ],
+   "activity": {
+    "title": "Area of any sector",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Use the diagram. Find the area of the whole circle to 1 d.p.",
+       "a": "113.1 cm²"
+      },
+      {
+       "q": "Use the diagram. Find the area of the sector to 1 d.p.",
+       "a": "31.4 cm²"
+      },
+      {
+       "q": "Use the diagram. Find the area of the rest of the circle to 1 d.p.",
+       "a": "81.7 cm²"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "A sector has angle 72° and radius 10 cm. Find its area to 1 d.p.",
+       "a": "62.8 cm²"
+      },
+      {
+       "q": "A sector has angle 135° and radius 4 cm. Find its area to 1 d.p.",
+       "a": "18.8 cm²"
+      },
+      {
+       "q": "A sector has angle 200° and radius 9 cm. Find its area to 1 d.p.",
+       "a": "141.4 cm²"
+      }
+     ],
+     "red": [
+      {
+       "q": "A sector of a circle of radius 10 cm has area 25π cm². Find its angle.",
+       "a": "90°"
+      },
+      {
+       "q": "A sector of a circle of radius 4 cm has area 20 cm². Find its angle to the nearest degree.",
+       "a": "143°"
+      },
+      {
+       "q": "A 30° sector has area 5 cm². Find the area of the whole circle.",
+       "a": "60 cm²"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "circ": {
+      "circles": [
+       {
+        "c": [
+         0,
+         0
+        ],
+        "r": 4,
+        "col": "#C9CEDA",
+        "w": 1.0,
+        "dash": true
+       }
+      ],
+      "sectors": [
+       {
+        "c": [
+         0,
+         0
+        ],
+        "r": 4,
+        "from": 20,
+        "to": 120,
+        "fill": "#F2B33D"
+       }
+      ],
+      "arcs": [
+       {
+        "c": [
+         0,
+         0
+        ],
+        "r": 4,
+        "from": 20,
+        "to": 120,
+        "col": "#E5484D",
+        "w": 1.8
+       }
+      ],
+      "segs": [
+       {
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         3.7588,
+         1.3681
+        ],
+        "c": "#3E7BFA",
+        "w": 1.6,
+        "t": "6 cm",
+        "side": 1,
+        "tc": "#3E7BFA"
+       },
+       {
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         -2.0,
+         3.4641
+        ],
+        "c": "#3E7BFA",
+        "w": 1.6
+       }
+      ],
+      "angs": [
+       {
+        "at": [
+         0,
+         0
+        ],
+        "a": [
+         3.7588,
+         1.3681
+        ],
+        "b": [
+         -2.0,
+         3.4641
+        ],
+        "t": "100°",
+        "c": "#0F9D8A"
+       }
+      ],
+      "texts": [],
+      "pts": [
+       {
+        "n": "O",
+        "at": [
+         0,
+         0
+        ],
+        "lab": "",
+        "dot": true
+       }
+      ],
+      "box": [
+       [
+        -4,
+        -4
+       ],
+       [
+        4,
+        4
+       ]
+      ],
+      "pad": 1.5
+     }
+    }
+   },
+   "problem": {
+    "title": "The pizza",
+    "context": "A pizza has diameter 30 cm. It is cut into 8 equal slices, and Kai eats 3 of them.",
+    "question": "(a) Find the angle of one slice. (b) Find the area of one slice to 1 d.p. (c) Find the area of pizza that is left, to 1 d.p.",
+    "think": [
+     "The 8 angles at the centre add up to 360°.",
+     "r = 15 cm. One slice is ¹⁄₈ of π × 15².",
+     "5 slices are left: ⁵⁄₈ of the pizza."
+    ],
+    "graph": {
+     "circ": {
+      "sectors": [
+       {
+        "c": [
+         0,
+         0
+        ],
+        "r": 4,
+        "from": 90.0,
+        "to": 135.0,
+        "fill": "#C9CEDA",
+        "op": 0.6
+       },
+       {
+        "c": [
+         0,
+         0
+        ],
+        "r": 4,
+        "from": 135.0,
+        "to": 180.0,
+        "fill": "#C9CEDA",
+        "op": 0.6
+       },
+       {
+        "c": [
+         0,
+         0
+        ],
+        "r": 4,
+        "from": 180.0,
+        "to": 225.0,
+        "fill": "#C9CEDA",
+        "op": 0.6
+       },
+       {
+        "c": [
+         0,
+         0
+        ],
+        "r": 4,
+        "from": 225.0,
+        "to": 270.0,
+        "fill": "#F2B33D",
+        "op": 0.45
+       },
+       {
+        "c": [
+         0,
+         0
+        ],
+        "r": 4,
+        "from": 270.0,
+        "to": 315.0,
+        "fill": "#F2B33D",
+        "op": 0.45
+       },
+       {
+        "c": [
+         0,
+         0
+        ],
+        "r": 4,
+        "from": 315.0,
+        "to": 360.0,
+        "fill": "#F2B33D",
+        "op": 0.45
+       },
+       {
+        "c": [
+         0,
+         0
+        ],
+        "r": 4,
+        "from": 360.0,
+        "to": 405.0,
+        "fill": "#F2B33D",
+        "op": 0.45
+       },
+       {
+        "c": [
+         0,
+         0
+        ],
+        "r": 4,
+        "from": 405.0,
+        "to": 450.0,
+        "fill": "#F2B33D",
+        "op": 0.45
+       }
+      ],
+      "circles": [
+       {
+        "c": [
+         0,
+         0
+        ],
+        "r": 4,
+        "w": 1.4
+       }
+      ],
+      "segs": [
+       {
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         0.0,
+         4.0
+        ],
+        "c": "#23264A",
+        "w": 1.0
+       },
+       {
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         -2.8284,
+         2.8284
+        ],
+        "c": "#23264A",
+        "w": 1.0
+       },
+       {
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         -4.0,
+         0.0
+        ],
+        "c": "#23264A",
+        "w": 1.0
+       },
+       {
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         -2.8284,
+         -2.8284
+        ],
+        "c": "#23264A",
+        "w": 1.0
+       },
+       {
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         -0.0,
+         -4.0
+        ],
+        "c": "#23264A",
+        "w": 1.0
+       },
+       {
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         2.8284,
+         -2.8284
+        ],
+        "c": "#23264A",
+        "w": 1.0
+       },
+       {
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         4.0,
+         -0.0
+        ],
+        "c": "#23264A",
+        "w": 1.0
+       },
+       {
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         2.8284,
+         2.8284
+        ],
+        "c": "#23264A",
+        "w": 1.0
+       }
+      ],
+      "pts": [
+       {
+        "n": "O",
+        "at": [
+         0,
+         0
+        ],
+        "lab": "",
+        "dot": true
+       }
+      ],
+      "box": [
+       [
+        -4,
+        -4
+       ],
+       [
+        4,
+        4
+       ]
+      ],
+      "pad": 1.3
+     }
+    },
+    "answer": [
+     "(a) 360 ÷ 8 = 45°.",
+     "(b) ¹⁄₈ × π × 15² = 28.125π = 88.4 cm².",
+     "(c) ⁵⁄₈ × π × 15² = 140.625π = 441.8 cm²."
+    ],
+    "notes": "Part (c): 5 × 88.4 = 442.0 comes from a rounded answer. Use ⁵⁄₈ of the exact area."
+   },
+   "hinge": {
+    "q": "A sector of a circle of radius 6 cm has area 6π cm². Its angle is…",
+    "opts": [
+     "60°",
+     "6°",
+     "36°",
+     "90°"
+    ],
+    "ans": "A",
+    "fs": "26",
+    "why": [
+     "✓ 6π ÷ 36π = ¹⁄₆, and ¹⁄₆ of 360° = 60°",
+     "Used the area as the angle",
+     "Used r² as the angle",
+     "90° would be 9π"
+    ],
+    "notes": "Fraction of the circle × 360."
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO1",
+    "Use the diagram. Find the area of the sector, in terms of π and to 1 d.p.",
+    "16π cm²; 50.3 cm²",
+    {
+     "ms": [
+      "⁹⁰⁄₃₆₀ = ¹⁄₄",
+      "¹⁄₄ × π × 8² = 16π",
+      "50.3 cm²"
+     ],
+     "twin": {
+      "q": "Use the diagram. Find the area of the sector, in terms of π and to 1 d.p.",
+      "a": "36π cm²; 113.1 cm²",
+      "ms": [
+       "⁹⁰⁄₃₆₀ = ¹⁄₄",
+       "¹⁄₄ × π × 12² = 36π",
+       "113.1 cm²"
+      ],
+      "graph": {
+       "circ": {
+        "circles": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "col": "#C9CEDA",
+          "w": 1.0,
+          "dash": true
+         }
+        ],
+        "sectors": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "from": 0,
+          "to": 90,
+          "fill": "#F2B33D"
+         }
+        ],
+        "arcs": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "from": 0,
+          "to": 90,
+          "col": "#E5484D",
+          "w": 1.8
+         }
+        ],
+        "segs": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           4.0,
+           0.0
+          ],
+          "c": "#3E7BFA",
+          "w": 1.6,
+          "t": "12 cm",
+          "side": 1,
+          "tc": "#3E7BFA"
+         },
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           0.0,
+           4.0
+          ],
+          "c": "#3E7BFA",
+          "w": 1.6
+         }
+        ],
+        "angs": [
+         {
+          "at": [
+           0,
+           0
+          ],
+          "a": [
+           4.0,
+           0.0
+          ],
+          "b": [
+           0.0,
+           4.0
+          ],
+          "t": "90°",
+          "c": "#0F9D8A"
+         }
+        ],
+        "texts": [],
+        "pts": [
+         {
+          "n": "O",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "",
+          "dot": true
+         }
+        ],
+        "box": [
+         [
+          -4,
+          -4
+         ],
+         [
+          4,
+          4
+         ]
+        ],
+        "pad": 1.5
+       }
+      }
+     },
+     "graph": {
+      "circ": {
+       "circles": [
+        {
+         "c": [
+          0,
+          0
+         ],
+         "r": 4,
+         "col": "#C9CEDA",
+         "w": 1.0,
+         "dash": true
+        }
+       ],
+       "sectors": [
+        {
+         "c": [
+          0,
+          0
+         ],
+         "r": 4,
+         "from": 0,
+         "to": 90,
+         "fill": "#F2B33D"
+        }
+       ],
+       "arcs": [
+        {
+         "c": [
+          0,
+          0
+         ],
+         "r": 4,
+         "from": 0,
+         "to": 90,
+         "col": "#E5484D",
+         "w": 1.8
+        }
+       ],
+       "segs": [
+        {
+         "a": [
+          0,
+          0
+         ],
+         "b": [
+          4.0,
+          0.0
+         ],
+         "c": "#3E7BFA",
+         "w": 1.6,
+         "t": "8 cm",
+         "side": 1,
+         "tc": "#3E7BFA"
+        },
+        {
+         "a": [
+          0,
+          0
+         ],
+         "b": [
+          0.0,
+          4.0
+         ],
+         "c": "#3E7BFA",
+         "w": 1.6
+        }
+       ],
+       "angs": [
+        {
+         "at": [
+          0,
+          0
+         ],
+         "a": [
+          4.0,
+          0.0
+         ],
+         "b": [
+          0.0,
+          4.0
+         ],
+         "t": "90°",
+         "c": "#0F9D8A"
+        }
+       ],
+       "texts": [],
+       "pts": [
+        {
+         "n": "O",
+         "at": [
+          0,
+          0
+         ],
+         "lab": "",
+         "dot": true
+        }
+       ],
+       "box": [
+        [
+         -4,
+         -4
+        ],
+        [
+         4,
+         4
+        ]
+       ],
+       "pad": 1.5
+      }
+     }
+    }
+   ],
+   [
+    "LO1",
+    "A sector has angle 120° and radius 6 cm. Find its area to 1 d.p.",
+    "37.7 cm²",
+    {
+     "ms": [
+      "¹²⁰⁄₃₆₀ = ¹⁄₃",
+      "¹⁄₃ × π × 6² = 12π",
+      "37.7 cm²"
+     ],
+     "twin": {
+      "q": "A sector has angle 60° and radius 9 cm. Find its area to 1 d.p.",
+      "a": "42.4 cm²",
+      "ms": [
+       "⁶⁰⁄₃₆₀ = ¹⁄₆",
+       "¹⁄₆ × π × 9² = 13.5π",
+       "42.4 cm²"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A sector has angle 80° and radius 5 cm. Find its area to 1 d.p.",
+    "17.5 cm²",
+    {
+     "ms": [
+      "⁸⁰⁄₃₆₀",
+      "80 ÷ 360 × π × 5²",
+      "17.5 cm²"
+     ],
+     "twin": {
+      "q": "A sector has angle 100° and radius 7 cm. Find its area to 1 d.p.",
+      "a": "42.8 cm²",
+      "ms": [
+       "¹⁰⁰⁄₃₆₀",
+       "100 ÷ 360 × π × 7²",
+       "42.8 cm²"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "What fraction of a circle is a sector of angle 40°? Give it in its simplest form.",
+    "¹⁄₉",
+    {
+     "ms": [
+      "⁴⁰⁄₃₆₀",
+      "Divide top and bottom by 40",
+      "¹⁄₉"
+     ],
+     "twin": {
+      "q": "What fraction of a circle is a sector of angle 150°? Give it in its simplest form.",
+      "a": "⁵⁄₁₂",
+      "ms": [
+       "¹⁵⁰⁄₃₆₀",
+       "Divide top and bottom by 30",
+       "⁵⁄₁₂"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Explain why a 90° sector is a quarter of its circle.",
+    "The angles at the centre add up to 360°, and 90 ÷ 360 = ¹⁄₄: four 90° sectors fill the circle.",
+    {
+     "ms": [
+      "Angles at the centre add up to 360°",
+      "90 ÷ 360 = ¹⁄₄",
+      "Four 90° sectors make the whole circle"
+     ],
+     "twin": {
+      "q": "Explain why two 180° sectors make a whole circle.",
+      "a": "180° + 180° = 360°, the full angle at the centre: each is half the circle.",
+      "ms": [
+       "180 + 180 = 360",
+       "360° is the whole way round",
+       "Each is ¹⁄₂ of the circle"
+      ]
+     }
+    }
+   ]
+  ],
+  "silver": [
+   [
+    "LO2",
+    "A sector of a circle of radius 8 cm has area 16π cm². Find its angle.",
+    "90°",
+    {
+     "ms": [
+      "Whole circle: 64π",
+      "16π ÷ 64π = ¹⁄₄",
+      "¹⁄₄ × 360 = 90°"
+     ],
+     "twin": {
+      "q": "A sector of a circle of radius 9 cm has area 27π cm². Find its angle.",
+      "a": "120°",
+      "ms": [
+       "Whole circle: 81π",
+       "27π ÷ 81π = ¹⁄₃",
+       "¹⁄₃ × 360 = 120°"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A 45° sector has area 12 cm². Find the area of the whole circle.",
+    "96 cm²",
+    {
+     "ms": [
+      "45° is ¹⁄₈ of the circle",
+      "So the circle is 8 × 12",
+      "96 cm²"
+     ],
+     "twin": {
+      "q": "A 60° sector has area 7 cm². Find the area of the whole circle.",
+      "a": "42 cm²",
+      "ms": [
+       "60° is ¹⁄₆ of the circle",
+       "6 × 7",
+       "42 cm²"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Use the diagram: a 90° sector is removed from a circle of radius 6 cm. Find the area that is left, to 1 d.p.",
+    "84.8 cm²",
+    {
+     "ms": [
+      "270° is left: ³⁄₄ of the circle",
+      "³⁄₄ × π × 6² = 27π",
+      "84.8 cm²"
+     ],
+     "twin": {
+      "q": "Use the diagram: a 90° sector is removed from a circle of radius 10 cm. Find the area that is left, to 1 d.p.",
+      "a": "235.6 cm²",
+      "ms": [
+       "³⁄₄ of the circle",
+       "³⁄₄ × π × 10² = 75π",
+       "235.6 cm²"
+      ],
+      "graph": {
+       "circ": {
+        "circles": [],
+        "sectors": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "from": 90,
+          "to": 360,
+          "fill": "#F2B33D"
+         }
+        ],
+        "arcs": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "from": 90,
+          "to": 360,
+          "col": "#23264A",
+          "w": 1.4
+         },
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "from": 0,
+          "to": 90,
+          "col": "#C9CEDA",
+          "w": 1.0
+         }
+        ],
+        "segs": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           4.0,
+           0.0
+          ],
+          "c": "#3E7BFA",
+          "w": 1.6,
+          "t": "10 cm",
+          "side": 1,
+          "tc": "#3E7BFA"
+         },
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           0.0,
+           4.0
+          ],
+          "c": "#3E7BFA",
+          "w": 1.6
+         }
+        ],
+        "angs": [
+         {
+          "at": [
+           0,
+           0
+          ],
+          "a": [
+           4.0,
+           0.0
+          ],
+          "b": [
+           0.0,
+           4.0
+          ],
+          "t": "90°",
+          "c": "#0F9D8A"
+         }
+        ],
+        "texts": [],
+        "pts": [
+         {
+          "n": "O",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "",
+          "dot": true
+         }
+        ],
+        "box": [
+         [
+          -4,
+          -4
+         ],
+         [
+          4,
+          4
+         ]
+        ],
+        "pad": 1.5
+       }
+      }
+     },
+     "graph": {
+      "circ": {
+       "circles": [],
+       "sectors": [
+        {
+         "c": [
+          0,
+          0
+         ],
+         "r": 4,
+         "from": 90,
+         "to": 360,
+         "fill": "#F2B33D"
+        }
+       ],
+       "arcs": [
+        {
+         "c": [
+          0,
+          0
+         ],
+         "r": 4,
+         "from": 90,
+         "to": 360,
+         "col": "#23264A",
+         "w": 1.4
+        },
+        {
+         "c": [
+          0,
+          0
+         ],
+         "r": 4,
+         "from": 0,
+         "to": 90,
+         "col": "#C9CEDA",
+         "w": 1.0
+        }
+       ],
+       "segs": [
+        {
+         "a": [
+          0,
+          0
+         ],
+         "b": [
+          4.0,
+          0.0
+         ],
+         "c": "#3E7BFA",
+         "w": 1.6,
+         "t": "6 cm",
+         "side": 1,
+         "tc": "#3E7BFA"
+        },
+        {
+         "a": [
+          0,
+          0
+         ],
+         "b": [
+          0.0,
+          4.0
+         ],
+         "c": "#3E7BFA",
+         "w": 1.6
+        }
+       ],
+       "angs": [
+        {
+         "at": [
+          0,
+          0
+         ],
+         "a": [
+          4.0,
+          0.0
+         ],
+         "b": [
+          0.0,
+          4.0
+         ],
+         "t": "90°",
+         "c": "#0F9D8A"
+        }
+       ],
+       "texts": [],
+       "pts": [
+        {
+         "n": "O",
+         "at": [
+          0,
+          0
+         ],
+         "lab": "",
+         "dot": true
+        }
+       ],
+       "box": [
+        [
+         -4,
+         -4
+        ],
+        [
+         4,
+         4
+        ]
+       ],
+       "pad": 1.5
+      }
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A sector has angle 210° and its circle has diameter 12 cm. Find its area to 1 d.p.",
+    "66.0 cm²",
+    {
+     "ms": [
+      "r = 6 cm",
+      "210 ÷ 360 × π × 6² = 21π",
+      "66.0 cm²"
+     ],
+     "twin": {
+      "q": "A sector has angle 150° and its circle has diameter 20 cm. Find its area to 1 d.p.",
+      "a": "130.9 cm²",
+      "ms": [
+       "r = 10 cm",
+       "150 ÷ 360 × π × 10²",
+       "130.9 cm²"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Two sectors of the same circle have angles 50° and 150°. The smaller one has area 8 cm². Find the area of the bigger one.",
+    "24 cm²",
+    {
+     "ms": [
+      "150° is 3 × 50°",
+      "Area is proportional to the angle",
+      "3 × 8 = 24 cm²"
+     ],
+     "twin": {
+      "q": "Two sectors of the same circle have angles 40° and 100°. The smaller one has area 6 cm². Find the area of the bigger one.",
+      "a": "15 cm²",
+      "ms": [
+       "100° is 2.5 × 40°",
+       "Area is proportional to the angle",
+       "2.5 × 6 = 15 cm²"
+      ]
+     }
+    }
+   ]
+  ],
+  "gold": [
+   [
+    "LO2",
+    "A sector of a circle of radius 5 cm has area 30 cm². Find its angle to the nearest degree.",
+    "138°",
+    {
+     "ms": [
+      "Whole circle: π × 5² = 78.53…",
+      "30 ÷ 78.53… = 0.381…",
+      "0.381… × 360 = 137.5…: 138°"
+     ],
+     "twin": {
+      "q": "A sector of a circle of radius 7 cm has area 50 cm². Find its angle to the nearest degree.",
+      "a": "117°",
+      "ms": [
+       "Whole circle: π × 7² = 153.93…",
+       "50 ÷ 153.93… = 0.324…",
+       "× 360 = 116.9…: 117°"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A sector has angle 60° and area 24π cm². Find the radius of its circle.",
+    "12 cm",
+    {
+     "ms": [
+      "60° is ¹⁄₆ of the circle",
+      "Whole circle: 6 × 24π = 144π",
+      "r² = 144, so r = 12 cm"
+     ],
+     "twin": {
+      "q": "A sector has angle 90° and area 25π cm². Find the radius of its circle.",
+      "a": "10 cm",
+      "ms": [
+       "90° is ¹⁄₄",
+       "Whole circle: 100π",
+       "r = 10 cm"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "A circle is cut into three sectors with angles 90°, 120° and x°. Find x, and the fraction of the circle the x° sector is.",
+    "x = 150; ⁵⁄₁₂",
+    {
+     "ms": [
+      "The angles add up to 360°",
+      "x = 360 − 90 − 120 = 150",
+      "¹⁵⁰⁄₃₆₀ = ⁵⁄₁₂"
+     ],
+     "twin": {
+      "q": "A circle is cut into three sectors with angles 100°, 140° and x°. Find x, and the fraction of the circle the x° sector is.",
+      "a": "x = 120; ¹⁄₃",
+      "ms": [
+       "Angles add up to 360°",
+       "x = 120",
+       "¹²⁰⁄₃₆₀ = ¹⁄₃"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Show that a sector with angle θ and radius 2r has 4 times the area of a sector with angle θ and radius r.",
+    "θ/360 × π × (2r)² = θ/360 × 4πr² = 4 × (θ/360 × πr²).",
+    {
+     "ms": [
+      "θ/360 × π × (2r)²",
+      "(2r)² = 4r²",
+      "= 4 × θ/360 × πr²"
+     ],
+     "twin": {
+      "q": "A sector's radius is halved and its angle is doubled. What happens to its area? Explain.",
+      "a": "It halves: doubling the angle doubles the area, halving the radius divides it by 4.",
+      "ms": [
+       "Angle × 2: area × 2",
+       "Radius ÷ 2: area ÷ 4",
+       "Overall ÷ 2"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Use the diagram: the shaded shape is a 90° sector of radius 10 cm with a 90° sector of radius 6 cm taken away. Find its area to 1 d.p.",
+    "50.3 cm²",
+    {
+     "ms": [
+      "Big sector: ¹⁄₄ × π × 10² = 25π",
+      "Small sector: ¹⁄₄ × π × 6² = 9π",
+      "25π − 9π = 16π = 50.3 cm²"
+     ],
+     "twin": {
+      "q": "Use the diagram: the shaded shape is a 60° sector of radius 12 cm with a 60° sector of radius 6 cm taken away. Find its area to 1 d.p.",
+      "a": "56.5 cm²",
+      "ms": [
+       "Big sector: ¹⁄₆ × 144π = 24π",
+       "Small sector: ¹⁄₆ × 36π = 6π",
+       "18π = 56.5 cm²"
+      ],
+      "graph": {
+       "circ": {
+        "polys": [
+         {
+          "p": [
+           [
+            4.0,
+            0.0
+           ],
+           [
+            3.9848,
+            0.3486
+           ],
+           [
+            3.9392,
+            0.6946
+           ],
+           [
+            3.8637,
+            1.0353
+           ],
+           [
+            3.7588,
+            1.3681
+           ],
+           [
+            3.6252,
+            1.6905
+           ],
+           [
+            3.4641,
+            2.0
+           ],
+           [
+            3.2766,
+            2.2943
+           ],
+           [
+            3.0642,
+            2.5712
+           ],
+           [
+            2.8284,
+            2.8284
+           ],
+           [
+            2.5712,
+            3.0642
+           ],
+           [
+            2.2943,
+            3.2766
+           ],
+           [
+            2.0,
+            3.4641
+           ],
+           [
+            1.0,
+            1.7321
+           ],
+           [
+            1.1472,
+            1.6383
+           ],
+           [
+            1.2856,
+            1.5321
+           ],
+           [
+            1.4142,
+            1.4142
+           ],
+           [
+            1.5321,
+            1.2856
+           ],
+           [
+            1.6383,
+            1.1472
+           ],
+           [
+            1.7321,
+            1.0
+           ],
+           [
+            1.8126,
+            0.8452
+           ],
+           [
+            1.8794,
+            0.684
+           ],
+           [
+            1.9319,
+            0.5176
+           ],
+           [
+            1.9696,
+            0.3473
+           ],
+           [
+            1.9924,
+            0.1743
+           ],
+           [
+            2.0,
+            0.0
+           ]
+          ],
+          "fill": "#F2B33D"
+         }
+        ],
+        "arcs": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "from": 0,
+          "to": 60,
+          "col": "#E5484D",
+          "w": 1.6
+         },
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 2.0,
+          "from": 0,
+          "to": 60,
+          "col": "#E5484D",
+          "w": 1.4
+         }
+        ],
+        "segs": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           4.0,
+           0.0
+          ],
+          "c": "#8A93B0",
+          "w": 1.0,
+          "dash": true,
+          "t": "12 cm",
+          "side": 1,
+          "tc": "#23264A"
+         },
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           1.0,
+           1.7321
+          ],
+          "c": "#8A93B0",
+          "w": 1.0,
+          "dash": true,
+          "t": "6 cm",
+          "side": -1,
+          "tc": "#23264A"
+         },
+         {
+          "a": [
+           2.0,
+           0.0
+          ],
+          "b": [
+           4.0,
+           0.0
+          ],
+          "c": "#23264A",
+          "w": 1.4
+         },
+         {
+          "a": [
+           1.0,
+           1.7321
+          ],
+          "b": [
+           2.0,
+           3.4641
+          ],
+          "c": "#23264A",
+          "w": 1.4
+         }
+        ],
+        "angs": [
+         {
+          "at": [
+           0,
+           0
+          ],
+          "a": [
+           4.0,
+           0.0
+          ],
+          "b": [
+           2.0,
+           3.4641
+          ],
+          "t": "60°",
+          "c": "#0F9D8A",
+          "r": 1.2
+         }
+        ],
+        "pts": [
+         {
+          "n": "O",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "",
+          "dot": true
+         }
+        ],
+        "box": [
+         [
+          0,
+          0
+         ],
+         [
+          4.0,
+          3.4641
+         ]
+        ],
+        "pad": 1.8
+       }
+      }
+     },
+     "graph": {
+      "circ": {
+       "polys": [
+        {
+         "p": [
+          [
+           4.0,
+           0.0
+          ],
+          [
+           3.9848,
+           0.3486
+          ],
+          [
+           3.9392,
+           0.6946
+          ],
+          [
+           3.8637,
+           1.0353
+          ],
+          [
+           3.7588,
+           1.3681
+          ],
+          [
+           3.6252,
+           1.6905
+          ],
+          [
+           3.4641,
+           2.0
+          ],
+          [
+           3.2766,
+           2.2943
+          ],
+          [
+           3.0642,
+           2.5712
+          ],
+          [
+           2.8284,
+           2.8284
+          ],
+          [
+           2.5712,
+           3.0642
+          ],
+          [
+           2.2943,
+           3.2766
+          ],
+          [
+           2.0,
+           3.4641
+          ],
+          [
+           1.6905,
+           3.6252
+          ],
+          [
+           1.3681,
+           3.7588
+          ],
+          [
+           1.0353,
+           3.8637
+          ],
+          [
+           0.6946,
+           3.9392
+          ],
+          [
+           0.3486,
+           3.9848
+          ],
+          [
+           0.0,
+           4.0
+          ],
+          [
+           0.0,
+           2.4
+          ],
+          [
+           0.2092,
+           2.3909
+          ],
+          [
+           0.4168,
+           2.3635
+          ],
+          [
+           0.6212,
+           2.3182
+          ],
+          [
+           0.8208,
+           2.2553
+          ],
+          [
+           1.0143,
+           2.1751
+          ],
+          [
+           1.2,
+           2.0785
+          ],
+          [
+           1.3766,
+           1.966
+          ],
+          [
+           1.5427,
+           1.8385
+          ],
+          [
+           1.6971,
+           1.6971
+          ],
+          [
+           1.8385,
+           1.5427
+          ],
+          [
+           1.966,
+           1.3766
+          ],
+          [
+           2.0785,
+           1.2
+          ],
+          [
+           2.1751,
+           1.0143
+          ],
+          [
+           2.2553,
+           0.8208
+          ],
+          [
+           2.3182,
+           0.6212
+          ],
+          [
+           2.3635,
+           0.4168
+          ],
+          [
+           2.3909,
+           0.2092
+          ],
+          [
+           2.4,
+           0.0
+          ]
+         ],
+         "fill": "#F2B33D"
+        }
+       ],
+       "arcs": [
+        {
+         "c": [
+          0,
+          0
+         ],
+         "r": 4,
+         "from": 0,
+         "to": 90,
+         "col": "#E5484D",
+         "w": 1.6
+        },
+        {
+         "c": [
+          0,
+          0
+         ],
+         "r": 2.4000000000000004,
+         "from": 0,
+         "to": 90,
+         "col": "#E5484D",
+         "w": 1.4
+        }
+       ],
+       "segs": [
+        {
+         "a": [
+          0,
+          0
+         ],
+         "b": [
+          4.0,
+          0.0
+         ],
+         "c": "#8A93B0",
+         "w": 1.0,
+         "dash": true,
+         "t": "10 cm",
+         "side": 1,
+         "tc": "#23264A"
+        },
+        {
+         "a": [
+          0,
+          0
+         ],
+         "b": [
+          0.0,
+          2.4
+         ],
+         "c": "#8A93B0",
+         "w": 1.0,
+         "dash": true,
+         "t": "6 cm",
+         "side": -1,
+         "tc": "#23264A"
+        },
+        {
+         "a": [
+          2.4,
+          0.0
+         ],
+         "b": [
+          4.0,
+          0.0
+         ],
+         "c": "#23264A",
+         "w": 1.4
+        },
+        {
+         "a": [
+          0.0,
+          2.4
+         ],
+         "b": [
+          0.0,
+          4.0
+         ],
+         "c": "#23264A",
+         "w": 1.4
+        }
+       ],
+       "angs": [
+        {
+         "at": [
+          0,
+          0
+         ],
+         "a": [
+          4.0,
+          0.0
+         ],
+         "b": [
+          0.0,
+          4.0
+         ],
+         "t": "90°",
+         "c": "#0F9D8A",
+         "r": 1.2
+        }
+       ],
+       "pts": [
+        {
+         "n": "O",
+         "at": [
+          0,
+          0
+         ],
+         "lab": "",
+         "dot": true
+        }
+       ],
+       "box": [
+        [
+         0,
+         0
+        ],
+        [
+         4.0,
+         4.0
+        ]
+       ],
+       "pad": 1.8
+      }
+     }
+    }
+   ]
+  ]
+ },
+ "exitWritten": true,
+ "exitA": [
+  {
+   "q": "A sector has angle 90° and radius 10 cm. Find its area to 1 d.p.",
+   "a": "78.5 cm²"
+  },
+  {
+   "q": "A sector has angle 50° and radius 6 cm. Find its area to 1 d.p.",
+   "a": "15.7 cm²"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "What fraction of a circle is a sector of 120°?",
+   "a": "¹⁄₃"
+  },
+  {
+   "q": "A sector of a circle of radius 4 cm has area 4π cm². Find its angle.",
+   "a": "90°"
+  }
+ ],
+ "plenary": {
+  "q": "Why is a 120° sector one third of its circle?",
+  "follow": "Next lesson: area and perimeter of compound shapes.",
+  "graph": {
+   "circ": {
+    "circles": [
+     {
+      "c": [
+       0,
+       0
+      ],
+      "r": 4,
+      "col": "#C9CEDA",
+      "w": 1.0,
+      "dash": true
+     }
+    ],
+    "sectors": [
+     {
+      "c": [
+       0,
+       0
+      ],
+      "r": 4,
+      "from": 0,
+      "to": 120,
+      "fill": "#F2B33D"
+     }
+    ],
+    "arcs": [
+     {
+      "c": [
+       0,
+       0
+      ],
+      "r": 4,
+      "from": 0,
+      "to": 120,
+      "col": "#E5484D",
+      "w": 1.8
+     }
+    ],
+    "segs": [
+     {
+      "a": [
+       0,
+       0
+      ],
+      "b": [
+       4.0,
+       0.0
+      ],
+      "c": "#3E7BFA",
+      "w": 1.6,
+      "t": "6 cm",
+      "side": 1,
+      "tc": "#3E7BFA"
+     },
+     {
+      "a": [
+       0,
+       0
+      ],
+      "b": [
+       -2.0,
+       3.4641
+      ],
+      "c": "#3E7BFA",
+      "w": 1.6
+     }
+    ],
+    "angs": [
+     {
+      "at": [
+       0,
+       0
+      ],
+      "a": [
+       4.0,
+       0.0
+      ],
+      "b": [
+       -2.0,
+       3.4641
+      ],
+      "t": "120°",
+      "c": "#0F9D8A"
+     }
+    ],
+    "texts": [],
+    "pts": [
+     {
+      "n": "O",
+      "at": [
+       0,
+       0
+      ],
+      "lab": "",
+      "dot": true
+     }
+    ],
+    "box": [
+     [
+      -4,
+      -4
+     ],
+     [
+      4,
+      4
+     ]
+    ],
+    "pad": 1.5
+   }
+  },
+  "notes": "Three 120° sectors make 360°: the whole way round."
+ }
+}

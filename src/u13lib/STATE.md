@@ -74,3 +74,12 @@ STANDING RULES for every lesson from now: animated key words; an interactive, dr
   Tests: /tmp/bu/tex13e.py, tkw13e.py, tsim13e.py, tu13s5.py.
 - Test: o() rules; stepped s_U13L5_d, s_U13L5_ring (medium), s_U13L5_back, s_U13L5_sq (hard); J j_U13L5_sq (medium: doubled vs squared), j_U13L5_ring (hard: (R − r)² vs R² − r²). sim13 L1-5 totals 30, none broken.
 - Released: u13-l5 cecd18e1add2, u13-test e8bb664c4b46, home 6aabcb497c13, recap 64ab31e34eff, manifest.
+
+## U13-L6 Area of sectors (released 13 Dec 2026, 14:58)
+- u13lib/draw6.py: sector(r, th, start, cut, t_lab) (cut = the major sector shaded), pizza(n, eaten), ring_sector(Ro, ri, th). JS: SECTC6(r, th, {start, cut, nolab, tl}), PIZZAC6, FRC6(a, b) (simplified fraction in ¹⁄₄ form).
+- Choice answers with fractions: CHECKS opts use the ¹⁄₄ glyphs (the page sets them as stacked fractions).
+- KW sector, angle at the centre, arc, proportional, major sector (all animate).
+- Explorer: drag the red dot (angle, 5° steps) and blue dot (radius 2–7 cm); panel: θ/360 = fraction, πr², sector area (π form and 1 d.p.); table of the last 5 sectors.
+  Guided: quarter → third → eighth → 60° then 120° (double the angle, double the area) → any sector with area 10π (e.g. r 6 → 100°, r 4 → 225°) → free. Tests: tex13f.py, tkw13f.py, tsim13f.py, tu13s6.py.
+- Test: o() rules; stepped s_U13L6_frac, s_U13L6_major (medium), s_U13L6_back (hard); J j_U13L6_sq (medium: π × r vs π × r²), j_U13L6_double (hard: ×8). sim13 L1-6 totals 29.
+- Released: u13-l6 cdc3c52cb209, u13-test bf71a0653fcc, home eaad4465af2f, recap d52f61c3209f, manifest.
