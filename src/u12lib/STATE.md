@@ -465,4 +465,5 @@ Design for the rest:
 - New u12lib/draw7.py: cross(a, b) (B due east of A, lines meet at C), gridx(A, B, a, b, showC, lines) (square grid), hits(c, r, p, b), locus(circles, rays, pts_, dots, box, lp).
   JS mirrors: CROSSB7/GRIDB7/MEETB7 (L7), HITSB8/TWOPTSB8/LOCB8/SHIPB8/TWOB8 (L8). Coordinates answered as two num parts (x, y).
 - Marking tests /tmp/bu/tu12s7.py and tu12s8.py all ✓. Test rules: U12-L7/L8 o() rules + s_U12L7_angle, s_U12L8_two (stepped, hard) + j_U12L7_meet, j_U12L8_two (judgement, medium). sim12 L1-8 broken rules {}.
-- Do Now "last year" titles Y7 U14 L3 "Fractions of amounts" and L4 "Finding the whole" are guesses (no Y7 programme on file): check with J.
+- Do Now "last year": Y7 U14 L3 Fair shares, L4 Equivalence (from KS3_Detailed_Programme_of_Study.pdf, text copy /home/claude/ks3_pos.txt, not in the repo).
+- 02:33 Do Now fix: u12-l7 dd27cc320a5b, u12-l8 5fc2d368e8e3, manifest.

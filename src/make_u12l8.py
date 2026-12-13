@@ -65,7 +65,7 @@ Ld = {
   {"tag": "YESTERDAY · U12 L7 Bearing intersections", "q": "B is due east of A. C is on a bearing of 040° from A and 320° from B. Find angle ACB.", "a": "80°"},
   {"tag": "LAST WEEK · U12 L4 Finding your bearings", "q": "A ship sails 5 km on a bearing of 060°. On what bearing must it sail to get straight back?", "a": "240°"},
   {"tag": "LAST MONTH · U11 L4 Compounding triangles", "q": "What is the angle sum of an octagon?", "a": "1080°"},
-  {"tag": "LAST YEAR · Y7 U14 L4 Finding the whole", "q": "2/3 of a number is 18. What is the number?", "a": "27"}],
+  {"tag": "LAST YEAR · Y7 U14 L4 Equivalence", "q": "Write 3/4 as an equivalent fraction with a denominator of 20. What is the numerator?", "a": "15"}],
  "cycles": [
   {"short": "Line and circle", "title": "A distance and a bearing", "los": "Objective 1", "sectionAnim": "circle",
    "concept": {"title": "A circle and a line",

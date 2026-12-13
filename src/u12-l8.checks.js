@@ -4,7 +4,7 @@ const CHECKS = {
     [{ t: "num", v: 80, label: "Angle (°)" }],
     [{ t: "num", v: 240, label: "Bearing (°)" }],
     [{ t: "num", v: 1080, label: "Angle sum (°)" }],
-    [{ t: "num", v: 27, label: "The number" }],
+    [{ t: "num", v: 15, label: "Numerator" }],
   ],
   activity: [
     {

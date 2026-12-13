@@ -41,7 +41,7 @@ Ld = {
   {"tag": "YESTERDAY · U12 L6 Generalising A from B and B from A", "q": "The bearing of B from A is 075°. Find the bearing of A from B.", "a": "255°"},
   {"tag": "LAST WEEK · U12 L3 Bearings and polar grids", "q": "A square has corners 5 units from O on bearings 045°, 135° and 225°. What is the bearing of the fourth corner?", "a": "315°"},
   {"tag": "LAST MONTH · U11 L3 Interior angles 2", "q": "In triangle ABC inside a pentagon, angle ABC is 108° and angle BAC is 36°. Find angle BCA.", "a": "36°"},
-  {"tag": "LAST YEAR · Y7 U14 L3 Fractions of amounts", "q": "Find 2/5 of 35.", "a": "14"}],
+  {"tag": "LAST YEAR · Y7 U14 L3 Fair shares", "q": "4 chocolate bars are shared equally between 5 children. What fraction of a bar does each child get?", "a": "4/5"}],
  "cycles": [
   {"short": "Meeting", "title": "Where two bearings meet", "los": "Objective 1", "sectionAnim": "meet",
    "concept": {"title": "Two lines, one crossing",

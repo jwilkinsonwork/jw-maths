@@ -4,7 +4,7 @@ const CHECKS = {
     [{ t: "num", v: 255, label: "Bearing (°)" }],
     [{ t: "num", v: 315, label: "Bearing (°)" }],
     [{ t: "num", v: 36, label: "Angle (°)" }],
-    [{ t: "num", v: 14, label: "Answer" }],
+    [{ t: "num", v: 0.8, label: "Fraction of a bar" }],
   ],
   activity: [
     {
