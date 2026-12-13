@@ -754,6 +754,14 @@ o("U1-L2", "m", "0-yellow-0", "all", 2); o("U1-L2", "m", "0-yellow-1", "all", 2)
 o("U1-L2", "m", "1-yellow-0", "all", 2); o("U1-L2", "m", "1-yellow-1", "one", 1); o("U1-L2", "m", "1-yellow-2", "all", 2, mv="easy", why="substitute three times")
 o("U1-L2", "h", "0-red-0", "one", 1, mv="medium", why="one step: take off the column, divide by the full rows"); o("U1-L2", "h", "0-red-1", "drop", why="a yes/no answer"); o("U1-L2", "h", "0-red-2", "all", 2, mv="easy", why="one multiplication")
 o("U1-L2", "h", "1-red-0", "one", 1); o("U1-L2", "h", "1-red-1", "drop", why="a yes/no answer"); o("U1-L2", "h", "1-red-2", "all", 2, mv="medium", why="read the calculation: no working")
+# U1-L3 Generalising linear sequences
+o("U1-L3", "*", "x-", "drop", why=DUP)
+o("U1-L3", "e", "0-green-0", "one", 1); o("U1-L3", "e", "0-green-1", "drop", why="a yes/no answer"); o("U1-L3", "e", "0-green-2", "all", 2)
+o("U1-L3", "e", "1-green-0", "drop", why="too small a step"); o("U1-L3", "e", "1-green-1", "all", 2); o("U1-L3", "e", "1-green-2", "one", 1)
+o("U1-L3", "m", "0-yellow-0", "all", 2); o("U1-L3", "m", "0-yellow-1", "all", 2); o("U1-L3", "m", "0-yellow-2", "all", 2)
+o("U1-L3", "m", "1-yellow-0", "all", 2); o("U1-L3", "m", "1-yellow-1", "one", 1); o("U1-L3", "m", "1-yellow-2", "one", 1)
+o("U1-L3", "h", "0-red-0", "one", 1); o("U1-L3", "h", "0-red-1", "all", 2, mv="medium", why="check the difference, then one division"); o("U1-L3", "h", "0-red-2", "one", 1, mv="medium", why="one step: change ÷ jumps")
+o("U1-L3", "h", "1-red-0", "all", 2, mv="medium", why="substitute twice"); o("U1-L3", "h", "1-red-1", "drop", why="a yes/no answer"); o("U1-L3", "h", "1-red-2", "drop", why="a yes/no answer")
 # U14-L1 Faces, edges and vertices
 o("U14-L1", "*", "x-", "drop", why=DUP)
 o("U14-L1", "e", "0-green-0", "one", 1); o("U14-L1", "e", "0-green-1", "one", 1); o("U14-L1", "e", "0-green-2", "one", 1)
@@ -3219,6 +3227,63 @@ def j_U1L2_nth():
     return J("j-U1L2-nth", 2, q, right, f"{_ord2(n)} term", v, f"Check the 1st term: {d} × 1 − {sh} = {a}{'' if right else f', but {d} × 1 + {a} = {d + a}'}. {who} is {'right' if right else 'wrong'}. {d} × {n} − {sh} = {v}.", "Put n = 1 into the calculation.")
 STEPS2.update({"U1-L2": [(s_U1L2_cell, "medium"), (s_U1L2_nth, "medium"), (s_U1L2_where, "medium"), (s_U1L2_pos, "hard"), (s_U1L2_cols, "hard"), (x_U1L2_ratio, "hard")]})
 GENS2.update({"U1-L2": [(j_U1L2_rows, "medium"), (j_U1L2_nth, "hard")]})
+def _l3(a, d, k=4): return ", ".join(str(a + i * d) for i in range(k)) + ", …"
+def s_U1L3_gap():
+    a = rng.choice(range(2, 30)); d = rng.choice(range(3, 13)); k = rng.choice([4, 5]); last = a + (k - 1) * d
+    q = f"A linear sequence has 1st term {a} and {_ord2(k)} term {last}. What is its 2nd term?"
+    if a + d in nums_in(q) or d in nums_in(q): return None
+    return STP("st-U1L3-gap", 1, q, [("The difference", d, f"({last} − {a}) ÷ {k - 1}")], ("2nd term", a + d), f"{a}+s[0]",
+        "Find the change between the terms you know, and share it between the jumps.", f"{last} − {a} = {last - a}, over {k - 1} jumps: +{d}. 2nd term {a} + {d} = {a + d}.", wd=1)
+def s_U1L3_first():
+    a = rng.choice(range(2, 25)); d = rng.choice(range(3, 12)); p_ = rng.choice([3, 4]); r_ = p_ + rng.choice([3, 4, 5]); tp = a + (p_ - 1) * d; tr = a + (r_ - 1) * d
+    q = f"The {_ord2(p_)} term of a linear sequence is {tp} and the {_ord2(r_)} term is {tr}. Find the 1st term."
+    if a in nums_in(q) or d in nums_in(q): return None
+    return STP("st-U1L3-first", 1, q, [("The difference", d, f"({tr} − {tp}) ÷ {r_ - p_}")], ("1st term", a), f"{tp}-{p_ - 1}*s[0]",
+        "Find the difference from the two terms, then go back to the 1st term.", f"{tr} − {tp} = {tr - tp} over {r_ - p_} jumps: {d}. {tp} − {p_ - 1} × {d} = {a}.", ao="R", wd=1)
+def s_U1L3_nth():
+    a = rng.choice(range(5, 45)); d = rng.choice(range(2, 13)); n = rng.choice(range(20, 70)); v = a + (n - 1) * d
+    q = f"Use a tracking calculation to find the {_ord2(n)} term of {_l3(a, d)}"
+    if v in nums_in(q): return None
+    return STP("st-U1L3-nth", 2, q, [("Jumps after the 1st term", n - 1, f"{n} − 1")], (f"{_ord2(n)} term", v), f"{a}+s[0]*{d}",
+        "First term + (position − 1) × difference.", f"{n - 1} jumps of {d}: {a} + {n - 1} × {d} = {v}.", wd=1)
+def s_U1L3_pos():
+    a = rng.choice(range(5, 40)); d = rng.choice(range(3, 13)); n = rng.choice(range(15, 60)); X = a + (n - 1) * d
+    q = f"Which position in {_l3(a, d)} is {X}?"
+    if n in nums_in(q) or X - a in nums_in(q): return None
+    return STP("st-U1L3-pos", 2, q, [(f"{X} − {a}", X - a, "take off the first term")], ("Position", n), f"s[0]/{d}+1",
+        "Take off the first term, divide by the difference for the jumps, then add 1.", f"{X} − {a} = {X - a} = {n - 1} × {d}: {n - 1} jumps, position {n}.", wd=1)
+def s_U1L3_meet():
+    d2 = rng.choice(range(1, 6)); d1 = d2 + rng.choice(range(1, 5)); k = rng.choice(range(6, 25)); a1 = rng.choice(range(1, 15)); a2 = a1 + (d1 - d2) * k
+    q = f"Two sequences have tracking calculations {a1} + (n − 1) × {d1} and {a2} + (n − 1) × {d2}. In which position are their terms equal?"
+    if k + 1 in nums_in(q) or a2 - a1 in nums_in(q): return None
+    return STP("st-U1L3-meet", 2, q, [("Gap between the first terms", a2 - a1, f"{a2} − {a1}")], ("Position", k + 1), f"s[0]/{d1 - d2}+1",
+        "The first sequence closes the gap by the difference in the jumps each time.", f"Gap {a2 - a1}, closed by {d1 - d2} each jump: {k} jumps, position {k + 1} (both {a1 + k * d1}).", ao="P", wd=1)
+def x_U1L3_pct():
+    a = rng.choice(range(4, 30, 2)); d = rng.choice(range(2, 12, 2)); n = rng.choice(range(8, 21)); t = a + (n - 1) * d; p_ = rng.choice([150, 125, 120, 110])
+    if t * p_ % 100: return None
+    v = t * p_ // 100
+    q = f"Find the {_ord2(n)} term of {_l3(a, d)} Then work out {p_}% of it."
+    if t in nums_in(q) or v in nums_in(q): return None
+    return STP("xt-U1L3-pct", 2, q, [(f"The {_ord2(n)} term", t, f"{a} + {n - 1} × {d}")], (f"{p_}% of it", v), f"s[0]*{p_ / 100}",
+        "Find the term first, then find the percentage: more than 100% makes it bigger.", f"{a} + {n - 1} × {d} = {t}; {p_}% of {t} = {v}.", ao="P", xt=1, needs=["U1-L3"])
+def j_U1L3_lin():
+    who = rng.choice(NAMES); right = rng.random() < 0.5
+    if right: a = rng.choice(range(2, 20)); d = rng.choice(range(3, 10)); s_ = [a + i * d for i in range(5)]
+    else:
+        a = rng.choice(range(1, 9)); d = rng.choice(range(2, 6)); g = rng.choice([1, 2]); s_ = [a]
+        for i in range(4): s_.append(s_[-1] + d + i * g)
+    q = f"{who} says {', '.join(map(str, s_[:4]))}, … is linear because it goes up every time. Is {who} right? If the pattern of differences carries on, what is the next term?"
+    if s_[4] in nums_in(q): return None
+    D = [s_[i + 1] - s_[i] for i in range(3)]
+    return J("j-U1L3-lin", 1, q, right, "Next term", s_[4], f"The differences are {', '.join('+' + str(x) for x in D)}: {'all the same, so it is linear' if right else 'they change, so it is non-linear: going up every time is not enough'}. {who} is {'right' if right else 'wrong'}. Next term {s_[4]}.", "Write the differences. Are they all the same?")
+def j_U1L3_jumps():
+    who = rng.choice(NAMES); a = rng.choice(range(5, 30)); d = rng.choice(range(3, 10)); k = rng.choice(range(12, 30)); right = rng.random() < 0.5
+    claim = f"{a} + {k - 1} × {d}" if right else f"{a} + {k} × {d}"; m = k + 10; v = a + (m - 1) * d
+    q = f"{who} says the {_ord2(k)} term of {_l3(a, d)} is {claim}. Is {who} right? Find the {_ord2(m)} term."
+    if v in nums_in(q): return None
+    return J("j-U1L3-jumps", 2, q, right, f"{_ord2(m)} term", v, f"The 1st term has no jumps, so the {_ord2(k)} term has {k - 1}: {who} is {'right' if right else 'wrong'}. {a} + {m - 1} × {d} = {v}.", "How many jumps does the 2nd term have?")
+STEPS2.update({"U1-L3": [(s_U1L3_gap, "medium"), (s_U1L3_nth, "medium"), (s_U1L3_pos, "medium"), (s_U1L3_first, "hard"), (s_U1L3_meet, "hard"), (x_U1L3_pct, "hard")]})
+GENS2.update({"U1-L3": [(j_U1L3_lin, "medium"), (j_U1L3_jumps, "hard")]})
 def s_U14L1_prism():
     n = rng.choice(range(5, 13)); q = f"A prism has {3 * n} edges. How many faces does it have?"
     if n + 2 in nums_in(q): return None

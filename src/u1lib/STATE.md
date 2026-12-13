@@ -53,3 +53,10 @@
 - pmap.json u1-l2; publish PAGES; recap bank u1-l2 (18 questions).
 - Drive: u1-l2 2de8c63678e4, u1-l1 e743136ce585, u1-test 70caf2e92741, home 73e72e873f03, recap 9d2004d3b757, manifest. Superseded versions trashed.
 - Next: U1-L3 Generalising linear sequences.
+
+## 13 Dec 23:58 — U1-L3 Generalising linear sequences released
+- make_u1l3.py, u1-l3.lesson.js (explorer "sequence bars": bar 1 = first term, bar 2 = difference, other bars free; bars drawn as first term + jump blocks; scale refits after each drag; 5 guided steps → free play), u1-l3.checks.js.
+- L.O.1 linear = constant difference, grid columns linear, missing terms. L.O.2 first term + (position − 1) × difference, any term, which position.
+- Tests tex3 / tkw3a / tsim3a / tu1s3: all pass, no errors. test_rules U1-L3 section + STEPS2 (gap, nth, pos, first[R], meet[P], xt pct[P]) + GENS2 (lin, jumps); backup v87. sim1 L1-1..L1-3 broken {}.
+- Drive: u1-l3 8384f523b4b9, u1-test 1fd6c4402690, home e4e60aa71db7, recap cab83448e607, manifest. Superseded trashed.
+- Next: U1-L4 Position-to-term rules (formalise d n + c, use and identify, reasoning). Do Now: Y = U1-L3, W = Y7 U17 L8 Percentage increase and decrease, M = Y7 U16 L4 Rule of four, Yr = Y7 U1 L4 Multiplying and dividing by 10 and 100.
