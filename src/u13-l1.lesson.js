@@ -24,36 +24,127 @@ const TWOC1 = (r, o = {}) => { const h = (r * Math.sqrt(3)) / 2, segs = [{ a: "A
 const ROWC1 = (n, d) => { const r = d / 2, W = n * d;
   return CIRC({ circles: Array.from({ length: n }, (_, i) => ({ c: [r + i * d, r], r, col: BLUEC1 })), segs: [[[0, 0], [W, 0]], [[W, 0], [W, d]], [[W, d], [0, d]], [[0, d], [0, 0]]].map(([a, b]) => ({ a, b, w: 1.2 })), pad: 1.2, aspect: Math.min(2.4, Math.max(1.2, n * 0.8)) }); };
 
-// ---------- explorer: two radii and a chord ----------
+// ---------- explorer: guided (radius → diameter → chord → longest chord → two radii and a chord), then free drawing ----------
+// Students drag on the circle: from O to the circle makes a radius; from the circle to the circle makes a chord (a diameter if it goes through O).
+// Every end on the circle can be dragged round it. Radius 5 cm.
 function mountExplorer(host) {
-  host.addEventListener("click", (e) => e.stopPropagation()); host.addEventListener("keydown", (e) => e.stopPropagation());
-  const B = (k, t) => `<button type="button" data-k="${k}">${t}</button>`;
-  host.innerHTML = `<div class="u6x"><div class="u6x-top" style="flex-wrap:wrap;gap:8px;align-items:center"><span style="font-weight:800">Move A:</span>${B("a-10", "−10°")}${B("a10", "+10°")}<span style="font-weight:800;margin-left:8px">Move B:</span>${B("b-10", "−10°")}${B("b10", "+10°")}<span style="font-weight:800;margin-left:8px">Radius:</span>${B("r-1", "−1")}${B("r1", "+1")}</div>
-    <div style="display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:center"><div data-pic></div><div data-why class="u6x-why" style="font-size:18px"></div></div></div>`;
-  const q = (s) => host.querySelector(s); let a = 125, b = 55, r = 5;
-  function draw() {
-    const O = [0, 0], A = OC(O, r, a), Bp = OC(O, r, b); let th = (((a - b) % 360) + 360) % 360; if (th > 180) th = 360 - th;
-    const ab = 2 * r * Math.sin((th * Math.PI) / 360), base = (180 - th) / 2, flat = Math.abs(th - 180) < 1e-6;
-    const spec = CIRC({ circles: [{ c: "O", r }], pts: [{ n: "O", at: O, lp: (a + b) / 2 + 180 }, { n: "A", at: A, lp: a }, { n: "B", at: Bp, lp: b }],
-      segs: [{ a: "O", b: "A", c: BLUEC1, w: 1.4, ticks: 1 }, { a: "O", b: "B", c: BLUEC1, w: 1.4, ticks: 1 }, { a: "A", b: "B", c: TEALC1, w: 1.4 }],
-      angs: flat ? [] : [{ at: "O", a: "A", b: "B", t: `${Math.round(th)}°`, c: REDC1 }, { at: "A", a: "O", b: "B", t: `${NC1(base)}°`, r: 0.9 }, { at: "B", a: "O", b: "A", t: `${NC1(base)}°`, r: 0.9 }], box: [[-5.6, -5.6], [5.6, 5.6]], pad: 1.4 });
-    q("[data-pic]").innerHTML = graph(spec, 440).replace("<svg ", '<svg style="width:100%;max-height:52vh" ');
-    q("[data-why]").innerHTML = `<b>OA = OB = ${r}</b> (radii)<br><b>AB:</b> ${NC1(ab)}<br><br><b>Angle AOB:</b> ${Math.round(th)}°<br>` +
-      (flat ? "A, O and B are in a straight line: AB is a <b>diameter</b>, 2 × " + r + " = " + 2 * r + "." : `<b>Angle OAB:</b> ${NC1(base)}°<br><b>Angle OBA:</b> ${NC1(base)}°`);
+  ["click", "keydown", "pointerdown", "touchstart", "wheel"].forEach((ev) => host.addEventListener(ev, (e) => e.stopPropagation(), { passive: true }));
+  const W = 420, C = [210, 210], R = 160, CM = R / 5, SNAP = 6, LET = "ABDEFGHJKMNPQSTUVWXYZ";
+  const STEPS = [
+    { k: "radius", t: "Draw a radius", how: "Press on the centre O and drag out to the circle." },
+    { k: "diameter", t: "Draw a diameter", how: "Press on the circle and drag straight across, through O, to the other side." },
+    { k: "chord", t: "Draw a chord", how: "Join two points on the circle with a line that misses O." },
+    { k: "longest", t: "The longest chord", how: "Drag one end of your chord round the circle. Make the chord as long as you can." },
+    { k: "triangle", t: "Two radii and a chord", how: "Drag the chord shorter again. Then draw a radius from O to each end of the chord." },
+  ];
+  host.innerHTML = `<div class="u6x"><div style="display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;align-items:start">
+    <svg data-svg viewBox="0 0 ${W} ${W}" style="width:100%;max-height:60vh;touch-action:none;user-select:none;background:#fff;border-radius:18px;cursor:crosshair" role="img" aria-label="Circle explorer"></svg>
+    <div><div data-dots style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"></div><div data-head style="font-size:22px;font-weight:900;margin-bottom:4px"></div><div data-how style="font-size:17px;margin-bottom:10px"></div>
+    <div data-fb class="u6x-why" style="font-size:17px;min-height:4.5em"></div><div data-read style="font-size:16px;margin-top:8px;line-height:1.5"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" data-b="next">Next step</button><button type="button" data-b="free">Skip to free drawing</button><button type="button" data-b="clear">Clear</button><button type="button" data-b="guide">Start the guide again</button></div></div></div></div>`;
+  const q = (s) => host.querySelector(s), svg = q("[data-svg]");
+  let pts = [], lines = [], step = 0, done = false, free = false, fb = "", drag = null, draw = null, nextLet = 0;
+  const xy = (a) => [C[0] + R * Math.cos((a * Math.PI) / 180), C[1] - R * Math.sin((a * Math.PI) / 180)];
+  const angOf = (p) => ((Math.atan2(C[1] - p[1], p[0] - C[0]) * 180) / Math.PI + 360) % 360;
+  const adiff = (a, b) => Math.abs((((a - b) % 360) + 540) % 360 - 180);
+  const P = (id) => (id === "O" ? C : xy(pts.find((p) => p.id === id).a));
+  const len = (l) => Math.hypot(P(l.a)[0] - P(l.b)[0], P(l.a)[1] - P(l.b)[1]) / CM;
+  const kind = (l) => (l.a === "O" || l.b === "O" ? "radius" : len(l) > 9.97 ? "diameter" : "chord");
+  const newPt = (a) => { const used = new Set(pts.map((p) => p.id)), id = [...LET].find((c) => !used.has(c)) || LET[pts.length % LET.length] + "′"; pts.push({ id, a: (Math.round(a / 2) * 2) % 360 }); return id; };
+  const near = (a) => { const p = pts.find((p) => adiff(p.a, a) < SNAP && lines.some((l) => !l.old && (l.a === p.id || l.b === p.id))); return p && p.id; };
+  const svgPt = (e) => { const m = svg.getScreenCTM().inverse(), p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const r = p.matrixTransform(m); return [r.x, r.y]; };
+  const tidy = () => { const used = new Set(lines.flatMap((l) => [l.a, l.b])); pts = pts.filter((p) => used.has(p.id)); };
+  const chords = () => lines.filter((l) => kind(l) !== "radius");
+  // the triangle OXY: a chord XY with radii OX and OY drawn
+  const tri = () => { for (const c of lines) { if (c.a === "O" || c.b === "O") continue; const has = (id) => lines.some((l) => (l.a === "O" && l.b === id) || (l.b === "O" && l.a === id)); if (has(c.a) && has(c.b)) return c; } return null; };
+  function arcAt(V, A, B, col, lab) {
+    const a1 = Math.atan2(A[1] - V[1], A[0] - V[0]); let d = Math.atan2(B[1] - V[1], B[0] - V[0]) - a1; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+    const r = 28, p0 = [V[0] + r * Math.cos(a1), V[1] + r * Math.sin(a1)], p1 = [V[0] + r * Math.cos(a1 + d), V[1] + r * Math.sin(a1 + d)], m = a1 + d / 2, rl = r + 20;
+    return `<path d="M${p0[0].toFixed(1)} ${p0[1].toFixed(1)} A${r} ${r} 0 0 ${d > 0 ? 1 : 0} ${p1[0].toFixed(1)} ${p1[1].toFixed(1)}" fill="none" stroke="${col}" stroke-width="2.4"/>` +
+      `<text x="${(V[0] + rl * Math.cos(m)).toFixed(1)}" y="${(V[1] + rl * Math.sin(m) + 6).toFixed(1)}" text-anchor="middle" font-size="17" font-weight="900" fill="${col}" stroke="#fff" stroke-width="4" paint-order="stroke">${lab}</text>`;
   }
-  host.querySelectorAll("[data-k]").forEach((x) => (x.onclick = () => { const k = x.dataset.k, v = +k.slice(1);
-    if (k[0] === "a") { const n = a + v; if ((((n - b) % 360) + 360) % 360 !== 0) a = n; } if (k[0] === "b") { const n = b + v; if ((((a - n) % 360) + 360) % 360 !== 0) b = n; }
-    if (k[0] === "r") r = Math.max(3, Math.min(5, r + v)); draw(); }));
-  draw();
+  function render() {
+    const COL = { radius: "#3E7BFA", diameter: "#E5484D", chord: "#0F9D8A" }; let g = `<circle cx="${C[0]}" cy="${C[1]}" r="${R}" fill="#F7F9FC" stroke="#23264A" stroke-width="3"/>`;
+    const T = tri();
+    const inT = (l) => T && (l.a === "O" || l.b === "O") && [T.a, T.b].includes(l.a === "O" ? l.b : l.a);
+    lines.forEach((l) => { const a = P(l.a), b = P(l.b), k = kind(l), col = COL[k], op = l.old ? 0.28 : 1, m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, n = [-(b[1] - a[1]) / d, (b[0] - a[0]) / d], s = n[0] * (C[0] - m[0]) + n[1] * (C[1] - m[1]) > 0 ? -1 : 1;
+      g += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${col}" stroke-width="5" stroke-linecap="round" opacity="${op}"/>`;
+      if (l.old) return;
+      if (inT(l)) { const t0 = [m[0] - n[0] * 9, m[1] - n[1] * 9], t1 = [m[0] + n[0] * 9, m[1] + n[1] * 9]; g += `<line x1="${t0[0]}" y1="${t0[1]}" x2="${t1[0]}" y2="${t1[1]}" stroke="${col}" stroke-width="3"/>`; }
+      if (inT(l)) return;
+      const lp = k === "diameter" ? [a[0] + (b[0] - a[0]) * 0.25, a[1] + (b[1] - a[1]) * 0.25] : m, off = k === "radius" ? 18 : 22;
+      g += `<text x="${(lp[0] + n[0] * off * s).toFixed(1)}" y="${(lp[1] + n[1] * off * s + 6).toFixed(1)}" text-anchor="middle" font-size="16" font-weight="900" fill="${col}" stroke="#fff" stroke-width="4" paint-order="stroke">${k} ${f1(len(l))} cm</text>`; });
+    if (T) { const X = P(T.a), Y = P(T.b), th = adiff(pts.find((p) => p.id === T.a).a, pts.find((p) => p.id === T.b).a);
+      if (th < 179) { const base = (180 - th) / 2; g += arcAt(C, X, Y, "#E5484D", `${Math.round(th)}°`) + arcAt(X, C, Y, "#8B5CF6", `${f1(base)}°`) + arcAt(Y, C, X, "#8B5CF6", `${f1(base)}°`); } }
+    if (draw) { const a = draw.from === "O" ? C : xy(draw.fa); g += `<line x1="${a[0]}" y1="${a[1]}" x2="${draw.to[0]}" y2="${draw.to[1]}" stroke="#23264A" stroke-width="3" stroke-dasharray="8 6"/>`; }
+    g += `<circle cx="${C[0]}" cy="${C[1]}" r="7" fill="#23264A"/><text x="${C[0] - 16}" y="${C[1] + 24}" font-size="20" font-weight="900" fill="#23264A" stroke="#fff" stroke-width="4" paint-order="stroke">O</text>`;
+    pts.forEach((p) => { if (lines.filter((l) => l.a === p.id || l.b === p.id).every((l) => l.old)) { const c = xy(p.a); g += `<circle cx="${c[0]}" cy="${c[1]}" r="6" fill="#F2B33D" opacity=".4"/>`; return; }
+      const c = xy(p.a), o = [C[0] + (R + 26) * Math.cos((p.a * Math.PI) / 180), C[1] - (R + 26) * Math.sin((p.a * Math.PI) / 180)];
+      g += `<circle cx="${c[0]}" cy="${c[1]}" r="22" fill="transparent" style="cursor:grab"/><circle cx="${c[0]}" cy="${c[1]}" r="10" fill="#F2B33D" stroke="#23264A" stroke-width="2.5" style="cursor:grab"/>` +
+        `<text x="${o[0]}" y="${o[1] + 7}" text-anchor="middle" font-size="20" font-weight="900" fill="#23264A">${p.id}</text>`; });
+    svg.innerHTML = g;
+    // panel
+    q("[data-dots]").innerHTML = STEPS.map((s, i) => `<span style="padding:3px 10px;border-radius:999px;font-size:13px;font-weight:800;${!free && i === step ? "background:#23264A;color:#fff" : i < step || free ? "background:#D6F5EC;color:#0F6E5C" : "background:#EEF1F6;color:#6B7280"}">${i + 1}. ${s.t}</span>`).join("") +
+      `<span style="padding:3px 10px;border-radius:999px;font-size:13px;font-weight:800;${free ? "background:#23264A;color:#fff" : "background:#EEF1F6;color:#6B7280"}">Free drawing</span>`;
+    q("[data-head]").textContent = free ? "Free drawing" : `Step ${step + 1} of ${STEPS.length}: ${STEPS[step].t}`;
+    q("[data-how]").textContent = free ? "Draw radii, diameters and chords. Drag any yellow point round the circle." : STEPS[step].how;
+    q("[data-fb]").innerHTML = fb;
+    const live = lines.filter((l) => !l.old), r = live.filter((l) => kind(l) === "radius").length, d = live.filter((l) => kind(l) === "diameter").length, c = live.filter((l) => kind(l) === "chord").length;
+    q("[data-read]").innerHTML = `Radius of the circle: <b>5 cm</b> · on the circle: <b>${r}</b> ${r === 1 ? "radius" : "radii"}, <b>${d}</b> diameter${d === 1 ? "" : "s"}, <b>${c}</b> chord${c === 1 ? "" : "s"}`;
+    q('[data-b="next"]').style.display = free ? "none" : ""; q('[data-b="next"]').disabled = !done; q('[data-b="free"]').style.display = free ? "none" : ""; q('[data-b="guide"]').style.display = free ? "" : "none";
+  }
+  // what to say once something changes, and whether the step is done
+  function check(made) {
+    if (free) { if (made) fb = { radius: "A <b>radius</b>: from the centre to the circle. Always 5 cm.", diameter: "A <b>diameter</b>: across through O. Always 10 cm: two radii.", chord: "A <b>chord</b>: it joins two points on the circle." }[kind(made)]; return; }
+    const S = STEPS[step].k, mk = made && kind(made);
+    if (S === "radius" && made) { if (mk === "radius") { done = true; fb = "✓ That's a <b>radius</b>: from the centre to the circle. It's 5 cm. Drag its end round the circle: does its length change?"; } else { lines = lines.filter((l) => l !== made); tidy(); fb = `That's a ${mk}. A radius starts at the centre O: press on O first.`; } }
+    if (S === "diameter" && made) { if (mk === "diameter") { done = true; fb = "✓ A <b>diameter</b>: it goes through O, so it's two radii: 2 × 5 = 10 cm."; } else if (mk === "chord") { lines = lines.filter((l) => l !== made); tidy(); fb = "That misses the centre O, so it's a chord, not a diameter. Try again: aim straight through O."; } else { lines = lines.filter((l) => l !== made); tidy(); fb = "That's a radius. A diameter starts and ends on the circle."; } }
+    if (S === "chord" && made) { if (mk === "chord") { done = true; fb = `✓ A <b>chord</b>: it joins two points on the circle. This one is ${f1(len(made))} cm: shorter than the diameter.`; } else if (mk === "diameter") { lines = lines.filter((l) => l !== made); tidy(); fb = "That goes through O: it's a diameter (a special chord). Draw one that misses O."; } else { lines = lines.filter((l) => l !== made); tidy(); fb = "That's a radius. A chord starts and ends on the circle."; } }
+    if (S === "longest") { const c = lines.filter((l) => l.a !== "O" && l.b !== "O").map(len); const mx = Math.max(0, ...c); if (mx > 9.97) { done = true; fb = "✓ 10 cm: it goes through O now, so it's become a <b>diameter</b>. The diameter is the longest chord."; } else if (!done) fb = `Longest chord so far: ${f1(mx)} cm. Keep going.`; }
+    if (S === "triangle") { const T = tri(); if (T && kind(T) === "chord") { const th = adiff(pts.find((p) => p.id === T.a).a, pts.find((p) => p.id === T.b).a); done = true;
+        fb = `✓ Triangle O${T.a}${T.b}: O${T.a} = O${T.b} = 5 cm (radii), so it's <b>isosceles</b>. The base angles are equal: (180 − ${Math.round(th)}) ÷ 2 = ${f1((180 - th) / 2)}°. Drag ${T.a} or ${T.b}: do they ever stop being equal?`; }
+      else if (mk === "radius") fb = "Good: now a radius to the other end of the chord too. Start at O and finish on the yellow point."; }
+  }
+  svg.addEventListener("pointerdown", (e) => { e.preventDefault(); const p = svgPt(e), dC = Math.hypot(p[0] - C[0], p[1] - C[1]);
+    const hit = pts.find((x) => { const c = xy(x.a); return Math.hypot(c[0] - p[0], c[1] - p[1]) < 22 && lines.some((l) => !l.old && (l.a === x.id || l.b === x.id)); });
+    if (hit) drag = { id: hit.id }; else if (dC < 24) draw = { from: "O", to: p }; else if (Math.abs(dC - R) < 26) draw = { from: "c", fa: angOf(p), to: p }; else return;
+    svg.setPointerCapture(e.pointerId); render(); });
+  svg.addEventListener("pointermove", (e) => { if (!drag && !draw) return; const p = svgPt(e);
+    if (drag) { const pt = pts.find((x) => x.id === drag.id); pt.a = (Math.round(angOf(p) / 2) * 2) % 360;
+      lines.forEach((l) => { if (l.dia && (l.a === pt.id || l.b === pt.id)) { const o = pts.find((x) => x.id === (l.a === pt.id ? l.b : l.a)); o.a = (pt.a + 180) % 360; } });
+      if (STEPS[step] && !free && (STEPS[step].k === "longest" || STEPS[step].k === "triangle")) check(null);
+      else if (!free && STEPS[step].k === "radius" && done) fb = "✓ Still 5 cm, wherever it points: every radius of a circle is the same length.";
+      render(); return; }
+    const dC = Math.hypot(p[0] - C[0], p[1] - C[1]); draw.to = Math.abs(dC - R) < 30 ? xy(angOf(p)) : p; render(); });
+  const up = (e) => { if (drag) { drag = null; render(); return; } if (!draw) return; const p = svgPt(e), dC = Math.hypot(p[0] - C[0], p[1] - C[1]); let made = null;
+    if (Math.abs(dC - R) < 30) { let a = angOf(p);
+      if (draw.from === "O") { const id = near(a) || newPt(a); made = { a: "O", b: id }; }
+      else { if (adiff(a, draw.fa) < 8) { draw = null; render(); return; }
+        if (adiff(a, draw.fa + 180) < 7) a = (draw.fa + 180) % 360; // nearly through O: snap to a diameter
+        const ida = near(draw.fa) || newPt(draw.fa), idb = near(a) || newPt(a); if (ida === idb) { draw = null; render(); return; }
+        made = { a: ida, b: idb }; if (adiff(pts.find((x) => x.id === ida).a, pts.find((x) => x.id === idb).a) > 179.5) { made.dia = true; pts.find((x) => x.id === idb).a = (pts.find((x) => x.id === ida).a + 180) % 360; } } }
+    else if (dC < 24 && draw.from === "c") { const id = near(draw.fa) || newPt(draw.fa); made = { a: "O", b: id }; }
+    else fb = "Lines here start and end on the circle or at the centre O.";
+    draw = null; if (made && !lines.some((l) => (l.a === made.a && l.b === made.b) || (l.a === made.b && l.b === made.a))) { lines.push(made); check(made); } tidy(); render(); };
+  svg.addEventListener("pointerup", up); svg.addEventListener("pointercancel", () => { drag = null; draw = null; render(); });
+  host.querySelectorAll("[data-b]").forEach((b) => (b.onclick = () => { const k = b.dataset.b;
+    if (k === "next" && done) { step++; done = false; fb = ""; if (step === 2) lines.forEach((l) => (l.old = true)); if (step === 4) lines.forEach((l) => { if (kind(l) !== "chord" && kind(l) !== "diameter" || l.dia) l.old = true; }); if (step >= STEPS.length) { free = true; lines.forEach((l) => delete l.old); fb = "Your turn: draw anything you like. What's the same about every radius? Every diameter?"; } else if (STEPS[step].k === "longest" || STEPS[step].k === "triangle") check(null); }
+    if (k === "free") { free = true; lines.forEach((l) => delete l.old); fb = "Draw radii, diameters and chords. Drag the yellow points round the circle."; }
+    if (k === "clear") { lines = []; pts = []; nextLet = 0; fb = free ? "" : fb; if (!free) { done = false; check(null); fb = ""; } }
+    if (k === "guide") { free = false; step = 0; done = false; lines = []; pts = []; nextLet = 0; fb = ""; }
+    render(); }));
+  render();
 }
 
-// ---------- key words ----------
+// ---------- key words (animated) ----------
 const KWVIZ = {
-  radius: () => ({ spec: ANATC1(["radius"], { radius: "radius" }), cap: "from the <b>centre</b> to the circle" }),
-  diameter: () => ({ spec: ANATC1(["diameter"], { diameter: "diameter" }), cap: "across, through the centre: <b>2 radii</b>" }),
-  chord: () => ({ spec: ANATC1(["chord", "diameter"], { chord: "chord", diameter: "longest chord" }, false), cap: "joins two points on the circle" }),
-  arc: () => ({ spec: ANATC1(["arc"], { arc: "arc" }), cap: "<b>part</b> of the circumference" }),
-  "isosceles triangle": () => ({ spec: TRIC1(60, { atA: "60°", atB: "60°" }), cap: "OA = OB, so the base angles are equal" }),
+  radius: (t) => { const a = 25 + t * 45; return { spec: CIRC({ circles: [{ c: "O", r: 4 }], pts: [{ n: "O", at: [0, 0], lp: a + 180 }, { n: "A", at: OC([0, 0], 4, a), lab: "", dot: true }], segs: [{ a: "O", b: "A", c: BLUEC1, w: 1.8, t: "4 cm", side: 1 }], pad: 1.8 }), cap: "from the centre to the circle: always the <b>same length</b>" }; },
+  diameter: (t) => { const a = 20 + t * 30; return { spec: CIRC({ circles: [{ c: "O", r: 4 }], pts: [{ n: "O", at: [0, 0], lp: a + 90 }, { n: "B", at: OC([0, 0], 4, a), lab: "" }, { n: "C", at: OC([0, 0], 4, a + 180), lab: "" }],
+    segs: [{ a: "O", b: "B", c: REDC1, w: 1.8, t: "4", side: 1 }, { a: "O", b: "C", c: REDC1, w: 1.8, t: "4", side: 1 }], pad: 1.8 }), cap: "across, through the centre: 4 + 4 = <b>8 cm</b>, two radii" }; },
+  chord: (t) => { const a = 200 + 40 * Math.sin(t * 0.9), b = 330 - 30 * Math.sin(t * 0.6), Lc = 8 * Math.sin((Math.abs(b - a) * Math.PI) / 360);
+    return { spec: CIRC({ circles: [{ c: "O", r: 4 }], pts: [{ n: "O", at: [0, 0], lp: 90 }, { n: "D", at: OC([0, 0], 4, a), lp: a }, { n: "E", at: OC([0, 0], 4, b), lp: b }], segs: [{ a: "D", b: "E", c: TEALC1, w: 1.8, t: `${f1(Lc)} cm`, side: 1 }], pad: 1.8 }), cap: "joins two points on the circle: at most <b>8 cm</b> (the diameter)" }; },
+  arc: (t) => { const s = 30 + ((t * 50) % 300); return { spec: CIRC({ circles: [{ c: "O", r: 4 }], pts: [{ n: "O", at: [0, 0], lp: 270 }], arcs: [{ c: "O", r: 4, from: 30, to: s + 30 }], pad: 1.8 }), cap: `<b>part</b> of the circumference: ${Math.round(s)}° of the way round` }; },
+  "isosceles triangle": (t) => { const th = Math.round(100 + 50 * Math.sin(t * 0.8)); return { spec: TRIC1(th, { atO: `${th}°`, atA: `${f1((180 - th) / 2)}°`, atB: `${f1((180 - th) / 2)}°` }), cap: `OA = OB, so the base angles stay equal: <b>${f1((180 - th) / 2)}°</b> and <b>${f1((180 - th) / 2)}°</b>` }; },
 };
 
 // ---------- objective title animations ----------

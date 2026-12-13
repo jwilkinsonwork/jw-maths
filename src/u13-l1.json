@@ -107,13 +107,13 @@
   }
  ],
  "explore": {
-  "title": "two radii and a chord",
-  "intro": "O is the centre. Move A and B round the circle, or change the radius. The panel shows the triangle OAB: its sides and its angles.",
+  "title": "radius, diameter, chord",
+  "intro": "A guided build, then free drawing. Drag from O to the circle for a radius, or across the circle for a chord or diameter. Drag the yellow points round the circle.",
   "prompts": [
-   "What do you notice about angles OAB and OBA? Does it ever change?",
-   "Make angle AOB 180°. What is AB now?",
-   "How long can AB be? Why?",
-   "Make AB the same length as the radius. What is angle AOB?"
+   "Is every radius the same length? How do you know?",
+   "What makes a chord a diameter?",
+   "Can a chord ever be longer than the diameter? Why not?",
+   "In the triangle made of two radii and a chord, what do you notice about the two angles at the ends of the chord?"
   ]
  },
  "keywords": [

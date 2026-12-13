@@ -32,9 +32,8 @@ async def main():
         await tier("Red"); print("R1 30:", await ans(6, ["30"])); print("R3 75:", await ans(8, ["75"]))
         print("problem:", await ans("Seven circles", ["4", "24", "6"], "#secs .q:has(.part)"))
         await pg.click('#student .tabs button[data-sec="explore"]'); await pg.wait_for_timeout(500)
-        for k in ["a10", "a10", "a10", "a10", "a10", "b-10"]: await pg.click(f'#secs [data-k="{k}"]'); await pg.wait_for_timeout(40)
-        print("explore2:", (await pg.inner_text('#secs [data-why]')).replace("\n", " ")[:200])
-        for k in ["b10", "r1", "r-1", "r-1"]: await pg.click(f'#secs [data-k="{k}"]'); await pg.wait_for_timeout(40)
-        print("explore:", (await pg.inner_text('#secs [data-why]')).replace("\n", " ")[:200])
+        svg = pg.locator('#secs [data-svg]'); bb = await svg.bounding_box(); sc = bb["width"] / 420
+        await pg.mouse.move(bb["x"] + 210 * sc, bb["y"] + 210 * sc); await pg.mouse.down(); await pg.mouse.move(bb["x"] + 300 * sc, bb["y"] + 150 * sc); await pg.mouse.move(bb["x"] + 370 * sc, bb["y"] + 210 * sc); await pg.mouse.up(); await pg.wait_for_timeout(200)
+        print("explore (student):", (await pg.inner_text('#secs [data-fb]'))[:90])
         print("errors:", errs); await b.close()
 asyncio.run(main())

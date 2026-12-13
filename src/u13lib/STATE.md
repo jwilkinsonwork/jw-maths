@@ -18,3 +18,9 @@ Do Now pointers (Y = previous lesson, W = 4 back, M = 16 back, Yr = Y7 U14 L5.. 
 - Part 1 parts of a circle (radius/diameter, name the part, longest chord); Part 2 shapes from circles (base angles, perimeter of OAB, two circles through centres). Problem "The flower".
 - Marking /tmp/bu/tu13s1.py all ✓. Test: o() rules; stepped s_U13L1_base/rect/per (medium), abc/hex/ring (hard); J j_U13L1_chord (medium), equi (hard); cross x_U13_ratio (needs U13-L1). sim13 L1-1 totals 26-27, none broken.
 - Released: u13-l1 dea48851b43e, u13-test 8ba01f5306b4, home e5b60062e29b, recap 51aa614bd6a1, manifest.
+- 12:40 fix (J): key words must ANIMATE (KWVIZ uses t: radius/diameter rotate, chord ends move, arc grows, isosceles θ swings).
+  Explorer must match BOTH L.O.s, be draggable, guided first then free: new mountExplorer = own SVG (viewBox 420, R 160 = 5 cm), pointer events (touch-action none),
+  drag O→circle = radius, circle→circle = chord / diameter (snaps within 7° of opposite); yellow points drag round the circle (2° steps); guided steps
+  radius → diameter → chord → longest chord → two radii and a chord (isosceles, base angles live) → free drawing; wrong kinds get feedback and are removed; earlier lines fade (l.old).
+  Tests: /tmp/bu/tex13.py (drives every step), /tmp/bu/tkw13.py (every key word animates), tu13s1.py (student explorer draws a radius). Released u13-l1 726cf8a8108e + manifest.
+STANDING RULES for every lesson from now: animated key words; an interactive, draggable explorer covering every L.O., guided first then free exploration.

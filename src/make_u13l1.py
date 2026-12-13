@@ -34,9 +34,9 @@ Ld = {
   {"title": "Circles", "remind": "A circle is all the points the same distance from its centre.", "eg": "draw one with compasses"},
   {"title": "Angles in a triangle", "remind": "The three angles of a triangle add up to 180°.", "eg": "40° and 70° leave 70°"},
   {"title": "Isosceles triangles", "remind": "Two equal sides, and the two angles opposite them are equal.", "eg": "base angles 70° and 70°"}],
- "explore": {"title": "two radii and a chord",
-  "intro": "O is the centre. Move A and B round the circle, or change the radius. The panel shows the triangle OAB: its sides and its angles.",
-  "prompts": ["What do you notice about angles OAB and OBA? Does it ever change?", "Make angle AOB 180°. What is AB now?", "How long can AB be? Why?", "Make AB the same length as the radius. What is angle AOB?"]},
+ "explore": {"title": "radius, diameter, chord",
+  "intro": "A guided build, then free drawing. Drag from O to the circle for a radius, or across the circle for a chord or diameter. Drag the yellow points round the circle.",
+  "prompts": ["Is every radius the same length? How do you know?", "What makes a chord a diameter?", "Can a chord ever be longer than the diameter? Why not?", "In the triangle made of two radii and a chord, what do you notice about the two angles at the ends of the chord?"]},
  "keywords": [KW["radius"], KW["diameter"], KW["chord"], KW["arc"], KW["isosceles triangle"]],
  "doNow": [
   {"tag": "YESTERDAY · U12 L8 Bearings and loci", "q": "A and B are 8 km apart. How many points are 5 km from A and 5 km from B?", "a": "2"},
