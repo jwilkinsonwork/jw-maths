@@ -786,6 +786,14 @@ o("U14-L6", "m", "0-yellow-0", "one", 1, mv="easy", why="one idea: a rectangle p
 o("U14-L6", "m", "1-yellow-0", "one", 1); o("U14-L6", "m", "1-yellow-1", "one", 1); o("U14-L6", "m", "1-yellow-2", "one", 1, mv="easy", why="one idea: the ends go on opposite sides")
 o("U14-L6", "h", "0-red-0", "one", 1, mv="medium", why="one step: faces − 2"); o("U14-L6", "h", "0-red-1", "one", 1, mv="medium", why="one step: faces − 1"); o("U14-L6", "h", "0-red-2", "drop", why="the same skill as the stepped rectangles question")
 o("U14-L6", "h", "1-red-0", "one", 1, mv="medium", why="one idea: the widths are the sides"); o("U14-L6", "h", "1-red-1", "drop", why="the same net as 1-red-0"); o("U14-L6", "h", "1-red-2", "one", 2, why="see that the strip's width is the perimeter of the cross-section")
+# U14-L7 Surface area of prisms
+o("U14-L7", "*", "x-", "drop", why=DUP)
+o("U14-L7", "e", "0-green-0", "one", 1); o("U14-L7", "e", "0-green-1", "one", 1); o("U14-L7", "e", "0-green-2", "drop", why="the same skill as the stepped triangle question")
+o("U14-L7", "e", "1-green-0", "one", 1); o("U14-L7", "e", "1-green-1", "one", 1); o("U14-L7", "e", "1-green-2", "drop", why="the same skill as the stepped 2A + PL question")
+o("U14-L7", "m", "0-yellow-0", "one", 1); o("U14-L7", "m", "0-yellow-1", "one", 1, mv="easy", why="one step: ½ × base × height"); o("U14-L7", "m", "0-yellow-2", "drop", why="the same skill as the stepped triangle question")
+o("U14-L7", "m", "1-yellow-0", "one", 1, mv="easy", why="one step: perimeter × length"); o("U14-L7", "m", "1-yellow-1", "drop", why="the same skill as the stepped 2A + PL question"); o("U14-L7", "m", "1-yellow-2", "one", 1)
+o("U14-L7", "h", "0-red-0", "one", 2, why="the trapezium's area, then the strip"); o("U14-L7", "h", "0-red-1", "one", 2, why="decimal ends, then the strip"); o("U14-L7", "h", "0-red-2", "drop", why="the same skill as the stepped length question")
+o("U14-L7", "h", "1-red-0", "drop", why="the same skill as the stepped length question"); o("U14-L7", "h", "1-red-1", "one", 2, why="take away the strip, then halve"); o("U14-L7", "h", "1-red-2", "one", 2, why="see the cubes as one prism")
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -3231,6 +3239,37 @@ def j_U14L6_fold():
     return J("j-U14L6-fold", 2, q, right, "Area (cm²)", m, f"The ends must be on opposite sides of the strip: {who} is {'right' if right else 'wrong, they would land on the same end'}. Largest rectangle: {max(a, b, c)} × {L} = {m} cm².", "Where must the two ends go?")
 STEPS2.update({"U14-L6": [(s_U14L6_rects, "medium"), (s_U14L6_strip, "hard")]})
 GENS2.update({"U14-L6": [(j_U14L6_rects, "medium"), (j_U14L6_fold, "hard")]})
+def s_U14L7_tri():
+    a, b, c = rng.choice([(3, 4, 5), (6, 8, 10), (5, 12, 13), (9, 12, 15), (8, 15, 17)]); L = rng.choice(range(3, 16)); v = a * b + (a + b + c) * L
+    q = f"A prism's cross-section is a right-angled triangle with sides {a} cm, {b} cm and {c} cm. It is {L} cm long. Find its surface area."
+    if v in nums_in(q): return None
+    return STP("st-U14L7-tri", 1, q, [("Both ends (cm²)", a * b, f"2 × ½ × {a} × {b}"), ("The rectangles (cm²)", (a + b + c) * L, f"({a} + {b} + {c}) × {L}")], ("Surface area (cm²)", v), "s[0]+s[1]",
+        "Two triangular ends, and the rectangles: perimeter × length.", f"Ends 2 × {a * b // 2} = {a * b}. Rectangles {a + b + c} × {L} = {(a + b + c) * L}. Total {v} cm².", wd=1)
+def s_U14L7_sa():
+    A = rng.choice(range(4, 31)); P = rng.choice(range(8, 31)); L = rng.choice(range(3, 16)); v = 2 * A + P * L
+    q = f"A prism's cross-section has an area of {A} cm² and a perimeter of {P} cm. It is {L} cm long. Find its surface area."
+    if v in nums_in(q): return None
+    return STP("st-U14L7-sa", 1, q, [("Both ends (cm²)", 2 * A, f"2 × {A}"), ("The strip (cm²)", P * L, f"{P} × {L}")], ("Surface area (cm²)", v), "s[0]+s[1]",
+        "SA = 2 × area + perimeter × length.", f"2 × {A} + {P} × {L} = {2 * A} + {P * L} = {v} cm².", wd=1)
+def s_U14L7_len():
+    A = rng.choice(range(4, 31)); P = rng.choice(range(8, 31)); L = rng.choice(range(3, 16)); S = 2 * A + P * L
+    q = f"A prism has a surface area of {S} cm². Its cross-section has an area of {A} cm² and a perimeter of {P} cm. How long is it?"
+    if L in nums_in(q): return None
+    return STP("st-U14L7-len", 2, q, [("Both ends (cm²)", 2 * A, f"2 × {A}"), ("The strip (cm²)", P * L, f"{S} − {2 * A}")], ("Length (cm)", L), f"s[1]/{P}",
+        "Take away the two ends; what's left is perimeter × length.", f"{S} − {2 * A} = {P * L} = {P} × L, so L = {L} cm.", wd=1)
+def j_U14L7_ends():
+    who = rng.choice(NAMES); A = rng.choice(range(4, 31)); P = rng.choice(range(8, 31)); L = rng.choice(range(3, 16)); right = rng.random() < 0.5; c = 2 * A + P * L if right else A + P * L
+    q = f"A prism's cross-section has area {A} cm² and perimeter {P} cm, and it is {L} cm long. {who} says its surface area is {c} cm². Is {who} right? Find the total area of its rectangles."
+    if P * L in nums_in(q): return None
+    return J("j-U14L7-ends", 1, q, right, "Rectangles (cm²)", P * L, f"Rectangles: {P} × {L} = {P * L} cm². Surface area: 2 × {A} + {P * L} = {2 * A + P * L} cm², so {who} is {'right' if right else 'wrong: there are two ends'}.", "How many ends does a prism have?")
+def j_U14L7_double():
+    who = rng.choice(NAMES); A = rng.choice(range(4, 21)); P = rng.choice(range(8, 25)); L = rng.choice(range(3, 11)); right = rng.random() < 0.5
+    claim = f"the surface area goes up by {P * L} cm²" if right else "the surface area doubles"; v = 2 * A + 2 * P * L
+    q = f"A prism has cross-section area {A} cm², perimeter {P} cm and length {L} cm. Its length is doubled. {who} says {claim}. Is {who} right? Find the new surface area."
+    if v in nums_in(q): return None
+    return J("j-U14L7-double", 2, q, right, "New surface area (cm²)", v, f"The ends don't change; the strip doubles from {P * L} to {2 * P * L}. New SA = {2 * A} + {2 * P * L} = {v} cm², so {who} is {'right' if right else 'wrong'}.", "Which part depends on the length?")
+STEPS2.update({"U14-L7": [(s_U14L7_tri, "medium"), (s_U14L7_sa, "medium"), (s_U14L7_len, "hard")]})
+GENS2.update({"U14-L7": [(j_U14L7_ends, "medium"), (j_U14L7_double, "hard")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():

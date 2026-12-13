@@ -747,7 +747,8 @@ Object.assign(EXTRA_GRAPHS, {
       g += `<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="${hl ? "#E5484D" : "#23264A"}" stroke-width="${f(sw * (hl ? 1.9 : E.hidden ? 0.9 : 1.3))}" stroke-linecap="round"${E.hidden ? ` stroke-dasharray="${f(sw * 2.6)} ${f(sw * 2)}"` : ""} opacity="${E.hidden && !hl ? 0.7 : 1}"/>`; });
     (o.hv || []).forEach((i) => (g += `<circle cx="${f(P2[i][0])}" cy="${f(P2[i][1])}" r="${f(fs * 0.32)}" fill="#E5484D" stroke="#fff" stroke-width="${f(sw * 0.8)}"/>`));
     (o.el2 || o.labs || []).forEach((L) => { const a = P2[L.e[0]], b = P2[L.e[1]], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; let n = [-(b[1] - a[1]) / d, (b[0] - a[0]) / d];
-      if ((m[0] - cx) * n[0] + (m[1] - cy) * n[1] < 0) n = [-n[0], -n[1]]; const off = fs * (L.off || 1.15) * (L.side || 1); g += T(m[0] + n[0] * off, m[1] + n[1] * off + fs * 0.35, L.t, fs * 0.9, L.c || "#23264A", 800); });
+      const rc = L.ref ? (() => { const sp = VIEW3(az, el)(L.ref); return [ox + (sp[0] - x0) * k, oy + (sp[1] - y0) * k]; })() : [cx, cy];
+      if ((m[0] - rc[0]) * n[0] + (m[1] - rc[1]) * n[1] < 0) n = [-n[0], -n[1]]; const off = fs * (L.off || 1.15) * (L.side || 1); g += T(m[0] + n[0] * off, m[1] + n[1] * off + fs * 0.35, L.t, fs * 0.9, L.c || "#23264A", 800); });
     (o.vl || []).forEach((L) => { const p = P2[L.v], d = Math.hypot(p[0] - cx, p[1] - cy) || 1; g += T(p[0] + ((p[0] - cx) / d) * fs * 0.95, p[1] + ((p[1] - cy) / d) * fs * 0.95 + fs * 0.35, L.t, fs, L.c || "#23264A"); });
     (o.texts || []).forEach((t) => (g += T(X(VIEW3(az, el)(t.at)), Y(VIEW3(az, el)(t.at)) + fs * 0.35, t.t, fs * (t.s || 0.9), t.c || "#23264A", 800)));
     return g + "</svg>";
