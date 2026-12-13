@@ -705,6 +705,14 @@ o("U13-L4", "m", "0-yellow-0", "one", 1, mv="easy", why="one idea: the join disa
 o("U13-L4", "m", "1-yellow-0", "one", 2, why="two semicircles make a circle, then add"); o("U13-L4", "m", "1-yellow-1", "drop", why="the same skill as the stepped cut-out question"); o("U13-L4", "m", "1-yellow-2", "one", 2, why="four straight edges, then a quarter of the circumference")
 o("U13-L4", "h", "0-red-0", "one", 1, mv="medium", why="one idea: the same perimeter as the rectangle round it"); o("U13-L4", "h", "0-red-1", "one", 2, why="sketch it, then go round the outside"); o("U13-L4", "h", "0-red-2", "one", 2, why="halve the perimeter, then subtract the width")
 o("U13-L4", "h", "1-red-0", "one", 2, why="no straight edges: four semicircles make two circles"); o("U13-L4", "h", "1-red-1", "one", 2, why="three curves, then add"); o("U13-L4", "h", "1-red-2", "one", 3, why="two shortened sides, the quarter circle, then add")
+# U13-L5 Area of circles
+o("U13-L5", "*", "x-", "drop", why=DUP)
+o("U13-L5", "e", "0-green-0", "one", 1); o("U13-L5", "e", "0-green-1", "drop", why="the same skill as 0-yellow-0"); o("U13-L5", "e", "0-green-2", "one", 1)
+o("U13-L5", "e", "1-green-0", "one", 1); o("U13-L5", "e", "1-green-1", "drop", why="the same skill as 1-green-0"); o("U13-L5", "e", "1-green-2", "drop", why="the same skill as the stepped ring question")
+o("U13-L5", "m", "0-yellow-0", "one", 1, mv="easy", why="one step: π × r²"); o("U13-L5", "m", "0-yellow-1", "drop", why="the same skill as the stepped diameter question"); o("U13-L5", "m", "0-yellow-2", "one", 1)
+o("U13-L5", "m", "1-yellow-0", "drop", why="the same skill as the stepped ring question"); o("U13-L5", "m", "1-yellow-1", "drop", why="the same skill as the stepped square question"); o("U13-L5", "m", "1-yellow-2", "one", 2, why="the whole circle, then halve")
+o("U13-L5", "h", "0-red-0", "drop", why="the same skill as the stepped backwards question"); o("U13-L5", "h", "0-red-1", "one", 1, mv="medium", why="one idea: the number in front of π is r²"); o("U13-L5", "h", "0-red-2", "one", 2, why="both areas, then divide")
+o("U13-L5", "h", "1-red-0", "one", 2, why="halve the diameters, then whole − hole"); o("U13-L5", "h", "1-red-1", "one", 2, why="the big circle, then take away two small ones"); o("U13-L5", "h", "1-red-2", "one", 2, why="add the small circle back, then square root")
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -2827,6 +2835,41 @@ def j_U13L4_semi():
     return J("j-U13L4-semi", 2, q, right, "Perimeter, to 1 d.p. (cm)", v, f"The straight edges on the outside are {L_} + {w} + {L_} = {2 * L_ + w} cm (the {w} cm join is inside), and the curve is π × {w} ÷ 2 = {w // 2}π. {who} is {'right' if right else 'wrong: they counted the join'}. Perimeter = {2 * L_ + w} + {w // 2}π = {v} cm.", "Is the edge under the semicircle on the outside?")
 STEPS2.update({"U13-L4": [(s_U13L4_lsh, "medium"), (s_U13L4_rsemi, "medium"), (s_U13L4_cut, "hard")]})
 GENS2.update({"U13-L4": [(j_U13L4_join, "medium"), (j_U13L4_semi, "hard")]})
+def s_U13L5_d():
+    d = rng.randint(3, 30); r = d / 2; A = _d1(math.pi * r * r)
+    fr_ = lambda v: int(v) if float(v).is_integer() else v
+    q = f"A circle has diameter {d} cm. Find its area to 1 d.p."
+    return STP("st-U13L5-d", 1, q, [("Radius (cm)", fr_(r), f"{d} ÷ 2")], ("Area, to 1 d.p. (cm²)", A), "Math.PI*s[0]*s[0]",
+        "Halve the diameter to get the radius, then A = π × r².", f"r = {d} ÷ 2 = {fr_(r)} cm. A = π × {fr_(r)}² = {A} cm².", wd=1)
+def s_U13L5_ring():
+    R_ = rng.randint(4, 15); r = rng.randint(1, R_ - 1); A = _d1(math.pi * (R_ * R_ - r * r))
+    q = f"A ring has outer radius {R_} cm and inner radius {r} cm. Find its area to 1 d.p."
+    return STP("st-U13L5-ring", 2, q, [("Big circle = __π (cm²)", R_ * R_, f"{R_}²"), ("Small circle = __π (cm²)", r * r, f"{r}²")], ("Area, to 1 d.p. (cm²)", A), "Math.PI*(s[0]-s[1])",
+        "Whole − hole: the big circle's area minus the small circle's area.", f"π × {R_}² − π × {r}² = {R_ * R_}π − {r * r}π = {R_ * R_ - r * r}π = {A} cm².", wd=1)
+def s_U13L5_back():
+    A = rng.randint(20, 600); r2 = _d1(A / math.pi); r = _d1(math.sqrt(A / math.pi))
+    if abs(_d1(math.sqrt(r2)) - r) > 1e-9: return None
+    q = f"A circle has area {A} cm². Find its radius to 1 d.p."
+    return STP("st-U13L5-back", 1, q, [("r², to 1 d.p.", r2, f"{A} ÷ π")], ("Radius, to 1 d.p. (cm)", r), "Math.sqrt(s[0])",
+        "A = πr², so r² = A ÷ π. Then square root.", f"r² = {A} ÷ π = {r2}. r = √{r2} = {r} cm.", wd=1)
+def s_U13L5_sq():
+    sd = rng.randint(4, 24); c = _d1(math.pi * sd * sd / 4); A = _d1(sd * sd - math.pi * sd * sd / 4)
+    if abs(_d1(sd * sd - c) - A) > 1e-9: return None
+    q = f"A circle fits exactly inside a square of side {sd} cm. Find the area of the square not covered by the circle, to 1 d.p."
+    return STP("st-U13L5-sq", 2, q, [("Area of the square (cm²)", sd * sd, f"{sd} × {sd}"), ("Area of the circle, to 1 d.p. (cm²)", c, f"π × {sd / 2 if sd % 2 else sd // 2}²")], ("Area not covered, to 1 d.p. (cm²)", A), "s[0]-s[1]",
+        "The circle's radius is half the side. Whole − hole: the square minus the circle.", f"Square: {sd * sd} cm². Circle: π × {sd / 2 if sd % 2 else sd // 2}² = {c} cm². {sd * sd} − {c} = {A} cm².", wd=1)
+def j_U13L5_sq():
+    who = rng.choice(NAMES); r = rng.randint(3, 15); right = rng.random() < 0.5; k = r * r if right else 2 * r
+    q = f"A circle has radius {r} cm. {who} says its area is {k}π cm². Is {who} right? Find the area to 1 d.p."
+    v = _d1(math.pi * r * r)
+    return J("j-U13L5-sq", 1, q, right, "Area, to 1 d.p. (cm²)", v, f"A = π × {r}² = {r * r}π = {v} cm². {who} is {'right' if right else 'wrong: they doubled the radius instead of squaring it'}.", "Is r² the same as 2 × r?")
+def j_U13L5_ring():
+    who = rng.choice(NAMES); R_ = rng.randint(4, 12); r = rng.randint(1, R_ - 1); right = rng.random() < 0.5; k = R_ * R_ - r * r if right else (R_ - r) ** 2
+    q = f"A ring has outer radius {R_} cm and inner radius {r} cm. {who} says its area is {k}π cm². Is {who} right? Find the area to 1 d.p."
+    v = _d1(math.pi * (R_ * R_ - r * r))
+    return J("j-U13L5-ring", 2, q, right, "Area, to 1 d.p. (cm²)", v, f"Ring = π × {R_}² − π × {r}² = {R_ * R_ - r * r}π = {v} cm². {who} is {'right' if right else 'wrong: π × (' + str(R_) + ' − ' + str(r) + ')² is a small circle, not the ring'}.", "Whole − hole: areas, not radii.")
+STEPS2.update({"U13-L5": [(s_U13L5_d, "medium"), (s_U13L5_ring, "medium"), (s_U13L5_back, "hard"), (s_U13L5_sq, "hard")]})
+GENS2.update({"U13-L5": [(j_U13L5_sq, "medium"), (j_U13L5_ring, "hard")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():

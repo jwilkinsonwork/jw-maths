@@ -5,8 +5,8 @@ U13-L1,easy,Use the diagram. O is the centre and the radius OA is 9.5 cm. Find t
 U13-L1,easy,Use the diagram. O is the centre. Which two sides of triangle OXY are equal?,Equal sides,Not used,,the answer is always the two radii
 U13-L1,easy,Use the diagram. O is the centre. Angle AOB = 60°. Find angle OAB.,Angle (°),Not used,,a step of the stepped angle question
 U13-L1,easy,Use the diagram. O is the centre. The radius is 11 cm and AB is 2 cm. Find the perimeter of triangle OAB.,Length (cm),One answer,1,
-U13-L1,easy,"A circle has diameter 15 cm. Find its radius, in cm.",answer,Not used,,a near copy of one of the lesson's own question types
-U13-L1,easy,"A circle has radius 8.5 cm. Find its diameter, in cm.",answer,Not used,,a near copy of one of the lesson's own question types
+U13-L1,easy,"A circle has diameter 31 cm. Find its radius, in cm.",answer,Not used,,a near copy of one of the lesson's own question types
+U13-L1,easy,"A circle has radius 9.5 cm. Find its diameter, in cm.",answer,Not used,,a near copy of one of the lesson's own question types
 U13-L1,easy,A circle has radius 5 cm. Find its diameter.,Length (cm),One answer,1,one step: doubling
 U13-L1,easy,A circle has diameter 32 cm. Find its radius.,Length (cm),One answer,1,one step: halving
 U13-L1,medium,A circle has radius 7.5 cm. Can a chord be 13 cm long?,Can it?,Not used,,a yes/no box on its own: it's in the chord judgement
@@ -19,7 +19,7 @@ U13-L1,medium,The longest chord of a circle is 5 cm. Find the radius.,Length (cm
 U13-L1,hard,A regular hexagon has perimeter 63 cm. Its six corners are on a circle. Find the radius of the circle.,Length (cm),One answer,2,"see six equilateral triangles, then the perimeter"
 U13-L1,hard,Two circles of radius 4.5 cm pass through each other's centres A and B. They cross at C and D. Find angle CAD.,Angle (°),One answer,2,see that every side is a radius
 U13-L1,hard,"O is the centre. A, B and C are on the circle, with O inside triangle ABC. Angle AOB = 140° and angle BOC = 70°. Find angle ABC.",Angle (°),Not used,,the same skill as the stepped angle question
-U13-L1,hard,"O is the centre. A, B and C are on the circle, with O inside triangle ABC. Angle AOB = 100° and angle BOC = 100°. Find angle ABC.",answer,Not used,,a near copy of one of the lesson's own question types
+U13-L1,hard,"O is the centre. A, B and C are on the circle, with O inside triangle ABC. Angle AOB = 100° and angle BOC = 90°. Find angle ABC.",answer,Not used,,a near copy of one of the lesson's own question types
 U13-L1,medium,A circle has radius 10.5 cm. Noor says it has a chord 19 cm long. Could Noor be right? What is the length of the longest chord?,Is it right? (Yes/No) · Longest chord (cm),Is it right? + justify,2,new question; 16 of 30 have the answer Yes
 U13-L1,hard,Two circles of radius 9.5 cm pass through each other's centres A and B. They cross at C. Leo says triangle ABC is equilateral. Is Leo right? What is the perimeter of triangle ABC?,Is it right? (Yes/No) · Perimeter (cm),Is it right? + justify,2,new question; 15 of 30 have the answer Yes
 U13-L1,medium,O is the centre. A and B are on the circle. Angle AOB = 130°. Find angle OAB.,The two base angles together (°) · Angle OAB (°),Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
@@ -34,21 +34,21 @@ U13-L2,easy,Use the diagram. AB = 10 cm. Find the perimeter of triangle ABC.,Len
 U13-L2,easy,Use the diagram. What shape is ACBD?,It is…,One answer,1,
 U13-L2,easy,Use the diagram. Find the perimeter of ACBD.,Length (cm),One answer,1,
 U13-L2,easy,Use the diagram. The circle centred on A has radius 7 cm and the circle centred on B has radius 8 cm. How long is BD?,Length (cm),Not used,,the same skill as 0-green-0
-U13-L2,easy,"A circle centre A radius 2 cm and a circle centre B radius 4 cm cross at C and D. Find the perimeter of ACBD, in cm.",answer,Not used,,a near copy of one of the lesson's own question types
+U13-L2,easy,"A circle centre A radius 7 cm and a circle centre B radius 8 cm cross at C and D. Find the perimeter of ACBD, in cm.",answer,Not used,,a near copy of one of the lesson's own question types
 U13-L2,easy,You construct an equilateral triangle with sides 4 cm. What do you set the compasses to?,Length (cm),One answer,1,one idea: every side is the radius
 U13-L2,medium,"Triangle LMN has LM = 5 cm, LN = 3 cm and MN = 4 cm. LM is the base. What radius is the circle centred on M?",Length (cm),One answer,1,
 U13-L2,medium,"Can you construct a triangle with sides 5 cm, 12 cm and 12 cm?",Can it be built?,Not used,,a yes/no box on its own: it's in the triangle judgement
 U13-L2,medium,A circle centre A radius 6 cm and a circle centre B radius 10 cm cross at C and D. What shape is ACBD?,It is…,One answer,1,
 U13-L2,medium,A circle centre A radius 8 cm and a circle centre B radius 11.5 cm cross at C and D. Find the perimeter of ACBD.,Length (cm),Not used,,the same skill as the stepped kite question
 U13-L2,medium,"Circles of radius 8 cm pass through each other's centres A and B, and cross at C. Find angle BAC.",Angle (°),One answer,1,
-U13-L2,medium,"A triangle has sides 3 cm, 5 cm and x cm, where x is a whole number. What is the largest x can be?",answer,Not used,,a near copy of one of the lesson's own question types
+U13-L2,medium,"A triangle has sides 3 cm, 12 cm and x cm, where x is a whole number. What is the largest x can be?",answer,Not used,,a near copy of one of the lesson's own question types
 U13-L2,hard,"A triangle has sides 9 cm, 12 cm and x cm, where x is a whole number. What is the largest x can be?",x,One answer,2,the circles must cross: compare with the sum and the difference
 U13-L2,hard,"You set the compasses to 5 cm and step them round a circle of radius 5 cm, then join the marks. Find the perimeter of the shape.",Length (cm),One answer,2,see six steps of one radius
 U13-L2,hard,"Circles of radius 2 cm, centres A and B 2.5 cm apart, cross at C and D. Find the perimeter of ACBD.",Length (cm),One answer,2,see that all four sides are radii
 U13-L2,hard,A kite ACBD is made from a circle centre A radius r cm and a circle centre B radius 12 cm. Its perimeter is 38 cm. Find r.,r,Not used,,the same skill as the stepped missing-radius question
 U13-L2,hard,"Circles of radius 4 cm pass through each other's centres A and B, and cross at C and D. Find angle ACD.",Angle (°),One answer,2,"two equilateral triangles, then halve or add"
 U13-L2,hard,A regular hexagon is constructed by stepping 4.5 cm round a circle centre O. P and Q are neighbouring corners. Find angle POQ.,Angle (°),One answer,2,see the equilateral triangle OPQ
-U13-L2,hard,A kite ACBD is made from a circle centre A radius r cm and a circle centre B radius 11 cm. Its perimeter is 38 cm. Find r.,answer,Not used,,a near copy of one of the lesson's own question types
+U13-L2,hard,A kite ACBD is made from a circle centre A radius r cm and a circle centre B radius 11 cm. Its perimeter is 34 cm. Find r.,answer,Not used,,a near copy of one of the lesson's own question types
 U13-L2,medium,"Ruby says a triangle with sides 6 cm, 6 cm and 9 cm can be constructed. Is Ruby right? What do the two shorter sides add up to?",Is it right? (Yes/No) · Total of the two shorter sides (cm),Is it right? + justify,2,new question; 20 of 30 have the answer Yes
 U13-L2,medium,A circle centre A radius 3 cm and a circle centre B radius 5 cm cross at C and D. Find the perimeter of ACBD.,AC + AD (cm) · BC + BD (cm) · Perimeter (cm),Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
 U13-L2,hard,A kite ACBD is made from a circle centre A radius r cm and a circle centre B radius 14 cm. Its perimeter is 32 cm. Find r.,BC + BD (cm) · AC + AD (cm) · r,Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
@@ -58,21 +58,21 @@ U13-L3,easy,Use the diagram. The radius is 9.5 cm. Find the circumference to 1 d
 U13-L3,easy,Use the diagram. The diameter is 13 cm. Find the length of the curved edge to 1 d.p.,Length (cm),One answer,1,
 U13-L3,easy,Use the diagram. Write the length of the curved edge in terms of π: __π cm.,Curved edge = __π (cm),One answer,1,
 U13-L3,easy,Use the diagram. Find the perimeter to 1 d.p.,Length (cm),Not used,,the same skill as the stepped semicircle question
-U13-L3,easy,A circle has diameter 27 cm. Find its circumference to 1 d.p.,answer,Not used,,a near copy of one of the lesson's own question types
+U13-L3,easy,A circle has diameter 19 cm. Find its circumference to 1 d.p.,answer,Not used,,a near copy of one of the lesson's own question types
 U13-L3,easy,A circle has diameter 6 cm. Find its circumference to 1 d.p.,Length (cm),One answer,1,one step: π × d
 U13-L3,medium,A circle has radius 12 cm. Find its circumference to 1 d.p.,Length (cm),One answer,1,
 U13-L3,easy,A circle has radius 10 cm. Write its circumference in terms of π: C = __π cm.,C = __π (cm),One answer,1,one step: 2 × r in front of π
 U13-L3,medium,A semicircle has diameter 22 cm. Find the length of its curved edge to 1 d.p.,Length (cm),One answer,1,
 U13-L3,medium,A semicircle has diameter 29 cm. Find its perimeter to 1 d.p.,Length (cm),Not used,,the same skill as the stepped semicircle question
 U13-L3,medium,A semicircle has radius 13.5 cm. Find its perimeter to 1 d.p.,Length (cm),One answer,2,"the diameter first, then half the circumference plus the diameter"
-U13-L3,medium,A semicircle has diameter 19 cm. Find its perimeter to 1 d.p.,answer,Not used,,a near copy of one of the lesson's own question types
+U13-L3,medium,A semicircle has diameter 21 cm. Find its perimeter to 1 d.p.,answer,Not used,,a near copy of one of the lesson's own question types
 U13-L3,hard,A circle has circumference 113 cm. Find its diameter to 1 d.p.,Length (cm),One answer,2,rearrange C = πd
 U13-L3,medium,A circle has circumference 20π cm. Find its radius.,Length (cm),One answer,1,read the diameter from the π form
 U13-L3,hard,Circle A has diameter 2 cm. Circle B has radius 2 cm. How much longer is B's circumference than A's? Give your answer to 1 d.p.,Length (cm),One answer,2,"two circumferences, then the difference"
 U13-L3,hard,A quarter circle has radius 13 cm. Find its perimeter to 1 d.p.,Length (cm),One answer,2,a quarter of the circumference plus two radii
 U13-L3,medium,A semicircle's curved edge is 9π cm. How long is its straight edge?,Length (cm),One answer,1,work back from half the circumference
 U13-L3,hard,A shape is a square of side 9 cm with a semicircle on one side. Find its perimeter to 1 d.p.,Length (cm),One answer,3,"three sides, the semicircle's curve, then add"
-U13-L3,hard,A circle has circumference 140 cm. Find its radius to 1 d.p.,answer,Not used,,a near copy of one of the lesson's own question types
+U13-L3,hard,A circle has circumference 92 cm. Find its radius to 1 d.p.,answer,Not used,,a near copy of one of the lesson's own question types
 U13-L3,medium,A circle has radius 10.5 cm. Leo says its circumference is 21π cm. Is Leo right? Find the circumference to 1 d.p.,"Is it right? (Yes/No) · Circumference, to 1 d.p. (cm)",Is it right? + justify,2,new question; 16 of 30 have the answer Yes
 U13-L3,medium,A semicircle has diameter 19 cm. Find its perimeter to 1 d.p.,"The curved edge, to 1 d.p. (cm) · Perimeter, to 1 d.p. (cm)",Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
 U13-L3,hard,A wheel has diameter 40 cm. How many complete turns does it make in 500 m?,"Circumference, to 1 d.p. (cm) · Complete turns",Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
@@ -96,10 +96,37 @@ U13-L4,hard,An L-shape has perimeter 32 cm and is 6 cm wide. How tall is it?,Hei
 U13-L4,hard,"A square of side 13 cm has a semicircle on every side, pointing outwards. Find the perimeter to 1 d.p.",Perimeter (cm),One answer,2,no straight edges: four semicircles make two circles
 U13-L4,hard,The edge of a shape is made of one semicircle with diameter 16 cm and two semicircles with diameter 8 cm. Find its perimeter to 1 d.p.,Perimeter (cm),One answer,2,"three curves, then add"
 U13-L4,hard,A quarter circle of radius 3 cm is cut from one corner of a 11 cm square. Find the perimeter to 1 d.p.,Perimeter (cm),One answer,3,"two shortened sides, the quarter circle, then add"
-U13-L4,hard,A quarter circle of radius 3 cm is cut from each corner of a 20 cm by 10 cm rectangle. Find the perimeter to 1 d.p.,answer,Not used,,a near copy of one of the lesson's own question types
+U13-L4,hard,A quarter circle of radius 4 cm is cut from each corner of a 19 cm by 8 cm rectangle. Find the perimeter to 1 d.p.,answer,Not used,,a near copy of one of the lesson's own question types
 U13-L4,medium,A 7 cm by 8 cm rectangle and a 4 cm by 8 cm rectangle are joined along their 8 cm sides. Mia says the new perimeter is 16 cm less than the two separate perimeters added together. Is Mia right? Find the new perimeter.,Is it right? (Yes/No) · Perimeter (cm),Is it right? + justify,2,new question; 16 of 30 have the answer Yes
 U13-L4,hard,A rectangle 19 cm by 12 cm has a semicircle on one 12 cm end. Mia says its perimeter is 50 + 6π cm. Is Mia right? Find the perimeter to 1 d.p.,"Is it right? (Yes/No) · Perimeter, to 1 d.p. (cm)",Is it right? + justify,2,new question; 15 of 30 have the answer Yes
 U13-L4,medium,An L-shape is 15 cm wide and 6 cm tall. Its top edge is 6 cm long and its right-hand edge is 3 cm long. Find its perimeter.,The missing length across (cm) · The missing length up (cm) · Perimeter (cm),Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
 U13-L4,medium,A rectangle 12 cm by 9 cm has a semicircle on one 9 cm end. Find the perimeter to 1 d.p.,"The straight edges on the outside (cm) · The curved edge, to 1 d.p. (cm) · Perimeter, to 1 d.p. (cm)",Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
 U13-L4,hard,A semicircle of diameter 12 cm is cut from the middle of a 20 cm side of a 20 cm by 8 cm rectangle. Find the perimeter to 1 d.p.,"The straight edges that are left (cm) · The curved edge, to 1 d.p. (cm) · Perimeter, to 1 d.p. (cm)",Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
-Cross-topic,hard,The radii of two circles are in the ratio 2 : 3. The bigger circle has diameter 24 cm. Find the radius of the smaller circle.,Radius of the bigger circle (cm) · One part (cm) · Radius of the smaller circle (cm),Stepped or plain,3,new cross-topic question; appears once the lessons U13-L1 are released
+U13-L5,easy,Use the diagram. Write the area in terms of π: A = __π cm².,A = __π (cm²),One answer,1,
+U13-L5,easy,Use the diagram. Find the area to 1 d.p.,Area (cm²),Not used,,the same skill as 0-yellow-0
+U13-L5,easy,Use the diagram. Estimate the area using π ≈ 3.,Area (cm²),One answer,1,
+U13-L5,easy,Use the diagram. Write the area of the big circle in terms of π: __π cm².,Big circle = __π (cm²),One answer,1,
+U13-L5,easy,Use the diagram. Write the area of the small circle in terms of π: __π cm².,Small circle = __π (cm²),Not used,,the same skill as 1-green-0
+U13-L5,easy,Use the diagram. Find the area of the shaded ring to 1 d.p.,Area (cm²),Not used,,the same skill as the stepped ring question
+U13-L5,easy,A circle has radius 16 cm. Find its area to 1 d.p.,answer,Not used,,a near copy of one of the lesson's own question types
+U13-L5,easy,A circle has radius 3.5 cm. Find its area to 1 d.p.,Area (cm²),One answer,1,one step: π × r²
+U13-L5,medium,A circle has diameter 24 cm. Find its area to 1 d.p.,Area (cm²),Not used,,the same skill as the stepped diameter question
+U13-L5,medium,A circle has diameter 14 cm. Write its area in terms of π: A = __π cm².,A = __π (cm²),One answer,1,
+U13-L5,medium,A ring has outer radius 12 cm and inner radius 7 cm. Find its area to 1 d.p.,Area (cm²),Not used,,the same skill as the stepped ring question
+U13-L5,medium,"A circle fits exactly inside a square of side 19 cm. Find the area of the square not covered by the circle, to 1 d.p.",Area (cm²),Not used,,the same skill as the stepped square question
+U13-L5,medium,A semicircle has diameter 22 cm. Find its area to 1 d.p.,Area (cm²),One answer,2,"the whole circle, then halve"
+U13-L5,medium,A circle has diameter 6 cm. Find its area to 1 d.p.,answer,Not used,,a near copy of one of the lesson's own question types
+U13-L5,hard,A circle has area 468 cm². Find its radius to 1 d.p.,Length (cm),Not used,,the same skill as the stepped backwards question
+U13-L5,medium,A circle has area 64π cm². Find its diameter.,Length (cm),One answer,1,one idea: the number in front of π is r²
+U13-L5,hard,Circle A has radius 1 cm. Circle B has radius 4 cm. How many times bigger is B's area than A's?,Times bigger,One answer,2,"both areas, then divide"
+U13-L5,hard,A ring has outer diameter 22 cm and inner diameter 14 cm. Find its area to 1 d.p.,Area (cm²),One answer,2,"halve the diameters, then whole − hole"
+U13-L5,hard,"Two circles of radius 4 cm fit side by side inside a circle of radius 8 cm. Find the area inside the big circle but outside the small ones, to 1 d.p.",Area (cm²),One answer,2,"the big circle, then take away two small ones"
+U13-L5,hard,A ring has area 45π cm² and inner radius 2 cm. Find its outer radius.,Outer radius (cm),One answer,2,"add the small circle back, then square root"
+U13-L5,hard,Find the area of the shaded ring to 1 d.p.,answer,Not used,,a near copy of one of the lesson's own question types
+U13-L5,medium,A circle has radius 6 cm. Mia says its area is 36π cm². Is Mia right? Find the area to 1 d.p.,"Is it right? (Yes/No) · Area, to 1 d.p. (cm²)",Is it right? + justify,2,new question; 15 of 30 have the answer Yes
+U13-L5,hard,A ring has outer radius 11 cm and inner radius 5 cm. Tom says its area is 96π cm². Is Tom right? Find the area to 1 d.p.,"Is it right? (Yes/No) · Area, to 1 d.p. (cm²)",Is it right? + justify,2,new question; 15 of 30 have the answer Yes
+U13-L5,medium,A circle has diameter 25 cm. Find its area to 1 d.p.,"Radius (cm) · Area, to 1 d.p. (cm²)",Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U13-L5,medium,A ring has outer radius 4 cm and inner radius 1 cm. Find its area to 1 d.p.,"Big circle = __π (cm²) · Small circle = __π (cm²) · Area, to 1 d.p. (cm²)",Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U13-L5,hard,A circle has area 179 cm². Find its radius to 1 d.p.,"r², to 1 d.p. · Radius, to 1 d.p. (cm)",Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U13-L5,hard,"A circle fits exactly inside a square of side 17 cm. Find the area of the square not covered by the circle, to 1 d.p.","Area of the square (cm²) · Area of the circle, to 1 d.p. (cm²) · Area not covered, to 1 d.p. (cm²)",Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+Cross-topic,hard,The radii of two circles are in the ratio 1 : 3. The bigger circle has diameter 12 cm. Find the radius of the smaller circle.,Radius of the bigger circle (cm) · One part (cm) · Radius of the smaller circle (cm),Stepped or plain,3,new cross-topic question; appears once the lessons U13-L1 are released

@@ -64,3 +64,13 @@ STANDING RULES for every lesson from now: animated key words; an interactive, dr
   Tests: /tmp/bu/tex13d.py (every step), tkw13d.py, tu13s4.py (marking incl. 2 d.p. and π = 3.14; student explorer).
 - Test: o() rules; stepped s_U13L4_lsh, s_U13L4_rsemi (medium), s_U13L4_cut (hard); J j_U13L4_join (medium), j_U13L4_semi (hard). sim13 L1-4 totals 29–30, none broken.
 - Released: u13-l4 935f4104fee9, u13-l1 3c822c2b4636, u13-l2 55be01d52d63, u13-l3 7b4ecda23dfd, u13-test 2b60a6b83cdf, home b54bb2d1f0b6, recap afd38a2d59ad, manifest.
+
+## U13-L5 Area of circles (released 13 Dec 2026, 14:28)
+- u13lib/draw5.py: shaded regions with holes = one polygon (outer anticlockwise + each hole clockwise, slit-joined: holes()). circle_r(r | d), rsq() (square on the radius = r²), slices(n),
+  ring(R, r, by_d), sq_circle(s), twoin(R), rect_two(r), target(radii). JS: CPTC5, HOLESC5, CIRCRC5, RINGC5, SQCC5, TWOINC5, RSQC5, SLICEMC5(n, u) (slices part-way rearranged).
+- KW area, radius squared, pi (π) (area version), concentric, ring (annulus) in make_u13l5.py; all KWVIZ animate.
+- Explorer (three pictures): Count squares (r = 4–12, 1 cm squares scaled; a square counts if at least half is inside → estimate ÷ r² = 3.1–3.25, table) →
+  pattern (π) → Slices 4–36 + Rearrange slider / drag across (24+ slices fully rearranged: r tall, πr wide) → Ring: drag blue/red dots (whole cm) to make 27π (R 6, r 3) → free (mode buttons).
+  Tests: /tmp/bu/tex13e.py, tkw13e.py, tsim13e.py, tu13s5.py.
+- Test: o() rules; stepped s_U13L5_d, s_U13L5_ring (medium), s_U13L5_back, s_U13L5_sq (hard); J j_U13L5_sq (medium: doubled vs squared), j_U13L5_ring (hard: (R − r)² vs R² − r²). sim13 L1-5 totals 30, none broken.
+- Released: u13-l5 cecd18e1add2, u13-test e8bb664c4b46, home 6aabcb497c13, recap 64ab31e34eff, manifest.
