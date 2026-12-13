@@ -648,6 +648,14 @@ o("U12-L5", "m", "0-yellow-0", "one", 1); o("U12-L5", "m", "0-yellow-1", "drop",
 o("U12-L5", "m", "1-yellow-0", "drop", why="the same skill as the U12-L4 back bearings"); o("U12-L5", "m", "1-yellow-1", "drop", why="the same skill as 1-green-0"); o("U12-L5", "m", "1-yellow-2", "drop", why="the same skill as the stepped turn question")
 o("U12-L5", "h", "0-red-0", "one", 2, why="go through north: two angles, then add"); o("U12-L5", "h", "0-red-1", "drop", why="the same skill as 0-yellow-0"); o("U12-L5", "h", "0-red-2", "drop", why="the same skill as the co-interior judgement")
 o("U12-L5", "h", "1-red-0", "drop", why="the same skill as the U12-L4 back bearings"); o("U12-L5", "h", "1-red-1", "drop", why="the same skill as 0-yellow-0"); o("U12-L5", "h", "1-red-2", "one", 3, why="two back bearings, then the angle at C")
+# U12-L6 Generalising A from B and B from A
+o("U12-L6", "*", "x-", "drop", why=DUP)
+o("U12-L6", "e", "0-green-0", "drop", why="the same skill as U12-L5 1-green-0"); o("U12-L6", "e", "0-green-1", "drop", why="the same skill as the U12-L4 back bearings"); o("U12-L6", "e", "0-green-2", "drop", why="always 180")
+o("U12-L6", "e", "1-green-0", "one", 1); o("U12-L6", "e", "1-green-1", "one", 1); o("U12-L6", "e", "1-green-2", "drop", why="the same skill as the stepped total question")
+o("U12-L6", "m", "0-yellow-0", "drop", why="the same skill as the U12-L4 back bearings"); o("U12-L6", "m", "0-yellow-1", "drop", why="the same skill as the U12-L4 back bearings"); o("U12-L6", "m", "0-yellow-2", "drop", why="a yes/no box on its own: it's in the pair judgement")
+o("U12-L6", "m", "1-yellow-0", "one", 2, why="form the equation, then solve"); o("U12-L6", "m", "1-yellow-1", "drop", why="the same skill as the stepped total question"); o("U12-L6", "m", "1-yellow-2", "drop", why="the same skill as 1-yellow-0")
+o("U12-L6", "h", "0-red-0", "drop", why="the same skill as the stepped total question"); o("U12-L6", "h", "0-red-1", "drop", why="the same skill as the U12-L4 back bearings"); o("U12-L6", "h", "0-red-2", "drop", why="the same skill as 1-red-0")
+o("U12-L6", "h", "1-red-0", "one", 2, why="which is larger, then solve"); o("U12-L6", "h", "1-red-1", "all", 2, why="x and kx, then both bearings"); o("U12-L6", "h", "1-red-2", "one", 2, why="see one straight line, then the bearing back")
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -2594,6 +2602,21 @@ def j_U12L5_co():
     return J("j-U12L5-co", 2, q, right, "Bearing of A from B (°)", b + 180, f"The north lines at A and B are parallel, and the two angles make a C shape: they're co-interior, so they add up to 180°. The angle at B is {180 - b}°: {who} is {'right' if right else 'wrong'}. The bearing of A from B is 360 − {180 - b} = {_B3(b + 180)}.", "Sketch the two north lines: is it a Z shape or a C shape?")
 STEPS2.update({"U12-L5": [(s_U12L5_turn, "hard")]})
 GENS2.update({"U12-L5": [(j_U12L5_co, "medium")]})
+def s_U12L6_total():
+    x = rng.choice(range(10, 175, 5)); T = 2 * x + 180
+    q = f"A pair of bearings add up to {T}°. Find the larger bearing."
+    if x in nums_in(q) or x + 180 in nums_in(q): return None
+    return STP("st-U12L6-total", 2, q, [("The smaller bearing (°)", x, "the pair is x and x + 180, so 2x + 180 is the total")], ("The larger bearing (°)", x + 180), "s[0]+180",
+        "Call the smaller bearing x: the pair is x and x + 180, so x + x + 180 = the total.", f"2x + 180 = {T}, so 2x = {T - 180} and x = {x}. The larger bearing is {x} + 180 = {_B3(x + 180)}.", wd=1)
+def j_U12L6_pair():
+    who = rng.choice(NAMES); a = rng.choice(range(10, 175, 5)); right = rng.random() < 0.5; d = 180 if right else rng.choice([160, 170, 190, 200])
+    b = a + d
+    if b >= 360: return None
+    q = f"{who} says {_B3(a)} and {_B3(b)} are a pair of bearings. Is {who} right? What is the difference between the two bearings?"
+    if d in nums_in(q): return None
+    return J("j-U12L6-pair", 1, q, right, "Difference (°)", d, f"{b} − {a} = {d}°. A pair of bearings differs by exactly 180°, so {who} is {'right' if right else 'wrong'}.", "A pair: there and back, a half turn apart.")
+STEPS2.update({"U12-L6": [(s_U12L6_total, "medium")]})
+GENS2.update({"U12-L6": [(j_U12L6_pair, "medium")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():

@@ -453,3 +453,9 @@ Design for the rest:
 - Written practice inline (item/tw with ms + twin, as L4). pmap u12-l5 added. Generators: 18 slots × 300 versions valid (/tmp/bu/tsim5.py); marking /tmp/bu/tu12s5.py all ✓.
 - Test: s_U12L5_turn (hard, step = bearing of A from B), j_U12L5_co (medium, co-interior vs alternate; asks bearing of A from B). Slots kept: 0-green-1, 1-green-0, 0-yellow-0, 0-yellow-2, 0-red-0, 1-red-2. sim12 L1-5: totals 26, none broken. Live test copies are /tmp/tests (copied to tools/tests).
 - Do Now: U12 L4 / U12 L1 / U11 L1 / Y7 U14 L1. Book questions: make_bank u12-l5 (33 questions, 99 versions). Recap bank rerun.
+
+## U12-L6 released (13 Dec 2026)
+- U12-L6 "Generalising A from B and B from A": u12-l6 d5f0e1e459f3, u12-test fea418ebe927, home c82163963fc7, recap 08aaf1af4b1e, manifest.
+- Diagrams use draw5 (par with back → pad 3.4; coastguard pad 3.6). Marking test /tmp/bu/tu12s6.py all ✓.
+- Test rules: U12-L6 o() rules + s_U12L6_total (stepped, medium) + j_U12L6_pair (judgement). sim12 L1-6 broken rules {}.
+- Next: U12-L7 Bearing intersections (Do Now U12 L6 / U12 L3 / U11 L3 / Y7 U14 L3), then U12-L8 Bearings and loci.
