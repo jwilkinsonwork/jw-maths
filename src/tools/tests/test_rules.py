@@ -738,6 +738,14 @@ o("U13-L8", "m", "1-yellow-0", "drop", why="the same skill as the stepped area q
 o("U13-L8", "h", "0-red-0", "one", 2, why="take the circle off the lap, then halve"); o("U13-L8", "h", "0-red-1", "one", 2, why="count the lanes out, then π × 2w for each"); o("U13-L8", "h", "0-red-2", "one", 1, mv="medium", why="one idea: there are two straights")
 o("U13-L8", "h", "1-red-0", "one", 3, why="the straight, the rectangle, then add the circle"); o("U13-L8", "h", "1-red-1", "one", 2, why="the area, then the cost"); o("U13-L8", "h", "1-red-2", "one", 2, why="both areas, then the difference")
 # ================= Unit 14 Volume and surface area of prisms =================
+# U1-L1 Number grid sequences
+o("U1-L1", "*", "x-", "drop", why=DUP)
+o("U1-L1", "e", "0-green-0", "drop", why="reading the first row is too small a step"); o("U1-L1", "e", "0-green-1", "drop", why="the same skill as 0-yellow-0"); o("U1-L1", "e", "0-green-2", "one", 1)
+o("U1-L1", "e", "1-green-0", "one", 1); o("U1-L1", "e", "1-green-1", "drop", why="a step of the shifted-multiples question"); o("U1-L1", "e", "1-green-2", "drop", why="the same skill as 0-green-2")
+o("U1-L1", "m", "0-yellow-0", "one", 1, mv="easy", why="one idea: the difference is the columns"); o("U1-L1", "m", "0-yellow-1", "drop", why="the same skill as the stepped column question"); o("U1-L1", "m", "0-yellow-2", "one", 1, mv="easy", why="one step: add the columns")
+o("U1-L1", "m", "1-yellow-0", "all", 2); o("U1-L1", "m", "1-yellow-1", "one", 1, mv="easy", why="one multiple, then shift it"); o("U1-L1", "m", "1-yellow-2", "drop", why="a yes/no answer")
+o("U1-L1", "h", "0-red-0", "one", 1, mv="medium", why="one step: the gap is the columns"); o("U1-L1", "h", "0-red-1", "drop", why="a yes/no answer"); o("U1-L1", "h", "0-red-2", "drop", why="the same skill as the stepped column question")
+o("U1-L1", "h", "1-red-0", "one", 1, mv="medium", why="one multiple, then shift it"); o("U1-L1", "h", "1-red-1", "drop", why="the same skill as the stepped two-sequences question"); o("U1-L1", "h", "1-red-2", "drop", why="the same skill as the stepped which-column question")
 # U14-L1 Faces, edges and vertices
 o("U14-L1", "*", "x-", "drop", why=DUP)
 o("U14-L1", "e", "0-green-0", "one", 1); o("U14-L1", "e", "0-green-1", "one", 1); o("U14-L1", "e", "0-green-2", "one", 1)
@@ -3093,6 +3101,62 @@ STEPS2.update({"U13-L8": [(s_U13L8_lap, "medium"), (s_U13L8_area, "medium"), (s_
 GENS2.update({"U13-L8": [(j_U13L8_bends, "medium"), (j_U13L8_stagger, "hard")]})
 
 ADJ14 = {3: "triangular", 5: "pentagonal", 6: "hexagonal", 7: "heptagonal", 8: "octagonal", 9: "nonagonal", 10: "decagonal"}
+def _an1(n): return "An" if str(n).startswith(("8", "11", "18")) else "A"
+def s_U1L1_nth():
+    c = rng.choice(range(4, 13)); a = rng.choice(range(1, c + 1)); n = rng.choice(range(8, 21)); v = a + c * (n - 1)
+    q = f"{_an1(c)} {c}-column number grid starts at 1. Find the {n}th term of the column that starts with {a}."
+    if v in nums_in(q): return None
+    return STP("st-U1L1-nth", 1, q, [("Difference down the column", c, f"{c} columns")], ("Term", v), f"{a}+s[0]*{n - 1}",
+        "The difference down a column is the number of columns. Add it once for each step down.", f"+{c} each time; {a} + {n - 1} × {c} = {v}.", wd=1)
+def s_U1L1_shift():
+    d = rng.choice(range(3, 10)); a = rng.choice(range(1, d)); n = rng.choice([20, 25, 30, 40]); v = n * d - (d - a)
+    q = f"The sequence {a}, {a + d}, {a + 2 * d}, {a + 3 * d}, … is a times table shifted down. Find its {n}th term."
+    if v in nums_in(q) or n * d in nums_in(q): return None
+    return STP("st-U1L1-shift", 2, q, [(f"The {n}th multiple of {d}", n * d, f"{n} × {d}")], ("Term", v), f"s[0]-{d - a}",
+        f"It is the {d} times table shifted down {d - a}: find the multiple, then shift it.", f"{n} × {d} = {n * d}; shifted down {d - a}: {v}.", wd=1)
+def s_U1L1_which():
+    d = rng.choice(range(3, 10)); a = rng.choice(range(1, d + 1)); n = rng.choice(range(12, 31)); X = a + d * (n - 1)
+    q = f"Which term of the sequence {a}, {a + d}, {a + 2 * d}, … is {X}?"
+    if n in nums_in(q) or X - a in nums_in(q): return None
+    return STP("st-U1L1-which", 2, q, [(f"{X} − the first term", X - a, f"{X} − {a}")], ("Term number", n), f"s[0]/{d}+1",
+        "Subtract the first term: what's left is a number of jumps of the difference.", f"{X} − {a} = {X - a} = {n - 1} × {d}, so it is {n - 1} jumps after the 1st term: the {n}th term.", wd=1)
+def x_U1_pct():
+    c = rng.choice([4, 5, 6, 8, 10]); a = rng.choice(range(1, c + 1)); n = rng.choice(range(6, 15)); t = a + c * (n - 1); p = rng.choice([10, 20, 25, 50])
+    if t * p % 100: return None
+    v = t + t * p // 100
+    q = f"{_an1(c)} {c}-column number grid starts at 1. Take the {n}th term of the column that starts with {a}, and increase it by {p}%. What do you get?"
+    if v in nums_in(q) or t in nums_in(q): return None
+    return STP("xt-U1-pct", 2, q, [("The term", t, f"{a} + {n - 1} × {c}")], ("After the increase", v), f"s[0]*{1 + p / 100}",
+        "Find the term first (the difference down a column is the number of columns), then increase it by the percentage.", f"{a} + {n - 1} × {c} = {t}; {p}% of {t} is {t * p // 100}; {t} + {t * p // 100} = {v}.", ao="P", xt=1, needs=["U1-L1"])
+def j_U1L1_below():
+    who = rng.choice(NAMES); c = rng.choice(range(4, 13)); x = rng.choice(range(10, 60)); right = rng.random() < 0.5; claim = f"{x + c}" if right else f"{x + 1}"
+    q = f"{who} says the number directly below {x} in {_an1(c).lower()} {c}-column grid is {claim}. Is {who} right? Find the number three rows below {x}."
+    if x + 3 * c in nums_in(q): return None
+    return J("j-U1L1-below", 1, q, right, "Three rows below", x + 3 * c, f"Down one row adds the number of columns, {c}: below {x} is {x + c}, so {who} is {'right' if right else 'wrong: + 1 is next to it'}. Three rows: {x} + 3 × {c} = {x + 3 * c}.", "Down one row adds how many?")
+def j_U1L1_shift():
+    who = rng.choice(NAMES); d = rng.choice(range(3, 10)); a = rng.choice(range(1, d)); right = rng.random() < 0.5; claim = f"shifted down {d - a}" if right else f"shifted up {a}"
+    n = rng.choice([20, 30, 50]); v = n * d - (d - a)
+    q = f"{who} says {a}, {a + d}, {a + 2 * d}, … is the {d} times table {claim}. Is {who} right? Find its {n}th term."
+    if v in nums_in(q): return None
+    return J("j-U1L1-shift", 2, q, right, "Term", v, f"The multiples are {d}, {2 * d}, {3 * d}; each term is {d - a} less, so it is shifted down {d - a}: {who} is {'right' if right else 'wrong'}. {n} × {d} − {d - a} = {v}.", "Compare each term with the matching multiple.")
+def s_U1L1_col():
+    c = rng.choice(range(5, 13)); X = rng.choice(range(60, 160)); k = (X - 1) % c + 1; m = X - k
+    if m == 0: return None
+    q = f"{_an1(c)} {c}-column number grid starts at 1. Which column is {X} in?"
+    if k in nums_in(q) or m in nums_in(q): return None
+    return STP("st-U1L1-col", 1, q, [(f"The multiple of {c} that ends the row before", m, f"{m // c} × {c}")], ("Column", k), f"{X}-s[0]",
+        "The last column holds the multiples of the number of columns. Find the one just before, then count on.", f"{m} = {m // c} × {c} ends a row; {X} − {m} = {k}: column {k}.", wd=1)
+def s_U1L1_both():
+    import math
+    p_ = rng.choice(range(2, 8)); q_ = rng.choice(range(2, 8)); sft = rng.choice(range(1, 6))
+    if p_ == q_ or p_ % q_ == 0 or q_ % p_ == 0: return None
+    L = p_ * q_ // math.gcd(p_, q_)
+    q = f"Two sequences: the {p_} times table shifted up {sft}, and the {q_} times table shifted up {sft}. What is the smallest number in both?"
+    if L + sft in nums_in(q) or L in nums_in(q): return None
+    return STP("st-U1L1-both", 2, q, [("The first number in both times tables", L, f"multiples of {p_} and {q_}")], ("Smallest number in both", L + sft), f"s[0]+{sft}",
+        "Both sequences are shifted by the same amount, so they meet where the times tables meet.", f"{p_} and {q_} first meet at {L}; shifted up {sft}: {L + sft}.", wd=1)
+STEPS2.update({"U1-L1": [(s_U1L1_nth, "medium"), (s_U1L1_shift, "medium"), (s_U1L1_col, "medium"), (s_U1L1_which, "hard"), (s_U1L1_both, "hard"), (x_U1_pct, "hard")]})
+GENS2.update({"U1-L1": [(j_U1L1_below, "medium"), (j_U1L1_shift, "hard")]})
 def s_U14L1_prism():
     n = rng.choice(range(5, 13)); q = f"A prism has {3 * n} edges. How many faces does it have?"
     if n + 2 in nums_in(q): return None
