@@ -640,6 +640,14 @@ o("U12-L4", "m", "0-yellow-0", "drop", why="the same skill as 0-yellow-2"); o("U
 o("U12-L4", "m", "1-yellow-0", "drop", why="the same skill as 1-green-0"); o("U12-L4", "m", "1-yellow-1", "drop", why="the same skill as the order judgement"); o("U12-L4", "m", "1-yellow-2", "drop", why="the same skill as the order judgement")
 o("U12-L4", "h", "0-red-0", "drop", why="the same skill as the stepped closed journey"); o("U12-L4", "h", "0-red-1", "drop", why="a step of the stepped closed journey"); o("U12-L4", "h", "0-red-2", "one", 2, why="an equilateral triangle, then the bearing of the end")
 o("U12-L4", "h", "1-red-0", "drop", why="the same skill as the stepped closed journey"); o("U12-L4", "h", "1-red-1", "drop", why="the same skill as the stepped closed journey"); o("U12-L4", "h", "1-red-2", "drop", why="the same skill as the order judgement")
+# U12-L5 Bearings: finding missing angles
+o("U12-L5", "*", "x-", "drop", why=DUP)
+o("U12-L5", "e", "0-green-0", "drop", why="reading one angle off the diagram"); o("U12-L5", "e", "0-green-1", "one", 1); o("U12-L5", "e", "0-green-2", "drop", why="the same skill as 0-green-1")
+o("U12-L5", "e", "1-green-0", "one", 1); o("U12-L5", "e", "1-green-1", "drop", why="the same skill as 1-yellow-0"); o("U12-L5", "e", "1-green-2", "drop", why="a step of the stepped turn question")
+o("U12-L5", "m", "0-yellow-0", "one", 1); o("U12-L5", "m", "0-yellow-1", "drop", why="the same skill as 0-green-1"); o("U12-L5", "m", "0-yellow-2", "one", 1)
+o("U12-L5", "m", "1-yellow-0", "drop", why="the same skill as the U12-L4 back bearings"); o("U12-L5", "m", "1-yellow-1", "drop", why="the same skill as 1-green-0"); o("U12-L5", "m", "1-yellow-2", "drop", why="the same skill as the stepped turn question")
+o("U12-L5", "h", "0-red-0", "one", 2, why="go through north: two angles, then add"); o("U12-L5", "h", "0-red-1", "drop", why="the same skill as 0-yellow-0"); o("U12-L5", "h", "0-red-2", "drop", why="the same skill as the co-interior judgement")
+o("U12-L5", "h", "1-red-0", "drop", why="the same skill as the U12-L4 back bearings"); o("U12-L5", "h", "1-red-1", "drop", why="the same skill as 0-yellow-0"); o("U12-L5", "h", "1-red-2", "one", 3, why="two back bearings, then the angle at C")
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -2572,6 +2580,20 @@ def j_U12L4_order():
     return J("j-U12L4-order", 2, q, right, "Total distance (units)", a + c, f"The journey back is {a + c} units. The legs are undone in reverse order, so the first leg back is {c} units on {_B3(r2)}: {who} is {'right' if right else 'wrong'}{'' if right else ', the legs are in the wrong order'}.", "Undo the last leg first: same distances, bearings turned round by 180°.")
 STEPS2.update({"U12-L4": [(s_U12L4_closed, "hard")]})
 GENS2.update({"U12-L4": [(j_U12L4_order, "medium")]})
+def s_U12L5_turn():
+    b = rng.choice(range(20, 160, 5)); abc = rng.choice(range(40, 135, 5)); c = (b + 180 - abc) % 360
+    q = f"The bearing of B from A is {_B3(b)}. The bearing of C from B is {_B3(c)}. Find angle ABC."
+    if abc in nums_in(q) or (b + 180) % 360 in nums_in(q): return None
+    return STP("st-U12L5-turn", 2, q, [("Bearing of A from B (°)", (b + 180) % 360, "the back bearing of the first leg")], ("Angle ABC (°)", abc), "s[0]-{}".format(c),
+        "Find the bearing of A from B first: add 180°. Angle ABC is the difference between the bearings of A and C from B.", f"The bearing of A from B is {_B3(b + 180)}. {b + 180} − {c} = {abc}°.")
+def j_U12L5_co():
+    who = rng.choice(NAMES); b = rng.choice(range(25, 160, 5)); right = rng.random() < 0.5
+    claim = f"the angle at B between north and BA is {180 - b}°, because they are co-interior angles" if right else f"the angle at B between north and BA is also {b}°, because they are alternate angles"
+    q = f"The bearing of B from A is {_B3(b)}. {who} says {claim}. Is {who} right? What is the bearing of A from B?"
+    if b + 180 in nums_in(q): return None
+    return J("j-U12L5-co", 2, q, right, "Bearing of A from B (°)", b + 180, f"The north lines at A and B are parallel, and the two angles make a C shape: they're co-interior, so they add up to 180°. The angle at B is {180 - b}°: {who} is {'right' if right else 'wrong'}. The bearing of A from B is 360 − {180 - b} = {_B3(b + 180)}.", "Sketch the two north lines: is it a Z shape or a C shape?")
+STEPS2.update({"U12-L5": [(s_U12L5_turn, "hard")]})
+GENS2.update({"U12-L5": [(j_U12L5_co, "medium")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():
