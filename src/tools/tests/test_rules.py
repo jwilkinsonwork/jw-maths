@@ -770,6 +770,14 @@ o("U14-L4", "m", "0-yellow-0", "one", 1, mv="easy", why="one idea: 6 equal faces
 o("U14-L4", "m", "1-yellow-0", "one", 1, mv="easy", why="one step: ÷ 6"); o("U14-L4", "m", "1-yellow-1", "drop", why="the same skill as the stepped cube question"); o("U14-L4", "m", "1-yellow-2", "one", 1)
 o("U14-L4", "h", "0-red-0", "one", 2, why="three face areas with a decimal, then double"); o("U14-L4", "h", "0-red-1", "one", 2, why="spot that one face is missing"); o("U14-L4", "h", "0-red-2", "one", 2, why="change the units, then the surface area")
 o("U14-L4", "h", "1-red-0", "drop", why="the same skill as the stepped height question"); o("U14-L4", "h", "1-red-1", "one", 2, why="find the dimensions from the face areas"); o("U14-L4", "h", "1-red-2", "one", 2, why="write the surface area in terms of the edge, then solve")
+# U14-L5 Prisms
+o("U14-L5", "*", "x-", "drop", why=DUP)
+o("U14-L5", "e", "0-green-0", "one", 1); o("U14-L5", "e", "0-green-1", "one", 1); o("U14-L5", "e", "0-green-2", "drop", why="the same skill as 0-green-0")
+o("U14-L5", "e", "1-green-0", "one", 1); o("U14-L5", "e", "1-green-1", "drop", why="counting faces is L1's skill"); o("U14-L5", "e", "1-green-2", "one", 1)
+o("U14-L5", "m", "0-yellow-0", "one", 1, mv="easy", why="one idea: a rectangle per side"); o("U14-L5", "m", "0-yellow-1", "one", 1, mv="easy", why="one idea: congruent slices have the same area"); o("U14-L5", "m", "0-yellow-2", "one", 1)
+o("U14-L5", "m", "1-yellow-0", "drop", why="the same skill as 1-green-0"); o("U14-L5", "m", "1-yellow-1", "one", 1); o("U14-L5", "m", "1-yellow-2", "one", 1)
+o("U14-L5", "h", "0-red-0", "one", 1, mv="medium", why="one idea: the slice has the same sides"); o("U14-L5", "h", "0-red-1", "drop", why="counting edges is L1's skill"); o("U14-L5", "h", "0-red-2", "one", 1, mv="medium", why="one idea: the slice matches those faces")
+o("U14-L5", "h", "1-red-0", "one", 2, why="compare the three kinds of slice"); o("U14-L5", "h", "1-red-1", "one", 2, why="find the dimensions from the slices"); o("U14-L5", "h", "1-red-2", "drop", why="the same skill as the stepped cuts question")
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -3162,6 +3170,33 @@ def j_U14L4_edge():
     return J("j-U14L4-edge", 2, q, right, "Total (cm)", 12 * a, f"{S} ÷ 6 = {a * a} cm² for one face, so the edge is {a} cm: {who} is {'right' if right else 'wrong, ' + str(a * a) + ' cm² is the area of a face'}. 12 × {a} = {12 * a} cm.", "Divide by 6, then square-root.")
 STEPS2.update({"U14-L4": [(s_U14L4_sa, "medium"), (s_U14L4_cube, "medium"), (s_U14L4_height, "hard")]})
 GENS2.update({"U14-L4": [(j_U14L4_double, "medium"), (j_U14L4_edge, "hard")]})
+NAMES14 = {3: "triangle", 4: "quadrilateral", 5: "pentagon", 6: "hexagon", 7: "heptagon", 8: "octagon", 9: "nonagon", 10: "decagon"}
+def s_U14L5_tri():
+    b = rng.choice(range(4, 21, 2)); h = rng.choice(range(3, 15)); L = rng.choice(range(5, 30)); v = b * h // 2
+    q = f"A triangular prism is {L} cm long. Its cross-section is a triangle with a base of {b} cm and a height of {h} cm. A slice is cut parallel to its end. Find the area of the cut face."
+    if v in nums_in(q): return None
+    return STP("st-U14L5-tri", 1, q, [("Area of the end (cm²)", v, f"½ × {b} × {h}")], ("Area of the cut face (cm²)", v), "s[0]",
+        "Slices parallel to the end are congruent to it.", f"End: ½ × {b} × {h} = {v} cm². The slice is congruent: {v} cm².", wd=1)
+def s_U14L5_cuts():
+    A = rng.choice(range(5, 41)); k = rng.choice(range(3, 9)); v = 2 * (k - 1) * A
+    q = f"A prism's cross-section has an area of {A} cm². It is cut into {k} slices parallel to its ends. Find the total area of all the new cut faces."
+    if v in nums_in(q): return None
+    return STP("st-U14L5-cuts", 2, q, [("Number of cuts", k - 1, f"{k} − 1"), ("New faces", 2 * (k - 1), f"2 × {k - 1}")], ("Total area (cm²)", v), f"s[1]*{A}",
+        "k slices need k − 1 cuts, and each cut makes 2 new faces congruent to the end.", f"{k - 1} cuts × 2 = {2 * (k - 1)} faces; × {A} = {v} cm².", wd=1)
+def j_U14L5_prism():
+    who = rng.choice(NAMES); n = rng.choice(range(3, 9)); right = rng.random() < 0.5
+    shape = f"two congruent {NAMES14[n]}s joined by {n} rectangles" if right else f"a {NAMES14[n]} base and {n} triangles that meet at a point"
+    v = n + 2 if right else n + 1
+    q = f"A shape has {shape}. {who} says it is a prism. Is {who} right? How many faces does it have?"
+    if v in nums_in(q): return None
+    return J("j-U14L5-prism", 1, q, right, "Faces", v, f"{'Two congruent ends joined by rectangles: the same cross-section all the way through, so it is a prism' if right else 'It narrows to a point, so its slices shrink: a pyramid, not a prism'}. Faces: {v}.", "Would every slice be congruent?")
+def j_U14L5_slice():
+    who = rng.choice(NAMES); l, w, h = _d3(); right = rng.random() < 0.5; c = l * w if right else l * h
+    q = f"A cuboid {l} cm by {w} cm by {h} cm is sliced parallel to its {l} cm by {w} cm faces. {who} says each slice has an area of {c} cm². Is {who} right? Find the perimeter of a slice."
+    if 2 * (l + w) in nums_in(q) or l * w == l * h: return None
+    return J("j-U14L5-slice", 2, q, right, "Perimeter (cm)", 2 * (l + w), f"The slice is congruent to the {l} by {w} faces: area {l * w} cm², so {who} is {'right' if right else 'wrong'}. Perimeter 2 × ({l} + {w}) = {2 * (l + w)} cm.", "A slice parallel to a face is congruent to it.")
+STEPS2.update({"U14-L5": [(s_U14L5_tri, "medium"), (s_U14L5_cuts, "hard")]})
+GENS2.update({"U14-L5": [(j_U14L5_prism, "medium"), (j_U14L5_slice, "hard")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():

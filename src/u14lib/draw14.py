@@ -132,3 +132,12 @@ def cubnet(l, w, h, lid="back", labs=None, dims=True, unit="cm", grid=False, hl=
     if grid: d.update(grid=True, fop=0.72)
     d.update(o); return {"net": d}
 def _n(v): return int(v) if float(v).is_integer() else v
+def frustum(b, t, h, **o):
+    """a square-based frustum: bottom side b, top side t, height h (vertex order as cuboid)"""
+    d = (b - t) / 2
+    v = [[0, 0, 0], [b, 0, 0], [b, b, 0], [0, b, 0], [d, d, h], [d + t, d, h], [d + t, d + t, h], [d, d + t, h]]
+    f = [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]]
+    dd = {"v": v, "f": f}; dd.update(o); return solid(**dd)
+def prism_slice(poly, y, **st):
+    """the slice of a prism (cross-section poly in x–z) at distance y along it, as an 'extra' polygon"""
+    return dict({"p": [[x, y, z] for x, z in poly], "fill": "#E5484D", "op": 0.6}, **st)
