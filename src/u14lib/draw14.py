@@ -141,3 +141,31 @@ def frustum(b, t, h, **o):
 def prism_slice(poly, y, **st):
     """the slice of a prism (cross-section poly in x–z) at distance y along it, as an 'extra' polygon"""
     return dict({"p": [[x, y, z] for x, z in poly], "fill": "#E5484D", "op": 0.6}, **st)
+def _ccw(poly): return poly if _area2(poly) > 0 else poly[::-1]
+def prismnet_faces(poly, L, a=0, ends=None):
+    """mirror of PRISMNET3: flat faces (row-down) of a prism's net. rects 0..n-1 then the two ends"""
+    poly = _ccw(poly); n = len(poly)
+    side = lambda i: math.dist(poly[i], poly[(i + 1) % n]); X = [0]
+    for i in range(n): X.append(X[i] + side(i))
+    F = [[[X[i], 0], [X[i + 1], 0], [X[i + 1], L], [X[i], L]] for i in range(n)]
+    for j, where in (ends or [[a, "top"], [a, "bottom"]]):
+        p0, p1 = poly[j], poly[(j + 1) % n]; d = side(j); e = [(p1[0] - p0[0]) / d, (p1[1] - p0[1]) / d]; nn = [-e[1], e[0]]
+        uv = [[(q[0] - p0[0]) * e[0] + (q[1] - p0[1]) * e[1], (q[0] - p0[0]) * nn[0] + (q[1] - p0[1]) * nn[1]] for q in poly]
+        F.append([[X[j] + u, L + v] for u, v in uv] if where == "top" else [[X[j] + u, -v] for u, v in uv][::-1])
+    return [{"p": [[round(x, 4), round(-y, 4)] for x, y in f]} for f in F]
+def pyrnet_faces(base, h, c=None):
+    """mirror of PYRNET3: base then triangle i on side i → i + 1 (row-down)"""
+    base = _ccw(base); n = len(base); c = c or [sum(p[0] for p in base) / n, sum(p[1] for p in base) / n]; F = [[list(p) for p in base]]
+    for i in range(n):
+        p, q = base[i], base[(i + 1) % n]; d = math.dist(p, q); e = [(q[0] - p[0]) / d, (q[1] - p[1]) / d]; out = [e[1], -e[0]]
+        t = (c[0] - p[0]) * e[0] + (c[1] - p[1]) * e[1]; f = [p[0] + e[0] * t, p[1] + e[1] * t]; dist = math.dist(c, f); sl = math.hypot(h, dist)
+        F.append([p, [f[0] + out[0] * sl, f[1] + out[1] * sl], q])
+    return [{"p": [[round(x, 4), round(-y, 4)] for x, y in f]} for f in F]
+def prismnet(poly, L, a=0, ends=None, labs=None, **o):
+    d = {"faces": prismnet_faces(poly, L, a, ends)}
+    if labs: d["labs"] = labs
+    d.update(o); return {"net": d}
+def pyrnet(base, h, labs=None, **o):
+    d = {"faces": pyrnet_faces(base, h)}
+    if labs: d["labs"] = labs
+    d.update(o); return {"net": d}

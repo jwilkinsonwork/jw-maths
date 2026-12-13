@@ -1,0 +1,3686 @@
+{
+ "id": "U14-L6",
+ "unit": "Year 8 · Volume and surface area of prisms",
+ "title": "Nets of prisms",
+ "objectives": [
+  {
+   "n": "1",
+   "short": "Nets",
+   "head": "Nets of prisms and pyramids",
+   "text": "I can picture nets folding into prisms and pyramids, and explain why a prism's net has two cross-sections and the rest rectangles.",
+   "pos": "Experience visualising folding nets into pyramids and prisms; understand a prism has two cross-sectional faces and the others are rectangles",
+   "cycle": "Part 1"
+  },
+  {
+   "n": "2",
+   "short": "From the net",
+   "head": "Reading a net",
+   "text": "I can decide from its net whether a shape is a prism, and whether the net will fold up.",
+   "pos": "Be able to identify whether a shape is a prism or not from its net",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: nets of prisms and pyramids"
+  ],
+  [
+   "24–39",
+   "Part 2: reading a net (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Printed nets of a triangular prism and a square-based pyramid to cut and fold (or a Toblerone box to open out). Scissors, tape. Exit ticket B slips.",
+ "prereq": [
+  {
+   "title": "Prisms",
+   "remind": "A prism has the same cross-section all the way through.",
+   "eg": "a triangular prism"
+  },
+  {
+   "title": "Nets",
+   "remind": "A net is a 3-D shape opened out flat.",
+   "eg": "a cube's net has 6 squares"
+  },
+  {
+   "title": "Pyramids",
+   "remind": "A pyramid has a base, and triangles meeting at the apex.",
+   "eg": "a square-based pyramid"
+  }
+ ],
+ "explore": {
+  "title": "fold the net",
+  "intro": "A guided investigation, then free play. Drag the slider to fold each net up. It's see-through, so watch the faces meet.",
+  "prompts": [
+   "What do all the prism nets have in common?",
+   "How is a pyramid's net different?",
+   "Can you tell from a net what shape it makes, before you fold it?",
+   "Where can the ends of a prism's net go?"
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Net",
+   "meaning": "A 3-D shape opened out flat. It folds up to make the shape.",
+   "eg": "six squares in a cross fold into a cube",
+   "match": "A 3-D shape opened out flat.",
+   "tr": {
+    "ar": "شبكة",
+    "bn": "জাল",
+    "zh": "展开图",
+    "fr": "Patron",
+    "pl": "Siatka",
+    "pt": "Planificação",
+    "ro": "Desfășurare",
+    "es": "Desarrollo",
+    "tr": "Açınım",
+    "uk": "Розгортка",
+    "ur": "جال"
+   }
+  },
+  {
+   "word": "Prism",
+   "meaning": "A 3-D shape with two identical, parallel end faces joined by rectangles. It has the same cross-section all the way through.",
+   "eg": "a triangular prism, like a tent",
+   "match": "The same shape all the way through.",
+   "tr": {
+    "ar": "منشور",
+    "bn": "প্রিজম",
+    "zh": "棱柱",
+    "fr": "Prisme",
+    "pl": "Graniastosłup",
+    "pt": "Prisma",
+    "ro": "Prismă",
+    "es": "Prisma",
+    "tr": "Prizma",
+    "uk": "Призма",
+    "ur": "منشور"
+   }
+  },
+  {
+   "word": "Cross-section",
+   "meaning": "The shape you see when you slice straight through a solid. For a prism it is the same all the way along.",
+   "eg": "a triangular prism has a triangle cross-section",
+   "match": "The shape of a slice.",
+   "tr": {
+    "ar": "المقطع العرضي",
+    "bn": "প্রস্থচ্ছেদ",
+    "zh": "横截面",
+    "fr": "Section",
+    "pl": "Przekrój",
+    "pt": "Secção transversal",
+    "ro": "Secțiune transversală",
+    "es": "Sección transversal",
+    "tr": "Kesit",
+    "uk": "Поперечний переріз",
+    "ur": "تراشہ"
+   }
+  },
+  {
+   "word": "Pyramid",
+   "meaning": "A 3-D shape with a flat base and triangular faces that meet at one point, the apex.",
+   "eg": "a square-based pyramid has 5 faces",
+   "match": "A base with triangles meeting at a point.",
+   "tr": {
+    "ar": "هرم",
+    "bn": "পিরামিড",
+    "zh": "棱锥",
+    "fr": "Pyramide",
+    "pl": "Ostrosłup",
+    "pt": "Pirâmide",
+    "ro": "Piramidă",
+    "es": "Pirámide",
+    "tr": "Piramit",
+    "uk": "Піраміда",
+    "ur": "ہرم"
+   }
+  },
+  {
+   "word": "Apex",
+   "meaning": "The point at the top of a pyramid, where the triangular faces meet.",
+   "eg": "the tip of a pyramid",
+   "match": "The top point of a pyramid.",
+   "tr": {
+    "ar": "القمة",
+    "bn": "শীর্ষ",
+    "zh": "顶点（锥顶）",
+    "fr": "Sommet principal",
+    "pl": "Wierzchołek ostrosłupa",
+    "pt": "Ápice",
+    "ro": "Apex",
+    "es": "Ápice",
+    "tr": "Tepe noktası",
+    "uk": "Вершина піраміди",
+    "ur": "چوٹی"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · U14 L5 Prisms",
+   "q": "A prism's cross-section has 7 sides. How many faces does it have?",
+   "a": "9"
+  },
+  {
+   "tag": "LAST WEEK · U14 L2 Nets of cubes",
+   "q": "A cube has edges 4 cm long. Find the area of its net.",
+   "a": "96 cm²"
+  },
+  {
+   "tag": "LAST MONTH · U12 L6 Generalising A from B and B from A",
+   "q": "The bearing of B from A is 300°. Find the bearing of A from B.",
+   "a": "120°"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U15 L10 Adding and subtracting fractions II",
+   "q": "Work out ²⁄₃ − ¹⁄₄.",
+   "a": "⁵⁄₁₂"
+  }
+ ],
+ "cycles": [
+  {
+   "short": "Nets",
+   "title": "Nets of prisms and pyramids",
+   "los": "Objective 1",
+   "sectionAnim": "pfold",
+   "concept": {
+    "title": "Two ends and a strip of rectangles",
+    "points": [
+     "A prism's net has two congruent cross-sections (the ends) and a rectangle for each side of the cross-section.",
+     "The rectangles are all as long as the prism. Their widths are the side lengths of the cross-section.",
+     "A pyramid's net has its base and a triangle on each side of the base: the triangles fold up to meet at the apex."
+    ],
+    "key": "Prism: 2 ends + rectangles. Pyramid: base + triangles.",
+    "graph": {
+     "net": {
+      "faces": [
+       {
+        "p": [
+         [
+          0,
+          0
+         ],
+         [
+          4.0,
+          0
+         ],
+         [
+          4.0,
+          -6
+         ],
+         [
+          0,
+          -6
+         ]
+        ]
+       },
+       {
+        "p": [
+         [
+          4.0,
+          0
+         ],
+         [
+          7.6056,
+          0
+         ],
+         [
+          7.6056,
+          -6
+         ],
+         [
+          4.0,
+          -6
+         ]
+        ]
+       },
+       {
+        "p": [
+         [
+          7.6056,
+          0
+         ],
+         [
+          11.2111,
+          0
+         ],
+         [
+          11.2111,
+          -6
+         ],
+         [
+          7.6056,
+          -6
+         ]
+        ]
+       },
+       {
+        "p": [
+         [
+          6.2188,
+          -9.3282
+         ],
+         [
+          4.0,
+          -6.0
+         ],
+         [
+          7.6056,
+          -6.0
+         ]
+        ]
+       },
+       {
+        "p": [
+         [
+          7.6056,
+          0.0
+         ],
+         [
+          4.0,
+          -0.0
+         ],
+         [
+          6.2188,
+          3.3282
+         ]
+        ]
+       }
+      ],
+      "fc": {
+       "3": "#9DBDFC",
+       "4": "#9DBDFC"
+      }
+     }
+    },
+    "notes": "Blue: the two triangular ends. The three rectangles wrap round to join them."
+   },
+   "pairs": [
+    {
+     "change": "a prism's net.",
+     "method": {
+      "title": "The faces in a prism's net",
+      "steps": [
+       [
+        "Find the two congruent ends: the cross-sections.",
+        "2 triangles"
+       ],
+       [
+        "Count the rectangles: one for each side of the cross-section.",
+        "3 rectangles"
+       ],
+       [
+        "Total.",
+        "5 faces"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Describe the faces in this net. What does it make?",
+      "steps": [
+       "2 triangles",
+       "3 rectangles",
+       "5 faces: a triangular prism"
+      ],
+      "graph": {
+       "net": {
+        "faces": [
+         {
+          "p": [
+           [
+            0,
+            0
+           ],
+           [
+            4.0,
+            0
+           ],
+           [
+            4.0,
+            -6
+           ],
+           [
+            0,
+            -6
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            4.0,
+            0
+           ],
+           [
+            7.6056,
+            0
+           ],
+           [
+            7.6056,
+            -6
+           ],
+           [
+            4.0,
+            -6
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            7.6056,
+            0
+           ],
+           [
+            11.2111,
+            0
+           ],
+           [
+            11.2111,
+            -6
+           ],
+           [
+            7.6056,
+            -6
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            6.2188,
+            -9.3282
+           ],
+           [
+            4.0,
+            -6.0
+           ],
+           [
+            7.6056,
+            -6.0
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            7.6056,
+            0.0
+           ],
+           [
+            4.0,
+            -0.0
+           ],
+           [
+            6.2188,
+            3.3282
+           ]
+          ]
+         }
+        ],
+        "fc": {
+         "3": "#9DBDFC",
+         "4": "#9DBDFC"
+        }
+       }
+      }
+     },
+     "wedo": {
+      "q": "Describe the faces in this net. What does it make?",
+      "steps": [
+       "2 pentagons",
+       "5 rectangles",
+       "7 faces: a pentagonal prism"
+      ],
+      "graph": {
+       "net": {
+        "faces": [
+         {
+          "p": [
+           [
+            0,
+            0
+           ],
+           [
+            2.3511,
+            0
+           ],
+           [
+            2.3511,
+            -4
+           ],
+           [
+            0,
+            -4
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            2.3511,
+            0
+           ],
+           [
+            4.7023,
+            0
+           ],
+           [
+            4.7023,
+            -4
+           ],
+           [
+            2.3511,
+            -4
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            4.7023,
+            0
+           ],
+           [
+            7.0534,
+            0
+           ],
+           [
+            7.0534,
+            -4
+           ],
+           [
+            4.7023,
+            -4
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            7.0534,
+            0
+           ],
+           [
+            9.4046,
+            0
+           ],
+           [
+            9.4046,
+            -4
+           ],
+           [
+            7.0534,
+            -4
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            9.4046,
+            0
+           ],
+           [
+            11.7557,
+            0
+           ],
+           [
+            11.7557,
+            -4
+           ],
+           [
+            9.4046,
+            -4
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            5.8778,
+            -7.618
+           ],
+           [
+            3.9757,
+            -6.2361
+           ],
+           [
+            4.7023,
+            -4.0
+           ],
+           [
+            7.0534,
+            -4.0
+           ],
+           [
+            7.7799,
+            -6.2361
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            7.7799,
+            2.2361
+           ],
+           [
+            7.0534,
+            0.0
+           ],
+           [
+            4.7023,
+            -0.0
+           ],
+           [
+            3.9757,
+            2.2361
+           ],
+           [
+            5.8778,
+            3.618
+           ]
+          ]
+         }
+        ],
+        "fc": {
+         "5": "#9DBDFC",
+         "6": "#9DBDFC"
+        }
+       }
+      }
+     }
+    },
+    {
+     "change": "the sizes of the rectangles.",
+     "method": {
+      "title": "The sizes of the rectangles",
+      "steps": [
+       [
+        "Every rectangle is as long as the prism.",
+        "10 cm"
+       ],
+       [
+        "Each width is one side of the cross-section.",
+        "4 cm, 5 cm, 3 cm"
+       ],
+       [
+        "Write the rectangles.",
+        "4 by 10, 5 by 10, 3 by 10"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A prism is 10 cm long. Its cross-section is a triangle with sides 3 cm, 4 cm and 5 cm. What size are the rectangles in its net?",
+      "steps": [
+       "10 cm long",
+       "3, 4 and 5 cm wide",
+       "3 by 10, 4 by 10, 5 by 10"
+      ],
+      "graph": {
+       "net": {
+        "faces": [
+         {
+          "p": [
+           [
+            0,
+            0
+           ],
+           [
+            4.0,
+            0
+           ],
+           [
+            4.0,
+            -10
+           ],
+           [
+            0,
+            -10
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            4.0,
+            0
+           ],
+           [
+            9.0,
+            0
+           ],
+           [
+            9.0,
+            -10
+           ],
+           [
+            4.0,
+            -10
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            9.0,
+            0
+           ],
+           [
+            12.0,
+            0
+           ],
+           [
+            12.0,
+            -10
+           ],
+           [
+            9.0,
+            -10
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            0.0,
+            -10.0
+           ],
+           [
+            4.0,
+            -10.0
+           ],
+           [
+            0.0,
+            -13.0
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            0.0,
+            3.0
+           ],
+           [
+            4.0,
+            0.0
+           ],
+           [
+            0.0,
+            0.0
+           ]
+          ]
+         }
+        ],
+        "labs": [
+         "4 cm",
+         "5 cm",
+         "3 cm",
+         "",
+         ""
+        ],
+        "fc": {
+         "3": "#9DBDFC",
+         "4": "#9DBDFC"
+        },
+        "dims": [
+         {
+          "a": [
+           0,
+           -10
+          ],
+          "b": [
+           0,
+           0
+          ],
+          "t": "10 cm"
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "A prism is 6 cm long. Its cross-section is a regular hexagon with sides 2 cm. What size are the rectangles in its net?",
+      "steps": [
+       "6 cm long",
+       "All 2 cm wide",
+       "Six rectangles 2 cm by 6 cm"
+      ]
+     }
+    },
+    {
+     "change": "a pyramid's net.",
+     "method": {
+      "title": "The faces in a pyramid's net",
+      "steps": [
+       [
+        "Find the base.",
+        "a square"
+       ],
+       [
+        "Count the triangles: one for each side of the base.",
+        "4 triangles"
+       ],
+       [
+        "Total.",
+        "5 faces"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Describe the faces in this net. What does it make?",
+      "steps": [
+       "A square base",
+       "4 triangles",
+       "5 faces: a square-based pyramid"
+      ],
+      "graph": {
+       "net": {
+        "faces": [
+         {
+          "p": [
+           [
+            -2,
+            2
+           ],
+           [
+            2,
+            2
+           ],
+           [
+            2,
+            -2
+           ],
+           [
+            -2,
+            -2
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            -2,
+            2
+           ],
+           [
+            0.0,
+            5.6056
+           ],
+           [
+            2,
+            2
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            2,
+            2
+           ],
+           [
+            5.6056,
+            -0.0
+           ],
+           [
+            2,
+            -2
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            2,
+            -2
+           ],
+           [
+            0.0,
+            -5.6056
+           ],
+           [
+            -2,
+            -2
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            -2,
+            -2
+           ],
+           [
+            -5.6056,
+            -0.0
+           ],
+           [
+            -2,
+            2
+           ]
+          ]
+         }
+        ],
+        "fc": {
+         "0": "#9DBDFC"
+        }
+       }
+      }
+     },
+     "wedo": {
+      "q": "Describe the faces in this net. What does it make?",
+      "steps": [
+       "A pentagon base",
+       "5 triangles",
+       "6 faces: a pentagonal-based pyramid"
+      ],
+      "graph": {
+       "net": {
+        "faces": [
+         {
+          "p": [
+           [
+            0.0,
+            -2.2
+           ],
+           [
+            -2.0923,
+            -0.6798
+           ],
+           [
+            -1.2931,
+            1.7798
+           ],
+           [
+            1.2931,
+            1.7798
+           ],
+           [
+            2.0923,
+            -0.6798
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            0.0,
+            -2.2
+           ],
+           [
+            -3.0965,
+            -4.262
+           ],
+           [
+            -2.0923,
+            -0.6798
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            -2.0923,
+            -0.6798
+           ],
+           [
+            -5.0102,
+            1.6279
+           ],
+           [
+            -1.2931,
+            1.7798
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            -1.2931,
+            1.7798
+           ],
+           [
+            0.0,
+            5.2681
+           ],
+           [
+            1.2931,
+            1.7798
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            1.2931,
+            1.7798
+           ],
+           [
+            5.0102,
+            1.6279
+           ],
+           [
+            2.0923,
+            -0.6798
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            2.0923,
+            -0.6798
+           ],
+           [
+            3.0965,
+            -4.262
+           ],
+           [
+            0.0,
+            -2.2
+           ]
+          ]
+         }
+        ],
+        "fc": {
+         "0": "#9DBDFC"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "A prism's {net} has two congruent {cross-sections} and a {rectangle} for each side. A pyramid's net has a base and a {triangle} on each side.",
+    "extra": [
+     "square",
+     "circles",
+     "apex"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "How many rectangles are there in the net of a hexagonal prism?",
+     "opts": [
+      "6",
+      "8",
+      "2",
+      "12"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ One for each side of the hexagon",
+      "That's all the faces",
+      "That's the ends",
+      "That's the vertices"
+     ],
+     "notes": ""
+    },
+    {
+     "q": "A prism is 8 cm long. Its cross-section has a side of 5 cm. What size is the rectangle for that side?",
+     "opts": [
+      "5 cm by 8 cm",
+      "5 cm by 5 cm",
+      "8 cm by 8 cm",
+      "40 cm by 1 cm"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ Width = the side, length = the prism",
+      "Only if the prism were 5 cm long",
+      "No",
+      "That's the area, not a size"
+     ],
+     "notes": ""
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Kai",
+     "task": "How many rectangles are there in the net of a triangular prism?",
+     "lines": [
+      "The net has 5 faces",
+      "so there are 5 rectangles"
+     ],
+     "wrong": 1,
+     "why": "Two of the faces are the triangular ends. Only the faces joining the ends are rectangles: 3 of them.",
+     "fix": [
+      "The net has 5 faces",
+      "2 are triangles (the ends), so 3 are rectangles"
+     ],
+     "graph": {
+      "net": {
+       "faces": [
+        {
+         "p": [
+          [
+           0,
+           0
+          ],
+          [
+           4.0,
+           0
+          ],
+          [
+           4.0,
+           -6
+          ],
+          [
+           0,
+           -6
+          ]
+         ]
+        },
+        {
+         "p": [
+          [
+           4.0,
+           0
+          ],
+          [
+           7.6056,
+           0
+          ],
+          [
+           7.6056,
+           -6
+          ],
+          [
+           4.0,
+           -6
+          ]
+         ]
+        },
+        {
+         "p": [
+          [
+           7.6056,
+           0
+          ],
+          [
+           11.2111,
+           0
+          ],
+          [
+           11.2111,
+           -6
+          ],
+          [
+           7.6056,
+           -6
+          ]
+         ]
+        },
+        {
+         "p": [
+          [
+           6.2188,
+           -9.3282
+          ],
+          [
+           4.0,
+           -6.0
+          ],
+          [
+           7.6056,
+           -6.0
+          ]
+         ]
+        },
+        {
+         "p": [
+          [
+           7.6056,
+           0.0
+          ],
+          [
+           4.0,
+           -0.0
+          ],
+          [
+           6.2188,
+           3.3282
+          ]
+         ]
+        }
+       ],
+       "fc": {
+        "3": "#9DBDFC",
+        "4": "#9DBDFC"
+       }
+      }
+     },
+     "notes": ""
+    }
+   ],
+   "activity": {
+    "title": "Nets of prisms and pyramids",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Use the diagram. How many rectangles are in the net?",
+       "a": "5"
+      },
+      {
+       "q": "Use the diagram. How many pentagons are in the net?",
+       "a": "2"
+      },
+      {
+       "q": "Use the diagram. How many faces does the prism have?",
+       "a": "7"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "How many rectangles are in the net of a hexagonal prism?",
+       "a": "6"
+      },
+      {
+       "q": "How many triangles are in the net of a square-based pyramid?",
+       "a": "4"
+      },
+      {
+       "q": "A prism is 10 cm long. Its cross-section is a triangle with sides 3 cm, 4 cm and 5 cm. Find the area of the largest rectangle in its net.",
+       "a": "50 cm²"
+      }
+     ],
+     "red": [
+      {
+       "q": "A prism's net has 12 faces. How many of them are rectangles?",
+       "a": "10"
+      },
+      {
+       "q": "A pyramid's net has 9 faces. How many of them are triangles?",
+       "a": "8"
+      },
+      {
+       "q": "A prism is 10 cm long. Its cross-section is a regular hexagon with sides 3 cm. Find the total area of the rectangles in its net.",
+       "a": "180 cm²"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "net": {
+      "faces": [
+       {
+        "p": [
+         [
+          0,
+          0
+         ],
+         [
+          2.3511,
+          0
+         ],
+         [
+          2.3511,
+          -4
+         ],
+         [
+          0,
+          -4
+         ]
+        ]
+       },
+       {
+        "p": [
+         [
+          2.3511,
+          0
+         ],
+         [
+          4.7023,
+          0
+         ],
+         [
+          4.7023,
+          -4
+         ],
+         [
+          2.3511,
+          -4
+         ]
+        ]
+       },
+       {
+        "p": [
+         [
+          4.7023,
+          0
+         ],
+         [
+          7.0534,
+          0
+         ],
+         [
+          7.0534,
+          -4
+         ],
+         [
+          4.7023,
+          -4
+         ]
+        ]
+       },
+       {
+        "p": [
+         [
+          7.0534,
+          0
+         ],
+         [
+          9.4046,
+          0
+         ],
+         [
+          9.4046,
+          -4
+         ],
+         [
+          7.0534,
+          -4
+         ]
+        ]
+       },
+       {
+        "p": [
+         [
+          9.4046,
+          0
+         ],
+         [
+          11.7557,
+          0
+         ],
+         [
+          11.7557,
+          -4
+         ],
+         [
+          9.4046,
+          -4
+         ]
+        ]
+       },
+       {
+        "p": [
+         [
+          5.8778,
+          -7.618
+         ],
+         [
+          3.9757,
+          -6.2361
+         ],
+         [
+          4.7023,
+          -4.0
+         ],
+         [
+          7.0534,
+          -4.0
+         ],
+         [
+          7.7799,
+          -6.2361
+         ]
+        ]
+       },
+       {
+        "p": [
+         [
+          7.7799,
+          2.2361
+         ],
+         [
+          7.0534,
+          0.0
+         ],
+         [
+          4.7023,
+          -0.0
+         ],
+         [
+          3.9757,
+          2.2361
+         ],
+         [
+          5.8778,
+          3.618
+         ]
+        ]
+       }
+      ],
+      "fc": {
+       "5": "#9DBDFC",
+       "6": "#9DBDFC"
+      }
+     }
+    }
+   },
+   "hinge": {
+    "q": "Which describes the net of a pentagonal prism?",
+    "opts": [
+     "2 pentagons and 5 rectangles",
+     "1 pentagon and 5 triangles",
+     "5 pentagons and 2 rectangles",
+     "2 pentagons and 7 rectangles"
+    ],
+    "ans": "A",
+    "fs": "24",
+    "why": [
+     "✓",
+     "That's a pentagonal pyramid",
+     "Swapped",
+     "7 is the total number of faces"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "short": "From the net",
+   "title": "Reading a net",
+   "los": "Objective 2",
+   "sectionAnim": "which",
+   "concept": {
+    "title": "What will it make? Will it fold?",
+    "points": [
+     "Two congruent polygons joined by rectangles: a prism. One polygon with triangles round it: a pyramid.",
+     "The two ends must fold to opposite ends of the strip of rectangles: one on each side of the strip.",
+     "Edges that meet must match: each rectangle's width equals a side of the cross-section."
+    ],
+    "key": "Ends on opposite sides of the strip.",
+    "graph": {
+     "net": {
+      "faces": [
+       {
+        "p": [
+         [
+          0,
+          0
+         ],
+         [
+          4.0,
+          0
+         ],
+         [
+          4.0,
+          -6
+         ],
+         [
+          0,
+          -6
+         ]
+        ]
+       },
+       {
+        "p": [
+         [
+          4.0,
+          0
+         ],
+         [
+          7.6056,
+          0
+         ],
+         [
+          7.6056,
+          -6
+         ],
+         [
+          4.0,
+          -6
+         ]
+        ]
+       },
+       {
+        "p": [
+         [
+          7.6056,
+          0
+         ],
+         [
+          11.2111,
+          0
+         ],
+         [
+          11.2111,
+          -6
+         ],
+         [
+          7.6056,
+          -6
+         ]
+        ]
+       },
+       {
+        "p": [
+         [
+          0.0,
+          -6.0
+         ],
+         [
+          4.0,
+          -6.0
+         ],
+         [
+          2.0,
+          -9.0
+         ]
+        ]
+       },
+       {
+        "p": [
+         [
+          7.6056,
+          0.0
+         ],
+         [
+          8.9923,
+          3.3282
+         ],
+         [
+          11.2111,
+          0.0
+         ]
+        ]
+       }
+      ],
+      "fc": {
+       "3": "#9DBDFC",
+       "4": "#9DBDFC"
+      }
+     }
+    },
+    "notes": "The ends can go on different rectangles, as long as one is above the strip and one below."
+   },
+   "pairs": [
+    {
+     "change": "what it makes.",
+     "method": {
+      "title": "Prism or pyramid?",
+      "steps": [
+       [
+        "Look for two congruent polygons.",
+        "2 hexagons"
+       ],
+       [
+        "Are the rest rectangles (prism) or triangles meeting at a point (pyramid)?",
+        "6 rectangles"
+       ],
+       [
+        "Name it.",
+        "a hexagonal prism"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "What shape does this net make?",
+      "steps": [
+       "2 hexagons",
+       "6 rectangles",
+       "A hexagonal prism"
+      ],
+      "graph": {
+       "net": {
+        "faces": [
+         {
+          "p": [
+           [
+            0,
+            0
+           ],
+           [
+            2.0,
+            0
+           ],
+           [
+            2.0,
+            -3
+           ],
+           [
+            0,
+            -3
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            2.0,
+            0
+           ],
+           [
+            4.0,
+            0
+           ],
+           [
+            4.0,
+            -3
+           ],
+           [
+            2.0,
+            -3
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            4.0,
+            0
+           ],
+           [
+            6.0,
+            0
+           ],
+           [
+            6.0,
+            -3
+           ],
+           [
+            4.0,
+            -3
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            6.0,
+            0
+           ],
+           [
+            8.0,
+            0
+           ],
+           [
+            8.0,
+            -3
+           ],
+           [
+            6.0,
+            -3
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            8.0,
+            0
+           ],
+           [
+            10.0,
+            0
+           ],
+           [
+            10.0,
+            -3
+           ],
+           [
+            8.0,
+            -3
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            10.0,
+            0
+           ],
+           [
+            12.0,
+            0
+           ],
+           [
+            12.0,
+            -3
+           ],
+           [
+            10.0,
+            -3
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            4.0,
+            -6.4641
+           ],
+           [
+            3.0,
+            -4.7321
+           ],
+           [
+            4.0,
+            -3.0
+           ],
+           [
+            6.0,
+            -3.0
+           ],
+           [
+            7.0,
+            -4.7321
+           ],
+           [
+            6.0,
+            -6.4641
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            6.0,
+            3.4641
+           ],
+           [
+            7.0,
+            1.7321
+           ],
+           [
+            6.0,
+            -0.0
+           ],
+           [
+            4.0,
+            -0.0
+           ],
+           [
+            3.0,
+            1.7321
+           ],
+           [
+            4.0,
+            3.4641
+           ]
+          ]
+         }
+        ],
+        "fc": {
+         "6": "#9DBDFC",
+         "7": "#9DBDFC"
+        }
+       }
+      }
+     },
+     "wedo": {
+      "q": "What shape does this net make?",
+      "steps": [
+       "4 triangles, no rectangles",
+       "3 fold up round the 4th",
+       "A triangular-based pyramid (tetrahedron)"
+      ],
+      "graph": {
+       "net": {
+        "faces": [
+         {
+          "p": [
+           [
+            0.0,
+            -2.3
+           ],
+           [
+            -1.9919,
+            1.15
+           ],
+           [
+            1.9919,
+            1.15
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            0.0,
+            -2.3
+           ],
+           [
+            -3.3791,
+            -1.9509
+           ],
+           [
+            -1.9919,
+            1.15
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            -1.9919,
+            1.15
+           ],
+           [
+            0.0,
+            3.9018
+           ],
+           [
+            1.9919,
+            1.15
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            1.9919,
+            1.15
+           ],
+           [
+            3.3791,
+            -1.9509
+           ],
+           [
+            0.0,
+            -2.3
+           ]
+          ]
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "will it fold?",
+     "method": {
+      "title": "Will it fold?",
+      "steps": [
+       [
+        "Find the two ends.",
+        "the blue triangles"
+       ],
+       [
+        "Check they are on opposite sides of the strip.",
+        "both are above it"
+       ],
+       [
+        "Same side: they fold onto the same end.",
+        "it won't fold"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Will this net fold into a triangular prism?",
+      "steps": [
+       "The two blue triangles",
+       "Both above the strip",
+       "No: they land on the same end"
+      ],
+      "graph": {
+       "net": {
+        "faces": [
+         {
+          "p": [
+           [
+            0,
+            0
+           ],
+           [
+            4.0,
+            0
+           ],
+           [
+            4.0,
+            -6
+           ],
+           [
+            0,
+            -6
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            4.0,
+            0
+           ],
+           [
+            7.6056,
+            0
+           ],
+           [
+            7.6056,
+            -6
+           ],
+           [
+            4.0,
+            -6
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            7.6056,
+            0
+           ],
+           [
+            11.2111,
+            0
+           ],
+           [
+            11.2111,
+            -6
+           ],
+           [
+            7.6056,
+            -6
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            0.0,
+            -6.0
+           ],
+           [
+            4.0,
+            -6.0
+           ],
+           [
+            2.0,
+            -9.0
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            11.2111,
+            -6.0
+           ],
+           [
+            8.9923,
+            -9.3282
+           ],
+           [
+            7.6056,
+            -6.0
+           ]
+          ]
+         }
+        ],
+        "fc": {
+         "3": "#9DBDFC",
+         "4": "#9DBDFC"
+        }
+       }
+      }
+     },
+     "wedo": {
+      "q": "Will this net fold into a triangular prism?",
+      "steps": [
+       "The two blue triangles",
+       "One above, one below",
+       "Yes"
+      ],
+      "graph": {
+       "net": {
+        "faces": [
+         {
+          "p": [
+           [
+            0,
+            0
+           ],
+           [
+            4.0,
+            0
+           ],
+           [
+            4.0,
+            -6
+           ],
+           [
+            0,
+            -6
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            4.0,
+            0
+           ],
+           [
+            7.6056,
+            0
+           ],
+           [
+            7.6056,
+            -6
+           ],
+           [
+            4.0,
+            -6
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            7.6056,
+            0
+           ],
+           [
+            11.2111,
+            0
+           ],
+           [
+            11.2111,
+            -6
+           ],
+           [
+            7.6056,
+            -6
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            0.0,
+            -6.0
+           ],
+           [
+            4.0,
+            -6.0
+           ],
+           [
+            2.0,
+            -9.0
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            7.6056,
+            0.0
+           ],
+           [
+            8.9923,
+            3.3282
+           ],
+           [
+            11.2111,
+            0.0
+           ]
+          ]
+         }
+        ],
+        "fc": {
+         "3": "#9DBDFC",
+         "4": "#9DBDFC"
+        }
+       }
+      }
+     }
+    },
+    {
+     "change": "matching edges.",
+     "method": {
+      "title": "Lengths that match",
+      "steps": [
+       [
+        "Each rectangle's width is a side of the cross-section.",
+        "5, 5 and 6 cm"
+       ],
+       [
+        "All the rectangles have the same length.",
+        "8 cm"
+       ],
+       [
+        "That length is the length of the prism.",
+        "8 cm long"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A prism's net has rectangles 5 cm by 8 cm, 5 cm by 8 cm and 6 cm by 8 cm. Describe the cross-section, and the length of the prism.",
+      "steps": [
+       "Triangle 5, 5, 6",
+       "All 8 cm long",
+       "Length 8 cm"
+      ]
+     },
+     "wedo": {
+      "q": "A prism's net has four rectangles, each 3 cm by 7 cm. Describe the cross-section, and the length of the prism.",
+      "steps": [
+       "A shape with four 3 cm sides",
+       "All 7 cm long",
+       "e.g. a 3 cm square; length 7 cm"
+      ]
+     }
+    }
+   ],
+   "cloze": {
+    "text": "Two {congruent} polygons joined by rectangles make a {prism}. The two ends must be on {opposite} sides of the strip of rectangles, or they fold onto the same end.",
+    "extra": [
+     "similar",
+     "pyramid",
+     "the same"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "A net has one hexagon and six triangles. What does it make?",
+     "opts": [
+      "A hexagonal-based pyramid",
+      "A hexagonal prism",
+      "A cube",
+      "It won't fold"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ The triangles meet at the apex",
+      "A prism needs two hexagons and rectangles",
+      "No",
+      "It will"
+     ],
+     "notes": ""
+    },
+    {
+     "q": "Both triangles of a triangular prism's net are joined to the top of the strip. Will it fold?",
+     "opts": [
+      "No",
+      "Yes",
+      "Only if they're on the same rectangle",
+      "Only if it's long"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ They both fold onto the same end",
+      "They overlap",
+      "Still the same end",
+      "Length doesn't matter"
+     ],
+     "notes": ""
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Ruby",
+     "task": "Will this net fold into a triangular prism?",
+     "lines": [
+      "It has 2 triangles and 3 rectangles",
+      "so it will fold into a triangular prism"
+     ],
+     "wrong": 1,
+     "why": "The right faces aren't enough: they must be in the right places. Both triangles are on the same side of the strip, so they fold onto the same end and the other end is left open.",
+     "fix": [
+      "It has 2 triangles and 3 rectangles",
+      "but both triangles are above the strip, so it won't fold"
+     ],
+     "graph": {
+      "net": {
+       "faces": [
+        {
+         "p": [
+          [
+           0,
+           0
+          ],
+          [
+           4.0,
+           0
+          ],
+          [
+           4.0,
+           -6
+          ],
+          [
+           0,
+           -6
+          ]
+         ]
+        },
+        {
+         "p": [
+          [
+           4.0,
+           0
+          ],
+          [
+           7.6056,
+           0
+          ],
+          [
+           7.6056,
+           -6
+          ],
+          [
+           4.0,
+           -6
+          ]
+         ]
+        },
+        {
+         "p": [
+          [
+           7.6056,
+           0
+          ],
+          [
+           11.2111,
+           0
+          ],
+          [
+           11.2111,
+           -6
+          ],
+          [
+           7.6056,
+           -6
+          ]
+         ]
+        },
+        {
+         "p": [
+          [
+           0.0,
+           -6.0
+          ],
+          [
+           4.0,
+           -6.0
+          ],
+          [
+           2.0,
+           -9.0
+          ]
+         ]
+        },
+        {
+         "p": [
+          [
+           11.2111,
+           -6.0
+          ],
+          [
+           8.9923,
+           -9.3282
+          ],
+          [
+           7.6056,
+           -6.0
+          ]
+         ]
+        }
+       ],
+       "fc": {
+        "3": "#9DBDFC",
+        "4": "#9DBDFC"
+       }
+      }
+     },
+     "notes": "Move one triangle below the strip and it works."
+    }
+   ],
+   "activity": {
+    "title": "Reading a net",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Use the diagram. Is the shape it makes a prism?",
+       "a": "No"
+      },
+      {
+       "q": "Use the diagram. How many faces does the shape have?",
+       "a": "4"
+      },
+      {
+       "q": "Use the diagram. How many vertices does the shape have once it's folded?",
+       "a": "4"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "A net has two congruent pentagons and five rectangles. Will it make a prism?",
+       "a": "Yes"
+      },
+      {
+       "q": "A net has one hexagon and six triangles. How many vertices does the shape it makes have?",
+       "a": "7"
+      },
+      {
+       "q": "A net of a triangular prism has both triangles on the same side of the strip of rectangles. Will it fold into a prism?",
+       "a": "No"
+      }
+     ],
+     "red": [
+      {
+       "q": "A prism's net has rectangles 4 cm by 9 cm, 4 cm by 9 cm and 3 cm by 9 cm. What is the perimeter of the cross-section?",
+       "a": "11 cm"
+      },
+      {
+       "q": "For the same net, how long is the prism?",
+       "a": "9 cm"
+      },
+      {
+       "q": "The rectangles in a prism's net fit together into one big rectangle 24 cm by 10 cm. What is the perimeter of the cross-section?",
+       "a": "24 cm"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "net": {
+      "faces": [
+       {
+        "p": [
+         [
+          0.0,
+          -2.3
+         ],
+         [
+          -1.9919,
+          1.15
+         ],
+         [
+          1.9919,
+          1.15
+         ]
+        ]
+       },
+       {
+        "p": [
+         [
+          0.0,
+          -2.3
+         ],
+         [
+          -3.3791,
+          -1.9509
+         ],
+         [
+          -1.9919,
+          1.15
+         ]
+        ]
+       },
+       {
+        "p": [
+         [
+          -1.9919,
+          1.15
+         ],
+         [
+          0.0,
+          3.9018
+         ],
+         [
+          1.9919,
+          1.15
+         ]
+        ]
+       },
+       {
+        "p": [
+         [
+          1.9919,
+          1.15
+         ],
+         [
+          3.3791,
+          -1.9509
+         ],
+         [
+          0.0,
+          -2.3
+         ]
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "problem": {
+    "title": "Designing a tent",
+    "context": "A tent is a triangular prism 4 metres long. Its ends are triangles with a base of 3 metres, sloping sides of 2.5 metres and a height of 2 metres. The net is the floor, two sloping sides and two ends.",
+    "question": "(a) Find the area of one sloping side. (b) Find the area of the floor. (c) Find the area of one end.",
+    "think": [
+     "Each rectangle is as long as the tent.",
+     "Its width is a side of the triangle.",
+     "Area of a triangle = ½ × base × height."
+    ],
+    "graph": {
+     "net": {
+      "faces": [
+       {
+        "p": [
+         [
+          0,
+          0
+         ],
+         [
+          3.0,
+          0
+         ],
+         [
+          3.0,
+          -4
+         ],
+         [
+          0,
+          -4
+         ]
+        ]
+       },
+       {
+        "p": [
+         [
+          3.0,
+          0
+         ],
+         [
+          5.5,
+          0
+         ],
+         [
+          5.5,
+          -4
+         ],
+         [
+          3.0,
+          -4
+         ]
+        ]
+       },
+       {
+        "p": [
+         [
+          5.5,
+          0
+         ],
+         [
+          8.0,
+          0
+         ],
+         [
+          8.0,
+          -4
+         ],
+         [
+          5.5,
+          -4
+         ]
+        ]
+       },
+       {
+        "p": [
+         [
+          0.0,
+          -4.0
+         ],
+         [
+          3.0,
+          -4.0
+         ],
+         [
+          1.5,
+          -6.0
+         ]
+        ]
+       },
+       {
+        "p": [
+         [
+          1.5,
+          2.0
+         ],
+         [
+          3.0,
+          0.0
+         ],
+         [
+          0.0,
+          0.0
+         ]
+        ]
+       }
+      ],
+      "labs": [
+       "floor",
+       "side",
+       "side",
+       "end",
+       "end"
+      ],
+      "fc": {
+       "3": "#9DBDFC",
+       "4": "#9DBDFC"
+      }
+     }
+    },
+    "answer": [
+     "(a) 2.5 × 4 = 10 m².",
+     "(b) 3 × 4 = 12 m².",
+     "(c) ½ × 3 × 2 = 3 m²."
+    ],
+    "notes": "Total: 12 + 10 + 10 + 3 + 3 = 38 m² of material: next lesson is surface area of prisms."
+   },
+   "hinge": {
+    "q": "A net has two congruent triangles and three rectangles, with one triangle above the strip and one below. What does it make?",
+    "opts": [
+     "A triangular prism",
+     "A triangular-based pyramid",
+     "Nothing: it won't fold",
+     "A square-based pyramid"
+    ],
+    "ans": "A",
+    "fs": "24",
+    "why": [
+     "✓",
+     "A pyramid net has no rectangles",
+     "Opposite sides is right",
+     "No square"
+    ],
+    "notes": ""
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO1",
+    "Use the diagram. Describe the faces in this net. What does it make?",
+    "2 hexagons and 6 rectangles: a hexagonal prism",
+    {
+     "ms": [
+      "2 hexagons",
+      "6 rectangles",
+      "A hexagonal prism"
+     ],
+     "twin": {
+      "q": "Use the diagram. Describe the faces in this net. What does it make?",
+      "a": "2 triangles and 3 rectangles: a triangular prism",
+      "ms": [
+       "2 triangles",
+       "3 rectangles",
+       "A triangular prism"
+      ],
+      "graph": {
+       "net": {
+        "faces": [
+         {
+          "p": [
+           [
+            0,
+            0
+           ],
+           [
+            4.0,
+            0
+           ],
+           [
+            4.0,
+            -6
+           ],
+           [
+            0,
+            -6
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            4.0,
+            0
+           ],
+           [
+            7.6056,
+            0
+           ],
+           [
+            7.6056,
+            -6
+           ],
+           [
+            4.0,
+            -6
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            7.6056,
+            0
+           ],
+           [
+            11.2111,
+            0
+           ],
+           [
+            11.2111,
+            -6
+           ],
+           [
+            7.6056,
+            -6
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            6.2188,
+            -9.3282
+           ],
+           [
+            4.0,
+            -6.0
+           ],
+           [
+            7.6056,
+            -6.0
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            7.6056,
+            0.0
+           ],
+           [
+            4.0,
+            -0.0
+           ],
+           [
+            6.2188,
+            3.3282
+           ]
+          ]
+         }
+        ],
+        "fc": {
+         "3": "#9DBDFC",
+         "4": "#9DBDFC"
+        }
+       }
+      }
+     },
+     "graph": {
+      "net": {
+       "faces": [
+        {
+         "p": [
+          [
+           0,
+           0
+          ],
+          [
+           2.0,
+           0
+          ],
+          [
+           2.0,
+           -3
+          ],
+          [
+           0,
+           -3
+          ]
+         ]
+        },
+        {
+         "p": [
+          [
+           2.0,
+           0
+          ],
+          [
+           4.0,
+           0
+          ],
+          [
+           4.0,
+           -3
+          ],
+          [
+           2.0,
+           -3
+          ]
+         ]
+        },
+        {
+         "p": [
+          [
+           4.0,
+           0
+          ],
+          [
+           6.0,
+           0
+          ],
+          [
+           6.0,
+           -3
+          ],
+          [
+           4.0,
+           -3
+          ]
+         ]
+        },
+        {
+         "p": [
+          [
+           6.0,
+           0
+          ],
+          [
+           8.0,
+           0
+          ],
+          [
+           8.0,
+           -3
+          ],
+          [
+           6.0,
+           -3
+          ]
+         ]
+        },
+        {
+         "p": [
+          [
+           8.0,
+           0
+          ],
+          [
+           10.0,
+           0
+          ],
+          [
+           10.0,
+           -3
+          ],
+          [
+           8.0,
+           -3
+          ]
+         ]
+        },
+        {
+         "p": [
+          [
+           10.0,
+           0
+          ],
+          [
+           12.0,
+           0
+          ],
+          [
+           12.0,
+           -3
+          ],
+          [
+           10.0,
+           -3
+          ]
+         ]
+        },
+        {
+         "p": [
+          [
+           4.0,
+           -6.4641
+          ],
+          [
+           3.0,
+           -4.7321
+          ],
+          [
+           4.0,
+           -3.0
+          ],
+          [
+           6.0,
+           -3.0
+          ],
+          [
+           7.0,
+           -4.7321
+          ],
+          [
+           6.0,
+           -6.4641
+          ]
+         ]
+        },
+        {
+         "p": [
+          [
+           6.0,
+           3.4641
+          ],
+          [
+           7.0,
+           1.7321
+          ],
+          [
+           6.0,
+           -0.0
+          ],
+          [
+           4.0,
+           -0.0
+          ],
+          [
+           3.0,
+           1.7321
+          ],
+          [
+           4.0,
+           3.4641
+          ]
+         ]
+        }
+       ],
+       "fc": {
+        "6": "#9DBDFC",
+        "7": "#9DBDFC"
+       }
+      }
+     }
+    }
+   ],
+   [
+    "LO1",
+    "How many rectangles are in the net of an octagonal prism?",
+    "8",
+    {
+     "ms": [
+      "One for each side",
+      "8 sides",
+      "8 rectangles"
+     ],
+     "twin": {
+      "q": "How many triangles are in the net of an octagonal-based pyramid?",
+      "a": "8",
+      "ms": [
+       "One for each side of the base",
+       "8 sides",
+       "8 triangles"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A net has a square and four triangles. What does it make?",
+    "A square-based pyramid",
+    {
+     "ms": [
+      "One polygon, the rest triangles",
+      "Triangles meet at the apex",
+      "A square-based pyramid"
+     ],
+     "twin": {
+      "q": "A net has two squares and four rectangles. What does it make?",
+      "a": "A cuboid (a square-based prism)",
+      "ms": [
+       "Two congruent squares",
+       "Rectangles join them",
+       "A cuboid"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "A prism is 5 cm long. Its cross-section is a triangle with sides 2 cm, 3 cm and 4 cm. What size are the rectangles in its net?",
+    "2 by 5, 3 by 5, 4 by 5 (cm)",
+    {
+     "ms": [
+      "5 cm long",
+      "2, 3 and 4 cm wide",
+      "2 by 5, 3 by 5, 4 by 5"
+     ],
+     "twin": {
+      "q": "A prism is 8 cm long. Its cross-section is a square of side 3 cm. What size are the rectangles in its net?",
+      "a": "Four 3 cm by 8 cm",
+      "ms": [
+       "8 cm long",
+       "All 3 cm wide",
+       "Four 3 by 8"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Use the diagram. Will this net fold into a triangular prism? Explain.",
+    "No: both triangles are above the strip, so they fold onto the same end.",
+    {
+     "ms": [
+      "Find the ends",
+      "Both above",
+      "No"
+     ],
+     "twin": {
+      "q": "Use the diagram. Will this net fold into a triangular prism? Explain.",
+      "a": "Yes: one triangle is above the strip and one below.",
+      "ms": [
+       "Find the ends",
+       "One above, one below",
+       "Yes"
+      ],
+      "graph": {
+       "net": {
+        "faces": [
+         {
+          "p": [
+           [
+            0,
+            0
+           ],
+           [
+            4.0,
+            0
+           ],
+           [
+            4.0,
+            -6
+           ],
+           [
+            0,
+            -6
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            4.0,
+            0
+           ],
+           [
+            7.6056,
+            0
+           ],
+           [
+            7.6056,
+            -6
+           ],
+           [
+            4.0,
+            -6
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            7.6056,
+            0
+           ],
+           [
+            11.2111,
+            0
+           ],
+           [
+            11.2111,
+            -6
+           ],
+           [
+            7.6056,
+            -6
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            0.0,
+            -6.0
+           ],
+           [
+            4.0,
+            -6.0
+           ],
+           [
+            2.0,
+            -9.0
+           ]
+          ]
+         },
+         {
+          "p": [
+           [
+            7.6056,
+            0.0
+           ],
+           [
+            8.9923,
+            3.3282
+           ],
+           [
+            11.2111,
+            0.0
+           ]
+          ]
+         }
+        ],
+        "fc": {
+         "3": "#9DBDFC",
+         "4": "#9DBDFC"
+        }
+       }
+      }
+     },
+     "graph": {
+      "net": {
+       "faces": [
+        {
+         "p": [
+          [
+           0,
+           0
+          ],
+          [
+           4.0,
+           0
+          ],
+          [
+           4.0,
+           -6
+          ],
+          [
+           0,
+           -6
+          ]
+         ]
+        },
+        {
+         "p": [
+          [
+           4.0,
+           0
+          ],
+          [
+           7.6056,
+           0
+          ],
+          [
+           7.6056,
+           -6
+          ],
+          [
+           4.0,
+           -6
+          ]
+         ]
+        },
+        {
+         "p": [
+          [
+           7.6056,
+           0
+          ],
+          [
+           11.2111,
+           0
+          ],
+          [
+           11.2111,
+           -6
+          ],
+          [
+           7.6056,
+           -6
+          ]
+         ]
+        },
+        {
+         "p": [
+          [
+           0.0,
+           -6.0
+          ],
+          [
+           4.0,
+           -6.0
+          ],
+          [
+           2.0,
+           -9.0
+          ]
+         ]
+        },
+        {
+         "p": [
+          [
+           11.2111,
+           -6.0
+          ],
+          [
+           8.9923,
+           -9.3282
+          ],
+          [
+           7.6056,
+           -6.0
+          ]
+         ]
+        }
+       ],
+       "fc": {
+        "3": "#9DBDFC",
+        "4": "#9DBDFC"
+       }
+      }
+     }
+    }
+   ]
+  ],
+  "silver": [
+   [
+    "LO1",
+    "Use the diagram. Describe the faces of the L-shaped prism this net makes.",
+    "2 L shapes and 6 rectangles: 8 faces",
+    {
+     "ms": [
+      "2 L-shaped ends",
+      "6 rectangles",
+      "8 faces"
+     ],
+     "twin": {
+      "q": "Describe the net of a T-shaped prism (the T has 8 sides).",
+      "a": "2 T shapes and 8 rectangles",
+      "ms": [
+       "2 ends",
+       "8 rectangles",
+       "10 faces"
+      ]
+     },
+     "graph": {
+      "net": {
+       "faces": [
+        {
+         "p": [
+          [
+           0,
+           0
+          ],
+          [
+           5.0,
+           0
+          ],
+          [
+           5.0,
+           -3
+          ],
+          [
+           0,
+           -3
+          ]
+         ]
+        },
+        {
+         "p": [
+          [
+           5.0,
+           0
+          ],
+          [
+           6.8,
+           0
+          ],
+          [
+           6.8,
+           -3
+          ],
+          [
+           5.0,
+           -3
+          ]
+         ]
+        },
+        {
+         "p": [
+          [
+           6.8,
+           0
+          ],
+          [
+           10.0,
+           0
+          ],
+          [
+           10.0,
+           -3
+          ],
+          [
+           6.8,
+           -3
+          ]
+         ]
+        },
+        {
+         "p": [
+          [
+           10.0,
+           0
+          ],
+          [
+           12.2,
+           0
+          ],
+          [
+           12.2,
+           -3
+          ],
+          [
+           10.0,
+           -3
+          ]
+         ]
+        },
+        {
+         "p": [
+          [
+           12.2,
+           0
+          ],
+          [
+           14.0,
+           0
+          ],
+          [
+           14.0,
+           -3
+          ],
+          [
+           12.2,
+           -3
+          ]
+         ]
+        },
+        {
+         "p": [
+          [
+           14.0,
+           0
+          ],
+          [
+           18.0,
+           0
+          ],
+          [
+           18.0,
+           -3
+          ],
+          [
+           14.0,
+           -3
+          ]
+         ]
+        },
+        {
+         "p": [
+          [
+           0.0,
+           -3.0
+          ],
+          [
+           5.0,
+           -3.0
+          ],
+          [
+           5.0,
+           -4.8
+          ],
+          [
+           1.8,
+           -4.8
+          ],
+          [
+           1.8,
+           -7.0
+          ],
+          [
+           0.0,
+           -7.0
+          ]
+         ]
+        },
+        {
+         "p": [
+          [
+           0.0,
+           4.0
+          ],
+          [
+           1.8,
+           4.0
+          ],
+          [
+           1.8,
+           1.8
+          ],
+          [
+           5.0,
+           1.8
+          ],
+          [
+           5.0,
+           0.0
+          ],
+          [
+           0.0,
+           0.0
+          ]
+         ]
+        }
+       ],
+       "fc": {
+        "6": "#9DBDFC",
+        "7": "#9DBDFC"
+       }
+      }
+     }
+    }
+   ],
+   [
+    "LO1",
+    "A prism is 10 cm long. Its cross-section is a regular pentagon with sides 4 cm. Find the total area of the rectangles in its net.",
+    "200 cm²",
+    {
+     "ms": [
+      "5 rectangles, each 4 by 10",
+      "One: 40 cm²",
+      "5 × 40 = 200 cm²"
+     ],
+     "twin": {
+      "q": "A prism is 12 cm long. Its cross-section is a regular hexagon with sides 2 cm. Find the total area of the rectangles in its net.",
+      "a": "144 cm²",
+      "ms": [
+       "6 rectangles, 2 by 12",
+       "24 cm² each",
+       "144 cm²"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A prism's net has rectangles 6 by 10, 8 by 10 and 10 by 10 (cm). Describe the cross-section and the length of the prism.",
+    "A triangle with sides 6, 8 and 10 cm; 10 cm long",
+    {
+     "ms": [
+      "Widths: the sides",
+      "6, 8, 10 cm",
+      "All 10 cm long"
+     ],
+     "twin": {
+      "q": "A prism's net has five rectangles, each 2 cm by 9 cm. Describe the cross-section and the length.",
+      "a": "A pentagon with sides of 2 cm; 9 cm long",
+      "ms": [
+       "Five sides of 2 cm",
+       "A pentagon",
+       "9 cm long"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A net has 2 congruent octagons. How many rectangles must it have to make a prism, and how many vertices will the prism have?",
+    "8 rectangles; 16 vertices",
+    {
+     "ms": [
+      "One rectangle per side",
+      "8 rectangles",
+      "8 + 8 = 16 vertices"
+     ],
+     "twin": {
+      "q": "A pyramid's net has 7 triangles. How many vertices will it have?",
+      "a": "8",
+      "ms": [
+       "7-sided base",
+       "7 corners + apex",
+       "8"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "A triangular prism's net is cut from a strip of 3 rectangles 15 cm wide in total, and 10 cm long. The triangles are equilateral. How long is each side of a triangle?",
+    "5 cm",
+    {
+     "ms": [
+      "The strip's width is the perimeter of the cross-section",
+      "15 cm for 3 equal sides",
+      "5 cm"
+     ],
+     "twin": {
+      "q": "A square-based prism's strip of rectangles is 24 cm wide. How long is each side of the square?",
+      "a": "6 cm",
+      "ms": [
+       "Perimeter = 24",
+       "4 equal sides",
+       "6 cm"
+      ]
+     }
+    }
+   ]
+  ],
+  "gold": [
+   [
+    "LO2",
+    "A triangular prism's net has its three rectangles in a row. In how many different ways can the two triangles be attached so that it folds? (One above the strip and one below, on any rectangle.)",
+    "9",
+    {
+     "ms": [
+      "Top triangle: 3 rectangles to choose from",
+      "Bottom triangle: 3 rectangles",
+      "3 × 3 = 9"
+     ],
+     "twin": {
+      "q": "For a square-based prism (cuboid) with its four side rectangles in a row, how many ways can the two square ends be attached, one above and one below?",
+      "a": "16",
+      "ms": [
+       "4 choices on top",
+       "4 below",
+       "16"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Explain why the rectangles in a prism's net all have the same length.",
+    "Each joins the two ends, so each runs the whole length of the prism.",
+    {
+     "ms": [
+      "The rectangles join the two ends",
+      "They run from one end to the other",
+      "So they're all the prism's length"
+     ],
+     "twin": {
+      "q": "Explain why the triangles in a regular pyramid's net all meet at a point when folded.",
+      "a": "Each triangle's top vertex is the apex, which they all share.",
+      "ms": [
+       "Each triangle has a vertex at the apex",
+       "They share it",
+       "So they meet at one point"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A net has 2 congruent shapes and 9 rectangles. How many faces, edges and vertices does the shape have?",
+    "11 faces, 27 edges, 18 vertices",
+    {
+     "ms": [
+      "9-sided cross-section",
+      "F = 11, E = 27, V = 18",
+      "Check: 11 + 18 − 27 = 2"
+     ],
+     "twin": {
+      "q": "A pyramid's net has 10 faces. How many edges and vertices does the pyramid have?",
+      "a": "18 edges, 10 vertices",
+      "ms": [
+       "9-sided base",
+       "E = 18",
+       "V = 10"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Ben says a prism's net has a total area of 112 cm². Its ends are rectangles 4 cm by 2 cm, and it is 6 cm long. Is Ben right?",
+    "No: ends 2 × 8 = 16, strip 12 × 6 = 72, total 88 cm²",
+    {
+     "ms": [
+      "Ends: 2 × 4 × 2 = 16",
+      "Strip: (4 + 2 + 4 + 2) × 6 = 72",
+      "16 + 72 = 88 cm², so the claim is wrong"
+     ],
+     "twin": {
+      "q": "A prism is 5 cm long and its cross-section is a 3 by 2 rectangle. Find the total area of its net.",
+      "a": "62 cm²",
+      "ms": [
+       "Ends 2 × 6 = 12",
+       "Strip 10 × 5 = 50",
+       "62 cm²"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Can a net with 2 congruent pentagons and 4 rectangles fold into a prism? Explain.",
+    "No: a pentagon has 5 sides, so 5 rectangles are needed; there would be a gap.",
+    {
+     "ms": [
+      "One rectangle per side",
+      "Need 5",
+      "No"
+     ],
+     "twin": {
+      "q": "Can a net with a hexagon and 5 triangles fold into a pyramid? Explain.",
+      "a": "No: it needs 6 triangles, one for each side.",
+      "ms": [
+       "One triangle per side",
+       "Need 6",
+       "No"
+      ]
+     }
+    }
+   ]
+  ]
+ },
+ "exitWritten": true,
+ "exitA": [
+  {
+   "q": "Describe the net of a pentagonal prism.",
+   "a": "2 pentagons and 5 rectangles"
+  },
+  {
+   "q": "A net has a square and four triangles. What does it make?",
+   "a": "A square-based pyramid"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "How many rectangles are in the net of a hexagonal prism?",
+   "a": "6"
+  },
+  {
+   "q": "Why won't a triangular prism's net fold if both triangles are on the same side of the strip?",
+   "a": "They fold onto the same end"
+  }
+ ],
+ "plenary": {
+  "q": "How can you tell from a net whether it makes a prism?",
+  "follow": "Next lesson: surface area of prisms.",
+  "graph": {
+   "net": {
+    "faces": [
+     {
+      "p": [
+       [
+        0,
+        0
+       ],
+       [
+        4.0,
+        0
+       ],
+       [
+        4.0,
+        -6
+       ],
+       [
+        0,
+        -6
+       ]
+      ]
+     },
+     {
+      "p": [
+       [
+        4.0,
+        0
+       ],
+       [
+        7.6056,
+        0
+       ],
+       [
+        7.6056,
+        -6
+       ],
+       [
+        4.0,
+        -6
+       ]
+      ]
+     },
+     {
+      "p": [
+       [
+        7.6056,
+        0
+       ],
+       [
+        11.2111,
+        0
+       ],
+       [
+        11.2111,
+        -6
+       ],
+       [
+        7.6056,
+        -6
+       ]
+      ]
+     },
+     {
+      "p": [
+       [
+        0.0,
+        -6.0
+       ],
+       [
+        4.0,
+        -6.0
+       ],
+       [
+        2.0,
+        -9.0
+       ]
+      ]
+     },
+     {
+      "p": [
+       [
+        7.6056,
+        0.0
+       ],
+       [
+        8.9923,
+        3.3282
+       ],
+       [
+        11.2111,
+        0.0
+       ]
+      ]
+     }
+    ],
+    "fc": {
+     "3": "#9DBDFC",
+     "4": "#9DBDFC"
+    }
+   }
+  },
+  "notes": "Two congruent ends, one on each side of a strip of rectangles; every rectangle as long as the prism."
+ }
+}

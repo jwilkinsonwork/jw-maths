@@ -826,6 +826,33 @@ const CUBNET3 = (l, w, h, lid = "back") => {
   const net = rects.map(([x0, y0, x1, y1], i) => ({ p: [[x0, -y1], [x1, -y1], [x1, -y0], [x0, -y0]], parent: par[i], hinge: H[i] && H[i].map(([x, y]) => [x - mn[0], -(y - mn[1])]) }));
   return { rects, net, faces: rects.map(([x0, y0, x1, y1]) => ({ p: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]] })) };
 };
+// the net of a prism: cross-section poly [[x, z], …] (made anticlockwise), length L. A strip of rectangles (face i is side i → i + 1), rooted at rectangle a;
+// two copies of the cross-section ends: [[rect, "top" | "bottom"], [rect, …]] (default rect a, top and bottom). Returns { net (for NETFOLD3), faces (row-down, for NET) }.
+const PRISMNET3 = (poly, L, a = 0, ends) => {
+  if (AREA2(poly) < 0) poly = [...poly].reverse();
+  const n = poly.length, side = (i) => { const p = poly[i], q = poly[(i + 1) % n]; return Math.hypot(q[0] - p[0], q[1] - p[1]); }, X = [0]; for (let i = 0; i < n; i++) X.push(X[i] + side(i));
+  const turn = (k) => { const p = poly[(k - 1 + n) % n], q = poly[k], r = poly[(k + 1) % n], u = [q[0] - p[0], q[1] - p[1]], v = [r[0] - q[0], r[1] - q[1]]; return (Math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1]) * 180) / Math.PI; };
+  const net = [];
+  for (let i = 0; i < n; i++) { const F = { p: [[X[i], 0], [X[i + 1], 0], [X[i + 1], L], [X[i], L]], parent: i === a ? -1 : i > a ? i - 1 : i + 1 };
+    if (i > a) { F.hinge = [[X[i], 0], [X[i], L]]; F.ang = turn(i); } if (i < a) { F.hinge = [[X[i + 1], 0], [X[i + 1], L]]; F.ang = turn(i + 1); } net.push(F); }
+  (ends || [[a, "top"], [a, "bottom"]]).forEach(([j, where]) => { const p0 = poly[j], p1 = poly[(j + 1) % n], d = side(j), e = [(p1[0] - p0[0]) / d, (p1[1] - p0[1]) / d], nn = [-e[1], e[0]];
+    const uv = poly.map((q) => [(q[0] - p0[0]) * e[0] + (q[1] - p0[1]) * e[1], (q[0] - p0[0]) * nn[0] + (q[1] - p0[1]) * nn[1]]);
+    let P = where === "top" ? uv.map(([u, v]) => [X[j] + u, L + v]) : uv.map(([u, v]) => [X[j] + u, -v]); if (where !== "top") P = P.reverse();
+    net.push({ p: P, parent: j, hinge: where === "top" ? [[X[j], L], [X[j + 1], L]] : [[X[j], 0], [X[j + 1], 0]], ang: 90 }); });
+  return { net, faces: net.map((F) => ({ p: F.p.map(([x, y]) => [x, -y]) })) };
+};
+// the net of a pyramid: base poly [[x, y], …] (anticlockwise), apex above the point c at height h: base 0, triangle i on side i → i + 1
+const PYRNET3 = (base, h, c) => {
+  if (AREA2(base) < 0) base = [...base].reverse();
+  const n = base.length; c = c || base.reduce((s, p) => [s[0] + p[0] / n, s[1] + p[1] / n], [0, 0]); const net = [{ p: base.map((p) => [...p]), parent: -1 }];
+  for (let i = 0; i < n; i++) { const p = base[i], q = base[(i + 1) % n], d = Math.hypot(q[0] - p[0], q[1] - p[1]), e = [(q[0] - p[0]) / d, (q[1] - p[1]) / d], out = [e[1], -e[0]];
+    const t = (c[0] - p[0]) * e[0] + (c[1] - p[1]) * e[1], f = [p[0] + e[0] * t, p[1] + e[1] * t], dist = Math.hypot(c[0] - f[0], c[1] - f[1]), sl = Math.hypot(h, dist), A = [f[0] + out[0] * sl, f[1] + out[1] * sl];
+    net.push({ p: [p, A, q], parent: 0, hinge: [p, q], ang: 180 - (Math.atan2(h, dist) * 180) / Math.PI }); }
+  return { net, faces: net.map((F) => ({ p: F.p.map(([x, y]) => [x, -y]) })) };
+};
+// does a net close up properly? (fold it fully: every face in its own place, every corner shared by 3 or more faces)
+const NETCHECK3 = (net) => { const S = NETFOLD3(net, 1), r = (x) => (Math.round(x * 100) / 100 + 0).toFixed(2).replace("-0.00", "0.00"), C = S.f.map((f) => f.reduce((s, i) => V3.add(s, S.v[i]), [0, 0, 0]).map((x) => r(x / f.length)).join(","));
+  const cnt = {}; S.f.forEach((f) => f.forEach((i) => { const k = S.v[i].map(r).join(","); cnt[k] = (cnt[k] || 0) + 1; })); return new Set(C).size === C.length && Object.values(cnt).every((c) => c >= 3); };
 const SQNET3 = (cells, root = 0) => { // a net of unit squares: cells [[col, row], …]; builds the hinge tree outwards from the root square
   const key = (c) => `${c[0]},${c[1]}`, at = new Map(cells.map((c, i) => [key(c), i])), net = cells.map(() => null), q = [root];
   net[root] = { p: [[cells[root][0], -cells[root][1]], [cells[root][0] + 1, -cells[root][1]], [cells[root][0] + 1, -cells[root][1] + 1], [cells[root][0], -cells[root][1] + 1]], parent: -1 };

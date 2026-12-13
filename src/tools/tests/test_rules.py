@@ -778,6 +778,14 @@ o("U14-L5", "m", "0-yellow-0", "one", 1, mv="easy", why="one idea: a rectangle p
 o("U14-L5", "m", "1-yellow-0", "drop", why="the same skill as 1-green-0"); o("U14-L5", "m", "1-yellow-1", "one", 1); o("U14-L5", "m", "1-yellow-2", "one", 1)
 o("U14-L5", "h", "0-red-0", "one", 1, mv="medium", why="one idea: the slice has the same sides"); o("U14-L5", "h", "0-red-1", "drop", why="counting edges is L1's skill"); o("U14-L5", "h", "0-red-2", "one", 1, mv="medium", why="one idea: the slice matches those faces")
 o("U14-L5", "h", "1-red-0", "one", 2, why="compare the three kinds of slice"); o("U14-L5", "h", "1-red-1", "one", 2, why="find the dimensions from the slices"); o("U14-L5", "h", "1-red-2", "drop", why="the same skill as the stepped cuts question")
+# U14-L6 Nets of prisms
+o("U14-L6", "*", "x-", "drop", why=DUP)
+o("U14-L6", "e", "0-green-0", "one", 1); o("U14-L6", "e", "0-green-1", "drop", why="counting faces is L1's skill"); o("U14-L6", "e", "0-green-2", "one", 1)
+o("U14-L6", "e", "1-green-0", "one", 1); o("U14-L6", "e", "1-green-1", "drop", why="counting faces is L1's skill"); o("U14-L6", "e", "1-green-2", "one", 1)
+o("U14-L6", "m", "0-yellow-0", "one", 1, mv="easy", why="one idea: a rectangle per side"); o("U14-L6", "m", "0-yellow-1", "drop", why="the same skill as 0-green-2"); o("U14-L6", "m", "0-yellow-2", "one", 1)
+o("U14-L6", "m", "1-yellow-0", "one", 1); o("U14-L6", "m", "1-yellow-1", "one", 1); o("U14-L6", "m", "1-yellow-2", "one", 1, mv="easy", why="one idea: the ends go on opposite sides")
+o("U14-L6", "h", "0-red-0", "one", 1, mv="medium", why="one step: faces − 2"); o("U14-L6", "h", "0-red-1", "one", 1, mv="medium", why="one step: faces − 1"); o("U14-L6", "h", "0-red-2", "drop", why="the same skill as the stepped rectangles question")
+o("U14-L6", "h", "1-red-0", "one", 1, mv="medium", why="one idea: the widths are the sides"); o("U14-L6", "h", "1-red-1", "drop", why="the same net as 1-red-0"); o("U14-L6", "h", "1-red-2", "one", 2, why="see that the strip's width is the perimeter of the cross-section")
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -3197,6 +3205,32 @@ def j_U14L5_slice():
     return J("j-U14L5-slice", 2, q, right, "Perimeter (cm)", 2 * (l + w), f"The slice is congruent to the {l} by {w} faces: area {l * w} cm², so {who} is {'right' if right else 'wrong'}. Perimeter 2 × ({l} + {w}) = {2 * (l + w)} cm.", "A slice parallel to a face is congruent to it.")
 STEPS2.update({"U14-L5": [(s_U14L5_tri, "medium"), (s_U14L5_cuts, "hard")]})
 GENS2.update({"U14-L5": [(j_U14L5_prism, "medium"), (j_U14L5_slice, "hard")]})
+ADJ14b = {3: "triangular", 4: "square", 5: "pentagonal", 6: "hexagonal", 7: "heptagonal", 8: "octagonal", 9: "nonagonal", 10: "decagonal"}
+def s_U14L6_rects():
+    n = rng.choice(range(5, 9)); sd = rng.choice(range(2, 10)); L = rng.choice(range(4, 16)); v = n * sd * L
+    q = f"A prism is {L} cm long. Its cross-section is a regular {NAMES14[n]} with sides of {sd} cm. Find the total area of the rectangles in its net."
+    if v in nums_in(q): return None
+    return STP("st-U14L6-rects", 1, q, [("How many rectangles", n, f"one per side"), ("Area of one (cm²)", sd * L, f"{sd} × {L}")], ("Total (cm²)", v), "s[0]*s[1]",
+        "One rectangle per side of the cross-section; each is side × length.", f"{n} rectangles, each {sd} × {L} = {sd * L} cm². {n} × {sd * L} = {v} cm².", wd=1)
+def s_U14L6_strip():
+    n = rng.choice(range(5, 9)); sd = rng.choice(range(2, 10)); L = rng.choice(range(4, 16)); W = n * sd
+    q = f"The rectangles in the net of a regular {ADJ14b[n]} prism fit together into one strip {W} cm wide and {L} cm long. Find the area of one rectangle."
+    if sd * L in nums_in(q) or L == W: return None
+    return STP("st-U14L6-strip", 2, q, [("Side of the cross-section (cm)", sd, f"{W} ÷ {n}")], ("Area of one rectangle (cm²)", sd * L), f"s[0]*{L}",
+        "The strip's width goes once round the cross-section: share it between the sides.", f"{W} ÷ {n} = {sd} cm. One rectangle: {sd} × {L} = {sd * L} cm².", wd=1)
+def j_U14L6_rects():
+    who = rng.choice(NAMES); n = rng.choice(range(5, 11)); right = rng.random() < 0.5; c = n if right else n + 2
+    q = f"{who} says the net of a {ADJ14b[n]} prism has {c} rectangles. Is {who} right? How many vertices does the prism have?"
+    if 2 * n in nums_in(q): return None
+    return J("j-U14L6-rects", 1, q, right, "Vertices", 2 * n, f"One rectangle per side of the {NAMES14[n]}: {n} rectangles (plus 2 ends), so {who} is {'right' if right else 'wrong'}. Vertices: {n} + {n} = {2 * n}.", "The two ends aren't rectangles.")
+def j_U14L6_fold():
+    who = rng.choice(NAMES); a, b = rng.choice(range(3, 10)), rng.choice(range(3, 10)); c = rng.choice(range(abs(a - b) + 1, a + b)); L = rng.choice(range(5, 15)); right = rng.random() < 0.5
+    where = "one above and one below" if right else "both above"; m = max(a, b, c) * L
+    q = f"A triangular prism is {L} cm long; its ends have sides {a} cm, {b} cm and {c} cm. In its net the two triangles are {where} the strip of rectangles. {who} says it will fold into the prism. Is {who} right? Find the area of the largest rectangle."
+    if m in nums_in(q): return None
+    return J("j-U14L6-fold", 2, q, right, "Area (cm²)", m, f"The ends must be on opposite sides of the strip: {who} is {'right' if right else 'wrong, they would land on the same end'}. Largest rectangle: {max(a, b, c)} × {L} = {m} cm².", "Where must the two ends go?")
+STEPS2.update({"U14-L6": [(s_U14L6_rects, "medium"), (s_U14L6_strip, "hard")]})
+GENS2.update({"U14-L6": [(j_U14L6_rects, "medium"), (j_U14L6_fold, "hard")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():
@@ -3310,7 +3344,7 @@ def build(raw):
             cnt = {}; keep = []
             for x in L[lv]:
                 cnt[x["s"]] = cnt.get(x["s"], 0) + 1
-                if not x.get("svg") or cnt[x["s"]] <= 10: keep.append(x)
+                if not x.get("svg") or cnt[x["s"]] <= (5 if raw["unit"] == "u14" else 10): keep.append(x)
             L[lv] = keep
         out["lessons"][lid] = L
     out["cross"] = []
