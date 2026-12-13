@@ -83,3 +83,16 @@ STANDING RULES for every lesson from now: animated key words; an interactive, dr
   Guided: quarter → third → eighth → 60° then 120° (double the angle, double the area) → any sector with area 10π (e.g. r 6 → 100°, r 4 → 225°) → free. Tests: tex13f.py, tkw13f.py, tsim13f.py, tu13s6.py.
 - Test: o() rules; stepped s_U13L6_frac, s_U13L6_major (medium), s_U13L6_back (hard); J j_U13L6_sq (medium: π × r vs π × r²), j_U13L6_double (hard: ×8). sim13 L1-6 totals 29.
 - Released: u13-l6 cdc3c52cb209, u13-test bf71a0653fcc, home eaad4465af2f, recap d52f61c3209f, manifest.
+
+## U13-L7 Area and perimeter of compound shapes (1) (released 13 Dec 2026, 15:17 with L8: u13-l7 f3a9502738b4)
+- u13lib/draw7.py: sqcut(s, r), tri_semi(a, b, c) (semicircle on the hypotenuse), leaf(s); uses draw4.outline/rsemi/corners and draw6.sector/ring_sector. JS: OUTC7, RSEMIC7, CORNC7, TRISC7, LEAFC7, SECTC7.
+- L.O.1 area (semicircle added, quarter circle cut out, four corners = one circle); L.O.2 arc length and sector perimeter, triangle + semicircle (area and perimeter), the leaf. Problem: fan window (£ to the penny).
+- Explorer: Corners (10 × 7 rectangle, radius 1–3: drag the four quarter pieces onto the target → one circle; type the area left) → Sector (drag angle/radius; arc + two radii; semicircle; radius 6 with perimeter 12 + 2π → 60°) → free.
+  Tests: tex13g.py, tkw13g.py, tsim13g.py, tu13s7.py. Test: stepped s_U13L7_rsemi, s_U13L7_sect (medium), s_U13L7_corners (hard); J j_U13L7_corners, j_U13L7_perim. sim13 L1-7 totals 29. pmap + PAGES done.
+
+## U13-L8 Area and perimeter of compound shapes (2): running tracks (released 13 Dec 2026, 15:17) — UNIT 13 COMPLETE
+- u13lib/draw8.py: stadium(L, d, lanes, w, shade inside|lanes|lane1|none, lab_w) (lanes drawn wider than to scale). JS: STADC8, STPC8, HOLC8. fix() turns "100 m" into "100 metres" in diagram labels.
+- L.O.1 laps (2L + πd), outer lanes, stagger 2πw per lane; L.O.2 area inside (L × d + πr²), lane area (2Lw + ring), from the lap to the area. Problem: real athletics track (84.4 m, r 36.5 m, 1.22 m lanes).
+- Explorer: track designer (drag blue = straight 40–110 m, red = bend radius 20–40 m; lanes 1–4 of 1 m). Guided: lap within 1 m of 400 → 3 lanes (+6.3 m each) → change straights ≥ 5 m (stagger unchanged) → type lane 1's area → free.
+  Tests: tex13h.py, tkw13h.py, tsim13h.py, tu13s8.py. Test: stepped s_U13L8_lap, s_U13L8_area (medium), s_U13L8_lane (hard); J j_U13L8_bends, j_U13L8_stagger. sim13 L1-8 totals 29–30.
+- Released: u13-l7 f3a9502738b4, u13-l8 342883725769, u13-test 68c17820eaee, home ad4e89ada730, recap 6e2d83fbae6e, manifest.

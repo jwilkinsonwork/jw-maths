@@ -721,6 +721,22 @@ o("U13-L6", "m", "0-yellow-0", "one", 1, mv="easy", why="one step: a simple frac
 o("U13-L6", "m", "1-yellow-0", "one", 1); o("U13-L6", "m", "1-yellow-1", "drop", why="the same skill as 1-yellow-0"); o("U13-L6", "m", "1-yellow-2", "one", 1)
 o("U13-L6", "h", "0-red-0", "drop", why="the same skill as the stepped major-sector question"); o("U13-L6", "h", "0-red-1", "one", 2, why="the fraction, then that fraction of the area"); o("U13-L6", "h", "0-red-2", "one", 2, why="the fraction of the circle, then × 360")
 o("U13-L6", "h", "1-red-0", "drop", why="the same skill as 0-red-2"); o("U13-L6", "h", "1-red-1", "drop", why="the same skill as the stepped angle question"); o("U13-L6", "h", "1-red-2", "one", 1, mv="medium", why="one idea: how many sectors make 360°")
+# U13-L7 Area and perimeter of compound shapes (1)
+o("U13-L7", "*", "x-", "drop", why=DUP)
+o("U13-L7", "e", "0-green-0", "one", 1); o("U13-L7", "e", "0-green-1", "one", 1); o("U13-L7", "e", "0-green-2", "drop", why="the same skill as the stepped rectangle-and-semicircle question")
+o("U13-L7", "e", "1-green-0", "one", 1); o("U13-L7", "e", "1-green-1", "drop", why="the same skill as the stepped sector-perimeter question"); o("U13-L7", "e", "1-green-2", "drop", why="the area of a sector on its own: Lesson 6")
+o("U13-L7", "m", "0-yellow-0", "one", 2, why="the square, then take away the quarter circle"); o("U13-L7", "m", "0-yellow-1", "one", 2, why="two semicircles make a circle, then add"); o("U13-L7", "m", "0-yellow-2", "drop", why="the same skill as 0-yellow-0")
+o("U13-L7", "m", "1-yellow-0", "drop", why="the same skill as the stepped sector-perimeter question"); o("U13-L7", "m", "1-yellow-1", "one", 2, why="half the circumference, plus the diameter"); o("U13-L7", "m", "1-yellow-2", "one", 1)
+o("U13-L7", "h", "0-red-0", "drop", why="the same skill as the stepped corners question"); o("U13-L7", "h", "0-red-1", "one", 2, why="the triangle, then the semicircle on the longest side"); o("U13-L7", "h", "0-red-2", "one", 2, why="four semicircles make two circles, then add the square")
+o("U13-L7", "h", "1-red-0", "one", 2, why="the two short sides, then half of π × the longest side"); o("U13-L7", "h", "1-red-1", "one", 2, why="two quarter circles, then take away the square"); o("U13-L7", "h", "1-red-2", "one", 2, why="the arc as a fraction of 2πr, then × 360")
+# U13-L8 Area and perimeter of compound shapes (2): running tracks
+o("U13-L8", "*", "x-", "drop", why=DUP)
+o("U13-L8", "e", "0-green-0", "one", 1); o("U13-L8", "e", "0-green-1", "one", 1); o("U13-L8", "e", "0-green-2", "drop", why="the same skill as the stepped lap question")
+o("U13-L8", "e", "1-green-0", "one", 1); o("U13-L8", "e", "1-green-1", "drop", why="a step of the stepped area question"); o("U13-L8", "e", "1-green-2", "drop", why="the same skill as the stepped area question")
+o("U13-L8", "m", "0-yellow-0", "drop", why="the same skill as the stepped lap question"); o("U13-L8", "m", "0-yellow-1", "one", 2, why="double the radius, then the lap"); o("U13-L8", "m", "0-yellow-2", "one", 1, mv="easy", why="one step: π × 2w")
+o("U13-L8", "m", "1-yellow-0", "drop", why="the same skill as the stepped area question"); o("U13-L8", "m", "1-yellow-1", "drop", why="the same skill as the stepped lane question"); o("U13-L8", "m", "1-yellow-2", "one", 1, mv="easy", why="one idea: big circle − small circle")
+o("U13-L8", "h", "0-red-0", "one", 2, why="take the circle off the lap, then halve"); o("U13-L8", "h", "0-red-1", "one", 2, why="count the lanes out, then π × 2w for each"); o("U13-L8", "h", "0-red-2", "one", 1, mv="medium", why="one idea: there are two straights")
+o("U13-L8", "h", "1-red-0", "one", 3, why="the straight, the rectangle, then add the circle"); o("U13-L8", "h", "1-red-1", "one", 2, why="the area, then the cost"); o("U13-L8", "h", "1-red-2", "one", 2, why="both areas, then the difference")
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -2911,6 +2927,73 @@ def j_U13L6_double():
     return J("j-U13L6-double", 2, q, right, "Area, to 1 d.p. (cm²)", v, f"Doubling the angle doubles the area; doubling the radius multiplies it by 2² = 4. Together: 8 times. {who} is {'right' if right else 'wrong'}. {2 * th}/360 × π × {2 * r}² = {v} cm².", "What does doubling the radius do to r²?")
 STEPS2.update({"U13-L6": [(s_U13L6_frac, "medium"), (s_U13L6_major, "medium"), (s_U13L6_back, "hard")]})
 GENS2.update({"U13-L6": [(j_U13L6_sq, "medium"), (j_U13L6_double, "hard")]})
+def s_U13L7_rsemi():
+    L_ = rng.randint(6, 20); w = 2 * rng.randint(2, 6)
+    if w >= L_: return None
+    sm = _d1(math.pi * (w / 2) ** 2 / 2); A = _d1(L_ * w + math.pi * (w / 2) ** 2 / 2)
+    if abs(_d1(L_ * w + sm) - A) > 1e-9: return None
+    q = f"A rectangle {L_} cm by {w} cm has a semicircle on one {w} cm end. Find its area to 1 d.p."
+    return STP("st-U13L7-rsemi", 1, q, [("Area of the rectangle (cm²)", L_ * w, f"{L_} × {w}"), ("Area of the semicircle, to 1 d.p. (cm²)", sm, f"½ × π × {w // 2}²")], ("Total area, to 1 d.p. (cm²)", A), "s[0]+s[1]",
+        "Split it into a rectangle and a semicircle. The semicircle's radius is half the end of the rectangle.", f"{L_} × {w} = {L_ * w}. ½ × π × {w // 2}² = {sm}. {L_ * w} + {sm} = {A} cm².", wd=1)
+def s_U13L7_corners():
+    W = rng.randint(10, 25); H = rng.randint(8, 18); r = rng.randint(1, min(W, H) // 2)
+    c = _d1(math.pi * r * r); A = _d1(W * H - math.pi * r * r)
+    if abs(_d1(W * H - c) - A) > 1e-9: return None
+    q = f"Quarter circles of radius {r} cm are cut from each corner of a {W} cm by {H} cm rectangle. Find the area left, to 1 d.p."
+    return STP("st-U13L7-corners", 1, q, [("Area of the rectangle (cm²)", W * H, f"{W} × {H}"), ("Area cut out, to 1 d.p. (cm²)", c, f"four quarters = one circle: π × {r}²")], ("Area left, to 1 d.p. (cm²)", A), "s[0]-s[1]",
+        "The four corners make one whole circle. Rectangle − circle.", f"{W} × {H} = {W * H}. Four quarters = π × {r}² = {c}. {W * H} − {c} = {A} cm².", wd=1)
+def s_U13L7_sect():
+    th = rng.choice([30, 45, 60, 72, 90, 120, 135, 150, 240, 270]); r = rng.randint(2, 15)
+    arc = _d1(th / 360 * 2 * math.pi * r); P_ = _d1(th / 360 * 2 * math.pi * r + 2 * r)
+    if abs(_d1(arc + 2 * r) - P_) > 1e-9: return None
+    q = f"A {th}° sector has radius {r} cm. Find its perimeter to 1 d.p."
+    return STP("st-U13L7-sect", 2, q, [("Arc length, to 1 d.p. (cm)", arc, f"{th}/360 × 2 × π × {r}")], ("Perimeter, to 1 d.p. (cm)", P_), f"s[0]+{2 * r}",
+        "The arc is the same fraction of the circumference as the angle is of 360°. Then add the two radii.", f"Arc = {th}/360 × 2 × π × {r} = {arc} cm. Perimeter = {arc} + {r} + {r} = {P_} cm.", wd=1)
+def j_U13L7_corners():
+    who = rng.choice(NAMES); W = rng.randint(10, 25); H = rng.randint(8, 18); r = rng.randint(1, min(W, H) // 2); right = rng.random() < 0.5; k = r * r if right else 4 * r * r
+    q = f"Quarter circles of radius {r} cm are cut from each corner of a {W} cm by {H} cm rectangle. {who} says the total area cut out is {k}π cm². Is {who} right? Find the area left, to 1 d.p."
+    v = _d1(W * H - math.pi * r * r)
+    return J("j-U13L7-corners", 1, q, right, "Area left, to 1 d.p. (cm²)", v, f"The four quarter circles make one circle: π × {r}² = {r * r}π. {who} is {'right' if right else 'wrong: that is four whole circles'}. {W * H} − {r * r}π = {v} cm².", "How many whole circles do the four corners make?")
+def j_U13L7_perim():
+    who = rng.choice(NAMES); th = rng.choice([30, 45, 60, 90, 120, 180, 270]); r = rng.randint(2, 12); k = th / 360 * 2 * r
+    if not _nice2(k): return None
+    right = rng.random() < 0.5; m = 2 * r if right else r
+    q = f"A {th}° sector has radius {r} cm. {who} says its perimeter is {_n2(k)}π + {m} cm. Is {who} right? Find the perimeter to 1 d.p."
+    v = _d1(k * math.pi + 2 * r)
+    return J("j-U13L7-perim", 2, q, right, "Perimeter, to 1 d.p. (cm)", v, f"Arc = {th}/360 × 2 × π × {r} = {_n2(k)}π, plus two radii: {2 * r} cm. {who} is {'right' if right else 'wrong: a sector has two radii, not one'}. {_n2(k)}π + {2 * r} = {v} cm.", "Trace the edge: how many radii?")
+STEPS2.update({"U13-L7": [(s_U13L7_rsemi, "medium"), (s_U13L7_sect, "medium"), (s_U13L7_corners, "hard")]})
+GENS2.update({"U13-L7": [(j_U13L7_corners, "medium"), (j_U13L7_perim, "hard")]})
+def s_U13L8_lap():
+    L_ = rng.randint(60, 110); d = rng.randint(50, 80); b = _d1(math.pi * d); P_ = _d1(2 * L_ + math.pi * d)
+    if abs(_d1(2 * L_ + b) - P_) > 1e-9: return None
+    q = f"A track has straights of {L_} m and bends of diameter {d} m. Find the length of a lap to 1 d.p."
+    return STP("st-U13L8-lap", 1, q, [("The two straights (m)", 2 * L_, f"2 × {L_}"), ("The two bends, to 1 d.p. (m)", b, f"one circle: π × {d}")], ("Lap, to 1 d.p. (m)", P_), "s[0]+s[1]",
+        "Two straights, and the two semicircular bends make one whole circle.", f"2 × {L_} = {2 * L_}. π × {d} = {b}. Lap = {P_} m.", wd=1)
+def s_U13L8_area():
+    L_ = rng.randint(60, 110); d = 2 * rng.randint(25, 40); c = _d1(math.pi * (d / 2) ** 2); A = _d1(L_ * d + math.pi * (d / 2) ** 2)
+    if abs(_d1(L_ * d + c) - A) > 1e-9: return None
+    q = f"A track has straights of {L_} m and bends of diameter {d} m. Find the area inside it to 1 d.p."
+    return STP("st-U13L8-area", 2, q, [("The rectangle in the middle (m²)", L_ * d, f"{L_} × {d}"), ("The two ends together, to 1 d.p. (m²)", c, f"one circle: π × {d // 2}²")], ("Area, to 1 d.p. (m²)", A), "s[0]+s[1]",
+        "A rectangle (straight × diameter) plus the two ends, which make one circle.", f"{L_} × {d} = {L_ * d}. π × {d // 2}² = {c}. Area = {A} m².", wd=1)
+def s_U13L8_lane():
+    L_ = rng.randint(60, 110); r = rng.randint(25, 40); ring = _d1(math.pi * (2 * r + 1)); A = _d1(2 * L_ + math.pi * (2 * r + 1))
+    if abs(_d1(2 * L_ + ring) - A) > 1e-9: return None
+    q = f"A lane 1 m wide runs round a track with straights of {L_} m and bends of radius {r} m. Find the area of the lane to 1 d.p."
+    return STP("st-U13L8-lane", 2, q, [("The two straight parts (m²)", 2 * L_, f"2 × {L_} × 1"), ("The curved parts, to 1 d.p. (m²)", ring, f"a ring: π × {r + 1}² − π × {r}²")], ("Area of the lane, to 1 d.p. (m²)", A), "s[0]+s[1]",
+        "Two thin rectangles along the straights, plus the curved parts, which make a ring.", f"2 × {L_} × 1 = {2 * L_}. π × {r + 1}² − π × {r}² = {2 * r + 1}π = {ring}. Total {A} m².", wd=1)
+def j_U13L8_bends():
+    who = rng.choice(NAMES); L_ = rng.randint(60, 110); d = rng.randint(50, 80); right = rng.random() < 0.5; k = d if right else 2 * d
+    q = f"A track has straights of {L_} m and bends of diameter {d} m. {who} says the two bends together are {k}π m long. Is {who} right? Find the length of a lap to 1 d.p."
+    v = _d1(2 * L_ + math.pi * d)
+    return J("j-U13L8-bends", 1, q, right, "Lap, to 1 d.p. (m)", v, f"Each bend is a semicircle, so the two make one circle: π × {d} = {d}π m. {who} is {'right' if right else 'wrong: that is two whole circles'}. Lap = 2 × {L_} + {d}π = {v} m.", "Two semicircles make how many circles?")
+def j_U13L8_stagger():
+    who = rng.choice(NAMES); w = rng.choice([1, 1.2, 1.25, 1.5, 2]); n = rng.randint(2, 6); right = rng.random() < 0.5; k = 2 * (n - 1) * w if right else (n - 1) * w
+    q = f"Lanes are {w} m wide. {who} says lane {n} should start {_n2(k)}π m ahead of lane 1. Is {who} right? Find how far ahead it should start, to 1 d.p."
+    v = _d1(2 * math.pi * (n - 1) * w)
+    if v in nums_in(q): return None
+    return J("j-U13L8-stagger", 2, q, right, "Distance, to 1 d.p. (m)", v, f"Each lane out makes the bends 2 × {w} m wider across, adding π × {_n2(2 * w)}. Lane {n} is {n - 1} lane{'s' if n > 2 else ''} out: {_n2(2 * (n - 1) * w)}π = {v} m. {who} is {'right' if right else 'wrong: the diameter grows by two lane widths per lane'}.", "How much wider across are the bends, one lane out?")
+STEPS2.update({"U13-L8": [(s_U13L8_lap, "medium"), (s_U13L8_area, "medium"), (s_U13L8_lane, "hard")]})
+GENS2.update({"U13-L8": [(j_U13L8_bends, "medium"), (j_U13L8_stagger, "hard")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():

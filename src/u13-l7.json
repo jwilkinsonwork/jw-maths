@@ -1,0 +1,8731 @@
+{
+ "id": "U13-L7",
+ "unit": "Year 8 · Circles",
+ "title": "Area and perimeter of compound shapes (1)",
+ "objectives": [
+  {
+   "n": "1",
+   "short": "Area",
+   "head": "Area of compound shapes",
+   "text": "I can find the area of compound shapes made from rectangles, triangles, semicircles and quarter circles, adding pieces or subtracting holes.",
+   "pos": "Be able to work out the area of compound shapes; experience manipulating compound shapes to support problem solving; experience visualising combining sectors to form efficient methods of problem solving",
+   "cycle": "Part 1"
+  },
+  {
+   "n": "2",
+   "short": "Perimeter",
+   "head": "Perimeter of sectors and compound shapes",
+   "text": "I can find arc lengths and the perimeter of sectors, and the area and perimeter of compound shapes with triangles and sectors.",
+   "pos": "Be able to work out the area and perimeter of compound shapes; be able to use and apply understanding of triangles and quadrilaterals to problems involving sectors of circles",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: area of compound shapes"
+  ],
+  [
+   "24–39",
+   "Part 2: perimeter of sectors and compound shapes (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Calculators with a π button. Scissors and paper squares if you want students to cut out the corners and rebuild the circle. Exit ticket B slips.",
+ "prereq": [
+  {
+   "title": "Area of a sector",
+   "remind": "θ/360 × πr².",
+   "eg": "a quarter circle of radius 4: 4π cm²"
+  },
+  {
+   "title": "Circumference",
+   "remind": "C = π × d = 2 × π × r.",
+   "eg": "r = 5 cm: 10π cm"
+  },
+  {
+   "title": "Area of a triangle",
+   "remind": "½ × base × height.",
+   "eg": "base 6, height 8: 24 cm²"
+  }
+ ],
+ "explore": {
+  "title": "cutting corners and measuring arcs",
+  "intro": "A guided investigation, then free play. First drag the four corners cut from a rectangle together to see what they make. Then open up a sector and watch how its perimeter is built from an arc and two radii.",
+  "prompts": [
+   "What shape do the four corner pieces make?",
+   "Why is that useful for finding the area that's left?",
+   "How is a sector's perimeter made up?",
+   "How do you find the length of an arc?"
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Compound shape",
+   "meaning": "A shape made by joining simpler shapes, such as rectangles, triangles and sectors.",
+   "eg": "a rectangle with a semicircle on one end",
+   "match": "Made from simpler shapes.",
+   "tr": {
+    "ar": "شكل مركب",
+    "bn": "যৌগিক আকার",
+    "zh": "组合图形",
+    "fr": "Figure composée",
+    "pl": "Figura złożona",
+    "pt": "Figura composta",
+    "ro": "Figură compusă",
+    "es": "Figura compuesta",
+    "tr": "Bileşik şekil",
+    "uk": "Складена фігура",
+    "ur": "مرکب شکل"
+   }
+  },
+  {
+   "word": "Area",
+   "meaning": "The amount of flat space inside a shape, measured in square units such as cm².",
+   "eg": "a sector: θ/360 × πr²",
+   "match": "The space inside a shape.",
+   "tr": {
+    "ar": "المساحة",
+    "bn": "ক্ষেত্রফল",
+    "zh": "面积",
+    "fr": "Aire",
+    "pl": "Pole",
+    "pt": "Área",
+    "ro": "Arie",
+    "es": "Área",
+    "tr": "Alan",
+    "uk": "Площа",
+    "ur": "رقبہ"
+   }
+  },
+  {
+   "word": "Perimeter",
+   "meaning": "The distance all the way around the edge of a shape.",
+   "eg": "a sector: arc + two radii",
+   "match": "The distance around the edge.",
+   "tr": {
+    "ar": "المحيط",
+    "bn": "পরিসীমা",
+    "zh": "周长",
+    "fr": "Périmètre",
+    "pl": "Obwód",
+    "pt": "Perímetro",
+    "ro": "Perimetru",
+    "es": "Perímetro",
+    "tr": "Çevre",
+    "uk": "Периметр",
+    "ur": "احاطہ"
+   }
+  },
+  {
+   "word": "Arc length",
+   "meaning": "The length of an arc: the same fraction of the circumference as the sector is of the circle.",
+   "eg": "a 90° arc of radius 4 cm: ¼ × 8π = 2π cm",
+   "match": "θ/360 × πd.",
+   "tr": {
+    "ar": "طول القوس",
+    "bn": "চাপের দৈর্ঘ্য",
+    "zh": "弧长",
+    "fr": "Longueur d'arc",
+    "pl": "Długość łuku",
+    "pt": "Comprimento do arco",
+    "ro": "Lungimea arcului",
+    "es": "Longitud de arco",
+    "tr": "Yay uzunluğu",
+    "uk": "Довжина дуги",
+    "ur": "قوس کی لمبائی"
+   }
+  },
+  {
+   "word": "Hypotenuse",
+   "meaning": "The longest side of a right-angled triangle, opposite the right angle.",
+   "eg": "a 6, 8, 10 triangle: the hypotenuse is 10 cm",
+   "match": "The longest side, opposite the right angle.",
+   "tr": {
+    "ar": "الوتر",
+    "bn": "অতিভুজ",
+    "zh": "斜边",
+    "fr": "Hypoténuse",
+    "pl": "Przeciwprostokątna",
+    "pt": "Hipotenusa",
+    "ro": "Ipotenuză",
+    "es": "Hipotenusa",
+    "tr": "Hipotenüs",
+    "uk": "Гіпотенуза",
+    "ur": "وتر"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · U13 L6 Area of sectors",
+   "q": "A sector has angle 90° and radius 6 cm. Find its area to 1 d.p.",
+   "a": "28.3 cm²"
+  },
+  {
+   "tag": "LAST WEEK · U13 L3 Circumference",
+   "q": "A circle has radius 5 cm. Find its circumference to 1 d.p.",
+   "a": "31.4 cm"
+  },
+  {
+   "tag": "LAST MONTH · U11 L11 Interior and exterior angles",
+   "q": "A regular polygon has interior angles of 150°. How many sides does it have?",
+   "a": "12"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U15 L3 Multiplying fractions I",
+   "q": "Work out ²⁄₃ × ³⁄₅. Give your answer in its simplest form.",
+   "a": "²⁄₅"
+  }
+ ],
+ "cycles": [
+  {
+   "short": "Area",
+   "title": "Area of compound shapes",
+   "los": "Objective 1",
+   "sectionAnim": "corners",
+   "concept": {
+    "title": "Add the pieces, subtract the holes",
+    "points": [
+     "Split a compound shape into shapes you know: rectangles, triangles, semicircles, quarter circles.",
+     "Pieces stuck on: add their areas. Pieces cut out: subtract them.",
+     "Look for pieces that fit together: four quarter circles cut from the corners make one whole circle, so you only need πr² once."
+    ],
+    "key": "Area = pieces added − pieces cut out",
+    "graph": {
+     "circ": {
+      "polys": [
+       {
+        "p": [
+         [
+          5,
+          0
+         ],
+         [
+          15.0,
+          0.0
+         ],
+         [
+          15.0274,
+          0.5226
+         ],
+         [
+          15.1093,
+          1.0396
+         ],
+         [
+          15.2447,
+          1.5451
+         ],
+         [
+          15.4323,
+          2.0337
+         ],
+         [
+          15.6699,
+          2.5
+         ],
+         [
+          15.9549,
+          2.9389
+         ],
+         [
+          16.2843,
+          3.3457
+         ],
+         [
+          16.6543,
+          3.7157
+         ],
+         [
+          17.0611,
+          4.0451
+         ],
+         [
+          17.5,
+          4.3301
+         ],
+         [
+          17.9663,
+          4.5677
+         ],
+         [
+          18.4549,
+          4.7553
+         ],
+         [
+          18.9604,
+          4.8907
+         ],
+         [
+          19.4774,
+          4.9726
+         ],
+         [
+          20,
+          5
+         ],
+         [
+          20.0,
+          9.0
+         ],
+         [
+          19.4774,
+          9.0274
+         ],
+         [
+          18.9604,
+          9.1093
+         ],
+         [
+          18.4549,
+          9.2447
+         ],
+         [
+          17.9663,
+          9.4323
+         ],
+         [
+          17.5,
+          9.6699
+         ],
+         [
+          17.0611,
+          9.9549
+         ],
+         [
+          16.6543,
+          10.2843
+         ],
+         [
+          16.2843,
+          10.6543
+         ],
+         [
+          15.9549,
+          11.0611
+         ],
+         [
+          15.6699,
+          11.5
+         ],
+         [
+          15.4323,
+          11.9663
+         ],
+         [
+          15.2447,
+          12.4549
+         ],
+         [
+          15.1093,
+          12.9604
+         ],
+         [
+          15.0274,
+          13.4774
+         ],
+         [
+          15,
+          14
+         ],
+         [
+          5.0,
+          14.0
+         ],
+         [
+          4.9726,
+          13.4774
+         ],
+         [
+          4.8907,
+          12.9604
+         ],
+         [
+          4.7553,
+          12.4549
+         ],
+         [
+          4.5677,
+          11.9663
+         ],
+         [
+          4.3301,
+          11.5
+         ],
+         [
+          4.0451,
+          11.0611
+         ],
+         [
+          3.7157,
+          10.6543
+         ],
+         [
+          3.3457,
+          10.2843
+         ],
+         [
+          2.9389,
+          9.9549
+         ],
+         [
+          2.5,
+          9.6699
+         ],
+         [
+          2.0337,
+          9.4323
+         ],
+         [
+          1.5451,
+          9.2447
+         ],
+         [
+          1.0396,
+          9.1093
+         ],
+         [
+          0.5226,
+          9.0274
+         ],
+         [
+          0,
+          9
+         ],
+         [
+          0.0,
+          5.0
+         ],
+         [
+          0.5226,
+          4.9726
+         ],
+         [
+          1.0396,
+          4.8907
+         ],
+         [
+          1.5451,
+          4.7553
+         ],
+         [
+          2.0337,
+          4.5677
+         ],
+         [
+          2.5,
+          4.3301
+         ],
+         [
+          2.9389,
+          4.0451
+         ],
+         [
+          3.3457,
+          3.7157
+         ],
+         [
+          3.7157,
+          3.3457
+         ],
+         [
+          4.0451,
+          2.9389
+         ],
+         [
+          4.3301,
+          2.5
+         ],
+         [
+          4.5677,
+          2.0337
+         ],
+         [
+          4.7553,
+          1.5451
+         ],
+         [
+          4.8907,
+          1.0396
+         ],
+         [
+          4.9726,
+          0.5226
+         ]
+        ],
+        "fill": "#F2B33D"
+       }
+      ],
+      "arcs": [
+       {
+        "c": [
+         20,
+         0
+        ],
+        "r": 5,
+        "from": 90,
+        "to": 180,
+        "col": "#E5484D",
+        "w": 1.8
+       },
+       {
+        "c": [
+         20,
+         14
+        ],
+        "r": 5,
+        "from": 180,
+        "to": 270,
+        "col": "#E5484D",
+        "w": 1.8
+       },
+       {
+        "c": [
+         0,
+         14
+        ],
+        "r": 5,
+        "from": 270,
+        "to": 360,
+        "col": "#E5484D",
+        "w": 1.8
+       },
+       {
+        "c": [
+         0,
+         0
+        ],
+        "r": 5,
+        "from": 0,
+        "to": 90,
+        "col": "#E5484D",
+        "w": 1.8
+       }
+      ],
+      "segs": [
+       {
+        "a": [
+         5,
+         0
+        ],
+        "b": [
+         15,
+         0
+        ],
+        "c": "#23264A",
+        "w": 1.6,
+        "side": 1
+       },
+       {
+        "a": [
+         20,
+         5
+        ],
+        "b": [
+         20,
+         9
+        ],
+        "c": "#23264A",
+        "w": 1.6,
+        "side": 1
+       },
+       {
+        "a": [
+         15,
+         14
+        ],
+        "b": [
+         5,
+         14
+        ],
+        "c": "#23264A",
+        "w": 1.6,
+        "side": 1
+       },
+       {
+        "a": [
+         0,
+         9
+        ],
+        "b": [
+         0,
+         5
+        ],
+        "c": "#23264A",
+        "w": 1.6,
+        "side": 1
+       },
+       {
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         20,
+         0
+        ],
+        "c": "#8A93B0",
+        "w": 0.9,
+        "dash": true,
+        "t": "20 cm",
+        "side": 1,
+        "tc": "#23264A"
+       },
+       {
+        "a": [
+         20,
+         0
+        ],
+        "b": [
+         20,
+         14
+        ],
+        "c": "#8A93B0",
+        "w": 0.9,
+        "dash": true,
+        "t": "14 cm",
+        "side": 1,
+        "tc": "#23264A"
+       }
+      ],
+      "pts": [
+       {
+        "n": "o",
+        "at": [
+         5,
+         0
+        ],
+        "lab": "",
+        "dot": false
+       }
+      ],
+      "box": [
+       [
+        0,
+        0
+       ],
+       [
+        20,
+        14
+       ]
+      ],
+      "pad": 2.5,
+      "aspect": 1.4
+     }
+    },
+    "notes": "The four corners (radius 5 cm) together make one circle: π × 5² = 25π."
+   },
+   "pairs": [
+    {
+     "change": "a semicircle added.",
+     "method": {
+      "title": "Area with a semicircle added",
+      "steps": [
+       [
+        "Area of the rectangle.",
+        "10 × 6 = 60"
+       ],
+       [
+        "Area of the semicircle: the radius is 3.",
+        "½ × π × 3² = 4.5π = 14.13…"
+       ],
+       [
+        "Add, then round.",
+        "60 + 14.13… = 74.1 cm²"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A rectangle 10 cm by 6 cm has a semicircle on one 6 cm end. Find its area to 1 d.p.",
+      "steps": [
+       "10 × 6 = 60",
+       "½ × π × 3² = 4.5π = 14.13…",
+       "60 + 14.13… = 74.1 cm²"
+      ],
+      "graph": {
+       "circ": {
+        "polys": [
+         {
+          "p": [
+           [
+            0,
+            0
+           ],
+           [
+            10.0,
+            0.0
+           ],
+           [
+            10.3136,
+            0.0164
+           ],
+           [
+            10.6237,
+            0.0656
+           ],
+           [
+            10.9271,
+            0.1468
+           ],
+           [
+            11.2202,
+            0.2594
+           ],
+           [
+            11.5,
+            0.4019
+           ],
+           [
+            11.7634,
+            0.5729
+           ],
+           [
+            12.0074,
+            0.7706
+           ],
+           [
+            12.2294,
+            0.9926
+           ],
+           [
+            12.4271,
+            1.2366
+           ],
+           [
+            12.5981,
+            1.5
+           ],
+           [
+            12.7406,
+            1.7798
+           ],
+           [
+            12.8532,
+            2.0729
+           ],
+           [
+            12.9344,
+            2.3763
+           ],
+           [
+            12.9836,
+            2.6864
+           ],
+           [
+            13.0,
+            3.0
+           ],
+           [
+            12.9836,
+            3.3136
+           ],
+           [
+            12.9344,
+            3.6237
+           ],
+           [
+            12.8532,
+            3.9271
+           ],
+           [
+            12.7406,
+            4.2202
+           ],
+           [
+            12.5981,
+            4.5
+           ],
+           [
+            12.4271,
+            4.7634
+           ],
+           [
+            12.2294,
+            5.0074
+           ],
+           [
+            12.0074,
+            5.2294
+           ],
+           [
+            11.7634,
+            5.4271
+           ],
+           [
+            11.5,
+            5.5981
+           ],
+           [
+            11.2202,
+            5.7406
+           ],
+           [
+            10.9271,
+            5.8532
+           ],
+           [
+            10.6237,
+            5.9344
+           ],
+           [
+            10.3136,
+            5.9836
+           ],
+           [
+            10,
+            6
+           ],
+           [
+            0,
+            6
+           ]
+          ],
+          "fill": "#F2B33D"
+         }
+        ],
+        "arcs": [
+         {
+          "c": [
+           10,
+           3.0
+          ],
+          "r": 3.0,
+          "from": -90,
+          "to": 90,
+          "col": "#E5484D",
+          "w": 1.8
+         }
+        ],
+        "segs": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           10,
+           0
+          ],
+          "c": "#23264A",
+          "w": 1.6,
+          "side": 1,
+          "t": "10 cm",
+          "tc": "#23264A"
+         },
+         {
+          "a": [
+           10,
+           6
+          ],
+          "b": [
+           0,
+           6
+          ],
+          "c": "#23264A",
+          "w": 1.6,
+          "side": 1
+         },
+         {
+          "a": [
+           0,
+           6
+          ],
+          "b": [
+           0,
+           0
+          ],
+          "c": "#23264A",
+          "w": 1.6,
+          "side": 1
+         },
+         {
+          "a": [
+           10,
+           0
+          ],
+          "b": [
+           10,
+           6
+          ],
+          "c": "#8A93B0",
+          "w": 0.9,
+          "dash": true,
+          "t": "6 cm",
+          "side": -1,
+          "tc": "#23264A"
+         }
+        ],
+        "pts": [
+         {
+          "n": "o",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "",
+          "dot": false
+         }
+        ],
+        "box": [
+         [
+          0,
+          0
+         ],
+         [
+          13.0,
+          6
+         ]
+        ],
+        "pad": 2.5,
+        "aspect": 1.6
+       }
+      }
+     },
+     "wedo": {
+      "q": "A rectangle 12 cm by 8 cm has a semicircle on one 8 cm end. Find its area to 1 d.p.",
+      "steps": [
+       "12 × 8 = 96",
+       "½ × π × 4² = 8π = 25.13…",
+       "96 + 25.13… = 121.1 cm²"
+      ],
+      "graph": {
+       "circ": {
+        "polys": [
+         {
+          "p": [
+           [
+            0,
+            0
+           ],
+           [
+            12.0,
+            0.0
+           ],
+           [
+            12.4181,
+            0.0219
+           ],
+           [
+            12.8316,
+            0.0874
+           ],
+           [
+            13.2361,
+            0.1958
+           ],
+           [
+            13.6269,
+            0.3458
+           ],
+           [
+            14.0,
+            0.5359
+           ],
+           [
+            14.3511,
+            0.7639
+           ],
+           [
+            14.6765,
+            1.0274
+           ],
+           [
+            14.9726,
+            1.3235
+           ],
+           [
+            15.2361,
+            1.6489
+           ],
+           [
+            15.4641,
+            2.0
+           ],
+           [
+            15.6542,
+            2.3731
+           ],
+           [
+            15.8042,
+            2.7639
+           ],
+           [
+            15.9126,
+            3.1684
+           ],
+           [
+            15.9781,
+            3.5819
+           ],
+           [
+            16.0,
+            4.0
+           ],
+           [
+            15.9781,
+            4.4181
+           ],
+           [
+            15.9126,
+            4.8316
+           ],
+           [
+            15.8042,
+            5.2361
+           ],
+           [
+            15.6542,
+            5.6269
+           ],
+           [
+            15.4641,
+            6.0
+           ],
+           [
+            15.2361,
+            6.3511
+           ],
+           [
+            14.9726,
+            6.6765
+           ],
+           [
+            14.6765,
+            6.9726
+           ],
+           [
+            14.3511,
+            7.2361
+           ],
+           [
+            14.0,
+            7.4641
+           ],
+           [
+            13.6269,
+            7.6542
+           ],
+           [
+            13.2361,
+            7.8042
+           ],
+           [
+            12.8316,
+            7.9126
+           ],
+           [
+            12.4181,
+            7.9781
+           ],
+           [
+            12,
+            8
+           ],
+           [
+            0,
+            8
+           ]
+          ],
+          "fill": "#F2B33D"
+         }
+        ],
+        "arcs": [
+         {
+          "c": [
+           12,
+           4.0
+          ],
+          "r": 4.0,
+          "from": -90,
+          "to": 90,
+          "col": "#E5484D",
+          "w": 1.8
+         }
+        ],
+        "segs": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           12,
+           0
+          ],
+          "c": "#23264A",
+          "w": 1.6,
+          "side": 1,
+          "t": "12 cm",
+          "tc": "#23264A"
+         },
+         {
+          "a": [
+           12,
+           8
+          ],
+          "b": [
+           0,
+           8
+          ],
+          "c": "#23264A",
+          "w": 1.6,
+          "side": 1
+         },
+         {
+          "a": [
+           0,
+           8
+          ],
+          "b": [
+           0,
+           0
+          ],
+          "c": "#23264A",
+          "w": 1.6,
+          "side": 1
+         },
+         {
+          "a": [
+           12,
+           0
+          ],
+          "b": [
+           12,
+           8
+          ],
+          "c": "#8A93B0",
+          "w": 0.9,
+          "dash": true,
+          "t": "8 cm",
+          "side": -1,
+          "tc": "#23264A"
+         }
+        ],
+        "pts": [
+         {
+          "n": "o",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "",
+          "dot": false
+         }
+        ],
+        "box": [
+         [
+          0,
+          0
+         ],
+         [
+          16.0,
+          8
+         ]
+        ],
+        "pad": 2.5,
+        "aspect": 1.6
+       }
+      }
+     }
+    },
+    {
+     "change": "a quarter circle cut out.",
+     "method": {
+      "title": "Area with a quarter circle cut out",
+      "steps": [
+       [
+        "Area of the square.",
+        "10 × 10 = 100"
+       ],
+       [
+        "Area of the quarter circle.",
+        "¼ × π × 10² = 25π = 78.53…"
+       ],
+       [
+        "Subtract, then round.",
+        "100 − 78.53… = 21.5 cm²"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A quarter circle of radius 10 cm is cut from a corner of a 10 cm square. Find the area left, to 1 d.p.",
+      "steps": [
+       "10 × 10 = 100",
+       "¼ × π × 10² = 25π = 78.53…",
+       "100 − 78.53… = 21.5 cm²"
+      ],
+      "graph": {
+       "circ": {
+        "polys": [
+         {
+          "p": [
+           [
+            0,
+            0
+           ],
+           [
+            10.0,
+            0.0
+           ],
+           [
+            8.9547,
+            0.0548
+           ],
+           [
+            7.9209,
+            0.2185
+           ],
+           [
+            6.9098,
+            0.4894
+           ],
+           [
+            5.9326,
+            0.8645
+           ],
+           [
+            5.0,
+            1.3397
+           ],
+           [
+            4.1221,
+            1.9098
+           ],
+           [
+            3.3087,
+            2.5686
+           ],
+           [
+            2.5686,
+            3.3087
+           ],
+           [
+            1.9098,
+            4.1221
+           ],
+           [
+            1.3397,
+            5.0
+           ],
+           [
+            0.8645,
+            5.9326
+           ],
+           [
+            0.4894,
+            6.9098
+           ],
+           [
+            0.2185,
+            7.9209
+           ],
+           [
+            0.0548,
+            8.9547
+           ],
+           [
+            0,
+            10
+           ]
+          ],
+          "fill": "#F2B33D"
+         }
+        ],
+        "arcs": [
+         {
+          "c": [
+           10,
+           10
+          ],
+          "r": 10,
+          "from": 180,
+          "to": 270,
+          "col": "#E5484D",
+          "w": 1.8
+         }
+        ],
+        "segs": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           10,
+           0
+          ],
+          "c": "#23264A",
+          "w": 1.6,
+          "side": 1,
+          "t": "10 cm",
+          "tc": "#23264A"
+         },
+         {
+          "a": [
+           0,
+           10
+          ],
+          "b": [
+           0,
+           0
+          ],
+          "c": "#23264A",
+          "w": 1.6,
+          "side": 1,
+          "t": "10 cm",
+          "tc": "#23264A"
+         }
+        ],
+        "pts": [
+         {
+          "n": "o",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "",
+          "dot": false
+         }
+        ],
+        "box": [
+         [
+          0,
+          0
+         ],
+         [
+          10.0,
+          10
+         ]
+        ],
+        "pad": 2.5,
+        "aspect": 1.1
+       }
+      }
+     },
+     "wedo": {
+      "q": "A quarter circle of radius 8 cm is cut from a corner of an 8 cm square. Find the area left, to 1 d.p.",
+      "steps": [
+       "8 × 8 = 64",
+       "¼ × π × 8² = 16π = 50.26…",
+       "64 − 50.26… = 13.7 cm²"
+      ],
+      "graph": {
+       "circ": {
+        "polys": [
+         {
+          "p": [
+           [
+            0,
+            0
+           ],
+           [
+            8.0,
+            0.0
+           ],
+           [
+            7.1638,
+            0.0438
+           ],
+           [
+            6.3367,
+            0.1748
+           ],
+           [
+            5.5279,
+            0.3915
+           ],
+           [
+            4.7461,
+            0.6916
+           ],
+           [
+            4.0,
+            1.0718
+           ],
+           [
+            3.2977,
+            1.5279
+           ],
+           [
+            2.647,
+            2.0548
+           ],
+           [
+            2.0548,
+            2.647
+           ],
+           [
+            1.5279,
+            3.2977
+           ],
+           [
+            1.0718,
+            4.0
+           ],
+           [
+            0.6916,
+            4.7461
+           ],
+           [
+            0.3915,
+            5.5279
+           ],
+           [
+            0.1748,
+            6.3367
+           ],
+           [
+            0.0438,
+            7.1638
+           ],
+           [
+            0,
+            8
+           ]
+          ],
+          "fill": "#F2B33D"
+         }
+        ],
+        "arcs": [
+         {
+          "c": [
+           8,
+           8
+          ],
+          "r": 8,
+          "from": 180,
+          "to": 270,
+          "col": "#E5484D",
+          "w": 1.8
+         }
+        ],
+        "segs": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           8,
+           0
+          ],
+          "c": "#23264A",
+          "w": 1.6,
+          "side": 1,
+          "t": "8 cm",
+          "tc": "#23264A"
+         },
+         {
+          "a": [
+           0,
+           8
+          ],
+          "b": [
+           0,
+           0
+          ],
+          "c": "#23264A",
+          "w": 1.6,
+          "side": 1,
+          "t": "8 cm",
+          "tc": "#23264A"
+         }
+        ],
+        "pts": [
+         {
+          "n": "o",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "",
+          "dot": false
+         }
+        ],
+        "box": [
+         [
+          0,
+          0
+         ],
+         [
+          8.0,
+          8
+         ]
+        ],
+        "pad": 2.5,
+        "aspect": 1.1
+       }
+      }
+     }
+    },
+    {
+     "change": "four corners make a circle.",
+     "method": {
+      "title": "Four corners at once",
+      "steps": [
+       [
+        "Area of the rectangle.",
+        "20 × 14 = 280"
+       ],
+       [
+        "The four quarter circles make one whole circle.",
+        "π × 5² = 78.53…"
+       ],
+       [
+        "Subtract, then round.",
+        "280 − 78.53… = 201.5 cm²"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Quarter circles of radius 5 cm are cut from each corner of a 20 cm by 14 cm rectangle. Find the area left, to 1 d.p.",
+      "steps": [
+       "20 × 14 = 280",
+       "π × 5² = 78.53…",
+       "280 − 78.53… = 201.5 cm²"
+      ],
+      "graph": {
+       "circ": {
+        "polys": [
+         {
+          "p": [
+           [
+            5,
+            0
+           ],
+           [
+            15.0,
+            0.0
+           ],
+           [
+            15.0274,
+            0.5226
+           ],
+           [
+            15.1093,
+            1.0396
+           ],
+           [
+            15.2447,
+            1.5451
+           ],
+           [
+            15.4323,
+            2.0337
+           ],
+           [
+            15.6699,
+            2.5
+           ],
+           [
+            15.9549,
+            2.9389
+           ],
+           [
+            16.2843,
+            3.3457
+           ],
+           [
+            16.6543,
+            3.7157
+           ],
+           [
+            17.0611,
+            4.0451
+           ],
+           [
+            17.5,
+            4.3301
+           ],
+           [
+            17.9663,
+            4.5677
+           ],
+           [
+            18.4549,
+            4.7553
+           ],
+           [
+            18.9604,
+            4.8907
+           ],
+           [
+            19.4774,
+            4.9726
+           ],
+           [
+            20,
+            5
+           ],
+           [
+            20.0,
+            9.0
+           ],
+           [
+            19.4774,
+            9.0274
+           ],
+           [
+            18.9604,
+            9.1093
+           ],
+           [
+            18.4549,
+            9.2447
+           ],
+           [
+            17.9663,
+            9.4323
+           ],
+           [
+            17.5,
+            9.6699
+           ],
+           [
+            17.0611,
+            9.9549
+           ],
+           [
+            16.6543,
+            10.2843
+           ],
+           [
+            16.2843,
+            10.6543
+           ],
+           [
+            15.9549,
+            11.0611
+           ],
+           [
+            15.6699,
+            11.5
+           ],
+           [
+            15.4323,
+            11.9663
+           ],
+           [
+            15.2447,
+            12.4549
+           ],
+           [
+            15.1093,
+            12.9604
+           ],
+           [
+            15.0274,
+            13.4774
+           ],
+           [
+            15,
+            14
+           ],
+           [
+            5.0,
+            14.0
+           ],
+           [
+            4.9726,
+            13.4774
+           ],
+           [
+            4.8907,
+            12.9604
+           ],
+           [
+            4.7553,
+            12.4549
+           ],
+           [
+            4.5677,
+            11.9663
+           ],
+           [
+            4.3301,
+            11.5
+           ],
+           [
+            4.0451,
+            11.0611
+           ],
+           [
+            3.7157,
+            10.6543
+           ],
+           [
+            3.3457,
+            10.2843
+           ],
+           [
+            2.9389,
+            9.9549
+           ],
+           [
+            2.5,
+            9.6699
+           ],
+           [
+            2.0337,
+            9.4323
+           ],
+           [
+            1.5451,
+            9.2447
+           ],
+           [
+            1.0396,
+            9.1093
+           ],
+           [
+            0.5226,
+            9.0274
+           ],
+           [
+            0,
+            9
+           ],
+           [
+            0.0,
+            5.0
+           ],
+           [
+            0.5226,
+            4.9726
+           ],
+           [
+            1.0396,
+            4.8907
+           ],
+           [
+            1.5451,
+            4.7553
+           ],
+           [
+            2.0337,
+            4.5677
+           ],
+           [
+            2.5,
+            4.3301
+           ],
+           [
+            2.9389,
+            4.0451
+           ],
+           [
+            3.3457,
+            3.7157
+           ],
+           [
+            3.7157,
+            3.3457
+           ],
+           [
+            4.0451,
+            2.9389
+           ],
+           [
+            4.3301,
+            2.5
+           ],
+           [
+            4.5677,
+            2.0337
+           ],
+           [
+            4.7553,
+            1.5451
+           ],
+           [
+            4.8907,
+            1.0396
+           ],
+           [
+            4.9726,
+            0.5226
+           ]
+          ],
+          "fill": "#F2B33D"
+         }
+        ],
+        "arcs": [
+         {
+          "c": [
+           20,
+           0
+          ],
+          "r": 5,
+          "from": 90,
+          "to": 180,
+          "col": "#E5484D",
+          "w": 1.8
+         },
+         {
+          "c": [
+           20,
+           14
+          ],
+          "r": 5,
+          "from": 180,
+          "to": 270,
+          "col": "#E5484D",
+          "w": 1.8
+         },
+         {
+          "c": [
+           0,
+           14
+          ],
+          "r": 5,
+          "from": 270,
+          "to": 360,
+          "col": "#E5484D",
+          "w": 1.8
+         },
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 5,
+          "from": 0,
+          "to": 90,
+          "col": "#E5484D",
+          "w": 1.8
+         }
+        ],
+        "segs": [
+         {
+          "a": [
+           5,
+           0
+          ],
+          "b": [
+           15,
+           0
+          ],
+          "c": "#23264A",
+          "w": 1.6,
+          "side": 1
+         },
+         {
+          "a": [
+           20,
+           5
+          ],
+          "b": [
+           20,
+           9
+          ],
+          "c": "#23264A",
+          "w": 1.6,
+          "side": 1
+         },
+         {
+          "a": [
+           15,
+           14
+          ],
+          "b": [
+           5,
+           14
+          ],
+          "c": "#23264A",
+          "w": 1.6,
+          "side": 1
+         },
+         {
+          "a": [
+           0,
+           9
+          ],
+          "b": [
+           0,
+           5
+          ],
+          "c": "#23264A",
+          "w": 1.6,
+          "side": 1
+         },
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           20,
+           0
+          ],
+          "c": "#8A93B0",
+          "w": 0.9,
+          "dash": true,
+          "t": "20 cm",
+          "side": 1,
+          "tc": "#23264A"
+         },
+         {
+          "a": [
+           20,
+           0
+          ],
+          "b": [
+           20,
+           14
+          ],
+          "c": "#8A93B0",
+          "w": 0.9,
+          "dash": true,
+          "t": "14 cm",
+          "side": 1,
+          "tc": "#23264A"
+         }
+        ],
+        "pts": [
+         {
+          "n": "o",
+          "at": [
+           5,
+           0
+          ],
+          "lab": "",
+          "dot": false
+         }
+        ],
+        "box": [
+         [
+          0,
+          0
+         ],
+         [
+          20,
+          14
+         ]
+        ],
+        "pad": 2.5,
+        "aspect": 1.4
+       }
+      }
+     },
+     "wedo": {
+      "q": "Quarter circles of radius 3 cm are cut from each corner of a 16 cm by 10 cm rectangle. Find the area left, to 1 d.p.",
+      "steps": [
+       "16 × 10 = 160",
+       "π × 3² = 28.27…",
+       "160 − 28.27… = 131.7 cm²"
+      ],
+      "graph": {
+       "circ": {
+        "polys": [
+         {
+          "p": [
+           [
+            3,
+            0
+           ],
+           [
+            13.0,
+            0.0
+           ],
+           [
+            13.0164,
+            0.3136
+           ],
+           [
+            13.0656,
+            0.6237
+           ],
+           [
+            13.1468,
+            0.9271
+           ],
+           [
+            13.2594,
+            1.2202
+           ],
+           [
+            13.4019,
+            1.5
+           ],
+           [
+            13.5729,
+            1.7634
+           ],
+           [
+            13.7706,
+            2.0074
+           ],
+           [
+            13.9926,
+            2.2294
+           ],
+           [
+            14.2366,
+            2.4271
+           ],
+           [
+            14.5,
+            2.5981
+           ],
+           [
+            14.7798,
+            2.7406
+           ],
+           [
+            15.0729,
+            2.8532
+           ],
+           [
+            15.3763,
+            2.9344
+           ],
+           [
+            15.6864,
+            2.9836
+           ],
+           [
+            16,
+            3
+           ],
+           [
+            16.0,
+            7.0
+           ],
+           [
+            15.6864,
+            7.0164
+           ],
+           [
+            15.3763,
+            7.0656
+           ],
+           [
+            15.0729,
+            7.1468
+           ],
+           [
+            14.7798,
+            7.2594
+           ],
+           [
+            14.5,
+            7.4019
+           ],
+           [
+            14.2366,
+            7.5729
+           ],
+           [
+            13.9926,
+            7.7706
+           ],
+           [
+            13.7706,
+            7.9926
+           ],
+           [
+            13.5729,
+            8.2366
+           ],
+           [
+            13.4019,
+            8.5
+           ],
+           [
+            13.2594,
+            8.7798
+           ],
+           [
+            13.1468,
+            9.0729
+           ],
+           [
+            13.0656,
+            9.3763
+           ],
+           [
+            13.0164,
+            9.6864
+           ],
+           [
+            13,
+            10
+           ],
+           [
+            3.0,
+            10.0
+           ],
+           [
+            2.9836,
+            9.6864
+           ],
+           [
+            2.9344,
+            9.3763
+           ],
+           [
+            2.8532,
+            9.0729
+           ],
+           [
+            2.7406,
+            8.7798
+           ],
+           [
+            2.5981,
+            8.5
+           ],
+           [
+            2.4271,
+            8.2366
+           ],
+           [
+            2.2294,
+            7.9926
+           ],
+           [
+            2.0074,
+            7.7706
+           ],
+           [
+            1.7634,
+            7.5729
+           ],
+           [
+            1.5,
+            7.4019
+           ],
+           [
+            1.2202,
+            7.2594
+           ],
+           [
+            0.9271,
+            7.1468
+           ],
+           [
+            0.6237,
+            7.0656
+           ],
+           [
+            0.3136,
+            7.0164
+           ],
+           [
+            0,
+            7
+           ],
+           [
+            0.0,
+            3.0
+           ],
+           [
+            0.3136,
+            2.9836
+           ],
+           [
+            0.6237,
+            2.9344
+           ],
+           [
+            0.9271,
+            2.8532
+           ],
+           [
+            1.2202,
+            2.7406
+           ],
+           [
+            1.5,
+            2.5981
+           ],
+           [
+            1.7634,
+            2.4271
+           ],
+           [
+            2.0074,
+            2.2294
+           ],
+           [
+            2.2294,
+            2.0074
+           ],
+           [
+            2.4271,
+            1.7634
+           ],
+           [
+            2.5981,
+            1.5
+           ],
+           [
+            2.7406,
+            1.2202
+           ],
+           [
+            2.8532,
+            0.9271
+           ],
+           [
+            2.9344,
+            0.6237
+           ],
+           [
+            2.9836,
+            0.3136
+           ]
+          ],
+          "fill": "#F2B33D"
+         }
+        ],
+        "arcs": [
+         {
+          "c": [
+           16,
+           0
+          ],
+          "r": 3,
+          "from": 90,
+          "to": 180,
+          "col": "#E5484D",
+          "w": 1.8
+         },
+         {
+          "c": [
+           16,
+           10
+          ],
+          "r": 3,
+          "from": 180,
+          "to": 270,
+          "col": "#E5484D",
+          "w": 1.8
+         },
+         {
+          "c": [
+           0,
+           10
+          ],
+          "r": 3,
+          "from": 270,
+          "to": 360,
+          "col": "#E5484D",
+          "w": 1.8
+         },
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 3,
+          "from": 0,
+          "to": 90,
+          "col": "#E5484D",
+          "w": 1.8
+         }
+        ],
+        "segs": [
+         {
+          "a": [
+           3,
+           0
+          ],
+          "b": [
+           13,
+           0
+          ],
+          "c": "#23264A",
+          "w": 1.6,
+          "side": 1
+         },
+         {
+          "a": [
+           16,
+           3
+          ],
+          "b": [
+           16,
+           7
+          ],
+          "c": "#23264A",
+          "w": 1.6,
+          "side": 1
+         },
+         {
+          "a": [
+           13,
+           10
+          ],
+          "b": [
+           3,
+           10
+          ],
+          "c": "#23264A",
+          "w": 1.6,
+          "side": 1
+         },
+         {
+          "a": [
+           0,
+           7
+          ],
+          "b": [
+           0,
+           3
+          ],
+          "c": "#23264A",
+          "w": 1.6,
+          "side": 1
+         },
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           16,
+           0
+          ],
+          "c": "#8A93B0",
+          "w": 0.9,
+          "dash": true,
+          "t": "16 cm",
+          "side": 1,
+          "tc": "#23264A"
+         },
+         {
+          "a": [
+           16,
+           0
+          ],
+          "b": [
+           16,
+           10
+          ],
+          "c": "#8A93B0",
+          "w": 0.9,
+          "dash": true,
+          "t": "10 cm",
+          "side": 1,
+          "tc": "#23264A"
+         }
+        ],
+        "pts": [
+         {
+          "n": "o",
+          "at": [
+           3,
+           0
+          ],
+          "lab": "",
+          "dot": false
+         }
+        ],
+        "box": [
+         [
+          0,
+          0
+         ],
+         [
+          16,
+          10
+         ]
+        ],
+        "pad": 2.5,
+        "aspect": 1.4
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "Split the shape into pieces you {know}. Pieces stuck on are {added}; pieces cut out are {subtracted}. Four quarter circles of the same radius make one whole {circle}.",
+    "extra": [
+     "multiplied",
+     "semicircle",
+     "ignored"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "A 10 cm square has a semicircle on one side. Its area is…",
+     "opts": [
+      "100 + 12.5π cm²",
+      "100 + 25π cm²",
+      "100 + 5π cm²",
+      "100 + 50π cm²"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ ½ × π × 5²",
+      "That's a whole circle of radius 5",
+      "That's the arc: half of 10π",
+      "Used 10 as the radius"
+     ],
+     "notes": "Radius 5, not 10."
+    },
+    {
+     "q": "Quarter circles of radius 2 cm are cut from all four corners of a rectangle. The total area cut out is…",
+     "opts": [
+      "4π cm²",
+      "16π cm²",
+      "π cm²",
+      "8π cm²"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ Four quarters make one circle: π × 2²",
+      "Four whole circles",
+      "Only one quarter circle",
+      "4 × 2π: doubled instead of squaring"
+     ],
+     "notes": ""
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Tom",
+     "task": "A rectangle 10 cm by 6 cm has a semicircle on one 6 cm end. Find its area to 1 d.p.",
+     "lines": [
+      "rectangle: 10 × 6 = 60",
+      "semicircle: ½ × π × 6² = 56.5",
+      "total: 116.5 cm²"
+     ],
+     "wrong": 1,
+     "why": "6 cm is the semicircle's diameter. Its radius is 3 cm, so its area is ½ × π × 3² = 14.1 cm². Total 74.1 cm².",
+     "fix": [
+      "rectangle: 10 × 6 = 60",
+      "semicircle: ½ × π × 3² = 14.1",
+      "total: 74.1 cm²"
+     ],
+     "graph": {
+      "circ": {
+       "polys": [
+        {
+         "p": [
+          [
+           0,
+           0
+          ],
+          [
+           10.0,
+           0.0
+          ],
+          [
+           10.3136,
+           0.0164
+          ],
+          [
+           10.6237,
+           0.0656
+          ],
+          [
+           10.9271,
+           0.1468
+          ],
+          [
+           11.2202,
+           0.2594
+          ],
+          [
+           11.5,
+           0.4019
+          ],
+          [
+           11.7634,
+           0.5729
+          ],
+          [
+           12.0074,
+           0.7706
+          ],
+          [
+           12.2294,
+           0.9926
+          ],
+          [
+           12.4271,
+           1.2366
+          ],
+          [
+           12.5981,
+           1.5
+          ],
+          [
+           12.7406,
+           1.7798
+          ],
+          [
+           12.8532,
+           2.0729
+          ],
+          [
+           12.9344,
+           2.3763
+          ],
+          [
+           12.9836,
+           2.6864
+          ],
+          [
+           13.0,
+           3.0
+          ],
+          [
+           12.9836,
+           3.3136
+          ],
+          [
+           12.9344,
+           3.6237
+          ],
+          [
+           12.8532,
+           3.9271
+          ],
+          [
+           12.7406,
+           4.2202
+          ],
+          [
+           12.5981,
+           4.5
+          ],
+          [
+           12.4271,
+           4.7634
+          ],
+          [
+           12.2294,
+           5.0074
+          ],
+          [
+           12.0074,
+           5.2294
+          ],
+          [
+           11.7634,
+           5.4271
+          ],
+          [
+           11.5,
+           5.5981
+          ],
+          [
+           11.2202,
+           5.7406
+          ],
+          [
+           10.9271,
+           5.8532
+          ],
+          [
+           10.6237,
+           5.9344
+          ],
+          [
+           10.3136,
+           5.9836
+          ],
+          [
+           10,
+           6
+          ],
+          [
+           0,
+           6
+          ]
+         ],
+         "fill": "#F2B33D"
+        }
+       ],
+       "arcs": [
+        {
+         "c": [
+          10,
+          3.0
+         ],
+         "r": 3.0,
+         "from": -90,
+         "to": 90,
+         "col": "#E5484D",
+         "w": 1.8
+        }
+       ],
+       "segs": [
+        {
+         "a": [
+          0,
+          0
+         ],
+         "b": [
+          10,
+          0
+         ],
+         "c": "#23264A",
+         "w": 1.6,
+         "side": 1,
+         "t": "10 cm",
+         "tc": "#23264A"
+        },
+        {
+         "a": [
+          10,
+          6
+         ],
+         "b": [
+          0,
+          6
+         ],
+         "c": "#23264A",
+         "w": 1.6,
+         "side": 1
+        },
+        {
+         "a": [
+          0,
+          6
+         ],
+         "b": [
+          0,
+          0
+         ],
+         "c": "#23264A",
+         "w": 1.6,
+         "side": 1
+        },
+        {
+         "a": [
+          10,
+          0
+         ],
+         "b": [
+          10,
+          6
+         ],
+         "c": "#8A93B0",
+         "w": 0.9,
+         "dash": true,
+         "t": "6 cm",
+         "side": -1,
+         "tc": "#23264A"
+        }
+       ],
+       "pts": [
+        {
+         "n": "o",
+         "at": [
+          0,
+          0
+         ],
+         "lab": "",
+         "dot": false
+        }
+       ],
+       "box": [
+        [
+         0,
+         0
+        ],
+        [
+         13.0,
+         6
+        ]
+       ],
+       "pad": 2.5,
+       "aspect": 1.6
+      }
+     },
+     "notes": "Check: the semicircle looks much smaller than the rectangle, so 56.5 can't be right."
+    }
+   ],
+   "activity": {
+    "title": "Area of compound shapes",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Use the diagram. Find the area of the rectangle.",
+       "a": "140 cm²"
+      },
+      {
+       "q": "Use the diagram. Find the area of the semicircle to 1 d.p.",
+       "a": "39.3 cm²"
+      },
+      {
+       "q": "Use the diagram. Find the total area to 1 d.p.",
+       "a": "179.3 cm²"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "A quarter circle of radius 12 cm is cut from a corner of a 12 cm square. Find the area left, to 1 d.p.",
+       "a": "30.9 cm²"
+      },
+      {
+       "q": "A rectangle 20 cm by 10 cm has a semicircle on each 10 cm end. Find its area to 1 d.p.",
+       "a": "278.5 cm²"
+      },
+      {
+       "q": "A semicircle of diameter 8 cm is cut from the side of a 10 cm by 8 cm rectangle. Find the area left, to 1 d.p.",
+       "a": "54.9 cm²"
+      }
+     ],
+     "red": [
+      {
+       "q": "Quarter circles of radius 4 cm are cut from each corner of a 15 cm by 12 cm rectangle. Find the area left, to 1 d.p.",
+       "a": "129.7 cm²"
+      },
+      {
+       "q": "A right-angled triangle has sides 9 cm, 12 cm and 15 cm. A semicircle sits on its 15 cm side. Find the total area to 1 d.p.",
+       "a": "142.4 cm²"
+      },
+      {
+       "q": "A square of side 10 cm has a semicircle on every side, pointing outwards. Find its total area to 1 d.p.",
+       "a": "257.1 cm²"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "circ": {
+      "polys": [
+       {
+        "p": [
+         [
+          0,
+          0
+         ],
+         [
+          14.0,
+          0.0
+         ],
+         [
+          14.5226,
+          0.0274
+         ],
+         [
+          15.0396,
+          0.1093
+         ],
+         [
+          15.5451,
+          0.2447
+         ],
+         [
+          16.0337,
+          0.4323
+         ],
+         [
+          16.5,
+          0.6699
+         ],
+         [
+          16.9389,
+          0.9549
+         ],
+         [
+          17.3457,
+          1.2843
+         ],
+         [
+          17.7157,
+          1.6543
+         ],
+         [
+          18.0451,
+          2.0611
+         ],
+         [
+          18.3301,
+          2.5
+         ],
+         [
+          18.5677,
+          2.9663
+         ],
+         [
+          18.7553,
+          3.4549
+         ],
+         [
+          18.8907,
+          3.9604
+         ],
+         [
+          18.9726,
+          4.4774
+         ],
+         [
+          19.0,
+          5.0
+         ],
+         [
+          18.9726,
+          5.5226
+         ],
+         [
+          18.8907,
+          6.0396
+         ],
+         [
+          18.7553,
+          6.5451
+         ],
+         [
+          18.5677,
+          7.0337
+         ],
+         [
+          18.3301,
+          7.5
+         ],
+         [
+          18.0451,
+          7.9389
+         ],
+         [
+          17.7157,
+          8.3457
+         ],
+         [
+          17.3457,
+          8.7157
+         ],
+         [
+          16.9389,
+          9.0451
+         ],
+         [
+          16.5,
+          9.3301
+         ],
+         [
+          16.0337,
+          9.5677
+         ],
+         [
+          15.5451,
+          9.7553
+         ],
+         [
+          15.0396,
+          9.8907
+         ],
+         [
+          14.5226,
+          9.9726
+         ],
+         [
+          14,
+          10
+         ],
+         [
+          0,
+          10
+         ]
+        ],
+        "fill": "#F2B33D"
+       }
+      ],
+      "arcs": [
+       {
+        "c": [
+         14,
+         5.0
+        ],
+        "r": 5.0,
+        "from": -90,
+        "to": 90,
+        "col": "#E5484D",
+        "w": 1.8
+       }
+      ],
+      "segs": [
+       {
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         14,
+         0
+        ],
+        "c": "#23264A",
+        "w": 1.6,
+        "side": 1,
+        "t": "14 cm",
+        "tc": "#23264A"
+       },
+       {
+        "a": [
+         14,
+         10
+        ],
+        "b": [
+         0,
+         10
+        ],
+        "c": "#23264A",
+        "w": 1.6,
+        "side": 1
+       },
+       {
+        "a": [
+         0,
+         10
+        ],
+        "b": [
+         0,
+         0
+        ],
+        "c": "#23264A",
+        "w": 1.6,
+        "side": 1
+       },
+       {
+        "a": [
+         14,
+         0
+        ],
+        "b": [
+         14,
+         10
+        ],
+        "c": "#8A93B0",
+        "w": 0.9,
+        "dash": true,
+        "t": "10 cm",
+        "side": -1,
+        "tc": "#23264A"
+       }
+      ],
+      "pts": [
+       {
+        "n": "o",
+        "at": [
+         0,
+         0
+        ],
+        "lab": "",
+        "dot": false
+       }
+      ],
+      "box": [
+       [
+        0,
+        0
+       ],
+       [
+        19.0,
+        10
+       ]
+      ],
+      "pad": 2.5,
+      "aspect": 1.6
+     }
+    }
+   },
+   "hinge": {
+    "q": "Quarter circles of radius 3 cm are cut from each corner of a 10 cm square. The area left is…",
+    "opts": [
+     "100 − 9π cm²",
+     "100 − 36π cm²",
+     "100 − 3π cm²",
+     "100 − 12π cm²"
+    ],
+    "ans": "A",
+    "fs": "26",
+    "why": [
+     "✓ Four quarters make one circle: π × 3² = 9π",
+     "Four whole circles",
+     "Forgot to square the radius",
+     "Used 4 × 3π"
+    ],
+    "notes": "Four corners = one circle."
+   }
+  },
+  {
+   "short": "Perimeter",
+   "title": "Perimeter of sectors and compound shapes",
+   "los": "Objective 2",
+   "sectionAnim": "arcs7",
+   "concept": {
+    "title": "Arc length: a fraction of the circumference",
+    "points": [
+     "An arc is the same fraction of the circumference as the sector is of the circle: arc length = θ/360 × 2πr.",
+     "A sector's perimeter is the arc plus two radii.",
+     "For a compound shape, find the area and the perimeter separately. Area uses r² and is in cm²; perimeter uses lengths and is in cm. Leave inside edges out of the perimeter."
+    ],
+    "key": "Sector perimeter = θ/360 × 2πr + 2r",
+    "graph": {
+     "circ": {
+      "circles": [
+       {
+        "c": [
+         0,
+         0
+        ],
+        "r": 4,
+        "col": "#C9CEDA",
+        "w": 1.0,
+        "dash": true
+       }
+      ],
+      "sectors": [
+       {
+        "c": [
+         0,
+         0
+        ],
+        "r": 4,
+        "from": 0,
+        "to": 60,
+        "fill": "#F2B33D"
+       }
+      ],
+      "arcs": [
+       {
+        "c": [
+         0,
+         0
+        ],
+        "r": 4,
+        "from": 0,
+        "to": 60,
+        "col": "#E5484D",
+        "w": 1.8
+       }
+      ],
+      "segs": [
+       {
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         4.0,
+         0.0
+        ],
+        "c": "#3E7BFA",
+        "w": 1.6,
+        "t": "9 cm",
+        "side": 1,
+        "tc": "#3E7BFA"
+       },
+       {
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         2.0,
+         3.4641
+        ],
+        "c": "#3E7BFA",
+        "w": 1.6
+       }
+      ],
+      "angs": [
+       {
+        "at": [
+         0,
+         0
+        ],
+        "a": [
+         4.0,
+         0.0
+        ],
+        "b": [
+         2.0,
+         3.4641
+        ],
+        "t": "60°",
+        "c": "#0F9D8A"
+       }
+      ],
+      "texts": [],
+      "pts": [
+       {
+        "n": "O",
+        "at": [
+         0,
+         0
+        ],
+        "lab": "",
+        "dot": true
+       }
+      ],
+      "box": [
+       [
+        -4,
+        -4
+       ],
+       [
+        4,
+        4
+       ]
+      ],
+      "pad": 1.5
+     }
+    },
+    "notes": "Trace the perimeter: radius, arc, radius."
+   },
+   "pairs": [
+    {
+     "change": "a sector's perimeter.",
+     "method": {
+      "title": "Perimeter of a sector",
+      "steps": [
+       [
+        "The arc: the fraction of the circumference.",
+        "⁶⁰⁄₃₆₀ × 2 × π × 9 = 3π = 9.42…"
+       ],
+       [
+        "Add the two radii.",
+        "9.42… + 9 + 9"
+       ],
+       [
+        "Round.",
+        "27.4 cm"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A 60° sector has radius 9 cm. Find its perimeter to 1 d.p.",
+      "steps": [
+       "⁶⁰⁄₃₆₀ × 2 × π × 9 = 3π = 9.42…",
+       "9.42… + 9 + 9",
+       "27.4 cm"
+      ],
+      "graph": {
+       "circ": {
+        "circles": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "col": "#C9CEDA",
+          "w": 1.0,
+          "dash": true
+         }
+        ],
+        "sectors": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "from": 0,
+          "to": 60,
+          "fill": "#F2B33D"
+         }
+        ],
+        "arcs": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "from": 0,
+          "to": 60,
+          "col": "#E5484D",
+          "w": 1.8
+         }
+        ],
+        "segs": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           4.0,
+           0.0
+          ],
+          "c": "#3E7BFA",
+          "w": 1.6,
+          "t": "9 cm",
+          "side": 1,
+          "tc": "#3E7BFA"
+         },
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           2.0,
+           3.4641
+          ],
+          "c": "#3E7BFA",
+          "w": 1.6
+         }
+        ],
+        "angs": [
+         {
+          "at": [
+           0,
+           0
+          ],
+          "a": [
+           4.0,
+           0.0
+          ],
+          "b": [
+           2.0,
+           3.4641
+          ],
+          "t": "60°",
+          "c": "#0F9D8A"
+         }
+        ],
+        "texts": [],
+        "pts": [
+         {
+          "n": "O",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "",
+          "dot": true
+         }
+        ],
+        "box": [
+         [
+          -4,
+          -4
+         ],
+         [
+          4,
+          4
+         ]
+        ],
+        "pad": 1.5
+       }
+      }
+     },
+     "wedo": {
+      "q": "A 120° sector has radius 6 cm. Find its perimeter to 1 d.p.",
+      "steps": [
+       "¹²⁰⁄₃₆₀ × 2 × π × 6 = 4π = 12.56…",
+       "12.56… + 6 + 6",
+       "24.6 cm"
+      ],
+      "graph": {
+       "circ": {
+        "circles": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "col": "#C9CEDA",
+          "w": 1.0,
+          "dash": true
+         }
+        ],
+        "sectors": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "from": 0,
+          "to": 120,
+          "fill": "#F2B33D"
+         }
+        ],
+        "arcs": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "from": 0,
+          "to": 120,
+          "col": "#E5484D",
+          "w": 1.8
+         }
+        ],
+        "segs": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           4.0,
+           0.0
+          ],
+          "c": "#3E7BFA",
+          "w": 1.6,
+          "t": "6 cm",
+          "side": 1,
+          "tc": "#3E7BFA"
+         },
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           -2.0,
+           3.4641
+          ],
+          "c": "#3E7BFA",
+          "w": 1.6
+         }
+        ],
+        "angs": [
+         {
+          "at": [
+           0,
+           0
+          ],
+          "a": [
+           4.0,
+           0.0
+          ],
+          "b": [
+           -2.0,
+           3.4641
+          ],
+          "t": "120°",
+          "c": "#0F9D8A"
+         }
+        ],
+        "texts": [],
+        "pts": [
+         {
+          "n": "O",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "",
+          "dot": true
+         }
+        ],
+        "box": [
+         [
+          -4,
+          -4
+         ],
+         [
+          4,
+          4
+         ]
+        ],
+        "pad": 1.5
+       }
+      }
+     }
+    },
+    {
+     "change": "area and perimeter together.",
+     "method": {
+      "title": "A triangle with a semicircle",
+      "steps": [
+       [
+        "Area: the triangle plus the semicircle (radius 5).",
+        "½ × 6 × 8 + ½ × π × 5² = 24 + 12.5π = 63.3 cm²"
+       ],
+       [
+        "Perimeter: the two short sides (the 10 cm side is inside).",
+        "6 + 8 = 14"
+       ],
+       [
+        "Add the curve: half of π × 10.",
+        "14 + 5π = 29.7 cm"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A semicircle sits on the longest side of a right-angled triangle with sides 6 cm, 8 cm and 10 cm. Find the area and the perimeter of the shape, to 1 d.p.",
+      "steps": [
+       "24 + 12.5π = 63.3 cm²",
+       "6 + 8 = 14",
+       "14 + 5π = 29.7 cm"
+      ],
+      "graph": {
+       "circ": {
+        "polys": [
+         {
+          "p": [
+           [
+            0,
+            0
+           ],
+           [
+            6.0,
+            0.0
+           ],
+           [
+            6.4017,
+            0.3355
+           ],
+           [
+            6.7661,
+            0.7111
+           ],
+           [
+            7.0892,
+            1.1228
+           ],
+           [
+            7.3676,
+            1.566
+           ],
+           [
+            7.5981,
+            2.0359
+           ],
+           [
+            7.7782,
+            2.5273
+           ],
+           [
+            7.906,
+            3.0348
+           ],
+           [
+            7.98,
+            3.5529
+           ],
+           [
+            7.9994,
+            4.0759
+           ],
+           [
+            7.9641,
+            4.5981
+           ],
+           [
+            7.8744,
+            5.1137
+           ],
+           [
+            7.7313,
+            5.6171
+           ],
+           [
+            7.5363,
+            6.1028
+           ],
+           [
+            7.2917,
+            6.5655
+           ],
+           [
+            7.0,
+            7.0
+           ],
+           [
+            6.6645,
+            7.4017
+           ],
+           [
+            6.2889,
+            7.7661
+           ],
+           [
+            5.8772,
+            8.0892
+           ],
+           [
+            5.434,
+            8.3676
+           ],
+           [
+            4.9641,
+            8.5981
+           ],
+           [
+            4.4727,
+            8.7782
+           ],
+           [
+            3.9652,
+            8.906
+           ],
+           [
+            3.4471,
+            8.98
+           ],
+           [
+            2.9241,
+            8.9994
+           ],
+           [
+            2.4019,
+            8.9641
+           ],
+           [
+            1.8863,
+            8.8744
+           ],
+           [
+            1.3829,
+            8.7313
+           ],
+           [
+            0.8972,
+            8.5363
+           ],
+           [
+            0.4345,
+            8.2917
+           ],
+           [
+            0,
+            8
+           ]
+          ],
+          "fill": "#F2B33D"
+         }
+        ],
+        "arcs": [
+         {
+          "c": [
+           3.0,
+           4.0
+          ],
+          "r": 5.0,
+          "from": -53.13010235415598,
+          "to": 126.86989764584402,
+          "col": "#E5484D",
+          "w": 1.8
+         }
+        ],
+        "segs": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           6,
+           0
+          ],
+          "c": "#23264A",
+          "w": 1.6,
+          "side": 1,
+          "t": "6 cm",
+          "tc": "#23264A"
+         },
+         {
+          "a": [
+           0,
+           8
+          ],
+          "b": [
+           0,
+           0
+          ],
+          "c": "#23264A",
+          "w": 1.6,
+          "side": 1,
+          "t": "8 cm",
+          "tc": "#23264A"
+         },
+         {
+          "a": [
+           6,
+           0
+          ],
+          "b": [
+           0,
+           8
+          ],
+          "c": "#8A93B0",
+          "w": 0.9,
+          "dash": true,
+          "t": "10 cm",
+          "side": 1,
+          "tc": "#23264A"
+         }
+        ],
+        "pts": [
+         {
+          "n": "o",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "",
+          "dot": false
+         }
+        ],
+        "box": [
+         [
+          0,
+          0
+         ],
+         [
+          7.9994,
+          8.9994
+         ]
+        ],
+        "pad": 2.5,
+        "aspect": 1.5
+       }
+      }
+     },
+     "wedo": {
+      "q": "A semicircle sits on the longest side of a right-angled triangle with sides 5 cm, 12 cm and 13 cm. Find the area and the perimeter of the shape, to 1 d.p.",
+      "steps": [
+       "30 + 21.125π = 96.4 cm²",
+       "5 + 12 = 17",
+       "17 + 6.5π = 37.4 cm"
+      ],
+      "graph": {
+       "circ": {
+        "polys": [
+         {
+          "p": [
+           [
+            0,
+            0
+           ],
+           [
+            5.0,
+            0.0
+           ],
+           [
+            5.6135,
+            0.2942
+           ],
+           [
+            6.1928,
+            0.6509
+           ],
+           [
+            6.7317,
+            1.0662
+           ],
+           [
+            7.2243,
+            1.5356
+           ],
+           [
+            7.6651,
+            2.0538
+           ],
+           [
+            8.0493,
+            2.6154
+           ],
+           [
+            8.3726,
+            3.214
+           ],
+           [
+            8.6317,
+            3.8431
+           ],
+           [
+            8.8236,
+            4.4958
+           ],
+           [
+            8.9462,
+            5.1651
+           ],
+           [
+            8.9981,
+            5.8434
+           ],
+           [
+            8.9789,
+            6.5235
+           ],
+           [
+            8.8887,
+            7.1979
+           ],
+           [
+            8.7285,
+            7.8591
+           ],
+           [
+            8.5,
+            8.5
+           ],
+           [
+            8.2058,
+            9.1135
+           ],
+           [
+            7.8491,
+            9.6928
+           ],
+           [
+            7.4338,
+            10.2317
+           ],
+           [
+            6.9644,
+            10.7243
+           ],
+           [
+            6.4462,
+            11.1651
+           ],
+           [
+            5.8846,
+            11.5493
+           ],
+           [
+            5.286,
+            11.8726
+           ],
+           [
+            4.6569,
+            12.1317
+           ],
+           [
+            4.0042,
+            12.3236
+           ],
+           [
+            3.3349,
+            12.4462
+           ],
+           [
+            2.6566,
+            12.4981
+           ],
+           [
+            1.9765,
+            12.4789
+           ],
+           [
+            1.3021,
+            12.3887
+           ],
+           [
+            0.6409,
+            12.2285
+           ],
+           [
+            0,
+            12
+           ]
+          ],
+          "fill": "#F2B33D"
+         }
+        ],
+        "arcs": [
+         {
+          "c": [
+           2.5,
+           6.0
+          ],
+          "r": 6.5,
+          "from": -67.38013505195957,
+          "to": 112.61986494804043,
+          "col": "#E5484D",
+          "w": 1.8
+         }
+        ],
+        "segs": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           5,
+           0
+          ],
+          "c": "#23264A",
+          "w": 1.6,
+          "side": 1,
+          "t": "5 cm",
+          "tc": "#23264A"
+         },
+         {
+          "a": [
+           0,
+           12
+          ],
+          "b": [
+           0,
+           0
+          ],
+          "c": "#23264A",
+          "w": 1.6,
+          "side": 1,
+          "t": "12 cm",
+          "tc": "#23264A"
+         },
+         {
+          "a": [
+           5,
+           0
+          ],
+          "b": [
+           0,
+           12
+          ],
+          "c": "#8A93B0",
+          "w": 0.9,
+          "dash": true,
+          "t": "13 cm",
+          "side": 1,
+          "tc": "#23264A"
+         }
+        ],
+        "pts": [
+         {
+          "n": "o",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "",
+          "dot": false
+         }
+        ],
+        "box": [
+         [
+          0,
+          0
+         ],
+         [
+          8.9981,
+          12.4981
+         ]
+        ],
+        "pad": 2.5,
+        "aspect": 1.5
+       }
+      }
+     }
+    },
+    {
+     "change": "a leaf: rearranging.",
+     "method": {
+      "title": "The leaf",
+      "steps": [
+       [
+        "The two quarter circles overlap in the leaf.",
+        "2 × ¼ × π × 10² = 50π"
+       ],
+       [
+        "That counts the leaf twice and the rest of the square once: take the square away.",
+        "50π − 100 = 57.1 cm²"
+       ],
+       [
+        "The perimeter is two quarter arcs.",
+        "2 × ¼ × 2 × π × 10 = 10π = 31.4 cm"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Two quarter circles of radius 10 cm are drawn from opposite corners of a 10 cm square. Find the area and the perimeter of the leaf where they overlap, to 1 d.p.",
+      "steps": [
+       "2 × ¼ × π × 10² = 50π",
+       "50π − 100 = 57.1 cm²",
+       "10π = 31.4 cm"
+      ],
+      "graph": {
+       "circ": {
+        "polys": [
+         {
+          "p": [
+           [
+            10.0,
+            0.0
+           ],
+           [
+            9.9786,
+            0.654
+           ],
+           [
+            9.9144,
+            1.3053
+           ],
+           [
+            9.8079,
+            1.9509
+           ],
+           [
+            9.6593,
+            2.5882
+           ],
+           [
+            9.4693,
+            3.2144
+           ],
+           [
+            9.2388,
+            3.8268
+           ],
+           [
+            8.9687,
+            4.4229
+           ],
+           [
+            8.6603,
+            5.0
+           ],
+           [
+            8.3147,
+            5.5557
+           ],
+           [
+            7.9335,
+            6.0876
+           ],
+           [
+            7.5184,
+            6.5935
+           ],
+           [
+            7.0711,
+            7.0711
+           ],
+           [
+            6.5935,
+            7.5184
+           ],
+           [
+            6.0876,
+            7.9335
+           ],
+           [
+            5.5557,
+            8.3147
+           ],
+           [
+            5.0,
+            8.6603
+           ],
+           [
+            4.4229,
+            8.9687
+           ],
+           [
+            3.8268,
+            9.2388
+           ],
+           [
+            3.2144,
+            9.4693
+           ],
+           [
+            2.5882,
+            9.6593
+           ],
+           [
+            1.9509,
+            9.8079
+           ],
+           [
+            1.3053,
+            9.9144
+           ],
+           [
+            0.654,
+            9.9786
+           ],
+           [
+            0.0,
+            10.0
+           ],
+           [
+            0.0214,
+            9.346
+           ],
+           [
+            0.0856,
+            8.6947
+           ],
+           [
+            0.1921,
+            8.0491
+           ],
+           [
+            0.3407,
+            7.4118
+           ],
+           [
+            0.5307,
+            6.7856
+           ],
+           [
+            0.7612,
+            6.1732
+           ],
+           [
+            1.0313,
+            5.5771
+           ],
+           [
+            1.3397,
+            5.0
+           ],
+           [
+            1.6853,
+            4.4443
+           ],
+           [
+            2.0665,
+            3.9124
+           ],
+           [
+            2.4816,
+            3.4065
+           ],
+           [
+            2.9289,
+            2.9289
+           ],
+           [
+            3.4065,
+            2.4816
+           ],
+           [
+            3.9124,
+            2.0665
+           ],
+           [
+            4.4443,
+            1.6853
+           ],
+           [
+            5.0,
+            1.3397
+           ],
+           [
+            5.5771,
+            1.0313
+           ],
+           [
+            6.1732,
+            0.7612
+           ],
+           [
+            6.7856,
+            0.5307
+           ],
+           [
+            7.4118,
+            0.3407
+           ],
+           [
+            8.0491,
+            0.1921
+           ],
+           [
+            8.6947,
+            0.0856
+           ],
+           [
+            9.346,
+            0.0214
+           ]
+          ],
+          "fill": "#F2B33D"
+         }
+        ],
+        "arcs": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 10,
+          "from": 0,
+          "to": 90,
+          "col": "#E5484D",
+          "w": 1.8
+         },
+         {
+          "c": [
+           10,
+           10
+          ],
+          "r": 10,
+          "from": 180,
+          "to": 270,
+          "col": "#E5484D",
+          "w": 1.8
+         }
+        ],
+        "segs": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           10,
+           0
+          ],
+          "c": "#23264A",
+          "w": 1.4,
+          "t": "10 cm",
+          "side": 1
+         },
+         {
+          "a": [
+           10,
+           0
+          ],
+          "b": [
+           10,
+           10
+          ],
+          "c": "#23264A",
+          "w": 1.4,
+          "t": null,
+          "side": 1
+         },
+         {
+          "a": [
+           10,
+           10
+          ],
+          "b": [
+           0,
+           10
+          ],
+          "c": "#23264A",
+          "w": 1.4,
+          "t": null,
+          "side": 1
+         },
+         {
+          "a": [
+           0,
+           10
+          ],
+          "b": [
+           0,
+           0
+          ],
+          "c": "#23264A",
+          "w": 1.4,
+          "t": null,
+          "side": 1
+         }
+        ],
+        "pts": [
+         {
+          "n": "o",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "",
+          "dot": false
+         }
+        ],
+        "box": [
+         [
+          0,
+          0
+         ],
+         [
+          10,
+          10
+         ]
+        ],
+        "pad": 2.2,
+        "aspect": 1.4
+       }
+      }
+     },
+     "wedo": {
+      "q": "Two quarter circles of radius 6 cm are drawn from opposite corners of a 6 cm square. Find the area and the perimeter of the leaf where they overlap, to 1 d.p.",
+      "steps": [
+       "2 × ¼ × π × 6² = 18π",
+       "18π − 36 = 20.5 cm²",
+       "6π = 18.8 cm"
+      ],
+      "graph": {
+       "circ": {
+        "polys": [
+         {
+          "p": [
+           [
+            6.0,
+            0.0
+           ],
+           [
+            5.9872,
+            0.3924
+           ],
+           [
+            5.9487,
+            0.7832
+           ],
+           [
+            5.8847,
+            1.1705
+           ],
+           [
+            5.7956,
+            1.5529
+           ],
+           [
+            5.6816,
+            1.9286
+           ],
+           [
+            5.5433,
+            2.2961
+           ],
+           [
+            5.3812,
+            2.6537
+           ],
+           [
+            5.1962,
+            3.0
+           ],
+           [
+            4.9888,
+            3.3334
+           ],
+           [
+            4.7601,
+            3.6526
+           ],
+           [
+            4.511,
+            3.9561
+           ],
+           [
+            4.2426,
+            4.2426
+           ],
+           [
+            3.9561,
+            4.511
+           ],
+           [
+            3.6526,
+            4.7601
+           ],
+           [
+            3.3334,
+            4.9888
+           ],
+           [
+            3.0,
+            5.1962
+           ],
+           [
+            2.6537,
+            5.3812
+           ],
+           [
+            2.2961,
+            5.5433
+           ],
+           [
+            1.9286,
+            5.6816
+           ],
+           [
+            1.5529,
+            5.7956
+           ],
+           [
+            1.1705,
+            5.8847
+           ],
+           [
+            0.7832,
+            5.9487
+           ],
+           [
+            0.3924,
+            5.9872
+           ],
+           [
+            0.0,
+            6.0
+           ],
+           [
+            0.0128,
+            5.6076
+           ],
+           [
+            0.0513,
+            5.2168
+           ],
+           [
+            0.1153,
+            4.8295
+           ],
+           [
+            0.2044,
+            4.4471
+           ],
+           [
+            0.3184,
+            4.0714
+           ],
+           [
+            0.4567,
+            3.7039
+           ],
+           [
+            0.6188,
+            3.3463
+           ],
+           [
+            0.8038,
+            3.0
+           ],
+           [
+            1.0112,
+            2.6666
+           ],
+           [
+            1.2399,
+            2.3474
+           ],
+           [
+            1.489,
+            2.0439
+           ],
+           [
+            1.7574,
+            1.7574
+           ],
+           [
+            2.0439,
+            1.489
+           ],
+           [
+            2.3474,
+            1.2399
+           ],
+           [
+            2.6666,
+            1.0112
+           ],
+           [
+            3.0,
+            0.8038
+           ],
+           [
+            3.3463,
+            0.6188
+           ],
+           [
+            3.7039,
+            0.4567
+           ],
+           [
+            4.0714,
+            0.3184
+           ],
+           [
+            4.4471,
+            0.2044
+           ],
+           [
+            4.8295,
+            0.1153
+           ],
+           [
+            5.2168,
+            0.0513
+           ],
+           [
+            5.6076,
+            0.0128
+           ]
+          ],
+          "fill": "#F2B33D"
+         }
+        ],
+        "arcs": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 6,
+          "from": 0,
+          "to": 90,
+          "col": "#E5484D",
+          "w": 1.8
+         },
+         {
+          "c": [
+           6,
+           6
+          ],
+          "r": 6,
+          "from": 180,
+          "to": 270,
+          "col": "#E5484D",
+          "w": 1.8
+         }
+        ],
+        "segs": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           6,
+           0
+          ],
+          "c": "#23264A",
+          "w": 1.4,
+          "t": "6 cm",
+          "side": 1
+         },
+         {
+          "a": [
+           6,
+           0
+          ],
+          "b": [
+           6,
+           6
+          ],
+          "c": "#23264A",
+          "w": 1.4,
+          "t": null,
+          "side": 1
+         },
+         {
+          "a": [
+           6,
+           6
+          ],
+          "b": [
+           0,
+           6
+          ],
+          "c": "#23264A",
+          "w": 1.4,
+          "t": null,
+          "side": 1
+         },
+         {
+          "a": [
+           0,
+           6
+          ],
+          "b": [
+           0,
+           0
+          ],
+          "c": "#23264A",
+          "w": 1.4,
+          "t": null,
+          "side": 1
+         }
+        ],
+        "pts": [
+         {
+          "n": "o",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "",
+          "dot": false
+         }
+        ],
+        "box": [
+         [
+          0,
+          0
+         ],
+         [
+          6,
+          6
+         ]
+        ],
+        "pad": 2.2,
+        "aspect": 1.4
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "An arc is the same {fraction} of the circumference as the sector is of the circle. A sector's perimeter is the arc plus two {radii}. Area is measured in cm², but perimeter is a {length}, measured in {cm}.",
+    "extra": [
+     "diameters",
+     "circle",
+     "cm²"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "A 90° sector has radius 4 cm. Its arc length is…",
+     "opts": [
+      "2π cm",
+      "4π cm",
+      "8π cm",
+      "π cm"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ ¼ × 2 × π × 4",
+      "Half the circumference",
+      "The whole circumference",
+      "¼ × π × 4: used the radius as the diameter"
+     ],
+     "notes": ""
+    },
+    {
+     "q": "The perimeter of a 90° sector of radius 4 cm is…",
+     "opts": [
+      "2π + 8 cm",
+      "2π cm",
+      "2π + 4 cm",
+      "4π + 8 cm"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ Arc + two radii",
+      "Forgot the two radii",
+      "Only one radius",
+      "Used half the circumference"
+     ],
+     "notes": "Arc + two radii."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Mia",
+     "task": "A 60° sector has radius 9 cm. Find its perimeter to 1 d.p.",
+     "lines": [
+      "60/360 × π × 9² = 13.5π",
+      "13.5π + 18 = 60.4 cm"
+     ],
+     "wrong": 0,
+     "why": "π × r² gives an area, not a length. The arc is ⁶⁰⁄₃₆₀ × 2 × π × 9 = 3π = 9.42 cm, so the perimeter is 9.42 + 18 = 27.4 cm.",
+     "fix": [
+      "60/360 × 2 × π × 9 = 3π",
+      "3π + 18 = 27.4 cm"
+     ],
+     "graph": {
+      "circ": {
+       "circles": [
+        {
+         "c": [
+          0,
+          0
+         ],
+         "r": 4,
+         "col": "#C9CEDA",
+         "w": 1.0,
+         "dash": true
+        }
+       ],
+       "sectors": [
+        {
+         "c": [
+          0,
+          0
+         ],
+         "r": 4,
+         "from": 0,
+         "to": 60,
+         "fill": "#F2B33D"
+        }
+       ],
+       "arcs": [
+        {
+         "c": [
+          0,
+          0
+         ],
+         "r": 4,
+         "from": 0,
+         "to": 60,
+         "col": "#E5484D",
+         "w": 1.8
+        }
+       ],
+       "segs": [
+        {
+         "a": [
+          0,
+          0
+         ],
+         "b": [
+          4.0,
+          0.0
+         ],
+         "c": "#3E7BFA",
+         "w": 1.6,
+         "t": "9 cm",
+         "side": 1,
+         "tc": "#3E7BFA"
+        },
+        {
+         "a": [
+          0,
+          0
+         ],
+         "b": [
+          2.0,
+          3.4641
+         ],
+         "c": "#3E7BFA",
+         "w": 1.6
+        }
+       ],
+       "angs": [
+        {
+         "at": [
+          0,
+          0
+         ],
+         "a": [
+          4.0,
+          0.0
+         ],
+         "b": [
+          2.0,
+          3.4641
+         ],
+         "t": "60°",
+         "c": "#0F9D8A"
+        }
+       ],
+       "texts": [],
+       "pts": [
+        {
+         "n": "O",
+         "at": [
+          0,
+          0
+         ],
+         "lab": "",
+         "dot": true
+        }
+       ],
+       "box": [
+        [
+         -4,
+         -4
+        ],
+        [
+         4,
+         4
+        ]
+       ],
+       "pad": 1.5
+      }
+     },
+     "notes": "Perimeter uses the circumference (2πr), not the area (πr²)."
+    }
+   ],
+   "activity": {
+    "title": "Perimeter of sectors and compound shapes",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Use the diagram. Find the arc length to 1 d.p.",
+       "a": "12.6 cm"
+      },
+      {
+       "q": "Use the diagram. Find the perimeter of the sector to 1 d.p.",
+       "a": "32.6 cm"
+      },
+      {
+       "q": "Use the diagram. Find the area of the sector to 1 d.p.",
+       "a": "62.8 cm²"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "A 120° sector has radius 3 cm. Find its perimeter to 1 d.p.",
+       "a": "12.3 cm"
+      },
+      {
+       "q": "A semicircle has radius 7 cm. Find its perimeter to 1 d.p.",
+       "a": "36.0 cm"
+      },
+      {
+       "q": "A 45° sector has radius 8 cm. Write its arc length in terms of π: __π cm.",
+       "a": "2π cm"
+      }
+     ],
+     "red": [
+      {
+       "q": "A right-angled triangle has sides 9 cm, 12 cm and 15 cm, with a semicircle on its 15 cm side. Find the perimeter of the shape to 1 d.p.",
+       "a": "44.6 cm"
+      },
+      {
+       "q": "Two quarter circles of radius 8 cm are drawn from opposite corners of an 8 cm square. Find the area of the leaf where they overlap, to 1 d.p.",
+       "a": "36.5 cm²"
+      },
+      {
+       "q": "A sector of radius 6 cm has perimeter 12 + 2π cm. Find its angle.",
+       "a": "60°"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "circ": {
+      "circles": [
+       {
+        "c": [
+         0,
+         0
+        ],
+        "r": 4,
+        "col": "#C9CEDA",
+        "w": 1.0,
+        "dash": true
+       }
+      ],
+      "sectors": [
+       {
+        "c": [
+         0,
+         0
+        ],
+        "r": 4,
+        "from": 20,
+        "to": 92,
+        "fill": "#F2B33D"
+       }
+      ],
+      "arcs": [
+       {
+        "c": [
+         0,
+         0
+        ],
+        "r": 4,
+        "from": 20,
+        "to": 92,
+        "col": "#E5484D",
+        "w": 1.8
+       }
+      ],
+      "segs": [
+       {
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         3.7588,
+         1.3681
+        ],
+        "c": "#3E7BFA",
+        "w": 1.6,
+        "t": "10 cm",
+        "side": 1,
+        "tc": "#3E7BFA"
+       },
+       {
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         -0.1396,
+         3.9976
+        ],
+        "c": "#3E7BFA",
+        "w": 1.6
+       }
+      ],
+      "angs": [
+       {
+        "at": [
+         0,
+         0
+        ],
+        "a": [
+         3.7588,
+         1.3681
+        ],
+        "b": [
+         -0.1396,
+         3.9976
+        ],
+        "t": "72°",
+        "c": "#0F9D8A"
+       }
+      ],
+      "texts": [],
+      "pts": [
+       {
+        "n": "O",
+        "at": [
+         0,
+         0
+        ],
+        "lab": "",
+        "dot": true
+       }
+      ],
+      "box": [
+       [
+        -4,
+        -4
+       ],
+       [
+        4,
+        4
+       ]
+      ],
+      "pad": 1.5
+     }
+    }
+   },
+   "problem": {
+    "title": "The fan window",
+    "context": "A fan-shaped window is a 120° sector of radius 60 cm. The glass is the whole sector, and a metal frame goes all the way round its edge.",
+    "question": "(a) Find the area of the glass to 1 d.p. (b) Find the length of the frame to 1 d.p. (c) The frame costs £5 per metre. Find the cost of the frame, to the nearest penny.",
+    "think": [
+     "Area: ¹²⁰⁄₃₆₀ of π × 60².",
+     "Perimeter: the arc plus two radii.",
+     "Change cm to metres first: 100 cm = 1 metre."
+    ],
+    "graph": {
+     "circ": {
+      "circles": [
+       {
+        "c": [
+         0,
+         0
+        ],
+        "r": 4,
+        "col": "#C9CEDA",
+        "w": 1.0,
+        "dash": true
+       }
+      ],
+      "sectors": [
+       {
+        "c": [
+         0,
+         0
+        ],
+        "r": 4,
+        "from": 0,
+        "to": 120,
+        "fill": "#F2B33D"
+       }
+      ],
+      "arcs": [
+       {
+        "c": [
+         0,
+         0
+        ],
+        "r": 4,
+        "from": 0,
+        "to": 120,
+        "col": "#E5484D",
+        "w": 1.8
+       }
+      ],
+      "segs": [
+       {
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         4.0,
+         0.0
+        ],
+        "c": "#3E7BFA",
+        "w": 1.6,
+        "t": "60 cm",
+        "side": 1,
+        "tc": "#3E7BFA"
+       },
+       {
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         -2.0,
+         3.4641
+        ],
+        "c": "#3E7BFA",
+        "w": 1.6
+       }
+      ],
+      "angs": [
+       {
+        "at": [
+         0,
+         0
+        ],
+        "a": [
+         4.0,
+         0.0
+        ],
+        "b": [
+         -2.0,
+         3.4641
+        ],
+        "t": "120°",
+        "c": "#0F9D8A"
+       }
+      ],
+      "texts": [],
+      "pts": [
+       {
+        "n": "O",
+        "at": [
+         0,
+         0
+        ],
+        "lab": "",
+        "dot": true
+       }
+      ],
+      "box": [
+       [
+        -4,
+        -4
+       ],
+       [
+        4,
+        4
+       ]
+      ],
+      "pad": 1.5
+     }
+    },
+    "answer": [
+     "(a) ⅓ × π × 60² = 1200π = 3769.9 cm².",
+     "(b) ⅓ × 2 × π × 60 + 60 + 60 = 40π + 120 = 245.7 cm.",
+     "(c) 245.66… cm = 2.4566… m, × £5 = £12.28."
+    ],
+    "notes": "Part (c): using 245.7 gives £12.29; both are fine if the working is shown."
+   },
+   "hinge": {
+    "q": "A semicircle has diameter 10 cm. Its perimeter is…",
+    "opts": [
+     "5π + 10 cm",
+     "10π + 10 cm",
+     "5π cm",
+     "12.5π cm"
+    ],
+    "ans": "A",
+    "fs": "26",
+    "why": [
+     "✓ Half of 10π, plus the diameter",
+     "Used the whole circumference",
+     "Forgot the straight edge",
+     "That's the area"
+    ],
+    "notes": "Curve + straight edge."
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO1",
+    "Use the diagram. Find the area to 1 d.p.",
+    "38.3 cm²",
+    {
+     "ms": [
+      "Rectangle: 8 × 4 = 32",
+      "Semicircle: ½ × π × 2² = 2π = 6.28…",
+      "38.3 cm²"
+     ],
+     "twin": {
+      "q": "Use the diagram. Find the area to 1 d.p.",
+      "a": "46.3 cm²",
+      "ms": [
+       "Rectangle: 10 × 4 = 40",
+       "Semicircle: 2π = 6.28…",
+       "46.3 cm²"
+      ],
+      "graph": {
+       "circ": {
+        "polys": [
+         {
+          "p": [
+           [
+            0,
+            0
+           ],
+           [
+            10.0,
+            0.0
+           ],
+           [
+            10.2091,
+            0.011
+           ],
+           [
+            10.4158,
+            0.0437
+           ],
+           [
+            10.618,
+            0.0979
+           ],
+           [
+            10.8135,
+            0.1729
+           ],
+           [
+            11.0,
+            0.2679
+           ],
+           [
+            11.1756,
+            0.382
+           ],
+           [
+            11.3383,
+            0.5137
+           ],
+           [
+            11.4863,
+            0.6617
+           ],
+           [
+            11.618,
+            0.8244
+           ],
+           [
+            11.7321,
+            1.0
+           ],
+           [
+            11.8271,
+            1.1865
+           ],
+           [
+            11.9021,
+            1.382
+           ],
+           [
+            11.9563,
+            1.5842
+           ],
+           [
+            11.989,
+            1.7909
+           ],
+           [
+            12.0,
+            2.0
+           ],
+           [
+            11.989,
+            2.2091
+           ],
+           [
+            11.9563,
+            2.4158
+           ],
+           [
+            11.9021,
+            2.618
+           ],
+           [
+            11.8271,
+            2.8135
+           ],
+           [
+            11.7321,
+            3.0
+           ],
+           [
+            11.618,
+            3.1756
+           ],
+           [
+            11.4863,
+            3.3383
+           ],
+           [
+            11.3383,
+            3.4863
+           ],
+           [
+            11.1756,
+            3.618
+           ],
+           [
+            11.0,
+            3.7321
+           ],
+           [
+            10.8135,
+            3.8271
+           ],
+           [
+            10.618,
+            3.9021
+           ],
+           [
+            10.4158,
+            3.9563
+           ],
+           [
+            10.2091,
+            3.989
+           ],
+           [
+            10,
+            4
+           ],
+           [
+            0,
+            4
+           ]
+          ],
+          "fill": "#F2B33D"
+         }
+        ],
+        "arcs": [
+         {
+          "c": [
+           10,
+           2.0
+          ],
+          "r": 2.0,
+          "from": -90,
+          "to": 90,
+          "col": "#E5484D",
+          "w": 1.8
+         }
+        ],
+        "segs": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           10,
+           0
+          ],
+          "c": "#23264A",
+          "w": 1.6,
+          "side": 1,
+          "t": "10 cm",
+          "tc": "#23264A"
+         },
+         {
+          "a": [
+           10,
+           4
+          ],
+          "b": [
+           0,
+           4
+          ],
+          "c": "#23264A",
+          "w": 1.6,
+          "side": 1
+         },
+         {
+          "a": [
+           0,
+           4
+          ],
+          "b": [
+           0,
+           0
+          ],
+          "c": "#23264A",
+          "w": 1.6,
+          "side": 1
+         },
+         {
+          "a": [
+           10,
+           0
+          ],
+          "b": [
+           10,
+           4
+          ],
+          "c": "#8A93B0",
+          "w": 0.9,
+          "dash": true,
+          "t": "4 cm",
+          "side": -1,
+          "tc": "#23264A"
+         }
+        ],
+        "pts": [
+         {
+          "n": "o",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "",
+          "dot": false
+         }
+        ],
+        "box": [
+         [
+          0,
+          0
+         ],
+         [
+          12.0,
+          4
+         ]
+        ],
+        "pad": 2.5,
+        "aspect": 1.6
+       }
+      }
+     },
+     "graph": {
+      "circ": {
+       "polys": [
+        {
+         "p": [
+          [
+           0,
+           0
+          ],
+          [
+           8.0,
+           0.0
+          ],
+          [
+           8.2091,
+           0.011
+          ],
+          [
+           8.4158,
+           0.0437
+          ],
+          [
+           8.618,
+           0.0979
+          ],
+          [
+           8.8135,
+           0.1729
+          ],
+          [
+           9.0,
+           0.2679
+          ],
+          [
+           9.1756,
+           0.382
+          ],
+          [
+           9.3383,
+           0.5137
+          ],
+          [
+           9.4863,
+           0.6617
+          ],
+          [
+           9.618,
+           0.8244
+          ],
+          [
+           9.7321,
+           1.0
+          ],
+          [
+           9.8271,
+           1.1865
+          ],
+          [
+           9.9021,
+           1.382
+          ],
+          [
+           9.9563,
+           1.5842
+          ],
+          [
+           9.989,
+           1.7909
+          ],
+          [
+           10.0,
+           2.0
+          ],
+          [
+           9.989,
+           2.2091
+          ],
+          [
+           9.9563,
+           2.4158
+          ],
+          [
+           9.9021,
+           2.618
+          ],
+          [
+           9.8271,
+           2.8135
+          ],
+          [
+           9.7321,
+           3.0
+          ],
+          [
+           9.618,
+           3.1756
+          ],
+          [
+           9.4863,
+           3.3383
+          ],
+          [
+           9.3383,
+           3.4863
+          ],
+          [
+           9.1756,
+           3.618
+          ],
+          [
+           9.0,
+           3.7321
+          ],
+          [
+           8.8135,
+           3.8271
+          ],
+          [
+           8.618,
+           3.9021
+          ],
+          [
+           8.4158,
+           3.9563
+          ],
+          [
+           8.2091,
+           3.989
+          ],
+          [
+           8,
+           4
+          ],
+          [
+           0,
+           4
+          ]
+         ],
+         "fill": "#F2B33D"
+        }
+       ],
+       "arcs": [
+        {
+         "c": [
+          8,
+          2.0
+         ],
+         "r": 2.0,
+         "from": -90,
+         "to": 90,
+         "col": "#E5484D",
+         "w": 1.8
+        }
+       ],
+       "segs": [
+        {
+         "a": [
+          0,
+          0
+         ],
+         "b": [
+          8,
+          0
+         ],
+         "c": "#23264A",
+         "w": 1.6,
+         "side": 1,
+         "t": "8 cm",
+         "tc": "#23264A"
+        },
+        {
+         "a": [
+          8,
+          4
+         ],
+         "b": [
+          0,
+          4
+         ],
+         "c": "#23264A",
+         "w": 1.6,
+         "side": 1
+        },
+        {
+         "a": [
+          0,
+          4
+         ],
+         "b": [
+          0,
+          0
+         ],
+         "c": "#23264A",
+         "w": 1.6,
+         "side": 1
+        },
+        {
+         "a": [
+          8,
+          0
+         ],
+         "b": [
+          8,
+          4
+         ],
+         "c": "#8A93B0",
+         "w": 0.9,
+         "dash": true,
+         "t": "4 cm",
+         "side": -1,
+         "tc": "#23264A"
+        }
+       ],
+       "pts": [
+        {
+         "n": "o",
+         "at": [
+          0,
+          0
+         ],
+         "lab": "",
+         "dot": false
+        }
+       ],
+       "box": [
+        [
+         0,
+         0
+        ],
+        [
+         10.0,
+         4
+        ]
+       ],
+       "pad": 2.5,
+       "aspect": 1.6
+      }
+     }
+    }
+   ],
+   [
+    "LO1",
+    "A quarter circle of radius 6 cm is cut from a corner of a 6 cm square. Find the area left, to 1 d.p.",
+    "7.7 cm²",
+    {
+     "ms": [
+      "Square: 36",
+      "Quarter circle: ¼ × π × 6² = 9π = 28.27…",
+      "7.7 cm²"
+     ],
+     "twin": {
+      "q": "A quarter circle of radius 4 cm is cut from a corner of a 4 cm square. Find the area left, to 1 d.p.",
+      "a": "3.4 cm²",
+      "ms": [
+       "Square: 16",
+       "Quarter circle: 4π = 12.56…",
+       "3.4 cm²"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A 90° sector has radius 10 cm. Find its perimeter to 1 d.p.",
+    "35.7 cm",
+    {
+     "ms": [
+      "Arc: ¼ × 2 × π × 10 = 5π",
+      "Add two radii: 5π + 20",
+      "35.7 cm"
+     ],
+     "twin": {
+      "q": "A 90° sector has radius 6 cm. Find its perimeter to 1 d.p.",
+      "a": "21.4 cm",
+      "ms": [
+       "Arc: 3π",
+       "3π + 12",
+       "21.4 cm"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A 60° sector has radius 12 cm. Find its arc length, in terms of π and to 1 d.p.",
+    "4π cm; 12.6 cm",
+    {
+     "ms": [
+      "⁶⁰⁄₃₆₀ = ¹⁄₆",
+      "¹⁄₆ × 2 × π × 12 = 4π",
+      "12.6 cm"
+     ],
+     "twin": {
+      "q": "A 120° sector has radius 9 cm. Find its arc length, in terms of π and to 1 d.p.",
+      "a": "6π cm; 18.8 cm",
+      "ms": [
+       "¹²⁰⁄₃₆₀ = ¹⁄₃",
+       "¹⁄₃ × 2 × π × 9 = 6π",
+       "18.8 cm"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Explain why the four quarter circles cut from the corners of a rectangle have the same area as one circle.",
+    "Each is ¼ of a circle with the same radius, and 4 × ¼ = 1 whole circle.",
+    {
+     "ms": [
+      "Each corner is a quarter circle",
+      "All four have the same radius",
+      "4 quarters = 1 circle: πr²"
+     ],
+     "twin": {
+      "q": "Two semicircles with the same radius are cut from a shape. Explain why the area removed is πr².",
+      "a": "Two halves of the same circle make one whole circle: πr².",
+      "ms": [
+       "Each is ½ of a circle",
+       "Same radius",
+       "½ + ½ = 1 circle"
+      ]
+     }
+    }
+   ]
+  ],
+  "silver": [
+   [
+    "LO1",
+    "Use the diagram: quarter circles of radius 2 cm are cut from each corner of a 16 cm by 12 cm rectangle. Find the area left, to 1 d.p.",
+    "179.4 cm²",
+    {
+     "ms": [
+      "Rectangle: 192",
+      "Four corners = one circle: π × 2² = 12.56…",
+      "179.4 cm²"
+     ],
+     "twin": {
+      "q": "Use the diagram: quarter circles of radius 3 cm are cut from each corner of an 18 cm by 10 cm rectangle. Find the area left, to 1 d.p.",
+      "a": "151.7 cm²",
+      "ms": [
+       "Rectangle: 180",
+       "One circle: 9π = 28.27…",
+       "151.7 cm²"
+      ],
+      "graph": {
+       "circ": {
+        "polys": [
+         {
+          "p": [
+           [
+            3,
+            0
+           ],
+           [
+            15.0,
+            0.0
+           ],
+           [
+            15.0164,
+            0.3136
+           ],
+           [
+            15.0656,
+            0.6237
+           ],
+           [
+            15.1468,
+            0.9271
+           ],
+           [
+            15.2594,
+            1.2202
+           ],
+           [
+            15.4019,
+            1.5
+           ],
+           [
+            15.5729,
+            1.7634
+           ],
+           [
+            15.7706,
+            2.0074
+           ],
+           [
+            15.9926,
+            2.2294
+           ],
+           [
+            16.2366,
+            2.4271
+           ],
+           [
+            16.5,
+            2.5981
+           ],
+           [
+            16.7798,
+            2.7406
+           ],
+           [
+            17.0729,
+            2.8532
+           ],
+           [
+            17.3763,
+            2.9344
+           ],
+           [
+            17.6864,
+            2.9836
+           ],
+           [
+            18,
+            3
+           ],
+           [
+            18.0,
+            7.0
+           ],
+           [
+            17.6864,
+            7.0164
+           ],
+           [
+            17.3763,
+            7.0656
+           ],
+           [
+            17.0729,
+            7.1468
+           ],
+           [
+            16.7798,
+            7.2594
+           ],
+           [
+            16.5,
+            7.4019
+           ],
+           [
+            16.2366,
+            7.5729
+           ],
+           [
+            15.9926,
+            7.7706
+           ],
+           [
+            15.7706,
+            7.9926
+           ],
+           [
+            15.5729,
+            8.2366
+           ],
+           [
+            15.4019,
+            8.5
+           ],
+           [
+            15.2594,
+            8.7798
+           ],
+           [
+            15.1468,
+            9.0729
+           ],
+           [
+            15.0656,
+            9.3763
+           ],
+           [
+            15.0164,
+            9.6864
+           ],
+           [
+            15,
+            10
+           ],
+           [
+            3.0,
+            10.0
+           ],
+           [
+            2.9836,
+            9.6864
+           ],
+           [
+            2.9344,
+            9.3763
+           ],
+           [
+            2.8532,
+            9.0729
+           ],
+           [
+            2.7406,
+            8.7798
+           ],
+           [
+            2.5981,
+            8.5
+           ],
+           [
+            2.4271,
+            8.2366
+           ],
+           [
+            2.2294,
+            7.9926
+           ],
+           [
+            2.0074,
+            7.7706
+           ],
+           [
+            1.7634,
+            7.5729
+           ],
+           [
+            1.5,
+            7.4019
+           ],
+           [
+            1.2202,
+            7.2594
+           ],
+           [
+            0.9271,
+            7.1468
+           ],
+           [
+            0.6237,
+            7.0656
+           ],
+           [
+            0.3136,
+            7.0164
+           ],
+           [
+            0,
+            7
+           ],
+           [
+            0.0,
+            3.0
+           ],
+           [
+            0.3136,
+            2.9836
+           ],
+           [
+            0.6237,
+            2.9344
+           ],
+           [
+            0.9271,
+            2.8532
+           ],
+           [
+            1.2202,
+            2.7406
+           ],
+           [
+            1.5,
+            2.5981
+           ],
+           [
+            1.7634,
+            2.4271
+           ],
+           [
+            2.0074,
+            2.2294
+           ],
+           [
+            2.2294,
+            2.0074
+           ],
+           [
+            2.4271,
+            1.7634
+           ],
+           [
+            2.5981,
+            1.5
+           ],
+           [
+            2.7406,
+            1.2202
+           ],
+           [
+            2.8532,
+            0.9271
+           ],
+           [
+            2.9344,
+            0.6237
+           ],
+           [
+            2.9836,
+            0.3136
+           ]
+          ],
+          "fill": "#F2B33D"
+         }
+        ],
+        "arcs": [
+         {
+          "c": [
+           18,
+           0
+          ],
+          "r": 3,
+          "from": 90,
+          "to": 180,
+          "col": "#E5484D",
+          "w": 1.8
+         },
+         {
+          "c": [
+           18,
+           10
+          ],
+          "r": 3,
+          "from": 180,
+          "to": 270,
+          "col": "#E5484D",
+          "w": 1.8
+         },
+         {
+          "c": [
+           0,
+           10
+          ],
+          "r": 3,
+          "from": 270,
+          "to": 360,
+          "col": "#E5484D",
+          "w": 1.8
+         },
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 3,
+          "from": 0,
+          "to": 90,
+          "col": "#E5484D",
+          "w": 1.8
+         }
+        ],
+        "segs": [
+         {
+          "a": [
+           3,
+           0
+          ],
+          "b": [
+           15,
+           0
+          ],
+          "c": "#23264A",
+          "w": 1.6,
+          "side": 1
+         },
+         {
+          "a": [
+           18,
+           3
+          ],
+          "b": [
+           18,
+           7
+          ],
+          "c": "#23264A",
+          "w": 1.6,
+          "side": 1
+         },
+         {
+          "a": [
+           15,
+           10
+          ],
+          "b": [
+           3,
+           10
+          ],
+          "c": "#23264A",
+          "w": 1.6,
+          "side": 1
+         },
+         {
+          "a": [
+           0,
+           7
+          ],
+          "b": [
+           0,
+           3
+          ],
+          "c": "#23264A",
+          "w": 1.6,
+          "side": 1
+         },
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           18,
+           0
+          ],
+          "c": "#8A93B0",
+          "w": 0.9,
+          "dash": true,
+          "t": "18 cm",
+          "side": 1,
+          "tc": "#23264A"
+         },
+         {
+          "a": [
+           18,
+           0
+          ],
+          "b": [
+           18,
+           10
+          ],
+          "c": "#8A93B0",
+          "w": 0.9,
+          "dash": true,
+          "t": "10 cm",
+          "side": 1,
+          "tc": "#23264A"
+         }
+        ],
+        "pts": [
+         {
+          "n": "o",
+          "at": [
+           3,
+           0
+          ],
+          "lab": "",
+          "dot": false
+         }
+        ],
+        "box": [
+         [
+          0,
+          0
+         ],
+         [
+          18,
+          10
+         ]
+        ],
+        "pad": 2.5,
+        "aspect": 1.4
+       }
+      }
+     },
+     "graph": {
+      "circ": {
+       "polys": [
+        {
+         "p": [
+          [
+           2,
+           0
+          ],
+          [
+           14.0,
+           0.0
+          ],
+          [
+           14.011,
+           0.2091
+          ],
+          [
+           14.0437,
+           0.4158
+          ],
+          [
+           14.0979,
+           0.618
+          ],
+          [
+           14.1729,
+           0.8135
+          ],
+          [
+           14.2679,
+           1.0
+          ],
+          [
+           14.382,
+           1.1756
+          ],
+          [
+           14.5137,
+           1.3383
+          ],
+          [
+           14.6617,
+           1.4863
+          ],
+          [
+           14.8244,
+           1.618
+          ],
+          [
+           15.0,
+           1.7321
+          ],
+          [
+           15.1865,
+           1.8271
+          ],
+          [
+           15.382,
+           1.9021
+          ],
+          [
+           15.5842,
+           1.9563
+          ],
+          [
+           15.7909,
+           1.989
+          ],
+          [
+           16,
+           2
+          ],
+          [
+           16.0,
+           10.0
+          ],
+          [
+           15.7909,
+           10.011
+          ],
+          [
+           15.5842,
+           10.0437
+          ],
+          [
+           15.382,
+           10.0979
+          ],
+          [
+           15.1865,
+           10.1729
+          ],
+          [
+           15.0,
+           10.2679
+          ],
+          [
+           14.8244,
+           10.382
+          ],
+          [
+           14.6617,
+           10.5137
+          ],
+          [
+           14.5137,
+           10.6617
+          ],
+          [
+           14.382,
+           10.8244
+          ],
+          [
+           14.2679,
+           11.0
+          ],
+          [
+           14.1729,
+           11.1865
+          ],
+          [
+           14.0979,
+           11.382
+          ],
+          [
+           14.0437,
+           11.5842
+          ],
+          [
+           14.011,
+           11.7909
+          ],
+          [
+           14,
+           12
+          ],
+          [
+           2.0,
+           12.0
+          ],
+          [
+           1.989,
+           11.7909
+          ],
+          [
+           1.9563,
+           11.5842
+          ],
+          [
+           1.9021,
+           11.382
+          ],
+          [
+           1.8271,
+           11.1865
+          ],
+          [
+           1.7321,
+           11.0
+          ],
+          [
+           1.618,
+           10.8244
+          ],
+          [
+           1.4863,
+           10.6617
+          ],
+          [
+           1.3383,
+           10.5137
+          ],
+          [
+           1.1756,
+           10.382
+          ],
+          [
+           1.0,
+           10.2679
+          ],
+          [
+           0.8135,
+           10.1729
+          ],
+          [
+           0.618,
+           10.0979
+          ],
+          [
+           0.4158,
+           10.0437
+          ],
+          [
+           0.2091,
+           10.011
+          ],
+          [
+           0,
+           10
+          ],
+          [
+           0.0,
+           2.0
+          ],
+          [
+           0.2091,
+           1.989
+          ],
+          [
+           0.4158,
+           1.9563
+          ],
+          [
+           0.618,
+           1.9021
+          ],
+          [
+           0.8135,
+           1.8271
+          ],
+          [
+           1.0,
+           1.7321
+          ],
+          [
+           1.1756,
+           1.618
+          ],
+          [
+           1.3383,
+           1.4863
+          ],
+          [
+           1.4863,
+           1.3383
+          ],
+          [
+           1.618,
+           1.1756
+          ],
+          [
+           1.7321,
+           1.0
+          ],
+          [
+           1.8271,
+           0.8135
+          ],
+          [
+           1.9021,
+           0.618
+          ],
+          [
+           1.9563,
+           0.4158
+          ],
+          [
+           1.989,
+           0.2091
+          ]
+         ],
+         "fill": "#F2B33D"
+        }
+       ],
+       "arcs": [
+        {
+         "c": [
+          16,
+          0
+         ],
+         "r": 2,
+         "from": 90,
+         "to": 180,
+         "col": "#E5484D",
+         "w": 1.8
+        },
+        {
+         "c": [
+          16,
+          12
+         ],
+         "r": 2,
+         "from": 180,
+         "to": 270,
+         "col": "#E5484D",
+         "w": 1.8
+        },
+        {
+         "c": [
+          0,
+          12
+         ],
+         "r": 2,
+         "from": 270,
+         "to": 360,
+         "col": "#E5484D",
+         "w": 1.8
+        },
+        {
+         "c": [
+          0,
+          0
+         ],
+         "r": 2,
+         "from": 0,
+         "to": 90,
+         "col": "#E5484D",
+         "w": 1.8
+        }
+       ],
+       "segs": [
+        {
+         "a": [
+          2,
+          0
+         ],
+         "b": [
+          14,
+          0
+         ],
+         "c": "#23264A",
+         "w": 1.6,
+         "side": 1
+        },
+        {
+         "a": [
+          16,
+          2
+         ],
+         "b": [
+          16,
+          10
+         ],
+         "c": "#23264A",
+         "w": 1.6,
+         "side": 1
+        },
+        {
+         "a": [
+          14,
+          12
+         ],
+         "b": [
+          2,
+          12
+         ],
+         "c": "#23264A",
+         "w": 1.6,
+         "side": 1
+        },
+        {
+         "a": [
+          0,
+          10
+         ],
+         "b": [
+          0,
+          2
+         ],
+         "c": "#23264A",
+         "w": 1.6,
+         "side": 1
+        },
+        {
+         "a": [
+          0,
+          0
+         ],
+         "b": [
+          16,
+          0
+         ],
+         "c": "#8A93B0",
+         "w": 0.9,
+         "dash": true,
+         "t": "16 cm",
+         "side": 1,
+         "tc": "#23264A"
+        },
+        {
+         "a": [
+          16,
+          0
+         ],
+         "b": [
+          16,
+          12
+         ],
+         "c": "#8A93B0",
+         "w": 0.9,
+         "dash": true,
+         "t": "12 cm",
+         "side": 1,
+         "tc": "#23264A"
+        }
+       ],
+       "pts": [
+        {
+         "n": "o",
+         "at": [
+          2,
+          0
+         ],
+         "lab": "",
+         "dot": false
+        }
+       ],
+       "box": [
+        [
+         0,
+         0
+        ],
+        [
+         16,
+         12
+        ]
+       ],
+       "pad": 2.5,
+       "aspect": 1.4
+      }
+     }
+    }
+   ],
+   [
+    "LO1",
+    "A rectangle 12 cm by 8 cm has a semicircle on each 8 cm end. Find its area to 1 d.p.",
+    "146.3 cm²",
+    {
+     "ms": [
+      "Rectangle: 96",
+      "Two semicircles = one circle: π × 4² = 16π",
+      "146.3 cm²"
+     ],
+     "twin": {
+      "q": "A rectangle 15 cm by 6 cm has a semicircle on each 6 cm end. Find its area to 1 d.p.",
+      "a": "118.3 cm²",
+      "ms": [
+       "Rectangle: 90",
+       "One circle: 9π",
+       "118.3 cm²"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A 150° sector has radius 6 cm. Find its area and its perimeter, to 1 d.p.",
+    "47.1 cm²; 27.7 cm",
+    {
+     "ms": [
+      "Area: ¹⁵⁰⁄₃₆₀ × π × 6² = 15π = 47.1 cm²",
+      "Arc: ¹⁵⁰⁄₃₆₀ × 2 × π × 6 = 5π",
+      "Perimeter: 5π + 12 = 27.7 cm"
+     ],
+     "twin": {
+      "q": "A 240° sector has radius 3 cm. Find its area and its perimeter, to 1 d.p.",
+      "a": "18.8 cm²; 18.6 cm",
+      "ms": [
+       "Area: 6π = 18.8 cm²",
+       "Arc: 4π",
+       "Perimeter: 4π + 6 = 18.6 cm"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Use the diagram. Find the perimeter of the shape to 1 d.p.",
+    "49.7 cm",
+    {
+     "ms": [
+      "The 17 cm side is inside",
+      "Curve: ½ × π × 17 = 26.70…",
+      "8 + 15 + 26.70… = 49.7 cm"
+     ],
+     "twin": {
+      "q": "Use the diagram. Find the perimeter of the shape to 1 d.p.",
+      "a": "70.3 cm",
+      "ms": [
+       "The 25 cm side is inside",
+       "Curve: ½ × π × 25 = 39.26…",
+       "7 + 24 + 39.26… = 70.3 cm"
+      ],
+      "graph": {
+       "circ": {
+        "polys": [
+         {
+          "p": [
+           [
+            0,
+            0
+           ],
+           [
+            7.0,
+            0.0
+           ],
+           [
+            8.2352,
+            0.4316
+           ],
+           [
+            9.4185,
+            0.9899
+           ],
+           [
+            10.5369,
+            1.6689
+           ],
+           [
+            11.5782,
+            2.461
+           ],
+           [
+            12.5311,
+            3.3577
+           ],
+           [
+            13.385,
+            4.349
+           ],
+           [
+            14.1306,
+            5.4242
+           ],
+           [
+            14.7597,
+            6.5714
+           ],
+           [
+            15.2655,
+            7.7781
+           ],
+           [
+            15.6423,
+            9.0311
+           ],
+           [
+            15.8861,
+            10.3166
+           ],
+           [
+            15.9942,
+            11.6205
+           ],
+           [
+            15.9655,
+            12.9286
+           ],
+           [
+            15.8001,
+            14.2265
+           ],
+           [
+            15.5,
+            15.5
+           ],
+           [
+            15.0684,
+            16.7352
+           ],
+           [
+            14.5101,
+            17.9185
+           ],
+           [
+            13.8311,
+            19.0369
+           ],
+           [
+            13.039,
+            20.0782
+           ],
+           [
+            12.1423,
+            21.0311
+           ],
+           [
+            11.151,
+            21.885
+           ],
+           [
+            10.0758,
+            22.6306
+           ],
+           [
+            8.9286,
+            23.2597
+           ],
+           [
+            7.7219,
+            23.7655
+           ],
+           [
+            6.4689,
+            24.1423
+           ],
+           [
+            5.1834,
+            24.3861
+           ],
+           [
+            3.8795,
+            24.4942
+           ],
+           [
+            2.5714,
+            24.4655
+           ],
+           [
+            1.2735,
+            24.3001
+           ],
+           [
+            0,
+            24
+           ]
+          ],
+          "fill": "#F2B33D"
+         }
+        ],
+        "arcs": [
+         {
+          "c": [
+           3.5,
+           12.0
+          ],
+          "r": 12.5,
+          "from": -73.73979529168804,
+          "to": 106.26020470831196,
+          "col": "#E5484D",
+          "w": 1.8
+         }
+        ],
+        "segs": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           7,
+           0
+          ],
+          "c": "#23264A",
+          "w": 1.6,
+          "side": 1,
+          "t": "7 cm",
+          "tc": "#23264A"
+         },
+         {
+          "a": [
+           0,
+           24
+          ],
+          "b": [
+           0,
+           0
+          ],
+          "c": "#23264A",
+          "w": 1.6,
+          "side": 1,
+          "t": "24 cm",
+          "tc": "#23264A"
+         },
+         {
+          "a": [
+           7,
+           0
+          ],
+          "b": [
+           0,
+           24
+          ],
+          "c": "#8A93B0",
+          "w": 0.9,
+          "dash": true,
+          "t": "25 cm",
+          "side": 1,
+          "tc": "#23264A"
+         }
+        ],
+        "pts": [
+         {
+          "n": "o",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "",
+          "dot": false
+         }
+        ],
+        "box": [
+         [
+          0,
+          0
+         ],
+         [
+          15.9942,
+          24.4942
+         ]
+        ],
+        "pad": 2.5,
+        "aspect": 1.5
+       }
+      }
+     },
+     "graph": {
+      "circ": {
+       "polys": [
+        {
+         "p": [
+          [
+           0,
+           0
+          ],
+          [
+           8.0,
+           0.0
+          ],
+          [
+           8.7621,
+           0.4592
+          ],
+          [
+           9.4719,
+           0.9955
+          ],
+          [
+           10.1219,
+           1.6031
+          ],
+          [
+           10.7047,
+           2.2754
+          ],
+          [
+           11.2141,
+           3.0048
+          ],
+          [
+           11.6445,
+           3.7835
+          ],
+          [
+           11.9911,
+           4.6029
+          ],
+          [
+           12.2501,
+           5.4541
+          ],
+          [
+           12.4188,
+           6.3277
+          ],
+          [
+           12.4952,
+           7.2141
+          ],
+          [
+           12.4785,
+           8.1037
+          ],
+          [
+           12.369,
+           8.9866
+          ],
+          [
+           12.1678,
+           9.8533
+          ],
+          [
+           11.877,
+           10.6941
+          ],
+          [
+           11.5,
+           11.5
+          ],
+          [
+           11.0408,
+           12.2621
+          ],
+          [
+           10.5045,
+           12.9719
+          ],
+          [
+           9.8969,
+           13.6219
+          ],
+          [
+           9.2246,
+           14.2047
+          ],
+          [
+           8.4952,
+           14.7141
+          ],
+          [
+           7.7165,
+           15.1445
+          ],
+          [
+           6.8971,
+           15.4911
+          ],
+          [
+           6.0459,
+           15.7501
+          ],
+          [
+           5.1723,
+           15.9188
+          ],
+          [
+           4.2859,
+           15.9952
+          ],
+          [
+           3.3963,
+           15.9785
+          ],
+          [
+           2.5134,
+           15.869
+          ],
+          [
+           1.6467,
+           15.6678
+          ],
+          [
+           0.8059,
+           15.377
+          ],
+          [
+           0,
+           15
+          ]
+         ],
+         "fill": "#F2B33D"
+        }
+       ],
+       "arcs": [
+        {
+         "c": [
+          4.0,
+          7.5
+         ],
+         "r": 8.5,
+         "from": -61.92751306414704,
+         "to": 118.07248693585296,
+         "col": "#E5484D",
+         "w": 1.8
+        }
+       ],
+       "segs": [
+        {
+         "a": [
+          0,
+          0
+         ],
+         "b": [
+          8,
+          0
+         ],
+         "c": "#23264A",
+         "w": 1.6,
+         "side": 1,
+         "t": "8 cm",
+         "tc": "#23264A"
+        },
+        {
+         "a": [
+          0,
+          15
+         ],
+         "b": [
+          0,
+          0
+         ],
+         "c": "#23264A",
+         "w": 1.6,
+         "side": 1,
+         "t": "15 cm",
+         "tc": "#23264A"
+        },
+        {
+         "a": [
+          8,
+          0
+         ],
+         "b": [
+          0,
+          15
+         ],
+         "c": "#8A93B0",
+         "w": 0.9,
+         "dash": true,
+         "t": "17 cm",
+         "side": 1,
+         "tc": "#23264A"
+        }
+       ],
+       "pts": [
+        {
+         "n": "o",
+         "at": [
+          0,
+          0
+         ],
+         "lab": "",
+         "dot": false
+        }
+       ],
+       "box": [
+        [
+         0,
+         0
+        ],
+        [
+         12.4952,
+         15.9952
+        ]
+       ],
+       "pad": 2.5,
+       "aspect": 1.5
+      }
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A sector of radius 10 cm has arc length 5π cm. Find its angle.",
+    "90°",
+    {
+     "ms": [
+      "Circumference: 20π",
+      "5π ÷ 20π = ¹⁄₄",
+      "¹⁄₄ × 360 = 90°"
+     ],
+     "twin": {
+      "q": "A sector of radius 9 cm has arc length 3π cm. Find its angle.",
+      "a": "60°",
+      "ms": [
+       "Circumference: 18π",
+       "3π ÷ 18π = ¹⁄₆",
+       "60°"
+      ]
+     }
+    }
+   ]
+  ],
+  "gold": [
+   [
+    "LO2",
+    "Use the diagram: quarter circles of radius 12 cm drawn from opposite corners of a 12 cm square. Find the area and the perimeter of the leaf, to 1 d.p.",
+    "82.2 cm²; 37.7 cm",
+    {
+     "ms": [
+      "Two quarter circles: 2 × 36π = 72π",
+      "Area: 72π − 144 = 82.2 cm²",
+      "Perimeter: two quarter arcs = 12π = 37.7 cm"
+     ],
+     "twin": {
+      "q": "Use the diagram: quarter circles of radius 4 cm drawn from opposite corners of a 4 cm square. Find the area and the perimeter of the leaf, to 1 d.p.",
+      "a": "9.1 cm²; 12.6 cm",
+      "ms": [
+       "Two quarter circles: 8π",
+       "Area: 8π − 16 = 9.1 cm²",
+       "Perimeter: 4π = 12.6 cm"
+      ],
+      "graph": {
+       "circ": {
+        "polys": [
+         {
+          "p": [
+           [
+            4.0,
+            0.0
+           ],
+           [
+            3.9914,
+            0.2616
+           ],
+           [
+            3.9658,
+            0.5221
+           ],
+           [
+            3.9231,
+            0.7804
+           ],
+           [
+            3.8637,
+            1.0353
+           ],
+           [
+            3.7877,
+            1.2858
+           ],
+           [
+            3.6955,
+            1.5307
+           ],
+           [
+            3.5875,
+            1.7692
+           ],
+           [
+            3.4641,
+            2.0
+           ],
+           [
+            3.3259,
+            2.2223
+           ],
+           [
+            3.1734,
+            2.435
+           ],
+           [
+            3.0074,
+            2.6374
+           ],
+           [
+            2.8284,
+            2.8284
+           ],
+           [
+            2.6374,
+            3.0074
+           ],
+           [
+            2.435,
+            3.1734
+           ],
+           [
+            2.2223,
+            3.3259
+           ],
+           [
+            2.0,
+            3.4641
+           ],
+           [
+            1.7692,
+            3.5875
+           ],
+           [
+            1.5307,
+            3.6955
+           ],
+           [
+            1.2858,
+            3.7877
+           ],
+           [
+            1.0353,
+            3.8637
+           ],
+           [
+            0.7804,
+            3.9231
+           ],
+           [
+            0.5221,
+            3.9658
+           ],
+           [
+            0.2616,
+            3.9914
+           ],
+           [
+            0.0,
+            4.0
+           ],
+           [
+            0.0086,
+            3.7384
+           ],
+           [
+            0.0342,
+            3.4779
+           ],
+           [
+            0.0769,
+            3.2196
+           ],
+           [
+            0.1363,
+            2.9647
+           ],
+           [
+            0.2123,
+            2.7142
+           ],
+           [
+            0.3045,
+            2.4693
+           ],
+           [
+            0.4125,
+            2.2308
+           ],
+           [
+            0.5359,
+            2.0
+           ],
+           [
+            0.6741,
+            1.7777
+           ],
+           [
+            0.8266,
+            1.565
+           ],
+           [
+            0.9926,
+            1.3626
+           ],
+           [
+            1.1716,
+            1.1716
+           ],
+           [
+            1.3626,
+            0.9926
+           ],
+           [
+            1.565,
+            0.8266
+           ],
+           [
+            1.7777,
+            0.6741
+           ],
+           [
+            2.0,
+            0.5359
+           ],
+           [
+            2.2308,
+            0.4125
+           ],
+           [
+            2.4693,
+            0.3045
+           ],
+           [
+            2.7142,
+            0.2123
+           ],
+           [
+            2.9647,
+            0.1363
+           ],
+           [
+            3.2196,
+            0.0769
+           ],
+           [
+            3.4779,
+            0.0342
+           ],
+           [
+            3.7384,
+            0.0086
+           ]
+          ],
+          "fill": "#F2B33D"
+         }
+        ],
+        "arcs": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "from": 0,
+          "to": 90,
+          "col": "#E5484D",
+          "w": 1.8
+         },
+         {
+          "c": [
+           4,
+           4
+          ],
+          "r": 4,
+          "from": 180,
+          "to": 270,
+          "col": "#E5484D",
+          "w": 1.8
+         }
+        ],
+        "segs": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           4,
+           0
+          ],
+          "c": "#23264A",
+          "w": 1.4,
+          "t": "4 cm",
+          "side": 1
+         },
+         {
+          "a": [
+           4,
+           0
+          ],
+          "b": [
+           4,
+           4
+          ],
+          "c": "#23264A",
+          "w": 1.4,
+          "t": null,
+          "side": 1
+         },
+         {
+          "a": [
+           4,
+           4
+          ],
+          "b": [
+           0,
+           4
+          ],
+          "c": "#23264A",
+          "w": 1.4,
+          "t": null,
+          "side": 1
+         },
+         {
+          "a": [
+           0,
+           4
+          ],
+          "b": [
+           0,
+           0
+          ],
+          "c": "#23264A",
+          "w": 1.4,
+          "t": null,
+          "side": 1
+         }
+        ],
+        "pts": [
+         {
+          "n": "o",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "",
+          "dot": false
+         }
+        ],
+        "box": [
+         [
+          0,
+          0
+         ],
+         [
+          4,
+          4
+         ]
+        ],
+        "pad": 2.2,
+        "aspect": 1.4
+       }
+      }
+     },
+     "graph": {
+      "circ": {
+       "polys": [
+        {
+         "p": [
+          [
+           12.0,
+           0.0
+          ],
+          [
+           11.9743,
+           0.7848
+          ],
+          [
+           11.8973,
+           1.5663
+          ],
+          [
+           11.7694,
+           2.3411
+          ],
+          [
+           11.5911,
+           3.1058
+          ],
+          [
+           11.3632,
+           3.8573
+          ],
+          [
+           11.0866,
+           4.5922
+          ],
+          [
+           10.7625,
+           5.3075
+          ],
+          [
+           10.3923,
+           6.0
+          ],
+          [
+           9.9776,
+           6.6668
+          ],
+          [
+           9.5202,
+           7.3051
+          ],
+          [
+           9.0221,
+           7.9121
+          ],
+          [
+           8.4853,
+           8.4853
+          ],
+          [
+           7.9121,
+           9.0221
+          ],
+          [
+           7.3051,
+           9.5202
+          ],
+          [
+           6.6668,
+           9.9776
+          ],
+          [
+           6.0,
+           10.3923
+          ],
+          [
+           5.3075,
+           10.7625
+          ],
+          [
+           4.5922,
+           11.0866
+          ],
+          [
+           3.8573,
+           11.3632
+          ],
+          [
+           3.1058,
+           11.5911
+          ],
+          [
+           2.3411,
+           11.7694
+          ],
+          [
+           1.5663,
+           11.8973
+          ],
+          [
+           0.7848,
+           11.9743
+          ],
+          [
+           0.0,
+           12.0
+          ],
+          [
+           0.0257,
+           11.2152
+          ],
+          [
+           0.1027,
+           10.4337
+          ],
+          [
+           0.2306,
+           9.6589
+          ],
+          [
+           0.4089,
+           8.8942
+          ],
+          [
+           0.6368,
+           8.1427
+          ],
+          [
+           0.9134,
+           7.4078
+          ],
+          [
+           1.2375,
+           6.6925
+          ],
+          [
+           1.6077,
+           6.0
+          ],
+          [
+           2.0224,
+           5.3332
+          ],
+          [
+           2.4798,
+           4.6949
+          ],
+          [
+           2.9779,
+           4.0879
+          ],
+          [
+           3.5147,
+           3.5147
+          ],
+          [
+           4.0879,
+           2.9779
+          ],
+          [
+           4.6949,
+           2.4798
+          ],
+          [
+           5.3332,
+           2.0224
+          ],
+          [
+           6.0,
+           1.6077
+          ],
+          [
+           6.6925,
+           1.2375
+          ],
+          [
+           7.4078,
+           0.9134
+          ],
+          [
+           8.1427,
+           0.6368
+          ],
+          [
+           8.8942,
+           0.4089
+          ],
+          [
+           9.6589,
+           0.2306
+          ],
+          [
+           10.4337,
+           0.1027
+          ],
+          [
+           11.2152,
+           0.0257
+          ]
+         ],
+         "fill": "#F2B33D"
+        }
+       ],
+       "arcs": [
+        {
+         "c": [
+          0,
+          0
+         ],
+         "r": 12,
+         "from": 0,
+         "to": 90,
+         "col": "#E5484D",
+         "w": 1.8
+        },
+        {
+         "c": [
+          12,
+          12
+         ],
+         "r": 12,
+         "from": 180,
+         "to": 270,
+         "col": "#E5484D",
+         "w": 1.8
+        }
+       ],
+       "segs": [
+        {
+         "a": [
+          0,
+          0
+         ],
+         "b": [
+          12,
+          0
+         ],
+         "c": "#23264A",
+         "w": 1.4,
+         "t": "12 cm",
+         "side": 1
+        },
+        {
+         "a": [
+          12,
+          0
+         ],
+         "b": [
+          12,
+          12
+         ],
+         "c": "#23264A",
+         "w": 1.4,
+         "t": null,
+         "side": 1
+        },
+        {
+         "a": [
+          12,
+          12
+         ],
+         "b": [
+          0,
+          12
+         ],
+         "c": "#23264A",
+         "w": 1.4,
+         "t": null,
+         "side": 1
+        },
+        {
+         "a": [
+          0,
+          12
+         ],
+         "b": [
+          0,
+          0
+         ],
+         "c": "#23264A",
+         "w": 1.4,
+         "t": null,
+         "side": 1
+        }
+       ],
+       "pts": [
+        {
+         "n": "o",
+         "at": [
+          0,
+          0
+         ],
+         "lab": "",
+         "dot": false
+        }
+       ],
+       "box": [
+        [
+         0,
+         0
+        ],
+        [
+         12,
+         12
+        ]
+       ],
+       "pad": 2.2,
+       "aspect": 1.4
+      }
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Show that a square of side 2r with quarter circles of radius r cut from all four corners has area (4 − π)r².",
+    "Square: (2r)² = 4r². Four quarters = one circle: πr². 4r² − πr² = (4 − π)r².",
+    {
+     "ms": [
+      "Square: (2r)² = 4r²",
+      "Four corners make one circle: πr²",
+      "4r² − πr² = (4 − π)r²"
+     ],
+     "twin": {
+      "q": "Explain why a square of side 2r with a circle of radius r cut from its middle has the same area as one with quarter circles of radius r cut from its corners.",
+      "a": "Both remove exactly one circle of radius r from the same square: 4r² − πr² each time.",
+      "ms": [
+       "Same square: 4r²",
+       "Middle: one circle πr²",
+       "Corners: four quarters = one circle πr²"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A sector of radius 6 cm has perimeter 30 cm. Find its angle to the nearest degree.",
+    "172°",
+    {
+     "ms": [
+      "Arc = 30 − 12 = 18 cm",
+      "Circumference = 12π = 37.69…",
+      "18 ÷ 37.69… × 360 = 171.8…: 172°"
+     ],
+     "twin": {
+      "q": "A sector of radius 10 cm has perimeter 40 cm. Find its angle to the nearest degree.",
+      "a": "115°",
+      "ms": [
+       "Arc = 20 cm",
+       "Circumference = 20π",
+       "20 ÷ 20π × 360 = 114.5…: 115°"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "A semicircle of diameter 10 cm is cut out of one side of a 10 cm square and stuck on the opposite side. Explain what happens to the area and to the perimeter.",
+    "The area stays 100 cm². The perimeter becomes two straight sides and two curves: 20 + 10π = 51.4 cm (it was 40 cm).",
+    {
+     "ms": [
+      "Area: the same piece moved, so still 100 cm²",
+      "Perimeter: 10 + 10 + two curves of 5π",
+      "20 + 10π = 51.4 cm, up from 40 cm"
+     ],
+     "twin": {
+      "q": "A semicircle of diameter 6 cm is cut out of one side of a 6 cm square and stuck on the opposite side. Find the new area and perimeter.",
+      "a": "36 cm²; 30.8 cm",
+      "ms": [
+       "Area unchanged: 36 cm²",
+       "Perimeter: 6 + 6 + 2 × 3π",
+       "12 + 6π = 30.8 cm"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Use the diagram: a 90° sector of radius 8 cm with a 90° sector of radius 4 cm removed. Find the perimeter of the shaded shape to 1 d.p.",
+    "26.8 cm",
+    {
+     "ms": [
+      "Big arc: ¼ × 2 × π × 8 = 4π",
+      "Small arc: ¼ × 2 × π × 4 = 2π",
+      "4π + 2π + 4 + 4 = 26.8 cm"
+     ],
+     "twin": {
+      "q": "Use the diagram: a 90° sector of radius 10 cm with a 90° sector of radius 6 cm removed. Find the perimeter of the shaded shape to 1 d.p.",
+      "a": "33.1 cm",
+      "ms": [
+       "Big arc: 5π",
+       "Small arc: 3π",
+       "8π + 4 + 4 = 33.1 cm"
+      ],
+      "graph": {
+       "circ": {
+        "polys": [
+         {
+          "p": [
+           [
+            4.0,
+            0.0
+           ],
+           [
+            3.9848,
+            0.3486
+           ],
+           [
+            3.9392,
+            0.6946
+           ],
+           [
+            3.8637,
+            1.0353
+           ],
+           [
+            3.7588,
+            1.3681
+           ],
+           [
+            3.6252,
+            1.6905
+           ],
+           [
+            3.4641,
+            2.0
+           ],
+           [
+            3.2766,
+            2.2943
+           ],
+           [
+            3.0642,
+            2.5712
+           ],
+           [
+            2.8284,
+            2.8284
+           ],
+           [
+            2.5712,
+            3.0642
+           ],
+           [
+            2.2943,
+            3.2766
+           ],
+           [
+            2.0,
+            3.4641
+           ],
+           [
+            1.6905,
+            3.6252
+           ],
+           [
+            1.3681,
+            3.7588
+           ],
+           [
+            1.0353,
+            3.8637
+           ],
+           [
+            0.6946,
+            3.9392
+           ],
+           [
+            0.3486,
+            3.9848
+           ],
+           [
+            0.0,
+            4.0
+           ],
+           [
+            0.0,
+            2.4
+           ],
+           [
+            0.2092,
+            2.3909
+           ],
+           [
+            0.4168,
+            2.3635
+           ],
+           [
+            0.6212,
+            2.3182
+           ],
+           [
+            0.8208,
+            2.2553
+           ],
+           [
+            1.0143,
+            2.1751
+           ],
+           [
+            1.2,
+            2.0785
+           ],
+           [
+            1.3766,
+            1.966
+           ],
+           [
+            1.5427,
+            1.8385
+           ],
+           [
+            1.6971,
+            1.6971
+           ],
+           [
+            1.8385,
+            1.5427
+           ],
+           [
+            1.966,
+            1.3766
+           ],
+           [
+            2.0785,
+            1.2
+           ],
+           [
+            2.1751,
+            1.0143
+           ],
+           [
+            2.2553,
+            0.8208
+           ],
+           [
+            2.3182,
+            0.6212
+           ],
+           [
+            2.3635,
+            0.4168
+           ],
+           [
+            2.3909,
+            0.2092
+           ],
+           [
+            2.4,
+            0.0
+           ]
+          ],
+          "fill": "#F2B33D"
+         }
+        ],
+        "arcs": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "from": 0,
+          "to": 90,
+          "col": "#E5484D",
+          "w": 1.6
+         },
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 2.4000000000000004,
+          "from": 0,
+          "to": 90,
+          "col": "#E5484D",
+          "w": 1.4
+         }
+        ],
+        "segs": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           4.0,
+           0.0
+          ],
+          "c": "#8A93B0",
+          "w": 1.0,
+          "dash": true,
+          "t": "10 cm",
+          "side": 1,
+          "tc": "#23264A"
+         },
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           0.0,
+           2.4
+          ],
+          "c": "#8A93B0",
+          "w": 1.0,
+          "dash": true,
+          "t": "6 cm",
+          "side": -1,
+          "tc": "#23264A"
+         },
+         {
+          "a": [
+           2.4,
+           0.0
+          ],
+          "b": [
+           4.0,
+           0.0
+          ],
+          "c": "#23264A",
+          "w": 1.4
+         },
+         {
+          "a": [
+           0.0,
+           2.4
+          ],
+          "b": [
+           0.0,
+           4.0
+          ],
+          "c": "#23264A",
+          "w": 1.4
+         }
+        ],
+        "angs": [
+         {
+          "at": [
+           0,
+           0
+          ],
+          "a": [
+           4.0,
+           0.0
+          ],
+          "b": [
+           0.0,
+           4.0
+          ],
+          "t": "90°",
+          "c": "#0F9D8A",
+          "r": 1.2
+         }
+        ],
+        "pts": [
+         {
+          "n": "O",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "",
+          "dot": true
+         }
+        ],
+        "box": [
+         [
+          0,
+          0
+         ],
+         [
+          4.0,
+          4.0
+         ]
+        ],
+        "pad": 1.8
+       }
+      }
+     },
+     "graph": {
+      "circ": {
+       "polys": [
+        {
+         "p": [
+          [
+           4.0,
+           0.0
+          ],
+          [
+           3.9848,
+           0.3486
+          ],
+          [
+           3.9392,
+           0.6946
+          ],
+          [
+           3.8637,
+           1.0353
+          ],
+          [
+           3.7588,
+           1.3681
+          ],
+          [
+           3.6252,
+           1.6905
+          ],
+          [
+           3.4641,
+           2.0
+          ],
+          [
+           3.2766,
+           2.2943
+          ],
+          [
+           3.0642,
+           2.5712
+          ],
+          [
+           2.8284,
+           2.8284
+          ],
+          [
+           2.5712,
+           3.0642
+          ],
+          [
+           2.2943,
+           3.2766
+          ],
+          [
+           2.0,
+           3.4641
+          ],
+          [
+           1.6905,
+           3.6252
+          ],
+          [
+           1.3681,
+           3.7588
+          ],
+          [
+           1.0353,
+           3.8637
+          ],
+          [
+           0.6946,
+           3.9392
+          ],
+          [
+           0.3486,
+           3.9848
+          ],
+          [
+           0.0,
+           4.0
+          ],
+          [
+           0.0,
+           2.0
+          ],
+          [
+           0.1743,
+           1.9924
+          ],
+          [
+           0.3473,
+           1.9696
+          ],
+          [
+           0.5176,
+           1.9319
+          ],
+          [
+           0.684,
+           1.8794
+          ],
+          [
+           0.8452,
+           1.8126
+          ],
+          [
+           1.0,
+           1.7321
+          ],
+          [
+           1.1472,
+           1.6383
+          ],
+          [
+           1.2856,
+           1.5321
+          ],
+          [
+           1.4142,
+           1.4142
+          ],
+          [
+           1.5321,
+           1.2856
+          ],
+          [
+           1.6383,
+           1.1472
+          ],
+          [
+           1.7321,
+           1.0
+          ],
+          [
+           1.8126,
+           0.8452
+          ],
+          [
+           1.8794,
+           0.684
+          ],
+          [
+           1.9319,
+           0.5176
+          ],
+          [
+           1.9696,
+           0.3473
+          ],
+          [
+           1.9924,
+           0.1743
+          ],
+          [
+           2.0,
+           0.0
+          ]
+         ],
+         "fill": "#F2B33D"
+        }
+       ],
+       "arcs": [
+        {
+         "c": [
+          0,
+          0
+         ],
+         "r": 4,
+         "from": 0,
+         "to": 90,
+         "col": "#E5484D",
+         "w": 1.6
+        },
+        {
+         "c": [
+          0,
+          0
+         ],
+         "r": 2.0,
+         "from": 0,
+         "to": 90,
+         "col": "#E5484D",
+         "w": 1.4
+        }
+       ],
+       "segs": [
+        {
+         "a": [
+          0,
+          0
+         ],
+         "b": [
+          4.0,
+          0.0
+         ],
+         "c": "#8A93B0",
+         "w": 1.0,
+         "dash": true,
+         "t": "8 cm",
+         "side": 1,
+         "tc": "#23264A"
+        },
+        {
+         "a": [
+          0,
+          0
+         ],
+         "b": [
+          0.0,
+          2.0
+         ],
+         "c": "#8A93B0",
+         "w": 1.0,
+         "dash": true,
+         "t": "4 cm",
+         "side": -1,
+         "tc": "#23264A"
+        },
+        {
+         "a": [
+          2.0,
+          0.0
+         ],
+         "b": [
+          4.0,
+          0.0
+         ],
+         "c": "#23264A",
+         "w": 1.4
+        },
+        {
+         "a": [
+          0.0,
+          2.0
+         ],
+         "b": [
+          0.0,
+          4.0
+         ],
+         "c": "#23264A",
+         "w": 1.4
+        }
+       ],
+       "angs": [
+        {
+         "at": [
+          0,
+          0
+         ],
+         "a": [
+          4.0,
+          0.0
+         ],
+         "b": [
+          0.0,
+          4.0
+         ],
+         "t": "90°",
+         "c": "#0F9D8A",
+         "r": 1.2
+        }
+       ],
+       "pts": [
+        {
+         "n": "O",
+         "at": [
+          0,
+          0
+         ],
+         "lab": "",
+         "dot": true
+        }
+       ],
+       "box": [
+        [
+         0,
+         0
+        ],
+        [
+         4.0,
+         4.0
+        ]
+       ],
+       "pad": 1.8
+      }
+     }
+    }
+   ]
+  ]
+ },
+ "exitWritten": true,
+ "exitA": [
+  {
+   "q": "A rectangle 8 cm by 6 cm has a semicircle on one 6 cm end. Find its area to 1 d.p.",
+   "a": "62.1 cm²"
+  },
+  {
+   "q": "A 90° sector has radius 8 cm. Find its perimeter to 1 d.p.",
+   "a": "28.6 cm"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "Quarter circles of radius 1 cm are cut from each corner of a 5 cm square. Find the area left, to 1 d.p.",
+   "a": "21.9 cm²"
+  },
+  {
+   "q": "A 60° sector has radius 3 cm. Find its arc length in terms of π.",
+   "a": "π cm"
+  }
+ ],
+ "plenary": {
+  "q": "When do you add areas in a compound shape, and when do you subtract them?",
+  "follow": "Next lesson: area and perimeter of compound shapes (2): running tracks.",
+  "graph": {
+   "circ": {
+    "polys": [
+     {
+      "p": [
+       [
+        5,
+        0
+       ],
+       [
+        15.0,
+        0.0
+       ],
+       [
+        15.0274,
+        0.5226
+       ],
+       [
+        15.1093,
+        1.0396
+       ],
+       [
+        15.2447,
+        1.5451
+       ],
+       [
+        15.4323,
+        2.0337
+       ],
+       [
+        15.6699,
+        2.5
+       ],
+       [
+        15.9549,
+        2.9389
+       ],
+       [
+        16.2843,
+        3.3457
+       ],
+       [
+        16.6543,
+        3.7157
+       ],
+       [
+        17.0611,
+        4.0451
+       ],
+       [
+        17.5,
+        4.3301
+       ],
+       [
+        17.9663,
+        4.5677
+       ],
+       [
+        18.4549,
+        4.7553
+       ],
+       [
+        18.9604,
+        4.8907
+       ],
+       [
+        19.4774,
+        4.9726
+       ],
+       [
+        20,
+        5
+       ],
+       [
+        20.0,
+        9.0
+       ],
+       [
+        19.4774,
+        9.0274
+       ],
+       [
+        18.9604,
+        9.1093
+       ],
+       [
+        18.4549,
+        9.2447
+       ],
+       [
+        17.9663,
+        9.4323
+       ],
+       [
+        17.5,
+        9.6699
+       ],
+       [
+        17.0611,
+        9.9549
+       ],
+       [
+        16.6543,
+        10.2843
+       ],
+       [
+        16.2843,
+        10.6543
+       ],
+       [
+        15.9549,
+        11.0611
+       ],
+       [
+        15.6699,
+        11.5
+       ],
+       [
+        15.4323,
+        11.9663
+       ],
+       [
+        15.2447,
+        12.4549
+       ],
+       [
+        15.1093,
+        12.9604
+       ],
+       [
+        15.0274,
+        13.4774
+       ],
+       [
+        15,
+        14
+       ],
+       [
+        5.0,
+        14.0
+       ],
+       [
+        4.9726,
+        13.4774
+       ],
+       [
+        4.8907,
+        12.9604
+       ],
+       [
+        4.7553,
+        12.4549
+       ],
+       [
+        4.5677,
+        11.9663
+       ],
+       [
+        4.3301,
+        11.5
+       ],
+       [
+        4.0451,
+        11.0611
+       ],
+       [
+        3.7157,
+        10.6543
+       ],
+       [
+        3.3457,
+        10.2843
+       ],
+       [
+        2.9389,
+        9.9549
+       ],
+       [
+        2.5,
+        9.6699
+       ],
+       [
+        2.0337,
+        9.4323
+       ],
+       [
+        1.5451,
+        9.2447
+       ],
+       [
+        1.0396,
+        9.1093
+       ],
+       [
+        0.5226,
+        9.0274
+       ],
+       [
+        0,
+        9
+       ],
+       [
+        0.0,
+        5.0
+       ],
+       [
+        0.5226,
+        4.9726
+       ],
+       [
+        1.0396,
+        4.8907
+       ],
+       [
+        1.5451,
+        4.7553
+       ],
+       [
+        2.0337,
+        4.5677
+       ],
+       [
+        2.5,
+        4.3301
+       ],
+       [
+        2.9389,
+        4.0451
+       ],
+       [
+        3.3457,
+        3.7157
+       ],
+       [
+        3.7157,
+        3.3457
+       ],
+       [
+        4.0451,
+        2.9389
+       ],
+       [
+        4.3301,
+        2.5
+       ],
+       [
+        4.5677,
+        2.0337
+       ],
+       [
+        4.7553,
+        1.5451
+       ],
+       [
+        4.8907,
+        1.0396
+       ],
+       [
+        4.9726,
+        0.5226
+       ]
+      ],
+      "fill": "#F2B33D"
+     }
+    ],
+    "arcs": [
+     {
+      "c": [
+       20,
+       0
+      ],
+      "r": 5,
+      "from": 90,
+      "to": 180,
+      "col": "#E5484D",
+      "w": 1.8
+     },
+     {
+      "c": [
+       20,
+       14
+      ],
+      "r": 5,
+      "from": 180,
+      "to": 270,
+      "col": "#E5484D",
+      "w": 1.8
+     },
+     {
+      "c": [
+       0,
+       14
+      ],
+      "r": 5,
+      "from": 270,
+      "to": 360,
+      "col": "#E5484D",
+      "w": 1.8
+     },
+     {
+      "c": [
+       0,
+       0
+      ],
+      "r": 5,
+      "from": 0,
+      "to": 90,
+      "col": "#E5484D",
+      "w": 1.8
+     }
+    ],
+    "segs": [
+     {
+      "a": [
+       5,
+       0
+      ],
+      "b": [
+       15,
+       0
+      ],
+      "c": "#23264A",
+      "w": 1.6,
+      "side": 1
+     },
+     {
+      "a": [
+       20,
+       5
+      ],
+      "b": [
+       20,
+       9
+      ],
+      "c": "#23264A",
+      "w": 1.6,
+      "side": 1
+     },
+     {
+      "a": [
+       15,
+       14
+      ],
+      "b": [
+       5,
+       14
+      ],
+      "c": "#23264A",
+      "w": 1.6,
+      "side": 1
+     },
+     {
+      "a": [
+       0,
+       9
+      ],
+      "b": [
+       0,
+       5
+      ],
+      "c": "#23264A",
+      "w": 1.6,
+      "side": 1
+     },
+     {
+      "a": [
+       0,
+       0
+      ],
+      "b": [
+       20,
+       0
+      ],
+      "c": "#8A93B0",
+      "w": 0.9,
+      "dash": true,
+      "t": "20 cm",
+      "side": 1,
+      "tc": "#23264A"
+     },
+     {
+      "a": [
+       20,
+       0
+      ],
+      "b": [
+       20,
+       14
+      ],
+      "c": "#8A93B0",
+      "w": 0.9,
+      "dash": true,
+      "t": "14 cm",
+      "side": 1,
+      "tc": "#23264A"
+     }
+    ],
+    "pts": [
+     {
+      "n": "o",
+      "at": [
+       5,
+       0
+      ],
+      "lab": "",
+      "dot": false
+     }
+    ],
+    "box": [
+     [
+      0,
+      0
+     ],
+     [
+      20,
+      14
+     ]
+    ],
+    "pad": 2.5,
+    "aspect": 1.4
+   }
+  },
+  "notes": "Stuck on: add. Cut out: subtract. And look for pieces that combine into a whole circle."
+ }
+}
