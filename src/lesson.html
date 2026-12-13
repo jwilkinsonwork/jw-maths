@@ -4316,6 +4316,27 @@ const PEN = (() => {
   const points = (e) => { try { const l = e.getCoalescedEvents ? e.getCoalescedEvents() : null; return l && l.length ? l : [e]; } catch (er) { return [e]; } };
   return { draw, recorder, tidy, points };
 })();
+// ---------- pictures on notepads: a question's diagram copied onto the page, to annotate like a worksheet ----------
+// A picture is { x, y, w, h (page units), svg (the diagram's SVG), lk: locked by marking }. Drawn under the writing.
+const NPIMG = (() => {
+  const cache = new Map();
+  function get(svg) { let im = cache.get(svg); if (!im) { im = new Image(); im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); cache.set(svg, im); } return im; }
+  const ready = (im) => im.complete && im.naturalWidth > 0;
+  // run fn once every picture on page d has loaded (true if it had to wait)
+  function whenReady(d, fn) { const L = ((d && d.im) || []).map((x) => get(x.svg)).filter((im) => !ready(im)); if (!L.length) return false; let n = L.length;
+    L.forEach((im) => { const go = () => { if (--n === 0) fn(); }; im.addEventListener("load", go, { once: true }); im.addEventListener("error", go, { once: true }); }); return true; }
+  // a diagram on the page → a picture's SVG: its own size, and the SVG namespace (needed to draw it as an image)
+  // colours set by the page (CSS variables, classes) are written into the copy, which is drawn without the page's styles
+  function bake(el) { const c = el.cloneNode(true), A = [el, ...el.querySelectorAll("*")], B = [c, ...c.querySelectorAll("*")];
+    A.forEach((a, i) => { const b = B[i]; if (!b || !b.setAttribute) return; let cs; try { cs = getComputedStyle(a); } catch (e) { return; }
+      ["fill", "stroke", "stop-color", "color"].forEach((k) => { const v = b.getAttribute(k); if ((v && /var\(|currentColor/i.test(v)) || (!v && a.classList && a.classList.length)) { const w = cs.getPropertyValue(k); if (w) b.setAttribute(k, w); } });
+      const st = b.getAttribute("style"); if (st && /var\(/.test(st)) b.setAttribute("style", st.replace(/([a-z-]+)\s*:\s*var\([^;]*\)/g, (m, k) => `${k}:${cs.getPropertyValue(k)}`)); });
+    return c; }
+  function fromSvg(el) { let t = bake(el).outerHTML.replace(/\s+/g, " "); const vb = (el.getAttribute("viewBox") || "0 0 400 300").split(/[ ,]+/).map(Number);
+    t = t.replace(/^<svg\b[^>]*>/, (h) => { h = h.replace(/\s(width|height|class)="[^"]*"/g, "").replace(/\sstyle="([^"]*)"/, (m, v) => ` style="${v.replace(/(max-)?(width|height)\s*:[^;]*;?/g, "")}"`); if (!/xmlns=/.test(h)) h = h.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"'); return h.replace("<svg", `<svg width="${vb[2]}" height="${vb[3]}"`); });
+    return { svg: t, w: vb[2] || 400, h: vb[3] || 300 }; }
+  return { get, ready, whenReady, fromSvg };
+})();
 const NP = (() => {
   const W = 800, TOP = 56, MARGIN = 78;
   const PAPERS = { white: "#FFFFFF", cream: "#FFFBEA", yellow: "#FFF5B8", blue: "#E3F0FF", green: "#E4F6E4", pink: "#FBE6EF", grey: "#EFEFEF" };
@@ -4325,7 +4346,7 @@ const NP = (() => {
   try { if (state.npSet && state.npSet.pen && !PENS.includes(state.npSet.pen)) state.npSet.pen = PENS[0]; } catch (e) {}
   const set = () => Object.assign({}, DEF, state.npSet || {});
   const pad = (key) => state.np && state.np[key];
-  const has = (key) => { const d = pad(key); return !!(d && ((d.s && d.s.length) || (d.t && d.t.trim()) || (d.mt && d.mt.length))); };
+  const has = (key) => { const d = pad(key); return !!(d && ((d.s && d.s.length) || (d.t && d.t.trim()) || (d.mt && d.mt.length) || (d.im && d.im.length))); };
   // enough on the page to count as working: a real pen stroke or a few typed characters
   // how much is written on a page (a full method, or a token mark?): points of ink, plus maths and typed characters
   const amount = (key) => { const d = pad(key); if (!d) return 0; let n = 0; (d.s || []).forEach((x) => (n += ((x.p || []).length) / 2)); (d.mt || []).forEach((m) => (n += 6 * String(m.tex || "").length)); n += 4 * String(d.t || "").replace(/\s/g, "").length; return Math.round(n); };
@@ -4408,6 +4429,7 @@ tr.hgo td:nth-child(2) { text-decoration: underline; text-decoration-color: #9BC
 .np-head b { font: 800 17px var(--body); flex: 1; min-width: 0; }
 .np-q { padding: 8px 14px; background: #fff; border-bottom: 1px solid var(--line); font-size: 16px; line-height: 1.4; max-height: 36vh; overflow: auto; }
 .np-q .svgwrap svg { max-height: 30vh; width: auto; }
+.np-cp { display: inline-block; margin: 4px 0 8px; padding: 6px 12px; border-radius: 10px; border: 2px solid var(--line); background: #fff; font: 800 14px var(--body); color: var(--ink); cursor: pointer; } .np-cp:hover { border-color: #3E7BFA; color: #3E7BFA; }
 .pv-q { margin: 6px 0; } .pv-q > b { display: block; font: 800 13px var(--body); color: var(--ink2); margin-bottom: 2px; } .pv-q .svgwrap { max-width: 420px; } .np-q .pv-q .svgwrap { max-width: none; }
 .dgm-win { width: min(1200px, 100%); }
 .dgm { flex: 1; min-height: 0; overflow: auto; padding: 12px 14px; background: var(--page, #FBFAF6); }
@@ -4500,6 +4522,7 @@ tr.hgo td:nth-child(2) { text-decoration: underline; text-decoration-color: #9BC
         else { ctx.strokeStyle = "#E79A9A"; ctx.beginPath(); ctx.moveTo((MARGIN - 3) * k, 0); ctx.lineTo((MARGIN - 3) * k, h * k); ctx.stroke(); } }
     }
     const strokes = (list) => (list || []).forEach((s) => PEN.draw(ctx, s, k)); // smooth curves (and ink widths) for every notepad, wherever it's shown
+    ((d && d.im) || []).forEach((p) => { const im = NPIMG.get(p.svg); if (NPIMG.ready(im)) ctx.drawImage(im, p.x * k, p.y * k, p.w * k, p.h * k); else { ctx.save(); ctx.strokeStyle = "#C9CEDA"; ctx.setLineDash([6 * k, 4 * k]); ctx.strokeRect(p.x * k, p.y * k, p.w * k, p.h * k); ctx.restore(); } });
     if (d && d.t && opts.text) { // typed text, wrapped onto the lines
       const fs = S.gap * 0.58 * S.text; ctx.fillStyle = d.tc || S.pen; const cssv = (v, f) => (getComputedStyle(document.body).getPropertyValue(v) || "").trim() || f;
       ctx.font = `${fs * k}px ${S.font === "hand" ? cssv("--hand", "'Comic Sans MS', cursive") : S.font === "dys" ? "'Atkinson Hyperlegible', Verdana, sans-serif" : cssv("--body", "Arial, sans-serif")}`;
@@ -4520,7 +4543,7 @@ tr.hgo td:nth-child(2) { text-decoration: underline; text-decoration-color: #9BC
   function fbBottom(fb) { let y = 0; ((fb && fb.w) || []).forEach((it) => (y = Math.max(y, it.y + (String(it.s || "").split("\n").length - 1) * it.z * 1.15 + 10))); return y; }
   function used(d, fb) { // how far down the page the work goes
     let y = 0; const S = set(); [...(d.s || []), ...((fb && fb.s) || [])].forEach((st) => { for (let i = 1; i < st.p.length; i += 2) y = Math.max(y, st.p[i]); });
-    y = Math.max(y, fbBottom(fb), mBottom(d));
+    y = Math.max(y, fbBottom(fb), mBottom(d)); ((d && d.im) || []).forEach((p) => (y = Math.max(y, p.y + p.h)));
     if (d.t) { const lines = d.t.split("\n").reduce((a, para) => a + Math.max(1, Math.ceil((para.length * S.gap * 0.58 * S.text * 0.52) / (W - MARGIN - 24))), 0); y = Math.max(y, TOP + lines * S.gap); }
     return Math.min(d.h || 1000, Math.max(300, y + S.gap * 1.5));
   }
@@ -4538,7 +4561,7 @@ tr.hgo td:nth-child(2) { text-decoration: underline; text-decoration-color: #9BC
     ov.innerHTML = `<div class="np-win${S.left ? " left" : ""}" role="dialog" aria-label="Notepad">
       <div class="np-head"><b>📝 Notepad · ${esc(label)}</b><span class="np-saved" data-saved>Saved</span><button type="button" data-close>✓ Done</button></div>
       <div class="np-q">${qHTML || ""}</div>${d.cr ? `<div class="np-crnote">🔵 Blue pen: tick ✓ and cross ✗ your work, and write your corrections. What you wrote first stays as it was.</div>` : ""}
-      <div class="np-tools"><button type="button" data-tool="pen">✏️ Pen</button><button type="button" data-tool="type">⌨ Type</button><button type="button" data-tool="maths" title="Write maths properly: fractions, powers, roots and more">√x Maths</button><button type="button" data-tool="erase">🧽 Rubber</button><button type="button" data-tool="scroll" title="Move the page with your finger">✋ Scroll</button>
+      <div class="np-tools"><button type="button" data-tool="pen">✏️ Pen</button><button type="button" data-tool="type">⌨ Type</button><button type="button" data-tool="maths" title="Write maths properly: fractions, powers, roots and more">√x Maths</button><button type="button" data-tool="erase">🧽 Rubber</button><button type="button" data-tool="scroll" title="Move the page with your finger">✋ Scroll</button><button type="button" data-tool="pic" data-pictool hidden title="Move, resize or remove a copied diagram">✥ Picture</button>
         <span data-sw></span><button type="button" data-undo>↶ Undo</button><button type="button" data-clear>🗑 Clear</button><span class="sp"></span><button type="button" data-set>⚙ Settings</button></div>
       <div class="np-mxhint" data-mxhint hidden>Tap the page where you want your maths, then type it: <kbd>/</kbd> makes a fraction, <kbd>^</kbd> a power, <kbd>sqrt</kbd> a square root, <kbd>*</kbd> a times sign. Press ⌨ Keys for the maths keyboard. You can type LaTeX too, like <kbd>\\frac</kbd> or <kbd>\\pi</kbd>. <b>Drag</b> maths to move it (while typing, drag <kbd>✥ Move</kbd>); tap it to change it.</div>
       <div class="np-scroll">${earlier(key)}<div class="np-fbnote" data-fbnote ${fb ? "" : "hidden"}>✏️ Your teacher has written on this page in green. The work they marked is locked: write your correction underneath it.</div><div class="np-page"><canvas class="fbl"></canvas><canvas class="ink"></canvas><canvas class="live"></canvas><textarea aria-label="Type your working" spellcheck="false"></textarea></div><button type="button" class="np-more" data-more>＋ More paper</button></div>
@@ -4547,7 +4570,7 @@ tr.hgo td:nth-child(2) { text-decoration: underline; text-decoration-color: #9BC
     if (fb && !fb.seen) { fb.seen = Date.now(); save(); badges(); }
     const win = ov.querySelector(".np-win"), page = ov.querySelector(".np-page"), cv = ov.querySelector("canvas.ink"), fcv = ov.querySelector("canvas.fbl"), lcv = ov.querySelector("canvas.live"), ta = ov.querySelector("textarea"), ctx = cv.getContext("2d");
     let tool = "pen", u = 1, hist = [], cur = null, erasing = false, saveT = null;
-    const snap = () => JSON.stringify({ s: d.s, t: d.t, mt: d.mt || [] });
+    const snap = () => JSON.stringify({ s: d.s, t: d.t, mt: d.mt || [], im: d.im || [] });
     const push = () => { hist.push(snap()); if (hist.length > 40) hist.shift(); };
     // the teacher keeps a faded record of anything that disappears; the student's page stays clean
     const sig = (st) => `${st.c}|${st.p.length}|${st.p.slice(0, 6).join(",")}|${st.p.slice(-4).join(",")}`;
@@ -4579,6 +4602,7 @@ tr.hgo td:nth-child(2) { text-decoration: underline; text-decoration-color: #9BC
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); paint(ctx, d, k, { skipM: ed ? ed.it : null });
       const fbc = fbNow(), f2 = fcv.getContext("2d"); f2.setTransform(1, 0, 0, 1, 0, 0); f2.clearRect(0, 0, fcv.width, fcv.height); if (fbc) paint(f2, { h: d.h }, k, { fb: fbc });
       if (cur && cur.p.length) paint(ctx, { s: [cur] }, k);
+      if (tool === "pic") picMarks(ctx, k);
     }
     const pos = (e) => { const r = cv.getBoundingClientRect(); return [Math.round(((e.clientX - r.left) / r.width) * W * 2) / 2, Math.round(((e.clientY - r.top) / r.height) * d.h * 2) / 2]; };
     const raw = (e) => { const r = cv.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * d.h]; };
@@ -4603,6 +4627,7 @@ tr.hgo td:nth-child(2) { text-decoration: underline; text-decoration-color: #9BC
     }
     cv.addEventListener("pointermove", (e) => { if (tool !== "maths" || e.buttons) return; const [x, y] = pos(e); cv.style.cursor = mHit(x, y) ? "move" : "text"; }); // maths can be picked up
     cv.addEventListener("pointerdown", (e) => {
+      if (tool === "pic") { picDown(e); return; }
       if (tool === "maths") { e.preventDefault(); const [x, y] = pos(e), it = mHit(x, y);
         if (it && it.lk) { lockHint(); return; }
         if (!it) { mEdit(null, x, y); return; } // the page: new maths here (anything being written is kept first)
@@ -4677,19 +4702,67 @@ tr.hgo td:nth-child(2) { text-decoration: underline; text-decoration-color: #9BC
       if (now) mGrow(now);
       render(); if (changed) persist();
     }
+    // ---- copied diagrams: copy one onto the page, then move it, resize it from its corner, or remove it (✥ Picture) ----
+    const H_ = 26; // the corner handle and the ✕, in page units
+    const picBtn = () => { const b = ov.querySelector("[data-pictool]"); if (b) b.hidden = !(d.im && d.im.length); if (tool === "pic" && !(d.im && d.im.length)) setTool("pen"); };
+    function picMarks(c, k) { (d.im || []).forEach((p) => { c.save(); c.strokeStyle = p.lk ? "#9AA3B5" : "#3E7BFA"; c.lineWidth = 2; c.setLineDash([8, 5]); c.strokeRect(p.x * k, p.y * k, p.w * k, p.h * k); c.setLineDash([]);
+      if (!p.lk) { c.fillStyle = "#3E7BFA"; c.fillRect((p.x + p.w - H_) * k, (p.y + p.h - H_) * k, H_ * k, H_ * k); c.fillStyle = "#fff"; c.font = `${16 * k}px sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("⤡", (p.x + p.w - H_ / 2) * k, (p.y + p.h - H_ / 2) * k);
+        c.fillStyle = "#E5484D"; c.fillRect((p.x + p.w - H_) * k, p.y * k, H_ * k, H_ * k); c.fillStyle = "#fff"; c.fillText("✕", (p.x + p.w - H_ / 2) * k, (p.y + H_ / 2) * k); } c.restore(); }); }
+    const inPic = (p, x, y, m = 0) => x >= p.x - m && x <= p.x + p.w + m && y >= p.y - m && y <= p.y + p.h + m;
+    // the writing that belongs to a picture: strokes (and maths) mostly inside it move and resize with it
+    const onPic = (p) => { const S_ = d.s.filter((st) => { if (st.lk) return false; let a = 0, n = 0; for (let i = 0; i < st.p.length; i += 2) { n++; if (inPic(p, st.p[i], st.p[i + 1], 6)) a++; } return n && a / n >= 0.6; });
+      const M_ = (d.mt || []).filter((m) => !m.lk && inPic(p, m.x, m.y, 6)); return { S_, M_ }; };
+    function picDown(e) {
+      e.preventDefault(); const [x, y] = pos(e), L_ = d.im || []; let hit = null, mode = "";
+      for (let i = L_.length - 1; i >= 0 && !hit; i--) { const p = L_[i]; if (!inPic(p, x, y, 4)) continue; hit = p;
+        mode = x >= p.x + p.w - H_ && y >= p.y + p.h - H_ ? "size" : x >= p.x + p.w - H_ && y <= p.y + H_ ? "del" : "move"; }
+      if (!hit) return; if (hit.lk) { lockHint(); return; }
+      push();
+      if (mode === "del") { d.im = L_.filter((p) => p !== hit); picBtn(); render(); persist(); return; }
+      const { S_, M_ } = onPic(hit), o = { x: hit.x, y: hit.y, w: hit.w, h: hit.h }, sp = S_.map((st) => st.p.slice()), sm = M_.map((m) => [m.x, m.y, m.z]);
+      try { cv.setPointerCapture(e.pointerId); } catch (er) { /* fine */ }
+      const mv = (ev) => { const [px, py] = pos(ev); let f = 1;
+        if (mode === "move") { hit.x = Math.max(0, Math.min(W - 40, o.x + px - x)); hit.y = Math.max(TOP - 40, o.y + py - y); }
+        else { const nw = Math.max(120, Math.min(W - o.x, o.w + px - x)); f = nw / o.w; hit.w = nw; hit.h = o.h * f; }
+        // move (and scale) its writing with it
+        S_.forEach((st, i) => { const p0 = sp[i]; for (let j = 0; j < p0.length; j += 2) { st.p[j] = Math.round((hit.x + (p0[j] - o.x) * f) * 2) / 2; st.p[j + 1] = Math.round((hit.y + (p0[j + 1] - o.y) * f) * 2) / 2; } });
+        M_.forEach((m, i) => { m.x = hit.x + (sm[i][0] - o.x) * f; m.y = hit.y + (sm[i][1] - o.y) * f; m.z = sm[i][2] * f; });
+        render(); };
+      const up = () => { cv.removeEventListener("pointermove", mv); cv.removeEventListener("pointerup", up); cv.removeEventListener("pointercancel", up);
+        if (hit.y + hit.h + 60 > d.h) { d.h = Math.ceil((hit.y + hit.h + 200) / 100) * 100; layout(); } render(); persist(); };
+      cv.addEventListener("pointermove", mv); cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+    }
+    // 📋 under each diagram in the question: put a copy on the page, below what's already there
+    function addPic(svgEl) {
+      if (d.cr) { uiNote("This page has been marked: you can't add a diagram to it now."); return; }
+      if ((d.im || []).length >= 3) { uiNote("You can copy up to 3 diagrams onto one page. Remove one first (✥ Picture, then ✕)."); return; }
+      const g = NPIMG.fromSvg(svgEl); if (g.svg.length > 60000) { uiNote("This diagram is too big to copy onto the page. Draw it instead."); return; }
+      push(); let w = 440, h = (w * g.h) / g.w; if (h > 380) { h = 380; w = (h * g.w) / g.h; }
+      let y = TOP + 8; d.s.forEach((st) => { for (let i = 1; i < st.p.length; i += 2) y = Math.max(y, st.p[i] + 14); }); (d.im || []).forEach((p) => (y = Math.max(y, p.y + p.h + 14))); y = Math.max(y, mBottom(d) + 14);
+      if (d.t && d.t.trim()) y = Math.max(y, TOP + (d.t.split("\n").length + 1) * set().gap);
+      const p = { x: MARGIN + 10, y: Math.round(y), w: Math.round(w), h: Math.round(h), svg: g.svg }; (d.im = d.im || []).push(p); NPIMG.get(p.svg);
+      if (p.y + p.h + 120 > d.h) d.h = Math.ceil((p.y + p.h + 300) / 100) * 100;
+      picBtn(); layout(); persist(); NPIMG.whenReady(d, render);
+      const sc = ov.querySelector(".np-scroll"); sc.scrollTo({ top: Math.max(0, sc.scrollTop + page.getBoundingClientRect().top - sc.getBoundingClientRect().top + p.y * u - 30), behavior: "smooth" });
+      const n = ov.querySelector("[data-fbnote]"); if (n && !fbNow()) { n.hidden = false; n.textContent = "📋 The diagram is on your page. Write on it with the pen. To move it, resize it (drag the blue corner) or remove it (✕), use ✥ Picture."; setTimeout(() => (n.hidden = !fbNow()), 7000); }
+    }
+    ov.querySelectorAll(".np-q svg").forEach((el) => { const vb = (el.getAttribute("viewBox") || "").split(/[ ,]+/).map(Number); if (!(vb[2] > 120)) return;
+      const host = el.closest(".svgwrap") || el, b = document.createElement("button"); b.type = "button"; b.className = "np-cp"; b.textContent = "📋 Copy diagram onto my page";
+      b.onclick = () => addPic(el); host.insertAdjacentElement("afterend", b); });
+    picBtn(); NPIMG.whenReady(d, () => render());
     const offReady = MX.onReady(() => render());
     const kbGeo = () => { const k = window.mathVirtualKeyboard, sc = ov.querySelector(".np-scroll"); if (!k || !sc) return; const h = k.visible && k.boundingRect ? k.boundingRect.height : 0; sc.style.paddingBottom = h ? h + 24 + "px" : ""; if (h && ed) ed.el.scrollIntoView({ block: "nearest" }); };
     function setTool(t) { if (t !== "maths") mDone(); ov.querySelector("[data-mxhint]").hidden = t !== "maths"; if (t === "maths") { MX.load().then(() => { try { window.mathVirtualKeyboard.addEventListener("geometrychange", kbGeo); } catch (e) { /* ignore */ } }).catch(() => {}); }
-      tool = t; ov.querySelectorAll("[data-tool]").forEach((b) => b.classList.toggle("on", b.dataset.tool === t)); page.classList.toggle("mode-type", t === "type"); cv.style.cursor = t === "erase" ? "cell" : t === "scroll" ? "grab" : t === "maths" ? "text" : "crosshair"; cv.style.touchAction = page.style.touchAction = t === "scroll" ? "pan-y" : "none"; if (t === "type") ta.focus(); }
+      tool = t; ov.querySelectorAll("[data-tool]").forEach((b) => b.classList.toggle("on", b.dataset.tool === t)); page.classList.toggle("mode-type", t === "type"); cv.style.cursor = t === "erase" ? "cell" : t === "scroll" ? "grab" : t === "maths" ? "text" : t === "pic" ? "move" : "crosshair"; render(); cv.style.touchAction = page.style.touchAction = t === "scroll" ? "pan-y" : "none"; if (t === "type") ta.focus(); }
     function swatches() { const S2 = set(); if (d.cr) { ov.querySelector("[data-sw]").innerHTML = `<b class="np-bluepen">🔵 Blue pen</b>`; return; } ov.querySelector("[data-sw]").innerHTML = PENS.map((c) => `<button type="button" class="sw${c === S2.pen ? " on" : ""}" data-pen="${c}" style="background:${c}" aria-label="Pen colour"></button>`).join(""); ov.querySelectorAll("[data-pen]").forEach((b) => (b.onclick = () => { state.npSet = Object.assign(set(), { pen: b.dataset.pen }); save(); swatches(); ta.style.color = b.dataset.pen; if (tool === "erase") setTool("pen"); })); }
     ov.querySelectorAll("[data-tool]").forEach((b) => (b.onclick = () => setTool(b.dataset.tool)));
     const keepLocked = (s) => { const have = new Set(s.map((x) => JSON.stringify(x.p))); return [...d.s.filter((x) => x.lk && !have.has(JSON.stringify(x.p))), ...s]; };
-    ov.querySelector("[data-undo]").onclick = () => { mDone(); const h = hist.pop(); if (!h) return; const o = JSON.parse(h); d.s = keepLocked(o.s); { const om = o.mt || [], have = new Set(om.map(msig)); d.mt = [...(d.mt || []).filter((m) => m.lk && !have.has(msig(m))), ...om]; } if (!d.tl || String(o.t || "").startsWith(d.tl)) d.t = o.t; ta.value = d.t; render(); persist(); };
-    ov.querySelector("[data-clear]").onclick = () => { mDone(); if (!d.s.length && !d.t && !(d.mt || []).length) return; if (!confirmIn(ov, fbNow() ? "Clear your writing on this notepad? Your teacher's marking stays." : "Clear everything on this notepad?", () => { push(); d.s = d.s.filter((x) => x.lk); d.mt = (d.mt || []).filter((x) => x.lk); d.t = d.tl || ""; ta.value = d.t; render(); persist(); if (d.s.length || d.t) lockHint(); })) return; };
+    ov.querySelector("[data-undo]").onclick = () => { mDone(); const h = hist.pop(); if (!h) return; const o = JSON.parse(h); d.s = keepLocked(o.s); { const om = o.mt || [], have = new Set(om.map(msig)); d.mt = [...(d.mt || []).filter((m) => m.lk && !have.has(msig(m))), ...om]; } { const oi = o.im || [], have = new Set(oi.map((p) => p.svg + p.x + p.y)); d.im = [...(d.im || []).filter((p) => p.lk && !have.has(p.svg + p.x + p.y)), ...oi]; picBtn(); } if (!d.tl || String(o.t || "").startsWith(d.tl)) d.t = o.t; ta.value = d.t; render(); persist(); };
+    ov.querySelector("[data-clear]").onclick = () => { mDone(); if (!d.s.length && !d.t && !(d.mt || []).length) return; if (!confirmIn(ov, fbNow() ? "Clear your writing on this notepad? Your teacher's marking stays." : (d.im || []).length ? "Clear your writing on this notepad? Copied diagrams stay (remove one with ✥ Picture, then ✕)." : "Clear everything on this notepad?", () => { push(); d.s = d.s.filter((x) => x.lk); d.mt = (d.mt || []).filter((x) => x.lk); d.t = d.tl || ""; ta.value = d.t; render(); persist(); if (d.s.length || d.t) lockHint(); })) return; };
     ov.querySelector("[data-more]").onclick = () => { d.h += 500; layout(); persist(); ov.querySelector(".np-scroll").scrollBy({ top: 400, behavior: "smooth" }); };
     ov.querySelector("[data-set]").onclick = () => settings(ov, () => { layout(); swatches(); });
     const close = () => { mDone(); offReady(); try { window.mathVirtualKeyboard && window.mathVirtualKeyboard.removeEventListener("geometrychange", kbGeo); } catch (e) { /* ignore */ } clearTimeout(saveT); save(); sync(key); badges(); ov.remove(); removeEventListener("resize", layout); if (openPad && openPad.key === key) openPad = null; document.dispatchEvent(new CustomEvent("npclose", { detail: key })); };
-    if (fbNow() && !d.s.some((x) => x.lk) && !(d.mt || []).some((x) => x.lk) && !d.tl) { (d.s || []).forEach((s) => (s.lk = 1)); (d.mt || []).forEach((m) => (m.lk = 1)); if ((d.t || "").trim()) d.tl = d.t; }
+    if (fbNow() && !d.s.some((x) => x.lk) && !(d.mt || []).some((x) => x.lk) && !d.tl) { (d.s || []).forEach((s) => (s.lk = 1)); (d.mt || []).forEach((m) => (m.lk = 1)); (d.im || []).forEach((p) => (p.lk = 1)); if ((d.t || "").trim()) d.tl = d.t; }
     openPad = { key, lock: () => { render(); }, refresh: () => { const f = fbNow(); ov.querySelector("[data-fbnote]").hidden = !f; if (f && !f.seen) { f.seen = Date.now(); save(); badges(); } const top = ov.querySelector(".np-scroll").scrollTop; if (!cur) layout(); ov.querySelector(".np-scroll").scrollTop = top; } };
     ov.querySelector("[data-close]").onclick = close; ov.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
     addEventListener("resize", layout); swatches(); setTool(d.t && !d.s.length ? "type" : "pen"); requestAnimationFrame(layout);
@@ -4737,7 +4810,7 @@ tr.hgo td:nth-child(2) { text-decoration: underline; text-decoration-color: #9BC
   function sync(key) {
     if (!window.__live || !LIVE.url || !String(state.name || "").trim()) return;
     clearTimeout(syncT[key]);
-    syncT[key] = setTimeout(() => { const d = pad(key); if (!d) return; const body = JSON.stringify({ t: "np", lesson: L.id, name: state.name, cls: state.cls, q: key, label: (QLABEL[key] || QLABEL[key.split("~")[0]] || key), data: JSON.stringify({ s: d.s, t: d.t, mt: d.mt, h: d.h, tc: d.tc, v: d.v, cr: d.cr, tl: d.tl, gone: d.gone, goneCut: d.goneCut, upd: d.upd, set: state.npSet || null }).slice(0, 95000) });
+    syncT[key] = setTimeout(() => { const d = pad(key); if (!d) return; const body = JSON.stringify({ t: "np", lesson: L.id, name: state.name, cls: state.cls, q: key, label: (QLABEL[key] || QLABEL[key.split("~")[0]] || key), data: JSON.stringify({ s: d.s, t: d.t, mt: d.mt, im: d.im, h: d.h, tc: d.tc, v: d.v, cr: d.cr, tl: d.tl, gone: d.gone, goneCut: d.goneCut, upd: d.upd, set: state.npSet || null }).slice(0, 95000) });
       try { fetch(LIVE.url, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body }).catch(() => {}); } catch (e) { /* offline */ } }, watching[key] > Date.now() ? 600 : 1800);
   }
   function index() { const o = {}; Object.keys(state.np || {}).forEach((k) => { if (has(k)) o[k] = state.np[k].v || 1; }); return o; }
@@ -4775,7 +4848,7 @@ tr.hgo td:nth-child(2) { text-decoration: underline; text-decoration-color: #9BC
   }
   function lockPage(k, blue) { const d = state.np && state.np[k]; if (!d) return; lockMarked(k); if (blue) d.cr = 1; d.v = (d.v || 0) + 1; save(); try { sync(k); } catch (e) { /* saved on the Chromebook; sent next time */ } }
   function lockMarked(k) { // the teacher has marked this page: what the student wrote up to now stays, so the marking always has its working beside it
-    const d = state.np && state.np[k]; if (!d) return; (d.s || []).forEach((s) => (s.lk = 1)); (d.mt || []).forEach((m) => (m.lk = 1)); if ((d.t || "").trim()) d.tl = d.t;
+    const d = state.np && state.np[k]; if (!d) return; (d.s || []).forEach((s) => (s.lk = 1)); (d.mt || []).forEach((m) => (m.lk = 1)); (d.im || []).forEach((p) => (p.lk = 1)); if ((d.t || "").trim()) d.tl = d.t;
     if (openPad && openPad.key === k && openPad.lock) openPad.lock();
   }
   function got(k, f) { // new writing from the teacher on notepad k
@@ -4812,6 +4885,7 @@ tr.hgo td:nth-child(2) { text-decoration: underline; text-decoration-color: #9BC
     paint(cv.getContext("2d"), d, scale, { paper: true, text: true, set: state.npSet, fb }); return cv.toDataURL("image/png"); }
   return { open, paint, image, imageOf, has, hasWork, amount, lock: lockPage, inline, hasFb, badges, sync, index, pullFeedback, watched, got, W, pad, set, PAPERS, used, fbBottom, mBottom, extent: NP_fbExtent };
 })();
+try { Object.values(state.np || {}).forEach((d) => ((d && d.im) || []).forEach((p) => NPIMG.get(p.svg))); } catch (e) { /* nothing to load */ } // so the hand-in PDF has its pictures
 // ---------- student categories: what each must do. 0 no category, 1 Bronze, 2 Silver, 3 Gold. Each rule: [question keys, 0 = all of them, 1 = at least one] ----------
 const CAT_RULES = (() => { const base = [[/^dn\d+$/, 0], [/^kwmatch$/, 0], [/^cc\d+$/, 0], [/^exA\d+$/, 0]], G = /^a\d+-green-/, Y = /^a\d+-yellow-/, R = /^a(\d+)-red-/, B = /^tp-bronze-/, S = /^tp-silver-/, Au = /^tp-gold-/;
   return [base, base.concat([[G, 0], [B, 0]]), base.concat([[G, 0], [Y, 0], [R, 1], [B, 0], [S, 0], [Au, 1]]), base.concat([[Y, 0], [R, 0], [S, 0], [Au, 0]])]; })();
@@ -6228,7 +6302,7 @@ RT.ready.then((ok) => { if (!ok) return;
     Object.keys(sent).forEach((k) => { if (!(k in st)) { delete sent[k]; up["st/" + RT.enc(k)] = null; } });
     if (Object.keys(up).length) RT.update(base(), up); view(); }, 350); }
   function pad(k) { if (!monOn || !k) return; clearTimeout(nT[k]); nT[k] = setTimeout(() => { const d = state.np && state.np[k]; if (!d) return; const ek = "np/" + RT.enc(k), s = d.s || [], was = padSent[k] || { n: -1, m: "", first: "" };
-    const m = JSON.stringify({ t: d.t, mt: d.mt, h: d.h, tc: d.tc, v: d.v, cr: d.cr, tl: d.tl, gone: d.gone, goneCut: d.goneCut, set: d.set || state.npSet || null }), up = {}, first = s.length ? JSON.stringify(s[0]) : "";
+    const m = JSON.stringify({ t: d.t, mt: d.mt, im: d.im, h: d.h, tc: d.tc, v: d.v, cr: d.cr, tl: d.tl, gone: d.gone, goneCut: d.goneCut, set: d.set || state.npSet || null }), up = {}, first = s.length ? JSON.stringify(s[0]) : "";
     if (was.n >= 0 && s.length >= was.n && first === was.first) { for (let i = was.n; i < s.length; i++) up[ek + "/s/" + i] = JSON.stringify(s[i]); if (m !== was.m) up[ek + "/m"] = m; }
     else { const all = {}; s.forEach((x, i) => (all[i] = JSON.stringify(x))); up[ek] = { m, s: all }; }
     padSent[k] = { n: s.length, m, first }; if (Object.keys(up).length) RT.update(base(), up); }, 250); }
@@ -6733,7 +6807,8 @@ function npCanvas(d, fb, width, crop, hideGone) {
   if (!hideGone && d.gone && d.gone.length) d = Object.assign({}, d, { _all: [...(d.s || []), ...d.gone.flatMap((g) => g.s)] });
   const set = Object.assign({}, d.set || {}), k = width / NP.W, cv = document.createElement("canvas"), h = crop ? Math.min(d.h || 1000, Math.max(300, (() => { let y = 0; [...(d._all || d.s || []), ...((fb && fb.s) || [])].forEach((st) => { for (let i = 1; i < st.p.length; i += 2) y = Math.max(y, st.p[i]); }); y = Math.max(y, NP.fbBottom(fb), NP.mBottom(d)); if (d.t) y = Math.max(y, 56 + (d.t.split("\n").length + Math.floor(d.t.length / 60)) * ((set.gap || 40))); return y + 60; })())) : d.h || 1000, dpr = window.devicePixelRatio || 1;
   cv.width = width * dpr; cv.height = h * k * dpr; cv.style.width = width + "px"; cv.style.height = h * k + "px";
-  NP.paint(cv.getContext("2d"), d, k * dpr, { paper: true, text: true, set, fb, gone: !hideGone }); return cv;
+  NP.paint(cv.getContext("2d"), d, k * dpr, { paper: true, text: true, set, fb, gone: !hideGone });
+  NPIMG.whenReady(d, () => { const c = cv.getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); NP.paint(c, d, k * dpr, { paper: true, text: true, set, fb, gone: !hideGone }); }); return cv;
 }
 function npTeacherDoc(s, data) { // every notepad, in question order, as one document
   const ov = document.createElement("div"); ov.className = "np-ov";

@@ -681,7 +681,7 @@ Object.assign(EXTRA_GRAPHS, {
       const col = a.c || "#0F9D8A", r = (a.r || (sw_ < 40 ? 2.4 : sw_ < 65 ? 1.9 : 1.4)) * fs, C = S(c), pnt = (d, rr) => [C[0] + rr * Math.cos((d * Math.PI) / 180), C[1] - rr * Math.sin((d * Math.PI) / 180)];
       if (a.right) { const s = fs * 0.8, u = pnt(s0, s), v = pnt(s0 + sw_, s), w = [u[0] + v[0] - C[0], u[1] + v[1] - C[1]]; g += `<path d="M${f(u[0])} ${f(u[1])} L${f(w[0])} ${f(w[1])} L${f(v[0])} ${f(v[1])}" fill="none" stroke="${col}" stroke-width="${f(sw * 0.9)}"/>`; }
       else { const p0 = pnt(s0, r), p1 = pnt(s0 + sw_, r); g += `<path d="M${f(p0[0])} ${f(p0[1])} A${f(r)} ${f(r)} 0 0 0 ${f(p1[0])} ${f(p1[1])}" fill="none" stroke="${col}" stroke-width="${f(sw * 0.9)}"/>`; }
-      if (a.t) { const m = pnt(s0 + sw_ / 2, r + fs * (String(a.t).length > 3 ? 1.3 : 0.95)); g += T(m[0], m[1] + fs * 0.35, a.t, fs * 0.85, col, 800); } });
+      if (a.t) { const n = String(a.t).length, m = pnt(s0 + sw_ / 2, r + fs * (n <= 1 ? 0.55 : n > 3 ? 1.3 : 0.95)); g += T(m[0], m[1] + fs * 0.35, a.t, fs * 0.85, col, 800); } });
     (o.pts || []).forEach((p) => { const c = S(p.at); if (p.dot !== false) g += `<circle cx="${f(c[0])}" cy="${f(c[1])}" r="${f(fs * 0.22)}" fill="#23264A"/>`;
       const lab = p.lab === undefined ? p.n : p.lab; if (lab) { const d = ((p.lp != null ? p.lp : 225) * Math.PI) / 180; g += T(c[0] + Math.cos(d) * fs * 1.0, c[1] - Math.sin(d) * fs * 1.0 + fs * 0.36, lab, fs * (p.ls || 1), "#23264A", 900); } });
     (o.texts || []).forEach((t) => { const c = S(t.at); g += T(c[0], c[1] + fs * 0.35, t.t, fs * (t.s || 0.85), t.c || "#23264A", 800); });

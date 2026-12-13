@@ -43,3 +43,11 @@ STANDING RULES for every lesson from now: animated key words; an interactive, dr
   Tests: /tmp/bu/tex13c.py (uses getScreenCTM), tkw13c.py, tu13s3.py (also checks 2 d.p. and π = 3.14 answers).
 - Test: o() rules; stepped s_U13L3_semi (medium), s_U13L3_wheel (hard; fx uses Math.floor); J j_U13L3_rad (asks C to 1 d.p.: a π-form answer would be copyable). sim13 L1-3 totals 29, none broken.
 - Released: u13-l3 6eead064ae2e, u13-test 2257b9047ffd, home c5910d366ef6, recap d40442cddb23, manifest.
+
+## 2026-12-13 13:52 — Notepad pictures release (all lessons rebuilt, 75 files)
+- Shared template lesson.html: "📋 Copy diagram onto my page" under every question diagram (svg viewBox width > 120).
+  Copied diagram becomes a notepad picture (d.im) — ✥ Picture tool: drag to move, blue corner resizes, red ✕ removes.
+  Ink/maths on top of a picture moves/scales with it. Clear keeps pictures. Max 3 per page; locked after marking.
+  Included in sync data, RT monitor, teacher views (npCanvas) and hand-in PDF. NPIMG.bake() inlines CSS colours.
+- u13.common.js circ angle labels: 1-char labels (e.g. "?") sit closer to the arc (off 0.55).
+- STANDING RULE: every new lesson's question diagrams must be <svg> with a viewBox so the copy button appears.
