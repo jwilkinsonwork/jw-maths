@@ -5,25 +5,25 @@ U14-L1,easy,Use the diagram. How many vertices does this triangular-based pyrami
 U14-L1,easy,Use the diagram. What shape is the blue face?,Shape,Not used,,the answer is always triangle
 U14-L1,easy,Use the diagram. How many triangular faces does this pentagon-based pyramid have?,Triangular faces,Not used,,the same skill as 1-green-2
 U14-L1,easy,Use the diagram. How many faces does this heptagon-based pyramid have altogether?,Faces,One answer,1,
-U14-L1,easy,How many edges does this heptagonal prism have?,answer,Not used,,a near copy of one of the lesson's own question types
-U14-L1,easy,How many edges does this octagon-based pyramid have?,answer,Not used,,a near copy of one of the lesson's own question types
-U14-L1,easy,How many edges does this hexagon-based pyramid have?,answer,Not used,,a near copy of one of the lesson's own question types
-U14-L1,easy,How many edges does this triangular prism have?,answer,Not used,,a near copy of one of the lesson's own question types
-U14-L1,easy,How many edges does this pentagon-based pyramid have?,answer,Not used,,a near copy of one of the lesson's own question types
-U14-L1,easy,How many edges does this triangular-based pyramid have?,answer,Not used,,a near copy of one of the lesson's own question types
 U14-L1,easy,How many edges does this heptagon-based pyramid have?,answer,Not used,,a near copy of one of the lesson's own question types
-U14-L1,easy,How many edges does this octagonal prism have?,answer,Not used,,a near copy of one of the lesson's own question types
-U14-L1,easy,How many edges does this hexagonal prism have?,answer,Not used,,a near copy of one of the lesson's own question types
-U14-L1,easy,How many edges does this pentagonal prism have?,answer,Not used,,a near copy of one of the lesson's own question types
-U14-L1,easy,How many edges does this square-based pyramid have?,answer,Not used,,a near copy of one of the lesson's own question types
 U14-L1,easy,How many edges does this cuboid have?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L1,easy,How many edges does this pentagonal prism have?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L1,easy,How many edges does this octagon-based pyramid have?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L1,easy,How many edges does this pentagon-based pyramid have?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L1,easy,How many edges does this square-based pyramid have?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L1,easy,How many edges does this triangular-based pyramid have?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L1,easy,How many edges does this octagonal prism have?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L1,easy,How many edges does this heptagonal prism have?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L1,easy,How many edges does this hexagon-based pyramid have?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L1,easy,How many edges does this hexagonal prism have?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L1,easy,How many edges does this triangular prism have?,answer,Not used,,a near copy of one of the lesson's own question types
 U14-L1,medium,How many faces does a cuboid have?,Faces,Not used,,the same skill as 0-green-0
 U14-L1,medium,How many edges does a hexagon-based pyramid have?,Edges,One answer,1,
 U14-L1,medium,How many vertices does a triangular-based pyramid have?,Vertices,One answer,1,
 U14-L1,easy,How many rectangular faces does a heptagonal prism have?,Rectangular faces,One answer,1,one idea: one rectangle per side
 U14-L1,medium,What shape are the two end faces of a octagonal prism?,Shape,One answer,1,
 U14-L1,medium,A prism has ends with 12 sides. How many edges does it have?,Edges,One answer,1,
-U14-L1,medium,A pyramid has a base with 11 sides. How many vertices does it have?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L1,medium,A pyramid has a base with 9 sides. How many vertices does it have?,answer,Not used,,a near copy of one of the lesson's own question types
 U14-L1,medium,A prism has a cross-section with 9 sides. How many vertices does it have?,answer,Not used,,a near copy of one of the lesson's own question types
 U14-L1,hard,A prism has 12 faces. How many edges does it have?,Edges,One answer,2,"find the number of sides, then the edges"
 U14-L1,hard,A pyramid has 12 edges. How many vertices does it have?,Vertices,One answer,2,"find the number of sides, then the vertices"
@@ -31,7 +31,7 @@ U14-L1,hard,A prism has 6 vertices. How many faces does it have?,Faces,Not used,
 U14-L1,hard,A prism has 33 edges. How many faces does it have?,Faces,Not used,,the same skill as 0-red-0
 U14-L1,hard,A pyramid has 7 faces. What shape is its base?,Shape,One answer,2,"faces − 1 sides, then name the polygon"
 U14-L1,hard,A solid has 6 faces and 8 vertices. Use F + V − E = 2 to find how many edges it has.,Edges,One answer,2,"substitute into F + V − E = 2, then solve"
-U14-L1,hard,A solid has 5 faces and 8 edges. How many vertices does it have?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L1,hard,A solid has 7 faces and 12 edges. How many vertices does it have?,answer,Not used,,a near copy of one of the lesson's own question types
 U14-L1,medium,Noor says a prism with 8-sided ends has 10 faces. Is Noor right? How many vertices does the prism have?,Is it right? (Yes/No) · Vertices,Is it right? + justify,2,new question; 14 of 30 have the answer Yes
 U14-L1,hard,A pyramid has 5 faces and 5 vertices. Ava says it has 8 edges. Is Ava right? How many sides does its base have?,Is it right? (Yes/No) · Sides on the base,Is it right? + justify,2,new question; 15 of 30 have the answer Yes
 U14-L1,medium,A prism has 15 edges. How many faces does it have?,Sides on each end · Faces,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
@@ -45,21 +45,21 @@ U14-L2,easy,Use the diagram. Will this net fold to make a cube?,Will it fold?,No
 U14-L2,easy,Use the diagram. Which face is opposite face C?,Face,One answer,1,
 U14-L2,easy,Use the diagram. The net is folded with face D on the bottom. Which face is on the top?,Face,Not used,,the same skill as 1-green-0
 U14-L2,easy,"Use the diagram. When the net is folded, which face does the red edge join?",Face,One answer,1,
-U14-L2,easy,A cube has edges 12 cm long. Find the area of its net (cm²).,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L2,easy,A cube has edges 2 cm long. Find the area of its net (cm²).,answer,Not used,,a near copy of one of the lesson's own question types
 U14-L2,easy,A cube has edges 3 cm long. What is the area of one square in its net?,Area (cm²),One answer,1,one step: edge × edge
 U14-L2,medium,A cube has edges 10 cm long. Find the area of its net.,Area (cm²),Not used,,the same skill as the stepped net-area question
 U14-L2,medium,Six squares are in a row. Will they fold to make a cube?,Will it fold?,One answer,1,
 U14-L2,easy,"On a dice, opposite faces add up to 7. What number is opposite the 5?",Number,One answer,1,one step: 7 − n
 U14-L2,medium,How many folds are there in a net of a cube?,Folds,Not used,,"a fact to recall, not a skill"
 U14-L2,medium,Four squares in a row fold round to make 4 faces of a cube. Which square is opposite the 4th square?,Square,One answer,1,
-U14-L2,medium,The area of a net of a cube is 1350 cm². How long is each edge (cm)?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L2,medium,The area of a net of a cube is 726 cm². How long is each edge (cm)?,answer,Not used,,a near copy of one of the lesson's own question types
 U14-L2,hard,A net of a cube is made of squares with sides of 15 cm. What is the total area of the net?,Area (cm²),Not used,,the same skill as the stepped net-area question
 U14-L2,hard,The total area of a net of a cube is 384 cm². How long is each edge of the cube?,Edge (cm),Not used,,the same skill as the stepped edge question
 U14-L2,hard,A cube with edges 2 cm is made from a net cut from a 9 cm by 7 cm sheet of card. What area of card is wasted?,Wasted (cm²),Not used,,the same skill as the stepped card question
 U14-L2,hard,"The 6 squares of a net of a cube have how many edges altogether, counting each square's edges separately?",Edges,One answer,2,"24 square edges, 10 used by the folds, then pair up the rest"
 U14-L2,medium,"A dice net has four squares in a row, numbered 2, 4, 5 and 3. The other two squares are 6 and what number?",Number,One answer,1,one idea: the two flaps are opposite
 U14-L2,hard,This is the net of a dice. Opposite faces add up to 7. What number goes on the square marked ?,Number,One answer,2,"find the opposite square, then 7 − it"
-U14-L2,hard,"A dice net has four squares in a row: 1, 5, 6, 2. The other two squares are 4 and what?",answer,Not used,,a near copy of one of the lesson's own question types
+U14-L2,hard,"A dice net has four squares in a row: 4, 5, 3, 2. The other two squares are 1 and what?",answer,Not used,,a near copy of one of the lesson's own question types
 U14-L2,medium,Ava says the net of a cube with edges 9 cm has an area of 324 cm². Is Ava right? What is the area of one face?,Is it right? (Yes/No) · One face (cm²),Is it right? + justify,2,new question; 17 of 30 have the answer Yes
 U14-L2,hard,A cube has edges 4 cm. Ben says that doubling the edge multiplies the area of its net by 2. Is Ben right? Find the area of the net when the edge is 8 cm.,Is it right? (Yes/No) · Area (cm²),Is it right? + justify,2,new question; 18 of 30 have the answer Yes
 U14-L2,medium,A cube has edges 12 cm long. Find the area of its net.,Area of one square (cm²) · Area of the net (cm²),Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
@@ -71,21 +71,21 @@ U14-L3,easy,Use the diagram. How many of the cuboid's edges are 7 cm long?,Edges
 U14-L3,easy,Use the diagram. How many rectangles in the net measure 4 cm by 3 cm?,Rectangles,Not used,,the same skill as 0-green-1
 U14-L3,easy,Use the diagram. What is the height of the cuboid the net makes?,Height (cm),One answer,1,
 U14-L3,easy,"Use the diagram. How wide is the net, from side to side?",Width (cm),Not used,,the same skill as the stepped card question
-U14-L3,easy,A cuboid is 4 cm by 2 cm by 5 cm. Find the total length of its edges (cm).,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L3,easy,A cuboid is 8 cm by 3 cm by 6 cm. Find the total length of its edges (cm).,answer,Not used,,a near copy of one of the lesson's own question types
 U14-L3,medium,"A cuboid is 3 cm long, 4 cm wide and 11 cm high. How many of its faces measure 4 cm by 11 cm?",Faces,Not used,,the same skill as 0-green-1
 U14-L3,easy,A cuboid is 10 cm by 6 cm by 3 cm. How many of its edges are 3 cm long?,Edges,One answer,1,one idea: 4 edges of each length
 U14-L3,medium,A cuboid is 7 cm by 2 cm by 2 cm. How many of its faces are squares?,Square faces,One answer,1,
 U14-L3,medium,A net of a cuboid 7 cm by 6 cm by 8 cm is drawn. How many of its rectangles measure 6 cm by 8 cm?,Rectangles,Not used,,the same skill as 0-green-1
 U14-L3,medium,A net of a cuboid 6 cm by 4 cm by 5 cm is drawn on 1 cm squared paper. How many squares does the net cover?,Squares,Not used,,the same skill as the stepped squares question
 U14-L3,medium,"A net of a cuboid has two 8 cm by 8 cm squares and four 8 cm by 7 cm rectangles. What is the height of the cuboid, if a square is its base?",Height (cm),One answer,1,
-U14-L3,medium,How many squares of 1 cm squared paper does a net of a 4 by 2 by 5 cuboid cover?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L3,medium,How many squares of 1 cm squared paper does a net of a 8 by 3 by 1 cuboid cover?,answer,Not used,,a near copy of one of the lesson's own question types
 U14-L3,hard,A cuboid is 14 cm by 8 cm by 8 cm. Find the total length of its edges.,Total (cm),Not used,,the same skill as the stepped edges question
 U14-L3,hard,The edges of a cuboid add up to 72 cm. It is 8 cm long and 3 cm wide. How high is it?,Height (cm),One answer,2,"divide by 4, then take away two dimensions"
 U14-L3,hard,A cuboid has faces 2 cm by 9 cm and 9 cm by 7 cm. Find the area of one of its other faces.,Area (cm²),One answer,2,"find the three dimensions, then the other face"
 U14-L3,medium,"A cuboid is 11 cm long, 9 cm wide and 8 cm high. Its net is a cross: the base in the middle, the sides either side, and the lid on the back. How wide is the net (side + base + side)?",Width (cm),One answer,1,one step: side + base + side
 U14-L3,hard,"A cuboid is 5 cm long, 10 cm wide and 7 cm high. Its net is a cross with the lid on the back. How long is the net, from the top of the lid to the bottom of the front?",Length (cm),One answer,2,lid + back + base + front
 U14-L3,hard,A net of a cuboid 5 cm by 4 cm by 8 cm is drawn on 1 cm squared paper. How many squares does it cover?,Squares,Not used,,the same skill as the stepped squares question
-U14-L3,hard,"A cuboid has faces of area 12 cm², 36 cm² and 12 cm². How long is its longest edge (cm)?",answer,Not used,,a near copy of one of the lesson's own question types
+U14-L3,hard,"A cuboid has faces of area 18 cm², 30 cm² and 15 cm². How long is its longest edge (cm)?",answer,Not used,,a near copy of one of the lesson's own question types
 U14-L3,medium,A cuboid is 6 cm by 7 cm by 2 cm. Sam says one of its faces is 6 cm by 2 cm. Is Sam right? Find the area of its largest face.,Is it right? (Yes/No) · Area (cm²),Is it right? + justify,2,new question; 16 of 30 have the answer Yes
 U14-L3,hard,The edges of a cuboid add up to 88 cm. It is 6 cm long and 9 cm wide. Kai says it is 73 cm high. Is Kai right? Find the area of its front face (length × height).,Is it right? (Yes/No) · Area (cm²),Is it right? + justify,2,new question; 18 of 30 have the answer Yes
 U14-L3,medium,A cuboid is 8 cm by 6 cm by 7 cm. Find the total length of its edges.,The 4 length edges (cm) · The 4 width edges (cm) · The 4 height edges (cm) · Total (cm),Stepped or plain,4,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
@@ -97,21 +97,21 @@ U14-L4,easy,Use the diagram. Find the surface area of the cuboid.,Surface area (
 U14-L4,easy,"Use the diagram. Three faces of the net are labelled with their areas, in cm². Find the surface area of the cuboid.",Surface area (cm²),One answer,1,
 U14-L4,easy,Use the diagram. The cuboid is 4 cm long and 3 cm wide. How high is it?,Height (cm),One answer,1,
 U14-L4,easy,Use the diagram. How many faces have an area of 12 cm²?,Faces,One answer,1,
-U14-L4,easy,Find the surface area of a 10 cm by 2 cm by 1 cm cuboid (cm²).,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L4,easy,Find the surface area of a 12 cm by 4 cm by 2 cm cuboid (cm²).,answer,Not used,,a near copy of one of the lesson's own question types
 U14-L4,easy,A cube has edges 3 cm long. Find its surface area.,Surface area (cm²),One answer,1,one idea: 6 equal faces
 U14-L4,medium,A cuboid is 5 cm by 5 cm by 9 cm. Find its surface area.,Surface area (cm²),Not used,,the same skill as the stepped surface-area question
 U14-L4,medium,A cuboid is 8 cm by 2 cm by 5 cm. Find its surface area.,Surface area (cm²),Not used,,the same skill as the stepped surface-area question
 U14-L4,easy,A cube has a surface area of 486 cm². Find the area of one face.,Area (cm²),One answer,1,one step: ÷ 6
 U14-L4,medium,A cube has a surface area of 864 cm². How long is each edge?,Edge (cm),Not used,,the same skill as the stepped cube question
 U14-L4,medium,"A cuboid has faces of area 16 cm², 14 cm² and 56 cm². Find its surface area.",Surface area (cm²),One answer,1,
-U14-L4,medium,A cube has a surface area of 864 cm². How long is each edge (cm)?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L4,medium,A cube has a surface area of 24 cm². How long is each edge (cm)?,answer,Not used,,a near copy of one of the lesson's own question types
 U14-L4,hard,A cuboid is 8.5 cm by 8 cm by 4 cm. Find its surface area.,Surface area (cm²),One answer,2,"three face areas with a decimal, then double"
 U14-L4,hard,"A box with no lid is 7 cm long, 3 cm wide and 6 cm high. Find the area of card it is made from.",Card (cm²),One answer,2,spot that one face is missing
 U14-L4,hard,A cuboid is 1 m by 70 cm by 50 cm. Find its surface area in cm².,Surface area (cm²),One answer,2,"change the units, then the surface area"
 U14-L4,hard,A cuboid is 9 cm long and 8 cm wide. Its surface area is 382 cm². How high is it?,Height (cm),Not used,,the same skill as the stepped height question
 U14-L4,hard,"A cuboid has faces of area 40 cm², 35 cm² and 56 cm². How long is its longest edge?",Longest edge (cm),One answer,2,find the dimensions from the face areas
 U14-L4,hard,"A cuboid has a square base. Its height is 2 times the base edge, and its surface area is 250 cm². How long is the base edge?",Base edge (cm),One answer,2,"write the surface area in terms of the edge, then solve"
-U14-L4,hard,"A cuboid is 9 cm long and 4 cm wide, with surface area 176 cm². How high is it (cm)?",answer,Not used,,a near copy of one of the lesson's own question types
+U14-L4,hard,"A cuboid is 10 cm long and 4 cm wide, with surface area 136 cm². How high is it (cm)?",answer,Not used,,a near copy of one of the lesson's own question types
 U14-L4,medium,Kai says the surface area of a cuboid 3 cm by 9 cm by 5 cm is 87 cm². Is Kai right? Find the area of its smallest face.,Is it right? (Yes/No) · Smallest face (cm²),Is it right? + justify,2,new question; 12 of 30 have the answer Yes
 U14-L4,hard,A cube has a surface area of 150 cm². Ben says each edge is 5 cm long. Is Ben right? Find the total length of all its edges.,Is it right? (Yes/No) · Total (cm),Is it right? + justify,2,new question; 17 of 30 have the answer Yes
 U14-L4,medium,Find the surface area of a cuboid 7 cm by 2 cm by 5 cm.,Top (cm²) · Front (cm²) · End (cm²) · Surface area (cm²),Stepped or plain,4,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
@@ -123,21 +123,21 @@ U14-L5,easy,Use the diagram. The red slice is parallel to the blue face. How man
 U14-L5,easy,Use the diagram. Is this shape a prism?,Prism?,One answer,1,
 U14-L5,easy,Use the diagram. How many faces does this shape have?,Faces,Not used,,counting faces is L1's skill
 U14-L5,easy,Use the diagram. The red slice is parallel to a face. Is it congruent to that face?,Congruent?,One answer,1,
-U14-L5,easy,A prism's cross-section has 10 sides. How many faces does it have?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L5,easy,A prism's cross-section has 9 sides. How many faces does it have?,answer,Not used,,a near copy of one of the lesson's own question types
 U14-L5,easy,A prism's cross-section is a square. How many rectangular faces does it have?,Rectangular faces,One answer,1,one idea: a rectangle per side
 U14-L5,easy,A prism's cross-section has an area of 48 cm². A slice is cut parallel to the end. What is the area of the slice?,Area (cm²),One answer,1,one idea: congruent slices have the same area
 U14-L5,medium,A prism has 10 faces. What shape is its cross-section?,Shape,One answer,1,
 U14-L5,medium,Is a sphere a prism?,Prism?,Not used,,the same skill as 1-green-0
 U14-L5,medium,In how many different directions can you slice a pentagonal prism so that all the slices are congruent?,Directions,One answer,1,
 U14-L5,medium,A shape has a nonagon base and 9 triangles that meet at a point. Is it a prism?,Prism?,One answer,1,
-U14-L5,medium,A prism has 18 edges. How many sides does its cross-section have?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L5,medium,A prism has 33 edges. How many sides does its cross-section have?,answer,Not used,,a near copy of one of the lesson's own question types
 U14-L5,medium,"A triangular prism's cross-section has sides 12 cm, 12 cm and 13 cm. A slice is cut parallel to the end. What is the perimeter of the slice?",Perimeter (cm),One answer,1,one idea: the slice has the same sides
 U14-L5,hard,A prism has 10 faces. How many edges does it have?,Edges,Not used,,counting edges is L1's skill
 U14-L5,medium,A cuboid 7 cm by 5 cm by 3 cm is sliced parallel to its 5 cm by 3 cm faces. What is the area of the slice?,Area (cm²),One answer,1,one idea: the slice matches those faces
 U14-L5,hard,A cuboid is 11 cm by 7 cm by 5 cm. It is sliced parallel to one of its faces. What is the largest possible area of the slice?,Area (cm²),One answer,2,compare the three kinds of slice
 U14-L5,hard,"A cuboid's three kinds of congruent slice have areas 30 cm², 24 cm² and 20 cm². How long is its longest edge?",Longest edge (cm),One answer,2,find the dimensions from the slices
 U14-L5,hard,A prism's cross-section has an area of 20 cm². It is cut into 3 slices parallel to its ends. What is the total area of all the new cut faces?,Area (cm²),Not used,,the same skill as the stepped cuts question
-U14-L5,hard,A prism's cross-section has area 18 cm². It is cut into 3 slices parallel to its ends. Total area of the new cut faces (cm²)?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L5,hard,A prism's cross-section has area 8 cm². It is cut into 3 slices parallel to its ends. Total area of the new cut faces (cm²)?,answer,Not used,,a near copy of one of the lesson's own question types
 U14-L5,medium,A shape has a hexagon base and 6 triangles that meet at a point. Kai says it is a prism. Is Kai right? How many faces does it have?,Is it right? (Yes/No) · Faces,Is it right? + justify,2,new question; 19 of 30 have the answer Yes
 U14-L5,hard,A cuboid 10 cm by 2 cm by 1 cm is sliced parallel to its 10 cm by 2 cm faces. Noor says each slice has an area of 10 cm². Is Noor right? Find the perimeter of a slice.,Is it right? (Yes/No) · Perimeter (cm),Is it right? + justify,2,new question; 15 of 30 have the answer Yes
 U14-L5,medium,A triangular prism is 17 cm long. Its cross-section is a triangle with a base of 14 cm and a height of 9 cm. A slice is cut parallel to its end. Find the area of the cut face.,Area of the end (cm²) · Area of the cut face (cm²),Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
@@ -148,21 +148,21 @@ U14-L6,easy,Use the diagram. How many triangles are in this pyramid's net?,Trian
 U14-L6,easy,Use the diagram. What does this net make?,It makes,One answer,1,
 U14-L6,easy,Use the diagram. How many faces does the shape it makes have?,Faces,Not used,,counting faces is L1's skill
 U14-L6,easy,Use the diagram. How many vertices does the shape have once it's folded?,Vertices,One answer,1,
-U14-L6,easy,A prism's net has 2 congruent ends and 9 rectangles. How many vertices does the prism have?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L6,easy,A prism's net has 2 congruent ends and 12 rectangles. How many vertices does the prism have?,answer,Not used,,a near copy of one of the lesson's own question types
 U14-L6,easy,How many rectangles are in the net of a square prism?,Rectangles,One answer,1,one idea: a rectangle per side
 U14-L6,medium,How many triangles are in the net of a nonagon-based pyramid?,Triangles,Not used,,the same skill as 0-green-2
 U14-L6,medium,"A prism is 15 cm long. Its cross-section is a triangle with sides 6 cm, 3 cm and 5 cm. Find the area of the largest rectangle in its net.",Area (cm²),One answer,1,
 U14-L6,medium,A net has two congruent heptagons and 8 rectangles. Will it make a prism?,Prism?,One answer,1,
 U14-L6,medium,A net has one decagon and 10 triangles. How many vertices does the shape it makes have?,Vertices,One answer,1,
 U14-L6,easy,A net of a triangular prism has its triangles both above the strip of rectangles. Will it fold into a prism?,Folds?,One answer,1,one idea: the ends go on opposite sides
-U14-L6,medium,A prism is 12 cm long; its cross-section is a regular 8-sided polygon with sides 6 cm. Total area of the rectangles (cm²)?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L6,medium,A prism is 10 cm long; its cross-section is a regular 9-sided polygon with sides 7 cm. Total area of the rectangles (cm²)?,answer,Not used,,a near copy of one of the lesson's own question types
 U14-L6,medium,A prism's net has 16 faces. How many of them are rectangles?,Rectangles,One answer,1,one step: faces − 2
 U14-L6,medium,A pyramid's net has 10 faces. How many of them are triangles?,Triangles,One answer,1,one step: faces − 1
 U14-L6,hard,A prism is 10 cm long. Its cross-section is a regular pentagon with sides 7 cm. Find the total area of the rectangles in its net.,Area (cm²),Not used,,the same skill as the stepped rectangles question
 U14-L6,medium,"A prism's net has rectangles 8 cm by 5 cm, 7 cm by 5 cm and 9 cm by 5 cm. What is the perimeter of the cross-section?",Perimeter (cm),One answer,1,one idea: the widths are the sides
 U14-L6,hard,"A prism's net has rectangles 8 cm by 13 cm, 8 cm by 13 cm and 5 cm by 13 cm. How long is the prism?",Length (cm),Not used,,the same net as 1-red-0
 U14-L6,hard,"The rectangles in a prism's net fit together into one big rectangle 23 cm by 7 cm, with the 7 cm side as the prism's length. What is the perimeter of the cross-section?",Perimeter (cm),One answer,2,see that the strip's width is the perimeter of the cross-section
-U14-L6,hard,The rectangles of a prism's net make one strip 81 cm wide and 7 cm long. The cross-section is a regular 9-sided polygon. How long is each side (cm)?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L6,hard,The rectangles of a prism's net make one strip 22 cm wide and 6 cm long. The cross-section is a regular 11-sided polygon. How long is each side (cm)?,answer,Not used,,a near copy of one of the lesson's own question types
 U14-L6,medium,Amir says the net of a pentagonal prism has 7 rectangles. Is Amir right? How many vertices does the prism have?,Is it right? (Yes/No) · Vertices,Is it right? + justify,2,new question; 15 of 30 have the answer Yes
 U14-L6,hard,"A triangular prism is 10 cm long; its ends have sides 6 cm, 7 cm and 7 cm. In its net the two triangles are one above and one below the strip of rectangles. Ben says it will fold into the prism. Is Ben right? Find the area of the largest rectangle.",Is it right? (Yes/No) · Area (cm²),Is it right? + justify,2,new question; 20 of 30 have the answer Yes
 U14-L6,medium,A prism is 4 cm long. Its cross-section is a regular octagon with sides of 2 cm. Find the total area of the rectangles in its net.,How many rectangles · Area of one (cm²) · Total (cm²),Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
@@ -173,21 +173,21 @@ U14-L7,easy,Use the diagram. The triangle has a height of 8 cm. Find the surface
 U14-L7,easy,Use the diagram. The widths of the rectangles are in cm. Find the perimeter of the cross-section.,Perimeter (cm),One answer,1,
 U14-L7,easy,Use the diagram. The widths of the rectangles are in cm. Find the total area of the rectangles.,Area (cm²),One answer,1,
 U14-L7,easy,"Use the diagram. The widths of the rectangles are in cm, and the cross-section has an area of 6 cm². Find the surface area.",Surface area (cm²),Not used,,the same skill as the stepped 2A + PL question
-U14-L7,easy,A prism's cross-section has perimeter 15 cm and the prism is 11 cm long. Total area of its rectangles (cm²)?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L7,easy,A prism's cross-section has perimeter 12 cm and the prism is 9 cm long. Total area of its rectangles (cm²)?,answer,Not used,,a near copy of one of the lesson's own question types
 U14-L7,medium,"A triangular prism has ends of area 7 cm² and rectangles of 26 cm², 70 cm² and 54 cm². Find its surface area.",Surface area (cm²),One answer,1,
 U14-L7,easy,"A prism's cross-section is a right-angled triangle with sides 9 cm, 12 cm and 15 cm. Find the area of one end.",Area (cm²),One answer,1,one step: ½ × base × height
 U14-L7,medium,"A prism's cross-section is a right-angled triangle with sides 9 cm, 12 cm and 15 cm. It is 4 cm long. Find its surface area.",Surface area (cm²),Not used,,the same skill as the stepped triangle question
 U14-L7,easy,A prism's cross-section has a perimeter of 23 cm. It is 10 cm long. Find the total area of its rectangles.,Area (cm²),One answer,1,one step: perimeter × length
 U14-L7,medium,A prism's cross-section has an area of 29 cm² and a perimeter of 21 cm. It is 11 cm long. Find its surface area.,Surface area (cm²),Not used,,the same skill as the stepped 2A + PL question
 U14-L7,medium,A prism's cross-section has an area of 17.5 cm² and a perimeter of 24 cm. It is 5 cm long. Find its surface area.,Surface area (cm²),One answer,1,
-U14-L7,medium,"Cross-section area 35 cm², perimeter 27 cm, length 6 cm. Surface area (cm²)?",answer,Not used,,a near copy of one of the lesson's own question types
+U14-L7,medium,"Cross-section area 14 cm², perimeter 33 cm, length 4 cm. Surface area (cm²)?",answer,Not used,,a near copy of one of the lesson's own question types
 U14-L7,hard,"A prism's cross-section is a trapezium with parallel sides 15 cm and 5 cm, height 12 cm and slanting sides 13 cm. The prism is 9 cm long. Find its surface area.",Surface area (cm²),One answer,2,"the trapezium's area, then the strip"
 U14-L7,hard,A prism's cross-section is an equilateral triangle with sides 6 cm and an area of 15.59 cm². It is 5 cm long. Find its surface area.,Surface area (cm²),One answer,2,"decimal ends, then the strip"
 U14-L7,hard,A prism has a surface area of 206 cm². Its ends each have an area of 4 cm². It is 9 cm long. What is the perimeter of its cross-section?,Perimeter (cm),Not used,,the same skill as the stepped length question
 U14-L7,hard,A prism has a surface area of 282 cm². Its cross-section has an area of 26 cm² and a perimeter of 23 cm. How long is it?,Length (cm),Not used,,the same skill as the stepped length question
 U14-L7,hard,A prism has a surface area of 324 cm². It is 12 cm long and its cross-section has a perimeter of 25 cm. Find the area of its cross-section.,Area (cm²),One answer,2,"take away the strip, then halve"
 U14-L7,hard,3 cubes with 4 cm edges are glued in a row. Find the surface area of the new prism.,Surface area (cm²),One answer,2,see the cubes as one prism
-U14-L7,hard,"A prism has surface area 65 cm², cross-section area 10 cm² and perimeter 15 cm. How long is it (cm)?",answer,Not used,,a near copy of one of the lesson's own question types
+U14-L7,hard,"A prism has surface area 252 cm², cross-section area 11 cm² and perimeter 23 cm. How long is it (cm)?",answer,Not used,,a near copy of one of the lesson's own question types
 U14-L7,medium,"A prism's cross-section has area 21 cm² and perimeter 21 cm, and it is 4 cm long. Amir says its surface area is 105 cm². Is Amir right? Find the total area of its rectangles.",Is it right? (Yes/No) · Rectangles (cm²),Is it right? + justify,2,new question; 16 of 30 have the answer Yes
 U14-L7,hard,"A prism has cross-section area 8 cm², perimeter 16 cm and length 8 cm. Its length is doubled. Isla says the surface area doubles. Is Isla right? Find the new surface area.",Is it right? (Yes/No) · New surface area (cm²),Is it right? + justify,2,new question; 16 of 30 have the answer Yes
 U14-L7,medium,"A prism's cross-section is a right-angled triangle with sides 5 cm, 12 cm and 13 cm. It is 11 cm long. Find its surface area.",Both ends (cm²) · The rectangles (cm²) · Surface area (cm²),Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
@@ -199,21 +199,21 @@ U14-L8,easy,"Use the diagram. Find the area of one circle, to 1 d.p.",Area (cm²
 U14-L8,easy,"Use the diagram. Find the area of one end, to 1 d.p.",Area (cm²),One answer,1,
 U14-L8,easy,"Use the diagram. Find the curved surface area, to 1 d.p.",Area (cm²),One answer,1,
 U14-L8,easy,"Use the diagram. Find the total surface area, to 1 d.p.",Surface area (cm²),Not used,,the same skill as the stepped surface-area question
-U14-L8,easy,"Radius 8 cm, height 13 cm. Surface area = ?π cm². What number goes in front of π?",answer,Not used,,a near copy of one of the lesson's own question types
+U14-L8,easy,"Radius 7 cm, height 8 cm. Surface area = ?π cm². What number goes in front of π?",answer,Not used,,a near copy of one of the lesson's own question types
 U14-L8,easy,Is a cylinder a prism?,Prism?,One answer,1,one idea: flat faces
 U14-L8,medium,"A cylinder has radius 7 cm and height 13 cm. How long is the rectangle in its net, to 1 d.p.?",Length (cm),Not used,,the same skill as 0-green-1
 U14-L8,medium,"A cylinder has diameter 13 cm and height 4 cm. How long is the rectangle in its net, to 1 d.p.?",Length (cm),One answer,1,
 U14-L8,medium,A cylinder has radius 7 cm and height 10 cm. Find its surface area in terms of π. (Type the number in front of π.),× π,Not used,,the same skill as the stepped π question
 U14-L8,medium,"A cylinder has radius 9 cm and height 10 cm. Find its surface area, to 1 d.p.",Surface area (cm²),Not used,,the same skill as the stepped surface-area question
 U14-L8,medium,"A cylinder has diameter 16 cm and height 12 cm. Find its surface area, to 1 d.p.",Surface area (cm²),One answer,1,
-U14-L8,medium,"Radius 4 cm, height 14 cm. Surface area to the nearest cm²?",answer,Not used,,a near copy of one of the lesson's own question types
+U14-L8,medium,"Radius 3 cm, height 10 cm. Surface area to the nearest cm²?",answer,Not used,,a near copy of one of the lesson's own question types
 U14-L8,hard,"A cylinder has diameter 18 cm and height 9 cm. Find the area of the rectangle in its net, to 1 d.p.",Area (cm²),One answer,2,"the circumference, then × the height"
 U14-L8,medium,"The rectangle in a cylinder's net is 44 cm long. What is the radius, to the nearest cm?",Radius (cm),One answer,1,one step: ÷ 2π
 U14-L8,medium,"A label covers the curved surface of a tin with radius 1 cm and height 10 cm. Find the area of the label, to 1 d.p.",Area (cm²),One answer,1,one idea: the label is 2πrh
 U14-L8,hard,"An open tin (no lid) has diameter 18 cm and height 15 cm. Find its outside surface area, to 1 d.p.",Surface area (cm²),One answer,2,"one end only, then the curve"
 U14-L8,hard,A cylinder has radius 3 cm and surface area 90π cm². Find its height.,Height (cm),Not used,,the same skill as the stepped height question
 U14-L8,hard,"A pipe (no ends) has radius 3 cm and is 3 m long. Find its curved surface area in cm², to 1 d.p.",Area (cm²),One answer,2,"change the units, then 2πrh"
-U14-L8,hard,A cylinder has radius 1 cm and surface area 26π cm². Height (cm)?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L8,hard,A cylinder has radius 6 cm and surface area 144π cm². Height (cm)?,answer,Not used,,a near copy of one of the lesson's own question types
 U14-L8,medium,"Mia says a cylinder is a prism. Is Mia right? A cylinder has radius 6 cm: find the area of a slice parallel to its ends, to 1 d.p.","Is it right? (Yes/No) · Area, to 1 d.p. (cm²)",Is it right? + justify,2,new question; 16 of 30 have the answer Yes
 U14-L8,hard,A cylinder has radius 8 cm and height 2 cm. Ben says its curved surface area is 16π cm². Is Ben right? Find its total surface area in terms of π. (Give the number in front of π.),Is it right? (Yes/No) · Surface area: __π,Is it right? + justify,2,new question; 13 of 30 have the answer Yes
 U14-L8,medium,A cylinder has radius 3 cm and height 7 cm. Find its surface area to 1 d.p.,"Both ends, to 1 d.p. (cm²) · Curved surface, to 1 d.p. (cm²) · Surface area, to 1 d.p. (cm²)",Stepped or plain,3,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
@@ -225,24 +225,50 @@ U14-L9,easy,Use the diagram. The cuboid is made of 1 cm cubes. What is its volum
 U14-L9,easy,Use the diagram. How many cubes are in the tallest column?,Cubes,Not used,,counting one column is too small a step
 U14-L9,easy,Use the diagram. The shape is made of 1 cm cubes. What is its volume?,Volume (cm³),One answer,1,
 U14-L9,easy,Use the diagram. How many more cubes would make it a 4 by 1 by 3 cuboid?,Cubes,One answer,1,
-U14-L9,easy,A cuboid is 7 by 5 by 2 cubes. Volume (cm³)?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L9,easy,A cuboid is 7 by 2 by 4 cubes. Volume (cm³)?,answer,Not used,,a near copy of one of the lesson's own question types
 U14-L9,medium,A cuboid made of 1 cm cubes is 3 cubes by 3 cubes by 6 cubes. What is its volume?,Volume (cm³),Not used,,the same skill as the stepped layers question
 U14-L9,easy,"Each layer of a cuboid has 24 cubes, and there are 7 layers. What is its volume?",Volume (cm³),One answer,1,one step: layer × layers
 U14-L9,easy,"A flat cuboid, 1 cube high, is 6 cubes long and 3 cubes wide. What is its volume?",Volume (cm³),One answer,1,one layer
 U14-L9,easy,Which unit would you use for the area of a stamp?,Unit,One answer,1,one idea: dimensions and units
 U14-L9,medium,A 10 cm cube is built from 1 cm cubes. How many cubes does it use?,Cubes,Not used,,the same skill as the stepped cube question
 U14-L9,medium,How many different cuboids (with whole-number edges) have a volume of 30 cm³?,Cuboids,One answer,1,
-U14-L9,medium,How many 1 cm cubes make a 10 cm cube?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L9,medium,How many 1 cm cubes make a 4 cm cube?,answer,Not used,,a near copy of one of the lesson's own question types
 U14-L9,hard,A 6 by 6 by 6 cube is made of 1 cm cubes. The 8 corner cubes are removed. What is the volume now?,Volume (cm³),One answer,2,"the full cube, then take away the corners"
 U14-L9,medium,A cuboid made of 51 cubes has 17 cubes in its bottom layer. How many layers does it have?,Layers,One answer,1,one step: total ÷ layer
 U14-L9,hard,"A staircase has 3 columns of heights 1, 2, …, 3 cubes, and is 3 cubes deep. What is its volume?",Volume (cm³),One answer,2,"add the columns, then × the depth"
 U14-L9,hard,"A 7 by 7 by 7 cube has a tunnel, one cube wide, straight through its middle from front to back. What is its volume?",Volume (cm³),One answer,2,"the full cube, then the tunnel"
 U14-L9,hard,A box is 6 cm by 8 cm by 7 cm. How many 2 cm cubes fit in it?,Cubes,One answer,2,whole 2 cm cubes along each edge
 U14-L9,hard,"A 5 cm cube is painted on the outside, then cut into 1 cm cubes. How many small cubes have no paint on them?",Cubes,Not used,,the same skill as the stepped painted-cube question
-U14-L9,hard,A 8 cm cube is painted and cut into 1 cm cubes. How many have exactly one painted face?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L9,hard,A 4 cm cube is painted and cut into 1 cm cubes. How many have exactly one painted face?,answer,Not used,,a near copy of one of the lesson's own question types
 U14-L9,medium,Isla says the volume of a box is measured in cm³. Is Isla right? The box holds 1 cm cubes in a 5 by 9 by 3 arrangement: find its volume.,Is it right? (Yes/No) · Volume (cm³),Is it right? + justify,2,new question; 15 of 30 have the answer Yes
 U14-L9,hard,Ruby says a 7 cm cube needs 7 × 7 × 7 one-centimetre cubes. Is Ruby right? How many does it need?,Is it right? (Yes/No) · Cubes,Is it right? + justify,2,new question; 15 of 30 have the answer Yes
 U14-L9,medium,"A cuboid made of 1 cm cubes is 3 cubes long, 3 cubes wide and 5 cubes high. What is its volume?",Cubes in one layer · Volume (cm³),Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
 U14-L9,medium,A 3 cm cube is built from 1 cm cubes. How many cubes does it use?,Cubes in one layer · Cubes,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
 U14-L9,hard,"A 5 cm cube is painted on the outside, then cut into 1 cm cubes. How many small cubes have no paint on them?",Edge of the unpainted cube inside (cm) · Unpainted cubes,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U14-L10,easy,Use the diagram. How many 1 cm cubes fit in one layer?,Cubes,Not used,,one layer on its own is too small a step
+U14-L10,easy,Use the diagram. How many layers of 1 cm cubes are there?,Layers,Not used,,counting layers is Lesson 9
+U14-L10,easy,Use the diagram. What is the volume of the cuboid?,Volume (cm³),One answer,1,
+U14-L10,easy,Use the diagram. The volume is 84 cm³. Multiply the two lengths you know.,Product,Not used,,a step of the missing-length question
+U14-L10,easy,Use the diagram. The volume is 75 cm³. Find h.,h (cm),One answer,1,
+U14-L10,easy,Use the diagram. h = 6 cm. Check: what is 8 × 2 × 6?,Answer,Not used,,"a check, not a new skill"
+U14-L10,easy,A cuboid is 12 cm by 4 cm by 5 cm. Volume (cm³)?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L10,medium,A cuboid is 4 cm by 3 cm by 8 cm. Find its volume.,Volume (cm³),Not used,,the same skill as the stepped volume question
+U14-L10,easy,A cube has edges of 10 cm. Find its volume.,Volume (cm³),One answer,1,one step: edge × edge × edge
+U14-L10,medium,A box is 4.5 cm by 2 cm by 5 cm. Find its volume.,Volume (cm³),One answer,1,
+U14-L10,medium,A cuboid has a volume of 432 cm³. It is 9 cm long and 6 cm wide. Find its height.,Height (cm),Not used,,the same skill as the stepped missing-length question
+U14-L10,medium,A cube has a volume of 1000 cm³. Find the length of its edge.,Edge (cm),One answer,1,
+U14-L10,medium,A box is 3 m by 50 cm by 10 cm. Find its volume in cm³.,Volume (cm³),Not used,,the same skill as the stepped mixed-units question
+U14-L10,medium,"A cuboid has volume 30 cm³, length 5 cm and width 2 cm. Height (cm)?",answer,Not used,,a near copy of one of the lesson's own question types
+U14-L10,hard,A cuboid is 10 cm by 4 cm by 4 cm. Its height is trebled. What is its new volume?,New volume (cm³),One answer,2,"the volume, then the scale"
+U14-L10,medium,A cuboid is 5 cm by 2 cm by 3 cm. Every edge is multiplied by 2. How many times bigger is the volume?,Times bigger,One answer,1,one idea: every dimension is multiplied
+U14-L10,hard,A 3 cm cube and a cuboid 7 cm by 4 cm by 3 cm. How much bigger is the larger volume?,Difference (cm³),One answer,2,"two volumes, then the difference"
+U14-L10,hard,A solid is made of two cuboids: 7 cm by 4 cm by 3 cm and 2 cm by 4 cm by 6 cm. Find its total volume.,Volume (cm³),One answer,2,"two volumes, then add"
+U14-L10,hard,A fish tank is 50 cm by 30 cm by 50 cm. How many litres does it hold? (1 litre = 1000 cm³),Litres,One answer,2,"the volume, then ÷ 1000"
+U14-L10,hard,A cuboid has a square base. Its height is 6 cm and its volume is 150 cm³. Find the side of the base.,Side (cm),One answer,2,"the base area, then its side"
+U14-L10,hard,A box is 1.5 m by 50 cm by 40 cm. Volume (cm³)?,answer,Not used,,a near copy of one of the lesson's own question types
+U14-L10,medium,Zara finds the volume of a cuboid 12 cm by 4 cm by 5 cm by working out 12 × 4 × 5. Is Zara right? Find the volume.,Is it right? (Yes/No) · Volume (cm³),Is it right? + justify,2,new question; 9 of 30 have the answer Yes
+U14-L10,hard,"A cuboid is 12 cm by 4 cm by 3 cm. Ava says that if its height is doubled, its volume doubles. Is Ava right? Find the new volume.",Is it right? (Yes/No) · New volume (cm³),Is it right? + justify,2,new question; 16 of 30 have the answer Yes
+U14-L10,medium,"A cuboid is 7 cm long, 7 cm wide and 2 cm high. Find its volume.",Cubes in one layer: length × width · Volume (cm³),Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U14-L10,medium,A cuboid has a volume of 120 cm³. It is 5 cm long and 6 cm wide. Find its height.,Length × width · Height (cm),Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U14-L10,hard,"A box is 1 m long, 30 cm wide and 25 cm high. Find its volume in cm³.",Length in cm · Volume (cm³),Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
 Cross-topic,hard,"A prism has n-sided ends. Its faces and edges add up to 58. Write an equation in n, solve it, and find how many vertices the prism has.",4n + 2 = … (the total) · n · Vertices,Stepped or plain,3,new cross-topic question; appears once the lessons U14-L1 are released

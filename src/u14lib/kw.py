@@ -37,6 +37,12 @@ KW = {
    ["الحجم", "আয়তন", "体积", "Volume", "Objętość", "Volume", "Volum", "Volumen", "Hacim", "Об'єм", "حجم"]),
  "cubic units": k("Cubic units", "Units for volume: the number of 1-unit cubes that fit inside, such as cm³ or m³.", "cm³, m³, mm³", "Units for volume.",
    ["وحدات مكعبة", "ঘন একক", "立方单位", "Unités cubes", "Jednostki sześcienne", "Unidades cúbicas", "Unități cubice", "Unidades cúbicas", "Küp birim", "Кубічні одиниці", "مکعب اکائیاں"]),
+ "layer": k("Layer", "One flat level of cubes in a cuboid. A cuboid is built from layers stacked on top of each other.", "a 4 by 3 layer has 12 cubes", "One level of cubes.",
+   ["طبقة", "স্তর", "层", "Couche", "Warstwa", "Camada", "Strat", "Capa", "Katman", "Шар", "تہہ"]),
+ "product": k("Product", "The answer when numbers are multiplied together.", "the product of 4, 3 and 2 is 24", "The answer to a multiplication.",
+   ["ناتج الضرب", "গুণফল", "积", "Produit", "Iloczyn", "Produto", "Produs", "Producto", "Çarpım", "Добуток", "حاصل ضرب"]),
+ "formula": k("Formula", "A rule written with letters that shows how to work something out.", "V = l × w × h", "A rule written with letters.",
+   ["صيغة", "সূত্র", "公式", "Formule", "Wzór", "Fórmula", "Formulă", "Fórmula", "Formül", "Формула", "فارمولا"]),
  "apex": k("Apex", "The point at the top of a pyramid, where the triangular faces meet.", "the tip of a pyramid", "The top point of a pyramid.",
    ["القمة", "শীর্ষ", "顶点（锥顶）", "Sommet principal", "Wierzchołek ostrosłupa", "Ápice", "Apex", "Ápice", "Tepe noktası", "Вершина піраміди", "چوٹی"]),
 }

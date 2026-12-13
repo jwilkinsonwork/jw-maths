@@ -810,6 +810,14 @@ o("U14-L9", "m", "0-yellow-0", "drop", why="the same skill as the stepped layers
 o("U14-L9", "m", "1-yellow-0", "one", 1, mv="easy", why="one idea: dimensions and units"); o("U14-L9", "m", "1-yellow-1", "drop", why="the same skill as the stepped cube question"); o("U14-L9", "m", "1-yellow-2", "one", 1)
 o("U14-L9", "h", "0-red-0", "one", 2, why="the full cube, then take away the corners"); o("U14-L9", "h", "0-red-1", "one", 1, mv="medium", why="one step: total ÷ layer"); o("U14-L9", "h", "0-red-2", "one", 2, why="add the columns, then × the depth")
 o("U14-L9", "h", "1-red-0", "one", 2, why="the full cube, then the tunnel"); o("U14-L9", "h", "1-red-1", "one", 2, why="whole 2 cm cubes along each edge"); o("U14-L9", "h", "1-red-2", "drop", why="the same skill as the stepped painted-cube question")
+# U14-L10 Volume of cuboids
+o("U14-L10", "*", "x-", "drop", why=DUP)
+o("U14-L10", "e", "0-green-0", "drop", why="one layer on its own is too small a step"); o("U14-L10", "e", "0-green-1", "drop", why="counting layers is Lesson 9"); o("U14-L10", "e", "0-green-2", "one", 1)
+o("U14-L10", "e", "1-green-0", "drop", why="a step of the missing-length question"); o("U14-L10", "e", "1-green-1", "one", 1); o("U14-L10", "e", "1-green-2", "drop", why="a check, not a new skill")
+o("U14-L10", "m", "0-yellow-0", "drop", why="the same skill as the stepped volume question"); o("U14-L10", "m", "0-yellow-1", "one", 1, mv="easy", why="one step: edge × edge × edge"); o("U14-L10", "m", "0-yellow-2", "one", 1)
+o("U14-L10", "m", "1-yellow-0", "drop", why="the same skill as the stepped missing-length question"); o("U14-L10", "m", "1-yellow-1", "one", 1); o("U14-L10", "m", "1-yellow-2", "drop", why="the same skill as the stepped mixed-units question")
+o("U14-L10", "h", "0-red-0", "one", 2, why="the volume, then the scale"); o("U14-L10", "h", "0-red-1", "one", 1, mv="medium", why="one idea: every dimension is multiplied"); o("U14-L10", "h", "0-red-2", "one", 2, why="two volumes, then the difference")
+o("U14-L10", "h", "1-red-0", "one", 2, why="two volumes, then add"); o("U14-L10", "h", "1-red-1", "one", 2, why="the volume, then ÷ 1000"); o("U14-L10", "h", "1-red-2", "one", 2, why="the base area, then its side")
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -3343,6 +3351,36 @@ def j_U14L9_kcube():
     return J("j-U14L9-kcube", 2, q, right, "Cubes", k ** 3, f"{k} × {k} = {k * k} is one layer; there are {k} layers: {k ** 3}. {who} is {'right' if right else 'wrong'}.", "How many layers are there?")
 STEPS2.update({"U14-L9": [(s_U14L9_layers, "medium"), (s_U14L9_cube, "medium"), (s_U14L9_paint, "hard")]})
 GENS2.update({"U14-L9": [(j_U14L9_unit, "medium"), (j_U14L9_kcube, "hard")]})
+def s_U14L10_vol():
+    l = rng.choice(range(3, 13)); w = rng.choice(range(2, 10)); h = rng.choice(range(2, 10)); v = l * w * h
+    q = f"A cuboid is {l} cm long, {w} cm wide and {h} cm high. Find its volume."
+    if v in nums_in(q) or l * w in nums_in(q): return None
+    return STP("st-U14L10-vol", 1, q, [("Cubes in one layer: length × width", l * w, f"{l} × {w}")], ("Volume (cm³)", v), f"s[0]*{h}",
+        "One layer is length × width; the height is the number of layers.", f"{l} × {w} = {l * w}; × {h} = {v} cm³.", wd=1)
+def s_U14L10_miss():
+    l = rng.choice(range(3, 13)); w = rng.choice(range(2, 10)); h = rng.choice(range(2, 10)); v = l * w * h
+    q = f"A cuboid has a volume of {v} cm³. It is {l} cm long and {w} cm wide. Find its height."
+    if h in nums_in(q) or l * w in nums_in(q): return None
+    return STP("st-U14L10-miss", 2, q, [("Length × width", l * w, f"{l} × {w}")], ("Height (cm)", h), f"{v}/s[0]",
+        "Divide the volume by the other two lengths multiplied together.", f"{l} × {w} = {l * w}; {v} ÷ {l * w} = {h} cm.", wd=1)
+def s_U14L10_units():
+    m = rng.choice([1, 1.2, 1.5, 2, 2.5, 3]); b = rng.choice([20, 25, 30, 40, 50, 60]); c = rng.choice([10, 20, 25, 30, 40]); L = int(round(m * 100)); v = L * b * c
+    q = f"A box is {_d(m)} m long, {b} cm wide and {c} cm high. Find its volume in cm³."
+    if v in nums_in(q): return None
+    return STP("st-U14L10-units", 2, q, [("Length in cm", L, f"{_d(m)} × 100")], ("Volume (cm³)", v), f"s[0]*{b * c}",
+        "Change every length to cm before you multiply.", f"{_d(m)} m = {L} cm; {L} × {b} × {c} = {v:,} cm³.".replace(",", " "), wd=1)
+def j_U14L10_add():
+    who = rng.choice(NAMES); l, w, h = _d3(); right = rng.random() < 0.5; how = f"{l} × {w} × {h}" if right else f"{l} + {w} + {h}"
+    q = f"{who} finds the volume of a cuboid {l} cm by {w} cm by {h} cm by working out {how}. Is {who} right? Find the volume."
+    if l * w * h in nums_in(q): return None
+    return J("j-U14L10-add", 1, q, right, "Volume (cm³)", l * w * h, f"One layer is {l} × {w} = {l * w} cubes and there are {h} layers, so multiply: {who} is {'right' if right else 'wrong'}. {l * w * h} cm³.", "Does adding the lengths count the cubes?")
+def j_U14L10_double():
+    who = rng.choice(NAMES); l, w, h = _d3(); right = rng.random() < 0.5; v = l * w * h; claim = "doubles" if right else "goes up by 2 cm³"
+    q = f"A cuboid is {l} cm by {w} cm by {h} cm. {who} says that if its height is doubled, its volume {claim}. Is {who} right? Find the new volume."
+    if 2 * v in nums_in(q): return None
+    return J("j-U14L10-double", 1, q, right, "New volume (cm³)", 2 * v, f"Twice as many layers: {l} × {w} × {2 * h} = {2 * v} cm³, double {v}. {who} is {'right' if right else 'wrong'}.", "How many layers are there now?")
+STEPS2.update({"U14-L10": [(s_U14L10_vol, "medium"), (s_U14L10_miss, "medium"), (s_U14L10_units, "hard")]})
+GENS2.update({"U14-L10": [(j_U14L10_add, "medium"), (j_U14L10_double, "hard")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():
