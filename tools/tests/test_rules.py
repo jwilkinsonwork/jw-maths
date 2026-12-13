@@ -689,6 +689,14 @@ o("U13-L2", "m", "0-yellow-0", "one", 1, mv="easy", why="one idea: every side is
 o("U13-L2", "m", "1-yellow-0", "one", 1); o("U13-L2", "m", "1-yellow-1", "drop", why="the same skill as the stepped kite question"); o("U13-L2", "m", "1-yellow-2", "one", 1)
 o("U13-L2", "h", "0-red-0", "one", 2, why="the circles must cross: compare with the sum and the difference"); o("U13-L2", "h", "0-red-1", "one", 2, why="see six steps of one radius"); o("U13-L2", "h", "0-red-2", "one", 2, why="see that all four sides are radii")
 o("U13-L2", "h", "1-red-0", "drop", why="the same skill as the stepped missing-radius question"); o("U13-L2", "h", "1-red-1", "one", 2, why="two equilateral triangles, then halve or add"); o("U13-L2", "h", "1-red-2", "one", 2, why="see the equilateral triangle OPQ")
+# U13-L3 Circumference
+o("U13-L3", "*", "x-", "drop", why=DUP)
+o("U13-L3", "e", "0-green-0", "one", 1); o("U13-L3", "e", "0-green-1", "drop", why="the same skill as 0-yellow-0"); o("U13-L3", "e", "0-green-2", "drop", why="the same skill as 0-yellow-1")
+o("U13-L3", "e", "1-green-0", "one", 1); o("U13-L3", "e", "1-green-1", "one", 1); o("U13-L3", "e", "1-green-2", "drop", why="the same skill as the stepped semicircle question")
+o("U13-L3", "m", "0-yellow-0", "one", 1, mv="easy", why="one step: π × d"); o("U13-L3", "m", "0-yellow-1", "one", 1); o("U13-L3", "m", "0-yellow-2", "one", 1, mv="easy", why="one step: 2 × r in front of π")
+o("U13-L3", "m", "1-yellow-0", "one", 1); o("U13-L3", "m", "1-yellow-1", "drop", why="the same skill as the stepped semicircle question"); o("U13-L3", "m", "1-yellow-2", "one", 2, why="the diameter first, then half the circumference plus the diameter")
+o("U13-L3", "h", "0-red-0", "one", 2, why="rearrange C = πd"); o("U13-L3", "h", "0-red-1", "one", 1, mv="medium", why="read the diameter from the π form"); o("U13-L3", "h", "0-red-2", "one", 2, why="two circumferences, then the difference")
+o("U13-L3", "h", "1-red-0", "one", 2, why="a quarter of the circumference plus two radii"); o("U13-L3", "h", "1-red-1", "one", 1, mv="medium", why="work back from half the circumference"); o("U13-L3", "h", "1-red-2", "one", 3, why="three sides, the semicircle's curve, then add")
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -2753,6 +2761,27 @@ def j_U13L2_tri():
     return J("j-U13L2-tri", 1, q, right, "Total of the two shorter sides (cm)", a + b, f"{a} + {b} = {a + b}, which is {'more' if right else 'less'} than {c}: the circles {'cross' if right else 'never meet'}, so {who} is {'right' if right else 'wrong'}.", "Do the two shorter sides reach across the longest one?")
 STEPS2.update({"U13-L2": [(s_U13L2_kite, "medium"), (s_U13L2_r, "hard")]})
 GENS2.update({"U13-L2": [(j_U13L2_tri, "medium")]})
+def _d1(x): return round(x + 1e-9, 1)
+def s_U13L3_semi():
+    d = rng.choice(range(4, 31)); arc = _d1(math.pi * d / 2); per = _d1(arc + d)
+    if abs(per - _d1(math.pi * d / 2 + d)) > 1e-9: return None
+    q = f"A semicircle has diameter {d} cm. Find its perimeter to 1 d.p."
+    return STP("st-U13L3-semi", 2, q, [("The curved edge, to 1 d.p. (cm)", arc, f"π × {d} ÷ 2")], ("Perimeter, to 1 d.p. (cm)", per), f"s[0]+{d}",
+        "The curved edge is half the circumference. The perimeter adds the straight edge: the diameter.", f"Curved edge = π × {d} ÷ 2 = {arc} cm. Perimeter = {arc} + {d} = {per} cm.", wd=1)
+def s_U13L3_wheel():
+    d = rng.choice([40, 50, 55, 60, 64, 66, 70, 72]); L_ = rng.choice([50, 100, 200, 500]); C = _d1(math.pi * d); n = int(L_ * 100 // (math.pi * d))
+    if int(L_ * 100 // C) != n: return None
+    q = f"A wheel has diameter {d} cm. How many complete turns does it make in {L_} m?"
+    return STP("st-U13L3-wheel", 1, q, [("Circumference, to 1 d.p. (cm)", C, f"π × {d}")], ("Complete turns", n), f"Math.floor({L_ * 100}/s[0])",
+        "One turn moves the wheel one circumference. Change the distance to cm, then see how many whole circumferences fit.", f"C = π × {d} = {C} cm. {L_} m = {L_ * 100} cm. {L_ * 100} ÷ {C} = {round(L_ * 100 / C, 2)}…: {n} complete turns.", wd=1)
+def j_U13L3_rad():
+    who = rng.choice(NAMES); r = rng.choice([x / 2 for x in range(3, 31)]); right = rng.random() < 0.5; k = 2 * r if right else r
+    fr_ = lambda v: int(v) if float(v).is_integer() else v
+    q = f"A circle has radius {fr_(r)} cm. {who} says its circumference is {fr_(k)}π cm. Is {who} right? Find the circumference to 1 d.p."
+    v = _d1(2 * math.pi * r)
+    return J("j-U13L3-rad", 1, q, right, "Circumference, to 1 d.p. (cm)", v, f"C = πd and d = 2 × {fr_(r)} = {fr_(2 * r)} cm, so C = {fr_(2 * r)}π = {v} cm. {who} is {'right' if right else 'wrong: they used the radius as the diameter'}.", "Is the number in front of π the radius or the diameter?")
+STEPS2.update({"U13-L3": [(s_U13L3_semi, "medium"), (s_U13L3_wheel, "hard")]})
+GENS2.update({"U13-L3": [(j_U13L3_rad, "medium")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():

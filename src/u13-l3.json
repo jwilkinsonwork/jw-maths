@@ -1,0 +1,2688 @@
+{
+ "id": "U13-L3",
+ "unit": "Year 8 · Circles",
+ "title": "Circumference",
+ "objectives": [
+  {
+   "n": "1",
+   "short": "π",
+   "head": "Circumference and π",
+   "text": "I can explain π as circumference ÷ diameter, and use C = πd to find a circumference, giving my answer in terms of π or rounded.",
+   "pos": "Understand Pi as the ratio between diameter and circumference; be able to calculate the circumference of a circle; experience pattern-spotting between diameter and circumference lengths",
+   "cycle": "Part 1"
+  },
+  {
+   "n": "2",
+   "short": "Arcs",
+   "head": "Arcs and perimeters",
+   "text": "I can find the arc length of a semicircle (and a quarter circle) and use it in perimeter problems.",
+   "pos": "Be able to calculate the arc length of a semi-circle; be able to calculate perimeters involving arc lengths",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: circumference and π"
+  ],
+  [
+   "24–39",
+   "Part 2: arcs and perimeters (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Calculators with a π button. String and round objects (tins, cups) if you want students to measure. Exit ticket B slips.",
+ "prereq": [
+  {
+   "title": "Diameter and radius",
+   "remind": "The diameter is twice the radius.",
+   "eg": "radius 4 cm, diameter 8 cm"
+  },
+  {
+   "title": "Rounding",
+   "remind": "To 1 decimal place: look at the second decimal place to decide.",
+   "eg": "31.415… → 31.4"
+  },
+  {
+   "title": "Perimeter",
+   "remind": "The perimeter is the total distance round the edge of a shape.",
+   "eg": "add every side"
+  }
+ ],
+ "explore": {
+  "title": "rolling a circle",
+  "intro": "A guided investigation, then free play. Drag the wheel along the ground to roll it: the red edge it lays down is its circumference. Change the size and roll again: the table records the diameter and circumference each time.",
+  "prompts": [
+   "How many diameters fit along the circumference? Is it the same for every size?",
+   "What do you get when you divide the circumference by the diameter?",
+   "How long is the curved edge laid down by half a turn?",
+   "How would you find the perimeter of a semicircle?"
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Circumference",
+   "meaning": "The distance all the way round a circle: its perimeter.",
+   "eg": "the circumference of a bike wheel",
+   "match": "The distance round a circle.",
+   "tr": {
+    "ar": "محيط الدائرة",
+    "bn": "পরিধি",
+    "zh": "圆周",
+    "fr": "Circonférence",
+    "pl": "Obwód okręgu",
+    "pt": "Circunferência",
+    "ro": "Circumferință",
+    "es": "Circunferencia",
+    "tr": "Çember çevresi",
+    "uk": "Довжина кола",
+    "ur": "محیط"
+   }
+  },
+  {
+   "word": "Pi (π)",
+   "meaning": "The number you get when you divide any circle's circumference by its diameter: 3.14159… It never ends or repeats.",
+   "eg": "C ÷ d = π for every circle",
+   "match": "Circumference ÷ diameter.",
+   "tr": {
+    "ar": "باي (π)",
+    "bn": "পাই (π)",
+    "zh": "圆周率 (π)",
+    "fr": "Pi (π)",
+    "pl": "Liczba pi (π)",
+    "pt": "Pi (π)",
+    "ro": "Pi (π)",
+    "es": "Pi (π)",
+    "tr": "Pi sayısı (π)",
+    "uk": "Число пі (π)",
+    "ur": "پائی (π)"
+   }
+  },
+  {
+   "word": "Diameter",
+   "meaning": "A straight line across a circle through the centre. It is twice the radius.",
+   "eg": "radius 5 cm, so diameter 10 cm",
+   "match": "Across the circle through the centre: 2 radii.",
+   "tr": {
+    "ar": "القطر",
+    "bn": "ব্যাস",
+    "zh": "直径",
+    "fr": "Diamètre",
+    "pl": "Średnica",
+    "pt": "Diâmetro",
+    "ro": "Diametru",
+    "es": "Diámetro",
+    "tr": "Çap",
+    "uk": "Діаметр",
+    "ur": "قطر"
+   }
+  },
+  {
+   "word": "Arc",
+   "meaning": "Part of the circumference of a circle.",
+   "eg": "the curved edge of a slice of pizza",
+   "match": "Part of the way round a circle.",
+   "tr": {
+    "ar": "قوس",
+    "bn": "বৃত্তচাপ",
+    "zh": "弧",
+    "fr": "Arc",
+    "pl": "Łuk",
+    "pt": "Arco",
+    "ro": "Arc",
+    "es": "Arco",
+    "tr": "Yay",
+    "uk": "Дуга",
+    "ur": "قوس"
+   }
+  },
+  {
+   "word": "Semicircle",
+   "meaning": "Half a circle, cut along a diameter. Its edge is half the circumference plus the diameter.",
+   "eg": "a protractor is a semicircle",
+   "match": "Half a circle.",
+   "tr": {
+    "ar": "نصف دائرة",
+    "bn": "অর্ধবৃত্ত",
+    "zh": "半圆",
+    "fr": "Demi-cercle",
+    "pl": "Półkole",
+    "pt": "Semicírculo",
+    "ro": "Semicerc",
+    "es": "Semicírculo",
+    "tr": "Yarım daire",
+    "uk": "Півколо",
+    "ur": "نیم دائرہ"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · U13 L2 Circle constructions",
+   "q": "A circle centre A radius 4 cm and a circle centre B radius 7 cm cross at C and D. Find the perimeter of ACBD.",
+   "a": "22 cm"
+  },
+  {
+   "tag": "LAST WEEK · U12 L7 Bearing intersections",
+   "q": "B is due east of A. C is on a bearing of 050° from A and 320° from B. Find angle ACB.",
+   "a": "90°"
+  },
+  {
+   "tag": "LAST MONTH · U11 L7 Generalising the sum of interior angles of polygons",
+   "q": "Use 180 × (n − 2) to find the sum of the interior angles of a 20-sided polygon.",
+   "a": "3240°"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U14 L7 Ordering decimal fractions",
+   "q": "Which is the largest: 0.4, 0.38 or 0.395?",
+   "a": "0.4"
+  }
+ ],
+ "cycles": [
+  {
+   "short": "π",
+   "title": "Circumference and π",
+   "los": "Objective 1",
+   "sectionAnim": "roll",
+   "concept": {
+    "title": "Just over 3 diameters",
+    "points": [
+     "Roll any circle one full turn: the distance it covers is its circumference. It's always just over 3 diameters.",
+     "Circumference ÷ diameter is the same for every circle. This number is π (pi) = 3.14159…, and it never ends.",
+     "So C = π × d, or C = 2 × π × r. Give the answer in terms of π (like 10π cm), or use the π button and round (31.4 cm)."
+    ],
+    "key": "C = πd",
+    "graph": {
+     "circ": {
+      "circles": [
+       {
+        "c": [
+         2.0,
+         2.0
+        ],
+        "r": 2.0,
+        "col": "#E5484D",
+        "w": 1.2
+       }
+      ],
+      "pts": [
+       {
+        "n": "s",
+        "at": [
+         0,
+         0
+        ],
+        "lab": ""
+       }
+      ],
+      "segs": [
+       {
+        "a": [
+         -1.2,
+         0
+        ],
+        "b": [
+         14.166370614359172,
+         0
+        ],
+        "c": "#23264A",
+        "w": 1.0
+       },
+       {
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         12.566370614359172,
+         0
+        ],
+        "c": "#E5484D",
+        "w": 2.6
+       },
+       {
+        "a": [
+         2.0,
+         0.0
+        ],
+        "b": [
+         2.0,
+         4.0
+        ],
+        "c": "#3E7BFA",
+        "w": 1.4,
+        "t": "d",
+        "side": -1,
+        "tc": "#3E7BFA"
+       },
+       {
+        "a": [
+         4,
+         -0.48
+        ],
+        "b": [
+         4,
+         0.48
+        ],
+        "c": "#23264A",
+        "w": 1.2
+       },
+       {
+        "a": [
+         8,
+         -0.48
+        ],
+        "b": [
+         8,
+         0.48
+        ],
+        "c": "#23264A",
+        "w": 1.2
+       },
+       {
+        "a": [
+         12,
+         -0.48
+        ],
+        "b": [
+         12,
+         0.48
+        ],
+        "c": "#23264A",
+        "w": 1.2
+       }
+      ],
+      "texts": [
+       {
+        "at": [
+         4,
+         -1.2
+        ],
+        "t": "1d",
+        "s": 1.0
+       },
+       {
+        "at": [
+         8,
+         -1.2
+        ],
+        "t": "2d",
+        "s": 1.0
+       },
+       {
+        "at": [
+         12,
+         -1.2
+        ],
+        "t": "3d",
+        "s": 1.0
+       },
+       {
+        "at": [
+         12.966370614359173,
+         1.2
+        ],
+        "t": "C",
+        "c": "#E5484D",
+        "s": 1.15
+       }
+      ],
+      "pad": 1.0,
+      "aspect": 2.2
+     }
+    },
+    "notes": "The red line is the unrolled circumference: 3 diameters and a bit more."
+   },
+   "pairs": [
+    {
+     "change": "from the diameter.",
+     "method": {
+      "title": "Circumference from the diameter",
+      "steps": [
+       [
+        "Write the formula.",
+        "C = πd"
+       ],
+       [
+        "Put in the diameter: that's the answer in terms of π.",
+        "C = π × 10 = 10π cm"
+       ],
+       [
+        "Use the π button, then round to 1 d.p.",
+        "31.4 cm"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A circle has diameter 10 cm. Find its circumference, in terms of π and to 1 d.p.",
+      "steps": [
+       "C = πd",
+       "C = π × 10 = 10π cm",
+       "31.4 cm"
+      ],
+      "graph": {
+       "circ": {
+        "circles": [
+         {
+          "c": "O",
+          "r": 4
+         }
+        ],
+        "pts": [
+         {
+          "n": "O",
+          "at": [
+           0,
+           0
+          ],
+          "lp": 270
+         }
+        ],
+        "segs": [
+         {
+          "a": [
+           -3.7588,
+           -1.3681
+          ],
+          "b": [
+           3.7588,
+           1.3681
+          ],
+          "c": "#3E7BFA",
+          "w": 1.6,
+          "t": "10 cm",
+          "side": -1,
+          "tc": "#3E7BFA",
+          "tf": 0.3
+         }
+        ],
+        "pad": 1.6
+       }
+      }
+     },
+     "wedo": {
+      "q": "A circle has diameter 7 cm. Find its circumference, in terms of π and to 1 d.p.",
+      "steps": [
+       "C = πd",
+       "C = π × 7 = 7π cm",
+       "22.0 cm"
+      ],
+      "graph": {
+       "circ": {
+        "circles": [
+         {
+          "c": "O",
+          "r": 4
+         }
+        ],
+        "pts": [
+         {
+          "n": "O",
+          "at": [
+           0,
+           0
+          ],
+          "lp": 270
+         }
+        ],
+        "segs": [
+         {
+          "a": [
+           -3.7588,
+           -1.3681
+          ],
+          "b": [
+           3.7588,
+           1.3681
+          ],
+          "c": "#3E7BFA",
+          "w": 1.6,
+          "t": "7 cm",
+          "side": -1,
+          "tc": "#3E7BFA",
+          "tf": 0.3
+         }
+        ],
+        "pad": 1.6
+       }
+      }
+     }
+    },
+    {
+     "change": "from the radius.",
+     "method": {
+      "title": "Circumference from the radius",
+      "steps": [
+       [
+        "Double the radius to get the diameter.",
+        "d = 2 × 4 = 8 cm"
+       ],
+       [
+        "C = πd.",
+        "C = 8π cm"
+       ],
+       [
+        "Round to 1 d.p.",
+        "25.1 cm"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A circle has radius 4 cm. Find its circumference to 1 d.p.",
+      "steps": [
+       "d = 2 × 4 = 8 cm",
+       "C = 8π cm",
+       "25.1 cm"
+      ],
+      "graph": {
+       "circ": {
+        "circles": [
+         {
+          "c": "O",
+          "r": 4
+         }
+        ],
+        "pts": [
+         {
+          "n": "O",
+          "at": [
+           0,
+           0
+          ],
+          "lp": 270
+         }
+        ],
+        "segs": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           3.7588,
+           1.3681
+          ],
+          "c": "#3E7BFA",
+          "w": 1.6,
+          "t": "4 cm",
+          "side": -1,
+          "tc": "#3E7BFA"
+         }
+        ],
+        "pad": 1.6
+       }
+      }
+     },
+     "wedo": {
+      "q": "A circle has radius 6.5 cm. Find its circumference to 1 d.p.",
+      "steps": [
+       "d = 2 × 6.5 = 13 cm",
+       "C = 13π cm",
+       "40.8 cm"
+      ],
+      "graph": {
+       "circ": {
+        "circles": [
+         {
+          "c": "O",
+          "r": 4
+         }
+        ],
+        "pts": [
+         {
+          "n": "O",
+          "at": [
+           0,
+           0
+          ],
+          "lp": 270
+         }
+        ],
+        "segs": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           3.7588,
+           1.3681
+          ],
+          "c": "#3E7BFA",
+          "w": 1.6,
+          "t": "6.5 cm",
+          "side": -1,
+          "tc": "#3E7BFA"
+         }
+        ],
+        "pad": 1.6
+       }
+      }
+     }
+    },
+    {
+     "change": "backwards.",
+     "method": {
+      "title": "Diameter from the circumference",
+      "steps": [
+       [
+        "C = πd, so d = C ÷ π.",
+        "d = 50 ÷ π"
+       ],
+       [
+        "Use the π button.",
+        "15.915…"
+       ],
+       [
+        "Round to 1 d.p.",
+        "15.9 cm"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A circle has circumference 50 cm. Find its diameter to 1 d.p.",
+      "steps": [
+       "d = 50 ÷ π",
+       "15.915…",
+       "15.9 cm"
+      ]
+     },
+     "wedo": {
+      "q": "A circle has circumference 100 cm. Find its diameter to 1 d.p.",
+      "steps": [
+       "d = 100 ÷ π",
+       "31.830…",
+       "31.8 cm"
+      ]
+     }
+    }
+   ],
+   "cloze": {
+    "text": "For every circle, circumference ÷ {diameter} is the same number. It's called {pi}, and it's about {3.14}. So C = π × d, or C = 2 × π × {radius}.",
+    "extra": [
+     "area",
+     "3",
+     "square"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "What is π?",
+     "opts": [
+      "Circumference ÷ diameter, for any circle",
+      "The radius of a circle",
+      "Exactly 3.14",
+      "Circumference ÷ radius"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ The same for every circle",
+      "π is a number, not a length",
+      "3.14 is π rounded: π never ends",
+      "That gives 2π"
+     ],
+     "notes": ""
+    },
+    {
+     "q": "A circle has diameter 3 cm. What is its circumference, to 1 d.p.?",
+     "opts": [
+      "9.4 cm",
+      "9 cm",
+      "6 cm",
+      "28.3 cm"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ π × 3",
+      "Used π = 3",
+      "Doubled the diameter",
+      "Used π × 3²"
+     ],
+     "notes": "C = πd."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Isla",
+     "task": "A circle has radius 4 cm. Find its circumference to 1 d.p.",
+     "lines": [
+      "C = πd",
+      "C = π × 4",
+      "C = 12.6 cm"
+     ],
+     "wrong": 1,
+     "why": "4 cm is the radius, not the diameter. The diameter is 2 × 4 = 8 cm, so C = π × 8 = 25.1 cm.",
+     "fix": [
+      "C = πd, and d = 2 × 4 = 8 cm",
+      "C = π × 8",
+      "C = 25.1 cm"
+     ],
+     "graph": {
+      "circ": {
+       "circles": [
+        {
+         "c": "O",
+         "r": 4
+        }
+       ],
+       "pts": [
+        {
+         "n": "O",
+         "at": [
+          0,
+          0
+         ],
+         "lp": 270
+        }
+       ],
+       "segs": [
+        {
+         "a": [
+          0,
+          0
+         ],
+         "b": [
+          3.7588,
+          1.3681
+         ],
+         "c": "#3E7BFA",
+         "w": 1.6,
+         "t": "4 cm",
+         "side": -1,
+         "tc": "#3E7BFA"
+        }
+       ],
+       "pad": 1.6
+      }
+     },
+     "notes": "Check: the circumference should be just over 3 diameters, about 3 × 8 = 24."
+    }
+   ],
+   "activity": {
+    "title": "Circumference and π",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Use the diagram. The diameter is 8 cm. Write the circumference in terms of π: C = __π cm.",
+       "a": "8π cm"
+      },
+      {
+       "q": "Use the diagram. Find the circumference to 1 d.p.",
+       "a": "25.1 cm"
+      },
+      {
+       "q": "Use the diagram. Find the radius.",
+       "a": "4 cm"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "A circle has diameter 15 cm. Find its circumference to 1 d.p.",
+       "a": "47.1 cm"
+      },
+      {
+       "q": "A circle has radius 9 cm. Find its circumference to 1 d.p.",
+       "a": "56.5 cm"
+      },
+      {
+       "q": "A circle has radius 2.5 cm. Write its circumference in terms of π: C = __π cm.",
+       "a": "5π cm"
+      }
+     ],
+     "red": [
+      {
+       "q": "A circle has circumference 40 cm. Find its diameter to 1 d.p.",
+       "a": "12.7 cm"
+      },
+      {
+       "q": "A circle has circumference 30π cm. Find its radius.",
+       "a": "15 cm"
+      },
+      {
+       "q": "Circle A has diameter 6 cm. Circle B has radius 6 cm. How much longer is B's circumference than A's? Give your answer to 1 d.p.",
+       "a": "18.8 cm"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "circ": {
+      "circles": [
+       {
+        "c": "O",
+        "r": 4
+       }
+      ],
+      "pts": [
+       {
+        "n": "O",
+        "at": [
+         0,
+         0
+        ],
+        "lp": 270
+       }
+      ],
+      "segs": [
+       {
+        "a": [
+         -3.7588,
+         -1.3681
+        ],
+        "b": [
+         3.7588,
+         1.3681
+        ],
+        "c": "#3E7BFA",
+        "w": 1.6,
+        "t": "8 cm",
+        "side": -1,
+        "tc": "#3E7BFA",
+        "tf": 0.3
+       }
+      ],
+      "pad": 1.6
+     }
+    }
+   },
+   "hinge": {
+    "q": "A circle has radius 5 cm. Its circumference is…",
+    "opts": [
+     "10π cm",
+     "5π cm",
+     "25π cm",
+     "10 cm"
+    ],
+    "ans": "A",
+    "fs": "26",
+    "why": [
+     "✓ d = 10, so C = 10π",
+     "Used the radius as the diameter",
+     "That's π × 5²: area, next week",
+     "Forgot π"
+    ],
+    "notes": "Diameter first."
+   }
+  },
+  {
+   "short": "Arcs",
+   "title": "Arcs and perimeters",
+   "los": "Objective 2",
+   "sectionAnim": "arcs",
+   "concept": {
+    "title": "Part of the circumference",
+    "points": [
+     "A semicircle's curved edge is half the circumference: π × d ÷ 2.",
+     "Its perimeter is the curved edge plus the straight diameter: π × d ÷ 2 + d.",
+     "A quarter circle's curved edge is a quarter of the circumference. Its perimeter adds two radii."
+    ],
+    "key": "Perimeter = curved part + straight parts.",
+    "graph": {
+     "circ": {
+      "sectors": [
+       {
+        "c": [
+         0,
+         0
+        ],
+        "r": 4,
+        "from": 0,
+        "to": 180,
+        "fill": "#F2B33D"
+       }
+      ],
+      "arcs": [
+       {
+        "c": [
+         0,
+         0
+        ],
+        "r": 4,
+        "from": 0,
+        "to": 180,
+        "col": "#E5484D",
+        "w": 1.6,
+        "t": "5π",
+        "out": -0.35
+       }
+      ],
+      "segs": [
+       {
+        "a": [
+         -4,
+         0
+        ],
+        "b": [
+         4,
+         0
+        ],
+        "c": "#3E7BFA",
+        "w": 1.6,
+        "t": "10 cm",
+        "side": 1,
+        "tc": "#3E7BFA",
+        "tf": 0.5
+       }
+      ],
+      "pts": [
+       {
+        "n": "O",
+        "at": [
+         0,
+         0
+        ],
+        "lab": "",
+        "dot": false
+       }
+      ],
+      "box": [
+       [
+        -4,
+        -0.6
+       ],
+       [
+        4,
+        4
+       ]
+      ],
+      "pad": 1.6,
+      "aspect": 1.6
+     }
+    },
+    "notes": "Trace the perimeter with your finger: the curve, then the straight edge."
+   },
+   "pairs": [
+    {
+     "change": "the curved edge of a semicircle.",
+     "method": {
+      "title": "The arc of a semicircle",
+      "steps": [
+       [
+        "The full circumference.",
+        "C = 10π"
+       ],
+       [
+        "Half of it.",
+        "10π ÷ 2 = 5π cm"
+       ],
+       [
+        "Round to 1 d.p.",
+        "15.7 cm"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A semicircle has diameter 10 cm. Find the length of its curved edge, in terms of π and to 1 d.p.",
+      "steps": [
+       "C = 10π",
+       "10π ÷ 2 = 5π cm",
+       "15.7 cm"
+      ],
+      "graph": {
+       "circ": {
+        "sectors": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "from": 0,
+          "to": 180,
+          "fill": "#F2B33D"
+         }
+        ],
+        "arcs": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "from": 0,
+          "to": 180,
+          "col": "#E5484D",
+          "w": 1.6,
+          "t": null,
+          "out": -0.35
+         }
+        ],
+        "segs": [
+         {
+          "a": [
+           -4,
+           0
+          ],
+          "b": [
+           4,
+           0
+          ],
+          "c": "#3E7BFA",
+          "w": 1.6,
+          "t": "10 cm",
+          "side": 1,
+          "tc": "#3E7BFA",
+          "tf": 0.5
+         }
+        ],
+        "pts": [
+         {
+          "n": "O",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "",
+          "dot": false
+         }
+        ],
+        "box": [
+         [
+          -4,
+          -0.6
+         ],
+         [
+          4,
+          4
+         ]
+        ],
+        "pad": 1.6,
+        "aspect": 1.6
+       }
+      }
+     },
+     "wedo": {
+      "q": "A semicircle has diameter 12 cm. Find the length of its curved edge, in terms of π and to 1 d.p.",
+      "steps": [
+       "C = 12π",
+       "12π ÷ 2 = 6π cm",
+       "18.8 cm"
+      ],
+      "graph": {
+       "circ": {
+        "sectors": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "from": 0,
+          "to": 180,
+          "fill": "#F2B33D"
+         }
+        ],
+        "arcs": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "from": 0,
+          "to": 180,
+          "col": "#E5484D",
+          "w": 1.6,
+          "t": null,
+          "out": -0.35
+         }
+        ],
+        "segs": [
+         {
+          "a": [
+           -4,
+           0
+          ],
+          "b": [
+           4,
+           0
+          ],
+          "c": "#3E7BFA",
+          "w": 1.6,
+          "t": "12 cm",
+          "side": 1,
+          "tc": "#3E7BFA",
+          "tf": 0.5
+         }
+        ],
+        "pts": [
+         {
+          "n": "O",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "",
+          "dot": false
+         }
+        ],
+        "box": [
+         [
+          -4,
+          -0.6
+         ],
+         [
+          4,
+          4
+         ]
+        ],
+        "pad": 1.6,
+        "aspect": 1.6
+       }
+      }
+     }
+    },
+    {
+     "change": "the perimeter of a semicircle.",
+     "method": {
+      "title": "Perimeter of a semicircle",
+      "steps": [
+       [
+        "The curved edge.",
+        "5π = 15.70…"
+       ],
+       [
+        "Add the straight edge: the diameter.",
+        "5π + 10"
+       ],
+       [
+        "Round to 1 d.p.",
+        "25.7 cm"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A semicircle has diameter 10 cm. Find its perimeter to 1 d.p.",
+      "steps": [
+       "5π = 15.70…",
+       "5π + 10",
+       "25.7 cm"
+      ],
+      "graph": {
+       "circ": {
+        "sectors": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "from": 0,
+          "to": 180,
+          "fill": "#F2B33D"
+         }
+        ],
+        "arcs": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "from": 0,
+          "to": 180,
+          "col": "#E5484D",
+          "w": 1.6,
+          "t": null,
+          "out": -0.35
+         }
+        ],
+        "segs": [
+         {
+          "a": [
+           -4,
+           0
+          ],
+          "b": [
+           4,
+           0
+          ],
+          "c": "#3E7BFA",
+          "w": 1.6,
+          "t": "10 cm",
+          "side": 1,
+          "tc": "#3E7BFA",
+          "tf": 0.5
+         }
+        ],
+        "pts": [
+         {
+          "n": "O",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "",
+          "dot": false
+         }
+        ],
+        "box": [
+         [
+          -4,
+          -0.6
+         ],
+         [
+          4,
+          4
+         ]
+        ],
+        "pad": 1.6,
+        "aspect": 1.6
+       }
+      }
+     },
+     "wedo": {
+      "q": "A semicircle has diameter 8 cm. Find its perimeter to 1 d.p.",
+      "steps": [
+       "4π = 12.56…",
+       "4π + 8",
+       "20.6 cm"
+      ],
+      "graph": {
+       "circ": {
+        "sectors": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "from": 0,
+          "to": 180,
+          "fill": "#F2B33D"
+         }
+        ],
+        "arcs": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "from": 0,
+          "to": 180,
+          "col": "#E5484D",
+          "w": 1.6,
+          "t": null,
+          "out": -0.35
+         }
+        ],
+        "segs": [
+         {
+          "a": [
+           -4,
+           0
+          ],
+          "b": [
+           4,
+           0
+          ],
+          "c": "#3E7BFA",
+          "w": 1.6,
+          "t": "8 cm",
+          "side": 1,
+          "tc": "#3E7BFA",
+          "tf": 0.5
+         }
+        ],
+        "pts": [
+         {
+          "n": "O",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "",
+          "dot": false
+         }
+        ],
+        "box": [
+         [
+          -4,
+          -0.6
+         ],
+         [
+          4,
+          4
+         ]
+        ],
+        "pad": 1.6,
+        "aspect": 1.6
+       }
+      }
+     }
+    },
+    {
+     "change": "a quarter circle.",
+     "method": {
+      "title": "Perimeter of a quarter circle",
+      "steps": [
+       [
+        "The curved edge: a quarter of the circumference.",
+        "2π × 6 ÷ 4 = 3π"
+       ],
+       [
+        "Add the two radii.",
+        "3π + 6 + 6"
+       ],
+       [
+        "Round to 1 d.p.",
+        "21.4 cm"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A quarter circle has radius 6 cm. Find its perimeter to 1 d.p.",
+      "steps": [
+       "2π × 6 ÷ 4 = 3π",
+       "3π + 6 + 6",
+       "21.4 cm"
+      ],
+      "graph": {
+       "circ": {
+        "sectors": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "from": 0,
+          "to": 90,
+          "fill": "#F2B33D"
+         }
+        ],
+        "arcs": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "from": 0,
+          "to": 90,
+          "col": "#E5484D",
+          "w": 1.6,
+          "t": null,
+          "out": -0.3
+         }
+        ],
+        "segs": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           4,
+           0
+          ],
+          "c": "#3E7BFA",
+          "w": 1.6,
+          "t": "6 cm",
+          "side": 1,
+          "tc": "#3E7BFA"
+         },
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           0,
+           4
+          ],
+          "c": "#3E7BFA",
+          "w": 1.6,
+          "t": "6 cm",
+          "side": -1,
+          "tc": "#3E7BFA"
+         }
+        ],
+        "pts": [
+         {
+          "n": "O",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "",
+          "dot": false
+         }
+        ],
+        "angs": [
+         {
+          "at": [
+           0,
+           0
+          ],
+          "a": [
+           4,
+           0
+          ],
+          "b": [
+           0,
+           4
+          ],
+          "right": true,
+          "c": "#23264A"
+         }
+        ],
+        "pad": 1.8
+       }
+      }
+     },
+     "wedo": {
+      "q": "A quarter circle has radius 10 cm. Find its perimeter to 1 d.p.",
+      "steps": [
+       "2π × 10 ÷ 4 = 5π",
+       "5π + 10 + 10",
+       "35.7 cm"
+      ],
+      "graph": {
+       "circ": {
+        "sectors": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "from": 0,
+          "to": 90,
+          "fill": "#F2B33D"
+         }
+        ],
+        "arcs": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 4,
+          "from": 0,
+          "to": 90,
+          "col": "#E5484D",
+          "w": 1.6,
+          "t": null,
+          "out": -0.3
+         }
+        ],
+        "segs": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           4,
+           0
+          ],
+          "c": "#3E7BFA",
+          "w": 1.6,
+          "t": "10 cm",
+          "side": 1,
+          "tc": "#3E7BFA"
+         },
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           0,
+           4
+          ],
+          "c": "#3E7BFA",
+          "w": 1.6,
+          "t": "10 cm",
+          "side": -1,
+          "tc": "#3E7BFA"
+         }
+        ],
+        "pts": [
+         {
+          "n": "O",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "",
+          "dot": false
+         }
+        ],
+        "angs": [
+         {
+          "at": [
+           0,
+           0
+          ],
+          "a": [
+           4,
+           0
+          ],
+          "b": [
+           0,
+           4
+          ],
+          "right": true,
+          "c": "#23264A"
+         }
+        ],
+        "pad": 1.8
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "A semicircle's curved edge is {half} the circumference. Its perimeter is the curved edge plus the {diameter}. A quarter circle's perimeter is a {quarter} of the circumference plus two {radii}.",
+    "extra": [
+     "double",
+     "area",
+     "chords"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "The curved edge of a semicircle with diameter d is…",
+     "opts": [
+      "πd ÷ 2",
+      "πd",
+      "πd ÷ 4",
+      "2πd"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ Half the circumference",
+      "That's the whole circumference",
+      "That's a quarter circle",
+      "Twice the circumference"
+     ],
+     "notes": ""
+    },
+    {
+     "q": "The perimeter of a quarter circle with radius r is…",
+     "opts": [
+      "2πr ÷ 4 + 2r",
+      "2πr ÷ 4",
+      "πr + r",
+      "2πr + 2r"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ A quarter of the circumference, plus two radii",
+      "Forgot the two straight edges",
+      "That's half the circumference plus one radius",
+      "That's the whole circumference"
+     ],
+     "notes": "Curved part + straight parts."
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Theo",
+     "task": "A semicircle has diameter 10 cm. Find its perimeter to 1 d.p.",
+     "lines": [
+      "the curved edge is π × 10 ÷ 2 = 15.7 cm",
+      "so the perimeter is 15.7 cm"
+     ],
+     "wrong": 1,
+     "why": "The perimeter goes all the way round: the curved edge AND the straight diameter. 15.7 + 10 = 25.7 cm.",
+     "fix": [
+      "the curved edge is π × 10 ÷ 2 = 15.7 cm",
+      "add the diameter: 15.7 + 10 = 25.7 cm"
+     ],
+     "graph": {
+      "circ": {
+       "sectors": [
+        {
+         "c": [
+          0,
+          0
+         ],
+         "r": 4,
+         "from": 0,
+         "to": 180,
+         "fill": "#F2B33D"
+        }
+       ],
+       "arcs": [
+        {
+         "c": [
+          0,
+          0
+         ],
+         "r": 4,
+         "from": 0,
+         "to": 180,
+         "col": "#E5484D",
+         "w": 1.6,
+         "t": null,
+         "out": -0.35
+        }
+       ],
+       "segs": [
+        {
+         "a": [
+          -4,
+          0
+         ],
+         "b": [
+          4,
+          0
+         ],
+         "c": "#3E7BFA",
+         "w": 1.6,
+         "t": "10 cm",
+         "side": 1,
+         "tc": "#3E7BFA",
+         "tf": 0.5
+        }
+       ],
+       "pts": [
+        {
+         "n": "O",
+         "at": [
+          0,
+          0
+         ],
+         "lab": "",
+         "dot": false
+        }
+       ],
+       "box": [
+        [
+         -4,
+         -0.6
+        ],
+        [
+         4,
+         4
+        ]
+       ],
+       "pad": 1.6,
+       "aspect": 1.6
+      }
+     },
+     "notes": "Trace round the whole shape."
+    }
+   ],
+   "activity": {
+    "title": "Arcs and perimeters",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Use the diagram. Find the length of the curved edge to 1 d.p.",
+       "a": "15.7 cm"
+      },
+      {
+       "q": "Use the diagram. How long is the straight edge?",
+       "a": "10 cm"
+      },
+      {
+       "q": "Use the diagram. Find the perimeter to 1 d.p.",
+       "a": "25.7 cm"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "A semicircle has diameter 14 cm. Find the length of its curved edge to 1 d.p.",
+       "a": "22.0 cm"
+      },
+      {
+       "q": "A semicircle has diameter 6 cm. Find its perimeter to 1 d.p.",
+       "a": "15.4 cm"
+      },
+      {
+       "q": "A semicircle has radius 5 cm. Find its perimeter to 1 d.p.",
+       "a": "25.7 cm"
+      }
+     ],
+     "red": [
+      {
+       "q": "A quarter circle has radius 8 cm. Find its perimeter to 1 d.p.",
+       "a": "28.6 cm"
+      },
+      {
+       "q": "A semicircle's curved edge is 12π cm. How long is its straight edge?",
+       "a": "24 cm"
+      },
+      {
+       "q": "A circle of diameter 10 cm is cut in half. Find the total perimeter of the two semicircles to 1 d.p.",
+       "a": "51.4 cm"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "circ": {
+      "sectors": [
+       {
+        "c": [
+         0,
+         0
+        ],
+        "r": 4,
+        "from": 0,
+        "to": 180,
+        "fill": "#F2B33D"
+       }
+      ],
+      "arcs": [
+       {
+        "c": [
+         0,
+         0
+        ],
+        "r": 4,
+        "from": 0,
+        "to": 180,
+        "col": "#E5484D",
+        "w": 1.6,
+        "t": null,
+        "out": -0.35
+       }
+      ],
+      "segs": [
+       {
+        "a": [
+         -4,
+         0
+        ],
+        "b": [
+         4,
+         0
+        ],
+        "c": "#3E7BFA",
+        "w": 1.6,
+        "t": "10 cm",
+        "side": 1,
+        "tc": "#3E7BFA",
+        "tf": 0.5
+       }
+      ],
+      "pts": [
+       {
+        "n": "O",
+        "at": [
+         0,
+         0
+        ],
+        "lab": "",
+        "dot": false
+       }
+      ],
+      "box": [
+       [
+        -4,
+        -0.6
+       ],
+       [
+        4,
+        4
+       ]
+      ],
+      "pad": 1.6,
+      "aspect": 1.6
+     }
+    }
+   },
+   "problem": {
+    "title": "The bike wheel",
+    "context": "A bike wheel has diameter 70 cm. Each time the wheel turns once, the bike moves forward by the wheel's circumference.",
+    "question": "(a) Write the circumference in terms of π: C = __π cm. (b) Find the circumference to 1 d.p. (c) How many complete turns does the wheel make when the bike travels 100 metres?",
+    "think": [
+     "C = πd.",
+     "Use the π button and round.",
+     "100 metres = 10 000 cm. How many whole circumferences fit into 10 000 cm?"
+    ],
+    "graph": {
+     "circ": {
+      "circles": [
+       {
+        "c": [
+         35.0,
+         35.0
+        ],
+        "r": 35.0,
+        "col": "#E5484D",
+        "w": 1.2
+       }
+      ],
+      "pts": [
+       {
+        "n": "s",
+        "at": [
+         0,
+         0
+        ],
+        "lab": ""
+       }
+      ],
+      "segs": [
+       {
+        "a": [
+         -21.0,
+         0
+        ],
+        "b": [
+         247.9114857512855,
+         0
+        ],
+        "c": "#23264A",
+        "w": 1.0
+       },
+       {
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         219.9114857512855,
+         0
+        ],
+        "c": "#E5484D",
+        "w": 2.6
+       },
+       {
+        "a": [
+         35.0,
+         0.0
+        ],
+        "b": [
+         35.0,
+         70.0
+        ],
+        "c": "#3E7BFA",
+        "w": 1.4,
+        "t": "70 cm",
+        "side": -1,
+        "tc": "#3E7BFA"
+       }
+      ],
+      "texts": [],
+      "pad": 1.0,
+      "aspect": 2.2
+     }
+    },
+    "answer": [
+     "(a) C = 70π cm.",
+     "(b) 70π = 219.9 cm.",
+     "(c) 10 000 ÷ 219.91… = 45.47…, so 45 complete turns."
+    ],
+    "notes": "Part (c): round down: the 46th turn isn't finished."
+   },
+   "hinge": {
+    "q": "A semicircle has diameter 20 cm. Its perimeter is…",
+    "opts": [
+     "10π + 20 cm",
+     "10π cm",
+     "20π + 20 cm",
+     "10π + 10 cm"
+    ],
+    "ans": "A",
+    "fs": "26",
+    "why": [
+     "✓ Half of 20π, plus the diameter",
+     "Forgot the straight edge",
+     "Used the whole circumference",
+     "Added the radius, not the diameter"
+    ],
+    "notes": "Curved part + straight part."
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO1",
+    "A circle has diameter 9 cm. Find its circumference, in terms of π and to 1 d.p.",
+    "9π cm; 28.3 cm",
+    {
+     "ms": [
+      "C = πd",
+      "9π cm",
+      "28.3 cm"
+     ],
+     "twin": {
+      "q": "A circle has diameter 13 cm. Find its circumference, in terms of π and to 1 d.p.",
+      "a": "13π cm; 40.8 cm",
+      "ms": [
+       "C = πd",
+       "13π cm",
+       "40.8 cm"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "A circle has radius 3 cm. Find its circumference to 1 d.p.",
+    "18.8 cm",
+    {
+     "ms": [
+      "d = 6 cm",
+      "C = 6π",
+      "18.8 cm"
+     ],
+     "twin": {
+      "q": "A circle has radius 11 cm. Find its circumference to 1 d.p.",
+      "a": "69.1 cm",
+      "ms": [
+       "d = 22 cm",
+       "C = 22π",
+       "69.1 cm"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A semicircle has diameter 16 cm. Find the length of its curved edge, in terms of π and to 1 d.p.",
+    "8π cm; 25.1 cm",
+    {
+     "ms": [
+      "Full circumference 16π",
+      "Half: 8π cm",
+      "25.1 cm"
+     ],
+     "twin": {
+      "q": "A semicircle has diameter 9 cm. Find the length of its curved edge, in terms of π and to 1 d.p.",
+      "a": "4.5π cm; 14.1 cm",
+      "ms": [
+       "Full circumference 9π",
+       "Half: 4.5π cm",
+       "14.1 cm"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A semicircle has diameter 12 cm. Find its perimeter to 1 d.p.",
+    "30.8 cm",
+    {
+     "ms": [
+      "Curved edge 6π = 18.84…",
+      "Add the diameter: 6π + 12",
+      "30.8 cm"
+     ],
+     "twin": {
+      "q": "A semicircle has diameter 20 cm. Find its perimeter to 1 d.p.",
+      "a": "51.4 cm",
+      "ms": [
+       "Curved edge 10π = 31.41…",
+       "Add the diameter: 10π + 20",
+       "51.4 cm"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Explain why the circumference of any circle is just over 3 times its diameter.",
+    "C = πd and π is 3.14…, so C is about 3.14 diameters.",
+    {
+     "ms": [
+      "C = πd",
+      "π is about 3.14",
+      "So C is about 3.14 × d: just over 3 diameters"
+     ],
+     "twin": {
+      "q": "A circle has diameter 5 cm. Without a calculator, estimate its circumference. Is the real answer more or less?",
+      "a": "About 15 cm (3 × 5); the real answer is a bit more (15.7 cm).",
+      "ms": [
+       "Uses π ≈ 3",
+       "3 × 5 = 15 cm",
+       "A bit more, because π is more than 3"
+      ]
+     }
+    }
+   ]
+  ],
+  "silver": [
+   [
+    "LO1",
+    "A circle has circumference 62.8 cm. Find its diameter to the nearest cm.",
+    "20 cm",
+    {
+     "ms": [
+      "d = C ÷ π",
+      "62.8 ÷ π = 19.98…",
+      "20 cm"
+     ],
+     "twin": {
+      "q": "A circle has circumference 94.2 cm. Find its diameter to the nearest cm.",
+      "a": "30 cm",
+      "ms": [
+       "d = C ÷ π",
+       "94.2 ÷ π = 29.98…",
+       "30 cm"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Circle A has radius 5 cm. Circle B has diameter 5 cm. Find the difference between their circumferences, in terms of π.",
+    "5π cm",
+    {
+     "ms": [
+      "A: d = 10, C = 10π",
+      "B: C = 5π",
+      "10π − 5π = 5π cm"
+     ],
+     "twin": {
+      "q": "Circle A has radius 8 cm. Circle B has diameter 8 cm. Find the difference between their circumferences, in terms of π.",
+      "a": "8π cm",
+      "ms": [
+       "A: d = 16, C = 16π",
+       "B: C = 8π",
+       "16π − 8π = 8π cm"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A quarter circle has radius 10 cm. Find its perimeter to 1 d.p.",
+    "35.7 cm",
+    {
+     "ms": [
+      "Curved edge: 20π ÷ 4 = 5π",
+      "Add two radii: 5π + 20",
+      "35.7 cm"
+     ],
+     "twin": {
+      "q": "A quarter circle has radius 6 cm. Find its perimeter to 1 d.p.",
+      "a": "21.4 cm",
+      "ms": [
+       "Curved edge: 12π ÷ 4 = 3π",
+       "Add two radii: 3π + 12",
+       "21.4 cm"
+      ]
+     },
+     "graph": {
+      "circ": {
+       "sectors": [
+        {
+         "c": [
+          0,
+          0
+         ],
+         "r": 4,
+         "from": 0,
+         "to": 90,
+         "fill": "#F2B33D"
+        }
+       ],
+       "arcs": [
+        {
+         "c": [
+          0,
+          0
+         ],
+         "r": 4,
+         "from": 0,
+         "to": 90,
+         "col": "#E5484D",
+         "w": 1.6,
+         "t": null,
+         "out": -0.3
+        }
+       ],
+       "segs": [
+        {
+         "a": [
+          0,
+          0
+         ],
+         "b": [
+          4,
+          0
+         ],
+         "c": "#3E7BFA",
+         "w": 1.6,
+         "t": "10 cm",
+         "side": 1,
+         "tc": "#3E7BFA"
+        },
+        {
+         "a": [
+          0,
+          0
+         ],
+         "b": [
+          0,
+          4
+         ],
+         "c": "#3E7BFA",
+         "w": 1.6,
+         "t": "10 cm",
+         "side": -1,
+         "tc": "#3E7BFA"
+        }
+       ],
+       "pts": [
+        {
+         "n": "O",
+         "at": [
+          0,
+          0
+         ],
+         "lab": "",
+         "dot": false
+        }
+       ],
+       "angs": [
+        {
+         "at": [
+          0,
+          0
+         ],
+         "a": [
+          4,
+          0
+         ],
+         "b": [
+          0,
+          4
+         ],
+         "right": true,
+         "c": "#23264A"
+        }
+       ],
+       "pad": 1.8
+      }
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A semicircle has radius 7 cm. Find its perimeter in terms of π.",
+    "7π + 14 cm",
+    {
+     "ms": [
+      "d = 14 cm",
+      "Curved edge: 14π ÷ 2 = 7π",
+      "7π + 14 cm"
+     ],
+     "twin": {
+      "q": "A semicircle has radius 4.5 cm. Find its perimeter in terms of π.",
+      "a": "4.5π + 9 cm",
+      "ms": [
+       "d = 9 cm",
+       "Curved edge: 9π ÷ 2 = 4.5π",
+       "4.5π + 9 cm"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "A wheel of diameter 50 cm rolls one full turn. How far does it move, to the nearest cm?",
+    "157 cm",
+    {
+     "ms": [
+      "One turn = one circumference",
+      "C = 50π = 157.07…",
+      "157 cm"
+     ],
+     "twin": {
+      "q": "A wheel of diameter 64 cm rolls one full turn. How far does it move, to the nearest cm?",
+      "a": "201 cm",
+      "ms": [
+       "One turn = one circumference",
+       "C = 64π = 201.06…",
+       "201 cm"
+      ]
+     }
+    }
+   ]
+  ],
+  "gold": [
+   [
+    "LO1",
+    "A wheel has diameter 60 cm. How many complete turns does it make in 1 km?",
+    "530",
+    {
+     "ms": [
+      "C = 60π = 188.49… cm",
+      "1 km = 100 000 cm; 100 000 ÷ 188.49… = 530.5…",
+      "530 complete turns"
+     ],
+     "twin": {
+      "q": "A wheel has diameter 70 cm. How many complete turns does it make in 1 km?",
+      "a": "454",
+      "ms": [
+       "C = 70π = 219.91… cm",
+       "100 000 ÷ 219.91… = 454.7…",
+       "454 complete turns"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A semicircle's curved edge is 9π cm. Find its perimeter, in terms of π.",
+    "9π + 18 cm",
+    {
+     "ms": [
+      "Half the circumference is 9π, so the whole is 18π",
+      "So d = 18 cm",
+      "Perimeter = 9π + 18 cm"
+     ],
+     "twin": {
+      "q": "A semicircle's curved edge is 15π cm. Find its perimeter, in terms of π.",
+      "a": "15π + 30 cm",
+      "ms": [
+       "The whole circumference is 30π",
+       "So d = 30 cm",
+       "Perimeter = 15π + 30 cm"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Explain why C = 2πr gives the same answer as C = πd.",
+    "d = 2r, so πd = π × 2r = 2πr.",
+    {
+     "ms": [
+      "The diameter is two radii: d = 2r",
+      "So πd = π × 2r",
+      "= 2πr"
+     ],
+     "twin": {
+      "q": "Explain why doubling the diameter of a circle doubles its circumference.",
+      "a": "C = πd. With 2d, C = π × 2d = 2πd: twice as long.",
+      "ms": [
+       "C = πd",
+       "With diameter 2d: π × 2d = 2πd",
+       "That's twice πd"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A semicircle has perimeter 36 cm, to the nearest cm. Find its diameter to the nearest cm.",
+    "14 cm",
+    {
+     "ms": [
+      "Perimeter = πd ÷ 2 + d = d × (π ÷ 2 + 1)",
+      "π ÷ 2 + 1 = 2.570…",
+      "36 ÷ 2.570… = 14.0…: 14 cm"
+     ],
+     "twin": {
+      "q": "A semicircle has perimeter 18 cm, to the nearest cm. Find its diameter to the nearest cm.",
+      "a": "7 cm",
+      "ms": [
+       "Perimeter = d × (π ÷ 2 + 1)",
+       "π ÷ 2 + 1 = 2.570…",
+       "18 ÷ 2.570… = 7.0…: 7 cm"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A shape is a square of side 8 cm with a semicircle on one side. Find its perimeter to 1 d.p.",
+    "36.6 cm",
+    {
+     "ms": [
+      "Three sides of the square: 24 cm (the fourth is inside)",
+      "Semicircle curve: 8π ÷ 2 = 4π = 12.56…",
+      "24 + 12.56… = 36.6 cm"
+     ],
+     "twin": {
+      "q": "A shape is a square of side 10 cm with a semicircle on one side. Find its perimeter to 1 d.p.",
+      "a": "45.7 cm",
+      "ms": [
+       "Three sides of the square: 30 cm",
+       "Semicircle curve: 10π ÷ 2 = 5π = 15.70…",
+       "30 + 15.70… = 45.7 cm"
+      ],
+      "graph": {
+       "circ": {
+        "sectors": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 2,
+          "from": 0,
+          "to": 180,
+          "fill": "#F2B33D"
+         }
+        ],
+        "arcs": [
+         {
+          "c": [
+           0,
+           0
+          ],
+          "r": 2,
+          "from": 0,
+          "to": 180,
+          "col": "#E5484D",
+          "w": 1.6
+         }
+        ],
+        "segs": [
+         {
+          "a": [
+           -2,
+           0
+          ],
+          "b": [
+           -2,
+           -4
+          ],
+          "w": 1.6,
+          "c": "#3E7BFA"
+         },
+         {
+          "a": [
+           -2,
+           -4
+          ],
+          "b": [
+           2,
+           -4
+          ],
+          "w": 1.6,
+          "c": "#3E7BFA",
+          "t": "10 cm",
+          "side": 1,
+          "tc": "#3E7BFA"
+         },
+         {
+          "a": [
+           2,
+           -4
+          ],
+          "b": [
+           2,
+           0
+          ],
+          "w": 1.6,
+          "c": "#3E7BFA"
+         },
+         {
+          "a": [
+           -2,
+           0
+          ],
+          "b": [
+           2,
+           0
+          ],
+          "w": 0.8,
+          "c": "#8A93B0",
+          "dash": true
+         }
+        ],
+        "pts": [
+         {
+          "n": "o",
+          "at": [
+           0,
+           0
+          ],
+          "lab": "",
+          "dot": false
+         }
+        ],
+        "box": [
+         [
+          -2,
+          -4
+         ],
+         [
+          2,
+          2
+         ]
+        ],
+        "pad": 1.5,
+        "aspect": 1.1
+       }
+      }
+     },
+     "graph": {
+      "circ": {
+       "sectors": [
+        {
+         "c": [
+          0,
+          0
+         ],
+         "r": 2,
+         "from": 0,
+         "to": 180,
+         "fill": "#F2B33D"
+        }
+       ],
+       "arcs": [
+        {
+         "c": [
+          0,
+          0
+         ],
+         "r": 2,
+         "from": 0,
+         "to": 180,
+         "col": "#E5484D",
+         "w": 1.6
+        }
+       ],
+       "segs": [
+        {
+         "a": [
+          -2,
+          0
+         ],
+         "b": [
+          -2,
+          -4
+         ],
+         "w": 1.6,
+         "c": "#3E7BFA"
+        },
+        {
+         "a": [
+          -2,
+          -4
+         ],
+         "b": [
+          2,
+          -4
+         ],
+         "w": 1.6,
+         "c": "#3E7BFA",
+         "t": "8 cm",
+         "side": 1,
+         "tc": "#3E7BFA"
+        },
+        {
+         "a": [
+          2,
+          -4
+         ],
+         "b": [
+          2,
+          0
+         ],
+         "w": 1.6,
+         "c": "#3E7BFA"
+        },
+        {
+         "a": [
+          -2,
+          0
+         ],
+         "b": [
+          2,
+          0
+         ],
+         "w": 0.8,
+         "c": "#8A93B0",
+         "dash": true
+        }
+       ],
+       "pts": [
+        {
+         "n": "o",
+         "at": [
+          0,
+          0
+         ],
+         "lab": "",
+         "dot": false
+        }
+       ],
+       "box": [
+        [
+         -2,
+         -4
+        ],
+        [
+         2,
+         2
+        ]
+       ],
+       "pad": 1.5,
+       "aspect": 1.1
+      }
+     }
+    }
+   ]
+  ]
+ },
+ "exitWritten": true,
+ "exitA": [
+  {
+   "q": "A circle has diameter 11 cm. Find its circumference to 1 d.p.",
+   "a": "34.6 cm"
+  },
+  {
+   "q": "A semicircle has diameter 8 cm. Find its perimeter to 1 d.p.",
+   "a": "20.6 cm"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "A circle has radius 7 cm. Find its circumference in terms of π.",
+   "a": "14π cm"
+  },
+  {
+   "q": "A quarter circle has radius 4 cm. Find its perimeter to 1 d.p.",
+   "a": "14.3 cm"
+  }
+ ],
+ "plenary": {
+  "q": "Why is the circumference of every circle about 3.14 times its diameter?",
+  "follow": "Next lesson: perimeter of compound shapes.",
+  "graph": {
+   "circ": {
+    "circles": [
+     {
+      "c": [
+       2.0,
+       2.0
+      ],
+      "r": 2.0,
+      "col": "#E5484D",
+      "w": 1.2
+     }
+    ],
+    "pts": [
+     {
+      "n": "s",
+      "at": [
+       0,
+       0
+      ],
+      "lab": ""
+     }
+    ],
+    "segs": [
+     {
+      "a": [
+       -1.2,
+       0
+      ],
+      "b": [
+       14.166370614359172,
+       0
+      ],
+      "c": "#23264A",
+      "w": 1.0
+     },
+     {
+      "a": [
+       0,
+       0
+      ],
+      "b": [
+       12.566370614359172,
+       0
+      ],
+      "c": "#E5484D",
+      "w": 2.6
+     },
+     {
+      "a": [
+       2.0,
+       0.0
+      ],
+      "b": [
+       2.0,
+       4.0
+      ],
+      "c": "#3E7BFA",
+      "w": 1.4,
+      "t": "d",
+      "side": -1,
+      "tc": "#3E7BFA"
+     },
+     {
+      "a": [
+       4,
+       -0.48
+      ],
+      "b": [
+       4,
+       0.48
+      ],
+      "c": "#23264A",
+      "w": 1.2
+     },
+     {
+      "a": [
+       8,
+       -0.48
+      ],
+      "b": [
+       8,
+       0.48
+      ],
+      "c": "#23264A",
+      "w": 1.2
+     },
+     {
+      "a": [
+       12,
+       -0.48
+      ],
+      "b": [
+       12,
+       0.48
+      ],
+      "c": "#23264A",
+      "w": 1.2
+     }
+    ],
+    "texts": [
+     {
+      "at": [
+       4,
+       -1.2
+      ],
+      "t": "1d",
+      "s": 1.0
+     },
+     {
+      "at": [
+       8,
+       -1.2
+      ],
+      "t": "2d",
+      "s": 1.0
+     },
+     {
+      "at": [
+       12,
+       -1.2
+      ],
+      "t": "3d",
+      "s": 1.0
+     },
+     {
+      "at": [
+       12.966370614359173,
+       1.2
+      ],
+      "t": "C",
+      "c": "#E5484D",
+      "s": 1.15
+     }
+    ],
+    "pad": 1.0,
+    "aspect": 2.2
+   }
+  },
+  "notes": "π is circumference ÷ diameter for every circle: all circles are the same shape, just scaled."
+ }
+}

@@ -33,3 +33,13 @@ STANDING RULES for every lesson from now: animated key words; an interactive, dr
   Tests: /tmp/bu/tex13b.py (every step), tkw13b.py (key words animate), tu13s2.py (marking + student explorer).
 - Test: o() rules; stepped s_U13L2_kite (medium), s_U13L2_r (hard); J j_U13L2_tri (medium). sim13 L1-2 totals 29, none broken.
 - Released: u13-l2 8488dd7d6ca5, u13-test 837072655e33, home dae50bc4c5e1, recap 8132a0f2749f, manifest.
+
+## U13-L3 Circumference (released 13 Dec 2026, 13:36)
+- u13lib/draw3.py: wheel(d, lab, marks), circle_d(d | r), semi(d, lab_d, lab_c, r_lab), quarter(r), sq_semi(s), dp1. JS: WHEELC3, CIRCDC3({d}|{r}), SEMIC3(d, {lc, rad, nolab}), QUARTC3(r).
+  Rounded answers: NPC3(exact, w314, label) = 1 d.p. answer, also accepts 2 d.p. and the same working with π = 3.14. "In terms of π" answers are asked as "C = __π cm" (the coefficient).
+  KW pi ("pi (π)") and semicircle are defined in make_u13l3.py (not kw.py).
+- Explorer: rolling wheel (viewBox 720×270, 1 cm = 37 px, sizes d = 2–5). Drag the wheel; snaps at whole, half and quarter turns; full turn records d, C, C ÷ d.
+  Guided: one turn → three sizes → π pattern → half turn (semicircle perimeter) → quarter turn → free. SVG needs flex:none + aspect-ratio or it squashes. Steps panel sits beside the wheel.
+  Tests: /tmp/bu/tex13c.py (uses getScreenCTM), tkw13c.py, tu13s3.py (also checks 2 d.p. and π = 3.14 answers).
+- Test: o() rules; stepped s_U13L3_semi (medium), s_U13L3_wheel (hard; fx uses Math.floor); J j_U13L3_rad (asks C to 1 d.p.: a π-form answer would be copyable). sim13 L1-3 totals 29, none broken.
+- Released: u13-l3 6eead064ae2e, u13-test 2257b9047ffd, home c5910d366ef6, recap d40442cddb23, manifest.
