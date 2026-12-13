@@ -773,6 +773,18 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .mon-focus { flex: 1; display: flex; min-height: 0; gap: 12px; padding: 12px; }
 .mon-focus[hidden] { display: none; }
 .mon-stage { flex: 1; position: relative; overflow: hidden; background: #DDE5E7; border-radius: 10px; }
+/* Live screens staleness (times in LIVE_TUNE): 1 = catching up, a quiet dashed edge and ⏳ on that tile only; 2 = not responding, the screen greyed with a label */
+.cc-tile { position: relative; }
+.cc-tile[data-lag="1"], .mon-stage[data-lag="1"] { outline: 2px dashed #9AA3B5; outline-offset: -4px; }
+.cc-tile[data-lag="1"]::after, .mon-stage[data-lag="1"]::after { content: "⏳"; position: absolute; bottom: 6px; right: 8px; font-size: 13px; opacity: .7; pointer-events: none; z-index: 3; }
+.cc-tile[data-lag="2"] .cc-host, .mon-stage[data-lag="2"] .cc-big { filter: grayscale(1); opacity: .3; }
+.cc-tile[data-lag="2"]::after, .mon-stage[data-lag="2"]::after { content: "Not responding"; position: absolute; left: 50%; top: 55%; transform: translate(-50%, -50%); background: #4B5563; color: #fff; font: 700 13px var(--body); padding: 5px 12px; border-radius: 999px; pointer-events: none; z-index: 3; white-space: nowrap; }
+.cc-tile.st-off[data-lag]::after { display: none; } .cc-tile.st-off[data-lag] { outline: none; } .cc-tile.st-off[data-lag] .cc-host { filter: none; opacity: 1; } /* already shown as not connected */
+.lt-p { position: absolute; top: 58px; right: 14px; z-index: 30; width: min(480px, 94vw); max-height: 80vh; overflow: auto; background: #fff; border: 2px solid #C9D3D6; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.2); padding: 12px 14px; font: 14px var(--body); }
+.lt-p h3 { margin: 0 0 4px; font-size: 16px; } .lt-p p { margin: 0 0 8px; color: #5B6E73; font-size: 13px; }
+.lt-row { display: grid; grid-template-columns: 1fr 92px; gap: 4px 10px; align-items: center; padding: 6px 0; border-top: 1px solid #EEF1F3; }
+.lt-row b { font-size: 14px; } .lt-row small { grid-column: 1 / -1; color: #5B6E73; font-size: 12px; } .lt-row input { width: 86px; font: 600 14px var(--body); padding: 4px 6px; }
+.lt-b { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
 .mon-frame { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; background: #fff; box-shadow: 0 4px 18px rgba(0,0,0,.18); pointer-events: none; }
 .mon-msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 30px; color: #3E5A60; font-size: 18px; }
 .mon-msg[hidden] { display: none; }
@@ -6274,9 +6286,33 @@ KEEP = (() => {
   }
   return { changed, restore, push, now, draft, get checked() { return checked; } };
 })();
+// ---------- Live screens: speed and smoothness. ALL THE VALUES TO ADJUST ARE HERE. ----------
+// Change them in Live screens → ⚙ Smoothness (saved on your computer, and sent to students' pages while you watch),
+// or change the defaults below and rebuild. Times are in milliseconds (1000 = 1 second).
+const LIVE_TUNE_DEF = {
+  sendMs: 120,    // STUDENT SEND RATE: how often each student's page sends scrolling, typing and pen points while you watch the wall
+  hotMs: 50,      // FOCUS SEND RATE: the same, for the one student you've opened large (faster, so their writing looks live)
+  padMs: 150,     // WORK SEND RATE: how often finished pen strokes and typed text in notepads are sent
+  hbMs: 1000,     // HEARTBEAT: how often each page says "still here" while you watch (this is what the staleness markers are measured against)
+  bufferMs: 120,  // PEN BUFFER: your screen plays pen strokes this far behind real time, so lines come out smooth instead of in jumps
+  glideMs: 160,   // SCROLL GLIDE: how long a student's scroll takes to glide to its new position on your screen
+  warnMs: 2000,   // CATCHING UP: no word from a page for this long → a quiet dashed edge and ⏳ on that tile only
+  deadMs: 5000,   // NOT RESPONDING: this long → the tile greys out and says "Not responding"
+  recoverN: 3,    // RECOVERY: fresh updates in a row needed before a marker clears (stops it flickering on a shaky connection)
+};
+const LIVE_TUNE_MIN = { sendMs: 30, hotMs: 20, padMs: 40, hbMs: 300, bufferMs: 0, glideMs: 0, warnMs: 500, deadMs: 1000, recoverN: 1 };
+const LIVE_TUNE_MAX = { sendMs: 2000, hotMs: 1000, padMs: 3000, hbMs: 10000, bufferMs: 1500, glideMs: 1500, warnMs: 30000, deadMs: 120000, recoverN: 10 };
+const liveTuneClean = (o) => { const out = {}; Object.keys(LIVE_TUNE_DEF).forEach((k) => { const v = +((o || {})[k]); if (isFinite(v) && (o || {})[k] !== "" && (o || {})[k] != null) out[k] = Math.max(LIVE_TUNE_MIN[k], Math.min(LIVE_TUNE_MAX[k], v)); }); return out; };
+const LIVE_TUNE = Object.assign({}, LIVE_TUNE_DEF, liveTuneClean((() => { try { return JSON.parse(localStorage.getItem("jw-live-tune") || "{}"); } catch (e) { return {}; } })()));
+// at most one call every ms() milliseconds, the first straight away: keeps sending steadily while a student scrolls or writes (rather than waiting for them to stop)
+const liveThrottle = (fn, ms) => { let t = null, last = 0; return () => { if (t) return; t = setTimeout(() => { t = null; last = Date.now(); fn(); }, Math.max(0, ms() - (Date.now() - last))); }; };
 var RTS = null; // set below once the live database is ready
 RT.ready.then((ok) => { if (!ok) return;
-  let me = false, monOn = false, lastP = "", lastA = "", pT = null, vT = null, sT = null, nT = {}, cT = null, cur = null, sent = {}, padSent = {}, lastV = "";
+  let me = false, monOn = false, hot = false, lastP = "", lastA = "", pT = null, sT = null, sent = {}, padSent = {}, lastV = "", hbT = null, hbN = 0, hbEvery = 0;
+  const rate = () => (hot ? LIVE_TUNE.hotMs : LIVE_TUNE.sendMs), padRate = () => (hot ? Math.min(LIVE_TUNE.hotMs, LIVE_TUNE.padMs) : LIVE_TUNE.padMs);
+  function beat() { // the heartbeat, only while the teacher is watching: how the teacher's screen knows this page is still there
+    const want = monOn ? LIVE_TUNE.hbMs : 0; if (want === hbEvery) return; clearInterval(hbT); hbT = null; hbEvery = want;
+    if (want) hbT = setInterval(() => { if (monOn) RT.set(base() + "/hb", ++hbN); }, want); }
   const base = () => RT.root() + "/s/" + RT.uid, pbase = () => RT.root() + "/p/" + RT.uid;
   function presence() { if (!me) return; clearTimeout(pT); pT = setTimeout(() => { const p = window.__live && window.__live.payload("beat"); if (!p || !p.name) return; const a = p.ans; delete p.ans;
     if (a !== undefined) { const as = JSON.stringify(a); if (as !== lastA && as.length < 95000) { lastA = as; RT.set(RT.root() + "/a/" + RT.uid, as); } } // everything they've answered, for the teacher's detail view
@@ -6288,33 +6324,48 @@ RT.ready.then((ok) => { if (!ok) return;
     if (!el) return null; const path = []; let e = el; while (e && e !== secs) { path.unshift([...e.parentElement.children].indexOf(e)); e = e.parentElement; }
     const p = path.slice(0, 4); let t = secs; for (const i of p) t = t.children[i]; return { p, r: Math.round(t.getBoundingClientRect().top) };
   }
-  function view() { if (!monOn) return; clearTimeout(vT); vT = setTimeout(() => { const x = Object.assign(MIRRORSEND.view(), { sec: state.sec || "", a: anchor() }), area = document.querySelector("#student .wb-area");
+  const viewSend = liveThrottle(() => { if (!monOn) return; const x = Object.assign(MIRRORSEND.view(), { sec: state.sec || "", a: anchor() }), area = document.querySelector("#student .wb-area");
     if (area) { const r = area.getBoundingClientRect(); x.wbw = Math.round(r.width); x.wbh = Math.round(r.height); }
-    const v = JSON.stringify(x); if (v !== lastV) { lastV = v; RT.set(base() + "/v", v); } }, 200); }
-  let wbSent = -1, wbFirst = "", wT = null, wcT = null, wcur = null;
-  function wbSend() { if (!monOn) return; clearTimeout(wT); wT = setTimeout(() => { const s = WB || [], first = s.length ? JSON.stringify(s[0]) : "", up = {};
+    const v = JSON.stringify(x); if (v !== lastV) { lastV = v; RT.set(base() + "/v", v); } }, rate);
+  function view() { if (monOn) viewSend(); }
+  let wbSent = -1, wbFirst = "", wcur = null;
+  const wbSendT = liveThrottle(() => wbSendNow(), padRate);
+  function wbSend() { if (monOn) wbSendT(); }
+  function wbSendNow() { if (!monOn) return; { const s = WB || [], first = s.length ? JSON.stringify(s[0]) : "", up = {};
     if (wbSent >= 0 && s.length >= wbSent && first === wbFirst) { for (let i = wbSent; i < s.length; i++) up["wb/" + i] = JSON.stringify(s[i]); }
     else { const all = {}; s.forEach((x, i) => (all[i] = JSON.stringify(x))); up.wb = s.length ? all : null; }
-    wbSent = s.length; wbFirst = first; if (Object.keys(up).length) RT.update(base(), up); }, 200); }
-  function wbCur(c) { if (!monOn) return; wcur = c ? { tool: c.tool, col: c.col, size: c.size, pts: c.pts } : null; if (!c) { clearTimeout(wcT); wcT = null; RT.set(base() + "/wbc", null); return; } if (wcT) return; wcT = setTimeout(() => { wcT = null; if (wcur) RT.set(base() + "/wbc", JSON.stringify(wcur)); }, 150); }
+    wbSent = s.length; wbFirst = first; if (Object.keys(up).length) RT.update(base(), up); } }
+  const wbcSend = liveThrottle(() => { if (monOn && wcur) RT.set(base() + "/wbc", JSON.stringify(wcur)); }, rate);
+  function wbCur(c) { if (!monOn) return; wcur = c ? { tool: c.tool, col: c.col, size: c.size, pts: c.pts } : null; if (!c) { RT.set(base() + "/wbc", null); return; } wbcSend(); }
   function stateChanged() { if (!monOn) return; clearTimeout(sT); sT = setTimeout(() => { const st = Object.assign({}, state), up = {}; delete st.np; delete st.code;
     Object.keys(st).forEach((k) => { const s = JSON.stringify(st[k]); if (s !== undefined && sent[k] !== s) { sent[k] = s; up["st/" + RT.enc(k)] = s; } });
     Object.keys(sent).forEach((k) => { if (!(k in st)) { delete sent[k]; up["st/" + RT.enc(k)] = null; } });
     if (Object.keys(up).length) RT.update(base(), up); view(); }, 350); }
-  function pad(k) { if (!monOn || !k) return; clearTimeout(nT[k]); nT[k] = setTimeout(() => { const d = state.np && state.np[k]; if (!d) return; const ek = "np/" + RT.enc(k), s = d.s || [], was = padSent[k] || { n: -1, m: "", first: "" };
+  const padT = {};
+  function pad(k) { if (!monOn || !k) return; (padT[k] = padT[k] || liveThrottle(() => padSend(k), padRate))(); }
+  function padSend(k) { if (!monOn) return; { const d = state.np && state.np[k]; if (!d) return; const ek = "np/" + RT.enc(k), s = d.s || [], was = padSent[k] || { n: -1, m: "", first: "" };
     const m = JSON.stringify({ t: d.t, mt: d.mt, im: d.im, h: d.h, tc: d.tc, v: d.v, cr: d.cr, tl: d.tl, gone: d.gone, goneCut: d.goneCut, set: d.set || state.npSet || null }), up = {}, first = s.length ? JSON.stringify(s[0]) : "";
     if (was.n >= 0 && s.length >= was.n && first === was.first) { for (let i = was.n; i < s.length; i++) up[ek + "/s/" + i] = JSON.stringify(s[i]); if (m !== was.m) up[ek + "/m"] = m; }
     else { const all = {}; s.forEach((x, i) => (all[i] = JSON.stringify(x))); up[ek] = { m, s: all }; }
-    padSent[k] = { n: s.length, m, first }; if (Object.keys(up).length) RT.update(base(), up); }, 250); }
-  function stroke(k, c) { if (!monOn) return; cur = c ? (c.q ? { k, c: c.c, w: c.w, p: c.p, q: c.q } : { k, c: c.c, w: c.w, p: c.p }) : null; if (!c) { clearTimeout(cT); cT = null; RT.set(base() + "/cur", null); return; } if (cT) return; cT = setTimeout(() => { cT = null; if (cur) RT.set(base() + "/cur", JSON.stringify(cur)); }, 150); }
-  function everything() { sent = {}; padSent = {}; lastV = ""; wbSent = -1; RT.set(base(), null).then(() => { view(); stateChanged(); Object.keys(state.np || {}).forEach(pad); wbSend(); }); }
+    padSent[k] = { n: s.length, m, first }; if (Object.keys(up).length) RT.update(base(), up); } }
+  // the stroke being written: only the new points are sent each time, with when they were written, so the teacher's screen can play them back smoothly
+  let sObj = null, sKey = "", sId = 0, sN = 0, sSeq = 0, sT0 = 0;
+  const strokeSend = liveThrottle(() => { const c = sObj; if (!c || !monOn) return; const n = c.p.length; if (n <= sN) return;
+    const ch = { p: c.p.slice(sN), t: Date.now() - sT0 }; if (c.q) ch.q = c.q.slice(sN >> 1);
+    if (sSeq === 0) RT.set(base() + "/cur", { id: sId, k: sKey, c: c.c, w: c.w, ch: { 0: ch } }); else RT.update(base() + "/cur/ch", { [sSeq]: ch });
+    sSeq++; sN = n; }, rate);
+  function stroke(k, c) { if (!monOn) return; if (!c) { if (sObj) { sObj = null; RT.set(base() + "/cur", null); } return; }
+    if (c !== sObj) { sObj = c; sKey = k; sId++; sN = 0; sSeq = 0; sT0 = Date.now(); } strokeSend(); }
+  function everything() { sent = {}; padSent = {}; lastV = ""; wbSent = -1; sObj = null; RT.set(base(), null).then(() => { view(); stateChanged(); Object.keys(state.np || {}).forEach(pad); wbSend(); }); }
   RTS = {
     start() { if (me) return presence(); me = true; RT.gone(pbase() + "/gone", RT.TS); RT.update(pbase(), { gone: null }); presence();
       setInterval(() => { if (me) RT.update(pbase(), { at: RT.TS }); }, 15000);
       let lastB = "", lastBump = null, firstMon = true; RT.on(RT.root() + "/mon", (m) => { ccStudent(m); if (m && m.b && m.b !== lastB) { lastB = m.b; try { SBOARD.check(m.b); } catch (e) { /* the script's answer opens it instead */ } if (window.__live) window.__live.beatSoon(30 + Math.random() * 1500, true); }
         const bump = (m && m.bump) || null; if (bump !== lastBump && !firstMon && window.__live) window.__live.beatSoon(Math.random() * 2500, true); lastBump = bump; firstMon = false; // the teacher changed a board: ask the script which one I'm on
-        if (m && m.revAt) { const mine = String(state.cls || "").trim().toUpperCase(), rev = {}; Object.entries(m.rev || {}).forEach(([q, x]) => { if (x && (!x.cls || x.cls === mine)) rev[RT.dec(q)] = x.at; }); applyReveals(rev); } const on = !!(m && m.on && Math.abs(RT.now() - (m.at || 0)) < 60000); if (on === monOn) return; monOn = on; if (on) everything(); else RT.set(base(), null); });
-      setInterval(() => { RT.once(RT.root() + "/mon").then((m) => { const on = !!(m && m.on && Math.abs(RT.now() - (m.at || 0)) < 60000); if (!on && monOn) { monOn = false; RT.set(base(), null); } }).catch(() => {}); }, 30000);
+        if (m && m.revAt) { const mine = String(state.cls || "").trim().toUpperCase(), rev = {}; Object.entries(m.rev || {}).forEach(([q, x]) => { if (x && (!x.cls || x.cls === mine)) rev[RT.dec(q)] = x.at; }); applyReveals(rev); } const on = !!(m && m.on && Math.abs(RT.now() - (m.at || 0)) < 60000);
+        if (m && m.tune) Object.assign(LIVE_TUNE, liveTuneClean(m.tune)); hot = !!(on && m && m.hot === RT.uid); // the teacher's speeds, and whether they've opened this student large
+        if (on === monOn) { beat(); return; } monOn = on; beat(); if (on) everything(); else RT.set(base(), null); });
+      setInterval(() => { RT.once(RT.root() + "/mon").then((m) => { const on = !!(m && m.on && Math.abs(RT.now() - (m.at || 0)) < 60000); if (!on && monOn) { monOn = false; beat(); RT.set(base(), null); } }).catch(() => {}); }, 30000);
       RT.on(RT.root() + "/fb/" + RT.uid, (o) => Object.entries(o || {}).forEach(([ek, s]) => { try { NP.got(RT.dec(ek), JSON.parse(s)); } catch (e) { /* skip */ } }));
       RT.on(RT.root() + "/ts/" + RT.uid, (t) => { if (!t) return; // what the teacher has set for me: "On my way", which board I'm on
         const ack = t.ack ? t.ack - (RT.now() - Date.now()) : 0; if (ack && state.help && !state.help.seen && ack >= state.help.at) { state.help.seen = Date.now(); save(); helpPill(); }
@@ -7223,7 +7274,7 @@ function openWall(cls0) {
   if (!studentBuilt) { studentBuilt = true; buildStudent(); }
   const ov = document.createElement("div"); ov.className = "mon-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Live screens");
   ov.innerHTML = `<div class="mon-h"><b class="t">🖥 Live screens · ${esc(L.id)}</b><span class="mon-who" data-who></span><label class="small" data-clsw>Class <select data-cls><option value="">All</option></select></label><span class="mon-size" data-sizew>Screens in a row <button type="button" data-cols="1" title="One big screen in each row">1</button><button type="button" data-cols="2" title="Two screens in each row">2</button><button type="button" data-cols="3" title="Three screens in each row">3</button></span><span class="mon-seg" data-vieww role="group" aria-label="View"><button type="button" data-view="tiles">Tiles</button><button type="button" data-view="grid">Grid</button></span><button type="button" data-cc="go" title="Take every student's screen to one part of the lesson">📍 Bring class</button><button type="button" data-cc="lock" title="Lock every student's screen while you explain">🔒 Lock screens</button><label class="small" data-sortw hidden>Sort <select data-sort><option value="name">Name</option><option value="red">Most red</option><option value="far">Furthest behind</option></select></label><span class="mon-sp"></span>
-    <button type="button" data-anbme hidden title="Put this student's work for the question they're on onto the board, with no name">🖼 Show on board</button><button type="button" data-back hidden>← All students</button><button type="button" data-prev hidden title="Previous student (← key)">◀</button><button type="button" data-next hidden title="Next student (→ key)">▶</button><button type="button" class="mon-x" data-x>✕ Close live screens</button></div>
+    <button type="button" data-anbme hidden title="Put this student's work for the question they're on onto the board, with no name">🖼 Show on board</button><button type="button" data-back hidden>← All students</button><button type="button" data-prev hidden title="Previous student (← key)">◀</button><button type="button" data-next hidden title="Next student (→ key)">▶</button><button type="button" data-tune title="How fast students' screens update, and how smooth">⚙ Smoothness</button><button type="button" class="mon-x" data-x>✕ Close live screens</button></div>
     <div class="cc-prog" data-prog></div><div class="cc-grid"></div>
     <div class="gv" hidden><div class="gv-key"><span><i class="k1"></i>Right first time</span><span><i class="k2"></i>Right after a wrong try</span><span><i class="k3"></i>Tried, still wrong</span><span><i class="k4"></i>Waiting for marking</span><span><i class="k5"></i>Answered (no right or wrong)</span><span><i class="k0"></i>Not tried yet</span><span><i class="kn"></i>On this question now</span><span>The number is how many wrong tries.</span></div>
       <div class="gv-wrap"><div class="gv-box"><table class="gv-t"></table></div><aside class="gv-side"><p class="gv-empty"><b>Click a question</b> to see it, who's still wrong and the wrong answers they gave.</p><p class="gv-empty">A column turns red at the bottom when 40% or more of the students who've tried it are still wrong.</p></aside></div></div>
@@ -7242,21 +7293,22 @@ function openWall(cls0) {
     const got = list.filter((u) => (W[u] && W[u].got) || rtStatus(RTT.p[u])[0] === "off").length; pb.set(35 + (65 * got) / list.length, `Loading students' screens: ${got} of ${list.length}`); if (got >= list.length) endBar(`Connected: ${list.length} screen${list.length === 1 ? "" : "s"}`); }
   const wantCls = () => sel.value || "";
   const ids = () => Object.keys(RTT.p).filter((u) => { const p = RTT.p[u]; return p.name && (!wantCls() || String(p.cls || "").toUpperCase() === wantCls()) && RT.now() - (p.at || 0) < 3 * 3600e3; }).sort((a, b) => String(RTT.p[a].name).localeCompare(String(RTT.p[b].name)));
-  function tellStudents() { if (!alive) return; RT.update(RT.root() + "/mon", { on: 1, at: RT.TS }); clearTimeout(monT); monT = setTimeout(tellStudents, 20000); }
-  function mark(uid, what) { const d = dirty.get(uid) || {}; d[what] = 1; dirty.set(uid, d); if (!loopT) loopT = setTimeout(flush, 100); }
+  function tellStudents() { if (!alive) return; RT.update(RT.root() + "/mon", { on: 1, at: RT.TS, tune: Object.assign({}, LIVE_TUNE), hot: focus || null }); clearTimeout(monT); monT = setTimeout(tellStudents, 20000); }
+  function mark(uid, what) { const d = dirty.get(uid) || {}; d[what] = 1; dirty.set(uid, d); if (!loopT) loopT = setTimeout(flush, 16); }
   function flush() {
-    loopT = null; if (view === "grid" && !focus) { dirty.clear(); return; } /* tiles are hidden: they're drawn again when you go back to them */ const t = Date.now(), gap = Object.keys(W).length > 12 ? 700 : 400;
-    dirty.forEach((d, uid) => { const w = W[uid]; if (!w) { dirty.delete(uid); return; } if ((d.full || d.np) && t - (w.lastFull || 0) < gap) return; dirty.delete(uid); w.hosts.forEach((h) => paint(h, w, d)); if (d.full || d.np) w.lastFull = t; });
-    if (dirty.size && !loopT && alive) loopT = setTimeout(flush, 150);
+    loopT = null; if (view === "grid" && !focus) { dirty.clear(); return; } /* tiles are hidden: they're drawn again when you go back to them */ const t = Date.now(), gap0 = Object.keys(W).length > 12 ? 700 : 400;
+    dirty.forEach((d, uid) => { const w = W[uid]; if (!w) { dirty.delete(uid); return; } const gap = uid === focus ? Math.max(60, LIVE_TUNE.hotMs * 2) : gap0; if ((d.full || d.np) && t - (w.lastFull || 0) < gap) return; dirty.delete(uid); w.hosts.forEach((h) => paint(h, w, d)); if (d.full || d.np) w.lastFull = t; });
+    if (dirty.size && !loopT && alive) loopT = setTimeout(flush, 40);
   }
   function attach(uid) {
     if (W[uid]) return W[uid]; const w = W[uid] = { uid, v: null, st: {}, pads: {}, cur: null, hosts: new Set(), offs: [] }, b = RT.root() + "/s/" + uid;
-    w.offs.push(RT.on(b + "/v", (raw) => { try { w.v = raw ? JSON.parse(raw) : null; } catch (e) { w.v = null; } w.got = 1; mark(uid, "view"); barProgress(); }));
-    w.offs.push(RT.on(b + "/cur", (raw) => { try { w.cur = raw ? JSON.parse(raw) : null; } catch (e) { w.cur = null; } mark(uid, "cur"); }));
-    w.offs.push(RT.on(b + "/wb", (val) => { const s = !val ? [] : Array.isArray(val) ? val : Object.keys(val).sort((a, c) => a - c).map((i) => val[i]); w.wb = s.filter(Boolean).map((x) => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean); mark(uid, "wb"); }));
-    w.offs.push(RT.on(b + "/wbc", (raw) => { try { w.wbc = raw ? JSON.parse(raw) : null; } catch (e) { w.wbc = null; } mark(uid, "wb"); }));
-    w.offs.push(RT.kids(b + "/st", (ek, raw) => { const k = RT.dec(ek); if (raw == null) delete w.st[k]; else { try { w.st[k] = JSON.parse(raw); } catch (e) { /* skip */ } } mark(uid, "full"); }));
-    w.offs.push(RT.kids(b + "/np", (ek, val) => { const k = RT.dec(ek); if (!val) delete w.pads[k]; else { let m = {}; try { m = JSON.parse(val.m || "{}"); } catch (e) { /* skip */ } const s = val.s ? (Array.isArray(val.s) ? val.s : Object.keys(val.s).sort((a, c) => a - c).map((i) => val.s[i])) : []; m.s = s.filter(Boolean).map((x) => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean); w.pads[k] = m; } mark(uid, "np"); }));
+    w.offs.push(RT.on(b + "/v", (raw) => { try { w.v = raw ? JSON.parse(raw) : null; } catch (e) { w.v = null; } w.got = 1; fresh(uid); mark(uid, "view"); barProgress(); }));
+    w.offs.push(RT.on(b + "/cur", (raw) => { fresh(uid); lpGot(uid, raw); }));
+    w.offs.push(RT.on(b + "/hb", (n) => { if (n == null) return; w.hb = 1; fresh(uid); }));
+    w.offs.push(RT.on(b + "/wb", (val) => { const s = !val ? [] : Array.isArray(val) ? val : Object.keys(val).sort((a, c) => a - c).map((i) => val[i]); w.wb = s.filter(Boolean).map((x) => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean); fresh(uid); mark(uid, "wb"); }));
+    w.offs.push(RT.on(b + "/wbc", (raw) => { fresh(uid); try { w.wbc = raw ? JSON.parse(raw) : null; } catch (e) { w.wbc = null; } mark(uid, "wb"); }));
+    w.offs.push(RT.kids(b + "/st", (ek, raw) => { fresh(uid); const k = RT.dec(ek); if (raw == null) delete w.st[k]; else { try { w.st[k] = JSON.parse(raw); } catch (e) { /* skip */ } } mark(uid, "full"); }));
+    w.offs.push(RT.kids(b + "/np", (ek, val) => { fresh(uid); const k = RT.dec(ek); if (!val) delete w.pads[k]; else { let m = {}; try { m = JSON.parse(val.m || "{}"); } catch (e) { /* skip */ } const s = val.s ? (Array.isArray(val.s) ? val.s : Object.keys(val.s).sort((a, c) => a - c).map((i) => val.s[i])) : []; m.s = s.filter(Boolean).map((x) => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean); w.pads[k] = m; } mark(uid, "np"); }));
     return w;
   }
   function detach(uid) { const w = W[uid]; if (!w) return; w.offs.forEach((f) => f()); delete W[uid]; }
@@ -7264,6 +7316,66 @@ function openWall(cls0) {
     if (host.shadowRoot) return host.shadowRoot; const r = host.attachShadow({ mode: "open" }); r.adoptedStyleSheets = [wallSheet()];
     r.innerHTML = `<div class="scr"><div class="scr-page"><div id="student"><div id="livebar"></div><div class="tabs-slot"></div><div id="secs"></div></div></div>${topHTML}<div class="scr-np"></div></div><div class="scr-wait">Waiting for their screen…</div>`; return r;
   }
+  // ---------- the stroke a student is writing: played back LIVE_TUNE.bufferMs behind real time, point by point at the pace it was written ----------
+  let lpRaf = 0;
+  function lpGot(uid, raw) {
+    const w = W[uid]; if (!w) return;
+    if (!raw) { if (w.lp) w.lp.ended = true; lpRun(); return; }
+    if (typeof raw === "string") { let o = null; try { o = JSON.parse(raw); } catch (e) { return; } // an older lesson page: the whole stroke each time
+      if (!o || !o.p) return; w.lp = { id: "old", k: o.k, c: o.c, w: o.w, p: o.p, q: o.q || null, tm: [], old: true }; lpRun(); return; }
+    let lp = w.lp; const now = performance.now();
+    if (!lp || lp.id !== raw.id) { if (lp) lpFinish(w); lp = w.lp = { id: raw.id, k: raw.k, c: raw.c, w: raw.w, p: [], q: null, tm: [], seq: 0, lastT: 0, off: null }; }
+    const ch = raw.ch || {};
+    while (ch[lp.seq]) { const c = ch[lp.seq], P = c.p || [], n = P.length >> 1, t1 = +c.t || 0, t0 = lp.seq === 0 ? Math.max(0, t1 - LIVE_TUNE.sendMs) : lp.lastT;
+      if (lp.off === null) lp.off = now + LIVE_TUNE.bufferMs - t1;
+      if (lp.off + t1 < now) lp.off = now - t1; // it arrived late: play it now (quickly), not in the past
+      for (let i = 0; i < n; i++) { lp.p.push(P[2 * i], P[2 * i + 1]); if (c.q) (lp.q = lp.q || []).push(c.q[i]); lp.tm.push(lp.off + t0 + ((t1 - t0) * (i + 1)) / n); }
+      lp.lastT = t1; lp.seq++; }
+    lpRun();
+  }
+  function lpFinish(w) { const lp = w.lp; if (!lp) return; w.lp = null; if (!lp.p.length) return; // kept on show until their notepad's next copy (with this stroke) is drawn
+    (w.lpDone = w.lpDone || []).push({ k: lp.k, c: lp.c, w: lp.w, p: lp.p, ...(lp.q ? { q: lp.q } : {}), at: performance.now() }); }
+  function lpRun() { if (!lpRaf) lpRaf = requestAnimationFrame(lpFrame); }
+  function lpFrame() {
+    lpRaf = 0; if (!alive) return; const now = performance.now(); let more = false;
+    Object.values(W).forEach((w) => { const lp = w.lp; if (!lp && !(w.lpDone || []).length) return;
+      if (lp) { const n = lp.p.length >> 1; let m = n; if (!lp.old) { m = 0; while (m < n && lp.tm[m] <= now) m++; } lp.shown = m;
+        if (m < n) more = true; else if (lp.ended) lpFinish(w); }
+      if ((w.lpDone || []).length) more = true; // until their notepad catches up
+      w.hosts.forEach((h) => lpDraw(h, w)); });
+    if (more) lpRaf = requestAnimationFrame(lpFrame);
+  }
+  function lpDraw(host, w) {
+    const r = host.shadowRoot, v = w.v; if (!r || !v || !v.np) return; const cc = r.querySelector(".scr-np .scr-cur"); if (!cc) return;
+    const now = performance.now();
+    const inPad = (x) => ((w.pads[x.k] || {}).s || []).slice(-8).some((t) => t && t.p && t.p[0] === x.p[0] && t.p[1] === x.p[1]); // the same stroke (it starts at the same point)
+    w.lpDone = (w.lpDone || []).filter((x) => !inPad(x) && now - x.at < 6000); // drawn in their notepad copy now (or it's been a while): no longer needed here
+    const S = w.lpDone.filter((x) => x.k === v.np), lp = w.lp;
+    if (lp && lp.k === v.np) { const m = lp.shown != null ? lp.shown : lp.p.length >> 1; if (m) S.push({ c: lp.c, w: lp.w, p: lp.p.slice(0, 2 * m), ...(lp.q ? { q: lp.q.slice(0, m) } : {}) }); }
+    const ctx = cc.getContext("2d"); ctx.clearRect(0, 0, cc.width, cc.height); if (S.length) NP.paint(ctx, { s: S }, cc.width / NP.W);
+  }
+  // ---------- scrolling glides to each new position (LIVE_TUNE.glideMs) instead of jumping ----------
+  const gliding = new Set(); let glRaf = 0;
+  function glide(host, key, to, apply, snap) {
+    const g = (host._gl = host._gl || {}), c = g[key];
+    if (snap || !c || !LIVE_TUNE.glideMs || Math.abs(to - c.at) > 3000) { g[key] = { at: to, from: to, to, t0: 0, apply }; apply(to); return; }
+    c.apply = apply; if (c.to !== to) { c.from = c.at; c.to = to; c.t0 = performance.now(); gliding.add(host); if (!glRaf) glRaf = requestAnimationFrame(glideFrame); }
+    apply(c.at);
+  }
+  function glideFrame() {
+    glRaf = 0; const now = performance.now(), D = Math.max(1, LIVE_TUNE.glideMs);
+    gliding.forEach((host) => { let live = false; Object.values(host._gl || {}).forEach((g) => { if (g.at === g.to) return; const u = Math.min(1, (now - g.t0) / D); g.at = u >= 1 ? g.to : g.from + (g.to - g.from) * (1 - (1 - u) ** 3); g.apply(g.at); if (g.at !== g.to) live = true; }); if (!live) gliding.delete(host); });
+    if (gliding.size && alive) glRaf = requestAnimationFrame(glideFrame);
+  }
+  // ---------- staleness, measured against each page's heartbeat: nothing for LIVE_TUNE.warnMs → a quiet marker on that tile; LIVE_TUNE.deadMs → "Not responding";
+  // it clears only after LIVE_TUNE.recoverN fresh updates in a row ----------
+  function fresh(uid) { const w = W[uid]; if (!w) return; const now = performance.now();
+    if (w.stale) { w.good = now - (w.lastAt || 0) < LIVE_TUNE.warnMs ? (w.good || 0) + 1 : 1; if (w.good >= LIVE_TUNE.recoverN) { w.stale = 0; staleShow(w); } }
+    w.lastAt = now; }
+  function staleShow(w) { w.hosts.forEach((h) => { const t = h.parentElement; if (!t) return; if (w.stale) t.dataset.lag = String(w.stale); else delete t.dataset.lag; }); }
+  const staleT = setInterval(() => { if (!alive) { clearInterval(staleT); return; } const now = performance.now();
+    Object.values(W).forEach((w) => { if (!w.hb || !w.lastAt) return; const age = now - w.lastAt, lvl = age > LIVE_TUNE.deadMs ? 2 : age > LIVE_TUNE.warnMs ? 1 : 0;
+      if (lvl > (w.stale || 0)) { w.stale = lvl; w.good = 0; staleShow(w); } }); }, 250);
   function paint(host, w, d) {
     const r = shadow(host), v = w.v, scr = r.querySelector(".scr"), wait = r.querySelector(".scr-wait");
     if (!v || !v.w) { scr.style.display = "none"; wait.style.display = ""; if (!host.classList.contains("cc-big")) host.style.height = ""; wait.textContent = rtStatus(RTT.p[w.uid])[0] === "off" ? "Not connected to the lesson." : "Waiting for their screen…"; return; }
@@ -7271,7 +7383,7 @@ function openWall(cls0) {
     const fit = host.classList.contains("cc-big"), HW = host.clientWidth || 1, HH = host.clientHeight || 1, sc = fit ? Math.min(HW / v.w, HH / v.h) : HW / v.w;
     if (!fit) host.style.height = Math.round(v.h * sc) + "px";
     scr.style.width = v.w + "px"; scr.style.height = v.h + "px"; scr.style.transform = `scale(${sc})`; scr.style.left = fit ? Math.max(0, (HW - v.w * sc) / 2) + "px" : "0";
-    const sec = v.sec || w.st.sec || "donow";
+    const sec = v.sec || w.st.sec || "donow", rebuilt = !!d.full || host._sec !== sec;
     if (d.full || host._sec !== sec) {
       if (!(HEAVY.has(sec) && host._sec === sec)) {
         r.querySelector(".tabs-slot").innerHTML = tabsHTML(sec);
@@ -7289,7 +7401,7 @@ function openWall(cls0) {
     }
     let ty = -(v.y || 0); const pg = r.querySelector(".scr-page");
     if (v.a && v.a.p && host.offsetParent) { let t = r.querySelector("#secs"); for (const i of v.a.p) t = t && t.children[i]; if (t) { pg.style.transform = "none"; ty = v.a.r - (t.getBoundingClientRect().top - pg.getBoundingClientRect().top) / sc; } }
-    pg.style.transform = `translateY(${ty}px)`;
+    glide(host, "y", ty, (y) => (pg.style.transform = `translateY(${y}px)`), rebuilt);
     const npBox = r.querySelector(".scr-np");
     if (v.np) {
       if (host._np !== v.np || d.np || d.full) {
@@ -7298,10 +7410,10 @@ function openWall(cls0) {
         npBox.innerHTML = `<div class="np-ov"><div class="np-win"><div class="np-head"><b>📝 Notepad · ${esc(QLABEL[k] || QLABEL[k.split("~")[0]] || "Question")}</b><span class="np-saved">Saved</span><button type="button">✓ Done</button></div><div class="np-q"></div><div class="np-scroll"><div class="np-page" style="width:${pw}px;margin:0 auto"></div></div></div></div>`;
         if (qc) npBox.querySelector(".np-q").innerHTML = qc.innerHTML;
         const page = npBox.querySelector(".np-page"), cv = npCanvas(pad, fb, pw), cc = document.createElement("canvas"); cc.className = "scr-cur"; cc.width = cv.width; cc.height = cv.height; cc.style.width = cv.style.width; cc.style.height = cv.style.height;
-        page.style.height = cv.style.height; page.append(cv, cc); host._np = v.np;
+        page.style.height = cv.style.height; page.append(cv, cc); host._np = v.np; host._npFresh = true;
       }
-      const sc2 = npBox.querySelector(".np-scroll"); if (sc2) sc2.scrollTop = v.npy || 0;
-      const cc = npBox.querySelector(".scr-cur"); if (cc) { const ctx = cc.getContext("2d"); ctx.clearRect(0, 0, cc.width, cc.height); if (w.cur && w.cur.k === v.np && w.cur.p) NP.paint(ctx, { s: [w.cur] }, cc.width / NP.W); }
+      glide(host, "ny", v.npy || 0, (y) => { const e = npBox.querySelector(".np-scroll"); if (e) e.scrollTop = y; }, host._npFresh); host._npFresh = false;
+      lpDraw(host, w);
     } else if (host._np) { npBox.innerHTML = ""; host._np = null; }
   }
   function tileHead(uid) { const p = RTT.p[uid] || {}, [k, t] = rtStatus(p); return { k, html: `<i class="dot"></i><b>${esc(p.name || "")}</b><span class="cc-st">${t}${p.help ? " · ✋" : ""}</span>` }; }
@@ -7314,7 +7426,7 @@ function openWall(cls0) {
     else { const e = grid.querySelector(".mon-empty"); if (e) e.remove(); }
     list.forEach((u, i) => {
       let t = grid.querySelector(`[data-id="${CSS.escape(u)}"]`);
-      if (!t) { t = document.createElement("button"); t.type = "button"; t.className = "cc-tile"; t.dataset.id = u; t.innerHTML = `<span class="cc-h"></span><span class="cc-host"></span>`; t.onclick = () => show(u); const w = attach(u); w.hosts.add(t.querySelector(".cc-host")); mark(u, "full"); }
+      if (!t) { t = document.createElement("button"); t.type = "button"; t.className = "cc-tile"; t.dataset.id = u; t.innerHTML = `<span class="cc-h"></span><span class="cc-host"></span>`; t.onclick = () => show(u); const w = attach(u); w.hosts.add(t.querySelector(".cc-host")); staleShow(w); mark(u, "full"); }
       const h = tileHead(u); t.className = "cc-tile st-" + h.k; t.querySelector(".cc-h").innerHTML = h.html;
       if (grid.children[i] !== t) grid.insertBefore(t, grid.children[i] || null);
     });
@@ -7327,8 +7439,10 @@ function openWall(cls0) {
     if (focus && W[focus]) W[focus].hosts.delete(big);
     focus = u || ""; focusEl.hidden = !focus; ["[data-back]", "[data-prev]", "[data-next]"].forEach((q) => ($(q).hidden = !focus)); $("[data-clsw]").hidden = !!focus; $("[data-vieww]").hidden = !!focus; $("[data-anbme]").hidden = !focus; $("[data-who]").innerHTML = ""; layout();
     big._sec = null; big._np = null; if (big.shadowRoot) big.shadowRoot.innerHTML = `<div class="scr"><div class="scr-page"><div id="student"><div id="livebar"></div><div class="tabs-slot"></div><div id="secs"></div></div></div>${topHTML}<div class="scr-np"></div></div><div class="scr-wait">Waiting for their screen…</div>`;
-    if (focus) { const w = attach(focus); w.hosts.add(big); mark(focus, "full"); }
+    delete big.parentElement.dataset.lag; if (big._gl) big._gl = {};
+    if (focus) { const w = attach(focus); w.hosts.add(big); staleShow(w); mark(focus, "full"); }
     else grid.querySelectorAll(".cc-host").forEach((h) => { const u = h.parentElement.dataset.id; if (W[u]) mark(u, "full"); });
+    tellStudents(); // the student opened large sends faster
     sync();
   }
   function step(d) { const l2 = ids(), i = l2.indexOf(focus); if (l2.length) show(l2[(i + d + l2.length) % l2.length]); }
@@ -7496,6 +7610,24 @@ function openWall(cls0) {
   }
   addEventListener("keydown", keys, true);
   $("[data-x]").onclick = close; $("[data-back]").onclick = () => show(""); $("[data-prev]").onclick = () => step(-1); $("[data-next]").onclick = () => step(1); sel.onchange = sync;
+  // ⚙ Smoothness: every LIVE_TUNE value, saved on this computer and sent to students' pages straight away
+  $("[data-tune]").onclick = () => {
+    const old = ov.querySelector(".lt-p"); if (old) { old.remove(); return; }
+    const INFO = { sendMs: ["Student send rate (ms)", "How often each student's page sends scrolling, typing and pen points while you watch the wall. Lower = smoother, more data."],
+      hotMs: ["Focus send rate (ms)", "The same, for the student you've opened large."], padMs: ["Work send rate (ms)", "How often finished strokes and typed text in notepads are sent."],
+      hbMs: ["Heartbeat (ms)", "How often each page says it's still there. The markers below are measured against this."], bufferMs: ["Pen buffer (ms)", "How far behind real time pen strokes are played back. More = smoother on a shaky connection, but a little later."],
+      glideMs: ["Scroll glide (ms)", "How long a scroll takes to glide to its new place. 0 = jump straight there."], warnMs: ["Catching up after (ms)", "No word from a page for this long: a dashed edge and ⏳ on that tile only."],
+      deadMs: ["Not responding after (ms)", "This long: the tile greys out and says Not responding."], recoverN: ["Updates to clear a marker", "Fresh updates in a row before a marker goes, so it doesn't flicker on a shaky connection."] };
+    const pnl = document.createElement("div"); pnl.className = "lt-p"; pnl.setAttribute("role", "dialog"); pnl.setAttribute("aria-label", "Smoothness");
+    pnl.innerHTML = `<h3>⚙ Smoothness</h3><p>Saved on this computer, and sent to students' pages while Live screens is open. 1000 ms = 1 second.</p>` +
+      Object.keys(LIVE_TUNE_DEF).map((k) => `<label class="lt-row"><b>${INFO[k][0]}</b><input type="number" data-k="${k}" min="${LIVE_TUNE_MIN[k]}" max="${LIVE_TUNE_MAX[k]}" step="${k === "recoverN" ? 1 : 10}" value="${LIVE_TUNE[k]}"><small>${INFO[k][1]} (Default ${LIVE_TUNE_DEF[k]}.)</small></label>`).join("") +
+      `<div class="lt-b"><button type="button" data-reset>Back to the defaults</button><button type="button" data-close>✕ Close</button></div>`;
+    const save = () => { const o = {}; pnl.querySelectorAll("[data-k]").forEach((i) => (o[i.dataset.k] = i.value)); const c = liveTuneClean(o); Object.assign(LIVE_TUNE, c);
+      try { localStorage.setItem("jw-live-tune", JSON.stringify(c)); } catch (e) { /* this lesson only */ } tellStudents(); };
+    pnl.querySelectorAll("[data-k]").forEach((i) => (i.onchange = save));
+    pnl.querySelector("[data-reset]").onclick = () => { Object.assign(LIVE_TUNE, LIVE_TUNE_DEF); try { localStorage.removeItem("jw-live-tune"); } catch (e) { /* none */ } pnl.querySelectorAll("[data-k]").forEach((i) => (i.value = LIVE_TUNE[i.dataset.k])); tellStudents(); };
+    pnl.querySelector("[data-close]").onclick = () => pnl.remove(); ov.appendChild(pnl);
+  };
   ov.querySelectorAll("[data-cols]").forEach((b) => (b.onclick = () => setCols(b.dataset.cols))); setCols((() => { try { return localStorage.getItem("jw-wall-cols"); } catch (e) { return 3; } })() || 3); layout();
   let syncT = null; offP = rtPresence((uid) => { if (!alive) return; if (firstList) { firstList = false; pb.stage("Loading students' screens…", 40, 2000); } clearTimeout(syncT); syncT = setTimeout(sync, 150); if (W[uid]) mark(uid, "view"); });
   setTimeout(() => { if (alive && firstList) { firstList = false; sync(); } }, 6000); // nobody in the lesson yet: stop waiting for them
