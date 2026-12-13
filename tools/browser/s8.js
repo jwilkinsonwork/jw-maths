@@ -6513,7 +6513,7 @@ const BOARD = (() => {
     q("[data-clr]").onclick = () => { if (!lay(myLayer()).length) return; snap(); S.L[myLayer()] = []; inkDraw(); push(myLayer()); };
     q("[data-set]").onclick = settings;
     ov.querySelectorAll("[data-add]").forEach((b) => (b.onclick = () => (b.dataset.add === "table" ? tableAsk() : b.dataset.add === "grid" ? gridAsk() : add(b.dataset.add))));
-    const shut = () => { alive = false; try { rtSwitch(false); if (rtOnOff) rtOnOff(); } catch (e) { /* nothing to stop */ } ov.remove(); removeEventListener("resize", fit); removeEventListener("keydown", keys); };
+    const shut = () => { alive = false; hbOn(false); try { rtSwitch(false); if (rtOnOff) rtOnOff(); } catch (e) { /* nothing to stop */ } ov.remove(); removeEventListener("resize", fit); removeEventListener("keydown", keys); };
     if (T) { q("[data-end]").onclick = async () => { if (members.length > 1 && !(await uiAsk(`Close the board for all ${members.length} students? It closes on their screens too.`, "Close the board"))) return; shut(); opts.onEnd && opts.onEnd(); };
       q("[data-min]").onclick = () => { ov.style.display = "none"; opts.onMin && opts.onMin(); }; }
     else q("[data-hide]").onclick = () => { ov.style.display = "none"; opts.onHide && opts.onHide(); };
@@ -6573,7 +6573,7 @@ const BOARD = (() => {
       bindTiles(el); members.forEach((m) => dirty.add(m.id)); tiles();
     }
     function tiles() {
-      ov.querySelectorAll(".sb-tile").forEach((t) => { const id = t.dataset.id; if (dirty.has(id) || t.closest(".sb-all")) drawTile(t.querySelector("canvas"), id); const ws = t.querySelector(".ws"); if (ws) { const [c, txt] = tileState(id); ws.className = "ws " + c; ws.textContent = txt; } });
+      ov.querySelectorAll(".sb-tile").forEach((t) => { const id = t.dataset.id, lv = bdStale.level("s:" + id), m = members.find((x) => x.id === id); if (lv && !(m && m.here === false)) t.dataset.lag = String(lv); else delete t.dataset.lag; if (dirty.has(id) || t.closest(".sb-all")) drawTile(t.querySelector("canvas"), id); const ws = t.querySelector(".ws"); if (ws) { const [c, txt] = tileState(id); ws.className = "ws " + c; ws.textContent = txt; } });
       dirty.clear(); const me2 = q(".sb-side [data-me]"); if (me2) me2.classList.toggle("on", !view);
     }
     function seeAll() {
@@ -6597,6 +6597,23 @@ const BOARD = (() => {
     const gen = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     const arr = (v) => (Array.isArray(v) ? v : v && typeof v === "object" ? Object.keys(v).sort((a, b) => a - b).map((x) => v[x]) : []).filter(Boolean);
     const rtFresh = (n) => rtKey[n] !== undefined && Date.now() - (rtAt[n] || 0) < 8000;
+    const arr0 = (v) => (Array.isArray(v) ? v : v && typeof v === "object" ? Object.keys(v).sort((a, b) => a - b).map((x) => v[x]) : []); // keeps zeros (times can be 0)
+    const pl = {}; let plRaf = 0, hbT = null, staleT = null; // the lines being played back, layer by layer
+    function rtPlay() { if (!plRaf) plRaf = requestAnimationFrame(plFrame); }
+    function plFrame() {
+      plRaf = 0; if (!alive) return; const now = performance.now(); let more = false;
+      Object.keys(pl).forEach((n) => { const P = pl[n]; if (!P) return; const m = P.shown(now);
+        liveK[n] = m ? { c: P.c, w: P.w, p: P.pts.slice(0, 2 * m) } : null;
+        if (m < P.tm.length) more = true; else if (P.ended) { pl[n] = null; liveK[n] = null; if (P.pend) P.pend(); } });
+      inkDraw(); if (more) plRaf = requestAnimationFrame(plFrame);
+    }
+    // who's still there: each screen with live drawing on says so every LIVE_TUNE.hbMs, in its own record; markers as on Live screens
+    const bdStale = liveStale((n, lv) => {
+      if (T && n.startsWith("s:")) { const id = n.slice(2), m = members.find((x) => x.id === id); ov.querySelectorAll(`.sb-tile[data-id="${CSS.escape(id)}"]`).forEach((t) => { if (lv && !(m && m.here === false)) t.dataset.lag = String(lv); else delete t.dataset.lag; }); }
+      if (!T && n === "t") { const w = q(".sb-win"); if (w) { if (lv) w.dataset.lag = String(lv); else delete w.dataset.lag; } } });
+    function hbOn(on) { clearInterval(hbT); hbT = null; clearInterval(staleT); staleT = null; if (!on) return;
+      hbT = setInterval(() => { if (!alive || !rtOn) return; if (T) RT.update(RP + "/x/t", { n: "t", hb: RT.now() }); else RT.update(rtPath(myLayer()), { n: myLayer(), hb: RT.now() }); }, LIVE_TUNE.hbMs); // the teacher's always on their own board
+      staleT = setInterval(() => { if (alive) bdStale.tick(); }, 250); }
     function rtSend(n) {
       if (!rtOn || !RP || (!T && n === "o")) return;
       if (n === "o") { RT.set(rtPath(n), { g: gen(), d: JSON.stringify({ paper: S.paper, objs: S.objs }) }); return; }
@@ -6608,9 +6625,9 @@ const BOARD = (() => {
     }
     function rtLine(on) { // the line I'm drawing, about ten times a second
       clearInterval(kT); kT = null; if (!rtOn || !RP || !on || !cur || cur.rub) return;
-      const n = myLayer(), line = cur; kN = 0; kAt = 0;
-      kT = setInterval(() => { if (cur !== line) { clearInterval(kT); kT = null; return; } const pts = line.p.slice(kAt); if (!pts.length) return; kAt = line.p.length;
-        RT.update(rtPath(n), kN === 0 ? { n, k: { c: line.c, w: line.w, q: [pts] } } : { n, ["k/q/" + kN]: pts }); kN++; }, 100);
+      const n = myLayer(), line = cur, id = gen(), t0 = Date.now(); kN = 0; kAt = 0;
+      kT = setInterval(() => { if (cur !== line) { clearInterval(kT); kT = null; return; } const pts = line.p.slice(kAt); if (!pts.length) return; kAt = line.p.length; const t = Date.now() - t0, at = RT.now();
+        RT.update(rtPath(n), kN === 0 ? { n, k: { c: line.c, w: line.w, i: id, q: [pts], t: [t], at: [at] } } : { n, ["k/q/" + kN]: pts, ["k/t/" + kN]: t, ["k/at/" + kN]: at }); kN++; }, LIVE_TUNE.boardMs);
     }
     function rtSoon(lines) { // redraw at most once a frame; the teacher's thumbnails at most twice a second
       if (!rtDrawT) rtDrawT = requestAnimationFrame(() => { rtDrawT = 0; if (alive) inkDraw(); });
@@ -6621,28 +6638,39 @@ const BOARD = (() => {
       if (T ? n === "t" || n === "o" || n.startsWith("p:") : n === "s:" + me || n === "c:" + me) return; // mine: I have it
       if (!E) { if (liveK[n]) { liveK[n] = null; rtSoon(); } return; }
       if (n === "o") { if (rtKey.o === E.g) return; rtKey.o = E.g; rtAt.o = Date.now(); try { const o = JSON.parse(E.d || "{}"); S.paper = o.paper || "squared"; S.objs = o.objs || []; objImg = null; } catch (e) { return; } touch("o"); fit(); return; }
-      const s = arr(E.s), key = (E.g || "") + ":" + s.length; let lines = false;
-      if (rtKey[n] !== key) { rtKey[n] = key; rtAt[n] = Date.now(); S.L[n] = s; touch(n); lines = true; if (T && n.startsWith("s:")) act[n.slice(2)] = Date.now(); }
-      const kk = E.k && E.k.q ? { c: E.k.c, w: E.k.w, p: [].concat(...arr(E.k.q)) } : null;
-      if ((liveK[n] ? liveK[n].p.length : 0) !== (kk ? kk.p.length : 0)) { liveK[n] = kk && kk.p.length >= 2 ? kk : null; rtAt[n] = Date.now(); }
+      const s = arr(E.s), key = (E.g || "") + ":" + s.length; let lines = false; bdStale.fresh(n);
+      const apply = () => { if (rtKey[n] === key || (E.s === undefined && E.g === undefined)) return false; // only a heartbeat so far: nothing written rtKey[n] = key; rtAt[n] = Date.now(); S.L[n] = s; touch(n); if (T && n.startsWith("s:")) act[n.slice(2)] = Date.now(); return true; };
+      const K = E.k && E.k.q ? E.k : null; let P = pl[n];
+      if (K && K.i) { // a line being drawn, with its timing: played back point by point at the pace it was drawn (LIVE_TUNE.bufferMs behind)
+        if (!P || P.id !== K.i) { if (P && P.pend) P.pend(); P = pl[n] = livePlayer(); P.id = K.i; P.c = K.c; P.w = K.w; }
+        const Q = arr0(K.q), Tt = arr0(K.t), A = arr0(K.at), now = performance.now();
+        while (P.seq < Q.length && Q[P.seq]) { const i = P.seq; P.add(Q[i], Tt[i], now); if (i === Q.length - 1) LIVE_LAT.note("board", A[i]); }
+        if (apply()) lines = true; rtAt[n] = Date.now(); rtPlay();
+      } else if (P && !P.ended && !K) { P.ended = true; P.pend = () => { P.pend = null; if (apply()) rtSoon(true); }; rtPlay(); } // the line is finished: keep playing it to the end, then the finished line goes in
+      else { // an older page (no timing), or no line being drawn
+        if (apply()) lines = true;
+        const kk = K ? { c: K.c, w: K.w, p: [].concat(...arr(K.q)) } : null;
+        if ((liveK[n] ? liveK[n].p.length : 0) !== (kk ? kk.p.length : 0)) { liveK[n] = kk && kk.p.length >= 2 ? kk : null; rtAt[n] = Date.now(); }
+      }
       rtSoon(lines);
     }
     function rtSubs() { // what this screen listens to: only what it can show
       if (!rtOn) return;
       if (T) { if (!rtOffs.length) rtOffs.push(RT.kids(RP + "/u", (uid, E) => { if (E && E.n) rtUid[uid] = E.n; rtGot(rtUid[uid], E); }), RT.kids(RP + "/c", (uid, E) => { if (E && E.n) rtUid["c" + uid] = E.n; rtGot(rtUid["c" + uid], E); })); return; }
-      if (!rtOffs.length) { rtOffs.push(RT.on(RP + "/x/t", (E) => rtGot("t", E)), RT.on(RP + "/x/o", (E) => rtGot("o", E)), RT.on(RP + "/x/" + RT.enc("p:" + me), (E) => rtGot("p:" + me, E)),
+      if (!rtOffs.length) { rtOffs.push(RT.on(RP + "/tune", (v) => { if (v) Object.assign(LIVE_TUNE, liveTuneClean(v)); }), RT.on(RP + "/x/t", (E) => rtGot("t", E)), RT.on(RP + "/x/o", (E) => rtGot("o", E)), RT.on(RP + "/x/" + RT.enc("p:" + me), (E) => rtGot("p:" + me, E)),
         RT.kids(RP + "/c", (uid, E) => { if (uid === RT.uid) return; if (E && E.n) rtUid["c" + uid] = E.n; rtGot(rtUid["c" + uid], E); })); }
       if (mode === "collab" && !rtUOff) rtUOff = RT.kids(RP + "/u", (uid, E) => { if (uid === RT.uid) return; if (E && E.n) rtUid[uid] = E.n; rtGot(rtUid[uid], E); }); // everyone's writing: only when everyone sees it
       if (mode !== "collab" && rtUOff) { rtUOff(); rtUOff = null; }
     }
     function rtSwitch(on) {
       on = !!on && !!RP && RT.ok; if (on === rtOn) return; rtOn = on;
-      if (on) { Object.keys(rtSent).forEach((n) => delete rtSent[n]); rtSubs(); [...wrote].forEach((n) => rtSend(n)); } // a full copy of what I've written so far, so the others start from the same board
+      if (on) { Object.keys(rtSent).forEach((n) => delete rtSent[n]); rtSubs(); [...wrote].forEach((n) => rtSend(n)); if (T) RT.set(RP + "/tune", Object.assign({}, LIVE_TUNE)); } // a full copy of what I've written so far, so the others start from the same board
       else { rtOffs.forEach((f) => f()); rtOffs = []; if (rtUOff) rtUOff(); rtUOff = null; Object.keys(liveK).forEach((n) => (liveK[n] = null)); Object.keys(rtKey).forEach((n) => delete rtKey[n]); clearInterval(kT); }
+      hbOn(on);
       if (/●/.test(q("[data-st]").textContent)) status(liveMsg(), "#1F9D55");
     }
     if (RP && RT.ok) {
-      if (T) { const box = q("[data-rtd]"), pref = () => { try { return localStorage.getItem("jw-board-livedraw") === "1"; } catch (e) { return false; } };
+      if (T) { const box = q("[data-rtd]"), pref = () => { try { return localStorage.getItem("jw-board-livedraw") !== "0"; } catch (e) { return true; } }; // on unless you've unticked it
         const set = async (on) => { if (on && !(await RT.teacher())) { box.checked = false; status("Live drawing needs the live database. The board carries on as before.", "#B8860B"); return; }
           try { localStorage.setItem("jw-board-livedraw", on ? "1" : "0"); } catch (e) { /* not kept */ } rtSwitch(on); RT.set(RP + "/on", on ? true : null); };
         if (box) { box.checked = pref(); box.onchange = () => set(box.checked); if (box.checked) set(true); } }
@@ -6882,7 +6910,7 @@ const MIRRORSEND = (() => {
   return { set(x) { if (RT.ok) return; if (x && !on) { on = true; last = ""; tick(); } else if (!x && on) { on = false; clearTimeout(tm); } }, view };
 })();
 // ---------- error reports: anything that goes wrong is sent to the live class script, so the teacher sees what failed, where and on which device ----------
-const BUILD = "2026-12-13 19:39";
+const BUILD = "2026-12-13 20:08";
 const REPORT = (() => {
   const seen = {}; let n = 0;
   function send(msg, detail) {
@@ -6978,10 +7006,12 @@ KEEP = (() => {
 // ---------- Live screens: speed and smoothness. ALL THE VALUES TO ADJUST ARE HERE. ----------
 // Change them in Live screens → ⚙ Smoothness (saved on your computer, and sent to students' pages while you watch),
 // or change the defaults below and rebuild. Times are in milliseconds (1000 = 1 second).
+// The three "…_WAIT" values are the WAIT BETWEEN SENDS: a BIGGER number means FEWER updates and LESS data (smoother needs a smaller number).
 const LIVE_TUNE_DEF = {
-  sendMs: 120,    // STUDENT SEND RATE: how often each student's page sends scrolling, typing and pen points while you watch the wall
-  hotMs: 50,      // FOCUS SEND RATE: the same, for the one student you've opened large (faster, so their writing looks live)
-  padMs: 150,     // WORK SEND RATE: how often finished pen strokes and typed text in notepads are sent
+  sendMs: 120,    // WALL WAIT: wait between updates from each student's page while you watch the wall (120 ms ≈ 8 a second)
+  hotMs: 50,      // FOCUS WAIT: the same, for the one student you've opened large (50 ms ≈ 20 a second, so their writing looks live)
+  padMs: 150,     // WORK WAIT: wait between sends of finished pen strokes and typed text in notepads
+  boardMs: 60,    // BOARD WAIT: wait between sends of the line being drawn on the shared board (60 ms ≈ 16 a second)
   hbMs: 1000,     // HEARTBEAT: how often each page says "still here" while you watch (this is what the staleness markers are measured against)
   bufferMs: 120,  // PEN BUFFER: your screen plays pen strokes this far behind real time, so lines come out smooth instead of in jumps
   glideMs: 160,   // SCROLL GLIDE: how long a student's scroll takes to glide to its new position on your screen
@@ -6989,19 +7019,41 @@ const LIVE_TUNE_DEF = {
   deadMs: 5000,   // NOT RESPONDING: this long → the tile greys out and says "Not responding"
   recoverN: 3,    // RECOVERY: fresh updates in a row needed before a marker clears (stops it flickering on a shaky connection)
 };
-const LIVE_TUNE_MIN = { sendMs: 30, hotMs: 20, padMs: 40, hbMs: 300, bufferMs: 0, glideMs: 0, warnMs: 500, deadMs: 1000, recoverN: 1 };
-const LIVE_TUNE_MAX = { sendMs: 2000, hotMs: 1000, padMs: 3000, hbMs: 10000, bufferMs: 1500, glideMs: 1500, warnMs: 30000, deadMs: 120000, recoverN: 10 };
+const LIVE_TUNE_MIN = { sendMs: 30, hotMs: 20, padMs: 40, boardMs: 20, hbMs: 300, bufferMs: 0, glideMs: 0, warnMs: 500, deadMs: 1000, recoverN: 1 };
+const LIVE_TUNE_MAX = { sendMs: 2000, hotMs: 1000, padMs: 3000, boardMs: 1000, hbMs: 10000, bufferMs: 1500, glideMs: 1500, warnMs: 30000, deadMs: 120000, recoverN: 10 };
 const liveTuneClean = (o) => { const out = {}; Object.keys(LIVE_TUNE_DEF).forEach((k) => { const v = +((o || {})[k]); if (isFinite(v) && (o || {})[k] !== "" && (o || {})[k] != null) out[k] = Math.max(LIVE_TUNE_MIN[k], Math.min(LIVE_TUNE_MAX[k], v)); }); return out; };
 const LIVE_TUNE = Object.assign({}, LIVE_TUNE_DEF, liveTuneClean((() => { try { return JSON.parse(localStorage.getItem("jw-live-tune") || "{}"); } catch (e) { return {}; } })()));
 // at most one call every ms() milliseconds, the first straight away: keeps sending steadily while a student scrolls or writes (rather than waiting for them to stop)
 const liveThrottle = (fn, ms) => { let t = null, last = 0; return () => { if (t) return; t = setTimeout(() => { t = null; last = Date.now(); fn(); }, Math.max(0, ms() - (Date.now() - last))); }; };
+// MEASURED DELAY: every live update carries the time it was sent (on the live database's clock, which both pages share), so the delay you
+// actually get is measured, not guessed. Shown in Live screens → ⚙ Smoothness.
+const LIVE_LAT = { pen: [], view: [], board: [], note(kind, sentAt) { if (!sentAt || typeof RT === "undefined" || !RT.ok) return; const d = RT.now() - sentAt; if (d < -500 || d > 60000) return; const a = this[kind]; a.push(Math.max(0, d)); if (a.length > 400) a.shift(); },
+  sum(kind) { const a = [...this[kind]].sort((x, y) => x - y); if (!a.length) return null; const at = (f) => a[Math.min(a.length - 1, Math.floor(f * a.length))]; return { n: a.length, med: Math.round(at(0.5)), p90: Math.round(at(0.9)) }; } };
+// A stroke being drawn somewhere else, played back LIVE_TUNE.bufferMs behind real time at the pace it was written (no guessing ahead: only real points)
+function livePlayer() {
+  const P = { pts: [], tm: [], off: null, lastT: 0, seq: 0, ended: false };
+  P.add = (pts, t, now) => { const n = pts.length >> 1; if (!n) return; t = +t || 0; const t0 = P.seq === 0 ? Math.max(0, t - LIVE_TUNE.sendMs) : P.lastT;
+    if (P.off === null) P.off = now + LIVE_TUNE.bufferMs - t; if (P.off + t < now) P.off = now - t; // it came late: play it now (quickly), not in the past
+    for (let i = 0; i < n; i++) { P.pts.push(pts[2 * i], pts[2 * i + 1]); P.tm.push(P.off + t0 + ((t - t0) * (i + 1)) / n); } P.lastT = t; P.seq++; };
+  P.shown = (now) => { let m = 0; while (m < P.tm.length && P.tm[m] <= now) m++; return m; };
+  P.done = (now) => P.ended && P.shown(now) >= P.tm.length;
+  return P;
+}
+// Staleness against a heartbeat: nothing for LIVE_TUNE.warnMs → level 1 (a quiet marker), LIVE_TUNE.deadMs → level 2 ("Not responding");
+// back to 0 only after LIVE_TUNE.recoverN fresh updates in a row. show(id, level) is called whenever an id's level changes.
+function liveStale(show) {
+  const S = {};
+  return { fresh(id) { const w = (S[id] = S[id] || { lv: 0, good: 0, at: 0 }), now = performance.now(); if (w.lv) { w.good = now - w.at < LIVE_TUNE.warnMs ? w.good + 1 : 1; if (w.good >= LIVE_TUNE.recoverN) { w.lv = 0; show(id, 0); } } w.at = now; },
+    tick() { const now = performance.now(); Object.entries(S).forEach(([id, w]) => { const age = now - w.at, lv = age > LIVE_TUNE.deadMs ? 2 : age > LIVE_TUNE.warnMs ? 1 : 0; if (lv > w.lv) { w.lv = lv; w.good = 0; show(id, lv); } }); },
+    level: (id) => (S[id] ? S[id].lv : 0), forget(id) { delete S[id]; } };
+}
 var RTS = null; // set below once the live database is ready
 RT.ready.then((ok) => { if (!ok) return;
   let me = false, monOn = false, hot = false, lastP = "", lastA = "", pT = null, sT = null, sent = {}, padSent = {}, lastV = "", hbT = null, hbN = 0, hbEvery = 0;
   const rate = () => (hot ? LIVE_TUNE.hotMs : LIVE_TUNE.sendMs), padRate = () => (hot ? Math.min(LIVE_TUNE.hotMs, LIVE_TUNE.padMs) : LIVE_TUNE.padMs);
   function beat() { // the heartbeat, only while the teacher is watching: how the teacher's screen knows this page is still there
     const want = monOn ? LIVE_TUNE.hbMs : 0; if (want === hbEvery) return; clearInterval(hbT); hbT = null; hbEvery = want;
-    if (want) hbT = setInterval(() => { if (monOn) RT.set(base() + "/hb", ++hbN); }, want); }
+    if (want) hbT = setInterval(() => { if (monOn) RT.set(base() + "/hb", RT.now()); }, want); }
   const base = () => RT.root() + "/s/" + RT.uid, pbase = () => RT.root() + "/p/" + RT.uid;
   function presence() { if (!me) return; clearTimeout(pT); pT = setTimeout(() => { const p = window.__live && window.__live.payload("beat"); if (!p || !p.name) return; const a = p.ans; delete p.ans;
     if (a !== undefined) { const as = JSON.stringify(a); if (as !== lastA && as.length < 95000) { lastA = as; RT.set(RT.root() + "/a/" + RT.uid, as); } } // everything they've answered, for the teacher's detail view
@@ -7015,7 +7067,7 @@ RT.ready.then((ok) => { if (!ok) return;
   }
   const viewSend = liveThrottle(() => { if (!monOn) return; const x = Object.assign(MIRRORSEND.view(), { sec: state.sec || "", a: anchor() }), area = document.querySelector("#student .wb-area");
     if (area) { const r = area.getBoundingClientRect(); x.wbw = Math.round(r.width); x.wbh = Math.round(r.height); }
-    const v = JSON.stringify(x); if (v !== lastV) { lastV = v; RT.set(base() + "/v", v); } }, rate);
+    const v = JSON.stringify(x); if (v !== lastV) { lastV = v; x.ts = RT.now(); RT.set(base() + "/v", JSON.stringify(x)); } }, rate);
   function view() { if (monOn) viewSend(); }
   let wbSent = -1, wbFirst = "", wcur = null;
   const wbSendT = liveThrottle(() => wbSendNow(), padRate);
@@ -7040,7 +7092,7 @@ RT.ready.then((ok) => { if (!ok) return;
   // the stroke being written: only the new points are sent each time, with when they were written, so the teacher's screen can play them back smoothly
   let sObj = null, sKey = "", sId = 0, sN = 0, sSeq = 0, sT0 = 0;
   const strokeSend = liveThrottle(() => { const c = sObj; if (!c || !monOn) return; const n = c.p.length; if (n <= sN) return;
-    const ch = { p: c.p.slice(sN), t: Date.now() - sT0 }; if (c.q) ch.q = c.q.slice(sN >> 1);
+    const ch = { p: c.p.slice(sN), t: Date.now() - sT0, at: RT.now() }; if (c.q) ch.q = c.q.slice(sN >> 1);
     if (sSeq === 0) RT.set(base() + "/cur", { id: sId, k: sKey, c: c.c, w: c.w, ch: { 0: ch } }); else RT.update(base() + "/cur/ch", { [sSeq]: ch });
     sSeq++; sN = n; }, rate);
   function stroke(k, c) { if (!monOn) return; if (!c) { if (sObj) { sObj = null; RT.set(base() + "/cur", null); } return; }
@@ -9097,7 +9149,7 @@ function openWall(cls0) {
   if (!studentBuilt) { studentBuilt = true; buildStudent(); }
   const ov = document.createElement("div"); ov.className = "mon-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Live screens");
   ov.innerHTML = `<div class="mon-h"><b class="t">🖥 Live screens · ${esc(L.id)}</b><span class="mon-who" data-who></span><label class="small" data-clsw>Class <select data-cls><option value="">All</option></select></label><span class="mon-size" data-sizew>Screens in a row <button type="button" data-cols="1" title="One big screen in each row">1</button><button type="button" data-cols="2" title="Two screens in each row">2</button><button type="button" data-cols="3" title="Three screens in each row">3</button></span><span class="mon-seg" data-vieww role="group" aria-label="View"><button type="button" data-view="tiles">Tiles</button><button type="button" data-view="grid">Grid</button></span><button type="button" data-cc="go" title="Take every student's screen to one part of the lesson">📍 Bring class</button><button type="button" data-cc="lock" title="Lock every student's screen while you explain">🔒 Lock screens</button><label class="small" data-sortw hidden>Sort <select data-sort><option value="name">Name</option><option value="red">Most red</option><option value="far">Furthest behind</option></select></label><span class="mon-sp"></span>
-    <button type="button" data-anbme hidden title="Put this student's work for the question they're on onto the board, with no name">🖼 Show on board</button><button type="button" data-back hidden>← All students</button><button type="button" data-prev hidden title="Previous student (← key)">◀</button><button type="button" data-next hidden title="Next student (→ key)">▶</button><button type="button" class="mon-x" data-x>✕ Close live screens</button></div>
+    <button type="button" data-anbme hidden title="Put this student's work for the question they're on onto the board, with no name">🖼 Show on board</button><button type="button" data-back hidden>← All students</button><button type="button" data-prev hidden title="Previous student (← key)">◀</button><button type="button" data-next hidden title="Next student (→ key)">▶</button><button type="button" data-tune title="How fast students' screens update, and how smooth">⚙ Smoothness</button><button type="button" class="mon-x" data-x>✕ Close live screens</button></div>
     <div class="cc-prog" data-prog></div><div class="cc-grid"></div>
     <div class="gv" hidden><div class="gv-key"><span><i class="k1"></i>Right first time</span><span><i class="k2"></i>Right after a wrong try</span><span><i class="k3"></i>Tried, still wrong</span><span><i class="k4"></i>Waiting for marking</span><span><i class="k5"></i>Answered (no right or wrong)</span><span><i class="k0"></i>Not tried yet</span><span><i class="kn"></i>On this question now</span><span>The number is how many wrong tries.</span></div>
       <div class="gv-wrap"><div class="gv-box"><table class="gv-t"></table></div><aside class="gv-side"><p class="gv-empty"><b>Click a question</b> to see it, who's still wrong and the wrong answers they gave.</p><p class="gv-empty">A column turns red at the bottom when 40% or more of the students who've tried it are still wrong.</p></aside></div></div>
@@ -9125,7 +9177,7 @@ function openWall(cls0) {
   }
   function attach(uid) {
     if (W[uid]) return W[uid]; const w = W[uid] = { uid, v: null, st: {}, pads: {}, cur: null, hosts: new Set(), offs: [] }, b = RT.root() + "/s/" + uid;
-    w.offs.push(RT.on(b + "/v", (raw) => { try { w.v = raw ? JSON.parse(raw) : null; } catch (e) { w.v = null; } w.got = 1; fresh(uid); mark(uid, "view"); barProgress(); }));
+    w.offs.push(RT.on(b + "/v", (raw) => { try { w.v = raw ? JSON.parse(raw) : null; } catch (e) { w.v = null; } if (w.v && w.got) LIVE_LAT.note("view", w.v.ts); w.got = 1; fresh(uid); mark(uid, "view"); barProgress(); }));
     w.offs.push(RT.on(b + "/cur", (raw) => { fresh(uid); lpGot(uid, raw); }));
     w.offs.push(RT.on(b + "/hb", (n) => { if (n == null) return; w.hb = 1; fresh(uid); }));
     w.offs.push(RT.on(b + "/wb", (val) => { const s = !val ? [] : Array.isArray(val) ? val : Object.keys(val).sort((a, c) => a - c).map((i) => val[i]); w.wb = s.filter(Boolean).map((x) => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean); fresh(uid); mark(uid, "wb"); }));
@@ -9152,13 +9204,13 @@ function openWall(cls0) {
     while (ch[lp.seq]) { const c = ch[lp.seq], P = c.p || [], n = P.length >> 1, t1 = +c.t || 0, t0 = lp.seq === 0 ? Math.max(0, t1 - LIVE_TUNE.sendMs) : lp.lastT;
       if (lp.off === null) lp.off = now + LIVE_TUNE.bufferMs - t1;
       if (lp.off + t1 < now) lp.off = now - t1; // it arrived late: play it now (quickly), not in the past
+      if (!ch[lp.seq + 1]) LIVE_LAT.note("pen", c.at); // the newest piece: how long it took to get here
       for (let i = 0; i < n; i++) { lp.p.push(P[2 * i], P[2 * i + 1]); if (c.q) (lp.q = lp.q || []).push(c.q[i]); lp.tm.push(lp.off + t0 + ((t1 - t0) * (i + 1)) / n); }
       lp.lastT = t1; lp.seq++; }
     lpRun();
   }
   function lpFinish(w) { const lp = w.lp; if (!lp) return; w.lp = null; if (!lp.p.length) return; // kept on show until their notepad's next copy (with this stroke) is drawn
-    const pad = w.pads[lp.k], had = pad && pad.s ? pad.s.length : 0, before = (w.lpDone || []).filter((x) => x.k === lp.k).length;
-    (w.lpDone = w.lpDone || []).push({ k: lp.k, c: lp.c, w: lp.w, p: lp.p, ...(lp.q ? { q: lp.q } : {}), need: had + before + 1, at: performance.now() }); }
+    (w.lpDone = w.lpDone || []).push({ k: lp.k, c: lp.c, w: lp.w, p: lp.p, ...(lp.q ? { q: lp.q } : {}), at: performance.now() }); }
   function lpRun() { if (!lpRaf) lpRaf = requestAnimationFrame(lpFrame); }
   function lpFrame() {
     lpRaf = 0; if (!alive) return; const now = performance.now(); let more = false;
@@ -9171,8 +9223,9 @@ function openWall(cls0) {
   }
   function lpDraw(host, w) {
     const r = host.shadowRoot, v = w.v; if (!r || !v || !v.np) return; const cc = r.querySelector(".scr-np .scr-cur"); if (!cc) return;
-    const now = performance.now(), have = (k) => { const p = w.pads[k]; return p && p.s ? p.s.length : 0; };
-    w.lpDone = (w.lpDone || []).filter((x) => x.need > have(x.k) && now - x.at < 6000); // drawn in their notepad now (or it's been a while): no longer needed here
+    const now = performance.now();
+    const inPad = (x) => ((w.pads[x.k] || {}).s || []).slice(-8).some((t) => t && t.p && t.p[0] === x.p[0] && t.p[1] === x.p[1]); // the same stroke (it starts at the same point)
+    w.lpDone = (w.lpDone || []).filter((x) => !inPad(x) && now - x.at < 6000); // drawn in their notepad copy now (or it's been a while): no longer needed here
     const S = w.lpDone.filter((x) => x.k === v.np), lp = w.lp;
     if (lp && lp.k === v.np) { const m = lp.shown != null ? lp.shown : lp.p.length >> 1; if (m) S.push({ c: lp.c, w: lp.w, p: lp.p.slice(0, 2 * m), ...(lp.q ? { q: lp.q.slice(0, m) } : {}) }); }
     const ctx = cc.getContext("2d"); ctx.clearRect(0, 0, cc.width, cc.height); if (S.length) NP.paint(ctx, { s: S }, cc.width / NP.W);
@@ -9264,8 +9317,8 @@ function openWall(cls0) {
     big._sec = null; big._np = null; if (big.shadowRoot) big.shadowRoot.innerHTML = `<div class="scr"><div class="scr-page"><div id="student"><div id="livebar"></div><div class="tabs-slot"></div><div id="secs"></div></div></div>${topHTML}<div class="scr-np"></div></div><div class="scr-wait">Waiting for their screen…</div>`;
     delete big.parentElement.dataset.lag; if (big._gl) big._gl = {};
     if (focus) { const w = attach(focus); w.hosts.add(big); staleShow(w); mark(focus, "full"); }
-    tellStudents(); // the student opened large sends faster
     else grid.querySelectorAll(".cc-host").forEach((h) => { const u = h.parentElement.dataset.id; if (W[u]) mark(u, "full"); });
+    tellStudents(); // the student opened large sends faster
     sync();
   }
   function step(d) { const l2 = ids(), i = l2.indexOf(focus); if (l2.length) show(l2[(i + d + l2.length) % l2.length]); }
@@ -9433,6 +9486,32 @@ function openWall(cls0) {
   }
   addEventListener("keydown", keys, true);
   $("[data-x]").onclick = close; $("[data-back]").onclick = () => show(""); $("[data-prev]").onclick = () => step(-1); $("[data-next]").onclick = () => step(1); sel.onchange = sync;
+  // ⚙ Smoothness: every LIVE_TUNE value, saved on this computer and sent to students' pages straight away
+  $("[data-tune]").onclick = () => {
+    const old = ov.querySelector(".lt-p"); if (old) { old.remove(); return; }
+    const W8 = "Bigger number = FEWER updates and LESS data. Smaller = smoother, more data.";
+    const INFO = { sendMs: ["Wall: wait between updates (ms)", `How long each student's page waits between updates while you watch the wall. ${W8}`],
+      hotMs: ["Open large: wait between updates (ms)", `The same, for the student you've clicked to see large. ${W8}`], padMs: ["Notepads: wait between sends (ms)", `How long pages wait between sending finished strokes and typed text. ${W8}`],
+      boardMs: ["Shared board: wait between sends (ms)", `How long a board waits between sending the line being drawn. ${W8}`],
+      hbMs: ["Heartbeat: wait between \"still here\" signals (ms)", "How often each page says it's still there. The markers below are measured against this."], bufferMs: ["Pen playback delay (ms)", "How far behind real time strokes are played back on your screen. More = smoother on a shaky connection, but a little later."],
+      glideMs: ["Scroll glide (ms)", "How long a scroll takes to glide to its new place. 0 = jump straight there."], warnMs: ["Catching up after (ms)", "No word from a page for this long: a dashed edge and ⏳ on that tile only."],
+      deadMs: ["Not responding after (ms)", "This long: the tile greys out and says Not responding."], recoverN: ["Updates to clear a marker", "Fresh updates in a row before a marker goes, so it doesn't flicker on a shaky connection."] };
+    const rateTxt = (k, v) => (/Ms$/.test(k) && ["sendMs", "hotMs", "padMs", "boardMs", "hbMs"].includes(k) ? `≈ ${v >= 1000 ? (1000 / v).toFixed(1).replace(".0", "") : Math.round(1000 / v)} a second` : "");
+    const latTxt = () => { const row = (lab, x) => (x ? `<div class="lt-row"><b>${lab}</b><span><b>${x.med} ms</b> typical</span><small>9 in 10 under ${x.p90} ms · from ${x.n} updates</small></div>` : `<div class="lt-row"><b>${lab}</b><span>–</span><small>No updates yet.</small></div>`);
+      return `<h3 style="margin-top:10px">📶 Measured delay</h3><p>Real delays in this lesson, from a student's screen to yours (not counting the pen playback delay, which is added on top for smoothness).</p>` +
+        row("Writing in notepads", LIVE_LAT.sum("pen")) + row("Scrolling and typing", LIVE_LAT.sum("view")) + row("Shared board lines", LIVE_LAT.sum("board")); };
+    const pnl = document.createElement("div"); pnl.className = "lt-p"; pnl.setAttribute("role", "dialog"); pnl.setAttribute("aria-label", "Smoothness");
+    pnl.innerHTML = `<h3>⚙ Smoothness</h3><p>Saved on this computer, and sent to students' pages while Live screens is open. 1000 ms = 1 second.</p>` +
+      Object.keys(LIVE_TUNE_DEF).map((k) => `<label class="lt-row"><b>${INFO[k][0]}</b><input type="number" data-k="${k}" min="${LIVE_TUNE_MIN[k]}" max="${LIVE_TUNE_MAX[k]}" step="${k === "recoverN" ? 1 : 10}" value="${LIVE_TUNE[k]}"><small>${INFO[k][1]} (Default ${LIVE_TUNE_DEF[k]}.) <b data-rate="${k}">${rateTxt(k, LIVE_TUNE[k])}</b></small></label>`).join("") +
+      `<div data-lat>${latTxt()}</div><div class="lt-b"><button type="button" data-reset>Back to the defaults</button><button type="button" data-close>✕ Close</button></div>`;
+    const latT = setInterval(() => { if (!pnl.isConnected) { clearInterval(latT); return; } pnl.querySelector("[data-lat]").innerHTML = latTxt(); }, 1000);
+    const save = () => { const o = {}; pnl.querySelectorAll("[data-k]").forEach((i) => (o[i.dataset.k] = i.value)); const c = liveTuneClean(o); Object.assign(LIVE_TUNE, c);
+      pnl.querySelectorAll("[data-rate]").forEach((b) => (b.textContent = rateTxt(b.dataset.rate, LIVE_TUNE[b.dataset.rate])));
+      try { localStorage.setItem("jw-live-tune", JSON.stringify(c)); } catch (e) { /* this lesson only */ } tellStudents(); };
+    pnl.querySelectorAll("[data-k]").forEach((i) => (i.onchange = save));
+    pnl.querySelector("[data-reset]").onclick = () => { Object.assign(LIVE_TUNE, LIVE_TUNE_DEF); try { localStorage.removeItem("jw-live-tune"); } catch (e) { /* none */ } pnl.querySelectorAll("[data-k]").forEach((i) => (i.value = LIVE_TUNE[i.dataset.k])); pnl.querySelectorAll("[data-rate]").forEach((b) => (b.textContent = rateTxt(b.dataset.rate, LIVE_TUNE[b.dataset.rate]))); tellStudents(); };
+    pnl.querySelector("[data-close]").onclick = () => pnl.remove(); ov.appendChild(pnl);
+  };
   ov.querySelectorAll("[data-cols]").forEach((b) => (b.onclick = () => setCols(b.dataset.cols))); setCols((() => { try { return localStorage.getItem("jw-wall-cols"); } catch (e) { return 3; } })() || 3); layout();
   let syncT = null; offP = rtPresence((uid) => { if (!alive) return; if (firstList) { firstList = false; pb.stage("Loading students' screens…", 40, 2000); } clearTimeout(syncT); syncT = setTimeout(sync, 150); if (W[uid]) mark(uid, "view"); });
   setTimeout(() => { if (alive && firstList) { firstList = false; sync(); } }, 6000); // nobody in the lesson yet: stop waiting for them
