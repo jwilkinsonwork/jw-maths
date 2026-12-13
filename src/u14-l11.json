@@ -1,0 +1,3686 @@
+{
+ "id": "U14-L11",
+ "unit": "Year 8 · Volume and surface area of prisms",
+ "title": "Volume of prisms",
+ "objectives": [
+  {
+   "n": "1",
+   "short": "Layers",
+   "head": "Layers of cross-sections",
+   "text": "I can picture a prism as layers of its cross-section, and explain why its volume is the area of the cross-section × its length.",
+   "pos": "Experience visualising prisms as layers of cross sections; understand why the volume of a prism is the cross-sectional area multiplied by its length",
+   "cycle": "Part 1"
+  },
+  {
+   "n": "2",
+   "short": "Volume",
+   "head": "Finding the volume of a prism",
+   "text": "I can find the volume of any prism, including a cylinder, and change its lengths to make a target volume.",
+   "pos": "Be able to find the volume of a prism",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: layers of cross-sections"
+  ],
+  [
+   "24–39",
+   "Part 2: finding the volume of a prism (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Multilink cubes or card triangles to stack (optional). Calculators for Part 2. Exit ticket B slips.",
+ "prereq": [
+  {
+   "title": "Area of a triangle",
+   "remind": "½ × base × height.",
+   "eg": "base 4, height 3: 6 cm²"
+  },
+  {
+   "title": "Area of a circle",
+   "remind": "π × radius².",
+   "eg": "r = 3: 9π ≈ 28.3 cm²"
+  },
+  {
+   "title": "Volume of a cuboid",
+   "remind": "length × width × height.",
+   "eg": "5 × 4 × 3 = 60 cm³"
+  }
+ ],
+ "explore": {
+  "title": "slice a prism",
+  "intro": "A guided investigation, then free play. Drag the corner of the cross-section to change its area, and drag the length bar to add slices. Drag the 3-D view to turn it round.",
+  "prompts": [
+   "What is the volume of one 1 cm slice?",
+   "How many slices are there?",
+   "Why does area × length give the volume?",
+   "How can you change the prism to make a target volume?"
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Prism",
+   "meaning": "A 3-D shape with two identical, parallel end faces joined by rectangles. It has the same cross-section all the way through.",
+   "eg": "a triangular prism, like a tent",
+   "match": "The same shape all the way through.",
+   "tr": {
+    "ar": "منشور",
+    "bn": "প্রিজম",
+    "zh": "棱柱",
+    "fr": "Prisme",
+    "pl": "Graniastosłup",
+    "pt": "Prisma",
+    "ro": "Prismă",
+    "es": "Prisma",
+    "tr": "Prizma",
+    "uk": "Призма",
+    "ur": "منشور"
+   }
+  },
+  {
+   "word": "Cross-section",
+   "meaning": "The shape you see when you slice straight through a solid. For a prism it is the same all the way along.",
+   "eg": "a triangular prism has a triangle cross-section",
+   "match": "The shape of a slice.",
+   "tr": {
+    "ar": "المقطع العرضي",
+    "bn": "প্রস্থচ্ছেদ",
+    "zh": "横截面",
+    "fr": "Section",
+    "pl": "Przekrój",
+    "pt": "Secção transversal",
+    "ro": "Secțiune transversală",
+    "es": "Sección transversal",
+    "tr": "Kesit",
+    "uk": "Поперечний переріз",
+    "ur": "تراشہ"
+   }
+  },
+  {
+   "word": "Volume",
+   "meaning": "The amount of space a 3-D shape takes up, measured in cubic units such as cm³.",
+   "eg": "a 1 cm cube has volume 1 cm³",
+   "match": "The space inside a 3-D shape.",
+   "tr": {
+    "ar": "الحجم",
+    "bn": "আয়তন",
+    "zh": "体积",
+    "fr": "Volume",
+    "pl": "Objętość",
+    "pt": "Volume",
+    "ro": "Volum",
+    "es": "Volumen",
+    "tr": "Hacim",
+    "uk": "Об'єм",
+    "ur": "حجم"
+   }
+  },
+  {
+   "word": "Cylinder",
+   "meaning": "A 3-D shape with two identical circular ends joined by one curved surface.",
+   "eg": "a tin of beans",
+   "match": "Two circles and a curved surface.",
+   "tr": {
+    "ar": "أسطوانة",
+    "bn": "বেলন",
+    "zh": "圆柱",
+    "fr": "Cylindre",
+    "pl": "Walec",
+    "pt": "Cilindro",
+    "ro": "Cilindru",
+    "es": "Cilindro",
+    "tr": "Silindir",
+    "uk": "Циліндр",
+    "ur": "استوانہ"
+   }
+  },
+  {
+   "word": "Formula",
+   "meaning": "A rule written with letters that shows how to work something out.",
+   "eg": "V = l × w × h",
+   "match": "A rule written with letters.",
+   "tr": {
+    "ar": "صيغة",
+    "bn": "সূত্র",
+    "zh": "公式",
+    "fr": "Formule",
+    "pl": "Wzór",
+    "pt": "Fórmula",
+    "ro": "Formulă",
+    "es": "Fórmula",
+    "tr": "Formül",
+    "uk": "Формула",
+    "ur": "فارمولا"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · U14 L10 Volume of cuboids",
+   "q": "A cuboid is 6 cm by 4 cm by 5 cm. Find its volume.",
+   "a": "120 cm³"
+  },
+  {
+   "tag": "LAST WEEK · U14 L7 Surface area of prisms",
+   "q": "A cube has edges of 3 cm. Find its surface area.",
+   "a": "54 cm²"
+  },
+  {
+   "tag": "LAST MONTH · U13 L3 Circumference",
+   "q": "A circle has a radius of 5 cm. Find its circumference in terms of π.",
+   "a": "10π cm"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U16 L3 Equivalent ratios",
+   "q": "Write 12 : 18 in its simplest form.",
+   "a": "2 : 3"
+  }
+ ],
+ "cycles": [
+  {
+   "short": "Layers",
+   "title": "Layers of cross-sections",
+   "los": "Objective 1",
+   "sectionAnim": "slices",
+   "concept": {
+    "title": "A prism is a stack of slices",
+    "points": [
+     "A prism has the same cross-section all the way through.",
+     "Cut it into 1 cm slices: each slice has a volume of (area of the cross-section) × 1.",
+     "So volume = area of cross-section × length. A cuboid is a prism too: its cross-section is a rectangle."
+    ],
+    "key": "V = area of cross-section × length",
+    "graph": {
+     "solid": {
+      "v": [
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        2.8,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        2.1
+       ],
+       [
+        0,
+        3.5,
+        0
+       ],
+       [
+        2.8,
+        3.5,
+        0
+       ],
+       [
+        0,
+        3.5,
+        2.1
+       ]
+      ],
+      "f": [
+       [
+        0,
+        1,
+        2
+       ],
+       [
+        5,
+        4,
+        3
+       ],
+       [
+        0,
+        3,
+        4,
+        1
+       ],
+       [
+        1,
+        4,
+        5,
+        2
+       ],
+       [
+        2,
+        5,
+        3,
+        0
+       ]
+      ],
+      "el2": [
+       {
+        "e": [
+         0,
+         1
+        ],
+        "t": "4 cm"
+       },
+       {
+        "e": [
+         2,
+         0
+        ],
+        "t": "3 cm"
+       },
+       {
+        "e": [
+         1,
+         4
+        ],
+        "t": "5 cm"
+       }
+      ],
+      "hf": [
+       0
+      ],
+      "extra": [
+       {
+        "p": [
+         [
+          0,
+          0.7,
+          0
+         ],
+         [
+          2.8,
+          0.7,
+          0
+         ],
+         [
+          0,
+          0.7,
+          2.0999999999999996
+         ]
+        ],
+        "fill": "#3E7BFA",
+        "op": 0.18
+       },
+       {
+        "p": [
+         [
+          0,
+          1.4,
+          0
+         ],
+         [
+          2.8,
+          1.4,
+          0
+         ],
+         [
+          0,
+          1.4,
+          2.0999999999999996
+         ]
+        ],
+        "fill": "#3E7BFA",
+        "op": 0.18
+       },
+       {
+        "p": [
+         [
+          0,
+          2.0999999999999996,
+          0
+         ],
+         [
+          2.8,
+          2.0999999999999996,
+          0
+         ],
+         [
+          0,
+          2.0999999999999996,
+          2.0999999999999996
+         ]
+        ],
+        "fill": "#3E7BFA",
+        "op": 0.18
+       },
+       {
+        "p": [
+         [
+          0,
+          2.8,
+          0
+         ],
+         [
+          2.8,
+          2.8,
+          0
+         ],
+         [
+          0,
+          2.8,
+          2.0999999999999996
+         ]
+        ],
+        "fill": "#3E7BFA",
+        "op": 0.18
+       }
+      ]
+     }
+    },
+    "notes": "Cross-section ½ × 4 × 3 = 6 cm². 5 slices of 6 cm³: 30 cm³."
+   },
+   "pairs": [
+    {
+     "change": "slices.",
+     "method": {
+      "title": "Slice by slice",
+      "steps": [
+       [
+        "Find the area of the cross-section.",
+        "½ × 4 × 3 = 6 cm²"
+       ],
+       [
+        "Each 1 cm slice has that volume.",
+        "6 cm³"
+       ],
+       [
+        "Multiply by the number of slices: the length.",
+        "6 × 5 = 30 cm³"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Find the volume of this triangular prism.",
+      "steps": [
+       "½ × 4 × 3 = 6 cm²",
+       "5 slices",
+       "30 cm³"
+      ],
+      "graph": {
+       "solid": {
+        "v": [
+         [
+          0,
+          0,
+          0
+         ],
+         [
+          2.8,
+          0,
+          0
+         ],
+         [
+          0,
+          0,
+          2.1
+         ],
+         [
+          0,
+          3.5,
+          0
+         ],
+         [
+          2.8,
+          3.5,
+          0
+         ],
+         [
+          0,
+          3.5,
+          2.1
+         ]
+        ],
+        "f": [
+         [
+          0,
+          1,
+          2
+         ],
+         [
+          5,
+          4,
+          3
+         ],
+         [
+          0,
+          3,
+          4,
+          1
+         ],
+         [
+          1,
+          4,
+          5,
+          2
+         ],
+         [
+          2,
+          5,
+          3,
+          0
+         ]
+        ],
+        "el2": [
+         {
+          "e": [
+           0,
+           1
+          ],
+          "t": "4 cm"
+         },
+         {
+          "e": [
+           2,
+           0
+          ],
+          "t": "3 cm"
+         },
+         {
+          "e": [
+           1,
+           4
+          ],
+          "t": "5 cm"
+         }
+        ],
+        "hf": [
+         0
+        ],
+        "extra": [
+         {
+          "p": [
+           [
+            0,
+            0.7,
+            0
+           ],
+           [
+            2.8,
+            0.7,
+            0
+           ],
+           [
+            0,
+            0.7,
+            2.0999999999999996
+           ]
+          ],
+          "fill": "#3E7BFA",
+          "op": 0.18
+         },
+         {
+          "p": [
+           [
+            0,
+            1.4,
+            0
+           ],
+           [
+            2.8,
+            1.4,
+            0
+           ],
+           [
+            0,
+            1.4,
+            2.0999999999999996
+           ]
+          ],
+          "fill": "#3E7BFA",
+          "op": 0.18
+         },
+         {
+          "p": [
+           [
+            0,
+            2.0999999999999996,
+            0
+           ],
+           [
+            2.8,
+            2.0999999999999996,
+            0
+           ],
+           [
+            0,
+            2.0999999999999996,
+            2.0999999999999996
+           ]
+          ],
+          "fill": "#3E7BFA",
+          "op": 0.18
+         },
+         {
+          "p": [
+           [
+            0,
+            2.8,
+            0
+           ],
+           [
+            2.8,
+            2.8,
+            0
+           ],
+           [
+            0,
+            2.8,
+            2.0999999999999996
+           ]
+          ],
+          "fill": "#3E7BFA",
+          "op": 0.18
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "Find the volume of this triangular prism.",
+      "steps": [
+       "½ × 6 × 4 = 12 cm²",
+       "3 slices",
+       "36 cm³"
+      ],
+      "graph": {
+       "solid": {
+        "v": [
+         [
+          0,
+          0,
+          0
+         ],
+         [
+          3.6,
+          0,
+          0
+         ],
+         [
+          0,
+          0,
+          2.4
+         ],
+         [
+          0,
+          1.8,
+          0
+         ],
+         [
+          3.6,
+          1.8,
+          0
+         ],
+         [
+          0,
+          1.8,
+          2.4
+         ]
+        ],
+        "f": [
+         [
+          0,
+          1,
+          2
+         ],
+         [
+          5,
+          4,
+          3
+         ],
+         [
+          0,
+          3,
+          4,
+          1
+         ],
+         [
+          1,
+          4,
+          5,
+          2
+         ],
+         [
+          2,
+          5,
+          3,
+          0
+         ]
+        ],
+        "el2": [
+         {
+          "e": [
+           0,
+           1
+          ],
+          "t": "6 cm"
+         },
+         {
+          "e": [
+           2,
+           0
+          ],
+          "t": "4 cm"
+         },
+         {
+          "e": [
+           1,
+           4
+          ],
+          "t": "3 cm"
+         }
+        ],
+        "hf": [
+         0
+        ],
+        "extra": [
+         {
+          "p": [
+           [
+            0,
+            0.6,
+            0
+           ],
+           [
+            3.5999999999999996,
+            0.6,
+            0
+           ],
+           [
+            0,
+            0.6,
+            2.4
+           ]
+          ],
+          "fill": "#3E7BFA",
+          "op": 0.18
+         },
+         {
+          "p": [
+           [
+            0,
+            1.2,
+            0
+           ],
+           [
+            3.5999999999999996,
+            1.2,
+            0
+           ],
+           [
+            0,
+            1.2,
+            2.4
+           ]
+          ],
+          "fill": "#3E7BFA",
+          "op": 0.18
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "a given area.",
+     "method": {
+      "title": "Using V = A × l",
+      "steps": [
+       [
+        "Find the cross-section: the face that is the same all the way through.",
+        "the shaded end"
+       ],
+       [
+        "Volume = area × length.",
+        "15 × 8"
+       ],
+       [
+        "Give the units.",
+        "120 cm³"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "The shaded cross-section has an area of 15 cm². The prism is 8 cm long. Find its volume.",
+      "steps": [
+       "V = A × l",
+       "15 × 8",
+       "120 cm³"
+      ],
+      "graph": {
+       "solid": {
+        "v": [
+         [
+          -0.94046,
+          0,
+          -1.29443
+         ],
+         [
+          0.94046,
+          0,
+          -1.29443
+         ],
+         [
+          1.52169,
+          0,
+          0.49443
+         ],
+         [
+          0.0,
+          0,
+          1.6
+         ],
+         [
+          -1.52169,
+          0,
+          0.49443
+         ],
+         [
+          -0.94046,
+          4.0,
+          -1.29443
+         ],
+         [
+          0.94046,
+          4.0,
+          -1.29443
+         ],
+         [
+          1.52169,
+          4.0,
+          0.49443
+         ],
+         [
+          0.0,
+          4.0,
+          1.6
+         ],
+         [
+          -1.52169,
+          4.0,
+          0.49443
+         ]
+        ],
+        "f": [
+         [
+          0,
+          1,
+          2,
+          3,
+          4
+         ],
+         [
+          9,
+          8,
+          7,
+          6,
+          5
+         ],
+         [
+          0,
+          5,
+          6,
+          1
+         ],
+         [
+          1,
+          6,
+          7,
+          2
+         ],
+         [
+          2,
+          7,
+          8,
+          3
+         ],
+         [
+          3,
+          8,
+          9,
+          4
+         ],
+         [
+          4,
+          9,
+          5,
+          0
+         ]
+        ],
+        "hf": [
+         0
+        ],
+        "el2": [
+         {
+          "e": [
+           1,
+           6
+          ],
+          "t": "8 cm"
+         }
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "The shaded cross-section has an area of 24 cm². The prism is 7 cm long. Find its volume.",
+      "steps": [
+       "V = A × l",
+       "24 × 7",
+       "168 cm³"
+      ],
+      "graph": {
+       "solid": {
+        "v": [
+         [
+          -0.8,
+          0,
+          -1.38564
+         ],
+         [
+          0.8,
+          0,
+          -1.38564
+         ],
+         [
+          1.6,
+          0,
+          0.0
+         ],
+         [
+          0.8,
+          0,
+          1.38564
+         ],
+         [
+          -0.8,
+          0,
+          1.38564
+         ],
+         [
+          -1.6,
+          0,
+          -0.0
+         ],
+         [
+          -0.8,
+          3.5,
+          -1.38564
+         ],
+         [
+          0.8,
+          3.5,
+          -1.38564
+         ],
+         [
+          1.6,
+          3.5,
+          0.0
+         ],
+         [
+          0.8,
+          3.5,
+          1.38564
+         ],
+         [
+          -0.8,
+          3.5,
+          1.38564
+         ],
+         [
+          -1.6,
+          3.5,
+          -0.0
+         ]
+        ],
+        "f": [
+         [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+         ],
+         [
+          11,
+          10,
+          9,
+          8,
+          7,
+          6
+         ],
+         [
+          0,
+          6,
+          7,
+          1
+         ],
+         [
+          1,
+          7,
+          8,
+          2
+         ],
+         [
+          2,
+          8,
+          9,
+          3
+         ],
+         [
+          3,
+          9,
+          10,
+          4
+         ],
+         [
+          4,
+          10,
+          11,
+          5
+         ],
+         [
+          5,
+          11,
+          6,
+          0
+         ]
+        ],
+        "hf": [
+         0
+        ],
+        "el2": [
+         {
+          "e": [
+           1,
+           7
+          ],
+          "t": "7 cm"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "change": "a compound cross-section.",
+     "method": {
+      "title": "Compound cross-sections",
+      "steps": [
+       [
+        "Split the cross-section into rectangles.",
+        "4 × 2 + 2 × 3 = 14 cm²"
+       ],
+       [
+        "Multiply by the length.",
+        "14 × 5"
+       ],
+       [
+        "Give the units.",
+        "70 cm³"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Find the volume of this prism.",
+      "steps": [
+       "4 × 2 + 2 × 3 = 14 cm²",
+       "× 5",
+       "70 cm³"
+      ],
+      "graph": {
+       "solid": {
+        "v": [
+         [
+          0,
+          0,
+          0
+         ],
+         [
+          2.8,
+          0,
+          0
+         ],
+         [
+          2.8,
+          0,
+          1.4
+         ],
+         [
+          1.4,
+          0,
+          1.4
+         ],
+         [
+          1.4,
+          0,
+          3.5
+         ],
+         [
+          0,
+          0,
+          3.5
+         ],
+         [
+          0,
+          3.5,
+          0
+         ],
+         [
+          2.8,
+          3.5,
+          0
+         ],
+         [
+          2.8,
+          3.5,
+          1.4
+         ],
+         [
+          1.4,
+          3.5,
+          1.4
+         ],
+         [
+          1.4,
+          3.5,
+          3.5
+         ],
+         [
+          0,
+          3.5,
+          3.5
+         ]
+        ],
+        "f": [
+         [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+         ],
+         [
+          11,
+          10,
+          9,
+          8,
+          7,
+          6
+         ],
+         [
+          0,
+          6,
+          7,
+          1
+         ],
+         [
+          1,
+          7,
+          8,
+          2
+         ],
+         [
+          2,
+          8,
+          9,
+          3
+         ],
+         [
+          3,
+          9,
+          10,
+          4
+         ],
+         [
+          4,
+          10,
+          11,
+          5
+         ],
+         [
+          5,
+          11,
+          6,
+          0
+         ]
+        ],
+        "el2": [
+         {
+          "e": [
+           0,
+           1
+          ],
+          "t": "4 cm"
+         },
+         {
+          "e": [
+           1,
+           2
+          ],
+          "t": "2 cm"
+         },
+         {
+          "e": [
+           5,
+           0
+          ],
+          "t": "5 cm"
+         },
+         {
+          "e": [
+           4,
+           5
+          ],
+          "t": "2 cm"
+         },
+         {
+          "e": [
+           1,
+           7
+          ],
+          "t": "5 cm"
+         }
+        ],
+        "hf": [
+         0
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "Find the volume of this prism.",
+      "steps": [
+       "6 × 2 + 3 × 3 = 21 cm²",
+       "× 4",
+       "84 cm³"
+      ],
+      "graph": {
+       "solid": {
+        "v": [
+         [
+          0,
+          0,
+          0
+         ],
+         [
+          3.6,
+          0,
+          0
+         ],
+         [
+          3.6,
+          0,
+          1.2
+         ],
+         [
+          1.8,
+          0,
+          1.2
+         ],
+         [
+          1.8,
+          0,
+          3.0
+         ],
+         [
+          0,
+          0,
+          3.0
+         ],
+         [
+          0,
+          2.4,
+          0
+         ],
+         [
+          3.6,
+          2.4,
+          0
+         ],
+         [
+          3.6,
+          2.4,
+          1.2
+         ],
+         [
+          1.8,
+          2.4,
+          1.2
+         ],
+         [
+          1.8,
+          2.4,
+          3.0
+         ],
+         [
+          0,
+          2.4,
+          3.0
+         ]
+        ],
+        "f": [
+         [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+         ],
+         [
+          11,
+          10,
+          9,
+          8,
+          7,
+          6
+         ],
+         [
+          0,
+          6,
+          7,
+          1
+         ],
+         [
+          1,
+          7,
+          8,
+          2
+         ],
+         [
+          2,
+          8,
+          9,
+          3
+         ],
+         [
+          3,
+          9,
+          10,
+          4
+         ],
+         [
+          4,
+          10,
+          11,
+          5
+         ],
+         [
+          5,
+          11,
+          6,
+          0
+         ]
+        ],
+        "el2": [
+         {
+          "e": [
+           0,
+           1
+          ],
+          "t": "6 cm"
+         },
+         {
+          "e": [
+           1,
+           2
+          ],
+          "t": "2 cm"
+         },
+         {
+          "e": [
+           5,
+           0
+          ],
+          "t": "5 cm"
+         },
+         {
+          "e": [
+           4,
+           5
+          ],
+          "t": "3 cm"
+         },
+         {
+          "e": [
+           1,
+           7
+          ],
+          "t": "4 cm"
+         }
+        ],
+        "hf": [
+         0
+        ]
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "A prism has the same {cross-section} all the way through. Each 1 cm slice has a volume equal to the {area} of the cross-section. So the volume is the area × the {length}.",
+    "extra": [
+     "perimeter",
+     "net",
+     "width"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "A prism has a cross-section of area 12 cm² and a length of 10 cm. What is its volume?",
+     "opts": [
+      "120 cm³",
+      "22 cm³",
+      "1200 cm³",
+      "120 cm²"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 12 × 10",
+      "Added",
+      "Multiplied by 100",
+      "Volume is in cm³"
+     ],
+     "notes": ""
+    },
+    {
+     "q": "Which face of a prism is its cross-section?",
+     "opts": [
+      "The face that is the same all the way through",
+      "The biggest face",
+      "The face it stands on",
+      "Any rectangle"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ The end face",
+      "Not always",
+      "Only if it stands on its end",
+      "The rectangles are the sides"
+     ],
+     "notes": ""
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Leo",
+     "task": "Find the volume of this triangular prism.",
+     "lines": [
+      "4 × 3 × 5",
+      "= 60 cm³"
+     ],
+     "wrong": 0,
+     "why": "The cross-section is a triangle, so its area is ½ × 4 × 3 = 6 cm², not 12. Volume = 6 × 5 = 30 cm³: half of a 4 × 3 × 5 cuboid.",
+     "fix": [
+      "Area: ½ × 4 × 3 = 6 cm²",
+      "6 × 5 = 30 cm³"
+     ],
+     "graph": {
+      "solid": {
+       "v": [
+        [
+         0,
+         0,
+         0
+        ],
+        [
+         2.8,
+         0,
+         0
+        ],
+        [
+         0,
+         0,
+         2.1
+        ],
+        [
+         0,
+         3.5,
+         0
+        ],
+        [
+         2.8,
+         3.5,
+         0
+        ],
+        [
+         0,
+         3.5,
+         2.1
+        ]
+       ],
+       "f": [
+        [
+         0,
+         1,
+         2
+        ],
+        [
+         5,
+         4,
+         3
+        ],
+        [
+         0,
+         3,
+         4,
+         1
+        ],
+        [
+         1,
+         4,
+         5,
+         2
+        ],
+        [
+         2,
+         5,
+         3,
+         0
+        ]
+       ],
+       "el2": [
+        {
+         "e": [
+          0,
+          1
+         ],
+         "t": "4 cm"
+        },
+        {
+         "e": [
+          2,
+          0
+         ],
+         "t": "3 cm"
+        },
+        {
+         "e": [
+          1,
+          4
+         ],
+         "t": "5 cm"
+        }
+       ],
+       "hf": [
+        0
+       ],
+       "extra": [
+        {
+         "p": [
+          [
+           0,
+           0.7,
+           0
+          ],
+          [
+           2.8,
+           0.7,
+           0
+          ],
+          [
+           0,
+           0.7,
+           2.0999999999999996
+          ]
+         ],
+         "fill": "#3E7BFA",
+         "op": 0.18
+        },
+        {
+         "p": [
+          [
+           0,
+           1.4,
+           0
+          ],
+          [
+           2.8,
+           1.4,
+           0
+          ],
+          [
+           0,
+           1.4,
+           2.0999999999999996
+          ]
+         ],
+         "fill": "#3E7BFA",
+         "op": 0.18
+        },
+        {
+         "p": [
+          [
+           0,
+           2.0999999999999996,
+           0
+          ],
+          [
+           2.8,
+           2.0999999999999996,
+           0
+          ],
+          [
+           0,
+           2.0999999999999996,
+           2.0999999999999996
+          ]
+         ],
+         "fill": "#3E7BFA",
+         "op": 0.18
+        },
+        {
+         "p": [
+          [
+           0,
+           2.8,
+           0
+          ],
+          [
+           2.8,
+           2.8,
+           0
+          ],
+          [
+           0,
+           2.8,
+           2.0999999999999996
+          ]
+         ],
+         "fill": "#3E7BFA",
+         "op": 0.18
+        }
+       ]
+      }
+     },
+     "notes": "The triangular prism is half of a cuboid."
+    }
+   ],
+   "activity": {
+    "title": "Layers of cross-sections",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Use the diagram. What is the area of the triangular cross-section?",
+       "a": "12 cm²"
+      },
+      {
+       "q": "Use the diagram. How many 1 cm slices are there?",
+       "a": "5"
+      },
+      {
+       "q": "Use the diagram. What is the volume of the prism?",
+       "a": "60 cm³"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "A prism has a cross-section of area 18 cm² and is 7 cm long. Find its volume.",
+       "a": "126 cm³"
+      },
+      {
+       "q": "A triangular prism: the triangle has base 5 cm and height 4 cm, and the prism is 9 cm long. Find its volume.",
+       "a": "90 cm³"
+      },
+      {
+       "q": "A prism is cut into 1 cm slices. Each slice has a volume of 9 cm³ and there are 7 slices. Find its volume.",
+       "a": "63 cm³"
+      }
+     ],
+     "red": [
+      {
+       "q": "A cuboid 5 cm long, 4 cm wide and 3 cm high is a prism of length 5 cm. What is the area of its cross-section?",
+       "a": "12 cm²"
+      },
+      {
+       "q": "A prism has a cross-section of 15 cm². Its length goes from 4 cm to 8 cm. By how much does its volume increase?",
+       "a": "60 cm³"
+      },
+      {
+       "q": "A prism's cross-section is a right-angled triangle with shorter sides 6 cm and 8 cm. It is 10 cm long. Find its volume.",
+       "a": "240 cm³"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "solid": {
+      "v": [
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        3.6,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        2.4
+       ],
+       [
+        0,
+        3.0,
+        0
+       ],
+       [
+        3.6,
+        3.0,
+        0
+       ],
+       [
+        0,
+        3.0,
+        2.4
+       ]
+      ],
+      "f": [
+       [
+        0,
+        1,
+        2
+       ],
+       [
+        5,
+        4,
+        3
+       ],
+       [
+        0,
+        3,
+        4,
+        1
+       ],
+       [
+        1,
+        4,
+        5,
+        2
+       ],
+       [
+        2,
+        5,
+        3,
+        0
+       ]
+      ],
+      "el2": [
+       {
+        "e": [
+         0,
+         1
+        ],
+        "t": "6 cm"
+       },
+       {
+        "e": [
+         2,
+         0
+        ],
+        "t": "4 cm"
+       },
+       {
+        "e": [
+         1,
+         4
+        ],
+        "t": "5 cm"
+       }
+      ],
+      "hf": [
+       0
+      ],
+      "extra": [
+       {
+        "p": [
+         [
+          0,
+          0.6,
+          0
+         ],
+         [
+          3.5999999999999996,
+          0.6,
+          0
+         ],
+         [
+          0,
+          0.6,
+          2.4
+         ]
+        ],
+        "fill": "#3E7BFA",
+        "op": 0.18
+       },
+       {
+        "p": [
+         [
+          0,
+          1.2,
+          0
+         ],
+         [
+          3.5999999999999996,
+          1.2,
+          0
+         ],
+         [
+          0,
+          1.2,
+          2.4
+         ]
+        ],
+        "fill": "#3E7BFA",
+        "op": 0.18
+       },
+       {
+        "p": [
+         [
+          0,
+          1.7999999999999998,
+          0
+         ],
+         [
+          3.5999999999999996,
+          1.7999999999999998,
+          0
+         ],
+         [
+          0,
+          1.7999999999999998,
+          2.4
+         ]
+        ],
+        "fill": "#3E7BFA",
+        "op": 0.18
+       },
+       {
+        "p": [
+         [
+          0,
+          2.4,
+          0
+         ],
+         [
+          3.5999999999999996,
+          2.4,
+          0
+         ],
+         [
+          0,
+          2.4,
+          2.4
+         ]
+        ],
+        "fill": "#3E7BFA",
+        "op": 0.18
+       }
+      ]
+     }
+    }
+   },
+   "hinge": {
+    "q": "A triangular prism: the triangle has base 6 cm and height 4 cm, and the prism is 10 cm long. What is its volume?",
+    "opts": [
+     "120 cm³",
+     "240 cm³",
+     "20 cm³",
+     "60 cm³"
+    ],
+    "ans": "A",
+    "fs": "26",
+    "why": [
+     "✓ ½ × 6 × 4 × 10",
+     "Forgot the ½",
+     "Added",
+     "Halved twice"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "short": "Volume",
+   "title": "Finding the volume of a prism",
+   "los": "Objective 2",
+   "sectionAnim": "target",
+   "concept": {
+    "title": "Any prism, any target",
+    "points": [
+     "Step 1: find the area of the cross-section (rectangle, triangle, compound shape or circle).",
+     "Step 2: multiply by the length. A cylinder: V = πr² × length.",
+     "To hit a target volume, work backwards: length = volume ÷ area of cross-section."
+    ],
+    "key": "Length = volume ÷ area of cross-section",
+    "graph": {
+     "solid": {
+      "cyl": {
+       "r": 1.2,
+       "h": 3.0
+      },
+      "rl": "2 cm",
+      "hl": "5 cm"
+     }
+    },
+    "notes": "π × 2² = 12.57 cm²; × 5 = 62.8 cm³ (or 20π cm³)."
+   },
+   "pairs": [
+    {
+     "change": "cylinders.",
+     "method": {
+      "title": "Volume of a cylinder",
+      "steps": [
+       [
+        "Area of the circle: πr².",
+        "π × 3² = 28.27… cm²"
+       ],
+       [
+        "Multiply by the length (height).",
+        "28.27… × 10"
+       ],
+       [
+        "Round at the end.",
+        "282.7 cm³ (or 90π cm³)"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A cylinder has radius 3 cm and height 10 cm. Find its volume to 1 d.p.",
+      "steps": [
+       "π × 3² = 28.27…",
+       "× 10",
+       "282.7 cm³"
+      ],
+      "graph": {
+       "solid": {
+        "cyl": {
+         "r": 1.0499999999999998,
+         "h": 3.5
+        },
+        "rl": "3 cm",
+        "hl": "10 cm"
+       }
+      }
+     },
+     "wedo": {
+      "q": "A cylinder has radius 2 cm and height 7 cm. Find its volume to 1 d.p.",
+      "steps": [
+       "π × 2² = 12.57…",
+       "× 7",
+       "88.0 cm³"
+      ],
+      "graph": {
+       "solid": {
+        "cyl": {
+         "r": 0.9,
+         "h": 3.15
+        },
+        "rl": "2 cm",
+        "hl": "7 cm"
+       }
+      }
+     }
+    },
+    {
+     "change": "a target volume.",
+     "method": {
+      "title": "Hitting a target volume",
+      "steps": [
+       [
+        "Find the area of the cross-section.",
+        "½ × 6 × 4 = 12 cm²"
+       ],
+       [
+        "Length = volume ÷ area.",
+        "84 ÷ 12 = 7"
+       ],
+       [
+        "Check.",
+        "12 × 7 = 84 ✓"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A triangular prism has a triangle of base 6 cm and height 4 cm. How long must it be to have a volume of 84 cm³?",
+      "steps": [
+       "½ × 6 × 4 = 12 cm²",
+       "84 ÷ 12 = 7",
+       "7 cm"
+      ],
+      "graph": {
+       "solid": {
+        "v": [
+         [
+          0,
+          0,
+          0
+         ],
+         [
+          3.0,
+          0,
+          0
+         ],
+         [
+          0,
+          0,
+          2.0
+         ],
+         [
+          0,
+          3.5,
+          0
+         ],
+         [
+          3.0,
+          3.5,
+          0
+         ],
+         [
+          0,
+          3.5,
+          2.0
+         ]
+        ],
+        "f": [
+         [
+          0,
+          1,
+          2
+         ],
+         [
+          5,
+          4,
+          3
+         ],
+         [
+          0,
+          3,
+          4,
+          1
+         ],
+         [
+          1,
+          4,
+          5,
+          2
+         ],
+         [
+          2,
+          5,
+          3,
+          0
+         ]
+        ],
+        "el2": [
+         {
+          "e": [
+           0,
+           1
+          ],
+          "t": "6 cm"
+         },
+         {
+          "e": [
+           2,
+           0
+          ],
+          "t": "4 cm"
+         },
+         {
+          "e": [
+           1,
+           4
+          ],
+          "t": "l"
+         }
+        ],
+        "hf": [
+         0
+        ]
+       }
+      }
+     },
+     "wedo": {
+      "q": "A prism has a cross-section of area 15 cm². How long must it be to have a volume of 120 cm³?",
+      "steps": [
+       "A = 15 cm²",
+       "120 ÷ 15 = 8",
+       "8 cm"
+      ]
+     }
+    },
+    {
+     "change": "a missing length in the cross-section.",
+     "method": {
+      "title": "Working back to the cross-section",
+      "steps": [
+       [
+        "Area of the cross-section = volume ÷ length.",
+        "120 ÷ 10 = 12 cm²"
+       ],
+       [
+        "Use the area formula backwards.",
+        "½ × 6 × h = 12"
+       ],
+       [
+        "Solve.",
+        "h = 4 cm"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A triangular prism is 10 cm long and has a volume of 120 cm³. Its triangle has a base of 6 cm. Find the triangle's height.",
+      "steps": [
+       "120 ÷ 10 = 12 cm²",
+       "3h = 12",
+       "h = 4 cm"
+      ]
+     },
+     "wedo": {
+      "q": "A prism 5 cm long has a volume of 80 cm³. Its cross-section is a square. Find the side of the square.",
+      "steps": [
+       "80 ÷ 5 = 16 cm²",
+       "Which square is 16?",
+       "4 cm"
+      ]
+     }
+    }
+   ],
+   "cloze": {
+    "text": "To find the volume of any prism, multiply the {area} of the cross-section by the {length}. For a {cylinder}, the cross-section is a circle: V = πr² × length.",
+    "extra": [
+     "perimeter",
+     "cone",
+     "width"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "A cylinder has radius 5 cm and length 4 cm. What is its volume in terms of π?",
+     "opts": [
+      "100π cm³",
+      "40π cm³",
+      "20π cm³",
+      "25π cm³"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ π × 5² × 4",
+      "Used 2πr, the circumference",
+      "Used r, not r²",
+      "Forgot the length"
+     ],
+     "notes": ""
+    },
+    {
+     "q": "A prism has a cross-section of 8 cm² and a volume of 56 cm³. How long is it?",
+     "opts": [
+      "7 cm",
+      "448 cm",
+      "48 cm",
+      "64 cm"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 56 ÷ 8",
+      "Multiplied",
+      "Subtracted",
+      "Added"
+     ],
+     "notes": ""
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Mia",
+     "task": "A cylinder has a diameter of 10 cm and a length of 6 cm. Find its volume in terms of π.",
+     "lines": [
+      "π × 10² × 6",
+      "= 600π cm³"
+     ],
+     "wrong": 0,
+     "why": "10 cm is the diameter. The radius is 5 cm: π × 5² × 6 = 150π cm³.",
+     "fix": [
+      "r = 10 ÷ 2 = 5 cm",
+      "π × 5² × 6 = 150π cm³"
+     ],
+     "graph": {
+      "solid": {
+       "cyl": {
+        "r": 1.5,
+        "h": 1.8
+       },
+       "hl": "6 cm"
+      }
+     },
+     "notes": "Halve the diameter first."
+    }
+   ],
+   "activity": {
+    "title": "Finding the volume of a prism",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Use the diagram. What is the area of the triangle?",
+       "a": "20 cm²"
+      },
+      {
+       "q": "Use the diagram. The volume is 140 cm³. How long is the prism?",
+       "a": "7 cm"
+      },
+      {
+       "q": "Use the diagram. What length would give a volume of 200 cm³?",
+       "a": "10 cm"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "A cylinder has radius 4 cm and height 5 cm. Find its volume to 1 d.p.",
+       "a": "251.3 cm³"
+      },
+      {
+       "q": "A prism has a cross-section of area 12 cm². How long must it be to have a volume of 90 cm³?",
+       "a": "7.5 cm"
+      },
+      {
+       "q": "A cylinder has a diameter of 6 cm and a length of 10 cm. Find its volume in terms of π.",
+       "a": "90π cm³"
+      }
+     ],
+     "red": [
+      {
+       "q": "A triangular prism is 12 cm long with a volume of 180 cm³. Its triangle has a base of 5 cm. Find the triangle's height.",
+       "a": "6 cm"
+      },
+      {
+       "q": "A cylinder has a volume of 72π cm³ and a radius of 3 cm. Find its length.",
+       "a": "8 cm"
+      },
+      {
+       "q": "A prism 8 cm long has a volume of 200 cm³. Its cross-section is a square. Find the side of the square.",
+       "a": "5 cm"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "solid": {
+      "v": [
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        3.6,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        2.25
+       ],
+       [
+        0,
+        3.15,
+        0
+       ],
+       [
+        3.6,
+        3.15,
+        0
+       ],
+       [
+        0,
+        3.15,
+        2.25
+       ]
+      ],
+      "f": [
+       [
+        0,
+        1,
+        2
+       ],
+       [
+        5,
+        4,
+        3
+       ],
+       [
+        0,
+        3,
+        4,
+        1
+       ],
+       [
+        1,
+        4,
+        5,
+        2
+       ],
+       [
+        2,
+        5,
+        3,
+        0
+       ]
+      ],
+      "el2": [
+       {
+        "e": [
+         0,
+         1
+        ],
+        "t": "8 cm"
+       },
+       {
+        "e": [
+         2,
+         0
+        ],
+        "t": "5 cm"
+       },
+       {
+        "e": [
+         1,
+         4
+        ],
+        "t": "l"
+       }
+      ],
+      "hf": [
+       0
+      ]
+     }
+    }
+   },
+   "problem": {
+    "title": "A water trough",
+    "context": "A water trough is a prism 2 metres long. Its cross-section is a triangle, 40 cm across the top and 30 cm deep.",
+    "question": "(a) Find the area of the cross-section in cm². (b) Find the volume of the trough in cm³. (c) How long would the trough need to be to hold 240 litres? (1 litre = 1000 cm³)",
+    "think": [
+     "The triangle: ½ × base × height.",
+     "Change 2 metres to cm before you multiply.",
+     "Length = volume ÷ area of cross-section."
+    ],
+    "graph": {
+     "solid": {
+      "v": [
+       [
+        2,
+        0,
+        0
+       ],
+       [
+        4,
+        0,
+        3
+       ],
+       [
+        0,
+        0,
+        3
+       ],
+       [
+        2,
+        8,
+        0
+       ],
+       [
+        4,
+        8,
+        3
+       ],
+       [
+        0,
+        8,
+        3
+       ]
+      ],
+      "f": [
+       [
+        0,
+        1,
+        2
+       ],
+       [
+        5,
+        4,
+        3
+       ],
+       [
+        0,
+        3,
+        4,
+        1
+       ],
+       [
+        1,
+        4,
+        5,
+        2
+       ],
+       [
+        2,
+        5,
+        3,
+        0
+       ]
+      ],
+      "el2": [
+       {
+        "e": [
+         0,
+         1
+        ],
+        "t": "40 cm"
+       },
+       {
+        "e": [
+         1,
+         4
+        ],
+        "t": "2 metres"
+       }
+      ],
+      "hf": [
+       0
+      ],
+      "extra": [
+       {
+        "p": [
+         [
+          2,
+          0,
+          3
+         ],
+         [
+          2,
+          0,
+          0
+         ]
+        ],
+        "fill": "#23264A",
+        "op": 1
+       }
+      ]
+     }
+    },
+    "answer": [
+     "(a) ½ × 40 × 30 = 600 cm².",
+     "(b) 600 × 200 = 120 000 cm³ (120 litres).",
+     "(c) 240 000 ÷ 600 = 400 cm = 4 metres."
+    ],
+    "notes": "(c) can be reasoned: twice the volume needs twice the length."
+   },
+   "hinge": {
+    "q": "A cylinder has radius 2 cm and length 10 cm. What is its volume in terms of π?",
+    "opts": [
+     "40π cm³",
+     "20π cm³",
+     "40 cm³",
+     "4π cm³"
+    ],
+    "ans": "A",
+    "fs": "26",
+    "why": [
+     "✓ π × 2² × 10",
+     "Used r, not r²",
+     "Left out π",
+     "Forgot the length"
+    ],
+    "notes": ""
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO1",
+    "Use the diagram. Find the volume of the triangular prism.",
+    "36 cm³",
+    {
+     "ms": [
+      "Area: ½ × 4 × 3 = 6 cm²",
+      "× 6",
+      "36 cm³"
+     ],
+     "twin": {
+      "q": "Use the diagram. Find the volume of the triangular prism.",
+      "a": "30 cm³",
+      "ms": [
+       "Area: ½ × 5 × 4 = 10 cm²",
+       "× 3",
+       "30 cm³"
+      ],
+      "graph": {
+       "solid": {
+        "v": [
+         [
+          0,
+          0,
+          0
+         ],
+         [
+          3.0,
+          0,
+          0
+         ],
+         [
+          0,
+          0,
+          2.4
+         ],
+         [
+          0,
+          1.8,
+          0
+         ],
+         [
+          3.0,
+          1.8,
+          0
+         ],
+         [
+          0,
+          1.8,
+          2.4
+         ]
+        ],
+        "f": [
+         [
+          0,
+          1,
+          2
+         ],
+         [
+          5,
+          4,
+          3
+         ],
+         [
+          0,
+          3,
+          4,
+          1
+         ],
+         [
+          1,
+          4,
+          5,
+          2
+         ],
+         [
+          2,
+          5,
+          3,
+          0
+         ]
+        ],
+        "el2": [
+         {
+          "e": [
+           0,
+           1
+          ],
+          "t": "5 cm"
+         },
+         {
+          "e": [
+           2,
+           0
+          ],
+          "t": "4 cm"
+         },
+         {
+          "e": [
+           1,
+           4
+          ],
+          "t": "3 cm"
+         }
+        ],
+        "hf": [
+         0
+        ],
+        "extra": [
+         {
+          "p": [
+           [
+            0,
+            0.6,
+            0
+           ],
+           [
+            3.0,
+            0.6,
+            0
+           ],
+           [
+            0,
+            0.6,
+            2.4
+           ]
+          ],
+          "fill": "#3E7BFA",
+          "op": 0.18
+         },
+         {
+          "p": [
+           [
+            0,
+            1.2,
+            0
+           ],
+           [
+            3.0,
+            1.2,
+            0
+           ],
+           [
+            0,
+            1.2,
+            2.4
+           ]
+          ],
+          "fill": "#3E7BFA",
+          "op": 0.18
+         }
+        ]
+       }
+      }
+     },
+     "graph": {
+      "solid": {
+       "v": [
+        [
+         0,
+         0,
+         0
+        ],
+        [
+         2.4,
+         0,
+         0
+        ],
+        [
+         0,
+         0,
+         1.8
+        ],
+        [
+         0,
+         3.6,
+         0
+        ],
+        [
+         2.4,
+         3.6,
+         0
+        ],
+        [
+         0,
+         3.6,
+         1.8
+        ]
+       ],
+       "f": [
+        [
+         0,
+         1,
+         2
+        ],
+        [
+         5,
+         4,
+         3
+        ],
+        [
+         0,
+         3,
+         4,
+         1
+        ],
+        [
+         1,
+         4,
+         5,
+         2
+        ],
+        [
+         2,
+         5,
+         3,
+         0
+        ]
+       ],
+       "el2": [
+        {
+         "e": [
+          0,
+          1
+         ],
+         "t": "4 cm"
+        },
+        {
+         "e": [
+          2,
+          0
+         ],
+         "t": "3 cm"
+        },
+        {
+         "e": [
+          1,
+          4
+         ],
+         "t": "6 cm"
+        }
+       ],
+       "hf": [
+        0
+       ],
+       "extra": [
+        {
+         "p": [
+          [
+           0,
+           0.6,
+           0
+          ],
+          [
+           2.4,
+           0.6,
+           0
+          ],
+          [
+           0,
+           0.6,
+           1.7999999999999998
+          ]
+         ],
+         "fill": "#3E7BFA",
+         "op": 0.18
+        },
+        {
+         "p": [
+          [
+           0,
+           1.2,
+           0
+          ],
+          [
+           2.4,
+           1.2,
+           0
+          ],
+          [
+           0,
+           1.2,
+           1.7999999999999998
+          ]
+         ],
+         "fill": "#3E7BFA",
+         "op": 0.18
+        },
+        {
+         "p": [
+          [
+           0,
+           1.7999999999999998,
+           0
+          ],
+          [
+           2.4,
+           1.7999999999999998,
+           0
+          ],
+          [
+           0,
+           1.7999999999999998,
+           1.7999999999999998
+          ]
+         ],
+         "fill": "#3E7BFA",
+         "op": 0.18
+        },
+        {
+         "p": [
+          [
+           0,
+           2.4,
+           0
+          ],
+          [
+           2.4,
+           2.4,
+           0
+          ],
+          [
+           0,
+           2.4,
+           1.7999999999999998
+          ]
+         ],
+         "fill": "#3E7BFA",
+         "op": 0.18
+        },
+        {
+         "p": [
+          [
+           0,
+           3.0,
+           0
+          ],
+          [
+           2.4,
+           3.0,
+           0
+          ],
+          [
+           0,
+           3.0,
+           1.7999999999999998
+          ]
+         ],
+         "fill": "#3E7BFA",
+         "op": 0.18
+        }
+       ]
+      }
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Explain why the volume of a prism is the area of its cross-section × its length.",
+    "It is a stack of 1 cm slices, each the shape of the cross-section; there are 'length' slices.",
+    {
+     "ms": [
+      "Cut it into 1 cm slices",
+      "Each slice: area × 1",
+      "Length slices: area × length"
+     ],
+     "twin": {
+      "q": "Explain how the cuboid rule l × w × h fits the prism rule.",
+      "a": "The cross-section is a rectangle of area w × h; × the length l.",
+      "ms": [
+       "Cross-section: w × h",
+       "× length l",
+       "Same thing"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A prism has a cross-section of area 25 cm² and is 6 cm long. Find its volume.",
+    "150 cm³",
+    {
+     "ms": [
+      "V = A × l",
+      "25 × 6",
+      "150 cm³"
+     ],
+     "twin": {
+      "q": "A prism has a cross-section of area 16 cm² and is 9 cm long. Find its volume.",
+      "a": "144 cm³",
+      "ms": [
+       "V = A × l",
+       "16 × 9",
+       "144 cm³"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A cylinder has radius 1 cm and length 10 cm. Find its volume in terms of π.",
+    "10π cm³",
+    {
+     "ms": [
+      "π × 1² = π",
+      "× 10",
+      "10π cm³"
+     ],
+     "twin": {
+      "q": "A cylinder has radius 2 cm and length 3 cm. Find its volume in terms of π.",
+      "a": "12π cm³",
+      "ms": [
+       "π × 2² = 4π",
+       "× 3",
+       "12π cm³"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "A prism is cut into 1 cm slices. Each slice has a volume of 9 cm³. There are 7 slices. Find its volume and the area of its cross-section.",
+    "63 cm³; 9 cm²",
+    {
+     "ms": [
+      "9 × 7 = 63 cm³",
+      "Each slice is 1 cm thick",
+      "Area 9 cm²"
+     ],
+     "twin": {
+      "q": "A prism has 4 slices of 11 cm³. Find its volume and the area of its cross-section.",
+      "a": "44 cm³; 11 cm²",
+      "ms": [
+       "11 × 4",
+       "44 cm³",
+       "11 cm²"
+      ]
+     }
+    }
+   ]
+  ],
+  "silver": [
+   [
+    "LO2",
+    "Use the diagram. Find the volume of the prism.",
+    "96 cm³",
+    {
+     "ms": [
+      "Cross-section: 5 × 2 + 2 × 3 = 16 cm²",
+      "× 6",
+      "96 cm³"
+     ],
+     "twin": {
+      "q": "Use the diagram. Find the volume of the prism.",
+      "a": "60 cm³",
+      "ms": [
+       "Cross-section: 6 × 1 + 2 × 3 = 12 cm²",
+       "× 5",
+       "60 cm³"
+      ],
+      "graph": {
+       "solid": {
+        "v": [
+         [
+          0,
+          0,
+          0
+         ],
+         [
+          3.6,
+          0,
+          0
+         ],
+         [
+          3.6,
+          0,
+          0.6
+         ],
+         [
+          1.2,
+          0,
+          0.6
+         ],
+         [
+          1.2,
+          0,
+          2.4
+         ],
+         [
+          0,
+          0,
+          2.4
+         ],
+         [
+          0,
+          3.0,
+          0
+         ],
+         [
+          3.6,
+          3.0,
+          0
+         ],
+         [
+          3.6,
+          3.0,
+          0.6
+         ],
+         [
+          1.2,
+          3.0,
+          0.6
+         ],
+         [
+          1.2,
+          3.0,
+          2.4
+         ],
+         [
+          0,
+          3.0,
+          2.4
+         ]
+        ],
+        "f": [
+         [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+         ],
+         [
+          11,
+          10,
+          9,
+          8,
+          7,
+          6
+         ],
+         [
+          0,
+          6,
+          7,
+          1
+         ],
+         [
+          1,
+          7,
+          8,
+          2
+         ],
+         [
+          2,
+          8,
+          9,
+          3
+         ],
+         [
+          3,
+          9,
+          10,
+          4
+         ],
+         [
+          4,
+          10,
+          11,
+          5
+         ],
+         [
+          5,
+          11,
+          6,
+          0
+         ]
+        ],
+        "el2": [
+         {
+          "e": [
+           0,
+           1
+          ],
+          "t": "6 cm"
+         },
+         {
+          "e": [
+           1,
+           2
+          ],
+          "t": "1 cm"
+         },
+         {
+          "e": [
+           5,
+           0
+          ],
+          "t": "4 cm"
+         },
+         {
+          "e": [
+           4,
+           5
+          ],
+          "t": "2 cm"
+         },
+         {
+          "e": [
+           1,
+           7
+          ],
+          "t": "5 cm"
+         }
+        ],
+        "hf": [
+         0
+        ]
+       }
+      }
+     },
+     "graph": {
+      "solid": {
+       "v": [
+        [
+         0,
+         0,
+         0
+        ],
+        [
+         3.0,
+         0,
+         0
+        ],
+        [
+         3.0,
+         0,
+         1.2
+        ],
+        [
+         1.2,
+         0,
+         1.2
+        ],
+        [
+         1.2,
+         0,
+         3.0
+        ],
+        [
+         0,
+         0,
+         3.0
+        ],
+        [
+         0,
+         3.6,
+         0
+        ],
+        [
+         3.0,
+         3.6,
+         0
+        ],
+        [
+         3.0,
+         3.6,
+         1.2
+        ],
+        [
+         1.2,
+         3.6,
+         1.2
+        ],
+        [
+         1.2,
+         3.6,
+         3.0
+        ],
+        [
+         0,
+         3.6,
+         3.0
+        ]
+       ],
+       "f": [
+        [
+         0,
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        [
+         11,
+         10,
+         9,
+         8,
+         7,
+         6
+        ],
+        [
+         0,
+         6,
+         7,
+         1
+        ],
+        [
+         1,
+         7,
+         8,
+         2
+        ],
+        [
+         2,
+         8,
+         9,
+         3
+        ],
+        [
+         3,
+         9,
+         10,
+         4
+        ],
+        [
+         4,
+         10,
+         11,
+         5
+        ],
+        [
+         5,
+         11,
+         6,
+         0
+        ]
+       ],
+       "el2": [
+        {
+         "e": [
+          0,
+          1
+         ],
+         "t": "5 cm"
+        },
+        {
+         "e": [
+          1,
+          2
+         ],
+         "t": "2 cm"
+        },
+        {
+         "e": [
+          5,
+          0
+         ],
+         "t": "5 cm"
+        },
+        {
+         "e": [
+          4,
+          5
+         ],
+         "t": "2 cm"
+        },
+        {
+         "e": [
+          1,
+          7
+         ],
+         "t": "6 cm"
+        }
+       ],
+       "hf": [
+        0
+       ]
+      }
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A cylinder has a diameter of 8 cm and a length of 5 cm. Find its volume to 1 d.p.",
+    "251.3 cm³",
+    {
+     "ms": [
+      "r = 4 cm",
+      "π × 16 × 5",
+      "251.3 cm³"
+     ],
+     "twin": {
+      "q": "A cylinder has a diameter of 6 cm and a length of 4 cm. Find its volume to 1 d.p.",
+      "a": "113.1 cm³",
+      "ms": [
+       "r = 3 cm",
+       "π × 9 × 4",
+       "113.1 cm³"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A prism has a cross-section of 15 cm². How long must it be to have a volume of 105 cm³?",
+    "7 cm",
+    {
+     "ms": [
+      "Length = volume ÷ area",
+      "105 ÷ 15",
+      "7 cm"
+     ],
+     "twin": {
+      "q": "A prism has a cross-section of 12 cm². How long must it be to have a volume of 150 cm³?",
+      "a": "12.5 cm",
+      "ms": [
+       "150 ÷ 12",
+       "= 12.5",
+       "12.5 cm"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "A triangular prism has a triangle of base 10 cm and height 6 cm, and is 4 cm long. Find its volume. If you stand it on its triangular end, does the volume change?",
+    "120 cm³; no: it is the same solid.",
+    {
+     "ms": [
+      "½ × 10 × 6 = 30 cm²",
+      "× 4 = 120 cm³",
+      "Turning it doesn't change the space it takes up"
+     ],
+     "twin": {
+      "q": "A prism's length is doubled. What happens to its volume? Explain.",
+      "a": "It doubles: twice as many slices.",
+      "ms": [
+       "Same cross-section",
+       "Twice as many slices",
+       "Volume × 2"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A triangular prism is 10 cm long and has a volume of 150 cm³. Its triangle has a base of 6 cm. Find the triangle's height.",
+    "5 cm",
+    {
+     "ms": [
+      "Area = 150 ÷ 10 = 15 cm²",
+      "½ × 6 × h = 15",
+      "h = 5 cm"
+     ],
+     "twin": {
+      "q": "A triangular prism is 8 cm long with a volume of 96 cm³. Its triangle has a base of 4 cm. Find the height.",
+      "a": "6 cm",
+      "ms": [
+       "96 ÷ 8 = 12",
+       "2h = 12",
+       "6 cm"
+      ]
+     }
+    }
+   ]
+  ],
+  "gold": [
+   [
+    "LO2",
+    "A cylinder has a volume of 100π cm³ and a length of 4 cm. Find its radius.",
+    "5 cm",
+    {
+     "ms": [
+      "πr² × 4 = 100π",
+      "r² = 25",
+      "r = 5 cm"
+     ],
+     "twin": {
+      "q": "A cylinder has a volume of 63π cm³ and a length of 7 cm. Find its radius.",
+      "a": "3 cm",
+      "ms": [
+       "r² × 7 = 63",
+       "r² = 9",
+       "3 cm"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Which is bigger: a 6 cm cube, or a triangular prism whose triangle has base 6 cm and height 6 cm and which is 12 cm long?",
+    "Neither: both are 216 cm³.",
+    {
+     "ms": [
+      "Cube: 6 × 6 × 6 = 216",
+      "Prism: ½ × 6 × 6 × 12 = 216",
+      "The same"
+     ],
+     "twin": {
+      "q": "Which is bigger: a cuboid 4 cm by 4 cm by 10 cm, or a triangular prism with a triangle of base 8 cm and height 4 cm, 10 cm long?",
+      "a": "Neither: both 160 cm³.",
+      "ms": [
+       "Cuboid: 160",
+       "Prism: 16 × 10 = 160",
+       "The same"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A prism's cross-section is a right-angled triangle with shorter sides 3 cm and 4 cm. How long must it be to hold 1 litre (1000 cm³)? Give your answer to 1 d.p.",
+    "166.7 cm",
+    {
+     "ms": [
+      "Area: ½ × 3 × 4 = 6 cm²",
+      "1000 ÷ 6",
+      "166.7 cm"
+     ],
+     "twin": {
+      "q": "Shorter sides 5 cm and 8 cm: how long must it be to hold 1 litre?",
+      "a": "50 cm",
+      "ms": [
+       "Area 20 cm²",
+       "1000 ÷ 20",
+       "50 cm"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Which holds more: a cylinder of radius 5 cm and length 10 cm, or a cuboid 9 cm by 9 cm by 10 cm? By how much?",
+    "The cuboid, by 24.6 cm³",
+    {
+     "ms": [
+      "Cylinder: π × 25 × 10 = 785.4 cm³",
+      "Cuboid: 810 cm³",
+      "Cuboid by 24.6 cm³"
+     ],
+     "twin": {
+      "q": "Which holds more: a cylinder of radius 3 cm and length 20 cm, or a cuboid 5 cm by 5 cm by 20 cm?",
+      "a": "The cylinder, by 65.5 cm³",
+      "ms": [
+       "Cylinder: 565.5",
+       "Cuboid: 500",
+       "Cylinder by 65.5 cm³"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "A prism's cross-section is doubled in area and its length is halved. What happens to its volume? Explain.",
+    "It stays the same: 2A × ½l = A × l.",
+    {
+     "ms": [
+      "New area 2A",
+      "New length ½l",
+      "2 × ½ = 1: no change"
+     ],
+     "twin": {
+      "q": "The cross-section is trebled and the length doubled. What happens to the volume?",
+      "a": "× 6",
+      "ms": [
+       "× 3",
+       "× 2",
+       "× 6"
+      ]
+     }
+    }
+   ]
+  ]
+ },
+ "exitWritten": true,
+ "exitA": [
+  {
+   "q": "A prism has a cross-section of area 14 cm² and is 6 cm long. Find its volume.",
+   "a": "84 cm³"
+  },
+  {
+   "q": "A triangular prism: the triangle has base 4 cm and height 5 cm, and the prism is 9 cm long. Find its volume.",
+   "a": "90 cm³"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "Explain why the volume of a prism is the area of its cross-section × its length.",
+   "a": "It is 'length' slices, each with the cross-section's area"
+  },
+  {
+   "q": "A cylinder has radius 3 cm and length 4 cm. Find its volume in terms of π.",
+   "a": "36π cm³"
+  }
+ ],
+ "plenary": {
+  "q": "A prism and a cuboid have the same volume. Must they have the same cross-section? Give an example.",
+  "follow": "Next lesson: volume and surface area.",
+  "graph": {
+   "solid": {
+    "v": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      2.8,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      2.1
+     ],
+     [
+      0,
+      3.5,
+      0
+     ],
+     [
+      2.8,
+      3.5,
+      0
+     ],
+     [
+      0,
+      3.5,
+      2.1
+     ]
+    ],
+    "f": [
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      5,
+      4,
+      3
+     ],
+     [
+      0,
+      3,
+      4,
+      1
+     ],
+     [
+      1,
+      4,
+      5,
+      2
+     ],
+     [
+      2,
+      5,
+      3,
+      0
+     ]
+    ],
+    "el2": [
+     {
+      "e": [
+       0,
+       1
+      ],
+      "t": "4 cm"
+     },
+     {
+      "e": [
+       2,
+       0
+      ],
+      "t": "3 cm"
+     },
+     {
+      "e": [
+       1,
+       4
+      ],
+      "t": "5 cm"
+     }
+    ],
+    "hf": [
+     0
+    ],
+    "extra": [
+     {
+      "p": [
+       [
+        0,
+        0.7,
+        0
+       ],
+       [
+        2.8,
+        0.7,
+        0
+       ],
+       [
+        0,
+        0.7,
+        2.0999999999999996
+       ]
+      ],
+      "fill": "#3E7BFA",
+      "op": 0.18
+     },
+     {
+      "p": [
+       [
+        0,
+        1.4,
+        0
+       ],
+       [
+        2.8,
+        1.4,
+        0
+       ],
+       [
+        0,
+        1.4,
+        2.0999999999999996
+       ]
+      ],
+      "fill": "#3E7BFA",
+      "op": 0.18
+     },
+     {
+      "p": [
+       [
+        0,
+        2.0999999999999996,
+        0
+       ],
+       [
+        2.8,
+        2.0999999999999996,
+        0
+       ],
+       [
+        0,
+        2.0999999999999996,
+        2.0999999999999996
+       ]
+      ],
+      "fill": "#3E7BFA",
+      "op": 0.18
+     },
+     {
+      "p": [
+       [
+        0,
+        2.8,
+        0
+       ],
+       [
+        2.8,
+        2.8,
+        0
+       ],
+       [
+        0,
+        2.8,
+        2.0999999999999996
+       ]
+      ],
+      "fill": "#3E7BFA",
+      "op": 0.18
+     }
+    ]
+   }
+  },
+  "notes": "No: a triangular prism 6 cm² × 5 cm = 30 cm³ and a cuboid 5 × 3 × 2 = 30 cm³. Next lesson: same volume, different surface area."
+ }
+}

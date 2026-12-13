@@ -818,6 +818,14 @@ o("U14-L10", "m", "0-yellow-0", "drop", why="the same skill as the stepped volum
 o("U14-L10", "m", "1-yellow-0", "drop", why="the same skill as the stepped missing-length question"); o("U14-L10", "m", "1-yellow-1", "one", 1); o("U14-L10", "m", "1-yellow-2", "drop", why="the same skill as the stepped mixed-units question")
 o("U14-L10", "h", "0-red-0", "one", 2, why="the volume, then the scale"); o("U14-L10", "h", "0-red-1", "one", 1, mv="medium", why="one idea: every dimension is multiplied"); o("U14-L10", "h", "0-red-2", "one", 2, why="two volumes, then the difference")
 o("U14-L10", "h", "1-red-0", "one", 2, why="two volumes, then add"); o("U14-L10", "h", "1-red-1", "one", 2, why="the volume, then ÷ 1000"); o("U14-L10", "h", "1-red-2", "one", 2, why="the base area, then its side")
+# U14-L11 Volume of prisms
+o("U14-L11", "*", "x-", "drop", why=DUP)
+o("U14-L11", "e", "0-green-0", "drop", why="the area of a triangle is a prerequisite"); o("U14-L11", "e", "0-green-1", "drop", why="counting slices is too small a step"); o("U14-L11", "e", "0-green-2", "one", 1)
+o("U14-L11", "e", "1-green-0", "drop", why="the same skill as 0-green-0"); o("U14-L11", "e", "1-green-1", "one", 1); o("U14-L11", "e", "1-green-2", "drop", why="the same skill as 1-green-1")
+o("U14-L11", "m", "0-yellow-0", "one", 1, mv="easy", why="one step: area × length"); o("U14-L11", "m", "0-yellow-1", "drop", why="the same skill as the stepped triangular prism"); o("U14-L11", "m", "0-yellow-2", "drop", why="the same skill as 0-yellow-0")
+o("U14-L11", "m", "1-yellow-0", "drop", why="the same skill as the stepped cylinder"); o("U14-L11", "m", "1-yellow-1", "one", 1); o("U14-L11", "m", "1-yellow-2", "one", 1)
+o("U14-L11", "h", "0-red-0", "one", 1, mv="medium", why="one idea: which face is the cross-section"); o("U14-L11", "h", "0-red-1", "one", 2, why="two volumes, then subtract"); o("U14-L11", "h", "0-red-2", "drop", why="the same skill as the stepped triangular prism")
+o("U14-L11", "h", "1-red-0", "drop", why="the same skill as the stepped working-back question"); o("U14-L11", "h", "1-red-1", "one", 2, why="r² first, then divide"); o("U14-L11", "h", "1-red-2", "one", 2, why="the area, then its side")
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -3381,6 +3389,40 @@ def j_U14L10_double():
     return J("j-U14L10-double", 1, q, right, "New volume (cm³)", 2 * v, f"Twice as many layers: {l} × {w} × {2 * h} = {2 * v} cm³, double {v}. {who} is {'right' if right else 'wrong'}.", "How many layers are there now?")
 STEPS2.update({"U14-L10": [(s_U14L10_vol, "medium"), (s_U14L10_miss, "medium"), (s_U14L10_units, "hard")]})
 GENS2.update({"U14-L10": [(j_U14L10_add, "medium"), (j_U14L10_double, "hard")]})
+def _tri11():
+    while True:
+        b = rng.choice(range(2, 13)); h = rng.choice(range(2, 11))
+        if b * h % 2 == 0 and b != h: return b, h, rng.choice(range(3, 13))
+def s_U14L11_tri():
+    b, h, L = _tri11(); A = b * h // 2; v = A * L
+    q = f"A triangular prism: the triangle has base {b} cm and height {h} cm, and the prism is {L} cm long. Find its volume."
+    if v in nums_in(q) or A in nums_in(q): return None
+    return STP("st-U14L11-tri", 1, q, [("Area of the cross-section (cm²)", A, f"½ × {b} × {h}")], ("Volume (cm³)", v), f"s[0]*{L}",
+        "Area of the cross-section × length.", f"½ × {b} × {h} = {A} cm²; × {L} = {v} cm³.", wd=1)
+def s_U14L11_cyl():
+    r = rng.choice(range(2, 10)); L = rng.choice(range(2, 13))
+    q = f"A cylinder has radius {r} cm and length {L} cm. Find its volume in terms of π."
+    if r * r * L in nums_in(q): return None
+    return STP("st-U14L11-cyl", 2, q, [("Area of the circle: __π (cm²)", r * r, f"{r}²")], ("Volume: __π (cm³)", r * r * L), f"s[0]*{L}",
+        "Area of the circle (πr²) × the length.", f"π × {r}² = {r * r}π cm²; × {L} = {r * r * L}π cm³.", wd=1)
+def s_U14L11_back():
+    b, h, L = _tri11(); A = b * h // 2; v = A * L
+    q = f"A triangular prism is {L} cm long and has a volume of {v} cm³. Its triangle has a base of {b} cm. Find the height of the triangle."
+    if h in nums_in(q) or A in nums_in(q): return None
+    return STP("st-U14L11-back", 2, q, [("Area of the cross-section (cm²)", A, f"{v} ÷ {L}")], ("Height (cm)", h), f"2*s[0]/{b}",
+        "Volume ÷ length gives the area of the cross-section; then ½ × base × height = area.", f"{v} ÷ {L} = {A} cm²; ½ × {b} × h = {A}, so h = {h} cm.", wd=1)
+def j_U14L11_half():
+    who = rng.choice(NAMES); b, h, L = _tri11(); right = rng.random() < 0.5; v = b * h * L // 2; how = f"½ × {b} × {h} × {L}" if right else f"{b} × {h} × {L}"
+    q = f"{who} finds the volume of a triangular prism (triangle base {b} cm, height {h} cm; length {L} cm) by working out {how}. Is {who} right? Find the volume."
+    if v in nums_in(q): return None
+    return J("j-U14L11-half", 1, q, right, "Volume (cm³)", v, f"The cross-section is a triangle: ½ × {b} × {h} = {b * h // 2} cm². {who} is {'right' if right else 'wrong: that is the whole box'}. × {L} = {v} cm³.", "Is the cross-section a rectangle or a triangle?")
+def j_U14L11_diam():
+    who = rng.choice(NAMES); r = rng.choice(range(2, 9)); L = rng.choice(range(2, 12)); right = rng.random() < 0.5; used = r if right else 2 * r
+    q = f"A cylinder has a diameter of {2 * r} cm and a length of {L} cm. {who} works out π × {used}² × {L}. Is {who} right? Find the volume in terms of π."
+    if r * r * L in nums_in(q): return None
+    return J("j-U14L11-diam", 2, q, right, "Volume: __π (cm³)", r * r * L, f"The radius is {2 * r} ÷ 2 = {r} cm, so {who} is {'right' if right else 'wrong: that used the diameter'}. π × {r}² × {L} = {r * r * L}π cm³.", "Radius or diameter?")
+STEPS2.update({"U14-L11": [(s_U14L11_tri, "medium"), (s_U14L11_cyl, "medium"), (s_U14L11_back, "hard")]})
+GENS2.update({"U14-L11": [(j_U14L11_half, "medium"), (j_U14L11_diam, "hard")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():
