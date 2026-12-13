@@ -729,7 +729,7 @@ Object.assign(EXTRA_GRAPHS, {
     if (o.cyl) return EXTRA_GRAPHS.cyl(o, px);
     const az = o.az != null ? o.az : -32, el = o.el != null ? o.el : 24, G = SOLIDGEO(o, az, el), A = o.aspect || 1.25, W = px * A, H = px, fs = Math.max(13, px / 15), sw = Math.max(2, px / 120), f = (v) => v.toFixed(1);
     const xs = G.S.map((p) => p[0]), ys = G.S.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), pad = fs * (o.pad != null ? o.pad : 2.2);
-    const k = Math.min((W - 2 * pad) / ((x1 - x0) || 1), (H - 2 * pad) / ((y1 - y0) || 1)), ox = (W - (x1 - x0) * k) / 2, oy = (H - (y1 - y0) * k) / 2, X = (p) => ox + (p[0] - x0) * k, Y = (p) => oy + (p[1] - y0) * k;
+    const k = o.k ? (o.k * px) / 300 : Math.min((W - 2 * pad) / ((x1 - x0) || 1), (H - 2 * pad) / ((y1 - y0) || 1)), ox = (W - (x1 - x0) * k) / 2, oy = (H - (y1 - y0) * k) / 2, X = (p) => ox + (p[0] - x0) * k, Y = (p) => oy + (p[1] - y0) * k;
     const P2 = G.S.map((p) => [X(p), Y(p)]), cx = P2.reduce((s, p) => s + p[0], 0) / P2.length, cy = P2.reduce((s, p) => s + p[1], 0) / P2.length;
     const T = (x, y, t, sz, col, wt = 900) => `<text x="${f(x)}" y="${f(y)}" font-size="${f(sz)}" text-anchor="middle" fill="${col}" font-weight="${wt}" stroke="#fff" stroke-width="${f(sz / 5)}" paint-order="stroke">${esc(String(t))}</text>`;
     let g = `<svg viewBox="0 0 ${f(W)} ${f(H)}" role="img" aria-label="Solid diagram" style="font-family:Nunito,sans-serif">`;
@@ -750,6 +750,31 @@ Object.assign(EXTRA_GRAPHS, {
     (o.texts || []).forEach((t) => (g += T(X(VIEW3(az, el)(t.at)), Y(VIEW3(az, el)(t.at)) + fs * 0.35, t.t, fs * (t.s || 0.9), t.c || "#23264A", 800)));
     return g + "</svg>";
   },
+  // a flat net: o.cells unit squares [[col, row], …] (row counts down) or o.faces [{p: [[x, y], …]}] (y down); labs, hl (blue faces), fc {i: colour},
+  // em edge marks [{a, b, c, t}], vd vertex dots [{p, c, t}], caps [{at, t}], dims [{a, b, t}], grid (squared paper). With fold (0–1) it draws the part-folded net instead (cells only).
+  net(o, px = 300) {
+    if (o.fold != null && o.cells) { const sh = NETFOLD3(SQNET3(o.cells, o.root || 0), o.fold), fc = {}; (o.hl || []).forEach((i) => (fc[i] = "#3E7BFA")); Object.assign(fc, o.fc || {});
+      return EXTRA_GRAPHS.solid({ ...sh, paint: true, auto: true, fc, flabs: o.labs, az: o.az != null ? o.az : -30, el: o.el != null ? o.el : 34, aspect: o.aspect }, px); }
+    const faces = o.faces ? o.faces.map((F) => F.p) : o.cells.map(([c, r]) => [[c, r], [c + 1, r], [c + 1, r + 1], [c, r + 1]]);
+    const all = [].concat(...faces).concat((o.caps || []).map((c) => c.at)), A = o.aspect || 1.25, W = px * A, H = px, fs = Math.max(13, px / 15) * (o.fsz || 1), sw = Math.max(2, px / 120), f = (v) => v.toFixed(1);
+    const x0 = Math.min(...all.map((p) => p[0])), x1 = Math.max(...all.map((p) => p[0])), y0 = Math.min(...all.map((p) => p[1])), y1 = Math.max(...all.map((p) => p[1])), pad = fs * (o.pad != null ? o.pad : 1.6);
+    const k = Math.min((W - 2 * pad) / ((x1 - x0) || 1), (H - 2 * pad) / ((y1 - y0) || 1)), ox = (W - (x1 - x0) * k) / 2, oy = (H - (y1 - y0) * k) / 2, X = (x) => ox + (x - x0) * k, Y = (y) => oy + (y - y0) * k;
+    const T = (x, y, t, sz, col, wt = 900) => `<text x="${f(x)}" y="${f(y)}" font-size="${f(sz)}" text-anchor="middle" fill="${col}" font-weight="${wt}" stroke="#fff" stroke-width="${f(sz / 5)}" paint-order="stroke">${esc(String(t))}</text>`;
+    let g = `<svg viewBox="0 0 ${f(W)} ${f(H)}" role="img" aria-label="Net diagram" style="font-family:Nunito,sans-serif">`;
+    if (o.grid) { for (let x = Math.floor(x0) - 1; x <= x1 + 1; x++) if (X(x) > 0 && X(x) < W) g += `<line x1="${f(X(x))}" y1="0" x2="${f(X(x))}" y2="${f(H)}" stroke="#E3E8F0" stroke-width="1"/>`; for (let y = Math.floor(y0) - 1; y <= y1 + 1; y++) if (Y(y) > 0 && Y(y) < H) g += `<line x1="0" y1="${f(Y(y))}" x2="${f(W)}" y2="${f(Y(y))}" stroke="#E3E8F0" stroke-width="1"/>`; }
+    const hl = new Set(o.hl || []), fc = o.fc || {}, base = o.col || "#F7D58B";
+    faces.forEach((P, i) => { g += `<path d="M${P.map((q) => f(X(q[0])) + " " + f(Y(q[1]))).join(" L")} Z" fill="${fc[i] || (hl.has(i) ? "#9DBDFC" : base)}" stroke="#23264A" stroke-width="${f(sw * 1.1)}" stroke-linejoin="round" data-f="${i}"/>`; });
+    faces.forEach((P, i) => { if (!o.labs || o.labs[i] == null || o.labs[i] === "") return; const m = P.reduce((s, q) => [s[0] + q[0] / P.length, s[1] + q[1] / P.length], [0, 0]); g += T(X(m[0]), Y(m[1]) + fs * 0.4, o.labs[i], fs * 1.05, "#23264A"); });
+    const cen = [(x0 + x1) / 2, (y0 + y1) / 2];
+    (o.em || []).forEach((E) => { g += `<line x1="${f(X(E.a[0]))}" y1="${f(Y(E.a[1]))}" x2="${f(X(E.b[0]))}" y2="${f(Y(E.b[1]))}" stroke="${E.c || "#E5484D"}" stroke-width="${f(sw * 2.6)}" stroke-linecap="round"/>`;
+      if (E.t) { const m = [(E.a[0] + E.b[0]) / 2, (E.a[1] + E.b[1]) / 2], d = [E.b[0] - E.a[0], E.b[1] - E.a[1]], L = Math.hypot(...d) || 1; let n = [-d[1] / L, d[0] / L]; if (E.side) n = [n[0] * E.side, n[1] * E.side]; else if ((m[0] - cen[0]) * n[0] + (m[1] - cen[1]) * n[1] < 0) n = [-n[0], -n[1]];
+        g += T(X(m[0]) + n[0] * fs * 0.9, Y(m[1]) + n[1] * fs * 0.9 + fs * 0.35, E.t, fs * 0.9, E.c || "#E5484D", 900); } });
+    (o.dims || []).forEach((D) => { const m = [(D.a[0] + D.b[0]) / 2, (D.a[1] + D.b[1]) / 2], d = [D.b[0] - D.a[0], D.b[1] - D.a[1]], L = Math.hypot(...d) || 1; let n = [-d[1] / L, d[0] / L]; if (D.side) n = [n[0] * D.side, n[1] * D.side]; else if ((m[0] - cen[0]) * n[0] + (m[1] - cen[1]) * n[1] < 0) n = [-n[0], -n[1]];
+      g += T(X(m[0]) + n[0] * fs * 1.0, Y(m[1]) + n[1] * fs * 1.0 + fs * 0.35, D.t, fs * 0.85, "#23264A", 800); });
+    (o.vd || []).forEach((V) => { g += `<circle cx="${f(X(V.p[0]))}" cy="${f(Y(V.p[1]))}" r="${f(fs * 0.3)}" fill="${V.c || "#0F9D8A"}" stroke="#fff" stroke-width="${f(sw * 0.8)}"/>`; if (V.t) g += T(X(V.p[0]) + fs * 0.6, Y(V.p[1]) - fs * 0.4, V.t, fs * 0.85, V.c || "#0F9D8A"); });
+    (o.caps || []).forEach((C) => (g += T(X(C.at[0]), Y(C.at[1]) + fs * 0.35, C.t, fs * (C.s || 1), C.c || "#23264A", 900)));
+    return g + "</svg>";
+  },
   // a cylinder of radius r and height h, standing up, seen from slightly above
   cyl(o, px = 300) {
     const { r, h } = o.cyl, A = o.aspect || 1.0, W = px * A, H = px, fs = Math.max(13, px / 15), sw = Math.max(2, px / 120), f = (v) => v.toFixed(1), e = Math.sin(((o.el != null ? o.el : 22) * Math.PI) / 180);
@@ -766,6 +791,7 @@ Object.assign(EXTRA_GRAPHS, {
   },
 });
 const SOLID = (o) => ({ solid: o });
+const NET = (o) => ({ net: o });
 // builders: a cuboid (length along x, width along y, height up), a right prism from a polygon in the x–z plane extruded along y, a pyramid
 const CUBOID3 = (l, w, h) => ({ v: [[0, 0, 0], [l, 0, 0], [l, w, 0], [0, w, 0], [0, 0, h], [l, 0, h], [l, w, h], [0, w, h]], f: [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]] });
 const AREA2 = (p) => p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0) / 2;

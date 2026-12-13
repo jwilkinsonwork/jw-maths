@@ -746,6 +746,14 @@ o("U14-L1", "m", "0-yellow-0", "drop", why="the same skill as 0-green-0"); o("U1
 o("U14-L1", "m", "1-yellow-0", "one", 1, mv="easy", why="one idea: one rectangle per side"); o("U14-L1", "m", "1-yellow-1", "one", 1); o("U14-L1", "m", "1-yellow-2", "one", 1)
 o("U14-L1", "h", "0-red-0", "one", 2, why="find the number of sides, then the edges"); o("U14-L1", "h", "0-red-1", "one", 2, why="find the number of sides, then the vertices"); o("U14-L1", "h", "0-red-2", "drop", why="the same skill as the stepped prism question")
 o("U14-L1", "h", "1-red-0", "drop", why="the same skill as 0-red-0"); o("U14-L1", "h", "1-red-1", "one", 2, why="faces − 1 sides, then name the polygon"); o("U14-L1", "h", "1-red-2", "one", 2, why="substitute into F + V − E = 2, then solve")
+# U14-L2 Nets of cubes
+o("U14-L2", "*", "x-", "drop", why=DUP)
+o("U14-L2", "e", "0-green-0", "one", 1); o("U14-L2", "e", "0-green-1", "drop", why="the same skill as 0-green-0"); o("U14-L2", "e", "0-green-2", "drop", why="the same skill as 0-green-0")
+o("U14-L2", "e", "1-green-0", "one", 1); o("U14-L2", "e", "1-green-1", "drop", why="the same skill as 1-green-0"); o("U14-L2", "e", "1-green-2", "one", 1)
+o("U14-L2", "m", "0-yellow-0", "one", 1, mv="easy", why="one step: edge × edge"); o("U14-L2", "m", "0-yellow-1", "drop", why="the same skill as the stepped net-area question"); o("U14-L2", "m", "0-yellow-2", "one", 1)
+o("U14-L2", "m", "1-yellow-0", "one", 1, mv="easy", why="one step: 7 − n"); o("U14-L2", "m", "1-yellow-1", "drop", why="a fact to recall, not a skill"); o("U14-L2", "m", "1-yellow-2", "one", 1)
+o("U14-L2", "h", "0-red-0", "drop", why="the same skill as the stepped net-area question"); o("U14-L2", "h", "0-red-1", "drop", why="the same skill as the stepped edge question"); o("U14-L2", "h", "0-red-2", "drop", why="the same skill as the stepped card question")
+o("U14-L2", "h", "1-red-0", "one", 2, why="24 square edges, 10 used by the folds, then pair up the rest"); o("U14-L2", "h", "1-red-1", "one", 1, mv="medium", why="one idea: the two flaps are opposite"); o("U14-L2", "h", "1-red-2", "one", 2, why="find the opposite square, then 7 − it")
 
 def ruling(lid, lv, s):
     for r in OVR + R:
@@ -3050,6 +3058,36 @@ def s_U14L1_pyrv():
         "Take away the apex to find the sides of the base. Edges = round the base + up to the apex.", f"{n + 1} − 1 = {n} sides. Edges = {n} + {n} = {2 * n}.", wd=1)
 STEPS2.update({"U14-L1": [(s_U14L1_prism, "medium"), (s_U14L1_pyrv, "medium"), (s_U14L1_pyr, "medium"), (s_U14L1_euler, "hard"), (s_U14L1_diff, "hard")]})
 GENS2.update({"U14-L1": [(j_U14L1_faces, "medium"), (j_U14L1_euler, "hard")]})
+def s_U14L2_area():
+    a = rng.choice(range(2, 13)); q = f"A cube has edges {a} cm long. Find the area of its net."
+    if 6 * a * a in nums_in(q): return None
+    return STP("st-U14L2-area", 1, q, [("Area of one square (cm²)", a * a, f"{a} × {a}")], ("Area of the net (cm²)", 6 * a * a), "6*s[0]",
+        "The net is 6 squares, each edge × edge.", f"{a} × {a} = {a * a} cm². 6 × {a * a} = {6 * a * a} cm².", wd=1)
+def s_U14L2_edge():
+    a = rng.choice(range(2, 16)); q = f"The total area of a net of a cube is {6 * a * a} cm². How long is each edge of the cube?"
+    if a in nums_in(q): return None
+    return STP("st-U14L2-edge", 1, q, [("Area of one square (cm²)", a * a, f"{6 * a * a} ÷ 6")], ("Edge (cm)", a), "Math.sqrt(s[0])",
+        "Share the area between the 6 squares, then find the side of one square.", f"{6 * a * a} ÷ 6 = {a * a} cm², and {a} × {a} = {a * a}, so the edge is {a} cm.", wd=1)
+def s_U14L2_card():
+    a = rng.choice(range(2, 9)); p = rng.choice(range(3 * a, 5 * a + 1)); w = rng.choice(range(2 * a + 1, 4 * a + 1))
+    if p * w <= 6 * a * a: return None
+    q = f"A cube with edges {a} cm is made from a net cut from a {p} cm by {w} cm sheet of card. What area of card is wasted?"
+    if p * w - 6 * a * a in nums_in(q): return None
+    return STP("st-U14L2-card", 1, q, [("Area of the card (cm²)", p * w, f"{p} × {w}"), ("Area of the net (cm²)", 6 * a * a, f"6 × {a} × {a}")], ("Wasted (cm²)", p * w - 6 * a * a), "s[0]-s[1]",
+        "Card area − net area.", f"Card: {p} × {w} = {p * w} cm². Net: 6 × {a * a} = {6 * a * a} cm². Wasted: {p * w} − {6 * a * a} = {p * w - 6 * a * a} cm².", wd=1)
+def j_U14L2_area():
+    who = rng.choice(NAMES); a = rng.choice(range(2, 11)); right = rng.random() < 0.5; c = 6 * a * a if right else rng.choice([4 * a * a, 6 * a, 12 * a])
+    q = f"{who} says the net of a cube with edges {a} cm has an area of {c} cm². Is {who} right? What is the area of one face?"
+    if a * a in nums_in(q) or c == 6 * a * a and not right: return None
+    return J("j-U14L2-area", 1, q, right, "One face (cm²)", a * a, f"One face: {a} × {a} = {a * a} cm². The net: 6 × {a * a} = {6 * a * a} cm², so {who} is {'right' if right else 'wrong'}.", "A net of a cube has 6 square faces.")
+def j_U14L2_double():
+    who = rng.choice(NAMES); a = rng.choice(range(2, 8)); right = rng.random() < 0.5; m = 4 if right else 2
+    q = f"A cube has edges {a} cm. {who} says that doubling the edge multiplies the area of its net by {m}. Is {who} right? Find the area of the net when the edge is {2 * a} cm."
+    v = 6 * (2 * a) ** 2
+    if v in nums_in(q): return None
+    return J("j-U14L2-double", 2, q, right, "Area (cm²)", v, f"Edge {a}: 6 × {a * a} = {6 * a * a} cm². Edge {2 * a}: 6 × {4 * a * a} = {v} cm², which is 4 times as big: {who} is {'right' if right else 'wrong'}.", "Work out both areas and compare.")
+STEPS2.update({"U14-L2": [(s_U14L2_area, "medium"), (s_U14L2_edge, "hard"), (s_U14L2_card, "hard")]})
+GENS2.update({"U14-L2": [(j_U14L2_area, "medium"), (j_U14L2_double, "hard")]})
 
 # ---------------- cross-topic problem solving: Unit 5 with Unit 4 (linear graphs) or area (a prerequisite of Lesson 8) ----------------
 def x_graph_bounds():

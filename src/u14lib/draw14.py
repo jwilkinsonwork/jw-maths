@@ -44,3 +44,69 @@ def npyramid(n, r=2.0, h=3.5, **o):
 
 def cylinder(r, h, rl=None, hl=None, **o):
     return solid(cyl={"r": r, "h": h}, **({"rl": rl} if rl else {}), **({"hl": hl} if hl else {}), **o)
+
+# ---------- nets ----------
+def sqnet(cells, labs=None, hl=None, **o):
+    d = {"cells": [list(c) for c in cells]}
+    if labs: d["labs"] = labs
+    if hl: d["hl"] = hl
+    d.update(o); return {"net": d}
+def _rot(p, a, d, t):
+    import math
+    v = [p[i] - a[i] for i in range(3)]; c, s = math.cos(t), math.sin(t)
+    cr = [d[1] * v[2] - d[2] * v[1], d[2] * v[0] - d[0] * v[2], d[0] * v[1] - d[1] * v[0]]; dt = sum(d[i] * v[i] for i in range(3))
+    return [a[i] + v[i] * c + cr[i] * s + d[i] * dt * (1 - c) for i in range(3)]
+def sqfold(cells, root=0):
+    """Fold a net of unit squares (cells [[col, row]], row down) like NETFOLD3/SQNET3. Returns (faces3d, edges3d):
+    faces3d[i] = the 4 folded corners of cell i; corners in flat order (c,r),(c+1,r),(c+1,r+1),(c,r+1) (row-down coordinates)."""
+    import math
+    at = {tuple(c): i for i, c in enumerate(cells)}; par = [None] * len(cells); hinge = [None] * len(cells); par[root] = -1; q = [root]
+    while q:
+        i = q.pop(0); cx, cy = cells[i]
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            j = at.get((cx + dx, cy + dy))
+            if j is None or par[j] is not None: continue
+            par[j] = i
+            hinge[j] = [[cx + 1, -cy], [cx + 1, -cy + 1]] if dx == 1 else [[cx, -cy], [cx, -cy + 1]] if dx == -1 else [[cx, -cy], [cx + 1, -cy]] if dy == 1 else [[cx, -cy + 1], [cx + 1, -cy + 1]]
+            q.append(j)
+    rots = []
+    for j, (c, r) in enumerate(cells):
+        if par[j] == -1: rots.append(None); continue
+        a = [hinge[j][0][0], hinge[j][0][1], 0]; b = [hinge[j][1][0], hinge[j][1][1], 0]; L = math.dist(a, b); d = [(b[k] - a[k]) / L for k in range(3)]
+        cen = [c + 0.5, -r + 0.5, 0]
+        v = [cen[k] - a[k] for k in range(3)]; vz = d[0] * v[1] - d[1] * v[0]
+        rots.append((a, d, math.pi / 2 * (1 if vz >= 0 else -1)))
+    out = []
+    for j, (c, r) in enumerate(cells):
+        pts = []
+        for (x, y) in ((c, r), (c + 1, r), (c + 1, r + 1), (c, r + 1)):
+            p = [x, -y + 1, 0]
+            k = j
+            while k >= 0 and rots[k]:
+                p = _rot(p, *rots[k]); k = par[k]
+            pts.append([round(t, 6) for t in p])
+        out.append(pts)
+    return out
+def sqinfo(cells, root=0):
+    """centres, opposite pairs, whether it closes into a cube"""
+    F = sqfold(cells, root); C = [tuple(round(sum(p[k] for p in f) / 4, 3) for k in range(3)) for f in F]
+    ok = len(set(C)) == 6 and len(cells) == 6
+    opp = {i: j for i in range(len(C)) for j in range(len(C)) if i != j and abs(math.dist(C[i], C[j]) - 1) < 1e-6} if ok else {}
+    return {"ok": ok, "opp": opp, "F": F}
+def sqedge3(F, i, e):
+    """3-D endpoints of edge e of cell i: e = 0 top (row r), 1 right, 2 bottom, 3 left"""
+    a, b = F[i][e], F[i][(e + 1) % 4]; return tuple(sorted([tuple(round(t, 4) for t in a), tuple(round(t, 4) for t in b)]))
+def sqmeet(cells, i, e, root=0):
+    """the (cell, edge) that edge e of cell i joins when folded (excluding itself)"""
+    F = sqfold(cells, root); E = sqedge3(F, i, e)
+    return [(j, k) for j in range(len(cells)) for k in range(4) if (j, k) != (i, k if j == i else -9) and (j, k) != (i, e) and sqedge3(F, j, k) == E]
+def nets(items, gap=1.2, **o):
+    """several nets side by side: items [(cells, caption)], each shifted right; captions above"""
+    faces, caps, x = [], [], 0
+    for cells, cap in items:
+        mx = min(c for c, r in cells); my = min(r for c, r in cells); w = max(c for c, r in cells) - mx + 1
+        for c, r in cells:
+            c2, r2 = c - mx + x, r - my + 1
+            faces.append({"p": [[c2, r2], [c2 + 1, r2], [c2 + 1, r2 + 1], [c2, r2 + 1]]})
+        caps.append({"at": [x + w / 2, 0.3], "t": cap}); x += w + gap
+    d = {"faces": faces, "caps": caps}; d.update(o); return {"net": d}
