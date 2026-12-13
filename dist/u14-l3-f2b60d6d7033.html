@@ -5887,11 +5887,13 @@ Object.assign(EXTRA_GRAPHS, {
     let g = `<svg viewBox="0 0 ${f(W)} ${f(H)}" role="img" aria-label="Solid diagram" style="font-family:Nunito,sans-serif">`;
     const base = o.col || "#F2B33D", hf = new Set(o.hf || []), fc = o.fc || {};
     if (o.paint) { G.faces.forEach((F) => { const col = fc[F.i] || (hf.has(F.i) ? "#3E7BFA" : base);
-        g += `<path d="M${F.f.map((i) => P2[i].map(f).join(" ")).join(" L")} Z" fill="${F.front ? SHADE3(col, F.n) : fc[F.i] || hf.has(F.i) ? col : "#FBF3E2"}"${!F.front && (fc[F.i] || hf.has(F.i)) ? ' fill-opacity=".5"' : ""} stroke="#23264A" stroke-width="${f(sw * 1.1)}" stroke-linejoin="round" data-f="${F.i}"/>`;
+        g += `<path d="M${F.f.map((i) => P2[i].map(f).join(" ")).join(" L")} Z" fill="${F.front ? SHADE3(col, F.n) : fc[F.i] || hf.has(F.i) ? col : "#F3DDB0"}" fill-opacity="${o.glass === false ? (F.front || !(fc[F.i] || hf.has(F.i)) ? 1 : 0.5) : F.front ? 0.45 : 0.3}" stroke="${o.glass === false ? "#23264A" : "none"}" stroke-width="${f(sw * 1.1)}" stroke-linejoin="round" data-f="${F.i}"/>`;
         if (o.flabs && o.flabs[F.i]) { const m = F.f.reduce((s, i) => [s[0] + P2[i][0] / F.f.length, s[1] + P2[i][1] / F.f.length], [0, 0]); g += T(m[0], m[1] + fs * 0.35, o.flabs[F.i], fs * 0.9, "#23264A", 900); } });
+      if (o.glass !== false) G.faces.forEach((F) => (g += `<path d="M${F.f.map((i) => P2[i].map(f).join(" ")).join(" L")} Z" fill="none" stroke="#23264A" stroke-width="${f(sw * (F.front ? 1.1 : 0.8))}" stroke-opacity="${F.front ? 1 : 0.6}"${F.front ? "" : ` stroke-dasharray="${f(sw * 2.6)} ${f(sw * 2)}"`} stroke-linejoin="round"/>`));
       return g + "</svg>"; }
     G.faces.forEach((F) => { if (!F.front) return; const col = fc[F.i] || (hf.has(F.i) ? "#3E7BFA" : base);
       g += `<path d="M${F.f.map((i) => P2[i].map(f).join(" ")).join(" L")} Z" fill="${SHADE3(col, F.n)}" fill-opacity="${o.op != null ? o.op : 0.9}" stroke="none" data-f="${F.i}"/>`; });
+    (o.extra || []).forEach((X) => { const pr = VIEW3(az, el); g += `<path d="M${X.p.map((q) => { const sp = pr(q); return f(ox + (sp[0] - x0) * k) + " " + f(oy + (sp[1] - y0) * k); }).join(" L")} Z" fill="${X.fill || "#E5484D"}" fill-opacity="${X.op != null ? X.op : 0.6}" stroke="${X.stroke || X.fill || "#E5484D"}" stroke-width="${f(sw * 1.2)}" stroke-linejoin="round"/>`; });
     const he = new Set((o.he || []).map(([i, j]) => (i < j ? `${i}-${j}` : `${j}-${i}`)));
     G.edges.forEach((E) => { if (E.seam) return; const a = P2[E.a], b = P2[E.b], hl = he.has(`${E.a}-${E.b}`); if (E.hidden && o.hidden === false && !hl) return;
       g += `<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="${hl ? "#E5484D" : "#23264A"}" stroke-width="${f(sw * (hl ? 1.9 : E.hidden ? 0.9 : 1.3))}" stroke-linecap="round"${E.hidden ? ` stroke-dasharray="${f(sw * 2.6)} ${f(sw * 2)}"` : ""} opacity="${E.hidden && !hl ? 0.7 : 1}"/>`; });
@@ -5908,7 +5910,7 @@ Object.assign(EXTRA_GRAPHS, {
     if (o.fold != null && o.cells) { const sh = NETFOLD3(SQNET3(o.cells, o.root || 0), o.fold), fc = {}; (o.hl || []).forEach((i) => (fc[i] = "#3E7BFA")); Object.assign(fc, o.fc || {});
       return EXTRA_GRAPHS.solid({ ...sh, paint: true, auto: true, fc, flabs: o.labs, az: o.az != null ? o.az : -30, el: o.el != null ? o.el : 34, aspect: o.aspect }, px); }
     const faces = o.faces ? o.faces.map((F) => F.p) : o.cells.map(([c, r]) => [[c, r], [c + 1, r], [c + 1, r + 1], [c, r + 1]]);
-    const all = [].concat(...faces).concat((o.caps || []).map((c) => c.at)), A = o.aspect || 1.25, W = px * A, H = px, fs = Math.max(13, px / 15) * (o.fsz || 1), sw = Math.max(2, px / 120), f = (v) => v.toFixed(1);
+    const all = [].concat(...faces).concat((o.caps || []).map((c) => c.at)).concat(o.bounds ? [[o.bounds[0], o.bounds[1]], [o.bounds[2], o.bounds[3]]] : []), A = o.aspect || 1.25, W = px * A, H = px, fs = Math.max(13, px / 15) * (o.fsz || 1), sw = Math.max(2, px / 120), f = (v) => v.toFixed(1);
     const x0 = Math.min(...all.map((p) => p[0])), x1 = Math.max(...all.map((p) => p[0])), y0 = Math.min(...all.map((p) => p[1])), y1 = Math.max(...all.map((p) => p[1])), pad = fs * (o.pad != null ? o.pad : o.dims && o.dims.length ? 2.7 : 1.6);
     const k = Math.min((W - 2 * pad) / ((x1 - x0) || 1), (H - 2 * pad) / ((y1 - y0) || 1)), ox = (W - (x1 - x0) * k) / 2, oy = (H - (y1 - y0) * k) / 2, X = (x) => ox + (x - x0) * k, Y = (y) => oy + (y - y0) * k;
     const T = (x, y, t, sz, col, wt = 900) => `<text x="${f(x)}" y="${f(y)}" font-size="${f(sz)}" text-anchor="middle" fill="${col}" font-weight="${wt}" stroke="#fff" stroke-width="${f(sz / 5)}" paint-order="stroke">${esc(String(t))}</text>`;
@@ -5943,6 +5945,8 @@ Object.assign(EXTRA_GRAPHS, {
   },
 });
 const SOLID = (o) => ({ solid: o });
+// a frustum (a square-based pyramid with its top cut off): bottom side b, top side t, height h, same vertex order as CUBOID3
+const FRUSTUM3 = (b, t, h) => { const d = (b - t) / 2; return { v: [[0, 0, 0], [b, 0, 0], [b, b, 0], [0, b, 0], [d, d, h], [d + t, d, h], [d + t, d + t, h], [d, d + t, h]], f: [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]] }; };
 const NET = (o) => ({ net: o });
 // builders: a cuboid (length along x, width along y, height up), a right prism from a polygon in the x–z plane extruded along y, a pyramid
 const CUBOID3 = (l, w, h) => ({ v: [[0, 0, 0], [l, 0, 0], [l, w, 0], [0, w, 0], [0, 0, h], [l, 0, h], [l, w, h], [0, w, h]], f: [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]] });
@@ -8358,7 +8362,7 @@ const MIRRORSEND = (() => {
   return { set(x) { if (RT.ok) return; if (x && !on) { on = true; last = ""; tick(); } else if (!x && on) { on = false; clearTimeout(tm); } }, view };
 })();
 // ---------- error reports: anything that goes wrong is sent to the live class script, so the teacher sees what failed, where and on which device ----------
-const BUILD = "2026-12-13 16:54";
+const BUILD = "2026-12-13 17:15";
 const REPORT = (() => {
   const seen = {}; let n = 0;
   function send(msg, detail) {

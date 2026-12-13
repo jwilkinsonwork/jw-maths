@@ -735,8 +735,9 @@ Object.assign(EXTRA_GRAPHS, {
     let g = `<svg viewBox="0 0 ${f(W)} ${f(H)}" role="img" aria-label="Solid diagram" style="font-family:Nunito,sans-serif">`;
     const base = o.col || "#F2B33D", hf = new Set(o.hf || []), fc = o.fc || {};
     if (o.paint) { G.faces.forEach((F) => { const col = fc[F.i] || (hf.has(F.i) ? "#3E7BFA" : base);
-        g += `<path d="M${F.f.map((i) => P2[i].map(f).join(" ")).join(" L")} Z" fill="${F.front ? SHADE3(col, F.n) : fc[F.i] || hf.has(F.i) ? col : "#FBF3E2"}"${!F.front && (fc[F.i] || hf.has(F.i)) ? ' fill-opacity=".5"' : ""} stroke="#23264A" stroke-width="${f(sw * 1.1)}" stroke-linejoin="round" data-f="${F.i}"/>`;
+        g += `<path d="M${F.f.map((i) => P2[i].map(f).join(" ")).join(" L")} Z" fill="${F.front ? SHADE3(col, F.n) : fc[F.i] || hf.has(F.i) ? col : "#F3DDB0"}" fill-opacity="${o.glass === false ? (F.front || !(fc[F.i] || hf.has(F.i)) ? 1 : 0.5) : F.front ? 0.45 : 0.3}" stroke="${o.glass === false ? "#23264A" : "none"}" stroke-width="${f(sw * 1.1)}" stroke-linejoin="round" data-f="${F.i}"/>`;
         if (o.flabs && o.flabs[F.i]) { const m = F.f.reduce((s, i) => [s[0] + P2[i][0] / F.f.length, s[1] + P2[i][1] / F.f.length], [0, 0]); g += T(m[0], m[1] + fs * 0.35, o.flabs[F.i], fs * 0.9, "#23264A", 900); } });
+      if (o.glass !== false) G.faces.forEach((F) => (g += `<path d="M${F.f.map((i) => P2[i].map(f).join(" ")).join(" L")} Z" fill="none" stroke="#23264A" stroke-width="${f(sw * (F.front ? 1.1 : 0.8))}" stroke-opacity="${F.front ? 1 : 0.6}"${F.front ? "" : ` stroke-dasharray="${f(sw * 2.6)} ${f(sw * 2)}"`} stroke-linejoin="round"/>`));
       return g + "</svg>"; }
     G.faces.forEach((F) => { if (!F.front) return; const col = fc[F.i] || (hf.has(F.i) ? "#3E7BFA" : base);
       g += `<path d="M${F.f.map((i) => P2[i].map(f).join(" ")).join(" L")} Z" fill="${SHADE3(col, F.n)}" fill-opacity="${o.op != null ? o.op : 0.9}" stroke="none" data-f="${F.i}"/>`; });
