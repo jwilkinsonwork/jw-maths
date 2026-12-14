@@ -115,3 +115,19 @@
   throws there and the state comes up empty: always test the live view in an iframe inside the lesson.
 - Drive: 100 lessons + manifest 1krMS5ie4shAN3IlrF5TYae5v8uCXbLaE; 101 superseded files trashed. Older duplicate versions
   from earlier releases are still in the folder (harmless; the manifest names the live ones).
+
+## 14 Dec 2026 (pm): single-student screen locks; units always in number order (all 100 lessons + home)
+- Locks (lesson.html): mon/lk {on,at} is still the whole-class lock. New mon/lks {"h<mtHash(CLS|name)>": 1 locked alone | 0 left
+  unlocked while the class is locked} + mon/lksAt (kept fresh every minute by the teacher's page; stale after 2½ min, like lk).
+  Student: lks[me] wins over lk. CC.ind on the teacher side; ccLockOne(cls,name,lock); ccLock(on) clears lks (fresh start).
+  Teacher refresh restores both. Live screens wall: a padlock on each tile (span[data-lk] inside the tile button, so mouse only),
+  "🔒 Lock / 🔓 Unlock this screen" in the large view (keyboard route), 🔒 next to locked names in the list; the wall's existing
+  data-cc="lock" button is the lock-all. Labels: "Lock all screens · n locked" / "Unlock all screens · m:ss · n left unlocked".
+  Tests: /tmp/bu/tlock2.py (3 students; tile, lock all, unlock one, large view, both refreshes), /tmp/bu/tcc2.py (old class lock).
+  Restart /tmp/bu/mock.py before each run, or students from earlier runs give duplicate tiles.
+- Unit order: HOME.unitSort (home.js) sorts units by year, then the lowest unit number in their lesson ids, whatever the
+  Lessons-tab order. Used by the student home page (and "All lessons", progress chart), staff Lessons library and Teach tab.
+  Unit drag / ▲▼ removed from the Lessons library (lessons within a unit still move). The unit the student is on
+  (latest lesson) opens first in All lessons and is the chart's starting unit.
+  NB for Year 7/9: lesson ids must not clash with Year 8's (U1-L1 is taken) — the sort, pid() and the manifest key on the id.
+- Drive: 100 lessons + home 64e7cd2258da + manifest 1Bte9_hVPlPKEn0TGr6-nK1zsHPr5O7Eg; this morning's 101 + old home trashed.

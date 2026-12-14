@@ -42,6 +42,9 @@ const HOME = (() => {
   const CAT = (window.JW_CATALOGUE || []); // the lessons built into this page's engine, listed even if the script doesn't answer
   const pid = (id) => { const k = String(id || "").toLowerCase().replace(/\s+/g, "-"), m = k.match(/u\d+-?l\d+/); return m ? m[0].replace(/(u\d+)-?(l\d+)/, "$1-$2") : k; }; // "Y8-U5-L1", "U5 L1" and "u5-l1" are the same lesson
   const inside = (id) => { const k = pid(id); return k in PAGES || CAT.some((c) => pid(c.id) === k); };
+  // units always in the scheme's order: by year, then unit number (from the lesson ids: U1-L3 is unit 1), whatever order lessons were published or saved in
+  const unitRank = (u) => { const ls = u.ls || [], yr = +((String(u.name || "").match(/Year\s*(\d+)/i) || [])[1] || (ls[0] && ls[0].year) || 99), ns = ls.map((x) => +((pid(x.id).match(/^u(\d+)-/) || [])[1] || 999)); return [yr, ns.length ? Math.min(...ns) : 999]; };
+  const unitSort = (units) => { const r = new Map(units.map((u, i) => [u, unitRank(u).concat(i)])); return units.sort((a, b) => { const x = r.get(a), y = r.get(b); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; }); };
   // the lesson pages come from Firebase Hosting (built for a whole school opening them at once); the live class script is the fallback
   const GH = window.JW_PAGES || "", GHF = {}, within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("no answer in " + ms / 1000 + " s")), ms))]);
   const ghNote = (e) => { try { const k = "jw-gh-note", d = new Date().toDateString(); if (localStorage.getItem(k) === d) return; localStorage.setItem(k, d); } catch (x) { /* note it anyway */ } post({ t: "err", where: "home", v: window.JWBUILT || "", msg: "Firebase Hosting not reachable, used the script: " + String((e && e.message) || e).slice(0, 120), detail: "", who: "", ua: navigator.userAgent }).catch(() => {}); };
@@ -274,7 +277,8 @@ const HOME = (() => {
     const byClass = L.filter((x) => CLx[x.id]).sort((a, b) => CLx[b.id].at - CLx[a.id].at), latest = byClass[0] || L.find((x) => status(x.id)[0] !== "done") || null;
     const missed = P ? [] : byClass.filter((x) => x !== latest && status(x.id)[0] === "new"); // lessons their class has done that they haven't
     const units = []; L.forEach((x) => { let u = units.find((v) => v.name === (x.unit || "Lessons")); if (!u) units.push((u = { name: x.unit || "Lessons", ls: [], last: 0 })); u.ls.push(x); u.last = Math.max(u.last, CLx[x.id] ? CLx[x.id].at : 0); });
-    units.sort((a, b) => b.last - a.last); // the unit they're on first; lessons stay in the order saved in the Lessons tab
+    unitSort(units); // Unit 1, Unit 2, … in order; lessons stay in the order saved in the Lessons tab
+    units.cur = latest ? (units.find((u) => u.ls.includes(latest)) || {}).name || "" : ""; // the unit they're on: opened first in the lists
     const openBtn = (x, k) => { if (P) return ""; const label = k === "done" ? "Look again" : k === "going" ? "Carry on" : "Open"; return inside(x.id) ? `<button type="button" class="opn" data-open="${E(x.id)}">${label}</button>` : `<a class="opn" href="${E(x.url)}" target="_blank" rel="noopener">${label}</a>`; };
     const bqRow = (x) => { const b = bqState(x); if (!b || (b.k === "later" && !b.tries.length && !/\d/.test(b.label))) return ""; return `<button type="button" class="bq ${b.k}" data-bq="${E(x.id)}"${!b.open && !b.tries.length ? " disabled" : ""}>✎ ${E(P && b.open ? (b.tries.length ? "Book question: not right yet" : "Book question: not answered yet") : b.label)}</button>`; };
     return { P, L, CLx, latest, missed, units, openBtn, bqRow };
@@ -379,13 +383,13 @@ const HOME = (() => {
   function lessonsView() {
     NAV = "all";
     const { P, L, CLx, latest, units, openBtn, bqRow } = homeData();
-    page(`<section class="hello2"><div><h1>All ${P ? "their" : "your"} lessons</h1><p>${P ? "Every lesson for their class, newest unit first." : "Every lesson for your class, newest unit first. Search, or show only the ones you haven't finished."}</p></div></section>
+    page(`<section class="hello2"><div><h1>All ${P ? "their" : "your"} lessons</h1><p>${P ? "Every lesson for their class, unit by unit." : "Every lesson for your class, unit by unit. Search, or show only the ones you haven't finished."}</p></div></section>
       ${L.length ? `<section class="all"><div class="allh"><span></span><div class="lfil"><input type="search" data-q placeholder="Search lessons" aria-label="Search lessons">${units.length > 1 ? `<select data-u aria-label="Unit"><option value="">All units</option>${units.map((u) => `<option>${E(u.name)}</option>`).join("")}</select>` : ""}<div class="seg">${[["", "All"], ["new", "Not started"], ["going", "In progress"], ["done", "Handed in"]].map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${k === ""}">${l}</button>`).join("")}</div></div></div><div data-list></div></section>`
         : `<section class="card msg">${P ? "There are no lessons listed yet." : "Your teacher hasn't put any lessons here yet. Open your lesson from the menu: you're already signed in."}</section>`}`, me);
     const list = app.querySelector("[data-list]"), F = { q: "", u: "", k: "" };
     const drawList = () => { if (!list) return; const q = F.q.toLowerCase(); let n = 0;
       list.innerHTML = units.filter((u) => !F.u || u.name === F.u).map((u, ui) => { const ls = u.ls.filter((x) => (!F.k || status(x.id)[0] === F.k) && (!q || `${x.id} ${x.title} ${x.unit}`.toLowerCase().includes(q))); n += ls.length; if (!ls.length) return "";
-        return `<details class="unit"${ui === 0 || q || F.u || F.k ? " open" : ""}><summary><h3>${E(u.name)}</h3><span class="muted">${ls.length} lesson${ls.length === 1 ? "" : "s"}</span></summary><ol class="lessons">${ls.map((x) => { const [k, t] = status(x.id); return `<li class="${k}${x === latest ? " next" : ""}"><span class="num">${u.ls.indexOf(x) + 1}</span><span class="tt"><b>${E(x.title || x.id)}</b><small>${E(x.id)}${CLx[x.id] ? ` · class lesson ${day(CLx[x.id].at)}` : ""}</small>${bqRow(x)}</span><span class="st ${k}">${E(t)}</span>${openBtn(x, k) || "<span></span>"}</li>`; }).join("")}</ol></details>`; }).join("") || `<p class="empty">No lessons match.</p>`;
+        return `<details class="unit"${(units.cur ? u.name === units.cur : ui === 0) || q || F.u || F.k ? " open" : ""}><summary><h3>${E(u.name)}</h3><span class="muted">${ls.length} lesson${ls.length === 1 ? "" : "s"}</span></summary><ol class="lessons">${ls.map((x) => { const [k, t] = status(x.id); return `<li class="${k}${x === latest ? " next" : ""}"><span class="num">${u.ls.indexOf(x) + 1}</span><span class="tt"><b>${E(x.title || x.id)}</b><small>${E(x.id)}${CLx[x.id] ? ` · class lesson ${day(CLx[x.id].at)}` : ""}</small>${bqRow(x)}</span><span class="st ${k}">${E(t)}</span>${openBtn(x, k) || "<span></span>"}</li>`; }).join("")}</ol></details>`; }).join("") || `<p class="empty">No lessons match.</p>`;
       list.querySelectorAll("[data-bq]").forEach((b) => (b.onclick = () => bookQuestion(L.find((x) => x.id === b.dataset.bq))));
       list.querySelectorAll("[data-open]").forEach((b) => (b.onclick = () => openLesson(L.find((x) => x.id === b.dataset.open), "student")));
       list.querySelectorAll("[data-rlopen]").forEach((b) => (b.onclick = () => { const [id, k] = b.dataset.rlopen.split("|"), x = L.find((l) => l.id === id); if (x) openLesson(Object.assign({}, x, { relearn: k }), "student"); })); };
@@ -436,8 +440,8 @@ const HOME = (() => {
     return out.filter((u) => u.ls.length);
   }
   function chartHTML(units) {
-    units = chartUnits(units); if (!hasStats() || !units.length) return "";
-    if (!CH.u || !units.some((u) => u.name === CH.u)) CH.u = units[0].name;
+    const cur0 = units.cur; units = chartUnits(units); if (!hasStats() || !units.length) return "";
+    if (!CH.u || !units.some((u) => u.name === CH.u)) CH.u = cur0 && units.some((u) => u.name === cur0) ? cur0 : units[0].name; // the unit they're on
     return `<section class="progress"><div class="ph"><h2>${me.parent ? "Their progress" : "My progress"}</h2><div class="pf">${units.length > 1 ? `<select data-pu aria-label="Unit">${units.map((u) => `<option${u.name === CH.u ? " selected" : ""}>${E(u.name)}</option>`).join("")}</select>` : ""}<div class="seg" role="group" aria-label="Which answers"><button type="button" data-pm="first" aria-pressed="${!CH.final}">First try</button><button type="button" data-pm="final" aria-pressed="${CH.final}">Final answers</button></div></div></div>
       <p class="muted" data-pexp></p><div class="pchart" data-pchart></div></section>`;
   }
@@ -1170,5 +1174,5 @@ const HOME = (() => {
     } catch (e) { lm.textContent = ""; host.innerHTML = `<div class="lesson-wait"><p><b>The lesson didn't open.</b><br>Lots of people may be opening it at once. Wait a few seconds, then try again.</p><button type="button" class="primary" data-again>Try again</button></div>`;
       host.querySelector("[data-again]").onclick = () => { close(); openLesson(x, view); }; }
   }
-  return { loading, lessonQ, brand: (px) => BRAND(px || 30), mark: (px) => MARK(px || 36), split, pwBox, relaunch, start, access, page, waitBar, get, post, E, when, day, lnum, first, openLesson, hsWrite, darkBtn, reloadBtn, pagesReady: () => pages.then(() => PAGES), catalogue: () => CAT, pid, inside, diagGroup, revItems, revId };
+  return { loading, lessonQ, brand: (px) => BRAND(px || 30), mark: (px) => MARK(px || 36), split, pwBox, relaunch, start, access, page, waitBar, get, post, E, when, day, lnum, first, openLesson, hsWrite, darkBtn, reloadBtn, pagesReady: () => pages.then(() => PAGES), catalogue: () => CAT, pid, inside, unitSort, diagGroup, revItems, revId };
 })();

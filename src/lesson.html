@@ -811,6 +811,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .cc-tile.st-on { border-color: #1F8A5B; } .cc-tile.st-idle { border-color: #C98A00; } .cc-tile.st-away { border-color: #C0392B; box-shadow: 0 0 0 2px #C0392B; } .cc-tile.st-off { opacity: .55; }
 .cc-h { display: flex; align-items: center; gap: 7px; padding: 6px 10px; background: #F3F6F7; border-bottom: 1px solid #E1E8EA; }
 .cc-h b { font-size: 14px; } .cc-h .cc-st { margin-left: auto; font-size: 12px; font-weight: 700; color: #5B6E73; white-space: nowrap; }
+.cc-h .cc-lkb { flex: none; font-size: 15px; line-height: 1; padding: 4px 6px; border-radius: 6px; border: 1px solid #C9D3D6; background: #fff; cursor: pointer; }
+.cc-h .cc-lkb:hover { border-color: var(--pet, #0F3D45); } .cc-h .cc-lkb.on { background: #C0392B; border-color: #C0392B; }
+.cc-tile.lkd .cc-host { filter: saturate(.5) brightness(.92); }
 .cc-h .dot { width: 9px; height: 9px; border-radius: 50%; background: #9AA9AD; flex: none; }
 .st-on .cc-h .dot { background: #1F8A5B; } .st-idle .cc-h .dot { background: #C98A00; } .st-away .cc-h .dot { background: #C0392B; } .st-away .cc-h .cc-st { color: #C0392B; } .st-idle .cc-h .cc-st { color: #9A6A00; } .st-on .cc-h .cc-st { color: #1F8A5B; }
 .cc-host { display: block; flex: none; position: relative; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; background: #F3F6F7; } /* a screen's real shape once it arrives */
@@ -2679,27 +2682,46 @@ function openPrint() {
   });
 }
 // ---------- teacher: bring the whole class to one place, and lock / unlock their screens (through the live database) ----------
-const CC = { lk: 0, since: 0, keepT: null, tickT: null, resumed: false };
+const CC = { lk: 0, since: 0, keepT: null, tickT: null, resumed: false, ind: {} }; // ind: single students' screens, "h<hash>": 1 locked on its own, 0 left unlocked while the class is locked
+const ccH = (cls, name) => "h" + mtHash(String(cls || "").toUpperCase() + "|" + String(name || "").trim());
+const ccLockedFor = (h) => CC.ind[h] === 1 || (!!CC.lk && CC.ind[h] !== 0);
+const ccFresh = (t) => Math.abs(RT.now() - (t || 0)) < 150000; // a lock lasts 2½ minutes unless the teacher's page keeps it going
+function ccKeep() { // while anything is locked, the teacher's page says so every minute; if it stops (laptop closed) students unlock by themselves
+  clearInterval(CC.keepT); clearInterval(CC.tickT); CC.keepT = CC.tickT = null;
+  if (CC.lk || Object.keys(CC.ind).length) CC.keepT = setInterval(() => ccMon(CC.lk ? { lk: { on: 1, at: RT.TS }, lksAt: RT.TS } : { lksAt: RT.TS }), 60000);
+  if (CC.lk) CC.tickT = setInterval(ccSync, 1000);
+}
+const ccTell = () => document.dispatchEvent(new Event("cc-lock")); // the live screens wall redraws its lock buttons
 const ccOn = () => typeof STUDENT_ONLY !== "undefined" && !STUDENT_ONLY && !!liveKey() && typeof RT === "object" && RT.ok;
 const CC_SECS = { donow: "donow", kw: "kw", explore: "explore", ext: "ext", exit: "exit", tier: "practice" };
 function ccSlideSec() { const s = slides[cur]; if (!s) return ""; return s.part ? `p${s.part}` : CC_SECS[s.kind] || ""; }
 function ccToast(t, bad) { document.querySelectorAll(".cc-toast").forEach((x) => x.remove()); const d = document.createElement("div"); d.className = "cc-toast" + (bad ? " bad" : ""); d.setAttribute("role", "status"); d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 4000); }
 function ccSync() {
   const on = ccOn(); ["ccGo", "ccLock"].forEach((id) => { const b = document.getElementById(id); if (b) b.hidden = !on; });
-  const t = CC.lk ? Math.floor((Date.now() - CC.since) / 1000) : 0, lab = CC.lk ? `🔓 Unlock screens · ${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}` : "🔒 Lock screens";
-  document.querySelectorAll('[data-cc="lock"]').forEach((b) => { b.textContent = lab; b.classList.toggle("cc-on", !!CC.lk); b.setAttribute("aria-pressed", String(!!CC.lk)); });
-  if (on && !CC.resumed) { CC.resumed = true; RT.teacher().then((ok) => ok && RT.once(RT.root() + "/mon")).then((m) => { const lk = m && m.lk; if (lk && lk.on && Math.abs(RT.now() - (lk.at || 0)) < 150000 && !CC.lk) ccLock(true, true); }).catch(() => {}); } // a refresh while locked: carry on keeping it locked
+  const t = CC.lk ? Math.floor((Date.now() - CC.since) / 1000) : 0, iv = Object.values(CC.ind), n1 = iv.filter((v) => v === 1).length, n0 = iv.filter((v) => v === 0).length;
+  const lab = CC.lk ? `🔓 Unlock all screens · ${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}${n0 ? ` · ${n0} left unlocked` : ""}` : `🔒 Lock all screens${n1 ? ` · ${n1} locked` : ""}`;
+  document.querySelectorAll('[data-cc="lock"]').forEach((b) => { b.textContent = lab; b.classList.toggle("cc-on", !!CC.lk); b.setAttribute("aria-pressed", String(!!CC.lk)); b.title = CC.lk ? "Unlock every student's screen" : "Lock every student's screen while you explain. On 🖥 Live screens you can lock or unlock single students."; });
+  if (on && !CC.resumed) { CC.resumed = true; RT.teacher().then((ok) => ok && RT.once(RT.root() + "/mon")).then((m) => { // a refresh while screens are locked: carry on keeping them locked
+    if (!m) return; const lk = m.lk, ind = m.lks && ccFresh(m.lksAt) ? m.lks : null; if (!(lk && lk.on && ccFresh(lk.at)) && !ind) return;
+    if (lk && lk.on && ccFresh(lk.at)) { CC.lk = 1; CC.since = Date.now(); } if (ind) CC.ind = Object.assign({}, ind); ccKeep(); ccSync(); ccTell(); }).catch(() => {}); }
 }
 async function ccMon(o) {
   try { if (!(await RT.teacher())) { ccToast("Couldn't reach the live class. Open 📡 Live class and check your key (🔑).", true); return false; } await RT.update(RT.root() + "/mon", o); return true; }
   catch (e) { ccToast("Couldn't reach the live class. Check the internet connection and try again.", true); return false; }
 }
-async function ccLock(on, quiet) {
-  clearInterval(CC.keepT); clearInterval(CC.tickT); CC.lk = on ? 1 : 0; CC.since = Date.now(); ccSync();
-  if (on) { CC.keepT = setInterval(() => ccMon({ lk: { on: 1, at: RT.TS } }), 60000); CC.tickT = setInterval(ccSync, 1000); } // students unlock by themselves if this stops for 2½ minutes (laptop closed)
-  const ok = await ccMon({ lk: { on: on ? 1 : 0, at: RT.TS } });
-  if (!ok) { CC.lk = 0; clearInterval(CC.keepT); clearInterval(CC.tickT); ccSync(); return; }
-  if (!quiet) ccToast(on ? "🔒 Students' screens are locked. Press Unlock when you're done." : "🔓 Students' screens are unlocked.");
+async function ccLock(on, quiet) { // the whole class: starts afresh, so any single students locked or left unlocked go back with everyone
+  const was = { lk: CC.lk, since: CC.since, ind: CC.ind }; CC.lk = on ? 1 : 0; CC.since = Date.now(); CC.ind = {}; ccKeep(); ccSync(); ccTell();
+  const ok = await ccMon({ lk: { on: on ? 1 : 0, at: RT.TS }, lks: null, lksAt: RT.TS });
+  if (!ok) { Object.assign(CC, was); ccKeep(); ccSync(); ccTell(); return; }
+  if (!quiet) ccToast(on ? "🔒 Every student's screen is locked. To let one student carry on, unlock them on 🖥 Live screens." : "🔓 Every student's screen is unlocked.");
+}
+async function ccLockOne(cls, name, lock) { // one student: locked on their own, or left unlocked while the rest of the class is locked
+  const h = ccH(cls, name), was = Object.assign({}, CC.ind);
+  if (lock) { if (CC.lk) delete CC.ind[h]; else CC.ind[h] = 1; } else { if (CC.lk) CC.ind[h] = 0; else delete CC.ind[h]; }
+  ccKeep(); ccSync(); ccTell();
+  const ok = await ccMon({ lks: Object.keys(CC.ind).length ? Object.assign({}, CC.ind) : null, lksAt: RT.TS });
+  if (!ok) { CC.ind = was; ccKeep(); ccSync(); ccTell(); return false; }
+  ccToast(lock ? `🔒 ${name}'s screen is locked.` : `🔓 ${name}'s screen is unlocked${CC.lk ? ": everyone else stays locked" : ""}.`); return true;
 }
 async function ccSend(sec, q, lab) { if (await ccMon({ go: { sec: sec || "", q: q || "", lab: lab || "", at: RT.TS } })) ccToast(`📍 Everyone in this lesson has been taken to ${lab}.`); }
 function ccMenu(btn) {
@@ -2741,7 +2763,8 @@ function ccGoHere(g) {
 }
 function ccKeys(e) { if (document.querySelector(".lk-ov")) { e.preventDefault(); e.stopPropagation(); } }
 function ccLockApply() {
-  const lk = ccLast && ccLast.lk, on = !!(lk && lk.on && Math.abs(RT.now() - (lk.at || 0)) < 150000), ov = document.querySelector(".lk-ov");
+  const m = ccLast || {}, lk = m.lk, mine = state.name && m.lks && ccFresh(m.lksAt) ? m.lks[ccH(state.cls, state.name)] : undefined; // a choice for me alone beats the class lock
+  const on = mine === 1 ? true : mine === 0 ? false : !!(lk && lk.on && ccFresh(lk.at)), ov = document.querySelector(".lk-ov");
   if (on && !ov) {
     if (document.fullscreenElement && document.fullscreenElement !== document.documentElement) { try { document.exitFullscreen(); } catch (e) { /* fine */ } }
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
@@ -7345,7 +7368,7 @@ function openWall(cls0) {
   if (!studentBuilt) { studentBuilt = true; buildStudent(); }
   const ov = document.createElement("div"); ov.className = "mon-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Live screens");
   ov.innerHTML = `<div class="mon-h"><b class="t">🖥 Live screens · ${esc(L.id)}</b><span class="mon-who" data-who></span><label class="small" data-clsw>Class <select data-cls><option value="">All</option></select></label><span class="mon-size" data-sizew>Screens in a row <button type="button" data-cols="1" title="One big screen in each row">1</button><button type="button" data-cols="2" title="Two screens in each row">2</button><button type="button" data-cols="3" title="Three screens in each row">3</button></span><span class="mon-seg" data-vieww role="group" aria-label="View"><button type="button" data-view="tiles">Tiles</button><button type="button" data-view="grid">Grid</button></span><button type="button" data-cc="go" title="Take every student's screen to one part of the lesson">📍 Bring class</button><button type="button" data-cc="lock" title="Lock every student's screen while you explain">🔒 Lock screens</button><label class="small" data-sortw hidden>Sort <select data-sort><option value="name">Name</option><option value="red">Most red</option><option value="far">Furthest behind</option></select></label><span class="mon-sp"></span>
-    <button type="button" data-anbme hidden title="Put this student's work for the question they're on onto the board, with no name">🖼 Show on board</button><button type="button" data-back hidden>← All students</button><button type="button" data-prev hidden title="Previous student (← key)">◀</button><button type="button" data-next hidden title="Next student (→ key)">▶</button><button type="button" data-tune title="How fast students' screens update, and how smooth">⚙ Smoothness</button><button type="button" class="mon-x" data-x>✕ Close live screens</button></div>
+    <button type="button" data-lkme hidden>🔒 Lock this screen</button><button type="button" data-anbme hidden title="Put this student's work for the question they're on onto the board, with no name">🖼 Show on board</button><button type="button" data-back hidden>← All students</button><button type="button" data-prev hidden title="Previous student (← key)">◀</button><button type="button" data-next hidden title="Next student (→ key)">▶</button><button type="button" data-tune title="How fast students' screens update, and how smooth">⚙ Smoothness</button><button type="button" class="mon-x" data-x>✕ Close live screens</button></div>
     <div class="cc-prog" data-prog></div><div class="cc-grid"></div>
     <div class="gv" hidden><div class="gv-key"><span><i class="k1"></i>Right first time</span><span><i class="k2"></i>Right after a wrong try</span><span><i class="k3"></i>Tried, still wrong</span><span><i class="k4"></i>Waiting for marking</span><span><i class="k5"></i>Answered (no right or wrong)</span><span><i class="k0"></i>Not tried yet</span><span><i class="kn"></i>On this question now</span><span>The number is how many wrong tries.</span></div>
       <div class="gv-wrap"><div class="gv-box"><table class="gv-t"></table></div><aside class="gv-side"><p class="gv-empty"><b>Click a question</b> to see it, who's still wrong and the wrong answers they gave.</p><p class="gv-empty">A column turns red at the bottom when 40% or more of the students who've tried it are still wrong.</p></aside></div></div>
@@ -7488,7 +7511,10 @@ function openWall(cls0) {
       lpDraw(host, w);
     } else if (host._np) { npBox.innerHTML = ""; host._np = null; }
   }
-  function tileHead(uid) { const p = RTT.p[uid] || {}, [k, t] = rtStatus(p); return { k, html: `<i class="dot"></i><b>${esc(p.name || "")}</b><span class="cc-st">${t}${p.help ? " · ✋" : ""}</span>` }; }
+  function tileHead(uid) { const p = RTT.p[uid] || {}, [k, t] = rtStatus(p), lkd = ccLockedFor(ccH(p.cls, p.name));
+    return { k, lkd, html: `<i class="dot"></i><b>${esc(p.name || "")}</b><span class="cc-st">${t}${p.help ? " · ✋" : ""}</span><span class="cc-lkb${lkd ? " on" : ""}" data-lk title="${lkd ? "Unlock" : "Lock"} ${esc(p.name || "")}'s screen">${lkd ? "🔒" : "🔓"}</span>` }; }
+  function lockToggle(uid) { const p = RTT.p[uid]; if (!p || !p.name) return; ccLockOne(p.cls, p.name, !ccLockedFor(ccH(p.cls, p.name))).then(() => alive && sync()); }
+  const onLock = () => { if (alive) sync(); }; document.addEventListener("cc-lock", onLock); ccSync();
   function sync() { // tiles for everyone in view: new students get a screen, students who've gone lose theirs
     if (!alive) return; const list = ids();
     const cs = [...new Set(Object.values(RTT.p).map((p) => String(p.cls || "").toUpperCase()).filter(Boolean))].sort(), cur = sel.value || cls0 || "";
@@ -7498,18 +7524,18 @@ function openWall(cls0) {
     else { const e = grid.querySelector(".mon-empty"); if (e) e.remove(); }
     list.forEach((u, i) => {
       let t = grid.querySelector(`[data-id="${CSS.escape(u)}"]`);
-      if (!t) { t = document.createElement("button"); t.type = "button"; t.className = "cc-tile"; t.dataset.id = u; t.innerHTML = `<span class="cc-h"></span><span class="cc-host"></span>`; t.onclick = () => show(u); const w = attach(u); w.hosts.add(t.querySelector(".cc-host")); staleShow(w); mark(u, "full"); }
-      const h = tileHead(u); t.className = "cc-tile st-" + h.k; t.querySelector(".cc-h").innerHTML = h.html;
+      if (!t) { t = document.createElement("button"); t.type = "button"; t.className = "cc-tile"; t.dataset.id = u; t.innerHTML = `<span class="cc-h"></span><span class="cc-host"></span>`; t.onclick = (e) => { if (e.target.closest("[data-lk]")) return lockToggle(u); show(u); }; const w = attach(u); w.hosts.add(t.querySelector(".cc-host")); staleShow(w); mark(u, "full"); }
+      const h = tileHead(u); t.className = "cc-tile st-" + h.k + (h.lkd ? " lkd" : ""); t.querySelector(".cc-h").innerHTML = h.html;
       if (grid.children[i] !== t) grid.insertBefore(t, grid.children[i] || null);
     });
     barProgress(); if (view === "grid" && !focus) drawGrid();
-    if (focus) { $("[data-list]").innerHTML = list.map((u) => `<button type="button" class="mon-li st-${rtStatus(RTT.p[u])[0]}${u === focus ? " on" : ""}" data-id="${esc(u)}"><i></i>${esc(RTT.p[u].name)}</button>`).join(""); $("[data-list]").querySelectorAll("[data-id]").forEach((b) => (b.onclick = () => show(b.dataset.id)));
-      const p = RTT.p[focus], st = rtStatus(p), a = $("[data-away]"); $("[data-who]").innerHTML = p ? `<b>${esc(p.name)}</b> <span class="mon-chip st-${st[0]}">${st[1]}</span>` : "";
+    if (focus) { $("[data-list]").innerHTML = list.map((u) => `<button type="button" class="mon-li st-${rtStatus(RTT.p[u])[0]}${u === focus ? " on" : ""}" data-id="${esc(u)}"><i></i>${esc(RTT.p[u].name)}${ccLockedFor(ccH(RTT.p[u].cls, RTT.p[u].name)) ? " 🔒" : ""}</button>`).join(""); $("[data-list]").querySelectorAll("[data-id]").forEach((b) => (b.onclick = () => show(b.dataset.id)));
+      const p = RTT.p[focus], st = rtStatus(p), a = $("[data-away]"), lkb = $("[data-lkme]"), fl = p ? ccLockedFor(ccH(p.cls, p.name)) : false; lkb.textContent = fl ? "🔓 Unlock this screen" : "🔒 Lock this screen"; lkb.classList.toggle("cc-on", fl); $("[data-who]").innerHTML = p ? `<b>${esc(p.name)}</b> <span class="mon-chip st-${st[0]}">${st[1]}</span>` : "";
       a.hidden = !(st[0] === "away" || st[0] === "off" || (W[focus] && W[focus].v && W[focus].v.away)); if (!a.hidden) a.textContent = st[0] === "off" ? `${p ? p.name : "This student"} isn't connected to the lesson right now.` : `${p.name} isn't on the lesson right now: they've switched to another tab or window.`; }
   }
   function show(u) {
     if (focus && W[focus]) W[focus].hosts.delete(big);
-    focus = u || ""; focusEl.hidden = !focus; ["[data-back]", "[data-prev]", "[data-next]"].forEach((q) => ($(q).hidden = !focus)); $("[data-clsw]").hidden = !!focus; $("[data-vieww]").hidden = !!focus; $("[data-anbme]").hidden = !focus; $("[data-who]").innerHTML = ""; layout();
+    focus = u || ""; focusEl.hidden = !focus; ["[data-back]", "[data-prev]", "[data-next]"].forEach((q) => ($(q).hidden = !focus)); $("[data-clsw]").hidden = !!focus; $("[data-vieww]").hidden = !!focus; $("[data-anbme]").hidden = !focus; $("[data-lkme]").hidden = !focus; $("[data-who]").innerHTML = ""; layout();
     big._sec = null; big._np = null; if (big.shadowRoot) big.shadowRoot.innerHTML = `<div class="scr"><div class="scr-page"><div id="student"><div id="livebar"></div><div class="tabs-slot"></div><div id="secs"></div></div></div>${topHTML}<div class="scr-np"></div></div><div class="scr-wait">Waiting for their screen…</div>`;
     delete big.parentElement.dataset.lag; if (big._gl) big._gl = {};
     if (focus) { const w = attach(focus); w.hosts.add(big); staleShow(w); mark(focus, "full"); }
@@ -7668,11 +7694,12 @@ function openWall(cls0) {
     ANB.key = (e) => { if (/input|textarea|select/i.test(e.target.tagName || "")) return; if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); e.stopPropagation(); step(e.key === "ArrowRight" ? 1 : -1); } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); st.strokes.pop(); drawInk(); } };
     setPen(st.pen); render();
   }
+  $("[data-lkme]").onclick = () => focus && lockToggle(focus);
   $("[data-anbme]").onclick = () => { const p = RTT.p[focus] || {}, w = W[focus], k = (w && w.v && w.v.np) || p.vq; if (!k) return ccToast("Their screen isn't on a question yet. Wait until they scroll to one.", true); anbOpen(k, focus); };
   ov.querySelectorAll("[data-view]").forEach((b) => (b.onclick = () => setView(b.dataset.view)));
   $("[data-sort]").onchange = (e) => { gsort = e.target.value; drawGrid(); };
   function close() {
-    alive = false; clearTimeout(monT); clearTimeout(loopT); clearTimeout(pbT); ro.disconnect(); if (offP) offP(); Object.keys(W).forEach(detach);
+    alive = false; clearTimeout(monT); clearTimeout(loopT); clearTimeout(pbT); ro.disconnect(); if (offP) offP(); Object.keys(W).forEach(detach); document.removeEventListener("cc-lock", onLock);
     RT.update(RT.root() + "/mon", { on: 0, at: RT.TS }); removeEventListener("keydown", keys, true); ov.remove();
   }
   function keys(e) {
