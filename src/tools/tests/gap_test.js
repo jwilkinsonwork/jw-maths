@@ -66,6 +66,12 @@ const row = async (o = O) => ((await call("gapGet", { cls: C, name: N })).rows |
   // outside the trial units: nothing
   await call("__gaptest", { cls: C, name: N, items: [{ l: "U6-L1", s: "0-green-0", lv: "easy", m: 1, got: 0 }] });
   r = await row("U6-L1#1"); ok(!r, "units outside the trial add nothing");
+  // a lesson's own answers count for the types of a topic on the list; Fix my mistakes later too
+  const gq = { "a0-green-1": [1, 1, 0], "a0-green-0": [1, 0, 0] };
+  await call("__gaphandin", { cls: C, name: N, lesson: "U5-L6", stats: { tiers: [{ green: sec(3, 1, 3) }, {}], gq, qs: [{ k: "a0-green-1", r: 3 }, { k: "a0-green-0", r: 1 }] } });
+  r = await row("U5-L6#1"); ok(r && r.in && r.typ["0:1"][1] === 2 && r.typ["0:0"][0] === 1, "lesson answers set the types " + JSON.stringify(r && r.typ));
+  for (let i = 0; i < 3; i++) await call("__gaptype", { cls: C, name: N, lesson: "U5-L6", k: "a0-green-1~f" + i, ok: true });
+  r = await row("U5-L6#1"); ok(r.typ["0:1"][0] === 3 && r.typ["0:1"][1] === 0.5, "Fix my mistakes right 3 times: that type comes up half as often " + JSON.stringify(r.typ));
   // teacher tab
   await call("gapSetThr", { key: "k", cls: C, f: 80, d: 60 });
   const cl = await call("gapClass", { key: "k", cls: C }); ok(cl.ok && cl.thr.f === 80 && cl.thr.d === 60 && cl.students[0].on >= 4 && cl.students[0].rm === 1, "class view " + JSON.stringify(cl));

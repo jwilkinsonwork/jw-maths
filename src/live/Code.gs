@@ -7,7 +7,7 @@
  */
 const TEACHER_KEY_HERE = "CHANGE-THIS-WORD";   // your key. Type it here once: the script remembers it, so later versions can be pasted in without retyping it.
 const FOLDER_NAME = "JW Maths hand-ins";
-const SCRIPT_VERSION = "13 Dec 2026 y (class objective grid; mastery record: one status per student per objective; includes w, v, u, t, s, r, q, p, o, n, m, l, k, j and i)";
+const SCRIPT_VERSION = "14 Dec 2026 z (Mind the Gap: lists, levels, targets, question types; class objective grid; mastery record: one status per student per objective; includes w, v, u, t, s, r, q, p, o, n, m, l, k, j and i)";
 // where the lessons themselves come from: built once, then every lesson page fetches the current copy through this script
 const TEACHER_KEY = teacherKey();
 function teacherKey() { // a key typed on line 8 is saved; when line 8 still says CHANGE-THIS-WORD, the saved key is used
@@ -615,6 +615,7 @@ function qAct(d) {
     for (let i = 1; i < v.length; i++) if (String(v[i][10]) === String(d.ans) && (String(v[i][6]) === "fixans" || String(v[i][6]) === "redoans")) sh.getRange(i + 1, 12).setValue("marked");
     if (wasRedo && d.right && k) try { redoDropPart(cls, name, lesson, "q:" + k); } catch (e) { /* the mark is saved */ }
     if (k) mastSafe(function () { mastAdd(cls, name, [{ obj: mastObj(lesson, k.split("~")[0], d.o), src: "fix", right: d.right ? 1 : 0, out: 1, ref: "F:" + lesson + ":" + k.split("~")[0], detail: "Fix it, marked " + (d.right ? "right" : "not yet") }], w.user || "owner"); });
+    if (k) mastSafe(function () { gapType(cls, name, lesson, k, !!d.right); });
   }
   if (kind === "replyseen") { const v = sh.getDataRange().getValues(); for (let i = 1; i < v.length; i++) if (String(v[i][10]) === String(d.of) && String(v[i][6]) === "reply") sh.getRange(i + 1, 12).setValue("seen"); }
   if (kind === "skipok" || kind === "skipno") { // the teacher's answer to a request to skip a Fix my mistakes question
@@ -657,6 +658,7 @@ function relearnSave(d) {
   const row = [new Date(), cls, name, lesson, "", k, "relearn", String(d.text || "").slice(0, 3000), "", name, id, st, String(d.q || "").slice(0, 2000), String(d.a || "").slice(0, 500)];
   row.length = QF_HEAD.length; sh.appendRow(row);
   if (st !== "retry") mastSafe(function () { mastAdd(cls, name, [{ obj: mastObj(lesson, k.split("~")[0], d.o), src: "relearn", right: st === "done" ? 1 : 0, out: 1, ref: "L:" + lesson + ":" + k.split("~")[0], detail: "Relearn: " + (st === "done" ? "done (3 right in a row)" : st === "stuck" ? "still stuck" : "guessed") }], name); });
+  if (st === "done" || st === "stuck") mastSafe(function () { gapType(cls, name, lesson, k, st === "done"); });
   if (st !== "stuck") { const v = sh.getDataRange().getValues(); for (let i = 1; i < v.length; i++) if (String(v[i][6]) === "redo" && cleanCls(v[i][1]) === cls && nameKey(v[i][2]) === nameKey(name) && String(v[i][3]).toUpperCase() === lesson && String(v[i][5]).split("~")[0] === k.split("~")[0] && String(v[i][11] || "open") !== "done") sh.getRange(i + 1, 12).setValue("done");
     try { redoDropPart(cls, name, lesson, "q:" + k.split("~")[0]); } catch (e) { /* saved */ }
     // every wrong question in a section (the exit ticket, say) now relearned: that section is done too
@@ -2091,6 +2093,13 @@ function gapEnter(S, why, lv, prov, up, t, lesson) {
   else if (lv < S.lv) { S.lv = lv; S.got = Math.min(S.got, lv); S.prov = prov ? 1 : 0; S.tries = 0; S.run = 0; S.hist.push([t, "down", why, lv]); }
   S.why[why] = lesson || 1; S.up = (S.up || []).concat(up || []).slice(-12); S.at = t; return S; }
 function gapLeave(S, why, t) { if (!S.in || !S.why[why]) return S; delete S.why[why]; if (!Object.keys(S.why).length) { S.in = 0; S.hist.push([t, "out", why, S.lv]); } return S; }
+// one answer of a question type at a level, wherever it was (Mind the Gap, a lesson, Fix my mistakes, Relearn): [rights, weight]
+function gapTypeHit(S, lv, t, ok) { if (!(t >= 0)) return; const k = lv + ":" + t, e = S.typ[k] || (S.typ[k] = [0, 1]);
+  if (ok) { e[0]++; e[1] = e[0] >= 6 ? 0.25 : e[0] >= 3 ? 0.5 : e[1]; } else if (e[1] < 1) { e[0] = 0; e[1] = 1; } else e[1] = 2; }
+// a lesson question marked later (Fix my mistakes, Relearn): its type, from the map the lesson sends with each hand-in
+function gapType(cls, name, lesson, k, ok) { lesson = String(lesson || "").toUpperCase(); let map = {}; try { map = JSON.parse(propGet("GAPQT:" + lesson) || "{}"); } catch (e) { map = {}; }
+  const m = map[String(k || "").split("~")[0]]; if (!m) return; const ob = lesson + "#" + m[0]; if (!gapOn(ob)) return;
+  gapEdit(cls, name, function (get, T) { if (!T.rows[ob] || !T.rows[ob].S.in) return; gapTypeHit(get(ob), m[2], m[1], ok); }); }
 // one answer in Mind the Gap (the same rules as home.js's gapStep)
 function gapStep(S, ok) {
   S.n++; if (ok) S.ok++;
@@ -2132,7 +2141,11 @@ function gapFromStats(cls, name, lesson, st, t) {
       let ob = String(x.o || ""), up = x.gt !== undefined && +x.gt >= 0 ? ["t:" + (+x.gt)] : [];
       if (!ob && x.src) { const p = String(x.src).split("|"); ob = mastObj(p[0], p[1]); up = ["s:" + String(p[1] || "").replace(/^a/, "")]; }
       if (gapOn(ob)) gapEnter(get(ob), "dn", 1, 1, up, t, lesson); });
-  }); }
+    const gq = st.gq && typeof st.gq === "object" ? st.gq : null; // each lesson question's subtopic, type and level: the answers here count for the types too
+    if (gq) (st.qs || []).forEach(function (x) { const m = gq[String(x && x.k || "").split("~")[0]], r = +(x && x.r); if (!m || r < 1 || r > 3) return; const ob = lesson + "#" + m[0];
+      if (T.rows[ob] && T.rows[ob].S.in) gapTypeHit(get(ob), m[2], m[1], r === 1); });
+  });
+  if (st.gq && typeof st.gq === "object") { const g = JSON.stringify(st.gq).slice(0, 8000); if (propGet("GAPQT:" + lesson) !== g) propSet("GAPQT:" + lesson, g); } }
 // a unit test: each question wrong, at its level
 function gapFromTest(cls, name, items, t) {
   const LV = { easy: 0, medium: 1, hard: 2 };

@@ -194,3 +194,10 @@ build_home.py inlines window.GAPNAMES (gap/names.json from gap_bank.py). Test /t
 NOT DONE: (1) types cleared/updated from lesson questions and Fix my mistakes (plan: lesson sends gt per qs from L.gapMap slot types; server caches
 slot maps per lesson for fixmark); (2) release: publish (all U5 lessons rebuilt for gapMap + home + u5-gap), Drive upload, Code.gs redeploy by J.
 Ask J first: sections have 3 questions, so 70% first time means 3/3.
+
+## 14 Dec 2026 — RELEASED: Mind the Gap (Unit 5 trial)
+- 102 files live (100 lessons, u5-gap ce3822f352b9, home a72864e2ee1c); manifest 1YXY0FmH41XPB0HMycxeTRHa2PkKhBHQT. Previous batch (15:43–15:50) + manifest 1L0slaU6… trashed.
+- Code.gs "14 Dec 2026 z" needs J to redeploy (Manage deployments) + run copyLessonsNow. z includes y.
+- Assumptions told to J: Do Now wrong = not right first time; default target Expected; only Unit 5 topics added.
+- Agreed rule: new lessons have 5 questions per section (green/yellow/red); existing lessons move 3→5 later. Thresholds proportional.
+- Next: roll MtG to Units 6–14; To mark redesign build; Needs you / Class mistakes design.

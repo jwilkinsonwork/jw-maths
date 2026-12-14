@@ -57,7 +57,17 @@ for lid in raw["lessons"]:
     for x in d["doNow"]:
         m = _re.search(r"U(\d+) L(\d+)", x.get("tag", ""))
         dn.append(classify(f"U{m.group(1)}-L{m.group(2)}", x["q"]) if m else ["", -1])
-    lmap[lid] = {"dn": dn, "exA": [classify(lid, x["q"], i) for i, x in enumerate(d["exitA"])], "exB": [classify(lid, x["q"], i) for i, x in enumerate(d["exitB"])]}
+    # each lesson question's subtopic, type and level: activity a<ci>-<tier>-<j> and practice tp-<tier>-<i> (through pmap)
+    subs = {st["o"] - 1: st for st in out["subtopics"] if st["lesson"] == lid}
+    qt = {}
+    for ci, st in subs.items():
+        for slot, t in st["slot"].items():
+            c, tier, j = slot.split("-"); qt[f"a{c}-{tier}-{j}"] = [int(c) + 1, t, ["green", "yellow", "red"].index(tier)]
+    pm = json.load(open("/home/claude/web/pmap.json")).get(lid.lower(), {})
+    for k, slots in pm.items():
+        tier, i = k.split("-"); sl = slots[0] if slots else ""; c = int(sl.split("-")[0]) if sl else -1
+        if c in subs and sl in subs[c]["slot"]: qt[f"tp-{k}"] = [c + 1, subs[c]["slot"][sl], {"bronze": 0, "silver": 1, "gold": 2}[tier]]
+    lmap[lid] = {"qt": qt, "dn": dn, "exA": [classify(lid, x["q"], i) for i, x in enumerate(d["exitA"])], "exB": [classify(lid, x["q"], i) for i, x in enumerate(d["exitB"])]}
 open(f"/home/claude/web/gap/{UNIT}_map.json", "w").write(json.dumps(lmap, ensure_ascii=False))
 print("lesson map:", json.dumps(lmap["U5-L8"]))
 js = json.dumps(out, ensure_ascii=False, separators=(",", ":"))

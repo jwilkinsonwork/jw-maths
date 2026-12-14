@@ -25,6 +25,7 @@ http.createServer((rq, rs) => { let b = ""; rq.on("data", (c) => (b += c)); rq.o
     else if (f === "__handin") out = { ok: true, n: ctx.mastAdd(a.cls, a.name, ctx.mastFromStats(a.cls, a.name, a.lesson, a.stats || {}, FakeDate.now()), a.name) };
     else if (f === "__gaphandin") { ctx.gapFromStats(a.cls, a.name, a.lesson, a.stats || {}, FakeDate.now()); out = { ok: true }; }
     else if (f === "__gaptest") { ctx.gapFromTest(a.cls, a.name, a.items || [], FakeDate.now()); out = { ok: true }; }
+    else if (f === "__gaptype") { ctx.gapType(a.cls, a.name, a.lesson, a.k, !!a.ok); out = { ok: true }; }
     else if (f === "__level") { out = ctx.saveLevel(Object.assign({ key: "k" }, a)); }
     else if (f === "__classes") { SS.sh["Classes"].v = [["Class", "Name", "Book code"]].concat(a.rows); ctx.classRows(); out = { ok: true, rows: ctx.classRows().length }; }
     else if (f === "__rows") out = { ok: true, rows: ctx.mastRows(ctx.mastSid(a.cls, a.name), !!a.full) };
