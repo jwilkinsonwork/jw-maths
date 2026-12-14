@@ -829,6 +829,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .anb-seg, .anb-pen, .anb-nav, .anb-rnd { display: inline-flex; gap: 4px; align-items: center; } .anb-nav[hidden], .anb-rnd[hidden] { display: none; } .anb-rnd > span { font-size: 18px; margin-right: 2px; } .anb-sp { flex: 1; }
 .anb-pen i { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -2px; border: 2px solid #fff; }
 .anb-h .anb-x { background: var(--gold, #F2B33D); color: #0B1F24; border-color: var(--gold, #F2B33D); font-weight: 700; }
+.anb-qn { font-size: 16px; color: #5B6E73; margin-top: 4px; } .anb-cq { font-size: 19px; line-height: 1.4; background: #F3F6F7; border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; }
 .anb-q { padding: 14px 24px; font-size: 24px; background: #fff; border-bottom: 1.5px solid #D5DEE0; max-height: 26vh; overflow: auto; }
 .anb-body { flex: 1; min-height: 0; display: flex; }
 .anb-stage { position: relative; flex: 1; min-width: 0; overflow: auto; padding: 18px 24px; }
@@ -7616,6 +7617,13 @@ function openWall(cls0) {
     const list = [...by.values()].sort((a, b) => b.who.length - a.who.length), box = side.querySelector("[data-wa]");
     if (box) { if (!list.length) box.innerHTML = `<p class="gv-empty">Their answers haven't arrived yet, or they cleared the box.</p>`; else TAGUI.mount(box, { k: k.split("~")[0], label: gLong(k), groups: list.map((e) => ({ a: e.a, who: e.ps })) }); } // grouped, most common first, each with the mistake to tag
   }
+  function anbClean(h) { // a question's HTML as a student's device sent it: only the maths and words, nothing that runs
+    const t = document.createElement("template"); t.innerHTML = h;
+    t.content.querySelectorAll("script,style,iframe,frame,object,embed,link,meta,base,form,input,button,textarea,select,foreignObject,video,audio").forEach((n) => n.remove());
+    t.content.querySelectorAll("*").forEach((n) => [...n.attributes].forEach((a) => { const nm = a.name.toLowerCase(), v = String(a.value).replace(/[\s\u0000-\u001f]+/g, "").toLowerCase();
+      if (nm.startsWith("on") || nm === "srcdoc" || nm === "formaction" || nm === "action" || ((nm === "href" || nm === "src" || nm === "xlink:href") && /^(javascript|vbscript|data):/.test(v) && !/^data:image\//.test(v))) n.removeAttribute(a.name); }));
+    return t.innerHTML;
+  }
   // ---------- the board: students' work with no names (one piece, right next to wrong, or the class's wrong answers), with a pen ----------
   const ANB = { open: false, key: () => {} };
   async function anbOpen(k, startU) {
@@ -7623,10 +7631,13 @@ function openWall(cls0) {
     const base = String(k).split("~")[0], Q = QTEXT[k] || QTEXT[base], lab = gLong(base);
     const padOf = (u) => { const w = W[u]; if (!w || !w.pads) return null; const ks = Object.keys(w.pads), kk = w.pads[k] ? k : w.pads[base] ? base : ks.find((x) => x.split("~")[0] === base), pad = kk && w.pads[kk];
       return pad && ((pad.s && pad.s.length) || pad.t) ? Object.assign({ s: [], t: "", h: 1000 }, pad, !pad.set && w.st && w.st.npSet ? { set: w.st.npSet } : {}) : null; };
-    let P = ids().map((u) => ({ u, code: ((gRow(u).m[base] || gRow(u).m[k] || [0])[0]) || 0, pad: padOf(u), ans: "" })).filter((x) => (x.code >= 1 && x.code <= 4) || x.pad || x.u === startU); // the student you were looking at is always there
+    const padKey = (u) => { const w = W[u], ps = (w && w.pads) || {}; return ps[k] ? k : ps[base] ? base : Object.keys(ps).find((x) => x.split("~")[0] === base) || ""; };
+    const qOf = (u, pad) => { const w = W[u], S = (w && w.st) || {}, pk = pad ? padKey(u) : "", s = (pk && S[pk]) || S[base] || S[k] || S[Object.keys(S).find((x) => x.split("~")[0] === base)] || null; return s && s.q ? anbClean(String(s.q)) : ""; }; // the question as they had it (their numbers), from the same version as their working
+    let P = ids().map((u) => { const pad = padOf(u); return { u, code: ((gRow(u).m[base] || gRow(u).m[k] || [0])[0]) || 0, pad, ans: "", q: qOf(u, pad) }; }).filter((x) => (x.code >= 1 && x.code <= 4) || x.pad || x.u === startU); // the student you were looking at is always there
     for (let i = P.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [P[i], P[j]] = [P[j], P[i]]; } // numbers that don't follow the register
     P.forEach((x, i) => (x.n = i + 1));
     const grp = (x) => (x.code === 3 ? 0 : x.code === 4 || (!x.code && x.pad) ? 1 : 2); P.sort((a, b) => grp(a) - grp(b) || (b.pad ? 1 : 0) - (a.pad ? 1 : 0) || a.n - b.n);
+    const qMine = Q && Q.q ? Q.q : "";
     const st = { mode: startU ? "one" : "one", cur: Math.max(0, P.findIndex((x) => x.u === startU)), A: -1, B: -1, fill: "A", drawer: !startU, pen: "#D12E2E", strokes: [], live: null };
     const firstOf = (g) => { const i = P.findIndex((x) => grp(x) === g && x.pad); return i > -1 ? i : P.findIndex((x) => grp(x) === g); };
     st.rnd = "rw";
@@ -7644,7 +7655,7 @@ function openWall(cls0) {
     ov.innerHTML = `<div class="anb-h"><b>🖼 ${esc(lab)}</b><span class="anb-seg" role="group" aria-label="What to show"><button type="button" data-m="one">One piece</button><button type="button" data-m="cmp">Right next to wrong</button><button type="button" data-m="wrong">Wrong answers</button></span><span class="anb-nav"><button type="button" data-prev title="Previous (← key)">◀</button><button type="button" data-next title="Next (→ key)">▶</button></span><span class="anb-rnd" role="group" aria-label="Choose two at random"><span>🎲</span><button type="button" data-rnd="rr" title="Two right answers at random (e.g. two different methods)">Both right</button><button type="button" data-rnd="rw" title="One right and one wrong at random, in a random order">Right + wrong</button><button type="button" data-rnd="ww" title="Two wrong answers at random">Both wrong</button></span><span class="anb-sp"></span>
       <span class="anb-pen" role="group" aria-label="Pen"><button type="button" data-pen="#D12E2E" title="Red pen" class="on"><i style="background:#D12E2E"></i></button><button type="button" data-pen="#1F5BD3" title="Blue pen"><i style="background:#1F5BD3"></i></button><button type="button" data-pen="hl" title="Highlighter"><i style="background:#F7D433"></i></button><button type="button" data-pen="" title="No pen: click and scroll as normal">✋</button><button type="button" data-undo title="Undo the last line">↶</button><button type="button" data-clear title="Rub out all the pen">🗑</button></span>
       <button type="button" data-drawer>👥 Choose work</button><button type="button" class="anb-x" data-x>✕ Close</button></div>
-      <div class="anb-q">${Q && Q.q ? Q.q : esc(lab)}</div>
+      <div class="anb-q"></div>
       <div class="anb-body"><div class="anb-stage"><div class="anb-show"></div><canvas class="anb-ink"></canvas></div><aside class="anb-drawer"></aside></div>`;
     document.body.appendChild(ov); ANB.open = true;
     const $$ = (q) => ov.querySelector(q), show = $$(".anb-show"), stage = $$(".anb-stage"), ink = $$(".anb-ink"), drawer = $$(".anb-drawer");
@@ -7652,7 +7663,7 @@ function openWall(cls0) {
     if (!ov.isConnected) return;
     function card(i, label) {
       const x = P[i]; if (!x) return `<div class="anb-card anb-empty">Choose a piece of work from 👥 Choose work.</div>`;
-      return `<div class="anb-card" data-ci="${i}"><div class="anb-lab">${esc(label)}</div>${x.ans ? `<div class="anb-ans"><span>Answer</span>${esc(x.ans)}</div>` : ""}<div class="anb-pad">${x.pad ? "" : `<p class="anb-none">${x.ans ? "No written working for this question." : "No answer or working yet."}</p>`}</div></div>`;
+      return `<div class="anb-card" data-ci="${i}"><div class="anb-lab">${esc(label)}</div>${st.cardQ && x.q ? `<div class="anb-cq">${x.q}</div>` : ""}${x.ans ? `<div class="anb-ans"><span>Answer</span>${esc(x.ans)}</div>` : ""}<div class="anb-pad">${x.pad ? "" : `<p class="anb-none">${x.ans ? "No written working for this question." : "No answer or working yet."}</p>`}</div></div>`;
     }
     function fillPads() { show.querySelectorAll(".anb-card[data-ci]").forEach((c) => { const x = P[+c.dataset.ci], box = c.querySelector(".anb-pad"); if (!x || !x.pad || !box) return; const wdt = Math.max(240, Math.min(box.clientWidth, 1100)); box.appendChild(npCanvas(x.pad, null, wdt, true)); }); }
     function wrongs() {
@@ -7663,6 +7674,12 @@ function openWall(cls0) {
     function render() {
       ov.querySelectorAll("[data-m]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.m === st.mode))); $$(".anb-nav").hidden = st.mode !== "one"; $$(".anb-rnd").hidden = st.mode !== "cmp";
       ov.querySelectorAll("[data-rnd]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.rnd === st.rnd)));
+      const qAll = [...new Set(P.map((x) => x.q).filter(Boolean))], qSame = qAll.length === 1 ? qAll[0] : qAll.length ? "" : qMine; // qSame: everyone had the same question
+      const qBar = $$(".anb-q"), a = P[st.A], b = P[st.B], pair = a && b && a.q && b.q && a.q !== b.q, diffNote = (t) => `<b>${esc(lab)}</b><div class="anb-qn">${t}</div>`;
+      qBar.innerHTML = st.mode === "one" ? (P[st.cur] && P[st.cur].q) || qSame || esc(lab)
+        : st.mode === "cmp" ? (pair ? diffNote("A and B had different numbers: each one's question is on their work.") : (a && a.q) || (b && b.q) || qSame || esc(lab))
+        : qSame || (qAll.length > 1 ? diffNote("Pupils had different numbers in this question, so the same mistake can give different wrong answers.") : esc(lab));
+      st.cardQ = st.mode === "cmp" && pair;
       show.className = "anb-show anb-" + st.mode;
       show.innerHTML = st.mode === "one" ? card(st.cur, P[st.cur] ? `Pupil ${P[st.cur].n}` : "") : st.mode === "cmp" ? card(st.A, "A") + card(st.B, "B") : wrongs();
       requestAnimationFrame(() => { fillPads(); sizeInk(); }); st.strokes = []; drawInk(); drawerHTML();

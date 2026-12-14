@@ -131,3 +131,16 @@
   (latest lesson) opens first in All lessons and is the chart's starting unit.
   NB for Year 7/9: lesson ids must not clash with Year 8's (U1-L1 is taken) — the sort, pid() and the manifest key on the id.
 - Drive: 100 lessons + home 64e7cd2258da + manifest 1Bte9_hVPlPKEn0TGr6-nK1zsHPr5O7Eg; this morning's 101 + old home trashed.
+
+## 14 Dec 2026 (pm 2): the board (🖼 Show on board) shows the question (all 100 lessons)
+- J: the board showed only answers. Its question bar used QTEXT, which holds only questions the teacher's own page has drawn
+  (and the teacher's own numbers). Now each pupil's own question comes from their saved work: W[u].st[key].q, taking the
+  version (key~n) their notepad working is on, else the base key. Note the wall's redraw of a student's screen rewrites
+  w.st[k].q with exactly what the student sees, so it is their real question.
+- Bar: One piece = that pupil's question; Right next to wrong = one question if A and B match, else the label + "A and B had
+  different numbers" and each card shows its own question (.anb-cq); Wrong answers = the shared question, or a note that numbers
+  differed. anbClean() strips anything that runs from a student-sent question (scripts, on* attributes, javascript:/data: links
+  except data:image, foreignObject, iframes, forms).
+- Not shown yet: a question's diagram (graph) — only its text is saved with the work.
+- Test: /tmp/bu/tanbq.py (two students; same numbers; different numbers set on the board's list; planted script).
+- Drive: 100 lessons + manifest 1TIJAP3qjVTjzEZXYQoZTOXlW7WXk9sxj; the 13:46 set + its manifest trashed (home unchanged).
