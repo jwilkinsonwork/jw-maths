@@ -84,3 +84,11 @@
 - Tests tex6 / tkw6a / tsim6a / tu1s6: all pass. test_rules U1-L6 + STEPS2 (term, which, group, first[R], meet[P], xt bead cost[P]) + GENS2 (groups, rule); backup v90. sim1 L1-1..L1-6 broken {}.
 - Drive: u1-l6 1e36770c6a9c, u1-test 117e27680c8d, home 63ee0f3c2659, recap c778e2a54e6d, manifest. Superseded trashed.
 - Next: U1-L7 Generalising linear sequences (growing patterns): linear vs non-linear patterns; position-to-term rules from patterns; informal non-linear reasoning. Do Now: Y = U1-L6, W = U1-L3, M = Y7 U16 L7 Dividing into a ratio, Yr = Y7 U2 L3 Multiplication.
+
+## 14 Dec 01:15 — U1-L7 Generalising linear sequences (growing patterns) released
+- New diagram EXTRA_GRAPHS.tiles registered inside u1-l7.lesson.js (families FAMA7: bar{d,c}, L, plus, sq, rect{e}, stair, T, ring; options k, from, counts, hideCnt, sel, tap, plain). Each pattern gets a slot at least as wide as its label. make_tests.py svgOf now includes s.tiles.
+- make_u1l7.py, u1-l7.lesson.js (explorer "pattern lab": family buttons, patterns-shown slider, table of tiles + differences; 5 guided steps → free play), u1-l7.checks.js.
+- L.O.1 linear vs non-linear growing patterns. L.O.2 rules from the picture (2n + 1, 4n + 1, T-shapes), informal non-linear rules (n × n, n × (n + 1), staircases, borders).
+- Tests tex7 / tkw7a / tsim7a / tu1s7: all pass. test_rules U1-L7 + STEPS2 (lin, which, T, quad[R], border[R], xt tile cost[P]) + GENS2 (lin, rule); backup v91. sim1 L1-1..L1-7 broken {}.
+- Drive: u1-l7 d94d21c4eb81, u1-test 0da357c0b2ff, home 59c2189be8ed, recap 021333ab53b1, manifest. Superseded trashed.
+- Next: U1-L8 Position-to-term rules → term-to-term rules: sequences from a term-to-term rule and starting number; identify term-to-term rules for a range (add, subtract, multiply, Fibonacci-like); compare types. Do Now: Y = U1-L7, W = U1-L4, M = Y7 U16 L8 Dividing into a ratio, Yr = Y7 U2 L4 Associativity.

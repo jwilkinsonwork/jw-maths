@@ -786,6 +786,14 @@ o("U1-L6", "m", "0-yellow-0", "one", 1); o("U1-L6", "m", "0-yellow-1", "all", 2)
 o("U1-L6", "m", "1-yellow-0", "one", 1); o("U1-L6", "m", "1-yellow-1", "one", 1); o("U1-L6", "m", "1-yellow-2", "all", 2)
 o("U1-L6", "h", "0-red-0", "one", 1); o("U1-L6", "h", "0-red-1", "all", 2); o("U1-L6", "h", "0-red-2", "one", 1)
 o("U1-L6", "h", "1-red-0", "drop", why="a yes/no answer"); o("U1-L6", "h", "1-red-1", "all", 2); o("U1-L6", "h", "1-red-2", "one", 1, mv="medium", why="one step back from a multiple")
+# U1-L7 Generalising linear sequences (growing patterns)
+o("U1-L7", "*", "x-", "drop", why=DUP)
+o("U1-L7", "e", "0-green-0", "one", 1); o("U1-L7", "e", "0-green-1", "drop", why="too small a step"); o("U1-L7", "e", "0-green-2", "one", 1)
+o("U1-L7", "e", "1-green-0", "drop", why="too small a step"); o("U1-L7", "e", "1-green-1", "one", 1); o("U1-L7", "e", "1-green-2", "one", 1)
+o("U1-L7", "m", "0-yellow-0", "all", 2); o("U1-L7", "m", "0-yellow-1", "one", 1); o("U1-L7", "m", "0-yellow-2", "one", 1, mv="easy", why="one multiplication")
+o("U1-L7", "m", "1-yellow-0", "all", 2); o("U1-L7", "m", "1-yellow-1", "all", 2); o("U1-L7", "m", "1-yellow-2", "one", 1)
+o("U1-L7", "h", "0-red-0", "one", 1); o("U1-L7", "h", "0-red-1", "one", 1, mv="medium", why="one step: change ÷ steps"); o("U1-L7", "h", "0-red-2", "drop", why="a yes/no answer")
+o("U1-L7", "h", "1-red-0", "all", 2); o("U1-L7", "h", "1-red-1", "all", 2); o("U1-L7", "h", "1-red-2", "one", 1)
 # U14-L1 Faces, edges and vertices
 o("U14-L1", "*", "x-", "drop", why=DUP)
 o("U14-L1", "e", "0-green-0", "one", 1); o("U14-L1", "e", "0-green-1", "one", 1); o("U14-L1", "e", "0-green-2", "one", 1)
@@ -3476,6 +3484,61 @@ def j_U1L6_rule():
     return J("j-U1L6-rule", 2, q, right, "Term 50", v, f"Term 1 is one group of {d} and {a - d} extra, so it is {_g6(a, d)}: {who} is {'right' if right else 'wrong'}. Term 50: {_g6(a, d, 50)} = {v}.", "Check the rule with term 1.")
 STEPS2.update({"U1-L6": [(s_U1L6_term, "medium"), (s_U1L6_which, "medium"), (s_U1L6_group, "medium"), (s_U1L6_first, "hard"), (s_U1L6_meet, "hard"), (x_U1L6_cost, "hard")]})
 GENS2.update({"U1-L6": [(j_U1L6_groups, "medium"), (j_U1L6_rule, "hard")]})
+def s_U1L7_lin():
+    a = rng.choice(range(3, 15)); d = rng.choice(range(2, 8)); k = rng.choice(range(10, 40)); v = a + (k - 1) * d
+    q = f"A linear pattern has {a}, {a + d}, {a + 2 * d}, {a + 3 * d} tiles. How many tiles are in pattern {k}?"
+    if v in nums_in(q) or d in nums_in(q): return None
+    return STP("st-U1L7-lin", 1, q, [("Tiles added each time", d, f"{a + d} − {a}")], (f"Pattern {k}", v), f"{a}+{k - 1}*s[0]",
+        "Find what is added each time, then add it once for each pattern after the first.", f"+{d}: {a} + {k - 1} × {d} = {v}.", wd=1)
+def s_U1L7_quad():
+    a = rng.choice(range(1, 8)); d0 = rng.choice(range(2, 6)); g = rng.choice([1, 2, 3]); sq_ = [a]
+    for i in range(6): sq_.append(sq_[-1] + d0 + i * g)
+    q = f"A pattern has {sq_[0]}, {sq_[1]}, {sq_[2]}, {sq_[3]} tiles. Its differences go up by {g} each time. How many tiles are in pattern 6?"
+    if sq_[5] in nums_in(q) or sq_[4] in nums_in(q): return None
+    nd = d0 + 3 * g
+    return STP("st-U1L7-quad", 1, q, [("The next difference", nd, f"{d0 + 2 * g} + {g}")], ("Pattern 6", sq_[5]), f"{sq_[3]}+2*s[0]+{g}",
+        "The pattern is non-linear: keep the differences growing, then add them on.", f"Differences {d0}, {d0 + g}, {d0 + 2 * g}, then {nd} and {nd + g}: {sq_[4]}, then {sq_[5]}.", ao="R", wd=1)
+def s_U1L7_which():
+    m = rng.choice(range(2, 7)); c = rng.choice(range(1, 6)); k = rng.choice(range(10, 50)); X = m * k + c
+    q = f"Pattern n has {m} arms of n tiles and {c} fixed tile{'s' if c > 1 else ''}. Which pattern has {X} tiles?"
+    if k in nums_in(q) or X - c in nums_in(q): return None
+    return STP("st-U1L7-which", 2, q, [(f"{X} − {c}", X - c, "take off the fixed tiles")], ("Pattern", k), f"s[0]/{m}",
+        "The rule is arms × n + fixed tiles. Undo it.", f"{m}n + {c} = {X}: {X - c} ÷ {m} = {k}.", wd=1)
+def s_U1L7_T():
+    a = rng.choice([1, 2, 3]); b = rng.choice(range(1, 5)); c = rng.choice([1, 2, 3]); k = rng.choice(range(8, 30)); top = a * k + b; v = top + c * k
+    q = f"Pattern n has a top row of {'n' if a == 1 else str(a) + 'n'} + {b} tiles and a stem of {'n' if c == 1 else str(c) + 'n'} tiles below it. How many tiles are in pattern {k}?"
+    if v in nums_in(q) or top in nums_in(q): return None
+    return STP("st-U1L7-T", 2, q, [(f"Tiles in the top row of pattern {k}", top, f"{a} × {k} + {b}")], (f"Pattern {k}", v), f"s[0]+{c * k}",
+        "Work out each part of the picture, then add them.", f"Top row {top}, stem {c * k}: {v}. The rule is {a + c}n + {b}.", wd=1)
+def s_U1L7_border():
+    k = rng.choice(range(5, 25)); bd = 4 * k + 4; v = (k + 2) * (k + 2)
+    q = f"Pattern n is an n × n square with a border of 4n + 4 tiles round it. How many tiles altogether are in pattern {k}?"
+    if v in nums_in(q) or bd in nums_in(q): return None
+    return STP("st-U1L7-border", 2, q, [("Border tiles", bd, f"4 × {k} + 4")], ("Tiles altogether", v), f"{k * k}+s[0]",
+        f"Square plus border. Check: it is a {k + 2} × {k + 2} square.", f"{k} × {k} = {k * k}; border {bd}; total {v} = {k + 2} × {k + 2}.", ao="R", wd=1)
+def x_U1L7_cost():
+    k = rng.choice(range(5, 20)); t = 4 * k + 1; pr = rng.choice([2, 3, 4, 5, 6])
+    q = f"Plus-shape pattern n has 4 arms of n tiles and a centre tile. Each tile costs £{pr}. How much do the tiles for pattern {k} cost?"
+    if t in nums_in(q) or t * pr in nums_in(q): return None
+    return STP("xt-U1L7-cost", 2, q, [(f"Tiles in pattern {k}", t, f"4 × {k} + 1")], ("Cost (£)", t * pr), f"s[0]*{pr}",
+        "Find the number of tiles first, then multiply by the price.", f"4 × {k} + 1 = {t} tiles; {t} × £{pr} = £{t * pr}.", ao="P", xt=1, needs=["U1-L7"])
+def j_U1L7_lin():
+    who = rng.choice(NAMES); right = rng.random() < 0.5
+    if right: a = rng.choice(range(2, 15)); d = rng.choice(range(2, 7)); sq_ = [a + i * d for i in range(5)]
+    else:
+        a = rng.choice(range(1, 6)); d = rng.choice(range(2, 5)); g = rng.choice([1, 2]); sq_ = [a]
+        for i in range(4): sq_.append(sq_[-1] + d + i * g)
+    q = f"{who} says a pattern with {sq_[0]}, {sq_[1]}, {sq_[2]}, {sq_[3]} tiles is linear because it grows every time. Is {who} right? If the pattern of differences carries on, how many tiles are in pattern 5?"
+    if sq_[4] in nums_in(q): return None
+    D = [sq_[i + 1] - sq_[i] for i in range(3)]
+    return J("j-U1L7-lin", 1, q, right, "Pattern 5", sq_[4], f"The differences are {', '.join('+' + str(x) for x in D)}: {'the same, so it is linear' if right else 'they change, so it is non-linear: growing is not enough'}. {who} is {'right' if right else 'wrong'}. Pattern 5: {sq_[4]}.", "Write the differences.")
+def j_U1L7_rule():
+    who = rng.choice(NAMES); right = rng.random() < 0.5; claim = "2n + 1" if right else "2n"; k = rng.choice(range(10, 40)); v = 2 * k + 1
+    q = f"L-shape pattern n has n tiles across, n tiles up and a corner tile. {who} says the rule is {claim}. Is {who} right? How many tiles are in pattern {k}?"
+    if v in nums_in(q): return None
+    return J("j-U1L7-rule", 2, q, right, f"Pattern {k}", v, f"n across, n up and 1 corner: 2n + 1. {who} is {'right' if right else 'wrong: the corner is missing'}. Pattern {k}: {v}.", "Check the rule with pattern 1.")
+STEPS2.update({"U1-L7": [(s_U1L7_lin, "medium"), (s_U1L7_which, "medium"), (s_U1L7_T, "medium"), (s_U1L7_quad, "hard"), (s_U1L7_border, "hard"), (x_U1L7_cost, "hard")]})
+GENS2.update({"U1-L7": [(j_U1L7_lin, "medium"), (j_U1L7_rule, "hard")]})
 def s_U14L1_prism():
     n = rng.choice(range(5, 13)); q = f"A prism has {3 * n} edges. How many faces does it have?"
     if n + 2 in nums_in(q): return None
