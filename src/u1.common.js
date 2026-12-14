@@ -898,8 +898,9 @@ Object.assign(EXTRA_GRAPHS, {
       if (ring.has(v)) g += `<circle cx="${f(x + s / 2)}" cy="${f(y + s / 2)}" r="${f(s * 0.4)}" fill="none" stroke="#E5484D" stroke-width="2.4"/>`; }
     if (o.arrows && (o.hl || []).length) { const c = o.hl[0], x = x0 + cols * s + 6;
       for (let r = 0; r < rows - 1; r++) { const y1 = y0 + r * s + s / 2, y2 = y1 + s;
-        g += `<path d="M${f(x)} ${f(y1)} C${f(x + 22)} ${f(y1 + 4)} ${f(x + 22)} ${f(y2 - 4)} ${f(x + 2)} ${f(y2)}" fill="none" stroke="#3E7BFA" stroke-width="2.2"/><path d="M${f(x + 2)} ${f(y2)} l7 -3 l-2 7 z" fill="#3E7BFA"/>`;
-        g += `<text x="${f(x + 26)}" y="${f((y1 + y2) / 2 + 5)}" font-size="${f(Math.max(13, s * 0.3))}" font-weight="800" fill="#3E7BFA">+${cols}</text>`; } }
+        if (o.up) g += `<path d="M${f(x)} ${f(y2)} C${f(x + 22)} ${f(y2 - 4)} ${f(x + 22)} ${f(y1 + 4)} ${f(x + 2)} ${f(y1)}" fill="none" stroke="#E5484D" stroke-width="2.2"/><path d="M${f(x + 2)} ${f(y1)} l7 3 l-2 -7 z" fill="#E5484D"/>`;
+        else g += `<path d="M${f(x)} ${f(y1)} C${f(x + 22)} ${f(y1 + 4)} ${f(x + 22)} ${f(y2 - 4)} ${f(x + 2)} ${f(y2)}" fill="none" stroke="#3E7BFA" stroke-width="2.2"/><path d="M${f(x + 2)} ${f(y2)} l7 -3 l-2 7 z" fill="#3E7BFA"/>`;
+        g += `<text x="${f(x + 26)}" y="${f((y1 + y2) / 2 + 5)}" font-size="${f(Math.max(13, s * 0.3))}" font-weight="800" fill="${o.up ? "#E5484D" : "#3E7BFA"}">${o.up ? "−" : "+"}${cols}</text>`; } }
     return g + "</svg>";
   },
   // a sequence in boxes: o.terms (numbers or "?"/"…" strings); o.diff: true (work out from the numbers) or a list of labels; o.pos: show positions above
@@ -911,7 +912,7 @@ Object.assign(EXTRA_GRAPHS, {
     T.forEach((t, i) => { const x = x0 + i * (bw + gap), un = typeof t === "string";
       if (o.pos) g += `<text x="${f(x + bw / 2)}" y="${f(y0 - 12)}" text-anchor="middle" font-size="${f(fs * 0.7)}" fill="#6B7280" font-weight="800">${(o.pos === true ? i + 1 : o.pos[i])}</text>`;
       g += `<rect x="${f(x)}" y="${f(y0)}" width="${f(bw)}" height="${f(bh)}" rx="10" fill="${o.hl === i ? "#FCE7B2" : un && t !== "…" ? "#FFF4DC" : "#fff"}" stroke="#23264A" stroke-width="2.2"/>`;
-      g += `<text x="${f(x + bw / 2)}" y="${f(y0 + bh / 2 + fs * 0.36)}" text-anchor="middle" font-size="${f(fs)}" font-weight="900" fill="${un && t !== "…" ? "#E5484D" : "#23264A"}">${esc(String(t))}</text>`;
+      g += `<text x="${f(x + bw / 2)}" y="${f(y0 + bh / 2 + fs * 0.36)}" text-anchor="middle" font-size="${f(fs)}" font-weight="900" fill="${un && t !== "…" ? "#E5484D" : "#23264A"}">${esc(typeof t === "number" && t < 0 ? "−" + -t : String(t))}</text>`;
       if (o.diff && i < n - 1) { const lab = Array.isArray(o.diff) ? o.diff[i] : typeof T[i + 1] === "number" && typeof t === "number" ? (T[i + 1] - t >= 0 ? "+" : "−") + Math.abs(T[i + 1] - t) : "";
         if (lab === null || lab === undefined) return; const xa = x + bw / 2, xb = x + bw + gap + bw / 2, ya = y0 + bh + 6;
         g += `<path d="M${f(xa)} ${f(ya)} Q${f((xa + xb) / 2)} ${f(ya + bh * 0.55)} ${f(xb)} ${f(ya)}" fill="none" stroke="#3E7BFA" stroke-width="2.2"/><path d="M${f(xb)} ${f(ya)} l-7 1 l4 -6 z" fill="#3E7BFA"/>`;

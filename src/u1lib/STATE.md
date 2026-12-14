@@ -67,3 +67,11 @@
 - Tests tex4 / tkw4a / tsim4a / tu1s4: all pass. test_rules U1-L4 + STEPS2 (term, which, rule, two[R], meet[P], xt pct decrease[P]) + GENS2 (sub, rule); backup v88. sim1 L1-1..L1-4 broken {}.
 - Drive: u1-l4 8fe68595ee6d, u1-test a430e34e0cc8, home 3d8434ba749b, recap ea17714e72d9, manifest. Superseded trashed.
 - Next: U1-L5 Number grid sequences (descending): descending linear sequences via number grids; form them; position-to-term rules for any linear sequence (negative multiplier); multipliers. Do Now: Y = U1-L4, W = U1-L1, M = Y7 U16 L5 Ratio and proportion, Yr = Y7 U2 L1 Multiplication.
+
+## 14 Dec 00:17 — U1-L5 Number grid sequences (descending) released
+- u1.common.js: seq shows negative terms with a true minus; ngrid o.up reverses the arrows (red, −cols). Backup u1.common.bak_l5.js. L1–L4 republished for that (hash change only).
+- make_u1l5.py, u1-l5.lesson.js (explorer "upside-down grid": columns handle 3–10, 5 rows, tap a start, ↓/↑ direction, ×1/×2/×3 multiplier; 5 guided steps → free play), u1-l5.checks.js.
+- L.O.1 descending: read grid columns upwards, past zero, missing terms. L.O.2 rules z − dn for any linear sequence, using them (negative terms), multipliers.
+- Tests tex5 / tkw5a / tsim5a (a≠parts check now handles minus signs: use tsim5a as the template from now on) / tu1s5: all pass. test_rules U1-L5 + STEPS2 (next, gap, rule, which, mult[R], meet[P], xt ratio[P]) + GENS2 (past, zero); backup v89. sim1 L1-1..L1-5 broken {}.
+- Drive: u1-l1 f3328c4fa735, u1-l2 cea962b31a25, u1-l3 d1864e09f1ea, u1-l4 d8a00768658a, u1-l5 208d5af924e8, u1-test de22a8ce830d, home d2f8bc4a1db1, recap e9b218a26419, manifest. Superseded trashed.
+- Next: U1-L6 Tracking calculations (dot chains, from Y7 U6): form tracking calcs from dot-chain sequences; compare approaches. Do Now: Y = U1-L5, W = U1-L2, M = Y7 U16 L6 Ratio and proportion, Yr = Y7 U2 L2 Commutativity.

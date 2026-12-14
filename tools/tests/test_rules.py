@@ -770,6 +770,14 @@ o("U1-L4", "m", "0-yellow-0", "all", 2); o("U1-L4", "m", "0-yellow-1", "one", 1)
 o("U1-L4", "m", "1-yellow-0", "all", 2); o("U1-L4", "m", "1-yellow-1", "one", 1); o("U1-L4", "m", "1-yellow-2", "all", 2)
 o("U1-L4", "h", "0-red-0", "all", 2); o("U1-L4", "h", "0-red-1", "all", 2); o("U1-L4", "h", "0-red-2", "drop", why="a yes/no answer")
 o("U1-L4", "h", "1-red-0", "all", 2, mv="medium", why="check n = 1, then one subtraction"); o("U1-L4", "h", "1-red-1", "all", 2); o("U1-L4", "h", "1-red-2", "one", 1)
+# U1-L5 Number grid sequences (descending)
+o("U1-L5", "*", "x-", "drop", why=DUP)
+o("U1-L5", "e", "0-green-0", "all", 2); o("U1-L5", "e", "0-green-1", "drop", why="too small a step"); o("U1-L5", "e", "0-green-2", "all", 2)
+o("U1-L5", "e", "1-green-0", "drop", why="too small a step"); o("U1-L5", "e", "1-green-1", "one", 1); o("U1-L5", "e", "1-green-2", "one", 1)
+o("U1-L5", "m", "0-yellow-0", "all", 2); o("U1-L5", "m", "0-yellow-1", "all", 2); o("U1-L5", "m", "0-yellow-2", "all", 2)
+o("U1-L5", "m", "1-yellow-0", "all", 2); o("U1-L5", "m", "1-yellow-1", "one", 1); o("U1-L5", "m", "1-yellow-2", "all", 2)
+o("U1-L5", "h", "0-red-0", "all", 2); o("U1-L5", "h", "0-red-1", "one", 1, mv="medium", why="one step: change ÷ jumps"); o("U1-L5", "h", "0-red-2", "one", 1)
+o("U1-L5", "h", "1-red-0", "all", 2); o("U1-L5", "h", "1-red-1", "all", 2, mv="medium", why="multiply two numbers"); o("U1-L5", "h", "1-red-2", "drop", why="the answer has a different number of parts when the number isn't in")
 # U14-L1 Faces, edges and vertices
 o("U14-L1", "*", "x-", "drop", why=DUP)
 o("U14-L1", "e", "0-green-0", "one", 1); o("U14-L1", "e", "0-green-1", "one", 1); o("U14-L1", "e", "0-green-2", "one", 1)
@@ -3346,6 +3354,67 @@ def j_U1L4_rule():
     return J("j-U1L4-rule", 2, q, right, f"{_ord2(m)} term", v, f"Check n = 1: {d} + {w} = {d + w}{'' if right else f', but the 1st term is {d + c}'}. The rule is {_r4(d, c)}, so {who} is {'right' if right else 'wrong'}. {d} × {m} + {c} = {v}.", "Check the rule with n = 1.")
 STEPS2.update({"U1-L4": [(s_U1L4_term, "medium"), (s_U1L4_which, "medium"), (s_U1L4_rule, "medium"), (s_U1L4_two, "hard"), (s_U1L4_meet, "hard"), (x_U1L4_pct, "hard")]})
 GENS2.update({"U1-L4": [(j_U1L4_sub, "medium"), (j_U1L4_rule, "hard")]})
+def _mn5(v): return f"−{-v}" if v < 0 else str(v)
+def _r5(z, d): return f"{z} − {'' if d == 1 else d}n"
+def _s5(a, d, k=4): return ", ".join(_mn5(a - i * d) for i in range(k)) + ", …"
+def s_U1L5_next():
+    d = rng.choice(range(3, 12)); a = rng.choice(range(d + 2, 5 * d)); v = a - 7 * d
+    q = f"What is the 8th term of {_s5(a, d)}"
+    if v in nums_in(q) or d in nums_in(q): return None
+    return STP("st-U1L5-next", 1, q, [("How much it goes down by", d, f"{a} − {a - d}")], ("8th term", v), f"{a}-7*s[0]",
+        "Find how much it goes down by, then take it away 7 times, past zero if you need to.", f"−{d} each time: {a} − 7 × {d} = {_mn5(v)}.", wd=1)
+def s_U1L5_gap():
+    d = rng.choice(range(3, 13)); a = rng.choice(range(3 * d + 1, 3 * d + 70)); last = a - 3 * d
+    q = f"A descending linear sequence has 1st term {a} and 4th term {last}. What is its 2nd term?"
+    if a - d in nums_in(q) or d in nums_in(q): return None
+    return STP("st-U1L5-gap", 1, q, [("How much it goes down by", d, f"({a} − {last}) ÷ 3")], ("2nd term", a - d), f"{a}-s[0]",
+        "Share the change between the three jumps.", f"{a} − {last} = {3 * d}; ÷ 3 = {d}. 2nd term {a} − {d} = {a - d}.", wd=1)
+def s_U1L5_rule():
+    d = rng.choice(range(2, 12)); z = rng.choice(range(4 * d + 1, 4 * d + 80)); k = rng.choice(range(10, 40)); v = z - d * k
+    q = f"Find the position-to-term rule for {_s5(z - d, d)} Then use it to find the {_ord2(k)} term."
+    if v in nums_in(q) or z in nums_in(q): return None
+    return STP("st-U1L5-rule", 2, q, [("The zero term", z, f"{z - d} + {d}")], (f"{_ord2(k)} term", v), f"s[0]-{d * k}",
+        "Going down: the zero term is one step back up, and the rule subtracts the amount × n.", f"Down {d}: zero term {z - d} + {d} = {z}. Rule {_r5(z, d)}: {z} − {d * k} = {_mn5(v)}.", wd=1)
+def s_U1L5_which():
+    d = rng.choice(range(3, 12)); z = rng.choice(range(10, 90)); k = rng.choice(range(z // d + 3, z // d + 30)); X = z - d * k
+    q = f"Which term of {_r5(z, d)} is {_mn5(X)}?"
+    if k in nums_in(q) or z - X in nums_in(q): return None
+    return STP("st-U1L5-which", 2, q, [(f"{z} − ({_mn5(X)})", z - X, "how much was taken away")], ("Position", k), f"s[0]/{d}",
+        "The rule takes d × n from the zero term. Find how much was taken away, then divide.", f"{z} − ({_mn5(X)}) = {z - X} = {d} × {k}: the {_ord2(k)} term.", wd=1)
+def s_U1L5_mult():
+    d = rng.choice(range(2, 8)); z = rng.choice(range(10, 50)); m = rng.choice([2, 3, 4, 5]); v = m * (z - 10 * d)
+    q = f"Multiply every term of {_r5(z, d)} by {m}. What is the 10th term of the new sequence?"
+    if v in nums_in(q) or m * z in nums_in(q): return None
+    return STP("st-U1L5-mult", 2, q, [("The new zero term", m * z, f"{z} × {m}")], ("New 10th term", v), f"s[0]-{m * d * 10}",
+        "Multiplying every term multiplies the zero term and the difference.", f"New rule {m * z} − {m * d}n: {m * z} − {m * d * 10} = {_mn5(v)}.", ao="R", wd=1)
+def s_U1L5_meet():
+    a_ = rng.choice(range(2, 7)); d = rng.choice(range(1, 6)); m = rng.choice(range(5, 15)); b = rng.choice(range(1, 10)); z = b + (a_ + d) * m
+    q = f"The sequences {a_}n + {b} and {_r5(z, d)} meet. In which position are their terms equal?"
+    if m in nums_in(q) or z - b in nums_in(q): return None
+    return STP("st-U1L5-meet", 2, q, [("Gap between the zero terms", z - b, f"{z} − {b}")], ("Position", m), f"s[0]/{a_ + d}",
+        "One goes up and one goes down: the gap closes by both amounts each time.", f"Gap {z - b}, closing by {a_} + {d} = {a_ + d} each time: position {m} (both {a_ * m + b}).", ao="P", wd=1)
+def x_U1L5_ratio():
+    d = rng.choice(range(3, 10)); z = rng.choice(range(60, 160)); k = rng.choice(range(3, 9)); t = z - d * k; p_, q_ = rng.choice([(1, 2), (2, 3), (1, 3), (3, 4), (2, 5), (1, 4)])
+    if t <= 0 or t % (p_ + q_): return None
+    big = t // (p_ + q_) * q_
+    q = f"Find the {_ord2(k)} term of {_r5(z, d)}. Share it in the ratio {p_} : {q_}. What is the larger share?"
+    if t in nums_in(q) or big in nums_in(q): return None
+    return STP("xt-U1L5-ratio", 2, q, [(f"The {_ord2(k)} term", t, f"{z} − {d} × {k}")], ("Larger share", big), f"s[0]/{p_ + q_}*{q_}",
+        "Find the term first, then split it into equal parts.", f"{z} − {d * k} = {t}; {p_ + q_} parts of {t // (p_ + q_)}; larger share {big}.", ao="P", xt=1, needs=["U1-L5"])
+def j_U1L5_past():
+    who = rng.choice(NAMES); d = rng.choice(range(3, 9)); r = rng.choice(range(1, d)); a = r + 3 * d; right = rng.random() < 0.5; claim = r - d if right else d - r
+    q = f"{who} says the next term of {_s5(a, d, 4)} is {_mn5(claim)}. Is {who} right? What is the term after that?"
+    v = r - 2 * d
+    if v in nums_in(q): return None
+    return J("j-U1L5-past", 1, q, right, "The term after that", v, f"{r} − {d} goes below zero: {_mn5(r - d)}. {who} is {'right' if right else 'wrong'}. Then {_mn5(r - d)} − {d} = {_mn5(v)}.", "Count down past zero.")
+def j_U1L5_zero():
+    who = rng.choice(NAMES); d = rng.choice(range(2, 9)); a = rng.choice(range(20, 70)); right = rng.random() < 0.5; z = a + d; w = z if right else a - d
+    k = rng.choice([20, 25, 30]); v = z - d * k
+    q = f"{who} says the rule for {_s5(a, d)} is {_r5(w, d)}. Is {who} right? Find the {_ord2(k)} term."
+    if v in nums_in(q): return None
+    return J("j-U1L5-zero", 2, q, right, f"{_ord2(k)} term", v, f"One step back from {a} goes up: zero term {z}, rule {_r5(z, d)}. {who} is {'right' if right else 'wrong'}. {z} − {d * k} = {_mn5(v)}.", "Check the rule with n = 1.")
+STEPS2.update({"U1-L5": [(s_U1L5_next, "medium"), (s_U1L5_gap, "medium"), (s_U1L5_rule, "medium"), (s_U1L5_which, "hard"), (s_U1L5_mult, "hard"), (s_U1L5_meet, "hard"), (x_U1L5_ratio, "hard")]})
+GENS2.update({"U1-L5": [(j_U1L5_past, "medium"), (j_U1L5_zero, "hard")]})
 def s_U14L1_prism():
     n = rng.choice(range(5, 13)); q = f"A prism has {3 * n} edges. How many faces does it have?"
     if n + 2 in nums_in(q): return None

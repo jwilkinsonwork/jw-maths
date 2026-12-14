@@ -1,0 +1,1291 @@
+{
+ "id": "U1-L5",
+ "unit": "Year 8 · Sequences",
+ "title": "Number grid sequences",
+ "objectives": [
+  {
+   "n": "1",
+   "short": "Descending sequences",
+   "head": "Descending sequences",
+   "text": "I can read descending linear sequences from a number grid, continue them past zero, and fill in missing terms.",
+   "pos": "Understand descending linear sequences using number grids; be able to identify and form descending linear sequences",
+   "cycle": "Part 1"
+  },
+  {
+   "n": "2",
+   "short": "Rules for any sequence",
+   "head": "Rules for any linear sequence",
+   "text": "I can find and use the position-to-term rule of any linear sequence, including ones that go down, and explain what multiplying a sequence does to its rule.",
+   "pos": "Be able to use and form position-to-term rules for any linear sequence; experience manipulating sequences using multipliers",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: descending sequences"
+  ],
+  [
+   "24–39",
+   "Part 2: rules for any linear sequence (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Blank number grids (5, 6 and 8 columns). Mini whiteboards. Exit ticket B slips.",
+ "prereq": [
+  {
+   "title": "Negative numbers",
+   "remind": "Counting down past zero gives negative numbers.",
+   "eg": "2 − 5 = −3"
+  },
+  {
+   "title": "Position-to-term rules",
+   "remind": "Difference × n, plus the zero term.",
+   "eg": "7, 11, 15: 4n + 3"
+  },
+  {
+   "title": "Number grid columns",
+   "remind": "Going down a row adds the number of columns.",
+   "eg": "6 columns: 4, 10, 16"
+  }
+ ],
+ "explore": {
+  "title": "upside-down grid",
+  "intro": "A guided investigation, then free play. Drag the orange handle to change the columns. Tap a number to start a sequence, choose to read the column down or up, and try the multiplier buttons.",
+  "prompts": [
+   "What happens to the difference when you read a column upwards?",
+   "What comes after the top row?",
+   "How do you find the zero term of a sequence that goes down?",
+   "What does multiplying every term do to the rule?"
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Descending",
+   "meaning": "Going down: each term is smaller than the one before.",
+   "eg": "20, 17, 14, 11, …",
+   "match": "Going down.",
+   "tr": {
+    "ar": "تنازلي",
+    "bn": "অবরোহী",
+    "zh": "递减",
+    "fr": "Décroissant",
+    "pl": "Malejący",
+    "pt": "Decrescente",
+    "ro": "Descrescător",
+    "es": "Descendente",
+    "tr": "Azalan",
+    "uk": "Спадна",
+    "ur": "گھٹتا ہوا"
+   }
+  },
+  {
+   "word": "Constant difference",
+   "meaning": "The same amount added (or subtracted) each time to get from one term to the next.",
+   "eg": "3, 7, 11, 15: the difference is always +4",
+   "match": "The same jump every time.",
+   "tr": {
+    "ar": "فرق ثابت",
+    "bn": "ধ্রুব অন্তর",
+    "zh": "公差",
+    "fr": "Différence constante",
+    "pl": "Stała różnica",
+    "pt": "Diferença constante",
+    "ro": "Diferență constantă",
+    "es": "Diferencia constante",
+    "tr": "Sabit fark",
+    "uk": "Стала різниця",
+    "ur": "مستقل فرق"
+   }
+  },
+  {
+   "word": "Linear sequence",
+   "meaning": "A sequence that goes up or down by the same amount each time (a constant difference).",
+   "eg": "5, 8, 11, 14, … (+3 each time)",
+   "match": "Goes up or down by the same amount.",
+   "tr": {
+    "ar": "متتالية خطية",
+    "bn": "রৈখিক অনুক্রম",
+    "zh": "线性数列",
+    "fr": "Suite linéaire",
+    "pl": "Ciąg arytmetyczny",
+    "pt": "Sequência linear",
+    "ro": "Șir liniar",
+    "es": "Sucesión lineal",
+    "tr": "Doğrusal dizi",
+    "uk": "Лінійна послідовність",
+    "ur": "خطی ترتیب"
+   }
+  },
+  {
+   "word": "Position-to-term rule",
+   "meaning": "A rule that turns a term's position, n, into the term.",
+   "eg": "4n − 1: position 3 → 4 × 3 − 1 = 11",
+   "match": "Turns the position into the term.",
+   "tr": {
+    "ar": "قاعدة الموقع إلى الحد",
+    "bn": "অবস্থান থেকে পদ নিয়ম",
+    "zh": "位置到项的规则",
+    "fr": "Règle du rang au terme",
+    "pl": "Reguła pozycja–wyraz",
+    "pt": "Regra posição–termo",
+    "ro": "Regula poziție–termen",
+    "es": "Regla posición–término",
+    "tr": "Sıradan terime kural",
+    "uk": "Правило «позиція–член»",
+    "ur": "مقام سے رکن کا قاعدہ"
+   }
+  },
+  {
+   "word": "Term",
+   "meaning": "One of the numbers in a sequence.",
+   "eg": "in 3, 7, 11, … the 2nd term is 7",
+   "match": "One number in a sequence.",
+   "tr": {
+    "ar": "حد",
+    "bn": "পদ",
+    "zh": "项",
+    "fr": "Terme",
+    "pl": "Wyraz",
+    "pt": "Termo",
+    "ro": "Termen",
+    "es": "Término",
+    "tr": "Terim",
+    "uk": "Член",
+    "ur": "رکن"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · Y8 U1 L4 Position-to-term rules",
+   "q": "Find the rule for 6, 11, 16, 21, …",
+   "a": "5n + 1"
+  },
+  {
+   "tag": "LAST WEEK · Y8 U1 L1 Number grid sequences",
+   "q": "A 7-column grid starts at 1. What is the 6th term of the column that starts with 3?",
+   "a": "38"
+  },
+  {
+   "tag": "LAST MONTH · Y7 U16 L5 Ratio and proportion",
+   "q": "The ratio of boys to girls in a club is 3 : 5. There are 15 boys. How many girls are there?",
+   "a": "25"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U2 L1 Multiplication",
+   "q": "Work out 34 × 6.",
+   "a": "204"
+  }
+ ],
+ "cycles": [
+  {
+   "short": "Descending sequences",
+   "title": "Descending sequences",
+   "los": "Objective 1",
+   "sectionAnim": "up",
+   "concept": {
+    "title": "Read the grid upwards",
+    "points": [
+     "Read a number grid column upwards and each number is the number of columns less than the one below it.",
+     "28, 22, 16, 10, 4 goes down by 6 each time: a descending sequence with difference −6.",
+     "It is still linear: the difference is the same every time. Keep going past the top: 4, −2, −8."
+    ],
+    "key": "Descending linear: the same negative difference every time",
+    "graph": {
+     "ngrid": {
+      "cols": 6,
+      "rows": 5,
+      "start": 1,
+      "hl": [
+       3
+      ],
+      "arrows": true,
+      "up": true
+     }
+    },
+    "notes": "Going down past zero is fine: 4 − 6 = −2."
+   },
+   "pairs": [
+    {
+     "change": "reading up a grid.",
+     "method": {
+      "title": "Reading up a grid",
+      "steps": [
+       [
+        "Start at the bottom of the column.",
+        "28"
+       ],
+       [
+        "Going up a row takes away the columns.",
+        "− 6"
+       ],
+       [
+        "The difference is negative.",
+        "28, 22, 16, 10, 4: −6"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A 6-column grid starts at 1 and has 5 rows. Read the column that starts at 28 upwards. What is the difference?",
+      "steps": [
+       "28",
+       "− 6 each row",
+       "28, 22, 16, 10, 4: −6"
+      ],
+      "graph": {
+       "ngrid": {
+        "cols": 6,
+        "rows": 5,
+        "start": 1,
+        "hl": [
+         3
+        ],
+        "arrows": true,
+        "up": true
+       }
+      }
+     },
+     "wedo": {
+      "q": "A 7-column grid starts at 1 and has 5 rows. Read the column that starts at 33 upwards. What is the difference?",
+      "steps": [
+       "33",
+       "− 7 each row",
+       "33, 26, 19, 12, 5: −7"
+      ]
+     }
+    },
+    {
+     "change": "past zero.",
+     "method": {
+      "title": "Past zero",
+      "steps": [
+       [
+        "Find the difference.",
+        "−4"
+       ],
+       [
+        "Keep taking it away, even below zero.",
+        "2 − 4 = −2"
+       ],
+       [
+        "Write the terms.",
+        "−2, −6, −10"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Write the next three terms of 14, 10, 6, 2, …",
+      "steps": [
+       "−4",
+       "2 − 4 = −2",
+       "−2, −6, −10"
+      ],
+      "graph": {
+       "seq": {
+        "terms": [
+         14,
+         10,
+         6,
+         2
+        ],
+        "diff": true
+       }
+      }
+     },
+     "wedo": {
+      "q": "Write the next three terms of 15, 12, 9, 6, …",
+      "steps": [
+       "−3",
+       "6 − 3 = 3",
+       "3, 0, −3"
+      ],
+      "graph": {
+       "seq": {
+        "terms": [
+         15,
+         12,
+         9,
+         6
+        ],
+        "diff": true
+       }
+      }
+     }
+    },
+    {
+     "change": "missing terms.",
+     "method": {
+      "title": "Missing terms going down",
+      "steps": [
+       [
+        "Find the change between the terms you know.",
+        "9 − 30 = −21"
+       ],
+       [
+        "Share it between the jumps.",
+        "3 jumps: −7"
+       ],
+       [
+        "Fill the gaps.",
+        "30, 23, 16, 9"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Fill in the gaps in the linear sequence 30, □, □, 9.",
+      "steps": [
+       "9 − 30 = −21",
+       "3 jumps: −7",
+       "30, 23, 16, 9"
+      ]
+     },
+     "wedo": {
+      "q": "Fill in the gaps in the linear sequence 40, □, 24, □.",
+      "steps": [
+       "24 − 40 = −16",
+       "2 jumps: −8",
+       "40, 32, 24, 16"
+      ]
+     }
+    }
+   ],
+   "cloze": {
+    "text": "A {descending} sequence goes down. If it goes down by the same amount every time it is linear, with a {negative} difference. Reading a 6-column grid upwards, the difference is {−6}.",
+    "extra": [
+     "ascending",
+     "6",
+     "positive"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "Which sequence is descending and linear?",
+     "opts": [
+      "20, 17, 14, 11",
+      "20, 10, 5, 2.5",
+      "20, 18, 15, 11",
+      "11, 14, 17, 20"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ −3 every time",
+      "It halves: −10, −5, −2.5",
+      "−2, −3, −4: the difference changes",
+      "It goes up by 3: ascending"
+     ],
+     "notes": ""
+    },
+    {
+     "q": "What is the next term of 9, 5, 1, −3, …?",
+     "opts": [
+      "−7",
+      "1",
+      "−1",
+      "7"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ −4 every time",
+      "Went back up: −3 + 4",
+      "Took off 2 instead of 4",
+      "Dropped the sign: −3 − 4 = −7"
+     ],
+     "notes": ""
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Theo",
+     "task": "Write the next two terms of 8, 5, 2, …",
+     "lines": [
+      "the difference is −3",
+      "2 − 3 = 1",
+      "1 − 3 = −2"
+     ],
+     "wrong": 1,
+     "why": "2 − 3 goes below zero: it is −1, not 1. The next two terms are −1 and −4.",
+     "fix": [
+      "2 − 3 = −1",
+      "−1 − 3 = −4"
+     ],
+     "graph": {
+      "seq": {
+       "terms": [
+        8,
+        5,
+        2
+       ],
+       "diff": true
+      }
+     },
+     "notes": "Count down on a number line: 2, 1, 0, −1."
+    }
+   ],
+   "activity": {
+    "title": "Descending sequences",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Use the diagram. Read the shaded column upwards, starting at 22. Write the first three terms.",
+       "a": "22, 17, 12"
+      },
+      {
+       "q": "Use the diagram. How much does the sequence go down by each time?",
+       "a": "5"
+      },
+      {
+       "q": "Use the diagram. Keep the sequence going past the top of the grid. What are the next two terms after 2?",
+       "a": "−3, −8"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "Write the next three terms of 23, 19, 15, 11, …",
+       "a": "7, 3, −1"
+      },
+      {
+       "q": "Is 50, 44, 39, 35, … linear? If the pattern of differences carries on, what is the next term?",
+       "a": "No (−6, −5, −4); 32"
+      },
+      {
+       "q": "Fill in the gaps in the linear sequence 45, □, □, 18.",
+       "a": "36, 27"
+      }
+     ],
+     "red": [
+      {
+       "q": "An 8-column grid starts at 1 and has 6 rows. Read the column that starts at 44 upwards. What is its 2nd term, and the last term in the grid?",
+       "a": "36; 4"
+      },
+      {
+       "q": "A descending linear sequence has 1st term 60 and 5th term 28. What is its 3rd term?",
+       "a": "44 (difference −8)"
+      },
+      {
+       "q": "How many positive terms does 50, 43, 36, 29, … have?",
+       "a": "8 (the last is 1)"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "ngrid": {
+      "cols": 5,
+      "rows": 5,
+      "start": 1,
+      "hl": [
+       1
+      ],
+      "arrows": true,
+      "up": true
+     }
+    }
+   },
+   "hinge": {
+    "q": "What is the next term of 7, 4, 1, …?",
+    "opts": [
+     "−2",
+     "2",
+     "−1",
+     "0"
+    ],
+    "ans": "A",
+    "fs": "30",
+    "why": [
+     "✓ −3 every time",
+     "1 − 3 goes below zero",
+     "Took off 2",
+     "Took off 1"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "short": "Rules for any sequence",
+   "title": "Rules for any linear sequence",
+   "los": "Objective 2",
+   "sectionAnim": "neg",
+   "concept": {
+    "title": "The same rule, going down",
+    "points": [
+     "Find the rule the same way when a sequence goes down. 40, 37, 34, 31 goes down by 3: the difference is −3, so the rule has −3n.",
+     "The zero term is one step back up: 40 + 3 = 43.",
+     "The rule is 43 − 3n (the same as −3n + 43). Check: 43 − 3 × 1 = 40."
+    ],
+    "key": "Rule = zero term − (amount it goes down) × n",
+    "graph": {
+     "seq": {
+      "terms": [
+       40,
+       37,
+       34,
+       31
+      ],
+      "diff": true,
+      "pos": true
+     }
+    },
+    "notes": "One step back from 40 goes up: 43, not 37."
+   },
+   "pairs": [
+    {
+     "change": "a rule that goes down.",
+     "method": {
+      "title": "The rule for a sequence going down",
+      "steps": [
+       [
+        "How much does it go down by?",
+        "3: so − 3n"
+       ],
+       [
+        "Go back one step: add the 3.",
+        "40 + 3 = 43"
+       ],
+       [
+        "Write the rule.",
+        "43 − 3n"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Find the rule for 40, 37, 34, 31, …",
+      "steps": [
+       "− 3n",
+       "40 + 3 = 43",
+       "43 − 3n"
+      ],
+      "graph": {
+       "seq": {
+        "terms": [
+         40,
+         37,
+         34,
+         31
+        ],
+        "diff": true,
+        "pos": true
+       }
+      }
+     },
+     "wedo": {
+      "q": "Find the rule for 25, 21, 17, 13, …",
+      "steps": [
+       "− 4n",
+       "25 + 4 = 29",
+       "29 − 4n"
+      ],
+      "graph": {
+       "seq": {
+        "terms": [
+         25,
+         21,
+         17,
+         13
+        ],
+        "diff": true,
+        "pos": true
+       }
+      }
+     }
+    },
+    {
+     "change": "using the rule.",
+     "method": {
+      "title": "Using a rule that goes down",
+      "steps": [
+       [
+        "Multiply the position.",
+        "3 × 20 = 60"
+       ],
+       [
+        "Take it from the zero term.",
+        "43 − 60"
+       ],
+       [
+        "It can be negative.",
+        "−17"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Find the 20th term of 43 − 3n.",
+      "steps": [
+       "3 × 20 = 60",
+       "43 − 60",
+       "−17"
+      ]
+     },
+     "wedo": {
+      "q": "Find the 15th term of 50 − 4n.",
+      "steps": [
+       "4 × 15 = 60",
+       "50 − 60",
+       "−10"
+      ]
+     }
+    },
+    {
+     "change": "multipliers.",
+     "method": {
+      "title": "Multiplying a sequence",
+      "steps": [
+       [
+        "Multiply each term.",
+        "5, 9, 13 → 15, 27, 39"
+       ],
+       [
+        "The difference and the zero term are multiplied too.",
+        "4 × 3 = 12; 1 × 3 = 3"
+       ],
+       [
+        "Write the new rule.",
+        "12n + 3"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Multiply every term of 4n + 1 by 3. What is the new rule?",
+      "steps": [
+       "15, 27, 39",
+       "+12; zero term 3",
+       "12n + 3"
+      ]
+     },
+     "wedo": {
+      "q": "Multiply every term of 20 − 2n by 5. What is the new rule?",
+      "steps": [
+       "90, 80, 70",
+       "−10; zero term 100",
+       "100 − 10n"
+      ]
+     }
+    }
+   ],
+   "cloze": {
+    "text": "For a sequence that goes down, the {difference} is negative, so n is {subtracted}. For 30, 26, 22, … the zero term is 34, so the rule is 34 {−} 4n.",
+    "extra": [
+     "added",
+     "+",
+     "position"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "Which rule gives 20, 17, 14, 11, …?",
+     "opts": [
+      "23 − 3n",
+      "20 − 3n",
+      "3n + 17",
+      "17 − 3n"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ Zero term 20 + 3 = 23",
+      "Used the first term: 20 − 3 = 17 for n = 1",
+      "That goes up",
+      "Went the wrong way for the zero term"
+     ],
+     "notes": ""
+    },
+    {
+     "q": "What is the 10th term of 30 − 4n?",
+     "opts": [
+      "−10",
+      "10",
+      "260",
+      "−40"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 30 − 40",
+      "Subtracted the wrong way round: 40 − 30",
+      "(30 − 4) × 10",
+      "Forgot the 30"
+     ],
+     "notes": ""
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Ella",
+     "task": "Find the rule for 18, 15, 12, 9, …",
+     "lines": [
+      "it goes down by 3, so − 3n",
+      "zero term: 18 − 3 = 15",
+      "15 − 3n"
+     ],
+     "wrong": 1,
+     "why": "Going back one step from 18 goes up, not down: the zero term is 18 + 3 = 21. The rule is 21 − 3n. Check: 21 − 3 = 18.",
+     "fix": [
+      "18 + 3 = 21",
+      "21 − 3n"
+     ],
+     "graph": {
+      "seq": {
+       "terms": [
+        18,
+        15,
+        12,
+        9
+       ],
+       "diff": true,
+       "pos": true
+      }
+     },
+     "notes": "Check: 15 − 3 × 1 = 12, not 18."
+    }
+   ],
+   "activity": {
+    "title": "Rules for any linear sequence",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Use the diagram. How much does the sequence go down by each time? The rule has − □n.",
+       "a": "4"
+      },
+      {
+       "q": "Use the diagram. What is the zero term, the term before the 1st?",
+       "a": "30"
+      },
+      {
+       "q": "Use the diagram. The rule is 30 − 4n. Find the 10th term.",
+       "a": "−10"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "Find the rule for 50, 45, 40, 35, …: □ − □n.",
+       "a": "55 − 5n"
+      },
+      {
+       "q": "Find the 25th term of 100 − 3n.",
+       "a": "25"
+      },
+      {
+       "q": "Write the first three terms of 12 − 5n.",
+       "a": "7, 2, −3"
+      }
+     ],
+     "red": [
+      {
+       "q": "Which is the first negative term of 80 − 7n? Give its position and the term.",
+       "a": "12th: −4"
+      },
+      {
+       "q": "Multiply every term of 3n + 2 by 4. What is the new rule: □n + □?",
+       "a": "12n + 8"
+      },
+      {
+       "q": "Is −50 in the sequence 40 − 6n? If so, which term is it?",
+       "a": "Yes: 6n = 90, the 15th"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "seq": {
+      "terms": [
+       26,
+       22,
+       18,
+       14
+      ],
+      "diff": true,
+      "pos": true
+     }
+    }
+   },
+   "problem": {
+    "title": "Battery life",
+    "context": "A phone battery shows 92%. It loses 7% every hour, so after 1, 2, 3, 4 hours it shows 85%, 78%, 71%, 64%. Its rule is 92 − 7n.",
+    "question": "(a) What does it show after 8 hours? (b) After how many whole hours does it first drop below 20%? (c) A tablet starts at 80% and loses 4% an hour. After how many hours do they show the same?",
+    "think": [
+     "Put n = 8 into the rule.",
+     "Find when 92 − 7n is less than 20.",
+     "The phone loses 3% an hour more than the tablet; it starts 12% ahead."
+    ],
+    "graph": {
+     "seq": {
+      "terms": [
+       85,
+       78,
+       71,
+       64
+      ],
+      "diff": true,
+      "pos": true
+     }
+    },
+    "answer": [
+     "(a) 92 − 56 = 36%.",
+     "(b) 10 hours gives 22%; 11 hours gives 15%: after 11 hours.",
+     "(c) 12 ÷ 3 = 4 hours (both 64%)."
+    ],
+    "notes": "(b) 72 ÷ 7 = 10.3, so round up to the next whole hour."
+   },
+   "hinge": {
+    "q": "Which rule gives 35, 31, 27, 23, …?",
+    "opts": [
+     "39 − 4n",
+     "35 − 4n",
+     "4n + 31",
+     "31 − 4n"
+    ],
+    "ans": "A",
+    "fs": "30",
+    "why": [
+     "✓ Zero term 35 + 4",
+     "Used the first term",
+     "That goes up",
+     "Went the wrong way for the zero term"
+    ],
+    "notes": ""
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO1",
+    "Use the diagram. Read the shaded column upwards from the bottom. Write its terms.",
+    "21, 15, 9, 3",
+    {
+     "ms": [
+      "Start at 21",
+      "− 6 each row",
+      "21, 15, 9, 3"
+     ],
+     "twin": {
+      "q": "Use the diagram. Read the shaded column upwards from the bottom. Write its terms.",
+      "a": "17, 13, 9, 5, 1",
+      "ms": [
+       "17",
+       "− 4",
+       "17, 13, 9, 5, 1"
+      ],
+      "graph": {
+       "ngrid": {
+        "cols": 4,
+        "rows": 5,
+        "start": 1,
+        "hl": [
+         0
+        ],
+        "arrows": true,
+        "up": true
+       }
+      }
+     },
+     "graph": {
+      "ngrid": {
+       "cols": 6,
+       "rows": 4,
+       "start": 1,
+       "hl": [
+        2
+       ],
+       "arrows": true,
+       "up": true
+      }
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Write the next three terms of 30, 26, 22, 18, …",
+    "14, 10, 6",
+    {
+     "ms": [
+      "−4",
+      "18 − 4 = 14",
+      "14, 10, 6"
+     ],
+     "twin": {
+      "q": "Write the next three terms of 17, 14, 11, 8, …",
+      "a": "5, 2, −1",
+      "ms": [
+       "−3",
+       "5, 2",
+       "−1"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Write the next two terms of 6, 2, −2, …",
+    "−6, −10",
+    {
+     "ms": [
+      "−4",
+      "−2 − 4 = −6",
+      "−10"
+     ],
+     "twin": {
+      "q": "Write the next two terms of 5, 3, 1, …",
+      "a": "−1, −3",
+      "ms": [
+       "−2",
+       "−1",
+       "−3"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Find the 10th term of 50 − 3n.",
+    "20",
+    {
+     "ms": [
+      "3 × 10 = 30",
+      "50 − 30",
+      "20"
+     ],
+     "twin": {
+      "q": "Find the 8th term of 40 − 5n.",
+      "a": "0",
+      "ms": [
+       "40",
+       "40 − 40",
+       "0"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Find the rule for 19, 17, 15, 13, …",
+    "21 − 2n",
+    {
+     "ms": [
+      "Down 2: − 2n",
+      "19 + 2 = 21",
+      "21 − 2n"
+     ],
+     "twin": {
+      "q": "Find the rule for 60, 50, 40, 30, …",
+      "a": "70 − 10n",
+      "ms": [
+       "− 10n",
+       "70",
+       "70 − 10n"
+      ]
+     }
+    }
+   ]
+  ],
+  "silver": [
+   [
+    "LO1",
+    "Fill in the gaps in the linear sequence 52, □, □, 31.",
+    "45, 38",
+    {
+     "ms": [
+      "31 − 52 = −21",
+      "3 jumps: −7",
+      "45, 38"
+     ],
+     "twin": {
+      "q": "Fill in the gaps in the linear sequence 70, □, □, 34.",
+      "a": "58, 46",
+      "ms": [
+       "−36",
+       "−12",
+       "58, 46"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "A 9-column grid starts at 1 and has 6 rows. Write the column that starts at 51, reading upwards.",
+    "51, 42, 33, 24, 15, 6",
+    {
+     "ms": [
+      "Up a row: − 9",
+      "51, 42, 33",
+      "24, 15, 6"
+     ],
+     "twin": {
+      "q": "An 8-column grid starts at 1 and has 6 rows. Write the column that starts at 45, reading upwards.",
+      "a": "45, 37, 29, 21, 13, 5",
+      "ms": [
+       "− 8",
+       "45, 37, 29",
+       "21, 13, 5"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Find the rule for 44, 37, 30, 23, …",
+    "51 − 7n",
+    {
+     "ms": [
+      "− 7n",
+      "44 + 7 = 51",
+      "51 − 7n"
+     ],
+     "twin": {
+      "q": "Find the rule for 33, 25, 17, 9, …",
+      "a": "41 − 8n",
+      "ms": [
+       "− 8n",
+       "41",
+       "41 − 8n"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Find the 30th term of 75 − 4n.",
+    "−45",
+    {
+     "ms": [
+      "4 × 30 = 120",
+      "75 − 120",
+      "−45"
+     ],
+     "twin": {
+      "q": "Find the 40th term of 60 − 2n.",
+      "a": "−20",
+      "ms": [
+       "80",
+       "60 − 80",
+       "−20"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Multiply every term of 2n + 5 by 3. Write the new rule.",
+    "6n + 15",
+    {
+     "ms": [
+      "7, 9, 11 → 21, 27, 33",
+      "+6; zero term 15",
+      "6n + 15"
+     ],
+     "twin": {
+      "q": "Multiply every term of 10 − 3n by 2. Write the new rule.",
+      "a": "20 − 6n",
+      "ms": [
+       "14, 8, 2",
+       "−6; 20",
+       "20 − 6n"
+      ]
+     }
+    }
+   ]
+  ],
+  "gold": [
+   [
+    "LO1",
+    "How many positive terms does 100, 93, 86, 79, … have?",
+    "15 (the last is 2)",
+    {
+     "ms": [
+      "−7 each time",
+      "100 − 7 × 14 = 2",
+      "15 terms"
+     ],
+     "twin": {
+      "q": "How many positive terms does 60, 55, 50, 45, … have?",
+      "a": "12 (the last is 5)",
+      "ms": [
+       "−5",
+       "60 − 55 = 5",
+       "12"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Which is the first negative term of 150 − 8n?",
+    "−2 (the 19th)",
+    {
+     "ms": [
+      "150 ÷ 8 = 18.75",
+      "n = 19",
+      "150 − 152 = −2"
+     ],
+     "twin": {
+      "q": "Which is the first negative term of 90 − 7n?",
+      "a": "−1 (the 13th)",
+      "ms": [
+       "90 ÷ 7 = 12.9",
+       "n = 13",
+       "−1"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Is −100 a term of 20 − 6n? Explain.",
+    "Yes: 20 − 6n = −100 when 6n = 120, n = 20",
+    {
+     "ms": [
+      "6n = 20 + 100 = 120",
+      "n = 20",
+      "Yes, the 20th"
+     ],
+     "twin": {
+      "q": "Is −45 a term of 25 − 4n? Explain.",
+      "a": "No: 4n = 70 gives n = 17.5",
+      "ms": [
+       "4n = 70",
+       "17.5",
+       "Not whole: no"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "The sequences 3n + 10 and 70 − 2n meet. In which position are their terms equal?",
+    "The 12th (both 46)",
+    {
+     "ms": [
+      "The gap 60 closes by 5 each time",
+      "60 ÷ 5 = 12",
+      "Both 46"
+     ],
+     "twin": {
+      "q": "In which position are the terms of 4n + 5 and 50 − n equal?",
+      "a": "The 9th (both 41)",
+      "ms": [
+       "Gap 45",
+       "Closes by 5",
+       "9th: 41"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Explain why multiplying every term of a linear sequence by 2 gives another linear sequence.",
+    "Every difference doubles, so the differences are still all the same.",
+    {
+     "ms": [
+      "The terms double",
+      "So does each difference",
+      "Still constant: linear"
+     ],
+     "twin": {
+      "q": "Explain why adding 5 to every term of a linear sequence keeps the same difference.",
+      "a": "Both terms in each pair go up by 5, so their difference doesn't change.",
+      "ms": [
+       "+5 to each",
+       "Differences unchanged",
+       "Same difference"
+      ]
+     }
+    }
+   ]
+  ]
+ },
+ "exitWritten": true,
+ "exitA": [
+  {
+   "q": "Write the next three terms of 21, 16, 11, 6, …",
+   "a": "1, −4, −9"
+  },
+  {
+   "q": "Find the rule for 32, 29, 26, 23, …",
+   "a": "35 − 3n"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "Write the next three terms of 14, 11, 8, 5, …",
+   "a": "2, −1, −4"
+  },
+  {
+   "q": "Find the rule for 45, 41, 37, 33, …",
+   "a": "49 − 4n"
+  }
+ ],
+ "plenary": {
+  "q": "How is the rule for a sequence that goes down like the rule for one that goes up? What changes?",
+  "follow": "Next lesson: tracking calculations with dot chains.",
+  "graph": {
+   "seq": {
+    "terms": [
+     40,
+     37,
+     34,
+     31
+    ],
+    "diff": true,
+    "pos": true
+   }
+  },
+  "notes": "Both are zero term and difference × n. Going down, the difference is negative, so n is subtracted, and the zero term is one step up from the 1st term."
+ }
+}
