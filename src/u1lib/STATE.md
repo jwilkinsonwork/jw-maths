@@ -144,3 +144,10 @@
 - Not shown yet: a question's diagram (graph) — only its text is saved with the work.
 - Test: /tmp/bu/tanbq.py (two students; same numbers; different numbers set on the board's list; planted script).
 - Drive: 100 lessons + manifest 1TIJAP3qjVTjzEZXYQoZTOXlW7WXk9sxj; the 13:46 set + its manifest trashed (home unchanged).
+
+## 14 Dec 2026 (3) — Exit ticket fix-it + next-day B (engine-wide)
+- A ✗ no longer opens Exit ticket B straight away. Per wrong question i: fix-it card (exFixCard: look again = A question/answer + cycle concept; then a SIM similar question with 3 tries/hints/"Try a similar question"). Done = state.exF{i}.done.
+- B question i opens only when fix-it done AND a later calendar day than the ✗ (exWrongAt: auto = time answered; written = first time the student saw the teacher ✗). B already started before this release stays open (exBStarted).
+- Waiting card .exb-wait says what's needed and the date it opens. Same flow for written exits (exWCard).
+- Home "Do next": "🎟 Exit ticket B: <lesson>" for auto-marked exits handed in before today with a wrong A and no B result.
+- No Code.gs change. Manifest 1L0slaU6-ZiD0oT8BGXIz9Z0FUgkXdQVA, home 2c142227c6a9. Tests: /tmp/bu/texfix.py, texw.py, tu1s8.py.

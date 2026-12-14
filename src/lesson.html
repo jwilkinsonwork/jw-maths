@@ -1591,6 +1591,11 @@ function seeded(key, fn) {
 .bu.big .bu-remind { font-size: 18px; }
 .bu-step { display: grid; grid-template-columns: 30px 1fr; gap: 5px 10px; align-items: center; padding: 7px 10px; border-radius: 8px; border: 2px solid var(--line); background: #fff; transition: background .2s, border-color .2s; }
 .bu-step.locked { opacity: .38; }
+.exfix { border: 2px solid var(--teal, #1E8E7E); border-radius: 14px; padding: 14px 18px; margin: 14px 0; background: #F2FAF8; }
+.exfix h3 { margin: 0 0 10px; } .exfix-step { display: flex; gap: 12px; margin: 10px 0; } .exfix-step > div { flex: 1; min-width: 0; }
+.exfix-n { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--teal, #1E8E7E); color: #fff; display: grid; place-items: center; font-size: 15px; }
+.exfix-q { margin: 6px 0; } .exfix-a { margin: 4px 0 8px; } .exfix-how { background: #fff; border-radius: 10px; padding: 8px 14px; } .exfix-how ul { margin: 6px 0; padding-left: 20px; } .exfix-key { font-weight: 700; margin: 6px 0 0; }
+.exb-wait { border: 2px dashed #B9C6C9; border-radius: 12px; padding: 12px 16px; margin: 10px 0; color: #44575C; display: flex; flex-direction: column; gap: 4px; } .exb-wait b { color: var(--ink); }
 .bu-step.active { border-color: var(--blue); background: #F1F5FF; }
 .bu-step.done { border-color: var(--green); background: #EFFAF3; }
 .bu-sn { width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font: 800 14px var(--body); }
@@ -3321,6 +3326,45 @@ function workNeeded(key) {
 // points in blue pen (corrections in blue too); anything short of full marks brings a twin question (same method, new numbers).
 // Exit tickets: written, handed in once, marked by the teacher (✓ Correct / ✗ Not yet on the student's notepad); ✗ on A opens B.
 const CORR = "#1E6FFF", VERDICT = { ok: "✓ Correct", no: "✗ Not yet" };
+// ---------- exit tickets: a wrong Exit ticket A question gets a fix-it first (how it's done, then one like it right), and the
+// matching Exit ticket B question opens from the next day, so B checks what has stuck instead of being a second go straight away ----------
+const exDay = (t) => { const d = new Date(t || Date.now()); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+function exWrongAt(i) { const s = state[`exA${i}`] || (state[`exA${i}`] = { v: [], tries: 0 }); if (!s.noAt) { s.noAt = (L.exitWritten ? 0 : ((s.log || [])[0] || {}).t) || Date.now(); save(); } return s.noAt; } // auto-marked: when they answered; teacher-marked: when they first saw the ✗
+const exFixed = (i) => !!(state[`exF${i}`] || {}).done;
+const exBStarted = (i) => { const b = state[`exB${i}`]; return !!(b && (b.tries || b.sub)); }; // work already begun on B stays open
+const exBOpen = (i) => exBStarted(i) || (exFixed(i) && exDay() > exDay(exWrongAt(i)));
+const exOpensOn = (i) => { const d = new Date(exWrongAt(i)); d.setDate(d.getDate() + 1); return d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }); };
+function exBWait(i) {
+  const d = document.createElement("div"), later = exDay() > exDay(exWrongAt(i)); d.className = "exb-wait";
+  d.innerHTML = `<b>Exit ticket B, question ${i + 1}</b><span>${!exFixed(i) ? (later ? "Opens as soon as you've done the fix-it above." : `Do the fix-it above first. This question then opens tomorrow (${exOpensOn(i)}).`) : `Fix-it done ✓. This question opens tomorrow (${exOpensOn(i)}): come back to this lesson then and show it has stuck.`}</span>`;
+  return d;
+}
+function exFixCard(i) {
+  const ci = Math.min(i, L.cycles.length - 1), cy = L.cycles[ci] || {}, cp = cy.concept || {}, A = L.exitA[i] || {}, F = state[`exF${i}`] || (state[`exF${i}`] = { ver: 1 });
+  const T = (cy.activity || {}).tiers || {}, tier = (T.yellow || []).length ? "yellow" : (T.green || []).length ? "green" : "red", nS = (T[tier] || []).length || 1;
+  const wrap = document.createElement("div"); wrap.className = "exfix";
+  const render = () => {
+    const v = F.ver || 1, slot = `${ci}-${tier}-${(v - 1) % nS}`; let Q = null;
+    try { Q = typeof SIM === "object" && SIM ? SIM.make(slot, 10 + v) : null; } catch (e) { Q = null; }
+    if (Q && !(Q.q && Array.isArray(Q.parts) && Q.parts.length)) Q = null;
+    wrap.innerHTML = `<h3>Fix it: question ${i + 1}</h3>
+      <div class="exfix-step"><b class="exfix-n">1</b><div><b>Look again at how it's done</b>
+        <div class="exfix-q">${tex(A.q || "")}</div><div class="exfix-a">The answer: <b>${tex(String(A.a || ""))}</b></div>
+        ${(cp.points || []).length ? `<div class="exfix-how"><b>${tex(cp.title || cy.title || "")}</b><ul>${cp.points.map((p) => `<li>${tex(p)}</li>`).join("")}</ul>${cp.key ? `<p class="exfix-key">${tex(cp.key)}</p>` : ""}</div>` : ""}</div></div>
+      <div class="exfix-step"><b class="exfix-n">2</b><div class="exfix-try"><b>${F.done ? "✓ You got one like it right." : "Now get one like it right"}</b></div></div>`;
+    const tryBox = wrap.querySelector(".exfix-try");
+    if (F.done) return;
+    if (!Q) { // no similar question for this one: reading it through is the fix-it
+      const b = document.createElement("button"); b.type = "button"; b.className = "primary"; b.textContent = "I've read it through and I understand it";
+      b.onclick = () => { F.done = Date.now(); save(); render(); wrap.dispatchEvent(new CustomEvent("exfix", { bubbles: true })); }; tryBox.appendChild(b); return;
+    }
+    const k = `exF${i}~${v}`, gHTML = Q.graph ? `<div class="svgwrap" style="max-width:300px;background:#fff;border-radius:12px;padding:6px">${graph(Q.graph, 300)}</div>` : "";
+    const card = qCard(k, "★", "var(--teal)", Q.q, Q.a, Q.parts, gHTML, { ...(typeof SIM.hint(slot) === "object" ? SIM.hint(slot) : { hint: SIM.hint(slot) }), onNew: () => { F.ver = v + 1; save(); render(); } });
+    card.addEventListener("checked", (e) => { const q = state[k] || {}; if (q.ok && !q.shown && !F.done) { F.done = Date.now(); F.at = k; save(); setTimeout(() => { render(); wrap.dispatchEvent(new CustomEvent("exfix", { bubbles: true })); }, 900); } });
+    tryBox.appendChild(card);
+  };
+  render(); return wrap;
+}
 function exVerdict(k) { const f = state.npFb && state.npFb[k], v = ((f && f.w) || []).filter((x) => x.k && (x.s === VERDICT.ok || x.s === VERDICT.no)).pop(); return v ? v.s === VERDICT.ok : null; }
 const WORK_LOW = 40; // less ink than this before seeing the answer: barely any working
 // what the student has written so far, shown in the card (read-only) so they can check it before they press the button; press it to open the notepad
@@ -3536,7 +3580,7 @@ function exWCard(key, num, item) {
     if (v !== null && st.ok !== v) { st.ok = v; st.tries = 1; st.log = [{ t: Date.now(), ok: v, v: [v ? "✓" : "✗"] }]; save(); }
     hb.hidden = !!st.sub; el.classList.toggle("once-done", !!st.sub);
     if (!st.sub) return;
-    f.textContent = v === null ? "Handed in. Your teacher will mark it." : v ? "✓ Your teacher marked this correct." : /^exA/.test(key) ? "✗ Not yet. Do the matching Exit ticket B question below." : "✗ Not yet. Your teacher will go through it with you.";
+    f.textContent = v === null ? "Handed in. Your teacher will mark it." : v ? "✓ Your teacher marked this correct." : /^exA/.test(key) ? "✗ Not yet. Do the fix-it below: the matching Exit ticket B question opens the next day." : "✗ Not yet. Your teacher will go through it with you.";
     f.style.color = v === null ? "var(--ink2)" : v ? "var(--teal)" : "var(--coral)";
   };
   hb.onclick = async () => {
@@ -3778,10 +3822,10 @@ function qCard(key, num, numCol, qText, model, parts, extra = "", retry = null) 
     return all;
   }
   const chk = el.querySelector("[data-check]");
-  // exit tickets: one go only. Once checked, the answer is locked (a wrong answer on A opens the matching Exit ticket B question)
+  // exit tickets: one go only. Once checked, the answer is locked (a wrong answer on A brings a fix-it; the matching Exit ticket B question opens the next day)
   const once = /^ex[AB]\d/.test(key) && !!parts;
   const lockOnce = () => { if (!once || !st.tries) return; el.classList.add("once-done"); el.querySelectorAll(".part input, .part button, .conf button").forEach((x) => (x.disabled = true)); if (chk) chk.hidden = true; el.querySelector("[data-show]").hidden = true;
-    const f = el.querySelector(".fb"); f.textContent = st.ok ? "Correct! Your answer is locked in." : /^exA/.test(key) ? "Not this time. Your answer is locked in: do the matching Exit ticket B question below." : "Not this time. Your answer is locked in: your teacher will go through it with you."; f.style.color = st.ok ? "var(--teal)" : "var(--coral)"; };
+    const f = el.querySelector(".fb"); f.textContent = st.ok ? "Correct! Your answer is locked in." : /^exA/.test(key) ? "Not this time. Your answer is locked in: do the fix-it below, then the matching Exit ticket B question opens tomorrow." : "Not this time. Your answer is locked in: your teacher will go through it with you."; f.style.color = st.ok ? "var(--teal)" : "var(--coral)"; };
   if (once && chk) { chk.textContent = "Submit (one go)"; chk.title = "You get one go at each exit ticket question: check your answer before you submit it"; }
   if (chk) chk.onclick = () => { if (!workDone()) return askWork(); if (once && st.tries) return lockOnce(); if ((retry || once) && parts$.length && [...parts$].some((pe, i) => st.v[i] === undefined || st.v[i] === "")) { el.querySelector(".fb").textContent = "Answer every part first."; el.querySelector(".fb").style.color = "var(--coral)"; return; } const vNow = parts.map((p, i) => ansText(p, st.v[i])), lastLog = st.log && st.log[st.log.length - 1];
     if (lastLog && Array.isArray(lastLog.v) && lastLog.v.join("\u0001") === vNow.join("\u0001")) { sameNote(el); return; } // the same answer again (a held-down key, or pressing Check twice): already checked, so not counted again
@@ -3896,7 +3940,7 @@ function buildStudent() {
     exit() {
       if (L.exitWritten) return writtenExit();
       const d = document.createElement("div");
-      d.innerHTML = `<h2>Exit ticket A</h2><p class="intro">Do these on your own. <b>You get one go at each question:</b> make sure you're happy with your answer before you press Submit. Any you get wrong, you then do on Exit ticket B.</p>${L.exitAGraph ? `<div class="svgwrap" style="max-width:320px">${graph(L.exitAGraph, 320)}</div>` : ""}`;
+      d.innerHTML = `<h2>Exit ticket A</h2><p class="intro">Do these on your own. <b>You get one go at each question:</b> make sure you're happy with your answer before you press Submit. Any you get wrong, you fix first, then do on Exit ticket B from the next day.</p>${L.exitAGraph ? `<div class="svgwrap" style="max-width:320px">${graph(L.exitAGraph, 320)}</div>` : ""}`;
       L.exitA.forEach((q, i) => d.appendChild(withConfidence(qCard(`exA${i}`, i + 1, "var(--ink2)", q.q, q.a, CHECKS.exitA[i]), `exA${i}`)));
       const sum = document.createElement("div"); sum.className = "summary"; d.appendChild(sum);
       const hw = document.createElement("div"); d.appendChild(hw);
@@ -3905,17 +3949,21 @@ function buildStudent() {
         if (!done.every(Boolean)) { sum.textContent = `Check all ${L.exitA.length} questions to see your score and which Exit ticket B questions to do.`; hw.innerHTML = ""; return; }
         const wrong = L.exitA.map((_, i) => !state[`exA${i}`].ok);
         const score = wrong.filter((w) => !w).length;
-        sum.innerHTML = `<b>Score: ${score} out of ${L.exitA.length}.</b> ${score === L.exitA.length ? "All correct: no Exit ticket B questions for you. Well done." : `Now do Exit ticket B question${wrong.filter(Boolean).length > 1 ? "s" : ""} ${wrong.map((w, i) => (w ? i + 1 : null)).filter(Boolean).join(" and ")}.`}`;
-        hw.innerHTML = score === L.exitA.length ? "" : `<h2>Exit ticket B</h2>${L.exitBGraph && wrong[1] ? `<div class="svgwrap" style="max-width:320px">${graph(L.exitBGraph, 320)}</div>` : ""}`;
-        L.exitB.forEach((q, i) => { if (wrong[i]) hw.appendChild(withConfidence(qCard(`exB${i}`, i + 1, "var(--ink2)", q.q, q.a, CHECKS.exitB[i]), `exB${i}`)); });
+        const nums = wrong.map((w, i) => (w ? i + 1 : null)).filter(Boolean).join(" and ");
+        sum.innerHTML = `<b>Score: ${score} out of ${L.exitA.length}.</b> ${score === L.exitA.length ? "All correct: no Exit ticket B questions for you. Well done." : `Next: the fix-it for question${wrong.filter(Boolean).length > 1 ? "s" : ""} ${nums} below. Exit ticket B opens from tomorrow.`}`;
+        const sig = wrong.map((w, i) => (w ? `${exFixed(i) ? "f" : "-"}${exBOpen(i) ? "b" : "-"}` : "")).join("|"); if (hw.dataset.sig === sig) return; hw.dataset.sig = sig; // rebuilt only when what's shown changes (not on every answer)
+        hw.innerHTML = ""; if (score === L.exitA.length) return;
+        L.exitA.forEach((_, i) => { if (wrong[i]) hw.appendChild(exFixCard(i)); });
+        const bh = document.createElement("div"); bh.innerHTML = `<h2>Exit ticket B</h2>${L.exitBGraph && wrong[1] && exBOpen(1) ? `<div class="svgwrap" style="max-width:320px">${graph(L.exitBGraph, 320)}</div>` : ""}`; hw.appendChild(bh);
+        L.exitB.forEach((q, i) => { if (wrong[i]) hw.appendChild(exBOpen(i) ? withConfidence(qCard(`exB${i}`, i + 1, "var(--ink2)", q.q, q.a, CHECKS.exitB[i]), `exB${i}`) : exBWait(i)); });
       };
-      d.addEventListener("checked", update); setTimeout(update, 0);
+      d.addEventListener("checked", update); d.addEventListener("exfix", update); setTimeout(update, 0);
       return d;
     },
   };
   function writtenExit() {
     const d = document.createElement("div");
-    d.innerHTML = `<h2>Exit ticket A</h2><p class="intro">Do these on your own, writing your full method in the notepad. <b>You get one go:</b> when you press Hand in, your answer is locked and your teacher marks it. If your teacher marks a question ✗ Not yet, the matching Exit ticket B question opens here.</p>${L.exitAGraph ? `<div class="svgwrap" style="max-width:320px">${graph(L.exitAGraph, 320)}</div>` : ""}`;
+    d.innerHTML = `<h2>Exit ticket A</h2><p class="intro">Do these on your own, writing your full method in the notepad. <b>You get one go:</b> when you press Hand in, your answer is locked and your teacher marks it. If your teacher marks a question ✗ Not yet, you do a fix-it here, then the matching Exit ticket B question opens the next day.</p>${L.exitAGraph ? `<div class="svgwrap" style="max-width:320px">${graph(L.exitAGraph, 320)}</div>` : ""}`;
     L.exitA.forEach((q, i) => d.appendChild(withConfidence(exWCard(`exA${i}`, i + 1, q), `exA${i}`)));
     const sum = document.createElement("div"); sum.className = "summary"; d.appendChild(sum);
     const hw = document.createElement("div"); d.appendChild(hw);
@@ -3923,13 +3971,15 @@ function buildStudent() {
       const n = L.exitA.length, sub = L.exitA.map((_, i) => !!(state[`exA${i}`] || {}).sub), v = L.exitA.map((_, i) => exVerdict(`exA${i}`));
       if (!sub.every(Boolean)) sum.textContent = `Hand in all ${n} questions. Your teacher will mark them.`;
       else if (v.some((x) => x === null)) sum.textContent = "All handed in. Your teacher is marking them: a ✓ or ✗ appears on each one.";
-      else { const sc = v.filter(Boolean).length; sum.innerHTML = `<b>Score: ${sc} out of ${n}.</b> ${sc === n ? "All correct: no Exit ticket B questions for you. Well done." : "Now do the Exit ticket B question" + (n - sc > 1 ? "s" : "") + " below."}`; }
-      const wrong = v.map((x) => x === false), have = [...hw.querySelectorAll(".wq")].map((c) => c.dataset.key).join(), want = L.exitB.map((_, i) => (wrong[i] ? `exB${i}` : "")).filter(Boolean).join();
-      if (have === want) return;
-      hw.innerHTML = wrong.some(Boolean) ? `<h2>Exit ticket B</h2>${L.exitBGraph && wrong[1] ? `<div class="svgwrap" style="max-width:320px">${graph(L.exitBGraph, 320)}</div>` : ""}` : "";
-      L.exitB.forEach((q, i) => { if (wrong[i]) hw.appendChild(withConfidence(exWCard(`exB${i}`, i + 1, q), `exB${i}`)); });
+      else { const sc = v.filter(Boolean).length; sum.innerHTML = `<b>Score: ${sc} out of ${n}.</b> ${sc === n ? "All correct: no Exit ticket B questions for you. Well done." : "Next: the fix-it below. Exit ticket B opens from tomorrow."}`; }
+      const wrong = v.map((x) => x === false), sig = wrong.map((w, i) => (w ? `${exFixed(i) ? "f" : "-"}${exBOpen(i) ? "b" : "-"}` : "")).join("|");
+      if (hw.dataset.sig === sig) return; hw.dataset.sig = sig;
+      hw.innerHTML = ""; if (!wrong.some(Boolean)) return;
+      L.exitA.forEach((_, i) => { if (wrong[i]) hw.appendChild(exFixCard(i)); });
+      const bh = document.createElement("div"); bh.innerHTML = `<h2>Exit ticket B</h2>${L.exitBGraph && wrong[1] && exBOpen(1) ? `<div class="svgwrap" style="max-width:320px">${graph(L.exitBGraph, 320)}</div>` : ""}`; hw.appendChild(bh);
+      L.exitB.forEach((q, i) => { if (wrong[i]) hw.appendChild(exBOpen(i) ? withConfidence(exWCard(`exB${i}`, i + 1, q), `exB${i}`) : exBWait(i)); });
     };
-    d.addEventListener("checked", update); setTimeout(update, 0);
+    d.addEventListener("checked", update); d.addEventListener("exfix", update); setTimeout(update, 0);
     return d;
   }
   make.handin = () => handinSection();
@@ -7874,7 +7924,7 @@ function openLive() {
   // straight away, and ✗ on an Exit ticket A question opens the matching Exit ticket B question for them.
   function openExitMark() {
     const w = document.createElement("div"); w.className = "lv-ov";
-    w.innerHTML = `<div class="lv-p" role="dialog" aria-label="Mark exit tickets"><div class="lv-h"><b class="t">✓ Mark exit tickets · ${esc(L.id)}${sel.value ? " · " + esc(sel.value) : ""}</b><span class="muted small" data-ws>Loading…</span><button type="button" data-r>↻ Refresh</button><button type="button" data-x>✕ Close</button></div><div class="lv-note" style="border:0">Press <b>✓ Correct</b> or <b>✗ Not yet</b> on each answer. The student sees your mark on their notepad straight away, and ✗ on Exit ticket A opens the matching Exit ticket B question for them. ✏️ opens the page so you can write on it in green.</div><div class="exm-list"></div></div>`;
+    w.innerHTML = `<div class="lv-p" role="dialog" aria-label="Mark exit tickets"><div class="lv-h"><b class="t">✓ Mark exit tickets · ${esc(L.id)}${sel.value ? " · " + esc(sel.value) : ""}</b><span class="muted small" data-ws>Loading…</span><button type="button" data-r>↻ Refresh</button><button type="button" data-x>✕ Close</button></div><div class="lv-note" style="border:0">Press <b>✓ Correct</b> or <b>✗ Not yet</b> on each answer. The student sees your mark on their notepad straight away, and ✗ on Exit ticket A gives them a fix-it, then the matching Exit ticket B question opens the next day. ✏️ opens the page so you can write on it in green.</div><div class="exm-list"></div></div>`;
     document.body.appendChild(w);
     const listEl = w.querySelector(".exm-list"), ws = w.querySelector("[data-ws]"), keys = [...L.exitA.map((_, i) => `exA${i}`), ...L.exitB.map((_, i) => `exB${i}`)];
     const lab = (k) => `Exit ${k[2]} Q${+k.slice(3) + 1}`, qOf = (k) => (((k[2] === "A" ? L.exitA : L.exitB)[+k.slice(3)] || {}).q || "");

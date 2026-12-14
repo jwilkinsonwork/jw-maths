@@ -404,7 +404,7 @@ html.jw-dark .side,html.jw-dark .duecard{filter:invert(1) hue-rotate(180deg)}
 <div id="app"></div>
 <script>window.BOOKS_URL = "https://script.google.com/macros/s/AKfycbxW8AnIA09oX_ah8CICjAockfJD67rDUxPj0BhLV6TXI-c6hOMXl1qXwzTSty5GjXc/exec"; window.JW_PAGES = "https://jwilkinsonwork.github.io/jw-maths/dist/";
 (() => { // error reports from the home page and the staff area go to the live class script too
-  const seen = {}; let n = 0, built = "2026-12-14 14:20";
+  const seen = {}; let n = 0, built = "2026-12-14 15:42";
   const send = (msg, detail) => { try { if (n >= 15 || seen[msg]) return; seen[msg] = 1; n++; fetch(window.BOOKS_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ t: "err", where: document.querySelector(".sh-staff") ? "staff area" : "home page", v: built, msg: String(msg).slice(0, 300), detail: String(detail || "").slice(0, 1200), who: (document.querySelector(".who") || {}).textContent || "not signed in", ua: navigator.userAgent }) }).catch(() => {}); } catch (e) { /* never a problem itself */ } };
   window.JWREPORT = send; window.JWBUILT = built;
   addEventListener("error", (e) => { if (e.message) send(e.message, `${(e.filename || "").slice(-40)}:${e.lineno}:${e.colno} ${(e.error && e.error.stack) || ""}`); });
@@ -2227,6 +2227,9 @@ const HOME = (() => {
   function nextHTML(L, latest, missed, compact) {
     const it = [], add = (icon, text, sub, btn, attr, k) => it.push(`<li class="dn-${k || "go"}"><span class="dn-i" aria-hidden="true">${icon}</span><span class="dn-t"><b>${E(text)}</b>${sub ? `<small>${E(sub)}</small>` : ""}</span><button type="button" class="opn" ${attr}>${E(btn)}</button></li>`);
     if (latest) { const [k] = status(latest.id); if (k !== "done") add(k === "going" ? "▶" : "★", `${k === "going" ? "Carry on" : "Today's lesson"}: ${latest.title || latest.id}`, latest.id, k === "going" ? "Carry on" : "Open", `data-open="${E(latest.id)}"`); }
+    if (!me.parent && hasStats()) { const t0 = new Date(); t0.setHours(0, 0, 0, 0); // Exit ticket B opens the day after Exit ticket A went wrong
+      L.forEach((x) => { const S = myStats()[x.id]; if (!S || !S.s || S.at >= t0.getTime()) return; const done = new Set(arr(S.s.exitB).filter((e) => e && e.res).map((e) => e.lo)), due = arr(S.s.exit).filter((e) => e && e.res === 3 && !done.has(e.lo)).map((e) => e.lo);
+        if (due.length) add("🎟", `Exit ticket B: ${x.title || x.id}`, `Question${due.length > 1 ? "s" : ""} ${due.join(" and ")} ${due.length > 1 ? "are" : "is"} ready. Open the lesson's Exit ticket (do the fix-it first if you haven't).`, "Open", `data-open="${E(x.id)}"`, "warn"); }); }
     missed.forEach((x) => add("↺", `Catch up: ${x.title || x.id}`, `Your class did this on ${day((D.classLessons || {})[x.id].at)}`, "Open", `data-open="${E(x.id)}"`, "warn"));
     L.forEach((x) => { const b = bqState(x); if (b && b.open) add("✎", b.k === "again" ? `Book question: try again (${x.id})` : `Book question: ${x.title || x.id}`, b.k === "again" ? "Your teacher sent it back with a new question" : "A question from this lesson, written by hand", "Answer it", `data-bq="${E(x.id)}"`, b.k === "again" ? "warn" : "go"); });
     const ask = (D.notes || []).filter((n) => n.ask && !n.reply).length; if (ask) add("✉", `Answer your teacher's note${ask > 1 ? "s" : ""}`, `${ask} waiting for your answer`, "Go to it", "data-gonotes", "warn");
