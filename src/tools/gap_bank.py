@@ -1,0 +1,44 @@
+# Mind the Gap: turns gap/<unit>_raw.json (from make_gap.py) into gap/<unit>.json, the bank home loads.
+# Each subtopic (lesson + objective) keeps its type names and its questions, each with a level (0 Emerging, 1 Expected,
+# 2 Exceeding) and a type (index into the names, or -1 when it fits none). Also prints the type x level coverage.
+import json, sys, collections, importlib, hashlib
+UNIT = sys.argv[1]
+T = importlib.import_module(f"gap_types_{UNIT}").TYPES
+raw = json.load(open(f"/home/claude/web/gap/{UNIT}_raw.json"))
+LV = {"easy": 0, "medium": 1, "hard": 2}
+PER_SLOT = 40
+out = {"unit": UNIT.upper(), "subtopics": []}
+gaps = []
+for lid, x in raw["lessons"].items():
+    for ci, (labels, fn) in enumerate(T[lid]):
+        items, per = [], collections.Counter()
+        for lv, k in LV.items():
+            for it in x[lv]:
+                if not it["s"][0].isdigit() or int(it["s"][0]) != ci: continue
+                if per[it["s"]] >= PER_SLOT: continue
+                per[it["s"]] += 1
+                t = fn(it["q"]); items.append(dict(it, lv=k, t=-1 if t is None else t))
+        for it in x.get("extra", []):
+            if it["ci"] != ci or per[it["s"]] >= PER_SLOT: continue
+            per[it["s"]] += 1; items.append({k: v for k, v in it.items() if k != "ci"})
+        for it in items:
+            it["k"] = hashlib.md5(it["q"].encode()).hexdigest()[:10]  # the same question is never served twice
+            it.pop("lo", None)
+        cov = collections.Counter((it["lv"], it["t"]) for it in items)
+        for ti, lab in enumerate(labels):
+            for l in range(3):
+                if not cov[(l, ti)]: gaps.append(f"{lid} {ci} {lab} level {l}")
+        # the preview: one question per level, types spread out
+        prev = []
+        for l in range(3):
+            pool = [it for it in items if it["lv"] == l and it["t"] >= 0 and not it.get("svg")] or [it for it in items if it["lv"] == l]
+            if pool: prev.append(pool[(l * 7) % len(pool)]["q"])
+        # the subtopic's name is the lesson's own cycle title (what students saw in the lesson)
+        name = json.load(open(f"/home/claude/web/{lid.lower()}.json"))["cycles"][ci]["title"]
+        out["subtopics"].append({"id": f"{lid}#{ci + 1}", "lesson": lid, "o": ci + 1, "name": name, "types": labels, "preview": prev, "items": items})
+js = json.dumps(out, ensure_ascii=False, separators=(",", ":"))
+open(f"/home/claude/web/gap/{UNIT}.json", "w").write(js)
+print("subtopics", len(out["subtopics"]), "items", sum(len(s["items"]) for s in out["subtopics"]), "size", len(js) // 1024, "KB")
+print("empty type x level cells:", len(gaps)); [print("  ", g) for g in gaps]
+untyped = sum(1 for s in out["subtopics"] for it in s["items"] if it["t"] < 0)
+print("questions with no single type:", untyped)

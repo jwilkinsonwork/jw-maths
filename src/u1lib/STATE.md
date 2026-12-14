@@ -151,3 +151,27 @@
 - Waiting card .exb-wait says what's needed and the date it opens. Same flow for written exits (exWCard).
 - Home "Do next": "🎟 Exit ticket B: <lesson>" for auto-marked exits handed in before today with a wrong A and no B result.
 - No Code.gs change. Manifest 1L0slaU6-ZiD0oT8BGXIz9Z0FUgkXdQVA, home 2c142227c6a9. Tests: /tmp/bu/texfix.py, texw.py, tu1s8.py.
+
+## 14 Dec 2026 (4) — MIND THE GAP (in progress; J's spec agreed in chat 14 Dec)
+Spec (J): student tab "Mind the Gap" (personalised; topic = subtopic = lesson objective/cycle). Fed by: Do Now wrong, exit A/B wrong, unit test wrong,
+low LO-question score (proposed <60% right first time or <half answered; not yet confirmed). Removed when: unfinished lesson finished well, or
+topic reaches the student's TARGET level (teacher sets per student: Emerging/Expected/Exceeding; teacher tab + student profile, synced) and student
+presses "Remove from my list". Levels: 3 bars, lighter->darker theme green, named Emerging/Expected/Exceeding; up a level after 5 right in a row
+in that topic (wrong resets the run; never drops a level). No repeated question, random order. Cards: lesson no., topic name, Preview pop-up
+(one example per level). Mixed mode = all topics, random. No topics -> mixed across everything. After a wrong: show answer + method.
+Types: each subtopic has ~3 question types; weighting per student per type per level (levels start fresh): wrong -> type x2 as often; 3 right
+(not necessarily in a row) -> x0.5; 6 right -> x0.25 (floor); a wrong after that -> back to x1. Teacher profile shows type strengths; a type clears
+when put right in lesson, Fix my mistakes or Mind the Gap. Trial = Unit 5 only. Mock-ups: artifact 68d52463-b6ec-43fd-af85-b1501c792543.
+Done so far:
+- tools/make_gap.py <unit> <lessons…>: playwright over out_<lesson>.html, SIM.make per slot (60/slot) + gap/<unit>_extra.js (GAPX extras) -> gap/<unit>_raw.json
+- gap/u5_extra.js: 43 extra generators filling every empty type x level cell (keys "<ci>-<type>-<lv>").
+- tools/gap_types_u5.py: TYPES[lesson] = [(labels, classifier(q))] per subtopic (49 types; L7#2 type0 relabelled "Estimate a calculation (2 or 3 numbers)").
+- tools/gap_bank.py u5 -> gap/u5.json {unit, subtopics:[{id "U5-L8#1", lesson, o, name, types, preview[3], items:[{s,lv,t,q,p,a,h?,svg?,k}]}]}
+  6744 items, 2.1 MB, all 147 type x level cells covered, 419 items untyped (t=-1).
+Next: Code.gs (topic list per student from mastery sources + target levels + per-type tallies), home.js tab + carousel, staff.js tab + profile,
+lesson-side type evidence (activity/practice slots -> types via classifier), Do Now -> lesson/objective tags, tests, release (Code.gs redeploy).
+Server plan (not built yet): reuse the mastery evidence (mastAdd hooks). New sheet "Gap": per student per objective {in, why, at, got(0-3),
+streak, removed, types:{lv:{t:[right,wrong,state]}}}. Entry from evidence src exit/exitB/test (right<out), lesson (right/out<0.6 or < half answered),
+Do Now (needs Do Now keys -> source lesson/objective via dnBank). Removal: later "lesson" evidence >=0.6 when why=lesson; or got>=target and the
+student presses Remove. Target per student: new column in "Students" sheet (not the existing "Level" column). Lesson-side type evidence: slot ->
+majority type from gap/u5.json (instance-level types only inside Mind the Gap itself).
