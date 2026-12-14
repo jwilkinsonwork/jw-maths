@@ -794,6 +794,14 @@ o("U1-L7", "m", "0-yellow-0", "all", 2); o("U1-L7", "m", "0-yellow-1", "one", 1)
 o("U1-L7", "m", "1-yellow-0", "all", 2); o("U1-L7", "m", "1-yellow-1", "all", 2); o("U1-L7", "m", "1-yellow-2", "one", 1)
 o("U1-L7", "h", "0-red-0", "one", 1); o("U1-L7", "h", "0-red-1", "one", 1, mv="medium", why="one step: change ÷ steps"); o("U1-L7", "h", "0-red-2", "drop", why="a yes/no answer")
 o("U1-L7", "h", "1-red-0", "all", 2); o("U1-L7", "h", "1-red-1", "all", 2); o("U1-L7", "h", "1-red-2", "one", 1)
+# U1-L8 Position-to-term rules (term-to-term rules)
+o("U1-L8", "*", "x-", "drop", why=DUP)
+o("U1-L8", "e", "0-green-0", "one", 1); o("U1-L8", "e", "0-green-1", "all", 2); o("U1-L8", "e", "0-green-2", "one", 1)
+o("U1-L8", "e", "1-green-0", "one", 1); o("U1-L8", "e", "1-green-1", "all", 2); o("U1-L8", "e", "1-green-2", "drop", why="a yes/no answer")
+o("U1-L8", "m", "0-yellow-0", "all", 2); o("U1-L8", "m", "0-yellow-1", "all", 2); o("U1-L8", "m", "0-yellow-2", "all", 2)
+o("U1-L8", "m", "1-yellow-0", "one", 1); o("U1-L8", "m", "1-yellow-1", "all", 2); o("U1-L8", "m", "1-yellow-2", "one", 1)
+o("U1-L8", "h", "0-red-0", "all", 2); o("U1-L8", "h", "0-red-1", "one", 1, mv="medium", why="divide back step by step"); o("U1-L8", "h", "0-red-2", "one", 1)
+o("U1-L8", "h", "1-red-0", "one", 1, mv="medium", why="one substitution"); o("U1-L8", "h", "1-red-1", "all", 2); o("U1-L8", "h", "1-red-2", "one", 1)
 # U14-L1 Faces, edges and vertices
 o("U14-L1", "*", "x-", "drop", why=DUP)
 o("U14-L1", "e", "0-green-0", "one", 1); o("U14-L1", "e", "0-green-1", "one", 1); o("U14-L1", "e", "0-green-2", "one", 1)
@@ -3539,6 +3547,68 @@ def j_U1L7_rule():
     return J("j-U1L7-rule", 2, q, right, f"Pattern {k}", v, f"n across, n up and 1 corner: 2n + 1. {who} is {'right' if right else 'wrong: the corner is missing'}. Pattern {k}: {v}.", "Check the rule with pattern 1.")
 STEPS2.update({"U1-L7": [(s_U1L7_lin, "medium"), (s_U1L7_which, "medium"), (s_U1L7_T, "medium"), (s_U1L7_quad, "hard"), (s_U1L7_border, "hard"), (x_U1L7_cost, "hard")]})
 GENS2.update({"U1-L7": [(j_U1L7_lin, "medium"), (j_U1L7_rule, "hard")]})
+def _fib8(a, b, k):
+    s_ = [a, b]
+    while len(s_) < k: s_.append(s_[-1] + s_[-2])
+    return s_
+def s_U1L8_mul():
+    a = rng.choice(range(2, 12)); m = rng.choice([2, 3]); k = rng.choice([4, 5, 6]); v = a * m ** (k - 1)
+    q = f"Start at {a} and multiply by {m}. What is the {_ord2(k)} term?"
+    if v in nums_in(q) or a * m in nums_in(q): return None
+    return STP("st-U1L8-mul", 1, q, [("The 2nd term", a * m, f"{a} × {m}")], (f"{_ord2(k)} term", v), f"s[0]*{m ** (k - 2)}",
+        "Multiply each term by the same number to get the next.", f"{', '.join(str(a * m ** i) for i in range(k))}: the {_ord2(k)} term is {v}.", wd=1)
+def s_U1L8_two():
+    a = rng.choice(range(2, 10)); m = rng.choice([2, 3]); c = rng.choice([-2, -1, 1, 2, 3, 4]); t2 = m * a + c; t3 = m * t2 + c
+    q = f"Start at {a}. The rule is multiply by {m}, then {'add ' + str(c) if c > 0 else 'subtract ' + str(-c)}. What is the 3rd term?"
+    if t3 in nums_in(q) or t2 in nums_in(q): return None
+    return STP("st-U1L8-two", 1, q, [("The 2nd term", t2, f"{a} × {m} {'+' if c > 0 else '−'} {abs(c)}")], ("3rd term", t3), f"s[0]*{m}{'+' if c > 0 else '-'}{abs(c)}",
+        "Do both steps in order, then both steps again on the new term.", f"{a} → {t2} → {t3}.", wd=1)
+def s_U1L8_back():
+    a = rng.choice(range(2, 12)); m = rng.choice([2, 3]); c = rng.choice(range(1, 6)); t2 = m * a + c; t3 = m * t2 + c
+    q = f"The rule is multiply by {m}, then add {c}. The 3rd term is {t3}. What is the starting number?"
+    if a in nums_in(q) or t2 in nums_in(q): return None
+    return STP("st-U1L8-back", 1, q, [("The 2nd term", t2, f"({t3} − {c}) ÷ {m}")], ("Starting number", a), f"(s[0]-{c})/{m}",
+        "Undo the rule in reverse: subtract, then divide. Do it twice.", f"({t3} − {c}) ÷ {m} = {t2}; ({t2} − {c}) ÷ {m} = {a}.", ao="R", wd=1)
+def s_U1L8_fib():
+    a = rng.choice(range(1, 8)); b = rng.choice(range(1, 10)); sq_ = _fib8(a, b, 7)
+    q = f"Each term is the sum of the two before: {sq_[0]}, {sq_[1]}, {sq_[2]}, {sq_[3]}, … What is the 7th term?"
+    if sq_[6] in nums_in(q) or sq_[4] in nums_in(q): return None
+    return STP("st-U1L8-fib", 2, q, [("The 5th term", sq_[4], f"{sq_[2]} + {sq_[3]}")], ("7th term", sq_[6]), f"2*s[0]+{sq_[3]}",
+        "Keep adding the last two terms.", f"{sq_[4]}, {sq_[5]}, {sq_[6]}.", wd=1)
+def s_U1L8_far():
+    d = rng.choice(range(2, 12)); c = rng.choice([x for x in range(-8, 20) if x and d + x > 0]); v = d * 100 + c
+    q = f"Use a position-to-term rule to find the 100th term of {d + c}, {2 * d + c}, {3 * d + c}, {4 * d + c}, …"
+    if v in nums_in(q): return None
+    return STP("st-U1L8-far", 2, q, [("The zero term (negative if below 0)", c, f"{d + c} − {d}")], ("100th term", v), f"{d}*100+s[0]",
+        "Term-to-term would take 99 steps. Find dn + c instead.", f"+{d}: {d}n; zero term {c}. {d} × 100 {'+' if c > 0 else '−'} {abs(c)} = {v}.", wd=1)
+def s_U1L8_gap():
+    a = rng.choice(range(1, 10)); x = rng.choice(range(2, 15)); X = a + 2 * x
+    q = f"A Fibonacci-like sequence goes {a}, □, □, {X}. Each term is the sum of the two before. What is the 3rd term?"
+    if x in nums_in(q) or a + x in nums_in(q): return None
+    return STP("st-U1L8-gap", 2, q, [("The 2nd term", x, f"({X} − {a}) ÷ 2")], ("3rd term", a + x), f"{a}+s[0]",
+        "Call the 2nd term x: the terms are a, x, a + x, a + 2x.", f"{a} + 2x = {X}: x = {x}. 3rd term {a} + {x} = {a + x}.", ao="R", wd=1)
+def x_U1L8_cost():
+    a = rng.choice(range(2, 6)); m = rng.choice([2, 3]); k = rng.choice([4, 5]); t = a * m ** (k - 1); pr = rng.choice([2, 3, 4, 5])
+    q = f"A club has {a} members in week 1, and the number multiplies by {m} each week. Each member pays £{pr}. How much do the members pay in total in week {k}?"
+    if t in nums_in(q) or t * pr in nums_in(q): return None
+    return STP("xt-U1L8-cost", 2, q, [(f"Members in week {k}", t, f"{a} × {m}{'²' if k == 3 else '³' if k == 4 else '⁴'}")], ("Total (£)", t * pr), f"s[0]*{pr}",
+        "Find the members first, then multiply by the price.", f"{', '.join(str(a * m ** i) for i in range(k))}; {t} × £{pr} = £{t * pr}.", ao="P", xt=1, needs=["U1-L8"])
+def j_U1L8_double():
+    who = rng.choice(NAMES); a = rng.choice(range(3, 12)); right = rng.random() < 0.5; claim = f"{a}, {2 * a}, {4 * a}" if right else f"{a}, {a + 2}, {a + 4}"
+    v = a * 16
+    q = f"{who} says the sequence 'start at {a}, double' begins {claim}. Is {who} right? What is the 5th term?"
+    if v in nums_in(q): return None
+    return J("j-U1L8-double", 1, q, right, "5th term", v, f"Doubling is × 2, not + 2: {a}, {2 * a}, {4 * a}, {8 * a}, {v}. {who} is {'right' if right else 'wrong'}.", "What does double mean?")
+def j_U1L8_lin():
+    who = rng.choice(NAMES); a = rng.choice(range(2, 9)); right = rng.random() < 0.5
+    if right: d = rng.choice(range(2, 8)); sq_ = [a + i * d for i in range(6)]; rule = f"start at {a}, add {d}"
+    else: m = rng.choice([2, 3]); sq_ = [a * m ** i for i in range(6)]; rule = f"start at {a}, multiply by {m}"
+    q = f"{who} says the sequence '{rule}' is linear. Is {who} right? What is the 6th term?"
+    if sq_[5] in nums_in(q): return None
+    D = [sq_[i + 1] - sq_[i] for i in range(3)]
+    return J("j-U1L8-lin", 2, q, right, "6th term", sq_[5], f"The differences are {', '.join(str(x) for x in D)}: {'all the same, so linear' if right else 'they keep growing, so not linear'}. {who} is {'right' if right else 'wrong'}. 6th term {sq_[5]}.", "Write the first few terms and their differences.")
+STEPS2.update({"U1-L8": [(s_U1L8_mul, "medium"), (s_U1L8_two, "medium"), (s_U1L8_fib, "medium"), (s_U1L8_far, "medium"), (s_U1L8_back, "hard"), (s_U1L8_gap, "hard"), (x_U1L8_cost, "hard")]})
+GENS2.update({"U1-L8": [(j_U1L8_double, "medium"), (j_U1L8_lin, "hard")]})
 def s_U14L1_prism():
     n = rng.choice(range(5, 13)); q = f"A prism has {3 * n} edges. How many faces does it have?"
     if n + 2 in nums_in(q): return None

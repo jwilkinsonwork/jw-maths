@@ -92,3 +92,11 @@
 - Tests tex7 / tkw7a / tsim7a / tu1s7: all pass. test_rules U1-L7 + STEPS2 (lin, which, T, quad[R], border[R], xt tile cost[P]) + GENS2 (lin, rule); backup v91. sim1 L1-1..L1-7 broken {}.
 - Drive: u1-l7 d94d21c4eb81, u1-test 0da357c0b2ff, home 59c2189be8ed, recap 021333ab53b1, manifest. Superseded trashed.
 - Next: U1-L8 Position-to-term rules → term-to-term rules: sequences from a term-to-term rule and starting number; identify term-to-term rules for a range (add, subtract, multiply, Fibonacci-like); compare types. Do Now: Y = U1-L7, W = U1-L4, M = Y7 U16 L8 Dividing into a ratio, Yr = Y7 U2 L4 Associativity.
+
+## 14 Dec 01:51 — U1-L8 Position-to-term rules (term-to-term rules) released — YEAR 8 UNIT 1 COMPLETE (L1–L8)
+- make_u1l8.py, u1-l8.lesson.js (explorer "sequence machine": add / subtract / multiply / add-the-two-before, start + amount sliders, seq diagram with labelled jumps, type + position-to-term readout; multiplying sequences show terms < 10 000 only; 5 guided steps → free play), u1-l8.checks.js.
+- L.O.1 term-to-term rules + starting number (add, subtract, multiply, two-step). L.O.2 identify rules (linear, multiplying, Fibonacci-like) and compare with position-to-term rules.
+- Tests tex8 / tkw8a / tsim8a / tu1s8: all pass. test_rules U1-L8 + STEPS2 (mul, two, fib, far, back[R], gap[R], xt club cost[P]) + GENS2 (double, lin); backup v92. sim1 L1-1..L1-8 broken {}.
+- Drive: u1-l8 ec1ce1cd2d00, u1-test cc2ab2d3b8f3, home 12c18266e9c4, recap f3560e058e4f, manifest. Superseded trashed.
+- Tidy-up for later: dchain (L6) and tiles (L7) diagrams live in their lesson.js; move them into u1.common.js only if another unit needs them (that would republish all U1 lessons).
+- Next (J's plan): Y8 Units 2–3, then Unit 4 rebuilt in the engine keeping the games (Gradient Slash, Laser Line, Temple Escape), then Year 7, then Year 9.
