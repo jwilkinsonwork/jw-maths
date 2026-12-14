@@ -1,4 +1,7 @@
 // U6-L1 Parts and wholes: lesson-specific interactive code
+// counters drawn in the colour the question names (green sweets are green, white pens are white)
+const DOTC6 = { red: "#E5603F", blue: "#3E7BFA", green: "#2FA84F", yellow: "#F5C518", black: "#2B2B33", white: "#FFFFFF", dark: "#5B3A1E", milk: "#C9935F" };
+const DOTS6 = (names) => names.map((n) => DOTC6[String(n).toLowerCase()]);
 const { R: rI, pick: pK, fr: FR6, frText: FT, rat: RAT, bar: BAR, whole: WHOLE, simp: SIMP, gcd: GCD } = U6;
 
 // ---------- explorer: the ratio builder ----------
@@ -41,7 +44,7 @@ const SIM = (() => {
     const two = (lo, hi) => { let a, b; do { a = int(lo, hi); b = int(lo, hi); } while (a === b); return [a, b]; };
     const F = (n, d) => FR6(n, d), who = pick(["Tom", "Mia", "Leo", "Ava", "Sam", "Zara"]);
     const G = {
-      "0-green-0": () => { const [x, y, n] = pick(THINGS), [a, b] = two(2, 9); return { q: `There are ${a} ${x} ${n} and ${b} ${y} ${n}. Write the ratio ${x} : ${y}.`, a: `${a} : ${b}`, parts: [{ t: "ratio", v: [a, b], label: `${x} : ${y}` }], graph: BAR([a, b], { names: [x, y], dots: true }) }; },
+      "0-green-0": () => { const [x, y, n] = pick(THINGS), [a, b] = two(2, 9); return { q: `There are ${a} ${x} ${n} and ${b} ${y} ${n}. Write the ratio ${x} : ${y}.`, a: `${a} : ${b}`, parts: [{ t: "ratio", v: [a, b], label: `${x} : ${y}` }], graph: BAR([a, b], { names: [x, y], dots: true, colors: DOTS6([x, y]) }) }; },
       "0-green-1": () => { const [a, b] = two(1, 9); return { q: `Red : blue = ${a} : ${b}. How many parts make the whole?`, a: `${a} + ${b} = ${a + b} parts`, parts: [{ t: "num", v: a + b, label: "Parts in the whole" }], graph: BAR([a, b], { names: ["Red", "Blue"] }) }; },
       "0-green-2": () => { const [x, y, g] = pick(PEOPLE), [a, b] = two(8, 20); return { q: `A ${g} has ${a} ${x} and ${b} ${y}. Write the ratio ${y} : ${x}.`, a: `${y} first: ${b} : ${a}`, parts: [{ t: "ratio", v: [b, a], label: `${y} : ${x}` }] }; },
       "0-yellow-0": () => { const s = pick([50, 100, 150, 200]), f = s * pick([2, 3, 4]) + pick([0, 50]); return { q: `A recipe uses ${f} g of flour and ${s} g of sugar. Write the ratio sugar : flour.`, a: `${s} : ${f} (which simplifies to ${RAT(SIMP([s, f]))})`, parts: [{ t: "ratio", v: [s, f], label: "sugar : flour" }] }; },
@@ -114,7 +117,7 @@ const PRACTICE_VIS = { title: "practice bar model", sub: "Bar model 1 is for Bro
 const BUILDUP = (() => {
   const R = U6.R;
   const mix = () => { const [x, y, n] = U6.pick([["red", "blue", "counters"], ["green", "yellow", "sweets"], ["black", "white", "pens"]]); let a = R(2, 9), b = R(2, 9); while (b === a) b = R(2, 9); return { x, y, n, a, b }; };
-  const pic = (M) => BAR([M.a, M.b], { names: [M.x, M.y], dots: true });
+  const pic = (M) => BAR([M.a, M.b], { names: [M.x, M.y], dots: true, colors: DOTS6([M.x, M.y]) });
   const cnt = (M, which) => ({ kind: "num", ans: which ? M.b : M.a, label: `How many <b>${which ? M.y : M.x}</b> ${M.n}?`, why: () => "Count them in the picture.", hint: "Count the counters in that row." });
   const ratio = (M, flip) => ({ kind: "num", ans: flip ? M.a : M.b, label: `${flip ? `${M.y} : ${M.x}` : `${M.x} : ${M.y}`} = ${flip ? M.b : M.a} : ?`, why: () => "The second number in the ratio is the second thing named.", hint: `What comes second: ${flip ? M.x : M.y}.` });
   const total = (M) => ({ kind: "num", ans: M.a + M.b, label: "How many parts make the <b>whole</b>?", why: () => "Add the parts.", hint: `${M.a} + ${M.b}` });

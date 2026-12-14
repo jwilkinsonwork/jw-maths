@@ -15,7 +15,7 @@ const U6 = (() => {
   const rat = (xs) => xs.map(fmt).join(" : ");
   const COLS = ["accent1", "accent3", "accent2", "accent4", "accent5"];
   // a bar model for a ratio: one row per part, every box one share. o: { names, txt (per row), right (per row), brace, top, dots }
-  const bar = (parts, o = {}) => ({ bar: { rows: parts.map((n, i) => ({ label: o.names ? o.names[i] : "", n, color: COLS[i % COLS.length], txt: o.txt ? o.txt[i] : undefined, right: o.right ? o.right[i] : undefined })),
+  const bar = (parts, o = {}) => ({ bar: { rows: parts.map((n, i) => ({ label: o.names ? o.names[i] : "", n, color: (o.colors && o.colors[i]) || COLS[i % COLS.length], txt: o.txt ? o.txt[i] : undefined, right: o.right ? o.right[i] : undefined })),
     brace: o.brace, top: o.top, dots: !!o.dots, units: o.units, bh: o.bh, fs: o.fs, square: o.square } });
   // the whole as one bar, each part a different colour: what fraction of the whole is each part
   const whole = (parts, o = {}) => ({ bar: { rows: [{ label: o.label || "", segs: parts.map((n, i) => ({ n, color: COLS[i % COLS.length], txt: o.txt ? o.txt[i] : undefined })) }], top: o.top, brace: o.brace, bh: o.bh, fs: o.fs, square: o.square } });
@@ -88,7 +88,7 @@ function u6Ext(spec) {
     let q, tries, helped, done; const fb = d.querySelector(".fb"), w = d.querySelector("[data-w]"), inp = d.querySelector("[data-a]"), pic = d.querySelector("[data-pic]");
     const score = () => { d.querySelector("[data-score]").innerHTML = `Correct: <b>${S.correct}</b> · Streak: <b>${S.streak}</b> · Best streak: <b>${S.best}</b>`; };
     const sync = () => d.querySelectorAll(".tierpick button").forEach((b) => b.classList.toggle("primary", b.dataset.v === S.level));
-    const fresh = () => { q = spec.make(S.level); tries = 0; helped = false; done = false; d.querySelector("[data-q]").innerHTML = tex(q.q); pic.hidden = true; pic.innerHTML = q.spec ? graph(q.spec, big ? 600 : 480) : ""; d.querySelector("[data-vis]").hidden = !q.spec;
+    const fresh = () => { q = typeof seeded === "function" ? seeded(`ext:${S.level}:${S.n || 0}`, () => spec.make(S.level)) : spec.make(S.level); tries = 0; helped = false; done = false; d.querySelector("[data-q]").innerHTML = tex(q.q); pic.hidden = true; pic.innerHTML = q.spec ? graph(q.spec, big ? 600 : 480) : ""; d.querySelector("[data-vis]").hidden = !q.spec;
       inp.placeholder = q.t === "ratio" ? "e.g. 3 : 5" : "your answer"; w.innerHTML = tex(q.work); w.classList.add("hidden"); inp.value = ""; fb.textContent = ""; };
     const check = () => {
       if (done || !inp.value.trim()) return; tries++;
@@ -97,11 +97,11 @@ function u6Ext(spec) {
       else { S.streak = 0; fb.textContent = tries >= 2 ? "Not yet. Look at the bar model, or press Show working." : q.t === "ratio" && q.form === "simplest" && checkPart({ t: "ratio", v: q.ans }, inp.value) ? "Right ratio, but not in its simplest form yet." : "Not quite. Which parts are being compared: part with part, or part with the whole?"; fb.style.color = "var(--coral)"; }
       if (tries === 1) S.tried++; save(); score();
     };
-    d.querySelectorAll(".tierpick button").forEach((b) => (b.onclick = () => { S.level = b.dataset.v; save(); sync(); fresh(); }));
+    d.querySelectorAll(".tierpick button").forEach((b) => (b.onclick = () => { S.level = b.dataset.v; S.n = (S.n || 0) + 1; save(); sync(); fresh(); }));
     d.querySelector("[data-go]").onclick = check; inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); check(); } });
     d.querySelector("[data-vis]").onclick = () => { pic.hidden = false; };
     d.querySelector("[data-work]").onclick = () => { w.classList.remove("hidden"); pic.hidden = !q.spec; helped = true; };
-    d.querySelector("[data-new]").onclick = fresh; d.addEventListener("click", (e) => e.stopPropagation());
+    d.querySelector("[data-new]").onclick = () => { S.n = (S.n || 0) + 1; save(); fresh(); }; d.addEventListener("click", (e) => e.stopPropagation());
     sync(); score(); fresh(); return d;
   }
   return { widget, make: spec.make, title: spec.title, intro: spec.intro };

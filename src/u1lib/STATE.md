@@ -100,3 +100,18 @@
 - Drive: u1-l8 ec1ce1cd2d00, u1-test cc2ab2d3b8f3, home 12c18266e9c4, recap f3560e058e4f, manifest. Superseded trashed.
 - Tidy-up for later: dchain (L6) and tiles (L7) diagrams live in their lesson.js; move them into u1.common.js only if another unit needs them (that would republish all U1 lessons).
 - Next (J's plan): Y8 Units 2–3, then Unit 4 rebuilt in the engine keeping the games (Gradient Slash, Laser Line, Temple Escape), then Year 7, then Year 9.
+
+## 14 Dec 2026: live screens show the student's own questions (engine release, all 100 lessons)
+- Bug (J): the teacher's live view of a student showed a different Build-it-up question from the student's screen. The live view is a
+  fresh copy of the lesson built from the student's saved work, and Build-it-up / Extension questions were made with Math.random and
+  not saved, so every copy (and every reload) made new ones.
+- Fix: lesson.html `seeded(key, fn)` (next to mountBuildUp). It saves a seed `state.rs` with the student's work and runs fn with a seeded
+  Math.random. Build-it-up cards use key `bu:<title>:<card>`. u6Ext in u1,u5..u14 .common.js uses `ext:<level>:<S.n>`, where S.n goes up
+  on New question and on a level change, so the question on screen is fixed by the saved work. Lessons with old saved work
+  (no rs) get a seed on first load: their current questions change once.
+- U6-L1: named counters drawn in their colours (u6.common.js bar takes o.colors; u6-l1 DOTC6/DOTS6 map; white counters keep the ink outline).
+- Tests: /tmp/bu/tseed.py <lesson>: student page, then the live view built exactly as the wall does (iframe srcdoc = mirrorDoc(state)),
+  then a reload. Build-up and extension match in u6-l1, u1-l8, u12-l1, u14-l1. NB a set_content page has no origin, so localStorage
+  throws there and the state comes up empty: always test the live view in an iframe inside the lesson.
+- Drive: 100 lessons + manifest 1krMS5ie4shAN3IlrF5TYae5v8uCXbLaE; 101 superseded files trashed. Older duplicate versions
+  from earlier releases are still in the folder (harmless; the manifest names the live ones).

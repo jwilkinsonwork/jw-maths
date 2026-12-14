@@ -115,7 +115,7 @@ function u5Ext(spec) {
     let q, tries, helped, done; const fb = d.querySelector(".fb"), w = d.querySelector("[data-w]"), inp = d.querySelector("[data-a]"), ln = d.querySelector("[data-line]");
     const score = () => { d.querySelector("[data-score]").innerHTML = `Correct: <b>${S.correct}</b> · Streak: <b>${S.streak}</b> · Best streak: <b>${S.best}</b>`; };
     const sync = () => d.querySelectorAll(".tierpick button").forEach((b) => b.classList.toggle("primary", b.dataset.v === S.level));
-    const fresh = () => { q = spec.make(S.level); tries = 0; helped = false; done = false; d.querySelector("[data-q]").innerHTML = tex(q.q); ln.hidden = true; ln.innerHTML = q.spec ? graph(q.spec, big ? 520 : 420) : ""; d.querySelector("[data-nl]").hidden = !q.spec; w.innerHTML = tex(q.work); w.classList.add("hidden"); inp.value = ""; fb.textContent = ""; };
+    const fresh = () => { q = typeof seeded === "function" ? seeded(`ext:${S.level}:${S.n || 0}`, () => spec.make(S.level)) : spec.make(S.level); tries = 0; helped = false; done = false; d.querySelector("[data-q]").innerHTML = tex(q.q); ln.hidden = true; ln.innerHTML = q.spec ? graph(q.spec, big ? 520 : 420) : ""; d.querySelector("[data-nl]").hidden = !q.spec; w.innerHTML = tex(q.work); w.classList.add("hidden"); inp.value = ""; fb.textContent = ""; };
     const check = () => {
       if (done || !inp.value.trim()) return; tries++;
       const ok = checkPart({ t: "num", v: q.ans, keep: q.keep }, inp.value);
@@ -123,11 +123,11 @@ function u5Ext(spec) {
       else { S.streak = 0; fb.textContent = tries >= 2 ? "Not yet. Look at the number line, or press Show working." : q.keep && Math.abs(parseNum(inp.value) - q.ans) < 1e-9 ? `Right value, but write it as ${q.keep}: keep the zero to show the accuracy.` : "Not quite. Which two values is it between? Which is nearer?"; fb.style.color = "var(--coral)"; }
       if (tries === 1) S.tried++; save(); score();
     };
-    d.querySelectorAll(".tierpick button").forEach((b) => (b.onclick = () => { S.level = b.dataset.v; save(); sync(); fresh(); }));
+    d.querySelectorAll(".tierpick button").forEach((b) => (b.onclick = () => { S.level = b.dataset.v; S.n = (S.n || 0) + 1; save(); sync(); fresh(); }));
     d.querySelector("[data-go]").onclick = check; inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); check(); } });
     d.querySelector("[data-nl]").onclick = () => { ln.hidden = false; };
     d.querySelector("[data-work]").onclick = () => { w.classList.remove("hidden"); ln.hidden = !q.spec; helped = true; };
-    d.querySelector("[data-new]").onclick = fresh; d.addEventListener("click", (e) => e.stopPropagation());
+    d.querySelector("[data-new]").onclick = () => { S.n = (S.n || 0) + 1; save(); fresh(); }; d.addEventListener("click", (e) => e.stopPropagation());
     sync(); score(); fresh(); return d;
   }
   return { widget, make: spec.make, title: spec.title, intro: spec.intro };
