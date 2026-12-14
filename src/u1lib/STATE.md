@@ -75,3 +75,12 @@
 - Tests tex5 / tkw5a / tsim5a (a≠parts check now handles minus signs: use tsim5a as the template from now on) / tu1s5: all pass. test_rules U1-L5 + STEPS2 (next, gap, rule, which, mult[R], meet[P], xt ratio[P]) + GENS2 (past, zero); backup v89. sim1 L1-1..L1-5 broken {}.
 - Drive: u1-l1 f3328c4fa735, u1-l2 cea962b31a25, u1-l3 d1864e09f1ea, u1-l4 d8a00768658a, u1-l5 208d5af924e8, u1-test de22a8ce830d, home d2f8bc4a1db1, recap e9b218a26419, manifest. Superseded trashed.
 - Next: U1-L6 Tracking calculations (dot chains, from Y7 U6): form tracking calcs from dot-chain sequences; compare approaches. Do Now: Y = U1-L5, W = U1-L2, M = Y7 U16 L6 Ratio and proportion, Yr = Y7 U2 L2 Commutativity.
+
+## 14 Dec 00:39 — U1-L6 Tracking calculations (dot chains) released
+- New diagram EXTRA_GRAPHS.dchain registered inside u1-l6.lesson.js (lesson JS runs before buildSlides, so no u1.common.js change): {a, d, k, view: "start"|"groups", sel, tap, hideTot, kmin, nolab}; white card background; rows sized as if ≥ 4 rows. To reuse in L7/L8, copy it or move it into u1.common.js at the end of the unit.
+- make_tests.py svgOf now includes s.dchain (backup make_tests.bak_l6.py).
+- make_u1l6.py, u1-l6.lesson.js (explorer "dot chain builder": first chain / group sliders, grouping switch, tappable terms; 5 guided steps → free play), u1-l6.checks.js.
+- L.O.1 dot chains: first + (n − 1) groups. L.O.2 comparing approaches: groups of the difference with dots missing/extra (dn + c), check they agree, choose.
+- Tests tex6 / tkw6a / tsim6a / tu1s6: all pass. test_rules U1-L6 + STEPS2 (term, which, group, first[R], meet[P], xt bead cost[P]) + GENS2 (groups, rule); backup v90. sim1 L1-1..L1-6 broken {}.
+- Drive: u1-l6 1e36770c6a9c, u1-test 117e27680c8d, home 63ee0f3c2659, recap c778e2a54e6d, manifest. Superseded trashed.
+- Next: U1-L7 Generalising linear sequences (growing patterns): linear vs non-linear patterns; position-to-term rules from patterns; informal non-linear reasoning. Do Now: Y = U1-L6, W = U1-L3, M = Y7 U16 L7 Dividing into a ratio, Yr = Y7 U2 L3 Multiplication.

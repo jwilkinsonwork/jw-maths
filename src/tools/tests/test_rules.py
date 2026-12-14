@@ -778,6 +778,14 @@ o("U1-L5", "m", "0-yellow-0", "all", 2); o("U1-L5", "m", "0-yellow-1", "all", 2)
 o("U1-L5", "m", "1-yellow-0", "all", 2); o("U1-L5", "m", "1-yellow-1", "one", 1); o("U1-L5", "m", "1-yellow-2", "all", 2)
 o("U1-L5", "h", "0-red-0", "all", 2); o("U1-L5", "h", "0-red-1", "one", 1, mv="medium", why="one step: change ÷ jumps"); o("U1-L5", "h", "0-red-2", "one", 1)
 o("U1-L5", "h", "1-red-0", "all", 2); o("U1-L5", "h", "1-red-1", "all", 2, mv="medium", why="multiply two numbers"); o("U1-L5", "h", "1-red-2", "drop", why="the answer has a different number of parts when the number isn't in")
+# U1-L6 Tracking calculations (dot chains)
+o("U1-L6", "*", "x-", "drop", why=DUP)
+o("U1-L6", "e", "0-green-0", "one", 1); o("U1-L6", "e", "0-green-1", "drop", why="too small a step"); o("U1-L6", "e", "0-green-2", "one", 1)
+o("U1-L6", "e", "1-green-0", "drop", why="too small a step"); o("U1-L6", "e", "1-green-1", "one", 1); o("U1-L6", "e", "1-green-2", "one", 1)
+o("U1-L6", "m", "0-yellow-0", "one", 1); o("U1-L6", "m", "0-yellow-1", "all", 2); o("U1-L6", "m", "0-yellow-2", "one", 1)
+o("U1-L6", "m", "1-yellow-0", "one", 1); o("U1-L6", "m", "1-yellow-1", "one", 1); o("U1-L6", "m", "1-yellow-2", "all", 2)
+o("U1-L6", "h", "0-red-0", "one", 1); o("U1-L6", "h", "0-red-1", "all", 2); o("U1-L6", "h", "0-red-2", "one", 1)
+o("U1-L6", "h", "1-red-0", "drop", why="a yes/no answer"); o("U1-L6", "h", "1-red-1", "all", 2); o("U1-L6", "h", "1-red-2", "one", 1, mv="medium", why="one step back from a multiple")
 # U14-L1 Faces, edges and vertices
 o("U14-L1", "*", "x-", "drop", why=DUP)
 o("U14-L1", "e", "0-green-0", "one", 1); o("U14-L1", "e", "0-green-1", "one", 1); o("U14-L1", "e", "0-green-2", "one", 1)
@@ -3415,6 +3423,59 @@ def j_U1L5_zero():
     return J("j-U1L5-zero", 2, q, right, f"{_ord2(k)} term", v, f"One step back from {a} goes up: zero term {z}, rule {_r5(z, d)}. {who} is {'right' if right else 'wrong'}. {z} − {d * k} = {_mn5(v)}.", "Check the rule with n = 1.")
 STEPS2.update({"U1-L5": [(s_U1L5_next, "medium"), (s_U1L5_gap, "medium"), (s_U1L5_rule, "medium"), (s_U1L5_which, "hard"), (s_U1L5_mult, "hard"), (s_U1L5_meet, "hard"), (x_U1L5_ratio, "hard")]})
 GENS2.update({"U1-L5": [(j_U1L5_past, "medium"), (j_U1L5_zero, "hard")]})
+def _g6(a, d, nn="n"):
+    c = a - d
+    return f"{d} × {nn}" + (f" + {c}" if c > 0 else f" − {-c}" if c < 0 else "")
+def s_U1L6_term():
+    a = rng.choice(range(2, 15)); d = rng.choice(range(2, 10)); k = rng.choice(range(10, 40)); v = a + (k - 1) * d
+    q = f"A dot chain starts with {a} dots and adds {d} dots each time. How many dots are in term {k}?"
+    if v in nums_in(q) or k - 1 in nums_in(q): return None
+    return STP("st-U1L6-term", 1, q, [("Groups added", k - 1, f"term {k} − 1")], (f"Dots in term {k}", v), f"{a}+s[0]*{d}",
+        "Term 1 has no groups added, so term k has k − 1 groups.", f"{k - 1} groups of {d}: {a} + {k - 1} × {d} = {v}.", wd=1)
+def s_U1L6_which():
+    a = rng.choice(range(2, 15)); d = rng.choice(range(3, 10)); k = rng.choice(range(10, 40)); X = a + (k - 1) * d
+    q = f"A dot chain starts with {a} dots and adds {d} each time. Which term has {X} dots?"
+    if k in nums_in(q) or X - a in nums_in(q): return None
+    return STP("st-U1L6-which", 1, q, [(f"{X} − {a}", X - a, "take off the first chain")], ("Term", k), f"s[0]/{d}+1",
+        "Take off the first chain, divide by the group size for the groups, then add 1.", f"{X} − {a} = {X - a} = {k - 1} groups of {d}: term {k}.", wd=1)
+def s_U1L6_first():
+    a = rng.choice(range(2, 20)); d = rng.choice(range(3, 10)); p_ = rng.choice([3, 4]); r_ = p_ + rng.choice([3, 4, 5]); tp = a + (p_ - 1) * d; tr = a + (r_ - 1) * d
+    q = f"Term {p_} of a dot chain has {tp} dots and term {r_} has {tr}. How many dots does term 1 have?"
+    if a in nums_in(q) or d in nums_in(q): return None
+    return STP("st-U1L6-first", 1, q, [("Dots in each group", d, f"({tr} − {tp}) ÷ {r_ - p_}")], ("Term 1", a), f"{tp}-{p_ - 1}*s[0]",
+        "Find the group size from the two terms, then take groups off to get back to term 1.", f"{tr - tp} ÷ {r_ - p_} = {d}; {tp} − {p_ - 1} × {d} = {a}.", ao="R", wd=1)
+def s_U1L6_group():
+    d = rng.choice(range(3, 10)); c = rng.choice([x for x in range(-(d - 1), 10) if x]); a = d + c; v = d * 100 + c
+    q = f"A chain has {a}, {a + d}, {a + 2 * d}, … dots. How many dots are in term 100?"
+    if v in nums_in(q): return None
+    return STP("st-U1L6-group", 2, q, [("Extra dots (negative if missing)", c, f"{a} − {d}")], ("Term 100", v), f"{d}*100+s[0]",
+        "See each term as groups of the difference, with some dots extra or missing.", f"Groups of {d}: {_g6(a, d)}. Term 100: {_g6(a, d, 100)} = {v}.", wd=1)
+def s_U1L6_meet():
+    d1 = rng.choice(range(1, 5)); d2 = d1 + rng.choice(range(2, 5)); k = rng.choice(range(4, 12)); a2 = rng.choice(range(1, 8)); a1 = a2 + (d2 - d1) * k
+    q = f"Chain A starts with {a1} dots and adds {d1} each time. Chain B starts with {a2} dots and adds {d2}. In which term do they have the same number of dots?"
+    if k + 1 in nums_in(q) or a1 - a2 in nums_in(q): return None
+    return STP("st-U1L6-meet", 2, q, [("Gap between the first chains", a1 - a2, f"{a1} − {a2}")], ("Term", k + 1), f"s[0]/{d2 - d1}+1",
+        "B catches up the difference in group sizes every term.", f"Gap {a1 - a2}, closed by {d2 - d1} each term: {k} terms later, term {k + 1} ({a1 + k * d1} dots).", ao="P", wd=1)
+def x_U1L6_cost():
+    a = rng.choice(range(2, 12)); d = rng.choice(range(2, 8)); k = rng.choice(range(8, 20)); t = a + (k - 1) * d; pr = rng.choice([3, 4, 6, 7, 8, 9]); m = rng.choice([2, 3, 4, 5])
+    q = f"Beads are threaded in a chain pattern: the 1st necklace has {a} beads and each next one has {d} more. {m} beads cost {m * pr}p. How much do the beads for necklace {k} cost, in pence?"
+    if t in nums_in(q) or t * pr in nums_in(q): return None
+    return STP("xt-U1L6-cost", 2, q, [(f"Beads in necklace {k}", t, f"{a} + {k - 1} × {d}")], ("Cost (p)", t * pr), f"s[0]*{pr}",
+        "Find the number of beads first, then the cost of one bead.", f"{a} + {k - 1} × {d} = {t} beads; one bead costs {pr}p; {t} × {pr} = {t * pr}p.", ao="P", xt=1, needs=["U1-L6"])
+def j_U1L6_groups():
+    who = rng.choice(NAMES); a = rng.choice(range(2, 12)); d = rng.choice(range(2, 9)); k = rng.choice(range(6, 15)); right = rng.random() < 0.5
+    claim = f"{a} + {k - 1} × {d}" if right else f"{a} + {k} × {d}"; m = k + 10; v = a + (m - 1) * d
+    q = f"A dot chain starts with {a} dots and adds {d} each time. {who} says term {k} has {claim} dots. Is {who} right? How many dots are in term {m}?"
+    if v in nums_in(q): return None
+    return J("j-U1L6-groups", 1, q, right, f"Term {m}", v, f"Term 1 has no groups added, so term {k} has {k - 1}: {who} is {'right' if right else 'wrong'}. Term {m}: {a} + {m - 1} × {d} = {v}.", "How many groups does term 2 have?")
+def j_U1L6_rule():
+    who = rng.choice(NAMES); d = rng.choice(range(3, 9)); a = rng.choice(range(d + 1, d + 12)); right = rng.random() < 0.5; w = a - d if right else a
+    v = d * 50 + (a - d)
+    q = f"A chain has {a}, {a + d}, {a + 2 * d}, … dots. {who} writes term n as {d} × n + {w}. Is {who} right? How many dots are in term 50?"
+    if v in nums_in(q): return None
+    return J("j-U1L6-rule", 2, q, right, "Term 50", v, f"Term 1 is one group of {d} and {a - d} extra, so it is {_g6(a, d)}: {who} is {'right' if right else 'wrong'}. Term 50: {_g6(a, d, 50)} = {v}.", "Check the rule with term 1.")
+STEPS2.update({"U1-L6": [(s_U1L6_term, "medium"), (s_U1L6_which, "medium"), (s_U1L6_group, "medium"), (s_U1L6_first, "hard"), (s_U1L6_meet, "hard"), (x_U1L6_cost, "hard")]})
+GENS2.update({"U1-L6": [(j_U1L6_groups, "medium"), (j_U1L6_rule, "hard")]})
 def s_U14L1_prism():
     n = rng.choice(range(5, 13)); q = f"A prism has {3 * n} edges. How many faces does it have?"
     if n + 2 in nums_in(q): return None

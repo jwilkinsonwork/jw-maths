@@ -5,24 +5,24 @@ U1-L1,easy,Use the diagram. What number is in row 6 of the shaded column?,Number
 U1-L1,easy,Use the diagram. The last column is which times table?,Times table,One answer,1,
 U1-L1,easy,Use the diagram. Each number in the shaded column on the left is how many less than the number at the end of its row?,How many less,Not used,,a step of the shifted-multiples question
 U1-L1,easy,Use the diagram. What is the 9th number in the shaded column on the left?,Number,Not used,,the same skill as 0-green-2
-U1-L1,easy,A 4-column grid starts at 1. Which number is directly below 41?,answer,Not used,,a near copy of one of the lesson's own question types
-U1-L1,easy,An 8-column grid starts at 1. Which number is directly below 14?,answer,Not used,,a near copy of one of the lesson's own question types
+U1-L1,easy,An 11-column grid starts at 1. Which number is directly below 36?,answer,Not used,,a near copy of one of the lesson's own question types
+U1-L1,easy,A 6-column grid starts at 1. Which number is directly below 16?,answer,Not used,,a near copy of one of the lesson's own question types
 U1-L1,easy,A number grid has 4 columns and starts at 1. What is the difference down each column?,Difference,One answer,1,one idea: the difference is the columns
 U1-L1,medium,A 9-column grid starts at 1. What is the 5th term of the column that starts with 8?,Term,Not used,,the same skill as the stepped column question
 U1-L1,easy,A 9-column grid starts at 0. Which number is directly below 36?,Number,One answer,1,one step: add the columns
 U1-L1,medium,"3, 10, 17, 24, … is which times table, shifted down by how much?",Times table · Shifted down by,All boxes right,2,
 U1-L1,easy,What is the 7th term of the 9 times table shifted up 6?,Term,One answer,1,"one multiple, then shift it"
 U1-L1,medium,"Is 79 in the sequence 7, 16, 25, 34, …?",In it?,Not used,,a yes/no answer
-U1-L1,medium,An 8-column grid starts at 1. The 18th term of the column starting 7?,answer,Not used,,a near copy of one of the lesson's own question types
-U1-L1,medium,A 12-column grid starts at 1. The 9th term of the column starting 12?,answer,Not used,,a near copy of one of the lesson's own question types
+U1-L1,medium,A 7-column grid starts at 1. The 10th term of the column starting 2?,answer,Not used,,a near copy of one of the lesson's own question types
+U1-L1,medium,An 11-column grid starts at 1. The 8th term of the column starting 10?,answer,Not used,,a near copy of one of the lesson's own question types
 U1-L1,medium,A number grid starts at 1. 50 is directly below 38. How many columns does it have?,Columns,One answer,1,one step: the gap is the columns
 U1-L1,hard,A 6-column grid starts at 1. Is 55 in the same column as 1?,In it?,Not used,,a yes/no answer
 U1-L1,hard,"A grid starting at 1 has a column 3, 7, 11, … What is the 15th term of that column?",Term,Not used,,the same skill as the stepped column question
 U1-L1,medium,A sequence is the 11 times table shifted down 7. What is its 15th term?,Term,One answer,1,"one multiple, then shift it"
 U1-L1,hard,"Two sequences: the 3 times table shifted up 4, and the 5 times table shifted up 4. What is the smallest number in both?",Smallest number in both,Not used,,the same skill as the stepped two-sequences question
 U1-L1,hard,An 8-column grid starts at 1. Which column is 88 in?,Column,Not used,,the same skill as the stepped which-column question
-U1-L1,hard,A 7-column grid starts at 1. Which column is 162 in?,answer,Not used,,a near copy of one of the lesson's own question types
-U1-L1,hard,An 8-column grid starts at 1. Which column is 203 in?,answer,Not used,,a near copy of one of the lesson's own question types
+U1-L1,hard,A 12-column grid starts at 1. Which column is 178 in?,answer,Not used,,a near copy of one of the lesson's own question types
+U1-L1,hard,An 8-column grid starts at 1. Which column is 237 in?,answer,Not used,,a near copy of one of the lesson's own question types
 U1-L1,medium,Noor says the number directly below 10 in an 11-column grid is 21. Is Noor right? Find the number three rows below 10.,Is it right? (Yes/No) · Three rows below,Is it right? + justify,2,new question; 17 of 30 have the answer Yes
 U1-L1,hard,"Tom says 2, 10, 18, … is the 8 times table shifted down 6. Is Tom right? Find its 20th term.",Is it right? (Yes/No) · Term,Is it right? + justify,2,new question; 12 of 30 have the answer Yes
 U1-L1,medium,A 7-column number grid starts at 1. Find the 15th term of the column that starts with 7.,Difference down the column · Term,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
@@ -37,25 +37,25 @@ U1-L2,easy,"Use the diagram. Use a tracking calculation to find the number in ro
 U1-L2,easy,Use the diagram. The shaded column is a sequence. Which row is its 3rd term in?,Row,Not used,,too small a step
 U1-L2,easy,Use the diagram. Row 4 ends at 5 × 4 = 20. How many back from 20 is the 4th term of the shaded column?,How many back,Not used,,a step of 1-green-2
 U1-L2,easy,"Use the diagram. Complete the tracking calculation for the 14th term of the shaded column, 7 × 14 − □, and work it out.",Back · 14th term,All boxes right,2,
-U1-L2,easy,"A 12-column grid starts at 1. What number is in row 11, column 7?",answer,Not used,,a near copy of one of the lesson's own question types
-U1-L2,easy,"An 11-column grid starts at 1. What number is in row 6, column 9?",answer,Not used,,a near copy of one of the lesson's own question types
+U1-L2,easy,"A 4-column grid starts at 1. What number is in row 7, column 1?",answer,Not used,,a near copy of one of the lesson's own question types
+U1-L2,easy,"An 8-column grid starts at 1. What number is in row 9, column 2?",answer,Not used,,a near copy of one of the lesson's own question types
 U1-L2,medium,"A 6-column grid starts at 1. Write the tracking calculation for the number in row 6, column 6, and work it out.",Full rows · Number,All boxes right,2,
 U1-L2,medium,An 11-column grid starts at 1. Which row and column is 104 in?,Row · Column,All boxes right,2,
 U1-L2,easy,"A 7-column grid starts at 0. Use a tracking calculation to find the number in row 5, column 4.",Number,One answer,1,one calculation
 U1-L2,medium,"An 8-column grid starts at 1. Write the tracking calculation for the 12th term of the column that starts with 5, and work it out.",8 × 12 − · Term,All boxes right,2,
 U1-L2,medium,"4, 13, 22, 31, … is a column of a 9-column grid. Use a tracking calculation to find its 25th term.",Term,One answer,1,
 U1-L2,easy,The tracking calculation for the term in position n of a sequence is 9 × n + 6. What are its first three terms?,1st · 2nd · 3rd,All boxes right,2,substitute three times
-U1-L2,medium,"What is the 31st term of 2, 5, 8, …?",answer,Not used,,a near copy of one of the lesson's own question types
-U1-L2,medium,"What is the 60th term of 1, 9, 17, …?",answer,Not used,,a near copy of one of the lesson's own question types
-U1-L2,medium,"What is the 72nd term of 2, 8, 14, …?",answer,Not used,,a near copy of one of the lesson's own question types
-U1-L2,medium,"What is the 73rd term of 8, 19, 30, …?",answer,Not used,,a near copy of one of the lesson's own question types
+U1-L2,medium,"What is the 63rd term of 5, 12, 19, …?",answer,Not used,,a near copy of one of the lesson's own question types
+U1-L2,medium,"What is the 87th term of 2, 9, 16, …?",answer,Not used,,a near copy of one of the lesson's own question types
+U1-L2,medium,"What is the 51st term of 2, 7, 12, …?",answer,Not used,,a near copy of one of the lesson's own question types
+U1-L2,medium,"What is the 62nd term of 1, 11, 21, …?",answer,Not used,,a near copy of one of the lesson's own question types
 U1-L2,medium,"In a number grid starting at 1, the number in row 6, column 2 is 62. How many columns does the grid have?",Columns,One answer,1,"one step: take off the column, divide by the full rows"
 U1-L2,hard,"Ali says the number in row 8, column 3 of a 7-column grid starting at 1 is 7 × 7 + 3 = 52. Is he right?",Right? · The number,Not used,,a yes/no answer
 U1-L2,easy,"A 3-column grid starts at 1. Its rows end at 3, 6, 9, … What number ends row 25? What number is just before it?",End of row 25 · Just before it,All boxes right,2,one multiplication
 U1-L2,hard,"Which position in the sequence 3, 12, 21, 30, … is 201?",Position,One answer,1,
 U1-L2,hard,"For 3, 7, 11, 15, … Ava writes 4 × position − 1. Bo writes 4 × position + 3. Do they always give the same term?",Always the same?,Not used,,a yes/no answer
 U1-L2,medium,"A column of a number grid starting at 1 has the tracking calculation 9 × n − 3. How many columns does the grid have, and which column is it?",Columns · Column,All boxes right,2,read the calculation: no working
-U1-L2,hard,"Which position in 4, 13, 22, … is 346?",answer,Not used,,a near copy of one of the lesson's own question types
+U1-L2,hard,"Which position in 2, 6, 10, … is 474?",answer,Not used,,a near copy of one of the lesson's own question types
 U1-L2,medium,"Noor says the number in row 6, column 3 of a 5-column grid starting at 1 is 5 × 5 + 3. Is Noor right? Find the number in row 13, column 3.",Is it right? (Yes/No) · Number,Is it right? + justify,2,new question; 14 of 30 have the answer Yes
 U1-L2,hard,"Sam says the term in position n of 9, 19, 29, … is 10 × n − 1. Is Sam right? Find its 30th term.",Is it right? (Yes/No) · 30th term,Is it right? + justify,2,new question; 16 of 30 have the answer Yes
 U1-L2,medium,"An 8-column number grid starts at 1. Use a tracking calculation to find the number in row 20, column 7.",Full rows above it · Number,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
@@ -70,24 +70,25 @@ U1-L3,easy,Use the diagram. Write the next two terms.,5th term · 6th term,All b
 U1-L3,easy,Use the diagram. How many jumps of the difference take you from the 1st term to the 7th term?,Jumps,Not used,,too small a step
 U1-L3,easy,"Use the diagram. Complete the tracking calculation for the 8th term, 7 + □ × 4, and work it out.",Jumps · 8th term,All boxes right,2,
 U1-L3,easy,Use the diagram. Find the 27th term.,27th term,One answer,1,
-U1-L3,easy,"What is the 15th term of 8, 11, 14, 17, …?",answer,Not used,,a near copy of one of the lesson's own question types
-U1-L3,easy,"What is the 32nd term of 35, 43, 51, 59, …?",answer,Not used,,a near copy of one of the lesson's own question types
-U1-L3,easy,"What is the 23rd term of 12, 16, 20, 24, …?",answer,Not used,,a near copy of one of the lesson's own question types
+U1-L3,easy,"What is the 36th term of 36, 43, 50, 57, …?",answer,Not used,,a near copy of one of the lesson's own question types
+U1-L3,easy,"What is the 33rd term of 25, 27, 29, 31, …?",answer,Not used,,a near copy of one of the lesson's own question types
+U1-L3,easy,"What is the 22nd term of 16, 25, 34, 43, …?",answer,Not used,,a near copy of one of the lesson's own question types
+U1-L3,easy,"What is the 21st term of 35, 44, 53, 62, …?",answer,Not used,,a near copy of one of the lesson's own question types
 U1-L3,medium,"Is 5, 14, 23, 32, … linear? If the pattern of differences carries on, what is the next term?",Linear? · Next term,All boxes right,2,
 U1-L3,medium,A 10-column grid starts at 1. What is the difference down the column that starts with 8? What is its 4th term?,Difference · 4th term,All boxes right,2,
 U1-L3,medium,"Fill in the gaps in the linear sequence 13, □, 21, □.",2nd term · 4th term,All boxes right,2,
 U1-L3,medium,"Write the tracking calculation for the term in position n of 29, 37, 45, 53, …: □ + (n − 1) × □.",First term · × (n − 1),All boxes right,2,
 U1-L3,medium,"Use a tracking calculation to find the 47th term of 38, 46, 54, 62, …",47th term,One answer,1,
 U1-L3,medium,"Which position in 27, 37, 47, 57, … is 187?",Position,One answer,1,
-U1-L3,medium,A linear sequence has 1st term 23 and 4th term 41. What is its 2nd term?,answer,Not used,,a near copy of one of the lesson's own question types
-U1-L3,medium,A linear sequence has 1st term 24 and 3rd term 34. What is its 2nd term?,answer,Not used,,a near copy of one of the lesson's own question types
+U1-L3,medium,A linear sequence has 1st term 12 and 4th term 21. What is its 2nd term?,answer,Not used,,a near copy of one of the lesson's own question types
+U1-L3,medium,A linear sequence has 1st term 19 and 3rd term 27. What is its 2nd term?,answer,Not used,,a near copy of one of the lesson's own question types
 U1-L3,hard,The 2nd term of a linear sequence is 27 and the 6th term is 59. What is the 1st term?,1st term,One answer,1,
 U1-L3,medium,"Is 20, 26, 32, 38, … part of a column of a 6-column grid starting at 1? Which row of that grid is 20 in?",Part of a column? · Row of 20,All boxes right,2,"check the difference, then one division"
 U1-L3,medium,A linear sequence has 1st term 2 and 9th term 74. What is the difference?,Difference,One answer,1,one step: change ÷ jumps
 U1-L3,medium,A sequence has tracking calculation 34 + (n − 1) × 9. What are its 1st and 100th terms?,1st term · 100th term,All boxes right,2,substitute twice
 U1-L3,hard,"Is 272 in the sequence 10, 18, 26, 34, …?",In the sequence?,Not used,,a yes/no answer
 U1-L3,hard,"For 5, 11, 17, 23, … Ali writes 5 + (n − 1) × 6. Bo writes 6 × n + 5. Do they always give the same term?",Always the same?,Not used,,a yes/no answer
-U1-L3,hard,"Which position in 38, 42, 46, 50, … is 418?",answer,Not used,,a near copy of one of the lesson's own question types
+U1-L3,hard,"Which position in 14, 23, 32, 41, … is 536?",answer,Not used,,a near copy of one of the lesson's own question types
 U1-L3,medium,"Amir says 12, 17, 22, 27, … is linear because it goes up every time. Is Amir right? If the pattern of differences carries on, what is the next term?",Is it right? (Yes/No) · Next term,Is it right? + justify,2,new question; 19 of 30 have the answer Yes
 U1-L3,hard,"Ben says the 19th term of 22, 31, 40, 49, … is 22 + 18 × 9. Is Ben right? Find the 29th term.",Is it right? (Yes/No) · 29th term,Is it right? + justify,2,new question; 13 of 30 have the answer Yes
 U1-L3,medium,A linear sequence has 1st term 4 and 5th term 32. What is its 2nd term?,The difference · 2nd term,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
@@ -102,30 +103,31 @@ U1-L4,easy,Use the diagram. The rule is 6n + 1. Which position is 55?,Position,O
 U1-L4,easy,Use the diagram. What is the difference? That is the number multiplying n.,Difference,Not used,,too small a step
 U1-L4,easy,Use the diagram. The rule is 4n + □. What goes in the box?,4n + □,One answer,1,
 U1-L4,easy,"Use the diagram. Find the rule, then use it to find the 28th term.",28th term,One answer,1,
-U1-L4,easy,What is the 75th term of 10n + 3?,answer,Not used,,a near copy of one of the lesson's own question types
-U1-L4,easy,What is the 76th term of 4n − 1?,answer,Not used,,a near copy of one of the lesson's own question types
-U1-L4,easy,What is the 72nd term of 6n + 2?,answer,Not used,,a near copy of one of the lesson's own question types
-U1-L4,easy,What is the 51st term of 4n + 10?,answer,Not used,,a near copy of one of the lesson's own question types
-U1-L4,easy,What is the 53rd term of 5n − 4?,answer,Not used,,a near copy of one of the lesson's own question types
-U1-L4,easy,What is the 73rd term of 4n + 18?,answer,Not used,,a near copy of one of the lesson's own question types
-U1-L4,easy,What is the 22nd term of 11n − 1?,answer,Not used,,a near copy of one of the lesson's own question types
+U1-L4,easy,What is the 67th term of 11n + 13?,answer,Not used,,a near copy of one of the lesson's own question types
+U1-L4,easy,What is the 73rd term of 2n + 1?,answer,Not used,,a near copy of one of the lesson's own question types
+U1-L4,easy,What is the 74th term of 11n − 6?,answer,Not used,,a near copy of one of the lesson's own question types
+U1-L4,easy,What is the 52nd term of 10n + 8?,answer,Not used,,a near copy of one of the lesson's own question types
+U1-L4,easy,What is the 23rd term of 5n − 4?,answer,Not used,,a near copy of one of the lesson's own question types
+U1-L4,easy,What is the 62nd term of 10n − 4?,answer,Not used,,a near copy of one of the lesson's own question types
+U1-L4,easy,What is the 21st term of 6n − 4?,answer,Not used,,a near copy of one of the lesson's own question types
+U1-L4,easy,What is the 51st term of 11n + 18?,answer,Not used,,a near copy of one of the lesson's own question types
 U1-L4,medium,Write the first three terms of the sequence 3n + 2.,1st · 2nd · 3rd,All boxes right,2,
 U1-L4,medium,Find the 26th term of 8n + 11.,26th term,One answer,1,
 U1-L4,medium,"Is 275 in the sequence 7n + 2? If so, which term is it?",In the sequence? · Position,Not used,,the answer has a different number of parts when the number isn't in
 U1-L4,medium,"Find the rule for 19, 28, 37, 46, …: □n + □.",× n · +,All boxes right,2,
 U1-L4,medium,"Find the rule for 5, 17, 29, 41, …: 12n − □.",12n −,One answer,1,
 U1-L4,medium,"Find the rule for 30, 41, 52, 63, …, then find its 30th term.",× n · + · 30th term,All boxes right,2,
-U1-L4,medium,Which term of 11n − 9 is 607?,answer,Not used,,a near copy of one of the lesson's own question types
-U1-L4,medium,Which term of 10n + 7 is 357?,answer,Not used,,a near copy of one of the lesson's own question types
+U1-L4,medium,Which term of 7n + 20 is 188?,answer,Not used,,a near copy of one of the lesson's own question types
+U1-L4,medium,Which term of 11n − 2 is 680?,answer,Not used,,a near copy of one of the lesson's own question types
 U1-L4,hard,Which is the first term of 9n + 5 that is greater than 200? Give its position and the term.,Position · Term,All boxes right,2,
 U1-L4,hard,Two sequences have rules 5n + 3 and 4n + 12. Which position gives the same term in both? What is the term?,Position · Term,All boxes right,2,
 U1-L4,hard,Leah says the sequence 7n + 5 contains only odd numbers. Is she right?,Is she right?,Not used,,a yes/no answer
 U1-L4,medium,"Is 8n + 15 the rule for 15, 23, 31, 39, …? If not, what should be added instead of 15?",Right rule? · Number added,All boxes right,2,"check n = 1, then one subtraction"
 U1-L4,hard,A linear sequence has 4th term 25 and 8th term 41. Find its rule: □n + □.,× n · +,All boxes right,2,
 U1-L4,hard,Sequence A is 4n + 48 and sequence B is 7n. From which position is B's term bigger than A's?,Position,One answer,1,
-U1-L4,hard,A linear sequence has 5th term 35 and 9th term 51. What is its 79th term?,answer,Not used,,a near copy of one of the lesson's own question types
-U1-L4,hard,A linear sequence has 3rd term 50 and 9th term 110. What is its 80th term?,answer,Not used,,a near copy of one of the lesson's own question types
-U1-L4,hard,A linear sequence has 2nd term 33 and 6th term 61. What is its 53rd term?,answer,Not used,,a near copy of one of the lesson's own question types
+U1-L4,hard,A linear sequence has 3rd term 21 and 9th term 69. What is its 52nd term?,answer,Not used,,a near copy of one of the lesson's own question types
+U1-L4,hard,A linear sequence has 2nd term 31 and 8th term 103. What is its 61st term?,answer,Not used,,a near copy of one of the lesson's own question types
+U1-L4,hard,A linear sequence has 4th term 45 and 6th term 67. What is its 52nd term?,answer,Not used,,a near copy of one of the lesson's own question types
 U1-L4,medium,Kai says the 9th term of 9n + 7 is 88. Is Kai right? Find the 40th term.,Is it right? (Yes/No) · 40th term,Is it right? + justify,2,new question; 13 of 30 have the answer Yes
 U1-L4,hard,"Tom says the rule for 12, 21, 30, 39, … is 9n + 12. Is Tom right? Find the 30th term.",Is it right? (Yes/No) · 30th term,Is it right? + justify,2,new question; 15 of 30 have the answer Yes
 U1-L4,medium,Find the 87th term of the sequence 5n + 19.,5 × 87 · 87th term,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
@@ -140,26 +142,23 @@ U1-L5,easy,Use the diagram. Read the shaded column upwards from 29 and keep goin
 U1-L5,easy,Use the diagram. How much does the sequence go down by each time? The rule has − □n.,Goes down by,Not used,,too small a step
 U1-L5,easy,"Use the diagram. What is the zero term, the term before the 1st?",Zero term,One answer,1,
 U1-L5,easy,Use the diagram. The rule is 30 − 7n. Find the 18th term.,18th term,One answer,1,
-U1-L5,easy,"What is the 6th term of 26, 19, 12, 5, …?",answer,Not used,,a near copy of one of the lesson's own question types
-U1-L5,easy,"What is the 12th term of 12, 2, −8, −18, …?",answer,Not used,,a near copy of one of the lesson's own question types
-U1-L5,easy,"What is the 10th term of 31, 20, 9, −2, …?",answer,Not used,,a near copy of one of the lesson's own question types
+U1-L5,easy,"What is the 7th term of 107, 95, 83, 71, …?",answer,Not used,,a near copy of one of the lesson's own question types
+U1-L5,easy,"What is the 12th term of 17, 9, 1, −7, …?",answer,Not used,,a near copy of one of the lesson's own question types
 U1-L5,medium,"Write the next three terms of 7, 4, 1, −2, …",5th · 6th · 7th,All boxes right,2,
 U1-L5,medium,"Is 80, 75, 71, 68, … linear? If the pattern of differences carries on, what is the next term?",Linear? · Next term,All boxes right,2,
 U1-L5,medium,"Fill in the gaps in the linear sequence 37, □, □, 10.",2nd · 3rd,All boxes right,2,
 U1-L5,medium,"Find the rule for 64, 55, 46, 37, …: □ − □n.",□ · − □n,All boxes right,2,
 U1-L5,medium,Find the 31st term of 79 − 9n.,31st term,One answer,1,
 U1-L5,medium,Write the first three terms of 23 − 9n.,1st · 2nd · 3rd,All boxes right,2,
-U1-L5,medium,What is the 44th term of 125 − 8n?,answer,Not used,,a near copy of one of the lesson's own question types
-U1-L5,medium,What is the 42nd term of 118 − 11n?,answer,Not used,,a near copy of one of the lesson's own question types
-U1-L5,medium,What is the 53rd term of 67 − 3n?,answer,Not used,,a near copy of one of the lesson's own question types
-U1-L5,medium,What is the 51st term of 73 − 5n?,answer,Not used,,a near copy of one of the lesson's own question types
+U1-L5,medium,What is the 30th term of 132 − 7n?,answer,Not used,,a near copy of one of the lesson's own question types
+U1-L5,medium,What is the 51st term of 72 − 8n?,answer,Not used,,a near copy of one of the lesson's own question types
 U1-L5,hard,"A 9-column grid starts at 1 and has 6 rows. Read the column that starts at 50 upwards. What is its 2nd term, and the last term in the grid?",2nd term · Last term in the grid,All boxes right,2,
 U1-L5,medium,A descending linear sequence has 1st term 36 and 5th term 8. What is its 3rd term?,3rd term,One answer,1,one step: change ÷ jumps
 U1-L5,hard,"How many positive terms does 75, 72, 69, 66, … have?",Positive terms,One answer,1,
 U1-L5,hard,Which is the first negative term of 111 − 8n? Give its position and the term.,Position · Term,All boxes right,2,
 U1-L5,medium,Multiply every term of 3n + 7 by 5. What is the new rule: □n + □?,× n · +,All boxes right,2,multiply two numbers
 U1-L5,hard,"Is −34 in the sequence 25 − 6n? If so, which term is it?",In the sequence?,Not used,,the answer has a different number of parts when the number isn't in
-U1-L5,hard,Which term of 103 − 8n is −169?,answer,Not used,,a near copy of one of the lesson's own question types
+U1-L5,hard,Which term of 124 − 7n is −191?,answer,Not used,,a near copy of one of the lesson's own question types
 U1-L5,medium,"Kai says the next term of 13, 9, 5, 1, … is −3. Is Kai right? What is the term after that?",Is it right? (Yes/No) · The term after that,Is it right? + justify,2,new question; 13 of 30 have the answer Yes
 U1-L5,hard,"Ruby says the rule for 23, 21, 19, 17, … is 21 − 2n. Is Ruby right? Find the 25th term.",Is it right? (Yes/No) · 25th term,Is it right? + justify,2,new question; 11 of 30 have the answer Yes
 U1-L5,medium,"What is the 8th term of 29, 22, 15, 8, …",How much it goes down by · 8th term,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
@@ -169,3 +168,32 @@ U1-L5,hard,Which term of 35 − 8n is −53?,35 − (−53) · Position,Stepped 
 U1-L5,hard,Multiply every term of 47 − 6n by 4. What is the 10th term of the new sequence?,The new zero term · New 10th term,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
 U1-L5,hard,The sequences 4n + 1 and 64 − 3n meet. In which position are their terms equal?,Gap between the zero terms · Position,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
 U1-L5,hard,Find the 3rd term of 117 − 4n. Share it in the ratio 2 : 3. What is the larger share?,The 3rd term · Larger share,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U1-L6,easy,Use the dot chain. How many dots are in term 3?,Dots in term 3,One answer,1,
+U1-L6,easy,Use the dot chain. How many dots are added each time?,Dots added,Not used,,too small a step
+U1-L6,easy,"Use the dot chain. Write a tracking calculation for term 22, and work it out.",Term 22,One answer,1,
+U1-L6,easy,Use the diagram. Each term is made of groups of 3. How many groups are in term 3?,Groups,Not used,,too small a step
+U1-L6,easy,Use the diagram. How many missing dots are there in every term?,Missing dots,One answer,1,
+U1-L6,easy,Use the diagram. Use 5 × n − 1 to find term 36.,Term 36,One answer,1,
+U1-L6,easy,A dot chain starts with 4 dots and adds 2 each time. How many dots are in term 15?,answer,Not used,,a near copy of one of the lesson's own question types
+U1-L6,medium,A dot chain starts with 3 dots and adds 3 dots each time. How many dots are in term 23?,Term 23,One answer,1,
+U1-L6,medium,"A dot chain has 12, 20, 28, … dots. Complete its tracking calculation: □ + (n − 1) × □.",□ · (n − 1) × □,All boxes right,2,
+U1-L6,medium,A dot chain starts with 8 dots and adds 4 each time. Which term has 68 dots?,Term,One answer,1,
+U1-L6,medium,"A chain has 13, 20, 27, … dots. Write term n as groups of 7: 7 × n + □.",7 × n +,One answer,1,
+U1-L6,medium,"A chain has 4, 13, 22, … dots. Write term n as groups of 9: 9 × n − □.",9 × n −,One answer,1,
+U1-L6,medium,Use 11 + (n − 1) × 8 to find term 27. Does 8 × n + 3 give the same term?,Term 27 · The same?,All boxes right,2,
+U1-L6,medium,A dot chain starts with 6 dots and adds 5 each time. Which term has 206 dots?,answer,Not used,,a near copy of one of the lesson's own question types
+U1-L6,hard,Term 3 of a dot chain has 27 dots and term 7 has 51. How many dots does term 1 have?,Term 1,One answer,1,
+U1-L6,hard,"Mo has 88 dots and builds a chain that starts with 2 dots and adds 6 each time. What is the biggest term Mo can make, and how many dots are left?",Term · Left over,All boxes right,2,
+U1-L6,hard,Chain A starts with 21 dots and adds 1. Chain B starts with 3 dots and adds 4. In which term do they have the same number of dots?,Term,One answer,1,
+U1-L6,hard,Noah writes 8 + (n − 1) × 6 for a chain. Kai writes 6n + 8. Do they describe the same chain?,The same chain?,Not used,,a yes/no answer
+U1-L6,hard,Which is the first term of the chain 5n + 6 with more than 250 dots? Give the term number and the dots.,Term · Dots,All boxes right,2,
+U1-L6,medium,"Term 17 of a chain has 100 dots, and it adds 6 dots each time. Write its rule: 6n − □.",6n −,One answer,1,one step back from a multiple
+U1-L6,hard,"A chain has 10, 14, 18, … dots. How many dots are in term 100?",answer,Not used,,a near copy of one of the lesson's own question types
+U1-L6,medium,A dot chain starts with 7 dots and adds 7 each time. Zara says term 6 has 7 + 5 × 7 dots. Is Zara right? How many dots are in term 16?,Is it right? (Yes/No) · Term 16,Is it right? + justify,2,new question; 15 of 30 have the answer Yes
+U1-L6,hard,"A chain has 10, 18, 26, … dots. Ava writes term n as 8 × n + 10. Is Ava right? How many dots are in term 50?",Is it right? (Yes/No) · Term 50,Is it right? + justify,2,new question; 14 of 30 have the answer Yes
+U1-L6,medium,A dot chain starts with 10 dots and adds 4 dots each time. How many dots are in term 38?,Groups added · Dots in term 38,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U1-L6,medium,A dot chain starts with 12 dots and adds 7 each time. Which term has 75 dots?,75 − 12 · Term,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U1-L6,medium,"A chain has 12, 19, 26, … dots. How many dots are in term 100?",Extra dots (negative if missing) · Term 100,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U1-L6,hard,Term 4 of a dot chain has 29 dots and term 7 has 56. How many dots does term 1 have?,Dots in each group · Term 1,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U1-L6,hard,Chain A starts with 21 dots and adds 1 each time. Chain B starts with 3 dots and adds 4. In which term do they have the same number of dots?,Gap between the first chains · Term,Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
+U1-L6,hard,"Beads are threaded in a chain pattern: the 1st necklace has 3 beads and each next one has 7 more. 2 beads cost 6p. How much do the beads for necklace 16 cost, in pence?",Beads in necklace 16 · Cost (p),Stepped or plain,2,"new question; stepped: 1 mark a box, plain: all or nothing; right final answer = full marks"
