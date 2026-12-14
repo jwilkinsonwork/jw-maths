@@ -60,3 +60,10 @@
 - Tests tex3 / tkw3a / tsim3a / tu1s3: all pass, no errors. test_rules U1-L3 section + STEPS2 (gap, nth, pos, first[R], meet[P], xt pct[P]) + GENS2 (lin, jumps); backup v87. sim1 L1-1..L1-3 broken {}.
 - Drive: u1-l3 8384f523b4b9, u1-test 1fd6c4402690, home e4e60aa71db7, recap cab83448e607, manifest. Superseded trashed.
 - Next: U1-L4 Position-to-term rules (formalise d n + c, use and identify, reasoning). Do Now: Y = U1-L3, W = Y7 U17 L8 Percentage increase and decrease, M = Y7 U16 L4 Rule of four, Yr = Y7 U1 L4 Multiplying and dividing by 10 and 100.
+
+## 14 Dec 00:07 — U1-L4 Position-to-term rules released
+- make_u1l4.py, u1-l4.lesson.js (explorer "rule machine": × n and add sliders, bars = zero term + n blocks of d, negative add shown as a dashed cut, 0th bar, target outlines; 5 guided steps → free play), u1-l4.checks.js.
+- L.O.1 use dn + c (terms, far terms, is X in / which term). L.O.2 find the rule (difference × n + zero term), check a rule, reasoning.
+- Tests tex4 / tkw4a / tsim4a / tu1s4: all pass. test_rules U1-L4 + STEPS2 (term, which, rule, two[R], meet[P], xt pct decrease[P]) + GENS2 (sub, rule); backup v88. sim1 L1-1..L1-4 broken {}.
+- Drive: u1-l4 8fe68595ee6d, u1-test a430e34e0cc8, home 3d8434ba749b, recap ea17714e72d9, manifest. Superseded trashed.
+- Next: U1-L5 Number grid sequences (descending): descending linear sequences via number grids; form them; position-to-term rules for any linear sequence (negative multiplier); multipliers. Do Now: Y = U1-L4, W = U1-L1, M = Y7 U16 L5 Ratio and proportion, Yr = Y7 U2 L1 Multiplication.

@@ -762,6 +762,14 @@ o("U1-L3", "m", "0-yellow-0", "all", 2); o("U1-L3", "m", "0-yellow-1", "all", 2)
 o("U1-L3", "m", "1-yellow-0", "all", 2); o("U1-L3", "m", "1-yellow-1", "one", 1); o("U1-L3", "m", "1-yellow-2", "one", 1)
 o("U1-L3", "h", "0-red-0", "one", 1); o("U1-L3", "h", "0-red-1", "all", 2, mv="medium", why="check the difference, then one division"); o("U1-L3", "h", "0-red-2", "one", 1, mv="medium", why="one step: change ÷ jumps")
 o("U1-L3", "h", "1-red-0", "all", 2, mv="medium", why="substitute twice"); o("U1-L3", "h", "1-red-1", "drop", why="a yes/no answer"); o("U1-L3", "h", "1-red-2", "drop", why="a yes/no answer")
+# U1-L4 Position-to-term rules
+o("U1-L4", "*", "x-", "drop", why=DUP)
+o("U1-L4", "e", "0-green-0", "one", 1); o("U1-L4", "e", "0-green-1", "drop", why="the same skill as 0-yellow-1"); o("U1-L4", "e", "0-green-2", "one", 1)
+o("U1-L4", "e", "1-green-0", "drop", why="too small a step"); o("U1-L4", "e", "1-green-1", "one", 1); o("U1-L4", "e", "1-green-2", "one", 1)
+o("U1-L4", "m", "0-yellow-0", "all", 2); o("U1-L4", "m", "0-yellow-1", "one", 1); o("U1-L4", "m", "0-yellow-2", "drop", why="the answer has a different number of parts when the number isn't in")
+o("U1-L4", "m", "1-yellow-0", "all", 2); o("U1-L4", "m", "1-yellow-1", "one", 1); o("U1-L4", "m", "1-yellow-2", "all", 2)
+o("U1-L4", "h", "0-red-0", "all", 2); o("U1-L4", "h", "0-red-1", "all", 2); o("U1-L4", "h", "0-red-2", "drop", why="a yes/no answer")
+o("U1-L4", "h", "1-red-0", "all", 2, mv="medium", why="check n = 1, then one subtraction"); o("U1-L4", "h", "1-red-1", "all", 2); o("U1-L4", "h", "1-red-2", "one", 1)
 # U14-L1 Faces, edges and vertices
 o("U14-L1", "*", "x-", "drop", why=DUP)
 o("U14-L1", "e", "0-green-0", "one", 1); o("U14-L1", "e", "0-green-1", "one", 1); o("U14-L1", "e", "0-green-2", "one", 1)
@@ -3284,6 +3292,60 @@ def j_U1L3_jumps():
     return J("j-U1L3-jumps", 2, q, right, f"{_ord2(m)} term", v, f"The 1st term has no jumps, so the {_ord2(k)} term has {k - 1}: {who} is {'right' if right else 'wrong'}. {a} + {m - 1} × {d} = {v}.", "How many jumps does the 2nd term have?")
 STEPS2.update({"U1-L3": [(s_U1L3_gap, "medium"), (s_U1L3_nth, "medium"), (s_U1L3_pos, "medium"), (s_U1L3_first, "hard"), (s_U1L3_meet, "hard"), (x_U1L3_pct, "hard")]})
 GENS2.update({"U1-L3": [(j_U1L3_lin, "medium"), (j_U1L3_jumps, "hard")]})
+def _r4(d, c): return f"{'' if d == 1 else d}n" + (f" + {c}" if c > 0 else f" − {-c}" if c < 0 else "")
+def _s4(d, c, k=4): return ", ".join(str(d * n + c) for n in range(1, k + 1)) + ", …"
+def s_U1L4_term():
+    d = rng.choice(range(2, 13)); c = rng.choice([x for x in range(-9, 20) if x and d + x > 0]); k = rng.choice(range(20, 90)); v = d * k + c
+    q = f"Find the {_ord2(k)} term of the sequence {_r4(d, c)}."
+    if v in nums_in(q) or d * k in nums_in(q): return None
+    return STP("st-U1L4-term", 1, q, [(f"{d} × {k}", d * k, "multiply the position")], (f"{_ord2(k)} term", v), f"s[0]+{c}" if c > 0 else f"s[0]-{-c}",
+        "Put the position in for n: multiply first, then add or subtract.", f"{d} × {k} = {d * k}; {'+' if c > 0 else '−'} {abs(c)} = {v}.", wd=1)
+def s_U1L4_which():
+    d = rng.choice(range(2, 13)); c = rng.choice([x for x in range(-9, 20) if x and d + x > 0]); k = rng.choice(range(15, 80)); X = d * k + c
+    q = f"Which term of {_r4(d, c)} is {X}?"
+    if k in nums_in(q) or X - c in nums_in(q): return None
+    return STP("st-U1L4-which", 1, q, [(f"Undo the {'+' if c > 0 else '−'} {abs(c)}", X - c, f"{X} {'−' if c > 0 else '+'} {abs(c)}")], ("Position", k), f"s[0]/{d}",
+        "Undo the rule in reverse: undo the add or subtract, then divide.", f"{X} {'−' if c > 0 else '+'} {abs(c)} = {X - c}; ÷ {d} = {k}: the {_ord2(k)} term.", wd=1)
+def s_U1L4_rule():
+    d = rng.choice(range(2, 13)); c = rng.choice(range(1, 30)); k = rng.choice([30, 40, 50, 60, 100]); v = d * k + c
+    q = f"Find the position-to-term rule for {_s4(d, c)} Then use it to find the {_ord2(k)} term."
+    if v in nums_in(q): return None
+    return STP("st-U1L4-rule", 2, q, [("The number added (the zero term)", c, f"{d + c} − {d}")], (f"{_ord2(k)} term", v), f"{d}*{k}+s[0]",
+        "The difference multiplies n; the zero term is added.", f"+{d}: {d}n. Zero term {d + c} − {d} = {c}: {_r4(d, c)}. {d} × {k} + {c} = {v}.", wd=1)
+def s_U1L4_two():
+    d = rng.choice(range(2, 12)); c = rng.choice(range(1, 20)); p_ = rng.choice([2, 3, 4]); r_ = p_ + rng.choice([3, 4, 5]); k = rng.choice([40, 50, 100]); tp = d * p_ + c; tr = d * r_ + c; v = d * k + c
+    q = f"A linear sequence has {_ord2(p_)} term {tp} and {_ord2(r_)} term {tr}. Find its {_ord2(k)} term."
+    if v in nums_in(q) or d in nums_in(q): return None
+    return STP("st-U1L4-two", 2, q, [("The difference", d, f"({tr} − {tp}) ÷ {r_ - p_}")], (f"{_ord2(k)} term", v), f"{tp}+({k}-{p_})*s[0]",
+        "Find the difference from the two terms, then the rule.", f"{tr - tp} ÷ {r_ - p_} = {d}. Rule {_r4(d, c)}: {d} × {k} + {c} = {v}.", ao="R", wd=1)
+def s_U1L4_meet():
+    d2 = rng.choice(range(2, 7)); d1 = d2 + rng.choice(range(1, 5)); m = rng.choice(range(5, 20)); c1 = rng.choice(range(1, 10)); c2 = c1 + (d1 - d2) * m
+    q = f"Two sequences have rules {_r4(d1, c1)} and {_r4(d2, c2)}. Which position gives the same term in both?"
+    if m in nums_in(q) or c2 - c1 in nums_in(q): return None
+    return STP("st-U1L4-meet", 1, q, [("Gap between the numbers added", c2 - c1, f"{c2} − {c1}")], ("Position", m), f"s[0]/{d1 - d2}",
+        "The faster sequence gains the difference in multipliers each time.", f"Gap {c2 - c1}, gained {d1 - d2} each time: position {m} (both {d1 * m + c1}).", ao="P", wd=1)
+def x_U1L4_pct():
+    d = rng.choice(range(2, 11)); k = rng.choice(range(10, 40)); p_ = rng.choice([10, 20, 25, 50]); c = rng.choice(range(1, 30)); t = d * k + c
+    if t * p_ % 100: return None
+    v = t - t * p_ // 100
+    q = f"Find the {_ord2(k)} term of {_r4(d, c)}, then decrease it by {p_}%."
+    if t in nums_in(q) or v in nums_in(q): return None
+    return STP("xt-U1L4-pct", 2, q, [(f"The {_ord2(k)} term", t, f"{d} × {k} + {c}")], (f"After a {p_}% decrease", v), f"s[0]-s[0]*{p_}/100",
+        "Find the term first, then take off the percentage.", f"{d} × {k} + {c} = {t}; {p_}% of {t} is {t * p_ // 100}; {t} − {t * p_ // 100} = {v}.", ao="P", xt=1, needs=["U1-L4"])
+def j_U1L4_sub():
+    who = rng.choice(NAMES); d = rng.choice(range(2, 10)); c = rng.choice(range(1, 10)); k = rng.choice(range(3, 10)); right = rng.random() < 0.5
+    claim = d * k + c if right else int(f"{d}{k}") + c; m = rng.choice([20, 30, 40]); v = d * m + c
+    q = f"{who} says the {_ord2(k)} term of {_r4(d, c)} is {claim}. Is {who} right? Find the {_ord2(m)} term."
+    if v in nums_in(q) or claim == d * k + c and not right: return None
+    return J("j-U1L4-sub", 1, q, right, f"{_ord2(m)} term", v, f"{d}n means {d} × n: {d} × {k} + {c} = {d * k + c}, so {who} is {'right' if right else 'wrong'}. {d} × {m} + {c} = {v}.", f"What does {d}n mean?")
+def j_U1L4_rule():
+    who = rng.choice(NAMES); d = rng.choice(range(3, 10)); c = rng.choice(range(1, 12)); right = rng.random() < 0.5; w = c if right else d + c
+    m = rng.choice([25, 30, 50]); v = d * m + c
+    q = f"{who} says the rule for {_s4(d, c)} is {d}n + {w}. Is {who} right? Find the {_ord2(m)} term."
+    if v in nums_in(q): return None
+    return J("j-U1L4-rule", 2, q, right, f"{_ord2(m)} term", v, f"Check n = 1: {d} + {w} = {d + w}{'' if right else f', but the 1st term is {d + c}'}. The rule is {_r4(d, c)}, so {who} is {'right' if right else 'wrong'}. {d} × {m} + {c} = {v}.", "Check the rule with n = 1.")
+STEPS2.update({"U1-L4": [(s_U1L4_term, "medium"), (s_U1L4_which, "medium"), (s_U1L4_rule, "medium"), (s_U1L4_two, "hard"), (s_U1L4_meet, "hard"), (x_U1L4_pct, "hard")]})
+GENS2.update({"U1-L4": [(j_U1L4_sub, "medium"), (j_U1L4_rule, "hard")]})
 def s_U14L1_prism():
     n = rng.choice(range(5, 13)); q = f"A prism has {3 * n} edges. How many faces does it have?"
     if n + 2 in nums_in(q): return None
