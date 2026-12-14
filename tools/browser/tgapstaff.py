@@ -1,0 +1,35 @@
+# Mind the Gap, staff side: the class tab (targets, percentages, whole class) and the profile section, against the real Code.gs gap code
+import asyncio, json, urllib.request
+exec(open("/tmp/bu/tall.py").read().split("async def main")[0])
+def br(f, a=None): return json.load(urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:8788/", data=json.dumps({"f": f, "a": a or {}}).encode(), headers={"Content-Type": "application/json"})))
+async def main():
+    post({"t": "authoff", "on": True}); post({"t": "classes", "key": "owl", "classes": {"8T": ["Zoe Brown", "Kofi Ade"]}})
+    post({"t": "links", "key": "owl", "links": [{"id": f"U5-L{i}", "title": f"Lesson {i}", "unit": "Year 8 · Accuracy and estimation", "year": "8"} for i in range(1, 9)]})
+    br("__reset"); br("__classes", {"rows": [["8T", "Brown, Zoe", "x"], ["8T", "Ade, Kofi", "y"]]})
+    weak = {"n": 3, "first": 1, "tried": 3}
+    br("__gaphandin", {"cls": "8T", "name": "Brown, Zoe", "lesson": "U5-L8", "stats": {"tiers": [{"green": weak}, {}], "exit": [{"lo": 2, "res": 3, "gt": 0}]}})
+    for ok in [False, True, True, True]: br("gapAnswer", {"cls": "8T", "name": "Brown, Zoe", "o": "U5-L8#1", "ok": ok, "k": "x", "typ": {"0:1": [0, 2], "0:0": [3, 0.5]}})
+    errs = []
+    async with async_playwright() as p:
+        b = await p.chromium.launch(executable_path="/usr/bin/google-chrome")
+        T = await (await b.new_context(viewport={"width": 1366, "height": 900})).new_page(); T.on("pageerror", lambda e: errs.append(str(e)))
+        await T.goto(H + "wraph.html"); G = T.frames[1]; await until(G, "!!document.querySelector('[data-teach]')"); await G.click("[data-teach]")
+        await until(G, "!!document.querySelector('#tu')"); await G.fill("#tu", "jwilkinson"); await G.fill("#tk", "owl"); await G.click("[data-go]")
+        await until(G, "!!document.querySelector('[data-t=gap]')"); await G.click("[data-t=gap]"); t = await until(G, "!!document.querySelector('.mg-t tbody tr')", 20)
+        rows = await G.evaluate("[...document.querySelectorAll('.mg-t tbody tr')].map(r => [...r.children].map(c => c.textContent.trim()).join(' | '))")
+        print("class tab after", t, "s:", rows); await T.screenshot(path="/tmp/bu/gap_staff.png")
+        await G.fill("[data-f]", "65"); await G.click("[data-st]"); await until(G, "document.querySelector('[data-sm]').textContent.length > 0", 8)
+        print("percentages:", await G.evaluate("document.querySelector('[data-sm]').textContent"), "| server:", br("gapClass", {"key": "k", "cls": "8T"})["thr"])
+        await G.select_option('[data-t="1"]', "2"); await asyncio.sleep(1.5)
+        print("Brown's target on the server:", br("gapGet", {"cls": "8T", "name": "Brown, Zoe"})["target"])
+        await G.select_option("[data-all]", "0"); await G.click("[data-apply]"); await asyncio.sleep(2)
+        print("after whole class Emerging:", [s["target"] for s in br("gapClass", {"key": "k", "cls": "8T"})["students"]])
+        await until(G, "!!document.querySelector('[data-open]')", 10)
+        names = await G.evaluate("[...document.querySelectorAll('[data-open]')].map(b => b.textContent)"); i = [n for n in names].index("Zoe Brown")
+        await G.click(f'[data-open="{i}"]'); t = await until(G, "!!document.querySelector('[data-gapp] .mg-t, [data-gapp] p')", 25)
+        prof = await G.evaluate("(document.querySelector('[data-gapp]') || {}).innerText || ''")
+        print("profile section after", t, "s:\n", prof[:700]); await G.evaluate("document.querySelector('[data-gapp]').scrollIntoView()"); await T.screenshot(path="/tmp/bu/gap_prof.png")
+        await G.select_option("[data-pt]", "1"); await asyncio.sleep(1.5)
+        print("target set from profile:", br("gapGet", {"cls": "8T", "name": "Brown, Zoe"})["target"])
+        print("page errors:", errs); await b.close()
+asyncio.run(main())

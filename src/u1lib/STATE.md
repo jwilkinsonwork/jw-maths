@@ -175,3 +175,22 @@ streak, removed, types:{lv:{t:[right,wrong,state]}}}. Entry from evidence src ex
 Do Now (needs Do Now keys -> source lesson/objective via dnBank). Removal: later "lesson" evidence >=0.6 when why=lesson; or got>=target and the
 student presses Remove. Target per student: new column in "Students" sheet (not the existing "Level" column). Lesson-side type evidence: slot ->
 majority type from gap/u5.json (instance-level types only inside Mind the Gap itself).
+MtG rules agreed 14 Dec 21:33 (supersede earlier): adds from Do Now wrong (+ that type up; Y7->Y6 Do Nows only recorded), exit A wrong (+ wrong types up),
+unit test wrong, LO activity section <70% right first time OR <70% of the questions in the sections they were given answered. Exit B right cancels an
+A-caused entry; a good exit A/B never removes an activity-caused entry. Green weak -> yellow >=70% first time removes; yellow weak is NOT removed by a good
+red; red weak adds only if the student's target is Exceeding; exit wrong after a good section still adds; finishing an unfinished lesson well removes.
+Thresholds (70/70) set per class on the teacher MtG tab. OPEN: yellow weak with an Emerging target — add or not?
+MtG starting level (14 Dec 21:42): a subtopic starts at the level of the section failed (lowest if several); failing below target = real level.
+Sections only add when at or below the target (Emerging target + weak yellow = nothing; Expected target + weak red = nothing).
+Unit test: level of the question got wrong. Do Now and exit ticket: start at Expected, but if they don't get 5 in a row within two tries, drop to
+Emerging (try = a run ended by a wrong answer; awaiting J's confirmation of that reading). A later lower failure drops an existing topic's level.
+Built 14 Dec (not released): Code.gs MtG module (end of file: gapFromStats/gapFromTest hooked in saveChapter/utSubmit; GET gap, gapclass; POST gapans,
+gaprm, gaptarget, gapthr; sheets "Gap", "Gap targets"; ruleOf gains gapF/gapD) — tools/tests/gap_test.js 23/23 (mastsrv.js has __gaphandin/__gaptest/__level).
+Lesson: build.py injects L.gapMap from gap/<unit>_map.json; chapterStats dn[i].o/gt or src, exit[i].gt, exitB[i].gt. Bank page out_u5-gap.html
+(publish.py GAPS). home.js: "Mind the Gap" tab (gapView/gapRun/gapPick/gapStep, mg-* CSS injected). /tmp/bu/tgap.py e2e passes (mock forwards gap*).
+NOTE for J: sections have 3 questions, so 70% first time = all 3 right.
+Staff side built 14 Dec: analysis.js GAPT (tab + profile section [data-gapp] after [data-mast]); staff.js nav "gap" (Classes and students);
+build_home.py inlines window.GAPNAMES (gap/names.json from gap_bank.py). Test /tmp/bu/tgapstaff.py passes (targets, whole class, thresholds, profile).
+NOT DONE: (1) types cleared/updated from lesson questions and Fix my mistakes (plan: lesson sends gt per qs from L.gapMap slot types; server caches
+slot maps per lesson for fixmark); (2) release: publish (all U5 lessons rebuilt for gapMap + home + u5-gap), Drive upload, Code.gs redeploy by J.
+Ask J first: sections have 3 questions, so 70% first time means 3/3.

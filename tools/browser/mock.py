@@ -208,6 +208,12 @@ class H(BaseHTTPRequestHandler):
             a = dict(q); a["role"] = w["role"] if w else ""
             if not w: a.pop("key", None)
             return self.send(self.mast("masteryGet" if q["t"] == "mastery" else "masteryClass", a))
+        if q.get("t") in ("gap", "gapclass"):
+            w = who(q) if q.get("key") else None
+            if q.get("key") and not w: return self.send({"ok": False, "error": "key"})
+            a = dict(q); a["role"] = w["role"] if w else ""
+            if not w: a.pop("key", None)
+            return self.send(self.mast("gapGet" if q["t"] == "gap" else "gapClass", a))
         if q.get("t") == "__mdays": return self.send(self.mast("__days", {"days": float(q.get("days", 0))}))
         if q.get("t") == "__mreset": return self.send(self.mast("__reset", {}))
         if os.environ.get("OLD") and q.get("t") in ("shelf", "codes", "check", "classes", "mybooks", "book"): return self.send({"ok": True, "hello": "JW Maths live class is running."})
@@ -535,10 +541,17 @@ class H(BaseHTTPRequestHandler):
             a = dict(d); a["role"] = w["role"] if w else ""
             if not w: a.pop("key", None)
             return self.send(self.mast({"mjudge": "masteryJudge", "mcheck": "masteryCheck", "mbackfill": "masteryBackfill", "mrebuild": "masteryRebuild"}[d["t"]], a))
+        if d.get("t") in ("gapans", "gaprm", "gaptarget", "gapthr"):
+            w = who(d) if d.get("key") else None
+            if d["t"] in ("gaptarget", "gapthr") and not w: return self.send({"ok": False, "error": "key"})
+            a = dict(d); a["role"] = w["role"] if w else ""
+            if not w: a.pop("key", None)
+            return self.send(self.mast({"gapans": "gapAnswer", "gaprm": "gapRemove", "gaptarget": "gapSetTarget", "gapthr": "gapSetThr"}[d["t"]], a))
         if d.get("t") == "rev" and not d.get("key"): self.mast("revSave", d)
         if d.get("t") == "utest": self.mast("utSubmit", d)
         if d.get("t") == "relearn": self.mast("relearnSave", d)
         if d.get("t") == "handin" and isinstance(d.get("chapter"), dict): self.mast("__handin", {"cls": d.get("cls"), "name": d.get("name"), "lesson": d.get("lesson"), "stats": d["chapter"].get("stats") or {}})
+        if d.get("t") == "handin" and isinstance(d.get("chapter"), dict): self.mast("__gaphandin", {"cls": d.get("cls"), "name": d.get("name"), "lesson": d.get("lesson"), "stats": d["chapter"].get("stats") or {}})
         if d.get("t") in ("beat", "bye"):
             import datetime as _dt
             def school_at(ms):

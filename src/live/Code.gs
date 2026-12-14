@@ -82,6 +82,10 @@ function doPost(e) {
   if (d.t === "notedel") return out(noteDelete(d));
   if (d.t === "notereply") return out(noteReply(d));
   if (d.t === "rev") return out(revSave(d));
+  if (d.t === "gapans") return out(gapAnswer(d)); // Mind the Gap: one answer
+  if (d.t === "gaprm") return out(gapRemove(d)); // Mind the Gap: the student takes a subtopic off their list
+  if (d.t === "gaptarget") return out(gapSetTarget(d)); // Mind the Gap: the teacher sets target levels
+  if (d.t === "gapthr") return out(gapSetThr(d)); // Mind the Gap: the class's percentages
   if (d.t === "mcheck") return out(masteryCheck(d)); // a student's Revise check on an objective that's due
   if (d.t === "mjudge") return out(masteryJudge(d)); // the teacher's own judgement on one objective for one student
   if (d.t === "mbackfill") return out(masteryBackfill(d)); // owner: the mastery record from everything recorded before it existed
@@ -123,6 +127,8 @@ function doGet(e) {
   if (p.t === "bqink") return out(bqInk(p)); // the handwriting for one book question
   if (p.t === "offtab") return out(offRows(p));
   if (p.t === "visits") return out(visitRows(p)); // the sign-in record // when students left their lessons (school hours, if switched on)
+  if (p.t === "gap") return out(gapGet(p)); // Mind the Gap: one student's list
+  if (p.t === "gapclass") return out(gapClass(p)); // Mind the Gap: the teacher's tab
   if (p.t === "mastery") return out(masteryGet(p)); // one student's objectives: status, how it was reached, history (staff: and the evidence)
   if (p.t === "masteryclass") return out(masteryClass(p)); // a class's students, how many objectives each has in each status
   if (p.t === "utests") return out(utList(p)); // the unit test results a teacher may see
@@ -379,7 +385,7 @@ const EXC_HEAD = ["Class", "Name", "Lesson", "By", "At"];
 const MARK_HEAD = ["Class", "Name", "Lesson", "Question", "Verdict", "By", "At"];
 function classRules() { try { return JSON.parse(propGet("CLASS_RULES") || "{}"); } catch (e) { return {}; } }
 function ruleOf(cls) { const r = classRules()[cleanCls(cls)] || {};
-  return { level: [0, 1, 2, 3].indexOf(+r.level) >= 0 && r.level !== undefined && r.level !== null ? +r.level : 1, due: r.due === "none" ? "none" : "monday", thr: r.thr === undefined || r.thr === null ? 60 : Math.max(0, Math.min(100, +r.thr || 0)), ask: Math.max(0, Math.min(14, Math.round(+r.ask || 0))), dnMode: DN_MODES.indexOf(r.dnMode) >= 0 ? r.dnMode : "spaced", dnThr: r.dnThr === undefined || r.dnThr === null ? 30 : Math.max(5, Math.min(100, Math.round(+r.dnThr || 0))), relearnPush: r.relearnPush === undefined ? true : !!r.relearnPush }; }
+  return { level: [0, 1, 2, 3].indexOf(+r.level) >= 0 && r.level !== undefined && r.level !== null ? +r.level : 1, due: r.due === "none" ? "none" : "monday", thr: r.thr === undefined || r.thr === null ? 60 : Math.max(0, Math.min(100, +r.thr || 0)), ask: Math.max(0, Math.min(14, Math.round(+r.ask || 0))), dnMode: DN_MODES.indexOf(r.dnMode) >= 0 ? r.dnMode : "spaced", dnThr: r.dnThr === undefined || r.dnThr === null ? 30 : Math.max(5, Math.min(100, Math.round(+r.dnThr || 0))), relearnPush: r.relearnPush === undefined ? true : !!r.relearnPush, gapF: r.gapF === undefined || r.gapF === null ? 70 : Math.max(10, Math.min(100, Math.round(+r.gapF || 0))), gapD: r.gapD === undefined || r.gapD === null ? 70 : Math.max(10, Math.min(100, Math.round(+r.gapD || 0))) }; }
 function holidays() { try { return JSON.parse(propGet("HOLIDAYS") || "[]"); } catch (e) { return []; } }
 // the next Monday at 8am (London) after the lesson was set, skipping any Monday that falls in a holiday
 function nextMonday(ms) {
@@ -1598,6 +1604,7 @@ function saveChapter(d, cls, name, draft) {
     try { CacheService.getScriptCache().put("bst:" + f.getId(), String(stats), 21600); } catch (e) { /* read from the sheet next time */ }
     try { saveResult(cls, name, lesson, c.stats || {}); CacheService.getScriptCache().remove(("cst:" + cls + "|" + lesson).slice(0, 240)); } catch (e) { /* the hand-in is saved either way */ }
     mastSafe(function () { mastAdd(cls, name, mastFromStats(cls, name, lesson, c.stats || {}, Date.now()), name); });
+    mastSafe(function () { gapFromStats(cls, name, lesson, c.stats || {}, Date.now()); });
   }
   CacheService.getScriptCache().remove("bookindex");
 }
@@ -1863,6 +1870,7 @@ function utSubmit(d) {
   try { const sh = sheetOf("Unit tests", UT_HEAD), n = utRows().filter(function (r) { return r.cls === cls && nameKey(r.name) === nameKey(name) && r.unit === unit; }).length + 1; tid = newId();
     sh.appendRow([tid, new Date(), cls, name, unit, clean(d.unitName, 80), n, score, max, inTime, Math.max(0, Math.round(+d.secs || 0)), d.calc ? "yes" : "no", JSON.stringify(items).slice(0, 45000), JSON.stringify(dg)]);
     mastSafe(function () { mastAdd(cls, name, mastFromTest(tid, Date.now(), items), name); });
+    mastSafe(function () { gapFromTest(cls, name, items, Date.now()); });
     return { ok: true, attempt: n }; } finally { lock.releaseLock(); }
 }
 function utList(p) { const w = who(p); if (!w) return { ok: false, error: "key" }; let voids = []; try { voids = voidRows().filter(function (r) { return maySee(w, r.cls); }); } catch (e) { voids = []; }
@@ -2059,3 +2067,113 @@ function masteryRebuild(d) { // the rules changed: every status worked out again
   const ids = {}; ev.getRange(2, 2, ev.getLastRow() - 1, 1).getValues().forEach(function (r) { if (r[0]) ids[String(r[0])] = 1; });
   const ms = sheetOf("Mastery", MST_HEAD); ms.clearContents(); ms.appendRow(MST_HEAD);
   Object.keys(ids).forEach(function (id) { mastRebuildStudent(id); }); return { ok: true, students: Object.keys(ids).length }; }
+
+// ======================= Mind the Gap =======================
+// Each student's list of subtopics (objectives, "U5-L8#1") to work on, with the level they're working at.
+// Added by: a Do Now or exit ticket A question wrong (starts at Expected, but two failed tries at Expected drop it to Emerging),
+// a unit test question wrong (starts at that question's level), and a weak lesson section (green, yellow or red: under the class's
+// "right first time" or "answered" percentage; a section only adds when it's at or below the student's target level).
+// Taken off by: a good yellow after a weak green (same lesson), exit ticket B right (for an exit-ticket reason), or the student,
+// once the subtopic has reached their target level. 5 right in a row in Mind the Gap reaches the level and moves them up.
+const GAP_UNITS = ["U5"]; // the units Mind the Gap has questions for (a trial: Unit 5 first)
+const GAP_HEAD = ["Student ID", "Class", "Name", "Objective", "In", "Level", "Reached", "Reasons", "Updated", "State"];
+const GT_HEAD = ["Class", "Name", "Target", "Updated", "By"];
+const GAP_LV = ["Emerging", "Expected", "Exceeding"];
+function gapOn(o) { const m = /^U(\d+)-L\d+#[1-9]\d*$/.exec(String(o || "")); return !!m && GAP_UNITS.indexOf("U" + m[1]) >= 0; }
+function gapThr(cls) { const r = ruleOf(cls); return { f: r.gapF, d: r.gapD }; }
+function gapTargets(cls) { const o = {}; rowsOf("Gap targets", GT_HEAD).forEach(function (r) { if (cleanCls(r[0]) === cleanCls(cls)) o[nameKey(r[1])] = Math.max(0, Math.min(2, +r[2] || 0)); }); return o; }
+function gapTarget(cls, name) { const t = gapTargets(cls)[nameKey(name)]; return t === undefined ? 1 : t; } // Expected unless the teacher says otherwise
+function gapCategory(cls, name) { const e = extras()[cleanCls(cls) + "|" + nameKey(name)]; const lv = e && e.level !== null && e.level !== undefined && e.level !== "" ? +e.level : ruleOf(cls).level; return lv; }
+function gapNew() { return { in: 0, why: {}, lv: 0, got: 0, prov: 0, tries: 0, run: 0, typ: {}, seen: [], n: 0, ok: 0, rm: 0, at: 0, hist: [] }; }
+// a reason to work on it, starting at level lv (0-2); prov: a starting guess (Do Now, exit ticket); up: type refs to weight up first
+function gapEnter(S, why, lv, prov, up, t, lesson) {
+  if (!S.in) { S.in = 1; S.why = {}; S.lv = lv; S.got = lv; S.prov = prov ? 1 : 0; S.tries = 0; S.run = 0; S.typ = {}; S.rm = 0; S.hist.push([t, "in", why, lv]); }
+  else if (lv < S.lv) { S.lv = lv; S.got = Math.min(S.got, lv); S.prov = prov ? 1 : 0; S.tries = 0; S.run = 0; S.hist.push([t, "down", why, lv]); }
+  S.why[why] = lesson || 1; S.up = (S.up || []).concat(up || []).slice(-12); S.at = t; return S; }
+function gapLeave(S, why, t) { if (!S.in || !S.why[why]) return S; delete S.why[why]; if (!Object.keys(S.why).length) { S.in = 0; S.hist.push([t, "out", why, S.lv]); } return S; }
+// one answer in Mind the Gap (the same rules as home.js's gapStep)
+function gapStep(S, ok) {
+  S.n++; if (ok) S.ok++;
+  if (ok) { S.run++; if (S.run >= 5) { S.got = Math.max(S.got, S.lv + 1); S.hist.push([Date.now(), "up", "", S.lv]); if (S.lv < 2) S.lv++; S.run = 0; S.prov = 0; S.tries = 0; } }
+  else { S.run = 0; if (S.prov && S.lv === 1) { S.tries++; if (S.tries >= 2) { S.lv = 0; S.got = 0; S.prov = 0; S.tries = 0; S.hist.push([Date.now(), "down", "tries", 0]); } } }
+  return S; }
+function gapLoad(sid) {
+  const sh = sheetOf("Gap", GAP_HEAD), T = { sh: sh, rows: {} }; if (sh.getLastRow() < 2) return T;
+  sh.getRange(2, 1, sh.getLastRow() - 1, 1).createTextFinder(sid).matchEntireCell(true).findAll().forEach(function (c) { const i = c.getRow(), v = sh.getRange(i, 1, 1, GAP_HEAD.length).getValues()[0];
+    let S = null; try { S = JSON.parse(String(v[9] || "")); } catch (e) { S = null; } if (S) T.rows[String(v[3])] = { at: i, S: S }; });
+  return T; }
+function gapSave(T, sid, cls, name) {
+  const add = [], now = new Date(), line = function (o, S) { if (S.seen && S.seen.length > 400) S.seen = S.seen.slice(-400); if (S.hist && S.hist.length > 60) S.hist = S.hist.slice(-60);
+    return [sid, cls, name, o, S.in ? "yes" : "no", GAP_LV[S.lv], S.got, Object.keys(S.why || {}).join(", "), now, JSON.stringify(S).slice(0, 49000)]; };
+  Object.keys(T.rows).forEach(function (o) { const r = T.rows[o]; if (!r.dirty) return; if (r.at) T.sh.getRange(r.at, 1, 1, GAP_HEAD.length).setValues([line(o, r.S)]); else add.push(line(o, r.S)); });
+  if (add.length) T.sh.getRange(T.sh.getLastRow() + 1, 1, add.length, GAP_HEAD.length).setValues(add); }
+function gapEdit(cls, name, fn) { // fn(get) where get(o) gives that subtopic's state, made if new
+  cls = cleanCls(cls); name = cleanName(name); if (!name) return null; const sid = mastSid(cls, name), L = LockService.getScriptLock(), had = L.hasLock(); if (!had && !L.tryLock(15000)) return null;
+  try { const T = gapLoad(sid); fn(function (o) { const r = T.rows[o] || (T.rows[o] = { at: 0, S: gapNew() }); r.dirty = 1; return r.S; }, T); gapSave(T, sid, cls, name); return T; } finally { if (!had) L.releaseLock(); } }
+// a hand-in: the lesson's sections, exit tickets and Do Now
+function gapFromStats(cls, name, lesson, st, t) {
+  lesson = String(lesson || "").toUpperCase(); if (!st || !lesson) return;
+  const tg = gapTarget(cls, name), cat = gapCategory(cls, name), thr = gapThr(cls), F = thr.f / 100, D = thr.d / 100;
+  const giv = [[], ["green"], ["green", "yellow", "red"], ["yellow", "red"]][Math.max(0, Math.min(3, cat))], TIERS = ["green", "yellow", "red"];
+  gapEdit(cls, name, function (get, T) {
+    (st.tiers || []).forEach(function (o, ci) { const ob = lesson + "#" + (ci + 1); if (!gapOn(ob)) return; let weak = null, seen = 0;
+      TIERS.forEach(function (tr, lv) { const r = o && o[tr]; if (!r || !(+r.n > 0)) return; if (giv.indexOf(tr) < 0 && !(+r.tried > 0)) return; seen = 1;
+        const fp = (+r.first || 0) / r.n, dp = (+r.tried || 0) / r.n;
+        if (lv === 1 && weak === 0 && fp >= F) { weak = null; return; } // a good yellow after a weak green: they've got it now
+        if ((fp < F || dp < D) && lv <= tg) weak = weak === null ? lv : Math.min(weak, lv); });
+      if (!seen) return;
+      if (weak !== null) gapEnter(get(ob), "lesson", weak, 0, [], t, lesson);
+      else if (T.rows[ob] && T.rows[ob].S.why && T.rows[ob].S.why.lesson === lesson) gapLeave(get(ob), "lesson", t); }); // finished the lesson well
+    (st.exit || []).forEach(function (x, i) { const ob = lesson + "#" + (+x.lo || i + 1); if (!gapOn(ob)) return;
+      if (+x.res === 3) gapEnter(get(ob), "exit", 1, 1, x.gt !== undefined && +x.gt >= 0 ? ["t:" + (+x.gt)] : [], t, lesson); });
+    (st.exitB || []).forEach(function (x) { const ob = lesson + "#" + (+x.lo || 1); if (!gapOn(ob)) return;
+      if (+x.res === 1 && T.rows[ob] && T.rows[ob].S.why && T.rows[ob].S.why.exit) gapLeave(get(ob), "exit", t); }); // exit ticket B right: put right
+    (st.dn || []).forEach(function (x) { const r = +x.res; if (r !== 2 && r !== 3) return; // wrong first time
+      let ob = String(x.o || ""), up = x.gt !== undefined && +x.gt >= 0 ? ["t:" + (+x.gt)] : [];
+      if (!ob && x.src) { const p = String(x.src).split("|"); ob = mastObj(p[0], p[1]); up = ["s:" + String(p[1] || "").replace(/^a/, "")]; }
+      if (gapOn(ob)) gapEnter(get(ob), "dn", 1, 1, up, t, lesson); });
+  }); }
+// a unit test: each question wrong, at its level
+function gapFromTest(cls, name, items, t) {
+  const LV = { easy: 0, medium: 1, hard: 2 };
+  gapEdit(cls, name, function (get) { (items || []).forEach(function (x) { if (!x || !x.l || !(x.m > 0) || x.got >= x.m) return; let o = x.o;
+    if (o === undefined || o === null || o === "") { const m = /^(\d+)-(green|yellow|red)-\d+$/.exec(String(x.s || "")); o = m ? +m[1] + 1 : 0; }
+    const ob = mastObj(x.l, "", o); if (!gapOn(ob)) return; const lv = LV[x.lv] !== undefined ? LV[x.lv] : 1;
+    gapEnter(get(ob), "test", lv, 0, /^\d+-(green|yellow|red)-\d+$/.test(String(x.s || "")) ? ["s:" + x.s] : [], t); }); }); }
+function gapRows(cls, name) { const T = gapLoad(mastSid(cls, name)); return Object.keys(T.rows).sort().map(function (o) { const S = T.rows[o].S;
+  return { o: o, in: S.in, why: S.why, lv: S.lv, got: S.got, prov: S.prov, tries: S.tries, run: S.run, typ: S.typ || {}, up: S.up || [], seen: S.seen || [], rm: S.rm || 0, n: S.n || 0, ok: S.ok || 0, at: S.at || 0 }; }); }
+// ---- what the screens call ----
+function gapGet(p) { // the student (their own list), or staff who may see the class (a student's list, for the profile)
+  if (!canView(p)) return { ok: false, error: p.key ? "key" : "code" };
+  const cls = cleanCls(p.cls), name = cleanName(p.name); return { ok: true, units: GAP_UNITS, target: gapTarget(cls, name), thr: gapThr(cls), rows: gapRows(cls, name) }; }
+function gapAnswer(d) { // one answer in Mind the Gap: { o, k (the question), ok, typ (the type weights for this subtopic) }
+  if (!canRead(d) || d.key) return { ok: false, error: "code" };
+  const o = String(d.o || "").toUpperCase().replace(/[^\w\-#]/g, "").slice(0, 20); if (!gapOn(o)) return { ok: false, error: "empty" };
+  let out = null; const T = gapEdit(d.cls, d.name, function (get, T) { const S = get(o); if (!S.in) { out = S; return; }
+    gapStep(S, !!d.ok); if (d.k) { S.seen = (S.seen || []).concat([String(d.k).slice(0, 12)]); }
+    if (d.typ && typeof d.typ === "object") { const ty = {}; Object.keys(d.typ).slice(0, 40).forEach(function (k) { const v = d.typ[k]; if (/^[0-2]:\d$/.test(k) && Array.isArray(v)) ty[k] = [Math.max(0, Math.min(99, +v[0] || 0)), [0.25, 0.5, 1, 2].indexOf(+v[1]) >= 0 ? +v[1] : 1]; }); S.typ = ty; }
+    out = S; });
+  return T ? { ok: true, row: out } : { ok: false, error: "busy" }; }
+function gapRemove(d) { // the student takes a subtopic off their list: only once it has reached their target level
+  if (!canRead(d) || d.key) return { ok: false, error: "code" };
+  const o = String(d.o || "").toUpperCase().replace(/[^\w\-#]/g, "").slice(0, 20), tg = gapTarget(d.cls, d.name); let res = "no";
+  gapEdit(d.cls, d.name, function (get) { const S = get(o); if (S.in && S.got >= tg + 1) { S.in = 0; S.why = {}; S.rm = Date.now(); S.hist.push([S.rm, "removed", "student", S.lv]); res = "ok"; } });
+  return res === "ok" ? { ok: true } : { ok: false, error: "target" }; }
+function gapClass(p) { // the teacher's tab: each student's target and counts, and the class's percentages
+  const w = who(p), cls = cleanCls(p.cls); if (!maySee(w, cls)) return { ok: false, error: "key" };
+  const tg = gapTargets(cls), kids = classRows().filter(function (r) { return r.cls === cls; }), out = {};
+  kids.forEach(function (r) { out[nameKey(r.name)] = { name: r.name, target: tg[nameKey(r.name)] === undefined ? 1 : tg[nameKey(r.name)], on: 0, at: 0, rm: 0 }; });
+  const sh = sheetOf("Gap", GAP_HEAD); if (sh.getLastRow() >= 2) sh.getRange(2, 1, sh.getLastRow() - 1, GAP_HEAD.length).getValues().forEach(function (v) { if (cleanCls(v[1]) !== cls) return; const x = out[nameKey(v[2])]; if (!x) return;
+    let S = null; try { S = JSON.parse(String(v[9] || "")); } catch (e) { S = null; } if (!S) return; if (S.in) { x.on++; if (S.got >= x.target + 1) x.at++; } else if (S.rm) x.rm++; });
+  return { ok: true, cls: cls, thr: gapThr(cls), students: Object.keys(out).map(function (k) { return out[k]; }).sort(function (a, b) { return nameKey(a.name) < nameKey(b.name) ? -1 : 1; }) }; }
+function gapSetTarget(d) { // the teacher sets the target for one student, several, or the whole class (names: [] or one name)
+  const w = who(d), cls = cleanCls(d.cls); if (!mayEdit(w, cls)) return { ok: false, error: "key" };
+  const v = Math.max(0, Math.min(2, Math.round(+d.target))), names = (Array.isArray(d.names) ? d.names : [d.name]).map(cleanName).filter(String); if (!names.length || isNaN(v)) return { ok: false, error: "empty" };
+  const sh = sheetOf("Gap targets", GT_HEAD), vals = sh.getDataRange().getValues(), at = {}; for (let i = 1; i < vals.length; i++) if (cleanCls(vals[i][0]) === cls) at[nameKey(vals[i][1])] = i + 1;
+  const add = []; names.forEach(function (n) { const row = [cls, n, v, new Date(), w.user || "owner"], i = at[nameKey(n)]; if (i) sh.getRange(i, 1, 1, GT_HEAD.length).setValues([row]); else add.push(row); });
+  if (add.length) sh.getRange(sh.getLastRow() + 1, 1, add.length, GT_HEAD.length).setValues(add);
+  return { ok: true, target: v, n: names.length }; }
+function gapSetThr(d) { // the class's two percentages
+  const w = who(d), cls = cleanCls(d.cls); if (!mayEdit(w, cls)) return { ok: false, error: "key" };
+  const all = classRules(), r = ruleOf(cls), pc = function (x) { return Math.max(10, Math.min(100, Math.round(+x || 0))); };
+  if (d.f !== undefined) r.gapF = pc(d.f); if (d.d !== undefined) r.gapD = pc(d.d); all[cls] = r; propSet("CLASS_RULES", JSON.stringify(all)); return { ok: true, thr: gapThr(cls) }; }

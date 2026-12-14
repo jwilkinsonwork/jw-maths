@@ -17,6 +17,10 @@ if LID.startswith('u'):  # multiple-choice answers in balanced, unpredictable pl
         _pm = json.load(open(W + 'pmap.json')).get(LID)
         if _pm: L['pmap'] = _pm; data = json.dumps(L, ensure_ascii=False)
     except FileNotFoundError: pass
+    try:  # Mind the Gap: the subtopic and type of the lesson's own Do Now and exit ticket questions (gap/<unit>_map.json)
+        _gm = json.load(open(W + f"gap/{LID.split('-')[0]}_map.json")).get(LID.upper())
+        if _gm: L['gapMap'] = _gm; data = json.dumps(L, ensure_ascii=False)
+    except FileNotFoundError: pass
 checks = open(W + ('checks.js' if LID == 'l9' else f'{LID}.checks.js')).read()
 s = open(W + 'lesson.html').read()
 mf = open('/home/claude/web/u11lib/mathfmt_u11.js' if LID.split('-')[0] in ('u1', 'u2', 'u3', 'u4', 'u11', 'u12', 'u13', 'u14') else '/home/claude/web/u7lib/mathfmt_u7.js' if LID.split('-')[0] in ('u7', 'u8', 'u9', 'u10') else '/home/claude/mathfmt.js').read()  # Unit 7 reads speed units (m/s, km/h) as words

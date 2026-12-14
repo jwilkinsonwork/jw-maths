@@ -12,6 +12,9 @@ def keywords():  # every lesson's key words, for the students' "My key words" pa
         out[lid] = {'words': [{'word': k['word'], 'meaning': k.get('meaning', ''), 'eg': k.get('eg', ''), 'tr': k.get('tr', {})} for k in d.get('keywords', [])]}
     return json.dumps(out, ensure_ascii=False).replace('</', '<\\/')
 
+def gapnames():  # Mind the Gap: each subtopic's name and its question types (gap/names.json, from tools/gap_bank.py), for the staff area
+    try: return open(W + 'gap/names.json').read()
+    except FileNotFoundError: return '{}'
 def catalogue():  # the lessons on the one engine (publish.py's PAGES), so the home page can list them even if the script can't say
     import re as _re, json as _j
     ids = _re.search(r"^PAGES = (\[.*?\])", open(W + 'publish.py').read(), _re.M).group(1)
@@ -441,6 +444,7 @@ html = f'''<!DOCTYPE html>
 }})();
 window.BQBANK = {open(W + 'bq_bank.json').read()}; window.JW_KW = {keywords()};
 window.JW_CATALOGUE = {catalogue()};
+window.GAPNAMES = {gapnames()};
 {open(W + 'safescroll.js').read()}
 {open(W + 'books.js').read()}
 {open(W + 'pad.js').read()}

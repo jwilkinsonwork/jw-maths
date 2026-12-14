@@ -81,7 +81,7 @@ const STAFF = (() => {
   const NAVG = () => [
     ["", [["home", "Home"], ...(T() ? [["teach", "Teach a lesson"]] : [])]],
     ["Marking and feedback", [["mark", T() ? "To mark" : "Book questions", T() ? waiting().length + stuckOpen().length + fixToMark().length : 0], ["due", "Outstanding work"], ["notes", "Notes to students"]]],
-    ["Classes and students", [["shelf", T() ? "Books" : "Bookshelf"], ...(T() ? [["students", "Students"]] : []), ["dept", "Class analysis"], ["tests", "Unit tests"], ["visits", "Sign-ins"], ["leave", "Leaving lessons"]]],
+    ["Classes and students", [["shelf", T() ? "Books" : "Bookshelf"], ...(T() ? [["students", "Students"]] : []), ["dept", "Class analysis"], ["tests", "Unit tests"], ["gap", "Mind the Gap"], ["visits", "Sign-ins"], ["leave", "Leaving lessons"]]],
     ...(OWN() ? [["Set-up", [["lessons", "Lessons"], ["access", "Staff accounts"], ["settings", "Settings"], ["health", "Health"]]]] : [])];
   const TABS = () => NAVG().flatMap((g) => g[1]);
   const navCount = () => { const b = app.querySelector('.side [data-t="mark"]'); if (!b || !T()) return; const n = waiting().length + stuckOpen().length + fixToMark().length; let c = b.querySelector(".snc");
@@ -89,7 +89,7 @@ const STAFF = (() => {
   const SICON = { home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', teach: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>', mark: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
     due: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', notes: '<path d="M5 4h14v12l-4 4H5z"/><path d="M15 20v-4h4"/>', shelf: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>',
     students: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.8 3.1 2.6 3.5 5.2"/>', dept: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
-    tests: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>', leave: '<rect x="3" y="4" width="13" height="16" rx="2"/><path d="M12 12h9M18 9l3 3-3 3"/>', visits: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', lessons: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>', access: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',
+    tests: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>', leave: '<rect x="3" y="4" width="13" height="16" rx="2"/><path d="M12 12h9M18 9l3 3-3 3"/>', gap: '<path d="M3 7h5M16 7h5M3 17h18"/><path d="M8 7a4 4 0 0 0 8 0"/>', visits: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', lessons: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>', access: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',
     settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>', health: '<path d="M3 12h4l3-7 4 14 3-7h4"/>' };
   const waiting = () => S.bq.filter((b) => b.status === "waiting");
   const stuckOpen = () => (S.stuck || []).filter((x) => x.status === "open");
@@ -106,7 +106,7 @@ const STAFF = (() => {
     const m = app.querySelector("[data-main]");
     if (!TABS().some(([k]) => k === t)) t = tab = "home";
     if (blank) return;
-    ({ home: () => homeTab(m), teach: () => teachTab(m), dept: () => ANALYSIS.mount(m, key(), S, user()), due: () => DUE.mount(m, { get, post, key, own: OWN }), mark: () => marking(m), shelf: () => booksTab(m), notes: () => notesTab(m), tests: () => testsTab(m), leave: () => leaveTab(m), visits: () => visitsTab(m), lessons: () => lessonsTab(m), students: () => studentsTab(m), access: () => accessTab(m), settings: () => settingsTab(m), health: () => healthTab(m) })[t]();
+    ({ home: () => homeTab(m), teach: () => teachTab(m), dept: () => ANALYSIS.mount(m, key(), S, user()), due: () => DUE.mount(m, { get, post, key, own: OWN }), mark: () => marking(m), shelf: () => booksTab(m), notes: () => notesTab(m), tests: () => testsTab(m), gap: () => ANALYSIS.gapTab(m, { key: key(), user: user(), classes: Object.keys(S.classes || {}), canEdit: T() || OWN(), open: (cls, name) => ANALYSIS.student(m, cls, name, { key: key(), user: user(), staff: S, back: () => show("gap") }) }), leave: () => leaveTab(m), visits: () => visitsTab(m), lessons: () => lessonsTab(m), students: () => studentsTab(m), access: () => accessTab(m), settings: () => settingsTab(m), health: () => healthTab(m) })[t]();
   }
   // the bookshelf, opened on one class or with a name searched (set after it draws, so books.js, which every lesson carries, is unchanged)
   const books = (o) => { o = o || {}; if (o.cls) BK.cls = o.cls; BK.q = o.q || ""; show("shelf"); };

@@ -6953,7 +6953,10 @@ function chapterStats() {
     const cc = state[`cc${ci}`]; if (cc && cc.log && cc.log.length) tally(o, cc.log[0].ok ? 1 : cc.ok ? 2 : 3, null);
   });
   const exit = L.exitA.map((_, i) => { const st = state[`exA${i}`] || {}; return { lo: i + 1, res: firstOk(`exA${i}`), conf: st.conf || 0, look: firstOk(`exA${i}`) > 1 ? ex(`exA${i}`) : null }; });
-  const dn = L.doNow.map((q, i) => ({ topic: String(q.tag || "").replace(/^[A-Z ]+·\s*/, ""), when: String(q.tag || "").split("·")[0].trim(), res: firstOk(`dn${i}`), look: firstOk(`dn${i}`) > 1 ? ex(`dn${i}`) : null }));
+  const GM = L.gapMap || {}, gmOf = (a, i) => (Array.isArray(a) && Array.isArray(a[i]) ? a[i] : null); // Mind the Gap: which subtopic and type each question is
+  const dn = L.doNow.map((q, i) => { const m = !q.src && gmOf(GM.dn, i); return Object.assign({ topic: String(q.tag || "").replace(/^[A-Z ]+·\s*/, ""), when: String(q.tag || "").split("·")[0].trim(), res: firstOk(`dn${i}`), look: firstOk(`dn${i}`) > 1 ? ex(`dn${i}`) : null },
+    q.src ? { src: String(q.src) } : m && m[0] && !/#0$/.test(m[0]) ? { o: m[0], gt: m[1] } : {}); });
+  exit.forEach((x, i) => { const m = gmOf(GM.exA, i); if (m) x.gt = m[1]; });
   const fb = Object.keys(state.npFb || {}).filter((k) => NP.hasFb(k)).map((k) => ({ where: QLABEL[k] || QLABEL[k.split("~")[0]] || k, words: (state.npFb[k].w || []).filter((x) => !x.k).map((x) => x.s).join(" ").slice(0, 300), marks: (state.npFb[k].w || []).filter((x) => x.k).map((x) => x.s).join(" ") }));
   // for the department view: how far each student got through green, yellow and red; the options they chose in multiple choice
   // and hinge questions (and the misconception behind a wrong one); exit ticket B; extra practice; and when they were working
@@ -6962,7 +6965,7 @@ function chapterStats() {
   const mc = []; const mcRow = (m, st, lo, kind, n) => { if (!st || !st.log || !st.log.length || !m) return; const a = letters.indexOf(m.ans), f = st.log[0].i;
     mc.push({ lo, kind, n, q: texPlain(m.q).slice(0, 140), ans: m.ans, first: letters[f] || "", last: letters[st.pick] || "", ok: f === a, why: f !== a && m.why ? texPlain(m.why[f] || "").slice(0, 160) : "" }); };
   L.cycles.forEach((cy, ci) => { cy.mcqs.forEach((m, mi) => mcRow(m, state[`mc${ci}-${mi}`], ci + 1, "mc", mi + 1)); if (cy.hinge) mcRow(cy.hinge, state[`hinge${ci}`], ci + 1, "hinge", 1); });
-  const exitB = L.exitB.map((_, i) => (state[`exB${i}`] ? { lo: i + 1, res: firstOk(`exB${i}`), conf: (state[`exB${i}`] || {}).conf || 0 } : null)).filter(Boolean);
+  const exitB = L.exitB.map((_, i) => (state[`exB${i}`] ? Object.assign({ lo: i + 1, res: firstOk(`exB${i}`), conf: (state[`exB${i}`] || {}).conf || 0 }, gmOf(GM.exB, i) ? { gt: gmOf(GM.exB, i)[1] } : {}) : null)).filter(Boolean);
   const ts = []; Object.keys(state).forEach((k) => { const st = state[k]; if (st && typeof st === "object" && Array.isArray(st.log)) st.log.forEach((x) => x && x.t && ts.push(x.t)); });
   const time = ts.length ? { from: Math.min(...ts), to: Math.max(...ts), answers: ts.length } : null;
   const ext = state.ext ? { tried: state.ext.tried || 0, correct: state.ext.correct || 0, best: state.ext.best || 0 } : null;
