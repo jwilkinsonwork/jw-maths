@@ -201,3 +201,20 @@ Ask J first: sections have 3 questions, so 70% first time means 3/3.
 - Assumptions told to J: Do Now wrong = not right first time; default target Expected; only Unit 5 topics added.
 - Agreed rule: new lessons have 5 questions per section (green/yellow/red); existing lessons move 3→5 later. Thresholds proportional.
 - Next: roll MtG to Units 6–14; To mark redesign build; Needs you / Class mistakes design.
+
+## 14 Dec 2026 — AGREED (not built): To mark = practice effort check
+- Silent monitoring, no minimum. Flag if student's working < markscheme amount by more than 20% (admin-adjustable, Set-up → Settings, owner/admin only).
+- Flags: ticked steps + little working; wrong + little working; right + little working.
+- Final answer: one attempt, locked, computer-marked. Students still self-tick in-between steps. Explain/draw/show-that keep self-marking → To mark.
+- J's weights (markscheme amount): ÷ 3, fraction line 1, × 2, + 2, √ 1, − 1, each digit 1, each letter 1, power = its own characters, ( 1, ) 1, = 2 (from first message).
+- Open: weights for other symbols; whether typed input uses the same weights; feedback flow (Fix my mistakes + Feedback section) to be discussed with J before deciding where book questions/fixes/relearn/skips/replies go.
+- J's weights (15 Dec, completes the table): decimal point 1, comma 1, < 1, > 1, ≤ 2, ≥ 2, % 3, ° 1, π 3, ratio colon 2, ± 3, negative sign 1.
+- Typed/maths-keyboard input is counted with the same weights as handwriting (typed ÷ = 3), so both are measured the same way. Handwriting is counted by pen strokes.
+
+## 15 Dec 2026 — BUILT, NOT RELEASED: book questions retired (J's decision)
+- home.js: bqState() returns null (no card, no Do next item); Feedback keeps marked ones as history ("not right" instead of "try again").
+- staff.js: waiting() = [] ; To mark page is practice + fixes + stuck only (class filter); To mark nav/tile teachers only; Lessons/Settings book-question controls removed (bqDays kept as stored).
+- analysis.js: KPI tile, feedback line, student table column, CSV columns, profile column + card removed.
+- Code.gs unchanged (no redeploy needed); data stays in the "Book questions" sheet. BQBANK kept: Fix my mistakes, objective titles and lesson titles use it.
+- Backups *.bak_nobq.js. Test /tmp/bu/tnobq.py: no mentions on any staff tab or student page, 0 errors, with an old book question in the data; tgapstaff passes.
+- Release with the next batch (home only changes in dist).

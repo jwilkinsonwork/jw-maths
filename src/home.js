@@ -260,6 +260,7 @@ const HOME = (() => {
   }
   // the book question for a lesson: when it opens, and where they are with it
   function bqState(x) {
+    return null; // book questions were retired (15 Dec 2026): no new ones open; what was marked stays on the Feedback page
     const bank = (window.BQBANK || {})[x.id], mode = x.bq || "auto"; if (!bank || mode === "off") return null;
     const tries = D.bq.filter((b) => b.lesson === x.id).sort((a, b) => a.attempt - b.attempt), last = tries[tries.length - 1];
     if (last && last.status === "correct") return { k: "ok", label: "✓ Book question done", tries };
@@ -526,7 +527,7 @@ const HOME = (() => {
   function feedbackItems() {
     const items = [], S = myStats();
     (D.notes || []).forEach((n) => items.push({ at: +n.at, kind: "note", lesson: n.lesson || "", title: n.ask ? "A note to answer" : "A note from your teacher", text: n.text, extra: n.reply ? `Your answer: ${n.reply}` : n.ask ? "Not answered yet: answer it on your home page." : "" }));
-    (D.bq || []).filter((b) => b.status === "correct" || b.status === "try again").forEach((b) => items.push({ at: +b.markedAt || +b.at, kind: b.status === "correct" ? "ok" : "again", lesson: b.lesson, title: `Book question ${b.status === "correct" ? "✓ correct" : "· try again"}`, text: b.fb || (b.status === "correct" ? "Marked correct." : "Your teacher wants you to try a new question."), extra: b.q ? `The question: ${b.q}` : "" }));
+    (D.bq || []).filter((b) => b.status === "correct" || b.status === "try again").forEach((b) => items.push({ at: +b.markedAt || +b.at, kind: b.status === "correct" ? "ok" : "again", lesson: b.lesson, title: `Book question ${b.status === "correct" ? "✓ correct" : "· not right"}`, text: b.fb || (b.status === "correct" ? "Marked correct." : "Your teacher marked this one not right."), extra: b.q ? `The question: ${b.q}` : "" }));
     const Q = D.qf || [], src = (id) => Q.find((y) => y.id === id) || {}, RLG = {};
     Q.forEach((x) => { const where = `${qName(x.k)}`, base = { lesson: x.lesson, k: x.k, src: x };
       if (x.kind === "fb") items.push(Object.assign({ at: +x.at, kind: "pad", act: "reply", title: `On your working · ${where}`, text: x.text || "Your teacher wrote on your working.", extra: "" }, base));
