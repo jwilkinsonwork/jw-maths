@@ -4,11 +4,12 @@ R = "/home/claude/jw-maths"
 def ign(skip):
     def f(d, names): return [n for n in names if any(fnmatch.fnmatch(n, p) for p in skip)]
     return f
-shutil.rmtree(f"{R}/src", ignore_errors=True); shutil.copytree("/home/claude/web", f"{R}/src", ignore=ign(["out_*", "*.bak*", "*bak[0-9]*", "shots", "__pycache__", "*.png"]))
-shutil.rmtree(f"{R}/tools", ignore_errors=True)
-shutil.copytree("/tmp/tests", f"{R}/tools/tests", ignore=ign(["*.html", "__pycache__", "*.bak*"]))
-shutil.copytree("/tmp/bu", f"{R}/tools/browser", ignore=ign(["*.png", "*.jpg", "*.webm", "dist", "__pycache__", "*.html", "*.bak*", "*.log"]))
-shutil.copytree("/tmp/bank", f"{R}/tools/bank", ignore=ign(["__pycache__", "*.bak*"]))
+LINKED = os.path.realpath("/home/claude/web") == os.path.realpath(f"{R}/src") # web IS the repo's src: nothing to copy (copying would delete it)
+if not LINKED: shutil.rmtree(f"{R}/src", ignore_errors=True); shutil.copytree("/home/claude/web", f"{R}/src", ignore=ign(["out_*", "*.bak*", "*bak[0-9]*", "shots", "__pycache__", "*.png"]))
+if os.path.isdir("/tmp/tests"): shutil.rmtree(f"{R}/tools", ignore_errors=True)
+if os.path.isdir("/tmp/tests"): shutil.copytree("/tmp/tests", f"{R}/tools/tests", ignore=ign(["*.html", "__pycache__", "*.bak*"]))
+if os.path.isdir("/tmp/bu"): shutil.copytree("/tmp/bu", f"{R}/tools/browser", ignore=ign(["*.png", "*.jpg", "*.webm", "dist", "__pycache__", "*.html", "*.bak*", "*.log"]))
+if os.path.isdir("/tmp/bank"): shutil.copytree("/tmp/bank", f"{R}/tools/bank", ignore=ign(["__pycache__", "*.bak*"]))
 bad = subprocess.run(["grep", "-rIlE", "--exclude=sync_github.py", "ghp_|github_pat_|BEGIN PRIVATE", f"{R}/src", f"{R}/tools"], capture_output=True, text=True).stdout.strip()
 key = re.search(r'TEACHER_KEY_HERE = "([^"]*)"', open(f"{R}/src/live/Code.gs").read()).group(1)
 if bad or key != "CHANGE-THIS-WORD": sys.exit(f"STOP: possible secret ({bad or 'teacher key set in Code.gs'})")
