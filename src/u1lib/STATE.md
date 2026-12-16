@@ -235,3 +235,8 @@ Ask J first: sections have 3 questions, so 70% first time means 3/3.
 - Still open: manual Redo result → To mark? wrong again → Relearn?; who owns the 20% setting (school admin or J while calibrating); notifications list details.
 - 16 Dec (J): manual Redo wrong again → goes to Relearn and STAYS there (it's on the student). Never comes back to To mark as unaddressed; teacher sees a status "sent to Relearn" and can go back to it. Relearn results are status, not To mark items.
 - 16 Dec (J): MtG "Why this is here" card shows at most 2 of the wrong questions.
+
+## 16 Dec 2026 — MULTI-SCHOOL (agreed approach: multi-school-READY now on Apps Script/Sheets, database move later)
+- Every record/key carries a school ID; settings in levels (company default → school → class/teacher where allowed); roles: Company (J), School admin, Leader, Teacher, Student/Parent; one data layer so the database swap later is one layer; school built into each school's sign-in link.
+- J: Company must be able to SEE AND EDIT any school's data (support, fixing students' details, bugs). Proposed safeguards (to agree): enter a school explicitly in a support mode; every company action logged and visible to that school's admin.
+- Open: own school name visible to its staff?; level 0 "no category" retires?; agree roles + settings-level tables (incl. who controls the 20% effort threshold).
