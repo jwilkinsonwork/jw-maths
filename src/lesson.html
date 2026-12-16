@@ -2362,7 +2362,7 @@ function openTally(slideEl, ti) {
   // students' pages: show (or hide again) the answer on their own cards
   async function reveal(on) {
     md.__rv = "";
-    const key = (() => { try { return localStorage.getItem("jw-live-key") || ""; } catch (e) { return ""; } })();
+    const key = liveKeyNow();
     if (!LIVE.url || !key || !m.__id) return;
     const note = () => md.querySelector(".ty-revnote");
     RT.teacher().then((ok) => ok && RT.update(RT.root() + "/mon", { ["rev/" + RT.enc(m.__id)]: on ? { at: RT.TS, cls: live ? cls : "" } : null, revAt: RT.TS })); // on students' pages at once
@@ -2373,7 +2373,7 @@ function openTally(slideEl, ti) {
   }
   // lock the answers: students can't change their vote, and anyone who hasn't voted can't now. Sent the way a revealed answer is, under "L" + the question's id
   async function lockSend(on) {
-    const key = (() => { try { return localStorage.getItem("jw-live-key") || ""; } catch (e) { return ""; } })(), lb = q(".ty-lock"), sub = q(".ty-vsub");
+    const key = liveKeyNow(), lb = q(".ty-lock"), sub = q(".ty-vsub");
     if (!key) { if (sub) sub.textContent = "Open ⚙ → 📡 Live class once and type your key first."; return; }
     locked = on; if (on) MC_LOCK[m.__id] = Date.now(); else delete MC_LOCK[m.__id]; lockBtn();
     RT.teacher().then((ok) => ok && RT.update(RT.root() + "/mon", { ["rev/" + RT.enc("L" + m.__id)]: on ? { at: RT.TS, cls: live ? cls : "" } : null, revAt: RT.TS }));
@@ -2384,7 +2384,7 @@ function openTally(slideEl, ti) {
   // live: everyone's choice on the student page, refreshed every 4 seconds (from the moment the panel opens, for the count of votes in)
   async function poll() {
     clearTimeout(pollT); if (!(live || counting) || !md.isConnected) return;
-    const key = (() => { try { return localStorage.getItem("jw-live-key") || ""; } catch (e) { return ""; } })();
+    const key = liveKeyNow();
     if (!key) { q(".ty-lst").textContent = "Open ⚙ → 📡 Live class once and type your key first."; const vs = q(".ty-vsub"); if (vs) vs.textContent = "Open ⚙ → 📡 Live class once and type your key first."; return; }
     try {
       const j = await (await fetch(`${LIVE.url}?t=live&lesson=${encodeURIComponent(L.id)}&key=${encodeURIComponent(key)}`)).json();
@@ -2470,7 +2470,7 @@ function wdLive(card, key) {
   paint(); return card;
 }
 function openWdTally(slideEl, ci, pi) {
-  const key = `wd${ci}-${pi}`, W2 = L.cycles[ci].pairs[pi].wedo, tk = () => { try { return localStorage.getItem("jw-live-key") || ""; } catch (e) { return ""; } };
+  const key = `wd${ci}-${pi}`, W2 = L.cycles[ci].pairs[pi].wedo, tk = () => liveKeyNow();
   let lastJ = null, pollT = null, rtOff = null, rtT = null, cls = "", names = false, since = 0, order = [], none = [], shown = false, CL = {};
   const rev = new Set(), sidOf = (x) => String(x.cls || "").toUpperCase() + "|" + x.name; // names revealed one at a time
   fetch(`${LIVE.url}?t=classes`).then((r) => r.json()).then((j) => { if (j && j.ok && j.classes) { CL = j.classes; recount(); } }).catch(() => { /* only students who've joined are listed */ });
@@ -6160,7 +6160,8 @@ const RT = (() => {
   const cfg = FIREBASE, test = cfg && cfg.test, TS = { ".sv": "timestamp" };
   let ok = false, uid = "", db = null, off = 0, tOk = null, tKey = "", res; const ready = new Promise((r) => (res = r));
   const enc = (k) => encodeURIComponent(String(k)).replace(/\./g, "%2E"), dec = (k) => { try { return decodeURIComponent(k); } catch (e) { return k; } };
-  const root = () => "L/" + enc(L.id);
+  const SC = () => (window.__SC && window.__SC !== "s1" ? window.__SC : ""); // another school: its lessons sit under S/<school>, its teachers' claims under tk/<school>
+  const root = () => (SC() ? "S/" + SC() + "/L/" : "L/") + enc(L.id);
   const tpost = (b) => fetch(test, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(b) }).then((r) => r.json());
   const fix = (v) => (test ? JSON.parse(JSON.stringify(v === undefined ? null : v, (k, x) => (x && x[".sv"] === "timestamp" ? Date.now() : x))) : v);
   function start() {
@@ -6191,7 +6192,8 @@ const RT = (() => {
   async function teacher() { // the database rules let in whoever writes the teacher key; true if this browser can see the class
     const key = liveKey(); if (tOk !== null && tKey === key) return tOk; tKey = key;
     if (!key || !(await ready)) return (tOk = false);
-    try { if (test) { const j = await tpost({ op: "set", path: "t/" + uid, v: key }); if (j && j.denied) throw new Error("denied"); } else await db.ref("t/" + uid).set(key); await once(root() + "/mon"); tOk = true; } catch (e) { tOk = false; }
+    const tp = (SC() ? "tk/" + SC() + "/" : "t/") + uid;
+    try { if (test) { const j = await tpost({ op: "set", path: tp, v: key }); if (j && j.denied) throw new Error("denied"); } else await db.ref(tp).set(key); await once(root() + "/mon"); tOk = true; } catch (e) { tOk = false; }
     return tOk;
   }
   start();
@@ -6998,7 +7000,7 @@ async function liveHandinOnce(name, cls, score, pb, attempt) {
 
 // ---------- teacher: a student's notepads, one at a time or as one document, with live feedback ----------
 async function npFetch(id) {
-  const key = (() => { try { return localStorage.getItem("jw-live-key") || ""; } catch (e) { return ""; } })();
+  const key = liveKeyNow();
   const r = await fetch(`${LIVE.url}?t=nps&lesson=${encodeURIComponent(L.id)}&id=${encodeURIComponent(id)}&key=${encodeURIComponent(key)}`); return r.json();
 }
 function npCanvas(d, fb, width, crop, hideGone) {
@@ -7024,7 +7026,9 @@ function npTeacherDoc(s, data) { // every notepad, in question order, as one doc
   ov.querySelector("[data-p]").onclick = () => { const html = `<h2>${esc(L.id)} · ${esc(s.name)} · ${esc(s.cls)}</h2>` + [...list.children].map((b) => { const c = b.querySelector("canvas"); return c ? `<div style="page-break-inside:avoid;margin-bottom:14px"><p><b>${esc(b.querySelector("b").textContent)}</b></p><img src="${c.toDataURL("image/jpeg", 0.85)}" style="width:100%"></div>` : ""; }).join(""); if (!printCopy(html, `${L.id} ${s.name}`, "")) uiNote("Printing is blocked here. Open the lesson in its own tab and press Ctrl + P."); };
 }
 const TPENS = ["#0B5D2A", "#1E8E3E", "#34B05C", "#7CC242", "#00897B"]; // the teacher's greens: students' pens have none
-const liveKey = () => { try { return localStorage.getItem("jw-live-key") || ""; } catch (e) { return ""; } };
+// the teacher's key for live lessons. Another school's lessons use that school's own live key, given to its admin when they sign in on the home page.
+function liveKeyNow() { try { const sc = window.__SC || ""; if (sc && sc !== "s1") return localStorage.getItem("jw-live-sk") || ""; return localStorage.getItem("jw-live-key") || ""; } catch (e) { return ""; } }
+const liveKey = () => liveKeyNow();
 async function liveGet(params) { const k = liveKey(), r = await fetch(`${LIVE.url}?` + new URLSearchParams(Object.assign({ lesson: L.id, key: k }, params))), j = await r.json(); if (params.t === "live" && k && j && j.ok && !j.hello) { markKeyOK(k); const sv = document.getElementById("student"); if (sv && sv.classList.contains("gated")) liveBar(); } return j; }
 async function livePost(body) { const r = await fetch(LIVE.url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(Object.assign({ lesson: L.id, key: liveKey() }, body)) }), j = await r.json();
   if (body.t === "gb" && body.op && body.op !== "nom" && RT.ok) RT.teacher().then((ok) => ok && RT.update(RT.root() + "/mon", { bump: RT.TS })); // students check which board they're on straight away

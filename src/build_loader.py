@@ -6,11 +6,13 @@ from brand import ICON_LINKS
 W = '/home/claude/web/'
 PID = sys.argv[1].lower()                       # e.g. u5-l5, or home
 OUT = sys.argv[2] if len(sys.argv) > 2 else None
+SCHOOL = ''.join(ch for ch in (os.environ.get('SCHOOL') or (sys.argv[3] if len(sys.argv) > 3 else '')).lower() if ch.isalnum())[:12]  # another school's embed code: its school code (none or s1 = the first school)
+SC_TAG = f'<script>window.__SC = {json.dumps(SCHOOL)};</script>' if SCHOOL and SCHOOL != 's1' else ''
 live = os.environ.get('LIVE_URL') or json.load(open(W + 'live.json')).get('url', '')
 gh = os.environ['PAGES_URL'] if 'PAGES_URL' in os.environ else json.load(open(W + 'live.json')).get('pages', '')
 TITLE = {'home': 'SucceedEd'}.get(PID, f'SucceedEd · {PID.upper()}')
 html = f'''<!DOCTYPE html>
-<html lang="en-GB"><head><meta charset="utf-8">{ICON_LINKS}<meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en-GB"><head><meta charset="utf-8">{SC_TAG}{ICON_LINKS}<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{TITLE}</title><meta name="author" content="J. Wilkinson"><meta name="copyright" content="© 2026 J. Wilkinson. All rights reserved.">
 <style>html,body{{margin:0;height:100%;background:#F4F7F8;color:#0B1F24;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}}
 .ld{{min-height:100%;display:grid;place-items:center;text-align:center;padding:24px;box-sizing:border-box}}.ld b{{font-size:22px}}.ld b::after{{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#F2B33D;margin-left:6px;vertical-align:3px}}
@@ -25,7 +27,7 @@ html = f'''<!DOCTYPE html>
   function db() {{ return new Promise(function (ok) {{ try {{ var r = indexedDB.open("jw-pages", 1); r.onupgradeneeded = function () {{ r.result.createObjectStore("p"); }}; r.onsuccess = function () {{ ok(r.result); }}; r.onerror = function () {{ ok(null); }}; }} catch (e) {{ ok(null); }} }}); }}
   function read(d) {{ return new Promise(function (ok) {{ if (!d) return ok(null); try {{ var q = d.transaction("p").objectStore("p").get(ID); q.onsuccess = function () {{ ok(q.result || null); }}; q.onerror = function () {{ ok(null); }}; }} catch (e) {{ ok(null); }} }}); }}
   function keep(d, v, html) {{ try {{ if (d) d.transaction("p", "readwrite").objectStore("p").put({{ v: v, html: html, at: Date.now() }}, ID); }} catch (e) {{}} }}
-  function show(html) {{ document.open(); document.write(html); document.close(); }}
+  function show(html) {{ if (window.__SC) html = html.replace(/<head([^>]*)>/i, function (m) {{ return m + "<script>window.__SC=" + JSON.stringify(window.__SC) + "</" + "script>"; }}); document.open(); document.write(html); document.close(); }}
   // Firebase Hosting first (built for a whole school at once); the live class script if it can't be reached
   var GH = {json.dumps(gh)}, FILE = null, SIZE = 0, bar = document.querySelector("[data-bar]"), pc = document.querySelector("[data-pc]");
   // a bar that fills as the page arrives: the manifest gives the page's size, so the share received is exact

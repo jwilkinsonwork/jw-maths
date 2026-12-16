@@ -5,7 +5,7 @@ import sys, json, re, base64, glob
 LID = (sys.argv[1] if len(sys.argv) > 1 else "L9").lower()
 W = '/home/claude/web/'
 sys.path.insert(0, W)
-from brand import ICON_LINKS
+from brand import ICON_LINKS, SC_SHIM
 data = open(W + f'{LID}.json').read()
 L = json.loads(data)
 if LID.startswith('u'):  # multiple-choice answers in balanced, unpredictable places (lessons are written with the right answer first)
@@ -23,9 +23,9 @@ if LID.startswith('u'):  # multiple-choice answers in balanced, unpredictable pl
     except FileNotFoundError: pass
 checks = open(W + ('checks.js' if LID == 'l9' else f'{LID}.checks.js')).read()
 s = open(W + 'lesson.html').read()
-mf = open('/home/claude/web/u11lib/mathfmt_u11.js' if LID.split('-')[0] in ('u1', 'u2', 'u3', 'u4', 'u11', 'u12', 'u13', 'u14') else '/home/claude/web/u7lib/mathfmt_u7.js' if LID.split('-')[0] in ('u7', 'u8', 'u9', 'u10') else '/home/claude/mathfmt.js').read()  # Unit 7 reads speed units (m/s, km/h) as words
+mf = open('/home/claude/web/u11lib/mathfmt_u11.js' if LID.split('-')[0] in ('u1', 'u2', 'u3', 'u4', 'u11', 'u12', 'u13', 'u14') else '/home/claude/web/u7lib/mathfmt_u7.js' if LID.split('-')[0] in ('u7', 'u8', 'u9', 'u10') else '/home/claude/web/shared/mathfmt.js').read()  # Unit 7 reads speed units (m/s, km/h) as words
 s = s.replace('/*MATHPIECES*/', 'const MF = (function () { const module = { exports: {} };\n' + mf + '\nreturn module.exports; })();')
-s = s.replace('/*CORE_JS*/', open('/home/claude/tools/core.js').read())
+s = s.replace('/*CORE_JS*/', open('/home/claude/web/shared/core.js').read())
 s = s.replace('/*CHECKS*/', checks)
 s = s.replace('/*DATA*/null', data)
 # the game: engine source + the ninja drawing + its styles
@@ -64,6 +64,7 @@ def font(m):
     return 'src:url(data:font/woff2;base64,' + base64.b64encode(open(kd + w2, 'rb').read()).decode() + ') format("woff2")'
 css = re.sub(r'src:([^;}]+)', font, css)
 s = s.replace('<head>\n<meta charset="utf-8">', '<head>\n<meta charset="utf-8">' + ICON_LINKS, 1)
+_h = s.index('<head', s.index('<html')); _h = s.index('>', _h) + 1; s = s[:_h] + SC_SHIM + s[_h:]  # which school this lesson is for (see brand.py)
 s = s.replace('<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">', '<style>' + css + '</style>')
 s = s.replace('<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>', '<script>' + open(kd + 'katex.min.js').read().replace('</script', '<\\/script') + '</script>')
 FONTS = {"FONT_KALAM_400": "kalam-latin-400-normal", "FONT_KALAM_700": "kalam-latin-700-normal", "FONT_LEXEND_400": "lexend-latin-400-normal",

@@ -1,0 +1,7 @@
+out_*
+*.bak*
+*bak[0-9]*
+shots/
+__pycache__/
+*.png
+!brand_icon_180.png

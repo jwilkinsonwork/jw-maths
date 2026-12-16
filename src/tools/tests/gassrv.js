@@ -132,7 +132,19 @@ http.createServer((rq, rs) => {
   rq.on("data", (c) => (b += c)); rq.on("end", () => {
     let out, type = "application/json";
     try {
-      if (u.pathname === "/__") { const { f, a } = JSON.parse(b || "{}");
+      if (u.pathname.startsWith("/page/")) { // test pages, served over http like Google Sites
+        const f = (process.env.DIST || "/tmp/ms/page") + "/" + require("path").basename(u.pathname); rs.writeHead(fs.existsSync(f) ? 200 : 404, { "Content-Type": "text/html; charset=utf-8" }); rs.end(fs.existsSync(f) ? fs.readFileSync(f) : "missing"); return; }
+      if (u.pathname === "/rt") { // the live database in test mode: a plain store (no rules)
+        const parts = (p) => String(p || "").split("/").filter(Boolean), at = (p, mk) => { let o = W.rt = W.rt || {}; const ps = parts(p); for (let i = 0; i < ps.length - 1; i++) { if (o[ps[i]] === undefined || o[ps[i]] === null || typeof o[ps[i]] !== "object") { if (!mk) return [null, null]; o[ps[i]] = {}; } o = o[ps[i]]; } return [o, ps[ps.length - 1]]; };
+        if (rq.method === "GET") { if (!u.query.path) out = { v: W.rt || null }; else { const [o, k] = at(u.query.path, false); out = { v: o && k in o ? o[k] : null }; } }
+        else { const d = JSON.parse(b || "{}"), [o, k] = at(d.path, true); if (d.op === "update") { o[k] = Object.assign(typeof o[k] === "object" && o[k] ? o[k] : {}, d.v); Object.keys(o[k]).forEach((x) => { if (o[k][x] === null) delete o[k][x]; }); } else if (d.v === null) delete o[k]; else o[k] = d.v; out = { ok: true }; }
+        rs.writeHead(200, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" }); rs.end(JSON.stringify(out)); return; }
+      if (u.pathname === "/exec" && ["pages", "lessonv", "lessonsrc"].includes(u.query.t) && fs.existsSync((process.env.DIST || "/tmp/ms/page") + "/manifest.json")) { // test pages: straight from the test folder
+        const D = process.env.DIST || "/tmp/ms/page", m = JSON.parse(fs.readFileSync(D + "/manifest.json", "utf8")), x = m.files[u.query.id];
+        if (u.query.t === "pages") out = { ok: true, pages: Object.fromEntries(Object.entries(m.files).map(([k, v]) => [k, v.v])) };
+        else if (u.query.t === "lessonv") out = x ? { ok: true, v: x.v, built: m.built } : { ok: false, error: "id" };
+        else { rs.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }); rs.end(x ? fs.readFileSync(D + "/" + x.file) : ""); return; }
+      } else if (u.pathname === "/__") { const { f, a } = JSON.parse(b || "{}");
         if (f === "reset") { boot(); out = { ok: true }; }
         else if (f === "days") { OFF += (+a.days || 0) * 864e5; out = { ok: true, now: FakeDate.now() }; }
         else if (f === "props") out = W.props;

@@ -23,6 +23,7 @@ const HOME = (() => {
     if (html && v) try { if (d) d.transaction("p", "readwrite").objectStore("p").put({ v, html, at: Date.now() }, "home"); } catch (e) { /* next time fetches it again */ }
     if (!html && d) html = await new Promise((res) => { try { const q = d.transaction("p").objectStore("p").get("home"); q.onsuccess = () => res((q.result && q.result.html) || ""); q.onerror = () => res(""); } catch (e) { res(""); } });
     if (!html) return false;
+    if (window.__SC) html = html.replace(/<head([^>]*)>/i, (m) => m + "<script>window.__SC=" + JSON.stringify(window.__SC) + "</" + "script>"); // the same school after the refresh
     location.replace(URL.createObjectURL(new Blob([html], { type: "text/html" })));
     return true;
   }

@@ -99,8 +99,10 @@ function schoolList() { const all = schools(); return Object.keys(all).map(funct
 function companyLog(d, res) {
   if (/^(beat|bye|err|save|draft|mv|np)$/.test(String(d.t))) return; // not changes
   let ok = false, err = ""; try { const j = JSON.parse(res.getContent()); ok = !!j.ok; err = j.error || ""; } catch (e) { /* not JSON */ }
-  const bits = ["cls", "name", "lesson", "user", "to", "toCls"].filter(function (k) { return given(d[k]) && typeof d[k] !== "object"; }).map(function (k) { return k + ": " + String(d[k]).slice(0, 60); });
-  try { sheetOf("Company actions", COLOG_HEAD).appendRow([new Date(), String(d.t), bits.join(", "), ok ? "done" : "refused " + err]); } catch (e) { /* the change itself still stands */ }
+  const skip = { t: 1, key: 1, user: 1, sc: 1, newKey: 1, token: 1, adminKey: 1, accounts: 1 }, bits = Object.keys(d).filter(function (k) { return !skip[k] && given(d[k]); }).slice(0, 12).map(function (k) {
+    const v = d[k]; return k + ": " + (typeof v === "object" ? (Array.isArray(v) ? v.length + " item" + (v.length === 1 ? "" : "s") : Object.keys(v).slice(0, 6).join(", ")) : String(v).slice(0, 60)); });
+  if (d.t === "accounts" && Array.isArray(d.accounts)) bits.unshift("staff: " + d.accounts.map(function (a) { return cleanUser(a.user); }).join(", ").slice(0, 200));
+  try { sheetOf("Company actions", COLOG_HEAD).appendRow([new Date(), String(d.t), bits.join("; "), ok ? "done" : "refused " + err]); } catch (e) { /* the change itself still stands */ }
 }
 const COLOG_HEAD = ["When", "Request", "Details", "Result"];
 function companyLogRows(p) { const w = who(p); if (!w || w.role !== "owner") return { ok: false, error: "key" };
@@ -955,6 +957,7 @@ function staffData(p) {
   const w = who(p); if (!w) return { ok: false, error: "key" };
   const see = function (x) { return maySee(w, x.cls); }, cl = classLists(), classes = {}; Object.keys(cl).forEach(function (c) { if (maySee(w, c)) classes[c] = cl[c]; });
   const ex = extras(), out_ = { ok: true, role: w.role, name: w.name, user: w.user, mustChange: !!w.mc, classes: classes, settings: settings(), links: lessonLinks(),
+    school: schoolName(), sc: SCH, company: !!w.company, support: !!w.support, admin: !!w.admin, perms: PERM_KEYS.filter(function (k) { return can(w, k); }), live: SCH !== S1 && w.role === "owner" ? liveSecret() : undefined, // which school, and what this person may do
     bq: bqRows().filter(see), notes: noteRows().filter(see), replies: replyRows().filter(see), groups: {} };
   try { out_.qf = qfRows().filter(see).map(function (x) { return (x.kind === "fixans" || x.kind === "redoans") && x.status === "waiting" || x.kind === "reply" && x.status === "new" ? x : Object.assign({}, x, { ink: "" }); }); } catch (e) { out_.qf = []; }
   try { out_.stuck = stuckRows().filter(function (x) { return see(x) && (x.status === "open" || Date.now() - x.seen < 14 * 864e5); }); } catch (e) { out_.stuck = []; }
