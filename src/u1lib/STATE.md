@@ -261,3 +261,13 @@ Ask J first: sections have 3 questions, so 70% first time means 3/3.
 - 101 pages (100 lessons + home a99153ab6804) uploaded to Drive at ~21:58Z; manifest d7352f1c… uploaded last; 102 superseded files trashed; u5-gap ce3822f352b9 unchanged.
 - Code.gs "16 Dec 2026 a" must be redeployed via Manage deployments, then copyLessonsNow.
 - Tests: schools_test 52/52, tschools_ui 23/23, gap_test 25/25, mast_test ALL PASS.
+
+## 17 Dec 2026 architecture decisions (agreed with J, not built)
+- Move off Apps Script/Sheets/Drive BEFORE the To mark / Relearn / Redo rebuild.
+- Records: PostgreSQL (Cloud SQL via Firebase), London (europe-west2). Start at the smallest size, step up when real usage says so.
+- Live lessons stay on Firebase Realtime Database (check its region; move to London if not).
+- Server code: Cloud Functions / Cloud Run (London). Sign-in: Firebase Authentication (codes + school Google/Microsoft).
+- Hosting: Firebase Hosting, deployed from GitHub on push. Drive copies, loaders and manifest retire.
+- Separate sites from ONE codebase: student site, staff site (teachers, leaders, school admins), company console (J only, stricter sign-in). One public front door with a Student / Staff login that routes to each site. Lesson pages are built into both student and staff sites.
+- Repo to go private before selling. Pay-as-you-go Firebase plan needed (J adds card himself); set a low budget alert.
+- Product name/domain: "Succeed Education" is taken; new name being chosen.
