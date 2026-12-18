@@ -271,3 +271,5 @@ Ask J first: sections have 3 questions, so 70% first time means 3/3.
 - Separate sites from ONE codebase: student site, staff site (teachers, leaders, school admins), company console (J only, stricter sign-in). One public front door with a Student / Staff login that routes to each site. Lesson pages are built into both student and staff sites.
 - Repo to go private before selling. Pay-as-you-go Firebase plan needed (J adds card himself); set a low budget alert.
 - Product name/domain: "Succeed Education" is taken; new name being chosen.
+- Scale (agreed 18 Dec): Firebase is fine for 50 schools on the paid plan. Design live lessons to send strokes in small batches (every 1-2 s) and to allow schools to be spread across several live databases (1,000 writes/s soft limit per database). Load-test against simulated multi-school traffic before onboarding a second school.
+- Name: J leaning to "FigurEd" (said "figured"). Trademark + domain checks before buying. Build can start on Firebase's temporary addresses; domain needed before moving UTC students or showing other schools.
