@@ -8,3 +8,12 @@
 - test_rules U2-L1 (o() rules only; no STEPS2/GENS2 yet: easy has 4 types). Unit test bank: make_tests.py u2 u2-l1, then extract the bank JSON and run test_rules.py raw.json out_u2-test.html table.csv.
 - Drive: u2-l1 2c63a15a295e, u2-test b2cd8efc5bd6, home 488eb73e1339, recap bf7e91046416, manifest. Superseded home/recap/manifest trashed.
 - Next: U2-L2 Equations and identities … U2-L8, then Unit 3.
+
+## 19 Dec 2026 — U2-L2 Equations and identities released
+- make_u2l2.py, u2-l2.lesson.js (explorer "identity tester": left and right expressions, slide x, tested values plotted as dots, both lines drawn once the step is decided; steps: always equal, equal once, the trap (equal at x = 4 only), never equal, decide without testing; free play k(x + p) vs ax + b with live verdict), u2-l2.checks.js.
+- L.O.1 equations vs identities, ≡, completing identities. L.O.2 simplify (collect / expand) then solve; letters on both sides by trying values.
+- Layout rule found: multiple-choice and hinge options longer than about 12 characters (e.g. "2(x + 4) = 2x + 8") push the right-hand column off the slide. Keep options short.
+- ≡ is not a maths operator in the formatter; it renders as text between two maths runs, which looks fine.
+- Tests texB2 / tkwB2 / tsimB2 / tuB2: all pass. test_rules U2-L2 (o() rules). Unit test bank now U2-L1 + U2-L2.
+- Drive: u2-l2 4575460cf27e, u2-test 74053aa3da60, home 1ae01dd64593, recap 4c48973118da, manifest. Superseded trashed.
+- Next: U2-L3 Perimeter equations (balancing methods, pictorial and abstract).
