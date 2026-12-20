@@ -25,7 +25,7 @@ for lid in sorted(files, key=key):
     t = re.search(r"<title>(.*?)</title>", head, re.S)
     rows.append((lid, html.escape(t.group(1).strip()) if t else lid))
 
-items = "\n".join(f'<li><a href="/lessons/{lid}">{lid.upper()}</a> {title}</li>' for lid, title in rows)
+items = "\n".join(f'<li><a href="/lessons/{lid}">{title}</a></li>' for lid, title in rows)
 open(os.path.join(SITE, "index.html"), "w").write(f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lessons (testing site)</title>
