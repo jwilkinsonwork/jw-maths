@@ -1,0 +1,29 @@
+name: Deploy lessons to the testing site (ks-learn-dev)
+
+on:
+  push:
+    branches: [main]
+    paths: ["dist/**", "platform/hosting/**", "firebase.json", ".github/workflows/deploy-dev.yml"]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the deploy key is set
+        id: key
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_KS_LEARN_DEV }}
+        run: |
+          if [ -n "$SA" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; echo "No deploy key yet: add the FIREBASE_SERVICE_ACCOUNT_KS_LEARN_DEV secret. Skipping."; fi
+      - uses: actions/checkout@v4
+        if: steps.key.outputs.ok == 'true'
+      - name: Build the site
+        if: steps.key.outputs.ok == 'true'
+        run: python3 platform/hosting/build_site.py
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        if: steps.key.outputs.ok == 'true'
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_KS_LEARN_DEV }}
+          projectId: ks-learn-dev
+          channelId: live
