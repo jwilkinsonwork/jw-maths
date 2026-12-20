@@ -17,3 +17,10 @@
 - Tests texB2 / tkwB2 / tsimB2 / tuB2: all pass. test_rules U2-L2 (o() rules). Unit test bank now U2-L1 + U2-L2.
 - Drive: u2-l2 4575460cf27e, u2-test 74053aa3da60, home 1ae01dd64593, recap 4c48973118da, manifest. Superseded trashed.
 - Next: U2-L3 Perimeter equations (balancing methods, pictorial and abstract).
+
+## 20 Dec 2026 — U2-L3 Perimeter equations released
+- make_u2l3.py, u2-l3.lesson.js (explorer "balancing scales": an equation on a balance; pick a number and − from both / + to both / ÷ both / − from the left only (tips the scales; the lighter side rises) / Undo; a move log in algebra. Steps: balance it, one side only, undo a subtraction, divide first; free play with random equations and a move count), u2-l3.checks.js.
+- Python helpers rect(L, W) and isos(side, base) in make_u2l3.py use poly(sides=…); JS RECT3 / ISOS3 return {poly: …} specs. They render well on full slides but are small in the green activity column (the same is true of any activity diagram).
+- Tests texB3 / tkwB3 / tsimB3 / tuB3: all pass. The local test server (gassrv.js on 8787) must be running for tuB*; restart it after a session pause.
+- Drive: u2-l3 6339c66b7475, u2-test 34b9acc5ffec, home f9b368150c4c, recap 2e4ff00acccc, manifest. Superseded trashed.
+- Next: U2-L4 Bar modelling.

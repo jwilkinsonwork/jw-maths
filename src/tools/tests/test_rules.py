@@ -818,6 +818,14 @@ o("U2-L2", "m", "0-yellow-0", "drop", why=CHO); o("U2-L2", "m", "0-yellow-1", "a
 o("U2-L2", "m", "1-yellow-0", "one", 1); o("U2-L2", "m", "1-yellow-1", "one", 1); o("U2-L2", "m", "1-yellow-2", "one", 1); o("U2-L2", "m", "1-yellow-3", "one", 1); o("U2-L2", "m", "1-yellow-4", "one", 2, why="forms the equation, then solves it")
 o("U2-L2", "h", "0-red-0", "dep", d=2); o("U2-L2", "h", "0-red-1", "all", 2); o("U2-L2", "h", "0-red-2", "one", 1, mv="medium", why="one step"); o("U2-L2", "h", "0-red-3", "one", 2, why="letters on both sides"); o("U2-L2", "h", "0-red-4", "all", 2)
 o("U2-L2", "h", "1-red-0", "one", 2, why="two brackets to expand"); o("U2-L2", "h", "1-red-1", "one", 2, why="forms the equation, then solves it"); o("U2-L2", "h", "1-red-2", "one", 2, why="letters on both sides"); o("U2-L2", "h", "1-red-3", "one", 2, why="forms the equation, then solves it"); o("U2-L2", "h", "1-red-4", "drop", why=CHO)
+# U2-L3 Perimeter equations
+o("U2-L3", "*", "x-", "drop", why=DUP)
+o("U2-L3", "e", "0-green-0", "one", 1); o("U2-L3", "e", "0-green-1", "drop", why=HINT); o("U2-L3", "e", "0-green-2", "drop", why=HINT); o("U2-L3", "e", "0-green-3", "drop", why=HINT); o("U2-L3", "e", "0-green-4", "one", 1)
+o("U2-L3", "e", "1-green-0", "one", 1); o("U2-L3", "e", "1-green-1", "one", 1); o("U2-L3", "e", "1-green-2", "one", 1); o("U2-L3", "e", "1-green-3", "one", 1); o("U2-L3", "e", "1-green-4", "one", 1)
+o("U2-L3", "m", "0-yellow-0", "one", 1); o("U2-L3", "m", "0-yellow-1", "one", 1); o("U2-L3", "m", "0-yellow-2", "one", 1); o("U2-L3", "m", "0-yellow-3", "one", 1); o("U2-L3", "m", "0-yellow-4", "one", 1)
+o("U2-L3", "m", "1-yellow-0", "one", 2, why="forms the equation, then solves it"); o("U2-L3", "m", "1-yellow-1", "one", 2, why="forms the equation, then solves it"); o("U2-L3", "m", "1-yellow-2", "one", 2, why="forms the equation, then solves it"); o("U2-L3", "m", "1-yellow-3", "one", 2, why="forms the equation, then solves it"); o("U2-L3", "m", "1-yellow-4", "all", 2)
+o("U2-L3", "h", "0-red-0", "one", 1, mv="medium", why="two steps with a decimal"); o("U2-L3", "h", "0-red-1", "drop", why=HINT); o("U2-L3", "h", "0-red-2", "one", 1, mv="medium", why="a two-step equation written the other way round"); o("U2-L3", "h", "0-red-3", "one", 2, why="undoes a ÷ by multiplying"); o("U2-L3", "h", "0-red-4", "one", 2, why="a negative solution")
+o("U2-L3", "h", "1-red-0", "one", 2, why="forms the equation from words"); o("U2-L3", "h", "1-red-1", "all", 2); o("U2-L3", "h", "1-red-2", "one", 2, why="two perimeters to compare"); o("U2-L3", "h", "1-red-3", "one", 2, why="works back from one side"); o("U2-L3", "h", "1-red-4", "all", 2)
 # U14-L1 Faces, edges and vertices
 o("U14-L1", "*", "x-", "drop", why=DUP)
 o("U14-L1", "e", "0-green-0", "one", 1); o("U14-L1", "e", "0-green-1", "one", 1); o("U14-L1", "e", "0-green-2", "one", 1)
