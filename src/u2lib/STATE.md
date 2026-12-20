@@ -31,3 +31,9 @@
 - Tests texB4 / tkwB4 / tsimB4 / tuB4: all pass.
 - Drive: u2-l4 adace99112b4, u2-test fc33ef6074ed, home a06b86bc622f, recap e96b4215b43d, manifest. Superseded trashed.
 - Week 1 of Unit 2 (L1–L4) is complete. Next: U2-L5 Equating linear expressions.
+
+## 20 Dec 2026 — U2-L5 Equating linear expressions released
+- make_u2l5.py (helpers two(a, b, c, d, X): two equal bars drawn to scale for ax + b = cx + d; rect2(top, bottom, side); tri3(a, b, c)), u2-l5.lesson.js (explorer "x on both sides": both sides drawn as bars to scale with the hidden solution; − x's from both / − from both / + to both / ÷ both / − x's from left only (bars become different lengths) / Undo; a negative constant is drawn as a dashed cut-off piece. Steps: remove the x's, one side only, more x's on the right, with a subtraction; free play random), u2-l5.checks.js.
+- Tests texB5 / tkwB5 / tsimB5 / tuB5: all pass.
+- Drive: u2-l5 3d0da3c821a9, u2-test 99d054364a89, home 2bccaeb152fa, recap d372989ecc16, manifest. Superseded trashed.
+- Next: U2-L6 Solving further linear equations (negative and fractional coefficients, unknowns on both sides).
