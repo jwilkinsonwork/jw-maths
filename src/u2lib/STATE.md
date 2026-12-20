@@ -24,3 +24,10 @@
 - Tests texB3 / tkwB3 / tsimB3 / tuB3: all pass. The local test server (gassrv.js on 8787) must be running for tuB*; restart it after a session pause.
 - Drive: u2-l3 6339c66b7475, u2-test 34b9acc5ffec, home f9b368150c4c, recap 2e4ff00acccc, manifest. Superseded trashed.
 - Next: U2-L4 Bar modelling.
+
+## 20 Dec 2026 — U2-L4 Bar modelling released
+- make_u2l4.py (Python helpers bars(rows, total) and short(name, n) for comparison bar models; a brace on the right shows the total), u2-l4.lesson.js (explorer "bar model builder": read a story, build each person's bar from + x / + number / − number (shorter) blocks, Check my bars gives targeted feedback, then the equation appears; solve for x, then answer the question asked, with feedback when the answer given is x instead of the bar asked about. Steps: more than, times as many, less than, three people; free play random stories), u2-l4.checks.js.
+- To draw a bar model inside an explorer use EXTRA_GRAPHS.bmod(spec.bmod, 300) (there is no svgOf helper).
+- Tests texB4 / tkwB4 / tsimB4 / tuB4: all pass.
+- Drive: u2-l4 adace99112b4, u2-test fc33ef6074ed, home a06b86bc622f, recap e96b4215b43d, manifest. Superseded trashed.
+- Week 1 of Unit 2 (L1–L4) is complete. Next: U2-L5 Equating linear expressions.
