@@ -37,3 +37,10 @@
 - Tests texB5 / tkwB5 / tsimB5 / tuB5: all pass.
 - Drive: u2-l5 3d0da3c821a9, u2-test 99d054364a89, home 2bccaeb152fa, recap d372989ecc16, manifest. Superseded trashed.
 - Next: U2-L6 Solving further linear equations (negative and fractional coefficients, unknowns on both sides).
+
+## 20 Dec 2026 — U2-L6 Solving further linear equations released
+- make_u2l6.py (every question checked with ok(lhs, rhs, x)), u2-l6.lesson.js (explorer "the crossing point": both sides plotted as lines; + x's / − x's / + / − / × / ÷ both, Undo; the crossing point stays at the solution while the lines change; feedback suggests adding x's for a negative x term and multiplying for fractions. Steps: negative x term, x on one side, a division, divisions on both sides; free play random), u2-l6.checks.js.
+- Divisions are written with ÷ ("x ÷ 3"), not a/b, because the formatter turns digit pairs into fractions and x/3 would stay as plain text.
+- Tests texB6 / tkwB6 / tsimB6 / tuB6: all pass.
+- Drive: u2-l6 95cda2762e44, u2-test 574f48251e4c, home d0dc8bfdd231, recap 6bc58d0fd5e7, manifest. Superseded trashed.
+- Next: U2-L7 Solving geometric problems (angles).
