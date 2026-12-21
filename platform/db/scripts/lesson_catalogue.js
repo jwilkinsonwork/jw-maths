@@ -1,6 +1,7 @@
-// Reads what each published lesson holds (its version, sections, slides and question ids) by opening the pages in dist/
-// in a browser, and records it in lesson_versions, so work saved from an older version can still be compared later.
-// It only reads the pages. A version already recorded is left as it was; older versions are never removed.
+// Reads what each published lesson holds (its version, tabs, slides, question ids, and which section each question
+// belongs to) by opening the pages in dist/ in a browser, and records it in lesson_versions, so work saved from an older
+// version can still be compared later, and judged as complete or not. It only reads the pages. A version already recorded
+// is left as it was (one recorded before the section labels existed gains them); older versions are never removed.
 //
 //   node scripts/lesson_catalogue.js --out catalogue.json            read every lesson into a file
 //   DATABASE_URL=... node scripts/lesson_catalogue.js                 read every lesson into the database
@@ -39,10 +40,23 @@ export async function readLessons({ dist = DIST, only = null, atOnce = 6 } = {})
               // slides have no ids of their own yet: a slide is its place in this version (the objective dividers have no title or kind)
               slides: slides.map((s, i) => ({ key: `s${i + 1}`, kind: s.kind || null, title: s.title || null, part: s.part ?? null })),
               questions: reqItems().map((q) => q[0]),
+              // the sections completion can use, labelled from the lesson itself. Practice's bronze, silver and gold are Green, Yellow and Red.
+              parts: [
+                { type: "donow", questions: (L.doNow || []).map((_, i) => `dn${i}`) },
+                { type: "keywords", questions: (L.keywords || []).length ? ["kwmatch"] : [] },
+                ...(L.cycles || []).flatMap((c, i) => [
+                  { type: "concept", lo: i + 1, questions: c.cloze ? [`cc${i}`] : [] },
+                  ...["green", "yellow", "red"].map((colour) => ({ type: "activity", colour, lo: i + 1, questions: (c.activity?.tiers?.[colour] || []).map((_, n) => `a${i}-${colour}-${n}`) })),
+                ]),
+                ...[["bronze", "green"], ["silver", "yellow"], ["gold", "red"]].map(([tier, colour]) => ({ type: "practice", colour, questions: (L.tiered?.[tier] || []).map((_, n) => `tp-${tier}-${n}`) })),
+                { type: "exitA", questions: (L.exitA || []).map((_, i) => `exA${i}`) },
+              ].filter((p) => p.questions.length),
             },
           }));
           if (got.lesson.toLowerCase() !== id) throw new Error(`the page says it is ${got.lesson}`);
           if (new Set(got.content.questions).size !== got.content.questions.length) throw new Error("two questions share an id");
+          const inParts = got.content.parts.flatMap((p) => p.questions);
+          if ([...inParts].sort().join() !== [...got.content.questions].sort().join()) throw new Error("the sections don't hold exactly the page's own questions");
           out.push({ id, unit: `U${LESSON.exec(id)[1]}`, version: files[id].v, title: got.title, build: got.build, content: got.content });
         } catch (e) {
           problems.push({ id, problem: String(e.message).split("\n")[0] });
@@ -66,7 +80,9 @@ export async function saveCatalogue(client, lessons) {
         `insert into lessons (id, unit, title, version) values ($1, $2, $3, $4)
          on conflict (id) do update set unit = excluded.unit, title = excluded.title, version = excluded.version`, [l.id, l.unit, l.title, l.version]);
       added += (await client.query(
-        `insert into lesson_versions (lesson_id, version, build, content) values ($1, $2, $3, $4) on conflict do nothing`,
+        `insert into lesson_versions (lesson_id, version, build, content) values ($1, $2, $3, $4)
+         on conflict (lesson_id, version) do update set content = lesson_versions.content || jsonb_build_object('parts', excluded.content -> 'parts')
+           where not lesson_versions.content ? 'parts'`,
         [l.id, l.version, l.build, JSON.stringify(l.content)])).rowCount;
     }
     await client.query("commit");

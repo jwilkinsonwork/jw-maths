@@ -30,6 +30,9 @@ export const SCHOOLS = [
   },
 ];
 
+// a small made-up lesson: which questions are in which section
+const LESSON_PARTS = [{ type: "donow", questions: ["dn0", "dn1", "dn2", "dn3"] }, { type: "activity", colour: "green", lo: 1, questions: ["a0-green-0"] }];
+
 const day = (d, h = 9) => new Date(Date.UTC(2026, 11, d, h, 0, 0)); // December 2026
 
 // rows in every table that is about a student
@@ -40,6 +43,7 @@ async function studentRows(c, sc, st, cls, teacher, classNote) {
   await ins(c, "leaving_lessons", { ...s, class_id: cls.id, lesson_id: "U1-L1", section: "p1", kind: "Another tab or app", seconds: 40, question: "a1", window_narrowed: false, left_at: day(1, 10), back_at: day(1, 11) });
   await ins(c, "lesson_progress", { ...s, lesson_id: "U1-L1", state: JSON.stringify({ qs: [], np: {} }), whiteboard: "", saved_at: day(2) });
   await ins(c, "lesson_save_backups", { ...s, lesson_id: "U1-L1", why: "older", state: JSON.stringify({ qs: [1], np: {} }), whiteboard: "", version: "test", seen: J({ test: { tabs: ["p1"], questions: [], slides: ["s1"] } }), based_on: 0, newest_then: 1, saved_at: day(2, 8) });
+  await ins(c, "lesson_completion", { ...s, lesson_id: "U1-L1", version: "test", save_no: 1, started: true, counts: J(LESSON_PARTS.map((p) => ({ type: p.type, colour: p.colour, lo: p.lo, of: p.questions.length, done: p.questions.length, right: 0, wrong: 0 }))), completed_at: day(2), completed_level: 1, completed_rules: J({ doneGreen: 70 }) });
   await ins(c, "handins", { ...s, class_id: cls.id, lesson_id: "U1-L1", unit: "U1", unit_title: "Sequences", lesson_title: "Number grid sequences", draft: false, summary: "7 of 9 right first time", stats: J({ rf: 7, tot: 9 }), results: J({ rf: 7, tot: 9 }), book_path: `${sc}/books/${st.id}/u1-l1.html`, handed_in_at: day(2) });
   await ins(c, "handins", { ...s, class_id: cls.id, lesson_id: "U1-L2", unit: "U1", lesson_title: "Tracking calculations", draft: true, summary: "In progress", stats: J({}), handed_in_at: day(3) });
   await ins(c, "handins", { ...s, class_id: cls.id, lesson_id: "U1-L3", unit: "U1", unit_title: "Sequences", lesson_title: "Generalising linear sequences", draft: false, summary: "2 of 9 right first time", stats: J({ qs: [] }), results: J({ rf: 2, tot: 9 }), book_path: `${sc}/books/${st.id}/U1-L3/made-up.html`,
@@ -139,7 +143,7 @@ export async function seed(c) {
     }
     for (const [id, title] of [["u1-l1", "Number grid sequences"], ["u1-l2", "Tracking calculations"], ["u1-l3", "Generalising linear sequences"]]) {
       await ins(c, "lessons", { id, year: 8, unit: "U1", title, version: "test" });
-      await ins(c, "lesson_versions", { lesson_id: id, version: "test", content: J({ sections: ["p1"], slides: [{ key: "s1", title: "Slide 1" }], questions: ["a0-green-0"] }) });
+      await ins(c, "lesson_versions", { lesson_id: id, version: "test", content: J({ sections: ["p1"], slides: [{ key: "s1", title: "Slide 1" }], questions: LESSON_PARTS.flatMap((p) => p.questions), parts: LESSON_PARTS }) });
     }
     const a = await seedSchool(c, SCHOOLS[0], co);
     const b = await seedSchool(c, SCHOOLS[1], co);

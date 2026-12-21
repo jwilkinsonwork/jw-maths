@@ -84,7 +84,7 @@ Decisions: `platform/DECISIONS.md`, 21 Dec 2026. Server code: `platform/auth`.
 ## Saved lessons (build step 4, part 1)
 Server code: `platform/auth/src/lessons.js`.
 - `lesson_progress`: the saved copy, its save number, its lesson version, and what was seen by version. `lesson_save_backups`: every copy that was refused, or replaced by a recovery. Server code can't delete backups; they go with the student, and after 31 August each year (the step 7 clean-up job).
-- `lesson_versions`: what each published version held (sections, slides, question ids). `scripts/lesson_catalogue.js` fills it by opening the pages in `dist/` in a browser. Run it after lessons are published. A slide has no id of its own yet, so it is recorded by its place in that version (`s1`, `s2`, ...).
+- `lesson_versions`: what each published version held (tabs, slides, question ids, and `parts`: which questions are in which section, by type, colour and L.O.). `scripts/lesson_catalogue.js` fills it by opening the pages in `dist/` in a browser. Run it after lessons are published: work from a version that isn't in it is saved, but can't be judged as complete. A slide has no id of its own yet, so it is recorded by its place in that version (`s1`, `s2`, ...).
 
 ```bash
 DATABASE_URL=postgres://postgres:postgres@localhost:5432/platform_dev node scripts/lesson_catalogue.js
@@ -96,6 +96,14 @@ Server code: `platform/auth/src/handins.js` and `book.js`.
 - The school sites can't change or delete a row with a `handin_key`. Imported rows and in-progress copies can change.
 - The import reads the lesson version and what was seen from the results (`stats.version`, `stats.seen`) once today's pages send them. Older hand-ins have none.
 - **For step 10:** if students use both systems during the parallel run, the nightly import can meet an in-progress copy the new platform already made for the same student and lesson, and the run would stop. Decide then which one wins.
+
+## Completion, and who changed a setting (build step 4, part 3)
+Server code: `platform/auth/src/completion.js` and `settings.js`.
+- `lesson_completion`: one row per student per lesson. How much of each section is done, and when the lesson became complete, at which level and by which numbers. The database never lets a completion be taken back.
+- The defaults are rows in `company_settings`: `level`, `doneGreen`, `doneYellow`, `doneRed`, `doneExpectedRed`, `donePassMark`, `doneDoNow`.
+- `setting_changes`: every change to any row of `settings`, for every setting, written by the database itself: from what, to what, who and when. Nobody can edit it. "Who" is the signed-in member of staff, `company` (with the school open) or `import`.
+- `company_setting_changes`: the same for the company's defaults and locks. Schools can see what changed and when, not which company user.
+- The import switches `set:completion` on for teachers at `s1` (J's school) if nobody has set it. Other schools start without it.
 
 ## Adding a table
 1. Add a new migration file. Give the table `school_id text not null references schools (id) on delete cascade`.

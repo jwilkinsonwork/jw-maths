@@ -22,9 +22,21 @@ test("reads a published lesson's version, sections, slides and question ids, and
     assert.ok(l.content.slides.length > 20 && l.content.slides.every((s, i) => s.key === `s${i + 1}`) && l.content.slides.filter((s) => !s.title).length <= 2);
     for (const s of ["donow", "practice", "exit"]) assert.ok(l.content.sections.includes(s), s);
     assert.ok(l.content.questions.includes("exA0"));
+    // every question belongs to one labelled section
+    const p = l.content.parts, find = (type, colour, lo) => p.find((x) => x.type === type && x.colour === colour && x.lo === lo)?.questions;
+    assert.deepEqual(p.flatMap((x) => x.questions).sort(), [...l.content.questions].sort());
+    assert.deepEqual(find("donow"), ["dn0", "dn1", "dn2", "dn3"]);
+    assert.deepEqual([find("keywords"), find("concept", undefined, 2), find("exitA")], [["kwmatch"], ["cc1"], ["exA0", "exA1"]]);
+    assert.deepEqual(find("activity", "yellow", 2).slice(0, 2), ["a1-yellow-0", "a1-yellow-1"]);
+    assert.deepEqual(find("practice", "red").slice(0, 2), ["tp-gold-0", "tp-gold-1"]);
   }
   assert.equal(await saveCatalogue(db.company, lessons), 2);
   assert.equal(await saveCatalogue(db.company, lessons), 0, "a second run adds nothing");
+  // a version recorded before the section labels existed gains them, and nothing else about it changes
+  await db.admin.query("update lesson_versions set content = content - 'parts' where lesson_id = 'u5-l1'");
+  assert.equal(await saveCatalogue(db.company, lessons.map((l) => ({ ...l, content: { ...l.content, slides: [] } }))), 1);
+  const again = (await db.app.query("select content from lesson_versions where lesson_id = 'u5-l1'")).rows[0].content;
+  assert.deepEqual(again, lessons[1].content);
   const newer = { ...lessons[0], version: "later" };
   assert.equal(await saveCatalogue(db.company, [newer]), 1);
   const v = (await db.app.query("select version from lesson_versions where lesson_id = 'u1-l1' order by version")).rows.map((r) => r.version);

@@ -18,6 +18,7 @@ const FROM_PROPERTIES = new Set(["permissions", "class_staff", "settings"]);
 export const BRAKE = 0.05;
 export const BRAKE_MIN_ROWS = 20;
 const V5 = "substr(id::text, 15, 1) = '5'"; // ids the import makes
+const FIRST_SCHOOL = "s1"; // J's own school (as S1 in Code.gs)
 const OPENING_REASON = "Import from today's export";
 
 const q = (s) => `"${s}"`;
@@ -143,6 +144,13 @@ export async function runImport({ app, company, school, exportBuf, propertiesBuf
     for (const t of WRITE_ORDER) {
       if (["staff", "classes", "students", "student_codes"].includes(t)) continue;
       add(t, await upsertBatch(app, t, rowsOf(t), { onConflict: NO_DELETE_RIGHT.has(t) ? "nothing" : "update" }));
+    }
+
+    // At J's school, teachers start with "Change what counts as complete" on; everywhere else it starts off (J, 21 Dec 2026).
+    // Only if nobody has set it yet, so switching it off here lasts.
+    if (school === FIRST_SCHOOL) {
+      await app.query(`insert into permissions (school_id, role, permission, allowed) select app_school_id(), 'teacher', 'set:completion', true
+        where not exists (select 1 from permissions where role = 'teacher' and permission = 'set:completion')`);
     }
 
     // ----- rows an earlier import made that this one didn't (never students, classes or staff) -----
