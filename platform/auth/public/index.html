@@ -1,0 +1,103 @@
+<!doctype html>
+<!-- A plain test page for the sign-in emulators only (build step 3). Not the front door, and every word on it is a
+     placeholder for J to approve later. It does nothing unless it is opened from the emulator (127.0.0.1 or localhost),
+     and it holds no real Firebase settings. -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sign-in test page (emulator only)</title>
+<style>
+  body { font: 16px/1.4 system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+  fieldset { margin: 0 0 1rem; border: 1px solid #999; }
+  input, button { font: inherit; padding: .3rem .6rem; }
+  pre { background: #f2f2f2; padding: .6rem; white-space: pre-wrap; min-height: 4rem; }
+  .note { color: #555; font-size: .9rem; }
+</style>
+</head>
+<body>
+<h1>Sign-in test page</h1>
+<p class="note">For the Firebase emulators only. Wording is a placeholder.</p>
+
+<fieldset>
+  <legend>Student or parent code</legend>
+  <form id="code-form">
+    <input id="code" autocomplete="off" aria-label="Code">
+    <button type="submit">Sign in with code</button>
+  </form>
+</fieldset>
+
+<fieldset>
+  <legend>Staff</legend>
+  <button id="google" type="button">Sign in with Google</button>
+  <button id="microsoft" type="button">Sign in with Microsoft</button>
+</fieldset>
+
+<fieldset>
+  <legend>Requests</legend>
+  <button id="me" type="button">School site: who am I</button>
+  <button id="console" type="button">Company console: who am I</button>
+  <button id="sign-out" type="button">Sign out</button>
+</fieldset>
+
+<pre id="out" aria-live="polite">Not signed in.</pre>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import { getAuth, connectAuthEmulator, signInWithCustomToken, signInWithPopup, signOut, GoogleAuthProvider, OAuthProvider }
+    from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+  const out = document.getElementById("out");
+  const show = (label, value) => { out.textContent = `${label}\n${JSON.stringify(value, null, 2)}`; };
+
+  if (!["127.0.0.1", "localhost"].includes(location.hostname)) {
+    out.textContent = "This test page only works on the emulator.";
+    document.querySelectorAll("button, input").forEach((el) => { el.disabled = true; });
+    throw new Error("emulator only");
+  }
+
+  // a demo project: the emulator never reaches real Firebase
+  const app = initializeApp({ apiKey: "fake-api-key", projectId: "demo-succeeded", authDomain: location.host });
+  const auth = getAuth(app);
+  connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
+
+  // the device id: kept by this browser, sent with each code sign-in (it only counts tries)
+  const DEVICE_KEY = "signin-test.device";
+
+  async function call(path) {
+    const user = auth.currentUser;
+    const token = user ? await user.getIdToken() : null;
+    const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: "{}" });
+    return { status: r.status, ...(await r.json().catch(() => ({}))) };
+  }
+
+  document.getElementById("code-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const r = await fetch("/sign-in/code", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code: document.getElementById("code").value, device: localStorage.getItem(DEVICE_KEY) || undefined }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (j.device) localStorage.setItem(DEVICE_KEY, j.device);
+    if (!r.ok) return show("Code sign-in refused", { status: r.status, outcome: j.outcome, wait: j.wait });
+    await signInWithCustomToken(auth, j.token);
+    show("Signed in with a code", await call("/api/me"));
+  });
+
+  async function provider(p) {
+    try {
+      await signInWithPopup(auth, p);
+      show("Signed in", await call("/api/me"));
+    } catch (err) {
+      show("Sign-in refused", { code: err.code, message: err.message });
+    }
+  }
+  document.getElementById("google").addEventListener("click", () => provider(new GoogleAuthProvider()));
+  document.getElementById("microsoft").addEventListener("click", () => provider(new OAuthProvider("microsoft.com")));
+  document.getElementById("me").addEventListener("click", async () => show("School site", await call("/api/me")));
+  document.getElementById("console").addEventListener("click", async () => show("Company console", await call("/console/me")));
+  document.getElementById("sign-out").addEventListener("click", async () => { await signOut(auth); out.textContent = "Not signed in."; });
+</script>
+</body>
+</html>

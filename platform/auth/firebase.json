@@ -1,0 +1,22 @@
+{
+  "functions": {
+    "source": ".",
+    "runtime": "nodejs22",
+    "ignore": ["node_modules", "test", "*.log", ".secret.local"]
+  },
+  "hosting": {
+    "public": "public",
+    "rewrites": [
+      { "source": "/api/**", "function": { "functionId": "api", "region": "europe-west2" } },
+      { "source": "/sign-in/code", "function": { "functionId": "codeSignIn", "region": "europe-west2" } },
+      { "source": "/console/**", "function": { "functionId": "consoleApi", "region": "europe-west2" } }
+    ]
+  },
+  "emulators": {
+    "auth": { "host": "127.0.0.1", "port": 9099 },
+    "functions": { "host": "127.0.0.1", "port": 5001 },
+    "hosting": { "host": "127.0.0.1", "port": 5002 },
+    "ui": { "enabled": false },
+    "singleProjectMode": true
+  }
+}

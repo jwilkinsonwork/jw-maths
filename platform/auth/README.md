@@ -1,0 +1,92 @@
+# Platform sign-in (build step 3)
+
+Firebase Auth sign-in for the multi-school platform: student and parent codes, staff Google and Microsoft accounts, and
+the company console's two-step sign-in. Decisions: `platform/DECISIONS.md`, 21 Dec 2026. The database side
+(tables, limits, `start_request`) is in `platform/db` (migrations `0010`, `0011`).
+
+Today's live sign-in (Code.gs) and the root `firebase.json` are untouched: this folder has its own `firebase.json`.
+
+## Files
+- `index.js`: the Cloud Functions (2nd gen, London):
+  - `codeSignIn`: student and parent codes;
+  - `beforeCreate`, `beforeSignIn`: Firebase's blocking checks for staff and company sign-ins;
+  - `api`: example school-site requests;
+  - `consoleApi`: an example console request, with its own database login.
+- `src/requests.js`: **the wrappers every later server function must use.**
+  - `schoolRequest` checks the Firebase sign-in, then runs the handler in a transaction that starts with `start_request(account)`. The handler gets the school, role and person as `ctx`, and never a school from the request.
+  - `consoleRequest` does the same for the console, and also needs the second step.
+- `src/codeSignIn.js`, `src/staffCheck.js`: code sign-in, and the Google and Microsoft checks.
+- `src/db.js`: the only place that opens database connections.
+- `src/accounts.js`: deleting sign-in accounts along with the people they belong to.
+- `src/examples.js`: the example requests (`/api/me`, `/api/my-sign-ins`, `/api/report-error`, `/console/me`). The real endpoints come in step 4.
+- `public/index.html`: a plain test page that works on the emulator only. Its wording is a placeholder.
+- `test/`: the tests below.
+
+## Run the tests
+Needs Node 22, Java 21 (for the emulators) and a local PostgreSQL 16, as in `platform/db/README.md`.
+
+```bash
+npm install
+```
+
+```bash
+DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm test
+```
+
+```bash
+DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm run smoke
+```
+
+- `npm test` starts the Auth emulator (project `demo-succeeded`, which can never reach real Firebase) and a fresh local database for each file. The emulator calls the sign-in checks on a test server that runs the same handlers `index.js` deploys.
+- `npm run smoke` runs `index.js` itself in the Firebase Functions and Hosting emulators, and drives the test page in a browser. It writes `.secret.local` (git-ignored) with the local test database logins, and removes it afterwards.
+
+## What the tests prove
+- **The school comes from the account, never the request** (`requests.test.js`).
+  - A student, parent or staff member of one school names another school, student or role in the body, the query and the headers.
+  - Every query still runs with their own school and account, and a write lands in their own school.
+  - A request with no sign-in, a bad one, one from another project or an expired one is refused before any transaction.
+  - So is a signed-in account the database doesn't know.
+  - A check of the source code: nothing but the wrapper sets the school, and only `src/db.js` connects.
+- **Codes** (`code_sign_in.test.js`).
+  - The code alone finds the school. Case and spaces are forgiven.
+  - School off, student left, or parent access off: refused.
+  - Device waits, device locks and network locks answer 429 with Retry-After. A company-cleared lock lets the device in again. A known device gets past its network's lock.
+  - A busy network slows every try by 5 seconds.
+  - The logged network is the address Google's front end added, not what the client wrote.
+  - The typed code is never stored.
+- **Staff, Google and Microsoft alike** (`staff_sign_in.test.js`).
+  - The right email from a personal account, another school or another organisation: refused, and no account is made.
+  - An email at the school's own domain with no staff row: refused.
+  - The right person: signed in, and tied to that account.
+  - Once tied, another account with the same email is refused, through either provider, and the tie holds even if Firebase's one-account-per-email setting were off.
+  - Refused: inactive staff, a school that's off, a school that drops the provider, unverified Google emails, two rows with one email, and password sign-ups. An anonymous account gets nothing.
+- **Company console** (`console.test.js`).
+  - The company account signs in.
+  - School sites refuse it.
+  - The console refuses it without the second step, and lets it in with one.
+  - The deployed settings count only an authenticator app.
+  - Staff and code sign-ins are refused.
+  - 30 minutes idle signs it out.
+- **Deleting accounts** (`accounts.test.js`): a deleted student's leftover accounts get nothing, and are then deleted.
+- **Small parts** (`units.test.js`): network addresses, device ids, and what is read from Google's and Microsoft's tokens.
+- **The deployable code** (`smoke-run.js`): `index.js` in the Functions emulator, the Hosting rewrites, both database logins, and the test page.
+
+## What the emulators can't prove: try once on ks-learn-dev
+These can only be tried on ks-learn-dev once it has a database (Cloud SQL, on the agreed timing). Test Google first.
+1. **Token signatures.** The emulators don't sign tokens, so the signature and audience checks (Firebase's own code) are skipped here. On ks-learn-dev, a forged token must be refused.
+2. **Authenticator apps.** The emulator only has text-message codes, so the tests count those in place of an authenticator app. On ks-learn-dev, enrol an authenticator app on the company account. Check that the console accepts it and refuses a sign-in without it.
+3. **The network address.** The Functions emulator passes none, so it logs `unknown`. On ks-learn-dev the log must show the real address. If it shows `unknown` or a Google address, `TRUSTED_PROXY_HOPS` is wrong (it's 1, for Cloud Run directly).
+4. **What Firebase passes to the staff checks.** Firebase should pass Google's `hd` and `sub`, and Microsoft's `tid` and `oid`, in real popup sign-ins. If it doesn't, every staff sign-in is refused, which is safe but needs fixing.
+5. **Console settings that the emulator can't switch off:** anonymous, email/password and phone sign-in must be off, and "one account per email address" must stay on (Firebase's default).
+
+## For later steps
+- Every school-site function uses `schoolRequest`, and every console function uses `consoleRequest`. A handler takes the school, role and person from `ctx`, never from `input`.
+- **Step 6:**
+  - the school admin's "reset sign-in" clears `firebase_uid`, `provider_account_id`, `signed_in_with` and `bound_at`;
+  - "may be shared" codes come from `codes_maybe_shared()`;
+  - the school's own sign-in log (`sign_in_attempts`) is shown with names.
+- **Step 7:**
+  - the console's lock-clearing screen;
+  - `open_school` should take the company user from `console_request`, not as an argument;
+  - the clean-up job for logs older than 90 days.
+- Device ids are random and unsigned (they only count tries), so the device-signing secret in the plan isn't needed. Secret Manager holds just the two database logins (`APP_DATABASE_URL`, `COMPANY_DATABASE_URL`).

@@ -61,7 +61,7 @@ Agreed in chat with J (two rounds of review, then "Approved, with these changes"
 - A class can have more than one teacher.
 - A student's name is one field, as today.
 - Sign-in and parent codes are stored readable, in their own table (`student_codes`), unique across all schools (the one front door must find the school from the code alone). Only the school admin and staff granted "Manage students and sign-in codes" may see them (server code, steps 3 and 6).
-- **Step 3 requirement:** sign-in limits wrong guesses for every code, device and network (slow down, then lock, and log).
+- **Step 3 requirement:** sign-in limits wrong guesses for every code, device and network (slow down, then lock, and log). Changed in step 3: per device and per network; per code is a flag, not a lock (see "21 Dec 2026: build step 3").
 - Student groups (PP, SEND, EAL, HA, Rest breaks) are sensitive. They live in their own table (`student_groups`), visible only to staff with a specific permission: key `groups`, shown as "See and change student groups (PP, SEND, EAL, HA, Rest breaks)" (agreed after the build).
 - `students.email` is kept. Today it is used only for "Forgot my code" reset emails; teachers (own classes) and the school admin enter it.
 - Two independent settings per student, `level` and `gap_level` (corrected 21 Dec 2026; migration 0009). See "Feature decisions" below.
@@ -127,6 +127,50 @@ Agreed in chat with J (plan approved, with answers to six questions).
 - The company sees every school's errors in one list (`company_errors`) without opening a school: **school, place, version, message, device and time only**. No detail, no student or staff link.
 - The full error rows (detail, links) stay as before: the company sees them only while that school is open.
 
+## 21 Dec 2026: build step 3, sign-in
+Agreed in chat with J (plan approved with every recommendation accepted, plus J's additions, marked).
+
+**Who signs in how**
+- Students type their sign-in code and parents their parent code, in the same box. The code alone finds the school, the student, and whether it's the student or the parent.
+- Parents are in step 3: sign-in only, and only while the school's parent access setting is on. What they see comes in steps 4 and 6.
+- Staff sign in with their school's Google or Microsoft account. **Every school can use either (or both); both are built and tested equally** (J). J's own school uses Google, so Google is tried first on ks-learn-dev.
+- A staff sign-in gets in only if the email matches one of that school's staff rows **and** the account belongs to that school's own Google Workspace domain or Microsoft tenant. The company records the domain or tenant when it sets the school up (the school's IT gives the tenant ID). Personal Gmail or Outlook accounts are refused even when the email matches. An email domain alone never lets anyone in.
+- Staff are added (name, email, role) by the school admin (the screen comes in step 6); the company adds each school's first admin. Imported staff with no email can't sign in until one is added.
+- The first good sign-in ties the staff row to that account; after that only that account works. The school admin can reset this if someone's account changes.
+- One staff account belongs to one school. A person in two schools (e.g. a trust) isn't supported yet.
+- The company console: a Google account used only for the company (not a school account), plus an authenticator-app code (TOTP) at every sign-in. No text messages. Two authenticators are enrolled; if both are lost, recovery is through the Google Cloud owner account.
+- **The Google Cloud owner account used for company recovery must have two-step sign-in and must not be a school account** (J).
+- School sites refuse company accounts. The console refuses school accounts and any sign-in without the second step.
+- One Firebase user pool for everyone; the database tells company accounts apart (no separate Identity Platform tenant).
+
+**After sign-in**
+- The school, role and person come only from the signed-in account, never from the request. Every database transaction sets the school from that account and nothing else.
+- A student who has left, a school that is off, or (for parent codes) parent access switched off: refused.
+
+**Wrong-guess limits** (the numbers are company settings, so they can change without new code)
+- Per device: after 5 wrong tries in 15 minutes, a wait between tries: 30 seconds, doubling each time up to 5 minutes. After 10 wrong in an hour, the device is locked for 15 minutes.
+- Per network: after 100 wrong in 10 minutes, every try from that network waits 5 seconds. After 300 wrong in 10 minutes, the network is locked for 10 minutes.
+- A device that has signed in properly in the last 30 days isn't stopped by a network lock, only by its own device lock (so one student can't lock out a school). **It skips the network's 5-second slow-down too** (J, 21 Dec 2026, after the first build).
+- Per code: a flag, not a lock. A code that signs in on more than 8 devices in a day shows as "may be shared" to staff who manage codes (step 6); the fix is a new code. A wrong guess doesn't name a code, so a per-code lock can't apply when the code alone signs in.
+- Locks end by themselves; nobody needs to unlock. The company can clear one early (a script now, the console in step 7). Teachers can't unlock in step 3.
+- **The network numbers must be retuned in the load test (step 8)** (J).
+
+**How long a sign-in lasts**
+- Students and staff: until they sign out or midnight UK time, as today.
+- Parents: 30 days on their device.
+- Company console: the second step at every sign-in; signed out after 30 minutes idle or 8 hours.
+- Changing a code signs that student (or parent) out everywhere at once, as today.
+
+**The sign-in log**
+- Every attempt: time, method, outcome, school and person (when matched), device id, network address, browser type. Never the typed code. Kept 90 days.
+- **A refused staff sign-in is logged against the staff row it targeted** (e.g. that staff member's email from a personal account), so the school can see it. The email typed or used is never stored (J, 21 Dec 2026, after the first build).
+- The company sees it without person links (like the company errors list). A school's admin sees their own school's attempts with names (step 6).
+- Successful student sign-ins also go in `sign_ins` ("Signed in"), as today.
+
+**Required before later milestones** (J)
+- **Forgot my code:** the new platform needs its own "Forgot my code", sending from SucceedEd's own email, **before switch-over**. Students can reset a forgotten code today, so they mustn't lose that.
+- **Bot check** (e.g. reCAPTCHA or App Check): required **before the first real school**.
+
 ## Feature decisions that shape the platform (15–16 Dec 2026)
 Summary only; `src/u1lib/STATE.md` has J's full wording.
 - **Every student has two independent settings** (J, 21 Dec 2026; this replaces the 15–16 Dec "one level per student drives both"; `src/u1lib/STATE.md` was corrected on 21 Dec to match):
@@ -144,3 +188,4 @@ Summary only; `src/u1lib/STATE.md` has J's full wording.
 - **Revise ("My mistakes") vs Mind the Gap**: whether Revise stays.
 - **Rest breaks in unit tests** (step 4): a student's own unit test needs to know whether they have Rest breaks, but groups are visible only with the `groups` permission. Proposed: server code reads that one fact for that student only.
 - Product name and domain (FigurEd: trademark and domain check).
+- **Supply staff without a school account** (J, 21 Dec 2026): how they sign in. Today only staff with an account in the school's own Google Workspace or Microsoft tenant can.
