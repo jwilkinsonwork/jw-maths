@@ -120,7 +120,7 @@ test("saving a lesson in two browsers: the older save is refused and kept, staff
   assert.equal(await one.inputValue("#work"), "typed on the second device");
   assert.equal((await staff("recover", { id: kept[0].id })).recovered, true);
   await one.click("#load");
-  await says(one, "#which", "a copy your teacher brought back");
+  await says(one, "#which", "Your teacher brought back this copy of your work, from ");
   assert.equal(await one.inputValue("#work"), "typed on the first device");
 });
 

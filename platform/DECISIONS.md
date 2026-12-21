@@ -194,7 +194,7 @@ Agreed in chat with J. Built in six parts, each tested and merged separately: 1 
 **Shared staff accounts** (J)
 - A staff account signed in on more than 3 devices at the same time is flagged "may be shared", like the student-code flag. A flag, not a lock. Shown to the school admin (step 6) and the company (step 7).
 - "At the same time" means used within the same 15 minutes. The 3 devices and the 15 minutes are company settings. Built straight after part 1, as a small addition to sign-in: each request carries a device id.
-- How it works (assumptions for J to confirm): a "device" is one browser, so Chrome and Edge on one PC count as two. A flag is kept 90 days, like the sign-in log. The school admin sees who; the company sees the school, day and number of devices, and the name only by opening the school.
+- How it works (confirmed by J, 21 Dec 2026): a "device" is one browser, so Chrome and Edge on one PC count as two. A flag is kept 90 days, like the sign-in log. The school admin sees who; the company sees the school, day and number of devices, and the name only by opening the school.
 
 **How part 1 works** (confirmed by J, 21 Dec 2026)
 - "Older" means the save started from an older copy than the one now saved. It doesn't go by the device's clock, which can be wrong.
@@ -202,6 +202,7 @@ Agreed in chat with J. Built in six parts, each tested and merged separately: 1 
 - Recovering keeps the copy it replaces, so a recovery can be undone. Who recovered it and when is recorded.
 - **Backups are kept until the end of the academic year (31 August), then deleted; and always when the student is deleted** (J). The yearly deletion is part of the clean-up job (step 7), which must exist before the first 31 August with real data. Until then server code can't delete them.
 - When a save is refused, the page switches to the saved copy and tells the student, in J's words: "This lesson was saved on another device at [time], so you're seeing that copy. Your work from this page is safe: your teacher can get it back."
+- When the copy is one their teacher brought back, the student is told, in J's words: "Your teacher brought back this copy of your work, from [time]."
 - Work from a lesson version that isn't in the catalogue is still saved, and logged once as an error for the company.
 
 ## Feature decisions that shape the platform (15–16 Dec 2026)
@@ -220,4 +221,3 @@ Summary only; `src/u1lib/STATE.md` has J's full wording.
 - **Rest breaks in unit tests** (step 4): a student's own unit test needs to know whether they have Rest breaks, but groups are visible only with the `groups` permission. Proposed: server code reads that one fact for that student only.
 - Product name and domain (FigurEd: trademark and domain check).
 - **Supply staff without a school account** (J, 21 Dec 2026): how they sign in. Today only staff with an account in the school's own Google Workspace or Microsoft tenant can.
-- **Wording when a student sees a copy their teacher brought back** (step 4, part 1): the test page has a placeholder.
