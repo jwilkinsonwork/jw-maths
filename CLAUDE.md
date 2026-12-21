@@ -30,7 +30,7 @@ J (Jermaine Wilkinson) is a maths teacher building SucceedEd, a KS3 maths web pl
 - **Sign-in:** Firebase Auth. Students use codes; staff use school Google or Microsoft sign-in. The company console uses two-step sign-in.
 - **Sites, from one codebase:** a student site, a staff site (teachers, leaders, school admins) and a company console (J only). One front door with Student / Staff login. Lesson pages are built into both the student and staff sites. Hosting deploys from GitHub on push.
 - Load test with simulated schools before onboarding a second school.
-- **Retired at launch (J, 21 Dec 2026):** Fix my mistakes, skip requests, Practise a lesson, daily auto-set, Outstanding work, book questions. Don't rebuild them; their history is archived, and features come back later as teachers ask. The move and the To mark / Relearn / Redo rebuild are one switch-over.
+- **Retired at launch (J, 21 Dec 2026):** Fix my mistakes, skip requests, Practise a lesson, daily auto-set, Outstanding work, book questions, and Revise ("My mistakes"). Don't rebuild them; their history is archived, and features come back later as teachers ask. The move and the To mark / Relearn / Redo rebuild are one switch-over.
 
 ## Build order
 1. Database tables, school-separation rules, test data
