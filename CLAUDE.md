@@ -47,6 +47,8 @@ J (Jermaine Wilkinson) is a maths teacher building SucceedEd, a KS3 maths web pl
 **First milestone J wants:** serve the built lesson pages from Firebase Hosting on `ks-learn-dev`, so he can check lessons on the new set-up. Saving and sign-in still go to today's Apps Script until the new back end exists.
 
 ## Where to read more
+- `platform/DECISIONS.md`: every platform decision J has agreed, dated, plus the open ones. **Read it at the start of every session and add each new decision J agrees.**
+- `platform/db/README.md`: running the database, the migrations and the separation tests locally.
 - `src/u1lib/STATE.md`: platform history and the 17–18 Dec 2026 architecture decisions.
 - `src/u2lib/STATE.md` (and the other `u*lib/STATE.md`): lesson-build notes per unit.
 - J's plan doc: "SucceedEd platform move: database and build plan" (claude.ai artifact; ask J for the link).
