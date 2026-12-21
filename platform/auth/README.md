@@ -36,7 +36,7 @@ Every request carries the sign-in header (`Authorization: Bearer <token>`). No n
 | `POST /api/lesson/recover` | staff | `student`, `lesson`, `id` | that copy becomes the saved one |
 
 - `base` is the save number the page loaded (`work.no`), then the `no` of each save. `page` is a random id made each time the page opens, and `seq` counts its saves.
-- `why: "older"`: a newer copy was saved elsewhere. The page tells the student and offers to load it. `why: "late"`: a slow save overtaken by the same page's next one; nothing to tell.
+- `why: "older"`: a newer copy was saved elsewhere. If the student has done more since that save was sent, the page saves again first (so the kept copy has everything), then loads the saved copy and says: "This lesson was saved on another device at [time], so you're seeing that copy. Your work from this page is safe: your teacher can get it back." `why: "late"`: a slow save overtaken by the same page's next one; nothing to tell.
 - Staff here means those who teach the student's class now, and the school admin. Anyone else gets 403 `not-your-student`.
 - Any reply that isn't 200 means the work wasn't saved: the page keeps it and tries again.
 - `version` comes from the page's `<meta name="lesson-version">`, which `platform/hosting/build_site.py` adds.
@@ -118,5 +118,5 @@ These can only be tried on ks-learn-dev once it has a database (Cloud SQL, on th
 - **Step 7:**
   - the console's lock-clearing screen;
   - `open_school` should take the company user from `console_request`, not as an argument;
-  - the clean-up job for logs older than 90 days.
+  - the clean-up job for logs older than 90 days, and for `lesson_save_backups` (and their files) after 31 August each year.
 - Device ids are random and unsigned (they only count tries), so the device-signing secret in the plan isn't needed. Secret Manager holds just the two database logins (`APP_DATABASE_URL`, `COMPANY_DATABASE_URL`).

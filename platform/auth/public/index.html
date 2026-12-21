@@ -105,29 +105,39 @@
   document.getElementById("google").addEventListener("click", () => provider(new GoogleAuthProvider()));
   document.getElementById("microsoft").addEventListener("click", () => provider(new OAuthProvider("microsoft.com")));
   // saving and loading, as a lesson page will do it: remember the save number loaded, a random id for this open page,
-  // and a count of the saves it has sent. The words shown are placeholders for J to approve.
-  const pageId = crypto.randomUUID();
+  // and a count of the saves it has sent. The words after a refused save are J's (21 Dec 2026); the others are placeholders.
+  let pageId = crypto.randomUUID();
   let base = 0, seq = 0;
   const work = document.getElementById("work"), which = document.getElementById("which");
   const time = (t) => new Date(t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-  document.getElementById("load").addEventListener("click", async () => {
+  async function load() {
     const r = await call("/api/lesson/load", { lesson: document.getElementById("lesson").value });
     if (!r.ok) return show("Load refused", r);
     base = r.work ? r.work.no : 0;
+    pageId = crypto.randomUUID(); // a fresh start from the saved copy, as if the page had just opened
+    seq = 0;
     work.value = r.work ? JSON.parse(r.work.state).text ?? "" : "";
     which.textContent = !r.work ? "No saved work yet."
       : (r.copy === "recovered" ? `This is a copy your teacher brought back, from ${time(r.work.savedAt)}.` : `This is your newest saved copy, from ${time(r.work.savedAt)}.`)
         + (r.otherCopies.length ? ` Another copy is kept, from ${time(r.otherCopies[0].savedAt)}. Your teacher can bring it back.` : "");
     show("Loaded", { no: base, copy: r.copy });
-  });
-  document.getElementById("save").addEventListener("click", async () => {
-    const r = await call("/api/lesson/save", { lesson: document.getElementById("lesson").value, state: JSON.stringify({ text: work.value }), whiteboard: "",
+    return r;
+  }
+  async function save() {
+    const text = work.value;
+    const r = await call("/api/lesson/save", { lesson: document.getElementById("lesson").value, state: JSON.stringify({ text }), whiteboard: "",
       version: "test", seen: { tabs: ["p1"], questions: ["a0-green-0"], slides: ["s1"] }, base, page: pageId, seq: ++seq });
     if (!r.ok) return show("Save refused", r);
     if (r.saved) { base = r.no; which.textContent = `Saved at ${time(r.savedAt)}.`; }
-    else if (r.why === "older") which.textContent = `A newer copy was saved at ${time(r.newest.savedAt)}, on another page or device. The work on this page is kept too, and your teacher can bring it back.`;
+    else if (r.why === "older") {
+      if (work.value !== text) return save(); // more was done while that was sending: keep it too before switching
+      const l = await load();
+      if (l) which.textContent = `This lesson was saved on another device at ${time(l.work.savedAt)}, so you're seeing that copy. Your work from this page is safe: your teacher can get it back.`;
+    }
     show("Save", r);
-  });
+  }
+  document.getElementById("load").addEventListener("click", load);
+  document.getElementById("save").addEventListener("click", save);
   document.getElementById("me").addEventListener("click", async () => show("School site", await call("/api/me")));
   document.getElementById("console").addEventListener("click", async () => show("Company console", await call("/console/me")));
   document.getElementById("sign-out").addEventListener("click", async () => { await signOut(auth); out.textContent = "Not signed in."; });

@@ -58,8 +58,9 @@ create table lesson_save_backups (
   foreign key (school_id, recovered_by_staff_id) references staff (school_id, id)
 );
 create index lesson_save_backups_student on lesson_save_backups (school_id, student_id, lesson_id);
-comment on table lesson_save_backups is 'New (step 4). Serves: recovering work. Copies of a lesson that did not become the saved copy. why: older = started from an older copy than the saved one; late = overtaken by a later save from the same page; replaced = was the saved copy until staff recovered another. Kept until the student is deleted.';
+comment on table lesson_save_backups is 'New (step 4). Serves: recovering work. Copies of a lesson that did not become the saved copy. why: older = started from an older copy than the saved one; late = overtaken by a later save from the same page; replaced = was the saved copy until staff recovered another. Kept until 31 August (the end of the academic year), and always deleted with the student.';
 comment on column lesson_save_backups.newest_then is 'The save number that stood when this copy was kept.';
 select protect_school_table('lesson_save_backups');
--- no server code may delete a backup; they go only with their student or school (cascade)
+-- the school sites' and console's server code may not delete a backup: they go with their student or school (cascade),
+-- or on 31 August through the yearly clean-up job (step 7), which needs its own narrow way in
 revoke delete on lesson_save_backups from platform_app, platform_company;

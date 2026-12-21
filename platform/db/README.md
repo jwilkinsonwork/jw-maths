@@ -78,7 +78,7 @@ Decisions: `platform/DECISIONS.md`, 21 Dec 2026. Server code: `platform/auth`.
 
 ## Saved lessons (build step 4, part 1)
 Server code: `platform/auth/src/lessons.js`.
-- `lesson_progress`: the saved copy, its save number, its lesson version, and what was seen by version. `lesson_save_backups`: every copy that was refused, or replaced by a recovery. Server code can't delete backups; they go with the student.
+- `lesson_progress`: the saved copy, its save number, its lesson version, and what was seen by version. `lesson_save_backups`: every copy that was refused, or replaced by a recovery. Server code can't delete backups; they go with the student, and after 31 August each year (the step 7 clean-up job).
 - `lesson_versions`: what each published version held (sections, slides, question ids). `scripts/lesson_catalogue.js` fills it by opening the pages in `dist/` in a browser. Run it after lessons are published. A slide has no id of its own yet, so it is recorded by its place in that version (`s1`, `s2`, ...).
 
 ```bash

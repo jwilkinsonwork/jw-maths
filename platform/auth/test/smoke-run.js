@@ -107,8 +107,9 @@ test("saving a lesson in two browsers: the older save is refused and kept, staff
   await says(two, "#which", "Saved at");
   await one.fill("#work", "typed on the first device");
   await one.click("#save");
-  await says(one, "#which", "A newer copy was saved");
-  assert.equal(await one.inputValue("#work"), "typed on the first device", "what's on the screen stays there");
+  await says(one, "#which", "This lesson was saved on another device");
+  assert.match(await one.textContent("#which"), /^This lesson was saved on another device at \d\d:\d\d, so you're seeing that copy\. Your work from this page is safe: your teacher can get it back\.$/);
+  assert.equal(await one.inputValue("#work"), "typed on the second device", "the page really is showing that copy");
 
   const teacher = await signInWithProvider("google", googleClaims("smoke-google-1", "teacher.a@testa.example.invalid", "testa.example.invalid"));
   const staff = async (p, body) => (await fetch(`${SITE}/api/lesson/${p}`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${teacher.idToken}` }, body: JSON.stringify({ student: "satest002", lesson: "U2-L1", ...body }) })).json();
