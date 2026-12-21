@@ -113,6 +113,8 @@ async function seedSchool(c, S, co) {
   await ins(c, "sign_in_orgs", { school_id: sc, provider: "google", org: `test${S.l}.example.invalid` });
   await ins(c, "sign_in_orgs", { school_id: sc, provider: "microsoft", org: S.tenant });
   await ins(c, "sign_in_attempts", { school_id: sc, staff_id: teacher.id, method: "google", kind: "staff", outcome: "not-school-account", network: "192.0.2.20", browser: "test browser", at: day(12) });
+  await ins(c, "staff_devices", { school_id: sc, staff_id: teacher.id, device: `test-staff-device-${sc}`, browser: "test browser", last_seen_at: day(12) });
+  await ins(c, "staff_shared_flags", { school_id: sc, staff_id: teacher.id, day: "2026-12-12", devices: 5, first_at: day(12), last_at: day(12) });
 
   // the first two students have rows in every student table
   await studentRows(c, sc, rich, rich.cls, teacher, classNote);

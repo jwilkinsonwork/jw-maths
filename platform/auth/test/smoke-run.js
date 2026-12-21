@@ -33,8 +33,8 @@ after(async () => {
   await admin.end();
 });
 
-async function site(pathName, token) {
-  const r = await fetch(`${SITE}${pathName}`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: "{}" });
+async function site(pathName, token, headers = {}) {
+  const r = await fetch(`${SITE}${pathName}`, { method: "POST", headers: { ...headers, "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: "{}" });
   return { status: r.status, json: await r.json().catch(() => ({})) };
 }
 
@@ -141,4 +141,11 @@ test("work over 1 MB through the deployed function and the Storage emulator", as
   assert.equal(s, 1200004);
   const row = (await admin.query("select storage_path from lesson_progress where student_id = 'satest002' and lesson_id = 'U2-L2'")).rows[0];
   assert.match(row.storage_path, /^testa\/saves\/satest002\/U2-L2\//);
+});
+
+test("a staff account used on four devices at once is flagged, through the deployed function", async () => {
+  const b = await signInWithProvider("microsoft", microsoftClaims("smoke-ms-1", "teacher.b@testb.example.invalid", TENANT_B));
+  await admin.query("delete from staff_shared_flags where school_id = 'testb'");
+  for (let i = 1; i <= 4; i++) assert.equal((await site("/api/me", b.idToken, { "X-Device": `smoke-staff-device-${i}` })).status, 200);
+  assert.deepEqual((await admin.query("select devices from staff_shared_flags where school_id = 'testb'")).rows, [{ devices: 4 }]);
 });

@@ -96,6 +96,7 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm run smoke
   - A page that never loaded the saved work can't blank it. A failed file store leaves the last save untouched.
   - Another student, school, class, parent or leader can't reach the work. Files can't be opened directly.
   - Deleting a student or a school removes their files and nobody else's.
+- **Staff accounts that may be shared** (`staff_shared.test.js`): a fourth device within 15 minutes is flagged and never refused. A bad device id changes nothing.
 - **Deleting accounts** (`accounts.test.js`): a deleted student's leftover accounts get nothing, and are then deleted.
 - **Small parts** (`units.test.js`): network addresses, device ids, and what is read from Google's and Microsoft's tokens.
 - **The deployable code** (`smoke-run.js`): `index.js` in the Functions emulator, the Hosting rewrites, both database logins, and the test page.
@@ -109,6 +110,7 @@ These can only be tried on ks-learn-dev once it has a database (Cloud SQL, on th
 5. **Console settings that the emulator can't switch off:** anonymous, email/password and phone sign-in must be off, and "one account per email address" must stay on (Firebase's default).
 
 ## For later steps
+- **Staff pages must send the browser's device id with every request, as `X-Device`** (made once and kept by the browser, as for code sign-in). Without it a shared account can't be noticed.
 - Every school-site function uses `schoolRequest`, and every console function uses `consoleRequest`. A handler takes the school, role and person from `ctx`, never from `input`.
 - Deleting a student: after the rows are gone, call `deleteStudentFiles` (`src/files.js`) and `deleteSignInAccounts`. Deleting a school: `deleteSchoolFiles`.
 - **Step 6:**
@@ -118,5 +120,5 @@ These can only be tried on ks-learn-dev once it has a database (Cloud SQL, on th
 - **Step 7:**
   - the console's lock-clearing screen;
   - `open_school` should take the company user from `console_request`, not as an argument;
-  - the clean-up job for logs older than 90 days, and for `lesson_save_backups` (and their files) after 31 August each year.
+  - the clean-up job for logs older than 90 days (including `staff_shared_flags`), and for `lesson_save_backups` (and their files) after 31 August each year.
 - Device ids are random and unsigned (they only count tries), so the device-signing secret in the plan isn't needed. Secret Manager holds just the two database logins (`APP_DATABASE_URL`, `COMPANY_DATABASE_URL`).

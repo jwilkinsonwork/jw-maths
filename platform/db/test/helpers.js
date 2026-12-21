@@ -13,7 +13,7 @@ export const B = "testb";
 // tables with no school_id (they hold no school's data)
 export const COMPANY_TABLES = ["schools", "company_users", "company_settings", "lessons", "lesson_versions", "sign_in_locks", "console_sessions"];
 // school tables with their own rules (the rest get protect_school_table)
-export const SPECIAL_TABLES = ["company_access", "company_log", "errors", "sign_in_attempts"];
+export const SPECIAL_TABLES = ["company_access", "company_log", "errors", "sign_in_attempts", "staff_shared_flags"];
 
 function withDb(url, name) {
   const u = new URL(url);

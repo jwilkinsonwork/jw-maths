@@ -50,6 +50,7 @@ test("the agreed limit numbers are the company setting", async () => {
   assert.equal(l.known_device_days, 30);
   assert.equal(l.shared_code_devices, 8);
   assert.equal(l.shared_code_hours, 24);
+  assert.deepEqual([l.shared_staff_devices, l.shared_staff_minutes], [3, 15]);
 });
 
 // ===================== codes =====================

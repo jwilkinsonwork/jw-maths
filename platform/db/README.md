@@ -76,6 +76,11 @@ Decisions: `platform/DECISIONS.md`, 21 Dec 2026. Server code: `platform/auth`.
 - The limit numbers are the `sign_in_limits` row in `company_settings`, so they can change without new code (to be retuned in the load test, step 8).
 - To clear a lock early as the company (a script until the console exists, step 7): `update sign_in_locks set cleared_at = now(), cleared_by = <company user id> where id = <lock id>`.
 
+## Staff accounts that may be shared (step 4)
+- `staff_devices`: when each staff account last used each device. `staff_shared_flags`: a row for each day an account was used on more than 3 devices within the same 15 minutes. A flag, never a lock.
+- The request wrapper calls `staff_device_seen` with the page's `X-Device` header. The two numbers are in `sign_in_limits` (`shared_staff_devices`, `shared_staff_minutes`).
+- The school admin's screen (step 6) reads `staff_shared_flags`. The console (step 7) reads `company_staff_shared_flags`, which gives the school but not the person.
+
 ## Saved lessons (build step 4, part 1)
 Server code: `platform/auth/src/lessons.js`.
 - `lesson_progress`: the saved copy, its save number, its lesson version, and what was seen by version. `lesson_save_backups`: every copy that was refused, or replaced by a recovery. Server code can't delete backups; they go with the student, and after 31 August each year (the step 7 clean-up job).

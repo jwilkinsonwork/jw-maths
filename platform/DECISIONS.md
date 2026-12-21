@@ -194,6 +194,7 @@ Agreed in chat with J. Built in six parts, each tested and merged separately: 1 
 **Shared staff accounts** (J)
 - A staff account signed in on more than 3 devices at the same time is flagged "may be shared", like the student-code flag. A flag, not a lock. Shown to the school admin (step 6) and the company (step 7).
 - "At the same time" means used within the same 15 minutes. The 3 devices and the 15 minutes are company settings. Built straight after part 1, as a small addition to sign-in: each request carries a device id.
+- How it works (assumptions for J to confirm): a "device" is one browser, so Chrome and Edge on one PC count as two. A flag is kept 90 days, like the sign-in log. The school admin sees who; the company sees the school, day and number of devices, and the name only by opening the school.
 
 **How part 1 works** (confirmed by J, 21 Dec 2026)
 - "Older" means the save started from an older copy than the one now saved. It doesn't go by the device's clock, which can be wrong.

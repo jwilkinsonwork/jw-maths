@@ -6,6 +6,7 @@
 //     then console_request(account): company accounts only, within 8 hours, 30 minutes idle. School accounts refused.
 import { NotSignedIn } from "./db.js";
 import { send, bodyOf, bearer } from "./http.js";
+import { validDevice } from "./network.js";
 
 // thrown by a handler to turn a request down: the transaction is rolled back and the page gets this status and reason
 export class Refused extends Error {
@@ -51,7 +52,14 @@ export function schoolRequest({ db, auth, files }, handler, { post = false } = {
       const later = [];
       const d = await verified(auth, req);
       const out = await db.withAccount({ uid: d.uid, authTime: new Date(d.auth_time * 1000) },
-        (ctx, q) => handler({ ctx, db: q, files, after: (fn) => later.push(fn), input: { ...(req.query || {}), ...bodyOf(req) } }));
+        async (ctx, q) => {
+          // which device a staff account is on, to flag one that may be shared (never to refuse anything)
+          const device = req.headers?.["x-device"];
+          if (ctx.kind === "staff" && validDevice(device)) {
+            await q.query("select staff_device_seen($1, $2)", [device, String(req.headers["user-agent"] || "").replaceAll("\0", "").slice(0, 200)]);
+          }
+          return handler({ ctx, db: q, files, after: (fn) => later.push(fn), input: { ...(req.query || {}), ...bodyOf(req) } });
+        });
       for (const fn of later) await fn().catch((e) => console.error("after a saved request:", e));
       return send(res, 200, { ok: true, ...out });
     } catch (e) {

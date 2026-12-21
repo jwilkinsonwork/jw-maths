@@ -74,10 +74,13 @@
   // the device id: kept by this browser, sent with each code sign-in (it only counts tries)
   const DEVICE_KEY = "signin-test.device";
 
+  // the browser's device id goes with every request (it flags staff accounts that may be shared)
+  if (!localStorage.getItem(DEVICE_KEY)) localStorage.setItem(DEVICE_KEY, crypto.randomUUID());
+
   async function call(path, body = {}) {
     const user = auth.currentUser;
     const token = user ? await user.getIdToken() : null;
-    const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(body) });
+    const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json", "X-Device": localStorage.getItem(DEVICE_KEY), ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(body) });
     return { status: r.status, ...(await r.json().catch(() => ({}))) };
   }
 
