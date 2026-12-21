@@ -206,7 +206,7 @@ Agreed in chat with J. Built in six parts, each tested and merged separately: 1 
 - Work from a lesson version that isn't in the catalogue is still saved, and logged once as an error for the company.
 
 **How part 2 works: handing in and the student's book** (agreed by J, 21 Dec 2026, as 10 questions with recommendations; question 6 as J changed it)
-1. **No PDF.** A hand-in no longer makes a PDF in Drive. The printable copy is the book's own print / save as PDF button, which gains the PDF's table of every question and result (lessons chat).
+1. **No PDF.** A hand-in no longer makes a PDF in Drive. The printable copy is the book's own print / save as PDF button, which gains the PDF's table of every question and result (lessons chat). On the new platform the lesson pages' button says **"Hand in"** instead of "Hand in and save as PDF" (J, 21 Dec 2026; lessons chat).
 2. **Retries count once.** Each press of Hand in has an id, sent again with every retry. Pressing the button again is a new hand-in, as today.
 3. **Nothing is cut short.** Work that's too long is saved but not handed in, and the student is told: "Your work is saved, but it's too big to hand in. Please tell your teacher." The limits are 15 million characters for the book page (as today) and 1 million for the results (today they are cut off at 45,000). The company gets one error a day for each student and lesson.
 4. **Handing in from an older copy.** The work is kept as a backup and not handed in. The page switches to the newer copy with J's part 1 message, and the student presses Hand in again.
@@ -244,7 +244,6 @@ Summary only; `src/u1lib/STATE.md` has J's full wording.
 - Completion requirements per level, the effort weights table and the 20% effort threshold are as recorded in STATE.md (15–16 Dec).
 
 ## Open (not decided)
-- **The hand-in button's new wording**: "Hand in" or "Hand in my work" (J, 21 Dec 2026, gave both; to choose one). It replaces "Hand in and save as PDF" on the new platform's lesson pages (lessons chat).
 - **How the old files leave Drive** (books, handwriting, lesson saves): to agree before that part is built.
 - **Mind the Gap's per-objective level**: the Gap tab's "Level" and "Reached" (`gap.level`, `gap.reached`) are imported on Code.gs's own internal scale (0 Emerging, 1 Expected, 2 Exceeding), one below `gap_level`'s numbers. To align when Mind the Gap's server code is built (step 4).
 - **Rest breaks in unit tests** (step 4): a student's own unit test needs to know whether they have Rest breaks, but groups are visible only with the `groups` permission. Proposed: server code reads that one fact for that student only.

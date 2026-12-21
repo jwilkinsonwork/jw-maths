@@ -72,7 +72,7 @@ Every request carries the sign-in header (`Authorization: Bearer <token>`). No n
   - send the same `id` on every retry;
   - send in-progress copies with `base` and `page`;
   - handle `older`, `too-long` and 413;
-  - replace "Open your PDF" with a link to the student's book, and reword the "Hand in and save as PDF" button: "Hand in" or "Hand in my work" (J to choose);
+  - replace "Open your PDF" with a link to the student's book, and change the "Hand in and save as PDF" button to "Hand in";
   - add a view-only mode that draws the book page and results from saved work, for a teacher's hand-in. The live screens' mirror is close to this.
 - The books page:
   - use these addresses, and fetch each page with `/book/page`;
