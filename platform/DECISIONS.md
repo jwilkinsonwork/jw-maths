@@ -85,7 +85,7 @@ Agreed in chat with J (two rounds of review, then "Approved, with these changes"
 - An opening lasts 60 minutes. One access row per opening.
 - Every change the company makes while a school is open is logged automatically, row by row, in `company_log` (table, row, action, names of changed columns; no values).
 - When the company deletes something, each row removed with it (for example a student's work) gets its own log entry too. Deletion entries never link to a student, so they survive the student's removal with no personal details. If the company deletes a whole school, only the one "school deleted" entry is kept. (Agreed after the build.)
-- Errors: the company sees errors with no school (reported before sign-in) at any time, but a school's errors only while that school is open, like every other school table. Clearing a school's errors is logged. (This follows the two rules above; the first build let the company read every school's errors without opening the school, and the tests now catch that.)
+- Errors: the company sees errors with no school (reported before sign-in) at any time, but a school's errors only while that school is open, like every other school table. Clearing a school's errors is logged. (This follows the two rules above; the first build let the company read every school's errors without opening the school, and the tests now catch that.) Changed in step 2: the company also has a company-wide errors list with a few columns and no student or staff link (see "21 Dec 2026: build step 2").
 - The company can't write, change or delete access rows. A school's admin sees their own school's access rows and log.
 - The database forces this only on the company role. The company console must run on that role alone, as its own service with its own credentials (step 7); the school sites refuse company sign-ins (step 3). J's own school-admin account in school 1 is a school role, so using it isn't logged as company access.
 
@@ -94,6 +94,35 @@ Agreed in chat with J (two rounds of review, then "Approved, with these changes"
 - `errors`: 90 days.
 
 **Test data**: two made-up schools ("Test School A", "Test School B"), each with an 8X2, made-up staff and student names.
+
+## 21 Dec 2026: build step 2, import from today's export
+Agreed in chat with J (plan approved, with answers to six questions).
+
+**What it reads**
+- Today's Export: one CSV per tab of the school's records sheet, exactly the tabs and columns Code.gs writes.
+- An optional `properties.json`: the school's script properties (staff accounts, permissions, class owners, settings, class rules, holidays), **without key hashes**. The importer stops if it finds any. The lessons chat adds `properties.json` to Code.gs's Export; platform work never edits Code.gs (it's the live server). Until then the importer is built and tested against a made-up one.
+- Optional: the older Hand-in log, as a CSV, into `archive`.
+- Not in step 2: book, handwriting and lesson save files (Drive), which move in step 4. Drive file ids are kept as `drive:<id>` pointers.
+
+**How it writes**
+- One school per run. The school's rows are written as `platform_app` with that school set, so the separation rules apply to the importer too. All or nothing.
+- Company actions go to `company_log`, written under **one logged company opening per run** (reason "Import from today's export"), plus one entry recording the run. No row-by-row change entries. (Settles the open "nightly import and the company log" question.)
+
+**Every row accounted for**
+- Each source row is imported, archived, or rejected with a reason. The importer reports the counts per tab. If they don't add up, or the rows in a table don't match what it says it wrote, nothing is saved.
+
+**Running it again**
+- The same source row always becomes the same database row, so running twice adds nothing.
+- Rows deleted in the sheet since the last run are deleted here too, **never students or classes** (those are listed instead).
+- **Brake:** if a run would remove more than 5% of any table's rows for that school, it stops without saving and reports it.
+
+**The two open decisions are settings** (`levelRule`, `retire`); by default the importer lists, it doesn't choose
+- Retire mapping (agreed): Fix my mistakes = Question feedback kinds fix, fixans, fixmark; skip requests = kind skip; daily auto-set = Redo rows set by auto / auto:wrong; Outstanding work = Not counted; book questions = the Book questions tab; Practise a lesson = no rows of its own. **Excused is always imported, even if Outstanding work is retired**, because "what you must do" uses it. Taught is always imported (Do Now uses it). A retired feature's rows go to `archive`.
+- Level: see Open.
+
+**Company-wide errors list**
+- The company sees every school's errors in one list (`company_errors`) without opening a school: **school, place, version, message, device and time only**. No detail, no student or staff link.
+- The full error rows (detail, links) stay as before: the company sees them only while that school is open.
 
 ## Feature decisions that shape the platform (15–16 Dec 2026)
 Summary only; `src/u1lib/STATE.md` has J's full wording.
@@ -104,9 +133,9 @@ Summary only; `src/u1lib/STATE.md` has J's full wording.
 - Completion requirements per level, the effort weights table and the 20% effort threshold are as recorded in STATE.md (15–16 Dec).
 
 ## Open (not decided)
-- **Level values and labels**: no fixed list yet. Today's data has the Students "Level" (0–3, class default in class rules) and Gap targets "Target". The import rule when they disagree waits on J (step 2).
+- **Level values and labels**: no fixed list yet. Today's data has the Students "Level" (0–3, class default in class rules) and Gap targets "Target" (0–2). The import rule when they disagree waits on J (step 2; J's answer to question 2 didn't come through on 21 Dec). The importer has it as settings: `levelRule` (list, the default / students / gap) and `levelMap` (which Level matches which Target; not set by default, so nothing is compared). Built for now: `students.level` keeps the Students tab's 0–3 value exactly as stored; in list mode a Gap target is only used when `levelMap` is set and it agrees, otherwise the student is listed.
+- **To confirm (step 2, built this way)**: staff no longer in `properties.json` are never deleted (other rows point at them), only listed. Errors cleared in today's sheet are not deleted by the import: server code has no right to delete errors, and the 90-day rule clears them. The brake has no override, so retiring a feature or removing a whole tab stops the run until J says how to proceed.
 - **Retire list**: Fix my mistakes, skip requests, Practise a lesson, daily auto-set, Outstanding work, book questions. STATE.md (15–16 Dec) records them as retiring; J reopened this on 21 Dec: not decided.
 - **Revise ("My mistakes") vs Mind the Gap**: whether Revise stays.
 - **Rest breaks in unit tests** (step 4): a student's own unit test needs to know whether they have Rest breaks, but groups are visible only with the `groups` permission. Proposed: server code reads that one fact for that student only.
-- **Nightly import and the company log** (step 2): proposed one logged opening per night, without row-by-row change entries.
 - Product name and domain (FigurEd: trademark and domain check).
