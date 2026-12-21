@@ -1,0 +1,246 @@
+// Build step 2: the importer, run against a made-up export (test/fixtures/export.js) into a fresh database.
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { setupDb, catalog, count } from "./helpers.js";
+import { runImport, WRITE_ORDER } from "../import/importer.js";
+import { reportText } from "../import/report.js";
+import { TABS } from "../import/codegs.js";
+import { baseTabs, changedTabs, asSchool, zipTabs, propsBuf, propsObject, handinLogBuf, ID, NAMES, FILLERS } from "./fixtures/export.js";
+
+let db, cat;
+const C = "testc";
+before(async () => {
+  db = await setupDb();
+  cat = await catalog(db.admin);
+});
+after(async () => db && db.teardown());
+
+const run = (o = {}) => runImport({
+  app: db.app, company: db.company, school: o.school || C,
+  exportBuf: o.exportBuf || zipTabs(o.tabs || baseTabs()),
+  propertiesBuf: o.propertiesBuf === undefined ? propsBuf() : o.propertiesBuf,
+  handinLogBuf: o.handinLogBuf === undefined ? handinLogBuf() : o.handinLogBuf,
+  config: o.config || {}, newSchoolName: o.newSchoolName || null, dryRun: !!o.dryRun,
+});
+const one = async (sql, params = []) => (await db.admin.query(sql, params)).rows[0];
+const all = async (sql, params = []) => (await db.admin.query(sql, params)).rows;
+// every school table's rows per school, as the admin sees them
+async function snapshot(school) {
+  const o = {};
+  for (const t of cat.schoolTables) o[t] = await count(db.admin, `select count(*) as n from ${t} where school_id = $1`, [school]);
+  return o;
+}
+
+test("a dry run can't add a school; nothing is touched", async () => {
+  const r = await run({ dryRun: true, newSchoolName: "Test School C" });
+  assert.equal(r.outcome, "stopped");
+  assert.match(r.stop, /dry run can't add it/);
+  assert.equal(await count(db.admin, "select count(*) as n from schools where id = $1", [C]), 0);
+  assert.equal(await count(db.admin, "select count(*) as n from company_access where school_id = $1", [C]), 0);
+});
+
+let first, aBefore, bBefore;
+test("first import: every source row is imported, archived or rejected, and the counts add up", async () => {
+  aBefore = await snapshot("testa");
+  bBefore = await snapshot("testb");
+  first = await run({ newSchoolName: "Test School C" });
+  assert.equal(first.outcome, "saved", first.stop);
+  const tabs = baseTabs();
+  for (const tab of Object.keys(TABS)) {
+    const c = first.tabs[tab];
+    assert.equal(c.source, tabs[tab].length, `${tab}: every row in the export is counted`);
+    assert.equal(c.imported + c.archived + c.rejected, c.source, `${tab}: imported + archived + rejected = rows`);
+  }
+  assert.equal(first.tabs["My notes"].rejected, 2, "a tab Code.gs doesn't write: its rows are listed as rejected");
+  assert.equal(first.tabs["Hand-in log"].source, 2);
+  assert.deepEqual(first.propertiesEntries, { entries: 18, imported: 13, rejected: 5 });
+  assert.ok(first.checks.length > 60 && first.checks.every((c) => c.ok), "every after-write check passes");
+  // what the report says it wrote is what is in the database
+  for (const t of WRITE_ORDER) assert.equal(first.tables[t].after, await count(db.admin, `select count(*) as n from ${t} where school_id = $1`, [C]), t);
+  assert.equal(await count(db.admin, "select count(*) as n from import_runs where school_id = $1", [C]), 1);
+});
+
+test("the report lists rejected rows by tab and row, with a reason, and never names a student", () => {
+  const why = (tab, row) => (first.rejected.find((x) => x.tab === tab && x.row === row) || {}).reason;
+  assert.match(why("Classes", 9), /no Student ID yet/);
+  assert.match(why("Classes", 10), /load-test class/);
+  assert.match(why("Marks", 5), /two students have had this class and name/);
+  assert.match(why("Marks", 6), /Verdict/);
+  assert.match(why("Books", 6), /student not found/);
+  assert.match(why("Note replies", 4), /note isn't in the Notes tab/);
+  assert.match(why("Mastery", 4), /Student ID not found/);
+  assert.match(why("Mastery evidence", 4), /point to different students/);
+  assert.match(why("Sign-ins", 4), /blank row/);
+  const text = reportText(first) + JSON.stringify(first.rejected) + JSON.stringify(first.warnings) + JSON.stringify(first.level);
+  for (const n of [...NAMES, ...FILLERS.map((f) => f.name)]) for (const part of n.split(", ")) assert.ok(!text.includes(part), `the report mentions "${part}"`);
+});
+
+test("students are matched by Code.gs's rules: renamed, moved, flipped names, CLASS|name and left students", async () => {
+  // Marks: "Bea Applewick" = "Applewick, Bea"; a mark given to "Cinderford, Dorothy" in 8A2 before she moved and was renamed
+  const marks = await all("select student_id, question from marks where school_id = $1 order by student_id, question", [C]);
+  assert.deepEqual(marks.map((m) => `${m.student_id} ${m.question}`), [`${ID.bea} exA1`, `${ID.bea} exA2`, `${ID.dot} exA1`]);
+  const dot = await one("select h.student_id, c.name as cls from handins h join classes c on c.id = h.class_id where h.book_path = 'drive:fileDot1'");
+  assert.deepEqual(dot, { student_id: ID.dot, cls: "8A2" }, "the hand-in keeps the class it was handed in from");
+  // Mastery keyed "8A2|foxhollow, gus" (no Student ID at the time)
+  assert.equal((await one("select student_id from mastery where school_id = $1 and student_id = $2", [C, ID.gus])).student_id, ID.gus);
+  // a student who left: in Student history only
+  const ivy = await one("select name, left_at from students where id = $1", [ID.ivy]);
+  assert.equal(ivy.left_at.toISOString(), "2026-07-20T15:00:00.000Z");
+  assert.equal(await count(db.admin, "select count(*) as n from student_codes where student_id = $1", [ID.ivy]), 0);
+  // enrolments: Dot's two classes, with the name she had in each
+  const enr = await all("select c.name as cls, e.name_then, e.until_at from enrolments e join classes c on c.id = e.class_id where e.student_id = $1 order by e.from_at", [ID.dot]);
+  assert.deepEqual(enr.map((e) => [e.cls, e.name_then, !!e.until_at]), [["8A2", "Cinderford, Dorothy", true], ["8A1", "Cinderford, Dot", false]]);
+  // classes all in 2026/27
+  assert.deepEqual((await all("select name, academic_year, year_group from classes where school_id = $1 order by name", [C])).map((c) => `${c.name} ${c.academic_year} ${c.year_group}`),
+    ["7A1 2026 7", "8A1 2026 8", "8A2 2026 8", "8A3 2026 8"]);
+});
+
+test("Students tab, codes, groups; staff, permissions, settings from properties.json; 'by' columns", async () => {
+  const bea = await one("select s.email, c.sign_in_code, c.parent_code from students s join student_codes c on c.student_id = s.id where s.id = $1", [ID.bea]);
+  assert.deepEqual(bea, { email: "bea.c@example.invalid", sign_in_code: "c1code0001", parent_code: "p-c1parent01" });
+  assert.deepEqual((await all("select group_name from student_groups where student_id = $1 order by group_name", [ID.bea])).map((g) => g.group_name), ["PP", "SEND"]);
+  assert.deepEqual((await all("select username, role from staff where school_id = $1 order by username", [C])).map((s) => `${s.username} ${s.role}`),
+    ["adminc admin", "leaderc leader", "teacherc teacher"]);
+  const t = await one("select id from staff where school_id = $1 and username = 'teacherc'", [C]);
+  const set = await all("select set_by_staff_id, set_by_label from set_lessons where school_id = $1 order by set_at, set_by_label nulls first", [C]);
+  assert.ok(set.some((s) => s.set_by_staff_id === t.id), "\"teacherc\" becomes a staff link");
+  assert.ok(set.some((s) => s.set_by_staff_id === null && s.set_by_label === "owner"), "text that matches no staff account is kept as a label");
+  assert.equal(await count(db.admin, "select count(*) as n from class_staff where school_id = $1", [C]), 1);
+  assert.equal(await count(db.admin, "select count(*) as n from permissions where school_id = $1", [C]), 3);
+  const keys = (await all("select scope, key from settings where school_id = $1 order by scope, key", [C])).map((s) => `${s.scope} ${s.key}`);
+  assert.deepEqual(keys, ["class dnMode", "class level", "school gapF", "school holidays", "school hours", "school offtab"]);
+  const err = await all("select staff_id is not null as linked, student_id from errors where school_id = $1 order by at", [C]);
+  assert.deepEqual(err.map((e) => e.linked), [false, true, false]);
+});
+
+test("hand-ins: in-progress copies, Results merged into the latest hand-in, JSON cut short kept as text, files as Drive pointers", async () => {
+  const drafts = await all("select book_path from handins where school_id = $1 and draft", [C]);
+  assert.deepEqual(drafts.map((d) => d.book_path), ["drive:fileBea2draftB"], "only the latest in-progress copy of a lesson");
+  const l1 = await one("select results from handins where book_path = 'drive:fileBea1'");
+  assert.deepEqual(l1.results, { rf: 8, tot: 9 }, "the later Results row wins");
+  const cut = await one("select jsonb_typeof(stats) as t from handins where book_path = 'drive:fileDot1'");
+  assert.equal(cut.t, "string");
+  const arch = await all("select source, student_id from archive where school_id = $1 order by source, student_id", [C]);
+  assert.deepEqual(arch.map((a) => `${a.source} ${a.student_id}`), ["Gap targets sc0000001", "Gap targets sc0000002", "Gap targets sc0000004", "Hand-in log sc0000001", "Results sc0000002"]);
+  assert.equal((await one("select handwriting_path from book_questions where school_id = $1", [C])).handwriting_path, "drive:driveHw1");
+});
+
+test("level (open decision): by default nothing is chosen; each student with both, or a Gap target only, is listed", async () => {
+  assert.equal(first.level.rule, "list");
+  assert.deepEqual(first.level.listed.map((x) => x.student_id).sort(), [ID.bea, ID.cal, ID.eli]);
+  const lv = await all("select id, level from students where id = any($1) order by id", [[ID.bea, ID.cal, ID.eli]]);
+  assert.deepEqual(lv.map((s) => s.level), [null, null, null]);
+});
+
+test("retire list (open decision): nothing retired by default; each feature's rows are counted", async () => {
+  assert.deepEqual(Object.fromEntries(Object.entries(first.retire).map(([f, x]) => [f, x.rows])),
+    { "fix-my-mistakes": 3, "skip-requests": 1, "daily-auto-set": 2, "outstanding-work": 1, "book-questions": 1, "practise-a-lesson": 0 });
+  assert.ok(Object.values(first.retire).every((x) => !x.retired));
+  assert.equal(await count(db.admin, "select count(*) as n from question_feedback where school_id = $1", [C]), 6);
+});
+
+test("Company actions go to company_log under one logged opening per run, plus one entry for the run", async () => {
+  const opens = await all("select reason from company_access where school_id = $1", [C]);
+  assert.deepEqual(opens.map((o) => o.reason), ["Import from today's export"]);
+  const log = await all("select action, student_id, access_id, result from company_log where school_id = $1 order by at", [C]);
+  assert.equal(log.length, 3);
+  assert.deepEqual(log.filter((l) => l.action === "rename").map((l) => l.student_id), [ID.bea], "a student named in the details is linked");
+  const runEntry = log.find((l) => l.action === "import");
+  assert.equal(runEntry.result, "saved");
+  assert.equal(runEntry.access_id, first.accessId);
+  assert.equal(log.filter((l) => !["rename", "settings", "import"].includes(l.action)).length, 0, "no row-by-row change entries");
+});
+
+test("the other schools' rows are untouched", async () => {
+  assert.deepEqual(await snapshot("testa"), aBefore);
+  assert.deepEqual(await snapshot("testb"), bBefore);
+});
+
+test("running it again adds nothing and changes nothing", async () => {
+  const before = await snapshot(C);
+  const r = await run();
+  assert.equal(r.outcome, "saved", r.stop);
+  for (const t of WRITE_ORDER) assert.deepEqual([r.tables[t].new, r.tables[t].changed, r.tables[t].removed], [0, 0, 0], t);
+  const now = await snapshot(C);
+  assert.equal(now.import_runs, before.import_runs + 1);
+  assert.equal(now.company_access, before.company_access + 1, "one more opening");
+  assert.equal(now.company_log, before.company_log + 1, "only the run's own entry");
+  for (const t of WRITE_ORDER) assert.equal(now[t], before[t], t);
+});
+
+test("a changed row is updated, a deleted row is deleted, never a student or class", async () => {
+  const gone = FILLERS[0].id; // gone from Classes and Student history
+  const r = await run({ tabs: changedTabs() });
+  assert.equal(r.outcome, "saved", r.stop);
+  assert.equal(r.tables.marks.changed, 1);
+  assert.equal(r.tables.sign_ins.removed, 1);
+  assert.equal(await count(db.admin, "select count(*) as n from sign_ins where school_id = $1", [C]), 42);
+  assert.equal((await one("select verdict from marks where student_id = $1 and question = 'exA2'", [ID.bea])).verdict, 1);
+  assert.equal(await count(db.admin, "select count(*) as n from students where id = $1", [gone]), 1, "a student is never deleted by the import");
+  assert.deepEqual(r.notInExport.students, [gone], "but is listed");
+  assert.equal(r.tables.student_codes.removed, 1, "their code goes with the class row");
+  assert.equal(r.tables.enrolments.removed, 1, "and their class history with the history row");
+  const removed = Object.entries(r.tables).filter(([, x]) => x.removed).map(([t]) => t).sort();
+  assert.deepEqual(removed, ["enrolments", "sign_ins", "student_codes"]);
+});
+
+test("brake: a run that would remove more than 5% of a table's rows stops, saves nothing and says why", async () => {
+  const before = await snapshot(C);
+  const tabs = changedTabs();
+  tabs["Sign-ins"].splice(5, 3); // 3 more: 3 of 42 (7.1%)
+  tabs.Excused.pop(); // 1 of 2 (50%)
+  const r = await run({ tabs });
+  assert.equal(r.outcome, "stopped");
+  assert.match(r.stop, /Brake/);
+  assert.deepEqual(r.brake.map((b) => b.table).sort(), ["excused", "sign_ins"]);
+  const now = await snapshot(C);
+  for (const t of WRITE_ORDER) assert.equal(now[t], before[t], `${t}: nothing saved`);
+  assert.equal(now.import_runs, before.import_runs);
+  const entry = await one("select result from company_log where school_id = $1 and action = 'import' order by at desc limit 1", [C]);
+  assert.match(entry.result, /^stopped: Brake/);
+});
+
+test("rows from properties.json are left alone when a run doesn't include it", async () => {
+  const r = await run({ tabs: changedTabs(), propertiesBuf: null });
+  assert.equal(r.outcome, "saved", r.stop);
+  for (const t of ["permissions", "class_staff", "settings"]) assert.equal(r.tables[t].removed, 0, t);
+});
+
+test("stops before touching anything: wrong columns, staff key hashes, bad settings", async () => {
+  const opens = await count(db.admin, "select count(*) as n from company_access where school_id = $1", [C]);
+  const bad = { ...TABS, Marks: ["Class", "Name", "Lesson", "Question", "Mark", "By", "At"] };
+  let r = await run({ exportBuf: zipTabs(baseTabs(), { headers: bad }) });
+  assert.equal(r.outcome, "stopped");
+  assert.match(r.stop, /"Marks" tab's columns/);
+  const p = propsObject();
+  p.ACCOUNTS[0].s = "salt";
+  p.ACCOUNTS[0].h = "hash";
+  r = await run({ propertiesBuf: propsBuf(p) });
+  assert.match(r.stop, /key hashes/);
+  r = await run({ propertiesBuf: propsBuf({ ...propsObject(), TEACHER_KEY: "made-up" }) });
+  assert.match(r.stop, /holds TEACHER_KEY/);
+  assert.ok(!JSON.stringify(r).includes("made-up"), "the value is never in the report");
+  r = await run({ config: { levelRule: "gap" } });
+  assert.match(r.stop, /needs levelMap/);
+  r = await run({ config: { retire: ["excused"] } });
+  assert.match(r.stop, /Unknown feature/);
+  assert.equal(await count(db.admin, "select count(*) as n from company_access where school_id = $1", [C]), opens, "no opening for a run that stops before the database");
+});
+
+test("a Student ID already used by another school: that student and their rows are listed, the rest is imported", async () => {
+  const base = baseTabs();
+  // Bea's Student ID is Test School A's student's; the rest get School D's own IDs and codes
+  for (const t of ["Classes", "Student history"]) for (const r of base[t]) if (r.includes(ID.bea)) r[r.indexOf(ID.bea)] = "satest001";
+  for (const r of base["Mastery evidence"]) if (r[1] === ID.bea) r[1] = "satest001";
+  for (const r of base.Mastery) if (r[0] === ID.bea) r[0] = "satest001";
+  for (const r of base.Gap) if (r[0] === ID.bea) r[0] = "satest001";
+  const tabs = asSchool(base, "d");
+  const r = await run({ school: "testd", tabs, newSchoolName: "Test School D" });
+  assert.equal(r.outcome, "saved", r.stop);
+  assert.match(r.rejected.find((x) => x.tab === "Classes" && x.row === 2).reason, /already used by another school/);
+  assert.ok(r.rejected.filter((x) => /already used by another school/.test(x.reason)).length > 10, "their rows are listed too");
+  assert.equal((await one("select school_id from students where id = 'satest001'")).school_id, "testa", "Test School A's student is untouched");
+  assert.equal(await count(db.admin, "select count(*) as n from students where school_id = 'testd'"), 7 + FILLERS.length, "every other student is imported");
+  assert.equal(await count(db.admin, "select count(*) as n from marks where school_id = 'testd'"), 1, "Bea's marks are listed; Dot's is imported");
+  for (const tab of Object.keys(TABS)) assert.equal(r.tabs[tab].imported + r.tabs[tab].archived + r.tabs[tab].rejected, r.tabs[tab].source, tab);
+});
