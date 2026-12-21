@@ -1,0 +1,34 @@
+// Cloud Functions (2nd gen, London) for sign-in (build step 3).
+//   codeSignIn     students and parents: code -> sign-in token
+//   beforeCreate,  Firebase's blocking checks for Google and Microsoft sign-ins (staff and the company account)
+//   beforeSignIn
+//   api            example school requests (/api/me, /api/my-sign-ins, /api/report-error); real ones come in step 4
+//   consoleApi     example company console request (/console/me). Its own function with its own database login:
+//                  it gets COMPANY_DATABASE_URL only, and the school functions get APP_DATABASE_URL only.
+import { initializeApp } from "firebase-admin/app";
+import { getAuth } from "firebase-admin/auth";
+import { setGlobalOptions } from "firebase-functions/v2";
+import { onRequest } from "firebase-functions/v2/https";
+import { beforeUserCreated, beforeUserSignedIn } from "firebase-functions/v2/identity";
+import { defineSecret } from "firebase-functions/params";
+import { makeDb } from "./src/db.js";
+import { buildApp, configFromEnv } from "./src/app.js";
+
+setGlobalOptions({ region: "europe-west2" });
+initializeApp();
+
+const APP_DATABASE_URL = defineSecret("APP_DATABASE_URL");         // a login in platform_app
+const COMPANY_DATABASE_URL = defineSecret("COMPANY_DATABASE_URL"); // a login in platform_company
+
+let schoolApp = null;
+let consoleApp = null;
+const school = () => (schoolApp ||= buildApp({ db: makeDb({ appUrl: APP_DATABASE_URL.value() }), auth: getAuth(), config: configFromEnv() }));
+const companyConsole = () => (consoleApp ||= buildApp({ db: makeDb({ companyUrl: COMPANY_DATABASE_URL.value() }), auth: getAuth(), config: configFromEnv() }));
+
+export const codeSignIn = onRequest({ secrets: [APP_DATABASE_URL] }, (req, res) => school().codeSignIn(req, res));
+export const api = onRequest({ secrets: [APP_DATABASE_URL] }, (req, res) => school().api(req, res));
+export const consoleApi = onRequest({ secrets: [COMPANY_DATABASE_URL] }, (req, res) => companyConsole().console(req, res));
+
+// idToken: true passes the provider's own sign-in token in, so the checks can read Google's hd and Microsoft's tid
+export const beforeCreate = beforeUserCreated({ idToken: true, secrets: [APP_DATABASE_URL] }, (event) => school().staff.beforeCreate(event));
+export const beforeSignIn = beforeUserSignedIn({ idToken: true, secrets: [APP_DATABASE_URL] }, (event) => school().staff.beforeSignIn(event));
