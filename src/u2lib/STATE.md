@@ -52,3 +52,12 @@
 - Tests texB7 / tkwB7 / tsimB7 / tuB7: all pass; 42 slides, no errors. test_rules U2-L7 (o() rules). Unit test bank now U2-L1 to U2-L7.
 - Drive: u2-l7 c4e2d09258d6, u2-test 43c9331d1072, home 4ce319e21863, recap f93e559ed71c, manifest. Superseded trashed.
 - Next: U2-L8 Further forming and solving equations.
+
+## 21 Dec 2026 — U2-L8 Further forming and solving equations released (Unit 2 complete)
+- make_u2l8.py (every answer checked with ok(lhs, rhs, x); helper bar(k, X, c, total)), u2-l8.lesson.js (explorer "story to equation": a story, then a builder a x + b = c x + d; bars drawn to scale with the answer hidden, matching only for the story's equation (exact or sides swapped); an equivalent but already-simplified equation is told to write the story first; then x and the question's answer, which isn't always x; steps: number puzzle, ages, consecutive numbers, two taxi plans; free play random), u2-l8.checks.js, u2lib/kw8.py ("consecutive numbers").
+- L.O.1 words into equations (puzzles, ages, consecutive numbers). L.O.2 two situations with x on both sides (plans, savings, tanks, equal perimeters). Problem: the school trip (two coach companies).
+- Fixes during testing: bar labels gave the hidden answer away (removed); the peer-review table showed the answer row (now rows either side of it); the equation key word was static.
+- BUILDUP keys are the cycle index (0-based): L8 uses 1 (the two-plans part).
+- Tests texB8 / tkwB8 / tsimB8 / tuB8 pass; 42 slides, no errors. test_rules U2-L8. Unit test bank now U2-L1 to U2-L8.
+- Drive: u2-l8 b6b4dcfd67c1, u2-test 17fd22f11dc8, home 63c2db6c8228, recap e84ccf4cc9c3, manifest. Superseded trashed.
+- Next: Unit 3 (inequalities) L1 "Describing sets of numbers"; programme text in /home/claude/pos.txt from line 1559. Pending in Code.gs (next release, needs J to redeploy): add properties.json to Export with only ACCOUNTS (key hashes stripped), OWNER_USER, PERMS, CLASS_OWNERS, SETTINGS, CLASS_RULES, HOLIDAYS; never TEACHER_KEY. Format in platform/db/README.md.
