@@ -38,7 +38,7 @@ Source: `CLAUDE.md`, `src/u1lib/STATE.md`, the "SucceedEd platform move: databas
 - First milestone: serve the built lesson pages from Firebase Hosting on `ks-learn-dev`.
 
 ## 21 Dec 2026: build step 1, database tables
-Agreed in chat with J (two rounds of review, then "Approved, with these changes").
+Agreed in chat with J (two rounds of review, then "Approved, with these changes"). After the build, J also agreed the groups permission name, the company deletion logging and the academic year start (marked "agreed after the build").
 
 **Set-up**
 - PostgreSQL 16 locally now; Cloud SQL is created on 16 later.
@@ -57,11 +57,12 @@ Agreed in chat with J (two rounds of review, then "Approved, with these changes"
 **IDs and people**
 - Schools keep today's ids (`s1`, …). Students keep today's Student IDs (`s` + 8 characters) and new students get the same format, unique across all schools. A student who moves to another school gets a new ID there. Other ids are random UUIDs.
 - Classes have an academic year (the year it starts: 2026 = 2026/27). The import puts today's classes in 2026/27.
+- An academic year starts on 1 September (agreed after the build).
 - A class can have more than one teacher.
 - A student's name is one field, as today.
 - Sign-in and parent codes are stored readable, in their own table (`student_codes`), unique across all schools (the one front door must find the school from the code alone). Only the school admin and staff granted "Manage students and sign-in codes" may see them (server code, steps 3 and 6).
 - **Step 3 requirement:** sign-in limits wrong guesses for every code, device and network (slow down, then lock, and log).
-- Student groups (PP, SEND, EAL, HA, Rest breaks) are sensitive. They live in their own table (`student_groups`), visible only to staff with a specific permission (name proposed: see Open).
+- Student groups (PP, SEND, EAL, HA, Rest breaks) are sensitive. They live in their own table (`student_groups`), visible only to staff with a specific permission: key `groups`, shown as "See and change student groups (PP, SEND, EAL, HA, Rest breaks)" (agreed after the build).
 - `students.email` is kept. Today it is used only for "Forgot my code" reset emails; teachers (own classes) and the school admin enter it.
 - One `level` per student. Its values are not fixed yet: a rule is added in a later migration once J confirms them.
 - "by" columns hold a staff id; when old text can't be matched to a staff account (or the student sent it), it is kept in a `…_label` column.
@@ -83,12 +84,13 @@ Agreed in chat with J (two rounds of review, then "Approved, with these changes"
 - The company role sees no school's rows until it opens that school with `open_school(school, company user, reason)`. That writes a `company_access` row first; without it there is no access.
 - An opening lasts 60 minutes. One access row per opening.
 - Every change the company makes while a school is open is logged automatically, row by row, in `company_log` (table, row, action, names of changed columns; no values).
-- When the company deletes something, each row removed with it (for example a student's work) gets its own log entry too. Deletion entries never link to a student, so they survive the student's removal with no personal details. If the company deletes a whole school, only the one "school deleted" entry is kept.
+- When the company deletes something, each row removed with it (for example a student's work) gets its own log entry too. Deletion entries never link to a student, so they survive the student's removal with no personal details. If the company deletes a whole school, only the one "school deleted" entry is kept. (Agreed after the build.)
+- Errors: the company sees errors with no school (reported before sign-in) at any time, but a school's errors only while that school is open, like every other school table. Clearing a school's errors is logged. (This follows the two rules above; the first build let the company read every school's errors without opening the school, and the tests now catch that.)
 - The company can't write, change or delete access rows. A school's admin sees their own school's access rows and log.
 - The database forces this only on the company role. The company console must run on that role alone, as its own service with its own credentials (step 7); the school sites refuse company sign-ins (step 3). J's own school-admin account in school 1 is a school role, so using it isn't logged as company access.
 
 **Log retention** (the rule is recorded now; the clean-up job comes in a later step)
-- `sign_ins` and `leaving_lessons`: this academic year plus last.
+- `sign_ins` and `leaving_lessons`: this academic year plus last (an academic year starts on 1 September).
 - `errors`: 90 days.
 
 **Test data**: two made-up schools ("Test School A", "Test School B"), each with an 8X2, made-up staff and student names.
@@ -105,7 +107,6 @@ Summary only; `src/u1lib/STATE.md` has J's full wording.
 - **Level values and labels**: no fixed list yet. Today's data has the Students "Level" (0–3, class default in class rules) and Gap targets "Target". The import rule when they disagree waits on J (step 2).
 - **Retire list**: Fix my mistakes, skip requests, Practise a lesson, daily auto-set, Outstanding work, book questions. STATE.md (15–16 Dec) records them as retiring; J reopened this on 21 Dec: not decided.
 - **Revise ("My mistakes") vs Mind the Gap**: whether Revise stays.
-- **Permission name for student groups**: proposed key `groups`, shown as "See and change student groups (PP, SEND, EAL, HA, Rest breaks)". Needs J's OK. Note: a student's own unit test still needs to know whether they have Rest breaks; server code would read that one fact for that student only.
-- **Academic year boundary** for log retention: assumed 1 September (not yet confirmed).
+- **Rest breaks in unit tests** (step 4): a student's own unit test needs to know whether they have Rest breaks, but groups are visible only with the `groups` permission. Proposed: server code reads that one fact for that student only.
 - **Nightly import and the company log** (step 2): proposed one logged opening per night, without row-by-row change entries.
 - Product name and domain (FigurEd: trademark and domain check).
