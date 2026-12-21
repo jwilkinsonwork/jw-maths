@@ -44,7 +44,8 @@ async function studentRows(c, sc, st, cls, teacher, classNote) {
   await ins(c, "unit_tests", { ...s, class_id: cls.id, unit: "U1", unit_name: "Sequences", attempt: 1, outcome: "finished", score: 14, out_of: 20, score_at_time_limit: 13, seconds: 1500, calculator: false, details: J([{ q: 1, ok: 1 }]), steps: J([]), started_at: day(4), ended_at: day(4, 10) });
   await ins(c, "unit_tests", { ...s, class_id: cls.id, unit: "U1", unit_name: "Sequences", attempt: 2, outcome: "stopped", why_stopped: "Left the test", reached: 4, answered: 3, seconds: 300, started_at: day(5) });
   await ins(c, "excused", { ...s, lesson_id: "U1-L3", by_staff_id: teacher.id, at: day(5) });
-  await ins(c, "marks", { ...s, class_id: cls.id, lesson_id: "U1-L1", question: "exA1", verdict: 1, by_staff_id: teacher.id, at: day(6) });
+  const mark = await ins(c, "marks", { ...s, class_id: cls.id, lesson_id: "U1-L1", question: "exA1", verdict: 1, by_staff_id: teacher.id, at: day(6) });
+  await ins(c, "import_sources", { ...s, table_name: "marks", row_id: mark.id, source: "made-up" });
   await ins(c, "question_feedback", { ...s, class_id: cls.id, lesson_id: "U1-L1", question_key: "p1-3", kind: "fb", text: "Check your second step.", ink: "", status: "new", question: "Find the 10th term.", answer: "47", by_staff_id: teacher.id, at: day(6) });
   await ins(c, "question_feedback", { ...s, class_id: cls.id, lesson_id: "U1-L1", question_key: "p1-3", kind: "reply", text: "I see it now.", status: "new", by_label: st.name, at: day(7) });
   await ins(c, "redo", { ...s, class_id: cls.id, lesson_id: "U1-L1", lesson_title: "Number grid sequences", parts: ["q:p1-3"], question_names: J({ "q:p1-3": "Question 3" }), note: "Have another go.", status: "open", set_by_staff_id: teacher.id, set_at: day(7) });
