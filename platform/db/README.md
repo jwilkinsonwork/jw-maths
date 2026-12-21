@@ -1,4 +1,4 @@
-# Platform database (build steps 1 and 2)
+# Platform database (build steps 1 to 3)
 
 PostgreSQL tables for the multi-school platform, with school separation enforced by the database.
 Decisions behind them: `platform/DECISIONS.md`.
@@ -34,11 +34,13 @@ The tests make a fresh database per test file (and drop it after), plus two loca
 - `platform_owner`: owns every table and function. Can't log in.
 - `platform_app`: the server code for the student and staff sites. Sees one school at a time.
 - `platform_company`: the company console. Sees no school until it opens one.
+- `platform_signin` (step 3): owns the sign-in functions below, and nothing else. Can't log in. It may read only what sign-in needs (codes, staff emails, the school's sign-in set-up) and may write only the sign-in log, the locks and the account ties.
 - No login may be in both `platform_app` and `platform_company`. Neither can skip row-level security.
 
 ## How schools are kept apart
 - Every school table has `school_id`, with row-level security switched on and forced.
-- The server code sets the school for each transaction: `select set_config('app.school_id', $1, true)`. It lasts only for that transaction, so a pooled connection can't carry it on. With no school set, nothing can be read or written.
+- The school is set for each transaction with `set_config('app.school_id', ..., true)`. It lasts only for that transaction, so a pooled connection can't carry it on. With no school set, nothing can be read or written.
+- From step 3, server code never sets it itself: each transaction starts with `start_request(account, sign-in time)`, which finds the account's student, parent or staff row and sets the school, account, role and person from that row. `platform/auth` does this in one wrapper, and a test checks that no other server code sets the school.
 - Links between rows include the school (`(school_id, student_id)` references `students (school_id, id)`), so a row can't point at another school's student, class, staff member or note.
 - The company role calls `open_school(school, company user, reason)`, which writes a `company_access` row (60 minutes) and sets `app.company_access` for that transaction. A later request reuses the opening with `set_config('app.company_access', <access id>, true)`. Every change it makes is logged in `company_log`.
 
@@ -67,6 +69,13 @@ IMPORT_APP_URL=postgres://platform_test_app:local-test-only@localhost:5432/platf
 
 Levels: `students.level` comes from the Students tab "Level" as stored (blank = the class's level, left empty) and `students.gap_level` from Gap targets as Target + 1 (no row = 2). They are independent settings, so nothing is compared.
 
+## Sign-in (build step 3)
+Decisions: `platform/DECISIONS.md`, 21 Dec 2026. Server code: `platform/auth`.
+- Tables: `sign_in_orgs` (each school's Google Workspace domains and Microsoft tenants), `sign_in_attempts` (every attempt; never the typed code; 90 days), `sign_in_locks` (device and network locks), `console_sessions` (the console's 30-minute idle rule). Staff and company rows record the sign-in account they're tied to (`firebase_uid`) and the Google or Microsoft account's own id (`provider_account_id`); clear both, with `signed_in_with` and `bound_at`, to let someone tie a new account.
+- Functions (all owned by `platform_signin`): `code_sign_in` (the limits, the code, the log), `staff_sign_in` (Firebase's blocking checks for Google and Microsoft), `start_request` (every school-site transaction), `console_request` (every console transaction), `codes_maybe_shared` (codes used on more than 8 devices in a day), `sign_in_limits`.
+- The limit numbers are the `sign_in_limits` row in `company_settings`, so they can change without new code (to be retuned in the load test, step 8).
+- To clear a lock early as the company (a script until the console exists, step 7): `update sign_in_locks set cleared_at = now(), cleared_by = <company user id> where id = <lock id>`.
+
 ## Adding a table
 1. Add a new migration file. Give the table `school_id text not null references schools (id) on delete cascade`.
 2. Link to people with the school included: `foreign key (school_id, student_id) references students (school_id, id) on delete cascade` (classes, staff and notes the same way).
@@ -77,7 +86,7 @@ Levels: `students.level` comes from the Students tab "Level" as stored (blank = 
 The tests read the table list from the database, so a new table is checked automatically: a table missing any of the above makes them fail.
 
 ## Limits (for later steps)
-- `platform_app` can set any school. The server code must take the school from the signed-in user's token, never from the request (step 3).
+- The database can't tell real server code from other code holding a `platform_app` login: such a login could still call `set_config` or `start_request` for any account. The guard is that only `platform/auth`'s wrapper calls `start_request`, with the account from a verified Firebase sign-in, and nothing else sets the school (step 3's tests). Keep the database logins in Secret Manager, given only to the functions that need them.
 - The database separates schools, not people. Who may see what inside a school (a teacher's own classes, codes, groups, email) is checked by server code.
 - Deleting a student or a school here removes their database rows only. Their Cloud Storage files and live-lesson data must be deleted by later steps.
 - Log clean-up (sign-ins, leaving lessons, errors) is recorded as a rule on the tables; the job comes later.
