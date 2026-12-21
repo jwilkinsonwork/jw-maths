@@ -172,6 +172,35 @@ Agreed in chat with J (plan approved with every recommendation accepted, plus J'
 - **Forgot my code:** the new platform needs its own "Forgot my code", sending from SucceedEd's own email, **before switch-over**. Students can reset a forgotten code today, so they mustn't lose that.
 - **Bot check** (e.g. reCAPTCHA or App Check): required **before the first real school**.
 
+## 21 Dec 2026: build step 4, student work and lessons
+Agreed in chat with J. Built in six parts, each tested and merged separately: 1 lesson versions, save and load; 2 hand-in and the student's book; 3 completion rules, held by lesson sections; 4 strengths record and Mind the Gap; 5 unit tests; 6 Do Now.
+
+**Lesson versions**
+- Every saved piece of work and every hand-in records the lesson version it came from and what the student actually saw, so lessons can be made editable later and results compared.
+- "Saw" means: the tabs they opened, the questions that came on screen, and the slides they opened.
+- The lessons chat adds the lesson version and what was seen to today's hand-ins, so this year's carry them too.
+- Completion rules belong to lesson sections ("the activity counts"), not to each lesson (part 3).
+
+**Never lose work** (J)
+- An older save never overwrites a newer one. The refused copy is kept as a backup that staff can recover, and the student is told which copy they're seeing. Tests prove no work is lost.
+
+**Handing in for a student** (J; built in part 2)
+- Staff who teach the class, and the school admin, can hand in a student's last saved work on their behalf. They can't edit the student's answers.
+- Every such hand-in is recorded and shown as "handed in by [teacher]".
+- It is a permission, on by default for class teachers.
+
+**Waiting for step 9:** Redo, Relearn, question feedback, stuck flags and tags. Until then loading a lesson returns no redo requests.
+
+**Shared staff accounts** (J)
+- A staff account signed in on more than 3 devices at the same time is flagged "may be shared", like the student-code flag. A flag, not a lock. Shown to the school admin and the company. Where it's built and the exact number: see Open.
+
+**How part 1 was built** (assumptions for J to confirm)
+- "Older" means the save started from an older copy than the one now saved. It doesn't go by the device's clock, which can be wrong.
+- The people who can recover a backup are those who can hand in for a student: the class's teachers now, and the school admin. A leader who doesn't teach the class can't.
+- Recovering keeps the copy it replaces, so a recovery can be undone. Who recovered it and when is recorded.
+- Backups are kept until the student is deleted; server code can't delete them.
+- Work from a lesson version that isn't in the catalogue is still saved, and logged once as an error for the company.
+
 ## Feature decisions that shape the platform (15–16 Dec 2026)
 Summary only; `src/u1lib/STATE.md` has J's full wording.
 - **Every student has two independent settings** (J, 21 Dec 2026; this replaces the 15–16 Dec "one level per student drives both"; `src/u1lib/STATE.md` was corrected on 21 Dec to match):
@@ -188,3 +217,6 @@ Summary only; `src/u1lib/STATE.md` has J's full wording.
 - **Rest breaks in unit tests** (step 4): a student's own unit test needs to know whether they have Rest breaks, but groups are visible only with the `groups` permission. Proposed: server code reads that one fact for that student only.
 - Product name and domain (FigurEd: trademark and domain check).
 - **Supply staff without a school account** (J, 21 Dec 2026): how they sign in. Today only staff with an account in the school's own Google Workspace or Microsoft tenant can.
+- **Shared staff accounts** (step 4 discussion): proposed as a small addition to sign-in (each request carries a device id; the count is stored), shown to the school admin in step 6 and the company in step 7. Proposed meaning of "at the same time": used within the same 15 minutes, with 3 kept as a company setting. Sign-ins last until midnight, so counting every device signed in that day would flag honest teachers (classroom PC, laptop, tablet, phone).
+- **Wording for students about copies** (step 4, part 1): the test page's words are placeholders for J to approve.
+- **How long backups of lesson work are kept**: until the student is deleted, unless J wants a limit.
