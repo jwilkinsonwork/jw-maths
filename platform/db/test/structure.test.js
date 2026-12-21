@@ -32,6 +32,16 @@ test("every school table has row-level security switched on and forced", () => {
   assert.deepEqual(bad, []);
 });
 
+// The sign-in functions (step 3) run as platform_signin and read a few school tables through their own rules.
+// These are the only extra rules a school table may have, and each is for platform_signin alone.
+const SIGNIN_RULES = {
+  students: ["signin_reads:SELECT"],
+  student_codes: ["signin_reads:SELECT"],
+  staff: ["signin_binds:UPDATE", "signin_reads:SELECT"],
+  settings: ["signin_reads:SELECT"],
+  sign_in_orgs: ["signin_reads:SELECT"],
+};
+
 test("every ordinary school table has both school rules, the company change log, and school_id required", async () => {
   const pol = (await db.admin.query(`select tablename, policyname, roles::text[] as roles, cmd from pg_policies where schemaname = 'public'`)).rows;
   const trg = (await db.admin.query(`select c.relname from pg_trigger t join pg_class c on c.oid = t.tgrelid where t.tgname = 'log_company_changes'`)).rows.map((r) => r.relname);
@@ -43,7 +53,10 @@ test("every ordinary school table has both school rules, the company change log,
     const co = p.find((x) => x.policyname === "company_open_school");
     assert.ok(app && app.roles.includes("platform_app") && app.cmd === "ALL", `${t}: app rule`);
     assert.ok(co && co.roles.includes("platform_company") && co.cmd === "ALL", `${t}: company rule`);
-    assert.equal(p.length, 2, `${t}: only the two school rules (found ${p.map((x) => x.policyname)})`);
+    const extra = p.filter((x) => !["app_own_school", "company_open_school"].includes(x.policyname));
+    assert.deepEqual(extra.map((x) => `${x.policyname}:${x.cmd}`).sort(), SIGNIN_RULES[t] || [],
+      `${t}: only the two school rules, plus the agreed sign-in rules (found ${p.map((x) => x.policyname)})`);
+    for (const x of extra) assert.deepEqual(x.roles, ["platform_signin"], `${t}: ${x.policyname} must be for platform_signin only`);
     assert.ok(trg.includes(t), `${t}: company change log trigger`);
     assert.ok(notnull.includes(t), `${t}: school_id must be required`);
   }
@@ -75,6 +88,31 @@ test("every table with student_id links it to students; deleting the student del
     assert.equal(f.on_delete, t === "company_log" ? "n" : "c", `${t}: wrong on-delete rule`);
   }
   assert.ok(cat.studentTables.length >= 24, `expected the student tables, found ${cat.studentTables.length}`);
+});
+
+test("platform_signin: nobody logs in as it, it can't skip the rules, owns no tables, and owns only the sign-in functions", async () => {
+  const r = (await db.admin.query(`select rolcanlogin, rolsuper, rolbypassrls, rolcreaterole from pg_roles where rolname = 'platform_signin'`)).rows[0];
+  assert.deepEqual(r, { rolcanlogin: false, rolsuper: false, rolbypassrls: false, rolcreaterole: false });
+  const members = (await db.admin.query(`select r.rolname from pg_roles r
+    where r.rolcanlogin and not r.rolsuper and pg_has_role(r.oid, 'platform_signin', 'member')`)).rows;
+  assert.deepEqual(members, [], "no login (other than the database admin) may act as platform_signin");
+  const tables = (await db.admin.query(`select c.relname from pg_class c where pg_get_userbyid(c.relowner) = 'platform_signin'`)).rows;
+  assert.deepEqual(tables, []);
+  const fns = (await db.admin.query(`select p.proname, p.prosecdef, p.proconfig from pg_proc p
+    where pg_get_userbyid(p.proowner) = 'platform_signin' order by p.proname`)).rows;
+  assert.deepEqual(fns.map((f) => f.proname), ["code_sign_in", "console_request", "sign_in_last_lock_end", "sign_in_limits",
+    "sign_in_parent_access", "staff_sign_in", "start_request"]);
+  for (const f of fns) {
+    assert.equal(f.prosecdef, true, `${f.proname}: security definer`);
+    assert.ok((f.proconfig || []).some((c) => c.startsWith("search_path=")), `${f.proname}: fixed search_path`);
+  }
+  const can = async (role, fn) => (await db.admin.query(`select has_function_privilege($1, $2, 'execute') as ok`, [role, fn])).rows[0].ok;
+  for (const fn of ["code_sign_in(text, text, text, text)", "staff_sign_in(text, text, text, boolean, text, boolean, text, text)", "start_request(text, timestamptz)"]) {
+    assert.equal(await can("platform_app", fn), true, `platform_app may call ${fn}`);
+    assert.equal(await can("platform_company", fn), false, `platform_company may not call ${fn}`);
+  }
+  assert.equal(await can("platform_company", "console_request(text, timestamptz, boolean)"), true);
+  assert.equal(await can("platform_app", "console_request(text, timestamptz, boolean)"), false);
 });
 
 test("the server roles can't skip the rules and own nothing", async () => {
@@ -114,4 +152,5 @@ test("the agreed log retention is recorded on the tables", async () => {
   assert.match(await d("sign_ins"), /this academic year plus last/);
   assert.match(await d("leaving_lessons"), /this academic year plus last/);
   assert.match(await d("errors"), /90 days/);
+  assert.match(await d("sign_in_attempts"), /90 days/);
 });

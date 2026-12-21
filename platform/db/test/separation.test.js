@@ -138,7 +138,7 @@ test("company tables: a school sees its own school row, lessons and company defa
     const s = (await db.app.query("select id from schools")).rows;
     assert.deepEqual(s, [{ id: A }]);
     assert.equal(await count(db.app, "select count(*) as n from lessons"), 3);
-    assert.equal(await count(db.app, "select count(*) as n from company_settings"), 4);
+    assert.equal(await count(db.app, "select count(*) as n from company_settings"), 5); // 4 seeded + sign_in_limits (step 3)
   });
   await inSchool(db.app, A, () => rejects(db.app.query("select * from company_users"), "42501", /permission denied/));
   await inSchool(db.app, A, () => rejects(db.app.query("insert into lessons (id) values ('x-1')"), "42501", /permission denied/));

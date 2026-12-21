@@ -19,12 +19,12 @@ async function ins(c, table, row) {
 
 export const SCHOOLS = [
   {
-    id: "testa", name: "Test School A", l: "a",
+    id: "testa", name: "Test School A", l: "a", tenant: "0000000a-0000-4000-8000-00000000000a",
     names: ["Quillby, Ada", "Fernhart, Bram", "Ashlow, Cleo", "Brindlecombe, Dev", "Corvane, Esme",
       "Dellowmere, Finn", "Emberlyn, Gia", "Farrowdale, Hugo", "Gallowfen, Isla", "Hartwellby, Jude"],
   },
   {
-    id: "testb", name: "Test School B", l: "b",
+    id: "testb", name: "Test School B", l: "b", tenant: "0000000b-0000-4000-8000-00000000000b",
     names: ["Ironbrook, Kai", "Juniperlow, Lena", "Kestrelby, Milo", "Larchwyn, Nia", "Mossgrove, Omar",
       "Nettlecombe, Pia", "Oakwhistle, Quin", "Pebbleton, Rosa", "Quarrydale, Sami", "Rookwood, Tess"],
   },
@@ -61,6 +61,7 @@ async function studentRows(c, sc, st, cls, teacher, classNote) {
   await ins(c, "revision", { ...s, class_id: cls.id, unit: "U1", lesson_id: "U1-L1", question: "p1-3", status: "got", at: day(11) });
   await ins(c, "errors", { ...s, place: "lesson", version: "test", message: "Test error", detail: "made up", device: "test browser", at: day(11) });
   await ins(c, "archive", { ...s, class_id: cls.id, source: "Hand-in log", row: J({ Name: st.name, Lesson: "U1-L1", Score: 7 }) });
+  await ins(c, "sign_in_attempts", { ...s, method: "code", kind: "student", outcome: "ok", device: `test-device-${st.id}`, network: "192.0.2.10", browser: "test browser", at: day(11) });
 }
 
 async function seedSchool(c, S, co) {
@@ -107,6 +108,10 @@ async function seedSchool(c, S, co) {
   await ins(c, "errors", { school_id: sc, staff_id: teacher.id, place: "staff", version: "test", message: "Staff page test error", at: day(4) });
   await ins(c, "archive", { school_id: sc, class_id: c8.id, source: "Hand-in log", row: J({ Lesson: "U1-L1", Class: "8X2", Handed: 24 }) });
   await ins(c, "import_runs", { school_id: sc, export_sha256: "made-up", config: J({ retire: [] }), counts: J({ tabs: {} }), ran_at: day(13) });
+  // sign-in (step 3): the school's own Google Workspace domain and Microsoft tenant (made up), and a staff sign-in
+  await ins(c, "sign_in_orgs", { school_id: sc, provider: "google", org: `test${S.l}.example.invalid` });
+  await ins(c, "sign_in_orgs", { school_id: sc, provider: "microsoft", org: S.tenant });
+  await ins(c, "sign_in_attempts", { school_id: sc, staff_id: teacher.id, method: "google", kind: "staff", outcome: "not-school-account", network: "192.0.2.20", browser: "test browser", at: day(12) });
 
   // the first two students have rows in every student table
   await studentRows(c, sc, rich, rich.cls, teacher, classNote);
@@ -133,6 +138,7 @@ export async function seed(c) {
     const a = await seedSchool(c, SCHOOLS[0], co);
     const b = await seedSchool(c, SCHOOLS[1], co);
     await ins(c, "errors", { place: "sign-in page", version: "test", message: "Error before sign-in (no school)" });
+    await ins(c, "sign_in_attempts", { method: "code", outcome: "wrong", device: "test-device-unknown", network: "192.0.2.30", browser: "test browser" });
     await c.query("commit");
     return { companyUser: co, a, b };
   } catch (e) {
