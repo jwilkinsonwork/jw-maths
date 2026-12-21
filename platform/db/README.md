@@ -1,4 +1,4 @@
-# Platform database (build steps 1 to 3)
+# Platform database (build steps 1 to 4)
 
 PostgreSQL tables for the multi-school platform, with school separation enforced by the database.
 Decisions behind them: `platform/DECISIONS.md`.
@@ -75,6 +75,15 @@ Decisions: `platform/DECISIONS.md`, 21 Dec 2026. Server code: `platform/auth`.
 - Functions (all owned by `platform_signin`): `code_sign_in` (the limits, the code, the log), `staff_sign_in` (Firebase's blocking checks for Google and Microsoft), `start_request` (every school-site transaction), `console_request` (every console transaction), `codes_maybe_shared` (codes used on more than 8 devices in a day), `sign_in_limits`.
 - The limit numbers are the `sign_in_limits` row in `company_settings`, so they can change without new code (to be retuned in the load test, step 8).
 - To clear a lock early as the company (a script until the console exists, step 7): `update sign_in_locks set cleared_at = now(), cleared_by = <company user id> where id = <lock id>`.
+
+## Saved lessons (build step 4, part 1)
+Server code: `platform/auth/src/lessons.js`.
+- `lesson_progress`: the saved copy, its save number, its lesson version, and what was seen by version. `lesson_save_backups`: every copy that was refused, or replaced by a recovery. Server code can't delete backups; they go with the student.
+- `lesson_versions`: what each published version held (sections, slides, question ids). `scripts/lesson_catalogue.js` fills it by opening the pages in `dist/` in a browser. Run it after lessons are published. A slide has no id of its own yet, so it is recorded by its place in that version (`s1`, `s2`, ...).
+
+```bash
+DATABASE_URL=postgres://postgres:postgres@localhost:5432/platform_dev node scripts/lesson_catalogue.js
+```
 
 ## Adding a table
 1. Add a new migration file. Give the table `school_id text not null references schools (id) on delete cascade`.

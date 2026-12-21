@@ -2,6 +2,9 @@
 
 Each lesson is copied to a stable address, /lessons/<id>, and an index page
 lists them. Run by the GitHub workflow before deploying to ks-learn-dev.
+Each copy is stamped with its lesson version (the manifest's), so the page can
+say which version a student's work came from. That line is the only difference
+from dist/, and dist/ itself isn't changed.
 """
 import json, os, re, shutil, html
 
@@ -15,12 +18,20 @@ def key(i):  # u2-l10 after u2-l9; home and tests last
     m = re.match(r"u(\d+)-l(\d+)$", i)
     return (0, int(m.group(1)), int(m.group(2))) if m else (1, 0, i)
 
+def stamp(page, version):
+    """Add <meta name="lesson-version"> straight after the page's <head>."""
+    assert re.fullmatch(r"[A-Za-z0-9.-]{1,64}", version), version
+    out, n = re.subn(rb"<head[^>]*>", lambda m: m.group(0) + b'<meta name="lesson-version" content="' + version.encode() + b'">', page, count=1)
+    assert n == 1, "no <head>"
+    return out
+
 rows = []
 for lid in sorted(files, key=key):
     f = files[lid]["file"]
     if not f.endswith(".html") or not os.path.exists(os.path.join(DIST, f)):
         continue
-    shutil.copy(os.path.join(DIST, f), os.path.join(SITE, "lessons", lid + ".html"))
+    with open(os.path.join(DIST, f), "rb") as src, open(os.path.join(SITE, "lessons", lid + ".html"), "wb") as out:
+        out.write(stamp(src.read(), files[lid]["v"]))
     head = open(os.path.join(DIST, f), encoding="utf-8", errors="ignore").read(20000)
     t = re.search(r"<title>(.*?)</title>", head, re.S)
     rows.append((lid, html.escape(t.group(1).strip()) if t else lid))

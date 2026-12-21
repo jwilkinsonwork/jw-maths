@@ -1,0 +1,101 @@
+// Reads what each published lesson holds (its version, sections, slides and question ids) by opening the pages in dist/
+// in a browser, and records it in lesson_versions, so work saved from an older version can still be compared later.
+// It only reads the pages. A version already recorded is left as it was; older versions are never removed.
+//
+//   node scripts/lesson_catalogue.js --out catalogue.json            read every lesson into a file
+//   DATABASE_URL=... node scripts/lesson_catalogue.js                 read every lesson into the database
+//   ... --only u5-l1,u1-l3                                            just these
+//
+// DATABASE_URL: a platform_company login (or a local admin one). Needs Playwright with Chromium.
+import { createRequire } from "node:module";
+import { readFileSync, writeFileSync } from "node:fs";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import path from "node:path";
+import pg from "pg";
+
+const DIST = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "dist");
+const LESSON = /^u(\d+)-l\d+$/; // tests, home and Mind the Gap pages aren't lessons
+
+export async function readLessons({ dist = DIST, only = null, atOnce = 6 } = {}) {
+  const { chromium } = createRequire(import.meta.url)("playwright");
+  const files = JSON.parse(readFileSync(path.join(dist, "manifest.json"), "utf8")).files;
+  const ids = Object.keys(files).filter((id) => LESSON.test(id) && (!only || only.includes(id)));
+  const out = [];
+  const problems = [];
+  const browser = await chromium.launch();
+  try {
+    await Promise.all(Array.from({ length: atOnce }, async () => {
+      for (let id = ids.shift(); id; id = ids.shift()) {
+        const page = await browser.newPage();
+        try {
+          // nothing but the page itself loads: today's server and live database are never contacted
+          await page.route("**/*", (r) => (r.request().url().startsWith("file:") ? r.continue() : r.abort()));
+          await page.goto(`${pathToFileURL(path.join(dist, files[id].file))}#student`, { waitUntil: "domcontentloaded" });
+          await page.waitForFunction(() => { try { return slides.length > 0 && reqItems().length > 0 && document.querySelectorAll("#student .tabs button").length > 0; } catch { return false; } }, null, { timeout: 30000 });
+          const got = await page.evaluate(() => ({
+            title: L.title || document.title, build: BUILD, lesson: L.id,
+            content: {
+              sections: [...document.querySelectorAll("#student .tabs button")].map((b) => b.dataset.sec).filter(Boolean),
+              // slides have no ids of their own yet: a slide is its place in this version (the objective dividers have no title or kind)
+              slides: slides.map((s, i) => ({ key: `s${i + 1}`, kind: s.kind || null, title: s.title || null, part: s.part ?? null })),
+              questions: reqItems().map((q) => q[0]),
+            },
+          }));
+          if (got.lesson.toLowerCase() !== id) throw new Error(`the page says it is ${got.lesson}`);
+          if (new Set(got.content.questions).size !== got.content.questions.length) throw new Error("two questions share an id");
+          out.push({ id, unit: `U${LESSON.exec(id)[1]}`, version: files[id].v, title: got.title, build: got.build, content: got.content });
+        } catch (e) {
+          problems.push({ id, problem: String(e.message).split("\n")[0] });
+        } finally {
+          await page.close();
+        }
+      }
+    }));
+  } finally {
+    await browser.close();
+  }
+  return { lessons: out.sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true })), problems };
+}
+
+export async function saveCatalogue(client, lessons) {
+  let added = 0;
+  await client.query("begin");
+  try {
+    for (const l of lessons) {
+      await client.query(
+        `insert into lessons (id, unit, title, version) values ($1, $2, $3, $4)
+         on conflict (id) do update set unit = excluded.unit, title = excluded.title, version = excluded.version`, [l.id, l.unit, l.title, l.version]);
+      added += (await client.query(
+        `insert into lesson_versions (lesson_id, version, build, content) values ($1, $2, $3, $4) on conflict do nothing`,
+        [l.id, l.version, l.build, JSON.stringify(l.content)])).rowCount;
+    }
+    await client.query("commit");
+  } catch (e) {
+    await client.query("rollback");
+    throw e;
+  }
+  return added;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const arg = (n) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; };
+  const outFile = arg("--out");
+  if (!outFile && !process.env.DATABASE_URL) {
+    console.error("Give --out <file>, or set DATABASE_URL.");
+    process.exit(1);
+  }
+  const { lessons, problems } = await readLessons({ only: arg("--only")?.split(",") });
+  if (outFile) writeFileSync(outFile, JSON.stringify(lessons, null, 1));
+  if (process.env.DATABASE_URL) {
+    const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
+    await client.connect();
+    try {
+      console.log(`${await saveCatalogue(client, lessons)} new version(s) recorded.`);
+    } finally {
+      await client.end();
+    }
+  }
+  console.log(`${lessons.length} lessons read.`);
+  for (const p of problems) console.error(`NOT READ ${p.id}: ${p.problem}`);
+  if (problems.length) process.exitCode = 1;
+}

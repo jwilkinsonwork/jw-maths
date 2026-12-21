@@ -55,16 +55,24 @@ test("a school can't move its rows to another school", async () => {
   }
 });
 
+// tables whose rows server code may never delete, not even its own school's (they go only with their student or school)
+const NO_DELETE = ["lesson_save_backups"];
+
 test("a school can't change or delete another school's rows", async () => {
   for (const t of cat.standard) {
     const before = await count(db.admin, `select count(*) as n from ${t} where school_id = $1`, [B]);
     await db.app.query("begin");
     await db.app.query("select set_config('app.school_id', $1, true)", [A]);
     const u = await db.app.query(`update ${t} set created_at = created_at where school_id = $1`, [B]);
-    const d = await db.app.query(`delete from ${t} where school_id = $1`, [B]);
-    await db.app.query("commit"); // committed on purpose: nothing of B's may change
+    if (NO_DELETE.includes(t)) {
+      await rejects(db.app.query(`delete from ${t} where school_id = $1`, [B]), "42501", /permission denied/);
+      await db.app.query("rollback");
+    } else {
+      const d = await db.app.query(`delete from ${t} where school_id = $1`, [B]);
+      await db.app.query("commit"); // committed on purpose: nothing of B's may change
+      assert.equal(d.rowCount, 0, `${t}: deleted B rows`);
+    }
     assert.equal(u.rowCount, 0, `${t}: updated B rows`);
-    assert.equal(d.rowCount, 0, `${t}: deleted B rows`);
     assert.equal(await count(db.admin, `select count(*) as n from ${t} where school_id = $1`, [B]), before, `${t}: B rows changed`);
   }
 });

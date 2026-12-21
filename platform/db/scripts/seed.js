@@ -39,6 +39,7 @@ async function studentRows(c, sc, st, cls, teacher, classNote) {
   await ins(c, "sign_ins", { ...s, class_id: cls.id, what: "Opened a lesson", lesson_id: "U1-L1", minutes: 25, at: day(1, 10) });
   await ins(c, "leaving_lessons", { ...s, class_id: cls.id, lesson_id: "U1-L1", section: "p1", kind: "Another tab or app", seconds: 40, question: "a1", window_narrowed: false, left_at: day(1, 10), back_at: day(1, 11) });
   await ins(c, "lesson_progress", { ...s, lesson_id: "U1-L1", state: JSON.stringify({ qs: [], np: {} }), whiteboard: "", saved_at: day(2) });
+  await ins(c, "lesson_save_backups", { ...s, lesson_id: "U1-L1", why: "older", state: JSON.stringify({ qs: [1], np: {} }), whiteboard: "", version: "test", seen: J({ test: { tabs: ["p1"], questions: [], slides: ["s1"] } }), based_on: 0, newest_then: 1, saved_at: day(2, 8) });
   await ins(c, "handins", { ...s, class_id: cls.id, lesson_id: "U1-L1", unit: "U1", unit_title: "Sequences", lesson_title: "Number grid sequences", draft: false, summary: "7 of 9 right first time", stats: J({ rf: 7, tot: 9 }), results: J({ rf: 7, tot: 9 }), book_path: `${sc}/books/${st.id}/u1-l1.html`, handed_in_at: day(2) });
   await ins(c, "handins", { ...s, class_id: cls.id, lesson_id: "U1-L2", unit: "U1", lesson_title: "Tracking calculations", draft: true, summary: "In progress", stats: J({}), handed_in_at: day(3) });
   await ins(c, "unit_tests", { ...s, class_id: cls.id, unit: "U1", unit_name: "Sequences", attempt: 1, outcome: "finished", score: 14, out_of: 20, score_at_time_limit: 13, seconds: 1500, calculator: false, details: J([{ q: 1, ok: 1 }]), steps: J([]), started_at: day(4), ended_at: day(4, 10) });
@@ -134,6 +135,7 @@ export async function seed(c) {
     }
     for (const [id, title] of [["u1-l1", "Number grid sequences"], ["u1-l2", "Tracking calculations"], ["u1-l3", "Generalising linear sequences"]]) {
       await ins(c, "lessons", { id, year: 8, unit: "U1", title, version: "test" });
+      await ins(c, "lesson_versions", { lesson_id: id, version: "test", content: J({ sections: ["p1"], slides: [{ key: "s1", title: "Slide 1" }], questions: ["a0-green-0"] }) });
     }
     const a = await seedSchool(c, SCHOOLS[0], co);
     const b = await seedSchool(c, SCHOOLS[1], co);
