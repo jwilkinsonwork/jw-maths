@@ -1,0 +1,22 @@
+import asyncio
+from playwright.async_api import async_playwright
+JS = """() => { const out = {}; const slots = []; ['0','1'].forEach(c => ['green','yellow','red'].forEach(t => [0,1,2,3,4].forEach(i => slots.push(`${c}-${t}-${i}`))));
+  for (const s of slots) { let bad = [], n = 0, seen = new Set();
+    for (let v = 0; v < 300; v++) { const q = SIM.make(s, v); if (!q) { bad.push('null'); continue; } n++; seen.add(q.q);
+      for (const p of q.parts) { if (p.t === 'choice') continue; const x = +p.v; if (!Number.isFinite(x)) bad.push('nan ' + q.q.slice(0,40)); if (/Bearing/.test(p.label) && (x < 0 || x >= 360)) bad.push('brg ' + x); if (/Angle/.test(p.label) && (x <= 0 || x > 180)) bad.push('ang ' + x + ' ' + q.q.slice(0, 60));
+        const digits = String(q.a).replace(/−/g, '-').match(/-?\\d+/g) || []; if (!digits.some(d => +d === x)) bad.push('a≠parts ' + q.a + ' vs ' + x); }
+      if (q.graph) { try { graph(q.graph, 300); } catch (e) { bad.push('graph ' + e.message); } } }
+    out[s] = [n, seen.size, bad.slice(0, 3)]; }
+  const h = SIM.hint('1-red-2'); out.hint = !!(h && h.hint);
+  return out; }"""
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch(executable_path="/usr/bin/google-chrome"); pg = await b.new_page(); errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
+        await pg.goto("file:///home/claude/web/out_u2-l8.html#student"); await pg.wait_for_timeout(1500)
+        r = await pg.evaluate(JS)
+        for k, v in r.items(): print(k, v)
+        # extension and follow-along
+        print("ext", await pg.evaluate("['easy','medium','hard'].map(l => { const q = EXT.make ? EXT.make(l) : null; return q && [q.ans, q.q.slice(0, 50)]; })"))
+        print("errors", errs[:3]); await b.close()
+asyncio.run(main())
