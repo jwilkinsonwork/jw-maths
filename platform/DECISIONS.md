@@ -102,7 +102,7 @@ Agreed in chat with J (plan approved, with answers to six questions).
 - Today's Export: one CSV per tab of the school's records sheet, exactly the tabs and columns Code.gs writes.
 - An optional `properties.json`: the school's script properties (staff accounts, permissions, class owners, settings, class rules, holidays), **without key hashes**. The importer stops if it finds any, or any property named like a key, secret, token or password (Code.gs keeps `TEACHER_KEY` in the same store). The lessons chat adds `properties.json` to Code.gs's Export; platform work never edits Code.gs (it's the live server). Until then the importer is built and tested against a made-up one.
 - Optional: the older Hand-in log, as a CSV, into `archive`.
-- Not in step 2: book, handwriting and lesson save files (Drive), which move in step 4. Drive file ids are kept as `drive:<id>` pointers.
+- Not in step 2: book, handwriting and lesson save files (Drive), which move in their own part before the parallel run (J, 21 Dec 2026; this was to be step 4). Drive file ids are kept as `drive:<id>` pointers.
 
 **How it writes**
 - One school per run. The school's rows are written as `platform_app` with that school set, so the separation rules apply to the importer too. All or nothing.
@@ -187,7 +187,7 @@ Agreed in chat with J. Built in six parts, each tested and merged separately: 1 
 **Handing in for a student** (J; built in part 2)
 - Staff who teach the class, and the school admin, can hand in a student's last saved work on their behalf. They can't edit the student's answers.
 - Every such hand-in is recorded and shown as "handed in by [teacher]".
-- It is a permission, on by default for class teachers.
+- It is a permission, on by default for class teachers. (Now one of two separate permissions: part 2, question 6, below.)
 
 **Waiting for step 9:** Redo, Relearn, question feedback, stuck flags and tags. Until then loading a lesson returns no redo requests.
 
@@ -198,12 +198,38 @@ Agreed in chat with J. Built in six parts, each tested and merged separately: 1 
 
 **How part 1 works** (confirmed by J, 21 Dec 2026)
 - "Older" means the save started from an older copy than the one now saved. It doesn't go by the device's clock, which can be wrong.
-- The people who can recover a backup are those who can hand in for a student: the class's teachers now, and the school admin. A leader who doesn't teach the class can't.
+- The people who can recover a backup are the class's teachers now, and the school admin. A leader who doesn't teach the class can't. (It has its own permission since part 2, question 6.)
 - Recovering keeps the copy it replaces, so a recovery can be undone. Who recovered it and when is recorded.
 - **Backups are kept until the end of the academic year (31 August), then deleted; and always when the student is deleted** (J). The yearly deletion is part of the clean-up job (step 7), which must exist before the first 31 August with real data. Until then server code can't delete them.
 - When a save is refused, the page switches to the saved copy and tells the student, in J's words: "This lesson was saved on another device at [time], so you're seeing that copy. Your work from this page is safe: your teacher can get it back."
 - When the copy is one their teacher brought back, the student is told, in J's words: "Your teacher brought back this copy of your work, from [time]."
 - Work from a lesson version that isn't in the catalogue is still saved, and logged once as an error for the company.
+
+**How part 2 works: handing in and the student's book** (agreed by J, 21 Dec 2026, as 10 questions with recommendations; question 6 as J changed it)
+1. **No PDF.** A hand-in no longer makes a PDF in Drive. The printable copy is the book's own print / save as PDF button, which gains the PDF's table of every question and result (lessons chat).
+2. **Retries count once.** Each press of Hand in has an id, sent again with every retry. Pressing the button again is a new hand-in, as today.
+3. **Nothing is cut short.** Work that's too long is saved but not handed in, and the student is told: "Your work is saved, but it's too big to hand in. Please tell your teacher." The limits are 15 million characters for the book page (as today) and 1 million for the results (today they are cut off at 45,000). The company gets one error a day for each student and lesson.
+4. **Handing in from an older copy.** The work is kept as a backup and not handed in. The page switches to the newer copy with J's part 1 message, and the student presses Hand in again.
+5. **A teacher's hand-in** uses the server's own copy of the student's saved work. The teacher's page opens that work view-only and draws the book page and results from it. If the student has saved since, the teacher opens it again first. Known weak point: someone technical could alter the drawn page or results on their own computer, but the answers stored with the hand-in would show it.
+6. **Two separate permissions**, each on by default for the class's teachers and the school admin, so a school can switch off the first without losing the second:
+   - "Hand in a student's saved work for them" (key `hand-in-for`);
+   - "Bring back a student's backup copy" (key `bring-back`).
+   A permission never reaches past the classes someone teaches. A teacher's hand-in counts the same as the student's own.
+7. **Every hand-in keeps the student's answers**, with the lesson version and what was seen. Today only the book page and results are kept.
+8. **Results follow a student who changes class**, as their book does today. Class figures count the students in the class now.
+9. **Lesson titles keep their punctuation.** Code.gs strips it, so 7 lessons lose a comma or question mark. Unit titles and the summary line keep theirs too.
+10. **The old book files stay in Drive for now.** Moving them (and handwriting and lesson saves) is its own part, before the parallel run, because how the files leave Drive has to be agreed first.
+
+These follow from earlier decisions, and J was told:
+- Nobody can hand in without signing in, so "NAME NOT CHECKED" hand-ins go.
+- An in-progress copy from an out-of-date page doesn't replace a newer one.
+- Handing in doesn't mark a redo done until step 9, or feed strengths and Mind the Gap until part 4.
+- The same people can read a book as today: the student, their parent while parent access is on, the class's teachers, leaders and the school admin. Class figures are for staff only.
+- Once made, a hand-in can't be changed or deleted by the student or staff sites. It goes with the student or the school.
+
+**Part 2 changes for the lessons chat**
+- *Now, on today's pages:* put the lesson version and what was seen inside the results each hand-in already sends: `stats.version` (text) and `stats.seen` (`{ tabs, questions, slides }`, lists of ids). Code.gs needs no change, and the import reads both. None of the 108 published pages has a version yet. `src/publish.py` can add the `<meta name="lesson-version" content="...">` tag that `platform/hosting/build_site.py` adds (after working out the version); then `build_site.py` must not add a second one.
+- *For the new platform:* see "What the lesson and book pages need" in `platform/auth/README.md`.
 
 ## Feature decisions that shape the platform (15–16 Dec 2026)
 Summary only; `src/u1lib/STATE.md` has J's full wording.
@@ -217,6 +243,11 @@ Summary only; `src/u1lib/STATE.md` has J's full wording.
 - Completion requirements per level, the effort weights table and the 20% effort threshold are as recorded in STATE.md (15–16 Dec).
 
 ## Open (not decided)
+- **Three details of part 2 to confirm** (built this way, 21 Dec 2026):
+  - The school admin always has both new permissions; they can't be switched off for the admin (as with every permission).
+  - A student who has left no longer counts in class figures. Today they still do. This follows from "the students in the class now".
+  - "A hand-in can't be changed" holds for the student and staff sites. The company console could still change one, and that would be logged.
+- **How the old files leave Drive** (books, handwriting, lesson saves): to agree before that part is built.
 - **Mind the Gap's per-objective level**: the Gap tab's "Level" and "Reached" (`gap.level`, `gap.reached`) are imported on Code.gs's own internal scale (0 Emerging, 1 Expected, 2 Exceeding), one below `gap_level`'s numbers. To align when Mind the Gap's server code is built (step 4).
 - **Rest breaks in unit tests** (step 4): a student's own unit test needs to know whether they have Rest breaks, but groups are visible only with the `groups` permission. Proposed: server code reads that one fact for that student only.
 - Product name and domain (FigurEd: trademark and domain check).

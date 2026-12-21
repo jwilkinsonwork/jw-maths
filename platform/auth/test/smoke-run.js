@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
-import { signInWithProvider, googleClaims, microsoftClaims, TENANT_B } from "./harness.js";
+import { signInWithProvider, signInWithCustomToken, googleClaims, microsoftClaims, TENANT_B } from "./harness.js";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright"); // the copy installed with the browser
@@ -141,6 +141,28 @@ test("work over 1 MB through the deployed function and the Storage emulator", as
   assert.equal(s, 1200004);
   const row = (await admin.query("select storage_path from lesson_progress where student_id = 'satest002' and lesson_id = 'U2-L2'")).rows[0];
   assert.match(row.storage_path, /^testa\/saves\/satest002\/U2-L2\//);
+});
+
+test("handing in and opening the book, through the deployed function: the student, then a teacher for a student", async () => {
+  const c = await (await fetch(`${SITE}/sign-in/code`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: "acode002xx" }) })).json();
+  const me = await signInWithCustomToken(c.token);
+  const mine = async (p, body) => (await fetch(`${SITE}/api${p}`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${me}` }, body: JSON.stringify(body) })).json();
+  const chapter = (html) => ({ unit: "U2", unitTitle: "Fractions", title: "Test lesson", summary: "", html, stats: { v: 5, qs: [{ k: "a0-green-0", s: "L.O.1", r: 1, n: 1 }] } });
+  const work = { lesson: "U2-L3", state: "mine", whiteboard: "", version: "v1", base: 0, page: "smoke-page-1", seq: 1 };
+  const first = await mine("/lesson/hand-in", { ...work, id: "smoke-hand-in-1", chapter: chapter("x".repeat(15_000_000)) }); // the biggest book page allowed
+  assert.equal(first.handedIn, true, JSON.stringify(first));
+  assert.equal((await mine("/lesson/hand-in", { ...work, id: "smoke-hand-in-1", chapter: chapter("x") })).id, first.id, "the retry isn't a second hand-in");
+  assert.deepEqual((await mine("/book/unit", { unit: "U2" })).chapters.map((x) => [x.lesson, x.times.length, x.by]), [["U2-L3", 1, null]]);
+  assert.equal((await mine("/book/page", { id: first.id })).html.length, 15_000_000);
+  assert.equal((await mine("/lesson/save", { ...work, lesson: "U2-L4" })).saved, true);
+
+  const teacher = await signInWithProvider("google", googleClaims("smoke-google-1", "teacher.a@testa.example.invalid", "testa.example.invalid"));
+  const staff = async (p, body) => (await fetch(`${SITE}/api${p}`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${teacher.idToken}` }, body: JSON.stringify({ student: "satest002", ...body }) })).json();
+  const saved = await staff("/lesson/copy", { lesson: "U2-L4" });
+  const r = await staff("/lesson/hand-in-for", { lesson: "U2-L4", id: "smoke-hand-in-2", no: saved.no, version: "v1", chapter: { unit: "U2", unitTitle: "Fractions", title: "Test lesson", html: "<h3>drawn</h3>", stats: { qs: [] } } });
+  assert.equal(r.handedIn, true, JSON.stringify(r));
+  const book = await staff("/book/unit", { unit: "U2" });
+  assert.deepEqual(book.chapters.map((c) => [c.lesson, c.times.length, c.by]), [["U2-L3", 1, null], ["U2-L4", 1, "Test Teacher A"]]);
 });
 
 test("a staff account used on four devices at once is flagged, through the deployed function", async () => {

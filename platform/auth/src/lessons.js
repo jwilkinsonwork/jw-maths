@@ -7,21 +7,21 @@
 // "Older" goes by save number, not by the time on the device: a Chromebook's clock can be wrong.
 import { createHash } from "node:crypto";
 import { Refused } from "./requests.js";
-import { studentTaughtBy } from "./access.js";
+import { studentTaughtBy, mayFor } from "./access.js";
 
 const BIG = 1_000_000; // bytes: over this, the work goes to Cloud Storage and the row holds its path
 export const UNKNOWN = "unknown";
 
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
-const whole = (v) => (Number.isSafeInteger(Number(v)) && v !== null && v !== "" && Number(v) >= 0 ? Number(v) : null);
+export const wholeNumber = (v) => (Number.isSafeInteger(Number(v)) && v !== null && v !== "" && Number(v) >= 0 ? Number(v) : null);
 
-function lessonId(v) {
+export function lessonId(v) {
   const id = typeof v === "string" ? v.trim().toUpperCase() : "";
   if (!/^[A-Z0-9][A-Z0-9-]{0,19}$/.test(id)) throw new Refused(400, "lesson");
   return id;
 }
-const versionOf = (v) => (typeof v === "string" && /^[A-Za-z0-9][A-Za-z0-9.-]{0,63}$/.test(v) ? v : UNKNOWN);
-const names = (v) => (Array.isArray(v) ? [...new Set(v.filter((x) => typeof x === "string" && x && x.length <= 80 && !x.includes("\0")))].slice(0, 1000) : []);
+export const versionOf = (v) => (typeof v === "string" && /^[A-Za-z0-9][A-Za-z0-9.-]{0,63}$/.test(v) ? v : UNKNOWN);
+const names = (v) => (Array.isArray(v) ? [...new Set(v.filter((x) => typeof x === "string" && x && x.length <= 80 && !x.includes("\0") && x.isWellFormed()))].slice(0, 1000) : []);
 const seenOf = (v) => ({ tabs: names(v?.tabs), questions: names(v?.questions), slides: names(v?.slides) });
 
 // what was seen only ever grows: both lists, version by version
@@ -48,7 +48,7 @@ async function place({ ctx, files }, lesson, work) {
   return { state: null, whiteboard: null, path: await files.putSave(ctx.schoolId, ctx.personId, lesson, { state, whiteboard }) };
 }
 
-async function contents({ ctx, files }, row) {
+export async function contents({ ctx, files }, row) {
   if (!row.storage_path) return { state: row.state ?? "", whiteboard: row.whiteboard ?? "" };
   return files.getSave(ctx.schoolId, row.storage_path);
 }
@@ -93,24 +93,38 @@ async function checkVersion({ ctx, db }, lesson, version) {
 // -> { saved: true, no, savedAt } or, when it didn't become the saved copy,
 //    { saved: false, why: "older" | "late", kept: true, newest: { no, savedAt } }
 export async function save(t) {
-  const { ctx, db, files, after, input } = t;
+  const { ctx, input } = t;
   if (ctx.kind !== "student") throw new Refused(403, "students-only");
   const lesson = lessonId(input.lesson);
+  return saveCopy(t, lesson, copyOf(input));
+}
+
+// the work a page sends, as saving and handing in both take it
+export function copyOf(input) {
   if (typeof input.state !== "string" || !input.state.trim()) throw new Refused(400, "no-work");
   const version = versionOf(input.version);
   const copy = {
     state: input.state, whiteboard: typeof input.whiteboard === "string" ? input.whiteboard : "",
-    version, seen: { [version]: seenOf(input.seen) }, base: whole(input.base) ?? 0,
-    page: typeof input.page === "string" && /^[A-Za-z0-9_-]{8,64}$/.test(input.page) ? input.page : null, seq: whole(input.seq),
+    version, seen: { [version]: seenOf(input.seen) }, base: wholeNumber(input.base) ?? 0, page: pageOf(input.page), seq: wholeNumber(input.seq),
   };
   if (copy.base > 2147483647) copy.base = 0;
   copy.hash = hashOf(copy.state, copy.whiteboard);
+  return copy;
+}
+export const pageOf = (v) => (typeof v === "string" && /^[A-Za-z0-9_-]{8,64}$/.test(v) ? v : null);
 
-  // the row is made first (save 0: nothing saved yet) and locked, so two saves at once are taken one after the other
+// the row is made first (save 0: nothing saved yet) and locked, so two saves at once are taken one after the other
+export async function lockSaved({ ctx, db }, lesson) {
   await db.query(
     `insert into lesson_progress (school_id, student_id, lesson_id, save_no) values (app_school_id(), $1, $2, 0)
      on conflict (student_id, lesson_id) do nothing`, [ctx.personId, lesson]);
-  const cur = (await db.query("select * from lesson_progress where student_id = $1 and lesson_id = $2 for update", [ctx.personId, lesson])).rows[0];
+  return (await db.query("select * from lesson_progress where student_id = $1 and lesson_id = $2 for update", [ctx.personId, lesson])).rows[0];
+}
+
+export async function saveCopy(t, lesson, copy) {
+  const { ctx, db, files, after } = t;
+  const { version } = copy;
+  const cur = await lockSaved(t, lesson);
   const samePage = !!copy.page && cur.page === copy.page && copy.seq !== null && cur.page_seq !== null;
   const newSeen = JSON.stringify(mergeSeen(cur.seen, copy.seen));
 
@@ -168,11 +182,13 @@ export async function load(t) {
   }
 }
 
-// Staff (who teach the student's class, or the school admin): { student, lesson } -> the saved copy and every kept one
+// Staff who teach the student's class, and the school admin, with the "Bring back a student's backup copy" permission
+// (copies, recover, and looking at a kept copy). { student, lesson } -> the saved copy and every kept one
 export async function copies(t) {
   const { db, input } = t;
   const lesson = lessonId(input.lesson);
   const st = await studentTaughtBy(t, input.student);
+  await mayFor(t, "bring-back");
   const cur = (await db.query("select save_no, saved_at, version, recovered_at from lesson_progress where student_id = $1 and lesson_id = $2", [st.id, lesson])).rows[0];
   const kept = (await db.query(
     `select id, why, saved_at, version, recovered_at from lesson_save_backups where student_id = $1 and lesson_id = $2 order by saved_at desc`, [st.id, lesson])).rows;
@@ -188,16 +204,18 @@ const uuid = (v) => {
   return v;
 };
 
-// Staff: { student, lesson } -> the saved copy's work; with id, that kept copy's work. To look at, before bringing one back.
+// Staff: { student, lesson } -> the saved copy's work, to hand in for the student or to compare (either permission);
+// with id, that kept copy's work, to look at before bringing it back.
 export async function copy(t) {
   const { db, input } = t;
   const lesson = lessonId(input.lesson);
   const st = await studentTaughtBy(t, input.student);
+  await mayFor(t, ...(input.id ? ["bring-back"] : ["bring-back", "hand-in-for"]));
   const row = (input.id
     ? await db.query("select * from lesson_save_backups where student_id = $1 and lesson_id = $2 and id = $3", [st.id, lesson, uuid(input.id)])
     : await db.query("select * from lesson_progress where student_id = $1 and lesson_id = $2", [st.id, lesson])).rows[0];
-  if (!row) throw new Refused(404, "no-copy");
-  return { savedAt: row.saved_at, version: row.version, ...(await contents(t, row)) };
+  if (!row || row.save_no === 0) throw new Refused(404, "no-copy");
+  return { ...(input.id ? {} : { no: row.save_no }), savedAt: row.saved_at, version: row.version, ...(await contents(t, row)) };
 }
 
 // Staff: { student, lesson, id } -> that kept copy becomes the saved one, unchanged. The copy it replaces is kept too.
@@ -206,6 +224,7 @@ export async function recover(t) {
   const { ctx, db, files, input } = t;
   const lesson = lessonId(input.lesson);
   const st = await studentTaughtBy(t, input.student);
+  await mayFor(t, "bring-back");
   // the saved row first, then the kept copy: the order saves lock them in
   const cur = (await db.query("select * from lesson_progress where student_id = $1 and lesson_id = $2 for update", [st.id, lesson])).rows[0];
   const b = (await db.query("select * from lesson_save_backups where student_id = $1 and lesson_id = $2 and id = $3 for update", [st.id, lesson, uuid(input.id)])).rows[0];

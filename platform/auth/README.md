@@ -1,4 +1,4 @@
-# Platform sign-in (build step 3)
+# Platform server code (build steps 3 and 4)
 
 Firebase Auth sign-in for the multi-school platform: student and parent codes, staff Google and Microsoft accounts, and
 the company console's two-step sign-in. Decisions: `platform/DECISIONS.md`, 21 Dec 2026. The database side
@@ -20,6 +20,7 @@ Today's live sign-in (Code.gs) and the root `firebase.json` are untouched: this 
 - `src/accounts.js`: deleting sign-in accounts along with the people they belong to.
 - `src/examples.js`: step 3's example requests (`/api/me`, `/api/my-sign-ins`, `/api/report-error`, `/console/me`).
 - `src/lessons.js`: saving and loading a lesson (step 4, part 1; below). `src/access.js`: which staff may act for a student.
+- `src/handins.js`: handing in; `src/book.js`: the student's book; `src/results.js`: results and class figures, calculated as in Code.gs (step 4, part 2; below).
 - `src/files.js`: Cloud Storage, one folder per school. `storage.rules` closes it to everyone but server code.
 - `public/index.html`: a plain test page that works on the emulator only. Its wording is a placeholder.
 - `test/`: the tests below.
@@ -37,12 +38,47 @@ Every request carries the sign-in header (`Authorization: Bearer <token>`). No n
 
 - `base` is the save number the page loaded (`work.no`), then the `no` of each save. `page` is a random id made each time the page opens, and `seq` counts its saves.
 - `why: "older"`: a newer copy was saved elsewhere. If the student has done more since that save was sent, the page saves again first (so the kept copy has everything), then loads the saved copy and says: "This lesson was saved on another device at [time], so you're seeing that copy. Your work from this page is safe: your teacher can get it back." When `copy` is `recovered`, the page says: "Your teacher brought back this copy of your work, from [time]." `why: "late"`: a slow save overtaken by the same page's next one; nothing to tell.
-- Staff here means those who teach the student's class now, and the school admin. Anyone else gets 403 `not-your-student`.
+- Staff here means those who teach the student's class now, and the school admin, with the `bring-back` permission (on by default). Anyone else gets 403 `not-your-student`, or `not-allowed` if the permission is off. `/lesson/copy` without an `id` also works with `hand-in-for`.
 - Any reply that isn't 200 means the work wasn't saved: the page keeps it and tries again.
 - `version` comes from the page's `<meta name="lesson-version">`, which `platform/hosting/build_site.py` adds.
 - Over 1 MB, the work goes to a file and the row holds its path. One request can carry at most 32 MB (Cloud Run's limit).
 
 **When it's deployed:** the bucket must be in London (`europe-west2`); `FILES_BUCKET` names it if it isn't the project's default. A save that fails after its file is stored leaves that file behind; it goes with the student's other files.
+
+## Handing in and the student's book (step 4, part 2)
+
+| Request | Who | Sends | Gets |
+|---|---|---|---|
+| `POST /api/lesson/hand-in` | student | what a save sends, plus `id` and `chapter` (`unit`, `unitTitle`, `title`, `summary`, `html`, `stats`) | `handedIn: true, id, at, no` or `handedIn: false, why` |
+| `POST /api/lesson/in-progress` | student | `lesson`, `version`, `base`, `page`, `chapter` | `kept: true` or `kept: false, why` |
+| `POST /api/lesson/hand-in-for` | staff | `student`, `lesson`, `id`, `no`, `version`, `chapter` | `handedIn: true, id, at, no` or `handedIn: false, why` |
+| `POST /api/book/lessons` | anyone who may read the book | `student` (staff only) | `rows`: every hand-in and in-progress lesson |
+| `POST /api/book/unit` | same | `unit`, `student` (staff only) | Code.gs's `readBook` reply, without each page's `html`; plus `by`, `savedAt` and, for staff, `may` |
+| `POST /api/book/page` | same | `id` | `html` of that hand-in |
+
+- `id` is made when Hand in is pressed and sent again with every retry of that press.
+- `why` for a student's hand-in:
+  - `older`: newer work was saved elsewhere (`newest`). This page's work is kept as a backup. Show the newer copy with the same message as a refused save; the student presses Hand in again, with a new `id`.
+  - `too-long`: the work is saved (`no`) but not handed in. Say: "Your work is saved, but it's too big to hand in. Please tell your teacher."
+- `why` for a teacher's hand-in: `changed` (the student has saved since: open the saved work again) or `too-long`.
+- A teacher's hand-in: get the work with `/lesson/copy`, draw the book page from it view-only, then send that page with the copy's `no`. Any answers in the request are ignored.
+- **`html` comes from students' browsers. The books page must clean it and show it in a sandboxed frame, as today's does.** The server stores it as sent.
+- One request or reply can carry at most 32 MB, so a unit's pages are fetched one at a time. A request over that gets 413 from Google before this code runs: show the "too big" message, but save the work on its own first.
+- `api` runs with 1 GB of memory and 20 requests at a time, because of the size of book pages. These are first guesses, to be set by the load test (step 8).
+
+**What the lesson and book pages need** (lessons chat)
+- Lesson pages:
+  - use these addresses with the sign-in header, and send no PDF;
+  - send the same `id` on every retry;
+  - send in-progress copies with `base` and `page`;
+  - handle `older`, `too-long` and 413;
+  - replace "Open your PDF" with a link to the student's book, and reword the "Hand in and save as PDF" button (J's wording needed);
+  - add a view-only mode that draws the book page and results from saved work, for a teacher's hand-in. The live screens' mirror is close to this.
+- The books page:
+  - use these addresses, and fetch each page with `/book/page`;
+  - show "handed in by [teacher]" when `by` is set;
+  - add the PDF's table of every question and result to the printed copy;
+  - keep today's cleaning and sandboxed frame.
 
 ## Run the tests
 Needs Node 22, Java 25 (for the Storage emulator) and a local PostgreSQL 16, as in `platform/db/README.md`.
@@ -96,6 +132,14 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm run smoke
   - A page that never loaded the saved work can't blank it. A failed file store leaves the last save untouched.
   - Another student, school, class, parent or leader can't reach the work. Files can't be opened directly.
   - Deleting a student or a school removes their files and nobody else's.
+- **Handing in and the book** (`handins.test.js`).
+  - A retry counts once, one after another or six at the same instant. A whole class of ten hands in at once, each with a retry: ten hand-ins.
+  - From an older copy: not handed in, and the work is kept. Too long: not handed in, never cut, and the work is saved.
+  - A teacher's hand-in stores the server's own copy, whatever answers the request carries, and counts as the student's own.
+  - Each of the two permissions can be switched off without the other, for a role or one person.
+  - Another student, class, school or parent can't hand in for them or read their book. A parent can't while parent access is off.
+  - Results follow a student who changes class.
+- **The same as Code.gs** (`handin_codegs.test.js`): the same made-up work is handed in to the real `src/live/Code.gs` (with pretend Google services) and to this server. Every student's book, results, class figures and history must match. The only differences allowed are the agreed ones.
 - **Staff accounts that may be shared** (`staff_shared.test.js`): a fourth device within 15 minutes is flagged and never refused. A bad device id changes nothing.
 - **Deleting accounts** (`accounts.test.js`): a deleted student's leftover accounts get nothing, and are then deleted.
 - **Small parts** (`units.test.js`): network addresses, device ids, and what is read from Google's and Microsoft's tokens.

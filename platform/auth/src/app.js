@@ -5,6 +5,8 @@ import { schoolRequest, consoleRequest } from "./requests.js";
 import { send } from "./http.js";
 import * as examples from "./examples.js";
 import * as lessons from "./lessons.js";
+import * as handins from "./handins.js";
+import * as book from "./book.js";
 
 export function buildApp({ db, auth, files, config = {}, sleep }) {
   const school = { db, auth, files };
@@ -17,6 +19,12 @@ export function buildApp({ db, auth, files, config = {}, sleep }) {
     "/lesson/copies": schoolRequest(school, lessons.copies),
     "/lesson/copy": schoolRequest(school, lessons.copy),
     "/lesson/recover": schoolRequest(school, lessons.recover, { post: true }),
+    "/lesson/in-progress": schoolRequest(school, handins.inProgress, { post: true }),
+    "/lesson/hand-in": schoolRequest(school, handins.handIn, { post: true }),
+    "/lesson/hand-in-for": schoolRequest(school, handins.handInFor, { post: true }),
+    "/book/lessons": schoolRequest(school, book.lessons),
+    "/book/unit": schoolRequest(school, book.unit),
+    "/book/page": schoolRequest(school, book.page),
   };
   const consoleRoutes = {
     "/me": consoleRequest({ db, auth, config }, examples.consoleMe),

@@ -1,6 +1,7 @@
 // Cloud Storage: one folder per school, then what the file is, then the student.
 //   <school>/saves/<student>/<lesson>/<random>.json   lesson saves over 1 MB
-//   <school>/books/<student>/...                      hand-in books (step 4, part 2)
+//   <school>/books/<student>/<lesson>/<random>.html   a hand-in's (or in-progress copy's) book page
+//   <school>/books/<student>/<lesson>/<random>.json   the answers handed in with it
 //   <school>/handwriting/<student>/...
 // The database rules don't cover files, so every path is built from, or checked against, the signed-in account's school.
 import { randomUUID } from "node:crypto";
@@ -13,6 +14,7 @@ export function makeFiles(bucket) {
     return bucket().file(path);
   };
   const savePath = (schoolId, studentId, lessonId) => `${schoolId}/saves/${studentId}/${lessonId}/${randomUUID()}.json`;
+  const bookPath = (schoolId, studentId, lessonId, ext) => `${schoolId}/books/${studentId}/${lessonId}/${randomUUID()}.${ext}`;
   return {
     // each save gets a new file, never written over: the old one goes only after the database points to the new one
     async putSave(schoolId, studentId, lessonId, work) {
@@ -27,6 +29,28 @@ export function makeFiles(bucket) {
       const to = savePath(schoolId, studentId, lessonId);
       await inSchool(schoolId, path).copy(inSchool(schoolId, to));
       return to;
+    },
+    // a hand-in's book page, and the answers handed in. Kept exactly as sent: whoever shows a book page must clean it and
+    // use a sandboxed frame, as today's books page does (it comes from a student's device).
+    async putBook(schoolId, studentId, lessonId, html) {
+      const path = bookPath(schoolId, studentId, lessonId, "html");
+      await inSchool(schoolId, path).save(html, { resumable: false, contentType: "text/html; charset=utf-8" });
+      return path;
+    },
+    async putHandedIn(schoolId, studentId, lessonId, work) {
+      const path = bookPath(schoolId, studentId, lessonId, "json");
+      await inSchool(schoolId, path).save(JSON.stringify(work), { resumable: false, contentType: "application/json" });
+      return path;
+    },
+    // null when the file isn't there (or hasn't been moved from Drive yet)
+    async getBook(schoolId, path) {
+      if (!path || path.startsWith("drive:")) return null;
+      try {
+        return (await inSchool(schoolId, path).download())[0].toString("utf8");
+      } catch (e) {
+        if (e.code === 404) return null;
+        throw e;
+      }
     },
     async remove(schoolId, path) {
       await inSchool(schoolId, path).delete({ ignoreNotFound: true });
