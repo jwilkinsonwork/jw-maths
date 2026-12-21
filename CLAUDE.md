@@ -14,6 +14,7 @@ J (Jermaine Wilkinson) is a maths teacher building SucceedEd, a KS3 maths web pl
 - **Lessons** are built in a separate Claude chat, which pushes to `main`. Don't edit these unless J asks: `src/make_*.py`, `src/*.lesson.js`, `src/*.checks.js`, `src/u*lib/`, `src/*.common.js`, `src/tools/tests/test_rules.py`, `src/pmap.json`, `src/publish.py`, `src/recap_bank.json`, `dist/`.
 - **Platform move** work goes in a new top-level folder, `platform/`.
 - Always `git pull` before starting and push when done. Small, clear commits.
+- **Big files: search, don't read whole.** `src/live/Code.gs`, `src/lesson.html` and `src/home.js` are thousands of lines each. Use grep to find the functions you need and read only those ranges, or a session's context fills up before the work starts.
 
 ## Today's platform (still live; don't break it)
 - Lessons are single HTML pages built by `src/build.py <id>` and published by `src/publish.py` into `dist/` (Drive copies plus `manifest.json`). Students reach them through a Google Sites page.
