@@ -232,16 +232,53 @@ These follow from earlier decisions, and J was told:
 - *Now, on today's pages:* put the lesson version and what was seen inside the results each hand-in already sends: `stats.version` (text) and `stats.seen` (`{ tabs, questions, slides }`, lists of ids). Code.gs needs no change, and the import reads both. None of the 108 published pages has a version yet. `src/publish.py` can add the `<meta name="lesson-version" content="...">` tag that `platform/hosting/build_site.py` adds (after working out the version); then `build_site.py` must not add a second one.
 - *For the new platform:* see "What the lesson and book pages need" in `platform/auth/README.md`.
 
+**How part 3 works: when a lesson counts as complete** (agreed by J, 21 Dec 2026, as 20 questions with recommendations; questions 1, 2, 3, 7 and 11 as J answered them)
+
+What each level needs. Each rule belongs to a type of lesson section and is written once; no lesson has rules of its own. A lesson's sections are labelled with their type, colour and L.O. A section a lesson doesn't have is skipped.
+
+| Section | 0 Not set | 1 Emerging | 2 Expected | 3 Exceeding |
+|---|---|---|---|---|
+| Do Now | nothing | 50% attempted | 75% attempted | all attempted |
+| Key words | nothing | every word matched | same | same |
+| Concept check ("concept corner"), one per L.O. | nothing | every gap right | same | same |
+| Green activity and practice | nothing | set number | all | not needed |
+| Yellow activity and practice | nothing | not needed | set number | all |
+| Red activity and practice | nothing | not needed | not needed, unless switched on | set number |
+| Exit ticket A | nothing | both submitted | same | same |
+
+1. **Expected doesn't need Red by default.** The school admin and teachers can change that (J). This corrects the older line that said Expected is "all three tiers".
+2. **Mind the Gap** (J; built in part 4): a student is sent there by **either** not finishing the questions their level requires **or** getting too many wrong in the colours their level needs. This replaces the 15–16 Dec line in `src/u1lib/STATE.md` that said completion doesn't affect Mind the Gap.
+3. **Once the set number is met, unanswered questions beyond it don't count against the student.** Wrong answers still can (J).
+4. "Concept corner" is the fill-the-gaps Concept check. It's done when every gap is right, with any number of tries.
+5. Key words are done when every word is matched, with any number of tries.
+6. "Attempted" means they pressed Check with a real answer, right or wrong. A blank answer doesn't count.
+7. **Completion depends on attempts only, by default: no pass mark.** The school admin and teachers can turn a pass mark on (for example 60%), because standards vary between schools (J).
+8. A practice question is done when the student has marked their own work; seeing the answer isn't enough. From step 9 it's when their final answer is submitted. Similar questions aren't needed.
+9. Too little working never stops a question counting. The effort flag stays silent.
+10. Exit ticket A is done when both questions are submitted, right or wrong. The fix-it isn't needed.
+11. **The set number is 70% by default**, rounded up, counting both L.O.s together (5 of 6 activity questions, 4 of 5 practice). Teachers can change it (J).
+12. There is one set number per colour (Green, Yellow, Red). Each covers both activity and practice.
+13. The set numbers are their own settings, not linked to the Mind the Gap or Relearn numbers.
+14. Company default, then the school admin, then leaders and teachers if granted. The permission starts **on for teachers at school 1**, and **off at new schools** until their admin grants it. Only the company changes the Do Now percentages.
+15. A level 0 student's lesson shows "Not set" to staff and nothing to the student, and is left out of class counts.
+16. Saved work is enough: a student doesn't have to hand in to be complete. Hand-in is shown separately. "Not started" means nothing answered.
+17. **Complete stays complete.** When a level or a rule changes, unfinished lessons use the new one from then on.
+18. A lesson is judged on the version the student last worked on.
+19. A teacher's pass or fail on a question makes it done. "Excused" is its own status.
+20. Multiple choice, hinge, spot the mistake, We do, problem solving and extension aren't needed. Neither are Explore and Exit ticket B. A class with no level set is at level 1.
+
+**Every adjustable number and rule** (J, 21 Dec 2026; for the whole platform, not only part 3): it has a clear default, shows who changed it and when, and a change applies only from then on.
+
 ## Feature decisions that shape the platform (15–16 Dec 2026)
 Summary only; `src/u1lib/STATE.md` has J's full wording.
 - **Every student has two independent settings** (J, 21 Dec 2026; this replaces the 15–16 Dec "one level per student drives both"; `src/u1lib/STATE.md` was corrected on 21 Dec to match):
-  - `level` (0–3): the standard a student must reach for a lesson to count as done; falling short sends them to Mind the Gap. 0 = Not set (nothing expected), 1 = Emerging (green), 2 = Expected (all three tiers), 3 = Exceeding (yellow and red). Imported from the Students tab "Level" as stored (blank = the class's level).
+  - `level` (0–3): the standard a student must reach for a lesson to count as done; falling short sends them to Mind the Gap. 0 = Not set (nothing expected), 1 = Emerging (Green), 2 = Expected (Green and Yellow; Red only where a school or teacher switches it on), 3 = Exceeding (Yellow and Red). (Corrected 21 Dec 2026; the full rules are under "How part 3 works".) Imported from the Students tab "Level" as stored (blank = the class's level).
   - `gap_level` (0–3): the standard a student must reach to clear Mind the Gap once they've been sent there. 0 = Mind the Gap off for that student, 1 = Emerging, 2 = Expected, 3 = Exceeding. Imported from Gap targets as Target + 1; no row = 2 (Expected). Today's data has no 0: Mind the Gap can't be switched off yet; that's new-platform only.
   - They are independent: a student can be Exceeding in lessons but Emerging in Mind the Gap, or the other way round.
 - Wrong practice answers don't feed Mind the Gap; practice has its own chain (To mark → Relearn / Redo).
 - Relearn is the reteach step for practice questions; Redo is only for questions the teacher picks; a manual Redo wrong again goes to Relearn and stays there.
 - Unfinished work does not go in To redo. Teacher: a class grid of lesson statuses; student: a grid of complete / incomplete / not started.
-- Completion requirements per level, the effort weights table and the 20% effort threshold are as recorded in STATE.md (15–16 Dec).
+- Completion requirements per level: "How part 3 works" above (21 Dec 2026), which replaces the summary in STATE.md. The effort weights table and the 20% effort threshold are as recorded in STATE.md (15–16 Dec).
 
 ## Open (not decided)
 - **How the old files leave Drive** (books, handwriting, lesson saves): to agree before that part is built.
