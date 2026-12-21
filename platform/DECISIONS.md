@@ -120,6 +120,7 @@ Agreed in chat with J (plan approved, with answers to six questions).
 - Agreed 21 Dec, after the first build: staff no longer in `properties.json` are never deleted (other rows point at them), only listed. The import doesn't delete errors cleared in today's sheet (server code has no right to delete errors; the 90-day rule clears them). A current student with no open Student history row for their class gets class history from 1 September.
 
 **The retire list is a setting** (`retire`, still open); by default nothing is retired and the rows each feature holds are counted
+- **Decided 21 Dec 2026 (J): launch lean.** All six are retired at launch: Fix my mistakes, skip requests, Practise a lesson, daily auto-set, Outstanding work, book questions. Their history goes to `archive` (nothing is deleted; the old Code.gs stays in git history as a reference). Features are added back later as teachers ask for them. The real import runs with all six in `retire`; the importer's default can stay empty until a later step changes it. Step 4 does not rebuild them.
 - Retire mapping (agreed): Fix my mistakes = Question feedback kinds fix, fixans, fixmark; skip requests = kind skip; daily auto-set = Redo rows set by auto / auto:wrong; Outstanding work = Not counted; book questions = the Book questions tab; Practise a lesson = no rows of its own. **Excused is always imported, even if Outstanding work is retired**, because "what you must do" uses it. Taught is always imported (Do Now uses it). A retired feature's rows go to `archive`.
 - Levels (21 Dec 2026): `level` from the Students tab "Level" as stored (blank = the class's level, left empty); `gap_level` from Gap targets as Target + 1, no row = 2 (Expected). They are independent, so there are no conflicts to list and no level setting (`levelRule` and `levelMap` are gone; a config that still has them stops the run).
 
@@ -184,7 +185,6 @@ Summary only; `src/u1lib/STATE.md` has J's full wording.
 
 ## Open (not decided)
 - **Mind the Gap's per-objective level**: the Gap tab's "Level" and "Reached" (`gap.level`, `gap.reached`) are imported on Code.gs's own internal scale (0 Emerging, 1 Expected, 2 Exceeding), one below `gap_level`'s numbers. To align when Mind the Gap's server code is built (step 4).
-- **Retire list**: Fix my mistakes, skip requests, Practise a lesson, daily auto-set, Outstanding work, book questions. STATE.md (15–16 Dec) records them as retiring; J reopened this on 21 Dec: not decided.
 - **Revise ("My mistakes") vs Mind the Gap**: whether Revise stays.
 - **Rest breaks in unit tests** (step 4): a student's own unit test needs to know whether they have Rest breaks, but groups are visible only with the `groups` permission. Proposed: server code reads that one fact for that student only.
 - Product name and domain (FigurEd: trademark and domain check).
