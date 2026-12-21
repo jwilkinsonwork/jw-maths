@@ -129,7 +129,7 @@ Agreed in chat with J (plan approved, with answers to six questions).
 
 ## Feature decisions that shape the platform (15–16 Dec 2026)
 Summary only; `src/u1lib/STATE.md` has J's full wording.
-- **Every student has two independent settings** (J, 21 Dec 2026; this replaces the 15–16 Dec "one level per student drives both", which `src/u1lib/STATE.md` still says):
+- **Every student has two independent settings** (J, 21 Dec 2026; this replaces the 15–16 Dec "one level per student drives both"; `src/u1lib/STATE.md` was corrected on 21 Dec to match):
   - `level` (0–3): the standard a student must reach for a lesson to count as done; falling short sends them to Mind the Gap. 0 = Not set (nothing expected), 1 = Emerging (green), 2 = Expected (all three tiers), 3 = Exceeding (yellow and red). Imported from the Students tab "Level" as stored (blank = the class's level).
   - `gap_level` (0–3): the standard a student must reach to clear Mind the Gap once they've been sent there. 0 = Mind the Gap off for that student, 1 = Emerging, 2 = Expected, 3 = Exceeding. Imported from Gap targets as Target + 1; no row = 2 (Expected). Today's data has no 0: Mind the Gap can't be switched off yet; that's new-platform only.
   - They are independent: a student can be Exceeding in lessons but Emerging in Mind the Gap, or the other way round.
