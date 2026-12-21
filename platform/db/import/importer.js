@@ -62,7 +62,7 @@ export async function runImport({ app, company, school, exportBuf, propertiesBuf
   const report = {
     school, mode: dryRun ? "dry run" : "import", startedAt: new Date().toISOString(), outcome: null, stop: null,
     export: null, properties: null, handinLog: null, config: null,
-    tabs: {}, propertiesEntries: null, tables: {}, rejected: [], archived: [], warnings: [], notes: [], level: null, retire: null,
+    tabs: {}, propertiesEntries: null, tables: {}, rejected: [], archived: [], warnings: [], notes: [], levels: null, retire: null,
     earlyRows: {}, notInExport: {}, kept: [], brake: [], brakeOverride: null, checks: [], companyLog: null, accessId: null,
   };
   const stop = (why) => { report.outcome = "stopped"; report.stop = why; return report; };
@@ -282,7 +282,7 @@ function fillPlanReport(report, p) {
   report.archived = p.archived;
   report.warnings = p.warnings;
   report.notes.push(...p.notes);
-  report.level = { rule: p.config.levelRule, levelMap: p.config.levelMap, listed: p.levelList };
+  report.levels = p.levels;
   report.retire = Object.fromEntries(Object.entries(p.retireCounts).map(([f, n]) => [f, { rows: n, retired: p.config.retire.includes(f) }]));
   report.earlyRows = p.early;
 }

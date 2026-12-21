@@ -71,7 +71,7 @@ test("the report lists rejected rows by tab and row, with a reason, and never na
   assert.match(why("Mastery", 4), /Student ID not found/);
   assert.match(why("Mastery evidence", 4), /point to different students/);
   assert.match(why("Sign-ins", 4), /blank row/);
-  const text = reportText(first) + JSON.stringify(first.rejected) + JSON.stringify(first.warnings) + JSON.stringify(first.level);
+  const text = reportText(first) + JSON.stringify(first.rejected) + JSON.stringify(first.warnings) + JSON.stringify(first.levels);
   for (const n of [...NAMES, ...FILLERS.map((f) => f.name)]) for (const part of n.split(", ")) assert.ok(!text.includes(part), `the report mentions "${part}"`);
 });
 
@@ -121,15 +121,22 @@ test("hand-ins: in-progress copies, Results merged into the latest hand-in, JSON
   const cut = await one("select jsonb_typeof(stats) as t from handins where book_path = 'drive:fileDot1'");
   assert.equal(cut.t, "string");
   const arch = await all("select source, student_id from archive where school_id = $1 order by source, student_id", [C]);
-  assert.deepEqual(arch.map((a) => `${a.source} ${a.student_id}`), ["Gap targets sc0000001", "Gap targets sc0000002", "Gap targets sc0000004", "Hand-in log sc0000001", "Results sc0000002"]);
+  assert.deepEqual(arch.map((a) => `${a.source} ${a.student_id}`), ["Hand-in log sc0000001", "Results sc0000002"]);
   assert.equal((await one("select handwriting_path from book_questions where school_id = $1", [C])).handwriting_path, "drive:driveHw1");
 });
 
-test("level (open decision): by default nothing is chosen; each student with both, or a Gap target only, is listed", async () => {
-  assert.equal(first.level.rule, "list");
-  assert.deepEqual(first.level.listed.map((x) => x.student_id).sort(), [ID.bea, ID.cal, ID.eli]);
-  const lv = await all("select id, level from students where id = any($1) order by id", [[ID.bea, ID.cal, ID.eli]]);
-  assert.deepEqual(lv.map((s) => s.level), [null, null, null]);
+test("two independent settings: level from the Students tab as stored, gap_level = Gap target + 1 (no row: 2)", async () => {
+  const st = await all(`select s.id, s.level, s.gap_level, s.gap_level_set_at, f.username as gap_by, s.level_set_by_staff_id
+    from students s left join staff f on f.id = s.gap_level_set_by_staff_id where s.id = any($1) order by s.id`, [[ID.bea, ID.cal, ID.dot, ID.eli]]);
+  // Bea: Level 2, Target 1. Cal: no Level (the class's level), Target 2. Dot: neither. Eli: Level 3, Target 0 (Exceeding in lessons, Emerging in the Gap).
+  assert.deepEqual(st.map((s) => [s.id, s.level, s.gap_level, s.gap_by]), [
+    [ID.bea, 2, 2, "teacherc"], [ID.cal, null, 3, "teacherc"], [ID.dot, null, 2, null], [ID.eli, 3, 1, "teacherc"]]);
+  assert.equal(st[0].gap_level_set_at.toISOString(), "2026-11-01T10:00:00.000Z", "when and by whom the Gap target was set");
+  assert.ok(st.every((s) => s.level_set_by_staff_id === null), "the Students tab doesn't say who set the level");
+  assert.deepEqual([first.tabs["Gap targets"].imported, first.tabs["Gap targets"].archived], [3, 0], "every Gap targets row is imported: nothing to choose between");
+  assert.equal(first.level, undefined, "no conflict list");
+  assert.deepEqual(first.levels, { level: { set: 2, classLevel: 26 }, gapLevel: { fromTargets: 3, expectedByDefault: 25 } });
+  assert.match(reportText(first), /gap_level \(the Gap\): 3 from Gap targets/);
 });
 
 test("retire list (open decision): nothing retired by default; each feature's rows are counted", async () => {
@@ -258,7 +265,7 @@ test("stops before touching anything: wrong columns, staff key hashes, bad setti
   assert.match(r.stop, /holds TEACHER_KEY/);
   assert.ok(!JSON.stringify(r).includes("made-up"), "the value is never in the report");
   r = await run({ config: { levelRule: "gap" } });
-  assert.match(r.stop, /needs levelMap/);
+  assert.match(r.stop, /levelRule no longer exist/);
   r = await run({ config: { retire: ["excused"] } });
   assert.match(r.stop, /Unknown feature/);
   assert.equal(await count(db.admin, "select count(*) as n from company_access where school_id = $1", [C]), opens, "no opening for a run that stops before the database");

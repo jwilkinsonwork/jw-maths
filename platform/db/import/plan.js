@@ -5,9 +5,9 @@
 import { createHash } from "node:crypto";
 import { TABS, HANDIN_LOG, LOAD_CLASS, GAP_LV, clean, cleanCls, cleanName, nameKey, cleanUser, clsYear, STUDENT_ID } from "./codegs.js";
 
+const GAP_DEFAULT = { gap_level: 2, gap_level_set_by_staff_id: null, gap_level_set_by_label: null, gap_level_set_at: null }; // no Gap targets row: Expected
+
 export const DEFAULT_CONFIG = {
-  levelRule: "list", // list | students | gap (open decision: J)
-  levelMap: null, // { "<Students Level>": <Gap target> }, e.g. { "1": 0, "2": 1, "3": 2 } (open decision: J)
   retire: [], // features whose rows go to archive (open decision: J)
   academicYear: 2026, // today's classes go in 2026/27 (DECISIONS.md, 21 Dec 2026)
   yearStart: "2026-09-01T00:00:00.000Z", // an academic year starts on 1 September
@@ -69,19 +69,10 @@ export function uid(...parts) {
 
 export function checkConfig(c) {
   const cfg = { ...DEFAULT_CONFIG, ...(c || {}) };
+  const gone = Object.keys(c || {}).filter((k) => k === "levelRule" || k === "levelMap");
+  if (gone.length) throw new StopError(`${gone.join(" and ")} no longer exist: level and gap_level are two independent settings, so there is nothing to choose between (J, 21 Dec 2026). Take ${gone.length > 1 ? "them" : "it"} out of the config.`);
   const unknown = Object.keys(c || {}).filter((k) => !(k in DEFAULT_CONFIG));
   if (unknown.length) throw new StopError(`Unknown setting(s) in the config: ${unknown.join(", ")}`);
-  if (!["list", "students", "gap"].includes(cfg.levelRule)) throw new StopError(`levelRule must be list, students or gap (not ${cfg.levelRule})`);
-  if (cfg.levelMap !== null) {
-    const m = cfg.levelMap, seen = new Set();
-    if (typeof m !== "object" || Array.isArray(m)) throw new StopError("levelMap must be an object like { \"1\": 0, \"2\": 1, \"3\": 2 }");
-    for (const [k, v] of Object.entries(m)) {
-      if (!/^[0-3]$/.test(k) || ![0, 1, 2].includes(v)) throw new StopError(`levelMap: "${k}": ${v} isn't a Students Level (0-3) matched to a Gap target (0-2)`);
-      if (seen.has(v)) throw new StopError(`levelMap: two Levels match Gap target ${v}; each target may match one Level`);
-      seen.add(v);
-    }
-  }
-  if (cfg.levelRule === "gap" && !cfg.levelMap) throw new StopError("levelRule gap needs levelMap (which Level each Gap target means)");
   if (!Array.isArray(cfg.retire)) throw new StopError("retire must be a list");
   const bad = cfg.retire.filter((f) => !(f in RETIRE_FEATURES));
   if (bad.length) throw new StopError(`Unknown feature(s) in retire: ${bad.join(", ")}. Known: ${Object.keys(RETIRE_FEATURES).join(", ")}`);
@@ -378,7 +369,7 @@ export function plan({ school, exp, props = null, handinLog = null, config, bloc
   const codeOwner = new Map(); // a code may belong to one student only
   for (const [id, x] of currentIds) {
     if (blocked.has(id)) { reject(x.rec, `student not imported: ${blocked.get(id)}`); continue; }
-    put(x.rec, "students", [], { id, name: x.name, level: null, level_set_by_staff_id: null, level_set_by_label: null, level_set_at: null, email: null, left_at: null });
+    put(x.rec, "students", [], { id, name: x.name, level: null, level_set_by_staff_id: null, level_set_by_label: null, level_set_at: null, ...GAP_DEFAULT, email: null, left_at: null });
     if (x.code && codeOwner.has(x.code)) { warn(x.rec, `book code already used on row ${codeOwner.get(x.code)}: not kept for this student`); x.code = ""; }
     if (x.code) codeOwner.set(x.code, x.rec.row);
     if (x.code) {
@@ -419,11 +410,11 @@ export function plan({ school, exp, props = null, handinLog = null, config, bloc
     const last = list.slice().sort((a, b) => (a.from < b.from ? -1 : 1)).pop();
     const leftAt = list.map((h) => h.until || h.from).sort().pop();
     if (list.some((h) => !h.until)) warn(last.rec, "student isn't in Classes but has an open Student history row: marked as left");
-    T("students").set(id, { id, school_id: school, name: last.name, level: null, level_set_by_staff_id: null, level_set_by_label: null, level_set_at: null, email: null, left_at: leftAt });
+    T("students").set(id, { id, school_id: school, name: last.name, level: null, level_set_by_staff_id: null, level_set_by_label: null, level_set_at: null, ...GAP_DEFAULT, email: null, left_at: leftAt });
   }
   const studentRow = (id) => T("students").get(id);
 
-  // =============== Students tab and Gap targets: groups, parent code, email, level ===============
+  // =============== Students tab and Gap targets: groups, parent code, email, level, gap_level ===============
   const extras = new Map();
   for (const { rec, v } of rowsOf("Students")) {
     const cls = cleanCls(v.Class);
@@ -464,47 +455,23 @@ export function plan({ school, exp, props = null, handinLog = null, config, bloc
     const id = student(rec, v.Class, v.Name, null);
     if (!id) continue;
     if (targets.has(id)) reject(targets.get(id).rec, `replaced by row ${rec.row} (a later row for the same student)`);
-    const t = Math.max(0, Math.min(2, Math.round(+v.Target || 0))); // as Code.gs reads it
+    let t = Math.max(0, Math.min(2, +v.Target || 0)); // as Code.gs reads it
+    if (!["0", "1", "2"].includes(v.Target.trim())) { t = Math.round(t); warn(rec, `Target isn't 0, 1 or 2: read as Code.gs reads it (${t})`); }
     targets.set(id, { rec, v, target: t, at: opt(rec, v, "Updated"), by: by(v.By) });
   }
 
-  // level: the open decision. Students "Level" is 0-3 (stored as it is); Gap "Target" is 0-2. levelMap says which match.
-  const levelList = [];
-  const map = cfg.levelMap;
-  const targetOf = (lv) => (map && map[String(lv)] !== undefined ? map[String(lv)] : undefined);
-  const levelOf = (t) => { if (!map) return undefined; const k = Object.keys(map).filter((x) => map[x] === t); return k.length === 1 ? +k[0] : undefined; };
-  const ids = new Set([...extras.keys(), ...targets.keys()]);
-  for (const id of ids) {
-    const s = studentRow(id), S = extras.has(id) ? extras.get(id).level : null, G = targets.get(id);
-    const setLevel = (lv, fromGap) => {
-      s.level = lv;
-      if (fromGap) { s.level_set_by_staff_id = G.by.staff; s.level_set_by_label = G.by.label; s.level_set_at = G.at; }
-    };
-    const useG = () => { // the Gap targets row's level is used: it's imported (merged into students.level)
-      G.rec.outcome = "imported"; G.rec.table = "students"; G.rec.reason = null;
-    };
-    const keepG = (why) => archive(G.rec, [id], { student_id: id, class_id: classId(G.v.Class), cells: G.v }, why);
-    if (S !== null) setLevel(S, false);
-    if (!G) continue;
-    const mappedG = levelOf(G.target);
-    if (S === null) { // only the Gap target is set
-      if (mappedG !== undefined) { setLevel(mappedG, true); useG(); }
-      else { keepG("Gap target only: no agreed levelMap to turn it into a Level"); levelList.push({ student_id: id, students_level: null, gap_target: G.target, why: "Gap target only; no levelMap" }); }
-      continue;
-    }
-    const agree = map ? targetOf(S) === G.target : undefined;
-    if (agree === true) { useG(); continue; }
-    const why = agree === false ? "Level and Gap target disagree" : "both set; can't compare without levelMap";
-    if (cfg.levelRule === "list") {
-      s.level = null;
-      keepG(why);
-      levelList.push({ student_id: id, students_level: S, gap_target: G.target, why });
-    } else if (cfg.levelRule === "students") {
-      keepG(`${why}: levelRule students keeps the Students Level`);
-    } else { // gap
-      if (mappedG !== undefined) { setLevel(mappedG, true); useG(); }
-      else { s.level = null; keepG(`${why}: no Level matches this Gap target`); levelList.push({ student_id: id, students_level: S, gap_target: G.target, why: "no Level matches this Gap target" }); }
-    }
+  // two independent settings per student (J, 21 Dec 2026); they never conflict
+  //   level (0-3): the Students tab "Level", as stored; blank = the class's level (left empty)
+  //   gap_level (0-3): Gap targets "Target" + 1; no row = 2 (Expected)
+  const levels = { level: { set: 0, classLevel: 0 }, gapLevel: { fromTargets: 0, expectedByDefault: 0 } };
+  for (const [id, x] of extras) if (x.level !== null) studentRow(id).level = x.level;
+  for (const [id, g] of targets) {
+    Object.assign(studentRow(id), { gap_level: g.target + 1, gap_level_set_by_staff_id: g.by.staff, gap_level_set_by_label: g.by.label, gap_level_set_at: g.at });
+    g.rec.outcome = "imported"; g.rec.table = "students"; g.rec.reason = null;
+  }
+  for (const s of T("students").values()) {
+    s.level === null ? levels.level.classLevel++ : levels.level.set++;
+    targets.has(s.id) ? levels.gapLevel.fromTargets++ : levels.gapLevel.expectedByDefault++;
   }
 
   // =============== everything else ===============
@@ -847,7 +814,7 @@ export function plan({ school, exp, props = null, handinLog = null, config, bloc
   for (const r of recs) if (r.outcome !== "rejected" && r.at && r.at < yearStart) early[r.tab] = (early[r.tab] || 0) + 1;
 
   return {
-    config: cfg, tables, companyLog, recs, propRecs, tabCounts, propCounts, warnings, notes, levelList, retireCounts,
+    config: cfg, tables, companyLog, recs, propRecs, tabCounts, propCounts, warnings, notes, levels, retireCounts,
     archiveSources: [...archiveSources], propsGiven, handinLogGiven: !!handinLog, early, ownerUser, keepSources,
     rejected: allRecs.filter((r) => r.outcome === "rejected").map((r) => ({ tab: r.tab, row: r.row, reason: r.reason })),
     archived: allRecs.filter((r) => r.outcome === "archived").map((r) => ({ tab: r.tab, row: r.row, reason: r.reason || "no table of its own" })),

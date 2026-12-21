@@ -1,5 +1,5 @@
-// Build step 2: the importer's two open decisions as settings (level rule, retire list), each on its own made-up school.
-// The fixture's levels: Bea Students Level 2 + Gap target 1; Eli Level 3 + target 0; Cal no Level + target 2.
+// Build step 2: a student's two independent levels, and the retire list (an open decision, as a setting), each on its own made-up school.
+// The fixture: Bea Students Level 2 + Gap target 1; Eli Level 3 + target 0; Cal no Level + target 2.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { setupDb, count } from "./helpers.js";
@@ -17,44 +17,40 @@ const run = (x, config, o = {}) => runImport({
   brakeOverride: o.brakeOverride === undefined ? null : o.brakeOverride,
 });
 const levels = async (x) => Object.fromEntries((await db.admin.query(
-  "select id, level from students where school_id = $1 and id = any($2)", [`test${x}`, [1, 2, 4].map((n) => `s${x}000000${n}`)])).rows
-  .map((s) => [{ 1: "bea", 2: "cal", 4: "eli" }[s.id.slice(-1)], s.level]));
-const listed = (r) => r.level.listed.map((l) => `${l.student_id.slice(-1)} ${l.why}`).sort();
-const gapArchived = (x) => count(db.admin, "select count(*) as n from archive where school_id = $1 and source = 'Gap targets'", [`test${x}`]);
-const MAP = { 1: 0, 2: 1, 3: 2 }; // an example only: J hasn't agreed which Level each Gap target means
+  "select id, level, gap_level from students where school_id = $1 and id = any($2)", [`test${x}`, [1, 2, 4].map((n) => `s${x}000000${n}`)])).rows
+  .map((s) => [{ 1: "bea", 2: "cal", 4: "eli" }[s.id.slice(-1)], [s.level, s.gap_level]]));
 
-test("level, list (the default) with a levelMap: what agrees is imported, the rest is listed and left blank", async () => {
-  const r = await run("e", { levelMap: MAP });
-  assert.equal(r.outcome, "saved", r.stop);
-  assert.deepEqual(await levels("e"), { bea: 2, cal: 3, eli: null });
-  assert.deepEqual(listed(r), ["4 Level and Gap target disagree"]);
-  assert.equal(await gapArchived("e"), 1, "only Eli's Gap target row is kept in archive");
-  const cal = (await db.admin.query("select level_set_by_label, s.username from students left join staff s on s.id = level_set_by_staff_id where students.id = 'se0000002'")).rows[0];
-  assert.equal(cal.username, "teacherc", "a level from the Gap target keeps who set it");
-});
-
-test("level, students: the Students Level wins; a Gap target alone is still listed without a levelMap", async () => {
-  const r = await run("f", { levelRule: "students" });
-  assert.equal(r.outcome, "saved", r.stop);
-  assert.deepEqual(await levels("f"), { bea: 2, cal: null, eli: 3 });
-  assert.deepEqual(listed(r), ["2 Gap target only; no levelMap"]);
-  assert.equal(await gapArchived("f"), 3, "every Gap target row is kept in archive");
-});
-
-test("level, gap: the Gap target wins, through the levelMap", async () => {
-  const r = await run("g", { levelRule: "gap", levelMap: MAP });
-  assert.equal(r.outcome, "saved", r.stop);
-  assert.deepEqual(await levels("g"), { bea: 2, cal: 3, eli: 1 });
-  assert.deepEqual(listed(r), []);
-  assert.equal(await gapArchived("g"), 0);
-});
-
-test("level: Students Level values are stored as they are (0-3), never relabelled", async () => {
-  const tabs = asSchool(baseTabs(), "h");
+test("level 0 is kept as 0 (Not set); cells that aren't valid are listed as warnings and read as Code.gs reads them", async () => {
+  const tabs = asSchool(baseTabs(), "e");
   tabs.Students[1][5] = 0; // Eli: Level 0
-  const r = await run("h", { levelRule: "students" }, { tabs });
+  tabs.Students[2][5] = 4; // Cal: Level 4 (not 0-3)
+  tabs["Gap targets"][0][2] = ""; // Bea: blank Target (Code.gs reads 0)
+  tabs["Gap targets"][2][2] = 7; // Cal: Target 7 (Code.gs reads 2)
+  const r = await run("e", {}, { tabs });
   assert.equal(r.outcome, "saved", r.stop);
-  assert.equal((await levels("h")).eli, 0);
+  assert.deepEqual(await levels("e"), { bea: [2, 1], cal: [null, 3], eli: [0, 1] }, "[level, gap_level]");
+  const w = r.warnings.filter((x) => ["Students", "Gap targets"].includes(x.tab)).map((x) => `${x.tab} ${x.row}: ${x.what}`);
+  assert.deepEqual(w, ["Students 4: Level isn't a whole number from 0 to 3: not imported",
+    "Gap targets 2: Target isn't 0, 1 or 2: read as Code.gs reads it (0)", "Gap targets 4: Target isn't 0, 1 or 2: read as Code.gs reads it (2)"]);
+});
+
+test("a later run changes each setting on its own", async () => {
+  const tabs = asSchool(baseTabs(), "e");
+  tabs["Gap targets"][0][2] = 2; // Bea: Target 2 -> gap_level 3; her Level stays 2
+  tabs["Gap targets"].splice(1, 1); // Eli's Gap targets row gone: back to Expected
+  const r = await run("e", {}, { tabs });
+  assert.equal(r.outcome, "saved", r.stop);
+  assert.deepEqual(await levels("e"), { bea: [2, 3], cal: [null, 3], eli: [3, 2] }, "[level, gap_level]");
+  const eli = (await db.admin.query("select gap_level_set_by_staff_id, gap_level_set_by_label, gap_level_set_at from students where id = 'se0000004'")).rows[0];
+  assert.deepEqual(eli, { gap_level_set_by_staff_id: null, gap_level_set_by_label: null, gap_level_set_at: null });
+});
+
+test("levelRule and levelMap are gone: a config with either stops before touching anything", async () => {
+  for (const config of [{ levelRule: "list" }, { levelMap: { 1: 0 } }]) {
+    const r = await run("e", config);
+    assert.equal(r.outcome, "stopped");
+    assert.match(r.stop, /no longer exist: level and gap_level are two independent settings/);
+  }
 });
 
 test("retire list: a retired feature's rows go to archive; Excused, Taught and other feedback stay", async () => {
@@ -77,7 +73,7 @@ test("retire list: a retired feature's rows go to archive; Excused, Taught and o
 });
 
 test("retiring a feature after an earlier import: its rows move to archive (a few rows go through the brake)", async () => {
-  const r = await run("e", { levelMap: MAP, retire: ["book-questions"] });
+  const r = await run("e", { retire: ["book-questions"] });
   assert.equal(r.outcome, "saved", r.stop);
   assert.equal(r.tables.book_questions.removed, 1);
   assert.deepEqual(r.kept, [], "moved to archive, so not kept");

@@ -4,7 +4,7 @@ export function reportText(r) {
   const line = (s = "") => out.push(s);
   line(`Import of school ${r.school}: ${r.outcome}${r.stop ? `\n  ${r.stop}` : ""}`);
   line(`Started ${r.startedAt}. Export ${r.export ? r.export.sha256.slice(0, 12) : "-"}; properties.json ${typeof r.properties === "string" ? r.properties : r.properties ? r.properties.sha256.slice(0, 12) : "-"}; Hand-in log ${typeof r.handinLog === "string" ? r.handinLog : r.handinLog ? `${r.handinLog.rows} rows` : "-"}.`);
-  if (r.config) line(`Settings: levelRule ${r.config.levelRule}; levelMap ${r.config.levelMap ? JSON.stringify(r.config.levelMap) : "not set"}; retire ${r.config.retire.length ? r.config.retire.join(", ") : "nothing"}.`);
+  if (r.config) line(`Settings: retire ${r.config.retire.length ? r.config.retire.join(", ") : "nothing"}.`);
   if (Object.keys(r.tabs || {}).length) {
     line();
     line("Every source row (imported + archived + rejected = rows in the tab):");
@@ -36,10 +36,11 @@ export function reportText(r) {
   line();
   line(`Checks: ${(r.checks || []).length - failed.length} passed, ${failed.length} failed.`);
   for (const c of failed) line(`  FAILED ${c.check}: expected ${c.expected}, found ${c.found}`);
-  if (r.level) {
+  if (r.levels) {
     line();
-    line(`Level (open decision; levelRule ${r.level.rule}): ${r.level.listed.length} student(s) listed for you.`);
-    for (const x of r.level.listed) line(`  ${x.student_id}: Students Level ${x.students_level ?? "not set"}, Gap target ${x.gap_target}. ${x.why}`);
+    line("Levels (two independent settings per student):");
+    line(`  level (lessons):     ${r.levels.level.set} set in the Students tab, ${r.levels.level.classLevel} follow their class's level`);
+    line(`  gap_level (the Gap): ${r.levels.gapLevel.fromTargets} from Gap targets (Target + 1), ${r.levels.gapLevel.expectedByDefault} Expected (no Gap targets row)`);
   }
   if (r.retire) {
     line();
