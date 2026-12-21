@@ -85,7 +85,7 @@ async function seedSchool(c, S, co) {
   for (let i = 0; i < S.names.length; i++) {
     const n = String(i + 1).padStart(3, "0");
     const cls = i < 6 ? c8 : c7;
-    const st = await ins(c, "students", { id: `s${S.l}test${n}`, school_id: sc, name: S.names[i], level: i % 4, level_set_by_staff_id: teacher.id, level_set_at: day(1), email: i === 0 ? `pupil.${S.l}${n}@example.invalid` : null });
+    const st = await ins(c, "students", { id: `s${S.l}test${n}`, school_id: sc, name: S.names[i], level: i % 4, level_set_by_staff_id: teacher.id, level_set_at: day(1), gap_level: (i + 2) % 4, gap_level_set_by_staff_id: teacher.id, gap_level_set_at: day(1), email: i === 0 ? `pupil.${S.l}${n}@example.invalid` : null });
     st.cls = cls;
     students.push(st);
     await ins(c, "student_codes", { school_id: sc, student_id: st.id, sign_in_code: `${S.l}code${n}xx`, parent_code: `${S.l}prnt${n}xx` });
@@ -106,7 +106,7 @@ async function seedSchool(c, S, co) {
   const classNote = await ins(c, "notes", { school_id: sc, class_id: c8.id, text: "Homework is on the board.", needs_answer: false, sent_by_staff_id: teacher.id, sent_at: day(4) });
   await ins(c, "errors", { school_id: sc, staff_id: teacher.id, place: "staff", version: "test", message: "Staff page test error", at: day(4) });
   await ins(c, "archive", { school_id: sc, class_id: c8.id, source: "Hand-in log", row: J({ Lesson: "U1-L1", Class: "8X2", Handed: 24 }) });
-  await ins(c, "import_runs", { school_id: sc, export_sha256: "made-up", config: J({ levelRule: "list", retire: [] }), counts: J({ tabs: {} }), ran_at: day(13) });
+  await ins(c, "import_runs", { school_id: sc, export_sha256: "made-up", config: J({ retire: [] }), counts: J({ tabs: {} }), ran_at: day(13) });
 
   // the first two students have rows in every student table
   await studentRows(c, sc, rich, rich.cls, teacher, classNote);
