@@ -53,7 +53,7 @@ IMPORT_APP_URL=postgres://platform_test_app:local-test-only@localhost:5432/platf
 - `--dry-run` does everything inside a transaction and rolls it back. It can't add a school.
 - `--brake-override "<reason>"` lets a deliberate run past the brake (e.g. retiring a feature). It needs a reason, which is recorded in `import_runs.brake_override` and in the run's `company_log` entry.
 - `--properties`, `--handin-log` and `--config` are optional. The report (text and JSON) goes to `--report-dir` (default `import-reports/`, not committed: it can hold staff usernames). Exit code 0 means saved (or a dry run that passed); 1 means stopped, nothing saved.
-- `--config` is a JSON file: `levelRule` (`list`, the default, `students` or `gap`), `levelMap` (e.g. `{"1": 0, "2": 1, "3": 2}`: which Students Level each Gap target means; not agreed yet), `retire` (features whose rows go to archive: `fix-my-mistakes`, `skip-requests`, `daily-auto-set`, `outstanding-work`, `book-questions`, `practise-a-lesson`), `academicYear`, `yearStart`.
+- `--config` is a JSON file: `retire` (features whose rows go to archive: `fix-my-mistakes`, `skip-requests`, `daily-auto-set`, `outstanding-work`, `book-questions`, `practise-a-lesson`), `academicYear`, `yearStart`.
 
 **properties.json** (to be added to the Export by the lessons chat): one JSON object holding only these script properties for the school being exported, under their plain names (without the `S|<school>|` prefix): `ACCOUNTS`, `OWNER_USER`, `PERMS`, `CLASS_OWNERS`, `SETTINGS`, `CLASS_RULES`, `HOLIDAYS`. A value may be the stored JSON text or the parsed value. `ACCOUNTS` entries must not have `s` or `h` (key hashes), and no property named like a key, secret, token or password may be in the file: the run stops before touching the database if either is there. Any other property is listed as rejected.
 
@@ -65,7 +65,7 @@ IMPORT_APP_URL=postgres://platform_test_app:local-test-only@localhost:5432/platf
 5. The brake: if the removals would take more than 5% of a table's rows for the school and more than 20 rows, the run stops and nothing is saved, unless it was given `--brake-override` with a reason.
 6. Checks that every row it planned is in the database and that no row it made is left over (except those kept), then saves and records the run in `import_runs`.
 
-The Students Level of a listed student (level rule not agreed) isn't stored; it is in the report, and a later run with an agreed rule sets it.
+Levels: `students.level` comes from the Students tab "Level" as stored (blank = the class's level, left empty) and `students.gap_level` from Gap targets as Target + 1 (no row = 2). They are independent settings, so nothing is compared.
 
 ## Adding a table
 1. Add a new migration file. Give the table `school_id text not null references schools (id) on delete cascade`.

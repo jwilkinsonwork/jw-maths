@@ -64,7 +64,7 @@ Agreed in chat with J (two rounds of review, then "Approved, with these changes"
 - **Step 3 requirement:** sign-in limits wrong guesses for every code, device and network (slow down, then lock, and log).
 - Student groups (PP, SEND, EAL, HA, Rest breaks) are sensitive. They live in their own table (`student_groups`), visible only to staff with a specific permission: key `groups`, shown as "See and change student groups (PP, SEND, EAL, HA, Rest breaks)" (agreed after the build).
 - `students.email` is kept. Today it is used only for "Forgot my code" reset emails; teachers (own classes) and the school admin enter it.
-- One `level` per student. Its values are not fixed yet: a rule is added in a later migration once J confirms them.
+- Two independent settings per student, `level` and `gap_level` (corrected 21 Dec 2026; migration 0009). See "Feature decisions" below.
 - "by" columns hold a staff id; when old text can't be matched to a staff account (or the student sent it), it is kept in a `…_label` column.
 - Lesson ids and objectives (`U14-L10#1`) are plain text, not checked against the lessons table.
 - Statistics, state and details are stored as JSON. Saved progress is stored exactly as the page sends it; over 1 MB goes to Cloud Storage with a pointer. Hand-in books and handwriting go to Cloud Storage. Notepad ink stays in the table.
@@ -119,9 +119,9 @@ Agreed in chat with J (plan approved, with answers to six questions).
 - **Brake override:** a deliberate run (e.g. retiring a feature) can be let through with an override that must give a reason. The reason is recorded in `import_runs` (`brake_override`) and in the run's `company_log` entry.
 - Agreed 21 Dec, after the first build: staff no longer in `properties.json` are never deleted (other rows point at them), only listed. The import doesn't delete errors cleared in today's sheet (server code has no right to delete errors; the 90-day rule clears them). A current student with no open Student history row for their class gets class history from 1 September.
 
-**The two open decisions are settings** (`levelRule`, `retire`); by default the importer lists, it doesn't choose
+**The retire list is a setting** (`retire`, still open); by default nothing is retired and the rows each feature holds are counted
 - Retire mapping (agreed): Fix my mistakes = Question feedback kinds fix, fixans, fixmark; skip requests = kind skip; daily auto-set = Redo rows set by auto / auto:wrong; Outstanding work = Not counted; book questions = the Book questions tab; Practise a lesson = no rows of its own. **Excused is always imported, even if Outstanding work is retired**, because "what you must do" uses it. Taught is always imported (Do Now uses it). A retired feature's rows go to `archive`.
-- Level: see Open.
+- Levels (21 Dec 2026): `level` from the Students tab "Level" as stored (blank = the class's level, left empty); `gap_level` from Gap targets as Target + 1, no row = 2 (Expected). They are independent, so there are no conflicts to list and no level setting (`levelRule` and `levelMap` are gone; a config that still has them stops the run).
 
 **Company-wide errors list**
 - The company sees every school's errors in one list (`company_errors`) without opening a school: **school, place, version, message, device and time only**. No detail, no student or staff link.
@@ -129,14 +129,17 @@ Agreed in chat with J (plan approved, with answers to six questions).
 
 ## Feature decisions that shape the platform (15–16 Dec 2026)
 Summary only; `src/u1lib/STATE.md` has J's full wording.
-- Categories Bronze/Silver/Gold are renamed and merged with the Mind the Gap target level: one level per student drives both (the labels are still to be confirmed: see Open).
+- **Every student has two independent settings** (J, 21 Dec 2026; this replaces the 15–16 Dec "one level per student drives both", which `src/u1lib/STATE.md` still says):
+  - `level` (0–3): the standard a student must reach for a lesson to count as done; falling short sends them to Mind the Gap. 0 = Not set (nothing expected), 1 = Emerging (green), 2 = Expected (all three tiers), 3 = Exceeding (yellow and red). Imported from the Students tab "Level" as stored (blank = the class's level).
+  - `gap_level` (0–3): the standard a student must reach to clear Mind the Gap once they've been sent there. 0 = Mind the Gap off for that student, 1 = Emerging, 2 = Expected, 3 = Exceeding. Imported from Gap targets as Target + 1; no row = 2 (Expected). Today's data has no 0: Mind the Gap can't be switched off yet; that's new-platform only.
+  - They are independent: a student can be Exceeding in lessons but Emerging in Mind the Gap, or the other way round.
 - Wrong practice answers don't feed Mind the Gap; practice has its own chain (To mark → Relearn / Redo).
 - Relearn is the reteach step for practice questions; Redo is only for questions the teacher picks; a manual Redo wrong again goes to Relearn and stays there.
 - Unfinished work does not go in To redo. Teacher: a class grid of lesson statuses; student: a grid of complete / incomplete / not started.
 - Completion requirements per level, the effort weights table and the 20% effort threshold are as recorded in STATE.md (15–16 Dec).
 
 ## Open (not decided)
-- **Level values and labels**: no fixed list yet. Today's data has the Students "Level" (0–3, class default in class rules) and Gap targets "Target" (0–2). The import rule when they disagree waits on J (step 2; still undecided on 21 Dec: keep the default). The importer has it as settings: `levelRule` (list, the default / students / gap) and `levelMap` (which Level matches which Target; not set by default, so nothing is compared). Built for now: `students.level` keeps the Students tab's 0–3 value exactly as stored; in list mode a Gap target is only used when `levelMap` is set and it agrees, otherwise the student is listed.
+- **Mind the Gap's per-objective level**: the Gap tab's "Level" and "Reached" (`gap.level`, `gap.reached`) are imported on Code.gs's own internal scale (0 Emerging, 1 Expected, 2 Exceeding), one below `gap_level`'s numbers. To align when Mind the Gap's server code is built (step 4).
 - **Retire list**: Fix my mistakes, skip requests, Practise a lesson, daily auto-set, Outstanding work, book questions. STATE.md (15–16 Dec) records them as retiring; J reopened this on 21 Dec: not decided.
 - **Revise ("My mistakes") vs Mind the Gap**: whether Revise stays.
 - **Rest breaks in unit tests** (step 4): a student's own unit test needs to know whether they have Rest breaks, but groups are visible only with the `groups` permission. Proposed: server code reads that one fact for that student only.
