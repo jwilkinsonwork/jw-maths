@@ -164,6 +164,9 @@ begin
     return null; -- the school itself is being deleted
   end if;
   r := case when tg_op = 'DELETE' then to_jsonb(old) else to_jsonb(new) end;
+  if r ->> 'school_id' is distinct from v_school then
+    return null; -- not this school's row (an error reported before sign-in has no school)
+  end if;
   if tg_table_name = 'students' then
     v_student := r ->> 'id';
     v_row := r ->> 'id';

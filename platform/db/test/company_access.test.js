@@ -31,6 +31,29 @@ test("without opening a school, the company sees nothing in any school table (se
   await rejects(db.company.query("insert into marks select * from jsonb_populate_record(null::marks, $1::jsonb)", [row]), "42501", RLS);
 });
 
+test("errors: the company sees those with no school at any time, a school's only while it is open; clearing one is logged", async () => {
+  const bySchool = async () => (await db.company.query(
+    "select coalesce(school_id, 'none') as s, count(*)::int as n from errors group by 1 order by 1")).rows;
+  const all = (await db.admin.query("select coalesce(school_id, 'none') as s, count(*)::int as n from errors group by 1 order by 1")).rows;
+  const none = all.find((r) => r.s === "none");
+  assert.ok(none && all.some((r) => r.s === A) && all.some((r) => r.s === B), "test data has errors with no school, in A and in B");
+  assert.deepEqual(await bySchool(), [none], "nothing open: only errors with no school");
+  assert.equal((await db.company.query("delete from errors where school_id is not null")).rowCount, 0, "nothing open: can't clear a school's errors");
+  await db.company.query("begin");
+  try {
+    const id = (await db.company.query("select open_school($1, $2, 'Test') as id", [A, co])).rows[0].id;
+    assert.deepEqual(await bySchool(), all.filter((r) => r.s === A || r.s === "none"), "A open: A's errors and those with no school, not B's");
+    assert.equal((await db.company.query("delete from errors where school_id = $1", [B])).rowCount, 0, "A open: can't clear B's errors");
+    const cleared = (await db.company.query("delete from errors where school_id = $1 returning id", [A])).rows.map((r) => r.id).sort();
+    await db.company.query("delete from errors where school_id is null");
+    const log = (await db.company.query("select row_id from company_log where access_id = $1 and table_name = 'errors' and action = 'delete' order by row_id", [id])).rows.map((r) => r.row_id);
+    assert.ok(cleared.length > 0);
+    assert.deepEqual(log, cleared, "each of A's errors cleared is logged; errors with no school are no school's data");
+  } finally {
+    await db.company.query("rollback");
+  }
+});
+
 test("opening needs a reason, a real school and a company user", async () => {
   await rejects(db.company.query("select open_school($1, $2, '  ')", [A, co]), "22023", /reason/);
   await rejects(db.company.query("select open_school('nosuch', $1, 'x')", [co]), "22023", /No such school/);
@@ -128,8 +151,7 @@ test("the company deleting a student logs it and each row removed with it, none 
     const id = (await db.company.query("select open_school($1, $2, 'Test') as id", [A, co])).rows[0].id;
     const st = db.data.a.second.id; // has rows in every student table
     const rows = {};
-    // only tables with the change log (errors, company_log and company_access are kept apart)
-    for (const t of cat.studentTables.filter((x) => cat.standard.includes(x))) {
+    for (const t of cat.studentTables.filter((x) => x !== "company_log")) {
       const n = await count(db.admin, `select count(*) as n from ${t} where student_id = $1`, [st]);
       if (n) rows[t] = n;
     }

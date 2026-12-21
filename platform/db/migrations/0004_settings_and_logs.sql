@@ -114,10 +114,15 @@ create policy app_own_school on errors for select to platform_app
   using (school_id = (select app_school_id()));
 create policy app_reports on errors for insert to platform_app
   with check (school_id is not distinct from (select app_school_id()));
-create policy company_reads on errors for select to platform_company using (true);
-create policy company_clears on errors for delete to platform_company using (true);
+-- the company sees errors with no school at any time, and a school's errors only while that school is open
+create policy company_reads on errors for select to platform_company
+  using (school_id is null or school_id = (select company_school_id()));
+create policy company_clears on errors for delete to platform_company
+  using (school_id is null or school_id = (select company_school_id()));
 grant select, insert on errors to platform_app;
 grant select, delete on errors to platform_company;
+create trigger log_company_changes after insert or update or delete on errors
+  for each row execute function log_company_change();
 
 -- ===== sign-ins and leaving lessons =====
 

@@ -47,6 +47,7 @@ test("every ordinary school table has both school rules, the company change log,
     assert.ok(trg.includes(t), `${t}: company change log trigger`);
     assert.ok(notnull.includes(t), `${t}: school_id must be required`);
   }
+  assert.ok(trg.includes("errors"), "errors: company change log trigger (the company can clear errors)");
 });
 
 test("every school table belongs to its school: deleting the school deletes its rows (logs keep theirs, unlinked)", async () => {
