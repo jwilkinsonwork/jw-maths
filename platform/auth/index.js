@@ -2,17 +2,19 @@
 //   codeSignIn     students and parents: code -> sign-in token
 //   beforeCreate,  Firebase's blocking checks for Google and Microsoft sign-ins (staff and the company account)
 //   beforeSignIn
-//   api            example school requests (/api/me, /api/my-sign-ins, /api/report-error); real ones come in step 4
+//   api            school requests: saving and loading a lesson (/api/lesson/...), and step 3's examples (/api/me ...)
 //   consoleApi     example company console request (/console/me). Its own function with its own database login:
 //                  it gets COMPANY_DATABASE_URL only, and the school functions get APP_DATABASE_URL only.
 import { initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
+import { getStorage } from "firebase-admin/storage";
 import { setGlobalOptions } from "firebase-functions/v2";
 import { onRequest } from "firebase-functions/v2/https";
 import { beforeUserCreated, beforeUserSignedIn } from "firebase-functions/v2/identity";
 import { defineSecret } from "firebase-functions/params";
 import { makeDb } from "./src/db.js";
 import { buildApp, configFromEnv } from "./src/app.js";
+import { makeFiles } from "./src/files.js";
 
 setGlobalOptions({ region: "europe-west2" });
 initializeApp();
@@ -22,7 +24,7 @@ const COMPANY_DATABASE_URL = defineSecret("COMPANY_DATABASE_URL"); // a login in
 
 let schoolApp = null;
 let consoleApp = null;
-const school = () => (schoolApp ||= buildApp({ db: makeDb({ appUrl: APP_DATABASE_URL.value() }), auth: getAuth(), config: configFromEnv() }));
+const school = () => (schoolApp ||= buildApp({ db: makeDb({ appUrl: APP_DATABASE_URL.value() }), auth: getAuth(), files: makeFiles(() => getStorage().bucket(process.env.FILES_BUCKET || undefined)), config: configFromEnv() }));
 const companyConsole = () => (consoleApp ||= buildApp({ db: makeDb({ companyUrl: COMPANY_DATABASE_URL.value() }), auth: getAuth(), config: configFromEnv() }));
 
 export const codeSignIn = onRequest({ secrets: [APP_DATABASE_URL] }, (req, res) => school().codeSignIn(req, res));

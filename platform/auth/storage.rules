@@ -1,0 +1,10 @@
+rules_version = '2';
+// Nobody reaches files directly, signed in or not. Only server code reads and writes them (it isn't bound by these
+// rules), and it takes the school's folder from the signed-in account.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{file=**} {
+      allow read, write: if false;
+    }
+  }
+}

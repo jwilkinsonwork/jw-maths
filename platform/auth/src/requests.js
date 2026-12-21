@@ -7,6 +7,15 @@
 import { NotSignedIn } from "./db.js";
 import { send, bodyOf, bearer } from "./http.js";
 
+// thrown by a handler to turn a request down: the transaction is rolled back and the page gets this status and reason
+export class Refused extends Error {
+  constructor(status, reason) {
+    super(`Refused (${reason}).`);
+    this.status = status;
+    this.reason = reason;
+  }
+}
+
 async function verified(auth, req) {
   const token = bearer(req);
   if (!token) throw new NotSignedIn("not-signed-in");
@@ -25,18 +34,25 @@ function refuse(res, e) {
     const status = ["not-signed-in", "bad-token", "expired", "signed-out", "idle", "no-account"].includes(e.reason) ? 401 : 403;
     return send(res, status, { ok: false, error: e.reason });
   }
+  if (e instanceof Refused) return send(res, e.status, { ok: false, error: e.reason });
   console.error(e);
   return send(res, 500, { ok: false, error: "server" });
 }
 
 // handler({ ctx, db, input }) -> the reply. input is the request's own data (body and query), for the handler's own
 // use (a lesson id, a page number); it is never where the school, role or person come from.
-export function schoolRequest({ db, auth }, handler) {
+// after(fn): fn runs once the transaction has been saved, and not at all if it fails (for tidying up files that the
+// database no longer points to). If fn itself fails, it is logged and the reply still goes out.
+// post: true: the request changes something, so only POST is accepted.
+export function schoolRequest({ db, auth, files }, handler, { post = false } = {}) {
   return async (req, res) => {
     try {
+      if (post && req.method !== "POST") throw new Refused(405, "method");
+      const later = [];
       const d = await verified(auth, req);
       const out = await db.withAccount({ uid: d.uid, authTime: new Date(d.auth_time * 1000) },
-        (ctx, q) => handler({ ctx, db: q, input: { ...(req.query || {}), ...bodyOf(req) } }));
+        (ctx, q) => handler({ ctx, db: q, files, after: (fn) => later.push(fn), input: { ...(req.query || {}), ...bodyOf(req) } }));
+      for (const fn of later) await fn().catch((e) => console.error("after a saved request:", e));
       return send(res, 200, { ok: true, ...out });
     } catch (e) {
       return refuse(res, e);

@@ -22,7 +22,7 @@ let status = 1;
 try {
   writeFileSync(SECRETS, `APP_DATABASE_URL=${login("platform_test_app")}\nCOMPANY_DATABASE_URL=${login("platform_test_company")}\n`);
   const r = spawnSync("npx", ["firebase", "emulators:exec", "--config", "firebase.json", "--project", "demo-succeeded",
-    "--only", "auth,functions,hosting", "node --test --test-concurrency=1 test/smoke-run.js"],
+    "--only", "auth,functions,hosting,storage", "node --test --test-concurrency=1 test/smoke-run.js"],
   { cwd: ROOT, stdio: "inherit", env: { ...process.env, SMOKE_DATABASE_URL: data.url } });
   status = r.status ?? 1;
 } finally {

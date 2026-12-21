@@ -4,12 +4,19 @@ import { staffCheck } from "./staffCheck.js";
 import { schoolRequest, consoleRequest } from "./requests.js";
 import { send } from "./http.js";
 import * as examples from "./examples.js";
+import * as lessons from "./lessons.js";
 
-export function buildApp({ db, auth, config = {}, sleep }) {
+export function buildApp({ db, auth, files, config = {}, sleep }) {
+  const school = { db, auth, files };
   const routes = {
     "/me": schoolRequest({ db, auth }, examples.me),
     "/my-sign-ins": schoolRequest({ db, auth }, examples.mySignIns),
     "/report-error": schoolRequest({ db, auth }, examples.reportError),
+    "/lesson/load": schoolRequest(school, lessons.load),
+    "/lesson/save": schoolRequest(school, lessons.save, { post: true }),
+    "/lesson/copies": schoolRequest(school, lessons.copies),
+    "/lesson/copy": schoolRequest(school, lessons.copy),
+    "/lesson/recover": schoolRequest(school, lessons.recover, { post: true }),
   };
   const consoleRoutes = {
     "/me": consoleRequest({ db, auth, config }, examples.consoleMe),

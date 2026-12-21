@@ -8,10 +8,12 @@ import http from "node:http";
 import assert from "node:assert/strict";
 import { initializeApp, getApps } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
+import { getStorage } from "firebase-admin/storage";
 import { beforeUserCreated, beforeUserSignedIn } from "firebase-functions/v2/identity";
 import { setupDb } from "../../db/test/helpers.js";
 import { makeDb } from "../src/db.js";
 import { buildApp } from "../src/app.js";
+import { makeFiles } from "../src/files.js";
 
 export const PROJECT = process.env.GCLOUD_PROJECT || "demo-succeeded";
 const EMU = process.env.FIREBASE_AUTH_EMULATOR_HOST;
@@ -24,6 +26,7 @@ export const PERSONAL_MS = "9188040d-6c67-4c5b-b112-36a304b66dad";
 
 if (!getApps().length) initializeApp({ projectId: PROJECT });
 export const auth = getAuth();
+export const bucket = getStorage().bucket("demo-succeeded.appspot.com"); // the Storage emulator's
 
 // ---------- an Express-like request and response over node:http ----------
 function shim(req, raw) {
@@ -183,7 +186,7 @@ export async function start({ config = {}, audit } = {}) {
   const companyUrl = loginUrl(data.url, "platform_test_company");
   const db = makeDb({ appUrl, companyUrl, audit });
   const slept = [];
-  const app = buildApp({ db, auth, config, sleep: async (ms) => { slept.push(ms); } });
+  const app = buildApp({ db, auth, files: makeFiles(() => bucket), config, sleep: async (ms) => { slept.push(ms); } });
   const created = beforeUserCreated({ idToken: true }, app.staff.beforeCreate);
   const signedIn = beforeUserSignedIn({ idToken: true }, app.staff.beforeSignIn);
 

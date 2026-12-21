@@ -8,7 +8,7 @@
     "node": "22"
   },
   "scripts": {
-    "test": "firebase emulators:exec --config firebase.json --project demo-succeeded --only auth \"node --test --test-concurrency=1 test/*.test.js\"",
+    "test": "firebase emulators:exec --config firebase.json --project demo-succeeded --only auth,storage \"node --test --test-concurrency=1 test/*.test.js\"",
     "smoke": "node test/smoke.js"
   },
   "dependencies": {

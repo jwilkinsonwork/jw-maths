@@ -83,3 +83,61 @@ test("the company account: past the blocking checks, refused by school sites, an
   assert.ok(co.idToken, co.error);
   assert.deepEqual([(await site("/api/me", co.idToken)).json.error, (await site("/console/me", co.idToken)).json.error], ["company-account", "no-second-step"]);
 });
+
+test("saving a lesson in two browsers: the older save is refused and kept, staff bring it back, and the student is told which copy they see", async () => {
+  const open = async () => {
+    const p = await (await browser.newContext()).newPage(); // its own device
+    await p.route("https://www.gstatic.com/firebasejs/**", (route) => {
+      const file = path.join(ROOT, "node_modules", "firebase", path.basename(new URL(route.request().url()).pathname));
+      route.fulfill({ status: 200, contentType: "text/javascript", body: readFileSync(file) });
+    });
+    await p.goto(SITE);
+    await p.fill("#code", "acode002xx");
+    await p.click("text=Sign in with code");
+    await says(p, "#out", "Signed in with a code");
+    await p.fill("#lesson", "U2-L1");
+    return p;
+  };
+  const says = (p, sel, text) => p.waitForFunction(([s, x]) => document.querySelector(s).textContent.includes(x), [sel, text], { timeout: 30000 });
+  const one = await open();
+  const two = await open();
+  for (const p of [one, two]) { await p.click("#load"); await says(p, "#which", "No saved work yet"); }
+  await two.fill("#work", "typed on the second device");
+  await two.click("#save");
+  await says(two, "#which", "Saved at");
+  await one.fill("#work", "typed on the first device");
+  await one.click("#save");
+  await says(one, "#which", "A newer copy was saved");
+  assert.equal(await one.inputValue("#work"), "typed on the first device", "what's on the screen stays there");
+
+  const teacher = await signInWithProvider("google", googleClaims("smoke-google-1", "teacher.a@testa.example.invalid", "testa.example.invalid"));
+  const staff = async (p, body) => (await fetch(`${SITE}/api/lesson/${p}`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${teacher.idToken}` }, body: JSON.stringify({ student: "satest002", lesson: "U2-L1", ...body }) })).json();
+  const { kept } = await staff("copies", {});
+  assert.equal(kept.length, 1);
+  await one.click("#load");
+  await says(one, "#which", "Another copy is kept");
+  assert.equal(await one.inputValue("#work"), "typed on the second device");
+  assert.equal((await staff("recover", { id: kept[0].id })).recovered, true);
+  await one.click("#load");
+  await says(one, "#which", "a copy your teacher brought back");
+  assert.equal(await one.inputValue("#work"), "typed on the first device");
+});
+
+test("work over 1 MB through the deployed function and the Storage emulator", async () => {
+  const s = await page.evaluate(async () => {
+    document.querySelector("#code").value = "acode002xx";
+    document.querySelector("#code-form").requestSubmit();
+    while (!document.querySelector("#out").textContent.includes("Signed in with a code")) await new Promise((r) => setTimeout(r, 100));
+    document.querySelector("#lesson").value = "U2-L2";
+    document.querySelector("#work").value = "big " + "x".repeat(1200000);
+    document.querySelector("#save").click();
+    while (!document.querySelector("#which").textContent.includes("Saved at")) await new Promise((r) => setTimeout(r, 100));
+    document.querySelector("#work").value = "";
+    document.querySelector("#load").click();
+    while (!document.querySelector("#work").value) await new Promise((r) => setTimeout(r, 100));
+    return document.querySelector("#work").value.length;
+  });
+  assert.equal(s, 1200004);
+  const row = (await admin.query("select storage_path from lesson_progress where student_id = 'satest002' and lesson_id = 'U2-L2'")).rows[0];
+  assert.match(row.storage_path, /^testa\/saves\/satest002\/U2-L2\//);
+});

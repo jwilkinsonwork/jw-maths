@@ -18,12 +18,34 @@ Today's live sign-in (Code.gs) and the root `firebase.json` are untouched: this 
 - `src/codeSignIn.js`, `src/staffCheck.js`: code sign-in, and the Google and Microsoft checks.
 - `src/db.js`: the only place that opens database connections.
 - `src/accounts.js`: deleting sign-in accounts along with the people they belong to.
-- `src/examples.js`: the example requests (`/api/me`, `/api/my-sign-ins`, `/api/report-error`, `/console/me`). The real endpoints come in step 4.
+- `src/examples.js`: step 3's example requests (`/api/me`, `/api/my-sign-ins`, `/api/report-error`, `/console/me`).
+- `src/lessons.js`: saving and loading a lesson (step 4, part 1; below). `src/access.js`: which staff may act for a student.
+- `src/files.js`: Cloud Storage, one folder per school. `storage.rules` closes it to everyone but server code.
 - `public/index.html`: a plain test page that works on the emulator only. Its wording is a placeholder.
 - `test/`: the tests below.
 
+## Saving and loading a lesson (step 4, part 1)
+Every request carries the sign-in header (`Authorization: Bearer <token>`). No name, class, code or school is sent.
+
+| Request | Who | Sends | Gets |
+|---|---|---|---|
+| `POST /api/lesson/load` | student | `lesson` | `work` (`no`, `savedAt`, `version`, `state`, `whiteboard`) or null; `copy`: `latest` or `recovered`; `otherCopies`; `redo` (empty until step 9); `need` (null until part 3) |
+| `POST /api/lesson/save` | student | `lesson`, `state`, `whiteboard`, `version`, `seen` (`tabs`, `questions`, `slides`), `base`, `page`, `seq` | `saved: true, no` or `saved: false, why, kept: true, newest` |
+| `POST /api/lesson/copies` | staff | `student`, `lesson` | the saved copy and every kept one (no contents) |
+| `POST /api/lesson/copy` | staff | `student`, `lesson`, `id` (none: the saved copy) | that copy's work, to look at |
+| `POST /api/lesson/recover` | staff | `student`, `lesson`, `id` | that copy becomes the saved one |
+
+- `base` is the save number the page loaded (`work.no`), then the `no` of each save. `page` is a random id made each time the page opens, and `seq` counts its saves.
+- `why: "older"`: a newer copy was saved elsewhere. The page tells the student and offers to load it. `why: "late"`: a slow save overtaken by the same page's next one; nothing to tell.
+- Staff here means those who teach the student's class now, and the school admin. Anyone else gets 403 `not-your-student`.
+- Any reply that isn't 200 means the work wasn't saved: the page keeps it and tries again.
+- `version` comes from the page's `<meta name="lesson-version">`, which `platform/hosting/build_site.py` adds.
+- Over 1 MB, the work goes to a file and the row holds its path. One request can carry at most 32 MB (Cloud Run's limit).
+
+**When it's deployed:** the bucket must be in London (`europe-west2`); `FILES_BUCKET` names it if it isn't the project's default. A save that fails after its file is stored leaves that file behind; it goes with the student's other files.
+
 ## Run the tests
-Needs Node 22, Java 21 (for the emulators) and a local PostgreSQL 16, as in `platform/db/README.md`.
+Needs Node 22, Java 25 (for the Storage emulator) and a local PostgreSQL 16, as in `platform/db/README.md`.
 
 ```bash
 npm install
@@ -37,7 +59,7 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm test
 DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm run smoke
 ```
 
-- `npm test` starts the Auth emulator (project `demo-succeeded`, which can never reach real Firebase) and a fresh local database for each file. The emulator calls the sign-in checks on a test server that runs the same handlers `index.js` deploys.
+- `npm test` starts the Auth and Storage emulators (project `demo-succeeded`, which can never reach real Firebase) and a fresh local database for each file. The emulator calls the sign-in checks on a test server that runs the same handlers `index.js` deploys.
 - `npm run smoke` runs `index.js` itself in the Firebase Functions and Hosting emulators, and drives the test page in a browser. It writes `.secret.local` (git-ignored) with the local test database logins, and removes it afterwards.
 
 ## What the tests prove
@@ -67,6 +89,13 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm run smoke
   - The deployed settings count only an authenticator app.
   - Staff and code sign-ins are refused.
   - 30 minutes idle signs it out.
+- **Saving and loading** (`lessons.test.js`).
+  - An older save never replaces a newer one. It is kept, staff can bring it back, and the copy it replaces is kept too.
+  - Eight devices saving at the same instant: one is saved, seven are kept.
+  - Eight random runs of devices opening, saving, retrying, losing replies and arriving late, with staff recovering copies: every piece of work the server received is still there.
+  - A page that never loaded the saved work can't blank it. A failed file store leaves the last save untouched.
+  - Another student, school, class, parent or leader can't reach the work. Files can't be opened directly.
+  - Deleting a student or a school removes their files and nobody else's.
 - **Deleting accounts** (`accounts.test.js`): a deleted student's leftover accounts get nothing, and are then deleted.
 - **Small parts** (`units.test.js`): network addresses, device ids, and what is read from Google's and Microsoft's tokens.
 - **The deployable code** (`smoke-run.js`): `index.js` in the Functions emulator, the Hosting rewrites, both database logins, and the test page.
@@ -81,6 +110,7 @@ These can only be tried on ks-learn-dev once it has a database (Cloud SQL, on th
 
 ## For later steps
 - Every school-site function uses `schoolRequest`, and every console function uses `consoleRequest`. A handler takes the school, role and person from `ctx`, never from `input`.
+- Deleting a student: after the rows are gone, call `deleteStudentFiles` (`src/files.js`) and `deleteSignInAccounts`. Deleting a school: `deleteSchoolFiles`.
 - **Step 6:**
   - the school admin's "reset sign-in" clears `firebase_uid`, `provider_account_id`, `signed_in_with` and `bound_at`;
   - "may be shared" codes come from `codes_maybe_shared()`;

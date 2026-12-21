@@ -41,6 +41,15 @@
   <button id="sign-out" type="button">Sign out</button>
 </fieldset>
 
+<fieldset>
+  <legend>A student's saved lesson (build step 4)</legend>
+  <label>Lesson <input id="lesson" value="U1-L1" size="8"></label>
+  <button id="load" type="button">Load</button>
+  <button id="save" type="button">Save</button>
+  <p id="which" aria-live="polite">Nothing loaded.</p>
+  <textarea id="work" rows="4" style="width:100%" aria-label="Work"></textarea>
+</fieldset>
+
 <pre id="out" aria-live="polite">Not signed in.</pre>
 
 <script type="module">
@@ -65,10 +74,10 @@
   // the device id: kept by this browser, sent with each code sign-in (it only counts tries)
   const DEVICE_KEY = "signin-test.device";
 
-  async function call(path) {
+  async function call(path, body = {}) {
     const user = auth.currentUser;
     const token = user ? await user.getIdToken() : null;
-    const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: "{}" });
+    const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(body) });
     return { status: r.status, ...(await r.json().catch(() => ({}))) };
   }
 
@@ -95,6 +104,30 @@
   }
   document.getElementById("google").addEventListener("click", () => provider(new GoogleAuthProvider()));
   document.getElementById("microsoft").addEventListener("click", () => provider(new OAuthProvider("microsoft.com")));
+  // saving and loading, as a lesson page will do it: remember the save number loaded, a random id for this open page,
+  // and a count of the saves it has sent. The words shown are placeholders for J to approve.
+  const pageId = crypto.randomUUID();
+  let base = 0, seq = 0;
+  const work = document.getElementById("work"), which = document.getElementById("which");
+  const time = (t) => new Date(t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  document.getElementById("load").addEventListener("click", async () => {
+    const r = await call("/api/lesson/load", { lesson: document.getElementById("lesson").value });
+    if (!r.ok) return show("Load refused", r);
+    base = r.work ? r.work.no : 0;
+    work.value = r.work ? JSON.parse(r.work.state).text ?? "" : "";
+    which.textContent = !r.work ? "No saved work yet."
+      : (r.copy === "recovered" ? `This is a copy your teacher brought back, from ${time(r.work.savedAt)}.` : `This is your newest saved copy, from ${time(r.work.savedAt)}.`)
+        + (r.otherCopies.length ? ` Another copy is kept, from ${time(r.otherCopies[0].savedAt)}. Your teacher can bring it back.` : "");
+    show("Loaded", { no: base, copy: r.copy });
+  });
+  document.getElementById("save").addEventListener("click", async () => {
+    const r = await call("/api/lesson/save", { lesson: document.getElementById("lesson").value, state: JSON.stringify({ text: work.value }), whiteboard: "",
+      version: "test", seen: { tabs: ["p1"], questions: ["a0-green-0"], slides: ["s1"] }, base, page: pageId, seq: ++seq });
+    if (!r.ok) return show("Save refused", r);
+    if (r.saved) { base = r.no; which.textContent = `Saved at ${time(r.savedAt)}.`; }
+    else if (r.why === "older") which.textContent = `A newer copy was saved at ${time(r.newest.savedAt)}, on another page or device. The work on this page is kept too, and your teacher can bring it back.`;
+    show("Save", r);
+  });
   document.getElementById("me").addEventListener("click", async () => show("School site", await call("/api/me")));
   document.getElementById("console").addEventListener("click", async () => show("Company console", await call("/console/me")));
   document.getElementById("sign-out").addEventListener("click", async () => { await signOut(auth); out.textContent = "Not signed in."; });
