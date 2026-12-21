@@ -70,7 +70,7 @@ export function baseTabs() {
       ["8A1", CAL, 2, D("2026-11-02T10:00:00Z"), "teacherc"],
     ],
     "Books": [
-      [D("2026-12-01T10:00:00Z"), "U5", "Sequences", "8A1", BEA, "U5-L1", "Lesson one", "fileBea1", "7 of 9 right first time", '{"qs":[{"k":"a1","r":1}]}'],
+      [D("2026-12-01T10:00:00Z"), "U5", "Sequences", "8A1", BEA, "U5-L1", "Lesson one", "fileBea1", "7 of 9 right first time", '{"qs":[{"k":"a1","r":1}],"version":"abc123def456","seen":{"tabs":["donow","p1"],"questions":["a1"],"slides":["s1","s2"]}}'],
       [D("2026-12-02T10:00:00Z"), "U5", "Sequences", "8A1", BEA, "U5-L2", "Lesson two", "fileBea2draftA", "In progress · 3 of 9", "{}"],
       [D("2026-12-03T10:00:00Z"), "U5", "Sequences", "8A1", BEA, "U5-L2", "Lesson two", "fileBea2draftB", "In progress · 5 of 9", "{}"],
       [D("2026-10-01T10:00:00Z"), "U5", "Sequences", "8A2", DOROTHY, "U5-L1", "Lesson one", "fileDot1", "6 of 9 right first time", '{"qs":[{"k":"a1","r":1},{"k":"a2'],

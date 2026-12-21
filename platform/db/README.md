@@ -90,6 +90,13 @@ Server code: `platform/auth/src/lessons.js`.
 DATABASE_URL=postgres://postgres:postgres@localhost:5432/platform_dev node scripts/lesson_catalogue.js
 ```
 
+## Hand-ins (build step 4, part 2)
+Server code: `platform/auth/src/handins.js` and `book.js`.
+- `handins` holds every hand-in, and one in-progress copy per student and lesson (`draft`). A hand-in made on the new platform has a `handin_key` (the page's id, once per student and lesson), the lesson version, what was seen, the answers (`work_path`), and `by_staff_id` if a teacher handed it in.
+- The school sites can't change or delete a row with a `handin_key`. Imported rows and in-progress copies can change.
+- The import reads the lesson version and what was seen from the results (`stats.version`, `stats.seen`) once today's pages send them. Older hand-ins have none.
+- **For step 10:** if students use both systems during the parallel run, the nightly import can meet an in-progress copy the new platform already made for the same student and lesson, and the run would stop. Decide then which one wins.
+
 ## Adding a table
 1. Add a new migration file. Give the table `school_id text not null references schools (id) on delete cascade`.
 2. Link to people with the school included: `foreign key (school_id, student_id) references students (school_id, id) on delete cascade` (classes, staff and notes the same way).

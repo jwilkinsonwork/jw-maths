@@ -103,6 +103,16 @@ function yes(v) {
   return BAD;
 }
 
+// The lesson version and what was seen, once today's lessons send them inside the results (stats.version and stats.seen:
+// { tabs, questions, slides }). Hand-ins from before then have neither: no version, nothing seen recorded.
+const VERSION = /^[A-Za-z0-9][A-Za-z0-9.-]{0,63}$/;
+function handedInFrom(stats) {
+  const version = typeof stats?.version === "string" && VERSION.test(stats.version) ? stats.version : null;
+  const names = (x) => (Array.isArray(x) ? [...new Set(x.filter((n) => typeof n === "string" && n && n.length <= 80))].slice(0, 1000) : []);
+  const saw = stats?.seen;
+  return { version, seen: saw && typeof saw === "object" ? { [version || "unknown"]: { tabs: names(saw.tabs), questions: names(saw.questions), slides: names(saw.slides) } } : {} };
+}
+
 export function plan({ school, exp, props = null, handinLog = null, config, blocked = new Map() }) {
   const cfg = checkConfig(config);
   const yearStart = cfg.yearStart;
@@ -498,8 +508,9 @@ export function plan({ school, exp, props = null, handinLog = null, config, bloc
     if (!v.Lesson) { reject(rec, "no lesson"); continue; }
     const s = studentRowsCommon(rec, v, "Name", at); if (!s) continue;
     const draft = /^In progress/.test(v.Summary);
+    const stats = json(rec, v, "Progress"), from = handedInFrom(stats);
     const row = put(rec, "handins", [v.File], { student_id: s.id, class_id: s.class_id, lesson_id: v.Lesson, unit: txt(v.Unit), unit_title: txt(v["Unit title"]),
-      lesson_title: txt(v["Lesson title"]), draft, summary: txt(v.Summary), stats: json(rec, v, "Progress"), results: null, book_path: drive(v.File), handed_in_at: at });
+      lesson_title: txt(v["Lesson title"]), draft, summary: txt(v.Summary), stats, results: null, book_path: drive(v.File), handed_in_at: at, version: from.version, page_version: from.version, seen: from.seen });
     if (draft && row) {
       const k = `${s.id}|${U(v.Lesson)}`, was = drafts.get(k);
       if (was && was.row.id === row.id) drafts.set(k, { rec, row }); // the same file twice: the later row already replaced it

@@ -117,6 +117,12 @@ test("hand-ins: in-progress copies, Results merged into the latest hand-in, JSON
   const drafts = await all("select book_path from handins where school_id = $1 and draft", [C]);
   assert.deepEqual(drafts.map((d) => d.book_path), ["drive:fileBea2draftB"], "only the latest in-progress copy of a lesson");
   const l1 = await one("select results from handins where book_path = 'drive:fileBea1'");
+  // the lesson version and what was seen, when the hand-in carries them; nothing made up when it doesn't
+  const v = await all("select book_path, version, seen, handin_key from handins where school_id = $1 and book_path in ('drive:fileBea1', 'drive:fileDot1') order by book_path", [C]);
+  assert.deepEqual(v, [
+    { book_path: "drive:fileBea1", version: "abc123def456", seen: { abc123def456: { tabs: ["donow", "p1"], questions: ["a1"], slides: ["s1", "s2"] } }, handin_key: null },
+    { book_path: "drive:fileDot1", version: null, seen: {}, handin_key: null },
+  ]);
   assert.deepEqual(l1.results, { rf: 8, tot: 9 }, "the later Results row wins");
   const cut = await one("select jsonb_typeof(stats) as t from handins where book_path = 'drive:fileDot1'");
   assert.equal(cut.t, "string");
