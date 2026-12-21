@@ -7,6 +7,8 @@ import * as examples from "./examples.js";
 import * as lessons from "./lessons.js";
 import * as handins from "./handins.js";
 import * as book from "./book.js";
+import * as completion from "./completion.js";
+import * as settings from "./settings.js";
 
 export function buildApp({ db, auth, files, config = {}, sleep }) {
   const school = { db, auth, files };
@@ -25,6 +27,10 @@ export function buildApp({ db, auth, files, config = {}, sleep }) {
     "/book/lessons": schoolRequest(school, book.lessons),
     "/book/unit": schoolRequest(school, book.unit),
     "/book/page": schoolRequest(school, book.page),
+    "/completion/student": schoolRequest(school, completion.student),
+    "/completion/class": schoolRequest(school, completion.classStatuses),
+    "/completion/settings": schoolRequest(school, settings.view),
+    "/completion/settings/change": schoolRequest(school, settings.change, { post: true }),
   };
   const consoleRoutes = {
     "/me": consoleRequest({ db, auth, config }, examples.consoleMe),

@@ -21,6 +21,7 @@ Today's live sign-in (Code.gs) and the root `firebase.json` are untouched: this 
 - `src/examples.js`: step 3's example requests (`/api/me`, `/api/my-sign-ins`, `/api/report-error`, `/console/me`).
 - `src/lessons.js`: saving and loading a lesson (step 4, part 1; below). `src/access.js`: which staff may act for a student.
 - `src/handins.js`: handing in; `src/book.js`: the student's book; `src/results.js`: results and class figures, calculated as in Code.gs (step 4, part 2; below).
+- `src/completion.js`: when a lesson counts as complete; `src/settings.js`: the settings chain for its numbers (step 4, part 3; below).
 - `src/files.js`: Cloud Storage, one folder per school. `storage.rules` closes it to everyone but server code.
 - `public/index.html`: a plain test page that works on the emulator only. Its wording is a placeholder.
 - `test/`: the tests below.
@@ -30,8 +31,8 @@ Every request carries the sign-in header (`Authorization: Bearer <token>`). No n
 
 | Request | Who | Sends | Gets |
 |---|---|---|---|
-| `POST /api/lesson/load` | student | `lesson` | `work` (`no`, `savedAt`, `version`, `state`, `whiteboard`) or null; `copy`: `latest` or `recovered`; `otherCopies`; `redo` (empty until step 9); `need` (null until part 3) |
-| `POST /api/lesson/save` | student | `lesson`, `state`, `whiteboard`, `version`, `seen` (`tabs`, `questions`, `slides`), `base`, `page`, `seq` | `saved: true, no` or `saved: false, why, kept: true, newest` |
+| `POST /api/lesson/load` | student | `lesson` | `work` (`no`, `savedAt`, `version`, `state`, `whiteboard`) or null; `copy`: `latest` or `recovered`; `otherCopies`; `redo` (empty until step 9); `need` (below) |
+| `POST /api/lesson/save` | student | `lesson`, `state`, `whiteboard`, `version`, `seen` (`tabs`, `questions`, `slides`), `base`, `page`, `seq` | `saved: true, no, need` or `saved: false, why, kept: true, newest` |
 | `POST /api/lesson/copies` | staff | `student`, `lesson` | the saved copy and every kept one (no contents) |
 | `POST /api/lesson/copy` | staff | `student`, `lesson`, `id` (none: the saved copy) | that copy's work, to look at |
 | `POST /api/lesson/recover` | staff | `student`, `lesson`, `id` | that copy becomes the saved one |
@@ -79,6 +80,27 @@ Every request carries the sign-in header (`Authorization: Bearer <token>`). No n
   - show "handed in by [teacher]" when `by` is set;
   - add the PDF's table of every question and result to the printed copy;
   - keep today's cleaning and sandboxed frame.
+
+## When a lesson counts as complete (step 4, part 3)
+The rules are one table in `src/completion.js` (`NEEDED`), by type of section. Which questions are in which section comes from the lesson's catalogue entry (`lesson_versions.content.parts`), and the numbers are settings. No lesson has rules of its own.
+
+| Request | Who | Sends | Gets |
+|---|---|---|---|
+| `POST /api/completion/student` | student, or staff who may read their book | `lessons` (ids, up to 200), `student` (staff only) | `level`, and for each lesson `status`, `completedAt`, `handedInAt` |
+| `POST /api/completion/class` | the class's teachers, leaders, the school admin | `cls`, `lessons` | the same for every student in the class now, and `counts` per lesson |
+| `POST /api/completion/settings` | staff | `cls` (none: the school's own) | each setting: the value that applies and where it's from; the company's, school's and class's own, with who and when; `changes`; `may` |
+| `POST /api/completion/settings/change` | the school admin; for a class, also its teachers with `set:completion` | `values` (`{ key: value }`, null to clear), `cls` | the same as `/completion/settings` |
+
+- `need` (from loading and saving): `{ status, level, parts, passMark, completedAt }`, or null for a student with no level set. `parts` lists only what their level needs, as `{ type, colour, need, done, of }` with both L.O.s together; it's empty once complete. **Lesson pages show this and hold no rules of their own.**
+- `status`: `not-started`, `incomplete`, `complete`, `excused`, `not-set` (staff only), or `unknown`. `unknown` means the work can't be judged: its lesson version isn't in the catalogue yet, or it was imported from today's platform without the saved work.
+- Settings: `doneGreen`, `doneYellow`, `doneRed` (the set numbers, 10 to 100), `doneExpectedRed` (true or false), `donePassMark` (0 to 100; 0 is off). `doneDoNow` and `level` are shown but can't be changed here.
+- Every save counts the work section by section into `lesson_completion` and judges it. A problem with the counting never stops a save: the company gets one error a day, and the lesson is counted again when its status is next read.
+- **Code that changes a student's or class's level, or one of these settings, must call `settle`** for the students it affects. It judges their unfinished lessons by the new rules. Reading statuses also does it.
+- **Code that saves a teacher's mark (step 9) must count the lesson again** (`whatsNeeded`), because a mark makes a question done.
+- Parents get 403 `not-for-parents` until it's agreed what they see.
+
+**What the lesson pages need** (lessons chat)
+- Show `need` from loading and saving, in place of the page's own `CAT_RULES`. Today the rules are copied in four places: `Code.gs`, `lesson.html`, `home.js` and `outstanding.js`.
 
 ## Run the tests
 Needs Node 22, Java 25 (for the Storage emulator) and a local PostgreSQL 16, as in `platform/db/README.md`.
@@ -140,6 +162,14 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm run smoke
   - Another student, class, school or parent can't hand in for them or read their book. A parent can't while parent access is off.
   - Results follow a student who changes class. A student who has left drops out of current class figures only: their results, history and book stay, for leaders, the school admin and their last class's teachers.
 - **The same as Code.gs** (`handin_codegs.test.js`): the same made-up work is handed in to the real `src/live/Code.gs` (with pretend Google services) and to this server. Every student's book, results, class figures and history must match. The only differences allowed are the agreed ones.
+- **Completion** (`completion_rules.test.js`, `completion.test.js`, `completion_page.test.js`).
+  - Each level is complete at exactly what it needs, and not with one question fewer in any section.
+  - Complete stays complete through a tighter number, a higher level, a save with less work, and an older copy brought back.
+  - A change reaches unfinished lessons from then on, dated from the change.
+  - The pass mark is off by default. Expected needs Red only when it's switched on.
+  - Only the right people can change a number. A class's change touches no other class, and each shows who made it and when.
+  - A lesson is judged on the version the student last worked on. Work from an unlisted version is saved, and judged once the version is listed.
+  - The published lesson pages and the server count the same work the same way, question by question. The only differences allowed are the two agreed ones: blank answers, and key words and concept checks that aren't all right.
 - **Staff accounts that may be shared** (`staff_shared.test.js`): a fourth device within 15 minutes is flagged and never refused. A bad device id changes nothing.
 - **Deleting accounts** (`accounts.test.js`): a deleted student's leftover accounts get nothing, and are then deleted.
 - **Small parts** (`units.test.js`): network addresses, device ids, and what is read from Google's and Microsoft's tokens.

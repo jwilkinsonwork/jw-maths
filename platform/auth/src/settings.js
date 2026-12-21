@@ -1,0 +1,115 @@
+// The settings chain, as agreed 16 Dec 2026: the company's default, then the school's own value, then a class's.
+// A setting the company has locked is always the company's. Defaults are rows in company_settings, so they can change
+// without new code. The database records every change itself: who, when, from what and to what (setting_changes).
+import { Refused } from "./requests.js";
+import { classTaughtBy, classToRead, mayFor, permissionsOf } from "./access.js";
+import { settle } from "./completion.js";
+
+const percent = (lowest) => (v) => (Number.isInteger(v) && v >= lowest && v <= 100 ? v : undefined);
+
+// scopes: who can change it besides the company: the school admin ("school"), and staff for a class ("class")
+// read: the value if it's a good one, otherwise undefined
+const SETTINGS = {
+  level: { scopes: [], read: (v) => (["0", "1", "2", "3"].includes(String(v)) ? Number(v) : undefined) }, // a class's level: changed on the class's own screen (step 6)
+  doneGreen: { scopes: ["school", "class"], read: percent(10) },
+  doneYellow: { scopes: ["school", "class"], read: percent(10) },
+  doneRed: { scopes: ["school", "class"], read: percent(10) },
+  doneExpectedRed: { scopes: ["school", "class"], read: (v) => (typeof v === "boolean" ? v : undefined) },
+  donePassMark: { scopes: ["school", "class"], read: percent(0) },
+  doneDoNow: { scopes: [], read: (v) => (Array.isArray(v) && v.length === 3 && v.every((x) => percent(0)(x) !== undefined) ? v : undefined) },
+};
+export const COMPLETION = Object.keys(SETTINGS);
+const CHANGEABLE = COMPLETION.filter((k) => SETTINGS[k].scopes.length);
+
+async function stored(db, classIds) {
+  const company = (await db.query("select key, value, locked from company_settings where key = any($1)", [COMPLETION])).rows;
+  const own = (await db.query(
+    "select key, value, scope, class_id from settings where key = any($1) and (scope = 'school' or (scope = 'class' and class_id = any($2)))", [COMPLETION, classIds])).rows;
+  return { company, own };
+}
+function chain({ company, own }, key, classId) {
+  const read = (row) => (row ? SETTINGS[key].read(row.value) : undefined);
+  const co = company.find((r) => r.key === key);
+  const from = {
+    company: read(co),
+    school: read(own.find((r) => r.key === key && r.scope === "school")),
+    class: classId ? read(own.find((r) => r.key === key && r.scope === "class" && r.class_id === classId)) : undefined,
+  };
+  if (from.company === undefined) throw new Error(`company_settings has no good default for ${key}`);
+  const which = co.locked ? "company" : ["class", "school", "company"].find((w) => from[w] !== undefined);
+  return { value: from[which], from: which, locked: co.locked, at: from };
+}
+
+// (class id or null) -> the completion settings that apply there: { level, doneGreen, ... }
+export async function completionSettings(db, classIds) {
+  const s = await stored(db, [...new Set(classIds.filter(Boolean))]);
+  const made = new Map();
+  return (classId) => {
+    if (!made.has(classId)) made.set(classId, Object.fromEntries(COMPLETION.map((k) => [k, chain(s, k, classId).value])));
+    return made.get(classId);
+  };
+}
+
+const who = (r) => r.name || r.by_label;
+
+// Staff: { cls (or none: the school's own) } ->
+//   settings: [{ key, value, from: "company" | "school" | "class", locked, company, school, class }]: company, school and
+//     class each say { value, by, at }: by and at are null if it's never been changed; school and class are null if not set
+//   changes: [{ key, scope, old, new, by, at }], newest first; may: which of the two this person can change
+export async function view(t) {
+  const { ctx, db, input } = t;
+  if (ctx.kind !== "staff") throw new Refused(403, "staff-only");
+  const cls = input.cls === undefined || input.cls === null ? null : await classToRead(t, input.cls);
+  const s = await stored(db, cls ? [cls.id] : []);
+  const changes = [
+    ...(await db.query(
+      `select c.key, c.scope, c.old_value, c.new_value, c.at, c.by_label, s.name from setting_changes c left join staff s on s.school_id = c.school_id and s.id = c.by_staff_id
+        where c.key = any($1) and (c.scope = 'school' or (c.scope = 'class' and c.class_id = $2)) order by c.at desc, c.id limit 200`, [COMPLETION, cls?.id ?? null])).rows,
+    ...(await db.query(
+      `select key, 'company' as scope, old_value, new_value, at, 'company' as by_label from company_setting_changes
+        where key = any($1) and old_value is distinct from new_value order by at desc, id limit 200`, [COMPLETION])).rows,
+  ].sort((a, b) => b.at - a.at);
+  return {
+    settings: COMPLETION.map((key) => {
+      const c = chain(s, key, cls?.id);
+      const one = (scope) => {
+        if (c.at[scope] === undefined) return null;
+        const last = changes.find((x) => x.key === key && x.scope === scope);
+        return { value: c.at[scope], by: last ? who(last) : null, at: last?.at ?? null };
+      };
+      return { key, value: c.value, from: c.from, locked: c.locked, company: one("company"), school: one("school"), class: one("class") };
+    }),
+    changes: changes.map((x) => ({ key: x.key, scope: x.scope, old: x.old_value, new: x.new_value, by: who(x), at: x.at })),
+    may: { school: ctx.role === "admin", class: !!cls && (ctx.role === "admin" || (cls.teaches && (await permissionsOf(t))["set:completion"])) },
+  };
+}
+
+// The school admin for the school; for a class, the school admin or the class's teachers with the "set:completion"
+// permission. { cls (or none), values: { key: value, or null to go back to the level above } } -> what view gives.
+// It applies from now on: lessons already complete stay complete, and unfinished ones are judged again straight away.
+export async function change(t) {
+  const { ctx, db, input } = t;
+  if (ctx.kind !== "staff") throw new Refused(403, "staff-only");
+  const cls = input.cls === undefined || input.cls === null ? null : await classTaughtBy(t, input.cls);
+  if (cls) await mayFor(t, "set:completion");
+  else if (ctx.role !== "admin") throw new Refused(403, "not-allowed");
+  const scope = cls ? "class" : "school";
+  const values = input.values && typeof input.values === "object" && !Array.isArray(input.values) ? Object.entries(input.values) : [];
+  if (!values.length) throw new Refused(400, "values");
+  const locked = (await db.query("select key from company_settings where key = any($1) and locked", [CHANGEABLE])).rows.map((r) => r.key);
+  for (const [key, value] of values) {
+    if (!COMPLETION.includes(key)) throw new Refused(400, "setting");
+    if (!CHANGEABLE.includes(key)) throw new Refused(403, "company-only");
+    if (locked.includes(key)) throw new Refused(403, "locked");
+    if (value === null) {
+      await db.query("delete from settings where scope = $1 and class_id is not distinct from $2 and key = $3", [scope, cls?.id ?? null, key]);
+      continue;
+    }
+    if (SETTINGS[key].read(value) === undefined) throw new Refused(400, "value");
+    await db.query(
+      `insert into settings (school_id, scope, class_id, key, value) values (app_school_id(), $1, $2, $3, $4)
+       on conflict (school_id, scope, class_id, staff_id, key) do update set value = excluded.value`, [scope, cls?.id ?? null, key, JSON.stringify(value)]);
+  }
+  await settle(t, { cls: cls?.id });
+  return view(t);
+}

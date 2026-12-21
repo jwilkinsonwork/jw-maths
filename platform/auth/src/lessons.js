@@ -8,6 +8,7 @@
 import { createHash } from "node:crypto";
 import { Refused } from "./requests.js";
 import { studentTaughtBy, mayFor } from "./access.js";
+import { whatsNeeded } from "./completion.js";
 
 const BIG = 1_000_000; // bytes: over this, the work goes to Cloud Storage and the row holds its path
 export const UNKNOWN = "unknown";
@@ -90,8 +91,9 @@ async function checkVersion({ ctx, db }, lesson, version) {
 // POST { lesson, state, whiteboard, version, seen: { tabs, questions, slides }, base, page, seq }
 //   state, whiteboard: text, kept exactly as sent. base: the save number it was loaded with (0 or none: nothing loaded).
 //   page: a random id made each time the page opens. seq: 1, 2, 3 ... for each save that page sends.
-// -> { saved: true, no, savedAt } or, when it didn't become the saved copy,
+// -> { saved: true, no, savedAt, need } or, when it didn't become the saved copy,
 //    { saved: false, why: "older" | "late", kept: true, newest: { no, savedAt } }
+//   need: what the student still has to do for the lesson to be complete (completion.js, countLesson)
 export async function save(t) {
   const { ctx, input } = t;
   if (ctx.kind !== "student") throw new Refused(403, "students-only");
@@ -132,7 +134,7 @@ export async function saveCopy(t, lesson, copy) {
   if (cur.save_no > 0 && cur.content_hash === copy.hash) {
     await db.query("update lesson_progress set seen = $2, page_seq = $3 where id = $1",
       [cur.id, newSeen, samePage ? Math.max(Number(cur.page_seq), copy.seq) : cur.page_seq]);
-    return { saved: true, no: cur.save_no, savedAt: cur.saved_at };
+    return { saved: true, no: cur.save_no, savedAt: cur.saved_at, need: await whatsNeeded(t, ctx.personId, lesson, { ...cur, state: copy.state }) };
   }
 
   const newer = samePage ? copy.seq > Number(cur.page_seq) : copy.base === cur.save_no;
@@ -150,20 +152,21 @@ export async function saveCopy(t, lesson, copy) {
       where id = $1 returning save_no, saved_at`,
     [cur.id, at.state, at.whiteboard, at.path, copy.hash, version, newSeen, copy.page, copy.seq])).rows[0];
   if (cur.storage_path) after(() => files.remove(ctx.schoolId, cur.storage_path));
-  return { saved: true, no: r.save_no, savedAt: r.saved_at };
+  return { saved: true, no: r.save_no, savedAt: r.saved_at, need: await whatsNeeded(t, ctx.personId, lesson, { version, save_no: r.save_no, state: copy.state }) };
 }
 
 // { lesson } -> the student's saved work and which copy it is.
 //   work: { no, savedAt, version, state, whiteboard } or null; copy: "latest", or "recovered" (staff brought it back)
 //   otherCopies: when other copies were saved that aren't this one (staff can bring them back)
-// redo and need are placeholders: Redo comes in step 9, what the student must do in part 3.
+//   need: what the student still has to do for the lesson to be complete (completion.js, countLesson)
+// redo is a placeholder until step 9.
 export async function load(t) {
   const { ctx, db } = t;
   if (ctx.kind !== "student") throw new Refused(403, "students-only");
   const lesson = lessonId(t.input.lesson);
   for (let tries = 1; ; tries++) {
     const row = (await db.query("select * from lesson_progress where student_id = $1 and lesson_id = $2", [ctx.personId, lesson])).rows[0];
-    if (!row) return { work: null, copy: null, otherCopies: [], redo: [], need: null };
+    if (!row) return { work: null, copy: null, otherCopies: [], redo: [], need: await whatsNeeded(t, ctx.personId, lesson, null) };
     let work;
     try {
       work = await contents(t, row);
@@ -177,7 +180,8 @@ export async function load(t) {
     return {
       work: { no: row.save_no, savedAt: row.saved_at, version: row.version, state: work.state, whiteboard: work.whiteboard },
       copy: row.recovered_at ? "recovered" : "latest", recoveredAt: row.recovered_at,
-      otherCopies: others.map((o) => ({ savedAt: o.saved_at })), redo: [], need: null,
+      otherCopies: others.map((o) => ({ savedAt: o.saved_at })), redo: [],
+      need: await whatsNeeded(t, ctx.personId, lesson, row.save_no ? { ...row, state: work.state } : null),
     };
   }
 }
@@ -242,5 +246,6 @@ export async function recover(t) {
       where id = $1 returning save_no`,
     [cur.id, b.state, b.whiteboard, path, b.content_hash, b.version, JSON.stringify(mergeSeen(cur.seen, b.seen)), b.saved_at, ctx.personId])).rows[0];
   await db.query("update lesson_save_backups set recovered_at = now(), recovered_by_staff_id = $2 where id = $1", [b.id, ctx.personId]);
+  await whatsNeeded(t, st.id, lesson, { ...b, save_no: r.save_no }, { row: true });
   return { recovered: true, no: r.save_no };
 }

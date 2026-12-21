@@ -2,11 +2,12 @@
 // already keeps schools apart).
 import { Refused } from "./requests.js";
 
-// Permissions a school admin can switch per role or per person (J, 21 Dec 2026). These two are on for the class's
-// teachers unless switched off, and the school admin always has them.
-export const ON_BY_DEFAULT = {
-  "hand-in-for": "Hand in a student's saved work for them",
-  "bring-back": "Bring back a student's backup copy",
+// Permissions a school admin can switch per role or per person (J, 21 Dec 2026). The school admin always has them.
+// on: whether staff have it until the admin says otherwise. (At J's own school the import switches set:completion on for teachers.)
+export const PERMISSIONS = {
+  "hand-in-for": { what: "Hand in a student's saved work for them", on: true },
+  "bring-back": { what: "Bring back a student's backup copy", on: true },
+  "set:completion": { what: "Change what counts as complete", on: false },
 };
 
 const teaches = `exists (select 1 from enrolments e join class_staff cs on cs.school_id = e.school_id and cs.class_id = e.class_id
@@ -22,9 +23,9 @@ export async function studentTaughtBy({ ctx, db }, studentId) {
   return r;
 }
 
-// which of the permissions above this staff member has: their own setting first, then their role's, then on
+// which of the permissions above this staff member has: their own setting first, then their role's, then the default
 export async function permissionsOf({ ctx, db }) {
-  const has = Object.fromEntries(Object.keys(ON_BY_DEFAULT).map((k) => [k, true]));
+  const has = Object.fromEntries(Object.entries(PERMISSIONS).map(([k, p]) => [k, p.on || ctx.role === "admin"]));
   if (ctx.role === "admin") return has;
   const rows = (await db.query(
     `select permission, allowed from permissions where permission = any($1) and (role = $2 or staff_id = $3)
@@ -37,6 +38,23 @@ export async function permissionsOf({ ctx, db }) {
 export async function mayFor(t, ...permissions) {
   const has = await permissionsOf(t);
   if (!permissions.some((p) => has[p])) throw new Refused(403, "not-allowed");
+}
+
+// A class this staff member may look at ({ id, name, teaches }): any for the school admin and leaders, a teacher's own.
+// The answer is the same for another teacher's class, another school's and one that doesn't exist.
+export async function classToRead({ ctx, db }, classId) {
+  if (ctx.kind !== "staff") throw new Refused(403, "staff-only");
+  const r = typeof classId !== "string" || !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(classId) ? null : (await db.query(
+    `select c.id, c.name, $2 = 'admin' or exists (select 1 from class_staff cs where cs.class_id = c.id and cs.staff_id = $3) as teaches
+       from classes c where c.id = $1`, [classId, ctx.role, ctx.personId])).rows[0];
+  if (!r || (!r.teaches && ctx.role !== "leader")) throw new Refused(403, "not-your-class");
+  return r;
+}
+// the same, for changing something: the school admin, or staff who teach the class
+export async function classTaughtBy(t, classId) {
+  const c = await classToRead(t, classId);
+  if (!c.teaches) throw new Refused(403, "not-your-class");
+  return c;
 }
 
 // whether a student (st) has left: the same test signing in uses
