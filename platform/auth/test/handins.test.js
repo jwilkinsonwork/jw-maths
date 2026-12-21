@@ -356,8 +356,41 @@ test("a class change: the book and results follow the student, and the old class
   assert.equal((await handins(L, "satest003"))[0].class_id, t.data.a.classes.c8.id, "the hand-in still says which class it was handed in from");
 });
 
+test("a student who has left: out of the class's figures now, but their results, history and book all stay", async () => {
+  const L = "U6-L2", st = "satest004";
+  const leaver = (await t.codeSignIn("acode004xx")).idToken;
+  await handIn(me, L, "a", { base: 0, chapter: chapter("a", { unit: "U6", stats: { qs: [Q("a", 1)] } }) });
+  await handIn(leaver, L, "b", { base: 0, chapter: chapter("b", { unit: "U6", stats: { qs: [Q("a", 3)] } }) });
+  const cs = async () => { const c = (await book(teacher, "U6", { student: "satest001" })).chapters.find((x) => x.lesson === L).cs; return [c.n, c.rf]; };
+  // everything kept about the leaver, as staff see it (class figures, and what may be done for them now, aside)
+  const kept = async (who) => {
+    const { cls, hist, chapters } = await book(who, "U6", { student: st });
+    const { rows: list } = await ok(who, "/api/book/lessons", { student: st });
+    return { cls, hist, list, chapters: chapters.map(({ cs: _, ...c }) => c), html: (await ok(who, "/api/book/page", { id: chapters[0].id })).html };
+  };
+  const [forAdmin, forLeader, forTeacher] = [await kept(admin), await kept(leader), await kept(teacher)], row = (await handins(L, st))[0];
+  assert.deepEqual([forAdmin.cls, forAdmin.hist.some((x) => x.lesson === L && x.pct === 0), forAdmin.chapters.length, forAdmin.html], ["8X2", true, 1, "<h3>b</h3>"]);
+  assert.deepEqual(await cs(), [2, 50]);
+  // marked as left, whether or not their place in the class has been closed yet
+  await t.admin.query("update students set left_at = now() + interval '1 day' where id = $1", [st]);
+  assert.deepEqual(await cs(), [2, 50], "leaving tomorrow: still in the class today");
+  await t.admin.query("update students set left_at = now() where id = $1", [st]);
+  assert.deepEqual(await cs(), [1, 100]);
+  await t.admin.query("update enrolments set until_at = now() where student_id = $1 and until_at is null", [st]);
+  assert.deepEqual(await cs(), [1, 100]);
+  assert.deepEqual([await kept(admin), await kept(leader), await kept(teacher)], [forAdmin, forLeader, forTeacher], "their last class's teacher too, as today");
+  await no(teacher, "/api/lesson/hand-in-for", { student: st, lesson: L, id: key("left"), no: 1, chapter: chapter("x") }, 403, "not-your-student"); // reading only
+  // another class's teacher gets nothing more than before
+  const classes = (await rows("select class_id from class_staff where staff_id = $1", [t.data.a.teacher.id])).map((r) => r.class_id);
+  await t.admin.query("delete from class_staff where staff_id = $1", [t.data.a.teacher.id]);
+  await no(teacher, "/api/book/unit", { unit: "U6", student: st }, 403, "not-your-student");
+  for (const c of classes) await t.admin.query("insert into class_staff (school_id, class_id, staff_id) values ('testa', $1, $2)", [c, t.data.a.teacher.id]);
+  assert.deepEqual((await handins(L, st))[0], row, "the hand-in, its results and its class then are untouched");
+});
+
 test("a whole class handing in at the same moment, each with a 1 MB book page and a retry", async () => {
   const L = "U7-L1", tokens = [];
+  await t.admin.query("update students set left_at = null where id = 'satest004'"); // back, for this test
   for (let i = 1; i <= 10; i++) tokens.push((await t.codeSignIn(`acode${String(i).padStart(3, "0")}xx`)).idToken);
   const html = "x".repeat(1_000_000);
   const all = await Promise.all(tokens.flatMap((who, i) => [0, 1].map(() => handIn(who, L, `s${i}`, { base: 0, page: page(`c${i}`), seq: 1, id: key(`class-${i}`), chapter: chapter("x", { unit: "U7", html }) }))));

@@ -6,7 +6,7 @@
 // The book pages themselves (html) aren't in these lists: a unit's pages can come to more than one reply can carry
 // (32 MB on Cloud Run). The page asks for each one it shows, with /book/page.
 import { Refused } from "./requests.js";
-import { studentToRead, permissionsOf } from "./access.js";
+import { studentToRead, permissionsOf, HAS_LEFT } from "./access.js";
 import { resultsOf, classFigures, historyOf } from "./results.js";
 
 const IN_PROGRESS = /^In progress( · )?/;
@@ -58,9 +58,10 @@ export async function unit(t) {
   });
   const out = { unit: name, unitTitle: rows[0]?.unit_title || "", cls: st.cls?.name ?? "", name: st.name, chapters, redo: [], canSet: st.teaches, hist: [] };
   if (ctx.kind !== "staff") return out;
-  // the class now: each student's results come with them if they've moved from another class
+  // the class now: each student's results come with them if they've moved from another class, and students who have left
+  // are out. Only this leaves them out: their own results, history and book stay (J, 21 Dec 2026).
   const figures = !st.cls ? [] : (await db.query(
-    LATEST("h.lesson_id = any($2) and h.student_id in (select e.student_id from enrolments e where e.class_id = $1 and e.until_at is null)"),
+    LATEST(`h.lesson_id = any($2) and h.student_id in (select e.student_id from enrolments e join students st on st.id = e.student_id where e.class_id = $1 and e.until_at is null and not ${HAS_LEFT})`),
     [st.cls.id, chapters.map((c) => c.lesson)])).rows;
   for (const c of chapters) c.cs = classFigures(figures.filter((r) => r.lesson === c.lesson).map(resultOf));
   out.hist = historyOf((await db.query(LATEST("h.student_id = $1"), [st.id])).rows.map((r) => ({ lesson: r.lesson, d: resultOf(r) })));

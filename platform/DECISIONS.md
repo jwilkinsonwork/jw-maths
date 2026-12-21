@@ -214,9 +214,10 @@ Agreed in chat with J. Built in six parts, each tested and merged separately: 1 
 6. **Two separate permissions**, each on by default for the class's teachers and the school admin, so a school can switch off the first without losing the second:
    - "Hand in a student's saved work for them" (key `hand-in-for`);
    - "Bring back a student's backup copy" (key `bring-back`).
-   A permission never reaches past the classes someone teaches. A teacher's hand-in counts the same as the student's own.
+   The school admin always has both; they can't be switched off for the admin (confirmed by J, 21 Dec 2026). A permission never reaches past the classes someone teaches. A teacher's hand-in counts the same as the student's own.
 7. **Every hand-in keeps the student's answers**, with the lesson version and what was seen. Today only the book page and results are kept.
 8. **Results follow a student who changes class**, as their book does today. Class figures count the students in the class now.
+   **Students who have left** (J, 21 Dec 2026) stay in past results, history and exports; only current class figures leave them out. Their book stays readable by leaders, the school admin and, as today, the teachers of their last class. Any export or report built later (step 6) must include them.
 9. **Lesson titles keep their punctuation.** Code.gs strips it, so 7 lessons lose a comma or question mark. Unit titles and the summary line keep theirs too.
 10. **The old book files stay in Drive for now.** Moving them (and handwriting and lesson saves) is its own part, before the parallel run, because how the files leave Drive has to be agreed first.
 
@@ -225,7 +226,7 @@ These follow from earlier decisions, and J was told:
 - An in-progress copy from an out-of-date page doesn't replace a newer one.
 - Handing in doesn't mark a redo done until step 9, or feed strengths and Mind the Gap until part 4.
 - The same people can read a book as today: the student, their parent while parent access is on, the class's teachers, leaders and the school admin. Class figures are for staff only.
-- Once made, a hand-in can't be changed or deleted by the student or staff sites. It goes with the student or the school.
+- Once made, a hand-in can't be changed or deleted by the student or staff sites. It goes with the student or the school. The company console could still change one, and that would be logged (confirmed by J, 21 Dec 2026).
 
 **Part 2 changes for the lessons chat**
 - *Now, on today's pages:* put the lesson version and what was seen inside the results each hand-in already sends: `stats.version` (text) and `stats.seen` (`{ tabs, questions, slides }`, lists of ids). Code.gs needs no change, and the import reads both. None of the 108 published pages has a version yet. `src/publish.py` can add the `<meta name="lesson-version" content="...">` tag that `platform/hosting/build_site.py` adds (after working out the version); then `build_site.py` must not add a second one.
@@ -243,10 +244,7 @@ Summary only; `src/u1lib/STATE.md` has J's full wording.
 - Completion requirements per level, the effort weights table and the 20% effort threshold are as recorded in STATE.md (15–16 Dec).
 
 ## Open (not decided)
-- **Three details of part 2 to confirm** (built this way, 21 Dec 2026):
-  - The school admin always has both new permissions; they can't be switched off for the admin (as with every permission).
-  - A student who has left no longer counts in class figures. Today they still do. This follows from "the students in the class now".
-  - "A hand-in can't be changed" holds for the student and staff sites. The company console could still change one, and that would be logged.
+- **The hand-in button's new wording**: "Hand in" or "Hand in my work" (J, 21 Dec 2026, gave both; to choose one). It replaces "Hand in and save as PDF" on the new platform's lesson pages (lessons chat).
 - **How the old files leave Drive** (books, handwriting, lesson saves): to agree before that part is built.
 - **Mind the Gap's per-objective level**: the Gap tab's "Level" and "Reached" (`gap.level`, `gap.reached`) are imported on Code.gs's own internal scale (0 Emerging, 1 Expected, 2 Exceeding), one below `gap_level`'s numbers. To align when Mind the Gap's server code is built (step 4).
 - **Rest breaks in unit tests** (step 4): a student's own unit test needs to know whether they have Rest breaks, but groups are visible only with the `groups` permission. Proposed: server code reads that one fact for that student only.

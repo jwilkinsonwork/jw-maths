@@ -39,18 +39,25 @@ export async function mayFor(t, ...permissions) {
   if (!permissions.some((p) => has[p])) throw new Refused(403, "not-allowed");
 }
 
+// whether a student (st) has left: the same test signing in uses
+export const HAS_LEFT = "(st.left_at is not null and st.left_at <= now())";
+
 // Whose book this is, for reading it: a student's own, a parent's child's (their sign-in only works while parent access
-// is on), any student for the school admin and leaders, and a teacher's own classes. For students and parents, whatever
-// the request names is ignored. Returns { id, name, cls: { id, name } or null, teaches }.
+// is on), any student for the school admin and leaders, and a teacher's own classes. A student who has left stays in
+// their last class's books, so its teachers can still read theirs, as today (J, 21 Dec 2026). For students and parents,
+// whatever the request names is ignored. Returns { id, name, cls: { id, name } or null, teaches }: cls is the class now,
+// or the last one if they've left; teaches is about now, so it's what handing in for them needs.
 export async function studentToRead({ ctx, db }, studentId) {
   const staff = ctx.kind === "staff";
   const id = staff ? studentId : ctx.personId;
   const r = typeof id !== "string" ? null : (await db.query(
-    `select st.id, st.name, c.id as class_id, c.name as class_name, $2 and ($4 = 'admin' or ${teaches}) as teaches
+    `select st.id, st.name, c.id as class_id, c.name as class_name, $2 and ($4 = 'admin' or ${teaches}) as teaches,
+            ${HAS_LEFT} and exists (select 1 from class_staff cs where cs.class_id = c.id and cs.staff_id = $3) as taught_last
        from students st
-       left join lateral (select e.class_id from enrolments e where e.student_id = st.id and e.until_at is null order by e.from_at desc, e.id limit 1) now on true
-       left join classes c on c.id = now.class_id
+       left join lateral (select e.class_id from enrolments e where e.student_id = st.id and (e.until_at is null or ${HAS_LEFT})
+                           order by e.until_at desc nulls first, e.from_at desc, e.id limit 1) cl on true
+       left join classes c on c.id = cl.class_id
       where st.id = $1`, [id, staff, staff ? ctx.personId : null, ctx.role])).rows[0];
-  if (!r || (staff && !r.teaches && ctx.role !== "leader")) throw new Refused(403, "not-your-student");
+  if (!r || (staff && !r.teaches && !r.taught_last && ctx.role !== "leader")) throw new Refused(403, "not-your-student");
   return { id: r.id, name: r.name, cls: r.class_id ? { id: r.class_id, name: r.class_name } : null, teaches: r.teaches };
 }

@@ -72,7 +72,7 @@ Every request carries the sign-in header (`Authorization: Bearer <token>`). No n
   - send the same `id` on every retry;
   - send in-progress copies with `base` and `page`;
   - handle `older`, `too-long` and 413;
-  - replace "Open your PDF" with a link to the student's book, and reword the "Hand in and save as PDF" button (J's wording needed);
+  - replace "Open your PDF" with a link to the student's book, and reword the "Hand in and save as PDF" button: "Hand in" or "Hand in my work" (J to choose);
   - add a view-only mode that draws the book page and results from saved work, for a teacher's hand-in. The live screens' mirror is close to this.
 - The books page:
   - use these addresses, and fetch each page with `/book/page`;
@@ -138,7 +138,7 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm run smoke
   - A teacher's hand-in stores the server's own copy, whatever answers the request carries, and counts as the student's own.
   - Each of the two permissions can be switched off without the other, for a role or one person.
   - Another student, class, school or parent can't hand in for them or read their book. A parent can't while parent access is off.
-  - Results follow a student who changes class.
+  - Results follow a student who changes class. A student who has left drops out of current class figures only: their results, history and book stay, for leaders, the school admin and their last class's teachers.
 - **The same as Code.gs** (`handin_codegs.test.js`): the same made-up work is handed in to the real `src/live/Code.gs` (with pretend Google services) and to this server. Every student's book, results, class figures and history must match. The only differences allowed are the agreed ones.
 - **Staff accounts that may be shared** (`staff_shared.test.js`): a fourth device within 15 minutes is flagged and never refused. A bad device id changes nothing.
 - **Deleting accounts** (`accounts.test.js`): a deleted student's leftover accounts get nothing, and are then deleted.
