@@ -107,7 +107,7 @@ test("platform_signin: nobody logs in as it, it can't skip the rules, owns no ta
     assert.ok((f.proconfig || []).some((c) => c.startsWith("search_path=")), `${f.proname}: fixed search_path`);
   }
   const can = async (role, fn) => (await db.admin.query(`select has_function_privilege($1, $2, 'execute') as ok`, [role, fn])).rows[0].ok;
-  for (const fn of ["code_sign_in(text, text, text, text)", "staff_sign_in(text, text, text, boolean, text, boolean, text, text)", "start_request(text, timestamptz)"]) {
+  for (const fn of ["code_sign_in(text, text, text, text)", "staff_sign_in(text, text, text, boolean, text, text, boolean, text, text)", "start_request(text, timestamptz)"]) {
     assert.equal(await can("platform_app", fn), true, `platform_app may call ${fn}`);
     assert.equal(await can("platform_company", fn), false, `platform_company may not call ${fn}`);
   }

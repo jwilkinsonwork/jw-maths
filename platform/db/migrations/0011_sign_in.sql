@@ -25,10 +25,15 @@ select protect_school_table('sign_in_orgs');
 -- ===== staff: which account a staff row is tied to =====
 
 alter table staff
-  add column signed_in_with    text check (signed_in_with in ('google', 'microsoft')),
-  add column bound_at          timestamptz,
-  add column signed_out_before timestamptz;
-comment on column staff.firebase_uid is 'The sign-in account this staff row is tied to. Set by the first good sign-in (email matches this row and the account is from the school''s own Google Workspace or Microsoft tenant); after that only this account works. Clear it (with signed_in_with and bound_at) to let the person tie a new account.';
+  add column signed_in_with      text check (signed_in_with in ('google', 'microsoft')),
+  add column provider_account_id text,
+  add column bound_at            timestamptz,
+  add column signed_out_before   timestamptz;
+comment on column staff.firebase_uid is 'The sign-in account this staff row is tied to. Set by the first good sign-in (email matches this row and the account is from the school''s own Google Workspace or Microsoft tenant); after that only this account works. Clear it (with signed_in_with, provider_account_id and bound_at) to let the person tie a new account.';
+comment on column staff.provider_account_id is 'The Google or Microsoft account''s own permanent id (Google: sub; Microsoft: the tenant''s user oid), recorded with firebase_uid at the first good sign-in and checked at every sign-in. Firebase can fold a different Google account with the same email into an existing sign-in account; this keeps "only that account works" true.';
+
+alter table company_users add column provider_account_id text;
+comment on column company_users.provider_account_id is 'The Google account''s own permanent id (sub), recorded with firebase_uid at the first good sign-in and checked whenever the sign-in passes it (the console''s second step is the other guard).';
 comment on column staff.signed_out_before is 'Sign-ins made before this time no longer work ("sign out everywhere").';
 
 -- ===== student and parent codes: changing a code signs out everywhere =====
@@ -172,8 +177,8 @@ create policy signin_reads on company_users for select to platform_signin using 
 create policy signin_binds on company_users for update to platform_signin using (true) with check (true);
 create policy signin_reads on company_settings for select to platform_signin using (key = 'sign_in_limits');
 grant select on students, student_codes, staff, settings, sign_in_orgs, schools, company_users, company_settings to platform_signin;
-grant update (firebase_uid, signed_in_with, bound_at) on staff to platform_signin;
-grant update (firebase_uid) on company_users to platform_signin;
+grant update (firebase_uid, signed_in_with, provider_account_id, bound_at) on staff to platform_signin;
+grant update (firebase_uid, provider_account_id) on company_users to platform_signin;
 
 -- ===== the sign-in functions =====
 
@@ -365,13 +370,14 @@ end $$;
 -- Lets in: a company account (Google only); a staff row already tied to p_uid; or exactly one untied, active staff row
 -- whose email matches, in a school that is on and lists p_org for this provider. An email domain alone never lets anyone in.
 create function staff_sign_in(p_uid text, p_provider text, p_email text, p_email_verified boolean, p_org text,
-                              p_bind boolean, p_network text, p_browser text)
+                              p_account text, p_bind boolean, p_network text, p_browser text)
 returns table (outcome text, kind text, school_id text, staff_id uuid, company_user_id uuid)
 language plpgsql volatile security definer set search_path = public, pg_temp
 as $$
 declare
   v_email   text := lower(btrim(coalesce(p_email, '')));
   v_org     text := lower(btrim(coalesce(p_org, '')));
+  v_account text := nullif(btrim(coalesce(p_account, '')), '');
   v_out     text;
   v_kind    text;
   v_school  text;
@@ -390,10 +396,18 @@ begin
 
   -- a company account already tied to this sign-in account
   if v_out is null then
-    select c.id into v_company from company_users c where c.firebase_uid = p_uid;
-    if v_company is not null then
+    select c.* into r from company_users c where c.firebase_uid = p_uid;
+    if found then
+      v_company := r.id;
       v_kind := 'company';
-      v_out := case when p_provider = 'google' then 'ok' else 'not-allowed' end;
+      if p_provider <> 'google' then
+        v_out := 'not-allowed';
+      -- checked when the sign-in passes the Google account's id (it doesn't after the second step)
+      elsif v_account is not null and r.provider_account_id is distinct from v_account then
+        v_out := 'bound-to-other-account';
+      else
+        v_out := 'ok';
+      end if;
     end if;
   end if;
 
@@ -408,9 +422,12 @@ begin
         v_out := 'staff-inactive';
       elsif (select status from schools where id = r.school_id) is distinct from 'active' then
         v_out := 'school-off';
-      elsif r.signed_in_with is distinct from p_provider
-         or not exists (select 1 from sign_in_orgs o where o.school_id = r.school_id and o.provider = p_provider and o.org = v_org) then
+      elsif r.signed_in_with is distinct from p_provider then
+        v_out := 'bound-to-other-account';
+      elsif not exists (select 1 from sign_in_orgs o where o.school_id = r.school_id and o.provider = p_provider and o.org = v_org) then
         v_out := 'not-school-account';
+      elsif v_account is null or r.provider_account_id is distinct from v_account then
+        v_out := 'bound-to-other-account';
       else
         v_out := 'ok';
       end if;
@@ -433,10 +450,12 @@ begin
         v_out := 'not-allowed';
       elsif not coalesce(p_email_verified, false) then
         v_out := 'email-not-verified';
+      elsif v_account is null then
+        v_out := 'not-allowed';
       else
         v_out := 'ok';
         if p_bind then
-          update company_users set firebase_uid = p_uid where id = v_company;
+          update company_users set firebase_uid = p_uid, provider_account_id = v_account where id = v_company;
         end if;
       end if;
     end if;
@@ -464,10 +483,13 @@ begin
         v_out := 'not-school-account';
       elsif p_provider = 'google' and not coalesce(p_email_verified, false) then
         v_out := 'email-not-verified';
+      elsif v_account is null then
+        v_out := 'not-allowed';  -- the provider's own account id is needed to tie the row
       else
         v_out := 'ok';
         if p_bind then
-          update staff set firebase_uid = p_uid, signed_in_with = p_provider, bound_at = now() where id = r.id;
+          update staff set firebase_uid = p_uid, signed_in_with = p_provider, provider_account_id = v_account, bound_at = now()
+           where id = r.id;
         end if;
       end if;
     end if;
@@ -630,13 +652,13 @@ alter function sign_in_limits() owner to platform_signin;
 alter function sign_in_last_lock_end(text, text) owner to platform_signin;
 alter function sign_in_parent_access(text) owner to platform_signin;
 alter function code_sign_in(text, text, text, text) owner to platform_signin;
-alter function staff_sign_in(text, text, text, boolean, text, boolean, text, text) owner to platform_signin;
+alter function staff_sign_in(text, text, text, boolean, text, text, boolean, text, text) owner to platform_signin;
 alter function start_request(text, timestamptz) owner to platform_signin;
 alter function console_request(text, timestamptz, boolean) owner to platform_signin;
 
 revoke all on function sign_in_limits(), sign_in_last_lock_end(text, text), sign_in_parent_access(text),
-  code_sign_in(text, text, text, text), staff_sign_in(text, text, text, boolean, text, boolean, text, text),
+  code_sign_in(text, text, text, text), staff_sign_in(text, text, text, boolean, text, text, boolean, text, text),
   start_request(text, timestamptz), console_request(text, timestamptz, boolean), codes_maybe_shared() from public;
-grant execute on function code_sign_in(text, text, text, text), staff_sign_in(text, text, text, boolean, text, boolean, text, text),
+grant execute on function code_sign_in(text, text, text, text), staff_sign_in(text, text, text, boolean, text, text, boolean, text, text),
   start_request(text, timestamptz), codes_maybe_shared(), sign_in_limits() to platform_app;
 grant execute on function console_request(text, timestamptz, boolean), sign_in_limits() to platform_company;

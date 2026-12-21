@@ -354,8 +354,9 @@ test("start_request refuses a school that is off, a student who has left, staff 
 
 // ===================== staff sign-in: Google and Microsoft alike =====================
 
-const staffSignIn = async (uid, provider, email, verified, org, bind = true) =>
-  (await db.app.query("select * from staff_sign_in($1, $2, $3, $4, $5, $6, '203.0.113.9', 'test browser')", [uid, provider, email, verified, org, bind])).rows[0];
+// account: the Google or Microsoft account's own id; by default one per sign-in account (uid)
+const staffSignIn = async (uid, provider, email, verified, org, bind = true, account = `acct-${uid}`) =>
+  (await db.app.query("select * from staff_sign_in($1, $2, $3, $4, $5, $6, $7, '203.0.113.9', 'test browser')", [uid, provider, email, verified, org, account, bind])).rows[0];
 
 for (const P of [
   { provider: "google", org: "testa.example.invalid", otherSchool: "testb.example.invalid", personal: null },
@@ -381,15 +382,18 @@ for (const P of [
     // the right person: in, and tied
     const r = await staffSignIn(uid, P.provider, email.toUpperCase(), true, P.org);
     assert.deepEqual([r.outcome, r.kind, r.school_id, r.staff_id], ["ok", "staff", A, st]);
-    const row = (await db.admin.query("select firebase_uid, signed_in_with, bound_at from staff where id = $1", [st])).rows[0];
-    assert.deepEqual([row.firebase_uid, row.signed_in_with, !!row.bound_at], [uid, P.provider, true]);
+    const row = (await db.admin.query("select firebase_uid, signed_in_with, provider_account_id, bound_at from staff where id = $1", [st])).rows[0];
+    assert.deepEqual([row.firebase_uid, row.signed_in_with, row.provider_account_id, !!row.bound_at], [uid, P.provider, `acct-${uid}`, true]);
     assert.deepEqual(await startAs(uid), { kind: "staff", school_id: A, person_id: st, role: "teacher" });
     // after that only that account works: another account with the same email is refused
     assert.equal((await staffSignIn(`uid-${P.provider}-2`, P.provider, email, true, P.org)).outcome, "bound-to-other-account");
+    // and so is a different Google or Microsoft account that Firebase folded into the same sign-in account
+    assert.equal((await staffSignIn(uid, P.provider, email, true, P.org, true, "acct-someone-else")).outcome, "bound-to-other-account");
+    assert.equal((await staffSignIn(uid, P.provider, email, true, P.org, true, null)).outcome, "bound-to-other-account");
     // the tied account must still come from the school's own Workspace / tenant, through the same provider
     assert.equal((await staffSignIn(uid, P.provider, email, true, P.otherSchool)).outcome, "not-school-account");
     const other = P.provider === "google" ? "microsoft" : "google";
-    assert.equal((await staffSignIn(uid, other, email, true, other === "google" ? "testa.example.invalid" : TENANT_A)).outcome, "not-school-account");
+    assert.equal((await staffSignIn(uid, other, email, true, other === "google" ? "testa.example.invalid" : TENANT_A)).outcome, "bound-to-other-account");
     assert.equal((await staffSignIn(uid, P.provider, email, true, P.org)).outcome, "ok");
     // made inactive, or the school switched off: refused
     await db.admin.query("update staff set active = false where id = $1", [st]);
@@ -418,6 +422,8 @@ test("staff sign-in refuses: no email, the same email in two schools, other sign
   await db.admin.query(`insert into sign_in_orgs (school_id, provider, org) values ($1, 'google', 'shared.example.invalid'), ($2, 'google', 'shared.example.invalid')`, [A, B]);
   assert.equal((await staffSignIn("uid-twice", "google", "twice@shared.example.invalid", true, "shared.example.invalid")).outcome, "several-matches");
   assert.equal((await staffSignIn("uid-pw", "password", a.admin.email, true, null)).outcome, "not-allowed");
+  // without the provider's own account id, a row can't be tied
+  assert.equal((await staffSignIn("uid-noacct", "google", a.admin.email, true, "testa.example.invalid", true, null)).outcome, "not-allowed");
 });
 
 test("company account: Google only, verified email, tied on first sign-in; school sites then refuse it", async () => {
@@ -426,17 +432,21 @@ test("company account: Google only, verified email, tied on first sign-in; schoo
   assert.equal((await staffSignIn("uid-co-unv", "google", co.email, false, null)).outcome, "email-not-verified");
   const r = await staffSignIn("uid-co", "google", co.email, true, null);
   assert.deepEqual([r.outcome, r.kind, r.company_user_id, r.school_id], ["ok", "company", co.id, null]);
-  assert.equal((await db.admin.query("select firebase_uid from company_users where id = $1", [co.id])).rows[0].firebase_uid, "uid-co");
+  assert.deepEqual((await db.admin.query("select firebase_uid, provider_account_id from company_users where id = $1", [co.id])).rows[0],
+    { firebase_uid: "uid-co", provider_account_id: "acct-uid-co" });
   assert.equal((await staffSignIn("uid-co", "google", co.email, true, null)).outcome, "ok");
+  // a different Google account folded into it: refused; no account id passed (after the second step): the second step guards
+  assert.equal((await staffSignIn("uid-co", "google", co.email, true, null, true, "acct-someone-else")).outcome, "bound-to-other-account");
+  assert.equal((await staffSignIn("uid-co", "google", co.email, true, null, true, null)).outcome, "ok");
   assert.deepEqual(await startAs("uid-co"), { refused: "company-account" });
   // a company email that is also a staff email can't be told apart: refused
-  await db.admin.query("update company_users set firebase_uid = null where id = $1", [co.id]);
+  await db.admin.query("update company_users set firebase_uid = null, provider_account_id = null where id = $1", [co.id]);
   await db.admin.query(`insert into staff (school_id, name, email, role) values ($1, 'Test Clash', $2, 'teacher')`, [B, co.email]);
   try {
     assert.equal((await staffSignIn("uid-co", "google", co.email, true, null)).outcome, "several-matches");
   } finally {
     await db.admin.query("delete from staff where email = $1", [co.email]);
-    await db.admin.query("update company_users set firebase_uid = 'uid-co' where id = $1", [co.id]);
+    await db.admin.query("update company_users set firebase_uid = 'uid-co', provider_account_id = 'acct-uid-co' where id = $1", [co.id]);
   }
 });
 
