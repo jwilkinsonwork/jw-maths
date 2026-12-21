@@ -105,6 +105,7 @@ async function seedSchool(c, S, co) {
   const classNote = await ins(c, "notes", { school_id: sc, class_id: c8.id, text: "Homework is on the board.", needs_answer: false, sent_by_staff_id: teacher.id, sent_at: day(4) });
   await ins(c, "errors", { school_id: sc, staff_id: teacher.id, place: "staff", version: "test", message: "Staff page test error", at: day(4) });
   await ins(c, "archive", { school_id: sc, class_id: c8.id, source: "Hand-in log", row: J({ Lesson: "U1-L1", Class: "8X2", Handed: 24 }) });
+  await ins(c, "import_runs", { school_id: sc, export_sha256: "made-up", config: J({ levelRule: "list", retire: [] }), counts: J({ tabs: {} }), ran_at: day(13) });
 
   // the first two students have rows in every student table
   await studentRows(c, sc, rich, rich.cls, teacher, classNote);
