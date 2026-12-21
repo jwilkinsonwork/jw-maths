@@ -1,0 +1,2936 @@
+{
+ "id": "U2-L7",
+ "unit": "Year 8 · Forming and solving equations",
+ "title": "Solving geometric problems",
+ "objectives": [
+  {
+   "n": "1",
+   "short": "Angle facts",
+   "head": "Angle facts as equations",
+   "text": "I can form and solve equations from angles on a straight line, angles at a point and vertically opposite angles.",
+   "pos": "Be able to represent geometric relationships algebraically; be able to form and solve linear equations to work out unknown angles",
+   "cycle": "Part 1"
+  },
+  {
+   "n": "2",
+   "short": "Shapes",
+   "head": "Angles in triangles and quadrilaterals",
+   "text": "I can form and solve equations from the angles in triangles, isosceles triangles and quadrilaterals, then find each angle.",
+   "pos": "Understand algebraic relationships within a geometric context; experience generalising geometric relationships algebraically",
+   "cycle": "Part 2"
+  }
+ ],
+ "timing": [
+  [
+   "0–5",
+   "Do Now"
+  ],
+  [
+   "5–9",
+   "Key words and explore"
+  ],
+  [
+   "9–24",
+   "Part 1: angle facts as equations"
+  ],
+  [
+   "24–39",
+   "Part 2: triangles and quadrilaterals (with problem solving)"
+  ],
+  [
+   "39–54",
+   "Tiered practice"
+  ],
+  [
+   "54–58",
+   "Exit ticket A and self-mark"
+  ],
+  [
+   "58–60",
+   "Plenary"
+  ]
+ ],
+ "pace": {
+  "donow": [
+   0,
+   5
+  ],
+  "obj": [
+   5,
+   6
+  ],
+  "kw": [
+   6,
+   8
+  ],
+  "explore": [
+   8,
+   9
+  ],
+  "p1": [
+   9,
+   24
+  ],
+  "p2": [
+   24,
+   39
+  ],
+  "tier": [
+   39,
+   54
+  ],
+  "exit": [
+   54,
+   58
+  ],
+  "plen": [
+   58,
+   60
+  ]
+ },
+ "resources": "Mini whiteboards. Protractors (optional, to check). Exit ticket B slips.",
+ "prereq": [
+  {
+   "title": "Angle facts",
+   "remind": "Straight line 180°, at a point 360°, triangle 180°.",
+   "eg": "50° + 130° = 180°"
+  },
+  {
+   "title": "Collecting like terms",
+   "remind": "Add the x's, then add the numbers.",
+   "eg": "x + 40 + 2x + 20 = 3x + 60"
+  },
+  {
+   "title": "x on both sides",
+   "remind": "Take the smaller x term from both sides.",
+   "eg": "3x + 10 = 5x − 30 → 40 = 2x"
+  }
+ ],
+ "explore": {
+  "title": "fill the turn",
+  "intro": "A guided investigation, then free play. Each angle is written with x. Slide x and watch the angles grow. Find the x that makes them fit exactly: along a straight line, all the way round a point, or matching each other.",
+  "prompts": [
+   "Why is there only one x that makes the angles fit?",
+   "What equation does the gap or overlap tell you to solve?",
+   "How can three angles of a triangle fill a straight line?",
+   "Why must every angle come out positive?"
+  ]
+ },
+ "keywords": [
+  {
+   "word": "Angles on a straight line",
+   "meaning": "Angles that sit together on one side of a straight line. They add up to 180°.",
+   "eg": "x + 40 and 2x + 20 on a line: 3x + 60 = 180",
+   "match": "Angles along a line, adding to 180°.",
+   "tr": {
+    "ar": "الزوايا على خط مستقيم",
+    "bn": "সরলরেখার উপর কোণ",
+    "zh": "直线上的角",
+    "fr": "Angles sur une droite",
+    "pl": "Kąty na linii prostej",
+    "pt": "Ângulos sobre uma reta",
+    "ro": "Unghiuri pe o dreaptă",
+    "es": "Ángulos sobre una recta",
+    "tr": "Bir doğru üzerindeki açılar",
+    "uk": "Кути на прямій",
+    "ur": "سیدھی لکیر پر زاویے"
+   }
+  },
+  {
+   "word": "Angles at a point",
+   "meaning": "Angles that go all the way round a point. They add up to 360°.",
+   "eg": "x + 30, 2x and 3x − 30 at a point: 6x = 360",
+   "match": "Angles all the way round a point, adding to 360°.",
+   "tr": {
+    "ar": "الزوايا حول نقطة",
+    "bn": "একটি বিন্দুতে কোণ",
+    "zh": "周角",
+    "fr": "Angles autour d'un point",
+    "pl": "Kąty wokół punktu",
+    "pt": "Ângulos em torno de um ponto",
+    "ro": "Unghiuri în jurul unui punct",
+    "es": "Ángulos alrededor de un punto",
+    "tr": "Bir nokta etrafındaki açılar",
+    "uk": "Кути навколо точки",
+    "ur": "ایک نقطے پر زاویے"
+   }
+  },
+  {
+   "word": "Vertically opposite angles",
+   "meaning": "When two straight lines cross, the angles opposite each other are equal.",
+   "eg": "3x + 10 and 5x − 30 are opposite, so 3x + 10 = 5x − 30",
+   "match": "Opposite angles where two lines cross: equal.",
+   "tr": {
+    "ar": "الزاويتان المتقابلتان بالرأس",
+    "bn": "বিপ্রতীপ কোণ",
+    "zh": "对顶角",
+    "fr": "Angles opposés par le sommet",
+    "pl": "Kąty wierzchołkowe",
+    "pt": "Ângulos opostos pelo vértice",
+    "ro": "Unghiuri opuse la vârf",
+    "es": "Ángulos opuestos por el vértice",
+    "tr": "Ters açılar",
+    "uk": "Вертикальні кути",
+    "ur": "راسی زاویے"
+   }
+  },
+  {
+   "word": "Isosceles triangle",
+   "meaning": "A triangle with two equal sides. The two angles opposite them (the base angles) are equal.",
+   "eg": "base angles 3x + 10 and 5x − 20: 3x + 10 = 5x − 20",
+   "match": "Two equal sides, two equal angles.",
+   "tr": {
+    "ar": "مثلث متساوي الساقين",
+    "bn": "সমদ্বিবাহু ত্রিভুজ",
+    "zh": "等腰三角形",
+    "fr": "Triangle isocèle",
+    "pl": "Trójkąt równoramienny",
+    "pt": "Triângulo isósceles",
+    "ro": "Triunghi isoscel",
+    "es": "Triángulo isósceles",
+    "tr": "İkizkenar üçgen",
+    "uk": "Рівнобедрений трикутник",
+    "ur": "مساوی الساقین مثلث"
+   }
+  },
+  {
+   "word": "Equation",
+   "meaning": "Two things that are equal, joined by =. It is true only for certain values of the letter.",
+   "eg": "3x + 2 = 14 is true only when x = 4",
+   "match": "Two equal things joined by =.",
+   "tr": {
+    "ar": "معادلة",
+    "bn": "সমীকরণ",
+    "zh": "方程",
+    "fr": "Équation",
+    "pl": "Równanie",
+    "pt": "Equação",
+    "ro": "Ecuație",
+    "es": "Ecuación",
+    "tr": "Denklem",
+    "uk": "Рівняння",
+    "ur": "مساوات"
+   }
+  }
+ ],
+ "doNow": [
+  {
+   "tag": "YESTERDAY · Y8 U2 L6 Solving further linear equations",
+   "q": "Solve 18 − 2x = x + 3.",
+   "a": "x = 5"
+  },
+  {
+   "tag": "LAST WEEK · Y8 U2 L3 Perimeter equations",
+   "q": "A rectangle is (x + 3) cm long and 5 cm wide. Its perimeter is 30 cm. Find x.",
+   "a": "x = 7"
+  },
+  {
+   "tag": "LAST MONTH · Y7 U17 L7 Percentages greater than 100%",
+   "q": "Find 150% of 40.",
+   "a": "60"
+  },
+  {
+   "tag": "LAST YEAR · Y7 U3 L3 ‘Lots of’",
+   "q": "36 is 4 lots of what number?",
+   "a": "9"
+  }
+ ],
+ "cycles": [
+  {
+   "short": "Angle facts",
+   "title": "Angle facts as equations",
+   "los": "Objective 1",
+   "sectionAnim": "line",
+   "concept": {
+    "title": "An angle fact is an equation",
+    "points": [
+     "Angles on a straight line add up to 180°. If they are x + 40 and 2x + 20, then x + 40 + 2x + 20 = 180.",
+     "Simplify and solve: 3x + 60 = 180, so x = 40. Then substitute to find each angle: 80° and 100°.",
+     "Angles at a point add up to 360°. Vertically opposite angles are equal, so 3x + 10 = 5x − 30 is an equation too."
+    ],
+    "key": "Angle fact → equation → solve → substitute",
+    "graph": {
+     "circ": {
+      "segs": [
+       {
+        "a": [
+         -4.2,
+         0.0
+        ],
+        "b": [
+         4.2,
+         0.0
+        ]
+       },
+       {
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         -0.5904,
+         3.3483
+        ]
+       }
+      ],
+      "angs": [
+       {
+        "at": [
+         0,
+         0
+        ],
+        "a": [
+         3.4,
+         0.0
+        ],
+        "b": [
+         -0.5904,
+         3.3483
+        ],
+        "t": "2x + 20",
+        "c": "#0F9D8A",
+        "r": 2.6
+       },
+       {
+        "at": [
+         0,
+         0
+        ],
+        "a": [
+         -0.5904,
+         3.3483
+        ],
+        "b": [
+         -3.4,
+         0.0
+        ],
+        "t": "x + 40",
+        "c": "#C26A12",
+        "r": 2.6
+       }
+      ],
+      "pts": [
+       {
+        "n": "O",
+        "at": [
+         0,
+         0
+        ],
+        "lab": ""
+       }
+      ],
+      "aspect": 1.35
+     }
+    },
+    "notes": "Check: 80 + 100 = 180 ✓"
+   },
+   "pairs": [
+    {
+     "change": "a straight line.",
+     "method": {
+      "title": "Angles on a straight line",
+      "steps": [
+       [
+        "Add the angles and set the total to 180.",
+        "x + 40 + 2x + 20 = 180"
+       ],
+       [
+        "Simplify.",
+        "3x + 60 = 180"
+       ],
+       [
+        "Solve, then substitute.",
+        "x = 40: 80° and 100°"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Two angles on a straight line are x + 40 and 2x + 20. Find x and both angles.",
+      "steps": [
+       "x + 40 + 2x + 20 = 180",
+       "3x + 60 = 180, so x = 40",
+       "80° and 100°"
+      ],
+      "graph": {
+       "circ": {
+        "segs": [
+         {
+          "a": [
+           -4.2,
+           0.0
+          ],
+          "b": [
+           4.2,
+           0.0
+          ]
+         },
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           -0.5904,
+           3.3483
+          ]
+         }
+        ],
+        "angs": [
+         {
+          "at": [
+           0,
+           0
+          ],
+          "a": [
+           3.4,
+           0.0
+          ],
+          "b": [
+           -0.5904,
+           3.3483
+          ],
+          "t": "2x + 20",
+          "c": "#0F9D8A",
+          "r": 2.6
+         },
+         {
+          "at": [
+           0,
+           0
+          ],
+          "a": [
+           -0.5904,
+           3.3483
+          ],
+          "b": [
+           -3.4,
+           0.0
+          ],
+          "t": "x + 40",
+          "c": "#C26A12",
+          "r": 2.6
+         }
+        ],
+        "pts": [
+         {
+          "n": "O",
+          "at": [
+           0,
+           0
+          ],
+          "lab": ""
+         }
+        ],
+        "aspect": 1.35
+       }
+      }
+     },
+     "wedo": {
+      "q": "Two angles on a straight line are 3y and y + 20. Find y and both angles.",
+      "steps": [
+       "3y + y + 20 = 180",
+       "4y = 160, so y = 40",
+       "120° and 60°"
+      ],
+      "graph": {
+       "circ": {
+        "segs": [
+         {
+          "a": [
+           -4.2,
+           0.0
+          ],
+          "b": [
+           4.2,
+           0.0
+          ]
+         },
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           -1.7,
+           2.9445
+          ]
+         }
+        ],
+        "angs": [
+         {
+          "at": [
+           0,
+           0
+          ],
+          "a": [
+           3.4,
+           0.0
+          ],
+          "b": [
+           -1.7,
+           2.9445
+          ],
+          "t": "3y",
+          "c": "#0F9D8A",
+          "r": 2.6
+         },
+         {
+          "at": [
+           0,
+           0
+          ],
+          "a": [
+           -1.7,
+           2.9445
+          ],
+          "b": [
+           -3.4,
+           0.0
+          ],
+          "t": "y + 20",
+          "c": "#C26A12",
+          "r": 2.6
+         }
+        ],
+        "pts": [
+         {
+          "n": "O",
+          "at": [
+           0,
+           0
+          ],
+          "lab": ""
+         }
+        ],
+        "aspect": 1.35
+       }
+      }
+     }
+    },
+    {
+     "change": "angles at a point.",
+     "method": {
+      "title": "Angles at a point",
+      "steps": [
+       [
+        "Add the angles and set the total to 360.",
+        "x + 30 + 2x + 3x − 30 = 360"
+       ],
+       [
+        "Simplify.",
+        "6x = 360"
+       ],
+       [
+        "Solve, then substitute.",
+        "x = 60: 90°, 120°, 150°"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Three angles at a point are x + 30, 2x and 3x − 30. Find x and each angle.",
+      "steps": [
+       "x + 30 + 2x + 3x − 30 = 360",
+       "6x = 360, so x = 60",
+       "90°, 120° and 150°"
+      ],
+      "graph": {
+       "circ": {
+        "segs": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           3.4,
+           0.0
+          ]
+         },
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           0.0,
+           3.4
+          ]
+         },
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           -2.9445,
+           -1.7
+          ]
+         }
+        ],
+        "angs": [
+         {
+          "at": [
+           0,
+           0
+          ],
+          "a": [
+           3.4,
+           0.0
+          ],
+          "b": [
+           0.0,
+           3.4
+          ],
+          "t": "x + 30",
+          "c": "#0F9D8A",
+          "r": 2.4
+         },
+         {
+          "at": [
+           0,
+           0
+          ],
+          "a": [
+           0.0,
+           3.4
+          ],
+          "b": [
+           -2.9445,
+           -1.7
+          ],
+          "t": "2x",
+          "c": "#C26A12",
+          "r": 2.4
+         },
+         {
+          "at": [
+           0,
+           0
+          ],
+          "a": [
+           -2.9445,
+           -1.7
+          ],
+          "b": [
+           3.4,
+           0.0
+          ],
+          "t": "3x − 30",
+          "c": "#4A6CF7",
+          "r": 2.4
+         }
+        ],
+        "pts": [
+         {
+          "n": "O",
+          "at": [
+           0,
+           0
+          ],
+          "lab": ""
+         }
+        ],
+        "aspect": 1.3
+       }
+      }
+     },
+     "wedo": {
+      "q": "Four angles at a point are 2t, 3t, 4t and a right angle. Find t and each angle.",
+      "steps": [
+       "2t + 3t + 4t + 90 = 360",
+       "9t = 270, so t = 30",
+       "60°, 90°, 120° and 90°"
+      ],
+      "graph": {
+       "circ": {
+        "segs": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           3.4,
+           0.0
+          ]
+         },
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           1.7,
+           2.9445
+          ]
+         },
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           -2.9445,
+           1.7
+          ]
+         },
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           -0.0,
+           -3.4
+          ]
+         }
+        ],
+        "angs": [
+         {
+          "at": [
+           0,
+           0
+          ],
+          "a": [
+           3.4,
+           0.0
+          ],
+          "b": [
+           1.7,
+           2.9445
+          ],
+          "t": "2t",
+          "c": "#0F9D8A",
+          "r": 2.4
+         },
+         {
+          "at": [
+           0,
+           0
+          ],
+          "a": [
+           1.7,
+           2.9445
+          ],
+          "b": [
+           -2.9445,
+           1.7
+          ],
+          "t": "3t",
+          "c": "#C26A12",
+          "r": 2.4
+         },
+         {
+          "at": [
+           0,
+           0
+          ],
+          "a": [
+           -2.9445,
+           1.7
+          ],
+          "b": [
+           -0.0,
+           -3.4
+          ],
+          "t": "4t",
+          "c": "#4A6CF7",
+          "r": 2.4
+         },
+         {
+          "at": [
+           0,
+           0
+          ],
+          "a": [
+           -0.0,
+           -3.4
+          ],
+          "b": [
+           3.4,
+           0.0
+          ],
+          "t": "90°",
+          "c": "#B5478C",
+          "right": true,
+          "r": 2.4
+         }
+        ],
+        "pts": [
+         {
+          "n": "O",
+          "at": [
+           0,
+           0
+          ],
+          "lab": ""
+         }
+        ],
+        "aspect": 1.3
+       }
+      }
+     }
+    },
+    {
+     "change": "vertically opposite angles.",
+     "method": {
+      "title": "Two equal angles",
+      "steps": [
+       [
+        "Vertically opposite angles are equal.",
+        "3x + 10 = 5x − 30"
+       ],
+       [
+        "Take the smaller x term from both sides.",
+        "10 = 2x − 30"
+       ],
+       [
+        "Solve, then substitute.",
+        "x = 20: both are 70°"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "Two lines cross. The opposite angles are 3x + 10 and 5x − 30. Find x and the angle.",
+      "steps": [
+       "3x + 10 = 5x − 30",
+       "40 = 2x, so x = 20",
+       "Both angles are 70°"
+      ],
+      "graph": {
+       "circ": {
+        "segs": [
+         {
+          "a": [
+           -4.0,
+           0.0
+          ],
+          "b": [
+           4.0,
+           0.0
+          ]
+         },
+         {
+          "a": [
+           -1.3681,
+           -3.7588
+          ],
+          "b": [
+           1.3681,
+           3.7588
+          ]
+         }
+        ],
+        "angs": [
+         {
+          "at": [
+           0,
+           0
+          ],
+          "a": [
+           3.4,
+           0.0
+          ],
+          "b": [
+           1.1629,
+           3.195
+          ],
+          "t": "3x + 10",
+          "c": "#0F9D8A",
+          "r": 2.4
+         },
+         {
+          "at": [
+           0,
+           0
+          ],
+          "a": [
+           -3.4,
+           0.0
+          ],
+          "b": [
+           -1.1629,
+           -3.195
+          ],
+          "t": "5x − 30",
+          "c": "#0F9D8A",
+          "r": 2.4
+         }
+        ],
+        "pts": [
+         {
+          "n": "O",
+          "at": [
+           0,
+           0
+          ],
+          "lab": ""
+         }
+        ],
+        "aspect": 1.4
+       }
+      }
+     },
+     "wedo": {
+      "q": "Two lines cross. The opposite angles are 4n − 15 and 2n + 35. Find n and the angle.",
+      "steps": [
+       "4n − 15 = 2n + 35",
+       "2n = 50, so n = 25",
+       "Both angles are 85°"
+      ],
+      "graph": {
+       "circ": {
+        "segs": [
+         {
+          "a": [
+           -4.0,
+           0.0
+          ],
+          "b": [
+           4.0,
+           0.0
+          ]
+         },
+         {
+          "a": [
+           -0.3486,
+           -3.9848
+          ],
+          "b": [
+           0.3486,
+           3.9848
+          ]
+         }
+        ],
+        "angs": [
+         {
+          "at": [
+           0,
+           0
+          ],
+          "a": [
+           3.4,
+           0.0
+          ],
+          "b": [
+           0.2963,
+           3.3871
+          ],
+          "t": "4n − 15",
+          "c": "#0F9D8A",
+          "r": 2.4
+         },
+         {
+          "at": [
+           0,
+           0
+          ],
+          "a": [
+           -3.4,
+           0.0
+          ],
+          "b": [
+           -0.2963,
+           -3.3871
+          ],
+          "t": "2n + 35",
+          "c": "#0F9D8A",
+          "r": 2.4
+         }
+        ],
+        "pts": [
+         {
+          "n": "O",
+          "at": [
+           0,
+           0
+          ],
+          "lab": ""
+         }
+        ],
+        "aspect": 1.4
+       }
+      }
+     }
+    }
+   ],
+   "cloze": {
+    "text": "Angles on a straight line add up to {180}°. Angles at a point add up to {360}°. {Vertically} opposite angles are equal, so their expressions make an equation.",
+    "extra": [
+     "90",
+     "540",
+     "Alternate"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "Angles on a straight line are 2x and x + 30. Find x.",
+     "opts": [
+      "50",
+      "60",
+      "110",
+      "100"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 3x + 30 = 180, so 3x = 150",
+      "Ignored the + 30: 180 ÷ 3",
+      "Used 360, not 180",
+      "That's 2x, not x"
+     ],
+     "notes": ""
+    },
+    {
+     "q": "Opposite angles are 3x and x + 40. Find x.",
+     "opts": [
+      "20",
+      "60",
+      "35",
+      "10"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 3x = x + 40, so 2x = 40",
+      "That's the angle, not x",
+      "Added them to make 180",
+      "Divided 40 by 4"
+     ],
+     "notes": ""
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Sam",
+     "task": "Two angles on a straight line are 2x + 10 and 3x − 20. Find x.",
+     "lines": [
+      "5x − 10 = 360",
+      "5x = 370",
+      "x = 74"
+     ],
+     "wrong": 0,
+     "why": "Angles on a straight line add up to 180°, not 360°. With x = 74 the angles would be 158° and 202°: far more than a straight line.",
+     "fix": [
+      "5x − 10 = 180",
+      "5x = 190",
+      "x = 38: 86° and 94°"
+     ],
+     "graph": {
+      "circ": {
+       "segs": [
+        {
+         "a": [
+          -4.2,
+          0.0
+         ],
+         "b": [
+          4.2,
+          0.0
+         ]
+        },
+        {
+         "a": [
+          0,
+          0
+         ],
+         "b": [
+          0.2372,
+          3.3917
+         ]
+        }
+       ],
+       "angs": [
+        {
+         "at": [
+          0,
+          0
+         ],
+         "a": [
+          3.4,
+          0.0
+         ],
+         "b": [
+          0.2372,
+          3.3917
+         ],
+         "t": "2x + 10",
+         "c": "#0F9D8A",
+         "r": 2.6
+        },
+        {
+         "at": [
+          0,
+          0
+         ],
+         "a": [
+          0.2372,
+          3.3917
+         ],
+         "b": [
+          -3.4,
+          0.0
+         ],
+         "t": "3x − 20",
+         "c": "#C26A12",
+         "r": 2.6
+        }
+       ],
+       "pts": [
+        {
+         "n": "O",
+         "at": [
+          0,
+          0
+         ],
+         "lab": ""
+        }
+       ],
+       "aspect": 1.35
+      }
+     },
+     "notes": "Check: 86 + 94 = 180 ✓. Ask: which fact did I use, and what does it add up to?"
+    }
+   ],
+   "activity": {
+    "title": "Angle facts",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Use the diagram. Angles on a straight line are 2x and 80°. Find x.",
+       "a": "50"
+      },
+      {
+       "q": "Angles on a straight line are x + 30 and x + 50. Find x.",
+       "a": "50"
+      },
+      {
+       "q": "Three angles at a point are x, x and 160°. Find x.",
+       "a": "100"
+      },
+      {
+       "q": "Vertically opposite angles are 3x and 75°. Find x.",
+       "a": "25"
+      },
+      {
+       "q": "Angles on a straight line are 3x and 2x. Find the larger angle.",
+       "a": "108°"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "Angles on a straight line are 2x + 15 and 3x + 15. Find x.",
+       "a": "30"
+      },
+      {
+       "q": "Four angles at a point are 2x, 3x, 4x and x. Find x.",
+       "a": "36"
+      },
+      {
+       "q": "Vertically opposite angles are 4x − 20 and 2x + 30. Find x.",
+       "a": "25"
+      },
+      {
+       "q": "Three angles at a point are 2x, 3x + 10 and 4x − 10. Find the largest angle.",
+       "a": "150°"
+      },
+      {
+       "q": "Two angles on a straight line: one is 4 times the other. Find the smaller angle.",
+       "a": "36°"
+      }
+     ],
+     "red": [
+      {
+       "q": "Vertically opposite angles are 5x − 12 and 3x + 18. Find the angle.",
+       "a": "63°"
+      },
+      {
+       "q": "Angles on a straight line are 2(x + 10) and 3x − 5. Find x.",
+       "a": "33"
+      },
+      {
+       "q": "Two lines cross. One angle is 3x + 20 and the angle next to it is 2x + 10. Find x.",
+       "a": "30"
+      },
+      {
+       "q": "Four angles at a point are x, 2x, 3x and 4x − 20. Find the largest angle.",
+       "a": "132°"
+      },
+      {
+       "q": "Two lines cross. Opposite angles are 4x + 10 and 7x − 35. Find the angle next to them.",
+       "a": "110°"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "circ": {
+      "segs": [
+       {
+        "a": [
+         -4.2,
+         0.0
+        ],
+        "b": [
+         4.2,
+         0.0
+        ]
+       },
+       {
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         -0.5904,
+         3.3483
+        ]
+       }
+      ],
+      "angs": [
+       {
+        "at": [
+         0,
+         0
+        ],
+        "a": [
+         3.4,
+         0.0
+        ],
+        "b": [
+         -0.5904,
+         3.3483
+        ],
+        "t": "2x",
+        "c": "#0F9D8A",
+        "r": 2.6
+       },
+       {
+        "at": [
+         0,
+         0
+        ],
+        "a": [
+         -0.5904,
+         3.3483
+        ],
+        "b": [
+         -3.4,
+         0.0
+        ],
+        "t": "80°",
+        "c": "#C26A12",
+        "r": 2.6
+       }
+      ],
+      "pts": [
+       {
+        "n": "O",
+        "at": [
+         0,
+         0
+        ],
+        "lab": ""
+       }
+      ],
+      "aspect": 1.35
+     }
+    }
+   },
+   "hinge": {
+    "q": "Angles at a point are 2x, 3x and 4x. Find x.",
+    "opts": [
+     "40",
+     "20",
+     "120",
+     "80"
+    ],
+    "ans": "A",
+    "fs": "30",
+    "why": [
+     "✓ 9x = 360",
+     "Used 180, not 360",
+     "That's the angle 3x",
+     "That's the angle 2x"
+    ],
+    "notes": ""
+   }
+  },
+  {
+   "short": "Shapes",
+   "title": "Triangles and quadrilaterals",
+   "los": "Objective 2",
+   "sectionAnim": "tri",
+   "concept": {
+    "title": "Shapes make equations too",
+    "points": [
+     "The angles in a triangle add up to 180°: x + (x + 20) + 2x = 180, so 4x + 20 = 180 and x = 40.",
+     "An isosceles triangle has two equal base angles. If they are 3x + 10 and 5x − 20, set them equal: x = 15, so each is 55°.",
+     "The angles in a quadrilateral add up to 360°. Always substitute back and check the total."
+    ],
+    "key": "Triangle 180°, quadrilateral 360°, isosceles base angles equal",
+    "graph": {
+     "circ": {
+      "segs": [
+       {
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         6,
+         0
+        ]
+       },
+       {
+        "a": [
+         6,
+         0
+        ],
+        "b": [
+         4.0419,
+         3.3915
+        ]
+       },
+       {
+        "a": [
+         4.0419,
+         3.3915
+        ],
+        "b": [
+         0,
+         0
+        ]
+       }
+      ],
+      "angs": [
+       {
+        "at": [
+         0,
+         0
+        ],
+        "a": [
+         6,
+         0
+        ],
+        "b": [
+         4.0419,
+         3.3915
+        ],
+        "t": "x",
+        "c": "#0F9D8A",
+        "r": 2.3
+       },
+       {
+        "at": [
+         6,
+         0
+        ],
+        "a": [
+         4.0419,
+         3.3915
+        ],
+        "b": [
+         0,
+         0
+        ],
+        "t": "x + 20",
+        "c": "#C26A12",
+        "r": 2.3
+       },
+       {
+        "at": [
+         4.0419,
+         3.3915
+        ],
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         6,
+         0
+        ],
+        "t": "2x",
+        "c": "#4A6CF7",
+        "r": 2.3
+       }
+      ],
+      "aspect": 1.4
+     }
+    },
+    "notes": "Check: 40 + 60 + 80 = 180 ✓"
+   },
+   "pairs": [
+    {
+     "change": "a triangle.",
+     "method": {
+      "title": "Angles in a triangle",
+      "steps": [
+       [
+        "Add the angles and set the total to 180.",
+        "x + x + 20 + 2x = 180"
+       ],
+       [
+        "Simplify.",
+        "4x + 20 = 180"
+       ],
+       [
+        "Solve, then substitute.",
+        "x = 40: 40°, 60°, 80°"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "The angles in a triangle are x, x + 20 and 2x. Find each angle.",
+      "steps": [
+       "x + x + 20 + 2x = 180",
+       "4x = 160, so x = 40",
+       "40°, 60° and 80°"
+      ],
+      "graph": {
+       "circ": {
+        "segs": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           6,
+           0
+          ]
+         },
+         {
+          "a": [
+           6,
+           0
+          ],
+          "b": [
+           4.0419,
+           3.3915
+          ]
+         },
+         {
+          "a": [
+           4.0419,
+           3.3915
+          ],
+          "b": [
+           0,
+           0
+          ]
+         }
+        ],
+        "angs": [
+         {
+          "at": [
+           0,
+           0
+          ],
+          "a": [
+           6,
+           0
+          ],
+          "b": [
+           4.0419,
+           3.3915
+          ],
+          "t": "x",
+          "c": "#0F9D8A",
+          "r": 2.3
+         },
+         {
+          "at": [
+           6,
+           0
+          ],
+          "a": [
+           4.0419,
+           3.3915
+          ],
+          "b": [
+           0,
+           0
+          ],
+          "t": "x + 20",
+          "c": "#C26A12",
+          "r": 2.3
+         },
+         {
+          "at": [
+           4.0419,
+           3.3915
+          ],
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           6,
+           0
+          ],
+          "t": "2x",
+          "c": "#4A6CF7",
+          "r": 2.3
+         }
+        ],
+        "aspect": 1.4
+       }
+      }
+     },
+     "wedo": {
+      "q": "The angles in a triangle are 2y, 3y and y + 30. Find each angle.",
+      "steps": [
+       "6y + 30 = 180",
+       "6y = 150, so y = 25",
+       "50°, 75° and 55°"
+      ],
+      "graph": {
+       "circ": {
+        "segs": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           6,
+           0
+          ]
+         },
+         {
+          "a": [
+           6,
+           0
+          ],
+          "b": [
+           4.5478,
+           5.4198
+          ]
+         },
+         {
+          "a": [
+           4.5478,
+           5.4198
+          ],
+          "b": [
+           0,
+           0
+          ]
+         }
+        ],
+        "angs": [
+         {
+          "at": [
+           0,
+           0
+          ],
+          "a": [
+           6,
+           0
+          ],
+          "b": [
+           4.5478,
+           5.4198
+          ],
+          "t": "2y",
+          "c": "#0F9D8A",
+          "r": 2.3
+         },
+         {
+          "at": [
+           6,
+           0
+          ],
+          "a": [
+           4.5478,
+           5.4198
+          ],
+          "b": [
+           0,
+           0
+          ],
+          "t": "3y",
+          "c": "#C26A12",
+          "r": 2.3
+         },
+         {
+          "at": [
+           4.5478,
+           5.4198
+          ],
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           6,
+           0
+          ],
+          "t": "y + 30",
+          "c": "#4A6CF7",
+          "r": 2.3
+         }
+        ],
+        "aspect": 1.4
+       }
+      }
+     }
+    },
+    {
+     "change": "an isosceles triangle.",
+     "method": {
+      "title": "Equal base angles",
+      "steps": [
+       [
+        "The base angles are equal.",
+        "3x + 10 = 5x − 20"
+       ],
+       [
+        "Solve.",
+        "30 = 2x, so x = 15"
+       ],
+       [
+        "Find the third angle.",
+        "180 − 55 − 55 = 70"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "An isosceles triangle has base angles 3x + 10 and 5x − 20. Find x, then the third angle.",
+      "steps": [
+       "3x + 10 = 5x − 20",
+       "x = 15: each base angle is 55°",
+       "Third angle: 180 − 110 = 70°"
+      ],
+      "graph": {
+       "circ": {
+        "segs": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           6,
+           0
+          ]
+         },
+         {
+          "a": [
+           6,
+           0
+          ],
+          "b": [
+           3.0,
+           4.2844
+          ],
+          "ticks": 1
+         },
+         {
+          "a": [
+           3.0,
+           4.2844
+          ],
+          "b": [
+           0,
+           0
+          ],
+          "ticks": 1
+         }
+        ],
+        "angs": [
+         {
+          "at": [
+           0,
+           0
+          ],
+          "a": [
+           6,
+           0
+          ],
+          "b": [
+           3.0,
+           4.2844
+          ],
+          "t": "3x + 10",
+          "c": "#0F9D8A",
+          "r": 2.3
+         },
+         {
+          "at": [
+           6,
+           0
+          ],
+          "a": [
+           3.0,
+           4.2844
+          ],
+          "b": [
+           0,
+           0
+          ],
+          "t": "5x − 20",
+          "c": "#C26A12",
+          "r": 2.3
+         }
+        ],
+        "aspect": 1.4
+       }
+      }
+     },
+     "wedo": {
+      "q": "An isosceles triangle has base angles 2n + 25 and 4n − 15. Find n, then the third angle.",
+      "steps": [
+       "2n + 25 = 4n − 15",
+       "n = 20: each base angle is 65°",
+       "Third angle: 180 − 130 = 50°"
+      ],
+      "graph": {
+       "circ": {
+        "segs": [
+         {
+          "a": [
+           0,
+           0
+          ],
+          "b": [
+           6,
+           0
+          ]
+         },
+         {
+          "a": [
+           6,
+           0
+          ],
+          "b": [
+           3.0,
+           6.4335
+          ],
+          "ticks": 1
+         },
+         {
+          "a": [
+           3.0,
+           6.4335
+          ],
+          "b": [
+           0,
+           0
+          ],
+          "ticks": 1
+         }
+        ],
+        "angs": [
+         {
+          "at": [
+           0,
+           0
+          ],
+          "a": [
+           6,
+           0
+          ],
+          "b": [
+           3.0,
+           6.4335
+          ],
+          "t": "2n + 25",
+          "c": "#0F9D8A",
+          "r": 2.3
+         },
+         {
+          "at": [
+           6,
+           0
+          ],
+          "a": [
+           3.0,
+           6.4335
+          ],
+          "b": [
+           0,
+           0
+          ],
+          "t": "4n − 15",
+          "c": "#C26A12",
+          "r": 2.3
+         }
+        ],
+        "aspect": 1.4
+       }
+      }
+     }
+    },
+    {
+     "change": "a quadrilateral.",
+     "method": {
+      "title": "Angles in a quadrilateral",
+      "steps": [
+       [
+        "Add the angles and set the total to 360.",
+        "x + 2x + 3x + 90 = 360"
+       ],
+       [
+        "Simplify.",
+        "6x + 90 = 360"
+       ],
+       [
+        "Solve, then substitute.",
+        "x = 45: 45°, 90°, 135°, 90°"
+       ]
+      ]
+     },
+     "ido": {
+      "q": "A quadrilateral has angles x, 2x, 3x and 90°. Find x and each angle.",
+      "steps": [
+       "6x + 90 = 360",
+       "6x = 270, so x = 45",
+       "45°, 90°, 135° and 90°"
+      ]
+     },
+     "wedo": {
+      "q": "A quadrilateral has angles 2k, 2k, 3k + 10 and 3k − 10. Find k and each angle.",
+      "steps": [
+       "10k = 360",
+       "k = 36",
+       "72°, 72°, 118° and 98°"
+      ]
+     }
+    }
+   ],
+   "cloze": {
+    "text": "The angles in a triangle add up to {180}°. The base angles of an {isosceles} triangle are equal. The angles in a quadrilateral add up to {360}°.",
+    "extra": [
+     "90",
+     "equilateral",
+     "540"
+    ]
+   },
+   "mcqs": [
+    {
+     "q": "A triangle's angles are x, 2x and 3x. Find x.",
+     "opts": [
+      "30",
+      "60",
+      "90",
+      "45"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 6x = 180",
+      "That's 2x, not x",
+      "That's 3x, not x",
+      "Counted 4x, not 6x"
+     ],
+     "notes": ""
+    },
+    {
+     "q": "Isosceles base angles are 2x + 10 and 3x − 5. Find x.",
+     "opts": [
+      "15",
+      "40",
+      "35",
+      "5"
+     ],
+     "ans": "A",
+     "why": [
+      "✓ 2x + 10 = 3x − 5, so x = 15",
+      "That's the angle, not x",
+      "Added them and used 180",
+      "Combined 10 and − 5"
+     ],
+     "notes": ""
+    }
+   ],
+   "miscons": [
+    {
+     "who": "Kai",
+     "task": "The angles in a triangle are x, x and x + 30. Find x.",
+     "lines": [
+      "x + x + x + 30 = 180",
+      "x + 30 = 180",
+      "x = 150"
+     ],
+     "wrong": 1,
+     "why": "x + x + x is 3x, not x. With x = 150 the angles would add up to 480°.",
+     "fix": [
+      "3x + 30 = 180",
+      "3x = 150",
+      "x = 50: 50°, 50°, 80°"
+     ],
+     "graph": {
+      "circ": {
+       "segs": [
+        {
+         "a": [
+          0,
+          0
+         ],
+         "b": [
+          6,
+          0
+         ]
+        },
+        {
+         "a": [
+          6,
+          0
+         ],
+         "b": [
+          3.0,
+          3.5753
+         ],
+         "ticks": 1
+        },
+        {
+         "a": [
+          3.0,
+          3.5753
+         ],
+         "b": [
+          0,
+          0
+         ],
+         "ticks": 1
+        }
+       ],
+       "angs": [
+        {
+         "at": [
+          0,
+          0
+         ],
+         "a": [
+          6,
+          0
+         ],
+         "b": [
+          3.0,
+          3.5753
+         ],
+         "t": "x",
+         "c": "#0F9D8A",
+         "r": 2.3
+        },
+        {
+         "at": [
+          6,
+          0
+         ],
+         "a": [
+          3.0,
+          3.5753
+         ],
+         "b": [
+          0,
+          0
+         ],
+         "t": "x",
+         "c": "#C26A12",
+         "r": 2.3
+        },
+        {
+         "at": [
+          3.0,
+          3.5753
+         ],
+         "a": [
+          0,
+          0
+         ],
+         "b": [
+          6,
+          0
+         ],
+         "t": "x + 30",
+         "c": "#4A6CF7",
+         "r": 2.3
+        }
+       ],
+       "aspect": 1.4
+      }
+     },
+     "notes": "Check: 50 + 50 + 80 = 180 ✓"
+    }
+   ],
+   "activity": {
+    "title": "Triangles and quadrilaterals",
+    "mins": 7,
+    "tiers": {
+     "green": [
+      {
+       "q": "Use the diagram. A triangle has angles x, x and 80°. Find x.",
+       "a": "50"
+      },
+      {
+       "q": "A triangle has angles x, 2x and 3x. Find x.",
+       "a": "30"
+      },
+      {
+       "q": "A triangle has angles x + 10, x + 20 and 90°. Find x.",
+       "a": "30"
+      },
+      {
+       "q": "A quadrilateral has angles x, x, 100° and 100°. Find x.",
+       "a": "80"
+      },
+      {
+       "q": "An isosceles triangle has base angles 2x and 70°. Find x.",
+       "a": "35"
+      }
+     ],
+     "yellow": [
+      {
+       "q": "A triangle has angles 2x + 10, 3x and x + 20. Find x.",
+       "a": "25"
+      },
+      {
+       "q": "An isosceles triangle has base angles 4x − 10 and 2x + 30. Find x.",
+       "a": "20"
+      },
+      {
+       "q": "A quadrilateral has angles x, 2x, 2x and 3x. Find the largest angle.",
+       "a": "135°"
+      },
+      {
+       "q": "A right-angled triangle has angles 90°, 2x and x + 15. Find x.",
+       "a": "25"
+      },
+      {
+       "q": "An isosceles triangle has base angles of x + 20 each and a third angle of 3x. Find the third angle.",
+       "a": "84°"
+      }
+     ],
+     "red": [
+      {
+       "q": "An isosceles triangle has base angles 5x − 8 and 3x + 12. Find the third angle.",
+       "a": "96°"
+      },
+      {
+       "q": "A quadrilateral has angles 3x, 2(x + 15), 4x − 10 and x + 40. Find x.",
+       "a": "30"
+      },
+      {
+       "q": "In a triangle, one angle is twice the smallest, and the third angle is 20° more than the smallest. Find the smallest angle.",
+       "a": "40°"
+      },
+      {
+       "q": "A quadrilateral has angles 2x, 3x, 3x and 4x. Find the largest angle.",
+       "a": "120°"
+      },
+      {
+       "q": "An isosceles triangle has a top angle of 2x + 10. Each base angle is x + 25. Find the top angle.",
+       "a": "70°"
+      }
+     ]
+    },
+    "graph": {
+     "tier": "green",
+     "circ": {
+      "segs": [
+       {
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         6,
+         0
+        ]
+       },
+       {
+        "a": [
+         6,
+         0
+        ],
+        "b": [
+         3.0,
+         3.5753
+        ],
+        "ticks": 1
+       },
+       {
+        "a": [
+         3.0,
+         3.5753
+        ],
+        "b": [
+         0,
+         0
+        ],
+        "ticks": 1
+       }
+      ],
+      "angs": [
+       {
+        "at": [
+         0,
+         0
+        ],
+        "a": [
+         6,
+         0
+        ],
+        "b": [
+         3.0,
+         3.5753
+        ],
+        "t": "x",
+        "c": "#0F9D8A",
+        "r": 2.3
+       },
+       {
+        "at": [
+         6,
+         0
+        ],
+        "a": [
+         3.0,
+         3.5753
+        ],
+        "b": [
+         0,
+         0
+        ],
+        "t": "x",
+        "c": "#C26A12",
+        "r": 2.3
+       },
+       {
+        "at": [
+         3.0,
+         3.5753
+        ],
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         6,
+         0
+        ],
+        "t": "80°",
+        "c": "#4A6CF7",
+        "r": 2.3
+       }
+      ],
+      "aspect": 1.4
+     }
+    }
+   },
+   "problem": {
+    "title": "Two ways to angle C",
+    "context": "Triangle ABC has angle A = x + 15 and angle B = 2x. Side BC is carried on in a straight line to D. The outside angle ACD is 4x − 15.",
+    "question": "(a) The triangle gives angle ACB = 165 − 3x. The straight line BCD gives angle ACB = □ − 4x. What goes in the box? (b) Set the two expressions equal and find x. (c) Find angle ACB.",
+    "think": [
+     "Angles on the straight line BCD add up to 180°: 180 − (4x − 15).",
+     "Take 3x from both sides, then solve.",
+     "Substitute x into 165 − 3x."
+    ],
+    "graph": {
+     "circ": {
+      "segs": [
+       {
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         6,
+         0
+        ]
+       },
+       {
+        "a": [
+         6,
+         0
+        ],
+        "b": [
+         2.4038,
+         6.2287
+        ]
+       },
+       {
+        "a": [
+         3.8038,
+         3.8038
+        ],
+        "b": [
+         0,
+         0
+        ]
+       }
+      ],
+      "angs": [
+       {
+        "at": [
+         0,
+         0
+        ],
+        "a": [
+         6,
+         0
+        ],
+        "b": [
+         3.8038,
+         3.8038
+        ],
+        "t": "x + 15",
+        "c": "#0F9D8A",
+        "r": 2.3
+       },
+       {
+        "at": [
+         6,
+         0
+        ],
+        "a": [
+         3.8038,
+         3.8038
+        ],
+        "b": [
+         0,
+         0
+        ],
+        "t": "2x",
+        "c": "#C26A12",
+        "r": 2.3
+       },
+       {
+        "at": [
+         3.8038,
+         3.8038
+        ],
+        "a": [
+         0,
+         0
+        ],
+        "b": [
+         2.4038,
+         6.2287
+        ],
+        "t": "4x − 15",
+        "c": "#B5478C",
+        "r": 2.0
+       }
+      ],
+      "pts": [
+       {
+        "n": "A",
+        "at": [
+         0,
+         0
+        ],
+        "lp": 200
+       },
+       {
+        "n": "B",
+        "at": [
+         6,
+         0
+        ],
+        "lp": 340
+       },
+       {
+        "n": "C",
+        "at": [
+         3.8038,
+         3.8038
+        ],
+        "lp": 0
+       },
+       {
+        "n": "D",
+        "at": [
+         2.4038,
+         6.2287
+        ],
+        "lp": 60
+       }
+      ],
+      "aspect": 1.4
+     }
+    },
+    "answer": [
+     "(a) 195, because 180 − (4x − 15) = 180 − 4x + 15.",
+     "(b) 165 − 3x = 195 − 4x, so x = 30.",
+     "(c) 165 − 90 = 75°. Check: 45 + 60 + 75 = 180 ✓ and 75 + 105 = 180 ✓"
+    ],
+    "notes": "The outside angle (105°) equals the two inside angles at A and B added together (45° + 60°). That is always true."
+   },
+   "hinge": {
+    "q": "A triangle's angles are x + 10, x + 20 and x + 30. Find x.",
+    "opts": [
+     "40",
+     "60",
+     "50",
+     "30"
+    ],
+    "ans": "A",
+    "fs": "30",
+    "why": [
+     "✓ 3x + 60 = 180, so 3x = 120",
+     "180 ÷ 3: ignored the numbers",
+     "That's the angle x + 10, not x",
+     "Took 90 from 180"
+    ],
+    "notes": ""
+   }
+  }
+ ],
+ "tiered": {
+  "bronze": [
+   [
+    "LO1",
+    "Two angles on a straight line are 2x + 10 and 3x + 20. Find x.",
+    "x = 30",
+    {
+     "ms": [
+      "2x + 10 + 3x + 20 = 180",
+      "5x + 30 = 180",
+      "x = 30"
+     ],
+     "twin": {
+      "q": "Two angles on a straight line are x + 20 and 4x + 10. Find x.",
+      "a": "x = 30",
+      "ms": [
+       "5x + 30 = 180",
+       "5x = 150",
+       "x = 30"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Three angles at a point are 3x, 4x and 5x. Find x.",
+    "x = 30",
+    {
+     "ms": [
+      "3x + 4x + 5x = 360",
+      "12x = 360",
+      "x = 30"
+     ],
+     "twin": {
+      "q": "Three angles at a point are 2x, 3x and 4x. Find x.",
+      "a": "x = 40",
+      "ms": [
+       "9x = 360",
+       "x = 40",
+       "80°, 120°, 160°"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Use the diagram. Find x and the angle.",
+    "x = 30: 70°",
+    {
+     "ms": [
+      "Opposite angles are equal: 2x + 10 = 3x − 20",
+      "30 = x",
+      "2 × 30 + 10 = 70°"
+     ],
+     "twin": {
+      "q": "Vertically opposite angles are 5x − 10 and 3x + 30. Find x.",
+      "a": "x = 20",
+      "ms": [
+       "5x − 10 = 3x + 30",
+       "2x = 40",
+       "x = 20"
+      ]
+     },
+     "graph": {
+      "circ": {
+       "segs": [
+        {
+         "a": [
+          -4.0,
+          0.0
+         ],
+         "b": [
+          4.0,
+          0.0
+         ]
+        },
+        {
+         "a": [
+          -1.3681,
+          -3.7588
+         ],
+         "b": [
+          1.3681,
+          3.7588
+         ]
+        }
+       ],
+       "angs": [
+        {
+         "at": [
+          0,
+          0
+         ],
+         "a": [
+          3.4,
+          0.0
+         ],
+         "b": [
+          1.1629,
+          3.195
+         ],
+         "t": "2x + 10",
+         "c": "#0F9D8A",
+         "r": 2.4
+        },
+        {
+         "at": [
+          0,
+          0
+         ],
+         "a": [
+          -3.4,
+          0.0
+         ],
+         "b": [
+          -1.1629,
+          -3.195
+         ],
+         "t": "3x − 20",
+         "c": "#0F9D8A",
+         "r": 2.4
+        }
+       ],
+       "pts": [
+        {
+         "n": "O",
+         "at": [
+          0,
+          0
+         ],
+         "lab": ""
+        }
+       ],
+       "aspect": 1.4
+      }
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A triangle has angles x, 3x and 2x + 30. Find x.",
+    "x = 25",
+    {
+     "ms": [
+      "x + 3x + 2x + 30 = 180",
+      "6x + 30 = 180",
+      "x = 25"
+     ],
+     "twin": {
+      "q": "A triangle has angles x, 2x and x + 40. Find x.",
+      "a": "x = 35",
+      "ms": [
+       "4x + 40 = 180",
+       "4x = 140",
+       "x = 35"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "An isosceles triangle has base angles x + 35 and 2x + 5. Find each base angle.",
+    "65°",
+    {
+     "ms": [
+      "x + 35 = 2x + 5",
+      "x = 30",
+      "30 + 35 = 65°"
+     ],
+     "twin": {
+      "q": "An isosceles triangle has base angles 3x and x + 40. Find each base angle.",
+      "a": "60°",
+      "ms": [
+       "3x = x + 40",
+       "x = 20",
+       "60°"
+      ]
+     }
+    }
+   ]
+  ],
+  "silver": [
+   [
+    "LO1",
+    "Angles on a straight line are 3(x + 10) and 2x − 5. Find both angles.",
+    "123° and 57°",
+    {
+     "ms": [
+      "3x + 30 + 2x − 5 = 180",
+      "5x + 25 = 180, so x = 31",
+      "123° and 57°"
+     ],
+     "twin": {
+      "q": "Angles on a straight line are 2(x + 5) and 3x − 10. Find both angles.",
+      "a": "82° and 98°",
+      "ms": [
+       "2x + 10 + 3x − 10 = 180",
+       "5x = 180, x = 36",
+       "82° and 98°"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Four angles at a point are x, 2x, x + 60 and 2x − 60. Find the largest angle.",
+    "120°",
+    {
+     "ms": [
+      "x + 2x + x + 60 + 2x − 60 = 360",
+      "6x = 360, so x = 60",
+      "60°, 120°, 120°, 60°: largest 120°"
+     ],
+     "twin": {
+      "q": "Four angles at a point are x + 20, 2x, 3x − 20 and x + 10. Find the largest angle.",
+      "a": "130°",
+      "ms": [
+       "7x + 10 = 360",
+       "x = 50",
+       "70°, 100°, 130°, 60°"
+      ]
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Use the diagram. Two lines cross. Find all four angles.",
+    "100°, 80°, 100°, 80°",
+    {
+     "ms": [
+      "Next to each other on a straight line: 5x − 25 + 3x + 5 = 180",
+      "8x − 20 = 180, so x = 25",
+      "100° and 80°, and their opposites"
+     ],
+     "twin": {
+      "q": "Two lines cross. Angles next to each other are 4x + 10 and 2x + 20. Find all four angles.",
+      "a": "110°, 70°, 110°, 70°",
+      "ms": [
+       "6x + 30 = 180",
+       "x = 25",
+       "110° and 70°"
+      ]
+     },
+     "graph": {
+      "circ": {
+       "segs": [
+        {
+         "a": [
+          -4.0,
+          0.0
+         ],
+         "b": [
+          4.0,
+          0.0
+         ]
+        },
+        {
+         "a": [
+          0.6946,
+          -3.9392
+         ],
+         "b": [
+          -0.6946,
+          3.9392
+         ]
+        }
+       ],
+       "angs": [
+        {
+         "at": [
+          0,
+          0
+         ],
+         "a": [
+          3.4,
+          0.0
+         ],
+         "b": [
+          -0.5904,
+          3.3483
+         ],
+         "t": "5x − 25",
+         "c": "#0F9D8A",
+         "r": 2.4
+        },
+        {
+         "at": [
+          0,
+          0
+         ],
+         "a": [
+          -0.5904,
+          3.3483
+         ],
+         "b": [
+          -3.4,
+          0.0
+         ],
+         "t": "3x + 5",
+         "c": "#C26A12",
+         "r": 2.4
+        }
+       ],
+       "pts": [
+        {
+         "n": "O",
+         "at": [
+          0,
+          0
+         ],
+         "lab": ""
+        }
+       ],
+       "aspect": 1.4
+      }
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A quadrilateral has angles x + 10, 2x, 3x − 20 and 2x + 50. Find x.",
+    "x = 40",
+    {
+     "ms": [
+      "8x + 40 = 360",
+      "8x = 320",
+      "x = 40"
+     ],
+     "twin": {
+      "q": "A quadrilateral has angles x, 2x + 10, 2x − 10 and 3x. Find x.",
+      "a": "x = 45",
+      "ms": [
+       "8x = 360",
+       "x = 45",
+       "45°, 100°, 80°, 135°"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "An isosceles triangle has base angles 4x − 5 and 2x + 25. Find the third angle.",
+    "70°",
+    {
+     "ms": [
+      "4x − 5 = 2x + 25, so x = 15",
+      "Each base angle is 55°",
+      "180 − 110 = 70°"
+     ],
+     "twin": {
+      "q": "An isosceles triangle has base angles 3x + 5 and x + 35. Find the third angle.",
+      "a": "80°",
+      "ms": [
+       "2x = 30, x = 15",
+       "Each base angle is 50°",
+       "180 − 100 = 80°"
+      ]
+     }
+    }
+   ]
+  ],
+  "gold": [
+   [
+    "LO2",
+    "In triangle ABC, angle A = x, angle B = 3x and angle C is 30° more than angle A. Find angle B.",
+    "90°",
+    {
+     "ms": [
+      "x + 3x + x + 30 = 180",
+      "5x = 150, so x = 30",
+      "B = 3 × 30 = 90°"
+     ],
+     "twin": {
+      "q": "In triangle ABC, angle A = x, angle B = 2x + 10 and angle C = angle B. Find angle C.",
+      "a": "74°",
+      "ms": [
+       "x + 4x + 20 = 180",
+       "5x = 160, x = 32",
+       "C = 74°"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Use the diagram. BC is carried on to D. Angle A = 2x, angle B = x + 20 and angle ACD = 4x − 10. Find x.",
+    "x = 30",
+    {
+     "ms": [
+      "The inside angle at C is 180 − (4x − 10) = 190 − 4x",
+      "2x + x + 20 + 190 − 4x = 180",
+      "210 − x = 180, so x = 30"
+     ],
+     "twin": {
+      "q": "BC is carried on to D. Angle A = x + 30, angle B = 2x and angle ACD = 4x − 5. Find x.",
+      "a": "x = 35",
+      "ms": [
+       "Outside angle = A + B: 3x + 30 = 4x − 5",
+       "x = 35",
+       "Check: 65 + 70 = 135 = 4 × 35 − 5 ✓"
+      ]
+     },
+     "graph": {
+      "circ": {
+       "segs": [
+        {
+         "a": [
+          0,
+          0
+         ],
+         "b": [
+          6,
+          0
+         ]
+        },
+        {
+         "a": [
+          6,
+          0
+         ],
+         "b": [
+          0.6458,
+          6.3808
+         ]
+        },
+        {
+         "a": [
+          2.4456,
+          4.2359
+         ],
+         "b": [
+          0,
+          0
+         ]
+        }
+       ],
+       "angs": [
+        {
+         "at": [
+          0,
+          0
+         ],
+         "a": [
+          6,
+          0
+         ],
+         "b": [
+          2.4456,
+          4.2359
+         ],
+         "t": "2x",
+         "c": "#0F9D8A",
+         "r": 2.3
+        },
+        {
+         "at": [
+          6,
+          0
+         ],
+         "a": [
+          2.4456,
+          4.2359
+         ],
+         "b": [
+          0,
+          0
+         ],
+         "t": "x + 20",
+         "c": "#C26A12",
+         "r": 2.3
+        },
+        {
+         "at": [
+          2.4456,
+          4.2359
+         ],
+         "a": [
+          0,
+          0
+         ],
+         "b": [
+          0.6458,
+          6.3808
+         ],
+         "t": "4x − 10",
+         "c": "#B5478C",
+         "r": 2.0
+        }
+       ],
+       "pts": [
+        {
+         "n": "A",
+         "at": [
+          0,
+          0
+         ],
+         "lp": 200
+        },
+        {
+         "n": "B",
+         "at": [
+          6,
+          0
+         ],
+         "lp": 340
+        },
+        {
+         "n": "C",
+         "at": [
+          2.4456,
+          4.2359
+         ],
+         "lp": 0
+        },
+        {
+         "n": "D",
+         "at": [
+          0.6458,
+          6.3808
+         ],
+         "lp": 60
+        }
+       ],
+       "aspect": 1.4
+      }
+     }
+    }
+   ],
+   [
+    "LO1",
+    "Four angles at a point: three are each x + 40 and the fourth is 2x. Find x.",
+    "x = 48",
+    {
+     "ms": [
+      "3(x + 40) + 2x = 360",
+      "5x + 120 = 360",
+      "x = 48"
+     ],
+     "twin": {
+      "q": "Four angles at a point: three are each 2x + 10 and the fourth is 4x. Find x.",
+      "a": "x = 33",
+      "ms": [
+       "3(2x + 10) + 4x = 360",
+       "10x + 30 = 360",
+       "x = 33"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "A kite has two equal angles of 3x each. Its other two angles are 2x and 4x. Find the equal angles.",
+    "90°",
+    {
+     "ms": [
+      "3x + 3x + 2x + 4x = 360",
+      "12x = 360, so x = 30",
+      "3 × 30 = 90°"
+     ],
+     "twin": {
+      "q": "A kite has two equal angles of 5x each. Its other two angles are 2x and 3x. Find the equal angles.",
+      "a": "120°",
+      "ms": [
+       "15x = 360",
+       "x = 24",
+       "5 × 24 = 120°"
+      ]
+     }
+    }
+   ],
+   [
+    "LO2",
+    "Leo says an isosceles triangle with base angles 3x + 4 and x + 20 has x = 12. Is he right? Find the third angle.",
+    "No: x = 8, the base angles are 28° and the third angle is 124°",
+    {
+     "ms": [
+      "3x + 4 = x + 20",
+      "2x = 16, so x = 8",
+      "180 − 28 − 28 = 124°"
+     ],
+     "twin": {
+      "q": "Mia says an isosceles triangle with base angles 4x − 6 and 2x + 10 has x = 2. Is she right?",
+      "a": "No: x = 8, each base angle is 26°",
+      "ms": [
+       "4x − 6 = 2x + 10",
+       "2x = 16, x = 8",
+       "4 × 8 − 6 = 26°"
+      ]
+     }
+    }
+   ]
+  ]
+ },
+ "exitWritten": true,
+ "exitA": [
+  {
+   "q": "Two angles on a straight line are 3x + 15 and x + 5. Find x.",
+   "a": "x = 40"
+  },
+  {
+   "q": "A triangle has angles x, 2x and x + 40. Find x.",
+   "a": "x = 35"
+  }
+ ],
+ "exitB": [
+  {
+   "q": "Three angles at a point are 2x, 3x and 4x. Find x.",
+   "a": "x = 40"
+  },
+  {
+   "q": "An isosceles triangle has base angles 3x − 10 and x + 30. Find x.",
+   "a": "x = 20"
+  }
+ ],
+ "plenary": {
+  "q": "How do you know what to set the equation equal to?",
+  "follow": "Next lesson: further forming and solving equations.",
+  "graph": {
+   "tbl": {
+    "heads": [
+     "you see",
+     "equation"
+    ],
+    "rows": [
+     [
+      "straight line",
+      "total = 180"
+     ],
+     [
+      "angles at a point",
+      "total = 360"
+     ],
+     [
+      "vertically opposite",
+      "one = the other"
+     ],
+     [
+      "triangle",
+      "total = 180"
+     ],
+     [
+      "isosceles base angles",
+      "one = the other"
+     ],
+     [
+      "quadrilateral",
+      "total = 360"
+     ]
+    ]
+   }
+  },
+  "notes": "Every angle fact is an equation waiting to be written. Solve it, then substitute to answer the question asked: x, or an angle?"
+ }
+}

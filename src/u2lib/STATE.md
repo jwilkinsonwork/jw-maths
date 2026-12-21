@@ -44,3 +44,11 @@
 - Tests texB6 / tkwB6 / tsimB6 / tuB6: all pass.
 - Drive: u2-l6 95cda2762e44, u2-test 574f48251e4c, home d0dc8bfdd231, recap 6bc58d0fd5e7, manifest. Superseded trashed.
 - Next: U2-L7 Solving geometric problems (angles).
+
+## 21 Dec 2026 — U2-L7 Solving geometric problems released
+- make_u2l7.py (angle diagrams drawn to scale with the circ renderer: sline(cuts, labs) straight line, apoint(dirs, labs) angles at a point, cross(th, labs) vertically opposite, trid(A, B, labs, eqs) triangle with optional equal-side ticks, extd(A, B, labs, ext) triangle with BC carried on to D; labels of "90°" draw a right-angle square), u2-l7.lesson.js (same helpers in JS: SLINE7 / APOINT7 / CROSS7 / TRID7; explorer "fill the turn": angles written with x fill a half-turn, a full turn, or must match (vertically opposite); slider plus a typed x and Check; a gap shows the shortfall, an overlap spills red past the line; steps: straight line, at a point, vertically opposite, a triangle's angles side by side; free play random with a one-line description of the angle fact), u2-l7.checks.js, u2lib/kw7.py (new key words: angles on a straight line, angles at a point, vertically opposite angles, isosceles triangle).
+- L.O.1 angle facts as equations (straight line, at a point, vertically opposite). L.O.2 triangles, isosceles base angles, quadrilaterals; problem: two expressions for the same angle (triangle and straight line).
+- Angle arcs at a point use r 2.4–2.6 and triangle arcs r 2.3 (radius in font sizes) so labels clear the lines. Long labels at shallow base angles still touch the arc slightly; readable.
+- Tests texB7 / tkwB7 / tsimB7 / tuB7: all pass; 42 slides, no errors. test_rules U2-L7 (o() rules). Unit test bank now U2-L1 to U2-L7.
+- Drive: u2-l7 c4e2d09258d6, u2-test 43c9331d1072, home 4ce319e21863, recap f93e559ed71c, manifest. Superseded trashed.
+- Next: U2-L8 Further forming and solving equations.
