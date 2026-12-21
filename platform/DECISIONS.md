@@ -100,7 +100,7 @@ Agreed in chat with J (plan approved, with answers to six questions).
 
 **What it reads**
 - Today's Export: one CSV per tab of the school's records sheet, exactly the tabs and columns Code.gs writes.
-- An optional `properties.json`: the school's script properties (staff accounts, permissions, class owners, settings, class rules, holidays), **without key hashes**. The importer stops if it finds any. The lessons chat adds `properties.json` to Code.gs's Export; platform work never edits Code.gs (it's the live server). Until then the importer is built and tested against a made-up one.
+- An optional `properties.json`: the school's script properties (staff accounts, permissions, class owners, settings, class rules, holidays), **without key hashes**. The importer stops if it finds any, or any property named like a key, secret, token or password (Code.gs keeps `TEACHER_KEY` in the same store). The lessons chat adds `properties.json` to Code.gs's Export; platform work never edits Code.gs (it's the live server). Until then the importer is built and tested against a made-up one.
 - Optional: the older Hand-in log, as a CSV, into `archive`.
 - Not in step 2: book, handwriting and lesson save files (Drive), which move in step 4. Drive file ids are kept as `drive:<id>` pointers.
 

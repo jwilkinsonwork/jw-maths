@@ -1,4 +1,4 @@
-# Platform database (build step 1)
+# Platform database (build steps 1 and 2)
 
 PostgreSQL tables for the multi-school platform, with school separation enforced by the database.
 Decisions behind them: `platform/DECISIONS.md`.
@@ -27,7 +27,8 @@ The tests make a fresh database per test file (and drop it after), plus two loca
 ## Files
 - `migrations/`: numbered SQL files, forward only. Each runs once, in its own transaction, as `platform_owner` (a file whose first line is `-- run as: admin` runs as the admin). `schema_migrations` records each file's checksum; if an applied file changes, the run stops. To change a table, add a new file.
 - `scripts/migrate.js`, `scripts/seed.js`: run the migrations; load the two made-up test schools.
-- `test/`: separation, company access, deletion, structure and migration tests (`node:test`).
+- `import/`: the importer from today's Google Sheet export (build step 2). `codegs.js` holds Code.gs's tabs, columns and matching rules; `read.js` reads the files; `plan.js` decides every row's outcome without touching the database; `importer.js` writes; `report.js` prints the report; `cli.js` runs it.
+- `test/`: separation, company access, deletion, structure and migration tests, and the importer's tests against a made-up export (`test/fixtures/export.js`; `node:test`).
 
 ## Roles
 - `platform_owner`: owns every table and function. Can't log in.
@@ -40,6 +41,29 @@ The tests make a fresh database per test file (and drop it after), plus two loca
 - The server code sets the school for each transaction: `select set_config('app.school_id', $1, true)`. It lasts only for that transaction, so a pooled connection can't carry it on. With no school set, nothing can be read or written.
 - Links between rows include the school (`(school_id, student_id)` references `students (school_id, id)`), so a row can't point at another school's student, class, staff member or note.
 - The company role calls `open_school(school, company user, reason)`, which writes a `company_access` row (60 minutes) and sets `app.company_access` for that transaction. A later request reuses the opening with `set_config('app.company_access', <access id>, true)`. Every change it makes is logged in `company_log`.
+
+## Import from today's export (build step 2)
+Reads one school's Export zip from today's Code.gs (one CSV per tab, dates in UTC) into the tables above. Decisions: `platform/DECISIONS.md`, 21 Dec 2026.
+
+```bash
+IMPORT_APP_URL=postgres://platform_test_app:local-test-only@localhost:5432/platform_dev IMPORT_COMPANY_URL=postgres://platform_test_company:local-test-only@localhost:5432/platform_dev node import/cli.js --school testc --export export.zip --properties properties.json --handin-log handin-log.csv --new-school-name "Test School C" --dry-run
+```
+
+- `IMPORT_APP_URL` is a login in `platform_app` (it writes the school's rows, under the same rules as server code). `IMPORT_COMPANY_URL` is a login in `platform_company` (it adds a new school, makes the run's one logged opening, and writes Company actions and the run's entry to `company_log`). The local test logins above exist once the tests have run.
+- `--dry-run` does everything inside a transaction and rolls it back. It can't add a school.
+- `--properties`, `--handin-log` and `--config` are optional. The report (text and JSON) goes to `--report-dir` (default `import-reports/`, not committed: it can hold staff usernames). Exit code 0 means saved (or a dry run that passed); 1 means stopped, nothing saved.
+- `--config` is a JSON file: `levelRule` (`list`, the default, `students` or `gap`), `levelMap` (e.g. `{"1": 0, "2": 1, "3": 2}`: which Students Level each Gap target means; not agreed yet), `retire` (features whose rows go to archive: `fix-my-mistakes`, `skip-requests`, `daily-auto-set`, `outstanding-work`, `book-questions`, `practise-a-lesson`), `academicYear`, `yearStart`.
+
+**properties.json** (to be added to the Export by the lessons chat): one JSON object holding only these script properties for the school being exported, under their plain names (without the `S|<school>|` prefix): `ACCOUNTS`, `OWNER_USER`, `PERMS`, `CLASS_OWNERS`, `SETTINGS`, `CLASS_RULES`, `HOLIDAYS`. A value may be the stored JSON text or the parsed value. `ACCOUNTS` entries must not have `s` or `h` (key hashes), and no property named like a key, secret, token or password may be in the file: the run stops before touching the database if either is there. Any other property is listed as rejected.
+
+**What a run does**
+1. Reads and plans every row before touching the database. A tab with the wrong columns, a bad setting or a key in properties.json stops it here.
+2. Each row gets one outcome: imported (into which table), archived, or rejected with a reason. Per tab, imported + archived + rejected must equal the rows in the tab, or the run stops.
+3. Writes the school's rows in one transaction. Ids come from the row's content (a UUID whose version digit is 5), so a second run updates rows in place and adds nothing. Students keep their Code.gs Student ID.
+4. Rows the import made that are no longer in the export are removed, except students, classes and staff (listed instead) and errors. The brake: if that would remove more than 5% of any table's rows for the school, the run stops and nothing is saved. There is no override yet, so retiring a feature or dropping a whole tab after an earlier import also stops it.
+5. Checks that every row it planned is in the database and that no row it made is left over, then saves and records the run in `import_runs`.
+
+The Students Level of a listed student (level rule not agreed) isn't stored; it is in the report, and a later run with an agreed rule sets it.
 
 ## Adding a table
 1. Add a new migration file. Give the table `school_id text not null references schools (id) on delete cascade`.
