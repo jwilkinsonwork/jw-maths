@@ -54,8 +54,10 @@ for (const P of PROVIDERS) {
     const r = await signInWithProvider(P.provider, P.personal(`${P.provider}-personal-1`, email));
     assert.match(r.error || "", /not-school-account/);
     assert.deepEqual(await accountFor(email), []);
-    // logged against the staff row it was aimed at, so the school can see it (no email is stored)
+    // logged against the staff row it was aimed at, so the school can see it; the email is never stored (J, 21 Dec 2026)
     assert.deepEqual(await lastAttempt(P.provider), { outcome: "not-school-account", kind: "staff", school_id: "testa", staff_id: staffId });
+    const log = JSON.stringify((await t.admin.query("select * from sign_in_attempts")).rows).toLowerCase();
+    assert.ok(!log.includes(email) && !log.includes("@"), "no email anywhere in the sign-in log");
     assert.equal((await tie(staffId)).firebase_uid, null);
   });
 

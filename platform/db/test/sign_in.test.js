@@ -175,7 +175,7 @@ test("a device id is required and must look like one", async () => {
 
 // ===================== wrong-guess limits: per network =====================
 
-test("a network: past the slow-down number every try waits; past the lock number new devices are locked out, known devices aren't", async () => {
+test("a network: past the slow-down number every try waits; past the lock number new devices are locked out; known devices are neither slowed nor locked", async () => {
   const net = network();
   const known = device();
   await db.admin.query(`insert into sign_in_attempts (method, kind, outcome, school_id, student_id, device, network, at)
@@ -191,13 +191,20 @@ test("a network: past the slow-down number every try waits; past the lock number
     let r = await codeSignIn("wrong00000", device(), net);
     assert.deepEqual([r.outcome, r.slow_seconds], ["wrong", 5], "past 3 wrong: every try from the network waits 5 s");
     assert.equal((await codeSignIn("acode002xx", device(), net)).slow_seconds, 5, "the wait applies to every try from that network");
-    await codeSignIn("wrong00000", device(), net);
-    r = await codeSignIn("wrong00000", device(), net); // the 6th wrong
+    // except from a device that signed in properly in the last 30 days (J, 21 Dec 2026)
+    r = await codeSignIn("acode002xx", known, net);
+    assert.deepEqual([r.outcome, r.slow_seconds], ["ok", 0], "a known device isn't slowed down");
+    assert.equal((await codeSignIn("wrong00000", known, net)).slow_seconds, 0, "not even for a wrong try");
+    // (an empty code, so this try neither signs the stale device in nor counts as wrong)
+    r = await codeSignIn("", stale, net);
+    assert.deepEqual([r.outcome, r.slow_seconds], ["empty", 5], "signed in properly over 30 days ago: slowed down");
+    r = await codeSignIn("wrong00000", device(), net); // the 6th wrong (the known device's wrong try was the 5th)
     assert.equal(r.outcome, "network-locked");
     assert.equal(r.wait_seconds, 600);
     assert.equal((await codeSignIn("acode002xx", device(), net)).outcome, "network-locked", "a new device on the network is refused");
     assert.equal((await codeSignIn("acode002xx", stale, net)).outcome, "network-locked", "signed in properly over 30 days ago: not known");
-    assert.equal((await codeSignIn("acode002xx", known, net)).outcome, "ok", "a device that signed in properly in the last 30 days gets in");
+    r = await codeSignIn("acode002xx", known, net);
+    assert.deepEqual([r.outcome, r.slow_seconds], ["ok", 0], "a device that signed in properly in the last 30 days gets in, without waiting");
     assert.equal((await codeSignIn("acode002xx", device(), network())).outcome, "ok", "another network is not affected");
     // the lock ends by itself after 10 minutes
     await db.admin.query(`update sign_in_locks set locked_at = locked_at - interval '11 minutes', locked_until = locked_until - interval '11 minutes' where key = $1`, [net]);

@@ -150,7 +150,7 @@ Agreed in chat with J (plan approved with every recommendation accepted, plus J'
 **Wrong-guess limits** (the numbers are company settings, so they can change without new code)
 - Per device: after 5 wrong tries in 15 minutes, a wait between tries: 30 seconds, doubling each time up to 5 minutes. After 10 wrong in an hour, the device is locked for 15 minutes.
 - Per network: after 100 wrong in 10 minutes, every try from that network waits 5 seconds. After 300 wrong in 10 minutes, the network is locked for 10 minutes.
-- A device that has signed in properly in the last 30 days isn't stopped by a network lock, only by its own device lock (so one student can't lock out a school).
+- A device that has signed in properly in the last 30 days isn't stopped by a network lock, only by its own device lock (so one student can't lock out a school). **It skips the network's 5-second slow-down too** (J, 21 Dec 2026, after the first build).
 - Per code: a flag, not a lock. A code that signs in on more than 8 devices in a day shows as "may be shared" to staff who manage codes (step 6); the fix is a new code. A wrong guess doesn't name a code, so a per-code lock can't apply when the code alone signs in.
 - Locks end by themselves; nobody needs to unlock. The company can clear one early (a script now, the console in step 7). Teachers can't unlock in step 3.
 - **The network numbers must be retuned in the load test (step 8)** (J).
@@ -163,6 +163,7 @@ Agreed in chat with J (plan approved with every recommendation accepted, plus J'
 
 **The sign-in log**
 - Every attempt: time, method, outcome, school and person (when matched), device id, network address, browser type. Never the typed code. Kept 90 days.
+- **A refused staff sign-in is logged against the staff row it targeted** (e.g. that staff member's email from a personal account), so the school can see it. The email typed or used is never stored (J, 21 Dec 2026, after the first build).
 - The company sees it without person links (like the company errors list). A school's admin sees their own school's attempts with names (step 6).
 - Successful student sign-ins also go in `sign_ins` ("Signed in"), as today.
 

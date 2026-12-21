@@ -240,6 +240,7 @@ declare
   v_status  text;
   v_left    timestamptz;
   v_matched boolean := false;
+  v_known   boolean;
 begin
   if p_device is null or p_device !~ '^[A-Za-z0-9_-]{16,64}$' then
     raise exception 'A device id is required.' using errcode = '22023';
@@ -258,14 +259,17 @@ begin
     v_wait := ceil(extract(epoch from v_until - now()));
   end if;
 
-  -- 2. this network is locked, and this device hasn't signed in properly in the last 30 days
+  -- a known device: signed in properly in the last 30 days. Its network's lock and slow-down don't apply to it
+  -- (J, 21 Dec 2026), so one student can't lock out or slow down a school; its own device limits still do.
+  v_known := exists (select 1 from sign_in_attempts a
+                      where a.device = p_device and a.outcome = 'ok'
+                        and a.at > now() - make_interval(days => (lim ->> 'known_device_days')::int));
+
+  -- 2. this network is locked, and this isn't a known device
   if v_out is null then
     select max(l.locked_until) into v_until from sign_in_locks l
      where l.kind = 'network' and l.key = p_network and l.cleared_at is null and l.locked_until > now();
-    if v_until is not null and not exists (
-         select 1 from sign_in_attempts a
-          where a.device = p_device and a.outcome = 'ok'
-            and a.at > now() - make_interval(days => (lim ->> 'known_device_days')::int)) then
+    if v_until is not null and not v_known then
       v_out := 'network-locked';
       v_wait := ceil(extract(epoch from v_until - now()));
     end if;
@@ -290,12 +294,14 @@ begin
 
   -- 4. check the code
   if v_out is null then
-    -- a network with many wrong tries: every try from it waits (the server holds its answer)
-    v_since := greatest(now() - make_interval(mins => (n ->> 'slow_window_minutes')::int), sign_in_last_lock_end('network', p_network));
-    select count(*) into v_count from sign_in_attempts a
-     where a.network = p_network and a.outcome = 'wrong' and a.at > v_since;
-    if v_count >= (n ->> 'slow_after')::int then
-      v_slow := (n ->> 'slow_seconds')::int;
+    -- a network with many wrong tries: every try from it waits (the server holds its answer), except from a known device
+    if not v_known then
+      v_since := greatest(now() - make_interval(mins => (n ->> 'slow_window_minutes')::int), sign_in_last_lock_end('network', p_network));
+      select count(*) into v_count from sign_in_attempts a
+       where a.network = p_network and a.outcome = 'wrong' and a.at > v_since;
+      if v_count >= (n ->> 'slow_after')::int then
+        v_slow := (n ->> 'slow_seconds')::int;
+      end if;
     end if;
 
     if v_code = '' then

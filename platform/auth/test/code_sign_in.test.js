@@ -149,7 +149,7 @@ test("a locked device and a locked network are refused with 429 until the lock e
   assert.equal((await t.codeSignIn("acode001xx", { device })).status, 200, "known device");
 });
 
-test("a network with many wrong tries slows every try down, then locks (limits lowered for the test)", async () => {
+test("a network with many wrong tries slows every try down, then locks, except for known devices (limits lowered for the test)", async () => {
   await t.admin.query(`update company_settings set value = jsonb_set(jsonb_set(value, '{network,slow_after}', '3'), '{network,lock_after}', '6')
                        where key = 'sign_in_limits'`);
   try {
@@ -163,8 +163,10 @@ test("a network with many wrong tries slows every try down, then locks (limits l
     const locked = await t.request("/sign-in/code", { body: { code: "acode002xx", device: "test-device-net-0200" } });
     assert.deepEqual([locked.status, locked.json.outcome], [429, "network-locked"]);
     assert.ok(Number(locked.headers.get("retry-after")) > 0);
-    // the device that signed in a moment ago is now a known device: it still gets in
+    // the device that signed in a moment ago is now a known device: it still gets in, without waiting
+    t.slept.length = 0;
     assert.equal((await t.codeSignIn("acode001xx", { device: "test-device-net-0100" })).status, 200);
+    assert.deepEqual(t.slept, [], "a known device isn't slowed down");
   } finally {
     await t.admin.query(`update company_settings set value = jsonb_set(jsonb_set(value, '{network,slow_after}', '100'), '{network,lock_after}', '300')
                          where key = 'sign_in_limits'`);
