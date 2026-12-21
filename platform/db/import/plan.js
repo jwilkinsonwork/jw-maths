@@ -28,6 +28,37 @@ export const PROPERTY_KEYS = ["ACCOUNTS", "OWNER_USER", "PERMS", "CLASS_OWNERS",
 
 export class StopError extends Error {}
 
+// Tables whose rows can be removed by a later run get an import_sources row: the fingerprint of the sheet row each came from.
+export const NOT_SOURCED = new Set(["staff", "classes", "students", "errors", "import_sources"]);
+// A rejection that means another row took this one's place (not "this row can't be imported now").
+const SUPERSEDED = /^(replaced by row|older in-progress copy|same row as row|Student ID already on row)/;
+
+// The cells that identify a sheet row (the ones Code.gs finds and updates it by). Other tabs: the whole row.
+const SOURCE_KEY = {
+  "Classes": (v) => (v["Student ID"].trim() ? ["id", v["Student ID"].trim()] : [cleanCls(v.Class), nameKey(v.Name)]),
+  "Books": (v) => (v.File ? [v.File] : null),
+  "Students": (v) => [cleanCls(v.Class), nameKey(v.Name)],
+  "Gap targets": (v) => [cleanCls(v.Class), nameKey(v.Name)],
+  "Student history": (v) => [v["Student ID"].trim(), cleanCls(v.Class), nameKey(v.Name), v.From],
+  "Results": (v) => [cleanCls(v.Class), nameKey(v.Name), v.Lesson.toUpperCase()],
+  "Excused": (v) => [cleanCls(v.Class), nameKey(v.Name), v.Lesson.toUpperCase()],
+  "Marks": (v) => [cleanCls(v.Class), nameKey(v.Name), v.Lesson.toUpperCase(), v.Question],
+  "Revision": (v) => [cleanCls(v.Class), nameKey(v.Student), v.Lesson.toUpperCase(), v.Question],
+  "Note replies": (v) => [v["Note ID"], cleanCls(v.Class), nameKey(v.Name)],
+  "Do Now sets": (v) => [cleanCls(v.Class), v.Lesson.toUpperCase()],
+  "Do Now cycle": (v) => [cleanCls(v.Class), v.Question],
+  "Mastery": (v) => [v["Student ID"].trim().toLowerCase(), v.Objective],
+  "Gap": (v) => [v["Student ID"].trim().toLowerCase(), v.Objective],
+  "Tags": (v) => (v.Id ? [v.Id] : null),
+  "Question feedback": (v) => (v.Id ? [v.Id] : null),
+};
+for (const tab of ["Set lessons", "Redo", "Stuck", "Notes", "Book questions", "Unit tests", "Test voids"]) SOURCE_KEY[tab] = (v) => (v.ID ? [v.ID] : null);
+const hash = (x) => createHash("sha256").update(JSON.stringify(x)).digest("hex").slice(0, 32);
+export function sourceOf(tab, v, cells = Object.values(v)) {
+  const k = v && SOURCE_KEY[tab] ? SOURCE_KEY[tab](v) : null;
+  return hash(k ? [tab, "key", ...k] : [tab, "row", ...cells]);
+}
+
 export function uid(...parts) {
   const b = Buffer.from(createHash("sha256").update(JSON.stringify(parts)).digest().subarray(0, 16));
   b[6] = (b[6] & 0x0f) | 0x50; // version 5
@@ -155,12 +186,13 @@ export function plan({ school, exp, props = null, handinLog = null, config, bloc
     }
     const out = [];
     t.rows.forEach((cells, i) => {
-      const rec = { tab, row: i + 2, outcome: null, table: null, reason: null, at: null };
+      const rec = { tab, row: i + 2, outcome: null, table: null, reason: null, at: null, src: sourceOf(tab, null, cells) };
       recs.push(rec);
       if (cells.every((c) => c === "")) return reject(rec, "blank row");
       if (cells.slice(head.length).some((c) => c !== "")) return reject(rec, "values beyond Code.gs's columns");
       const v = {};
       head.forEach((h, j) => { v[h] = cells[j] ?? ""; });
+      rec.src = sourceOf(tab, v);
       if (v[head[0]] === "") return reject(rec, `"${head[0]}" is empty (Code.gs ignores these rows)`);
       out.push({ rec, v, cells: v });
     });
@@ -209,7 +241,7 @@ export function plan({ school, exp, props = null, handinLog = null, config, bloc
 
   // =============== properties.json ===============
   const propRecs = [];
-  const propRec = (entry) => { const r = { tab: "properties.json", row: entry, outcome: null, table: null, reason: null }; propRecs.push(r); return r; };
+  const propRec = (entry) => { const r = { tab: "properties.json", row: entry, outcome: null, table: null, reason: null, src: hash(["properties.json", entry]) }; propRecs.push(r); return r; };
   let ownerUser = "";
   const propsGiven = !!props;
   if (props) {
@@ -349,7 +381,10 @@ export function plan({ school, exp, props = null, handinLog = null, config, bloc
     put(x.rec, "students", [], { id, name: x.name, level: null, level_set_by_staff_id: null, level_set_by_label: null, level_set_at: null, email: null, left_at: null });
     if (x.code && codeOwner.has(x.code)) { warn(x.rec, `book code already used on row ${codeOwner.get(x.code)}: not kept for this student`); x.code = ""; }
     if (x.code) codeOwner.set(x.code, x.rec.row);
-    if (x.code) T("student_codes").set(uid(school, "student_codes", id), { id: uid(school, "student_codes", id), school_id: school, student_id: id, sign_in_code: x.code, parent_code: null });
+    if (x.code) {
+      T("student_codes").set(uid(school, "student_codes", id), { id: uid(school, "student_codes", id), school_id: school, student_id: id, sign_in_code: x.code, parent_code: null });
+      owner.set(`student_codes:${uid(school, "student_codes", id)}`, x.rec);
+    }
     else warn(x.rec, "no book code: the student can't sign in until one is made");
   }
   const histByStudent = new Map();
@@ -375,6 +410,7 @@ export function plan({ school, exp, props = null, handinLog = null, config, bloc
     if (!open) {
       const eid = uid(school, "enrolments", "Classes", id, x.cls);
       T("enrolments").set(eid, { id: eid, school_id: school, student_id: id, class_id: classId(x.cls), name_then: x.name, from_at: yearStart, until_at: null });
+      owner.set(`enrolments:${eid}`, x.rec);
       warn(x.rec, "no open Student history row for this class: enrolled from 1 September");
     }
   }
@@ -411,6 +447,7 @@ export function plan({ school, exp, props = null, handinLog = null, config, bloc
     for (const g of [...new Set(x.groups)]) {
       const gid = uid(school, "student_groups", id, g);
       T("student_groups").set(gid, { id: gid, school_id: school, student_id: id, group_name: g, set_by_staff_id: null, set_by_label: null });
+      owner.set(`student_groups:${gid}`, x.rec);
     }
     if (x.pcode && codeOwner.has(x.pcode)) { warn(x.rec, "parent code is already another code: not kept"); x.pcode = ""; }
     if (x.pcode) {
@@ -746,7 +783,7 @@ export function plan({ school, exp, props = null, handinLog = null, config, bloc
     while (header.length && header[header.length - 1] === "") header.pop();
     if (header.join("|") !== HANDIN_LOG.join("|")) throw new StopError(`The Hand-in log's columns aren't the ones Code.gs writes.\n  Found:    ${header.join(" | ")}\n  Expected: ${HANDIN_LOG.join(" | ")}`);
     handinLog.rows.forEach((cells, i) => {
-      const rec = { tab: "Hand-in log", row: i + 2, outcome: null, table: null, reason: null, at: null };
+      const rec = { tab: "Hand-in log", row: i + 2, outcome: null, table: null, reason: null, at: null, src: sourceOf("Hand-in log", null, cells) };
       recs.push(rec);
       if (cells.every((c) => c === "")) return reject(rec, "blank row");
       const v = Object.fromEntries(HANDIN_LOG.map((h, j) => [h, cells[j] ?? ""]));
@@ -761,7 +798,7 @@ export function plan({ school, exp, props = null, handinLog = null, config, bloc
   for (const [tab, t] of Object.entries(exp.tabs)) {
     if (TABS[tab]) continue;
     t.rows.forEach((cells, i) => {
-      const rec = { tab, row: i + 2, outcome: null, table: null, reason: null, at: null };
+      const rec = { tab, row: i + 2, outcome: null, table: null, reason: null, at: null, src: sourceOf(tab, null, cells) };
       recs.push(rec);
       reject(rec, cells.every((c) => c === "") ? "blank row" : "not a tab Code.gs writes");
     });
@@ -788,13 +825,30 @@ export function plan({ school, exp, props = null, handinLog = null, config, bloc
   for (const tab of Object.keys(TABS)) if (!exp.tabs[tab]) tabCounts[tab] = { source: 0, imported: 0, archived: 0, rejected: 0, into: {}, notInExport: true };
   const propCounts = { entries: propRecs.length, imported: propRecs.filter((r) => r.outcome === "imported").length, rejected: propRecs.filter((r) => r.outcome === "rejected").length };
 
+  // where each row came from: an earlier import's row whose sheet row is still here but rejected is kept (J, 21 Dec 2026)
+  for (const [t, m] of Object.entries(tables)) {
+    if (NOT_SOURCED.has(t)) continue;
+    for (const [id, row] of m) {
+      const rec = owner.get(`${t}:${id}`);
+      if (!rec || !rec.src) throw new StopError(`Internal check failed: ${t} row ${id} has no source row`);
+      const sid = uid(school, "import_sources", t, id);
+      T("import_sources").set(sid, { id: sid, school_id: school, table_name: t, row_id: id, source: rec.src, student_id: row.student_id || null });
+    }
+  }
+  const landed = new Set(allRecs.filter((r) => r.outcome !== "rejected" || SUPERSEDED.test(r.reason)).map((r) => r.src));
+  const keepSources = new Map(); // source -> the rejected sheet rows it stands for
+  for (const r of allRecs) {
+    if (r.outcome !== "rejected" || SUPERSEDED.test(r.reason) || landed.has(r.src)) continue;
+    (keepSources.get(r.src) || keepSources.set(r.src, []).get(r.src)).push({ tab: r.tab, row: r.row, reason: r.reason });
+  }
+
   // rows dated before the academic year (classes are put in it)
   const early = {};
   for (const r of recs) if (r.outcome !== "rejected" && r.at && r.at < yearStart) early[r.tab] = (early[r.tab] || 0) + 1;
 
   return {
     config: cfg, tables, companyLog, recs, propRecs, tabCounts, propCounts, warnings, notes, levelList, retireCounts,
-    archiveSources: [...archiveSources], propsGiven, handinLogGiven: !!handinLog, early, ownerUser,
+    archiveSources: [...archiveSources], propsGiven, handinLogGiven: !!handinLog, early, ownerUser, keepSources,
     rejected: allRecs.filter((r) => r.outcome === "rejected").map((r) => ({ tab: r.tab, row: r.row, reason: r.reason })),
     archived: allRecs.filter((r) => r.outcome === "archived").map((r) => ({ tab: r.tab, row: r.row, reason: r.reason || "no table of its own" })),
   };

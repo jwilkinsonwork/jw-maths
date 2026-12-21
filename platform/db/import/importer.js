@@ -4,16 +4,19 @@
 //            and writes Company actions and one entry for the run into company_log.
 // All of the school's rows are written in one transaction: if any check fails, nothing is saved.
 import { readExport, readProperties, readHandinLog } from "./read.js";
-import { plan, checkConfig, StopError } from "./plan.js";
+import { plan, checkConfig, StopError, NOT_SOURCED, uid } from "./plan.js";
 
 // the order rows are written in (each after the rows it points at)
 export const WRITE_ORDER = ["staff", "classes", "students", "student_codes", "student_groups", "enrolments", "permissions", "class_staff", "settings",
   "set_lessons", "handins", "unit_tests", "do_now_sets", "do_now_cycle", "taught", "not_counted", "excused", "marks", "question_feedback", "redo", "tags",
-  "stuck", "notes", "note_replies", "book_questions", "mastery_evidence", "mastery", "gap", "revision", "sign_ins", "leaving_lessons", "errors", "archive"];
+  "stuck", "notes", "note_replies", "book_questions", "mastery_evidence", "mastery", "gap", "revision", "sign_ins", "leaving_lessons", "errors", "archive", "import_sources"];
 const NEVER_REMOVED = new Set(["staff", "classes", "students"]); // listed instead (J, 21 Dec 2026; staff: to confirm)
 const NO_DELETE_RIGHT = new Set(["errors"]); // server code can't delete errors; the 90-day rule clears them
 const FROM_PROPERTIES = new Set(["permissions", "class_staff", "settings"]);
-export const BRAKE = 0.05; // a run may not remove more than 5% of any table's rows for the school (J, 21 Dec 2026)
+// the brake: a run stops if it would remove more than 5% of a table's rows for the school AND more than 20 rows,
+// unless it is given an override with a reason, which is recorded (J, 21 Dec 2026)
+export const BRAKE = 0.05;
+export const BRAKE_MIN_ROWS = 20;
 const V5 = "substr(id::text, 15, 1) = '5'"; // ids the import makes
 const OPENING_REASON = "Import from today's export";
 
@@ -55,12 +58,12 @@ async function counts(c, table) {
   return r.rows[0];
 }
 
-export async function runImport({ app, company, school, exportBuf, propertiesBuf = null, handinLogBuf = null, config = {}, newSchoolName = null, companyUser = null, dryRun = false }) {
+export async function runImport({ app, company, school, exportBuf, propertiesBuf = null, handinLogBuf = null, config = {}, newSchoolName = null, companyUser = null, dryRun = false, brakeOverride = null }) {
   const report = {
     school, mode: dryRun ? "dry run" : "import", startedAt: new Date().toISOString(), outcome: null, stop: null,
     export: null, properties: null, handinLog: null, config: null,
     tabs: {}, propertiesEntries: null, tables: {}, rejected: [], archived: [], warnings: [], notes: [], level: null, retire: null,
-    earlyRows: {}, notInExport: {}, brake: [], checks: [], companyLog: null, accessId: null,
+    earlyRows: {}, notInExport: {}, kept: [], brake: [], brakeOverride: null, checks: [], companyLog: null, accessId: null,
   };
   const stop = (why) => { report.outcome = "stopped"; report.stop = why; return report; };
 
@@ -71,7 +74,9 @@ export async function runImport({ app, company, school, exportBuf, propertiesBuf
     if (propertiesBuf) props = readProperties(propertiesBuf);
     if (handinLogBuf) hl = readHandinLog(handinLogBuf);
     cfg = checkConfig(config);
+    if (brakeOverride !== null && !String(brakeOverride).trim()) throw new Error("A brake override needs a reason (--brake-override \"why\").");
   } catch (e) { return stop(e.message); }
+  if (brakeOverride !== null) report.brakeOverride = { reason: String(brakeOverride).trim().slice(0, 500), used: false };
   report.export = { sha256: exp.sha256, tabs: Object.keys(exp.tabs).length };
   report.properties = props ? { sha256: props.sha256 } : "not given";
   report.handinLog = hl ? { sha256: hl.sha256, rows: hl.rows.length } : "not given";
@@ -130,6 +135,7 @@ export async function runImport({ app, company, school, exportBuf, propertiesBuf
       }
       if (!r.ok) {
         p.tables.student_codes.delete(code.id);
+        if (p.tables.import_sources) p.tables.import_sources.delete(uid(school, "import_sources", "student_codes", code.id));
         codeWarnings.push({ tab: "Classes", row: null, what: `book code of ${code.student_id} is already used by another school: not kept` });
       } else add("student_codes", r);
     }
@@ -139,26 +145,50 @@ export async function runImport({ app, company, school, exportBuf, propertiesBuf
       add(t, await upsertBatch(app, t, rowsOf(t), { onConflict: NO_DELETE_RIGHT.has(t) ? "nothing" : "update" }));
     }
 
-    // ----- rows gone from the sheet since the last run (never students, classes or staff), with the brake -----
+    // ----- rows an earlier import made that this one didn't (never students, classes or staff) -----
+    // removed only when their sheet row is gone (or now lands elsewhere); still there but rejected: kept and listed (J, 21 Dec 2026)
     const archiveSources = [...Object.keys(exp.tabs), ...(hl ? ["Hand-in log"] : [])];
-    const removals = {};
+    const removals = {}, kept = {};
     for (const t of WRITE_ORDER) {
-      if (NEVER_REMOVED.has(t) || NO_DELETE_RIGHT.has(t)) continue;
+      if (NEVER_REMOVED.has(t) || NO_DELETE_RIGHT.has(t) || t === "import_sources") continue;
       if (FROM_PROPERTIES.has(t) && !props) continue; // no properties.json this time: those rows are left as they are
       const ids = rowsOf(t).map((r) => r.id);
       const extra = t === "archive" ? " and source = any($2::text[])" : "";
       const params = t === "archive" ? [ids, archiveSources] : [ids];
-      const gone = (await app.query(`select id from ${q(t)} where ${V5} and not (id = any($1::uuid[]))${extra}`, params)).rows.map((r) => r.id);
+      const notPlanned = (await app.query(`select id from ${q(t)} where ${V5} and not (id = any($1::uuid[]))${extra}`, params)).rows.map((r) => r.id);
+      if (!notPlanned.length) continue;
+      const src = new Map((await app.query("select row_id, source from import_sources where table_name = $1 and row_id = any($2::text[])", [t, notPlanned])).rows.map((r) => [r.row_id, r.source]));
+      const gone = [];
+      for (const id of notPlanned) {
+        const s = src.get(id);
+        const from = !s ? [{ tab: null, row: null, reason: "no record of the sheet row it came from" }] : p.keepSources.get(s);
+        if (!from) { gone.push(id); continue; }
+        (kept[t] || (kept[t] = [])).push(id);
+        for (const f of from) report.kept.push({ table: t, tab: f.tab, row: f.row, reason: f.reason });
+      }
       if (!gone.length) continue;
       removals[t] = gone;
-      if (gone.length > BRAKE * before[t].n) report.brake.push({ table: t, rows: before[t].n, wouldRemove: gone.length, percent: Math.round((1000 * gone.length) / before[t].n) / 10 });
+      if (gone.length > BRAKE * before[t].n && gone.length > BRAKE_MIN_ROWS) report.brake.push({ table: t, rows: before[t].n, wouldRemove: gone.length, percent: Math.round((1000 * gone.length) / before[t].n) / 10 });
     }
-    if (report.brake.length) throw new StopError(`Brake: this run would remove more than ${BRAKE * 100}% of a table's rows for the school (${report.brake.map((b) => `${b.table}: ${b.wouldRemove} of ${b.rows}`).join("; ")}). Nothing saved.`);
+    if (report.brake.length) {
+      const what = report.brake.map((b) => `${b.table}: ${b.wouldRemove} of ${b.rows}`).join("; ");
+      if (!report.brakeOverride) throw new StopError(`Brake: this run would remove more than ${BRAKE * 100}% and more than ${BRAKE_MIN_ROWS} of a table's rows for the school (${what}). Nothing saved. If this is deliberate (e.g. retiring a feature), run again with a brake override and the reason.`);
+      report.brakeOverride.used = true;
+      report.notes.push(`Brake overridden ("${report.brakeOverride.reason}"): ${what}.`);
+    } else if (report.brakeOverride) report.notes.push("A brake override was given but not needed.");
     for (const t of [...WRITE_ORDER].reverse()) {
       if (!removals[t]) continue;
       const r = await app.query(`delete from ${q(t)} where id = any($1::uuid[])`, [removals[t]]);
       (written[t] || (written[t] = { new: 0, changed: 0 })).removed = r.rowCount;
     }
+    // a removed row's source record goes with it (and one whose row was deleted some other way)
+    let gone = 0;
+    for (const t of WRITE_ORDER) {
+      if (NOT_SOURCED.has(t)) continue;
+      gone += (await app.query(`delete from import_sources s where s.table_name = $1 and not exists (select 1 from ${q(t)} x where x.id::text = s.row_id)`, [t])).rowCount;
+    }
+    if (gone) (written.import_sources || (written.import_sources = { new: 0, changed: 0 })).removed = gone;
+    const keptCount = (t) => (kept[t] || []).length;
 
     // ----- checks: what's in the database is what the import says it wrote -----
     for (const t of WRITE_ORDER) {
@@ -170,9 +200,9 @@ export async function runImport({ app, company, school, exportBuf, propertiesBuf
       if (!ok) throw new StopError(`Check failed: ${t} should hold ${ids.length} imported rows but holds ${present}. Nothing saved.`);
       if (t !== "students") {
         const extra = t === "archive" ? (await app.query(`select count(*)::int as n from archive where ${V5} and source = any($1::text[])`, [archiveSources])).rows[0].n : after.v5;
-        const keeps = NEVER_REMOVED.has(t) || NO_DELETE_RIGHT.has(t) || (FROM_PROPERTIES.has(t) && !props);
-        const ok2 = keeps ? extra >= ids.length : extra === ids.length;
-        report.checks.push({ check: `${t}: no rows the import made are left over`, ok: ok2, expected: ids.length, found: extra, kept: keeps || undefined });
+        const keeps = NEVER_REMOVED.has(t) || NO_DELETE_RIGHT.has(t) || (FROM_PROPERTIES.has(t) && !props) || t === "import_sources";
+        const ok2 = keeps ? extra >= ids.length : extra === ids.length + keptCount(t);
+        report.checks.push({ check: `${t}: no rows the import made are left over`, ok: ok2, expected: ids.length + keptCount(t), found: extra, kept: keeps || keptCount(t) || undefined });
         if (!ok2) throw new StopError(`Check failed: ${t} holds ${extra} rows from imports but this import wrote ${ids.length}. Nothing saved.`);
       }
       report.tables[t] = { before: before[t].n, written: ids.length, new: (written[t] || {}).new || 0, changed: (written[t] || {}).changed || 0, removed: (written[t] || {}).removed || 0, after: after.n };
@@ -191,8 +221,10 @@ export async function runImport({ app, company, school, exportBuf, propertiesBuf
 
     fillPlanReport(report, p);
     if (!dryRun) {
-      await app.query("insert into import_runs (school_id, export_sha256, properties_sha256, config, counts) values ($1, $2, $3, $4, $5)",
-        [school, exp.sha256, props ? props.sha256 : null, JSON.stringify(cfg), JSON.stringify({ tabs: report.tabs, properties: report.propertiesEntries, tables: report.tables })]);
+      await app.query("insert into import_runs (school_id, export_sha256, properties_sha256, config, counts, brake_override) values ($1, $2, $3, $4, $5, $6)",
+        [school, exp.sha256, props ? props.sha256 : null, JSON.stringify(cfg),
+          JSON.stringify({ tabs: report.tabs, properties: report.propertiesEntries, tables: report.tables, kept: report.kept.length, brake: report.brake }),
+          report.brakeOverride ? report.brakeOverride.reason : null]);
       await app.query("commit");
       saved = true;
       report.outcome = "saved";
@@ -231,7 +263,7 @@ async function logRun(company, report, p, coUser, saved, dryRun) {
     }
     const t = Object.values(report.tabs).reduce((a, x) => ({ i: a.i + x.imported, a: a.a + x.archived, r: a.r + x.rejected }), { i: 0, a: 0, r: 0 });
     await company.query(`insert into company_log (school_id, company_user_id, access_id, action, details, result) values ($1, $2, $3, 'import', $4, $5)`,
-      [report.school, coUser.id, report.accessId, `Import from today's export: ${t.i} rows imported, ${t.a} archived, ${t.r} rejected.`, saved ? "saved" : `stopped: ${String(report.stop).slice(0, 300)}`]);
+      [report.school, coUser.id, report.accessId, `Import from today's export: ${t.i} rows imported, ${t.a} archived, ${t.r} rejected.`, saved ? (report.brakeOverride && report.brakeOverride.used ? `saved past the brake: ${report.brakeOverride.reason}`.slice(0, 400) : "saved") : `stopped: ${String(report.stop).slice(0, 300)}`]);
     await company.query("commit");
     report.companyLog = { planned: p.companyLog.size, new: written };
   } catch (e) {

@@ -29,7 +29,7 @@ export function reportText(r) {
   }
   if (r.brake && r.brake.length) {
     line();
-    line("Brake (more than 5% of a table's rows would be removed):");
+    line(r.brakeOverride && r.brakeOverride.used ? `Brake overridden ("${r.brakeOverride.reason}"): these removals were let through:` : "Brake (more than 5% and more than 20 of a table's rows would be removed):");
     for (const b of r.brake) line(`  ${b.table}: would remove ${b.wouldRemove} of ${b.rows} (${b.percent}%)`);
   }
   const failed = (r.checks || []).filter((c) => !c.ok);
@@ -45,6 +45,13 @@ export function reportText(r) {
     line();
     line("Retire list (open decision): rows each feature holds");
     for (const [f, x] of Object.entries(r.retire)) line(`  ${f.padEnd(18)} ${String(x.rows).padStart(5)} row(s)${x.retired ? "  RETIRED: moved to archive" : ""}`);
+  }
+  if (r.kept && r.kept.length) {
+    line();
+    line(`Kept, not removed (${r.kept.length}): rows an earlier import made whose sheet row is still there but was rejected this time:`);
+    const by = {};
+    for (const x of r.kept) { const k = `${x.table} <- ${x.tab || "?"}: ${x.reason}`; (by[k] = by[k] || []).push(x.row); }
+    for (const [k, rows] of Object.entries(by)) line(`  ${k}${rows.some((x) => x !== null) ? `  (row${rows.length > 1 ? "s" : ""} ${rows.slice(0, 30).join(", ")}${rows.length > 30 ? ", ..." : ""})` : ""}`);
   }
   if (r.archived && r.archived.length) {
     line();

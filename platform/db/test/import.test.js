@@ -20,7 +20,7 @@ const run = (o = {}) => runImport({
   exportBuf: o.exportBuf || zipTabs(o.tabs || baseTabs()),
   propertiesBuf: o.propertiesBuf === undefined ? propsBuf() : o.propertiesBuf,
   handinLogBuf: o.handinLogBuf === undefined ? handinLogBuf() : o.handinLogBuf,
-  config: o.config || {}, newSchoolName: o.newSchoolName || null, dryRun: !!o.dryRun,
+  config: o.config || {}, newSchoolName: o.newSchoolName || null, dryRun: !!o.dryRun, brakeOverride: o.brakeOverride === undefined ? null : o.brakeOverride,
 });
 const one = async (sql, params = []) => (await db.admin.query(sql, params)).rows[0];
 const all = async (sql, params = []) => (await db.admin.query(sql, params)).rows;
@@ -181,23 +181,60 @@ test("a changed row is updated, a deleted row is deleted, never a student or cla
   assert.equal(r.tables.student_codes.removed, 1, "their code goes with the class row");
   assert.equal(r.tables.enrolments.removed, 1, "and their class history with the history row");
   const removed = Object.entries(r.tables).filter(([, x]) => x.removed).map(([t]) => t).sort();
-  assert.deepEqual(removed, ["enrolments", "sign_ins", "student_codes"]);
+  assert.deepEqual(removed, ["enrolments", "import_sources", "sign_ins", "student_codes"]);
+  assert.equal(r.tables.import_sources.removed, 3, "each removed row's source record goes with it");
+  assert.deepEqual(r.kept, []);
 });
 
-test("brake: a run that would remove more than 5% of a table's rows stops, saves nothing and says why", async () => {
+test("brake: more than 5% of a table but no more than 20 rows goes through", async () => {
+  const tabs = changedTabs();
+  tabs["Sign-ins"].splice(5, 3); // 3 more of 42 (7.1%)
+  tabs.Excused.pop(); // 1 of 2 (50%)
+  const r = await run({ tabs });
+  assert.equal(r.outcome, "saved", r.stop);
+  assert.deepEqual([r.tables.sign_ins.removed, r.tables.excused.removed], [3, 1]);
+  assert.deepEqual(r.brake, []);
+});
+
+test("brake: more than 5% and more than 20 rows stops, saves nothing and says why", async () => {
   const before = await snapshot(C);
   const tabs = changedTabs();
-  tabs["Sign-ins"].splice(5, 3); // 3 more: 3 of 42 (7.1%)
-  tabs.Excused.pop(); // 1 of 2 (50%)
+  tabs["Sign-ins"].splice(5, 28); // 25 more of 39 (64%)
   const r = await run({ tabs });
   assert.equal(r.outcome, "stopped");
   assert.match(r.stop, /Brake/);
-  assert.deepEqual(r.brake.map((b) => b.table).sort(), ["excused", "sign_ins"]);
+  assert.deepEqual(r.brake.map((b) => [b.table, b.wouldRemove, b.rows]), [["sign_ins", 25, 39]]);
   const now = await snapshot(C);
   for (const t of WRITE_ORDER) assert.equal(now[t], before[t], `${t}: nothing saved`);
   assert.equal(now.import_runs, before.import_runs);
   const entry = await one("select result from company_log where school_id = $1 and action = 'import' order by at desc limit 1", [C]);
   assert.match(entry.result, /^stopped: Brake/);
+});
+
+test("brake override: needs a reason; with one, the run goes through and the reason is recorded", async () => {
+  const opens = await count(db.admin, "select count(*) as n from company_access where school_id = $1", [C]);
+  const tabs = changedTabs();
+  tabs["Sign-ins"].splice(5, 28);
+  let r = await run({ tabs, brakeOverride: "  " });
+  assert.equal(r.outcome, "stopped");
+  assert.match(r.stop, /needs a reason/);
+  assert.equal(await count(db.admin, "select count(*) as n from company_access where school_id = $1", [C]), opens, "stopped before touching anything");
+  r = await run({ tabs, brakeOverride: "Test: removing sign-ins on purpose" });
+  assert.equal(r.outcome, "saved", r.stop);
+  assert.equal(r.tables.sign_ins.removed, 25);
+  assert.deepEqual(r.brake.map((b) => b.table), ["sign_ins"]);
+  assert.match(reportText(r), /Brake overridden \("Test: removing sign-ins on purpose"\)/);
+  const run1 = await one("select brake_override, counts -> 'brake' as brake from import_runs where school_id = $1 order by ran_at desc, created_at desc limit 1", [C]);
+  assert.equal(run1.brake_override, "Test: removing sign-ins on purpose");
+  assert.equal(run1.brake[0].table, "sign_ins");
+  const entry = await one("select result from company_log where school_id = $1 and action = 'import' order by at desc limit 1", [C]);
+  assert.equal(entry.result, "saved past the brake: Test: removing sign-ins on purpose");
+  // an override that isn't needed is still recorded, and said
+  r = await run({ tabs, brakeOverride: "Test: not needed" });
+  assert.equal(r.outcome, "saved", r.stop);
+  assert.ok(r.notes.includes("A brake override was given but not needed."));
+  assert.equal((await one("select brake_override from import_runs where school_id = $1 order by ran_at desc, created_at desc limit 1", [C])).brake_override, "Test: not needed");
+  assert.equal((await one("select count(*)::int as n from import_runs where school_id = $1 and brake_override is null order by 1", [C])).n > 0, true, "runs without one record nothing");
 });
 
 test("rows from properties.json are left alone when a run doesn't include it", async () => {
@@ -243,4 +280,34 @@ test("a Student ID already used by another school: that student and their rows a
   assert.equal(await count(db.admin, "select count(*) as n from students where school_id = 'testd'"), 7 + FILLERS.length, "every other student is imported");
   assert.equal(await count(db.admin, "select count(*) as n from marks where school_id = 'testd'"), 1, "Bea's marks are listed; Dot's is imported");
   for (const tab of Object.keys(TABS)) assert.equal(r.tabs[tab].imported + r.tabs[tab].archived + r.tabs[tab].rejected, r.tabs[tab].source, tab);
+});
+
+test("a row still in the sheet but no longer matching a student (or now rejected) is kept and listed; only rows gone from the sheet are removed", async () => {
+  const tabs = changedTabs();
+  tabs.Classes = tabs.Classes.filter((r) => r[3] !== ID.gus); // off the class list, no history row: "8A2|foxhollow, gus" no longer matches
+  tabs.Marks[0][4] = 2; // Bea's exA1: Verdict now unreadable
+  const r = await run({ tabs });
+  assert.equal(r.outcome, "saved", r.stop);
+  assert.equal(r.tables.student_codes.removed, 1, "his Classes row is gone: his code goes");
+  assert.equal(r.tables.enrolments.removed, 1, "and the class history made from it");
+  assert.deepEqual(r.kept.map((k) => `${k.table} | ${k.tab} row ${k.row}`).sort(),
+    ["marks | Marks row 2", "mastery | Mastery row 3", "mastery_evidence | Mastery evidence row 3"]);
+  assert.match(r.kept.find((k) => k.table === "mastery").reason, /student not found/);
+  assert.match(r.kept.find((k) => k.table === "marks").reason, /Verdict/);
+  assert.equal(await count(db.admin, "select count(*) as n from mastery where student_id = $1", [ID.gus]), 1, "kept");
+  assert.equal(await count(db.admin, "select count(*) as n from mastery_evidence where student_id = $1", [ID.gus]), 1, "kept");
+  assert.equal((await one("select verdict from marks where student_id = $1 and question = 'exA1'", [ID.bea])).verdict, 1, "kept as it was");
+  assert.match(reportText(r), /Kept, not removed \(3\)/);
+  assert.ok(r.checks.every((c) => c.ok));
+
+  const again = await run({ tabs });
+  assert.equal(again.outcome, "saved", again.stop);
+  for (const t of WRITE_ORDER) assert.equal(again.tables[t].removed, 0, t);
+  assert.equal(again.kept.length, 3, "listed again each run while the sheet row stays");
+
+  const back = await run({ tabs: changedTabs() }); // back on the class list, mark fixed
+  assert.equal(back.outcome, "saved", back.stop);
+  assert.deepEqual(back.kept, []);
+  for (const t of ["mastery", "mastery_evidence", "marks"]) assert.deepEqual([back.tables[t].new, back.tables[t].removed], [0, 0], `${t}: matched to the same rows again`);
+  assert.equal(back.tables.student_codes.new, 1, "his code is back");
 });

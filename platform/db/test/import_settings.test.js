@@ -14,6 +14,7 @@ after(async () => db && db.teardown());
 const run = (x, config, o = {}) => runImport({
   app: db.app, company: db.company, school: `test${x}`, exportBuf: zipTabs(o.tabs || asSchool(baseTabs(), x)),
   propertiesBuf: propsBuf(), handinLogBuf: handinLogBuf(), config, newSchoolName: `Test School ${x.toUpperCase()}`,
+  brakeOverride: o.brakeOverride === undefined ? null : o.brakeOverride,
 });
 const levels = async (x) => Object.fromEntries((await db.admin.query(
   "select id, level from students where school_id = $1 and id = any($2)", [`test${x}`, [1, 2, 4].map((n) => `s${x}000000${n}`)])).rows
@@ -75,9 +76,28 @@ test("retire list: a retired feature's rows go to archive; Excused, Taught and o
   for (const [tab, c] of Object.entries(r.tabs)) assert.equal(c.imported + c.archived + c.rejected, c.source, tab);
 });
 
-test("retiring a feature after an earlier import trips the brake (no override yet)", async () => {
+test("retiring a feature after an earlier import: its rows move to archive (a few rows go through the brake)", async () => {
   const r = await run("e", { levelMap: MAP, retire: ["book-questions"] });
+  assert.equal(r.outcome, "saved", r.stop);
+  assert.equal(r.tables.book_questions.removed, 1);
+  assert.deepEqual(r.kept, [], "moved to archive, so not kept");
+  assert.equal(await count(db.admin, "select count(*) as n from archive where school_id = 'teste' and source = 'Book questions'"), 1);
+});
+
+test("retiring a feature with many rows needs the brake override, and its reason is recorded", async () => {
+  const tabs = asSchool(baseTabs(), "j");
+  for (let i = 0; i < 25; i++) tabs["Question feedback"].push(["2026-12-05T10:00:00.000Z", "8A1", "Brackenridge, Cal", "U5-L1", "ch3", `s${i}`, "skip", "gave 3", "", "Brackenridge, Cal", `qfs${i}`, "asked", "", ""]);
+  const n = () => count(db.admin, "select count(*) as n from question_feedback where school_id = 'testj'");
+  assert.equal((await run("j", {}, { tabs })).outcome, "saved");
+  assert.equal(await n(), 31);
+  let r = await run("j", { retire: ["skip-requests"] }, { tabs });
   assert.equal(r.outcome, "stopped");
-  assert.deepEqual(r.brake.map((b) => b.table), ["book_questions"]);
-  assert.equal(await count(db.admin, "select count(*) as n from book_questions where school_id = 'teste'"), 1, "nothing saved");
+  assert.deepEqual(r.brake.map((b) => [b.table, b.wouldRemove, b.rows]), [["question_feedback", 26, 31]]);
+  assert.equal(await n(), 31, "nothing saved");
+  r = await run("j", { retire: ["skip-requests"] }, { tabs, brakeOverride: "Retiring skip requests (test)" });
+  assert.equal(r.outcome, "saved", r.stop);
+  assert.equal(await n(), 5);
+  assert.equal(await count(db.admin, "select count(*) as n from archive where school_id = 'testj' and source = 'Question feedback'"), 26);
+  const last = (await db.admin.query("select brake_override from import_runs where school_id = 'testj' order by ran_at desc limit 1")).rows[0];
+  assert.equal(last.brake_override, "Retiring skip requests (test)");
 });
