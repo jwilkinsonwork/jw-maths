@@ -1,0 +1,90 @@
+// The import report as plain text. Rows are named by tab and sheet row number, never by a student's name.
+export function reportText(r) {
+  const out = [];
+  const line = (s = "") => out.push(s);
+  line(`Import of school ${r.school}: ${r.outcome}${r.stop ? `\n  ${r.stop}` : ""}`);
+  line(`Started ${r.startedAt}. Export ${r.export ? r.export.sha256.slice(0, 12) : "-"}; properties.json ${typeof r.properties === "string" ? r.properties : r.properties ? r.properties.sha256.slice(0, 12) : "-"}; Hand-in log ${typeof r.handinLog === "string" ? r.handinLog : r.handinLog ? `${r.handinLog.rows} rows` : "-"}.`);
+  if (r.config) line(`Settings: levelRule ${r.config.levelRule}; levelMap ${r.config.levelMap ? JSON.stringify(r.config.levelMap) : "not set"}; retire ${r.config.retire.length ? r.config.retire.join(", ") : "nothing"}.`);
+  if (Object.keys(r.tabs || {}).length) {
+    line();
+    line("Every source row (imported + archived + rejected = rows in the tab):");
+    const w = Math.max(...Object.keys(r.tabs).map((t) => t.length));
+    let tot = { source: 0, imported: 0, archived: 0, rejected: 0 };
+    for (const [tab, c] of Object.entries(r.tabs)) {
+      if (c.notInExport) { line(`  ${tab.padEnd(w)}  not in this export`); continue; }
+      for (const k of Object.keys(tot)) tot[k] += c[k];
+      const into = Object.entries(c.into).map(([t, n]) => `${t} ${n}`).join(", ");
+      line(`  ${tab.padEnd(w)}  ${String(c.source).padStart(6)} = ${String(c.imported).padStart(6)} imported + ${String(c.archived).padStart(4)} archived + ${String(c.rejected).padStart(4)} rejected${into ? `   (${into})` : ""}`);
+    }
+    line(`  ${"All".padEnd(w)}  ${String(tot.source).padStart(6)} = ${String(tot.imported).padStart(6)} imported + ${String(tot.archived).padStart(4)} archived + ${String(tot.rejected).padStart(4)} rejected`);
+  }
+  if (r.propertiesEntries && typeof r.propertiesEntries === "object") line(`  properties.json entries: ${r.propertiesEntries.entries} = ${r.propertiesEntries.imported} imported + ${r.propertiesEntries.rejected} rejected`);
+  if (Object.keys(r.tables || {}).length) {
+    line();
+    line("Tables for this school (rows before, rows this import wrote: new / changed / removed, rows after):");
+    for (const [t, c] of Object.entries(r.tables)) {
+      if (!c.before && !c.written && !c.after) continue;
+      line(`  ${t.padEnd(18)} before ${String(c.before).padStart(6)}  wrote ${String(c.written).padStart(6)} (new ${c.new}, changed ${c.changed}, removed ${c.removed})  after ${String(c.after).padStart(6)}`);
+    }
+  }
+  if (r.brake && r.brake.length) {
+    line();
+    line("Brake (more than 5% of a table's rows would be removed):");
+    for (const b of r.brake) line(`  ${b.table}: would remove ${b.wouldRemove} of ${b.rows} (${b.percent}%)`);
+  }
+  const failed = (r.checks || []).filter((c) => !c.ok);
+  line();
+  line(`Checks: ${(r.checks || []).length - failed.length} passed, ${failed.length} failed.`);
+  for (const c of failed) line(`  FAILED ${c.check}: expected ${c.expected}, found ${c.found}`);
+  if (r.level) {
+    line();
+    line(`Level (open decision; levelRule ${r.level.rule}): ${r.level.listed.length} student(s) listed for you.`);
+    for (const x of r.level.listed) line(`  ${x.student_id}: Students Level ${x.students_level ?? "not set"}, Gap target ${x.gap_target}. ${x.why}`);
+  }
+  if (r.retire) {
+    line();
+    line("Retire list (open decision): rows each feature holds");
+    for (const [f, x] of Object.entries(r.retire)) line(`  ${f.padEnd(18)} ${String(x.rows).padStart(5)} row(s)${x.retired ? "  RETIRED: moved to archive" : ""}`);
+  }
+  if (r.archived && r.archived.length) {
+    line();
+    line(`Archived rows (${r.archived.length}):`);
+    const by = {};
+    for (const x of r.archived) (by[`${x.tab}: ${x.reason}`] = by[`${x.tab}: ${x.reason}`] || []).push(x.row);
+    for (const [k, rows] of Object.entries(by)) line(`  ${k}  (row${rows.length > 1 ? "s" : ""} ${rows.slice(0, 30).join(", ")}${rows.length > 30 ? ", ..." : ""})`);
+  }
+  if (r.rejected && r.rejected.length) {
+    line();
+    const props = r.rejected.filter((x) => x.tab === "properties.json").length;
+    line(`Rejected rows (${r.rejected.length - props})${props ? ` and properties.json entries (${props})` : ""}:`);
+    const by = {};
+    for (const x of r.rejected) (by[`${x.tab}: ${x.reason}`] = by[`${x.tab}: ${x.reason}`] || []).push(x.row);
+    for (const [k, rows] of Object.entries(by)) line(`  ${k}  (row${rows.length > 1 ? "s" : ""} ${rows.slice(0, 30).join(", ")}${rows.length > 30 ? ", ..." : ""})`);
+  }
+  if (r.warnings && r.warnings.length) {
+    line();
+    line(`Saved, but check these (${r.warnings.length}):`);
+    const by = {};
+    for (const x of r.warnings) (by[`${x.tab}: ${x.what}`] = by[`${x.tab}: ${x.what}`] || []).push(x.row);
+    for (const [k, rows] of Object.entries(by)) line(`  ${k}${rows.some((x) => x !== null) ? `  (row${rows.length > 1 ? "s" : ""} ${rows.slice(0, 30).join(", ")}${rows.length > 30 ? ", ..." : ""})` : ""}`);
+  }
+  if (r.earlyRows && Object.keys(r.earlyRows).length) {
+    line();
+    line("Rows dated before 1 September 2026 (their classes are put in 2026/27):");
+    for (const [t, n] of Object.entries(r.earlyRows)) line(`  ${t}: ${n}`);
+  }
+  const nie = r.notInExport || {};
+  if ((nie.students || []).length || (nie.classes || []).length || (nie.staff || []).length) {
+    line();
+    line("In the database but not in this export (never deleted by the import):");
+    if ((nie.students || []).length) line(`  students: ${nie.students.join(", ")}`);
+    if ((nie.classes || []).length) line(`  classes: ${nie.classes.join(", ")}`);
+    if ((nie.staff || []).length) line(`  staff: ${nie.staff.join(", ")}`);
+  }
+  if (r.notes && r.notes.length) {
+    line();
+    for (const n of r.notes) line(`Note: ${n}`);
+  }
+  if (r.companyLog) line(`Company log: ${r.accessId ? `opening ${r.accessId}; ` : ""}${r.companyLog.note || `${r.companyLog.planned} Company actions row(s), ${r.companyLog.new} new`}.`);
+  return out.join("\n") + "\n";
+}

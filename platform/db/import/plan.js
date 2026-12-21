@@ -1,0 +1,801 @@
+// From today's export to database rows, without touching the database.
+// Every data row of every tab gets exactly one outcome: imported (into which table), archived, or rejected (why).
+// Ids are made from the school, the table, the tab and the row's own key, so the same source row always
+// becomes the same database row (re-runs update, never duplicate). Those ids are version-5 UUIDs; nothing else makes them.
+import { createHash } from "node:crypto";
+import { TABS, HANDIN_LOG, LOAD_CLASS, GAP_LV, clean, cleanCls, cleanName, nameKey, cleanUser, clsYear, STUDENT_ID } from "./codegs.js";
+
+export const DEFAULT_CONFIG = {
+  levelRule: "list", // list | students | gap (open decision: J)
+  levelMap: null, // { "<Students Level>": <Gap target> }, e.g. { "1": 0, "2": 1, "3": 2 } (open decision: J)
+  retire: [], // features whose rows go to archive (open decision: J)
+  academicYear: 2026, // today's classes go in 2026/27 (DECISIONS.md, 21 Dec 2026)
+  yearStart: "2026-09-01T00:00:00.000Z", // an academic year starts on 1 September
+};
+
+// The retire list's features and their rows (agreed with J, 21 Dec 2026). Excused and Taught are never retired.
+export const RETIRE_FEATURES = {
+  "fix-my-mistakes": "Question feedback rows of kind fix, fixans, fixmark",
+  "skip-requests": "Question feedback rows of kind skip",
+  "daily-auto-set": "Redo rows set by auto or auto:wrong",
+  "outstanding-work": "Not counted rows (Excused stays: \"what you must do\" uses it)",
+  "book-questions": "Book questions rows",
+  "practise-a-lesson": "no rows of its own",
+};
+
+// The properties.json entries the importer reads.
+export const PROPERTY_KEYS = ["ACCOUNTS", "OWNER_USER", "PERMS", "CLASS_OWNERS", "SETTINGS", "CLASS_RULES", "HOLIDAYS"];
+
+export class StopError extends Error {}
+
+export function uid(...parts) {
+  const b = Buffer.from(createHash("sha256").update(JSON.stringify(parts)).digest().subarray(0, 16));
+  b[6] = (b[6] & 0x0f) | 0x50; // version 5
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const x = b.toString("hex");
+  return `${x.slice(0, 8)}-${x.slice(8, 12)}-${x.slice(12, 16)}-${x.slice(16, 20)}-${x.slice(20)}`;
+}
+
+export function checkConfig(c) {
+  const cfg = { ...DEFAULT_CONFIG, ...(c || {}) };
+  const unknown = Object.keys(c || {}).filter((k) => !(k in DEFAULT_CONFIG));
+  if (unknown.length) throw new StopError(`Unknown setting(s) in the config: ${unknown.join(", ")}`);
+  if (!["list", "students", "gap"].includes(cfg.levelRule)) throw new StopError(`levelRule must be list, students or gap (not ${cfg.levelRule})`);
+  if (cfg.levelMap !== null) {
+    const m = cfg.levelMap, seen = new Set();
+    if (typeof m !== "object" || Array.isArray(m)) throw new StopError("levelMap must be an object like { \"1\": 0, \"2\": 1, \"3\": 2 }");
+    for (const [k, v] of Object.entries(m)) {
+      if (!/^[0-3]$/.test(k) || ![0, 1, 2].includes(v)) throw new StopError(`levelMap: "${k}": ${v} isn't a Students Level (0-3) matched to a Gap target (0-2)`);
+      if (seen.has(v)) throw new StopError(`levelMap: two Levels match Gap target ${v}; each target may match one Level`);
+      seen.add(v);
+    }
+  }
+  if (cfg.levelRule === "gap" && !cfg.levelMap) throw new StopError("levelRule gap needs levelMap (which Level each Gap target means)");
+  if (!Array.isArray(cfg.retire)) throw new StopError("retire must be a list");
+  const bad = cfg.retire.filter((f) => !(f in RETIRE_FEATURES));
+  if (bad.length) throw new StopError(`Unknown feature(s) in retire: ${bad.join(", ")}. Known: ${Object.keys(RETIRE_FEATURES).join(", ")}`);
+  if (!Number.isInteger(cfg.academicYear)) throw new StopError("academicYear must be a year, e.g. 2026");
+  return cfg;
+}
+
+// ----- cell values -----
+const ISO = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:?\d{2})?)?$/;
+const BAD = Symbol("unreadable");
+
+function txt(v) { return v === "" ? null : v; }
+function when(v) {
+  if (v === "") return null;
+  if (!ISO.test(v)) return BAD;
+  const d = new Date(v);
+  return Number.isNaN(d.getTime()) ? BAD : d.toISOString();
+}
+function num(v) {
+  if (v === "") return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : BAD;
+}
+function yes(v) {
+  const s = v.trim().toLowerCase();
+  if (s === "yes" || s === "true") return true;
+  if (s === "no" || s === "false" || s === "") return false;
+  return BAD;
+}
+
+export function plan({ school, exp, props = null, handinLog = null, config, blocked = new Map() }) {
+  const cfg = checkConfig(config);
+  const yearStart = cfg.yearStart;
+  const tables = {}; // table -> Map(id -> row)
+  const companyLog = new Map();
+  const recs = []; // every source row's outcome
+  const warnings = []; // { tab, row, what }
+  const notes = []; // things to tell J that aren't about one row
+  const archiveSources = new Set();
+  const retireCounts = Object.fromEntries(Object.keys(RETIRE_FEATURES).map((f) => [f, 0]));
+  const T = (t) => tables[t] || (tables[t] = new Map());
+  const warn = (rec, what) => warnings.push({ tab: rec.tab, row: rec.row, what });
+  const owner = new Map(); // table:id -> rec that wrote it (for "a later row replaces it")
+
+  // ----- outcomes -----
+  function reject(rec, reason) { rec.outcome = "rejected"; rec.table = null; rec.reason = reason; }
+  function put(rec, table, keyParts, row, { lastWins = true } = {}) {
+    const id = table === "students" ? row.id : uid(school, table, rec.tab, ...keyParts);
+    const m = T(table);
+    if (m.has(id)) {
+      const prev = owner.get(`${table}:${id}`);
+      if (!lastWins) { reject(rec, `same row as row ${prev ? prev.row : "?"} (kept)`); return null; }
+      if (prev) reject(prev, `replaced by row ${rec.row} (a later row for the same thing)`);
+    }
+    const full = { id, school_id: school, ...row };
+    m.set(id, full);
+    owner.set(`${table}:${id}`, rec);
+    rec.outcome = "imported"; rec.table = table; rec.reason = null;
+    return full;
+  }
+  function archive(rec, keyParts, { student_id = null, class_id = null, cells }, why) {
+    const id = uid(school, "archive", rec.tab, ...keyParts);
+    T("archive").set(id, { id, school_id: school, source: rec.tab, student_id, class_id, row: cells });
+    archiveSources.add(rec.tab);
+    owner.set(`archive:${id}`, rec);
+    rec.outcome = "archived"; rec.table = "archive"; rec.reason = why;
+  }
+
+  // ----- classes: every class named anywhere, all in the agreed academic year -----
+  const classIds = new Map();
+  function classId(name) {
+    const c = cleanCls(name);
+    if (!c) return null;
+    if (!classIds.has(c)) {
+      const id = uid(school, "classes", cfg.academicYear, c);
+      classIds.set(c, id);
+      T("classes").set(id, { id, school_id: school, name: c, year_group: clsYear(c), academic_year: cfg.academicYear });
+    }
+    return classIds.get(c);
+  }
+
+  // ----- staff ("by" columns) -----
+  const staffIds = new Map();
+  function by(text) {
+    const s = String(text ?? "");
+    const u = cleanUser(s);
+    if (u && staffIds.has(u)) return { staff: staffIds.get(u), label: null };
+    return { staff: null, label: s === "" ? null : s };
+  }
+
+  // ----- reading a tab -----
+  const seenTabs = new Set();
+  function rowsOf(tab) {
+    const t = exp.tabs[tab];
+    if (!t) return [];
+    seenTabs.add(tab);
+    const head = TABS[tab];
+    let header = t.header.slice();
+    while (header.length && header[header.length - 1] === "") header.pop();
+    if (header.length !== head.length || header.some((h, i) => h !== head[i])) {
+      throw new StopError(`The "${tab}" tab's columns aren't the ones Code.gs writes.\n  Found:    ${header.join(" | ")}\n  Expected: ${head.join(" | ")}`);
+    }
+    const out = [];
+    t.rows.forEach((cells, i) => {
+      const rec = { tab, row: i + 2, outcome: null, table: null, reason: null, at: null };
+      recs.push(rec);
+      if (cells.every((c) => c === "")) return reject(rec, "blank row");
+      if (cells.slice(head.length).some((c) => c !== "")) return reject(rec, "values beyond Code.gs's columns");
+      const v = {};
+      head.forEach((h, j) => { v[h] = cells[j] ?? ""; });
+      if (v[head[0]] === "") return reject(rec, `"${head[0]}" is empty (Code.gs ignores these rows)`);
+      out.push({ rec, v, cells: v });
+    });
+    return out;
+  }
+  // a required date: rejects the row when it's missing or unreadable
+  function need(rec, v, col) {
+    const d = when(v[col]);
+    if (d === null || d === BAD) { reject(rec, `no readable "${col}" date`); return null; }
+    return d;
+  }
+  function opt(rec, v, col) {
+    const d = when(v[col]);
+    if (d === BAD) { warn(rec, `"${col}" isn't a readable date: left empty`); return null; }
+    return d;
+  }
+  function n(rec, v, col, whole = false) {
+    let x = num(v[col]);
+    if (x === BAD) { warn(rec, `"${col}" isn't a number: left empty`); return null; }
+    if (whole && x !== null && !Number.isInteger(x)) { warn(rec, `"${col}" isn't a whole number: rounded`); x = Math.round(x); }
+    return x;
+  }
+  function flag(rec, v, col) {
+    const x = yes(v[col]);
+    if (x === BAD) { warn(rec, `"${col}" isn't yes/no: left empty`); return null; }
+    return x;
+  }
+  function json(rec, v, col) {
+    if (v[col] === "") return null;
+    try { return JSON.parse(v[col]); } catch { warn(rec, `"${col}" isn't readable JSON (cut short in the sheet?): kept as text`); return v[col]; }
+  }
+  const drive = (id) => (id === "" ? null : `drive:${id}`);
+  const U = (s) => String(s).toUpperCase();
+  const content = (cells) => createHash("sha256").update(JSON.stringify(Object.values(cells))).digest("hex").slice(0, 32);
+  const occ = new Map();
+  function contentKey(tab, cells) { // the whole row plus how many times the same row came before
+    const h = content(cells), k = `${tab}:${h}`, n0 = occ.get(k) || 0;
+    occ.set(k, n0 + 1);
+    return [h, n0];
+  }
+  function badClass(rec, cls, required = true) {
+    if (cls === LOAD_CLASS) { reject(rec, `load-test class (${LOAD_CLASS})`); return true; }
+    if (required && !cls) { reject(rec, "no class"); return true; }
+    return false;
+  }
+
+  // =============== properties.json ===============
+  const propRecs = [];
+  const propRec = (entry) => { const r = { tab: "properties.json", row: entry, outcome: null, table: null, reason: null }; propRecs.push(r); return r; };
+  let ownerUser = "";
+  const propsGiven = !!props;
+  if (props) {
+    for (const k of Object.keys(props)) if (!PROPERTY_KEYS.includes(k)) reject(propRec(k), "not a property the platform imports");
+    const accounts = Array.isArray(props.ACCOUNTS) ? props.ACCOUNTS : [];
+    if (props.ACCOUNTS !== undefined && !Array.isArray(props.ACCOUNTS)) reject(propRec("ACCOUNTS"), "not a list");
+    accounts.forEach((a, i) => {
+      const r = propRec(`ACCOUNTS[${i}]`), u = cleanUser(a && a.u);
+      if (!u) return reject(r, "no username");
+      if (staffIds.has(u)) return reject(r, `username ${u} is already in the list`);
+      const id = uid(school, "staff", "properties.json", u);
+      staffIds.set(u, id);
+      T("staff").set(id, { id, school_id: school, username: u, name: clean(a.name, 60) || u, email: String(a.e || "").trim().toLowerCase() || null,
+        role: a.role === "teacher" ? "teacher" : a.role === "admin" ? "admin" : "leader" });
+      r.outcome = "imported"; r.table = "staff";
+    });
+    if (props.OWNER_USER !== undefined) {
+      const r = propRec("OWNER_USER"), u = cleanUser(props.OWNER_USER);
+      ownerUser = u;
+      if (!u) reject(r, "empty");
+      else if (staffIds.has(u)) reject(r, "also in ACCOUNTS (Code.gs doesn't allow that)");
+      else {
+        const id = uid(school, "staff", "properties.json", u);
+        staffIds.set(u, id);
+        T("staff").set(id, { id, school_id: school, username: u, name: "Owner", email: null, role: "admin" }); // Code.gs's own name for the owner
+        r.outcome = "imported"; r.table = "staff";
+      }
+    }
+    const P = props.PERMS;
+    if (P !== undefined) {
+      for (const [role, perms] of Object.entries((P && P.roles) || {})) {
+        for (const [perm, val] of Object.entries(perms || {})) {
+          const r = propRec(`PERMS.roles.${role}.${perm}`);
+          if (!["teacher", "leader"].includes(role)) { reject(r, "only teacher and leader roles take permissions"); continue; }
+          put(r, "permissions", ["role", role, perm], { role, staff_id: null, permission: perm, allowed: !!val });
+        }
+      }
+      for (const [user, perms] of Object.entries((P && P.people) || {})) {
+        for (const [perm, val] of Object.entries(perms || {})) {
+          const r = propRec(`PERMS.people.${user}.${perm}`), sid = staffIds.get(cleanUser(user));
+          if (!sid) { reject(r, "no staff account with that username"); continue; }
+          put(r, "permissions", ["person", cleanUser(user), perm], { role: null, staff_id: sid, permission: perm, allowed: !!val });
+        }
+      }
+    }
+    for (const [cls, user] of Object.entries(props.CLASS_OWNERS || {})) {
+      const r = propRec(`CLASS_OWNERS.${cls}`), sid = staffIds.get(cleanUser(user)), c = cleanCls(cls);
+      if (!sid) { reject(r, "no staff account with that username"); continue; }
+      if (!exp.tabs.Classes || !exp.tabs.Classes.rows.some((x) => cleanCls(x[0]) === c)) { reject(r, "class not in the Classes tab"); continue; }
+      put(r, "class_staff", [c, cleanUser(user)], { class_id: classId(c), staff_id: sid });
+    }
+    for (const [key, value] of Object.entries(props.SETTINGS || {})) {
+      put(propRec(`SETTINGS.${key}`), "settings", ["school", "", key], { scope: "school", class_id: null, staff_id: null, key, value });
+    }
+    for (const [cls, rules] of Object.entries(props.CLASS_RULES || {})) {
+      const c = cleanCls(cls);
+      for (const [key, value] of Object.entries(rules || {})) {
+        const r = propRec(`CLASS_RULES.${cls}.${key}`);
+        if (!c || c === LOAD_CLASS) { reject(r, "no class (or the load-test class)"); continue; }
+        put(r, "settings", ["class", c, key], { scope: "class", class_id: classId(c), staff_id: null, key, value });
+      }
+    }
+    if (props.HOLIDAYS !== undefined) {
+      put(propRec("HOLIDAYS"), "settings", ["school", "", "holidays"], { scope: "school", class_id: null, staff_id: null, key: "holidays", value: props.HOLIDAYS });
+    }
+  }
+
+  // =============== students: Classes + Student history ===============
+  const pairs = new Map(); // "CLS|namekey" -> [{ id, from, until }]
+  const addPair = (cls, name, id, from, until) => {
+    const k = `${cleanCls(cls)}|${nameKey(name)}`;
+    const list = pairs.get(k) || [];
+    list.push({ id, from, until });
+    pairs.set(k, list);
+  };
+  const known = new Set();
+  const classesRows = rowsOf("Classes");
+  const histRows = rowsOf("Student history");
+  // first pass: which Student IDs exist, and every class + name each has had
+  for (const { v } of histRows) {
+    const id = v["Student ID"].trim();
+    if (!STUDENT_ID.test(id) || !v.Class || !v.Name) continue;
+    known.add(id);
+    const f = when(v.From), u = when(v.Until);
+    addPair(v.Class, v.Name, id, f && f !== BAD ? f : null, u && u !== BAD ? u : null);
+  }
+  const currentIds = new Map(); // id -> { rec, cls, name, code }
+  for (const { rec, v } of classesRows) {
+    const cls = cleanCls(v.Class), name = cleanName(v.Name), id = v["Student ID"].trim();
+    if (!v.Name || !cls || !name) { reject(rec, "class or name empty (Code.gs ignores these rows)"); continue; }
+    if (badClass(rec, cls)) continue;
+    if (!id) { reject(rec, "no Student ID yet (Code.gs gives one the next time the class lists are read)"); continue; }
+    if (!STUDENT_ID.test(id)) { reject(rec, "Student ID isn't in Code.gs's format (s + 8 letters or numbers)"); continue; }
+    if (currentIds.has(id)) { reject(rec, `Student ID already on row ${currentIds.get(id).rec.row}`); continue; }
+    currentIds.set(id, { rec, cls, name, code: v["Book code"].trim().toLowerCase() });
+    known.add(id);
+    addPair(cls, name, id, null, null);
+  }
+
+  function resolve(cls, name, at) {
+    const c = cleanCls(cls);
+    if (!c || !cleanName(name)) return { reason: "no class or name" };
+    let ids = [...new Set((pairs.get(`${c}|${nameKey(name)}`) || []).map((p) => p.id))];
+    if (ids.length > 1 && at) {
+      const fits = (pairs.get(`${c}|${nameKey(name)}`) || []).filter((p) => (!p.from || p.from <= at) && (!p.until || at <= p.until)).map((p) => p.id);
+      const u = [...new Set(fits)];
+      if (u.length === 1) ids = u;
+    }
+    if (!ids.length) return { reason: "student not found (no student has had this class and name)" };
+    if (ids.length > 1) return { reason: "two students have had this class and name; can't tell which" };
+    if (blocked.has(ids[0])) return { reason: `student not imported: ${blocked.get(ids[0])}` };
+    return { id: ids[0] };
+  }
+  // tabs that also carry a Student ID (Mastery, Mastery evidence, Gap); Mastery writes "CLASS|name" when there was none
+  function resolveWithId(v, at) {
+    const id = v["Student ID"].trim();
+    if (STUDENT_ID.test(id)) {
+      if (!known.has(id)) return { reason: "Student ID not found" };
+      if (blocked.has(id)) return { reason: `student not imported: ${blocked.get(id)}` };
+      const p = resolve(v.Class, v.Name, at);
+      if (p.id && p.id !== id) return { reason: "Student ID and class + name point to different students" };
+      return { id };
+    }
+    return resolve(v.Class, v.Name, at);
+  }
+  // the student for a row, or rejects it
+  function student(rec, cls, name, at) {
+    const r = resolve(cls, name, at);
+    if (!r.id) { reject(rec, r.reason); return null; }
+    return r.id;
+  }
+
+  // students rows: current (Classes) and left (only in Student history)
+  const codeOwner = new Map(); // a code may belong to one student only
+  for (const [id, x] of currentIds) {
+    if (blocked.has(id)) { reject(x.rec, `student not imported: ${blocked.get(id)}`); continue; }
+    put(x.rec, "students", [], { id, name: x.name, level: null, level_set_by_staff_id: null, level_set_by_label: null, level_set_at: null, email: null, left_at: null });
+    if (x.code && codeOwner.has(x.code)) { warn(x.rec, `book code already used on row ${codeOwner.get(x.code)}: not kept for this student`); x.code = ""; }
+    if (x.code) codeOwner.set(x.code, x.rec.row);
+    if (x.code) T("student_codes").set(uid(school, "student_codes", id), { id: uid(school, "student_codes", id), school_id: school, student_id: id, sign_in_code: x.code, parent_code: null });
+    else warn(x.rec, "no book code: the student can't sign in until one is made");
+  }
+  const histByStudent = new Map();
+  for (const { rec, v } of histRows) {
+    const id = v["Student ID"].trim(), cls = cleanCls(v.Class), name = cleanName(v.Name);
+    if (!STUDENT_ID.test(id)) { reject(rec, "Student ID isn't in Code.gs's format"); continue; }
+    if (!cls || !name) { reject(rec, "class or name empty"); continue; }
+    if (badClass(rec, cls)) continue;
+    if (blocked.has(id)) { reject(rec, `student not imported: ${blocked.get(id)}`); continue; }
+    const from = need(rec, v, "From");
+    if (!from) continue;
+    const until = opt(rec, v, "Until");
+    if (until && until < from) { reject(rec, "Until is before From"); continue; }
+    rec.at = from;
+    put(rec, "enrolments", [id, cls, nameKey(name), from], { student_id: id, class_id: classId(cls), name_then: name, from_at: from, until_at: until });
+    const list = histByStudent.get(id) || [];
+    list.push({ rec, cls, name, from, until });
+    histByStudent.set(id, list);
+  }
+  for (const [id, x] of currentIds) { // a current class with no open Student history row: enrolled from the start of the year
+    if (blocked.has(id)) continue;
+    const open = (histByStudent.get(id) || []).some((h) => h.cls === x.cls && nameKey(h.name) === nameKey(x.name) && !h.until);
+    if (!open) {
+      const eid = uid(school, "enrolments", "Classes", id, x.cls);
+      T("enrolments").set(eid, { id: eid, school_id: school, student_id: id, class_id: classId(x.cls), name_then: x.name, from_at: yearStart, until_at: null });
+      warn(x.rec, "no open Student history row for this class: enrolled from 1 September");
+    }
+  }
+  for (const [id, list] of histByStudent) { // students who have left: only in Student history
+    if (currentIds.has(id)) continue;
+    const last = list.slice().sort((a, b) => (a.from < b.from ? -1 : 1)).pop();
+    const leftAt = list.map((h) => h.until || h.from).sort().pop();
+    if (list.some((h) => !h.until)) warn(last.rec, "student isn't in Classes but has an open Student history row: marked as left");
+    T("students").set(id, { id, school_id: school, name: last.name, level: null, level_set_by_staff_id: null, level_set_by_label: null, level_set_at: null, email: null, left_at: leftAt });
+  }
+  const studentRow = (id) => T("students").get(id);
+
+  // =============== Students tab and Gap targets: groups, parent code, email, level ===============
+  const extras = new Map();
+  for (const { rec, v } of rowsOf("Students")) {
+    const cls = cleanCls(v.Class);
+    if (!v.Name) { reject(rec, "class or name empty (Code.gs ignores these rows)"); continue; }
+    if (badClass(rec, cls)) continue;
+    const id = student(rec, v.Class, v.Name, null);
+    if (!id) continue;
+    if (extras.has(id)) reject(extras.get(id).rec, `replaced by row ${rec.row} (a later row for the same student)`);
+    let level = null;
+    if (v.Level !== "" && !Number.isNaN(+v.Level)) {
+      const x = +v.Level;
+      if (Number.isInteger(x) && x >= 0 && x <= 3) level = x;
+      else warn(rec, "Level isn't a whole number from 0 to 3: not imported");
+    }
+    extras.set(id, { rec, groups: v.Groups.split(",").map((g) => clean(g, 20)).filter(Boolean), pcode: v["Parent code"].trim().toLowerCase(), email: v.Email.trim().toLowerCase(), level });
+    rec.outcome = "imported"; rec.table = "students"; rec.reason = null;
+  }
+  for (const [id, x] of extras) {
+    const s = studentRow(id);
+    s.email = x.email || null;
+    for (const g of [...new Set(x.groups)]) {
+      const gid = uid(school, "student_groups", id, g);
+      T("student_groups").set(gid, { id: gid, school_id: school, student_id: id, group_name: g, set_by_staff_id: null, set_by_label: null });
+    }
+    if (x.pcode && codeOwner.has(x.pcode)) { warn(x.rec, "parent code is already another code: not kept"); x.pcode = ""; }
+    if (x.pcode) {
+      codeOwner.set(x.pcode, `Students row ${x.rec.row}`);
+      const code = T("student_codes").get(uid(school, "student_codes", id));
+      if (code) code.parent_code = x.pcode;
+      else warn(x.rec, "parent code not kept: the student has no book code");
+    }
+  }
+  const targets = new Map();
+  for (const { rec, v } of rowsOf("Gap targets")) {
+    const cls = cleanCls(v.Class);
+    if (badClass(rec, cls)) continue;
+    const id = student(rec, v.Class, v.Name, null);
+    if (!id) continue;
+    if (targets.has(id)) reject(targets.get(id).rec, `replaced by row ${rec.row} (a later row for the same student)`);
+    const t = Math.max(0, Math.min(2, Math.round(+v.Target || 0))); // as Code.gs reads it
+    targets.set(id, { rec, v, target: t, at: opt(rec, v, "Updated"), by: by(v.By) });
+  }
+
+  // level: the open decision. Students "Level" is 0-3 (stored as it is); Gap "Target" is 0-2. levelMap says which match.
+  const levelList = [];
+  const map = cfg.levelMap;
+  const targetOf = (lv) => (map && map[String(lv)] !== undefined ? map[String(lv)] : undefined);
+  const levelOf = (t) => { if (!map) return undefined; const k = Object.keys(map).filter((x) => map[x] === t); return k.length === 1 ? +k[0] : undefined; };
+  const ids = new Set([...extras.keys(), ...targets.keys()]);
+  for (const id of ids) {
+    const s = studentRow(id), S = extras.has(id) ? extras.get(id).level : null, G = targets.get(id);
+    const setLevel = (lv, fromGap) => {
+      s.level = lv;
+      if (fromGap) { s.level_set_by_staff_id = G.by.staff; s.level_set_by_label = G.by.label; s.level_set_at = G.at; }
+    };
+    const useG = () => { // the Gap targets row's level is used: it's imported (merged into students.level)
+      G.rec.outcome = "imported"; G.rec.table = "students"; G.rec.reason = null;
+    };
+    const keepG = (why) => archive(G.rec, [id], { student_id: id, class_id: classId(G.v.Class), cells: G.v }, why);
+    if (S !== null) setLevel(S, false);
+    if (!G) continue;
+    const mappedG = levelOf(G.target);
+    if (S === null) { // only the Gap target is set
+      if (mappedG !== undefined) { setLevel(mappedG, true); useG(); }
+      else { keepG("Gap target only: no agreed levelMap to turn it into a Level"); levelList.push({ student_id: id, students_level: null, gap_target: G.target, why: "Gap target only; no levelMap" }); }
+      continue;
+    }
+    const agree = map ? targetOf(S) === G.target : undefined;
+    if (agree === true) { useG(); continue; }
+    const why = agree === false ? "Level and Gap target disagree" : "both set; can't compare without levelMap";
+    if (cfg.levelRule === "list") {
+      s.level = null;
+      keepG(why);
+      levelList.push({ student_id: id, students_level: S, gap_target: G.target, why });
+    } else if (cfg.levelRule === "students") {
+      keepG(`${why}: levelRule students keeps the Students Level`);
+    } else { // gap
+      if (mappedG !== undefined) { setLevel(mappedG, true); useG(); }
+      else { s.level = null; keepG(`${why}: no Level matches this Gap target`); levelList.push({ student_id: id, students_level: S, gap_target: G.target, why: "no Level matches this Gap target" }); }
+    }
+  }
+
+  // =============== everything else ===============
+  const retire = new Set(cfg.retire);
+  // a row of a feature on the retire list: counted always; archived when the feature is retired
+  function putOrRetire(rec, feature, table, key, row, link) {
+    retireCounts[feature]++;
+    if (retire.has(feature)) return archive(rec, key, link, `retired: ${feature}`);
+    return put(rec, table, key, row);
+  }
+  const studentRowsCommon = (rec, v, nameCol, at) => { // class + student for a row about a student
+    const cls = cleanCls(v.Class);
+    if (badClass(rec, cls)) return null;
+    const id = student(rec, v.Class, v[nameCol], at);
+    if (!id) return null;
+    return { id, cls, class_id: classId(cls) };
+  };
+
+  // Books -> handins
+  const drafts = new Map();
+  for (const { rec, v } of rowsOf("Books")) {
+    const at = need(rec, v, "Handed in"); if (!at) continue; rec.at = at;
+    if (!v.File) { reject(rec, "no File (Code.gs ignores these rows)"); continue; }
+    if (!v.Lesson) { reject(rec, "no lesson"); continue; }
+    const s = studentRowsCommon(rec, v, "Name", at); if (!s) continue;
+    const draft = /^In progress/.test(v.Summary);
+    const row = put(rec, "handins", [v.File], { student_id: s.id, class_id: s.class_id, lesson_id: v.Lesson, unit: txt(v.Unit), unit_title: txt(v["Unit title"]),
+      lesson_title: txt(v["Lesson title"]), draft, summary: txt(v.Summary), stats: json(rec, v, "Progress"), results: null, book_path: drive(v.File), handed_in_at: at });
+    if (draft && row) {
+      const k = `${s.id}|${U(v.Lesson)}`, was = drafts.get(k);
+      if (was && was.row.id === row.id) drafts.set(k, { rec, row }); // the same file twice: the later row already replaced it
+      else if (was) {
+        const [keep, drop] = was.row.handed_in_at >= at ? [was, { rec, row }] : [{ rec, row }, was];
+        T("handins").delete(drop.row.id);
+        reject(drop.rec, `older in-progress copy of the same lesson (row ${keep.rec.row} is kept)`);
+        drafts.set(k, keep);
+      } else drafts.set(k, { rec, row });
+    }
+  }
+  // Results -> the latest hand-in's results; no hand-in -> archive
+  const latest = new Map();
+  for (const h of T("handins").values()) {
+    if (h.draft) continue;
+    const k = `${h.student_id}|${U(h.lesson_id)}`;
+    if (!latest.has(k) || latest.get(k).handed_in_at < h.handed_in_at) latest.set(k, h);
+  }
+  const resultsSeen = new Map();
+  for (const { rec, v } of rowsOf("Results")) {
+    const at = need(rec, v, "Time"); if (!at) continue; rec.at = at;
+    if (!v.Lesson) { reject(rec, "no lesson"); continue; }
+    const s = studentRowsCommon(rec, v, "Name", at); if (!s) continue;
+    const k = `${s.id}|${U(v.Lesson)}`;
+    if (resultsSeen.has(k)) {
+      const p = resultsSeen.get(k);
+      reject(p, `replaced by row ${rec.row} (a later row for the same thing)`);
+      if (p.outcome === "rejected" && T("archive").has(uid(school, "archive", "Results", k))) T("archive").delete(uid(school, "archive", "Results", k));
+    }
+    resultsSeen.set(k, rec);
+    const data = json(rec, v, "Data"), h = latest.get(k);
+    if (h) { h.results = data; rec.outcome = "imported"; rec.table = "handins"; rec.reason = null; }
+    else archive(rec, [k], { student_id: s.id, class_id: s.class_id, cells: v }, "no hand-in to attach it to");
+  }
+
+  for (const { rec, v } of rowsOf("Set lessons")) {
+    const at = need(rec, v, "Set"); if (!at) continue; rec.at = at;
+    const cls = cleanCls(v.Class); if (badClass(rec, cls)) continue;
+    if (!v.Lesson) { reject(rec, "no lesson"); continue; }
+    const b = by(v["Set by"]);
+    put(rec, "set_lessons", [v.ID], { class_id: classId(cls), lesson_id: v.Lesson, lesson_title: txt(v["Lesson title"]), unit: txt(v.Unit), due: opt(rec, v, "Due"),
+      set_by_staff_id: b.staff, set_by_label: b.label, set_at: at });
+  }
+  for (const { rec, v } of rowsOf("Excused")) {
+    const at = need(rec, v, "At"); if (!at) continue; rec.at = at;
+    if (!v.Lesson) { reject(rec, "no lesson"); continue; }
+    const s = studentRowsCommon(rec, v, "Name", at); if (!s) continue;
+    const b = by(v.By);
+    put(rec, "excused", [s.id, U(v.Lesson)], { student_id: s.id, lesson_id: v.Lesson, by_staff_id: b.staff, by_label: b.label, at });
+  }
+  for (const { rec, v } of rowsOf("Marks")) {
+    const at = need(rec, v, "At"); if (!at) continue; rec.at = at;
+    if (!v.Lesson || !v.Question) { reject(rec, "no lesson or question"); continue; }
+    const verdict = num(v.Verdict);
+    if (verdict !== 0 && verdict !== 1) { reject(rec, "Verdict isn't 1 or 0"); continue; }
+    const s = studentRowsCommon(rec, v, "Name", at); if (!s) continue;
+    const b = by(v.By);
+    put(rec, "marks", [s.id, U(v.Lesson), v.Question], { student_id: s.id, class_id: s.class_id, lesson_id: v.Lesson, question: v.Question, verdict, by_staff_id: b.staff, by_label: b.label, at });
+  }
+  for (const { rec, v } of rowsOf("Taught")) {
+    const at = need(rec, v, "Time"); if (!at) continue; rec.at = at;
+    const cls = cleanCls(v.Class); if (badClass(rec, cls)) continue;
+    if (!v.Lesson) { reject(rec, "no lesson"); continue; }
+    put(rec, "taught", contentKey(rec.tab, v), { class_id: classId(cls), lesson_id: v.Lesson, at });
+  }
+  for (const { rec, v } of rowsOf("Not counted")) {
+    const at = need(rec, v, "Time"); if (!at) continue; rec.at = at;
+    const cls = cleanCls(v.Class); if (badClass(rec, cls)) continue;
+    if (!v.Lesson) { reject(rec, "no lesson"); continue; }
+    const b = by(v.By), key = contentKey(rec.tab, v);
+    putOrRetire(rec, "outstanding-work", "not_counted", key, { class_id: classId(cls), lesson_id: v.Lesson, by_staff_id: b.staff, by_label: b.label, at },
+      { class_id: classId(cls), cells: v });
+  }
+  for (const { rec, v } of rowsOf("Redo")) {
+    const at = need(rec, v, "Set"); if (!at) continue; rec.at = at;
+    if (!v.Lesson) { reject(rec, "no lesson"); continue; }
+    const s = studentRowsCommon(rec, v, "Name", at); if (!s) continue;
+    const b = by(v["Set by"]);
+    const row = { student_id: s.id, class_id: s.class_id, lesson_id: v.Lesson, lesson_title: txt(v["Lesson title"]), parts: String(v.Parts || "all").split(",").filter(Boolean),
+      question_names: json(rec, v, "Question names"), note: txt(v.Note), status: txt(v.Status), set_by_staff_id: b.staff, set_by_label: b.label, set_at: at, done_at: opt(rec, v, "Done") };
+    if (v["Set by"] === "auto" || v["Set by"] === "auto:wrong") putOrRetire(rec, "daily-auto-set", "redo", [v.ID], row, { student_id: s.id, class_id: s.class_id, cells: v });
+    else put(rec, "redo", [v.ID], row);
+  }
+  for (const { rec, v } of rowsOf("Tags")) {
+    const at = need(rec, v, "When"); if (!at) continue; rec.at = at;
+    if (!v.Lesson) { reject(rec, "no lesson"); continue; }
+    const s = studentRowsCommon(rec, v, "Student", at); if (!s) continue;
+    const b = by(v.By);
+    put(rec, "tags", v.Id ? [v.Id] : ["no id", ...contentKey(rec.tab, v)], { student_id: s.id, class_id: s.class_id, lesson_id: v.Lesson, question: txt(v.Question), answer: txt(v.Answer),
+      misconception: txt(v.Misconception), why: txt(v.Why), status: txt(v.Status), by_staff_id: b.staff, by_label: b.label, at, done_at: opt(rec, v, "Done") });
+  }
+  for (const { rec, v } of rowsOf("Question feedback")) {
+    const at = need(rec, v, "Time"); if (!at) continue; rec.at = at;
+    if (!v.Lesson || !v.Kind) { reject(rec, "no lesson or kind"); continue; }
+    const s = studentRowsCommon(rec, v, "Name", at); if (!s) continue;
+    const b = by(v.By), key = v.Id ? [v.Id] : ["no id", ...contentKey(rec.tab, v)];
+    const row = { student_id: s.id, class_id: s.class_id, lesson_id: v.Lesson, chapter: txt(v.Chapter), question_key: txt(v.Key), kind: v.Kind, text: txt(v.Text), ink: txt(v.Ink),
+      status: txt(v.Status), question: txt(v.Question), answer: txt(v.Answer), by_staff_id: b.staff, by_label: b.label, at };
+    const link = { student_id: s.id, class_id: s.class_id, cells: v };
+    if (["fix", "fixans", "fixmark"].includes(v.Kind)) putOrRetire(rec, "fix-my-mistakes", "question_feedback", key, row, link);
+    else if (v.Kind === "skip") putOrRetire(rec, "skip-requests", "question_feedback", key, row, link);
+    else put(rec, "question_feedback", key, row);
+  }
+  for (const { rec, v } of rowsOf("Stuck")) {
+    const at = need(rec, v, "Flagged"); if (!at) continue; rec.at = at;
+    if (!v.Lesson) { reject(rec, "no lesson"); continue; }
+    const s = studentRowsCommon(rec, v, "Name", at); if (!s) continue;
+    put(rec, "stuck", [v.ID], { student_id: s.id, class_id: s.class_id, lesson_id: v.Lesson, question: txt(v.Question), question_key: txt(v["Question key"]),
+      wrong_in_a_row: n(rec, v, "Wrong in a row", true), status: txt(v.Status), flagged_at: at, seen_at: opt(rec, v, "Seen") });
+  }
+  const noteIds = new Map();
+  for (const { rec, v } of rowsOf("Notes")) {
+    const at = need(rec, v, "Sent"); if (!at) continue; rec.at = at;
+    const cls = cleanCls(v.Class); if (badClass(rec, cls)) continue;
+    if (!v.Note) { reject(rec, "empty note"); continue; }
+    const who = v["Name (empty = whole class)"];
+    let sid = null;
+    if (who) { sid = student(rec, v.Class, who, at); if (!sid) continue; }
+    const row = put(rec, "notes", [v.ID], { class_id: classId(cls), student_id: sid, lesson_id: txt(v.Lesson), text: v.Note, needs_answer: !!flag(rec, v, "Needs an answer"),
+      sent_by_staff_id: null, sent_by_label: null, sent_at: at });
+    if (row) noteIds.set(v.ID, row.id);
+  }
+  for (const { rec, v } of rowsOf("Note replies")) {
+    const nid = noteIds.get(v["Note ID"]);
+    if (!nid) { reject(rec, "its note isn't in the Notes tab (deleted in today's app)"); continue; }
+    const s = studentRowsCommon(rec, v, "Name", null); if (!s) continue;
+    rec.at = opt(rec, v, "Answered") || opt(rec, v, "Seen");
+    put(rec, "note_replies", [nid, s.id], { note_id: nid, student_id: s.id, answer: txt(v.Answer), answered_at: opt(rec, v, "Answered"), seen_at: opt(rec, v, "Seen") });
+  }
+  for (const { rec, v } of rowsOf("Book questions")) {
+    const at = need(rec, v, "Submitted"); if (!at) continue; rec.at = at;
+    if (!v.Lesson) { reject(rec, "no lesson"); continue; }
+    const s = studentRowsCommon(rec, v, "Name", at); if (!s) continue;
+    putOrRetire(rec, "book-questions", "book_questions", [v.ID], { student_id: s.id, class_id: s.class_id, lesson_id: v.Lesson, attempt: n(rec, v, "Attempt", true),
+      question_id: txt(v["Question ID"]), question: txt(v.Question), model_answer: txt(v["Model answer"]), final_answer: txt(v["Final answer"]), auto_check: txt(v["Auto check"]),
+      handwriting_path: drive(v["Handwriting file"]), status: txt(v.Status), feedback: txt(v.Feedback), marked_at: opt(rec, v, "Marked"), submitted_at: at },
+    { student_id: s.id, class_id: s.class_id, cells: v });
+  }
+  for (const { rec, v } of rowsOf("Revision")) {
+    const at = need(rec, v, "When"); if (!at) continue; rec.at = at;
+    if (!v.Lesson || !v.Question) { reject(rec, "no lesson or question"); continue; }
+    const s = studentRowsCommon(rec, v, "Student", at); if (!s) continue;
+    put(rec, "revision", [s.id, U(v.Lesson), v.Question], { student_id: s.id, class_id: s.class_id, unit: txt(v.Unit), lesson_id: v.Lesson, question: v.Question, status: txt(v.Status), at });
+  }
+  for (const { rec, v } of rowsOf("Do Now sets")) {
+    const at = need(rec, v, "Made"); if (!at) continue; rec.at = at;
+    const cls = cleanCls(v.Class); if (badClass(rec, cls)) continue;
+    if (!v.Lesson) { reject(rec, "no lesson"); continue; }
+    put(rec, "do_now_sets", [cls, U(v.Lesson)], { class_id: classId(cls), lesson_id: v.Lesson, mode: txt(v.Mode), questions: json(rec, v, "Questions"), made_at: at, checked_at: opt(rec, v, "Checked") });
+  }
+  for (const { rec, v } of rowsOf("Do Now cycle")) {
+    const cls = cleanCls(v.Class); if (badClass(rec, cls)) continue;
+    if (!v.Question) { reject(rec, "no question"); continue; }
+    rec.at = opt(rec, v, "Updated");
+    put(rec, "do_now_cycle", [cls, v.Question], { class_id: classId(cls), question: v.Question, lesson_title: txt(v["Lesson title"]), which_question: txt(v["Which question"]),
+      status: txt(v.Status), times_shown: n(rec, v, "Times shown", true), last_shown: opt(rec, v, "Last shown"), last_pct_wrong: n(rec, v, "Last % wrong first time"),
+      next_check: opt(rec, v, "Next check"), updated_at: rec.at });
+  }
+  for (const { rec, v } of rowsOf("Errors")) {
+    const at = need(rec, v, "Time"); if (!at) continue; rec.at = at;
+    let staff_id = null;
+    if (v.Who) {
+      const u = cleanUser(v.Who);
+      if (staffIds.has(u)) staff_id = staffIds.get(u);
+      else warn(rec, "\"Who\" matches no staff account: kept with no link (the text isn't kept)");
+    }
+    put(rec, "errors", contentKey(rec.tab, v), { place: txt(v.Where), version: txt(v.Version), message: txt(v.Message), detail: txt(v.Detail), student_id: null, staff_id, device: txt(v.Device), at });
+  }
+  for (const [tab, outcome] of [["Unit tests", "finished"], ["Test voids", "stopped"]]) {
+    for (const { rec, v } of rowsOf(tab)) {
+      const end = need(rec, v, outcome === "finished" ? "Finished" : "Stopped"); if (!end) continue; rec.at = end;
+      if (!v.Unit) { reject(rec, "no unit"); continue; }
+      const s = studentRowsCommon(rec, v, "Name", end); if (!s) continue;
+      const common = { student_id: s.id, class_id: s.class_id, unit: v.Unit, unit_name: txt(v["Unit name"]), outcome, seconds: n(rec, v, "Seconds", true), ended_at: end };
+      if (outcome === "finished") {
+        put(rec, "unit_tests", [v.ID], { ...common, attempt: n(rec, v, "Attempt", true), score: n(rec, v, "Score"), out_of: n(rec, v, "Out of"),
+          score_at_time_limit: n(rec, v, "Score at the time limit"), calculator: flag(rec, v, "Calculator"), details: json(rec, v, "Details"), steps: json(rec, v, "Steps"),
+          why_stopped: null, reached: null, answered: null, started_at: null });
+      } else {
+        put(rec, "unit_tests", [v.ID], { ...common, attempt: null, score: null, out_of: null, score_at_time_limit: null, calculator: null,
+          details: v.Questions === "" ? null : { questions: n(rec, v, "Questions", true) }, steps: null,
+          why_stopped: txt(v.Why), reached: n(rec, v, "Got to question", true), answered: n(rec, v, "Answered", true), started_at: opt(rec, v, "Started") });
+      }
+    }
+  }
+  for (const { rec, v } of rowsOf("Sign-ins")) {
+    const at = need(rec, v, "When"); if (!at) continue; rec.at = at;
+    const s = studentRowsCommon(rec, v, "Name", at); if (!s) continue;
+    put(rec, "sign_ins", contentKey(rec.tab, v), { student_id: s.id, class_id: s.class_id, what: txt(v.What), lesson_id: txt(v.Lesson), minutes: n(rec, v, "Minutes", true), at });
+  }
+  for (const { rec, v } of rowsOf("Leaving lessons")) {
+    const at = need(rec, v, "Left"); if (!at) continue; rec.at = at;
+    const s = studentRowsCommon(rec, v, "Name", at); if (!s) continue;
+    put(rec, "leaving_lessons", contentKey(rec.tab, v), { student_id: s.id, class_id: s.class_id, lesson_id: txt(v.Lesson), section: txt(v.Section), kind: txt(v.Kind),
+      seconds: n(rec, v, "Seconds", true), question: txt(v.Question), window_narrowed: flag(rec, v, "Window narrowed"), left_at: at, back_at: opt(rec, v, "Back") });
+  }
+  const idTab = (rec, v, at) => {
+    const cls = cleanCls(v.Class);
+    if (cls === LOAD_CLASS) { reject(rec, `load-test class (${LOAD_CLASS})`); return null; }
+    const r = resolveWithId(v, at);
+    if (!r.id) { reject(rec, r.reason); return null; }
+    return { id: r.id, class_id: cls ? classId(cls) : null };
+  };
+  for (const { rec, v } of rowsOf("Mastery evidence")) {
+    const at = need(rec, v, "When"); if (!at) continue; rec.at = at;
+    if (!v.Objective) { reject(rec, "no objective"); continue; }
+    const s = idTab(rec, v, at); if (!s) continue;
+    const b = by(v.By);
+    put(rec, "mastery_evidence", contentKey(rec.tab, v), { student_id: s.id, class_id: s.class_id, objective: v.Objective, source: txt(v.Source), got_right: n(rec, v, "Right"),
+      out_of: n(rec, v, "Out of"), ref: txt(v.Ref), detail: txt(v.Detail), by_staff_id: b.staff, by_label: b.label, at });
+  }
+  for (const { rec, v } of rowsOf("Mastery")) {
+    if (!v.Objective) { reject(rec, "no objective"); continue; }
+    rec.at = opt(rec, v, "Updated");
+    const s = idTab(rec, v, rec.at); if (!s) continue;
+    put(rec, "mastery", [s.id, v.Objective], { student_id: s.id, objective: v.Objective, title: txt(v.Title), status: txt(v.Status), score: n(rec, v, "Score"),
+      flagged_at: opt(rec, v, "Flagged"), due: opt(rec, v, "Due"), state: json(rec, v, "State"), updated_at: rec.at });
+  }
+  for (const { rec, v } of rowsOf("Gap")) {
+    if (!v.Objective) { reject(rec, "no objective"); continue; }
+    rec.at = opt(rec, v, "Updated");
+    const s = idTab(rec, v, rec.at); if (!s) continue;
+    let level = null;
+    if (v.Level !== "") { level = GAP_LV.indexOf(v.Level); if (level < 0) { warn(rec, "Level isn't Emerging, Expected or Exceeding: left empty"); level = null; } }
+    put(rec, "gap", [s.id, v.Objective], { student_id: s.id, objective: v.Objective, in_list: flag(rec, v, "In"), level, reached: n(rec, v, "Reached", true),
+      reasons: v.Reasons === "" ? [] : v.Reasons.split(",").map((x) => x.trim()).filter(Boolean), state: json(rec, v, "State"), updated_at: rec.at });
+  }
+
+  // Company actions -> company_log (written under the run's company opening); a student named in the details is linked
+  for (const { rec, v } of rowsOf("Company actions")) {
+    const at = need(rec, v, "When"); if (!at) continue; rec.at = at;
+    if (!v.Request) { reject(rec, "no request"); continue; }
+    let student_id = null;
+    const bits = Object.fromEntries(v.Details.split("; ").map((b) => { const i = b.indexOf(": "); return i < 0 ? [b, ""] : [b.slice(0, i), b.slice(i + 2)]; }));
+    if (bits.name) {
+      const r = resolve(bits.cls || "", bits.name, at);
+      if (r.id) student_id = r.id;
+      else warn(rec, "names a student who can't be linked: the entry won't be removed if that student is deleted");
+    }
+    const id = uid(school, "company_log", rec.tab, ...contentKey(rec.tab, v));
+    companyLog.set(id, { id, school_id: school, company_user_id: null, access_id: null, student_id, table_name: null, row_id: null, action: v.Request, details: txt(v.Details), result: txt(v.Result), at });
+    rec.outcome = "imported"; rec.table = "company_log";
+  }
+
+  // the older Hand-in log (optional, its own file) -> archive
+  if (handinLog) {
+    let header = handinLog.header.slice();
+    while (header.length && header[header.length - 1] === "") header.pop();
+    if (header.join("|") !== HANDIN_LOG.join("|")) throw new StopError(`The Hand-in log's columns aren't the ones Code.gs writes.\n  Found:    ${header.join(" | ")}\n  Expected: ${HANDIN_LOG.join(" | ")}`);
+    handinLog.rows.forEach((cells, i) => {
+      const rec = { tab: "Hand-in log", row: i + 2, outcome: null, table: null, reason: null, at: null };
+      recs.push(rec);
+      if (cells.every((c) => c === "")) return reject(rec, "blank row");
+      const v = Object.fromEntries(HANDIN_LOG.map((h, j) => [h, cells[j] ?? ""]));
+      const at = need(rec, v, "Time"); if (!at) return; rec.at = at;
+      const cls = cleanCls(v.Class); if (badClass(rec, cls)) return;
+      const id = student(rec, v.Class, v.Name, at); if (!id) return;
+      archive(rec, contentKey(rec.tab, v), { student_id: id, class_id: classId(cls), cells: v }, "the older Hand-in log has no table of its own");
+    });
+  }
+
+  // tabs Code.gs doesn't write: every row listed
+  for (const [tab, t] of Object.entries(exp.tabs)) {
+    if (TABS[tab]) continue;
+    t.rows.forEach((cells, i) => {
+      const rec = { tab, row: i + 2, outcome: null, table: null, reason: null, at: null };
+      recs.push(rec);
+      reject(rec, cells.every((c) => c === "") ? "blank row" : "not a tab Code.gs writes");
+    });
+    notes.push(`"${tab}" isn't a tab Code.gs writes: its ${t.rows.length} row(s) are listed as rejected.`);
+  }
+
+  // ----- the counts must add up -----
+  const allRecs = [...recs, ...propRecs];
+  const missing = allRecs.filter((r) => !r.outcome);
+  if (missing.length) throw new StopError(`Internal check failed: ${missing.length} row(s) have no outcome (first: ${missing[0].tab} row ${missing[0].row})`);
+  const tabCounts = {};
+  for (const r of recs) {
+    const t = tabCounts[r.tab] || (tabCounts[r.tab] = { source: 0, imported: 0, archived: 0, rejected: 0, into: {} });
+    t.source++;
+    t[r.outcome]++;
+    if (r.outcome === "imported") t.into[r.table] = (t.into[r.table] || 0) + 1;
+  }
+  for (const [tab, t] of Object.entries(exp.tabs)) {
+    const c = tabCounts[tab] || (tabCounts[tab] = { source: 0, imported: 0, archived: 0, rejected: 0, into: {} });
+    if (c.source !== t.rows.length) throw new StopError(`"${tab}": ${t.rows.length} rows in the export but ${c.source} accounted for`);
+    if (c.imported + c.archived + c.rejected !== c.source) throw new StopError(`"${tab}": imported + archived + rejected doesn't add up`);
+  }
+  if (handinLog && tabCounts["Hand-in log"] && tabCounts["Hand-in log"].source !== handinLog.rows.length) throw new StopError("Hand-in log: rows don't add up");
+  for (const tab of Object.keys(TABS)) if (!exp.tabs[tab]) tabCounts[tab] = { source: 0, imported: 0, archived: 0, rejected: 0, into: {}, notInExport: true };
+  const propCounts = { entries: propRecs.length, imported: propRecs.filter((r) => r.outcome === "imported").length, rejected: propRecs.filter((r) => r.outcome === "rejected").length };
+
+  // rows dated before the academic year (classes are put in it)
+  const early = {};
+  for (const r of recs) if (r.outcome !== "rejected" && r.at && r.at < yearStart) early[r.tab] = (early[r.tab] || 0) + 1;
+
+  return {
+    config: cfg, tables, companyLog, recs, propRecs, tabCounts, propCounts, warnings, notes, levelList, retireCounts,
+    archiveSources: [...archiveSources], propsGiven, handinLogGiven: !!handinLog, early, ownerUser,
+    rejected: allRecs.filter((r) => r.outcome === "rejected").map((r) => ({ tab: r.tab, row: r.row, reason: r.reason })),
+    archived: allRecs.filter((r) => r.outcome === "archived").map((r) => ({ tab: r.tab, row: r.row, reason: r.reason || "no table of its own" })),
+  };
+}

@@ -3,13 +3,16 @@
   "private": true,
   "type": "module",
   "description": "Multi-school platform database: migrations, made-up test data, school-separation tests.",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "migrate": "node scripts/migrate.js",
     "seed": "node scripts/seed.js",
     "test": "node --test --test-concurrency=1 \"test/*.test.js\""
   },
   "dependencies": {
+    "fflate": "^0.8.4",
     "pg": "^8.13.1"
   }
 }
