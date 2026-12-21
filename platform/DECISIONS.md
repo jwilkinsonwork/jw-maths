@@ -284,5 +284,23 @@ Summary only; `src/u1lib/STATE.md` has J's full wording.
 - **How the old files leave Drive** (books, handwriting, lesson saves): to agree before that part is built.
 - **Mind the Gap's per-objective level**: the Gap tab's "Level" and "Reached" (`gap.level`, `gap.reached`) are imported on Code.gs's own internal scale (0 Emerging, 1 Expected, 2 Exceeding), one below `gap_level`'s numbers. To align when Mind the Gap's server code is built (step 4).
 - **Rest breaks in unit tests** (step 4): a student's own unit test needs to know whether they have Rest breaks, but groups are visible only with the `groups` permission. Proposed: server code reads that one fact for that student only.
+- **Completion (part 3): built this way, for J to confirm** (21 Dec 2026):
+  - When Expected needs Red, it needs Red's set number, not all of Red.
+  - The pass mark is right answers out of marked answers, in the sections the student's level needs, right on any try (as today). Key words and concept checks count towards it, and they're always right once done.
+  - A Do Now question with several parts counts as attempted when at least one part is filled in. Activities and exit tickets already make students fill in every part.
+  - A lesson that was complete before the student was set to level 0 still shows "Complete" to staff. The student is left out of class counts.
+  - A student who was excused but completes the lesson anyway shows "Complete".
+  - The set numbers can go from 10% to 100%, as today's Mind the Gap numbers do.
+  - The permission's name is "Change what counts as complete" (key `set:completion`). Like every permission, it never reaches past the classes someone teaches.
+  - Parents don't see lesson statuses until J decides what they see.
+- **Part 4, before it's built: when a student is sent to Mind the Gap for not finishing.** A lesson in progress is always unfinished, so there has to be a moment to judge it (when they hand in, the due date, or something else). Also whether unfinished Do Now, practice or exit questions count, since practice isn't tied to one L.O. and wrong practice answers don't feed Mind the Gap; and whether Mind the Gap's own "70% answered" number is still needed.
+- **Today's pass mark at switch-over.** Classes have a pass mark today (60% unless changed; class setting `thr`). It's imported but nothing uses it, so every class starts with no pass mark, as agreed for the default. J to say if his school's should start on.
+- **Work from before the switch-over.** When the old lesson saves are moved, they'd be judged once by the new rules, at the level each student has then. Until they're moved, those lessons show as "unknown".
+- **Plan changes proposed because of part 3** (21 Dec 2026, not agreed yet):
+  - Part 4: Mind the Gap's way in follows J's either/or rule. It can't be copied from today's code, which treats Red as required at Expected.
+  - Step 6: the settings screens use the one history of changes (who, when, from what, to what) for every setting. Changing a student's or class's level re-checks their unfinished lessons.
+  - Step 7: the console gets the Do Now percentages, the completion defaults and the locks.
+  - Step 9: the lesson status grid uses the statuses built here; a teacher's mark re-checks the lesson; practice counts as done when the final answer is submitted.
+  - Lessons chat: lesson pages show what the server says is left, and the four copies of the old rules go. The lesson catalogue is updated every time lessons are published.
 - Product name and domain (FigurEd: trademark and domain check).
 - **Supply staff without a school account** (J, 21 Dec 2026): how they sign in. Today only staff with an account in the school's own Google Workspace or Microsoft tenant can.
