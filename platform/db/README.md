@@ -106,6 +106,7 @@ Server code: `platform/auth/src/completion.js` and `settings.js`.
 - `setting_changes`: every change to any row of `settings`, for every setting, written by the database itself: from what, to what, who and when. Nobody can edit it. "Who" is the signed-in member of staff, `company` (with the school open) or `import`.
 - `company_setting_changes`: the same for the company's defaults and locks. Schools can see what changed and when, not which company user.
 - The import switches `set:completion` on for teachers at `s1` (J's school) if nobody has set it. Other schools start without it.
+- The import also keeps today's pass mark at `s1` (`donePassMark`): 60 for the school, and a class's own (`thr` in `CLASS_RULES`) where it has one. It follows today's platform until somebody changes that pass mark on the new one, or clears it; after that the import leaves it alone. Other schools start with no pass mark.
 
 ## Adding a table
 1. Add a new migration file. Give the table `school_id text not null references schools (id) on delete cascade`.

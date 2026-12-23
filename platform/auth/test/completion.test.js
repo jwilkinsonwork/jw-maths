@@ -285,6 +285,19 @@ test("a pass mark switched on holds back unfinished lessons only", async () => {
   assert.equal((await statusOf(6, L)).status, "complete");
 });
 
+test("a pass mark that came with the import applies, says where it came from, and a teacher can change it for their class", async () => {
+  const L = "U9-L4", wrong = work(PARTS, JUST1, { wrong: ["donow", "activity green", "practice green", "exitA"] });
+  await t.admin.query("insert into settings (school_id, scope, key, value) values ('testa', 'school', 'donePassMark', '60')"); // as the import writes it: nobody signed in
+  const s = setting(await ok(teacher, "/api/completion/settings", { cls: c8 }), "donePassMark");
+  assert.deepEqual([s.value, s.from, s.school.value, s.school.by, s.class], [60, "school", 60, "import", null]);
+  assert.equal((await save(6, L, wrong)).need.status, "incomplete");
+  const v = setting(await change(teacher, c8, { donePassMark: 0 }), "donePassMark");
+  assert.deepEqual([v.value, v.from, v.class.by, v.school.value], [0, "class", "Test Teacher A", 60]);
+  assert.equal((await statusOf(6, L)).status, "complete");
+  await change(teacher, c8, { donePassMark: null });
+  await change(admin, null, { donePassMark: null });
+});
+
 test("the Do Now percentages are the company's; a locked setting is the company's while it's locked; bad values change nothing", async () => {
   const path = "/api/completion/settings/change";
   await no(admin, path, { values: { doneDoNow: [10, 10, 10] } }, 403, "company-only");

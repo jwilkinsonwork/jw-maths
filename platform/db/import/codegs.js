@@ -46,6 +46,10 @@ export const LOAD_CLASS = "ZZLOAD";
 export const FIRST_SCHOOL = "s1";
 export const FIRST_SCHOOL_PERMS = { roles: { teacher: { students: 1, "set:gap": 1 } }, people: {} };
 
+// Code.gs's pass mark (ruleOf() in Code.gs): 60% right, unless the class has its own ("thr" in CLASS_RULES; 0 is none).
+export const PASS_MARK = 60;
+export const classPassMark = (thr) => (thr === undefined || thr === null ? null : Math.max(0, Math.min(100, Math.round(+thr || 0))));
+
 // Code.gs's mastery levels in the Gap tab ("Level" column), in order.
 export const GAP_LV = ["Emerging", "Expected", "Exceeding"];
 

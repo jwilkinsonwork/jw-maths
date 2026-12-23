@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { TABS, HANDIN_LOG, FIRST_SCHOOL, FIRST_SCHOOL_PERMS } from "../import/codegs.js";
+import { TABS, HANDIN_LOG, FIRST_SCHOOL, FIRST_SCHOOL_PERMS, PASS_MARK, classPassMark } from "../import/codegs.js";
 
 const code = readFileSync(fileURLToPath(new URL("../../../src/live/Code.gs", import.meta.url)), "utf8");
 const arrayAfter = (re) => {
@@ -51,4 +51,11 @@ test("the first school, and its teachers' permissions while the page was never s
   const read = (js) => JSON.parse(js.replace(/([{,]\s*)(\w+):/g, '$1"$2":'));
   assert.deepEqual(read(first), FIRST_SCHOOL_PERMS);
   assert.deepEqual(read(others), { roles: {}, people: {} });
+});
+
+test("the pass mark is Code.gs's: the same default, and a class's own read the same way", () => {
+  const [, js] = /\bthr: (r\.thr === [^,]+?Math\.max\(0, Math\.min\(100, [^)]*\)\)),/.exec(code);
+  const codeGs = new Function("r", `return ${js};`); // the expression as Code.gs has it
+  assert.equal(codeGs({}), PASS_MARK);
+  for (const thr of [undefined, null, 0, 1, 40, 60, 100, 140, -5, "45", "x"]) assert.equal(classPassMark(thr) ?? PASS_MARK, codeGs({ thr }), String(thr));
 });

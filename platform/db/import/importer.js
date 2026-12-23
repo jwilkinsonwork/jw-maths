@@ -5,7 +5,7 @@
 // All of the school's rows are written in one transaction: if any check fails, nothing is saved.
 import { readExport, readProperties, readHandinLog } from "./read.js";
 import { plan, checkConfig, StopError, NOT_SOURCED, uid } from "./plan.js";
-import { FIRST_SCHOOL } from "./codegs.js";
+import { FIRST_SCHOOL, PASS_MARK, classPassMark } from "./codegs.js";
 
 // the order rows are written in (each after the rows it points at)
 export const WRITE_ORDER = ["staff", "classes", "students", "student_codes", "student_groups", "enrolments", "permissions", "class_staff", "settings",
@@ -151,6 +151,20 @@ export async function runImport({ app, company, school, exportBuf, propertiesBuf
     if (school === FIRST_SCHOOL) {
       await app.query(`insert into permissions (school_id, role, permission, allowed) select app_school_id(), 'teacher', 'set:completion', true
         where not exists (select 1 from permissions where role = 'teacher' and permission = 'set:completion')`);
+    }
+
+    // J's school also keeps today's pass mark: 60% for the school, and a class's own where it has one (J, 23 Dec 2026).
+    // It follows today's platform until somebody changes it on this one; from then on the import leaves it alone.
+    if (school === FIRST_SCHOOL) {
+      const own = rowsOf("settings").filter((s) => s.scope === "class" && s.key === "thr" && classPassMark(s.value) !== null).map((s) => ({ class_id: s.class_id, value: classPassMark(s.value) }));
+      for (const m of [{ class_id: null, value: PASS_MARK }, ...own]) {
+        await app.query(
+          `insert into settings as t (school_id, scope, class_id, key, value) select app_school_id(), $1, $2::uuid, 'donePassMark', $3::jsonb
+            where not exists (select 1 from setting_changes c where c.key = 'donePassMark' and c.scope = $1 and c.class_id is not distinct from $2::uuid and c.by_label is distinct from 'import')
+           on conflict (school_id, scope, class_id, staff_id, key) do update set value = excluded.value where t.value is distinct from excluded.value`,
+          [m.class_id ? "class" : "school", m.class_id, JSON.stringify(m.value)]);
+      }
+      p.notes.push(`Today's pass mark is kept: ${PASS_MARK}% right for the school${own.length ? `, and ${own.length} class(es) with their own` : ""}. Any that somebody has changed on the new platform stay as they set them.`);
     }
 
     // ----- rows an earlier import made that this one didn't (never students, classes or staff) -----

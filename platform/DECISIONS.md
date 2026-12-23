@@ -252,7 +252,7 @@ What each level needs. Each rule belongs to a type of lesson section and is writ
 4. "Concept corner" is the fill-the-gaps Concept check. It's done when every gap is right, with any number of tries.
 5. Key words are done when every word is matched, with any number of tries.
 6. "Attempted" means they pressed Check with a real answer, right or wrong. A blank answer doesn't count. **A Do Now question with several parts counts only when every part is filled in** when they press Check (J, 23 Dec 2026); until then it's unanswered, so it isn't marked wrong either. (34 of the 432 Do Now questions have several parts. Activities and exit tickets already make students fill in every part.)
-7. **Completion depends on attempts only, by default: no pass mark.** The school admin and teachers can turn a pass mark on (for example 60%), because standards vary between schools (J). The pass mark is right answers out of marked answers, in the sections the student's level needs, right on any try (J, 23 Dec 2026). Key words and concept checks count towards it.
+7. **Completion depends on attempts only, by default: no pass mark.** The school admin and teachers can turn a pass mark on (for example 60%), because standards vary between schools (J). The pass mark is right answers out of marked answers, in the sections the student's level needs, right on any try (J, 23 Dec 2026). Key words and concept checks count towards it. **J's school keeps its 60% pass mark at switch-over** (J, 23 Dec 2026); other schools start with none.
 8. A practice question is done when the student has marked their own work; seeing the answer isn't enough. From step 9 it's when their final answer is submitted. Similar questions aren't needed.
 9. Too little working never stops a question counting. The effort flag stays silent.
 10. Exit ticket A is done when both questions are submitted, right or wrong. The fix-it isn't needed.
@@ -271,6 +271,7 @@ What each level needs. Each rule belongs to a type of lesson section and is writ
 
 **Required before switch-over** (J, 23 Dec 2026)
 - [x] **The import brings in today's default teacher permissions even if the permissions page was never saved.** Done 23 Dec 2026. Today, school 1's teachers then have "Manage students and sign-in codes" (`students`) and Mind the Gap minimums (`set:gap`); the import now gives them exactly those, and says so in its report. If the page has been saved, exactly what was saved is imported. Other schools have no defaults, as today. It needs `properties.json`, as every permission does.
+- [x] **The import keeps the 60% pass mark at J's school.** Done 23 Dec 2026. The school gets 60%. A class with its own number on today's platform ("Mostly wrong below") keeps it. The admin and teachers can still change it. Until somebody does, it follows today's platform; after that, a later import never overwrites it.
 
 ## Feature decisions that shape the platform (15–16 Dec 2026)
 Summary only; `src/u1lib/STATE.md` has J's full wording.
@@ -297,7 +298,6 @@ Summary only; `src/u1lib/STATE.md` has J's full wording.
   - Whether Mind the Gap's own "70% answered" number is still needed.
   - A lesson with no due date that's never handed in would never be judged as not finished. Is that right?
   - What happens to a student sent there for not finishing who then finishes the lesson.
-- **The pass mark at J's school at switch-over** (asked 21 and 23 Dec 2026, no choice made yet): keep today's 60%, or start with none like other schools. Today's pass mark (class setting `thr`, 60% unless changed) is imported but nothing uses it, so as built every class starts with none. Keeping it needs a small addition to the import.
 - **Work from before the switch-over.** When the old lesson saves are moved, they'd be judged once by the new rules, at the level each student has then. Until they're moved, those lessons show as "unknown".
 - **Plan changes proposed because of part 3** (21 Dec 2026; J has settled part 4's timing, the rest isn't agreed yet):
   - Part 4: Mind the Gap's way in follows J's either/or rule, judged at hand-in or the due date. It can't be copied from today's code, which treats Red as required at Expected.
