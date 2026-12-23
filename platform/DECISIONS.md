@@ -259,15 +259,22 @@ What each level needs. Each rule belongs to a type of lesson section and is writ
 11. **The set number is 70% by default**, rounded up, counting both L.O.s together (5 of 6 activity questions, 4 of 5 practice). Teachers can change it (J), to anything from 10% to 100% (J, 23 Dec 2026).
 12. There is one set number per colour (Green, Yellow, Red). Each covers both activity and practice.
 13. The set numbers are their own settings, not linked to the Mind the Gap or Relearn numbers.
-14. Company default, then the school admin, then leaders and teachers if granted. The permission starts **on for teachers at school 1**, and **off at new schools** until their admin grants it. Only the company changes the Do Now percentages.
-15. A level 0 student's lesson shows "Not set" to staff and nothing to the student, and is left out of class counts. Parents see no lesson statuses until J decides what they should see (J, 23 Dec 2026).
+14. Company default, then the school admin, then leaders and teachers if granted. The permission starts **on for teachers at school 1**, and **off at new schools** until their admin grants it. Only the company changes the Do Now percentages. The permission is called **"Change what counts as complete"** (key `set:completion`); like every permission, it never reaches past the classes someone teaches (J, 23 Dec 2026).
+15. A level 0 student's lesson shows "Not set" to staff and nothing to the student, and is left out of class counts. A lesson that was complete before the student was set to level 0 still shows "Complete" to staff (J, 23 Dec 2026). Parents see no lesson statuses until J decides what they should see (J, 23 Dec 2026).
 16. Saved work is enough: a student doesn't have to hand in to be complete. Hand-in is shown separately. "Not started" means nothing answered.
 17. **Complete stays complete.** When a level or a rule changes, unfinished lessons use the new one from then on.
 18. A lesson is judged on the version the student last worked on.
-19. A teacher's pass or fail on a question makes it done. "Excused" is its own status.
+19. A teacher's pass or fail on a question makes it done. "Excused" is its own status. An excused student who completes the lesson anyway shows "Complete" (J, 23 Dec 2026).
 20. Multiple choice, hinge, spot the mistake, We do, problem solving and extension aren't needed. Neither are Explore and Exit ticket B. A class with no level set is at level 1.
 
 **Every adjustable number and rule** (J, 21 Dec 2026; for the whole platform, not only part 3): it has a clear default, shows who changed it and when, and a change applies only from then on.
+
+**Plan changes because of part 3** (steps 6, 7 and 9 and the lessons chat agreed by J, 23 Dec 2026)
+- Step 4, part 4: Mind the Gap's way in follows point 2 above, so it can't be copied from today's code, which treats Red as required at Expected. What's still to decide is under "Open".
+- Step 6: the settings screens use the one history of changes (who, when, from what, to what) for every setting. Changing a student's or class's level re-checks their unfinished lessons.
+- Step 7: the company console gets the Do Now percentages, the completion defaults and the locks.
+- Step 9: the lesson status grid uses the statuses built in part 3. A teacher's mark re-checks the lesson. Practice counts as done when the final answer is submitted.
+- Lessons chat: lesson pages show what the server says is left, and the four copies of the old rules go. The lesson catalogue is updated every time lessons are published.
 
 **Required before switch-over** (J, 23 Dec 2026)
 - [x] **The import brings in today's default teacher permissions even if the permissions page was never saved.** Done 23 Dec 2026. Today, school 1's teachers then have "Manage students and sign-in codes" (`students`) and Mind the Gap minimums (`set:gap`); the import now gives them exactly those, and says so in its report. If the page has been saved, exactly what was saved is imported. Other schools have no defaults, as today. It needs `properties.json`, as every permission does.
@@ -288,10 +295,6 @@ Summary only; `src/u1lib/STATE.md` has J's full wording.
 - **How the old files leave Drive** (books, handwriting, lesson saves): to agree before that part is built.
 - **Mind the Gap's per-objective level**: the Gap tab's "Level" and "Reached" (`gap.level`, `gap.reached`) are imported on Code.gs's own internal scale (0 Emerging, 1 Expected, 2 Exceeding), one below `gap_level`'s numbers. To align when Mind the Gap's server code is built (step 4).
 - **Rest breaks in unit tests** (step 4): a student's own unit test needs to know whether they have Rest breaks, but groups are visible only with the `groups` permission. Proposed: server code reads that one fact for that student only.
-- **Completion (part 3): three smaller points, built this way, for J to confirm** (the rest were settled on 23 Dec 2026):
-  - A lesson that was complete before the student was set to level 0 still shows "Complete" to staff. The student is left out of class counts.
-  - A student who was excused but completes the lesson anyway shows "Complete".
-  - The permission's name is "Change what counts as complete" (key `set:completion`). Like every permission, it never reaches past the classes someone teaches.
 - **What parents see of lesson statuses.** Nothing until J decides (J, 23 Dec 2026).
 - **Part 4, before it's built** (when to judge "not finished" is settled: hand-in or the due date, whichever comes first):
   - Whether unfinished Do Now, practice or exit questions send a student to Mind the Gap, since practice isn't tied to one L.O. and wrong practice answers don't feed Mind the Gap.
@@ -299,11 +302,5 @@ Summary only; `src/u1lib/STATE.md` has J's full wording.
   - A lesson with no due date that's never handed in would never be judged as not finished. Is that right?
   - What happens to a student sent there for not finishing who then finishes the lesson.
 - **Work from before the switch-over.** When the old lesson saves are moved, they'd be judged once by the new rules, at the level each student has then. Until they're moved, those lessons show as "unknown".
-- **Plan changes proposed because of part 3** (21 Dec 2026; J has settled part 4's timing, the rest isn't agreed yet):
-  - Part 4: Mind the Gap's way in follows J's either/or rule, judged at hand-in or the due date. It can't be copied from today's code, which treats Red as required at Expected.
-  - Step 6: the settings screens use the one history of changes (who, when, from what, to what) for every setting. Changing a student's or class's level re-checks their unfinished lessons.
-  - Step 7: the console gets the Do Now percentages, the completion defaults and the locks.
-  - Step 9: the lesson status grid uses the statuses built here; a teacher's mark re-checks the lesson; practice counts as done when the final answer is submitted.
-  - Lessons chat: lesson pages show what the server says is left, and the four copies of the old rules go. The lesson catalogue is updated every time lessons are published.
 - Product name and domain (FigurEd: trademark and domain check).
 - **Supply staff without a school account** (J, 21 Dec 2026): how they sign in. Today only staff with an account in the school's own Google Workspace or Microsoft tenant can.
