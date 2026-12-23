@@ -246,21 +246,21 @@ What each level needs. Each rule belongs to a type of lesson section and is writ
 | Red activity and practice | nothing | not needed | not needed, unless switched on | set number |
 | Exit ticket A | nothing | both submitted | same | same |
 
-1. **Expected doesn't need Red by default.** The school admin and teachers can change that (J). This corrects the older line that said Expected is "all three tiers".
-2. **Mind the Gap** (J; built in part 4): a student is sent there by **either** not finishing the questions their level requires **or** getting too many wrong in the colours their level needs. This replaces the 15–16 Dec line in `src/u1lib/STATE.md` that said completion doesn't affect Mind the Gap.
+1. **Expected doesn't need Red by default.** The school admin and teachers can change that (J). When it's switched on, Expected needs Red's set number, not all of Red (J, 23 Dec 2026). This corrects the older line that said Expected is "all three tiers".
+2. **Mind the Gap** (J; built in part 4): a student is sent there by **either** not finishing the questions their level requires **or** getting too many wrong in the colours their level needs. This replaces the 15–16 Dec line in `src/u1lib/STATE.md` that said completion doesn't affect Mind the Gap. "Not finished" is judged **at hand-in or the due date, whichever comes first** (J, 23 Dec 2026).
 3. **Once the set number is met, unanswered questions beyond it don't count against the student.** Wrong answers still can (J).
 4. "Concept corner" is the fill-the-gaps Concept check. It's done when every gap is right, with any number of tries.
 5. Key words are done when every word is matched, with any number of tries.
-6. "Attempted" means they pressed Check with a real answer, right or wrong. A blank answer doesn't count.
-7. **Completion depends on attempts only, by default: no pass mark.** The school admin and teachers can turn a pass mark on (for example 60%), because standards vary between schools (J).
+6. "Attempted" means they pressed Check with a real answer, right or wrong. A blank answer doesn't count. **A Do Now question with several parts counts only when every part is filled in** when they press Check (J, 23 Dec 2026); until then it's unanswered, so it isn't marked wrong either. (34 of the 432 Do Now questions have several parts. Activities and exit tickets already make students fill in every part.)
+7. **Completion depends on attempts only, by default: no pass mark.** The school admin and teachers can turn a pass mark on (for example 60%), because standards vary between schools (J). The pass mark is right answers out of marked answers, in the sections the student's level needs, right on any try (J, 23 Dec 2026). Key words and concept checks count towards it.
 8. A practice question is done when the student has marked their own work; seeing the answer isn't enough. From step 9 it's when their final answer is submitted. Similar questions aren't needed.
 9. Too little working never stops a question counting. The effort flag stays silent.
 10. Exit ticket A is done when both questions are submitted, right or wrong. The fix-it isn't needed.
-11. **The set number is 70% by default**, rounded up, counting both L.O.s together (5 of 6 activity questions, 4 of 5 practice). Teachers can change it (J).
+11. **The set number is 70% by default**, rounded up, counting both L.O.s together (5 of 6 activity questions, 4 of 5 practice). Teachers can change it (J), to anything from 10% to 100% (J, 23 Dec 2026).
 12. There is one set number per colour (Green, Yellow, Red). Each covers both activity and practice.
 13. The set numbers are their own settings, not linked to the Mind the Gap or Relearn numbers.
 14. Company default, then the school admin, then leaders and teachers if granted. The permission starts **on for teachers at school 1**, and **off at new schools** until their admin grants it. Only the company changes the Do Now percentages.
-15. A level 0 student's lesson shows "Not set" to staff and nothing to the student, and is left out of class counts.
+15. A level 0 student's lesson shows "Not set" to staff and nothing to the student, and is left out of class counts. Parents see no lesson statuses until J decides what they should see (J, 23 Dec 2026).
 16. Saved work is enough: a student doesn't have to hand in to be complete. Hand-in is shown separately. "Not started" means nothing answered.
 17. **Complete stays complete.** When a level or a rule changes, unfinished lessons use the new one from then on.
 18. A lesson is judged on the version the student last worked on.
@@ -268,6 +268,9 @@ What each level needs. Each rule belongs to a type of lesson section and is writ
 20. Multiple choice, hinge, spot the mistake, We do, problem solving and extension aren't needed. Neither are Explore and Exit ticket B. A class with no level set is at level 1.
 
 **Every adjustable number and rule** (J, 21 Dec 2026; for the whole platform, not only part 3): it has a clear default, shows who changed it and when, and a change applies only from then on.
+
+**Required before switch-over** (J, 23 Dec 2026)
+- [x] **The import brings in today's default teacher permissions even if the permissions page was never saved.** Done 23 Dec 2026. Today, school 1's teachers then have "Manage students and sign-in codes" (`students`) and Mind the Gap minimums (`set:gap`); the import now gives them exactly those, and says so in its report. If the page has been saved, exactly what was saved is imported. Other schools have no defaults, as today. It needs `properties.json`, as every permission does.
 
 ## Feature decisions that shape the platform (15–16 Dec 2026)
 Summary only; `src/u1lib/STATE.md` has J's full wording.
@@ -284,20 +287,20 @@ Summary only; `src/u1lib/STATE.md` has J's full wording.
 - **How the old files leave Drive** (books, handwriting, lesson saves): to agree before that part is built.
 - **Mind the Gap's per-objective level**: the Gap tab's "Level" and "Reached" (`gap.level`, `gap.reached`) are imported on Code.gs's own internal scale (0 Emerging, 1 Expected, 2 Exceeding), one below `gap_level`'s numbers. To align when Mind the Gap's server code is built (step 4).
 - **Rest breaks in unit tests** (step 4): a student's own unit test needs to know whether they have Rest breaks, but groups are visible only with the `groups` permission. Proposed: server code reads that one fact for that student only.
-- **Completion (part 3): built this way, for J to confirm** (21 Dec 2026):
-  - When Expected needs Red, it needs Red's set number, not all of Red.
-  - The pass mark is right answers out of marked answers, in the sections the student's level needs, right on any try (as today). Key words and concept checks count towards it, and they're always right once done.
-  - A Do Now question with several parts counts as attempted when at least one part is filled in. Activities and exit tickets already make students fill in every part.
+- **Completion (part 3): three smaller points, built this way, for J to confirm** (the rest were settled on 23 Dec 2026):
   - A lesson that was complete before the student was set to level 0 still shows "Complete" to staff. The student is left out of class counts.
   - A student who was excused but completes the lesson anyway shows "Complete".
-  - The set numbers can go from 10% to 100%, as today's Mind the Gap numbers do.
   - The permission's name is "Change what counts as complete" (key `set:completion`). Like every permission, it never reaches past the classes someone teaches.
-  - Parents don't see lesson statuses until J decides what they see.
-- **Part 4, before it's built: when a student is sent to Mind the Gap for not finishing.** A lesson in progress is always unfinished, so there has to be a moment to judge it (when they hand in, the due date, or something else). Also whether unfinished Do Now, practice or exit questions count, since practice isn't tied to one L.O. and wrong practice answers don't feed Mind the Gap; and whether Mind the Gap's own "70% answered" number is still needed.
-- **Today's pass mark at switch-over.** Classes have a pass mark today (60% unless changed; class setting `thr`). It's imported but nothing uses it, so every class starts with no pass mark, as agreed for the default. J to say if his school's should start on.
+- **What parents see of lesson statuses.** Nothing until J decides (J, 23 Dec 2026).
+- **Part 4, before it's built** (when to judge "not finished" is settled: hand-in or the due date, whichever comes first):
+  - Whether unfinished Do Now, practice or exit questions send a student to Mind the Gap, since practice isn't tied to one L.O. and wrong practice answers don't feed Mind the Gap.
+  - Whether Mind the Gap's own "70% answered" number is still needed.
+  - A lesson with no due date that's never handed in would never be judged as not finished. Is that right?
+  - What happens to a student sent there for not finishing who then finishes the lesson.
+- **The pass mark at J's school at switch-over** (asked 21 and 23 Dec 2026, no choice made yet): keep today's 60%, or start with none like other schools. Today's pass mark (class setting `thr`, 60% unless changed) is imported but nothing uses it, so as built every class starts with none. Keeping it needs a small addition to the import.
 - **Work from before the switch-over.** When the old lesson saves are moved, they'd be judged once by the new rules, at the level each student has then. Until they're moved, those lessons show as "unknown".
-- **Plan changes proposed because of part 3** (21 Dec 2026, not agreed yet):
-  - Part 4: Mind the Gap's way in follows J's either/or rule. It can't be copied from today's code, which treats Red as required at Expected.
+- **Plan changes proposed because of part 3** (21 Dec 2026; J has settled part 4's timing, the rest isn't agreed yet):
+  - Part 4: Mind the Gap's way in follows J's either/or rule, judged at hand-in or the due date. It can't be copied from today's code, which treats Red as required at Expected.
   - Step 6: the settings screens use the one history of changes (who, when, from what, to what) for every setting. Changing a student's or class's level re-checks their unfinished lessons.
   - Step 7: the console gets the Do Now percentages, the completion defaults and the locks.
   - Step 9: the lesson status grid uses the statuses built here; a teacher's mark re-checks the lesson; practice counts as done when the final answer is submitted.
