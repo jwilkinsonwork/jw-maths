@@ -33,14 +33,16 @@ const at = (state, k) => (Object.prototype.hasOwnProperty.call(state, k) ? obj(s
 const list = (v) => (Array.isArray(v) ? v : []);
 const real = (a) => { const s = String(a ?? "").trim(); return s !== "" && s !== BLANK; };
 // they pressed Check with a real answer at least once, right or wrong. A blank answer doesn't count.
-function answered(st) {
+// everyPart: only a check with every part filled in counts
+function answered(st, everyPart = false) {
   if (!(st.tries > 0)) return false;
   const log = list(st.log);
-  return !log.length || log.some((x) => !Array.isArray(x?.v) || x.v.some(real));
+  return !log.length || log.some((x) => !Array.isArray(x?.v) || (x.v.some(real) && (!everyPart || x.v.every(real))));
 }
 // one question: { done, right: true | false | null (not marked yet) }
 const READ = {
-  donow: (state, k) => auto(at(state, k)),
+  // every part has to be filled in (J, 23 Dec 2026). The page itself insists on that in activities and exit tickets, but not here.
+  donow: (state, k) => auto(at(state, k), true),
   keywords: (state, k) => allRight(at(state, k)),
   concept: (state, k) => allRight(at(state, k)),
   // "try a similar question" keeps the first go in hist and starts k~1, k~2 ...: right on any go counts
@@ -61,7 +63,7 @@ const READ = {
     return st.sub ? { done: true, right: st.tries > 0 ? !!st.ok : null } : auto(st); // written: the teacher marks it later
   },
 };
-const auto = (st) => { const done = answered(st); return { done, right: done ? !!st.ok : null }; };
+const auto = (st, everyPart) => { const done = answered(st, everyPart); return { done, right: done ? !!st.ok : null }; };
 const allRight = (st) => (st.ok ? { done: true, right: true } : { done: false, right: answered(st) ? false : null });
 
 const QUESTION = /^(dn|cc|mc|hinge|peer|prob|wd|a|ex[AB])\d|^(kwmatch|tp-|ext)/;

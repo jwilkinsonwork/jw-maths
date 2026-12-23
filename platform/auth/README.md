@@ -167,9 +167,10 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm run smoke
   - Complete stays complete through a tighter number, a higher level, a save with less work, and an older copy brought back.
   - A change reaches unfinished lessons from then on, dated from the change.
   - The pass mark is off by default. Expected needs Red only when it's switched on.
+  - A Do Now question with several parts counts only once every part is filled in.
   - Only the right people can change a number. A class's change touches no other class, and each shows who made it and when.
   - A lesson is judged on the version the student last worked on. Work from an unlisted version is saved, and judged once the version is listed.
-  - The published lesson pages and the server count the same work the same way, question by question. The only differences allowed are the two agreed ones: blank answers, and key words and concept checks that aren't all right.
+  - The published lesson pages and the server count the same work the same way, question by question. The only differences allowed are the agreed ones: blank answers, Do Now questions with a part left out, and key words and concept checks that aren't all right.
 - **Staff accounts that may be shared** (`staff_shared.test.js`): a fourth device within 15 minutes is flagged and never refused. A bad device id changes nothing.
 - **Deleting accounts** (`accounts.test.js`): a deleted student's leftover accounts get nothing, and are then deleted.
 - **Small parts** (`units.test.js`): network addresses, device ids, and what is read from Google's and Microsoft's tokens.

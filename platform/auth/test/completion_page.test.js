@@ -1,7 +1,7 @@
 // The server reads a student's saved work the way the lesson page itself does: the same made-up work, counted by the
 // published pages' own list (reqItems, today's "what counts") and by the server, must match question by question.
-// The only differences allowed are the two J agreed on 21 Dec 2026: a blank answer isn't an attempt, and key words and
-// concept checks are done only when they're all right.
+// The only differences allowed are the ones J agreed (21 and 23 Dec 2026): a blank answer isn't an attempt, a Do Now question
+// with several parts needs every part filled in, and key words and concept checks are done only when they're all right.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
@@ -98,4 +98,23 @@ test("answers typed and checked on the real page: the server counts them, and no
   const c = countWork(JSON.parse(got.state), parts["u1-l4"]).counts.find((x) => x.type === "donow");
   assert.deepEqual(got.page, [1, 1, 1, 1], "today's page counts the blank one");
   assert.equal(c.done, 3, "the server doesn't");
+});
+
+test("a real Do Now question with two parts: one part checked isn't an attempt; filling in the other and checking again is", async () => {
+  const id = "u5-l8", k = "dn3"; // choose one, and a number
+  const [half, full] = await pages[id].evaluate((k) => {
+    const el = qCard(k, 1, "red", "q", "a", CHECKS.doNow[3]), out = [];
+    document.body.appendChild(el);
+    state[k].work = "2x < 10"; // this question asks for working before it can be checked
+    const [choice, number] = el.querySelectorAll(".part"), box = number.querySelector("input"), check = () => { el.querySelector("[data-check]").click(); out.push(JSON.stringify(state)); };
+    box.value = "1"; box.dispatchEvent(new Event("input", { bubbles: true }));
+    check();
+    choice.querySelector("button").click();
+    check();
+    el.remove();
+    return out;
+  }, k);
+  const read = (state) => { const w = countWork(JSON.parse(state), [{ type: "donow", questions: [k] }]); return [JSON.parse(state)[k].tries, w.counts[0].done, w.started]; };
+  assert.deepEqual(read(half), [1, 0, true]);
+  assert.deepEqual(read(full), [2, 1, true]);
 });

@@ -82,14 +82,28 @@ test("past the set number, unanswered questions don't count against them; wrong 
   assert.equal(met(1, sixthWrong), true, "with no pass mark it makes no difference");
 });
 
-test("a blank answer isn't an attempt; a wrong one is; one part of several filled in is", () => {
+test("a blank answer isn't an attempt; a wrong one is", () => {
   const q = (st) => countWork({ dn0: st }, [{ type: "donow", questions: ["dn0"] }]).counts[0];
   assert.deepEqual(q({ tries: 1, ok: false, log: [{ v: ["(left blank)"], ok: false }] }), { type: "donow", of: 1, done: 0, right: 0, wrong: 0 });
   assert.equal(q({ tries: 1, ok: false, log: [{ v: ["  "], ok: false }] }).done, 0);
   assert.deepEqual(q({ tries: 1, ok: false, log: [{ v: ["7"], ok: false }] }), { type: "donow", of: 1, done: 1, right: 0, wrong: 1 });
   assert.equal(q({ tries: 2, ok: false, log: [{ v: ["(left blank)"] }, { v: ["7"] }] }).done, 1);
-  assert.equal(q({ tries: 1, ok: false, log: [{ v: ["(left blank)", "3"] }] }).done, 1);
   assert.equal(q({ tries: 0, v: ["7"] }).done, 0, "typed but never checked");
+});
+
+test("a Do Now question with several parts is attempted only once every part is filled in, in one check", () => {
+  const c = (...checks) => countWork({ dn0: { tries: checks.length, ok: false, log: checks.map((v) => ({ v, ok: false })) } }, [{ type: "donow", questions: ["dn0"] }]);
+  const part = c(["(left blank)", "3"]);
+  assert.deepEqual(part.counts[0], { type: "donow", of: 1, done: 0, right: 0, wrong: 0 }, "not attempted, so not marked wrong either");
+  assert.equal(part.started, true, "but the lesson is started");
+  assert.equal(c(["2", "3"]).counts[0].done, 1);
+  assert.equal(c(["2", "(left blank)"], ["2", "3"]).counts[0].done, 1, "filled in on a later check");
+  assert.equal(c(["2", "(left blank)"], ["(left blank)", "3"]).counts[0].done, 0, "never all at once");
+  assert.equal(c([]).counts[0].done, 0);
+  // two of the four needed at Emerging: one full and one half-filled isn't enough
+  const w = just(1, { donow: 1 });
+  assert.equal(met(1, { ...w, dn1: { tries: 1, ok: false, log: [{ v: ["5", "(left blank)"], ok: false }] } }), false);
+  assert.equal(met(1, { ...w, dn1: { tries: 1, ok: false, log: [{ v: ["5", "6"], ok: false }] } }), true);
 });
 
 test("key words and concept checks are done only when all right, after any number of tries", () => {
