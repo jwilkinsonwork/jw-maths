@@ -276,6 +276,9 @@ What each level needs. Each rule belongs to a type of lesson section and is writ
 - Step 9: the lesson status grid uses the statuses built in part 3. A teacher's mark re-checks the lesson. Practice counts as done when the final answer is submitted.
 - Lessons chat: lesson pages show what the server says is left, and the four copies of the old rules go. The lesson catalogue is updated every time lessons are published.
 
+**How part 4 works: the strengths record and Mind the Gap** (being agreed with J one question at a time from 23 Dec 2026; nothing is built until J OKs the full set. What's left is under "Open")
+1. **Which unfinished questions send a student to Mind the Gap** (J, 23 Dec 2026): only activity questions in the colours their level needs, and Exit ticket A (one topic for each ticket not submitted). An unfinished Do Now, practice, key words or concept check doesn't; the lesson just stays Incomplete.
+
 **Required before switch-over** (J, 23 Dec 2026)
 - [x] **The import brings in today's default teacher permissions even if the permissions page was never saved.** Done 23 Dec 2026. Today, school 1's teachers then have "Manage students and sign-in codes" (`students`) and Mind the Gap minimums (`set:gap`); the import now gives them exactly those, and says so in its report. If the page has been saved, exactly what was saved is imported. Other schools have no defaults, as today. It needs `properties.json`, as every permission does.
 - [x] **The import keeps the 60% pass mark at J's school.** Done 23 Dec 2026. The school gets 60%. A class with its own number on today's platform ("Mostly wrong below") keeps it. The admin and teachers can still change it. Until somebody does, it follows today's platform; after that, a later import never overwrites it.
@@ -297,10 +300,16 @@ Summary only; `src/u1lib/STATE.md` has J's full wording.
 - **Rest breaks in unit tests** (step 4): a student's own unit test needs to know whether they have Rest breaks, but groups are visible only with the `groups` permission. Proposed: server code reads that one fact for that student only.
 - **What parents see of lesson statuses.** Nothing until J decides (J, 23 Dec 2026).
 - **Part 4, before it's built** (when to judge "not finished" is settled: hand-in or the due date, whichever comes first):
-  - Whether unfinished Do Now, practice or exit questions send a student to Mind the Gap, since practice isn't tied to one L.O. and wrong practice answers don't feed Mind the Gap.
-  - Whether Mind the Gap's own "70% answered" number is still needed.
+  - Whether Mind the Gap's own "70% answered" number is still needed, and what "70% right first time" is out of.
   - A lesson with no due date that's never handed in would never be judged as not finished. Is that right?
   - What happens to a student sent there for not finishing who then finishes the lesson.
+  - Found in today's code, 23 Dec 2026:
+    - Which L.O. goes on the list when a colour is short, since a colour's set number counts both L.O.s together.
+    - Level 0 (Not set) students: their answers still feed Mind the Gap, but no colours are needed at that level.
+    - What happens to a student's topics when Mind the Gap is switched off for them (`gap_level` 0).
+    - How a topic that needs work gets back to Secure. Today that takes a right answer the student can't mark for themselves, a week or more later, and Revise's checks (retired) were one of the main ones. Mind the Gap answers don't count towards strengths today.
+    - Whether saved work that's never handed in counts towards strengths. Today only hand-ins do.
+    - Units with no Mind the Gap questions yet. Today only Unit 5 has them, and weak topics in other units aren't recorded for Mind the Gap.
 - **Work from before the switch-over.** When the old lesson saves are moved, they'd be judged once by the new rules, at the level each student has then. Until they're moved, those lessons show as "unknown".
 - Product name and domain (FigurEd: trademark and domain check).
 - **Supply staff without a school account** (J, 21 Dec 2026): how they sign in. Today only staff with an account in the school's own Google Workspace or Microsoft tenant can.
