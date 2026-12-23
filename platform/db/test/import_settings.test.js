@@ -4,7 +4,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { setupDb, count } from "./helpers.js";
 import { runImport } from "../import/importer.js";
-import { baseTabs, asSchool, zipTabs, propsBuf, handinLogBuf } from "./fixtures/export.js";
+import { baseTabs, asSchool, zipTabs, propsBuf, propsObject, handinLogBuf } from "./fixtures/export.js";
 
 let db;
 before(async () => { db = await setupDb(); });
@@ -19,6 +19,34 @@ const run = (x, config, o = {}) => runImport({
 const levels = async (x) => Object.fromEntries((await db.admin.query(
   "select id, level, gap_level from students where school_id = $1 and id = any($2)", [`test${x}`, [1, 2, 4].map((n) => `s${x}000000${n}`)])).rows
   .map((s) => [{ 1: "bea", 2: "cal", 4: "eli" }[s.id.slice(-1)], [s.level, s.gap_level]]));
+
+test("permissions page never saved: J's school gets today's defaults for teachers, as Code.gs gives them; other schools get none", async () => {
+  // perms: what properties.json has for PERMS (undefined: not in it). null: no properties.json at all
+  const go = (school, x, perms) => runImport({ app: db.app, company: db.company, school, exportBuf: zipTabs(asSchool(baseTabs(), x)),
+    propertiesBuf: perms === null ? null : propsBuf({ ...propsObject(), PERMS: perms.is }), handinLogBuf: handinLogBuf(), config: {}, newSchoolName: "Test School" });
+  const has = async (school) => (await db.admin.query("select coalesce(role, 'person') as who, permission, allowed from permissions where school_id = $1 and permission <> 'set:completion' order by 1, 2", [school])).rows.map((p) => `${p.who} ${p.permission} ${p.allowed}`);
+  const DEFAULTS = ["teacher set:gap true", "teacher students true"], said = (r) => r.notes.some((n) => /no saved permissions/.test(n));
+  let r = await go("s1", "k", null);
+  assert.equal(r.outcome, "saved", r.stop);
+  assert.deepEqual([await has("s1"), said(r)], [[], false], "with no properties.json there's no telling, so nothing is assumed");
+  for (const never of [undefined, null, "null", ""]) {
+    r = await go("s1", "k", { is: never });
+    assert.equal(r.outcome, "saved", r.stop);
+    assert.deepEqual([await has("s1"), said(r)], [DEFAULTS, true], JSON.stringify(never));
+  }
+  assert.equal(r.tables.permissions.new, 0, "a second run adds nothing");
+  // once it's been saved, it's exactly what was saved
+  r = await go("s1", "k", { is: { roles: { teacher: { students: 0 }, leader: { "set:pmark": 1 } }, people: { teacherc: { "set:gap": 1 } } } });
+  assert.deepEqual([await has("s1"), said(r)], [["leader set:pmark true", "person set:gap true", "teacher students false"], false]);
+  r = await go("s1", "k", { is: { roles: { teacher: {}, leader: {} }, people: {} } });
+  assert.deepEqual([await has("s1"), said(r)], [[], false], "saved with everything off");
+  r = await go("s1", "k", { is: "{not readable" });
+  assert.deepEqual([await has("s1"), said(r)], [DEFAULTS, true], "unreadable: Code.gs uses its defaults too");
+  assert.ok(r.rejected.some((x) => x.tab === "properties.json" && x.row === "PERMS"), "and the report says so");
+  r = await go("testm", "m", { is: undefined });
+  assert.equal(r.outcome, "saved", r.stop);
+  assert.deepEqual([await has("testm"), said(r)], [[], false]);
+});
 
 test("level 0 is kept as 0 (Not set); cells that aren't valid are listed as warnings and read as Code.gs reads them", async () => {
   const tabs = asSchool(baseTabs(), "e");

@@ -41,6 +41,11 @@ export const HANDIN_LOG = ["Time", "Lesson", "Class", "Name", "Score", "PDF"];
 // The class Code.gs's load test uses: never real work.
 export const LOAD_CLASS = "ZZLOAD";
 
+// The first school (S1 in Code.gs): J's own. While its permissions page has never been saved, Code.gs gives its teachers
+// these (perms() in Code.gs). Any other school's teachers get nothing until the page is saved.
+export const FIRST_SCHOOL = "s1";
+export const FIRST_SCHOOL_PERMS = { roles: { teacher: { students: 1, "set:gap": 1 } }, people: {} };
+
 // Code.gs's mastery levels in the Gap tab ("Level" column), in order.
 export const GAP_LV = ["Emerging", "Expected", "Exceeding"];
 

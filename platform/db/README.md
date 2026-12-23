@@ -59,6 +59,8 @@ IMPORT_APP_URL=postgres://platform_test_app:local-test-only@localhost:5432/platf
 
 **properties.json** (to be added to the Export by the lessons chat): one JSON object holding only these script properties for the school being exported, under their plain names (without the `S|<school>|` prefix): `ACCOUNTS`, `OWNER_USER`, `PERMS`, `CLASS_OWNERS`, `SETTINGS`, `CLASS_RULES`, `HOLIDAYS`. A value may be the stored JSON text or the parsed value. `ACCOUNTS` entries must not have `s` or `h` (key hashes), and no property named like a key, secret, token or password may be in the file: the run stops before touching the database if either is there. Any other property is listed as rejected.
 
+If the permissions page was never saved, leave `PERMS` out or make it null. For `s1` (J's school) the import then gives teachers what `Code.gs` gives them: `students` and `set:gap` (`FIRST_SCHOOL_PERMS` in `import/codegs.js`, checked against `Code.gs` by a test). The report says when it has done this: if the page **has** been saved, the file is missing `PERMS` and needs exporting again. Other schools get none. With no properties.json at all, permissions are left as they are.
+
 **What a run does**
 1. Reads and plans every row before touching the database. A tab with the wrong columns, a bad setting or a key in properties.json stops it here.
 2. Each row gets one outcome: imported (into which table), archived, or rejected with a reason. Per tab, imported + archived + rejected must equal the rows in the tab, or the run stops.

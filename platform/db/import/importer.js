@@ -5,6 +5,7 @@
 // All of the school's rows are written in one transaction: if any check fails, nothing is saved.
 import { readExport, readProperties, readHandinLog } from "./read.js";
 import { plan, checkConfig, StopError, NOT_SOURCED, uid } from "./plan.js";
+import { FIRST_SCHOOL } from "./codegs.js";
 
 // the order rows are written in (each after the rows it points at)
 export const WRITE_ORDER = ["staff", "classes", "students", "student_codes", "student_groups", "enrolments", "permissions", "class_staff", "settings",
@@ -18,7 +19,6 @@ const FROM_PROPERTIES = new Set(["permissions", "class_staff", "settings"]);
 export const BRAKE = 0.05;
 export const BRAKE_MIN_ROWS = 20;
 const V5 = "substr(id::text, 15, 1) = '5'"; // ids the import makes
-const FIRST_SCHOOL = "s1"; // J's own school (as S1 in Code.gs)
 const OPENING_REASON = "Import from today's export";
 
 const q = (s) => `"${s}"`;

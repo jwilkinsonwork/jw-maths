@@ -3,7 +3,7 @@
 // Ids are made from the school, the table, the tab and the row's own key, so the same source row always
 // becomes the same database row (re-runs update, never duplicate). Those ids are version-5 UUIDs; nothing else makes them.
 import { createHash } from "node:crypto";
-import { TABS, HANDIN_LOG, LOAD_CLASS, GAP_LV, clean, cleanCls, cleanName, nameKey, cleanUser, clsYear, STUDENT_ID } from "./codegs.js";
+import { TABS, HANDIN_LOG, LOAD_CLASS, GAP_LV, FIRST_SCHOOL, FIRST_SCHOOL_PERMS, clean, cleanCls, cleanName, nameKey, cleanUser, clsYear, STUDENT_ID } from "./codegs.js";
 
 const GAP_DEFAULT = { gap_level: 2, gap_level_set_by_staff_id: null, gap_level_set_by_label: null, gap_level_set_at: null }; // no Gap targets row: Expected
 
@@ -271,16 +271,22 @@ export function plan({ school, exp, props = null, handinLog = null, config, bloc
         r.outcome = "imported"; r.table = "staff";
       }
     }
-    const P = props.PERMS;
-    if (P !== undefined) {
-      for (const [role, perms] of Object.entries((P && P.roles) || {})) {
+    // never saved, or unreadable: Code.gs uses its defaults, so those are brought in as if they had been saved (J, 23 Dec 2026)
+    let P = props.PERMS;
+    if (!P || typeof P !== "object") {
+      if (P) reject(propRec("PERMS"), "couldn't be read (today's platform then acts as if the permissions page was never saved)");
+      P = school === FIRST_SCHOOL ? FIRST_SCHOOL_PERMS : null;
+      if (P) notes.push("properties.json has no saved permissions, so teachers get today's defaults for this school: \"students\" and \"set:gap\". If the permissions page has been saved, PERMS is missing from the file.");
+    }
+    if (P) {
+      for (const [role, perms] of Object.entries(P.roles || {})) {
         for (const [perm, val] of Object.entries(perms || {})) {
           const r = propRec(`PERMS.roles.${role}.${perm}`);
           if (!["teacher", "leader"].includes(role)) { reject(r, "only teacher and leader roles take permissions"); continue; }
           put(r, "permissions", ["role", role, perm], { role, staff_id: null, permission: perm, allowed: !!val });
         }
       }
-      for (const [user, perms] of Object.entries((P && P.people) || {})) {
+      for (const [user, perms] of Object.entries(P.people || {})) {
         for (const [perm, val] of Object.entries(perms || {})) {
           const r = propRec(`PERMS.people.${user}.${perm}`), sid = staffIds.get(cleanUser(user));
           if (!sid) { reject(r, "no staff account with that username"); continue; }

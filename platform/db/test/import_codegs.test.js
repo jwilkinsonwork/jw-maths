@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { TABS, HANDIN_LOG } from "../import/codegs.js";
+import { TABS, HANDIN_LOG, FIRST_SCHOOL, FIRST_SCHOOL_PERMS } from "../import/codegs.js";
 
 const code = readFileSync(fileURLToPath(new URL("../../../src/live/Code.gs", import.meta.url)), "utf8");
 const arrayAfter = (re) => {
@@ -43,4 +43,12 @@ test("every tab name Code.gs reads or writes is one the importer knows", () => {
 
 test("the Hand-in log's columns are Code.gs's", () => {
   assert.deepEqual(HANDIN_LOG, arrayAfter(/getSheets\(\)\[0\]\.appendRow\((\["Time", "Lesson"[^\]]*\])\)/));
+});
+
+test("the first school, and its teachers' permissions while the page was never saved, are Code.gs's", () => {
+  assert.equal(FIRST_SCHOOL, /const S1 = "([^"]+)";/.exec(code)[1]);
+  const [, first, others] = /if \(!P\) P = SCH === S1 \? (\{.*?\}) : (\{.*?\});/.exec(code);
+  const read = (js) => JSON.parse(js.replace(/([{,]\s*)(\w+):/g, '$1"$2":'));
+  assert.deepEqual(read(first), FIRST_SCHOOL_PERMS);
+  assert.deepEqual(read(others), { roles: {}, people: {} });
 });
