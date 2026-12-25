@@ -57,7 +57,7 @@ IMPORT_APP_URL=postgres://platform_test_app:local-test-only@localhost:5432/platf
 - `--properties`, `--handin-log` and `--config` are optional. The report (text and JSON) goes to `--report-dir` (default `import-reports/`, not committed: it can hold staff usernames). Exit code 0 means saved (or a dry run that passed); 1 means stopped, nothing saved.
 - `--config` is a JSON file: `retire` (features whose rows go to archive: `fix-my-mistakes`, `skip-requests`, `daily-auto-set`, `outstanding-work`, `book-questions`, `practise-a-lesson`), `academicYear`, `yearStart`.
 
-**properties.json** (to be added to the Export by the lessons chat): one JSON object holding only these script properties for the school being exported, under their plain names (without the `S|<school>|` prefix): `ACCOUNTS`, `OWNER_USER`, `PERMS`, `CLASS_OWNERS`, `SETTINGS`, `CLASS_RULES`, `HOLIDAYS`. A value may be the stored JSON text or the parsed value. `ACCOUNTS` entries must not have `s` or `h` (key hashes), and no property named like a key, secret, token or password may be in the file: the run stops before touching the database if either is there. Any other property is listed as rejected.
+**properties.json** (to be added to the Export by the lessons chat): one JSON object holding only these script properties for the school being exported, under their plain names (without the `S|<school>|` prefix): `ACCOUNTS`, `OWNER_USER`, `PERMS`, `CLASS_OWNERS`, `SETTINGS`, `CLASS_RULES`, `HOLIDAYS`, `LESSON_LINKS` (the lessons on students' pages, with all its pieces joined into one list; unit tests are made from it). A value may be the stored JSON text or the parsed value. `ACCOUNTS` entries must not have `s` or `h` (key hashes), and no property named like a key, secret, token or password may be in the file: the run stops before touching the database if either is there. Any other property is listed as rejected.
 
 If the permissions page was never saved, leave `PERMS` out or make it null. For `s1` (J's school) the import then gives teachers what `Code.gs` gives them: `students` and `set:gap` (`FIRST_SCHOOL_PERMS` in `import/codegs.js`, checked against `Code.gs` by a test). The report says when it has done this: if the page **has** been saved, the file is missing `PERMS` and needs exporting again. Other schools get none. With no properties.json at all, permissions are left as they are.
 
@@ -123,6 +123,20 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/platform_dev node scrip
 - `schools.due_checks_from`: no due date before this is acted on, and none at all while it's empty. Set it at the switch-over.
 - New defaults in `company_settings`: `gapF` (70), `gapStays` (false), `due` (`monday` or `none`).
 - The import (`import/gap.js`) moves levels up by one, and counts a level as reached only if the row's history shows 5 in a row at it. The report says how many topics now need finishing. "70% answered" (`gapD`) is dropped and listed.
+
+## Unit tests (build step 4, part 5)
+Server code: `platform/auth/src/tests.js`, `testViews.js`, `testBuild.js`, `testMarking.js` and `testResults.js`.
+- `test_questions`: every question a unit test can ask, with its answers, the same for every school. `scripts/test_banks.js` loads them from the published pages in `dist/`. Run it every time one is published. It lists the kinds with no L.O.; those count in the score only.
+
+```bash
+DATABASE_URL=postgres://postgres:postgres@localhost:5432/platform_dev node scripts/test_banks.js
+```
+
+- `unit_tests` now also holds a test while it's being taken (`running` or `paused`): its questions, the answers so far and the clock. A student has one open test in a unit and one running at a time.
+- `recorded_at` is when a test went into the strengths record and Mind the Gap. Imported tests don't have it, and are never counted again: the import brings the records themselves.
+- `attempt` is today's number, on imported tests only. Attempts are now counted when they're shown.
+- The import writes units as `U5` (today's sheet has `u5`), and the lesson list as the school setting `lessons`.
+- `lessons.unit_title`: the unit's name, from `scripts/lesson_catalogue.js`.
 
 ## Adding a table
 1. Add a new migration file. Give the table `school_id text not null references schools (id) on delete cascade`.

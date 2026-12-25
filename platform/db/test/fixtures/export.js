@@ -154,10 +154,10 @@ export function baseTabs() {
       [D("2026-12-06T09:02:00Z"), "home", "v1", "Test error with a typed who", "", "someone", "Test browser"],
     ],
     "Unit tests": [
-      ["ut1", D("2026-12-07T10:00:00Z"), "8A1", BEA, "U5", "Sequences", 1, 14, 20, 13, 1500, "no", '[{"l":"U5-L1","m":2,"got":2}]', "[]"],
+      ["ut1", D("2026-12-07T10:00:00Z"), "8A1", BEA, "u5", "Sequences", 1, 14, 20, 13, 1500, "no", '[{"l":"U5-L1","m":2,"got":2}]', "[]"],
     ],
     "Test voids": [
-      ["tv1", D("2026-12-07T10:05:00Z"), "8A1", CAL, "U5", "Sequences", "Left the test", 4, 3, 20, 300, D("2026-12-07T10:00:00Z")],
+      ["tv1", D("2026-12-07T10:05:00Z"), "8A1", CAL, "u5", "Sequences", "Left the test", 4, 3, 20, 300, D("2026-12-07T10:00:00Z")],
     ],
     "Sign-ins": signIns,
     "Leaving lessons": [
@@ -217,7 +217,7 @@ export function propsObject() {
     SETTINGS: { offtab: true, gapF: 65, gapD: 80, hours: { 1: ["08:30", "15:30"] } },
     CLASS_RULES: { "8A1": { level: 2, dnMode: "mix", gapD: 60 } },
     HOLIDAYS: [{ from: "2026-12-19", to: "2027-01-04", name: "Christmas" }],
-    LESSON_LINKS: "[]",
+    LESSON_LINKS: JSON.stringify([{ id: "U5-L1", bq: "auto", year: "8", at: 0 }, { id: "U5-L2", bq: "auto", year: "", at: 0, classes: "8A1, 8A2" }]),
   };
 }
 

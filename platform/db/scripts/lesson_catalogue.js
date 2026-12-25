@@ -34,7 +34,7 @@ export async function readLessons({ dist = DIST, only = null, atOnce = 6 } = {})
           await page.goto(`${pathToFileURL(path.join(dist, files[id].file))}#student`, { waitUntil: "domcontentloaded" });
           await page.waitForFunction(() => { try { return slides.length > 0 && reqItems().length > 0 && document.querySelectorAll("#student .tabs button").length > 0; } catch { return false; } }, null, { timeout: 30000 });
           const got = await page.evaluate(() => ({
-            title: L.title || document.title, build: BUILD, lesson: L.id,
+            title: L.title || document.title, unitTitle: L.unit || null, build: BUILD, lesson: L.id,
             content: {
               sections: [...document.querySelectorAll("#student .tabs button")].map((b) => b.dataset.sec).filter(Boolean),
               // slides have no ids of their own yet: a slide is its place in this version (the objective dividers have no title or kind)
@@ -75,7 +75,7 @@ export async function readLessons({ dist = DIST, only = null, atOnce = 6 } = {})
           if (new Set(got.content.questions).size !== got.content.questions.length) throw new Error("two questions share an id");
           const inParts = got.content.parts.flatMap((p) => p.questions);
           if ([...inParts].sort().join() !== [...got.content.questions].sort().join()) throw new Error("the sections don't hold exactly the page's own questions");
-          out.push({ id, unit: `U${LESSON.exec(id)[1]}`, version: files[id].v, title: got.title, build: got.build, content: got.content });
+          out.push({ id, unit: `U${LESSON.exec(id)[1]}`, version: files[id].v, title: got.title, unitTitle: got.unitTitle, build: got.build, content: got.content });
         } catch (e) {
           problems.push({ id, problem: String(e.message).split("\n")[0] });
         } finally {
@@ -95,8 +95,8 @@ export async function saveCatalogue(client, lessons) {
   try {
     for (const l of lessons) {
       await client.query(
-        `insert into lessons (id, unit, title, version) values ($1, $2, $3, $4)
-         on conflict (id) do update set unit = excluded.unit, title = excluded.title, version = excluded.version`, [l.id, l.unit, l.title, l.version]);
+        `insert into lessons (id, unit, unit_title, title, version) values ($1, $2, $3, $4, $5)
+         on conflict (id) do update set unit = excluded.unit, unit_title = excluded.unit_title, title = excluded.title, version = excluded.version`, [l.id, l.unit, l.unitTitle, l.title, l.version]);
       added += (await client.query(
         `insert into lesson_versions (lesson_id, version, build, content) values ($1, $2, $3, $4)
          on conflict (lesson_id, version) do update set content = lesson_versions.content || jsonb_build_object('parts', excluded.content -> 'parts', 'topics', excluded.content -> 'topics')

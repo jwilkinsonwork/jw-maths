@@ -1,4 +1,4 @@
-// Marking a Mind the Gap answer, on the server: the page is never sent the answers before it's marked, and what it says
+// Marking an answer, in Mind the Gap and unit tests, on the server: the page is never sent the answers before it's marked, and what it says
 // about right or wrong is never used (J, 25 Dec 2026). The same marking as today's page, src/home.js
 // (test/gap_marking.test.js runs both on every question in the bank and on awkward ways of writing an answer).
 
@@ -19,10 +19,15 @@ const close = (x, y) => Math.abs(x - y) <= Math.max(1e-9, Math.abs(y) * 1e-7);
 function numberRight(p, v) {
   const x = numberOf(v);
   if (!Number.isFinite(x) || ![...(p.alt || []), p.v].some((y) => close(x, y))) return false;
+  return formRight(p, v);
+}
+function formRight(p, v) {
   if (!p.k) return true; // k: it has to be written this way, such as £4.50 (not 4.5)
   const written = String(v).trim().replace(/[−–]/g, "-").replace(/\s+/g, "").replace(/^(-?)£/, "$1").replace(/,/g, "").replace(/^(-?)0+(?=\d)/, "$1");
   return written === String(p.k).replace(/,/g, "");
 }
+// the right number, written another way than the question asked for
+export const numberRightButForm = (p, v) => p.t === "num" && !!p.k && !blank(v) && !formRight(p, v) && numberRight({ ...p, k: null }, v);
 // any number in these ranges, such as "write a number that rounds to 5"
 function exampleRight(p, v) {
   const x = numberOf(v), within = ([a, b]) => x >= a - 1e-9 && x < b - 1e-9;
@@ -41,7 +46,7 @@ function ratioRight(p, v) {
   return got.every(Number.isInteger) && hcf === 1;
 }
 const blank = (v) => v === undefined || v === null || (typeof v === "string" && !v.trim());
-function partRight(p, v) {
+export function partRight(p, v) {
   if (blank(v)) return false;
   if (p.t === "yn" || p.t === "choice") return v === p.v;
   if (typeof v !== "string" && typeof v !== "number") return false;

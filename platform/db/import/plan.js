@@ -25,7 +25,7 @@ export const RETIRE_FEATURES = {
 };
 
 // The properties.json entries the importer reads.
-export const PROPERTY_KEYS = ["ACCOUNTS", "OWNER_USER", "PERMS", "CLASS_OWNERS", "SETTINGS", "CLASS_RULES", "HOLIDAYS"];
+export const PROPERTY_KEYS = ["ACCOUNTS", "OWNER_USER", "PERMS", "CLASS_OWNERS", "SETTINGS", "CLASS_RULES", "HOLIDAYS", "LESSON_LINKS"];
 
 export class StopError extends Error {}
 
@@ -318,6 +318,10 @@ export function plan({ school, exp, props = null, handinLog = null, config, bloc
     if (props.HOLIDAYS !== undefined) {
       put(propRec("HOLIDAYS"), "settings", ["school", "", "holidays"], { scope: "school", class_id: null, staff_id: null, key: "holidays", value: props.HOLIDAYS });
     }
+    // the lessons on students' pages, which are also what their unit tests are made from (all its pieces joined into one list)
+    if (props.LESSON_LINKS === undefined) notes.push("properties.json has no lesson list (LESSON_LINKS), so students have no unit tests until it does.");
+    else if (!Array.isArray(props.LESSON_LINKS)) reject(propRec("LESSON_LINKS"), "not a list");
+    else put(propRec("LESSON_LINKS"), "settings", ["school", "", "lessons"], { scope: "school", class_id: null, staff_id: null, key: "lessons", value: props.LESSON_LINKS });
   }
 
   // =============== students: Classes + Student history ===============
@@ -694,7 +698,7 @@ export function plan({ school, exp, props = null, handinLog = null, config, bloc
       const end = need(rec, v, outcome === "finished" ? "Finished" : "Stopped"); if (!end) continue; rec.at = end;
       if (!v.Unit) { reject(rec, "no unit"); continue; }
       const s = studentRowsCommon(rec, v, "Name", end); if (!s) continue;
-      const common = { student_id: s.id, class_id: s.class_id, unit: v.Unit, unit_name: txt(v["Unit name"]), outcome, seconds: n(rec, v, "Seconds", true), ended_at: end };
+      const common = { student_id: s.id, class_id: s.class_id, unit: U(v.Unit), unit_name: txt(v["Unit name"]), outcome, seconds: n(rec, v, "Seconds", true), ended_at: end };
       if (outcome === "finished") {
         put(rec, "unit_tests", [v.ID], { ...common, attempt: n(rec, v, "Attempt", true), score: n(rec, v, "Score"), out_of: n(rec, v, "Out of"),
           score_at_time_limit: n(rec, v, "Score at the time limit"), calculator: flag(rec, v, "Calculator"), details: json(rec, v, "Details"), steps: json(rec, v, "Steps"),

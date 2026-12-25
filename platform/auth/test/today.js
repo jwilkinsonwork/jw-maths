@@ -34,3 +34,31 @@ export function pageMarking() {
   if (from < 0 || to < 0) throw new Error("home.js's marking has moved");
   return vm.runInNewContext(`${js.slice(from, to)}\n${line("function fracText(")}\n${line("const rightAns = ")}\n({ numOf, partOK, rightAns })`);
 }
+
+// home.js's unit tests: building one, marking it, and the message about steps. Its Math.random is random() here, and what
+// it keeps on the computer (the kinds asked lately, and how each was last shown) is given as recent and shownLast.
+export function pageTests({ random = Math.random, recent = [], shownLast = {} } = {}) {
+  const js = source("home.js");
+  const cut = (from, to) => { const a = js.indexOf(from), b = js.indexOf(to, a); if (a < 0 || b < 0) throw new Error(`home.js's unit tests have moved (${from})`); return js.slice(a, b); };
+  const code = [
+    cut("const TEST_N = ", "const unitKey = "),
+    "const tHist = () => 'hist', tVer = () => 'ver', lsGet = (k, d) => (k === 'hist' ? RECENT : k === 'ver' ? LAST : d);",
+    cut("const rnd = ", "  // ---- marking: every box"), cut("const SUPD = ", "const mmss = "), cut("function diagGroup(", "const groupCard = "), cut("function voidRec(", "async function sendVoids("),
+    cut("const pid = ", "\n"), cut("const classYear = ", "\n"),
+    "const visible = (links, cls, published) => { const me = { cls }, D = { links }, CAT = [], inside = (id) => published.has(pid(id));", cut("function visibleLessons() {", "function status(id)"), "return visibleLessons().map((x) => x.id); };",
+    // what the page sends when a test is handed in, and what it keeps on the computer about it
+    "const result = (st) => { ", cut("const end = Date.now(), secs = Math.round(elapsed(st)", "lsSet(tHist(st.unit)"), "return res; };",
+    "({ buildTest, markParts, partsOf, showAns, rightAns, sameVal, formOK, diagGroup, voidRec, visible, fxOf, result })",
+  ].join("\n");
+  return vm.runInNewContext(`Math.random = RANDOM;\n${code}`, { RANDOM: random, RECENT: recent, LAST: shownLast, elapsed: (st) => st.elapsed });
+}
+// a published unit test page's questions, as home.js reads them
+export function pageBank(unit) {
+  const dist = new URL("../../../dist/", import.meta.url), files = JSON.parse(readFileSync(new URL("manifest.json", dist), "utf8")).files;
+  const t = readFileSync(new URL(files[`${unit.toLowerCase()}-test`].file, dist), "utf8");
+  return JSON.parse(t.slice(t.indexOf('id="bank">') + 10, t.lastIndexOf("</script>")));
+}
+// the same random numbers every time, for both
+export function dice(seed) {
+  return () => { seed = (seed + 0x6d2b79f5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+}

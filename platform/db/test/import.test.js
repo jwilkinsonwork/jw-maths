@@ -53,7 +53,7 @@ test("first import: every source row is imported, archived or rejected, and the 
   }
   assert.equal(first.tabs["My notes"].rejected, 2, "a tab Code.gs doesn't write: its rows are listed as rejected");
   assert.equal(first.tabs["Hand-in log"].source, 2);
-  assert.deepEqual(first.propertiesEntries, { entries: 20, imported: 13, rejected: 7 });
+  assert.deepEqual(first.propertiesEntries, { entries: 20, imported: 14, rejected: 6 });
   assert.ok(first.checks.length > 60 && first.checks.every((c) => c.ok), "every after-write check passes");
   // what the report says it wrote is what is in the database
   for (const t of WRITE_ORDER) assert.equal(first.tables[t].after, await count(db.admin, `select count(*) as n from ${t} where school_id = $1`, [C]), t);
@@ -108,7 +108,8 @@ test("Students tab, codes, groups; staff, permissions, settings from properties.
   assert.equal(await count(db.admin, "select count(*) as n from class_staff where school_id = $1", [C]), 1);
   assert.equal(await count(db.admin, "select count(*) as n from permissions where school_id = $1", [C]), 3);
   const keys = (await all("select scope, key from settings where school_id = $1 order by scope, key", [C])).map((s) => `${s.scope} ${s.key}`);
-  assert.deepEqual(keys, ["class dnMode", "class level", "school gapF", "school holidays", "school hours", "school offtab"]);
+  assert.deepEqual(keys, ["class dnMode", "class level", "school gapF", "school holidays", "school hours", "school lessons", "school offtab"]);
+  assert.deepEqual((await one("select value from settings where school_id = $1 and key = 'lessons'", [C])).value.map((l) => l.id), ["U5-L1", "U5-L2"], "the lessons on students' pages, which unit tests are made from");
   const err = await all("select staff_id is not null as linked, student_id from errors where school_id = $1 order by at", [C]);
   assert.deepEqual(err.map((e) => e.linked), [false, true, false]);
 });
