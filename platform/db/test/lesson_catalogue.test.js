@@ -42,7 +42,7 @@ test("reads a published lesson's version, sections, slides and question ids, and
   }
   assert.deepEqual([plain.types, plain.exitA], [{}, [null, null]], "no map in this lesson yet: nothing is guessed");
   assert.ok(Object.values(mapped.types).filter((k) => k !== null).length > 5 && mapped.exitA.some((k) => k !== null));
-  assert.ok(mapped.donow.every((d) => d === null || /^U\d+-L\d+#[12]$/.test(d[0])));
+  assert.ok(mapped.donow.every((d) => d === null || /^(Y\d+-)?U\d+-L\d+#[12]$/.test(d[0])));
   assert.equal(await saveCatalogue(db.company, lessons), 2);
   assert.deepEqual((await db.app.query("select unit, unit_title from lessons where id = 'u1-l1'")).rows[0], { unit: "U1", unit_title: "Year 8 · Sequences" });
   assert.equal(await saveCatalogue(db.company, lessons), 0, "a second run adds nothing");

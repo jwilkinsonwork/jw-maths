@@ -143,10 +143,14 @@ export function baseTabs() {
       [D("2026-12-06T09:00:00Z"), "8A1", BEA, "U5", "U5-L1", "a1", "got"],
     ],
     "Do Now sets": [
-      ["8A1", "U5-L2", D("2026-12-02T08:50:00Z"), "spaced", '[{"src":"U5-L1:dn1","why":"spaced"}]', ""],
+      ["8A1", "U5-L2", D("2026-12-02T08:50:00Z"), "mistakes", '[{"src":"U5-L1|a0-green-1","why":"mistake","ver":0,"tag":"OUR MISTAKES · U5 L1 Lesson one","was":{"st":"","shown":0,"last":0,"next":0}},null,null,null]', ""],
+      ["8A1", "u5-l3", D("2026-12-03T08:50:00Z"), "mix", '[{"src":"U5-L1|a0-gr', ""], // cut short
+      ["8A1", "U5-L4", D("2026-12-04T08:50:00Z"), "mixed", "[null,null,null,null]", ""],
     ],
     "Do Now cycle": [
-      ["8A1", "U5-L1:dn1", "Lesson one", "1", "Showing", 1, D("2026-12-02T08:50:00Z"), 40, "", D("2026-12-02T08:50:00Z")],
+      ["8A1", "U5-L1|a0-green-1", "Lesson one", "L.O.1 green Q2", "Showing", 1, D("2026-12-02T08:50:00Z"), 40, "", D("2026-12-02T08:50:00Z")],
+      ["8A1", "U5-L1|a0-red-1", "Lesson one", "L.O.1 red Q2", "", "", "", 55, "", D("2026-12-02T08:50:00Z")], // its Do Now was switched before anyone answered
+      ["8A1", "U5-L1|exA0", "Lesson one", "Exit ticket A L.O.1", "Resting?", 1, "", "", "", D("2026-12-02T08:50:00Z")],
     ],
     "Errors": [
       [D("2026-12-06T09:00:00Z"), "lesson", "v1", "Test error in a lesson", "made-up stack", "", "Test browser"],

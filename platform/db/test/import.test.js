@@ -157,6 +157,14 @@ test("Mind the Gap: levels go from 0-2 to 1-3, only 5 in a row counts as reached
   assert.equal(first.rejected.filter((r) => /70% answered/.test(r.reason)).length, 2);
 });
 
+test("Do Now: each class's Do Nows and the questions in its cycle come across, in the names the new server uses (step 4, part 6)", async () => {
+  const sets = await all("select lesson_id, mode, questions, checked_at from do_now_sets where school_id = $1 order by lesson_id", [C]);
+  assert.deepEqual(sets.map((s) => [s.lesson_id, s.mode, s.questions.map((q) => q && q.src), s.checked_at]), [["U5-L2", "mistakes", ["U5-L1|a0-green-1", null, null, null], null], ["U5-L3", "mix", [], null]], "one cut short is the lesson's own four, as today");
+  const cycle = await all("select question, status, times_shown, last_pct_wrong from do_now_cycle where school_id = $1 order by question", [C]);
+  assert.deepEqual(cycle.map((q) => [q.question, q.status, q.times_shown, Number(q.last_pct_wrong)]), [["U5-L1|a0-green-1", "Showing", 1, 40], ["U5-L1|a0-red-1", null, 0, 55]]);
+  assert.deepEqual(first.rejected.filter((r) => /^Do Now/.test(r.tab)).map((r) => [r.tab, r.row, r.reason]), [["Do Now sets", 4, "unknown kind of Do Now"], ["Do Now cycle", 4, "unknown status"]]);
+});
+
 test("strengths: imported statuses stay as they are, and an exit ticket a teacher marked can still confirm one", async () => {
   const m = await one("select status, score, state from mastery where school_id = $1 and student_id = $2", [C, ID.eli]);
   assert.deepEqual([m.status, Number(m.score), m.state.st, m.state.hist.length], ["improving", 0.8, "improving", 1]);

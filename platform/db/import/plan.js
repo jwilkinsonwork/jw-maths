@@ -673,14 +673,17 @@ export function plan({ school, exp, props = null, handinLog = null, config, bloc
     const at = need(rec, v, "Made"); if (!at) continue; rec.at = at;
     const cls = cleanCls(v.Class); if (badClass(rec, cls)) continue;
     if (!v.Lesson) { reject(rec, "no lesson"); continue; }
-    put(rec, "do_now_sets", [cls, U(v.Lesson)], { class_id: classId(cls), lesson_id: v.Lesson, mode: txt(v.Mode), questions: json(rec, v, "Questions"), made_at: at, checked_at: opt(rec, v, "Checked") });
+    if (v.Mode && !["spaced", "mistakes", "mix"].includes(v.Mode)) { reject(rec, "unknown kind of Do Now"); continue; }
+    const questions = json(rec, v, "Questions"); // cut short: the lesson's own four, as today
+    put(rec, "do_now_sets", [cls, U(v.Lesson)], { class_id: classId(cls), lesson_id: U(v.Lesson), mode: v.Mode || "spaced", questions: Array.isArray(questions) ? questions : [], made_at: at, checked_at: opt(rec, v, "Checked") });
   }
   for (const { rec, v } of rowsOf("Do Now cycle")) {
     const cls = cleanCls(v.Class); if (badClass(rec, cls)) continue;
     if (!v.Question) { reject(rec, "no question"); continue; }
+    if (v.Status && !["Showing", "Checking", "Resting", "Secured", "Done", "Reteach"].includes(v.Status)) { reject(rec, "unknown status"); continue; }
     rec.at = opt(rec, v, "Updated");
     put(rec, "do_now_cycle", [cls, v.Question], { class_id: classId(cls), question: v.Question, lesson_title: txt(v["Lesson title"]), which_question: txt(v["Which question"]),
-      status: txt(v.Status), times_shown: n(rec, v, "Times shown", true), last_shown: opt(rec, v, "Last shown"), last_pct_wrong: n(rec, v, "Last % wrong first time"),
+      status: txt(v.Status), times_shown: n(rec, v, "Times shown", true) ?? 0, last_shown: opt(rec, v, "Last shown"), last_pct_wrong: n(rec, v, "Last % wrong first time"),
       next_check: opt(rec, v, "Next check"), updated_at: rec.at });
   }
   for (const { rec, v } of rowsOf("Errors")) {

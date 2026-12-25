@@ -138,6 +138,20 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/platform_dev node scrip
 - The import writes units as `U5` (today's sheet has `u5`), and the lesson list as the school setting `lessons`.
 - `lessons.unit_title`: the unit's name, from `scripts/lesson_catalogue.js`.
 
+## Do Now for each class (build step 4, part 6)
+Server code: `platform/auth/src/doNow.js` and `doNowRules.js`.
+- `do_now_questions`: every question a Do Now can bring back from an earlier lesson, with new numbers and answers, the same for every school. `scripts/do_now_bank.js` loads them from the published bank in `dist/`. Run it every time lessons are published.
+
+```bash
+DATABASE_URL=postgres://postgres:postgres@localhost:5432/platform_dev node scripts/do_now_bank.js
+```
+
+- `do_now_sets`: one Do Now for each class and lesson, with its own copy of its questions. Imported ones have no copy, so they're read from `do_now_questions`.
+- `do_now_cycle`: where each question a class has been given again has got to: Showing, Checking, Secured, Resting, Done or Reteach.
+- `lesson_checks.do_now`: how each student did on the questions their Do Now brought back, read by the server at each save.
+- New defaults in `company_settings`: `dnMode` (`spaced`) and `dnThr` (30). A class's own come from today's class rules in the import.
+- The import refuses a Do Now or a cycle row with a mode or status today's code never writes, and lists it.
+
 ## Adding a table
 1. Add a new migration file. Give the table `school_id text not null references schools (id) on delete cascade`.
 2. Link to people with the school included: `foreign key (school_id, student_id) references students (school_id, id) on delete cascade` (classes, staff and notes the same way).

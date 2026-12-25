@@ -87,7 +87,7 @@ async function seedSchool(c, S, co) {
   await ins(c, "permissions", { school_id: sc, role: "teacher", permission: "students", allowed: true });
   await ins(c, "permissions", { school_id: sc, staff_id: leader.id, permission: "groups", allowed: false });
   await ins(c, "settings", { school_id: sc, scope: "school", key: "offtab", value: J(true) });
-  await ins(c, "settings", { school_id: sc, scope: "class", class_id: c8.id, key: "dnMode", value: J("mixed") });
+  await ins(c, "settings", { school_id: sc, scope: "class", class_id: c8.id, key: "dnMode", value: J("mix") });
   await ins(c, "settings", { school_id: sc, scope: "staff", staff_id: teacher.id, key: "pmark", value: J("box") });
 
   const students = [];
@@ -108,8 +108,8 @@ async function seedSchool(c, S, co) {
 
   // class-level rows
   await ins(c, "set_lessons", { school_id: sc, class_id: c8.id, lesson_id: "U1-L1", lesson_title: "Number grid sequences", unit: "U1", due: day(14), set_by_staff_id: teacher.id, set_at: day(1) });
-  await ins(c, "do_now_sets", { school_id: sc, class_id: c8.id, lesson_id: "U1-L2", mode: "mixed", questions: J([{ k: "dn1" }]), made_at: day(2) });
-  await ins(c, "do_now_cycle", { school_id: sc, class_id: c8.id, question: "U1-L1:dn1", lesson_title: "Number grid sequences", which_question: "1", status: "secured", times_shown: 2, last_shown: day(2), last_pct_wrong: 20, next_check: day(16), updated_at: day(2) });
+  await ins(c, "do_now_sets", { school_id: sc, class_id: c8.id, lesson_id: "U1-L2", mode: "mix", questions: J([{ src: "U1-L1|a0-green-1", why: "mistake", ver: 0, tag: "LAST LESSON · U1 L1 Number grid sequences", was: { st: "", shown: 0, last: 0, next: 0 } }, null, null, null]), made_at: day(2) });
+  await ins(c, "do_now_cycle", { school_id: sc, class_id: c8.id, question: "U1-L1|a0-green-1", lesson_title: "Number grid sequences", which_question: "L.O.1 green Q2", status: "Secured", times_shown: 2, last_shown: day(2), last_pct_wrong: 20, next_check: day(16), updated_at: day(2) });
   await ins(c, "taught", { school_id: sc, class_id: c8.id, lesson_id: "U1-L1", at: day(1) });
   await ins(c, "not_counted", { school_id: sc, class_id: c8.id, lesson_id: "U1-L4", by_staff_id: teacher.id, at: day(3) });
   const classNote = await ins(c, "notes", { school_id: sc, class_id: c8.id, text: "Homework is on the board.", needs_answer: false, sent_by_staff_id: teacher.id, sent_at: day(4) });

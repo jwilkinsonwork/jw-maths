@@ -53,7 +53,8 @@ export async function readLessons({ dist = DIST, only = null, atOnce = 6 } = {})
               ].filter((p) => p.questions.length),
               // which topic each question is about, for the strengths record and Mind the Gap. gapMap is the lesson's own:
               // {qt: {question: [L.O., kind, level]}, dn: [["U5-L7#2", kind], ...], exA and exB: [["U5-L8#1", kind], ...]}.
-              // A Do Now entry ending #0 names only a lesson, not an L.O., so it can't send anyone to Mind the Gap.
+              // A Do Now entry ending #0 names only a lesson, not an L.O., so it can't send anyone to Mind the Gap. A Year 7
+              // lesson is Y7-U6-L1 (U6-L1 is Year 8's).
               topics: (() => {
                 const G = L.gapMap || {};
                 const kind = (v) => (Number.isInteger(v) && v >= 0 ? v : null);
@@ -63,7 +64,7 @@ export async function readLessons({ dist = DIST, only = null, atOnce = 6 } = {})
                   objectives: (L.objectives || []).map((o) => texPlain(o.head)),
                   practice: Object.fromEntries(practice.map((k) => [k, objective(k)])),
                   problems: Object.fromEntries((L.cycles || []).flatMap((c, i) => (c.problem ? [[`prob${i}`, i + 1]] : []))),
-                  donow: (L.doNow || []).map((q, i) => { const m = (G.dn || [])[i]; return Array.isArray(m) && /^U\d+-L\d+#[1-9]\d*$/.test(m[0]) ? [m[0], kind(m[1])] : null; }),
+                  donow: (L.doNow || []).map((q, i) => { const m = (G.dn || [])[i]; return Array.isArray(m) && /^(Y\d+-)?U\d+-L\d+#[1-9]\d*$/.test(m[0]) ? [m[0], kind(m[1])] : null; }),
                   types: Object.fromEntries(Object.entries(G.qt || {}).filter(([k]) => /^a\d/.test(k)).map(([k, m]) => [k, kind(m[1])])),
                   exitA: (L.exitA || []).map((_, i) => kind(((G.exA || [])[i] || [])[1])),
                   exitB: (L.exitB || []).map((_, i) => kind(((G.exB || [])[i] || [])[1])),

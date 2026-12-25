@@ -299,7 +299,7 @@ What each level needs. Each rule belongs to a type of lesson section and is writ
    - It comes under today's Mind the Gap permission (`set:gap`), with the 70% right first time. If it changes, topics already on a list keep the option they were added under.
 7. **Where a topic starts, and what clears it** (J, 25 Dec 2026): a topic never starts above the student's Mind the Gap level, and in Mind the Gap it always takes 5 in a row at that level to clear, however it was added (lesson, Do Now, exit ticket or unit test). Today a topic could count as cleared before anything was answered (an Emerging target with a wrong Do Now or exit ticket; an Expected target with a hard unit test question).
    - One scale everywhere: 1 Emerging, 2 Expected, 3 Exceeding. The import moves today's "Level" (0 to 2) up by one. "Reached" already uses this scale (0 = none yet), so it stays as it is.
-8. **Not set (level 0) students** (J, 25 Dec 2026): wrong answers count only in colours up to their Mind the Gap level. Blanks never count, and a missing Exit ticket A doesn't send them. A wrong Do Now or exit ticket answer still does, as for everyone. (Today's code gives the same results.)
+8. **Not set (level 0) students** (J, 25 Dec 2026): wrong answers count only in colours up to their Mind the Gap level. Blanks never count, and a missing Exit ticket A doesn't send them. A wrong Do Now or exit ticket answer still does, as for everyone (for a Do Now question with a colour, only up to their Mind the Gap level: part 6, point 2). (Today's code gives the same results.)
 9. **Mind the Gap switched off for a student (level 0)** (J, 25 Dec 2026): their list pauses. They don't see Mind the Gap; their topics and progress are kept; nothing new is added; a topic can still come off as in point 6; and the strengths record carries on.
    - **Requirement for step 6** (J): when a teacher switches it back on, show them the topics flagged while it was off, with an option to add them to the list. So part 4 keeps those topics, with their reasons, apart from the list.
 10. **Getting back to Secure in the strengths record** (J, 25 Dec 2026): clearing a topic in Mind the Gap (5 in a row at their Mind the Gap level) a week or more after it was flagged makes it Secure. Clearing it sooner makes it Improving, until a later unit test, mark or judgement confirms it.
@@ -364,6 +364,33 @@ What each level needs. Each rule belongs to a type of lesson section and is writ
 
 *Lessons chat* (J, 25 Dec 2026): it will add the lesson list to the `properties.json` export, and the missing L.O.s, including `j-U7L1-cross`. The details are in `platform/auth/README.md`.
 
+**How part 6 works: Do Now for each class** (agreed with J as 6 questions, 25 Dec 2026; question 2 as J worded it)
+1. **Do Nows count in the strengths record,** at half a lesson's weight, and only on topics that already have other evidence. A Do Now never confirms an Improving topic. Right first time counts 1, right after more tries half, not yet 0; unanswered doesn't count. (Today they don't count.)
+   - For example, Ava got 8 out of 9 in classwork (Secure). Four weeks later she gets one Do Now question on it wrong: Developing. At a lesson's full weight it would be Needs work.
+2. **Questions above a student's level: exactly the unit test split** (J).
+   - Strengths record: a wrong answer lowers it only if the question is at or below their **lesson** level (for Not set students, their **Mind the Gap** level). A right answer always counts.
+   - Mind the Gap: a wrong answer sends them only if the question is at or below their **Mind the Gap** level. This replaces "as for everyone" for Do Nows in part 4, point 8.
+   - A question's level is its colour: Green or Bronze, Yellow or Silver, Red or Gold. **The lesson's own four Do Now questions always count** (J), and so do exit ticket questions: neither has a colour.
+   - For example, Sam is Emerging in both and gets a Red question from U5-L3 wrong. Sam's record doesn't drop, and Sam isn't sent.
+3. **A practice question used in a Do Now sends a student to Mind the Gap when it's wrong,** like any other Do Now question. (Practice in the lesson itself still doesn't.)
+4. **Only answers to that exact question move it on in the class's re-check cycle.** Today, whatever was answered in its place counts, even if the teacher had switched the Do Now since.
+5. **A Do Now stays the same once it's made.** It keeps its own copy of its questions, so publishing a lesson doesn't change one that's being used.
+6. **A leader looking doesn't make a class's Do Now.** They see "Not made yet". The class's teachers, the school admin and the class's students still make it by being the first to open it, as today.
+- **Do Now settings and the Reteach list are kept,** though Outstanding work, where they are today, is retired (J). The usual Do Now (Spaced, Our mistakes or Mix) and the class mistake percentage (30% unless changed) are set class by class by the class's teachers and the school admin, with no new permission. Every change is recorded. **Their screen comes in step 6.**
+- **A part 4 fault, fixed:** the server noted when each Do Now answer was given by its place, not by its question. After a teacher switched a Do Now, a wrong answer to the new question could be ignored if the student had cleared that topic in between.
+
+*The same as today:* how questions are chosen for Our mistakes and Mix; the cycle (right: back once after 2 weeks as a check; wrong: rests for 2 lessons, then back; still wrong after 3 times: Reteach); new numbers each time; open misconception tags come first, and are ticked off when that student gets the question right first time; one student opening a later lesson at home makes that lesson's Do Now for the class; the lesson page marks the Do Now. An unfinished Do Now never sends anyone, and a wrong one starts a topic where a wrong exit ticket does.
+
+*What follows from earlier decisions:* a class is a new class each school year, so next year's 8X2 starts a new cycle (today it would carry on last year's). The class's figures are the students in it now.
+
+*Assumed when built, for J to confirm:*
+- "Already have other evidence" is judged when the lesson's work is checked (the hand-in, the due date, or a save after that).
+- While Mind the Gap is off for a student, wrong Do Now answers are flagged with their level, as for unit tests. When it's switched back on, only those at or below their new level are shown.
+- A student who isn't in a class gets the lesson's own four questions.
+- A misconception tag given after the student's answer stays open until they next get that question right.
+
+*Lessons chat* (J, 25 Dec 2026): it will correct the Year 7 lesson names in Unit 5's Do Now map before it adds the L.O. tags ("Y7 U6 L1" is stored as `U6-L1`, which is a Year 8 lesson; it needs `Y7-U6-L1`). What the lesson pages need is in `platform/auth/README.md`.
+
 **Required before switch-over** (J, 23 Dec 2026)
 - [x] **The import brings in today's default teacher permissions even if the permissions page was never saved.** Done 23 Dec 2026. Today, school 1's teachers then have "Manage students and sign-in codes" (`students`) and Mind the Gap minimums (`set:gap`); the import now gives them exactly those, and says so in its report. If the page has been saved, exactly what was saved is imported. Other schools have no defaults, as today. It needs `properties.json`, as every permission does.
 - [x] **The import keeps the 60% pass mark at J's school.** Done 23 Dec 2026. The school gets 60%. A class with its own number on today's platform ("Mostly wrong below") keeps it. The admin and teachers can still change it. Until somebody does, it follows today's platform; after that, a later import never overwrites it.
@@ -374,7 +401,7 @@ Summary only; `src/u1lib/STATE.md` has J's full wording.
   - `level` (0–3): the standard a student must reach for a lesson to count as done; falling short sends them to Mind the Gap. 0 = Not set (nothing expected), 1 = Emerging (Green), 2 = Expected (Green and Yellow; Red only where a school or teacher switches it on), 3 = Exceeding (Yellow and Red). (Corrected 21 Dec 2026; the full rules are under "How part 3 works".) Imported from the Students tab "Level" as stored (blank = the class's level).
   - `gap_level` (0–3): the standard a student must reach to clear Mind the Gap once they've been sent there. 0 = Mind the Gap off for that student, 1 = Emerging, 2 = Expected, 3 = Exceeding. Imported from Gap targets as Target + 1; no row = 2 (Expected). Today's data has no 0: Mind the Gap can't be switched off yet; that's new-platform only.
   - They are independent: a student can be Exceeding in lessons but Emerging in Mind the Gap, or the other way round.
-- Wrong practice answers don't feed Mind the Gap; practice has its own chain (To mark → Relearn / Redo).
+- Wrong practice answers don't feed Mind the Gap; practice has its own chain (To mark → Relearn / Redo). The exception is a practice question brought back in a Do Now (J, 25 Dec 2026: part 6, point 3).
 - Relearn is the reteach step for practice questions; Redo is only for questions the teacher picks; a manual Redo wrong again goes to Relearn and stays there.
 - Unfinished work does not go in To redo. Teacher: a class grid of lesson statuses; student: a grid of complete / incomplete / not started.
 - Completion requirements per level: "How part 3 works" above (21 Dec 2026), which replaces the summary in STATE.md. The effort weights table and the 20% effort threshold are as recorded in STATE.md (15–16 Dec).
