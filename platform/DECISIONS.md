@@ -13,7 +13,7 @@ Source: the "SucceedEd multi-school spec" doc and `src/u1lib/STATE.md`.
 - The school admin grants permissions to leaders and teachers, per role or per person. A per-person grant beats the per-role one.
 - Permissions: "Manage students and sign-in codes"; "Override settings" (one switch per setting marked "if granted"). A permission can only be granted where the company hasn't locked that setting.
 - Settings chain: company default → school admin → leaders and teachers if granted. The company keeps overall control and can lock any setting.
-  - Chain settings: effort threshold (default: flag working more than 20% below the markscheme amount), practice marking mode, Mind the Gap thresholds (70% right first time, 70% answered), Relearn section thresholds, completion numbers per colour, Relearn fire mode and optional cap.
+  - Chain settings: effort threshold (default: flag working more than 20% below the markscheme amount), practice marking mode, Mind the Gap threshold (70% right first time; the 70% answered was dropped on 25 Dec 2026), Relearn section thresholds, completion numbers per colour, Relearn fire mode and optional cap.
   - School admin only: school hours, holidays, parent access, tracking when students leave the lesson.
   - Teacher: student level. Teacher per class: Do Now mode, homework due day, Relearn's final harder question.
   - Company only: lesson content, markscheme weights table, Mind the Gap level rules.
@@ -279,6 +279,7 @@ What each level needs. Each rule belongs to a type of lesson section and is writ
 **How part 4 works: the strengths record and Mind the Gap** (being agreed with J one question at a time from 23 Dec 2026; nothing is built until J OKs the full set. What's left is under "Open")
 1. **Which unfinished questions send a student to Mind the Gap** (J, 23 Dec 2026): only activity questions in the colours their level needs, and Exit ticket A (one topic for each ticket not submitted). An unfinished Do Now, practice, key words or concept check doesn't; the lesson just stays Incomplete.
 2. **Which L.O. goes on the list when a colour is short** (J, 23 Dec 2026): each L.O. that is itself below that colour's percentage. For example, with Yellow at 70% and 3 questions per L.O., a student with 3 of 3 on L.O.1 and 1 of 3 on L.O.2 gets L.O.2 only. Where a colour needs every question, any L.O. with a blank goes on. If the colour as a whole is met, neither does.
+3. **"70% answered" is dropped** (J, 25 Dec 2026): the set number per colour does that job. **"70% right first time" is measured only over the questions the student answered**, so a blank never counts as wrong. It stays strict: with 3 questions, one slip (2 of 3, 67%) sends them, even if they fixed it on a later try. Schools and teachers with permission can change the 70%.
 
 **Required before switch-over** (J, 23 Dec 2026)
 - [x] **The import brings in today's default teacher permissions even if the permissions page was never saved.** Done 23 Dec 2026. Today, school 1's teachers then have "Manage students and sign-in codes" (`students`) and Mind the Gap minimums (`set:gap`); the import now gives them exactly those, and says so in its report. If the page has been saved, exactly what was saved is imported. Other schools have no defaults, as today. It needs `properties.json`, as every permission does.
@@ -301,7 +302,6 @@ Summary only; `src/u1lib/STATE.md` has J's full wording.
 - **Rest breaks in unit tests** (step 4): a student's own unit test needs to know whether they have Rest breaks, but groups are visible only with the `groups` permission. Proposed: server code reads that one fact for that student only.
 - **What parents see of lesson statuses.** Nothing until J decides (J, 23 Dec 2026).
 - **Part 4, before it's built** (when to judge "not finished" is settled: hand-in or the due date, whichever comes first):
-  - Whether Mind the Gap's own "70% answered" number is still needed, and what "70% right first time" is out of.
   - A lesson with no due date that's never handed in would never be judged as not finished. Is that right?
   - What happens to a student sent there for not finishing who then finishes the lesson.
   - Found in today's code, 23 Dec 2026:
