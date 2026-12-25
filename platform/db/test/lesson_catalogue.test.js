@@ -30,6 +30,19 @@ test("reads a published lesson's version, sections, slides and question ids, and
     assert.deepEqual(find("activity", "yellow", 2).slice(0, 2), ["a1-yellow-0", "a1-yellow-1"]);
     assert.deepEqual(find("practice", "red").slice(0, 2), ["tp-gold-0", "tp-gold-1"]);
   }
+  // which topic each question is about, for the strengths record and Mind the Gap (part 4)
+  const [plain, mapped] = lessons.map((l) => l.content.topics);
+  for (const [l, t] of [[lessons[0], plain], [lessons[1], mapped]]) {
+    assert.equal(t.objectives.length, 2);
+    assert.ok(t.objectives.every((o) => o.length > 3 && !/[\\$]/.test(o)), "plain words");
+    const practice = l.content.parts.filter((p) => p.type === "practice").flatMap((p) => p.questions);
+    assert.deepEqual(Object.keys(t.practice).sort(), [...practice].sort());
+    assert.ok(Object.values(t.practice).every((lo) => lo === 1 || lo === 2), "every practice question has its L.O.");
+    assert.deepEqual([t.donow.length, t.exitA.length, Object.keys(t.problems).length > 0], [4, 2, true]);
+  }
+  assert.deepEqual([plain.types, plain.exitA], [{}, [null, null]], "no map in this lesson yet: nothing is guessed");
+  assert.ok(Object.values(mapped.types).filter((k) => k !== null).length > 5 && mapped.exitA.some((k) => k !== null));
+  assert.ok(mapped.donow.every((d) => d === null || /^U\d+-L\d+#[12]$/.test(d[0])));
   assert.equal(await saveCatalogue(db.company, lessons), 2);
   assert.equal(await saveCatalogue(db.company, lessons), 0, "a second run adds nothing");
   // a version recorded before the section labels existed gains them, and nothing else about it changes
@@ -37,6 +50,9 @@ test("reads a published lesson's version, sections, slides and question ids, and
   assert.equal(await saveCatalogue(db.company, lessons.map((l) => ({ ...l, content: { ...l.content, slides: [] } }))), 1);
   const again = (await db.app.query("select content from lesson_versions where lesson_id = 'u5-l1'")).rows[0].content;
   assert.deepEqual(again, lessons[1].content);
+  await db.admin.query("update lesson_versions set content = content - 'topics' where lesson_id = 'u5-l1'");
+  assert.equal(await saveCatalogue(db.company, lessons), 1, "and one recorded before the topics gains those");
+  assert.deepEqual((await db.app.query("select content from lesson_versions where lesson_id = 'u5-l1'")).rows[0].content, lessons[1].content);
   const newer = { ...lessons[0], version: "later" };
   assert.equal(await saveCatalogue(db.company, [newer]), 1);
   const v = (await db.app.query("select version from lesson_versions where lesson_id = 'u1-l1' order by version")).rows.map((r) => r.version);

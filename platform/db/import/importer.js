@@ -82,7 +82,8 @@ export async function runImport({ app, company, school, exportBuf, propertiesBuf
   report.properties = props ? { sha256: props.sha256 } : "not given";
   report.handinLog = hl ? { sha256: hl.sha256, rows: hl.rows.length } : "not given";
   report.config = cfg;
-  const doPlan = (blocked) => plan({ school, exp, props: props && props.props, handinLog: hl, config: cfg, blocked });
+  const gapTopics = new Set((await company.query("select id from gap_topics")).rows.map((r) => r.id));
+  const doPlan = (blocked) => plan({ school, exp, props: props && props.props, handinLog: hl, config: cfg, blocked, gapTopics });
   let p;
   try { p = doPlan(new Map()); } catch (e) { if (e instanceof StopError) return stop(e.message); throw e; }
 

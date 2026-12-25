@@ -1,7 +1,7 @@
 // Reads what each published lesson holds (its version, tabs, slides, question ids, and which section each question
 // belongs to) by opening the pages in dist/ in a browser, and records it in lesson_versions, so work saved from an older
 // version can still be compared later, and judged as complete or not. It only reads the pages. A version already recorded
-// is left as it was (one recorded before the section labels existed gains them); older versions are never removed.
+// is left as it was (one recorded before the section or topic labels existed gains them); older versions are never removed.
 //
 //   node scripts/lesson_catalogue.js --out catalogue.json            read every lesson into a file
 //   DATABASE_URL=... node scripts/lesson_catalogue.js                 read every lesson into the database
@@ -51,6 +51,24 @@ export async function readLessons({ dist = DIST, only = null, atOnce = 6 } = {})
                 ...[["bronze", "green"], ["silver", "yellow"], ["gold", "red"]].map(([tier, colour]) => ({ type: "practice", colour, questions: (L.tiered?.[tier] || []).map((_, n) => `tp-${tier}-${n}`) })),
                 { type: "exitA", questions: (L.exitA || []).map((_, i) => `exA${i}`) },
               ].filter((p) => p.questions.length),
+              // which topic each question is about, for the strengths record and Mind the Gap. gapMap is the lesson's own:
+              // {qt: {question: [L.O., kind, level]}, dn: [["U5-L7#2", kind], ...], exA and exB: [["U5-L8#1", kind], ...]}.
+              // A Do Now entry ending #0 names only a lesson, not an L.O., so it can't send anyone to Mind the Gap.
+              topics: (() => {
+                const G = L.gapMap || {};
+                const kind = (v) => (Number.isInteger(v) && v >= 0 ? v : null);
+                const objective = (k) => qObj(k) || null;
+                const practice = Object.values(L.tiered || {}).length ? ["bronze", "silver", "gold"].flatMap((t) => (L.tiered[t] || []).map((_, n) => `tp-${t}-${n}`)) : [];
+                return {
+                  objectives: (L.objectives || []).map((o) => texPlain(o.head)),
+                  practice: Object.fromEntries(practice.map((k) => [k, objective(k)])),
+                  problems: Object.fromEntries((L.cycles || []).flatMap((c, i) => (c.problem ? [[`prob${i}`, i + 1]] : []))),
+                  donow: (L.doNow || []).map((q, i) => { const m = (G.dn || [])[i]; return Array.isArray(m) && /^U\d+-L\d+#[1-9]\d*$/.test(m[0]) ? [m[0], kind(m[1])] : null; }),
+                  types: Object.fromEntries(Object.entries(G.qt || {}).filter(([k]) => /^a\d/.test(k)).map(([k, m]) => [k, kind(m[1])])),
+                  exitA: (L.exitA || []).map((_, i) => kind(((G.exA || [])[i] || [])[1])),
+                  exitB: (L.exitB || []).map((_, i) => kind(((G.exB || [])[i] || [])[1])),
+                };
+              })(),
             },
           }));
           if (got.lesson.toLowerCase() !== id) throw new Error(`the page says it is ${got.lesson}`);
@@ -81,8 +99,8 @@ export async function saveCatalogue(client, lessons) {
          on conflict (id) do update set unit = excluded.unit, title = excluded.title, version = excluded.version`, [l.id, l.unit, l.title, l.version]);
       added += (await client.query(
         `insert into lesson_versions (lesson_id, version, build, content) values ($1, $2, $3, $4)
-         on conflict (lesson_id, version) do update set content = lesson_versions.content || jsonb_build_object('parts', excluded.content -> 'parts')
-           where not lesson_versions.content ? 'parts'`,
+         on conflict (lesson_id, version) do update set content = lesson_versions.content || jsonb_build_object('parts', excluded.content -> 'parts', 'topics', excluded.content -> 'topics')
+           where not lesson_versions.content ?& array['parts', 'topics']`,
         [l.id, l.version, l.build, JSON.stringify(l.content)])).rowCount;
     }
     await client.query("commit");

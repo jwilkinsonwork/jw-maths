@@ -53,7 +53,7 @@ test("first import: every source row is imported, archived or rejected, and the 
   }
   assert.equal(first.tabs["My notes"].rejected, 2, "a tab Code.gs doesn't write: its rows are listed as rejected");
   assert.equal(first.tabs["Hand-in log"].source, 2);
-  assert.deepEqual(first.propertiesEntries, { entries: 18, imported: 13, rejected: 5 });
+  assert.deepEqual(first.propertiesEntries, { entries: 20, imported: 13, rejected: 7 });
   assert.ok(first.checks.length > 60 && first.checks.every((c) => c.ok), "every after-write check passes");
   // what the report says it wrote is what is in the database
   for (const t of WRITE_ORDER) assert.equal(first.tables[t].after, await count(db.admin, `select count(*) as n from ${t} where school_id = $1`, [C]), t);
@@ -68,7 +68,7 @@ test("the report lists rejected rows by tab and row, with a reason, and never na
   assert.match(why("Marks", 6), /Verdict/);
   assert.match(why("Books", 6), /student not found/);
   assert.match(why("Note replies", 4), /note isn't in the Notes tab/);
-  assert.match(why("Mastery", 4), /Student ID not found/);
+  assert.match(why("Mastery", 5), /Student ID not found/);
   assert.match(why("Mastery evidence", 4), /point to different students/);
   assert.match(why("Sign-ins", 4), /blank row/);
   const text = reportText(first) + JSON.stringify(first.rejected) + JSON.stringify(first.warnings) + JSON.stringify(first.levels);
@@ -129,6 +129,37 @@ test("hand-ins: in-progress copies, Results merged into the latest hand-in, JSON
   const arch = await all("select source, student_id from archive where school_id = $1 order by source, student_id", [C]);
   assert.deepEqual(arch.map((a) => `${a.source} ${a.student_id}`), ["Hand-in log sc0000001", "Results sc0000002"]);
   assert.equal((await one("select handwriting_path from book_questions where school_id = $1", [C])).handwriting_path, "drive:driveHw1");
+});
+
+test("Mind the Gap: levels go from 0-2 to 1-3, only 5 in a row counts as reached, and no question means hidden (J, 24-25 Dec 2026)", async () => {
+  const gaps = Object.fromEntries((await all("select * from gap where school_id = $1", [C])).map((g) => [`${g.student_id} ${g.objective}`, g]));
+  assert.equal(Object.keys(gaps).length, 4);
+  // Eli's Mind the Gap level is Emerging. Today a wrong exit ticket counts Emerging as reached; from here on they need the 5
+  const eli = gaps[`${ID.eli} U5-L1#1`];
+  assert.deepEqual([eli.in_list, eli.level, eli.reached, eli.cleared_at, eli.waiting], [true, 2, 0, null, true]);
+  assert.deepEqual(eli.reasons, { "exit-wrong": { lesson: "U5-L1", at: 1796119200000 } });
+  assert.deepEqual(eli.state, { prov: 1, tries: 1, run: 2, typ: { "2:0": [2, 1], "1:3": [0, 2] }, up: ["t:0"], seen: ["q1", "q2"], n: 4, ok: 2, last: null, cleared: false, hist: [[1796119200000, "in", "exit-wrong", 2]] });
+  // Cal's is Exceeding, with 5 in a row at Expected and then Exceeding: cleared, and still there to remove
+  const cal = gaps[`${ID.cal} U5-L2#1`];
+  assert.deepEqual([cal.in_list, cal.level, cal.reached, cal.cleared_level, cal.cleared_at.getTime(), cal.state.cleared], [true, 3, 3, 3, 1796126400000, true]);
+  assert.deepEqual(Object.keys(cal.reasons), ["donow:U5-L4"]);
+  // Dot's went back to Emerging and off the list, removed by the student
+  const dot = gaps[`${ID.dot} U5-L1#1`];
+  assert.deepEqual([dot.in_list, dot.level, dot.reached, dot.reasons, dot.waiting, dot.removed_at.getTime()], [false, 1, 1, {}, false, 1796205600000]);
+  // Bea's state was cut short: the columns are used, and nothing is made up
+  const bea = gaps[`${ID.bea} U5-L1#2`];
+  assert.deepEqual([bea.in_list, bea.level, bea.reached, Object.keys(bea.reasons).sort(), bea.added_at.toISOString()], [true, 2, 0, ["exit-wrong", "test"], "2026-12-01T10:00:00.000Z"]);
+  assert.ok(first.notes.some((n) => /^3 Mind the Gap topic\(s\) have no questions/.test(n)));
+  assert.ok(first.notes.some((n) => /^1 Mind the Gap topic\(s\) counted as reached without 5 in a row/.test(n)));
+  // "70% answered" is dropped, and said so; "70% right first time" is kept
+  assert.equal(await count(db.admin, "select count(*) as n from settings where school_id = $1 and key = 'gapD'", [C]), 0);
+  assert.equal(first.rejected.filter((r) => /70% answered/.test(r.reason)).length, 2);
+});
+
+test("strengths: imported statuses stay as they are, and an exit ticket a teacher marked can still confirm one", async () => {
+  const m = await one("select status, score, state from mastery where school_id = $1 and student_id = $2", [C, ID.eli]);
+  assert.deepEqual([m.status, Number(m.score), m.state.st, m.state.hist.length], ["improving", 0.8, "improving", 1]);
+  assert.deepEqual(Object.values(m.state.act).map((e) => e[4]), [undefined, 1, undefined], "only the one the teacher marked");
 });
 
 test("two independent settings: level from the Students tab as stored, gap_level = Gap target + 1 (no row: 2)", async () => {

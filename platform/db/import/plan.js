@@ -4,6 +4,7 @@
 // becomes the same database row (re-runs update, never duplicate). Those ids are version-5 UUIDs; nothing else makes them.
 import { createHash } from "node:crypto";
 import { TABS, HANDIN_LOG, LOAD_CLASS, GAP_LV, FIRST_SCHOOL, FIRST_SCHOOL_PERMS, clean, cleanCls, cleanName, nameKey, cleanUser, clsYear, STUDENT_ID } from "./codegs.js";
+import { gapRow, noteTeacherMarks } from "./gap.js";
 
 const GAP_DEFAULT = { gap_level: 2, gap_level_set_by_staff_id: null, gap_level_set_by_label: null, gap_level_set_at: null }; // no Gap targets row: Expected
 
@@ -113,7 +114,7 @@ function handedInFrom(stats) {
   return { version, seen: saw && typeof saw === "object" ? { [version || "unknown"]: { tabs: names(saw.tabs), questions: names(saw.questions), slides: names(saw.slides) } } : {} };
 }
 
-export function plan({ school, exp, props = null, handinLog = null, config, blocked = new Map() }) {
+export function plan({ school, exp, props = null, handinLog = null, config, blocked = new Map(), gapTopics = new Set() }) {
   const cfg = checkConfig(config);
   const yearStart = cfg.yearStart;
   const tables = {}; // table -> Map(id -> row)
@@ -300,7 +301,9 @@ export function plan({ school, exp, props = null, handinLog = null, config, bloc
       if (!exp.tabs.Classes || !exp.tabs.Classes.rows.some((x) => cleanCls(x[0]) === c)) { reject(r, "class not in the Classes tab"); continue; }
       put(r, "class_staff", [c, cleanUser(user)], { class_id: classId(c), staff_id: sid });
     }
+    const dropped = "\"70% answered\" is no longer used: the set number for each colour does that job (J, 24 Dec 2026)";
     for (const [key, value] of Object.entries(props.SETTINGS || {})) {
+      if (key === "gapD") { reject(propRec(`SETTINGS.${key}`), dropped); continue; }
       put(propRec(`SETTINGS.${key}`), "settings", ["school", "", key], { scope: "school", class_id: null, staff_id: null, key, value });
     }
     for (const [cls, rules] of Object.entries(props.CLASS_RULES || {})) {
@@ -308,6 +311,7 @@ export function plan({ school, exp, props = null, handinLog = null, config, bloc
       for (const [key, value] of Object.entries(rules || {})) {
         const r = propRec(`CLASS_RULES.${cls}.${key}`);
         if (!c || c === LOAD_CLASS) { reject(r, "no class (or the load-test class)"); continue; }
+        if (key === "gapD") { reject(r, dropped); continue; }
         put(r, "settings", ["class", c, key], { scope: "class", class_id: classId(c), staff_id: null, key, value });
       }
     }
@@ -720,11 +724,16 @@ export function plan({ school, exp, props = null, handinLog = null, config, bloc
     if (!r.id) { reject(rec, r.reason); return null; }
     return { id: r.id, class_id: cls ? classId(cls) : null };
   };
+  const marked = new Map(); // the exit tickets a teacher marked
   for (const { rec, v } of rowsOf("Mastery evidence")) {
     const at = need(rec, v, "When"); if (!at) continue; rec.at = at;
     if (!v.Objective) { reject(rec, "no objective"); continue; }
     const s = idTab(rec, v, at); if (!s) continue;
     const b = by(v.By);
+    if (/^Marked by the teacher/.test(v.Detail)) {
+      const k = `${s.id}|${v.Objective}|${v.Ref}`;
+      marked.set(k, [...(marked.get(k) || []), Date.parse(at)]);
+    }
     put(rec, "mastery_evidence", contentKey(rec.tab, v), { student_id: s.id, class_id: s.class_id, objective: v.Objective, source: txt(v.Source), got_right: n(rec, v, "Right"),
       out_of: n(rec, v, "Out of"), ref: txt(v.Ref), detail: txt(v.Detail), by_staff_id: b.staff, by_label: b.label, at });
   }
@@ -733,17 +742,22 @@ export function plan({ school, exp, props = null, handinLog = null, config, bloc
     rec.at = opt(rec, v, "Updated");
     const s = idTab(rec, v, rec.at); if (!s) continue;
     put(rec, "mastery", [s.id, v.Objective], { student_id: s.id, objective: v.Objective, title: txt(v.Title), status: txt(v.Status), score: n(rec, v, "Score"),
-      flagged_at: opt(rec, v, "Flagged"), due: opt(rec, v, "Due"), state: json(rec, v, "State"), updated_at: rec.at });
+      flagged_at: opt(rec, v, "Flagged"), due: opt(rec, v, "Due"), state: noteTeacherMarks(json(rec, v, "State"), s.id, v.Objective, marked), updated_at: rec.at });
   }
+  let hidden = 0, unfinished = 0;
   for (const { rec, v } of rowsOf("Gap")) {
     if (!v.Objective) { reject(rec, "no objective"); continue; }
     rec.at = opt(rec, v, "Updated");
     const s = idTab(rec, v, rec.at); if (!s) continue;
-    let level = null;
-    if (v.Level !== "") { level = GAP_LV.indexOf(v.Level); if (level < 0) { warn(rec, "Level isn't Emerging, Expected or Exceeding: left empty"); level = null; } }
-    put(rec, "gap", [s.id, v.Objective], { student_id: s.id, objective: v.Objective, in_list: flag(rec, v, "In"), level, reached: n(rec, v, "Reached", true),
-      reasons: v.Reasons === "" ? [] : v.Reasons.split(",").map((x) => x.trim()).filter(Boolean), state: json(rec, v, "State"), updated_at: rec.at });
+    if (v.Level !== "" && !GAP_LV.includes(v.Level)) warn(rec, "Level isn't Emerging, Expected or Exceeding: left empty");
+    const gapLevel = T("students").get(s.id)?.gap_level ?? 2, listed = flag(rec, v, "In");
+    const row = gapRow({ listed, level: v.Level, reasons: v.Reasons, state: json(rec, v, "State"), updated: rec.at ? Date.parse(rec.at) : null }, { gapLevel, hasQuestions: gapTopics.has(v.Objective) });
+    if (row.waiting) hidden++;
+    if (listed && gapLevel && !row.cleared_at && n(rec, v, "Reached", true) >= gapLevel) unfinished++;
+    put(rec, "gap", [s.id, v.Objective], { student_id: s.id, objective: v.Objective, ...row, updated_at: rec.at });
   }
+  if (hidden) notes.push(`${hidden} Mind the Gap topic(s) have no questions in the database yet, so students won't see them. Load them with scripts/gap_banks.js.`);
+  if (unfinished) notes.push(`${unfinished} Mind the Gap topic(s) counted as reached without 5 in a row. They now need finishing: tell students at the switch-over (J, 25 Dec 2026).`);
 
   // Company actions -> company_log (written under the run's company opening); a student named in the details is linked
   for (const { rec, v } of rowsOf("Company actions")) {

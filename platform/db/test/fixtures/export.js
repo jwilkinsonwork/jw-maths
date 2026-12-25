@@ -167,14 +167,21 @@ export function baseTabs() {
       [D("2026-12-01T10:00:00Z"), ID.bea, "8A1", BEA, "U5-L1#1", "exit", 1, 1, "E:U5-L1:exA1", "Exit ticket A", "teacherc"],
       [D("2026-12-01T10:00:00Z"), "8A2|foxhollow, gus", "8A2", GUS, "U5-L1#1", "lesson", 1, 2, "L:U5-L1", "", GUS],
       [D("2026-12-01T10:00:00Z"), ID.bea, "8A1", ELI, "U5-L1#1", "exit", 1, 1, "E:U5-L1:exA1", "", "teacherc"],
+      [D("2026-12-02T10:00:00Z"), ID.eli, "8A1", ELI, "U5-L1#1", "exit", 1, 1, "E:U5-L1:exA0", "Marked by the teacher: pass", "teacherc"],
     ],
     "Mastery": [
       [ID.bea, "8A1", BEA, "U5-L1#1", "Number grid columns", "developing", 0.6, "", "", D("2026-12-01T10:00:00Z"), '{"st":"developing"}'],
       ["8A2|foxhollow, gus", "8A2", GUS, "U5-L1#1", "Number grid columns", "developing", 0.5, "", "", D("2026-12-01T10:00:00Z"), "{}"],
+      [ID.eli, "8A1", ELI, "U5-L1#1", "Number grid columns", "improving", 0.8, D("2026-11-20T10:00:00Z"), "", D("2026-12-02T10:00:00Z"), JSON.stringify({ act: { "H:U5-L1#1": [1795168800000, "lesson", 3, 5], "E:U5-L1:exA0": [Date.parse("2026-12-02T10:00:00Z"), "exit", 1, 1], "E:U5-L1:exB0": [1795168800000, "exitB", 1, 1] }, st: "improving", s: 0.8, flag: 1795168800000, due: 0, res: 0, hist: [[1795168800000, "needs", "lesson", 0.4]] })],
       ["s99999999", "8A1", "Nobody, Known", "U5-L1#1", "Number grid columns", "none", "", "", "", D("2026-12-01T10:00:00Z"), "{}"],
     ],
     "Gap": [
       [ID.bea, "8A1", BEA, "U5-L1#2", "yes", "Expected", 1, "exit, test", D("2026-12-01T10:00:00Z"), '{"in":1}'],
+      // Eli's target is Emerging: today a wrong exit ticket starts at Expected and counts Emerging as reached, so it can be removed at once
+      [ID.eli, "8A1", ELI, "U5-L1#1", "yes", "Expected", 1, "exit", D("2026-12-02T10:00:00Z"), JSON.stringify({ in: 1, why: { exit: "U5-L1" }, lv: 1, got: 1, prov: 1, tries: 1, run: 2, typ: { "1:0": [2, 1], "0:3": [0, 2] }, up: ["t:0"], seen: ["q1", "q2"], n: 4, ok: 2, at: 1796205600000, rm: 0, hist: [[1796119200000, "in", "exit", 1]] })],
+      // Cal's is Exceeding: 5 in a row at each level, then not removed yet
+      [ID.cal, "8A1", CAL, "U5-L2#1", "yes", "Exceeding", 3, "dn", D("2026-12-03T10:00:00Z"), JSON.stringify({ in: 1, why: { dn: "U5-L4" }, lv: 2, got: 3, prov: 0, tries: 0, run: 0, typ: {}, up: [], seen: [], n: 11, ok: 10, at: 1796119200000, rm: 0, hist: [[1796119200000, "in", "dn", 1], [1796122800000, "up", "", 1], [1796126400000, "up", "", 2]] })],
+      [ID.dot, "8A1", DOT, "U5-L1#1", "no", "Emerging", 1, "", D("2026-12-03T10:00:00Z"), JSON.stringify({ in: 0, why: {}, lv: 1, got: 1, prov: 0, tries: 0, run: 0, typ: {}, up: [], seen: [], n: 5, ok: 5, at: 1796119200000, rm: 1796205600000, hist: [[1796119200000, "in", "lesson", 0], [1796122800000, "up", "", 0], [1796205600000, "removed", "student", 1]] })],
     ],
     "Company actions": [
       [D("2026-12-06T09:00:00Z"), "rename", `cls: 8A1; name: ${BEA}; to: ${BEA}`, "done"],
@@ -207,8 +214,8 @@ export function propsObject() {
     ],
     PERMS: { roles: { teacher: { students: 1, "set:gap": 1 }, admin: { students: 1 } }, people: { leaderc: { "set:gap": 1 }, ghost: { students: 1 } } },
     CLASS_OWNERS: { "8A1": "teacherc", "9Z9": "teacherc", "8A2": "ghost" },
-    SETTINGS: { offtab: true, gapF: 65, hours: { 1: ["08:30", "15:30"] } },
-    CLASS_RULES: { "8A1": { level: 2, dnMode: "mix" } },
+    SETTINGS: { offtab: true, gapF: 65, gapD: 80, hours: { 1: ["08:30", "15:30"] } },
+    CLASS_RULES: { "8A1": { level: 2, dnMode: "mix", gapD: 60 } },
     HOLIDAYS: [{ from: "2026-12-19", to: "2027-01-04", name: "Christmas" }],
     LESSON_LINKS: "[]",
   };
