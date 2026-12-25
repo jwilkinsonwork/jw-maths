@@ -154,6 +154,14 @@ test("a wrong answer above their lesson level leaves strengths alone; a right on
   assert.equal((await s.evidence(2)).reduce((n, e) => n + e.right, 0), hard, "Expected, hard ones right: they count");
 });
 
+test("a student with no lesson level: wrong answers count in strengths up to their Mind the Gap level", async () => {
+  await s.levels(1, 0, 2);
+  const r = await s.sit(1, () => false), asked = (await s.testRow(r.test)).questions.filter((q) => q.lo), marks = (level) => asked.filter((q) => q.level <= level).reduce((n, q) => n + q.marks, 0);
+  const evidence = await s.evidence(1);
+  assert.deepEqual([evidence.reduce((n, e) => n + e.out, 0), evidence.reduce((n, e) => n + e.right, 0)], [marks(2), 0], "easy and medium, not hard");
+  assert.ok(marks(3) > marks(2) && Object.keys(await s.list(1)).length > 0);
+});
+
 test("blank answers in a test that's handed in are wrong in both records", async () => {
   await s.levels(1, 3, 3);
   const r = await s.sit(1, () => null);

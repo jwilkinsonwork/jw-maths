@@ -137,7 +137,7 @@ export const recordTest = (t, studentId, testId) => quietly(t, studentId, `unit 
   const rows = await gapRows(db, studentId, topics), known = await topicsWithQuestions(db, topics), titles = await titlesOf(db, topics);
   const past = (topic) => { const cleared = rows.get(topic)?.clearedAt; return !!cleared && at <= cleared; }; // handed in offline, before they cleared it
 
-  await addAll(t, studentId, testEvidence(test.id, asked.map((q) => ({ ...q, title: titles.get(q.topic) })), p.level).map((e) => ({ ...e, t: at, past: past(e.topic) })));
+  await addAll(t, studentId, testEvidence(test.id, asked.map((q) => ({ ...q, title: titles.get(q.topic) })), { level: p.level, gapLevel: p.gap_level }).map((e) => ({ ...e, t: at, past: past(e.topic) })));
   for (const topic of topics) {
     const g = rows.get(topic) || newRow(), wrong = asked.filter((q) => q.topic === topic && q.got < q.marks).map((q) => ({ level: q.level, up: SLOT.test(q.slot) ? [`s:${q.slot}`] : [] }));
     const found = past(topic) ? null : testFinding(g, test.id, wrong, p.gap_level);

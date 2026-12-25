@@ -345,12 +345,20 @@ What each level needs. Each rule belongs to a type of lesson section and is writ
 6. **Blank answers** in a test that's handed in are wrong in both records, as today. The page warns first.
 7. **Questions above a student's level** (J). Every question counts in the test's score. For the records, each wrong answer is judged against the right level:
    - Strengths record: a wrong answer lowers it only if the question is at or below their **lesson** level. A right answer always counts.
+   - A student with no lesson level (Not set) is judged by their Mind the Gap level instead, as for lessons (part 4, point 8).
    - Mind the Gap: a wrong answer sends them only if the question is at or below their **Mind the Gap** level.
    - For example, an Exceeding student with Mind the Gap at Emerging gets a hard question wrong. It lowers their strengths record (hard is within Exceeding), but doesn't send them to Mind the Gap (hard is above Emerging).
 8. **Changing class:** tests follow the student. Attempts carry on from where they were, and the new teacher sees them. A class's figures are the students in it now. A student who has left drops out of them; their tests are kept.
 9. **"Revise first"** on the start page points to Mind the Gap instead ("You have 6 topics to work on in this unit"). In the staff table, "Mistakes revised" becomes the topics each student still has to clear.
 10. **Questions with no L.O.** count in the score only, until the lessons chat adds the L.O.s. Problems on more than one topic count in the score only, as today.
 11. **Parents** see lesson statuses, "Excused" included: point 15 of part 3. They don't see unit tests, as today.
+
+*Agreed once part 5 was built* (J, 25 Dec 2026)
+- A harder question with only some of its marks (such as 2 of 3) isn't fully right, so above the student's level it's left out of the strengths record.
+- While Mind the Gap is off for a student, wrong test answers are flagged as in part 4. When it's switched back on, only those at or below their new Mind the Gap level are shown.
+- A test handed in offline, which the server stopped because the student then started another, counts if it was handed in before the new one started.
+- Leaving a test while offline is dated by the same rule as an offline hand-in.
+- Staff see "Started a new test" as the reason when that's why a test stopped.
 
 *The same as today:* 15 questions (5 easy, 6 medium, 4 hard); aim for 30 minutes, with both scores kept; any number of attempts; a calculator choice from Year 10; leaving stops the test, with no score, and it feeds neither record; the message about steps after two tests; practising planning isn't recorded; teachers see their own classes, leaders and the school admin see all.
 
@@ -373,13 +381,6 @@ Summary only; `src/u1lib/STATE.md` has J's full wording.
 
 ## Open (not decided)
 - **How the old files leave Drive** (books, handwriting, lesson saves): to agree before that part is built.
-- **Unit tests and students with no lesson level (Not set).** Nothing is at or below "Not set", so as J's rule is written, a wrong test answer never lowers their strengths record and a right one still raises it. Built that way for now. Proposed: judge them by their Mind the Gap level instead, as part 4's point 8 does for lessons.
-- **Unit test details for J to confirm.** Built this way, not yet agreed:
-  - A harder question with some of its marks (such as 2 of 3) isn't fully right, so above the student's lesson level it's left out of the strengths record.
-  - While Mind the Gap is off for a student, wrong test answers are flagged as in part 4. When it's switched back on, only those at or below their new Mind the Gap level are shown.
-  - A test handed in offline, which the server stopped because the student then started another, counts if it was handed in before the new one started.
-  - Leaving a test while offline is dated by the same rule as an offline hand-in.
-  - Staff see "Started a new test" as the reason when that's why a test stopped.
 - **Work from before the switch-over.** Nothing due before it is checked for Mind the Gap or strengths until J decides (J, 25 Dec 2026: leave for the switch-over planning). When the old lesson saves are moved, they'd be judged once by the new rules, at the level each student has then. Until they're moved, those lessons show as "unknown".
 - Product name and domain (FigurEd: trademark and domain check).
 - **Supply staff without a school account** (J, 21 Dec 2026): how they sign in. Today only staff with an account in the school's own Google Workspace or Microsoft tenant can.

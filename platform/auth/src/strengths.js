@@ -88,11 +88,12 @@ export function lessonEvidence(lesson, r, objectives = [], counts = () => true) 
 }
 
 // What a unit test says about each topic: its marks. asked: [{ topic, title, level, marks, got }]. A question that wasn't
-// fully right counts only if it's at or below the student's lesson level; one that was always counts (J, 25 Dec 2026).
-export function testEvidence(id, asked, lessonLevel) {
-  const out = [];
+// fully right counts only if it's at or below the student's lesson level, or their Mind the Gap level if they have no lesson
+// level (Not set), as for lessons; one that was always counts (J, 25 Dec 2026).
+export function testEvidence(id, asked, { level, gapLevel }) {
+  const out = [], highest = level || gapLevel;
   for (const [topic, all] of Map.groupBy(asked, (q) => q.topic)) {
-    const qs = all.filter((q) => q.got >= q.marks || q.level <= lessonLevel), sum = (k) => qs.reduce((n, q) => n + q[k], 0);
+    const qs = all.filter((q) => q.got >= q.marks || q.level <= highest), sum = (k) => qs.reduce((n, q) => n + q[k], 0);
     if (qs.length) out.push({ topic, title: qs[0].title, source: "test", right: sum("got"), out: sum("marks"), ref: `T:${id}:${topic}`, detail: `Unit test: ${sum("got")} of ${sum("marks")} marks (${qs.length} question${qs.length === 1 ? "" : "s"})` });
   }
   return out;

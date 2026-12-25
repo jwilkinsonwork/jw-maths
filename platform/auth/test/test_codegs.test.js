@@ -59,7 +59,7 @@ test("the strengths record and Mind the Gap, for a student at Exceeding in both,
     // agreed differences: a question with no L.O. (today "the lesson as a whole", #0) or a wrong one is in the score only
     const items = details.map(({ ...d }) => d).filter((d) => d.l === "X" || d.o);
     const theirs = plain(today.mastFromTest("t1", T, items)), asked = x.questions.flatMap((q, n) => (q.lesson && q.lo ? [{ topic: `${q.lesson}#${q.lo}`, title: "", level: q.level, marks: q.marks, got: details[n].got, slot: q.kind.split("|")[1] }] : []));
-    const ours = testEvidence("t1", asked, 3).map((e) => ({ obj: e.topic, src: e.source, right: e.right, out: e.out, ref: e.ref, t: T, detail: e.detail }));
+    const ours = testEvidence("t1", asked, { level: 3, gapLevel: 3 }).map((e) => ({ obj: e.topic, src: e.source, right: e.right, out: e.out, ref: e.ref, t: T, detail: e.detail }));
     assert.deepEqual(ours, theirs.map(({ obj, src, right: r, out, ref, t, detail }) => ({ obj, src, right: r, out, ref, t, detail })));
     topics += ours.length;
 
@@ -80,7 +80,7 @@ test("the strengths record and Mind the Gap, for a student at Exceeding in both,
 test("J's rule for harder questions: strengths by lesson level, Mind the Gap by Mind the Gap level", () => {
   const q = (level, got, marks = 1) => ({ topic: "U5-L1#1", title: "T", level, marks, got });
   const [easy, medium, hard] = [1, 2, 3];
-  const strength = (qs, level) => { const [e] = testEvidence("t1", qs, level); return e ? [e.right, e.out] : null; };
+  const strength = (qs, level, gapLevel = 3) => { const [e] = testEvidence("t1", qs, { level, gapLevel }); return e ? [e.right, e.out] : null; };
   // his example: Exceeding, with Mind the Gap at Emerging, gets a hard question wrong
   assert.deepEqual(strength([q(hard, 0)], 3), [0, 1], "it lowers their strengths record");
   assert.equal(testFinding(newRow(), "t1", [{ level: hard, up: [] }], 1), null, "and doesn't send them to Mind the Gap");
@@ -90,7 +90,11 @@ test("J's rule for harder questions: strengths by lesson level, Mind the Gap by 
   assert.deepEqual(strength([q(medium, 0), q(hard, 1)], 1), [1, 1]);
   assert.deepEqual(strength([q(medium, 1, 2)], 2), [1, 2], "some of the marks, at their level: as today");
   assert.equal(strength([q(hard, 2, 3)], 2), null, "some of the marks, above their level: not fully right, so it's left out");
-  assert.deepEqual(strength([q(easy, 0), q(easy, 1)], 0), [1, 1], "no lesson level set: nothing's at or below it, so only right answers count");
+  // no lesson level set: their Mind the Gap level decides, and only then
+  assert.deepEqual(strength([q(easy, 0), q(medium, 0), q(hard, 0)], 0, 2), [0, 2]);
+  assert.deepEqual(strength([q(easy, 0), q(medium, 0), q(hard, 1)], null, 1), [1, 2], "a right one still always counts");
+  assert.deepEqual(strength([q(easy, 0), q(medium, 0)], 1, 3), [0, 1], "with a lesson level, the Mind the Gap level makes no difference");
+  assert.deepEqual(strength([q(easy, 0), q(easy, 1)], 0, 0), [1, 1], "Mind the Gap off as well: nothing's at or below either, so only right answers count");
   assert.equal(testFinding(newRow(), "t1", [{ level: medium, up: [] }, { level: easy, up: ["s:0-green-0"] }], 2).level, 1, "they start at the lowest one they got wrong");
   assert.deepEqual(testFinding(newRow(), "t1", [{ level: hard, up: ["a"] }, { level: medium, up: ["b"] }], 2), { why: "test:t1", level: 2, prov: false, up: ["b"] });
 });
