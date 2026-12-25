@@ -287,11 +287,16 @@ What each level needs. Each rule belongs to a type of lesson section and is writ
    - A lesson with no due date is judged only when it's handed in.
 5. **Lessons never opened, and excused students** (J, 25 Dec 2026):
    - A student who was absent and never opened the lesson isn't sent to Mind the Gap for it. It stays "Not started".
-   - If they first open it after the due date, they get their own due date, 8am the next Monday after they first open it, and they see it. (Assumed, to confirm: it skips holidays like the automatic date.)
+   - If they first open it after the due date, they get their own due date, 8am the next Monday after they first open it, and they see it. It skips holidays, like the automatic date.
    - Opening the lesson and answering nothing is unfinished work, so it counts.
    - An excused student isn't sent for unfinished work. Wrong answers still count.
-   - **Requirement for step 5** (J): a student who was in the live lesson counts as having opened it, even if they never did, so they can't avoid Mind the Gap by not starting.
+   - **Requirement for step 5** (J): a student who was in the live lesson counts as having opened it, even if they never did, so they can't avoid Mind the Gap by not starting. The live view only knows a student is there because their lesson page is open, so **teachers mark who's absent**. Reading the school's own register (such as SIMS or Arbor) is a later option.
    - Lessons chat: the lesson page tells the server when it's opened (today it saves only once something changes).
+6. **A student who finishes after being sent for not finishing** (J, 25 Dec 2026): a setting that schools and teachers can change.
+   - Default: the topic comes off by itself once every reason for it has gone. Saved work is enough; no second hand-in. If finishing leaves them under 70% right first time, the topic stays for that. A topic that also has another reason (for example a wrong Do Now answer) stays for that one.
+   - The other option, "stays until cleared": the topic stays until they reach their Mind the Gap level in it, even if they then finish the lesson.
+   - Wrong answers always have to be cleared, whichever option is chosen.
+   - Assumed, to confirm: it comes under today's Mind the Gap permission (`set:gap`), with the 70% right first time; and topics already on a list keep the option they were added under.
 
 **Required before switch-over** (J, 23 Dec 2026)
 - [x] **The import brings in today's default teacher permissions even if the permissions page was never saved.** Done 23 Dec 2026. Today, school 1's teachers then have "Manage students and sign-in codes" (`students`) and Mind the Gap minimums (`set:gap`); the import now gives them exactly those, and says so in its report. If the page has been saved, exactly what was saved is imported. Other schools have no defaults, as today. It needs `properties.json`, as every permission does.
@@ -310,12 +315,10 @@ Summary only; `src/u1lib/STATE.md` has J's full wording.
 
 ## Open (not decided)
 - **How the old files leave Drive** (books, handwriting, lesson saves): to agree before that part is built.
-- **Mind the Gap's per-objective level**: the Gap tab's "Level" and "Reached" (`gap.level`, `gap.reached`) are imported on Code.gs's own internal scale (0 Emerging, 1 Expected, 2 Exceeding), one below `gap_level`'s numbers. To align when Mind the Gap's server code is built (step 4).
+- **Mind the Gap's per-objective level** (part 4). Today's "Level" (`gap.level`) is one below `gap_level`'s numbers (0 Emerging, 1 Expected, 2 Exceeding). "Reached" (`gap.reached`) already matches them (0 none, 1 Emerging, 2 Expected, 3 Exceeding; checked 25 Dec 2026), so only Level needs moving up by one. Also open: where a topic starts when the question they got wrong is above the student's Mind the Gap level. Today it can count as cleared before they've answered anything.
 - **Rest breaks in unit tests** (step 4): a student's own unit test needs to know whether they have Rest breaks, but groups are visible only with the `groups` permission. Proposed: server code reads that one fact for that student only.
 - **What parents see of lesson statuses.** Nothing until J decides (J, 23 Dec 2026).
-- **Who was in the room for a live lesson** (step 5; needed for part 4, point 5): today the live view only knows a student is there because their lesson page is open. A student in the room who never opens it looks the same as an absent one, so J's requirement needs another way to tell them apart.
 - **Part 4, before it's built** (when to judge "not finished" is settled: hand-in or the due date, whichever comes first):
-  - What happens to a student sent there for not finishing who then finishes the lesson.
   - Found in today's code, 23–25 Dec 2026:
     - Level 0 (Not set) students: their answers still feed Mind the Gap, but no colours are needed at that level.
     - What happens to a student's topics when Mind the Gap is switched off for them (`gap_level` 0).
