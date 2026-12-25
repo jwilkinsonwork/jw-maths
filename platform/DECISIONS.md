@@ -383,8 +383,8 @@ What each level needs. Each rule belongs to a type of lesson section and is writ
 
 *What follows from earlier decisions:* a class is a new class each school year, so next year's 8X2 starts a new cycle (today it would carry on last year's). The class's figures are the students in it now.
 
-*Assumed when built, for J to confirm:*
-- "Already have other evidence" is judged when the lesson's work is checked (the hand-in, the due date, or a save after that).
+*Agreed once part 6 was built* (J, 25 Dec 2026)
+- "Already have other evidence" (point 1) is judged when the lesson's work is checked (the hand-in, the due date, or a save after that).
 - While Mind the Gap is off for a student, wrong Do Now answers are flagged with their level, as for unit tests. When it's switched back on, only those at or below their new level are shown.
 - A student who isn't in a class gets the lesson's own four questions.
 - A misconception tag given after the student's answer stays open until they next get that question right.
