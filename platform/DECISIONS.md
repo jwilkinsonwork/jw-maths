@@ -285,6 +285,13 @@ What each level needs. Each rule belongs to a type of lesson section and is writ
    - **Students see the automatic date as their due date, just like a set one.** Today the student's page only knows the dates of set lessons.
    - Teachers can change or remove the due date on any lesson, set or automatic.
    - A lesson with no due date is judged only when it's handed in.
+5. **Lessons never opened, and excused students** (J, 25 Dec 2026):
+   - A student who was absent and never opened the lesson isn't sent to Mind the Gap for it. It stays "Not started".
+   - If they first open it after the due date, they get their own due date, 8am the next Monday after they first open it, and they see it. (Assumed, to confirm: it skips holidays like the automatic date.)
+   - Opening the lesson and answering nothing is unfinished work, so it counts.
+   - An excused student isn't sent for unfinished work. Wrong answers still count.
+   - **Requirement for step 5** (J): a student who was in the live lesson counts as having opened it, even if they never did, so they can't avoid Mind the Gap by not starting.
+   - Lessons chat: the lesson page tells the server when it's opened (today it saves only once something changes).
 
 **Required before switch-over** (J, 23 Dec 2026)
 - [x] **The import brings in today's default teacher permissions even if the permissions page was never saved.** Done 23 Dec 2026. Today, school 1's teachers then have "Manage students and sign-in codes" (`students`) and Mind the Gap minimums (`set:gap`); the import now gives them exactly those, and says so in its report. If the page has been saved, exactly what was saved is imported. Other schools have no defaults, as today. It needs `properties.json`, as every permission does.
@@ -306,10 +313,10 @@ Summary only; `src/u1lib/STATE.md` has J's full wording.
 - **Mind the Gap's per-objective level**: the Gap tab's "Level" and "Reached" (`gap.level`, `gap.reached`) are imported on Code.gs's own internal scale (0 Emerging, 1 Expected, 2 Exceeding), one below `gap_level`'s numbers. To align when Mind the Gap's server code is built (step 4).
 - **Rest breaks in unit tests** (step 4): a student's own unit test needs to know whether they have Rest breaks, but groups are visible only with the `groups` permission. Proposed: server code reads that one fact for that student only.
 - **What parents see of lesson statuses.** Nothing until J decides (J, 23 Dec 2026).
+- **Who was in the room for a live lesson** (step 5; needed for part 4, point 5): today the live view only knows a student is there because their lesson page is open. A student in the room who never opens it looks the same as an absent one, so J's requirement needs another way to tell them apart.
 - **Part 4, before it's built** (when to judge "not finished" is settled: hand-in or the due date, whichever comes first):
   - What happens to a student sent there for not finishing who then finishes the lesson.
   - Found in today's code, 23–25 Dec 2026:
-    - A student who never opened the lesson (for example, absent) when the due date passes: do all its topics go on their list? And an excused student?
     - Level 0 (Not set) students: their answers still feed Mind the Gap, but no colours are needed at that level.
     - What happens to a student's topics when Mind the Gap is switched off for them (`gap_level` 0).
     - How a topic that needs work gets back to Secure. Today that takes a right answer the student can't mark for themselves, a week or more later, and Revise's checks (retired) were one of the main ones. Mind the Gap answers don't count towards strengths today.
