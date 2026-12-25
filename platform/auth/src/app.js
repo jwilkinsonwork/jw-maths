@@ -12,6 +12,7 @@ import * as settings from "./settings.js";
 import * as gap from "./gap.js";
 import * as strengths from "./strengths.js";
 import * as due from "./due.js";
+import * as doNow from "./doNow.js";
 import * as tests from "./tests.js";
 import * as testViews from "./testViews.js";
 
@@ -52,6 +53,12 @@ export function buildApp({ db, auth, files, config = {}, sleep, now }) {
     "/due/student": schoolRequest(school, due.student),
     "/due/class": schoolRequest(school, due.classView),
     "/due/change": schoolRequest(school, due.change, { post: true }),
+    "/do-now": schoolRequest(school, doNow.get, { post: true }),
+    "/do-now/change": schoolRequest(school, doNow.change, { post: true }),
+    "/do-now/class": schoolRequest(school, doNow.classView),
+    "/do-now/retaught": schoolRequest(school, doNow.retaught, { post: true }),
+    "/do-now/settings": schoolRequest(school, settings.doNowView),
+    "/do-now/settings/change": schoolRequest(school, settings.doNowChange, { post: true }),
     "/test/units": schoolRequest(school, tests.units),
     "/test/start": schoolRequest(school, tests.start, { post: true }),
     "/test/save": schoolRequest(school, tests.save, { post: true }),

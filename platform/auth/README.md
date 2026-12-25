@@ -24,6 +24,7 @@ Today's live sign-in (Code.gs) and the root `firebase.json` are untouched: this 
 - `src/completion.js`: when a lesson counts as complete; `src/settings.js`: the settings chain for its numbers (step 4, part 3; below).
 - `src/checks.js`: when work is checked for the strengths record and Mind the Gap; `src/reading.js`: how each question went; `src/strengths.js`, `src/gapRules.js` and `src/gap.js`: the two records; `src/gapMarking.js`: marking an answer; `src/due.js`: due dates (step 4, part 4; below).
 - `src/tests.js`: a student's unit tests; `src/testViews.js`: what staff see of them; `src/testBuild.js`: picking the questions; `src/testMarking.js` and `src/testResults.js`: marking, and what the marks say (step 4, part 5; below).
+- `src/doNow.js`: each class's Do Now; `src/doNowRules.js`: choosing its questions and the re-check cycle (step 4, part 6; below).
 - `src/files.js`: Cloud Storage, one folder per school. `storage.rules` closes it to everyone but server code.
 - `public/index.html`: a plain test page that works on the emulator only. Its wording is a placeholder.
 - `test/`: the tests below.
@@ -127,7 +128,7 @@ Decisions: `platform/DECISIONS.md`, "How part 4 works". A topic is one L.O. of o
 - `why` is a list of `{ why, lesson, at }`. The screen puts it into words (J's example: "wrong exit ticket, U5-L3"). `why` is one of: `exit-wrong`, `exit-missing`, `wrong-green`, `wrong-yellow`, `wrong-red`, `unfinished-green`, `unfinished-yellow`, `unfinished-red`, `donow:<lesson>` or `test:<id>`.
 - **When work is checked:** at the hand-in or when the due date passes, whichever is first, then at every save. No job runs at the due date. The check is made, as at that moment, before the next save replaces the work and before anyone reads a list or a record.
 - **`schools.due_checks_from` must be set at the switch-over.** While it's empty, no work is checked at a due date, only at a hand-in. Dates before it are never acted on.
-- **After every publish,** run `platform/db/scripts/lesson_catalogue.js`, `gap_banks.js` and `test_banks.js`. Work from a version that isn't in the catalogue is saved, and checked once the version is there. A unit's hidden topics appear once its questions are loaded.
+- **After every publish,** run `platform/db/scripts/lesson_catalogue.js`, `gap_banks.js`, `test_banks.js` and `do_now_bank.js`. Work from a version that isn't in the catalogue is saved, and checked once the version is there. A unit's hidden topics appear once its questions are loaded.
 - A problem while checking never stops a save. The company gets one error a day, and the work is checked again when the list or record is next read.
 - Loading a lesson also gives `due`, and counts as opening it.
 - **Code that saves a mark (step 9) or excuses a student (step 6) must empty `lesson_checks.save_no`** for that lesson. It's then checked again before anyone next reads the list or the record.
@@ -136,7 +137,8 @@ Decisions: `platform/DECISIONS.md`, "How part 4 works". A topic is one L.O. of o
 
 **What the lesson pages need** (lessons chat)
 - Beside the due date: "Due [date]. Your work will be checked then, even if you haven't handed it in."
-- An L.O. on each built-in Do Now question, in the lesson's `gapMap.dn`: `["U4-L12#1", 0]` (the topic, then the kind of question, or -1). `#0` names no L.O., so a wrong answer can't send anyone. 11 of the 432 have one now.
+- An L.O. on each built-in Do Now question, in the lesson's `gapMap.dn`: `["U4-L12#1", 0]` (the topic, then the kind of question, or -1). `#0` names no L.O., so a wrong answer can't send anyone or count in strengths. 11 of the 432 have one now.
+- **Before that, the Year 7 names** (J, 25 Dec 2026): in Unit 5's map, 129 questions from Year 7 lessons have Year 8 names. "Y7 U6 L1 Algebraic expressions" is `U6-L1`, which is Year 8's "Parts and wholes". They need `Y7-U6-L1`. The server already accepts that; those topics stay hidden until they have Mind the Gap questions.
 
 ## Unit tests (step 4, part 5)
 Decisions: `platform/DECISIONS.md`, "How part 5 works". All addresses start `/api/test`.
@@ -179,6 +181,33 @@ Decisions: `platform/DECISIONS.md`, "How part 5 works". All addresses start `/ap
   - `restBreaks` decides whether the warning says a test will stop or pause;
   - point "Revise first" to Mind the Gap, using `toClear`, and take the marking, the question banks and the "last time" lists out of the page.
 - The staff page's Unit tests tab uses `/class`, `/student` and `/attempt`, with "topics still to clear" in place of "Mistakes revised", and "Started Tue 10:05, not finished" for an open test.
+
+## Do Now for each class (step 4, part 6)
+Decisions: `platform/DECISIONS.md`, "How part 6 works". A question is `U5-L3|a0-green-1`: its lesson, then its id there.
+
+| Request | Who | Sends | Gets |
+|---|---|---|---|
+| `POST /api/do-now` | student; the class's teachers, leaders, the school admin | `lesson`, `cls` (staff only) | `cls`, `made`, `mode`, `def` (the class's usual), and `qs`: for each of the four, `null` (the lesson's own question) or `{ src, why, tag, q, a, parts, graph, line }`, as today |
+| `POST /api/do-now/change` | the class's teachers, the school admin | `cls`, `lesson`, `mode` (`spaced`, `mistakes`, `mix`, or null for the usual) | the new Do Now, as above |
+| `POST /api/do-now/class` | the class's teachers, leaders, the school admin | `cls` | `mode`, `threshold`, `active`, `secured`, `done`, and `reteach`: `{ question, lesson, title, label, pct, shown, at }` |
+| `POST /api/do-now/retaught` | the class's teachers, the school admin | `cls`, `question` | the class again. The question comes back as a check in a week |
+| `POST /api/do-now/settings`, `/do-now/settings/change` | the same (leaders can look) | `cls`, `values` (`dnMode`, `dnThr`) | as the completion settings |
+
+- **Whoever asks first makes it,** except a leader who doesn't teach the class. They get `made: null, qs: null` ("Not made yet") until somebody has. Then it's the same for everyone until a teacher switches it, whatever is published since.
+- `made` is when it was made, in milliseconds. `/lesson/load` and `/lesson/save` give the class's current one as `doNow`. If it isn't the one the page is showing, the page asks `/do-now` again.
+- **What each student answered is read from their saved work:** `state.dnSet`, as today's page keeps it (`lesson`, and each question's `src`), and `dn0` to `dn3`. A question only counts in the class's cycle, the strengths record or Mind the Gap as the question it was, not by its place.
+- The class's cycle moves on when its next Our mistakes or Mix Do Now is made, as today.
+- Misconception tags (provisional until step 9) are read and ticked off in one place each, both at the top of `doNow.js`.
+- Parents don't get Do Nows. Their child's topics and statuses show what came of them.
+- **Step 5:** tell a live class straight away when its teacher switches the Do Now. Until then a page finds out at its next save.
+- **Step 6:** the screen for the settings and the Reteach list. "Not made yet" for leaders.
+- **Step 10, the parallel run:** the nightly copy must not replace a Do Now or a place in the cycle that the new platform has made for the same class.
+
+**What the lesson pages need** (lessons chat)
+- Ask `/do-now` once the student has signed in, and show the lesson's own four until it answers.
+- Compare `doNow` in every load and save with the `made` it's showing, in place of today's `dnv` check, and ask again if it's different. Clear the answers to questions that changed, as today.
+- Keep `state.dnSet` in the saved work exactly as now.
+- Stop sending `mtdone`: the server ticks off misconception tags itself.
 
 ## Run the tests
 Needs Node 22, Java 25 (for the Storage emulator) and a local PostgreSQL 16, as in `platform/db/README.md`.
@@ -265,6 +294,12 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm run smoke
   - No answer, or anything that leads to one, is sent before the hand-in.
   - No reply to staff or parents shows who has rest breaks.
   - Lost replies, late saves, two computers, and a whole class at the same moment lose nothing and count nothing twice.
+- **Do Now for each class** (`do_now`, `do_now_codegs`, both `.test.js`).
+  - 40 made-up classes, each over a year or more, run in the real `Code.gs` and here: every Do Now, every question's place in the cycle, every misconception tag and the Reteach list match. The only difference allowed is the agreed one (only answers to that exact question count), which has its own test.
+  - Every example J agreed comes out as he said: Ava, Sam, Not set students, practice questions, the lesson's own four.
+  - A whole class asking at the same moment makes one Do Now. Publishing doesn't change it, and a leader looking doesn't make it.
+  - After a switch, a wrong answer to the new question counts, even if the student had cleared the topic since the old one.
+  - Another class, another school and parents get nothing.
 - **Staff accounts that may be shared** (`staff_shared.test.js`): a fourth device within 15 minutes is flagged and never refused. A bad device id changes nothing.
 - **Deleting accounts** (`accounts.test.js`): a deleted student's leftover accounts get nothing, and are then deleted.
 - **Small parts** (`units.test.js`): network addresses, device ids, and what is read from Google's and Microsoft's tokens.

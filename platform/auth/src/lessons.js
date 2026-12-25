@@ -10,6 +10,7 @@ import { Refused } from "./requests.js";
 import { studentTaughtBy, mayFor } from "./access.js";
 import { whatsNeeded } from "./completion.js";
 import { lockStudent, opened, beforeChange, afterChange } from "./checks.js";
+import { madeAt } from "./doNow.js";
 
 const BIG = 1_000_000; // bytes: over this, the work goes to Cloud Storage and the row holds its path
 export const UNKNOWN = "unknown";
@@ -92,16 +93,19 @@ async function checkVersion({ ctx, db }, lesson, version) {
 // POST { lesson, state, whiteboard, version, seen: { tabs, questions, slides }, base, page, seq }
 //   state, whiteboard: text, kept exactly as sent. base: the save number it was loaded with (0 or none: nothing loaded).
 //   page: a random id made each time the page opens. seq: 1, 2, 3 ... for each save that page sends.
-// -> { saved: true, no, savedAt, need } or, when it didn't become the saved copy,
+// -> { saved: true, no, savedAt, need, doNow } or, when it didn't become the saved copy,
 //    { saved: false, why: "older" | "late", kept: true, newest: { no, savedAt } }
 //   need: what the student still has to do for the lesson to be complete (completion.js, countLesson)
+//   doNow: when their class's Do Now for this lesson was made, or null. If it isn't the one the page is showing, the teacher
+//     has switched it: ask for it again (doNow.js)
 export async function save(t) {
   const { ctx, input } = t;
   if (ctx.kind !== "student") throw new Refused(403, "students-only");
   const lesson = lessonId(input.lesson);
   const copy = copyOf(input);
   await lockStudent(t, ctx.personId);
-  return saveCopy(t, lesson, copy);
+  const r = await saveCopy(t, lesson, copy);
+  return r.saved ? { ...r, doNow: await madeAt(t.db, ctx.personId, lesson) } : r;
 }
 
 // the work a page sends, as saving and handing in both take it
@@ -167,15 +171,17 @@ export async function saveCopy(t, lesson, copy) {
 //   otherCopies: when other copies were saved that aren't this one (staff can bring them back)
 //   need: what the student still has to do for the lesson to be complete (completion.js, countLesson)
 //   due: when it's due for them, { at, kind: "set" | "automatic" | "own" }, or null for no date (due.js)
+//   doNow: when their class's Do Now for this lesson was made, or null (as save)
 // redo is a placeholder until step 9.
 export async function load(t) {
   const { ctx, db } = t;
   if (ctx.kind !== "student") throw new Refused(403, "students-only");
   const lesson = lessonId(t.input.lesson);
   const due = await opened(t, ctx.personId, lesson); // the page asks for the work when it opens
+  const doNow = await madeAt(db, ctx.personId, lesson);
   for (let tries = 1; ; tries++) {
     const row = (await db.query("select * from lesson_progress where student_id = $1 and lesson_id = $2", [ctx.personId, lesson])).rows[0];
-    if (!row) return { work: null, copy: null, otherCopies: [], redo: [], need: await whatsNeeded(t, ctx.personId, lesson, null), due };
+    if (!row) return { work: null, copy: null, otherCopies: [], redo: [], need: await whatsNeeded(t, ctx.personId, lesson, null), due, doNow };
     let work;
     try {
       work = await contents(t, row);
@@ -190,7 +196,7 @@ export async function load(t) {
       work: { no: row.save_no, savedAt: row.saved_at, version: row.version, state: work.state, whiteboard: work.whiteboard },
       copy: row.recovered_at ? "recovered" : "latest", recoveredAt: row.recovered_at,
       otherCopies: others.map((o) => ({ savedAt: o.saved_at })), redo: [],
-      need: await whatsNeeded(t, ctx.personId, lesson, row.save_no ? { ...row, state: work.state } : null), due,
+      need: await whatsNeeded(t, ctx.personId, lesson, row.save_no ? { ...row, state: work.state } : null), due, doNow,
     };
   }
 }

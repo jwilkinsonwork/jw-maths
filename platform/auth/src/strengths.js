@@ -1,12 +1,13 @@
 // The strengths record: one status for each topic (one L.O. of one lesson) a student has worked on (build step 4, part 4).
-// Decisions: platform/DECISIONS.md, "How part 4 works". The weights and lines are today's (Code.gs, mastApply), with two
-// changes: clearing a topic in Mind the Gap counts, and an exit ticket confirms an improving topic only if a teacher marked it.
+// Decisions: platform/DECISIONS.md, "How part 4 works". The weights and lines are today's (Code.gs, mastApply), with three
+// changes: clearing a topic in Mind the Gap counts; an exit ticket confirms an improving topic only if a teacher marked it;
+// and Do Now answers count, for half a lesson, on topics with other evidence ("How part 6 works").
 import { Refused } from "./requests.js";
 import { classToRead, studentToRead, studentTaughtBy, HAS_LEFT } from "./access.js";
 import { settleChecks, lockStudent } from "./checks.js";
 
 const DAY = 864e5;
-const WEIGHT = { lesson: 1, exitB: 1, exit: 2, marked: 2, fix: 2, test: 3, check: 2, relearn: 1.5, revise: 0.5, teacher: 4, gap: 2 };
+const WEIGHT = { lesson: 1, exitB: 1, exit: 2, marked: 2, fix: 2, test: 3, check: 2, relearn: 1.5, revise: 0.5, donow: 0.5, teacher: 4, gap: 2 };
 // what confirms an improving topic: a unit test, a teacher's mark or judgement, a clear in Mind the Gap; and from before the
 // switch-over, Fix my mistakes and Revise's checks. An exit ticket counts here when a teacher marked it.
 const CONFIRMS = ["test", "marked", "teacher", "gap", "fix", "check"];
@@ -87,6 +88,17 @@ export function lessonEvidence(lesson, r, objectives = [], counts = () => true) 
   return out;
 }
 
+// What a lesson's Do Now says about earlier topics: one piece of evidence for each question. As for unit tests, one that
+// wasn't right first time counts only if it's at or below the student's lesson level, or their Mind the Gap level if they
+// have no lesson level (Not set); a question with no level (the lesson's own four, an exit ticket) always counts, and so does
+// a right answer (J, 25 Dec 2026). answered: when each was first answered.
+export function doNowEvidence(lesson, r, { level, gapLevel }, counts, answered) {
+  return r.donow.filter((q) => q.topic && q.went && counts(q.topic, q.key) && (q.went === 1 || (q.level ?? 0) <= (level || gapLevel))).map((q) => ({
+    topic: q.topic, title: null, source: "donow", right: [1, 0.5, 0][q.went - 1], out: 1, ref: `D:${lesson}:${q.src || q.k}`, t: answered[q.key],
+    detail: `Do Now in ${lesson}: ${["right", "right after another try", "not yet"][q.went - 1]}`,
+  }));
+}
+
 // What a unit test says about each topic: its marks. asked: [{ topic, title, level, marks, got }]. A question that wasn't
 // fully right counts only if it's at or below the student's lesson level, or their Mind the Gap level if they have no lesson
 // level (Not set), as for lessons; one that was always counts (J, 25 Dec 2026).
@@ -101,6 +113,7 @@ export function testEvidence(id, asked, { level, gapLevel }) {
 
 // ---------- in the database ----------
 
+const CHANGES = ["lesson", "exit", "exitB", "donow"]; // a lesson's own work: the same ref again is the same work, further on
 const ms = (d) => (d ? d.getTime() : 0);
 async function records(db, studentId, topics) {
   const rows = (await db.query("select objective, title, state, cleared_at, cleared_level from mastery where student_id = $1 and objective = any($2) for update", [studentId, topics])).rows;
@@ -119,11 +132,11 @@ async function store(db, studentId, topic, { title, S, clearedAt, clearedLevel }
 // the history: one row for each piece of evidence. Work on a lesson that changes again the same day updates its row.
 async function remember(db, studentId, evs, by) {
   const had = (await db.query(
-    `select distinct on (ref) ref, id, at from mastery_evidence where student_id = $1 and ref = any($2) and source in ('lesson', 'exit', 'exitB') and by_staff_id is null and by_label is null
-      order by ref, at desc`, [studentId, evs.map((e) => e.ref)])).rows;
+    `select distinct on (ref) ref, id, at from mastery_evidence where student_id = $1 and ref = any($2) and source = any($3) and by_staff_id is null and by_label is null
+      order by ref, at desc`, [studentId, evs.map((e) => e.ref), CHANGES])).rows;
   const day = (t) => new Date(t).toISOString().slice(0, 10);
   for (const e of evs) {
-    const same = had.find((h) => h.ref === e.ref && !e.teacher && ["lesson", "exit", "exitB"].includes(e.source) && day(ms(h.at)) === day(e.t));
+    const same = had.find((h) => h.ref === e.ref && !e.teacher && CHANGES.includes(e.source) && day(ms(h.at)) === day(e.t));
     if (same) await db.query("update mastery_evidence set got_right = $2, out_of = $3, detail = $4, at = $5 where id = $1", [same.id, e.right, e.out, e.detail, new Date(e.t)]);
     else {
       await db.query(
@@ -135,14 +148,17 @@ async function remember(db, studentId, evs, by) {
 }
 
 // evs: [{ topic, title, source, right, out, ref, teacher, detail, t, past }]. Evidence that says what the record already has is left out.
+// A Do Now's is left out too while the topic has no other evidence.
 // past: from before the topic was cleared in Mind the Gap, so it goes in the history but doesn't count.
 export async function addAll({ db }, studentId, evs, by = null) {
   const topics = [...new Set(evs.map((e) => e.topic))];
   if (!topics.length) return;
   const had = await records(db, studentId, topics);
   const isNew = evs.filter((e) => {
-    const was = had.get(e.topic)?.S.act[e.ref];
-    return !(was && ["lesson", "exit", "exitB"].includes(e.source) && was[2] === e.right && was[3] === e.out && !!was[4] === !!e.teacher);
+    const act = had.get(e.topic)?.S.act || {}, was = act[e.ref];
+    // a Do Now question counts only on a topic that has something else to go on: one right answer doesn't make a new topic Secure
+    if (e.source === "donow" && !Object.values(act).some(([, source, , out]) => source !== "donow" && out > 0)) return false;
+    return !(was && CHANGES.includes(e.source) && was[2] === e.right && was[3] === e.out && !!was[4] === !!e.teacher);
   }).sort((a, b) => a.t - b.t);
   const changed = new Map();
   for (const e of isNew) {
@@ -216,7 +232,7 @@ export const inClass = async (db, classId) => (await db.query(
 
 export function topicId(v) {
   const id = typeof v === "string" ? v.trim().toUpperCase() : "";
-  if (!/^U\d{1,3}-L\d{1,3}#[1-9]\d?$/.test(id)) throw new Refused(400, "topic");
+  if (!/^(Y\d{1,2}-)?U\d{1,3}-L\d{1,3}#[1-9]\d?$/.test(id)) throw new Refused(400, "topic");
   return id;
 }
 

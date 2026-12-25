@@ -127,11 +127,11 @@ export async function inProgress(t) {
   const path = await files.putBook(ctx.schoolId, ctx.personId, lesson, chapter.html);
   await db.query(
     `insert into handins (school_id, student_id, class_id, lesson_id, unit, unit_title, lesson_title, draft, summary, stats, book_path, version, page_version, handed_in_at)
-     values (app_school_id(), $1, ${CLASS_NOW}, $2, $3, $4, $5, true, $6, $7, $8, $9, $9, now())
+     values (app_school_id(), $1, ${CLASS_NOW}, $2, $3, $4, $5, true, $6, $7, $8, $9, $9, $10)
      on conflict (student_id, lesson_id) where draft do update set class_id = excluded.class_id, unit = excluded.unit, unit_title = excluded.unit_title,
        lesson_title = excluded.lesson_title, summary = excluded.summary, stats = excluded.stats, book_path = excluded.book_path,
        version = excluded.version, page_version = excluded.page_version, handed_in_at = excluded.handed_in_at`,
-    [ctx.personId, lesson, chapter.unit, chapter.unitTitle, chapter.title, chapter.summary, JSON.stringify(chapter.stats), path, version]);
+    [ctx.personId, lesson, chapter.unit, chapter.unitTitle, chapter.title, chapter.summary, JSON.stringify(chapter.stats), path, version, new Date(t.now())]);
   if (was?.book_path && !was.book_path.startsWith("drive:")) after(() => files.remove(ctx.schoolId, was.book_path));
   return { kept: true };
 }

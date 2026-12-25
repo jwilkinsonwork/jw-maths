@@ -41,7 +41,7 @@ before(async () => {
 after(async () => t && t.stop());
 
 test("nothing saved yet; then a save comes back exactly as sent, on any device", async () => {
-  assert.deepEqual(await load(me, L), { ok: true, work: null, copy: null, otherCopies: [], redo: [], need: null, due: null });
+  assert.deepEqual(await load(me, L), { ok: true, work: null, copy: null, otherCopies: [], redo: [], need: null, due: null, doNow: null });
   const state = JSON.stringify({ qs: [1, null], text: "½ × π ≈ 1.57 “quoted” \u0000 😀" });
   const r = (await post(me, "/api/lesson/save", { lesson: "u1-l3", state, whiteboard: '[{"p":[1,2]}]', version: V, base: 0, page: page(1), seq: 1 })).json;
   assert.deepEqual([r.saved, r.no], [true, 1]);

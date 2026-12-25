@@ -5,14 +5,15 @@
 // Nothing has to run at the moment a date passes: the check is made, as at that moment, before the next save replaces the
 // work and before anyone reads a list or a record. So it always sees exactly what was saved when the date passed.
 //
-// A unit test counts when it's handed in (part 5).
+// A unit test counts when it's handed in (part 5). A Do Now is part of its lesson's work, about earlier topics (part 6).
 //
 // A problem here never stops a save or a hand-in. It's reported to the company, and the lesson is checked again next time.
 import { withSettings, parse, PERSON, FROM_STUDENTS } from "./completion.js";
 import { contents } from "./lessons.js";
-import { readLesson, answeredIn } from "./reading.js";
-import { lessonEvidence, testEvidence, addAll, addClear, secureNow } from "./strengths.js";
-import { newRow, lessonFindings, doNowFindings, testFinding, bringUpToDate, settleRow, arrive } from "./gapRules.js";
+import { readLesson, answeredIn, swappedIn } from "./reading.js";
+import { lessonEvidence, doNowEvidence, testEvidence, addAll, addClear, secureNow } from "./strengths.js";
+import { newRow, lessonFindings, doNowFinding, testFinding, bringUpToDate, settleRow, arrive } from "./gapRules.js";
+import { tickTags } from "./doNow.js";
 import { dueDates, dueFor, noteTaught, showDue } from "./due.js";
 
 // Everything that changes one student's lists and records takes turns: this comes first, before any of their rows are locked.
@@ -85,14 +86,26 @@ async function checkLesson(t, studentId, lesson, copy, { at, why, answeredAt = a
        from lesson_checks k left join lesson_versions v on v.lesson_id = $2 and v.version = coalesce($3, (select l.version from lessons l where l.id = $2))
       where k.student_id = $1 and k.lesson_id = $4 for update of k`, [studentId, lesson.toLowerCase(), copy ? copy.version ?? "" : null, lesson])).rows[0];
   if (!c?.parts || !c.topics) return; // this version isn't in the catalogue yet: tried again when it is
-  const r = readLesson(copy ? parse(copy.state) : {}, c.parts, c.topics, c.marks || {}, lesson);
-  const answered = { ...c.answered };
-  for (const k of answeredIn(r)) answered[k] ??= answeredAt;
+  const state = copy ? parse(copy.state) : {}, r = readLesson(state, c.parts, c.topics, c.marks || {}, lesson, await practiceIn(db, swappedIn(state, lesson)));
+  const answered = { ...c.answered }, now = answeredIn(r);
+  // a Do Now question that isn't answered any more (it was switched, and the page cleared the answer) starts afresh if it comes back
+  for (const k of Object.keys(answered)) if (/^dn\d/.test(k) && !now.includes(k)) delete answered[k];
+  for (const k of now) answered[k] ??= answeredAt;
+  const again = r.donow.filter((q) => q.src && q.went);
+  await tickTags(db, studentId, again.filter((q) => q.went === 1).map((q) => ({ src: q.src, at: answered[q.key] })));
   const first = !c.checked_at;
   if (!first || why) await judgeWork(t, studentId, lesson, r, { ...c, answered }, at);
   await db.query(
-    "update lesson_checks set answered = $3, save_no = case when $5 then $4 else save_no end, checked_at = coalesce(checked_at, $6), checked_why = coalesce(checked_why, $7) where student_id = $1 and lesson_id = $2",
-    [studentId, lesson, JSON.stringify(answered), copy?.save_no ?? 0, !first || !!why, first && why ? date(at) : null, first ? why : null]);
+    "update lesson_checks set answered = $3, save_no = case when $5 then $4 else save_no end, checked_at = coalesce(checked_at, $6), checked_why = coalesce(checked_why, $7), do_now = coalesce($8, do_now) where student_id = $1 and lesson_id = $2",
+    [studentId, lesson, JSON.stringify(answered), copy?.save_no ?? 0, !first || !!why, first && why ? date(at) : null, first ? why : null,
+      copy && JSON.stringify(Object.fromEntries(again.map((q) => [q.src, q.went])))]);
+}
+// which L.O. each practice question of these questions' lessons is about: { "U5-L3": { "tp-bronze-0": 1 } }
+async function practiceIn(db, srcs) {
+  const lessons = [...new Set(srcs.filter((s) => s?.includes("|tp-")).map((s) => s.split("|")[0].toLowerCase()))];
+  if (!lessons.length) return {};
+  return Object.fromEntries((await db.query(
+    "select upper(l.id) as lesson, v.content -> 'topics' -> 'practice' as practice from lessons l join lesson_versions v on v.lesson_id = l.id and v.version = l.version where l.id = any($1)", [lessons])).rows.map((r) => [r.lesson, r.practice || {}]));
 }
 
 async function judgeWork(t, studentId, lesson, r, { topics, answered, excused, completed, checked_at }, at) {
@@ -105,8 +118,9 @@ async function judgeWork(t, studentId, lesson, r, { topics, answered, excused, c
   const counts = (topic, k) => { const g = rows.get(topic); return !g?.clearedAt || answered[k] > g.clearedAt; };
 
   await addAll(t, studentId, lessonEvidence(lesson, r, topics.objectives, counts).map((e) => ({ ...e, t: at })));
+  await addAll(t, studentId, doNowEvidence(lesson, r, person, counts, answered));
 
-  const known = await topicsWithQuestions(db, all), doNow = doNowFindings(r, lesson, counts);
+  const known = await topicsWithQuestions(db, all);
   for (const topic of all) {
     const g = rows.get(topic) || newRow(), i = own.indexOf(topic), about = [];
     const x = { t: at, lesson, gapLevel: person.gapLevel, stays: person.settings.gapStays, hasQuestions: known.has(topic) };
@@ -116,7 +130,8 @@ async function judgeWork(t, studentId, lesson, r, { topics, answered, excused, c
       const answers = r.work.filter((q) => q.colour && q.lo === i + 1 && q.went).map((q) => ({ type: r.types[q.k], level: { green: 1, yellow: 2, red: 3 }[q.colour], right: q.went === 1 }));
       about.push({ ...lessonFindings(r, i + 1, person, { counts: (k) => counts(topic, k), unfinished }), excused, answers });
     }
-    if (doNow[topic]) about.push({ found: [doNow[topic]], own: false });
+    const doNow = doNowFinding(g, lesson, r.donow.filter((q) => q.topic === topic && q.went > 1 && counts(topic, q.key)), person.gapLevel);
+    if (doNow) about.push({ found: [doNow], own: false });
     let changed = false;
     for (const a of about) changed = bringUpToDate(g, a, x) || changed;
     if (changed) await saveRow(db, studentId, topic, g, at);

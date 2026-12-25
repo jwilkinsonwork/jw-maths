@@ -1,0 +1,199 @@
+// Each class's Do Now, lesson by lesson: getting it, making it, switching it, and the questions to reteach (build step 4,
+// part 6). Decisions: platform/DECISIONS.md, "How part 6 works". The rules are in doNowRules.js; what a student's answers do
+// to the strengths record and Mind the Gap is in checks.js.
+//
+// A Do Now is made the first time the class's teacher, the school admin or one of its students asks for it. After that it's
+// the same for everyone, whatever is published since, until a teacher switches it.
+import { Refused } from "./requests.js";
+import { classToRead, classTaughtBy } from "./access.js";
+import { settingsFor } from "./settings.js";
+import { lessonId } from "./lessons.js";
+import { inClass } from "./strengths.js";
+import { MODES, RETAUGHT, split, lessonsDone, moveOn, candidates, pick, undo, putOnShow } from "./doNowRules.js";
+
+const ms = (d) => (d ? new Date(d).getTime() : 0), date = (v) => (v ? new Date(v) : null);
+const CLASS_NOW = "(select e.class_id from enrolments e where e.student_id = $1 and e.until_at is null order by e.from_at desc, e.id limit 1)";
+const OWN = [null, null, null, null]; // the lesson's own four questions
+
+// one at a time for a class: thirty students opening a lesson together make one Do Now between them
+const lockClass = (db, classId) => db.query("select pg_advisory_xact_lock(hashtextextended($1, 18))", [`do now ${classId}`]);
+const setOf = async (db, classId, lesson) => (await db.query("select lesson_id, mode, questions, made_at, checked_at from do_now_sets where class_id = $1 and lesson_id = $2", [classId, lesson])).rows[0];
+const usual = async (db, classId) => { const s = (await settingsFor(db, [classId]))(classId); return { mode: s.dnMode, threshold: s.dnThr }; };
+
+// ---------- misconception tags (their table is provisional until step 9: only these two touch it) ----------
+
+const openTags = async (db, students) => (await db.query(
+  `select upper(lesson_id) as lesson, question, at from tags where student_id = any($1) and question is not null and coalesce(status, 'open') <> 'done' order by at, created_at, id`, [students])).rows
+  .map((x) => ({ ...x, at: ms(x.at) }));
+// a question brought back that they got right first time ticks off their open tags on it. right: [{ src, at: when }]
+export async function tickTags(db, studentId, right) {
+  for (const { src, at } of right) {
+    const [lesson, question] = split(src);
+    await db.query(
+      `update tags set status = 'done', done_at = $4 where student_id = $1 and upper(lesson_id) = $2 and split_part(question, '~', 1) = $3
+          and coalesce(status, 'open') <> 'done' and at <= $4`, [studentId, lesson, question, date(at)]); // a tag given since that answer stays open
+  }
+}
+
+// ---------- making one ----------
+
+const array = (v) => (Array.isArray(v) ? v : []);
+
+// what the class has done, as today: every student in the class now, with their work from earlier classes, in-progress copies included
+async function historyOf(db, classId, lesson, { sets, cycle, now }) {
+  const students = (await inClass(db, classId)).map((p) => p.id);
+  const inBank = new Set((await db.query("select distinct lesson_id from do_now_questions")).rows.map((r) => r.lesson_id));
+  // when the class did each lesson: taught live, or when the second student started (the only one, if there's one)
+  const started = new Map();
+  for (const r of (await db.query(
+    `select lesson, min(at) as at from (
+       select lesson, at from (select lesson, at, row_number() over (partition by lesson order by at) as n, count(*) over (partition by lesson) as students
+         from (select upper(lesson_id) as lesson, min(handed_in_at) as at from handins where student_id = any($1) group by student_id, 1) firsts) x where n = least(2, students)
+       union all select upper(lesson_id), at from taught where class_id = $2 and how = 'live') y group by lesson`, [students, classId])).rows) if (inBank.has(r.lesson)) started.set(r.lesson, ms(r.at));
+  const tags = await openTags(db, students);
+
+  // the lessons that can matter: the last five, tagged ones, and ones with a question in the cycle
+  const lessons = [...new Set([...lessonsDone(started, lesson, now).slice(0, 5), ...tags.map((x) => x.lesson), ...[...cycle.keys()].map((q) => split(q)[0])])];
+  const waiting = sets.filter((s) => !s.checked && s.lesson !== lesson).map((s) => s.lesson);
+  const latest = (await db.query(
+    `select lesson, student_id, case when lesson = any($2::text[]) and jsonb_typeof(stats -> 'qs') = 'array' then (select jsonb_agg(jsonb_build_array(q -> 'k', q -> 'r') order by n) from jsonb_array_elements(stats -> 'qs') with ordinality as x (q, n)) end as results,
+            case when lesson = any($3::text[]) then stats -> 'dn' end as do_now
+       from (select distinct on (student_id, upper(lesson_id)) student_id, upper(lesson_id) as lesson, stats, min(handed_in_at) over (partition by student_id, upper(lesson_id)) as first
+               from handins where student_id = any($1) and upper(lesson_id) = any($2::text[] || $3::text[]) order by student_id, upper(lesson_id), handed_in_at desc, created_at desc, id) h
+      order by first, student_id`, [students, lessons, waiting])).rows;
+  const results = new Map(lessons.map((l) => [l, []]));
+  for (const r of latest) if (r.results) results.get(r.lesson).push(r.results);
+
+  // how each student did on the questions they were given: as the server read their saved work or, for imported work, the hand-in's own results
+  const did = new Map(); // "lesson student" -> { question: 1 | 2 | 3 }
+  for (const r of latest) did.set(`${r.lesson} ${r.student_id}`, Object.fromEntries(array(r.do_now).filter((d) => d?.src && d.res).map((d) => [d.src, d.res])));
+  for (const r of (await db.query("select student_id, lesson_id, do_now from lesson_checks where student_id = any($1) and lesson_id = any($2) and do_now is not null", [students, waiting])).rows) did.set(`${r.lesson_id} ${r.student_id}`, r.do_now);
+  const answers = (l, question) => students.map((id) => did.get(`${l} ${id}`)?.[question]).filter(Boolean);
+
+  const words = new Map((await db.query(
+    "select lesson_id, question, lesson_title as title, label, jsonb_array_length(versions) as versions from do_now_questions where lesson_id = any($1)", [lessons])).rows.map((r) => [`${r.lesson_id}|${r.question}`, r]));
+  return { started, results, tags, answers, bank: (src) => words.get(src) };
+}
+
+// a question's words, answer, checks and diagram
+async function copyOf(db, { src, ver }) {
+  const v = (await db.query("select versions -> least($3::int, jsonb_array_length(versions) - 1) as v from do_now_questions where lesson_id = $1 and question = $2", [...split(src), ver || 0])).rows[0]?.v;
+  return v && { q: v.q, a: v.a, parts: v.p, graph: v.g || null, line: v.line || null };
+}
+
+// A new Do Now for this class and lesson, in place of the one it had. The class must be locked.
+async function make(t, classId, lesson, mode, threshold) {
+  const { db } = t, now = t.now();
+  const sets = (await db.query("select lesson_id, questions, made_at, checked_at from do_now_sets where class_id = $1 order by made_at, id", [classId])).rows
+    .map((r) => ({ lesson: r.lesson_id, made: ms(r.made_at), questions: r.questions, checked: ms(r.checked_at) }));
+  const cycle = new Map((await db.query("select * from do_now_cycle where class_id = $1 order by created_at, id", [classId])).rows.map((r) => [r.question, {
+    status: r.status, shown: r.times_shown || 0, last: ms(r.last_shown), pct: r.last_pct_wrong === null ? null : Number(r.last_pct_wrong), next: ms(r.next_check), title: r.lesson_title, label: r.which_question,
+  }]));
+  undo({ cycle }, sets.find((s) => s.lesson === lesson));
+  let questions = OWN;
+  if (mode !== "spaced") {
+    const h = await historyOf(db, classId, lesson, { sets, cycle, now }), cls = { sets, cycle, ...h };
+    moveOn(cls, lesson, h.answers, { now, threshold });
+    questions = putOnShow(cls, mode, pick(mode, candidates(cls, lesson, { now, threshold }), now), now);
+    for (const q of questions) if (q) Object.assign(q, await copyOf(db, q)); // its own copy: publishing doesn't change it (J, 25 Dec 2026)
+  }
+  for (const [question, x] of cycle) {
+    if (!x.changed) continue;
+    await db.query(
+      `insert into do_now_cycle (school_id, class_id, question, lesson_title, which_question, status, times_shown, last_shown, last_pct_wrong, next_check, updated_at, created_at)
+       values (app_school_id(), $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, clock_timestamp())
+       on conflict (class_id, question) do update set lesson_title = excluded.lesson_title, which_question = excluded.which_question, status = excluded.status, times_shown = excluded.times_shown,
+         last_shown = excluded.last_shown, last_pct_wrong = excluded.last_pct_wrong, next_check = excluded.next_check, updated_at = excluded.updated_at`,
+      [classId, question, x.title, x.label, x.status, x.shown, date(x.last), x.pct, date(x.next), date(now)]);
+  }
+  for (const s of sets) if (s.changed) await db.query("update do_now_sets set questions = $3, checked_at = $4 where class_id = $1 and lesson_id = $2", [classId, s.lesson, JSON.stringify(s.questions), date(s.checked)]);
+  return (await db.query(
+    `insert into do_now_sets (school_id, class_id, lesson_id, mode, questions, made_at) values (app_school_id(), $1, $2, $3, $4, $5)
+     on conflict (class_id, lesson_id) do update set mode = excluded.mode, questions = excluded.questions, made_at = excluded.made_at, checked_at = null
+     returning lesson_id, mode, questions, made_at, checked_at`, [classId, lesson, mode, JSON.stringify(questions), date(now)])).rows[0];
+}
+
+// ---------- requests ----------
+
+// what a page gets: { made, mode, def, qs }. made is null when there isn't one. qs: for each of the four, null (the lesson's
+// own question) or { src, why, tag, q, a, parts, graph, line }. The answers go too: the page marks it, like the rest of the lesson.
+async function show(db, set, def) {
+  const qs = [];
+  for (const q of set.questions.length ? set.questions : OWN) {
+    const words = q?.src && (q.q ? q : await copyOf(db, q)); // an imported one has no copy of its own
+    qs.push(words ? { src: q.src, why: q.why, tag: q.tag, q: words.q, a: words.a, parts: words.parts, graph: words.graph, line: words.line } : null);
+  }
+  return { made: ms(set.made_at), mode: set.mode, def, qs };
+}
+// only lessons that are published: a made-up one would count as a lesson the class has opened
+async function realLesson(db, v) {
+  const lesson = lessonId(v);
+  if (!(await db.query("select 1 from lessons where id = lower($1)", [lesson])).rows.length) throw new Refused(404, "no-lesson");
+  return lesson;
+}
+
+// { lesson, cls (staff only) } -> { lesson, cls: { id, name } or null, made, mode, def, qs }: the class's Do Now for this lesson.
+// A student gets their class's; with no class, the lesson's own four. Whoever looks first makes it, except a leader who
+// doesn't teach the class: they get made: null, qs: null ("Not made yet") until somebody has.
+export async function get(t) {
+  const { ctx, db, input } = t;
+  if (ctx.kind === "parent") throw new Refused(403, "not-allowed");
+  const lesson = await realLesson(db, input.lesson);
+  const cls = ctx.kind === "staff" ? await classToRead(t, input.cls)
+    : (await db.query(`select id, name, true as teaches from classes where id = ${CLASS_NOW}`, [ctx.personId])).rows[0];
+  if (!cls) return { lesson, cls: null, made: null, mode: "spaced", def: null, qs: OWN };
+  const { mode, threshold } = await usual(db, cls.id), about = { lesson, cls: { id: cls.id, name: cls.name } };
+  let set = await setOf(db, cls.id, lesson);
+  if (!set && !cls.teaches) return { ...about, made: null, mode: null, def: mode, qs: null };
+  if (!set) {
+    await lockClass(db, cls.id);
+    set = await setOf(db, cls.id, lesson) ?? await make(t, cls.id, lesson, mode, threshold);
+  }
+  return { ...about, ...(await show(db, set, mode)) };
+}
+
+// Staff who teach the class, and the school admin: { cls, lesson, mode: "spaced" | "mistakes" | "mix", or null for the class's
+// usual } -> as get. Students who have it open are told by their next save.
+export async function change(t) {
+  const { db, input } = t;
+  const cls = await classTaughtBy(t, input.cls), lesson = await realLesson(db, input.lesson);
+  const wanted = input.mode ?? null;
+  if (wanted !== null && !MODES.includes(wanted)) throw new Refused(400, "mode");
+  await lockClass(db, cls.id);
+  const { mode, threshold } = await usual(db, cls.id);
+  return { lesson, cls: { id: cls.id, name: cls.name }, ...(await show(db, await make(t, cls.id, lesson, wanted ?? mode, threshold), mode)) };
+}
+
+// for a page that has the lesson open: when their class's Do Now was made (null: it hasn't been). Different from the one it's
+// showing: ask for it again.
+export async function madeAt(db, studentId, lesson) {
+  const r = (await db.query(`select made_at from do_now_sets where class_id = ${CLASS_NOW} and lesson_id = $2`, [studentId, lesson])).rows[0];
+  return r ? ms(r.made_at) : null;
+}
+
+// Staff: { cls } -> the class's usual Do Now, how many questions are in the cycle, and the ones to reteach (still wrong after
+// three Do Nows): [{ question, lesson, title, label, pct: wrong first time, the last time, shown, at }]
+export async function classView(t) {
+  const { db, input } = t;
+  const cls = await classToRead(t, input.cls);
+  const rows = (await db.query("select * from do_now_cycle where class_id = $1 order by created_at, id", [cls.id])).rows;
+  const n = (...st) => rows.filter((r) => st.includes(r.status)).length, reteach = rows.filter((r) => r.status === "Reteach");
+  return {
+    cls: { id: cls.id, name: cls.name, teaches: cls.teaches }, ...(await usual(db, cls.id)),
+    active: rows.length - n("Reteach", "Secured", "Done"), secured: n("Secured"), done: n("Done"),
+    reteach: reteach.map((r) => ({ question: r.question, lesson: split(r.question)[0], title: r.lesson_title || "", label: r.which_question || "", pct: r.last_pct_wrong === null ? null : Number(r.last_pct_wrong), shown: r.times_shown, at: r.last_shown })),
+  };
+}
+
+// Staff who teach the class, and the school admin: { cls, question } -> as classView. They've retaught it, so it leaves the
+// list and comes back as a check in a week. Pressing it twice changes nothing more.
+export async function retaught(t) {
+  const { db, input } = t;
+  const cls = await classTaughtBy(t, input.cls);
+  await lockClass(db, cls.id);
+  const row = typeof input.question !== "string" ? null : (await db.query("select status from do_now_cycle where class_id = $1 and question = $2", [cls.id, input.question])).rows[0];
+  if (!row) throw new Refused(404, "no-question");
+  const { status, next } = RETAUGHT(t.now());
+  await db.query("update do_now_cycle set status = $3, next_check = $4, updated_at = $5 where class_id = $1 and question = $2 and status = 'Reteach'", [cls.id, input.question, status, date(next), date(t.now())]);
+  return classView(t);
+}

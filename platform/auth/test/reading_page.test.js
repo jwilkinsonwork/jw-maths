@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
 import { readLessons } from "../../db/scripts/lesson_catalogue.js";
-import { readLesson } from "../src/reading.js";
+import { readLesson, answeredIn } from "../src/reading.js";
 import { lessonEvidence } from "../src/strengths.js";
 import { codeGs } from "./today.js";
 
@@ -101,6 +101,11 @@ test("a check left blank isn't an attempt, and a class's own Do Now names where 
   const s = { dnSet: { lesson: "U5-L3", qs: [{ src: "U5-L2|a1-green-2" }, { src: "U4-L1|exA0" }, { src: "U4-L1" }, {}] } };
   const swapped = readLesson(s, parts, topics, {}, "U5-L3").donow;
   assert.deepEqual(swapped.map((q) => [q.topic, q.up]), [["U5-L2#2", ["s:1-green-2"]], ["U4-L1#1", []], [null, []], [topics.donow[3]?.[0] ?? null, []]]);
+  assert.deepEqual(swapped.map((q) => q.level), [1, null, null, null], "its level by its colour; an exit ticket question and the lesson's own have none");
+  // practice names its L.O. through its own lesson's labels; a Year 7 lesson has its own name
+  const more = readLesson({ dnSet: { lesson: "U5-L3", qs: [{ src: "U5-L2|tp-gold-1" }, { src: "U5-L2|tp-silver-9" }, { src: "Y7-U6-L1|a0-red-0" }] }, dn0: { tries: 1, ok: true, log: [{ v: ["7"], ok: true }] } }, parts, topics, {}, "U5-L3", { "U5-L2": { "tp-gold-1": 2 } });
+  assert.deepEqual(more.donow.slice(0, 3).map((q) => [q.topic, q.level, q.went]), [["U5-L2#2", 3, 1], [null, 2, 0], ["Y7-U6-L1#1", 3, 0]]);
+  assert.deepEqual(answeredIn(more), ["dn0 U5-L2|tp-gold-1"], "when it was answered is kept by question, not by place");
   assert.deepEqual(readLesson(s, parts, topics, {}, "U5-L4").donow[0].topic, topics.donow[0]?.[0] ?? null, "a set for another lesson is ignored");
 });
 

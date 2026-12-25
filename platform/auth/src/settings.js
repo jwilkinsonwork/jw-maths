@@ -4,6 +4,7 @@
 import { Refused } from "./requests.js";
 import { classTaughtBy, classToRead, mayFor, permissionsOf } from "./access.js";
 import { settle } from "./completion.js";
+import { MODES } from "./doNowRules.js";
 
 const percent = (lowest) => (v) => (Number.isInteger(v) && v >= lowest && v <= 100 ? v : undefined);
 
@@ -25,10 +26,14 @@ const SETTINGS = {
   gapStays: { group: "gap", scopes: ["school", "class"], read: yesNo },
   // a class's automatic due dates: changed on the class's own screen (step 6), like its level
   due: { group: "due", scopes: [], read: (v) => (v === "monday" || v === "none" ? v : undefined) },
+  // a class's Do Now (part 6). dnMode: the one it usually has. dnThr: the percent wrong first time that makes a class mistake
+  dnMode: { group: "donow", scopes: ["class"], read: (v) => (MODES.includes(v) ? v : undefined) },
+  dnThr: { group: "donow", scopes: ["class"], read: percent(5) },
 };
 const GROUPS = {
   completion: { permission: "set:completion", after: (t, cls) => settle(t, { cls: cls?.id }) },
   gap: { permission: "set:gap" }, // it applies the next time work is checked (J, 25 Dec 2026)
+  donow: { permission: null }, // any of the class's teachers, as today. It applies to the next Do Now that's made
 };
 const keysOf = (group) => Object.keys(SETTINGS).filter((k) => (SETTINGS[k].group || "completion") === group);
 export const COMPLETION = keysOf("completion");
@@ -94,14 +99,19 @@ async function viewGroup(t, group) {
       return { key, value: c.value, from: c.from, locked: c.locked, company: one("company"), school: one("school"), class: one("class") };
     }),
     changes: changes.map((x) => ({ key: x.key, scope: x.scope, old: x.old_value, new: x.new_value, by: who(x), at: x.at })),
-    may: { school: ctx.role === "admin", class: !!cls && (ctx.role === "admin" || (cls.teaches && (await permissionsOf(t))[GROUPS[group].permission])) },
+    may: {
+      school: ctx.role === "admin" && keys.some((k) => SETTINGS[k].scopes.includes("school")),
+      class: !!cls && (ctx.role === "admin" || (cls.teaches && (!GROUPS[group].permission || (await permissionsOf(t))[GROUPS[group].permission]))),
+    },
   };
 }
 export const view = (t) => viewGroup(t, "completion");
 export const gapView = (t) => viewGroup(t, "gap");
+export const doNowView = (t) => viewGroup(t, "donow");
 
 // The school admin for the school; for a class, the school admin or the class's teachers with the group's permission
-// ("set:completion", or "set:gap" for Mind the Gap). { cls (or none), values: { key: value, or null to go back to the level above } } -> what view gives.
+// ("set:completion", or "set:gap" for Mind the Gap; Do Now needs none, and is set class by class).
+// { cls (or none), values: { key: value, or null to go back to the level above } } -> what view gives.
 // It applies from now on: lessons already complete stay complete, and unfinished ones are judged again straight away. A
 // Mind the Gap setting applies the next time work is checked.
 async function changeGroup(t, group) {
@@ -109,8 +119,7 @@ async function changeGroup(t, group) {
   const keys = keysOf(group), changeable = keys.filter((k) => SETTINGS[k].scopes.length);
   if (ctx.kind !== "staff") throw new Refused(403, "staff-only");
   const cls = input.cls === undefined || input.cls === null ? null : await classTaughtBy(t, input.cls);
-  if (cls) await mayFor(t, GROUPS[group].permission);
-  else if (ctx.role !== "admin") throw new Refused(403, "not-allowed");
+  if (cls) { if (GROUPS[group].permission) await mayFor(t, GROUPS[group].permission); } else if (ctx.role !== "admin") throw new Refused(403, "not-allowed");
   const scope = cls ? "class" : "school";
   const values = input.values && typeof input.values === "object" && !Array.isArray(input.values) ? Object.entries(input.values) : [];
   if (!values.length) throw new Refused(400, "values");
@@ -118,6 +127,7 @@ async function changeGroup(t, group) {
   for (const [key, value] of values) {
     if (!keys.includes(key)) throw new Refused(400, "setting");
     if (!changeable.includes(key)) throw new Refused(403, "company-only");
+    if (!SETTINGS[key].scopes.includes(scope)) throw new Refused(403, "class-only");
     if (locked.includes(key)) throw new Refused(403, "locked");
     if (value === null) {
       await db.query("delete from settings where scope = $1 and class_id is not distinct from $2 and key = $3", [scope, cls?.id ?? null, key]);
@@ -133,3 +143,4 @@ async function changeGroup(t, group) {
 }
 export const change = (t) => changeGroup(t, "completion");
 export const gapChange = (t) => changeGroup(t, "gap");
+export const doNowChange = (t) => changeGroup(t, "donow");
