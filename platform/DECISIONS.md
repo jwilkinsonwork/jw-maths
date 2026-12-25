@@ -280,6 +280,11 @@ What each level needs. Each rule belongs to a type of lesson section and is writ
 1. **Which unfinished questions send a student to Mind the Gap** (J, 23 Dec 2026): only activity questions in the colours their level needs, and Exit ticket A (one topic for each ticket not submitted). An unfinished Do Now, practice, key words or concept check doesn't; the lesson just stays Incomplete.
 2. **Which L.O. goes on the list when a colour is short** (J, 23 Dec 2026): each L.O. that is itself below that colour's percentage. For example, with Yellow at 70% and 3 questions per L.O., a student with 3 of 3 on L.O.1 and 1 of 3 on L.O.2 gets L.O.2 only. Where a colour needs every question, any L.O. with a blank goes on. If the colour as a whole is met, neither does.
 3. **"70% answered" is dropped** (J, 25 Dec 2026): the set number per colour does that job. **"70% right first time" is measured only over the questions the student answered**, so a blank never counts as wrong. It stays strict: with 3 questions, one slip (2 of 3, 67%) sends them, even if they fixed it on a later try. Schools and teachers with permission can change the 70%.
+4. **Due dates** (J, 25 Dec 2026):
+   - A lesson that was taught but not set keeps today's automatic due date: 8am the next Monday, skipping holidays. (It lived inside Outstanding work, which is retired; the date itself stays.) "Taught" is as today: 3 or more of the class in the lesson live at once, or more than half the class has handed it in. A class set to no deadline gets no automatic date, as today.
+   - **Students see the automatic date as their due date, just like a set one.** Today the student's page only knows the dates of set lessons.
+   - Teachers can change or remove the due date on any lesson, set or automatic.
+   - A lesson with no due date is judged only when it's handed in.
 
 **Required before switch-over** (J, 23 Dec 2026)
 - [x] **The import brings in today's default teacher permissions even if the permissions page was never saved.** Done 23 Dec 2026. Today, school 1's teachers then have "Manage students and sign-in codes" (`students`) and Mind the Gap minimums (`set:gap`); the import now gives them exactly those, and says so in its report. If the page has been saved, exactly what was saved is imported. Other schools have no defaults, as today. It needs `properties.json`, as every permission does.
@@ -302,7 +307,6 @@ Summary only; `src/u1lib/STATE.md` has J's full wording.
 - **Rest breaks in unit tests** (step 4): a student's own unit test needs to know whether they have Rest breaks, but groups are visible only with the `groups` permission. Proposed: server code reads that one fact for that student only.
 - **What parents see of lesson statuses.** Nothing until J decides (J, 23 Dec 2026).
 - **Part 4, before it's built** (when to judge "not finished" is settled: hand-in or the due date, whichever comes first):
-  - A lesson with no due date that's never handed in would never be judged as not finished. Is that right? Today a lesson that was taught but never set gets an automatic date (next Monday, 8am) only inside Outstanding work, which is retired, so those dates go too unless J keeps them.
   - What happens to a student sent there for not finishing who then finishes the lesson.
   - Found in today's code, 23–25 Dec 2026:
     - A student who never opened the lesson (for example, absent) when the due date passes: do all its topics go on their list? And an excused student?
