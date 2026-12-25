@@ -276,7 +276,7 @@ What each level needs. Each rule belongs to a type of lesson section and is writ
 - Step 9: the lesson status grid uses the statuses built in part 3. A teacher's mark re-checks the lesson. Practice counts as done when the final answer is submitted.
 - Lessons chat: lesson pages show what the server says is left, and the four copies of the old rules go. The lesson catalogue is updated every time lessons are published.
 
-**How part 4 works: the strengths record and Mind the Gap** (being agreed with J one question at a time from 23 Dec 2026; nothing is built until J OKs the full set. What's left is under "Open")
+**How part 4 works: the strengths record and Mind the Gap** (agreed with J as 12 questions, 23–25 Dec 2026; nothing is built until J OKs the build plan)
 1. **Which unfinished questions send a student to Mind the Gap** (J, 23 Dec 2026): only activity questions in the colours their level needs, and Exit ticket A (one topic for each ticket not submitted). An unfinished Do Now, practice, key words or concept check doesn't; the lesson just stays Incomplete.
 2. **Which L.O. goes on the list when a colour is short** (J, 23 Dec 2026): each L.O. that is itself below that colour's percentage. For example, with Yellow at 70% and 3 questions per L.O., a student with 3 of 3 on L.O.1 and 1 of 3 on L.O.2 gets L.O.2 only. Where a colour needs every question, any L.O. with a blank goes on. If the colour as a whole is met, neither does.
 3. **"70% answered" is dropped** (J, 25 Dec 2026): the set number per colour does that job. **"70% right first time" is measured only over the questions the student answered**, so a blank never counts as wrong. It stays strict: with 3 questions, one slip (2 of 3, 67%) sends them, even if they fixed it on a later try. Schools and teachers with permission can change the 70%.
@@ -309,6 +309,7 @@ What each level needs. Each rule belongs to a type of lesson section and is writ
    - A topic that needs work only because of practice questions isn't in Mind the Gap; it waits for a unit test, a teacher or Relearn (step 9).
 11. **Saved work that's never handed in** (J, 25 Dec 2026): when the due date passes, saved work counts exactly as if it had been handed in, for both Mind the Gap and the strengths record. After that first check (hand-in or due date), later saved work keeps both up to date. A lesson with no due date still counts only when it's handed in. Staff still see "not handed in".
    - Lessons chat: beside the due date the lesson page says, in J's words: "Due [date]. Your work will be checked then, even if you haven't handed it in."
+12. **Units with no Mind the Gap questions yet** (J, 25 Dec 2026): weak topics are kept, hidden from the student, and appear by themselves once that unit's questions are published, unless their reasons have gone or the topic is Secure by then. **No cap:** all of a student's current gaps from the unit appear at once, so the student always sees their true total and can work towards zero with their teacher. (Today only Unit 5 has questions.)
 
 **Required before switch-over** (J, 23 Dec 2026)
 - [x] **The import brings in today's default teacher permissions even if the permissions page was never saved.** Done 23 Dec 2026. Today, school 1's teachers then have "Manage students and sign-in codes" (`students`) and Mind the Gap minimums (`set:gap`); the import now gives them exactly those, and says so in its report. If the page has been saved, exactly what was saved is imported. Other schools have no defaults, as today. It needs `properties.json`, as every permission does.
@@ -329,9 +330,6 @@ Summary only; `src/u1lib/STATE.md` has J's full wording.
 - **How the old files leave Drive** (books, handwriting, lesson saves): to agree before that part is built.
 - **Rest breaks in unit tests** (step 4): a student's own unit test needs to know whether they have Rest breaks, but groups are visible only with the `groups` permission. Proposed: server code reads that one fact for that student only.
 - **What parents see of lesson statuses.** Nothing until J decides (J, 23 Dec 2026).
-- **Part 4, before it's built** (when to judge "not finished" is settled: hand-in or the due date, whichever comes first):
-  - Found in today's code, 23–25 Dec 2026:
-    - Units with no Mind the Gap questions yet. Today only Unit 5 has them, and weak topics in other units aren't recorded for Mind the Gap.
 - **Work from before the switch-over.** When the old lesson saves are moved, they'd be judged once by the new rules, at the level each student has then. Until they're moved, those lessons show as "unknown".
 - Product name and domain (FigurEd: trademark and domain check).
 - **Supply staff without a school account** (J, 21 Dec 2026): how they sign in. Today only staff with an account in the school's own Google Workspace or Microsoft tenant can.
