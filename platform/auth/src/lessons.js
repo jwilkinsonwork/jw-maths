@@ -9,6 +9,7 @@ import { createHash } from "node:crypto";
 import { Refused } from "./requests.js";
 import { studentTaughtBy, mayFor } from "./access.js";
 import { whatsNeeded } from "./completion.js";
+import { lockStudent, opened, beforeChange, afterChange } from "./checks.js";
 
 const BIG = 1_000_000; // bytes: over this, the work goes to Cloud Storage and the row holds its path
 export const UNKNOWN = "unknown";
@@ -98,7 +99,9 @@ export async function save(t) {
   const { ctx, input } = t;
   if (ctx.kind !== "student") throw new Refused(403, "students-only");
   const lesson = lessonId(input.lesson);
-  return saveCopy(t, lesson, copyOf(input));
+  const copy = copyOf(input);
+  await lockStudent(t, ctx.personId);
+  return saveCopy(t, lesson, copy);
 }
 
 // the work a page sends, as saving and handing in both take it
@@ -144,29 +147,35 @@ export async function saveCopy(t, lesson, copy) {
     return { saved: false, why, kept: true, newest: { no: cur.save_no, savedAt: cur.saved_at } };
   }
 
+  await beforeChange(t, ctx.personId, lesson, cur); // if its due date has passed, the work as it stood is checked first
   if (!own(cur.seen, version)) await checkVersion(t, lesson, version);
   const at = await place(t, lesson, copy);
   const r = (await db.query(
     `update lesson_progress set state = $2, whiteboard = $3, storage_path = $4, content_hash = $5, version = $6, seen = $7, page = $8, page_seq = $9,
-            save_no = save_no + 1, saved_at = now(), recovered_at = null, recovered_by_staff_id = null
+            save_no = save_no + 1, saved_at = $10, recovered_at = null, recovered_by_staff_id = null
       where id = $1 returning save_no, saved_at`,
-    [cur.id, at.state, at.whiteboard, at.path, copy.hash, version, newSeen, copy.page, copy.seq])).rows[0];
+    [cur.id, at.state, at.whiteboard, at.path, copy.hash, version, newSeen, copy.page, copy.seq, new Date(t.now())])).rows[0];
   if (cur.storage_path) after(() => files.remove(ctx.schoolId, cur.storage_path));
-  return { saved: true, no: r.save_no, savedAt: r.saved_at, need: await whatsNeeded(t, ctx.personId, lesson, { version, save_no: r.save_no, state: copy.state }) };
+  const saved = { version, save_no: r.save_no, state: copy.state };
+  const need = await whatsNeeded(t, ctx.personId, lesson, saved);
+  await afterChange(t, ctx.personId, lesson, saved);
+  return { saved: true, no: r.save_no, savedAt: r.saved_at, need };
 }
 
 // { lesson } -> the student's saved work and which copy it is.
 //   work: { no, savedAt, version, state, whiteboard } or null; copy: "latest", or "recovered" (staff brought it back)
 //   otherCopies: when other copies were saved that aren't this one (staff can bring them back)
 //   need: what the student still has to do for the lesson to be complete (completion.js, countLesson)
+//   due: when it's due for them, { at, kind: "set" | "automatic" | "own" }, or null for no date (due.js)
 // redo is a placeholder until step 9.
 export async function load(t) {
   const { ctx, db } = t;
   if (ctx.kind !== "student") throw new Refused(403, "students-only");
   const lesson = lessonId(t.input.lesson);
+  const due = await opened(t, ctx.personId, lesson); // the page asks for the work when it opens
   for (let tries = 1; ; tries++) {
     const row = (await db.query("select * from lesson_progress where student_id = $1 and lesson_id = $2", [ctx.personId, lesson])).rows[0];
-    if (!row) return { work: null, copy: null, otherCopies: [], redo: [], need: await whatsNeeded(t, ctx.personId, lesson, null) };
+    if (!row) return { work: null, copy: null, otherCopies: [], redo: [], need: await whatsNeeded(t, ctx.personId, lesson, null), due };
     let work;
     try {
       work = await contents(t, row);
@@ -181,7 +190,7 @@ export async function load(t) {
       work: { no: row.save_no, savedAt: row.saved_at, version: row.version, state: work.state, whiteboard: work.whiteboard },
       copy: row.recovered_at ? "recovered" : "latest", recoveredAt: row.recovered_at,
       otherCopies: others.map((o) => ({ savedAt: o.saved_at })), redo: [],
-      need: await whatsNeeded(t, ctx.personId, lesson, row.save_no ? { ...row, state: work.state } : null),
+      need: await whatsNeeded(t, ctx.personId, lesson, row.save_no ? { ...row, state: work.state } : null), due,
     };
   }
 }
@@ -229,11 +238,13 @@ export async function recover(t) {
   const lesson = lessonId(input.lesson);
   const st = await studentTaughtBy(t, input.student);
   await mayFor(t, "bring-back");
+  await lockStudent(t, st.id);
   // the saved row first, then the kept copy: the order saves lock them in
   const cur = (await db.query("select * from lesson_progress where student_id = $1 and lesson_id = $2 for update", [st.id, lesson])).rows[0];
   const b = (await db.query("select * from lesson_save_backups where student_id = $1 and lesson_id = $2 and id = $3 for update", [st.id, lesson, uuid(input.id)])).rows[0];
   if (!cur || !b) throw new Refused(404, "no-copy");
   if (cur.content_hash && cur.content_hash === b.content_hash) return { recovered: true, no: cur.save_no };
+  await beforeChange(t, st.id, lesson, cur);
   await db.query(
     `insert into lesson_save_backups (school_id, student_id, lesson_id, why, state, whiteboard, storage_path, content_hash, version, seen, newest_then, page, page_seq, saved_at)
      values (app_school_id(), $1, $2, 'replaced', $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
@@ -247,5 +258,6 @@ export async function recover(t) {
     [cur.id, b.state, b.whiteboard, path, b.content_hash, b.version, JSON.stringify(mergeSeen(cur.seen, b.seen)), b.saved_at, ctx.personId])).rows[0];
   await db.query("update lesson_save_backups set recovered_at = now(), recovered_by_staff_id = $2 where id = $1", [b.id, ctx.personId]);
   await whatsNeeded(t, st.id, lesson, { ...b, save_no: r.save_no }, { row: true });
+  await afterChange(t, st.id, lesson, { version: b.version, save_no: r.save_no, state: (await contents(t, b)).state });
   return { recovered: true, no: r.save_no };
 }

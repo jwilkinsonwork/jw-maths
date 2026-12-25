@@ -179,14 +179,15 @@ export async function invoke(handler, { path, token, body = {} }) {
 }
 
 // ---------- the whole set-up for one test file ----------
-export async function start({ config = {}, audit } = {}) {
+// now: the server's clock, if a test needs its own
+export async function start({ config = {}, audit, now } = {}) {
   await call(`/emulator/v1/projects/${PROJECT}/accounts`, undefined, { method: "DELETE" });
   const data = await setupDb();
   const appUrl = loginUrl(data.url, "platform_test_app");
   const companyUrl = loginUrl(data.url, "platform_test_company");
   const db = makeDb({ appUrl, companyUrl, audit });
   const slept = [];
-  const app = buildApp({ db, auth, files: makeFiles(() => bucket), config, sleep: async (ms) => { slept.push(ms); } });
+  const app = buildApp({ db, auth, files: makeFiles(() => bucket), config, now, sleep: async (ms) => { slept.push(ms); } });
   const created = beforeUserCreated({ idToken: true }, app.staff.beforeCreate);
   const signedIn = beforeUserSignedIn({ idToken: true }, app.staff.beforeSignIn);
 

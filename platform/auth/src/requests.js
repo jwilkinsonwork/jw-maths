@@ -45,7 +45,8 @@ function refuse(res, e) {
 // after(fn): fn runs once the transaction has been saved, and not at all if it fails (for tidying up files that the
 // database no longer points to). If fn itself fails, it is logged and the reply still goes out.
 // post: true: the request changes something, so only POST is accepted.
-export function schoolRequest({ db, auth, files }, handler, { post = false } = {}) {
+// now(): the time, in milliseconds. Tests give their own clock.
+export function schoolRequest({ db, auth, files, now = Date.now }, handler, { post = false } = {}) {
   return async (req, res) => {
     try {
       if (post && req.method !== "POST") throw new Refused(405, "method");
@@ -58,7 +59,7 @@ export function schoolRequest({ db, auth, files }, handler, { post = false } = {
           if (ctx.kind === "staff" && validDevice(device)) {
             await q.query("select staff_device_seen($1, $2)", [device, String(req.headers["user-agent"] || "").replaceAll("\0", "").slice(0, 200)]);
           }
-          return handler({ ctx, db: q, files, after: (fn) => later.push(fn), input: { ...(req.query || {}), ...bodyOf(req) } });
+          return handler({ ctx, db: q, files, now, after: (fn) => later.push(fn), input: { ...(req.query || {}), ...bodyOf(req) } });
         });
       for (const fn of later) await fn().catch((e) => console.error("after a saved request:", e));
       return send(res, 200, { ok: true, ...out });

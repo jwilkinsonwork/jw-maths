@@ -5,7 +5,7 @@
 //
 // At each save the work is counted section by section (lesson_completion.counts) and judged. Once a lesson is complete it
 // stays complete: later changes to the student's level or to a setting only reach lessons that weren't.
-import { completionSettings } from "./settings.js";
+import { settingsFor, COMPLETION } from "./settings.js";
 import { classToRead, studentToRead, HAS_LEFT } from "./access.js";
 import { Refused } from "./requests.js";
 import { contents, lessonId } from "./lessons.js";
@@ -23,24 +23,34 @@ const NEEDED = {
   red: (s) => [NO, s.doneExpectedRed ? s.doneRed : NO, s.doneRed],
   exitA: () => [ALL, ALL, ALL],
 };
+// the percent of one kind of section a level needs, or null for none: section is a colour, or a type without one
+export const percentNeeded = (section, level, settings) => (level ? NEEDED[section](settings)[level - 1] : NO);
 const ORDER = ["donow", "keywords", "concept", "activity", "practice", "exitA"];
 
 // ---------- reading a student's saved work ----------
 
 const BLANK = "(left blank)"; // how the lesson page writes an empty answer
-const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
-const at = (state, k) => (Object.prototype.hasOwnProperty.call(state, k) ? obj(state[k]) : {});
-const list = (v) => (Array.isArray(v) ? v : []);
+export const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
+export const at = (state, k) => (Object.prototype.hasOwnProperty.call(state, k) ? obj(state[k]) : {});
+export const list = (v) => (Array.isArray(v) ? v : []);
 const real = (a) => { const s = String(a ?? "").trim(); return s !== "" && s !== BLANK; };
 // they pressed Check with a real answer at least once, right or wrong. A blank answer doesn't count.
 // everyPart: only a check with every part filled in counts
+const realCheck = (x, everyPart) => !Array.isArray(x?.v) || (x.v.some(real) && (!everyPart || x.v.every(real)));
 function answered(st, everyPart = false) {
   if (!(st.tries > 0)) return false;
   const log = list(st.log);
-  return !log.length || log.some((x) => !Array.isArray(x?.v) || (x.v.some(real) && (!everyPart || x.v.every(real))));
+  return !log.length || log.some((x) => realCheck(x, everyPart));
+}
+// how it went: 0 not answered, 1 right first time, 2 right after more tries, 3 not right yet. Blank checks don't count as tries.
+export function went(st, everyPart = false) {
+  if (!answered(st, everyPart)) return 0;
+  const tries = list(st.log).filter((x) => realCheck(x, everyPart));
+  if (!tries.length) return st.ok ? (st.tries === 1 ? 1 : 2) : 3;
+  return tries[0].ok ? 1 : st.ok || tries.some((x) => x.ok) ? 2 : 3;
 }
 // one question: { done, right: true | false | null (not marked yet) }
-const READ = {
+export const READ = {
   // every part has to be filled in (J, 23 Dec 2026). The page itself insists on that in activities and exit tickets, but not here.
   donow: (state, k) => auto(at(state, k), true),
   keywords: (state, k) => allRight(at(state, k)),
@@ -93,7 +103,7 @@ export function judge(counts, level, settings) {
   const parts = [];
   let right = 0, marked = 0;
   for (const c of counts) {
-    const percent = level ? NEEDED[c.colour || c.type](settings)[level - 1] : NO;
+    const percent = percentNeeded(c.colour || c.type, level, settings);
     if (percent === NO) continue;
     let p = parts.find((x) => x.type === c.type && x.colour === c.colour);
     if (!p) parts.push(p = { type: c.type, ...(c.colour && { colour: c.colour }), percent, done: 0, of: 0 });
@@ -126,15 +136,15 @@ function statusOf({ completed, excused, level, started, counts, saved = true }) 
 
 // ---------- students, their levels and settings ----------
 
-const PERSON = "st.id, st.name, st.level, cl.class_id";
-const FROM_STUDENTS = `from students st
+export const PERSON = "st.id, st.name, st.level, st.gap_level, cl.class_id";
+export const FROM_STUDENTS = `from students st
   left join lateral (select e.class_id from enrolments e where e.student_id = st.id and e.until_at is null order by e.from_at desc, e.id limit 1) cl on true`;
 // their own level, or their class's
-async function withSettings(db, students) {
-  const of = await completionSettings(db, students.map((s) => s.class_id));
+export async function withSettings(db, students) {
+  const of = await settingsFor(db, students.map((s) => s.class_id));
   return new Map(students.map((s) => { const settings = of(s.class_id); return [s.id, { ...s, level: s.level ?? settings.level, settings }]; }));
 }
-const usedBy = (level, { level: _, ...settings }) => JSON.stringify({ level, ...settings });
+const usedBy = (level, settings) => JSON.stringify({ ...Object.fromEntries(COMPLETION.map((k) => [k, settings[k]])), level });
 
 // ---------- one lesson, as it's saved, loaded or brought back ----------
 
@@ -174,7 +184,7 @@ export async function countLesson({ db }, studentId, lesson, saved) {
     parts: completed ? [] : j.parts, passMark: completed ? null : j.passMark, completedAt: completed,
   };
 }
-function parse(text) {
+export function parse(text) {
   try { return JSON.parse(text); } catch { return {}; }
 }
 

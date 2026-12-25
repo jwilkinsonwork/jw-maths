@@ -10,6 +10,7 @@ import { Refused } from "./requests.js";
 import { studentTaughtBy, mayFor } from "./access.js";
 import { lessonId, versionOf, copyOf, pageOf, wholeNumber, lockSaved, saveCopy, mergeSeen, contents, UNKNOWN } from "./lessons.js";
 import { resultsOf } from "./results.js";
+import { lockStudent, afterHandIn } from "./checks.js";
 
 const BOOK_MAX = 15_000_000;   // characters, as today
 const RESULTS_MAX = 1_000_000; // characters (today: cut at 45,000)
@@ -54,13 +55,14 @@ const already = async (db, studentId, lesson, key) => (await db.query(
   "select id, handed_in_at, save_no from handins where student_id = $1 and lesson_id = $2 and handin_key = $3", [studentId, lesson, key])).rows[0];
 const done = (r) => ({ handedIn: true, id: r.id, at: r.handed_in_at, no: r.save_no });
 
-async function record({ ctx, db, files }, studentId, lesson, key, chapter, work, byStaffId = null) {
+async function record(t, studentId, lesson, key, chapter, work, byStaffId = null) {
+  const { ctx, db, files } = t;
   const [book, answers] = await Promise.all([
     files.putBook(ctx.schoolId, studentId, lesson, chapter.html),
     files.putHandedIn(ctx.schoolId, studentId, lesson, { state: work.state, whiteboard: work.whiteboard }),
   ]);
-  const at = (await db.query("select now() as at")).rows[0].at;
-  return (await db.query(
+  const at = new Date(t.now());
+  const made = (await db.query(
     `insert into handins (school_id, student_id, class_id, lesson_id, unit, unit_title, lesson_title, draft, summary, stats, results, book_path, handed_in_at,
                           handin_key, version, page_version, seen, save_no, work_path, work_saved_at, by_staff_id)
      values (app_school_id(), $1, ${CLASS_NOW}, $2, $3, $4, $5, false, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
@@ -68,6 +70,8 @@ async function record({ ctx, db, files }, studentId, lesson, key, chapter, work,
     [studentId, lesson, chapter.unit, chapter.unitTitle, chapter.title, chapter.summary, JSON.stringify(chapter.stats),
       JSON.stringify(resultsOf(chapter.stats, at.getTime())), book, at, key, work.version, work.pageVersion, JSON.stringify(work.seen),
       work.no, answers, work.savedAt ?? at, byStaffId])).rows[0];
+  await afterHandIn(t, studentId, lesson); // the strengths record and Mind the Gap
+  return made;
 }
 
 // POST: what a save sends (lesson, state, whiteboard, version, seen, base, page, seq), and
@@ -85,6 +89,7 @@ export async function handIn(t) {
   const copy = copyOf(input);
   const chapter = chapterOf(input.chapter);
 
+  await lockStudent(t, ctx.personId);
   await lockSaved(t, lesson); // two tries at once are taken one after the other
   const had = await already(db, ctx.personId, lesson, key);
   if (had) return done(had);
@@ -144,6 +149,7 @@ export async function handInFor(t) {
   await mayFor(t, "hand-in-for");
   const key = keyOf(input.id);
   const chapter = chapterOf(input.chapter);
+  await lockStudent(t, st.id);
   const cur = (await db.query("select * from lesson_progress where student_id = $1 and lesson_id = $2 for update", [st.id, lesson])).rows[0];
   if (!cur || cur.save_no === 0) throw new Refused(404, "nothing-saved");
   const had = await already(db, st.id, lesson, key);

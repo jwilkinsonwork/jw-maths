@@ -8,6 +8,7 @@ export const PERMISSIONS = {
   "hand-in-for": { what: "Hand in a student's saved work for them", on: true },
   "bring-back": { what: "Bring back a student's backup copy", on: true },
   "set:completion": { what: "Change what counts as complete", on: false },
+  "set:gap": { what: "Change the Mind the Gap settings", on: false }, // today's permission; J's school's teachers have it
 };
 
 const teaches = `exists (select 1 from enrolments e join class_staff cs on cs.school_id = e.school_id and cs.class_id = e.class_id

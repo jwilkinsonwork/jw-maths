@@ -9,9 +9,12 @@ import * as handins from "./handins.js";
 import * as book from "./book.js";
 import * as completion from "./completion.js";
 import * as settings from "./settings.js";
+import * as gap from "./gap.js";
+import * as strengths from "./strengths.js";
+import * as due from "./due.js";
 
-export function buildApp({ db, auth, files, config = {}, sleep }) {
-  const school = { db, auth, files };
+export function buildApp({ db, auth, files, config = {}, sleep, now }) {
+  const school = { db, auth, files, now };
   const routes = {
     "/me": schoolRequest({ db, auth }, examples.me),
     "/my-sign-ins": schoolRequest({ db, auth }, examples.mySignIns),
@@ -31,6 +34,22 @@ export function buildApp({ db, auth, files, config = {}, sleep }) {
     "/completion/class": schoolRequest(school, completion.classStatuses),
     "/completion/settings": schoolRequest(school, settings.view),
     "/completion/settings/change": schoolRequest(school, settings.change, { post: true }),
+    "/gap/list": schoolRequest(school, gap.list),
+    "/gap/next": schoolRequest(school, gap.next, { post: true }),
+    "/gap/answer": schoolRequest(school, gap.answer, { post: true }),
+    "/gap/remove": schoolRequest(school, gap.remove, { post: true }),
+    "/gap/class": schoolRequest(school, gap.classView),
+    "/gap/level": schoolRequest(school, gap.setLevel, { post: true }),
+    "/gap/flagged": schoolRequest(school, gap.flagged),
+    "/gap/flagged/add": schoolRequest(school, gap.addFlagged, { post: true }),
+    "/gap/settings": schoolRequest(school, settings.gapView),
+    "/gap/settings/change": schoolRequest(school, settings.gapChange, { post: true }),
+    "/strengths/student": schoolRequest(school, strengths.student),
+    "/strengths/class": schoolRequest(school, strengths.classView),
+    "/strengths/judge": schoolRequest(school, strengths.judge, { post: true }),
+    "/due/student": schoolRequest(school, due.student),
+    "/due/class": schoolRequest(school, due.classView),
+    "/due/change": schoolRequest(school, due.change, { post: true }),
   };
   const consoleRoutes = {
     "/me": consoleRequest({ db, auth, config }, examples.consoleMe),

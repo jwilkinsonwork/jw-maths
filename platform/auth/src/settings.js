@@ -9,22 +9,35 @@ const percent = (lowest) => (v) => (Number.isInteger(v) && v >= lowest && v <= 1
 
 // scopes: who can change it besides the company: the school admin ("school"), and staff for a class ("class")
 // read: the value if it's a good one, otherwise undefined
+// permission: what the class's teachers need. Every key of one group is viewed and changed together.
+const yesNo = (v) => (typeof v === "boolean" ? v : undefined);
 const SETTINGS = {
   level: { scopes: [], read: (v) => (["0", "1", "2", "3"].includes(String(v)) ? Number(v) : undefined) }, // a class's level: changed on the class's own screen (step 6)
   doneGreen: { scopes: ["school", "class"], read: percent(10) },
   doneYellow: { scopes: ["school", "class"], read: percent(10) },
   doneRed: { scopes: ["school", "class"], read: percent(10) },
-  doneExpectedRed: { scopes: ["school", "class"], read: (v) => (typeof v === "boolean" ? v : undefined) },
+  doneExpectedRed: { scopes: ["school", "class"], read: yesNo },
   donePassMark: { scopes: ["school", "class"], read: percent(0) },
   doneDoNow: { scopes: [], read: (v) => (Array.isArray(v) && v.length === 3 && v.every((x) => percent(0)(x) !== undefined) ? v : undefined) },
+  // Mind the Gap (part 4). gapF: percent right first time, of the questions answered. gapStays: whether a topic added for
+  // unfinished work stays until it's cleared (true), or comes off once the work is finished (false)
+  gapF: { group: "gap", scopes: ["school", "class"], read: percent(10) },
+  gapStays: { group: "gap", scopes: ["school", "class"], read: yesNo },
+  // a class's automatic due dates: changed on the class's own screen (step 6), like its level
+  due: { group: "due", scopes: [], read: (v) => (v === "monday" || v === "none" ? v : undefined) },
 };
-export const COMPLETION = Object.keys(SETTINGS);
-const CHANGEABLE = COMPLETION.filter((k) => SETTINGS[k].scopes.length);
+const GROUPS = {
+  completion: { permission: "set:completion", after: (t, cls) => settle(t, { cls: cls?.id }) },
+  gap: { permission: "set:gap" }, // it applies the next time work is checked (J, 25 Dec 2026)
+};
+const keysOf = (group) => Object.keys(SETTINGS).filter((k) => (SETTINGS[k].group || "completion") === group);
+export const COMPLETION = keysOf("completion");
+const ALL = Object.keys(SETTINGS);
 
-async function stored(db, classIds) {
-  const company = (await db.query("select key, value, locked from company_settings where key = any($1)", [COMPLETION])).rows;
+async function stored(db, classIds, keys) {
+  const company = (await db.query("select key, value, locked from company_settings where key = any($1)", [keys])).rows;
   const own = (await db.query(
-    "select key, value, scope, class_id from settings where key = any($1) and (scope = 'school' or (scope = 'class' and class_id = any($2)))", [COMPLETION, classIds])).rows;
+    "select key, value, scope, class_id from settings where key = any($1) and (scope = 'school' or (scope = 'class' and class_id = any($2)))", [keys, classIds])).rows;
   return { company, own };
 }
 function chain({ company, own }, key, classId) {
@@ -40,12 +53,12 @@ function chain({ company, own }, key, classId) {
   return { value: from[which], from: which, locked: co.locked, at: from };
 }
 
-// (class id or null) -> the completion settings that apply there: { level, doneGreen, ... }
-export async function completionSettings(db, classIds) {
-  const s = await stored(db, [...new Set(classIds.filter(Boolean))]);
+// (class id or null) -> the settings that apply there: { level, doneGreen, ... gapF, gapStays, due }
+export async function settingsFor(db, classIds) {
+  const s = await stored(db, [...new Set(classIds.filter(Boolean))], ALL);
   const made = new Map();
   return (classId) => {
-    if (!made.has(classId)) made.set(classId, Object.fromEntries(COMPLETION.map((k) => [k, chain(s, k, classId).value])));
+    if (!made.has(classId)) made.set(classId, Object.fromEntries(ALL.map((k) => [k, chain(s, k, classId).value])));
     return made.get(classId);
   };
 }
@@ -56,21 +69,22 @@ const who = (r) => r.name || r.by_label;
 //   settings: [{ key, value, from: "company" | "school" | "class", locked, company, school, class }]: company, school and
 //     class each say { value, by, at }: by and at are null if it's never been changed; school and class are null if not set
 //   changes: [{ key, scope, old, new, by, at }], newest first; may: which of the two this person can change
-export async function view(t) {
+async function viewGroup(t, group) {
   const { ctx, db, input } = t;
+  const keys = keysOf(group);
   if (ctx.kind !== "staff") throw new Refused(403, "staff-only");
   const cls = input.cls === undefined || input.cls === null ? null : await classToRead(t, input.cls);
-  const s = await stored(db, cls ? [cls.id] : []);
+  const s = await stored(db, cls ? [cls.id] : [], keys);
   const changes = [
     ...(await db.query(
       `select c.key, c.scope, c.old_value, c.new_value, c.at, c.by_label, s.name from setting_changes c left join staff s on s.school_id = c.school_id and s.id = c.by_staff_id
-        where c.key = any($1) and (c.scope = 'school' or (c.scope = 'class' and c.class_id = $2)) order by c.at desc, c.id limit 200`, [COMPLETION, cls?.id ?? null])).rows,
+        where c.key = any($1) and (c.scope = 'school' or (c.scope = 'class' and c.class_id = $2)) order by c.at desc, c.id limit 200`, [keys, cls?.id ?? null])).rows,
     ...(await db.query(
       `select key, 'company' as scope, old_value, new_value, at, 'company' as by_label from company_setting_changes
-        where key = any($1) and old_value is distinct from new_value order by at desc, id limit 200`, [COMPLETION])).rows,
+        where key = any($1) and old_value is distinct from new_value order by at desc, id limit 200`, [keys])).rows,
   ].sort((a, b) => b.at - a.at);
   return {
-    settings: COMPLETION.map((key) => {
+    settings: keys.map((key) => {
       const c = chain(s, key, cls?.id);
       const one = (scope) => {
         if (c.at[scope] === undefined) return null;
@@ -80,26 +94,30 @@ export async function view(t) {
       return { key, value: c.value, from: c.from, locked: c.locked, company: one("company"), school: one("school"), class: one("class") };
     }),
     changes: changes.map((x) => ({ key: x.key, scope: x.scope, old: x.old_value, new: x.new_value, by: who(x), at: x.at })),
-    may: { school: ctx.role === "admin", class: !!cls && (ctx.role === "admin" || (cls.teaches && (await permissionsOf(t))["set:completion"])) },
+    may: { school: ctx.role === "admin", class: !!cls && (ctx.role === "admin" || (cls.teaches && (await permissionsOf(t))[GROUPS[group].permission])) },
   };
 }
+export const view = (t) => viewGroup(t, "completion");
+export const gapView = (t) => viewGroup(t, "gap");
 
-// The school admin for the school; for a class, the school admin or the class's teachers with the "set:completion"
-// permission. { cls (or none), values: { key: value, or null to go back to the level above } } -> what view gives.
-// It applies from now on: lessons already complete stay complete, and unfinished ones are judged again straight away.
-export async function change(t) {
+// The school admin for the school; for a class, the school admin or the class's teachers with the group's permission
+// ("set:completion", or "set:gap" for Mind the Gap). { cls (or none), values: { key: value, or null to go back to the level above } } -> what view gives.
+// It applies from now on: lessons already complete stay complete, and unfinished ones are judged again straight away. A
+// Mind the Gap setting applies the next time work is checked.
+async function changeGroup(t, group) {
   const { ctx, db, input } = t;
+  const keys = keysOf(group), changeable = keys.filter((k) => SETTINGS[k].scopes.length);
   if (ctx.kind !== "staff") throw new Refused(403, "staff-only");
   const cls = input.cls === undefined || input.cls === null ? null : await classTaughtBy(t, input.cls);
-  if (cls) await mayFor(t, "set:completion");
+  if (cls) await mayFor(t, GROUPS[group].permission);
   else if (ctx.role !== "admin") throw new Refused(403, "not-allowed");
   const scope = cls ? "class" : "school";
   const values = input.values && typeof input.values === "object" && !Array.isArray(input.values) ? Object.entries(input.values) : [];
   if (!values.length) throw new Refused(400, "values");
-  const locked = (await db.query("select key from company_settings where key = any($1) and locked", [CHANGEABLE])).rows.map((r) => r.key);
+  const locked = (await db.query("select key from company_settings where key = any($1) and locked", [changeable])).rows.map((r) => r.key);
   for (const [key, value] of values) {
-    if (!COMPLETION.includes(key)) throw new Refused(400, "setting");
-    if (!CHANGEABLE.includes(key)) throw new Refused(403, "company-only");
+    if (!keys.includes(key)) throw new Refused(400, "setting");
+    if (!changeable.includes(key)) throw new Refused(403, "company-only");
     if (locked.includes(key)) throw new Refused(403, "locked");
     if (value === null) {
       await db.query("delete from settings where scope = $1 and class_id is not distinct from $2 and key = $3", [scope, cls?.id ?? null, key]);
@@ -110,6 +128,8 @@ export async function change(t) {
       `insert into settings (school_id, scope, class_id, key, value) values (app_school_id(), $1, $2, $3, $4)
        on conflict (school_id, scope, class_id, staff_id, key) do update set value = excluded.value`, [scope, cls?.id ?? null, key, JSON.stringify(value)]);
   }
-  await settle(t, { cls: cls?.id });
-  return view(t);
+  await GROUPS[group].after?.(t, cls);
+  return viewGroup(t, group);
 }
+export const change = (t) => changeGroup(t, "completion");
+export const gapChange = (t) => changeGroup(t, "gap");

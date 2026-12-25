@@ -1,0 +1,226 @@
+// The strengths record: one status for each topic (one L.O. of one lesson) a student has worked on (build step 4, part 4).
+// Decisions: platform/DECISIONS.md, "How part 4 works". The weights and lines are today's (Code.gs, mastApply), with two
+// changes: clearing a topic in Mind the Gap counts, and an exit ticket confirms an improving topic only if a teacher marked it.
+import { Refused } from "./requests.js";
+import { classToRead, studentToRead, studentTaughtBy, HAS_LEFT } from "./access.js";
+import { settleChecks, lockStudent } from "./checks.js";
+
+const DAY = 864e5;
+const WEIGHT = { lesson: 1, exitB: 1, exit: 2, marked: 2, fix: 2, test: 3, check: 2, relearn: 1.5, revise: 0.5, teacher: 4, gap: 2 };
+// what confirms an improving topic: a unit test, a teacher's mark or judgement, a clear in Mind the Gap; and from before the
+// switch-over, Fix my mistakes and Revise's checks. An exit ticket counts here when a teacher marked it.
+const CONFIRMS = ["test", "marked", "teacher", "gap", "fix", "check"];
+const HALF = 60 * DAY;                    // evidence counts half as much when it's 60 days older than the newest
+const SECURE = 0.75, NEEDS = 0.5;         // at or above: Secure. Below: Needs work
+export const WEEK = 7 * DAY;              // a topic that needed work is Secure again only on something from a week or more after
+
+export const LEVELS = [null, "Emerging", "Expected", "Exceeding"];
+const NAMES = { needs: "Needs work", improving: "Improving", developing: "Developing", secure: "Secure", none: "Not checked yet" };
+// "Secure (Emerging)": the level they cleared it at in Mind the Gap
+export const labelOf = (status, clearedLevel) => `${NAMES[status] || NAMES.none}${clearedLevel && (status === "secure" || status === "improving") ? ` (${LEVELS[clearedLevel]})` : ""}`;
+
+// ---------- the rules, on one topic's record ----------
+// record: { act: { ref: [time, source, right, out of, 1 if a teacher marked it] }, st: status, s: score, flag: when it was
+//   flagged (0: not), due, res: when it last became Secure again, hist: [[time, status, source, score]] }, as today's "State"
+
+export const newRecord = () => ({ act: {}, st: "none", s: null, flag: 0, due: 0, res: 0, hist: [] });
+
+function scoreOf(act) {
+  const all = Object.values(act), latest = Math.max(0, ...all.map((e) => e[0]));
+  let right = 0, of = 0;
+  for (const [t, source, got, out] of all) {
+    if (!(out > 0)) continue;
+    const w = (WEIGHT[source] || 1) * 0.5 ** ((latest - t) / HALF);
+    right += w * Math.min(1, got / out);
+    of += w;
+  }
+  return of ? right / of : null;
+}
+const confirms = ([t, source, got, out, teacher], flag) => (CONFIRMS.includes(source) || !!teacher) && out > 0 && got / out >= SECURE && t >= flag + WEEK;
+
+// one more piece of evidence: { t, source, right, out, ref, teacher }. The same ref again replaces the earlier one.
+export function addEvidence(S, ev) {
+  S.act[ev.ref] = [ev.t, ev.source, ev.right, ev.out, ...(ev.teacher ? [1] : [])];
+  const s = scoreOf(S.act), was = S.st || "none";
+  let st;
+  if (ev.source === "teacher" && ev.out > 0) st = ev.right >= ev.out ? "secure" : "needs"; // their judgement decides, there and then
+  else if (s === null) st = "none";
+  else if (s < NEEDS) st = "needs";
+  else if (S.flag) st = s >= SECURE && Object.values(S.act).some((e) => confirms(e, S.flag)) ? "secure" : "improving";
+  else st = s >= SECURE ? "secure" : "developing";
+  if (st === "needs") { if (!S.flag) S.flag = ev.t; S.due = 0; }
+  if (st === "improving" && was !== "improving") S.due = ev.t + WEEK;
+  if (st === "secure" && S.flag) { S.res = ev.t; S.flag = 0; S.due = 0; }
+  S.s = s === null ? null : Math.round(s * 100) / 100;
+  if (st !== was) S.hist.push([ev.t, st, ev.source, S.s]);
+  S.st = st;
+  return S;
+}
+
+// cleared in Mind the Gap. Answers from before stop counting (they stay in the history). Flagged: when it became Needs work
+// or, if it never did, when it went on the list. A week or more after that: Secure; sooner: Improving. Secure stays Secure.
+export function clearTopic(S, { t, topic, addedAt }) {
+  if (S.st !== "secure" && !S.flag) S.flag = addedAt;
+  S.act = {};
+  return addEvidence(S, { t, source: "gap", right: 1, out: 1, ref: `G:${topic}` });
+}
+
+// what a lesson's work says about each of its topics: classwork for each L.O. (activity, problem solving, practice), and
+// each exit ticket question. counts(topic, question): whether an answer still counts (not from before the topic was cleared)
+export function lessonEvidence(lesson, r, objectives = [], counts = () => true) {
+  const out = [];
+  const los = [...new Set([...r.work, ...r.exitA, ...r.exitB].map((q) => q.lo))].sort((a, b) => a - b);
+  for (const lo of los) {
+    const topic = `${lesson}#${lo}`, title = objectives[lo - 1] || null;
+    const n = [0, 0, 0, 0];
+    for (const q of r.work) if (q.lo === lo && q.went && counts(topic, q.k)) n[q.went]++;
+    const tried = n[1] + n[2] + n[3];
+    if (tried) out.push({ topic, title, source: "lesson", right: n[1] + n[2] / 2, out: tried, ref: `H:${topic}`, detail: `${n[1]} right first time, ${n[2]} after more tries, ${n[3]} not yet` });
+    for (const [name, source, list] of [["A", "exit", r.exitA], ["B", "exitB", r.exitB]]) {
+      for (const q of list) {
+        if (q.lo !== lo || !q.went || !counts(topic, q.k)) continue;
+        const words = q.teacher ? `marked by the teacher: ${q.went === 1 ? "pass" : "not yet"}` : ["right", "right after another try", "not yet"][q.went - 1];
+        out.push({ topic, title, source, right: [1, 0.5, 0][q.went - 1], out: 1, ref: `E:${lesson}:${q.k}`, teacher: q.teacher, detail: `Exit ticket ${name}: ${words}` });
+      }
+    }
+  }
+  return out;
+}
+
+// ---------- in the database ----------
+
+const ms = (d) => (d ? d.getTime() : 0);
+async function records(db, studentId, topics) {
+  const rows = (await db.query("select objective, title, state, cleared_at, cleared_level from mastery where student_id = $1 and objective = any($2) for update", [studentId, topics])).rows;
+  return new Map(rows.map((r) => [r.objective, { title: r.title, S: r.state?.act ? r.state : newRecord(), clearedAt: r.cleared_at, clearedLevel: r.cleared_level }]));
+}
+async function store(db, studentId, topic, { title, S, clearedAt, clearedLevel }, t) {
+  if (S.st === "needs") clearedAt = clearedLevel = null; // it needs work again: the level they once cleared no longer says anything
+  const at = (v) => (v ? new Date(v) : null);
+  await db.query(
+    `insert into mastery (school_id, student_id, objective, title, status, score, flagged_at, due, state, updated_at, cleared_at, cleared_level)
+     values (app_school_id(), $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+     on conflict (student_id, objective) do update set title = coalesce(mastery.title, excluded.title), status = excluded.status, score = excluded.score, flagged_at = excluded.flagged_at,
+       due = excluded.due, state = excluded.state, updated_at = excluded.updated_at, cleared_at = excluded.cleared_at, cleared_level = excluded.cleared_level`,
+    [studentId, topic, title || null, S.st, S.s, at(S.flag), at(S.due), JSON.stringify(S), new Date(t), clearedAt, clearedLevel]);
+}
+// the history: one row for each piece of evidence. Work on a lesson that changes again the same day updates its row.
+async function remember(db, studentId, evs, by) {
+  const had = (await db.query(
+    `select distinct on (ref) ref, id, at from mastery_evidence where student_id = $1 and ref = any($2) and source in ('lesson', 'exit', 'exitB') and by_staff_id is null and by_label is null
+      order by ref, at desc`, [studentId, evs.map((e) => e.ref)])).rows;
+  const day = (t) => new Date(t).toISOString().slice(0, 10);
+  for (const e of evs) {
+    const same = had.find((h) => h.ref === e.ref && !e.teacher && ["lesson", "exit", "exitB"].includes(e.source) && day(ms(h.at)) === day(e.t));
+    if (same) await db.query("update mastery_evidence set got_right = $2, out_of = $3, detail = $4, at = $5 where id = $1", [same.id, e.right, e.out, e.detail, new Date(e.t)]);
+    else {
+      await db.query(
+        `insert into mastery_evidence (school_id, student_id, class_id, objective, source, got_right, out_of, ref, detail, by_staff_id, by_label, at)
+         values (app_school_id(), $1, (select e.class_id from enrolments e where e.student_id = $1 and e.until_at is null order by e.from_at desc, e.id limit 1), $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+        [studentId, e.topic, e.source, e.right, e.out, e.ref, e.detail || null, by?.staff || null, by?.label || null, new Date(e.t)]);
+    }
+  }
+}
+
+// evs: [{ topic, title, source, right, out, ref, teacher, detail, t }]. Evidence that says what the record already has is left out.
+export async function addAll({ db }, studentId, evs, by = null) {
+  const topics = [...new Set(evs.map((e) => e.topic))];
+  if (!topics.length) return;
+  const had = await records(db, studentId, topics);
+  const isNew = evs.filter((e) => {
+    const was = had.get(e.topic)?.S.act[e.ref];
+    return !(was && ["lesson", "exit", "exitB"].includes(e.source) && was[2] === e.right && was[3] === e.out && !!was[4] === !!e.teacher);
+  }).sort((a, b) => a.t - b.t);
+  const changed = new Map();
+  for (const e of isNew) {
+    const r = had.get(e.topic) || { title: null, S: newRecord(), clearedAt: null, clearedLevel: null };
+    had.set(e.topic, r);
+    r.title ||= e.title;
+    addEvidence(r.S, e);
+    changed.set(e.topic, e.t);
+  }
+  for (const [topic, t] of changed) await store(db, studentId, topic, had.get(topic), t);
+  await remember(db, studentId, isNew, by);
+}
+
+export async function addClear({ db }, studentId, { topic, title, t, addedAt, level }) {
+  const r = (await records(db, studentId, [topic])).get(topic) || { title, S: newRecord() };
+  clearTopic(r.S, { t, topic, addedAt });
+  await store(db, studentId, topic, { ...r, clearedAt: new Date(t), clearedLevel: level }, t);
+  await remember(db, studentId, [{ topic, source: "gap", right: 1, out: 1, ref: `G:${topic}`, detail: `Cleared in Mind the Gap at ${LEVELS[level]}`, t }]);
+  return labelOf(r.S.st, level);
+}
+
+export const secureNow = async (db, studentId, topics) => new Set((await db.query(
+  "select objective from mastery where student_id = $1 and objective = any($2) and status = 'secure'", [studentId, topics])).rows.map((r) => r.objective));
+
+// ---------- requests ----------
+
+const show = (r) => ({
+  topic: r.objective, title: r.title, status: r.status || "none", label: labelOf(r.status, r.cleared_level), clearedLevel: r.cleared_level,
+  flaggedAt: r.flagged_at, updatedAt: r.updated_at,
+});
+
+// { student (staff only) } -> { student, topics: [{ topic, title, status, label, clearedLevel, flaggedAt, updatedAt }] }.
+// Staff who may read the student's book also get each topic's score, its changes of status, and (with evidence: true) what
+// it rests on. Students see their own statuses, as today. Parents see nothing until J decides.
+export async function student(t) {
+  const { ctx, db, input } = t;
+  if (ctx.kind === "parent") throw new Refused(403, "not-for-parents");
+  const st = await studentToRead(t, input.student);
+  await settleChecks(t, [st.id]);
+  const rows = (await db.query("select * from mastery where student_id = $1 order by objective", [st.id])).rows;
+  if (ctx.kind === "student") return { topics: rows.map(show) };
+  const evidence = input.evidence ? (await db.query(
+    `select e.objective as topic, e.source, e.got_right, e.out_of, e.detail, e.at, coalesce(s.name, e.by_label) as by from mastery_evidence e
+       left join staff s on s.school_id = e.school_id and s.id = e.by_staff_id where e.student_id = $1 order by e.at, e.id`, [st.id])).rows : null;
+  return {
+    student: { id: st.id, name: st.name },
+    topics: rows.map((r) => ({ ...show(r), score: r.score === null ? null : Number(r.score), history: (r.state?.hist || []).map(([at, status, source, score]) => ({ at: new Date(at), status, source, score })) })),
+    ...(evidence && { evidence: evidence.map((e) => ({ topic: e.topic, source: e.source, right: Number(e.got_right), outOf: Number(e.out_of), detail: e.detail, at: e.at, by: e.by })) }),
+  };
+}
+
+// Staff: { cls } -> each student in the class now, how many topics are at each status, and each topic's status
+export async function classView(t) {
+  const { db, input } = t;
+  const cls = await classToRead(t, input.cls);
+  const people = await inClass(db, cls.id);
+  await settleChecks(t, people.map((p) => p.id));
+  const rows = (await db.query("select * from mastery where student_id = any($1) order by objective", [people.map((p) => p.id)])).rows;
+  return {
+    cls: { id: cls.id, name: cls.name },
+    students: people.map((p) => {
+      const mine = rows.filter((r) => r.student_id === p.id), counts = { needs: 0, improving: 0, developing: 0, secure: 0, none: 0 };
+      for (const r of mine) counts[r.status || "none"]++;
+      return { ...p, counts, topics: mine.map(show) };
+    }),
+  };
+}
+export const inClass = async (db, classId) => (await db.query(
+  `select st.id, st.name from students st join lateral (select e.class_id from enrolments e where e.student_id = st.id and e.until_at is null order by e.from_at desc, e.id limit 1) cl on true
+    where cl.class_id = $1 and not ${HAS_LEFT} order by st.name, st.id`, [classId])).rows;
+
+export function topicId(v) {
+  const id = typeof v === "string" ? v.trim().toUpperCase() : "";
+  if (!/^U\d{1,3}-L\d{1,3}#[1-9]\d?$/.test(id)) throw new Refused(400, "topic");
+  return id;
+}
+
+// Staff who teach the student's class, and the school admin: { student, topic, value: "secure" | "needs" | null (take it
+// back), note } -> as student() gives. Their judgement decides there and then; later evidence can move it again.
+export async function judge(t) {
+  const { ctx, input } = t;
+  const st = await studentTaughtBy(t, input.student);
+  const topic = topicId(input.topic);
+  if (![null, "secure", "needs"].includes(input.value)) throw new Refused(400, "value");
+  const note = typeof input.note === "string" ? input.note.replaceAll("\0", "").toWellFormed().trim().slice(0, 200) : "";
+  await lockStudent(t, st.id);
+  await settleChecks(t, [st.id]); // work that was due before this counts from before it
+  const secure = input.value === "secure";
+  await addAll(t, st.id, [{
+    topic, source: "teacher", right: secure ? 1 : 0, out: input.value === null ? 0 : 1, ref: `J:${topic}`, t: t.now(),
+    detail: input.value === null ? "Teacher's judgement taken back" : `Teacher: ${secure ? "secure" : "needs work"}${note ? ` · ${note}` : ""}`,
+  }], { staff: ctx.personId });
+  return student(t);
+}

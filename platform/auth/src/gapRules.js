@@ -1,0 +1,216 @@
+// Mind the Gap's rules, on one student's row for one topic (build step 4, part 4). No database here: gap.js and checks.js
+// load and save the rows. Decisions: platform/DECISIONS.md, "How part 4 works".
+//
+// A row: { listed, level, reached, reasons, held, waiting, addedAt, clearedAt, clearedLevel, removedAt, question, s }.
+//   level: working at 1 Emerging, 2 Expected or 3 Exceeding. reached: the highest with 5 in a row since it was added.
+//   reasons: { why: { lesson, at, stays } }. held: the same with their level, flagged while Mind the Gap was off.
+//   s: { prov, tries, run, typ, up, seen, n, ok, last, cleared, hist }
+// Times are in milliseconds.
+import { COLOURS } from "./reading.js";
+import { percentNeeded } from "./completion.js";
+
+const IN_A_ROW = 5;
+const LEVEL = { green: 1, yellow: 2, red: 3 };
+const START = 2;     // a missing or wrong exit ticket, or a wrong Do Now, starts at Expected: a guess, so two wrong drop it to Emerging
+const GUESS_TRIES = 2;
+
+export const newRow = () => ({
+  listed: false, level: null, reached: 0, reasons: {}, held: {}, waiting: false, addedAt: null, clearedAt: null, clearedLevel: null, removedAt: null, question: null,
+  s: { prov: 0, tries: 0, run: 0, typ: {}, up: [], seen: [], n: 0, ok: 0, last: null, cleared: false, hist: [] },
+});
+
+// at or above their Mind the Gap level. While it's off for them (level 0): what it was
+export const isCleared = (g, gapLevel) => (gapLevel ? g.reached >= gapLevel : !!g.s.cleared);
+const log = (g, t, what, why, level) => { g.s.hist.push([t, what, why, level]); g.s.hist = g.s.hist.slice(-60); };
+
+// ---------- why a topic goes on the list ----------
+
+// The colours whose wrong answers count: those their level needs. With no level set: up to their Mind the Gap level.
+const coloursFor = (level, gapLevel, settings) => COLOURS.filter((c) => (level ? percentNeeded(c, level, settings) !== null : LEVEL[c] <= gapLevel));
+
+// What this lesson's work says about one of its own topics, now. r: readLesson's. lo: the L.O.
+// person: { level, gapLevel, settings }. counts(question): whether an answer still counts (not from before the topic was cleared)
+// unfinished: false if unfinished work doesn't count (excused, complete, no level set, or it's been cleared since)
+// -> { found: [{ why, level, prov, up }], putRight: [reasons to take off] }
+export function lessonFindings(r, lo, person, { counts, unfinished }) {
+  const { level, gapLevel, settings } = person, found = [], putRight = [];
+  const activity = r.work.filter((q) => q.colour), mine = (c) => activity.filter((q) => q.colour === c && q.lo === lo);
+  const enough = (right, of) => right * 100 >= settings.gapF * of;
+  const first = (qs) => qs.filter((q) => q.went === 1 && counts(q.k)).length;
+
+  // a good Yellow clears a weak Green: 70% of all of this L.O.'s Yellow right first time, not just the ones they answered
+  const yellow = mine("yellow"), goodYellow = yellow.length > 0 && enough(first(yellow), yellow.length);
+  if (goodYellow) putRight.push("wrong-green");
+  for (const c of coloursFor(level, gapLevel, settings)) {
+    const tried = mine(c).filter((q) => q.went && counts(q.k));
+    if (tried.length && !enough(first(tried), tried.length) && !(c === "green" && goodYellow)) found.push({ why: `wrong-${c}`, level: LEVEL[c], prov: false, up: [] });
+  }
+  if (unfinished && level) {
+    // a colour is short when both L.O.s together are below the set number: then each L.O. that is itself below the percent
+    for (const c of COLOURS) {
+      const percent = percentNeeded(c, level, settings), all = activity.filter((q) => q.colour === c), qs = mine(c);
+      if (percent === null || all.filter((q) => q.went).length >= Math.ceil((all.length * percent) / 100)) continue;
+      if (qs.filter((q) => q.went).length * 100 < percent * qs.length) found.push({ why: `unfinished-${c}`, level: LEVEL[c], prov: false, up: [] });
+    }
+    for (const q of r.exitA) if (q.lo === lo && !q.submitted) found.push({ why: "exit-missing", level: START, prov: true, up: [] });
+  }
+  const putRightB = r.exitB.some((q) => q.lo === lo && q.went === 1);
+  if (putRightB) putRight.push("exit-wrong");
+  for (const q of r.exitA) {
+    if (q.lo === lo && q.went === 3 && counts(q.k) && !putRightB) found.push({ why: "exit-wrong", level: START, prov: true, up: q.type === null ? [] : [`t:${q.type}`] });
+  }
+  return { found: found.sort((a, b) => a.level - b.level || a.prov - b.prov), putRight };
+}
+// a wrong Do Now question, first time, about any earlier topic. -> { topic: finding }
+export function doNowFindings(r, lesson, counts) {
+  const out = {};
+  for (const q of r.donow) {
+    if (!q.topic || q.went < 2 || !counts(q.topic, q.k)) continue;
+    (out[q.topic] ||= { why: `donow:${lesson}`, level: START, prov: true, up: [] }).up.push(...q.up);
+  }
+  return out;
+}
+
+const comesOff = (why) => why === "exit-missing" || why.startsWith("unfinished-"); // the rest have to be cleared
+
+// Brings a row up to date with what a check found. found, putRight: as above; own: whether they're about the topic's own
+// lesson (all its reasons are looked at again) or only a Do Now somewhere else. answers: [{ type, level, right }], the
+// lesson's own questions on this topic, which set how often each kind comes up. -> whether anything changed
+export function bringUpToDate(g, { found, putRight = [], own = true, excused = false, answers = [] }, { t, lesson, gapLevel, stays, hasQuestions }) {
+  const before = JSON.stringify(g);
+  const cleared = isCleared(g, gapLevel);
+  let known = false; // an imported "lesson" reason doesn't say which: the reasons found now take its place, progress kept
+  if (own && !cleared) {
+    for (const list of [g.reasons, g.held]) {
+      for (const [why, r] of Object.entries(list)) {
+        const still = found.some((f) => f.why === why);
+        if (why === "lesson") { known ||= list === g.reasons; delete list[why]; } else if (comesOff(why) ? !still && (excused || !r.stays) : putRight.includes(why)) delete list[why];
+      }
+    }
+  }
+  const isNew = found.filter((f) => cleared ? !g.held[f.why] : !g.reasons[f.why] && !g.held[f.why]);
+  const reason = (f) => ({ lesson, at: t, ...(comesOff(f.why) && stays && { stays: true }) });
+  if (!gapLevel && (!g.listed || cleared)) {
+    for (const f of isNew) g.held[f.why] = { ...reason(f), level: f.level, prov: f.prov, up: f.up };
+  } else if (g.listed && !cleared) {
+    for (const f of isNew) { // already on the list: a lower level takes it back down, and the run starts again
+      g.reasons[f.why] = reason(f);
+      if (!gapLevel || known) continue; // paused, or it was on for this already: progress stays as it is
+      if (f.level < g.level) {
+        Object.assign(g, { level: f.level, reached: Math.min(g.reached, f.level - 1), question: null });
+        Object.assign(g.s, { prov: f.prov ? 1 : 0, tries: 0, run: 0 });
+        log(g, t, "down", f.why, g.level);
+      }
+      g.s.up = [...g.s.up, ...f.up].slice(-12);
+    }
+  } else if (isNew.length) {
+    putOnList(g, [...isNew.map((f) => ({ ...f, reason: reason(f) })), ...heldFindings(g)], { t, gapLevel, hasQuestions, answers });
+  }
+  if (g.listed && !Object.keys(g.reasons).length && !isCleared(g, gapLevel)) {
+    g.listed = g.waiting = false;
+    g.question = null;
+    log(g, t, "out", "put right", g.level);
+  }
+  return JSON.stringify(g) !== before;
+}
+
+const heldFindings = (g) => Object.entries(g.held).map(([why, { level, prov, up, ...reason }]) => ({ why, level, prov, up: up || [], reason }));
+
+// a topic goes on (or back on) the list: it starts from the lowest of its reasons, never above their Mind the Gap level,
+// and nothing counts as reached until they've had 5 in a row
+function putOnList(g, findings, { t, gapLevel, hasQuestions, answers = [] }) {
+  const start = [...findings].sort((a, b) => a.level - b.level || a.prov - b.prov)[0];
+  Object.assign(g, {
+    listed: true, level: Math.min(start.level, gapLevel), reached: 0, reasons: Object.fromEntries(findings.map((f) => [f.why, f.reason])), held: {},
+    waiting: !hasQuestions, addedAt: t, removedAt: null, question: null,
+  });
+  Object.assign(g.s, { prov: start.prov ? 1 : 0, tries: 0, run: 0, typ: {}, up: findings.flatMap((f) => f.up).slice(-12), cleared: false });
+  for (const a of answers) countType(g, a.level, a.type, a.right);
+  log(g, t, "in", findings.map((f) => f.why).join(", "), g.level);
+}
+export function addHeld(g, x) {
+  if (!Object.keys(g.held).length) return false;
+  putOnList(g, heldFindings(g), x);
+  return true;
+}
+
+// ---------- their level changing, and a unit's questions arriving ----------
+
+// -> true if this clears the topic (their Mind the Gap level was lowered to one they've had 5 in a row at)
+export function settleRow(g, { t, gapLevel }) {
+  if (!g.listed || g.waiting || !gapLevel) return false;
+  if (g.reached >= gapLevel) return g.s.cleared ? false : clear(g, { t, gapLevel });
+  g.s.cleared = false; // their level has gone up since: there's more to reach
+  if (g.level > gapLevel) Object.assign(g, { level: gapLevel, question: null }, { s: { ...g.s, run: 0, tries: 0 } });
+  return false;
+}
+// the unit's questions are here now: the topic appears, unless it's become Secure
+export function arrive(g, { t, gapLevel, secure }) {
+  g.waiting = false;
+  if (secure) { g.listed = false; g.reasons = {}; log(g, t, "out", "secure", g.level); return; }
+  if (gapLevel) g.level = Math.min(g.level, gapLevel);
+}
+function clear(g, { t, gapLevel }) {
+  g.s.cleared = true;
+  Object.assign(g, { clearedAt: t, clearedLevel: gapLevel, held: {} });
+  log(g, t, "cleared", "", gapLevel);
+  return true;
+}
+
+// ---------- answering ----------
+
+// how often a kind of question comes up: twice as often after a wrong answer, less after 3 right, less again after 6
+function countType(g, level, type, right) {
+  if (type === null || type === undefined) return;
+  const e = (g.s.typ[`${level}:${type}`] ||= [0, 1]);
+  if (right) { e[0]++; e[1] = e[0] >= 6 ? 0.25 : e[0] >= 3 ? 0.5 : e[1]; } else if (e[1] < 1) { e[0] = 0; e[1] = 1; } else e[1] = 2;
+}
+
+// one answer. -> { up: the level just reached or null, down, cleared: true if this answer cleared the topic }
+export function step(g, { id, type }, right, { t, gapLevel }) {
+  countType(g, g.level, type, right);
+  const s = g.s, out = { up: null, down: false, cleared: false };
+  s.n++;
+  if (right) s.ok++;
+  s.seen = [...s.seen, id].slice(-400);
+  g.question = null;
+  if (right) {
+    if (++s.run >= IN_A_ROW) {
+      out.up = g.level;
+      g.reached = Math.max(g.reached, g.level);
+      log(g, t, "up", "", g.level);
+      g.level = Math.min(3, g.level + 1);
+      Object.assign(s, { run: 0, prov: 0, tries: 0 });
+      if (g.reached >= gapLevel && !s.cleared) out.cleared = clear(g, { t, gapLevel });
+    }
+  } else {
+    s.run = 0;
+    if (s.prov && g.level === START && ++s.tries >= GUESS_TRIES) {
+      Object.assign(g, { level: 1, reached: 0 });
+      Object.assign(s, { prov: 0, tries: 0 });
+      out.down = true;
+      log(g, t, "down", "tries", 1);
+    }
+  }
+  return out;
+}
+
+// which question next: a kind at random, by weight, then one of that kind they haven't had. questions: [{ id, type }] at their level
+export function pick(g, questions, slots = {}, random = Math.random) {
+  for (const u of g ? g.s.up : []) { // the kinds that put it on the list come first
+    const type = u.startsWith("t:") ? Number(u.slice(2)) : slots[u.slice(2)];
+    if (type >= 0) g.s.typ[`${g.level}:${type}`] ||= [0, 2];
+  }
+  if (g) g.s.up = [];
+  const types = [...new Set(questions.map((q) => q.type))], weight = (type) => (g && type !== null ? g.s.typ[`${g.level}:${type}`]?.[1] : null) ?? 1;
+  let x = random() * types.reduce((n, type) => n + weight(type), 0);
+  const type = types.find((y) => (x -= weight(y)) < 0) ?? types.at(-1);
+  const seen = new Set(g ? g.s.seen : []), fresh = questions.filter((q) => !seen.has(q.id));
+  const from = [fresh.filter((q) => q.type === type), fresh, questions].find((l) => l.length);
+  return from[Math.floor(random() * from.length)];
+}
+
+export function removeFromList(g, t) {
+  Object.assign(g, { listed: false, reasons: {}, removedAt: t, question: null });
+  log(g, t, "removed", "student", g.level);
+}
