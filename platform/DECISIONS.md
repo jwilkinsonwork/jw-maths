@@ -344,7 +344,7 @@ Summary only; `src/u1lib/STATE.md` has J's full wording.
 - **How the old files leave Drive** (books, handwriting, lesson saves): to agree before that part is built.
 - **Rest breaks in unit tests** (step 4): a student's own unit test needs to know whether they have Rest breaks, but groups are visible only with the `groups` permission. Proposed: server code reads that one fact for that student only.
 - **What parents see of lesson statuses.** Nothing until J decides (J, 23 Dec 2026).
-- **What parents see of Mind the Gap and the strengths record.** Built as nothing until J decides. Today a parent can see both.
+- **What parents see of Mind the Gap and the strengths record.** Built as nothing until J decides. Today's server lets a parent's code read both.
 - **Choices made while building step 4, part 4, waiting for J's OK** (25 Dec 2026):
   - If finishing a lesson later lifts an L.O. back over 70% right first time, a topic already sent for wrong answers stays until it's cleared.
   - A student gets the same Mind the Gap question until they answer it. A wrong answer shows the right one, and the first answer stands.
