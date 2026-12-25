@@ -302,6 +302,11 @@ What each level needs. Each rule belongs to a type of lesson section and is writ
 8. **Not set (level 0) students** (J, 25 Dec 2026): wrong answers count only in colours up to their Mind the Gap level. Blanks never count, and a missing Exit ticket A doesn't send them. A wrong Do Now or exit ticket answer still does, as for everyone. (Today's code gives the same results.)
 9. **Mind the Gap switched off for a student (level 0)** (J, 25 Dec 2026): their list pauses. They don't see Mind the Gap; their topics and progress are kept; nothing new is added; a topic can still come off as in point 6; and the strengths record carries on.
    - **Requirement for step 6** (J): when a teacher switches it back on, show them the topics flagged while it was off, with an option to add them to the list. So part 4 keeps those topics, with their reasons, apart from the list.
+10. **Getting back to Secure in the strengths record** (J, 25 Dec 2026): clearing a topic in Mind the Gap (5 in a row at their Mind the Gap level) a week or more after it was flagged makes it Secure. Clearing it sooner makes it Improving, until a later unit test, mark or judgement confirms it.
+   - Answers from before the clear stay in the history but stop counting towards the status. (Under today's rules, full marks in a unit test 4 weeks after a bad lesson could still leave a topic at Improving.)
+   - Wrong answers while practising in Mind the Gap never lower the record.
+   - The level they cleared at is shown beside the status, such as "Secure (Emerging)" (J).
+   - A topic that needs work only because of practice questions isn't in Mind the Gap; it waits for a unit test, a teacher or Relearn (step 9).
 
 **Required before switch-over** (J, 23 Dec 2026)
 - [x] **The import brings in today's default teacher permissions even if the permissions page was never saved.** Done 23 Dec 2026. Today, school 1's teachers then have "Manage students and sign-in codes" (`students`) and Mind the Gap minimums (`set:gap`); the import now gives them exactly those, and says so in its report. If the page has been saved, exactly what was saved is imported. Other schools have no defaults, as today. It needs `properties.json`, as every permission does.
@@ -324,7 +329,6 @@ Summary only; `src/u1lib/STATE.md` has J's full wording.
 - **What parents see of lesson statuses.** Nothing until J decides (J, 23 Dec 2026).
 - **Part 4, before it's built** (when to judge "not finished" is settled: hand-in or the due date, whichever comes first):
   - Found in today's code, 23–25 Dec 2026:
-    - How a topic that needs work gets back to Secure. Today that takes a right answer the student can't mark for themselves, a week or more later, and Revise's checks (retired) were one of the main ones. Mind the Gap answers don't count towards strengths today.
     - Whether saved work that's never handed in counts towards strengths. Today only hand-ins do.
     - Units with no Mind the Gap questions yet. Today only Unit 5 has them, and weak topics in other units aren't recorded for Mind the Gap.
 - **Work from before the switch-over.** When the old lesson saves are moved, they'd be judged once by the new rules, at the level each student has then. Until they're moved, those lessons show as "unknown".
