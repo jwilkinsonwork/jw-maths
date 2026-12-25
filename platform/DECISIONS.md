@@ -291,7 +291,7 @@ What each level needs. Each rule belongs to a type of lesson section and is writ
    - Opening the lesson and answering nothing is unfinished work, so it counts.
    - An excused student isn't sent for unfinished work. Wrong answers still count.
    - **Requirement for step 5** (J): a student who was in the live lesson counts as having opened it, even if they never did, so they can't avoid Mind the Gap by not starting. The live view only knows a student is there because their lesson page is open, so **teachers mark who's absent**. Reading the school's own register (such as SIMS or Arbor) is a later option.
-   - Lessons chat: the lesson page tells the server when it's opened (today it saves only once something changes).
+   - The server knows a lesson was opened because the page asks for the student's saved work when it opens (`/lesson/load`), so the lessons chat has nothing extra to do for this. (Corrected 25 Dec 2026.)
 6. **A student who finishes after being sent for not finishing** (J, 25 Dec 2026): a setting that schools and teachers can change.
    - Default: the topic comes off by itself once every reason for it has gone. Saved work is enough; no second hand-in. If finishing leaves them under 70% right first time, the topic stays for that. A topic that also has another reason (for example a wrong Do Now answer) stays for that one.
    - The other option, "stays until cleared": the topic stays until they reach their Mind the Gap level in it, even if they then finish the lesson.
