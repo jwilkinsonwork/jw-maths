@@ -299,6 +299,7 @@ What each level needs. Each rule belongs to a type of lesson section and is writ
    - It comes under today's Mind the Gap permission (`set:gap`), with the 70% right first time. If it changes, topics already on a list keep the option they were added under.
 7. **Where a topic starts, and what clears it** (J, 25 Dec 2026): a topic never starts above the student's Mind the Gap level, and in Mind the Gap it always takes 5 in a row at that level to clear, however it was added (lesson, Do Now, exit ticket or unit test). Today a topic could count as cleared before anything was answered (an Emerging target with a wrong Do Now or exit ticket; an Expected target with a hard unit test question).
    - One scale everywhere: 1 Emerging, 2 Expected, 3 Exceeding. The import moves today's "Level" (0 to 2) up by one. "Reached" already uses this scale (0 = none yet), so it stays as it is.
+8. **Not set (level 0) students** (J, 25 Dec 2026): wrong answers count only in colours up to their Mind the Gap level. Blanks never count, and a missing Exit ticket A doesn't send them. A wrong Do Now or exit ticket answer still does, as for everyone. (Today's code gives the same results.)
 
 **Required before switch-over** (J, 23 Dec 2026)
 - [x] **The import brings in today's default teacher permissions even if the permissions page was never saved.** Done 23 Dec 2026. Today, school 1's teachers then have "Manage students and sign-in codes" (`students`) and Mind the Gap minimums (`set:gap`); the import now gives them exactly those, and says so in its report. If the page has been saved, exactly what was saved is imported. Other schools have no defaults, as today. It needs `properties.json`, as every permission does.
@@ -321,7 +322,6 @@ Summary only; `src/u1lib/STATE.md` has J's full wording.
 - **What parents see of lesson statuses.** Nothing until J decides (J, 23 Dec 2026).
 - **Part 4, before it's built** (when to judge "not finished" is settled: hand-in or the due date, whichever comes first):
   - Found in today's code, 23–25 Dec 2026:
-    - Level 0 (Not set) students: their answers still feed Mind the Gap, but no colours are needed at that level.
     - What happens to a student's topics when Mind the Gap is switched off for them (`gap_level` 0).
     - How a topic that needs work gets back to Secure. Today that takes a right answer the student can't mark for themselves, a week or more later, and Revise's checks (retired) were one of the main ones. Mind the Gap answers don't count towards strengths today.
     - Whether saved work that's never handed in counts towards strengths. Today only hand-ins do.
