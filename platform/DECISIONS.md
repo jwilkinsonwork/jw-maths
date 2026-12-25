@@ -295,8 +295,10 @@ What each level needs. Each rule belongs to a type of lesson section and is writ
 6. **A student who finishes after being sent for not finishing** (J, 25 Dec 2026): a setting that schools and teachers can change.
    - Default: the topic comes off by itself once every reason for it has gone. Saved work is enough; no second hand-in. If finishing leaves them under 70% right first time, the topic stays for that. A topic that also has another reason (for example a wrong Do Now answer) stays for that one.
    - The other option, "stays until cleared": the topic stays until they reach their Mind the Gap level in it, even if they then finish the lesson.
-   - Wrong answers always have to be cleared, whichever option is chosen.
-   - Assumed, to confirm: it comes under today's Mind the Gap permission (`set:gap`), with the 70% right first time; and topics already on a list keep the option they were added under.
+   - Wrong answers always have to be cleared, whichever option is chosen: in Mind the Gap, or in the two ways agreed on 14 Dec 2026 (Exit ticket B right clears a wrong Exit ticket A; a good Yellow clears a weak Green).
+   - It comes under today's Mind the Gap permission (`set:gap`), with the 70% right first time. If it changes, topics already on a list keep the option they were added under.
+7. **Where a topic starts, and what clears it** (J, 25 Dec 2026): a topic never starts above the student's Mind the Gap level, and in Mind the Gap it always takes 5 in a row at that level to clear, however it was added (lesson, Do Now, exit ticket or unit test). Today a topic could count as cleared before anything was answered (an Emerging target with a wrong Do Now or exit ticket; an Expected target with a hard unit test question).
+   - One scale everywhere: 1 Emerging, 2 Expected, 3 Exceeding. The import moves today's "Level" (0 to 2) up by one. "Reached" already uses this scale (0 = none yet), so it stays as it is.
 
 **Required before switch-over** (J, 23 Dec 2026)
 - [x] **The import brings in today's default teacher permissions even if the permissions page was never saved.** Done 23 Dec 2026. Today, school 1's teachers then have "Manage students and sign-in codes" (`students`) and Mind the Gap minimums (`set:gap`); the import now gives them exactly those, and says so in its report. If the page has been saved, exactly what was saved is imported. Other schools have no defaults, as today. It needs `properties.json`, as every permission does.
@@ -315,7 +317,6 @@ Summary only; `src/u1lib/STATE.md` has J's full wording.
 
 ## Open (not decided)
 - **How the old files leave Drive** (books, handwriting, lesson saves): to agree before that part is built.
-- **Mind the Gap's per-objective level** (part 4). Today's "Level" (`gap.level`) is one below `gap_level`'s numbers (0 Emerging, 1 Expected, 2 Exceeding). "Reached" (`gap.reached`) already matches them (0 none, 1 Emerging, 2 Expected, 3 Exceeding; checked 25 Dec 2026), so only Level needs moving up by one. Also open: where a topic starts when the question they got wrong is above the student's Mind the Gap level. Today it can count as cleared before they've answered anything.
 - **Rest breaks in unit tests** (step 4): a student's own unit test needs to know whether they have Rest breaks, but groups are visible only with the `groups` permission. Proposed: server code reads that one fact for that student only.
 - **What parents see of lesson statuses.** Nothing until J decides (J, 23 Dec 2026).
 - **Part 4, before it's built** (when to judge "not finished" is settled: hand-in or the due date, whichever comes first):
