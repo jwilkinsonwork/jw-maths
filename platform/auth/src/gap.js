@@ -150,7 +150,9 @@ export async function setLevel(t) {
     await db.query("update students set gap_level = $2, gap_level_set_by_staff_id = $3, gap_level_set_by_label = null, gap_level_set_at = $4 where id = $1", [p.id, level, ctx.personId, new Date(t.now())]);
   }
   await settleChecks(t, people.map((p) => p.id));
-  return { level, students: await Promise.all(people.map(async (p) => ({ ...p, flagged: await flaggedFor(db, p.id) }))) };
+  const students = [];
+  for (const p of people) students.push({ ...p, flagged: await flaggedFor(db, p.id) });
+  return { level, students };
 }
 
 async function flaggedFor(db, studentId) {

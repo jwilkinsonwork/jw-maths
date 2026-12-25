@@ -13,7 +13,8 @@ import { lessonEvidence, addAll, addClear, secureNow } from "./strengths.js";
 import { newRow, lessonFindings, doNowFindings, bringUpToDate, settleRow, arrive } from "./gapRules.js";
 import { dueDates, dueFor, noteTaught, showDue } from "./due.js";
 
-// everything that changes one student's lists and records takes turns. Taken before any of their rows are locked.
+// Everything that changes one student's lists and records takes turns: this comes first, before any of their rows are locked.
+// Reading takes no lock, so somebody looking never blocks a save, or fails because of one.
 export const lockStudent = ({ db }, studentId) => db.query("select pg_advisory_xact_lock(hashtextextended($1, 16))", [`student ${studentId}`]);
 
 async function quietly({ db }, studentId, lesson, version, fn) {
@@ -42,7 +43,7 @@ const personOf = async (db, studentId) => {
 
 const ms = (d) => (d ? d.getTime() : null), date = (v) => (v ? new Date(v) : null);
 export async function gapRows(db, studentId, topics = null) {
-  const rows = (await db.query("select * from gap where student_id = $1 and ($2::text[] is null or objective = any($2)) order by objective for update", [studentId, topics])).rows;
+  const rows = (await db.query("select * from gap where student_id = $1 and ($2::text[] is null or objective = any($2)) order by objective", [studentId, topics])).rows;
   return new Map(rows.map((r) => {
     const g = newRow();
     Object.assign(g, {
@@ -173,12 +174,13 @@ export async function settleChecks(t, studentIds) {
   if (!ids.length) return;
   const people = [...(await withSettings(db, (await db.query(`select ${PERSON} ${FROM_STUDENTS} where st.id = any($1)`, [ids])).rows)).values()];
   const late = await overdue(db, people, null, now);
-  // saved or handed in, but not checked: a problem at the time, or a lesson version that wasn't in the catalogue yet
+  // saved or handed in, but not checked: a problem at the time, a lesson version that wasn't in the catalogue yet, or a
+  // mark or an excuse since (whatever saves one empties lesson_checks.save_no to ask for another check)
   const again = (await db.query(
     `select k.student_id, k.lesson_id, case when k.checked_at is null then h.at end as handed_in
        from lesson_checks k join lesson_progress p on p.student_id = k.student_id and p.lesson_id = k.lesson_id
        left join lateral (select min(h.handed_in_at) as at from handins h where h.student_id = k.student_id and h.lesson_id = k.lesson_id and h.handin_key is not null) h on true
-      where k.student_id = any($1) and p.save_no > 0 and case when k.checked_at is null then h.at is not null else p.save_no <> k.save_no end`, [ids])).rows;
+      where k.student_id = any($1) and p.save_no > 0 and case when k.checked_at is null then h.at is not null else p.save_no is distinct from k.save_no end`, [ids])).rows;
   const moved = (await db.query(
     `select distinct g.student_id from gap g join students st on st.id = g.student_id where g.student_id = any($1) and g.in_list and st.gap_level > 0
         and ((g.waiting and exists (select 1 from gap_topics q where q.id = g.objective))

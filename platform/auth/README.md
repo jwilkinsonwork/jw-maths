@@ -22,6 +22,7 @@ Today's live sign-in (Code.gs) and the root `firebase.json` are untouched: this 
 - `src/lessons.js`: saving and loading a lesson (step 4, part 1; below). `src/access.js`: which staff may act for a student.
 - `src/handins.js`: handing in; `src/book.js`: the student's book; `src/results.js`: results and class figures, calculated as in Code.gs (step 4, part 2; below).
 - `src/completion.js`: when a lesson counts as complete; `src/settings.js`: the settings chain for its numbers (step 4, part 3; below).
+- `src/checks.js`: when work is checked for the strengths record and Mind the Gap; `src/reading.js`: how each question went; `src/strengths.js`, `src/gapRules.js` and `src/gap.js`: the two records; `src/gapMarking.js`: marking an answer; `src/due.js`: due dates (step 4, part 4; below).
 - `src/files.js`: Cloud Storage, one folder per school. `storage.rules` closes it to everyone but server code.
 - `public/index.html`: a plain test page that works on the emulator only. Its wording is a placeholder.
 - `test/`: the tests below.
@@ -102,6 +103,38 @@ The rules are one table in `src/completion.js` (`NEEDED`), by type of section. W
 **What the lesson pages need** (lessons chat)
 - Show `need` from loading and saving, in place of the page's own `CAT_RULES`. Today the rules are copied in four places: `Code.gs`, `lesson.html`, `home.js` and `outstanding.js`.
 
+## The strengths record, Mind the Gap and due dates (step 4, part 4)
+Decisions: `platform/DECISIONS.md`, "How part 4 works". A topic is one L.O. of one lesson, such as `U5-L8#1`.
+
+| Request | Who | Sends | Gets |
+|---|---|---|---|
+| `POST /api/gap/list` | student; staff who may read their book | `student` (staff only) | `level`, `off`, `total` still to clear, and `topics`. Staff also get why each is there, and `hidden` (weak topics in units with no questions yet) |
+| `POST /api/gap/next` | student | `topic`, or nothing for a mixture | the next question, **without its answers**. The same one again until it's answered |
+| `POST /api/gap/answer` | student | `topic`, `question`, `answers` (one for each part) | `right`, the answers and method if it's wrong, `run`, `level`, `reached`, `cleared`, `status` |
+| `POST /api/gap/remove` | student | `topic` | takes a cleared topic off the list |
+| `POST /api/gap/class` | the class's teachers, leaders, the school admin | `cls` | each student's level and counts |
+| `POST /api/gap/level` | staff who teach them, the school admin | `students`, `level` (0 is off) | the topics flagged while it was off, for each student |
+| `POST /api/gap/flagged`, `/gap/flagged/add` | the same | `student`; `topics` to add | what was flagged while it was off |
+| `POST /api/gap/settings`, `/gap/settings/change` | as the completion settings, with `set:gap` | `cls`, `values` (`gapF`, `gapStays`) | as the completion settings |
+| `POST /api/strengths/student` | student; staff who may read their book | `student` (staff only), `evidence` | each topic's status and `label`, such as "Secure (Emerging)". Staff also get scores and history |
+| `POST /api/strengths/class` | as `/gap/class` | `cls` | each student's topics, and how many are at each status |
+| `POST /api/strengths/judge` | staff who teach them, the school admin | `student`, `topic`, `value` (`secure`, `needs` or null), `note` | the student's record |
+| `POST /api/due/student` | student, parent; staff who may read their book | `lessons`, `student` (staff only) | each lesson's `{ at, kind }`: `set`, `automatic`, `own` (they opened it late), or null |
+| `POST /api/due/class`, `/due/change` | as `/gap/class`; to change, the class's teachers and the school admin | `cls`, `lessons`; `lesson`, `due` (a time, or null for none) | the class's dates |
+
+- **When work is checked:** at the hand-in or when the due date passes, whichever is first, then at every save. No job runs at the due date. The check is made, as at that moment, before the next save replaces the work and before anyone reads a list or a record.
+- **`schools.due_checks_from` must be set at the switch-over.** While it's empty, no work is checked at a due date, only at a hand-in. Dates before it are never acted on.
+- **After every publish,** run `platform/db/scripts/lesson_catalogue.js` and `gap_banks.js`. Work from a version that isn't in the catalogue is saved, and checked once the version is there. A unit's hidden topics appear once its questions are loaded.
+- A problem while checking never stops a save. The company gets one error a day, and the work is checked again when the list or record is next read.
+- Loading a lesson also gives `due`, and counts as opening it.
+- **Code that saves a mark (step 9) or excuses a student (step 6) must empty `lesson_checks.save_no`** for that lesson. It's then checked again before anyone next reads the list or the record.
+- **Step 5:** a student in the live lesson gets a `lesson_checks` row (they count as having opened it), and a lesson taught live gets a `taught` row.
+- **Part 5:** a unit test adds evidence with `addAll` (source `test`) and a `test:<id>` reason for each question that's wrong.
+
+**What the lesson pages need** (lessons chat)
+- Beside the due date: "Due [date]. Your work will be checked then, even if you haven't handed it in."
+- An L.O. on each built-in Do Now question, in the lesson's `gapMap.dn`: `["U4-L12#1", 0]` (the topic, then the kind of question, or -1). `#0` names no L.O., so a wrong answer can't send anyone. 11 of the 432 have one now.
+
 ## Run the tests
 Needs Node 22, Java 25 (for the Storage emulator) and a local PostgreSQL 16, as in `platform/db/README.md`.
 
@@ -171,6 +204,14 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm run smoke
   - Only the right people can change a number. A class's change touches no other class, and each shows who made it and when.
   - A lesson is judged on the version the student last worked on. Work from an unlisted version is saved, and judged once the version is listed.
   - The published lesson pages and the server count the same work the same way, question by question. The only differences allowed are the agreed ones: blank answers, Do Now questions with a part left out, and key words and concept checks that aren't all right.
+- **The strengths record, Mind the Gap and due dates** (`gap_examples`, `gap_requests`, `gap_codegs`, `gap_marking`, `reading_page`, all `.test.js`).
+  - Every made-up student in the 12 questions J answered (A to DD) gets the result he agreed.
+  - The lesson pages and the server read the same work the same way, and today's `Code.gs` makes the same evidence from it.
+  - Strengths statuses, steps in Mind the Gap and the next Monday match `Code.gs` wherever the rules haven't changed.
+  - The server marks every question in the published bank as today's page does, including awkward ways of writing an answer.
+  - No topic can be cleared without 5 right answers in a row: the page's marks are ignored, a question can't be chosen or answered twice, and answers aren't sent before it's marked.
+  - One school never sees or changes another's. Students and parents can't change what staff can.
+  - A whole class saving, handing in and being looked at in the same moment loses nothing and counts nothing twice. Looking at a list or a record never waits for a save.
 - **Staff accounts that may be shared** (`staff_shared.test.js`): a fourth device within 15 minutes is flagged and never refused. A bad device id changes nothing.
 - **Deleting accounts** (`accounts.test.js`): a deleted student's leftover accounts get nothing, and are then deleted.
 - **Small parts** (`units.test.js`): network addresses, device ids, and what is read from Google's and Microsoft's tokens.

@@ -108,6 +108,22 @@ Server code: `platform/auth/src/completion.js` and `settings.js`.
 - The import switches `set:completion` on for teachers at `s1` (J's school) if nobody has set it. Other schools start without it.
 - The import also keeps today's pass mark at `s1` (`donePassMark`): 60 for the school, and a class's own (`thr` in `CLASS_RULES`) where it has one. It follows today's platform until somebody changes that pass mark on the new one, or clears it; after that the import leaves it alone. Other schools start with no pass mark.
 
+## The strengths record and Mind the Gap (build step 4, part 4)
+Server code: `platform/auth/src/checks.js`, `strengths.js`, `gap.js`, `gapRules.js` and `due.js`.
+- `gap_topics`, `gap_questions`: Mind the Gap's questions and answers, the same for every school. `scripts/gap_banks.js` loads them from the published pages in `dist/`. Run it every time one is published. A unit has questions once it has rows here.
+
+```bash
+DATABASE_URL=postgres://postgres:postgres@localhost:5432/platform_dev node scripts/gap_banks.js
+```
+
+- `lesson_checks`: when each student first opened a lesson, when their work was first checked and why, and when each question was first answered.
+- `gap`: one row per student per topic. Levels are 1 Emerging, 2 Expected and 3 Exceeding. `held` is what was flagged while Mind the Gap was off for them, and `waiting` means the unit has no questions yet.
+- `mastery` and `mastery_evidence`: the strengths record and its history.
+- `lesson_versions.content.topics`: which topic each question is about, from `scripts/lesson_catalogue.js`. A version recorded before this gains it on the next run.
+- `schools.due_checks_from`: no due date before this is acted on, and none at all while it's empty. Set it at the switch-over.
+- New defaults in `company_settings`: `gapF` (70), `gapStays` (false), `due` (`monday` or `none`).
+- The import (`import/gap.js`) moves levels up by one, and counts a level as reached only if the row's history shows 5 in a row at it. The report says how many topics now need finishing. "70% answered" (`gapD`) is dropped and listed.
+
 ## Adding a table
 1. Add a new migration file. Give the table `school_id text not null references schools (id) on delete cascade`.
 2. Link to people with the school included: `foreign key (school_id, student_id) references students (school_id, id) on delete cascade` (classes, staff and notes the same way).

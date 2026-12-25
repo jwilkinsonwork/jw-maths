@@ -73,7 +73,7 @@ create table lesson_checks (
 );
 create index lesson_checks_student on lesson_checks (school_id, student_id);
 comment on table lesson_checks is 'New (step 4, part 4). Serves: when a student first opened a lesson (which gives a late opener their own due date), and when their work was first checked for the strengths record and Mind the Gap: at the hand-in or the due date, whichever came first. No row: never opened, so never sent to Mind the Gap for it. (Step 5: a student in the live lesson gets a row too.)';
-comment on column lesson_checks.save_no is 'The save last checked (lesson_progress.save_no). After the first check, every later save is checked too.';
+comment on column lesson_checks.save_no is 'The save last checked (lesson_progress.save_no). After the first check, every later save is checked too. Emptied by code that saves a mark or excuses a student: the lesson is checked again before anyone next reads a list or a record.';
 comment on column lesson_checks.answered is '{question: when the server first saw it answered, in milliseconds}, by the server''s clock (a device''s can be wrong). Once a topic is cleared in Mind the Gap, only questions first answered after that count.';
 select protect_school_table('lesson_checks');
 

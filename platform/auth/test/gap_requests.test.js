@@ -249,6 +249,23 @@ test("work a teacher hands in, or brings back, is checked too", async () => {
   assert.deepEqual(await s.list(1, L(14)), { [`${L(14)}#1`]: "wrong-yellow" });
 });
 
+test("a written exit ticket marked, or a student excused, after the check: checked again without another save (for steps 6 and 9)", async () => {
+  s.at("2027-01-19T10:00:00Z");
+  const work = did({ ...EXPECTED, exitA: "..", yellow2: "1.." });
+  for (const k of ["exA0", "exA1"]) work[k] = { sub: 9 }; // written: handed in for the teacher to mark
+  await s.handIn(9, L(18), work, { raw: true });
+  const list = () => s.list(9, L(18));
+  assert.deepEqual(await list(), { [`${L(18)}#2`]: "unfinished-yellow" }, "handed in, so not missing; not marked, so not wrong");
+  const again = () => s.t.admin.query("update lesson_checks set save_no = null where student_id = $1 and lesson_id = $2", [s.id(9), L(18)]);
+  await s.t.admin.query("insert into marks (school_id, student_id, class_id, lesson_id, question, verdict) values ('testa', $1, $2, $3, 'exA0', 0), ('testa', $1, $2, $3, 'exA1', 1)", [s.id(9), s.c7, L(18)]);
+  await again();
+  assert.deepEqual(await list(), { [`${L(18)}#1`]: "exit-wrong", [`${L(18)}#2`]: "unfinished-yellow" });
+  assert.ok((await s.ok("admin", "/strengths/student", { student: s.id(9), evidence: true })).evidence.some((e) => e.topic === `${L(18)}#1` && e.detail === "Exit ticket A: marked by the teacher: not yet"));
+  await s.t.admin.query("insert into excused (school_id, student_id, lesson_id) values ('testa', $1, $2)", [s.id(9), L(18)]);
+  await again();
+  assert.deepEqual(await list(), { [`${L(18)}#1`]: "exit-wrong" });
+});
+
 test("a whole class handing in, answering and being looked at in the same moment: nobody is refused, nothing is lost", async () => {
   s.at("2027-01-26T10:00:00Z");
   const kids = [1, 2, 3, 4, 5, 6];
@@ -267,6 +284,29 @@ test("a whole class handing in, answering and being looked at in the same moment
     assert.deepEqual((await s.rows("select count(*)::int as n from mastery_evidence where student_id = $1 and ref = $2", [s.id(n), `E:${L(15)}:exA0`]))[0].n, 1);
   }
   assert.deepEqual((await s.rows("select how, count(*)::int as n from taught where upper(lesson_id) = $1 group by 1", [L(15)])), [{ how: "handed", n: 1 }], "taught once, however many arrived at once");
+});
+
+test("looking never waits for a save, or gets in its way: every view answers while a student's rows are being changed", async () => {
+  await s.handIn(1, L(20), { ...EXPECTED, yellow1: "133" });
+  const views = () => [
+    [1, "/gap/list", {}], ["teacher", "/gap/list", { student: s.id(1) }], ["teacher", "/gap/class", { cls: s.c8 }], ["admin", "/gap/flagged", { student: s.id(1) }],
+    [1, "/strengths/student", {}], ["teacher", "/strengths/student", { student: s.id(1), evidence: true }], ["leader", "/strengths/class", { cls: s.c8 }], [1, "/due/student", { lessons: [L(20)] }],
+  ];
+  for (const [who, path, body] of views()) await s.ok(who, path, body); // nothing left to check
+  const save = s.t.admin; // a second connection, partway through changing this student's rows
+  try {
+    await save.query("begin");
+    for (const table of ["gap", "mastery", "lesson_checks", "lesson_progress"]) assert.ok((await save.query(`select 1 from ${table} where student_id = $1 for update`, [s.id(1)])).rowCount, table);
+    for (const [who, path, body] of views()) {
+      let timer;
+      const late = new Promise((r) => { timer = setTimeout(() => r({ status: "still waiting" }), 3000); });
+      const r = await Promise.race([s.post(who, path, body), late]);
+      clearTimeout(timer);
+      assert.equal(r.status, 200, `${path} as ${who}`);
+    }
+  } finally {
+    await save.query("rollback");
+  }
 });
 
 test("the judgement: decides there and then, can be taken back, and later work can move it", async () => {

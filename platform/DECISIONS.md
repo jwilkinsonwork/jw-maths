@@ -344,6 +344,15 @@ Summary only; `src/u1lib/STATE.md` has J's full wording.
 - **How the old files leave Drive** (books, handwriting, lesson saves): to agree before that part is built.
 - **Rest breaks in unit tests** (step 4): a student's own unit test needs to know whether they have Rest breaks, but groups are visible only with the `groups` permission. Proposed: server code reads that one fact for that student only.
 - **What parents see of lesson statuses.** Nothing until J decides (J, 23 Dec 2026).
+- **What parents see of Mind the Gap and the strengths record.** Built as nothing until J decides. Today a parent can see both.
+- **Choices made while building step 4, part 4, waiting for J's OK** (25 Dec 2026):
+  - If finishing a lesson later lifts an L.O. back over 70% right first time, a topic already sent for wrong answers stays until it's cleared.
+  - A student gets the same Mind the Gap question until they answer it. A wrong answer shows the right one, and the first answer stands.
+  - A wrong answer given after a topic was cleared starts that topic again from the beginning.
+  - Clearing a topic early makes it Improving even if it was only Developing before.
+  - Students see their own strengths statuses, but not the scores, the history or why a topic was added.
+  - A class's teachers and the school admin can change due dates, Mind the Gap levels and judgements, with no new permission. Leaders can look but not change.
+  - With nothing on the list, Mind the Gap gives practice from lessons the student has worked on, and none of it is recorded.
 - **Work from before the switch-over.** Nothing due before it is checked for Mind the Gap or strengths until J decides (J, 25 Dec 2026: leave for the switch-over planning). When the old lesson saves are moved, they'd be judged once by the new rules, at the level each student has then. Until they're moved, those lessons show as "unknown".
 - Product name and domain (FigurEd: trademark and domain check).
 - **Supply staff without a school account** (J, 21 Dec 2026): how they sign in. Today only staff with an account in the school's own Google Workspace or Microsoft tenant can.
