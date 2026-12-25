@@ -302,9 +302,10 @@ Summary only; `src/u1lib/STATE.md` has J's full wording.
 - **Rest breaks in unit tests** (step 4): a student's own unit test needs to know whether they have Rest breaks, but groups are visible only with the `groups` permission. Proposed: server code reads that one fact for that student only.
 - **What parents see of lesson statuses.** Nothing until J decides (J, 23 Dec 2026).
 - **Part 4, before it's built** (when to judge "not finished" is settled: hand-in or the due date, whichever comes first):
-  - A lesson with no due date that's never handed in would never be judged as not finished. Is that right?
+  - A lesson with no due date that's never handed in would never be judged as not finished. Is that right? Today a lesson that was taught but never set gets an automatic date (next Monday, 8am) only inside Outstanding work, which is retired, so those dates go too unless J keeps them.
   - What happens to a student sent there for not finishing who then finishes the lesson.
-  - Found in today's code, 23 Dec 2026:
+  - Found in today's code, 23–25 Dec 2026:
+    - A student who never opened the lesson (for example, absent) when the due date passes: do all its topics go on their list? And an excused student?
     - Level 0 (Not set) students: their answers still feed Mind the Gap, but no colours are needed at that level.
     - What happens to a student's topics when Mind the Gap is switched off for them (`gap_level` 0).
     - How a topic that needs work gets back to Secure. Today that takes a right answer the student can't mark for themselves, a week or more later, and Revise's checks (retired) were one of the main ones. Mind the Gap answers don't count towards strengths today.
