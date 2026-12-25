@@ -307,6 +307,8 @@ What each level needs. Each rule belongs to a type of lesson section and is writ
    - Wrong answers while practising in Mind the Gap never lower the record.
    - The level they cleared at is shown beside the status, such as "Secure (Emerging)" (J).
    - A topic that needs work only because of practice questions isn't in Mind the Gap; it waits for a unit test, a teacher or Relearn (step 9).
+11. **Saved work that's never handed in** (J, 25 Dec 2026): when the due date passes, saved work counts exactly as if it had been handed in, for both Mind the Gap and the strengths record. After that first check (hand-in or due date), later saved work keeps both up to date. A lesson with no due date still counts only when it's handed in. Staff still see "not handed in".
+   - Lessons chat: beside the due date the lesson page says, in J's words: "Due [date]. Your work will be checked then, even if you haven't handed it in."
 
 **Required before switch-over** (J, 23 Dec 2026)
 - [x] **The import brings in today's default teacher permissions even if the permissions page was never saved.** Done 23 Dec 2026. Today, school 1's teachers then have "Manage students and sign-in codes" (`students`) and Mind the Gap minimums (`set:gap`); the import now gives them exactly those, and says so in its report. If the page has been saved, exactly what was saved is imported. Other schools have no defaults, as today. It needs `properties.json`, as every permission does.
@@ -329,7 +331,6 @@ Summary only; `src/u1lib/STATE.md` has J's full wording.
 - **What parents see of lesson statuses.** Nothing until J decides (J, 23 Dec 2026).
 - **Part 4, before it's built** (when to judge "not finished" is settled: hand-in or the due date, whichever comes first):
   - Found in today's code, 23–25 Dec 2026:
-    - Whether saved work that's never handed in counts towards strengths. Today only hand-ins do.
     - Units with no Mind the Gap questions yet. Today only Unit 5 has them, and weak topics in other units aren't recorded for Mind the Gap.
 - **Work from before the switch-over.** When the old lesson saves are moved, they'd be judged once by the new rules, at the level each student has then. Until they're moved, those lessons show as "unknown".
 - Product name and domain (FigurEd: trademark and domain check).
