@@ -163,14 +163,13 @@ const show = (r) => ({
 
 // { student (staff only) } -> { student, topics: [{ topic, title, status, label, clearedLevel, flaggedAt, updatedAt }] }.
 // Staff who may read the student's book also get each topic's score, its changes of status, and (with evidence: true) what
-// it rests on. Students see their own statuses, as today. Parents see nothing until J decides.
+// it rests on. Students see their own statuses, and parents their child's, without those (J, 25 Dec 2026).
 export async function student(t) {
   const { ctx, db, input } = t;
-  if (ctx.kind === "parent") throw new Refused(403, "not-for-parents");
   const st = await studentToRead(t, input.student);
   await settleChecks(t, [st.id]);
   const rows = (await db.query("select * from mastery where student_id = $1 order by objective", [st.id])).rows;
-  if (ctx.kind === "student") return { topics: rows.map(show) };
+  if (ctx.kind !== "staff") return { topics: rows.map(show) };
   const evidence = input.evidence ? (await db.query(
     `select e.objective as topic, e.source, e.got_right, e.out_of, e.detail, e.at, coalesce(s.name, e.by_label) as by from mastery_evidence e
        left join staff s on s.school_id = e.school_id and s.id = e.by_staff_id where e.student_id = $1 order by e.at, e.id`, [st.id])).rows : null;

@@ -27,15 +27,16 @@ test("who may do what", async () => {
     await s.no(name, "/gap/answer", { topic: T, question: "20", answers: ["20"] }, 403, "students-only");
     await s.no(name, "/gap/remove", { topic: T }, 403, "students-only");
   }
-  // a student asking for somebody else gets their own; parents see neither, but do see due dates
+  // a student asking for somebody else gets their own
   assert.deepEqual((await s.ok(1, "/gap/list", { student: st })).topics, []);
   assert.deepEqual((await s.ok(1, "/strengths/student", { student: st })).topics, []);
-  await s.no("parent", "/gap/list", {}, 403, "not-for-parents");
-  await s.no("parent", "/strengths/student", {}, 403, "not-for-parents");
   assert.deepEqual((await s.ok("parent", "/due/student", { lessons: [L(1)] })).due, { [L(1)]: null });
-  // students see no reasons, no scores and no history
-  const mine = (await s.ok(2, "/gap/list")).topics[0], strength = (await s.ok(2, "/strengths/student")).topics[0];
-  assert.deepEqual(Object.keys(mine).sort(), ["addedAt", "answered", "cleared", "lesson", "level", "preview", "reached", "right", "run", "title", "topic"]);
+  // students see why each topic is there, but no scores and no history, even if they ask
+  const list = await s.ok(2, "/gap/list"), strengths = await s.ok(2, "/strengths/student", { evidence: true });
+  const mine = list.topics[0], strength = strengths.topics[0];
+  assert.deepEqual([Object.keys(list).sort(), Object.keys(strengths).sort()], [["level", "off", "ok", "topics", "total"], ["ok", "topics"]]);
+  assert.deepEqual(Object.keys(mine).sort(), ["addedAt", "answered", "cleared", "lesson", "level", "preview", "reached", "right", "run", "title", "topic", "why"]);
+  assert.deepEqual(mine.why, [{ why: "wrong-yellow", lesson: L(1), at: new Date(s.clock.now).toISOString() }]);
   assert.deepEqual(Object.keys(strength).sort(), ["clearedLevel", "flaggedAt", "label", "status", "title", "topic", "updatedAt"]);
   // staff views and changes: the class's teachers and the school admin; leaders can look
   for (const path of ["/gap/class", "/strengths/class"]) {
@@ -55,6 +56,41 @@ test("who may do what", async () => {
   for (const [values, error] of [[{ gapF: 5 }, "value"], [{ gapF: "70" }, "value"], [{ gapStays: 1 }, "value"], [{ doneGreen: 50 }, "setting"], [{ gapD: 70 }, "setting"], [{}, "values"]]) await s.no("admin", "/gap/settings/change", { values }, 400, error);
   await s.no("admin", "/completion/settings/change", { values: { gapF: 50 } }, 400, "setting");
   assert.deepEqual((await s.ok("teacher", "/gap/settings", { cls: s.c8 })).settings.map((x) => [x.key, x.value]), [["gapF", 70], ["gapStays", false]]);
+});
+
+test("a parent sees their child's list and statuses exactly as the child does, and changes nothing", async () => {
+  // satest002's parent: a list with something on it, then switched off
+  const same = async (path, body = {}) => {
+    const child = await s.ok(2, path), parent = await s.ok("parent", path, body);
+    assert.deepEqual(parent, child, path);
+    return parent;
+  };
+  assert.equal((await same("/gap/list")).topics[0].why[0].why, "wrong-yellow");
+  assert.equal((await same("/strengths/student")).topics.length > 0, true);
+  // naming somebody else, or asking for the evidence, changes nothing
+  await same("/gap/list", { student: s.id(1) });
+  await same("/strengths/student", { student: s.id(1), evidence: true });
+  // every request that changes something, or shows a class, is refused, and nothing has moved
+  const T = `${L(1)}#1`, st = s.id(2), now = async () => JSON.stringify([await s.rows("select * from gap where student_id = $1 order by objective", [st]), await s.rows("select * from mastery where student_id = $1 order by objective", [st]), await s.rows("select * from students where id = $1", [st])]);
+  const was = await now();
+  for (const [path, body] of [
+    ["/gap/next", { topic: T }], ["/gap/next", {}], ["/gap/answer", { topic: T, question: "20", answers: ["20"] }], ["/gap/remove", { topic: T }], ["/gap/level", { students: [st], level: 0 }],
+    ["/gap/flagged", { student: st }], ["/gap/flagged/add", { student: st, topics: [T] }], ["/gap/class", { cls: s.c8 }], ["/gap/settings", {}], ["/gap/settings/change", { values: { gapF: 50 } }],
+    ["/strengths/judge", { student: st, topic: T, value: "secure" }], ["/strengths/class", { cls: s.c8 }], ["/due/change", { cls: s.c8, lesson: L(1), due: null }], ["/due/class", { cls: s.c8, lessons: [L(1)] }],
+  ]) assert.equal((await s.post("parent", path, body)).status, 403, path);
+  assert.equal(await now(), was);
+  // switched off for the child: the parent sees nothing either
+  await s.levels(2, 2, 0);
+  assert.deepEqual(await same("/gap/list"), { ok: true, level: 0, off: true, total: 0, topics: [] });
+  await s.levels(2, 2, 2);
+  // the school switches parent access off
+  await s.t.admin.query("update settings set value = 'false' where school_id = 'testa' and scope = 'school' and key = 'parentOn'");
+  try {
+    for (const path of ["/gap/list", "/strengths/student"]) assert.ok([401, 403].includes((await s.post("parent", path)).status), path);
+  } finally {
+    await s.t.admin.query("update settings set value = 'true' where school_id = 'testa' and scope = 'school' and key = 'parentOn'");
+  }
+  assert.equal((await s.post("parent", "/gap/list")).status, 200);
 });
 
 test("two schools: one never sees or changes the other's", async () => {

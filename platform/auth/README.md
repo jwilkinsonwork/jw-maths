@@ -108,7 +108,7 @@ Decisions: `platform/DECISIONS.md`, "How part 4 works". A topic is one L.O. of o
 
 | Request | Who | Sends | Gets |
 |---|---|---|---|
-| `POST /api/gap/list` | student; staff who may read their book | `student` (staff only) | `level`, `off`, `total` still to clear, and `topics`. Staff also get why each is there, and `hidden` (weak topics in units with no questions yet) |
+| `POST /api/gap/list` | student, parent; staff who may read their book | `student` (staff only) | `level`, `off`, `total` still to clear, and `topics`, each with `why` it's there. Staff also get `hidden` (weak topics in units with no questions yet) |
 | `POST /api/gap/next` | student | `topic`, or nothing for a mixture | the next question, **without its answers**. The same one again until it's answered |
 | `POST /api/gap/answer` | student | `topic`, `question`, `answers` (one for each part) | `right`, the answers and method if it's wrong, `run`, `level`, `reached`, `cleared`, `status` |
 | `POST /api/gap/remove` | student | `topic` | takes a cleared topic off the list |
@@ -116,12 +116,14 @@ Decisions: `platform/DECISIONS.md`, "How part 4 works". A topic is one L.O. of o
 | `POST /api/gap/level` | staff who teach them, the school admin | `students`, `level` (0 is off) | the topics flagged while it was off, for each student |
 | `POST /api/gap/flagged`, `/gap/flagged/add` | the same | `student`; `topics` to add | what was flagged while it was off |
 | `POST /api/gap/settings`, `/gap/settings/change` | as the completion settings, with `set:gap` | `cls`, `values` (`gapF`, `gapStays`) | as the completion settings |
-| `POST /api/strengths/student` | student; staff who may read their book | `student` (staff only), `evidence` | each topic's status and `label`, such as "Secure (Emerging)". Staff also get scores and history |
+| `POST /api/strengths/student` | student, parent; staff who may read their book | `student` (staff only), `evidence` | each topic's status and `label`, such as "Secure (Emerging)". Staff also get scores and history |
 | `POST /api/strengths/class` | as `/gap/class` | `cls` | each student's topics, and how many are at each status |
 | `POST /api/strengths/judge` | staff who teach them, the school admin | `student`, `topic`, `value` (`secure`, `needs` or null), `note` | the student's record |
 | `POST /api/due/student` | student, parent; staff who may read their book | `lessons`, `student` (staff only) | each lesson's `{ at, kind }`: `set`, `automatic`, `own` (they opened it late), or null |
 | `POST /api/due/class`, `/due/change` | as `/gap/class`; to change, the class's teachers and the school admin | `cls`, `lessons`; `lesson`, `due` (a time, or null for none) | the class's dates |
 
+- **Parents** see their child's list and statuses exactly as the child does, and can't change anything.
+- `why` is a list of `{ why, lesson, at }`. The screen puts it into words (J's example: "wrong exit ticket, U5-L3"). `why` is one of: `exit-wrong`, `exit-missing`, `wrong-green`, `wrong-yellow`, `wrong-red`, `unfinished-green`, `unfinished-yellow`, `unfinished-red`, `donow:<lesson>` or `test:<id>`.
 - **When work is checked:** at the hand-in or when the due date passes, whichever is first, then at every save. No job runs at the due date. The check is made, as at that moment, before the next save replaces the work and before anyone reads a list or a record.
 - **`schools.due_checks_from` must be set at the switch-over.** While it's empty, no work is checked at a due date, only at a hand-in. Dates before it are never acted on.
 - **After every publish,** run `platform/db/scripts/lesson_catalogue.js` and `gap_banks.js`. Work from a version that isn't in the catalogue is saved, and checked once the version is there. A unit's hidden topics appear once its questions are loaded.

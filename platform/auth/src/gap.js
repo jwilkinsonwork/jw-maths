@@ -24,20 +24,21 @@ const show = (topic, g, gapLevel, info) => ({
   answered: g.s.n, right: g.s.ok, preview: info?.preview ?? [], addedAt: new Date(g.addedAt),
 });
 
-// { student (staff only) } -> { level, off, total, topics: [{ topic, lesson, title, level, reached, run, cleared, answered, right, preview, addedAt }] }
+// { student (staff only) } -> { level, off, total, topics: [{ topic, lesson, title, level, reached, run, cleared, answered, right, preview, addedAt, why }] }
 //   total: topics still to clear. A cleared one stays in topics until the student removes it.
-//   off: Mind the Gap is switched off for them. A student then sees nothing; staff still see the list, which is paused.
-//   Staff also get why each is there, and hidden: weak topics in units with no questions yet.
+//   why: what put it there, [{ why, lesson, at }], so they know what to fix (J, 25 Dec 2026): exit-wrong and U5-L3, say.
+//   off: Mind the Gap is switched off for them. The student then sees nothing; staff still see the list, which is paused.
+//   A parent sees their child's list exactly as the child does, and can't change anything (J, 25 Dec 2026).
+//   Staff also get hidden: weak topics in units with no questions yet.
 export async function list(t) {
   const { ctx, db, input } = t;
-  if (ctx.kind === "parent") throw new Refused(403, "not-for-parents");
   const st = await studentToRead(t, input.student), staff = ctx.kind === "staff";
   await settleChecks(t, [st.id]);
   const level = await levelOf(db, st.id);
   if (!level && !staff) return { level, off: true, total: 0, topics: [] };
   const rows = [...await gapRows(db, st.id)].filter(([, g]) => g.listed), info = await topicsWithQuestions(db, rows.map(([topic]) => topic));
   const why = (g) => Object.entries(g.reasons).map(([k, r]) => ({ why: k, lesson: r?.lesson ?? null, at: r?.at ? new Date(r.at) : null }));
-  const shown = rows.filter(([, g]) => !g.waiting).map(([topic, g]) => ({ ...show(topic, g, level, info.get(topic)), ...(staff && { why: why(g) }) }));
+  const shown = rows.filter(([, g]) => !g.waiting).map(([topic, g]) => ({ ...show(topic, g, level, info.get(topic)), why: why(g) }));
   return {
     ...(staff && { student: { id: st.id, name: st.name } }), level, off: !level, total: shown.filter((x) => !x.cleared).length, topics: shown,
     ...(staff && { hidden: rows.filter(([, g]) => g.waiting).map(([topic, g]) => ({ topic, addedAt: new Date(g.addedAt), why: why(g) })) }),

@@ -325,6 +325,16 @@ What each level needs. Each rule belongs to a type of lesson section and is writ
 - The lessons chat will add L.O. tags to the Do Now questions (J). Only 11 of the 432 name their L.O. now, and a wrong answer to the rest can't send anyone.
 - Still open: work due before the switch-over (see "Open"). Nothing due before it is judged until J decides.
 
+**Agreed once part 4 was built** (J, 25 Dec 2026)
+- If finishing a lesson later lifts an L.O. back over 70% right first time, a topic already sent for wrong answers stays until it's cleared.
+- A student gets the same Mind the Gap question until they answer it. A wrong answer shows the right one, and the first answer stands.
+- A wrong answer given after a topic was cleared starts that topic again from the beginning.
+- Clearing a topic early makes it Improving even if it was only Developing before.
+- **Students see their own strengths statuses, and why each Mind the Gap topic was added** (for example "wrong exit ticket, U5-L3"), so they know what to fix. Scores and the full history are for staff only.
+- **Parents see their child's Mind the Gap list and strengths statuses, view only, as today.** They can't change anything. They see what their child sees, including why each topic was added, and nothing while Mind the Gap is off for the child.
+- A class's teachers and the school admin can change due dates, Mind the Gap levels and judgements, with no new permission. Leaders can look but not change.
+- With nothing on the list, Mind the Gap gives practice from lessons the student has worked on, and none of it is recorded.
+
 **Required before switch-over** (J, 23 Dec 2026)
 - [x] **The import brings in today's default teacher permissions even if the permissions page was never saved.** Done 23 Dec 2026. Today, school 1's teachers then have "Manage students and sign-in codes" (`students`) and Mind the Gap minimums (`set:gap`); the import now gives them exactly those, and says so in its report. If the page has been saved, exactly what was saved is imported. Other schools have no defaults, as today. It needs `properties.json`, as every permission does.
 - [x] **The import keeps the 60% pass mark at J's school.** Done 23 Dec 2026. The school gets 60%. A class with its own number on today's platform ("Mostly wrong below") keeps it. The admin and teachers can still change it. Until somebody does, it follows today's platform; after that, a later import never overwrites it.
@@ -344,15 +354,6 @@ Summary only; `src/u1lib/STATE.md` has J's full wording.
 - **How the old files leave Drive** (books, handwriting, lesson saves): to agree before that part is built.
 - **Rest breaks in unit tests** (step 4): a student's own unit test needs to know whether they have Rest breaks, but groups are visible only with the `groups` permission. Proposed: server code reads that one fact for that student only.
 - **What parents see of lesson statuses.** Nothing until J decides (J, 23 Dec 2026).
-- **What parents see of Mind the Gap and the strengths record.** Built as nothing until J decides. Today's server lets a parent's code read both.
-- **Choices made while building step 4, part 4, waiting for J's OK** (25 Dec 2026):
-  - If finishing a lesson later lifts an L.O. back over 70% right first time, a topic already sent for wrong answers stays until it's cleared.
-  - A student gets the same Mind the Gap question until they answer it. A wrong answer shows the right one, and the first answer stands.
-  - A wrong answer given after a topic was cleared starts that topic again from the beginning.
-  - Clearing a topic early makes it Improving even if it was only Developing before.
-  - Students see their own strengths statuses, but not the scores, the history or why a topic was added.
-  - A class's teachers and the school admin can change due dates, Mind the Gap levels and judgements, with no new permission. Leaders can look but not change.
-  - With nothing on the list, Mind the Gap gives practice from lessons the student has worked on, and none of it is recorded.
 - **Work from before the switch-over.** Nothing due before it is checked for Mind the Gap or strengths until J decides (J, 25 Dec 2026: leave for the switch-over planning). When the old lesson saves are moved, they'd be judged once by the new rules, at the level each student has then. Until they're moved, those lessons show as "unknown".
 - Product name and domain (FigurEd: trademark and domain check).
 - **Supply staff without a school account** (J, 21 Dec 2026): how they sign in. Today only staff with an account in the school's own Google Workspace or Microsoft tenant can.
