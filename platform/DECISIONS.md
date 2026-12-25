@@ -276,7 +276,7 @@ What each level needs. Each rule belongs to a type of lesson section and is writ
 - Step 9: the lesson status grid uses the statuses built in part 3. A teacher's mark re-checks the lesson. Practice counts as done when the final answer is submitted.
 - Lessons chat: lesson pages show what the server says is left, and the four copies of the old rules go. The lesson catalogue is updated every time lessons are published.
 
-**How part 4 works: the strengths record and Mind the Gap** (agreed with J as 12 questions, 23–25 Dec 2026; nothing is built until J OKs the build plan)
+**How part 4 works: the strengths record and Mind the Gap** (agreed with J as 12 questions, 23–25 Dec 2026; J OKed the build plan on 25 Dec 2026)
 1. **Which unfinished questions send a student to Mind the Gap** (J, 23 Dec 2026): only activity questions in the colours their level needs, and Exit ticket A (one topic for each ticket not submitted). An unfinished Do Now, practice, key words or concept check doesn't; the lesson just stays Incomplete.
 2. **Which L.O. goes on the list when a colour is short** (J, 23 Dec 2026): each L.O. that is itself below that colour's percentage. For example, with Yellow at 70% and 3 questions per L.O., a student with 3 of 3 on L.O.1 and 1 of 3 on L.O.2 gets L.O.2 only. Where a colour needs every question, any L.O. with a blank goes on. If the colour as a whole is met, neither does.
 3. **"70% answered" is dropped** (J, 25 Dec 2026): the set number per colour does that job. **"70% right first time" is measured only over the questions the student answered**, so a blank never counts as wrong. It stays strict: with 3 questions, one slip (2 of 3, 67%) sends them, even if they fixed it on a later try. Schools and teachers with permission can change the 70%.
@@ -311,6 +311,20 @@ What each level needs. Each rule belongs to a type of lesson section and is writ
    - Lessons chat: beside the due date the lesson page says, in J's words: "Due [date]. Your work will be checked then, even if you haven't handed it in."
 12. **Units with no Mind the Gap questions yet** (J, 25 Dec 2026): weak topics are kept, hidden from the student, and appear by themselves once that unit's questions are published, unless their reasons have gone or the topic is Secure by then. **No cap:** all of a student's current gaps from the unit appear at once, so the student always sees their true total and can work towards zero with their teacher. (Today only Unit 5 has questions.)
 
+**Agreed with the build plan** (J, 25 Dec 2026)
+- **The server marks Mind the Gap answers itself**, from its own copy of each unit's questions and answers. It never trusts a mark sent by the page, because clearing a topic now makes it Secure.
+- A missing Exit ticket A starts where a wrong one does: Expected, or lower if their Mind the Gap level is lower.
+- A good Yellow clears a weak Green only with 70% of **all** that L.O.'s Yellow questions right first time, not just the ones answered. It never clears unfinished Green.
+- A cleared topic stays on the student's list until they press "Remove from my list", as today, but no longer counts in their total.
+- "Flagged" means the day a topic became Needs work or, if it never did, the day it went on the Mind the Gap list.
+- Clearing a topic never lowers its status: Secure stays Secure.
+- A clear counts as much as a Revise check did: 2, against 3 for a unit test. A bad test later can still pull the topic down. The other weights and the 75% and 50% lines stay as today.
+- What confirms an Improving topic: a unit test, a teacher's mark or a teacher's judgement. **A teacher-marked exit ticket counts as a teacher's mark** (J). One marked by the computer doesn't confirm.
+- A change of level or setting applies the next time work is checked.
+- Imported statuses stay as they are. Imported topics that counted as reached without 5 in a row need the 5. **At switch-over, students should be told that some topics may need finishing again** (J).
+- The lessons chat will add L.O. tags to the Do Now questions (J). Only 11 of the 432 name their L.O. now, and a wrong answer to the rest can't send anyone.
+- Still open: work due before the switch-over (see "Open"). Nothing due before it is judged until J decides.
+
 **Required before switch-over** (J, 23 Dec 2026)
 - [x] **The import brings in today's default teacher permissions even if the permissions page was never saved.** Done 23 Dec 2026. Today, school 1's teachers then have "Manage students and sign-in codes" (`students`) and Mind the Gap minimums (`set:gap`); the import now gives them exactly those, and says so in its report. If the page has been saved, exactly what was saved is imported. Other schools have no defaults, as today. It needs `properties.json`, as every permission does.
 - [x] **The import keeps the 60% pass mark at J's school.** Done 23 Dec 2026. The school gets 60%. A class with its own number on today's platform ("Mostly wrong below") keeps it. The admin and teachers can still change it. Until somebody does, it follows today's platform; after that, a later import never overwrites it.
@@ -330,6 +344,6 @@ Summary only; `src/u1lib/STATE.md` has J's full wording.
 - **How the old files leave Drive** (books, handwriting, lesson saves): to agree before that part is built.
 - **Rest breaks in unit tests** (step 4): a student's own unit test needs to know whether they have Rest breaks, but groups are visible only with the `groups` permission. Proposed: server code reads that one fact for that student only.
 - **What parents see of lesson statuses.** Nothing until J decides (J, 23 Dec 2026).
-- **Work from before the switch-over.** When the old lesson saves are moved, they'd be judged once by the new rules, at the level each student has then. Until they're moved, those lessons show as "unknown".
+- **Work from before the switch-over.** Nothing due before it is checked for Mind the Gap or strengths until J decides (J, 25 Dec 2026: leave for the switch-over planning). When the old lesson saves are moved, they'd be judged once by the new rules, at the level each student has then. Until they're moved, those lessons show as "unknown".
 - Product name and domain (FigurEd: trademark and domain check).
 - **Supply staff without a school account** (J, 21 Dec 2026): how they sign in. Today only staff with an account in the school's own Google Workspace or Microsoft tenant can.
