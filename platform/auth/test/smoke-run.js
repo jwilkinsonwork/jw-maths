@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
+import { readBanks, saveBank } from "../../db/scripts/test_banks.js";
 import { signInWithProvider, signInWithCustomToken, googleClaims, microsoftClaims, TENANT_B } from "./harness.js";
 
 const require = createRequire(import.meta.url);
@@ -163,6 +164,27 @@ test("handing in and opening the book, through the deployed function: the studen
   assert.equal(r.handedIn, true, JSON.stringify(r));
   const book = await staff("/book/unit", { unit: "U2" });
   assert.deepEqual(book.chapters.map((c) => [c.lesson, c.times.length, c.by]), [["U2-L3", 1, null], ["U2-L4", 1, "Test Teacher A"]]);
+});
+
+test("a real Unit 5 test, from the published questions, through the deployed function: started, saved, handed in and seen by a teacher", async () => {
+  const [u5] = readBanks({ only: ["u5"] }), lessons = [...new Set(u5.questions.map((q) => q.lesson_id).filter(Boolean))];
+  await saveBank(admin, u5);
+  await admin.query("insert into lessons (id, unit, title, version, unit_title) select lower(id), 'U5', id, 'v1', 'Year 8 · Unit 5' from unnest($1::text[]) as x (id) on conflict (id) do update set unit_title = excluded.unit_title", [lessons]);
+  await admin.query("insert into settings (school_id, scope, key, value) values ('testa', 'school', 'lessons', $1)", [JSON.stringify(lessons.map((id) => ({ id, year: "8" })))]);
+  const c = await (await fetch(`${SITE}/sign-in/code`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: "acode002xx" }) })).json();
+  const me = await signInWithCustomToken(c.token), teacher = await signInWithProvider("google", googleClaims("smoke-google-1", "teacher.a@testa.example.invalid", "testa.example.invalid"));
+  const as = (token) => async (p, body = {}) => (await fetch(`${SITE}/api/test/${p}`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify(body) })).json();
+  const mine = as(me), staff = as(teacher.idToken);
+  assert.equal((await mine("units")).units.find((u) => u.unit === "U5").lessons, 8);
+  const page = crypto.randomUUID(), t = await mine("start", { unit: "U5", page });
+  assert.equal(t.questions?.length, 15, JSON.stringify(t).slice(0, 300));
+  const answers = t.questions.map((q) => q.parts.map((p) => (p.t === "yn" ? true : p.t === "choice" ? 0 : "7")));
+  assert.equal((await mine("save", { test: t.test, page, no: 1, answers, seconds: 1 })).saved, true);
+  const r = await mine("hand-in", { test: t.test, page, answers, seconds: 2 });
+  assert.deepEqual([r.state, r.outOf, r.attempt, r.questions.length], ["finished", t.outOf, 1, 15]);
+  assert.equal((await staff("student", { student: "satest002" })).tests.find((x) => x.test === t.test).score, r.score);
+  assert.equal((await staff("attempt", { test: t.test })).questions.length, 15);
+  assert.deepEqual((await admin.query("select count(*)::int as n from unit_tests where id = $1 and recorded_at is not null", [t.test])).rows, [{ n: 1 }], "and it's in the two records");
 });
 
 test("a staff account used on four devices at once is flagged, through the deployed function", async () => {

@@ -223,7 +223,7 @@ test("work imported from today's platform, with no saved copy here, isn't called
 
 test("who can see statuses", async () => {
   const lessons = ["U9-L1"];
-  await no(parent, "/api/completion/student", { lessons }, 403, "not-for-parents");
+  assert.deepEqual(Object.keys((await ok(parent, "/api/completion/student", { lessons })).lessons["U9-L1"]), ["status"], "a parent gets the status and nothing else (test_requests.test.js has the rest)");
   await no(teacher, "/api/completion/student", { student: id(7), lessons }, 403, "not-your-student");
   await no(teacher, "/api/completion/class", { cls: c7, lessons }, 403, "not-your-class");
   await no(who[2], "/api/completion/class", { cls: c8, lessons }, 403, "staff-only");

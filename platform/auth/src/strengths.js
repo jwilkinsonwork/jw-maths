@@ -87,6 +87,17 @@ export function lessonEvidence(lesson, r, objectives = [], counts = () => true) 
   return out;
 }
 
+// What a unit test says about each topic: its marks. asked: [{ topic, title, level, marks, got }]. A question that wasn't
+// fully right counts only if it's at or below the student's lesson level; one that was always counts (J, 25 Dec 2026).
+export function testEvidence(id, asked, lessonLevel) {
+  const out = [];
+  for (const [topic, all] of Map.groupBy(asked, (q) => q.topic)) {
+    const qs = all.filter((q) => q.got >= q.marks || q.level <= lessonLevel), sum = (k) => qs.reduce((n, q) => n + q[k], 0);
+    if (qs.length) out.push({ topic, title: qs[0].title, source: "test", right: sum("got"), out: sum("marks"), ref: `T:${id}:${topic}`, detail: `Unit test: ${sum("got")} of ${sum("marks")} marks (${qs.length} question${qs.length === 1 ? "" : "s"})` });
+  }
+  return out;
+}
+
 // ---------- in the database ----------
 
 const ms = (d) => (d ? d.getTime() : 0);
@@ -101,7 +112,7 @@ async function store(db, studentId, topic, { title, S, clearedAt, clearedLevel }
     `insert into mastery (school_id, student_id, objective, title, status, score, flagged_at, due, state, updated_at, cleared_at, cleared_level)
      values (app_school_id(), $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
      on conflict (student_id, objective) do update set title = coalesce(mastery.title, excluded.title), status = excluded.status, score = excluded.score, flagged_at = excluded.flagged_at,
-       due = excluded.due, state = excluded.state, updated_at = excluded.updated_at, cleared_at = excluded.cleared_at, cleared_level = excluded.cleared_level`,
+       due = excluded.due, state = excluded.state, updated_at = greatest(mastery.updated_at, excluded.updated_at), cleared_at = excluded.cleared_at, cleared_level = excluded.cleared_level`,
     [studentId, topic, title || null, S.st, S.s, at(S.flag), at(S.due), JSON.stringify(S), new Date(t), clearedAt, clearedLevel]);
 }
 // the history: one row for each piece of evidence. Work on a lesson that changes again the same day updates its row.
@@ -122,7 +133,8 @@ async function remember(db, studentId, evs, by) {
   }
 }
 
-// evs: [{ topic, title, source, right, out, ref, teacher, detail, t }]. Evidence that says what the record already has is left out.
+// evs: [{ topic, title, source, right, out, ref, teacher, detail, t, past }]. Evidence that says what the record already has is left out.
+// past: from before the topic was cleared in Mind the Gap, so it goes in the history but doesn't count.
 export async function addAll({ db }, studentId, evs, by = null) {
   const topics = [...new Set(evs.map((e) => e.topic))];
   if (!topics.length) return;
@@ -133,6 +145,7 @@ export async function addAll({ db }, studentId, evs, by = null) {
   }).sort((a, b) => a.t - b.t);
   const changed = new Map();
   for (const e of isNew) {
+    if (e.past) continue;
     const r = had.get(e.topic) || { title: null, S: newRecord(), clearedAt: null, clearedLevel: null };
     had.set(e.topic, r);
     r.title ||= e.title;

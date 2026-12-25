@@ -23,6 +23,7 @@ Today's live sign-in (Code.gs) and the root `firebase.json` are untouched: this 
 - `src/handins.js`: handing in; `src/book.js`: the student's book; `src/results.js`: results and class figures, calculated as in Code.gs (step 4, part 2; below).
 - `src/completion.js`: when a lesson counts as complete; `src/settings.js`: the settings chain for its numbers (step 4, part 3; below).
 - `src/checks.js`: when work is checked for the strengths record and Mind the Gap; `src/reading.js`: how each question went; `src/strengths.js`, `src/gapRules.js` and `src/gap.js`: the two records; `src/gapMarking.js`: marking an answer; `src/due.js`: due dates (step 4, part 4; below).
+- `src/tests.js`: a student's unit tests; `src/testViews.js`: what staff see of them; `src/testBuild.js`: picking the questions; `src/testMarking.js` and `src/testResults.js`: marking, and what the marks say (step 4, part 5; below).
 - `src/files.js`: Cloud Storage, one folder per school. `storage.rules` closes it to everyone but server code.
 - `public/index.html`: a plain test page that works on the emulator only. Its wording is a placeholder.
 - `test/`: the tests below.
@@ -87,7 +88,7 @@ The rules are one table in `src/completion.js` (`NEEDED`), by type of section. W
 
 | Request | Who | Sends | Gets |
 |---|---|---|---|
-| `POST /api/completion/student` | student, or staff who may read their book | `lessons` (ids, up to 200), `student` (staff only) | `level`, and for each lesson `status`, `completedAt`, `handedInAt` |
+| `POST /api/completion/student` | student, parent, or staff who may read their book | `lessons` (ids, up to 200), `student` (staff only) | `level`, and for each lesson `status`, `completedAt`, `handedInAt` |
 | `POST /api/completion/class` | the class's teachers, leaders, the school admin | `cls`, `lessons` | the same for every student in the class now, and `counts` per lesson |
 | `POST /api/completion/settings` | staff | `cls` (none: the school's own) | each setting: the value that applies and where it's from; the company's, school's and class's own, with who and when; `changes`; `may` |
 | `POST /api/completion/settings/change` | the school admin; for a class, also its teachers with `set:completion` | `values` (`{ key: value }`, null to clear), `cls` | the same as `/completion/settings` |
@@ -98,7 +99,7 @@ The rules are one table in `src/completion.js` (`NEEDED`), by type of section. W
 - Every save counts the work section by section into `lesson_completion` and judges it. A problem with the counting never stops a save: the company gets one error a day, and the lesson is counted again when its status is next read.
 - **Code that changes a student's or class's level, or one of these settings, must call `settle`** for the students it affects. It judges their unfinished lessons by the new rules. Reading statuses also does it.
 - **Code that saves a teacher's mark (step 9) must count the lesson again** (`whatsNeeded`), because a mark makes a question done.
-- Parents get 403 `not-for-parents` until it's agreed what they see.
+- **Parents** get `{ lessons: { id: { status } } }` and nothing else, or `lessons: null` when their child has no level set.
 
 **What the lesson pages need** (lessons chat)
 - Show `need` from loading and saving, in place of the page's own `CAT_RULES`. Today the rules are copied in four places: `Code.gs`, `lesson.html`, `home.js` and `outstanding.js`.
@@ -126,16 +127,58 @@ Decisions: `platform/DECISIONS.md`, "How part 4 works". A topic is one L.O. of o
 - `why` is a list of `{ why, lesson, at }`. The screen puts it into words (J's example: "wrong exit ticket, U5-L3"). `why` is one of: `exit-wrong`, `exit-missing`, `wrong-green`, `wrong-yellow`, `wrong-red`, `unfinished-green`, `unfinished-yellow`, `unfinished-red`, `donow:<lesson>` or `test:<id>`.
 - **When work is checked:** at the hand-in or when the due date passes, whichever is first, then at every save. No job runs at the due date. The check is made, as at that moment, before the next save replaces the work and before anyone reads a list or a record.
 - **`schools.due_checks_from` must be set at the switch-over.** While it's empty, no work is checked at a due date, only at a hand-in. Dates before it are never acted on.
-- **After every publish,** run `platform/db/scripts/lesson_catalogue.js` and `gap_banks.js`. Work from a version that isn't in the catalogue is saved, and checked once the version is there. A unit's hidden topics appear once its questions are loaded.
+- **After every publish,** run `platform/db/scripts/lesson_catalogue.js`, `gap_banks.js` and `test_banks.js`. Work from a version that isn't in the catalogue is saved, and checked once the version is there. A unit's hidden topics appear once its questions are loaded.
 - A problem while checking never stops a save. The company gets one error a day, and the work is checked again when the list or record is next read.
 - Loading a lesson also gives `due`, and counts as opening it.
 - **Code that saves a mark (step 9) or excuses a student (step 6) must empty `lesson_checks.save_no`** for that lesson. It's then checked again before anyone next reads the list or the record.
 - **Step 5:** a student in the live lesson gets a `lesson_checks` row (they count as having opened it), and a lesson taught live gets a `taught` row.
-- **Part 5:** a unit test adds evidence with `addAll` (source `test`) and a `test:<id>` reason for each question that's wrong.
+- A unit test adds evidence (source `test`) and a `test:<id>` reason when it's handed in (part 5, below).
 
 **What the lesson pages need** (lessons chat)
 - Beside the due date: "Due [date]. Your work will be checked then, even if you haven't handed it in."
 - An L.O. on each built-in Do Now question, in the lesson's `gapMap.dn`: `["U4-L12#1", 0]` (the topic, then the kind of question, or -1). `#0` names no L.O., so a wrong answer can't send anyone. 11 of the 432 have one now.
+
+## Unit tests (step 4, part 5)
+Decisions: `platform/DECISIONS.md`, "How part 5 works". All addresses start `/api/test`.
+
+| Request | Who | Sends | Gets |
+|---|---|---|---|
+| `POST /units` | student | nothing | `minutes`, `calculatorChoice`, `restBreaks`, and each unit: `name`, `lessons`, `attempts`, `best`, `latest`, `group`, `toClear` (topics in Mind the Gap), `open` (a test not finished) |
+| `POST /start` | student | `unit`, `page`, `calculator` | the test: `test`, `questions` **without answers**, `answers`, `seconds`, `restBreaks` |
+| `POST /save` | student | `test`, `page`, `no`, `answers`, `seconds`, `atLimit` | `state`, `saved`, `seconds` |
+| `POST /leave` | student | `test`, `page`, `reason`, `answers`, `seconds`, `at` | `stopped` with `why`, or `paused` |
+| `POST /carry-on` | student with rest breaks | `test`, `page` | the test, with what they'd answered |
+| `POST /hand-in` | student | `test`, `page`, `answers`, `seconds`, `atLimit`, `at` | the marks: `score`, `outOf`, `atLimit`, `group`, `lessons`, and `questions` with what they put, what was right and how to do the wrong ones |
+| `POST /planning`, `/planning/check` | student | `unit`, `last`; `question`, `answers`, `steps`, `show` | a question with its steps and one without; whether it's right |
+| `POST /class` | the class's teachers, leaders, the school admin | `cls`, `unit` | each student's attempts, best, latest, group and topics to clear, and the class's figures |
+| `POST /student` | staff who may read their book | `student`, `unit` | every test, newest first: finished, stopped (why, and how far) or open (when it started) |
+| `POST /attempt` | the same | `test` | one test, question by question |
+
+- `state` in a reply is `running`, `paused`, `finished`, `stopped` or `elsewhere` (another page has the test now, so this page must stop).
+- `page` is a random id (16 to 64 letters, digits or dashes) the page makes for each test. Send the same one with every retry of `/start`: it gives the same test back.
+- `no` counts the page's saves from 1, so one that arrives late is left out.
+- `answers` is one list for each question, with one answer for each box: text, `true` or `false`, or the place in the options. `null` is a box they haven't touched.
+- `seconds` is the page's own clock, without pauses. `atLimit` is `answers` as it was when 30 minutes were up.
+- `at` is the device's time, only for something kept while offline.
+- `reason` is `away`, `full-screen`, `narrow`, `closed` or `left`. The server puts it into today's words.
+- Refusals: 409 `carry-on` (a paused test is waiting in this unit), 403 `no-rest-breaks`, 404 `no-unit` or `no-test`, and 409 with a state (that page's test is over: make a new `page`).
+- **Staff replies never say a test is paused, or that a student has rest breaks.** Keep it that way: an open test only has `startedAt`.
+- **A unit has a test** once its questions are loaded (`platform/db/scripts/test_banks.js`) and one of its lessons is on the student's page (the school's `lessons` setting, from today's Lessons tab).
+- A test keeps its own copy of its questions, so publishing a unit again never changes one that's being taken.
+- A problem with the records never stops a hand-in. The company gets one error a day, and it's tried again before anyone next reads either record.
+- **At the switch-over,** the new sites must not publish the `-test` and `-gap` pages: they hold every answer.
+
+**What the lessons chat needs to change**
+- The Export's `properties.json` needs `LESSON_LINKS`, as one list with all its pieces joined (`LESSON_LINKS`, `LESSON_LINKS_1` and so on). J has agreed this.
+- 821 test questions have no L.O. (52 kinds in Unit 5 and 2 in U7-L1), and the 30 in `j-U7L1-cross` name L.O.3 when U7-L1 has two. J has agreed these. `test_banks.js` lists what's left each time it runs.
+- Unit 2's test has no questions with steps, so its students are always told "Not enough tests yet".
+- The home page's test screens move to these requests:
+  - start, save every few seconds and after each answer, leave, carry on and hand in as above; send `/leave` with `keepalive` so it goes as the page closes;
+  - keep `test`, `page` and the answers on the computer until the hand-in is confirmed; if a test is still there when the page next opens, it was closed: send `/leave` with `closed`;
+  - when offline, show J's message, keep the hand-in (or the leaving) with its `at`, and send it when the wifi is back;
+  - `restBreaks` decides whether the warning says a test will stop or pause;
+  - point "Revise first" to Mind the Gap, using `toClear`, and take the marking, the question banks and the "last time" lists out of the page.
+- The staff page's Unit tests tab uses `/class`, `/student` and `/attempt`, with "topics still to clear" in place of "Mistakes revised", and "Started Tue 10:05, not finished" for an open test.
 
 ## Run the tests
 Needs Node 22, Java 25 (for the Storage emulator) and a local PostgreSQL 16, as in `platform/db/README.md`.
@@ -214,6 +257,14 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm run smoke
   - No topic can be cleared without 5 right answers in a row: the page's marks are ignored, a question can't be chosen or answered twice, and answers aren't sent before it's marked.
   - One school never sees or changes another's. Students and parents can't change what staff can.
   - A whole class saving, handing in and being looked at in the same moment loses nothing and counts nothing twice. Looking at a list or a record never waits for a save.
+- **Unit tests** (`test_build`, `test_marking`, `test_codegs`, `test_requests`, all `.test.js`).
+  - Given the same lessons, history and random numbers, the server picks exactly the test today's page would, in all 12 units.
+  - Every question in every published bank gets today's marks: right, wrong, blank, part right, steps right but not the end, and a wrong step followed through.
+  - What's kept, and what it does to the two records, matches today's page and `Code.gs`. The only differences allowed are the agreed ones.
+  - Every example J agreed comes out as he said, including questions above a student's level and the dates of offline hand-ins.
+  - No answer, or anything that leads to one, is sent before the hand-in.
+  - No reply to staff or parents shows who has rest breaks.
+  - Lost replies, late saves, two computers, and a whole class at the same moment lose nothing and count nothing twice.
 - **Staff accounts that may be shared** (`staff_shared.test.js`): a fourth device within 15 minutes is flagged and never refused. A bad device id changes nothing.
 - **Deleting accounts** (`accounts.test.js`): a deleted student's leftover accounts get nothing, and are then deleted.
 - **Small parts** (`units.test.js`): network addresses, device ids, and what is read from Google's and Microsoft's tokens.

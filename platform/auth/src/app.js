@@ -12,6 +12,8 @@ import * as settings from "./settings.js";
 import * as gap from "./gap.js";
 import * as strengths from "./strengths.js";
 import * as due from "./due.js";
+import * as tests from "./tests.js";
+import * as testViews from "./testViews.js";
 
 export function buildApp({ db, auth, files, config = {}, sleep, now }) {
   const school = { db, auth, files, now };
@@ -50,6 +52,17 @@ export function buildApp({ db, auth, files, config = {}, sleep, now }) {
     "/due/student": schoolRequest(school, due.student),
     "/due/class": schoolRequest(school, due.classView),
     "/due/change": schoolRequest(school, due.change, { post: true }),
+    "/test/units": schoolRequest(school, tests.units),
+    "/test/start": schoolRequest(school, tests.start, { post: true }),
+    "/test/save": schoolRequest(school, tests.save, { post: true }),
+    "/test/leave": schoolRequest(school, tests.leave, { post: true }),
+    "/test/carry-on": schoolRequest(school, tests.carryOn, { post: true }),
+    "/test/hand-in": schoolRequest(school, tests.handIn, { post: true }),
+    "/test/planning": schoolRequest(school, tests.planning),
+    "/test/planning/check": schoolRequest(school, tests.planningCheck, { post: true }),
+    "/test/class": schoolRequest(school, testViews.classView),
+    "/test/student": schoolRequest(school, testViews.student),
+    "/test/attempt": schoolRequest(school, testViews.attempt),
   };
   const consoleRoutes = {
     "/me": consoleRequest({ db, auth, config }, examples.consoleMe),

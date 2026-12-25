@@ -3,7 +3,8 @@
 //   beforeCreate,  Firebase's blocking checks for Google and Microsoft sign-ins (staff and the company account)
 //   beforeSignIn
 //   api            school requests: saving, loading and handing in a lesson (/api/lesson/...), the student's book
-//                  (/api/book/...), and step 3's examples (/api/me ...)
+//                  (/api/book/...), what counts as complete, Mind the Gap, strengths, due dates, unit tests
+//                  (/api/test/...), and step 3's examples (/api/me ...)
 //   consoleApi     example company console request (/console/me). Its own function with its own database login:
 //                  it gets COMPANY_DATABASE_URL only, and the school functions get APP_DATABASE_URL only.
 import { initializeApp } from "firebase-admin/app";

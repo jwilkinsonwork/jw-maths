@@ -5,19 +5,21 @@
 // Nothing has to run at the moment a date passes: the check is made, as at that moment, before the next save replaces the
 // work and before anyone reads a list or a record. So it always sees exactly what was saved when the date passed.
 //
+// A unit test counts when it's handed in (part 5).
+//
 // A problem here never stops a save or a hand-in. It's reported to the company, and the lesson is checked again next time.
 import { withSettings, parse, PERSON, FROM_STUDENTS } from "./completion.js";
 import { contents } from "./lessons.js";
 import { readLesson, answeredIn } from "./reading.js";
-import { lessonEvidence, addAll, addClear, secureNow } from "./strengths.js";
-import { newRow, lessonFindings, doNowFindings, bringUpToDate, settleRow, arrive } from "./gapRules.js";
+import { lessonEvidence, testEvidence, addAll, addClear, secureNow } from "./strengths.js";
+import { newRow, lessonFindings, doNowFindings, testFinding, bringUpToDate, settleRow, arrive } from "./gapRules.js";
 import { dueDates, dueFor, noteTaught, showDue } from "./due.js";
 
 // Everything that changes one student's lists and records takes turns: this comes first, before any of their rows are locked.
 // Reading takes no lock, so somebody looking never blocks a save, or fails because of one.
 export const lockStudent = ({ db }, studentId) => db.query("select pg_advisory_xact_lock(hashtextextended($1, 16))", [`student ${studentId}`]);
 
-async function quietly({ db }, studentId, lesson, version, fn) {
+async function quietly({ db }, studentId, lesson, version, fn, place = "lesson") {
   await db.query("savepoint checking");
   try {
     const r = await fn();
@@ -27,9 +29,9 @@ async function quietly({ db }, studentId, lesson, version, fn) {
     await db.query("rollback to savepoint checking");
     console.error("checking work:", e);
     await db.query(
-      `insert into errors (school_id, student_id, place, version, message, detail) select app_school_id(), $1, 'lesson', $2, $3, $4
+      `insert into errors (school_id, student_id, place, version, message, detail) select app_school_id(), $1, $5, $2, $3, $4
         where not exists (select 1 from errors where student_id = $1 and message = $3 and detail = $4 and at > now() - interval '1 day')`,
-      [studentId, version || null, "Work couldn't be checked for the strengths record and Mind the Gap", lesson]);
+      [studentId, version || null, "Work couldn't be checked for the strengths record and Mind the Gap", lesson, place]);
     return null;
   }
 }
@@ -121,6 +123,33 @@ async function judgeWork(t, studentId, lesson, r, { topics, answered, excused, c
   }
 }
 
+// ---------- a unit test ----------
+
+const SLOT = /^\d+-(green|yellow|red)-\d+$/; // one of the lesson's own activity questions: which kind it is in Mind the Gap
+// A test that's been handed in. Questions with no L.O., and problems on more than one topic, are in its score only.
+export const recordTest = (t, studentId, testId) => quietly(t, studentId, `unit test ${testId}`, null, async () => {
+  const { db } = t;
+  const test = (await db.query("select id, questions, details, ended_at from unit_tests where id = $1 and student_id = $2 and outcome = 'finished' and recorded_at is null for update", [testId, studentId])).rows[0];
+  if (!test) return; // done already
+  const p = await personOf(db, studentId), at = ms(test.ended_at);
+  const asked = test.questions.flatMap((q, i) => (q.lesson && q.lo ? [{ topic: `${q.lesson}#${q.lo}`, level: q.level, marks: q.marks, got: test.details[i].got, slot: q.kind.split("|")[1] }] : []));
+  const topics = [...new Set(asked.map((q) => q.topic))].sort();
+  const rows = await gapRows(db, studentId, topics), known = await topicsWithQuestions(db, topics), titles = await titlesOf(db, topics);
+  const past = (topic) => { const cleared = rows.get(topic)?.clearedAt; return !!cleared && at <= cleared; }; // handed in offline, before they cleared it
+
+  await addAll(t, studentId, testEvidence(test.id, asked.map((q) => ({ ...q, title: titles.get(q.topic) })), p.level).map((e) => ({ ...e, t: at, past: past(e.topic) })));
+  for (const topic of topics) {
+    const g = rows.get(topic) || newRow(), wrong = asked.filter((q) => q.topic === topic && q.got < q.marks).map((q) => ({ level: q.level, up: SLOT.test(q.slot) ? [`s:${q.slot}`] : [] }));
+    const found = past(topic) ? null : testFinding(g, test.id, wrong, p.gap_level);
+    if (found && bringUpToDate(g, { found: [found], own: false }, { t: at, lesson: null, gapLevel: p.gap_level, stays: false, hasQuestions: known.has(topic) })) await saveRow(db, studentId, topic, g, at);
+  }
+  await db.query("update unit_tests set recorded_at = $2 where id = $1", [test.id, date(t.now())]);
+}, "unit test");
+const titlesOf = async (db, topics) => new Map((await db.query(
+  `select x.topic, coalesce(g.title, v.content -> 'topics' -> 'objectives' ->> (split_part(x.topic, '#', 2)::int - 1)) as title
+     from unnest($1::text[]) as x (topic) left join gap_topics g on g.id = x.topic
+     left join lessons l on l.id = lower(split_part(x.topic, '#', 1)) left join lesson_versions v on v.lesson_id = l.id and v.version = l.version`, [topics])).rows.map((r) => [r.topic, r.title]));
+
 // ---------- when ----------
 
 // the student has opened the lesson. -> when it's due for them: { at, kind } or null
@@ -167,7 +196,7 @@ export async function afterHandIn(t, studentId, lesson) {
 }
 
 // Everything these students' lists and records are waiting for: due dates that have passed, work a problem kept from being
-// checked, their Mind the Gap level changing, and questions arriving for a unit. Run it before reading or changing either.
+// checked (a unit test's too), their Mind the Gap level changing, and questions arriving for a unit. Run it before reading or changing either.
 export async function settleChecks(t, studentIds) {
   const { db } = t, now = t.now();
   const ids = [...new Set(studentIds)].sort(); // always in the same order, so two at once can't block each other
@@ -181,17 +210,19 @@ export async function settleChecks(t, studentIds) {
        from lesson_checks k join lesson_progress p on p.student_id = k.student_id and p.lesson_id = k.lesson_id
        left join lateral (select min(h.handed_in_at) as at from handins h where h.student_id = k.student_id and h.lesson_id = k.lesson_id and h.handin_key is not null) h on true
       where k.student_id = any($1) and p.save_no > 0 and case when k.checked_at is null then h.at is not null else p.save_no is distinct from k.save_no end`, [ids])).rows;
+  const tests = (await db.query("select id, student_id from unit_tests where student_id = any($1) and outcome = 'finished' and arrived_at is not null and recorded_at is null order by ended_at, id", [ids])).rows;
   const moved = (await db.query(
     `select distinct g.student_id from gap g join students st on st.id = g.student_id where g.student_id = any($1) and g.in_list and st.gap_level > 0
         and ((g.waiting and exists (select 1 from gap_topics q where q.id = g.objective))
           or (not g.waiting and (g.reached >= st.gap_level) <> coalesce((g.state ->> 'cleared')::boolean, false))
           or (not g.waiting and g.reached < st.gap_level and g.level > st.gap_level))`, [ids])).rows.map((r) => r.student_id);
   for (const id of ids) {
-    const mine = late.filter((l) => l.studentId === id), redo = again.filter((l) => l.student_id === id);
-    if (!mine.length && !redo.length && !moved.includes(id)) continue;
+    const mine = late.filter((l) => l.studentId === id), redo = again.filter((l) => l.student_id === id), handedIn = tests.filter((x) => x.student_id === id);
+    if (!mine.length && !redo.length && !handedIn.length && !moved.includes(id)) continue;
     await lockStudent(t, id);
     for (const { lesson, at } of mine) await check(t, id, lesson, { at, why: "due" });
     for (const { lesson_id: lesson, handed_in: at } of redo) await check(t, id, lesson, at ? { at: at.getTime(), why: "handed-in" } : { at: now, why: null });
+    for (const x of handedIn) await recordTest(t, id, x.id);
     if (mine.length || redo.length || moved.includes(id)) await quietly(t, id, "", null, () => settleRows(t, id, now));
   }
 }

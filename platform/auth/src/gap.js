@@ -3,7 +3,7 @@
 import { Refused } from "./requests.js";
 import { classToRead, studentToRead, studentTaughtBy } from "./access.js";
 import { lockStudent, settleChecks, gapRows, saveRow, recordClear, topicsWithQuestions } from "./checks.js";
-import { isCleared, step, pick, removeFromList, addHeld, newRow } from "./gapRules.js";
+import { isCleared, step, pick, removeFromList, addHeld, heldFindings, newRow } from "./gapRules.js";
 import { everyPartAnswered, isRight, rightAnswer } from "./gapMarking.js";
 import { inClass, topicId } from "./strengths.js";
 
@@ -43,6 +43,16 @@ export async function list(t) {
     ...(staff && { student: { id: st.id, name: st.name } }), level, off: !level, total: shown.filter((x) => !x.cleared).length, topics: shown,
     ...(staff && { hidden: rows.filter(([, g]) => g.waiting).map(([topic, g]) => ({ topic, addedAt: new Date(g.addedAt), why: why(g) })) }),
   };
+}
+
+// topics still to clear, by unit: Map(student id -> { U5: 3 }). None while Mind the Gap is off for them
+export async function toClear(db, studentIds) {
+  const out = new Map(studentIds.map((id) => [id, {}]));
+  const rows = (await db.query(
+    `select st.id, split_part(g.objective, '-', 1) as unit, count(*)::int as n from students st join gap g on g.student_id = st.id
+      where st.id = any($1) and st.gap_level > 0 and g.in_list and not g.waiting and g.reached < st.gap_level group by 1, 2`, [studentIds])).rows;
+  for (const r of rows) out.get(r.id)[r.unit] = r.n;
+  return out;
 }
 
 const question = (topic, info, q, more) => ({ topic, lesson: topic.split("#")[0], title: info.title, question: q.id, level: q.level, text: q.question, svg: q.svg, parts: q.parts.map(({ t, l, o }) => ({ t, l: l || "", ...(o && { o }) })), ...more });
@@ -129,7 +139,7 @@ export async function classView(t) {
   const rows = (await db.query(
     `select st.id, st.gap_level as level,
             count(*) filter (where g.in_list and not g.waiting and not c.cleared)::int as total, count(*) filter (where g.in_list and not g.waiting and c.cleared)::int as cleared,
-            count(*) filter (where not g.in_list and g.removed_at is not null)::int as removed, count(*) filter (where g.in_list and g.waiting)::int as hidden, count(g.held)::int as flagged
+            count(*) filter (where not g.in_list and g.removed_at is not null)::int as removed, count(*) filter (where g.in_list and g.waiting)::int as hidden, count(*) filter (where exists (select 1 from jsonb_each(g.held) h where st.gap_level = 0 or h.key not like 'test:%' or (h.value ->> 'level')::int <= st.gap_level))::int as flagged
        from students st left join gap g on g.student_id = st.id
        left join lateral (select case when st.gap_level > 0 then g.reached >= st.gap_level else coalesce((g.state ->> 'cleared')::boolean, false) end as cleared) c on true
       where st.id = any($1) group by st.id`, [ids])).rows;
@@ -157,11 +167,12 @@ export async function setLevel(t) {
 }
 
 async function flaggedFor(db, studentId) {
-  const held = [...await gapRows(db, studentId)].filter(([, g]) => Object.keys(g.held).length);
+  const level = await levelOf(db, studentId);
+  const held = [...await gapRows(db, studentId)].map(([topic, g]) => [topic, heldFindings(g, level)]).filter(([, h]) => h.length);
   const titles = new Map((await db.query("select objective, title from mastery where student_id = $1 and objective = any($2)", [studentId, held.map(([topic]) => topic)])).rows.map((r) => [r.objective, r.title]));
   const info = await topicsWithQuestions(db, held.map(([topic]) => topic));
-  return held.map(([topic, g]) => ({
-    topic, title: info.get(topic)?.title ?? titles.get(topic) ?? null, why: Object.entries(g.held).map(([why, r]) => ({ why, lesson: r.lesson, at: new Date(r.at) })),
+  return held.map(([topic, h]) => ({
+    topic, title: info.get(topic)?.title ?? titles.get(topic) ?? null, why: h.map(({ why, reason }) => ({ why, lesson: reason.lesson, at: new Date(reason.at) })),
   }));
 }
 

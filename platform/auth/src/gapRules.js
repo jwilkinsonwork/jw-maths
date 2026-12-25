@@ -71,6 +71,15 @@ export function doNowFindings(r, lesson, counts) {
   return out;
 }
 
+// What a unit test says about one topic. wrong: the topic's questions that weren't fully right, [{ level, up }].
+// A question above the student's Mind the Gap level never sends them (J, 25 Dec 2026). While Mind the Gap is off for them,
+// everything is held with its level, and that's judged when it's switched back on; a topic that's on their paused list
+// already takes no reason above the level they're working at. -> a finding, or null
+export function testFinding(g, id, wrong, gapLevel) {
+  const highest = gapLevel || (g.listed && !isCleared(g, gapLevel) ? g.level : 3), counts = wrong.filter((q) => q.level <= highest);
+  return counts.length ? { why: `test:${id}`, level: Math.min(...counts.map((q) => q.level)), prov: false, up: [...new Set(counts.flatMap((q) => q.up))] } : null;
+}
+
 const comesOff = (why) => why === "exit-missing" || why.startsWith("unfinished-"); // the rest have to be cleared
 
 // Brings a row up to date with what a check found. found, putRight: as above; own: whether they're about the topic's own
@@ -104,7 +113,7 @@ export function bringUpToDate(g, { found, putRight = [], own = true, excused = f
       g.s.up = [...g.s.up, ...f.up].slice(-12);
     }
   } else if (isNew.length) {
-    putOnList(g, [...isNew.map((f) => ({ ...f, reason: reason(f) })), ...heldFindings(g)], { t, gapLevel, hasQuestions, answers });
+    putOnList(g, [...isNew.map((f) => ({ ...f, reason: reason(f) })), ...heldFindings(g, gapLevel)], { t, gapLevel, hasQuestions, answers });
   }
   if (g.listed && !Object.keys(g.reasons).length && !isCleared(g, gapLevel)) {
     g.listed = g.waiting = false;
@@ -114,7 +123,8 @@ export function bringUpToDate(g, { found, putRight = [], own = true, excused = f
   return JSON.stringify(g) !== before;
 }
 
-const heldFindings = (g) => Object.entries(g.held).map(([why, { level, prov, up, ...reason }]) => ({ why, level, prov, up: up || [], reason }));
+// what's held for a topic. Once Mind the Gap is on, a unit test counts only if a question at or below their level was wrong
+export const heldFindings = (g, gapLevel) => Object.entries(g.held).filter(([why, r]) => !gapLevel || !why.startsWith("test:") || r.level <= gapLevel).map(([why, { level, prov, up, ...reason }]) => ({ why, level, prov, up: up || [], reason }));
 
 // a topic goes on (or back on) the list: it starts from the lowest of its reasons, never above their Mind the Gap level,
 // and nothing counts as reached until they've had 5 in a row
@@ -129,8 +139,9 @@ function putOnList(g, findings, { t, gapLevel, hasQuestions, answers = [] }) {
   log(g, t, "in", findings.map((f) => f.why).join(", "), g.level);
 }
 export function addHeld(g, x) {
-  if (!Object.keys(g.held).length) return false;
-  putOnList(g, heldFindings(g), x);
+  const held = heldFindings(g, x.gapLevel);
+  if (!held.length) return false;
+  putOnList(g, held, x);
   return true;
 }
 

@@ -260,7 +260,7 @@ What each level needs. Each rule belongs to a type of lesson section and is writ
 12. There is one set number per colour (Green, Yellow, Red). Each covers both activity and practice.
 13. The set numbers are their own settings, not linked to the Mind the Gap or Relearn numbers.
 14. Company default, then the school admin, then leaders and teachers if granted. The permission starts **on for teachers at school 1**, and **off at new schools** until their admin grants it. Only the company changes the Do Now percentages. The permission is called **"Change what counts as complete"** (key `set:completion`); like every permission, it never reaches past the classes someone teaches (J, 23 Dec 2026).
-15. A level 0 student's lesson shows "Not set" to staff and nothing to the student, and is left out of class counts. A lesson that was complete before the student was set to level 0 still shows "Complete" to staff (J, 23 Dec 2026). **Parents can see their child's lesson statuses (Complete, Incomplete, Not started), view only** (J, 25 Dec 2026). The server refuses parents until this is built with part 5.
+15. A level 0 student's lesson shows "Not set" to staff and nothing to the student, and is left out of class counts. A lesson that was complete before the student was set to level 0 still shows "Complete" to staff (J, 23 Dec 2026). **Parents can see their child's lesson statuses (Complete, Incomplete, Not started and Excused), view only** (J, 25 Dec 2026). They get the status and nothing else (no level, marks or counts), and nothing if their child has no level set, as the child sees.
 16. Saved work is enough: a student doesn't have to hand in to be complete. Hand-in is shown separately. "Not started" means nothing answered.
 17. **Complete stays complete.** When a level or a rule changes, unfinished lessons use the new one from then on.
 18. A lesson is judged on the version the student last worked on.
@@ -335,6 +335,27 @@ What each level needs. Each rule belongs to a type of lesson section and is writ
 - A class's teachers and the school admin can change due dates, Mind the Gap levels and judgements, with no new permission. Leaders can look but not change.
 - With nothing on the list, Mind the Gap gives practice from lessons the student has worked on, and none of it is recorded.
 
+**How part 5 works: unit tests** (agreed with J as 11 questions, 25 Dec 2026; questions 2 and 7 as J answered them)
+1. **The server picks and marks every test.** The page gets the questions, and the answers only once the test is handed in. The mix of 15 questions and the marking are today's. Which questions a student had last time, and which were shown with steps, now follows them from computer to computer.
+2. **When the wifi drops** the student can still finish and hand in. The marks wait for the connection. The page says: "You're offline. Your test is saved on this computer and will hand itself in when you're back online. Then you'll see your marks."
+   - **An offline hand-in is dated by the device's time only if that falls between the test's start (as the server recorded it) and when it arrives. Otherwise it's dated when it arrives** (J).
+3. **Rest breaks.** For a student in the Rest breaks group, leaving a test pauses it instead of stopping it, with no time limit, as today. The server checks that one fact, for that student only, at the moment they leave. Only the student's own test page is told, never parents or staff.
+4. **A test nobody comes back to:** staff see "Started Tue 10:05, not finished" straight away. A paused test uses the same words, so staff can't tell from it who has rest breaks.
+5. **On another computer:** starting a new test stops the old one at once. A student with rest breaks can carry on a paused test on any computer.
+6. **Blank answers** in a test that's handed in are wrong in both records, as today. The page warns first.
+7. **Questions above a student's level** (J). Every question counts in the test's score. For the records, each wrong answer is judged against the right level:
+   - Strengths record: a wrong answer lowers it only if the question is at or below their **lesson** level. A right answer always counts.
+   - Mind the Gap: a wrong answer sends them only if the question is at or below their **Mind the Gap** level.
+   - For example, an Exceeding student with Mind the Gap at Emerging gets a hard question wrong. It lowers their strengths record (hard is within Exceeding), but doesn't send them to Mind the Gap (hard is above Emerging).
+8. **Changing class:** tests follow the student. Attempts carry on from where they were, and the new teacher sees them. A class's figures are the students in it now. A student who has left drops out of them; their tests are kept.
+9. **"Revise first"** on the start page points to Mind the Gap instead ("You have 6 topics to work on in this unit"). In the staff table, "Mistakes revised" becomes the topics each student still has to clear.
+10. **Questions with no L.O.** count in the score only, until the lessons chat adds the L.O.s. Problems on more than one topic count in the score only, as today.
+11. **Parents** see lesson statuses, "Excused" included: point 15 of part 3. They don't see unit tests, as today.
+
+*The same as today:* 15 questions (5 easy, 6 medium, 4 hard); aim for 30 minutes, with both scores kept; any number of attempts; a calculator choice from Year 10; leaving stops the test, with no score, and it feeds neither record; the message about steps after two tests; practising planning isn't recorded; teachers see their own classes, leaders and the school admin see all.
+
+*Lessons chat* (J, 25 Dec 2026): it will add the lesson list to the `properties.json` export, and the missing L.O.s, including `j-U7L1-cross`. The details are in `platform/auth/README.md`.
+
 **Required before switch-over** (J, 23 Dec 2026)
 - [x] **The import brings in today's default teacher permissions even if the permissions page was never saved.** Done 23 Dec 2026. Today, school 1's teachers then have "Manage students and sign-in codes" (`students`) and Mind the Gap minimums (`set:gap`); the import now gives them exactly those, and says so in its report. If the page has been saved, exactly what was saved is imported. Other schools have no defaults, as today. It needs `properties.json`, as every permission does.
 - [x] **The import keeps the 60% pass mark at J's school.** Done 23 Dec 2026. The school gets 60%. A class with its own number on today's platform ("Mostly wrong below") keeps it. The admin and teachers can still change it. Until somebody does, it follows today's platform; after that, a later import never overwrites it.
@@ -352,8 +373,13 @@ Summary only; `src/u1lib/STATE.md` has J's full wording.
 
 ## Open (not decided)
 - **How the old files leave Drive** (books, handwriting, lesson saves): to agree before that part is built.
-- **Rest breaks in unit tests** (step 4): a student's own unit test needs to know whether they have Rest breaks, but groups are visible only with the `groups` permission. Proposed: server code reads that one fact for that student only.
-- **What a parent sees for an excused lesson.** Parents see Complete, Incomplete and Not started (J, 25 Dec 2026). The student also sees "Excused"; whether the parent does isn't decided.
+- **Unit tests and students with no lesson level (Not set).** Nothing is at or below "Not set", so as J's rule is written, a wrong test answer never lowers their strengths record and a right one still raises it. Built that way for now. Proposed: judge them by their Mind the Gap level instead, as part 4's point 8 does for lessons.
+- **Unit test details for J to confirm.** Built this way, not yet agreed:
+  - A harder question with some of its marks (such as 2 of 3) isn't fully right, so above the student's lesson level it's left out of the strengths record.
+  - While Mind the Gap is off for a student, wrong test answers are flagged as in part 4. When it's switched back on, only those at or below their new Mind the Gap level are shown.
+  - A test handed in offline, which the server stopped because the student then started another, counts if it was handed in before the new one started.
+  - Leaving a test while offline is dated by the same rule as an offline hand-in.
+  - Staff see "Started a new test" as the reason when that's why a test stopped.
 - **Work from before the switch-over.** Nothing due before it is checked for Mind the Gap or strengths until J decides (J, 25 Dec 2026: leave for the switch-over planning). When the old lesson saves are moved, they'd be judged once by the new rules, at the level each student has then. Until they're moved, those lessons show as "unknown".
 - Product name and domain (FigurEd: trademark and domain check).
 - **Supply staff without a school account** (J, 21 Dec 2026): how they sign in. Today only staff with an account in the school's own Google Workspace or Microsoft tenant can.

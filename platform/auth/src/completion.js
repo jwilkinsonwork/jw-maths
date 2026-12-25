@@ -274,14 +274,15 @@ async function statuses(t, people, lessons) {
 
 // The student's own statuses, or staff who may read their book: { student (staff only), lessons: [ids] }
 //   -> { level, lessons: { id: { status, completedAt, handedInAt } } }. A student with no level set sees nothing: lessons is null.
+// A parent gets their child's, status only: { lessons: { id: { status } } } (J, 25 Dec 2026), and nothing where the child sees nothing.
 export async function student(t) {
   const { ctx, db, input } = t;
-  if (ctx.kind === "parent") throw new Refused(403, "not-for-parents"); // what parents see is still to be agreed
   const lessons = wanted(input.lessons);
   const st = await studentToRead(t, input.student);
   const person = (await db.query(`select ${PERSON} ${FROM_STUDENTS} where st.id = $1`, [st.id])).rows;
   const { out, levels } = await statuses(t, person, lessons);
   const { level } = levels.get(st.id);
+  if (ctx.kind === "parent") return { lessons: level ? Object.fromEntries(Object.entries(out[st.id]).map(([id, { status }]) => [id, { status }])) : null };
   return ctx.kind === "student" && !level ? { level: null, lessons: null } : { level, lessons: out[st.id] };
 }
 
