@@ -260,7 +260,7 @@ What each level needs. Each rule belongs to a type of lesson section and is writ
 12. There is one set number per colour (Green, Yellow, Red). Each covers both activity and practice.
 13. The set numbers are their own settings, not linked to the Mind the Gap or Relearn numbers.
 14. Company default, then the school admin, then leaders and teachers if granted. The permission starts **on for teachers at school 1**, and **off at new schools** until their admin grants it. Only the company changes the Do Now percentages. The permission is called **"Change what counts as complete"** (key `set:completion`); like every permission, it never reaches past the classes someone teaches (J, 23 Dec 2026).
-15. A level 0 student's lesson shows "Not set" to staff and nothing to the student, and is left out of class counts. A lesson that was complete before the student was set to level 0 still shows "Complete" to staff (J, 23 Dec 2026). Parents see no lesson statuses until J decides what they should see (J, 23 Dec 2026).
+15. A level 0 student's lesson shows "Not set" to staff and nothing to the student, and is left out of class counts. A lesson that was complete before the student was set to level 0 still shows "Complete" to staff (J, 23 Dec 2026). **Parents can see their child's lesson statuses (Complete, Incomplete, Not started), view only** (J, 25 Dec 2026). The server refuses parents until this is built with part 5.
 16. Saved work is enough: a student doesn't have to hand in to be complete. Hand-in is shown separately. "Not started" means nothing answered.
 17. **Complete stays complete.** When a level or a rule changes, unfinished lessons use the new one from then on.
 18. A lesson is judged on the version the student last worked on.
@@ -353,7 +353,7 @@ Summary only; `src/u1lib/STATE.md` has J's full wording.
 ## Open (not decided)
 - **How the old files leave Drive** (books, handwriting, lesson saves): to agree before that part is built.
 - **Rest breaks in unit tests** (step 4): a student's own unit test needs to know whether they have Rest breaks, but groups are visible only with the `groups` permission. Proposed: server code reads that one fact for that student only.
-- **What parents see of lesson statuses.** Nothing until J decides (J, 23 Dec 2026).
+- **What a parent sees for an excused lesson.** Parents see Complete, Incomplete and Not started (J, 25 Dec 2026). The student also sees "Excused"; whether the parent does isn't decided.
 - **Work from before the switch-over.** Nothing due before it is checked for Mind the Gap or strengths until J decides (J, 25 Dec 2026: leave for the switch-over planning). When the old lesson saves are moved, they'd be judged once by the new rules, at the level each student has then. Until they're moved, those lessons show as "unknown".
 - Product name and domain (FigurEd: trademark and domain check).
 - **Supply staff without a school account** (J, 21 Dec 2026): how they sign in. Today only staff with an account in the school's own Google Workspace or Microsoft tenant can.
