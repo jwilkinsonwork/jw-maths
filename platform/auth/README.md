@@ -353,10 +353,27 @@ These can only be tried on ks-learn-dev once it has a database (Cloud SQL, on th
 4. **What Firebase passes to the staff checks.** Firebase should pass Google's `hd` and `sub`, and Microsoft's `tid` and `oid`, in real popup sign-ins. If it doesn't, every staff sign-in is refused, which is safe but needs fixing.
 5. **Console settings that the emulator can't switch off:** anonymous, email/password and phone sign-in must be off, and "one account per email address" must stay on (Firebase's default).
 
-6. **The live database.** The emulator doesn't check a sign-in token's signature or its expiry; Firebase does. On ks-learn-dev, a forged token must be refused.
-7. **The two scheduled jobs.** The tests run the jobs and check their timetables, but only Google's scheduler can run them on time. Check both on the first night.
+6. **The live database.** The emulator doesn't check a sign-in token's signature or its expiry; Firebase does. On ks-learn-dev, a forged token must be refused. `scripts/check_live_dev.js` tries this (below).
+7. **The two scheduled jobs.** The tests run the jobs and check their timetables, but only Google's scheduler can run them on time. `scripts/check_live_dev.js` tries both (below), except for the every-minute job's real work, which needs PostgreSQL. Check that once Cloud SQL is there.
 
-**Setting up the live database on ks-learn-dev:** create it in Belgium (`europe-west1`), in locked mode, then deploy `database.rules.json` before anything else uses it.
+**Setting up the live database on ks-learn-dev:** `scripts/check_live_dev.js` does it. By hand: create it in Belgium (`europe-west1`), in locked mode, then deploy `database.rules.json` before anything else uses it.
+
+### The script for checks 6 and 7: `scripts/check_live_dev.js`
+J runs it in Google Cloud Shell, opened from ks-learn-dev in the Firebase console, so no key is made for it or shared. Choose **Authorize** if Cloud Shell asks. It will probably take 15 to 30 minutes, and won't start in the hour before midnight. Once the branch is merged, use `main` in place of its name.
+```bash
+git clone --depth 1 --branch claude/zen-noether-uleet1 https://github.com/jwilkinsonwork/jw-maths.git live-check
+```
+```bash
+node live-check/platform/auth/scripts/check_live_dev.js
+```
+- **It works on ks-learn-dev only.** The project is fixed in the script and named on every command. If Cloud Shell is set to any other project, it stops.
+- **It asks first.** It looks, lists everything it will create, and changes nothing unless you type `yes`. It stops if any of it is there already, or if the live database isn't empty.
+- **It removes** the test data, both jobs and their code, the two stand-in secrets, the API key, the test sign-ins and its helper account, whether the checks work or not, and after Ctrl-C.
+- **It leaves** the live database (in Belgium, empty, with our rules), the Google services it turned on, and what Google makes for itself when code goes up.
+- **If Cloud Shell closes part-way**, run it again with `clean` after it, to remove what was left.
+- The results at the end are for pasting into the chat. They give the version that ran, and have no keys, sign-ins or email address in them.
+
+`test/check_live_dev.test.js` runs it against a pretend ks-learn-dev (`test/fake_google.js`). That shows it keeps these promises, but not that Google behaves as expected.
 
 ## For later steps
 - **Staff pages must send the browser's device id with every request, as `X-Device`** (made once and kept by the browser, as for code sign-in). Without it a shared account can't be noticed.
