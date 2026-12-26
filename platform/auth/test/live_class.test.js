@@ -6,7 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import vm from "node:vm";
 import { readFileSync } from "node:fs";
-import { cleanCheckIn, readCheckIn, statusOf, studentsOf, countsOf, alertsOf, viewersOf, IDLE, STUCK } from "../public/liveClass.js";
+import { cleanCheckIn, readCheckIn, statusOf, studentsOf, countsOf, alertsOf, viewersOf, IDLE, STUCK, QUIET_HIDDEN } from "../public/liveClass.js";
 import { dice } from "./today.js";
 
 const MIN = 60_000, source = (name) => readFileSync(new URL(`../../../src/${name}`, import.meta.url), "utf8");
@@ -16,6 +16,8 @@ let clock = Date.parse("2027-01-12T10:00:00Z");
 const lesson = source("lesson.html");
 const number = (name) => Number(new RegExp(`const ${name} = (\\d+)`).exec(lesson)[1]);
 const liveStatus = vm.runInNewContext(`const LIVE_IDLE = ${number("LIVE_IDLE")}; (${/^function liveStatus\(s, now\) \{[\s\S]*?^\}/m.exec(lesson)[0]})`);
+// J's one change to the timings (26 Dec 2026): a page on another tab isn't "Not connected" until 3 minutes, as in Live screens
+const expected = (s, now) => (!(s.left && s.left >= s.at) && s.vis === "hidden" && now - s.at <= number("HIDDEN_GRACE") ? ["away", "On another tab"] : Array.from(liveStatus(s, now)).slice(0, 2));
 
 function codeGs() {
   const kept = new Map(), get = (k) => { const x = kept.get(k); return x && x.until > clock ? x.v : null; };
@@ -76,17 +78,29 @@ test("a check-in carries no name, class or sign-in code, and always fits the liv
   assert.deepEqual([IDLE, STUCK], [number("LIVE_IDLE"), number("STUCK")]);
 });
 
-test("every status, in the same words and at the same moments as today's Live class", () => {
+test("every status, in the same words and at the same moments as today's Live class, but 3 minutes for a page on another tab", () => {
   const words = new Set();
-  for (let age = 0; age <= 60; age += 1) for (const vis of ["visible", "hidden"]) for (const focus of [true, false]) for (const idle of [0, 40, 60, 89, 90, 119, 121, 700]) for (const left of [0, clock - 1000 * age - 5, clock - 1000 * age, clock]) {
-    const s = { at: clock - age * 1000, vis, focus, idle, left }, [status, label] = liveStatus(s, clock);
+  let changed = 0;
+  for (let age = 0; age <= 200; age += 1) for (const vis of ["visible", "hidden"]) for (const focus of [true, false]) for (const idle of [0, 40, 60, 89, 90, 119, 121, 700]) for (const left of [0, clock - 1000 * age - 5, clock - 1000 * age, clock]) {
+    const s = { at: clock - age * 1000, vis, focus, idle, left }, [status, label] = expected(s, clock);
     assert.deepEqual(statusOf(s, clock), [status, label], JSON.stringify(s));
+    if (liveStatus(s, clock)[1] !== label) { changed++; assert.ok(vis === "hidden" && age > 40 && age <= 180, JSON.stringify(s)); }
     words.add(label.replace(/\d+ mins?/, "N"));
   }
   assert.deepEqual([...words].sort(), ["Idle for N", "Left the lesson", "Not connected", "Not on the lesson", "On another tab", "Working"]);
+  assert.ok(changed > 0);
+  assert.equal(QUIET_HIDDEN * 1000, number("HIDDEN_GRACE"), "the same wait as today's Live screens");
 });
 
-test("a class over a made-up hour: the same students with the same status, sections and questions as today's, minute by minute", () => {
+test("a lesson left on another tab: it checks in once a minute, and its card stays on 'On another tab' until 3 minutes of silence", () => {
+  const c = { id: "c8", may: "run", students: [{ id: "ada", name: "Ada" }] }, t0 = clock;
+  const see = (last, hidden, now) => studentsOf(c, { here: { ada: { p: { at: last } } }, doing: { ada: { p: { at: t0, hidden, focus: !hidden, idle: 0 } } } }, now)[0].label;
+  for (let s = 0; s < 15 * 60; s++) assert.equal(see(t0 + Math.floor(s / 60) * MIN, true, t0 + s * 1000), "On another tab", `${s} seconds in`);
+  assert.deepEqual([180, 181].map((s) => see(t0, true, t0 + s * 1000)), ["On another tab", "Not connected"]);
+  assert.deepEqual([40, 41].map((s) => see(t0, false, t0 + s * 1000)), ["Working", "Not connected"], "a page that isn't on another tab still has 40 seconds, as today");
+});
+
+test("a class over a made-up hour: the same students, sections and questions as today's, minute by minute, and the same status but for the 3 minutes", () => {
   const names = ["Ada", "Bram", "Cy", "Dee", "Eli"], c = { id: "c8", may: "run", students: names.map((name, i) => ({ id: `s${i}`, name })) };
   let compared = 0;
   for (let seed = 1; seed <= 25; seed++) {
@@ -109,7 +123,7 @@ test("a class over a made-up hour: the same students with the same status, secti
       const now = clock + upTo(14_000), today = Object.values(old.students()).sort((a, b) => a.name.localeCompare(b.name));
       const count = (s, k) => [...s.r].filter((x) => x === k).length;
       assert.deepEqual(studentsOf(c, value, now).map((s) => [s.name, s.status, s.label, s.sec, s.bu, s.right, s.wrong, s.untried, Object.keys(s.np).length]),
-        today.map((s) => [s.name, ...liveStatus(s, now), s.sec, s.bu, count(s, "1"), count(s, "2"), count(s, "0"), Object.keys(s.np).length].filter((x) => !/^#/.test(x))), `morning ${seed}, step ${step}`);
+        today.map((s) => [s.name, ...expected(s, now), s.sec, s.bu, count(s, "1"), count(s, "2"), count(s, "0"), Object.keys(s.np).length]), `morning ${seed}, step ${step}`);
       compared += today.length;
     }
   }

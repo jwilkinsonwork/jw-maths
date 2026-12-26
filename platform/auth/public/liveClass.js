@@ -10,6 +10,7 @@
 //   alertsOf       requests for help, and questions students are stuck on
 //   viewersOf      who to show in "Ms Reed is viewing"
 const QUIET = 40;              // seconds without hearing from a page before it's "Not connected"
+export const QUIET_HIDDEN = 180; // the same for a page on another tab, as Live screens: the browser slows it to about one check-in a minute
 export const IDLE = 90;        // seconds without touching the lesson
 const FORGET = 3 * 3600e3;     // a student not heard from for this long isn't shown
 export const STUCK = 3;        // wrong answers in a row on one question
@@ -60,7 +61,7 @@ export function statusOf(s, now) {
   const age = Math.max(0, (now - s.at) / 1000), idle = (s.idle || 0) + age, min = (x) => (x < 120 ? `${Math.round(x / 60) || 1} min` : `${Math.round(x / 60)} mins`);
   if (s.left && s.left >= s.at) return ["gone", "Left the lesson"];
   if (s.blocked) return ["blocked", "Live blocked"];
-  if (age > QUIET) return ["gone", "Not connected"];
+  if (age > (s.vis === "hidden" ? QUIET_HIDDEN : QUIET)) return ["gone", "Not connected"];
   if (s.vis === "hidden") return ["away", "On another tab"];
   if (!s.focus) return ["away", "Not on the lesson"];
   if (idle >= IDLE) return ["idle", `Idle for ${min(idle)}`];

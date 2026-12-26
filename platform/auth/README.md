@@ -262,7 +262,7 @@ Decisions: `platform/DECISIONS.md`, "How part 3 works" under build step 5. The c
 - Student pages: give `joinLive` a `checkIn` function that returns what `payload()` returns now. Call `changed()` where the page calls `beatSoon()`, `answers(all)` when an answer changes, and `notepad(place, give, label)` where it sends a notepad.
 - `give` returns the notepad as it's sent today, with `set`, but **not cut to 95,000 characters**. A cut one can't be opened.
 - When `on("cant-connect")` is called, "Ask my teacher" tells the student to put their hand up.
-- Teacher's page: use `studentsOf`, `countsOf`, `alertsOf` and `viewersOf`. Open a student's work with `look()` or `notepads()`, and say "may be a little behind" when it comes back `saved`.
+- Teacher's page: use `studentsOf`, `countsOf` (with `blocked` for the "Live blocked" count), `alertsOf` and `viewersOf`. Open a student's work with `look()` or `notepads()`, and say "may be a little behind" when it comes back `saved`.
 - **Escape everything that comes from a student's page before showing it.** It's text they could have changed.
 
 ## Taught and absent (step 5, part 2)
@@ -382,7 +382,7 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm run smoke
   - 60 made-up mornings of opening, closing, shut lids, refreshes and second Chromebooks run in the real `Code.gs` and here: the same "Opened lesson" and "Closed lesson" rows, to the minute.
   - A leader tries every place there is to write, the controls included, before, while and after being shown as viewing: nothing gets through. Nobody can write a control yet, teachers included.
   - Check-ins, answers and notepads that are too long, the wrong kind or hold anything extra are refused. Nobody can read a whole class's answers or notepads at once.
-  - Side by side with the real `Code.gs` and lesson page: 300 made-up check-ins, every status, and 25 made-up hours of a class, minute by minute, come out the same.
+  - Side by side with the real `Code.gs` and lesson page: 300 made-up check-ins, every status, and 25 made-up hours of a class, minute by minute, come out the same. The one difference is J's: a page on another tab is given 3 minutes, as in today's Live screens.
   - The page code itself runs against the real rules: a dropped connection, a refresh, two devices, moving class, a notepad too long to send, a blocked page, and a leader being cut off.
   - `/live/saved` refuses students, other teachers, other schools, a student not in that class, and a leader or admin who isn't showing as viewing.
 - **Taught and absent** (`taught`, `attendance`, `taught_codegs`, all `.test.js`).
@@ -405,7 +405,7 @@ These can only be tried on ks-learn-dev once it has a database (Cloud SQL, on th
 
 6. **The live database.** The emulator doesn't check a sign-in token's signature or its expiry; Firebase does. On ks-learn-dev, a forged token must be refused. `scripts/check_live_dev.js` tries this (below). **Passed, 26 Dec 2026.**
 7. **The two scheduled jobs.** The tests run the jobs and check their timetables, but only Google's scheduler can run them on time. `scripts/check_live_dev.js` tries both (below). **Passed, 26 Dec 2026**, except for the every-minute job's real work, which needs PostgreSQL. Check that once Cloud SQL is there, with `noticeTaughtLessons`, which came later.
-8. **The live database's rules changed in step 5, parts 2 and 3a.** Deploy `database.rules.json` to ks-learn-dev again before trying either there.
+8. **The live database's rules changed in step 5, parts 2 and 3a.** Deploy `database.rules.json` to ks-learn-dev again before trying either there: `platform/hosting/README.md` says how.
 
 **Setting up the live database on ks-learn-dev:** `scripts/check_live_dev.js` does it. By hand: create it in Belgium (`europe-west1`), in locked mode, then deploy `database.rules.json` before anything else uses it.
 

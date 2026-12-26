@@ -491,9 +491,11 @@ The 12 answers. Anything not listed stays as today, including the ✕ on a help 
    - Lock and bring class don't reach them. "Ask my teacher" tells them to put their hand up.
 3. **A leader on a learning walk** sees everything the teacher sees, answers and notepads included. They get no alert sounds and can't reply. Hiding an alert affects only their own screen.
 4. **Changing class while a lock is on** (3b). The first class stays locked until it's unlocked, and the screen keeps saying so. The class now being viewed isn't locked.
-5. **Shown answers** (3b; J's change). They stay until the teacher hides them **or the school's end of day** (its school hours setting), whichever comes first, not until midnight. **They belong only to the class they were shown to.** Two tests are required:
-   - 8X2 is shown Q3's answer at 9:10. 8X1 does the same lesson at 1pm and must not see it.
-   - A student from 8X2 opens the lesson at 7pm and must not see it.
+5. **Shown answers** (3b; J's change). They stay until the teacher hides them **or the school's end of day** (its school hours setting), whichever comes first, not until midnight.
+   - **Shown after the school day has ended** (a revision session at 4pm), they stay until the teacher hides them or midnight (J, 26 Dec 2026). So a student in that class who opens the lesson that evening does see them.
+   - **They belong only to the class they were shown to,** whenever they're shown. Two tests are required:
+     - 8X2 is shown Q3's answer at 9:10. 8X1 does the same lesson at 1pm and must not see it.
+     - A student from 8X2 opens the lesson at 7pm and must not see it.
 6. **✓ Correct and ✗ Not yet on a written exit ticket** (3c) count straight away as a teacher's mark, for completion, strengths and Mind the Gap too. Today they reach the records only when the student's own page hands in.
 7. **Two people marking one notepad** (3c). Both are kept, and each can rub out only their own. For ✓ and ✗, the latest counts.
 8. **The PDF of a marked page** (3c) isn't made any more. The marking is saved with the work and shows in the book.
@@ -505,7 +507,9 @@ The 12 answers. Anything not listed stays as today, including the ✕ on a help 
 Also in the plan J OKed: a control for a class goes to that class, and anything about one student goes only to that student. Marking is seen live, saved for good within seconds, and checked every minute for any that was missed.
 
 *How 3a was built*
-- **Statuses, their words and their timings are exactly today's,** except for "Live blocked". They're tested side by side with the real lesson page and `Code.gs`.
+- **Statuses, their words and their timings are exactly today's,** except for "Live blocked" and the 3 minutes below. They're tested side by side with the real lesson page and `Code.gs`.
+- **A page on another tab** is "Not connected" after 3 minutes without a check-in, as in today's Live screens (J, 26 Dec 2026). Today's Live class waits 40 seconds, so a lesson left in the background flips between "On another tab" and "Not connected" every minute. Any other page still has 40 seconds.
+- **"Live blocked" has its own count,** beside Working, Idle, Elsewhere and Gone (J, 26 Dec 2026). The page code gives the number; the screen shows it in step 6.
 - A blocked student's card changes to "Left the lesson" when they close the page.
 - The teacher's page never downloads a whole class's answers or notepads. It reads one student's at a time, when they're opened. The rules enforce this.
 - While a saved copy is open on the teacher's screen, it's asked for again every 15 seconds.
@@ -548,10 +552,7 @@ Open questions for J:
 ## Open (not decided)
 - **Before the live project is used: an account for each scheduled job** (J, 26 Dec 2026). On ks-learn-dev the jobs ran as Google's default compute account, which has wide permissions over the project by default. Each job should get its own account, with only what it needs. Part 2 adds a third job.
 - **Once PostgreSQL is on ks-learn-dev: check the every-minute jobs' real work** (J, 26 Dec 2026). One removes the live passes of people whose access has changed. The other, from part 2, notices taught lessons.
-- **Live class: three small questions** (raised with J, 26 Dec 2026, once 3a was built).
-  - *A lesson left in a background tab for more than 5 minutes.* The browser slows it down, so its card flips between "On another tab" and "Not connected" every minute, as today. Recommended: wait 3 minutes for a page on another tab, as today's Live screens do.
-  - *Answers shown after the school's end of day, or on a day with no school hours* (a revision session at 4pm). Recommended: they stay until the teacher hides them or midnight. Needed for 3b.
-  - *Whether "Live blocked" gets its own count* beside Working, Idle, Elsewhere and Gone. Recommended: yes. Needed for step 6.
+- **Answers shown on a day with no school hours** (a Saturday revision session, or a holiday), raised with J, 26 Dec 2026. Recommended: the same as after the school day, so until the teacher hides them or midnight. Needed for 3b.
 - **Teacher-adaptable lessons:** four questions for J, and the recommended approach to confirm. They're under "Ideas for later".
 - **Step 5 part 4: how often pen strokes are sent.** Every 1–2 seconds is agreed; anything faster is a change for J to decide. For a class of 30 all writing without a pause, against about 1,000 writes a second for each database:
 
