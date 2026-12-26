@@ -1,5 +1,5 @@
 // Days and midnights by the clock in London, summer time or winter time.
-const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" });
+const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 export const inLondon = (ms) => Object.fromEntries(parts.formatToParts(new Date(ms)).map((p) => [p.type, Number(p.value)]));
 
 const two = (n) => String(n).padStart(2, "0");
@@ -15,3 +15,11 @@ function midnight(ms, later) {
 }
 export const lastMidnight = (ms) => midnight(ms, 0);
 export const nextMidnight = (ms) => midnight(ms, 1);
+
+// Is this moment in school hours: a weekday, between that day's times, and not in a holiday? (Code.gs: schoolAt)
+// hours: { 1 (Monday) to 5: ["08:30", "15:30"], or [] for closed }. holidays: [{ from: "2026-12-21", to: "2027-01-03" }]
+export function inSchoolHours(ms, hours, holidays = []) {
+  const { hour, minute } = inLondon(ms), now = `${two(hour)}:${two(minute)}`, day = dayOf(ms);
+  const [from, to] = hours[new Date(`${day}T12:00:00Z`).getUTCDay()] || [];
+  return !!from && from <= now && now < to && !holidays.some((h) => h.from <= day && day <= h.to);
+}

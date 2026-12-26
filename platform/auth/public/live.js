@@ -1,5 +1,6 @@
 // Joining a live lesson from a page (build step 5, part 1): for the lesson pages to copy, and used by the test page and the
-// tests. No words for the screen here: on() is told what happened, and the page decides what to show.
+// tests. Staff: only for a live screen (Live class, Live screens, live answers, a shared board), never for a teacher just reading
+// the lesson. No words for the screen here: on() is told what happened, and the page decides what to show.
 //
 //   fire      Firebase's own functions: { getDatabase, ref, onValue, onDisconnect, set, update, serverTimestamp }
 //   app       the page's Firebase app, signed in
@@ -45,8 +46,10 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, on =
         await set(mine, at); // first: "gone" can only be added to a page that's here
         await onDisconnect(mine).update({ gone: serverTimestamp() });
         await set(ref(db, `${c.path}/blocked/${r.live.me}`), null);
-      } else if (c.shown) { // not their class (a leader or the school admin): only let in while the teacher can see they're there
-        const mine = ref(db, `${c.path}/viewing/${r.live.me}/${page}`);
+      } else {
+        // not their class (a leader or the school admin): only let in while the teacher can see they're there. Their own: a
+        // live screen is open, so 3 students in the lesson are enough for it to count as taught
+        const mine = ref(db, `${c.path}/${c.shown ? "viewing" : "screen"}/${r.live.me}/${page}`);
         await onDisconnect(mine).remove();
         await set(mine, at);
       }

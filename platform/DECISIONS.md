@@ -91,6 +91,7 @@ Agreed in chat with J (two rounds of review, then "Approved, with these changes"
 
 **Log retention** (the rule is recorded now; the clean-up job comes in a later step)
 - `sign_ins` and `leaving_lessons`: this academic year plus last (an academic year starts on 1 September).
+- `absences` (who a teacher marked Absent or Here): the same (J, 26 Dec 2026).
 - `errors`: 90 days.
 
 **Test data**: two made-up schools ("Test School A", "Test School B"), each with an 8X2, made-up staff and student names.
@@ -281,16 +282,16 @@ What each level needs. Each rule belongs to a type of lesson section and is writ
 2. **Which L.O. goes on the list when a colour is short** (J, 23 Dec 2026): each L.O. that is itself below that colour's percentage. For example, with Yellow at 70% and 3 questions per L.O., a student with 3 of 3 on L.O.1 and 1 of 3 on L.O.2 gets L.O.2 only. Where a colour needs every question, any L.O. with a blank goes on. If the colour as a whole is met, neither does.
 3. **"70% answered" is dropped** (J, 25 Dec 2026): the set number per colour does that job. **"70% right first time" is measured only over the questions the student answered**, so a blank never counts as wrong. It stays strict: with 3 questions, one slip (2 of 3, 67%) sends them, even if they fixed it on a later try. Schools and teachers with permission can change the 70%.
 4. **Due dates** (J, 25 Dec 2026):
-   - A lesson that was taught but not set keeps today's automatic due date: 8am the next Monday, skipping holidays. (It lived inside Outstanding work, which is retired; the date itself stays.) "Taught" is as today: 3 or more of the class in the lesson live at once, or more than half the class has handed it in. A class set to no deadline gets no automatic date, as today.
+   - A lesson that was taught but not set keeps today's automatic due date: 8am the next Monday, skipping holidays. (It lived inside Outstanding work, which is retired; the date itself stays.) "Taught" was put here as 3 or more of the class in the lesson live at once, or more than half the class handing it in. (Changed by J, 26 Dec 2026: "How part 2 works" under build step 5, points 1 to 4.) A class set to no deadline gets no automatic date, as today.
    - **Students see the automatic date as their due date, just like a set one.** Today the student's page only knows the dates of set lessons.
    - Teachers can change or remove the due date on any lesson, set or automatic.
    - A lesson with no due date is judged only when it's handed in.
 5. **Lessons never opened, and excused students** (J, 25 Dec 2026):
-   - A student who was absent and never opened the lesson isn't sent to Mind the Gap for it. It stays "Not started".
+   - A student who was absent and never opened the lesson isn't sent to Mind the Gap for it. It stays "Not started". (26 Dec 2026: the teacher says who was absent, and homework is different: "How part 2 works" under build step 5, points 5 and 10.)
    - If they first open it after the due date, they get their own due date, 8am the next Monday after they first open it, and they see it. It skips holidays, like the automatic date.
    - Opening the lesson and answering nothing is unfinished work, so it counts.
    - An excused student isn't sent for unfinished work. Wrong answers still count.
-   - **Requirement for step 5** (J): a student who was in the live lesson counts as having opened it, even if they never did, so they can't avoid Mind the Gap by not starting. The live view only knows a student is there because their lesson page is open, so **teachers mark who's absent**. Reading the school's own register (such as SIMS or Arbor) is a later option.
+   - **Requirement for step 5** (J): a student who was in the live lesson counts as having opened it, even if they never did, so they can't avoid Mind the Gap by not starting. The live view only knows a student is there because their lesson page is open, so **teachers mark who's absent**. Reading the school's own register is an idea for step 6 ("Ideas for later"). (Built 26 Dec 2026: step 5, part 2.)
    - The server knows a lesson was opened because the page asks for the student's saved work when it opens (`/lesson/load`), so the lessons chat has nothing extra to do for this. (Corrected 25 Dec 2026.)
 6. **A student who finishes after being sent for not finishing** (J, 25 Dec 2026): a setting that schools and teachers can change.
    - Default: the topic comes off by itself once every reason for it has gone. Saved work is enough; no second hand-in. If finishing leaves them under 70% right first time, the topic stays for that. A topic that also has another reason (for example a wrong Do Now answer) stays for that one.
@@ -394,7 +395,7 @@ What each level needs. Each rule belongs to a type of lesson section and is writ
 ## 25 Dec 2026: build step 5, live lessons
 Firebase Realtime Database in Belgium, tested on emulators only. Today's `jw-maths-live` isn't touched. Built in four parts (J OKed part 1; each later part gets its own questions and plan first):
 1. **Who gets in and who's here:** the database's rules, "Opened lesson" and "Closed lesson", and clearing live data. Merged, and checked on ks-learn-dev, 26 Dec 2026.
-2. **Taught and absent:** noticing a lesson taught live, marking who's absent, and the attendance rule.
+2. **Taught and absent:** noticing a lesson taught live, marking who's absent, and the attendance rule. Built 26 Dec 2026, on emulators.
 3. **The Live view:** check-ins, answers, help, notepads and marking, leaving the lesson, screen lock, bring class, showing answers, Do Now switches.
 4. **Live screens and shared boards,** with batched pen strokes.
 
@@ -425,12 +426,50 @@ Firebase Realtime Database in Belgium, tested on emulators only. Today's `jw-mat
 - The midnight job was booked for midnight UK time. It cleared yesterday and kept today.
 - The every-minute job started on time. Its real work needs PostgreSQL, so that's still to check (see "Open").
 - Google wouldn't delete the script's temporary API key from the command line (`APIKEYS_DELETE_INCOMPATIBLE_WITH_USAGE`), because signing in had used it. J deleted it in the console. The script now tells Google the delete is meant. If Cloud Shell's version can't do that, it gives the exact steps for the console, then `clean`. (Tested on a pretend Google only.)
+- **Cleaned up** (J, 26 Dec 2026): J ran `clean` after deleting the key. The helper account and the test data are gone, and Cloud Shell's copy of the repo is deleted.
 
 *How it was built*
 - The live database holds ids, never names. Parents and company accounts get no pass.
 - A change made outside a request (such as by the import) takes a pass away within a minute.
 
 *Lessons chat:* nothing changes on today's pages. What the new platform's pages need is in `platform/auth/README.md`.
+
+**How part 2 works: taught and absent** (J, 26 Dec 2026, as 9 questions with recommendations; J changed questions 1 and 5 in part, and the rule for homework)
+
+*When a lesson counts as taught*
+1. **It's noticed, or the teacher says so.** It then has its automatic due date (part 4, point 4), and can count for the Do Now.
+   - **More than half the class has it open at once,** in school hours. No live screen is needed.
+   - **3 or more have it open at once,** in school hours, while their teacher has a live screen open.
+   - **The teacher taps a button,** for a lesson done on paper or on shared devices. (Its label: see "Open".)
+   - More than half the class handing it in still counts, as before.
+2. **"At once" means open at the same moment.** Today's code adds up everyone in the last 3 hours, even if they've closed it.
+3. **School hours only,** from the school's own setting (8:30 to 3:30 on weekdays unless changed), and never in a holiday. Today's code counts any time.
+4. **Only that teacher's own classes.** A leader or the school admin looking doesn't count. Today's code counts every class in the lesson.
+
+*Who was absent*
+
+5. **Teachers don't take a register.** They only answer for students who never opened a taught lesson: Absent or Here.
+   - Nobody who never opened it is sent to Mind the Gap until the teacher answers, and the prompt keeps asking.
+   - Here means they count as having opened it, so at the due date they're checked like anyone who didn't finish. Absent means they aren't.
+6. **Late or changed answers.**
+   - Changed to Absent after being sent: the topics from not finishing come off at once, whatever the clearing setting. Wrong answers stay.
+   - A student who opened it late and was shown their own due date keeps that date, even if they're then marked Here. If they still haven't opened it, they're checked straight away.
+7. **A lesson over two days has one mark for each student,** which the teacher can change to Here.
+8. **The class's teachers and the school admin mark,** with no new permission. Leaders can look. Students and parents don't see it. Kept for this academic year plus last.
+9. **A student who joined the class after it was taught** doesn't count as there, and the teacher isn't asked about them.
+
+*Homework that was never taught*
+
+10. **If it has a due date, a student who never opened it is checked at that date,** the same as one who didn't finish, unless they're marked absent. This replaces "never opened, so never sent". The teacher isn't asked about it, but can mark someone absent before or after the date.
+
+*How it was built* (for J to correct)
+- The server looks once a minute, not each time a lesson is opened as the plan said. So it's noticed at most a minute late, and a class that's already in as school starts is counted.
+- A lesson counts as homework if it wasn't taught by its due date. Taught by then, the teacher is asked instead.
+- The teacher isn't asked where the answer would change nothing: no due date, one from before the switch-over, a student with no level set, or an excused one.
+- The button works at any time of day, and its date counts from the tap. Taking a tap back never takes back a lesson that was noticed or handed in. Work already checked stays checked.
+- A student whose page can't reach the live database counts as in the lesson from opening it to closing it.
+- The prompt is there from the moment the lesson counts as taught. When and where it's shown is for the screens (step 6).
+- Practice questions in Mind the Gap don't come from lessons a student never opened.
 
 **Required before switch-over** (J, 23 Dec 2026)
 - [x] **The import brings in today's default teacher permissions even if the permissions page was never saved.** Done 23 Dec 2026. Today, school 1's teachers then have "Manage students and sign-in codes" (`students`) and Mind the Gap minimums (`set:gap`); the import now gives them exactly those, and says so in its report. If the page has been saved, exactly what was saved is imported. Other schools have no defaults, as today. It needs `properties.json`, as every permission does.
@@ -447,14 +486,20 @@ Summary only; `src/u1lib/STATE.md` has J's full wording.
 - Unfinished work does not go in To redo. Teacher: a class grid of lesson statuses; student: a grid of complete / incomplete / not started.
 - Completion requirements per level: "How part 3 works" above (21 Dec 2026), which replaces the summary in STATE.md. The effort weights table and the 20% effort threshold are as recorded in STATE.md (15–16 Dec).
 
+## Ideas for later (not agreed to build yet)
+- **A scheme of learning, or syllabus schedule** (J, 26 Dec 2026), so teachers can see whether they're ahead, on schedule or behind.
+- **For step 6: reading absences from the school's own register system** (Arbor, SIMS, Bromcom) (J, 26 Dec 2026), so teachers don't mark anything twice.
+
 ## Open (not decided)
-- **Before the live project is used: an account for each scheduled job** (J, 26 Dec 2026). On ks-learn-dev the jobs ran as Google's default compute account, which has wide permissions over the project by default. Each job should get its own account, with only what it needs.
-- **Once PostgreSQL is on ks-learn-dev: check the every-minute job's real work** (J, 26 Dec 2026), which is removing the live passes of people whose access has changed.
-- **Step 5 part 2: when a lesson counts as taught, and who was absent.** Put to J as questions, 26 Dec 2026; nothing is built until he answers. "3 or more of the class in the lesson live at once" (part 4, point 4) isn't what today's code does. Running the real `Code.gs` showed:
-  - It only looks while a teacher has a live screen open (Live class, Live screens, live answers or a shared board). For example, Mr Shah teaches U5-L3 to 28 students without opening one, and 12 hand it in: that's under half, so the lesson never counts as taught and gets no automatic due date.
-  - It doesn't check "at once". It counts anyone who was in the lesson in the last 3 hours, even if they've closed it.
-  - It counts every class with 3 students in that lesson, not only the teacher's.
-  - It does this at any time, evenings and weekends included.
+- **Before the live project is used: an account for each scheduled job** (J, 26 Dec 2026). On ks-learn-dev the jobs ran as Google's default compute account, which has wide permissions over the project by default. Each job should get its own account, with only what it needs. Part 2 adds a third job.
+- **Once PostgreSQL is on ks-learn-dev: check the every-minute jobs' real work** (J, 26 Dec 2026). One removes the live passes of people whose access has changed. The other, from part 2, notices taught lessons.
+- **Step 5 part 2: what J has still to settle** (put to him 26 Dec 2026, once it was built). Each is built as shown, and is easy to change.
+  - **The button's label.** The code only calls it "the button".
+  - **A lesson done wholly on paper.** Nobody opened it, so the teacher is asked about the whole class. Marking all 28 Here would send all 28 to Mind the Gap for the whole lesson at the due date. *Built:* as any taught lesson. Nobody is sent until the teacher answers, and taking the due date off avoids it.
+  - **What Absent means for homework set over a week.** Ava is ill on the day it's set and back the next day, with it due on Monday. *Built:* the teacher decides. Absent means "don't check them for this".
+  - **Marked absent, but opened it before the due date.** *Built:* checked like anyone who opened it (part 4, point 5).
+  - **Homework set before a student joined the class.** *Built:* not checked if they never open it, as for a taught lesson (point 9).
+  - **Never set or noticed, but more than half the class handed it in** (so it has an automatic date). *Built:* as a taught lesson: the teacher is asked about anyone who never opened it.
 - **Step 5 part 4: how often pen strokes are sent.** Every 1–2 seconds is agreed; anything faster is a change for J to decide. For a class of 30 all writing without a pause, against about 1,000 writes a second for each database:
 
   | How often | Writes a second for each class | Classes at once on one database |

@@ -1,8 +1,8 @@
 // When each lesson is due (build step 4, part 4). Decisions: platform/DECISIONS.md, "How part 4 works", 4 and 5.
 //   set        the date a teacher gave the class (none, if they took it off)
-//   automatic  taught but not set: 8am the next Monday, skipping holidays. Taught: 3 or more of the class in the lesson live
-//              at once (step 5), or more than half the class has handed it in
-//   own        a student who first opened it after the class's date: 8am the next Monday after that
+//   automatic  taught but not set: 8am the next Monday, skipping holidays. Taught: noticed live, or a teacher says so
+//              (taught.js), or more than half the class has handed it in
+//   own        a student who first opened it after the class's date, and wasn't checked at it: 8am the next Monday after that
 import { settingsFor } from "./settings.js";
 import { classToRead, classTaughtBy, studentToRead } from "./access.js";
 import { Refused } from "./requests.js";
@@ -26,31 +26,41 @@ export function nextMonday(at, holidays = []) {
 
 const isDay = (v) => typeof v === "string" && /^\d{4}-\d\d-\d\d$/.test(v);
 
-// The dates these classes' lessons are due. -> (class id, lesson) => { at, kind: "set" | "automatic" } or null (no date)
-async function classDates(db, classIds, lessons) {
+// The dates these classes' lessons are due, and when each was set and taught.
+// -> of(class id, lesson): { at, kind: "set" | "automatic" } or null (no date)
+//    about(class id, lesson): { due: the same, setAt (or null), taught: [{ at, how: "live" | "button" | "handed" }] }, the first of each
+export async function classDates(db, classIds, lessons) {
   const ids = [...new Set(classIds.filter(Boolean))];
-  if (!ids.length || !lessons.length) return { of: () => null, holidays: [] };
+  const none = { due: null, setAt: null, taught: [] };
+  if (!ids.length || !lessons.length) return { of: () => null, about: () => none, holidays: [] };
   const rows = (await db.query(
-    `select 'set' as kind, x.class_id, upper(x.lesson_id) as lesson, x.due as at, x.set_at as made from set_lessons x where x.class_id = any($1) and upper(x.lesson_id) = any($2)
-      union all select 'taught', x.class_id, upper(x.lesson_id), min(x.at), null from taught x where x.class_id = any($1) and upper(x.lesson_id) = any($2)
-        and not exists (select 1 from not_counted n where n.class_id = x.class_id and upper(n.lesson_id) = upper(x.lesson_id)) group by 2, 3
-      order by made desc nulls last`, [ids, lessons])).rows;
+    `select 'set' as kind, x.class_id, upper(x.lesson_id) as lesson, x.due as at, x.set_at as made, false as skip from set_lessons x where x.class_id = any($1) and upper(x.lesson_id) = any($2)
+      union all select y.how, y.class_id, y.lesson, y.at, null, exists (select 1 from not_counted n where n.class_id = y.class_id and upper(n.lesson_id) = y.lesson)
+        from (select x.how, x.class_id, upper(x.lesson_id) as lesson, min(x.at) as at from taught x where x.class_id = any($1) and upper(x.lesson_id) = any($2) group by 1, 2, 3) y
+      order by made desc nulls last, at`, [ids, lessons])).rows;
   const holidays = await holidaysOf(db), settings = await settingsFor(db, ids);
   const made = new Map();
   for (const r of rows) {
-    const key = `${r.class_id} ${r.lesson}`;
-    if (made.has(key)) continue; // the newest set row; a taught lesson counts only where nobody has set it
-    if (r.kind === "set") made.set(key, r.at && { at: r.at.getTime(), kind: "set" });
-    else if (settings(r.class_id).due !== "none") made.set(key, { at: nextMonday(r.at.getTime(), holidays), kind: "automatic" });
+    const key = `${r.class_id} ${r.lesson}`, had = made.get(key), x = had || { ...none, taught: [] };
+    made.set(key, x);
+    if (r.kind === "set") {
+      if (!had) Object.assign(x, { due: r.at && { at: r.at.getTime(), kind: "set" }, setAt: r.made.getTime() }); // the newest one
+      continue;
+    }
+    // a taught lesson has a date of its own only where nobody has set it: from the first time it counted as taught
+    if (!x.setAt && !x.due && !r.skip && settings(r.class_id).due !== "none") x.due = { at: nextMonday(r.at.getTime(), holidays), kind: "automatic" };
+    x.taught.push({ at: r.at.getTime(), how: r.kind });
   }
-  return { of: (classId, lesson) => made.get(`${classId} ${lesson}`) || null, holidays };
+  const about = (classId, lesson) => made.get(`${classId} ${lesson}`) || none;
+  return { of: (classId, lesson) => about(classId, lesson).due, about, holidays };
 }
-async function holidaysOf(db) {
+export async function holidaysOf(db) {
   const v = (await db.query("select value from settings where scope = 'school' and key = 'holidays'")).rows[0]?.value;
   return (Array.isArray(v) ? v : []).filter((h) => isDay(h?.from) && isDay(h?.to));
 }
 
-// people: [{ id, class_id }]. opened: when each student first opened a lesson, [{ student_id, lesson_id, opened_at }].
+// people: [{ id, class_id }]. opened: when each student first opened a lesson, or counted as having (attendance.js):
+// [{ student_id, lesson_id, opened_at }].
 // -> (student id, lesson) => { at, kind } or null
 export async function dueDates(db, people, lessons, opened) {
   const { of, holidays } = await classDates(db, people.map((p) => p.class_id), lessons);
@@ -60,16 +70,20 @@ export async function dueDates(db, people, lessons, opened) {
     return due && at > due.at ? { at: nextMonday(at, holidays), kind: "own" } : due;
   };
 }
+export const OPENED = "least(opened_at, counted_at)"; // either can be empty (attendance.js)
 const openedBy = async (db, students, lessons) => (await db.query(
-  "select student_id, lesson_id, opened_at from lesson_checks where student_id = any($1) and lesson_id = any($2)", [students, lessons])).rows;
+  `select student_id, lesson_id, ${OPENED} as opened_at from lesson_checks where student_id = any($1) and lesson_id = any($2)`, [students, lessons])).rows;
 export async function dueFor(db, person, lesson) {
   return (await dueDates(db, [person], [lesson], await openedBy(db, [person.id], [lesson])))(person.id, lesson);
 }
 
+// whatever says a class has been taught a lesson takes turns, so it's written once
+export const lockTaught = (db, classId, lesson) => db.query("select pg_advisory_xact_lock(hashtextextended($1, 4))", [`taught ${classId} ${lesson}`]);
+
 // more than half the class has handed the lesson in: it counts as taught, from the moment that hand-in arrived
 export async function noteTaught(db, classId, lesson) {
   if (!classId) return;
-  await db.query("select pg_advisory_xact_lock(hashtextextended($1, 4))", [`taught ${classId} ${lesson}`]); // two hand-ins at once each count the other
+  await lockTaught(db, classId, lesson); // two hand-ins at once each count the other
   await db.query(
     `with now_in as (select e.student_id from enrolments e join students st on st.id = e.student_id where e.class_id = $1 and e.until_at is null and (st.left_at is null or st.left_at > now())),
           firsts as (select min(h.handed_in_at) as at from handins h join now_in n on n.student_id = h.student_id where upper(h.lesson_id) = $2 and not h.draft group by h.student_id)

@@ -1,0 +1,101 @@
+// When a lesson counts as taught (build step 5, part 2). Decisions: platform/DECISIONS.md, "How part 2 works" under build step 5.
+//   noticed   in school hours, once a minute: more than half the class has the lesson open at that moment, whether or not a
+//             teacher has anything open; or 3 or more, while one of the class's own teachers has a live screen open for it
+//   said so   a teacher taps a button, for a lesson done on paper or on shared devices
+//   (handed   more than half the class has handed it in: due.js)
+// It then has an automatic due date, unless it was set or the class has no deadline (due.js), and the teacher is asked about
+// students who never opened it (attendance.js).
+import { Refused } from "./requests.js";
+import { classTaughtBy, HAS_LEFT } from "./access.js";
+import { lessonId } from "./lessons.js";
+import { FROM_STUDENTS } from "./completion.js";
+import { settingsFor } from "./settings.js";
+import { holidaysOf, lockTaught } from "./due.js";
+import { settleChecks } from "./checks.js";
+import { inClass } from "./strengths.js";
+import { lessonOf } from "./attendance.js";
+import { inSchoolHours, lastMidnight } from "./london.js";
+
+const WITH_TEACHER = 3; // with a teacher's live screen open for the lesson
+const enough = (size) => Math.floor(size / 2) + 1; // more than half
+const date = (ms) => new Date(ms);
+
+// ---------- noticing it ----------
+
+// Every school with students in lessons today. One school's failure doesn't stop the others, but is still reported.
+// -> [{ school, cls, lesson }] newly counted as taught
+export async function noticeTaught({ db, live, now = Date.now }) {
+  const found = [], failed = [];
+  for (const school of await db.schoolsInLessons()) {
+    try {
+      found.push(...(await noticeIn({ db, live, now }, school)).map((x) => ({ school, ...x })));
+    } catch (e) {
+      console.error(`noticing taught lessons for ${school}:`, e);
+      failed.push(school);
+    }
+  }
+  if (failed.length) throw new Error(`Taught lessons weren't looked for in: ${failed.join(", ")}`);
+  return found;
+}
+
+async function noticeIn({ db, live, now }, school) {
+  const at = now();
+  const open = await db.forSchool(school, (q) => openLessons(q, at));
+  const taught = (await Promise.all(open.map(async (o) => { // the live database is asked outside any transaction
+    const { students, screens } = await live.whosIn({ school, cls: o.cls, lesson: o.lesson, at });
+    const inNow = o.students.filter((s) => students.has(s) || o.cant.includes(s)).length;
+    return (inNow >= enough(o.students.length) || (inNow >= WITH_TEACHER && o.teachers.some((s) => screens.has(s)))) && o;
+  }))).filter(Boolean);
+  return taught.length ? db.forSchool(school, async (q) => {
+    const made = [];
+    for (const x of taught) if (await noteLive(q, x, at)) made.push({ cls: x.cls, lesson: x.lesson });
+    return made;
+  }) : [];
+}
+
+// The lessons worth asking the live database about, in school hours: opened today by enough of a class, and not noticed yet.
+// -> [{ cls, lesson, students: [ids in the class now], cant: [those whose page can't reach the live database], teachers: [ids] }]
+async function openLessons(q, at) {
+  if (!inSchoolHours(at, (await settingsFor(q, []))(null).hours, await holidaysOf(q))) return [];
+  const rows = (await q.query(
+    `select v.class_id as cls, upper(v.lesson_id) as lesson, array_agg(distinct v.student_id) as opened, coalesce(array_agg(distinct v.student_id) filter (where v.cant_connect_at is not null), '{}') as cant
+       from lesson_visits v where v.class_id is not null and v.left_at is null and v.seen_at >= $1
+        and not exists (select 1 from taught t where t.class_id = v.class_id and upper(t.lesson_id) = upper(v.lesson_id) and t.how in ('live', 'button')) group by 1, 2`,
+    [date(lastMidnight(at))])).rows;
+  if (!rows.length) return [];
+  const classes = [...new Set(rows.map((r) => r.cls))], by = (list, cls) => list.filter((x) => x.class_id === cls).map((x) => x.id);
+  const students = (await q.query(`select st.id, cl.class_id ${FROM_STUDENTS} where cl.class_id = any($1) and not ${HAS_LEFT}`, [classes])).rows;
+  const teachers = (await q.query("select staff_id as id, class_id from class_staff where class_id = any($1)", [classes])).rows;
+  return rows.map((r) => ({ cls: r.cls, lesson: r.lesson, cant: r.cant, opened: r.opened, students: by(students, r.cls), teachers: by(teachers, r.cls) }))
+    .filter((r) => r.students.filter((s) => r.opened.includes(s)).length >= Math.min(WITH_TEACHER, enough(r.students.length)));
+}
+
+// once for each class and lesson, however many times or places notice it. -> whether this was the first
+async function noteLive(q, { cls, lesson }, at) {
+  await lockTaught(q, cls, lesson);
+  return (await q.query(
+    `insert into taught (school_id, class_id, lesson_id, at, how) select app_school_id(), $1, $2, $3, 'live'
+      where not exists (select 1 from taught t where t.class_id = $1 and upper(t.lesson_id) = $2 and t.how in ('live', 'button'))`, [cls, lesson, date(at)])).rowCount > 0;
+}
+
+// ---------- the button ----------
+
+// Staff who teach the class, and the school admin: { cls, lesson, taught: true } says it's been taught, from now; false takes
+// that back, but never what was noticed or handed in. -> as attendance.js's lessonView. At any time of day.
+export async function button(t) {
+  const { ctx, db, input } = t;
+  const cls = await classTaughtBy(t, input.cls), lesson = lessonId(input.lesson);
+  if (typeof input.taught !== "boolean") throw new Refused(400, "taught");
+  if (!(await db.query("select 1 from lessons where id = lower($1)", [lesson])).rows.length) throw new Refused(404, "no-lesson");
+  if (input.taught) {
+    await lockTaught(db, cls.id, lesson);
+    await db.query(
+      `insert into taught (school_id, class_id, lesson_id, at, how, by_staff_id) select app_school_id(), $1, $2, $3, 'button', $4
+        where not exists (select 1 from taught t where t.class_id = $1 and upper(t.lesson_id) = $2 and t.how in ('live', 'button'))`, [cls.id, lesson, date(t.now()), ctx.personId]);
+  } else {
+    await settleChecks(t, (await inClass(db, cls.id)).map((p) => p.id)); // anything its date made due already was checked then, and stays checked
+    await lockTaught(db, cls.id, lesson);
+    await db.query("delete from taught where class_id = $1 and upper(lesson_id) = $2 and how = 'button'", [cls.id, lesson]);
+  }
+  return lessonOf(t, cls, lesson);
+}

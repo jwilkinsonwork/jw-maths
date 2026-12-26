@@ -6,6 +6,8 @@
 //     account again, and any such change waits until this has finished (migration 0019).
 //   passesToRemove(most, fn): the live-lesson passes to remove, in every school (ids only). fn removes them from the live
 //     database; if it fails, they stay on the list.
+//   schoolsInLessons(), forSchool(school, fn): for the once-a-minute check on taught lessons, which has no signed-in person.
+//     The schools with students in lessons today, and a transaction for one of them. No request can use it (migration 0020).
 //   withConsole(account, fn): the same for the company console (console_request), on the company role.
 //   codeSignIn / staffSignIn: the sign-in checks, before anyone is signed in (no school set; they run the
 //     database's own sign-in functions).
@@ -86,6 +88,16 @@ export function makeDb({ appUrl, companyUrl, audit } = {}) {
         await q.query("select live_passes_removed($1)", [rows.map((r) => r.id)]);
         return rows.length;
       });
+    },
+
+    async schoolsInLessons() {
+      return (await app().query("select * from schools_in_lessons() as id")).rows.map((r) => r.id);
+    },
+    forSchool(school, fn) {
+      return transaction(app(), async (client) => {
+        await client.query("select start_school_job($1)", [school]);
+        return { kind: "job", schoolId: school };
+      }, (_, q) => fn(q));
     },
 
     // account: { uid, authTime, secondStep } from a verified Firebase sign-in

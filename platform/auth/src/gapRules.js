@@ -116,11 +116,24 @@ export function bringUpToDate(g, { found, putRight = [], own = true, excused = f
   } else if (isNew.length) {
     putOnList(g, [...isNew.map((f) => ({ ...f, reason: reason(f) })), ...heldFindings(g, gapLevel)], { t, gapLevel, hasQuestions, answers });
   }
-  if (g.listed && !Object.keys(g.reasons).length && !isCleared(g, gapLevel)) {
-    g.listed = g.waiting = false;
-    g.question = null;
-    log(g, t, "out", "put right", g.level);
-  }
+  offIfEmpty(g, t, gapLevel);
+  return JSON.stringify(g) !== before;
+}
+// with every reason gone, it comes off by itself
+function offIfEmpty(g, t, gapLevel) {
+  if (!g.listed || Object.keys(g.reasons).length || isCleared(g, gapLevel)) return;
+  g.listed = g.waiting = false;
+  g.question = null;
+  log(g, t, "out", "put right", g.level);
+}
+
+// They were absent after all: what this lesson put on the list for not finishing comes off, even if topics stay until
+// they're cleared (J, 26 Dec 2026). -> whether anything changed
+export function takeOffUnfinished(g, lesson, t, gapLevel) {
+  if (isCleared(g, gapLevel)) return false;
+  const before = JSON.stringify(g);
+  for (const list of [g.reasons, g.held]) for (const [why, r] of Object.entries(list)) if (comesOff(why) && r.lesson === lesson) delete list[why];
+  offIfEmpty(g, t, gapLevel);
   return JSON.stringify(g) !== before;
 }
 

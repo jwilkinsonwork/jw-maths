@@ -8,6 +8,7 @@
 //   clearLiveLessons   midnight in London, every night: yesterday's live-lesson passes and data go
 //   removeLivePasses   once a minute: live-lesson passes whose owner's access has changed, if the request that changed it
 //                  couldn't remove them itself
+//   noticeTaughtLessons   once a minute: in school hours, which lessons are being taught (step 5, part 2)
 //   consoleApi     example company console request (/console/me). Its own function with its own database login:
 //                  it gets COMPANY_DATABASE_URL only, and the school functions get APP_DATABASE_URL only.
 import { initializeApp } from "firebase-admin/app";
@@ -23,6 +24,7 @@ import { makeDb } from "./src/db.js";
 import { buildApp, configFromEnv } from "./src/app.js";
 import { makeFiles } from "./src/files.js";
 import { makeLive, clearLive, removeMarked } from "./src/live.js";
+import { noticeTaught } from "./src/taught.js";
 
 setGlobalOptions({ region: "europe-west2" });
 initializeApp();
@@ -53,3 +55,4 @@ export const beforeSignIn = beforeUserSignedIn({ idToken: true, secrets: [APP_DA
 
 export const clearLiveLessons = onSchedule({ schedule: "0 0 * * *", timeZone: "Europe/London", retryCount: 5, timeoutSeconds: 540 }, () => clearLive({ live }));
 export const removeLivePasses = onSchedule({ schedule: "every 1 minutes", secrets: [APP_DATABASE_URL], maxInstances: 1 }, () => removeMarked({ db: forSchools(), live }));
+export const noticeTaughtLessons = onSchedule({ schedule: "every 1 minutes", secrets: [APP_DATABASE_URL], maxInstances: 1 }, async () => { await noticeTaught({ db: forSchools(), live }); });

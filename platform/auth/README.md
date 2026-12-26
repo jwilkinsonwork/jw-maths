@@ -13,7 +13,8 @@ Today's live sign-in (Code.gs) and the root `firebase.json` are untouched: this 
   - `api`: example school-site requests;
   - `consoleApi`: an example console request, with its own database login;
   - `clearLiveLessons`: clears live data every night at midnight, UK time;
-  - `removeLivePasses`: every minute, removes any live-lesson pass that should have gone (step 5; below).
+  - `removeLivePasses`: every minute, removes any live-lesson pass that should have gone (step 5; below);
+  - `noticeTaughtLessons`: every minute, records lessons being taught now (step 5, part 2; below).
 - `src/requests.js`: **the wrappers every later server function must use.**
   - `schoolRequest` checks the Firebase sign-in, then runs the handler in a transaction that starts with `start_request(account)`. The handler gets the school, role and person as `ctx`, and never a school from the request.
   - `consoleRequest` does the same for the console, and also needs the second step.
@@ -27,7 +28,8 @@ Today's live sign-in (Code.gs) and the root `firebase.json` are untouched: this 
 - `src/checks.js`: when work is checked for the strengths record and Mind the Gap; `src/reading.js`: how each question went; `src/strengths.js`, `src/gapRules.js` and `src/gap.js`: the two records; `src/gapMarking.js`: marking an answer; `src/due.js`: due dates (step 4, part 4; below).
 - `src/tests.js`: a student's unit tests; `src/testViews.js`: what staff see of them; `src/testBuild.js`: picking the questions; `src/testMarking.js` and `src/testResults.js`: marking, and what the marks say (step 4, part 5; below).
 - `src/doNow.js`: each class's Do Now; `src/doNowRules.js`: choosing its questions and the re-check cycle (step 4, part 6; below).
-- `src/liveRules.js`: the live database's rules, written into `database.rules.json` by `npm run rules`; `src/live.js`: the only place that writes to it; `src/liveLessons.js`: opening and closing a lesson; `src/london.js`: midnight in UK time (step 5, part 1; below).
+- `src/liveRules.js`: the live database's rules, written into `database.rules.json` by `npm run rules`; `src/live.js`: the only place that writes to it; `src/liveLessons.js`: opening and closing a lesson; `src/london.js`: midnight and school hours in UK time (step 5, part 1; below).
+- `src/taught.js`: when a lesson counts as taught; `src/attendance.js`: who was absent, and students who never opened a lesson (step 5, part 2; below).
 - `src/files.js`: Cloud Storage, one folder per school. `storage.rules` closes it to everyone but server code.
 - `public/index.html`: a plain test page that works on the emulator only. Its wording is a placeholder.
 - `public/live.js`: joining a live lesson from a page, for the lesson pages to copy.
@@ -136,7 +138,7 @@ Decisions: `platform/DECISIONS.md`, "How part 4 works". A topic is one L.O. of o
 - A problem while checking never stops a save. The company gets one error a day, and the work is checked again when the list or record is next read.
 - Loading a lesson also gives `due`, and counts as opening it.
 - **Code that saves a mark (step 9) or excuses a student (step 6) must empty `lesson_checks.save_no`** for that lesson. It's then checked again before anyone next reads the list or the record.
-- **Step 5:** a student in the live lesson gets a `lesson_checks` row (they count as having opened it), and a lesson taught live gets a `taught` row.
+- **A student who never opened a lesson** can still be checked at its due date (step 5, part 2; below). Their `lesson_checks` row then has `counted_at`, and no `opened_at` until they open it.
 - A unit test adds evidence (source `test`) and a `test:<id>` reason when it's handed in (part 5, below).
 
 **What the lesson pages need** (lessons chat)
@@ -228,7 +230,7 @@ Decisions: `platform/DECISIONS.md`, "25 Dec 2026: build step 5".
 | `/api/live/settings`, `POST /api/live/settings/change` | the school admin (the first: any staff) | `values: { leaderWalk }` | as the completion settings |
 
 - **The live database's address and paths come from the server.** Pages never build them, so schools can be spread over several databases later.
-- **The layout** is at the top of `src/liveRules.js`: `schools/<school>/<day>/live/<class>/<lesson>/`, with `here`, `blocked`, `students`, `class`, `to` and `viewing`. Anything not named there is refused. The size limits on answers and notepads (95,000 characters, as today) are to be settled in part 3.
+- **The layout** is at the top of `src/liveRules.js`: `schools/<school>/<day>/live/<class>/<lesson>/`, with `here`, `blocked`, `students`, `class`, `to`, `viewing` and `screen`. Anything not named there is refused. The size limits on answers and notepads (95,000 characters, as today) are to be settled in part 3.
 - **`shown: true`** means they don't teach that class: a leader on a learning walk, or the school admin. The page must put their id in `viewing` first (`public/live.js` does). Until it's there, the rules let them see and change nothing.
 - **A pass is removed before the reply goes out** when a request changes someone's access. This happens in `schoolRequest`, for every POST, so step 6's screens have nothing to do for it.
 - If the live database doesn't answer within 3 seconds, the server leaves it alone for 30 seconds, so saving and handing in aren't slowed.
@@ -241,6 +243,23 @@ Decisions: `platform/DECISIONS.md`, "25 Dec 2026: build step 5".
 - When it's cut off, ask `/live/open` once more. A student who has moved class is let into the new one.
 - Use student ids, not names. The teacher's page gets the names from `/live/open`.
 - On the teacher's page: a class picker that allows more than one, "Ms Reed is viewing", and which students can't connect.
+
+## Taught and absent (step 5, part 2)
+Decisions: `platform/DECISIONS.md`, "How part 2 works" under build step 5. The screens and their wording come later (step 6).
+
+| Request | Who | Sends | Gets |
+|---|---|---|---|
+| `POST /api/taught/class` | the class's teachers, leaders, the school admin | `cls` | `asks`: the taught lessons the teacher still has to answer for, each with `lesson`, `title`, `taughtAt`, `due` and the `students` who never opened it; `may`: whether they can mark |
+| `POST /api/taught/lesson` | the same | `cls`, `lesson` | `taught` (`{ at, how }` or null), `due`, and `students`: everyone who hasn't opened it or has a mark, with `mark` (`absent`, `here` or null), `openedAt` and `ask` |
+| `POST /api/taught/absent` | the class's teachers, the school admin | `cls`, `lesson`, `marks`: `{ <student id>: "absent" or "here" }` | as `/taught/lesson` |
+| `POST /api/taught/button` | the same | `cls`, `lesson`, `taught` (true, or false to take the tap back) | as `/taught/lesson` |
+
+- **`noticeTaught` runs once a minute.** It asks the database which schools have students in lessons today, then looks at one school at a time. It reads who's there from the live database, never from what a page tells the server.
+- **`how`** is `live` (noticed), `button` or `handed`. Only `live` and `button` count for the Do Now, as today's live lessons do.
+- **A live screen** is `screen/<staff id>/<page>` in the live database. The rules let only the class's own teachers write it, and `public/live.js` does it for them. **So a teacher's page must join only to show a live screen,** not for something else in the background.
+- **Nobody is checked for a lesson they never opened, except** (`countNeverOpened`): marked Here for a taught lesson; or homework past its due date, if they aren't marked absent and were in the class when it was set. It's done when the work is next read, like every due-date check, so no job runs.
+- "Never opened" also means no saved work, no hand-in and no "Opened lesson", so imported work counts as opened.
+- `hours` (school hours) is a school setting: `{ "1": ["08:30", "15:30"], … }`, 1 is Monday, and a day with nothing in it is closed. A screen to change it comes in step 6.
 
 ## Run the tests
 Needs Node 22, Java 25 (for the Storage and Realtime Database emulators) and a local PostgreSQL 16, as in `platform/db/README.md`.
@@ -340,6 +359,11 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm run smoke
   - Access goes straight away, and a page already listening is cut off: a teacher taken off a class, a student who moves or leaves, Leader learning walk turned off. The same if the change happens at the very moment they open the lesson.
   - The midnight job runs, removes every pass and the day's live data, and leaves PostgreSQL's records alone. Midnight is right in winter, in summer and on both clock-change days. A missed night is made up the next night.
   - 60 made-up mornings of opening, closing, shut lids, refreshes and second Chromebooks run in the real `Code.gs` and here: the same "Opened lesson" and "Closed lesson" rows, to the minute.
+- **Taught and absent** (`taught`, `attendance`, `taught_codegs`, all `.test.js`).
+  - Every example J agreed comes out as he said: half the class, 3 with their teacher, friends one after another on a Sunday, two classes in one lesson, Ava, Ben and Cal, a lesson over two days, joining later, and homework never opened.
+  - A class of 28 opening at once, with the job running three times together, is recorded once. So is a teacher's tap at the same moment.
+  - Leaders can look but not mark. Students, parents, other teachers and other schools get nothing, and a student's own pages never mention it.
+  - Side by side with the real `Code.gs`: school hours are the same at 60,000 made-up moments, and so is "3 or more" with a live screen open. What J changed is tested as a difference.
 - **Staff accounts that may be shared** (`staff_shared.test.js`): a fourth device within 15 minutes is flagged and never refused. A bad device id changes nothing.
 - **Deleting accounts** (`accounts.test.js`): a deleted student's leftover accounts get nothing, and are then deleted.
 - **Small parts** (`units.test.js`): network addresses, device ids, and what is read from Google's and Microsoft's tokens.
@@ -354,7 +378,8 @@ These can only be tried on ks-learn-dev once it has a database (Cloud SQL, on th
 5. **Console settings that the emulator can't switch off:** anonymous, email/password and phone sign-in must be off, and "one account per email address" must stay on (Firebase's default).
 
 6. **The live database.** The emulator doesn't check a sign-in token's signature or its expiry; Firebase does. On ks-learn-dev, a forged token must be refused. `scripts/check_live_dev.js` tries this (below). **Passed, 26 Dec 2026.**
-7. **The two scheduled jobs.** The tests run the jobs and check their timetables, but only Google's scheduler can run them on time. `scripts/check_live_dev.js` tries both (below). **Passed, 26 Dec 2026**, except for the every-minute job's real work, which needs PostgreSQL. Check that once Cloud SQL is there.
+7. **The two scheduled jobs.** The tests run the jobs and check their timetables, but only Google's scheduler can run them on time. `scripts/check_live_dev.js` tries both (below). **Passed, 26 Dec 2026**, except for the every-minute job's real work, which needs PostgreSQL. Check that once Cloud SQL is there, with `noticeTaughtLessons`, which came later.
+8. **The live database's rules changed in step 5, part 2** (`screen`). Deploy `database.rules.json` to ks-learn-dev again before trying part 2 there.
 
 **Setting up the live database on ks-learn-dev:** `scripts/check_live_dev.js` does it. By hand: create it in Belgium (`europe-west1`), in locked mode, then deploy `database.rules.json` before anything else uses it.
 
@@ -384,11 +409,12 @@ node live-check/platform/auth/scripts/check_live_dev.js
   - the school admin's "reset sign-in" clears `firebase_uid`, `provider_account_id`, `signed_in_with` and `bound_at`;
   - "may be shared" codes come from `codes_maybe_shared()`;
   - the school's own sign-in log (`sign_in_attempts`) is shown with names;
-  - the screens for Leader learning walk and for checking a school's connection (`checkConnection` in `public/live.js`).
+  - the screens for Leader learning walk and for checking a school's connection (`checkConnection` in `public/live.js`);
+  - the prompt about students who never opened a taught lesson, marking them, the button, and changing school hours (`hours`).
 - **Step 7:**
   - the console's lock-clearing screen;
   - console changes that end access (switching a school off, or `leaderWalk` for every school) take live passes away within a minute, because `consoleRequest` doesn't do it itself;
   - `open_school` should take the company user from `console_request`, not as an argument;
-  - the clean-up job for logs older than 90 days (including `staff_shared_flags`), and for `lesson_save_backups` (and their files) after 31 August each year.
-- **Before the live project:** give each scheduled job its own Google account with only what it needs (`serviceAccount` in `index.js`). `clearLiveLessons` needs the live database. `removeLivePasses` needs the live database, PostgreSQL and its one secret. On ks-learn-dev they ran as the default compute account, which has wide permissions.
+  - the clean-up job for logs older than 90 days (including `staff_shared_flags`), for `absences` older than last academic year, and for `lesson_save_backups` (and their files) after 31 August each year.
+- **Before the live project:** give each scheduled job its own Google account with only what it needs (`serviceAccount` in `index.js`). `clearLiveLessons` needs the live database. `removeLivePasses` needs the live database, PostgreSQL and its one secret. `noticeTaughtLessons` needs PostgreSQL and its one secret, and only to read the live database. On ks-learn-dev the first two ran as the default compute account, which has wide permissions.
 - Device ids are random and unsigned (they only count tries), so the device-signing secret in the plan isn't needed. Secret Manager holds just the two database logins (`APP_DATABASE_URL`, `COMPANY_DATABASE_URL`).

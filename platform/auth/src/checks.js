@@ -3,7 +3,8 @@
 //
 // A lesson is first checked at the hand-in or when its due date passes, whichever comes first; after that, at every save.
 // Nothing has to run at the moment a date passes: the check is made, as at that moment, before the next save replaces the
-// work and before anyone reads a list or a record. So it always sees exactly what was saved when the date passed.
+// work and before anyone reads a list or a record. So it always sees exactly what was saved when the date passed. A student
+// who never opened the lesson is checked then too, if they were there or it was homework (attendance.js).
 //
 // A unit test counts when it's handed in (part 5). A Do Now is part of its lesson's work, about earlier topics (part 6).
 //
@@ -14,7 +15,8 @@ import { readLesson, answeredIn, swappedIn } from "./reading.js";
 import { lessonEvidence, doNowEvidence, testEvidence, addAll, addClear, secureNow } from "./strengths.js";
 import { newRow, lessonFindings, doNowFinding, testFinding, bringUpToDate, settleRow, arrive } from "./gapRules.js";
 import { tickTags } from "./doNow.js";
-import { dueDates, dueFor, noteTaught, showDue } from "./due.js";
+import { dueDates, dueFor, noteTaught, showDue, OPENED } from "./due.js";
+import { countNeverOpened } from "./attendance.js";
 
 // Everything that changes one student's lists and records takes turns: this comes first, before any of their rows are locked.
 // Reading takes no lock, so somebody looking never blocks a save, or fails because of one.
@@ -79,7 +81,7 @@ export const recordClear = (t, studentId, topic, g, title) => addClear(t, studen
 async function checkLesson(t, studentId, lesson, copy, { at, why, answeredAt = at }) {
   const { db } = t;
   const c = (await db.query(
-    `select v.content -> 'parts' as parts, v.content -> 'topics' as topics, k.opened_at, k.checked_at, k.answered,
+    `select v.content -> 'parts' as parts, v.content -> 'topics' as topics, k.checked_at, k.answered,
             (select jsonb_object_agg(m.question, m.verdict) from marks m where m.student_id = $1 and m.lesson_id = $4) as marks,
             exists (select 1 from excused x where x.student_id = $1 and x.lesson_id = $4) as excused,
             (select n.completed_at from lesson_completion n where n.student_id = $1 and n.lesson_id = $4) as completed
@@ -170,17 +172,24 @@ const titlesOf = async (db, topics) => new Map((await db.query(
 // the student has opened the lesson. -> when it's due for them: { at, kind } or null
 export async function opened(t, studentId, lesson) {
   return quietly(t, studentId, lesson, null, async () => {
-    await noteOpened(t, studentId, lesson, t.now());
-    return showDue(await dueFor(t.db, await personOf(t.db, studentId), lesson));
+    const person = await personOf(t.db, studentId);
+    await noteOpened(t, person, lesson, t.now());
+    return showDue(await dueFor(t.db, person, lesson));
   });
 }
-const noteOpened = ({ db }, studentId, lesson, at) => db.query(
-  "insert into lesson_checks (school_id, student_id, lesson_id, opened_at) values (app_school_id(), $1, $2, $3) on conflict (student_id, lesson_id) do nothing", [studentId, lesson, date(at)]);
+async function noteOpened({ db }, person, lesson, at) {
+  const had = (await db.query("select opened_at from lesson_checks where student_id = $1 and lesson_id = $2", [person.id, lesson])).rows[0];
+  if (had?.opened_at) return;
+  if (!had) await countNeverOpened(db, [person], [lesson], at); // it was due before they opened it: opening it now doesn't move that
+  await db.query(
+    `insert into lesson_checks (school_id, student_id, lesson_id, opened_at) values (app_school_id(), $1, $2, $3)
+     on conflict (student_id, lesson_id) do update set opened_at = excluded.opened_at where lesson_checks.opened_at is null`, [person.id, lesson, date(at)]);
+}
 
 // Has the due date passed with the work not checked? -> when it was due, or null
 async function overdue(db, person, lessons, now) {
   const from = (await db.query("select due_checks_from from schools")).rows[0]?.due_checks_from;
-  const rows = (await db.query("select student_id, lesson_id, opened_at from lesson_checks where student_id = any($1) and checked_at is null and ($2::text[] is null or lesson_id = any($2))", [person.map((p) => p.id), lessons])).rows;
+  const rows = (await db.query(`select student_id, lesson_id, ${OPENED} as opened_at from lesson_checks where student_id = any($1) and checked_at is null and ($2::text[] is null or lesson_id = any($2))`, [person.map((p) => p.id), lessons])).rows;
   if (!from || !rows.length) return [];
   const due = await dueDates(db, person, [...new Set(rows.map((r) => r.lesson_id))], rows);
   return rows.map((r) => ({ studentId: r.student_id, lesson: r.lesson_id, at: due(r.student_id, r.lesson_id)?.at })).filter((r) => r.at >= from.getTime() && r.at <= now).sort((a, b) => a.at - b.at);
@@ -190,8 +199,9 @@ async function overdue(db, person, lessons, now) {
 // first. cur: the lesson_progress row (save_no 0: nothing saved yet)
 export async function beforeChange(t, studentId, lesson, cur) {
   await quietly(t, studentId, lesson, cur.version, async () => {
-    await noteOpened(t, studentId, lesson, cur.save_no ? Math.min(ms(cur.saved_at), t.now()) : t.now());
-    const [late] = await overdue(t.db, [await personOf(t.db, studentId)], [lesson], t.now());
+    const person = await personOf(t.db, studentId);
+    await noteOpened(t, person, lesson, cur.save_no ? Math.min(ms(cur.saved_at), t.now()) : t.now());
+    const [late] = await overdue(t.db, [person], [lesson], t.now());
     if (late) await checkLesson(t, studentId, lesson, await copyOf(t, cur), { at: late.at, why: "due", answeredAt: cur.save_no ? ms(cur.saved_at) : undefined });
   });
 }
@@ -203,7 +213,7 @@ export const afterChange = (t, studentId, lesson, saved) => quietly(t, studentId
 // after a hand-in: it may also be the one that makes it more than half the class
 export async function afterHandIn(t, studentId, lesson) {
   await quietly(t, studentId, lesson, null, async () => {
-    await noteOpened(t, studentId, lesson, t.now());
+    await noteOpened(t, await personOf(t.db, studentId), lesson, t.now());
     const cur = (await t.db.query("select p.*, k.checked_at, k.save_no as checked_no from lesson_progress p join lesson_checks k on k.student_id = p.student_id and k.lesson_id = p.lesson_id where p.student_id = $1 and p.lesson_id = $2", [studentId, lesson])).rows[0];
     if (!cur.checked_at || cur.checked_no !== cur.save_no) await checkLesson(t, studentId, lesson, await copyOf(t, cur), { at: t.now(), why: "handed-in" });
   });
@@ -217,6 +227,7 @@ export async function settleChecks(t, studentIds) {
   const ids = [...new Set(studentIds)].sort(); // always in the same order, so two at once can't block each other
   if (!ids.length) return;
   const people = [...(await withSettings(db, (await db.query(`select ${PERSON} ${FROM_STUDENTS} where st.id = any($1)`, [ids])).rows)).values()];
+  await countNeverOpened(db, people, null, now);
   const late = await overdue(db, people, null, now);
   // saved or handed in, but not checked: a problem at the time, a lesson version that wasn't in the catalogue yet, or a
   // mark or an excuse since (whatever saves one empties lesson_checks.save_no to ask for another check)
