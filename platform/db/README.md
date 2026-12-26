@@ -154,7 +154,7 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/platform_dev node scrip
 
 ## Live lessons (build step 5, part 1)
 Server code: `platform/auth/src/live.js`, `liveLessons.js` and `liveRules.js`. Migration `0019`.
-- **`sign_ins` is the permanent record of lessons opened and closed** ("Opened lesson", "Closed lesson" with the minutes), as today. Nothing in the live database is needed to read it.
+- **`sign_ins` is the record of lessons opened and closed** ("Opened lesson", "Closed lesson" with the minutes), as today, kept for this academic year plus last. Nothing in the live database is needed to read it.
 - `lesson_visits`: each student's latest visit to a lesson, for working out what goes in `sign_ins`. Reused, so never the record.
 - `live_passes`: who has a pass in the live database. **Triggers mark a pass for removal whenever access changes**, whatever makes the change: `class_staff`, `enrolments`, a student's leaving date, codes, staff accounts, a school being switched off, and `leaderWalk`. The server then removes it. Giving a pass and changing access wait for each other, one school at a time.
 - **A new way of losing access needs its own trigger here,** and its own test in `platform/auth/test/live_access.test.js`.

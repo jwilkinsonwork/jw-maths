@@ -6,7 +6,8 @@
 //   days/<day>/<school>                     which schools have live data for a day (server only; for the nightly clearing)
 //   schools/<school>/<day>/                 a day is a day in London: "2026-12-26"
 //     pass/<account>                        who may do what until when (server only: no browser reads or writes one)
-//        until, and for a student: in (their class); for staff: staff (their id), run/<class>, watch/<class>
+//        until, and for a student: in (their class); for staff: staff (their id), run/<class> (has the controls),
+//        watch/<class> (doesn't teach it, so must be shown as viewing)
 //     places/<student or staff id>/...      where someone's live data is, for tidying up (server only)
 //     live/<class>/<lesson>/
 //        here/<student>/<page>              the student's page is open and connected
@@ -15,7 +16,7 @@
 //        students/<student>/notepad/<place> their notepad pages
 //        class/...                          from the teacher to the whole class: the lock, bring class, shown answers
 //        to/<student>/...                   from the teacher to one student: marking
-//        viewing/<staff>/<page>             a leader on a learning walk is looking
+//        viewing/<staff>/<page>             a leader on a learning walk, or the school admin, looking at a class they don't teach
 //
 // Parts 3 and 4 of step 5 fill in what goes in answers, notepad, class and to. Who may use each is settled here.
 
@@ -25,10 +26,13 @@ const good = `auth != null && ${pass}.child('until').val() > now`; // the server
 
 const inClass = `${good} && ${pass}.child('in').val() === $class`;
 const me = `${inClass} && auth.uid === 'stu_' + $student`;
-const run = `${good} && ${pass}.child('run/' + $class).val() === true`; // teaches the class, or the school admin picked it
-const watch = `${good} && ${pass}.child('watch/' + $class).val() === true`; // a leader on a learning walk
-// a leader sees nothing until their name is up for the teacher to see, and stops seeing when it goes
-const watching = `${watch} && ${at}.child('live/' + $class + '/' + $lesson + '/viewing/' + ${pass}.child('staff').val()).exists()`;
+// looking at a class they don't teach: a leader on a learning walk, or the school admin. They see nothing, and can do
+// nothing, until their name is up for the teacher to see, and again once it goes
+const watch = `${good} && ${pass}.child('watch/' + $class).val() === true`;
+const named = `${at}.child('live/' + $class + '/' + $lesson + '/viewing/' + ${pass}.child('staff').val()).exists()`;
+const watching = `${watch} && ${named}`;
+// has the controls: teaches the class, or is the school admin
+const run = `${good} && ${pass}.child('run/' + $class).val() === true && (${pass}.child('watch/' + $class).val() !== true || ${named})`;
 const either = (...c) => c.map((x) => `(${x})`).join(" || ");
 
 const text = (longest) => `newData.isString() && newData.val().length <= ${longest}`;

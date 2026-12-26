@@ -45,7 +45,7 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, on =
         await set(mine, at); // first: "gone" can only be added to a page that's here
         await onDisconnect(mine).update({ gone: serverTimestamp() });
         await set(ref(db, `${c.path}/blocked/${r.live.me}`), null);
-      } else if (c.may === "view") { // a leader is only let in while the teacher can see they're there
+      } else if (c.shown) { // not their class (a leader or the school admin): only let in while the teacher can see they're there
         const mine = ref(db, `${c.path}/viewing/${r.live.me}/${page}`);
         await onDisconnect(mine).remove();
         await set(mine, at);

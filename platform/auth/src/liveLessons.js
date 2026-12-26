@@ -55,8 +55,8 @@ async function enter(t, classId, lesson, at) {
 
 // Gives this account a pass, and puts it on the list of passes. Never stops the request: without the live database the
 // lesson still opens, saves and hands in. -> true if they have it
-async function give(t, { until, lesson, classes, pass }) {
-  const { ctx, db, live, undo } = t, day = dayOf(t.now()), student = ctx.kind === "student", watching = !!pass.watch?.length;
+async function give(t, { until, lesson, classes, pass, watching = false }) {
+  const { ctx, db, live, undo } = t, day = dayOf(t.now()), student = ctx.kind === "student";
   const made = (await db.query(
     `insert into live_passes (school_id, person, student_id, uid, day, watching, until_at) values (app_school_id(), $1, $2, $3, $4, $5, $6)
      on conflict (person) do nothing returning id`, [ctx.personId, student ? ctx.personId : null, ctx.uid, day, watching, date(until)])).rows[0];
@@ -82,8 +82,9 @@ async function give(t, { until, lesson, classes, pass }) {
 
 // { lesson, page, classes (staff: the ones picked; none = their own) } ->
 //   student: { live: { database, path, until, me } }, or { live: null, why: "no-class" | "unavailable" }
-//   staff: { live: { database, until, me }, or null with why; classes: [{ id, name, may: "run" | "view", path, students: [{ id, name }] }];
-//     leaders: [{ id, name }], for "Ms Reed is viewing" }
+//   staff: { live: { database, until, me }, or null with why; classes: [{ id, name, may: "run" | "view", shown, path, students: [{ id, name }] }];
+//     viewers: [{ id, name }], for "Ms Reed is viewing" }
+//     shown: they don't teach this class, so the teacher is shown that they're viewing
 // page: a random id the page makes each time it opens.
 export async function open(t) {
   const { ctx, db, live, input } = t, at = t.now(), lesson = lessonId(input.lesson);
@@ -112,23 +113,24 @@ async function picked({ ctx, db }, wanted) {
                  else c.id = any($2) end order by c.name, c.id`, [ctx.personId, ids])).rows;
   const walk = ctx.role === "leader" && (await settingsFor(db, []))(null).leaderWalk;
   if (some && (rows.length !== ids.length || !rows.every((c) => c.own || ctx.role === "admin" || walk))) throw new Refused(403, "not-your-class");
-  return rows.map((c) => ({ id: c.id, name: c.name, may: c.own || ctx.role === "admin" ? "run" : "view" }));
+  return rows.map((c) => ({ id: c.id, name: c.name, may: c.own || ctx.role === "admin" ? "run" : "view", shown: !c.own }));
 }
 
 async function openStaff(t, lesson, at) {
   const { ctx, db, live } = t, day = dayOf(at), until = nextMidnight(at);
   const classes = await picked(t, t.input.classes), ids = classes.map((c) => c.id);
   const students = (await db.query(`select st.id, st.name, cl.class_id ${FROM_STUDENTS} where cl.class_id = any($1) and not ${HAS_LEFT} order by st.name, st.id`, [ids])).rows;
-  const leaders = (await db.query("select id, name from staff where role = 'leader' and active order by name, id")).rows;
-  const may = (what) => classes.filter((c) => c.may === what).map((c) => c.id);
-  const ok = !!ids.length && await give(t, { until, lesson, classes: ids, pass: { until, staff: ctx.personId, run: may("run"), watch: may("view") } });
+  const viewers = (await db.query("select id, name from staff where role in ('leader', 'admin') and active order by name, id")).rows;
+  const those = (test) => classes.filter(test).map((c) => c.id), walking = classes.some((c) => c.may === "view");
+  const ok = !!ids.length && await give(t, { until, lesson, classes: ids, watching: walking,
+    pass: { until, staff: ctx.personId, run: those((c) => c.may === "run"), watch: those((c) => c.shown) } });
   return {
     live: ok ? { database: live.url, until, me: ctx.personId } : null,
     ...(ok ? {} : { why: ids.length ? "unavailable" : "no-class" }),
     classes: classes.map((c) => ({
       ...c, path: live.lessonAt(ctx.schoolId, day, c.id, lesson), students: students.filter((s) => s.class_id === c.id).map((s) => ({ id: s.id, name: s.name })),
     })),
-    leaders,
+    viewers,
   };
 }
 

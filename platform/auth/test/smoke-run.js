@@ -241,7 +241,7 @@ test("a live lesson in real browsers, through the deployed function: the teacher
   await leader.p.click("#join");
   await leader.until((s) => now(s)?.here?.satest003, "the leader sees the class");
   const watched = now(await teacher.until((s) => now(s)?.viewing, "the teacher sees the leader is viewing"));
-  const names = JSON.parse(await teacher.p.textContent("#live")).find((x) => x.what === "open").details.leaders;
+  const names = JSON.parse(await teacher.p.textContent("#live")).find((x) => x.what === "open").details.viewers;
   assert.deepEqual(names.filter((l) => watched.viewing[l.id]).map((l) => l.name), ["Test Leader A"]);
   await walk(false);
   await leader.until((s) => s.some((x) => x.what === "closed"), "the leader's page is closed");
@@ -256,6 +256,15 @@ test("a live lesson in real browsers, through the deployed function: the teacher
   for (let i = 0; i < 50 && (await rows()).length < 2; i++) await new Promise((r) => setTimeout(r, 100));
   assert.deepEqual(await rows(), [{ what: "Opened lesson", lesson_id: "U2-L6", minutes: null }, { what: "Closed lesson", lesson_id: "U2-L6", minutes: 0 }]);
   for (const v of [teacher, here, blocked]) await v.p.context().close();
+
+  // the school admin in a class they don't teach: the page puts their name up by itself
+  await admin.query("delete from class_staff where school_id = 'testa' and staff_id = (select id from staff where school_id = 'testa' and role = 'admin')");
+  const head = await visitor({ email: "admin.a@testa.example.invalid" });
+  await head.p.fill("#classes", c8);
+  await head.p.click("#join");
+  const theirs = await head.until((x) => now(x), "the admin sees the class");
+  assert.deepEqual(Object.keys(now(theirs).viewing), [theirs.find((x) => x.what === "open").details.live.me]);
+  await head.p.context().close();
 });
 
 test("checking a school's connection from a real browser: it works on an open network and says so on a blocked one", async () => {

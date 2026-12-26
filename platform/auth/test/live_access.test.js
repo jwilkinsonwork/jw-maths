@@ -114,6 +114,28 @@ test("Leader learning walk: off by default, only the admin can turn it on, and t
   assert.equal((await p.leader.open({ classes: [c8] })).json.error, "not-your-class");
 });
 
+test("the school admin looking at a class they don't teach is shown as viewing, until they close the page; the learning walk setting doesn't touch them", async () => {
+  await sql("delete from class_staff where staff_id = $1 and class_id = $2", [p.admin.id, c8]);
+  await walk(true);
+  assert.deepEqual((await p.admin.open({ classes: [c8] })).json.classes.map((c) => [c.may, c.shown]), [["run", true]]);
+  await p.teacher.open();
+  const page = await p.admin.browser(), up = at(c8, `viewing/${p.admin.id}/admin-page-1`);
+  await page.onDisconnect(up).remove();
+  await page.set(up, { at: page.now() });
+  const view = await page.listen(at(c8)), teachers = await (await p.teacher.browser()).listen(at(c8, "viewing"));
+  assert.deepEqual(Object.keys(teachers.seen.at(-1)), [p.admin.id], "the teacher sees the admin is viewing");
+  await walk(false);
+  assert.equal(await p.admin.read(at(c8)), true, "the walk is off, and the admin still sees the class");
+  assert.equal(view.seen.length, 1);
+  page.leave();
+  await soon((async () => { for (let i = 0; i < 200 && await value(up); i++) await new Promise((r) => setTimeout(r, 20)); })(), "their name goes");
+  assert.equal(await value(at(c8, "viewing")), null);
+  assert.equal(await p.admin.read(at(c8)), false);
+  await sql("insert into class_staff (school_id, class_id, staff_id) values ('testa', $1, $2)", [c8, p.admin.id]);
+  await sql("update live_passes set remove_since = now() where person = $1", [p.admin.id]); // leave nothing for the next test
+  assert.equal(await removeMarked({ db: t.db, live: t.live }), 1);
+});
+
 test("a leader who closes their page stops being shown, and stops seeing the class, by themselves", async () => {
   await walk(true);
   await p.leader.open({ classes: [c8] });

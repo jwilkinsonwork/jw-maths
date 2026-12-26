@@ -36,7 +36,8 @@ export function makeLive({ database, url, wait = 3000, rest = 30_000 }) {
     url,
     lessonAt,
 
-    // pass: { until, in } for a student, { until, staff, run: [class], watch: [class] } for staff
+    // pass: { until, in } for a student, { until, staff, run: [class], watch: [class] } for staff (the school admin has
+    // both for a class they don't teach)
     // classes: where they'll have live data. fresh: replace any pass they have; otherwise add these classes to it
     // was: an older pass of theirs to remove, { uid, day }
     async givePass({ school, day, uid, person, pass, classes, lesson, fresh, was }) {
@@ -46,7 +47,7 @@ export function makeLive({ database, url, wait = 3000, rest = 30_000 }) {
       if (fresh) updates[at] = { ...pass, ...(pass.run ? { run: all(pass.run), watch: all(pass.watch) } : {}) };
       else {
         updates[`${at}/until`] = pass.until;
-        for (const kind of ["run", "watch"]) for (const cls of pass[kind] || []) updates[`${at}/${kind}/${cls}`] = true;
+        for (const kind of ["run", "watch"]) for (const cls of classes) updates[`${at}/${kind}/${cls}`] = pass[kind]?.includes(cls) || null;
       }
       if (was && (was.uid !== uid || was.day !== day)) updates[`${folder(school, was.day)}/pass/${was.uid}`] = null;
       if (pass.in) updates[`${lessonAt(school, day, pass.in, lesson)}/blocked/${person}`] = null; // a fresh try

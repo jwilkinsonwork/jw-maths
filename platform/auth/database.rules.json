@@ -8,7 +8,7 @@
           "live": {
             "$class": {
               "$lesson": {
-                ".read": "(auth != null && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('until').val() > now && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('run/' + $class).val() === true) || (auth != null && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('until').val() > now && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('watch/' + $class).val() === true && root.child('schools/' + $school + '/' + $day).child('live/' + $class + '/' + $lesson + '/viewing/' + root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('staff').val()).exists())",
+                ".read": "(auth != null && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('until').val() > now && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('run/' + $class).val() === true && (root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('watch/' + $class).val() !== true || root.child('schools/' + $school + '/' + $day).child('live/' + $class + '/' + $lesson + '/viewing/' + root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('staff').val()).exists())) || (auth != null && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('until').val() > now && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('watch/' + $class).val() === true && root.child('schools/' + $school + '/' + $day).child('live/' + $class + '/' + $lesson + '/viewing/' + root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('staff').val()).exists())",
                 "here": {
                   "$student": {
                     "$page": {
@@ -48,12 +48,12 @@
                 },
                 "class": {
                   ".read": "auth != null && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('until').val() > now && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('in').val() === $class",
-                  ".write": "auth != null && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('until').val() > now && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('run/' + $class).val() === true"
+                  ".write": "auth != null && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('until').val() > now && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('run/' + $class).val() === true && (root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('watch/' + $class).val() !== true || root.child('schools/' + $school + '/' + $day).child('live/' + $class + '/' + $lesson + '/viewing/' + root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('staff').val()).exists())"
                 },
                 "to": {
                   "$student": {
                     ".read": "auth != null && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('until').val() > now && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('in').val() === $class && auth.uid === 'stu_' + $student",
-                    ".write": "auth != null && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('until').val() > now && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('run/' + $class).val() === true"
+                    ".write": "auth != null && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('until').val() > now && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('run/' + $class).val() === true && (root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('watch/' + $class).val() !== true || root.child('schools/' + $school + '/' + $day).child('live/' + $class + '/' + $lesson + '/viewing/' + root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('staff').val()).exists())"
                   }
                 },
                 "viewing": {

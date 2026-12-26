@@ -4,7 +4,7 @@
 -- "pass" there, saying which school, class and day it's for. live_passes is this side's list of those passes, so that a
 -- pass can be taken away the moment someone's access changes, whatever changes it.
 --
--- The permanent record of lessons opened and closed is sign_ins ("Opened lesson", "Closed lesson"), as today. Nothing
+-- The record of lessons opened and closed is sign_ins ("Opened lesson", "Closed lesson"), as today. Nothing
 -- in the live database is needed to read it, and the nightly clearing never touches it.
 
 -- ===== the passes given out =====

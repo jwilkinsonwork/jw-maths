@@ -219,7 +219,7 @@ Decisions: `platform/DECISIONS.md`, "25 Dec 2026: build step 5".
 | Request | Who | Sends | Gets |
 |---|---|---|---|
 | `POST /api/live/open` | student | `lesson`, `page` (a random id, new each time the page opens) | `live`: `{ database, path, until, me }`, or null with `why` (`no-class`, `unavailable`). Records "Opened lesson" |
-| `POST /api/live/open` | teachers, leaders, the school admin | `lesson`, `classes` (those picked; none: their own) | `live`: `{ database, until, me }`; `classes`: `{ id, name, may, path, students }`, where `may` is `run` or `view`; `leaders`: ids and names, for "Ms Reed is viewing" |
+| `POST /api/live/open` | teachers, leaders, the school admin | `lesson`, `classes` (those picked; none: their own) | `live`: `{ database, until, me }`; `classes`: `{ id, name, may, shown, path, students }`, where `may` is `run` or `view`; `viewers`: ids and names, for "Ms Reed is viewing" |
 | `POST /api/live/close` | student | `lesson`, `page` | `closed`, `minutes`. Records "Closed lesson" |
 | `POST /api/live/cant-connect` | student | `lesson` | `noted`. Their teachers see it in the Live view |
 | `POST /api/live/cant-connect` | staff | `classes` | `students`: today's students who can't connect, for a teacher whose own page can't either |
@@ -229,6 +229,7 @@ Decisions: `platform/DECISIONS.md`, "25 Dec 2026: build step 5".
 
 - **The live database's address and paths come from the server.** Pages never build them, so schools can be spread over several databases later.
 - **The layout** is at the top of `src/liveRules.js`: `schools/<school>/<day>/live/<class>/<lesson>/`, with `here`, `blocked`, `students`, `class`, `to` and `viewing`. Anything not named there is refused. The size limits on answers and notepads (95,000 characters, as today) are to be settled in part 3.
+- **`shown: true`** means they don't teach that class: a leader on a learning walk, or the school admin. The page must put their id in `viewing` first (`public/live.js` does). Until it's there, the rules let them see and change nothing.
 - **A pass is removed before the reply goes out** when a request changes someone's access. This happens in `schoolRequest`, for every POST, so step 6's screens have nothing to do for it.
 - If the live database doesn't answer within 3 seconds, the server leaves it alone for 30 seconds, so saving and handing in aren't slowed.
 
@@ -342,7 +343,7 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm run smoke
 - **Staff accounts that may be shared** (`staff_shared.test.js`): a fourth device within 15 minutes is flagged and never refused. A bad device id changes nothing.
 - **Deleting accounts** (`accounts.test.js`): a deleted student's leftover accounts get nothing, and are then deleted.
 - **Small parts** (`units.test.js`): network addresses, device ids, and what is read from Google's and Microsoft's tokens.
-- **The deployable code** (`smoke-run.js`): `index.js` in the Functions emulator, the Hosting rewrites, both database logins, and the test page. In real browsers with the real rules: a student joins, the teacher sees them, a blocked page makes exactly one call, and a leader is shown as viewing until the walk is turned off.
+- **The deployable code** (`smoke-run.js`): `index.js` in the Functions emulator, the Hosting rewrites, both database logins, and the test page. In real browsers with the real rules: a student joins, the teacher sees them, a blocked page makes exactly one call, a leader is shown as viewing until the walk is turned off, and so is the school admin in a class they don't teach.
 
 ## What the emulators can't prove: try once on ks-learn-dev
 These can only be tried on ks-learn-dev once it has a database (Cloud SQL, on the agreed timing). Test Google first.
