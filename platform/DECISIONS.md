@@ -393,7 +393,7 @@ What each level needs. Each rule belongs to a type of lesson section and is writ
 
 ## 25 Dec 2026: build step 5, live lessons
 Firebase Realtime Database in Belgium, tested on emulators only. Today's `jw-maths-live` isn't touched. Built in four parts (J OKed part 1; each later part gets its own questions and plan first):
-1. **Who gets in and who's here:** the database's rules, "Opened lesson" and "Closed lesson", and clearing live data.
+1. **Who gets in and who's here:** the database's rules, "Opened lesson" and "Closed lesson", and clearing live data. Merged, and checked on ks-learn-dev, 26 Dec 2026.
 2. **Taught and absent:** noticing a lesson taught live, marking who's absent, and the attendance rule.
 3. **The Live view:** check-ins, answers, help, notepads and marking, leaving the lesson, screen lock, bring class, showing answers, Do Now switches.
 4. **Live screens and shared boards,** with batched pen strokes.
@@ -418,7 +418,13 @@ Firebase Realtime Database in Belgium, tested on emulators only. Today's `jw-mat
 - If nothing is picked, a member of staff starts with the classes they teach.
 - A student who isn't in a class can open the lesson, and it's recorded, but they aren't live.
 - If the live database is down, lessons still open, save and hand in, without the live parts.
-- **The two checks the emulators can't do** (a forged sign-in is refused; both scheduled jobs run on time) are done on ks-learn-dev by one script that J runs in Google Cloud Shell, after a review: `platform/auth/scripts/check_live_dev.js`. It works on ks-learn-dev only, asks for `yes` first, uses made-up data and removes it and both jobs at the end. The repo's deploy key keeps its narrow permissions. **Not run yet.**
+- **The two checks the emulators can't do** (a forged sign-in is refused; both scheduled jobs run on time) are done on ks-learn-dev by one script that J runs in Google Cloud Shell, after a review: `platform/auth/scripts/check_live_dev.js`. It works on ks-learn-dev only, asks for `yes` first, uses made-up data and removes it and both jobs at the end. The repo's deploy key keeps its narrow permissions.
+
+*Checked on ks-learn-dev* (J ran the script, 26 Dec 2026): **every test passed.**
+- The real live database let real sign-ins in. It refused another student's data, no sign-in, and all three forged sign-ins.
+- The midnight job was booked for midnight UK time. It cleared yesterday and kept today.
+- The every-minute job started on time. Its real work needs PostgreSQL, so that's still to check (see "Open").
+- Google wouldn't delete the script's temporary API key from the command line (`APIKEYS_DELETE_INCOMPATIBLE_WITH_USAGE`), because signing in had used it. J deleted it in the console. The script now tells Google the delete is meant. If Cloud Shell's version can't do that, it gives the exact steps for the console, then `clean`. (Tested on a pretend Google only.)
 
 *How it was built*
 - The live database holds ids, never names. Parents and company accounts get no pass.
@@ -442,7 +448,13 @@ Summary only; `src/u1lib/STATE.md` has J's full wording.
 - Completion requirements per level: "How part 3 works" above (21 Dec 2026), which replaces the summary in STATE.md. The effort weights table and the 20% effort threshold are as recorded in STATE.md (15–16 Dec).
 
 ## Open (not decided)
-- **Step 5 part 2: when a lesson counts as taught.** To ask J with the part 2 questions. Today, "3 or more in the lesson at once" is only noticed while a teacher has Live class open. For example, Mr Shah teaches U5-L3 to 28 students but never opens Live class, and 12 of them hand it in: that's under half, so the lesson never counts as taught and gets no automatic due date. The server can now see who's in a lesson without Live class being open. Also to ask: what happens if a teacher never marks who's absent.
+- **Before the live project is used: an account for each scheduled job** (J, 26 Dec 2026). On ks-learn-dev the jobs ran as Google's default compute account, which has wide permissions over the project by default. Each job should get its own account, with only what it needs.
+- **Once PostgreSQL is on ks-learn-dev: check the every-minute job's real work** (J, 26 Dec 2026), which is removing the live passes of people whose access has changed.
+- **Step 5 part 2: when a lesson counts as taught, and who was absent.** Put to J as questions, 26 Dec 2026; nothing is built until he answers. "3 or more of the class in the lesson live at once" (part 4, point 4) isn't what today's code does. Running the real `Code.gs` showed:
+  - It only looks while a teacher has a live screen open (Live class, Live screens, live answers or a shared board). For example, Mr Shah teaches U5-L3 to 28 students without opening one, and 12 hand it in: that's under half, so the lesson never counts as taught and gets no automatic due date.
+  - It doesn't check "at once". It counts anyone who was in the lesson in the last 3 hours, even if they've closed it.
+  - It counts every class with 3 students in that lesson, not only the teacher's.
+  - It does this at any time, evenings and weekends included.
 - **Step 5 part 4: how often pen strokes are sent.** Every 1–2 seconds is agreed; anything faster is a change for J to decide. For a class of 30 all writing without a pause, against about 1,000 writes a second for each database:
 
   | How often | Writes a second for each class | Classes at once on one database |

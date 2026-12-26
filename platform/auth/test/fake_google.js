@@ -41,7 +41,12 @@ async function gcloud(args) {
   if (said === "services api-keys list") { on("apikeys"); return s.keys; }
   if (said === "services api-keys create") { on("apikeys"); if (flag(args, "api-target") !== "service=identitytoolkit.googleapis.com") throw new Refused("a key for more than sign-in"); return change((x) => { x.keys.push({ name: "projects/123456789012/locations/global/keys/k1", displayName: flag(args, "display-name") }); return "SECRET-KEY-VALUE"; }); }
   if (said.startsWith("services api-keys get-key-string")) return "SECRET-KEY-VALUE";
-  if (said.startsWith("services api-keys delete")) return change((x) => { has(x.keys.map((k) => k.name), last, "key"); x.keys = x.keys.filter((k) => k.name !== last); return ""; });
+  if (said.startsWith("services api-keys delete")) {
+    const anyway = args.includes("--no-check-existing-usage");
+    if (anyway && s.oldGcloud) throw new Refused("ERROR: (gcloud.services.api-keys.delete) unrecognized arguments: --no-check-existing-usage");
+    if (s.keyUsed && !anyway) throw new Refused("FAILED_PRECONDITION: APIKEYS_DELETE_INCOMPATIBLE_WITH_USAGE"); // what Google did on 26 Dec 2026
+    return change((x) => { has(x.keys.map((k) => k.name), last, "key"); x.keys = x.keys.filter((k) => k.name !== last); return ""; });
+  }
   if (said === "iam service-accounts list") { on("iam"); return s.accounts.map((email) => ({ email })); }
   if (said.startsWith("iam service-accounts create")) { on("iam"); return change((x) => { x.accounts.push(`${last}@${PROJECT}.iam.gserviceaccount.com`); return ""; }); }
   if (said.startsWith("iam service-accounts add-iam-policy-binding")) return change((x) => { has(x.accounts, last, "account"); x.maySign = true; return ""; });
@@ -101,7 +106,7 @@ async function answer(url, { method = "GET", headers = {}, body } = {}) {
   if (u.hostname === "identitytoolkit.googleapis.com" && u.pathname === "/v1/accounts:signInWithCustomToken") {
     if (u.searchParams.get("key") !== "SECRET-KEY-VALUE") return reply(400, { error: { message: "API key not valid" } });
     const { uid } = JSON.parse(Buffer.from(data.token, "base64url")), now = Math.floor(Date.now() / 1000);
-    change((x) => { x.users = [...new Set([...x.users, uid])]; });
+    change((x) => { x.users = [...new Set([...x.users, uid])]; x.keyUsed = true; });
     const text = `${b64({ alg: "RS256", kid: "g1", typ: "JWT" })}.${b64({ iss: `https://securetoken.google.com/${PROJECT}`, aud: PROJECT, sub: uid, user_id: uid, auth_time: now, iat: now, exp: now + 3600, firebase: { identities: {}, sign_in_provider: "custom" } })}`;
     return reply(200, { idToken: `${text}.${createSign("RSA-SHA256").update(text).sign(s.privateKey, "base64url")}` });
   }

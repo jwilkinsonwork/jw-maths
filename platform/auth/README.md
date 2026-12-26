@@ -353,15 +353,15 @@ These can only be tried on ks-learn-dev once it has a database (Cloud SQL, on th
 4. **What Firebase passes to the staff checks.** Firebase should pass Google's `hd` and `sub`, and Microsoft's `tid` and `oid`, in real popup sign-ins. If it doesn't, every staff sign-in is refused, which is safe but needs fixing.
 5. **Console settings that the emulator can't switch off:** anonymous, email/password and phone sign-in must be off, and "one account per email address" must stay on (Firebase's default).
 
-6. **The live database.** The emulator doesn't check a sign-in token's signature or its expiry; Firebase does. On ks-learn-dev, a forged token must be refused. `scripts/check_live_dev.js` tries this (below).
-7. **The two scheduled jobs.** The tests run the jobs and check their timetables, but only Google's scheduler can run them on time. `scripts/check_live_dev.js` tries both (below), except for the every-minute job's real work, which needs PostgreSQL. Check that once Cloud SQL is there.
+6. **The live database.** The emulator doesn't check a sign-in token's signature or its expiry; Firebase does. On ks-learn-dev, a forged token must be refused. `scripts/check_live_dev.js` tries this (below). **Passed, 26 Dec 2026.**
+7. **The two scheduled jobs.** The tests run the jobs and check their timetables, but only Google's scheduler can run them on time. `scripts/check_live_dev.js` tries both (below). **Passed, 26 Dec 2026**, except for the every-minute job's real work, which needs PostgreSQL. Check that once Cloud SQL is there.
 
 **Setting up the live database on ks-learn-dev:** `scripts/check_live_dev.js` does it. By hand: create it in Belgium (`europe-west1`), in locked mode, then deploy `database.rules.json` before anything else uses it.
 
 ### The script for checks 6 and 7: `scripts/check_live_dev.js`
-J runs it in Google Cloud Shell, opened from ks-learn-dev in the Firebase console, so no key is made for it or shared. Choose **Authorize** if Cloud Shell asks. It will probably take 15 to 30 minutes, and won't start in the hour before midnight. Once the branch is merged, use `main` in place of its name.
+J runs it in Google Cloud Shell, opened from ks-learn-dev in the Firebase console, so no key is made for it or shared. Choose **Authorize** if Cloud Shell asks. It will probably take 15 to 30 minutes, and won't start in the hour before midnight.
 ```bash
-git clone --depth 1 --branch claude/zen-noether-uleet1 https://github.com/jwilkinsonwork/jw-maths.git live-check
+git clone --depth 1 https://github.com/jwilkinsonwork/jw-maths.git live-check
 ```
 ```bash
 node live-check/platform/auth/scripts/check_live_dev.js
@@ -371,6 +371,7 @@ node live-check/platform/auth/scripts/check_live_dev.js
 - **It removes** the test data, both jobs and their code, the two stand-in secrets, the API key, the test sign-ins and its helper account, whether the checks work or not, and after Ctrl-C.
 - **It leaves** the live database (in Belgium, empty, with our rules), the Google services it turned on, and what Google makes for itself when code goes up.
 - **If Cloud Shell closes part-way**, run it again with `clean` after it, to remove what was left.
+- **The API key.** Google refuses to delete a key used in the last 7 days unless it's told to (`--no-check-existing-usage`). An older gcloud can't tell it, so the script then gives the steps for the console. After those, run it with `clean`: the helper account stays until everything else has gone.
 - The results at the end are for pasting into the chat. They give the version that ran, and have no keys, sign-ins or email address in them.
 
 `test/check_live_dev.test.js` runs it against a pretend ks-learn-dev (`test/fake_google.js`). That shows it keeps these promises, but not that Google behaves as expected.
@@ -389,4 +390,5 @@ node live-check/platform/auth/scripts/check_live_dev.js
   - console changes that end access (switching a school off, or `leaderWalk` for every school) take live passes away within a minute, because `consoleRequest` doesn't do it itself;
   - `open_school` should take the company user from `console_request`, not as an argument;
   - the clean-up job for logs older than 90 days (including `staff_shared_flags`), and for `lesson_save_backups` (and their files) after 31 August each year.
+- **Before the live project:** give each scheduled job its own Google account with only what it needs (`serviceAccount` in `index.js`). `clearLiveLessons` needs the live database. `removeLivePasses` needs the live database, PostgreSQL and its one secret. On ks-learn-dev they ran as the default compute account, which has wide permissions.
 - Device ids are random and unsigned (they only count tries), so the device-signing secret in the plan isn't needed. Secret Manager holds just the two database logins (`APP_DATABASE_URL`, `COMPANY_DATABASE_URL`).

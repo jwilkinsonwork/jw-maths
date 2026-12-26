@@ -347,6 +347,23 @@ async function tidy() {
   return failed;
 }
 
+// Google won't delete a key that's been used in the last 7 days (APIKEYS_DELETE_INCOMPATIBLE_WITH_USAGE), and signing in uses
+// this one, so gcloud has to say it's meant. An older gcloud doesn't know how to: it can only delete one that wasn't used
+const KEY = `API key "${KEY_NAME}"`;
+async function deleteKey(name) {
+  const remove = ["services", "api-keys", "delete", name];
+  try { return await gcloud([...remove, "--no-check-existing-usage"]); } catch (e) { if (!/unrecognized arguments/i.test(e.message)) throw e; }
+  return gcloud(remove);
+}
+// what to do about anything left behind
+const whatToDo = (left) => (!left.includes(KEY) ? ["Wait a few minutes, then run:", "  node platform/auth/scripts/check_live_dev.js clean"] : [
+  "Google wouldn't delete the API key from here. Do it by hand:",
+  `  1. Open https://console.cloud.google.com/apis/credentials?project=${PROJECT}`,
+  `  2. Under API keys, find "${KEY_NAME}". Delete it from the menu at the end of its row.`,
+  "  3. Then run this. It removes the helper account, which is kept until everything else has gone:",
+  "       node platform/auth/scripts/check_live_dev.js clean",
+]).join("\n");
+
 async function removeWhatsThere() {
   const failed = [];
   const part = async (what, fn) => {
@@ -358,7 +375,7 @@ async function removeWhatsThere() {
   for (const j of is.jobs) await part(jobId(j), () => gcloud(["scheduler", "jobs", "delete", jobId(j), `--location=${REGION}`]));
   for (const f of is.functions) await part(f, () => gcloud(["functions", "delete", f, `--region=${REGION}`, "--gen2"], { minutes: 10 }));
   for (const s of is.secrets) if (s.ours) await part(`secret ${s.name}`, () => gcloud(["secrets", "delete", s.name]));
-  for (const k of is.keys) await part(`API key "${KEY_NAME}"`, () => gcloud(["services", "api-keys", "delete", k]));
+  for (const k of is.keys) await part(KEY, () => deleteKey(k));
   if (is.helper) {
     await part("test sign-ins", async () => {
       const { users = [] } = must(await http("POST", `https://identitytoolkit.googleapis.com/v1/projects/${PROJECT}/accounts:lookup`, { bearer: await mine(), body: { localId: [ONE, TWO].map((s) => `stu_${s}`) } }), "looking for them");
@@ -449,7 +466,7 @@ async function main() {
     say("", `This removes what an earlier run left on ${PROJECT}: its jobs, server code, stand-in secrets, API key, test sign-ins, test data and helper account.`);
     if (!(await typedYes("Type yes to go on: "))) return say("Stopped. Nothing was changed.");
     const left = await tidy();
-    if (left.length) throw new Error(`Still there: ${left.join(", ")}. Wait a few minutes, then run clean again.`);
+    if (left.length) throw new Error(`Still there: ${left.join(", ")}.\n${whatToDo(left)}`);
     return say("", "All removed.");
   }
 
@@ -467,7 +484,7 @@ async function main() {
   say("", "=".repeat(78), "RESULTS: copy from here to the end", `Script ${await commit()}, ${new Date().toISOString()}`, "",
     ...results.map(([ok, text]) => `${ok ? "[ok]     " : "[PROBLEM]"} ${text}`),
     ...(problem ? [`[PROBLEM] Stopped early, so any check not listed above wasn't done: ${problem}`] : []),
-    left.length ? `[PROBLEM] Not removed: ${left.join(", ")}. Wait a few minutes, then run:  node platform/auth/scripts/check_live_dev.js clean` : "[ok]      Everything temporary was removed. The live database is empty, with our rules",
+    left.length ? `[PROBLEM] Not removed: ${left.join(", ")}.\n${whatToDo(left)}` : "[ok]      Everything temporary was removed. The live database is empty, with our rules",
     "", "Not checked: the every-minute job's real work, which needs PostgreSQL; and a real sign-in that has run out, which takes an hour.",
     good && !left.length ? "All as expected." : "Not all as expected.", "=".repeat(78));
   if (!good || left.length) process.exitCode = 1;
