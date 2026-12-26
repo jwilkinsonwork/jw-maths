@@ -210,17 +210,17 @@ test("a class of 28 opening it in the same moment, and the job running three tim
   assert.equal((await taught()).length, 1);
 });
 
-test("noticed while a teacher's tap is still being saved: it waits its turn, so it's recorded once", async () => {
+test("noticed twice at the same moment: the second waits its turn, so it's recorded once", async () => {
   await opens(1, 2, 3, 4);
   let job, waited;
   await t.db.forSchool("testa", async (q) => {
     await lockTaught(q, c8, L);
-    await q.query("insert into taught (school_id, class_id, lesson_id, at, how, by_staff_id) values ('testa', $1, $2, $3, 'button', $4)", [c8, L, new Date(clock.now), p.teacher.id]);
+    await q.query("insert into taught (school_id, class_id, lesson_id, at, how) values ('testa', $1, $2, $3, 'live')", [c8, L, new Date(clock.now)]);
     job = notice();
     waited = await Promise.race([job.then(() => false), new Promise((r) => setTimeout(r, 1000, true))]);
   });
   assert.equal(waited, true);
-  assert.deepEqual([await job, (await taught()).map((x) => x.how)], [[], ["button"]]);
+  assert.deepEqual([await job, (await taught()).map((x) => x.how)], [[], ["live"]]);
 });
 
 test("two schools: each by its own students, and one school's problem doesn't stop the other", async () => {
@@ -255,7 +255,7 @@ test("the button: a lesson done on paper has its date from the tap, at any time 
   at("2027-01-12T16:10:00Z"); // after school
   const r = await tap("teacher");
   assert.deepEqual([r.json.taught, r.json.due], [{ at: "2027-01-12T16:10:00.000Z", how: "button" }, { at: "2027-01-18T08:00:00.000Z", kind: "automatic" }]);
-  assert.equal(r.json.students.length, 6, "nobody opened it, so the teacher is asked about everyone");
+  assert.deepEqual(r.json.students.map((x) => x.ask), Array(6).fill(false), "nobody opened it, and the teacher isn't asked about any of them");
   at("2027-01-13T09:00:00Z");
   assert.equal((await tap("admin")).json.taught.at, "2027-01-12T16:10:00.000Z", "a second tap changes nothing");
   assert.deepEqual((await t.admin.query("select how, by_staff_id from taught")).rows, [{ how: "button", by_staff_id: p.teacher.id }]);
@@ -263,12 +263,18 @@ test("the button: a lesson done on paper has its date from the tap, at any time 
   assert.deepEqual([off.json.taught, off.json.due], [null, null]);
 });
 
-test("the button: noticed as well, it's one lesson; taking the tap back never takes back what was noticed or handed in", async () => {
+test("the button: noticed as well, it's one lesson with its first date; taking the tap back never takes back what was noticed or handed in", async () => {
   await tap("teacher");
+  at("2027-01-19T10:00:00Z"); // a week later
   await opens(1, 2, 3, 4);
-  assert.deepEqual(await notice(), [], "the teacher has already said");
+  assert.deepEqual(await notice(), yes(), "noticed even though the teacher had already said");
+  assert.deepEqual(await notice(), [], "once");
+  assert.deepEqual((await taught()).map((x) => x.how), ["button", "live"]);
+  const due = async () => (await p.teacher.api("/due/class", { cls: c8, lessons: [L] })).json.due[L].at;
+  assert.equal(await due(), "2027-01-18T08:00:00.000Z", "due from the tap");
   await tap("teacher", false);
-  assert.deepEqual(await notice(), yes());
+  assert.deepEqual((await taught()).map((x) => x.how), ["live"]);
+  assert.equal(await due(), "2027-01-25T08:00:00.000Z", "due from when it was noticed");
   await tap("teacher");
   await tap("teacher", false);
   assert.deepEqual((await taught()).map((x) => x.how), ["live"]);

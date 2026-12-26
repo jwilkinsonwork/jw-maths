@@ -5,7 +5,9 @@
 //     Absent or Here. Here: they count as a student who didn't finish, checked at the due date.
 //   Homework that wasn't taught in a lesson: at its due date they're checked the same way, unless they've been marked Absent.
 //
-// It isn't a register. Teachers are asked only about students who never opened a lesson that was taught.
+// It isn't a register. Teachers are asked only about students who never opened a lesson that was taught, and not where the
+// only sign of that is their own "Mark as taught": it was done on paper or on shared devices, so not opening it says nothing.
+// They can still mark someone Here, who is then checked.
 import { Refused } from "./requests.js";
 import { classToRead, classTaughtBy, HAS_LEFT } from "./access.js";
 import { lessonId } from "./lessons.js";
@@ -45,6 +47,9 @@ async function neverOpened(db, people, lessons) {
 // of a class hands in a lesson nobody set, that counts as well: it's what gave them a date at all. -> { at, how } or undefined
 const taughtBy = ({ due, taught }) => ["live", "button", ...(due?.kind === "automatic" ? ["handed"] : [])]
   .map((how) => taught.find((x) => x.how === how && (!due || x.at <= due.at))).filter(Boolean).sort((a, b) => (a.how === "handed") - (b.how === "handed") || a.at - b.at)[0];
+// Is there more to say it was taught than the teacher's own tap: noticed, or most of the class handed it in? (as taughtBy, but a
+// lesson nobody set is due from the first sign of it, so a later one still counts)
+const moreThanTap = ({ due, taught }) => !!due && taught.some((x) => (due.kind === "automatic" ? x.how !== "button" : x.how === "live" && x.at <= due.at));
 // a student who joined the class after it was taught, or after the homework was set, doesn't count as there (J, 26 Dec 2026)
 const wasInClass = (r, about) => r.joined.getTime() <= (taughtBy(about)?.at ?? about.setAt);
 
@@ -84,7 +89,7 @@ async function classPeople(db, classId) {
   const rows = (await db.query(`select ${PERSON} ${FROM_STUDENTS} where cl.class_id = $1 and not ${HAS_LEFT} order by st.name, st.id`, [classId])).rows;
   return [...(await withSettings(db, rows)).values()];
 }
-// Would the answer change anything? Not with no due date, one from before work is checked, no level set, or an excused student.
+// Who is the teacher asked about? Nobody, if only their own tap says it was taught. And would the answer change anything? Not with no due date, one from before work is checked, no level set, or an excused student.
 async function whoToAsk(db, cls, lessons) {
   const people = await classPeople(db, cls.id), of = new Map(people.map((p) => [p.id, p]));
   const rows = await neverOpened(db, people, lessons), from = (await db.query("select due_checks_from from schools")).rows[0]?.due_checks_from;
@@ -93,14 +98,14 @@ async function whoToAsk(db, cls, lessons) {
   for (const r of rows) {
     const a = about(cls.id, r.lesson);
     r.name = of.get(r.id).name;
-    r.ask = !r.mark && !r.counted && !!taughtBy(a) && !!a.due && !!from && a.due.at >= from.getTime() && wasInClass(r, a) && !!of.get(r.id).level && !excused.has(`${r.id} ${r.lesson}`);
+    r.ask = !r.mark && !r.counted && moreThanTap(a) && !!from && a.due.at >= from.getTime() && wasInClass(r, a) && !!of.get(r.id).level && !excused.has(`${r.id} ${r.lesson}`);
   }
   return { people: of, rows, about };
 }
 const titles = async (db, lessons) => new Map((await db.query("select upper(id) as lesson, title from lessons where upper(id) = any($1)", [lessons])).rows.map((r) => [r.lesson, r.title]));
 
 // Staff: { cls } -> { cls, may (change it), asks: [{ lesson, title, taughtAt, due, students: [{ id, name }] }] }, newest first: the lessons that
-// were taught and still have students who never opened them, whom nobody has marked ("3 students never opened U5-L3. Who
+// were taught (by more than the teacher's own tap) and still have students who never opened them, whom nobody has marked ("3 students never opened U5-L3. Who
 // was absent?"). A lesson stays until every one of them is marked, or has opened it.
 export async function classView(t) {
   const { db } = t, cls = await classToRead(t, t.input.cls);

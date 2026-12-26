@@ -163,7 +163,7 @@ Server code: `platform/auth/src/live.js`, `liveLessons.js` and `liveRules.js`. M
 
 ## Taught and absent (build step 5, part 2)
 Server code: `platform/auth/src/taught.js` and `attendance.js`. Migration `0020`.
-- `taught.how` can now be `button` (a teacher said so, in `by_staff_id`), as well as `live` and `handed`.
+- `taught.how` can now be `button` (a teacher tapped "Mark as taught"; who is in `by_staff_id`), as well as `live` and `handed`. A class can have one row of each for a lesson.
 - `absences`: one Absent or Here for each student, class and lesson. **Absent means only that they aren't checked for that lesson.** It isn't the school's register. Kept for this academic year plus last.
 - `lesson_checks.counted_at`: the due date a student was checked at without having opened the lesson. `opened_at` is now empty until they open it.
 - **`schools_in_lessons()` and `start_school_job(school)`** let the once-a-minute job into a school without anyone signed in: only a school with a student's live pass for today, one at a time, and never from inside a request.

@@ -259,6 +259,75 @@ test("more than half the class handed in: homework with a date is homework; with
   assert.deepEqual(await s.list(AVA), { ...all(), ...all(set) });
 });
 
+const tap = (lesson = L, on = true) => s.ok("teacher", "/taught/button", { cls: s.c8, lesson, taught: on });
+
+test("Mark as taught, for a lesson on paper: nobody is asked about and nobody who never opened it is sent, but Here has them checked", async () => {
+  await tap();
+  assert.deepEqual((await s.ok("teacher", "/taught/lesson", { cls: s.c8, lesson: L })).due, { at: MONDAY, kind: "automatic" });
+  await s.open(SAM, L); // Sam looks at it at home and answers nothing
+  assert.deepEqual(await asked(), []);
+  await mark({ [AVA]: "here" });
+  assert.deepEqual(await asked(), [], "answering for one doesn't start the questions about the rest");
+  s.at(AFTER);
+  assert.deepEqual([await asked(), await s.list(AVA), await s.list(BEN), await s.list(SAM)], [[], all(), {}, all()], "Ava marked Here, Ben never opened it, Sam did");
+  await mark({ [BEN]: "here" });
+  assert.deepEqual(await s.list(BEN), all(), "after the date, straight away");
+  await mark({ [BEN]: "absent" });
+  assert.deepEqual(await s.list(BEN), {});
+  s.at(NEXT_WED);
+  assert.deepEqual(await due(CAL), { at: NEXT_MONDAY, kind: "own" }, "opened late, like any lesson");
+});
+
+test("Mark as taught and noticed as well, in either order: it doesn't only count because of the tap, so the teacher is asked", async () => {
+  for (const first of ["tap", "noticed"]) {
+    await s.t.admin.query("delete from taught");
+    s.at(TUE);
+    await (first === "tap" ? tap() : s.taughtLive(s.c8, L));
+    assert.equal((await asked()).length, first === "tap" ? 0 : 1);
+    s.at("2027-01-12T10:05:00Z");
+    await (first === "tap" ? s.taughtLive(s.c8, L) : tap());
+    assert.deepEqual(await asked(), [[L, [1, 2, 3, 4, 5, 6].map(s.id)]], `${first} first`);
+    await tap(L, false);
+    assert.equal((await asked()).length, 1, "the tap taken back");
+  }
+});
+
+test("Mark as taught, and more than half the class hands it in, before the due date or after it: the teacher is asked", async () => {
+  for (const when of [WED, NEXT_WED]) {
+    for (const table of ["taught", "handins", "lesson_checks", "gap"]) await s.t.admin.query(`delete from ${table} where school_id = 'testa'`);
+    s.at(TUE);
+    await tap();
+    s.at(when);
+    for (const who of [3, 4, 5]) await s.handIn(who, L, EXPECTED);
+    assert.deepEqual(await asked(), [], "3 of 6 is half");
+    await s.handIn(6, L, EXPECTED);
+    assert.deepEqual((await s.rows("select how from taught order by at")).map((r) => r.how), ["button", "handed"]);
+    assert.deepEqual(await asked(), [[L, [AVA, BEN].map(s.id)]], when);
+    assert.deepEqual([await s.list(AVA), await s.list(BEN)], [{}, {}], "and nobody is sent until they answer");
+    await mark({ [AVA]: "here", [BEN]: "absent" });
+    s.at(NEXT_WED);
+    assert.deepEqual([await asked(), await s.list(AVA), await s.list(BEN)], [[], all(), {}]);
+    await s.t.admin.query("delete from absences");
+  }
+});
+
+test("homework with a date set, and Mark as taught by that date: it follows the taught rule, so nobody is asked about or sent", async () => {
+  await s.set(s.c8, L, MONDAY);
+  s.at(WED);
+  await tap();
+  s.at(AFTER);
+  assert.deepEqual([await asked(), await s.list(AVA)], [[], {}]);
+  await mark({ [AVA]: "here" });
+  assert.deepEqual(await s.list(AVA), all());
+  // tapped only after the date: it was homework, and was checked then
+  const late = "U9-L33";
+  s.at(TUE);
+  await s.set(s.c8, late, MONDAY);
+  s.at(NEXT_WED);
+  await tap(late);
+  assert.deepEqual([await asked(), await s.list(BEN)], [[], all(late)]);
+});
+
 test("the teacher isn't asked where the answer would change nothing: excused, no level set, or due before work is checked", async () => {
   await s.taughtLive(s.c8, L);
   await s.t.admin.query("insert into excused (school_id, student_id, lesson_id) values ('testa', $1, $2)", [s.id(AVA), L]);

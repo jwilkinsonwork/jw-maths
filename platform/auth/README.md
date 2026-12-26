@@ -249,13 +249,13 @@ Decisions: `platform/DECISIONS.md`, "How part 2 works" under build step 5. The s
 
 | Request | Who | Sends | Gets |
 |---|---|---|---|
-| `POST /api/taught/class` | the class's teachers, leaders, the school admin | `cls` | `asks`: the taught lessons the teacher still has to answer for, each with `lesson`, `title`, `taughtAt`, `due` and the `students` who never opened it; `may`: whether they can mark |
+| `POST /api/taught/class` | the class's teachers, leaders, the school admin | `cls` | `asks`: the taught lessons the teacher still has to answer for, each with `lesson`, `title`, `taughtAt`, `due` and the `students` who never opened it (none for a lesson with only a "Mark as taught" tap); `may`: whether they can mark |
 | `POST /api/taught/lesson` | the same | `cls`, `lesson` | `taught` (`{ at, how }` or null), `due`, and `students`: everyone who hasn't opened it or has a mark, with `mark` (`absent`, `here` or null), `openedAt` and `ask` |
 | `POST /api/taught/absent` | the class's teachers, the school admin | `cls`, `lesson`, `marks`: `{ <student id>: "absent" or "here" }` | as `/taught/lesson` |
-| `POST /api/taught/button` | the same | `cls`, `lesson`, `taught` (true, or false to take the tap back) | as `/taught/lesson` |
+| `POST /api/taught/button` ("Mark as taught") | the same | `cls`, `lesson`, `taught` (true, or false to take the tap back) | as `/taught/lesson` |
 
 - **`noticeTaught` runs once a minute.** It asks the database which schools have students in lessons today, then looks at one school at a time. It reads who's there from the live database, never from what a page tells the server.
-- **`how`** is `live` (noticed), `button` or `handed`. Only `live` and `button` count for the Do Now, as today's live lessons do.
+- **`how`** is `live` (noticed), `button` or `handed`. A lesson can have more than one, and is due from the first. Where `button` is the only one, the teacher isn't asked about anybody. Only `live` and `button` count for the Do Now, as today's live lessons do.
 - **A live screen** is `screen/<staff id>/<page>` in the live database. The rules let only the class's own teachers write it, and `public/live.js` does it for them. **So a teacher's page must join only to show a live screen,** not for something else in the background.
 - **Nobody is checked for a lesson they never opened, except** (`countNeverOpened`): marked Here for a taught lesson; or homework past its due date, if they aren't marked absent and were in the class when it was set. It's done when the work is next read, like every due-date check, so no job runs.
 - "Never opened" also means no saved work, no hand-in and no "Opened lesson", so imported work counts as opened.
@@ -410,7 +410,7 @@ node live-check/platform/auth/scripts/check_live_dev.js
   - "may be shared" codes come from `codes_maybe_shared()`;
   - the school's own sign-in log (`sign_in_attempts`) is shown with names;
   - the screens for Leader learning walk and for checking a school's connection (`checkConnection` in `public/live.js`);
-  - the prompt about students who never opened a taught lesson, marking them, the button, and changing school hours (`hours`).
+  - the prompt about students who never opened a taught lesson, marking them, the "Mark as taught" button, and changing school hours (`hours`).
 - **Step 7:**
   - the console's lock-clearing screen;
   - console changes that end access (switching a school off, or `leaderWalk` for every school) take live passes away within a minute, because `consoleRequest` doesn't do it itself;

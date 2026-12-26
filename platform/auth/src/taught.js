@@ -1,10 +1,11 @@
 // When a lesson counts as taught (build step 5, part 2). Decisions: platform/DECISIONS.md, "How part 2 works" under build step 5.
 //   noticed   in school hours, once a minute: more than half the class has the lesson open at that moment, whether or not a
 //             teacher has anything open; or 3 or more, while one of the class's own teachers has a live screen open for it
-//   said so   a teacher taps a button, for a lesson done on paper or on shared devices
+//   said so   a teacher taps "Mark as taught", for a lesson done on paper or on shared devices
 //   (handed   more than half the class has handed it in: due.js)
-// It then has an automatic due date, unless it was set or the class has no deadline (due.js), and the teacher is asked about
-// students who never opened it (attendance.js).
+// It then has an automatic due date, unless it was set or the class has no deadline (due.js). The teacher is asked about
+// students who never opened it, unless their own tap is the only thing that says it was taught (attendance.js). So each of
+// the three is recorded even when the teacher has already tapped.
 import { Refused } from "./requests.js";
 import { classTaughtBy, HAS_LEFT } from "./access.js";
 import { lessonId } from "./lessons.js";
@@ -60,7 +61,7 @@ async function openLessons(q, at) {
   const rows = (await q.query(
     `select v.class_id as cls, upper(v.lesson_id) as lesson, array_agg(distinct v.student_id) as opened, coalesce(array_agg(distinct v.student_id) filter (where v.cant_connect_at is not null), '{}') as cant
        from lesson_visits v where v.class_id is not null and v.left_at is null and v.seen_at >= $1
-        and not exists (select 1 from taught t where t.class_id = v.class_id and upper(t.lesson_id) = upper(v.lesson_id) and t.how in ('live', 'button')) group by 1, 2`,
+        and not exists (select 1 from taught t where t.class_id = v.class_id and upper(t.lesson_id) = upper(v.lesson_id) and t.how = 'live') group by 1, 2`,
     [date(lastMidnight(at))])).rows;
   if (!rows.length) return [];
   const classes = [...new Set(rows.map((r) => r.cls))], by = (list, cls) => list.filter((x) => x.class_id === cls).map((x) => x.id);
@@ -75,10 +76,10 @@ async function noteLive(q, { cls, lesson }, at) {
   await lockTaught(q, cls, lesson);
   return (await q.query(
     `insert into taught (school_id, class_id, lesson_id, at, how) select app_school_id(), $1, $2, $3, 'live'
-      where not exists (select 1 from taught t where t.class_id = $1 and upper(t.lesson_id) = $2 and t.how in ('live', 'button'))`, [cls, lesson, date(at)])).rowCount > 0;
+      where not exists (select 1 from taught t where t.class_id = $1 and upper(t.lesson_id) = $2 and t.how = 'live')`, [cls, lesson, date(at)])).rowCount > 0;
 }
 
-// ---------- the button ----------
+// ---------- "Mark as taught" ----------
 
 // Staff who teach the class, and the school admin: { cls, lesson, taught: true } says it's been taught, from now; false takes
 // that back, but never what was noticed or handed in. -> as attendance.js's lessonView. At any time of day.

@@ -434,14 +434,14 @@ Firebase Realtime Database in Belgium, tested on emulators only. Today's `jw-mat
 
 *Lessons chat:* nothing changes on today's pages. What the new platform's pages need is in `platform/auth/README.md`.
 
-**How part 2 works: taught and absent** (J, 26 Dec 2026, as 9 questions with recommendations; J changed questions 1 and 5 in part, and the rule for homework)
+**How part 2 works: taught and absent** (J, 26 Dec 2026, as 9 questions with recommendations; J changed questions 1 and 5 in part, and the rule for homework. Six more were agreed once it was built, as recommended; they're worked in below)
 
 *When a lesson counts as taught*
 1. **It's noticed, or the teacher says so.** It then has its automatic due date (part 4, point 4), and can count for the Do Now.
    - **More than half the class has it open at once,** in school hours. No live screen is needed.
    - **3 or more have it open at once,** in school hours, while their teacher has a live screen open.
-   - **The teacher taps a button,** for a lesson done on paper or on shared devices. (Its label: see "Open".)
-   - More than half the class handing it in still counts, as before.
+   - **The teacher taps "Mark as taught"** (agreed label), for a lesson done on paper or on shared devices.
+   - More than half the class handing it in still counts, as before. The teacher is then asked about anyone who never opened it, as for any taught lesson.
 2. **"At once" means open at the same moment.** Today's code adds up everyone in the last 3 hours, even if they've closed it.
 3. **School hours only,** from the school's own setting (8:30 to 3:30 on weekdays unless changed), and never in a holiday. Today's code counts any time.
 4. **Only that teacher's own classes.** A leader or the school admin looking doesn't count. Today's code counts every class in the lesson.
@@ -451,6 +451,8 @@ Firebase Realtime Database in Belgium, tested on emulators only. Today's `jw-mat
 5. **Teachers don't take a register.** They only answer for students who never opened a taught lesson: Absent or Here.
    - Nobody who never opened it is sent to Mind the Gap until the teacher answers, and the prompt keeps asking.
    - Here means they count as having opened it, so at the due date they're checked like anyone who didn't finish. Absent means they aren't.
+   - **They aren't asked about a lesson that only counts because they tapped "Mark as taught".** On paper or shared devices, not opening it says nothing. So nobody who never opened it is sent, but the teacher can still mark someone Here to have them checked. If the lesson is noticed or handed in by more than half the class as well, before or after the tap, they are asked. (With a date set by hand, only being noticed by that date counts, as in point 10.)
+   - A student marked Absent who opened it before the due date is checked like anyone who opened it.
 6. **Late or changed answers.**
    - Changed to Absent after being sent: the topics from not finishing come off at once, whatever the clearing setting. Wrong answers stay.
    - A student who opened it late and was shown their own due date keeps that date, even if they're then marked Here. If they still haven't opened it, they're checked straight away.
@@ -460,16 +462,17 @@ Firebase Realtime Database in Belgium, tested on emulators only. Today's `jw-mat
 
 *Homework that was never taught*
 
-10. **If it has a due date, a student who never opened it is checked at that date,** the same as one who didn't finish, unless they're marked absent. This replaces "never opened, so never sent". The teacher isn't asked about it, but can mark someone absent before or after the date.
+10. **If it has a due date, a student who never opened it is checked at that date,** the same as one who didn't finish, unless they're marked absent. This replaces "never opened, so never sent".
+    - Teachers aren't prompted about homework, but can mark someone Absent before or after the date. The teacher decides what counts as absent for homework set over a week: Absent simply means "don't check them for this".
+    - A student who joined the class after it was set isn't checked if they never open it.
 
-*How it was built* (for J to correct)
+*How it was built* (J agreed these, 26 Dec 2026)
 - The server looks once a minute, not each time a lesson is opened as the plan said. So it's noticed at most a minute late, and a class that's already in as school starts is counted.
-- A lesson counts as homework if it wasn't taught by its due date. Taught by then, the teacher is asked instead.
+- A lesson counts as homework if it wasn't taught by its due date. Taught by then, it follows the taught rule instead (point 5).
 - The teacher isn't asked where the answer would change nothing: no due date, one from before the switch-over, a student with no level set, or an excused one.
-- The button works at any time of day, and its date counts from the tap. Taking a tap back never takes back a lesson that was noticed or handed in. Work already checked stays checked.
-- A student whose page can't reach the live database counts as in the lesson from opening it to closing it.
-- The prompt is there from the moment the lesson counts as taught. When and where it's shown is for the screens (step 6).
-- Practice questions in Mind the Gap don't come from lessons a student never opened.
+- "Mark as taught" works at any time of day, and its date counts from the tap. It counts for the Do Now, as a noticed lesson does. Taking a tap back never takes back a lesson that was noticed or handed in. Work already checked stays checked.
+
+When and where the prompt is shown is for the screens (step 6). The server has it from the moment the lesson counts as taught.
 
 **Required before switch-over** (J, 23 Dec 2026)
 - [x] **The import brings in today's default teacher permissions even if the permissions page was never saved.** Done 23 Dec 2026. Today, school 1's teachers then have "Manage students and sign-in codes" (`students`) and Mind the Gap minimums (`set:gap`); the import now gives them exactly those, and says so in its report. If the page has been saved, exactly what was saved is imported. Other schools have no defaults, as today. It needs `properties.json`, as every permission does.
@@ -493,13 +496,10 @@ Summary only; `src/u1lib/STATE.md` has J's full wording.
 ## Open (not decided)
 - **Before the live project is used: an account for each scheduled job** (J, 26 Dec 2026). On ks-learn-dev the jobs ran as Google's default compute account, which has wide permissions over the project by default. Each job should get its own account, with only what it needs. Part 2 adds a third job.
 - **Once PostgreSQL is on ks-learn-dev: check the every-minute jobs' real work** (J, 26 Dec 2026). One removes the live passes of people whose access has changed. The other, from part 2, notices taught lessons.
-- **Step 5 part 2: what J has still to settle** (put to him 26 Dec 2026, once it was built). Each is built as shown, and is easy to change.
-  - **The button's label.** The code only calls it "the button".
-  - **A lesson done wholly on paper.** Nobody opened it, so the teacher is asked about the whole class. Marking all 28 Here would send all 28 to Mind the Gap for the whole lesson at the due date. *Built:* as any taught lesson. Nobody is sent until the teacher answers, and taking the due date off avoids it.
-  - **What Absent means for homework set over a week.** Ava is ill on the day it's set and back the next day, with it due on Monday. *Built:* the teacher decides. Absent means "don't check them for this".
-  - **Marked absent, but opened it before the due date.** *Built:* checked like anyone who opened it (part 4, point 5).
-  - **Homework set before a student joined the class.** *Built:* not checked if they never open it, as for a taught lesson (point 9).
-  - **Never set or noticed, but more than half the class handed it in** (so it has an automatic date). *Built:* as a taught lesson: the teacher is asked about anyone who never opened it.
+- **Step 5 part 2: three small things to confirm** (put to J 26 Dec 2026). Each is built as shown.
+  - **A date set by hand, and only "Mark as taught" by that date.** Mr Shah sets U5-L3 for Monday, does it on paper on Tuesday and taps. Cal never opens it. *Built:* it follows the taught rule, and nobody is asked, so Cal isn't checked unless marked Here. Without the tap, Cal would be.
+  - **A student whose page can't reach the live database** counts as in the lesson from opening it to closing it.
+  - **Practice questions in Mind the Gap** don't come from lessons a student never opened.
 - **Step 5 part 4: how often pen strokes are sent.** Every 1–2 seconds is agreed; anything faster is a change for J to decide. For a class of 30 all writing without a pause, against about 1,000 writes a second for each database:
 
   | How often | Writes a second for each class | Classes at once on one database |

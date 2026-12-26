@@ -77,10 +77,11 @@ export async function dueFor(db, person, lesson) {
   return (await dueDates(db, [person], [lesson], await openedBy(db, [person.id], [lesson])))(person.id, lesson);
 }
 
-// whatever says a class has been taught a lesson takes turns, so it's written once
+// whatever says a class has been taught a lesson takes turns, so each way is written once
 export const lockTaught = (db, classId, lesson) => db.query("select pg_advisory_xact_lock(hashtextextended($1, 4))", [`taught ${classId} ${lesson}`]);
 
-// more than half the class has handed the lesson in: it counts as taught, from the moment that hand-in arrived
+// more than half the class has handed the lesson in: it counts as taught, from the moment that hand-in arrived. Recorded even
+// if the teacher has already tapped "Mark as taught", because it's more than their word (attendance.js)
 export async function noteTaught(db, classId, lesson) {
   if (!classId) return;
   await lockTaught(db, classId, lesson); // two hand-ins at once each count the other
@@ -89,7 +90,7 @@ export async function noteTaught(db, classId, lesson) {
           firsts as (select min(h.handed_in_at) as at from handins h join now_in n on n.student_id = h.student_id where upper(h.lesson_id) = $2 and not h.draft group by h.student_id)
      insert into taught (school_id, class_id, lesson_id, at, how)
      select app_school_id(), $1, $2, x.at, 'handed' from (select at, row_number() over (order by at) as n from firsts) x
-      where x.n = (select count(*) / 2 + 1 from now_in) and not exists (select 1 from taught t where t.class_id = $1 and upper(t.lesson_id) = $2)`, [classId, lesson]);
+      where x.n = (select count(*) / 2 + 1 from now_in) and not exists (select 1 from taught t where t.class_id = $1 and upper(t.lesson_id) = $2 and t.how <> 'button')`, [classId, lesson]);
 }
 
 // ---------- requests ----------
