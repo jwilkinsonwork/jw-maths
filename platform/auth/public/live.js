@@ -1,6 +1,6 @@
-// Joining a live lesson from a page (build step 5, parts 1 and 3a): for the lesson pages to copy, and used by the test page and
-// the tests. Staff: only for a live screen (Live class, Live screens, live answers, a shared board), never for a teacher just
-// reading the lesson. No words for the screen here: on() is told what happened, and the page decides what to show. What a
+// Joining a live lesson from a page (build step 5, parts 1 and 3): for the lesson pages to copy, and used by the test page and
+// the tests. Staff: for a live screen (Live class, Live screens, live answers, a shared board), or with view: false for the
+// buttons on the lesson itself (lock, bring class, show answers), which isn't a live screen. No words for the screen here: on() is told what happened, and the page decides what to show. What a
 // class's live data means (statuses, alerts) is in liveClass.js.
 //
 //   fire      Firebase's own functions: { getDatabase, ref, onValue, onDisconnect, get, set, update, serverTimestamp }
@@ -10,11 +10,23 @@
 //             the sign-in)
 //   checkIn   student: a function giving what today's payload() gives. It's asked every 15 seconds, and after changed()
 //   classes   staff: the classes picked (none: their own)
+//   view      staff: false for the lesson's own buttons only. Nothing about the students is downloaded, and it doesn't count as
+//             a live screen being open
+//   kept      { read(name), write(name, value) }: a few things to remember after a refresh. Student: in their saved work, as
+//             today (goSeen, npPull). Staff: in this browser tab's own storage (locked)
 //   times     other timings, for the tests
 //   on        (what, details):
 //     "open"    the server's reply to /live/open. Keep its classes: a student who joins one during the lesson is added there
-//     "class"   a class's live data changed: { cls (null for a student's own), value }. Staff: { here, doing, blocked, viewing,
-//               screen }, for studentsOf() in liveClass.js, at most 4 times a second
+//     "class"   staff: a class's live data changed: { cls, value: { here, doing, blocked, viewing, screen, class, to } }, for
+//               the functions in liveClass.js, at most 4 times a second
+//     "still-locked"   staff: classes that aren't picked any more and are still locked: [{ id, name, since, locked }]
+//     "lock"    student: true or false: whether their screen is locked
+//     "shown"   student: { <question>: when }: every answer shown to their class now. Always told first with none, so that
+//               nothing from their saved work is shown
+//     "go"      student: bring class: { sec, q, lab }
+//     "seen"    student: the teacher is on the way: their request for help has been seen
+//     "notepad" student: the teacher has opened this notepad of theirs, so open it here: { k }
+//     "do-now"  student: the class's Do Now was switched: when it was made. Ask for it again if it isn't the one that's showing
 //     "connected"      true or false: whether this page can reach the live database now
 //     "cant-connect"   this page can't reach the live database. Staff get { students } from the server; told once
 //     "closed"  not in any more, and not let back in
@@ -22,7 +34,11 @@
 // -> { page, leave(), now() }, and
 //   students: changed(), answers(all of them), notepad(place, a function giving the page, its label)
 //   staff:    pick(classes), look({ cls, student, notepad }, tell) -> stop(), notepads({ cls, student })
-import { cleanCheckIn, cantReach } from "./liveClass.js";
+//   staff with the controls. Each fails if it couldn't be sent, and then nothing has changed. cls: one class or a list; none
+//   given: every class that's picked
+//             lock(on, { cls, student }), bring({ sec, q, lab }, cls), show(question, on, cls), onMyWay(alert),
+//             openTheirs({ cls, student, k })
+import { cleanCheckIn, cantReach, isLocked, locksOf, shownOf, LOCK, GO, PAD } from "./liveClass.js";
 
 const TIMES = {
   away: 60_000,      // back after this long (a lid opened, the wifi back): tell the server, which knows whether it's a new visit
@@ -32,20 +48,28 @@ const TIMES = {
   redraw: 250,       // staff are told of changes at most this often
   names: 30_000,     // staff: a student who has just joined the class is looked up at most this often
   again: 15_000,     // while staff have open something that can't be shown live, its saved copy is asked for this often
+  keep: 60_000,      // a teacher's page keeps its locks going, as today
+  check: 10_000,     // a student's page looks whether a lock or a shown answer has run out, as today
+  spread: 1500,      // a class asks for its new Do Now over this long, not all at once
 };
 const TOO_LONG = 95_000; // characters: a notepad or answers over this aren't sent live. Staff are shown the last saved copy
-const PARTS = ["here", "doing", "blocked", "viewing", "screen"]; // what staff listen to. Never the answers and notepads, which are read one student at a time
+// what staff listen to. Never the answers and notepads, which are read one student at a time
+const CONTROLS = ["class", "to"], PARTS = ["here", "doing", "blocked", "viewing", "screen", ...CONTROLS];
 
 const enc = (k) => encodeURIComponent(k).replace(/\./g, "%2E"), dec = (k) => { try { return decodeURIComponent(k); } catch { return k; } }; // a question's id, as a place in the live database, and back
 const parse = (s) => { try { return JSON.parse(s); } catch { return null; } };
 
-export async function joinLive({ fire, app, post, leaving, lesson, classes, checkIn, on = () => {}, times = {} }) {
+const memory = () => { const m = new Map(); return { read: (k) => m.get(k), write: (k, v) => m.set(k, v) }; };
+
+export async function joinLive({ fire, app, post, leaving, lesson, classes, view = true, kept = memory(), checkIn, on = () => {}, times = {} }) {
   const { getDatabase, ref, onValue, onDisconnect, get, set, update, serverTimestamp } = fire;
   const T = { ...TIMES, ...times }, page = crypto.randomUUID(), ask = { lesson, page, ...(classes ? { classes } : {}) };
   let stops = [], turn = 0, lostAt = null, told = false, asking = false, lastAsked = 0, slow = null, offset = 0, names = 0;
-  let db = null, student = null, places = [], me = null, connected = false;
+  let db = null, student = null, places = [], others = [], me = null, connected = false, days = {};
   const looks = new Set(); // staff: the answers and notepads that are open on the screen
-  const stop = () => { turn++; connected = false; for (const s of stops.splice(0)) s(); for (const c of places) drop(c); clearTimeout(slow); };
+  // staff: the classes whose locks this page keeps going. others: those of them that aren't picked any more
+  const held = new Set([].concat(kept.read("locked") || []));
+  const stop = () => { turn++; connected = false; for (const s of stops.splice(0)) s(); for (const c of [...places, ...others]) drop(c); clearTimeout(slow); };
   // stop listening to a class, until it's followed again
   const drop = (c) => { for (const s of c.stops?.splice(0) ?? []) s(); for (const l of looks) if (l.cls === c.id) l.detach(); };
   const now = () => Date.now() + offset;
@@ -56,10 +80,12 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, chec
   async function again() {
     if (asking) return;
     stop();
-    if (Date.now() - lastAsked < 60_000) return on("closed", null);
+    if (Date.now() - lastAsked < 60_000) return shut(null);
     lastAsked = Date.now();
     await open();
   }
+
+  function shut(why) { heed({ cls: null, to: null }); on("closed", why); }
 
   async function open() {
     asking = true;
@@ -67,11 +93,22 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, chec
     const r = await post("/api/live/open", ask).finally(() => { asking = false; });
     if (turn !== mine) return; // left, or picked other classes, while that was being answered
     on("open", r);
-    if (!r.live) return r.ok ? undefined : on("closed", r);
-    db = getDatabase(app, r.live.database); student = !r.classes; me = r.live.me;
+    if (!r.live && r.why === "no-class") heed({ cls: null, to: null });
+    if (!r.live) return r.ok ? undefined : shut(r);
+    db = getDatabase(app, r.live.database); student = !r.classes; me = r.live.me; days = r.live;
+    if (student && places[0]?.path !== r.live.path) heed({ cls: null, to: null }); // another class: nothing the old one was sent still holds
     places = student ? [{ id: null, path: r.live.path, may: "student" }] : r.classes;
+    others = [];
+    // a class that's still locked but isn't picked any more: its lock has to be kept going, and the page goes on saying so
+    const left = [...held].filter((id) => !student && !places.some((c) => c.id === id));
+    if (left.length) {
+      const more = await post("/api/live/open", { lesson, page, classes: left }).catch(() => null);
+      if (turn !== mine) return;
+      if (more?.live) others = more.classes.map((c) => ({ ...c, other: true }));
+      else if (more && !more.ok) for (const id of left) held.delete(id); // not theirs any more
+    }
     const cutOff = () => { if (turn === mine) again(); };
-    const listen = (path, tell) => onValue(ref(db, path), (x) => { if (turn === mine) tell(x.val()); }, cutOff);
+    const listen = (path, tell, lost = cutOff) => onValue(ref(db, path), (x) => { if (turn === mine) tell(x.val()); }, lost);
 
     async function here(c) { // connected: say so (the database itself notes when it goes), then listen
       const at = { at: serverTimestamp() };
@@ -83,28 +120,38 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, chec
       } else {
         // not their class (a leader or the school admin): only let in while the teacher can see they're there. Their own: a
         // live screen is open, so 3 students in the lesson are enough for it to count as taught
+        if (!sign(c)) return;
         await onDisconnect(ref(db, sign(c))).remove();
         await set(ref(db, sign(c)), at);
       }
     }
     // a class, for staff: told once everything is in, then as it changes
     function follow(c) {
-      const value = {};
-      let waiting = PARTS.length, timer = null, first = true;
+      const value = {}, parts = view && !c.other ? PARTS : CONTROLS;
+      let waiting = parts.length, timer = null, first = true;
       const tell = () => {
-        timer = null; first = false; c.value = { ...value };
+        timer = null; c.value = { ...value };
+        if (first) {
+          // a page that opens while a class is locked keeps it going too, as today. Not one that's only viewing: their name
+          // would have to stay up in that class. A lock that has run out stays ended, whatever this page remembers
+          const locks = locksOf(c.value, now()), going = locks.on || locks.locked.length > 0;
+          if (!going) hold(c, false); else if (c.may === "run" && !c.shown) hold(c, true);
+        }
+        first = false;
+        if (held.has(c.id) && !anyLock(c)) hold(c, false); // somebody has unlocked it
+        if (c.other) return stillLocked();
         on("class", { cls: c.id, value: c.value });
         if (["here", "blocked"].some((k) => Object.keys(value[k] || {}).some((id) => !c.students.some((s) => s.id === id)))) newNames();
         for (const l of looks) if (l.cls === c.id) l.attach(c);
       };
       c.stops = [() => clearTimeout(timer)];
-      for (const part of PARTS) {
+      for (const part of parts) {
         let came = false;
         c.stops.push(listen(`${c.path}/${part}`, (v) => {
           value[part] = v;
           if (!came) { came = true; waiting--; }
           if (!waiting) timer ??= setTimeout(tell, first ? 0 : T.redraw);
-        }));
+        }, c.other ? () => { if (turn === mine) hold(c, false); } : cutOff));
       }
     }
     // someone has joined a class since it was opened: the live database holds no names, so ask the server for them
@@ -125,7 +172,7 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, chec
       if (!s.val()) {
         if (connected) on("connected", false);
         connected = false; lostAt ??= Date.now();
-        for (const c of places) if (c.shown && listening.delete(c.path)) drop(c); // their name went too: it has to be up again before they listen
+        for (const c of [...places, ...others]) if (c.shown && listening.delete(c.path)) drop(c); // their name went too: it has to be up again before they listen
         return;
       }
       clearTimeout(slow);
@@ -133,24 +180,50 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, chec
       lostAt = null;
       if (student && listening.size && away >= T.away) { stop(); return open(); }
       try {
-        for (const c of places) {
+        for (const c of [...places, ...others]) {
           await here(c);
           if (turn !== mine) return;
           if (listening.has(c.path)) continue;
           listening.add(c.path);
-          if (student) stops.push(listen(`${c.path}/class`, (v) => on("class", { cls: null, value: v }))); else follow(c);
+          if (student) stops.push(listen(`${c.path}/class`, (v) => heed({ cls: v })), listen(`${c.path}/to/${me}`, (v) => heed({ to: v })));
+          else follow(c);
         }
       } catch { return cutOff(); }
       connected = true;
       on("connected", true);
-      if (student) sayAll();
+      if (student) sayAll(); else keep();
     }));
-    if (student) { const t = setInterval(beat, T.heartbeat); stops.push(() => clearInterval(t)); }
+    const t = student ? setInterval(beat, T.heartbeat) : setInterval(keep, T.keep);
+    stops.push(() => clearInterval(t));
+    if (!student) stillLocked();
     slow = setTimeout(async () => {
       if (told || listening.size) return;
       told = true; // once: it doesn't keep asking. It goes on trying the live database by itself, and clears this if it gets in
       on("cant-connect", await post("/api/live/cant-connect", ask));
     }, T.patience);
+  }
+
+  // ---------- a student: what their teacher has set ----------
+
+  // set: what's in the class's own place, and in this student's. told: what the page was last told
+  const from = { cls: null, to: null, lock: false, shown: "{}", seen: null, doNow: undefined, timer: null };
+  function heed(news = {}) {
+    Object.assign(from, news);
+    const { cls, to } = from, t = now(), tell = (what, x) => ofPage(() => on(what, x));
+    const once = (name, at, longest) => typeof at === "number" && Math.abs(t - at) < longest && kept.read(name) !== at && (kept.write(name, at), true); // even after a refresh
+    const lock = isLocked(cls, to, t), shown = shownOf(cls, t);
+    if (lock !== from.lock) { from.lock = lock; tell("lock", lock); }
+    if (JSON.stringify(shown) !== from.shown) { from.shown = JSON.stringify(shown); tell("shown", shown); }
+    if (cls?.go && once("goSeen", cls.go.at, GO)) tell("go", { sec: cls.go.sec || "", q: cls.go.q || "", lab: cls.go.lab });
+    if (to?.pad && once("npPull", to.pad.at, PAD)) tell("notepad", { k: to.pad.k });
+    const asked = said.check?.help?.at;
+    if (asked && to?.seen >= asked && from.seen !== asked) { from.seen = asked; tell("seen"); }
+    if (cls?.doNow && cls.doNow !== from.doNow) setTimeout(() => tell("do-now", cls.doNow), Math.random() * T.spread);
+    from.doNow = cls?.doNow;
+    // look again when the next lock or shown answer runs out, whatever the live database does
+    clearTimeout(from.timer);
+    const ends = [cls?.lock?.at + LOCK, to?.lock?.at + LOCK, ...Object.values(cls?.shown || {}).map((x) => x.until)].filter((x) => x > t);
+    if (ends.length) from.timer = setTimeout(heed, Math.min(T.check, ...ends.map((x) => x - t + 5)));
   }
 
   // ---------- a student: saying what they're doing ----------
@@ -166,6 +239,7 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, chec
     if (fresh || said.answers?.waiting) sendAnswers();
     for (const [place, pad] of said.pads) if (fresh || pad.waiting) sendPad(place);
     if (fresh) quietly(tidy());
+    heed(); // whether the request for help they still have has been seen
   }
   // check-ins from pages of theirs that have closed (a refresh leaves one each time)
   async function tidy() {
@@ -221,13 +295,97 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, chec
 
   // ---------- staff: which classes, and one student's work ----------
 
-  const sign = (c) => `${c.path}/${c.shown ? "viewing" : "screen"}/${me}/${page}`; // "a live screen is open", or "[name] is viewing"
-  async function takeDown() {
+  // "[name] is viewing", or "a live screen is open" (not for the lesson's own buttons, or for a class that's only still locked)
+  const sign = (c) => (c.shown ? `${c.path}/viewing/${me}/${page}` : view && !c.other ? `${c.path}/screen/${me}/${page}` : null);
+  async function takeDown(those = [...places, ...others]) {
     if (!db || !connected) return;
-    for (const c of places) { await quietly(onDisconnect(ref(db, sign(c))).cancel()); await quietly(set(ref(db, sign(c)), null)); }
+    for (const c of those.filter(sign)) { await quietly(onDisconnect(ref(db, sign(c))).cancel()); await quietly(set(ref(db, sign(c)), null)); }
   }
   const saved = async (cls, who, notepad) => post("/api/live/saved", { lesson, cls, student: who, ...(notepad === undefined ? {} : { notepad }) });
   const classOf = (cls) => { const c = places.find((x) => x.id === cls); if (!c) throw new Error("That class isn't picked."); return c; };
+
+  // ---------- staff: the controls ----------
+
+  // the classes a control goes to: only those picked where they have the controls, and only while this page is connected, so
+  // that nothing is sent later than the teacher pressed it
+  function reach(cls, also = []) {
+    const those = cls === undefined ? places.filter((c) => c.may === "run") : [].concat(cls).map((id) => also.find((c) => c.id === id) || classOf(id));
+    if (!those.length || those.some((c) => c.may !== "run")) throw new Error("view-only");
+    if (!connected || those.some((c) => !c.value)) throw new Error("not-connected");
+    return those;
+  }
+  const send = (updates) => update(ref(db), updates); // all of it or none
+
+  // Locks. While this page has a class locked it says so every minute. If the page goes, the class unlocks by itself
+  const anyLock = (c) => !!c.value?.class?.lock || Object.values(c.value?.to || {}).some((x) => x.lock);
+  function hold(c, yes) {
+    if (yes === held.has(c.id)) return;
+    if (yes) held.add(c.id); else held.delete(c.id);
+    kept.write("locked", [...held]);
+    if (yes || !others.includes(c)) return;
+    others = others.filter((x) => x !== c); // it isn't picked, and now it isn't locked either: nothing more to do with it
+    drop(c);
+    quietly(takeDown([c]));
+    stillLocked();
+  }
+  function keep() {
+    if (!connected) return;
+    for (const c of [...places, ...others]) {
+      if (!held.has(c.id) || !c.value) continue;
+      const at = serverTimestamp(), going = {};
+      if (c.value.class?.lock) going[`${c.path}/class/lock/at`] = at;
+      for (const [id, x] of Object.entries(c.value.to || {})) if (x.lock) going[`${c.path}/to/${id}/lock/at`] = at;
+      if (Object.keys(going).length) quietly(send(going)); // refused if somebody has unlocked it just now
+    }
+  }
+  let toldLocked = "[]";
+  function stillLocked() {
+    const list = others.filter((c) => c.value && anyLock(c)).map((c) => ({ id: c.id, name: c.name, since: c.value.class?.lock?.since ?? null, locked: locksOf(c.value, now()).locked }));
+    if (JSON.stringify(list) === toldLocked) return;
+    toldLocked = JSON.stringify(list);
+    on("still-locked", list);
+  }
+
+  const controls = {
+    // Every screen in the class, or one student's: locked on their own, or left unlocked while the class is locked. Locking or
+    // unlocking the class starts afresh, so single students go back with everyone. Works for a class that's still locked too
+    async lock(yes, { cls, student: who } = {}) {
+      const those = reach(cls, others), updates = {}, at = serverTimestamp();
+      if (who && those.length !== 1) throw new Error("Which class is the student in?");
+      for (const c of those) {
+        if (who) updates[`${c.path}/to/${who}/lock`] = yes === locksOf(c.value, now()).on ? null : { on: yes, at };
+        else {
+          updates[`${c.path}/class/lock`] = yes ? { since: at, at } : null;
+          for (const [id, x] of Object.entries(c.value.to || {})) if (x.lock) updates[`${c.path}/to/${id}/lock`] = null;
+        }
+      }
+      await send(updates);
+      if (yes && Object.values(updates).some(Boolean)) for (const c of those) hold(c, true);
+    },
+    // takes every screen to a part of the lesson (sec) or a question (q). lab: its name, for the message they see
+    async bring({ sec = "", q = "", lab }, cls) {
+      await send(Object.fromEntries(reach(cls).map((c) => [`${c.path}/class/go`, { sec, q, lab, at: serverTimestamp() }])));
+    },
+    // Shows an answer to the class, or hides it again. As today, voting that's closed is "L" and the question, and a We do
+    // answer is "W" and the question. It stays until it's hidden or school ends, or midnight once school has ended (or there's none)
+    async show(question, yes = true, cls) {
+      // it must reach only the class it's meant for, so with several classes and none picked the page has to ask which
+      if (cls === undefined && !ask.classes && places.length > 1) throw new Error("pick");
+      const those = reach(cls), go = () => send(Object.fromEntries(those.map((c) => [`${c.path}/class/shown/${enc(question)}`,
+        yes ? { at: serverTimestamp(), until: days.ends > now() ? days.ends : days.until } : null])));
+      try { await go(); } catch (e) {
+        if (!yes) throw e;
+        const r = await post("/api/live/open", { lesson, page, classes: those.map((c) => c.id) }); // school may have ended, or its hours changed, since this page asked
+        if (!r.live) throw e;
+        days = r.live;
+        await go();
+      }
+    },
+    // "On my way", or the ✕: the student is told they've been seen. alert: one of alertsOf()'s requests for help
+    async onMyWay({ student: s, at }) { await send({ [`${reach(s.cls)[0].path}/to/${s.id}/seen`]: at }); },
+    // opens one of a student's notepads on their own screen
+    async openTheirs({ cls, student: who, k }) { await send({ [`${reach(cls)[0].path}/to/${who}/pad`]: { k, at: serverTimestamp() } }); },
+  };
 
   const staff = {
     // other classes instead. The ones left are no longer told that anyone is there
@@ -293,9 +451,10 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, chec
 
   const bye = () => leaving("/api/live/close", { lesson, page });
   if (leaving) addEventListener("pagehide", bye);
+  ofPage(() => on("shown", {})); // before anything else: an answer in their saved work was shown to them once, and may not be now
   await open();
   return {
-    page, now, ...students, ...staff,
+    page, now, ...students, ...staff, ...controls,
     async leave() {
       if (student === false) await takeDown();
       if (student && connected) {
@@ -304,7 +463,7 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, chec
       }
       stop();
       looks.clear();
-      clearTimeout(said.soon);
+      clearTimeout(said.soon); clearTimeout(from.timer);
       for (const pad of said.pads.values()) clearTimeout(pad.timer);
       if (!leaving) return;
       removeEventListener("pagehide", bye);

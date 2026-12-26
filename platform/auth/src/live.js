@@ -36,8 +36,8 @@ export function makeLive({ database, url, wait = 3000, rest = 30_000 }) {
     url,
     lessonAt,
 
-    // pass: { until, in } for a student, { until, staff, run: [class], watch: [class] } for staff (the school admin has
-    // both for a class they don't teach)
+    // pass: { until, in } for a student, { until, ends, staff, run: [class], watch: [class] } for staff (the school admin has
+    // both for a class they don't teach. ends: when school ends today, or null)
     // classes: where they'll have live data. fresh: replace any pass they have; otherwise add these classes to it
     // was: an older pass of theirs to remove, { uid, day }
     async givePass({ school, day, uid, person, pass, classes, lesson, fresh, was }) {
@@ -46,7 +46,7 @@ export function makeLive({ database, url, wait = 3000, rest = 30_000 }) {
       for (const cls of classes) updates[`${folder(school, day)}/places/${person}/${cls}/${lesson}`] = true;
       if (fresh) updates[at] = { ...pass, ...(pass.run ? { run: all(pass.run), watch: all(pass.watch) } : {}) };
       else {
-        updates[`${at}/until`] = pass.until;
+        updates[`${at}/until`] = pass.until; updates[`${at}/ends`] = pass.ends ?? null;
         for (const kind of ["run", "watch"]) for (const cls of classes) updates[`${at}/${kind}/${cls}`] = pass[kind]?.includes(cls) || null;
       }
       if (was && (was.uid !== uid || was.day !== day)) updates[`${folder(school, was.day)}/pass/${was.uid}`] = null;
@@ -74,6 +74,11 @@ export function makeLive({ database, url, wait = 3000, rest = 30_000 }) {
     // this student's page can't connect. gone: and now it has closed, which the live database can't notice for itself
     async blocked({ school, cls, lesson, student, at, gone = null }) {
       await write({ [`days/${dayOf(at)}/${school}`]: true, [`${lessonAt(school, dayOf(at), cls, lesson)}/blocked/${student}`]: { at, gone } });
+    },
+
+    // this class's Do Now for the lesson was switched: pages that have the lesson open are told at once
+    async doNow({ school, cls, lesson, made, at }) {
+      await write({ [`days/${dayOf(at)}/${school}`]: true, [`${lessonAt(school, dayOf(at), cls, lesson)}/class/doNow`]: made });
     },
 
     // whether this member of staff is shown as viewing the class's lesson now
@@ -110,7 +115,7 @@ export function makeLive({ database, url, wait = 3000, rest = 30_000 }) {
       return cleared;
     },
 
-    // Call these after the database rows are gone, as with files.js. Steps 6 and 7 call them. Whatever parts 3b, 3c and 4 of
+    // Call these after the database rows are gone, as with files.js. Steps 6 and 7 call them. Whatever parts 3c and 4 of
     // step 5 store about a student outside these places must be added here.
     async deleteStudentLive(school, student) {
       if (!/^s[a-z0-9]{8}$/.test(student || "")) throw new Error("Which student's live data?");

@@ -7,7 +7,7 @@
 //   schools/<school>/<day>/                 a day is a day in London: "2026-12-26"
 //     pass/<account>                        who may do what until when (server only: no browser reads or writes one)
 //        until, and for a student: in (their class); for staff: staff (their id), run/<class> (has the controls),
-//        watch/<class> (doesn't teach it, so must be shown as viewing)
+//        watch/<class> (doesn't teach it, so must be shown as viewing), ends (when school ends today, if it's still to come)
 //     places/<student or staff id>/...      where someone's live data is, for tidying up (server only)
 //     live/<class>/<lesson>/
 //        here/<student>/<page>              the student's page is open and connected: { at, gone }. It says so again every 15 seconds
@@ -15,15 +15,22 @@
 //        blocked/<student>                  the student's page said it can't connect: { at, gone } (the server writes it for them)
 //        students/<student>/answers         their answers so far: { at, data }, or { at, long } if there's too much to send
 //        students/<student>/notepad/<place> each of their notepad pages: the same, and its label
-//        class/...                          from the teacher to the whole class: the lock, bring class, shown answers
-//        to/<student>/...                   from the teacher to one student: "On my way", marking
+//        class/                             from the teacher to the whole class
+//           lock                            every screen is locked: { since, at }. It lasts 2½ minutes past "at", which the teacher's page moves on
+//           go                              bring class: { sec or q, lab, at }
+//           shown/<question>                an answer that's shown, or voting that's closed: { at, until }
+//           doNow                           when the class's Do Now was last switched (written by the server only)
+//        to/<student>/                      from the teacher to one student, who can't see anyone else's
+//           lock                            locked on their own (on: true), or left unlocked while the class is locked: { on, at }
+//           seen                            "On my way": the time on the request for help that the teacher has seen
+//           pad                             open this notepad on their screen: { k, at }
 //        viewing/<staff>/<page>             a leader on a learning walk, or the school admin, looking at a class they don't teach
 //        screen/<staff>/<page>              one of the class's own teachers has a live screen open (Live class, Live screens, live
 //                                           answers or a shared board)
 //
-// A class's staff read here, doing, blocked, viewing and screen whole. Answers and notepads can only be read one student at
-// a time, so that no page downloads a whole class's by mistake.
-// Nothing can be put in class and to yet: part 3b opens each control there by name.
+// A class's staff read everything but students whole. Answers and notepads can only be read one student at a time, so that no
+// page downloads a whole class's by mistake.
+// class and to are the controls. Only someone with the controls for that class (run) can write there, and only what's named.
 
 const at = "root.child('schools/' + $school + '/' + $day)";
 const pass = `${at}.child('pass/' + auth.uid)`;
@@ -54,6 +61,14 @@ const work = (more = {}, also = "") => ({
   at: { ".validate": now }, data: { ".validate": text(95000) }, long: { ".validate": yes }, ...more, $other: no,
 });
 const seen = either(run, watching); // the class's staff
+// one of the teacher's controls: only what's named in it, all of it, and only from someone with the controls
+const control = (parts, needs = Object.keys(parts), also = "") => ({
+  ".write": run, ".validate": `${also}newData.hasChildren([${needs.map((k) => `'${k}'`).join(", ")}])`,
+  ...Object.fromEntries(Object.entries(parts).map(([k, v]) => [k, { ".validate": v }])), $other: no,
+});
+// how long a shown answer stays: until school ends today, or until midnight if it has ended or there's no school today
+const ends = `${pass}.child('ends')`;
+const stays = `newData.val() === (${ends}.isNumber() && ${ends}.val() > now ? ${ends}.val() : ${pass}.child('until').val())`;
 // "I'm here", from one page of a member of staff's: only while someone is there, so it goes when the page does
 const staffPage = (may) => ({ $staff: { $page: {
   ".write": `${may} && ${pass}.child('staff').val() === $staff`,
@@ -94,8 +109,16 @@ export const rules = {
       answers: work(),
       notepad: { $place: work({ label: { ".validate": text(80) } }, "$place.length <= 180 && ") },
     } },
-    class: { ".read": either(inClass, run, watching) },
-    to: { $student: { ".read": either(me, run, watching) } },
+    class: { ".read": either(inClass, run, watching),
+      lock: control({ since: `${now} || newData.val() === data.val()`, at: now }),
+      go: control({ sec: text(16), q: text(60), lab: text(80), at: now }, ["lab", "at"]),
+      shown: { $q: control({ at: now, until: stays }, undefined, "$q.length <= 60 && ") },
+    },
+    to: { ".read": seen, $student: { ".read": me,
+      lock: control({ on: bool, at: now }),
+      seen: { ".write": run, ".validate": "newData.isNumber() && newData.val() <= now + 60000" },
+      pad: control({ k: text(60), at: now }),
+    } },
     viewing: { ".read": seen, ...staffPage(watch) },
     screen: { ".read": seen, ...staffPage(teaches) },
   } } } } } },

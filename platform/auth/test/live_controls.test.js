@@ -1,0 +1,448 @@
+// The teacher's controls (build step 5, part 3b): the pages' own live code (public/live.js) for a teacher and their students,
+// against the live database's rules and the real server. Who may use each control is tried against the rules themselves in
+// live_rules.test.js. Timings are shortened, and shown answers are tried at their real times of day on a school day to come.
+import { test, before, after, afterEach } from "node:test";
+import assert from "node:assert/strict";
+import * as firebase from "firebase/database";
+import { start, liveDb } from "./harness.js";
+import { peopleOf, pagesOf, closeBrowsers, until, rest } from "./live_people.js";
+import { joinLive } from "../public/live.js";
+import { studentsOf, alertsOf, answeredOf, locksOf, shownOf, isLocked, viewersOf, LOCK, GO, PAD } from "../public/liveClass.js";
+import { dayOf, endOfSchoolDay, inSchoolHours } from "../src/london.js";
+import { removeMarked } from "../src/live.js";
+
+let t, p, c8, c7, join, shift = 0;
+const open = [];
+before(async () => {
+  t = await start({ now: () => Date.now() + shift });
+  const { a, b } = t.data, is = peopleOf(t);
+  c8 = a.classes.c8.id; c7 = a.classes.c7.id;
+  const second = (await t.admin.query("insert into staff (school_id, name, role) values ('testa', 'Test Teacher A2', 'teacher') returning *")).rows[0];
+  await t.admin.query("delete from class_staff where school_id = 'testa' and staff_id = $1", [a.admin.id]); // the admin teaches nobody
+  // the teacher has 8X2 and 7Y1. The second teacher shares 8X2
+  for (const [cls, who] of [[c7, a.teacher.id], [c8, second.id]]) await t.admin.query("insert into class_staff (school_id, class_id, staff_id) values ('testa', $1, $2) on conflict do nothing", [cls, who]);
+  p = { ada: await is.student("acode001xx"), bram: await is.student("acode002xx"), gia: await is.student("acode007xx"), kai: await is.student("bcode001xx"),
+    teacher: await is.staff(a.teacher), second: await is.staff(second), head: await is.staff(a.admin), leader: await is.staff(a.leader), teacherB: await is.staff(b.teacher, "testb") };
+  await p.head.api("/live/settings/change", { values: { leaderWalk: true } });
+  join = pagesOf({ p, open, joinLive, firebase, shift: () => shift });
+});
+afterEach(async () => { shift = 0; for (const l of open.splice(0)) await l.leave(); await liveDb.ref("schools").set(null); await t.admin.query("delete from live_passes"); });
+after(async () => { await closeBrowsers(); if (t) await t.stop(); });
+
+const at = (cls, what = "") => `schools/testa/${dayOf(Date.now() + shift)}/live/${cls}/U1-L1${what && `/${what}`}`;
+const value = async (path) => (await liveDb.ref(path).get()).val();
+const doing = (more) => ({ vis: "visible", focus: true, idle: 0, sec: "Practice", r: "0", w: "0", np: {}, help: null, ...more });
+const student = (who, more = {}) => join(who, { doing: doing(), ...more });
+const staff = async (who, ...classes) => { const l = await join(who, classes.length ? { classes } : {}); await until(() => l.last("class", classes[0]), `${who} is in`); return l; };
+const sees = (l, cls = c8) => l.last("class", cls).value;
+const is = (l, locked, what) => until(() => (l.last("lock") ?? false) === locked, what);
+const storage = () => { const m = new Map(); return { read: (k) => m.get(k), write: (k, v) => m.set(k, v), m }; };
+const settled = () => rest(150);
+
+// ---------- the lock ----------
+
+test("lock: every screen in the class and no other's, a student who opens the lesson later, and one who refreshes; then unlocked", async () => {
+  const [ada, gia, kai, teacher] = [await student("ada"), await student("gia"), await student("kai"), await staff("teacher", c8)];
+  await teacher.lock(true);
+  await is(ada, true, "Ada's screen locks");
+  await until(() => locksOf(sees(teacher), teacher.now()).on, "the teacher's screen says so");
+  assert.ok(Math.abs(locksOf(sees(teacher), teacher.now()).since - teacher.now()) < 5000, "and since when");
+  const [late, again] = [await student("bram"), await student("ada")];
+  await is(late, true, "Bram opens it later"); await is(again, true, "Ada refreshes: no way round it");
+  await settled();
+  assert.deepEqual([gia.count("lock"), kai.count("lock")], [0, 0], "nothing for 7Y1, or for the other school's 8X2");
+  await teacher.lock(false);
+  for (const l of [ada, late, again]) await is(l, false, "unlocked");
+  assert.equal(await value(at(c8, "class/lock")), null);
+});
+
+test("lock: both classes when both are picked, for a lesson taught together", async () => {
+  const [ada, gia, teacher] = [await student("ada"), await student("gia"), await staff("teacher", c8, c7)];
+  await until(() => teacher.last("class", c7), "both in");
+  await teacher.lock(true);
+  await is(ada, true, "8X2"); await is(gia, true, "7Y1");
+  await teacher.lock(false, { cls: c7 });
+  await is(gia, false, "7Y1 only"); await settled();
+  assert.equal(ada.last("lock"), true);
+});
+
+test("lock: one student on their own, one left unlocked while the class is locked, and starting afresh with the whole class", async () => {
+  const [ada, bram, teacher] = [await student("ada"), await student("bram"), await staff("teacher", c8)], one = (who) => ({ cls: c8, student: who });
+  const locks = () => { const { on, locked, unlocked } = locksOf(sees(teacher), teacher.now()); return [on, locked, unlocked]; };
+  await teacher.lock(true, one("satest001"));
+  await is(ada, true, "Ada only"); await settled();
+  assert.deepEqual([bram.count("lock"), locks()], [0, [false, ["satest001"], []]]);
+  assert.doesNotMatch(JSON.stringify(bram.said), /satest001/, "Bram's page isn't told about Ada");
+  await teacher.lock(true);
+  await is(bram, true, "the class"); await settled();
+  assert.deepEqual(locks(), [true, [], []], "Ada is locked with everyone, not on her own");
+  await teacher.lock(false, one("satest001"));
+  await is(ada, false, "Ada carries on"); await settled();
+  assert.deepEqual([bram.last("lock"), locks()], [true, [true, [], ["satest001"]]]);
+  await teacher.lock(true, one("satest001"));
+  await is(ada, true, "back with everyone"); await settled();
+  assert.deepEqual(locks(), [true, [], []]);
+  await teacher.lock(false, one("satest001")); await is(ada, false, "carries on again"); await settled();
+  await teacher.lock(true); await is(ada, true, "locking the class again starts afresh");
+  await teacher.lock(false); await is(ada, false, "and so does unlocking it"); await is(bram, false, "Bram too");
+});
+
+test("lock: the teacher's page keeps it going; when that page closes it ends by itself, on every student's page", async () => {
+  const ada = await student("ada"), teacher = await join("teacher", { classes: [c8], times: { keep: 60 } });
+  await until(() => teacher.last("class", c8), "in");
+  await teacher.lock(true); await is(ada, true, "locked");
+  const first = await value(at(c8, "class/lock"));
+  await until(async () => (await value(at(c8, "class/lock/at"))) > first.at, "kept going");
+  assert.equal(await value(at(c8, "class/lock/since")), first.since, "since the same time");
+  await teacher.leave();
+  await settled();
+  const last = await value(at(c8, "class/lock/at"));
+  await rest(200);
+  assert.equal(await value(at(c8, "class/lock/at")), last, "nobody is keeping it going now");
+  assert.equal(ada.last("lock"), true, "it lasts a while longer");
+  assert.equal(LOCK, 150_000, "2½ minutes, as today");
+  await liveDb.ref(at(c8, "class/lock/at")).set(Date.now() - LOCK + 300);
+  await settled();
+  assert.equal(ada.last("lock"), true);
+  await is(ada, false, "then it ends");
+});
+
+test("lock: changing class. The first class stays locked and the screen keeps saying so, even after a refresh; the new one isn't locked", async () => {
+  const kept = storage(), [ada, gia] = [await student("ada"), await student("gia")];
+  const go = async (classes) => { const l = await join("teacher", { classes, kept, times: { keep: 60 } }); await until(() => l.last("class", classes[0]), "in"); return l; };
+  let teacher = await go([c8]);
+  await teacher.lock(true); await is(ada, true, "8X2 is locked");
+  const { since } = await value(at(c8, "class/lock"));
+  await teacher.pick([c7]);
+  const still = [{ id: c8, name: "8X2", since, locked: [] }];
+  await until(() => teacher.last("still-locked")?.length, "the screen says 8X2 is still locked");
+  assert.deepEqual(teacher.last("still-locked"), still);
+  const goes = async () => { const was = await value(at(c8, "class/lock/at")); await until(async () => (await value(at(c8, "class/lock/at"))) > was, "8X2's lock is kept going"); };
+  await goes();
+  await until(() => teacher.last("class", c7), "looking at 7Y1");
+  assert.deepEqual([gia.count("lock"), locksOf(sees(teacher, c7), teacher.now()).on, ada.last("lock")], [0, false, true]);
+  assert.equal(await value(at(c8, "screen")), null, "8X2 has no live screen open any more");
+  await assert.rejects(teacher.bring({ sec: "p1", lab: "L.O.1" }, c8), /isn't picked/, "the lock is all that's left there");
+  await teacher.leave();
+  teacher = await go([c7]); // a refresh
+  await until(() => teacher.last("still-locked")?.length, "it still says so after a refresh");
+  await goes();
+  await teacher.lock(false, { cls: c8 });
+  await is(ada, false, "unlocked from there");
+  await until(() => teacher.last("still-locked").length === 0, "and the screen stops saying so");
+  assert.deepEqual(kept.read("locked"), []);
+  // back on 8X2, locked again, then to both: it's picked, so it isn't listed as left behind
+  await teacher.pick([c8]); await until(() => teacher.said.at(-1)[1]?.cls === c8, "8X2"); await teacher.lock(true);
+  await teacher.pick([c8, c7]); await until(() => locksOf(teacher.last("class", c8)?.value, teacher.now()).on, "8X2, locked"); await settled();
+  assert.deepEqual([teacher.last("still-locked"), gia.count("lock")], [[], 0]);
+});
+
+test("lock: two teachers with one class. Both screens show it, and either can unlock it for good", async () => {
+  const ada = await student("ada"), one = await join("teacher", { classes: [c8], times: { keep: 60 } }), two = await staff("second", c8);
+  await until(() => one.last("class", c8), "in");
+  await one.lock(true); await is(ada, true, "locked");
+  await until(() => locksOf(sees(two), two.now()).on, "the second teacher's screen says so");
+  await two.lock(false); await is(ada, false, "unlocked");
+  await rest(300); // the first teacher's page would have said "still locked" 5 times by now
+  assert.deepEqual([ada.last("lock"), await value(at(c8, "class/lock"))], [false, null]);
+});
+
+test("lock: a teacher's page that opens while the class is locked keeps it going too, as today", async () => {
+  const ada = await student("ada"), one = await staff("teacher", c8);
+  await one.lock(true); await is(ada, true, "locked"); await one.leave();
+  const was = await value(at(c8, "class/lock/at"));
+  const again = await join("teacher", { classes: [c8], times: { keep: 60 } });
+  await until(async () => (await value(at(c8, "class/lock/at"))) > was, "kept going");
+  await until(() => again.last("class", c8), "in"); await again.lock(false); await is(ada, false, "and can unlock it");
+});
+
+test("lock: one that has run out isn't started again by a refresh, for a class that's picked or one that was left", async () => {
+  for (const picked of [c8, c7]) {
+    const kept = storage(), ada = await student("ada");
+    kept.write("locked", [c8]);
+    await liveDb.ref(at(c8, "class/lock")).set({ since: Date.now() - LOCK - 5000, at: Date.now() - LOCK - 5000 });
+    const teacher = await join("teacher", { classes: [picked], kept, times: { keep: 40 } });
+    await until(() => teacher.last("class", picked), "in"); await until(() => !kept.read("locked").length, "forgotten"); await settled();
+    assert.deepEqual([ada.count("lock"), teacher.count("still-locked")], [0, 0]);
+    for (const l of open.splice(0)) await l.leave();
+    await liveDb.ref("schools").set(null); await t.admin.query("delete from live_passes");
+  }
+});
+
+test("lock: the live database is out of reach for a moment while changing class: the first class isn't forgotten", async () => {
+  const kept = storage(), ada = await student("ada"), teacher = await join("teacher", { classes: [c8], kept });
+  await until(() => teacher.last("class", c8), "in"); await teacher.lock(true); await is(ada, true, "locked");
+  const was = t.live.givePass;
+  t.live.givePass = async (x) => { if (x.classes.includes(c8)) throw new Error("out of reach"); return was(x); };
+  try { await teacher.pick([c7]); } finally { t.live.givePass = was; }
+  await settled();
+  assert.deepEqual(kept.read("locked"), [c8]);
+});
+
+// ---------- bring class ----------
+
+test("bring class: everyone in the class once, not again after a refresh, and nobody in another class", async () => {
+  const kept = storage(), [ada, gia, kai, teacher] = [await student("ada", { kept }), await student("gia"), await student("kai"), await staff("teacher", c8)];
+  await teacher.bring({ sec: "practice", lab: "Practice" });
+  await until(() => ada.last("go"), "taken there");
+  assert.deepEqual(ada.last("go"), { sec: "practice", q: "", lab: "Practice" });
+  await ada.leave();
+  const again = await student("ada", { kept }), bram = await student("bram");
+  await until(() => bram.last("go"), "Bram opens it a moment later: he's taken there too, as today");
+  await settled();
+  assert.deepEqual([again.count("go"), ada.count("go"), gia.count("go"), kai.count("go")], [0, 1, 0, 0]);
+  await teacher.bring({ q: "tp-gold-1", lab: "Gold Q1" });
+  await until(() => again.last("go")?.q === "tp-gold-1", "a second time, to a question");
+  await liveDb.ref(at(c8, "class/go/at")).set(Date.now() - GO - 1000);
+  const late = await student("bram"); await until(() => late.last("connected"), "in"); await settled();
+  assert.deepEqual([late.count("go"), GO], [0, 90_000], "not after 90 seconds");
+});
+
+// ---------- shown answers ----------
+
+const HOUR = 36e5, MIN = 6e4;
+// moves the test's clock to a time on the next such day (3: Wednesday, 6: Saturday), which is always still to come
+function clockTo(time, weekday = 3) {
+  let d = Date.now() + 24 * HOUR;
+  while (new Date(`${dayOf(d)}T12:00:00Z`).getUTCDay() !== weekday) d += 24 * HOUR;
+  const noon = Date.parse(`${dayOf(d)}T12:00:00Z`), [h, m] = time.split(":").map(Number);
+  const off = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "2-digit", hourCycle: "h23" }).format(noon)) - 12;
+  shift = noon + (h - 12 - off) * HOUR + m * MIN - Date.now();
+}
+const SHOWN = { mcRev: { q3: 1 } }; // what a page that was shown Q3's answer keeps in the student's saved work
+// what a page shows: today's page starts from its saved work, then does what it's told
+const answersOn = (l, savedWork = {}) => Object.keys(l.said.filter(([w]) => w === "shown").reduce((_, [, x]) => x, savedWork.mcRev || {}));
+
+test("J's two cases: 8X2 is shown Q3's answer at 9:10. 8X1 does the lesson at 1pm and doesn't see it; an 8X2 student at 7pm doesn't either", async () => {
+  // (7Y1 stands in for 8X1: the same teacher's other class, doing the same lesson)
+  clockTo("09:10");
+  const ada = await student("ada"), other = await student("gia"), teacher = await staff("teacher", c8);
+  await teacher.show("q3");
+  await until(() => answersOn(ada).includes("q3"), "8X2 sees it at 9:10");
+  await settled();
+  assert.deepEqual(answersOn(other), [], "a student in the other class with the lesson open at the time doesn't");
+  const { until: ends } = await value(at(c8, "class/shown/q3"));
+  assert.equal(ends, opened(teacher).ends);
+  assert.equal(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", timeStyle: "short" }).format(ends), "15:30", "it's shown until the end of the school day");
+  for (const l of open.splice(0)) await l.leave();
+
+  clockTo("13:00");
+  const [gia, teacher1, bram] = [await student("gia"), await staff("teacher", c7), await student("bram")];
+  await until(() => gia.last("connected"), "in"); await settled();
+  assert.deepEqual([answersOn(gia), shownOf(sees(teacher1, c7).class, teacher1.now())], [[], {}], "1pm: the other class doesn't see it, and its teacher's screen says it isn't shown");
+  await until(() => answersOn(bram).includes("q3"), "1pm: 8X2 still does");
+  assert.equal(await p.gia.read(at(c8, "class/shown")), false, "nor can a changed page in the other class read it");
+  for (const l of open.splice(0)) await l.leave();
+
+  clockTo("19:00");
+  const evening = await student("ada");
+  await until(() => evening.last("connected"), "in"); await settled();
+  assert.ok(await value(at(c8, "class/shown/q3")), "(it isn't cleared until midnight)");
+  assert.deepEqual([answersOn(evening), answersOn(evening, SHOWN)], [[], []], "7pm: not from the live lesson, and not from their own saved work");
+});
+const opened = (l) => l.last("open").live;
+
+test("a shown answer goes from an open page at the moment school ends, or when the teacher hides it", async () => {
+  clockTo("15:30"); shift -= 1500;
+  const ada = await student("ada"), teacher = await staff("teacher", c8);
+  await teacher.show("q3"); await teacher.show("Lq4"); await teacher.show("Wwd0-1");
+  await until(() => answersOn(ada).length === 3, "all three, by the names today's page gives them");
+  await teacher.show("Lq4", false);
+  await until(() => answersOn(ada).join() === "Wwd0-1,q3" || answersOn(ada).join() === "q3,Wwd0-1", "one hidden again");
+  await until(() => answersOn(ada).length === 0, "15:30: gone, with the page still open");
+  assert.deepEqual(shownOf(sees(teacher).class, teacher.now()), {}, "on the teacher's screen too");
+});
+
+for (const [when, weekday, holiday] of [["16:00", 3], ["11:00", 6], ["11:00", 3, true]]) {
+  test(`shown at ${when} ${holiday ? "in a holiday" : weekday === 6 ? "on a Saturday" : "after school"}: that class sees it that evening, until it's hidden or midnight; another class doesn't`, async () => {
+    clockTo(when, weekday);
+    const day = dayOf(Date.now() + shift);
+    if (holiday) await t.admin.query("insert into settings (school_id, scope, key, value) values ('testa', 'school', 'holidays', $1)", [JSON.stringify([{ from: day, to: day }])]);
+    const teacher = await staff("teacher", c8), midnight = opened(teacher).until;
+    assert.equal(opened(teacher).ends, null, "no end of school to come");
+    await teacher.show("q3");
+    assert.equal(await value(at(c8, "class/shown/q3/until")), midnight);
+    clockTo("19:00", weekday);
+    const [ada, gia] = [await student("ada"), await student("gia")];
+    await until(() => answersOn(ada).includes("q3"), "7pm: 8X2 sees it"); await settled();
+    assert.deepEqual(answersOn(gia), []);
+    await teacher.show("q3", false);
+    await until(() => !answersOn(ada).length, "until it's hidden");
+    if (holiday) await t.admin.query("delete from settings where key = 'holidays'");
+  });
+}
+
+test("a teacher's page open since the school day shows an answer after it: until midnight, by itself", async () => {
+  clockTo("14:00");
+  const teacher = await staff("teacher", c8), { ends, until: midnight } = opened(teacher);
+  assert.ok(ends < midnight);
+  await liveDb.ref(`schools/testa/${dayOf(Date.now() + shift)}/pass/${p.teacher.uid}/ends`).set(Date.now() - 1000); // the live database's clock is past it now
+  clockTo("16:00");
+  await teacher.show("q3");
+  assert.equal(await value(at(c8, "class/shown/q3/until")), midnight);
+});
+
+test("showing an answer with two classes and none picked isn't sent to both: the page is told to ask which", async () => {
+  const [ada, gia, teacher] = [await student("ada"), await student("gia"), await join("teacher")];
+  await until(() => teacher.last("class", c8) && teacher.last("class", c7), "both their classes");
+  await assert.rejects(teacher.show("q3"), /^Error: pick$/);
+  await settled();
+  assert.deepEqual([await value(at(c8, "class")), await value(at(c7, "class"))], [null, null]);
+  await teacher.show("q3", true, c8);
+  await until(() => answersOn(ada).includes("q3"), "8X2 only"); await settled();
+  assert.deepEqual(answersOn(gia), []);
+});
+
+test("when school ends: every weekday's own time, none at a weekend or in a holiday, and none once it has gone", () => {
+  const hours = { 1: ["08:30", "15:30"], 2: ["08:30", "15:30"], 3: ["08:30", "14:15"], 4: [], 5: ["08:30", "15:30"] }, ends = (x, holidays) => { const e = endOfSchoolDay(Date.parse(x), hours, holidays); return e && new Date(e).toISOString().slice(0, 16); };
+  assert.equal(ends("2027-01-11T09:10:00Z"), "2027-01-11T15:30");
+  assert.equal(ends("2027-01-11T07:00:00Z"), "2027-01-11T15:30", "before school starts");
+  assert.equal(ends("2027-06-14T09:10:00Z"), "2027-06-14T14:30", "summer time");
+  assert.equal(ends("2027-06-13T23:30:00Z"), "2027-06-14T14:30", "half past midnight in London, still the day before by UTC");
+  assert.equal(ends("2027-01-13T09:10:00Z"), "2027-01-13T14:15", "a short Wednesday");
+  for (const x of ["2027-01-11T15:30:00Z", "2027-01-11T19:00:00Z", "2027-01-14T09:10:00Z", "2027-01-16T09:10:00Z", "2027-01-17T09:10:00Z"]) assert.equal(ends(x), null, x);
+  assert.equal(ends("2027-01-11T09:10:00Z", [{ from: "2027-01-04", to: "2027-01-11" }]), null, "the last day of a holiday");
+  assert.equal(ends("2027-01-12T09:10:00Z", [{ from: "2027-01-04", to: "2027-01-11" }]), "2027-01-12T15:30");
+  for (let x = Date.parse("2027-01-01T00:10:00Z"); x < Date.parse("2028-01-01T00:00:00Z"); x += 47 * MIN) { // it ends exactly when school hours do
+    const e = endOfSchoolDay(x, hours);
+    if (inSchoolHours(x, hours)) assert.ok(e && inSchoolHours(e - 1, hours) && !inSchoolHours(e, hours) && dayOf(e) === dayOf(x), new Date(x).toISOString());
+  }
+});
+
+// ---------- one student ----------
+
+test("On my way: only that student is told, once; the alert goes from both teachers' screens, and asking again is a new alert", async () => {
+  const d = doing({ help: { q: "Practice · Q2", at: Date.now(), k: "tp-gold-1" } }), ada = await join("ada", { doing: d }), bram = await join("bram", { doing: doing({ help: { q: "Q9", at: Date.now() } }) });
+  const [one, two] = [await staff("teacher", c8), await staff("second", c8)];
+  const alerts = (l) => alertsOf(studentsOf(l.opened().classes[0], sees(l), l.now()), l.opened().classes, { answered: answeredOf(sees(l)) }).filter((a) => a.kind === "help");
+  await until(() => alerts(one).length === 2 && alerts(two).length === 2, "both ask");
+  await one.onMyWay(alerts(one).find((a) => a.student.id === "satest001"));
+  await until(() => ada.count("seen"), "Ada is told");
+  for (const l of [one, two]) await until(() => alerts(l).map((a) => a.student.id).join() === "satest002", "only Bram's is left");
+  ada.changed(); await settled();
+  assert.deepEqual([ada.count("seen"), bram.count("seen")], [1, 0]);
+  assert.doesNotMatch(JSON.stringify(bram.said), /satest001/);
+  d.help = { q: "Practice · Q5", at: Date.now() + 20_000 }; ada.changed();
+  await until(() => alerts(two).some((a) => a.q === "Practice · Q5"), "a new request is a new alert");
+  assert.equal(ada.count("seen"), 1);
+});
+
+test("On my way, pressed while the student's page was away: told when it's back", async () => {
+  const d = doing({ help: { q: "Q2", at: Math.floor(Date.now() / 1e4) * 1e4 } }), first = await join("ada", { doing: d }), teacher = await staff("teacher", c8);
+  const [s] = await until(() => { const x = studentsOf(teacher.opened().classes[0], sees(teacher), teacher.now()); return x[0]?.help && x; }, "asked");
+  await first.leave();
+  await teacher.onMyWay({ student: s, at: s.help.at });
+  const back = await join("ada", { doing: d });
+  await until(() => back.count("seen"), "told");
+});
+
+test("opening a student's notepad on their screen: theirs only, once, and not two minutes later", async () => {
+  const kept = storage(), [ada, bram, teacher] = [await student("ada", { kept }), await student("bram"), await staff("teacher", c8)];
+  await teacher.openTheirs({ cls: c8, student: "satest001", k: "tp-gold-1~2" });
+  await until(() => ada.last("notepad"), "opened");
+  assert.deepEqual(ada.last("notepad"), { k: "tp-gold-1~2" });
+  const again = await student("ada", { kept }); await until(() => again.last("connected"), "a refresh"); await settled();
+  assert.deepEqual([again.count("notepad"), bram.count("notepad")], [0, 0]);
+  await liveDb.ref(at(c8, "to/satest002")).set({ pad: { k: "q1", at: Date.now() - PAD - 1000 } });
+  const late = await student("bram"); await until(() => late.last("connected"), "in"); await settled();
+  assert.deepEqual([late.count("notepad"), PAD], [0, 120_000]);
+});
+
+// ---------- the Do Now ----------
+
+test("switching the Do Now: that class's open pages are told at once, and the change is saved even if the live database is out of reach", async () => {
+  const [ada, gia, kai] = [await student("ada"), await student("gia"), await student("kai")];
+  await until(() => ada.last("connected") && gia.last("connected") && kai.last("connected"), "in");
+  const change = async (who, body) => p[who].api("/do-now/change", { cls: c8, lesson: "U1-L1", mode: "mix", ...body });
+  const r = await change("teacher");
+  assert.equal(r.status, 200, JSON.stringify(r.json));
+  await until(() => ada.last("do-now"), "Ada's page is told");
+  assert.equal(ada.last("do-now"), r.json.made, "which one it is, as /do-now gives it");
+  assert.equal((await p.ada.api("/do-now", { lesson: "U1-L1" })).json.made, r.json.made);
+  await settled();
+  assert.deepEqual([gia.count("do-now"), kai.count("do-now"), ada.count("do-now")], [0, 0, 1]);
+  assert.deepEqual([(await change("leader")).status, (await change("teacherB")).status], [403, 403]);
+  await settled();
+  assert.equal(ada.count("do-now"), 1, "nobody else can set it off");
+  assert.ok(await value(`days/${dayOf(Date.now())}/testa`), "and it's on the list to clear tonight");
+  const was = t.live.doNow; t.live.doNow = async () => { throw new Error("out of reach"); };
+  try { assert.equal((await change("teacher", { mode: "spaced" })).json.mode, "spaced"); } finally { t.live.doNow = was; }
+});
+
+// ---------- who can use them ----------
+
+test("a leader on a learning walk: every control is refused by their own page, nothing is written, and a leader who teaches the class has them", async () => {
+  const ada = await student("ada", { doing: doing({ help: { q: "Q2", at: Date.now() } }) }), leader = await staff("leader", c8), was = await value(at(c8, "class"));
+  const student1 = { id: "satest001", cls: c8 };
+  for (const [what, go] of Object.entries({
+    lock: () => leader.lock(true), unlock: () => leader.lock(false), one: () => leader.lock(true, { cls: c8, student: "satest001" }), bring: () => leader.bring({ sec: "p1", lab: "x" }), show: () => leader.show("q3"), hide: () => leader.show("q3", false),
+    way: () => leader.onMyWay({ student: student1, at: Date.now() }), pad: () => leader.openTheirs({ cls: c8, student: "satest001", k: "q1" }) })) await assert.rejects(go(), /view-only/, what);
+  await settled();
+  assert.deepEqual([await value(at(c8, "class")), await value(at(c8, "to")), ada.count("lock") + ada.count("go") + ada.count("seen") + ada.count("notepad")], [was, null, 0]);
+  // the class is locked by its teacher while the leader looks: they see it, and their page never keeps it going
+  const teacher = await staff("teacher", c8); await teacher.lock(true);
+  await until(() => locksOf(sees(leader), leader.now()).on, "the leader sees it's locked");
+  await leader.leave();
+  await t.admin.query("insert into class_staff (school_id, class_id, staff_id) values ('testa', $1, $2)", [c8, p.leader.id]);
+  try { const own = await staff("leader", c8, c7); await own.lock(false); await is(ada, false, "the class they teach"); await settled(); assert.equal(await value(at(c7, "class")), null, "and not the one they're only looking at"); }
+  finally { await t.admin.query("delete from class_staff where staff_id = $1", [p.leader.id]); }
+});
+
+test("the school admin in a class they don't teach: every control works, and they stay shown as viewing for as long as a lock of theirs is on", async () => {
+  const [ada, head, teacher] = [await student("ada"), await staff("head", c8), await staff("teacher", c8)];
+  const shown = () => viewersOf(sees(teacher), teacher.opened().viewers).length;
+  await head.lock(true); await is(ada, true, "lock");
+  await head.bring({ sec: "p1", lab: "L.O.1" }); await until(() => ada.last("go"), "bring class");
+  await head.show("q3"); await until(() => answersOn(ada).includes("q3"), "show an answer");
+  await head.openTheirs({ cls: c8, student: "satest001", k: "q1" }); await until(() => ada.last("notepad"), "open their notepad");
+  await until(shown, "shown as viewing");
+  await head.pick([c7]);
+  await until(() => head.last("still-locked")?.length, "8X2 is still locked"); await until(shown, "and they're still shown there"); await settled();
+  assert.ok(shown());
+  await head.lock(false, { cls: c8 }); await is(ada, false, "unlocked");
+  await until(() => !shown(), "and no longer shown there");
+});
+
+test("the lesson's own buttons (view: false): the controls work, no live screen is said to be open, and nothing about students is downloaded", async () => {
+  const ada = await student("ada", { doing: doing({ sec: "Explore" }) }), slides = await join("teacher", { classes: [c8], view: false });
+  await until(() => slides.last("class", c8), "in");
+  await slides.lock(true); await is(ada, true, "locked");
+  await slides.show("q3"); await until(() => answersOn(ada).includes("q3"), "shown");
+  assert.deepEqual([await value(at(c8, "screen")), Object.keys(sees(slides)).sort()], [null, ["class", "to"]]);
+  assert.doesNotMatch(JSON.stringify(slides.said), /Explore/);
+  // the school admin, in a class they don't teach: shown as viewing all the same
+  const [head, teacher] = [await join("head", { classes: [c8], view: false }), await staff("teacher", c8)];
+  await until(() => viewersOf(sees(teacher), teacher.opened().viewers).length, "shown as viewing");
+  await until(() => head.last("class", c8), "in"); await head.lock(false); await is(ada, false, "unlocked");
+});
+
+test("a teacher whose own page has lost the live database: a control fails there and then, and isn't sent later", async () => {
+  const ada = await student("ada"), teacher = await staff("teacher", c8);
+  firebase.goOffline(teacher.b.db);
+  await until(() => teacher.last("connected") === false, "lost");
+  for (const go of [() => teacher.lock(true), () => teacher.bring({ sec: "p1", lab: "x" }), () => teacher.show("q3")]) await assert.rejects(go(), /not-connected/);
+  firebase.goOnline(teacher.b.db);
+  await until(() => teacher.last("connected") === true, "back"); await settled();
+  assert.deepEqual([await value(at(c8, "class")), ada.count("lock"), ada.count("go")], [null, 0, 0]);
+  await teacher.lock(true); await is(ada, true, "and works again");
+});
+
+test("a student moved to another class while their class is locked: the old class's lock and shown answers don't follow them", async () => {
+  const ada = await student("ada"), teacher = await staff("teacher", c8);
+  await teacher.lock(true); await teacher.show("q3");
+  await is(ada, true, "locked"); await until(() => answersOn(ada).includes("q3"), "shown");
+  const move = (to) => t.admin.query("with x as (update enrolments set until_at = now() where student_id = 'satest001' and until_at is null) insert into enrolments (school_id, student_id, class_id, from_at) values ('testa', 'satest001', $1, now())", [to]);
+  await move(c7);
+  try {
+    await removeMarked({ db: t.db, live: t.live });
+    await is(ada, false, "not locked in 7Y1"); await until(() => !answersOn(ada).length, "and Q3 isn't shown");
+  } finally { await move(c8); }
+});
+
+test("what's locked and shown, worked out: a choice for one student beats the class's, and each runs out on its own", () => {
+  const now = 1e12, lock = (ago) => ({ lock: { since: 1, at: now - ago } }), own = (on, ago) => ({ lock: { on, at: now - ago } });
+  for (const [cls, to, locked] of [[null, null, false], [lock(0), null, true], [lock(LOCK - 1), null, true], [lock(LOCK), null, false], [lock(0), own(false, 5), false], [lock(0), own(false, LOCK), true],
+    [null, own(true, 5), true], [null, own(true, LOCK), false], [lock(LOCK), own(true, 5), true], [lock(0), { seen: 1 }, true]]) assert.equal(isLocked(cls, to, now), locked, JSON.stringify([cls, to]));
+  assert.deepEqual(shownOf({ shown: { "a%2Eb": { at: 1, until: now + 1 }, q2: { at: 1, until: now } } }, now), { "a.b": 1 });
+  assert.deepEqual([locksOf(null, now), shownOf(null, now), answeredOf(null)], [{ on: false, since: null, locked: [], unlocked: [] }, {}, {}]);
+});

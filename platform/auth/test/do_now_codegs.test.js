@@ -34,7 +34,7 @@ async function bothClasses(rnd) {
   const w = {
     old, clock, pick, rnd, names, did, shown,
     on: (days) => { clock.now += Math.round(days * DAY); old.now = clock.now; },
-    ask: (fn, input) => doNow[fn]({ ...as, input: { cls: c8.id, ...input } }),
+    ask: (fn, input) => doNow[fn]({ ...as, after() {}, input: { cls: c8.id, ...input } }),
     // a student's latest results for a lesson. server: read from their saved work by the server, or else (imported) the hand-in's own
     async work(name, lesson, qs, dn, server) {
       old.rec(name, lesson, { qs, dn });

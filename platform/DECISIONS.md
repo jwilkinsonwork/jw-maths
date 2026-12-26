@@ -396,7 +396,7 @@ What each level needs. Each rule belongs to a type of lesson section and is writ
 Firebase Realtime Database in Belgium, tested on emulators only. Today's `jw-maths-live` isn't touched. Built in four parts (J OKed part 1; each later part gets its own questions and plan first):
 1. **Who gets in and who's here:** the database's rules, "Opened lesson" and "Closed lesson", and clearing live data. Merged, and checked on ks-learn-dev, 26 Dec 2026.
 2. **Taught and absent:** noticing a lesson taught live, marking who's absent, and the attendance rule. Built 26 Dec 2026, on emulators.
-3. **The Live class view:** check-ins, answers, help, notepads and marking, leaving the lesson, screen lock, bring class, showing answers, Do Now switches. Built in three parts (J, 26 Dec 2026). 3a is built, on emulators.
+3. **The Live class view:** check-ins, answers, help, notepads and marking, leaving the lesson, screen lock, bring class, showing answers, Do Now switches. Built in three parts (J, 26 Dec 2026). 3a is merged. 3b is built, on emulators, with six questions still open.
 4. **Live screens and shared boards,** with batched pen strokes.
 
 **How part 1 works** (agreed with J as 4 questions, 25 Dec 2026, with J's changes to the plan)
@@ -480,8 +480,8 @@ When and where the prompt is shown is for the screens (step 6). The server has i
 **How part 3 works: the Live class view** (J, 26 Dec 2026, as 12 questions with recommendations; J chose the label in question 2 and changed question 5)
 
 Split in three, each tested and merged before the next:
-- **3a. Seeing the class:** check-ins and statuses, answers, notepads, help requests, students who can't connect, "is viewing", picking classes. **Built 26 Dec 2026, on emulators.**
-- **3b. Controls:** lock, bring class, showing answers, "On my way", opening a student's notepad on their screen, Do Now switches.
+- **3a. Seeing the class:** check-ins and statuses, answers, notepads, help requests, students who can't connect, "is viewing", picking classes. **Built and merged 26 Dec 2026, on emulators.**
+- **3b. Controls:** lock, bring class, showing answers, "On my way", opening a student's notepad on their screen, Do Now switches. **Built 26 Dec 2026, on emulators. Six questions are open:** see "Open".
 - **3c. What's kept:** marking on notepads, exit ticket marks, leaving the lesson.
 
 The 12 answers. Anything not listed stays as today, including the ✕ on a help alert, which also tells the student they've been seen.
@@ -515,7 +515,15 @@ Also in the plan J OKed: a control for a class goes to that class, and anything 
 - The teacher's page never downloads a whole class's answers or notepads. It reads one student's at a time, when they're opened. The rules enforce this.
 - While a saved copy is open on the teacher's screen, it's asked for again every 15 seconds.
 - A student who joins the class during the lesson appears on the teacher's list by themselves, usually at once and always within a minute.
-- **Nothing can write a control yet, teachers included.** 3b opens each one by name.
+
+*How 3b was built* (what each control does, how long it lasts and what the student sees are today's, unless listed here or under "Open")
+- **The database's rules open each control by name,** only to someone who teaches that class, or to the school admin while they're shown as viewing. A leader, a student, a teacher of another class and another school are refused every one. A student can't see what's set for another student.
+- **When a shown answer ends is a database rule too:** the end of the school day, or midnight if that has passed or there's no school. A page can't choose another time.
+- **A student's page starts with no answers shown,** whatever is in their saved work, and shows only what the live lesson says. Today's page keeps shown answers in the saved work, so without this the 7pm student would have seen Q3.
+- **The school admin stays shown as viewing** in a class they've left locked, until it's unlocked. This follows from two agreed rules: the first class stays locked, and they have controls only while they're shown.
+- **The buttons on the lesson itself** (lock, bring class, show answers) work without a live screen open, as today. They don't count as a live screen when a lesson is noticed as taught.
+- **The server tells a class that its Do Now was switched,** so it works whichever screen the teacher switches it from.
+- Locking a single student is built. Its button is on Live screens, which is part 4.
 
 **Required before switch-over** (J, 23 Dec 2026)
 - [x] **The import brings in today's default teacher permissions even if the permissions page was never saved.** Done 23 Dec 2026. Today, school 1's teachers then have "Manage students and sign-in codes" (`students`) and Mind the Gap minimums (`set:gap`); the import now gives them exactly those, and says so in its report. If the page has been saved, exactly what was saved is imported. Other schools have no defaults, as today. It needs `properties.json`, as every permission does.
@@ -551,6 +559,13 @@ Open questions for J:
 4. Can adapted versions be shared within a school? (Across schools brings moderation and ownership problems, so not early on.)
 
 ## Open (not decided)
+- **Step 5 part 3b: six questions for J** (26 Dec 2026), each with what's built for now.
+  1. **A control when no class is picked,** for a teacher with several classes. Lock and bring class go to all of them, as agreed. Showing an answer doesn't: the page has to ask which class, or 8X1 would see 8X2's. (Recommended: all three ask.)
+  2. **Two teachers with one class.** Either can unlock it, and both screens show the lock and how long it has been on. Today, the page that locked it locks it again within a minute. (Recommended: as built.)
+  3. **"Lock the answers"** (voting closed) ends when a shown answer would, and is only for that class, because it's sent in the same way, as today. (Recommended: as built.)
+  4. **Shown answers for a "Live blocked" student.** They don't get them. Today they do, within seconds, through Apps Script. (Recommended: they come with the student's next save.)
+  5. **A lock that ended by itself because the teacher's laptop was closed.** It comes back when the laptop is opened on the same page, as today. (Recommended: once it has ended, it stays ended.)
+  6. **A control pressed while the teacher's own page is offline.** It fails at once and isn't sent later. Today it's sent whenever the connection comes back. (Recommended: as built.)
 - **Before the live project is used: an account for each scheduled job** (J, 26 Dec 2026). On ks-learn-dev the jobs ran as Google's default compute account, which has wide permissions over the project by default. Each job should get its own account, with only what it needs. Part 2 adds a third job.
 - **Once PostgreSQL is on ks-learn-dev: check the every-minute jobs' real work** (J, 26 Dec 2026). One removes the live passes of people whose access has changed. The other, from part 2, notices taught lessons.
 - **Teacher-adaptable lessons:** four questions for J, and the recommended approach to confirm. They're under "Ideas for later".

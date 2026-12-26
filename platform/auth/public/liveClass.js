@@ -1,4 +1,4 @@
-// What the Live class shows, worked out from the live database (build step 5, part 3a): for the staff pages to copy, and used
+// What the Live class shows, worked out from the live database (build step 5, parts 3a and 3b): for the staff pages to copy, and used
 // by the tests, which compare it with today's lesson page and Code.gs. Nothing here draws anything or talks to anything.
 // Everything a student's page sends is text they could have changed: escape it before showing it.
 //
@@ -9,6 +9,10 @@
 //   countsOf       how many are working, idle, elsewhere, gone, or live blocked
 //   alertsOf       requests for help, and questions students are stuck on
 //   viewersOf      who to show in "Ms Reed is viewing"
+//   locksOf        whether a class's screens are locked, and which students are locked or left unlocked on their own
+//   shownOf        which answers are shown to a class now
+//   answeredOf     whose request for help has been seen ("On my way"), for alertsOf
+//   isLocked       whether this student's own screen is locked now
 const QUIET = 40;              // seconds without hearing from a page before it's "Not connected"
 export const QUIET_HIDDEN = 180; // the same for a page on another tab, as Live screens: the browser slows it to about one check-in a minute
 export const IDLE = 90;        // seconds without touching the lesson
@@ -99,7 +103,7 @@ export function countsOf(students) {
 }
 
 // classes: as /live/open gave them. handled: { "<student>|<question number>": how many wrong answers there were when it was
-// hidden }, kept on the teacher's own computer. answered: { <student>: when "On my way" was pressed } (part 3b).
+// hidden }, kept on the teacher's own computer. answered: answeredOf(value). A leader's ✕ is added to it on their page only.
 // -> requests for help, longest waiting first, then stuck, most students first. Each has an id: a new one is a new alert
 //   { id, kind: "help", student, q, k, auto, at, sound, reply }
 //   { id, kind: "stuck", question, students, sound }
@@ -117,3 +121,31 @@ export function alertsOf(students, classes, { handled = {}, answered = {} } = {}
 
 // viewers: the names /live/open gave. -> [{ id, name }], for "Ms Reed is viewing"
 export const viewersOf = (value, viewers) => viewers.filter((v) => value?.viewing?.[v.id]);
+
+// ---------- the teacher's controls ----------
+
+// How long each lasts, as today. The teacher's page keeps a lock going, so it ends by itself soon after that page closes
+export const LOCK = 150_000;  // a lock, since it was last kept going
+export const GO = 90_000;     // bring class: a page that opens this soon after is taken there too
+export const PAD = 120_000;   // opening a student's notepad on their screen
+const within = (at, long, now) => typeof at === "number" && Math.abs(now - at) < long;
+
+// cls: what's in the class's own place. to: what's in this student's. A choice for the student alone beats the class's lock
+export function isLocked(cls, to, now) {
+  if (within(to?.lock?.at, LOCK, now)) return to.lock.on === true;
+  return within(cls?.lock?.at, LOCK, now);
+}
+
+// value: what joinLive says is in the class. -> { on, since (null when it isn't), locked: [students locked on their own],
+// unlocked: [students left unlocked while the class is locked] }
+export function locksOf(value, now) {
+  const lock = value?.class?.lock, on = within(lock?.at, LOCK, now);
+  const own = Object.entries(value?.to || {}).filter(([, x]) => within(x.lock?.at, LOCK, now)), those = (yes) => own.filter(([, x]) => (x.lock.on === true) === yes).map(([id]) => id);
+  return { on, since: on ? lock.since : null, locked: on ? [] : those(true), unlocked: on ? those(false) : [] };
+}
+
+const plain = (k) => { try { return decodeURIComponent(k); } catch { return k; } };
+// cls: what's in the class's own place. -> { <question>: when it was shown }. Each has its own time to end
+export const shownOf = (cls, now) => Object.fromEntries(Object.entries(cls?.shown || {}).filter(([, x]) => x.until > now).map(([q, x]) => [plain(q), x.at]));
+
+export const answeredOf = (value) => Object.fromEntries(Object.entries(value?.to || {}).filter(([, x]) => x.seen).map(([id, x]) => [id, x.seen]));

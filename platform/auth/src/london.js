@@ -19,7 +19,16 @@ export const nextMidnight = (ms) => midnight(ms, 1);
 // Is this moment in school hours: a weekday, between that day's times, and not in a holiday? (Code.gs: schoolAt)
 // hours: { 1 (Monday) to 5: ["08:30", "15:30"], or [] for closed }. holidays: [{ from: "2026-12-21", to: "2027-01-03" }]
 export function inSchoolHours(ms, hours, holidays = []) {
-  const { hour, minute } = inLondon(ms), now = `${two(hour)}:${two(minute)}`, day = dayOf(ms);
-  const [from, to] = hours[new Date(`${day}T12:00:00Z`).getUTCDay()] || [];
-  return !!from && from <= now && now < to && !holidays.some((h) => h.from <= day && day <= h.to);
+  const { hour, minute } = inLondon(ms), now = `${two(hour)}:${two(minute)}`, [from, to] = hoursOn(dayOf(ms), hours, holidays);
+  return !!from && from <= now && now < to;
+}
+const hoursOn = (day, hours, holidays) => (holidays.some((h) => h.from <= day && day <= h.to) ? [] : hours[new Date(`${day}T12:00:00Z`).getUTCDay()] || []);
+
+// When this day's school hours end, if that's still to come. null: they've ended, or there are none (a weekend or a holiday)
+export function endOfSchoolDay(ms, hours, holidays = []) {
+  const [, to] = hoursOn(dayOf(ms), hours, holidays);
+  if (!to) return null;
+  const { year, month, day } = inLondon(ms), [h, m] = to.split(":").map(Number), utc = Date.UTC(year, month - 1, day, h, m);
+  const ends = utc - ((inLondon(utc).hour - h + 24) % 24) * 36e5;
+  return ends > ms ? ends : null;
 }

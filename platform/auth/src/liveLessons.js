@@ -11,7 +11,8 @@ import { lessonId, contents } from "./lessons.js";
 import { FROM_STUDENTS } from "./completion.js";
 import { HAS_LEFT } from "./access.js";
 import { settingsFor } from "./settings.js";
-import { dayOf, lastMidnight, nextMidnight } from "./london.js";
+import { holidaysOf } from "./due.js";
+import { dayOf, endOfSchoolDay, lastMidnight, nextMidnight } from "./london.js";
 
 const MINUTE = 60_000;
 const AWAY = 20 * MINUTE; // Code.gs: away this long and coming back is a new visit; and one "Opened lesson" in this time
@@ -83,9 +84,10 @@ async function give(t, { until, lesson, classes, pass, watching = false }) {
 
 // { lesson, page, classes (staff: the ones picked; none = their own) } ->
 //   student: { live: { database, path, until, me } }, or { live: null, why: "no-class" | "unavailable" }
-//   staff: { live: { database, until, me }, or null with why; classes: [{ id, name, may: "run" | "view", shown, path, students: [{ id, name }] }];
+//   staff: { live: { database, until, ends, me }, or null with why; classes: [{ id, name, may: "run" | "view", shown, path, students: [{ id, name }] }];
 //     viewers: [{ id, name }], for "Ms Reed is viewing" }
 //     shown: they don't teach this class, so the teacher is shown that they're viewing
+//     ends: when school ends today, or null if it has ended or there's none. An answer that's shown stays until then (or until)
 // page: a random id the page makes each time it opens.
 export async function open(t) {
   const { ctx, db, live, input } = t, at = t.now(), lesson = lessonId(input.lesson);
@@ -123,10 +125,11 @@ async function openStaff(t, lesson, at) {
   const students = (await db.query(`select st.id, st.name, cl.class_id ${FROM_STUDENTS} where cl.class_id = any($1) and not ${HAS_LEFT} order by st.name, st.id`, [ids])).rows;
   const viewers = (await db.query("select id, name from staff where role in ('leader', 'admin') and active order by name, id")).rows;
   const those = (test) => classes.filter(test).map((c) => c.id), walking = classes.some((c) => c.may === "view");
+  const ends = endOfSchoolDay(at, (await settingsFor(db, []))(null).hours, await holidaysOf(db));
   const ok = !!ids.length && await give(t, { until, lesson, classes: ids, watching: walking,
-    pass: { until, staff: ctx.personId, run: those((c) => c.may === "run"), watch: those((c) => c.shown) } });
+    pass: { until, ends, staff: ctx.personId, run: those((c) => c.may === "run"), watch: those((c) => c.shown) } });
   return {
-    live: ok ? { database: live.url, until, me: ctx.personId } : null,
+    live: ok ? { database: live.url, until, ends, me: ctx.personId } : null,
     ...(ok ? {} : { why: ids.length ? "unavailable" : "no-class" }),
     classes: classes.map((c) => ({
       ...c, path: live.lessonAt(ctx.schoolId, day, c.id, lesson), students: students.filter((s) => s.class_id === c.id).map((s) => ({ id: s.id, name: s.name })),
