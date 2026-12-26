@@ -2,6 +2,10 @@
 //   withAccount(account, fn): a transaction for a signed-in student, parent or staff member. The first statement is
 //     start_request(account), which finds the school, role and person from the account and sets the school for this
 //     transaction. fn gets them (ctx) and a client that can only run queries. Nothing here takes a school id.
+//     hold: true, for giving a live-lesson pass: it waits for any change of access going on in the school, then checks the
+//     account again, and any such change waits until this has finished (migration 0019).
+//   passesToRemove(most, fn): the live-lesson passes to remove, in every school (ids only). fn removes them from the live
+//     database; if it fails, they stay on the list.
 //   withConsole(account, fn): the same for the company console (console_request), on the company role.
 //   codeSignIn / staffSignIn: the sign-in checks, before anyone is signed in (no school set; they run the
 //     database's own sign-in functions).
@@ -44,7 +48,7 @@ export function makeDb({ appUrl, companyUrl, audit } = {}) {
       const q = {
         query: async (...args) => {
           const r = await client.query(...args);
-          if (audit) await audit(client, args[0], ctx);
+          if (audit && ctx.kind) await audit(client, args[0], ctx);
           return r;
         },
       };
@@ -62,11 +66,26 @@ export function makeDb({ appUrl, companyUrl, audit } = {}) {
 
   return {
     // account: { uid, authTime } from a verified Firebase sign-in, and nothing else
-    withAccount(account, fn) {
+    withAccount(account, fn, { hold = false } = {}) {
       return transaction(app(), async (client) => {
-        const r = (await client.query("select * from start_request($1, $2)", [account.uid, account.authTime])).rows[0];
+        const start = async () => (await client.query("select * from start_request($1, $2)", [account.uid, account.authTime])).rows[0];
+        let r = await start();
+        if (hold) {
+          await client.query("select live_hold()");
+          r = await start();
+        }
         return { kind: r.kind, schoolId: r.school_id, personId: r.person_id, role: r.role, uid: account.uid };
       }, fn);
+    },
+
+    async passesToRemove(most, fn) {
+      return transaction(app(), async () => ({}), async (_, q) => {
+        const rows = (await q.query("select * from live_passes_to_remove($1)", [most])).rows;
+        if (!rows.length) return 0;
+        await fn(rows);
+        await q.query("select live_passes_removed($1)", [rows.map((r) => r.id)]);
+        return rows.length;
+      });
     },
 
     // account: { uid, authTime, secondStep } from a verified Firebase sign-in

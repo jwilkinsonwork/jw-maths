@@ -7,7 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { readBanks, saveBank } from "../../db/scripts/test_banks.js";
-import { signInWithProvider, signInWithCustomToken, googleClaims, microsoftClaims, TENANT_B } from "./harness.js";
+import { signInWithProvider, signInWithCustomToken, googleClaims, microsoftClaims, fakeProviderToken, liveDb, TENANT_B } from "./harness.js";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright"); // the copy installed with the browser
@@ -30,6 +30,7 @@ before(async () => {
   });
 });
 after(async () => {
+  liveDb.goOffline();
   await browser?.close();
   await admin.end();
 });
@@ -192,4 +193,87 @@ test("a staff account used on four devices at once is flagged, through the deplo
   await admin.query("delete from staff_shared_flags where school_id = 'testb'");
   for (let i = 1; i <= 4; i++) assert.equal((await site("/api/me", b.idToken, { "X-Device": `smoke-staff-device-${i}` })).status, 200);
   assert.deepEqual((await admin.query("select devices from staff_shared_flags where school_id = 'testb'")).rows, [{ devices: 4 }]);
+});
+
+// a new browser on the test page, signed in with a code, or as the staff member with this email
+async function visitor({ code, email, blocked, lesson = "U2-L6" }) {
+  const p = await (await browser.newContext()).newPage(), asked = [];
+  await p.route("https://www.gstatic.com/firebasejs/**", (route) => route.fulfill({ status: 200, contentType: "text/javascript",
+    body: readFileSync(path.join(ROOT, "node_modules", "firebase", path.basename(new URL(route.request().url()).pathname))) }));
+  if (blocked) { // a school network that lets our own site through, but not the live database
+    await p.route("**://127.0.0.1:9000/**", (route) => route.abort());
+    await p.routeWebSocket(/127\.0\.0\.1:9000/, (ws) => ws.close());
+  }
+  p.on("request", (r) => { if (r.url().includes("/api/live/")) asked.push(new URL(r.url()).pathname); });
+  await p.goto(`${SITE}/?patience=2500`);
+  if (code) { await p.fill("#code", code); await p.click("text=Sign in with code"); await p.waitForFunction(() => document.querySelector("#out").textContent.includes("Signed in with a code"), null, { timeout: 30000 }); }
+  else await p.evaluate(async (t) => { const m = await import("https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js"); await m.signInWithCredential(m.getAuth(), m.GoogleAuthProvider.credential(t)); }, fakeProviderToken(googleClaims(`smoke-${email}`, email, "testa.example.invalid")));
+  await p.fill("#lesson", lesson);
+  const said = async () => JSON.parse(await p.textContent("#live"));
+  const until = async (fn, what) => { for (let i = 0; i < 100; i++) { const s = await said().catch(() => []); if (fn(s)) return s; await new Promise((r) => setTimeout(r, 100)); } assert.fail(`${what}: ${await p.textContent("#live")}`); };
+  return { p, asked, until };
+}
+
+test("a live lesson in real browsers, through the deployed function: the teacher sees who's here, who can't connect and who has gone", async () => {
+  await admin.query("update staff set email = 'admin.a@testa.example.invalid' where school_id = 'testa' and role = 'admin'");
+  await admin.query("insert into class_staff (school_id, class_id, staff_id) select 'testa', c.id, s.id from classes c, staff s where c.school_id = 'testa' and c.name = '8X2' and s.school_id = 'testa' and s.role = 'admin' on conflict do nothing");
+  const teacher = await visitor({ email: "admin.a@testa.example.invalid" }), here = await visitor({ code: "acode003xx" }), blocked = await visitor({ code: "acode004xx", blocked: true });
+  for (const v of [teacher, here, blocked]) await v.p.click("#join");
+  const opened = (await here.until((s) => s.some((x) => x.what === "class"), "the student is in")).find((x) => x.what === "open").details;
+  assert.equal(new URL(opened.live.database).searchParams.get("ns"), "demo-succeeded-default-rtdb", "the database with our rules");
+  const got = await blocked.until((s) => s.some((x) => x.what === "cant-connect"), "the blocked page gives up");
+  assert.equal(got.find((x) => x.what === "cant-connect").details.noted, true);
+  const now = (s) => s.filter((x) => x.what === "class" && x.details.value?.here).at(-1)?.details.value;
+  const seen = now(await teacher.until((s) => now(s)?.here?.satest003 && now(s)?.blocked?.satest004, "the teacher sees both"));
+  assert.deepEqual([Object.keys(seen.here), Object.keys(seen.blocked)], [["satest003"], ["satest004"]]);
+  await new Promise((r) => setTimeout(r, 6000)); // more than twice as long as it waited before saying so
+  assert.deepEqual(blocked.asked, ["/api/live/open", "/api/live/cant-connect"], "one call, and no polling");
+  assert.deepEqual(here.asked, ["/api/live/open"], "a page that's connected makes no more calls");
+
+  // Leader learning walk: a leader's page says it's there before it's shown anything, and goes when the admin turns it off
+  const c8 = (await admin.query("select id from classes where school_id = 'testa' and name = '8X2'")).rows[0].id;
+  await admin.query("update staff set email = 'leader.a@testa.example.invalid' where school_id = 'testa' and role = 'leader'");
+  const boss = await signInWithProvider("google", googleClaims("smoke-admin.a@testa.example.invalid", "admin.a@testa.example.invalid", "testa.example.invalid"));
+  const walk = async (on) => (await fetch(`${SITE}/api/live/settings/change`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${boss.idToken}` }, body: JSON.stringify({ values: { leaderWalk: on } }) })).json();
+  assert.equal((await walk(true)).ok, true);
+  const leader = await visitor({ email: "leader.a@testa.example.invalid" });
+  await leader.p.fill("#classes", c8);
+  await leader.p.click("#join");
+  await leader.until((s) => now(s)?.here?.satest003, "the leader sees the class");
+  const watched = now(await teacher.until((s) => now(s)?.viewing, "the teacher sees the leader is viewing"));
+  const names = JSON.parse(await teacher.p.textContent("#live")).find((x) => x.what === "open").details.viewers;
+  assert.deepEqual(names.filter((l) => watched.viewing[l.id]).map((l) => l.name), ["Test Leader A"]);
+  await walk(false);
+  await leader.until((s) => s.some((x) => x.what === "closed"), "the leader's page is closed");
+  await teacher.until((s) => !now(s).viewing, "and the teacher sees they've gone");
+  assert.deepEqual(leader.asked, ["/api/live/open", "/api/live/open"], "it asked once whether it was still allowed");
+  await leader.p.context().close();
+
+  await here.p.goto("about:blank"); // the page closes
+  const gone = now(await teacher.until((s) => Object.values(now(s)?.here?.satest003 || {}).some((x) => x.gone), "the teacher sees they've gone"));
+  assert.ok(gone.here.satest003);
+  const rows = async () => (await admin.query("select what, lesson_id, minutes from sign_ins where student_id = 'satest003' and lesson_id = 'U2-L6' order by at, what desc")).rows;
+  for (let i = 0; i < 50 && (await rows()).length < 2; i++) await new Promise((r) => setTimeout(r, 100));
+  assert.deepEqual(await rows(), [{ what: "Opened lesson", lesson_id: "U2-L6", minutes: null }, { what: "Closed lesson", lesson_id: "U2-L6", minutes: 0 }]);
+  for (const v of [teacher, here, blocked]) await v.p.context().close();
+
+  // the school admin in a class they don't teach: the page puts their name up by itself
+  await admin.query("delete from class_staff where school_id = 'testa' and staff_id = (select id from staff where school_id = 'testa' and role = 'admin')");
+  const head = await visitor({ email: "admin.a@testa.example.invalid" });
+  await head.p.fill("#classes", c8);
+  await head.p.click("#join");
+  const theirs = await head.until((x) => now(x), "the admin sees the class");
+  assert.deepEqual(Object.keys(now(theirs).viewing), [theirs.find((x) => x.what === "open").details.live.me]);
+  await head.p.context().close();
+});
+
+test("checking a school's connection from a real browser: it works on an open network and says so on a blocked one", async () => {
+  for (const [blocked, worked] of [[true, false], [false, true]]) {
+    const a = await visitor({ email: "admin.a@testa.example.invalid", blocked });
+    await a.p.click("#check");
+    const s = await a.until((x) => x.some((y) => y.what === "checked"), "the check");
+    assert.equal(s.at(-1).details.worked, worked);
+    await a.p.context().close();
+  }
+  assert.deepEqual((await admin.query("select worked from connection_checks where school_id = 'testa' order by at desc limit 2")).rows.map((r) => r.worked), [true, false]);
 });

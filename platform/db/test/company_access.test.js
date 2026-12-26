@@ -151,7 +151,7 @@ test("the company deleting a student logs it and each row removed with it, none 
     const id = (await db.company.query("select open_school($1, $2, 'Test') as id", [A, co])).rows[0].id;
     const st = db.data.a.second.id; // has rows in every student table
     const rows = {};
-    for (const t of cat.studentTables.filter((x) => x !== "company_log")) {
+    for (const t of cat.studentTables.filter((x) => !["company_log", "live_passes"].includes(x))) { // live_passes: the server's own list, not the school's data
       const n = await count(db.admin, `select count(*) as n from ${t} where student_id = $1`, [st]);
       if (n) rows[t] = n;
     }

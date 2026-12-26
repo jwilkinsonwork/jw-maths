@@ -8,8 +8,9 @@
     "node": "22"
   },
   "scripts": {
-    "test": "firebase emulators:exec --config firebase.json --project demo-succeeded --only auth,storage \"node --test --test-concurrency=1 test/*.test.js\"",
-    "smoke": "node test/smoke.js"
+    "test": "firebase emulators:exec --config firebase.json --project demo-succeeded --only auth,storage,database \"node --test --test-concurrency=1 test/*.test.js\"",
+    "smoke": "node test/smoke.js",
+    "rules": "node scripts/rules.js"
   },
   "dependencies": {
     "firebase-admin": "^14.7.0",

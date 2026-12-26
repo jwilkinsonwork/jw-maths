@@ -9,11 +9,13 @@ import assert from "node:assert/strict";
 import { initializeApp, getApps } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getStorage } from "firebase-admin/storage";
+import { getDatabaseWithUrl } from "firebase-admin/database";
 import { beforeUserCreated, beforeUserSignedIn } from "firebase-functions/v2/identity";
 import { setupDb } from "../../db/test/helpers.js";
 import { makeDb } from "../src/db.js";
 import { buildApp } from "../src/app.js";
 import { makeFiles } from "../src/files.js";
+import { makeLive } from "../src/live.js";
 
 export const PROJECT = process.env.GCLOUD_PROJECT || "demo-succeeded";
 const EMU = process.env.FIREBASE_AUTH_EMULATOR_HOST;
@@ -27,6 +29,10 @@ export const PERSONAL_MS = "9188040d-6c67-4c5b-b112-36a304b66dad";
 if (!getApps().length) initializeApp({ projectId: PROJECT });
 export const auth = getAuth();
 export const bucket = getStorage().bucket("demo-succeeded.appspot.com"); // the Storage emulator's
+const LIVE = process.env.FIREBASE_DATABASE_EMULATOR_HOST;
+if (!LIVE) throw new Error("Run through `npm test` (the live database's emulator must be running).");
+export const LIVE_URL = `http://${LIVE}?ns=${PROJECT}-default-rtdb`;
+export const liveDb = getDatabaseWithUrl(LIVE_URL); // the live database emulator, as the server: the rules don't bind it
 
 // ---------- an Express-like request and response over node:http ----------
 function shim(req, raw) {
@@ -187,7 +193,10 @@ export async function start({ config = {}, audit, now } = {}) {
   const companyUrl = loginUrl(data.url, "platform_test_company");
   const db = makeDb({ appUrl, companyUrl, audit });
   const slept = [];
-  const app = buildApp({ db, auth, files: makeFiles(() => bucket), config, now, sleep: async (ms) => { slept.push(ms); } });
+  liveDb.goOnline();
+  await liveDb.ref().set(null);
+  const live = makeLive({ database: () => liveDb, url: LIVE_URL });
+  const app = buildApp({ db, auth, files: makeFiles(() => bucket), live, config, now, sleep: async (ms) => { slept.push(ms); } });
   const created = beforeUserCreated({ idToken: true }, app.staff.beforeCreate);
   const signedIn = beforeUserSignedIn({ idToken: true }, app.staff.beforeSignIn);
 
@@ -231,7 +240,7 @@ export async function start({ config = {}, audit, now } = {}) {
   }
 
   return {
-    ...data, db, app, url, slept, request,
+    ...data, db, app, live, url, appUrl, slept, request,
     // a code sign-in through the server, then the client's exchange of the token with the emulator
     async codeSignIn(code, { device, headers } = {}) {
       const r = await request("/sign-in/code", { body: { code, device }, headers });
@@ -243,6 +252,7 @@ export async function start({ config = {}, audit, now } = {}) {
       await new Promise((ok) => server.close(ok));
       await db.end();
       await data.teardown();
+      liveDb.goOffline(); // its connection would keep the test file running
     },
   };
 }

@@ -50,12 +50,22 @@
   <textarea id="work" rows="4" style="width:100%" aria-label="Work"></textarea>
 </fieldset>
 
+<fieldset>
+  <legend>Live lesson (build step 5)</legend>
+  <label>Classes picked (staff; none: their own) <input id="classes"></label>
+  <button id="join" type="button">Join live</button>
+  <button id="check" type="button">School admin: check this network</button>
+  <pre id="live" aria-live="polite">Not joined.</pre>
+</fieldset>
+
 <pre id="out" aria-live="polite">Not signed in.</pre>
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
   import { getAuth, connectAuthEmulator, signInWithCustomToken, signInWithPopup, signOut, GoogleAuthProvider, OAuthProvider }
     from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+  import * as fire from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+  import { joinLive, checkConnection } from "./live.js";
 
   const out = document.getElementById("out");
   const show = (label, value) => { out.textContent = `${label}\n${JSON.stringify(value, null, 2)}`; };
@@ -142,6 +152,18 @@
   }
   document.getElementById("load").addEventListener("click", load);
   document.getElementById("save").addEventListener("click", save);
+
+  // joining live: the lesson above, for the student's class or the teacher's own classes
+  const patience = Number(new URLSearchParams(location.search).get("patience")) || undefined;
+  const said = [], live = document.getElementById("live");
+  const say = (what, details) => { said.push({ what, details }); live.textContent = JSON.stringify(said, null, 1); };
+  let token = null;
+  auth.onIdTokenChanged(async (user) => { token = user ? await user.getIdToken() : null; }); // ready for when the page closes
+  const leaving = (path, body) => fetch(path, { method: "POST", keepalive: true, headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify(body) });
+  document.getElementById("join").addEventListener("click", () => joinLive({ fire, app, post: call, leaving, lesson: document.getElementById("lesson").value,
+    classes: document.getElementById("classes").value ? document.getElementById("classes").value.split(",") : undefined, on: say, patience }));
+  document.getElementById("check").addEventListener("click", async () => say("checked", (await checkConnection({ fire, app, post: call, patience })).last));
+
   document.getElementById("me").addEventListener("click", async () => show("School site", await call("/api/me")));
   document.getElementById("console").addEventListener("click", async () => show("Company console", await call("/console/me")));
   document.getElementById("sign-out").addEventListener("click", async () => { await signOut(auth); out.textContent = "Not signed in."; });

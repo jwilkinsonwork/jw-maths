@@ -1,0 +1,33 @@
+# Hosting and the web app on ks-learn-dev
+
+`build_site.py` puts the published lessons on the testing site. The GitHub workflow `deploy-dev.yml` runs it on each push to `main`.
+
+## Checklist: restrict the web API key (J)
+Do this once the web app is registered in Firebase for `ks-learn-dev`. The key is public by design, because it's in every lesson page. Restricting it means it only works for our sites and for signing in.
+
+**Register the web app first**
+- [ ] Firebase console, `ks-learn-dev`: **Project settings → General → Your apps → Add app → Web**. Leave Google Analytics off.
+
+**The key** (Google Cloud console, project `ks-learn-dev`: **APIs & Services → Credentials**, then the browser key Firebase made)
+- [ ] **API restrictions → Restrict key**, and tick only:
+  - Identity Toolkit API
+  - Token Service API
+- [ ] **Application restrictions → Websites**, and add:
+  - `https://ks-learn-dev.web.app/*`
+  - `https://ks-learn-dev.firebaseapp.com/*` (the Google and Microsoft sign-in window uses this one)
+
+**Sign-in** (Firebase console: **Authentication**)
+- [ ] **Sign-in method:** only Google and Microsoft are on. Anonymous, email/password and phone are off.
+- [ ] **Settings → Authorised domains:** only `ks-learn-dev.web.app` and `ks-learn-dev.firebaseapp.com`.
+
+**Check it**
+- [ ] Sign in once with a student code and once with Google. A change to the key can take a few minutes to apply.
+
+**When J's own domain exists**, add it in **both** places, or sign-in will fail there:
+- [ ] The key's list of websites: `https://<the domain>/*` (and one for each subdomain used).
+- [ ] Firebase's authorised domains: `<the domain>`.
+- [ ] Sign in once on the new domain, with a code and with Google.
+
+**Later:** App Check, needed before the first real school, adds the **Firebase App Check API** to the key's list.
+
+Only sign-in uses this key. It doesn't protect live lessons: the live database's rules do (`platform/auth/src/liveRules.js`), and they check who's signed in.

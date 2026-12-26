@@ -26,7 +26,7 @@ export const FILLERS = Array.from({ length: 20 }, (_, i) => ({ id: `sc00001${Str
 export function baseTabs() {
   const signIns = [
     [D("2026-12-01T08:40:00Z"), "8A1", "Bea Applewick", "Signed in", "", ""],
-    [D("2026-12-01T08:45:00Z"), "8A1", BEA, "Opened a lesson", "U5-L1", 25],
+    [D("2026-12-01T08:45:00Z"), "8A1", BEA, "Closed lesson", "U5-L1", 25],
     ["", "", "", "", "", ""],
     [D("2026-07-10T08:40:00Z"), "7A1", IVY, "Signed in", "", ""],
   ];

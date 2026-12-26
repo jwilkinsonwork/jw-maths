@@ -391,6 +391,41 @@ What each level needs. Each rule belongs to a type of lesson section and is writ
 
 *Lessons chat* (J, 25 Dec 2026): it will correct the Year 7 lesson names in Unit 5's Do Now map before it adds the L.O. tags ("Y7 U6 L1" is stored as `U6-L1`, which is a Year 8 lesson; it needs `Y7-U6-L1`). What the lesson pages need is in `platform/auth/README.md`.
 
+## 25 Dec 2026: build step 5, live lessons
+Firebase Realtime Database in Belgium, tested on emulators only. Today's `jw-maths-live` isn't touched. Built in four parts (J OKed part 1; each later part gets its own questions and plan first):
+1. **Who gets in and who's here:** the database's rules, "Opened lesson" and "Closed lesson", and clearing live data.
+2. **Taught and absent:** noticing a lesson taught live, marking who's absent, and the attendance rule.
+3. **The Live view:** check-ins, answers, help, notepads and marking, leaving the lesson, screen lock, bring class, showing answers, Do Now switches.
+4. **Live screens and shared boards,** with batched pen strokes.
+
+**How part 1 works** (agreed with J as 4 questions, 25 Dec 2026, with J's changes to the plan)
+1. **Who opens the live view.** Teachers see their own classes. The school admin sees any class.
+   - **Leader learning walk** (agreed name): a school setting, off by default, that only the school admin can turn on. While it's on, leaders can look at any class's live lesson. **They can only view:** no lock, bring class, marking or showing answers.
+   - While a leader is watching, the teacher's Live view shows it, for example "Ms Reed is viewing". The database enforces this: a leader is shown nothing unless the teacher can see they're there.
+   - **The school admin is shown as viewing too** (J, 26 Dec 2026), whenever they open the Live view of a class they don't teach. It's enforced in the same way. They have full controls in any class, and are shown as viewing in the ones they don't teach, whatever Leader learning walk is set to (J confirmed, 26 Dec 2026).
+2. **Two classes in one lesson.** Controls reach only the classes the teacher teaches or has picked. More than one can be picked, for example two classes taught together in one room.
+3. **Live data is cleared every night at midnight,** UK time, including the clock changes.
+4. **A network that blocks the live database.** There's no other way round, but it's visible.
+   - The connection is checked when a school is set up.
+   - A student page that can't connect tells our server once, and doesn't keep asking. The teacher sees which students can't connect.
+5. **Passes.** The server gives each signed-in person a pass in the live database for their school, their classes and today. Nobody can write their own.
+   - **The rules also check the time:** a pass past its time can't start a new read or write. So if the midnight job fails, only pages already listening are affected.
+   - **A pass goes straight away when access changes,** not at midnight: a teacher taken off a class, a student who moves class or leaves, Leader learning walk turned off.
+6. **"Opened lesson" and "Closed lesson" are stored in PostgreSQL,** in the `sign_ins` table, as today's Sign-ins tab has them. They feed attendance and Mind the Gap, and the nightly clearing never touches them. **They're kept for this academic year plus last,** as agreed for `sign_ins` on 21 Dec 2026 (J, 26 Dec 2026).
+
+*Agreed once part 1 was built* (J, 26 Dec 2026)
+- A leader who teaches a class keeps a teacher's normal controls in it, and isn't shown as viewing.
+- If nothing is picked, a member of staff starts with the classes they teach.
+- A student who isn't in a class can open the lesson, and it's recorded, but they aren't live.
+- If the live database is down, lessons still open, save and hand in, without the live parts.
+- **The two checks the emulators can't do** (a forged sign-in is refused; both scheduled jobs run on time) are done on ks-learn-dev by one script that J runs in Google Cloud Shell, after a review: `platform/auth/scripts/check_live_dev.js`. It works on ks-learn-dev only, asks for `yes` first, uses made-up data and removes it and both jobs at the end. The repo's deploy key keeps its narrow permissions. **Not run yet.**
+
+*How it was built*
+- The live database holds ids, never names. Parents and company accounts get no pass.
+- A change made outside a request (such as by the import) takes a pass away within a minute.
+
+*Lessons chat:* nothing changes on today's pages. What the new platform's pages need is in `platform/auth/README.md`.
+
 **Required before switch-over** (J, 23 Dec 2026)
 - [x] **The import brings in today's default teacher permissions even if the permissions page was never saved.** Done 23 Dec 2026. Today, school 1's teachers then have "Manage students and sign-in codes" (`students`) and Mind the Gap minimums (`set:gap`); the import now gives them exactly those, and says so in its report. If the page has been saved, exactly what was saved is imported. Other schools have no defaults, as today. It needs `properties.json`, as every permission does.
 - [x] **The import keeps the 60% pass mark at J's school.** Done 23 Dec 2026. The school gets 60%. A class with its own number on today's platform ("Mostly wrong below") keeps it. The admin and teachers can still change it. Until somebody does, it follows today's platform; after that, a later import never overwrites it.
@@ -407,7 +442,20 @@ Summary only; `src/u1lib/STATE.md` has J's full wording.
 - Completion requirements per level: "How part 3 works" above (21 Dec 2026), which replaces the summary in STATE.md. The effort weights table and the 20% effort threshold are as recorded in STATE.md (15–16 Dec).
 
 ## Open (not decided)
+- **Step 5 part 2: when a lesson counts as taught.** To ask J with the part 2 questions. Today, "3 or more in the lesson at once" is only noticed while a teacher has Live class open. For example, Mr Shah teaches U5-L3 to 28 students but never opens Live class, and 12 of them hand it in: that's under half, so the lesson never counts as taught and gets no automatic due date. The server can now see who's in a lesson without Live class being open. Also to ask: what happens if a teacher never marks who's absent.
+- **Step 5 part 4: how often pen strokes are sent.** Every 1–2 seconds is agreed; anything faster is a change for J to decide. For a class of 30 all writing without a pause, against about 1,000 writes a second for each database:
+
+  | How often | Writes a second for each class | Classes at once on one database |
+  |---|---|---|
+  | Everyone every 1.5 s (as agreed; J's sum) | 20 | 50 |
+  | Everyone every 1.5 s, and the teacher's board 4 times a second | 24 | 41 |
+  | The same, and the one student opened large 4 times a second | 27 | 36 |
+  | Everyone 4 times a second | 120 | 8 |
+
+  These are ceilings. Check-ins and answers also use some of the limit, and the load test (step 8) will measure it.
 - **How the old files leave Drive** (books, handwriting, lesson saves): to agree before that part is built.
 - **Work from before the switch-over.** Nothing due before it is checked for Mind the Gap or strengths until J decides (J, 25 Dec 2026: leave for the switch-over planning). When the old lesson saves are moved, they'd be judged once by the new rules, at the level each student has then. Until they're moved, those lessons show as "unknown".
 - Product name and domain (FigurEd: trademark and domain check).
-- **Supply staff without a school account** (J, 21 Dec 2026): how they sign in. Today only staff with an account in the school's own Google Workspace or Microsoft tenant can.
+- **Cover teachers** (J, 26 Dec 2026; decide in step 6, build nothing before then). It replaces "supply staff without a school account" (21 Dec 2026). Today only staff with an account in the school's own Google Workspace or Microsoft tenant can sign in, and a teacher sees only their own classes. Two routes to decide:
+  - **Cover by a teacher already at the school:** the school admin, or staff with a cover permission, assigns a teacher to a class for one lesson or one day. Their access ends by itself.
+  - **One-day cover codes for agency supply teachers:** one class, one day, the live view only. No records and no settings.

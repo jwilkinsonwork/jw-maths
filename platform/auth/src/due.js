@@ -9,10 +9,9 @@ import { Refused } from "./requests.js";
 import { lessonId } from "./lessons.js";
 import { settleChecks } from "./checks.js";
 import { inClass } from "./strengths.js";
+import { inLondon } from "./london.js";
 
 const DAY = 864e5;
-const london = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" });
-const inLondon = (ms) => Object.fromEntries(london.formatToParts(new Date(ms)).map((p) => [p.type, Number(p.value)]));
 
 // 8am in London on the next Monday after this moment (a Monday gives the one after), skipping any in a holiday.
 // holidays: [{ from: "2026-12-21", to: "2027-01-03" }]

@@ -50,6 +50,8 @@ J (Jermaine Wilkinson) is a maths teacher building SucceedEd, a KS3 maths web pl
 ## Where to read more
 - `platform/DECISIONS.md`: every platform decision J has agreed, dated, plus the open ones. **Read it at the start of every session and add each new decision J agrees.**
 - `platform/db/README.md`: running the database, the migrations and the separation tests locally.
+- `platform/auth/README.md`: the server code, its requests, and running its tests.
+- `platform/hosting/README.md`: the testing site, and J's checklist for restricting the web API key.
 - `src/u1lib/STATE.md`: platform history and the 17–18 Dec 2026 architecture decisions.
 - `src/u2lib/STATE.md` (and the other `u*lib/STATE.md`): lesson-build notes per unit.
 - J's plan doc: "SucceedEd platform move: database and build plan" (claude.ai artifact; ask J for the link).
