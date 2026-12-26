@@ -1,4 +1,4 @@
-# Platform database (build steps 1 to 4)
+# Platform database (build steps 1 to 5)
 
 PostgreSQL tables for the multi-school platform, with school separation enforced by the database.
 Decisions behind them: `platform/DECISIONS.md`.
@@ -152,6 +152,15 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/platform_dev node scrip
 - New defaults in `company_settings`: `dnMode` (`spaced`) and `dnThr` (30). A class's own come from today's class rules in the import.
 - The import refuses a Do Now or a cycle row with a mode or status today's code never writes, and lists it.
 
+## Live lessons (build step 5, part 1)
+Server code: `platform/auth/src/live.js`, `liveLessons.js` and `liveRules.js`. Migration `0019`.
+- **`sign_ins` is the permanent record of lessons opened and closed** ("Opened lesson", "Closed lesson" with the minutes), as today. Nothing in the live database is needed to read it.
+- `lesson_visits`: each student's latest visit to a lesson, for working out what goes in `sign_ins`. Reused, so never the record.
+- `live_passes`: who has a pass in the live database. **Triggers mark a pass for removal whenever access changes**, whatever makes the change: `class_staff`, `enrolments`, a student's leaving date, codes, staff accounts, a school being switched off, and `leaderWalk`. The server then removes it. Giving a pass and changing access wait for each other, one school at a time.
+- **A new way of losing access needs its own trigger here,** and its own test in `platform/auth/test/live_access.test.js`.
+- `connection_checks`: each check that a school's network lets lessons reach the live database.
+- New default in `company_settings`: `leaderWalk` (Leader learning walk, off).
+
 ## Adding a table
 1. Add a new migration file. Give the table `school_id text not null references schools (id) on delete cascade`.
 2. Link to people with the school included: `foreign key (school_id, student_id) references students (school_id, id) on delete cascade` (classes, staff and notes the same way).
@@ -164,5 +173,5 @@ The tests read the table list from the database, so a new table is checked autom
 ## Limits (for later steps)
 - The database can't tell real server code from other code holding a `platform_app` login: such a login could still call `set_config` or `start_request` for any account. The guard is that only `platform/auth`'s wrapper calls `start_request`, with the account from a verified Firebase sign-in, and nothing else sets the school (step 3's tests). Keep the database logins in Secret Manager, given only to the functions that need them.
 - The database separates schools, not people. Who may see what inside a school (a teacher's own classes, codes, groups, email) is checked by server code.
-- Deleting a student or a school here removes their database rows only. Their Cloud Storage files and live-lesson data must be deleted by later steps.
+- Deleting a student or a school here removes their database rows only. Their Cloud Storage files and live-lesson data are deleted by the functions listed in `platform/auth/README.md`, "For later steps".
 - Log clean-up (sign-ins, leaving lessons, errors) is recorded as a rule on the tables; the job comes later.

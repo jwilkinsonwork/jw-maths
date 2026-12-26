@@ -7,6 +7,7 @@
 import { NotSignedIn } from "./db.js";
 import { send, bodyOf, bearer } from "./http.js";
 import { validDevice } from "./network.js";
+import { removeMarked } from "./live.js";
 
 // thrown by a handler to turn a request down: the transaction is rolled back and the page gets this status and reason
 export class Refused extends Error {
@@ -35,6 +36,7 @@ function refuse(res, e) {
     const status = ["not-signed-in", "bad-token", "expired", "signed-out", "idle", "no-account"].includes(e.reason) ? 401 : 403;
     return send(res, status, { ok: false, error: e.reason });
   }
+  if (e.code === "55P03") return send(res, 503, { ok: false, error: "busy" }); // waited too long for someone else's change
   if (e instanceof Refused) return send(res, e.status, { ok: false, error: e.reason });
   console.error(e);
   return send(res, 500, { ok: false, error: "server" });
@@ -44,13 +46,18 @@ function refuse(res, e) {
 // use (a lesson id, a page number); it is never where the school, role or person come from.
 // after(fn): fn runs once the transaction has been saved, and not at all if it fails (for tidying up files that the
 // database no longer points to). If fn itself fails, it is logged and the reply still goes out.
-// post: true: the request changes something, so only POST is accepted.
+// undo(fn): the other way round: fn runs only if the transaction fails.
+// post: true: the request changes something, so only POST is accepted. If it changed who may use a live lesson, whoever
+// made it, their live-lesson passes are removed before the reply goes out.
+// hold: true: only for giving a live-lesson pass (db.js).
 // now(): the time, in milliseconds. Tests give their own clock.
-export function schoolRequest({ db, auth, files, now = Date.now }, handler, { post = false } = {}) {
+export function schoolRequest({ db, auth, files, live, now = Date.now }, handler, { post = false, hold = false } = {}) {
   return async (req, res) => {
+    const undone = [];
     try {
       if (post && req.method !== "POST") throw new Refused(405, "method");
       const later = [];
+      let marked = false;
       const d = await verified(auth, req);
       const out = await db.withAccount({ uid: d.uid, authTime: new Date(d.auth_time * 1000) },
         async (ctx, q) => {
@@ -59,11 +66,15 @@ export function schoolRequest({ db, auth, files, now = Date.now }, handler, { po
           if (ctx.kind === "staff" && validDevice(device)) {
             await q.query("select staff_device_seen($1, $2)", [device, String(req.headers["user-agent"] || "").replaceAll("\0", "").slice(0, 200)]);
           }
-          return handler({ ctx, db: q, files, now, after: (fn) => later.push(fn), input: { ...(req.query || {}), ...bodyOf(req) } });
-        });
+          const reply = await handler({ ctx, db: q, files, live, now, after: (fn) => later.push(fn), undo: (fn) => undone.push(fn), input: { ...(req.query || {}), ...bodyOf(req) } });
+          if (post && live) marked = (await q.query("select exists (select 1 from live_passes where remove_since is not null) as yes")).rows[0].yes;
+          return reply;
+        }, { hold });
+      if (marked) later.unshift(() => removeMarked({ db, live }));
       for (const fn of later) await fn().catch((e) => console.error("after a saved request:", e));
       return send(res, 200, { ok: true, ...out });
     } catch (e) {
+      for (const fn of undone) await fn().catch((x) => console.error("after a failed request:", x));
       return refuse(res, e);
     }
   };

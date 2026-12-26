@@ -39,7 +39,10 @@ const day = (d, h = 9) => new Date(Date.UTC(2026, 11, d, h, 0, 0)); // December 
 async function studentRows(c, sc, st, cls, teacher, classNote) {
   const s = { school_id: sc, student_id: st.id };
   await ins(c, "sign_ins", { ...s, class_id: cls.id, what: "Signed in", at: day(1) });
-  await ins(c, "sign_ins", { ...s, class_id: cls.id, what: "Opened a lesson", lesson_id: "U1-L1", minutes: 25, at: day(1, 10) });
+  await ins(c, "sign_ins", { ...s, class_id: cls.id, what: "Opened lesson", lesson_id: "U1-L1", at: day(1, 10) });
+  await ins(c, "sign_ins", { ...s, class_id: cls.id, what: "Closed lesson", lesson_id: "U1-L1", minutes: 25, at: day(1, 11) });
+  await ins(c, "lesson_visits", { ...s, class_id: cls.id, lesson_id: "U1-L1", started_at: day(1, 10), seen_at: day(1, 10), left_at: day(1, 11) });
+  await ins(c, "live_passes", { ...s, person: st.id, uid: `stu_${st.id}`, day: "2026-12-01", until_at: day(2, 0) });
   await ins(c, "leaving_lessons", { ...s, class_id: cls.id, lesson_id: "U1-L1", section: "p1", kind: "Another tab or app", seconds: 40, question: "a1", window_narrowed: false, left_at: day(1, 10), back_at: day(1, 11) });
   await ins(c, "lesson_progress", { ...s, lesson_id: "U1-L1", state: JSON.stringify({ qs: [], np: {} }), whiteboard: "", saved_at: day(2) });
   await ins(c, "lesson_save_backups", { ...s, lesson_id: "U1-L1", why: "older", state: JSON.stringify({ qs: [1], np: {} }), whiteboard: "", version: "test", seen: J({ test: { tabs: ["p1"], questions: [], slides: ["s1"] } }), based_on: 0, newest_then: 1, saved_at: day(2, 8) });
@@ -122,6 +125,8 @@ async function seedSchool(c, S, co) {
   await ins(c, "sign_in_attempts", { school_id: sc, staff_id: teacher.id, method: "google", kind: "staff", outcome: "not-school-account", network: "192.0.2.20", browser: "test browser", at: day(12) });
   await ins(c, "staff_devices", { school_id: sc, staff_id: teacher.id, device: `test-staff-device-${sc}`, browser: "test browser", last_seen_at: day(12) });
   await ins(c, "staff_shared_flags", { school_id: sc, staff_id: teacher.id, day: "2026-12-12", devices: 5, first_at: day(12), last_at: day(12) });
+
+  await ins(c, "connection_checks", { school_id: sc, by_staff_id: admin.id, worked: true, at: day(1) });
 
   // the first two students have rows in every student table
   await studentRows(c, sc, rich, rich.cls, teacher, classNote);

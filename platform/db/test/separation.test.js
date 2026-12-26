@@ -146,7 +146,7 @@ test("company tables: a school sees its own school row, lessons and company defa
     const s = (await db.app.query("select id from schools")).rows;
     assert.deepEqual(s, [{ id: A }]);
     assert.equal(await count(db.app, "select count(*) as n from lessons"), 3);
-    assert.equal(await count(db.app, "select count(*) as n from company_settings"), 15); // 2 seeded + sign_in_limits (step 3) + 7 for completion, 3 for Mind the Gap and due dates and 2 for Do Now (step 4)
+    assert.equal(await count(db.app, "select count(*) as n from company_settings"), 16); // 2 seeded + sign_in_limits (step 3) + 7 for completion, 3 for Mind the Gap and due dates and 2 for Do Now (step 4) + Leader learning walk (step 5)
   });
   await inSchool(db.app, A, () => rejects(db.app.query("select * from company_users"), "42501", /permission denied/));
   await inSchool(db.app, A, () => rejects(db.app.query("insert into lessons (id) values ('x-1')"), "42501", /permission denied/));

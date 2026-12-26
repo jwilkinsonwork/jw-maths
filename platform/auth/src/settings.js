@@ -29,10 +29,14 @@ const SETTINGS = {
   // a class's Do Now (part 6). dnMode: the one it usually has. dnThr: the percent wrong first time that makes a class mistake
   dnMode: { group: "donow", scopes: ["class"], read: (v) => (MODES.includes(v) ? v : undefined) },
   dnThr: { group: "donow", scopes: ["class"], read: percent(5) },
+  // Leader learning walk (step 5): whether leaders may look at the live lessons of classes they don't teach. Turning it
+  // off takes their passes away at once (the database marks them, requests.js removes them)
+  leaderWalk: { group: "live", scopes: ["school"], read: yesNo },
 };
 const GROUPS = {
   completion: { permission: "set:completion", after: (t, cls) => settle(t, { cls: cls?.id }) },
   gap: { permission: "set:gap" }, // it applies the next time work is checked (J, 25 Dec 2026)
+  live: { permission: null }, // the school admin only: it has no class scope
   donow: { permission: null }, // any of the class's teachers, as today. It applies to the next Do Now that's made
 };
 const keysOf = (group) => Object.keys(SETTINGS).filter((k) => (SETTINGS[k].group || "completion") === group);
@@ -101,13 +105,14 @@ async function viewGroup(t, group) {
     changes: changes.map((x) => ({ key: x.key, scope: x.scope, old: x.old_value, new: x.new_value, by: who(x), at: x.at })),
     may: {
       school: ctx.role === "admin" && keys.some((k) => SETTINGS[k].scopes.includes("school")),
-      class: !!cls && (ctx.role === "admin" || (cls.teaches && (!GROUPS[group].permission || (await permissionsOf(t))[GROUPS[group].permission]))),
+      class: !!cls && keys.some((k) => SETTINGS[k].scopes.includes("class")) && (ctx.role === "admin" || (cls.teaches && (!GROUPS[group].permission || (await permissionsOf(t))[GROUPS[group].permission]))),
     },
   };
 }
 export const view = (t) => viewGroup(t, "completion");
 export const gapView = (t) => viewGroup(t, "gap");
 export const doNowView = (t) => viewGroup(t, "donow");
+export const liveView = (t) => viewGroup(t, "live");
 
 // The school admin for the school; for a class, the school admin or the class's teachers with the group's permission
 // ("set:completion", or "set:gap" for Mind the Gap; Do Now needs none, and is set class by class).
@@ -127,7 +132,7 @@ async function changeGroup(t, group) {
   for (const [key, value] of values) {
     if (!keys.includes(key)) throw new Refused(400, "setting");
     if (!changeable.includes(key)) throw new Refused(403, "company-only");
-    if (!SETTINGS[key].scopes.includes(scope)) throw new Refused(403, "class-only");
+    if (!SETTINGS[key].scopes.includes(scope)) throw new Refused(403, `${SETTINGS[key].scopes[0]}-only`);
     if (locked.includes(key)) throw new Refused(403, "locked");
     if (value === null) {
       await db.query("delete from settings where scope = $1 and class_id is not distinct from $2 and key = $3", [scope, cls?.id ?? null, key]);
@@ -144,3 +149,4 @@ async function changeGroup(t, group) {
 export const change = (t) => changeGroup(t, "completion");
 export const gapChange = (t) => changeGroup(t, "gap");
 export const doNowChange = (t) => changeGroup(t, "donow");
+export const liveChange = (t) => changeGroup(t, "live");

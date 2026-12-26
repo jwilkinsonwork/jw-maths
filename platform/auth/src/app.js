@@ -15,9 +15,10 @@ import * as due from "./due.js";
 import * as doNow from "./doNow.js";
 import * as tests from "./tests.js";
 import * as testViews from "./testViews.js";
+import * as liveLessons from "./liveLessons.js";
 
-export function buildApp({ db, auth, files, config = {}, sleep, now }) {
-  const school = { db, auth, files, now };
+export function buildApp({ db, auth, files, live, config = {}, sleep, now }) {
+  const school = { db, auth, files, live, now };
   const routes = {
     "/me": schoolRequest({ db, auth }, examples.me),
     "/my-sign-ins": schoolRequest({ db, auth }, examples.mySignIns),
@@ -70,6 +71,13 @@ export function buildApp({ db, auth, files, config = {}, sleep, now }) {
     "/test/class": schoolRequest(school, testViews.classView),
     "/test/student": schoolRequest(school, testViews.student),
     "/test/attempt": schoolRequest(school, testViews.attempt),
+    "/live/open": schoolRequest(school, liveLessons.open, { post: true, hold: true }),
+    "/live/close": schoolRequest(school, liveLessons.close, { post: true }),
+    "/live/cant-connect": schoolRequest(school, liveLessons.cantConnect, { post: true }),
+    "/live/classes": schoolRequest(school, liveLessons.classes),
+    "/live/connection": schoolRequest(school, liveLessons.connection, { post: true }),
+    "/live/settings": schoolRequest(school, settings.liveView),
+    "/live/settings/change": schoolRequest(school, settings.liveChange, { post: true }),
   };
   const consoleRoutes = {
     "/me": consoleRequest({ db, auth, config }, examples.consoleMe),
