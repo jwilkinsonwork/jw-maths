@@ -183,6 +183,24 @@ test("the school admin in a class they don't teach: shown as viewing too. Until 
   assert.equal(await p.admin.write(at("class/lock"), true), true);
 });
 
+test("a live screen: only a teacher of the class can say they have one open, and only as themself", async () => {
+  await fill();
+  const mine = (who, page = "live-screen-1") => at(`screen/${who.id}/${page}`), run = ["teacher", "admin"];
+  for (const who of everyone()) assert.equal(await p[who].write(mine(p[who]), { at: NOW }), run.includes(who), `${who} ${run.includes(who) ? "teaches 8X2" : "doesn't teach 8X2"}`);
+  // the school admin in a class they don't teach, and a leader, even while they're shown as viewing
+  for (const who of ["head", "leader"]) {
+    const up = at(`viewing/${p[who].id}/live-screen-1`);
+    assert.equal(await p[who].write(up, { at: NOW }), true);
+    assert.equal(await p[who].write(mine(p[who]), { at: NOW }), false, who);
+    await p[who].write(up, null);
+  }
+  for (const who of everyone().filter((x) => x !== "teacher")) assert.equal(await p[who].write(mine(p.teacher), { at: NOW }), false, `${who} said it for the teacher`);
+  for (const bad of [{ at: 1 }, { at: NOW, name: "x" }, {}, true]) assert.equal(await p.teacher.write(mine(p.teacher), bad), Object.keys(bad).length === 0 && bad !== true, JSON.stringify(bad));
+  assert.equal(await p.teacher.write(mine(p.teacher, "short"), { at: NOW }), false, "not a page id");
+  await only(["teacher", "admin"], "read who has a live screen open", (x) => x.read(at("screen")));
+  assert.equal(await p.teacher.write(mine(p.teacher), null), true, "and take it down");
+});
+
 test("a pass past its time: the rules refuse every new read and write, even if nothing has removed it", async () => {
   await fill({ viewing: { [p.leader.id]: { "leader-page-1": { at: Date.now() } } } });
   const uid = { ada: "stu_satest001", teacher: p.teacher.uid, admin: p.admin.uid, leader: p.leader.uid };

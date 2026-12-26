@@ -21,6 +21,7 @@ const BANK = Object.fromEntries(COURSE.map((l, i) => [l, { t: `Lesson ${i} $x^2$
 }])) }]));
 
 // one made-up class, in today's code and in the new server
+let taps = 0;
 async function bothClasses(rnd) {
   const pick = (list) => list[Math.floor(rnd() * list.length)], c = db.app;
   const { c8 } = db.data.a.classes, teacher = db.data.a.teacher;
@@ -42,7 +43,8 @@ async function bothClasses(rnd) {
       if (server) await c.query("insert into lesson_checks (school_id, student_id, lesson_id, do_now, opened_at) values ('testa', $1, $2, $3, $4) on conflict (student_id, lesson_id) do update set do_now = excluded.do_now",
         [name, lesson, JSON.stringify(Object.fromEntries(dn.filter((d) => d?.src && d.res).map((d) => [d.src, d.res]))), new Date(clock.now)]);
     },
-    async taught(lesson) { old.taught(lesson); await c.query("insert into taught (school_id, class_id, lesson_id, at) values ('testa', $1, $2, $3)", [c8.id, lesson, new Date(clock.now)]); },
+    // noticed in the lesson, or a teacher's tap (step 5, part 2): the same to the Do Now
+    async taught(lesson) { old.taught(lesson); await c.query("insert into taught (school_id, class_id, lesson_id, at, how) values ('testa', $1, $2, $3, $4)", [c8.id, lesson, new Date(clock.now), ["live", "button"][taps++ % 2]]); },
     async tag(name, lesson, question) { old.tag(name, lesson, question); await c.query("insert into tags (school_id, student_id, lesson_id, question, misconception, status, at) values ('testa', $1, $2, $3, 'A mix-up', 'open', $4)", [name, lesson, question, new Date(clock.now)]); },
     async tick(name, src) { old.tick(name, src); await doNow.tickTags(c, name, [{ src, at: clock.now }]); },
     async rule(key, value) {

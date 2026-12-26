@@ -9,6 +9,7 @@ import { peopleOf, closeBrowsers, NOW } from "./live_people.js";
 import { schoolRequest } from "../src/requests.js";
 import { makeLive, clearLive, removeMarked } from "../src/live.js";
 import { buildApp } from "../src/app.js";
+import { nextMonday } from "../src/due.js";
 import { dayOf, lastMidnight, nextMidnight } from "../src/london.js";
 
 let t, p, c8, c7, today, school;
@@ -51,10 +52,12 @@ beforeEach(backAsItWas);
 test("a teacher taken off a class: their open Live view is cut off at once, and they can't get back into that class", async () => {
   await sql("insert into class_staff (school_id, class_id, staff_id) values ('testa', $1, $2)", [c7, p.teacher.id]);
   assert.equal((await p.teacher.open()).json.classes.length, 2);
+  assert.equal(await p.teacher.write(at(c8, `screen/${p.teacher.id}/a-live-screen`), { at: { ".sv": "timestamp" } }), true);
   await p.ada.open();
   const view = await (await p.teacher.browser()).listen(at(c8)), hers = await (await p.ada.browser()).listen(at(c8, "class"));
   await asAdmin((db) => db.query("delete from class_staff where staff_id = $1 and class_id = $2", [p.teacher.id, c8]));
   assert.equal(await value(`${school}/pass/${p.teacher.uid}`), null, "gone by the time the admin's change has been answered");
+  assert.equal(await value(at(c8, "screen")), null, "and their live screen no longer counts towards the lesson being taught");
   assert.match(await soon(view.cut, "cut off"), /permission.denied/i);
   assert.equal(await p.teacher.write(at(c8, "class/lock"), true), false);
   const again = await p.teacher.open();
@@ -344,18 +347,27 @@ test("the deployed jobs themselves: midnight by London's clock, and every minute
   await p.ada.open();
   await p.bram.open();
   await sql("update student_codes set student_signed_out_before = now() - interval '1 hour' where student_id = 'satest002'");
+  // more than half of 8X2 in a lesson at 10 o'clock next Tuesday, for the job that notices taught lessons
+  const tuesday = nextMonday(Date.now()) + 26 * 36e5;
+  for (const n of [1, 2, 3, 4]) {
+    await sql("insert into lesson_visits (school_id, student_id, class_id, lesson_id, started_at, seen_at) values ('testa', $1, $2, 'U1-L9', $3, $3)", [`satest00${n}`, c8, new Date(tuesday - 60_000)]);
+    await liveDb.ref(`schools/testa/${dayOf(tuesday)}/live/${c8}/U1-L9/here/satest00${n}/a-page-of-theirs`).set({ at: tuesday });
+  }
   const r = spawnSync(process.execPath, ["--input-type=module", "-e", `
     const f = await import("./index.js");
     await f.clearLiveLessons.run({});
     await f.removeLivePasses.run({});
-    console.log(JSON.stringify([f.clearLiveLessons, f.removeLivePasses].map((x) => [x.__endpoint.scheduleTrigger.schedule, x.__endpoint.scheduleTrigger.timeZone ?? null, x.__endpoint.region])));
+    Date.now = () => ${tuesday}; // the third works in school hours only
+    await f.noticeTaughtLessons.run({});
+    console.log(JSON.stringify([f.clearLiveLessons, f.removeLivePasses, f.noticeTaughtLessons].map((x) => [x.__endpoint.scheduleTrigger.schedule, x.__endpoint.scheduleTrigger.timeZone ?? null, x.__endpoint.region])));
     process.exit(0);`], { cwd: fileURLToPath(new URL("..", import.meta.url)), encoding: "utf8", timeout: 30_000, env: { ...process.env, APP_DATABASE_URL: t.appUrl, FIREBASE_CONFIG: JSON.stringify({ projectId: "demo-succeeded", databaseURL: LIVE_URL }) } });
   assert.equal(r.status, 0, r.stderr);
-  const [clear, remove] = JSON.parse(r.stdout.trim().split("\n").at(-1));
+  const [clear, remove, notice] = JSON.parse(r.stdout.trim().split("\n").at(-1));
   assert.deepEqual(clear, ["0 0 * * *", "Europe/London", ["europe-west2"]]);
-  assert.equal(remove[0], "every 1 minutes");
+  assert.deepEqual([remove[0], notice[0]], ["every 1 minutes", "every 1 minutes"]);
   assert.equal(await value("schools/testa/2026-12-01"), null, "the midnight job");
   assert.deepEqual([!!(await value(`${school}/pass/stu_satest001`)), await value(`${school}/pass/stu_satest002`)], [true, null], "the once-a-minute job");
+  assert.deepEqual((await sql("select class_id, at, how from taught where lesson_id = 'U1-L9'")).rows, [{ class_id: c8, at: new Date(tuesday), how: "live" }], "the one that notices taught lessons");
 });
 
 // ---------- deleting ----------

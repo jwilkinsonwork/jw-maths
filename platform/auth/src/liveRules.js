@@ -17,6 +17,8 @@
 //        class/...                          from the teacher to the whole class: the lock, bring class, shown answers
 //        to/<student>/...                   from the teacher to one student: marking
 //        viewing/<staff>/<page>             a leader on a learning walk, or the school admin, looking at a class they don't teach
+//        screen/<staff>/<page>              one of the class's own teachers has a live screen open (Live class, Live screens, live
+//                                           answers or a shared board)
 //
 // Parts 3 and 4 of step 5 fill in what goes in answers, notepad, class and to. Who may use each is settled here.
 
@@ -33,11 +35,20 @@ const named = `${at}.child('live/' + $class + '/' + $lesson + '/viewing/' + ${pa
 const watching = `${watch} && ${named}`;
 // has the controls: teaches the class, or is the school admin
 const run = `${good} && ${pass}.child('run/' + $class).val() === true && (${pass}.child('watch/' + $class).val() !== true || ${named})`;
+// teaches the class, so has a live screen of it, not a view of someone else's
+const teaches = `${good} && ${pass}.child('run/' + $class).val() === true && ${pass}.child('watch/' + $class).val() !== true`;
 const either = (...c) => c.map((x) => `(${x})`).join(" || ");
 
 const text = (longest) => `newData.isString() && newData.val().length <= ${longest}`;
 const pageId = "$page.matches(/^[A-Za-z0-9-]{8,64}$/)";
 const no = { ".validate": false };
+// "I'm here", from one page of a member of staff's: only while someone is there, so it goes when the page does
+const staffPage = (may) => ({ $staff: { $page: {
+  ".write": `${may} && ${pass}.child('staff').val() === $staff`,
+  ".validate": `${pageId} && newData.hasChild('at')`,
+  at: { ".validate": "newData.val() === now" },
+  $other: no,
+} } });
 
 export const rules = {
   ".read": false,
@@ -59,11 +70,7 @@ export const rules = {
     } },
     class: { ".read": inClass, ".write": run },
     to: { $student: { ".read": me, ".write": run } },
-    viewing: { $staff: { $page: {
-      ".write": `${watch} && ${pass}.child('staff').val() === $staff`,
-      ".validate": `${pageId} && newData.hasChild('at')`,
-      at: { ".validate": "newData.val() === now" },
-      $other: no,
-    } } },
+    viewing: staffPage(watch),
+    screen: staffPage(teaches),
   } } } } } },
 };

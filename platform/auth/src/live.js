@@ -64,6 +64,13 @@ export function makeLive({ database, url, wait = 3000, rest = 30_000 }) {
       };
     },
 
+    // who has a class's lesson open and connected now: { students: Set of ids, screens: Set of the staff with a live screen open }
+    async whosIn({ school, cls, lesson, at }) {
+      const [here, screen] = await Promise.all(["here", "screen"].map((what) => read(`${lessonAt(school, dayOf(at), cls, lesson)}/${what}`)));
+      const on = (people, there) => new Set(Object.entries(people || {}).filter(([, pages]) => Object.values(pages).some(there)).map(([id]) => id));
+      return { students: on(here, (p) => !p.gone), screens: on(screen, () => true) };
+    },
+
     async blocked({ school, cls, lesson, student, at }) {
       await write({ [`days/${dayOf(at)}/${school}`]: true, [`${lessonAt(school, dayOf(at), cls, lesson)}/blocked/${student}`]: at });
     },
@@ -73,7 +80,7 @@ export function makeLive({ database, url, wait = 3000, rest = 30_000 }) {
     async removePasses(passes) {
       await write(Object.fromEntries(passes.map((p) => [`${folder(p.school_id, p.day)}/pass/${p.uid}`, null])));
       const places = (await Promise.all(passes.map(async (p) => (await placesOf(p.school_id, p.day, p.person))
-        .flatMap((at) => ["here", "blocked", "viewing"].map((what) => `${at}/${what}/${p.person}`))))).flat();
+        .flatMap((at) => ["here", "blocked", "viewing", "screen"].map((what) => `${at}/${what}/${p.person}`))))).flat();
       if (places.length) await write(Object.fromEntries(places.map((at) => [at, null])));
     },
 

@@ -226,6 +226,8 @@ test("a live lesson in real browsers, through the deployed function: the teacher
   const now = (s) => s.filter((x) => x.what === "class" && x.details.value?.here).at(-1)?.details.value;
   const seen = now(await teacher.until((s) => now(s)?.here?.satest003 && now(s)?.blocked?.satest004, "the teacher sees both"));
   assert.deepEqual([Object.keys(seen.here), Object.keys(seen.blocked)], [["satest003"], ["satest004"]]);
+  const adminId = (await admin.query("select id from staff where school_id = 'testa' and role = 'admin'")).rows[0].id;
+  assert.deepEqual([Object.keys(seen.screen || {}), seen.viewing], [[adminId], undefined], "their live screen counts towards the lesson being taught (they teach the class)");
   await new Promise((r) => setTimeout(r, 6000)); // more than twice as long as it waited before saying so
   assert.deepEqual(blocked.asked, ["/api/live/open", "/api/live/cant-connect"], "one call, and no polling");
   assert.deepEqual(here.asked, ["/api/live/open"], "a page that's connected makes no more calls");

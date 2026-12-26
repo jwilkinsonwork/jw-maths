@@ -12,6 +12,11 @@ const percent = (lowest) => (v) => (Number.isInteger(v) && v >= lowest && v <= 1
 // read: the value if it's a good one, otherwise undefined
 // permission: what the class's teachers need. Every key of one group is viewed and changed together.
 const yesNo = (v) => (typeof v === "boolean" ? v : undefined);
+// School hours, day by day, as today's setting keeps them: { 1 (Monday) to 5: ["08:30", "15:30"], or [] for closed }. A day
+// that isn't given, or isn't a good one, has today's hours
+const DAY_HOURS = ["08:30", "15:30"], time = (v) => typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
+const dayHours = (d) => (!Array.isArray(d) ? DAY_HOURS : !d.length ? [] : d.length === 2 && d.every(time) && d[0] < d[1] ? d : DAY_HOURS);
+const schoolHours = (v) => (v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries([1, 2, 3, 4, 5].map((d) => [d, dayHours(v[d])])) : undefined);
 const SETTINGS = {
   level: { scopes: [], read: (v) => (["0", "1", "2", "3"].includes(String(v)) ? Number(v) : undefined) }, // a class's level: changed on the class's own screen (step 6)
   doneGreen: { scopes: ["school", "class"], read: percent(10) },
@@ -26,6 +31,8 @@ const SETTINGS = {
   gapStays: { group: "gap", scopes: ["school", "class"], read: yesNo },
   // a class's automatic due dates: changed on the class's own screen (step 6), like its level
   due: { group: "due", scopes: [], read: (v) => (v === "monday" || v === "none" ? v : undefined) },
+  // the school's hours: changed on the school's own settings screen (step 6)
+  hours: { group: "hours", scopes: ["school"], read: schoolHours },
   // a class's Do Now (part 6). dnMode: the one it usually has. dnThr: the percent wrong first time that makes a class mistake
   dnMode: { group: "donow", scopes: ["class"], read: (v) => (MODES.includes(v) ? v : undefined) },
   dnThr: { group: "donow", scopes: ["class"], read: percent(5) },

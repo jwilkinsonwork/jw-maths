@@ -112,15 +112,17 @@ test("4. The automatic date: more than half the class handing in counts as taugh
   await s.t.admin.query("delete from settings where key = 'holidays'");
 });
 
-test("5. Never opened, opened and left, and excused (students L, M, N), and a late opener's own date", async () => {
+// (J changed this on 26 Dec 2026: homework they never opened counts as not finished. So L is absent here; attendance.test.js has the rest)
+test("5. Absent and never opened, opened and left, and excused (students L, M, N), and a late opener's own date", async () => {
   s.at(TUE);
   for (const n of [5, 6, 1]) await s.levels(n, LEVEL.Expected, 2);
   await s.set(s.c8, L(7), DUE);
+  await s.ok("teacher", "/taught/absent", { cls: s.c8, lesson: L(7), marks: { [s.id(5)]: "absent" } });
   await s.open(6, L(7)); // M opens it and answers nothing
   await s.save(1, L(7), { green1: "133", green2: "111" }); // N does Green only, some wrong
   await s.t.admin.query("insert into excused (school_id, student_id, lesson_id) values ('testa', $1, $2)", [s.id(1), L(7)]);
   s.at("2027-01-20T10:00:00Z");
-  assert.deepEqual(await s.list(5, L(7)), {}, "L never opened it");
+  assert.deepEqual(await s.list(5, L(7)), {}, "L was absent, and never opened it");
   const all = "exit-missing unfinished-green unfinished-yellow";
   assert.deepEqual(await s.list(6, L(7)), { "U9-L7#1": all, "U9-L7#2": all }, "M opened it");
   assert.deepEqual(await s.list(1, L(7)), { "U9-L7#1": "wrong-green" }, "N isn't sent for unfinished work, but wrong answers count");

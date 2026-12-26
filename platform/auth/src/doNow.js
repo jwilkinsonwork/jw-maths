@@ -43,13 +43,13 @@ const array = (v) => (Array.isArray(v) ? v : []);
 async function historyOf(db, classId, lesson, { sets, cycle, now }) {
   const students = (await inClass(db, classId)).map((p) => p.id);
   const inBank = new Set((await db.query("select distinct lesson_id from do_now_questions")).rows.map((r) => r.lesson_id));
-  // when the class did each lesson: taught live, or when the second student started (the only one, if there's one)
+  // when the class did each lesson: taught in a lesson (noticed, or their teacher said so), or when the second student started (the only one, if there's one)
   const started = new Map();
   for (const r of (await db.query(
     `select lesson, min(at) as at from (
        select lesson, at from (select lesson, at, row_number() over (partition by lesson order by at) as n, count(*) over (partition by lesson) as students
          from (select upper(lesson_id) as lesson, min(handed_in_at) as at from handins where student_id = any($1) group by student_id, 1) firsts) x where n = least(2, students)
-       union all select upper(lesson_id), at from taught where class_id = $2 and how = 'live') y group by lesson`, [students, classId])).rows) if (inBank.has(r.lesson)) started.set(r.lesson, ms(r.at));
+       union all select upper(lesson_id), at from taught where class_id = $2 and how in ('live', 'button')) y group by lesson`, [students, classId])).rows) if (inBank.has(r.lesson)) started.set(r.lesson, ms(r.at));
   const tags = await openTags(db, students);
 
   // the lessons that can matter: the last five, tagged ones, and ones with a question in the cycle

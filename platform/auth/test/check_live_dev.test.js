@@ -170,6 +170,33 @@ test("something that won't go the first time is tried again", async () => {
   nothingLeft(r.state);
 });
 
+test("the API key: Google refuses to delete one that's been used, unless told to; an older gcloud can't tell it, so it says exactly what to do", async () => {
+  const r = await run();
+  assert.ok(r.state.keyUsed);
+  assert.equal(r.code, 0, r.out);
+  nothingLeft(r.state);
+
+  const old = await run({ state: { oldGcloud: true } });
+  assert.equal(old.code, 1);
+  const results = old.out.slice(old.out.indexOf("RESULTS"));
+  assert.match(results, /\[PROBLEM\] Not removed: API key "live-check \(temporary\)"/);
+  for (const what of ["https://console.cloud.google.com/apis/credentials?project=ks-learn-dev", "Delete it from the menu", "helper account", "node platform/auth/scripts/check_live_dev.js clean"]) assert.ok(results.includes(what), what);
+  assert.deepEqual([old.state.keys.length, old.state.accounts.length, old.state.users, old.state.jobs, old.state.functions, old.state.secrets], [1, 1, [], [], [], {}], "only the key and the helper account are left");
+
+  // clean says the same while the key is still there, and finishes once J has deleted it
+  const still = await run({ keep: true, args: ["clean"] });
+  assert.equal(still.code, 1);
+  assert.match(still.out.slice(still.out.indexOf("Removing everything")), /apis\/credentials\?project=ks-learn-dev/);
+  const done = await run({ keep: true, state: { keys: [] }, args: ["clean"] });
+  assert.equal(done.code, 0, done.out);
+  nothingLeft(done.state);
+
+  // an older gcloud can still delete a key that was never used
+  const unused = await run({ state: { oldGcloud: true, closed: true } });
+  assert.equal(unused.state.keyUsed, undefined);
+  nothingLeft(unused.state);
+});
+
 test("if something can't be removed it says what, and clean removes it later, after asking", async () => {
   const r = await run({ state: { fail: "scheduler jobs delete" } });
   assert.match(r.out, /\[PROBLEM\] Not removed: firebase-schedule-clearLiveLessons-europe-west2, firebase-schedule-removeLivePasses-europe-west2/);

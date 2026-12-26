@@ -151,6 +151,7 @@ test("the agreed log retention is recorded on the tables", async () => {
   const d = async (t) => (await db.admin.query(`select obj_description($1::regclass, 'pg_class') as d`, [t])).rows[0].d;
   assert.match(await d("sign_ins"), /this academic year plus last/);
   assert.match(await d("leaving_lessons"), /this academic year plus last/);
+  assert.match(await d("absences"), /this academic year plus last/);
   assert.match(await d("errors"), /90 days/);
   assert.match(await d("sign_in_attempts"), /90 days/);
 });

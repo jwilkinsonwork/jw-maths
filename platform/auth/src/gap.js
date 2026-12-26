@@ -71,7 +71,7 @@ export async function next(t) {
   if (asked && !on.includes(asked)) throw new Refused(404, "not-on-list");
   if (!on.length) {
     const from = (await db.query(
-      `select q.id from gap_topics q where lower(q.lesson_id) in (select lower(lesson_id) from lesson_checks where student_id = $1 union select lower(lesson_id) from handins where student_id = $1)`, [id])).rows;
+      `select q.id from gap_topics q where lower(q.lesson_id) in (select lower(lesson_id) from lesson_checks where student_id = $1 and opened_at is not null union select lower(lesson_id) from handins where student_id = $1)`, [id])).rows;
     if (!from.length) return { question: null };
     const topic = anyOf(from).id, q = await questionAt(db, topic, gapLevel, null);
     return question(topic, (await topicsWithQuestions(db, [topic])).get(topic), q, { run: null, recorded: false });

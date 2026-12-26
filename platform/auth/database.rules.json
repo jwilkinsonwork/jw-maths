@@ -69,6 +69,20 @@
                       }
                     }
                   }
+                },
+                "screen": {
+                  "$staff": {
+                    "$page": {
+                      ".write": "auth != null && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('until').val() > now && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('run/' + $class).val() === true && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('watch/' + $class).val() !== true && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('staff').val() === $staff",
+                      ".validate": "$page.matches(/^[A-Za-z0-9-]{8,64}$/) && newData.hasChild('at')",
+                      "at": {
+                        ".validate": "newData.val() === now"
+                      },
+                      "$other": {
+                        ".validate": false
+                      }
+                    }
+                  }
                 }
               }
             }
