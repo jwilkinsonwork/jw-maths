@@ -370,7 +370,28 @@ test("Mind the Gap off for a student: what's kept for later goes too, once they'
   } finally { await s.levels(AVA, 2, 2); }
 });
 
-test("never opened isn't a lesson they've worked on: practice questions don't come from it", async () => {
+test("homework they never opened: they get questions on every one of its topics, until they've cleared them", async () => {
+  const opened = "U9-L32", from = async (body = {}) => { const q = await s.ok(AVA, "/gap/next", body); return [q.topic, q.recorded]; };
+  await s.t.admin.query("delete from handins where student_id = $1", [s.id(AVA)]);
+  await s.handIn(AVA, opened, EXPECTED); // finished, so it puts nothing on the list
+  await s.set(s.c8, L, MONDAY);
+  s.at(AFTER);
+  assert.deepEqual(await s.list(AVA), all());
+  const topics = [`${L}#1`, `${L}#2`];
+  for (const topic of topics) assert.deepEqual(await from({ topic }), [topic, true], "one topic");
+  const mixture = new Set();
+  for (let i = 0; i < 40; i++) { const [topic, recorded] = await from(); assert.equal(recorded, true); mixture.add(topic); }
+  assert.deepEqual([...mixture].sort(), topics, "a mixture: only what's on the list, not the lesson they did open");
+  for (const topic of topics) {
+    for (let i = 0; i < 30 && !(await s.answer(AVA, topic)).cleared; i++);
+    assert.equal((await s.ok(AVA, "/gap/list", {})).topics.find((x) => x.topic === topic).cleared, true, "and they can clear it");
+  }
+  assert.equal((await s.ok(AVA, "/gap/list", {})).total, 0);
+  for (const topic of topics) await s.ok(AVA, "/gap/remove", { topic });
+  for (let i = 0; i < 10; i++) { const [topic, recorded] = await from(); assert.deepEqual([topic.split("#")[0], recorded], [opened, false], "nothing left to clear: extra practice, from the lesson they opened"); }
+});
+
+test("never opened isn't a lesson they've worked on: with nothing on the list, extra practice doesn't come from it", async () => {
   await s.set(s.c8, L, MONDAY);
   s.at(AFTER);
   await s.list(AVA);

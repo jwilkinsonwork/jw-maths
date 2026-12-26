@@ -471,6 +471,9 @@ Firebase Realtime Database in Belgium, tested on emulators only. Today's `jw-mat
 - A lesson counts as homework if it wasn't taught by its due date. Taught by then, it follows the taught rule instead (point 5).
 - The teacher isn't asked where the answer would change nothing: no due date, one from before the switch-over, a student with no level set, or an excused one.
 - "Mark as taught" works at any time of day, and its date counts from the tap. It counts for the Do Now, as a noticed lesson does. Taking a tap back never takes back a lesson that was noticed or handed in. Work already checked stays checked.
+- A due date set by hand, and only "Mark as taught" by that date: it follows the taught rule, so a student who never opened it isn't checked unless marked Here.
+- A student whose page can't reach the live database counts as in the lesson from opening it to closing it.
+- With nothing on their Mind the Gap list, a student's extra practice doesn't come from lessons they never opened. **This never affects topics they've been sent for.** J asked for that to be checked against point 10: a student sent for homework they never opened gets questions on every one of its topics until they've cleared them. Checked on 26 Dec 2026 with the real published lessons and questions: all 8 Unit 5 lessons, at all three levels. Topics in the other units wait, hidden, until their questions are published, as for everyone (part 4, point 12).
 
 When and where the prompt is shown is for the screens (step 6). The server has it from the moment the lesson counts as taught.
 
@@ -493,13 +496,24 @@ Summary only; `src/u1lib/STATE.md` has J's full wording.
 - **A scheme of learning, or syllabus schedule** (J, 26 Dec 2026), so teachers can see whether they're ahead, on schedule or behind.
 - **For step 6: reading absences from the school's own register system** (Arbor, SIMS, Bromcom) (J, 26 Dec 2026), so teachers don't mark anything twice.
 
+**Teacher-adaptable lessons** (J, 26 Dec 2026): post-launch feature, not before switch-over.
+- What it is: a bounded editor, not free editing. The pre-made lesson stays the base. Teachers adapt it from a side menu: reorder slides and questions, hide items, add questions from the banks, add MCQs, add their own questions (they must give the answer), and add plain text or image slides. A replacement for teachers making their own PowerPoints.
+- Explorers, generators and build-ups are wired into specific lessons, so they can only be moved or hidden as whole slides, never taken apart.
+- Recommended approach, to confirm with J: a teacher's changes are stored as edits on top of the lesson (hide, move, insert), not as a separate copy, so fixes to the base lesson still reach adapted versions.
+- Needed now: every slide and question gets a permanent ID. This is lesson-chat work, already on its switch-over list, and is being brought forward because the editor depends on it.
+- Live lessons must show the teacher's adapted version.
+- Leaders' reports must show which version each class did, because hidden questions change what "70% done" means.
+
+Open questions for J:
+1. Who edits: individual teachers, a head of department making one version for the department, or both?
+2. Does an edit apply to all of a teacher's classes, or one class at a time?
+3. Do teachers' own questions count only towards completion, or also towards strengths and Mind the Gap? Can teachers tag an L.O. themselves? (Recommendation: completion only, unless tagged and approved.)
+4. Can adapted versions be shared within a school? (Across schools brings moderation and ownership problems, so not early on.)
+
 ## Open (not decided)
 - **Before the live project is used: an account for each scheduled job** (J, 26 Dec 2026). On ks-learn-dev the jobs ran as Google's default compute account, which has wide permissions over the project by default. Each job should get its own account, with only what it needs. Part 2 adds a third job.
 - **Once PostgreSQL is on ks-learn-dev: check the every-minute jobs' real work** (J, 26 Dec 2026). One removes the live passes of people whose access has changed. The other, from part 2, notices taught lessons.
-- **Step 5 part 2: three small things to confirm** (put to J 26 Dec 2026). Each is built as shown.
-  - **A date set by hand, and only "Mark as taught" by that date.** Mr Shah sets U5-L3 for Monday, does it on paper on Tuesday and taps. Cal never opens it. *Built:* it follows the taught rule, and nobody is asked, so Cal isn't checked unless marked Here. Without the tap, Cal would be.
-  - **A student whose page can't reach the live database** counts as in the lesson from opening it to closing it.
-  - **Practice questions in Mind the Gap** don't come from lessons a student never opened.
+- **Teacher-adaptable lessons:** four questions for J, and the recommended approach to confirm. They're under "Ideas for later".
 - **Step 5 part 4: how often pen strokes are sent.** Every 1–2 seconds is agreed; anything faster is a change for J to decide. For a class of 30 all writing without a pause, against about 1,000 writes a second for each database:
 
   | How often | Writes a second for each class | Classes at once on one database |
