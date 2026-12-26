@@ -227,7 +227,23 @@ test("a live lesson in real browsers, through the deployed function: the teacher
   const seen = now(await teacher.until((s) => now(s)?.here?.satest003 && now(s)?.blocked?.satest004, "the teacher sees both"));
   assert.deepEqual([Object.keys(seen.here), Object.keys(seen.blocked)], [["satest003"], ["satest004"]]);
   const adminId = (await admin.query("select id from staff where school_id = 'testa' and role = 'admin'")).rows[0].id;
-  assert.deepEqual([Object.keys(seen.screen || {}), seen.viewing], [[adminId], undefined], "their live screen counts towards the lesson being taught (they teach the class)");
+  assert.deepEqual([Object.keys(seen.screen || {}), seen.viewing], [[adminId], null], "their live screen counts towards the lesson being taught (they teach the class)");
+  // the teacher's page works out the cards; the student's says what it's doing, and sends a notepad and answers
+  const cards = async () => teacher.p.evaluate(async () => {
+    const { studentsOf, alertsOf } = await import("/liveClass.js"), told = JSON.parse(document.querySelector("#live").textContent);
+    const c = told.find((x) => x.what === "open").details.classes.find((x) => x.students.some((s) => s.id === "satest003"));
+    const list = studentsOf(c, told.filter((x) => x.what === "class" && x.details.cls === c.id).at(-1).details.value, window.joined.now());
+    return { cls: c.id, cards: list.map((s) => [s.id, s.label, s.sec]), help: alertsOf(list, [c]).map((a) => a.q) };
+  });
+  const card = async (want) => { let got; for (let i = 0; i < 100; i++) { got = await cards(); if (JSON.stringify(got.cards.concat(got.help)) === JSON.stringify(want)) return got; await new Promise((r) => setTimeout(r, 100)); } assert.deepEqual(got.cards.concat(got.help), want); };
+  await card([["satest003", "Working", "Do Now"], ["satest004", "Live blocked", ""]]);
+  await here.p.evaluate(() => {
+    Object.assign(window.doing, { sec: "Practice", help: { q: "Practice · Q1", at: Date.now() } });
+    window.joined.changed(); window.joined.answers({ q1: "12" }); window.joined.notepad("exA0", () => ({ t: "in a real browser", s: [] }), "Practice · Q1");
+  });
+  const { cls } = await card([["satest003", "Working", "Practice"], ["satest004", "Live blocked", ""], "Practice · Q1"]);
+  const looked = await teacher.p.evaluate((x) => new Promise((ok) => { const stop = window.joined.look({ ...x, student: "satest003", notepad: "exA0" }, (v) => { if (v) { stop(); ok(v); } }); }), { cls });
+  assert.deepEqual([looked.data.t, looked.label], ["in a real browser", "Practice · Q1"]);
   await new Promise((r) => setTimeout(r, 6000)); // more than twice as long as it waited before saying so
   assert.deepEqual(blocked.asked, ["/api/live/open", "/api/live/cant-connect"], "one call, and no polling");
   assert.deepEqual(here.asked, ["/api/live/open"], "a page that's connected makes no more calls");

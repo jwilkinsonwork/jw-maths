@@ -48,11 +48,13 @@ const at = (path = "") => `${school}/live/${c8}/U1-L1${path ? `/${path}` : ""}`;
 // everything a class's live lesson can hold, for Ada (satest001)
 const full = () => ({
   here: { satest001: { "test-page-0001": { at: Date.now() } }, satest002: { "test-page-0001": { at: Date.now() } } },
-  blocked: { satest001: Date.now(), satest002: Date.now() },
-  students: { satest001: { answers: "[1]", notepad: { q1: "ink" } }, satest002: { answers: "[2]", notepad: { q1: "ink" } } },
-  class: { lock: true, bring: "s3", shown: { q1: true } },
-  to: { satest001: { mark: "tick" }, satest002: { mark: "tick" } },
+  doing: { satest001: { "test-page-0001": { at: Date.now(), r: "1" } }, satest002: { "test-page-0001": { at: Date.now(), r: "2" } } },
+  blocked: { satest001: { at: Date.now() }, satest002: { at: Date.now() } },
+  students: Object.fromEntries(["satest001", "satest002"].map((id) => [id, { answers: { at: Date.now(), data: "{}" }, notepad: { q1: { at: Date.now(), data: "{}" } } }])),
+  class: { x: 1 }, // parts 3b and 3c settle what goes in these two
+  to: { satest001: { x: 1 }, satest002: { x: 1 } },
 });
+const work = (data = "{}") => ({ at: NOW, data }); // answers or a notepad, as a page sends them
 const fill = async (more = {}) => { await liveDb.ref(at()).update({ ...full(), viewing: null, ...more }); };
 // (the emulator checks no signature or expiry on a sign-in token, so a bad token is only tried on the server here)
 const everyone = () => Object.keys(p).filter((who) => who !== "outOfDate");
@@ -73,49 +75,95 @@ test("each student and teacher is let into their own class's lesson, at its own 
   assert.deepEqual(opened.head.classes.map((c) => [c.name, c.may, c.shown]), [["8X2", "run", true]]);
 });
 
+// each place in the lesson, and who may read it. Staff here: those who teach 8X2 (the admin does too)
+const STAFF = ["teacher", "admin"];
+const READERS = {
+  here: STAFF, doing: STAFF, blocked: STAFF, viewing: STAFF, screen: STAFF, "doing/satest001": STAFF, "doing/satest001/test-page-0001/r": STAFF,
+  "here/satest001": ["ada", ...STAFF], // their own, to tidy up after a refresh
+  "students/satest001": ["ada", ...STAFF], "students/satest001/answers": ["ada", ...STAFF], "students/satest001/notepad": ["ada", ...STAFF], "students/satest001/notepad/q1": ["ada", ...STAFF],
+  "students/satest002": ["bram", ...STAFF], "students/satest002/answers": ["bram", ...STAFF],
+  "to/satest001": ["ada", ...STAFF], class: ["ada", "bram", ...STAFF],
+  "": [], students: [], to: [], // a whole class's work at once: nobody, so no page can download it by mistake
+};
+
 test("reading: a class's live lesson is for its teachers, and the admin and leader who picked it; each student gets only what's theirs", async () => {
   await fill();
-  await only(["teacher", "admin"], "read the whole lesson", (x) => x.read(at()));
-  for (const what of ["here", "blocked", "students", "to"]) await only(["teacher", "admin"], `read ${what} for the class`, (x) => x.read(at(what)));
-  await only(["ada", "teacher", "admin"], "read Ada's answers", (x) => x.read(at("students/satest001/answers")));
-  await only(["ada", "teacher", "admin"], "read Ada's notepad", (x) => x.read(at("students/satest001/notepad")));
-  await only(["ada", "teacher", "admin"], "read one of Ada's notepad pages", (x) => x.read(at("students/satest001/notepad/q1")));
-  await only(["bram", "teacher", "admin"], "read Bram's answers and notepad", (x) => x.read(at("students/satest002")));
-  await only(["ada", "teacher", "admin"], "read Ada's marking", (x) => x.read(at("to/satest001")));
-  await only(["ada", "bram", "teacher", "admin"], "read what's for the whole class", (x) => x.read(at("class")));
-  await only(["teacher", "admin"], "read who is here", (x) => x.read(at("here/satest001")));
+  for (const [what, who] of Object.entries(READERS)) await only(who, `read ${what || "the whole lesson at once"}`, (x) => x.read(at(what)));
 });
 
-test("writing: a student changes only their own work; only those who run the class can lock, bring, show or mark", async () => {
+test("writing: a student changes only their own work, and nobody else can, their teacher included", async () => {
   await fill();
+  const page = "test-page-0001";
   const allowed = {
-    [`${at("students/satest001/answers")}`]: [["ada"], "[1,2]"],
-    [`${at("students/satest001/notepad/q1")}`]: [["ada"], "more ink"],
-    [`${at("students/satest002/answers")}`]: [["bram"], "[1,2]"],
-    [`${at("students/satest002/notepad/q1")}`]: [["bram"], "more ink"],
-    [`${at("here/satest001/test-page-0001")}`]: [["ada"], { at: NOW }],
-    [`${at("class/lock")}`]: [["teacher", "admin"], false],
-    [`${at("class/bring")}`]: [["teacher", "admin"], "s4"],
-    [`${at("class/shown/q1")}`]: [["teacher", "admin"], true],
-    [`${at("to/satest001/mark")}`]: [["teacher", "admin"], "cross"],
-    [`${at("blocked/satest001")}`]: [["ada"], null], // clearing it only
-    [`${at("blocked/satest002")}`]: [["bram"], null],
+    "students/satest001/answers": [["ada"], work("[1,2]")], "students/satest001/notepad/q1": [["ada"], work("more ink")], "students/satest001/notepad/q2": [["ada"], work("a new page")],
+    "students/satest002/answers": [["bram"], work("[1,2]")], "students/satest002/notepad/q1": [["bram"], work("more ink")],
+    [`here/satest001/${page}`]: [["ada"], { at: NOW }], [`here/satest002/${page}`]: [["bram"], { at: NOW }],
+    [`doing/satest001/${page}`]: [["ada"], { at: NOW, r: "11", help: { q: "Q3", at: Date.now() } }], [`doing/satest002/${page}`]: [["bram"], { at: NOW }],
+    [`doing/satest001/${page}/`]: [["ada"], null], // taking it away
+    "blocked/satest001": [["ada"], null], "blocked/satest002": [["bram"], null], // clearing it only
   };
-  for (const [path, [who, value]] of Object.entries(allowed)) {
-    await only(who, `write ${path.slice(at().length + 1)}`, async (x) => { await fill(); return x.write(path, value); });
-  }
+  for (const [path, [who, value]] of Object.entries(allowed)) await only(who, `write ${path}`, async (x) => { await fill(); return x.write(at(path.replace(/\/$/, "")), value); });
   // and nobody at all: other places, or a whole level at once
-  for (const [path, value] of [[at(), { class: null }], [at("students"), {}], [at("students/satest001"), { answers: "[]" }], [at("here/satest001"), {}], [at("blocked/satest001"), 1],
-    [at("something-new"), 1], [at("students/satest001/something-new"), 1], [`${school}/live/${c8}`, {}]]) {
-    await only([], `write ${path.slice(school.length + 1)}`, (x) => x.write(path, value));
+  for (const [path, value] of [["", { here: null }], ["students", {}], ["students/satest001", { answers: work() }], ["students/satest001/notepad", { q1: work() }], ["here/satest001", {}], ["doing", {}],
+    ["doing/satest001", { [page]: { at: NOW } }], ["blocked/satest001", { at: NOW }], ["blocked/satest001", 1], ["something-new", 1], ["students/satest001/something-new", 1]]) {
+    await only([], `write ${path || "the whole lesson"}`, (x) => x.write(at(path), value));
+  }
+  await only([], "write above a lesson", (x) => x.write(`${school}/live/${c8}`, {}));
+});
+
+test("the teacher's controls: closed to every browser, teachers included, until part 3b opens each by name", async () => {
+  await fill();
+  for (const path of ["class", "class/lock", "class/bring", "class/shown/q1", "to/satest001", "to/satest001/lock", "to/satest001/seen", "to/satest001/mark/q1"]) {
+    for (const value of [true, "x", { at: NOW }, null]) await only([], `write ${path}`, (x) => x.write(at(path), value));
   }
 });
 
-test("what a student sends has limits: text only, up to today's 95,000 characters, and the time is the database's own", async () => {
+test("a student can't take part in another student's name, or in another class", async () => {
   await fill();
-  assert.equal(await p.ada.write(at("students/satest001/answers"), "x".repeat(95000)), true);
-  for (const bad of ["x".repeat(95001), 5, { a: 1 }]) assert.equal(await p.ada.write(at("students/satest001/answers"), bad), false);
-  for (const bad of [{ at: 1 }, { at: Date.now() + 1e9 }, { at: NOW, name: "Ada" }, { gone: NOW }, true]) assert.equal(await p.ada.write(at("here/satest001/test-page-0001"), bad), false, JSON.stringify(bad));
+  const page = "test-page-0001", c7at = `${school}/live/${c7}/U1-L1`;
+  for (const [who, id] of [["ada", "satest002"], ["bram", "satest001"], ["gia", "satest001"], ["kai", "satest001"]]) {
+    for (const [what, value] of [[`here/${id}/${page}`, { at: NOW }], [`doing/${id}/${page}`, { at: NOW, help: { q: "Q1", at: Date.now() } }], [`students/${id}/answers`, work()], [`students/${id}/notepad/q1`, work()], [`blocked/${id}`, null]]) {
+      assert.equal(await p[who].write(at(what), value), false, `${who} wrote ${what}`);
+    }
+  }
+  // Ada, as herself, in 7Y1
+  for (const [what, value] of [[`here/satest001/${page}`, { at: NOW }], [`doing/satest001/${page}`, { at: NOW }], ["students/satest001/answers", work()], ["students/satest001/notepad/q1", work()]]) assert.equal(await p.ada.write(`${c7at}/${what}`, value), false, what);
+  for (const what of ["here", "doing", "class", "students/satest001", "to/satest001"]) assert.equal(await p.ada.read(`${c7at}/${what}`), false, what);
+  // and 8X2's teacher, who doesn't teach 7Y1
+  for (const what of ["here", "doing", "blocked", "class", "students/satest007", "viewing", "screen"]) assert.equal(await p.teacher.read(`${c7at}/${what}`), false, what);
+});
+
+test("answers and notepads: up to today's 95,000 characters, or a note that there's too much, and the time is the database's own", async () => {
+  await fill();
+  for (const path of ["students/satest001/answers", "students/satest001/notepad/q1"]) {
+    const ok = [work("x".repeat(95000)), work(""), { at: NOW, long: true }], label = { ...work(), label: "Practice · Q1" };
+    for (const v of ok) assert.equal(await p.ada.write(at(path), v), true, JSON.stringify(v).slice(0, 60));
+    for (const v of [work("x".repeat(95001)), work(5), work({ a: 1 }), "text", 5, { at: NOW }, { data: "x" }, { at: 1, data: "x" }, { at: NOW, long: false }, { at: NOW, long: "x" }, { at: NOW, long: true, data: "x" }, { ...work(), more: 1 }, { ...label, label: "x".repeat(81) }]) {
+      assert.equal(await p.ada.write(at(path), v), false, `${path}: ${JSON.stringify(v).slice(0, 60)}`);
+    }
+    assert.equal(await p.ada.write(at(path), label), path.includes("notepad"), "only a notepad has a label");
+  }
+  assert.equal(await p.ada.write(at(`students/satest001/notepad/${"q".repeat(181)}`), work()), false, "a name that's too long");
+});
+
+test("a check-in: only what it should hold, each part of a sensible size", async () => {
+  const path = at("doing/satest001/test-page-0001"), good = {
+    hidden: false, focus: true, idle: 12.5, sec: "Practice", bu: "2/6 1/4", vq: "tp-gold-1", vqt: "Work out 3 × 4", ty: "12", npo: "tp-gold-1", r: "0120", w: "0091", rk: "a,b,c,d", g: "0123", gw: "0091",
+    np: '{"q1":3}', mc: '{"mc0":[1,5]}', wd: '{"0-1":["12",5,[]]}', npl: { k: "q1", at: Date.now() }, help: { q: "Practice · Q1", at: Date.now(), k: "tp-gold-0", auto: true },
+  };
+  assert.equal(await p.ada.write(path, { at: NOW, ...good }), true);
+  assert.equal(await p.ada.write(path, { at: NOW }), true, "every part is optional");
+  const long = (n) => "x".repeat(n + 1);
+  const bad = {
+    hidden: [1, "yes"], focus: ["true"], idle: [-1, "5"], sec: [long(24), 1], bu: [long(30)], vq: [long(60)], vqt: [long(100)], ty: [long(60)], npo: [long(60)], r: ["013", "1".repeat(201), 1], w: ["1a", "1".repeat(201)],
+    rk: [long(6000)], g: ["x"], gw: ["-1"], np: [long(8000), { q1: 1 }], mc: [long(2000)], wd: [long(20000)], npl: [{ k: "q1" }, { k: long(60), at: 1 }, { k: "q1", at: 1, more: 1 }, "q1"],
+    help: [{ q: "Q1" }, { at: 1 }, { q: long(80), at: 1 }, { q: "Q1", at: 1, k: long(40) }, { q: "Q1", at: 1, auto: false }, { q: "Q1", at: Date.now() + 36e5 }, { q: "Q1", at: 1, more: 1 }, true],
+    name: ["Ada"], cls: ["8X2"], at: [1, Date.now() + 1e9],
+  };
+  for (const [k, values] of Object.entries(bad)) for (const v of values) assert.equal(await p.ada.write(path, { at: NOW, ...good, [k]: v }), false, `${k}: ${JSON.stringify(v).slice(0, 40)}`);
+  assert.equal(await p.ada.write(path, good), false, "without the time");
+  assert.equal(await p.ada.write(at("doing/satest001/short"), { at: NOW }), false, "not a page id");
+  for (const v of [{ at: 1 }, { at: Date.now() + 1e9 }, { at: NOW, name: "Ada" }, { gone: NOW }, true]) assert.equal(await p.ada.write(at("here/satest001/test-page-0001"), v), false, JSON.stringify(v));
   assert.equal(await p.ada.write(at("here/satest001/short"), { at: NOW }), false, "not a page id");
 });
 
@@ -131,56 +179,60 @@ test("nobody reads or writes a pass, their own included, or any level above a le
 
 test("another school with the same class name and lesson: closed both ways, even to a pass that names the other school's class", async () => {
   const bAt = `schools/testb/${today}/live/${t.data.b.classes.c8.id}/U1-L1`;
-  await liveDb.ref(bAt).update({ students: { sbtest001: { answers: "[1]" } }, class: { lock: true } });
+  await liveDb.ref(bAt).update({ ...full(), students: { sbtest001: { answers: { at: 1, data: "[1]" } } } });
   for (const who of ["ada", "teacher", "leader", "admin"]) {
-    for (const place of ["", "/class", "/students/sbtest001", "/students/satest001"]) assert.equal(await p[who].read(bAt + place), false, `${who} read school B's ${place}`);
-    for (const place of ["/class/lock", "/students/sbtest001/answers", "/students/satest001/answers"]) assert.equal(await p[who].write(bAt + place, "x"), false, `${who} wrote school B's ${place}`);
+    for (const place of ["", ...Object.keys(READERS).filter(Boolean).map((x) => `/${x}`), "/students/sbtest001", "/doing/sbtest001"]) assert.equal(await p[who].read(bAt + place), false, `${who} read school B's ${place}`);
+    for (const [place, value] of [["/students/sbtest001/answers", work()], ["/students/satest001/answers", work()], ["/students/satest001/notepad/q1", work()], ["/here/satest001/test-page-0001", { at: NOW }], ["/doing/satest001/test-page-0001", { at: NOW }],
+      ["/blocked/satest001", null], [`/viewing/${p[who].id}/some-page-01`, { at: NOW }], [`/screen/${p[who].id}/some-page-01`, { at: NOW }]]) assert.equal(await p[who].write(bAt + place, value), false, `${who} wrote school B's ${place}`);
   }
   // even if school B's own passes were wrong, they only count inside school B
   await liveDb.ref(`schools/testb/${today}/pass`).update({ [`stu_sbtest001/in`]: c8, [`${p.teacherB.uid}/run/${c8}`]: true });
-  assert.equal(await p.kai.read(at("class")), false);
-  assert.equal(await p.teacherB.read(at()), false);
-  assert.equal(await p.teacherB.write(at("class/lock"), true), false);
+  for (const what of Object.keys(READERS)) for (const who of ["kai", "teacherB"]) assert.equal(await p[who].read(at(what)), false, `${who} read ${what}`);
+  assert.equal(await p.teacherB.write(at(`screen/${p.teacherB.id}/some-page-01`), { at: NOW }), false);
   const r = await p.teacherB.open({ classes: [c8] });
   assert.deepEqual([r.status, r.json.error], [403, "not-your-class"], "and the server won't make one");
 });
 
 test("Leader learning walk: a leader sees the class only while the teacher can see them there, and can't do anything", async () => {
   await fill();
-  assert.equal(await p.leader.read(at()), false, "not before their name is up");
+  const seen = Object.keys(READERS).filter((x) => READERS[x].length);
+  const nothing = async (when) => { for (const what of seen) assert.equal(await p.leader.read(at(what)), false, `the leader read ${what} ${when}`); };
+  // every place there is to write, the controls included: a leader can change nothing, whether or not they're shown
+  const changesNothing = async (when) => {
+    for (const [what, value] of [["class/lock", true], ["class/bring", "s1"], ["class/shown/q1", true], ["to/satest001/mark", "tick"], ["to/satest001/seen", { at: NOW }], ["to/satest001/lock", true],
+      ["students/satest001/answers", work()], ["students/satest001/notepad/q1", work()], ["here/satest001/test-page-0001", { at: NOW }], ["doing/satest001/test-page-0001", { at: NOW }], ["doing/satest001/test-page-0001/help", null],
+      ["blocked/satest001", null], [`screen/${p.leader.id}/leader-page-1`, { at: NOW }]]) assert.equal(await p.leader.write(at(what), value), false, `a leader must not write ${what} ${when}`);
+  };
+  await nothing("before their name is up");
+  await changesNothing("before their name is up");
   assert.equal(await p.leader.write(at(`viewing/${t.data.a.admin.id}/leader-page-1`), { at: NOW }), false, "nor under someone else's name");
   assert.equal(await p.leader.write(at(`viewing/${p.leader.id}/leader-page-1`), { at: NOW }), true);
   assert.equal(await p.teacher.read(at("viewing")), true, "the teacher sees who's viewing");
   assert.deepEqual(opened.teacher.viewers, [{ id: p.admin.id, name: "Test Admin A" }, { id: p.head.id, name: "Test Admin A2" }, { id: p.leader.id, name: "Test Leader A" }], "and the server gives the names");
-  for (const what of ["", "here", "students/satest001/answers", "students/satest001/notepad", "to/satest001", "class"]) assert.equal(await p.leader.read(at(what)), true, `the leader sees ${what || "the lesson"}`);
-  for (const [what, value] of [["class/lock", true], ["class/bring", "s1"], ["class/shown/q1", true], ["to/satest001/mark", "tick"], ["students/satest001/answers", "[]"], ["students/satest001/notepad/q1", ""], ["here/satest001/test-page-0001", { at: NOW }], ["blocked/satest001", null]]) {
-    assert.equal(await p.leader.write(at(what), value), false, `a leader must not write ${what}`);
-  }
-  assert.equal(await p.leader.read(`${school}/live/${c7}/U1-L1`), false, "only the class they picked");
+  for (const what of seen) assert.equal(await p.leader.read(at(what)), true, `the leader sees ${what}, as the teacher does`);
+  await changesNothing("while they're viewing");
+  for (const what of seen) assert.equal(await p.leader.read(`${school}/live/${c7}/U1-L1/${what}`), false, `only the class they picked: ${what}`);
   assert.equal(await p.leader.write(at(`viewing/${p.leader.id}/leader-page-1`), null), true);
-  assert.equal(await p.leader.read(at()), false, "and nothing once their name is gone");
+  await nothing("once their name is gone");
+  await changesNothing("once their name is gone");
   for (const who of ["teacher", "admin", "ada", "otherTeacher"]) assert.equal(await p[who].write(at(`viewing/${p.leader.id}/leader-page-1`), { at: NOW }), false, `${who} can't put a leader's name up`);
 });
 
 test("the school admin in a class they don't teach: shown as viewing too. Until then they see nothing and change nothing", async () => {
   await fill();
-  const up = at(`viewing/${p.head.id}/admin-page-01`), controls = [["class/lock", false], ["class/bring", "s1"], ["class/shown/q1", true], ["to/satest001/mark", "cross"]];
-  const seen = ["", "here", "students/satest001/answers", "students/satest001/notepad", "to/satest001", "class"];
-  const all = async (yes, when) => {
-    for (const what of seen) assert.equal(await p.head.read(at(what)), yes, `read ${what || "the lesson"} ${when}`);
-    for (const [what, value] of controls) assert.equal(await p.head.write(at(what), value), yes, `write ${what} ${when}`);
-  };
+  const up = at(`viewing/${p.head.id}/admin-page-01`), seen = Object.keys(READERS).filter((x) => READERS[x].length);
+  const all = async (yes, when) => { for (const what of seen) assert.equal(await p.head.read(at(what)), yes, `read ${what} ${when}`); };
   await all(false, "before their name is up");
   assert.equal(await p.head.write(at(`viewing/${p.leader.id}/admin-page-01`), { at: NOW }), false, "not under someone else's name");
   assert.equal(await p.head.write(up, { at: NOW }), true);
   assert.equal(await p.teacher.read(at("viewing")), true, "the teacher sees who's viewing");
   await all(true, "while the teacher can see they're there");
-  for (const [what, value] of [["students/satest001/answers", "[]"], ["students/satest001/notepad/q1", ""], ["here/satest001/test-page-0001", { at: NOW }]]) assert.equal(await p.head.write(at(what), value), false, `never a student's own ${what}`);
+  for (const [what, value] of [["students/satest001/answers", work()], ["students/satest001/notepad/q1", work()], ["here/satest001/test-page-0001", { at: NOW }], ["doing/satest001/test-page-0001", { at: NOW }]]) assert.equal(await p.head.write(at(what), value), false, `never a student's own ${what}`);
   assert.equal(await p.head.write(up, null), true);
   await all(false, "once their name is gone");
-  // an admin who teaches the class isn't "viewing" it, and has the controls straight away
+  // an admin who teaches the class isn't "viewing" it, and sees it straight away
   assert.equal(await p.admin.write(at(`viewing/${p.admin.id}/admin-page-02`), { at: NOW }), false);
-  assert.equal(await p.admin.write(at("class/lock"), true), true);
+  assert.equal(await p.admin.read(at("doing")), true);
 });
 
 test("a live screen: only a teacher of the class can say they have one open, and only as themself", async () => {
@@ -204,10 +256,11 @@ test("a live screen: only a teacher of the class can say they have one open, and
 test("a pass past its time: the rules refuse every new read and write, even if nothing has removed it", async () => {
   await fill({ viewing: { [p.leader.id]: { "leader-page-1": { at: Date.now() } } } });
   const uid = { ada: "stu_satest001", teacher: p.teacher.uid, admin: p.admin.uid, leader: p.leader.uid };
-  const tries = { ada: ["students/satest001", "students/satest001/answers"], teacher: ["", "class/lock"], admin: ["", "class/lock"], leader: ["", `viewing/${p.leader.id}/leader-page-1`] };
-  for (const [who, [seen, sent]] of Object.entries(tries)) {
+  const screen = (who) => `screen/${p[who].id}/live-screen-9`;
+  const tries = { ada: ["students/satest001", "students/satest001/answers", work()], teacher: ["doing", screen("teacher"), { at: NOW }], admin: ["doing", screen("admin"), { at: NOW }], leader: ["doing", `viewing/${p.leader.id}/leader-page-1`, { at: NOW }] };
+  for (const [who, [seen, sent, value]] of Object.entries(tries)) {
     const until = liveDb.ref(`${school}/pass/${uid[who]}/until`), was = (await until.get()).val();
-    const both = async () => [await p[who].read(at(seen)), await p[who].write(at(sent), sent.startsWith("viewing") ? { at: NOW } : "x")];
+    const both = async () => [await p[who].read(at(seen)), await p[who].write(at(sent), value)];
     assert.deepEqual(await both(), [true, true], `${who}, with their pass in time`);
     await until.set(Date.now() - 1);
     assert.deepEqual(await both(), [false, false], `${who}, a moment after it ran out`);
@@ -243,28 +296,28 @@ test("no names in the live database: passes, places and the server's records hol
   for (const s of [...t.data.a.students, ...t.data.b.students, t.data.a.teacher, t.data.a.leader, t.data.a.admin, { name: "Test Admin A2" }]) for (const part of s.name.split(", ")) assert.ok(!all.includes(part), `${part} is in the live database`);
 });
 
-test("more than one class: the school admin starts on their own and can pick any; controls reach those picked and no others", async () => {
+test("more than one class: the school admin starts on their own and can pick any; they see those picked and no others", async () => {
   await liveDb.ref(`${school}/pass/${p.admin.uid}`).remove();
   await t.admin.query("delete from live_passes where person = $1", [p.admin.id]);
   const c9 = (await t.admin.query("insert into classes (school_id, name, academic_year) values ('testa', '9Z1', 2026) returning id")).rows[0].id;
-  const lock = (cls) => p.admin.write(`${school}/live/${cls}/U1-L1/class/lock`, true);
+  const sees = (cls) => p.admin.read(`${school}/live/${cls}/U1-L1/doing`);
   const own = await p.admin.open();
   assert.deepEqual(own.json.classes.map((c) => [c.name, c.may, c.students.length]), [["7Y1", "run", 4], ["8X2", "run", 6]]);
-  assert.deepEqual([await lock(c8), await lock(c7), await lock(c9)], [true, true, false]);
+  assert.deepEqual([await sees(c8), await sees(c7), await sees(c9)], [true, true, false]);
   await p.admin.open({ classes: [c9] });
   const up = `${school}/live/${c9}/U1-L1/viewing/${p.admin.id}/admin-page-03`;
-  assert.equal(await lock(c9), false, "a class they don't teach: not until they're shown as viewing");
+  assert.equal(await sees(c9), false, "a class they don't teach: not until they're shown as viewing");
   assert.equal(await p.admin.write(up, { at: NOW }), true);
-  assert.equal(await lock(c9), true, "a class they don't teach, once picked and shown");
-  assert.equal(await lock(c8), true, "and another tab's classes still work");
+  assert.equal(await sees(c9), true, "a class they don't teach, once picked and shown");
+  assert.equal(await sees(c8), true, "and another tab's classes still work");
   await p.admin.write(up, null);
   await t.admin.query("insert into class_staff (school_id, class_id, staff_id) values ('testa', $1, $2)", [c9, p.admin.id]);
   assert.deepEqual((await p.admin.open({ classes: [c9] })).json.classes.map((c) => c.shown), [false]);
-  assert.equal(await lock(c9), true, "once it's their own class, they aren't viewing it");
+  assert.equal(await sees(c9), true, "once it's their own class, they aren't viewing it");
   // a teacher with two classes, taught together
   await t.admin.query("insert into class_staff (school_id, class_id, staff_id) values ('testa', $1, $2)", [c7, t.data.a.teacher.id]);
   const both = await p.teacher.open({ classes: [c8, c7] });
   assert.deepEqual(both.json.classes.map((c) => c.name), ["7Y1", "8X2"]);
-  for (const cls of [c8, c7]) assert.equal(await p.teacher.write(`${school}/live/${cls}/U1-L1/class/lock`, true), true);
+  for (const cls of [c8, c7]) for (const what of ["here", "doing", "blocked", "class"]) assert.equal(await p.teacher.read(`${school}/live/${cls}/U1-L1/${what}`), true);
   assert.deepEqual((await p.teacher.api("/live/classes")).json.classes.map((c) => [c.name, c.own]), [["7Y1", true], ["8X2", true]]);
 });

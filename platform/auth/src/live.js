@@ -71,8 +71,14 @@ export function makeLive({ database, url, wait = 3000, rest = 30_000 }) {
       return { students: on(here, (p) => !p.gone), screens: on(screen, () => true) };
     },
 
-    async blocked({ school, cls, lesson, student, at }) {
-      await write({ [`days/${dayOf(at)}/${school}`]: true, [`${lessonAt(school, dayOf(at), cls, lesson)}/blocked/${student}`]: at });
+    // this student's page can't connect. gone: and now it has closed, which the live database can't notice for itself
+    async blocked({ school, cls, lesson, student, at, gone = null }) {
+      await write({ [`days/${dayOf(at)}/${school}`]: true, [`${lessonAt(school, dayOf(at), cls, lesson)}/blocked/${student}`]: { at, gone } });
+    },
+
+    // whether this member of staff is shown as viewing the class's lesson now
+    async isViewing({ school, cls, lesson, staff, at }) {
+      return !!(await read(`${lessonAt(school, dayOf(at), cls, lesson)}/viewing/${staff}`));
     },
 
     // passes: [{ school_id, day, person, uid }]. The passes go first: that alone stops anyone still listening. Then what
@@ -80,7 +86,7 @@ export function makeLive({ database, url, wait = 3000, rest = 30_000 }) {
     async removePasses(passes) {
       await write(Object.fromEntries(passes.map((p) => [`${folder(p.school_id, p.day)}/pass/${p.uid}`, null])));
       const places = (await Promise.all(passes.map(async (p) => (await placesOf(p.school_id, p.day, p.person))
-        .flatMap((at) => ["here", "blocked", "viewing", "screen"].map((what) => `${at}/${what}/${p.person}`))))).flat();
+        .flatMap((at) => ["here", "doing", "blocked", "viewing", "screen"].map((what) => `${at}/${what}/${p.person}`))))).flat();
       if (places.length) await write(Object.fromEntries(places.map((at) => [at, null])));
     },
 
@@ -104,7 +110,7 @@ export function makeLive({ database, url, wait = 3000, rest = 30_000 }) {
       return cleared;
     },
 
-    // Call these after the database rows are gone, as with files.js. Steps 6 and 7 call them. Whatever parts 3 and 4 of
+    // Call these after the database rows are gone, as with files.js. Steps 6 and 7 call them. Whatever parts 3b, 3c and 4 of
     // step 5 store about a student outside these places must be added here.
     async deleteStudentLive(school, student) {
       if (!/^s[a-z0-9]{8}$/.test(student || "")) throw new Error("Which student's live data?");
@@ -112,7 +118,7 @@ export function makeLive({ database, url, wait = 3000, rest = 30_000 }) {
         if (!schools[school]) continue;
         const places = await placesOf(school, day, student);
         await write(Object.fromEntries([`${folder(school, day)}/pass/stu_${student}`, `${folder(school, day)}/places/${student}`,
-          ...places.flatMap((at) => ["here", "blocked", "students", "to"].map((what) => `${at}/${what}/${student}`))].map((at) => [at, null])));
+          ...places.flatMap((at) => ["here", "doing", "blocked", "students", "to"].map((what) => `${at}/${what}/${student}`))].map((at) => [at, null])));
       }
     },
     async deleteSchoolLive(school) {

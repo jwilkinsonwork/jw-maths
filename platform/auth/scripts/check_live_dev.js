@@ -251,7 +251,7 @@ async function forgedSignIns(today, key, results) {
     "not signed at all (what the emulator lets in)": [`${b64({ alg: "none", typ: "JWT" })}.${b64(claims)}.`, ONE],
     "a real sign-in changed to say it's the other student": [`${b64(header)}.${b64(twos)}.${signature}`, TWO],
   };
-  const tryBoth = async (token, student) => [await page("GET", answers(student), token), await page("PUT", answers(student), token, "[2]")];
+  const tryBoth = async (token, student) => [await page("GET", answers(student), token), await page("PUT", answers(student), token, { data: "[2]", at: { ".sv": "timestamp" } })];
   const show = (rs) => rs.map((r, i) => `${i ? "write" : "read"} ${r.status}${r.problem ? ` "${r.problem}"` : ""}`).join(", ");
   const letIn = (rs) => rs.every((r) => r.status === 200), refused = (rs) => rs.every((r) => r.status === 401 || r.status === 403);
 
@@ -419,7 +419,7 @@ async function run({ account }, { db, off }, results) {
   const day = (d, until) => ({
     [`days/${d}/${SCHOOL}`]: true,
     [`schools/${SCHOOL}/${d}/pass`]: Object.fromEntries([ONE, TWO].map((s) => [`stu_${s}`, { until, in: CLASS }])),
-    [`schools/${SCHOOL}/${d}/live/${CLASS}/${LESSON}/students`]: Object.fromEntries([ONE, TWO].map((s) => [s, { answers: "[1]" }])),
+    [`schools/${SCHOOL}/${d}/live/${CLASS}/${LESSON}/students`]: Object.fromEntries([ONE, TWO].map((s) => [s, { answers: { data: "[1]", at: now } }])),
   });
   noData = false;
   await owner("PATCH", "", { ...day(yesterday, lastMidnight(now)), ...day(today, nextMidnight(now)) });

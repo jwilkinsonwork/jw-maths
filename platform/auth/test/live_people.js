@@ -27,7 +27,7 @@ async function browser(signIn) {
   await signIn(auth);
   const db = getDatabase(app, LIVE_URL);
   return {
-    db,
+    app, db,
     set: (path, value) => set(ref(db, path), value),
     update: (path, value) => update(ref(db, path), value),
     onDisconnect: (path) => onDisconnect(ref(db, path)),
