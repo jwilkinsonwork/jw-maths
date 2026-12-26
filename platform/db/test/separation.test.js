@@ -146,7 +146,7 @@ test("company tables: a school sees its own school row, lessons and company defa
     const s = (await db.app.query("select id from schools")).rows;
     assert.deepEqual(s, [{ id: A }]);
     assert.equal(await count(db.app, "select count(*) as n from lessons"), 3);
-    assert.equal(await count(db.app, "select count(*) as n from company_settings"), 16); // 2 seeded + sign_in_limits (step 3) + 7 for completion, 3 for Mind the Gap and due dates and 2 for Do Now (step 4) + Leader learning walk (step 5)
+    assert.equal(await count(db.app, "select count(*) as n from company_settings"), 17); // 2 seeded + sign_in_limits (step 3) + 7 for completion, 3 for Mind the Gap and due dates and 2 for Do Now (step 4) + Leader learning walk and school hours (step 5)
   });
   await inSchool(db.app, A, () => rejects(db.app.query("select * from company_users"), "42501", /permission denied/));
   await inSchool(db.app, A, () => rejects(db.app.query("insert into lessons (id) values ('x-1')"), "42501", /permission denied/));
@@ -208,4 +208,24 @@ test("sign-in and parent codes are unique across all schools", async () => {
   } finally {
     await db.admin.query("rollback");
   }
+});
+
+test("the job that notices taught lessons: it's told which schools have students in lessons today, and gets into one of those at a time", async () => {
+  await db.admin.query("update live_passes set until_at = now() + interval '1 hour', remove_since = null where school_id = $1", [A]);
+  await db.admin.query("update live_passes set until_at = now() - interval '1 hour' where school_id = $1", [B]);
+  assert.deepEqual((await db.app.query("select * from schools_in_lessons() as id")).rows, [{ id: A }]);
+  const job = async (school, fn) => {
+    await db.app.query("begin");
+    try { await db.app.query("select start_school_job($1)", [school]); await fn?.(); } finally { await db.app.query("rollback"); }
+  };
+  await job(A, async () => {
+    for (const t of cat.schoolTables) assert.equal(await count(db.app, `select count(*) as n from ${t} where school_id <> '${A}'`), 0, t);
+    await rejects(db.app.query("select start_school_job($1)", [A]), "28000", /Already started/);
+  });
+  await rejects(job(B), "28000", /No lessons there today/);
+  await rejects(job("nowhere"), "28000", /No lessons there today/);
+  await db.admin.query("update live_passes set student_id = null, person = gen_random_uuid()::text where school_id = $1", [A]); // only staff there
+  assert.deepEqual((await db.app.query("select * from schools_in_lessons() as id")).rows, []);
+  await inSchool(db.app, A, () => rejects(db.app.query("select start_school_job($1)", [B]), "28000", /Already started/));
+  assert.equal(await count(db.admin, "select count(*) as n from pg_proc where proname in ('schools_in_lessons', 'start_school_job') and has_function_privilege('platform_company', oid, 'execute')"), 0);
 });

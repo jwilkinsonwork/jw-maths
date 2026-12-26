@@ -161,6 +161,14 @@ Server code: `platform/auth/src/live.js`, `liveLessons.js` and `liveRules.js`. M
 - `connection_checks`: each check that a school's network lets lessons reach the live database.
 - New default in `company_settings`: `leaderWalk` (Leader learning walk, off).
 
+## Taught and absent (build step 5, part 2)
+Server code: `platform/auth/src/taught.js` and `attendance.js`. Migration `0020`.
+- `taught.how` can now be `button` (a teacher said so, in `by_staff_id`), as well as `live` and `handed`.
+- `absences`: one Absent or Here for each student, class and lesson. **Absent means only that they aren't checked for that lesson.** It isn't the school's register. Kept for this academic year plus last.
+- `lesson_checks.counted_at`: the due date a student was checked at without having opened the lesson. `opened_at` is now empty until they open it.
+- **`schools_in_lessons()` and `start_school_job(school)`** let the once-a-minute job into a school without anyone signed in: only a school with a student's live pass for today, one at a time, and never from inside a request.
+- New default in `company_settings`: `hours`, school hours (8:30 to 3:30 on weekdays). A school's own come from the import.
+
 ## Adding a table
 1. Add a new migration file. Give the table `school_id text not null references schools (id) on delete cascade`.
 2. Link to people with the school included: `foreign key (school_id, student_id) references students (school_id, id) on delete cascade` (classes, staff and notes the same way).
