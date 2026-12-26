@@ -54,15 +54,15 @@ test("a teacher taken off a class: their open Live view is cut off at once, and 
   assert.equal((await p.teacher.open()).json.classes.length, 2);
   assert.equal(await p.teacher.write(at(c8, `screen/${p.teacher.id}/a-live-screen`), { at: { ".sv": "timestamp" } }), true);
   await p.ada.open();
-  const view = await (await p.teacher.browser()).listen(at(c8)), hers = await (await p.ada.browser()).listen(at(c8, "class"));
+  const view = await (await p.teacher.browser()).listen(at(c8, "doing")), hers = await (await p.ada.browser()).listen(at(c8, "class"));
   await asAdmin((db) => db.query("delete from class_staff where staff_id = $1 and class_id = $2", [p.teacher.id, c8]));
   assert.equal(await value(`${school}/pass/${p.teacher.uid}`), null, "gone by the time the admin's change has been answered");
   assert.equal(await value(at(c8, "screen")), null, "and their live screen no longer counts towards the lesson being taught");
   assert.match(await soon(view.cut, "cut off"), /permission.denied/i);
-  assert.equal(await p.teacher.write(at(c8, "class/lock"), true), false);
+  assert.equal(await p.teacher.write(at(c8, `screen/${p.teacher.id}/a-live-screen`), { at: NOW }), false);
   const again = await p.teacher.open();
   assert.deepEqual(again.json.classes.map((c) => c.id), [c7], "opening again gives the class they still teach");
-  assert.deepEqual([await p.teacher.read(at(c7)), await p.teacher.read(at(c8))], [true, false]);
+  assert.deepEqual([await p.teacher.read(at(c7, "doing")), await p.teacher.read(at(c8, "doing"))], [true, false]);
   assert.equal((await p.teacher.open({ classes: [c8] })).json.error, "not-your-class");
   await liveDb.ref(at(c8, "class/lock")).set(true);
   await soon((async () => { while (!hers.seen.some((x) => x?.lock)) await new Promise((r) => setTimeout(r, 20)); })(), "the class carries on");
@@ -73,16 +73,17 @@ test("a student moved to another class: cut off from the old one at once, no lon
   await p.ada.open();
   const page = await p.ada.browser();
   await page.set(at(c8, "here/satest001/test-page-0001"), { at: page.now() });
+  await page.set(at(c8, "doing/satest001/test-page-0001"), { at: page.now(), sec: "Practice" });
   const old = await page.listen(at(c8, "class"));
   await asAdmin(async (db) => {
     await db.query("update enrolments set until_at = now() where student_id = 'satest001' and until_at is null");
     await db.query("insert into enrolments (school_id, student_id, class_id, from_at) values (app_school_id(), 'satest001', $1, now())", [c7]);
   });
   assert.match(await soon(old.cut, "cut off"), /permission.denied/i);
-  assert.equal(await value(at(c8, "here/satest001")), null, "their old teacher doesn't see them as still there");
+  for (const what of ["here", "doing"]) assert.equal(await value(at(c8, `${what}/satest001`)), null, "their old teacher doesn't see them as still there");
   const again = await p.ada.open();
   assert.equal(again.json.live.path, at(c7));
-  assert.deepEqual([await p.ada.read(at(c7, "class")), await p.ada.read(at(c8, "class")), await p.ada.write(at(c8, "students/satest001/answers"), "[]")], [true, false, false]);
+  assert.deepEqual([await p.ada.read(at(c7, "class")), await p.ada.read(at(c8, "class")), await p.ada.write(at(c8, "students/satest001/answers"), { at: NOW, data: "{}" })], [true, false, false]);
 });
 
 test("a student who leaves: cut off at once, and can't open a lesson again", async () => {
@@ -108,12 +109,12 @@ test("Leader learning walk: off by default, only the admin can turn it on, and t
   await p.teacher.open();
   const page = await p.leader.browser(), up = at(c8, `viewing/${p.leader.id}/leader-page-1`);
   await page.set(up, { at: page.now() });
-  const view = await page.listen(at(c8)), teachers = await (await p.teacher.browser()).listen(at(c8, "viewing"));
+  const view = await page.listen(at(c8, "doing")), teachers = await (await p.teacher.browser()).listen(at(c8, "viewing"));
   assert.deepEqual(Object.keys(teachers.seen.at(-1)), [p.leader.id], "the teacher sees the leader is viewing");
   assert.equal((await walk(false)).json.settings[0].value, false);
   assert.match(await soon(view.cut, "cut off"), /permission.denied/i);
   assert.equal(await value(at(c8, "viewing")), null, "and the teacher no longer sees them there");
-  assert.equal(await p.teacher.read(at(c8)), true, "the teacher's own pass stands");
+  assert.equal(await p.teacher.read(at(c8, "doing")), true, "the teacher's own pass stands");
   assert.equal((await p.leader.open({ classes: [c8] })).json.error, "not-your-class");
 });
 
@@ -125,15 +126,15 @@ test("the school admin looking at a class they don't teach is shown as viewing, 
   const page = await p.admin.browser(), up = at(c8, `viewing/${p.admin.id}/admin-page-1`);
   await page.onDisconnect(up).remove();
   await page.set(up, { at: page.now() });
-  const view = await page.listen(at(c8)), teachers = await (await p.teacher.browser()).listen(at(c8, "viewing"));
+  const view = await page.listen(at(c8, "doing")), teachers = await (await p.teacher.browser()).listen(at(c8, "viewing"));
   assert.deepEqual(Object.keys(teachers.seen.at(-1)), [p.admin.id], "the teacher sees the admin is viewing");
   await walk(false);
-  assert.equal(await p.admin.read(at(c8)), true, "the walk is off, and the admin still sees the class");
+  assert.equal(await p.admin.read(at(c8, "doing")), true, "the walk is off, and the admin still sees the class");
   assert.equal(view.seen.length, 1);
   page.leave();
   await soon((async () => { for (let i = 0; i < 200 && await value(up); i++) await new Promise((r) => setTimeout(r, 20)); })(), "their name goes");
   assert.equal(await value(at(c8, "viewing")), null);
-  assert.equal(await p.admin.read(at(c8)), false);
+  assert.equal(await p.admin.read(at(c8, "doing")), false);
   await sql("insert into class_staff (school_id, class_id, staff_id) values ('testa', $1, $2)", [c8, p.admin.id]);
   await sql("update live_passes set remove_since = now() where person = $1", [p.admin.id]); // leave nothing for the next test
   assert.equal(await removeMarked({ db: t.db, live: t.live }), 1);
@@ -145,10 +146,10 @@ test("a leader who closes their page stops being shown, and stops seeing the cla
   const page = await p.leader.browser(), up = at(c8, `viewing/${p.leader.id}/leader-page-1`);
   await page.onDisconnect(up).remove();
   await page.set(up, { at: page.now() });
-  assert.equal(await p.leader.read(at(c8)), true);
+  assert.equal(await p.leader.read(at(c8, "doing")), true);
   page.leave();
   await soon((async () => { while (await value(up)) await new Promise((r) => setTimeout(r, 20)); })(), "their name goes");
-  assert.equal(await p.leader.read(at(c8)), false);
+  assert.equal(await p.leader.read(at(c8, "doing")), false);
   await walk(false);
 });
 
@@ -297,8 +298,9 @@ test("a pass lasts until midnight in London, winter, summer and on the days the 
 test("the midnight job: every school's passes and live data go, a page still listening is cut off, and PostgreSQL's records stay", async () => {
   await liveDb.ref().set(null);
   for (const who of ["ada", "teacher", "kai"]) await p[who].open();
-  await p.ada.write(at(c8, "students/satest001/answers"), "[1]");
-  const page = await (await p.ada.browser()).listen(at(c8, "class")), view = await (await p.teacher.browser()).listen(at(c8));
+  assert.equal(await p.ada.write(at(c8, "students/satest001/answers"), { at: NOW, data: "[1]" }), true);
+  assert.equal(await p.ada.write(at(c8, "doing/satest001/test-page-0001"), { at: NOW }), true);
+  const page = await (await p.ada.browser()).listen(at(c8, "class")), view = await (await p.teacher.browser()).listen(at(c8, "doing"));
   await p.ada.api("/live/close", { lesson: "U1-L1", page: "test-page-0001" });
   const kept = async () => (await sql("select (select count(*) from sign_ins)::int as sign_ins, (select count(*) from sign_ins where what in ('Opened lesson', 'Closed lesson'))::int as lessons, (select count(*) from lesson_checks)::int as checks, (select count(*) from lesson_visits)::int as visits")).rows[0];
   const midnight = nextMidnight(Date.now()), tomorrow = dayOf(midnight);
@@ -377,12 +379,14 @@ test("deleting a student or a school removes their live data and nobody else's",
   for (const who of ["ada", "bram", "teacher", "kai"]) await p[who].open();
   for (const [who, id] of [["ada", "satest001"], ["bram", "satest002"]]) {
     await p[who].write(at(c8, `here/${id}/test-page-0001`), { at: NOW });
-    await p[who].write(at(c8, `students/${id}/answers`), "[1]");
-    await p.teacher.write(at(c8, `to/${id}/mark`), "tick");
+    assert.equal(await p[who].write(at(c8, `doing/${id}/test-page-0001`), { at: NOW }), true);
+    assert.equal(await p[who].write(at(c8, `students/${id}/answers`), { at: NOW, data: "[1]" }), true);
+    assert.equal(await p[who].write(at(c8, `students/${id}/notepad/q1`), { at: NOW, data: "{}" }), true);
+    await liveDb.ref(at(c8, `to/${id}/x`)).set(1); // from the teacher, from part 3b on
   }
   await t.live.deleteStudentLive("testa", "satest001");
   assert.doesNotMatch(JSON.stringify(await value("")), /satest001/);
-  for (const what of ["here", "students", "to"]) assert.ok(await value(at(c8, `${what}/satest002`)), `Bram's ${what}`);
+  for (const what of ["here", "doing", "students", "to"]) assert.ok(await value(at(c8, `${what}/satest002`)), `Bram's ${what}`);
   assert.equal(await p.ada.read(at(c8, "class")), false);
   await t.live.deleteSchoolLive("testa");
   assert.deepEqual([await value("schools/testa"), await value("days")], [null, { [today]: { testb: true } }]);

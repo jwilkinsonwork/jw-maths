@@ -31,3 +31,12 @@ Do this once the web app is registered in Firebase for `ks-learn-dev`. The key i
 **Later:** App Check, needed before the first real school, adds the **Firebase App Check API** to the key's list.
 
 Only sign-in uses this key. It doesn't protect live lessons: the live database's rules do (`platform/auth/src/liveRules.js`), and they check who's signed in.
+
+## Before trying step 5 part 3a here: redeploy the live database's rules (J, later)
+The live database on `ks-learn-dev` still has the rules from part 1. Parts 2 and 3a changed them, and pushing to `main` deploys the lessons only, not the rules. Until they're redeployed, the new Live class can't work here: the database refuses what it sends.
+
+- [ ] Once 3a is merged, do **one** of these:
+  - Run `platform/auth/scripts/check_live_dev.js` again in Cloud Shell (steps in `platform/auth/README.md`). It puts our rules on and repeats the checks. The live database must be empty.
+  - Or paste them in: Firebase console, `ks-learn-dev`: **Realtime Database → Rules**. Replace everything there with `platform/auth/database.rules.json` from `main`, then **Publish**.
+
+This only changes `ks-learn-dev`. Today's `jw-maths-live` isn't touched.

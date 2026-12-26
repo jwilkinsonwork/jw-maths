@@ -80,6 +80,7 @@ export function buildApp({ db, auth, files, live, config = {}, sleep, now }) {
     "/live/open": schoolRequest(school, liveLessons.open, { post: true, hold: true }),
     "/live/close": schoolRequest(school, liveLessons.close, { post: true }),
     "/live/cant-connect": schoolRequest(school, liveLessons.cantConnect, { post: true }),
+    "/live/saved": schoolRequest(school, liveLessons.saved),
     "/live/classes": schoolRequest(school, liveLessons.classes),
     "/live/connection": schoolRequest(school, liveLessons.connection, { post: true }),
     "/live/settings": schoolRequest(school, settings.liveView),

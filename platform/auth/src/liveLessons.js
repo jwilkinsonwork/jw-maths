@@ -1,12 +1,13 @@
-// Who's in a live lesson (build step 5, part 1). Decisions: platform/DECISIONS.md, "How step 5 part 1 works".
+// Who's in a live lesson (build step 5, parts 1 and 3a). Decisions: platform/DECISIONS.md, "How part 1 works" and "How part 3 works".
 //   open          a page opens a lesson: "Opened lesson" is recorded for a student, and they get a pass to the live
 //                 database for their own class. Staff get one for the classes they teach or have picked.
 //   close         a student's page closes: "Closed lesson", with the minutes
 //   cantConnect   a page that can't reach the live database says so, once
+//   saved         a student's last saved work, for the Live class when their live copy can't be shown
 //   classes       the classes a member of staff can pick from
 //   connection    checking that a school's network lets lessons through
 import { Refused } from "./requests.js";
-import { lessonId } from "./lessons.js";
+import { lessonId, contents } from "./lessons.js";
 import { FROM_STUDENTS } from "./completion.js";
 import { HAS_LEFT } from "./access.js";
 import { settingsFor } from "./settings.js";
@@ -139,13 +140,15 @@ async function openStaff(t, lesson, at) {
 // { lesson, page } -> { closed, minutes }. As Code.gs: once per visit, with the minutes since it began. If they still have
 // the lesson open on another page, that's a new visit from now.
 export async function close(t) {
-  const { ctx, db, live, input } = t, at = t.now(), lesson = lessonId(input.lesson), page = pageOf(input.page);
+  const { ctx, db, live, input, after } = t, at = t.now(), lesson = lessonId(input.lesson), page = pageOf(input.page);
   if (ctx.kind !== "student") throw new Refused(403, "students-only");
   const v = (await db.query(
     "select * from lesson_visits where student_id = $1 and lesson_id = $2 and left_at is null order by seen_at desc, id limit 1 for update", [ctx.personId, lesson])).rows[0];
   if (!v) return { closed: false };
   const here = !v.class_id ? null : await live.lastHere({ school: ctx.schoolId, cls: v.class_id, lesson, student: ctx.personId, page, at }).catch((e) => console.error("last here:", e));
   await db.query("update lesson_visits set left_at = $2, seen_at = $2 where id = $1", [v.id, date(at)]);
+  const cant = v.cant_connect_at?.getTime();
+  if (cant && v.class_id && dayOf(cant) === dayOf(at)) after(() => live.blocked({ school: ctx.schoolId, cls: v.class_id, lesson, student: ctx.personId, at: cant, gone: at }));
   if (here?.at && at - Math.max(here.at, v.seen_at.getTime()) > FORGOTTEN) return { closed: false };
   const minutes = Math.max(0, Math.round((at - v.started_at.getTime()) / MINUTE));
   await record(t, "Closed lesson", v, lesson, at, minutes);
@@ -156,7 +159,7 @@ export async function close(t) {
 // ---------- when a page can't reach the live database ----------
 
 // A page sends this once, and doesn't ask again.
-//   student { lesson } -> their class's teachers see them on the Live view as not connected
+//   student { lesson } -> their class's teachers see "Live blocked" on their card
 //   staff { classes } -> { students: [{ id, cls, lesson, at }] }: today's students who can't connect, for a teacher whose
 //     own page can't either
 export async function cantConnect(t) {
@@ -177,6 +180,40 @@ export async function cantConnect(t) {
   await db.query("update lesson_visits set cant_connect_at = $2 where id = $1", [v.id, date(at)]);
   if (v.class_id) after(() => live.blocked({ school: ctx.schoolId, cls: v.class_id, lesson, student: ctx.personId, at }));
   return { noted: true };
+}
+
+// ---------- a student's saved work, in the Live class ----------
+
+// For a student whose page can't connect, and for a notepad or answers too long to send live. { cls, lesson, student, notepad }
+//   notepad: one place -> { savedAt, notepad }, as the live copy has it, or null
+//   none: everything -> { savedAt, work }, as the page saved it
+//   savedAt null: nothing saved yet
+// Anyone who may see the class's Live class. A leader, or the school admin in a class they don't teach, must be shown as
+// viewing it, as for everything live.
+export async function saved(t) {
+  const { ctx, db, live, input } = t, lesson = lessonId(input.lesson), place = input.notepad;
+  if (place !== undefined && (typeof place !== "string" || !place || place.length > 60)) throw new Refused(400, "notepad");
+  const [c] = await picked(t, [input.cls]);
+  if (c.shown && !(await live.isViewing({ school: ctx.schoolId, cls: c.id, lesson, staff: ctx.personId, at: t.now() }).catch((e) => console.error("who's viewing:", e)))) throw new Refused(403, "not-viewing");
+  const st = typeof input.student !== "string" ? null : (await db.query(`select st.id ${FROM_STUDENTS} where st.id = $1 and cl.class_id = $2 and not ${HAS_LEFT}`, [input.student, c.id])).rows[0];
+  if (!st) throw new Refused(403, "not-your-student");
+  let row, work;
+  for (let tries = 1; !work; tries++) {
+    row = (await db.query("select * from lesson_progress where student_id = $1 and lesson_id = $2 and save_no > 0", [st.id, lesson])).rows[0];
+    if (!row) return { savedAt: null };
+    try { work = parse((await contents(t, row)).state); } catch (e) { if (tries === 3) throw e; } // as load: a save landed in between
+  }
+  if (place === undefined) return { savedAt: row.saved_at, work };
+  const pad = Object.hasOwn(work.np || {}, place) ? work.np[place] : null;
+  return { savedAt: row.saved_at, notepad: pad && { ...pad, set: work.npSet || null } };
+}
+// what a page saved, without the student's sign-in code: work saved on today's platform can hold it
+function parse(state) {
+  let work;
+  try { work = JSON.parse(state); } catch { return {}; }
+  if (!work || typeof work !== "object" || Array.isArray(work)) return {};
+  const { code, ...rest } = work;
+  return rest;
 }
 
 // ---------- staff: what to pick from ----------

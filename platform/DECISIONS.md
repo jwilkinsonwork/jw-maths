@@ -396,7 +396,7 @@ What each level needs. Each rule belongs to a type of lesson section and is writ
 Firebase Realtime Database in Belgium, tested on emulators only. Today's `jw-maths-live` isn't touched. Built in four parts (J OKed part 1; each later part gets its own questions and plan first):
 1. **Who gets in and who's here:** the database's rules, "Opened lesson" and "Closed lesson", and clearing live data. Merged, and checked on ks-learn-dev, 26 Dec 2026.
 2. **Taught and absent:** noticing a lesson taught live, marking who's absent, and the attendance rule. Built 26 Dec 2026, on emulators.
-3. **The Live view:** check-ins, answers, help, notepads and marking, leaving the lesson, screen lock, bring class, showing answers, Do Now switches.
+3. **The Live class view:** check-ins, answers, help, notepads and marking, leaving the lesson, screen lock, bring class, showing answers, Do Now switches. Built in three parts (J, 26 Dec 2026). 3a is built, on emulators.
 4. **Live screens and shared boards,** with batched pen strokes.
 
 **How part 1 works** (agreed with J as 4 questions, 25 Dec 2026, with J's changes to the plan)
@@ -476,6 +476,46 @@ Firebase Realtime Database in Belgium, tested on emulators only. Today's `jw-mat
 - With nothing on their Mind the Gap list, a student's extra practice doesn't come from lessons they never opened. **This never affects topics they've been sent for.** J asked for that to be checked against point 10: a student sent for homework they never opened gets questions on every one of its topics until they've cleared them. Checked on 26 Dec 2026 with the real published lessons and questions: all 8 Unit 5 lessons, at all three levels. Topics in the other units wait, hidden, until their questions are published, as for everyone (part 4, point 12).
 
 When and where the prompt is shown is for the screens (step 6). The server has it from the moment the lesson counts as taught.
+
+**How part 3 works: the Live class view** (J, 26 Dec 2026, as 12 questions with recommendations; J chose the label in question 2 and changed question 5)
+
+Split in three, each tested and merged before the next:
+- **3a. Seeing the class:** check-ins and statuses, answers, notepads, help requests, students who can't connect, "is viewing", picking classes. **Built 26 Dec 2026, on emulators.**
+- **3b. Controls:** lock, bring class, showing answers, "On my way", opening a student's notepad on their screen, Do Now switches.
+- **3c. What's kept:** marking on notepads, exit ticket marks, leaving the lesson.
+
+The 12 answers. Anything not listed stays as today, including the ✕ on a help alert, which also tells the student they've been seen.
+1. **Very long notepads (over 95,000 characters).** Today they're cut off, so the teacher can't open them. The teacher now gets the last saved copy, marked "may be a little behind". The same goes for answers.
+2. **Students who can't connect.** Their card says **"Live blocked"** (J's label: "Not connected" already means a page that has gone quiet).
+   - The teacher can still open their last saved work.
+   - Lock and bring class don't reach them. "Ask my teacher" tells them to put their hand up.
+3. **A leader on a learning walk** sees everything the teacher sees, answers and notepads included. They get no alert sounds and can't reply. Hiding an alert affects only their own screen.
+4. **Changing class while a lock is on** (3b). The first class stays locked until it's unlocked, and the screen keeps saying so. The class now being viewed isn't locked.
+5. **Shown answers** (3b; J's change). They stay until the teacher hides them **or the school's end of day** (its school hours setting), whichever comes first, not until midnight.
+   - **Shown after the school day has ended** (a revision session at 4pm), they stay until the teacher hides them or midnight (J, 26 Dec 2026). So a student in that class who opens the lesson that evening does see them.
+   - **Shown on a day with no school hours** (a weekend or a holiday): the same rule, until the teacher hides them or midnight (J, 26 Dec 2026).
+   - **They belong only to the class they were shown to,** whenever they're shown. Two tests are required:
+     - 8X2 is shown Q3's answer at 9:10. 8X1 does the same lesson at 1pm and must not see it.
+     - A student from 8X2 opens the lesson at 7pm and must not see it.
+6. **✓ Correct and ✗ Not yet on a written exit ticket** (3c) count straight away as a teacher's mark, for completion, strengths and Mind the Gap too. Today they reach the records only when the student's own page hands in.
+7. **Two people marking one notepad** (3c). Both are kept, and each can rub out only their own. For ✓ and ✗, the latest counts.
+8. **The PDF of a marked page** (3c) isn't made any more. The marking is saved with the work and shows in the book.
+9. **A student who has left** (3c) sees the marking, with today's message, when they next open that lesson, and in their book. A home page notification waits for step 9.
+10. **Marking is kept** (3c) as long as the work it's written on, and deleted with it.
+11. **Leaving the lesson** (3c) is recorded once. Today a lost reply can record it twice. The rest stays as today: off by default, school hours only, the same labels. Only the school admin can turn it on.
+12. **If the records database is down at midnight** (3c), only the marking that couldn't be saved is kept in the live database, until it's saved. It's the one exception to clearing everything at midnight.
+
+Also in the plan J OKed: a control for a class goes to that class, and anything about one student goes only to that student. Marking is seen live, saved for good within seconds, and checked every minute for any that was missed.
+
+*How 3a was built*
+- **Statuses, their words and their timings are exactly today's,** except for "Live blocked" and the 3 minutes below. They're tested side by side with the real lesson page and `Code.gs`.
+- **A page on another tab** is "Not connected" after 3 minutes without a check-in, as in today's Live screens (J, 26 Dec 2026). Today's Live class waits 40 seconds, so a lesson left in the background flips between "On another tab" and "Not connected" every minute. Any other page still has 40 seconds.
+- **"Live blocked" has its own count,** beside Working, Idle, Elsewhere and Gone (J, 26 Dec 2026). The page code gives the number; the screen shows it in step 6.
+- A blocked student's card changes to "Left the lesson" when they close the page.
+- The teacher's page never downloads a whole class's answers or notepads. It reads one student's at a time, when they're opened. The rules enforce this.
+- While a saved copy is open on the teacher's screen, it's asked for again every 15 seconds.
+- A student who joins the class during the lesson appears on the teacher's list by themselves, usually at once and always within a minute.
+- **Nothing can write a control yet, teachers included.** 3b opens each one by name.
 
 **Required before switch-over** (J, 23 Dec 2026)
 - [x] **The import brings in today's default teacher permissions even if the permissions page was never saved.** Done 23 Dec 2026. Today, school 1's teachers then have "Manage students and sign-in codes" (`students`) and Mind the Gap minimums (`set:gap`); the import now gives them exactly those, and says so in its report. If the page has been saved, exactly what was saved is imported. Other schools have no defaults, as today. It needs `properties.json`, as every permission does.
