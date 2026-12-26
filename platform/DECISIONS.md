@@ -493,6 +493,7 @@ The 12 answers. Anything not listed stays as today, including the ✕ on a help 
 4. **Changing class while a lock is on** (3b). The first class stays locked until it's unlocked, and the screen keeps saying so. The class now being viewed isn't locked.
 5. **Shown answers** (3b; J's change). They stay until the teacher hides them **or the school's end of day** (its school hours setting), whichever comes first, not until midnight.
    - **Shown after the school day has ended** (a revision session at 4pm), they stay until the teacher hides them or midnight (J, 26 Dec 2026). So a student in that class who opens the lesson that evening does see them.
+   - **Shown on a day with no school hours** (a weekend or a holiday): the same rule, until the teacher hides them or midnight (J, 26 Dec 2026).
    - **They belong only to the class they were shown to,** whenever they're shown. Two tests are required:
      - 8X2 is shown Q3's answer at 9:10. 8X1 does the same lesson at 1pm and must not see it.
      - A student from 8X2 opens the lesson at 7pm and must not see it.
@@ -552,7 +553,6 @@ Open questions for J:
 ## Open (not decided)
 - **Before the live project is used: an account for each scheduled job** (J, 26 Dec 2026). On ks-learn-dev the jobs ran as Google's default compute account, which has wide permissions over the project by default. Each job should get its own account, with only what it needs. Part 2 adds a third job.
 - **Once PostgreSQL is on ks-learn-dev: check the every-minute jobs' real work** (J, 26 Dec 2026). One removes the live passes of people whose access has changed. The other, from part 2, notices taught lessons.
-- **Answers shown on a day with no school hours** (a Saturday revision session, or a holiday), raised with J, 26 Dec 2026. Recommended: the same as after the school day, so until the teacher hides them or midnight. Needed for 3b.
 - **Teacher-adaptable lessons:** four questions for J, and the recommended approach to confirm. They're under "Ideas for later".
 - **Step 5 part 4: how often pen strokes are sent.** Every 1–2 seconds is agreed; anything faster is a change for J to decide. For a class of 30 all writing without a pause, against about 1,000 writes a second for each database:
 
