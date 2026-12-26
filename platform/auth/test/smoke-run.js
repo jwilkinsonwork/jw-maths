@@ -251,7 +251,21 @@ test("a live lesson in real browsers, through the deployed function: the teacher
   await control(({ cls }) => window.joined.bring({ sec: "practice", lab: "Practice" }, cls)); await told("go", { sec: "practice", q: "", lab: "Practice" }, "brought there");
   await control(({ cls }) => window.joined.openTheirs({ cls, student: "satest003", k: "exA0" })); await told("notepad", { k: "exA0" }, "their notepad opened");
   await control(({ cls }) => window.joined.show("q3", true, cls)); await here.until((s) => s.filter((x) => x.what === "shown").at(-1)?.details.q3, "Q3's answer shown");
+  // the student whose page can't connect gets it with their next save
+  assert.deepEqual((await blocked.until(() => true)).filter((x) => x.what === "shown").at(-1).details, {});
+  await blocked.p.fill("#work", "more work"); await blocked.p.click("#save");
+  await blocked.until((s) => s.filter((x) => x.what === "shown").at(-1).details.q3, "Q3's answer, with the blocked student's next save");
   await control(({ cls }) => window.joined.show("q3", false, cls)); await told("shown", {}, "and hidden");
+  // the teacher's own wifi goes: the control fails at once, they're told, and it isn't sent when it's back
+  const how = () => here.until((s) => s).then((s) => s.filter((x) => ["lock", "go"].includes(x.what)).length), before = await how();
+  await teacher.p.context().setOffline(true);
+  await teacher.until((s) => s.filter((x) => x.what === "connected").at(-1).details === false, "the teacher's page knows it's offline");
+  assert.equal(await control(({ cls }) => window.joined.bring({ sec: "explore", lab: "Explore" }, cls).catch((e) => e.why)), "not-connected");
+  assert.equal(await teacher.p.textContent("#not-sent"), "Bring class didn't go through. Check the internet connection and try again.");
+  await teacher.p.context().setOffline(false);
+  await teacher.until((s) => s.filter((x) => x.what === "connected").at(-1).details === true, "and back");
+  await new Promise((r) => setTimeout(r, 1000));
+  assert.equal(await how(), before, "nothing was sent late");
   await teacher.p.evaluate(async () => {
     const { studentsOf, alertsOf } = await import("/liveClass.js"), told = JSON.parse(document.querySelector("#live").textContent), c = told.find((x) => x.what === "open").details.classes.find((x) => x.students.some((s) => s.id === "satest003"));
     await window.joined.onMyWay(alertsOf(studentsOf(c, told.filter((x) => x.what === "class" && x.details.cls === c.id).at(-1).details.value, window.joined.now()), [c])[0]);

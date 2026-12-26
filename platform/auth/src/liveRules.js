@@ -24,6 +24,8 @@
 //           lock                            locked on their own (on: true), or left unlocked while the class is locked: { on, at }
 //           seen                            "On my way": the time on the request for help that the teacher has seen
 //           pad                             open this notepad on their screen: { k, at }
+//        pressed/<staff>                    when this member of staff last pressed a control, by their page's reckoning of the live
+//                                           database's clock. It's sent with every control, and nobody reads it
 //        viewing/<staff>/<page>             a leader on a learning walk, or the school admin, looking at a class they don't teach
 //        screen/<staff>/<page>              one of the class's own teachers has a live screen open (Live class, Live screens, live
 //                                           answers or a shared board)
@@ -31,6 +33,8 @@
 // A class's staff read everything but students whole. Answers and notepads can only be read one student at a time, so that no
 // page downloads a whole class's by mistake.
 // class and to are the controls. Only someone with the controls for that class (run) can write there, and only what's named.
+// A control that arrives more than 6 seconds after it was pressed is refused. A page that loses its connection keeps what it
+// couldn't send and sends it when it's back, which could be minutes later: a class must never be moved, locked or unlocked then.
 
 const at = "root.child('schools/' + $school + '/' + $day)";
 const pass = `${at}.child('pass/' + auth.uid)`;
@@ -61,11 +65,16 @@ const work = (more = {}, also = "") => ({
   at: { ".validate": now }, data: { ".validate": text(95000) }, long: { ".validate": yes }, ...more, $other: no,
 });
 const seen = either(run, watching); // the class's staff
+// pressed just now. up: how many levels this control is below the lesson. Taking one back (unlock, hide) is checked too
+const LATE = 6000;
+const pressed = (up) => `newData${".parent()".repeat(up)}.child('pressed/' + ${pass}.child('staff').val()).val()`;
+const press = (up) => `${run} && ${pressed(up)} > now - ${LATE} && ${pressed(up)} < now + ${LATE}`;
 // one of the teacher's controls: only what's named in it, all of it, and only from someone with the controls
-const control = (parts, needs = Object.keys(parts), also = "") => ({
-  ".write": run, ".validate": `${also}newData.hasChildren([${needs.map((k) => `'${k}'`).join(", ")}])`,
+const control = (up, parts, needs = Object.keys(parts), also = "") => ({
+  ".write": press(up), ".validate": `${also}newData.hasChildren([${needs.map((k) => `'${k}'`).join(", ")}])`,
   ...Object.fromEntries(Object.entries(parts).map(([k, v]) => [k, { ".validate": v }])), $other: no,
 });
+const LOCK = 150_000; // how long a lock lasts, as in liveClass.js. Once it has run out it can't be kept going, only locked again
 // how long a shown answer stays: until school ends today, or until midnight if it has ended or there's no school today
 const ends = `${pass}.child('ends')`;
 const stays = `newData.val() === (${ends}.isNumber() && ${ends}.val() > now ? ${ends}.val() : ${pass}.child('until').val())`;
@@ -110,15 +119,16 @@ export const rules = {
       notepad: { $place: work({ label: { ".validate": text(80) } }, "$place.length <= 180 && ") },
     } },
     class: { ".read": either(inClass, run, watching),
-      lock: control({ since: `${now} || newData.val() === data.val()`, at: now }),
-      go: control({ sec: text(16), q: text(60), lab: text(80), at: now }, ["lab", "at"]),
-      shown: { $q: control({ at: now, until: stays }, undefined, "$q.length <= 60 && ") },
+      lock: control(2, { since: `${now} || newData.val() === data.val()`, at: `${now} && (newData.parent().child('since').val() === now || data.val() > now - ${LOCK})` }),
+      go: control(2, { sec: text(16), q: text(60), lab: text(80), at: now }, ["lab", "at"]),
+      shown: { $q: control(3, { at: now, until: stays }, undefined, "$q.length <= 60 && ") },
     },
     to: { ".read": seen, $student: { ".read": me,
-      lock: control({ on: bool, at: now }),
-      seen: { ".write": run, ".validate": "newData.isNumber() && newData.val() <= now + 60000" },
-      pad: control({ k: text(60), at: now }),
+      lock: control(3, { on: bool, at: now }),
+      seen: { ".write": press(3), ".validate": "newData.isNumber() && newData.val() <= now + 60000" },
+      pad: control(3, { k: text(60), at: now }),
     } },
+    pressed: { $staff: { ".write": `${run} && ${pass}.child('staff').val() === $staff`, ".validate": `newData.isNumber() && newData.val() > now - ${LATE} && newData.val() < now + ${LATE}` } },
     viewing: { ".read": seen, ...staffPage(watch) },
     screen: { ".read": seen, ...staffPage(teaches) },
   } } } } } },

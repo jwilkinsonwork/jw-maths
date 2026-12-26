@@ -174,20 +174,20 @@
                 "class": {
                   ".read": "(auth != null && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('until').val() > now && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('in').val() === $class) || (auth != null && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('until').val() > now && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('run/' + $class).val() === true && (root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('watch/' + $class).val() !== true || root.child('schools/' + $school + '/' + $day).child('live/' + $class + '/' + $lesson + '/viewing/' + root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('staff').val()).exists())) || (auth != null && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('until').val() > now && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('watch/' + $class).val() === true && root.child('schools/' + $school + '/' + $day).child('live/' + $class + '/' + $lesson + '/viewing/' + root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('staff').val()).exists())",
                   "lock": {
-                    ".write": "auth != null && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('until').val() > now && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('run/' + $class).val() === true && (root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('watch/' + $class).val() !== true || root.child('schools/' + $school + '/' + $day).child('live/' + $class + '/' + $lesson + '/viewing/' + root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('staff').val()).exists())",
+                    ".write": "auth != null && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('until').val() > now && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('run/' + $class).val() === true && (root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('watch/' + $class).val() !== true || root.child('schools/' + $school + '/' + $day).child('live/' + $class + '/' + $lesson + '/viewing/' + root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('staff').val()).exists()) && newData.parent().parent().child('pressed/' + root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('staff').val()).val() > now - 6000 && newData.parent().parent().child('pressed/' + root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('staff').val()).val() < now + 6000",
                     ".validate": "newData.hasChildren(['since', 'at'])",
                     "since": {
                       ".validate": "newData.val() === now || newData.val() === data.val()"
                     },
                     "at": {
-                      ".validate": "newData.val() === now"
+                      ".validate": "newData.val() === now && (newData.parent().child('since').val() === now || data.val() > now - 150000)"
                     },
                     "$other": {
                       ".validate": false
                     }
                   },
                   "go": {
-                    ".write": "auth != null && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('until').val() > now && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('run/' + $class).val() === true && (root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('watch/' + $class).val() !== true || root.child('schools/' + $school + '/' + $day).child('live/' + $class + '/' + $lesson + '/viewing/' + root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('staff').val()).exists())",
+                    ".write": "auth != null && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('until').val() > now && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('run/' + $class).val() === true && (root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('watch/' + $class).val() !== true || root.child('schools/' + $school + '/' + $day).child('live/' + $class + '/' + $lesson + '/viewing/' + root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('staff').val()).exists()) && newData.parent().parent().child('pressed/' + root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('staff').val()).val() > now - 6000 && newData.parent().parent().child('pressed/' + root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('staff').val()).val() < now + 6000",
                     ".validate": "newData.hasChildren(['lab', 'at'])",
                     "sec": {
                       ".validate": "newData.isString() && newData.val().length <= 16"
@@ -207,7 +207,7 @@
                   },
                   "shown": {
                     "$q": {
-                      ".write": "auth != null && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('until').val() > now && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('run/' + $class).val() === true && (root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('watch/' + $class).val() !== true || root.child('schools/' + $school + '/' + $day).child('live/' + $class + '/' + $lesson + '/viewing/' + root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('staff').val()).exists())",
+                      ".write": "auth != null && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('until').val() > now && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('run/' + $class).val() === true && (root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('watch/' + $class).val() !== true || root.child('schools/' + $school + '/' + $day).child('live/' + $class + '/' + $lesson + '/viewing/' + root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('staff').val()).exists()) && newData.parent().parent().parent().child('pressed/' + root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('staff').val()).val() > now - 6000 && newData.parent().parent().parent().child('pressed/' + root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('staff').val()).val() < now + 6000",
                       ".validate": "$q.length <= 60 && newData.hasChildren(['at', 'until'])",
                       "at": {
                         ".validate": "newData.val() === now"
@@ -226,7 +226,7 @@
                   "$student": {
                     ".read": "auth != null && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('until').val() > now && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('in').val() === $class && auth.uid === 'stu_' + $student",
                     "lock": {
-                      ".write": "auth != null && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('until').val() > now && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('run/' + $class).val() === true && (root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('watch/' + $class).val() !== true || root.child('schools/' + $school + '/' + $day).child('live/' + $class + '/' + $lesson + '/viewing/' + root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('staff').val()).exists())",
+                      ".write": "auth != null && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('until').val() > now && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('run/' + $class).val() === true && (root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('watch/' + $class).val() !== true || root.child('schools/' + $school + '/' + $day).child('live/' + $class + '/' + $lesson + '/viewing/' + root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('staff').val()).exists()) && newData.parent().parent().parent().child('pressed/' + root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('staff').val()).val() > now - 6000 && newData.parent().parent().parent().child('pressed/' + root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('staff').val()).val() < now + 6000",
                       ".validate": "newData.hasChildren(['on', 'at'])",
                       "on": {
                         ".validate": "newData.isBoolean()"
@@ -239,11 +239,11 @@
                       }
                     },
                     "seen": {
-                      ".write": "auth != null && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('until').val() > now && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('run/' + $class).val() === true && (root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('watch/' + $class).val() !== true || root.child('schools/' + $school + '/' + $day).child('live/' + $class + '/' + $lesson + '/viewing/' + root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('staff').val()).exists())",
+                      ".write": "auth != null && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('until').val() > now && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('run/' + $class).val() === true && (root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('watch/' + $class).val() !== true || root.child('schools/' + $school + '/' + $day).child('live/' + $class + '/' + $lesson + '/viewing/' + root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('staff').val()).exists()) && newData.parent().parent().parent().child('pressed/' + root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('staff').val()).val() > now - 6000 && newData.parent().parent().parent().child('pressed/' + root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('staff').val()).val() < now + 6000",
                       ".validate": "newData.isNumber() && newData.val() <= now + 60000"
                     },
                     "pad": {
-                      ".write": "auth != null && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('until').val() > now && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('run/' + $class).val() === true && (root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('watch/' + $class).val() !== true || root.child('schools/' + $school + '/' + $day).child('live/' + $class + '/' + $lesson + '/viewing/' + root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('staff').val()).exists())",
+                      ".write": "auth != null && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('until').val() > now && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('run/' + $class).val() === true && (root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('watch/' + $class).val() !== true || root.child('schools/' + $school + '/' + $day).child('live/' + $class + '/' + $lesson + '/viewing/' + root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('staff').val()).exists()) && newData.parent().parent().parent().child('pressed/' + root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('staff').val()).val() > now - 6000 && newData.parent().parent().parent().child('pressed/' + root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('staff').val()).val() < now + 6000",
                       ".validate": "newData.hasChildren(['k', 'at'])",
                       "k": {
                         ".validate": "newData.isString() && newData.val().length <= 60"
@@ -255,6 +255,12 @@
                         ".validate": false
                       }
                     }
+                  }
+                },
+                "pressed": {
+                  "$staff": {
+                    ".write": "auth != null && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('until').val() > now && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('run/' + $class).val() === true && (root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('watch/' + $class).val() !== true || root.child('schools/' + $school + '/' + $day).child('live/' + $class + '/' + $lesson + '/viewing/' + root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('staff').val()).exists()) && root.child('schools/' + $school + '/' + $day).child('pass/' + auth.uid).child('staff').val() === $staff",
+                    ".validate": "newData.isNumber() && newData.val() > now - 6000 && newData.val() < now + 6000"
                   }
                 },
                 "viewing": {

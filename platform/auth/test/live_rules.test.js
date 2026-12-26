@@ -5,9 +5,10 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { start, liveDb, auth, signInWithProvider, signInWithCustomToken, googleClaims, forgedIdToken } from "./harness.js";
-import { peopleOf, NOW } from "./live_people.js";
+import { peopleOf, may, NOW } from "./live_people.js";
 import { rules } from "../src/liveRules.js";
 import { dayOf } from "../src/london.js";
+import { LOCK } from "../public/liveClass.js";
 
 let t, p, c8, c7, today, school;
 const opened = {};
@@ -51,11 +52,15 @@ const full = () => ({
   doing: { satest001: { "test-page-0001": { at: Date.now(), r: "1" } }, satest002: { "test-page-0001": { at: Date.now(), r: "2" } } },
   blocked: { satest001: { at: Date.now() }, satest002: { at: Date.now() } },
   students: Object.fromEntries(["satest001", "satest002"].map((id) => [id, { answers: { at: Date.now(), data: "{}" }, notepad: { q1: { at: Date.now(), data: "{}" } } }])),
-  class: { lock: { since: 1, at: 1 }, go: { sec: "s", q: "", lab: "Practice", at: 1 }, shown: { q1: { at: 1, until: 2 } }, doNow: 1 },
+  class: { lock: { since: 1, at: Date.now() }, go: { sec: "s", q: "", lab: "Practice", at: 1 }, shown: { q1: { at: 1, until: 2 } }, doNow: 1 },
   to: Object.fromEntries(["satest001", "satest002"].map((id) => [id, { lock: { on: true, at: 1 }, seen: 1, pad: { k: "q1", at: 1 } }])),
 });
 const work = (data = "{}") => ({ at: NOW, data }); // answers or a notepad, as a page sends them
-const fill = async (more = {}) => { await liveDb.ref(at()).update({ ...full(), viewing: null, ...more }); };
+// Everyone has pressed a control just now, so that only who they are, and what they send, decides each try below. Without it,
+// everything would be refused as late, and the tests would prove nothing. base: which class's lesson
+const justPressed = () => Object.fromEntries(Object.values(p).filter((x) => x.id).map((x) => [x.id, Date.now()]));
+const press = (base = at()) => liveDb.ref(`${base}/pressed`).set(justPressed());
+const fill = async (more = {}) => { await liveDb.ref(at()).update({ ...full(), viewing: null, pressed: justPressed(), ...more }); };
 // (the emulator checks no signature or expiry on a sign-in token, so a bad token is only tried on the server here)
 const everyone = () => Object.keys(p).filter((who) => who !== "outOfDate");
 async function only(allowed, what, tryIt) {
@@ -131,6 +136,7 @@ test("the teacher's controls: only someone who teaches the class can use each on
     await only([], `write ${path}`, (x) => x.write(at(path), value));
   }
   // the teacher who has the controls in 8X2 has none in 7Y1
+  await press(`${school}/live/${c7}/U1-L1`);
   for (const [path, value] of Object.entries(CONTROLS)) assert.equal(await p.teacher.write(`${school}/live/${c7}/U1-L1/${path.replace("satest001", "satest007")}`, valueOf(value, await withUntil(p.teacher))), false, `8X2's teacher used ${path} in 7Y1`);
 });
 
@@ -147,14 +153,44 @@ test("the teacher's controls: only what each should hold, and by the database's 
     "to/satest001/pad": [true, { k: "q1" }, { at: NOW }, { k: long(60), at: NOW }, { k: "q1", at: 1 }, { k: "q1", at: NOW, more: 1 }],
   };
   await fill();
-  for (const [path, values] of Object.entries(bad)) for (const v of values) assert.equal(Object.keys(v).length === 0 ? false : await p.teacher.write(at(path), v), false, `${path}: ${JSON.stringify(v).slice(0, 60)}`);
+  for (const [path, values] of Object.entries(bad)) {
+    await press();
+    for (const v of values) assert.equal(Object.keys(v).length === 0 ? false : await p.teacher.write(at(path), v), false, `${path}: ${JSON.stringify(v).slice(0, 60)}`);
+    assert.equal((await liveDb.ref(at(`pressed/${p.teacher.id}`)).get()).val() > Date.now() - 5000, true, "(none of them refused only for being late)");
+  }
   await fill({ class: null, to: null });
   for (const path of ["class/lock/at", "to/satest001/lock/at"]) assert.equal(await p.teacher.write(at(path), NOW), false, `${path}: a lock that has been taken off can't be kept going`);
+  await fill({ class: { lock: { since: 1, at: Date.now() - LOCK - 1000 } } });
+  assert.equal(await p.teacher.write(at("class/lock/at"), NOW), false, "nor can one that has run out");
+  assert.equal(await p.teacher.write(at("class/lock"), { since: 1, at: NOW }), false, "not by sending all of it again, either");
+  assert.equal(await p.teacher.write(at("class/lock"), { since: NOW, at: NOW }), true, "the class can be locked again");
+  await fill({ class: { lock: { since: 1, at: Date.now() - LOCK + 5000 } } });
+  assert.equal(await p.teacher.write(at("class/lock/at"), NOW), true, "one that's about to run out can be kept going");
+});
+
+test("a control that arrives late is refused by the database, unlocking and hiding too, whatever page sent it", async () => {
+  const me = p.teacher.id, all = Object.entries({ ...CONTROLS, "class/lock ": null, "class/go ": null, "class/shown/q1 ": null, "to/satest001/lock ": null, "to/satest001/pad ": null });
+  const send = async (who, path, value, stamp) => may(who.token, "PATCH", at(), { [path.trim()]: valueOf(value, await withUntil(who)), ...stamp });
+  for (const [path, value] of all) {
+    const tries = [["just now", { [`pressed/${me}`]: Date.now() }, true], ["7 seconds ago", { [`pressed/${me}`]: Date.now() - 7000 }, false], ["4 minutes ago", { [`pressed/${me}`]: Date.now() - 240_000 }, false],
+      ["in the future", { [`pressed/${me}`]: Date.now() + 60_000 }, false], ["without saying when", {}, false], ["only under someone else's name", { [`pressed/${p.admin.id}`]: Date.now() }, false]];
+    for (const [when, stamp, ok] of tries) {
+      await fill({ pressed: { [me]: Date.now() - 60_000 } }); // the last thing they pressed was a minute ago
+      assert.equal(await send(p.teacher, path, value, stamp), ok, `${path}${value === null ? "(taken back)" : ""}, pressed ${when}`);
+    }
+  }
+  await fill();
+  for (const who of everyone().filter((x) => !STAFF.includes(x))) {
+    assert.equal(await p[who].write(at(`pressed/${p[who].id}`), Date.now()), false, `${who} has no controls, so can't say they pressed one`);
+    assert.equal(await p[who].write(at(`pressed/${me}`), Date.now()), false, `${who}, as the teacher`);
+  }
+  await only([], "read when controls were pressed", (x) => x.read(at("pressed")));
 });
 
 test("how long a shown answer stays is the database's rule: until school ends, or midnight once it has ended or if there's no school", async () => {
   const pass = liveDb.ref(`${school}/pass/${p.teacher.uid}`), was = (await pass.get()).val(), { until } = was;
   const show = (x) => p.teacher.write(at("class/shown/q1"), { at: NOW, until: x });
+  await fill();
   try {
     const later = Math.min(Date.now() + 60_000, until - 1);
     await pass.child("ends").set(later);
@@ -228,7 +264,9 @@ test("nobody reads or writes a pass, their own included, or any level above a le
 test("another school with the same class name and lesson: closed both ways, even to a pass that names the other school's class", async () => {
   const bAt = `schools/testb/${today}/live/${t.data.b.classes.c8.id}/U1-L1`;
   await liveDb.ref(bAt).update({ ...full(), students: { sbtest001: { answers: { at: 1, data: "[1]" } } } });
+  await press();
   for (const who of ["ada", "teacher", "leader", "admin"]) {
+    await press(bAt);
     for (const place of ["", ...Object.keys(READERS).filter(Boolean).map((x) => `/${x}`), "/students/sbtest001", "/doing/sbtest001"]) assert.equal(await p[who].read(bAt + place), false, `${who} read school B's ${place}`);
     for (const [place, value] of [["/students/sbtest001/answers", work()], ["/students/satest001/answers", work()], ["/students/satest001/notepad/q1", work()], ["/here/satest001/test-page-0001", { at: NOW }], ["/doing/satest001/test-page-0001", { at: NOW }],
       ["/blocked/satest001", null], [`/viewing/${p[who].id}/some-page-01`, { at: NOW }], [`/screen/${p[who].id}/some-page-01`, { at: NOW }],
@@ -238,6 +276,7 @@ test("another school with the same class name and lesson: closed both ways, even
   await liveDb.ref(`schools/testb/${today}/pass`).update({ [`stu_sbtest001/in`]: c8, [`${p.teacherB.uid}/run/${c8}`]: true });
   for (const what of Object.keys(READERS)) for (const who of ["kai", "teacherB"]) assert.equal(await p[who].read(at(what)), false, `${who} read ${what}`);
   assert.equal(await p.teacherB.write(at(`screen/${p.teacherB.id}/some-page-01`), { at: NOW }), false);
+  await press();
   for (const [path, value] of Object.entries(CONTROLS)) assert.equal(await p.teacherB.write(at(path), valueOf(value, await withUntil(p.teacherB))), false, `school B's teacher used ${path}`);
   const r = await p.teacherB.open({ classes: [c8] });
   assert.deepEqual([r.status, r.json.error], [403, "not-your-class"], "and the server won't make one");
@@ -249,6 +288,7 @@ test("Leader learning walk: a leader sees the class only while the teacher can s
   const nothing = async (when) => { for (const what of seen) assert.equal(await p.leader.read(at(what)), false, `the leader read ${what} ${when}`); };
   // every place there is to write, the controls included: a leader can change nothing, whether or not they're shown
   const changesNothing = async (when) => {
+    await press();
     const me = await withUntil(p.leader), every = Object.entries(CONTROLS);
     for (const [what, value] of [...every.map(([k, v]) => [k, valueOf(v, me)]), ...every.filter(([k]) => !k.endsWith("/at")).map(([k]) => [k, null]), ["to/satest001/mark", "tick"],
       ["students/satest001/answers", work()], ["students/satest001/notepad/q1", work()], ["here/satest001/test-page-0001", { at: NOW }], ["doing/satest001/test-page-0001", { at: NOW }], ["doing/satest001/test-page-0001/help", null],
@@ -277,7 +317,7 @@ test("the school admin in a class they don't teach: shown as viewing too. Until 
   assert.equal(await p.head.write(at(`viewing/${p.leader.id}/admin-page-01`), { at: NOW }), false, "not under someone else's name");
   assert.equal(await p.head.write(up, { at: NOW }), true);
   assert.equal(await p.teacher.read(at("viewing")), true, "the teacher sees who's viewing");
-  const controls = async (yes, when) => { for (const [k, v] of Object.entries(CONTROLS)) { await liveDb.ref(at()).update({ class: full().class, to: full().to }); assert.equal(await p.head.write(at(k), valueOf(v, await withUntil(p.head))), yes, `use ${k} ${when}`); } };
+  const controls = async (yes, when) => { for (const [k, v] of Object.entries(CONTROLS)) { await liveDb.ref(at()).update({ class: full().class, to: full().to, pressed: justPressed() }); assert.equal(await p.head.write(at(k), valueOf(v, await withUntil(p.head))), yes, `use ${k} ${when}`); } };
   await all(true, "while the teacher can see they're there");
   await controls(true, "while the teacher can see they're there");
   for (const [what, value] of [["students/satest001/answers", work()], ["students/satest001/notepad/q1", work()], ["here/satest001/test-page-0001", { at: NOW }], ["doing/satest001/test-page-0001", { at: NOW }]]) assert.equal(await p.head.write(at(what), value), false, `never a student's own ${what}`);

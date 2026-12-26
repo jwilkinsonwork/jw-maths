@@ -41,7 +41,7 @@ Every request carries the sign-in header (`Authorization: Bearer <token>`). No n
 | Request | Who | Sends | Gets |
 |---|---|---|---|
 | `POST /api/lesson/load` | student | `lesson` | `work` (`no`, `savedAt`, `version`, `state`, `whiteboard`) or null; `copy`: `latest` or `recovered`; `otherCopies`; `redo` (empty until step 9); `need` (below) |
-| `POST /api/lesson/save` | student | `lesson`, `state`, `whiteboard`, `version`, `seen` (`tabs`, `questions`, `slides`), `base`, `page`, `seq` | `saved: true, no, need` or `saved: false, why, kept: true, newest` |
+| `POST /api/lesson/save` | student | `lesson`, `state`, `whiteboard`, `version`, `seen` (`tabs`, `questions`, `slides`), `base`, `page`, `seq` | `saved: true, no, need` or `saved: false, why, kept: true, newest`. For a "Live blocked" student also `live: { shown, now }` |
 | `POST /api/lesson/copies` | staff | `student`, `lesson` | the saved copy and every kept one (no contents) |
 | `POST /api/lesson/copy` | staff | `student`, `lesson`, `id` (none: the saved copy) | that copy's work, to look at |
 | `POST /api/lesson/recover` | staff | `student`, `lesson`, `id` | that copy becomes the saved one |
@@ -265,9 +265,9 @@ Decisions: `platform/DECISIONS.md`, "How part 3 works" under build step 5. The c
 - **Escape everything that comes from a student's page before showing it.** It's text they could have changed.
 
 ## The Live class: the controls (step 5, part 3b)
-Decisions: `platform/DECISIONS.md`, "How part 3 works" under build step 5. **Six questions are open there**, so some of this may change.
+Decisions: `platform/DECISIONS.md`, "How part 3 works" under build step 5. Two details are open there.
 
-There are no new requests: a teacher's page writes to the live database itself, and the rules decide. All of it is in `public/live.js`.
+There are no new requests: a teacher's page writes to the live database itself, and the rules decide. All of it is in `public/live.js`. (One reply has changed: `/lesson/save`, for a student whose page can't connect.)
 
 | Control | On the teacher's page | Where it goes | What the student's page is told |
 |---|---|---|---|
@@ -278,9 +278,12 @@ There are no new requests: a teacher's page writes to the live database itself, 
 | Open their notepad on their screen | `openTheirs({ cls, student, k })` | `to/<student>/pad` | `on("notepad", { k })` |
 | Do Now switched | `POST /api/do-now/change` | `class/doNow` (the server writes it) | `on("do-now", made)` |
 
-- `cls` is one class or a list. Without it, a control goes to every class that's picked.
-- **Each control fails if it couldn't be sent,** and then nothing has changed: `view-only` (a leader), `not-connected`, or `pick` (several classes and none picked: ask which, then give `cls`). Today's "Couldn't reach the live class" fits the second.
-- **A lock lasts 2½ minutes** unless a teacher's page keeps it going, which it does every minute. Bring class works for 90 seconds, and opening a notepad for 2 minutes. All as today.
+- `cls` is one class or a list. Without it, a control goes to every class that's picked. With none picked, it goes to the one class that has the lesson open.
+- **"Which class?"** If two or more have it open, the control fails with `why: "pick"` and `classes` (`[{ id, name }]`). Ask, then call it again with `cls`.
+- **Each control arrives within a few seconds or not at all.** If it doesn't, it fails and `on("not-sent", { what, why, say })` is told. **Show `say`:** it's the message. `why` is `not-connected`, or `nobody` (several classes, none picked and none live). A leader gets `view-only`, with no message, because they have no buttons.
+- **Every control is sent with `pressed/<staff id>`,** the time it was pressed. The rules refuse one that's more than 6 seconds old, because a page that loses its connection sends what it was holding when it's back.
+- For a Do Now switch that fails, `notSent("do-now")` in `liveClass.js` gives the same message.
+- **A lock lasts 2½ minutes** unless a teacher's page keeps it going, which it does every minute. Once it has run out it can't be kept going, only locked again: the rules see to that. Bring class works for 90 seconds, and opening a notepad for 2 minutes. All as today.
 - **When a shown answer ends** is `ends` (when school ends today) or `until` (midnight), both from `/live/open`. The rules accept no other time.
 - `liveClass.js` has what the screens need: `locksOf`, `shownOf` and `answeredOf` (give it to `alertsOf`).
 - **For step 6's screens:** `on("still-locked")` lists the classes that aren't picked any more and are still locked. Unlock one with `lock(false, { cls })`.
@@ -289,6 +292,7 @@ There are no new requests: a teacher's page writes to the live database itself, 
 - Student pages: give `joinLive` a `kept` that reads and writes the saved work (`state`). It keeps `goSeen` and `npPull` there, as today, so a refresh doesn't repeat anything.
 - `on("lock")`: today's frosted glass. `on("go")`: `ccGoHere`. `on("notepad")`: `npPulled`. `on("seen")`: set `state.help.seen` and redraw the pill. `on("do-now")`: `DNSET.load()` if it isn't the one that's showing.
 - **`on("shown")`: `applyReveals`, always, including the first time, when it's empty.** The first one clears what was in the saved work, so that a student who opens the lesson in the evening doesn't see a morning's answers. **Call `joinLive` before drawing the questions,** or the old answers show for a moment.
+- **After every save, call `joined.fromSave(reply)`.** For a student who's "Live blocked", the reply has `live: { shown, now }`: the answers shown to their class. For anyone else it does nothing.
 - The names stay as today: a question's own id, `L` and the id for voting that's closed, `W` and the key for a We do answer.
 - Teacher's lesson page: join with `view: false` for the buttons on the slides, and give it a `kept` in `sessionStorage`, so a class that's still locked is remembered after a refresh.
 
@@ -409,7 +413,11 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm run smoke
   - 60 made-up mornings of opening, closing, shut lids, refreshes and second Chromebooks run in the real `Code.gs` and here: the same "Opened lesson" and "Closed lesson" rows, to the minute.
   - A leader tries every place there is to write, the controls included, before, while and after being shown as viewing: nothing gets through. Every other kind of person tries every control too: only the class's teachers get through, and the admin while they're shown.
   - J's two cases, at their real times of day: 8X2 is shown Q3's answer at 9:10. The teacher's other class does the lesson at 1pm and doesn't see it, and an 8X2 student who opens it at 7pm doesn't either, even with it in their saved work. Shown at 4pm, on a Saturday or in a holiday, that class sees it at 7pm and the other doesn't.
-  - Each control on real pages: a late student, a refresh, a change of class while locked, two teachers with one class, the teacher's page closing, and a teacher who has lost the connection.
+  - Each control on real pages: a late student, a refresh, a change of class while locked, two teachers with one class, and the teacher's page closing.
+  - No class picked, from a live screen and from the lesson's own buttons: with two classes live, each control asks which and goes only there. With one live, it goes there without asking, and the other class sees nothing, even if they open the lesson straight afterwards.
+  - Offline: each control fails at once with its message, and nothing is sent when the wifi is back. The same if the wifi goes at the very moment they press. The rules refuse every control that arrives late.
+  - A laptop that wakes up after its lock has ended doesn't lock the class again.
+  - A "Live blocked" student gets the answers shown to their class with their next save, never another class's, and they go when they're hidden or school ends.
   - Check-ins, answers and notepads that are too long, the wrong kind or hold anything extra are refused. Nobody can read a whole class's answers or notepads at once.
   - Side by side with the real `Code.gs` and lesson page: 300 made-up check-ins, every status, and 25 made-up hours of a class, minute by minute, come out the same. The one difference is J's: a page on another tab is given 3 minutes, as in today's Live screens.
   - The page code itself runs against the real rules: a dropped connection, a refresh, two devices, moving class, a notepad too long to send, a blocked page, and a leader being cut off.
@@ -422,7 +430,7 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm run smoke
 - **Staff accounts that may be shared** (`staff_shared.test.js`): a fourth device within 15 minutes is flagged and never refused. A bad device id changes nothing.
 - **Deleting accounts** (`accounts.test.js`): a deleted student's leftover accounts get nothing, and are then deleted.
 - **Small parts** (`units.test.js`): network addresses, device ids, and what is read from Google's and Microsoft's tokens.
-- **The deployable code** (`smoke-run.js`): `index.js` in the Functions emulator, the Hosting rewrites, both database logins, and the test page. In real browsers with the real rules: a student joins, the teacher sees them, a blocked page makes exactly one call, a check-in, a request for help and a notepad reach the teacher, every control reaches the student, a leader is shown as viewing until the walk is turned off, and so is the school admin in a class they don't teach.
+- **The deployable code** (`smoke-run.js`): `index.js` in the Functions emulator, the Hosting rewrites, both database logins, and the test page. In real browsers with the real rules: a student joins, the teacher sees them, a blocked page makes exactly one call, a check-in, a request for help and a notepad reach the teacher, every control reaches the student, a control pressed offline shows its message and isn't sent later, a blocked student gets a shown answer with their save, a leader is shown as viewing until the walk is turned off, and so is the school admin in a class they don't teach.
 
 ## What the emulators can't prove: try once on ks-learn-dev
 These can only be tried on ks-learn-dev once it has a database (Cloud SQL, on the agreed timing). Test Google first.

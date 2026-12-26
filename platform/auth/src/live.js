@@ -81,6 +81,11 @@ export function makeLive({ database, url, wait = 3000, rest = 30_000 }) {
       await write({ [`days/${dayOf(at)}/${school}`]: true, [`${lessonAt(school, dayOf(at), cls, lesson)}/class/doNow`]: made });
     },
 
+    // the answers shown to this class: { <question>: { at, until } }
+    async shown({ school, cls, lesson, at }) {
+      return (await read(`${lessonAt(school, dayOf(at), cls, lesson)}/class/shown`)) || {};
+    },
+
     // whether this member of staff is shown as viewing the class's lesson now
     async isViewing({ school, cls, lesson, staff, at }) {
       return !!(await read(`${lessonAt(school, dayOf(at), cls, lesson)}/viewing/${staff}`));

@@ -55,6 +55,7 @@
   <label>Classes picked (staff; none: their own) <input id="classes"></label>
   <button id="join" type="button">Join live</button>
   <button id="check" type="button">School admin: check this network</button>
+  <p id="not-sent" role="alert"></p>
   <pre id="live" aria-live="polite">Not joined.</pre>
 </fieldset>
 
@@ -142,6 +143,7 @@
     const r = await call("/api/lesson/save", { lesson: document.getElementById("lesson").value, state: JSON.stringify({ text }), whiteboard: "",
       version: "test", seen: { tabs: ["p1"], questions: ["a0-green-0"], slides: ["s1"] }, base, page: pageId, seq: ++seq });
     if (!r.ok) return show("Save refused", r);
+    window.joined?.fromSave(r); // the answers shown to their class, if this page can't reach the live database
     if (r.saved) { base = r.no; which.textContent = `Saved at ${time(r.savedAt)}.`; }
     else if (r.why === "older") {
       if (work.value !== text) return save(); // more was done while that was sending: keep it too before switching
@@ -156,7 +158,7 @@
   // joining live: the lesson above, for the student's class or the teacher's own classes
   const patience = Number(new URLSearchParams(location.search).get("patience")) || undefined;
   const said = [], live = document.getElementById("live");
-  const say = (what, details) => { said.push({ what, details }); live.textContent = JSON.stringify(said, null, 1); };
+  const say = (what, details) => { said.push({ what, details }); live.textContent = JSON.stringify(said, null, 1); if (what === "not-sent") document.getElementById("not-sent").textContent = details.say; };
   let token = null;
   auth.onIdTokenChanged(async (user) => { token = user ? await user.getIdToken() : null; }); // ready for when the page closes
   const leaving = (path, body) => fetch(path, { method: "POST", keepalive: true, headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify(body) });

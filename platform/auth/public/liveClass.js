@@ -13,6 +13,8 @@
 //   shownOf        which answers are shown to a class now
 //   answeredOf     whose request for help has been seen ("On my way"), for alertsOf
 //   isLocked       whether this student's own screen is locked now
+//   isLive         whether a class has this lesson open now, for "Which class?"
+//   notSent        the words for a control that didn't go through
 const QUIET = 40;              // seconds without hearing from a page before it's "Not connected"
 export const QUIET_HIDDEN = 180; // the same for a page on another tab, as Live screens: the browser slows it to about one check-in a minute
 export const IDLE = 90;        // seconds without touching the lesson
@@ -96,6 +98,11 @@ export function studentsOf(c, value, now) {
   return list.sort((a, b) => a.name.localeCompare(b.name));
 }
 
+// Whether anyone in the class has the lesson open: a page that's connected, or was within the last 40 seconds, so that a moment
+// without wifi doesn't make a class look empty; or a student who's "Live blocked". value: { here, blocked }
+export const isLive = (value, now) => Object.values(value?.here || {}).some((pages) => Object.values(pages).some((p) => !p.gone || now - p.gone < QUIET * 1000))
+  || Object.values(value?.blocked || {}).some((b) => !b.gone && now - b.at < FORGET);
+
 export function countsOf(students) {
   const n = { ok: 0, idle: 0, away: 0, gone: 0, blocked: 0, all: students.length };
   for (const s of students) n[s.status]++;
@@ -147,5 +154,11 @@ export function locksOf(value, now) {
 const plain = (k) => { try { return decodeURIComponent(k); } catch { return k; } };
 // cls: what's in the class's own place. -> { <question>: when it was shown }. Each has its own time to end
 export const shownOf = (cls, now) => Object.fromEntries(Object.entries(cls?.shown || {}).filter(([, x]) => x.until > now).map(([q, x]) => [plain(q), x.at]));
+
+// what: the control, as joinLive's "not-sent" gives it, or "do-now" for a Do Now switch the server couldn't be asked for.
+// why: "nobody" when several classes could be meant, none is picked and none has the lesson open
+const CONTROL = { lock: "The lock", unlock: "The unlock", bring: "Bring class", show: "Showing that answer", hide: "Hiding that answer", "lock-answers": "Locking the answers",
+  "unlock-answers": "Unlocking the answers", "on-my-way": "“On my way”", notepad: "Opening that notepad", "do-now": "The Do Now switch" };
+export const notSent = (what, why) => `${CONTROL[what]} didn't go through. ${why === "nobody" ? "None of your classes has this lesson open. Pick a class first." : "Check the internet connection and try again."}`;
 
 export const answeredOf = (value) => Object.fromEntries(Object.entries(value?.to || {}).filter(([, x]) => x.seen).map(([id, x]) => [id, x.seen]));

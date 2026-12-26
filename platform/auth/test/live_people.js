@@ -53,14 +53,16 @@ export async function closeBrowsers() {
 }
 
 // Pages with the live code (public/live.js), its timings shortened. p: the people. open: every page opened is added, to be left
-// afterwards. shift: how far ahead the test's clock is, in milliseconds
+// afterwards. more: anything of Firebase's to change for one page. shift: how far ahead the test's clock is, in milliseconds
 export const QUICK = { patience: 400, heartbeat: 300, rest: 60, redraw: 20, again: 250, names: 100, spread: 20 };
-export const pagesOf = ({ p, open, joinLive, firebase, shift = () => 0 }) => async (who, { classes, doing, times = {}, broken = false, view, kept } = {}) => {
+export const pagesOf = ({ p, open, joinLive, firebase, shift = () => 0 }) => async (who, { classes, doing, times = {}, broken = false, view, kept, more = {} } = {}) => {
   const b = await p[who].browser(), said = [], asked = [], ahead = shift();
   if (broken) b.leave(); // it can't reach the live database
   const post = async (path, body) => { asked.push([path, body]); return (await p[who].api(path.replace("/api", ""), body)).json; };
   const clock = (r, tell, lost) => firebase.onValue(r, String(r).endsWith("/.info/serverTimeOffset") ? (s) => tell({ val: () => (s.val() || 0) + ahead }) : tell, lost);
-  const fire = { ...firebase, ...(broken ? { getDatabase: () => b.db } : {}), ...(ahead ? { onValue: clock } : {}) };
+  // the live database's own clock isn't moved on, so neither is when a control was pressed
+  const press = (r, updates) => firebase.update(r, Object.fromEntries(Object.entries(updates).map(([k, v]) => [k, k.includes("/pressed/") ? v - ahead : v])));
+  const fire = { ...firebase, ...(broken ? { getDatabase: () => b.db } : {}), ...(ahead ? { onValue: clock, update: press } : {}), ...more };
   const l = await joinLive({ fire, app: b.app, post, lesson: "U1-L1", classes, view, kept, checkIn: doing && (() => doing), on: (what, details) => said.push([what, details]), times: { ...QUICK, ...times } });
   open.push(l);
   const last = (what, cls) => said.filter(([w, d]) => w === what && (cls === undefined || d?.cls === cls)).at(-1)?.[1];
