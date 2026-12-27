@@ -31,7 +31,8 @@ const coloursFor = (level, gapLevel, settings) => COLOURS.filter((c) => (level ?
 // What this lesson's work says about one of its own topics, now. r: readLesson's. lo: the L.O.
 // person: { level, gapLevel, settings }. counts(question): whether an answer still counts (not from before the topic was cleared)
 // unfinished: false if unfinished work doesn't count (excused, complete, no level set, or it's been cleared since)
-// -> { found: [{ why, level, prov, up }], putRight: [reasons to take off] }
+// -> { found: [{ why, level, prov, up, marked }], putRight: [reasons to take off], markedWrong }
+//    marked: it's there because a teacher pressed ✗. markedWrong: whether one still stands
 export function lessonFindings(r, lo, person, { counts, unfinished }) {
   const { level, gapLevel, settings } = person, found = [], putRight = [];
   const activity = r.work.filter((q) => q.colour), mine = (c) => activity.filter((q) => q.colour === c && q.lo === lo);
@@ -56,10 +57,11 @@ export function lessonFindings(r, lo, person, { counts, unfinished }) {
   }
   const putRightB = r.exitB.some((q) => q.lo === lo && q.went === 1);
   if (putRightB) putRight.push("exit-wrong");
-  for (const q of r.exitA) {
-    if (q.lo === lo && q.went === 3 && counts(q.k) && !putRightB) found.push({ why: "exit-wrong", level: START, prov: true, up: q.type === null ? [] : [`t:${q.type}`] });
-  }
-  return { found: found.sort((a, b) => a.level - b.level || a.prov - b.prov), putRight };
+  const exits = r.exitA.filter((q) => q.lo === lo), wrong = exits.filter((q) => q.went === 3);
+  for (const q of wrong) if (counts(q.k) && !putRightB) found.push({ why: "exit-wrong", level: START, prov: true, up: q.type === null ? [] : [`t:${q.type}`], marked: q.teacher });
+  // a teacher's ✓ over a wrong one puts it right (J, 27 Dec 2026)
+  if (!putRightB && !wrong.length && exits.some((q) => q.teacher && q.went === 1)) putRight.push("exit-wrong");
+  return { found: found.sort((a, b) => a.level - b.level || a.prov - b.prov), putRight, markedWrong: wrong.some((q) => q.teacher) };
 }
 
 // Unit tests and Do Now: a question above the student's Mind the Gap level never sends them (J, 25 Dec 2026). While Mind the
@@ -82,23 +84,26 @@ export function doNowFinding(g, lesson, wrong, gapLevel) {
 
 const comesOff = (why) => why === "exit-missing" || why.startsWith("unfinished-"); // the rest have to be cleared
 
-// Brings a row up to date with what a check found. found, putRight: as above; own: whether they're about the topic's own
-// lesson (all its reasons are looked at again) or only a Do Now somewhere else. answers: [{ type, level, right }], the
+// Brings a row up to date with what a check found. found, putRight, markedWrong: as above; own: whether they're about the topic's
+// own lesson (all its reasons are looked at again), only its exit tickets ("exit"), or only a Do Now somewhere else (false). answers: [{ type, level, right }], the
 // lesson's own questions on this topic, which set how often each kind comes up. -> whether anything changed
-export function bringUpToDate(g, { found, putRight = [], own = true, excused = false, answers = [] }, { t, lesson, gapLevel, stays, hasQuestions }) {
+export function bringUpToDate(g, { found, putRight = [], markedWrong = true, own = true, excused = false, answers = [] }, { t, lesson, gapLevel, stays, hasQuestions }) {
   const before = JSON.stringify(g);
   const cleared = isCleared(g, gapLevel);
+  // a teacher's ✗ that's been changed or taken back never counted. On a topic that's been cleared, only what's held is left to look at
+  if (own) for (const list of cleared ? [g.held] : [g.reasons, g.held]) if (list["exit-wrong"]?.marked && !markedWrong) delete list["exit-wrong"];
   let known = false; // an imported "lesson" reason doesn't say which: the reasons found now take its place, progress kept
   if (own && !cleared) {
     for (const list of [g.reasons, g.held]) {
       for (const [why, r] of Object.entries(list)) {
+        if (own === "exit" && why !== "exit-wrong") continue;
         const still = found.some((f) => f.why === why);
         if (why === "lesson") { known ||= list === g.reasons; delete list[why]; } else if (comesOff(why) ? !still && (excused || !r.stays) : putRight.includes(why)) delete list[why];
       }
     }
   }
   const isNew = found.filter((f) => cleared ? !g.held[f.why] : !g.reasons[f.why] && !g.held[f.why]);
-  const reason = (f) => ({ lesson, at: t, ...(comesOff(f.why) && stays && { stays: true }) });
+  const reason = (f) => ({ lesson, at: t, ...(comesOff(f.why) && stays && { stays: true }), ...(f.marked && { marked: true }) });
   if (!gapLevel && (!g.listed || cleared)) {
     for (const f of isNew) g.held[f.why] = { ...reason(f), level: f.level, prov: f.prov, up: f.up, ...(f.asked && { asked: f.asked }) };
     for (const { why, asked = 0 } of found) if (g.held[why]?.asked > asked) g.held[why].asked = asked; // wrong at a lower level since
@@ -125,6 +130,44 @@ function offIfEmpty(g, t, gapLevel) {
   g.listed = g.waiting = false;
   g.question = null;
   log(g, t, "out", "put right", g.level);
+}
+
+// ---------- a teacher's mark that's changed or rubbed out ----------
+// J, 27 Dec 2026: that always undoes its effect, ✓ and ✗ alike: a topic it put on the list, took off, or sent back a level. So a
+// row keeps how it stood each time a question's mark changed it: s.marks = { question: { right, wrong, none: { row, on, moved } } }.
+//   on: whether Mind the Gap was on. moved: the change of mark that followed took it on or off the list, or changed their progress
+
+const NAMED = (mark) => (mark === 1 ? "right" : mark === 0 ? "wrong" : "none");
+const rowOf = ({ s: { marks, ...s }, ...g }) => structuredClone({ ...g, s });
+const progress = (g) => [g.listed, g.reached, g.level, g.s.run];
+const ahead = (a, b) => (a.reached - b.reached || a.level - b.level || a.s.run - b.s.run) > 0;
+const fromElsewhere = (g) => Object.keys({ ...g.reasons, ...g.held }).filter((why) => /^(test|donow):/.test(why));
+
+// marked: { question, was }, as checkLesson has it. update: brings the row up to date with the work, as marked now. -> whether anything changed
+export function markChanged(g, r, { question, was }, { gapLevel }, update) {
+  const q = [...r.exitA, ...r.exitB].find((x) => x.k === question), kept = g.s.marks?.[question];
+  const before = JSON.stringify(g), row = rowOf(g), now = NAMED(q?.teacher ? (q.went === 1 ? 1 : 0) : null);
+  if (kept) goBack(g, structuredClone(kept[now] || kept.none), gapLevel);
+  update();
+  if (g.listed && row.listed) g.addedAt = row.addedAt;
+  if (JSON.stringify(rowOf(g)) === JSON.stringify(row)) return JSON.stringify(g) !== before;
+  const here = { row, on: !!gapLevel, moved: String(progress(row)) !== String(progress(g)) };
+  g.s.marks = { ...g.s.marks, [question]: { none: here, ...kept, [NAMED(was)]: here } }; // none: any mark before the first that's kept had changed nothing
+  return true;
+}
+// to how it stood when it last had the mark that counts now, or before it had any
+function goBack(g, { row, on, moved }, gapLevel) {
+  const { marks } = g.s, had = fromElsewhere(row);
+  // nothing else has happened to the topic since: exactly as it was. What this lesson's work says is looked at again next
+  if (on === !!gapLevel && g.s.n === row.s.n && g.clearedAt === row.clearedAt && g.removedAt === row.removedAt && fromElsewhere(g).every((why) => had.includes(why))) {
+    Object.assign(g, row, { s: { ...row.s, marks } });
+  } else if (g.listed && row.listed && !isCleared(g, gapLevel) && !isCleared(row, gapLevel)) {
+    // they've answered questions on it since, or something else has put it on: they keep whichever is further on
+    g.reasons = { ...row.reasons, ...g.reasons };
+    if (!moved || !ahead(row, g)) return;
+    Object.assign(g, { level: row.level, reached: row.reached, question: null });
+    Object.assign(g.s, { run: row.s.run, tries: row.s.tries, prov: row.s.prov });
+  }
 }
 
 // They were absent after all: what this lesson put on the list for not finishing comes off, even if topics stay until

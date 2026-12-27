@@ -241,11 +241,11 @@ test("two schools: each by its own students, and one school's problem doesn't st
 test("the job has no way into a school with no lessons going on, and no request can use its way in", async () => {
   await assert.rejects(t.db.forSchool("nowhere", async () => assert.fail("let in")), /Not signed in \(no-lessons\)/);
   await opens(1);
-  await t.db.forSchool("testa", async (q) => {
-    assert.equal((await q.query("select count(*)::int as n from students where school_id <> 'testa'")).rows[0].n, 0);
-    await assert.rejects(q.query("select start_school_job('testb')"), { code: "28000" });
-  });
-  await t.db.withAccount({ uid: `stu_${pupils[1].id}`, authTime: new Date() }, async (_, q) => assert.rejects(q.query("select start_school_job('testb')"), { code: "28000" }));
+  await t.db.forSchool("testa", async (q) => assert.equal((await q.query("select count(*)::int as n from students where school_id <> 'testa'")).rows[0].n, 0));
+  const tries = async (q) => { await assert.rejects(q.query("select start_school_job('testb')"), { code: "28000" }); return "refused"; };
+  // and nothing else in the same request is saved after it
+  await assert.rejects(t.db.forSchool("testa", tries), /Nothing was saved/);
+  await assert.rejects(t.db.withAccount({ uid: `stu_${pupils[1].id}`, authTime: new Date() }, (_, q) => tries(q)), /Nothing was saved/);
 });
 
 // ---------- the button ----------

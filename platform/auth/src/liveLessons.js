@@ -110,7 +110,7 @@ export async function open(t) {
 
 // The classes to open: [{ id, name, subject, may }]. A teacher's own; any for the school admin; a leader's own, and any to look at
 // while Leader learning walk is on. With none picked: the ones they teach that have students now.
-async function picked({ ctx, db }, wanted) {
+export async function picked({ ctx, db }, wanted) {
   if (ctx.kind !== "staff") throw new Refused(403, "staff-only");
   const some = wanted !== undefined && wanted !== null;
   if (some && (!Array.isArray(wanted) || !wanted.length || wanted.length > 50 || !wanted.every((c) => typeof c === "string" && UUID.test(c)))) throw new Refused(400, "classes");
@@ -200,21 +200,26 @@ export async function cantConnect(t) {
 // Anyone who may see the class's Live class. A leader, or the school admin in a class they don't teach, must be shown as
 // viewing it, as for everything live.
 export async function saved(t) {
-  const { ctx, db, live, input } = t, lesson = lessonId(input.lesson), place = input.notepad;
+  const { db, input } = t, { student, lesson } = await lookingAt(t), place = input.notepad;
   if (place !== undefined && (typeof place !== "string" || !place || place.length > 60)) throw new Refused(400, "notepad");
-  const [c] = await picked(t, [input.cls]);
-  if (c.shown && !(await live.isViewing({ school: ctx.schoolId, cls: c.id, lesson, staff: ctx.personId, at: t.now() }).catch((e) => console.error("who's viewing:", e)))) throw new Refused(403, "not-viewing");
-  const st = typeof input.student !== "string" ? null : (await db.query(`select st.id from students st join class_students m on m.student_id = st.id where st.id = $1 and m.class_id = $2 and not ${HAS_LEFT}`, [input.student, c.id])).rows[0];
-  if (!st) throw new Refused(403, "not-your-student");
   let row, work;
   for (let tries = 1; !work; tries++) {
-    row = (await db.query("select * from lesson_progress where student_id = $1 and lesson_id = $2 and save_no > 0", [st.id, lesson])).rows[0];
+    row = (await db.query("select * from lesson_progress where student_id = $1 and lesson_id = $2 and save_no > 0", [student, lesson])).rows[0];
     if (!row) return { savedAt: null };
     try { work = parse((await contents(t, row)).state); } catch (e) { if (tries === 3) throw e; } // as load: a save landed in between
   }
   if (place === undefined) return { savedAt: row.saved_at, work };
   const pad = Object.hasOwn(work.np || {}, place) ? work.np[place] : null;
   return { savedAt: row.saved_at, notepad: pad && { ...pad, set: work.npSet || null } };
+}
+// Whoever may see this class's Live class now, looking at one student in it: { cls, lesson, student }. -> the ids
+export async function lookingAt(t) {
+  const { ctx, db, live, input } = t, lesson = lessonId(input.lesson);
+  const [c] = await picked(t, [input.cls]);
+  if (c.shown && !(await live.isViewing({ school: ctx.schoolId, cls: c.id, lesson, staff: ctx.personId, at: t.now() }).catch((e) => console.error("who's viewing:", e)))) throw new Refused(403, "not-viewing");
+  const st = typeof input.student !== "string" ? null : (await db.query(`select st.id from students st join class_students m on m.student_id = st.id where st.id = $1 and m.class_id = $2 and not ${HAS_LEFT}`, [input.student, c.id])).rows[0];
+  if (!st) throw new Refused(403, "not-your-student");
+  return { cls: c.id, lesson, student: st.id };
 }
 // what a page saved, without the student's sign-in code: work saved on today's platform can hold it
 function parse(state) {

@@ -39,6 +39,8 @@ const SETTINGS = {
   // Leader learning walk (step 5): whether leaders may look at the live lessons of classes they don't teach. Turning it
   // off takes their passes away at once (the database marks them, requests.js removes them)
   leaderWalk: { group: "live", scopes: ["school"], read: yesNo },
+  // whether lessons record when a student leaves, in school hours (leaving.js). Today's setting has the same name
+  offtab: { group: "live", scopes: ["school"], read: yesNo },
 };
 const GROUPS = {
   completion: { permission: "set:completion", after: (t, cls) => settle(t, { cls: cls?.id }) },

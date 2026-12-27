@@ -644,7 +644,7 @@ test("a Live blocked student: the answers shown to their class come with their n
 
   // the live database out of reach from the server too: the save still works, and the page keeps what it has
   const was = t.live.shown; t.live.shown = async () => { throw new Error("out of reach"); };
-  try { const s = await save(ada, "ada"); assert.deepEqual([s.ok, s.live], [true, undefined]); } finally { t.live.shown = was; }
+  try { const s = await save(ada, "ada"); assert.deepEqual([s.ok, "shown" in s.live, !!s.live.marking], [true, false, true], "marking comes from PostgreSQL"); } finally { t.live.shown = was; }
   assert.deepEqual(answersOn(ada), ["Lq4"]);
 
   // after the end of the school day nothing is shown, whatever they save

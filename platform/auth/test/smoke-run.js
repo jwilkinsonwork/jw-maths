@@ -258,14 +258,30 @@ test("a live lesson in real browsers, through the deployed function: the teacher
   await blocked.p.fill("#work", "more work"); await blocked.p.click("#save");
   await blocked.until((s) => s.filter((x) => x.what === "shown").at(-1).details.q3, "Q3's answer, with the blocked student's next save");
   await control(({ cls }) => window.joined.show("q3", false, cls)); await told("shown", {}, "and hidden");
+  // marking their notepad: the student has it at once, and PostgreSQL within seconds. It isn't handed in, so ✗ asks first
+  const marking = (s) => s.filter((x) => x.what === "marking").at(-1)?.details, stored = async () => (await admin.query("select ink, verdict from notepad_marking where student_id = 'satest003' and lesson_id = 'U2-L6'")).rows[0];
+  const asks = () => teacher.p.evaluate(() => { const e = new Event("beforeunload", { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented; });
+  await teacher.p.evaluate(({ cls }) => new Promise((ok) => { window.pen = window.joined.mark({ cls, student: "satest003", notepad: "exA0", label: "Exit ticket A1" }, (x) => { window.penSays = x; ok(); }); }), { cls });
+  const words = (text) => teacher.p.evaluate((s) => window.pen.write({ s: [], w: [{ x: 40, y: 60, s }] }), text);
+  await words("Check the sign");
+  await here.until((s) => marking(s)?.fb.w[0]?.s === "Check the sign", "the marking on their notepad");
+  assert.match(await teacher.p.evaluate(() => window.pen.verdict("wrong").catch((e) => e.say)), /hasn't handed this in\. Mark it anyway\?$/);
+  await teacher.p.evaluate(() => window.pen.verdict("wrong", { anyway: true }));
+  await here.until((s) => marking(s)?.fb.w[1]?.s === "✗ Not yet", "and the ✗");
+  for (let i = 0; i < 100 && (await stored())?.verdict !== 0; i++) await new Promise((r) => setTimeout(r, 100));
+  assert.deepEqual([JSON.parse((await stored()).ink).w[0].s, (await stored()).verdict], ["Check the sign", 0]);
+  assert.equal(await asks(), false, "nothing's waiting");
   // the teacher's own wifi goes: the control fails at once, they're told, and it isn't sent when it's back
   const how = () => here.until((s) => s).then((s) => s.filter((x) => ["lock", "go"].includes(x.what)).length), before = await how();
   await teacher.p.context().setOffline(true);
   await teacher.until((s) => s.filter((x) => x.what === "connected").at(-1).details === false, "the teacher's page knows it's offline");
   assert.equal(await control(({ cls }) => window.joined.bring({ sec: "explore", lab: "Explore" }, cls).catch((e) => e.why)), "not-connected");
   assert.equal(await teacher.p.textContent("#not-sent"), "Bring class didn't go through. Check the internet connection and try again.");
+  await words("Written while offline"); // marking isn't a control: it waits
+  assert.deepEqual([await teacher.p.evaluate(() => window.penSays.status), await asks()], ["waiting", true], "and the browser would ask before closing the page");
   await teacher.p.context().setOffline(false);
   await teacher.until((s) => s.filter((x) => x.what === "connected").at(-1).details === true, "and back");
+  await here.until((s) => marking(s).fb.w[0].s === "Written while offline", "the marking, once it's back");
   await new Promise((r) => setTimeout(r, 1000));
   assert.equal(await how(), before, "nothing was sent late");
   await teacher.p.evaluate(async () => {

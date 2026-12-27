@@ -80,7 +80,7 @@ export function lessonEvidence(lesson, r, objectives = [], counts = () => true) 
     if (tried) out.push({ topic, title, source: "lesson", right: n[1] + n[2] / 2, out: tried, ref: `H:${topic}`, detail: `${n[1]} right first time, ${n[2]} after more tries, ${n[3]} not yet` });
     for (const [name, source, list] of [["A", "exit", r.exitA], ["B", "exitB", r.exitB]]) {
       for (const q of list) {
-        if (q.lo !== lo || !q.went || !counts(topic, q.k)) continue;
+        if (q.lo !== lo || q.aside || !q.went || !counts(topic, q.k)) continue;
         const words = q.teacher ? `marked by the teacher: ${q.went === 1 ? "pass" : "not yet"}` : ["right", "right after another try", "not yet"][q.went - 1];
         out.push({ topic, title, source, right: [1, 0.5, 0][q.went - 1], out: 1, ref: `E:${lesson}:${q.k}`, teacher: q.teacher, detail: `Exit ticket ${name}: ${words}` });
       }
@@ -88,6 +88,11 @@ export function lessonEvidence(lesson, r, objectives = [], counts = () => true) 
   }
   return out;
 }
+
+// A teacher's mark that they've since rubbed out stops counting, as today. rubbed: the exit ticket questions with one. It says
+// nothing about a question that's been marked again, or that the record has no teacher's mark for (addAll)
+export const takenAway = (lesson, r, objectives, rubbed) => [["exit", r.exitA], ["exitB", r.exitB]].flatMap(([source, list]) => list.filter((q) => !q.aside && !q.went && rubbed.includes(q.k))
+  .map((q) => ({ topic: `${lesson}#${q.lo}`, title: objectives[q.lo - 1] || null, source, right: 0, out: 0, ref: `E:${lesson}:${q.k}`, detail: "Teacher's mark taken away", away: true })));
 
 // What a lesson's Do Now says about earlier topics: one piece of evidence for each question. As for unit tests, one that
 // wasn't right first time counts only if it's at or below the student's lesson level, or their Mind the Gap level if they
@@ -121,7 +126,6 @@ async function records(db, studentId, topics) {
   return new Map(rows.map((r) => [r.objective, { title: r.title, S: r.state?.act ? r.state : newRecord(), clearedAt: r.cleared_at, clearedLevel: r.cleared_level }]));
 }
 async function store(db, studentId, topic, { title, S, clearedAt, clearedLevel }, t) {
-  if (S.st === "needs") clearedAt = clearedLevel = null; // it needs work again: the level they once cleared no longer says anything
   const at = (v) => (v ? new Date(v) : null);
   await db.query(
     `insert into mastery (school_id, student_id, objective, title, status, score, flagged_at, due, state, updated_at, cleared_at, cleared_level)
@@ -148,27 +152,72 @@ async function remember(db, studentId, evs, by) {
   }
 }
 
+// ---------- a teacher's mark that's changed or rubbed out ----------
+// J, 27 Dec 2026: that always undoes its effect, ✓ and ✗ alike. The topic is as if the mark had never been pressed. So from the
+// first ✓ or ✗ on an exit ticket question, the record keeps how things were just before it, and everything that has counted since:
+//   S.was: { S, clearedAt, clearedLevel, since: [[event, ...], ...] }, one list for each time the record was added to
+// A mark that doesn't stand now is off: true. The evidence staff can look at still shows every mark (remember).
+
+const isMark = (e) => !!e.teacher && e.out > 0;
+// a Do Now question counts only on a topic that has something else to go on: one right answer doesn't make a new topic Secure
+const hasOther = (act) => Object.values(act).some(([, source, , out]) => source !== "donow" && out > 0);
+const copyOf = ({ S: { was, ...S }, clearedAt, clearedLevel }) => ({ S: structuredClone(S), clearedAt: ms(clearedAt), clearedLevel });
+
+// r: { S, clearedAt, clearedLevel }. events: evidence, or { t, clear: true, level, topic, addedAt } when it's cleared in Mind the Gap
+export function play(r, events) {
+  if (!r.S.was && events.some(isMark)) r.S.was = { ...copyOf(r), since: [] };
+  for (const e of events) {
+    if (e.off) continue;
+    if (e.clear) { clearTopic(r.S, e); r.clearedAt = new Date(e.t); r.clearedLevel = e.level; }
+    else if (e.source !== "donow" || hasOther(r.S.act)) addEvidence(r.S, e);
+  }
+  if (r.S.st === "needs") r.clearedAt = r.clearedLevel = null; // it needs work again: the level they once cleared no longer says anything
+  r.S.was?.since.push(events.map(({ t, source, right, out, ref, teacher, off, clear, level, topic, addedAt }) => (clear ? { t, clear, level, topic, addedAt } : { t, source, right, out, ref, teacher, off })));
+}
+// marks: Map(ref of an exit ticket question -> the teacher's mark that stands now: 1, 0 or null). A mark that comes back (the one
+// after it was rubbed out) counts from when it was first given. -> whether that changed anything
+export function remark(r, marks) {
+  const { was } = r.S;
+  let changed = false;
+  const since = (was?.since || []).map((events) => events.map((e) => {
+    if (!isMark(e) || !marks.has(e.ref)) return e;
+    const off = marks.get(e.ref) !== e.right;
+    if (off !== !!e.off) changed = true;
+    return { ...e, off: off || undefined };
+  }));
+  if (!changed) return false;
+  r.S = was.S; r.clearedAt = was.clearedAt ? new Date(was.clearedAt) : null; r.clearedLevel = was.clearedLevel;
+  for (const events of since) play(r, events);
+  return true;
+}
+// the teacher's marks in this work, for addAll. t: when the work is judged. -> [{ topic, ref, right: 1, 0 or null, t }]
+export const marksIn = (lesson, r, t) => [...r.exitA, ...r.exitB].filter((q) => !q.aside)
+  .map((q) => ({ topic: `${lesson}#${q.lo}`, ref: `E:${lesson}:${q.k}`, right: q.teacher ? (q.went === 1 ? 1 : 0) : null, t }));
+
 // evs: [{ topic, title, source, right, out, ref, teacher, detail, t, past }]. Evidence that says what the record already has is left out.
 // A Do Now's is left out too while the topic has no other evidence.
 // past: from before the topic was cleared in Mind the Gap, so it goes in the history but doesn't count.
-export async function addAll({ db }, studentId, evs, by = null) {
-  const topics = [...new Set(evs.map((e) => e.topic))];
+// marks: as marksIn gives them. If one has changed, the topic first goes back to how it would be without the mark before.
+export async function addAll({ db }, studentId, evs, { by = null, marks = [] } = {}) {
+  const topics = [...new Set([...evs, ...marks].map((e) => e.topic))];
   if (!topics.length) return;
   const had = await records(db, studentId, topics);
-  const isNew = evs.filter((e) => {
+  const saysMore = (e) => {
     const act = had.get(e.topic)?.S.act || {}, was = act[e.ref];
-    // a Do Now question counts only on a topic that has something else to go on: one right answer doesn't make a new topic Secure
-    if (e.source === "donow" && !Object.values(act).some(([, source, , out]) => source !== "donow" && out > 0)) return false;
+    if (e.away) return !!was?.[4] && was[3] > 0;
+    if (e.source === "donow" && !hasOther(act)) return false;
     return !(was && CHANGES.includes(e.source) && was[2] === e.right && was[3] === e.out && !!was[4] === !!e.teacher);
-  }).sort((a, b) => a.t - b.t);
-  const changed = new Map();
-  for (const e of isNew) {
-    if (e.past) continue;
-    const r = had.get(e.topic) || { title: null, S: newRecord(), clearedAt: null, clearedLevel: null };
-    had.set(e.topic, r);
-    r.title ||= e.title;
-    addEvidence(r.S, e);
-    changed.set(e.topic, e.t);
+  };
+  const isNew = evs.filter(saysMore).sort((a, b) => a.t - b.t);
+  const changed = new Map(), stands = new Map(marks.map((m) => [m.ref, m.right]));
+  for (const [topic, r] of had) if (remark(r, stands)) changed.set(topic, marks[0].t);
+  // the history has the change of mark either way; without the mark before it, the record may already say what's left
+  for (const [topic, events] of Map.groupBy(isNew.filter((e) => !e.past && saysMore(e)), (e) => e.topic)) {
+    const r = had.get(topic) || { title: null, S: newRecord(), clearedAt: null, clearedLevel: null };
+    had.set(topic, r);
+    r.title ||= events.find((e) => e.title)?.title;
+    play(r, events);
+    changed.set(topic, events.at(-1).t);
   }
   for (const [topic, t] of changed) await store(db, studentId, topic, had.get(topic), t);
   await remember(db, studentId, isNew, by);
@@ -176,8 +225,8 @@ export async function addAll({ db }, studentId, evs, by = null) {
 
 export async function addClear({ db }, studentId, { topic, title, t, addedAt, level }) {
   const r = (await records(db, studentId, [topic])).get(topic) || { title, S: newRecord() };
-  clearTopic(r.S, { t, topic, addedAt });
-  await store(db, studentId, topic, { ...r, clearedAt: new Date(t), clearedLevel: level }, t);
+  play(r, [{ t, clear: true, level, topic, addedAt }]);
+  await store(db, studentId, topic, r, t);
   await remember(db, studentId, [{ topic, source: "gap", right: 1, out: 1, ref: `G:${topic}`, detail: `Cleared in Mind the Gap at ${LEVELS[level]}`, t }]);
   return labelOf(r.S.st, level);
 }
@@ -249,6 +298,6 @@ export async function judge(t) {
   await addAll(t, st.id, [{
     topic, source: "teacher", right: secure ? 1 : 0, out: input.value === null ? 0 : 1, ref: `J:${topic}`, t: t.now(),
     detail: input.value === null ? "Teacher's judgement taken back" : `Teacher: ${secure ? "secure" : "needs work"}${note ? ` · ${note}` : ""}`,
-  }], { staff: ctx.personId });
+  }], { by: { staff: ctx.personId } });
   return student({ ...t, input: { ...input, subject: null } });
 }

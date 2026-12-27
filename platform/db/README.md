@@ -183,6 +183,14 @@ Server code: `platform/auth/src/taught.js` and `attendance.js`. Migration `0020`
 - **`schools_in_lessons()` and `start_school_job(school)`** let the once-a-minute job into a school without anyone signed in: only a school with a student's live pass for today, one at a time, and never from inside a request.
 - New default in `company_settings`: `hours`, school hours (8:30 to 3:30 on weekdays). A school's own come from the import.
 
+## Marking on notepads, and leaving the lesson (build step 5, part 3c)
+Server code: `platform/auth/src/marking.js` and `leaving.js`. Migration `0022`.
+- `notepad_marking`: one row for each member of staff on each of a student's notepads in a lesson. It hangs on `lesson_progress`, so it's kept as long as the work and deleted with it. If the member of staff is deleted, the marking stays without a name.
+- **The mark that counts is the row in `marks`,** worked out from these. Read `marks` for how a question went.
+- `leaving_lessons.event_id`: made by the student's page, so a trip that's sent twice is recorded once. Imported rows have none.
+- **`start_marking_job(school, student)`** lets the once-a-minute job into one student's school, with nobody signed in. Never from inside a request.
+- New default in `company_settings`: `offtab` (recording when students leave a lesson, off). A school's own comes from the import.
+
 ## Adding a table
 1. Add a new migration file. Give the table `school_id text not null references schools (id) on delete cascade`.
 2. Link to people with the school included: `foreign key (school_id, student_id) references students (school_id, id) on delete cascade` (classes, staff and notes the same way).

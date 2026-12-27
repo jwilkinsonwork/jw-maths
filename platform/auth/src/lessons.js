@@ -13,6 +13,8 @@ import { lockStudent, opened, beforeChange, afterChange } from "./checks.js";
 import { madeAt } from "./doNow.js";
 import { shownToBlocked } from "./liveBlocked.js";
 import { theirClass } from "./classes.js";
+import { watching } from "./leaving.js";
+import { markingFor } from "./marking.js";
 
 const BIG = 1_000_000; // bytes: over this, the work goes to Cloud Storage and the row holds its path
 export const UNKNOWN = "unknown";
@@ -100,8 +102,9 @@ async function checkVersion({ ctx, db }, lesson, version) {
 //   need: what the student still has to do for the lesson to be complete (completion.js, countLesson)
 //   doNow: when their class's Do Now for this lesson was made, or null. If it isn't the one the page is showing, the teacher
 //     has switched it: ask for it again (doNow.js)
-//   live: { shown, now }, only for a student whose page can't reach the live database (liveBlocked.js): give the reply to
-//     joinLive's fromSave
+//   leaving: today's school hours, if leaving the lesson is recorded then, or null (leaving.js)
+//   live: { shown, marking, now }, only for a student whose page can't reach the live database (liveBlocked.js): give the reply
+//     to joinLive's fromSave. Their page sends marked: which marking it has already (its marked())
 export async function save(t) {
   const { ctx, input } = t;
   if (ctx.kind !== "student") throw new Refused(403, "students-only");
@@ -109,7 +112,17 @@ export async function save(t) {
   const copy = copyOf(input);
   await lockStudent(t, ctx.personId);
   const r = await saveCopy(t, lesson, copy), live = await shownToBlocked(t, lesson);
-  return { ...r, ...(r.saved ? { doNow: await madeAt(t.db, ctx.personId, lesson) } : {}), ...(live ? { live } : {}) };
+  return { ...r, leaving: await leavingHours(t), ...(r.saved ? { doNow: await madeAt(t.db, ctx.personId, lesson) } : {}), ...(live ? { live } : {}) };
+}
+
+// a problem here never stops a save, or undoes one
+async function leavingHours(t) {
+  await t.db.query("savepoint leaving");
+  try { return await watching(t); } catch (e) {
+    await t.db.query("rollback to savepoint leaving");
+    console.error("leaving the lesson:", e);
+    return null;
+  }
 }
 
 // the work a page sends, as saving and handing in both take it
@@ -127,11 +140,11 @@ export function copyOf(input) {
 export const pageOf = (v) => (typeof v === "string" && /^[A-Za-z0-9_-]{8,64}$/.test(v) ? v : null);
 
 // the row is made first (save 0: nothing saved yet) and locked, so two saves at once are taken one after the other
-export async function lockSaved({ ctx, db }, lesson) {
+export async function lockSaved({ ctx, db }, lesson, student = ctx.personId) {
   await db.query(
     `insert into lesson_progress (school_id, student_id, lesson_id, save_no) values (app_school_id(), $1, $2, 0)
-     on conflict (student_id, lesson_id) do nothing`, [ctx.personId, lesson]);
-  return (await db.query("select * from lesson_progress where student_id = $1 and lesson_id = $2 for update", [ctx.personId, lesson])).rows[0];
+     on conflict (student_id, lesson_id) do nothing`, [student, lesson]);
+  return (await db.query("select * from lesson_progress where student_id = $1 and lesson_id = $2 for update", [student, lesson])).rows[0];
 }
 
 export async function saveCopy(t, lesson, copy) {
@@ -177,16 +190,19 @@ export async function saveCopy(t, lesson, copy) {
 //   due: when it's due for them, { at, kind: "set" | "automatic" | "own" }, or null for no date; classes too, where more than one of
 //     their classes has a date for it (due.js, showDues)
 //   doNow: when their class's Do Now for this lesson was made, or null (as save)
+//   marking: everything teachers have written on their notepads in this lesson, and their ✓ and ✗ (marking.js): give the reply to
+//     joinLive's fromLoad
+//   leaving: as save
 // redo is a placeholder until step 9.
 export async function load(t) {
   const { ctx, db } = t;
   if (ctx.kind !== "student") throw new Refused(403, "students-only");
   const lesson = lessonId(t.input.lesson);
   const due = await opened(t, ctx.personId, lesson, await theirClass(t, t.input.cls, lesson)); // the page asks for the work when it opens
-  const doNow = await madeAt(db, ctx.personId, lesson);
+  const doNow = await madeAt(db, ctx.personId, lesson), marking = await markingFor(db, ctx.personId, lesson), leaving = await leavingHours(t);
   for (let tries = 1; ; tries++) {
     const row = (await db.query("select * from lesson_progress where student_id = $1 and lesson_id = $2", [ctx.personId, lesson])).rows[0];
-    if (!row) return { work: null, copy: null, otherCopies: [], redo: [], need: await whatsNeeded(t, ctx.personId, lesson, null), due, doNow };
+    if (!row) return { work: null, copy: null, otherCopies: [], redo: [], need: await whatsNeeded(t, ctx.personId, lesson, null), due, doNow, marking, leaving };
     let work;
     try {
       work = await contents(t, row);
@@ -201,7 +217,7 @@ export async function load(t) {
       work: { no: row.save_no, savedAt: row.saved_at, version: row.version, state: work.state, whiteboard: work.whiteboard },
       copy: row.recovered_at ? "recovered" : "latest", recoveredAt: row.recovered_at,
       otherCopies: others.map((o) => ({ savedAt: o.saved_at })), redo: [],
-      need: await whatsNeeded(t, ctx.personId, lesson, row.save_no ? { ...row, state: work.state } : null), due, doNow,
+      need: await whatsNeeded(t, ctx.personId, lesson, row.save_no ? { ...row, state: work.state } : null), due, doNow, marking, leaving,
     };
   }
 }

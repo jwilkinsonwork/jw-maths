@@ -131,6 +131,17 @@ test("a changed code ends the old sign-in at once", async () => {
   assert.equal((await t.request("/api/me", { token: again.idToken })).status, 200);
 });
 
+test("a query that failed and was passed over: the request fails too, and is never told it was saved", async () => {
+  const who = { uid: "stu_satest001", authTime: new Date() }, note = (q) => q.query("insert into errors (school_id, place, message) values (app_school_id(), 'test', 'passed over')");
+  await t.codeSignIn("acode001xx");
+  const count = async () => (await t.admin.query("select count(*)::int as n from errors where message = 'passed over'")).rows[0].n;
+  await assert.rejects(t.db.withAccount(who, async (_, q) => { await note(q); await q.query("select nothing_like_this").catch(() => {}); return "saved"; }), /Nothing was saved/);
+  assert.equal(await count(), 0);
+  // with a savepoint around the part that may fail, the rest is kept
+  assert.equal(await t.db.withAccount(who, async (_, q) => { await note(q); await q.query("savepoint x"); await q.query("select nothing_like_this").catch(() => q.query("rollback to savepoint x")); return "saved"; }), "saved");
+  assert.equal(await count(), 1);
+});
+
 test("the server code never sets the school itself: only start_request does, from the account", () => {
   const files = ["index.js", ...readdirSync(path.join(HERE, "..", "src")).map((f) => path.join("src", f))];
   for (const f of files) {

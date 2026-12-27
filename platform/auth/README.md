@@ -14,7 +14,8 @@ Today's live sign-in (Code.gs) and the root `firebase.json` are untouched: this 
   - `consoleApi`: an example console request, with its own database login;
   - `clearLiveLessons`: clears live data every night at midnight, UK time;
   - `removeLivePasses`: every minute, removes any live-lesson pass that should have gone (step 5; below);
-  - `noticeTaughtLessons`: every minute, records lessons being taught now (step 5, part 2; below).
+  - `noticeTaughtLessons`: every minute, records lessons being taught now (step 5, part 2; below);
+  - `saveMarking`: every minute, saves any marking on notepads that a teacher's page didn't (step 5, part 3c; below).
 - `src/requests.js`: **the wrappers every later server function must use.**
   - `schoolRequest` checks the Firebase sign-in, then runs the handler in a transaction that starts with `start_request(account)`. The handler gets the school, role and person as `ctx`, and never a school from the request.
   - `consoleRequest` does the same for the console, and also needs the second step.
@@ -31,9 +32,10 @@ Today's live sign-in (Code.gs) and the root `firebase.json` are untouched: this 
 - `src/doNow.js`: each class's Do Now; `src/doNowRules.js`: choosing its questions and the re-check cycle (step 4, part 6; below).
 - `src/liveRules.js`: the live database's rules, written into `database.rules.json` by `npm run rules`; `src/live.js`: the only place that writes to it; `src/liveLessons.js`: opening and closing a lesson, and a student's last saved work for the Live class; `src/london.js`: midnight and school hours in UK time (step 5, parts 1 and 3; below).
 - `src/taught.js`: when a lesson counts as taught; `src/attendance.js`: who was absent, and students who never opened a lesson (step 5, part 2; below).
+- `src/marking.js`: teachers' marking on notepads, and ✓ and ✗ on exit tickets; `src/leaving.js`: leaving the lesson (step 5, part 3c; below).
 - `src/files.js`: Cloud Storage, one folder per school. `storage.rules` closes it to everyone but server code.
 - `public/index.html`: a plain test page that works on the emulator only. Its wording is a placeholder.
-- `public/live.js`: joining a live lesson from a page, for the lesson pages to copy. `public/liveClass.js`: what the Live class shows, worked out from the live data (statuses, counts, alerts).
+- `public/live.js`: joining a live lesson from a page, for the lesson pages to copy. `public/liveClass.js`: what the Live class shows, worked out from the live data (statuses, counts, alerts). `public/marking.js`: what a notepad's marking adds up to; the server uses it too. `public/leaving.js`: noticing that a student has left.
 - `test/`: the tests below.
 
 ## Classes and subjects
@@ -250,7 +252,7 @@ Decisions: `platform/DECISIONS.md`, "25 Dec 2026: build step 5".
 | `POST /api/live/cant-connect` | staff | `classes` | `students`: today's students who can't connect, for a teacher whose own page can't either |
 | `/api/live/classes` | staff | | the classes they can pick |
 | `POST /api/live/connection` | the school admin | nothing, or `worked` | `database`, and the `last` check |
-| `/api/live/settings`, `POST /api/live/settings/change` | the school admin (the first: any staff) | `values: { leaderWalk }` | as the completion settings |
+| `/api/live/settings`, `POST /api/live/settings/change` | the school admin (the first: any staff) | `values: { leaderWalk, offtab }` | as the completion settings |
 
 - **The live database's address and paths come from the server.** Pages never build them, so schools can be spread over several databases later.
 - **The layout** is at the top of `src/liveRules.js`: `schools/<school>/<day>/live/<class>/<lesson>/`, with `here`, `doing`, `blocked`, `students`, `class`, `to`, `viewing` and `screen`. Anything not named there is refused.
@@ -268,7 +270,7 @@ Decisions: `platform/DECISIONS.md`, "25 Dec 2026: build step 5".
 - On the teacher's page: a class picker that allows more than one, "Ms Reed is viewing", and which students can't connect.
 
 ## The Live class: seeing the class (step 5, part 3a)
-Decisions: `platform/DECISIONS.md`, "How part 3 works" under build step 5. The controls (3b) are below. What's kept (3c) comes next, and the screens in step 6.
+Decisions: `platform/DECISIONS.md`, "How part 3 works" under build step 5. The controls (3b) and marking (3c) are below. The screens come in step 6.
 
 | Request | Who | Sends | Gets |
 |---|---|---|---|
@@ -315,9 +317,41 @@ There are no new requests: a teacher's page writes to the live database itself, 
 - Student pages: give `joinLive` a `kept` that reads and writes the saved work (`state`). It keeps `goSeen` and `npPull` there, as today, so a refresh doesn't repeat anything.
 - `on("lock")`: today's frosted glass. `on("go")`: `ccGoHere`. `on("notepad")`: `npPulled`. `on("seen")`: set `state.help.seen` and redraw the pill. `on("do-now")`: `DNSET.load()` if it isn't the one that's showing.
 - **`on("shown")`: `applyReveals`, always, including the first time, when it's empty.** The first one clears what was in the saved work, so that a student who opens the lesson in the evening doesn't see a morning's answers. **Call `joinLive` before drawing the questions,** or the old answers show for a moment.
-- **After every save, call `joined.fromSave(reply)`.** For a student who's "Live blocked", the reply has `live: { shown, now }`: the answers shown to their class. For anyone else it does nothing.
+- **After every save, call `joined.fromSave(reply)`.** For a student who's "Live blocked", the reply has `live: { shown, marking, now }`: the answers shown to their class, and any new marking. For anyone else it does nothing.
 - The names stay as today: a question's own id, `L` and the id for voting that's closed, `W` and the key for a We do answer.
 - Teacher's lesson page: join with `view: false` for the buttons on the slides, and give it a `kept` in `sessionStorage`, so a class that's still locked is remembered after a refresh.
+
+## Marking on notepads, and leaving the lesson (step 5, part 3c)
+Decisions: `platform/DECISIONS.md`, "Part 3c".
+
+| Request | Who | Sends | Gets |
+|---|---|---|---|
+| `POST /api/marking/save` | staff with the controls for that class | `cls`, `lesson`, `student` | `saved`: how many. The server reads the marking from the live database itself |
+| `/api/marking/saved` | staff who may see that class's Live class | `cls`, `lesson`, `student`, and `notepad` for one | `marking`: `{ <notepad>: { <staff id>: { ink, mark, label } } }`, and `names` |
+| `/api/book/marking` | whoever may read the student's book | `lesson`, and `student` for staff | `pages`: each marked notepad, `{ place, label, pad, marking }`, and `names` for staff. `/api/book/unit` says which lessons have any (`marked`) |
+| `POST /api/lesson/left` | student | `lesson`, `cls` (optional), `clock` (this computer's time now), `away`: the trips | `done`: the ids of those the page can forget |
+| `/api/lesson/left/list` | staff | `cls`, `student`, `lesson`, `since` (all optional) | `on`, `rows` as today's `offRows`, `more` |
+
+`/lesson/load` also gives `marking` and `leaving`; `/lesson/save` gives `leaving`.
+
+**How marking is saved**
+- The teacher's page writes to `marking/<student>/<notepad>/<staff id>` in the live lesson, and to `unsaved/...` in the same write. **The rules refuse one without the other,** so nothing can be written that isn't on the list of what's still to save.
+- About 2 seconds later, or at once for ✓, ✗ and Finished, the page asks for it to be saved. Every minute `saveMarking` saves whatever is still on the list. It comes off only once it's in PostgreSQL, and only if nothing has been written on it since.
+- **At midnight** anything still on the list is copied to `kept/...` before the day is cleared. `saveMarking` saves it from there when the database is back.
+- An older copy never replaces a newer one. For ✓ and ✗ the time is when it was pressed; for writing, when it arrived.
+- **A ✓ or ✗ becomes the row in `marks`** (`settleVerdict`): the one pressed last, of those not rubbed out. If the lesson hasn't been checked yet, only that question counts now (`afterMark` in `checks.js`).
+- **A mark that's changed or rubbed out always has its effect undone:**
+  - *Strengths:* from a topic's first ✓ or ✗, its `state` in `mastery` keeps `was`: the record before it, and everything counted since. Changing the mark plays those again without it (`remark` in `strengths.js`). Anything that adds to a topic's record must go through `addAll` or `addClear`, or it would be lost then.
+  - *Mind the Gap:* `state.marks` in `gap` keeps how the row stood each time a mark changed it (`markChanged` in `gapRules.js`).
+  - *Completion:* `uncomplete` in `completion.js` takes back a completion that the mark alone made.
+
+**What the lesson pages need** (lessons chat; for the new platform's pages, nothing on today's)
+- Student pages: `on("marking", { place, label, fb })` is today's `got()`: put `fb` in `state.npFb[place]`. It has the ✓ or ✗ stamp on it, so `exVerdict` works as now. Call `joined.fromLoad(reply)` after loading, and send `marked: joined.marked()` with every save.
+- Stop sending the marking anywhere else (`fb`, `rtFb`, `pullFeedback`), and stop making the PDF.
+- Teacher's page: `joined.mark({ cls, student, notepad, label }, tell)` replaces `npTeacherOne`'s sending and `openExitMark`'s. Draw `others` as they are, and let the pen and the rubber change only `mine`. Show `say`. If `write()` gives `false`, undo that stroke.
+- `verdict("wrong")` fails with `why: "not-handed-in"` and `say`, the question to ask. If the answer is yes, call it again with `{ anyway: true }`.
+- **Leaving:** use `watchLeaving` in `public/leaving.js` in place of `OFF`. Give it every reply to load and save (`heed`). While `on(true)`, show `NOTICE` on the lesson.
+- **For step 6's screens:** the switch (`offtab`, in `/live/settings`) and the list. `lid` is shown apart and not counted, as today.
 
 ## Taught and absent (step 5, part 2)
 Decisions: `platform/DECISIONS.md`, "How part 2 works" under build step 5. The screens and their wording come later (step 6).
@@ -453,6 +487,16 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm run smoke
   - Side by side with the real `Code.gs` and lesson page: 300 made-up check-ins, every status, and 25 made-up hours of a class, minute by minute, come out the same. The one difference is J's: a page on another tab is given 3 minutes, as in today's Live screens.
   - The page code itself runs against the real rules: a dropped connection, a refresh, two devices, moving class, a notepad too long to send, a blocked page, and a leader being cut off.
   - `/live/saved` refuses students, other teachers, other schools, a student not in that class, and a leader or admin who isn't showing as viewing.
+- **Marking on notepads** (`marking`, `live_rules`, both `.test.js`), on real pages with real sign-ins.
+  - J's cases: handed in at 10:50 and marked ✗ at 11:00; ✗ by mistake, then ✓; marked before the hand-in; and PostgreSQL out of reach from 11:58pm, through the midnight clearing, until it's back.
+  - Two teachers on one notepad at once: both are kept, and each rubs out only their own. Three people's ✓ and ✗ arriving out of order: the one pressed last counts, and the one before it if that's rubbed out.
+  - A teacher's page offline: the marking goes when it's back, and the browser would ask before closing the page.
+  - Leaders, students, parents, other teachers and other schools can't write, change, remove or save any. Nobody can write marking that isn't on the list of what's still to save.
+  - The once-a-minute job: one problem doesn't stop the rest, and an older copy never replaces a newer one.
+  - A ✓ or ✗ changed or rubbed out (`marks_undone.test.js` too): Secure or Improving again, with the score, history and level; Mind the Gap as far on as they'd got; and a lesson that only the mark made complete is Incomplete again. The same for 3,000 made-up topics and 3,000 made-up Mind the Gap rows, with marks going on and off at random.
+- **Leaving the lesson** (`leaving`, `leaving_page`, both `.test.js`).
+  - Side by side with today's: 40 days of made-up trips in the real `Code.gs`, and 300 made-up mornings on the real lesson page's code, come out the same.
+  - J's case: a Chromebook 20 minutes fast. A lost reply: recorded once. Only the school admin can switch it on.
 - **Taught and absent** (`taught`, `attendance`, `taught_codegs`, all `.test.js`).
   - Every example J agreed comes out as he said: half the class, 3 with their teacher, friends one after another on a Sunday, two classes in one lesson, Ava, Ben and Cal, a lesson over two days, joining later, and homework never opened.
   - A class of 28 opening at once, with the job running three times together, is recorded once. So is a teacher's tap at the same moment.
@@ -497,6 +541,7 @@ node live-check/platform/auth/scripts/check_live_dev.js
 
 ## For later steps
 - **Staff pages must send the browser's device id with every request, as `X-Device`** (made once and kept by the browser, as for code sign-in). Without it a shared account can't be noticed.
+- **If a query may fail and the request should carry on, put a savepoint around it** (as `leavingHours` in `src/lessons.js` does). Without one, PostgreSQL undoes the whole request, so `src/db.js` makes the request fail rather than say it was saved.
 - Every school-site function uses `schoolRequest`, and every console function uses `consoleRequest`. A handler takes the school, role and person from `ctx`, never from `input`.
 - Deleting a student: after the rows are gone, call `deleteStudentFiles` (`src/files.js`), `deleteStudentLive` (`src/live.js`) and `deleteSignInAccounts`. Deleting a school: `deleteSchoolFiles` and `deleteSchoolLive`.
 - **Step 6:**
@@ -504,11 +549,12 @@ node live-check/platform/auth/scripts/check_live_dev.js
   - "may be shared" codes come from `codes_maybe_shared()`;
   - the school's own sign-in log (`sign_in_attempts`) is shown with names;
   - the screens for Leader learning walk and for checking a school's connection (`checkConnection` in `public/live.js`);
-  - the prompt about students who never opened a taught lesson, marking them, the "Mark as taught" button, and changing school hours (`hours`).
+  - the prompt about students who never opened a taught lesson, marking them, the "Mark as taught" button, and changing school hours (`hours`);
+  - marking a notepad, marking exit tickets, the switch for recording leaving and its list (part 3c).
 - **Step 7:**
   - the console's lock-clearing screen;
   - console changes that end access (switching a school off, or `leaderWalk` for every school) take live passes away within a minute, because `consoleRequest` doesn't do it itself;
   - `open_school` should take the company user from `console_request`, not as an argument;
   - the clean-up job for logs older than 90 days (including `staff_shared_flags`), for `absences` older than last academic year, and for `lesson_save_backups` (and their files) after 31 August each year.
-- **Before the live project:** give each scheduled job its own Google account with only what it needs (`serviceAccount` in `index.js`). `clearLiveLessons` needs the live database. `removeLivePasses` needs the live database, PostgreSQL and its one secret. `noticeTaughtLessons` needs PostgreSQL and its one secret, and only to read the live database. On ks-learn-dev the first two ran as the default compute account, which has wide permissions.
+- **Before the live project:** give each scheduled job its own Google account with only what it needs (`serviceAccount` in `index.js`). `clearLiveLessons` needs the live database. `removeLivePasses` needs the live database, PostgreSQL and its one secret. `saveMarking` needs the live database, PostgreSQL and its one secret, and Cloud Storage. `noticeTaughtLessons` needs PostgreSQL and its one secret, and only to read the live database. On ks-learn-dev the first two ran as the default compute account, which has wide permissions.
 - Device ids are random and unsigned (they only count tries), so the device-signing secret in the plan isn't needed. Secret Manager holds just the two database logins (`APP_DATABASE_URL`, `COMPANY_DATABASE_URL`).

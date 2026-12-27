@@ -27,7 +27,7 @@ Source: `CLAUDE.md`, `src/u1lib/STATE.md`, the "SucceedEd platform move: databas
 - Firebase projects: testing `ks-learn-dev` (pay as you go, £20 budget alert). Live project not created yet; its name waits on the FigurEd trademark check. Google Analytics off.
 - Records: PostgreSQL on Cloud SQL, London (`europe-west2`), smallest size first. One set of tables for all schools; every row tagged `school_id`; database rules stop any request reading another school's rows; every student gets a permanent `student_id`. Cloud SQL is created about 3 months before launch, or earlier once ready for real data. Until then, build against a local PostgreSQL.
 - Files (hand-in books, handwriting, large saves): Cloud Storage, London, one folder per school.
-- Live lessons: Firebase Realtime Database only (Belgium). Each school has its own path so schools can be spread across several databases. Pen strokes batched every 1–2 s.
+- Live lessons: Firebase Realtime Database only (Belgium). Each school has its own path so schools can be spread across several databases. Pen strokes batched every 1–2 s (**replaced 27 Dec 2026:** two speeds, under "Pen strokes use two speeds").
 - Server code: Cloud Functions (2nd gen) / Cloud Run, London.
 - Sign-in: Firebase Auth. Students use codes; staff use school Google or Microsoft sign-in; the company console uses two-step sign-in.
 - Sites from one codebase: student site, staff site, company console (J only). One front door with Student / Staff login. Lesson pages built into both student and staff sites. Hosting deploys from GitHub on push.
@@ -302,7 +302,7 @@ What each level needs. Each rule belongs to a type of lesson section and is writ
 14. Company default, then the school admin, then leaders and teachers if granted. The permission starts **on for teachers at school 1**, and **off at new schools** until their admin grants it. Only the company changes the Do Now percentages. The permission is called **"Change what counts as complete"** (key `set:completion`); like every permission, it never reaches past the classes someone teaches (J, 23 Dec 2026).
 15. A level 0 student's lesson shows "Not set" to staff and nothing to the student, and is left out of class counts. A lesson that was complete before the student was set to level 0 still shows "Complete" to staff (J, 23 Dec 2026). **Parents can see their child's lesson statuses (Complete, Incomplete, Not started and Excused), view only** (J, 25 Dec 2026). They get the status and nothing else (no level, marks or counts), and nothing if their child has no level set, as the child sees.
 16. Saved work is enough: a student doesn't have to hand in to be complete. Hand-in is shown separately. "Not started" means nothing answered.
-17. **Complete stays complete.** When a level or a rule changes, unfinished lessons use the new one from then on.
+17. **Complete stays complete.** When a level or a rule changes, unfinished lessons use the new one from then on. (27 Dec 2026: except when it was only complete because of a teacher's mark that's been changed or rubbed out. See "Part 3c".)
 18. A lesson is judged on the version the student last worked on.
 19. A teacher's pass or fail on a question makes it done. "Excused" is its own status. An excused student who completes the lesson anyway shows "Complete" (J, 23 Dec 2026).
 20. Multiple choice, hinge, spot the mistake, We do, problem solving and extension aren't needed. Neither are Explore and Exit ticket B. A class with no level set is at level 1.
@@ -436,7 +436,23 @@ Firebase Realtime Database in Belgium, tested on emulators only. Today's `jw-mat
 1. **Who gets in and who's here:** the database's rules, "Opened lesson" and "Closed lesson", and clearing live data. Merged, and checked on ks-learn-dev, 26 Dec 2026.
 2. **Taught and absent:** noticing a lesson taught live, marking who's absent, and the attendance rule. Built 26 Dec 2026, on emulators.
 3. **The Live class view:** check-ins, answers, help, notepads and marking, leaving the lesson, screen lock, bring class, showing answers, Do Now switches. Built in three parts (J, 26 Dec 2026). 3a and 3b are merged.
-4. **Live screens and shared boards,** with batched pen strokes.
+4. **Live screens and shared boards,** with pen strokes at two speeds (below).
+
+**Pen strokes use two speeds** (J, 27 Dec 2026). This replaces "every 1–2 s for all".
+- **Near real time for what someone is actually watching:** the student the teacher has opened large, and the teacher's own board shown to the class.
+- **Every 1–2 seconds for everything else,** including the grid of thumbnails on Live screens.
+- **To do in part 4:** measure the real bandwidth and writes a second with a simulated class of 30 all writing, for both speeds. Report the classes for each database, and the estimated download cost for each school for a year.
+- **How many times a second "near real time" means isn't settled.** The working figure is 4. If the measurements don't clearly support it, ask J, with a recommendation.
+- The sums so far, for a class of 30 all writing without a pause, against about 1,000 writes a second for each database. Part 4's measurements replace them:
+
+  | How often | Writes a second for each class | Classes at once on one database |
+  |---|---|---|
+  | Everyone every 1.5 s (the old rule; J's sum) | 20 | 50 |
+  | Everyone every 1.5 s, and the teacher's board 4 times a second | 24 | 41 |
+  | **The same, and the one student opened large 4 times a second (the new rule)** | 27 | 36 |
+  | Everyone 4 times a second | 120 | 8 |
+
+  These are ceilings. Check-ins and answers also use some of the limit, and the load test (step 8) will measure it.
 
 **How part 1 works** (agreed with J as 4 questions, 25 Dec 2026, with J's changes to the plan)
 1. **Who opens the live view.** Teachers see their own classes. The school admin sees any class.
@@ -595,6 +611,25 @@ Also in the plan J OKed: a control for a class goes to that class, and anything 
 6. **Leaving the lesson uses the server's time,** so a computer with the wrong clock makes no difference.
 7. **While it's on, the lesson shows:** "Your school records when you leave this lesson."
 
+**How 3c was built** (27 Dec 2026; the rules are J's, above)
+- **As today:** what counts as leaving, its labels, and the list (a teacher sees their own classes, the school admin and leaders every class); the messages on the student's and teacher's pages; ✓ or ✗ finishes the marking on that page; a mark rubbed out no longer counts. A trip that's still going when school ends isn't kept.
+- **Leaders** see marking while they're viewing, and can't add any. The school admin can mark in a class they don't teach, once they're shown as viewing it.
+- **In a student's book,** staff see who marked a page. Students and parents see it as their teacher's, as today.
+- **A mark that's changed or rubbed out** changes only what it did itself. A topic that was on Mind the Gap for another reason keeps that reason and the student's progress on it.
+- **Marking written while a student was in a class stays** if they move class later.
+- **The import brings over a school's setting for recording leaving.** A school that has it on today still has it on.
+
+*Agreed once 3c was built* (J, 27 Dec 2026)
+1. **Rubbing out or changing a mark always undoes its effect, ✓ and ✗ alike.** It's as if the mark had never been pressed. Anything else that has happened since still counts.
+   - *A ✗ by mistake:* Student A was Secure on L.O.1, and is Secure again.
+   - *A ✓ by mistake:* Student A was Improving, and needed a teacher's mark or a unit test to be Secure. The ✓ made the topic Secure. Rubbed out, it's Improving again.
+   - *As built:* the page can't tell a mistake from a change of mind, so this applies every time. Staff can still see each mark in the topic's evidence.
+   - *Mind the Gap, as built:* a topic the mark took off the list goes back on with the student's progress, and one it put on or sent back a level goes back to where it was. If the student has answered questions on it since, they keep whichever is further on. If they cleared it, it stays cleared at that level.
+   - *Completion, as built:* a lesson that was only complete because of the mark goes back to Incomplete. This is the one exception to "Complete stays complete" (step 4 part 3, point 17). One that would be complete without the mark stays complete.
+   - Marks brought over by the import have no record of what came before them, so changing one doesn't put the strengths record or Mind the Gap back.
+2. **A ✓ or ✗ rubbed out when two teachers have marked:** the co-teacher's earlier one counts again. If nobody else has marked it, it's waiting to be marked.
+3. **The notice about leaving shows only in school hours,** because nothing is recorded outside them.
+
 **Required before switch-over** (J, 23 Dec 2026)
 - [x] **The import brings in today's default teacher permissions even if the permissions page was never saved.** Done 23 Dec 2026. Today, school 1's teachers then have "Manage students and sign-in codes" (`students`) and Mind the Gap minimums (`set:gap`); the import now gives them exactly those, and says so in its report. If the page has been saved, exactly what was saved is imported. Other schools have no defaults, as today. It needs `properties.json`, as every permission does.
 - [x] **The import keeps the 60% pass mark at J's school.** Done 23 Dec 2026. The school gets 60%. A class with its own number on today's platform ("Mostly wrong below") keeps it. The admin and teachers can still change it. Until somebody does, it follows today's platform; after that, a later import never overwrites it.
@@ -630,19 +665,9 @@ Open questions for J:
 4. Can adapted versions be shared within a school? (Across schools brings moderation and ownership problems, so not early on.)
 
 ## Open (not decided)
-- **Before the live project is used: an account for each scheduled job** (J, 26 Dec 2026). On ks-learn-dev the jobs ran as Google's default compute account, which has wide permissions over the project by default. Each job should get its own account, with only what it needs. Part 2 adds a third job.
-- **Once PostgreSQL is on ks-learn-dev: check the every-minute jobs' real work** (J, 26 Dec 2026). One removes the live passes of people whose access has changed. The other, from part 2, notices taught lessons.
+- **Before the live project is used: an account for each scheduled job** (J, 26 Dec 2026). On ks-learn-dev the jobs ran as Google's default compute account, which has wide permissions over the project by default. Each job should get its own account, with only what it needs. Part 2 adds a third job, and part 3c a fourth.
+- **Once PostgreSQL is on ks-learn-dev: check the every-minute jobs' real work** (J, 26 Dec 2026). One removes the live passes of people whose access has changed. Another, from part 2, notices taught lessons. The third, from part 3c, saves any marking that a teacher's page didn't.
 - **Teacher-adaptable lessons:** four questions for J, and the recommended approach to confirm. They're under "Ideas for later".
-- **Step 5 part 4: how often pen strokes are sent.** Every 1–2 seconds is agreed; anything faster is a change for J to decide. For a class of 30 all writing without a pause, against about 1,000 writes a second for each database:
-
-  | How often | Writes a second for each class | Classes at once on one database |
-  |---|---|---|
-  | Everyone every 1.5 s (as agreed; J's sum) | 20 | 50 |
-  | Everyone every 1.5 s, and the teacher's board 4 times a second | 24 | 41 |
-  | The same, and the one student opened large 4 times a second | 27 | 36 |
-  | Everyone 4 times a second | 120 | 8 |
-
-  These are ceilings. Check-ins and answers also use some of the limit, and the load test (step 8) will measure it.
 - **How the old files leave Drive** (books, handwriting, lesson saves): to agree before that part is built.
 - **Work from before the switch-over.** Nothing due before it is checked for Mind the Gap or strengths until J decides (J, 25 Dec 2026: leave for the switch-over planning). When the old lesson saves are moved, they'd be judged once by the new rules, at the level each student has then. Until they're moved, those lessons show as "unknown".
 - Product name and domain (FigurEd: trademark and domain check).

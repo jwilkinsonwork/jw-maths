@@ -24,11 +24,16 @@ export function inSchoolHours(ms, hours, holidays = []) {
 }
 const hoursOn = (day, hours, holidays) => (holidays.some((h) => h.from <= day && day <= h.to) ? [] : hours[new Date(`${day}T12:00:00Z`).getUTCDay()] || []);
 
-// When this day's school hours end, if that's still to come. null: they've ended, or there are none (a weekend or a holiday)
+// This day's school hours, { from, to } in milliseconds. null: there are none (a weekend, a holiday, or closed that day)
+export function schoolDay(ms, hours, holidays = []) {
+  const on = hoursOn(dayOf(ms), hours, holidays);
+  if (!on.length) return null;
+  const { year, month, day } = inLondon(ms);
+  const at = (time) => { const [h, m] = time.split(":").map(Number), utc = Date.UTC(year, month - 1, day, h, m); return utc - ((inLondon(utc).hour - h + 24) % 24) * 36e5; };
+  return { from: at(on[0]), to: at(on[1]) };
+}
+// When this day's school hours end, if that's still to come. null: they've ended, or there are none
 export function endOfSchoolDay(ms, hours, holidays = []) {
-  const [, to] = hoursOn(dayOf(ms), hours, holidays);
-  if (!to) return null;
-  const { year, month, day } = inLondon(ms), [h, m] = to.split(":").map(Number), utc = Date.UTC(year, month - 1, day, h, m);
-  const ends = utc - ((inLondon(utc).hour - h + 24) % 24) * 36e5;
+  const ends = schoolDay(ms, hours, holidays)?.to;
   return ends > ms ? ends : null;
 }

@@ -5,10 +5,12 @@
 //   api            school requests: saving, loading and handing in a lesson (/api/lesson/...), the student's book
 //                  (/api/book/...), what counts as complete, Mind the Gap, strengths, due dates, unit tests
 //                  (/api/test/...), live lessons (/api/live/...), and step 3's examples (/api/me ...)
-//   clearLiveLessons   midnight in London, every night: yesterday's live-lesson passes and data go
+//   clearLiveLessons   midnight in London, every night: yesterday's live-lesson passes and data go, but for marking that
+//                  couldn't be saved
 //   removeLivePasses   once a minute: live-lesson passes whose owner's access has changed, if the request that changed it
 //                  couldn't remove them itself
 //   noticeTaughtLessons   once a minute: in school hours, which lessons are being taught (step 5, part 2)
+//   saveMarking    once a minute: teachers' marking on notepads that their own page didn't get saved (step 5, part 3c)
 //   consoleApi     example company console request (/console/me). Its own function with its own database login:
 //                  it gets COMPANY_DATABASE_URL only, and the school functions get APP_DATABASE_URL only.
 import { initializeApp } from "firebase-admin/app";
@@ -25,6 +27,7 @@ import { buildApp, configFromEnv } from "./src/app.js";
 import { makeFiles } from "./src/files.js";
 import { makeLive, clearLive, removeMarked } from "./src/live.js";
 import { noticeTaught } from "./src/taught.js";
+import { saveMissed } from "./src/marking.js";
 
 setGlobalOptions({ region: "europe-west2" });
 initializeApp();
@@ -40,7 +43,8 @@ let schoolDb = null;
 let schoolApp = null;
 let consoleApp = null;
 const forSchools = () => (schoolDb ||= makeDb({ appUrl: APP_DATABASE_URL.value() }));
-const school = () => (schoolApp ||= buildApp({ db: forSchools(), auth: getAuth(), files: makeFiles(() => getStorage().bucket(process.env.FILES_BUCKET || undefined)), live, config: configFromEnv() }));
+const files = makeFiles(() => getStorage().bucket(process.env.FILES_BUCKET || undefined));
+const school = () => (schoolApp ||= buildApp({ db: forSchools(), auth: getAuth(), files, live, config: configFromEnv() }));
 const companyConsole = () => (consoleApp ||= buildApp({ db: makeDb({ companyUrl: COMPANY_DATABASE_URL.value() }), auth: getAuth(), config: configFromEnv() }));
 
 export const codeSignIn = onRequest({ secrets: [APP_DATABASE_URL] }, (req, res) => school().codeSignIn(req, res));
@@ -56,3 +60,4 @@ export const beforeSignIn = beforeUserSignedIn({ idToken: true, secrets: [APP_DA
 export const clearLiveLessons = onSchedule({ schedule: "0 0 * * *", timeZone: "Europe/London", retryCount: 5, timeoutSeconds: 540 }, () => clearLive({ live }));
 export const removeLivePasses = onSchedule({ schedule: "every 1 minutes", secrets: [APP_DATABASE_URL], maxInstances: 1 }, () => removeMarked({ db: forSchools(), live }));
 export const noticeTaughtLessons = onSchedule({ schedule: "every 1 minutes", secrets: [APP_DATABASE_URL], maxInstances: 1 }, async () => { await noticeTaught({ db: forSchools(), live }); });
+export const saveMarking = onSchedule({ schedule: "every 1 minutes", secrets: [APP_DATABASE_URL], maxInstances: 1 }, async () => { await saveMissed({ db: forSchools(), live, files }); });
