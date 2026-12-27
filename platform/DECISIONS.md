@@ -37,6 +37,12 @@ Source: `CLAUDE.md`, `src/u1lib/STATE.md`, the "SucceedEd platform move: databas
 - Build order: 1 tables, separation rules, test data; 2 import with checks; 3 sign-in; 4 server code for student work; 5 live lessons; 6 staff site; 7 company console and front door; 8 load test; 9 To mark / Relearn / Redo rebuild, lesson status grid, notifications, category rename; 10 parallel run, then switch-over.
 - First milestone: serve the built lesson pages from Firebase Hosting on `ks-learn-dev`.
 
+## 26 Dec 2026: subject-neutral platform
+Subject-neutral platform (J, 26 Dec 2026). Long-term, SucceedEd will cover maths, science and English from KS3 to A level, including virtual science practicals. Lessons will be built over years, not now.
+- **The platform must not assume KS3 maths.** Every lesson, topic or L.O., Mind the Gap bank, unit test, class and report should carry subject, key stage, year group and, from GCSE upwards, exam board and specification (e.g. AQA, Edexcel, OCR), rather than having them implied.
+- No new subjects are built now.
+- An agreed rule that only fits KS3 maths is changed only after asking J.
+
 ## 21 Dec 2026: build step 1, database tables
 Agreed in chat with J (two rounds of review, then "Approved, with these changes"). After the build, J also agreed the groups permission name, the company deletion logging and the academic year start (marked "agreed after the build").
 
@@ -396,7 +402,7 @@ What each level needs. Each rule belongs to a type of lesson section and is writ
 Firebase Realtime Database in Belgium, tested on emulators only. Today's `jw-maths-live` isn't touched. Built in four parts (J OKed part 1; each later part gets its own questions and plan first):
 1. **Who gets in and who's here:** the database's rules, "Opened lesson" and "Closed lesson", and clearing live data. Merged, and checked on ks-learn-dev, 26 Dec 2026.
 2. **Taught and absent:** noticing a lesson taught live, marking who's absent, and the attendance rule. Built 26 Dec 2026, on emulators.
-3. **The Live class view:** check-ins, answers, help, notepads and marking, leaving the lesson, screen lock, bring class, showing answers, Do Now switches. Built in three parts (J, 26 Dec 2026). 3a is merged. 3b is built, on emulators.
+3. **The Live class view:** check-ins, answers, help, notepads and marking, leaving the lesson, screen lock, bring class, showing answers, Do Now switches. Built in three parts (J, 26 Dec 2026). 3a and 3b are merged.
 4. **Live screens and shared boards,** with batched pen strokes.
 
 **How part 1 works** (agreed with J as 4 questions, 25 Dec 2026, with J's changes to the plan)
@@ -481,7 +487,7 @@ When and where the prompt is shown is for the screens (step 6). The server has i
 
 Split in three, each tested and merged before the next:
 - **3a. Seeing the class:** check-ins and statuses, answers, notepads, help requests, students who can't connect, "is viewing", picking classes. **Built and merged 26 Dec 2026, on emulators.**
-- **3b. Controls:** lock, bring class, showing answers, "On my way", opening a student's notepad on their screen, Do Now switches. **Built 26 Dec 2026, on emulators.**
+- **3b. Controls:** lock, bring class, showing answers, "On my way", opening a student's notepad on their screen, Do Now switches. **Built and merged 27 Dec 2026, on emulators.**
 - **3c. What's kept:** marking on notepads, exit ticket marks, leaving the lesson.
 
 The 12 answers. Anything not listed stays as today, including the ✕ on a help alert, which also tells the student they've been seen.
@@ -576,6 +582,16 @@ Open questions for J:
 4. Can adapted versions be shared within a school? (Across schools brings moderation and ownership problems, so not early on.)
 
 ## Open (not decided)
+- **Subject-neutral audit** (27 Dec 2026): what's built was checked against "Subject-neutral platform" above. Nothing has been changed yet; J decides.
+  - *Recommended now, while the database is empty* (one pull request, before 3c):
+    1. A table of units that says each one's subject, key stage, year group, exam boards and specifications. Lessons, topics, Mind the Gap banks and unit tests belong to a unit, so they all carry it. Today there's only "U5", and `lessons.year` is never filled in.
+    2. Classes get a subject, key stage, year group, board and specification. Today the year group is guessed from the name ("X8" gives none), and one school can't have two classes called 8X2 in a year. The key stage is stored, not worked out: some schools start GCSE in Year 9.
+    3. Lesson ids become plain names that code never reads a meaning from. Today the Mind the Gap and unit test tables refuse `Y7-U6-L1`, unit tests read it as Year 8's U6-L1 and `SCI-U5-L1` as maths U5-L1, and the lesson catalogue skips pages not named like `u5-l1`.
+    4. A student can be in a class for each subject. Today they have one class, the newest. Joining a science class takes them off the maths class's lists, opens their maths lesson in the science class's live lesson, and loses the maths due date.
+    5. Lists of topics and totals say which subject each topic belongs to.
+  - *Recommended later:* section types and what counts as complete; other kinds of answer (units, words, long answers); marks out of more than 1 (step 9); grades and level names; "5 in a row" and three question levels in Mind the Gap; the unit test plan (15 questions, 30 minutes, calculator from Year 10); settings for one subject; which subjects a leader, or a teacher of another subject, can see and change (before a second subject goes live); schools that buy only some subjects (step 7); saving virtual practicals.
+  - *Questions:* whether a student's two levels are separate for each subject; whether one lesson can belong to several boards; whether to add tier (Foundation or Higher, Combined or Separate), which isn't in J's list; how lessons in other subjects are named.
+- **Step 5 part 3c, before it's built:** seven questions for J (27 Dec 2026): ✗ changed to ✓ after the topic is on Mind the Gap; ✓ or ✗ before an exit ticket is handed in; marking while the teacher's page is offline; marking for a "Live blocked" student; how much marking a page can hold; Chromebooks with the wrong time, for leaving the lesson; telling students that leaving is recorded.
 - **Before the live project is used: an account for each scheduled job** (J, 26 Dec 2026). On ks-learn-dev the jobs ran as Google's default compute account, which has wide permissions over the project by default. Each job should get its own account, with only what it needs. Part 2 adds a third job.
 - **Once PostgreSQL is on ks-learn-dev: check the every-minute jobs' real work** (J, 26 Dec 2026). One removes the live passes of people whose access has changed. The other, from part 2, notices taught lessons.
 - **Teacher-adaptable lessons:** four questions for J, and the recommended approach to confirm. They're under "Ideas for later".
