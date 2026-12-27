@@ -132,6 +132,44 @@ function offIfEmpty(g, t, gapLevel) {
   log(g, t, "out", "put right", g.level);
 }
 
+// ---------- a teacher's mark that's changed or rubbed out ----------
+// J, 27 Dec 2026: that always undoes its effect, ✓ and ✗ alike: a topic it put on the list, took off, or sent back a level. So a
+// row keeps how it stood each time a question's mark changed it: s.marks = { question: { right, wrong, none: { row, on, moved } } }.
+//   on: whether Mind the Gap was on. moved: the change of mark that followed took it on or off the list, or changed their progress
+
+const NAMED = (mark) => (mark === 1 ? "right" : mark === 0 ? "wrong" : "none");
+const rowOf = ({ s: { marks, ...s }, ...g }) => structuredClone({ ...g, s });
+const progress = (g) => [g.listed, g.reached, g.level, g.s.run];
+const ahead = (a, b) => (a.reached - b.reached || a.level - b.level || a.s.run - b.s.run) > 0;
+const fromElsewhere = (g) => Object.keys({ ...g.reasons, ...g.held }).filter((why) => /^(test|donow):/.test(why));
+
+// marked: { question, was }, as checkLesson has it. update: brings the row up to date with the work, as marked now. -> whether anything changed
+export function markChanged(g, r, { question, was }, { gapLevel }, update) {
+  const q = [...r.exitA, ...r.exitB].find((x) => x.k === question), kept = g.s.marks?.[question];
+  const before = JSON.stringify(g), row = rowOf(g), now = NAMED(q?.teacher ? (q.went === 1 ? 1 : 0) : null);
+  if (kept) goBack(g, structuredClone(kept[now] || kept.none), gapLevel);
+  update();
+  if (g.listed && row.listed) g.addedAt = row.addedAt;
+  if (JSON.stringify(rowOf(g)) === JSON.stringify(row)) return JSON.stringify(g) !== before;
+  const here = { row, on: !!gapLevel, moved: String(progress(row)) !== String(progress(g)) };
+  g.s.marks = { ...g.s.marks, [question]: { none: here, ...kept, [NAMED(was)]: here } }; // none: any mark before the first that's kept had changed nothing
+  return true;
+}
+// to how it stood when it last had the mark that counts now, or before it had any
+function goBack(g, { row, on, moved }, gapLevel) {
+  const { marks } = g.s, had = fromElsewhere(row);
+  // nothing else has happened to the topic since: exactly as it was. What this lesson's work says is looked at again next
+  if (on === !!gapLevel && g.s.n === row.s.n && g.clearedAt === row.clearedAt && g.removedAt === row.removedAt && fromElsewhere(g).every((why) => had.includes(why))) {
+    Object.assign(g, row, { s: { ...row.s, marks } });
+  } else if (g.listed && row.listed && !isCleared(g, gapLevel) && !isCleared(row, gapLevel)) {
+    // they've answered questions on it since, or something else has put it on: they keep whichever is further on
+    g.reasons = { ...row.reasons, ...g.reasons };
+    if (!moved || !ahead(row, g)) return;
+    Object.assign(g, { level: row.level, reached: row.reached, question: null });
+    Object.assign(g.s, { run: row.s.run, tries: row.s.tries, prov: row.s.prov });
+  }
+}
+
 // They were absent after all: what this lesson put on the list for not finishing comes off, even if topics stay until
 // they're cleared (J, 26 Dec 2026). -> whether anything changed
 export function takeOffUnfinished(g, lesson, t, gapLevel) {

@@ -152,44 +152,54 @@ async function remember(db, studentId, evs, by) {
   }
 }
 
-// ---------- a teacher's ✗ that's taken back ----------
-// J, 27 Dec 2026: a ✗ that's changed to ✓, or rubbed out, leaves the topic as if it had never been pressed. So while one stands,
-// the record keeps how things were just before it, and everything that has counted since:
+// ---------- a teacher's mark that's changed or rubbed out ----------
+// J, 27 Dec 2026: that always undoes its effect, ✓ and ✗ alike. The topic is as if the mark had never been pressed. So from the
+// first ✓ or ✗ on an exit ticket question, the record keeps how things were just before it, and everything that has counted since:
 //   S.was: { S, clearedAt, clearedLevel, since: [[event, ...], ...] }, one list for each time the record was added to
-// The evidence staff can look at still shows both marks (remember).
+// A mark that doesn't stand now is off: true. The evidence staff can look at still shows every mark (remember).
 
-const isCross = (e) => !!e.teacher && e.out > 0 && e.right === 0;
+const isMark = (e) => !!e.teacher && e.out > 0;
 // a Do Now question counts only on a topic that has something else to go on: one right answer doesn't make a new topic Secure
 const hasOther = (act) => Object.values(act).some(([, source, , out]) => source !== "donow" && out > 0);
 const copyOf = ({ S: { was, ...S }, clearedAt, clearedLevel }) => ({ S: structuredClone(S), clearedAt: ms(clearedAt), clearedLevel });
 
 // r: { S, clearedAt, clearedLevel }. events: evidence, or { t, clear: true, level, topic, addedAt } when it's cleared in Mind the Gap
 export function play(r, events) {
-  if (!r.S.was && events.some(isCross)) r.S.was = { ...copyOf(r), since: [] };
+  if (!r.S.was && events.some(isMark)) r.S.was = { ...copyOf(r), since: [] };
   for (const e of events) {
+    if (e.off) continue;
     if (e.clear) { clearTopic(r.S, e); r.clearedAt = new Date(e.t); r.clearedLevel = e.level; }
     else if (e.source !== "donow" || hasOther(r.S.act)) addEvidence(r.S, e);
   }
   if (r.S.st === "needs") r.clearedAt = r.clearedLevel = null; // it needs work again: the level they once cleared no longer says anything
-  r.S.was?.since.push(events.map(({ t, source, right, out, ref, teacher, clear, level, topic, addedAt }) => (clear ? { t, clear, level, topic, addedAt } : { t, source, right, out, ref, teacher })));
+  r.S.was?.since.push(events.map(({ t, source, right, out, ref, teacher, off, clear, level, topic, addedAt }) => (clear ? { t, clear, level, topic, addedAt } : { t, source, right, out, ref, teacher, off })));
 }
-// gone: the refs of exit ticket questions that have no teacher's ✗ now. -> whether the record had one of theirs
-export function withoutCross(r, gone) {
-  const { was } = r.S, stays = (e) => !(isCross(e) && gone.has(e.ref));
-  if (!was || was.since.flat().every(stays)) return false;
+// marks: Map(ref of an exit ticket question -> the teacher's mark that stands now: 1, 0 or null). A mark that comes back (the one
+// after it was rubbed out) counts from when it was first given. -> whether that changed anything
+export function remark(r, marks) {
+  const { was } = r.S;
+  let changed = false;
+  const since = (was?.since || []).map((events) => events.map((e) => {
+    if (!isMark(e) || !marks.has(e.ref)) return e;
+    const off = marks.get(e.ref) !== e.right;
+    if (off !== !!e.off) changed = true;
+    return { ...e, off: off || undefined };
+  }));
+  if (!changed) return false;
   r.S = was.S; r.clearedAt = was.clearedAt ? new Date(was.clearedAt) : null; r.clearedLevel = was.clearedLevel;
-  for (const events of was.since) { const left = events.filter(stays); if (left.length) play(r, left); }
+  for (const events of since) play(r, events);
   return true;
 }
-// -> [{ topic, ref, t }], for addAll. t: when the work is judged
-export const notCrossed = (lesson, r, t) => [...r.exitA, ...r.exitB].filter((q) => !q.aside && !(q.teacher && q.went === 3)).map((q) => ({ topic: `${lesson}#${q.lo}`, ref: `E:${lesson}:${q.k}`, t }));
+// the teacher's marks in this work, for addAll. t: when the work is judged. -> [{ topic, ref, right: 1, 0 or null, t }]
+export const marksIn = (lesson, r, t) => [...r.exitA, ...r.exitB].filter((q) => !q.aside)
+  .map((q) => ({ topic: `${lesson}#${q.lo}`, ref: `E:${lesson}:${q.k}`, right: q.teacher ? (q.went === 1 ? 1 : 0) : null, t }));
 
 // evs: [{ topic, title, source, right, out, ref, teacher, detail, t, past }]. Evidence that says what the record already has is left out.
 // A Do Now's is left out too while the topic has no other evidence.
 // past: from before the topic was cleared in Mind the Gap, so it goes in the history but doesn't count.
-// gone: as notCrossed gives them. If one had a teacher's ✗, the topic goes back to how it would be without it first.
-export async function addAll({ db }, studentId, evs, { by = null, gone = [] } = {}) {
-  const topics = [...new Set([...evs, ...gone].map((e) => e.topic))];
+// marks: as marksIn gives them. If one has changed, the topic first goes back to how it would be without the mark before.
+export async function addAll({ db }, studentId, evs, { by = null, marks = [] } = {}) {
+  const topics = [...new Set([...evs, ...marks].map((e) => e.topic))];
   if (!topics.length) return;
   const had = await records(db, studentId, topics);
   const saysMore = (e) => {
@@ -199,9 +209,9 @@ export async function addAll({ db }, studentId, evs, { by = null, gone = [] } = 
     return !(was && CHANGES.includes(e.source) && was[2] === e.right && was[3] === e.out && !!was[4] === !!e.teacher);
   };
   const isNew = evs.filter(saysMore).sort((a, b) => a.t - b.t);
-  const changed = new Map(), refs = new Set(gone.map((g) => g.ref));
-  for (const [topic, r] of had) if (withoutCross(r, refs)) changed.set(topic, gone[0].t);
-  // the history has the change of mark either way; without the ✗, the record may already say what's left
+  const changed = new Map(), stands = new Map(marks.map((m) => [m.ref, m.right]));
+  for (const [topic, r] of had) if (remark(r, stands)) changed.set(topic, marks[0].t);
+  // the history has the change of mark either way; without the mark before it, the record may already say what's left
   for (const [topic, events] of Map.groupBy(isNew.filter((e) => !e.past && saysMore(e)), (e) => e.topic)) {
     const r = had.get(topic) || { title: null, S: newRecord(), clearedAt: null, clearedLevel: null };
     had.set(topic, r);

@@ -65,3 +65,5 @@ comment on column leaving_lessons.left_at is 'By the server''s clock, whatever t
 insert into company_settings (key, value) values
   ('offtab', 'false') -- whether lessons record when a student leaves, in school hours. Each school's admin decides
 on conflict (key) do nothing;
+
+comment on table lesson_completed is 'New (27 Dec 2026; it was part of lesson_completion). Serves: when a student''s lesson became complete by a class''s own settings, their level and the numbers then. Complete stays complete, whatever changes later, unless it was only complete because of a teacher''s mark that has since been changed or rubbed out: then the row goes. No class: they were in none.';

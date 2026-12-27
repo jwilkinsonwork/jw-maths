@@ -79,8 +79,8 @@ async function settleVerdict(t, { student, lesson, place, cur, was }) {
   } else if (now) await db.query("delete from marks where id = $1", [now.id]);
   if ((best?.verdict ?? null) === (now?.verdict ?? null)) return; // someone else has given the same mark
   await db.query(`update lesson_checks set save_no = null where ${where}`, [student, lesson]); // if anything goes wrong below, it's checked again next time
-  await whatsNeeded(t, student, lesson, cur.save_no ? cur : null, { row: !!cur.save_no });
-  await afterMark(t, student, lesson, place);
+  await whatsNeeded(t, student, lesson, cur.save_no ? cur : null, { row: !!cur.save_no, marked: now && { question: place, was: now.verdict, at: now.at } });
+  await afterMark(t, student, lesson, place, now?.verdict ?? null);
 }
 
 // Staff with the controls for this class: { cls, lesson, student } -> { saved: how many }. The teacher's page asks for this a few

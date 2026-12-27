@@ -302,7 +302,7 @@ What each level needs. Each rule belongs to a type of lesson section and is writ
 14. Company default, then the school admin, then leaders and teachers if granted. The permission starts **on for teachers at school 1**, and **off at new schools** until their admin grants it. Only the company changes the Do Now percentages. The permission is called **"Change what counts as complete"** (key `set:completion`); like every permission, it never reaches past the classes someone teaches (J, 23 Dec 2026).
 15. A level 0 student's lesson shows "Not set" to staff and nothing to the student, and is left out of class counts. A lesson that was complete before the student was set to level 0 still shows "Complete" to staff (J, 23 Dec 2026). **Parents can see their child's lesson statuses (Complete, Incomplete, Not started and Excused), view only** (J, 25 Dec 2026). They get the status and nothing else (no level, marks or counts), and nothing if their child has no level set, as the child sees.
 16. Saved work is enough: a student doesn't have to hand in to be complete. Hand-in is shown separately. "Not started" means nothing answered.
-17. **Complete stays complete.** When a level or a rule changes, unfinished lessons use the new one from then on.
+17. **Complete stays complete.** When a level or a rule changes, unfinished lessons use the new one from then on. (27 Dec 2026: except when it was only complete because of a teacher's mark that's been changed or rubbed out. See "Part 3c".)
 18. A lesson is judged on the version the student last worked on.
 19. A teacher's pass or fail on a question makes it done. "Excused" is its own status. An excused student who completes the lesson anyway shows "Complete" (J, 23 Dec 2026).
 20. Multiple choice, hinge, spot the mistake, We do, problem solving and extension aren't needed. Neither are Explore and Exit ticket B. A class with no level set is at level 1.
@@ -620,10 +620,13 @@ Also in the plan J OKed: a control for a class goes to that class, and anything 
 - **The import brings over a school's setting for recording leaving.** A school that has it on today still has it on.
 
 *Agreed once 3c was built* (J, 27 Dec 2026)
-1. **✗ by mistake, then ✓: the strengths record goes back too.** Student A was Secure on L.O.1, and is Secure again, as if the ✗ had never been pressed. Anything else that has happened since still counts.
-   - *As built:* the page can't tell a mistake from a change of mind, so this applies to every ✗ that's changed to ✓ or rubbed out. Staff can still see both marks in the topic's evidence.
-   - If the student cleared the topic in Mind the Gap in between, they keep the level they cleared it at.
-   - A ✗ brought over by the import has no record of what came before it, so changing one follows the older rule: Improving until something confirms it.
+1. **Rubbing out or changing a mark always undoes its effect, ✓ and ✗ alike.** It's as if the mark had never been pressed. Anything else that has happened since still counts.
+   - *A ✗ by mistake:* Student A was Secure on L.O.1, and is Secure again.
+   - *A ✓ by mistake:* Student A was Improving, and needed a teacher's mark or a unit test to be Secure. The ✓ made the topic Secure. Rubbed out, it's Improving again.
+   - *As built:* the page can't tell a mistake from a change of mind, so this applies every time. Staff can still see each mark in the topic's evidence.
+   - *Mind the Gap, as built:* a topic the mark took off the list goes back on with the student's progress, and one it put on or sent back a level goes back to where it was. If the student has answered questions on it since, they keep whichever is further on. If they cleared it, it stays cleared at that level.
+   - *Completion, as built:* a lesson that was only complete because of the mark goes back to Incomplete. This is the one exception to "Complete stays complete" (step 4 part 3, point 17). One that would be complete without the mark stays complete.
+   - Marks brought over by the import have no record of what came before them, so changing one doesn't put the strengths record or Mind the Gap back.
 2. **A ✓ or ✗ rubbed out when two teachers have marked:** the co-teacher's earlier one counts again. If nobody else has marked it, it's waiting to be marked.
 3. **The notice about leaving shows only in school hours,** because nothing is recorded outside them.
 
@@ -662,7 +665,6 @@ Open questions for J:
 4. Can adapted versions be shared within a school? (Across schools brings moderation and ownership problems, so not early on.)
 
 ## Open (not decided)
-- **Step 5 part 3c: ✓ by mistake** (27 Dec 2026). A ✗ that's taken back leaves the strengths record as if it had never been pressed. A ✓ doesn't yet. *Example:* Student A is Improving, and needs a teacher's mark or a unit test to be Secure. You press ✓ by mistake, which makes the topic Secure, then rub it out. It stays Secure. *Recommendation: treat ✓ the same way, so it goes back to Improving.* Not built.
 - **Before the live project is used: an account for each scheduled job** (J, 26 Dec 2026). On ks-learn-dev the jobs ran as Google's default compute account, which has wide permissions over the project by default. Each job should get its own account, with only what it needs. Part 2 adds a third job, and part 3c a fourth.
 - **Once PostgreSQL is on ks-learn-dev: check the every-minute jobs' real work** (J, 26 Dec 2026). One removes the live passes of people whose access has changed. Another, from part 2, notices taught lessons. The third, from part 3c, saves any marking that a teacher's page didn't.
 - **Teacher-adaptable lessons:** four questions for J, and the recommended approach to confirm. They're under "Ideas for later".

@@ -13,8 +13,8 @@ import { parse } from "./completion.js";
 import { classesOf, lessonClass, levelsIn, LESSON_CLASS } from "./classes.js";
 import { contents } from "./lessons.js";
 import { readLesson, answeredIn, swappedIn } from "./reading.js";
-import { lessonEvidence, takenAway, notCrossed, doNowEvidence, testEvidence, addAll, addClear, secureNow } from "./strengths.js";
-import { newRow, lessonFindings, doNowFinding, testFinding, bringUpToDate, settleRow, arrive } from "./gapRules.js";
+import { lessonEvidence, takenAway, marksIn, doNowEvidence, testEvidence, addAll, addClear, secureNow } from "./strengths.js";
+import { newRow, lessonFindings, doNowFinding, testFinding, bringUpToDate, markChanged, settleRow, arrive } from "./gapRules.js";
 import { tickTags } from "./doNow.js";
 import { settingsFor } from "./settings.js";
 import { dueDates, dueFor, noteTaught, showDues, OPENED } from "./due.js";
@@ -77,7 +77,8 @@ export const recordClear = (t, studentId, topic, g, title) => addClear(t, studen
 
 // copy: the saved work, { version, state, save_no, saved_at }, or null if nothing's been saved. at: when the work is judged
 // (the hand-in, the save, or the due date). why: "handed-in" or "due" for a first check; null just notes what's been answered.
-// marked: the exit ticket question a teacher has just marked, which counts there and then even if the rest hasn't been checked.
+// marked: { question, was }, the exit ticket question a teacher has just marked and their mark before (1, 0 or null). It counts there
+// and then even if the rest hasn't been checked.
 async function checkLesson(t, studentId, lesson, copy, { at, why, answeredAt = at, marked = null }) {
   const { db } = t;
   const c = (await db.query(
@@ -97,8 +98,8 @@ async function checkLesson(t, studentId, lesson, copy, { at, why, answeredAt = a
   const again = r.donow.filter((q) => q.src && q.went);
   await tickTags(db, studentId, again.filter((q) => q.went === 1).map((q) => ({ src: q.src, at: answered[q.key] })));
   const first = !c.checked_at;
-  if (!first || why) await judgeWork(t, studentId, lesson, r, { ...c, answered }, at);
-  else if (marked) await judgeWork(t, studentId, lesson, justThat(r, marked), { ...c, answered, only: true }, at);
+  if (!first || why) await judgeWork(t, studentId, lesson, r, { ...c, answered, marked }, at);
+  else if (marked) await judgeWork(t, studentId, lesson, justThat(r, marked.question), { ...c, answered, marked, only: true }, at);
   await db.query(
     "update lesson_checks set answered = $3, save_no = case when $5 then $4 else save_no end, checked_at = coalesce(checked_at, $6), checked_why = coalesce(checked_why, $7), do_now = coalesce($8, do_now) where student_id = $1 and lesson_id = $2",
     [studentId, lesson, JSON.stringify(answered), copy?.save_no ?? 0, !first || !!why, first && why ? date(at) : null, first ? why : null,
@@ -114,7 +115,7 @@ async function practiceIn(db, srcs) {
     "select upper(l.id) as lesson, v.content -> 'topics' -> 'practice' as practice from lessons l join lesson_versions v on v.lesson_id = l.id and v.version = l.version where l.id = any($1)", [lessons])).rows.map((r) => [r.lesson, r.practice || {}]));
 }
 
-async function judgeWork(t, studentId, lesson, r, { topics, answered, excused, completed, checked_at, rubbed, only = false }, at) {
+async function judgeWork(t, studentId, lesson, r, { topics, answered, excused, completed, checked_at, rubbed, marked = null, only = false }, at) {
   const { db } = t;
   const p = await lessonClass(db, studentId, lesson), person = { level: p.level, gapLevel: p.gap_level, settings: p.settings }; // what applies in the lesson's subject and class
   const about = only ? new Set([...r.exitA, ...r.exitB].filter((q) => !q.aside).map((q) => q.lo)) : null; // the L.O.s to look at, or all
@@ -124,7 +125,7 @@ async function judgeWork(t, studentId, lesson, r, { topics, answered, excused, c
   // once a topic has been cleared, only answers first given after that count (for a list or a record)
   const counts = (topic, k) => { const g = rows.get(topic); return !g?.clearedAt || answered[k] > g.clearedAt; };
 
-  await addAll(t, studentId, [...lessonEvidence(lesson, r, topics.objectives, counts), ...takenAway(lesson, r, topics.objectives, rubbed || [])].map((e) => ({ ...e, t: at })), { gone: notCrossed(lesson, r, at) });
+  await addAll(t, studentId, [...lessonEvidence(lesson, r, topics.objectives, counts), ...takenAway(lesson, r, topics.objectives, rubbed || [])].map((e) => ({ ...e, t: at })), { marks: marksIn(lesson, r, at) });
   await addAll(t, studentId, doNowEvidence(lesson, r, person, counts, answered));
 
   const known = await topicsWithQuestions(db, all);
@@ -139,8 +140,8 @@ async function judgeWork(t, studentId, lesson, r, { topics, answered, excused, c
     }
     const doNow = doNowFinding(g, lesson, r.donow.filter((q) => q.topic === topic && q.went > 1 && counts(topic, q.key)), person.gapLevel);
     if (doNow) says.push({ found: [doNow], own: false });
-    let changed = false;
-    for (const a of says) changed = bringUpToDate(g, a, x) || changed;
+    const update = () => says.reduce((changed, a) => bringUpToDate(g, a, x) || changed, false);
+    const changed = marked && isOwn ? markChanged(g, r, marked, x, update) : update();
     if (changed) await saveRow(db, studentId, topic, g, at);
   }
 }
@@ -227,7 +228,8 @@ export const afterChange = (t, studentId, lesson, saved) => quietly(t, studentId
 
 // A teacher has marked this written exit ticket question, or changed or taken back their mark (marking.js). It counts straight
 // away. If the lesson has been checked already, all of it is looked at again, as after a save; if not, only this question.
-export const afterMark = (t, studentId, lesson, question) => check(t, studentId, lesson, { at: t.now(), why: null, marked: question });
+// was: the mark that counted before, 1, 0 or null
+export const afterMark = (t, studentId, lesson, question, was) => check(t, studentId, lesson, { at: t.now(), why: null, marked: { question, was } });
 
 // after a hand-in: it may also be the one that makes it more than half the class
 export async function afterHandIn(t, studentId, lesson) {

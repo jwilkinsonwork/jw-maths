@@ -4,7 +4,8 @@
 // questions are in which section, so no lesson has rules of its own. The numbers are settings (settings.js).
 //
 // At each save the work is counted section by section (lesson_completion.counts) and judged. Once a lesson is complete it
-// stays complete: later changes to the student's level or to a setting only reach lessons that weren't.
+// stays complete: later changes to the student's level or to a setting only reach lessons that weren't. The one exception is a
+// lesson that was only complete because of a teacher's mark that's since been changed or rubbed out (uncomplete).
 import { settingsFor, COMPLETION } from "./settings.js";
 import { classToRead, studentToRead, HAS_LEFT } from "./access.js";
 import { Refused } from "./requests.js";
@@ -144,7 +145,8 @@ const usedBy = (level, settings) => JSON.stringify({ ...Object.fromEntries(COMPL
 //   { status, level, parts: [{ type, colour, need, done, of }], passMark, completedAt }, or null for a student with no level set.
 //   parts: only what their level needs, both L.O.s together; empty once complete.
 // saved: { version, save_no, state } or null if nothing's been saved: judged on the lesson's current version, and nothing's recorded.
-export async function countLesson({ db }, studentId, lesson, saved) {
+// marked: { question, was, at }, a teacher's mark that's just been changed or rubbed out: what it was, and when they'd given it.
+export async function countLesson({ db }, studentId, lesson, saved, marked = null) {
   const s = (await db.query(
     `select (select v.content -> 'parts' from lesson_versions v
               where v.lesson_id = $2 and v.version = coalesce($3, (select l.version from lessons l where l.id = $2))) as parts,
@@ -156,6 +158,7 @@ export async function countLesson({ db }, studentId, lesson, saved) {
   const [{ class_id: cls, level, j }] = judged;
   let completed = null;
   if (saved) {
+    if (marked && s.parts) await uncomplete(db, studentId, lesson, parse(saved.state), s.parts, s.marks || {}, marked);
     const counted = (await db.query( // none if a newer save has been counted since this copy was read: that one stands
       `insert into lesson_completion (school_id, student_id, lesson_id, version, save_no, started, counts) values (app_school_id(), $1, $2, $3, $4, $5, $6)
        on conflict (student_id, lesson_id) do update set version = excluded.version, save_no = excluded.save_no, started = excluded.started, counts = excluded.counts
@@ -176,6 +179,15 @@ const complete = (db, met) => met.length && db.query(
    select app_school_id(), m.student_id, m.lesson_id, m.class_id, now(), m.level, m.rules from unnest($1::text[], $2::text[], $3::uuid[], $4::smallint[], $5::jsonb[]) as m (student_id, lesson_id, class_id, level, rules)
     where completed_for(m.student_id, m.lesson_id, m.class_id) is null order by 2, 3, 4 on conflict (student_id, lesson_id, class_id) do nothing`, // always in the same order, so two at once can't block each other
   [met.map((m) => m.id), met.map((m) => m.lesson), met.map((m) => m.class_id), met.map((m) => m.level), met.map((m) => usedBy(m.level, m.settings))]);
+// J, 27 Dec 2026: changing or rubbing out a mark always undoes its effect. So the lesson isn't complete any more if it became
+// complete once that mark was there, and is only complete with it: by the level and the numbers it was judged by then.
+async function uncomplete(db, studentId, lesson, state, parts, marks, { question, was, at }) {
+  const rows = (await db.query("select id, level, rules from lesson_completed where student_id = $1 and lesson_id = $2 and completed_at >= $3::timestamptz - interval '1 minute'", [studentId, lesson, at])).rows; // two clocks: the live database gave the mark its time
+  if (!rows.length) return;
+  const met = (all) => { const { counts } = countWork(state, parts, all); return (r) => judge(counts, r.level, r.rules).met; };
+  const withIt = met({ ...marks, [question]: was }), now = met(marks), gone = rows.filter((r) => withIt(r) && !now(r)).map((r) => r.id);
+  if (gone.length) await db.query("delete from lesson_completed where id = any($1)", [gone]);
+}
 export function parse(text) {
   try { return JSON.parse(text); } catch { return {}; }
 }
@@ -184,11 +196,11 @@ export function parse(text) {
 // at most once a day for each student and lesson, and the lesson is counted again the next time its status is read.
 // saved: as countLesson takes it, or a lesson_progress row with its work still to be read (row: true): one file that can't
 // be opened mustn't stop everything else.
-export async function whatsNeeded(t, studentId, lesson, saved, { row = false } = {}) {
+export async function whatsNeeded(t, studentId, lesson, saved, { row = false, marked = null } = {}) {
   const { db } = t;
   await db.query("savepoint counting");
   try {
-    const need = await countLesson(t, studentId, lesson, row ? { ...saved, state: (await contents(t, saved)).state } : saved);
+    const need = await countLesson(t, studentId, lesson, row ? { ...saved, state: (await contents(t, saved)).state } : saved, marked);
     await db.query("release savepoint counting");
     return need;
   } catch (e) {

@@ -191,6 +191,85 @@ test("J's case: a topic that was Secure is Secure again once a ✗ pressed by mi
   assert.deepEqual(await s.list(ADA, L), { [topic]: "exit-wrong" });
 });
 
+test("J's case: a topic that was Improving, made Secure by a ✓ pressed by mistake, is Improving again once it's rubbed out or changed", async () => {
+  lesson();
+  const topic = `${L}#1`, record = async (n) => { const r = await s.strength(n, topic); return { status: r.status, label: r.label, score: r.score, flagged: r.flaggedAt, history: r.history }; };
+  for (const n of [ADA, BEN]) {
+    await s.open(n, L);
+    await s.handIn(n, L, { ...written, ...did({ green1: "333", yellow1: "333", "practice green": "33311", "practice yellow": "33311" }) }, { raw: true });
+    assert.equal((await record(n)).status, "needs");
+    await s.save(n, L, written, { raw: true }); // all put right since: Improving
+  }
+  // ten days ago, so that a teacher's mark now confirms it
+  await t.admin.query(`update mastery set flagged_at = flagged_at - interval '10 days', state = jsonb_set(jsonb_set(state, '{flag}', to_jsonb((state ->> 'flag')::bigint - 864000000)), '{act}',
+    (select jsonb_object_agg(k, jsonb_set(v, '{0}', to_jsonb((v ->> 0)::bigint - 864000000))) from jsonb_each(state -> 'act') a (k, v))) where objective = $1`, [topic]);
+  const improving = { [ADA]: await record(ADA), [BEN]: await record(BEN) }, lists = { [ADA]: await s.list(ADA, L), [BEN]: await s.list(BEN, L) };
+  assert.equal(improving[ADA].status, "improving");
+  const mo = await teacher(), a = await mark(mo), b = await mark(mo, { student: "satest002" });
+  for (const pen of [a, b]) await pen.verdict("right", { anyway: true });
+  await until(async () => (await marks(ADA)).exA0 === 1 && (await marks(BEN)).exA0 === 1, "✓ for both");
+  assert.deepEqual([(await record(ADA)).status, (await record(BEN)).status], ["secure", "secure"], "it counts while it stands");
+  await a.verdict(null); await b.verdict("wrong");
+  await until(async () => !("exA0" in (await marks(ADA))) && (await marks(BEN)).exA0 === 0, "rubbed out, and changed to ✗");
+  assert.deepEqual(await record(ADA), improving[ADA], "as if it had never been pressed");
+  assert.deepEqual(await s.list(ADA, L), lists[ADA]);
+  assert.notEqual((await record(BEN)).status, "secure");
+  await b.verdict(null);
+  await until(async () => !("exA0" in (await marks(BEN))), "and rubbed out");
+  assert.deepEqual([await record(BEN), await s.list(BEN, L)], [improving[BEN], lists[BEN]], "nothing is left of either");
+});
+
+test("a ✓ pressed by mistake over a ✗ the co-teacher meant: the topic is back on Mind the Gap, as far on as they'd got", async () => {
+  lesson();
+  await s.open(ADA, L);
+  await s.handIn(ADA, L, written, { raw: true });
+  const topic = `${L}#1`, mo = await teacher("mo"), co = await teacher("co"), a = await mark(mo), b = await mark(co);
+  await a.verdict("wrong", { anyway: true });
+  await until(async () => (await marks()).exA0 === 0, "✗");
+  for (let i = 0; i < 3; i++) await s.answer(ADA, topic);
+  const before = await s.row(ADA, topic);
+  assert.deepEqual([before.run, before.answered], [3, 3]);
+  await b.verdict("right", { anyway: true });
+  await until(async () => (await marks()).exA0 === 1, "✓, pressed last");
+  assert.deepEqual(await s.list(ADA, L), {}, "off the list");
+  await b.verdict(null);
+  await until(async () => (await marks()).exA0 === 0, "the ✗ counts again");
+  assert.deepEqual(await s.row(ADA, topic), before, "3 in a row, and on since when it first went on");
+});
+
+test("a lesson that was only complete because of a ✓ or ✗ isn't any more once that's rubbed out; one that would be without it stays complete", async () => {
+  lesson();
+  await s.ok("admin", "/completion/settings/change", { values: { donePassMark: 60 } });
+  const status = async (n) => { const x = (await s.ok("admin", "/completion/student", { student: s.id(n), lessons: [L] })).lessons[L]; return [x.status, x.completedAt]; };
+  try {
+    // 17 of 29 right is 58%. With a ✓ it's 18 of 30: 60%
+    const weak = { ...written, ...did({ yellow1: "333", yellow2: "333", green1: "333", green2: "333" }) };
+    for (const n of [ADA, BEN]) { await s.open(n, L); await s.handIn(n, L, n === ADA ? weak : written, { raw: true }); }
+    assert.equal((await status(ADA))[0], "incomplete");
+    const ben = await status(BEN);
+    assert.equal(ben[0], "complete");
+    const mo = await teacher(), a = await mark(mo), b = await mark(mo, { student: "satest002" });
+    for (const pen of [a, b]) await pen.verdict("right", { anyway: true });
+    await until(async () => (await marks(ADA)).exA0 === 1 && (await marks(BEN)).exA0 === 1, "✓ for both");
+    assert.equal((await status(ADA))[0], "complete", "it counts while it stands");
+    for (const pen of [a, b]) await pen.verdict(null);
+    await until(async () => !("exA0" in (await marks(ADA))) && !("exA0" in (await marks(BEN))), "rubbed out");
+    assert.deepEqual([await status(ADA), await status(BEN)], [["incomplete", null], ben]);
+    // complete with a mark that's meant, it stays complete when the pass mark goes up, and when another mark goes on and off
+    await a.verdict("right", { anyway: true });
+    await until(async () => (await marks(ADA)).exA0 === 1, "✓ again");
+    const now = await status(ADA);
+    assert.equal(now[0], "complete");
+    await s.ok("admin", "/completion/settings/change", { values: { donePassMark: 90 } });
+    const second = await mark(mo, { notepad: "exA1", label: "Exit ticket A2" });
+    await second.verdict("wrong", { anyway: true });
+    await until(async () => (await marks(ADA)).exA1 === 0, "✗ on the other one");
+    await second.verdict(null);
+    await until(async () => !("exA1" in (await marks(ADA))), "and rubbed out");
+    assert.deepEqual(await status(ADA), now, "complete stays complete");
+  } finally { await s.ok("admin", "/completion/settings/change", { values: { donePassMark: null } }); }
+});
+
 test("J's case, on another topic of the same lesson: only the ✗ that's taken back goes. The one that stands still counts", async () => {
   lesson();
   await s.open(ADA, L);
