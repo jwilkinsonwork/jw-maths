@@ -159,6 +159,51 @@ test("✗ by mistake, then ✓: the topic comes off Mind the Gap, unless there's
   assert.deepEqual(await s.list(BEN, L), before, "Ben's other reason stays, and only that");
 });
 
+test("J's case: a topic that was Secure is Secure again once a ✗ pressed by mistake is changed or rubbed out, as if it had never been pressed", async () => {
+  lesson();
+  const topic = `${L}#1`, record = async (n) => { const r = await s.strength(n, topic); return { status: r.status, label: r.label, score: r.score, flagged: r.flaggedAt, history: r.history.map((h) => h.status) }; };
+  for (const n of [ADA, BEN, CAL]) { await s.open(n, L); await s.handIn(n, L, written, { raw: true }); }
+  const secure = await record(ADA);
+  assert.deepEqual([secure.status, secure.history], ["secure", ["secure"]]);
+  const mo = await teacher(), pens = {};
+  for (const n of [ADA, BEN, CAL]) { pens[n] = await mark(mo, { student: s.id(n) }); await pens[n].verdict("wrong", { anyway: true }); }
+  await until(async () => (await marks(ADA)).exA0 === 0 && (await marks(BEN)).exA0 === 0 && (await marks(CAL)).exA0 === 0, "✗ for all three");
+  for (const n of [ADA, BEN, CAL]) assert.equal((await record(n)).status, "needs", "the ✗ counts while it stands");
+  // Cal puts it right in Mind the Gap before the teacher notices
+  assert.equal((await s.five(CAL, topic)).cleared, true);
+  assert.equal((await record(CAL)).status, "improving");
+  // Ada has been judged by their teacher in between: that still counts
+  await s.ok("teacher", "/strengths/judge", { student: s.id(ADA), topic, value: "secure" });
+  await s.ok("teacher", "/strengths/judge", { student: s.id(ADA), topic, value: null });
+
+  await pens[ADA].verdict("right"); await pens[BEN].verdict(null); await pens[CAL].verdict("right");
+  await until(async () => (await marks(ADA)).exA0 === 1 && !("exA0" in (await marks(BEN))) && (await marks(CAL)).exA0 === 1, "✓, rubbed out, ✓");
+  for (const n of [ADA, BEN]) assert.deepEqual(await record(n), secure, "as if it had never been pressed");
+  const cal = await record(CAL);
+  assert.deepEqual([cal.status, cal.label, cal.flagged, cal.history], ["secure", "Secure (Expected)", null, ["secure"]], "and Cal keeps the level they cleared it at");
+  // staff can still see both marks in what it rests on
+  const e = (await s.ok("teacher", "/strengths/student", { student: s.id(ADA), evidence: true })).evidence.filter((x) => x.topic === topic && /^Exit ticket A/.test(x.detail)).map((x) => x.detail);
+  assert.deepEqual(e, ["Exit ticket A: marked by the teacher: not yet", "Exit ticket A: marked by the teacher: pass"]);
+  // a second ✗, meant this time, counts as any other
+  await pens[ADA].verdict("wrong");
+  await until(async () => (await marks(ADA)).exA0 === 0, "✗ again");
+  assert.equal((await record(ADA)).status, "needs");
+  assert.deepEqual(await s.list(ADA, L), { [topic]: "exit-wrong" });
+});
+
+test("J's case, on another topic of the same lesson: only the ✗ that's taken back goes. The one that stands still counts", async () => {
+  lesson();
+  await s.open(ADA, L);
+  await s.handIn(ADA, L, written, { raw: true });
+  const mo = await teacher(), one = await mark(mo), two = await mark(mo, { notepad: "exA1", label: "Exit ticket A2" });
+  await one.verdict("wrong", { anyway: true }); await two.verdict("wrong", { anyway: true });
+  await until(async () => (await marks()).exA0 === 0 && (await marks()).exA1 === 0, "both ✗");
+  await one.verdict("right");
+  await until(async () => (await marks()).exA0 === 1, "✓ on the first");
+  assert.deepEqual([(await s.strength(ADA, `${L}#1`)).status, (await s.strength(ADA, `${L}#2`)).status], ["secure", "needs"]);
+  assert.deepEqual(await s.list(ADA, L), { [`${L}#2`]: "exit-wrong" });
+});
+
 test("a ✓ or ✗ rubbed out again: it doesn't count any more, and the co-teacher's earlier one counts again", async () => {
   lesson();
   await s.open(ADA, L);

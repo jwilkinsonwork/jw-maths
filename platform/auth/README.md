@@ -340,6 +340,7 @@ Decisions: `platform/DECISIONS.md`, "Part 3c".
 - **At midnight** anything still on the list is copied to `kept/...` before the day is cleared. `saveMarking` saves it from there when the database is back.
 - An older copy never replaces a newer one. For ✓ and ✗ the time is when it was pressed; for writing, when it arrived.
 - **A ✓ or ✗ becomes the row in `marks`** (`settleVerdict`): the one pressed last, of those not rubbed out. If the lesson hasn't been checked yet, only that question counts now (`afterMark` in `checks.js`).
+- **A ✗ that's changed or rubbed out leaves the strengths record as if it had never been pressed.** While one stands, the topic's `state` in `mastery` keeps `was`: the record before it, and everything counted since. Taking it back plays those again without it (`withoutCross` in `strengths.js`). Anything that adds to a topic's record must go through `addAll` or `addClear`, or it would be lost then.
 
 **What the lesson pages need** (lessons chat; for the new platform's pages, nothing on today's)
 - Student pages: `on("marking", { place, label, fb })` is today's `got()`: put `fb` in `state.npFb[place]`. It has the ✓ or ✗ stamp on it, so `exVerdict` works as now. Call `joined.fromLoad(reply)` after loading, and send `marked: joined.marked()` with every save.
@@ -489,6 +490,7 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm run smoke
   - A teacher's page offline: the marking goes when it's back, and the browser would ask before closing the page.
   - Leaders, students, parents, other teachers and other schools can't write, change, remove or save any. Nobody can write marking that isn't on the list of what's still to save.
   - The once-a-minute job: one problem doesn't stop the rest, and an older copy never replaces a newer one.
+  - A ✗ taken back (`crosses.test.js` too): Secure again, with its score, history and level, whether it was changed to ✓, rubbed out, or the student had cleared the topic in between. The same for 3,000 made-up topics with other evidence before and after.
 - **Leaving the lesson** (`leaving`, `leaving_page`, both `.test.js`).
   - Side by side with today's: 40 days of made-up trips in the real `Code.gs`, and 300 made-up mornings on the real lesson page's code, come out the same.
   - J's case: a Chromebook 20 minutes fast. A lost reply: recorded once. Only the school admin can switch it on.

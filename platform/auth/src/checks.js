@@ -13,7 +13,7 @@ import { parse } from "./completion.js";
 import { classesOf, lessonClass, levelsIn, LESSON_CLASS } from "./classes.js";
 import { contents } from "./lessons.js";
 import { readLesson, answeredIn, swappedIn } from "./reading.js";
-import { lessonEvidence, takenAway, doNowEvidence, testEvidence, addAll, addClear, secureNow } from "./strengths.js";
+import { lessonEvidence, takenAway, notCrossed, doNowEvidence, testEvidence, addAll, addClear, secureNow } from "./strengths.js";
 import { newRow, lessonFindings, doNowFinding, testFinding, bringUpToDate, settleRow, arrive } from "./gapRules.js";
 import { tickTags } from "./doNow.js";
 import { settingsFor } from "./settings.js";
@@ -124,7 +124,7 @@ async function judgeWork(t, studentId, lesson, r, { topics, answered, excused, c
   // once a topic has been cleared, only answers first given after that count (for a list or a record)
   const counts = (topic, k) => { const g = rows.get(topic); return !g?.clearedAt || answered[k] > g.clearedAt; };
 
-  await addAll(t, studentId, [...lessonEvidence(lesson, r, topics.objectives, counts), ...takenAway(lesson, r, topics.objectives, rubbed || [])].map((e) => ({ ...e, t: at })));
+  await addAll(t, studentId, [...lessonEvidence(lesson, r, topics.objectives, counts), ...takenAway(lesson, r, topics.objectives, rubbed || [])].map((e) => ({ ...e, t: at })), { gone: notCrossed(lesson, r, at) });
   await addAll(t, studentId, doNowEvidence(lesson, r, person, counts, answered));
 
   const known = await topicsWithQuestions(db, all);

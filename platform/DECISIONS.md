@@ -27,7 +27,7 @@ Source: `CLAUDE.md`, `src/u1lib/STATE.md`, the "SucceedEd platform move: databas
 - Firebase projects: testing `ks-learn-dev` (pay as you go, £20 budget alert). Live project not created yet; its name waits on the FigurEd trademark check. Google Analytics off.
 - Records: PostgreSQL on Cloud SQL, London (`europe-west2`), smallest size first. One set of tables for all schools; every row tagged `school_id`; database rules stop any request reading another school's rows; every student gets a permanent `student_id`. Cloud SQL is created about 3 months before launch, or earlier once ready for real data. Until then, build against a local PostgreSQL.
 - Files (hand-in books, handwriting, large saves): Cloud Storage, London, one folder per school.
-- Live lessons: Firebase Realtime Database only (Belgium). Each school has its own path so schools can be spread across several databases. Pen strokes batched every 1–2 s.
+- Live lessons: Firebase Realtime Database only (Belgium). Each school has its own path so schools can be spread across several databases. Pen strokes batched every 1–2 s (**replaced 27 Dec 2026:** two speeds, under "Pen strokes use two speeds").
 - Server code: Cloud Functions (2nd gen) / Cloud Run, London.
 - Sign-in: Firebase Auth. Students use codes; staff use school Google or Microsoft sign-in; the company console uses two-step sign-in.
 - Sites from one codebase: student site, staff site, company console (J only). One front door with Student / Staff login. Lesson pages built into both student and staff sites. Hosting deploys from GitHub on push.
@@ -436,7 +436,23 @@ Firebase Realtime Database in Belgium, tested on emulators only. Today's `jw-mat
 1. **Who gets in and who's here:** the database's rules, "Opened lesson" and "Closed lesson", and clearing live data. Merged, and checked on ks-learn-dev, 26 Dec 2026.
 2. **Taught and absent:** noticing a lesson taught live, marking who's absent, and the attendance rule. Built 26 Dec 2026, on emulators.
 3. **The Live class view:** check-ins, answers, help, notepads and marking, leaving the lesson, screen lock, bring class, showing answers, Do Now switches. Built in three parts (J, 26 Dec 2026). 3a and 3b are merged.
-4. **Live screens and shared boards,** with batched pen strokes.
+4. **Live screens and shared boards,** with pen strokes at two speeds (below).
+
+**Pen strokes use two speeds** (J, 27 Dec 2026). This replaces "every 1–2 s for all".
+- **Near real time for what someone is actually watching:** the student the teacher has opened large, and the teacher's own board shown to the class.
+- **Every 1–2 seconds for everything else,** including the grid of thumbnails on Live screens.
+- **To do in part 4:** measure the real bandwidth and writes a second with a simulated class of 30 all writing, for both speeds. Report the classes for each database, and the estimated download cost for each school for a year.
+- **How many times a second "near real time" means isn't settled.** The working figure is 4. If the measurements don't clearly support it, ask J, with a recommendation.
+- The sums so far, for a class of 30 all writing without a pause, against about 1,000 writes a second for each database. Part 4's measurements replace them:
+
+  | How often | Writes a second for each class | Classes at once on one database |
+  |---|---|---|
+  | Everyone every 1.5 s (the old rule; J's sum) | 20 | 50 |
+  | Everyone every 1.5 s, and the teacher's board 4 times a second | 24 | 41 |
+  | **The same, and the one student opened large 4 times a second (the new rule)** | 27 | 36 |
+  | Everyone 4 times a second | 120 | 8 |
+
+  These are ceilings. Check-ins and answers also use some of the limit, and the load test (step 8) will measure it.
 
 **How part 1 works** (agreed with J as 4 questions, 25 Dec 2026, with J's changes to the plan)
 1. **Who opens the live view.** Teachers see their own classes. The school admin sees any class.
@@ -602,7 +618,14 @@ Also in the plan J OKed: a control for a class goes to that class, and anything 
 - **A mark that's changed or rubbed out** changes only what it did itself. A topic that was on Mind the Gap for another reason keeps that reason and the student's progress on it.
 - **Marking written while a student was in a class stays** if they move class later.
 - **The import brings over a school's setting for recording leaving.** A school that has it on today still has it on.
-- Three details are under "Open", for J to confirm.
+
+*Agreed once 3c was built* (J, 27 Dec 2026)
+1. **✗ by mistake, then ✓: the strengths record goes back too.** Student A was Secure on L.O.1, and is Secure again, as if the ✗ had never been pressed. Anything else that has happened since still counts.
+   - *As built:* the page can't tell a mistake from a change of mind, so this applies to every ✗ that's changed to ✓ or rubbed out. Staff can still see both marks in the topic's evidence.
+   - If the student cleared the topic in Mind the Gap in between, they keep the level they cleared it at.
+   - A ✗ brought over by the import has no record of what came before it, so changing one follows the older rule: Improving until something confirms it.
+2. **A ✓ or ✗ rubbed out when two teachers have marked:** the co-teacher's earlier one counts again. If nobody else has marked it, it's waiting to be marked.
+3. **The notice about leaving shows only in school hours,** because nothing is recorded outside them.
 
 **Required before switch-over** (J, 23 Dec 2026)
 - [x] **The import brings in today's default teacher permissions even if the permissions page was never saved.** Done 23 Dec 2026. Today, school 1's teachers then have "Manage students and sign-in codes" (`students`) and Mind the Gap minimums (`set:gap`); the import now gives them exactly those, and says so in its report. If the page has been saved, exactly what was saved is imported. Other schools have no defaults, as today. It needs `properties.json`, as every permission does.
@@ -639,23 +662,10 @@ Open questions for J:
 4. Can adapted versions be shared within a school? (Across schools brings moderation and ownership problems, so not early on.)
 
 ## Open (not decided)
-- **Step 5 part 3c: three details for J** (27 Dec 2026)
-  1. **✗ by mistake, then ✓, on the strengths record.** Student A is Secure on L.O.1. ✗ is pressed by mistake, then ✓. The topic comes off Mind the Gap, as agreed, but their strength becomes Improving, not Secure, until a later unit test or teacher's mark confirms it. That's the existing rule for any topic that was wrong and is now right. *Recommendation: put it back to Secure, as if the ✗ had never been pressed.* Not built.
-  2. **A ✓ or ✗ rubbed out when two teachers have marked.** The co-teacher pressed ✓, then you pressed ✗ and rubbed it out. *Built and recommended: the co-teacher's ✓ counts again.* If nobody else has marked it, it's waiting to be marked.
-  3. **When the notice about leaving shows.** *Built and recommended: only in school hours,* because nothing is recorded outside them. A student who opens the lesson at 7pm doesn't see it.
+- **Step 5 part 3c: ✓ by mistake** (27 Dec 2026). A ✗ that's taken back leaves the strengths record as if it had never been pressed. A ✓ doesn't yet. *Example:* Student A is Improving, and needs a teacher's mark or a unit test to be Secure. You press ✓ by mistake, which makes the topic Secure, then rub it out. It stays Secure. *Recommendation: treat ✓ the same way, so it goes back to Improving.* Not built.
 - **Before the live project is used: an account for each scheduled job** (J, 26 Dec 2026). On ks-learn-dev the jobs ran as Google's default compute account, which has wide permissions over the project by default. Each job should get its own account, with only what it needs. Part 2 adds a third job, and part 3c a fourth.
 - **Once PostgreSQL is on ks-learn-dev: check the every-minute jobs' real work** (J, 26 Dec 2026). One removes the live passes of people whose access has changed. Another, from part 2, notices taught lessons. The third, from part 3c, saves any marking that a teacher's page didn't.
 - **Teacher-adaptable lessons:** four questions for J, and the recommended approach to confirm. They're under "Ideas for later".
-- **Step 5 part 4: how often pen strokes are sent.** Every 1–2 seconds is agreed; anything faster is a change for J to decide. For a class of 30 all writing without a pause, against about 1,000 writes a second for each database:
-
-  | How often | Writes a second for each class | Classes at once on one database |
-  |---|---|---|
-  | Everyone every 1.5 s (as agreed; J's sum) | 20 | 50 |
-  | Everyone every 1.5 s, and the teacher's board 4 times a second | 24 | 41 |
-  | The same, and the one student opened large 4 times a second | 27 | 36 |
-  | Everyone 4 times a second | 120 | 8 |
-
-  These are ceilings. Check-ins and answers also use some of the limit, and the load test (step 8) will measure it.
 - **How the old files leave Drive** (books, handwriting, lesson saves): to agree before that part is built.
 - **Work from before the switch-over.** Nothing due before it is checked for Mind the Gap or strengths until J decides (J, 25 Dec 2026: leave for the switch-over planning). When the old lesson saves are moved, they'd be judged once by the new rules, at the level each student has then. Until they're moved, those lessons show as "unknown".
 - Product name and domain (FigurEd: trademark and domain check).
