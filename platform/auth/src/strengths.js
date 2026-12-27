@@ -3,6 +3,7 @@
 // changes: clearing a topic in Mind the Gap counts; an exit ticket confirms an improving topic only if a teacher marked it;
 // and Do Now answers count, for half a lesson, on topics with other evidence ("How part 6 works").
 import { Refused } from "./requests.js";
+import { TOPIC } from "./lessonIds.js";
 import { classToRead, studentToRead, studentTaughtBy } from "./access.js";
 import { namesIn, aboutClass, subjectsOf, pickSubject, LESSON_CLASS } from "./classes.js";
 import { settleChecks, lockStudent } from "./checks.js";
@@ -280,7 +281,7 @@ export async function classView(t) {
 
 export function topicId(v) {
   const id = typeof v === "string" ? v.trim().toUpperCase() : "";
-  if (!/^[A-Z0-9][A-Z0-9-]{0,39}#[1-9]\d?$/.test(id)) throw new Refused(400, "topic");
+  if (!TOPIC.test(id)) throw new Refused(400, "topic");
   return id;
 }
 

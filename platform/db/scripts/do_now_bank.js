@@ -1,6 +1,7 @@
 // Loads the published Do Now bank (dist/recap-....json: each lesson's questions, with new numbers) into do_now_questions, so
 // the server can make each class's Do Now. Run it every time lessons are published. A Do Now that's already been made keeps
-// its own copy of its questions. Questions no longer in the bank are taken out.
+// its own copy of its questions. Questions no longer in the bank are taken out. Lessons go in under their ids here, from
+// platform/db/lesson_ids.json.
 //
 //   DATABASE_URL=... node scripts/do_now_bank.js
 //
@@ -9,17 +10,18 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import pg from "pg";
-import { PLAIN } from "./units.js";
+import { readNames, idFor } from "./names.js";
 
 const DIST = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "dist");
 // the ids that say which topic, and which level if it has a colour (platform/auth/src/reading.js reads them)
 const QUESTION = /^(a\d+-(green|yellow|red)-\d+|tp-(bronze|silver|gold)-\d+|exA\d+|prob\d+)$/;
 
 // the bank file's contents -> [{ lesson_id, question, lesson_title, label, versions }]
-export function readBank(json) {
+export function readBank(json, names = readNames()) {
   const out = [];
-  for (const [lesson, { t: title, i: questions }] of Object.entries(json)) {
-    if (!PLAIN.test(lesson) || !title) throw new Error(`a lesson called ${lesson}`);
+  for (const [called, { t: title, i: questions }] of Object.entries(json)) {
+    const lesson = idFor(names, called);
+    if (!title) throw new Error(`${called} has no title`);
     for (const [question, { l: label, v: versions }] of Object.entries(questions)) {
       const name = `${lesson} ${question}`;
       if (!QUESTION.test(question)) throw new Error(`${name}: the id doesn't say which L.O. it's about`);

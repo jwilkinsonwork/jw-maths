@@ -6,11 +6,11 @@ import { gapSchool } from "./gap_school.js";
 import { did, topicsOf, EMERGING, EXPECTED, EXCEEDING } from "./gap_fixture.js";
 
 let s;
-const L = (n) => `U9-L${n}`;
+const L = (n) => `MA-Y8-U9-L${n}`;
 before(async () => {
   s = await gapSchool();
   for (let i = 1; i <= 40; i++) await s.lesson(L(i));
-  await s.bank("U9", Array.from({ length: 40 }, (_, i) => L(i + 1)));
+  await s.bank("MA-Y8-U9", Array.from({ length: 40 }, (_, i) => L(i + 1)));
 });
 after(async () => s && s.t.stop());
 const TUE = "2027-01-12T10:00:00Z", DUE = "2027-01-18T08:00:00Z", AFTER = "2027-01-18T08:00:01Z", NEXT_DAY = "2027-01-19T10:00:00Z";
@@ -21,7 +21,7 @@ test("1. Only unfinished activity questions and Exit ticket A send a student (st
   s.at(TUE);
   await s.levels(1, LEVEL.Expected, 2);
   await s.handIn(1, L(1), { ...EXPECTED, donow: "1...", "practice yellow": "11...", exitA: ".." });
-  assert.deepEqual(await s.list(1, L(1)), { "U9-L1#1": "exit-missing", "U9-L1#2": "exit-missing" }, "one topic for each missing ticket");
+  assert.deepEqual(await s.list(1, L(1)), { "MA-Y8-U9-L1#1": "exit-missing", "MA-Y8-U9-L1#2": "exit-missing" }, "one topic for each missing ticket");
   assert.equal(await status(1, L(1)), "incomplete");
   // with both tickets right: none, and the lesson is still Incomplete
   await s.handIn(1, L(2), { ...EXPECTED, donow: "1...", "practice yellow": "11...", words: "", concept: ".." });
@@ -29,8 +29,8 @@ test("1. Only unfinished activity questions and Exit ticket A send a student (st
   assert.equal(await status(1, L(2)), "incomplete");
   // one ticket missing: that topic only. It starts at Expected
   await s.handIn(1, L(3), { ...EXPECTED, exitA: "1." });
-  assert.deepEqual(await s.list(1, L(3)), { "U9-L3#2": "exit-missing" });
-  assert.equal((await s.row(1, "U9-L3#2")).level, 2);
+  assert.deepEqual(await s.list(1, L(3)), { "MA-Y8-U9-L3#2": "exit-missing" });
+  assert.equal((await s.row(1, "MA-Y8-U9-L3#2")).level, 2);
 });
 
 test("2. When a colour is short, the L.O. below its percentage goes on (students B, C, D)", async () => {
@@ -38,13 +38,13 @@ test("2. When a colour is short, the L.O. below its percentage goes on (students
   await s.handIn(2, L(1), { ...EXPECTED, yellow1: "111", yellow2: "1.." }); // B: 4 of 6
   await s.handIn(2, L(2), { ...EXPECTED, yellow1: "11.", yellow2: "..." }); // C: 2 of 6
   await s.handIn(2, L(3), { ...EXPECTED, yellow1: "111", yellow2: "11." }); // D: 5 of 6, so Yellow is met
-  assert.deepEqual(await s.list(2, L(1)), { "U9-L1#2": "unfinished-yellow" });
-  assert.deepEqual(await s.list(2, L(2)), { "U9-L2#1": "unfinished-yellow", "U9-L2#2": "unfinished-yellow" });
+  assert.deepEqual(await s.list(2, L(1)), { "MA-Y8-U9-L1#2": "unfinished-yellow" });
+  assert.deepEqual(await s.list(2, L(2)), { "MA-Y8-U9-L2#1": "unfinished-yellow", "MA-Y8-U9-L2#2": "unfinished-yellow" });
   assert.deepEqual(await s.list(2, L(3)), {});
   // where every question is needed (Green at Expected), any L.O. with a blank
   await s.handIn(2, L(4), { ...EXPECTED, green1: "11.", green2: "111" });
-  assert.deepEqual(await s.list(2, L(4)), { "U9-L4#1": "unfinished-green" });
-  assert.equal((await s.row(2, "U9-L4#1")).level, 1, "starts at the colour's level");
+  assert.deepEqual(await s.list(2, L(4)), { "MA-Y8-U9-L4#1": "unfinished-green" });
+  assert.equal((await s.row(2, "MA-Y8-U9-L4#1")).level, 1, "starts at the colour's level");
 });
 
 test("3. Right first time is measured over the questions they answered (students E, F, G)", async () => {
@@ -53,8 +53,8 @@ test("3. Right first time is measured over the questions they answered (students
   await s.handIn(3, L(2), { ...EXPECTED, yellow2: "112" }); // F: 2 of 3, even though it was put right
   await s.handIn(3, L(3), { ...EXPECTED, yellow2: "13." }); // G: 1 of 2
   assert.deepEqual(await s.list(3, L(1)), {});
-  assert.deepEqual(await s.list(3, L(2)), { "U9-L2#2": "wrong-yellow" });
-  assert.deepEqual(await s.list(3, L(3)), { "U9-L3#2": "wrong-yellow" });
+  assert.deepEqual(await s.list(3, L(2)), { "MA-Y8-U9-L2#2": "wrong-yellow" });
+  assert.deepEqual(await s.list(3, L(3)), { "MA-Y8-U9-L3#2": "wrong-yellow" });
   // a school or teacher can change the 70%
   await s.ok("admin", "/gap/settings/change", { values: { gapF: 60 } });
   await s.handIn(3, L(4), { ...EXPECTED, yellow2: "112" });
@@ -80,11 +80,11 @@ test("4. Lessons with no date set (students H, I, K)", async () => {
   assert.deepEqual(await s.list(4), {}, "not before the date");
   s.at(AFTER);
   const both = "exit-missing unfinished-yellow";
-  assert.deepEqual(await s.list(4), { "U9-L1#1": both, "U9-L1#2": both }, "H is judged on Monday; I isn't");
+  assert.deepEqual(await s.list(4), { "MA-Y8-U9-L1#1": both, "MA-Y8-U9-L1#2": both }, "H is judged on Monday; I isn't");
   assert.deepEqual(await s.list(8), {}, "K isn't");
   // I hands in: judged then
   await s.handIn(4, L(2), { ...EXPECTED, yellow1: "333" });
-  assert.deepEqual(await s.list(4, L(2)), { "U9-L2#1": "wrong-yellow" });
+  assert.deepEqual(await s.list(4, L(2)), { "MA-Y8-U9-L2#1": "wrong-yellow" });
 });
 
 test("4. The automatic date: more than half the class handing in counts as taught; holidays are skipped; a teacher can change or remove any date", async () => {
@@ -124,14 +124,14 @@ test("5. Absent and never opened, opened and left, and excused (students L, M, N
   s.at("2027-01-20T10:00:00Z");
   assert.deepEqual(await s.list(5, L(7)), {}, "L was absent, and never opened it");
   const all = "exit-missing unfinished-green unfinished-yellow";
-  assert.deepEqual(await s.list(6, L(7)), { "U9-L7#1": all, "U9-L7#2": all }, "M opened it");
-  assert.deepEqual(await s.list(1, L(7)), { "U9-L7#1": "wrong-green" }, "N isn't sent for unfinished work, but wrong answers count");
+  assert.deepEqual(await s.list(6, L(7)), { "MA-Y8-U9-L7#1": all, "MA-Y8-U9-L7#2": all }, "M opened it");
+  assert.deepEqual(await s.list(1, L(7)), { "MA-Y8-U9-L7#1": "wrong-green" }, "N isn't sent for unfinished work, but wrong answers count");
   // L opens it on Wed 20 Jan: due the next Monday, and told so
   assert.deepEqual((await s.open(5, L(7))).due, { at: "2027-01-25T08:00:00.000Z", kind: "own" });
   assert.deepEqual((await s.open(6, L(7))).due, { at: "2027-01-18T08:00:00.000Z", kind: "set" }, "nobody else's date moves");
   assert.deepEqual(await s.list(5, L(7)), {});
   s.at("2027-01-25T08:00:01Z");
-  assert.deepEqual(await s.list(5, L(7)), { "U9-L7#1": all, "U9-L7#2": all });
+  assert.deepEqual(await s.list(5, L(7)), { "MA-Y8-U9-L7#1": all, "MA-Y8-U9-L7#2": all });
 });
 
 test("6. Finishing late: the topic comes off by itself once every reason has gone (students P, Q, R)", async () => {
@@ -146,16 +146,16 @@ test("6. Finishing late: the topic comes off by itself once every reason has gon
   }
   await s.set(s.c8, L(10), DUE);
   s.at(AFTER);
-  for (const n of [2, 3, 4]) assert.deepEqual(await s.list(n, L(10)), { "U9-L10#2": "unfinished-yellow" });
+  for (const n of [2, 3, 4]) assert.deepEqual(await s.list(n, L(10)), { "MA-Y8-U9-L10#2": "unfinished-yellow" });
   await s.handIn(off.R, L(11), { ...EXPECTED, donow: "3111" });
-  assert.deepEqual(await s.list(off.R, L(10)), { "U9-L10#2": "donow:U9-L11 unfinished-yellow" });
+  assert.deepEqual(await s.list(off.R, L(10)), { "MA-Y8-U9-L10#2": "donow:MA-Y8-U9-L11 unfinished-yellow" });
   s.at(NEXT_DAY); // saved, never handed in
   await s.save(off.P, L(10), { ...EXPECTED, yellow2: "111" });
   await s.save(off.Q, L(10), { ...EXPECTED, yellow2: "113" });
   await s.save(off.R, L(10), { ...EXPECTED, yellow2: "111" });
   assert.deepEqual(await s.list(off.P, L(10)), {}, "P comes off");
-  assert.deepEqual(await s.list(off.Q, L(10)), { "U9-L10#2": "wrong-yellow" }, "Q stays, now for too many wrong");
-  assert.deepEqual(await s.list(off.R, L(10)), { "U9-L10#2": "donow:U9-L11" }, "R stays, for the Do Now");
+  assert.deepEqual(await s.list(off.Q, L(10)), { "MA-Y8-U9-L10#2": "wrong-yellow" }, "Q stays, now for too many wrong");
+  assert.deepEqual(await s.list(off.R, L(10)), { "MA-Y8-U9-L10#2": "donow:MA-Y8-U9-L11" }, "R stays, for the Do Now");
 });
 
 test('6. "Stays until cleared": the other option, and topics keep the option they were added under', async () => {
@@ -168,11 +168,11 @@ test('6. "Stays until cleared": the other option, and topics keep the option the
   await s.save(2, L(12), EXPECTED);
   await s.save(2, L(13), EXPECTED);
   assert.deepEqual(await s.list(2, L(12)), {}, "added before the change: comes off");
-  assert.deepEqual(await s.list(2, L(13)), { "U9-L13#2": "unfinished-yellow" }, "stays, even though the lesson is finished");
+  assert.deepEqual(await s.list(2, L(13)), { "MA-Y8-U9-L13#2": "unfinished-yellow" }, "stays, even though the lesson is finished");
   await s.ok("admin", "/gap/settings/change", { cls: s.c8, values: { gapStays: null } });
   await s.save(2, L(13), { ...EXPECTED, prob: "1" });
-  assert.deepEqual(Object.keys(await s.list(2, L(13))), ["U9-L13#2"], "and still does after the setting goes back");
-  const r = await s.five(2, "U9-L13#2");
+  assert.deepEqual(Object.keys(await s.list(2, L(13))), ["MA-Y8-U9-L13#2"], "and still does after the setting goes back");
+  const r = await s.five(2, "MA-Y8-U9-L13#2");
   assert.equal(r.cleared, true, "until they clear it");
 });
 
@@ -180,19 +180,19 @@ test("6. Wrong answers have to be cleared, or put right with Exit ticket B or a 
   s.at(TUE);
   await s.levels(3, LEVEL.Expected, 2);
   await s.handIn(3, L(14), { ...EXPECTED, exitA: "13", green1: "133" });
-  assert.deepEqual(await s.list(3, L(14)), { "U9-L14#2": "exit-wrong" }, "all of L.O.1's Yellow is right first time, so its weak Green doesn't count");
+  assert.deepEqual(await s.list(3, L(14)), { "MA-Y8-U9-L14#2": "exit-wrong" }, "all of L.O.1's Yellow is right first time, so its weak Green doesn't count");
   await s.save(3, L(14), { ...EXPECTED, exitA: "12" }); // right after another try
-  assert.deepEqual(await s.list(3, L(14)), { "U9-L14#2": "exit-wrong" }, "putting Exit ticket A right later isn't enough");
+  assert.deepEqual(await s.list(3, L(14)), { "MA-Y8-U9-L14#2": "exit-wrong" }, "putting Exit ticket A right later isn't enough");
   await s.save(3, L(14), { ...EXPECTED, exitA: "12", exitB: ".1" });
   assert.deepEqual(await s.list(3, L(14)), {}, "Exit ticket B is");
   // a good Yellow needs 70% of all that L.O.'s Yellow, not just of what was answered
   await s.handIn(3, L(15), { ...EXPECTED, green1: "133", yellow1: "11.", yellow2: "111" });
-  assert.deepEqual(await s.list(3, L(15)), { "U9-L15#1": "wrong-green" }, "2 of 3 is 67%");
+  assert.deepEqual(await s.list(3, L(15)), { "MA-Y8-U9-L15#1": "wrong-green" }, "2 of 3 is 67%");
   await s.save(3, L(15), { ...EXPECTED, green1: "133" });
   assert.deepEqual(await s.list(3, L(15)), {});
   // and never clears unfinished Green
   await s.handIn(3, L(16), { ...EXPECTED, green1: "11." });
-  assert.deepEqual(await s.list(3, L(16)), { "U9-L16#1": "unfinished-green" });
+  assert.deepEqual(await s.list(3, L(16)), { "MA-Y8-U9-L16#1": "unfinished-green" });
 });
 
 test("7. A topic never starts above their Mind the Gap level, and always takes 5 in a row there (students S, T, U)", async () => {
@@ -203,30 +203,30 @@ test("7. A topic never starts above their Mind the Gap level, and always takes 5
   await s.handIn(5, L(17), { ...EXCEEDING, red1: "133" });
   await s.levels(6, LEVEL.Emerging, 3);  // U
   await s.handIn(6, L(17), { ...EMERGING, green1: "133" });
-  assert.deepEqual((await s.rows("select level from gap where objective = 'U9-L17#1' order by student_id")).map((r) => r.level), [1, 2, 1], "from the moment it's added");
-  const at = async (n) => { const r = await s.row(n, "U9-L17#1"); return [r.why[0].why, r.level, r.reached, r.cleared]; };
+  assert.deepEqual((await s.rows("select level from gap where objective = 'MA-Y8-U9-L17#1' order by student_id")).map((r) => r.level), [1, 2, 1], "from the moment it's added");
+  const at = async (n) => { const r = await s.row(n, "MA-Y8-U9-L17#1"); return [r.why[0].why, r.level, r.reached, r.cleared]; };
   assert.deepEqual(await at(4), ["wrong-red", 1, 0, false]);
   assert.deepEqual(await at(5), ["wrong-red", 2, 0, false]);
   assert.deepEqual(await at(6), ["wrong-green", 1, 0, false]);
-  await s.no(4, "/gap/remove", { topic: "U9-L17#1" }, 409, "not-cleared");
-  for (let i = 1; i <= 4; i++) assert.deepEqual([(await s.answer(4, "U9-L17#1")).cleared, i], [false, i]);
-  assert.equal((await s.answer(4, "U9-L17#1")).cleared, true, "S clears at Emerging");
-  assert.equal((await s.five(5, "U9-L17#1")).cleared, true, "T clears at Expected");
+  await s.no(4, "/gap/remove", { topic: "MA-Y8-U9-L17#1" }, 409, "not-cleared");
+  for (let i = 1; i <= 4; i++) assert.deepEqual([(await s.answer(4, "MA-Y8-U9-L17#1")).cleared, i], [false, i]);
+  assert.equal((await s.answer(4, "MA-Y8-U9-L17#1")).cleared, true, "S clears at Emerging");
+  assert.equal((await s.five(5, "MA-Y8-U9-L17#1")).cleared, true, "T clears at Expected");
   const levels = [];
-  for (let i = 0; i < 3; i++) { const r = await s.five(6, "U9-L17#1"); levels.push([r.up, r.cleared, r.status]); }
+  for (let i = 0; i < 3; i++) { const r = await s.five(6, "MA-Y8-U9-L17#1"); levels.push([r.up, r.cleared, r.status]); }
   assert.deepEqual(levels, [[1, false, null], [2, false, null], [3, true, "Secure (Exceeding)"]], "U: Emerging, Expected, then Exceeding; only the last reaches the strengths record");
 });
 
 test("7. However it was added: a Do Now or exit ticket at Emerging can't be removed without 5 in a row", async () => {
   await s.levels(4, LEVEL.Emerging, 1);
   await s.handIn(4, L(18), { ...EMERGING, exitA: "31" });
-  const r = await s.row(4, "U9-L18#1");
+  const r = await s.row(4, "MA-Y8-U9-L18#1");
   assert.deepEqual([r.why[0].why, r.level, r.reached, r.cleared], ["exit-wrong", 1, 0, false]);
-  await s.no(4, "/gap/remove", { topic: "U9-L18#1" }, 409, "not-cleared");
+  await s.no(4, "/gap/remove", { topic: "MA-Y8-U9-L18#1" }, 409, "not-cleared");
   // 4 right, one wrong: the run starts again
-  for (let i = 0; i < 4; i++) await s.answer(4, "U9-L18#1");
-  assert.equal((await s.answer(4, "U9-L18#1", false)).run, 0);
-  assert.equal((await s.five(4, "U9-L18#1")).cleared, true);
+  for (let i = 0; i < 4; i++) await s.answer(4, "MA-Y8-U9-L18#1");
+  assert.equal((await s.answer(4, "MA-Y8-U9-L18#1", false)).run, 0);
+  assert.equal((await s.five(4, "MA-Y8-U9-L18#1")).cleared, true);
 });
 
 test("8. Not set (students V, W, X): wrong answers count up to their Mind the Gap level, blanks never do", async () => {
@@ -236,11 +236,11 @@ test("8. Not set (students V, W, X): wrong answers count up to their Mind the Ga
   await s.handIn(1, L(20), { green1: "111", yellow1: "33" }); // W
   await s.levels(2, LEVEL["Not set"], 2);
   await s.handIn(2, L(20), { green1: "111", yellow1: "33" }); // X
-  assert.deepEqual(await s.list(1, L(19)), { "U9-L19#1": "wrong-green" });
+  assert.deepEqual(await s.list(1, L(19)), { "MA-Y8-U9-L19#1": "wrong-green" });
   assert.deepEqual(await s.list(1, L(20)), {});
-  assert.deepEqual(await s.list(2, L(20)), { "U9-L20#1": "wrong-yellow" });
+  assert.deepEqual(await s.list(2, L(20)), { "MA-Y8-U9-L20#1": "wrong-yellow" });
   await s.handIn(2, L(21), { green1: "111", exitA: ".3" });
-  assert.deepEqual(await s.list(2, L(21)), { "U9-L21#2": "exit-wrong" }, "a wrong exit ticket still does, as for everyone");
+  assert.deepEqual(await s.list(2, L(21)), { "MA-Y8-U9-L21#2": "exit-wrong" }, "a wrong exit ticket still does, as for everyone");
 });
 
 test("9. Switched off (student Y): the list pauses, nothing is lost, and a teacher sees what was flagged meanwhile", async () => {
@@ -258,7 +258,7 @@ test("9. Switched off (student Y): the list pauses, nothing is lost, and a teach
   s.at("2027-02-10T10:00:00Z");
   for (const l of [24, 25, 26]) await s.handIn(3, L(l), { ...EXPECTED, yellow1: "133", yellow2: "331" }); // 6 more topics
   assert.deepEqual(await s.list(3), before, "nothing new, nothing lost");
-  assert.equal((await s.strength(3, "U9-L24#1")).status !== undefined, true, "the strengths record carries on");
+  assert.equal((await s.strength(3, "MA-Y8-U9-L24#1")).status !== undefined, true, "the strengths record carries on");
   // finishing a lesson can still take a topic off
   await s.levels(5, LEVEL.Expected, 2);
   await s.handIn(5, L(22), { ...EXPECTED, yellow2: "1.." });
@@ -270,7 +270,7 @@ test("9. Switched off (student Y): the list pauses, nothing is lost, and a teach
   const back = await s.ok("teacher", "/gap/level", { students: [s.id(3)], level: 2 });
   const six = [24, 25, 26].flatMap((l) => [`${L(l)}#1`, `${L(l)}#2`]);
   assert.deepEqual(back.students[0].flagged.map((f) => f.topic).sort(), six);
-  assert.deepEqual(back.students[0].flagged[0].why, [{ why: "wrong-yellow", lesson: "U9-L24", at: "2027-02-10T10:00:00.000Z" }]);
+  assert.deepEqual(back.students[0].flagged[0].why, [{ why: "wrong-yellow", lesson: "MA-Y8-U9-L24", at: "2027-02-10T10:00:00.000Z" }]);
   assert.deepEqual(await s.list(3), before, "the same 4 topics");
   assert.equal((await s.row(3, mine[0])).run, 3, "still 3 in a row");
   // and can add any of them
@@ -330,10 +330,10 @@ test("11. When the due date passes, saved work counts as if handed in (students 
   await s.set(s.c8, L(30), DUE);
   assert.deepEqual([await s.list(1, L(30)), await s.strength(1, `${L(30)}#1`)], [{}, undefined], "nothing before the date");
   s.at(AFTER);
-  assert.deepEqual(await s.list(1, L(30)), { "U9-L30#1": "wrong-yellow" });
+  assert.deepEqual(await s.list(1, L(30)), { "MA-Y8-U9-L30#1": "wrong-yellow" });
   assert.equal(await status(1, L(30)), "complete");
   assert.equal((await s.strength(1, `${L(30)}#1`)).status, "secure", "9 of 11 with the exit ticket");
-  assert.deepEqual(await s.list(2, L(30)), { "U9-L30#1": "exit-missing unfinished-yellow", "U9-L30#2": "exit-missing unfinished-green unfinished-yellow" });
+  assert.deepEqual(await s.list(2, L(30)), { "MA-Y8-U9-L30#1": "exit-missing unfinished-yellow", "MA-Y8-U9-L30#2": "exit-missing unfinished-green unfinished-yellow" });
   assert.equal((await s.strength(2, `${L(30)}#1`)).status, "secure", "only what BB answered, all right");
   assert.deepEqual([await s.list(3, L(31)), await s.strength(3, `${L(31)}#1`)], [{}, undefined], "CC: nothing counts yet");
   // staff still see it wasn't handed in
@@ -341,7 +341,7 @@ test("11. When the due date passes, saved work counts as if handed in (students 
   // later saved work keeps both up to date
   s.at(NEXT_DAY);
   await s.save(2, L(30), { ...EXPECTED, yellow2: "333" });
-  assert.deepEqual(await s.list(2, L(30)), { "U9-L30#2": "wrong-yellow" });
+  assert.deepEqual(await s.list(2, L(30)), { "MA-Y8-U9-L30#2": "wrong-yellow" });
   const lately = (await s.ok("teacher", "/strengths/student", { student: s.id(2), evidence: true })).evidence.filter((e) => e.topic === `${L(30)}#2` && e.source === "lesson");
   assert.deepEqual(lately.map((e) => e.detail), ["2 right first time, 0 after more tries, 0 not yet", "7 right first time, 0 after more tries, 3 not yet"]);
 });
@@ -364,23 +364,23 @@ test("11. It's the work as it stood when the date passed, even if nobody looks u
 test("12. A unit with no questions yet (student DD): kept, hidden, then all at once", async () => {
   s.at("2027-01-20T10:00:00Z");
   await s.levels(6, LEVEL.Expected, 2);
-  for (let i = 1; i <= 3; i++) await s.lesson(`U7-L${i}`);
-  await s.handIn(6, "U7-L1", { ...EXPECTED, yellow1: "133", yellow2: "11.", exitA: "33" });
-  await s.handIn(6, "U7-L2", { ...EXPECTED, yellow1: "133", yellow2: "1..", green1: "133", exitA: "31" });
-  await s.handIn(6, "U7-L3", { ...EXPECTED, yellow1: "133", green1: "133", exitA: "31", "practice green": "33311" });
-  const five = ["U7-L1#1", "U7-L1#2", "U7-L2#1", "U7-L2#2", "U7-L3#1"];
+  for (let i = 1; i <= 3; i++) await s.lesson(`MA-Y8-U7-L${i}`);
+  await s.handIn(6, "MA-Y8-U7-L1", { ...EXPECTED, yellow1: "133", yellow2: "11.", exitA: "33" });
+  await s.handIn(6, "MA-Y8-U7-L2", { ...EXPECTED, yellow1: "133", yellow2: "1..", green1: "133", exitA: "31" });
+  await s.handIn(6, "MA-Y8-U7-L3", { ...EXPECTED, yellow1: "133", green1: "133", exitA: "31", "practice green": "33311" });
+  const five = ["MA-Y8-U7-L1#1", "MA-Y8-U7-L1#2", "MA-Y8-U7-L2#1", "MA-Y8-U7-L2#2", "MA-Y8-U7-L3#1"];
   const seen = await s.ok(6, "/gap/list");
-  assert.ok(!seen.topics.some((x) => x.topic.startsWith("U7")) && seen.hidden === undefined, "DD sees nothing");
+  assert.ok(!seen.topics.some((x) => x.topic.startsWith("MA-Y8-U7")) && seen.hidden === undefined, "DD sees nothing");
   const staff = await s.ok("teacher", "/gap/list", { student: s.id(6) });
   assert.deepEqual(staff.hidden.map((x) => x.topic), five);
   const total = seen.total;
   // February: one put right by finishing the lesson, one back to Secure
   s.at("2027-02-15T10:00:00Z");
-  await s.save(6, "U7-L2", { ...EXPECTED, yellow1: "133", green1: "133", exitA: "31" });
-  await s.ok("teacher", "/strengths/judge", { student: s.id(6), topic: "U7-L3#1", value: "secure" });
+  await s.save(6, "MA-Y8-U7-L2", { ...EXPECTED, yellow1: "133", green1: "133", exitA: "31" });
+  await s.ok("teacher", "/strengths/judge", { student: s.id(6), topic: "MA-Y8-U7-L3#1", value: "secure" });
   s.at("2027-03-01T10:00:00Z");
-  await s.bank("U7", ["U7-L1", "U7-L2", "U7-L3"]);
+  await s.bank("MA-Y8-U7", ["MA-Y8-U7-L1", "MA-Y8-U7-L2", "MA-Y8-U7-L3"]);
   const now = await s.ok(6, "/gap/list");
-  assert.deepEqual(now.topics.map((x) => x.topic).filter((x) => x.startsWith("U7")), five.slice(0, 3), "the 3 still weak appear by themselves");
+  assert.deepEqual(now.topics.map((x) => x.topic).filter((x) => x.startsWith("MA-Y8-U7")), five.slice(0, 3), "the 3 still weak appear by themselves");
   assert.equal(now.total, total + 3, "their true total");
 });

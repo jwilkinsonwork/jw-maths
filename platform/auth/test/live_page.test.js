@@ -27,7 +27,7 @@ afterEach(async () => { for (const l of open.splice(0)) await l.leave(); await l
 after(async () => { await closeBrowsers(); if (t) await t.stop(); });
 
 const value = async (path) => (await liveDb.ref(path).get()).val();
-const at = (cls, what = "") => `${school}/live/${cls}/U1-L1${what && `/${what}`}`;
+const at = (cls, what = "") => `${school}/live/${cls}/MA-Y8-U1-L1${what && `/${what}`}`;
 
 // a page of theirs in the lesson
 async function join(who, more) {
@@ -88,7 +88,7 @@ test("answers and notepads: only for the student who's opened, live as they writ
 });
 
 const LONG = "x".repeat(95_001);
-const save = (who, work, no) => p[who].api("/lesson/save", { lesson: "U1-L1", state: JSON.stringify(work), whiteboard: "", version: "v1", base: no - 1, page: `save-page-${who}`, seq: no });
+const save = (who, work, no) => p[who].api("/lesson/save", { lesson: "MA-Y8-U1-L1", state: JSON.stringify(work), whiteboard: "", version: "v1", base: no - 1, page: `save-page-${who}`, seq: no });
 
 test("a notepad or answers too long to send live: the teacher gets the last saved copy, marked as saved, then the live one once it fits", async () => {
   const one = await save("ada", { code: "acode001xx", ans: { q1: "12" }, np: { exA0: { t: "saved " + LONG, s: [] }, exA1: { t: "short", s: [] } }, npSet: { pen: "#123" } }, 1);
@@ -105,7 +105,7 @@ test("a notepad or answers too long to send live: the teacher gets the last save
   await until(() => seen.length && answers.at(-1)?.saved, "the saved copies");
   assert.deepEqual([seen[0].saved, seen[0].data.t.slice(0, 6), seen[0].data.set, typeof seen[0].savedAt], [true, "saved ", { pen: "#123" }, "string"]);
   assert.equal(answers.at(-1).work.ans.q1, "12");
-  assert.doesNotMatch(JSON.stringify([teacher.asked, seen, answers, (await p.teacher.api("/live/saved", { cls: c8, lesson: "U1-L1", student: "satest001" })).json]), /acode001/, "never their sign-in code");
+  assert.doesNotMatch(JSON.stringify([teacher.asked, seen, answers, (await p.teacher.api("/live/saved", { cls: c8, lesson: "MA-Y8-U1-L1", student: "satest001" })).json]), /acode001/, "never their sign-in code");
   // it goes on asking while it's open, and shows the next save. Nothing is said again when nothing has changed
   await save("ada", { np: { exA0: { t: "saved again " + LONG, s: [] } } }, 2);
   await until(() => seen.at(-1).data.t.startsWith("saved again"), "the next save");
@@ -138,9 +138,9 @@ test("a student whose page can't connect: Live blocked, their last saved work op
   await again.leave();
   // blocked, then closed: the live database can't notice that for itself, so the server says so
   await p.bram.open();
-  await p.bram.api("/live/cant-connect", { lesson: "U1-L1" });
+  await p.bram.api("/live/cant-connect", { lesson: "MA-Y8-U1-L1" });
   await until(() => teacher.list()[0]?.label === "Live blocked", "blocked again");
-  assert.equal((await p.bram.api("/live/close", { lesson: "U1-L1", page: "test-page-0001" })).json.closed, true);
+  assert.equal((await p.bram.api("/live/close", { lesson: "MA-Y8-U1-L1", page: "test-page-0001" })).json.closed, true);
   await until(() => teacher.list()[0]?.label === "Left the lesson", "gone");
 });
 
@@ -273,7 +273,7 @@ test("the walk is turned off while a leader is looking: closed at once, and told
   await until(() => leader.last("closed"), "closed");
   await rest(300);
   assert.equal(leader.said.filter(([w]) => w === "closed").length, 1);
-  assert.equal((await p.leader.api("/live/saved", { cls: c8, lesson: "U1-L1", student: "satest001" })).json.error, "not-your-class");
+  assert.equal((await p.leader.api("/live/saved", { cls: c8, lesson: "MA-Y8-U1-L1", student: "satest001" })).json.error, "not-your-class");
   await p.head.api("/live/settings/change", { values: { leaderWalk: true } });
 });
 
@@ -281,7 +281,7 @@ test("the walk is turned off while a leader is looking: closed at once, and told
 
 test("a student's last saved work: only for staff who may see that class's Live class, and only for a student in it", async () => {
   await save("ada", { ans: { q1: "saved" }, np: { exA0: { t: "ink", s: [] } } }, 3);
-  const ask = (who, more = {}) => p[who].api("/live/saved", { cls: c8, lesson: "U1-L1", student: "satest001", ...more });
+  const ask = (who, more = {}) => p[who].api("/live/saved", { cls: c8, lesson: "MA-Y8-U1-L1", student: "satest001", ...more });
   const no = async (r, error, status = 403) => { const x = await r; assert.deepEqual([x.status, x.json.error, x.json.work], [status, error, undefined]); };
   assert.equal((await ask("teacher")).json.work.ans.q1, "saved");
   for (const who of ["ada", "bram", "kai"]) await no(ask(who), "staff-only"); // their own included: they have /lesson/load
@@ -304,7 +304,7 @@ test("a student's last saved work: only for staff who may see that class's Live 
     await no(ask(who), "not-viewing");
     assert.equal(await p[who].write(at(c8, `viewing/${p[who].id}/a-page-0001`), { at: NOW }), true);
     assert.equal((await ask(who)).json.work.ans.q1, "saved", who);
-    await no(ask(who, { lesson: "U1-L2" }), "not-viewing");
+    await no(ask(who, { lesson: "MA-Y8-U1-L2" }), "not-viewing");
     await no(ask(who, { cls: c7, student: "satest007" }), "not-viewing");
     await p[who].write(at(c8, `viewing/${p[who].id}/a-page-0001`), null);
     await no(ask(who), "not-viewing");
@@ -316,17 +316,17 @@ test("a student's last saved work: only for staff who may see that class's Live 
 });
 
 test("what /live/saved gives: one notepad or everything, from the database or from a file, and nothing when there's nothing", async () => {
-  const ask = async (more = {}) => (await p.teacher.api("/live/saved", { cls: c8, lesson: "U1-L1", student: "satest001", ...more })).json;
+  const ask = async (more = {}) => (await p.teacher.api("/live/saved", { cls: c8, lesson: "MA-Y8-U1-L1", student: "satest001", ...more })).json;
   assert.deepEqual(Object.keys((await ask({ notepad: "exA0" })).notepad), ["t", "s", "set"]);
   for (const notepad of ["never", "constructor", "__proto__"]) assert.equal((await ask({ notepad })).notepad, null);
-  assert.deepEqual(await ask({ lesson: "U1-L3" }), { ok: true, savedAt: null });
+  assert.deepEqual(await ask({ lesson: "MA-Y8-U1-L3" }), { ok: true, savedAt: null });
   const big = "y".repeat(1_100_000); // kept as a file
   assert.equal((await save("ada", { code: "acode001xx", np: { exA0: { t: big, s: [] } } }, 4)).json.saved, true);
   assert.ok((await bucket.getFiles({ prefix: "testa/saves/satest001/" }))[0].length);
   assert.equal((await ask({ notepad: "exA0" })).notepad.t.length, big.length);
   assert.equal((await ask()).work.code, undefined);
   for (const state of ["not json", "[]", "null", '"text"']) {
-    await t.admin.query("update lesson_progress set state = $1, storage_path = null where student_id = 'satest001' and lesson_id = 'U1-L1'", [state]);
+    await t.admin.query("update lesson_progress set state = $1, storage_path = null where student_id = 'satest001' and lesson_id = 'MA-Y8-U1-L1'", [state]);
     assert.deepEqual((await ask()).work, {}, state);
     assert.equal((await ask({ notepad: "exA0" })).notepad, null);
   }

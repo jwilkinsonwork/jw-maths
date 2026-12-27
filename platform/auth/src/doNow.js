@@ -9,6 +9,7 @@ import { classToRead, classTaughtBy } from "./access.js";
 import { settingsFor } from "./settings.js";
 import { lessonId } from "./lessons.js";
 import { namesIn, aboutClass, CLASS_IS, FOR_CLASS, LESSON_CLASS } from "./classes.js";
+import { lessonName } from "./lessonIds.js";
 import { MODES, RETAUGHT, split, lessonsDone, moveOn, candidates, pick, undo, putOnShow } from "./doNowRules.js";
 
 const ms = (d) => (d ? new Date(d).getTime() : 0), date = (v) => (v ? new Date(v) : null);
@@ -37,6 +38,7 @@ export async function tickTags(db, studentId, right) {
 // ---------- making one ----------
 
 const array = (v) => (Array.isArray(v) ? v : []);
+const plainTitle = (title) => (title || "").replace(/\$[^$]*\$/g, "").trim(); // no algebra: the label over a question can't show it
 
 // what the class has done, as today: every student in the class now, with their work from earlier classes, in-progress copies
 // included. Only its own subject, and not what they've done for another class they're in
@@ -72,9 +74,10 @@ async function historyOf(db, classId, lesson, { sets, cycle, now }) {
   const answers = (l, question) => students.map((id) => did.get(`${l} ${id}`)?.[question]).filter(Boolean);
 
   const words = new Map((await db.query(
-    `select q.lesson_id, q.question, q.lesson_title as title, q.label, jsonb_array_length(q.versions) as versions,
-            coalesce(case when i.year_group <> c.year_group then 'Y' || i.year_group || ' ' else '' end || 'U' || i.unit_place || ' L' || i.place, q.lesson_id) as name
-       from do_now_questions q join classes c on c.id = $2 left join lesson_info i on i.id = lower(q.lesson_id) where q.lesson_id = any($1)`, [lessons, classId])).rows.map((r) => [`${r.lesson_id}|${r.question}`, r]));
+    `select q.lesson_id, q.question, q.lesson_title as title, q.label, jsonb_array_length(q.versions) as versions, c.year_group as class_year,
+            case when i.place is not null then jsonb_build_object('unitPlace', i.unit_place, 'place', i.place, 'year', i.year_group) end as place
+       from do_now_questions q join classes c on c.id = $2 left join lesson_info i on i.id = lower(q.lesson_id) where q.lesson_id = any($1)`, [lessons, classId])).rows
+    .map((r) => [`${r.lesson_id}|${r.question}`, { ...r, name: lessonName(r.place, r.class_year, plainTitle(r.title)) }]));
   return { started, results, tags, answers, bank: (src) => words.get(src) };
 }
 
@@ -131,7 +134,7 @@ async function show(db, set, def) {
 // only lessons that are published: a made-up one would count as a lesson the class has opened
 async function realLesson(db, v) {
   const lesson = lessonId(v);
-  if (!(await db.query("select 1 from lessons where id = lower($1)", [lesson])).rows.length) throw new Refused(404, "no-lesson");
+  if (!(await db.query("select 1 from lessons where id = lower($1) and version is not null", [lesson])).rows.length) throw new Refused(404, "no-lesson");
   return lesson;
 }
 

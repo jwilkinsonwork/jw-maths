@@ -8,7 +8,7 @@ import { readBank, saveBank } from "../../db/scripts/do_now_bank.js";
 import { newRecord, addEvidence } from "../src/strengths.js";
 
 let s;
-const L = (n) => `U9-L${n}`, DAY = 864e5, ME = 1;
+const L = (n) => `MA-Y8-U9-L${n}`, DAY = 864e5, ME = 1;
 const KEYS = ["a0-green-0", "a0-yellow-0", "a0-red-0", "a1-green-0", "tp-gold-4", "exA0"];
 const bankOf = (words = "") => Object.fromEntries(Array.from({ length: 40 }, (_, i) => [L(i + 1), { t: `Lesson ${i + 1}`, u: "Unit 9", i: Object.fromEntries(KEYS.map((k) => [k, {
   l: `Question ${k}`, v: [0, 1].map((v) => ({ q: `${L(i + 1)} ${k} v${v}${words}`, a: "7", p: [{ t: "num", v: 7, label: "" }] })),
@@ -17,7 +17,7 @@ const publish = (words) => saveBank(s.t.admin, readBank(bankOf(words)));
 before(async () => {
   s = await gapSchool();
   for (let i = 1; i <= 40; i++) await s.lesson(L(i));
-  await s.bank("U9", Array.from({ length: 40 }, (_, i) => L(i + 1)));
+  await s.bank("MA-Y8-U9", Array.from({ length: 40 }, (_, i) => L(i + 1)));
   await publish();
   await s.t.admin.query("delete from do_now_sets");
   await s.t.admin.query("delete from do_now_cycle");
@@ -28,7 +28,7 @@ before(async () => {
 });
 after(async () => s && s.t.stop());
 
-// work whose Do Now was brought back from earlier lessons: donow("3...", "U9-L1|a0-red-0") got that one wrong
+// work whose Do Now was brought back from earlier lessons: donow("3...", "MA-Y8-U9-L1|a0-red-0") got that one wrong
 const donow = (marks, ...srcs) => ({ ...did({ ...EXPECTED, donow: marks }), ...(srcs.length && { dnSet: { qs: [0, 1, 2, 3].map((i) => (srcs[i] ? { src: srcs[i] } : null)) } }) });
 const doLesson = (n, lesson, work, how = "handIn") => s[how](n, lesson, work.dnSet ? { ...work, dnSet: { lesson, ...work.dnSet } } : work, { raw: true });
 // what the Do Nows have put in the record about a topic: [[marks, out of], ...]
@@ -210,7 +210,7 @@ test("the whole class opens the lesson at once: one Do Now, the same for everyon
   Object.defineProperty(s.clock, "now", { configurable: true, writable: true, value: now });
   for (const g of got) assert.deepEqual(g, got[0]);
   const mine = got[0].qs.find((q) => q?.src === `${L(20)}|a0-green-0`);
-  assert.deepEqual([mine.why, mine.tag, mine.q, mine.a, mine.parts.length], ["mistake", "OUR MISTAKES · U9 L20 Lesson 20", `${L(20)} a0-green-0 v0`, "7", 1]);
+  assert.deepEqual([mine.why, mine.tag, mine.q, mine.a, mine.parts.length], ["mistake", "OUR MISTAKES · Unit 9, Lesson 20: Lesson 20", `${L(20)} a0-green-0 v0`, "7", 1]);
   assert.deepEqual(await s.rows("select count(*)::int as n, max(times_shown) as shown from do_now_cycle where class_id = $1 and question = $2", [s.c8, mine.src]), [{ n: 1, shown: 1 }]);
   assert.equal((await s.rows("select 1 from do_now_sets where class_id = $1 and lesson_id = $2", [s.c8, L(21)])).length, 1);
 });
@@ -258,7 +258,7 @@ test("who can see one: a student only their own class's, a parent nobody's, and 
     await s.no("bAdmin", path, { cls: s.c8, lesson: L(21) }, 403, "not-your-class");
     await s.no("admin", path, { cls: "x", lesson: L(21) }, 403, "not-your-class");
   }
-  await s.no("teacher", "/do-now", { cls: s.c8, lesson: "U9-L99" }, 404, "no-lesson");
+  await s.no("teacher", "/do-now", { cls: s.c8, lesson: "MA-Y8-U9-L99" }, 404, "no-lesson");
   await s.no(1, "/do-now", { lesson: "../x" }, 400, "lesson");
   // school B's class has its own, with nothing of school A's in it
   const b = s.t.data.b.classes.c8.id;
@@ -309,7 +309,7 @@ test("Reteach: still wrong after three Do Nows; ticked off, it leaves the list a
   const view = await s.ok("leader", "/do-now/class", { cls: s.c8 });
   assert.deepEqual(view.reteach.map((q) => [q.question, q.lesson, q.title, q.label, q.pct, q.shown]), [[src, L(30), "Lesson 30", "Question a0-green-0", 100, 3]]);
   await s.no("leader", "/do-now/retaught", { cls: s.c8, question: src }, 403, "not-your-class");
-  await s.no("teacher", "/do-now/retaught", { cls: s.c8, question: "U9-L1|a0-red-0" }, 404, "no-question");
+  await s.no("teacher", "/do-now/retaught", { cls: s.c8, question: "MA-Y8-U9-L1|a0-red-0" }, 404, "no-question");
   assert.deepEqual([(await s.ok("teacher", "/do-now/retaught", { cls: s.c8, question: src })).reteach, (await s.ok("teacher", "/do-now/retaught", { cls: s.c8, question: src })).secured], [[], 1]);
   s.clock.now += 8 * DAY;
   assert.equal((await s.ok("teacher", "/do-now", { cls: s.c8, lesson: L(40) })).qs.find((q) => q?.src === src).why, "check");

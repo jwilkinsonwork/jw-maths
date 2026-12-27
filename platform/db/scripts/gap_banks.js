@@ -2,7 +2,8 @@
 // gap_questions, so the server can choose the questions and mark the answers. Run it every time a unit's page is published:
 // a unit's topics appear on students' lists once it has been loaded. It only reads the pages. Levels go in as 1 Emerging,
 // 2 Expected, 3 Exceeding (the page counts from 0). Questions no longer in a unit's page are taken out. Which page is which
-// unit's, and what the unit is for (subject, key stage, year group), come from platform/db/units.json.
+// unit's, and what the unit is for (subject, key stage, year group), come from platform/db/units.json. The unit, its lessons
+// and its topics go in under their ids here, from platform/db/lesson_ids.json.
 //
 //   DATABASE_URL=... node scripts/gap_banks.js [--only u5]
 //
@@ -12,12 +13,13 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import pg from "pg";
 import { claimedBy, onlyItsLessons, readUnits, saveUnits } from "./units.js";
+import { readNames, idFor } from "./names.js";
 
 const DIST = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "dist");
 const KINDS = ["num", "yn", "choice", "ratio", "ex"]; // the kinds of answer the server can mark (platform/auth/src/gapMarking.js)
 
 // one unit's page -> { unit, topics: [{ id, lesson, title, types, slots, preview, questions: [...] }] }
-export function readBank(html) {
+export function readBank(html, names = readNames()) {
   const start = html.indexOf('id="bank">');
   if (start < 0) throw new Error("no question bank in the page");
   const b = JSON.parse(html.slice(start + 'id="bank">'.length, html.lastIndexOf("</script>")));
@@ -32,14 +34,15 @@ export function readBank(html) {
       return { id: q.k, level: q.lv + 1, type: q.t >= 0 ? q.t : null, question: q.q, svg: q.svg || null, parts: q.p, answer: q.a || null, how: q.h || null };
     });
     for (const level of [1, 2, 3]) if (!questions.some((q) => q.level === level)) throw new Error(`${s.id}: no questions at level ${level}`);
-    return { id: s.id, lesson: s.lesson, title: s.name, types: s.types || [], slots: s.slot || {}, preview: s.preview || [], questions };
+    const lesson = idFor(names, s.lesson);
+    return { id: `${lesson}#${s.o}`, lesson, title: s.name, types: s.types || [], slots: s.slot || {}, preview: s.preview || [], questions };
   });
-  return { unit: b.unit, topics };
+  return { unit: idFor(names, b.unit, "unit"), topics };
 }
 
 export function readBanks({ dist = DIST, only = null } = {}) {
-  const files = JSON.parse(readFileSync(path.join(dist, "manifest.json"), "utf8")).files;
-  return claimedBy("gap", files, only).map(({ page, unit }) => {
+  const files = JSON.parse(readFileSync(path.join(dist, "manifest.json"), "utf8")).files, names = readNames(); // only: units, by today's names or their ids
+  return claimedBy("gap", files, only?.map((x) => names.unit(x) ?? x)).map(({ page, unit }) => {
     const b = readBank(readFileSync(path.join(dist, files[page].file), "utf8"));
     if (b.unit !== unit) throw new Error(`${page} holds ${b.unit}'s questions, but units.json says it's ${unit}'s`);
     return b;

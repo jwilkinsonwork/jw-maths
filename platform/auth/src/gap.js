@@ -36,7 +36,7 @@ const show = (topic, g, gapLevel, info) => ({
 //   { subject, subjects: [{ id, name, level, off, total }], level, off, total, topics: [{ topic, lesson, title, level, reached, run, cleared, answered, right, preview, addedAt, why }] }
 //   subjects: every subject they have, with the same three for each, so the page can offer the others.
 //   total: topics still to clear. A cleared one stays in topics until the student removes it.
-//   why: what put it there, [{ why, lesson, at }], so they know what to fix (J, 25 Dec 2026): exit-wrong and U5-L3, say.
+//   why: what put it there, [{ why, lesson, at }], so they know what to fix (J, 25 Dec 2026): exit-wrong and MA-Y8-U5-L3, say.
 //   off: Mind the Gap is switched off for them. The student then sees nothing; staff still see the list, which is paused.
 //   A parent sees their child's list exactly as the child does, and can't change anything (J, 25 Dec 2026).
 //   Staff also get hidden: weak topics in units with no questions yet.

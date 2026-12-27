@@ -46,21 +46,23 @@ Subject-neutral platform (J, 26 Dec 2026). Long-term, SucceedEd will cover maths
 **What J decided after the audit** (27 Dec 2026). Five fixes, built as one pull request before step 5 part 3c:
 1. **Units say what they're for.** Each unit has a subject, key stage, year group, tier, and exam boards with their specifications. Lessons, topics and L.O.s, Mind the Gap banks and unit tests belong to a unit and take these from it. **One lesson can belong to several exam boards.**
 2. **Classes say what they are:** subject, key stage, year group, exam board and specification, tier. The key stage is stored, never worked out, because some schools start GCSE in Year 9. Two classes can have the same name in different subjects. The import labels today's classes as maths, works the key stage out once from the year (7–9 KS3, 10–11 KS4, 12–13 KS5), and lists any class whose name gives no year.
-3. **A lesson's ID is only a name.** The platform never reads a unit, year or subject out of one; it looks them up. IDs can be up to 40 characters. Today's IDs keep working.
+3. **A lesson's ID is only a name.** The platform never reads a unit, year or subject out of one; it looks them up. IDs can be up to 40 characters. Today's IDs keep working (until the new lesson IDs, below: the server now refuses them).
 4. **A student can be in any number of classes, in any subject,** such as 8X2 and a maths group (J's change to the plan, which had one class for each subject). **Each class keeps its own due dates, live view and settings.**
 5. **Lists of topics and totals say which subject** each one belongs to.
 
 - **Levels are separate for each subject.** A student has both levels (`level` and `gap_level`) once for each subject they do.
 - **Tier is a label, and never part of a lesson ID.** A lesson can be Foundation, Higher or both. In a shared lesson, single questions or sections can be marked Higher-only, so a Foundation class doesn't see them. Each class has its tier, such as 11X1 Higher. A student can move between tiers and their history doesn't change. **Only the fields are built now:** nothing chooses or hides questions by tier yet.
 - **Combined and Separate science** work the same way.
-- **Lesson IDs: one format for every subject, maths included,** such as `MA-Y8-U5-L1`, `MA-Y7-U6-L1` and `SCI-Y7-U6-L1`. Nothing is renamed in today's system (`Code.gs`, `dist/`, the Drive files, the lessons chat's files), because current students depend on it. The new platform will use the new IDs, and the import will change each old ID to its new one at switch-over, so all history carries over. Question IDs inside lessons stay as they are. **J read the report and said yes** (27 Dec 2026). It's built straight after part 3c, as its own pull request:
+- **Lesson IDs: one format for every subject, maths included,** such as `MA-Y8-U5-L1`, `MA-Y7-U6-L1` and `SCI-Y7-U6-L1`. Nothing is renamed in today's system (`Code.gs`, `dist/`, the Drive files, the lessons chat's files), because current students depend on it. The new platform will use the new IDs, and the import will change each old ID to its new one at switch-over, so all history carries over. Question IDs inside lessons stay as they are. **J read the report and said yes** (27 Dec 2026). Built the same day, straight after part 3c, as its own pull request:
   - One fixed list gives each old name and its new one. **The import stops, and saves nothing, if it meets a lesson name that isn't on the list.** It changes the names inside saved work, tests, Do Nows and settings as well.
-  - It must be built before the first real import, and the 129 Unit 5 Do Now questions with the wrong year's names must be corrected first.
+  - It had to be built before the first real import.
+  - *Correction (27 Dec 2026):* the plan said 129 Unit 5 Do Now questions had the wrong year's names, and that the import had to wait for them. **It's 8, one in each Unit 5 lesson.** 129 is every Do Now question from a Year 7 lesson; the other 121 have no name yet. No student's record holds the 8, so the import doesn't wait for them. The lessons chat still corrects them.
   - **An ID never changes.** If a `MA-Y10-U3-L2` lesson is later taught in Year 11, only its year label changes.
   - **Students and teachers see "Unit 5, Lesson 1", alongside the lesson's title.** The full ID stays behind the scenes.
   - **A lesson from another year shows its year,** only when it isn't the class's own year: "Year 7, Unit 6, Lesson 1" in 8X2's Do Now.
   - Books already handed in stay as they were, with the old name printed in them. The published pages keep their file names.
-  - What the lessons chat changes is in `platform/auth/README.md`, "New lesson IDs".
+  - What the lessons chat changes is in `platform/auth/README.md`, "New lesson IDs". How it works is in `platform/db/README.md`, "Lesson IDs".
+  - What the plan left open is under "Open", to confirm.
 - **Later, not now** (the audit's list, each when it's needed): section types and what counts as complete; other kinds of answer (units, words, long answers); marks out of more than 1 (step 9); grades and level names; "5 in a row" and three question levels in Mind the Gap; the unit test plan (15 questions, 30 minutes, calculator from Year 10); settings for one subject; which subjects a leader, or a teacher of another subject, can see and change (before a second subject goes live); schools that buy only some subjects (step 7); saving virtual practicals.
 
 **A student in more than one class for a subject** (J, 27 Dec 2026). Example: Student A is in 8X2 and the Maths group.
@@ -429,7 +431,7 @@ What each level needs. Each rule belongs to a type of lesson section and is writ
 - A student who isn't in a class gets the lesson's own four questions.
 - A misconception tag given after the student's answer stays open until they next get that question right.
 
-*Lessons chat* (J, 25 Dec 2026): it will correct the Year 7 lesson names in Unit 5's Do Now map before it adds the L.O. tags ("Y7 U6 L1" is stored as `U6-L1`, which is a Year 8 lesson; it needs `Y7-U6-L1`). What the lesson pages need is in `platform/auth/README.md`.
+*Lessons chat* (J, 25 Dec 2026): it will correct the 8 Year 7 lesson names in Unit 5's Do Now maps before it adds the L.O. tags ("Y7 U6 L1" is stored as `U6-L1`, which is a Year 8 lesson; it needs `Y7-U6-L1`). What the lesson pages need is in `platform/auth/README.md`.
 
 ## 25 Dec 2026: build step 5, live lessons
 Firebase Realtime Database in Belgium, tested on emulators only. Today's `jw-maths-live` isn't touched. Built in four parts (J OKed part 1; each later part gets its own questions and plan first):
@@ -665,6 +667,10 @@ Open questions for J:
 4. Can adapted versions be shared within a school? (Across schools brings moderation and ownership problems, so not early on.)
 
 ## Open (not decided)
+- **Lesson IDs: three details to confirm** (27 Dec 2026; built as recommended).
+  1. **The early Unit 4 lessons.** Today's first lessons were saved as just "L9" to "L12", in a unit called "Year 8 · Linear graphs". Built: they're Year 8 Unit 4, Lessons 9 to 12 (`MA-Y8-U4-L9`), as their titles match. If that's wrong, their history would sit under the wrong lesson.
+  2. **The wording.** Built: "Unit 5, Lesson 1: Rounding", with a colon before the title. Do Now labels brought over by the import are reworded the same way.
+  3. **A class with no year in its name,** such as a Maths group. Built: every lesson shows its year there, "Year 8, Unit 5, Lesson 1", because there's no year of its own to compare with.
 - **Before the live project is used: an account for each scheduled job** (J, 26 Dec 2026). On ks-learn-dev the jobs ran as Google's default compute account, which has wide permissions over the project by default. Each job should get its own account, with only what it needs. Part 2 adds a third job, and part 3c a fourth.
 - **Once PostgreSQL is on ks-learn-dev: check the every-minute jobs' real work** (J, 26 Dec 2026). One removes the live passes of people whose access has changed. Another, from part 2, notices taught lessons. The third, from part 3c, saves any marking that a teacher's page didn't.
 - **Teacher-adaptable lessons:** four questions for J, and the recommended approach to confirm. They're under "Ideas for later".

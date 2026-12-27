@@ -34,7 +34,7 @@ before(async () => {
 afterEach(async () => { shift = 0; for (const l of open.splice(0)) await l.leave(); await liveDb.ref("schools").set(null); await t.admin.query("delete from live_passes"); });
 after(async () => { await closeBrowsers(); if (t) await t.stop(); });
 
-const at = (cls, what = "") => `schools/testa/${dayOf(Date.now() + shift)}/live/${cls}/U1-L1${what && `/${what}`}`;
+const at = (cls, what = "") => `schools/testa/${dayOf(Date.now() + shift)}/live/${cls}/MA-Y8-U1-L1${what && `/${what}`}`;
 const value = async (path) => (await liveDb.ref(path).get()).val();
 const doing = (more) => ({ vis: "visible", focus: true, idle: 0, sec: "Practice", r: "0", w: "0", np: {}, help: null, ...more });
 const student = (who, more = {}) => join(who, { doing: doing(), ...more });
@@ -490,12 +490,12 @@ test("opening a student's notepad on their screen: theirs only, once, and not tw
 test("switching the Do Now: that class's open pages are told at once, and the change is saved even if the live database is out of reach", async () => {
   const [ada, gia, kai] = [await student("ada"), await student("gia"), await student("kai")];
   await until(() => ada.last("connected") && gia.last("connected") && kai.last("connected"), "in");
-  const change = async (who, body) => p[who].api("/do-now/change", { cls: c8, lesson: "U1-L1", mode: "mix", ...body });
+  const change = async (who, body) => p[who].api("/do-now/change", { cls: c8, lesson: "MA-Y8-U1-L1", mode: "mix", ...body });
   const r = await change("teacher");
   assert.equal(r.status, 200, JSON.stringify(r.json));
   await until(() => ada.last("do-now"), "Ada's page is told");
   assert.equal(ada.last("do-now"), r.json.made, "which one it is, as /do-now gives it");
-  assert.equal((await p.ada.api("/do-now", { lesson: "U1-L1" })).json.made, r.json.made);
+  assert.equal((await p.ada.api("/do-now", { lesson: "MA-Y8-U1-L1" })).json.made, r.json.made);
   await settled();
   assert.deepEqual([gia.count("do-now"), kai.count("do-now"), ada.count("do-now")], [0, 0, 1]);
   assert.deepEqual([(await change("leader")).status, (await change("teacherB")).status], [403, 403]);
@@ -630,7 +630,7 @@ test("a Live blocked student: the answers shown to their class come with their n
   const [ada, bram, gia, teacher] = [await student("ada", { broken: true }), await student("bram"), await student("gia", { broken: true }), await staff("teacher", c8, c7)];
   await until(() => ada.last("cant-connect") && gia.last("cant-connect") && teacher.last("class", c7), "two can't connect");
   let n = 0;
-  const save = async (l, who, lesson = "U1-L1") => { const r = (await p[who].api("/lesson/save", { lesson, state: JSON.stringify({ n: ++n }), whiteboard: "", version: "v1", base: 0, page: `page-${who}-0001`, seq: n })).json; l.fromSave(r); return r; };
+  const save = async (l, who, lesson = "MA-Y8-U1-L1") => { const r = (await p[who].api("/lesson/save", { lesson, state: JSON.stringify({ n: ++n }), whiteboard: "", version: "v1", base: 0, page: `page-${who}-0001`, seq: n })).json; l.fromSave(r); return r; };
   await teacher.show("q3", true, c8); await teacher.show("Lq4", true, c8);
   await until(() => answersOn(bram).length === 2, "Bram, who's connected, sees them at once"); await settled();
   assert.deepEqual(answersOn(ada), [], "Ada hasn't saved yet");

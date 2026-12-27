@@ -59,7 +59,7 @@ test("the message about steps: the same group and words as today", () => {
   for (let i = 0; i < 4000; i++) {
     const easy = random(), gap = random() * 0.8, tests = Array.from({ length: Math.floor(random() * 5) }, () => ({ dg: Array.from({ length: Math.floor(random() * 15) }, () => {
       const v = ["s", "p", ""][Math.floor(random() * 3)], ok = random() < (v === "p" ? easy - gap : easy) ? 1 : 0;
-      return ["medium", v, ok, v === "s" && !ok ? steps[Math.floor(random() ** 3 * 3)] : "", "U5-L1|0-yellow-0"];
+      return ["medium", v, ok, v === "s" && !ok ? steps[Math.floor(random() ** 3 * 3)] : "", "MA-Y8-U5-L1|0-yellow-0"];
     }) }));
     const ours = groupOf(tests.map((t) => t.dg)), theirs = page.diagGroup(tests);
     assert.deepEqual(ours, { group: theirs.g, title: theirs.title, text: theirs.text, stepped: Math.round(theirs.sr * 100), plain: Math.round(theirs.pr * 100), step: theirs.step ?? null });
@@ -71,14 +71,14 @@ test("the message about steps: the same group and words as today", () => {
 test("a page the server couldn't mark isn't loaded", () => {
   const html = (b) => `<script type="application/json" id="bank">${JSON.stringify(b)}</script>`;
   const q = { s: "0-green-0", lo: 1, q: "1 + 1", p: [{ t: "num", v: 2 }], a: "2", m: 1, mk: "all", ao: "F" };
-  const bank = (...qs) => html({ unit: "u9", lessons: { "U9-L1": { id: "U9-L1", objectives: ["Add", "Subtract"], easy: qs } }, cross: [] });
+  const bank = (...qs) => html({ unit: "MA-Y8-U9", lessons: { "MA-Y8-U9-L1": { id: "MA-Y8-U9-L1", objectives: ["Add", "Subtract"], easy: qs } }, cross: [] });
   const sp = [{ t: "num", v: 1, l: "First" }, { t: "num", v: 2, l: "Answer" }];
   assert.equal(readBank(bank(q)).questions.length, 1);
-  assert.deepEqual(readBank(bank({ ...q, lo: 3 }, { ...q, lo: 0, s: "x" })).noObjective, ["U9-L1|0-green-0", "U9-L1|x"], "an L.O. the lesson hasn't got is none at all");
+  assert.deepEqual(readBank(bank({ ...q, lo: 3 }, { ...q, lo: 0, s: "x" })).noObjective, ["MA-Y8-U9-L1|0-green-0", "MA-Y8-U9-L1|x"], "an L.O. the lesson hasn't got is none at all");
   assert.equal(new Set(readBank(bank(q, q, q)).questions.map((x) => x.id)).size, 3, "the same question three times is three questions");
   for (const [bad, why] of [[{ ...q, p: [{ t: "drawing", v: 1 }] }, /can't mark/], [{ ...q, p: [{ t: "num" }] }, /can't mark/], [{ ...q, p: [] }, /no answer/], [{ ...q, m: 0 }, /no marks/], [{ ...q, mk: "some" }, /marked "some"/],
     [{ ...q, sp, m: 3 }, /steps and marks/], [{ ...q, sp, m: 2, fx: "alert(1)" }, /can't read/], [{ ...q, mk: "each", m: 2 }, /parts and marks/], [{ ...q, mk: "dep", d: 5 }, /parts and marks/]]) assert.throws(() => readBank(bank(bad)), why, JSON.stringify(bad));
   assert.throws(() => readBank(bank(q, { ...q, sp, m: 2 })), /some of this kind have steps/);
-  assert.throws(() => readBank(html({ unit: "u9", lessons: { "U8/L1": { easy: [q] } } })), /a lesson called U8\/L1/);
-  assert.throws(() => readBank(html({ unit: "u9", lessons: {}, cross: [q] })), /doesn't say which lessons/);
+  assert.throws(() => readBank(html({ unit: "MA-Y8-U9", lessons: { "U8/L1": { easy: [q] } } })), /U8\/L1 isn't in lesson_ids.json/);
+  assert.throws(() => readBank(html({ unit: "MA-Y8-U9", lessons: {}, cross: [q] })), /doesn't say which lessons/);
 });

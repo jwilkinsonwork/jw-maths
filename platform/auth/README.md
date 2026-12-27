@@ -44,19 +44,34 @@ Decisions: `platform/DECISIONS.md`, "26 Dec 2026: subject-neutral platform".
 - **The class a lesson belongs to** is the one the student last opened it for, else one that has set it or been taught it, else the one they joined last. Its settings, Do Now and live lesson apply, and work is handed in to it. The rule is in the database (`lesson_classes`).
 - **`cls` is optional when a student opens a lesson** (`/lesson/load`, `/live/open`). The page sends it when it knows, for example from a class's list of lessons. One they aren't in is as good as not sent.
 - **Levels are for each subject** (`student_levels`). A topic's or a lesson's subject comes from `subject_for`, never from its id.
-- **An id is only a name,** up to 40 letters, digits and hyphens. The unit, its number, the lesson's place in it, the subject and the year are looked up (`lesson_info`).
+- **An id is only a name,** in one form for every subject: `MA-Y8-U5-L1`. The unit, its number, the lesson's place in it, the subject and the year are looked up (`lesson_info`).
 - Every report on a class gives `cls` as `{ id, name, subject, keyStage, yearGroup, specification, tier, scienceRoute }`. `specification` is `{ id, examBoard, name, code }`, or null below GCSE. Two classes can share a name, so a list has to show the subject too.
 
 ## New lesson IDs
-Decisions: `platform/DECISIONS.md`, "Lesson IDs". **Agreed, and built straight after step 5 part 3c.** On the new platform, `U5-L1` becomes `MA-Y8-U5-L1`. Nothing on today's site changes.
+Decisions: `platform/DECISIONS.md`, "Lesson IDs". Built 27 Dec 2026. On the new platform, `U5-L1` is `MA-Y8-U5-L1`, a topic is `MA-Y8-U5-L1#1`, a unit is `MA-Y8-U5`, and a Do Now question is `MA-Y8-U5-L1|a0-green-1`. Nothing on today's site changes.
+- `platform/db/lesson_ids.json` is the fixed list: today's name, then the new ID. The import, the loaders and the testing site all use it (`platform/db/README.md`, "Lesson IDs").
+- `src/lessonIds.js` holds the form of an ID, and `lessonName`: what people see. **Replies carry the ID as data, never in words.** A screen that names a lesson (step 6) uses `lessonName`, with the numbers, year and title from `lesson_info`.
+- The server refuses any ID that isn't in the new form, such as `U5-L1` (400 `lesson` or `unit`). Work saved under an old name would never be found again.
 
 **What the lesson pages need** (lessons chat; for the new platform's pages, nothing on today's)
-- **Send the new ID to the server** in place of `L.id`, in every request. `platform/hosting/build_site.py` will put it on each page, beside `lesson-version`, with the unit's number and the lesson's number. The exact tags will be listed here once they're built.
+- **Send the new ID to the server** in place of `L.id`, in every request, and the new unit ID in place of `U5`. `platform/hosting/build_site.py` puts them on each page, straight after `<head>`:
+
+| Tag | Example | On |
+|---|---|---|
+| `<meta name="lesson-version">` | `0212ade28206` | every page |
+| `<meta name="lesson-id">` | `MA-Y8-U5-L1` | lessons |
+| `<meta name="lesson-number">` | `1` | lessons |
+| `<meta name="unit-id">` | `MA-Y8-U5` | lessons, unit tests, Mind the Gap |
+| `<meta name="unit-number">` | `5` | the same |
+| `<meta name="year-group">` | `8` | the same: the lesson's own year |
+
+  With no `lesson-id`, the page isn't on the list yet: it can be looked at, but nothing can be saved.
 - **Use the new ID wherever the page compares lessons,** such as `state.dnSet.lesson` in the Do Now.
-- **Show "Unit 5, Lesson 1" alongside the lesson's title** wherever the page shows `L.id` today: about 19 places in `lesson.html`, including the first slide, the hand-in sheet and the printouts. Never show the full ID. A lesson that isn't from the class's own year shows its year as well: "Year 7, Unit 6, Lesson 1".
+- **Show "Unit 5, Lesson 1" alongside the lesson's title** wherever the page shows `L.id` today: about 19 places in `lesson.html`, including the browser tab, the first slide, the hand-in sheet and the printouts. Never show the full ID. A lesson that isn't from the class's own year shows its year as well: "Year 7, Unit 6, Lesson 1".
 - **Never work anything out from an ID.** Today `UNIT` in `lesson.html` reads the unit from the start of it, so every new ID would give "Unit". `pid` and `unitRank` in `home.js` drop the year and subject, so they'd take `SCI-Y7-U6-L1` for Year 8 maths's `U6-L1`.
-- **Link to lessons by the new address,** `/lessons/ma-y8-u5-l1`.
-- **Before the import:** correct the 129 Unit 5 Do Now questions that name the wrong year's lessons (the Year 7 names, under "The strengths record", below).
+- **Link to lessons by the new address,** `/lessons/ma-y8-u5-l1`, and to a unit's questions by `/lessons/ma-y8-u5-test` and `/lessons/ma-y8-u5-gap`.
+- **Before publishing a new lesson for the new platform,** ask for its line in `lesson_ids.json` (and, for a new unit, `units.json`). Until it has one, it can't be loaded, and the question loaders stop with a message naming it.
+- **Correct 8 Do Now questions that name the wrong year's lesson,** one in each Unit 5 lesson (the Year 7 names, under "The strengths record", below). It doesn't hold up the import: no student's record holds them.
 - **Don't change** file names, `L.id` in the lesson files, question IDs, or the topic names in `gapMap` and the banks. The platform's loaders change those as they read them.
 - **Until the switch-over, don't publish a Year 7 lesson or another subject on today's site under a unit and lesson number that Year 8 maths already uses.** For the reason above, its home page would mix the two up.
 
@@ -137,7 +152,7 @@ The rules are one table in `src/completion.js` (`NEEDED`), by type of section. W
 - Show `need` from loading and saving, in place of the page's own `CAT_RULES`. Today the rules are copied in four places: `Code.gs`, `lesson.html`, `home.js` and `outstanding.js`.
 
 ## The strengths record, Mind the Gap and due dates (step 4, part 4)
-Decisions: `platform/DECISIONS.md`, "How part 4 works". A topic is one L.O. of one lesson, such as `U5-L8#1`.
+Decisions: `platform/DECISIONS.md`, "How part 4 works". A topic is one L.O. of one lesson, such as `MA-Y8-U5-L8#1`.
 
 | Request | Who | Sends | Gets |
 |---|---|---|---|
@@ -156,7 +171,7 @@ Decisions: `platform/DECISIONS.md`, "How part 4 works". A topic is one L.O. of o
 | `POST /api/due/class`, `/due/change` | as `/gap/class`; to change, the class's teachers and the school admin | `cls`, `lessons`; `lesson`, `due` (a time, or null for none) | the class's dates |
 
 - **Parents** see their child's list and statuses exactly as the child does, and can't change anything.
-- `why` is a list of `{ why, lesson, at }`. The screen puts it into words (J's example: "wrong exit ticket, U5-L3"). `why` is one of: `exit-wrong`, `exit-missing`, `wrong-green`, `wrong-yellow`, `wrong-red`, `unfinished-green`, `unfinished-yellow`, `unfinished-red`, `donow:<lesson>` or `test:<id>`.
+- `why` is a list of `{ why, lesson, at }`. The screen puts it into words, such as "wrong exit ticket, Unit 5, Lesson 3". `why` is one of: `exit-wrong`, `exit-missing`, `wrong-green`, `wrong-yellow`, `wrong-red`, `unfinished-green`, `unfinished-yellow`, `unfinished-red`, `donow:<lesson>` or `test:<id>`.
 - **When work is checked:** at the hand-in or when the due date passes, whichever is first, then at every save. No job runs at the due date. The check is made, as at that moment, before the next save replaces the work and before anyone reads a list or a record.
 - **`schools.due_checks_from` must be set at the switch-over.** While it's empty, no work is checked at a due date, only at a hand-in. Dates before it are never acted on.
 - **After every publish,** run `platform/db/scripts/lesson_catalogue.js`, `gap_banks.js`, `test_banks.js` and `do_now_bank.js`. Work from a version that isn't in the catalogue is saved, and checked once the version is there. A unit's hidden topics appear once its questions are loaded.
@@ -168,8 +183,8 @@ Decisions: `platform/DECISIONS.md`, "How part 4 works". A topic is one L.O. of o
 
 **What the lesson pages need** (lessons chat)
 - Beside the due date: "Due [date]. Your work will be checked then, even if you haven't handed it in."
-- An L.O. on each built-in Do Now question, in the lesson's `gapMap.dn`: `["U4-L12#1", 0]` (the topic, then the kind of question, or -1). `#0` names no L.O., so a wrong answer can't send anyone or count in strengths. 11 of the 432 have one now.
-- **Before that, the Year 7 names** (J, 25 Dec 2026): in Unit 5's map, 129 questions from Year 7 lessons have Year 8 names. "Y7 U6 L1 Algebraic expressions" is `U6-L1`, which is Year 8's "Parts and wholes". They need `Y7-U6-L1`. The server already accepts that; those topics stay hidden until they have Mind the Gap questions.
+- An L.O. on each built-in Do Now question, in the lesson's `gapMap.dn`: `["U4-L12#1", 0]` (the topic by today's name, which the loader changes, then the kind of question, or -1). `#0` names no L.O., so a wrong answer can't send anyone or count in strengths. 11 of the 432 have one now.
+- **Before that, the Year 7 names** (J, 25 Dec 2026; the number corrected 27 Dec 2026): 129 of the built-in Do Now questions come from Year 7 lessons. 8 of them have a Year 8 name, one in each Unit 5 lesson: "Y7 U6 L1 Algebraic expressions" is `U6-L1`, which is Year 8's "Parts and wholes". They need `Y7-U6-L1`. The other 121 have no name yet. Give those Year 7 names too, never Year 8 ones. Those topics stay hidden until they have Mind the Gap questions.
 
 ## Unit tests (step 4, part 5)
 Decisions: `platform/DECISIONS.md`, "How part 5 works". All addresses start `/api/test`.
@@ -214,7 +229,7 @@ Decisions: `platform/DECISIONS.md`, "How part 5 works". All addresses start `/ap
 - The staff page's Unit tests tab uses `/class`, `/student` and `/attempt`, with "topics still to clear" in place of "Mistakes revised", and "Started Tue 10:05, not finished" for an open test.
 
 ## Do Now for each class (step 4, part 6)
-Decisions: `platform/DECISIONS.md`, "How part 6 works". A question is `U5-L3|a0-green-1`: its lesson, then its id there.
+Decisions: `platform/DECISIONS.md`, "How part 6 works". A question is `MA-Y8-U5-L3|a0-green-1`: its lesson, then its id there.
 
 | Request | Who | Sends | Gets |
 |---|---|---|---|
@@ -395,7 +410,7 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm run smoke
   - Levels, Mind the Gap, strengths, unit tests and the book are kept apart by subject.
   - The live lesson asks which class only when it could be more than one. The student's pass covers only the classes they've opened a lesson for, and goes when they leave one.
   - Moving from a Higher class to a Foundation one changes nothing they've done.
-  - Ids like `MA-Y8-U5-L1` and `SCI-Y7-U6-L1` work everywhere.
+  - Ids like `MA-Y8-U5-L1` and `SCI-Y7-U6-L1` work everywhere, and today's names (`U5-L1`) are refused.
 - **The school comes from the account, never the request** (`requests.test.js`).
   - A student, parent or staff member of one school names another school, student or role in the body, the query and the headers.
   - Every query still runs with their own school and account, and a write lands in their own school.

@@ -55,7 +55,7 @@ export async function closeBrowsers() {
 // Pages with the live code (public/live.js), its timings shortened. p: the people. open: every page opened is added, to be left
 // afterwards. more: anything of Firebase's to change for one page. shift: how far ahead the test's clock is, in milliseconds
 export const QUICK = { patience: 400, heartbeat: 300, rest: 60, redraw: 20, again: 250, names: 100, spread: 20, ink: 30, saving: 60 };
-export const pagesOf = ({ p, open, joinLive, firebase, shift = () => 0 }) => async (who, { classes, cls, doing, times = {}, broken = false, view, kept, lesson = "U1-L1", leaving, more = {} } = {}) => {
+export const pagesOf = ({ p, open, joinLive, firebase, shift = () => 0 }) => async (who, { classes, cls, doing, times = {}, broken = false, view, kept, lesson = "MA-Y8-U1-L1", leaving, more = {} } = {}) => {
   const b = await p[who].browser(), said = [], asked = [], ahead = shift();
   if (broken) b.leave(); // it can't reach the live database
   const post = async (path, body) => { asked.push([path, { ...body }]); return (await p[who].api(path.replace("/api", ""), body)).json; };
@@ -77,7 +77,7 @@ export function peopleOf(t) {
     return {
       token, ...more,
       api,
-      open: async (body = {}) => (await api("/live/open", { lesson: "U1-L1", page: "test-page-0001", ...body })),
+      open: async (body = {}) => (await api("/live/open", { lesson: "MA-Y8-U1-L1", page: "test-page-0001", ...body })),
       read: (path) => may(token, "GET", path),
       write: (path, value) => may(token, value === null ? "DELETE" : "PUT", path, value),
     };

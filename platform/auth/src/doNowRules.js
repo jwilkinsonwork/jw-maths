@@ -2,7 +2,7 @@
 // database here: doNow.js loads and saves. Decisions: platform/DECISIONS.md, "How part 6 works". The rules are today's
 // (Code.gs, dnMake and the functions around it); test/do_now_codegs.test.js runs both side by side.
 //
-// A question is known by its lesson and its id there: "U5-L3|a0-green-1". Times are in milliseconds.
+// A question is known by its lesson and its id there: "MA-Y8-U5-L3|a0-green-1". Times are in milliseconds.
 //   cycle: Map(question -> { status, shown, last, pct, next, title, label }), as do_now_cycle
 //   sets: [{ lesson, made, questions, checked }], every Do Now the class has had, as do_now_sets
 // What changes is marked changed: true, to be saved.
@@ -63,7 +63,7 @@ export const lessonsDone = (started, lesson, now) => [...started].filter(([l, at
 // started: Map(lesson -> when the class did it), only lessons that are in the bank
 // results: Map(lesson -> each student's latest results for it, [[question, 1 | 2 | 3], ...])
 // tags: [{ lesson, question, at }], every misconception tag still open in the class
-// bank(question): { title, label, versions: how many, name: the lesson's place, as "U5 L3" }, or undefined if it isn't in the bank
+// bank(question): { title, label, versions: how many, name: the lesson, as people see it: "Unit 5, Lesson 3: Rounding" }, or undefined if it isn't in the bank
 // -> { list: [{ src, lesson, why, pct, tags }], best first, last: the class's last lesson, started: with tagged lessons added }
 export function candidates({ sets, cycle, started, results, tags, bank }, lesson, { now, threshold }) {
   const done = lessonsDone(started, lesson, now), recent = new Set(done.slice(0, RECENT)), found = new Map(), dated = new Map(started);
@@ -125,8 +125,6 @@ export function pick(mode, { list, last, started }, now) {
 
 // ---------- making one ----------
 
-const lessonName = (name, title) => `${name}${title ? ` ${title.replace(/\$[^$]*\$/g, "").trim()}` : ""}`;
-
 // A Do Now that's being switched: the questions it had go back to how they were in the cycle
 export function undo({ cycle }, set) {
   for (const q of set?.questions || []) if (q?.src && q.was && !q.ev) put(cycle, q.src, { status: q.was.st || null, shown: q.was.shown, last: q.was.last, next: q.was.next });
@@ -138,7 +136,7 @@ export function putOnShow({ cycle, bank }, mode, picked, now) {
     const was = cycle.get(x.src), { title, label, versions, name } = bank(x.src), shown = was?.shown || 0;
     put(cycle, x.src, { status: x.why === "check" ? "Checking" : "Showing", shown: shown + 1, last: now, pct: was?.pct ?? x.pct, next: 0, title, label });
     return {
-      src: x.src, why: x.why, ver: Math.min(shown, versions - 1), tag: `${mode === "mix" ? MIX[i][0] : WHY[x.why]} · ${lessonName(name, title)}`,
+      src: x.src, why: x.why, ver: Math.min(shown, versions - 1), tag: `${mode === "mix" ? MIX[i][0] : WHY[x.why]} · ${name}`,
       was: { st: was?.status || "", shown, last: was?.last || 0, next: was?.next || 0 },
     };
   });

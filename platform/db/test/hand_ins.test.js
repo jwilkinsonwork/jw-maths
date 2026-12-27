@@ -37,13 +37,13 @@ test("it goes with its student, whoever deletes them", async () => {
 
 test("the same id counts once per student and lesson; a hand-in needs its version, answers and book page", async () => {
   const add = (x) => {
-    const row = { school_id: A, student_id: "satest003", lesson_id: "U1-L1", handin_key: "key-00001", version: "test", work_path: "testa/books/w", work_saved_at: "2026-12-01", book_path: "testa/books/b", ...x };
+    const row = { school_id: A, student_id: "satest003", lesson_id: "MA-Y8-U1-L1", handin_key: "key-00001", version: "test", work_path: "testa/books/w", work_saved_at: "2026-12-01", book_path: "testa/books/b", ...x };
     const cols = Object.keys(row);
     return db.app.query(`insert into handins (${cols.join(", ")}) values (${cols.map((_, i) => `$${i + 1}`).join(", ")})`, Object.values(row));
   };
   await inSchool(db.app, A, async () => {
     await add({});
-    await add({ lesson_id: "U1-L2" });
+    await add({ lesson_id: "MA-Y8-U1-L2" });
     await add({ student_id: "satest004" });
     await rejects(add({}), "23505");
   });

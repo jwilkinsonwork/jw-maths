@@ -24,7 +24,7 @@ before(async () => {
 after(async () => { if (t) { await closeBrowsers(); await t.stop(); } });
 
 const sql = (text, values) => t.admin.query(text, values);
-const at = (cls, path = "") => `${school}/live/${cls}/U1-L1${path ? `/${path}` : ""}`;
+const at = (cls, path = "") => `${school}/live/${cls}/MA-Y8-U1-L1${path ? `/${path}` : ""}`;
 const value = async (path) => (await (path ? liveDb.ref(path) : liveDb.ref()).get()).val();
 const marked = async () => (await sql("select person from live_passes where remove_since is not null and school_id = 'testa' order by person")).rows.map((r) => r.person);
 const soon = (promise, what, ms = 3000) => Promise.race([promise, new Promise((_, no) => setTimeout(() => no(new Error(`${what}: not within ${ms / 1000} seconds`)), ms))]);
@@ -204,17 +204,17 @@ test("the live database out of reach when access changes: the change is still ma
 });
 
 test("opening a lesson while the live database is out of reach: still recorded, without live, quickly, and nothing is left behind", async () => {
-  await sql("delete from sign_ins where lesson_id = 'U1-L2'");
+  await sql("delete from sign_ins where lesson_id = 'MA-Y8-U1-L2'");
   let tries = 0;
   const never = () => { tries++; return new Promise(() => {}); };
   const app = buildApp({ db: t.db, auth, live: makeLive({ database: () => ({ ref: () => ({ update: never, get: never }) }), url: LIVE_URL, wait: 200 }) });
-  const open = (who) => invoke(app.api, { path: "/live/open", token: p[who].token, body: { lesson: "U1-L2", page: "test-page-0001" } });
+  const open = (who) => invoke(app.api, { path: "/live/open", token: p[who].token, body: { lesson: "MA-Y8-U1-L2", page: "test-page-0001" } });
   assert.deepEqual((await open("ada")).json, { ok: true, live: null, why: "unavailable" });
   const from = Date.now();
   assert.deepEqual((await open("bram")).json, { ok: true, live: null, why: "unavailable" });
   assert.ok(Date.now() - from < 150, "after one try goes unanswered, the next people don't wait for it");
   assert.equal(tries, 1);
-  assert.deepEqual((await sql("select student_id, what from sign_ins where lesson_id = 'U1-L2' order by student_id")).rows.map((r) => [r.student_id, r.what]), [["satest001", "Opened lesson"], ["satest002", "Opened lesson"]]);
+  assert.deepEqual((await sql("select student_id, what from sign_ins where lesson_id = 'MA-Y8-U1-L2' order by student_id")).rows.map((r) => [r.student_id, r.what]), [["satest001", "Opened lesson"], ["satest002", "Opened lesson"]]);
   assert.deepEqual(await marked(), ["satest001", "satest002"], "in case a pass still arrives");
 });
 
@@ -222,7 +222,7 @@ test("a pass is never left behind by a request that fails after giving it", asyn
   const { open } = await import("../src/liveLessons.js");
   await sql("delete from live_passes where person = 'satest001'");
   const r = await invoke(schoolRequest({ db: t.db, auth, live: t.live }, async (x) => { const made = await open(x); assert.ok(made.live); throw new Error("made to fail"); }, { post: true, hold: true }),
-    { path: "/live/open", token: p.ada.token, body: { lesson: "U1-L1", page: "test-page-0001" } });
+    { path: "/live/open", token: p.ada.token, body: { lesson: "MA-Y8-U1-L1", page: "test-page-0001" } });
   assert.equal(r.status, 500);
   assert.equal(await value(`${school}/pass/stu_satest001`), null);
 });
@@ -233,7 +233,7 @@ test("someone opening a lesson at the very moment their access changes: whicheve
   const giving = new Promise((ok) => { given = ok; });
   const slow = { ...t.live, givePass: async (x) => { given(); await new Promise((r) => setTimeout(r, 300)); await t.live.givePass(x); } };
   const app = buildApp({ db: t.db, auth, live: slow });
-  const opening = invoke(app.api, { path: "/live/open", token: p.teacher.token, body: { lesson: "U1-L1" } });
+  const opening = invoke(app.api, { path: "/live/open", token: p.teacher.token, body: { lesson: "MA-Y8-U1-L1" } });
   await giving;
   await asAdmin((db) => db.query("delete from class_staff where staff_id = $1 and class_id = $2", [p.teacher.id, c8]));
   assert.ok((await opening).json.live, "it was theirs when they asked");
@@ -285,7 +285,7 @@ test("a pass lasts until midnight in London, winter, summer and on the days the 
     ["2027-03-28T09:00:00Z", "2027-03-28", "2027-03-28T23:00:00Z"], ["2027-10-31T09:00:00Z", "2027-10-31", "2027-11-01T00:00:00Z"]]) {
     const app = buildApp({ db: t.db, auth, live: t.live, now: () => Date.parse(now) });
     for (const who of ["ada", "teacher"]) {
-      const r = await invoke(app.api, { path: "/live/open", token: p[who].token, body: { lesson: "U1-L1", page: "test-page-0001" } });
+      const r = await invoke(app.api, { path: "/live/open", token: p[who].token, body: { lesson: "MA-Y8-U1-L1", page: "test-page-0001" } });
       assert.equal(r.json.live.until, Date.parse(until), `${who}, ${now}`);
       assert.equal(await value(`schools/testa/${day}/pass/${who === "ada" ? "stu_satest001" : p.teacher.uid}/until`), Date.parse(until));
     }
@@ -301,7 +301,7 @@ test("the midnight job: every school's passes and live data go, a page still lis
   assert.equal(await p.ada.write(at(c8, "students/satest001/answers"), { at: NOW, data: "[1]" }), true);
   assert.equal(await p.ada.write(at(c8, "doing/satest001/test-page-0001"), { at: NOW }), true);
   const page = await (await p.ada.browser()).listen(at(c8, "class")), view = await (await p.teacher.browser()).listen(at(c8, "doing"));
-  await p.ada.api("/live/close", { lesson: "U1-L1", page: "test-page-0001" });
+  await p.ada.api("/live/close", { lesson: "MA-Y8-U1-L1", page: "test-page-0001" });
   const kept = async () => (await sql("select (select count(*) from sign_ins)::int as sign_ins, (select count(*) from sign_ins where what in ('Opened lesson', 'Closed lesson'))::int as lessons, (select count(*) from lesson_checks)::int as checks, (select count(*) from lesson_visits)::int as visits")).rows[0];
   const midnight = nextMidnight(Date.now()), tomorrow = dayOf(midnight);
 
@@ -311,7 +311,7 @@ test("the midnight job: every school's passes and live data go, a page still lis
 
   // someone signs in straight after midnight, just before the job runs
   const early = buildApp({ db: t.db, auth, live: t.live, now: () => midnight + 1000 });
-  await invoke(early.api, { path: "/live/open", token: p.bram.token, body: { lesson: "U1-L1", page: "test-page-0001" } });
+  await invoke(early.api, { path: "/live/open", token: p.bram.token, body: { lesson: "MA-Y8-U1-L1", page: "test-page-0001" } });
   const was = await kept();
   assert.ok(was.lessons >= 3);
   const cleared = await clearLive({ live: t.live, now: () => midnight + 2000 });
@@ -352,11 +352,11 @@ test("the deployed jobs themselves: midnight by London's clock, and every minute
   // more than half of 8X2 in a lesson at 10 o'clock next Tuesday, for the job that notices taught lessons
   const tuesday = nextMonday(Date.now()) + 26 * 36e5;
   for (const n of [1, 2, 3, 4]) {
-    await sql("insert into lesson_visits (school_id, student_id, class_id, lesson_id, started_at, seen_at) values ('testa', $1, $2, 'U1-L9', $3, $3)", [`satest00${n}`, c8, new Date(tuesday - 60_000)]);
-    await liveDb.ref(`schools/testa/${dayOf(tuesday)}/live/${c8}/U1-L9/here/satest00${n}/a-page-of-theirs`).set({ at: tuesday });
+    await sql("insert into lesson_visits (school_id, student_id, class_id, lesson_id, started_at, seen_at) values ('testa', $1, $2, 'MA-Y8-U1-L9', $3, $3)", [`satest00${n}`, c8, new Date(tuesday - 60_000)]);
+    await liveDb.ref(`schools/testa/${dayOf(tuesday)}/live/${c8}/MA-Y8-U1-L9/here/satest00${n}/a-page-of-theirs`).set({ at: tuesday });
   }
   // and a ✓ that a teacher's page didn't get saved
-  const where = `satest001/${dayOf(Date.now())}/${c8}/U1-L1/exA0/${p.teacher.id}`, ago = Date.now() - 60_000;
+  const where = `satest001/${dayOf(Date.now())}/${c8}/MA-Y8-U1-L1/exA0/${p.teacher.id}`, ago = Date.now() - 60_000;
   await liveDb.ref().update({ [`unsaved/testa/${where}`]: ago, [at(c8, `marking/satest001/exA0/${p.teacher.id}`)]: { mark: { v: "right", at: ago } } });
   const r = spawnSync(process.execPath, ["--input-type=module", "-e", `
     const f = await import("./index.js");
@@ -371,10 +371,10 @@ test("the deployed jobs themselves: midnight by London's clock, and every minute
   const [clear, remove, notice, save] = JSON.parse(r.stdout.trim().split("\n").at(-1));
   assert.deepEqual(clear, ["0 0 * * *", "Europe/London", ["europe-west2"]]);
   assert.deepEqual([remove[0], notice[0], save[0]], ["every 1 minutes", "every 1 minutes", "every 1 minutes"]);
-  assert.deepEqual([(await sql("select verdict from marks where student_id = 'satest001' and lesson_id = 'U1-L1' and question = 'exA0'")).rows, await value("unsaved")], [[{ verdict: 1 }], null], "the one that saves marking");
+  assert.deepEqual([(await sql("select verdict from marks where student_id = 'satest001' and lesson_id = 'MA-Y8-U1-L1' and question = 'exA0'")).rows, await value("unsaved")], [[{ verdict: 1 }], null], "the one that saves marking");
   assert.equal(await value("schools/testa/2026-12-01"), null, "the midnight job");
   assert.deepEqual([!!(await value(`${school}/pass/stu_satest001`)), await value(`${school}/pass/stu_satest002`)], [true, null], "the once-a-minute job");
-  assert.deepEqual((await sql("select class_id, at, how from taught where lesson_id = 'U1-L9'")).rows, [{ class_id: c8, at: new Date(tuesday), how: "live" }], "the one that notices taught lessons");
+  assert.deepEqual((await sql("select class_id, at, how from taught where lesson_id = 'MA-Y8-U1-L9'")).rows, [{ class_id: c8, at: new Date(tuesday), how: "live" }], "the one that notices taught lessons");
 });
 
 // ---------- deleting ----------

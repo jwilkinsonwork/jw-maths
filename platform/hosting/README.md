@@ -2,6 +2,10 @@
 
 `build_site.py` puts the published lessons on the testing site. The GitHub workflow `deploy-dev.yml` runs it on each push to `main`.
 
+**Addresses** (27 Dec 2026): each lesson is at its new ID, `/lessons/ma-y8-u5-l1`, and a unit's questions at `/lessons/ma-y8-u5-test` and `/lessons/ma-y8-u5-gap`. The old ones, such as `/lessons/u5-l1`, no longer work here. Today's site isn't affected. The front page lists every lesson by name. The tags added to each page are in `platform/auth/README.md`, "New lesson IDs".
+
+A page that isn't in `platform/db/lesson_ids.json` yet keeps today's address and is marked "no lesson ID yet", so a new lesson can always be checked here. The workflow's run shows a warning too.
+
 ## Checklist: restrict the web API key (J)
 Do this once the web app is registered in Firebase for `ks-learn-dev`. The key is public by design, because it's in every lesson page. Restricting it means it only works for our sites and for signing in.
 

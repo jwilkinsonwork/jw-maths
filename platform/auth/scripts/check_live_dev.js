@@ -43,7 +43,7 @@ const jobId = (name) => `firebase-schedule-${name}-${REGION}`; // Firebase's own
 // index.js won't deploy without a value for these two. The stand-ins lead nowhere: this machine, a port nothing uses
 const SECRETS = ["APP_DATABASE_URL", "COMPANY_DATABASE_URL"], STAND_IN = "postgres://live-check:none@127.0.0.1:9/none";
 
-const SCHOOL = "livecheck", CLASS = "00000000-0000-4000-8000-000000000001", LESSON = "U1-L1";
+const SCHOOL = "livecheck", CLASS = "00000000-0000-4000-8000-000000000001", LESSON = "MA-Y8-U1-L1";
 const ONE = "scheck001", TWO = "scheck002"; // two made-up students
 
 const SERVICES = {

@@ -36,7 +36,7 @@ const setting = (v, key) => v.settings.find((s) => s.key === key);
 const JUST1 = { donow: 2, keywords: 1, concept: 2, "activity green": 5, "practice green": 4, exitA: 2 };
 const JUST2 = { donow: 3, keywords: 1, concept: 2, "activity green": 6, "practice green": 5, "activity yellow": 5, "practice yellow": 4, exitA: 2 };
 const publish = async (lesson, version, parts, current = true) => {
-  if (current) await addLesson(t.admin, lesson, version, { unit: "U9" });
+  if (current) await addLesson(t.admin, lesson, version, { unit: "MA-Y8-U9" });
   await t.admin.query("insert into lesson_versions (lesson_id, version, content) values ($1, $2, $3)", [lesson.toLowerCase(), version, JSON.stringify({ sections: [], slides: [], questions: [], parts })]);
 };
 const level = (n, to) => t.admin.query("update student_levels set level = $2 where student_id = $1", [id(n), to]);
@@ -61,12 +61,12 @@ before(async () => {
   bAdmin = await staff("b", "admin", "g-admin-b");
   c8 = t.data.a.classes.c8.id;
   c7 = t.data.a.classes.c7.id;
-  for (let i = 1; i <= 12; i++) await publish(`U9-L${i}`, "v1", PARTS);
+  for (let i = 1; i <= 12; i++) await publish(`MA-Y8-U9-L${i}`, "v1", PARTS);
 });
 after(async () => t && t.stop());
 
 test("a student sees what's left from the first time they open the lesson, after each save, and until it's complete", async () => {
-  const L = "U9-L1";
+  const L = "MA-Y8-U9-L1";
   const first = (await load(2, L)).need;
   assert.deepEqual([first.status, first.level, first.passMark, first.completedAt], ["not-started", 1, null, null]);
   assert.deepEqual(first.parts, [{ type: "donow", done: 0, of: 4, need: 2 }, { type: "keywords", done: 0, of: 1, need: 1 }, { type: "concept", done: 0, of: 2, need: 2 },
@@ -83,7 +83,7 @@ test("a student sees what's left from the first time they open the lesson, after
 });
 
 test("a student with no level set is told nothing; staff see Not set", async () => {
-  const L = "U9-L1";
+  const L = "MA-Y8-U9-L1";
   assert.equal((await load(1, L)).need, null);
   assert.equal((await save(1, L, work(PARTS, JUST2))).need, null);
   assert.deepEqual(await ok(who[1], "/api/completion/student", { lessons: [L] }), { ok: true, lessons: { [L]: null } });
@@ -91,7 +91,7 @@ test("a student with no level set is told nothing; staff see Not set", async () 
 });
 
 test("complete stays complete: a tighter number, a higher level, less work, or an older copy brought back", async () => {
-  const L = "U9-L2";
+  const L = "MA-Y8-U9-L2";
   const at = (await save(2, L, work(PARTS, JUST1))).need.completedAt;
   await save(6, L, work(PARTS, { ...JUST1, donow: 1 })); // not complete: one short
   await change(admin, null, { doneGreen: 100 });
@@ -111,7 +111,7 @@ test("complete stays complete: a tighter number, a higher level, less work, or a
 });
 
 test("a lower number completes unfinished lessons there and then, dated from the change; putting it back doesn't undo them", async () => {
-  const L = "U9-L3";
+  const L = "MA-Y8-U9-L3";
   await save(2, L, work(PARTS, { ...JUST1, "activity green": 3, "practice green": 3 }));
   await save(6, L, work(PARTS, { ...JUST1, "activity green": 2 }));
   assert.equal((await statusOf(2, L)).status, "incomplete");
@@ -125,7 +125,7 @@ test("a lower number completes unfinished lessons there and then, dated from the
 });
 
 test("a change of level reaches unfinished lessons from then on", async () => {
-  const L = "U9-L4";
+  const L = "MA-Y8-U9-L4";
   await save(3, L, work(PARTS, JUST1)); // level 2 (Expected): not enough
   assert.equal((await statusOf(3, L)).status, "incomplete");
   await level(3, 1);
@@ -133,17 +133,17 @@ test("a change of level reaches unfinished lessons from then on", async () => {
   await level(3, 2);
   assert.equal((await statusOf(3, L)).status, "complete");
   await level(3, 0);
-  assert.deepEqual([(await statusOf(3, L)).status, (await statusOf(3, "U9-L5")).status], ["complete", "not-set"]);
+  assert.deepEqual([(await statusOf(3, L)).status, (await statusOf(3, "MA-Y8-U9-L5")).status], ["complete", "not-set"]);
   await level(3, null);
-  assert.equal((await load(3, "U9-L5")).need.level, 1, "no level of their own, and none for the class: Emerging");
+  assert.equal((await load(3, "MA-Y8-U9-L5")).need.level, 1, "no level of their own, and none for the class: Emerging");
   await t.admin.query("insert into settings (school_id, scope, class_id, key, value) values ('testa', 'class', $1, 'level', '2')", [c8]);
-  assert.equal((await load(3, "U9-L5")).need.level, 2, "the class's level");
+  assert.equal((await load(3, "MA-Y8-U9-L5")).need.level, 2, "the class's level");
   await t.admin.query("delete from settings where key = 'level'");
   await level(3, 2);
 });
 
 test("a lesson is judged on the version the student last worked on", async () => {
-  const L = "U9-L6";
+  const L = "MA-Y8-U9-L6";
   await save(2, L, work(PARTS, { ...JUST1, donow: 0 }));
   await publish(L, "v2", lessonParts({ perColour: 5 }));
   const green = (need) => need.parts.find((p) => p.type === "activity");
@@ -153,7 +153,7 @@ test("a lesson is judged on the version the student last worked on", async () =>
 });
 
 test("a version that isn't in the catalogue: the work is saved, and it's judged once the version is added", async () => {
-  const L = "U9-L7";
+  const L = "MA-Y8-U9-L7";
   assert.deepEqual((await save(2, L, work(PARTS, JUST1), { version: "v9" })).need, { status: "unknown", level: 1, parts: [], passMark: null, completedAt: null });
   assert.equal((await statusOf(2, L)).status, "unknown");
   await publish(L, "v9", PARTS, false);
@@ -161,8 +161,8 @@ test("a version that isn't in the catalogue: the work is saved, and it's judged 
 });
 
 test("if the counting itself goes wrong, the work is still saved, the company hears once, and it's counted later", async () => {
-  const L = "U9-L8";
-  await t.admin.query("update lesson_versions set content = jsonb_set(content, '{parts,0,type}', '\"mystery\"') where lesson_id = 'u9-l8'");
+  const L = "MA-Y8-U9-L8";
+  await t.admin.query("update lesson_versions set content = jsonb_set(content, '{parts,0,type}', '\"mystery\"') where lesson_id = 'ma-y8-u9-l8'");
   const quiet = console.error;
   console.error = () => {};
   try {
@@ -170,12 +170,12 @@ test("if the counting itself goes wrong, the work is still saved, the company he
   } finally { console.error = quiet; }
   assert.equal(JSON.parse((await rows("select state from lesson_progress where lesson_id = $1", [L]))[0].state).dn1.ok, true);
   assert.equal((await rows("select 1 from errors where message = 'Saved work couldn''t be checked for completion'")).length, 1);
-  await t.admin.query("update lesson_versions set content = jsonb_set(content, '{parts,0,type}', '\"donow\"') where lesson_id = 'u9-l8'");
+  await t.admin.query("update lesson_versions set content = jsonb_set(content, '{parts,0,type}', '\"donow\"') where lesson_id = 'ma-y8-u9-l8'");
   assert.equal((await statusOf(2, L)).status, "complete");
 });
 
 test("one student's file that can't be opened doesn't stop the class's statuses; it's counted once the file is back", async () => {
-  const L = "U9-L8", big = { ...work(PARTS, JUST1), np: "x".repeat(1_100_000) };
+  const L = "MA-Y8-U9-L8", big = { ...work(PARTS, JUST1), np: "x".repeat(1_100_000) };
   assert.equal((await save(6, L, big)).need.status, "complete");
   await t.admin.query("delete from lesson_completion where student_id = 'satest006' and lesson_id = $1", [L]); // as if it had never been counted
   await t.admin.query("delete from lesson_completed where student_id = 'satest006' and lesson_id = $1", [L]);
@@ -191,23 +191,23 @@ test("one student's file that can't be opened doesn't stop the class's statuses;
 });
 
 test("excused is its own status; a teacher's pass or fail makes a question done", async () => {
-  const L = "U9-L9";
+  const L = "MA-Y8-U9-L9";
   await t.admin.query("insert into excused (school_id, student_id, lesson_id) values ('testa', 'satest006', $1), ('testa', 'satest002', $1)", [L]);
   assert.deepEqual([(await statusOf(6, L)).status, (await load(6, L)).need.status], ["excused", "excused"]);
   assert.equal((await save(2, L, work(PARTS, JUST1))).need.status, "complete", "excused, but they did it anyway");
-  const M = "U9-L10";
+  const M = "MA-Y8-U9-L10";
   await t.admin.query("insert into marks (school_id, student_id, lesson_id, question, verdict) values ('testa', 'satest002', $1, 'tp-bronze-4', 0)", [M]);
   assert.equal((await save(2, M, work(PARTS, { ...JUST1, "practice green": 3 }))).need.status, "complete", "3 done themselves, and the 5th failed by the teacher");
 });
 
 test("the class: every student's status, hand-ins shown separately, and counts without students who have no level set", async () => {
-  const L = "U9-L11";
+  const L = "MA-Y8-U9-L11";
   await save(2, L, work(PARTS, JUST1));
   await save(3, L, work(PARTS, { donow: 1 }));
-  await ok(who[3], "/api/lesson/hand-in", { lesson: L, id: "handin-c3-0000", state: JSON.stringify(work(PARTS, { donow: 1 })), version: "v1", base: saves[`3 ${L}`], chapter: { unit: "U9", html: "<p>x</p>", stats: {} } });
+  await ok(who[3], "/api/lesson/hand-in", { lesson: L, id: "handin-c3-0000", state: JSON.stringify(work(PARTS, { donow: 1 })), version: "v1", base: saves[`3 ${L}`], chapter: { unit: "MA-Y8-U9", html: "<p>x</p>", stats: {} } });
   await t.admin.query("insert into excused (school_id, student_id, lesson_id) values ('testa', 'satest006', $1)", [L]);
-  const c = await ok(teacher, "/api/completion/class", { cls: c8, lessons: [L, "u9-l12"] });
-  assert.deepEqual(c.students.map((s) => [s.id, s.level, s.lessons[L].status, s.lessons["U9-L12"].status]).sort(), [
+  const c = await ok(teacher, "/api/completion/class", { cls: c8, lessons: [L, "ma-y8-u9-l12"] });
+  assert.deepEqual(c.students.map((s) => [s.id, s.level, s.lessons[L].status, s.lessons["MA-Y8-U9-L12"].status]).sort(), [
     ["satest001", 0, "not-set", "not-set"], ["satest002", 1, "complete", "not-started"], ["satest003", 2, "incomplete", "not-started"],
     ["satest004", 3, "not-started", "not-started"], ["satest005", 0, "not-set", "not-set"], ["satest006", 1, "excused", "not-started"]]);
   assert.deepEqual(c.counts[L], { of: 4, complete: 1, incomplete: 1, "not-started": 1, excused: 1, unknown: 0 });
@@ -221,19 +221,19 @@ test("the class: every student's status, hand-ins shown separately, and counts w
 });
 
 test("work imported from today's platform, with no saved copy here, isn't called Not started", async () => {
-  await t.admin.query("insert into handins (school_id, student_id, lesson_id, unit, stats, handed_in_at) values ('testa', 'satest002', 'U9-L12', 'U9', '{}', now())");
-  assert.equal((await statusOf(2, "U9-L12")).status, "unknown");
+  await t.admin.query("insert into handins (school_id, student_id, lesson_id, unit, stats, handed_in_at) values ('testa', 'satest002', 'MA-Y8-U9-L12', 'MA-Y8-U9', '{}', now())");
+  assert.equal((await statusOf(2, "MA-Y8-U9-L12")).status, "unknown");
 });
 
 test("who can see statuses", async () => {
-  const lessons = ["U9-L1"];
-  assert.deepEqual(Object.keys((await ok(parent, "/api/completion/student", { lessons })).lessons["U9-L1"]), ["status"], "a parent gets the status and nothing else (test_requests.test.js has the rest)");
+  const lessons = ["MA-Y8-U9-L1"];
+  assert.deepEqual(Object.keys((await ok(parent, "/api/completion/student", { lessons })).lessons["MA-Y8-U9-L1"]), ["status"], "a parent gets the status and nothing else (test_requests.test.js has the rest)");
   await no(teacher, "/api/completion/student", { student: id(7), lessons }, 403, "not-your-student");
   await no(teacher, "/api/completion/class", { cls: c7, lessons }, 403, "not-your-class");
   await no(who[2], "/api/completion/class", { cls: c8, lessons }, 403, "staff-only");
   for (const cls of [c8, "x", null, crypto.randomUUID()]) await no(bAdmin, "/api/completion/class", { cls, lessons }, 403, "not-your-class");
   await no(bAdmin, "/api/completion/student", { student: id(2), lessons }, 403, "not-your-student");
-  for (const bad of [undefined, [], "U9-L1", [""], Array(201).fill("U9-L1")]) assert.equal((await post(teacher, "/api/completion/class", { cls: c8, lessons: bad })).status, 400);
+  for (const bad of [undefined, [], "MA-Y8-U9-L1", [""], Array(201).fill("MA-Y8-U9-L1")]) assert.equal((await post(teacher, "/api/completion/class", { cls: c8, lessons: bad })).status, 400);
 });
 
 test("who can change the numbers: the admin; a class's teachers only with the permission, which starts off; nobody else", async () => {
@@ -271,7 +271,7 @@ test("a class's own number beats the school's, the school's beats the default, a
   assert.deepEqual([setting(other, "doneYellow").value, setting(other, "doneExpectedRed").value], [60, false], "the other class is untouched");
   assert.ok(!other.changes.some((c) => c.scope === "class" && c.by === "Test Teacher A"));
   // it reaches the student: Expected now needs Red as well
-  const need = (await load(3, "U9-L5")).need;
+  const need = (await load(3, "MA-Y8-U9-L5")).need;
   assert.deepEqual([need.parts.find((p) => p.type === "activity" && p.colour === "red").need, need.parts.find((p) => p.type === "activity" && p.colour === "yellow").need, need.passMark], [5, 6, { need: 60, now: null }]);
   const back = await change(teacher, c8, { doneYellow: null, doneExpectedRed: null });
   assert.deepEqual([setting(back, "doneYellow").value, setting(back, "doneYellow").from, setting(back, "doneYellow").class], [60, "school", null]);
@@ -279,7 +279,7 @@ test("a class's own number beats the school's, the school's beats the default, a
 });
 
 test("a pass mark switched on holds back unfinished lessons only", async () => {
-  const L = "U9-L5", wrong = work(PARTS, JUST1, { wrong: ["donow", "activity green", "practice green", "exitA"] });
+  const L = "MA-Y8-U9-L5", wrong = work(PARTS, JUST1, { wrong: ["donow", "activity green", "practice green", "exitA"] });
   assert.equal((await save(2, L, wrong)).need.status, "complete", "attempts are enough by default");
   await change(admin, null, { donePassMark: 60 });
   const n = (await save(6, L, wrong)).need;
@@ -290,7 +290,7 @@ test("a pass mark switched on holds back unfinished lessons only", async () => {
 });
 
 test("a pass mark that came with the import applies, says where it came from, and a teacher can change it for their class", async () => {
-  const L = "U9-L4", wrong = work(PARTS, JUST1, { wrong: ["donow", "activity green", "practice green", "exitA"] });
+  const L = "MA-Y8-U9-L4", wrong = work(PARTS, JUST1, { wrong: ["donow", "activity green", "practice green", "exitA"] });
   await t.admin.query("insert into settings (school_id, scope, key, value) values ('testa', 'school', 'donePassMark', '60')"); // as the import writes it: nobody signed in
   const s = setting(await ok(teacher, "/api/completion/settings", { cls: c8 }), "donePassMark");
   assert.deepEqual([s.value, s.from, s.school.value, s.school.by, s.class], [60, "school", 60, "import", null]);
@@ -322,12 +322,12 @@ test("the Do Now percentages are the company's; a locked setting is the company'
 });
 
 test("saves, changes and class views all at once: nothing is lost, and nothing gets stuck", async () => {
-  const L = "U9-L12", students = [2, 3, 4, 6];
+  const L = "MA-Y8-U9-L12", students = [2, 3, 4, 6];
   await Promise.all([
     ...students.map(async (n) => { for (let i = 1; i <= 6; i++) await save(n, L, { ...work(PARTS, { ...JUST2, donow: i > 5 ? 4 : 1, "activity red": 6, "practice red": 5, "activity yellow": 6, "practice yellow": 5 }), i }); }),
     (async () => { for (const v of [50, 60, 70, 80]) await change(admin, null, { doneGreen: v }); })(),
     (async () => { for (const v of [50, 60, 70, 80]) await change(teacher, c8, { doneYellow: v }); })(),
-    ...[1, 2, 3].map(() => ok(leader, "/api/completion/class", { cls: c8, lessons: [L, "U9-L2", "U9-L3"] })),
+    ...[1, 2, 3].map(() => ok(leader, "/api/completion/class", { cls: c8, lessons: [L, "MA-Y8-U9-L2", "MA-Y8-U9-L3"] })),
   ]);
   for (const n of students) {
     const r = (await rows("select c.save_no, p.save_no as saved, completed_for(c.student_id, c.lesson_id, null) as completed_at from lesson_completion c join lesson_progress p using (student_id, lesson_id) where c.student_id = $1 and c.lesson_id = $2", [id(n), L]))[0];

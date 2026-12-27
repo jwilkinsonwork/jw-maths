@@ -14,7 +14,7 @@ let db;
 before(async () => { db = await setupDb(); });
 after(async () => db && db.teardown());
 
-const DAY = 864e5, COURSE = [1, 2, 3].flatMap((u) => [1, 2, 3, 4].map((l) => `U${u}-L${l}`)), ABSENT = "U9-L9"; // published, with nothing in the bank
+const DAY = 864e5, COURSE = [1, 2, 3].flatMap((u) => [1, 2, 3, 4].map((l) => `MA-Y8-U${u}-L${l}`)), ABSENT = "MA-Y8-U9-L9"; // published, with nothing in the bank
 const KEYS = ["a0-green-0", "a0-yellow-1", "a1-red-0", "tp-bronze-0", "exA0"];
 // each question has 1 to 3 versions
 const BANK = Object.fromEntries(COURSE.map((l, i) => [l, { t: `Lesson ${i} $x^2$`, u: "Unit", i: Object.fromEntries(KEYS.map((k, j) => [k, {
@@ -135,20 +135,20 @@ test("agreed difference: only answers to that exact question count, not whatever
   await inSchool(db.app, A, async () => {
     const w = await bothClasses(dice(5));
     await w.rule("dnMode", "mistakes");
-    for (const name of w.names) { w.on(0.0001); await w.work(name, "U1-L1", [{ k: "a0-green-0", r: 3 }], [], true); }
+    for (const name of w.names) { w.on(0.0001); await w.work(name, "MA-Y8-U1-L1", [{ k: "a0-green-0", r: 3 }], [], true); }
     w.on(1);
-    const [given] = (await w.ask("get", { lesson: "U1-L2" })).qs;
-    w.old.get("U1-L2");
-    assert.equal(given.src, "U1-L1|a0-green-0");
+    const [given] = (await w.ask("get", { lesson: "MA-Y8-U1-L2" })).qs;
+    w.old.get("MA-Y8-U1-L2");
+    assert.equal(given.src, "MA-Y8-U1-L1|a0-green-0");
     // everyone had already answered the lesson's own first question (right), before the class's Do Now reached their page
-    for (const name of w.names) { w.on(0.0001); await w.work(name, "U1-L2", [], [{ res: 1 }], true); }
+    for (const name of w.names) { w.on(0.0001); await w.work(name, "MA-Y8-U1-L2", [], [{ res: 1 }], true); }
     w.on(1);
-    await w.ask("get", { lesson: "U1-L3" });
-    w.old.get("U1-L3");
+    await w.ask("get", { lesson: "MA-Y8-U1-L3" });
+    w.old.get("MA-Y8-U1-L3");
     const status = async () => [(await w.cycle())[0].status, w.old.cycle()[0].status];
     assert.deepEqual(await status(), ["Showing", "Secured"], "today it's Secured, though nobody has answered it");
     w.on(8);
-    await w.ask("get", { lesson: "U1-L4" });
+    await w.ask("get", { lesson: "MA-Y8-U1-L4" });
     assert.equal((await w.cycle())[0].status, "Resting", "nobody answered it in a week: it rests and comes back");
   });
 });

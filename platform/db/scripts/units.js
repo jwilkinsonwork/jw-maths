@@ -3,16 +3,16 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { UNIT } from "../../auth/src/lessonIds.js";
 
 const FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "units.json");
-export const PLAIN = /^[A-Z0-9][A-Z0-9-]{0,39}$/; // a lesson's or unit's id: a name, and nothing more
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // -> [{ id, subject, keyStage, yearGroup, place, specifications, tier, scienceRoute, lesson (page) -> its place or null, gap, test }], and notLessons
 export function readUnits(from = JSON.parse(readFileSync(FILE, "utf8"))) {
   const units = Object.entries(from.units).map(([id, u]) => {
     const bad = (why) => { throw new Error(`units.json, ${id}: ${why}`); };
-    if (!PLAIN.test(id)) bad("not a plain name");
+    if (!UNIT.test(id)) bad("not a unit's id, such as MA-Y8-U5");
     for (const [k, ok] of [["subject", typeof u.subject === "string"], ["keyStage", [1, 2, 3, 4, 5].includes(u.keyStage)], ["yearGroup", Number.isInteger(u.yearGroup)], ["place", Number.isInteger(u.place)]]) if (!ok) bad(`no ${k}`);
     if ((u.lessons || "").split("#").length !== 2) bad("lessons needs one # for the lesson's place");
     const [before, after] = u.lessons.split("#"), page = new RegExp(`^${escape(before)}([1-9]\\d*)${escape(after)}$`);

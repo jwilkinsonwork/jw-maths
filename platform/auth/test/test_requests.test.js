@@ -13,7 +13,7 @@ beforeEach(async () => {
   for (let n = 1; n <= 10; n++) await s.levels(n, 2, 2);
 });
 const MIN = 6e4, iso = (ms) => new Date(ms).toISOString();
-const units = async (n) => (await s.ok(n, "/test/units")).units, u9 = async (n) => (await units(n)).find((u) => u.unit === "U9");
+const units = async (n) => (await s.ok(n, "/test/units")).units, u9 = async (n) => (await units(n)).find((u) => u.unit === "MA-Y8-U9");
 const staffSees = async (n, who = "admin") => (await s.ok(who, "/test/student", { student: s.id(n) })).tests;
 const inClass = async (n, who = "admin") => (await s.ok(who, "/test/class", { cls: s.c8 })).students.find((x) => x.id === s.id(n));
 const leave = (n, b, x = {}) => s.ok(n, "/test/leave", { test: b.test, page: b.page, reason: "away", ...x });
@@ -24,17 +24,17 @@ const handIn = async (n, b, good, x = {}) => s.ok(n, "/test/hand-in", { test: b.
 test("the student's page: units from the lessons on it that have questions, and nothing else", async () => {
   const p = await s.ok(1, "/test/units");
   assert.deepEqual([p.questions, p.minutes, p.calculatorChoice, p.restBreaks], [15, 30, false, false]);
-  assert.deepEqual(p.units, [{ unit: "U9", subject: "maths", name: "Year 8 · Made up", lessons: 2, attempts: 0, best: null, latest: null, toClear: 0, open: null,
+  assert.deepEqual(p.units, [{ unit: "MA-Y8-U9", subject: "maths", name: "Year 8 · Made up", lessons: 2, attempts: 0, best: null, latest: null, toClear: 0, open: null,
     group: { group: "wait", title: "Not enough tests yet", text: "After another test you'll see what to work on.", stepped: 0, plain: 0, step: null } }]);
   assert.deepEqual(await units(7), [], "the list says Year 8, and they're in Year 7");
-  await s.links([{ id: "U9-L1", year: "8" }, { id: "U9-L2", year: "8", hide: 1 }, { id: "U8-L1", year: "8" }]);
-  assert.deepEqual((await units(1)).map((u) => [u.unit, u.lessons]), [["U9", 1]], "a hidden lesson doesn't count, and U8 has no questions loaded");
+  await s.links([{ id: "MA-Y8-U9-L1", year: "8" }, { id: "MA-Y8-U9-L2", year: "8", hide: 1 }, { id: "MA-Y8-U8-L1", year: "8" }]);
+  assert.deepEqual((await units(1)).map((u) => [u.unit, u.lessons]), [["MA-Y8-U9", 1]], "a hidden lesson doesn't count, and Unit 8 has no questions loaded");
   const b = await s.begin(1);
-  assert.ok((await s.testRow(b.test)).questions.every((q) => q.lesson === "U9-L1"), "only what they've been given");
+  assert.ok((await s.testRow(b.test)).questions.every((q) => q.lesson === "MA-Y8-U9-L1"), "only what they've been given");
   await s.links([]);
   assert.deepEqual(await units(1), []);
-  await s.no(2, "/test/start", { unit: "U9", page: s.page() }, 404, "no-unit");
-  await s.links(["U9-L1", "U9-L2"].map((id) => ({ id, year: "8" })));
+  await s.no(2, "/test/start", { unit: "MA-Y8-U9", page: s.page() }, 404, "no-unit");
+  await s.links(["MA-Y8-U9-L1", "MA-Y8-U9-L2"].map((id) => ({ id, year: "8" })));
 });
 
 test("the server picks the questions, and the page never gets an answer before the hand-in", async () => {
@@ -60,7 +60,7 @@ test("handing in: the marks, by lesson and question by question, and what staff 
   // everything right but the first question; the last (two topics) half right
   const r = await handIn(1, b, (q, i) => (i === 0 ? false : i === 14 ? "half" : true), { seconds: 1200 }), row = await s.testRow(b.test);
   assert.deepEqual([r.state, r.score, r.outOf, r.atLimit, r.over, r.seconds, r.attempt, r.name], ["finished", b.outOf - 2, b.outOf, b.outOf - 2, false, 1200, 1, "Year 8 · Made up"]);
-  assert.deepEqual(r.lessons.map((l) => [l.lesson, l.title]), [["U9-L1", "U9-L1"], ["U9-L2", "U9-L2"], [null, null]]);
+  assert.deepEqual(r.lessons.map((l) => [l.lesson, l.title]), [["MA-Y8-U9-L1", "MA-Y8-U9-L1"], ["MA-Y8-U9-L2", "MA-Y8-U9-L2"], [null, null]]);
   assert.equal(r.lessons.reduce((n, l) => n + l.got, 0), r.score);
   assert.deepEqual(r.questions[0].parts, [{ l: "", put: "9999", right: false, answer: String(row.questions[0].content.parts[0].v) }]);
   assert.deepEqual([r.questions[1].got, r.questions[1].hint, r.questions[14].got, r.questions[14].lesson], [1, undefined, 1, null]);
@@ -69,12 +69,12 @@ test("handing in: the marks, by lesson and question by question, and what staff 
   const unit = await u9(1);
   assert.deepEqual([unit.attempts, unit.best, unit.latest.score, unit.latest.outOf, unit.open], [1, r.score, r.score, r.outOf, null]);
   const [seen] = await staffSees(1, "teacher");
-  assert.deepEqual(seen, { test: b.test, unit: "U9", subject: "maths", name: "Year 8 · Made up", state: "finished", attempt: 1, score: r.score, outOf: r.outOf, atLimit: r.score, seconds: 1200, calculator: false, at: iso(s.clock.now) });
+  assert.deepEqual(seen, { test: b.test, unit: "MA-Y8-U9", subject: "maths", name: "Year 8 · Made up", state: "finished", attempt: 1, score: r.score, outOf: r.outOf, atLimit: r.score, seconds: 1200, calculator: false, at: iso(s.clock.now) });
   const one = await s.ok("teacher", "/test/attempt", { test: b.test });
   assert.deepEqual([one.student.id, one.score, one.questions.length], [s.id(1), r.score, 15]);
   assert.deepEqual([one.questions[0].put, one.questions[0].got, one.questions[14].lesson], [["9999"], 0, null]);
-  const c = await s.ok("teacher", "/test/class", { cls: s.c8, unit: "u9" }), line = c.students.find((x) => x.id === s.id(1));
-  assert.deepEqual([c.unit, c.taken, c.attempts, c.stopped, c.average, c.groups], ["U9", 1, 1, 0, Math.round((r.score / r.outOf) * 100), { "Not enough tests yet": 1 }]);
+  const c = await s.ok("teacher", "/test/class", { cls: s.c8, unit: "ma-y8-u9" }), line = c.students.find((x) => x.id === s.id(1));
+  assert.deepEqual([c.unit, c.taken, c.attempts, c.stopped, c.average, c.groups], ["MA-Y8-U9", 1, 1, 0, Math.round((r.score / r.outOf) * 100), { "Not enough tests yet": 1 }]);
   assert.deepEqual([line.attempts, line.best, line.latest.score, line.latest.seconds, line.open], [1, { score: r.score, outOf: r.outOf, percent: c.average }, r.score, 1200, null]);
   assert.equal(c.students.length, 6, "everyone in the class, whether or not they've taken one");
 });
@@ -112,7 +112,7 @@ test("a calculator test: only from Year 10, and only if they ask for one", async
   const y = (year) => s.t.admin.query("update classes set year_group = $2 where id = $1", [s.c8, year]);
   assert.equal((await s.begin(1, { calculator: true })).calculator, false, "Year 8: no choice");
   await y(10);
-  await s.links(["U9-L1", "U9-L2"].map((id) => ({ id, year: "10" })));
+  await s.links(["MA-Y8-U9-L1", "MA-Y8-U9-L2"].map((id) => ({ id, year: "10" })));
   try {
     assert.equal((await s.ok(1, "/test/units")).calculatorChoice, true);
     assert.equal((await s.begin(1)).calculator, false);
@@ -121,7 +121,7 @@ test("a calculator test: only from Year 10, and only if they ask for one", async
     assert.ok([...kinds].some((k) => k.endsWith("1-red-9")), "questions that need one come up");
   } finally {
     await y(8);
-    await s.links(["U9-L1", "U9-L2"].map((id) => ({ id, year: "8" })));
+    await s.links(["MA-Y8-U9-L1", "MA-Y8-U9-L2"].map((id) => ({ id, year: "8" })));
   }
 });
 
@@ -136,9 +136,9 @@ test("J's example: Exceeding, Mind the Gap at Emerging, a hard question wrong: i
   for (const topic of wrong) assert.ok(evidence.find((e) => e.topic === topic && e.right < e.out), topic);
   assert.deepEqual(await s.list(1), {}, "hard is above Emerging");
   // the same for an easy one, which does send them, at Emerging
-  await s.sit(1, (q) => q.kind !== "U9-L1|0-green-0" && q.kind !== "U9-L1|0-green-1" && q.level < 3);
+  await s.sit(1, (q) => q.kind !== "MA-Y8-U9-L1|0-green-0" && q.kind !== "MA-Y8-U9-L1|0-green-1" && q.level < 3);
   const list = (await s.ok("admin", "/gap/list", { student: s.id(1) })).topics;
-  assert.deepEqual(list.map((x) => [x.topic, x.level]), [["U9-L1#1", 1]]);
+  assert.deepEqual(list.map((x) => [x.topic, x.level]), [["MA-Y8-U9-L1#1", 1]]);
 });
 
 test("a wrong answer above their lesson level leaves strengths alone; a right one always counts; the test's score has every question", async () => {
@@ -181,13 +181,13 @@ test("questions with no L.O., or on more than one topic, are in the score and no
     s.clock.now += MIN;
   }
   assert.ok(none > 0, "one with no L.O. came up");
-  assert.deepEqual([await s.list(1), (await s.evidence(1)).every((e) => e.right === e.out && /^U9-L[12]#[12]$/.test(e.topic))], [{}, true]);
+  assert.deepEqual([await s.list(1), (await s.evidence(1)).every((e) => e.right === e.out && /^MA-Y8-U9-L[12]#[12]$/.test(e.topic))], [{}, true]);
 });
 
 test("Mind the Gap off for them: a wrong answer is flagged, and judged by the level they're switched on at", async () => {
   await s.levels(1, 3, 0);
-  const r = await s.sit(1, (q) => q.kind.startsWith("X") || (q.level === 3 ? false : q.kind !== "U9-L2|0-green-0" && q.kind !== "U9-L2|0-green-1"));
-  const qs = (await s.testRow(r.test)).questions, wrong = (level) => [...new Set(qs.filter((q) => q.lo && q.level <= level && (q.level === 3 || /^U9-L2\|0-green/.test(q.kind))).map((q) => `${q.lesson}#${q.lo}`))].sort();
+  const r = await s.sit(1, (q) => q.kind.startsWith("X") || (q.level === 3 ? false : q.kind !== "MA-Y8-U9-L2|0-green-0" && q.kind !== "MA-Y8-U9-L2|0-green-1"));
+  const qs = (await s.testRow(r.test)).questions, wrong = (level) => [...new Set(qs.filter((q) => q.lo && q.level <= level && (q.level === 3 || /^MA-Y8-U9-L2\|0-green/.test(q.kind))).map((q) => `${q.lesson}#${q.lo}`))].sort();
   const flagged = async () => [(await s.ok("admin", "/gap/flagged", { student: s.id(1) })).flagged.map((x) => x.topic).sort(), (await s.ok("admin", "/gap/class", { cls: s.c8 })).students.find((x) => x.id === s.id(1)).flagged];
   assert.deepEqual(await flagged(), [wrong(3), wrong(3).length]);
   assert.equal((await u9(1)).toClear, 0, "nothing to clear while it's off");
@@ -199,23 +199,23 @@ test("Mind the Gap off for them: a wrong answer is flagged, and judged by the le
 
 test("a wrong answer sends a topic back that they'd cleared, and what they have to clear shows on their unit tests page", async () => {
   await s.levels(1, 2, 1);
-  const only = (q) => !/^U9-L1\|0-green/.test(q.kind);
+  const only = (q) => !/^MA-Y8-U9-L1\|0-green/.test(q.kind);
   let r = await s.sit(1, only);
   while (!Object.keys(await s.list(1)).length) { s.clock.now += MIN; r = await s.sit(1, only); } // until one of that kind comes up
   assert.equal((await u9(1)).toClear, 1);
   assert.equal((await inClass(1)).toClear, 1, "staff see it too, where Mistakes revised was");
-  await s.five(1, "U9-L1#1");
+  await s.five(1, "MA-Y8-U9-L1#1");
   assert.equal((await u9(1)).toClear, 0);
   const evidence = (await s.evidence(1)).length;
   // handed in offline before they cleared it, arriving after: it's in the history, and changes nothing now
-  const strength = JSON.stringify((await s.strength(1, "U9-L1#1")).status), b = await s.begin(1);
+  const strength = JSON.stringify((await s.strength(1, "MA-Y8-U9-L1#1")).status), b = await s.begin(1);
   const started = s.clock.now;
   s.clock.now += 60 * MIN;
   await s.t.admin.query("update gap set cleared_at = $2 where student_id = $1", [s.id(1), new Date(started + 30 * MIN)]);
-  await handIn(1, b, (q) => !(q.lesson === "U9-L1" && q.lo === 1), { at: started + 20 * MIN });
+  await handIn(1, b, (q) => !(q.lesson === "MA-Y8-U9-L1" && q.lo === 1), { at: started + 20 * MIN });
   assert.equal(Object.keys(await s.list(1)).length, 1);
-  assert.equal((await s.ok("admin", "/gap/list", { student: s.id(1) })).topics.find((x) => x.topic === "U9-L1#1").cleared, true, "still cleared");
-  assert.equal(JSON.stringify((await s.strength(1, "U9-L1#1")).status), strength);
+  assert.equal((await s.ok("admin", "/gap/list", { student: s.id(1) })).topics.find((x) => x.topic === "MA-Y8-U9-L1#1").cleared, true, "still cleared");
+  assert.equal(JSON.stringify((await s.strength(1, "MA-Y8-U9-L1#1")).status), strength);
   assert.ok((await s.evidence(1)).length > evidence, "but it's in the history");
   // one handed in after they cleared it sends it back
   do { s.clock.now += MIN; r = await s.sit(1, only); } while (!(await s.testRow(r.test)).questions.some((q) => !only(q)));
@@ -231,7 +231,7 @@ test("leaving stops the test: staff see why and how far, there's no score, and i
   const answers = (await s.answers(b.test, () => false)).map((a, i) => (i < 3 || i === 6 ? a : []));
   const r = await leave(1, b, { reason: "full-screen", answers, seconds: 290 });
   assert.deepEqual([r.state, r.why, r.seconds], ["stopped", "Left full screen", 290]);
-  assert.deepEqual(await staffSees(1), [{ test: b.test, unit: "U9", subject: "maths", name: "Year 8 · Made up", state: "stopped", why: "Left full screen", reached: 7, questions: 15, answered: 4, seconds: 290, at: iso(s.clock.now) }]);
+  assert.deepEqual(await staffSees(1), [{ test: b.test, unit: "MA-Y8-U9", subject: "maths", name: "Year 8 · Made up", state: "stopped", why: "Left full screen", reached: 7, questions: 15, answered: 4, seconds: 290, at: iso(s.clock.now) }]);
   assert.deepEqual([(await inClass(1)).stopped, (await inClass(1)).attempts, await s.evidence(1), await s.list(1)], [1, 0, [], {}]);
   // sent twice, or anything after it: nothing changes
   for (const go of [leave(1, b), handIn(1, b, () => true), s.ok(1, "/test/save", { test: b.test, page: b.page, no: 9, answers, seconds: 300 })]) assert.deepEqual((({ state, why }) => [state, why])(await go), ["stopped", "Left full screen"]);
@@ -249,7 +249,7 @@ test("a test nobody comes back to: staff see it straight away, not finished, and
   s.clock.now += 3 * MIN;
   assert.equal((await leave(2, c)).state, "paused");
   for (const [n, t] of [[1, b], [2, c]]) {
-    assert.deepEqual(await staffSees(n), [{ test: t.test, unit: "U9", subject: "maths", name: "Year 8 · Made up", state: "open", startedAt: at }]);
+    assert.deepEqual(await staffSees(n), [{ test: t.test, unit: "MA-Y8-U9", subject: "maths", name: "Year 8 · Made up", state: "open", startedAt: at }]);
     const line = await inClass(n);
     assert.deepEqual([line.open, line.attempts, line.stopped, line.latest], [{ startedAt: at }, 0, 0, null]);
   }
@@ -269,7 +269,7 @@ test("rest breaks: leaving pauses, with no time limit; they carry on where they 
   s.clock.now += 3 * 24 * 60 * MIN; // three days
   const open = (await u9(1)).open;
   assert.deepEqual(open, { test: b.test, state: "paused", seconds: 600 });
-  await s.no(1, "/test/start", { unit: "U9", page: s.page() }, 409, "carry-on");
+  await s.no(1, "/test/start", { unit: "MA-Y8-U9", page: s.page() }, 409, "carry-on");
   const again = await s.ok(1, "/test/carry-on", { test: b.test, page: b.page });
   assert.deepEqual([again.state, again.seconds, again.answers, again.questions], ["running", 600, first, b.questions]);
   s.clock.now += 5 * MIN;
@@ -320,7 +320,7 @@ test("rest breaks are told to nobody but the student's own test page", async () 
   const b = await s.begin(2);
   await leave(2, b);
   for (const path of ["/test/units", "/test/start", "/test/save", "/test/leave", "/test/carry-on", "/test/hand-in", "/test/planning", "/test/planning/check"]) {
-    for (const name of ["parent", "teacher", "leader", "admin", "bAdmin"]) await s.no(name, path, { unit: "U9", test: b.test, page: b.page }, 403, "students-only");
+    for (const name of ["parent", "teacher", "leader", "admin", "bAdmin"]) await s.no(name, path, { unit: "MA-Y8-U9", test: b.test, page: b.page }, 403, "students-only");
   }
   for (const path of ["/test/class", "/test/student", "/test/attempt"]) for (const name of ["parent", 2]) await s.no(name, path, { cls: s.c8, student: s.id(2), test: b.test }, 403, "staff-only");
   assert.equal((await s.ok(1, "/test/units")).restBreaks, false, "or to another student");
@@ -340,15 +340,15 @@ test("another computer: starting a new test stops the old one at once", async ()
 
 test("a reply that never arrives: starting, saving, leaving and handing in again changes nothing and says the same", async () => {
   await s.levels(1, 3, 3);
-  const b = await s.begin(1), same = await s.ok(1, "/test/start", { unit: "U9", page: b.page });
+  const b = await s.begin(1), same = await s.ok(1, "/test/start", { unit: "MA-Y8-U9", page: b.page });
   assert.deepEqual([same.test, same.questions], [b.test, b.questions]);
   assert.equal((await s.rows("select id from unit_tests")).length, 1);
-  const r = await handIn(1, b, (q, i) => i % 2 === 0), was = [await s.evidence(1), await s.list(1), (await s.strength(1, "U9-L1#1"))?.updatedAt];
+  const r = await handIn(1, b, (q, i) => i % 2 === 0), was = [await s.evidence(1), await s.list(1), (await s.strength(1, "MA-Y8-U9-L1#1"))?.updatedAt];
   s.clock.now += 10 * MIN;
   assert.deepEqual(await handIn(1, b, () => true), r, "the same marks, whatever's sent the second time");
-  assert.deepEqual([await s.evidence(1), await s.list(1), (await s.strength(1, "U9-L1#1"))?.updatedAt], was);
+  assert.deepEqual([await s.evidence(1), await s.list(1), (await s.strength(1, "MA-Y8-U9-L1#1"))?.updatedAt], was);
   assert.equal((await leave(1, b)).state, "finished", "closing the page afterwards doesn't stop it");
-  await s.no(1, "/test/start", { unit: "U9", page: b.page }, 409, "finished");
+  await s.no(1, "/test/start", { unit: "MA-Y8-U9", page: b.page }, 409, "finished");
 });
 
 test("a save that arrives late never replaces a newer one, and the clock can't be turned back or run ahead", async () => {
@@ -420,7 +420,7 @@ test("changing class: tests follow the student, attempts carry on, and their new
   };
   await move(s.c8, s.c7);
   try {
-    await s.links([{ id: "U9-L1" }, { id: "U9-L2" }]);
+    await s.links([{ id: "MA-Y8-U9-L1" }, { id: "MA-Y8-U9-L2" }]);
     const c = await s.ok("admin", "/test/class", { cls: s.c7 });
     assert.deepEqual([c.taken, c.students.find((x) => x.id === s.id(1)).attempts], [1, 1], "their new class has it");
     assert.equal((await s.ok("admin", "/test/class", { cls: s.c8 })).students.some((x) => x.id === s.id(1)), false);
@@ -430,21 +430,21 @@ test("changing class: tests follow the student, attempts carry on, and their new
   } finally {
     await s.t.admin.query("delete from enrolments where student_id = $1 and class_id = $2 and until_at is null", [s.id(1), s.c7]);
     await s.t.admin.query("insert into enrolments (school_id, student_id, class_id, from_at) values ('testa', $1, $2, now())", [s.id(1), s.c8]);
-    await s.links(["U9-L1", "U9-L2"].map((id) => ({ id, year: "8" })));
+    await s.links(["MA-Y8-U9-L1", "MA-Y8-U9-L2"].map((id) => ({ id, year: "8" })));
   }
 });
 
 test("a test from today's platform sits alongside new ones", async () => {
-  const steps = JSON.stringify([["easy", "", 1, "", "U9-L1|0-green-0"], ["medium", "p", 0, "", "U9-L1|0-yellow-0"]]), details = JSON.stringify([{ l: "U9-L1", o: 1, s: "0-green-0", lv: "easy", v: "", m: 1, got: 1, q: "Q", a: ["1"], r: ["1"] }]);
+  const steps = JSON.stringify([["easy", "", 1, "", "MA-Y8-U9-L1|0-green-0"], ["medium", "p", 0, "", "MA-Y8-U9-L1|0-yellow-0"]]), details = JSON.stringify([{ l: "MA-Y8-U9-L1", o: 1, s: "0-green-0", lv: "easy", v: "", m: 1, got: 1, q: "Q", a: ["1"], r: ["1"] }]);
   const [{ id }] = await s.rows(`insert into unit_tests (school_id, student_id, class_id, unit, unit_name, attempt, outcome, score, out_of, score_at_time_limit, seconds, calculator, details, steps, ended_at)
-    values ('testa', $1, $2, 'U9', 'Old name', 1, 'finished', 20, 25, 19, 1500, false, $3, $4, '2026-12-01T10:00:00Z') returning id`, [s.id(1), s.c8, details, steps]);
-  await s.rows("insert into unit_tests (school_id, student_id, class_id, unit, unit_name, outcome, why_stopped, reached, answered, seconds, details, started_at, ended_at) values ('testa', $1, $2, 'U9', 'Old name', 'stopped', 'Left full screen', 4, 3, 300, '{\"questions\": 15}', '2026-12-02T10:00:00Z', '2026-12-02T10:05:00Z')", [s.id(1), s.c8]);
+    values ('testa', $1, $2, 'MA-Y8-U9', 'Old name', 1, 'finished', 20, 25, 19, 1500, false, $3, $4, '2026-12-01T10:00:00Z') returning id`, [s.id(1), s.c8, details, steps]);
+  await s.rows("insert into unit_tests (school_id, student_id, class_id, unit, unit_name, outcome, why_stopped, reached, answered, seconds, details, started_at, ended_at) values ('testa', $1, $2, 'MA-Y8-U9', 'Old name', 'stopped', 'Left full screen', 4, 3, 300, '{\"questions\": 15}', '2026-12-02T10:00:00Z', '2026-12-02T10:05:00Z')", [s.id(1), s.c8]);
   const r = await s.sit(1, () => true);
   assert.equal(r.attempt, 2);
   assert.deepEqual((await staffSees(1)).map((x) => [x.state, x.attempt ?? null, x.questions ?? null]), [["finished", 2, null], ["stopped", null, 15], ["finished", 1, null]]);
-  assert.deepEqual((await s.ok("admin", "/test/attempt", { test: id })).questions[0], { lesson: "U9-L1", level: "easy", shown: "", text: "Q", marks: 1, got: 1, put: ["1"], right: ["1"] });
+  assert.deepEqual((await s.ok("admin", "/test/attempt", { test: id })).questions[0], { lesson: "MA-Y8-U9-L1", level: "easy", shown: "", text: "Q", marks: 1, got: 1, put: ["1"], right: ["1"] });
   assert.equal((await s.evidence(1)).some((e) => e.ref.includes(id)), false, "it's in the imported records already, so it isn't counted again");
-  assert.deepEqual((await s.ok("admin", "/test/class", { cls: s.c8 })).units, [{ unit: "U9", name: "Year 8 · Made up" }]);
+  assert.deepEqual((await s.ok("admin", "/test/class", { cls: s.c8 })).units, [{ unit: "MA-Y8-U9", name: "Year 8 · Made up" }]);
 });
 
 test("schools and classes are kept apart, and an id that isn't yours says nothing", async () => {
@@ -476,13 +476,13 @@ test("a student who has left is in no class's figures, and their tests are kept"
 test("parents see their child's lesson statuses, status only, and only while the child does", async () => {
   await s.levels(2, 3, 2);
   await s.t.admin.query("delete from excused");
-  await s.t.admin.query("insert into excused (school_id, student_id, lesson_id, at) values ('testa', $1, 'U9-L2', now())", [s.id(2)]);
-  const lessons = ["U9-L1", "U9-L2"];
+  await s.t.admin.query("insert into excused (school_id, student_id, lesson_id, at) values ('testa', $1, 'MA-Y8-U9-L2', now())", [s.id(2)]);
+  const lessons = ["MA-Y8-U9-L1", "MA-Y8-U9-L2"];
   const child = await s.ok(2, "/completion/student", { lessons }), parent = await s.ok("parent", "/completion/student", { lessons, student: s.id(1) });
-  assert.deepEqual(parent, { ok: true, lessons: { "U9-L1": { status: "not-started" }, "U9-L2": { status: "excused" } } }, "no level, dates or counts; and never another child's");
+  assert.deepEqual(parent, { ok: true, lessons: { "MA-Y8-U9-L1": { status: "not-started" }, "MA-Y8-U9-L2": { status: "excused" } } }, "no level, dates or counts; and never another child's");
   assert.deepEqual(lessons.map((l) => child.lessons[l].status), lessons.map((l) => parent.lessons[l].status));
   await s.levels(2, 0, 2);
-  const none = { "U9-L1": null, "U9-L2": null };
+  const none = { "MA-Y8-U9-L1": null, "MA-Y8-U9-L2": null };
   assert.deepEqual([(await s.ok(2, "/completion/student", { lessons })).lessons, await s.ok("parent", "/completion/student", { lessons })], [none, { ok: true, lessons: none }], "no level set: neither sees anything");
   await s.no("parent", "/completion/class", { cls: s.c8, lessons }, 403, "staff-only");
 });
@@ -491,7 +491,7 @@ test("parents see their child's lesson statuses, status only, and only while the
 
 test("a problem with the records never stops a hand-in, is reported once, and is put right the next time anyone looks", async () => {
   await s.levels(1, 3, 3);
-  await s.t.admin.query("alter table mastery add constraint broken check (objective not like 'U9-L1%') not valid");
+  await s.t.admin.query("alter table mastery add constraint broken check (objective not like 'MA-Y8-U9-L1%') not valid");
   let r;
   try { r = await s.sit(1, () => false); await s.ok(1, "/test/units"); } finally { await s.t.admin.query("alter table mastery drop constraint broken"); }
   assert.deepEqual([r.state, r.score], ["finished", 0]);
@@ -508,7 +508,7 @@ test("two hand-ins at the same moment count once; two starts at the same moment 
   assert.deepEqual(x, y);
   assert.equal(new Set((await s.evidence(1)).map((e) => e.ref)).size, (await s.evidence(1)).length);
   const pages = Array.from({ length: 4 }, () => s.page());
-  await Promise.all(pages.map((page) => s.ok(1, "/test/start", { unit: "U9", page })));
+  await Promise.all(pages.map((page) => s.ok(1, "/test/start", { unit: "MA-Y8-U9", page })));
   assert.deepEqual((await s.rows("select outcome, count(*)::int as n from unit_tests group by 1 order by 1")), [{ outcome: "finished", n: 1 }, { outcome: "running", n: 1 }, { outcome: "stopped", n: 3 }]);
 });
 
@@ -528,26 +528,26 @@ test("a class all starting, saving and handing in at once, while staff look", as
 test("a test already being taken is marked as it was asked, even if the unit's questions change or its lessons go", async () => {
   const b = await s.begin(1);
   const saved = await s.rows("select * from test_questions");
-  await s.t.admin.query("delete from test_questions where unit = 'U9'");
+  await s.t.admin.query("delete from test_questions where unit = 'MA-Y8-U9'");
   try {
     await s.links([]);
     const r = await handIn(1, b, () => true);
     assert.deepEqual([r.state, r.score], ["finished", r.outOf]);
   } finally {
     await s.t.admin.query("insert into test_questions select * from jsonb_populate_recordset(null::test_questions, $1::jsonb)", [JSON.stringify(saved)]);
-    await s.links(["U9-L1", "U9-L2"].map((id) => ({ id, year: "8" })));
+    await s.links(["MA-Y8-U9-L1", "MA-Y8-U9-L2"].map((id) => ({ id, year: "8" })));
   }
 });
 
 test("what the page mustn't send: refused, and nothing changes", async () => {
   const b = await s.begin(1), ok = { test: b.test, page: b.page, answers: await s.answers(b.test), no: 1, seconds: 1 };
   for (const [path, body, error] of [
-    ["/test/start", { unit: "U9/L1", page: s.page() }, "unit"], ["/test/start", { unit: "U9" }, "page"], ["/test/start", { unit: "U9", page: "short" }, "page"],
+    ["/test/start", { unit: "U9/L1", page: s.page() }, "unit"], ["/test/start", { unit: "MA-Y8-U9" }, "page"], ["/test/start", { unit: "MA-Y8-U9", page: "short" }, "page"],
     ["/test/save", { ...ok, test: "x" }, "test"], ["/test/save", { ...ok, page: null }, "page"], ["/test/save", { ...ok, no: 0 }, "no"], ["/test/save", { ...ok, no: "2" }, "no"],
     ["/test/save", { ...ok, answers: [] }, "answers"], ["/test/save", { ...ok, answers: "all" }, "answers"], ["/test/hand-in", { ...ok, answers: undefined }, "answers"], ["/test/hand-in", { ...ok, answers: ok.answers.concat([[]]) }, "answers"],
   ]) await s.no(1, path, body, 400, error);
   assert.deepEqual((({ outcome, save_no: no }) => [outcome, no])(await s.testRow(b.test)), ["running", 0]);
-  await s.no(1, "/test/start", { unit: "U7", page: s.page() }, 404, "no-unit");
+  await s.no(1, "/test/start", { unit: "MA-Y8-U7", page: s.page() }, 404, "no-unit");
   // odd answers are no answer, or cut short; more boxes than there are, left out
   await s.ok(1, "/test/save", { ...ok, answers: ok.answers.map((a, i) => (i === 0 ? ["x".repeat(500), "extra", "extra"] : i === 1 ? [{ v: 1 }] : i === 2 ? ["1\0 2\uD800"] : i === 3 ? "text" : a)) });
   const { answers } = await s.testRow(b.test);
@@ -559,8 +559,8 @@ test("what the page mustn't send: refused, and nothing changes", async () => {
 // ---------- practise planning ----------
 
 test("practise planning: the steps, then the same kind alone; nothing is recorded", async () => {
-  const p = await s.ok(1, "/test/planning", { unit: "U9" });
-  assert.match(p.kind, /^U9-L[12]\|[01]-(yellow|red)-0$/);
+  const p = await s.ok(1, "/test/planning", { unit: "MA-Y8-U9" });
+  assert.match(p.kind, /^MA-Y8-U9-L[12]\|[01]-(yellow|red)-0$/);
   assert.deepEqual(p.withSteps.parts.map((x) => x.l), ["Double it", "Add one"]);
   assert.equal(p.alone.parts.length, 1);
   assert.ok(p.withSteps.text !== p.alone.text && !/"v"|HINT|WORKING|"answer"/.test(JSON.stringify(p)));
@@ -571,7 +571,7 @@ test("practise planning: the steps, then the same kind alone; nothing is recorde
   assert.deepEqual(await check(p.alone.question, ["0"]), { ok: true, right: false }, "one try more before it's shown");
   assert.deepEqual((await check(p.alone.question, ["0"], { show: true })).answer, String(a.content.parts[0].v));
   assert.deepEqual(await check(p.alone.question, [String(a.content.parts[0].v)], { show: true }), { ok: true, right: true });
-  for (let i = 0, last = p.kind; i < 10; i++) { const n = await s.ok(1, "/test/planning", { unit: "U9", last }); assert.notEqual(n.kind, last); last = n.kind; }
+  for (let i = 0, last = p.kind; i < 10; i++) { const n = await s.ok(1, "/test/planning", { unit: "MA-Y8-U9", last }); assert.notEqual(n.kind, last); last = n.kind; }
   await s.no(1, "/test/planning/check", { question: "nope", answers: [] }, 404, "no-question");
   const plain = (await s.rows("select id from test_questions where not stepped limit 1"))[0].id;
   await s.no(1, "/test/planning/check", { question: plain, answers: [], show: true }, 404, "no-question");

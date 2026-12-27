@@ -32,7 +32,7 @@ test("side by side with today's page: the same trips are noticed, as the same ki
     for (let i = 0; i < 300; i++) {
       const b = browser(), started = rnd() < 0.95;
       const old = noticingToday({ ...b, screen: b.screen, addEventListener: b.hear, Date, setTimeout, setInterval, clearInterval, inView: () => ({ vq: "", vqt: "Practice · Q2" }), window: Object.assign(b.window, { __live: { started: () => started, beatSoon() {} } }) });
-      const w = watchLeaving({ student: "satest001", lesson: "U1-L1", started: () => started, where: () => ({ sec: "Practice", q: "Practice · Q2" }), post: async () => null, store: b.store, win: b.window });
+      const w = watchLeaving({ student: "satest001", lesson: "MA-Y8-U1-L1", started: () => started, where: () => ({ sec: "Practice", q: "Practice · Q2" }), post: async () => null, store: b.store, win: b.window });
       old.set(true); w.heed({ leaving: { from: Date.now() - 1, to: Date.now() + 1e9, now: Date.now() } });
       for (let j = 0; j < 12; j++) {
         const long = pick([200, 400, 900, 1100, 4000, 20_000, 59_000, 61_000, 5 * MIN]);
@@ -41,7 +41,7 @@ test("side by side with today's page: the same trips are noticed, as the same ki
       }
       b.show();
       const tidy = (e) => [e.k, e.t0, e.t1, e.sec, e.q, e.nw];
-      const mine = JSON.parse(b.kept.get("left:satest001:U1-L1") || "[]"), theirs = old.pending();
+      const mine = JSON.parse(b.kept.get("left:satest001:MA-Y8-U1-L1") || "[]"), theirs = old.pending();
       assert.deepEqual(mine.map(tidy), JSON.parse(JSON.stringify(theirs)).map(tidy), `morning ${i}`);
       for (const e of mine) kinds[e.k] = (kinds[e.k] || 0) + 1;
       w.stop();
@@ -56,7 +56,7 @@ test("the page: the notice shows only while it's being recorded; trips are sent 
   try {
     const b = browser(), notice = [], sent = [], ahead = 20 * MIN; // this computer's clock is 20 minutes fast
     let reply = async () => null;
-    const start = (student = "satest001") => watchLeaving({ student, lesson: "U1-L1", started: () => true, where: () => { throw new Error("the page's own mistake"); }, cls: () => "class-1", post: (path, body) => { sent.push([path, structuredClone(body)]); return reply(body); }, store: b.store, on: (yes) => notice.push(yes), win: b.window });
+    const start = (student = "satest001") => watchLeaving({ student, lesson: "MA-Y8-U1-L1", started: () => true, where: () => { throw new Error("the page's own mistake"); }, cls: () => "class-1", post: (path, body) => { sent.push([path, structuredClone(body)]); return reply(body); }, store: b.store, on: (yes) => notice.push(yes), win: b.window });
     const w = start(), hours = { from: TUE - ahead + MIN, to: TUE - ahead + 31 * MIN, now: TUE - ahead };
     const go = async (long) => { pass(long); await flush(); }, away = async (long) => { b.hide(); await go(long); b.show(); };
     await away(5000);
@@ -80,13 +80,13 @@ test("the page: the notice shows only while it's being recorded; trips are sent 
     // school ends while they're away: as today, that one isn't kept
     await go(10 * MIN);
     await away(30 * MIN);
-    assert.deepEqual([notice, JSON.parse(b.kept.get("left:satest001:U1-L1"))], [[true, false], []]);
+    assert.deepEqual([notice, JSON.parse(b.kept.get("left:satest001:MA-Y8-U1-L1"))], [[true, false], []]);
     await away(10_000);
-    assert.equal(JSON.parse(b.kept.get("left:satest001:U1-L1")).length, 0, "after school");
+    assert.equal(JSON.parse(b.kept.get("left:satest001:MA-Y8-U1-L1")).length, 0, "after school");
     // switched off by the school: the notice goes with the next reply
     w.heed({ leaving: { from: Date.now() - 1, to: Date.now() + HOUR, now: Date.now() } });
     b.hide(); w.heed({ leaving: null }); await go(5000); b.show();
-    assert.deepEqual([notice, JSON.parse(b.kept.get("left:satest001:U1-L1"))], [[true, false, true, false], []]);
+    assert.deepEqual([notice, JSON.parse(b.kept.get("left:satest001:MA-Y8-U1-L1"))], [[true, false, true, false], []]);
     // one that couldn't be sent before the page closed goes the next time that student opens the lesson, and not for anyone else
     w.heed({ leaving: { from: Date.now() - 1, to: Date.now() + HOUR, now: Date.now() } });
     b.hide(); await go(3000); b.close(); w.stop();

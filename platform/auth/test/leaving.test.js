@@ -15,24 +15,24 @@ beforeEach(async () => { s.clock.now = TUE; await s.t.admin.query("delete from l
 const on = (yes = true, who = "admin") => s.post(who, "/live/settings/change", { values: { offtab: yes } });
 let n = 0;
 const trip = (t0, long, more = {}) => ({ id: `trip-${String(++n).padStart(6, "0")}`, k: "tab", t0, t1: t0 + long, sec: "Practice", q: "Practice · Q2", nw: false, ...more });
-const left = (away, { who = 1, clock = s.clock.now, lesson = "U1-L1", ...more } = {}) => s.ok(who, "/lesson/left", { lesson, clock, away, ...more });
+const left = (away, { who = 1, clock = s.clock.now, lesson = "MA-Y8-U1-L1", ...more } = {}) => s.ok(who, "/lesson/left", { lesson, clock, away, ...more });
 const list = async (who = "admin", body = {}) => (await s.ok(who, "/lesson/left/list", body)).rows;
 
 test("off by default; only the school admin can switch it on, and while it's off nothing is recorded, or said on the page", async () => {
-  await s.open(1, "U1-L1");
-  assert.equal((await s.open(1, "U1-L1")).leaving, null);
+  await s.open(1, "MA-Y8-U1-L1");
+  assert.equal((await s.open(1, "MA-Y8-U1-L1")).leaving, null);
   const t0 = s.clock.now - 5 * MIN, one = trip(t0, 45_000);
   assert.deepEqual((await left([one])).done, [one.id], "the page can forget it");
   assert.deepEqual([await list(), (await s.ok("admin", "/lesson/left/list")).on], [[], false]);
   for (const who of ["teacher", "leader", "bAdmin", 1, "parent"]) { const r = await on(true, who); if (who !== "bAdmin") assert.equal(r.status, 403, `${who}`); }
-  assert.equal((await s.open(1, "U1-L1")).leaving, null, "another school's switch is its own");
+  assert.equal((await s.open(1, "MA-Y8-U1-L1")).leaving, null, "another school's switch is its own");
   await s.t.admin.query("delete from settings where school_id = 'testb' and key = 'offtab'");
   assert.equal((await on()).status, 200);
-  const { leaving } = await s.open(1, "U1-L1");
+  const { leaving } = await s.open(1, "MA-Y8-U1-L1");
   assert.deepEqual(leaving, { from: Date.parse("2027-01-12T08:30:00Z"), to: Date.parse("2027-01-12T15:30:00Z"), now: TUE });
-  assert.deepEqual((await s.save(3, "U1-L1", {})).leaving, leaving, "a page that's open already is told with its next save");
+  assert.deepEqual((await s.save(3, "MA-Y8-U1-L1", {})).leaving, leaving, "a page that's open already is told with its next save");
   s.clock.now = Date.parse("2027-01-16T10:00:00Z"); // Saturday
-  assert.equal((await s.open(1, "U1-L1")).leaving, null, "no school, so nothing to say");
+  assert.equal((await s.open(1, "MA-Y8-U1-L1")).leaving, null, "no school, so nothing to say");
 });
 
 test("if the school's hours can't be worked out, a save is still kept, and nothing is said about leaving", async () => {
@@ -40,9 +40,9 @@ test("if the school's hours can't be worked out, a save is still kept, and nothi
   const state = JSON.stringify({ note: "kept" });
   await s.t.admin.query("alter table company_settings rename column locked to locked_away"); // the settings can't be read
   let r;
-  try { r = await s.post(4, "/lesson/save", { lesson: "U1-L2", state, whiteboard: "", version: "v1", seen: {}, base: 0 }); } finally { await s.t.admin.query("alter table company_settings rename column locked_away to locked"); }
+  try { r = await s.post(4, "/lesson/save", { lesson: "MA-Y8-U1-L2", state, whiteboard: "", version: "v1", seen: {}, base: 0 }); } finally { await s.t.admin.query("alter table company_settings rename column locked_away to locked"); }
   assert.deepEqual([r.status, r.json.saved, r.json.leaving], [200, true, null]);
-  assert.equal((await s.rows("select state from lesson_progress where student_id = 'satest004' and lesson_id = 'U1-L2'"))[0].state, state);
+  assert.equal((await s.rows("select state from lesson_progress where student_id = 'satest004' and lesson_id = 'MA-Y8-U1-L2'"))[0].state, state);
 });
 
 test("side by side with Code.gs: the same trips are recorded, with the same labels, seconds, question and section", async () => {
@@ -58,7 +58,7 @@ test("side by side with Code.gs: the same trips are recorded, with the same labe
       ids[e.t0] = e.id;
       return e;
     });
-    const mine = await left(off), theirs = today.store(off, "U1-L1");
+    const mine = await left(off), theirs = today.store(off, "MA-Y8-U1-L1");
     assert.deepEqual(mine.done, theirs.map((t0) => ids[t0]), "the page can forget the same ones");
   }
   const tidy = (rows) => rows.map(({ at, sec, k, secs, q, nw, lesson }) => [at, k, secs, sec, q, nw, lesson]).sort((a, b) => a[0] - b[0]);
@@ -105,13 +105,13 @@ test("the list: a teacher sees their own classes', the school admin and leaders 
   for (const who of ["admin", "leader"]) assert.deepEqual(await names(who), both, who);
   const taught = (await s.rows("select 1 from class_staff where class_id = $1 and staff_id = $2", [s.c7, s.t.data.a.teacher.id])).length;
   assert.deepEqual(await names("teacher"), taught ? both : [both[1]]);
-  assert.deepEqual([await names("admin", { cls: s.c8 }), await names("admin", { student: "satest007" }), await names("admin", { lesson: "U1-L2" }), await names("admin", { since: TUE - 9.5 * MIN })], [[both[1]], [both[0]], [], [both[0]]]);
+  assert.deepEqual([await names("admin", { cls: s.c8 }), await names("admin", { student: "satest007" }), await names("admin", { lesson: "MA-Y8-U1-L2" }), await names("admin", { since: TUE - 9.5 * MIN })], [[both[1]], [both[0]], [], [both[0]]]);
   assert.deepEqual(await list("bAdmin"), []);
   assert.equal((await s.post("bAdmin", "/lesson/left/list", { cls: s.c8 })).status, 403);
   if (!taught) assert.equal((await s.post("teacher", "/lesson/left/list", { cls: s.c7 })).status, 403);
   for (const who of [1, "parent"]) assert.equal((await s.post(who, "/lesson/left/list")).status, 403, `${who}`);
-  for (const who of ["teacher", "admin", "parent"]) assert.equal((await s.post(who, "/lesson/left", { lesson: "U1-L1", clock: TUE, away: [trip(TUE - MIN, 5000)] })).status, 403, who);
-  for (const bad of [{}, { away: 5, clock: TUE }, { away: [], clock: "now" }]) assert.equal((await s.post(1, "/lesson/left", { lesson: "U1-L1", ...bad })).status, 400);
+  for (const who of ["teacher", "admin", "parent"]) assert.equal((await s.post(who, "/lesson/left", { lesson: "MA-Y8-U1-L1", clock: TUE, away: [trip(TUE - MIN, 5000)] })).status, 403, who);
+  for (const bad of [{}, { away: 5, clock: TUE }, { away: [], clock: "now" }]) assert.equal((await s.post(1, "/lesson/left", { lesson: "MA-Y8-U1-L1", ...bad })).status, 400);
   assert.deepEqual((await left([null, {}, { id: "x" }, { id: "has spaces in it" }])).done, []);
   assert.deepEqual((await left(Array.from({ length: 80 }, (_, i) => trip(TUE - HOUR + i * 1000, 500)))).done.length, 60, "at most 60 at a time, as today");
 });

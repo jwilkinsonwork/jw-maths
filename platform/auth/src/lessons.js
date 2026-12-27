@@ -7,6 +7,7 @@
 // "Older" goes by save number, not by the time on the device: a Chromebook's clock can be wrong.
 import { createHash } from "node:crypto";
 import { Refused } from "./requests.js";
+import { LESSON } from "./lessonIds.js";
 import { studentTaughtBy, mayFor } from "./access.js";
 import { whatsNeeded } from "./completion.js";
 import { lockStudent, opened, beforeChange, afterChange } from "./checks.js";
@@ -24,7 +25,7 @@ export const wholeNumber = (v) => (Number.isSafeInteger(Number(v)) && v !== null
 
 export function lessonId(v) {
   const id = typeof v === "string" ? v.trim().toUpperCase() : "";
-  if (!/^[A-Z0-9][A-Z0-9-]{0,39}$/.test(id)) throw new Refused(400, "lesson");
+  if (!LESSON.test(id)) throw new Refused(400, "lesson"); // one of today's names (U5-L1) too: saved under both, a student's work would be split in two
   return id;
 }
 export const versionOf = (v) => (typeof v === "string" && /^[A-Za-z0-9][A-Za-z0-9.-]{0,63}$/.test(v) ? v : UNKNOWN);

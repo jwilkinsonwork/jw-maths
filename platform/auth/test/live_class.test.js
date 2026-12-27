@@ -62,7 +62,7 @@ test("300 made-up check-ins: a teacher gets the same from each as Code.gs gives 
 
 test("a check-in carries no name, class or sign-in code, and always fits the live database's limits", () => {
   const nasty = '"\\\u0001'.repeat(30);
-  const d = { ...someCheckIn(3), name: "Ada Quillby", cls: "8X2", code: "acode001xx", ans: { a: 1 }, off: [1], lesson: "U5-L3", t: "beat",
+  const d = { ...someCheckIn(3), name: "Ada Quillby", cls: "8X2", code: "acode001xx", ans: { a: 1 }, off: [1], lesson: "MA-Y8-U5-L3", t: "beat",
     wd: Object.fromEntries(Array.from({ length: 30 }, (_, i) => [`0-${i}`, [nasty, 1, Array(5).fill([nasty, 1])]])), np: Object.fromEntries(Array.from({ length: 80 }, (_, i) => [nasty + i, 1])) };
   const sent = cleanCheckIn(d);
   assert.doesNotMatch(JSON.stringify(sent), /Quillby|8X2|acode/);

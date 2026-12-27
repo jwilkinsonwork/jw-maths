@@ -51,11 +51,11 @@ test("strengths: student Z, day by day, as J agreed it", () => {
   const flagged = Date.parse("2027-01-15T15:00:00Z"), at = (iso) => Date.parse(`${iso}T10:00:00Z`);
   const z = () => {
     const S = newRecord();
-    addEvidence(S, { t: flagged, source: "lesson", right: 3, out: 9, ref: "H:U5-L3#1" });
-    return addEvidence(S, { t: flagged, source: "exit", right: 0, out: 1, ref: "E:U5-L3:exA0" });
+    addEvidence(S, { t: flagged, source: "lesson", right: 3, out: 9, ref: "H:MA-Y8-U5-L3#1" });
+    return addEvidence(S, { t: flagged, source: "exit", right: 0, out: 1, ref: "E:MA-Y8-U5-L3:exA0" });
   };
   assert.deepEqual([z().st, z().flag], ["needs", flagged]);
-  const clear = (S, day) => clearTopic(S, { t: at(day), topic: "U5-L3#1", addedAt: flagged }), perfectTest = (S) => addEvidence(S, { t: at("2027-02-12"), source: "test", right: 4, out: 4, ref: "T:1" });
+  const clear = (S, day) => clearTopic(S, { t: at(day), topic: "MA-Y8-U5-L3#1", addedAt: flagged }), perfectTest = (S) => addEvidence(S, { t: at("2027-02-12"), source: "test", right: 4, out: 4, ref: "T:1" });
   assert.equal(clear(z(), "2027-01-19").st, "improving");
   assert.equal(clear(z(), "2027-01-25").st, "secure");
   assert.equal(perfectTest(clear(z(), "2027-01-19")).st, "secure");

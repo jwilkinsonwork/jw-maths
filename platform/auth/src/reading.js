@@ -2,12 +2,12 @@
 // step 4, part 4). Worked out here from the saved answers, the same way the lesson page does it at a hand-in
 // (test/reading_page.test.js runs both on the same work and compares them).
 //
-// A topic is one L.O. of one lesson: "U5-L8#1". topics: the catalogue's labels for the lesson version (lesson_versions).
+// A topic is one L.O. of one lesson: "MA-Y8-U5-L8#1". topics: the catalogue's labels for the lesson version (lesson_versions).
 import { READ, went, at, obj, list } from "./completion.js";
 
 export const COLOURS = ["green", "yellow", "red"];
 
-// A question the class's Do Now brought back from an earlier lesson, such as "U5-L3|a0-green-1": the topic it's about (U5-L3#1;
+// A question the class's Do Now brought back from an earlier lesson, such as "MA-Y8-U5-L3|a0-green-1": the topic it's about (MA-Y8-U5-L3#1;
 // null: it doesn't say), and its level by its colour (1 to 3; null: it has none, so it's for everyone). Practice's L.O. comes
 // from its lesson's labels, practiceLos: { lesson: { "tp-bronze-0": L.O. } }.
 const LEVEL = { green: 1, yellow: 2, red: 3, bronze: 1, silver: 2, gold: 3 };
@@ -40,7 +40,7 @@ function practice(s, k) {
 // state: the saved work. marks: { question: 1 | 0 }, the teacher's own.
 // -> { work: [{ k, lo, colour (activity only), went }], exitA, exitB: [{ k, lo, went, submitted, teacher, type }],
 //      donow: [{ k, key, src, topic or null, level or null, up, went }], types: { activity question: its kind } }
-//   a Do Now question's key says which question it was, not just its place: "dn0", or "dn0 U5-L3|a0-green-1" if it was brought back
+//   a Do Now question's key says which question it was, not just its place: "dn0", or "dn0 MA-Y8-U5-L3|a0-green-1" if it was brought back
 export function readLesson(state, parts, topics, marks = {}, lesson = "", practiceLos = {}) {
   const s = obj(state);
   const work = [];

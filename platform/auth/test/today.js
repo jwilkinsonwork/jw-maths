@@ -2,6 +2,20 @@
 import vm from "node:vm";
 import { readFileSync } from "node:fs";
 
+// Today's code says U5-L1 where the new platform says MA-Y8-U5-L1. These change every name in what's given to it, and in
+// what it gives back. The label over a Do Now question changes with them: "U5 L1 Rounding" is now "Unit 5, Lesson 1: Rounding"
+const everywhere = (f) => function go(x) {
+  if (typeof x === "string") return f(x);
+  if (Array.isArray(x)) return [...x].map(go);
+  return Object.prototype.toString.call(x) === "[object Object]" ? Object.fromEntries(Object.entries(x).map(([k, v]) => [go(k), go(v)])) : x;
+};
+export const toToday = everywhere((s) => s.replace(/\bMA-(Y8-)?(?=(Y\d+-)?U\d)/g, "").replace(/\bma-y8-(?=u\d)/g, ""));
+export const fromToday = everywhere((s) => s.replace(/(?<![\w-])(Y\d+-)?U(\d+)(-L\d+|$)/g, (_, y, u, l) => `MA-${y || "Y8-"}U${u}${l}`).replace(/(?<= · )U(\d+) L(\d+) /, "Unit $1, Lesson $2: "));
+const translated = (w) => new Proxy(w, {
+  get: (o, k) => (typeof o[k] === "function" ? (...a) => fromToday(o[k](...toToday(a))) : o[k]),
+  set: (o, k, v) => { o[k] = typeof v === "function" ? (...a) => toToday(v(...fromToday(a))) : v; return true; },
+});
+
 const source = (name) => readFileSync(new URL(`../../../src/${name}`, import.meta.url), "utf8");
 const part = (date, zone, options) => Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: zone, ...options }).formatToParts(date).map((p) => [p.type, p.value]));
 
@@ -55,6 +69,7 @@ export function pageTests({ random = Math.random, recent = [], shownLast = {} } 
 }
 // a published unit test page's questions, as home.js reads them
 export function pageBank(unit) {
+  unit = toToday(unit);
   const dist = new URL("../../../dist/", import.meta.url), files = JSON.parse(readFileSync(new URL("manifest.json", dist), "utf8")).files;
   const t = readFileSync(new URL(files[`${unit.toLowerCase()}-test`].file, dist), "utf8");
   return JSON.parse(t.slice(t.indexOf('id="bank">') + 10, t.lastIndexOf("</script>")));
@@ -65,7 +80,7 @@ export function dice(seed) {
 }
 
 // Code.gs's Do Now for one made-up class, 8X2, on pretend sheets. names: the students in it now, by name. rec() is one
-// student's record of a lesson; place(lesson, dn) can move its Do Now results before they're read; bank: { "U1-L1": { t, u, i: { question: { l, v } } } }, as published
+// student's record of a lesson; place(lesson, dn) can move its Do Now results before they're read; bank: { "MA-Y8-U1-L1": { t, u, i: { question: { l, v } } } }, as published
 export function doNowToday(bank, names) {
   class Sheet {
     constructor() { this.v = []; }
@@ -79,6 +94,7 @@ export function doNowToday(bank, names) {
       };
     }
   }
+  bank = toToday(bank);
   const sheets = {}, kept = new Map(), book = [], stats = {}, rule = {}, ctx = codeGs();
   const w = { now: 0, names, rule, sheets, place: (lesson, dn) => dn };
   const records = { getSheetByName: (n) => sheets[n] || null, insertSheet: (n) => (sheets[n] = new Sheet()) };
@@ -93,7 +109,7 @@ export function doNowToday(bank, names) {
     bookIndex: () => book, rowStats: (rows) => Object.fromEntries(rows.map((r) => [r[7], JSON.stringify({ ...stats[r[7]], dn: w.place(r[5], stats[r[7]].dn) })])), who: () => ({ role: "owner", user: "x" }), mayEdit: () => true, canRead: () => true,
   });
   const plain = (x) => JSON.parse(JSON.stringify(x)), ms = (v) => (v ? new Date(v).getTime() : 0);
-  return Object.assign(w, {
+  return translated(Object.assign(w, {
     rec: (name, lesson, s) => { const id = `f${book.length}`; book.push([w.now, "", "", "8X2", name, lesson, "", id, "Handed in"]); stats[id] = s; },
     taught: (lesson) => ctx.sheetOf("Taught", ctx.TAUGHT_HEAD || [""]).appendRow([new Date(w.now), "8X2", lesson]),
     tag: (name, lesson, question) => ctx.sheetOf("Tags", [""]).appendRow([new Date(w.now), lesson, question, "", "A mix-up", "", "8X2", name, "x", `t${w.now}`, "open", ""]),
@@ -103,7 +119,7 @@ export function doNowToday(bank, names) {
     info: () => plain(ctx.dnInfo({ "8X2": 1 })["8X2"]), retaught: (src) => plain(ctx.dnReteachDone({ cls: "8X2", src })),
     cycle: () => (sheets["Do Now cycle"]?.v.slice(1) || []).map((r) => ({ question: r[1], title: r[2], label: r[3], status: r[4], shown: r[5], last: ms(r[6]), pct: r[7] === "" ? null : r[7], next: ms(r[8]) })),
     sets: () => (sheets["Do Now sets"]?.v.slice(1) || []).map((r) => ({ lesson: r[1], made: ms(r[2]), mode: r[3], questions: JSON.parse(r[4]), checked: ms(r[5]) })),
-  });
+  }));
 }
 
 // Code.gs's "Leaving lessons": what the page sends, and what staff are shown. hours: the school's; on: whether it's switched on
@@ -120,5 +136,5 @@ export function leavingToday({ hours, holidays = [], on = true }) {
 export function noticingToday(page) {
   const js = source("lesson.html"), from = js.indexOf("const OFF = (() => {"), to = js.indexOf("window.__live = (() => {", from);
   if (from < 0 || to < 0) throw new Error("lesson.html's OFF has moved");
-  return vm.runInNewContext(`${js.slice(from, to)}\nOFF`, { L: { id: "U1-L1" }, ...page });
+  return vm.runInNewContext(`${js.slice(from, to)}\nOFF`, { L: { id: "MA-Y8-U1-L1" }, ...page });
 }

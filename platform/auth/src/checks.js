@@ -107,7 +107,7 @@ async function checkLesson(t, studentId, lesson, copy, { at, why, answeredAt = a
 }
 // The work with only this exit ticket question to judge. Ticket B's others stay for putting a wrong A right (gapRules.js)
 const justThat = (r, k) => { const one = (list) => list.filter((q) => q.k === k); return { ...r, work: [], donow: [], exitA: one(r.exitA), exitB: r.exitB.map((q) => ({ ...q, aside: q.k !== k })) }; };
-// which L.O. each practice question of these questions' lessons is about: { "U5-L3": { "tp-bronze-0": 1 } }
+// which L.O. each practice question of these questions' lessons is about: { "MA-Y8-U5-L3": { "tp-bronze-0": 1 } }
 async function practiceIn(db, srcs) {
   const lessons = [...new Set(srcs.filter((s) => s?.includes("|tp-")).map((s) => s.split("|")[0].toLowerCase()))];
   if (!lessons.length) return {};

@@ -129,7 +129,7 @@ test("every change made while a school is open is logged automatically, row by r
     const id = (await db.company.query("select open_school($1, $2, 'Test') as id", [A, co])).rows[0].id;
     const second = db.data.a.second.id;
     await db.company.query("update marks set verdict = 0 where student_id = $1", [second]);
-    const tag = (await db.company.query(`insert into tags (school_id, student_id, lesson_id, misconception) values ($1, $2, 'U1-L1', 'Test misconception') returning id`, [A, second])).rows[0].id;
+    const tag = (await db.company.query(`insert into tags (school_id, student_id, lesson_id, misconception) values ($1, $2, 'MA-Y8-U1-L1', 'Test misconception') returning id`, [A, second])).rows[0].id;
     await db.company.query("delete from tags where id = $1", [tag]);
     await db.company.query("insert into company_log (school_id, access_id, company_user_id, action, details) values ($1, $2, $3, 'note', 'Written by the console')", [A, id, co]);
     const log = (await db.company.query("select table_name, action, student_id, row_id, details, company_user_id from company_log where access_id = $1 and table_name is not null order by at, action", [id])).rows;

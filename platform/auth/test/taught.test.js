@@ -27,7 +27,7 @@ before(async () => {
 });
 after(async () => t && t.stop());
 beforeEach(async () => { // each test has a lesson of its own
-  L = `U8-L${++n}`;
+  L = `MA-Y8-U8-L${++n}`;
   await addLesson(t.admin, L);
   await t.admin.query("delete from taught");
   await t.admin.query("delete from lesson_visits");
@@ -293,7 +293,7 @@ test("the button: the class's teachers and the school admin only, for a real les
   await no("teacherB", {}, 403, "not-your-class");
   await no(1, {}, 403, "staff-only");
   await no("parent", {}, 401, "not-signed-in");
-  await no("teacher", { lesson: "U88-L1" }, 404, "no-lesson");
+  await no("teacher", { lesson: "MA-Y8-U88-L1" }, 404, "no-lesson");
   await no("teacher", { lesson: "../x" }, 400, "lesson");
   await no("teacher", { taught: "yes" }, 400, "taught");
   assert.deepEqual(await taught(), []);

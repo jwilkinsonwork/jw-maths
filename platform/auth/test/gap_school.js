@@ -64,13 +64,13 @@ export async function gapSchool() {
     handIn: async (n, lesson, work, x = {}) => {
       const r = await s.ok(n, "/lesson/hand-in", {
         lesson, state: JSON.stringify(x.raw ? work : did(work)), whiteboard: "", version: "v1", seen: {}, base: s.saves[`${n} ${lesson}`] || 0,
-        id: crypto.randomUUID(), chapter: { unit: "U9", title: lesson, html: "<p>page</p>", ...x.chapter },
+        id: crypto.randomUUID(), chapter: { unit: "MA-Y8-U9", title: lesson, html: "<p>page</p>", ...x.chapter },
       });
       s.saves[`${n} ${lesson}`] = r.no ?? s.saves[`${n} ${lesson}`];
       return r;
     },
     open: (n, lesson) => s.ok(n, "/lesson/load", { lesson }),
-    // what's on a student's list and why, as their teacher or admin sees it: { "U9-L1#2": "unfinished-yellow" }
+    // what's on a student's list and why, as their teacher or admin sees it: { "MA-Y8-U9-L1#2": "unfinished-yellow" }
     list: async (n, lesson = "") => Object.fromEntries((await s.ok("admin", "/gap/list", { student: id(n) })).topics.filter((x) => x.topic.startsWith(lesson && `${lesson}#`)).map((x) => [x.topic, x.why.map((w) => w.why).sort().join(" ")])),
     row: async (n, topic) => (await s.ok("admin", "/gap/list", { student: id(n) })).topics.find((x) => x.topic === topic),
     strength: async (n, topic) => (await s.ok("admin", "/strengths/student", { student: id(n), evidence: true })).topics.find((x) => x.topic === topic),
