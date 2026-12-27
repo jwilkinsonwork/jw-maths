@@ -45,6 +45,7 @@ async function studentRows(c, sc, st, cls, teacher, classNote) {
   await ins(c, "live_passes", { ...s, person: st.id, uid: `stu_${st.id}`, day: "2026-12-01", until_at: day(2, 0) });
   await ins(c, "leaving_lessons", { ...s, class_id: cls.id, lesson_id: "U1-L1", section: "p1", kind: "Another tab or app", seconds: 40, question: "a1", window_narrowed: false, left_at: day(1, 10), back_at: day(1, 11) });
   await ins(c, "lesson_progress", { ...s, lesson_id: "U1-L1", state: JSON.stringify({ qs: [], np: {} }), whiteboard: "", saved_at: day(2) });
+  await ins(c, "notepad_marking", { ...s, class_id: cls.id, lesson_id: "U1-L1", place: "exA1", by_staff_id: teacher.id, label: "Exit ticket A2", ink: J({ s: [], w: [{ x: 40, y: 60, s: "Check the sign", c: "#C62828" }] }), ink_at: day(6), finished: true, verdict: 1, verdict_at: day(6), saved_at: day(6) });
   await ins(c, "lesson_save_backups", { ...s, lesson_id: "U1-L1", why: "older", state: JSON.stringify({ qs: [1], np: {} }), whiteboard: "", version: "test", seen: J({ test: { tabs: ["p1"], questions: [], slides: ["s1"] } }), based_on: 0, newest_then: 1, saved_at: day(2, 8) });
   await ins(c, "lesson_checks", { ...s, lesson_id: "U1-L1", opened_at: day(1), checked_at: day(2), checked_why: "handed-in", save_no: 1 });
   await ins(c, "lesson_checks", { ...s, lesson_id: "U1-L5", counted_at: day(7), checked_at: day(7), checked_why: "due", save_no: 0 }); // never opened, but there

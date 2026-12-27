@@ -595,6 +595,15 @@ Also in the plan J OKed: a control for a class goes to that class, and anything 
 6. **Leaving the lesson uses the server's time,** so a computer with the wrong clock makes no difference.
 7. **While it's on, the lesson shows:** "Your school records when you leave this lesson."
 
+**How 3c was built** (27 Dec 2026; the rules are J's, above)
+- **As today:** what counts as leaving, its labels, and the list (a teacher sees their own classes, the school admin and leaders every class); the messages on the student's and teacher's pages; ✓ or ✗ finishes the marking on that page; a mark rubbed out no longer counts. A trip that's still going when school ends isn't kept.
+- **Leaders** see marking while they're viewing, and can't add any. The school admin can mark in a class they don't teach, once they're shown as viewing it.
+- **In a student's book,** staff see who marked a page. Students and parents see it as their teacher's, as today.
+- **A mark that's changed or rubbed out** changes only what it did itself. A topic that was on Mind the Gap for another reason keeps that reason and the student's progress on it.
+- **Marking written while a student was in a class stays** if they move class later.
+- **The import brings over a school's setting for recording leaving.** A school that has it on today still has it on.
+- Three details are under "Open", for J to confirm.
+
 **Required before switch-over** (J, 23 Dec 2026)
 - [x] **The import brings in today's default teacher permissions even if the permissions page was never saved.** Done 23 Dec 2026. Today, school 1's teachers then have "Manage students and sign-in codes" (`students`) and Mind the Gap minimums (`set:gap`); the import now gives them exactly those, and says so in its report. If the page has been saved, exactly what was saved is imported. Other schools have no defaults, as today. It needs `properties.json`, as every permission does.
 - [x] **The import keeps the 60% pass mark at J's school.** Done 23 Dec 2026. The school gets 60%. A class with its own number on today's platform ("Mostly wrong below") keeps it. The admin and teachers can still change it. Until somebody does, it follows today's platform; after that, a later import never overwrites it.
@@ -630,8 +639,12 @@ Open questions for J:
 4. Can adapted versions be shared within a school? (Across schools brings moderation and ownership problems, so not early on.)
 
 ## Open (not decided)
-- **Before the live project is used: an account for each scheduled job** (J, 26 Dec 2026). On ks-learn-dev the jobs ran as Google's default compute account, which has wide permissions over the project by default. Each job should get its own account, with only what it needs. Part 2 adds a third job.
-- **Once PostgreSQL is on ks-learn-dev: check the every-minute jobs' real work** (J, 26 Dec 2026). One removes the live passes of people whose access has changed. The other, from part 2, notices taught lessons.
+- **Step 5 part 3c: three details for J** (27 Dec 2026)
+  1. **✗ by mistake, then ✓, on the strengths record.** Student A is Secure on L.O.1. ✗ is pressed by mistake, then ✓. The topic comes off Mind the Gap, as agreed, but their strength becomes Improving, not Secure, until a later unit test or teacher's mark confirms it. That's the existing rule for any topic that was wrong and is now right. *Recommendation: put it back to Secure, as if the ✗ had never been pressed.* Not built.
+  2. **A ✓ or ✗ rubbed out when two teachers have marked.** The co-teacher pressed ✓, then you pressed ✗ and rubbed it out. *Built and recommended: the co-teacher's ✓ counts again.* If nobody else has marked it, it's waiting to be marked.
+  3. **When the notice about leaving shows.** *Built and recommended: only in school hours,* because nothing is recorded outside them. A student who opens the lesson at 7pm doesn't see it.
+- **Before the live project is used: an account for each scheduled job** (J, 26 Dec 2026). On ks-learn-dev the jobs ran as Google's default compute account, which has wide permissions over the project by default. Each job should get its own account, with only what it needs. Part 2 adds a third job, and part 3c a fourth.
+- **Once PostgreSQL is on ks-learn-dev: check the every-minute jobs' real work** (J, 26 Dec 2026). One removes the live passes of people whose access has changed. Another, from part 2, notices taught lessons. The third, from part 3c, saves any marking that a teacher's page didn't.
 - **Teacher-adaptable lessons:** four questions for J, and the recommended approach to confirm. They're under "Ideas for later".
 - **Step 5 part 4: how often pen strokes are sent.** Every 1–2 seconds is agreed; anything faster is a change for J to decide. For a class of 30 all writing without a pause, against about 1,000 writes a second for each database:
 

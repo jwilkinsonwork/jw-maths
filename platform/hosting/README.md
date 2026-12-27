@@ -32,10 +32,10 @@ Do this once the web app is registered in Firebase for `ks-learn-dev`. The key i
 
 Only sign-in uses this key. It doesn't protect live lessons: the live database's rules do (`platform/auth/src/liveRules.js`), and they check who's signed in.
 
-## Before trying step 5 parts 3a and 3b, or the subject changes, here: redeploy the live database's rules (J, later)
-The live database on `ks-learn-dev` still has the rules from part 1. Parts 2, 3a and 3b changed them. So did the subject changes (27 Dec 2026): a student's pass can now hold more than one class. And pushing to `main` deploys the lessons only, not the rules. Until they're redeployed, the new Live class can't work here: the database refuses what it sends.
+## Before trying step 5 part 3 (3a, 3b or 3c), or the subject changes, here: redeploy the live database's rules (J, later)
+The live database on `ks-learn-dev` still has the rules from part 1. Parts 2, 3a, 3b and 3c changed them. So did the subject changes (27 Dec 2026): a student's pass can now hold more than one class. And pushing to `main` deploys the lessons only, not the rules. Until they're redeployed, the new Live class can't work here: the database refuses what it sends.
 
-- [ ] Once the subject changes are merged (3b's rules alone are out of date by then), do **one** of these:
+- [ ] Once part 3c is merged, do **one** of these. Once is enough for all of them:
   - Run `platform/auth/scripts/check_live_dev.js` again in Cloud Shell (steps in `platform/auth/README.md`). It puts our rules on and repeats the checks. The live database must be empty.
   - Or paste them in: Firebase console, `ks-learn-dev`: **Realtime Database → Rules**. Replace everything there with `platform/auth/database.rules.json` from `main`, then **Publish**.
 

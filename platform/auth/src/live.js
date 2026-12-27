@@ -28,6 +28,29 @@ export function makeLive({ database, url, wait = 3000, rest = 30_000 }) {
     return `schools/${school}/${day}`;
   };
   const lessonAt = (school, day, cls, lesson) => `${folder(school, day)}/live/${cls}/${lesson}`;
+  // one teacher's marking on one notepad: where it is in the live lesson, on the list of what isn't saved, and kept after midnight
+  const PARTS = ["school", "student", "day", "cls", "lesson", "place", "staff"], list = (x) => PARTS.map((k) => x[k]).join("/");
+  const markingAt = (x) => `${lessonAt(x.school, x.day, x.cls, x.lesson)}/marking/${x.student}/${x.place}/${x.staff}`;
+  const unsavedAt = (x) => `unsaved/${list(x)}`, keptAt = (x) => `kept/${list(x)}`;
+  // everything on that list from here down: [{ school, student, day, cls, lesson, place, staff, at }]
+  async function unsaved(...given) {
+    const all = (v, names) => (names.length === PARTS.length ? [{ ...Object.fromEntries(PARTS.map((k, i) => [k, names[i]])), at: v }] : Object.entries(v || {}).flatMap(([k, x]) => all(x, [...names, k])));
+    const v = await read(["unsaved", ...given].join("/"));
+    return v === null ? [] : all(v, given);
+  }
+  // at midnight: marking that still isn't saved is kept aside until it is. The passes are gone, so nobody can add to it
+  async function keepUnsaved(school, day) {
+    const left = (await unsaved(school)).filter((x) => x.day === day);
+    for (let i = 0; i < left.length; i += 10) {
+      await Promise.all(left.slice(i, i + 10).map(async (x) => {
+        const v = await read(markingAt(x));
+        if (v === null) return;
+        await write({ [keptAt(x)]: v }, 60_000);
+        if ((await read(unsavedAt(x))) === null) await write({ [keptAt(x)]: null }); // it was saved in that moment
+      }));
+    }
+  }
+
   // everything someone has in the live lessons they've been in that day: [the lesson's path]
   const placesOf = async (school, day, person) => Object.entries((await read(`${folder(school, day)}/places/${person}`)) || {})
     .flatMap(([cls, lessons]) => Object.keys(lessons).map((lesson) => lessonAt(school, day, cls, lesson)));
@@ -86,6 +109,17 @@ export function makeLive({ database, url, wait = 3000, rest = 30_000 }) {
       return (await read(`${lessonAt(school, dayOf(at), cls, lesson)}/class/shown`)) || {};
     },
 
+    // Marking that isn't in PostgreSQL yet: one student's in one lesson, or everyone's. place and the rest are as the live database
+    // has them. at: when it was last written
+    unsaved: (one) => (one ? unsaved(one.school, one.student, one.day, one.cls, one.lesson) : unsaved()),
+    // what it is: { ink, label, mark } as liveRules.js says, or null
+    marking: async (x) => (await read(markingAt(x))) ?? (await read(keptAt(x))),
+    // it's saved now (or there's nothing to save), so it's off the list, unless it has been written on since it was read
+    async markingSaved(x) {
+      const r = await within(() => database().ref(unsavedAt(x)).transaction((v) => (v === null || v === x.at ? null : undefined)));
+      if (r.committed) await write({ [keptAt(x)]: null });
+    },
+
     // whether this member of staff is shown as viewing the class's lesson now
     async isViewing({ school, cls, lesson, staff, at }) {
       return !!(await read(`${lessonAt(school, dayOf(at), cls, lesson)}/viewing/${staff}`));
@@ -100,7 +134,7 @@ export function makeLive({ database, url, wait = 3000, rest = 30_000 }) {
       if (places.length) await write(Object.fromEntries(places.map((at) => [at, null])));
     },
 
-    // everything from before today, in every school. One school's failure doesn't stop the others, but is still reported
+    // everything from before today, in every school, but for marking that couldn't be saved. One school's failure doesn't stop the others, but is still reported
     async clearBefore(today) {
       const days = (await within(() => database().ref("days").orderByKey().endBefore(today).get())).val() || {};
       const cleared = [], failed = [];
@@ -108,6 +142,7 @@ export function makeLive({ database, url, wait = 3000, rest = 30_000 }) {
         for (const school of Object.keys(schools)) {
           try {
             await write({ [`${folder(school, day)}/pass`]: null }, 60_000);
+            await keepUnsaved(school, day);
             await write({ [folder(school, day)]: null, [`days/${day}/${school}`]: null }, 60_000);
             cleared.push({ day, school });
           } catch (e) {
@@ -120,27 +155,29 @@ export function makeLive({ database, url, wait = 3000, rest = 30_000 }) {
       return cleared;
     },
 
-    // Call these after the database rows are gone, as with files.js. Steps 6 and 7 call them. Whatever parts 3c and 4 of
-    // step 5 store about a student outside these places must be added here.
+    // Call these after the database rows are gone, as with files.js. Steps 6 and 7 call them. Whatever part 4 of step 5
+    // stores about a student outside these places must be added here.
     async deleteStudentLive(school, student) {
       if (!/^s[a-z0-9]{8}$/.test(student || "")) throw new Error("Which student's live data?");
+      folder(school, "2000-01-01"); // a real school id
       for (const [day, schools] of Object.entries((await read("days")) || {})) {
         if (!schools[school]) continue;
         const places = await placesOf(school, day, student);
         await write(Object.fromEntries([`${folder(school, day)}/pass/stu_${student}`, `${folder(school, day)}/places/${student}`,
-          ...places.flatMap((at) => ["here", "doing", "blocked", "students", "to"].map((what) => `${at}/${what}/${student}`))].map((at) => [at, null])));
+          ...places.flatMap((at) => ["here", "doing", "blocked", "students", "to", "marking"].map((what) => `${at}/${what}/${student}`))].map((at) => [at, null])));
       }
+      await write({ [`unsaved/${school}/${student}`]: null, [`kept/${school}/${student}`]: null });
     },
     async deleteSchoolLive(school) {
       folder(school, "2000-01-01"); // a real school id
       const days = Object.keys((await read("days")) || {});
-      await write({ [`schools/${school}`]: null, ...Object.fromEntries(days.map((day) => [`days/${day}/${school}`, null])) });
+      await write({ [`schools/${school}`]: null, [`unsaved/${school}`]: null, [`kept/${school}`]: null, ...Object.fromEntries(days.map((day) => [`days/${day}/${school}`, null])) });
     },
   };
 }
 
-// The nightly clearing (midnight in London): every pass and all live data from the days before. It needs nothing from
-// PostgreSQL, and changes nothing there: "Opened lesson" and "Closed lesson" are in sign_ins.
+// The nightly clearing (midnight in London): every pass and all live data from the days before, except marking that couldn't be
+// saved, which is kept until it is (marking.js, saveMissed). It needs nothing from PostgreSQL, and changes nothing there: "Opened lesson" and "Closed lesson" are in sign_ins.
 export const clearLive = ({ live, now = Date.now }) => live.clearBefore(dayOf(now()));
 
 // Removes the passes the database has marked, and any past their time. Run straight after a request that marked one, and

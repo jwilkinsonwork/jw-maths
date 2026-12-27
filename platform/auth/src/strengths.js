@@ -80,7 +80,7 @@ export function lessonEvidence(lesson, r, objectives = [], counts = () => true) 
     if (tried) out.push({ topic, title, source: "lesson", right: n[1] + n[2] / 2, out: tried, ref: `H:${topic}`, detail: `${n[1]} right first time, ${n[2]} after more tries, ${n[3]} not yet` });
     for (const [name, source, list] of [["A", "exit", r.exitA], ["B", "exitB", r.exitB]]) {
       for (const q of list) {
-        if (q.lo !== lo || !q.went || !counts(topic, q.k)) continue;
+        if (q.lo !== lo || q.aside || !q.went || !counts(topic, q.k)) continue;
         const words = q.teacher ? `marked by the teacher: ${q.went === 1 ? "pass" : "not yet"}` : ["right", "right after another try", "not yet"][q.went - 1];
         out.push({ topic, title, source, right: [1, 0.5, 0][q.went - 1], out: 1, ref: `E:${lesson}:${q.k}`, teacher: q.teacher, detail: `Exit ticket ${name}: ${words}` });
       }
@@ -88,6 +88,11 @@ export function lessonEvidence(lesson, r, objectives = [], counts = () => true) 
   }
   return out;
 }
+
+// A teacher's mark that they've since rubbed out stops counting, as today. rubbed: the exit ticket questions with one. It says
+// nothing about a question that's been marked again, or that the record has no teacher's mark for (addAll)
+export const takenAway = (lesson, r, objectives, rubbed) => [["exit", r.exitA], ["exitB", r.exitB]].flatMap(([source, list]) => list.filter((q) => !q.aside && !q.went && rubbed.includes(q.k))
+  .map((q) => ({ topic: `${lesson}#${q.lo}`, title: objectives[q.lo - 1] || null, source, right: 0, out: 0, ref: `E:${lesson}:${q.k}`, detail: "Teacher's mark taken away", away: true })));
 
 // What a lesson's Do Now says about earlier topics: one piece of evidence for each question. As for unit tests, one that
 // wasn't right first time counts only if it's at or below the student's lesson level, or their Mind the Gap level if they
@@ -158,6 +163,7 @@ export async function addAll({ db }, studentId, evs, by = null) {
   const isNew = evs.filter((e) => {
     const act = had.get(e.topic)?.S.act || {}, was = act[e.ref];
     // a Do Now question counts only on a topic that has something else to go on: one right answer doesn't make a new topic Secure
+    if (e.away) return !!was?.[4] && was[3] > 0;
     if (e.source === "donow" && !Object.values(act).some(([, source, , out]) => source !== "donow" && out > 0)) return false;
     return !(was && CHANGES.includes(e.source) && was[2] === e.right && was[3] === e.out && !!was[4] === !!e.teacher);
   }).sort((a, b) => a.t - b.t);

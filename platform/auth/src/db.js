@@ -8,6 +8,8 @@
 //     database; if it fails, they stay on the list.
 //   schoolsInLessons(), forSchool(school, fn): for the once-a-minute check on taught lessons, which has no signed-in person.
 //     The schools with students in lessons today, and a transaction for one of them. No request can use it (migration 0020).
+//   forMarking(school, student, fn): the same, for saving a teacher's marking that the once-a-minute check finds unsaved. The
+//     school may have nobody in a lesson any more (migration 0022).
 //   withConsole(account, fn): the same for the company console (console_request), on the company role.
 //   codeSignIn / staffSignIn: the sign-in checks, before anyone is signed in (no school set; they run the
 //     database's own sign-in functions).
@@ -55,7 +57,9 @@ export function makeDb({ appUrl, companyUrl, audit } = {}) {
         },
       };
       const out = await fn(ctx, q);
-      await client.query("commit");
+      // after a query has failed, PostgreSQL answers "commit" by undoing everything. If the handler has passed over the failure,
+      // nobody must be told it worked
+      if ((await client.query("commit")).command !== "COMMIT") throw new Error("Nothing was saved: a query had failed.");
       return out;
     } catch (e) {
       if (began) await client.query("rollback").catch(() => {});
@@ -98,6 +102,13 @@ export function makeDb({ appUrl, companyUrl, audit } = {}) {
         await client.query("select start_school_job($1)", [school]);
         return { kind: "job", schoolId: school };
       }, (_, q) => fn(q));
+    },
+
+    forMarking(school, student, fn) {
+      return transaction(app(), async (client) => {
+        await client.query("select start_marking_job($1, $2)", [school, student]);
+        return { kind: "job", schoolId: school };
+      }, fn);
     },
 
     // account: { uid, authTime, secondStep } from a verified Firebase sign-in

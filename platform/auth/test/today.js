@@ -15,6 +15,7 @@ export function codeGs({ holidays = [] } = {}) {
         const p = part(d, zone, { year: "numeric", month: "2-digit", day: "2-digit" }), day = `${p.year}-${p.month}-${p.day}`;
         if (how === "yyyy-MM-dd") return day;
         if (how === "yyyy-MM-dd-u") return `${day}-${new Date(`${day}T12:00:00Z`).getUTCDay() || 7}`;
+        if (how === "u|HH:mm|yyyy-MM-dd") { const c = part(d, zone, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }); return `${new Date(`${day}T12:00:00Z`).getUTCDay() || 7}|${c.hour}:${c.minute}|${day}`; }
         const off = part(d, zone, { timeZoneName: "longOffset" }).timeZoneName.replace("GMT", "").replace(":", "") || "+0000"; // "Z"
         return off;
       },
@@ -103,4 +104,21 @@ export function doNowToday(bank, names) {
     cycle: () => (sheets["Do Now cycle"]?.v.slice(1) || []).map((r) => ({ question: r[1], title: r[2], label: r[3], status: r[4], shown: r[5], last: ms(r[6]), pct: r[7] === "" ? null : r[7], next: ms(r[8]) })),
     sets: () => (sheets["Do Now sets"]?.v.slice(1) || []).map((r) => ({ lesson: r[1], made: ms(r[2]), mode: r[3], questions: JSON.parse(r[4]), checked: ms(r[5]) })),
   });
+}
+
+// Code.gs's "Leaving lessons": what the page sends, and what staff are shown. hours: the school's; on: whether it's switched on
+export function leavingToday({ hours, holidays = [], on = true }) {
+  const rows = [], ctx = codeGs({ holidays });
+  Object.assign(ctx, {
+    settings: () => ({ offtab: on, hours }), canRead: () => true, who: () => ({ role: "owner" }), maySee: () => true, Session: { getScriptTimeZone: () => "Europe/London" },
+    LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock: () => {} }) }, rowsOf: () => rows,
+    sheetOf: () => ({ getLastRow: () => rows.length, getRange: () => ({ setValues: (v) => rows.push(...v) }) }),
+  });
+  return { store: (off, lesson) => [...ctx.offStore({ off }, "8X2", "Test Student", lesson)], rows: () => JSON.parse(JSON.stringify(ctx.offRows({}))) };
+}
+// lesson.html's OFF: noticing that a student has left. page: { document, window, screen, localStorage, addEventListener, inView, ...the clock and timers }
+export function noticingToday(page) {
+  const js = source("lesson.html"), from = js.indexOf("const OFF = (() => {"), to = js.indexOf("window.__live = (() => {", from);
+  if (from < 0 || to < 0) throw new Error("lesson.html's OFF has moved");
+  return vm.runInNewContext(`${js.slice(from, to)}\nOFF`, { L: { id: "U1-L1" }, ...page });
 }

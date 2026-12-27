@@ -146,7 +146,7 @@ test("company tables: a school sees its own school row, lessons and company defa
     const s = (await db.app.query("select id from schools")).rows;
     assert.deepEqual(s, [{ id: A }]);
     assert.equal(await count(db.app, "select count(*) as n from lessons"), 3);
-    assert.equal(await count(db.app, "select count(*) as n from company_settings"), 17); // 2 seeded + sign_in_limits (step 3) + 7 for completion, 3 for Mind the Gap and due dates and 2 for Do Now (step 4) + Leader learning walk and school hours (step 5)
+    assert.equal(await count(db.app, "select count(*) as n from company_settings"), 18); // 2 seeded + sign_in_limits (step 3) + 7 for completion, 3 for Mind the Gap and due dates and 2 for Do Now (step 4) + Leader learning walk and school hours (step 5) + recording leaving the lesson (step 5)
   });
   await inSchool(db.app, A, () => rejects(db.app.query("select * from company_users"), "42501", /permission denied/));
   await inSchool(db.app, A, () => rejects(db.app.query("insert into lessons (id) values ('x-1')"), "42501", /permission denied/));
@@ -227,5 +227,42 @@ test("the job that notices taught lessons: it's told which schools have students
   await db.admin.query("update live_passes set student_id = null, person = gen_random_uuid()::text where school_id = $1", [A]); // only staff there
   assert.deepEqual((await db.app.query("select * from schools_in_lessons() as id")).rows, []);
   await inSchool(db.app, A, () => rejects(db.app.query("select start_school_job($1)", [B]), "28000", /Already started/));
-  assert.equal(await count(db.admin, "select count(*) as n from pg_proc where proname in ('schools_in_lessons', 'start_school_job') and has_function_privilege('platform_company', oid, 'execute')"), 0);
+  assert.equal(await count(db.admin, "select count(*) as n from pg_proc where proname in ('schools_in_lessons', 'start_school_job', 'start_marking_job') and has_function_privilege('platform_company', oid, 'execute')"), 0);
+});
+
+test("the job that saves teachers' marking: into one student's school at a time, and never from inside another", async () => {
+  const one = async (school) => (await db.admin.query("select id from students where school_id = $1 order by id limit 1", [school])).rows[0].id;
+  const a = await one(A), b = await one(B);
+  const job = async (school, student, fn) => {
+    await db.app.query("begin");
+    try { await db.app.query("select start_marking_job($1, $2)", [school, student]); await fn?.(); } finally { await db.app.query("rollback"); }
+  };
+  await job(A, a, async () => { // whether or not anyone there is in a lesson
+    for (const t of cat.schoolTables) assert.equal(await count(db.app, `select count(*) as n from ${t} where school_id <> '${A}'`), 0, t);
+    assert.ok(await count(db.app, "select count(*) as n from notepad_marking") > 0);
+    await rejects(db.app.query("select start_marking_job($1, $2)", [A, a]), "28000", /Already started/);
+  });
+  await job(B, b, async () => assert.equal(await count(db.app, `select count(*) as n from notepad_marking where school_id = '${A}'`), 0));
+  await rejects(job(A, b), "28000", /No such student there/);
+  await rejects(job("nowhere", a), "28000", /No such student there/);
+  await inSchool(db.app, A, () => rejects(db.app.query("select start_marking_job($1, $2)", [B, b]), "28000", /Already started/));
+});
+
+test("marking on notepads: goes with the work it's written on, stays when whoever wrote it is deleted, and one row a person", async () => {
+  await db.admin.query("begin");
+  try {
+    const { student_id: st, by_staff_id: by, class_id: cls } = (await db.admin.query("select * from notepad_marking where school_id = $1 limit 1", [A])).rows[0], n = (where) => count(db.admin, `select count(*) as n from notepad_marking where student_id = '${st}' and ${where}`);
+    const add = (more) => db.admin.query("savepoint s").then(() => db.admin.query(`insert into notepad_marking (school_id, student_id, class_id, lesson_id, place, by_staff_id, ink, ink_at, verdict, verdict_at) values ($1, $2, $3, 'U1-L1', $4, $5, $6, $7, $8, $9)`,
+      [A, st, cls, more.place ?? "q1", by, more.ink ?? null, more.ink ? new Date() : null, more.verdict ?? null, more.verdict === undefined ? null : new Date()]));
+    const refused = async (more, code) => { await rejects(add(more), code); await db.admin.query("rollback to s"); };
+    await refused({ place: "exA1", ink: "{}" }, "23505"); // they have a row for that notepad already
+    await refused({}, "23514"); // nothing on it
+    await refused({ ink: "x".repeat(98_001) }, "23514");
+    await refused({ verdict: 2 }, "23514");
+    await add({ ink: "x".repeat(98_000) });
+    await db.admin.query("delete from staff where id = $1", [by]).catch(async () => { await db.admin.query("rollback to s"); await db.admin.query("update notepad_marking set by_staff_id = null where by_staff_id = $1", [by]); });
+    assert.ok(await n("by_staff_id is null") > 0, "the marking stays on the student's work");
+    await db.admin.query("delete from lesson_progress where student_id = $1 and lesson_id = 'U1-L1'", [st]);
+    assert.equal(await n("lesson_id = 'U1-L1'"), 0, "and goes when the work does");
+  } finally { await db.admin.query("rollback"); }
 });

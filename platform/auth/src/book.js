@@ -46,7 +46,8 @@ const LATEST = (where) => `select distinct on (h.student_id, h.lesson_id) h.stud
 const resultOf = (r) => (r.results && typeof r.results === "object" ? { ...r.results, at: r.results.at || ms(r.handed_in_at) } : resultsOf(r.stats, ms(r.handed_in_at)));
 
 // { unit, student (staff only) } -> that unit, in lesson order: each lesson's latest hand-in (or the in-progress copy if
-// it hasn't been handed in), and every hand-in of it. by: the teacher who handed it in, or null.
+// it hasn't been handed in), and every hand-in of it. by: the teacher who handed it in, or null. marked: a teacher has marked
+// notepads in it, which /book/marking gives.
 export async function unit(t) {
   const { ctx, db, input } = t;
   const st = await studentToRead(t, input.student);
@@ -65,6 +66,8 @@ export async function unit(t) {
       versions: (handed.length ? handed : [show]).map(one), qf: [], // question feedback: step 9
     };
   });
+  const marked = new Set((await db.query("select distinct lesson_id from notepad_marking where student_id = $1 and lesson_id = any($2)", [st.id, [...by.keys()].map((l) => l.toUpperCase())])).rows.map((r) => r.lesson_id));
+  for (const c of chapters) c.marked = marked.has(c.lesson.toUpperCase());
   const out = { unit: name, unitTitle: rows[0]?.unit_title || "", ...(await unitsOf(db, st.id, [name]))[name], cls: classNames(st), name: st.name, chapters, redo: [], canSet: st.teaches, hist: [] };
   if (ctx.kind !== "staff") return out;
   // the class the lesson belongs to for them (or, once they've left, the one they were in last): each student's results come

@@ -11,7 +11,7 @@ import { settingsFor } from "../src/settings.js";
 // the settings chain with only this school's hours in it, over the company's default (migration 0020)
 const DEFAULT = { 1: ["08:30", "15:30"], 2: ["08:30", "15:30"], 3: ["08:30", "15:30"], 4: ["08:30", "15:30"], 5: ["08:30", "15:30"] };
 async function hoursOf(own) {
-  const rest = { level: 2, doneGreen: 50, doneYellow: 50, doneRed: 50, doneExpectedRed: false, donePassMark: 0, doneDoNow: [1, 1, 1], gapF: 70, gapStays: false, due: "monday", dnMode: "spaced", dnThr: 30, leaderWalk: false };
+  const rest = { level: 2, doneGreen: 50, doneYellow: 50, doneRed: 50, doneExpectedRed: false, donePassMark: 0, doneDoNow: [1, 1, 1], gapF: 70, gapStays: false, due: "monday", dnMode: "spaced", dnThr: 30, leaderWalk: false, offtab: false };
   const db = { query: async (sql) => ({ rows: sql.includes("company_settings") ? Object.entries({ ...rest, hours: DEFAULT }).map(([key, value]) => ({ key, value, locked: false })) : own === undefined ? [] : [{ key: "hours", scope: "school", class_id: null, value: own }] }) };
   return (await settingsFor(db, []))(null).hours;
 }
@@ -53,7 +53,7 @@ async function look({ students, screen, at = "2027-01-12T10:00:00Z", twice = fal
   const q = { query: async (sql) => ({ rowCount: 1, rows:
     sql.includes("insert into taught") ? (made.push(1), []) : sql.includes("from lesson_visits") ? (made.length ? [] : [{ cls: "c", lesson: "U5-L3", opened: [...here], cant: [] }])
       : sql.includes("from class_staff") ? [{ id: "mr", class_id: "c" }] : sql.includes("from students") ? ids.map((id) => ({ id, class_id: "c" }))
-        : sql.includes("company_settings") ? [{ key: "hours", value: DEFAULT, locked: false }, ...Object.entries({ level: 2, doneGreen: 50, doneYellow: 50, doneRed: 50, doneExpectedRed: false, donePassMark: 0, doneDoNow: [1, 1, 1], gapF: 70, gapStays: false, due: "monday", dnMode: "spaced", dnThr: 30, leaderWalk: false }).map(([key, value]) => ({ key, value, locked: false }))] : [] }) };
+        : sql.includes("company_settings") ? [{ key: "hours", value: DEFAULT, locked: false }, ...Object.entries({ level: 2, doneGreen: 50, doneYellow: 50, doneRed: 50, doneExpectedRed: false, donePassMark: 0, doneDoNow: [1, 1, 1], gapF: 70, gapStays: false, due: "monday", dnMode: "spaced", dnThr: 30, leaderWalk: false, offtab: false }).map(([key, value]) => ({ key, value, locked: false }))] : [] }) };
   const run = () => noticeTaught({ now: () => Date.parse(at), db: { schoolsInLessons: async () => ["testa"], forSchool: (_, fn) => fn(q) }, live: { whosIn: async () => ({ students: here, screens: new Set(screen ? ["mr"] : []) }) } });
   for (let i = 0; i < (twice ? 2 : 1); i++) { today(); await run(); }
   return { today: rows.length, now: made.length };

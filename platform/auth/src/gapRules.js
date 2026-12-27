@@ -31,7 +31,8 @@ const coloursFor = (level, gapLevel, settings) => COLOURS.filter((c) => (level ?
 // What this lesson's work says about one of its own topics, now. r: readLesson's. lo: the L.O.
 // person: { level, gapLevel, settings }. counts(question): whether an answer still counts (not from before the topic was cleared)
 // unfinished: false if unfinished work doesn't count (excused, complete, no level set, or it's been cleared since)
-// -> { found: [{ why, level, prov, up }], putRight: [reasons to take off] }
+// -> { found: [{ why, level, prov, up, marked }], putRight: [reasons to take off], markedWrong }
+//    marked: it's there because a teacher pressed ✗. markedWrong: whether one still stands
 export function lessonFindings(r, lo, person, { counts, unfinished }) {
   const { level, gapLevel, settings } = person, found = [], putRight = [];
   const activity = r.work.filter((q) => q.colour), mine = (c) => activity.filter((q) => q.colour === c && q.lo === lo);
@@ -56,10 +57,11 @@ export function lessonFindings(r, lo, person, { counts, unfinished }) {
   }
   const putRightB = r.exitB.some((q) => q.lo === lo && q.went === 1);
   if (putRightB) putRight.push("exit-wrong");
-  for (const q of r.exitA) {
-    if (q.lo === lo && q.went === 3 && counts(q.k) && !putRightB) found.push({ why: "exit-wrong", level: START, prov: true, up: q.type === null ? [] : [`t:${q.type}`] });
-  }
-  return { found: found.sort((a, b) => a.level - b.level || a.prov - b.prov), putRight };
+  const exits = r.exitA.filter((q) => q.lo === lo), wrong = exits.filter((q) => q.went === 3);
+  for (const q of wrong) if (counts(q.k) && !putRightB) found.push({ why: "exit-wrong", level: START, prov: true, up: q.type === null ? [] : [`t:${q.type}`], marked: q.teacher });
+  // a teacher's ✓ over a wrong one puts it right (J, 27 Dec 2026)
+  if (!putRightB && !wrong.length && exits.some((q) => q.teacher && q.went === 1)) putRight.push("exit-wrong");
+  return { found: found.sort((a, b) => a.level - b.level || a.prov - b.prov), putRight, markedWrong: wrong.some((q) => q.teacher) };
 }
 
 // Unit tests and Do Now: a question above the student's Mind the Gap level never sends them (J, 25 Dec 2026). While Mind the
@@ -82,23 +84,26 @@ export function doNowFinding(g, lesson, wrong, gapLevel) {
 
 const comesOff = (why) => why === "exit-missing" || why.startsWith("unfinished-"); // the rest have to be cleared
 
-// Brings a row up to date with what a check found. found, putRight: as above; own: whether they're about the topic's own
-// lesson (all its reasons are looked at again) or only a Do Now somewhere else. answers: [{ type, level, right }], the
+// Brings a row up to date with what a check found. found, putRight, markedWrong: as above; own: whether they're about the topic's
+// own lesson (all its reasons are looked at again), only its exit tickets ("exit"), or only a Do Now somewhere else (false). answers: [{ type, level, right }], the
 // lesson's own questions on this topic, which set how often each kind comes up. -> whether anything changed
-export function bringUpToDate(g, { found, putRight = [], own = true, excused = false, answers = [] }, { t, lesson, gapLevel, stays, hasQuestions }) {
+export function bringUpToDate(g, { found, putRight = [], markedWrong = true, own = true, excused = false, answers = [] }, { t, lesson, gapLevel, stays, hasQuestions }) {
   const before = JSON.stringify(g);
   const cleared = isCleared(g, gapLevel);
+  // a teacher's ✗ that's been changed or taken back never counted. On a topic that's been cleared, only what's held is left to look at
+  if (own) for (const list of cleared ? [g.held] : [g.reasons, g.held]) if (list["exit-wrong"]?.marked && !markedWrong) delete list["exit-wrong"];
   let known = false; // an imported "lesson" reason doesn't say which: the reasons found now take its place, progress kept
   if (own && !cleared) {
     for (const list of [g.reasons, g.held]) {
       for (const [why, r] of Object.entries(list)) {
+        if (own === "exit" && why !== "exit-wrong") continue;
         const still = found.some((f) => f.why === why);
         if (why === "lesson") { known ||= list === g.reasons; delete list[why]; } else if (comesOff(why) ? !still && (excused || !r.stays) : putRight.includes(why)) delete list[why];
       }
     }
   }
   const isNew = found.filter((f) => cleared ? !g.held[f.why] : !g.reasons[f.why] && !g.held[f.why]);
-  const reason = (f) => ({ lesson, at: t, ...(comesOff(f.why) && stays && { stays: true }) });
+  const reason = (f) => ({ lesson, at: t, ...(comesOff(f.why) && stays && { stays: true }), ...(f.marked && { marked: true }) });
   if (!gapLevel && (!g.listed || cleared)) {
     for (const f of isNew) g.held[f.why] = { ...reason(f), level: f.level, prov: f.prov, up: f.up, ...(f.asked && { asked: f.asked }) };
     for (const { why, asked = 0 } of found) if (g.held[why]?.asked > asked) g.held[why].asked = asked; // wrong at a lower level since

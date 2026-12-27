@@ -18,6 +18,8 @@ import * as testViews from "./testViews.js";
 import * as liveLessons from "./liveLessons.js";
 import * as taught from "./taught.js";
 import * as attendance from "./attendance.js";
+import * as marking from "./marking.js";
+import * as leaving from "./leaving.js";
 
 export function buildApp({ db, auth, files, live, config = {}, sleep, now }) {
   const school = { db, auth, files, live, now };
@@ -33,9 +35,12 @@ export function buildApp({ db, auth, files, live, config = {}, sleep, now }) {
     "/lesson/in-progress": schoolRequest(school, handins.inProgress, { post: true }),
     "/lesson/hand-in": schoolRequest(school, handins.handIn, { post: true }),
     "/lesson/hand-in-for": schoolRequest(school, handins.handInFor, { post: true }),
+    "/lesson/left": schoolRequest(school, leaving.add, { post: true }),
+    "/lesson/left/list": schoolRequest(school, leaving.list),
     "/book/lessons": schoolRequest(school, book.lessons),
     "/book/unit": schoolRequest(school, book.unit),
     "/book/page": schoolRequest(school, book.page),
+    "/book/marking": schoolRequest(school, marking.book),
     "/completion/student": schoolRequest(school, completion.student),
     "/completion/class": schoolRequest(school, completion.classStatuses),
     "/completion/settings": schoolRequest(school, settings.view),
@@ -83,6 +88,8 @@ export function buildApp({ db, auth, files, live, config = {}, sleep, now }) {
     "/live/saved": schoolRequest(school, liveLessons.saved),
     "/live/classes": schoolRequest(school, liveLessons.classes),
     "/live/connection": schoolRequest(school, liveLessons.connection, { post: true }),
+    "/marking/save": schoolRequest(school, marking.save, { post: true }),
+    "/marking/saved": schoolRequest(school, marking.saved),
     "/live/settings": schoolRequest(school, settings.liveView),
     "/live/settings/change": schoolRequest(school, settings.liveChange, { post: true }),
   };

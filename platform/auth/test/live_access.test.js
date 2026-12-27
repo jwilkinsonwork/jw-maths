@@ -102,7 +102,7 @@ test("Leader learning walk: off by default, only the admin can turn it on, and t
   for (const who of ["leader", "teacher", "ada"]) assert.equal((await p[who].api("/live/settings/change", { values: { leaderWalk: true } })).status, 403, who);
   assert.equal((await p.admin.api("/live/settings/change", { cls: c8, values: { leaderWalk: true } })).json.error, "school-only");
   const on = await walk(true);
-  assert.deepEqual([on.json.settings.map((s) => [s.key, s.value, s.from]), on.json.may], [[["leaderWalk", true, "school"]], { school: true, class: false }]);
+  assert.deepEqual([on.json.settings.map((s) => [s.key, s.value, s.from]), on.json.may], [[["leaderWalk", true, "school"], ["offtab", true, "school"]], { school: true, class: false }]);
   assert.deepEqual((await p.leader.api("/live/classes")).json.classes.map((c) => [c.name, c.may]), [["7Y1", "view"], ["8X2", "view"]]);
 
   await p.leader.open({ classes: [c8] });
@@ -344,7 +344,7 @@ test("a pass past its time is also removed by the once-a-minute check, so a fail
   assert.equal((await sql("select 1 from live_passes where person = 'satest001'")).rowCount, 0);
 });
 
-test("the deployed jobs themselves: midnight by London's clock, and every minute; run once each, they remove the passes", async () => {
+test("the deployed jobs themselves: midnight by London's clock, and every minute; run once each, they do their work", async () => {
   await liveDb.ref().update({ "days/2026-12-01/testa": true, "schools/testa/2026-12-01/pass/stu_satest001": { until: Date.now() + 36e5, in: { [c8]: true } } });
   await p.ada.open();
   await p.bram.open();
@@ -355,18 +355,23 @@ test("the deployed jobs themselves: midnight by London's clock, and every minute
     await sql("insert into lesson_visits (school_id, student_id, class_id, lesson_id, started_at, seen_at) values ('testa', $1, $2, 'U1-L9', $3, $3)", [`satest00${n}`, c8, new Date(tuesday - 60_000)]);
     await liveDb.ref(`schools/testa/${dayOf(tuesday)}/live/${c8}/U1-L9/here/satest00${n}/a-page-of-theirs`).set({ at: tuesday });
   }
+  // and a ✓ that a teacher's page didn't get saved
+  const where = `satest001/${dayOf(Date.now())}/${c8}/U1-L1/exA0/${p.teacher.id}`, ago = Date.now() - 60_000;
+  await liveDb.ref().update({ [`unsaved/testa/${where}`]: ago, [at(c8, `marking/satest001/exA0/${p.teacher.id}`)]: { mark: { v: "right", at: ago } } });
   const r = spawnSync(process.execPath, ["--input-type=module", "-e", `
     const f = await import("./index.js");
+    await f.saveMarking.run({});
     await f.clearLiveLessons.run({});
     await f.removeLivePasses.run({});
     Date.now = () => ${tuesday}; // the third works in school hours only
     await f.noticeTaughtLessons.run({});
-    console.log(JSON.stringify([f.clearLiveLessons, f.removeLivePasses, f.noticeTaughtLessons].map((x) => [x.__endpoint.scheduleTrigger.schedule, x.__endpoint.scheduleTrigger.timeZone ?? null, x.__endpoint.region])));
+    console.log(JSON.stringify([f.clearLiveLessons, f.removeLivePasses, f.noticeTaughtLessons, f.saveMarking].map((x) => [x.__endpoint.scheduleTrigger.schedule, x.__endpoint.scheduleTrigger.timeZone ?? null, x.__endpoint.region])));
     process.exit(0);`], { cwd: fileURLToPath(new URL("..", import.meta.url)), encoding: "utf8", timeout: 30_000, env: { ...process.env, APP_DATABASE_URL: t.appUrl, FIREBASE_CONFIG: JSON.stringify({ projectId: "demo-succeeded", databaseURL: LIVE_URL }) } });
   assert.equal(r.status, 0, r.stderr);
-  const [clear, remove, notice] = JSON.parse(r.stdout.trim().split("\n").at(-1));
+  const [clear, remove, notice, save] = JSON.parse(r.stdout.trim().split("\n").at(-1));
   assert.deepEqual(clear, ["0 0 * * *", "Europe/London", ["europe-west2"]]);
-  assert.deepEqual([remove[0], notice[0]], ["every 1 minutes", "every 1 minutes"]);
+  assert.deepEqual([remove[0], notice[0], save[0]], ["every 1 minutes", "every 1 minutes", "every 1 minutes"]);
+  assert.deepEqual([(await sql("select verdict from marks where student_id = 'satest001' and lesson_id = 'U1-L1' and question = 'exA0'")).rows, await value("unsaved")], [[{ verdict: 1 }], null], "the one that saves marking");
   assert.equal(await value("schools/testa/2026-12-01"), null, "the midnight job");
   assert.deepEqual([!!(await value(`${school}/pass/stu_satest001`)), await value(`${school}/pass/stu_satest002`)], [true, null], "the once-a-minute job");
   assert.deepEqual((await sql("select class_id, at, how from taught where lesson_id = 'U1-L9'")).rows, [{ class_id: c8, at: new Date(tuesday), how: "live" }], "the one that notices taught lessons");
