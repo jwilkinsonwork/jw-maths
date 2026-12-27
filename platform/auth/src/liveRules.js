@@ -6,7 +6,7 @@
 //   days/<day>/<school>                     which schools have live data for a day (server only; for the nightly clearing)
 //   schools/<school>/<day>/                 a day is a day in London: "2026-12-26"
 //     pass/<account>                        who may do what until when (server only: no browser reads or writes one)
-//        until, and for a student: in (their class); for staff: staff (their id), run/<class> (has the controls),
+//        until, and for a student: in/<class> (the classes they've opened a lesson for); for staff: staff (their id), run/<class> (has the controls),
 //        watch/<class> (doesn't teach it, so must be shown as viewing), ends (when school ends today, if it's still to come)
 //     places/<student or staff id>/...      where someone's live data is, for tidying up (server only)
 //     live/<class>/<lesson>/
@@ -40,7 +40,7 @@ const at = "root.child('schools/' + $school + '/' + $day)";
 const pass = `${at}.child('pass/' + auth.uid)`;
 const good = `auth != null && ${pass}.child('until').val() > now`; // the server's pass, and not past its time
 
-const inClass = `${good} && ${pass}.child('in').val() === $class`;
+const inClass = `${good} && ${pass}.child('in/' + $class).val() === true`; // a student doing a lesson in this class
 const me = `${inClass} && auth.uid === 'stu_' + $student`;
 // looking at a class they don't teach: a leader on a learning walk, or the school admin. They see nothing, and can do
 // nothing, until their name is up for the teacher to see, and again once it goes

@@ -38,7 +38,7 @@ export function reportText(r) {
   for (const c of failed) line(`  FAILED ${c.check}: expected ${c.expected}, found ${c.found}`);
   if (r.levels) {
     line();
-    line("Levels (two independent settings per student):");
+    line("Levels (two independent settings per student, for maths):");
     line(`  level (lessons):     ${r.levels.level.set} set in the Students tab, ${r.levels.level.classLevel} follow their class's level`);
     line(`  gap_level (the Gap): ${r.levels.gapLevel.fromTargets} from Gap targets (Target + 1), ${r.levels.gapLevel.expectedByDefault} Expected (no Gap targets row)`);
   }

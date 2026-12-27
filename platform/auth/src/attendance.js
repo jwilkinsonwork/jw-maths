@@ -9,10 +9,10 @@
 // only sign of that is their own "Mark as taught": it was done on paper or on shared devices, so not opening it says nothing.
 // They can still mark someone Here, who is then checked.
 import { Refused } from "./requests.js";
-import { classToRead, classTaughtBy, HAS_LEFT } from "./access.js";
+import { classToRead, classTaughtBy } from "./access.js";
 import { lessonId } from "./lessons.js";
 import { classDates, showDue } from "./due.js";
-import { withSettings, PERSON, FROM_STUDENTS } from "./completion.js";
+import { peopleIn, aboutClass } from "./classes.js";
 import { gapRows, saveRow, lockStudent, settleChecks } from "./checks.js";
 import { takeOffUnfinished } from "./gapRules.js";
 
@@ -26,7 +26,7 @@ const NEVER_OPENED = `not exists (select 1 from lesson_checks k where k.student_
   and not exists (select 1 from handins h where h.student_id = p.id and upper(h.lesson_id) = l.lesson)
   and not exists (select 1 from sign_ins i where i.student_id = p.id and upper(i.lesson_id) = l.lesson and i.what = 'Opened lesson')`;
 
-// Of these students ([{ id, class_id }]), who never opened which of their own class's lessons, set or taught.
+// Of these students ([{ id, class_id }], one for each class they're in), who never opened which of that class's lessons, set or taught.
 // lessons: null for all of them. -> [{ id, class_id, lesson, joined, mark: "absent" | "here" | null, counted }]
 async function neverOpened(db, people, lessons) {
   const those = people.filter((p) => p.class_id);
@@ -34,9 +34,9 @@ async function neverOpened(db, people, lessons) {
   return (await db.query(
     `with p as (select * from unnest($1::text[], $2::uuid[]) as x (id, class_id)),
           l as (select class_id, upper(lesson_id) as lesson from set_lessons where class_id = any($2) union select class_id, upper(lesson_id) from taught where class_id = any($2))
-     select p.id, p.class_id, l.lesson, e.from_at as joined, a.mark, c.counted_at is not null as counted
+     select p.id, p.class_id, l.lesson, e.joined, a.mark, c.counted_at is not null as counted
        from l join p on p.class_id = l.class_id
-       join lateral (select max(e.from_at) as from_at from enrolments e where e.student_id = p.id and e.class_id = p.class_id and e.until_at is null) e on true
+       join class_students e on e.student_id = p.id and e.class_id = p.class_id
        left join absences a on a.student_id = p.id and a.class_id = p.class_id and a.lesson_id = l.lesson
        left join lesson_checks c on c.student_id = p.id and c.lesson_id = l.lesson
       where ($3::text[] is null or l.lesson = any($3)) and ${NEVER_OPENED} order by l.lesson, p.id`,
@@ -64,6 +64,7 @@ export async function countNeverOpened(db, people, lessons, now) {
   const count = rows.map((r) => ({ ...r, about: about(r.class_id, r.lesson) }))
     .filter((r) => r.about.due && r.about.due.at >= from.getTime() && r.about.due.at <= now && (taughtBy(r.about) ? r.mark === "here" : wasInClass(r, r.about)));
   if (!count.length) return;
+  count.sort((a, b) => a.about.due.at - b.about.due.at); // in more than one class that has it: from the first date
   await db.query(
     `insert into lesson_checks (school_id, student_id, lesson_id, counted_at) select app_school_id(), * from unnest($1::text[], $2::text[], $3::timestamptz[])
      on conflict (student_id, lesson_id) do nothing`, [count.map((r) => r.id), count.map((r) => r.lesson), count.map((r) => date(r.about.due.at))]);
@@ -78,20 +79,15 @@ async function undoCount(t, studentId, lesson) {
   if (!k) return;
   if (k.opened_at) await db.query("update lesson_checks set counted_at = null, checked_at = null, checked_why = null, save_no = null where student_id = $1 and lesson_id = $2", [studentId, lesson]);
   else await db.query("delete from lesson_checks where student_id = $1 and lesson_id = $2", [studentId, lesson]);
-  const gapLevel = (await db.query("select gap_level from students where id = $1", [studentId])).rows[0].gap_level;
+  const gapLevel = (await db.query("select gap_level_for($1, $2) as level", [studentId, lesson])).rows[0].level;
   for (const [topic, g] of await gapRows(db, studentId)) if (topic.startsWith(`${lesson}#`) && takeOffUnfinished(g, lesson, now, gapLevel)) await saveRow(db, studentId, topic, g, now);
 }
 
 // ---------- requests ----------
 
-// the class's students now, with what decides whether being there would change anything for them
-async function classPeople(db, classId) {
-  const rows = (await db.query(`select ${PERSON} ${FROM_STUDENTS} where cl.class_id = $1 and not ${HAS_LEFT} order by st.name, st.id`, [classId])).rows;
-  return [...(await withSettings(db, rows)).values()];
-}
 // Who is the teacher asked about? Nobody, if only their own tap says it was taught. And would the answer change anything? Not with no due date, one from before work is checked, no level set, or an excused student.
 async function whoToAsk(db, cls, lessons) {
-  const people = await classPeople(db, cls.id), of = new Map(people.map((p) => [p.id, p]));
+  const people = await peopleIn(db, [cls.id]), of = new Map(people.map((p) => [p.id, p]));
   const rows = await neverOpened(db, people, lessons), from = (await db.query("select due_checks_from from schools")).rows[0]?.due_checks_from;
   const { about } = await classDates(db, [cls.id], lessons || [...new Set(rows.map((r) => r.lesson))]);
   const excused = new Set((await db.query("select student_id, upper(lesson_id) as lesson from excused where student_id = any($1)", [people.map((p) => p.id)])).rows.map((x) => `${x.student_id} ${x.lesson}`));
@@ -112,7 +108,7 @@ export async function classView(t) {
   const { rows, about } = await whoToAsk(db, cls, null), asked = rows.filter((r) => r.ask), lessons = [...new Set(asked.map((r) => r.lesson))];
   const title = await titles(db, lessons), byName = (a, b) => a.name.localeCompare(b.name) || (a.id < b.id ? -1 : 1);
   return {
-    cls: { id: cls.id, name: cls.name }, may: cls.teaches,
+    cls: aboutClass(cls), may: cls.teaches,
     asks: lessons.map((lesson) => {
       const { due } = about(cls.id, lesson);
       return { lesson, title: title.get(lesson) ?? null, taughtAt: date(taughtBy(about(cls.id, lesson)).at), due: showDue(due), students: asked.filter((r) => r.lesson === lesson).sort(byName).map(({ id, name }) => ({ id, name })) };
@@ -130,7 +126,7 @@ export async function lessonOf(t, cls, lesson) {
   const checks = new Map((await db.query("select student_id, opened_at, counted_at from lesson_checks where lesson_id = $1 and student_id = any($2)", [lesson, [...people.keys()]])).rows.map((r) => [r.student_id, r]));
   const never = new Map(rows.map((r) => [r.id, r])), mark = new Map(marks.map((m) => [m.student_id, m.mark]));
   return {
-    cls: { id: cls.id, name: cls.name }, lesson, title: (await titles(db, [lesson])).get(lesson) ?? null, may: cls.teaches,
+    cls: aboutClass(cls), lesson, title: (await titles(db, [lesson])).get(lesson) ?? null, may: cls.teaches,
     taught: taught ? { at: date(taught.at), how: taught.how } : null, due: showDue(due),
     students: [...people.values()].filter((p) => never.has(p.id) || mark.has(p.id) || checks.get(p.id)?.counted_at)
       .map((p) => ({ id: p.id, name: p.name, mark: mark.get(p.id) ?? null, openedAt: checks.get(p.id)?.opened_at ?? null, ask: !!never.get(p.id)?.ask })),
@@ -149,7 +145,7 @@ export async function mark(t) {
   const cls = await classTaughtBy(t, input.cls), lesson = lessonId(input.lesson), marks = input.marks;
   const ids = marks && typeof marks === "object" && !Array.isArray(marks) ? Object.keys(marks).sort() : [];
   if (!ids.length || ids.length > 200 || !ids.every((id) => ["absent", "here"].includes(marks[id]))) throw new Refused(400, "marks");
-  const people = await classPeople(db, cls.id), inIt = new Set(people.map((p) => p.id));
+  const people = await peopleIn(db, [cls.id]), inIt = new Set(people.map((p) => p.id));
   if (!ids.every((id) => inIt.has(id))) throw new Refused(403, "not-your-student");
   const { taught, setAt } = (await classDates(db, [cls.id], [lesson])).about(cls.id, lesson);
   if (!taught.length && !setAt) throw new Refused(409, "not-taught-or-set");

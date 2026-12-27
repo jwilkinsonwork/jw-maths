@@ -9,13 +9,15 @@
 // A unit test counts when it's handed in (part 5). A Do Now is part of its lesson's work, about earlier topics (part 6).
 //
 // A problem here never stops a save or a hand-in. It's reported to the company, and the lesson is checked again next time.
-import { withSettings, parse, PERSON, FROM_STUDENTS } from "./completion.js";
+import { parse } from "./completion.js";
+import { classesOf, lessonClass, levelsIn, LESSON_CLASS } from "./classes.js";
 import { contents } from "./lessons.js";
 import { readLesson, answeredIn, swappedIn } from "./reading.js";
 import { lessonEvidence, doNowEvidence, testEvidence, addAll, addClear, secureNow } from "./strengths.js";
 import { newRow, lessonFindings, doNowFinding, testFinding, bringUpToDate, settleRow, arrive } from "./gapRules.js";
 import { tickTags } from "./doNow.js";
-import { dueDates, dueFor, noteTaught, showDue, OPENED } from "./due.js";
+import { settingsFor } from "./settings.js";
+import { dueDates, dueFor, noteTaught, showDues, OPENED } from "./due.js";
 import { countNeverOpened } from "./attendance.js";
 
 // Everything that changes one student's lists and records takes turns: this comes first, before any of their rows are locked.
@@ -39,11 +41,6 @@ async function quietly({ db }, studentId, lesson, version, fn, place = "lesson")
   }
 }
 
-const personOf = async (db, studentId) => {
-  const row = (await db.query(`select ${PERSON} ${FROM_STUDENTS} where st.id = $1`, [studentId])).rows[0];
-  return (await withSettings(db, [row])).get(studentId); // { id, class_id, level, gap_level, settings }
-};
-
 // ---------- the student's Mind the Gap rows ----------
 
 const ms = (d) => (d ? d.getTime() : null), date = (v) => (v ? new Date(v) : null);
@@ -59,6 +56,8 @@ export async function gapRows(db, studentId, topics = null) {
     return [r.objective, g];
   }));
 }
+// each topic's own subject has its own level: Map(topic -> 0 to 3), for every topic they have a row for
+export const gapLevels = async (db, studentId) => new Map((await db.query("select objective, gap_level_for(student_id, objective) as level from gap where student_id = $1", [studentId])).rows.map((r) => [r.objective, r.level]));
 export async function saveRow(db, studentId, topic, g, t) {
   await db.query(
     `insert into gap (school_id, student_id, objective, in_list, level, reached, reasons, held, waiting, added_at, cleared_at, cleared_level, removed_at, question, state, updated_at)
@@ -84,7 +83,7 @@ async function checkLesson(t, studentId, lesson, copy, { at, why, answeredAt = a
     `select v.content -> 'parts' as parts, v.content -> 'topics' as topics, k.checked_at, k.answered,
             (select jsonb_object_agg(m.question, m.verdict) from marks m where m.student_id = $1 and m.lesson_id = $4) as marks,
             exists (select 1 from excused x where x.student_id = $1 and x.lesson_id = $4) as excused,
-            (select n.completed_at from lesson_completion n where n.student_id = $1 and n.lesson_id = $4) as completed
+            completed_for($1, $4, ${LESSON_CLASS("$1", "$4")}) as completed
        from lesson_checks k left join lesson_versions v on v.lesson_id = $2 and v.version = coalesce($3, (select l.version from lessons l where l.id = $2))
       where k.student_id = $1 and k.lesson_id = $4 for update of k`, [studentId, lesson.toLowerCase(), copy ? copy.version ?? "" : null, lesson])).rows[0];
   if (!c?.parts || !c.topics) return; // this version isn't in the catalogue yet: tried again when it is
@@ -112,7 +111,7 @@ async function practiceIn(db, srcs) {
 
 async function judgeWork(t, studentId, lesson, r, { topics, answered, excused, completed, checked_at }, at) {
   const { db } = t;
-  const p = await personOf(db, studentId), person = { level: p.level, gapLevel: p.gap_level, settings: p.settings };
+  const p = await lessonClass(db, studentId, lesson), person = { level: p.level, gapLevel: p.gap_level, settings: p.settings }; // what applies in the lesson's subject and class
   const own = topics.objectives.map((_, i) => `${lesson}#${i + 1}`);
   const all = [...new Set([...own, ...r.donow.map((q) => q.topic).filter(Boolean)])];
   const rows = await gapRows(db, studentId, all);
@@ -146,9 +145,9 @@ const SLOT = /^\d+-(green|yellow|red)-\d+$/; // one of the lesson's own activity
 // A test that's been handed in. Questions with no L.O., and problems on more than one topic, are in its score only.
 export const recordTest = (t, studentId, testId) => quietly(t, studentId, `unit test ${testId}`, null, async () => {
   const { db } = t;
-  const test = (await db.query("select id, questions, details, ended_at from unit_tests where id = $1 and student_id = $2 and outcome = 'finished' and recorded_at is null for update", [testId, studentId])).rows[0];
+  const test = (await db.query("select id, unit, class_id, questions, details, ended_at from unit_tests where id = $1 and student_id = $2 and outcome = 'finished' and recorded_at is null for update", [testId, studentId])).rows[0];
   if (!test) return; // done already
-  const p = await personOf(db, studentId), at = ms(test.ended_at);
+  const p = await testLevels(db, studentId, test), at = ms(test.ended_at);
   const asked = test.questions.flatMap((q, i) => (q.lesson && q.lo ? [{ topic: `${q.lesson}#${q.lo}`, level: q.level, marks: q.marks, got: test.details[i].got, slot: q.kind.split("|")[1] }] : []));
   const topics = [...new Set(asked.map((q) => q.topic))].sort();
   const rows = await gapRows(db, studentId, topics), known = await topicsWithQuestions(db, topics), titles = await titlesOf(db, topics);
@@ -162,6 +161,13 @@ export const recordTest = (t, studentId, testId) => quietly(t, studentId, `unit 
   }
   await db.query("update unit_tests set recorded_at = $2 where id = $1", [test.id, date(t.now())]);
 }, "unit test");
+// the levels that apply to a test: the student's in the unit's subject, or its class's where theirs is the class's
+async function testLevels(db, studentId, test) {
+  const subject = (await db.query("select coalesce((select subject from units where id = $2), (select subject from classes where id = $3), subject_for($1, $2)) as id", [studentId, test.unit, test.class_id])).rows[0].id;
+  const mine = await levelsIn(db, studentId, subject), classes = (await classesOf(db, [studentId])).filter((c) => c.subject === subject);
+  const cls = classes.find((c) => c.class_id === test.class_id) || classes[0];
+  return { level: mine.level ?? cls?.level ?? (await settingsFor(db, []))(null).level, gap_level: mine.gap_level };
+}
 const titlesOf = async (db, topics) => new Map((await db.query(
   `select x.topic, coalesce(g.title, v.content -> 'topics' -> 'objectives' ->> (split_part(x.topic, '#', 2)::int - 1)) as title
      from unnest($1::text[]) as x (topic) left join gap_topics g on g.id = x.topic
@@ -169,39 +175,42 @@ const titlesOf = async (db, topics) => new Map((await db.query(
 
 // ---------- when ----------
 
-// the student has opened the lesson. -> when it's due for them: { at, kind } or null
-export async function opened(t, studentId, lesson) {
+// the student has opened the lesson, for this class if they or the page said which (classes.js, theirClass). -> when it's due for them (due.js, showDues)
+export async function opened(t, studentId, lesson, cls = null) {
   return quietly(t, studentId, lesson, null, async () => {
-    const person = await personOf(t.db, studentId);
-    await noteOpened(t, person, lesson, t.now());
-    return showDue(await dueFor(t.db, person, lesson));
+    const classes = await classesOf(t.db, [studentId]);
+    await noteOpened(t, classes, lesson, t.now());
+    if (cls) await t.db.query("update lesson_checks set class_id = $3 where student_id = $1 and lesson_id = $2 and class_id is distinct from $3", [studentId, lesson, cls]);
+    return showDues(await dueFor(t.db, classes, lesson));
   });
 }
-async function noteOpened({ db }, person, lesson, at) {
-  const had = (await db.query("select opened_at from lesson_checks where student_id = $1 and lesson_id = $2", [person.id, lesson])).rows[0];
+// classes: the student's, as classesOf gives them
+async function noteOpened({ db }, classes, lesson, at) {
+  const [{ id }] = classes, had = (await db.query("select opened_at from lesson_checks where student_id = $1 and lesson_id = $2", [id, lesson])).rows[0];
   if (had?.opened_at) return;
-  if (!had) await countNeverOpened(db, [person], [lesson], at); // it was due before they opened it: opening it now doesn't move that
+  if (!had) await countNeverOpened(db, classes, [lesson], at); // it was due before they opened it: opening it now doesn't move that
   await db.query(
     `insert into lesson_checks (school_id, student_id, lesson_id, opened_at) values (app_school_id(), $1, $2, $3)
-     on conflict (student_id, lesson_id) do update set opened_at = excluded.opened_at where lesson_checks.opened_at is null`, [person.id, lesson, date(at)]);
+     on conflict (student_id, lesson_id) do update set opened_at = excluded.opened_at where lesson_checks.opened_at is null`, [id, lesson, date(at)]);
 }
 
-// Has the due date passed with the work not checked? -> when it was due, or null
-async function overdue(db, person, lessons, now) {
+// Has the due date passed with the work not checked? In more than one class with a date for it: the first of them.
+// classes: these students', as classesOf gives them. -> [{ studentId, lesson, at: when it was due }]
+async function overdue(db, classes, lessons, now) {
   const from = (await db.query("select due_checks_from from schools")).rows[0]?.due_checks_from;
-  const rows = (await db.query(`select student_id, lesson_id, ${OPENED} as opened_at from lesson_checks where student_id = any($1) and checked_at is null and ($2::text[] is null or lesson_id = any($2))`, [person.map((p) => p.id), lessons])).rows;
+  const rows = (await db.query(`select student_id, lesson_id, ${OPENED} as opened_at from lesson_checks where student_id = any($1) and checked_at is null and ($2::text[] is null or lesson_id = any($2))`, [[...new Set(classes.map((c) => c.id))], lessons])).rows;
   if (!from || !rows.length) return [];
-  const due = await dueDates(db, person, [...new Set(rows.map((r) => r.lesson_id))], rows);
-  return rows.map((r) => ({ studentId: r.student_id, lesson: r.lesson_id, at: due(r.student_id, r.lesson_id)?.at })).filter((r) => r.at >= from.getTime() && r.at <= now).sort((a, b) => a.at - b.at);
+  const due = await dueDates(db, classes, [...new Set(rows.map((r) => r.lesson_id))], rows);
+  return rows.map((r) => ({ studentId: r.student_id, lesson: r.lesson_id, at: due(r.student_id, r.lesson_id)[0]?.at })).filter((r) => r.at >= from.getTime() && r.at <= now).sort((a, b) => a.at - b.at);
 }
 
 // before a save, a hand-in or a recovery changes the saved work: if its due date has passed, the work as it stood is checked
 // first. cur: the lesson_progress row (save_no 0: nothing saved yet)
 export async function beforeChange(t, studentId, lesson, cur) {
   await quietly(t, studentId, lesson, cur.version, async () => {
-    const person = await personOf(t.db, studentId);
-    await noteOpened(t, person, lesson, cur.save_no ? Math.min(ms(cur.saved_at), t.now()) : t.now());
-    const [late] = await overdue(t.db, [person], [lesson], t.now());
+    const classes = await classesOf(t.db, [studentId]);
+    await noteOpened(t, classes, lesson, cur.save_no ? Math.min(ms(cur.saved_at), t.now()) : t.now());
+    const [late] = await overdue(t.db, classes, [lesson], t.now());
     if (late) await checkLesson(t, studentId, lesson, await copyOf(t, cur), { at: late.at, why: "due", answeredAt: cur.save_no ? ms(cur.saved_at) : undefined });
   });
 }
@@ -213,11 +222,11 @@ export const afterChange = (t, studentId, lesson, saved) => quietly(t, studentId
 // after a hand-in: it may also be the one that makes it more than half the class
 export async function afterHandIn(t, studentId, lesson) {
   await quietly(t, studentId, lesson, null, async () => {
-    await noteOpened(t, await personOf(t.db, studentId), lesson, t.now());
+    await noteOpened(t, await classesOf(t.db, [studentId]), lesson, t.now());
     const cur = (await t.db.query("select p.*, k.checked_at, k.save_no as checked_no from lesson_progress p join lesson_checks k on k.student_id = p.student_id and k.lesson_id = p.lesson_id where p.student_id = $1 and p.lesson_id = $2", [studentId, lesson])).rows[0];
     if (!cur.checked_at || cur.checked_no !== cur.save_no) await checkLesson(t, studentId, lesson, await copyOf(t, cur), { at: t.now(), why: "handed-in" });
   });
-  await quietly(t, studentId, lesson, null, async () => noteTaught(t.db, (await personOf(t.db, studentId)).class_id, lesson));
+  await quietly(t, studentId, lesson, null, async () => noteTaught(t.db, (await lessonClass(t.db, studentId, lesson)).class_id, lesson));
 }
 
 // Everything these students' lists and records are waiting for: due dates that have passed, work a problem kept from being
@@ -226,9 +235,9 @@ export async function settleChecks(t, studentIds) {
   const { db } = t, now = t.now();
   const ids = [...new Set(studentIds)].sort(); // always in the same order, so two at once can't block each other
   if (!ids.length) return;
-  const people = [...(await withSettings(db, (await db.query(`select ${PERSON} ${FROM_STUDENTS} where st.id = any($1)`, [ids])).rows)).values()];
-  await countNeverOpened(db, people, null, now);
-  const late = await overdue(db, people, null, now);
+  const classes = await classesOf(db, ids);
+  await countNeverOpened(db, classes, null, now);
+  const late = await overdue(db, classes, null, now);
   // saved or handed in, but not checked: a problem at the time, a lesson version that wasn't in the catalogue yet, or a
   // mark or an excuse since (whatever saves one empties lesson_checks.save_no to ask for another check)
   const again = (await db.query(
@@ -238,7 +247,7 @@ export async function settleChecks(t, studentIds) {
       where k.student_id = any($1) and p.save_no > 0 and case when k.checked_at is null then h.at is not null else p.save_no is distinct from k.save_no end`, [ids])).rows;
   const tests = (await db.query("select id, student_id from unit_tests where student_id = any($1) and outcome = 'finished' and arrived_at is not null and recorded_at is null order by ended_at, id", [ids])).rows;
   const moved = (await db.query(
-    `select distinct g.student_id from gap g join students st on st.id = g.student_id where g.student_id = any($1) and g.in_list and st.gap_level > 0
+    `select distinct g.student_id from gap g cross join lateral (select gap_level_for(g.student_id, g.objective) as gap_level offset 0) st where g.student_id = any($1) and g.in_list and st.gap_level > 0
         and ((g.waiting and exists (select 1 from gap_topics q where q.id = g.objective))
           or (not g.waiting and (g.reached >= st.gap_level) <> coalesce((g.state ->> 'cleared')::boolean, false))
           or (not g.waiting and g.reached < st.gap_level and g.level > st.gap_level))`, [ids])).rows.map((r) => r.student_id);
@@ -258,9 +267,10 @@ const check = (t, studentId, lesson, how) => quietly(t, studentId, lesson, null,
   await checkLesson(t, studentId, lesson, await copyOf(t, cur), { ...how, answeredAt: cur?.save_no ? Math.min(ms(cur.saved_at), how.at) : how.at });
 });
 async function settleRows(t, studentId, now) {
-  const { gap_level: gapLevel } = await personOf(t.db, studentId), rows = await gapRows(t.db, studentId);
+  const rows = await gapRows(t.db, studentId), levels = await gapLevels(t.db, studentId);
   const topics = [...rows.keys()], known = await topicsWithQuestions(t.db, topics), secure = await secureNow(t.db, studentId, topics);
   for (const [topic, g] of rows) {
+    const gapLevel = levels.get(topic);
     if (!g.listed || !gapLevel) continue; // while it's off, the list waits too
     const was = JSON.stringify(g);
     if (g.waiting && known.has(topic)) arrive(g, { t: now, gapLevel, secure: secure.has(topic) });

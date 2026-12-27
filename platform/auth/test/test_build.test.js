@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readBanks } from "../../db/scripts/test_banks.js";
-import { buildTest, planningPair, lessonsFor, lessonKey, pools } from "../src/testBuild.js";
+import { buildTest, planningPair, lessonsFor, listedId, pools } from "../src/testBuild.js";
 import { pageTests, pageBank, dice } from "./today.js";
 
 const banks = readBanks();
@@ -67,7 +67,7 @@ test("the lessons on a student's page: as today's home page works it out", () =>
     assert.deepEqual(lessonsFor(list, { name, year }, published), [...new Set(page.visible(list, name, low))], name);
   }
   assert.deepEqual(lessonsFor(list, { name: "8X2", year: 8 }, published), ["U5-L1", "U5-L3", "U5-L4", "U5-L8", "U6-L1"]);
-  assert.deepEqual(["Y8-U5-L1", "U5 L1", "u5-l1", "U05-L01", "home", "", null].map(lessonKey), ["U5-L1", "U5-L1", "U5-L1", "U5-L1", null, null, null]);
+  assert.deepEqual(["U5-L1", " u5-l1 ", "MA-Y8-U5-L1", "", null].map((id) => listedId({ id })), ["U5-L1", "U5-L1", "MA-Y8-U5-L1", null, null]);
   for (const bad of [null, undefined, {}, "U5-L1", [null, 5, {}, { id: 7 }]]) assert.deepEqual(lessonsFor(bad, { name: "8X2", year: 8 }, published), []);
 });
 

@@ -418,7 +418,7 @@ async function run({ account }, { db, off }, results) {
   say("4. Made-up data");
   const day = (d, until) => ({
     [`days/${d}/${SCHOOL}`]: true,
-    [`schools/${SCHOOL}/${d}/pass`]: Object.fromEntries([ONE, TWO].map((s) => [`stu_${s}`, { until, in: CLASS }])),
+    [`schools/${SCHOOL}/${d}/pass`]: Object.fromEntries([ONE, TWO].map((s) => [`stu_${s}`, { until, in: { [CLASS]: true } }])),
     [`schools/${SCHOOL}/${d}/live/${CLASS}/${LESSON}/students`]: Object.fromEntries([ONE, TWO].map((s) => [s, { answers: { data: "[1]", at: now } }])),
   });
   noData = false;

@@ -11,14 +11,11 @@ export const CALCULATOR_YEAR = 10;  // from this year on they choose whether it'
 export const LEVEL_NAMES = [null, "easy", "medium", "hard"];
 
 // ---------- the lessons on a student's page ----------
-// list: the school's setting "lessons", as the Lessons tab saves it: [{ id, year, classes: "8X2, 8X3", hide, url ... }]
-// cls: { name, year } or null. published: has(lesson id). -> lesson ids ("U5-L1") in the list's order
+// list: the school's setting "lessons": [{ id, year, classes: "8X2, 8X3", hide, url ... }]. The import has put each lesson
+// under its own id ("U5-L1"), so nothing here has to read one out of "Y8-U5-L1" or "U5 L1"
+// cls: { name, year } or null. published: has(lesson id). -> lesson ids in the list's order
 
-// "Y8-U5-L1", "U5 L1" and "u5-l1" are the same lesson
-export function lessonKey(id) {
-  const m = /u(\d+)[\s-]*l(\d+)/i.exec(String(id ?? ""));
-  return m ? `U${Number(m[1])}-L${Number(m[2])}` : null;
-}
+export const listedId = (x) => (typeof x?.id === "string" ? x.id.trim().toUpperCase() : "") || null;
 export function lessonsFor(list, cls, published) {
   const name = String(cls?.name ?? "").toUpperCase(), year = cls?.year ? String(cls.year) : "";
   const named = (classes) => { // class names can have spaces (8T/IB MA1), so they're separated by commas; older lists used spaces
@@ -29,13 +26,12 @@ export function lessonsFor(list, cls, published) {
   };
   const out = new Set();
   for (const x of Array.isArray(list) ? list : []) {
-    const id = lessonKey(x?.id);
+    const id = listedId(x);
     if (!id || x.hide || !(x.url || published.has(id))) continue;
     if (x.classes ? named(x.classes) : !x.year || !year || String(x.year) === year) out.add(id);
   }
   return [...out];
 }
-export const unitOf = (lesson) => lesson.split("-")[0];
 
 // ---------- picking a test ----------
 // questions: test_questions rows, in order: { id, kind, lesson_id, needs, level, marks, skill, worded, cross_topic, stepped, calculator }

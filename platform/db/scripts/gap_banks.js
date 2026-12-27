@@ -1,7 +1,8 @@
 // Loads Mind the Gap's questions and answers from the published pages in dist/ (u5-gap-....html) into gap_topics and
 // gap_questions, so the server can choose the questions and mark the answers. Run it every time a unit's page is published:
 // a unit's topics appear on students' lists once it has been loaded. It only reads the pages. Levels go in as 1 Emerging,
-// 2 Expected, 3 Exceeding (the page counts from 0). Questions no longer in a unit's page are taken out.
+// 2 Expected, 3 Exceeding (the page counts from 0). Questions no longer in a unit's page are taken out. Which page is which
+// unit's, and what the unit is for (subject, key stage, year group), come from platform/db/units.json.
 //
 //   DATABASE_URL=... node scripts/gap_banks.js [--only u5]
 //
@@ -10,6 +11,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import pg from "pg";
+import { claimedBy, onlyItsLessons, readUnits, saveUnits } from "./units.js";
 
 const DIST = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "dist");
 const KINDS = ["num", "yn", "choice", "ratio", "ex"]; // the kinds of answer the server can mark (platform/auth/src/gapMarking.js)
@@ -20,7 +22,7 @@ export function readBank(html) {
   if (start < 0) throw new Error("no question bank in the page");
   const b = JSON.parse(html.slice(start + 'id="bank">'.length, html.lastIndexOf("</script>")));
   const topics = b.subtopics.map((s) => {
-    if (s.id !== `${s.lesson}#${s.o}` || !/^U\d+-L\d+#[1-9]\d*$/.test(s.id)) throw new Error(`a topic called ${s.id}`);
+    if (s.id !== `${s.lesson}#${s.o}` || !/^[A-Z0-9][A-Z0-9-]*#[1-9]\d*$/.test(s.id)) throw new Error(`a topic called ${s.id}`);
     const seen = new Set();
     const questions = s.items.map((q) => {
       if (!q.k || seen.has(q.k)) throw new Error(`${s.id}: two questions share the id ${q.k}`);
@@ -37,14 +39,19 @@ export function readBank(html) {
 
 export function readBanks({ dist = DIST, only = null } = {}) {
   const files = JSON.parse(readFileSync(path.join(dist, "manifest.json"), "utf8")).files;
-  return Object.keys(files).filter((id) => /^u\d+-gap$/.test(id) && (!only || only.includes(id.replace("-gap", ""))))
-    .map((id) => readBank(readFileSync(path.join(dist, files[id].file), "utf8")));
+  return claimedBy("gap", files, only).map(({ page, unit }) => {
+    const b = readBank(readFileSync(path.join(dist, files[page].file), "utf8"));
+    if (b.unit !== unit) throw new Error(`${page} holds ${b.unit}'s questions, but units.json says it's ${unit}'s`);
+    return b;
+  });
 }
 
 // each unit goes in whole or not at all
 export async function saveBank(client, { unit, topics }) {
   await client.query("begin");
   try {
+    await saveUnits(client, readUnits().units.filter((u) => u.id === unit));
+    await onlyItsLessons(client, unit, topics.map((t) => t.lesson));
     await client.query("delete from gap_topics where unit = $1 and not (id = any($2))", [unit, topics.map((t) => t.id)]);
     for (const t of topics) {
       await client.query(

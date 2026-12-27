@@ -9,6 +9,7 @@ import { settingsFor, COMPLETION } from "./settings.js";
 import { classToRead, studentToRead, HAS_LEFT } from "./access.js";
 import { Refused } from "./requests.js";
 import { contents, lessonId } from "./lessons.js";
+import { lessonClass, lessonClasses, peopleIn, aboutClass } from "./classes.js";
 
 const ALL = 100;
 const NO = null; // not needed
@@ -134,49 +135,34 @@ function statusOf({ completed, excused, level, started, counts, saved = true }) 
   return started ? "incomplete" : "not-started";
 }
 
-// ---------- students, their levels and settings ----------
-
-export const PERSON = "st.id, st.name, st.level, st.gap_level, cl.class_id";
-export const FROM_STUDENTS = `from students st
-  left join lateral (select e.class_id from enrolments e where e.student_id = st.id and e.until_at is null order by e.from_at desc, e.id limit 1) cl on true`;
-// their own level, or their class's
-export async function withSettings(db, students) {
-  const of = await settingsFor(db, students.map((s) => s.class_id));
-  return new Map(students.map((s) => { const settings = of(s.class_id); return [s.id, { ...s, level: s.level ?? settings.level, settings }]; }));
-}
 const usedBy = (level, settings) => JSON.stringify({ ...Object.fromEntries(COMPLETION.map((k) => [k, settings[k]])), level });
 
 // ---------- one lesson, as it's saved, loaded or brought back ----------
 
-// Counts and judges the student's saved copy, records it, and gives what the student still has to do:
+// Counts the student's saved copy, and judges it by the settings of each class they do the lesson in (classes.js). Records both,
+// and gives what the student still has to do, for the class the lesson belongs to:
 //   { status, level, parts: [{ type, colour, need, done, of }], passMark, completedAt }, or null for a student with no level set.
 //   parts: only what their level needs, both L.O.s together; empty once complete.
 // saved: { version, save_no, state } or null if nothing's been saved: judged on the lesson's current version, and nothing's recorded.
 export async function countLesson({ db }, studentId, lesson, saved) {
   const s = (await db.query(
-    `select ${PERSON},
-            (select v.content -> 'parts' from lesson_versions v
+    `select (select v.content -> 'parts' from lesson_versions v
               where v.lesson_id = $2 and v.version = coalesce($3, (select l.version from lessons l where l.id = $2))) as parts,
-            (select jsonb_object_agg(m.question, m.verdict) from marks m where m.student_id = st.id and m.lesson_id = $4) as marks,
-            exists (select 1 from excused x where x.student_id = st.id and x.lesson_id = $4) as excused
-       ${FROM_STUDENTS} where st.id = $1`, [studentId, lesson.toLowerCase(), saved ? saved.version ?? "" : null, lesson])).rows[0];
-  const { level, settings } = (await withSettings(db, [s])).get(studentId);
+            (select jsonb_object_agg(m.question, m.verdict) from marks m where m.student_id = $1 and m.lesson_id = $4) as marks,
+            exists (select 1 from excused x where x.student_id = $1 and x.lesson_id = $4) as excused`, [studentId, lesson.toLowerCase(), saved ? saved.version ?? "" : null, lesson])).rows[0];
+  const classes = await lessonClasses(db, studentId, lesson);
   const work = s.parts ? countWork(saved ? parse(saved.state) : {}, s.parts, s.marks || {}) : { started: true, counts: null };
-  const j = work.counts ? judge(work.counts, level, settings) : { met: false, parts: [], passMark: null };
-  const met = j.met && work.started;
+  const judged = classes.map((c) => ({ ...c, j: work.counts ? judge(work.counts, c.level, c.settings) : { met: false, parts: [], passMark: null } }));
+  const [{ class_id: cls, level, j }] = judged;
   let completed = null;
   if (saved) {
-    const row = (await db.query(
-      `insert into lesson_completion (school_id, student_id, lesson_id, version, save_no, started, counts, completed_at, completed_level, completed_rules)
-       values (app_school_id(), $1, $2, $3, $4, $5, $6, case when $7 then now() end, case when $7 then $8::smallint end, case when $7 then $9::jsonb end)
-       on conflict (student_id, lesson_id) do update set version = excluded.version, save_no = excluded.save_no, started = excluded.started, counts = excluded.counts,
-         completed_at = excluded.completed_at, completed_level = excluded.completed_level, completed_rules = excluded.completed_rules
-         where lesson_completion.save_no <= excluded.save_no
-       returning completed_at`, // a lesson that was complete already stays as it was: the database sees to that
-      [studentId, lesson, saved.version ?? "", saved.save_no, work.started, work.counts && JSON.stringify(work.counts), met, level, usedBy(level, settings)])).rows[0]
-      // a newer save has been counted since this copy was read: that one stands
-      ?? (await db.query("select completed_at from lesson_completion where student_id = $1 and lesson_id = $2", [studentId, lesson])).rows[0];
-    completed = row.completed_at;
+    const counted = (await db.query( // none if a newer save has been counted since this copy was read: that one stands
+      `insert into lesson_completion (school_id, student_id, lesson_id, version, save_no, started, counts) values (app_school_id(), $1, $2, $3, $4, $5, $6)
+       on conflict (student_id, lesson_id) do update set version = excluded.version, save_no = excluded.save_no, started = excluded.started, counts = excluded.counts
+         where lesson_completion.save_no <= excluded.save_no returning id`,
+      [studentId, lesson, saved.version ?? "", saved.save_no, work.started, work.counts && JSON.stringify(work.counts)])).rows.length > 0;
+    if (counted && work.started) await complete(db, judged.filter((c) => c.j.met).map((c) => ({ ...c, lesson })));
+    completed = (await db.query("select completed_for($1, $2, $3) as at", [studentId, lesson, cls])).rows[0].at;
   }
   if (!level) return null;
   return {
@@ -184,6 +170,12 @@ export async function countLesson({ db }, studentId, lesson, saved) {
     parts: completed ? [] : j.parts, passMark: completed ? null : j.passMark, completedAt: completed,
   };
 }
+// These lessons are complete, by these classes' settings: [{ id, class_id, lesson, level, settings }]. One that was already stays as it was
+const complete = (db, met) => met.length && db.query(
+  `insert into lesson_completed (school_id, student_id, lesson_id, class_id, completed_at, level, rules)
+   select app_school_id(), m.student_id, m.lesson_id, m.class_id, now(), m.level, m.rules from unnest($1::text[], $2::text[], $3::uuid[], $4::smallint[], $5::jsonb[]) as m (student_id, lesson_id, class_id, level, rules)
+    where completed_for(m.student_id, m.lesson_id, m.class_id) is null order by 2, 3, 4 on conflict (student_id, lesson_id, class_id) do nothing`, // always in the same order, so two at once can't block each other
+  [met.map((m) => m.id), met.map((m) => m.lesson), met.map((m) => m.class_id), met.map((m) => m.level), met.map((m) => usedBy(m.level, m.settings))]);
 export function parse(text) {
   try { return JSON.parse(text); } catch { return {}; }
 }
@@ -212,36 +204,35 @@ export async function whatsNeeded(t, studentId, lesson, saved, { row = false } =
 
 // ---------- many lessons at once ----------
 
-// Judges every unfinished lesson of these students by the level and settings that apply now, and records the ones that
-// are now complete. Run it after a level or a setting changes (it applies from then on), and before showing statuses.
-// who: { students: [ids] }, { cls } (the class now) or {} (the whole school). lessons: just these.
+// Judges every unfinished lesson of these students by the levels and settings that apply now, for each class they do it in, and
+// records the ones that are now complete. Run it after a level or a setting changes (it applies from then on), and before
+// showing statuses. who: { students: [ids] }, { cls } (the class now) or {} (the whole school). lessons: just these.
 export async function settle(t, { students = null, cls = null } = {}, lessons = null) {
   const { db } = t;
-  const people = await withSettings(db, (await db.query(
-    `select ${PERSON} ${FROM_STUDENTS} where ($1::text[] is null or st.id = any($1)) and ($2::uuid is null or cl.class_id = $2) and not ${HAS_LEFT}`, [students, cls])).rows);
   const rows = (await db.query(
-    `select p.student_id, p.lesson_id, c.id, c.started, c.counts,
-            c.id is null or c.save_no <> p.save_no
-              or (c.counts is null and exists (select 1 from lesson_versions v where v.lesson_id = lower(p.lesson_id) and v.version = p.version and v.content ? 'parts')) as count_again
-       from lesson_progress p left join lesson_completion c on c.student_id = p.student_id and c.lesson_id = p.lesson_id
-      where p.save_no > 0 and c.completed_at is null and p.student_id = any($1) and ($2::text[] is null or p.lesson_id = any($2))
-      order by p.student_id, p.lesson_id`, [[...people.keys()], lessons])).rows;
-  const met = [];
+    `with work as (
+       select p.student_id, p.lesson_id, p.save_no, p.version, coalesce((select i.subject from lesson_info i where i.id = lower(p.lesson_id)), subject_for(p.student_id, p.lesson_id)) as subject
+         from lesson_progress p join students st on st.id = p.student_id
+        where p.save_no > 0 and not ${HAS_LEFT} and ($1::text[] is null or st.id = any($1)) and ($3::text[] is null or p.lesson_id = any($3))
+          and ($2::uuid is null or exists (select 1 from class_students x where x.student_id = st.id and x.class_id = $2)))
+     select w.student_id as id, w.lesson_id as lesson, m.class_id, v.level, c.started, c.counts,
+            c.id is null or c.save_no <> w.save_no
+              or (c.counts is null and exists (select 1 from lesson_versions x where x.lesson_id = lower(w.lesson_id) and x.version = w.version and x.content ? 'parts')) as count_again
+       from work w left join class_students m on m.student_id = w.student_id and m.subject = w.subject
+       left join student_levels v on v.student_id = w.student_id and v.subject = w.subject
+       left join lesson_completion c on c.student_id = w.student_id and c.lesson_id = w.lesson_id
+      where completed_for(w.student_id, w.lesson_id, m.class_id) is null and ($2::uuid is null or m.class_id is null or m.class_id = $2) order by 1, 2, 3`, [students, cls, lessons])).rows;
+  const of = await settingsFor(db, rows.map((r) => r.class_id)), met = [], again = new Map();
   for (const r of rows) {
-    if (r.count_again) {
-      const saved = (await db.query("select * from lesson_progress where student_id = $1 and lesson_id = $2", [r.student_id, r.lesson_id])).rows[0];
-      await whatsNeeded(t, r.student_id, r.lesson_id, saved, { row: true });
-      continue;
-    }
-    const { level, settings } = people.get(r.student_id);
-    if (r.started && r.counts && judge(r.counts, level, settings).met) met.push({ id: r.id, level, rules: usedBy(level, settings) });
+    if (r.count_again) { again.set(`${r.id} ${r.lesson}`, r); continue; }
+    const settings = of(r.class_id), level = r.level ?? settings.level;
+    if (r.started && r.counts && judge(r.counts, level, settings).met) met.push({ ...r, level, settings });
   }
-  if (!met.length) return;
-  const ids = met.map((m) => m.id);
-  await db.query("select 1 from lesson_completion where id = any($1) order by id for update", [ids]); // always in the same order, so two at once can't block each other
-  await db.query(
-    `update lesson_completion c set completed_at = now(), completed_level = m.level, completed_rules = m.rules
-       from unnest($1::uuid[], $2::smallint[], $3::jsonb[]) as m (id, level, rules) where c.id = m.id`, [ids, met.map((m) => m.level), met.map((m) => m.rules)]);
+  for (const r of again.values()) { // counts it for every class they do it in
+    const saved = (await db.query("select * from lesson_progress where student_id = $1 and lesson_id = $2", [r.id, r.lesson])).rows[0];
+    await whatsNeeded(t, r.id, r.lesson, saved, { row: true });
+  }
+  await complete(db, met);
 }
 
 const wanted = (v) => {
@@ -249,55 +240,56 @@ const wanted = (v) => {
   return [...new Set(v.map(lessonId))];
 };
 
-// { student id: { lesson: { status, completedAt, handedInAt } } }: handing in is shown separately, and isn't needed to be complete
-async function statuses(t, people, lessons) {
+// who: [{ id, lesson, class_id, level }] -> the same, each with its { status, completedAt, handedInAt }. Handing in is shown
+// separately, and isn't needed to be complete
+async function statuses(t, who) {
   const { db } = t;
-  const ids = people.map((p) => p.id);
-  await settle(t, { students: ids }, lessons);
-  const levels = await withSettings(db, people);
+  await settle(t, { students: [...new Set(who.map((w) => w.id))] }, [...new Set(who.map((w) => w.lesson))]);
   const rows = (await db.query(
-    `select s.id as student_id, l.lesson_id, c.started, c.counts is not null as counted, c.completed_at, p.save_no > 0 as saved,
-            exists (select 1 from excused x where x.student_id = s.id and x.lesson_id = l.lesson_id) as excused,
-            (select max(h.handed_in_at) from handins h where h.student_id = s.id and h.lesson_id = l.lesson_id and not h.draft) as handed_in_at
-       from unnest($1::text[]) as s (id) cross join unnest($2::text[]) as l (lesson_id)
-       left join lesson_completion c on c.student_id = s.id and c.lesson_id = l.lesson_id
-       left join lesson_progress p on p.student_id = s.id and p.lesson_id = l.lesson_id`, [ids, lessons])).rows;
-  const out = Object.fromEntries(ids.map((id) => [id, {}]));
-  for (const r of rows) {
-    out[r.student_id][r.lesson_id] = {
-      status: statusOf({ completed: r.completed_at, excused: r.excused, level: levels.get(r.student_id).level, started: r.started, counts: r.counted, saved: r.saved || !!r.handed_in_at }),
+    `select c.started, c.counts is not null as counted, completed_for(w.student_id, w.lesson_id, w.class_id) as completed_at, p.save_no > 0 as saved,
+            exists (select 1 from excused x where x.student_id = w.student_id and x.lesson_id = w.lesson_id) as excused,
+            (select max(h.handed_in_at) from handins h where h.student_id = w.student_id and h.lesson_id = w.lesson_id and not h.draft) as handed_in_at
+       from unnest($1::text[], $2::text[], $3::uuid[]) with ordinality as w (student_id, lesson_id, class_id, n)
+       left join lesson_completion c on c.student_id = w.student_id and c.lesson_id = w.lesson_id
+       left join lesson_progress p on p.student_id = w.student_id and p.lesson_id = w.lesson_id order by w.n`, [who.map((w) => w.id), who.map((w) => w.lesson), who.map((w) => w.class_id)])).rows;
+  return who.map((w, i) => {
+    const r = rows[i];
+    return {
+      ...w, status: statusOf({ completed: r.completed_at, excused: r.excused, level: w.level, started: r.started, counts: r.counted, saved: r.saved || !!r.handed_in_at }),
       completedAt: r.completed_at, handedInAt: r.handed_in_at,
     };
-  }
-  return { out, levels };
+  });
 }
 
 // The student's own statuses, or staff who may read their book: { student (staff only), lessons: [ids] }
-//   -> { level, lessons: { id: { status, completedAt, handedInAt } } }. A student with no level set sees nothing: lessons is null.
+//   -> { lessons: { id: { status, completedAt, handedInAt, level, cls: { id, name } or null } } }: by the settings of the class the lesson
+//      belongs to, with their level in its subject. A student with no level set there sees nothing: null.
 // A parent gets their child's, status only: { lessons: { id: { status } } } (J, 25 Dec 2026), and nothing where the child sees nothing.
 export async function student(t) {
   const { ctx, db, input } = t;
   const lessons = wanted(input.lessons);
   const st = await studentToRead(t, input.student);
-  const person = (await db.query(`select ${PERSON} ${FROM_STUDENTS} where st.id = $1`, [st.id])).rows;
-  const { out, levels } = await statuses(t, person, lessons);
-  const { level } = levels.get(st.id);
-  if (ctx.kind === "parent") return { lessons: level ? Object.fromEntries(Object.entries(out[st.id]).map(([id, { status }]) => [id, { status }])) : null };
-  return ctx.kind === "student" && !level ? { level: null, lessons: null } : { level, lessons: out[st.id] };
+  const who = [];
+  for (const lesson of lessons) who.push({ ...await lessonClass(db, st.id, lesson), lesson });
+  const show = (r) => {
+    if (ctx.kind !== "staff" && !r.level) return null;
+    if (ctx.kind === "parent") return { status: r.status };
+    return { status: r.status, completedAt: r.completedAt, handedInAt: r.handedInAt, level: r.level, cls: r.class_id && { id: r.class_id, name: r.class_name } };
+  };
+  return { lessons: Object.fromEntries((await statuses(t, who)).map((r) => [r.lesson, show(r)])) };
 }
 
-// Staff: { cls, lessons: [ids] } -> each student in the class now, with their statuses, and how many are at each status.
+// Staff: { cls, lessons: [ids] } -> each student in the class now, with their statuses by this class's settings, and how many are at each status.
 // counts: { lesson: { of, complete, incomplete, "not-started", excused, unknown } }. Students with no level set aren't in them.
 export async function classStatuses(t) {
   const { db, input } = t;
   const cls = await classToRead(t, input.cls);
   const lessons = wanted(input.lessons);
-  const people = (await db.query(`select ${PERSON} ${FROM_STUDENTS} where cl.class_id = $1 and not ${HAS_LEFT} order by st.name, st.id`, [cls.id])).rows;
-  const { out, levels } = await statuses(t, people, lessons);
+  const people = await peopleIn(db, [cls.id]), of = new Map(people.map((p) => [p.id, {}]));
   const counts = Object.fromEntries(lessons.map((l) => [l, { of: 0, complete: 0, incomplete: 0, "not-started": 0, excused: 0, unknown: 0 }]));
-  for (const p of people) {
-    if (!levels.get(p.id).level) continue;
-    for (const l of lessons) { counts[l].of++; counts[l][out[p.id][l].status]++; }
+  for (const r of await statuses(t, people.flatMap((p) => lessons.map((lesson) => ({ id: p.id, class_id: cls.id, level: p.level, lesson }))))) {
+    of.get(r.id)[r.lesson] = { status: r.status, completedAt: r.completedAt, handedInAt: r.handedInAt };
+    if (r.level) { counts[r.lesson].of++; counts[r.lesson][r.status]++; }
   }
-  return { cls: { id: cls.id, name: cls.name }, students: people.map((p) => ({ id: p.id, name: p.name, level: levels.get(p.id).level, lessons: out[p.id] })), counts };
+  return { cls: aboutClass(cls), students: people.map((p) => ({ id: p.id, name: p.name, level: p.level, lessons: of.get(p.id) })), counts };
 }

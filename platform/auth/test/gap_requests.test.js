@@ -34,10 +34,10 @@ test("who may do what", async () => {
   // students see why each topic is there, but no scores and no history, even if they ask
   const list = await s.ok(2, "/gap/list"), strengths = await s.ok(2, "/strengths/student", { evidence: true });
   const mine = list.topics[0], strength = strengths.topics[0];
-  assert.deepEqual([Object.keys(list).sort(), Object.keys(strengths).sort()], [["level", "off", "ok", "topics", "total"], ["ok", "topics"]]);
+  assert.deepEqual([Object.keys(list).sort(), Object.keys(strengths).sort()], [["level", "off", "ok", "subject", "subjects", "topics", "total"], ["ok", "subjects", "topics"]]);
   assert.deepEqual(Object.keys(mine).sort(), ["addedAt", "answered", "cleared", "lesson", "level", "preview", "reached", "right", "run", "title", "topic", "why"]);
   assert.deepEqual(mine.why, [{ why: "wrong-yellow", lesson: L(1), at: new Date(s.clock.now).toISOString() }]);
-  assert.deepEqual(Object.keys(strength).sort(), ["clearedLevel", "flaggedAt", "label", "status", "title", "topic", "updatedAt"]);
+  assert.deepEqual(Object.keys(strength).sort(), ["clearedLevel", "flaggedAt", "label", "status", "subject", "title", "topic", "updatedAt"]);
   // staff views and changes: the class's teachers and the school admin; leaders can look
   for (const path of ["/gap/class", "/strengths/class"]) {
     for (const name of ["teacher", "leader", "admin"]) assert.equal((await s.ok(name, path, { cls: s.c8 })).students.length, 6);
@@ -71,7 +71,7 @@ test("a parent sees their child's list and statuses exactly as the child does, a
   await same("/gap/list", { student: s.id(1) });
   await same("/strengths/student", { student: s.id(1), evidence: true });
   // every request that changes something, or shows a class, is refused, and nothing has moved
-  const T = `${L(1)}#1`, st = s.id(2), now = async () => JSON.stringify([await s.rows("select * from gap where student_id = $1 order by objective", [st]), await s.rows("select * from mastery where student_id = $1 order by objective", [st]), await s.rows("select * from students where id = $1", [st])]);
+  const T = `${L(1)}#1`, st = s.id(2), now = async () => JSON.stringify([await s.rows("select * from gap where student_id = $1 order by objective", [st]), await s.rows("select * from mastery where student_id = $1 order by objective", [st]), await s.rows("select * from students where id = $1", [st]), await s.rows("select * from student_levels where student_id = $1", [st])]);
   const was = await now();
   for (const [path, body] of [
     ["/gap/next", { topic: T }], ["/gap/next", {}], ["/gap/answer", { topic: T, question: "20", answers: ["20"] }], ["/gap/remove", { topic: T }], ["/gap/level", { students: [st], level: 0 }],
@@ -81,7 +81,7 @@ test("a parent sees their child's list and statuses exactly as the child does, a
   assert.equal(await now(), was);
   // switched off for the child: the parent sees nothing either
   await s.levels(2, 2, 0);
-  assert.deepEqual(await same("/gap/list"), { ok: true, level: 0, off: true, total: 0, topics: [] });
+  assert.deepEqual(await same("/gap/list"), { ok: true, subject: "maths", subjects: [{ id: "maths", name: "Maths", level: 0, off: true, total: 0 }], level: 0, off: true, total: 0, topics: [] });
   await s.levels(2, 2, 2);
   // the school switches parent access off
   await s.t.admin.query("update settings set value = 'false' where school_id = 'testa' and scope = 'school' and key = 'parentOn'");
@@ -200,9 +200,9 @@ test("their Mind the Gap level changing: lowered, raised, and off", async () => 
   for (const [students, n, error] of [[[s.id(4)], 4, "level"], [[s.id(4)], "2", "level"], [[], 1, "students"], [null, 1, "students"]]) await s.no("teacher", "/gap/level", { students, level: n }, 400, error);
   // several students, all or nothing
   await s.no("teacher", "/gap/level", { students: [s.id(4), "sbtest001"], level: 2 }, 403, "not-your-student");
-  assert.equal((await s.rows("select gap_level from students where id = $1", [s.id(4)]))[0].gap_level, 1);
+  assert.equal((await s.rows("select gap_level from student_levels where student_id = $1", [s.id(4)]))[0].gap_level, 1);
   // who set it, and when
-  const [r] = await s.rows("select f.username, st.gap_level_set_at from students st join staff f on f.id = st.gap_level_set_by_staff_id where st.id = $1", [s.id(4)]);
+  const [r] = await s.rows("select f.username, v.gap_level_set_at from student_levels v join staff f on f.id = v.gap_level_set_by_staff_id where v.student_id = $1", [s.id(4)]);
   assert.deepEqual([r.username, r.gap_level_set_at.getTime()], [s.t.data.a.teacher.username, s.clock.now]);
 });
 

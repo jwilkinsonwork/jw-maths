@@ -1,6 +1,7 @@
 // What a staff member may do for a student, and whose work each person may read, inside their own school (the database
 // already keeps schools apart).
 import { Refused } from "./requests.js";
+import { CLASS_IS } from "./classes.js";
 
 // Permissions a school admin can switch per role or per person (J, 21 Dec 2026). The school admin always has them.
 // on: whether staff have it until the admin says otherwise. (At J's own school the import switches set:completion on for teachers.)
@@ -41,12 +42,12 @@ export async function mayFor(t, ...permissions) {
   if (!permissions.some((p) => has[p])) throw new Refused(403, "not-allowed");
 }
 
-// A class this staff member may look at ({ id, name, teaches }): any for the school admin and leaders, a teacher's own.
+// A class this staff member may look at (as classes.js's CLASS_IS gives it, and teaches): any for the school admin and leaders, a teacher's own.
 // The answer is the same for another teacher's class, another school's and one that doesn't exist.
 export async function classToRead({ ctx, db }, classId) {
   if (ctx.kind !== "staff") throw new Refused(403, "staff-only");
   const r = typeof classId !== "string" || !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(classId) ? null : (await db.query(
-    `select c.id, c.name, $2 = 'admin' or exists (select 1 from class_staff cs where cs.class_id = c.id and cs.staff_id = $3) as teaches
+    `select ${CLASS_IS}, $2 = 'admin' or exists (select 1 from class_staff cs where cs.class_id = c.id and cs.staff_id = $3) as teaches
        from classes c where c.id = $1`, [classId, ctx.role, ctx.personId])).rows[0];
   if (!r || (!r.teaches && ctx.role !== "leader")) throw new Refused(403, "not-your-class");
   return r;
@@ -63,20 +64,20 @@ export const HAS_LEFT = "(st.left_at is not null and st.left_at <= now())";
 
 // Whose book this is, for reading it: a student's own, a parent's child's (their sign-in only works while parent access
 // is on), any student for the school admin and leaders, and a teacher's own classes. A student who has left stays in
-// their last class's books, so its teachers can still read theirs, as today (J, 21 Dec 2026). For students and parents,
-// whatever the request names is ignored. Returns { id, name, cls: { id, name } or null, teaches }: cls is the class now,
-// or the last one if they've left; teaches is about now, so it's what handing in for them needs.
+// the books of the class (or classes) they were in last, so its teachers can still read theirs, as today (J, 21 Dec 2026). For
+// students and parents, whatever the request names is ignored. Returns { id, name, classes: [{ id, name, subject }], teaches }:
+// classes are the ones they're in now, or were in last if they've left; teaches is about now, so it's what handing in for them needs.
 export async function studentToRead({ ctx, db }, studentId) {
   const staff = ctx.kind === "staff";
   const id = staff ? studentId : ctx.personId;
   const r = typeof id !== "string" ? null : (await db.query(
-    `select st.id, st.name, c.id as class_id, c.name as class_name, $2 and ($4 = 'admin' or ${teaches}) as teaches,
-            ${HAS_LEFT} and exists (select 1 from class_staff cs where cs.class_id = c.id and cs.staff_id = $3) as taught_last
-       from students st
-       left join lateral (select e.class_id from enrolments e where e.student_id = st.id and (e.until_at is null or ${HAS_LEFT})
-                           order by e.until_at desc nulls first, e.from_at desc, e.id limit 1) cl on true
-       left join classes c on c.id = cl.class_id
-      where st.id = $1`, [id, staff, staff ? ctx.personId : null, ctx.role])).rows[0];
+    `with mine as (
+       select c.id, c.name, c.subject, s.place, max(e.from_at) as joined from enrolments e join students st on st.id = e.student_id join classes c on c.id = e.class_id join subjects s on s.id = c.subject
+        where st.id = $1 and (e.until_at is null or (${HAS_LEFT} and not exists (select 1 from enrolments l where l.student_id = st.id and (l.until_at is null or l.until_at > e.until_at)))) group by 1, 2, 3, 4)
+     select st.id, st.name, $2 and ($4 = 'admin' or ${teaches}) as teaches,
+            coalesce((select jsonb_agg(jsonb_build_object('id', m.id, 'name', m.name, 'subject', m.subject) order by m.place, m.joined desc, m.id) from mine m), '[]') as classes,
+            ${HAS_LEFT} and exists (select 1 from mine m join class_staff cs on cs.class_id = m.id where cs.staff_id = $3) as taught_last
+       from students st where st.id = $1`, [id, staff, staff ? ctx.personId : null, ctx.role])).rows[0];
   if (!r || (staff && !r.teaches && !r.taught_last && ctx.role !== "leader")) throw new Refused(403, "not-your-student");
-  return { id: r.id, name: r.name, cls: r.class_id ? { id: r.class_id, name: r.class_name } : null, teaches: r.teaches };
+  return { id: r.id, name: r.name, classes: r.classes, teaches: r.teaches };
 }

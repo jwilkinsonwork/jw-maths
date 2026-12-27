@@ -57,7 +57,7 @@ test("what the teacher is told: the lesson, when it was taught, when it's due an
   await s.taughtLive(s.c8, L);
   const r = await s.ok("teacher", "/taught/class", { cls: s.c8 }), names = s.t.data.a.students.slice(0, 3).map((x) => ({ id: x.id, name: x.name }));
   assert.deepEqual(r.asks.map((a) => ({ ...a, students: [...a.students].sort((x, y) => (x.id < y.id ? -1 : 1)) })), [{ lesson: L, title: L, taughtAt: "2027-01-12T10:00:00.000Z", due: { at: MONDAY, kind: "automatic" }, students: names }]);
-  assert.deepEqual([r.cls, r.may], [{ id: s.c8, name: "8X2" }, true]);
+  assert.deepEqual([r.cls, r.may], [s.about8X2, true]);
   const one = await mark({ [AVA]: "absent" });
   assert.deepEqual(one.taught, { at: "2027-01-12T10:00:00.000Z", how: "live" });
   assert.deepEqual(one.students.map((x) => [x.id, x.mark, x.ask]).sort(), [[s.id(1), "absent", false], [s.id(2), null, true], [s.id(3), null, true]]);

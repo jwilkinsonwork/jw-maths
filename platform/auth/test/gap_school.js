@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { start, signInWithProvider, googleClaims, bucket } from "./harness.js";
 import { saveBank } from "../../db/scripts/gap_banks.js";
+import { addUnit, addLesson, setLevels } from "./catalogue.js";
 import { PARTS, topicsOf, did, bankOf } from "./gap_fixture.js";
 
 export async function gapSchool() {
@@ -29,6 +30,7 @@ export async function gapSchool() {
   await t.admin.query("delete from lesson_checks");
 
   const s = {
+    about8X2: { id: t.data.a.classes.c8.id, name: "8X2", subject: "maths", keyStage: 3, yearGroup: 8, specification: null, tier: null, scienceRoute: null }, // what a report on it says it is
     t, clock, rows, id, who, c8: t.data.a.classes.c8.id, c7: t.data.a.classes.c7.id,
     at: (iso) => { clock.now = Date.parse(iso); },
     post: (name, path, body = {}) => t.request(`/api${path}`, { token: who[name], body }),
@@ -41,11 +43,14 @@ export async function gapSchool() {
       const r = await s.post(name, path, body);
       assert.deepEqual([r.status, r.json.error], [status, error], `${path} as ${name} ${JSON.stringify(body).slice(0, 120)}`);
     },
-    lesson: async (lesson, { version = "v1", topics = topicsOf(), parts = PARTS } = {}) => t.admin.query(
-      `with l as (insert into lessons (id, unit, title, version) values (lower($1), split_part($1, '-', 1), $1, $2) on conflict (id) do update set version = excluded.version)
-       insert into lesson_versions (lesson_id, version, content) values (lower($1), $2, $3) on conflict (lesson_id, version) do update set content = excluded.content`, [lesson, version, JSON.stringify({ sections: [], slides: [], questions: [], parts, topics })]),
-    bank: (unit, lessons) => saveBank(t.admin, bankOf(unit, lessons)),
-    levels: (n, level, gapLevel) => t.admin.query("update students set level = $2, gap_level = $3 where id = $1", [id(n), level, gapLevel]),
+    // about: its unit, if it isn't Year 8 maths (catalogue.js)
+    lesson: async (lesson, { version = "v1", topics = topicsOf(), parts = PARTS, ...about } = {}) => {
+      await addLesson(t.admin, lesson, version, about);
+      await t.admin.query(
+      `insert into lesson_versions (lesson_id, version, content) values (lower($1), $2, $3) on conflict (lesson_id, version) do update set content = excluded.content`, [lesson, version, JSON.stringify({ sections: [], slides: [], questions: [], parts, topics })]);
+    },
+    bank: async (unit, lessons) => { await addUnit(t.admin, unit); await saveBank(t.admin, bankOf(unit, lessons)); },
+    levels: (n, level, gapLevel) => setLevels(t.admin, id(n), { level, gapLevel }),
     set: (cls, lesson, due) => t.admin.query("insert into set_lessons (school_id, class_id, lesson_id, due, set_at) values ('testa', $1, $2, $3, $4)", [cls, lesson, due && new Date(due), new Date(clock.now)]),
     taughtLive: (cls, lesson) => t.admin.query("insert into taught (school_id, class_id, lesson_id, at) values ('testa', $1, $2, $3)", [cls, lesson, new Date(clock.now)]),
     saves: {},
@@ -59,7 +64,7 @@ export async function gapSchool() {
     handIn: async (n, lesson, work, x = {}) => {
       const r = await s.ok(n, "/lesson/hand-in", {
         lesson, state: JSON.stringify(x.raw ? work : did(work)), whiteboard: "", version: "v1", seen: {}, base: s.saves[`${n} ${lesson}`] || 0,
-        id: crypto.randomUUID(), chapter: { unit: "U9", title: lesson, html: "<p>page</p>" },
+        id: crypto.randomUUID(), chapter: { unit: "U9", title: lesson, html: "<p>page</p>", ...x.chapter },
       });
       s.saves[`${n} ${lesson}`] = r.no ?? s.saves[`${n} ${lesson}`];
       return r;

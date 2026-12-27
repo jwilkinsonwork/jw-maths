@@ -26,6 +26,7 @@ The tests make a fresh database per test file (and drop it after), plus two loca
 
 ## Files
 - `migrations/`: numbered SQL files, forward only. Each runs once, in its own transaction, as `platform_owner` (a file whose first line is `-- run as: admin` runs as the admin). `schema_migrations` records each file's checksum; if an applied file changes, the run stops. To change a table, add a new file.
+- `units.json`: what each unit is for (subject, key stage, year group, specifications, tier) and which published pages are its lessons and questions. **A new unit needs an entry here before its pages are loaded;** a page no unit claims is reported. `scripts/units.js` reads it for the four loaders below.
 - `scripts/migrate.js`, `scripts/seed.js`: run the migrations; load the two made-up test schools.
 - `import/`: the importer from today's Google Sheet export (build step 2). `codegs.js` holds Code.gs's tabs, columns and matching rules; `read.js` reads the files; `plan.js` decides every row's outcome without touching the database; `importer.js` writes; `report.js` prints the report; `cli.js` runs it.
 - `test/`: separation, company access, deletion, structure and migration tests, and the importer's tests against a made-up export (`test/fixtures/export.js`; `node:test`).
@@ -69,7 +70,19 @@ If the permissions page was never saved, leave `PERMS` out or make it null. For 
 5. The brake: if the removals would take more than 5% of a table's rows for the school and more than 20 rows, the run stops and nothing is saved, unless it was given `--brake-override` with a reason.
 6. Checks that every row it planned is in the database and that no row it made is left over (except those kept), then saves and records the run in `import_runs`.
 
-Levels: `students.level` comes from the Students tab "Level" as stored (blank = the class's level, left empty) and `students.gap_level` from Gap targets as Target + 1 (no row = 2). They are independent settings, so nothing is compared.
+Levels: `student_levels.level` comes from the Students tab "Level" as stored (blank = the class's level, left empty) and `student_levels.gap_level` from Gap targets as Target + 1 (no row = 2), both for maths. They are independent settings, so nothing is compared.
+
+Everything from today's platform is maths. A class's key stage comes from its year group, once, and the report lists the classes whose names give no year.
+
+## Subjects, units and classes
+Migration `0021`. Decisions: `platform/DECISIONS.md`, "26 Dec 2026: subject-neutral platform".
+- `subjects`, `specifications` (an exam board's course, such as AQA's GCSE Mathematics) and `units` are the company's, the same for every school. `unit_specifications` and `lesson_specifications` say which specifications a unit or a lesson is for. A lesson can be for several boards.
+- **`lesson_info`** is the one place to look up what a lesson is: its unit, its place in it, subject, key stage, year group, tier and specifications.
+- `classes` says its own subject, key stage, year group, specification, tier and science route.
+- `student_levels`: a student's two levels, for each subject. No row means their class's level, and Expected in Mind the Gap.
+- **`class_students`**: who is in which class now. A student can be in any number.
+- `lesson_classes(student, lesson)`: the classes a student does a lesson in, the one it belongs to first. `subject_for`, `gap_level_for` and `completed_for` go with it.
+- `higher_only`, `separate_only` and `tier` are fields only: nothing reads them yet.
 
 ## Sign-in (build step 3)
 Decisions: `platform/DECISIONS.md`, 21 Dec 2026. Server code: `platform/auth`.
@@ -101,7 +114,8 @@ Server code: `platform/auth/src/handins.js` and `book.js`.
 
 ## Completion, and who changed a setting (build step 4, part 3)
 Server code: `platform/auth/src/completion.js` and `settings.js`.
-- `lesson_completion`: one row per student per lesson. How much of each section is done, and when the lesson became complete, at which level and by which numbers. The database never lets a completion be taken back.
+- `lesson_completion`: one row per student per lesson. How much of each section is done.
+- `lesson_completed`: when it became complete for each class they do it in, at which level and by which numbers. The database never lets a completion be taken back.
 - The defaults are rows in `company_settings`: `level`, `doneGreen`, `doneYellow`, `doneRed`, `doneExpectedRed`, `donePassMark`, `doneDoNow`.
 - `setting_changes`: every change to any row of `settings`, for every setting, written by the database itself: from what, to what, who and when. Nobody can edit it. "Who" is the signed-in member of staff, `company` (with the school open) or `import`.
 - `company_setting_changes`: the same for the company's defaults and locks. Schools can see what changed and when, not which company user.
@@ -136,7 +150,7 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/platform_dev node scrip
 - `recorded_at` is when a test went into the strengths record and Mind the Gap. Imported tests don't have it, and are never counted again: the import brings the records themselves.
 - `attempt` is today's number, on imported tests only. Attempts are now counted when they're shown.
 - The import writes units as `U5` (today's sheet has `u5`), and the lesson list as the school setting `lessons`.
-- `lessons.unit_title`: the unit's name, from `scripts/lesson_catalogue.js`.
+- `units.title`: the unit's name, from `scripts/lesson_catalogue.js`.
 
 ## Do Now for each class (build step 4, part 6)
 Server code: `platform/auth/src/doNow.js` and `doNowRules.js`.

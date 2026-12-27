@@ -6,6 +6,7 @@ import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { start, liveDb } from "./harness.js";
 import { peopleOf, NOW } from "./live_people.js";
+import { addLesson } from "./catalogue.js";
 import { noticeTaught } from "../src/taught.js";
 import { lockTaught } from "../src/due.js";
 import { dayOf } from "../src/london.js";
@@ -27,7 +28,7 @@ before(async () => {
 after(async () => t && t.stop());
 beforeEach(async () => { // each test has a lesson of its own
   L = `U8-L${++n}`;
-  await t.admin.query("insert into lessons (id, unit, title, version) values (lower($1), 'U8', $1, 'v1') on conflict do nothing", [L]);
+  await addLesson(t.admin, L);
   await t.admin.query("delete from taught");
   await t.admin.query("delete from lesson_visits");
   at("2027-01-12T10:00:00Z"); // a Tuesday, in school hours
@@ -189,7 +190,7 @@ test("only students in the class now: one who has moved away or left counts for 
 });
 
 test("a class of 28 opening it in the same moment, and the job running three times at once: recorded once", async () => {
-  const cls = (await t.admin.query("insert into classes (school_id, name, academic_year) values ('testa', '9Z1', 2026) returning id")).rows[0].id;
+  const cls = (await t.admin.query("insert into classes (school_id, name, subject, academic_year) values ('testa', '9Z1', 'maths', 2026) returning id")).rows[0].id;
   const ids = Array.from({ length: 28 }, (_, i) => `samany${String(i + 1).padStart(3, "0")}`);
   for (const id of ids) {
     await t.admin.query("insert into students (id, school_id, name) values ($1, 'testa', $2)", [id, `Test Pupil ${id.slice(-3)}`]);

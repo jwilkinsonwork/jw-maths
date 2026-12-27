@@ -44,13 +44,13 @@ export function makeLive({ database, url, wait = 3000, rest = 30_000 }) {
       const at = `${folder(school, day)}/pass/${uid}`, all = (list) => Object.fromEntries((list || []).map((c) => [c, true]));
       const updates = { [`days/${day}/${school}`]: true };
       for (const cls of classes) updates[`${folder(school, day)}/places/${person}/${cls}/${lesson}`] = true;
-      if (fresh) updates[at] = { ...pass, ...(pass.run ? { run: all(pass.run), watch: all(pass.watch) } : {}) };
+      if (fresh) updates[at] = { ...pass, ...(pass.run ? { run: all(pass.run), watch: all(pass.watch) } : { in: all(pass.in) }) };
       else {
         updates[`${at}/until`] = pass.until; updates[`${at}/ends`] = pass.ends ?? null;
-        for (const kind of ["run", "watch"]) for (const cls of classes) updates[`${at}/${kind}/${cls}`] = pass[kind]?.includes(cls) || null;
+        for (const kind of pass.run ? ["run", "watch"] : ["in"]) for (const cls of classes) updates[`${at}/${kind}/${cls}`] = pass[kind]?.includes(cls) || null;
       }
       if (was && (was.uid !== uid || was.day !== day)) updates[`${folder(school, was.day)}/pass/${was.uid}`] = null;
-      if (pass.in) updates[`${lessonAt(school, day, pass.in, lesson)}/blocked/${person}`] = null; // a fresh try
+      for (const cls of pass.in || []) updates[`${lessonAt(school, day, cls, lesson)}/blocked/${person}`] = null; // a fresh try
       await write(updates);
     },
 

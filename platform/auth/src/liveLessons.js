@@ -1,6 +1,6 @@
 // Who's in a live lesson (build step 5, parts 1 and 3a). Decisions: platform/DECISIONS.md, "How part 1 works" and "How part 3 works".
 //   open          a page opens a lesson: "Opened lesson" is recorded for a student, and they get a pass to the live
-//                 database for their own class. Staff get one for the classes they teach or have picked.
+//                 database for the class they're doing it in. Staff get one for the classes they teach or have picked.
 //   close         a student's page closes: "Closed lesson", with the minutes
 //   cantConnect   a page that can't reach the live database says so, once
 //   saved         a student's last saved work, for the Live class when their live copy can't be shown
@@ -8,7 +8,8 @@
 //   connection    checking that a school's network lets lessons through
 import { Refused } from "./requests.js";
 import { lessonId, contents } from "./lessons.js";
-import { FROM_STUDENTS } from "./completion.js";
+import { opened } from "./checks.js";
+import { lessonClasses, theirClass } from "./classes.js";
 import { HAS_LEFT } from "./access.js";
 import { settingsFor } from "./settings.js";
 import { holidaysOf } from "./due.js";
@@ -64,7 +65,7 @@ async function give(t, { until, lesson, classes, pass, watching = false }) {
      on conflict (person) do nothing returning id`, [ctx.personId, student ? ctx.personId : null, ctx.uid, day, watching, date(until)])).rows[0];
   // someone with two pages open keeps the classes of both, unless the pass they had no longer stands
   const was = made ? null : (await db.query("select id, uid, to_char(day, 'YYYY-MM-DD') as day, watching, remove_since from live_passes where person = $1 for update", [ctx.personId])).rows[0];
-  const fresh = student || !was || !!was.remove_since || was.uid !== ctx.uid || was.day !== day;
+  const fresh = !was || !!was.remove_since || was.uid !== ctx.uid || was.day !== day;
   if (was) {
     await db.query("update live_passes set uid = $2, day = $3, watching = $4, until_at = $5, remove_since = null where id = $1",
       [was.id, ctx.uid, day, watching || (!fresh && was.watching), date(until)]);
@@ -82,9 +83,11 @@ async function give(t, { until, lesson, classes, pass, watching = false }) {
 
 // ---------- opening ----------
 
-// { lesson, page, classes (staff: the ones picked; none = their own) } ->
-//   student: { live: { database, path, until, me } }, or { live: null, why: "no-class" | "unavailable" }
-//   staff: { live: { database, until, ends, me }, or null with why; classes: [{ id, name, may: "run" | "view", shown, path, students: [{ id, name }] }];
+// { lesson, page, classes (staff: the ones picked; none = their own), cls (student: the class it's for) } ->
+//   student: { live: { database, path, until, me } }, or { live: null, why: "no-class" | "unavailable" }, or, for one in more than
+//     one class in the lesson's subject who hasn't said which, { live: null, why: "which-class", classes: [{ id, name }] }: ask, then
+//     open again with cls
+//   staff: { live: { database, until, ends, me }, or null with why; classes: [{ id, name, subject, may: "run" | "view", shown, path, students: [{ id, name }] }];
 //     viewers: [{ id, name }], for "Ms Reed is viewing" }
 //     shown: they don't teach this class, so the teacher is shown that they're viewing
 //     ends: when school ends today, or null if it has ended or there's none. An answer that's shown stays until then (or until)
@@ -94,15 +97,18 @@ export async function open(t) {
   if (ctx.kind === "staff") return openStaff(t, lesson, at);
   if (ctx.kind !== "student") throw new Refused(403, "students-only");
   pageOf(input.page);
-  const st = (await db.query(`select st.left_at, cl.class_id ${FROM_STUDENTS} where st.id = $1`, [ctx.personId])).rows[0];
-  await enter(t, st.class_id, lesson, at);
-  if (!st.class_id) return { live: null, why: "no-class" };
-  const until = Math.min(nextMidnight(at), st.left_at ? st.left_at.getTime() : Infinity);
-  const ok = await give(t, { until, lesson, classes: [st.class_id], pass: { until, in: st.class_id } });
-  return ok ? { live: { database: live.url, path: live.lessonAt(ctx.schoolId, dayOf(at), st.class_id, lesson), until, me: ctx.personId } } : { live: null, why: "unavailable" };
+  const said = await theirClass(t, input.cls, lesson), classes = await lessonClasses(db, ctx.personId, lesson), cls = said ?? classes[0].class_id;
+  if (!said && classes.length > 1) return { live: null, why: "which-class", classes: classes.map((c) => ({ id: c.class_id, name: c.class_name })) };
+  if (said) await opened(t, ctx.personId, lesson, said); // from now on, that's the class the lesson belongs to
+  await enter(t, cls, lesson, at);
+  if (!cls) return { live: null, why: "no-class" };
+  const left = (await db.query("select left_at from students where id = $1", [ctx.personId])).rows[0].left_at;
+  const until = Math.min(nextMidnight(at), left ? left.getTime() : Infinity);
+  const ok = await give(t, { until, lesson, classes: [cls], pass: { until, in: [cls] } });
+  return ok ? { live: { database: live.url, path: live.lessonAt(ctx.schoolId, dayOf(at), cls, lesson), until, me: ctx.personId } } : { live: null, why: "unavailable" };
 }
 
-// The classes to open: [{ id, name, may }]. A teacher's own; any for the school admin; a leader's own, and any to look at
+// The classes to open: [{ id, name, subject, may }]. A teacher's own; any for the school admin; a leader's own, and any to look at
 // while Leader learning walk is on. With none picked: the ones they teach that have students now.
 async function picked({ ctx, db }, wanted) {
   if (ctx.kind !== "staff") throw new Refused(403, "staff-only");
@@ -110,19 +116,19 @@ async function picked({ ctx, db }, wanted) {
   if (some && (!Array.isArray(wanted) || !wanted.length || wanted.length > 50 || !wanted.every((c) => typeof c === "string" && UUID.test(c)))) throw new Refused(400, "classes");
   const ids = some ? [...new Set(wanted.map((c) => c.toLowerCase()))] : null;
   const rows = (await db.query(
-    `select c.id, c.name, cs.id is not null as own from classes c
+    `select c.id, c.name, c.subject, cs.id is not null as own from classes c
        left join class_staff cs on cs.class_id = c.id and cs.staff_id = $1
       where case when $2::uuid[] is null then cs.id is not null and exists (select 1 from enrolments e where e.class_id = c.id and e.until_at is null)
                  else c.id = any($2) end order by c.name, c.id`, [ctx.personId, ids])).rows;
   const walk = ctx.role === "leader" && (await settingsFor(db, []))(null).leaderWalk;
   if (some && (rows.length !== ids.length || !rows.every((c) => c.own || ctx.role === "admin" || walk))) throw new Refused(403, "not-your-class");
-  return rows.map((c) => ({ id: c.id, name: c.name, may: c.own || ctx.role === "admin" ? "run" : "view", shown: !c.own }));
+  return rows.map((c) => ({ id: c.id, name: c.name, subject: c.subject, may: c.own || ctx.role === "admin" ? "run" : "view", shown: !c.own }));
 }
 
 async function openStaff(t, lesson, at) {
   const { ctx, db, live } = t, day = dayOf(at), until = nextMidnight(at);
   const classes = await picked(t, t.input.classes), ids = classes.map((c) => c.id);
-  const students = (await db.query(`select st.id, st.name, cl.class_id ${FROM_STUDENTS} where cl.class_id = any($1) and not ${HAS_LEFT} order by st.name, st.id`, [ids])).rows;
+  const students = (await db.query(`select st.id, st.name, m.class_id from students st join class_students m on m.student_id = st.id where m.class_id = any($1) and not ${HAS_LEFT} order by st.name, st.id`, [ids])).rows;
   const viewers = (await db.query("select id, name from staff where role in ('leader', 'admin') and active order by name, id")).rows;
   const those = (test) => classes.filter(test).map((c) => c.id), walking = classes.some((c) => c.may === "view");
   const ends = endOfSchoolDay(at, (await settingsFor(db, []))(null).hours, await holidaysOf(db));
@@ -198,7 +204,7 @@ export async function saved(t) {
   if (place !== undefined && (typeof place !== "string" || !place || place.length > 60)) throw new Refused(400, "notepad");
   const [c] = await picked(t, [input.cls]);
   if (c.shown && !(await live.isViewing({ school: ctx.schoolId, cls: c.id, lesson, staff: ctx.personId, at: t.now() }).catch((e) => console.error("who's viewing:", e)))) throw new Refused(403, "not-viewing");
-  const st = typeof input.student !== "string" ? null : (await db.query(`select st.id ${FROM_STUDENTS} where st.id = $1 and cl.class_id = $2 and not ${HAS_LEFT}`, [input.student, c.id])).rows[0];
+  const st = typeof input.student !== "string" ? null : (await db.query(`select st.id from students st join class_students m on m.student_id = st.id where st.id = $1 and m.class_id = $2 and not ${HAS_LEFT}`, [input.student, c.id])).rows[0];
   if (!st) throw new Refused(403, "not-your-student");
   let row, work;
   for (let tries = 1; !work; tries++) {
@@ -221,13 +227,13 @@ function parse(state) {
 
 // ---------- staff: what to pick from ----------
 
-// -> { classes: [{ id, name, own, may }] }: a teacher's own; every class for the school admin, and for leaders while
+// -> { classes: [{ id, name, subject, own, may }] }: a teacher's own; every class for the school admin, and for leaders while
 // Leader learning walk is on
 export async function classes({ ctx, db }) {
   if (ctx.kind !== "staff") throw new Refused(403, "staff-only");
   const all = ctx.role === "admin" || (ctx.role === "leader" && (await settingsFor(db, []))(null).leaderWalk);
   const rows = (await db.query(
-    `select c.id, c.name, cs.id is not null as own from classes c left join class_staff cs on cs.class_id = c.id and cs.staff_id = $1
+    `select c.id, c.name, c.subject, cs.id is not null as own from classes c left join class_staff cs on cs.class_id = c.id and cs.staff_id = $1
       where (cs.id is not null or $2) and exists (select 1 from enrolments e where e.class_id = c.id and e.until_at is null) order by c.name, c.id`, [ctx.personId, all])).rows;
   return { classes: rows.map((c) => ({ ...c, may: c.own || ctx.role === "admin" ? "run" : "view" })) };
 }

@@ -185,6 +185,42 @@ test("a student moved to another class while the lesson is open: their page goes
   await t.live.removePasses([{ school_id: "testa", day: dayOf(Date.now()), person: "satest001", uid: "stu_satest001" }]);
 });
 
+test("a student in 8X2 and a maths group: the page is told to ask which, and then it's in that class only", async () => {
+  const group = (await t.admin.query("insert into classes (school_id, name, subject, year_group, academic_year) values ('testa', 'Maths group', 'maths', 8, 2026) returning id")).rows[0].id;
+  await t.admin.query("insert into enrolments (school_id, student_id, class_id, from_at) values ('testa', 'satest001', $1, now())", [group]);
+  await t.admin.query("insert into class_staff (school_id, class_id, staff_id) values ('testa', $1, $2)", [group, t.data.a.teacher.id]);
+  try {
+    const teacher = await join("teacher", { classes: [c8, group] }), ada = await join("ada", { doing: doing() });
+    const which = ada.last("which-class");
+    assert.deepEqual(which.map((c) => [c.id, c.name]).sort((a, b) => (a[1] < b[1] ? -1 : 1)), [[c8, "8X2"], [group, "Maths group"]]);
+    assert.deepEqual([ada.count("connected"), ada.count("closed"), ada.count("cant-connect")], [0, 0, 0], "not live yet, and nothing's wrong");
+    ada.changed(); ada.answers(["7"]); // she's working meanwhile
+    await ada.inClass(group);
+    await until(() => teacher.list(group).find((s) => s.id === "satest001")?.label === "Working", "her card in the group");
+    assert.equal(teacher.list(c8).find((s) => s.id === "satest001"), undefined, "8X2's teacher doesn't see her as in their lesson");
+    assert.deepEqual([JSON.parse((await until(() => value(at(group, "students/satest001/answers")), "her answers")).data), await value(at(c8, "students/satest001"))], [["7"], null], "her work goes to the group's lesson only");
+    // an answer shown to one class, and a lock, never reach a student who's there with the other
+    await teacher.show("Q3", true, c8); await teacher.lock(true, { cls: c8 });
+    await rest(200);
+    assert.deepEqual([ada.last("shown"), ada.count("lock")], [{}, 0]);
+    await teacher.show("Q3", true, group);
+    await until(() => ada.last("shown").Q3, "the group's answer");
+    // she changes to 8X2 on the same page: its lock and its answers now, and none of the group's
+    await ada.inClass(c8);
+    await until(() => ada.last("lock") === true, "8X2's lock");
+    await until(() => teacher.list(group).find((s) => s.id === "satest001").label === "Left the lesson", "and she's left the group's");
+    assert.deepEqual((await t.admin.query("select c.name, s.what from sign_ins s join classes c on c.id = s.class_id where s.student_id = 'satest001' and s.what like '%lesson' and s.at > now() - interval '1 minute' order by s.at, s.what desc")).rows.filter((r) => r.name === "Maths group").map((r) => r.what), ["Opened lesson", "Closed lesson"]);
+    assert.deepEqual(ada.asked.filter(([path]) => path === "/api/live/open").map(([, b]) => b.cls), [undefined, group, c8]);
+    await teacher.lock(false, { cls: c8 });
+    // a page that knows says so, and isn't asked
+    const second = await join("ada", { cls: group });
+    assert.deepEqual([second.count("which-class"), second.opened().live.path], [0, at(group)]);
+  } finally {
+    await t.admin.query("delete from class_staff where class_id = $1", [group]);
+    await t.admin.query("delete from enrolments where class_id = $1", [group]);
+  }
+});
+
 test("picking classes: the ones left are dropped at once, and no longer say anyone is there", async () => {
   const ada = await join("ada", { doing: doing() }), gia = await join("gia", { doing: doing() }), teacher = await join("teacher"), me = p.teacher.id;
   assert.deepEqual(teacher.opened().classes.map((c) => c.id).sort(), [c7, c8].sort(), "their own, to begin with");

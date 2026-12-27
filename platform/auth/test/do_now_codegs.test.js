@@ -6,6 +6,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { setupDb, inSchool, A } from "../../db/test/helpers.js";
 import { readBank, saveBank } from "../../db/scripts/do_now_bank.js";
+import { addLesson } from "./catalogue.js";
 import { doNowToday, dice } from "./today.js";
 import * as doNow from "../src/doNow.js";
 
@@ -77,7 +78,7 @@ async function bothClasses(rnd) {
 const reply = ({ made, mode, def, qs }) => ({ made, mode, def, qs });
 
 test("40 made-up classes over a year or more: every Do Now and every question's place in the cycle is the same as today", async () => {
-  await db.admin.query("insert into lessons (id, unit, title, version) select lower(x), split_part(x, '-', 1), x, 'v' from unnest($1::text[]) x on conflict (id) do nothing", [[...COURSE, ABSENT]]);
+  for (const x of [...COURSE, ABSENT]) await addLesson(db.admin, x, "v");
   await db.admin.query("delete from handins where school_id = 'testa'");
   await saveBank(db.admin, readBank(BANK));
   const seen = { why: {}, status: {}, words: 0, asked: 0 };

@@ -9,9 +9,9 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import pg from "pg";
+import { PLAIN } from "./units.js";
 
 const DIST = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "dist");
-const LESSON = /^(Y\d+-)?U\d+-L\d+$/;
 // the ids that say which topic, and which level if it has a colour (platform/auth/src/reading.js reads them)
 const QUESTION = /^(a\d+-(green|yellow|red)-\d+|tp-(bronze|silver|gold)-\d+|exA\d+|prob\d+)$/;
 
@@ -19,7 +19,7 @@ const QUESTION = /^(a\d+-(green|yellow|red)-\d+|tp-(bronze|silver|gold)-\d+|exA\
 export function readBank(json) {
   const out = [];
   for (const [lesson, { t: title, i: questions }] of Object.entries(json)) {
-    if (!LESSON.test(lesson) || !title) throw new Error(`a lesson called ${lesson}`);
+    if (!PLAIN.test(lesson) || !title) throw new Error(`a lesson called ${lesson}`);
     for (const [question, { l: label, v: versions }] of Object.entries(questions)) {
       const name = `${lesson} ${question}`;
       if (!QUESTION.test(question)) throw new Error(`${name}: the id doesn't say which L.O. it's about`);

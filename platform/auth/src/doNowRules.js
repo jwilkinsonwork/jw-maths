@@ -63,7 +63,7 @@ export const lessonsDone = (started, lesson, now) => [...started].filter(([l, at
 // started: Map(lesson -> when the class did it), only lessons that are in the bank
 // results: Map(lesson -> each student's latest results for it, [[question, 1 | 2 | 3], ...])
 // tags: [{ lesson, question, at }], every misconception tag still open in the class
-// bank(question): { title, label, versions: how many }, or undefined if it isn't in the bank
+// bank(question): { title, label, versions: how many, name: the lesson's place, as "U5 L3" }, or undefined if it isn't in the bank
 // -> { list: [{ src, lesson, why, pct, tags }], best first, last: the class's last lesson, started: with tagged lessons added }
 export function candidates({ sets, cycle, started, results, tags, bank }, lesson, { now, threshold }) {
   const done = lessonsDone(started, lesson, now), recent = new Set(done.slice(0, RECENT)), found = new Map(), dated = new Map(started);
@@ -125,7 +125,7 @@ export function pick(mode, { list, last, started }, now) {
 
 // ---------- making one ----------
 
-const lessonName = (l, title) => { const m = /^U(\d+)-L(\d+)$/.exec(l); return `${m ? `U${m[1]} L${m[2]}` : l}${title ? ` ${title.replace(/\$[^$]*\$/g, "").trim()}` : ""}`; };
+const lessonName = (name, title) => `${name}${title ? ` ${title.replace(/\$[^$]*\$/g, "").trim()}` : ""}`;
 
 // A Do Now that's being switched: the questions it had go back to how they were in the cycle
 export function undo({ cycle }, set) {
@@ -135,10 +135,10 @@ export function undo({ cycle }, set) {
 export function putOnShow({ cycle, bank }, mode, picked, now) {
   return picked.map((x, i) => {
     if (!x) return null;
-    const was = cycle.get(x.src), { title, label, versions } = bank(x.src), shown = was?.shown || 0;
+    const was = cycle.get(x.src), { title, label, versions, name } = bank(x.src), shown = was?.shown || 0;
     put(cycle, x.src, { status: x.why === "check" ? "Checking" : "Showing", shown: shown + 1, last: now, pct: was?.pct ?? x.pct, next: 0, title, label });
     return {
-      src: x.src, why: x.why, ver: Math.min(shown, versions - 1), tag: `${mode === "mix" ? MIX[i][0] : WHY[x.why]} · ${lessonName(x.lesson, title)}`,
+      src: x.src, why: x.why, ver: Math.min(shown, versions - 1), tag: `${mode === "mix" ? MIX[i][0] : WHY[x.why]} · ${lessonName(name, title)}`,
       was: { st: was?.status || "", shown, last: was?.last || 0, next: was?.next || 0 },
     };
   });

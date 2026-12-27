@@ -4,11 +4,11 @@
 //              (taught.js), or more than half the class has handed it in
 //   own        a student who first opened it after the class's date, and wasn't checked at it: 8am the next Monday after that
 import { settingsFor } from "./settings.js";
-import { classToRead, classTaughtBy, studentToRead } from "./access.js";
+import { classToRead, classTaughtBy, studentToRead, HAS_LEFT } from "./access.js";
 import { Refused } from "./requests.js";
 import { lessonId } from "./lessons.js";
 import { settleChecks } from "./checks.js";
-import { inClass } from "./strengths.js";
+import { namesIn, aboutClass, FOR_CLASS } from "./classes.js";
 import { inLondon } from "./london.js";
 
 const DAY = 864e5;
@@ -59,35 +59,37 @@ export async function holidaysOf(db) {
   return (Array.isArray(v) ? v : []).filter((h) => isDay(h?.from) && isDay(h?.to));
 }
 
-// people: [{ id, class_id }]. opened: when each student first opened a lesson, or counted as having (attendance.js):
-// [{ student_id, lesson_id, opened_at }].
-// -> (student id, lesson) => { at, kind } or null
-export async function dueDates(db, people, lessons, opened) {
-  const { of, holidays } = await classDates(db, people.map((p) => p.class_id), lessons);
-  const cls = new Map(people.map((p) => [p.id, p.class_id])), when = new Map(opened.map((o) => [`${o.student_id} ${o.lesson_id}`, o.opened_at.getTime()]));
-  return (studentId, lesson) => {
-    const due = of(cls.get(studentId), lesson), at = when.get(`${studentId} ${lesson}`);
-    return due && at > due.at ? { at: nextMonday(at, holidays), kind: "own" } : due;
-  };
+// classes: each student with each class they're in, [{ id, class_id, class_name }]. opened: when each student first opened a
+// lesson, or counted as having (attendance.js): [{ student_id, lesson_id, opened_at }].
+// -> (student id, lesson) => [{ at, kind, cls: { id, name } }], first date first: one for each of their classes that has a date for it
+export async function dueDates(db, classes, lessons, opened) {
+  const { of, holidays } = await classDates(db, classes.map((c) => c.class_id), lessons);
+  const theirs = Map.groupBy(classes, (c) => c.id), when = new Map(opened.map((o) => [`${o.student_id} ${o.lesson_id}`, o.opened_at.getTime()]));
+  return (studentId, lesson) => (theirs.get(studentId) || []).flatMap((c) => {
+    const due = of(c.class_id, lesson), at = when.get(`${studentId} ${lesson}`);
+    return due ? [{ ...(at > due.at ? { at: nextMonday(at, holidays), kind: "own" } : due), cls: { id: c.class_id, name: c.class_name } }] : [];
+  }).sort((a, b) => a.at - b.at);
 }
 export const OPENED = "least(opened_at, counted_at)"; // either can be empty (attendance.js)
 const openedBy = async (db, students, lessons) => (await db.query(
   `select student_id, lesson_id, ${OPENED} as opened_at from lesson_checks where student_id = any($1) and lesson_id = any($2)`, [students, lessons])).rows;
-export async function dueFor(db, person, lesson) {
-  return (await dueDates(db, [person], [lesson], await openedBy(db, [person.id], [lesson])))(person.id, lesson);
+// one student's. classes: as classesOf gives them
+export async function dueFor(db, classes, lesson) {
+  const [{ id }] = classes;
+  return (await dueDates(db, classes, [lesson], await openedBy(db, [id], [lesson])))(id, lesson);
 }
 
 // whatever says a class has been taught a lesson takes turns, so each way is written once
 export const lockTaught = (db, classId, lesson) => db.query("select pg_advisory_xact_lock(hashtextextended($1, 4))", [`taught ${classId} ${lesson}`]);
 
-// more than half the class has handed the lesson in: it counts as taught, from the moment that hand-in arrived. Recorded even
+// more than half the class has handed the lesson in (for this class, not another they're in too): it counts as taught, from the moment that hand-in arrived. Recorded even
 // if the teacher has already tapped "Mark as taught", because it's more than their word (attendance.js)
 export async function noteTaught(db, classId, lesson) {
   if (!classId) return;
   await lockTaught(db, classId, lesson); // two hand-ins at once each count the other
   await db.query(
-    `with now_in as (select e.student_id from enrolments e join students st on st.id = e.student_id where e.class_id = $1 and e.until_at is null and (st.left_at is null or st.left_at > now())),
-          firsts as (select min(h.handed_in_at) as at from handins h join now_in n on n.student_id = h.student_id where upper(h.lesson_id) = $2 and not h.draft group by h.student_id)
+    `with now_in as (select m.student_id from class_students m join students st on st.id = m.student_id where m.class_id = $1 and not ${HAS_LEFT}),
+          firsts as (select min(h.handed_in_at) as at from handins h join now_in n on n.student_id = h.student_id where upper(h.lesson_id) = $2 and not h.draft and ${FOR_CLASS("h", "$1")} group by h.student_id)
      insert into taught (school_id, class_id, lesson_id, at, how)
      select app_school_id(), $1, $2, x.at, 'handed' from (select at, row_number() over (order by at) as n from firsts) x
       where x.n = (select count(*) / 2 + 1 from now_in) and not exists (select 1 from taught t where t.class_id = $1 and upper(t.lesson_id) = $2 and t.how <> 'button')`, [classId, lesson]);
@@ -99,22 +101,24 @@ const wanted = (v) => {
   if (!Array.isArray(v) || !v.length || v.length > 200) throw new Refused(400, "lessons");
   return [...new Set(v.map(lessonId))];
 };
-export const showDue = (d) => d && { at: new Date(d.at), kind: d.kind };
+export const showDue = (d) => (d ? { at: new Date(d.at), kind: d.kind } : null);
+// a student's: the first date, and each class's own where more than one has one: { at, kind, classes: [{ id, name, at, kind }] }
+export const showDues = (all) => (all.length > 1 ? { ...showDue(all[0]), classes: all.map((d) => ({ ...d.cls, ...showDue(d) })) } : showDue(all[0]));
 
-// { student (staff only), lessons: [ids] } -> { due: { lesson: { at, kind } or null } }: a student sees an automatic date
-// just like a set one. Parents get it too: it's the date on their child's lessons.
+// { student (staff only), lessons: [ids] } -> { due: { lesson: { at, kind } or null } }, with classes where more than one of
+// their classes has a date for it (showDues). A student sees an automatic date just like a set one. Parents get it too: it's the date on their child's lessons.
 export async function student(t) {
   const { db, input } = t;
   const lessons = wanted(input.lessons), st = await studentToRead(t, input.student);
-  const of = await dueDates(db, [{ id: st.id, class_id: st.cls?.id }], lessons, await openedBy(db, [st.id], lessons));
-  return { due: Object.fromEntries(lessons.map((l) => [l, showDue(of(st.id, l))])) };
+  const of = await dueDates(db, st.classes.map((c) => ({ id: st.id, class_id: c.id, class_name: c.name })), lessons, await openedBy(db, [st.id], lessons));
+  return { due: Object.fromEntries(lessons.map((l) => [l, showDues(of(st.id, l))])) };
 }
 
 // Staff: { cls, lessons: [ids] } -> { cls, due: { lesson: { at, kind } or null } }
 export async function classView(t) {
   const lessons = wanted(t.input.lessons), cls = await classToRead(t, t.input.cls);
   const { of } = await classDates(t.db, [cls.id], lessons);
-  return { cls: { id: cls.id, name: cls.name }, due: Object.fromEntries(lessons.map((l) => [l, showDue(of(cls.id, l))])) };
+  return { cls: aboutClass(cls), due: Object.fromEntries(lessons.map((l) => [l, showDue(of(cls.id, l))])) };
 }
 
 // Staff who teach the class, and the school admin: { cls, lesson, due: a time ("2027-01-18T08:00:00Z"), or null to take the
@@ -125,7 +129,7 @@ export async function change(t) {
   const cls = await classTaughtBy(t, input.cls), lesson = lessonId(input.lesson);
   const due = input.due === null ? null : typeof input.due === "string" && /^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:\d\d)$/.test(input.due) ? new Date(input.due) : undefined;
   if (due === undefined || (due && Number.isNaN(due.getTime()))) throw new Refused(400, "due");
-  await settleChecks(t, (await inClass(db, cls.id)).map((p) => p.id)); // anything the old date made due, before it moves
+  await settleChecks(t, (await namesIn(db, cls.id)).map((p) => p.id)); // anything the old date made due, before it moves
   const had = (await db.query("select id from set_lessons where class_id = $1 and upper(lesson_id) = $2 order by set_at desc limit 1 for update", [cls.id, lesson])).rows[0];
   if (had) await db.query("update set_lessons set due = $2 where id = $1", [had.id, due]);
   else {

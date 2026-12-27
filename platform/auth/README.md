@@ -24,6 +24,7 @@ Today's live sign-in (Code.gs) and the root `firebase.json` are untouched: this 
 - `src/examples.js`: step 3's example requests (`/api/me`, `/api/my-sign-ins`, `/api/report-error`, `/console/me`).
 - `src/lessons.js`: saving and loading a lesson (step 4, part 1; below). `src/access.js`: which staff may act for a student.
 - `src/handins.js`: handing in; `src/book.js`: the student's book; `src/results.js`: results and class figures, calculated as in Code.gs (step 4, part 2; below).
+- `src/classes.js`: **which classes a student is in, and what applies to them in each.** Every request that needs a student's class, level or class settings uses it (below).
 - `src/completion.js`: when a lesson counts as complete; `src/settings.js`: the settings chain for its numbers (step 4, part 3; below).
 - `src/checks.js`: when work is checked for the strengths record and Mind the Gap; `src/reading.js`: how each question went; `src/strengths.js`, `src/gapRules.js` and `src/gap.js`: the two records; `src/gapMarking.js`: marking an answer; `src/due.js`: due dates (step 4, part 4; below).
 - `src/tests.js`: a student's unit tests; `src/testViews.js`: what staff see of them; `src/testBuild.js`: picking the questions; `src/testMarking.js` and `src/testResults.js`: marking, and what the marks say (step 4, part 5; below).
@@ -35,12 +36,21 @@ Today's live sign-in (Code.gs) and the root `firebase.json` are untouched: this 
 - `public/live.js`: joining a live lesson from a page, for the lesson pages to copy. `public/liveClass.js`: what the Live class shows, worked out from the live data (statuses, counts, alerts).
 - `test/`: the tests below.
 
+## Classes and subjects
+Decisions: `platform/DECISIONS.md`, "26 Dec 2026: subject-neutral platform".
+- **A student can be in any number of classes, in any subject.** Never look for "the student's class". Ask `src/classes.js` for the class a lesson belongs to (`lessonClass`), every class they do it in (`lessonClasses`), or who is in a class (`peopleIn`, `namesIn`).
+- **The class a lesson belongs to** is the one the student last opened it for, else one that has set it or been taught it, else the one they joined last. Its settings, Do Now and live lesson apply, and work is handed in to it. The rule is in the database (`lesson_classes`).
+- **`cls` is optional when a student opens a lesson** (`/lesson/load`, `/live/open`). The page sends it when it knows, for example from a class's list of lessons. One they aren't in is as good as not sent.
+- **Levels are for each subject** (`student_levels`). A topic's or a lesson's subject comes from `subject_for`, never from its id.
+- **An id is only a name,** up to 40 letters, digits and hyphens. The unit, its number, the lesson's place in it, the subject and the year are looked up (`lesson_info`).
+- Every report on a class gives `cls` as `{ id, name, subject, keyStage, yearGroup, specification, tier, scienceRoute }`. `specification` is `{ id, examBoard, name, code }`, or null below GCSE. Two classes can share a name, so a list has to show the subject too.
+
 ## Saving and loading a lesson (step 4, part 1)
-Every request carries the sign-in header (`Authorization: Bearer <token>`). No name, class, code or school is sent.
+Every request carries the sign-in header (`Authorization: Bearer <token>`). No name, code or school is sent.
 
 | Request | Who | Sends | Gets |
 |---|---|---|---|
-| `POST /api/lesson/load` | student | `lesson` | `work` (`no`, `savedAt`, `version`, `state`, `whiteboard`) or null; `copy`: `latest` or `recovered`; `otherCopies`; `redo` (empty until step 9); `need` (below) |
+| `POST /api/lesson/load` | student | `lesson`, `cls` (optional: the class it's for) | `work` (`no`, `savedAt`, `version`, `state`, `whiteboard`) or null; `copy`: `latest` or `recovered`; `otherCopies`; `redo` (empty until step 9); `need` (below) |
 | `POST /api/lesson/save` | student | `lesson`, `state`, `whiteboard`, `version`, `seen` (`tabs`, `questions`, `slides`), `base`, `page`, `seq` | `saved: true, no, need` or `saved: false, why, kept: true, newest`. For a "Live blocked" student also `live: { shown, now }` |
 | `POST /api/lesson/copies` | staff | `student`, `lesson` | the saved copy and every kept one (no contents) |
 | `POST /api/lesson/copy` | staff | `student`, `lesson`, `id` (none: the saved copy) | that copy's work, to look at |
@@ -95,18 +105,18 @@ The rules are one table in `src/completion.js` (`NEEDED`), by type of section. W
 
 | Request | Who | Sends | Gets |
 |---|---|---|---|
-| `POST /api/completion/student` | student, parent, or staff who may read their book | `lessons` (ids, up to 200), `student` (staff only) | `level`, and for each lesson `status`, `completedAt`, `handedInAt` |
-| `POST /api/completion/class` | the class's teachers, leaders, the school admin | `cls`, `lessons` | the same for every student in the class now, and `counts` per lesson |
+| `POST /api/completion/student` | student, parent, or staff who may read their book | `lessons` (ids, up to 200), `student` (staff only) | for each lesson `status`, `completedAt`, `handedInAt`, `level` (theirs in its subject) and `cls` (the class whose settings were used), or null for a student with no level set there |
+| `POST /api/completion/class` | the class's teachers, leaders, the school admin | `cls`, `lessons` | `status`, `completedAt` and `handedInAt` for every student in the class now, by this class's settings, and `counts` per lesson |
 | `POST /api/completion/settings` | staff | `cls` (none: the school's own) | each setting: the value that applies and where it's from; the company's, school's and class's own, with who and when; `changes`; `may` |
 | `POST /api/completion/settings/change` | the school admin; for a class, also its teachers with `set:completion` | `values` (`{ key: value }`, null to clear), `cls` | the same as `/completion/settings` |
 
 - `need` (from loading and saving): `{ status, level, parts, passMark, completedAt }`, or null for a student with no level set. `parts` lists only what their level needs, as `{ type, colour, need, done, of }` with both L.O.s together; it's empty once complete. **Lesson pages show this and hold no rules of their own.**
 - `status`: `not-started`, `incomplete`, `complete`, `excused`, `not-set` (staff only), or `unknown`. `unknown` means the work can't be judged: its lesson version isn't in the catalogue yet, or it was imported from today's platform without the saved work.
 - Settings: `doneGreen`, `doneYellow`, `doneRed` (the set numbers, 10 to 100), `doneExpectedRed` (true or false), `donePassMark` (0 to 100; 0 is off). `doneDoNow` and `level` are shown but can't be changed here.
-- Every save counts the work section by section into `lesson_completion` and judges it. A problem with the counting never stops a save: the company gets one error a day, and the lesson is counted again when its status is next read.
+- Every save counts the work section by section into `lesson_completion`, and judges it by the settings of each class the student does that lesson in. Each class's answer is kept (`lesson_completed`). A problem with the counting never stops a save: the company gets one error a day, and the lesson is counted again when its status is next read.
 - **Code that changes a student's or class's level, or one of these settings, must call `settle`** for the students it affects. It judges their unfinished lessons by the new rules. Reading statuses also does it.
 - **Code that saves a teacher's mark (step 9) must count the lesson again** (`whatsNeeded`), because a mark makes a question done.
-- **Parents** get `{ lessons: { id: { status } } }` and nothing else, or `lessons: null` when their child has no level set.
+- **Parents** get `{ lessons: { id: { status } } }` and nothing else. A lesson is null when their child has no level set in its subject.
 
 **What the lesson pages need** (lessons chat)
 - Show `need` from loading and saving, in place of the page's own `CAT_RULES`. Today the rules are copied in four places: `Code.gs`, `lesson.html`, `home.js` and `outstanding.js`.
@@ -116,18 +126,18 @@ Decisions: `platform/DECISIONS.md`, "How part 4 works". A topic is one L.O. of o
 
 | Request | Who | Sends | Gets |
 |---|---|---|---|
-| `POST /api/gap/list` | student, parent; staff who may read their book | `student` (staff only) | `level`, `off`, `total` still to clear, and `topics`, each with `why` it's there. Staff also get `hidden` (weak topics in units with no questions yet) |
-| `POST /api/gap/next` | student | `topic`, or nothing for a mixture | the next question, **without its answers**. The same one again until it's answered |
+| `POST /api/gap/list` | student, parent; staff who may read their book | `student` (staff only), `subject` (none: their first) | `subject`; `subjects`: each one they do, with its `level`, `off` and `total`; and for this one `level`, `off`, `total` still to clear, and `topics`, each with `why` it's there. Staff also get `hidden` (weak topics in units with no questions yet) |
+| `POST /api/gap/next` | student | `topic`; or nothing, or `subject`, for a mixture of one subject's topics | the next question, **without its answers**. The same one again until it's answered |
 | `POST /api/gap/answer` | student | `topic`, `question`, `answers` (one for each part) | `right`, the answers and method if it's wrong, `run`, `level`, `reached`, `cleared`, `status` |
 | `POST /api/gap/remove` | student | `topic` | takes a cleared topic off the list |
-| `POST /api/gap/class` | the class's teachers, leaders, the school admin | `cls` | each student's level and counts |
-| `POST /api/gap/level` | staff who teach them, the school admin | `students`, `level` (0 is off) | the topics flagged while it was off, for each student |
+| `POST /api/gap/class` | the class's teachers, leaders, the school admin | `cls` | each student's level and counts, in the class's subject |
+| `POST /api/gap/level` | staff who teach them, the school admin | `students`, `level` (0 is off), `subject` (needed if any of them does more than one, or 400 `which-subject`) | the topics flagged while it was off, for each student |
 | `POST /api/gap/flagged`, `/gap/flagged/add` | the same | `student`; `topics` to add | what was flagged while it was off |
 | `POST /api/gap/settings`, `/gap/settings/change` | as the completion settings, with `set:gap` | `cls`, `values` (`gapF`, `gapStays`) | as the completion settings |
-| `POST /api/strengths/student` | student, parent; staff who may read their book | `student` (staff only), `evidence` | each topic's status and `label`, such as "Secure (Emerging)". Staff also get scores and history |
+| `POST /api/strengths/student` | student, parent; staff who may read their book | `student` (staff only), `subject` (none: all), `evidence` | `subjects`, and each topic's `subject`, status and `label`, such as "Secure (Emerging)". Staff also get scores and history |
 | `POST /api/strengths/class` | as `/gap/class` | `cls` | each student's topics, and how many are at each status |
 | `POST /api/strengths/judge` | staff who teach them, the school admin | `student`, `topic`, `value` (`secure`, `needs` or null), `note` | the student's record |
-| `POST /api/due/student` | student, parent; staff who may read their book | `lessons`, `student` (staff only) | each lesson's `{ at, kind }`: `set`, `automatic`, `own` (they opened it late), or null |
+| `POST /api/due/student` | student, parent; staff who may read their book | `lessons`, `student` (staff only) | each lesson's `{ at, kind }`: `set`, `automatic`, `own` (they opened it late), or null. If more than one of their classes has a date for it, that's the first of them, and `classes` has each one's |
 | `POST /api/due/class`, `/due/change` | as `/gap/class`; to change, the class's teachers and the school admin | `cls`, `lessons`; `lesson`, `due` (a time, or null for none) | the class's dates |
 
 - **Parents** see their child's list and statuses exactly as the child does, and can't change anything.
@@ -151,7 +161,7 @@ Decisions: `platform/DECISIONS.md`, "How part 5 works". All addresses start `/ap
 
 | Request | Who | Sends | Gets |
 |---|---|---|---|
-| `POST /units` | student | nothing | `minutes`, `calculatorChoice`, `restBreaks`, and each unit: `name`, `lessons`, `attempts`, `best`, `latest`, `group`, `toClear` (topics in Mind the Gap), `open` (a test not finished) |
+| `POST /units` | student | nothing | `minutes`, `calculatorChoice`, `restBreaks`, and each unit: `subject`, `name`, `lessons`, `attempts`, `best`, `latest`, `group`, `toClear` (topics in Mind the Gap), `open` (a test not finished) |
 | `POST /start` | student | `unit`, `page`, `calculator` | the test: `test`, `questions` **without answers**, `answers`, `seconds`, `restBreaks` |
 | `POST /save` | student | `test`, `page`, `no`, `answers`, `seconds`, `atLimit` | `state`, `saved`, `seconds` |
 | `POST /leave` | student | `test`, `page`, `reason`, `answers`, `seconds`, `at` | `stopped` with `why`, or `paused` |
@@ -220,8 +230,8 @@ Decisions: `platform/DECISIONS.md`, "25 Dec 2026: build step 5".
 
 | Request | Who | Sends | Gets |
 |---|---|---|---|
-| `POST /api/live/open` | student | `lesson`, `page` (a random id, new each time the page opens) | `live`: `{ database, path, until, me }`, or null with `why` (`no-class`, `unavailable`). Records "Opened lesson" |
-| `POST /api/live/open` | teachers, leaders, the school admin | `lesson`, `classes` (those picked; none: their own) | `live`: `{ database, until, me }`; `classes`: `{ id, name, may, shown, path, students }`, where `may` is `run` or `view`; `viewers`: ids and names, for "Ms Reed is viewing" |
+| `POST /api/live/open` | student | `lesson`, `page` (a random id, new each time the page opens), `cls` (optional) | `live`: `{ database, path, until, me }`, or null with `why` (`no-class`, `unavailable`). Records "Opened lesson". A student in more than one class for the subject who hasn't said which gets `which-class` and `classes`; nothing is recorded until they do |
+| `POST /api/live/open` | teachers, leaders, the school admin | `lesson`, `classes` (those picked; none: their own) | `live`: `{ database, until, me }`; `classes`: `{ id, name, subject, may, shown, path, students }`, where `may` is `run` or `view`; `viewers`: ids and names, for "Ms Reed is viewing" |
 | `POST /api/live/close` | student | `lesson`, `page` | `closed`, `minutes`. Records "Closed lesson" |
 | `POST /api/live/cant-connect` | student | `lesson` | `noted`. Their teachers see it in the Live view |
 | `POST /api/live/cant-connect` | staff | `classes` | `students`: today's students who can't connect, for a teacher whose own page can't either |
@@ -332,6 +342,12 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm run smoke
 - `npm run smoke` runs `index.js` itself in the Firebase Functions and Hosting emulators, and drives the test page in a browser. It writes `.secret.local` (git-ignored) with the local test database logins, and removes it afterwards.
 
 ## What the tests prove
+- **Any number of classes, in any subject** (`classes.test.js`): a student in 8X2, a maths group and a science class also called 8X2.
+  - Each class keeps its own due date, settings, Do Now, "taught" and live view. The same work can be complete for one class and not the other.
+  - Levels, Mind the Gap, strengths, unit tests and the book are kept apart by subject.
+  - The live lesson asks which class only when it could be more than one. The student's pass covers only the classes they've opened a lesson for, and goes when they leave one.
+  - Moving from a Higher class to a Foundation one changes nothing they've done.
+  - Ids like `MA-Y8-U5-L1` and `SCI-Y7-U6-L1` work everywhere.
 - **The school comes from the account, never the request** (`requests.test.js`).
   - A student, parent or staff member of one school names another school, student or role in the body, the query and the headers.
   - Every query still runs with their own school and account, and a write lands in their own school.

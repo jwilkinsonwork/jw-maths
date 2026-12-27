@@ -79,6 +79,6 @@ test("a page the server couldn't mark isn't loaded", () => {
   for (const [bad, why] of [[{ ...q, p: [{ t: "drawing", v: 1 }] }, /can't mark/], [{ ...q, p: [{ t: "num" }] }, /can't mark/], [{ ...q, p: [] }, /no answer/], [{ ...q, m: 0 }, /no marks/], [{ ...q, mk: "some" }, /marked "some"/],
     [{ ...q, sp, m: 3 }, /steps and marks/], [{ ...q, sp, m: 2, fx: "alert(1)" }, /can't read/], [{ ...q, mk: "each", m: 2 }, /parts and marks/], [{ ...q, mk: "dep", d: 5 }, /parts and marks/]]) assert.throws(() => readBank(bank(bad)), why, JSON.stringify(bad));
   assert.throws(() => readBank(bank(q, { ...q, sp, m: 2 })), /some of this kind have steps/);
-  assert.throws(() => readBank(html({ unit: "u9", lessons: { "U8-L1": { easy: [q] } } })), /a lesson called U8-L1/);
+  assert.throws(() => readBank(html({ unit: "u9", lessons: { "U8/L1": { easy: [q] } } })), /a lesson called U8\/L1/);
   assert.throws(() => readBank(html({ unit: "u9", lessons: {}, cross: [q] })), /doesn't say which lessons/);
 });

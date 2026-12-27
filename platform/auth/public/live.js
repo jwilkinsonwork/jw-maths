@@ -10,6 +10,9 @@
 //             the sign-in)
 //   checkIn   student: a function giving what today's payload() gives. It's asked every 15 seconds, and after changed()
 //   classes   staff: the classes picked (none: their own)
+//   cls       student: the class the lesson is for, if the page knows. It only matters to one in more than one class in the
+//             lesson's subject, such as 8X2 and a maths group. Remember what they said in this browser tab's own storage, so a
+//             refresh doesn't ask again
 //   view      staff: false for the lesson's own buttons only. Nothing about the students is downloaded, and it doesn't count as
 //             a live screen being open
 //   kept      { read(name), write(name, value) }: a few things to remember after a refresh. Student: in their saved work, as
@@ -17,6 +20,8 @@
 //   times     other timings, for the tests
 //   on        (what, details):
 //     "open"    the server's reply to /live/open. Keep its classes: a student who joins one during the lesson is added there
+//     "which-class"    student: [{ id, name }]: they're in more than one class that could be doing this lesson. Ask which, then
+//               call inClass(id). Until then the lesson isn't live, but still opens, saves and hands in
 //     "class"   staff: a class's live data changed: { cls, value: { here, doing, blocked, viewing, screen, class, to } }, for
 //               the functions in liveClass.js, at most 4 times a second
 //     "still-locked"   staff: classes that aren't picked any more and are still locked: [{ id, name, since, locked }]
@@ -33,7 +38,7 @@
 //     "closed"  not in any more, and not let back in
 //
 // -> { page, leave(), now() }, and
-//   students: changed(), answers(all of them), notepad(place, a function giving the page, its label), and
+//   students: changed(), answers(all of them), notepad(place, a function giving the page, its label), inClass(cls), and
 //             fromSave(the server's reply to /lesson/save), for the shown answers of a student whose page can't connect
 //   staff:    pick(classes), look({ cls, student, notepad }, tell) -> stop(), notepads({ cls, student })
 //   staff with the controls. Each arrives within a few seconds or not at all. If it doesn't, "not-sent" is told and it fails,
@@ -72,9 +77,9 @@ const parse = (s) => { try { return JSON.parse(s); } catch { return null; } };
 
 const memory = () => { const m = new Map(); return { read: (k) => m.get(k), write: (k, v) => m.set(k, v) }; };
 
-export async function joinLive({ fire, app, post, leaving, lesson, classes, view = true, kept = memory(), checkIn, on = () => {}, times = {} }) {
+export async function joinLive({ fire, app, post, leaving, lesson, classes, cls, view = true, kept = memory(), checkIn, on = () => {}, times = {} }) {
   const { getDatabase, ref, onValue, onDisconnect, get, set, update, serverTimestamp } = fire;
-  const T = { ...TIMES, ...times }, page = crypto.randomUUID(), ask = { lesson, page, ...(classes ? { classes } : {}) };
+  const T = { ...TIMES, ...times }, page = crypto.randomUUID(), ask = { lesson, page, ...(classes ? { classes } : {}), ...(cls ? { cls } : {}) };
   let stops = [], turn = 0, lostAt = null, told = false, asking = false, lastAsked = 0, slow = null, offset = 0, names = 0;
   let db = null, student = null, places = [], others = [], me = null, connected = false, days = {};
   const looks = new Set(); // staff: the answers and notepads that are open on the screen
@@ -104,7 +109,8 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, view
     const r = await post("/api/live/open", ask).finally(() => { asking = false; });
     if (turn !== mine) return; // left, or picked other classes, while that was being answered
     on("open", r);
-    if (!r.live && r.why === "no-class") heed({ cls: null, to: null });
+    if (!r.live && (r.why === "no-class" || r.why === "which-class")) heed({ cls: null, to: null });
+    if (!r.live && r.why === "which-class") return on("which-class", r.classes);
     if (!r.live) return r.ok ? undefined : shut(r);
     db = getDatabase(app, r.live.database); student = !r.classes; me = r.live.me; days = r.live;
     if (student && places[0]?.path !== r.live.path) heed({ cls: null, to: null }); // another class: nothing the old one was sent still holds
@@ -259,6 +265,11 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, view
     const pages = (await get(spot(`here/${me}`))).val() || {};
     for (const [id, p] of Object.entries(pages)) if (id !== page && p.gone) quietly(set(spot(`doing/${me}/${id}`), null));
   }
+  async function gone() {
+    if (!student || !connected) return;
+    await quietly(onDisconnect(spot(`here/${me}/${page}`)).cancel());
+    await quietly(update(spot(`here/${me}/${page}`), { gone: serverTimestamp() }));
+  }
   function beat() {
     if (!connected) return;
     quietly(set(spot(`here/${me}/${page}/at`), serverTimestamp()));
@@ -297,6 +308,13 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, view
       if (!r?.live || connected || student === false) return;
       offset = r.live.now - Date.now(); // this computer's clock may be wrong
       heed({ cls: { ...from.cls, shown: r.live.shown } });
+    },
+    // The class they're doing this lesson in. If it was open for another one, they've left that one's lesson
+    async inClass(id) {
+      if (places.length) { await gone(); await post("/api/live/close", { lesson, page }).catch(() => {}); }
+      stop();
+      ask.cls = id;
+      return open();
     },
     changed() { clearTimeout(said.soon); said.soon = setTimeout(sayCheckIn, 300); },
     answers(all) {
@@ -521,10 +539,7 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, view
     page, now, ...students, ...staff, ...controls,
     async leave() {
       if (student === false) await takeDown();
-      if (student && connected) {
-        await quietly(onDisconnect(spot(`here/${me}/${page}`)).cancel());
-        await quietly(update(spot(`here/${me}/${page}`), { gone: serverTimestamp() }));
-      }
+      await gone();
       stop();
       looks.clear();
       clearTimeout(said.soon); clearTimeout(from.timer);

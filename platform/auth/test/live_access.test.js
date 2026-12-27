@@ -345,7 +345,7 @@ test("a pass past its time is also removed by the once-a-minute check, so a fail
 });
 
 test("the deployed jobs themselves: midnight by London's clock, and every minute; run once each, they remove the passes", async () => {
-  await liveDb.ref().update({ "days/2026-12-01/testa": true, "schools/testa/2026-12-01/pass/stu_satest001": { until: Date.now() + 36e5, in: c8 } });
+  await liveDb.ref().update({ "days/2026-12-01/testa": true, "schools/testa/2026-12-01/pass/stu_satest001": { until: Date.now() + 36e5, in: { [c8]: true } } });
   await p.ada.open();
   await p.bram.open();
   await sql("update student_codes set student_signed_out_before = now() - interval '1 hour' where student_id = 'satest002'");

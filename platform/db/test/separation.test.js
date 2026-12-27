@@ -80,7 +80,7 @@ test("a school can't change or delete another school's rows", async () => {
 test("a row can't point at another school's student, class, staff member or note", async () => {
   // fresh targets in school A with no rows of their own, so only the school link can be what fails
   const s = (await db.admin.query(`insert into students (id, school_id, name) values ('sznewtarg', $1, 'Target, Test') returning id`, [A])).rows[0].id;
-  const c = (await db.admin.query(`insert into classes (school_id, name, academic_year) values ($1, '9Z9', 2026) returning id`, [A])).rows[0].id;
+  const c = (await db.admin.query(`insert into classes (school_id, name, subject, academic_year) values ($1, '9Z9', 'maths', 2026) returning id`, [A])).rows[0].id;
   const st = (await db.admin.query(`insert into staff (school_id, name, role) values ($1, 'Test Target Staff', 'teacher') returning id`, [A])).rows[0].id;
   const n = (await db.admin.query(`insert into notes (school_id, class_id, text) values ($1, $2, 'target') returning id`, [A, c])).rows[0].id;
   const target = { students: s, classes: c, staff: st, notes: n };

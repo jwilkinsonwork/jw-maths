@@ -44,7 +44,9 @@ test("reads a published lesson's version, sections, slides and question ids, and
   assert.ok(Object.values(mapped.types).filter((k) => k !== null).length > 5 && mapped.exitA.some((k) => k !== null));
   assert.ok(mapped.donow.every((d) => d === null || /^(Y\d+-)?U\d+-L\d+#[12]$/.test(d[0])));
   assert.equal(await saveCatalogue(db.company, lessons), 2);
-  assert.deepEqual((await db.app.query("select unit, unit_title from lessons where id = 'u1-l1'")).rows[0], { unit: "U1", unit_title: "Year 8 · Sequences" });
+  assert.deepEqual((await db.app.query("select unit, unit_title, unit_place, place, subject, key_stage, year_group, tier, specifications from lesson_info where id = 'u5-l1'")).rows[0],
+    { unit: "U5", unit_title: lessons[1].unitTitle, unit_place: 5, place: 1, subject: "maths", key_stage: 3, year_group: 8, tier: null, specifications: [] });
+  assert.equal((await db.app.query("select title from units where id = 'U1'")).rows[0].title, "Year 8 · Sequences");
   assert.equal(await saveCatalogue(db.company, lessons), 0, "a second run adds nothing");
   // a version recorded before the section labels existed gains them, and nothing else about it changes
   await db.admin.query("update lesson_versions set content = content - 'parts' where lesson_id = 'u5-l1'");
