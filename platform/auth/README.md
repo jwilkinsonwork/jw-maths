@@ -51,7 +51,7 @@ Decisions: `platform/DECISIONS.md`, "Lesson IDs". **Agreed, and built straight a
 **What the lesson pages need** (lessons chat; for the new platform's pages, nothing on today's)
 - **Send the new ID to the server** in place of `L.id`, in every request. `platform/hosting/build_site.py` will put it on each page, beside `lesson-version`, with the unit's number and the lesson's number. The exact tags will be listed here once they're built.
 - **Use the new ID wherever the page compares lessons,** such as `state.dnSet.lesson` in the Do Now.
-- **Show "Unit 5, Lesson 1" alongside the lesson's title** wherever the page shows `L.id` today: about 19 places in `lesson.html`, including the first slide, the hand-in sheet and the printouts. Never show the full ID.
+- **Show "Unit 5, Lesson 1" alongside the lesson's title** wherever the page shows `L.id` today: about 19 places in `lesson.html`, including the first slide, the hand-in sheet and the printouts. Never show the full ID. A lesson that isn't from the class's own year shows its year as well: "Year 7, Unit 6, Lesson 1".
 - **Never work anything out from an ID.** Today `UNIT` in `lesson.html` reads the unit from the start of it, so every new ID would give "Unit". `pid` and `unitRank` in `home.js` drop the year and subject, so they'd take `SCI-Y7-U6-L1` for Year 8 maths's `U6-L1`.
 - **Link to lessons by the new address,** `/lessons/ma-y8-u5-l1`.
 - **Before the import:** correct the 129 Unit 5 Do Now questions that name the wrong year's lessons (the Year 7 names, under "The strengths record", below).

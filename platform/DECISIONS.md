@@ -58,6 +58,7 @@ Subject-neutral platform (J, 26 Dec 2026). Long-term, SucceedEd will cover maths
   - It must be built before the first real import, and the 129 Unit 5 Do Now questions with the wrong year's names must be corrected first.
   - **An ID never changes.** If a `MA-Y10-U3-L2` lesson is later taught in Year 11, only its year label changes.
   - **Students and teachers see "Unit 5, Lesson 1", alongside the lesson's title.** The full ID stays behind the scenes.
+  - **A lesson from another year shows its year,** only when it isn't the class's own year: "Year 7, Unit 6, Lesson 1" in 8X2's Do Now.
   - Books already handed in stay as they were, with the old name printed in them. The published pages keep their file names.
   - What the lessons chat changes is in `platform/auth/README.md`, "New lesson IDs".
 - **Later, not now** (the audit's list, each when it's needed): section types and what counts as complete; other kinds of answer (units, words, long answers); marks out of more than 1 (step 9); grades and level names; "5 in a row" and three question levels in Mind the Gap; the unit test plan (15 questions, 30 minutes, calculator from Year 10); settings for one subject; which subjects a leader, or a teacher of another subject, can see and change (before a second subject goes live); schools that buy only some subjects (step 7); saving virtual practicals.
@@ -67,6 +68,7 @@ Subject-neutral platform (J, 26 Dec 2026). Long-term, SucceedEd will cover maths
 2. **Both classes set the same lesson with different dates:** the student sees both. Mind the Gap checks the work once, at the earlier date.
 3. **Work done for the Maths group doesn't count towards 8X2's class-level rules:** "more than half have handed it in", and what its Do Now is made from.
 4. **The student's own completion shows in every class they're in,** because it's one piece of work. Student A's 8X2 teacher never sees a lesson they've finished as "Not started".
+5. **Each class keeps its own completion settings.** If the Maths group needs half of Green and 8X2 needs all of it, a student who does half and hands it in is Complete for the group, and Incomplete in 8X2 with the hand-in date beside it.
 
 How the fixes were built, where the decisions left something open:
 - **The class a lesson belongs to.** A student has one copy of each lesson, whichever classes they're in. It belongs to the class they last opened it for. If neither they nor the page has said, it's the class that has set it or been taught it, and after that the one they joined last. That class's settings, Do Now and live lesson apply, and the work is handed in to it.
@@ -628,9 +630,6 @@ Open questions for J:
 4. Can adapted versions be shared within a school? (Across schools brings moderation and ownership problems, so not early on.)
 
 ## Open (not decided)
-- **Two details after J's answers on classes and IDs** (27 Dec 2026). Neither holds anything up yet.
-  1. *A class that asks for more.* Student A finishes a lesson for the Maths group, which needs half of Green, and hands it in. 8X2 needs all of Green. *Built:* Complete for the Maths group, and Incomplete in 8X2 with the hand-in date beside it, because each class keeps its own settings. *Recommend:* keep it.
-  2. *A lesson from another year.* 8X2's Do Now brings back a Year 7 question. "Unit 6, Lesson 1" would look like Year 8's own Unit 6, Lesson 1. *Recommend:* add the year only then: "Year 7, Unit 6, Lesson 1". Today's label does the same ("Y7 U6 L1"). Needed for the lesson ID pull request.
 - **Before the live project is used: an account for each scheduled job** (J, 26 Dec 2026). On ks-learn-dev the jobs ran as Google's default compute account, which has wide permissions over the project by default. Each job should get its own account, with only what it needs. Part 2 adds a third job.
 - **Once PostgreSQL is on ks-learn-dev: check the every-minute jobs' real work** (J, 26 Dec 2026). One removes the live passes of people whose access has changed. The other, from part 2, notices taught lessons.
 - **Teacher-adaptable lessons:** four questions for J, and the recommended approach to confirm. They're under "Ideas for later".
