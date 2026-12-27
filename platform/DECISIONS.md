@@ -62,7 +62,10 @@ Subject-neutral platform (J, 26 Dec 2026). Long-term, SucceedEd will cover maths
   - **A lesson from another year shows its year,** only when it isn't the class's own year: "Year 7, Unit 6, Lesson 1" in 8X2's Do Now.
   - Books already handed in stay as they were, with the old name printed in them. The published pages keep their file names.
   - What the lessons chat changes is in `platform/auth/README.md`, "New lesson IDs". How it works is in `platform/db/README.md`, "Lesson IDs".
-  - What the plan left open is under "Open", to confirm.
+  - *Agreed once it was built* (J, 27 Dec 2026):
+    1. **The early lessons saved as just "L9" to "L12" are Year 8 Unit 4, Lessons 9 to 12** (`MA-Y8-U4-L9`). J checked them against the programme of study, and they match.
+    2. **The wording is "Unit 5, Lesson 1: Rounding",** with a colon before the title. Do Now labels brought over by the import are reworded the same way.
+    3. **A class with no year in its name,** such as a Maths group, always shows the lesson's year: "Year 8, Unit 5, Lesson 1".
 - **Later, not now** (the audit's list, each when it's needed): section types and what counts as complete; other kinds of answer (units, words, long answers); marks out of more than 1 (step 9); grades and level names; "5 in a row" and three question levels in Mind the Gap; the unit test plan (15 questions, 30 minutes, calculator from Year 10); settings for one subject; which subjects a leader, or a teacher of another subject, can see and change (before a second subject goes live); schools that buy only some subjects (step 7); saving virtual practicals.
 
 **A student in more than one class for a subject** (J, 27 Dec 2026). Example: Student A is in 8X2 and the Maths group.
@@ -667,10 +670,6 @@ Open questions for J:
 4. Can adapted versions be shared within a school? (Across schools brings moderation and ownership problems, so not early on.)
 
 ## Open (not decided)
-- **Lesson IDs: three details to confirm** (27 Dec 2026; built as recommended).
-  1. **The early Unit 4 lessons.** Today's first lessons were saved as just "L9" to "L12", in a unit called "Year 8 · Linear graphs". Built: they're Year 8 Unit 4, Lessons 9 to 12 (`MA-Y8-U4-L9`), as their titles match. If that's wrong, their history would sit under the wrong lesson.
-  2. **The wording.** Built: "Unit 5, Lesson 1: Rounding", with a colon before the title. Do Now labels brought over by the import are reworded the same way.
-  3. **A class with no year in its name,** such as a Maths group. Built: every lesson shows its year there, "Year 8, Unit 5, Lesson 1", because there's no year of its own to compare with.
 - **Before the live project is used: an account for each scheduled job** (J, 26 Dec 2026). On ks-learn-dev the jobs ran as Google's default compute account, which has wide permissions over the project by default. Each job should get its own account, with only what it needs. Part 2 adds a third job, and part 3c a fourth.
 - **Once PostgreSQL is on ks-learn-dev: check the every-minute jobs' real work** (J, 26 Dec 2026). One removes the live passes of people whose access has changed. Another, from part 2, notices taught lessons. The third, from part 3c, saves any marking that a teacher's page didn't.
 - **Teacher-adaptable lessons:** four questions for J, and the recommended approach to confirm. They're under "Ideas for later".
