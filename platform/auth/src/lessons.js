@@ -12,6 +12,7 @@ import { whatsNeeded } from "./completion.js";
 import { lockStudent, opened, beforeChange, afterChange } from "./checks.js";
 import { madeAt } from "./doNow.js";
 import { shownToBlocked } from "./liveBlocked.js";
+import { theirClass } from "./classes.js";
 
 const BIG = 1_000_000; // bytes: over this, the work goes to Cloud Storage and the row holds its path
 export const UNKNOWN = "unknown";
@@ -21,7 +22,7 @@ export const wholeNumber = (v) => (Number.isSafeInteger(Number(v)) && v !== null
 
 export function lessonId(v) {
   const id = typeof v === "string" ? v.trim().toUpperCase() : "";
-  if (!/^[A-Z0-9][A-Z0-9-]{0,19}$/.test(id)) throw new Refused(400, "lesson");
+  if (!/^[A-Z0-9][A-Z0-9-]{0,39}$/.test(id)) throw new Refused(400, "lesson");
   return id;
 }
 export const versionOf = (v) => (typeof v === "string" && /^[A-Za-z0-9][A-Za-z0-9.-]{0,63}$/.test(v) ? v : UNKNOWN);
@@ -169,18 +170,19 @@ export async function saveCopy(t, lesson, copy) {
   return { saved: true, no: r.save_no, savedAt: r.saved_at, need };
 }
 
-// { lesson } -> the student's saved work and which copy it is.
+// { lesson, cls: the class it's opened for, for a student in several } -> the student's saved work and which copy it is.
 //   work: { no, savedAt, version, state, whiteboard } or null; copy: "latest", or "recovered" (staff brought it back)
 //   otherCopies: when other copies were saved that aren't this one (staff can bring them back)
 //   need: what the student still has to do for the lesson to be complete (completion.js, countLesson)
-//   due: when it's due for them, { at, kind: "set" | "automatic" | "own" }, or null for no date (due.js)
+//   due: when it's due for them, { at, kind: "set" | "automatic" | "own" }, or null for no date; classes too, where more than one of
+//     their classes has a date for it (due.js, showDues)
 //   doNow: when their class's Do Now for this lesson was made, or null (as save)
 // redo is a placeholder until step 9.
 export async function load(t) {
   const { ctx, db } = t;
   if (ctx.kind !== "student") throw new Refused(403, "students-only");
   const lesson = lessonId(t.input.lesson);
-  const due = await opened(t, ctx.personId, lesson); // the page asks for the work when it opens
+  const due = await opened(t, ctx.personId, lesson, await theirClass(t, t.input.cls, lesson)); // the page asks for the work when it opens
   const doNow = await madeAt(db, ctx.personId, lesson);
   for (let tries = 1; ; tries++) {
     const row = (await db.query("select * from lesson_progress where student_id = $1 and lesson_id = $2", [ctx.personId, lesson])).rows[0];

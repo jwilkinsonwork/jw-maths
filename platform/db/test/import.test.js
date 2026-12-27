@@ -172,11 +172,12 @@ test("strengths: imported statuses stay as they are, and an exit ticket a teache
 });
 
 test("two independent settings: level from the Students tab as stored, gap_level = Gap target + 1 (no row: 2)", async () => {
-  const st = await all(`select s.id, s.level, s.gap_level, s.gap_level_set_at, f.username as gap_by, s.level_set_by_staff_id
-    from students s left join staff f on f.id = s.gap_level_set_by_staff_id where s.id = any($1) order by s.id`, [[ID.bea, ID.cal, ID.dot, ID.eli]]);
+  const st = await all(`select s.student_id as id, s.subject, s.level, s.gap_level, s.gap_level_set_at, f.username as gap_by, s.level_set_by_staff_id
+    from student_levels s left join staff f on f.id = s.gap_level_set_by_staff_id where s.student_id = any($1) order by s.student_id`, [[ID.bea, ID.cal, ID.dot, ID.eli]]);
   // Bea: Level 2, Target 1. Cal: no Level (the class's level), Target 2. Dot: neither. Eli: Level 3, Target 0 (Exceeding in lessons, Emerging in the Gap).
   assert.deepEqual(st.map((s) => [s.id, s.level, s.gap_level, s.gap_by]), [
     [ID.bea, 2, 2, "teacherc"], [ID.cal, null, 3, "teacherc"], [ID.dot, null, 2, null], [ID.eli, 3, 1, "teacherc"]]);
+  assert.ok(st.every((s) => s.subject === "maths"));
   assert.equal(st[0].gap_level_set_at.toISOString(), "2026-11-01T10:00:00.000Z", "when and by whom the Gap target was set");
   assert.ok(st.every((s) => s.level_set_by_staff_id === null), "the Students tab doesn't say who set the level");
   assert.deepEqual([first.tabs["Gap targets"].imported, first.tabs["Gap targets"].archived], [3, 0], "every Gap targets row is imported: nothing to choose between");

@@ -45,7 +45,7 @@ before(async () => {
 });
 after(async () => t && t.stop());
 
-const at = (path = "") => `${school}/live/${c8}/U1-L1${path ? `/${path}` : ""}`;
+const at = (path = "", cls = c8) => `${school}/live/${cls}/U1-L1${path ? `/${path}` : ""}`;
 // everything a class's live lesson can hold, for Ada (satest001)
 const full = () => ({
   here: { satest001: { "test-page-0001": { at: Date.now() } }, satest002: { "test-page-0001": { at: Date.now() } } },
@@ -255,10 +255,29 @@ test("nobody reads or writes a pass, their own included, or any level above a le
   for (const path of ["", "days", "schools", "schools/testa", school, `${school}/pass`, `${school}/pass/stu_satest001`, `${school}/places`, `${school}/live`, `${school}/live/${c8}`]) {
     await only([], `read /${path}`, (x) => x.read(path));
   }
-  const pass = { until: Date.now() + 36e5, in: c8 }, run = { until: Date.now() + 36e5, staff: "x", run: { [c8]: true } };
+  const pass = { until: Date.now() + 36e5, in: { [c8]: true } }, run = { until: Date.now() + 36e5, staff: "x", run: { [c8]: true } };
   const uid = { gia: "stu_satest007", kai: "stu_sbtest001", leader: p.leader.uid, otherTeacher: p.otherTeacher.uid, teacherB: p.teacherB.uid };
   for (const [who, id] of Object.entries(uid)) for (const value of [pass, run]) assert.equal(await p[who].write(`${school}/pass/${id}`, value), false, `${who} gave themself a pass`);
   await only([], "write a pass", (x) => x.write(`${school}/pass/stu_satest001/until`, Date.now() + 9e9));
+});
+
+test("a student in two classes: let into each one they have a lesson open for, as themselves only, and into nothing else", async () => {
+  const c7 = t.data.a.classes.c7.id, uid = "stu_satest001", mine = [["students/satest001/answers", work()], ["here/satest001/test-page-0001", { at: NOW }]];
+  for (const cls of [c8, c7]) await liveDb.ref(at("class", cls)).set({ lock: { at: 1, since: 1 } });
+  const can = async () => Promise.all([c8, c7].map(async (cls) => [await p.ada.read(at("class", cls)), ...await Promise.all(mine.map(([what, v]) => p.ada.write(at(what, cls), v)))]));
+  const pass = (value) => liveDb.ref(`${school}/pass/${uid}/in`).set(value), yes = [true, true, true], no = [false, false, false];
+  await pass({ [c8]: true });
+  assert.deepEqual(await can(), [yes, no], "one class");
+  await pass({ [c8]: true, [c7]: true });
+  assert.deepEqual(await can(), [yes, yes], "both");
+  for (const cls of [c8, c7]) {
+    for (const [what, v] of [["students/satest002/answers", work()], ["here/satest002/test-page-0001", { at: NOW }], ["class/lock", null], ["class/lock", { at: NOW, since: NOW }], ["to/satest001/lock", null], ["screen/satest001/test-page-0001", { at: NOW }]]) assert.equal(await p.ada.write(at(what, cls), v), false, `${what} in ${cls}`);
+    for (const what of ["students", "students/satest002/answers", "here", "doing", "to", "to/satest002"]) assert.equal(await p.ada.read(at(what, cls)), false, `read ${what} in ${cls}`);
+  }
+  await pass({ [c7]: true });
+  assert.deepEqual(await can(), [no, yes], "out of 8X2: that one's closed, the other isn't");
+  for (const wrong of [c8, { [c8]: false }, { [c8]: "yes" }]) { await pass(wrong); assert.deepEqual((await can())[0], no, JSON.stringify(wrong)); }
+  await pass({ [c8]: true }); // as it was
 });
 
 test("another school with the same class name and lesson: closed both ways, even to a pass that names the other school's class", async () => {
@@ -273,7 +292,7 @@ test("another school with the same class name and lesson: closed both ways, even
       ...await Promise.all(Object.entries(CONTROLS).map(async ([k, v]) => [`/${k}`, valueOf(v, await withUntil(p[who]))])), ["/class/lock", null], ["/to/satest001/lock", null]]) assert.equal(await p[who].write(bAt + place, value), false, `${who} wrote school B's ${place}`);
   }
   // even if school B's own passes were wrong, they only count inside school B
-  await liveDb.ref(`schools/testb/${today}/pass`).update({ [`stu_sbtest001/in`]: c8, [`${p.teacherB.uid}/run/${c8}`]: true });
+  await liveDb.ref(`schools/testb/${today}/pass`).update({ [`stu_sbtest001/in/${c8}`]: true, [`${p.teacherB.uid}/run/${c8}`]: true });
   for (const what of Object.keys(READERS)) for (const who of ["kai", "teacherB"]) assert.equal(await p[who].read(at(what)), false, `${who} read ${what}`);
   assert.equal(await p.teacherB.write(at(`screen/${p.teacherB.id}/some-page-01`), { at: NOW }), false);
   await press();
@@ -393,7 +412,7 @@ test("no names in the live database: passes, places and the server's records hol
 test("more than one class: the school admin starts on their own and can pick any; they see those picked and no others", async () => {
   await liveDb.ref(`${school}/pass/${p.admin.uid}`).remove();
   await t.admin.query("delete from live_passes where person = $1", [p.admin.id]);
-  const c9 = (await t.admin.query("insert into classes (school_id, name, academic_year) values ('testa', '9Z1', 2026) returning id")).rows[0].id;
+  const c9 = (await t.admin.query("insert into classes (school_id, name, subject, academic_year) values ('testa', '9Z1', 'maths', 2026) returning id")).rows[0].id;
   const sees = (cls) => p.admin.read(`${school}/live/${cls}/U1-L1/doing`);
   const own = await p.admin.open();
   assert.deepEqual(own.json.classes.map((c) => [c.name, c.may, c.students.length]), [["7Y1", "run", 4], ["8X2", "run", 6]]);

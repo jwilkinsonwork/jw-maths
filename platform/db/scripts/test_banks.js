@@ -1,7 +1,8 @@
 // Loads the unit tests' questions and answers from the published pages in dist/ (u5-test-....html) into test_questions, so
 // the server can pick each test and mark it. Run it every time a unit's test page is published: a unit has a test once it
 // has been loaded. It only reads the pages. Questions no longer in a unit's page are taken out; a test already being taken
-// keeps its own copy, so it isn't affected.
+// keeps its own copy, so it isn't affected. Which page is which unit's, and what the unit is for (subject, key stage, year
+// group), come from platform/db/units.json.
 //
 //   DATABASE_URL=... node scripts/test_banks.js [--only u5]
 //
@@ -13,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import pg from "pg";
 import { compile } from "../../auth/src/testMarking.js";
+import { claimedBy, onlyItsLessons, readUnits, saveUnits, PLAIN } from "./units.js";
 
 const DIST = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "dist");
 const ANSWERS = ["num", "yn", "choice", "ratio", "ex"]; // the kinds of answer the server can mark (platform/auth/src/gapMarking.js)
@@ -24,7 +26,7 @@ export function readBank(html) {
   if (start < 0) throw new Error("no question bank in the page");
   const b = JSON.parse(html.slice(start + 'id="bank">'.length, html.lastIndexOf("</script>")));
   const unit = String(b.unit).toUpperCase();
-  if (!/^U\d+$/.test(unit)) throw new Error(`a unit called ${b.unit}`);
+  if (!PLAIN.test(unit)) throw new Error(`a unit called ${b.unit}`);
   const questions = [], ids = new Map(), steps = new Map(), noObjective = new Set();
   const add = (q, lesson, level, objectives) => {
     const kind = `${lesson || "X"}|${q.s}`, bad = (why) => { throw new Error(`${unit} ${kind} "${String(q.q).slice(0, 60)}": ${why}`); };
@@ -57,7 +59,7 @@ export function readBank(html) {
     });
   };
   for (const [id, L] of Object.entries(b.lessons)) {
-    if (!/^U\d+-L\d+$/.test(id) || !id.startsWith(`${unit}-`)) throw new Error(`${unit}: a lesson called ${id}`);
+    if (!PLAIN.test(id)) throw new Error(`${unit}: a lesson called ${id}`);
     for (const level of Object.keys(LEVELS)) for (const q of L[level] || []) add(q, id, LEVELS[level], L.objectives || []);
   }
   for (const q of b.cross || []) {
@@ -70,8 +72,11 @@ export function readBank(html) {
 
 export function readBanks({ dist = DIST, only = null } = {}) {
   const files = JSON.parse(readFileSync(path.join(dist, "manifest.json"), "utf8")).files;
-  return Object.keys(files).filter((id) => /^u\d+-test$/.test(id) && (!only || only.includes(id.replace("-test", ""))))
-    .map((id) => readBank(readFileSync(path.join(dist, files[id].file), "utf8")));
+  return claimedBy("test", files, only).map(({ page, unit }) => {
+    const b = readBank(readFileSync(path.join(dist, files[page].file), "utf8"));
+    if (b.unit !== unit) throw new Error(`${page} holds ${b.unit}'s questions, but units.json says it's ${unit}'s`);
+    return b;
+  });
 }
 
 const COLUMNS = "id, unit, place, lesson_id, needs, kind, level, lo, marks, skill, worded, cross_topic, stepped, calculator, content";
@@ -79,6 +84,8 @@ const COLUMNS = "id, unit, place, lesson_id, needs, kind, level, lo, marks, skil
 export async function saveBank(client, { unit, questions }) {
   await client.query("begin");
   try {
+    await saveUnits(client, readUnits().units.filter((u) => u.id === unit));
+    await onlyItsLessons(client, unit, [...new Set(questions.flatMap((q) => [q.lesson_id, ...q.needs]).filter(Boolean))]);
     await client.query("delete from test_questions where unit = $1", [unit]);
     await client.query(
       `insert into test_questions (${COLUMNS}) select ${COLUMNS} from jsonb_to_recordset($1::jsonb) as q (id text, unit text, place integer, lesson_id text, needs text[], kind text,

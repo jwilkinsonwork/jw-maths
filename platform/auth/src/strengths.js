@@ -3,7 +3,8 @@
 // changes: clearing a topic in Mind the Gap counts; an exit ticket confirms an improving topic only if a teacher marked it;
 // and Do Now answers count, for half a lesson, on topics with other evidence ("How part 6 works").
 import { Refused } from "./requests.js";
-import { classToRead, studentToRead, studentTaughtBy, HAS_LEFT } from "./access.js";
+import { classToRead, studentToRead, studentTaughtBy } from "./access.js";
+import { namesIn, aboutClass, subjectsOf, pickSubject, LESSON_CLASS } from "./classes.js";
 import { settleChecks, lockStudent } from "./checks.js";
 
 const DAY = 864e5;
@@ -141,7 +142,7 @@ async function remember(db, studentId, evs, by) {
     else {
       await db.query(
         `insert into mastery_evidence (school_id, student_id, class_id, objective, source, got_right, out_of, ref, detail, by_staff_id, by_label, at)
-         values (app_school_id(), $1, (select e.class_id from enrolments e where e.student_id = $1 and e.until_at is null order by e.from_at desc, e.id limit 1), $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+         values (app_school_id(), $1, ${LESSON_CLASS("$1", "split_part($2, '#', 1)")}, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
         [studentId, e.topic, e.source, e.right, e.out, e.ref, e.detail || null, by?.staff || null, by?.label || null, new Date(e.t)]);
     }
   }
@@ -187,38 +188,39 @@ export const secureNow = async (db, studentId, topics) => new Set((await db.quer
 // ---------- requests ----------
 
 const show = (r) => ({
-  topic: r.objective, title: r.title, status: r.status || "none", label: labelOf(r.status, r.cleared_level), clearedLevel: r.cleared_level,
+  topic: r.objective, subject: r.subject, title: r.title, status: r.status || "none", label: labelOf(r.status, r.cleared_level), clearedLevel: r.cleared_level,
   flaggedAt: r.flagged_at, updatedAt: r.updated_at,
 });
 
-// { student (staff only) } -> { student, topics: [{ topic, title, status, label, clearedLevel, flaggedAt, updatedAt }] }.
+// { student (staff only), subject (or none: all) } -> { student, subjects: [{ id, name }], topics: [{ topic, subject, title, status, label, clearedLevel, flaggedAt, updatedAt }] }.
 // Staff who may read the student's book also get each topic's score, its changes of status, and (with evidence: true) what
 // it rests on. Students see their own statuses, and parents their child's, without those (J, 25 Dec 2026).
 export async function student(t) {
   const { ctx, db, input } = t;
   const st = await studentToRead(t, input.student);
   await settleChecks(t, [st.id]);
-  const rows = (await db.query("select * from mastery where student_id = $1 order by objective", [st.id])).rows;
-  if (ctx.kind !== "staff") return { topics: rows.map(show) };
-  const evidence = input.evidence ? (await db.query(
+  const subjects = await subjectsOf(db, st.id), only = input.subject === undefined || input.subject === null ? null : pickSubject(subjects, input.subject);
+  const rows = (await db.query("select * from (select *, subject_for(student_id, objective) as subject from mastery where student_id = $1) m where $2::text is null or subject = $2 order by objective", [st.id, only])).rows;
+  if (ctx.kind !== "staff") return { subjects, topics: rows.map(show) };
+  const topics = new Set(rows.map((r) => r.objective)), evidence = input.evidence ? (await db.query(
     `select e.objective as topic, e.source, e.got_right, e.out_of, e.detail, e.at, coalesce(s.name, e.by_label) as by from mastery_evidence e
        left join staff s on s.school_id = e.school_id and s.id = e.by_staff_id where e.student_id = $1 order by e.at, e.id`, [st.id])).rows : null;
   return {
-    student: { id: st.id, name: st.name },
+    student: { id: st.id, name: st.name }, subjects,
     topics: rows.map((r) => ({ ...show(r), score: r.score === null ? null : Number(r.score), history: (r.state?.hist || []).map(([at, status, source, score]) => ({ at: new Date(at), status, source, score })) })),
-    ...(evidence && { evidence: evidence.map((e) => ({ topic: e.topic, source: e.source, right: Number(e.got_right), outOf: Number(e.out_of), detail: e.detail, at: e.at, by: e.by })) }),
+    ...(evidence && { evidence: evidence.filter((e) => !only || topics.has(e.topic)).map((e) => ({ topic: e.topic, source: e.source, right: Number(e.got_right), outOf: Number(e.out_of), detail: e.detail, at: e.at, by: e.by })) }),
   };
 }
 
-// Staff: { cls } -> each student in the class now, how many topics are at each status, and each topic's status
+// Staff: { cls } -> each student in the class now, how many of its subject's topics are at each status, and each topic's status
 export async function classView(t) {
   const { db, input } = t;
   const cls = await classToRead(t, input.cls);
-  const people = await inClass(db, cls.id);
+  const people = await namesIn(db, cls.id);
   await settleChecks(t, people.map((p) => p.id));
-  const rows = (await db.query("select * from mastery where student_id = any($1) order by objective", [people.map((p) => p.id)])).rows;
+  const rows = (await db.query("select * from (select *, subject_for(student_id, objective) as subject from mastery where student_id = any($1)) m where subject = $2 order by objective", [people.map((p) => p.id), cls.subject])).rows;
   return {
-    cls: { id: cls.id, name: cls.name },
+    cls: aboutClass(cls),
     students: people.map((p) => {
       const mine = rows.filter((r) => r.student_id === p.id), counts = { needs: 0, improving: 0, developing: 0, secure: 0, none: 0 };
       for (const r of mine) counts[r.status || "none"]++;
@@ -226,13 +228,10 @@ export async function classView(t) {
     }),
   };
 }
-export const inClass = async (db, classId) => (await db.query(
-  `select st.id, st.name from students st join lateral (select e.class_id from enrolments e where e.student_id = st.id and e.until_at is null order by e.from_at desc, e.id limit 1) cl on true
-    where cl.class_id = $1 and not ${HAS_LEFT} order by st.name, st.id`, [classId])).rows;
 
 export function topicId(v) {
   const id = typeof v === "string" ? v.trim().toUpperCase() : "";
-  if (!/^(Y\d{1,2}-)?U\d{1,3}-L\d{1,3}#[1-9]\d?$/.test(id)) throw new Refused(400, "topic");
+  if (!/^[A-Z0-9][A-Z0-9-]{0,39}#[1-9]\d?$/.test(id)) throw new Refused(400, "topic");
   return id;
 }
 
@@ -251,5 +250,5 @@ export async function judge(t) {
     topic, source: "teacher", right: secure ? 1 : 0, out: input.value === null ? 0 : 1, ref: `J:${topic}`, t: t.now(),
     detail: input.value === null ? "Teacher's judgement taken back" : `Teacher: ${secure ? "secure" : "needs work"}${note ? ` · ${note}` : ""}`,
   }], { staff: ctx.personId });
-  return student(t);
+  return student({ ...t, input: { ...input, subject: null } });
 }

@@ -6,7 +6,14 @@ import { createHash } from "node:crypto";
 import { TABS, HANDIN_LOG, LOAD_CLASS, GAP_LV, FIRST_SCHOOL, FIRST_SCHOOL_PERMS, clean, cleanCls, cleanName, nameKey, cleanUser, clsYear, STUDENT_ID } from "./codegs.js";
 import { gapRow, noteTeacherMarks } from "./gap.js";
 
-const GAP_DEFAULT = { gap_level: 2, gap_level_set_by_staff_id: null, gap_level_set_by_label: null, gap_level_set_at: null }; // no Gap targets row: Expected
+const SUBJECT = "maths"; // everything on today's platform (J, 27 Dec 2026)
+// a year's key stage, for today's classes only: new ones are told theirs
+const keyStage = (year) => (year >= 7 && year <= 9 ? 3 : year === 10 || year === 11 ? 4 : year === 12 || year === 13 ? 5 : null);
+// "Y8-U5-L1", "U5 L1" and "u5-l1" are the same lesson in today's lesson list. A Year 7 lesson keeps its "Y7-".
+export function lessonKey(id) {
+  const m = /(?:\by(\d+)[\s-]*)?u(\d+)[\s-]*l(\d+)/i.exec(String(id ?? ""));
+  return m ? `${m[1] && Number(m[1]) !== 8 ? `Y${Number(m[1])}-` : ""}U${Number(m[2])}-L${Number(m[3])}` : null;
+}
 
 export const DEFAULT_CONFIG = {
   retire: [], // features whose rows go to archive (open decision: J)
@@ -30,7 +37,7 @@ export const PROPERTY_KEYS = ["ACCOUNTS", "OWNER_USER", "PERMS", "CLASS_OWNERS",
 export class StopError extends Error {}
 
 // Tables whose rows can be removed by a later run get an import_sources row: the fingerprint of the sheet row each came from.
-export const NOT_SOURCED = new Set(["staff", "classes", "students", "errors", "import_sources"]);
+export const NOT_SOURCED = new Set(["staff", "classes", "students", "student_levels", "errors", "import_sources"]);
 // A rejection that means another row took this one's place (not "this row can't be imported now").
 const SUPERSEDED = /^(replaced by row|older in-progress copy|same row as row|Student ID already on row)/;
 
@@ -160,7 +167,8 @@ export function plan({ school, exp, props = null, handinLog = null, config, bloc
     if (!classIds.has(c)) {
       const id = uid(school, "classes", cfg.academicYear, c);
       classIds.set(c, id);
-      T("classes").set(id, { id, school_id: school, name: c, year_group: clsYear(c), academic_year: cfg.academicYear });
+      const year = clsYear(c);
+      T("classes").set(id, { id, school_id: school, name: c, subject: SUBJECT, year_group: year, key_stage: keyStage(year), academic_year: cfg.academicYear });
     }
     return classIds.get(c);
   }
@@ -321,7 +329,11 @@ export function plan({ school, exp, props = null, handinLog = null, config, bloc
     // the lessons on students' pages, which are also what their unit tests are made from (all its pieces joined into one list)
     if (props.LESSON_LINKS === undefined) notes.push("properties.json has no lesson list (LESSON_LINKS), so students have no unit tests until it does.");
     else if (!Array.isArray(props.LESSON_LINKS)) reject(propRec("LESSON_LINKS"), "not a list");
-    else put(propRec("LESSON_LINKS"), "settings", ["school", "", "lessons"], { scope: "school", class_id: null, staff_id: null, key: "lessons", value: props.LESSON_LINKS });
+    else {
+      // each lesson under its own name, so nothing after this has to read one out of "Y8-U5-L1" or "U5 L1". One that isn't a lesson keeps what it said
+      const value = props.LESSON_LINKS.map((x) => (x && typeof x === "object" && lessonKey(x.id) ? { ...x, id: lessonKey(x.id) } : x));
+      put(propRec("LESSON_LINKS"), "settings", ["school", "", "lessons"], { scope: "school", class_id: null, staff_id: null, key: "lessons", value });
+    }
   }
 
   // =============== students: Classes + Student history ===============
@@ -393,7 +405,7 @@ export function plan({ school, exp, props = null, handinLog = null, config, bloc
   const codeOwner = new Map(); // a code may belong to one student only
   for (const [id, x] of currentIds) {
     if (blocked.has(id)) { reject(x.rec, `student not imported: ${blocked.get(id)}`); continue; }
-    put(x.rec, "students", [], { id, name: x.name, level: null, level_set_by_staff_id: null, level_set_by_label: null, level_set_at: null, ...GAP_DEFAULT, email: null, left_at: null });
+    put(x.rec, "students", [], { id, name: x.name, email: null, left_at: null });
     if (x.code && codeOwner.has(x.code)) { warn(x.rec, `book code already used on row ${codeOwner.get(x.code)}: not kept for this student`); x.code = ""; }
     if (x.code) codeOwner.set(x.code, x.rec.row);
     if (x.code) {
@@ -434,7 +446,7 @@ export function plan({ school, exp, props = null, handinLog = null, config, bloc
     const last = list.slice().sort((a, b) => (a.from < b.from ? -1 : 1)).pop();
     const leftAt = list.map((h) => h.until || h.from).sort().pop();
     if (list.some((h) => !h.until)) warn(last.rec, "student isn't in Classes but has an open Student history row: marked as left");
-    T("students").set(id, { id, school_id: school, name: last.name, level: null, level_set_by_staff_id: null, level_set_by_label: null, level_set_at: null, ...GAP_DEFAULT, email: null, left_at: leftAt });
+    T("students").set(id, { id, school_id: school, name: last.name, email: null, left_at: leftAt });
   }
   const studentRow = (id) => T("students").get(id);
 
@@ -484,18 +496,25 @@ export function plan({ school, exp, props = null, handinLog = null, config, bloc
     targets.set(id, { rec, v, target: t, at: opt(rec, v, "Updated"), by: by(v.By) });
   }
 
-  // two independent settings per student (J, 21 Dec 2026); they never conflict
+  // two independent settings per student (J, 21 Dec 2026), for maths; they never conflict. Every student gets a row, so one
+  // that's blank again in a later export is blank here too
   //   level (0-3): the Students tab "Level", as stored; blank = the class's level (left empty)
   //   gap_level (0-3): Gap targets "Target" + 1; no row = 2 (Expected)
   const levels = { level: { set: 0, classLevel: 0 }, gapLevel: { fromTargets: 0, expectedByDefault: 0 } };
-  for (const [id, x] of extras) if (x.level !== null) studentRow(id).level = x.level;
-  for (const [id, g] of targets) {
-    Object.assign(studentRow(id), { gap_level: g.target + 1, gap_level_set_by_staff_id: g.by.staff, gap_level_set_by_label: g.by.label, gap_level_set_at: g.at });
-    g.rec.outcome = "imported"; g.rec.table = "students"; g.rec.reason = null;
-  }
+  const levelsOf = new Map();
   for (const s of T("students").values()) {
+    const row = { id: uid(school, "student_levels", s.id, SUBJECT), school_id: school, student_id: s.id, subject: SUBJECT, level: extras.get(s.id)?.level ?? null, level_set_by_staff_id: null, level_set_by_label: null, level_set_at: null,
+      gap_level: 2, gap_level_set_by_staff_id: null, gap_level_set_by_label: null, gap_level_set_at: null };
+    T("student_levels").set(row.id, row);
+    levelsOf.set(s.id, row);
+  }
+  for (const [id, g] of targets) {
+    Object.assign(levelsOf.get(id), { gap_level: g.target + 1, gap_level_set_by_staff_id: g.by.staff, gap_level_set_by_label: g.by.label, gap_level_set_at: g.at });
+    g.rec.outcome = "imported"; g.rec.table = "student_levels"; g.rec.reason = null;
+  }
+  for (const s of levelsOf.values()) {
     s.level === null ? levels.level.classLevel++ : levels.level.set++;
-    targets.has(s.id) ? levels.gapLevel.fromTargets++ : levels.gapLevel.expectedByDefault++;
+    targets.has(s.student_id) ? levels.gapLevel.fromTargets++ : levels.gapLevel.expectedByDefault++;
   }
 
   // =============== everything else ===============
@@ -751,13 +770,15 @@ export function plan({ school, exp, props = null, handinLog = null, config, bloc
     put(rec, "mastery", [s.id, v.Objective], { student_id: s.id, objective: v.Objective, title: txt(v.Title), status: txt(v.Status), score: n(rec, v, "Score"),
       flagged_at: opt(rec, v, "Flagged"), due: opt(rec, v, "Due"), state: noteTeacherMarks(json(rec, v, "State"), s.id, v.Objective, marked), updated_at: rec.at });
   }
+  const noYear = [...T("classes").values()].filter((c) => !c.year_group).map((c) => c.name).sort();
+  if (noYear.length) notes.push(`${noYear.length} class(es) have no year in their name, so their year group and key stage are left empty. Fill them in after the import: ${noYear.join(", ")}.`);
   let hidden = 0, unfinished = 0;
   for (const { rec, v } of rowsOf("Gap")) {
     if (!v.Objective) { reject(rec, "no objective"); continue; }
     rec.at = opt(rec, v, "Updated");
     const s = idTab(rec, v, rec.at); if (!s) continue;
     if (v.Level !== "" && !GAP_LV.includes(v.Level)) warn(rec, "Level isn't Emerging, Expected or Exceeding: left empty");
-    const gapLevel = T("students").get(s.id)?.gap_level ?? 2, listed = flag(rec, v, "In");
+    const gapLevel = levelsOf.get(s.id)?.gap_level ?? 2, listed = flag(rec, v, "In");
     const row = gapRow({ listed, level: v.Level, reasons: v.Reasons, state: json(rec, v, "State"), updated: rec.at ? Date.parse(rec.at) : null }, { gapLevel, hasQuestions: gapTopics.has(v.Objective) });
     if (row.waiting) hidden++;
     if (listed && gapLevel && !row.cleared_at && n(rec, v, "Reached", true) >= gapLevel) unfinished++;

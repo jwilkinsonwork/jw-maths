@@ -25,11 +25,10 @@ test("the defaults are the ones J agreed", async () => {
 
 test("complete stays complete, whatever updates the row", async () => {
   await db.admin.query("begin");
-  const was = (await rows(db.admin, "select * from lesson_completion where student_id = 'satest001'"))[0];
-  await db.admin.query("update lesson_completion set completed_at = null, completed_level = null, completed_rules = null, save_no = 9 where id = $1", [was.id]);
-  await db.admin.query("update lesson_completion set completed_at = now(), completed_level = 3, completed_rules = '{}' where id = $1", [was.id]);
-  const now = (await rows(db.admin, "select * from lesson_completion where id = $1", [was.id]))[0];
-  assert.deepEqual(now, { ...was, save_no: 9 });
+  const was = (await rows(db.admin, "select * from lesson_completed where student_id = 'satest001'"))[0];
+  assert.ok(was.completed_at);
+  await db.admin.query("update lesson_completed set completed_at = now(), level = 3, rules = '{}' where id = $1", [was.id]);
+  assert.deepEqual((await rows(db.admin, "select * from lesson_completed where id = $1", [was.id]))[0], was);
   await db.admin.query("rollback");
 });
 
@@ -86,7 +85,7 @@ test("a company default or lock that changes is recorded; schools see what and w
 
 test("a deleted class's settings keep their history; deleting a school removes its own", async () => {
   await db.admin.query("begin");
-  const c = (await rows(db.admin, "insert into classes (school_id, name, academic_year) values ($1, '9Q1', 2026) returning id", [B]))[0].id;
+  const c = (await rows(db.admin, "insert into classes (school_id, name, subject, academic_year) values ($1, '9Q1', 'maths', 2026) returning id", [B]))[0].id;
   await db.admin.query("insert into settings (school_id, scope, class_id, key, value) values ($1, 'class', $2, 'doneRed', '40')", [B, c]);
   await db.admin.query("delete from classes where id = $1", [c]);
   assert.deepEqual((await rows(db.admin, "select old_value, new_value from setting_changes where class_id = $1 order by new_value nulls last", [c])), [{ old_value: null, new_value: 40 }, { old_value: 40, new_value: null }]);

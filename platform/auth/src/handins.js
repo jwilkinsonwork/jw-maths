@@ -11,6 +11,7 @@ import { studentTaughtBy, mayFor } from "./access.js";
 import { lessonId, versionOf, copyOf, pageOf, wholeNumber, lockSaved, saveCopy, mergeSeen, contents, UNKNOWN } from "./lessons.js";
 import { resultsOf } from "./results.js";
 import { lockStudent, afterHandIn } from "./checks.js";
+import { LESSON_CLASS } from "./classes.js";
 
 const BOOK_MAX = 15_000_000;   // characters, as today
 const RESULTS_MAX = 1_000_000; // characters (today: cut at 45,000)
@@ -50,7 +51,8 @@ async function logTooLong(db, studentId, lesson, version, { part, size }) {
     [studentId, version, `Work too long to hand in (${part})`, `${lesson}: ${size} characters`, lesson]);
 }
 
-const CLASS_NOW = "(select e.class_id from enrolments e where e.student_id = $1 and e.until_at is null order by e.from_at desc, e.id limit 1)";
+const THIS_CLASS = LESSON_CLASS("$1", "$2"); // handed in to the class the lesson belongs to
+const ITS_UNIT = "coalesce((select unit from lessons where id = lower($2)), $3)"; // the catalogue's, or what the page says for a lesson that isn't in it
 const already = async (db, studentId, lesson, key) => (await db.query(
   "select id, handed_in_at, save_no from handins where student_id = $1 and lesson_id = $2 and handin_key = $3", [studentId, lesson, key])).rows[0];
 const done = (r) => ({ handedIn: true, id: r.id, at: r.handed_in_at, no: r.save_no });
@@ -65,7 +67,7 @@ async function record(t, studentId, lesson, key, chapter, work, byStaffId = null
   const made = (await db.query(
     `insert into handins (school_id, student_id, class_id, lesson_id, unit, unit_title, lesson_title, draft, summary, stats, results, book_path, handed_in_at,
                           handin_key, version, page_version, seen, save_no, work_path, work_saved_at, by_staff_id)
-     values (app_school_id(), $1, ${CLASS_NOW}, $2, $3, $4, $5, false, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
+     values (app_school_id(), $1, ${THIS_CLASS}, $2, ${ITS_UNIT}, $4, $5, false, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
      returning id, handed_in_at, save_no`,
     [studentId, lesson, chapter.unit, chapter.unitTitle, chapter.title, chapter.summary, JSON.stringify(chapter.stats),
       JSON.stringify(resultsOf(chapter.stats, at.getTime())), book, at, key, work.version, work.pageVersion, JSON.stringify(work.seen),
@@ -127,7 +129,7 @@ export async function inProgress(t) {
   const path = await files.putBook(ctx.schoolId, ctx.personId, lesson, chapter.html);
   await db.query(
     `insert into handins (school_id, student_id, class_id, lesson_id, unit, unit_title, lesson_title, draft, summary, stats, book_path, version, page_version, handed_in_at)
-     values (app_school_id(), $1, ${CLASS_NOW}, $2, $3, $4, $5, true, $6, $7, $8, $9, $9, $10)
+     values (app_school_id(), $1, ${THIS_CLASS}, $2, ${ITS_UNIT}, $4, $5, true, $6, $7, $8, $9, $9, $10)
      on conflict (student_id, lesson_id) where draft do update set class_id = excluded.class_id, unit = excluded.unit, unit_title = excluded.unit_title,
        lesson_title = excluded.lesson_title, summary = excluded.summary, stats = excluded.stats, book_path = excluded.book_path,
        version = excluded.version, page_version = excluded.page_version, handed_in_at = excluded.handed_in_at`,

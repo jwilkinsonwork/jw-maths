@@ -15,7 +15,7 @@ function broughtBack(src, practiceLos) {
   const [from, question = ""] = src.split("|"), lesson = from.toUpperCase();
   const m = /^(?:a|prob|exA|exB|mc|peer|hinge|cc)(\d+)/.exec(question), lo = m ? Number(m[1]) + 1 : practiceLos[lesson]?.[question];
   const colour = /^(?:a\d+|tp)-([a-z]+)-/.exec(question)?.[1];
-  return { topic: lo && /^(Y\d+-)?U\d+-L\d+$/.test(lesson) ? `${lesson}#${lo}` : null, level: LEVEL[colour] ?? null, up: /^a\d/.test(question) ? [`s:${question.slice(1).split("~")[0]}`] : [] };
+  return { topic: lo && /^[A-Z0-9][A-Z0-9-]*$/.test(lesson) ? `${lesson}#${lo}` : null, level: LEVEL[colour] ?? null, up: /^a\d/.test(question) ? [`s:${question.slice(1).split("~")[0]}`] : [] };
 }
 // the ones in this saved work, in their places
 export const swappedIn = (state, lesson) => { const s = obj(obj(state).dnSet); return s.lesson === lesson ? list(s.qs).map((q) => (typeof obj(q).src === "string" ? q.src : null)) : []; };

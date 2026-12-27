@@ -8,10 +8,10 @@ import { plan, checkConfig, StopError, NOT_SOURCED, uid } from "./plan.js";
 import { FIRST_SCHOOL, PASS_MARK, classPassMark } from "./codegs.js";
 
 // the order rows are written in (each after the rows it points at)
-export const WRITE_ORDER = ["staff", "classes", "students", "student_codes", "student_groups", "enrolments", "permissions", "class_staff", "settings",
+export const WRITE_ORDER = ["staff", "classes", "students", "student_levels", "student_codes", "student_groups", "enrolments", "permissions", "class_staff", "settings",
   "set_lessons", "handins", "unit_tests", "do_now_sets", "do_now_cycle", "taught", "not_counted", "excused", "marks", "question_feedback", "redo", "tags",
   "stuck", "notes", "note_replies", "book_questions", "mastery_evidence", "mastery", "gap", "revision", "sign_ins", "leaving_lessons", "errors", "archive", "import_sources"];
-const NEVER_REMOVED = new Set(["staff", "classes", "students"]); // listed instead (J, 21 Dec 2026; staff: to confirm)
+const NEVER_REMOVED = new Set(["staff", "classes", "students", "student_levels"]); // listed instead (J, 21 Dec 2026; staff: to confirm)
 const NO_DELETE_RIGHT = new Set(["errors"]); // server code can't delete errors; the 90-day rule clears them
 const FROM_PROPERTIES = new Set(["permissions", "class_staff", "settings"]);
 // the brake: a run stops if it would remove more than 5% of a table's rows for the school AND more than 20 rows,

@@ -9,11 +9,10 @@
 import { Refused } from "./requests.js";
 import { classTaughtBy, HAS_LEFT } from "./access.js";
 import { lessonId } from "./lessons.js";
-import { FROM_STUDENTS } from "./completion.js";
 import { settingsFor } from "./settings.js";
 import { holidaysOf, lockTaught } from "./due.js";
 import { settleChecks } from "./checks.js";
-import { inClass } from "./strengths.js";
+import { namesIn } from "./classes.js";
 import { lessonOf } from "./attendance.js";
 import { inSchoolHours, lastMidnight } from "./london.js";
 
@@ -65,7 +64,7 @@ async function openLessons(q, at) {
     [date(lastMidnight(at))])).rows;
   if (!rows.length) return [];
   const classes = [...new Set(rows.map((r) => r.cls))], by = (list, cls) => list.filter((x) => x.class_id === cls).map((x) => x.id);
-  const students = (await q.query(`select st.id, cl.class_id ${FROM_STUDENTS} where cl.class_id = any($1) and not ${HAS_LEFT}`, [classes])).rows;
+  const students = (await q.query(`select st.id, m.class_id from students st join class_students m on m.student_id = st.id where m.class_id = any($1) and not ${HAS_LEFT}`, [classes])).rows;
   const teachers = (await q.query("select staff_id as id, class_id from class_staff where class_id = any($1)", [classes])).rows;
   return rows.map((r) => ({ cls: r.cls, lesson: r.lesson, cant: r.cant, opened: r.opened, students: by(students, r.cls), teachers: by(teachers, r.cls) }))
     .filter((r) => r.students.filter((s) => r.opened.includes(s)).length >= Math.min(WITH_TEACHER, enough(r.students.length)));
@@ -94,7 +93,7 @@ export async function button(t) {
       `insert into taught (school_id, class_id, lesson_id, at, how, by_staff_id) select app_school_id(), $1, $2, $3, 'button', $4
         where not exists (select 1 from taught t where t.class_id = $1 and upper(t.lesson_id) = $2 and t.how in ('live', 'button'))`, [cls.id, lesson, date(t.now()), ctx.personId]);
   } else {
-    await settleChecks(t, (await inClass(db, cls.id)).map((p) => p.id)); // anything its date made due already was checked then, and stays checked
+    await settleChecks(t, (await namesIn(db, cls.id)).map((p) => p.id)); // anything its date made due already was checked then, and stays checked
     await lockTaught(db, cls.id, lesson);
     await db.query("delete from taught where class_id = $1 and upper(lesson_id) = $2 and how = 'button'", [cls.id, lesson]);
   }

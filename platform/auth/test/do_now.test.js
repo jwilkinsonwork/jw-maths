@@ -226,7 +226,7 @@ test("5. Publishing changes nothing in a Do Now that's been made; the next one h
 
 test("6. A leader looking doesn't make one; after that they see what the class sees. The class's teachers, the admin and its students do", async () => {
   const look = (name, lesson) => s.ok(name, "/do-now", { cls: s.c8, lesson });
-  assert.deepEqual(await look("leader", L(22)), { ok: true, lesson: L(22), cls: { id: s.c8, name: "8X2" }, made: null, mode: null, def: "mistakes", qs: null });
+  assert.deepEqual(await look("leader", L(22)), { ok: true, lesson: L(22), cls: s.about8X2, made: null, mode: null, def: "mistakes", qs: null });
   assert.equal((await s.rows("select 1 from do_now_sets where lesson_id = $1", [L(22)])).length, 0);
   const made = await s.ok(3, "/do-now", { lesson: L(22) });
   assert.deepEqual(await look("leader", L(22)), made);

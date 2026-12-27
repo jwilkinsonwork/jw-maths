@@ -5,6 +5,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { start, signInWithProvider, googleClaims, bucket } from "./harness.js";
 import { lessonParts, work } from "./completion_fixture.js";
+import { addLesson } from "./catalogue.js";
 
 let t, teacher, leader, admin, parent, bAdmin, c8, c7;
 const who = {}; // satest00n's sign-in, by n
@@ -34,9 +35,11 @@ const change = (token, cls, values) => ok(token, "/api/completion/settings/chang
 const setting = (v, key) => v.settings.find((s) => s.key === key);
 const JUST1 = { donow: 2, keywords: 1, concept: 2, "activity green": 5, "practice green": 4, exitA: 2 };
 const JUST2 = { donow: 3, keywords: 1, concept: 2, "activity green": 6, "practice green": 5, "activity yellow": 5, "practice yellow": 4, exitA: 2 };
-const publish = (lesson, version, parts, current = true) => t.admin.query(
-  `with l as (insert into lessons (id, unit, version) values ($1, 'U9', $2) on conflict (id) do update set version = case when $4 then excluded.version else lessons.version end)
-   insert into lesson_versions (lesson_id, version, content) values ($1, $2, $3)`, [lesson.toLowerCase(), version, JSON.stringify({ sections: [], slides: [], questions: [], parts }), current]);
+const publish = async (lesson, version, parts, current = true) => {
+  if (current) await addLesson(t.admin, lesson, version, { unit: "U9" });
+  await t.admin.query("insert into lesson_versions (lesson_id, version, content) values ($1, $2, $3)", [lesson.toLowerCase(), version, JSON.stringify({ sections: [], slides: [], questions: [], parts })]);
+};
+const level = (n, to) => t.admin.query("update student_levels set level = $2 where student_id = $1", [id(n), to]);
 
 async function staff(school, role, uid) {
   const email = `${role}.x@test${school}.example.invalid`;
@@ -83,7 +86,7 @@ test("a student with no level set is told nothing; staff see Not set", async () 
   const L = "U9-L1";
   assert.equal((await load(1, L)).need, null);
   assert.equal((await save(1, L, work(PARTS, JUST2))).need, null);
-  assert.deepEqual(await ok(who[1], "/api/completion/student", { lessons: [L] }), { ok: true, level: null, lessons: null });
+  assert.deepEqual(await ok(who[1], "/api/completion/student", { lessons: [L] }), { ok: true, lessons: { [L]: null } });
   assert.equal((await statusOf(1, L)).status, "not-set");
 });
 
@@ -92,8 +95,8 @@ test("complete stays complete: a tighter number, a higher level, less work, or a
   const at = (await save(2, L, work(PARTS, JUST1))).need.completedAt;
   await save(6, L, work(PARTS, { ...JUST1, donow: 1 })); // not complete: one short
   await change(admin, null, { doneGreen: 100 });
-  await t.admin.query("update students set level = 3 where id = 'satest002'");
-  assert.deepEqual([await statusOf(2, L), (await load(2, L)).need.status], [{ status: "complete", completedAt: at, handedInAt: null }, "complete"]);
+  await level(2, 3);
+  assert.deepEqual([await statusOf(2, L), (await load(2, L)).need.status], [{ status: "complete", completedAt: at, handedInAt: null, level: 3, cls: { id: c8, name: "8X2" } }, "complete"]);
   assert.equal((await save(2, L, {})).need.status, "complete", "a save with nothing in it");
   const kept = await post(who[2], "/api/lesson/save", { lesson: L, state: JSON.stringify({ dn0: { tries: 1 } }), version: "v1", base: 0 });
   assert.equal(kept.json.saved, false);
@@ -104,7 +107,7 @@ test("complete stays complete: a tighter number, a higher level, less work, or a
   const need = (await load(6, L)).need;
   assert.deepEqual([need.status, need.parts.find((p) => p.type === "activity").need], ["incomplete", 6]);
   await change(admin, null, { doneGreen: null });
-  await t.admin.query("update students set level = 1 where id = 'satest002'");
+  await level(2, 1);
 });
 
 test("a lower number completes unfinished lessons there and then, dated from the change; putting it back doesn't undo them", async () => {
@@ -114,9 +117,9 @@ test("a lower number completes unfinished lessons there and then, dated from the
   assert.equal((await statusOf(2, L)).status, "incomplete");
   const before = Date.now();
   await change(admin, null, { doneGreen: 50 });
-  const [r] = await rows("select completed_at, completed_level, completed_rules from lesson_completion where student_id = 'satest002' and lesson_id = $1", [L]);
+  const [r] = await rows("select completed_at, level, rules from lesson_completed where student_id = 'satest002' and lesson_id = $1", [L]);
   assert.ok(r.completed_at >= before - 1000, "recorded by the change itself, before anyone looks");
-  assert.deepEqual([r.completed_level, r.completed_rules.doneGreen], [1, 50]);
+  assert.deepEqual([r.level, r.rules.doneGreen], [1, 50]);
   await change(admin, null, { doneGreen: null });
   assert.deepEqual([(await statusOf(2, L)).status, (await statusOf(6, L)).status], ["complete", "incomplete"]);
 });
@@ -125,18 +128,18 @@ test("a change of level reaches unfinished lessons from then on", async () => {
   const L = "U9-L4";
   await save(3, L, work(PARTS, JUST1)); // level 2 (Expected): not enough
   assert.equal((await statusOf(3, L)).status, "incomplete");
-  await t.admin.query("update students set level = 1 where id = 'satest003'");
+  await level(3, 1);
   assert.equal((await statusOf(3, L)).status, "complete");
-  await t.admin.query("update students set level = 2 where id = 'satest003'");
+  await level(3, 2);
   assert.equal((await statusOf(3, L)).status, "complete");
-  await t.admin.query("update students set level = 0 where id = 'satest003'");
+  await level(3, 0);
   assert.deepEqual([(await statusOf(3, L)).status, (await statusOf(3, "U9-L5")).status], ["complete", "not-set"]);
-  await t.admin.query("update students set level = null where id = 'satest003'");
+  await level(3, null);
   assert.equal((await load(3, "U9-L5")).need.level, 1, "no level of their own, and none for the class: Emerging");
   await t.admin.query("insert into settings (school_id, scope, class_id, key, value) values ('testa', 'class', $1, 'level', '2')", [c8]);
   assert.equal((await load(3, "U9-L5")).need.level, 2, "the class's level");
   await t.admin.query("delete from settings where key = 'level'");
-  await t.admin.query("update students set level = 2 where id = 'satest003'");
+  await level(3, 2);
 });
 
 test("a lesson is judged on the version the student last worked on", async () => {
@@ -175,6 +178,7 @@ test("one student's file that can't be opened doesn't stop the class's statuses;
   const L = "U9-L8", big = { ...work(PARTS, JUST1), np: "x".repeat(1_100_000) };
   assert.equal((await save(6, L, big)).need.status, "complete");
   await t.admin.query("delete from lesson_completion where student_id = 'satest006' and lesson_id = $1", [L]); // as if it had never been counted
+  await t.admin.query("delete from lesson_completed where student_id = 'satest006' and lesson_id = $1", [L]);
   const [{ storage_path }] = await rows("select storage_path from lesson_progress where student_id = 'satest006' and lesson_id = $1", [L]);
   const [file] = await bucket.file(storage_path).download();
   await bucket.file(storage_path).delete();
@@ -326,7 +330,7 @@ test("saves, changes and class views all at once: nothing is lost, and nothing g
     ...[1, 2, 3].map(() => ok(leader, "/api/completion/class", { cls: c8, lessons: [L, "U9-L2", "U9-L3"] })),
   ]);
   for (const n of students) {
-    const r = (await rows("select c.save_no, p.save_no as saved, c.completed_at from lesson_completion c join lesson_progress p using (student_id, lesson_id) where c.student_id = $1 and c.lesson_id = $2", [id(n), L]))[0];
+    const r = (await rows("select c.save_no, p.save_no as saved, completed_for(c.student_id, c.lesson_id, null) as completed_at from lesson_completion c join lesson_progress p using (student_id, lesson_id) where c.student_id = $1 and c.lesson_id = $2", [id(n), L]))[0];
     assert.deepEqual([r.save_no, r.saved, !!r.completed_at], [6, 6, true], id(n));
   }
 });

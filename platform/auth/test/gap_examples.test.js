@@ -253,7 +253,7 @@ test("9. Switched off (student Y): the list pauses, nothing is lost, and a teach
   for (let i = 0; i < 3; i++) await s.answer(3, mine[0]);
   s.at("2027-02-01T10:00:00Z");
   await s.ok("teacher", "/gap/level", { students: [s.id(3)], level: 0 });
-  assert.deepEqual(await s.ok(3, "/gap/list"), { ok: true, level: 0, off: true, total: 0, topics: [] }, "Y doesn't see it");
+  assert.deepEqual(await s.ok(3, "/gap/list"), { ok: true, subject: "maths", subjects: [{ id: "maths", name: "Maths", level: 0, off: true, total: 0 }], level: 0, off: true, total: 0, topics: [] }, "Y doesn't see it");
   await s.no(3, "/gap/next", { topic: mine[0] }, 403, "off");
   s.at("2027-02-10T10:00:00Z");
   for (const l of [24, 25, 26]) await s.handIn(3, L(l), { ...EXPECTED, yellow1: "133", yellow2: "331" }); // 6 more topics

@@ -17,7 +17,7 @@ const run = (x, config, o = {}) => runImport({
   brakeOverride: o.brakeOverride === undefined ? null : o.brakeOverride,
 });
 const levels = async (x) => Object.fromEntries((await db.admin.query(
-  "select id, level, gap_level from students where school_id = $1 and id = any($2)", [`test${x}`, [1, 2, 4].map((n) => `s${x}000000${n}`)])).rows
+  "select student_id as id, level, gap_level from student_levels where school_id = $1 and student_id = any($2)", [`test${x}`, [1, 2, 4].map((n) => `s${x}000000${n}`)])).rows
   .map((s) => [{ 1: "bea", 2: "cal", 4: "eli" }[s.id.slice(-1)], [s.level, s.gap_level]]));
 
 test("permissions page never saved: J's school gets today's defaults for teachers, as Code.gs gives them; other schools get none", async () => {
@@ -69,7 +69,7 @@ test("a later run changes each setting on its own", async () => {
   const r = await run("e", {}, { tabs });
   assert.equal(r.outcome, "saved", r.stop);
   assert.deepEqual(await levels("e"), { bea: [2, 3], cal: [null, 3], eli: [3, 2] }, "[level, gap_level]");
-  const eli = (await db.admin.query("select gap_level_set_by_staff_id, gap_level_set_by_label, gap_level_set_at from students where id = 'se0000004'")).rows[0];
+  const eli = (await db.admin.query("select gap_level_set_by_staff_id, gap_level_set_by_label, gap_level_set_at from student_levels where student_id = 'se0000004'")).rows[0];
   assert.deepEqual(eli, { gap_level_set_by_staff_id: null, gap_level_set_by_label: null, gap_level_set_at: null });
 });
 

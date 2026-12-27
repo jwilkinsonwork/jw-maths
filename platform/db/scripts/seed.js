@@ -49,7 +49,8 @@ async function studentRows(c, sc, st, cls, teacher, classNote) {
   await ins(c, "lesson_checks", { ...s, lesson_id: "U1-L1", opened_at: day(1), checked_at: day(2), checked_why: "handed-in", save_no: 1 });
   await ins(c, "lesson_checks", { ...s, lesson_id: "U1-L5", counted_at: day(7), checked_at: day(7), checked_why: "due", save_no: 0 }); // never opened, but there
   await ins(c, "absences", { ...s, class_id: cls.id, lesson_id: "U1-L5", mark: "here", by_staff_id: teacher.id, at: day(4) });
-  await ins(c, "lesson_completion", { ...s, lesson_id: "U1-L1", version: "test", save_no: 1, started: true, counts: J(LESSON_PARTS.map((p) => ({ type: p.type, colour: p.colour, lo: p.lo, of: p.questions.length, done: p.questions.length, right: 0, wrong: 0 }))), completed_at: day(2), completed_level: 1, completed_rules: J({ doneGreen: 70 }) });
+  await ins(c, "lesson_completion", { ...s, lesson_id: "U1-L1", version: "test", save_no: 1, started: true, counts: J(LESSON_PARTS.map((p) => ({ type: p.type, colour: p.colour, lo: p.lo, of: p.questions.length, done: p.questions.length, right: 0, wrong: 0 }))) });
+  await ins(c, "lesson_completed", { ...s, lesson_id: "U1-L1", class_id: cls.id, completed_at: day(2), level: 1, rules: J({ doneGreen: 70 }) });
   await ins(c, "handins", { ...s, class_id: cls.id, lesson_id: "U1-L1", unit: "U1", unit_title: "Sequences", lesson_title: "Number grid sequences", draft: false, summary: "7 of 9 right first time", stats: J({ rf: 7, tot: 9 }), results: J({ rf: 7, tot: 9 }), book_path: `${sc}/books/${st.id}/u1-l1.html`, handed_in_at: day(2) });
   await ins(c, "handins", { ...s, class_id: cls.id, lesson_id: "U1-L2", unit: "U1", lesson_title: "Tracking calculations", draft: true, summary: "In progress", stats: J({}), handed_in_at: day(3) });
   await ins(c, "handins", { ...s, class_id: cls.id, lesson_id: "U1-L3", unit: "U1", unit_title: "Sequences", lesson_title: "Generalising linear sequences", draft: false, summary: "2 of 9 right first time", stats: J({ qs: [] }), results: J({ rf: 2, tot: 9 }), book_path: `${sc}/books/${st.id}/U1-L3/made-up.html`,
@@ -83,9 +84,9 @@ async function seedSchool(c, S, co) {
   const admin = await ins(c, "staff", { school_id: sc, name: `Test Admin ${L}`, username: `admin${S.l}`, email: `admin.${S.l}@example.invalid`, role: "admin" });
   const leader = await ins(c, "staff", { school_id: sc, name: `Test Leader ${L}`, username: `leader${S.l}`, role: "leader" });
   const teacher = await ins(c, "staff", { school_id: sc, name: `Test Teacher ${L}`, username: `teacher${S.l}`, role: "teacher" });
-  const c8 = await ins(c, "classes", { school_id: sc, name: "8X2", year_group: 8, academic_year: 2026 });
-  const c7 = await ins(c, "classes", { school_id: sc, name: "7Y1", year_group: 7, academic_year: 2026 });
-  const c7old = await ins(c, "classes", { school_id: sc, name: "7X2", year_group: 7, academic_year: 2025 });
+  const c8 = await ins(c, "classes", { school_id: sc, name: "8X2", subject: "maths", key_stage: 3, year_group: 8, academic_year: 2026 });
+  const c7 = await ins(c, "classes", { school_id: sc, name: "7Y1", subject: "maths", key_stage: 3, year_group: 7, academic_year: 2026 });
+  const c7old = await ins(c, "classes", { school_id: sc, name: "7X2", subject: "maths", key_stage: 3, year_group: 7, academic_year: 2025 });
   await ins(c, "class_staff", { school_id: sc, class_id: c8.id, staff_id: teacher.id });
   await ins(c, "class_staff", { school_id: sc, class_id: c8.id, staff_id: admin.id });
   await ins(c, "class_staff", { school_id: sc, class_id: c7.id, staff_id: admin.id });
@@ -99,9 +100,10 @@ async function seedSchool(c, S, co) {
   for (let i = 0; i < S.names.length; i++) {
     const n = String(i + 1).padStart(3, "0");
     const cls = i < 6 ? c8 : c7;
-    const st = await ins(c, "students", { id: `s${S.l}test${n}`, school_id: sc, name: S.names[i], level: i % 4, level_set_by_staff_id: teacher.id, level_set_at: day(1), gap_level: (i + 2) % 4, gap_level_set_by_staff_id: teacher.id, gap_level_set_at: day(1), email: i === 0 ? `pupil.${S.l}${n}@example.invalid` : null });
+    const st = await ins(c, "students", { id: `s${S.l}test${n}`, school_id: sc, name: S.names[i], email: i === 0 ? `pupil.${S.l}${n}@example.invalid` : null });
     st.cls = cls;
     students.push(st);
+    await ins(c, "student_levels", { school_id: sc, student_id: st.id, subject: "maths", level: i % 4, level_set_by_staff_id: teacher.id, level_set_at: day(1), gap_level: (i + 2) % 4, gap_level_set_by_staff_id: teacher.id, gap_level_set_at: day(1) });
     await ins(c, "student_codes", { school_id: sc, student_id: st.id, sign_in_code: `${S.l}code${n}xx`, parent_code: `${S.l}prnt${n}xx` });
     await ins(c, "enrolments", { school_id: sc, student_id: st.id, class_id: cls.id, name_then: st.name, from_at: new Date(Date.UTC(2026, 8, 1)) });
   }
@@ -150,8 +152,10 @@ export async function seed(c) {
     for (const [key, value] of [["effort", 20], ["pmark", "box"]]) {
       await ins(c, "company_settings", { key, value: J(value), locked: false });
     }
-    for (const [id, title] of [["u1-l1", "Number grid sequences"], ["u1-l2", "Tracking calculations"], ["u1-l3", "Generalising linear sequences"]]) {
-      await ins(c, "lessons", { id, year: 8, unit: "U1", title, version: "test" });
+    await ins(c, "units", { id: "U1", subject: "maths", key_stage: 3, year_group: 8, place: 1, title: "Sequences" });
+    for (const [i, title] of ["Number grid sequences", "Tracking calculations", "Generalising linear sequences"].entries()) {
+      const id = `u1-l${i + 1}`;
+      await ins(c, "lessons", { id, unit: "U1", place: i + 1, title, version: "test" });
       await ins(c, "lesson_versions", { lesson_id: id, version: "test", content: J({ sections: ["p1"], slides: [{ key: "s1", title: "Slide 1" }], questions: LESSON_PARTS.flatMap((p) => p.questions), parts: LESSON_PARTS }) });
     }
     const a = await seedSchool(c, SCHOOLS[0], co);

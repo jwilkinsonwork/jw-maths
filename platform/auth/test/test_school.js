@@ -39,7 +39,7 @@ export async function testSchool() {
   const s = await gapSchool();
   const lessons = ["U9-L1", "U9-L2"];
   for (const l of lessons) await s.lesson(l);
-  await s.t.admin.query("update lessons set unit_title = 'Year 8 · Made up'");
+  await s.t.admin.query("update units set title = 'Year 8 · Made up'");
   await s.t.admin.query("delete from unit_tests");
   await saveBank(s.t.admin, testBank("U9", lessons));
   await s.bank("U9", lessons);

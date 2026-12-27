@@ -37,6 +37,45 @@ Source: `CLAUDE.md`, `src/u1lib/STATE.md`, the "SucceedEd platform move: databas
 - Build order: 1 tables, separation rules, test data; 2 import with checks; 3 sign-in; 4 server code for student work; 5 live lessons; 6 staff site; 7 company console and front door; 8 load test; 9 To mark / Relearn / Redo rebuild, lesson status grid, notifications, category rename; 10 parallel run, then switch-over.
 - First milestone: serve the built lesson pages from Firebase Hosting on `ks-learn-dev`.
 
+## 26 Dec 2026: subject-neutral platform
+Subject-neutral platform (J, 26 Dec 2026). Long-term, SucceedEd will cover maths, science and English from KS3 to A level, including virtual science practicals. Lessons will be built over years, not now.
+- **The platform must not assume KS3 maths.** Every lesson, topic or L.O., Mind the Gap bank, unit test, class and report should carry subject, key stage, year group and, from GCSE upwards, exam board and specification (e.g. AQA, Edexcel, OCR), rather than having them implied.
+- No new subjects are built now.
+- An agreed rule that only fits KS3 maths is changed only after asking J.
+
+**What J decided after the audit** (27 Dec 2026). Five fixes, built as one pull request before step 5 part 3c:
+1. **Units say what they're for.** Each unit has a subject, key stage, year group, tier, and exam boards with their specifications. Lessons, topics and L.O.s, Mind the Gap banks and unit tests belong to a unit and take these from it. **One lesson can belong to several exam boards.**
+2. **Classes say what they are:** subject, key stage, year group, exam board and specification, tier. The key stage is stored, never worked out, because some schools start GCSE in Year 9. Two classes can have the same name in different subjects. The import labels today's classes as maths, works the key stage out once from the year (7–9 KS3, 10–11 KS4, 12–13 KS5), and lists any class whose name gives no year.
+3. **A lesson's ID is only a name.** The platform never reads a unit, year or subject out of one; it looks them up. IDs can be up to 40 characters. Today's IDs keep working.
+4. **A student can be in any number of classes, in any subject,** such as 8X2 and a maths group (J's change to the plan, which had one class for each subject). **Each class keeps its own due dates, live view and settings.**
+5. **Lists of topics and totals say which subject** each one belongs to.
+
+- **Levels are separate for each subject.** A student has both levels (`level` and `gap_level`) once for each subject they do.
+- **Tier is a label, and never part of a lesson ID.** A lesson can be Foundation, Higher or both. In a shared lesson, single questions or sections can be marked Higher-only, so a Foundation class doesn't see them. Each class has its tier, such as 11X1 Higher. A student can move between tiers and their history doesn't change. **Only the fields are built now:** nothing chooses or hides questions by tier yet.
+- **Combined and Separate science** work the same way.
+- **Lesson IDs: one format for every subject, maths included,** such as `MA-Y8-U5-L1`, `MA-Y7-U6-L1` and `SCI-Y7-U6-L1`. Nothing is renamed in today's system (`Code.gs`, `dist/`, the Drive files, the lessons chat's files), because current students depend on it. The new platform will use the new IDs, and the import will change each old ID to its new one at switch-over, so all history carries over. Question IDs inside lessons stay as they are. **J read the report and said yes** (27 Dec 2026). It's built straight after part 3c, as its own pull request:
+  - One fixed list gives each old name and its new one. **The import stops, and saves nothing, if it meets a lesson name that isn't on the list.** It changes the names inside saved work, tests, Do Nows and settings as well.
+  - It must be built before the first real import, and the 129 Unit 5 Do Now questions with the wrong year's names must be corrected first.
+  - **An ID never changes.** If a `MA-Y10-U3-L2` lesson is later taught in Year 11, only its year label changes.
+  - **Students and teachers see "Unit 5, Lesson 1", alongside the lesson's title.** The full ID stays behind the scenes.
+  - **A lesson from another year shows its year,** only when it isn't the class's own year: "Year 7, Unit 6, Lesson 1" in 8X2's Do Now.
+  - Books already handed in stay as they were, with the old name printed in them. The published pages keep their file names.
+  - What the lessons chat changes is in `platform/auth/README.md`, "New lesson IDs".
+- **Later, not now** (the audit's list, each when it's needed): section types and what counts as complete; other kinds of answer (units, words, long answers); marks out of more than 1 (step 9); grades and level names; "5 in a row" and three question levels in Mind the Gap; the unit test plan (15 questions, 30 minutes, calculator from Year 10); settings for one subject; which subjects a leader, or a teacher of another subject, can see and change (before a second subject goes live); schools that buy only some subjects (step 7); saving virtual practicals.
+
+**A student in more than one class for a subject** (J, 27 Dec 2026). Example: Student A is in 8X2 and the Maths group.
+1. **When the page can't tell which class a lesson is for,** it asks "Which class is this for?"
+2. **Both classes set the same lesson with different dates:** the student sees both. Mind the Gap checks the work once, at the earlier date.
+3. **Work done for the Maths group doesn't count towards 8X2's class-level rules:** "more than half have handed it in", and what its Do Now is made from.
+4. **The student's own completion shows in every class they're in,** because it's one piece of work. Student A's 8X2 teacher never sees a lesson they've finished as "Not started".
+5. **Each class keeps its own completion settings.** If the Maths group needs half of Green and 8X2 needs all of it, a student who does half and hands it in is Complete for the group, and Incomplete in 8X2 with the hand-in date beside it.
+
+How the fixes were built, where the decisions left something open:
+- **The class a lesson belongs to.** A student has one copy of each lesson, whichever classes they're in. It belongs to the class they last opened it for. If neither they nor the page has said, it's the class that has set it or been taught it, and after that the one they joined last. That class's settings, Do Now and live lesson apply, and the work is handed in to it.
+- **What each class sees.** Every class the student is in lists them, and judges the lesson by its own settings, so the same work can be complete for one class and not for the other. Complete stays complete, class by class.
+- **Mind the Gap** shows one subject at a time, and says how many topics are left in each. Changing a student's Mind the Gap level needs the subject to be named if they do more than one.
+- `subjects`, `specifications`, `units` and which lessons are for which specifications are company tables with no `school_id`. What each unit is for is written in `platform/db/units.json`.
+
 ## 21 Dec 2026: build step 1, database tables
 Agreed in chat with J (two rounds of review, then "Approved, with these changes"). After the build, J also agreed the groups permission name, the company deletion logging and the academic year start (marked "agreed after the build").
 
@@ -64,7 +103,7 @@ Agreed in chat with J (two rounds of review, then "Approved, with these changes"
 - **Step 3 requirement:** sign-in limits wrong guesses for every code, device and network (slow down, then lock, and log). Changed in step 3: per device and per network; per code is a flag, not a lock (see "21 Dec 2026: build step 3").
 - Student groups (PP, SEND, EAL, HA, Rest breaks) are sensitive. They live in their own table (`student_groups`), visible only to staff with a specific permission: key `groups`, shown as "See and change student groups (PP, SEND, EAL, HA, Rest breaks)" (agreed after the build).
 - `students.email` is kept. Today it is used only for "Forgot my code" reset emails; teachers (own classes) and the school admin enter it.
-- Two independent settings per student, `level` and `gap_level` (corrected 21 Dec 2026; migration 0009). See "Feature decisions" below.
+- Two independent settings per student, `level` and `gap_level` (corrected 21 Dec 2026; migration 0009), for each subject since 27 Dec 2026 (`student_levels`). See "Feature decisions" below.
 - "by" columns hold a staff id; when old text can't be matched to a staff account (or the student sent it), it is kept in a `…_label` column.
 - Lesson ids and objectives (`U14-L10#1`) are plain text, not checked against the lessons table.
 - Statistics, state and details are stored as JSON. Saved progress is stored exactly as the page sends it; over 1 MB goes to Cloud Storage with a pointer. Hand-in books and handwriting go to Cloud Storage. Notepad ink stays in the table.
@@ -396,7 +435,7 @@ What each level needs. Each rule belongs to a type of lesson section and is writ
 Firebase Realtime Database in Belgium, tested on emulators only. Today's `jw-maths-live` isn't touched. Built in four parts (J OKed part 1; each later part gets its own questions and plan first):
 1. **Who gets in and who's here:** the database's rules, "Opened lesson" and "Closed lesson", and clearing live data. Merged, and checked on ks-learn-dev, 26 Dec 2026.
 2. **Taught and absent:** noticing a lesson taught live, marking who's absent, and the attendance rule. Built 26 Dec 2026, on emulators.
-3. **The Live class view:** check-ins, answers, help, notepads and marking, leaving the lesson, screen lock, bring class, showing answers, Do Now switches. Built in three parts (J, 26 Dec 2026). 3a is merged. 3b is built, on emulators.
+3. **The Live class view:** check-ins, answers, help, notepads and marking, leaving the lesson, screen lock, bring class, showing answers, Do Now switches. Built in three parts (J, 26 Dec 2026). 3a and 3b are merged.
 4. **Live screens and shared boards,** with batched pen strokes.
 
 **How part 1 works** (agreed with J as 4 questions, 25 Dec 2026, with J's changes to the plan)
@@ -481,7 +520,7 @@ When and where the prompt is shown is for the screens (step 6). The server has i
 
 Split in three, each tested and merged before the next:
 - **3a. Seeing the class:** check-ins and statuses, answers, notepads, help requests, students who can't connect, "is viewing", picking classes. **Built and merged 26 Dec 2026, on emulators.**
-- **3b. Controls:** lock, bring class, showing answers, "On my way", opening a student's notepad on their screen, Do Now switches. **Built 26 Dec 2026, on emulators.**
+- **3b. Controls:** lock, bring class, showing answers, "On my way", opening a student's notepad on their screen, Do Now switches. **Built and merged 27 Dec 2026, on emulators.**
 - **3c. What's kept:** marking on notepads, exit ticket marks, leaving the lesson.
 
 The 12 answers. Anything not listed stays as today, including the ✕ on a help alert, which also tells the student they've been seen.
@@ -542,6 +581,20 @@ Also in the plan J OKed: a control for a class goes to that class, and anything 
 - **"In the lesson"** is counted as for a taught lesson: a page that's connected now, or a student who's "Live blocked". If 3 or more of another class dropped out in the last 40 seconds, the page asks, because it may only be the wifi.
 - Locking a single student is built. Its button is on Live screens, which is part 4.
 
+**Part 3c: marking on notepads, exit ticket marks and leaving the lesson** (J, 27 Dec 2026: plan and all seven answers)
+- **Marking on notepads.** Each member of staff's marking is kept separately. Nobody overwrites anyone else's, and each person can rub out only their own. The student sees it within about a second. It's saved for good within seconds, and checked every minute.
+- **✓ and ✗ on exit tickets** count straight away as a teacher's mark, for that question only: for completion, strengths and Mind the Gap. The rest of the lesson waits for the hand-in or the due date.
+- **Students who have left** get the marking when they next open the lesson, and it shows in their book.
+- **Leaving the lesson:** the school admin's switch, off by default. School hours only, the same labels as today, each event recorded once, and a list for staff.
+- The buttons and screens come in step 6.
+1. **✗ pressed by mistake, then ✓:** the topic comes off the student's Mind the Gap list, unless there's another reason for it to be there.
+2. **✓ or ✗ before the student hands in:** the page asks "Student A hasn't handed this in. Mark it anyway?" If yes, it counts.
+3. **Marking while the teacher's page is offline** is sent when it reconnects, as today (unlike the controls). The page warns them if they close it first. For ✓ and ✗, the last one pressed counts, not the last to arrive.
+4. **Marking for a "Live blocked" student** arrives with their next save, like shown answers.
+5. **A lot of marking on one page:** all of it is kept, up to today's size limit (98,000 characters) for each person. After that: "This page can't hold any more marking. Rub something out to add more."
+6. **Leaving the lesson uses the server's time,** so a computer with the wrong clock makes no difference.
+7. **While it's on, the lesson shows:** "Your school records when you leave this lesson."
+
 **Required before switch-over** (J, 23 Dec 2026)
 - [x] **The import brings in today's default teacher permissions even if the permissions page was never saved.** Done 23 Dec 2026. Today, school 1's teachers then have "Manage students and sign-in codes" (`students`) and Mind the Gap minimums (`set:gap`); the import now gives them exactly those, and says so in its report. If the page has been saved, exactly what was saved is imported. Other schools have no defaults, as today. It needs `properties.json`, as every permission does.
 - [x] **The import keeps the 60% pass mark at J's school.** Done 23 Dec 2026. The school gets 60%. A class with its own number on today's platform ("Mostly wrong below") keeps it. The admin and teachers can still change it. Until somebody does, it follows today's platform; after that, a later import never overwrites it.
@@ -552,6 +605,7 @@ Summary only; `src/u1lib/STATE.md` has J's full wording.
   - `level` (0–3): the standard a student must reach for a lesson to count as done; falling short sends them to Mind the Gap. 0 = Not set (nothing expected), 1 = Emerging (Green), 2 = Expected (Green and Yellow; Red only where a school or teacher switches it on), 3 = Exceeding (Yellow and Red). (Corrected 21 Dec 2026; the full rules are under "How part 3 works".) Imported from the Students tab "Level" as stored (blank = the class's level).
   - `gap_level` (0–3): the standard a student must reach to clear Mind the Gap once they've been sent there. 0 = Mind the Gap off for that student, 1 = Emerging, 2 = Expected, 3 = Exceeding. Imported from Gap targets as Target + 1; no row = 2 (Expected). Today's data has no 0: Mind the Gap can't be switched off yet; that's new-platform only.
   - They are independent: a student can be Exceeding in lessons but Emerging in Mind the Gap, or the other way round.
+  - **Both are separate for each subject** (J, 27 Dec 2026).
 - Wrong practice answers don't feed Mind the Gap; practice has its own chain (To mark → Relearn / Redo). The exception is a practice question brought back in a Do Now (J, 25 Dec 2026: part 6, point 3).
 - Relearn is the reteach step for practice questions; Redo is only for questions the teacher picks; a manual Redo wrong again goes to Relearn and stays there.
 - Unfinished work does not go in To redo. Teacher: a class grid of lesson statuses; student: a grid of complete / incomplete / not started.

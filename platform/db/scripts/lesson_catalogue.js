@@ -7,22 +7,26 @@
 //   DATABASE_URL=... node scripts/lesson_catalogue.js                 read every lesson into the database
 //   ... --only u5-l1,u1-l3                                            just these
 //
+// Which unit a page belongs to, and its place in it, come from platform/db/units.json, never from reading its name. A page no
+// unit there claims is reported, not skipped.
+//
 // DATABASE_URL: a platform_company login (or a local admin one). Needs Playwright with Chromium.
 import { createRequire } from "node:module";
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
 import pg from "pg";
+import { readUnits, sortPages, saveUnits } from "./units.js";
 
 const DIST = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "dist");
-const LESSON = /^u(\d+)-l\d+$/; // tests, home and Mind the Gap pages aren't lessons
 
 export async function readLessons({ dist = DIST, only = null, atOnce = 6 } = {}) {
   const { chromium } = createRequire(import.meta.url)("playwright");
   const files = JSON.parse(readFileSync(path.join(dist, "manifest.json"), "utf8")).files;
-  const ids = Object.keys(files).filter((id) => LESSON.test(id) && (!only || only.includes(id)));
+  const pages = sortPages(Object.keys(files)), of = new Map(pages.lessons.map((p) => [p.page, p]));
+  const ids = [...of.keys()].filter((id) => !only || only.includes(id));
   const out = [];
-  const problems = [];
+  const problems = pages.unknown.filter((id) => !only || only.includes(id)).map((id) => ({ id, problem: "no unit in platform/db/units.json claims it" }));
   const browser = await chromium.launch();
   try {
     await Promise.all(Array.from({ length: atOnce }, async () => {
@@ -53,8 +57,7 @@ export async function readLessons({ dist = DIST, only = null, atOnce = 6 } = {})
               ].filter((p) => p.questions.length),
               // which topic each question is about, for the strengths record and Mind the Gap. gapMap is the lesson's own:
               // {qt: {question: [L.O., kind, level]}, dn: [["U5-L7#2", kind], ...], exA and exB: [["U5-L8#1", kind], ...]}.
-              // A Do Now entry ending #0 names only a lesson, not an L.O., so it can't send anyone to Mind the Gap. A Year 7
-              // lesson is Y7-U6-L1 (U6-L1 is Year 8's).
+              // A Do Now entry ending #0 names only a lesson, not an L.O., so it can't send anyone to Mind the Gap.
               topics: (() => {
                 const G = L.gapMap || {};
                 const kind = (v) => (Number.isInteger(v) && v >= 0 ? v : null);
@@ -64,7 +67,7 @@ export async function readLessons({ dist = DIST, only = null, atOnce = 6 } = {})
                   objectives: (L.objectives || []).map((o) => texPlain(o.head)),
                   practice: Object.fromEntries(practice.map((k) => [k, objective(k)])),
                   problems: Object.fromEntries((L.cycles || []).flatMap((c, i) => (c.problem ? [[`prob${i}`, i + 1]] : []))),
-                  donow: (L.doNow || []).map((q, i) => { const m = (G.dn || [])[i]; return Array.isArray(m) && /^(Y\d+-)?U\d+-L\d+#[1-9]\d*$/.test(m[0]) ? [m[0], kind(m[1])] : null; }),
+                  donow: (L.doNow || []).map((q, i) => { const m = (G.dn || [])[i]; return Array.isArray(m) && /^[A-Z0-9][A-Z0-9-]*#[1-9]\d*$/.test(m[0]) ? [m[0], kind(m[1])] : null; }),
                   types: Object.fromEntries(Object.entries(G.qt || {}).filter(([k]) => /^a\d/.test(k)).map(([k, m]) => [k, kind(m[1])])),
                   exitA: (L.exitA || []).map((_, i) => kind(((G.exA || [])[i] || [])[1])),
                   exitB: (L.exitB || []).map((_, i) => kind(((G.exB || [])[i] || [])[1])),
@@ -76,7 +79,7 @@ export async function readLessons({ dist = DIST, only = null, atOnce = 6 } = {})
           if (new Set(got.content.questions).size !== got.content.questions.length) throw new Error("two questions share an id");
           const inParts = got.content.parts.flatMap((p) => p.questions);
           if ([...inParts].sort().join() !== [...got.content.questions].sort().join()) throw new Error("the sections don't hold exactly the page's own questions");
-          out.push({ id, unit: `U${LESSON.exec(id)[1]}`, version: files[id].v, title: got.title, unitTitle: got.unitTitle, build: got.build, content: got.content });
+          out.push({ id, unit: of.get(id).unit, place: of.get(id).place, version: files[id].v, title: got.title, unitTitle: got.unitTitle, build: got.build, content: got.content });
         } catch (e) {
           problems.push({ id, problem: String(e.message).split("\n")[0] });
         } finally {
@@ -92,12 +95,14 @@ export async function readLessons({ dist = DIST, only = null, atOnce = 6 } = {})
 
 export async function saveCatalogue(client, lessons) {
   let added = 0;
+  const { units } = readUnits(), used = new Set(lessons.map((l) => l.unit));
   await client.query("begin");
   try {
+    await saveUnits(client, units.filter((u) => used.has(u.id)), Object.fromEntries(lessons.map((l) => [l.unit, l.unitTitle])));
     for (const l of lessons) {
       await client.query(
-        `insert into lessons (id, unit, unit_title, title, version) values ($1, $2, $3, $4, $5)
-         on conflict (id) do update set unit = excluded.unit, unit_title = excluded.unit_title, title = excluded.title, version = excluded.version`, [l.id, l.unit, l.unitTitle, l.title, l.version]);
+        `insert into lessons (id, unit, place, title, version) values ($1, $2, $3, $4, $5)
+         on conflict (id) do update set unit = excluded.unit, place = excluded.place, title = excluded.title, version = excluded.version`, [l.id, l.unit, l.place, l.title, l.version]);
       added += (await client.query(
         `insert into lesson_versions (lesson_id, version, build, content) values ($1, $2, $3, $4)
          on conflict (lesson_id, version) do update set content = lesson_versions.content || jsonb_build_object('parts', excluded.content -> 'parts', 'topics', excluded.content -> 'topics')

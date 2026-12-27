@@ -37,15 +37,15 @@ export const reviewOf = (questions, answers, marked) => questions.map((q, i) => 
     ...(wrong && { hint: c.hint, working: c.working, answer: c.answer, example: c.parts[0].t === "ex" }),
   };
 });
-// marks for each lesson, in order, with problems on more than one topic last (lesson: null)
-export function byLesson(questions, marked) {
+// marks for each lesson, in order, with problems on more than one topic last (lesson: null). place: Map(lesson -> its place in the unit)
+export function byLesson(questions, marked, place = new Map()) {
   const out = new Map();
   questions.forEach((q, i) => {
     const b = out.get(q.lesson) || { lesson: q.lesson, got: 0, of: 0 };
     out.set(q.lesson, { ...b, got: b.got + marked[i].got, of: b.of + q.marks });
   });
-  const n = (b) => (b.lesson ? Number(b.lesson.split("-L")[1]) : Infinity);
-  return [...out.values()].sort((a, b) => n(a) - n(b));
+  const n = (b) => (b.lesson ? place.get(b.lesson) ?? 1e6 : Infinity);
+  return [...out.values()].sort((a, b) => (n(a) === n(b) ? String(a.lesson).localeCompare(String(b.lesson), "en", { numeric: true }) : n(a) - n(b)));
 }
 
 // how far a test that stopped had got: questions they'd put something in, even if they took it out again

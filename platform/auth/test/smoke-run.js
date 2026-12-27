@@ -7,6 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { readBanks, saveBank } from "../../db/scripts/test_banks.js";
+import { addLesson } from "./catalogue.js";
 import { signInWithProvider, signInWithCustomToken, googleClaims, microsoftClaims, fakeProviderToken, liveDb, TENANT_B } from "./harness.js";
 
 const require = createRequire(import.meta.url);
@@ -170,7 +171,8 @@ test("handing in and opening the book, through the deployed function: the studen
 test("a real Unit 5 test, from the published questions, through the deployed function: started, saved, handed in and seen by a teacher", async () => {
   const [u5] = readBanks({ only: ["u5"] }), lessons = [...new Set(u5.questions.map((q) => q.lesson_id).filter(Boolean))];
   await saveBank(admin, u5);
-  await admin.query("insert into lessons (id, unit, title, version, unit_title) select lower(id), 'U5', id, 'v1', 'Year 8 · Unit 5' from unnest($1::text[]) as x (id) on conflict (id) do update set unit_title = excluded.unit_title", [lessons]);
+  await admin.query("update units set title = 'Year 8 · Unit 5' where id = 'U5'");
+  for (const l of lessons) await addLesson(admin, l);
   await admin.query("insert into settings (school_id, scope, key, value) values ('testa', 'school', 'lessons', $1)", [JSON.stringify(lessons.map((id) => ({ id, year: "8" })))]);
   const c = await (await fetch(`${SITE}/sign-in/code`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: "acode002xx" }) })).json();
   const me = await signInWithCustomToken(c.token), teacher = await signInWithProvider("google", googleClaims("smoke-google-1", "teacher.a@testa.example.invalid", "testa.example.invalid"));
@@ -271,7 +273,7 @@ test("a live lesson in real browsers, through the deployed function: the teacher
     await window.joined.onMyWay(alertsOf(studentsOf(c, told.filter((x) => x.what === "class" && x.details.cls === c.id).at(-1).details.value, window.joined.now()), [c])[0]);
   });
   await here.until((s) => s.some((x) => x.what === "seen"), "on my way");
-  await admin.query("insert into lessons (id, unit, title, version, unit_title) values ('u2-l6', 'U2', 'U2-L6', 'v1', 'Made up') on conflict (id) do nothing"); // only a published lesson has a Do Now
+  await addLesson(admin, "U2-L6"); // only a published lesson has a Do Now
   const change = await signInWithProvider("google", googleClaims("smoke-admin.a@testa.example.invalid", "admin.a@testa.example.invalid", "testa.example.invalid"));
   const made = await (await fetch(`${SITE}/api/do-now/change`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${change.idToken}` }, body: JSON.stringify({ cls, lesson: "U2-L6", mode: "mix" }) })).json();
   assert.ok(made.made, JSON.stringify(made)); await told("do-now", made.made, "the Do Now was switched");

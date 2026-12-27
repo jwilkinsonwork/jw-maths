@@ -10,9 +10,8 @@
 //   running, paused, finished, stopped (with why), or elsewhere: another page has taken it over.
 import { Refused } from "./requests.js";
 import { lockStudent, settleChecks, recordTest } from "./checks.js";
-import { FROM_STUDENTS } from "./completion.js";
 import { toClear } from "./gap.js";
-import { PLAN, LIMIT, CALCULATOR_YEAR, LEVEL_NAMES, lessonsFor, lessonKey, unitOf, buildTest, planningPair } from "./testBuild.js";
+import { PLAN, LIMIT, CALCULATOR_YEAR, LEVEL_NAMES, lessonsFor, listedId, buildTest, planningPair } from "./testBuild.js";
 import { boxesOf, markQuestion, rightAnswer } from "./testMarking.js";
 import { markTest, detailsOf, stepsOf, reviewOf, byLesson, groupOf, reachedIn } from "./testResults.js";
 
@@ -25,28 +24,39 @@ const NEW_TEST = "Started a new test";
 
 const studentsOnly = (t) => { if (t.ctx.kind !== "student") throw new Refused(403, "students-only"); return t.ctx.personId; };
 export function unitId(v) {
-  const m = /^\s*u(\d{1,3})\s*$/i.exec(typeof v === "string" ? v : "");
-  if (!m) throw new Refused(400, "unit");
-  return `U${Number(m[1])}`;
+  const id = typeof v === "string" ? v.trim().toUpperCase() : "";
+  if (!/^[A-Z0-9][A-Z0-9-]{0,39}$/.test(id)) throw new Refused(400, "unit");
+  return id;
 }
 export const testId = (v) => { if (typeof v !== "string" || !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(v)) throw new Refused(400, "test"); return v.toLowerCase(); };
 const pageId = (v) => { if (typeof v !== "string" || !/^[\w-]{16,64}$/.test(v)) throw new Refused(400, "page"); return v; };
 
 // ---------- the student, and the lessons they've had ----------
 
+// In each of their classes, the lessons that are on that class's pages, in the class's subject
 async function about(db, id) {
   const s = (await db.query(
-    `select c.id as class_id, c.name, c.year_group as year, exists (select 1 from student_groups g where g.student_id = st.id and lower(g.group_name) = 'rest breaks') as rest,
-            (select value from settings where scope = 'school' and key = 'lessons') as list
-       ${FROM_STUDENTS} left join classes c on c.id = cl.class_id where st.id = $1`, [id])).rows[0];
-  const named = Array.isArray(s.list) ? [...new Set(s.list.map((x) => lessonKey(x?.id)).filter(Boolean))] : [];
-  const known = new Map((await db.query("select upper(id) as id, title, unit_title from lessons where upper(id) = any($1)", [named])).rows.map((r) => [r.id, r]));
-  const lessons = lessonsFor(s.list, s.class_id ? s : null, known);
+    `select exists (select 1 from student_groups g where g.student_id = $1 and lower(g.group_name) = 'rest breaks') as rest, (select value from settings where scope = 'school' and key = 'lessons') as list`, [id])).rows[0];
+  const classes = (await db.query(
+    `select c.id, c.name, c.year_group as year, c.subject from class_students m join classes c on c.id = m.class_id join subjects s on s.id = c.subject
+      where m.student_id = $1 order by s.place, m.joined desc, c.id`, [id])).rows;
+  const named = Array.isArray(s.list) ? [...new Set(s.list.map(listedId).filter(Boolean))] : [];
+  const known = new Map((await db.query("select lesson_id, unit from lesson_info where lesson_id = any($1)", [named])).rows.map((r) => [r.lesson_id, r.unit]));
   // a unit has a test once questions from one of their lessons have been loaded
-  const asked = new Set((await db.query("select distinct lesson_id from test_questions where lesson_id = any($1)", [lessons])).rows.map((r) => r.lesson_id));
-  const units = [...Map.groupBy(lessons, unitOf)].filter(([, ls]) => ls.some((l) => asked.has(l)))
-    .map(([unit, ls]) => ({ unit, name: ls.map((l) => known.get(l)?.unit_title).find(Boolean) || unit, lessons: ls, asked: ls.filter((l) => asked.has(l)) }));
-  return { classId: s.class_id, rest: s.rest, choose: (s.year || 0) >= CALCULATOR_YEAR, units };
+  const asked = new Map((await db.query("select distinct lesson_id, unit from test_questions where lesson_id = any($1)", [named])).rows.map((r) => [r.lesson_id, r.unit]));
+  const all = new Map((await db.query("select id, subject, title from units")).rows.map((u) => [u.id, u])), units = new Map();
+  for (const c of classes.length ? classes : [null]) {
+    for (const l of lessonsFor(s.list, c, known)) {
+      const u = all.get(known.get(l) ?? asked.get(l));
+      if (!u || (c && u.subject !== c.subject)) continue;
+      if (!units.has(u.id)) units.set(u.id, { unit: u.id, subject: u.subject, name: u.title || u.id, classId: c?.id ?? null, lessons: new Set() });
+      units.get(u.id).lessons.add(l);
+    }
+  }
+  return {
+    rest: s.rest, choose: classes.some((c) => (c.year || 0) >= CALCULATOR_YEAR),
+    units: [...units.values()].map((u) => ({ ...u, lessons: [...u.lessons], asked: [...u.lessons].filter((l) => asked.has(l)) })).filter((u) => u.asked.length),
+  };
 }
 const unitFor = (me, unit) => { const u = me.units.find((x) => x.unit === unit); if (!u) throw new Refused(404, "no-unit"); return u; };
 
@@ -56,7 +66,7 @@ const settlePaused = (db, id, rest) => (rest ? null : db.query("update unit_test
 
 // ---------- the student's unit tests page ----------
 
-// Students: -> { questions: 15, minutes: 30, calculatorChoice, restBreaks, units: [{ unit, name, lessons: how many, attempts, best, latest: { score, outOf, at },
+// Students: -> { questions: 15, minutes: 30, calculatorChoice, restBreaks, units: [{ unit, subject, name, lessons: how many, attempts, best, latest: { score, outOf, at },
 //   group: { group, title, text, stepped, plain, step }, toClear: topics to work on in Mind the Gap, open: null or { test, state, seconds } }] }
 // open: a test that's not finished. If the page has it, it was closed: it says so with /test/leave. If it hasn't, it's on another
 // computer: a student with rest breaks can carry on here; for anyone else, starting a new one stops it.
@@ -72,9 +82,9 @@ export async function units(t) {
     units: me.units.map((u) => {
       const mine = rows.filter((r) => r.unit === u.unit), done = mine.filter((r) => r.outcome === "finished"), open = mine.find((r) => r.outcome !== "finished"), last = done.at(-1);
       return {
-        unit: u.unit, name: u.name, lessons: u.lessons.length, attempts: done.length, best: last ? Math.max(...done.map((r) => Number(r.score))) : null,
+        unit: u.unit, subject: u.subject, name: u.name, lessons: u.lessons.length, attempts: done.length, best: last ? Math.max(...done.map((r) => Number(r.score))) : null,
         latest: last ? { score: Number(last.score), outOf: Number(last.out_of), at: last.ended_at } : null, group: groupOf(done.map((r) => r.steps)),
-        toClear: clear[u.unit] || 0, open: open ? { test: open.id, state: open.outcome, seconds: open.seconds } : null,
+        toClear: clear[u.subject]?.[u.unit] || 0, open: open ? { test: open.id, state: open.outcome, seconds: open.seconds } : null,
       };
     }),
   };
@@ -118,7 +128,7 @@ export async function start(t) {
   const r = (await db.query(
     `insert into unit_tests (school_id, student_id, class_id, unit, unit_name, outcome, calculator, page, questions, answers, seconds, started_at, saved_at)
      values (app_school_id(), $1, $2, $3, $4, 'running', $5, $6, $7, $8, 0, $9, $9) returning *`,
-    [id, me.classId, unit, u.name, calculator, page, JSON.stringify(questions), JSON.stringify(questions.map(() => [])), now])).rows[0];
+    [id, u.classId, unit, u.name, calculator, page, JSON.stringify(questions), JSON.stringify(questions.map(() => [])), now])).rows[0];
   return taking(r, me);
 }
 // what their last two tests in the unit asked (stopped ones too), and how each kind with steps was last shown
@@ -240,7 +250,8 @@ export async function handIn(t) {
 }
 async function resultsOf(db, id, r) {
   const m = markTest(r), all = (await db.query("select id, steps from unit_tests where student_id = $1 and unit = $2 and outcome = 'finished' order by ended_at, id", [id, r.unit])).rows;
-  const lessons = byLesson(r.questions, m.marked), titles = new Map((await db.query("select upper(id) as id, title from lessons where upper(id) = any($1)", [lessons.map((l) => l.lesson)])).rows.map((l) => [l.id, l.title]));
+  const known = (await db.query("select lesson_id as id, title, place from lesson_info where lesson_id = any($1)", [r.questions.map((q) => q.lesson)])).rows;
+  const lessons = byLesson(r.questions, m.marked, new Map(known.map((l) => [l.id, l.place]))), titles = new Map(known.map((l) => [l.id, l.title]));
   return {
     state: "finished", test: r.id, unit: r.unit, name: r.unit_name, score: m.score, outOf: m.outOf, atLimit: m.atLimit, over: m.over, seconds: r.seconds, attempt: all.findIndex((x) => x.id === r.id) + 1,
     group: groupOf(all.map((x) => x.steps)), lessons: lessons.map((l) => ({ ...l, title: titles.get(l.lesson) ?? null })), questions: reviewOf(r.questions, r.answers, m.marked),
