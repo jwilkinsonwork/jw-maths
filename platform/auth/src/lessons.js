@@ -11,6 +11,7 @@ import { studentTaughtBy, mayFor } from "./access.js";
 import { whatsNeeded } from "./completion.js";
 import { lockStudent, opened, beforeChange, afterChange } from "./checks.js";
 import { madeAt } from "./doNow.js";
+import { shownToBlocked } from "./liveBlocked.js";
 
 const BIG = 1_000_000; // bytes: over this, the work goes to Cloud Storage and the row holds its path
 export const UNKNOWN = "unknown";
@@ -98,14 +99,16 @@ async function checkVersion({ ctx, db }, lesson, version) {
 //   need: what the student still has to do for the lesson to be complete (completion.js, countLesson)
 //   doNow: when their class's Do Now for this lesson was made, or null. If it isn't the one the page is showing, the teacher
 //     has switched it: ask for it again (doNow.js)
+//   live: { shown, now }, only for a student whose page can't reach the live database (liveBlocked.js): give the reply to
+//     joinLive's fromSave
 export async function save(t) {
   const { ctx, input } = t;
   if (ctx.kind !== "student") throw new Refused(403, "students-only");
   const lesson = lessonId(input.lesson);
   const copy = copyOf(input);
   await lockStudent(t, ctx.personId);
-  const r = await saveCopy(t, lesson, copy);
-  return r.saved ? { ...r, doNow: await madeAt(t.db, ctx.personId, lesson) } : r;
+  const r = await saveCopy(t, lesson, copy), live = await shownToBlocked(t, lesson);
+  return { ...r, ...(r.saved ? { doNow: await madeAt(t.db, ctx.personId, lesson) } : {}), ...(live ? { live } : {}) };
 }
 
 // the work a page sends, as saving and handing in both take it

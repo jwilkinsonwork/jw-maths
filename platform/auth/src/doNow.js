@@ -153,15 +153,18 @@ export async function get(t) {
 }
 
 // Staff who teach the class, and the school admin: { cls, lesson, mode: "spaced" | "mistakes" | "mix", or null for the class's
-// usual } -> as get. Students who have it open are told by their next save.
+// usual } -> as get. Students who have the lesson open are told at once through the live database, and by their next save if
+// that can't be reached.
 export async function change(t) {
-  const { db, input } = t;
+  const { ctx, db, input, live, after, now } = t;
   const cls = await classTaughtBy(t, input.cls), lesson = await realLesson(db, input.lesson);
   const wanted = input.mode ?? null;
   if (wanted !== null && !MODES.includes(wanted)) throw new Refused(400, "mode");
   await lockClass(db, cls.id);
   const { mode, threshold } = await usual(db, cls.id);
-  return { lesson, cls: { id: cls.id, name: cls.name }, ...(await show(db, await make(t, cls.id, lesson, wanted ?? mode, threshold), mode)) };
+  const set = await make(t, cls.id, lesson, wanted ?? mode, threshold);
+  after(() => live.doNow({ school: ctx.schoolId, cls: cls.id, lesson, made: ms(set.made_at), at: now() }));
+  return { lesson, cls: { id: cls.id, name: cls.name }, ...(await show(db, set, mode)) };
 }
 
 // for a page that has the lesson open: when their class's Do Now was made (null: it hasn't been). Different from the one it's

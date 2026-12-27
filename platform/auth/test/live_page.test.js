@@ -4,18 +4,19 @@ import { test, before, after, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import * as firebase from "firebase/database";
 import { start, liveDb, bucket } from "./harness.js";
-import { peopleOf, closeBrowsers, NOW } from "./live_people.js";
+import { peopleOf, pagesOf, closeBrowsers, NOW, until, rest } from "./live_people.js";
 import { joinLive } from "../public/live.js";
 import { studentsOf, countsOf, alertsOf, viewersOf } from "../public/liveClass.js";
 import { dayOf } from "../src/london.js";
 
-let t, p, c8, c7, school;
+let t, p, c8, c7, school, pages;
 before(async () => {
   t = await start();
   const { a, b } = t.data, is = peopleOf(t);
   c8 = a.classes.c8.id; c7 = a.classes.c7.id; school = `schools/testa/${dayOf(Date.now())}`;
   p = { ada: await is.student("acode001xx"), bram: await is.student("acode002xx"), gia: await is.student("acode007xx"), kai: await is.student("bcode001xx"),
     teacher: await is.staff(a.teacher), head: await is.staff(a.admin), leader: await is.staff(a.leader), teacherB: await is.staff(b.teacher, "testb") };
+  pages = pagesOf({ p, open, joinLive, firebase });
   await t.admin.query("delete from class_staff where school_id = 'testa' and staff_id = $1", [a.admin.id]); // the admin teaches nobody
   await t.admin.query("insert into class_staff (school_id, class_id, staff_id) values ('testa', $1, $2) on conflict do nothing", [c7, a.teacher.id]); // two classes
   await p.head.api("/live/settings/change", { values: { leaderWalk: true } });
@@ -25,23 +26,13 @@ const open = [];
 afterEach(async () => { for (const l of open.splice(0)) await l.leave(); await liveDb.ref("schools").set(null); await t.admin.query("delete from live_passes"); });
 after(async () => { await closeBrowsers(); if (t) await t.stop(); });
 
-const QUICK = { patience: 400, heartbeat: 300, rest: 60, redraw: 20, again: 250, names: 100 };
 const value = async (path) => (await liveDb.ref(path).get()).val();
 const at = (cls, what = "") => `${school}/live/${cls}/U1-L1${what && `/${what}`}`;
-const until = async (fn, what) => { for (let i = 0; i < 300; i++) { const v = await fn(); if (v) return v; await new Promise((r) => setTimeout(r, 20)); } assert.fail(`never happened: ${what}`); };
-const rest = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// a page of theirs in the lesson. broken: it can't reach the live database
-async function join(who, { classes, doing, times = {}, broken = false } = {}) {
-  const b = await p[who].browser(), said = [], asked = [];
-  if (broken) b.leave();
-  const post = async (path, body) => { asked.push([path, body]); return (await p[who].api(path.replace("/api", ""), body)).json; };
-  const fire = broken ? { ...firebase, getDatabase: () => b.db } : firebase;
-  const l = await joinLive({ fire, app: b.app, post, lesson: "U1-L1", classes, checkIn: doing && (() => doing), on: (what, details) => said.push([what, details]), times: { ...QUICK, ...times } });
-  open.push(l);
-  const last = (what, cls) => said.filter(([w, d]) => w === what && (cls === undefined || d?.cls === cls)).at(-1)?.[1];
-  return { ...l, b, said, asked, last, opened: () => last("open"),
-    list: (cls = c8) => { const c = last("open")?.classes.find((x) => x.id === cls); return c && last("class", cls) ? studentsOf(c, last("class", cls).value, l.now()) : []; } };
+// a page of theirs in the lesson
+async function join(who, more) {
+  const l = await pages(who, more);
+  return { ...l, list: (cls = c8) => { const c = l.opened()?.classes.find((x) => x.id === cls); return c && l.last("class", cls) ? studentsOf(c, l.last("class", cls).value, l.now()) : []; } };
 }
 const doing = (more) => ({ vis: "visible", focus: true, idle: 0, sec: "Practice", r: "012", w: "003", np: {}, help: null, ...more });
 

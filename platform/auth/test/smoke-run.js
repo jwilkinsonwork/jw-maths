@@ -219,7 +219,7 @@ test("a live lesson in real browsers, through the deployed function: the teacher
   await admin.query("insert into class_staff (school_id, class_id, staff_id) select 'testa', c.id, s.id from classes c, staff s where c.school_id = 'testa' and c.name = '8X2' and s.school_id = 'testa' and s.role = 'admin' on conflict do nothing");
   const teacher = await visitor({ email: "admin.a@testa.example.invalid" }), here = await visitor({ code: "acode003xx" }), blocked = await visitor({ code: "acode004xx", blocked: true });
   for (const v of [teacher, here, blocked]) await v.p.click("#join");
-  const opened = (await here.until((s) => s.some((x) => x.what === "class"), "the student is in")).find((x) => x.what === "open").details;
+  const opened = (await here.until((s) => s.some((x) => x.what === "connected"), "the student is in")).find((x) => x.what === "open").details;
   assert.equal(new URL(opened.live.database).searchParams.get("ns"), "demo-succeeded-default-rtdb", "the database with our rules");
   const got = await blocked.until((s) => s.some((x) => x.what === "cant-connect"), "the blocked page gives up");
   assert.equal(got.find((x) => x.what === "cant-connect").details.noted, true);
@@ -244,6 +244,37 @@ test("a live lesson in real browsers, through the deployed function: the teacher
   const { cls } = await card([["satest003", "Working", "Practice"], ["satest004", "Live blocked", ""], "Practice · Q1"]);
   const looked = await teacher.p.evaluate((x) => new Promise((ok) => { const stop = window.joined.look({ ...x, student: "satest003", notepad: "exA0" }, (v) => { if (v) { stop(); ok(v); } }); }), { cls });
   assert.deepEqual([looked.data.t, looked.label], ["in a real browser", "Practice · Q1"]);
+  // the teacher's controls: lock, bring class, show an answer, "On my way", open their notepad, and the Do Now
+  const control = (go) => teacher.p.evaluate(go, { cls }), told = (what, details, why) => here.until((s) => JSON.stringify(s.filter((x) => x.what === what).at(-1)?.details) === JSON.stringify(details), why);
+  await control(({ cls }) => window.joined.lock(true, { cls })); await told("lock", true, "locked");
+  await control(({ cls }) => window.joined.lock(false, { cls })); await told("lock", false, "unlocked");
+  await control(({ cls }) => window.joined.bring({ sec: "practice", lab: "Practice" }, cls)); await told("go", { sec: "practice", q: "", lab: "Practice" }, "brought there");
+  await control(({ cls }) => window.joined.openTheirs({ cls, student: "satest003", k: "exA0" })); await told("notepad", { k: "exA0" }, "their notepad opened");
+  await control(({ cls }) => window.joined.show("q3", true, cls)); await here.until((s) => s.filter((x) => x.what === "shown").at(-1)?.details.q3, "Q3's answer shown");
+  // the student whose page can't connect gets it with their next save
+  assert.deepEqual((await blocked.until(() => true)).filter((x) => x.what === "shown").at(-1).details, {});
+  await blocked.p.fill("#work", "more work"); await blocked.p.click("#save");
+  await blocked.until((s) => s.filter((x) => x.what === "shown").at(-1).details.q3, "Q3's answer, with the blocked student's next save");
+  await control(({ cls }) => window.joined.show("q3", false, cls)); await told("shown", {}, "and hidden");
+  // the teacher's own wifi goes: the control fails at once, they're told, and it isn't sent when it's back
+  const how = () => here.until((s) => s).then((s) => s.filter((x) => ["lock", "go"].includes(x.what)).length), before = await how();
+  await teacher.p.context().setOffline(true);
+  await teacher.until((s) => s.filter((x) => x.what === "connected").at(-1).details === false, "the teacher's page knows it's offline");
+  assert.equal(await control(({ cls }) => window.joined.bring({ sec: "explore", lab: "Explore" }, cls).catch((e) => e.why)), "not-connected");
+  assert.equal(await teacher.p.textContent("#not-sent"), "Bring class didn't go through. Check the internet connection and try again.");
+  await teacher.p.context().setOffline(false);
+  await teacher.until((s) => s.filter((x) => x.what === "connected").at(-1).details === true, "and back");
+  await new Promise((r) => setTimeout(r, 1000));
+  assert.equal(await how(), before, "nothing was sent late");
+  await teacher.p.evaluate(async () => {
+    const { studentsOf, alertsOf } = await import("/liveClass.js"), told = JSON.parse(document.querySelector("#live").textContent), c = told.find((x) => x.what === "open").details.classes.find((x) => x.students.some((s) => s.id === "satest003"));
+    await window.joined.onMyWay(alertsOf(studentsOf(c, told.filter((x) => x.what === "class" && x.details.cls === c.id).at(-1).details.value, window.joined.now()), [c])[0]);
+  });
+  await here.until((s) => s.some((x) => x.what === "seen"), "on my way");
+  await admin.query("insert into lessons (id, unit, title, version, unit_title) values ('u2-l6', 'U2', 'U2-L6', 'v1', 'Made up') on conflict (id) do nothing"); // only a published lesson has a Do Now
+  const change = await signInWithProvider("google", googleClaims("smoke-admin.a@testa.example.invalid", "admin.a@testa.example.invalid", "testa.example.invalid"));
+  const made = await (await fetch(`${SITE}/api/do-now/change`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${change.idToken}` }, body: JSON.stringify({ cls, lesson: "U2-L6", mode: "mix" }) })).json();
+  assert.ok(made.made, JSON.stringify(made)); await told("do-now", made.made, "the Do Now was switched");
   await new Promise((r) => setTimeout(r, 6000)); // more than twice as long as it waited before saying so
   assert.deepEqual(blocked.asked, ["/api/live/open", "/api/live/cant-connect"], "one call, and no polling");
   assert.deepEqual(here.asked, ["/api/live/open"], "a page that's connected makes no more calls");

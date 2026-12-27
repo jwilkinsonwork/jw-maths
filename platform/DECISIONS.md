@@ -396,7 +396,7 @@ What each level needs. Each rule belongs to a type of lesson section and is writ
 Firebase Realtime Database in Belgium, tested on emulators only. Today's `jw-maths-live` isn't touched. Built in four parts (J OKed part 1; each later part gets its own questions and plan first):
 1. **Who gets in and who's here:** the database's rules, "Opened lesson" and "Closed lesson", and clearing live data. Merged, and checked on ks-learn-dev, 26 Dec 2026.
 2. **Taught and absent:** noticing a lesson taught live, marking who's absent, and the attendance rule. Built 26 Dec 2026, on emulators.
-3. **The Live class view:** check-ins, answers, help, notepads and marking, leaving the lesson, screen lock, bring class, showing answers, Do Now switches. Built in three parts (J, 26 Dec 2026). 3a is built, on emulators.
+3. **The Live class view:** check-ins, answers, help, notepads and marking, leaving the lesson, screen lock, bring class, showing answers, Do Now switches. Built in three parts (J, 26 Dec 2026). 3a is merged. 3b is built, on emulators.
 4. **Live screens and shared boards,** with batched pen strokes.
 
 **How part 1 works** (agreed with J as 4 questions, 25 Dec 2026, with J's changes to the plan)
@@ -480,8 +480,8 @@ When and where the prompt is shown is for the screens (step 6). The server has i
 **How part 3 works: the Live class view** (J, 26 Dec 2026, as 12 questions with recommendations; J chose the label in question 2 and changed question 5)
 
 Split in three, each tested and merged before the next:
-- **3a. Seeing the class:** check-ins and statuses, answers, notepads, help requests, students who can't connect, "is viewing", picking classes. **Built 26 Dec 2026, on emulators.**
-- **3b. Controls:** lock, bring class, showing answers, "On my way", opening a student's notepad on their screen, Do Now switches.
+- **3a. Seeing the class:** check-ins and statuses, answers, notepads, help requests, students who can't connect, "is viewing", picking classes. **Built and merged 26 Dec 2026, on emulators.**
+- **3b. Controls:** lock, bring class, showing answers, "On my way", opening a student's notepad on their screen, Do Now switches. **Built 26 Dec 2026, on emulators.**
 - **3c. What's kept:** marking on notepads, exit ticket marks, leaving the lesson.
 
 The 12 answers. Anything not listed stays as today, including the ✕ on a help alert, which also tells the student they've been seen.
@@ -505,6 +505,19 @@ The 12 answers. Anything not listed stays as today, including the ✕ on a help 
 11. **Leaving the lesson** (3c) is recorded once. Today a lost reply can record it twice. The rest stays as today: off by default, school hours only, the same labels. Only the school admin can turn it on.
 12. **If the records database is down at midnight** (3c), only the marking that couldn't be saved is kept in the live database, until it's saved. It's the one exception to clearing everything at midnight.
 
+**Six more answers, for 3b** (J, 26 Dec 2026)
+1. **Which class a control goes to, when none is picked** (settled by J, 27 Dec 2026). This is for a teacher with several classes, and covers lock, bring class and showing answers. It replaces "nothing picked means all the classes they teach" for these. Viewing still starts with all of them.
+   - **It goes to a class without asking only when that class has 3 or more students in the lesson,** as in the "3 or more" rule for a taught lesson, and no other class does.
+   - **If no class has 3, or more than one does, the page asks which class.** It offers all of the teacher's classes, because the one they mean may not have logged in yet.
+   - **If nobody at all has the lesson open,** nothing is sent, and the teacher is told to pick a class first.
+   - A teacher with only one class is never asked.
+   - **Required test:** one 8X1 student has the lesson open at home, and the teacher presses Lock before 8X2 log in. It must ask, and not lock the 8X1 student. The same for showing an answer.
+2. **Two teachers with one class.** Either can unlock it for good, and both screens show the lock and how long it has been on. Today, the page that locked it locks it again within a minute.
+3. **"Lock the answers"** (voting closed) ends when a shown answer would, and is only for that class.
+4. **Shown answers for a "Live blocked" student** arrive with their next save. Hiding one reaches them the same way.
+5. **A lock that ended by itself because the teacher's laptop was closed** stays ended when it's opened again. Today it comes back, even hours later.
+6. **A control pressed while the teacher's own page is offline** fails straight away and is never sent late. The teacher sees a clear message that it didn't go through. Today it's sent whenever the connection comes back.
+
 Also in the plan J OKed: a control for a class goes to that class, and anything about one student goes only to that student. Marking is seen live, saved for good within seconds, and checked every minute for any that was missed.
 
 *How 3a was built*
@@ -515,7 +528,19 @@ Also in the plan J OKed: a control for a class goes to that class, and anything 
 - The teacher's page never downloads a whole class's answers or notepads. It reads one student's at a time, when they're opened. The rules enforce this.
 - While a saved copy is open on the teacher's screen, it's asked for again every 15 seconds.
 - A student who joins the class during the lesson appears on the teacher's list by themselves, usually at once and always within a minute.
-- **Nothing can write a control yet, teachers included.** 3b opens each one by name.
+
+*How 3b was built* (what each control does, how long it lasts and what the student sees are today's, unless listed here or in the answers above)
+- **The database's rules open each control by name,** only to someone who teaches that class, or to the school admin while they're shown as viewing. A leader, a student, a teacher of another class and another school are refused every one. A student can't see what's set for another student.
+- **When a shown answer ends is a database rule too:** the end of the school day, or midnight if that has passed or there's no school. A page can't choose another time.
+- **A student's page starts with no answers shown,** whatever is in their saved work, and shows only what the live lesson says. Today's page keeps shown answers in the saved work, so without this the 7pm student would have seen Q3.
+- **The school admin stays shown as viewing** in a class they've left locked, until it's unlocked. This follows from two agreed rules: the first class stays locked, and they have controls only while they're shown.
+- **The buttons on the lesson itself** (lock, bring class, show answers) work without a live screen open, as today. They don't count as a live screen when a lesson is noticed as taught.
+- **The server tells a class that its Do Now was switched,** so it works whichever screen the teacher switches it from.
+- **"Never sent late" is a database rule.** If the wifi goes just as a teacher presses, the browser keeps the press and sends it once it's back. The database refuses any control, unlocking and hiding included, that arrives more than 6 seconds after it was pressed. If the page doesn't yet know it's offline, the teacher is told within 8 seconds. Their screen then goes back to showing what's true.
+- **The message** names what they pressed, for example "Bring class didn't go through. Check the internet connection and try again." J agreed the wording (27 Dec 2026).
+- **Unlocking or hiding with no class picked** goes to the class where it's on, without asking, however many are in. If it's on in more than one, the rule above decides between them.
+- **"In the lesson"** is counted as for a taught lesson: a page that's connected now, or a student who's "Live blocked". If 3 or more of another class dropped out in the last 40 seconds, the page asks, because it may only be the wifi.
+- Locking a single student is built. Its button is on Live screens, which is part 4.
 
 **Required before switch-over** (J, 23 Dec 2026)
 - [x] **The import brings in today's default teacher permissions even if the permissions page was never saved.** Done 23 Dec 2026. Today, school 1's teachers then have "Manage students and sign-in codes" (`students`) and Mind the Gap minimums (`set:gap`); the import now gives them exactly those, and says so in its report. If the page has been saved, exactly what was saved is imported. Other schools have no defaults, as today. It needs `properties.json`, as every permission does.
