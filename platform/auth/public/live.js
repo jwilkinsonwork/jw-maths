@@ -38,11 +38,11 @@
 //   staff:    pick(classes), look({ cls, student, notepad }, tell) -> stop(), notepads({ cls, student })
 //   staff with the controls. Each arrives within a few seconds or not at all. If it doesn't, "not-sent" is told and it fails,
 //   with why: "not-connected", "nobody" or "view-only" (a leader). cls: one class or a list. None given: every class that's
-//   picked, or with none picked the one that has the lesson open. If two or more have, it fails with why "pick" and classes
-//   [{ id, name }]: ask which, then call it again with cls
+//   picked. With none picked: the one class with 3 or more students in the lesson. If none has, or more than one, it fails with
+//   why "pick" and classes [{ id, name }]: ask which, then call it again with cls
 //             lock(on, { cls, student }), bring({ sec, q, lab }, cls), show(question, on, cls), onMyWay(alert),
 //             openTheirs({ cls, student, k })
-import { cleanCheckIn, cantReach, isLocked, isLive, locksOf, notSent, shownOf, LOCK, GO, PAD } from "./liveClass.js";
+import { cleanCheckIn, cantReach, inLesson, isLocked, locksOf, notSent, shownOf, LIVE, LOCK, GO, PAD } from "./liveClass.js";
 
 const TIMES = {
   away: 60_000,      // back after this long (a lid opened, the wifi back): tell the server, which knows whether it's a new visit
@@ -336,20 +336,24 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, view
     if (!connected || those.some((c) => !c.value)) throw no("not-connected");
     return those;
   }
-  // The same for a control that may be meant for only one of several classes. With none picked, it's for the class that has the
-  // lesson open; if two or more have, the page has to ask which. isOn: taking something back (unlock, hide), so only where it's on
+  // The same for a control that may be meant for only one of several classes. With none picked, it goes to a class without asking
+  // only when that's the one class with 3 or more students in the lesson. Otherwise the page has to ask which: one student
+  // revising at home mustn't get what's meant for a class that hasn't logged in yet. If nobody's in the lesson at all, there's
+  // nothing to send. isOn: taking something back (unlock, hide), so only where it's on, and no question if that's one class
   async function aim(cls, also, isOn) {
     const all = reach(cls, also);
     if (cls !== undefined || ask.classes || all.length < 2) return all;
-    const open = new Set();
-    await Promise.all(all.map(async (c) => {
+    const could = isOn ? all.filter(isOn) : all;
+    if (isOn && could.length < 2) return could;
+    const t = now(), counts = await Promise.all(could.map(async (c) => {
       const [here, blocked] = view ? [c.fresh.here, c.fresh.blocked] : await Promise.all(["here", "blocked"].map(async (x) => (await get(ref(db, `${c.path}/${x}`))).val()));
-      if (isLive({ here, blocked }, now())) open.add(c);
+      return { c, here: inLesson({ here, blocked }, t), lately: inLesson({ here, blocked }, t, true) };
     }));
-    const could = isOn ? all.filter(isOn) : all, inIt = could.filter((c) => open.has(c)), those = inIt.length || !isOn ? inIt : could;
-    if (those.length > 1 && open.size > 1) throw no("pick", { classes: those.map(({ id, name }) => ({ id, name })) });
-    if (!those.length && !isOn) throw no("nobody");
-    return those;
+    // a class that dropped out a moment ago may be about to come back, so it still counts against another, but can't be chosen itself
+    const live = counts.filter((x) => x.lately >= LIVE);
+    if (live.length === 1 && live[0].here >= LIVE) return [live[0].c];
+    if (!isOn && !counts.some((x) => x.lately)) throw no("nobody");
+    throw no("pick", { classes: could.map(({ id, name }) => ({ id, name })) });
   }
 
   // A control arrives within a few seconds of being pressed or not at all, and the teacher is told if it didn't. what: which

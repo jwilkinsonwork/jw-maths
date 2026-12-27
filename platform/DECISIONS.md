@@ -506,7 +506,12 @@ The 12 answers. Anything not listed stays as today, including the ✕ on a help 
 12. **If the records database is down at midnight** (3c), only the marking that couldn't be saved is kept in the live database, until it's saved. It's the one exception to clearing everything at midnight.
 
 **Six more answers, for 3b** (J, 26 Dec 2026)
-1. **Which class a control goes to, when none is picked.** The page asks "which class?" only when two or more of the teacher's classes are live in that lesson. With one live, lock, bring class and showing answers go to that class without asking. (This replaces "nothing picked means all the classes they teach" for the controls. Viewing still starts with all of them.)
+1. **Which class a control goes to, when none is picked** (settled by J, 27 Dec 2026). This is for a teacher with several classes, and covers lock, bring class and showing answers. It replaces "nothing picked means all the classes they teach" for these. Viewing still starts with all of them.
+   - **It goes to a class without asking only when that class has 3 or more students in the lesson,** as in the "3 or more" rule for a taught lesson, and no other class does.
+   - **If no class has 3, or more than one does, the page asks which class.** It offers all of the teacher's classes, because the one they mean may not have logged in yet.
+   - **If nobody at all has the lesson open,** nothing is sent, and the teacher is told to pick a class first.
+   - A teacher with only one class is never asked.
+   - **Required test:** one 8X1 student has the lesson open at home, and the teacher presses Lock before 8X2 log in. It must ask, and not lock the 8X1 student. The same for showing an answer.
 2. **Two teachers with one class.** Either can unlock it for good, and both screens show the lock and how long it has been on. Today, the page that locked it locks it again within a minute.
 3. **"Lock the answers"** (voting closed) ends when a shown answer would, and is only for that class.
 4. **Shown answers for a "Live blocked" student** arrive with their next save. Hiding one reaches them the same way.
@@ -532,9 +537,9 @@ Also in the plan J OKed: a control for a class goes to that class, and anything 
 - **The buttons on the lesson itself** (lock, bring class, show answers) work without a live screen open, as today. They don't count as a live screen when a lesson is noticed as taught.
 - **The server tells a class that its Do Now was switched,** so it works whichever screen the teacher switches it from.
 - **"Never sent late" is a database rule.** If the wifi goes just as a teacher presses, the browser keeps the press and sends it once it's back. The database refuses any control, unlocking and hiding included, that arrives more than 6 seconds after it was pressed. If the page doesn't yet know it's offline, the teacher is told within 8 seconds. Their screen then goes back to showing what's true.
-- **The message** names what they pressed, for example "Bring class didn't go through. Check the internet connection and try again." The second sentence is today's. **The first is new wording for J to check.**
-- **Unlocking or hiding with no class picked** goes to the class where it's on, so the page asks only if it's on in two and two are live.
-- **A class counts as live** for 40 seconds after its last student drops out, so a moment without wifi doesn't send a control to the wrong class. "Live blocked" students count too.
+- **The message** names what they pressed, for example "Bring class didn't go through. Check the internet connection and try again." J agreed the wording (27 Dec 2026).
+- **Unlocking or hiding with no class picked** goes to the class where it's on, without asking, however many are in. If it's on in more than one, the rule above decides between them.
+- **"In the lesson"** is counted as for a taught lesson: a page that's connected now, or a student who's "Live blocked". If 3 or more of another class dropped out in the last 40 seconds, the page asks, because it may only be the wifi.
 - Locking a single student is built. Its button is on Live screens, which is part 4.
 
 **Required before switch-over** (J, 23 Dec 2026)
@@ -571,9 +576,6 @@ Open questions for J:
 4. Can adapted versions be shared within a school? (Across schools brings moderation and ownership problems, so not early on.)
 
 ## Open (not decided)
-- **Step 5 part 3b, which class a control goes to: two details to confirm** (26 Dec 2026). Each is built as recommended.
-  1. **None of the teacher's classes has the lesson open, and none is picked.** Nothing is sent, and the teacher is asked to pick a class first. A teacher with only one class isn't stopped. (Recommended: as built. Sending it to every class would show 8X2's answer to 8X1 later.)
-  2. **What counts as "live".** A class counts if even one student has the lesson open, so one 8X1 student revising at home makes the page ask during 8X2's lesson. If that student is the only one in, because 8X2 hasn't opened it yet, a control goes to 8X1 without asking. Picking 8X2 at the start avoids both. (Recommended: as built, and in step 6 the screen says which class each control went to.)
 - **Before the live project is used: an account for each scheduled job** (J, 26 Dec 2026). On ks-learn-dev the jobs ran as Google's default compute account, which has wide permissions over the project by default. Each job should get its own account, with only what it needs. Part 2 adds a third job.
 - **Once PostgreSQL is on ks-learn-dev: check the every-minute jobs' real work** (J, 26 Dec 2026). One removes the live passes of people whose access has changed. The other, from part 2, notices taught lessons.
 - **Teacher-adaptable lessons:** four questions for J, and the recommended approach to confirm. They're under "Ideas for later".

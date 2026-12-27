@@ -13,13 +13,14 @@
 //   shownOf        which answers are shown to a class now
 //   answeredOf     whose request for help has been seen ("On my way"), for alertsOf
 //   isLocked       whether this student's own screen is locked now
-//   isLive         whether a class has this lesson open now, for "Which class?"
+//   inLesson       how many of a class's students are in the lesson, for "Which class?"
 //   notSent        the words for a control that didn't go through
 const QUIET = 40;              // seconds without hearing from a page before it's "Not connected"
 export const QUIET_HIDDEN = 180; // the same for a page on another tab, as Live screens: the browser slows it to about one check-in a minute
 export const IDLE = 90;        // seconds without touching the lesson
 const FORGET = 3 * 3600e3;     // a student not heard from for this long isn't shown
 export const STUCK = 3;        // wrong answers in a row on one question
+export const LIVE = 3;         // this many students in the lesson, and a control can go to their class without asking which (as WITH_TEACHER in taught.js)
 
 // ---------- check-ins ----------
 
@@ -98,10 +99,16 @@ export function studentsOf(c, value, now) {
   return list.sort((a, b) => a.name.localeCompare(b.name));
 }
 
-// Whether anyone in the class has the lesson open: a page that's connected, or was within the last 40 seconds, so that a moment
-// without wifi doesn't make a class look empty; or a student who's "Live blocked". value: { here, blocked }
-export const isLive = (value, now) => Object.values(value?.here || {}).some((pages) => Object.values(pages).some((p) => !p.gone || now - p.gone < QUIET * 1000))
-  || Object.values(value?.blocked || {}).some((b) => !b.gone && now - b.at < FORGET);
+// How many of a class's students are in the lesson: those with a page connected now, and those who are "Live blocked". Counted as
+// taught.js counts them for "3 or more". lately: also those whose page dropped out in the last 40 seconds, which may only be a
+// moment without wifi. value: { here, blocked }
+export function inLesson(value, now, lately = false) {
+  const here = (p) => !p.gone || (lately && now - p.gone < QUIET * 1000);
+  return new Set([
+    ...Object.entries(value?.here || {}).filter(([, pages]) => Object.values(pages).some(here)).map(([id]) => id),
+    ...Object.entries(value?.blocked || {}).filter(([, b]) => !b.gone && now - b.at < FORGET).map(([id]) => id),
+  ]).size;
+}
 
 export function countsOf(students) {
   const n = { ok: 0, idle: 0, away: 0, gone: 0, blocked: 0, all: students.length };
