@@ -53,10 +53,22 @@ Subject-neutral platform (J, 26 Dec 2026). Long-term, SucceedEd will cover maths
 - **Levels are separate for each subject.** A student has both levels (`level` and `gap_level`) once for each subject they do.
 - **Tier is a label, and never part of a lesson ID.** A lesson can be Foundation, Higher or both. In a shared lesson, single questions or sections can be marked Higher-only, so a Foundation class doesn't see them. Each class has its tier, such as 11X1 Higher. A student can move between tiers and their history doesn't change. **Only the fields are built now:** nothing chooses or hides questions by tier yet.
 - **Combined and Separate science** work the same way.
-- **Lesson IDs: one format for every subject, maths included,** such as `MA-Y8-U5-L1`, `MA-Y7-U6-L1` and `SCI-Y7-U6-L1`. Nothing is renamed in today's system (`Code.gs`, `dist/`, the Drive files, the lessons chat's files), because current students depend on it. The new platform will use the new IDs, and the import will change each old ID to its new one at switch-over, so all history carries over. Question IDs inside lessons stay as they are. **Not to be built until J has read the report on it and said yes** (see "Open").
+- **Lesson IDs: one format for every subject, maths included,** such as `MA-Y8-U5-L1`, `MA-Y7-U6-L1` and `SCI-Y7-U6-L1`. Nothing is renamed in today's system (`Code.gs`, `dist/`, the Drive files, the lessons chat's files), because current students depend on it. The new platform will use the new IDs, and the import will change each old ID to its new one at switch-over, so all history carries over. Question IDs inside lessons stay as they are. **J read the report and said yes** (27 Dec 2026). It's built straight after part 3c, as its own pull request:
+  - One fixed list gives each old name and its new one. **The import stops, and saves nothing, if it meets a lesson name that isn't on the list.** It changes the names inside saved work, tests, Do Nows and settings as well.
+  - It must be built before the first real import, and the 129 Unit 5 Do Now questions with the wrong year's names must be corrected first.
+  - **An ID never changes.** If a `MA-Y10-U3-L2` lesson is later taught in Year 11, only its year label changes.
+  - **Students and teachers see "Unit 5, Lesson 1", alongside the lesson's title.** The full ID stays behind the scenes.
+  - Books already handed in stay as they were, with the old name printed in them. The published pages keep their file names.
+  - What the lessons chat changes is in `platform/auth/README.md`, "New lesson IDs".
 - **Later, not now** (the audit's list, each when it's needed): section types and what counts as complete; other kinds of answer (units, words, long answers); marks out of more than 1 (step 9); grades and level names; "5 in a row" and three question levels in Mind the Gap; the unit test plan (15 questions, 30 minutes, calculator from Year 10); settings for one subject; which subjects a leader, or a teacher of another subject, can see and change (before a second subject goes live); schools that buy only some subjects (step 7); saving virtual practicals.
 
-How the fixes were built, where the decisions left something open (the questions for J are under "Open"):
+**A student in more than one class for a subject** (J, 27 Dec 2026). Example: Student A is in 8X2 and the Maths group.
+1. **When the page can't tell which class a lesson is for,** it asks "Which class is this for?"
+2. **Both classes set the same lesson with different dates:** the student sees both. Mind the Gap checks the work once, at the earlier date.
+3. **Work done for the Maths group doesn't count towards 8X2's class-level rules:** "more than half have handed it in", and what its Do Now is made from.
+4. **The student's own completion shows in every class they're in,** because it's one piece of work. Student A's 8X2 teacher never sees a lesson they've finished as "Not started".
+
+How the fixes were built, where the decisions left something open:
 - **The class a lesson belongs to.** A student has one copy of each lesson, whichever classes they're in. It belongs to the class they last opened it for. If neither they nor the page has said, it's the class that has set it or been taught it, and after that the one they joined last. That class's settings, Do Now and live lesson apply, and the work is handed in to it.
 - **What each class sees.** Every class the student is in lists them, and judges the lesson by its own settings, so the same work can be complete for one class and not for the other. Complete stays complete, class by class.
 - **Mind the Gap** shows one subject at a time, and says how many topics are left in each. Changing a student's Mind the Gap level needs the subject to be named if they do more than one.
@@ -616,11 +628,9 @@ Open questions for J:
 4. Can adapted versions be shared within a school? (Across schools brings moderation and ownership problems, so not early on.)
 
 ## Open (not decided)
-- **A student in two classes for the same subject** (27 Dec 2026): three details J hasn't been asked about yet. Each is built as recommended. Example: Student A is in 8X2 and the Maths group.
-  1. *Opening a lesson when the page can't tell which class it's for.* The page asks "Which class is this for?" Their home page (step 6) lists lessons by class, so it should rarely come up.
-  2. *Both classes set the same lesson, due Friday and the Tuesday before.* Student A sees both dates. There's one copy of their work, so Mind the Gap checks it once, at the first date.
-  3. *Work they do for the Maths group.* It doesn't count towards 8X2's "more than half have handed it in", or towards what 8X2's Do Now is made from.
-- **New lesson IDs at switch-over** (27 Dec 2026): the format is decided (above). J is to read what refers to the old IDs, what the lessons chat would change, the cost and the risks, before any of it is built.
+- **Two details after J's answers on classes and IDs** (27 Dec 2026). Neither holds anything up yet.
+  1. *A class that asks for more.* Student A finishes a lesson for the Maths group, which needs half of Green, and hands it in. 8X2 needs all of Green. *Built:* Complete for the Maths group, and Incomplete in 8X2 with the hand-in date beside it, because each class keeps its own settings. *Recommend:* keep it.
+  2. *A lesson from another year.* 8X2's Do Now brings back a Year 7 question. "Unit 6, Lesson 1" would look like Year 8's own Unit 6, Lesson 1. *Recommend:* add the year only then: "Year 7, Unit 6, Lesson 1". Today's label does the same ("Y7 U6 L1"). Needed for the lesson ID pull request.
 - **Before the live project is used: an account for each scheduled job** (J, 26 Dec 2026). On ks-learn-dev the jobs ran as Google's default compute account, which has wide permissions over the project by default. Each job should get its own account, with only what it needs. Part 2 adds a third job.
 - **Once PostgreSQL is on ks-learn-dev: check the every-minute jobs' real work** (J, 26 Dec 2026). One removes the live passes of people whose access has changed. The other, from part 2, notices taught lessons.
 - **Teacher-adaptable lessons:** four questions for J, and the recommended approach to confirm. They're under "Ideas for later".

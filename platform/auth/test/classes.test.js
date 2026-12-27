@@ -206,6 +206,46 @@ test("the live view: in two classes that could be doing the lesson, the page ask
   await sql("insert into enrolments (school_id, student_id, class_id, from_at) values ('testa', $1, $2, now())", [s.id(AVA), group]);
 });
 
+test("one piece of work: what a student does for the maths group shows to their 8X2 teacher too, and is never \"Not started\" there", async () => {
+  s.at("2027-02-09T10:00:00Z");
+  const L = M(10), seen = async (n, lesson = L) => { const r = await s.ok("teacher", "/completion/class", { cls: s.c8, lessons: [lesson] }); return { ...r.students.find((x) => x.id === s.id(n)).lessons[lesson], counts: r.counts[lesson] }; };
+  await assert.rejects(s.ok("teacher", "/completion/class", { cls: group, lessons: [L] }), "8X2's teacher doesn't teach the group");
+  assert.equal((await seen(AVA)).status, "not-started");
+  // part of it, then all of it, always opened for the group
+  await s.ok(AVA, "/lesson/load", { lesson: L, cls: group });
+  await s.save(AVA, L, { ...EMERGING, green1: "1.", green2: "..", "practice green": "....." });
+  assert.equal((await seen(AVA)).status, "incomplete");
+  await s.save(AVA, L, EMERGING); await s.handIn(AVA, L, EMERGING);
+  assert.equal((await sql("select class_id from handins where student_id = $1 and lesson_id = $2", [s.id(AVA), L])).rows[0].class_id, group, "handed in to the group");
+  const done = await seen(AVA);
+  assert.deepEqual([done.status, !!done.completedAt, !!done.handedInAt, done.counts.complete], ["complete", true, true, 1]);
+  assert.deepEqual([(await status(AVA, L)).status, await inClass(group, AVA, L)], ["complete", "complete"], "the same as she and the group see");
+  assert.equal((await seen(BRAM)).status, "not-started", "Bram, in both, hasn't done any");
+  assert.ok((await s.ok("teacher", "/book/lessons", { student: s.id(AVA) })).rows.some((r) => r.lesson === L), "and it's in her book for them");
+  // 8X2 is taught it later: her teacher isn't asked why she never opened it, only about those who haven't
+  await sql("insert into taught (school_id, class_id, lesson_id, at, how) values ('testa', $1, $2, $3, 'live')", [s.c8, L, new Date(s.clock.now)]);
+  const asked = (await s.ok("teacher", "/taught/class", { cls: s.c8 })).asks.find((x) => x.lesson === L).students.map((x) => x.id);
+  assert.deepEqual([asked.includes(s.id(AVA)), asked.includes(s.id(CLEO))], [false, true]);
+  // it stays complete in 8X2 when she leaves the group
+  const leave = (n) => sql("update enrolments set until_at = $3 where student_id = $1 and class_id = $2 and until_at is null", [s.id(n), group, new Date(s.clock.now)]);
+  s.clock.now += 6e4; await leave(AVA);
+  assert.deepEqual(await seen(AVA), done);
+  // finished by the group's numbers and handed in, but 8X2 asks for more: Incomplete there, with the hand-in shown
+  const L2 = M(11);
+  await s.ok("admin", "/completion/settings/change", { cls: group, values: { doneGreen: 50 } });
+  await s.ok("admin", "/completion/settings/change", { cls: s.c8, values: { doneGreen: 100 } });
+  await s.ok(BRAM, "/lesson/load", { lesson: L2, cls: group });
+  const some = { ...EMERGING, green1: "11.", green2: "11.", "practice green": "111.." };
+  await s.save(BRAM, L2, some); await s.handIn(BRAM, L2, some);
+  const less = await seen(BRAM, L2);
+  assert.deepEqual([await inClass(group, BRAM, L2), less.status, !!less.handedInAt], ["complete", "incomplete", true]);
+  await leave(BRAM); // and out of the group, it's still not "Not started"
+  assert.equal((await seen(BRAM, L2)).status, "incomplete");
+  for (const cls of [group, s.c8]) await s.ok("admin", "/completion/settings/change", { cls, values: { doneGreen: null } });
+  assert.equal((await seen(BRAM, L2)).status, (await status(BRAM, L2)).status, "8X2's numbers back to the usual");
+  await sql("update enrolments set until_at = null where class_id = $1 and student_id = any($2)", [group, [s.id(AVA), s.id(BRAM)]]); // back in the group, for the tests below
+});
+
 test("moving tier: from 11X1 Higher to 11X2 Foundation, everything they've done stays as it was", async () => {
   s.at("2027-02-16T10:00:00Z");
   const x1 = (await sql("select id from classes where name = '11X1'")).rows[0].id, x2 = (await sql("insert into classes (school_id, name, subject, key_stage, year_group, academic_year, specification, tier) values ('testa', '11X2', 'maths', 4, 11, 2026, 'aqa-8300', 'foundation') returning id")).rows[0].id;

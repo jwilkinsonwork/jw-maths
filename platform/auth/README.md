@@ -45,6 +45,19 @@ Decisions: `platform/DECISIONS.md`, "26 Dec 2026: subject-neutral platform".
 - **An id is only a name,** up to 40 letters, digits and hyphens. The unit, its number, the lesson's place in it, the subject and the year are looked up (`lesson_info`).
 - Every report on a class gives `cls` as `{ id, name, subject, keyStage, yearGroup, specification, tier, scienceRoute }`. `specification` is `{ id, examBoard, name, code }`, or null below GCSE. Two classes can share a name, so a list has to show the subject too.
 
+## New lesson IDs
+Decisions: `platform/DECISIONS.md`, "Lesson IDs". **Agreed, and built straight after step 5 part 3c.** On the new platform, `U5-L1` becomes `MA-Y8-U5-L1`. Nothing on today's site changes.
+
+**What the lesson pages need** (lessons chat; for the new platform's pages, nothing on today's)
+- **Send the new ID to the server** in place of `L.id`, in every request. `platform/hosting/build_site.py` will put it on each page, beside `lesson-version`, with the unit's number and the lesson's number. The exact tags will be listed here once they're built.
+- **Use the new ID wherever the page compares lessons,** such as `state.dnSet.lesson` in the Do Now.
+- **Show "Unit 5, Lesson 1" alongside the lesson's title** wherever the page shows `L.id` today: about 19 places in `lesson.html`, including the first slide, the hand-in sheet and the printouts. Never show the full ID.
+- **Never work anything out from an ID.** Today `UNIT` in `lesson.html` reads the unit from the start of it, so every new ID would give "Unit". `pid` and `unitRank` in `home.js` drop the year and subject, so they'd take `SCI-Y7-U6-L1` for Year 8 maths's `U6-L1`.
+- **Link to lessons by the new address,** `/lessons/ma-y8-u5-l1`.
+- **Before the import:** correct the 129 Unit 5 Do Now questions that name the wrong year's lessons (the Year 7 names, under "The strengths record", below).
+- **Don't change** file names, `L.id` in the lesson files, question IDs, or the topic names in `gapMap` and the banks. The platform's loaders change those as they read them.
+- **Until the switch-over, don't publish a Year 7 lesson or another subject on today's site under a unit and lesson number that Year 8 maths already uses.** For the reason above, its home page would mix the two up.
+
 ## Saving and loading a lesson (step 4, part 1)
 Every request carries the sign-in header (`Authorization: Bearer <token>`). No name, code or school is sent.
 
@@ -344,6 +357,7 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm run smoke
 ## What the tests prove
 - **Any number of classes, in any subject** (`classes.test.js`): a student in 8X2, a maths group and a science class also called 8X2.
   - Each class keeps its own due date, settings, Do Now, "taught" and live view. The same work can be complete for one class and not the other.
+  - What a student does for the maths group shows to their 8X2 teacher too: a lesson they've finished is never "Not started" there, and the teacher isn't asked why they never opened it.
   - Levels, Mind the Gap, strengths, unit tests and the book are kept apart by subject.
   - The live lesson asks which class only when it could be more than one. The student's pass covers only the classes they've opened a lesson for, and goes when they leave one.
   - Moving from a Higher class to a Foundation one changes nothing they've done.
