@@ -54,8 +54,9 @@ const full = () => ({
   students: Object.fromEntries(["satest001", "satest002"].map((id) => [id, { answers: { at: Date.now(), data: "{}" }, notepad: { q1: { id: "aaaa11", at: Date.now(), data: "A", more: { aaaa11: { 0: { at: Date.now(), d: "A" } } } } }, screen: { "test-page-0001": { id: "aaaa11", at: Date.now(), on: Date.now(), data: "A", more: { aaaa11: { 0: { at: Date.now(), d: "A" } } } } } }])),
   wall: { [p.teacher.id]: { "test-look-0001": { what: "screens", at: Date.now() } } },
   open: Object.fromEntries(["satest001", "satest002"].map((id) => [id, { [p.teacher.id]: { "test-look-0001": { k: "q1", at: Date.now() } } }])),
-  class: { lock: { since: 1, at: Date.now() }, go: { sec: "s", q: "", lab: "Practice", at: 1 }, shown: { q1: { at: 1, until: 2 } }, doNow: 1 },
-  to: Object.fromEntries(["satest001", "satest002"].map((id) => [id, { lock: { on: true, at: 1 }, seen: 1, pad: { k: "q1", at: 1 } }])),
+  class: { lock: { since: 1, at: Date.now() }, go: { sec: "s", q: "", lab: "Practice", at: 1 }, shown: { q1: { at: 1, until: 2 } }, doNow: 1, board: { id: "board001", at: 1 } },
+  boards: { board001: { by: p.teacher.id, at: 1 } },
+  to: Object.fromEntries(["satest001", "satest002"].map((id) => [id, { lock: { on: true, at: 1 }, seen: 1, pad: { k: "q1", at: 1 }, board: { id: "board001", at: 1 } }])),
   marking: Object.fromEntries(["satest001", "satest002"].map((id) => [id, { exA0: { [p.teacher.id]: { ink: { id: "aaaa11", at: 1, data: "A", final: true, more: { aaaa11: { 0: { at: 1, d: "A" } } } }, label: "Exit ticket A1", mark: { v: "right", at: 1 } } } }])),
 });
 const work = (data = "{}") => ({ at: NOW, data }); // answers, as a page sends them
@@ -95,6 +96,7 @@ const READERS = {
   "open/satest001": ["ada", ...STAFF], "open/satest002": ["bram", ...STAFF], open: [], // which notepads teachers have open: each student only their own
   "students/satest002": ["bram", ...STAFF], "students/satest002/answers": ["bram", ...STAFF],
   "to/satest001": ["ada", ...STAFF], "to/satest001/lock": ["ada", ...STAFF], "to/satest001/seen": ["ada", ...STAFF], "to/satest002": ["bram", ...STAFF], to: STAFF,
+  boards: STAFF, "to/satest001/board": ["ada", ...STAFF], "class/board": ["ada", "bram", ...STAFF],
   class: ["ada", "bram", ...STAFF], "class/lock": ["ada", "bram", ...STAFF], "class/shown/q1": ["ada", "bram", ...STAFF],
   "marking/satest001": ["ada", ...STAFF], "marking/satest001/exA0": ["ada", ...STAFF], "marking/satest002": ["bram", ...STAFF], "marking/satest002/exA0": ["bram", ...STAFF],
   "": [], students: [], marking: [], // a whole class's work at once: nobody, so no page can download it by mistake
@@ -133,6 +135,7 @@ test("writing: a student changes only their own work, and nobody else can, their
 const CONTROLS = {
   "class/lock": { since: NOW, at: NOW }, "class/lock/at": NOW, "class/go": { sec: "practice", q: "", lab: "Practice", at: NOW }, "class/shown/q1": (x) => ({ at: NOW, until: x.until }), "class/shown/q9": (x) => ({ at: NOW, until: x.until }),
   "to/satest001/lock": { on: true, at: NOW }, "to/satest001/lock/at": NOW, "to/satest001/seen": 1700000000000, "to/satest001/pad": { k: "tp-gold-1", at: NOW },
+  "class/board": { id: "board002", at: NOW }, "to/satest001/board": { id: "board002", at: NOW }, "boards/board002": (x) => ({ by: x.id ?? "nobody", at: NOW, title: "Shares" }),
 };
 const withUntil = async (who) => { const pass = who.uid ? (await liveDb.ref(`${school}/pass/${who.uid}`).get()).val() : null; return { ...who, until: pass?.ends > Date.now() ? pass.ends : pass?.until ?? opened.teacher.live.until }; };
 const valueOf = (value, who) => (typeof value === "function" ? value(who) : value);

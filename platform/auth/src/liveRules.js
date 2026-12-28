@@ -43,6 +43,25 @@
 //        viewing/<staff>/<page>             a leader on a learning walk, or the school admin, looking at a class they don't teach
 //        screen/<staff>/<page>              one of the class's own teachers has a live screen open (Live class, Live screens, live
 //                                           answers or a shared board)
+//        boards/<board>                     the shared boards this class has been on today: { by, at, title, all, ended }. Its staff find an open one here
+//        class/board, to/<student>/board    which board to open, for the whole class or one student: { id, at }. The newest counts. off: they've
+//                                           been taken off that one
+//     boards/<lesson>/<board>/              one shared board, for students in up to 4 classes. After it has ended nobody can write on it, only the
+//                                           classes' staff can read it, and it goes at midnight like everything else
+//        cls/a, b, c, d                     its classes. Rules can't go through a list, so each has a place
+//        about                              { by, at, mode, bg, title, all, ended }. mode: "copy" (I do, you do) or "collab" (Work together). bg: the
+//                                           slide behind it. all: it's for the whole class, so students who join late put themselves on it
+//        who/<student>                      who's on it: { cls, at }. off: taken off. up: when they were called to the board (false: sent back).
+//                                           wiped: when a teacher cleared their writing, so their page clears its copy
+//        t/<staff>                          what a teacher has written for everyone, and their grids, tables and paper, as public/ink.js writes it
+//        p/<student>/<staff>                what a teacher has written on that student's board only
+//        s/<student>                        what a student has written on their own board. Working together, everyone on it sees these
+//        c/<student>                        what a student has written while called to the board. Everyone on it sees these
+//        here/<student>                     their page has it open: { at, shut (they've closed it), hidden (they're on another tab), gone }
+//        on/<staff>                         the same for a teacher's page, so that students can be told when it stops updating: { at, hidden }
+//        eyes/<look>                        a teacher or leader has it on their screen: { by, at }, as wall/ above. Students' writing goes every
+//                                           1.5 seconds while there's one, and otherwise when they stop
+//        look/<student>/<look>              and has this student's board opened: it goes near real time
 //   unsaved/<school>/<student>/<day>/<class>/<lesson>/<notepad>/<staff>   marking that isn't in PostgreSQL yet: when it was written. The
 //                                           teacher's page has to write this with every piece of marking; the server takes it away once
 //                                           it's saved. Nobody reads it
@@ -76,6 +95,7 @@ const text = (longest) => `newData.isString() && newData.val().length <= ${longe
 const pageId = "$page.matches(/^[A-Za-z0-9-]{8,64}$/)";
 const no = { ".validate": false };
 const yes = "newData.val() === true", now = "newData.val() === now", bool = "newData.isBoolean()", time = "newData.isNumber() && newData.val() >= 0";
+const boardId = "newData.isString() && newData.val().matches(/^[a-z0-9]{8,24}$/)";
 const digits = (which) => `newData.isString() && newData.val().matches(/^[${which}]{0,200}$/)`; // one for each question
 // work the student sends whole. Over the limit, the page says only that there's too much, and their saved copy is shown instead
 const oneOf = "((newData.hasChild('data') && !newData.hasChild('long')) || (newData.hasChild('long') && !newData.hasChild('data')))";
@@ -120,10 +140,63 @@ const staffPage = (may) => ({ $staff: { $page: {
 // "I have this open", from one of the class's staff: in their own name only
 const looking = `(${seen}) && ${pass}.child('staff').val() === $staff`, lookId = "$look.matches(/^[A-Za-z0-9-]{8,64}$/)";
 
+// ---------- shared boards ----------
+
+const SLOTS = ["a", "b", "c", "d"], upTo = (n, x = "newData") => `${x}${".parent()".repeat(n)}`;
+const board = (up) => upTo(up, "data"); // the board as it was before this, from a place that many levels below it
+const staffId = `${pass}.child('staff').val()`, shownIn = (c) => `${at}.child('live/' + ${c} + '/' + $lesson + '/viewing/' + ${staffId}).exists()`;
+// c: a class. Has its controls, or may only look at it, as above
+const runs = (c) => `(${pass}.child('run/' + ${c}).val() === true && (${pass}.child('watch/' + ${c}).val() !== true || ${shownIn(c)}))`;
+const looksAt = (c) => `(${pass}.child('watch/' + ${c}).val() === true ? ${shownIn(c)} : ${pass}.child('run/' + ${c}).val() === true)`;
+const slot = (b, k) => `${b}.child('cls/${k}')`;
+// A board can hold two classes, and only someone who has the controls for all of them can write on it or change it. Any of their staff can look
+const runsAll = (b) => SLOTS.map((k) => `(!${slot(b, k)}.exists() || ${runs(`${slot(b, k)}.val()`)})`).join(" && ");
+const looksAtAny = (up) => `${good} && (${SLOTS.map((k) => `(${slot(board(up), k)}.exists() && ${looksAt(`${slot(board(up), k)}.val()`)})`).join(" || ")})`;
+// a student who's on it: nobody has taken them off, and they're still in the class they were put on it with
+const itsMe = "auth.uid === 'stu_' + $student", open = (up) => `!${board(up)}.child('about/ended').exists()`;
+const place = (up, me) => `${board(up)}.child('who/' + ${me})`;
+const wasOn = (up, me = "auth.uid.replace('stu_', '')") => `${good} && ${place(up, me)}.child('off').val() !== true && ${pass}.child('in/' + ${place(up, me)}.child('cls').val()).val() === true`;
+const isOn = (up) => `${wasOn(up)} && ${open(up)}`, mine = (up) => `${itsMe} && ${wasOn(up, "$student")} && ${open(up)}`;
+// The same as press() above, for a control on a board. up: how many levels below the day this is. cls: the class it was pressed in
+const justNow = (up, cls) => { const x = `${upTo(up)}.child('live/' + ${cls} + '/' + $lesson + '/pressed/' + ${staffId}).val()`; return `${x} > now - ${LATE} && ${x} < now + ${LATE}`; };
+const same = "newData.val() === data.val()", nowOr = `${now} || ${same}`;
+// writing on a board, by the one person whose place it is
+const layer = (whose, more = {}) => ({ ".validate": `${whose} && newData.hasChildren(['id', 'at', 'data'])`, ...ink(95000, () => now, more) });
+const theirs = `$staff === ${staffId}`;
+const eye = (up) => ({ ".write": looksAtAny(up), ".validate": `${lookId} && newData.hasChildren(['by', 'at'])`, by: { ".validate": `newData.val() === ${staffId}` }, at: { ".validate": now }, $other: no });
+
+const boards = { $lesson: { $board: {
+  ".read": looksAtAny(0),
+  ".write": `${good} && newData.child('cls/a').exists() && !data.child('about/ended').exists() && ${runsAll("data")} && ${runsAll("newData")}`,
+  ".validate": "$board.matches(/^[a-z0-9]{8,24}$/) && newData.hasChildren(['about', 'cls'])",
+  cls: { $k: { ".validate": `$k.matches(/^[a-d]$/) && newData.isString() && newData.val().length <= 36 && (!data.exists() || ${same})` } },
+  about: { ".read": wasOn(1), ".validate": `newData.hasChildren(['by', 'at', 'mode']) && ${justNow(4, "newData.parent().child('cls/a').val()")}`,
+    by: { ".validate": `data.exists() ? ${same} : newData.val() === ${staffId}` }, at: { ".validate": `data.exists() ? ${same} : ${now}` },
+    mode: { ".validate": "newData.isString() && newData.val().matches(/^(copy|collab)$/)" },
+    bg: { ".validate": text(40) }, title: { ".validate": text(60) }, all: { ".validate": yes }, ended: { ".validate": now }, $other: no },
+  who: { $student: { ".read": `${good} && ${itsMe}`,
+    // a student who joins late puts themselves on a board that's for the whole class, unless they've been taken off it
+    ".write": `${good} && ${itsMe} && !data.exists() && ${board(2)}.child('about/all').val() === true && ${open(2)} && ${pass}.child('in/' + newData.child('cls').val()).val() === true`,
+    ".validate": `newData.hasChildren(['cls', 'at']) && (${itsMe} || (${justNow(5, "newData.child('cls').val()")}))`,
+    // one of the board's classes, and this student has had the lesson open in it today
+    cls: { ".validate": `${same} || ((${SLOTS.map((k) => `newData.val() === ${upTo(3)}.child('cls/${k}').val()`).join(" || ")}) && ${at}.child('live/' + newData.val() + '/' + $lesson + '/here/' + $student).exists())` },
+    at: { ".validate": nowOr }, off: { ".validate": bool }, up: { ".validate": `newData.val() === false || (!(${itsMe}) && (${nowOr}))` }, wiped: { ".validate": nowOr }, $other: no } },
+  t: { ".read": isOn(1), $staff: layer(theirs) },
+  p: { $student: { ".read": mine(2), $staff: layer(`${theirs} && ${upTo(3)}.child('who/' + $student).exists()`) } },
+  s: { ".read": `${isOn(1)} && ${board(1)}.child('about/mode').val() === 'collab'`, $student: { ".read": mine(2), ".write": mine(2), ...layer(itsMe) } },
+  c: { ".read": isOn(1), $student: { ".write": `${mine(2)} && ${place(2, "$student")}.child('up').isNumber()`, ...layer(itsMe) } },
+  here: { $student: { ".write": mine(2), ".validate": `${itsMe} && newData.hasChild('at')`, at: { ".validate": now }, shut: { ".validate": yes }, hidden: { ".validate": yes }, gone: { ".validate": now }, $other: no } },
+  on: { ".read": isOn(1), $staff: { ".validate": `${theirs} && newData.hasChild('at')`, at: { ".validate": now }, hidden: { ".validate": yes }, $other: no } },
+  eyes: { ".read": isOn(1), $look: eye(2) },
+  look: { $student: { ".read": mine(2), $look: eye(3) } },
+  $other: no,
+} } };
+
 export const rules = {
   ".read": false,
   ".write": false,
-  schools: { $school: { $day: { live: { $class: { $lesson: {
+  ".write": false,
+  schools: { $school: { $day: { boards, live: { $class: { $lesson: {
     here: { ".read": seen, $student: { ".read": me, $page: {
       ".write": me,
       ".validate": `${pageId} && newData.hasChild('at')`,
@@ -175,12 +248,15 @@ export const rules = {
       lock: control(2, { since: `${now} || newData.val() === data.val()`, at: `${now} && (newData.parent().child('since').val() === now || data.val() > now - ${LOCK})` }),
       go: control(2, { sec: text(16), q: text(60), lab: text(80), at: now }, ["lab", "at"]),
       shown: { $q: control(3, { at: now, until: stays }, undefined, "$q.length <= 60 && ") },
+      board: control(2, { id: boardId, at: now }),
     },
     to: { ".read": seen, $student: { ".read": me,
       lock: control(3, { on: bool, at: now }),
       seen: { ".write": press(3), ".validate": "newData.isNumber() && newData.val() <= now + 60000" },
       pad: control(3, { k: text(60), at: now }),
+      board: control(3, { id: boardId, at: now, off: yes }, ["id", "at"]),
     } },
+    boards: { ".read": seen, $board: control(2, { by: `data.exists() ? ${same} : (newData.val() === ${staffId} || newData.val() === ${at}.child('boards/' + $lesson + '/' + $board + '/about/by').val())`, at: `${now} || newData.val() === data.val()`, title: text(60), all: yes, ended: now }, ["by", "at"]) },
     marking: { $student: { ".read": either(me, run, watching), $place: { $staff: {
       ".write": `${myMarking} && ${kept}`,
       ".validate": "$student.matches(/^s[a-z0-9]{8}$/) && $place.length <= 180",
