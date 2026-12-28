@@ -1,0 +1,111 @@
+// Measures what live writing costs, on the live database's emulator with Firebase's own library: `npm run measure`.
+// A made-up class of 30, all writing and scrolling without a pause. Real time, four scenes at once: about 3 minutes.
+import { writeFileSync } from "node:fs";
+import { fork } from "node:child_process";
+import { initializeApp, deleteApp } from "firebase/app";
+import * as fb from "firebase/database";
+import { counter, TLS } from "./count.js";
+import { writing, between, PEN, scrolling } from "./writing.js";
+import { pack } from "./wire.js";
+
+const PORT = Number((process.env.FIREBASE_DATABASE_EMULATOR_HOST || "127.0.0.1:9000").split(":")[1]);
+delete process.env.FIREBASE_DATABASE_EMULATOR_HOST; // or Firebase's library goes straight there, past the counter
+const SECONDS = Number(process.env.SECONDS || 30), WARM = 4;
+const NS = `measure-${process.pid}`;
+const BASE = "schools/testa/2026-12-28/live/5d2f0c1e-7a34-4c55-9b0e-2f6d1c8a9b10/MA-Y8-U5-L1"; // as long as a real path
+const student = (i) => `s${(i * 7919 + 104729).toString(36).padStart(9, "k")}`;
+const rest = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const say = (...a) => console.log(...a);
+
+const pens = Array.from({ length: 31 }, (_, i) => writing(SECONDS + WARM + 5, { seed: i + 1 }));
+const board = writing(SECONDS + WARM + 5, { seed: 99, wide: 1600, gap: 70, size: 34, w: 5, colour: "#0B5D2A" });
+const points = (w) => w.reduce((n, s) => n + s.pts.length / 4, 0) / (SECONDS + WARM + 5);
+
+const scrolls = pens.map((_, i) => scrolling(i + 1, SECONDS + WARM + 5));
+
+let apps = 0;
+const client = (c) => { const app = initializeApp({ apiKey: "x", projectId: "demo-succeeded" }, `m${apps++}`), db = fb.getDatabase(app, `http://127.0.0.1:${c.port}?ns=${NS}`); return { app, db, set: (p, v) => fb.set(fb.ref(db, `${BASE}/${p}`), v), update: (p, v) => fb.update(fb.ref(db, `${BASE}/${p}`), v), hear: (p) => fb.onChildAdded(fb.ref(db, `${BASE}/${p}`), () => {}), value: (p) => fb.onValue(fb.ref(db, `${BASE}/${p}`), () => {}), leave: () => deleteApp(app) }; };
+
+// today's page: the line being drawn, the finished stroke again, where they've scrolled to, and "still here" once a second
+function today(c, i, { every, path = "s", scroll = true, pen = pens[i], padEvery = 150, hb = true }) {
+  const base = `${path}/${student(i)}`; let cur = -1, seq = 0, sent = 0, lastPad = 0, lastY = -1; const finished = [];
+  return (a, b, t) => {
+    for (const p of between(pen, a, b)) {
+      const pts = p.s.pts, ch = { p: [], q: [], t: Math.round(pts[4 * p.to - 1] - pts[3]), at: Date.now() };
+      for (let k = p.from; k < p.to; k++) { ch.p.push(pts[4 * k], pts[4 * k + 1]); ch.q.push(pts[4 * k + 2]); }
+      if (cur !== p.n) { cur = p.n; seq = 0; c.set(`${base}/cur`, { id: p.n, k: "tp-gold-1", c: p.s.c, w: p.s.w, ch: { 0: ch } }); } else c.update(`${base}/cur/ch`, { [seq]: ch });
+      seq++;
+      if (p.ended) { c.set(`${base}/cur`, null); const s = { c: p.s.c, w: p.s.w, p: [], q: [] }; for (let k = 0; k < pts.length; k += 4) { s.p.push(pts[k], pts[k + 1]); s.q.push(pts[k + 2]); } finished.push(JSON.stringify(PEN.tidy(s))); }
+    }
+    if (finished.length > sent && t - lastPad >= padEvery) { lastPad = t; const up = {}; for (; sent < finished.length; sent++) up[`np/tp-gold-1/s/${sent}`] = finished[sent]; c.update(base, up); }
+    if (scroll) { const y = scrolls[i](t); if (y !== lastY) { lastY = y; c.set(`${base}/v`, JSON.stringify({ w: 1366, h: 768, y, sec: "practice", np: "tp-gold-1", npy: 0, away: false, a: { p: [2, 1, 4, 0], r: 88 }, ts: Date.now() })); } }
+    if (hb && Math.floor(b / 1000) !== Math.floor(a / 1000)) c.set(`${base}/hb`, Date.now());
+  };
+}
+// part 4's: one write holding everything since the last. Scrolling: where it is and how fast ("now", for dead reckoning), or its path ("path", for replay)
+function batched(c, i, { path = "ink", scroll = "now", pen = pens[i], timing = true }) {
+  const base = `${path}/${student(i)}`; let n = 0, lastY = 0;
+  return (a, b) => {
+    const p = between(pen, a, b), y = scrolls[i](b), out = {};
+    if (p.length) out.i = pack(p, { timing });
+    if (scroll && y !== lastY) { const v = Math.round((y - scrolls[i](b - 100)) * 10); out.v = scroll === "now" ? `${y},${v},2.1.4.0,88` : `2.1.4.0,88,${Array.from({ length: Math.round((b - a) / 100) }, (_, k) => scrolls[i](a + 100 * (k + 1))).join(",")}`; lastY = y; }
+    if (out.i || out.v) { out.at = Math.round(b); c.set(`${base}/${n++}`, out); }
+  };
+}
+
+// runs a scene. people: [{ c, every, tick }]
+async function scene(name, make) {
+  await fetch(`http://127.0.0.1:${PORT}/.json?ns=${NS}`, { method: "DELETE" });
+  const S = await counter(PORT), T = await counter(PORT), kids = Array.from({ length: 30 }, () => client(S)), teacher = client(T);
+  const people = make({ kids, teacher }); await rest(1500);
+  let writes = 0; for (const c of [...kids, teacher]) for (const k of ["set", "update"]) { const f = c[k]; c[k] = (...x) => { writes++; return f(...x); }; }
+  const t0 = performance.now(), timers = []; let on = true;
+  people.forEach((p, k) => { let last = 0; const go = () => { if (!on) return; const now = performance.now() - t0; p.tick(last, now, now); last = now; timers[k] = setTimeout(go, Math.max(0, p.every - (performance.now() - t0 - now))); }; timers[k] = setTimeout(go, Math.random() * p.every); });
+  await rest(WARM * 1000); const a = { s: S.now(), t: T.now(), w: writes, at: performance.now() };
+  await rest(SECONDS * 1000); const b = { s: S.now(), t: T.now(), w: writes, at: performance.now() };
+  on = false; timers.forEach(clearTimeout); await Promise.all([...kids, teacher].map((c) => c.leave())); S.stop(); T.stop();
+  const s = (b.at - a.at) / 1000, per = (x, k) => (b[x][k] - a[x][k]) / s;
+  const flow = (x) => ({ up: per(x, "up") + TLS * per(x, "upMsgs"), down: per(x, "down") + TLS * per(x, "downMsgs"), downMsgs: per(x, "downMsgs") });
+  const kidsAll = flow("s"), t = flow("t"), out = { name, writes: (b.w - a.w) / s, written: kidsAll.up + t.up, teacher: t, student: { up: kidsAll.up / 30, down: kidsAll.down / 30 }, download: kidsAll.down + t.down, messages: kidsAll.downMsgs + t.downMsgs };
+  return out;
+}
+
+const SLOW = 1500, hz = (n) => 1000 / n;
+const hearAll = (c, path = "ink", n = 30) => { for (let i = 0; i < n; i++) c.hear(`${path}/${student(i)}`); };
+const wall = ({ kids, teacher }, { every = SLOW, open, scroll, timing } = {}) => { hearAll(teacher); return kids.map((c, i) => ({ every: open && i === 7 ? open : every, tick: batched(c, i, { scroll, timing }) })); };
+const oneToMany = ({ kids, teacher }, every) => { kids.forEach((c) => c.hear(`board/${student(30)}`)); return [{ every, tick: batched(teacher, 30, { path: "board", scroll: false, pen: board }) }]; };
+const together = ({ kids, teacher }, every, writers = 30) => { [...kids, teacher].forEach((c) => hearAll(c, "board", writers)); return kids.slice(0, writers).map((c, i) => ({ every, tick: batched(c, i, { path: "board", scroll: false }) })); };
+const SCENES = {
+  "today: Live screens, 30 writing and scrolling, one open": ({ kids, teacher }) => { for (let i = 0; i < 30; i++) teacher.value(`s/${student(i)}`); return kids.map((c, i) => ({ every: i === 7 ? 50 : 120, tick: today(c, i, {}) })); },
+  "today: the teacher's board to 30": ({ kids, teacher }) => { kids.forEach((c) => c.value(`b/${student(30)}`)); return [{ every: 60, tick: today(teacher, 30, { path: "b", scroll: false, pen: board, hb: false }) }]; },
+  "today: a board all 30 write on": ({ kids, teacher }) => { for (const c of [...kids, teacher]) for (let i = 0; i < 30; i++) c.value(`b/${student(i)}`); return kids.map((c, i) => ({ every: 60, tick: today(c, i, { path: "b", scroll: false, hb: false }) })); },
+  "Live screens: everyone every 1.5 s": (x) => wall(x),
+  "Live screens: every 1.5 s, no timing on the points": (x) => wall(x, { timing: false }),
+  "Live screens: every 1.5 s, sending the scroll's path": (x) => wall(x, { scroll: "path" }),
+  "Live screens: every 1.5 s, one open at 4 a second": (x) => wall(x, { open: hz(4) }),
+  "Live screens: every 1.5 s, one open at 8 a second": (x) => wall(x, { open: hz(8) }),
+  "Live screens: every 1.5 s, one open at 20 a second": (x) => wall(x, { open: hz(20) }),
+  "Live screens: everyone 4 times a second": (x) => wall(x, { every: hz(4) }),
+  "the teacher's board to 30, 4 a second": (x) => oneToMany(x, hz(4)),
+  "the teacher's board to 30, 8 a second": (x) => oneToMany(x, hz(8)),
+  "the teacher's board to 30, 16 a second": (x) => oneToMany(x, hz(16)),
+  "one notepad, teacher and student both writing, 4 a second": ({ kids, teacher }) => { teacher.hear(`ink/${student(0)}`); kids[0].hear(`ink/${student(30)}`); return [{ every: hz(4), tick: batched(kids[0], 0, { scroll: "now" }) }, { every: hz(4), tick: batched(teacher, 30, { scroll: false }) }]; },
+  "one notepad, teacher and student both writing, 8 a second": ({ kids, teacher }) => { teacher.hear(`ink/${student(0)}`); kids[0].hear(`ink/${student(30)}`); return [{ every: hz(8), tick: batched(kids[0], 0, { scroll: "now" }) }, { every: hz(8), tick: batched(teacher, 30, { scroll: false }) }]; },
+  "a board all 30 write on, every 1.5 s": (x) => together(x, SLOW),
+  "a board all 30 write on, once a second": (x) => together(x, 1000),
+  "a board all 30 write on, 4 a second": (x) => together(x, hz(4)),
+  "a board 5 write on, 4 a second": (x) => together(x, hz(4), 5),
+};
+const names = Object.keys(SCENES);
+if (process.send) process.on("message", async (name) => { process.send(await scene(name, SCENES[name])); });
+else {
+  say(`Each writer: ${points(pens[0]).toFixed(0)} points a second, pen down ${Math.round(pens[0].penDown * 100)}% of the time. ${SECONDS} s each.\n`);
+  const left = names.filter((n) => !process.argv[2] || n.includes(process.argv[2])).map((n) => [n, names.indexOf(n)]), done = [];
+  await Promise.all(Array.from({ length: 4 }, () => new Promise((ok) => {
+    const next = () => { const x = left.shift(); if (!x) return ok(); const w = fork(new URL(import.meta.url).pathname); w.on("message", (r) => { done[x[1]] = r; w.kill(); next(); }); w.send(x[0]); };
+    next();
+  })));
+  for (const r of done) if (r) say(`${r.name}\n   ${r.writes.toFixed(1)} writes/s, ${(r.written / 1000).toFixed(1)} KB/s sent, ${(r.download / 1000).toFixed(1)} KB/s downloaded in all (${r.messages.toFixed(0)} messages/s). Teacher down ${(r.teacher.down / 1000).toFixed(1)}, up ${(r.teacher.up / 1000).toFixed(1)}; each student down ${(r.student.down / 1000).toFixed(2)}, up ${(r.student.up / 1000).toFixed(2)} KB/s`);
+  if (!process.argv[2]) writeFileSync(new URL("./results.json", import.meta.url), `${JSON.stringify(done, null, 1)}\n`);
+  process.exit(0);
+}

@@ -446,18 +446,18 @@ Firebase Realtime Database in Belgium, tested on emulators only. Today's `jw-mat
 **Pen strokes use two speeds** (J, 27 Dec 2026). This replaces "every 1–2 s for all".
 - **Near real time for what someone is actually watching:** the student the teacher has opened large, and the teacher's own board shown to the class.
 - **Every 1–2 seconds for everything else,** including the grid of thumbnails on Live screens.
-- **To do in part 4:** measure the real bandwidth and writes a second with a simulated class of 30 all writing, for both speeds. Report the classes for each database, and the estimated download cost for each school for a year.
-- **How many times a second "near real time" means isn't settled.** The working figure is 4. If the measurements don't clearly support it, ask J, with a recommendation.
-- The sums so far, for a class of 30 all writing without a pause, against about 1,000 writes a second for each database. Part 4's measurements replace them:
+- **How many times a second "near real time" means isn't settled.** The working figure is 4. Part 4's measurements don't clearly support it, so it's a question for J, with a recommendation (see "Open").
+- **Measured** (28 Dec 2026) with a made-up class of 30 all writing and scrolling without a pause, against about 1,000 writes a second for each database. This replaces the sums of 27 December:
 
   | How often | Writes a second for each class | Classes at once on one database |
   |---|---|---|
-  | Everyone every 1.5 s (the old rule; J's sum) | 20 | 50 |
-  | Everyone every 1.5 s, and the teacher's board 4 times a second | 24 | 41 |
-  | **The same, and the one student opened large 4 times a second (the new rule)** | 27 | 36 |
-  | Everyone 4 times a second | 120 | 8 |
+  | Everyone every 1.5 s | 20 | 50 |
+  | The same, with one student opened large and the teacher's board, 4 times a second | 27 | 37 |
+  | The same, 8 times a second | 32 | 30 |
+  | Everyone 4 times a second | 111 | 8 |
+  | Today's speeds | 391 | 2 |
 
-  These are ceilings. Check-ins and answers also use some of the limit, and the load test (step 8) will measure it.
+  About £230 to £250 a year for each school's downloads. These are worst cases. Check-ins and answers also use some of the limit, and the load test (step 8) will measure it. Everything measured, and what was assumed, is in `platform/plans/step-5-part-4.md`.
 
 **Decided for part 4, before it's built** (J, 28 Dec 2026)
 - **An open notepad counts as watched.** While a teacher has a student's notepad open, both directions are near real time: the student's writing reaches the teacher, and the teacher's marking and feedback reach the student, as they write. (Parts 3a and 3c don't do this yet: a student's notepad is sent 1.8 seconds after they stop, and marking at most 2.5 times a second. Part 4 brings both in line.)
