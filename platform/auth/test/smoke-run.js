@@ -252,6 +252,19 @@ test("a live lesson in real browsers, through the deployed function: the teacher
   assert.deepEqual(await frames(teacher, "looking"), [10, 20, 14, 26, 18, 30]);
   await here.p.evaluate(() => { window.joined.pen("exA0"); window.joined.notepad("exA0", () => ({ t: "in a real browser", s: [window.line] }), "Practice · Q1"); });
   await teacher.p.evaluate(() => window.looking.close());
+  // Live screens: the student's page starts sending where they are and what's on it, and it's played back on the teacher's. Then the notepads wall
+  await here.p.evaluate(() => {
+    window.at = { w: innerWidth, h: innerHeight, y: 0, sec: "practice", np: "", npy: 0, away: false, a: { p: [0, 1], r: 40 } }; window.state = { sec: "practice", q1: { v: "12" }, name: "never sent" };
+    window.joined.screen({ view: () => window.at, work: () => window.state });
+  });
+  const wall = (go, x) => teacher.p.evaluate(({ go, ...x }) => new Promise((ok, no) => { const t0 = performance.now(), test = new Function("f", `return ${go}`), step = (t) => { const f = window.wall.frame({ cls: x.cls, student: "satest003" }, t); if (f && test(f)) return ok(f); if (t - t0 > 15000) return no(new Error(`${go}: ${JSON.stringify(f)}`)); requestAnimationFrame(step); }; requestAnimationFrame(step); }), { go, cls, ...x });
+  await teacher.p.evaluate(({ cls }) => { window.wall = window.joined.screens(() => {}); window.wall.large({ cls, student: "satest003" }); }, { cls });
+  const shown = await wall("f.view && f.pads.exA0"); assert.deepEqual([shown.view.sec, shown.work, shown.pads.exA0.t], ["practice", { sec: "practice", q1: { v: "12" } }, "in a real browser"]);
+  await here.p.evaluate(async () => { for (let y = 0; y <= 600; y += 60) { window.at = { ...window.at, y }; window.joined.moved(); await new Promise((r) => setTimeout(r, 50)); } });
+  assert.ok((await wall("f.view.y > 0 && f.view.y < 600")).view.y, "seen on its way"); await wall("f.view.y === 600");
+  await teacher.p.evaluate(() => { window.wall.close(); window.wall = window.joined.notepadsWall(() => {}); });
+  await here.p.evaluate(() => { window.doing.npl = { k: "exA0", at: Date.now() }; window.joined.changed(); });
+  assert.equal((await wall("f.page")).page.t, "in a real browser"); await teacher.p.evaluate(() => window.wall.close());
   // the teacher's controls: lock, bring class, show an answer, "On my way", open their notepad, and the Do Now
   const control = (go) => teacher.p.evaluate(go, { cls }), told = (what, details, why) => here.until((s) => JSON.stringify(s.filter((x) => x.what === what).at(-1)?.details) === JSON.stringify(details), why);
   await control(({ cls }) => window.joined.lock(true, { cls })); await told("lock", true, "locked");

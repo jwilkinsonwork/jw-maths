@@ -8,6 +8,7 @@ import { counter, TLS } from "./count.js";
 import { writing, between, PEN, scrolling } from "./writing.js";
 import { pack } from "./wire.js";
 import { inkWriter } from "../public/ink.js";
+import { screenWriter } from "../public/liveScreens.js";
 
 const PORT = Number((process.env.FIREBASE_DATABASE_EMULATOR_HOST || "127.0.0.1:9000").split(":")[1]);
 delete process.env.FIREBASE_DATABASE_EMULATOR_HOST; // or Firebase's library goes straight there, past the counter
@@ -71,6 +72,32 @@ function built(c, i, { where, stamp, pen = pens[i] }) {
   };
 }
 
+// Live screens as built (part 4b): a student writing in a notepad and scrolling. Their notepad and their screen go in one write. quiet: they do nothing
+function onScreen(c, i, { quiet = false, pen = pens[i] } = {}) {
+  const me = `students/${student(i)}`, where = { screen: `${me}/screen/3f1c9a77-0b1e-4d52-8f0e-6a1b2c3d4e5f`, pad: `${me}/notepad/tp-gold-1` }, page = { s: [] }, at = fb.serverTimestamp();
+  // a made-up student's work: 40 answers
+  const work = { sec: "practice", ...Object.fromEntries(Array.from({ length: 40 }, (_, k) => [`wd${k}`, { v: String(k * 7), ok: k % 3 > 0, n: 1 }])) };
+  let clock = 0, cur = null, first = true, y = 0, answered = 0;
+  const w = inkWriter({ now: () => clock }), s = screenWriter({ now: () => clock, work: () => work, view: () => ({ w: 1366, h: 768, y, sec: "practice", np: "tp-gold-1", npy: 0, away: false, a: { p: [2, 1, 4, 0], r: 88 } }) });
+  return (a, b) => {
+    let changed = first, worked = first; first = false;
+    if (!quiet) {
+      for (const p of between(pen, a, b)) {
+        const pts = p.s.pts; cur ||= { c: p.s.c, w: p.s.w, p: [], q: [] };
+        for (let k = p.from; k < p.to; k++) { cur.p.push(pts[4 * k], pts[4 * k + 1]); cur.q.push(pts[4 * k + 2]); w.pen(cur, pts[4 * k + 3]); }
+        if (p.ended) { page.s.push(PEN.tidy(cur)); w.pen(null); cur = null; changed = true; }
+      }
+      for (clock = Math.ceil(a / 50) * 50; clock <= b; clock += 50) if (Math.round(scrolls[i](clock)) !== y) { y = Math.round(scrolls[i](clock)); s.moved(); }
+      if (b - answered > 20_000) { answered = b; work[`wd${Math.floor(b) % 40}`] = { v: String(Math.floor(b)), ok: true, n: 2 }; clock = b; s.worked(); worked = true; }
+    }
+    clock = b;
+    const out = {}, add = (to, x, more) => { if (x) out[x.d ? `${to}/more/${x.id}/${x.n}` : to] = x.d ? { at, d: x.d } : { id: x.id, at, data: x.data, ...more }; };
+    add(where.pad, w.next(() => page, { changed }), { label: "Practice · Gold Q1" }); add(where.screen, s.next({ changed: worked }));
+    const is = Object.entries(out);
+    if (!is.length) c.set(`${where.screen}/on`, at); else if (is.length === 1) c.set(...is[0]); else c.update("", out);
+  };
+}
+
 // runs a scene. people: [{ c, every, tick }]
 async function scene(name, make) {
   await fetch(`http://127.0.0.1:${PORT}/.json?ns=${NS}`, { method: "DELETE" });
@@ -91,6 +118,7 @@ async function scene(name, make) {
 const SLOW = 1500, hz = (n) => 1000 / n;
 const hearAll = (c, path = "ink", n = 30) => { for (let i = 0; i < n; i++) c.hear(`${path}/${student(i)}`); };
 const wall = ({ kids, teacher }, { every = SLOW, open, scroll, timing } = {}) => { hearAll(teacher); return kids.map((c, i) => ({ every: open && i === 7 ? open : every, tick: batched(c, i, { scroll, timing }) })); };
+const screens = ({ kids, teacher }, { open, quiet } = {}) => { for (let i = 0; i < 30; i++) for (const x of ["screen/3f1c9a77-0b1e-4d52-8f0e-6a1b2c3d4e5f", "notepad"]) teacher.value(`students/${student(i)}/${x}`); return kids.map((c, i) => ({ every: open && i === 7 ? open : SLOW, tick: onScreen(c, i, { quiet }) })); };
 const oneToMany = ({ kids, teacher }, every) => { kids.forEach((c) => c.hear(`board/${student(30)}`)); return [{ every, tick: batched(teacher, 30, { path: "board", scroll: false, pen: board }) }]; };
 const together = ({ kids, teacher }, every, writers = 30) => { [...kids, teacher].forEach((c) => hearAll(c, "board", writers)); return kids.slice(0, writers).map((c, i) => ({ every, tick: batched(c, i, { path: "board", scroll: false }) })); };
 const SCENES = {
@@ -110,6 +138,9 @@ const SCENES = {
   "one notepad, teacher and student both writing, 4 a second": ({ kids, teacher }) => { teacher.hear(`ink/${student(0)}`); kids[0].hear(`ink/${student(30)}`); return [{ every: hz(4), tick: batched(kids[0], 0, { scroll: "now" }) }, { every: hz(4), tick: batched(teacher, 30, { scroll: false }) }]; },
   "one notepad, teacher and student both writing, 8 a second": ({ kids, teacher }) => { teacher.hear(`ink/${student(0)}`); kids[0].hear(`ink/${student(30)}`); return [{ every: hz(8), tick: batched(kids[0], 0, { scroll: "now" }) }, { every: hz(8), tick: batched(teacher, 30, { scroll: false }) }]; },
   "as built: one notepad, teacher and student both writing, 8 a second": ({ kids, teacher }) => { const his = `students/${student(0)}/notepad/tp-gold-1`, marks = `marking/${student(0)}/tp-gold-1/${student(30)}/ink`; teacher.hear(his); kids[0].hear(marks); return [{ every: hz(8), tick: built(kids[0], 0, { where: his }) }, { every: hz(8), tick: built(teacher, 30, { where: marks, stamp: `unsaved/${student(0)}/tp-gold-1` }) }]; },
+  "Live screens as built: everyone every 1.5 s": (x) => screens(x),
+  "Live screens as built: one opened large, 8 a second": (x) => screens(x, { open: hz(8) }),
+  "Live screens as built: 30 students doing nothing": (x) => screens(x, { quiet: true }),
   "a board all 30 write on, every 1.5 s": (x) => together(x, SLOW),
   "a board all 30 write on, once a second": (x) => together(x, 1000),
   "a board all 30 write on, 4 a second": (x) => together(x, hz(4)),
