@@ -726,7 +726,9 @@ Nothing here is built yet. Each step's inventory and plan must cover its list.
 - *What minifying does (a fact, not a decision):* it makes copying harder, but anyone can still tidy the code up and work through it. So answers, keys and rules that matter stay on the server, as now. The readable originals are also in this public repo until it goes private.
 
 **The switch-over (step 10)**
-- **Once lessons are served from Firebase Hosting on J's domain, GitHub Pages is switched off.**
+- **Once lessons are served from Firebase Hosting on J's domain, both public copies of today's site go off when the 2-week read-only fallback ends** (J, 28 Dec 2026):
+  - GitHub Pages (`jwilkinsonwork.github.io/jw-maths/`);
+  - the old Firebase copy of the lesson pages (`jw-maths-live.web.app/pages/`).
 
 ## Before the first school uses it (J, 28 Dec 2026)
 Not code. These are J's to arrange:
@@ -775,9 +777,6 @@ Open questions for J:
 - **Once PostgreSQL is on ks-learn-dev: check the every-minute jobs' real work** (J, 26 Dec 2026). One removes the live passes of people whose access has changed. Another, from part 2, notices taught lessons. The third, from part 3c, saves any marking that a teacher's page didn't.
 - **Teacher-adaptable lessons:** four questions for J, and the recommended approach to confirm. They're under "Ideas for later".
 - **How the old files leave Drive** (books, handwriting, lesson saves): to agree before that part is built.
-- **Switching off GitHub Pages: two details** (28 Dec 2026). The decision is under "Requirements for later steps".
-  - **When:** on switch-over day, or after the 2-week read-only fallback? The GitHub copy of today's site stops working when it goes off.
-  - **The other public copy:** today's lesson pages are also at `jw-maths-live.web.app/pages/`, which the fallback needs. Does that copy go too, once the fallback ends?
 - **Work from before the switch-over.** Nothing due before it is checked for Mind the Gap or strengths until J decides (J, 25 Dec 2026: leave for the switch-over planning). When the old lesson saves are moved, they'd be judged once by the new rules, at the level each student has then. Until they're moved, those lessons show as "unknown".
 - Product name and domain (FigurEd: trademark and domain check).
 - **Cover teachers** (J, 26 Dec 2026; decide in step 6, build nothing before then). It replaces "supply staff without a school account" (21 Dec 2026). Today only staff with an account in the school's own Google Workspace or Microsoft tenant can sign in, and a teacher sees only their own classes. Two routes to decide:
