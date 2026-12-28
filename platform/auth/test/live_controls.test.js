@@ -545,7 +545,7 @@ test("the lesson's own buttons (view: false): the controls work, no live screen 
   await until(() => slides.last("class", c8), "in");
   await slides.lock(true); await is(ada, true, "locked");
   await slides.show("q3"); await until(() => answersOn(ada).includes("q3"), "shown");
-  assert.deepEqual([await value(at(c8, "screen")), Object.keys(sees(slides)).sort()], [null, ["class", "to"]]);
+  assert.deepEqual([await value(at(c8, "screen")), Object.keys(sees(slides)).sort()], [null, ["boards", "class", "to"]]); // boards: only which are open, for "Back to the board"
   assert.doesNotMatch(JSON.stringify(slides.said), /Explore/);
   // the school admin, in a class they don't teach: shown as viewing all the same
   const [head, teacher] = [await join("head", { classes: [c8], view: false }), await staff("teacher", c8)];

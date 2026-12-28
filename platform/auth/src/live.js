@@ -62,6 +62,12 @@ export function makeLive({ database, url, wait = 3000, rest = 30_000 }) {
   const placesOf = async (school, day, person) => Object.entries((await read(`${folder(school, day)}/places/${person}`)) || {})
     .flatMap(([cls, lessons]) => Object.keys(lessons).map((lesson) => lessonAt(school, day, cls, lesson)));
 
+  // the shared boards a class has been on in that lesson today: [the board's path]. at: the lesson's path
+  const boardsAt = async (at) => {
+    const [cls, lesson] = at.split("/").slice(-2), home = at.slice(0, -`/live/${cls}/${lesson}`.length);
+    return Object.keys((await read(`${at}/boards`)) || {}).map((id) => `${home}/boards/${lesson}/${id}`);
+  };
+
   return {
     url,
     lessonAt,
@@ -136,9 +142,14 @@ export function makeLive({ database, url, wait = 3000, rest = 30_000 }) {
     // says the person is there, because a page that's been cut off can't clear it itself. Their work stays until midnight.
     async removePasses(passes) {
       await write(Object.fromEntries(passes.map((p) => [`${folder(p.school_id, p.day)}/pass/${p.uid}`, null])));
-      const places = (await Promise.all(passes.map(async (p) => (await placesOf(p.school_id, p.day, p.person))
-        .flatMap((at) => [...["here", "doing", "blocked", "viewing", "screen", "wall"].map((what) => `${at}/${what}/${p.person}`), `${at}/students/${p.person}/screen`])))).flat();
-      if (places.length) await write(Object.fromEntries(places.map((at) => [at, null])));
+      const out = {};
+      await Promise.all(passes.map(async (p) => {
+        const places = await placesOf(p.school_id, p.day, p.person);
+        for (const at of places) for (const what of [...["here", "doing", "blocked", "viewing", "screen", "wall"].map((what) => `${what}/${p.person}`), `students/${p.person}/screen`]) out[`${at}/${what}`] = null;
+        // on a shared board a student has gone, and a teacher's page has stopped
+        for (const board of (await Promise.all(places.map(boardsAt))).flat()) out[p.uid.startsWith("stu_") ? `${board}/here/${p.person}/gone` : `${board}/on/${p.person}`] = p.uid.startsWith("stu_") ? Date.now() : null;
+      }));
+      if (Object.keys(out).length) await write(out);
     },
 
     // everything from before today, in every school, but for marking that couldn't be saved. One school's failure doesn't stop the others, but is still reported
@@ -162,16 +173,17 @@ export function makeLive({ database, url, wait = 3000, rest = 30_000 }) {
       return cleared;
     },
 
-    // Call these after the database rows are gone, as with files.js. Steps 6 and 7 call them. Whatever part 4 of step 5
-    // stores about a student outside these places must be added here.
+    // Call these after the database rows are gone, as with files.js. Steps 6 and 7 call them. Whatever is stored about a
+    // student outside these places must be added here.
     async deleteStudentLive(school, student) {
       if (!/^s[a-z0-9]{8}$/.test(student || "")) throw new Error("Which student's live data?");
       folder(school, "2000-01-01"); // a real school id
       for (const [day, schools] of Object.entries((await read("days")) || {})) {
         if (!schools[school]) continue;
-        const places = await placesOf(school, day, student);
+        const places = await placesOf(school, day, student), boards = (await Promise.all(places.map(boardsAt))).flat();
         await write(Object.fromEntries([`${folder(school, day)}/pass/stu_${student}`, `${folder(school, day)}/places/${student}`,
-          ...places.flatMap((at) => ["here", "doing", "blocked", "students", "to", "marking", "open"].map((what) => `${at}/${what}/${student}`))].map((at) => [at, null])));
+          ...places.flatMap((at) => ["here", "doing", "blocked", "students", "to", "marking", "open"].map((what) => `${at}/${what}/${student}`)),
+          ...boards.flatMap((at) => ["who", "here", "look", "p", "c", "s"].map((what) => `${at}/${what}/${student}`))].map((at) => [at, null])));
       }
       await write({ [`unsaved/${school}/${student}`]: null, [`kept/${school}/${student}`]: null });
     },

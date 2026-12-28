@@ -9,6 +9,7 @@ import { writing, between, PEN, scrolling } from "./writing.js";
 import { pack } from "./wire.js";
 import { inkWriter } from "../public/ink.js";
 import { screenWriter } from "../public/liveScreens.js";
+import { makeBoards } from "../public/liveBoards.js";
 
 const PORT = Number((process.env.FIREBASE_DATABASE_EMULATOR_HOST || "127.0.0.1:9000").split(":")[1]);
 delete process.env.FIREBASE_DATABASE_EMULATOR_HOST; // or Firebase's library goes straight there, past the counter
@@ -98,16 +99,44 @@ function onScreen(c, i, { quiet = false, pen = pens[i] } = {}) {
   };
 }
 
+// a shared board as built (part 4c): public/liveBoards.js itself, on 31 pages. writers: how many students write. teach: whether the teacher does
+let sent = 0;
+function boardPage(c, i, on) {
+  const cls = BASE.split("/")[4], path = BASE, teacher = i === 30, given = { id: cls, name: "8X2", path, may: "run", value: {}, students: Array.from({ length: 30 }, (_, k) => ({ id: student(k), name: `Student ${k}` })) };
+  const count = (fn) => (...x) => { sent++; return fn(...x); }, fire = { ...fb, set: count(fb.set), update: count(fb.update) };
+  return makeBoards({ fire, T: { warn: 4000, dead: 8000, rest: 1800, watching: 150_000, again: 15_000, names: 1e9 }, page: `measure-page-${i}`, on, ofPage: (fn) => fn(), quietly: (p) => p.catch(() => {}), no: (why) => new Error(why), hidden: () => false, now: Date.now, near: () => 125, far: () => 1500,
+    latest: () => given.value, reach: () => [given], aim: async () => [given], press: (what, go) => (...x) => go({ at: Date.now() }, ...x), db: () => c.db, me: () => student(i), student: () => !teacher, connected: () => true, classOf: () => given, nameOf: (_, id) => id, names() {}, withBoard: () => given,
+    sendTo: (p, those, what) => fire.update(fb.ref(c.db), what), also: async () => [given], signIn() {}, release() {} });
+}
+const drawing = (B, pen, to = () => {}) => { let cur = null; return (a, b) => {
+  for (const p of between(pen, a, b)) {
+    cur ||= { c: p.s.c, w: p.s.w, p: [], q: [] };
+    for (let k = p.from; k < p.to; k++) { cur.p.push(p.s.pts[4 * k], p.s.pts[4 * k + 1]); cur.q.push(p.s.pts[4 * k + 2]); }
+    B.pen(cur);
+    if (p.ended) { B.pen(); B.write([...B.strokes(), PEN.tidy(cur)]); cur = null; }
+  }
+  to();
+}; };
+async function onBoard({ kids, teacher }, { mode = "copy", writers = 0, teach = true, view = false }) {
+  await Promise.all(kids.map((c, i) => c.set(`here/${student(i)}/test-page-0001`, { at: 1 })));
+  const boards = new Map(), pages = kids.map((c, i) => boardPage(c, i, (what, B) => { if (what === "board" && B) boards.set(i, B); })), T = await boardPage(teacher, 30, () => {}).staff.startBoard({ mode });
+  pages.forEach((x) => x.pointed({ id: T.id, at: 1 }));
+  while (boards.size < 30) await rest(50);
+  if (view) T.view(student(7));
+  const seen = (B) => { let n = 0; return () => { if (n++ % 15 === 0) B.frame(performance.now()); }; }; // what has come is drawn 4 times a second: enough to keep up, for 31 pages on one computer
+  return [...kids.map((c, i) => ({ every: 16, tick: i < writers ? drawing(boards.get(i), pens[i], seen(boards.get(i))) : seen(boards.get(i)) })), { every: 16, tick: teach ? drawing(T, board, seen(T)) : seen(T) }];
+}
+
 // runs a scene. people: [{ c, every, tick }]
 async function scene(name, make) {
   await fetch(`http://127.0.0.1:${PORT}/.json?ns=${NS}`, { method: "DELETE" });
   const S = await counter(PORT), T = await counter(PORT), kids = Array.from({ length: 30 }, () => client(S)), teacher = client(T);
-  const people = make({ kids, teacher }); await rest(1500);
+  const people = await make({ kids, teacher }); await rest(1500);
   let writes = 0; for (const c of [...kids, teacher]) for (const k of ["set", "update"]) { const f = c[k]; c[k] = (...x) => { writes++; return f(...x); }; }
   const t0 = performance.now(), timers = []; let on = true;
   people.forEach((p, k) => { let last = 0; const go = () => { if (!on) return; const now = performance.now() - t0; p.tick(last, now, now); last = now; timers[k] = setTimeout(go, Math.max(0, p.every - (performance.now() - t0 - now))); }; timers[k] = setTimeout(go, Math.random() * p.every); });
-  await rest(WARM * 1000); const a = { s: S.now(), t: T.now(), w: writes, at: performance.now() };
-  await rest(SECONDS * 1000); const b = { s: S.now(), t: T.now(), w: writes, at: performance.now() };
+  await rest(WARM * 1000); const a = { s: S.now(), t: T.now(), w: writes + sent, at: performance.now() };
+  await rest(SECONDS * 1000); const b = { s: S.now(), t: T.now(), w: writes + sent, at: performance.now() };
   on = false; timers.forEach(clearTimeout); await Promise.all([...kids, teacher].map((c) => c.leave())); S.stop(); T.stop();
   const s = (b.at - a.at) / 1000, per = (x, k) => (b[x][k] - a[x][k]) / s;
   const flow = (x) => ({ up: per(x, "up") + TLS * per(x, "upMsgs"), down: per(x, "down") + TLS * per(x, "downMsgs"), downMsgs: per(x, "downMsgs") });
@@ -141,6 +170,11 @@ const SCENES = {
   "Live screens as built: everyone every 1.5 s": (x) => screens(x),
   "Live screens as built: one opened large, 8 a second": (x) => screens(x, { open: hz(8) }),
   "Live screens as built: 30 students doing nothing": (x) => screens(x, { quiet: true }),
+  "a shared board as built: the teacher writing, 30 students watching": (x) => onBoard(x, {}),
+  "a shared board as built: I do, you do, everyone writing, one student's opened": (x) => onBoard(x, { writers: 30, view: true }),
+  "a shared board as built: Work together, all 30 students writing, and the teacher": (x) => onBoard(x, { mode: "collab", writers: 30 }),
+  "a shared board as built: Work together, 5 students writing, and the teacher": (x) => onBoard(x, { mode: "collab", writers: 5 }),
+  "a shared board as built: nobody writing": (x) => onBoard(x, { teach: false }),
   "a board all 30 write on, every 1.5 s": (x) => together(x, SLOW),
   "a board all 30 write on, once a second": (x) => together(x, 1000),
   "a board all 30 write on, 4 a second": (x) => together(x, hz(4)),

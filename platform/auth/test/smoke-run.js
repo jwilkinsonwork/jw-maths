@@ -277,6 +277,19 @@ test("a live lesson in real browsers, through the deployed function: the teacher
   await blocked.p.fill("#work", "more work"); await blocked.p.click("#save");
   await blocked.until((s) => s.filter((x) => x.what === "shown").at(-1).details.q3, "Q3's answer, with the blocked student's next save");
   await control(({ cls }) => window.joined.show("q3", false, cls)); await told("shown", {}, "and hidden");
+  // a shared board: it opens on the student's screen, and each sees the other's line while it's being drawn. The blocked student can't be put on one
+  assert.equal(await control(({ cls }) => window.joined.startBoard({ students: [{ cls, student: "satest004" }] }).catch((e) => e.why)), "not-here");
+  await control(async ({ cls }) => { window.board = await window.joined.startBoard({ students: [{ cls, student: "satest003" }], title: "Shares" }); });
+  const theirBoard = (s) => s.filter((x) => x.what === "board").at(-1)?.details;
+  assert.equal(theirBoard(await here.until(theirBoard, "the board on their screen")).is.heading.title, "Your teacher's board");
+  const midLine = (who) => who.p.evaluate(() => new Promise((ok, no) => { const t0 = performance.now(), go = (t) => { const l = window.board.frame(t).layers.find((x) => x.line); if (l) return ok(l.line.p); if (t - t0 > 5000) return no(new Error("never drawn")); requestAnimationFrame(go); }; requestAnimationFrame(go); }));
+  for (const [writer, watcher] of [[teacher, here], [here, teacher]]) {
+    await writer.p.evaluate(() => { window.line = { c: "#0B5D2A", w: 4, p: [100, 200, 140, 260, 180, 300], q: [20, 21, 22] }; window.board.pen(window.line); });
+    assert.deepEqual(await midLine(watcher), [100, 200, 140, 260, 180, 300]);
+    await writer.p.evaluate(() => { window.board.pen(); window.board.write([...window.board.strokes(), window.line]); });
+  }
+  await control(() => window.board.up("satest003")); await here.until((s) => s.filter((x) => x.what === "board-is").at(-1)?.details.up, "called to the board");
+  await control(() => window.board.end()); await here.until((s) => theirBoard(s) === null, "and it closes");
   // marking their notepad: the student has it at once, and PostgreSQL within seconds. It isn't handed in, so ✗ asks first
   const marking = (s) => s.filter((x) => x.what === "marking").at(-1)?.details, stored = async () => (await admin.query("select ink, verdict from notepad_marking where student_id = 'satest003' and lesson_id = 'MA-Y8-U2-L6'")).rows[0];
   const asks = () => teacher.p.evaluate(() => { const e = new Event("beforeunload", { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented; });

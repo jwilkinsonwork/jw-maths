@@ -162,10 +162,10 @@
   let token = null;
   auth.onIdTokenChanged(async (user) => { token = user ? await user.getIdToken() : null; }); // ready for when the page closes
   const leaving = (path, body) => fetch(path, { method: "POST", keepalive: true, headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify(body) });
-  // window.doing: what a lesson page would say it's doing. window.joined: what joinLive gives back. Both are for the smoke test
+  // window.doing: what a lesson page would say it's doing. window.joined: what joinLive gives back. window.board: the shared board they're on. For the smoke test
   window.doing = { vis: "visible", focus: true, idle: 0, sec: "Do Now", r: "0", w: "0" };
   document.getElementById("join").addEventListener("click", async () => { window.joined = await joinLive({ fire, app, post: call, leaving, lesson: document.getElementById("lesson").value,
-    classes: document.getElementById("classes").value ? document.getElementById("classes").value.split(",") : undefined, checkIn: () => window.doing, on: say, times: patience ? { patience } : {} }); });
+    classes: document.getElementById("classes").value ? document.getElementById("classes").value.split(",") : undefined, checkIn: () => window.doing, on: (what, details) => { if (what === "board") window.board = details; say(what, details); }, times: patience ? { patience } : {} }); });
   document.getElementById("check").addEventListener("click", async () => say("checked", (await checkConnection({ fire, app, post: call, patience })).last));
 
   document.getElementById("me").addEventListener("click", async () => show("School site", await call("/api/me")));

@@ -165,7 +165,9 @@ export const shownOf = (cls, now) => Object.fromEntries(Object.entries(cls?.show
 // what: the control, as joinLive's "not-sent" gives it, or "do-now" for a Do Now switch the server couldn't be asked for.
 // why: "nobody" when several classes could be meant, none is picked and none has the lesson open
 const CONTROL = { lock: "The lock", unlock: "The unlock", bring: "Bring class", show: "Showing that answer", hide: "Hiding that answer", "lock-answers": "Locking the answers",
-  "unlock-answers": "Unlocking the answers", "on-my-way": "“On my way”", notepad: "Opening that notepad", "do-now": "The Do Now switch" };
+  "unlock-answers": "Unlocking the answers", "on-my-way": "“On my way”", notepad: "Opening that notepad", "do-now": "The Do Now switch",
+  board: "Starting the board", "board-add": "Adding students to the board", "board-off": "Taking them off the board", "board-up": "Changing who's at the board", "board-mode": "Changing how the board works",
+  "board-wipe": "Clearing their writing", "board-end": "Closing the board" };
 export const notSent = (what, why) => `${CONTROL[what]} didn't go through. ${why === "nobody" ? "None of your classes has this lesson open. Pick a class first." : "Check the internet connection and try again."}`;
 
 export const answeredOf = (value) => Object.fromEntries(Object.entries(value?.to || {}).filter(([, x]) => x.seen).map(([id, x]) => [id, x.seen]));
