@@ -79,18 +79,18 @@ export function statusOf(s, now) {
 export const cantReach = (value, id) => !!value?.blocked?.[id] && !Object.values(value.here?.[id] || {}).some((p) => !p.gone);
 
 // c: one of the classes /live/open gave. value: what joinLive says is in it. now: the live database's time (joinLive's now()).
-// -> [{ id, name, cls, status, label, ...the check-in, at, left, blocked, right, wrong, untried, stuck: [question numbers, from 0] }]
+// -> [{ id, name, cls, status, label, page (which of their open pages this is), ...the check-in, at, left, blocked, right, wrong, untried, stuck: [question numbers, from 0] }]
 // Only students who have opened the lesson, by name. With it open on two devices, the one they used last counts.
 export function studentsOf(c, value, now) {
   const list = [];
   for (const st of c.students) {
     const pages = Object.entries(value?.here?.[st.id] || {}).filter(([page]) => value.doing?.[st.id]?.[page])
-      .map(([page, h]) => ({ h, d: value.doing[st.id][page] }))
+      .map(([page, h]) => ({ page, h, d: value.doing[st.id][page] }))
       .sort((a, b) => !!a.h.gone - !!b.h.gone || b.d.at - a.d.at);
     const cant = cantReach(value, st.id) && value.blocked[st.id], p = pages[0];
     let s;
     if (cant) s = { ...readCheckIn({ focus: true }), at: cant.at, left: cant.gone || 0, blocked: true };
-    else if (p) { const d = readCheckIn(p.d); s = { ...d, idle: d.idle + Math.max(0, p.h.at - p.d.at) / 1000, at: Math.max(p.h.at, p.d.at), left: p.h.gone || 0, blocked: false }; }
+    else if (p) { const d = readCheckIn(p.d); s = { ...d, page: p.page, idle: d.idle + Math.max(0, p.h.at - p.d.at) / 1000, at: Math.max(p.h.at, p.d.at), left: p.h.gone || 0, blocked: false }; }
     if (!s || now - s.at > FORGET) continue;
     const [status, label] = statusOf(s, now), n = (k) => [...s.r].filter((x) => x === k).length;
     list.push({ id: st.id, name: st.name, cls: c.id, status, label, ...s, right: n("1"), wrong: n("2"), untried: n("0"),

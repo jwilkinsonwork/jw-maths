@@ -35,7 +35,7 @@ Today's live sign-in (Code.gs) and the root `firebase.json` are untouched: this 
 - `src/marking.js`: teachers' marking on notepads, and ✓ and ✗ on exit tickets; `src/leaving.js`: leaving the lesson (step 5, part 3c; below).
 - `src/files.js`: Cloud Storage, one folder per school. `storage.rules` closes it to everyone but server code.
 - `public/index.html`: a plain test page that works on the emulator only. Its wording is a placeholder.
-- `public/live.js`: joining a live lesson from a page, for the lesson pages to copy. `public/liveClass.js`: what the Live class shows, worked out from the live data (statuses, counts, alerts). `public/marking.js`: what a notepad's marking adds up to; `public/ink.js`: writing that travels and is drawn as it's written (step 5, part 4a; below). The server uses both. `public/leaving.js`: noticing that a student has left.
+- `public/live.js`: joining a live lesson from a page, for the lesson pages to copy. `public/liveClass.js`: what the Live class shows, worked out from the live data (statuses, counts, alerts). `public/marking.js`: what a notepad's marking adds up to; `public/ink.js`: writing that travels and is drawn as it's written (step 5, part 4a; below). The server uses both. `public/liveScreens.js`: Live screens, the Grid and the notepads wall (part 4b; below). `public/leaving.js`: noticing that a student has left.
 - `test/`: the tests below.
 
 ## Classes and subjects
@@ -369,9 +369,9 @@ Decisions: `platform/DECISIONS.md`, "Part 3c".
 - **For step 6's screens:** the switch (`offtab`, in `/live/settings`) and the list. `lid` is shown apart and not counted, as today.
 
 ## Writing as it's written (step 5, part 4a)
-Decisions: `platform/DECISIONS.md`, "Pen strokes use two speeds" and "How part 4a works". Notepads and marking use it now. Live screens (4b) and boards (4c) will use the same code.
+Decisions: `platform/DECISIONS.md`, "Pen strokes use two speeds" and "How part 4a works". Notepads, marking and Live screens (4b, below) use it. Boards (4c) will use the same code.
 
-- **Two speeds,** from `/live/open` as `speeds: { near, far }`, in milliseconds. `near` is 125 (8 a second), for what somebody is watching. `far` is 1,500, for everything else (nothing uses it until 4b). They come from `schools.live_near` and `live_every_ms` (migration `0024`), which only the company console can change: 4 to 10 a second, and every 1 to 3 seconds.
+- **Two speeds,** from `/live/open` as `speeds: { near, far }`, in milliseconds. `near` is 125 (8 a second), for what somebody is watching. `far` is 1,500, for everything else. They come from `schools.live_near` and `live_every_ms` (migration `0024`), which only the company console can change: 4 to 10 a second, and every 1 to 3 seconds.
 - **While a teacher has a student's notepad open,** their page says so in `open/<student>/<staff>/<look>`. The student's page then sends that notepad near real time, starting with whatever it hadn't sent. The entry goes when the notepad is closed or the teacher's page drops, and runs out after 2½ minutes if neither is noticed.
 - **While nobody has it open,** a notepad goes 1.8 seconds after the student stops, as today.
 - **Marking always goes near real time,** because the teacher has the notepad open.
@@ -391,6 +391,34 @@ Decisions: `platform/DECISIONS.md`, "Pen strokes use two speeds" and "How part 4
   - `mark()` also gives `pen(line)`, used in the same way, and `frame()` for what other teachers write.
 - **Drawing with `frame()`:** call it on each frame of the screen. `changed: "all"` means clear and draw everything (`page` or `s` and `w`, then the line being drawn). `"ink"` means draw only `fresh` on top. `null` means nothing. Don't change what it gives.
 - Take out today's Smoothness settings, pen buffer and catching-up code for notepads: this replaces them.
+
+## Live screens, the Grid and the notepads wall (step 5, part 4b)
+Decisions: `platform/DECISIONS.md`, "Decided for part 4" and "How part 4b works".
+
+- **While a teacher has Live screens or the notepads wall open,** their page says so in `wall/<staff>/<look>`: `{ what: "screens" or "notepads", at }`. Every student in the class reads it, and starts sending. It's said again every minute, goes when it's closed or the page drops, and runs out after 2½ minutes.
+- **A student's screen** is in `students/<student>/screen/<page>`, written as a notepad is (part 4a). It holds where they are, their whiteboard tab, and the work the lesson is drawn from. It's there only while someone has Live screens open. **Never in it:** their name, class, sign-in code, and pictures of boards. Notepads stay in their own places, so none of them goes twice.
+- **How often:** every 1.5 seconds, with the screen and any notepad in one write. One student opened large is said in `open/<student>/<staff>/<look>` as `{ screen: true, at }`, and goes 8 times a second.
+- **Scrolling** is noted at most every 50 ms, sent with its times, and played back at the student's own speed: about 1.7 seconds behind in a thumbnail, a quarter of a second when opened large.
+- **"Still here"** (`on`) is sent every 1.5 seconds if there's nothing else to say.
+- **Over 95,000 characters:** where they are still goes, and the teacher's page shows their last saved work with it. It tries again every 15 seconds.
+- **Who can read a screen:** the student, the class's teachers, and a leader or school admin while they're shown as viewing. Only the student can write it.
+
+**What the lesson pages need** (lessons chat; for the new platform's pages, nothing on today's)
+- Student pages:
+  - once the lesson is drawn, call `joined.screen({ view, work, board })`, three functions. `view` gives what `MIRRORSEND.view()` does, with `a` from `anchor()` and `y` added to it (how far they'd scrolled when it was measured), and `wbw`, `wbh`. `work` gives `state`. `board` gives `WB`;
+  - call `moved()` when they scroll, resize, change section, open or close a notepad, scroll in one, or switch away and back. It's cheap: call it on every event;
+  - call `worked()` where `stateChanged()` is, and after the whiteboard changes;
+  - on the whiteboard tab, call `drawing(cur)` where `RTS.wbCur(cur)` is, and `drawing()` when the pen lifts.
+- Teacher's page, Live screens:
+  - `const w = joined.screens(tell)` when it opens, and `w.close()` when it closes. The students, their names and their statuses come from `studentsOf`, as in the Live class;
+  - on each frame of the screen, and only for the tiles in view, draw what `w.frame({ cls, student }, performance.now())` gives. Draw the lesson again only when `work` or `pads` is a different object. Otherwise just move it. `placer()` says how far, so that both pages line up;
+  - `w.large({ cls, student })` when one is opened, for previous and next too, and `w.large()` for all of them;
+  - `w.marker(...)`: 1 is "Catching up", 2 is "Not responding". `connecting()` gives the bar and its words, and `awayOf()` the words over a student who's away;
+  - moving pictures stand still in the thumbnails and run when a student is opened large. Explore, games and drawing are redrawn when the student moves to them, as today;
+  - take out the Smoothness panel, the "Live drawing (new)" tick box, the old version that used Apps Script, and today's pen buffer and scroll glide.
+- The Grid: `gridOf(students, { sort })`, `questionOf(question, students)`, then `wrongAnswers(...)` with what `joined.theirAnswers(those still wrong)` gives. No tagging of wrong answers yet (step 9).
+- The notepads wall: `joined.notepadsWall(tell)`, `wallOf(students, joined.now())` for the tiles, and `removedOf(page)` for the count of removed writing. A click opens the notepad with `look()` and `mark()`, as in part 4a.
+- Everything a student's page sends could have been changed by them. `frame()` keeps the numbers within reason. **Escape the words, clean a question they had (`q`) with `anbClean()`, and draw a notepad's pictures only as images,** all as today.
 
 ## Taught and absent (step 5, part 2)
 Decisions: `platform/DECISIONS.md`, "How part 2 works" under build step 5. The screens and their wording come later (step 6).
@@ -543,6 +571,15 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm run smoke
   - No student can write on another student's page, or on any marking. No leader can mark. Nobody can say they have a notepad open in someone else's name, or for a class they can't see.
   - A page that has been tampered with is never drawn, and does no harm.
   - No school login can change the speeds.
+- **Live screens, the Grid and the notepads wall** (`screens`, `live_screens`, `live_rules`, all `.test.js`).
+  - 150 made-up lessons of scrolling, answering, being marked, drawing and switching away: the teacher's copy is exactly the student's screen. No name, class or sign-in code is ever sent.
+  - 50 minutes of made-up scrolling on uneven wifi: played back along the student's own path, never past where they stopped, and never backwards.
+  - One write every 1.5 seconds for a student who's writing, scrolling and answering at once. 8 a second when they're opened large.
+  - Nothing is sent before Live screens is opened, or after it's closed. Two teachers: one closing it doesn't stop it for the other. A page that goes without closing it runs out.
+  - Joining late, refreshing, the wifi dropping for the student and for the teacher, the lesson open twice, "Live blocked", and a class that's dropped.
+  - The Grid against today's own code, on 400 made-up classes: order, colours, wrong tries, who's on what, % right and "Reteach?". The panel for one question, on 200.
+  - "Catching up" and "Not responding" against today's own code, with J's times.
+  - No student can write another student's screen or read it. Nobody can say they have Live screens open in someone else's name, or for a class they can't see. A leader and a school admin see screens only while they're shown as viewing.
 - **Leaving the lesson** (`leaving`, `leaving_page`, both `.test.js`).
   - Side by side with today's: 40 days of made-up trips in the real `Code.gs`, and 300 made-up mornings on the real lesson page's code, come out the same.
   - J's case: a Chromebook 20 minutes fast. A lost reply: recorded once. Only the school admin can switch it on.
@@ -566,7 +603,7 @@ These can only be tried on ks-learn-dev once it has a database (Cloud SQL, on th
 
 6. **The live database.** The emulator doesn't check a sign-in token's signature or its expiry; Firebase does. On ks-learn-dev, a forged token must be refused. `scripts/check_live_dev.js` tries this (below). **Passed, 26 Dec 2026.**
 7. **The two scheduled jobs.** The tests run the jobs and check their timetables, but only Google's scheduler can run them on time. `scripts/check_live_dev.js` tries both (below). **Passed, 26 Dec 2026**, except for the every-minute job's real work, which needs PostgreSQL. Check that once Cloud SQL is there, with `noticeTaughtLessons`, which came later.
-8. **The live database's rules changed in step 5, parts 2, 3a and 3b.** Deploy `database.rules.json` to ks-learn-dev again before trying any of them there: `platform/hosting/README.md` says how.
+8. **The live database's rules changed in step 5, parts 2, 3a, 3b, 3c, 4a and 4b.** Deploy `database.rules.json` to ks-learn-dev again before trying any of them there: `platform/hosting/README.md` says how.
 
 **Setting up the live database on ks-learn-dev:** `scripts/check_live_dev.js` does it. By hand: create it in Belgium (`europe-west1`), in locked mode, then deploy `database.rules.json` before anything else uses it.
 
@@ -620,7 +657,7 @@ Decision: `platform/DECISIONS.md`, "Requirements for later steps" (J, 28 Dec 202
   - J's requirements for every screen (three ways of using it, phones, accessibility and SEND, line icons): `platform/DECISIONS.md`, "Requirements for later steps";
   - minifying the student and staff sites when they're built, and showing the copyright notice and terms of use (steps 6 and 7).
 - **Step 7:**
-  - the live speeds for a school (`schools.live_near` and `live_every_ms`), and who can change them: only J (part 4a);
+  - the live speeds for a school (`schools.live_near` and `live_every_ms`), and who can change them: only J (part 4a). Before a school can be set slower, decide what "Catching up" does there (`platform/DECISIONS.md`, "Open");
   - exporting everything held about one student, files included;
   - the console's lock-clearing screen;
   - console changes that end access (switching a school off, or `leaderWalk` for every school) take live passes away within a minute, because `consoleRequest` doesn't do it itself;

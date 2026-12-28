@@ -44,10 +44,16 @@
 //             notepad(place, a function giving the page, its label): when one is opened, and each time anything on it has changed;
 //             pen(place, line): the stroke being drawn, each time the pen moves, and pen(place) when it lifts. While a teacher has the
 //             notepad open it goes near real time. Otherwise it goes when they stop, as today;
+//             screen({ view, work, board }): once, when the lesson is drawn: what Live screens shows. Three functions giving where they are on the
+//             page, their saved work and the whiteboard's strokes. Then moved() each time they scroll, resize, switch away and so on, worked()
+//             each time their work or whiteboard changes, and drawing(line) for the line being drawn on the whiteboard, and drawing() when
+//             it lifts. Nothing is sent unless a teacher has Live screens open;
 //             writingOn(place) -> { frame, close }: what teachers write on that notepad, to draw as it's written;
 //             fromLoad(the server's reply to /lesson/load): what's already been marked; and, for a student whose page can't
 //             connect, fromSave(the server's reply to /lesson/save): shown answers and marking. Send marked() with each save, as marked
 //   staff:    pick(classes), look({ cls, student, notepad }, tell) -> { frame, close }, notepads({ cls, student }),
+//             screens(tell) -> { frame, marker, large, got, close }: Live screens. notepadsWall(tell) -> { frame, close }.
+//             theirAnswers([{ cls, student }]): all the answers of a few students, once,
 //             mark({ cls, student, notepad, label }, tell) -> { write, pen, verdict, finish, frame, close }: marking a notepad. It isn't a control:
 //             what's written while the page can't connect goes when it's back. unsent(): what's still waiting to go. The
 //             browser asks before closing the page while there's any
@@ -60,9 +66,10 @@
 //   why "pick" and classes [{ id, name }]: ask which, then call it again with cls
 //             lock(on, { cls, student }), bring({ sec, q, lab }, cls), show(question, on, cls), onMyWay(alert),
 //             openTheirs({ cls, student, k })
-import { cleanCheckIn, cantReach, inLesson, isLocked, locksOf, notSent, readCheckIn, shownOf, LIVE, LOCK, GO, PAD } from "./liveClass.js";
+import { cleanCheckIn, cantReach, inLesson, isLocked, locksOf, notSent, readCheckIn, shownOf, studentsOf, LIVE, LOCK, GO, PAD } from "./liveClass.js";
 import { askAnyway, feedback, handedIn, markingReader, merge, read, standing, stampOf, EXIT, LONGEST, SAID } from "./marking.js";
-import { inkReader, inkWriter, player, readInk, NEAR } from "./ink.js";
+import { inkReader, inkWriter, player, readInk, NEAR, FAR } from "./ink.js";
+import { marker, screenReader, screenWriter, WARN, DEAD } from "./liveScreens.js";
 
 const TIMES = {
   away: 60_000,      // back after this long (a lid opened, the wifi back): tell the server, which knows whether it's a new visit
@@ -76,7 +83,11 @@ const TIMES = {
   sending: 8000,     // a control that hasn't arrived this long after it was pressed hasn't gone through. The rules refuse it after 6
   check: 10_000,     // a student's page looks whether a lock or a shown answer has run out, as today
   near: undefined,   // how often writing goes while somebody is watching it. None: as the server says (J sets it, in the company console)
-  watching: 150_000, // a notepad counts as open on a teacher's page this long after the page last said so, which it does every minute
+  far: undefined,    // how often screens go, and notepads nobody has open, while a teacher has Live screens or the notepads wall open. The same
+  sample: 50,        // where a student is on the page is noted at most this often, and played back from that
+  watching: 150_000, // a notepad, or Live screens, counts as open on a teacher's page this long after the page last said so, which it does every minute
+  warn: WARN,        // Live screens: this long without a word from a student's page is "Catching up"
+  dead: DEAD,        // and this long "Not responding"
   saving: 2000,      // and the server is asked to save it this long after it has gone
   spread: 1500,      // a class asks for its new Do Now over this long, not all at once
 };
@@ -102,14 +113,15 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, cls,
   let stops = [], turn = 0, lostAt = null, told = false, asking = false, lastAsked = 0, slow = null, offset = 0, names = 0;
   let db = null, student = null, places = [], others = [], me = null, connected = false, days = {};
   const looks = new Set(); // staff: the answers and notepads that are open on the screen
+  const walls = new Set(); // staff: Live screens and the notepads wall, while they're open
   let opens = 0;
   // staff: the classes whose locks this page keeps going. others: those of them that aren't picked any more
   const held = new Set([].concat(kept.read("locked") || []));
   const stop = () => { turn++; connected = false; for (const s of stops.splice(0)) s(); for (const c of [...places, ...others]) drop(c); clearTimeout(slow); };
   // stop listening to a class, until it's followed again
-  const drop = (c) => { for (const s of c.stops?.splice(0) ?? []) s(); for (const l of looks) if (l.cls === c.id) l.detach(); };
+  const drop = (c) => { for (const s of c.stops?.splice(0) ?? []) s(); for (const l of looks) if (l.cls === c.id) l.detach(); for (const w of walls) w.detach(c); };
   const now = () => Date.now() + offset;
-  const near = () => T.near ?? days.speeds?.near ?? NEAR;
+  const near = () => T.near ?? days.speeds?.near ?? NEAR, far = () => T.far ?? days.speeds?.far ?? FAR;
   const quietly = (p) => p.catch(() => {}); // refused: the pass has gone, and whoever is listening is told
   const ofPage = (fn) => { try { return fn(); } catch (e) { console.error("live:", e); } }; // a mistake in the page's own code never stops the rest
 
@@ -182,6 +194,7 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, cls,
         on("class", { cls: c.id, value: c.value });
         if (["here", "blocked"].some((k) => Object.keys(value[k] || {}).some((id) => !c.students.some((s) => s.id === id)))) newNames();
         for (const l of looks) if (l.cls === c.id) l.attach(c);
+        for (const w of walls) w.attach(c);
       };
       c.stops = [() => clearTimeout(timer)];
       c.fresh = value;
@@ -212,7 +225,7 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, cls,
       if (turn !== mine) return;
       if (!s.val()) {
         if (connected) on("connected", false);
-        connected = false; lostAt ??= Date.now();
+        connected = false; lostAt ??= Date.now(); said.signed = false; // the live database takes their screen away
         for (const c of [...places, ...others]) if (c.shown && listening.delete(c.path)) drop(c); // their name went too: it has to be up again before they listen
         return;
       }
@@ -226,7 +239,7 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, cls,
           if (turn !== mine) return;
           if (listening.has(c.path)) continue;
           listening.add(c.path);
-          if (student) stops.push(listen(`${c.path}/class`, (v) => heed({ cls: v })), listen(`${c.path}/to/${me}`, (v) => heed({ to: v })), listen(`${c.path}/open/${me}`, opened), follows(`${c.path}/marking/${me}`, written));
+          if (student) stops.push(listen(`${c.path}/class`, (v) => heed({ cls: v })), listen(`${c.path}/to/${me}`, (v) => heed({ to: v })), listen(`${c.path}/open/${me}`, (v) => opened({ open: v })), listen(`${c.path}/wall`, (v) => opened({ walls: v })), follows(`${c.path}/marking/${me}`, written));
           else follow(c);
         }
       } catch { return cutOff(); }
@@ -328,7 +341,7 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, cls,
   // ---------- a student: saying what they're doing ----------
 
   // the last of everything, so that it can be said again in a new class
-  const said = { path: null, check: null, at: 0, answers: undefined, pads: new Map(), open: null, watched: new Set(), soon: null };
+  const said = { path: null, check: null, at: 0, answers: undefined, pads: new Map(), screen: null, open: null, walls: null, watched: new Set(), large: false, wall: false, still: null, signed: false, soon: null };
   const spot = (where) => ref(db, `${places[0].path}/${where}`);
   // said again when they've moved class, or when it couldn't be sent at the time
   function sayAll() {
@@ -336,7 +349,8 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, cls,
     said.path = places[0].path;
     sayCheckIn(true);
     if (fresh || said.answers?.waiting) sendAnswers();
-    for (const pad of said.pads.values()) if (fresh || pad.waiting) sendPad(pad);
+    for (const pad of said.pads.values()) if (fresh || pad.waiting) sendPage(pad);
+    if (said.screen?.every) { said.screen.w.again(); sendPage(said.screen); }
     if (fresh) quietly(tidy());
     heed(); // whether the request for help they still have has been seen
   }
@@ -347,6 +361,7 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, cls,
   }
   async function gone() {
     if (!student || !connected) return;
+    hideScreen();
     connected = false; // nothing more is said after this: a check-in now would look as if they'd come back
     const here = spot(`here/${me}/${page}`);
     await quietly(onDisconnect(here).cancel());
@@ -378,44 +393,97 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, cls,
     said.answers.waiting = !connected;
     if (connected) quietly(set(spot(`students/${me}/answers`), whole(said.answers.text)));
   }
-  // Notepads. Each is { place, give, label, w: what's been sent of it, line: the stroke being drawn, near: a teacher has it open }
-  // which of them teachers have open. v: { <staff id>: { <each time one was opened>: { k, at } } }
-  function opened(v = said.open) {
-    said.open = v;
-    const t = now();
-    said.watched = new Set(Object.values(v || {}).flatMap((x) => Object.values(x)).filter((x) => t - x.at < T.watching).map((x) => x.k));
+  // Notepads, and this page's own screen while a teacher has Live screens open. Each is { place (a notepad's), where: its place in the live
+  // database, w: what's been sent of it, next: what to send now, every: how often it goes while somebody is watching (null: nobody is), ... }
+  const pages = () => [...said.pads.values(), said.screen].filter(Boolean);
+  // how often a notepad goes. Open on a teacher's page, or on the screen of a student who's opened large: near real time
+  const often = (pad) => (said.watched.has(pad.place) || (said.large && said.screen?.w.np === pad.place) ? near() : said.wall ? far() : null);
+  // which of them teachers have open, and whether they have Live screens or the notepads wall open.
+  // open: { <staff id>: { <each time one was opened>: { k or screen, at } } }. walls: { <staff id>: { <each time>: { what, at } } }
+  function opened(news = {}) {
+    Object.assign(said, news);
+    const t = now(), those = (v) => Object.values(v || {}).flatMap((x) => Object.values(x)).filter((x) => t - x.at < T.watching), open = those(said.open), wall = those(said.walls);
+    said.watched = new Set(open.filter((x) => x.k !== undefined).map((x) => x.k));
+    said.large = open.some((x) => x.screen);
+    said.wall = wall.length > 0;
+    const screen = said.screen, was = screen?.every ?? null;
+    if (screen) {
+      screen.every = said.large ? near() : wall.some((x) => x.what === "screens") ? far() : null;
+      if (!screen.every && was) hideScreen(); else if (screen.every && !was) { screen.w.again(); whereNow(); screen.timer ??= setTimeout(() => sendPage(screen), Math.random() * Math.min(400, T.spread)); } // not all of a class at once
+      else if (screen.every < was) sendPage(screen);
+    }
+    speeds();
+  }
+  function speeds() {
     for (const pad of said.pads.values()) {
-      const was = pad.near;
-      pad.near = said.watched.has(pad.place);
-      if (!pad.near || was) continue;
+      const was = pad.every;
+      pad.every = often(pad);
+      if (!pad.every || (was && was <= pad.every)) continue;
       if (pad.line) pad.w.pen(pad.line); // opened part-way through a stroke
-      sendPad(pad); // whatever was waiting for them to stop
+      sendPage(pad); // whatever was waiting for them to stop
     }
   }
-  function sendSoon(pad) {
-    if (pad.near) { pad.timer ??= setTimeout(() => sendPad(pad), Math.max(0, pad.sentAt + near() - performance.now())); return; }
-    clearTimeout(pad.timer);
-    pad.timer = setTimeout(() => sendPad(pad), T.rest);
+  function sendSoon(p) {
+    if (p.every) { p.timer ??= setTimeout(() => sendPage(p), Math.max(0, p.sentAt + p.every - performance.now())); return; }
+    if (p === said.screen) return;
+    clearTimeout(p.timer);
+    p.timer = setTimeout(() => sendPage(p), T.rest);
   }
-  async function sendPad(pad) {
-    clearTimeout(pad.timer); pad.timer = null;
-    pad.waiting = !connected;
-    if (!connected || pad.busy) { pad.more = pad.busy; return; } // one at a time, so that what can't be sent is known before anything is built on it
-    const where = `students/${me}/notepad/${enc(pad.place)}`, at = serverTimestamp(), on = places[0].path;
-    if (pad.on !== on) { pad.on = on; pad.w.again(); }
-    const x = ofPage(() => pad.w.next(pad.give, { changed: pad.changed }));
-    pad.changed = false;
-    if (!x) return;
-    pad.sentAt = performance.now(); pad.busy = true; // not the computer's clock, which may be put right part-way through
-    try {
+  // Sends what's new of a page of writing. Whatever else is waiting to go as often as this goes in the same write: a student who's writing in a
+  // notepad on Live screens is one write each time, not two
+  async function sendPage(first) {
+    const going = [], on = places[0].path, at = serverTimestamp(), t = performance.now();
+    for (const p of [first, ...pages().filter((x) => first.every && x !== first && x.timer && x.every === first.every)]) {
+      clearTimeout(p.timer); p.timer = null;
+      p.waiting = !connected;
+      if (!connected || p.busy) { p.more = p.busy; continue; } // one at a time, so that what can't be sent is known before anything is built on it
+      if (p.on !== on) { p.on = on; p.w.again(); }
+      const x = ofPage(p.next);
+      p.changed = false;
+      if (!x) continue;
       const { id, n, d, ...all } = x;
-      if (d) await set(spot(`${where}/more/${id}/${n}`), { at, d });
-      else await set(spot(where), { id, at, ...all, ...(pad.label ? { label: pad.label } : {}) });
+      if (p === said.screen && !d && !said.signed) { said.signed = true; quietly(onDisconnect(spot(p.where())).remove()); }
+      going.push({ p, piece: !!d, to: d ? `${p.where()}/more/${id}/${n}` : p.where(), what: d ? { at, d } : { id, at, ...all, ...(p.label ? { label: p.label } : {}) } });
+      p.sentAt = t; p.busy = true; // not the computer's clock, which may be put right part-way through
+    }
+    if (!going.length) return;
+    still();
+    try {
+      if (going.length === 1) await set(spot(going[0].to), going[0].what);
+      else await update(ref(db, on), Object.fromEntries(going.map((x) => [x.to, x.what])));
     } catch { // refused. A piece: another page of theirs has sent this notepad, so all of it goes. All of it: they aren't let in for the moment
-      pad.w.again();
-      if (x.d) pad.more = true; else pad.waiting = true;
-    } finally { pad.busy = false; }
-    if (pad.more) { pad.more = false; sendSoon(pad); }
+      for (const { p, piece } of going) { p.w.again(); if (piece) p.more = true; else p.waiting = true; }
+    } finally { for (const { p } of going) p.busy = false; }
+    for (const { p } of going) if (p.more) { p.more = false; sendSoon(p); }
+  }
+  // While Live screens is open: "still here", when there has been nothing else to say. It's how the teacher's page knows that this one is
+  function still() {
+    clearTimeout(said.still);
+    if (!said.screen?.every) return;
+    said.still = setTimeout(() => {
+      const next = pages().find((p) => p.timer && p.every);
+      if (next) sendPage(next);
+      else if (connected && !said.screen.busy) set(spot(`${said.screen.where()}/on`), serverTimestamp()).catch(() => { said.screen.w.again(); sendSoon(said.screen); }); // it isn't there any more
+      still();
+    }, far());
+  }
+  function hideScreen() {
+    const p = said.screen;
+    clearTimeout(said.still);
+    if (!p) return;
+    clearTimeout(p.timer); clearTimeout(p.look); p.timer = p.look = null; p.every = null;
+    p.w.again();
+    if (!said.signed || !connected) return;
+    said.signed = false;
+    quietly(onDisconnect(spot(p.where())).cancel()); quietly(set(spot(p.where()), null));
+  }
+  // where they are on the page now
+  function whereNow() {
+    const p = said.screen, was = p.w.np;
+    clearTimeout(p.look); p.look = null; p.lookedAt = performance.now();
+    const changed = ofPage(() => p.w.moved());
+    if (p.w.np !== was) speeds(); // they've opened or closed a notepad
+    return changed;
   }
   const students = {
     // This page can't connect, so the answers shown to its class come with each save. Once it's connected, the live lesson says
@@ -444,17 +512,53 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, cls,
       sendAnswers();
     },
     notepad(place, give, label = "") {
-      const pad = said.pads.get(place) || { place, w: inkWriter({ longest: TOO_LONG }), line: null, near: said.watched.has(place), timer: null, sentAt: 0, busy: false, more: false, on: null };
-      said.pads.set(place, Object.assign(pad, { give, label: String(label).slice(0, 80), changed: true, waiting: true }));
+      let pad = said.pads.get(place);
+      if (!pad) {
+        const w = inkWriter({ longest: TOO_LONG });
+        pad = { place, where: () => `students/${me}/notepad/${enc(place)}`, w, next: () => w.next(pad.give, { changed: pad.changed }), line: null, every: null, timer: null, sentAt: 0, busy: false, more: false, on: null };
+        said.pads.set(place, pad);
+        pad.every = often(pad);
+      }
+      Object.assign(pad, { give, label: String(label).slice(0, 80), changed: true, waiting: true });
       sendSoon(pad);
     },
     pen(place, line = null) {
       const pad = said.pads.get(place);
       if (!pad) return;
       pad.line = line;
-      if (!pad.near && !pad.w.midway) return; // nobody's watching: it goes whole, when they stop
+      if (!pad.every && !pad.w.midway) return; // nobody's watching: it goes whole, when they stop
       pad.w.pen(line);
       sendSoon(pad);
+    },
+    // This page's screen, for Live screens. view, work and board are functions, as screenWriter() in liveScreens.js takes them. Nothing is
+    // sent unless a teacher has Live screens open
+    screen({ view: where, work, board }) {
+      const w = ofPage(() => screenWriter({ view: where, work, board, longest: TOO_LONG }));
+      if (!w) return;
+      const p = { where: () => `students/${me}/screen/${page}`, w, next: () => w.next({ changed: p.changed }), every: null, timer: null, look: null, lookedAt: 0, sentAt: 0, changed: true, busy: false, more: false, on: null };
+      hideScreen();
+      said.screen = p;
+      if (places.length) opened();
+    },
+    moved() {
+      const p = said.screen;
+      if (!p?.every || p.look) return;
+      const go = () => { if (p.every && whereNow()) sendSoon(p); };
+      const wait = p.lookedAt + T.sample - performance.now();
+      if (wait > 0) p.look = setTimeout(go, wait); else go();
+    },
+    worked() {
+      const p = said.screen;
+      if (!p) return;
+      p.changed = true;
+      ofPage(() => p.w.worked());
+      sendSoon(p);
+    },
+    drawing(line = null) {
+      const p = said.screen;
+      if (!p) return;
+      ofPage(() => p.w.drawing(line, !!p.every)); // nobody's watching: it's sent whole, once somebody is
+      sendSoon(p);
     },
     writingOn(place) {
       const d = { place, ...drawing() };
@@ -471,6 +575,7 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, cls,
   async function takeDown(those = [...places, ...others]) {
     if (!db || !connected) return;
     for (const l of looks) if (those.some((c) => c.id === l.cls)) l.hide?.();
+    for (const w of walls) w.hide(those);
     for (const c of those.filter(sign)) { await quietly(onDisconnect(ref(db, sign(c))).cancel()); await quietly(set(ref(db, sign(c)), null)); }
   }
   const saved = async (cls, who, notepad) => post("/api/live/saved", { lesson, cls, student: who, ...(notepad === undefined ? {} : { notepad }) });
@@ -556,6 +661,7 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, cls,
   function keep() {
     if (!connected) return;
     for (const l of looks) l.say?.();
+    for (const w of walls) w.say();
     for (const c of [...places, ...others]) {
       if (!held.has(c.id) || !c.value) continue;
       if (!anyLock(c)) { hold(c, false); continue; } // it ran out while this page was asleep or cut off
@@ -872,7 +978,106 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, cls,
       if (r?.ok && r.savedAt) for (const [k, pad] of Object.entries(r.work.np || {})) if (blocked || long.includes(k)) all.set(k, { saved: true, savedAt: r.savedAt, data: { ...pad, set: r.work.npSet || null } });
       return Object.fromEntries(all);
     },
+    // The answers of a few students, once: { <student id>: all of them }, as their pages gave them. For the wrong answers in the Grid
+    async theirAnswers(those) {
+      const all = await Promise.all(those.map(async ({ cls, student: who }) => { try { return [who, parse((await get(ref(db, `${classOf(cls).path}/students/${who}/answers/data`))).val()) ?? {}]; } catch { return [who, {}]; } }));
+      return Object.fromEntries(all);
+    },
+    // Live screens, for as long as they're open: every student in the classes that are picked. Their pages send their screens every 1.5
+    // seconds until close(), and one that's opened large goes near real time. tell({ cls, student }, what) is told "screen" (something has come),
+    // "marker" (it has changed) or "saved" (their last saved work has come).
+    //   frame({ cls, student }, now)   what to draw, as screenReader() in liveScreens.js gives it, or null
+    //   marker({ cls, student })       0: nothing, 1: Catching up, 2: Not responding
+    //   large({ cls, student })        opens one large; none: back to all of them. "Live blocked": shows their last saved work
+    //   got()                          how many screens have come, or won't, for connecting()
+    screens: (tell) => wall("screens", tell),
+    // The notepads wall: each student's latest notepad, every 1.5 seconds. The same, but frame() gives a notepad, as look() does
+    notepadsWall: (tell) => wall("notepads", tell),
   };
+
+  // what: "screens" or "notepads"
+  function wall(what, tell = () => {}) {
+    if (!view) throw new Error("This page isn't a live screen.");
+    const id = `${page}-${++opens}`, all = new Map(), signs = new Map(), key = (cls, who) => `${cls} ${who}`; // signs: where it says that this is open, by class
+    const told = (x, news) => ofPage(() => tell({ cls: x.cls, student: x.who }, news)), clock = () => performance.now();
+    let large = null, largeAt = null;
+    const put = (at, value) => { quietly(onDisconnect(at).remove()); quietly(set(at, value)); }, take = (at) => { if (connected) { quietly(onDisconnect(at).cancel()); quietly(set(at, null)); } };
+    const offs = (x) => { for (const off of x.offs.splice(0)) off(); x.on = null; };
+    function sayLarge() {
+      const c = large && signs.has(large.cls) && !large.blocked && places.find((y) => y.id === large.cls);
+      if (!c || !connected) return;
+      largeAt = ref(db, `${c.path}/open/${large.who}/${me}/${id}`);
+      put(largeAt, { screen: true, at: serverTimestamp() });
+    }
+    const hideLarge = () => { if (largeAt) take(largeAt); largeAt = null; };
+    // their last saved work, for as long as it's needed: they can't connect and are opened large, or something's too much to send live
+    async function askSaved(x) {
+      const needed = () => all.get(key(x.cls, x.who)) === x && walls.has(W) && (x.blocked ? x === large : x.r.long);
+      if (x.asking || !needed()) return;
+      x.asking = true;
+      const r = await saved(x.cls, x.who).catch(() => null);
+      if (r?.ok && needed() && r.savedAt !== x.savedAt) { x.savedAt = r.savedAt; x.r.saved(r); told(x, "saved"); }
+      setTimeout(() => { x.asking = false; askSaved(x); }, T.again);
+    }
+    // follows one student: s, as studentsOf() has them now
+    function follow(c, s) {
+      const k = key(c.id, s.id);
+      let x = all.get(k);
+      if (!x) all.set(k, (x = { cls: c.id, who: s.id, r: screenReader({ every: () => (x === large ? near() : far()) }), m: marker({ warn: T.warn, dead: T.dead }), offs: [], on: null, asking: false, marked: 0 }));
+      Object.assign(x, { blocked: s.blocked, hidden: s.vis === "hidden", place: s.npl?.k ?? null });
+      if (x === large && x.blocked) askSaved(x);
+      const on = s.blocked ? null : what === "screens" ? s.page : x.place;
+      if (x.on === on) return;
+      offs(x);
+      x.on = on;
+      if (!on) return;
+      const base = `${c.path}/students/${s.id}`, hear = (path, heard) => x.offs.push(onValue(ref(db, `${base}/${path}`), (v) => { heard(v); if (x.r.long) askSaved(x); }, () => {}));
+      const pad = (v) => ({ get: (where) => v.child(where).val(), label: v.child("label").val() });
+      if (what === "notepads") return hear(`notepad/${enc(on)}`, (v) => { x.r.notepads(v.exists() ? { [on]: pad(v) } : {}, clock()); told(x, "screen"); });
+      hear(`screen/${on}`, (v) => { if (!x.r.screen((where) => v.child(where).val(), clock())) return; x.live = true; x.m.heard(clock()); told(x, "screen"); });
+      hear("notepad", (v) => { const pads = {}; v.forEach((y) => { pads[dec(y.key)] = pad(y); }); x.r.notepads(pads, clock()); if (x.live) x.m.heard(clock()); told(x, "screen"); });
+    }
+    const drop = (x) => { offs(x); all.delete(key(x.cls, x.who)); if (x === large) { hideLarge(); large = null; } };
+    const W = {
+      // a class has come in, or changed
+      attach(c) {
+        for (const x of [...all.values()]) if (!places.some((y) => y.id === x.cls)) drop(x); // it isn't picked any more
+        if (!signs.has(c.id)) { signs.set(c.id, ref(db, `${c.path}/wall/${me}/${id}`)); if (connected) put(signs.get(c.id), { what, at: serverTimestamp() }); sayLarge(); }
+        const list = studentsOf(c, c.value, now());
+        for (const x of [...all.values()]) if (x.cls === c.id && !list.some((s) => s.id === x.who)) drop(x);
+        for (const s of list) follow(c, s);
+      },
+      detach(c) { signs.delete(c.id); for (const x of all.values()) if (x.cls === c.id) offs(x); },
+      say() { for (const at of signs.values()) put(at, { what, at: serverTimestamp() }); sayLarge(); },
+      stop() { clearInterval(ticking); for (const x of all.values()) offs(x); },
+      hide(those) { for (const c of those) if (signs.has(c.id)) take(signs.get(c.id)); if (large && those.some((c) => c.id === large.cls)) hideLarge(); },
+    };
+    walls.add(W);
+    for (const c of places) if (c.value) W.attach(c);
+    const ticking = what === "screens" ? setInterval(() => { for (const x of all.values()) { const is = x.m.tick(clock(), x.hidden); if (is === x.marked) continue; x.marked = is; told(x, "marker"); } }, Math.min(250, T.warn / 4)) : null;
+    const find = ({ cls, student: who }) => all.get(key(cls, who));
+    return {
+      frame(who, t) { const x = find(who); return !x ? null : what === "screens" ? x.r.frame(t, x.blocked) : x.place && !x.blocked ? x.r.notepad(x.place, t) : null; },
+      ...(what === "screens" ? {
+        marker: (who) => find(who)?.m.level ?? 0,
+        got: () => [...all.values()].filter((x) => x.r.got || x.blocked || !x.on).length,
+        large(who = null) {
+          const x = who ? find(who) : null;
+          if (x === large) return;
+          hideLarge();
+          large = x ?? null;
+          if (!large) return;
+          large.r.hurry(clock());
+          if (large.blocked) askSaved(large); else sayLarge();
+        },
+      } : {}),
+      close() {
+        if (!walls.delete(W)) return;
+        W.hide(places);
+        W.stop();
+      },
+    };
+  }
 
   const bye = () => {
     for (const s of savings.values()) leaving("/api/marking/save", { cls: s.cls, lesson, student: s.who });
@@ -888,8 +1093,9 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, cls,
       await gone();
       stop();
       for (const x of pens) x.shut();
-      looks.clear();
-      clearTimeout(said.soon); clearTimeout(from.timer); clearTimeout(notes.timer);
+      for (const w of walls) w.stop();
+      looks.clear(); walls.clear();
+      clearTimeout(said.soon); clearTimeout(said.still); clearTimeout(said.screen?.timer); clearTimeout(said.screen?.look); clearTimeout(from.timer); clearTimeout(notes.timer);
       for (const u of works.values()) clearTimeout(u.timer);
       for (const pad of said.pads.values()) clearTimeout(pad.timer);
       if (!leaving) return;

@@ -137,7 +137,7 @@ export function makeLive({ database, url, wait = 3000, rest = 30_000 }) {
     async removePasses(passes) {
       await write(Object.fromEntries(passes.map((p) => [`${folder(p.school_id, p.day)}/pass/${p.uid}`, null])));
       const places = (await Promise.all(passes.map(async (p) => (await placesOf(p.school_id, p.day, p.person))
-        .flatMap((at) => ["here", "doing", "blocked", "viewing", "screen"].map((what) => `${at}/${what}/${p.person}`))))).flat();
+        .flatMap((at) => [...["here", "doing", "blocked", "viewing", "screen", "wall"].map((what) => `${at}/${what}/${p.person}`), `${at}/students/${p.person}/screen`])))).flat();
       if (places.length) await write(Object.fromEntries(places.map((at) => [at, null])));
     },
 

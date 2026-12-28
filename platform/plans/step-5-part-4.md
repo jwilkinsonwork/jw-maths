@@ -147,6 +147,8 @@ A made-up class of 30, everyone writing and scrolling without stopping, through 
 | Today's speeds | 3,131 | £2,505 |
 
 - *Measured again once 4a was built,* one notepad with the teacher and student both writing, 8 a second: 12.6 writes a second and 4.4 KB a second downloaded, against 12.5 and 3.7 here. That's under £1 more a year for each school.
+- *Measured again once 4b was built,* everyone writing: 20 writes a second and 16.5 KB a second downloaded, against 20 and 13.6 here. With one opened large, 27 and 18.8, against 26 and 15.0. That's about £7 more a year for each school, and 29 classes at once for each database instead of 30.
+- *New in 4b:* when nobody is doing anything, each page still says "still here" every 1.5 seconds: 20 small writes a second and 5.9 KB a second for the class. That's about £12 a year for each school if classes are quiet for half of the time. It wasn't in the figures here.
 - *Assumed:* 30 classes, 3 live lessons a week, 39 weeks. In each lesson: Live screens open for 25 minutes, one student open for 10, the teacher's board 15, one notepad 10, a board everyone writes on 5. Everyone writing half of that time. £0.80 to the dollar. Check-ins and Google's free allowance aren't counted.
 - **The shared board is £159 of it,** from only 5 minutes a lesson. Few classes will have all 30 writing in every lesson, so the real figure should be lower.
 - Change any assumption in `measure/sums.js`.
@@ -162,7 +164,8 @@ A made-up class of 30, everyone writing and scrolling without stopping, through 
 
 - Above about 30 looks smooth.
 - **What makes the difference:** only the screens in view are drawn, at the size they're shown. Only the new part of each line is added. The lesson behind is a still copy (question 12).
-- **I can't say it's smooth on a school Chromebook until it's tried on one.** This machine has no graphics card, which makes every figure here worse than a real computer's, and "4 times slower" is my estimate of one. The sample page has a 10-second test to run on a real one.
+- *Once 4b was built:* working out what to draw for 30 students takes about 0.14 ms of each frame, out of the 16 there are. (On this machine. Drawing it is the lesson pages' part, and is what the sample measured.)
+- **Tried on a school Chromebook** (J, 28 Dec 2026): 60 frames a second for 10 seconds, the most its screen can show. J didn't say which model. The figures above come from a machine with no graphics card, which makes them worse than a real computer's.
 
 **Saved boards.** 15 minutes of board with the pen moving half the time is 804 strokes, 53 KB. If every lesson of the year were saved, that's **186 MB a school**: under 10p a year. Storage doesn't limit anything.
 

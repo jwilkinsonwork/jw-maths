@@ -26,6 +26,9 @@ export const LONGEST_PIECE = 4000, PIECES = 1000; // the live database's rules h
 //   S   strokes taken out and put in: where, how many out, how many in, and those
 //   K   strokes given another style (locked, once they've been marked): where, how many, the style
 //   R   everything on the page but its strokes: typing, maths, pictures, paper. Only what changed, as JSON
+//   T   when what comes next happened, for S, K and R
+//   M   something on the page that moves, such as how far they've scrolled: its name, how many places it has been, and when it was
+//       at each. Drawn as it moved, at the same speed
 // A number is one character from -16 to 15, two up to 527, and so on. Text has its length in front.
 const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_", V = Object.fromEntries([...A].map((c, i) => [c, i]));
 const num = (n) => { let v = n < 0 ? -n * 2 - 1 : n * 2, s = ""; do { const d = v & 31; v >>>= 5; s += A[v ? d | 32 : d]; } while (v); return s; };
@@ -61,6 +64,7 @@ export function inkWriter({ longest = 95_000, now = () => performance.now(), mak
   let id = null, n = 0, size = 0, sentAt = 0, long = false; // size: of the pieces since the whole page
   let last = "", clock = 0; // as the reader will have them: the style before this one, and the time so far
   let had = null; // the page as the others have it: { s: [{ p, q, sum, k: its style }], rest: Map of name -> { json, parts } }. null: they need all of it
+  let steps = []; // where things on the page have been since the last send: { t, k, v }. on: it moves there. Otherwise it's just that from then
   let lines = []; // drawn since the last send: { p: the page's own list, k, ink, open, odd, t, pts: [[x, y, width, when]], out: how many have gone }
 
   const when = (t) => { const s = num(t - clock); clock = t; return s; };
@@ -130,7 +134,17 @@ export function inkWriter({ longest = 95_000, now = () => performance.now(), mak
     had.rest = next;
     return news.length ? "R" + text(JSON.stringify(news)) : "";
   }
-  const everything = ({ s = [], ...rest }) => strokes(s) + others(rest);
+  const everything = ({ s = [], ...rest }, at) => { const ink = strokes(s), was = [last, clock], t = at === undefined ? "" : "T" + when(at), r = others(rest); if (!r) [last, clock] = was; return ink + (r && t + r); };
+  // where things have been. The rest of the page is sent after this is noted, so none of it goes twice
+  const note = () => { for (const { k, v } of steps) had.rest.set(k, { json: JSON.stringify(v), parts: typeof v === "string" ? v : Array.isArray(v) ? v.map((x) => JSON.stringify(x) ?? "null") : null }); };
+  function been() {
+    let s = "";
+    const paths = new Map();
+    for (const x of steps) if (x.on) paths.set(x.k, [...(paths.get(x.k) || []), x]);
+    for (const [k, all] of paths) { let v = 0; s += "M" + text(k) + num(all.length); for (const x of all) { s += when(x.t) + num(x.v - v); v = x.v; } }
+    for (const x of steps) if (!x.on) s += "T" + when(x.t) + "R" + text(JSON.stringify([[x.k, x.v]]));
+    return s;
+  }
 
   return {
     get id() { return id; },
@@ -150,17 +164,31 @@ export function inkWriter({ longest = 95_000, now = () => performance.now(), mak
       }
       l.t = Math.round(t);
     },
+    // Where things on the page are, each time any of them changes: { <name>: value }. moving: the names of those that move there, such as how
+    // far they've scrolled. What next() is given must have the same ones in it
+    moved(values, moving = [], t = now()) {
+      if (!had) return; // all of it goes next time
+      for (const [k, v] of Object.entries(values)) {
+        const was = steps.findLast((x) => x.k === k), json = JSON.stringify(v);
+        if (json === undefined || (was ? JSON.stringify(was.v) : had.rest.get(k)?.json) === json) continue;
+        steps.push({ t: Math.round(t), k, v, on: moving.includes(k) && small(v) });
+      }
+    },
     // What to send now: { id, data }, the whole page; { id, n, d }, a piece; { id, long: true }, too much; or null, nothing new.
-    // give: a function giving the page. changed: whether anything but the line being drawn may have. all: send the whole page anyway
-    next(give, { changed = true, all = false } = {}) {
+    // give: a function giving the page. changed: whether anything but the line being drawn, or what moved, may have. all: send the whole
+    // page anyway. at: when the page's own things (all but its strokes) last changed. Left out: just after the last stroke
+    next(give, { changed = true, all = false, at } = {}) {
       const t = Math.round(now()), finish = lines.some((l) => !l.open);
       let page = changed || finish || all || !had ? give() : null; // first: if the page can't be had, nothing here has changed
       if (had && !all && n < PIECES) {
         let d = num(t - sentAt);
         const nothing = d.length;
         clock = sentAt;
-        if (page) d += everything(page);
+        note();
+        if (page) d += everything(page, at === undefined ? at : Math.round(at));
         if (lines.length) d += soFar(lines[0]);
+        d += been();
+        steps = [];
         if (d.length === nothing) return null;
         if (d.length <= LONGEST_PIECE && size + d.length <= longest / 2) { sentAt = t; size += d.length; return { id, n: n++, d }; }
       }
@@ -168,13 +196,14 @@ export function inkWriter({ longest = 95_000, now = () => performance.now(), mak
       page ??= give();
       lines = lines.filter((l) => l.open);
       for (const l of lines) l.out = 0;
+      steps = [];
       had = { s: [], rest: new Map() }; last = ""; clock = sentAt = t;
       const data = num(t) + everything(page) + (lines.length ? soFar(lines[0]) : "");
       if (data.length > longest) { had = null; for (const l of lines) l.out = 0; if (long) return null; long = true; id = makeId(); return { id, long }; } // said once, until it fits again
       long = false; id = makeId(); n = 0; size = data.length;
       return { id, data };
     },
-    again() { had = null; long = false; }, // what was sent didn't arrive: all of it goes next time
+    again() { had = null; long = false; steps = []; }, // what was sent didn't arrive: all of it goes next time
   };
 }
 
@@ -194,6 +223,7 @@ const KINDS = {
   },
   D: (x) => { x.line = null; },
   all: (x, { page, line }) => { x.page = page; x.line = copyOf(line); },
+  N: (x, { k, v }) => { x.page = having(x.page, k, v); }, // it has got as far as this
   S: (x, { start, gone, add }) => { x.page = { ...x.page, s: cut(x.page.s, start, gone, add) }; },
   K: (x, { start, many, k }) => { x.page = { ...x.page, s: x.page.s.map((s, i) => (i < start || i >= start + many ? s : { ...k, p: s.p, ...("q" in s ? { q: s.q } : {}) })) }; },
   R(x, { news }) {
@@ -202,6 +232,7 @@ const KINDS = {
     x.page = page;
   },
 };
+const having = (page, k, v) => (k === "s" ? page : Object.defineProperty({ ...page }, k, { value: v, enumerable: true, configurable: true, writable: true }));
 const step = (x, op) => { KINDS[op.a](x, op); return x; };
 
 // Reads the whole page and then its pieces in order. -> { sent: when it went, ops: [{ a: what, t: when, ... }] }, by the writer's
@@ -222,6 +253,7 @@ function parser() {
     const line = (ops) => { for (let n = many(); n > 0; n--) { x += get() / 2; y += get() / 2; if (ink) w += get(); ops.push({ a: "P", at: [x, y, w], t: when() }); } };
     if (sent === null) clock = sent = get(); else { clock = sent; sent += get(); }
     const ops = [];
+    let mixed = false; // not written down in the order it happened
     while (i < s.length) {
       const a = s[i++];
       if (a === "A") { const t = when(), st = style(); ink = st.ink; x = y = w = 0; ops.push({ a, t, ...st }); line(ops); }
@@ -231,9 +263,11 @@ function parser() {
       else if (a === "S") { const start = where(), gone = where(), add = Array.from({ length: many() }, stroke); ops.push({ a, t: clock, start, gone, add }); }
       else if (a === "K") ops.push({ a, t: clock, start: where(), many: where(), k: JSON.parse(take()) });
       else if (a === "R") ops.push({ a, t: clock, news: JSON.parse(take()) });
+      else if (a === "T") { when(); mixed = true; }
+      else if (a === "M") { const k = take(); let v = 0; mixed = true; for (let n = many(); n > 0; n--) { const t = when(); ops.push({ a: "N", t, k, v: (v += get()) }); } }
       else bad();
     }
-    return { sent, ops };
+    return { sent, ops: mixed ? ops.sort((x, y) => x.t - y.t) : ops };
   };
 }
 
@@ -257,7 +291,7 @@ export function inkReader() {
         }
         for (let m; !broken && (m = get(`more/${id}/${n}`)); n++) {
           const { sent, ops } = parse(m.d);
-          for (const op of ops) { step(now, op); if (!"APB".includes(op.a)) changed = true; }
+          for (const op of ops) { step(now, op); if (!"APN".includes(op.a)) changed = true; }
           at = m.at; news.sent = sent;
           news.ops.push(...ops);
         }
@@ -278,18 +312,23 @@ const SPARE = 80;      // how much later than expected a piece may come without 
 const LATE = 1000;     // after a break, how far behind it may be left. Whatever is older is drawn at once
 const LATELY = 3000;   // how long one slow piece is allowed for, before it catches up between strokes
 const WAITING = 5000;  // how much may wait to be drawn. A page that draws nothing (its tab is hidden) mustn't fill the computer
+const GLIDE = 120;     // the longest something takes between two of the places it's known to have been. Before that it was still
 const COUNTS = ["v", "upd"]; // today's page counts its saves in these: there's nothing in them to draw
 
-// Everyone's writing on one page, to be drawn as it was written. every: how often it's sent. now is performance.now() throughout.
+// Everyone's writing on one page, to be drawn as it was written. every: how often it's sent, or a function giving it. now is
+// performance.now() throughout. still(name): whether there's nothing to draw when that changes on the page
 //   set(who, page, line)   somebody's writing as it is, shown at once
 //   add(who, news, now)    what inkReader said was new
-//   frame(now)             for each frame on the screen -> { people: Map of who -> { page, line }, as they should be shown now, changed, fresh, more }
+//   hurry(who, now)        shows at once everything of theirs that has come
+//   frame(now)             for each frame on the screen -> { people: Map of who -> { page, line, moving, version }, as they should be shown now, changed, fresh, more }
+//     moving: { <name>: where it had got to by then }, for whatever is on its way between two of the places it's known to have been
+//     version: another number whenever the page's own things have changed, but for its strokes and what moves
 //     changed: "all": draw everything again. "ink": only writing has been added, and fresh is all there is to draw on top. null: nothing
 //     fresh: strokes, or parts of them, as PEN.draw takes them. more: there's more to come
-export function player({ every = NEAR } = {}) {
-  const people = new Map();
-  let redraw = true;
-  const set = (who, page, line = null) => { people.set(who, { x: { page, line: copyOf(line) }, queue: [], late: null, waits: [] }); redraw = true; };
+export function player({ every = NEAR, still = (k) => COUNTS.includes(k) } = {}) {
+  const people = new Map(), often = () => (typeof every === "function" ? every() : every);
+  let redraw = true, versions = 0;
+  const set = (who, page, line = null) => { people.set(who, { version: ++versions, x: { page, line: copyOf(line) }, queue: [], late: null, waits: [], moved: {}, part: {} }); redraw = true; };
   // one person's, up to now. -> what there is to draw on top, or null: draw it all again
   function play(me, now) {
     const fresh = [];
@@ -301,26 +340,45 @@ export function player({ every = NEAR } = {}) {
     let i = 0;
     for (; i < me.queue.length; i++) {
       const op = me.queue[i];
-      if (op.a === "A") me.late = Math.min(me.late, Math.max(...me.waits.map(([, w]) => w))); // between strokes it catches up. Never during one
+      // between strokes, and between one scroll and the next, it catches up. Never during one
+      if (op.a === "A" || (!me.x.line && !(op.a === "N" && op.t - me.moved[op.k] < GLIDE))) me.late = Math.min(me.late, Math.max(...me.waits.map(([, w]) => w)));
       if (op.t + me.late > now) break;
       if (op.a === "C") rest();
       const strokes = me.x.page.s.length;
       step(me.x, op);
-      if (op.a === "A") drawn = 0;
+      if (op.a === "R" || op.a === "all") me.version = ++versions;
+      if (op.a === "N") me.moved[op.k] = op.t;
+      else if (op.a === "A") drawn = 0;
       else if (op.a === "all") { all = true; drawn = me.x.line ? me.x.line.p.length / 2 : 0; }
       else if (op.a === "C") { drawn = 0; const s = me.x.page.s.at(-1), from = Math.max(0, s ? s.p.length - op.p.length - 4 : 0); if (op.p.length && s) fresh.push({ ...s, p: s.p.slice(from), ...(s.q ? { q: s.q.slice(from / 2) } : {}) }); }
       else if (op.a === "S" && !op.gone && op.start === strokes) fresh.push(...op.add);
-      else if (op.a !== "P" && !(op.a === "R" && op.news.every(([k]) => COUNTS.includes(k)))) all = true;
+      else if (op.a !== "P" && !(op.a === "R" && op.news.every(([k]) => still(k)))) all = true;
     }
     me.queue.splice(0, i);
     rest();
     return all ? null : fresh;
   }
+  function moving(me, now) {
+    const t = now - me.late, seen = {}, out = {};
+    for (const op of me.queue) {
+      if (op.t - t > GLIDE) break;
+      if (op.a !== "N" || seen[op.k]) continue;
+      seen[op.k] = true;
+      const from = me.x.page[op.k], start = Math.max(me.moved[op.k] ?? -Infinity, op.t - GLIDE);
+      if (typeof from !== "number") continue;
+      // a piece that comes late puts everything back a little. What's on the move waits for that, and never goes backwards
+      const was = me.part[op.k], part = Math.max(was?.op === op ? was.part : 0, (t - start) / (op.t - start));
+      if (!(part > 0)) continue;
+      me.part[op.k] = { op, part };
+      out[op.k] = from + (op.v - from) * part;
+    }
+    return out;
+  }
   return {
     set,
     add(who, news, now) {
       if (!news.all && !news.ops.length) return;
-      const wait = now - news.sent + every + SPARE; // so that what's written just after this went isn't due before it can come
+      const wait = now - news.sent + often() + SPARE; // so that what's written just after this went isn't due before it can come
       const was = people.get(who);
       // The whole page again, part-way through writing: it takes over once what came before it has been drawn. Otherwise it's shown at once
       if (news.all && !(was?.queue.length && Math.abs(wait - was.late) < LATE)) return set(who, news.now.page, news.now.line);
@@ -331,12 +389,13 @@ export function player({ every = NEAR } = {}) {
       me.late = Math.min(Math.max(me.late ?? wait, wait), wait + LATE);
       if (me.queue.length > WAITING) { play(me, now); redraw = true; }
     },
+    hurry(who, now) { const me = people.get(who); if (me?.queue.length) { me.late = Math.min(me.late, now - me.queue.at(-1).t); play(me, now); redraw = true; } },
     frame(now) {
       const fresh = [];
       let all = redraw;
       redraw = false;
       for (const me of people.values()) { const f = play(me, now); if (f) fresh.push(...f); else all = true; }
-      return { people: new Map([...people].map(([who, { x }]) => [who, x])), changed: all ? "all" : fresh.length ? "ink" : null, fresh: all ? [] : fresh, more: [...people.values()].some((me) => me.queue.length) };
+      return { people: new Map([...people].map(([who, me]) => [who, { page: me.x.page, line: me.x.line, moving: moving(me, now), version: me.version }])), changed: all ? "all" : fresh.length ? "ink" : null, fresh: all ? [] : fresh, more: [...people.values()].some((me) => me.queue.length) };
     },
   };
 }

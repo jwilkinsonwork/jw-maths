@@ -16,8 +16,13 @@
 //        students/<student>/answers         their answers so far: { at, data }, or { at, long } if there's too much to send
 //        students/<student>/notepad/<place> each of their notepad pages, as public/ink.js writes it: { id, at, data } or { id, at, long },
 //                                           its label, and more/<id>/<n>: { at, d }, what's been added since
-//        open/<student>/<staff>/<look>      one of the class's staff has a notepad of theirs open: { k: which, at }. Their page says so again every
-//                                           minute, and it stops counting after 2½. The student's page sends that notepad near real time
+//        students/<student>/screen/<page>   what's on that page's screen, for Live screens, written the same way (public/liveScreens.js). on: when it last
+//                                           said it was still there. It's only here while a teacher has Live screens open
+//        open/<student>/<staff>/<look>      one of the class's staff has a notepad of theirs open: { k: which, at }, or their screen, opened large:
+//                                           { screen, at }. Their page says so again every minute, and it stops counting after 2½. The
+//                                           student's page sends that near real time
+//        wall/<staff>/<look>                one of the class's staff has Live screens or the notepads wall open: { what, at }, in the same way. Every
+//                                           student's page sends its screen (or only its notepads) every 1.5 seconds
 //        class/                             from the teacher to the whole class
 //           lock                            every screen is locked: { since, at }. It lasts 2½ minutes past "at", which the teacher's page moves on
 //           go                              bring class: { sec or q, lab, at }
@@ -112,6 +117,9 @@ const staffPage = (may) => ({ $staff: { $page: {
   $other: no,
 } } });
 
+// "I have this open", from one of the class's staff: in their own name only
+const looking = `(${seen}) && ${pass}.child('staff').val() === $staff`, lookId = "$look.matches(/^[A-Za-z0-9-]{8,64}$/)";
+
 export const rules = {
   ".read": false,
   ".write": false,
@@ -146,13 +154,23 @@ export const rules = {
         ".write": me, ".validate": `$place.length <= 180 && newData.hasChildren(['id', 'at']) && ${oneOf}`,
         ...ink(95000, () => now, { long: { ".validate": yes }, label: { ".validate": text(80) } }),
       } },
+      screen: { $page: {
+        ".write": me, ".validate": `${pageId} && newData.hasChildren(['id', 'at']) && ${oneOf}`,
+        ...ink(95000, () => now, { long: { ".validate": yes }, on: { ".validate": now } }),
+      } },
     } },
-    // the notepads somebody has open now. The student's page sends those near real time. One entry for each time one is opened
+    // the notepads and screens somebody has open now. The student's page sends those near real time. One entry for each time one is opened
     open: { $student: { ".read": either(me, run, watching), $staff: { $look: {
-      ".write": `(${seen}) && ${pass}.child('staff').val() === $staff`,
-      ".validate": "$look.matches(/^[A-Za-z0-9-]{8,64}$/) && newData.hasChildren(['k', 'at'])",
-      k: { ".validate": text(60) }, at: { ".validate": now }, $other: no,
+      ".write": looking,
+      ".validate": `${lookId} && newData.hasChild('at') && (newData.hasChild('k') || newData.hasChild('screen')) && !(newData.hasChild('k') && newData.hasChild('screen'))`,
+      k: { ".validate": text(60) }, screen: { ".validate": yes }, at: { ".validate": now }, $other: no,
     } } } },
+    // Live screens and the notepads wall, while somebody has them open. The whole class is told
+    wall: { ".read": either(inClass, run, watching), $staff: { $look: {
+      ".write": looking,
+      ".validate": `${lookId} && newData.hasChildren(['what', 'at'])`,
+      what: { ".validate": "newData.isString() && newData.val().matches(/^(screens|notepads)$/)" }, at: { ".validate": now }, $other: no,
+    } } },
     class: { ".read": either(inClass, run, watching),
       lock: control(2, { since: `${now} || newData.val() === data.val()`, at: `${now} && (newData.parent().child('since').val() === now || data.val() > now - ${LOCK})` }),
       go: control(2, { sec: text(16), q: text(60), lab: text(80), at: now }, ["lab", "at"]),
