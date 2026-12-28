@@ -519,7 +519,7 @@ It's built in four pull requests: 4a pen strokes, 4b Live screens, 4c shared boa
 - Names and sign-in codes are never sent. Only the class's teachers can read a student's screen, and a leader or school admin while they're shown as viewing.
 - The notepads wall uses the same code: each student's latest notepad every 1.5 seconds, instead of every 5.
 - The Grid's colours, order, counts and "Reteach?" are the same as today's code gives, compared on 400 made-up classes.
-- **Assumed, for J to confirm:**
+- **Agreed with J, 28 Dec 2026:**
   1. **A student on another tab isn't marked "Catching up" or "Not responding".** The browser slows down a page nobody can see, so silence means nothing there. The tile still says "On another tab". Today they turn grey after about 5 minutes.
   2. **"Live blocked" students on the notepads wall and in the Grid.** On the wall they get a tile that says "Live blocked" and opens their last saved notepads. In the Grid they have a row with nothing filled in. (Decision 8 covers Live screens only.)
   3. **Over a "Live blocked" student who's opened large:** "Ada's page can't connect live. This is their last saved work, so it may be a little behind."
