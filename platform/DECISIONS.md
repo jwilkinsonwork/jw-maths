@@ -511,6 +511,19 @@ It's built in four pull requests: 4a pen strokes, 4b Live screens, 4c shared boa
   - "Live on their screen" and "Finished" use Lucide icons instead of today's dot and tick. "✓ Correct" and "✗ Not yet" on the student's page stay: they're marks, not decoration.
 - **The 30-screen test passed on a school Chromebook** (J, 28 Dec 2026): 60 frames a second, "Smooth", which is the most that screen can show. J didn't say which model.
 
+**How part 4b works: Live screens, the Grid and the notepads wall** (built 28 Dec 2026; details in `platform/auth/README.md`, "Live screens, the Grid and the notepads wall")
+- While a teacher has Live screens open, every student's page sends where they are and what's on it, every 1.5 seconds. Nothing is sent when nobody has it open, and what was sent is taken away.
+- One write for each student each time, with their notepad in it, however much they're doing. The student who's opened large goes 8 times a second.
+- Scrolling is played back along the way the student went, at their speed. It never goes past where they stopped. A line written after a scroll is seen after it.
+- A student who does nothing still says "still here" every 1.5 seconds. That's how "Catching up" (4 seconds) and "Not responding" (8) are known.
+- Names and sign-in codes are never sent. Only the class's teachers can read a student's screen, and a leader or school admin while they're shown as viewing.
+- The notepads wall uses the same code: each student's latest notepad every 1.5 seconds, instead of every 5.
+- The Grid's colours, order, counts and "Reteach?" are the same as today's code gives, compared on 400 made-up classes.
+- **Assumed, for J to confirm:**
+  1. **A student on another tab isn't marked "Catching up" or "Not responding".** The browser slows down a page nobody can see, so silence means nothing there. The tile still says "On another tab". Today they turn grey after about 5 minutes.
+  2. **"Live blocked" students on the notepads wall and in the Grid.** On the wall they get a tile that says "Live blocked" and opens their last saved notepads. In the Grid they have a row with nothing filled in. (Decision 8 covers Live screens only.)
+  3. **Over a "Live blocked" student who's opened large:** "Ada's page can't connect live. This is their last saved work, so it may be a little behind."
+
 **How part 1 works** (agreed with J as 4 questions, 25 Dec 2026, with J's changes to the plan)
 1. **Who opens the live view.** Teachers see their own classes. The school admin sees any class.
    - **Leader learning walk** (agreed name): a school setting, off by default, that only the school admin can turn on. While it's on, leaders can look at any class's live lesson. **They can only view:** no lock, bring class, marking or showing answers.
@@ -775,6 +788,7 @@ Open questions for J:
 ## Open (not decided)
 - **Before the live project is used: an account for each scheduled job** (J, 26 Dec 2026). On ks-learn-dev the jobs ran as Google's default compute account, which has wide permissions over the project by default. Each job should get its own account, with only what it needs. Part 2 adds a third job, and part 3c a fourth.
 - **Once PostgreSQL is on ks-learn-dev: check the every-minute jobs' real work** (J, 26 Dec 2026). One removes the live passes of people whose access has changed. Another, from part 2, notices taught lessons. The third, from part 3c, saves any marking that a teacher's page didn't.
+- **"Catching up" for a school that J sets slower than every 1.5 seconds** (decide in step 7, with the screen that changes the speeds). At the slowest setting, every 3 seconds, one update that's a second late would show "Catching up" after the agreed 4 seconds. *Recommended:* the two times grow with the speed, so 8 and 16 seconds at every 3. No school is set slower now, so nothing shows it yet.
 - **Teacher-adaptable lessons:** four questions for J, and the recommended approach to confirm. They're under "Ideas for later".
 - **How the old files leave Drive** (books, handwriting, lesson saves): to agree before that part is built.
 - **Work from before the switch-over.** Nothing due before it is checked for Mind the Gap or strengths until J decides (J, 25 Dec 2026: leave for the switch-over planning). When the old lesson saves are moved, they'd be judged once by the new rules, at the level each student has then. Until they're moved, those lessons show as "unknown".
