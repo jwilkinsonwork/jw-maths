@@ -14,6 +14,7 @@ import { HAS_LEFT } from "./access.js";
 import { settingsFor } from "./settings.js";
 import { holidaysOf } from "./due.js";
 import { dayOf, endOfSchoolDay, lastMidnight, nextMidnight } from "./london.js";
+import { NEAR, FAR } from "../public/ink.js";
 
 const MINUTE = 60_000;
 const AWAY = 20 * MINUTE; // Code.gs: away this long and coming back is a new visit; and one "Opened lesson" in this time
@@ -81,15 +82,23 @@ async function give(t, { until, lesson, classes, pass, watching = false }) {
   }
 }
 
+// how often this school's pages send writing, in milliseconds: near, what somebody is watching; far, everything else. Only the company
+// console can change them
+async function speedsOf(db) {
+  const { live_near: near, live_every_ms: far } = (await db.query("select live_near, live_every_ms from schools where id = app_school_id()")).rows[0];
+  return { near: near ? Math.round(1000 / near) : NEAR, far: far ?? FAR };
+}
+
 // ---------- opening ----------
 
 // { lesson, page, classes (staff: the ones picked; none = their own), cls (student: the class it's for) } ->
-//   student: { live: { database, path, until, me } }, or { live: null, why: "no-class" | "unavailable" }, or, for one in more than
+//   student: { live: { database, path, until, me, speeds } }, or { live: null, why: "no-class" | "unavailable" }, or, for one in more than
 //     one class in the lesson's subject who hasn't said which, { live: null, why: "which-class", classes: [{ id, name }] }: ask, then
 //     open again with cls
-//   staff: { live: { database, until, ends, me }, or null with why; classes: [{ id, name, subject, may: "run" | "view", shown, path, students: [{ id, name }] }];
+//   staff: { live: { database, until, ends, me, speeds }, or null with why; classes: [{ id, name, subject, may: "run" | "view", shown, path, students: [{ id, name }] }];
 //     viewers: [{ id, name }], for "Ms Reed is viewing" }
 //     shown: they don't teach this class, so the teacher is shown that they're viewing
+//     speeds: how often to send writing, in milliseconds: { near: while somebody is watching it, far: otherwise }
 //     ends: when school ends today, or null if it has ended or there's none. An answer that's shown stays until then (or until)
 // page: a random id the page makes each time it opens.
 export async function open(t) {
@@ -105,7 +114,7 @@ export async function open(t) {
   const left = (await db.query("select left_at from students where id = $1", [ctx.personId])).rows[0].left_at;
   const until = Math.min(nextMidnight(at), left ? left.getTime() : Infinity);
   const ok = await give(t, { until, lesson, classes: [cls], pass: { until, in: [cls] } });
-  return ok ? { live: { database: live.url, path: live.lessonAt(ctx.schoolId, dayOf(at), cls, lesson), until, me: ctx.personId } } : { live: null, why: "unavailable" };
+  return ok ? { live: { database: live.url, path: live.lessonAt(ctx.schoolId, dayOf(at), cls, lesson), until, me: ctx.personId, speeds: await speedsOf(db) } } : { live: null, why: "unavailable" };
 }
 
 // The classes to open: [{ id, name, subject, may }]. A teacher's own; any for the school admin; a leader's own, and any to look at
@@ -135,7 +144,7 @@ async function openStaff(t, lesson, at) {
   const ok = !!ids.length && await give(t, { until, lesson, classes: ids, watching: walking,
     pass: { until, ends, staff: ctx.personId, run: those((c) => c.may === "run"), watch: those((c) => c.shown) } });
   return {
-    live: ok ? { database: live.url, until, ends, me: ctx.personId } : null,
+    live: ok ? { database: live.url, until, ends, me: ctx.personId, speeds: await speedsOf(db) } : null,
     ...(ok ? {} : { why: ids.length ? "unavailable" : "no-class" }),
     classes: classes.map((c) => ({
       ...c, path: live.lessonAt(ctx.schoolId, day, c.id, lesson), students: students.filter((s) => s.class_id === c.id).map((s) => ({ id: s.id, name: s.name })),

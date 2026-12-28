@@ -446,18 +446,70 @@ Firebase Realtime Database in Belgium, tested on emulators only. Today's `jw-mat
 **Pen strokes use two speeds** (J, 27 Dec 2026). This replaces "every 1–2 s for all".
 - **Near real time for what someone is actually watching:** the student the teacher has opened large, and the teacher's own board shown to the class.
 - **Every 1–2 seconds for everything else,** including the grid of thumbnails on Live screens.
-- **To do in part 4:** measure the real bandwidth and writes a second with a simulated class of 30 all writing, for both speeds. Report the classes for each database, and the estimated download cost for each school for a year.
-- **How many times a second "near real time" means isn't settled.** The working figure is 4. If the measurements don't clearly support it, ask J, with a recommendation.
-- The sums so far, for a class of 30 all writing without a pause, against about 1,000 writes a second for each database. Part 4's measurements replace them:
+- **"Near real time" is 8 a second** (J, 28 Dec 2026). The working figure was 4. Both are equally smooth; at 8 the writing is about 0.25 seconds behind instead of 0.4, for about £20 a year more for each school.
+- **Measured** (28 Dec 2026) with a made-up class of 30 all writing and scrolling without a pause, against about 1,000 writes a second for each database. This replaces the sums of 27 December:
 
   | How often | Writes a second for each class | Classes at once on one database |
   |---|---|---|
-  | Everyone every 1.5 s (the old rule; J's sum) | 20 | 50 |
-  | Everyone every 1.5 s, and the teacher's board 4 times a second | 24 | 41 |
-  | **The same, and the one student opened large 4 times a second (the new rule)** | 27 | 36 |
-  | Everyone 4 times a second | 120 | 8 |
+  | Everyone every 1.5 s | 20 | 50 |
+  | The same, with one student opened large and the teacher's board, 4 times a second | 27 | 37 |
+  | The same, 8 times a second | 32 | 30 |
+  | Everyone 4 times a second | 111 | 8 |
+  | Today's speeds | 391 | 2 |
 
-  These are ceilings. Check-ins and answers also use some of the limit, and the load test (step 8) will measure it.
+  About £230 to £250 a year for each school's downloads. These are worst cases. Check-ins and answers also use some of the limit, and the load test (step 8) will measure it. Everything measured, and what was assumed, is in `platform/plans/step-5-part-4.md`.
+
+**Decided for part 4, before it's built** (J, 28 Dec 2026)
+- **An open notepad counts as watched.** While a teacher has a student's notepad open, both directions are near real time: the student's writing reaches the teacher, and the teacher's marking and feedback reach the student, as they write. (Built in 4a. Before it, a student's notepad was sent 1.8 seconds after they stopped, and marking at most 2.5 times a second.)
+- **Smooth movement on Live screens.** Everything is played back as it happened, slightly behind, and nothing is predicted.
+  - *Scrolling and position on the page:* **the student's real path is played back,** in the thumbnails and when they're opened large. This replaces J's first decision the same day, dead reckoning. Measured against it, dead reckoning went past the right place in about 1 scroll in 5. The thumbnail is about 1.7 seconds behind.
+  - *Pen strokes:* timed replay, like today's pen buffer. A stroke carries the time of each point, and the receiving screen redraws it at the speed it was written.
+- **Joining late and reconnecting.** A student who joins part-way through, or comes back after a drop, gets the teacher's board as it is now and their own page, not only the strokes sent afterwards. Both must be tested.
+- **Showing a student's work to the class:** the teacher decides whether the student's name shows. Hidden by default, as today. The rest is point 10 below.
+- **Saved boards:**
+  - The teacher's board is not saved by default. The teacher can save it for one lesson, or turn on saving for all their lessons, and can delete any saved board.
+  - A saved board is seen only by that class's students, present or absent, and its teachers. **Leaders and the school admin can't browse them.** Students see it in that lesson.
+  - It's kept until the end of that school year, then deleted.
+  - Strokes are stored, not images.
+- **Professional line icons, no emojis,** anywhere in the new platform's interface, as icons or decoration. One set across the platform and the lesson pages: **Lucide** (J approved it from the sample, 28 Dec 2026). Its licence text is kept with the code.
+- **Every new path in the live database stays separated by school and class,** proved with tests. They include a student trying to draw on another student's page or on the teacher's board, and a leader trying to open a saved board.
+
+**J's answers to part 4's 15 questions** (28 Dec 2026). The examples and the full inventory are in `platform/plans/step-5-part-4.md`.
+1. **Near real time is 8 a second.** Everything else is every 1.5 seconds.
+2. **Scrolling is played back,** not predicted (above).
+3. **Speeds are set only by J, in the company console.** Teachers and school admins have no speed settings, so today's Smoothness panel goes. Limits: near real time from 4 to 10 a second, everything else from 1 to 3 seconds. One school can be set slower. The measured delay moves to the school admin's connection check.
+4. **A board everyone writes on is watched, with a ceiling:** up to 20 sends a second for the whole board, shared between whoever is writing at that moment. The teacher's own pen is always near real time, on top of the 20. In "I do, you do", a student called up to the board is near real time too.
+5. **Boards in a student's own book.** Their own writing, and what the teacher wrote on their board, are kept with their work, as strokes. The teacher's board shows only if the teacher saved it. Other students' writing never goes into someone's book.
+6. **Saved boards.**
+   - One holds what the class saw: the teacher's writing, grids, tables and paper, and everyone's writing (with no names) if they worked together. Boards for one student are never saved this way.
+   - Save works while the board is open, and until midnight from the Live class.
+   - With two classes together, each gets its own copy.
+   - Any teacher of the class can save or delete. The school admin can't, unless they teach the class.
+   - "The end of the school year" is 31 August.
+   - A student who moves class sees the new class's saved boards, and not the old ones.
+7. **Catching up after 4 seconds, Not responding after 8** (today 2 and 5), and still 3 good updates to clear.
+8. **"Live blocked" students** are listed in the board's student picker and can't be picked. On Live screens their tile says "Live blocked" and opens their last saved work. They see a saved board in the lesson like anyone else.
+9. **Who else can see a live board.** A leader on a learning walk can look at any board open in that class and can't write, while shown as viewing. The school admin can run one, as with every control.
+10. **"Show name"** is a button on each piece of work. It goes back to hidden for the next piece, and the next time. The label is **"Student 1"**, not "Pupil 1".
+11. **Retired:** the old fallback version of Live screens, and the "Live drawing (new)" tick box.
+12. **Moving pictures in the lesson stand still in thumbnails,** and run when the student is opened large.
+13. **Tagging wrong answers with a misconception** (the Grid's side panel) waits for step 9. Until then the panel shows wrong answers grouped, without tags.
+14. **The two modes keep today's names:** "I do, you do" and "Work together".
+15. **Icons: Lucide,** with its licence text kept with the code.
+
+It's built in four pull requests: 4a pen strokes, 4b Live screens, 4c shared boards, 4d saved boards and showing work.
+
+**How part 4a works: pen strokes** (built 28 Dec 2026; details in `platform/auth/README.md`, "Writing as it's written")
+- Writing is sent as the whole page once, then as small pieces holding only what's new, with the time of each point. The receiving screen plays it back at the speed it was written, about a quarter of a second behind.
+- When a teacher opens a student's notepad, the student's page is told and starts sending near real time, both ways, until it's closed. When nobody has it open, it's sent 1.8 seconds after the student stops, as today.
+- Joining late, refreshing or losing the wifi gives the page as it is now, then what follows. Nothing is lost or doubled.
+- The speeds come from the server for each school. No school login can change them. The screen for J to do it is step 7.
+- What's saved in PostgreSQL hasn't changed.
+- **Agreed with J, 28 Dec 2026:**
+  - A notepad opened by a leader on a learning walk, or by a school admin who's shown as viewing, counts as watched too. They see it as it's drawn. A leader can only view, and can't mark.
+  - Marking is always sent near real time, even if the student has moved on to another question.
+  - "Live on their screen" and "Finished" use Lucide icons instead of today's dot and tick. "✓ Correct" and "✗ Not yet" on the student's page stay: they're marks, not decoration.
+- **4b waits** until J has run the 30-screen test on a school Chromebook and sent the result (J, 28 Dec 2026).
 
 **How part 1 works** (agreed with J as 4 questions, 25 Dec 2026, with J's changes to the plan)
 1. **Who opens the live view.** Teachers see their own classes. The school admin sees any class.
@@ -650,6 +702,57 @@ Summary only; `src/u1lib/STATE.md` has J's full wording.
 - Relearn is the reteach step for practice questions; Redo is only for questions the teacher picks; a manual Redo wrong again goes to Relearn and stays there.
 - Unfinished work does not go in To redo. Teacher: a class grid of lesson statuses; student: a grid of complete / incomplete / not started.
 - Completion requirements per level: "How part 3 works" above (21 Dec 2026), which replaces the summary in STATE.md. The effort weights table and the 20% effort threshold are as recorded in STATE.md (15–16 Dec).
+
+## Requirements for later steps (J, 28 Dec 2026)
+Nothing here is built yet. Each step's inventory and plan must cover its list.
+
+**Step 6: the staff and student screens**
+- **Three ways schools use SucceedEd,** and the screens must work for all three:
+  1. full 1:1 devices in class;
+  2. shared devices, with teacher-led lessons shown on the board;
+  3. homework only.
+- **Student pages must work well on phones.** At home that's often a student's only device.
+- **Accessibility and SEND, designed in from the start:** text size, colour contrast, screen readers and dyslexia-friendly options.
+- **Professional line icons, no emojis,** on every screen: Lucide.
+- **The lessons chat replaces the emojis in the lesson pages** with the approved set, for the new platform. It's on its list in `platform/auth/README.md`.
+
+**Step 7: the company console**
+- **A school can export everything held about one student,** on request, as well as delete it. Families can ask for either under data protection law.
+
+**Steps 6 and 7: protecting the code**
+- **The student and staff sites are minified when they're built,** so the page code sent to browsers isn't readable.
+- **The site shows a copyright notice and terms of use.** Their wording isn't agreed yet.
+- **The lesson pages need the same for the new platform.** Today's aren't minified. It's on the lessons chat's list in `platform/auth/README.md`.
+- *What minifying does (a fact, not a decision):* it makes copying harder, but anyone can still tidy the code up and work through it. So answers, keys and rules that matter stay on the server, as now. The readable originals are also in this public repo until it goes private.
+
+**The switch-over (step 10)**
+- **Once lessons are served from Firebase Hosting on J's domain, both public copies of today's site go off when the 2-week read-only fallback ends** (J, 28 Dec 2026):
+  - GitHub Pages (`jwilkinsonwork.github.io/jw-maths/`);
+  - the old Firebase copy of the lesson pages (`jw-maths-live.web.app/pages/`).
+
+## Before the first school uses it (J, 28 Dec 2026)
+Not code. These are J's to arrange:
+- [ ] a data protection impact assessment (DPIA);
+- [ ] a privacy notice for students, parents and staff;
+- [ ] a data processing agreement for schools to sign.
+
+**What the platform must provide to support them.** A working list, for J to check with whoever advises on data protection:
+
+| They will need | Where it stands |
+|---|---|
+| **What data is held** about students, parents and staff, and why | To write, from `platform/db/migrations` and the file folders. One page, kept up to date with each new table |
+| **Where it's held** | Records, files and server code: London. **Live lessons: Belgium,** because Google has no London option for that database. It holds ids and work, not names, and is cleared at midnight. Sign-in is Firebase Auth: where Google keeps those accounts must be checked and stated |
+| **How long each kind is kept** | Agreed so far: live data until midnight; "Opened lesson", absences and leaving the lesson, this academic year plus last; errors and sign-in logs 90 days; saved boards until the end of the school year; everything of a school's, 90 days after its subscription ends. **Still to agree:** a student's work, marks and strengths after they leave the school, and backups |
+| **Who can see what** | Built: students, parents, teachers, leaders, school admins and company accounts, each limited by database rules. To write up as one table |
+| **Which other companies handle it** (sub-processors) | Google Cloud and Firebase. Google or Microsoft for staff sign-in. Any added later must be listed first |
+| **Everything held about one student, exported** | Step 7. The export must also include their files |
+| **One student, or one school, deleted** | The parts exist (`deleteStudentFiles`, `deleteStudentLive`, `deleteSignInAccounts`, and the same for a school). The screen is step 7. Backups need a stated time by which they've gone too |
+| **Corrections:** a school can put a wrong record right | Names and classes: step 6. Marks: built (3c) |
+| **A record of who looked at or changed things** | Part built: sign-in logs and company access. What else needs recording is to be agreed with whoever writes the DPIA |
+| **What happens if data is lost or leaked** | Not written: who tells the school, how fast, and what the logs can show |
+| **Safeguards** | Built: schools kept apart by database rules, codes, school sign-in, two-step sign-in for the company. An outside security check is worth asking about |
+| **AI** | No pupil work or personal data goes into AI tools, by us or by the platform |
+| **Accessibility** | Step 6. Schools often ask for a statement |
 
 ## Ideas for later (not agreed to build yet)
 - **A scheme of learning, or syllabus schedule** (J, 26 Dec 2026), so teachers can see whether they're ahead, on schedule or behind.

@@ -1,26 +1,50 @@
 // The teacher's marking on notepads, worked out (build step 5, part 3c): for the lesson and staff pages to copy, and used by the
 // server and the tests. Nothing here draws anything or talks to anything.
 //
-// One notepad's marking: { <staff id>: { ink: { at, data, final }, mark: { v: "right" | "wrong" | "none", at }, label } }, as the live
-// database and the server both give it. data: {"s": [pen strokes], "w": [words and stamps]}, as today's page draws them.
+// One notepad's marking: { <staff id>: { ink: { at, data, final }, mark: { v: "right" | "wrong" | "none", at }, label } }.
+// data: { s: [pen strokes], w: [words and stamps] }, as today's page draws them. The server gives it as text. In the live
+// database it's written as ink.js says, and markingReader turns it into this.
 //
+//   markingReader   follows one notepad's marking in the live database
 //   merge      two copies of one notepad's marking: whichever of each person's is newer
 //   standing   the ✓ or ✗ that counts
 //   feedback   what today's lesson page draws on the notepad: { s, w, at, final }
 //   handedIn   whether a written exit ticket has been handed in
+import { inkReader } from "./ink.js";
 export const LONGEST = 98_000;  // characters of one person's marking on one notepad, as today
 export const EXIT = /^ex[AB][0-9]{1,2}$/; // the notepads that take a ✓ or ✗
 export const WRITING = 25_000;  // "Your teacher is writing" shows for this long after the last of it, as today
 export const FULL = "This page can't hold any more marking. Rub something out to add more.";
-export const SAID = { sending: "Sending…", live: "● Live on their screen", waiting: "Couldn't reach the live server. Trying again…", finished: "✓ Finished", full: FULL }; // the teacher's page, as today
+export const SAID = { sending: "Sending…", live: "Live on their screen", waiting: "Couldn't reach the live server. Trying again…", finished: "Finished", full: FULL }; // the teacher's page, as today. The dot and the tick are the screen's own icons
 export const askAnyway = (name) => `${name} hasn't handed this in. Mark it anyway?`;
 // ✓ and ✗ as today's page puts them on a notepad: the lesson page reads a student's result from this stamp
 const STAMP = { right: { x: 590, y: 44, s: "✓ Correct", c: "#1E8E3E", z: 34, k: 1 }, wrong: { x: 590, y: 44, s: "✗ Not yet", c: "#C62828", z: 34, k: 1 } };
 
 const list = (v) => (Array.isArray(v) ? v : []);
 export function read(data) {
-  try { const o = JSON.parse(data); return { s: list(o?.s), w: list(o?.w) }; } catch { return { s: [], w: [] }; }
+  try { const o = typeof data === "string" ? JSON.parse(data) : data; return { s: list(o?.s), w: list(o?.w) }; } catch { return { s: [], w: [] }; }
 }
+// (one notepad's place in the live database, each time it changes) -> { all: as above, changed: whether anything but a line being
+// drawn has, news: { <staff id>: for player() } }
+export function markingReader() {
+  const readers = new Map();
+  let was = "";
+  return (snap) => {
+    const all = {}, news = {};
+    let changed = false;
+    snap.forEach((x) => {
+      const by = x.key, get = (where) => x.child(where).val(), mark = get("mark"), label = get("label");
+      if (!readers.has(by)) readers.set(by, inkReader());
+      const ink = readers.get(by).read((where) => get(`ink/${where}`));
+      if (ink?.page) { news[by] = ink.news; changed ||= ink.changed; }
+      all[by] = { ...(ink?.page && { ink: { at: ink.at, id: ink.id, data: ink.page, line: ink.line, final: ink.count === 0 && get("ink/final") === true } }), ...(mark && { mark }), ...(label && { label }) };
+    });
+    const marks = JSON.stringify(Object.entries(all).map(([by, x]) => [by, x.mark, x.label]));
+    changed ||= marks !== was; was = marks;
+    return { all, changed, news };
+  };
+}
+export const stampOf = (v) => (v ? [STAMP[v.v]] : []);
 const newer = (a, b) => (b && !(a && a.at >= b.at) ? b : a);
 export function merge(a, b) {
   const out = { ...a };
@@ -40,7 +64,7 @@ export function feedback(marking, now) {
   if (!times.length) return null;
   const writing = inks.filter((i) => !i.final && now - i.at < WRITING), pages = inks.map((i) => read(i.data));
   return {
-    s: pages.flatMap((p) => p.s), w: [...pages.flatMap((p) => p.w), ...(v ? [STAMP[v.v]] : [])], at: Math.max(...times), final: writing.length ? 0 : 1,
+    s: pages.flatMap((p) => p.s), w: [...pages.flatMap((p) => p.w), ...stampOf(v)], at: Math.max(...times), final: writing.length ? 0 : 1,
     ends: writing.length ? Math.max(...writing.map((i) => i.at)) + WRITING : null,
   };
 }

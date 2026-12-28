@@ -2,6 +2,7 @@
 // the Live class seeing it, with Firebase's own library, as in a browser. Timings are shortened; nothing else is.
 import { test, before, after, afterEach } from "node:test";
 import assert from "node:assert/strict";
+import { readInk } from "../public/ink.js";
 import * as firebase from "firebase/database";
 import { start, liveDb, bucket } from "./harness.js";
 import { peopleOf, pagesOf, closeBrowsers, NOW, until, rest } from "./live_people.js";
@@ -68,14 +69,14 @@ test("answers and notepads: only for the student who's opened, live as they writ
   ada.notepad("tp-gold-1~2.x/#$", () => ({ t: text, s: [] }), "Practice · Q1");
   bram.notepad("exA0", () => ({ t: "Bram's", s: [] }));
   await until(() => teacher.list().length === 2, "both there");
-  const seen = [], stop = teacher.look({ cls: c8, student: "satest001", notepad: "tp-gold-1~2.x/#$" }, (x) => seen.push(x));
+  const seen = [], { close } = teacher.look({ cls: c8, student: "satest001", notepad: "tp-gold-1~2.x/#$" }, (x) => seen.push(x));
   await until(() => seen.at(-1)?.data?.t === "first line", "the notepad");
   assert.deepEqual([seen.at(-1).label, seen.at(-1).saved], ["Practice · Q1", undefined]);
   text = "second line";
   for (let i = 0; i < 5; i++) ada.notepad("tp-gold-1~2.x/#$", () => ({ t: text, s: [] }), "Practice · Q1"); // five strokes, one sending
   await until(() => seen.at(-1).data.t === "second line", "as they write");
   assert.equal(seen.filter((x) => x).length, 2);
-  stop();
+  close();
   const answers = [];
   teacher.look({ cls: c8, student: "satest001" }, (x) => answers.push(x));
   await until(() => answers.at(-1)?.data.q1 === "12", "the answers");
@@ -97,7 +98,7 @@ test("a notepad or answers too long to send live: the teacher gets the last save
   let pad = { t: LONG, s: [] };
   ada.notepad("exA0", () => pad); ada.notepad("exA1", () => ({ t: "live and short", s: [] })); ada.answers({ q1: LONG });
   await until(() => value(at(c8, "students/satest001/notepad/exA0")), "sent");
-  assert.deepEqual(Object.keys(await value(at(c8, "students/satest001/notepad/exA0"))).sort(), ["at", "long"]);
+  assert.deepEqual(Object.keys(await value(at(c8, "students/satest001/notepad/exA0"))).sort(), ["at", "id", "long"]);
   await until(() => teacher.list().length, "there");
   const seen = [], answers = [];
   teacher.look({ cls: c8, student: "satest001", notepad: "exA0" }, (x) => seen.push(x));
@@ -153,7 +154,7 @@ test("the connection drops: the student's page is shown as gone, and when it's b
   await rest(400);
   firebase.goOnline(ada.b.db);
   await until(() => teacher.list()[0]?.label === "Working" && teacher.list()[0].sec === "Exit ticket", "back");
-  await until(async () => /while away/.test(JSON.stringify(await value(at(c8, "students/satest001/notepad/exA0")))) && /while away/.test(JSON.stringify(await value(at(c8, "students/satest001/answers")))), "their work too");
+  await until(async () => readInk(await value(at(c8, "students/satest001/notepad/exA0")))?.page.t === "drawn while away" && /while away/.test(JSON.stringify(await value(at(c8, "students/satest001/answers")))), "their work too");
 });
 
 test("refreshing leaves one check-in behind each time: the next page clears them, and never one that's still open", async () => {

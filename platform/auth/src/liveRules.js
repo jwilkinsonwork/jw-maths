@@ -14,7 +14,10 @@
 //        doing/<student>/<page>             that page's check-in: where they are in the lesson, how it's going, a request for help
 //        blocked/<student>                  the student's page said it can't connect: { at, gone } (the server writes it for them)
 //        students/<student>/answers         their answers so far: { at, data }, or { at, long } if there's too much to send
-//        students/<student>/notepad/<place> each of their notepad pages: the same, and its label
+//        students/<student>/notepad/<place> each of their notepad pages, as public/ink.js writes it: { id, at, data } or { id, at, long },
+//                                           its label, and more/<id>/<n>: { at, d }, what's been added since
+//        open/<student>/<staff>/<look>      one of the class's staff has a notepad of theirs open: { k: which, at }. Their page says so again every
+//                                           minute, and it stops counting after 2½. The student's page sends that notepad near real time
 //        class/                             from the teacher to the whole class
 //           lock                            every screen is locked: { since, at }. It lasts 2½ minutes past "at", which the teacher's page moves on
 //           go                              bring class: { sec or q, lab, at }
@@ -26,7 +29,8 @@
 //           pad                             open this notepad on their screen: { k, at }
 //        marking/<student>/<notepad>/<staff>   one teacher's marking on one of a student's notepads. Each of the class's staff has
 //                                           their own, so nobody writes over anyone else's. The student reads all of theirs
-//           ink                             { at, data: {"s": [pen strokes], "w": [words and stamps]} as JSON, final: they've pressed Finished }
+//           ink                             { s: [pen strokes], w: [words and stamps] }, as public/ink.js writes it: { id, at, data, more }. final:
+//                                           they've pressed Finished (if there's nothing in more)
 //           label                           the notepad's name, for the student
 //           mark                            on a written exit ticket: { v: "right", "wrong" or "none" (rubbed out), at: when it was pressed }
 //        pressed/<staff>                    when this member of staff last pressed a control, by their page's reckoning of the live
@@ -35,7 +39,7 @@
 //        screen/<staff>/<page>              one of the class's own teachers has a live screen open (Live class, Live screens, live
 //                                           answers or a shared board)
 //   unsaved/<school>/<student>/<day>/<class>/<lesson>/<notepad>/<staff>   marking that isn't in PostgreSQL yet: when it was written. The
-//                                           teacher's page has to write this with the marking; the server takes it away once
+//                                           teacher's page has to write this with every piece of marking; the server takes it away once
 //                                           it's saved. Nobody reads it
 //   kept/<school>/<student>/<day>/...       the same places: marking that still wasn't saved at midnight, until it is (server only)
 //
@@ -69,12 +73,19 @@ const no = { ".validate": false };
 const yes = "newData.val() === true", now = "newData.val() === now", bool = "newData.isBoolean()", time = "newData.isNumber() && newData.val() >= 0";
 const digits = (which) => `newData.isString() && newData.val().matches(/^[${which}]{0,200}$/)`; // one for each question
 // work the student sends whole. Over the limit, the page says only that there's too much, and their saved copy is shown instead
-const work = (more = {}, also = "") => ({
-  ".write": me,
-  ".validate": `${also}newData.hasChild('at') && ((newData.hasChild('data') && !newData.hasChild('long')) || (newData.hasChild('long') && !newData.hasChild('data')))`,
-  at: { ".validate": now }, data: { ".validate": text(95000) }, long: { ".validate": yes }, ...more, $other: no,
-});
+const oneOf = "((newData.hasChild('data') && !newData.hasChild('long')) || (newData.hasChild('long') && !newData.hasChild('data')))";
+const work = () => ({ ".write": me, ".validate": `newData.hasChild('at') && ${oneOf}`, at: { ".validate": now }, data: { ".validate": text(95000) }, long: { ".validate": yes }, $other: no });
 const seen = either(run, watching); // the class's staff
+// Writing, as ink.js sends it: the whole page (id, and data or long), then pieces in more/<id>, each only what's new. A piece
+// has to name the page it adds to, so it can't be added to one it doesn't belong to. arrives: what the time it arrived must be
+const ink = (longest, arrives, more = {}) => ({
+  id: { ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{4,12}$/)" }, at: { ".validate": arrives(1) }, data: { ".validate": text(longest) },
+  more: { ".validate": "newData.hasChildren()", $id: { ".validate": "newData.hasChildren() && newData.parent().parent().child('id').val() === $id", $n: {
+    ".validate": "$n.matches(/^[0-9]{1,3}$/) && newData.hasChildren(['at', 'd'])",
+    at: { ".validate": arrives(4) }, d: { ".validate": text(4000) }, $other: no,
+  } } },
+  ...more, $other: no,
+});
 // pressed just now. up: how many levels this control is below the lesson. Taking one back (unlock, hide) is checked too
 const LATE = 6000;
 const pressed = (up) => `newData${".parent()".repeat(up)}.child('pressed/' + ${pass}.child('staff').val()).val()`;
@@ -87,8 +98,8 @@ const control = (up, parts, needs = Object.keys(parts), also = "") => ({
 // marking on a notepad: their own, and never taken away, only rubbed out, so that what was saved is rubbed out as well
 const myMarking = `${run} && ${pass}.child('staff').val() === $staff`;
 const kept = ["ink", "mark"].map((x) => `(newData.child('${x}').exists() || !data.child('${x}').exists())`).join(" && ");
-const marked = "newData.parent()".concat(".parent()".repeat(11)); // from ink/at or mark/at, up to the top
-const noted = `${marked}.child('unsaved/' + $school + '/' + $student + '/' + $day + '/' + $class + '/' + $lesson + '/' + $place + '/' + $staff).val() === now`;
+// up: how many levels this is below their marking
+const noted = (up) => `newData${".parent()".repeat(10 + up)}.child('unsaved/' + $school + '/' + $student + '/' + $day + '/' + $class + '/' + $lesson + '/' + $place + '/' + $staff).val() === now`;
 const LOCK = 150_000; // how long a lock lasts, as in liveClass.js. Once it has run out it can't be kept going, only locked again
 // how long a shown answer stays: until school ends today, or until midnight if it has ended or there's no school today
 const ends = `${pass}.child('ends')`;
@@ -131,8 +142,17 @@ export const rules = {
     students: { $student: {
       ".read": either(me, run, watching),
       answers: work(),
-      notepad: { $place: work({ label: { ".validate": text(80) } }, "$place.length <= 180 && ") },
+      notepad: { $place: {
+        ".write": me, ".validate": `$place.length <= 180 && newData.hasChildren(['id', 'at']) && ${oneOf}`,
+        ...ink(95000, () => now, { long: { ".validate": yes }, label: { ".validate": text(80) } }),
+      } },
     } },
+    // the notepads somebody has open now. The student's page sends those near real time. One entry for each time one is opened
+    open: { $student: { ".read": either(me, run, watching), $staff: { $look: {
+      ".write": `(${seen}) && ${pass}.child('staff').val() === $staff`,
+      ".validate": "$look.matches(/^[A-Za-z0-9-]{8,64}$/) && newData.hasChildren(['k', 'at'])",
+      k: { ".validate": text(60) }, at: { ".validate": now }, $other: no,
+    } } } },
     class: { ".read": either(inClass, run, watching),
       lock: control(2, { since: `${now} || newData.val() === data.val()`, at: `${now} && (newData.parent().child('since').val() === now || data.val() > now - ${LOCK})` }),
       go: control(2, { sec: text(16), q: text(60), lab: text(80), at: now }, ["lab", "at"]),
@@ -146,10 +166,10 @@ export const rules = {
     marking: { $student: { ".read": either(me, run, watching), $place: { $staff: {
       ".write": `${myMarking} && ${kept}`,
       ".validate": "$student.matches(/^s[a-z0-9]{8}$/) && $place.length <= 180",
-      ink: { ".validate": "newData.hasChildren(['at', 'data', 'final'])", at: { ".validate": `${now} && ${noted}` }, data: { ".validate": text(98000) }, final: { ".validate": bool }, $other: no },
+      ink: { ".validate": "newData.hasChildren(['id', 'at', 'data', 'final'])", ...ink(110000, (up) => `${now} && ${noted(up + 1)}`, { final: { ".validate": bool } }) },
       label: { ".validate": text(80) },
       mark: { ".validate": "newData.hasChildren(['v', 'at']) && $place.matches(/^ex[AB][0-9]{1,2}$/)", v: { ".validate": "newData.isString() && newData.val().matches(/^(right|wrong|none)$/)" },
-        at: { ".validate": `newData.isNumber() && newData.val() <= now + 60000 && (!data.exists() || newData.val() >= data.val()) && ${noted}` }, $other: no },
+        at: { ".validate": `newData.isNumber() && newData.val() <= now + 60000 && (!data.exists() || newData.val() >= data.val()) && ${noted(2)}` }, $other: no },
       $other: no,
     } } } },
     pressed: { $staff: { ".write": `${run} && ${pass}.child('staff').val() === $staff`, ".validate": `newData.isNumber() && newData.val() > now - ${LATE} && newData.val() < now + ${LATE}` } },

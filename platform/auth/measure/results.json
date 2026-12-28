@@ -1,0 +1,306 @@
+[
+ {
+  "name": "today: Live screens, 30 writing and scrolling, one open",
+  "writes": 391.3951116577064,
+  "written": 126725.51725742802,
+  "teacher": {
+   "up": 0,
+   "down": 139716.58833834605,
+   "downMsgs": 391.32844582366494
+  },
+  "student": {
+   "up": 4224.183908580934,
+   "down": 898.5254445031768
+  },
+  "download": 166672.35167344136,
+  "messages": 782.6568916473299
+ },
+ {
+  "name": "today: the teacher's board to 30",
+  "writes": 15.532650403079998,
+  "written": 4794.389203172148,
+  "teacher": {
+   "up": 4794.389203172148,
+   "down": 1070.5195987032625,
+   "downMsgs": 15.532650403079998
+  },
+  "student": {
+   "up": 0,
+   "down": 5424.92814668087
+  },
+  "download": 163818.36399912933,
+  "messages": 481.51216249547997
+ },
+ {
+  "name": "today: a board all 30 write on",
+  "writes": 444.82793119596596,
+  "written": 134196.1461410235,
+  "teacher": {
+   "up": 0,
+   "down": 148085.74750631227,
+   "downMsgs": 444.6279935536575
+  },
+  "student": {
+   "up": 4473.204871367449,
+   "down": 149125.24330243826
+  },
+  "download": 4621843.04657946,
+  "messages": 14229.628648974738
+ },
+ {
+  "name": "Live screens: everyone every 1.5 s",
+  "writes": 19.999812172430644,
+  "written": 12483.149431584885,
+  "teacher": {
+   "up": 0,
+   "down": 12248.518301781985,
+   "downMsgs": 19.999812172430644
+  },
+  "student": {
+   "up": 416.1049810528295,
+   "down": 45.154020381967165
+  },
+  "download": 13603.138913241,
+  "messages": 39.99962434486129
+ },
+ {
+  "name": "Live screens: every 1.5 s, no timing on the points",
+  "writes": 20.000109057261337,
+  "written": 10444.85695406416,
+  "teacher": {
+   "up": 0,
+   "down": 10210.355675367771,
+   "downMsgs": 20.000109057261337
+  },
+  "student": {
+   "up": 348.16189846880536,
+   "down": 45.15024619676747
+  },
+  "download": 11564.863061270795,
+  "messages": 40.000218114522674
+ },
+ {
+  "name": "Live screens: every 1.5 s, sending the scroll's path",
+  "writes": 20.032724218988488,
+  "written": 12746.679091567097,
+  "teacher": {
+   "up": 0,
+   "down": 12487.753631112684,
+   "downMsgs": 19.99939189915656
+  },
+  "student": {
+   "up": 424.8893030522366,
+   "down": 45.145293980362744
+  },
+  "download": 13842.112450523566,
+  "messages": 39.99878379831312
+ },
+ {
+  "name": "Live screens: every 1.5 s, one open at 4 a second",
+  "writes": 23.0997163354834,
+  "written": 13120.205550542505,
+  "teacher": {
+   "up": 0,
+   "down": 12847.342234637359,
+   "downMsgs": 23.0997163354834
+  },
+  "student": {
+   "up": 437.3401850180835,
+   "down": 52.21491435640726
+  },
+  "download": 14413.789665329577,
+  "messages": 46.1994326709668
+ },
+ {
+  "name": "Live screens: every 1.5 s, one open at 8 a second",
+  "writes": 25.69654037883505,
+  "written": 13599.635696940815,
+  "teacher": {
+   "up": 0,
+   "down": 13292.510379702211,
+   "downMsgs": 25.69654037883505
+  },
+  "student": {
+   "up": 453.32118989802717,
+   "down": 58.20438594844562
+  },
+  "download": 15038.64195815558,
+  "messages": 51.3930807576701
+ },
+ {
+  "name": "Live screens: every 1.5 s, one open at 20 a second",
+  "writes": 32.50025381073213,
+  "written": 15003.550503560993,
+  "teacher": {
+   "up": 0,
+   "down": 14606.980739882756,
+   "downMsgs": 32.50025381073213
+  },
+  "student": {
+   "up": 500.11835011869977,
+   "down": 73.88613256930786
+  },
+  "download": 16823.56471696199,
+  "messages": 65.00050762146427
+ },
+ {
+  "name": "Live screens: everyone 4 times a second",
+  "writes": 111.39948064819457,
+  "written": 30703.02352712411,
+  "teacher": {
+   "up": 0,
+   "down": 29338.12989034924,
+   "downMsgs": 111.39948064819457
+  },
+  "student": {
+   "up": 1023.4341175708037,
+   "down": 253.51770697243774
+  },
+  "download": 36943.661099522375,
+  "messages": 222.83229447432097
+ },
+ {
+  "name": "the teacher's board to 30, 4 a second",
+  "writes": 3.733187810063749,
+  "written": 1069.3249833451353,
+  "teacher": {
+   "up": 1069.3249833451353,
+   "down": 254.79006803685087,
+   "downMsgs": 3.733187810063749
+  },
+  "student": {
+   "up": 0,
+   "down": 1023.5934326718543
+  },
+  "download": 30962.59304819248,
+  "messages": 115.72882211197623
+ },
+ {
+  "name": "the teacher's board to 30, 8 a second",
+  "writes": 6.566461064204286,
+  "written": 1640.9486202577511,
+  "teacher": {
+   "up": 1640.9486202577511,
+   "down": 448.3859605871881,
+   "downMsgs": 6.533128774538274
+  },
+  "student": {
+   "up": 0,
+   "down": 1551.4436449702548
+  },
+  "download": 46991.695309694835,
+  "messages": 202.56032430035253
+ },
+ {
+  "name": "the teacher's board to 30, 16 a second",
+  "writes": 11.39978863461896,
+  "written": 2623.9180161654085,
+  "teacher": {
+   "up": 2623.9180161654085,
+   "down": 784.8187818774952,
+   "downMsgs": 11.39978863461896
+  },
+  "student": {
+   "up": 0,
+   "down": 2477.4873978265755
+  },
+  "download": 75109.44071667476,
+  "messages": 353.3934476731877
+ },
+ {
+  "name": "one notepad, teacher and student both writing, 4 a second",
+  "writes": 7.366528578878496,
+  "written": 2015.7288812240693,
+  "teacher": {
+   "up": 987.3814912377322,
+   "down": 1230.5102670492242,
+   "downMsgs": 7.366528578878496
+  },
+  "student": {
+   "up": 34.2782463328779,
+   "down": 39.92480715306803
+  },
+  "download": 2428.254481641265,
+  "messages": 14.733057157756992
+ },
+ {
+  "name": "one notepad, teacher and student both writing, 8 a second",
+  "writes": 12.733163395685777,
+  "written": 3091.8920687356576,
+  "teacher": {
+   "up": 1484.6135195823267,
+   "down": 1944.607380473593,
+   "downMsgs": 12.733163395685777
+  },
+  "student": {
+   "up": 53.57595163844437,
+   "down": 62.01139461401561
+  },
+  "download": 3804.9492188940612,
+  "messages": 25.466326791371554
+ },
+ {
+  "name": "a board all 30 write on, every 1.5 s",
+  "writes": 19.999799188016294,
+  "written": 12399.642165579575,
+  "teacher": {
+   "up": 0,
+   "down": 12159.64457532338,
+   "downMsgs": 19.999799188016294
+  },
+  "student": {
+   "up": 413.32140551931917,
+   "down": 12204.977453482885
+  },
+  "download": 378308.9681798099,
+  "messages": 639.9935740165214
+ },
+ {
+  "name": "a board all 30 write on, once a second",
+  "writes": 30.000079739211944,
+  "written": 14385.704903390777,
+  "teacher": {
+   "up": 0,
+   "down": 14025.703946520232,
+   "downMsgs": 30.000079739211944
+  },
+  "student": {
+   "up": 479.52349677969255,
+   "down": 14093.704127262446
+  },
+  "download": 436836.82776439365,
+  "messages": 960.0025516547822
+ },
+ {
+  "name": "a board all 30 write on, 4 a second",
+  "writes": 110.33329920356613,
+  "written": 30410.857259574823,
+  "teacher": {
+   "up": 0,
+   "down": 29029.79102011798,
+   "downMsgs": 110.33329920356613
+  },
+  "student": {
+   "up": 1013.6952419858275,
+   "down": 29281.78205327987
+  },
+  "download": 907483.252618514,
+  "messages": 3530.665574514116
+ },
+ {
+  "name": "a board 5 write on, 4 a second",
+  "writes": 18.29977018172618,
+  "written": 5065.603050121908,
+  "teacher": {
+   "up": 0,
+   "down": 4840.7725403300265,
+   "downMsgs": 18.29977018172618
+  },
+  "student": {
+   "up": 168.8534350040636,
+   "down": 4882.426461662311
+  },
+  "download": 151313.56639019935,
+  "messages": 585.5926458152378
+ }
+]

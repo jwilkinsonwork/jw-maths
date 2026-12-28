@@ -244,8 +244,14 @@ test("a live lesson in real browsers, through the deployed function: the teacher
     window.joined.changed(); window.joined.answers({ q1: "12" }); window.joined.notepad("exA0", () => ({ t: "in a real browser", s: [] }), "Practice · Q1");
   });
   const { cls } = await card([["satest003", "Working", "Practice"], ["satest004", "Live blocked", ""], "Practice · Q1"]);
-  const looked = await teacher.p.evaluate((x) => new Promise((ok) => { const stop = window.joined.look({ ...x, student: "satest003", notepad: "exA0" }, (v) => { if (v) { stop(); ok(v); } }); }), { cls });
+  const looked = await teacher.p.evaluate((x) => new Promise((ok) => { window.looking = window.joined.look({ ...x, student: "satest003", notepad: "exA0" }, (v) => { if (v) ok(v); }); }), { cls });
   assert.deepEqual([looked.data.t, looked.label], ["in a real browser", "Practice · Q1"]);
+  // while the teacher has it open, a line is drawn on their screen before it's finished
+  const frames = (who, name) => who.p.evaluate((name) => new Promise((ok, no) => { const t0 = performance.now(), go = (t) => { const f = window[name].frame(t), line = f.line ?? f.lines?.[0]; if (line) return ok(line.p); if (t - t0 > 5000) return no(new Error("never drawn")); requestAnimationFrame(go); }; requestAnimationFrame(go); }), name);
+  await here.p.evaluate(() => { window.line = { c: "#1D2C7A", w: 3, p: [10, 20, 14, 26, 18, 30], q: [20, 21, 22] }; window.joined.pen("exA0", window.line); });
+  assert.deepEqual(await frames(teacher, "looking"), [10, 20, 14, 26, 18, 30]);
+  await here.p.evaluate(() => { window.joined.pen("exA0"); window.joined.notepad("exA0", () => ({ t: "in a real browser", s: [window.line] }), "Practice · Q1"); });
+  await teacher.p.evaluate(() => window.looking.close());
   // the teacher's controls: lock, bring class, show an answer, "On my way", open their notepad, and the Do Now
   const control = (go) => teacher.p.evaluate(go, { cls }), told = (what, details, why) => here.until((s) => JSON.stringify(s.filter((x) => x.what === what).at(-1)?.details) === JSON.stringify(details), why);
   await control(({ cls }) => window.joined.lock(true, { cls })); await told("lock", true, "locked");
@@ -262,6 +268,10 @@ test("a live lesson in real browsers, through the deployed function: the teacher
   const marking = (s) => s.filter((x) => x.what === "marking").at(-1)?.details, stored = async () => (await admin.query("select ink, verdict from notepad_marking where student_id = 'satest003' and lesson_id = 'MA-Y8-U2-L6'")).rows[0];
   const asks = () => teacher.p.evaluate(() => { const e = new Event("beforeunload", { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented; });
   await teacher.p.evaluate(({ cls }) => new Promise((ok) => { window.pen = window.joined.mark({ cls, student: "satest003", notepad: "exA0", label: "Exit ticket A1" }, (x) => { window.penSays = x; ok(); }); }), { cls });
+  await here.p.evaluate(() => { window.theirs = window.joined.writingOn("exA0"); });
+  await teacher.p.evaluate(() => window.pen.pen({ c: "#C62828", w: 3, p: [1, 1, 5, 5], q: [20, 20] }));
+  assert.deepEqual(await frames(here, "theirs"), [1, 1, 5, 5]);
+  await teacher.p.evaluate(() => window.pen.pen());
   const words = (text) => teacher.p.evaluate((s) => window.pen.write({ s: [], w: [{ x: 40, y: 60, s }] }), text);
   await words("Check the sign");
   await here.until((s) => marking(s)?.fb.w[0]?.s === "Check the sign", "the marking on their notepad");
