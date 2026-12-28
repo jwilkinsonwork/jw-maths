@@ -555,11 +555,11 @@ node live-check/platform/auth/scripts/check_live_dev.js
 `test/check_live_dev.test.js` runs it against a pretend ks-learn-dev (`test/fake_google.js`). That shows it keeps these promises, but not that Google behaves as expected.
 
 ## Icons (for the lessons chat)
-Decisions: `platform/DECISIONS.md`, "Requirements for later steps".
+The set is **Lucide** (J, 28 Dec 2026). Decisions: `platform/DECISIONS.md`, "Decided for part 4" and "Requirements for later steps".
 
 **What the lesson pages need** (lessons chat; for the new platform's pages, nothing on today's)
-- **Replace every emoji in the lesson pages with an icon from the one set J approves:** buttons, labels, messages, status markers and decoration.
-- **Wait for the approved set.** Until J approves one, new page code uses text labels.
+- **Replace every emoji in the lesson pages with a Lucide icon:** buttons, labels, messages, status markers and decoration.
+- The icons are SVG files in the npm package `lucide-static` (J's sample used 1.96.0). **Keep its `LICENSE` file beside the icons,** because the licence asks for it.
 - An icon with no words beside it needs a label for screen readers.
 
 ## For later steps

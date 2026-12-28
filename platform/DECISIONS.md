@@ -446,7 +446,7 @@ Firebase Realtime Database in Belgium, tested on emulators only. Today's `jw-mat
 **Pen strokes use two speeds** (J, 27 Dec 2026). This replaces "every 1–2 s for all".
 - **Near real time for what someone is actually watching:** the student the teacher has opened large, and the teacher's own board shown to the class.
 - **Every 1–2 seconds for everything else,** including the grid of thumbnails on Live screens.
-- **How many times a second "near real time" means isn't settled.** The working figure is 4. Part 4's measurements don't clearly support it, so it's a question for J, with a recommendation (see "Open").
+- **"Near real time" is 8 a second** (J, 28 Dec 2026). The working figure was 4. Both are equally smooth; at 8 the writing is about 0.25 seconds behind instead of 0.4, for about £20 a year more for each school.
 - **Measured** (28 Dec 2026) with a made-up class of 30 all writing and scrolling without a pause, against about 1,000 writes a second for each database. This replaces the sums of 27 December:
 
   | How often | Writes a second for each class | Classes at once on one database |
@@ -461,18 +461,43 @@ Firebase Realtime Database in Belgium, tested on emulators only. Today's `jw-mat
 
 **Decided for part 4, before it's built** (J, 28 Dec 2026)
 - **An open notepad counts as watched.** While a teacher has a student's notepad open, both directions are near real time: the student's writing reaches the teacher, and the teacher's marking and feedback reach the student, as they write. (Parts 3a and 3c don't do this yet: a student's notepad is sent 1.8 seconds after they stop, and marking at most 2.5 times a second. Part 4 brings both in line.)
-- **Smooth movement on Live screens:**
-  - *Scrolling and position on the page* use dead reckoning: the thumbnail carries on the last movement smoothly between updates, then eases to the real position when the next one arrives. J asked for it to be compared with today's scroll glide first, to see which looks better.
-  - *Pen strokes are never predicted.* They use timed replay, like today's pen buffer: a stroke carries the time of each point, and the receiving screen redraws it at the speed it was written, slightly behind.
+- **Smooth movement on Live screens.** Everything is played back as it happened, slightly behind, and nothing is predicted.
+  - *Scrolling and position on the page:* **the student's real path is played back,** in the thumbnails and when they're opened large. This replaces J's first decision the same day, dead reckoning. Measured against it, dead reckoning went past the right place in about 1 scroll in 5. The thumbnail is about 1.7 seconds behind.
+  - *Pen strokes:* timed replay, like today's pen buffer. A stroke carries the time of each point, and the receiving screen redraws it at the speed it was written.
 - **Joining late and reconnecting.** A student who joins part-way through, or comes back after a drop, gets the teacher's board as it is now and their own page, not only the strokes sent afterwards. Both must be tested.
-- **Showing a student's work to the class:** the teacher decides whether the student's name shows. Hidden by default, as today.
+- **Showing a student's work to the class:** the teacher decides whether the student's name shows. Hidden by default, as today. The rest is point 10 below.
 - **Saved boards:**
   - The teacher's board is not saved by default. The teacher can save it for one lesson, or turn on saving for all their lessons, and can delete any saved board.
   - A saved board is seen only by that class's students, present or absent, and its teachers. **Leaders and the school admin can't browse them.** Students see it in that lesson.
   - It's kept until the end of that school year, then deleted.
   - Strokes are stored, not images.
-- **Professional line icons, no emojis,** anywhere in the new platform's interface, as icons or decoration. One consistent line-icon set across the platform and the lesson pages. J approves the set from a sample. Until then, page code uses text labels.
+- **Professional line icons, no emojis,** anywhere in the new platform's interface, as icons or decoration. One set across the platform and the lesson pages: **Lucide** (J approved it from the sample, 28 Dec 2026). Its licence text is kept with the code.
 - **Every new path in the live database stays separated by school and class,** proved with tests. They include a student trying to draw on another student's page or on the teacher's board, and a leader trying to open a saved board.
+
+**J's answers to part 4's 15 questions** (28 Dec 2026). The examples and the full inventory are in `platform/plans/step-5-part-4.md`.
+1. **Near real time is 8 a second.** Everything else is every 1.5 seconds.
+2. **Scrolling is played back,** not predicted (above).
+3. **Speeds are set only by J, in the company console.** Teachers and school admins have no speed settings, so today's Smoothness panel goes. Limits: near real time from 4 to 10 a second, everything else from 1 to 3 seconds. One school can be set slower. The measured delay moves to the school admin's connection check.
+4. **A board everyone writes on is watched, with a ceiling:** up to 20 sends a second for the whole board, shared between whoever is writing at that moment. The teacher's own pen is always near real time, on top of the 20. In "I do, you do", a student called up to the board is near real time too.
+5. **Boards in a student's own book.** Their own writing, and what the teacher wrote on their board, are kept with their work, as strokes. The teacher's board shows only if the teacher saved it. Other students' writing never goes into someone's book.
+6. **Saved boards.**
+   - One holds what the class saw: the teacher's writing, grids, tables and paper, and everyone's writing (with no names) if they worked together. Boards for one student are never saved this way.
+   - Save works while the board is open, and until midnight from the Live class.
+   - With two classes together, each gets its own copy.
+   - Any teacher of the class can save or delete. The school admin can't, unless they teach the class.
+   - "The end of the school year" is 31 August.
+   - A student who moves class sees the new class's saved boards, and not the old ones.
+7. **Catching up after 4 seconds, Not responding after 8** (today 2 and 5), and still 3 good updates to clear.
+8. **"Live blocked" students** are listed in the board's student picker and can't be picked. On Live screens their tile says "Live blocked" and opens their last saved work. They see a saved board in the lesson like anyone else.
+9. **Who else can see a live board.** A leader on a learning walk can look at any board open in that class and can't write, while shown as viewing. The school admin can run one, as with every control.
+10. **"Show name"** is a button on each piece of work. It goes back to hidden for the next piece, and the next time. The label is **"Student 1"**, not "Pupil 1".
+11. **Retired:** the old fallback version of Live screens, and the "Live drawing (new)" tick box.
+12. **Moving pictures in the lesson stand still in thumbnails,** and run when the student is opened large.
+13. **Tagging wrong answers with a misconception** (the Grid's side panel) waits for step 9. Until then the panel shows wrong answers grouped, without tags.
+14. **The two modes keep today's names:** "I do, you do" and "Work together".
+15. **Icons: Lucide,** with its licence text kept with the code.
+
+It's built in four pull requests: 4a pen strokes, 4b Live screens, 4c shared boards, 4d saved boards and showing work.
 
 **How part 1 works** (agreed with J as 4 questions, 25 Dec 2026, with J's changes to the plan)
 1. **Who opens the live view.** Teachers see their own classes. The school admin sees any class.
@@ -676,7 +701,7 @@ Nothing here is built yet. Each step's inventory and plan must cover its list.
   3. homework only.
 - **Student pages must work well on phones.** At home that's often a student's only device.
 - **Accessibility and SEND, designed in from the start:** text size, colour contrast, screen readers and dyslexia-friendly options.
-- **Professional line icons, no emojis,** on every screen, using the one set J approves.
+- **Professional line icons, no emojis,** on every screen: Lucide.
 - **The lessons chat replaces the emojis in the lesson pages** with the approved set, for the new platform. It's on its list in `platform/auth/README.md`.
 
 **Step 7: the company console**
@@ -725,7 +750,6 @@ Open questions for J:
 4. Can adapted versions be shared within a school? (Across schools brings moderation and ownership problems, so not early on.)
 
 ## Open (not decided)
-- **Step 5 part 4** (28 Dec 2026): J's answers to the questions in `platform/plans/step-5-part-4.md`, including how many times a second "near real time" means, who controls the Smoothness settings, whether a board everyone writes on counts as watched, and the icon set.
 - **Before the live project is used: an account for each scheduled job** (J, 26 Dec 2026). On ks-learn-dev the jobs ran as Google's default compute account, which has wide permissions over the project by default. Each job should get its own account, with only what it needs. Part 2 adds a third job, and part 3c a fourth.
 - **Once PostgreSQL is on ks-learn-dev: check the every-minute jobs' real work** (J, 26 Dec 2026). One removes the live passes of people whose access has changed. Another, from part 2, notices taught lessons. The third, from part 3c, saves any marking that a teacher's page didn't.
 - **Teacher-adaptable lessons:** four questions for J, and the recommended approach to confirm. They're under "Ideas for later".

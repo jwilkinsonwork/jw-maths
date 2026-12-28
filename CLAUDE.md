@@ -12,8 +12,8 @@ It starts with KS3 maths, but the long-term scope is maths, science and English 
 - Keep other schools' names off platform pages. A school's own staff may see their own school's name.
 - Don't delete scheduled tasks unasked.
 - **Inventory first.** At the start of every build step or part that replaces something in today's system, list every feature of today's version. Mark each one kept, changed (as a question for J) or proposed for retirement (only with J's agreement). Nothing is dropped silently.
-- **Professional line icons, no emojis,** in every screen and lesson page, using the one icon set J approves. Until then, use text labels.
-- **No real pupil, staff or school data in Claude Code's workspace, and no pupil work or personal data put into AI tools.** This is also Leigh Academies Trust's AI policy.
+- **Professional line icons, no emojis,** in every screen and lesson page, from one set: Lucide (J, 28 Dec 2026). Its licence text stays with the code.
+- **No real pupil, staff or school data in Claude Code's workspace, and no pupil work or personal data put into AI tools.** This is also J's school's AI policy.
 
 ## Who works where (avoid clashes)
 - **Lessons** are built in a separate Claude chat, which pushes to `main`. Don't edit these unless J asks: `src/make_*.py`, `src/*.lesson.js`, `src/*.checks.js`, `src/u*lib/`, `src/*.common.js`, `src/tools/tests/test_rules.py`, `src/pmap.json`, `src/publish.py`, `src/recap_bank.json`, `dist/`.
@@ -31,7 +31,7 @@ It starts with KS3 maths, but the long-term scope is maths, science and English 
 - New Firebase projects. Testing: **`ks-learn-dev`** (Blaze, £20 budget alert). Live: not created yet (name waits on the FigurEd trademark check). Google Analytics is off.
 - **Records:** PostgreSQL (Cloud SQL, London `europe-west2`). One set of tables for all schools, every row tagged `school_id`. Database rules stop any request reading another school's rows. Every student gets a permanent `student_id`. Cloud SQL is created about 3 months before launch, or earlier once ready for real data. Until then, build against a local PostgreSQL.
 - **Files** (hand-in books, handwriting, large saves): Cloud Storage in London, one folder per school.
-- **Live lessons:** Firebase Realtime Database only (Belgium; RTDB has no London option). Each school has its own path so schools can be spread across several databases. Pen strokes use two speeds: near real time for what someone is actually watching (the student the teacher has opened large, and the teacher's own board shown to the class), and every 1–2 s for everything else, including the Live screens thumbnails (the RTDB limit is about 1,000 writes/s per database).
+- **Live lessons:** Firebase Realtime Database only (Belgium; RTDB has no London option). Each school has its own path so schools can be spread across several databases. Pen strokes use two speeds: near real time (8 a second) for what someone is actually watching (the student the teacher has opened large, a notepad a teacher has open, and the teacher's own board shown to the class), and every 1.5 s for everything else, including the Live screens thumbnails (the RTDB limit is about 1,000 writes/s per database).
 - **Server code:** Cloud Functions (2nd gen) / Cloud Run in London.
 - **Sign-in:** Firebase Auth. Students use codes; staff use school Google or Microsoft sign-in. The company console uses two-step sign-in.
 - **Sites, from one codebase:** a student site, a staff site (teachers, leaders, school admins) and a company console (J only). One front door with Student / Staff login. Lesson pages are built into both the student and staff sites. Hosting deploys from GitHub on push.

@@ -1,7 +1,7 @@
 # Step 5, part 4: Live screens and shared boards
-Inventory, measurements, questions and plan, 28 Dec 2026. **Nothing here is built. It waits for J's OK.**
+Inventory, measurements, questions and plan, 28 Dec 2026. **J answered all 15 questions the same day,** and accepted every recommendation. The answers are in `platform/DECISIONS.md`, "J's answers to part 4's 15 questions".
 
-J's decisions are in `platform/DECISIONS.md`, "Decided for part 4". This file is what follows from them.
+This file is kept as it was put to J, for the examples, the inventory and the measurements. Where it and `DECISIONS.md` differ, `DECISIONS.md` is right.
 
 - [1. Questions for J](#1-questions-for-j)
 - [2. Measurements](#2-measurements)
