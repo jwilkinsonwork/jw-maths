@@ -162,7 +162,7 @@ A made-up class of 30, everyone writing and scrolling without stopping, through 
 
 - Above about 30 looks smooth.
 - **What makes the difference:** only the screens in view are drawn, at the size they're shown. Only the new part of each line is added. The lesson behind is a still copy (question 12).
-- **I can't say it's smooth on a school Chromebook until it's tried on one.** This machine has no graphics card, which makes every figure here worse than a real computer's, and "4 times slower" is my estimate of one. The sample page has a 10-second test to run on a real one.
+- **Tried on a school Chromebook** (J, 28 Dec 2026): 60 frames a second for 10 seconds, the most its screen can show. J didn't say which model. The figures above come from a machine with no graphics card, which makes them worse than a real computer's.
 
 **Saved boards.** 15 minutes of board with the pen moving half the time is 804 strokes, 53 KB. If every lesson of the year were saved, that's **186 MB a school**: under 10p a year. Storage doesn't limit anything.
 

@@ -509,7 +509,7 @@ It's built in four pull requests: 4a pen strokes, 4b Live screens, 4c shared boa
   - A notepad opened by a leader on a learning walk, or by a school admin who's shown as viewing, counts as watched too. They see it as it's drawn. A leader can only view, and can't mark.
   - Marking is always sent near real time, even if the student has moved on to another question.
   - "Live on their screen" and "Finished" use Lucide icons instead of today's dot and tick. "✓ Correct" and "✗ Not yet" on the student's page stay: they're marks, not decoration.
-- **4b waits** until J has run the 30-screen test on a school Chromebook and sent the result (J, 28 Dec 2026).
+- **The 30-screen test passed on a school Chromebook** (J, 28 Dec 2026): 60 frames a second, "Smooth", which is the most that screen can show. J didn't say which model.
 
 **How part 1 works** (agreed with J as 4 questions, 25 Dec 2026, with J's changes to the plan)
 1. **Who opens the live view.** Teachers see their own classes. The school admin sees any class.
