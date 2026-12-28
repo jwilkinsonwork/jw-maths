@@ -596,6 +596,15 @@ The set is **Lucide** (J, 28 Dec 2026). Decisions: `platform/DECISIONS.md`, "Dec
 - The icons are SVG files in the npm package `lucide-static` (J's sample used 1.96.0). **Keep its `LICENSE` file beside the icons,** because the licence asks for it.
 - An icon with no words beside it needs a label for screen readers.
 
+## Minified pages, copyright and terms (for the lessons chat)
+Decision: `platform/DECISIONS.md`, "Requirements for later steps" (J, 28 Dec 2026).
+
+**What the lesson pages need** (lessons chat; for the new platform's pages, nothing on today's)
+- **Minify each page's code when it's built,** so the code sent to browsers isn't readable. Today's pages aren't minified.
+- **Don't publish source maps,** because they give the readable code back.
+- **Keep the licence texts** of anything that asks for it, such as Lucide's. Minifiers often strip comments.
+- **Show the copyright notice and a link to the terms of use.** J hasn't agreed the wording yet.
+
 ## For later steps
 - **Staff pages must send the browser's device id with every request, as `X-Device`** (made once and kept by the browser, as for code sign-in). Without it a shared account can't be noticed.
 - **If a query may fail and the request should carry on, put a savepoint around it** (as `leavingHours` in `src/lessons.js` does). Without one, PostgreSQL undoes the whole request, so `src/db.js` makes the request fail rather than say it was saved.
@@ -608,7 +617,8 @@ The set is **Lucide** (J, 28 Dec 2026). Decisions: `platform/DECISIONS.md`, "Dec
   - the screens for Leader learning walk and for checking a school's connection (`checkConnection` in `public/live.js`);
   - the prompt about students who never opened a taught lesson, marking them, the "Mark as taught" button, and changing school hours (`hours`);
   - marking a notepad, marking exit tickets, the switch for recording leaving and its list (part 3c);
-  - J's requirements for every screen (three ways of using it, phones, accessibility and SEND, line icons): `platform/DECISIONS.md`, "Requirements for later steps".
+  - J's requirements for every screen (three ways of using it, phones, accessibility and SEND, line icons): `platform/DECISIONS.md`, "Requirements for later steps";
+  - minifying the student and staff sites when they're built, and showing the copyright notice and terms of use (steps 6 and 7).
 - **Step 7:**
   - the live speeds for a school (`schools.live_near` and `live_every_ms`), and who can change them: only J (part 4a);
   - exporting everything held about one student, files included;

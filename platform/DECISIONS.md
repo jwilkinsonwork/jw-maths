@@ -505,10 +505,11 @@ It's built in four pull requests: 4a pen strokes, 4b Live screens, 4c shared boa
 - Joining late, refreshing or losing the wifi gives the page as it is now, then what follows. Nothing is lost or doubled.
 - The speeds come from the server for each school. No school login can change them. The screen for J to do it is step 7.
 - What's saved in PostgreSQL hasn't changed.
-- **Assumed, for J to confirm:**
-  - A notepad opened by a leader on a learning walk, or by a school admin who's shown as viewing, counts as watched too. They see it as it's drawn. A leader still can't mark.
+- **Agreed with J, 28 Dec 2026:**
+  - A notepad opened by a leader on a learning walk, or by a school admin who's shown as viewing, counts as watched too. They see it as it's drawn. A leader can only view, and can't mark.
   - Marking is always sent near real time, even if the student has moved on to another question.
-  - "● Live on their screen" and "✓ Finished" lose their dot and tick. The screens put a Lucide icon there instead. "✓ Correct" and "✗ Not yet" on the student's page stay: they're marks, not decoration.
+  - "Live on their screen" and "Finished" use Lucide icons instead of today's dot and tick. "✓ Correct" and "✗ Not yet" on the student's page stay: they're marks, not decoration.
+- **4b waits** until J has run the 30-screen test on a school Chromebook and sent the result (J, 28 Dec 2026).
 
 **How part 1 works** (agreed with J as 4 questions, 25 Dec 2026, with J's changes to the plan)
 1. **Who opens the live view.** Teachers see their own classes. The school admin sees any class.
@@ -718,6 +719,15 @@ Nothing here is built yet. Each step's inventory and plan must cover its list.
 **Step 7: the company console**
 - **A school can export everything held about one student,** on request, as well as delete it. Families can ask for either under data protection law.
 
+**Steps 6 and 7: protecting the code**
+- **The student and staff sites are minified when they're built,** so the page code sent to browsers isn't readable.
+- **The site shows a copyright notice and terms of use.** Their wording isn't agreed yet.
+- **The lesson pages need the same for the new platform.** Today's aren't minified. It's on the lessons chat's list in `platform/auth/README.md`.
+- *What minifying does (a fact, not a decision):* it makes copying harder, but anyone can still tidy the code up and work through it. So answers, keys and rules that matter stay on the server, as now. The readable originals are also in this public repo until it goes private.
+
+**The switch-over (step 10)**
+- **Once lessons are served from Firebase Hosting on J's domain, GitHub Pages is switched off.**
+
 ## Before the first school uses it (J, 28 Dec 2026)
 Not code. These are J's to arrange:
 - [ ] a data protection impact assessment (DPIA);
@@ -765,6 +775,9 @@ Open questions for J:
 - **Once PostgreSQL is on ks-learn-dev: check the every-minute jobs' real work** (J, 26 Dec 2026). One removes the live passes of people whose access has changed. Another, from part 2, notices taught lessons. The third, from part 3c, saves any marking that a teacher's page didn't.
 - **Teacher-adaptable lessons:** four questions for J, and the recommended approach to confirm. They're under "Ideas for later".
 - **How the old files leave Drive** (books, handwriting, lesson saves): to agree before that part is built.
+- **Switching off GitHub Pages: two details** (28 Dec 2026). The decision is under "Requirements for later steps".
+  - **When:** on switch-over day, or after the 2-week read-only fallback? The GitHub copy of today's site stops working when it goes off.
+  - **The other public copy:** today's lesson pages are also at `jw-maths-live.web.app/pages/`, which the fallback needs. Does that copy go too, once the fallback ends?
 - **Work from before the switch-over.** Nothing due before it is checked for Mind the Gap or strengths until J decides (J, 25 Dec 2026: leave for the switch-over planning). When the old lesson saves are moved, they'd be judged once by the new rules, at the level each student has then. Until they're moved, those lessons show as "unknown".
 - Product name and domain (FigurEd: trademark and domain check).
 - **Cover teachers** (J, 26 Dec 2026; decide in step 6, build nothing before then). It replaces "supply staff without a school account" (21 Dec 2026). Today only staff with an account in the school's own Google Workspace or Microsoft tenant can sign in, and a teacher sees only their own classes. Two routes to decide:
