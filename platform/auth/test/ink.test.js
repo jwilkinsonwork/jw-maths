@@ -236,3 +236,33 @@ test("opened long before anything is written: the first stroke isn't held back",
   const seen = watch({ start: 30_000, seconds: 15 }), lag = spread(lags(seen).slice(0, 200));
   assert.ok(lag.mid > 200 && lag.high < 290, JSON.stringify(lag));
 });
+
+test("something that moves on the page goes with where it was and when, each place once, and is drawn moving at the same speed", () => {
+  let t = 0; const db = place(), reader = inkReader(), show = player({ every: FAR }), page = { s: [], y: 0, sec: "a", away: false }, w = inkWriter({ now: () => t }), send = (x) => { const d = w.next(() => ({ ...page }), x); db.put(d); const r = reader.read(db.get); if (d) show.add("", r.news, t); return [d, r]; };
+  send();
+  for (t = 1000; t <= 1500; t += 50) { page.y = t - 1000; w.moved({ y: page.y }, ["y"]); }
+  page.sec = "b"; page.t = "typed"; w.moved({ sec: "b", y: 500 }, ["y"], (t = 2000));
+  t = 2100; const [d, r] = send({ at: 1800 });
+  assert.ok(d.d.length < 110, `${d.d.length} characters for 11 places`);
+  same(r.page, page); same(r.news.ops.filter((x) => x.a === "N").map((x) => [x.t, x.v]), Array.from({ length: 10 }, (_, i) => [1050 + i * 50, 50 + i * 50]));
+  assert.deepEqual(r.news.ops.filter((x) => x.a === "R").map((x) => [x.t, x.news[0][0]]), [[1800, "t"], [2000, "sec"]], "and when the rest happened");
+  assert.equal(send()[0], null, "none of it goes twice");
+  // 1.58 s behind: every frame is where it was then
+  for (let now = 2100; now < 3300; now += 16) {
+    const f = show.frame(now).people.get(""), at = now - 1580, y = f.moving.y ?? f.page.y;
+    if (at < 1050) assert.ok(y >= 0 && y <= 50, `${now}: ${y}, still on the way to the first place`); // setting off, up to 120 ms before it was first seen to have moved
+    else assert.ok(Math.abs(y - Math.min(500, at - 1000)) <= 1, `${now}: ${y}`);
+  }
+  assert.equal(show.frame(5000).more, false);
+});
+
+test("a student opened large part-way through a scroll is shown as they are now, and what moves can't harm the page", () => {
+  let t = 0; const db = place(), reader = inkReader(), show = player({ every: FAR }), w = inkWriter({ now: () => t }); let y = 0;
+  const send = (page) => { db.put(w.next(() => page ?? { s: [], y })); const r = reader.read(db.get); show.add("", r.news, t); return r; };
+  send(); for (t = 100; t <= 1500; t += 50) w.moved({ y: (y = t) }, ["y"]);
+  send(); assert.equal(show.frame(t).people.get("").page.y, 0); show.hurry("", t); assert.equal(show.frame(t).people.get("").page.y, 1500); assert.equal(show.frame(t).more, false);
+  // places for the strokes, or for something every object has, change nothing else
+  const bad = (d) => { const r = inkReader(), v = { id: "abcd", at: 1, data: db.get("data"), more: { abcd: { 0: { at: 1, d } } } }; return r.read((where) => where.split("/").reduce((x, k) => x?.[k], v) ?? null); };
+  same(bad("AMCsCAAC").page?.s ?? [], []); const r = bad("AMS__proto__CAC"); assert.equal({}.y, undefined); assert.ok(r.long || Array.isArray(r.page.s));
+  for (const d of ["AM", "AMC", "AMCy", "AMCy-", "AMCy//////////", "AT", "ATT"]) { const r = bad(d); assert.ok(r.long || r.page, d); }
+});
