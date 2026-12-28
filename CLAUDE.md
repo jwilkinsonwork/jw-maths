@@ -2,6 +2,8 @@
 
 J (Jermaine Wilkinson) is a maths teacher building SucceedEd, a KS3 maths web platform, to sell to schools. Today it runs for one school. This repo holds the lessons and today's platform code. The multi-school platform is being built next.
 
+It starts with KS3 maths, but the long-term scope is maths, science and English from KS3 to A level. **The platform must stay subject-neutral** (see `platform/DECISIONS.md`, 26 Dec 2026).
+
 ## How J works
 - Direct, critical, iterative. Honest pushback beats agreement. Keep replies short and estimates tight.
 - **Never decide rules, mechanics or labels J hasn't agreed** (levels, step-up rules, progress notes, names of features). Work them out with him and flag every assumption.
@@ -9,6 +11,9 @@ J (Jermaine Wilkinson) is a maths teacher building SucceedEd, a KS3 maths web pl
 - No real student names anywhere: mock-ups, test data, fixtures or commits.
 - Keep other schools' names off platform pages. A school's own staff may see their own school's name.
 - Don't delete scheduled tasks unasked.
+- **Inventory first.** At the start of every build step or part that replaces something in today's system, list every feature of today's version. Mark each one kept, changed (as a question for J) or proposed for retirement (only with J's agreement). Nothing is dropped silently.
+- **Professional line icons, no emojis,** in every screen and lesson page, using the one icon set J approves. Until then, use text labels.
+- **No real pupil, staff or school data in Claude Code's workspace, and no pupil work or personal data put into AI tools.** This is also Leigh Academies Trust's AI policy.
 
 ## Who works where (avoid clashes)
 - **Lessons** are built in a separate Claude chat, which pushes to `main`. Don't edit these unless J asks: `src/make_*.py`, `src/*.lesson.js`, `src/*.checks.js`, `src/u*lib/`, `src/*.common.js`, `src/tools/tests/test_rules.py`, `src/pmap.json`, `src/publish.py`, `src/recap_bank.json`, `dist/`.
