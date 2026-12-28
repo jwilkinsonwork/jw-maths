@@ -35,7 +35,7 @@ Today's live sign-in (Code.gs) and the root `firebase.json` are untouched: this 
 - `src/marking.js`: teachers' marking on notepads, and ✓ and ✗ on exit tickets; `src/leaving.js`: leaving the lesson (step 5, part 3c; below).
 - `src/files.js`: Cloud Storage, one folder per school. `storage.rules` closes it to everyone but server code.
 - `public/index.html`: a plain test page that works on the emulator only. Its wording is a placeholder.
-- `public/live.js`: joining a live lesson from a page, for the lesson pages to copy. `public/liveClass.js`: what the Live class shows, worked out from the live data (statuses, counts, alerts). `public/marking.js`: what a notepad's marking adds up to; `public/ink.js`: writing that travels and is drawn as it's written (step 5, part 4a; below). The server uses both. `public/liveScreens.js`: Live screens, the Grid and the notepads wall (part 4b; below). `public/leaving.js`: noticing that a student has left.
+- `public/live.js`: joining a live lesson from a page, for the lesson pages to copy. `public/liveClass.js`: what the Live class shows, worked out from the live data (statuses, counts, alerts). `public/marking.js`: what a notepad's marking adds up to; `public/ink.js`: writing that travels and is drawn as it's written (step 5, part 4a; below). The server uses both. `public/liveScreens.js`: Live screens, the Grid and the notepads wall (part 4b; below). `public/liveBoards.js`: shared boards on a page, and `public/board.js`: their tools, layers and words (part 4c; below). `public/leaving.js`: noticing that a student has left.
 - `test/`: the tests below.
 
 ## Classes and subjects
@@ -369,7 +369,7 @@ Decisions: `platform/DECISIONS.md`, "Part 3c".
 - **For step 6's screens:** the switch (`offtab`, in `/live/settings`) and the list. `lid` is shown apart and not counted, as today.
 
 ## Writing as it's written (step 5, part 4a)
-Decisions: `platform/DECISIONS.md`, "Pen strokes use two speeds" and "How part 4a works". Notepads, marking and Live screens (4b, below) use it. Boards (4c) will use the same code.
+Decisions: `platform/DECISIONS.md`, "Pen strokes use two speeds" and "How part 4a works". Notepads, marking and Live screens (4b, below) use it. So do shared boards (4c, below).
 
 - **Two speeds,** from `/live/open` as `speeds: { near, far }`, in milliseconds. `near` is 125 (8 a second), for what somebody is watching. `far` is 1,500, for everything else. They come from `schools.live_near` and `live_every_ms` (migration `0024`), which only the company console can change: 4 to 10 a second, and every 1 to 3 seconds.
 - **While a teacher has a student's notepad open,** their page says so in `open/<student>/<staff>/<look>`. The student's page then sends that notepad near real time, starting with whatever it hadn't sent. The entry goes when the notepad is closed or the teacher's page drops, and runs out after 2½ minutes if neither is noticed.
@@ -419,6 +419,37 @@ Decisions: `platform/DECISIONS.md`, "Decided for part 4" and "How part 4b works"
 - The Grid: `gridOf(students, { sort })`, `questionOf(question, students)`, then `wrongAnswers(...)` with what `joined.theirAnswers(those still wrong)` gives. No tagging of wrong answers yet (step 9).
 - The notepads wall: `joined.notepadsWall(tell)`, `wallOf(students, joined.now())` for the tiles, and `removedOf(page)` for the count of removed writing. A click opens the notepad with `look()` and `mark()`, as in part 4a.
 - Everything a student's page sends could have been changed by them. `frame()` keeps the numbers within reason. **Escape the words, clean a question they had (`q`) with `anbClean()`, and draw a notepad's pictures only as images,** all as today.
+
+## Shared boards (step 5, part 4c)
+Decisions: `platform/DECISIONS.md`, "Decided for part 4" and "How part 4c works". The format of a board and all its places are at the top of `src/liveRules.js`. How a page uses one is at the top of `public/liveBoards.js`.
+
+- **A board** is in `boards/<lesson>/<board>`, beside the classes and not inside one, because students from up to 4 classes can be on it. `cls` names them, and the rules check each one.
+- **Everyone writes in their own place:** a teacher for everyone (`t`), a teacher on one student's board (`p`), a student on their own (`s`), and a student who's called to the board (`c`). Each is written as a notepad is (part 4a). A teacher's grids, tables and paper are with their `t`.
+- **Who can read what:** everyone on the board reads `t` and `c`. A student reads their own `s` and `p`, and everyone's `s` only while the mode is "Work together". The classes' staff read all of it, and a leader or school admin while they're shown as viewing. Nobody can list the boards in a lesson.
+- **Who can write:** a student in their own `s` while they're on it, and in `c` only while they're called up. A teacher needs the controls for **all** of its classes. Nobody can write once it has ended.
+- **Starting, closing, adding, taking off, calling up, clearing and changing the mode are controls** (part 3b): each arrives within 6 seconds of being pressed or not at all.
+- **A student's page finds its board** from `class/board` or `to/<student>/board`. The newest counts. On a board for the whole class, a student who opens the lesson late puts themselves on it, unless they were taken off.
+- **How often:** `everyOf` in `public/liveBoards.js`. Students share 20 a second where everyone sees the writing (`sharing` in `public/board.js`).
+- **"Still here"** goes every 1.5 seconds if there's nothing else to say: a teacher's always, a student's only while a teacher has the board on their screen.
+- **When it ends** its writing stays until midnight, for part 4d. `deleteStudentLive` takes a deleted student's off every board.
+
+**What the lesson pages need** (lessons chat; for the new platform's pages, nothing on today's)
+- **Take out today's engine** (`SBOARD`, the teacher's board, its fallback on Apps Script). Keep the look of it: the toolbar, the panel at the side and the pop-ups. All the words come from `board.js`, with Lucide icons beside them.
+- Student pages:
+  - on `on("board", B)`, open it over the lesson with `B.is.heading`; `on("board", null)`: close it. `on("board-is", is)`: the heading, `say`, `lagSay` and `up` may have changed;
+  - on each frame of the screen, draw what `B.frame(performance.now())` gives: the paper, the grids and tables (`objectSVG`), then each layer's strokes. `changed` works as for a notepad;
+  - call `B.pen(cur)` each time the pen moves. When it lifts, in one go: `B.pen()`, then `B.write([...B.strokes(), cur])`. **Ask for `B.strokes()` again each time:** a student who's called up is on another layer;
+  - for undo, keep `{ layer: B.layer(), strokes: B.strokes() }` before each change (`history()` holds 50), and put one back with `B.write(strokes, layer)`;
+  - Close calls `B.shut()`, and Open it calls `B.shut(false)`. Use the words in `OPEN`.
+- Teacher's page:
+  - `startBoard({ students, mode, bg, title }, tell)`. With no students it's for the whole class: the Whiteboard button on a slide. Ask first if `myBoard()` gives one (`askTo.start`). `pickFrom` gives who can be chosen;
+  - after a refresh, `boardsOf(value, me)` finds an open one, and `openBoard(id, tell)` goes back to it;
+  - side panel: draw `B.tile(id)` for each of `B.tiles()`, at most twice a second. `B.view(id)` opens one, `B.penOn()` says whose board the pen writes on, and `viewLine(B.is)` gives the line and its buttons;
+  - grids, tables and paper: `B.objects(list)` with `added`, `dragged`, `gridFrom` and `tableFrom`; `B.paper(kind)`;
+  - call `B.hide()` when the teacher goes back to the Live class and leaves the board open, and `B.hide(false)` when they return. Students' pages send less while it's hidden;
+  - **close Live screens and the notepads wall while a board covers them,** and open them again afterwards, or every student's page sends both;
+  - `B.is.may` is "view" for a leader, and for a teacher who doesn't have all of its classes: show no tools.
+- The picture of the board in a student's book is part 4d. Don't carry today's over.
 
 ## Taught and absent (step 5, part 2)
 Decisions: `platform/DECISIONS.md`, "How part 2 works" under build step 5. The screens and their wording come later (step 6).
@@ -580,6 +611,16 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm run smoke
   - The Grid against today's own code, on 400 made-up classes: order, colours, wrong tries, who's on what, % right and "Reteach?". The panel for one question, on 200.
   - "Catching up" and "Not responding" against today's own code, with J's times.
   - No student can write another student's screen or read it. Nobody can say they have Live screens open in someone else's name, or for a class they can't see. A leader and a school admin see screens only while they're shown as viewing.
+- **Shared boards** (`board`, `live_boards`, `live_boards_rules`, all `.test.js`).
+  - The tools against today's own code: every paper, the rubber on 3,000 strokes, 4,000 made-up grids, tables, dragging, and which writing is on top. The words are the same but for the emojis.
+  - "I do, you do": each student sees the teacher's writing as it's drawn, and never another student's. "Work together": everyone sees everyone's. Changing between them loses nothing.
+  - Called to the board and sent back, once in the middle of a line. Their own board is kept.
+  - A student who opens the lesson late, in the middle of the teacher's line, gets the whole board and then the rest of the line. So does a refresh, for the student and for the teacher.
+  - The wifi drops in the middle of a line, for the student and then for the teacher, while everyone goes on writing: nothing is lost or doubled on any screen.
+  - A second board closes the first. Two classes on one board. Two teachers writing at once. One student on two devices. Clearing a student's writing while they're offline, and while they're writing.
+  - Three students writing at once share 20 sends a second, and the teacher's pen isn't slowed.
+  - No student can write on another student's board or the teacher's, on one they aren't on, on one they've been taken off, or at the front once they've been sent back. None can read another's in "I do, you do". No leader can write anywhere. Nothing crosses to another class or school. Nobody can write after it has ended.
+  - A deleted student leaves nothing on any board, and everyone else's writing is still there.
 - **Leaving the lesson** (`leaving`, `leaving_page`, both `.test.js`).
   - Side by side with today's: 40 days of made-up trips in the real `Code.gs`, and 300 made-up mornings on the real lesson page's code, come out the same.
   - J's case: a Chromebook 20 minutes fast. A lost reply: recorded once. Only the school admin can switch it on.
@@ -591,7 +632,7 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm run smoke
 - **Staff accounts that may be shared** (`staff_shared.test.js`): a fourth device within 15 minutes is flagged and never refused. A bad device id changes nothing.
 - **Deleting accounts** (`accounts.test.js`): a deleted student's leftover accounts get nothing, and are then deleted.
 - **Small parts** (`units.test.js`): network addresses, device ids, and what is read from Google's and Microsoft's tokens.
-- **The deployable code** (`smoke-run.js`): `index.js` in the Functions emulator, the Hosting rewrites, both database logins, and the test page. In real browsers with the real rules: a student joins, the teacher sees them, a blocked page makes exactly one call, a check-in, a request for help and a notepad reach the teacher, every control reaches the student, a control pressed offline shows its message and isn't sent later, a blocked student gets a shown answer with their save, a leader is shown as viewing until the walk is turned off, and so is the school admin in a class they don't teach.
+- **The deployable code** (`smoke-run.js`): `index.js` in the Functions emulator, the Hosting rewrites, both database logins, and the test page. In real browsers with the real rules: a student joins, the teacher sees them, a blocked page makes exactly one call, a check-in, a request for help and a notepad reach the teacher, every control reaches the student, a control pressed offline shows its message and isn't sent later, a blocked student gets a shown answer with their save, a shared board opens on the student's screen, each sees the other's line as it's drawn, and it closes, a leader is shown as viewing until the walk is turned off, and so is the school admin in a class they don't teach.
 
 ## What the emulators can't prove: try once on ks-learn-dev
 These can only be tried on ks-learn-dev once it has a database (Cloud SQL, on the agreed timing). Test Google first.
@@ -603,7 +644,7 @@ These can only be tried on ks-learn-dev once it has a database (Cloud SQL, on th
 
 6. **The live database.** The emulator doesn't check a sign-in token's signature or its expiry; Firebase does. On ks-learn-dev, a forged token must be refused. `scripts/check_live_dev.js` tries this (below). **Passed, 26 Dec 2026.**
 7. **The two scheduled jobs.** The tests run the jobs and check their timetables, but only Google's scheduler can run them on time. `scripts/check_live_dev.js` tries both (below). **Passed, 26 Dec 2026**, except for the every-minute job's real work, which needs PostgreSQL. Check that once Cloud SQL is there, with `noticeTaughtLessons`, which came later.
-8. **The live database's rules changed in step 5, parts 2, 3a, 3b, 3c, 4a and 4b.** Deploy `database.rules.json` to ks-learn-dev again before trying any of them there: `platform/hosting/README.md` says how.
+8. **The live database's rules changed in step 5, parts 2, 3a, 3b, 3c, 4a, 4b and 4c.** Deploy `database.rules.json` to ks-learn-dev again before trying any of them there: `platform/hosting/README.md` says how. They're 84 KB since 4c. Google gives no size limit, so the first real deploy is the proof.
 
 **Setting up the live database on ks-learn-dev:** `scripts/check_live_dev.js` does it. By hand: create it in Belgium (`europe-west1`), in locked mode, then deploy `database.rules.json` before anything else uses it.
 

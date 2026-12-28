@@ -36,11 +36,13 @@ Do this once the web app is registered in Firebase for `ks-learn-dev`. The key i
 
 Only sign-in uses this key. It doesn't protect live lessons: the live database's rules do (`platform/auth/src/liveRules.js`), and they check who's signed in.
 
-## Before trying step 5 part 3 (3a, 3b or 3c), part 4a or 4b, or the subject changes, here: redeploy the live database's rules (J, later)
-The live database on `ks-learn-dev` still has the rules from part 1. Parts 2, 3a, 3b, 3c, 4a and 4b changed them. So did the subject changes (27 Dec 2026): a student's pass can now hold more than one class. And pushing to `main` deploys the lessons only, not the rules. Until they're redeployed, the new Live class can't work here: the database refuses what it sends.
+## Before trying step 5 part 3 (3a, 3b or 3c), part 4a, 4b or 4c, or the subject changes, here: redeploy the live database's rules (J, later)
+The live database on `ks-learn-dev` still has the rules from part 1. Parts 2, 3a, 3b, 3c, 4a, 4b and 4c changed them. So did the subject changes (27 Dec 2026): a student's pass can now hold more than one class. And pushing to `main` deploys the lessons only, not the rules. Until they're redeployed, the new Live class can't work here: the database refuses what it sends.
 
-- [ ] Once part 4b is merged, do **one** of these. Once is enough for all of them:
+- [ ] Once part 4c is merged, do **one** of these. Once is enough for all of them:
   - Run `platform/auth/scripts/check_live_dev.js` again in Cloud Shell (steps in `platform/auth/README.md`). It puts our rules on and repeats the checks. The live database must be empty.
   - Or paste them in: Firebase console, `ks-learn-dev`: **Realtime Database → Rules**. Replace everything there with `platform/auth/database.rules.json` from `main`, then **Publish**.
+
+Part 4c nearly doubled the rules (84 KB). Google gives no size limit for them, and the emulator takes them, but this is the first time the real database will. If it refuses them, nothing changes there: send Claude Code the message.
 
 This only changes `ks-learn-dev`. Today's `jw-maths-live` isn't touched.

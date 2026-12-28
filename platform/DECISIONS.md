@@ -524,6 +524,19 @@ It's built in four pull requests: 4a pen strokes, 4b Live screens, 4c shared boa
   2. **"Live blocked" students on the notepads wall and in the Grid.** On the wall they get a tile that says "Live blocked" and opens their last saved notepads. In the Grid they have a row with nothing filled in. (Decision 8 covers Live screens only.)
   3. **Over a "Live blocked" student who's opened large:** "Ada's page can't connect live. This is their last saved work, so it may be a little behind."
 
+**How part 4c works: shared boards** (built 28 Dec 2026; details in `platform/auth/README.md`, "Shared boards")
+- The tools, papers, grids, tables, modes, titles and messages are today's, compared with today's own code. Icons are the page's part.
+- Each person writes in a place of their own, so nobody can write over anyone else. The database's rules hold all of it: in "I do, you do" a student is never sent another student's writing.
+- A teacher's writing goes 8 times a second. A student's goes every 1.5 seconds while a teacher has the board on their screen, 8 times a second once theirs is opened, and otherwise when they stop.
+- Where everyone sees the writing ("Work together", or called to the board), students share 20 sends a second between those writing at that moment. A teacher's pen comes on top.
+- Joining late, refreshing or losing the wifi gives the whole board as it is now, then what follows. Nothing is lost or doubled.
+- When a board ends, or a student is taken off it, they can't write on it from that moment. What's on it stays in the live database until midnight, so 4d can save it.
+- **Assumed, for J to confirm:**
+  1. **"closed it" also shows when a student presses Close.** Today it shows only when they've left the lesson or are on another board, so a teacher can't tell that Ada has closed the board and gone back to the lesson.
+  2. **A colleague who teaches the class can open the board, write on it and close it.** Today only the page that started a board can go back to it. Each teacher's writing is their own, and neither can rub out the other's. With two classes on the board, they need to teach both, or they can only look.
+  3. **One board can have students from up to 4 classes.** Today there's no limit. The database's rules have to name each class.
+  4. **"Only your teacher can see it" becomes "the rest of the class can't see it",** on the student's board, and for the teacher when choosing "I do, you do". A leader or school admin who's shown as viewing can look too (decision 9), so today's words wouldn't be true. *Not changed yet: the build has today's words.*
+
 **How part 1 works** (agreed with J as 4 questions, 25 Dec 2026, with J's changes to the plan)
 1. **Who opens the live view.** Teachers see their own classes. The school admin sees any class.
    - **Leader learning walk** (agreed name): a school setting, off by default, that only the school admin can turn on. While it's on, leaders can look at any class's live lesson. **They can only view:** no lock, bring class, marking or showing answers.
