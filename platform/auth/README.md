@@ -554,6 +554,14 @@ node live-check/platform/auth/scripts/check_live_dev.js
 
 `test/check_live_dev.test.js` runs it against a pretend ks-learn-dev (`test/fake_google.js`). That shows it keeps these promises, but not that Google behaves as expected.
 
+## Icons (for the lessons chat)
+Decisions: `platform/DECISIONS.md`, "Requirements for later steps".
+
+**What the lesson pages need** (lessons chat; for the new platform's pages, nothing on today's)
+- **Replace every emoji in the lesson pages with an icon from the one set J approves:** buttons, labels, messages, status markers and decoration.
+- **Wait for the approved set.** Until J approves one, new page code uses text labels.
+- An icon with no words beside it needs a label for screen readers.
+
 ## For later steps
 - **Staff pages must send the browser's device id with every request, as `X-Device`** (made once and kept by the browser, as for code sign-in). Without it a shared account can't be noticed.
 - **If a query may fail and the request should carry on, put a savepoint around it** (as `leavingHours` in `src/lessons.js` does). Without one, PostgreSQL undoes the whole request, so `src/db.js` makes the request fail rather than say it was saved.
@@ -565,8 +573,10 @@ node live-check/platform/auth/scripts/check_live_dev.js
   - the school's own sign-in log (`sign_in_attempts`) is shown with names;
   - the screens for Leader learning walk and for checking a school's connection (`checkConnection` in `public/live.js`);
   - the prompt about students who never opened a taught lesson, marking them, the "Mark as taught" button, and changing school hours (`hours`);
-  - marking a notepad, marking exit tickets, the switch for recording leaving and its list (part 3c).
+  - marking a notepad, marking exit tickets, the switch for recording leaving and its list (part 3c);
+  - J's requirements for every screen (three ways of using it, phones, accessibility and SEND, line icons): `platform/DECISIONS.md`, "Requirements for later steps".
 - **Step 7:**
+  - exporting everything held about one student, files included;
   - the console's lock-clearing screen;
   - console changes that end access (switching a school off, or `leaderWalk` for every school) take live passes away within a minute, because `consoleRequest` doesn't do it itself;
   - `open_school` should take the company user from `console_request`, not as an argument;
