@@ -126,10 +126,13 @@ test("each screen shows the same people's writing, in the same order, as today: 
   same(layersOf(["t:b", "t:a", "p:sa:b", "s:sa"], { teacher: false, mode: "copy", me: "sa" }), ["t:a", "t:b", "p:sa:b", "s:sa"], "with two teachers, both");
 });
 
-test("the words are today's, without its emojis", () => {
+test("the words are today's, without its emojis, but for the one that J changed (28 Dec 2026): a leader who's shown as viewing can look too", () => {
+  const changed = (s) => s.replace(": only your teacher can see it.", ". The rest of the class can't see it.");
+  assert.equal(headingOf({ mode: "copy" }).says, "Your teacher's writing appears here. What you write stays on your board. The rest of the class can't see it.");
+  assert.equal(board.MODES.copy.choose, "What you write appears on every student's board. What each student writes stays on their own board. The rest of the class can't see it.");
   for (const mode of ["copy", "collab"]) for (const up of [true, false]) for (const bg of ["", "wedo"]) for (const title of ["", "Shares"]) {
     const { title: head, says } = headingOf({ mode, up, bg, title });
-    same([head, says], today.words({ mode, nominated: up, bgKey: bg, opts: { title } }).map(plain), JSON.stringify({ mode, up, bg }));
+    same([head, says], today.words({ mode, nominated: up, bgKey: bg, opts: { title } }).map(plain).map(changed), JSON.stringify({ mode, up, bg }));
   }
   const members = [["sa", "Cole, Nia"], ["sb", "Ada"], ["sc", "Bo Lin"]].map(([id, name]) => ({ id, name, cls: "8X2" }));
   for (const mode of ["copy", "collab"]) for (const n of [0, 1, 2, 3]) for (const view of ["", ...members.slice(0, n).map((m) => m.id)]) for (const up of [[], ["sa"], ["sc", "sa"]].filter((x) => x.length < Math.max(1, n))) {

@@ -612,7 +612,7 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm run smoke
   - "Catching up" and "Not responding" against today's own code, with J's times.
   - No student can write another student's screen or read it. Nobody can say they have Live screens open in someone else's name, or for a class they can't see. A leader and a school admin see screens only while they're shown as viewing.
 - **Shared boards** (`board`, `live_boards`, `live_boards_rules`, all `.test.js`).
-  - The tools against today's own code: every paper, the rubber on 3,000 strokes, 4,000 made-up grids, tables, dragging, and which writing is on top. The words are the same but for the emojis.
+  - The tools against today's own code: every paper, the rubber on 3,000 strokes, 4,000 made-up grids, tables, dragging, and which writing is on top. The words are the same, but for the emojis and the one sentence that J changed.
   - "I do, you do": each student sees the teacher's writing as it's drawn, and never another student's. "Work together": everyone sees everyone's. Changing between them loses nothing.
   - Called to the board and sent back, once in the middle of a line. Their own board is kept.
   - A student who opens the lesson late, in the middle of the teacher's line, gets the whole board and then the rest of the line. So does a refresh, for the student and for the teacher.
@@ -674,6 +674,16 @@ The set is **Lucide** (J, 28 Dec 2026). Decisions: `platform/DECISIONS.md`, "Dec
 - The icons are SVG files in the npm package `lucide-static` (J's sample used 1.96.0). **Keep its `LICENSE` file beside the icons,** because the licence asks for it.
 - An icon with no words beside it needs a label for screen readers.
 
+## The design system (for the lessons chat)
+Decisions: `platform/DECISIONS.md`, "Requirements for later steps" (J, 28 Dec 2026). Nothing here is built yet.
+
+- **First, the design direction:** before step 6 builds any screens, draft the look and the main teacher and student screens, for J to approve. What the screens must allow for (three ways of using it, phones, accessibility and SEND, line icons) is in the same place.
+
+**What the lesson pages need** (lessons chat; for the new platform's pages, nothing on today's)
+- **Use the same design system as the rest of the platform:** one central set of styles (colours, typography, spacing, Lucide icons) and reusable components (buttons, cards, menus, tiles).
+- **No styles of a page's own for anything the design system covers.** The whole platform must be able to be restyled by changing the design system alone, for example by a professional designer later.
+- Where it lives and who builds it isn't decided yet.
+
 ## Minified pages, copyright and terms (for the lessons chat)
 Decision: `platform/DECISIONS.md`, "Requirements for later steps" (J, 28 Dec 2026).
 
@@ -695,7 +705,8 @@ Decision: `platform/DECISIONS.md`, "Requirements for later steps" (J, 28 Dec 202
   - the screens for Leader learning walk and for checking a school's connection (`checkConnection` in `public/live.js`);
   - the prompt about students who never opened a taught lesson, marking them, the "Mark as taught" button, and changing school hours (`hours`);
   - marking a notepad, marking exit tickets, the switch for recording leaving and its list (part 3c);
-  - J's requirements for every screen (three ways of using it, phones, accessibility and SEND, line icons): `platform/DECISIONS.md`, "Requirements for later steps";
+  - J's requirements for every screen (the design direction approved first, one design system, three ways of using it, phones, accessibility and SEND, line icons): `platform/DECISIONS.md`, "Requirements for later steps";
+  - a shared board's grids, tables and paper have today's colours and font written into `public/board.js`: they need to come from the design system. (Pen colours are saved with each stroke, so changing those only changes new writing);
   - minifying the student and staff sites when they're built, and showing the copyright notice and terms of use (steps 6 and 7).
 - **Step 7:**
   - the live speeds for a school (`schools.live_near` and `live_every_ms`), and who can change them: only J (part 4a). Before a school can be set slower, decide what "Catching up" does there (`platform/DECISIONS.md`, "Open");

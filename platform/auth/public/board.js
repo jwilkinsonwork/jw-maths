@@ -209,7 +209,7 @@ export const pickFrom = (classes, now, on = []) => classes.flatMap(({ c, value }
 const students = (n) => `${n} student${n === 1 ? "" : "s"}`;
 export const firstOf = (name) => { const i = name.indexOf(","); return (i >= 0 ? name.slice(i + 1) : name).trim().split(" ")[0] || name; }; // "Cole, Nia" -> Nia
 export const MODES = {
-  copy: { name: "I do, you do", choose: "What you write appears on every student's board. What each student writes stays on their own board: only you can see it.", tip: "Your writing goes on every board. Each student's writing stays on their own board." },
+  copy: { name: "I do, you do", choose: "What you write appears on every student's board. What each student writes stays on their own board. The rest of the class can't see it.", tip: "Your writing goes on every board. Each student's writing stays on their own board." },
   collab: { name: "Work together", choose: "One board for everyone. Everyone sees everyone's writing as it happens.", tip: "Everyone writes on one board and sees everyone's writing." },
 };
 export const PICK = {
@@ -232,7 +232,7 @@ export function headingOf({ teacher, mode, up, bg, title, who = [] }) {
   if (up) return { title: "You're at the board", says: "Everyone can see what you write now, on your teacher's screen and theirs. Your own board is kept: you'll go back to it when your teacher is done." };
   if (bg) return { title: `${title || "Whiteboard"}: your turn`, says: "Do the We do on this board. Your teacher can see it, and it goes in your book when you hand in." };
   if (mode === "collab") return { title: "Class board: everyone writes together", says: "Everyone on this board can see what you write." };
-  return { title: "Your teacher's board", says: "Your teacher's writing appears here. What you write stays on your board: only your teacher can see it." };
+  return { title: "Your teacher's board", says: "Your teacher's writing appears here. What you write stays on your board. The rest of the class can't see it." };
 }
 // The line over a teacher's board: what they're looking at. who, up and view: as in B.is -> { kind, say, buttons }
 export function viewLine({ mode, who, up = [], view = null }) {

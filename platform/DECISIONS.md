@@ -525,17 +525,18 @@ It's built in four pull requests: 4a pen strokes, 4b Live screens, 4c shared boa
   3. **Over a "Live blocked" student who's opened large:** "Ada's page can't connect live. This is their last saved work, so it may be a little behind."
 
 **How part 4c works: shared boards** (built 28 Dec 2026; details in `platform/auth/README.md`, "Shared boards")
-- The tools, papers, grids, tables, modes, titles and messages are today's, compared with today's own code. Icons are the page's part.
+- The tools, papers, grids, tables, modes, titles and messages are today's (but for point 4 below), compared with today's own code. Icons are the page's part.
 - Each person writes in a place of their own, so nobody can write over anyone else. The database's rules hold all of it: in "I do, you do" a student is never sent another student's writing.
 - A teacher's writing goes 8 times a second. A student's goes every 1.5 seconds while a teacher has the board on their screen, 8 times a second once theirs is opened, and otherwise when they stop.
 - Where everyone sees the writing ("Work together", or called to the board), students share 20 sends a second between those writing at that moment. A teacher's pen comes on top.
 - Joining late, refreshing or losing the wifi gives the whole board as it is now, then what follows. Nothing is lost or doubled.
 - When a board ends, or a student is taken off it, they can't write on it from that moment. What's on it stays in the live database until midnight, so 4d can save it.
-- **Assumed, for J to confirm:**
+- **Agreed with J, 28 Dec 2026:**
   1. **"closed it" also shows when a student presses Close.** Today it shows only when they've left the lesson or are on another board, so a teacher can't tell that Ada has closed the board and gone back to the lesson.
-  2. **A colleague who teaches the class can open the board, write on it and close it.** Today only the page that started a board can go back to it. Each teacher's writing is their own, and neither can rub out the other's. With two classes on the board, they need to teach both, or they can only look.
+  2. **A colleague who teaches the class can open the board, write on it and close it.** Neither can rub out the other's writing. Today only the page that started a board can go back to it. With two classes on the board, they need to teach both, or they can only look.
   3. **One board can have students from up to 4 classes.** Today there's no limit. The database's rules have to name each class.
-  4. **"Only your teacher can see it" becomes "the rest of the class can't see it",** on the student's board, and for the teacher when choosing "I do, you do". A leader or school admin who's shown as viewing can look too (decision 9), so today's words wouldn't be true. *Not changed yet: the build has today's words.*
+  4. **"The rest of the class can't see it"** replaces "only your teacher can see it" on the student's board, and "only you can see it" for the teacher when choosing "I do, you do". A leader or school admin who's shown as viewing can look too (decision 9), so today's words wouldn't be true.
+- **4d waits** until J has put the new rules on ks-learn-dev and sent the result (J, 28 Dec 2026). They're 84 KB, and that's the first real test of their size.
 
 **How part 1 works** (agreed with J as 4 questions, 25 Dec 2026, with J's changes to the plan)
 1. **Who opens the live view.** Teachers see their own classes. The school admin sees any class.
@@ -741,6 +742,10 @@ Nothing here is built yet. Each step's inventory and plan must cover its list.
 - **Accessibility and SEND, designed in from the start:** text size, colour contrast, screen readers and dyslexia-friendly options.
 - **Professional line icons, no emojis,** on every screen: Lucide.
 - **The lessons chat replaces the emojis in the lesson pages** with the approved set, for the new platform. It's on its list in `platform/auth/README.md`.
+- **The design direction comes first.** Before step 6 builds any screens, the lessons chat drafts the look and the main teacher and student screens, for J to approve.
+- **Built on a design system:** one central set of styles (colours, typography, spacing, Lucide icons) and reusable components (buttons, cards, menus, tiles). The whole platform can then be restyled later by changing the design system, not by editing every screen.
+  - **The lesson pages must use the same design system.** It's on the lessons chat's list in `platform/auth/README.md`.
+  - **A professional designer may refine the look later.** The design system must make that straightforward.
 
 **Step 7: the company console**
 - **A school can export everything held about one student,** on request, as well as delete it. Families can ask for either under data protection law.
@@ -802,6 +807,7 @@ Open questions for J:
 - **Before the live project is used: an account for each scheduled job** (J, 26 Dec 2026). On ks-learn-dev the jobs ran as Google's default compute account, which has wide permissions over the project by default. Each job should get its own account, with only what it needs. Part 2 adds a third job, and part 3c a fourth.
 - **Once PostgreSQL is on ks-learn-dev: check the every-minute jobs' real work** (J, 26 Dec 2026). One removes the live passes of people whose access has changed. Another, from part 2, notices taught lessons. The third, from part 3c, saves any marking that a teacher's page didn't.
 - **"Catching up" for a school that J sets slower than every 1.5 seconds** (decide in step 7, with the screen that changes the speeds). At the slowest setting, every 3 seconds, one update that's a second late would show "Catching up" after the agreed 4 seconds. *Recommended:* the two times grow with the speed, so 8 and 16 seconds at every 3. No school is set slower now, so nothing shows it yet.
+- **Where the design system lives, and who builds it** (decide before step 6 builds any screens). The lessons chat builds the lesson pages and this repo's `platform/` holds the rest, so both have to use the same files.
 - **Teacher-adaptable lessons:** four questions for J, and the recommended approach to confirm. They're under "Ideas for later".
 - **How the old files leave Drive** (books, handwriting, lesson saves): to agree before that part is built.
 - **Work from before the switch-over.** Nothing due before it is checked for Mind the Gap or strengths until J decides (J, 25 Dec 2026: leave for the switch-over planning). When the old lesson saves are moved, they'd be judged once by the new rules, at the level each student has then. Until they're moved, those lessons show as "unknown".
