@@ -51,12 +51,14 @@ const full = () => ({
   here: { satest001: { "test-page-0001": { at: Date.now() } }, satest002: { "test-page-0001": { at: Date.now() } } },
   doing: { satest001: { "test-page-0001": { at: Date.now(), r: "1" } }, satest002: { "test-page-0001": { at: Date.now(), r: "2" } } },
   blocked: { satest001: { at: Date.now() }, satest002: { at: Date.now() } },
-  students: Object.fromEntries(["satest001", "satest002"].map((id) => [id, { answers: { at: Date.now(), data: "{}" }, notepad: { q1: { at: Date.now(), data: "{}" } } }])),
+  students: Object.fromEntries(["satest001", "satest002"].map((id) => [id, { answers: { at: Date.now(), data: "{}" }, notepad: { q1: { id: "aaaa11", at: Date.now(), data: "A", more: { aaaa11: { 0: { at: Date.now(), d: "A" } } } } } }])),
+  open: Object.fromEntries(["satest001", "satest002"].map((id) => [id, { [p.teacher.id]: { "test-look-0001": { k: "q1", at: Date.now() } } }])),
   class: { lock: { since: 1, at: Date.now() }, go: { sec: "s", q: "", lab: "Practice", at: 1 }, shown: { q1: { at: 1, until: 2 } }, doNow: 1 },
   to: Object.fromEntries(["satest001", "satest002"].map((id) => [id, { lock: { on: true, at: 1 }, seen: 1, pad: { k: "q1", at: 1 } }])),
-  marking: Object.fromEntries(["satest001", "satest002"].map((id) => [id, { exA0: { [p.teacher.id]: { ink: { at: 1, data: "{}", final: true }, label: "Exit ticket A1", mark: { v: "right", at: 1 } } } }])),
+  marking: Object.fromEntries(["satest001", "satest002"].map((id) => [id, { exA0: { [p.teacher.id]: { ink: { id: "aaaa11", at: 1, data: "A", final: true, more: { aaaa11: { 0: { at: 1, d: "A" } } } }, label: "Exit ticket A1", mark: { v: "right", at: 1 } } } }])),
 });
-const work = (data = "{}") => ({ at: NOW, data }); // answers or a notepad, as a page sends them
+const work = (data = "{}") => ({ at: NOW, data }); // answers, as a page sends them
+const sheet = (data = "A", id = "aaaa11") => ({ id, at: NOW, data }), piece = (d = "A") => ({ at: NOW, d }); // a notepad: the whole of it, and what's been written since
 // Everyone has pressed a control just now, so that only who they are, and what they send, decides each try below. Without it,
 // everything would be refused as late, and the tests would prove nothing. base: which class's lesson
 const justPressed = () => Object.fromEntries(Object.values(p).filter((x) => x.id).map((x) => [x.id, Date.now()]));
@@ -86,7 +88,8 @@ const STAFF = ["teacher", "admin"];
 const READERS = {
   here: STAFF, doing: STAFF, blocked: STAFF, viewing: STAFF, screen: STAFF, "doing/satest001": STAFF, "doing/satest001/test-page-0001/r": STAFF,
   "here/satest001": ["ada", ...STAFF], // their own, to tidy up after a refresh
-  "students/satest001": ["ada", ...STAFF], "students/satest001/answers": ["ada", ...STAFF], "students/satest001/notepad": ["ada", ...STAFF], "students/satest001/notepad/q1": ["ada", ...STAFF],
+  "students/satest001": ["ada", ...STAFF], "students/satest001/answers": ["ada", ...STAFF], "students/satest001/notepad": ["ada", ...STAFF], "students/satest001/notepad/q1": ["ada", ...STAFF], "students/satest001/notepad/q1/more": ["ada", ...STAFF],
+  "open/satest001": ["ada", ...STAFF], "open/satest002": ["bram", ...STAFF], open: [], // which notepads teachers have open: each student only their own
   "students/satest002": ["bram", ...STAFF], "students/satest002/answers": ["bram", ...STAFF],
   "to/satest001": ["ada", ...STAFF], "to/satest001/lock": ["ada", ...STAFF], "to/satest001/seen": ["ada", ...STAFF], "to/satest002": ["bram", ...STAFF], to: STAFF,
   class: ["ada", "bram", ...STAFF], "class/lock": ["ada", "bram", ...STAFF], "class/shown/q1": ["ada", "bram", ...STAFF],
@@ -103,8 +106,9 @@ test("writing: a student changes only their own work, and nobody else can, their
   await fill();
   const page = "test-page-0001";
   const allowed = {
-    "students/satest001/answers": [["ada"], work("[1,2]")], "students/satest001/notepad/q1": [["ada"], work("more ink")], "students/satest001/notepad/q2": [["ada"], work("a new page")],
-    "students/satest002/answers": [["bram"], work("[1,2]")], "students/satest002/notepad/q1": [["bram"], work("more ink")],
+    "students/satest001/answers": [["ada"], work("[1,2]")], "students/satest001/notepad/q1": [["ada"], sheet("AS", "bbbb22")], "students/satest001/notepad/q2": [["ada"], sheet()],
+    "students/satest001/notepad/q1/more/aaaa11/1": [["ada"], piece()], "students/satest002/notepad/q1/more/aaaa11/1": [["bram"], piece()],
+    "students/satest002/answers": [["bram"], work("[1,2]")], "students/satest002/notepad/q1": [["bram"], sheet("AS", "bbbb22")],
     [`here/satest001/${page}`]: [["ada"], { at: NOW }], [`here/satest002/${page}`]: [["bram"], { at: NOW }],
     [`doing/satest001/${page}`]: [["ada"], { at: NOW, r: "11", help: { q: "Q3", at: Date.now() } }], [`doing/satest002/${page}`]: [["bram"], { at: NOW }],
     [`doing/satest001/${page}/`]: [["ada"], null], // taking it away
@@ -112,7 +116,7 @@ test("writing: a student changes only their own work, and nobody else can, their
   };
   for (const [path, [who, value]] of Object.entries(allowed)) await only(who, `write ${path}`, async (x) => { await fill(); return x.write(at(path.replace(/\/$/, "")), value); });
   // and nobody at all: other places, or a whole level at once
-  for (const [path, value] of [["", { here: null }], ["students", {}], ["students/satest001", { answers: work() }], ["students/satest001/notepad", { q1: work() }], ["here/satest001", {}], ["doing", {}],
+  for (const [path, value] of [["", { here: null }], ["students", {}], ["students/satest001", { answers: work() }], ["students/satest001/notepad", { q1: sheet() }], ["open", {}], ["open/satest001", {}], [`open/satest001/${p.teacher.id}`, {}], ["here/satest001", {}], ["doing", {}],
     ["doing/satest001", { [page]: { at: NOW } }], ["blocked/satest001", { at: NOW }], ["blocked/satest001", 1], ["something-new", 1], ["students/satest001/something-new", 1],
     ["marking", {}], ["marking/satest001", {}], ["marking/satest001/exA0", {}]]) {
     await only([], `write ${path || "the whole lesson"}`, (x) => x.write(at(path), value));
@@ -206,7 +210,7 @@ test("how long a shown answer stays is the database's rule: until school ends, o
 });
 
 // marking on one of Ada's notepads, as a teacher's page sends it: the marking, and its place on the list of what isn't saved, together
-const parts = { ink: () => ({ at: NOW, data: '{"s":[],"w":[]}', final: false }), mark: () => ({ v: "right", at: Date.now() }) };
+const parts = { ink: () => ({ id: "aaaa11", at: NOW, data: "A", final: false }), mark: () => ({ v: "right", at: Date.now() }) };
 const marking = (staff, more = {}, { place = "exA0", student = "satest001", cls = c8, sc = "testa", listed = true, lesson = "MA-Y8-U1-L1" } = {}) => {
   const where = `${student}/${today}/${cls}/${lesson}/${place}/${staff}`, base = `schools/${sc}/${today}/live/${cls}/${lesson}/marking/${student}/${place}/${staff}`;
   return { ...(listed ? { [`unsaved/${sc}/${where}`]: NOW } : {}), ...Object.fromEntries(Object.entries({ ink: parts.ink(), ...more }).filter(([, v]) => v !== undefined).map(([k, v]) => [`${base}/${k}`, v])) };
@@ -250,16 +254,16 @@ test("marking on a notepad: it can't go without being put on the list of what is
   assert.equal(await p.teacher.write(list, 5), false, "only the time now");
 });
 
-test("marking on a notepad: only what it should hold, up to 98,000 characters, and an older ✓ or ✗ never over a newer one", async () => {
+test("marking on a notepad: only what it should hold, of a sensible size, and an older ✓ or ✗ never over a newer one", async () => {
   const me = p.teacher.id, ink = (x) => ({ ink: { ...parts.ink(), ...x } }), mark = (v, ago = 0) => ({ ink: undefined, mark: { v, at: Date.now() - ago } });
   const tries = async (yes, more, about, x) => { assert.equal(await send(p.teacher, marking(me, more, x)), yes, about); };
   await noMarking();
-  await tries(true, ink({ data: "x".repeat(98_000) }), "as much as today");
-  await tries(false, ink({ data: "x".repeat(98_001) }), "more than today");
+  await tries(true, ink({ data: "x".repeat(110_000) }), "as much as today, and a line that's being drawn");
+  await tries(false, ink({ data: "x".repeat(110_001) }), "more than that");
   await tries(false, ink({ at: Date.now() - 5000 }), "the time is the database's own");
   await tries(false, ink({ final: "yes" }), "Finished is yes or no");
   await tries(false, ink({ data: null }), "ink with no writing");
-  await tries(false, ink({ more: 1 }), "anything else in it");
+  for (const v of [{ more: 1 }, { other: 1 }, { more: { aaaa11: "x" } }]) await tries(false, ink(v), "anything else in it");
   await tries(false, { more: 1 }, "anything else beside it");
   await tries(false, { label: "x".repeat(81) }, "a long label");
   await tries(true, mark("wrong", 60_000), "a ✗ pressed a minute ago, while the page was offline");
@@ -279,28 +283,78 @@ test("a student can't take part in another student's name, or in another class",
   await fill();
   const page = "test-page-0001", c7at = `${school}/live/${c7}/MA-Y8-U1-L1`;
   for (const [who, id] of [["ada", "satest002"], ["bram", "satest001"], ["gia", "satest001"], ["kai", "satest001"]]) {
-    for (const [what, value] of [[`here/${id}/${page}`, { at: NOW }], [`doing/${id}/${page}`, { at: NOW, help: { q: "Q1", at: Date.now() } }], [`students/${id}/answers`, work()], [`students/${id}/notepad/q1`, work()], [`blocked/${id}`, null]]) {
+    for (const [what, value] of [[`here/${id}/${page}`, { at: NOW }], [`doing/${id}/${page}`, { at: NOW, help: { q: "Q1", at: Date.now() } }], [`students/${id}/answers`, work()], [`students/${id}/notepad/q1`, sheet()], [`students/${id}/notepad/q1/more/aaaa11/1`, piece()], [`blocked/${id}`, null]]) {
       assert.equal(await p[who].write(at(what), value), false, `${who} wrote ${what}`);
     }
   }
   // Ada, as herself, in 7Y1
-  for (const [what, value] of [[`here/satest001/${page}`, { at: NOW }], [`doing/satest001/${page}`, { at: NOW }], ["students/satest001/answers", work()], ["students/satest001/notepad/q1", work()]]) assert.equal(await p.ada.write(`${c7at}/${what}`, value), false, what);
+  for (const [what, value] of [[`here/satest001/${page}`, { at: NOW }], [`doing/satest001/${page}`, { at: NOW }], ["students/satest001/answers", work()], ["students/satest001/notepad/q1", sheet()]]) assert.equal(await p.ada.write(`${c7at}/${what}`, value), false, what);
   for (const what of ["here", "doing", "class", "students/satest001", "to/satest001"]) assert.equal(await p.ada.read(`${c7at}/${what}`), false, what);
   // and 8X2's teacher, who doesn't teach 7Y1
   for (const what of ["here", "doing", "blocked", "class", "to", "to/satest007", "students/satest007", "viewing", "screen"]) assert.equal(await p.teacher.read(`${c7at}/${what}`), false, what);
 });
 
-test("answers and notepads: up to today's 95,000 characters, or a note that there's too much, and the time is the database's own", async () => {
+test("answers: up to today's 95,000 characters, or a note that there's too much, and the time is the database's own", async () => {
   await fill();
-  for (const path of ["students/satest001/answers", "students/satest001/notepad/q1"]) {
+  for (const path of ["students/satest001/answers"]) {
     const ok = [work("x".repeat(95000)), work(""), { at: NOW, long: true }], label = { ...work(), label: "Practice · Q1" };
     for (const v of ok) assert.equal(await p.ada.write(at(path), v), true, JSON.stringify(v).slice(0, 60));
     for (const v of [work("x".repeat(95001)), work(5), work({ a: 1 }), "text", 5, { at: NOW }, { data: "x" }, { at: 1, data: "x" }, { at: NOW, long: false }, { at: NOW, long: "x" }, { at: NOW, long: true, data: "x" }, { ...work(), more: 1 }, { ...label, label: "x".repeat(81) }]) {
       assert.equal(await p.ada.write(at(path), v), false, `${path}: ${JSON.stringify(v).slice(0, 60)}`);
     }
-    assert.equal(await p.ada.write(at(path), label), path.includes("notepad"), "only a notepad has a label");
+    assert.equal(await p.ada.write(at(path), label), false, "only a notepad has a label");
   }
-  assert.equal(await p.ada.write(at(`students/satest001/notepad/${"q".repeat(181)}`), work()), false, "a name that's too long");
+});
+
+test("a notepad as it's written: the whole page, then each piece on the end of the page it names, and nothing else", async () => {
+  await fill();
+  const q1 = "students/satest001/notepad/q1", tries = async (yes, path, v, about) => assert.equal(await p.ada.write(at(path), v), yes, about ?? `${path}: ${JSON.stringify(v).slice(0, 60)}`);
+  for (const v of [sheet("x".repeat(95_000)), { ...sheet(), label: "Practice · Q1" }, { id: "aaaa11", at: NOW, long: true }]) await tries(true, q1, v);
+  for (const v of [sheet("x".repeat(95_001)), work(), sheet(5), sheet("A", 5), sheet("A", "no"), sheet("A", "a/b"), sheet("A", "x".repeat(13)), "text", { id: "aaaa11", at: NOW }, { ...sheet(), at: 1 }, { ...sheet(), long: true }, { ...sheet(), more: 1 }, { ...sheet(), more: "x" }, { ...sheet(), more: { aaaa11: "x" } }, { ...sheet(), more: { aaaa11: { 0: "x" } } }, { ...sheet(), more: { bbbb22: { 0: piece() } } }, { ...sheet(), other: 1 }, { ...sheet(), final: true }, { ...sheet(), label: "x".repeat(81) }]) await tries(false, q1, v);
+  await tries(false, `students/satest001/notepad/${"q".repeat(181)}`, sheet(), "a name that's too long");
+  await tries(true, q1, sheet());
+  for (const [n, v] of [[0, piece()], [1, piece("x".repeat(4000))], [999, piece()]]) await tries(true, `${q1}/more/aaaa11/${n}`, v);
+  for (const [n, v] of [[2, piece("x".repeat(4001))], [2, { at: NOW }], [2, { d: "A" }], [2, { at: 1, d: "A" }], [2, { ...piece(), more: 1 }], [2, piece(5)], [2, "A"], [1000, piece()], ["x", piece()], ["-1", piece()]]) await tries(false, `${q1}/more/aaaa11/${n}`, v);
+  for (const v of ["x", 1, true]) for (const path of ["more", "more/aaaa11"]) await tries(false, `${q1}/${path}`, v);
+  await tries(false, `${q1}/more/bbbb22/0`, piece(), "a piece for a page that isn't this one");
+  await tries(false, "students/satest001/notepad/q7/more/aaaa11/0", piece(), "a piece with no page");
+  await tries(true, q1, sheet("A", "bbbb22"));
+  assert.equal((await liveDb.ref(at(`${q1}/more`)).get()).val(), null, "the whole page again takes the old pieces away");
+  await tries(false, `${q1}/more/aaaa11/2`, piece(), "and one for the page before is refused");
+  await tries(true, `${q1}/more/bbbb22/0`, piece());
+});
+
+test("which notepad a teacher has open: only the class's staff, each in their own name, only while they may see the class, and each student is told only of their own", async () => {
+  await fill();
+  const look = () => ({ k: "q1", at: NOW }), spot = (who, student = "satest001") => at(`open/${student}/${who}/test-look-0002`);
+  await only(STAFF, "say they have Ada's notepad open", (x) => x.write(spot(x.id ?? "nobody"), look()));
+  for (const who of everyone()) for (const other of ["teacher", "admin"]) if (who !== other) for (const v of [look(), null]) assert.equal(await p[who].write(spot(p[other].id), v), false, `${who}, in the name of ${other}`);
+  for (const v of [{ k: "q1" }, { at: NOW }, { k: "q1", at: 1 }, { k: "x".repeat(61), at: NOW }, { ...look(), more: 1 }, "q1"]) assert.equal(await p.teacher.write(spot(p.teacher.id), v), false, JSON.stringify(v).slice(0, 50));
+  assert.equal(await p.teacher.write(at(`open/satest001/${p.teacher.id}/x`), look()), false, "a name for it that's too short");
+  assert.equal(await p.teacher.write(spot(p.teacher.id), null), true, "closed");
+  assert.equal(await p.teacher.write(`${school}/live/${c7}/MA-Y8-U1-L1/open/satest007/${p.teacher.id}/test-look-0002`, look()), false, "a class they don't teach");
+  // a leader, and an admin who doesn't teach the class: only while the teacher can see they're there
+  for (const who of ["leader", "head"]) {
+    const up = at(`viewing/${p[who].id}/${who}-page-01`);
+    assert.equal(await p[who].write(spot(p[who].id), look()), false, `${who}, before their name is up`);
+    assert.equal(await p[who].write(up, { at: NOW }), true);
+    assert.equal(await p[who].write(spot(p[who].id), look()), true, `${who}, viewing`);
+    assert.equal(await p[who].write(up, null), true);
+    assert.equal(await p[who].write(spot(p[who].id), look()), false, `${who}, afterwards`);
+  }
+});
+
+test("marking as it's written: each piece only on the end of that teacher's own page, and only with its place on the list of what isn't saved", async () => {
+  await noMarking();
+  const me = p.teacher.id, add = (n = 0, v = piece(), id = "aaaa11", staff = me, x) => marking(staff, { ink: undefined, [`ink/more/${id}/${n}`]: v }, x);
+  assert.equal(await send(p.teacher, add()), false, "a piece with no page");
+  assert.equal(await send(p.teacher, marking(me)), true);
+  for (const who of everyone()) if (who !== "teacher") for (const staff of [me, p[who].id ?? "nobody"]) assert.equal(await send(p[who], add(0, piece(), "aaaa11", staff)), false, `${who} added to the marking of ${staff === me ? "the teacher" : "their own, which isn't there"}`);
+  assert.equal(await send(p.teacher, add()), true);
+  assert.equal(await send(p.teacher, add(1, piece(), "aaaa11", me, { listed: false })), false, "without the list, so it might never be saved");
+  assert.equal(await send(p.teacher, add(1, piece(), "bbbb22")), false, "for another page");
+  for (const v of [piece("x".repeat(4001)), { at: 1, d: "A" }, { ...piece(), final: true }, "A"]) assert.equal(await send(p.teacher, add(1, v)), false, JSON.stringify(v).slice(0, 40));
+  for (const who of everyone()) if (who !== "teacher") assert.equal(await p[who].write(at(`marking/satest001/exA0/${me}/ink/more`), null), false, `${who} took it away`);
 });
 
 test("a check-in: only what it should hold, each part of a sensible size", async () => {
@@ -360,7 +414,7 @@ test("another school with the same class name and lesson: closed both ways, even
   for (const who of ["ada", "teacher", "leader", "admin"]) {
     await press(bAt);
     for (const place of ["", ...Object.keys(READERS).filter(Boolean).map((x) => `/${x}`), "/students/sbtest001", "/doing/sbtest001"]) assert.equal(await p[who].read(bAt + place), false, `${who} read school B's ${place}`);
-    for (const [place, value] of [["/students/sbtest001/answers", work()], ["/students/satest001/answers", work()], ["/students/satest001/notepad/q1", work()], ["/here/satest001/test-page-0001", { at: NOW }], ["/doing/satest001/test-page-0001", { at: NOW }],
+    for (const [place, value] of [["/students/sbtest001/answers", work()], ["/students/satest001/answers", work()], ["/students/satest001/notepad/q1", sheet()], ["/students/satest001/notepad/q1/more/aaaa11/1", piece()], [`/open/satest001/${p[who].id}/test-look-0002`, { k: "q1", at: NOW }], ["/here/satest001/test-page-0001", { at: NOW }], ["/doing/satest001/test-page-0001", { at: NOW }],
       ["/blocked/satest001", null], [`/viewing/${p[who].id}/some-page-01`, { at: NOW }], [`/screen/${p[who].id}/some-page-01`, { at: NOW }],
       ...await Promise.all(Object.entries(CONTROLS).map(async ([k, v]) => [`/${k}`, valueOf(v, await withUntil(p[who]))])), ["/class/lock", null], ["/to/satest001/lock", null]]) assert.equal(await p[who].write(bAt + place, value), false, `${who} wrote school B's ${place}`);
   }
@@ -383,7 +437,7 @@ test("Leader learning walk: a leader sees the class only while the teacher can s
     await press();
     const me = await withUntil(p.leader), every = Object.entries(CONTROLS);
     for (const [what, value] of [...every.map(([k, v]) => [k, valueOf(v, me)]), ...every.filter(([k]) => !k.endsWith("/at")).map(([k]) => [k, null]), ["to/satest001/mark", "tick"],
-      ["students/satest001/answers", work()], ["students/satest001/notepad/q1", work()], ["here/satest001/test-page-0001", { at: NOW }], ["doing/satest001/test-page-0001", { at: NOW }], ["doing/satest001/test-page-0001/help", null],
+      ["students/satest001/answers", work()], ["students/satest001/notepad/q1", sheet()], ["students/satest001/notepad/q1/more/aaaa11/1", piece()], ["here/satest001/test-page-0001", { at: NOW }], ["doing/satest001/test-page-0001", { at: NOW }], ["doing/satest001/test-page-0001/help", null],
       ["blocked/satest001", null], [`screen/${p.leader.id}/leader-page-1`, { at: NOW }]]) assert.equal(await p.leader.write(at(what), value), false, `a leader must not write ${what} ${when}`);
     for (const more of [{}, { ink: undefined, mark: parts.mark() }]) assert.equal(await send(p.leader, marking(p.leader.id, more)), false, `a leader must not mark ${when}`);
   };
@@ -415,7 +469,7 @@ test("the school admin in a class they don't teach: shown as viewing too. Until 
   };
   await all(true, "while the teacher can see they're there");
   await controls(true, "while the teacher can see they're there");
-  for (const [what, value] of [["students/satest001/answers", work()], ["students/satest001/notepad/q1", work()], ["here/satest001/test-page-0001", { at: NOW }], ["doing/satest001/test-page-0001", { at: NOW }]]) assert.equal(await p.head.write(at(what), value), false, `never a student's own ${what}`);
+  for (const [what, value] of [["students/satest001/answers", work()], ["students/satest001/notepad/q1", sheet()], ["students/satest001/notepad/q1/more/aaaa11/1", piece()], ["here/satest001/test-page-0001", { at: NOW }], ["doing/satest001/test-page-0001", { at: NOW }]]) assert.equal(await p.head.write(at(what), value), false, `never a student's own ${what}`);
   assert.equal(await p.head.write(up, null), true);
   await all(false, "once their name is gone");
   await controls(false, "once their name is gone");

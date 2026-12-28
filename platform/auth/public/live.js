@@ -40,13 +40,20 @@
 //     "closed"  not in any more, and not let back in
 //
 // -> { page, leave(), now() }, and
-//   students: changed(), answers(all of them), notepad(place, a function giving the page, its label), inClass(cls);
+//   students: changed(), answers(all of them), inClass(cls);
+//             notepad(place, a function giving the page, its label): when one is opened, and each time anything on it has changed;
+//             pen(place, line): the stroke being drawn, each time the pen moves, and pen(place) when it lifts. While a teacher has the
+//             notepad open it goes near real time. Otherwise it goes when they stop, as today;
+//             writingOn(place) -> { frame, close }: what teachers write on that notepad, to draw as it's written;
 //             fromLoad(the server's reply to /lesson/load): what's already been marked; and, for a student whose page can't
 //             connect, fromSave(the server's reply to /lesson/save): shown answers and marking. Send marked() with each save, as marked
-//   staff:    pick(classes), look({ cls, student, notepad }, tell) -> stop(), notepads({ cls, student }),
-//             mark({ cls, student, notepad, label }, tell) -> { write, verdict, finish, close }: marking a notepad. It isn't a control:
+//   staff:    pick(classes), look({ cls, student, notepad }, tell) -> { frame, close }, notepads({ cls, student }),
+//             mark({ cls, student, notepad, label }, tell) -> { write, pen, verdict, finish, frame, close }: marking a notepad. It isn't a control:
 //             what's written while the page can't connect goes when it's back. unsent(): what's still waiting to go. The
 //             browser asks before closing the page while there's any
+//   frame(performance.now()), on each frame of the screen while a notepad is open: what to draw now. Writing is played back at the speed
+//   it was written, about a quarter of a second behind. changed: "all" (draw it all again), "ink" (draw fresh, a list of
+//   strokes or parts of them, on top of what's there) or null (nothing). more: there's more to come. Don't change what it gives
 //   staff with the controls. Each arrives within a few seconds or not at all. If it doesn't, "not-sent" is told and it fails,
 //   with why: "not-connected", "nobody" or "view-only" (a leader). cls: one class or a list. None given: every class that's
 //   picked. With none picked: the one class with 3 or more students in the lesson. If none has, or more than one, it fails with
@@ -54,7 +61,8 @@
 //             lock(on, { cls, student }), bring({ sec, q, lab }, cls), show(question, on, cls), onMyWay(alert),
 //             openTheirs({ cls, student, k })
 import { cleanCheckIn, cantReach, inLesson, isLocked, locksOf, notSent, readCheckIn, shownOf, LIVE, LOCK, GO, PAD } from "./liveClass.js";
-import { askAnyway, feedback, handedIn, merge, read, standing, EXIT, FULL, LONGEST, SAID } from "./marking.js";
+import { askAnyway, feedback, handedIn, markingReader, merge, read, standing, stampOf, EXIT, LONGEST, SAID } from "./marking.js";
+import { inkReader, inkWriter, player, readInk, NEAR } from "./ink.js";
 
 const TIMES = {
   away: 60_000,      // back after this long (a lid opened, the wifi back): tell the server, which knows whether it's a new visit
@@ -67,11 +75,13 @@ const TIMES = {
   keep: 60_000,      // a teacher's page keeps its locks going, as today
   sending: 8000,     // a control that hasn't arrived this long after it was pressed hasn't gone through. The rules refuse it after 6
   check: 10_000,     // a student's page looks whether a lock or a shown answer has run out, as today
-  ink: 400,          // a teacher's marking goes this long after they start a stroke or a word, and then as often while they write
+  near: undefined,   // how often writing goes while somebody is watching it. None: as the server says (J sets it, in the company console)
+  watching: 150_000, // a notepad counts as open on a teacher's page this long after the page last said so, which it does every minute
   saving: 2000,      // and the server is asked to save it this long after it has gone
   spread: 1500,      // a class asks for its new Do Now over this long, not all at once
 };
 const TOO_LONG = 95_000; // characters: a notepad or answers over this aren't sent live. Staff are shown the last saved copy
+const MARKING = 110_000; // the same for a teacher's marking, which marking.js stops well before this
 // what staff listen to. Never the answers and notepads, which are read one student at a time
 const CONTROLS = ["class", "to"], PARTS = ["here", "doing", "blocked", "viewing", "screen", ...CONTROLS];
 
@@ -92,12 +102,14 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, cls,
   let stops = [], turn = 0, lostAt = null, told = false, asking = false, lastAsked = 0, slow = null, offset = 0, names = 0;
   let db = null, student = null, places = [], others = [], me = null, connected = false, days = {};
   const looks = new Set(); // staff: the answers and notepads that are open on the screen
+  let opens = 0;
   // staff: the classes whose locks this page keeps going. others: those of them that aren't picked any more
   const held = new Set([].concat(kept.read("locked") || []));
   const stop = () => { turn++; connected = false; for (const s of stops.splice(0)) s(); for (const c of [...places, ...others]) drop(c); clearTimeout(slow); };
   // stop listening to a class, until it's followed again
   const drop = (c) => { for (const s of c.stops?.splice(0) ?? []) s(); for (const l of looks) if (l.cls === c.id) l.detach(); };
   const now = () => Date.now() + offset;
+  const near = () => T.near ?? days.speeds?.near ?? NEAR;
   const quietly = (p) => p.catch(() => {}); // refused: the pass has gone, and whoever is listening is told
   const ofPage = (fn) => { try { return fn(); } catch (e) { console.error("live:", e); } }; // a mistake in the page's own code never stops the rest
 
@@ -134,7 +146,8 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, cls,
       else if (more && !more.ok) for (const id of left) held.delete(id); // not theirs any more
     }
     const cutOff = () => { if (turn === mine) again(); };
-    const listen = (path, tell, lost = cutOff) => onValue(ref(db, path), (x) => { if (turn === mine) tell(x.val()); }, lost);
+    const follows = (path, tell, lost = cutOff) => onValue(ref(db, path), (x) => { if (turn === mine) tell(x); }, lost);
+    const listen = (path, tell, lost) => follows(path, (x) => tell(x.val()), lost);
 
     async function here(c) { // connected: say so (the database itself notes when it goes), then listen
       const at = { at: serverTimestamp() };
@@ -213,13 +226,13 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, cls,
           if (turn !== mine) return;
           if (listening.has(c.path)) continue;
           listening.add(c.path);
-          if (student) stops.push(listen(`${c.path}/class`, (v) => heed({ cls: v })), listen(`${c.path}/to/${me}`, (v) => heed({ to: v })), listen(`${c.path}/marking/${me}`, marked));
+          if (student) stops.push(listen(`${c.path}/class`, (v) => heed({ cls: v })), listen(`${c.path}/to/${me}`, (v) => heed({ to: v })), listen(`${c.path}/open/${me}`, opened), follows(`${c.path}/marking/${me}`, written));
           else follow(c);
         }
       } catch { return cutOff(); }
       connected = true;
       on("connected", true);
-      if (student) sayAll(); else { keep(); for (const u of unsent.values()) sendMarking(u); }
+      if (student) sayAll(); else { keep(); for (const u of works.values()) sendMarking(u); }
     }));
     const t = student ? setInterval(beat, T.heartbeat) : setInterval(keep, T.keep);
     stops.push(() => clearInterval(t));
@@ -257,27 +270,65 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, cls,
   // ---------- a student: what their teachers have written ----------
 
   // v: { <notepad>: { <staff id>: ... } }, from the live database or the server: whichever of each is newer counts. The page is told of
-  // each notepad once, and again when it changes, or when nobody has written on it for a while
-  const notes = { all: {}, told: {}, timer: null };
-  function marked(v) {
-    for (const [k, x] of Object.entries(v || {})) { const place = dec(k); notes.all[place] = merge(notes.all[place], x); }
+  // each notepad once, and again when something on it is finished, or when nobody has written on it for a while. news: what's new of it in
+  // the live database, for drawing it as it's written
+  const notes = { all: {}, told: {}, timer: null, readers: {}, shown: new Set() };
+  function marked(v, news = {}) {
+    for (const [k, x] of Object.entries(v || {})) {
+      const place = dec(k);
+      notes.all[place] = merge(notes.all[place], x);
+      for (const d of notes.shown) if (d.place === place) d.took(notes.all[place], news[k]);
+    }
     const t = now(), ends = [];
     for (const [place, x] of Object.entries(notes.all)) {
       const { ends: end, ...fb } = feedback(x, t) || {}, was = notes.told[place];
       if (end) ends.push(end - t);
-      if (!fb.at || JSON.stringify([fb.s, fb.w, fb.final]) === was?.text) continue;
-      const next = { text: JSON.stringify([fb.s, fb.w, fb.final]), at: Math.max(fb.at, was && was.final === fb.final ? was.at + 1 : 0), final: fb.final }; // today's page takes the same time for the same marking
+      const of = [fb.final, ...Object.values(x).flatMap((y) => [y.ink?.data, y.mark?.at])];
+      if (!fb.at || (of.length === was?.of.length && of.every((y, i) => y === was.of[i]))) continue; // only a line that's still being drawn has changed
+      const text = JSON.stringify([fb.s, fb.w, fb.final]);
+      if (text === was?.text) { was.of = of; continue; }
+      const next = { of, text, at: Math.max(fb.at, was && was.final === fb.final ? was.at + 1 : 0), final: fb.final }; // today's page takes the same time for the same marking
       notes.told[place] = next;
       ofPage(() => on("marking", { place, label: Object.values(x).find((y) => y.label)?.label ?? "", fb: { ...fb, at: next.at } }));
     }
     clearTimeout(notes.timer);
     if (ends.length) notes.timer = setTimeout(marked, Math.min(...ends) + 5);
   }
+  // the live database's copy of everything teachers have written for them
+  function written(snap) {
+    const v = {}, news = {};
+    snap.forEach((x) => { const r = (notes.readers[x.key] ||= markingReader())(x); v[x.key] = r.all; news[x.key] = r.news; });
+    marked(v, news);
+  }
+  // Draws everyone's marking on one notepad (but not except's) as it's written. took: what it is now, as merge() leaves it, and what's new
+  function drawing(except) {
+    const show = player({ every: near() }), had = new Map();
+    let marking = {}, stamp;
+    return {
+      took(all, news = {}) {
+        marking = all;
+        for (const [by, { ink }] of Object.entries(all)) {
+          if (by === except || !ink) continue;
+          const was = had.get(by), n = news[by];
+          if (n && (n.all || n.ops.length) && was?.live !== false) show.add(by, n, performance.now());
+          else if (was && (was.data === ink.data || (was.live && was.at >= ink.at))) continue; // nothing new, or the saved copy of what's there already
+          else show.set(by, read(ink.data), ink.line); // a saved copy, or the first live one since
+          had.set(by, { data: ink.data, at: ink.at, live: !!ink.id });
+        }
+      },
+      // -> { s, w, lines: what's being drawn, changed, fresh, more }
+      frame(at) {
+        const f = show.frame(at), v = standing(marking), of = [...f.people].sort(([a], [b]) => (a < b ? -1 : 1)).map(([, x]) => x), changed = v?.v === stamp ? f.changed : "all";
+        stamp = v?.v;
+        return { s: of.flatMap((x) => x.page.s), w: [...of.flatMap((x) => read(x.page).w), ...stampOf(v)], lines: of.flatMap((x) => x.line ?? []), changed, fresh: changed === "all" ? [] : f.fresh, more: f.more };
+      },
+    };
+  }
 
   // ---------- a student: saying what they're doing ----------
 
   // the last of everything, so that it can be said again in a new class
-  const said = { path: null, check: null, at: 0, answers: undefined, pads: new Map(), soon: null };
+  const said = { path: null, check: null, at: 0, answers: undefined, pads: new Map(), open: null, watched: new Set(), soon: null };
   const spot = (where) => ref(db, `${places[0].path}/${where}`);
   // said again when they've moved class, or when it couldn't be sent at the time
   function sayAll() {
@@ -285,7 +336,7 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, cls,
     said.path = places[0].path;
     sayCheckIn(true);
     if (fresh || said.answers?.waiting) sendAnswers();
-    for (const [place, pad] of said.pads) if (fresh || pad.waiting) sendPad(place);
+    for (const pad of said.pads.values()) if (fresh || pad.waiting) sendPad(pad);
     if (fresh) quietly(tidy());
     heed(); // whether the request for help they still have has been seen
   }
@@ -305,6 +356,7 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, cls,
     if (!connected) return;
     quietly(set(spot(`here/${me}/${page}/at`), serverTimestamp()));
     sayCheckIn();
+    opened();
   }
   // only what has changed. How long they've been idle is counted on from the last check-in, so it's sent only when that's wrong
   function sayCheckIn(all = false) {
@@ -326,12 +378,44 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, cls,
     said.answers.waiting = !connected;
     if (connected) quietly(set(spot(`students/${me}/answers`), whole(said.answers.text)));
   }
-  function sendPad(place) {
-    const pad = said.pads.get(place);
+  // Notepads. Each is { place, give, label, w: what's been sent of it, line: the stroke being drawn, near: a teacher has it open }
+  // which of them teachers have open. v: { <staff id>: { <each time one was opened>: { k, at } } }
+  function opened(v = said.open) {
+    said.open = v;
+    const t = now();
+    said.watched = new Set(Object.values(v || {}).flatMap((x) => Object.values(x)).filter((x) => t - x.at < T.watching).map((x) => x.k));
+    for (const pad of said.pads.values()) {
+      const was = pad.near;
+      pad.near = said.watched.has(pad.place);
+      if (!pad.near || was) continue;
+      if (pad.line) pad.w.pen(pad.line); // opened part-way through a stroke
+      sendPad(pad); // whatever was waiting for them to stop
+    }
+  }
+  function sendSoon(pad) {
+    if (pad.near) { pad.timer ??= setTimeout(() => sendPad(pad), Math.max(0, pad.sentAt + near() - performance.now())); return; }
     clearTimeout(pad.timer);
+    pad.timer = setTimeout(() => sendPad(pad), T.rest);
+  }
+  async function sendPad(pad) {
+    clearTimeout(pad.timer); pad.timer = null;
     pad.waiting = !connected;
-    const text = connected && ofPage(() => JSON.stringify(pad.give()));
-    if (text) quietly(set(spot(`students/${me}/notepad/${enc(place)}`), { ...whole(text), ...(pad.label ? { label: pad.label } : {}) }));
+    if (!connected || pad.busy) { pad.more = pad.busy; return; } // one at a time, so that what can't be sent is known before anything is built on it
+    const where = `students/${me}/notepad/${enc(pad.place)}`, at = serverTimestamp(), on = places[0].path;
+    if (pad.on !== on) { pad.on = on; pad.w.again(); }
+    const x = ofPage(() => pad.w.next(pad.give, { changed: pad.changed }));
+    pad.changed = false;
+    if (!x) return;
+    pad.sentAt = performance.now(); pad.busy = true; // not the computer's clock, which may be put right part-way through
+    try {
+      const { id, n, d, ...all } = x;
+      if (d) await set(spot(`${where}/more/${id}/${n}`), { at, d });
+      else await set(spot(where), { id, at, ...all, ...(pad.label ? { label: pad.label } : {}) });
+    } catch { // refused. A piece: another page of theirs has sent this notepad, so all of it goes. All of it: they aren't let in for the moment
+      pad.w.again();
+      if (x.d) pad.more = true; else pad.waiting = true;
+    } finally { pad.busy = false; }
+    if (pad.more) { pad.more = false; sendSoon(pad); }
   }
   const students = {
     // This page can't connect, so the answers shown to its class come with each save. Once it's connected, the live lesson says
@@ -360,9 +444,23 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, cls,
       sendAnswers();
     },
     notepad(place, give, label = "") {
-      const pad = said.pads.get(place) || {};
-      clearTimeout(pad.timer);
-      said.pads.set(place, { give, label: String(label).slice(0, 80), waiting: true, timer: setTimeout(() => sendPad(place), T.rest) });
+      const pad = said.pads.get(place) || { place, w: inkWriter({ longest: TOO_LONG }), line: null, near: said.watched.has(place), timer: null, sentAt: 0, busy: false, more: false, on: null };
+      said.pads.set(place, Object.assign(pad, { give, label: String(label).slice(0, 80), changed: true, waiting: true }));
+      sendSoon(pad);
+    },
+    pen(place, line = null) {
+      const pad = said.pads.get(place);
+      if (!pad) return;
+      pad.line = line;
+      if (!pad.near && !pad.w.midway) return; // nobody's watching: it goes whole, when they stop
+      pad.w.pen(line);
+      sendSoon(pad);
+    },
+    writingOn(place) {
+      const d = { place, ...drawing() };
+      notes.shown.add(d);
+      d.took(notes.all[place] || {});
+      return { frame: d.frame, close: () => notes.shown.delete(d) };
     },
   };
 
@@ -372,6 +470,7 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, cls,
   const sign = (c) => (c.shown ? `${c.path}/viewing/${me}/${page}` : view && !c.other ? `${c.path}/screen/${me}/${page}` : null);
   async function takeDown(those = [...places, ...others]) {
     if (!db || !connected) return;
+    for (const l of looks) if (those.some((c) => c.id === l.cls)) l.hide?.();
     for (const c of those.filter(sign)) { await quietly(onDisconnect(ref(db, sign(c))).cancel()); await quietly(set(ref(db, sign(c)), null)); }
   }
   const saved = async (cls, who, notepad) => post("/api/live/saved", { lesson, cls, student: who, ...(notepad === undefined ? {} : { notepad }) });
@@ -456,6 +555,7 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, cls,
   }
   function keep() {
     if (!connected) return;
+    for (const l of looks) l.say?.();
     for (const c of [...places, ...others]) {
       if (!held.has(c.id) || !c.value) continue;
       if (!anyLock(c)) { hold(c, false); continue; } // it ran out while this page was asleep or cut off
@@ -507,28 +607,39 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, cls,
 
   // ---------- staff: marking ----------
 
-  // What this page has still to send, for each notepad: the whole of what they've written on it, and the last ✓ or ✗. It isn't a
-  // control: whatever hasn't gone goes when the page can connect again, even the next day, and even if they've picked other
-  // classes since
-  const unsent = new Map(), pens = new Set(), savings = new Map(); // pens: the notepads being marked on the screen
+  // What this page has written on each notepad, and what of it has still to go: the whole of their page and the last ✓ or ✗. It isn't
+  // a control: whatever hasn't gone goes when the page can connect again, even the next day, and even if they've picked other
+  // classes since. { key, cls, who, place, path, label, w: what's been sent, page: theirs as this page last knew it,
+  // ink: { data, page, final } and mark: still to go, line: a stroke is being drawn, on: which class, lesson and day w has gone to }
+  const works = new Map(), pens = new Set(), savings = new Map(); // pens: the notepads being marked on the screen
+  const unsent = () => [...works.values()].filter((u) => u.ink || u.mark);
   const penAt = (cls, who, place) => [...pens].filter((x) => x.cls === cls && x.who === who && x.place === place);
+  const sendingSoon = (u) => { u.timer ??= setTimeout(() => sendMarking(u), Math.max(0, u.sentAt + near() - performance.now())); };
   async function sendMarking(u) {
     clearTimeout(u.timer); u.timer = null;
-    if (u.busy || !connected || !(u.ink || u.mark)) return;
-    const { ink, mark, label } = u, path = [...places, ...others].find((c) => c.id === u.cls)?.path ?? u.path, [, school, day, , cls, lessonIs] = path.split("/");
+    if (u.busy || !connected || !(u.ink || u.mark || u.line)) return;
+    const { ink, mark, label, line } = u, path = [...places, ...others].find((c) => c.id === u.cls)?.path ?? u.path, [, school, day, , cls, lessonIs] = path.split("/");
     const where = `${u.who}/${enc(u.place)}/${me}`, at = serverTimestamp(), base = `${path}/marking/${where}`;
-    u.busy = true;
+    if (u.on !== path) { u.on = path; u.w.again(); }
+    const give = () => ink?.page ?? u.page;
+    let x = ink || line ? u.w.next(give, { changed: !!ink, all: !!ink?.final }) : null; // Finished goes with the whole of it
+    if (ink && !x) x = u.w.next(give, { all: true }); // put back as it was: it's still newer than what's there
+    u.line = false; u.sentAt = performance.now(); u.busy = true;
     let refused = false;
     try {
-      await update(ref(db), { [`unsaved/${school}/${u.who}/${day}/${cls}/${lessonIs}/${enc(u.place)}/${me}`]: at, ...(label ? { [`${base}/label`]: label } : {}),
-        ...(ink ? { [`${base}/ink`]: { at, data: ink.data, final: ink.final } } : {}), ...(mark ? { [`${base}/mark`]: mark } : {}) });
+      if (x || mark) await update(ref(db), { [`unsaved/${school}/${u.who}/${day}/${cls}/${lessonIs}/${enc(u.place)}/${me}`]: at, ...(label && !(x?.d && !mark) ? { [`${base}/label`]: label } : {}),
+        ...(x?.d ? { [`${base}/ink/more/${x.id}/${x.n}`]: { at, d: x.d } } : x ? { [`${base}/ink`]: { id: x.id, at, data: x.data, final: !!ink?.final } } : {}), ...(mark ? { [`${base}/mark`]: mark } : {}) });
       if (u.ink === ink) u.ink = null;
       if (u.mark === mark) u.mark = null;
-      if (!u.ink && !u.mark) unsent.delete(u.key);
-      saveSoon(u, mark || ink?.final ? 0 : T.saving);
-    } catch { refused = true; } finally { u.busy = false; } // the day has changed, or they have no pass for the moment
-    if (u.ink || u.mark) u.timer ??= setTimeout(() => sendMarking(u), refused ? T.again : 0);
-    for (const x of penAt(u.cls, u.who, u.place)) x.tell();
+      if (ink || mark) saveSoon(u, mark || ink?.final ? 0 : T.saving);
+    } catch { // the day has changed, they have no pass for the moment, or another page of theirs has sent this notepad
+      u.w.again(); u.line ||= line;
+      refused = true;
+    } finally { u.busy = false; }
+    if (u.ink || u.mark || u.line) { if (refused && !x?.d) u.timer ??= setTimeout(() => sendMarking(u), T.again); else sendingSoon(u); }
+    const open = penAt(u.cls, u.who, u.place);
+    if (!open.length && !u.ink && !u.mark) works.delete(u.key);
+    for (const x of open) x.sent(!!(ink || mark));
   }
   // Asks the server to save what has gone. If it can't, the server finds it by itself within a minute or so
   function saveSoon({ cls, who }, ms) {
@@ -537,10 +648,10 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, cls,
     clearTimeout(s?.timer);
     savings.set(key, { cls, who, due: Date.now() + ms, timer: setTimeout(() => { savings.delete(key); quietly(post("/api/marking/save", { cls, lesson, student: who })); }, ms) });
   }
-  const warn = (e) => { if (unsent.size) { e.preventDefault(); e.returnValue = true; } };
+  const warn = (e) => { if (unsent().length) { e.preventDefault(); e.returnValue = true; } };
 
   const staff = {
-    unsent: () => [...unsent.values()].map(({ cls, who, place }) => ({ cls, student: who, notepad: place })),
+    unsent: () => unsent().map(({ cls, who, place }) => ({ cls, student: who, notepad: place })),
 
     // Marking one of a student's notepads, for as long as it's open. label: the notepad's name, for the student's message.
     // tell is given { mine: { s, w }, verdict (mine: "right", "wrong" or null), others: [{ by, name, s, w, verdict }], counts: { v, by, name } or null (the ✓ or
@@ -550,29 +661,42 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, cls,
     // write({ s, w })     all of what this person has on the page now. -> false if it's too much: it isn't taken, so undo the last stroke
     // verdict(v, { anyway })   "right", "wrong", or null to rub it out, on a written exit ticket. If it hasn't been handed in it fails with
     //                     why "not-handed-in" and say, the question: ask it, then call this again with anyway: true
+    // pen(line)           the stroke being drawn, each time the pen moves, and pen() when it lifts: the student sees it as it's drawn
+    // frame(now)          what the others have written, to draw as it's written: { s, w, lines, changed, fresh, more }
     // finish()            Finished: the student is told it's marked, and their request for help about it is answered
     // close()             it isn't on the screen any more. Anything still waiting goes all the same
-    // All but close fail with why "view-only" for a leader, and "opening" until the first tell.
+    // All but frame and close fail with why "view-only" for a leader, and "opening" until the first tell.
     mark({ cls, student: who, notepad: place, label = "" }, tell) {
       const c = classOf(cls), key = `${cls} ${who} ${place}`, name = c.students.find((s) => s.id === who)?.name ?? "";
-      let all = null, names = {}, off = null, timer = null, status = null, open = true, pad, padIn;
+      let all = null, names = {}, off = null, timer = null, status = null, open = true, pad, padIn, drawn = null;
+      const others = drawing(me);
       const padCame = new Promise((ok) => { padIn = ok; });
-      const u = () => unsent.get(key), own = () => all?.[me] || {};
+      const u = () => works.get(key), own = () => all?.[me] || {};
       const mine = () => read(u()?.ink?.data ?? own().ink?.data), myMark = () => { const v = (u()?.mark ?? own().mark)?.v; return v && v !== "none" ? v : null; };
+      const is = () => (u()?.ink || u()?.mark ? (connected ? "sending" : "waiting") : u()?.line && !connected ? "waiting" : own().ink?.final ? "finished" : "live");
       const x = {
         cls, who, place,
         tell(news = null) {
           if (!open || !all) return;
-          status = news ?? (u() ? (connected ? "sending" : "waiting") : own().ink?.final ? "finished" : "live");
+          status = news ?? is();
           const now = u()?.mark ? merge(all, { [me]: { mark: u().mark } }) : all, v = standing(now), called = (by) => names[by] ?? "";
           tell({ mine: mine(), verdict: myMark(), counts: v && { v: v.v, by: v.by, name: called(v.by) }, status, say: SAID[status],
             others: Object.entries(all).filter(([by]) => by !== me).map(([by, y]) => ({ by, name: called(by), ...read(y.ink?.data), verdict: y.mark && y.mark.v !== "none" ? y.mark.v : null })) });
         },
+        sent(what) { if (what || status !== is()) x.tell(); }, // part of a stroke has gone: nothing to say about that
         detach() { off?.(); off = null; },
         // the class has come in (a leader is shown as viewing by then), or come back after a break
         attach(now) {
           if (off) return;
-          off = onValue(ref(db, `${now.path}/marking/${who}/${enc(place)}`), (s) => { x.live = s.val(); if (all) { all = merge(all, x.live); x.tell(); } }, () => {});
+          const reader = markingReader();
+          off = onValue(ref(db, `${now.path}/marking/${who}/${enc(place)}`), (s) => {
+            const r = reader(s);
+            x.live = r.all;
+            others.took(merge(all, x.live), r.news);
+            if (!all) return;
+            all = merge(all, x.live);
+            if (r.changed) x.tell(); else x.sent(false);
+          }, () => {});
           clearTimeout(timer); start();
         },
         shut() { open = false; clearTimeout(timer); x.detach(); stopPad(); pens.delete(x); looks.delete(x); },
@@ -583,26 +707,44 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, cls,
         if (!open) return;
         if (!r?.ok) { if (!all) tell({ failed: true }); clearTimeout(timer); timer = setTimeout(start, T.again); return; }
         names = r.names; all = merge(merge(all, r.marking[place]), x.live);
+        others.took(all);
         x.tell();
       }
       const may = () => { if (c.may !== "run") throw no("view-only"); if (!all) throw no("opening"); };
+      const work = () => {
+        if (!u()) works.set(key, { key, cls, who, place, path: c.path, label: String(label).slice(0, 80), w: inkWriter({ longest: MARKING }), page: mine(), ink: null, mark: null, line: false, on: null, timer: null, sentAt: 0, busy: false });
+        return u();
+      };
+      const inkOf = (page, final, data = JSON.stringify(page)) => ({ data, page: JSON.parse(data), final }); // a copy: what the page goes on changing is its own
       const change = (news, soon) => {
-        const next = u() || { key, cls, who, place, path: c.path, label: String(label).slice(0, 80), ink: null, mark: null, timer: null, busy: false };
-        unsent.set(key, Object.assign(next, news));
-        if (soon) { clearTimeout(next.timer); next.timer = null; sendMarking(next); } else next.timer ??= setTimeout(() => sendMarking(next), T.ink);
+        const w = Object.assign(work(), news);
+        if (news.ink) w.page = news.ink.page;
+        if (soon) { clearTimeout(w.timer); w.timer = null; sendMarking(w); } else sendingSoon(w);
         x.tell();
       };
       pens.add(x); looks.add(x);
-      const stopPad = EXIT.test(place) ? staff.look({ cls, student: who, notepad: place }, (p) => { pad = p?.data; padIn(); }) : () => {};
+      const stopPad = EXIT.test(place) ? staff.look({ cls, student: who, notepad: place, quiet: true }, (p) => { pad = p?.data; padIn(); }).close : () => {};
       if (c.value) x.attach(c); else timer = setTimeout(start, T.patience);
       return {
         write({ s, w }) {
           may();
-          const data = JSON.stringify({ s, w });
-          if (data.length > LONGEST) { x.tell("full"); return false; }
-          change({ ink: { data, final: false } });
+          const ink = inkOf({ s, w }, false);
+          if (ink.data.length > LONGEST) { x.tell("full"); return false; }
+          change({ ink });
           return true;
         },
+        pen(line = null) {
+          may();
+          const w = work();
+          if (!w.w.midway && !w.ink) w.page = mine();
+          if (line) drawn = line; else if (!drawn) return;
+          w.w.pen(line);
+          if (!line) drawn = null;
+          w.line = true;
+          sendingSoon(w);
+          x.sent(false);
+        },
+        frame: others.frame,
         async verdict(v, { anyway = false } = {}) {
           may();
           if (!EXIT.test(place)) throw no("not-an-exit-ticket");
@@ -612,19 +754,22 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, cls,
             if (!handedIn(pad)) throw no("not-handed-in", { say: askAnyway(name) });
           }
           if (v && v === myMark() && standing(all)?.by === me) return; // pressed again: it counts already
-          const ink = v && (u()?.ink ?? own().ink) ? { ink: { data: JSON.stringify(mine()), final: true } } : {}; // as today, a ✓ or ✗ finishes the marking
+          const ink = v && (u()?.ink ?? own().ink) ? { ink: inkOf(mine(), true) } : {}; // as today, a ✓ or ✗ finishes the marking
           change({ ...ink, mark: { v: v || "none", at: Math.max(Math.round(now()), ((u()?.mark ?? own().mark)?.at ?? 0) + 1) } }, true);
         },
         finish() {
           may();
-          change({ ink: { data: JSON.stringify(mine()), final: true } }, true);
+          change({ ink: inkOf(mine(), true) }, true);
           // their request for help about this question has been answered
           const c = places.find((x) => x.id === cls), asks = Object.values(c?.value?.doing?.[who] || {}).map((d) => readCheckIn(d).help).filter((h) => h && h.q === label && !(c.value.to?.[who]?.seen >= h.at));
           if (asks.length && connected) quietly(send({ at: now() }, [c], () => ({ [`to/${who}/seen`]: Math.max(...asks.map((h) => h.at)) })));
         },
         close() {
           x.shut();
-          if (u()) sendMarking(u()); else if (savings.has(`${cls} ${who}`)) saveSoon({ cls, who }, 0);
+          const w = u();
+          if (w?.w.midway) { w.w.pen(null); w.line = true; } // closed part-way through a stroke
+          if (w && !w.ink && !w.mark && !w.line && !w.busy) works.delete(key);
+          if (w?.ink || w?.mark || w?.line) sendMarking(w); else if (savings.has(`${cls} ${who}`)) saveSoon({ cls, who }, 0);
         },
       };
     },
@@ -636,13 +781,17 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, cls,
       if (ids) ask.classes = ids; else delete ask.classes;
       return open();
     },
-    // One student's answers (no notepad given) or one of their notepads, for as long as it's open. tell is given:
+    // One student's answers (no notepad given) or one of their notepads, for as long as it's open. While a notepad is open, the
+    // student's page sends it near real time. frame(now) -> { page, line: the stroke they're drawing, changed, fresh, more }, to draw it as
+    // it's written. close(): it isn't on the screen any more. tell is given, once each stroke or answer is finished:
     //   null                      nothing yet
     //   { at, data, label }       their live copy
     //   { saved: true, savedAt, data } or, for answers, { saved: true, savedAt, work }: the last copy they saved, which may be a
     //     little behind: it's too long to send live, or their page can't connect. work is everything the page saved
     //   { failed: true }          the server couldn't give the saved copy
-    look({ cls, student: who, notepad }, tell) {
+    look({ cls, student: who, notepad, quiet = false }, tell) { // quiet: this page only needs to know, and isn't showing it
+      const place = notepad, show = player({ every: near() }), id = `${page}-${++opens}`;
+      let at = null; // where it says that this notepad is open
       const where = notepad === undefined ? "answers" : `notepad/${enc(notepad)}`;
       let off = null, last, live = null, asked = 0, timer = null, had;
       async function askSaved() {
@@ -653,16 +802,34 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, cls,
         if (r.savedAt === had) return; // the same as last time (or failed again)
         had = r.savedAt;
         if (!r.ok) return tell({ failed: true });
-        tell(!r.savedAt || r.notepad === null ? null : { saved: true, savedAt: r.savedAt, ...(notepad === undefined ? { work: r.work } : { data: r.notepad }) });
+        const none = !r.savedAt || r.notepad === null;
+        if (place !== undefined) show.set(who, none ? null : r.notepad);
+        tell(none ? null : { saved: true, savedAt: r.savedAt, ...(place === undefined ? { work: r.work } : { data: r.notepad }) });
       }
       const l = {
         cls,
-        detach() { off?.(); off = null; clearTimeout(timer); timer = null; live = null; },
+        detach() { l.hide(); off?.(); off = null; clearTimeout(timer); timer = null; live = null; },
+        // the student's page is told that this notepad is open, and again every minute
+        say() {
+          const c = off && connected && !quiet && place !== undefined && places.find((x) => x.id === cls);
+          if (!c) return;
+          at = ref(db, `${c.path}/open/${who}/${me}/${id}`);
+          quietly(onDisconnect(at).remove());
+          quietly(set(at, { k: place, at: serverTimestamp() }));
+        },
+        hide() {
+          if (at && connected) { quietly(onDisconnect(at).cancel()); quietly(set(at, null)); }
+          at = null;
+        },
         // their live copy has changed, or may have: whether to show it, or go on asking for the saved one
         show(c) {
           if (last === undefined) return;
           const can = !last?.long && !cantReach(c.value, who);
-          if (can) { clearTimeout(timer); timer = null; live = true; had = NaN; return tell(last ? { at: last.at, data: parse(last.data), ...(last.label ? { label: last.label } : {}) } : null); }
+          if (can) {
+            if (live === false && place !== undefined) show.set(who, last?.page ?? null, last?.line); // it was the saved copy until now
+            clearTimeout(timer); timer = null; live = true; had = NaN;
+            return tell(last ? { at: last.at, data: place === undefined ? parse(last.data) : last.page, ...(last.label ? { label: last.label } : {}) } : null);
+          }
           live = false;
           timer ??= setTimeout(askSaved, Math.max(0, asked + T.again - Date.now()));
         },
@@ -670,20 +837,37 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, cls,
         attach(c) {
           if (off) { if (live !== null && live !== (!last?.long && !cantReach(c.value, who))) l.show(c); return; }
           last = undefined;
-          off = onValue(ref(db, `${c.path}/students/${who}/${where}`), (x) => { last = x.val(); l.show(c); }, () => {});
+          const reader = inkReader();
+          off = onValue(ref(db, `${c.path}/students/${who}/${where}`), (x) => {
+            if (place === undefined) { last = x.val(); return l.show(c); }
+            const first = last === undefined, r = reader.read((k) => x.child(k).val());
+            last = r && { ...r, label: x.child("label").val() };
+            if (r?.page) show.add(who, r.news, performance.now()); else if (!r) show.set(who, null);
+            if (first || !r?.page || r.changed) l.show(c); // part of a stroke: only frame() has anything new
+          }, () => {});
+          l.say();
         },
       };
       const c = classOf(cls);
       looks.add(l);
       if (c.value) l.attach(c);
-      return () => { l.detach(); looks.delete(l); };
+      return {
+        close() { l.detach(); looks.delete(l); },
+        frame(t) {
+          const { people, changed, fresh, more } = show.frame(t), x = people.get(who);
+          return { page: x?.page ?? null, line: x?.line ?? null, changed, fresh, more };
+        },
+      };
     },
     // all of a student's notepads, once: { place: as look() gives them }
     async notepads({ cls, student: who }) {
       const c = classOf(cls), blocked = cantReach(c.value, who);
       const live = blocked ? {} : (await get(ref(db, `${c.path}/students/${who}/notepad`))).val() || {};
       const all = new Map(), long = [];
-      for (const [k, v] of Object.entries(live)) if (v.long) long.push(dec(k)); else all.set(dec(k), { at: v.at, data: parse(v.data), ...(v.label ? { label: v.label } : {}) });
+      for (const [k, v] of Object.entries(live)) {
+        const is = readInk(v);
+        if (is.long) long.push(dec(k)); else all.set(dec(k), { at: is.at, data: is.page, ...(v.label ? { label: v.label } : {}) });
+      }
       const r = blocked || long.length ? await saved(cls, who) : null;
       if (r?.ok && r.savedAt) for (const [k, pad] of Object.entries(r.work.np || {})) if (blocked || long.includes(k)) all.set(k, { saved: true, savedAt: r.savedAt, data: { ...pad, set: r.work.npSet || null } });
       return Object.fromEntries(all);
@@ -706,7 +890,7 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, cls,
       for (const x of pens) x.shut();
       looks.clear();
       clearTimeout(said.soon); clearTimeout(from.timer); clearTimeout(notes.timer);
-      for (const u of unsent.values()) clearTimeout(u.timer);
+      for (const u of works.values()) clearTimeout(u.timer);
       for (const pad of said.pads.values()) clearTimeout(pad.timer);
       if (!leaving) return;
       removeEventListener("pagehide", bye); removeEventListener("beforeunload", warn);

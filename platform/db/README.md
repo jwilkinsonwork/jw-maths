@@ -204,6 +204,9 @@ Server code: `platform/auth/src/marking.js` and `leaving.js`. Migration `0022`.
 - **`start_marking_job(school, student)`** lets the once-a-minute job into one student's school, with nobody signed in. Never from inside a request.
 - New default in `company_settings`: `offtab` (recording when students leave a lesson, off). A school's own comes from the import.
 
+## Live speeds (step 5, part 4a)
+Migration `0024`: `schools.live_near` (sends a second for what somebody is watching, 4 to 10) and `live_every_ms` (everything else, 1,000 to 3,000). Empty means the platform's own: 8, and 1,500. The database refuses anything outside J's limits. Only the company role can change `schools`.
+
 ## Adding a table
 1. Add a new migration file. Give the table `school_id text not null references schools (id) on delete cascade`.
 2. Link to people with the school included: `foreign key (school_id, student_id) references students (school_id, id) on delete cascade` (classes, staff and notes the same way).

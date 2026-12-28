@@ -386,12 +386,13 @@ test("deleting a student or a school removes their live data and nobody else's",
     await p[who].write(at(c8, `here/${id}/test-page-0001`), { at: NOW });
     assert.equal(await p[who].write(at(c8, `doing/${id}/test-page-0001`), { at: NOW }), true);
     assert.equal(await p[who].write(at(c8, `students/${id}/answers`), { at: NOW, data: "[1]" }), true);
-    assert.equal(await p[who].write(at(c8, `students/${id}/notepad/q1`), { at: NOW, data: "{}" }), true);
+    assert.equal(await p[who].write(at(c8, `students/${id}/notepad/q1`), { id: "aaaa11", at: NOW, data: "A" }), true);
     await liveDb.ref(at(c8, `to/${id}/x`)).set(1); // from the teacher, from part 3b on
+    await liveDb.ref(at(c8, `open/${id}/${p.teacher.id}/test-look-0001`)).set({ k: "q1", at: 1 }); // and who has their notepad open
   }
   await t.live.deleteStudentLive("testa", "satest001");
   assert.doesNotMatch(JSON.stringify(await value("")), /satest001/);
-  for (const what of ["here", "doing", "students", "to"]) assert.ok(await value(at(c8, `${what}/satest002`)), `Bram's ${what}`);
+  for (const what of ["here", "doing", "students", "to", "open"]) assert.ok(await value(at(c8, `${what}/satest002`)), `Bram's ${what}`);
   assert.equal(await p.ada.read(at(c8, "class")), false);
   await t.live.deleteSchoolLive("testa");
   assert.deepEqual([await value("schools/testa"), await value("days")], [null, { [today]: { testb: true } }]);

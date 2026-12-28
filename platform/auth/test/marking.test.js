@@ -3,6 +3,7 @@
 // requests, on the made-up school, by the real clock. 8X2 has students 1 to 6 and two teachers.
 import { test, before, after, afterEach } from "node:test";
 import assert from "node:assert/strict";
+import { packInk, readInk } from "../public/ink.js";
 import * as firebase from "firebase/database";
 import { gapSchool } from "./gap_school.js";
 import { did, EXPECTED } from "./gap_fixture.js";
@@ -78,14 +79,14 @@ test("the student sees marking within about a second, with today's messages; it'
   const first = await until(() => said(ada)[0], "the marking on the student's page");
   assert.ok(real() - t0 < 1000, "within a second");
   assert.deepEqual([first.label, first.fb.s, first.fb.w, first.fb.final], ["Exit ticket A1", [stroke(1)], [word("Check the sign")], 0], "a teacher is writing on it now");
-  await until(() => pen.now().status === "live" && pen.now().say === "● Live on their screen", "the teacher's page says so");
+  await until(() => pen.now().status === "live" && pen.now().say === "Live on their screen", "the teacher's page says so");
   await settled();
   assert.deepEqual((await rows()).map((r) => [r.place, r.name, JSON.parse(r.ink), r.finished, r.verdict, r.label, r.class_id]), [["exA0", "Mo Marker", { s: [stroke(1)], w: [word("Check the sign")] }, false, null, "Exit ticket A1", s.c8]]);
   assert.equal(alerts().length, 1);
   pen.finish();
   await until(() => said(ada).at(-1).fb.final === 1, "the student is told it's finished");
   await until(() => !alerts().length && ada.count("seen") === 1, "and their request has been answered");
-  await until(() => pen.now().status === "finished" && pen.now().say === "✓ Finished", "Finished");
+  await until(() => pen.now().status === "finished" && pen.now().say === "Finished", "Finished");
   await until(async () => (await rows())[0].finished, "saved as finished");
   // nothing about it is asked of the server but to save it: the marking itself went to the live database
   assert.ok(mo.asked.filter(([path]) => path === "/api/marking/save").every(([, body]) => !JSON.stringify(body).includes("Check")));
@@ -411,9 +412,9 @@ test("J's case: PostgreSQL is out of reach at 11:58pm. Midnight clears everythin
 test("the once-a-minute check saves what a teacher's page didn't, leaves what has just been written, and one problem doesn't stop the rest", async () => {
   lesson();
   await s.open(ADA, L); await s.open(BEN, L);
-  const today = dayOf(real()), put = async (student, { day = today, cls = s.c8, ago = 60_000, school = "testa", staff = p.mo.id, place = "exA0", data = '{"s":[],"w":[]}', ink = true } = {}) => {
+  const today = dayOf(real()), put = async (student, { day = today, cls = s.c8, ago = 60_000, school = "testa", staff = p.mo.id, place = "exA0", data = { s: [], w: [] }, ink = true } = {}) => {
     const at = real() - ago;
-    await liveDb.ref().update({ [`unsaved/${school}/${student}/${day}/${cls}/${L}/${place}/${staff}`]: at, [`schools/${school}/${day}/live/${cls}/${L}/marking/${student}/${place}/${staff}`]: ink ? { ink: { at, data, final: true } } : null });
+    await liveDb.ref().update({ [`unsaved/${school}/${student}/${day}/${cls}/${L}/${place}/${staff}`]: at, [`schools/${school}/${day}/live/${cls}/${L}/marking/${student}/${place}/${staff}`]: ink ? { ink: { id: "aaaa11", at, data: typeof data === "string" ? data : packInk(data), final: true } } : null });
   };
   const run = (db = t.db) => saveMissed({ db, live: t.live, files });
   await put("satest001"); await put("satest002", { ago: 0 });
@@ -435,7 +436,7 @@ test("the once-a-minute check saves what a teacher's page didn't, leaves what ha
   assert.equal(await run(), 1);
   // an older copy never replaces a newer one, and saving twice changes nothing
   const before = await rows();
-  await put("satest001", { ago: 40_000, data: '{"s":[1],"w":[]}' });
+  await put("satest001", { ago: 40_000, data: { s: [{ p: [1, 2] }], w: [] } });
   await run();
   assert.deepEqual(await rows(), before);
 });
@@ -531,7 +532,7 @@ test("deleting a student, or a school, takes the marking on their work out of ev
   await until(async () => (await rows(BEN)).length && (await rows()).length, "saved");
   await settled();
   const kept = (id) => `kept/testa/${id}/2026-01-05/${s.c8}/${L}/exA0/${p.mo.id}`, list = (id) => kept(id).replace("kept", "unsaved");
-  for (const id of ["satest001", "satest002"]) await liveDb.ref().update({ [kept(id)]: { ink: { at: 1, data: "{}", final: true } }, [list(id)]: 1 });
+  for (const id of ["satest001", "satest002"]) await liveDb.ref().update({ [kept(id)]: { ink: { id: "aaaa11", at: 1, data: "A", final: true } }, [list(id)]: 1 });
   for (const l of open.splice(0)) await l.leave();
   await t.live.deleteStudentLive("testa", "satest001");
   assert.deepEqual([await value("kept/testa/satest001"), await value("unsaved/testa/satest001"), await value(`schools/testa/${dayOf(real())}/live/${s.c8}/${L}/marking/satest001`)], [null, null, null]);

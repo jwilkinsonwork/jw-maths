@@ -5,6 +5,7 @@
 // pass is what the database's rules check. It stops counting at midnight in London, and it's removed straight away when
 // the person's access changes (the database lists those: migration 0019).
 import { dayOf } from "./london.js";
+import { readInk } from "../public/ink.js";
 
 export const MANY = 500; // passes removed in one go
 
@@ -32,6 +33,12 @@ export function makeLive({ database, url, wait = 3000, rest = 30_000 }) {
   const PARTS = ["school", "student", "day", "cls", "lesson", "place", "staff"], list = (x) => PARTS.map((k) => x[k]).join("/");
   const markingAt = (x) => `${lessonAt(x.school, x.day, x.cls, x.lesson)}/marking/${x.student}/${x.place}/${x.staff}`;
   const unsavedAt = (x) => `unsaved/${list(x)}`, keptAt = (x) => `kept/${list(x)}`;
+  // one teacher's marking as the rest of the server has it: the writing in one piece, as text, from when the last of it arrived
+  const inOne = (v) => {
+    if (!v?.ink) return v;
+    const is = readInk(v.ink), { ink, ...rest } = v;
+    return { ...rest, ...(is?.page && { ink: { at: is.at, data: JSON.stringify({ s: is.page.s, w: is.page.w }), final: ink.final === true && is.count === 0 } }) };
+  };
   // everything on that list from here down: [{ school, student, day, cls, lesson, place, staff, at }]
   async function unsaved(...given) {
     const all = (v, names) => (names.length === PARTS.length ? [{ ...Object.fromEntries(PARTS.map((k, i) => [k, names[i]])), at: v }] : Object.entries(v || {}).flatMap(([k, x]) => all(x, [...names, k])));
@@ -112,8 +119,8 @@ export function makeLive({ database, url, wait = 3000, rest = 30_000 }) {
     // Marking that isn't in PostgreSQL yet: one student's in one lesson, or everyone's. place and the rest are as the live database
     // has them. at: when it was last written
     unsaved: (one) => (one ? unsaved(one.school, one.student, one.day, one.cls, one.lesson) : unsaved()),
-    // what it is: { ink, label, mark } as liveRules.js says, or null
-    marking: async (x) => (await read(markingAt(x))) ?? (await read(keptAt(x))),
+    // what it is: { ink: { at, data, final }, label, mark }, or null
+    marking: async (x) => inOne((await read(markingAt(x))) ?? (await read(keptAt(x)))),
     // it's saved now (or there's nothing to save), so it's off the list, unless it has been written on since it was read
     async markingSaved(x) {
       const r = await within(() => database().ref(unsavedAt(x)).transaction((v) => (v === null || v === x.at ? null : undefined)));
@@ -164,7 +171,7 @@ export function makeLive({ database, url, wait = 3000, rest = 30_000 }) {
         if (!schools[school]) continue;
         const places = await placesOf(school, day, student);
         await write(Object.fromEntries([`${folder(school, day)}/pass/stu_${student}`, `${folder(school, day)}/places/${student}`,
-          ...places.flatMap((at) => ["here", "doing", "blocked", "students", "to", "marking"].map((what) => `${at}/${what}/${student}`))].map((at) => [at, null])));
+          ...places.flatMap((at) => ["here", "doing", "blocked", "students", "to", "marking", "open"].map((what) => `${at}/${what}/${student}`))].map((at) => [at, null])));
       }
       await write({ [`unsaved/${school}/${student}`]: null, [`kept/${school}/${student}`]: null });
     },
