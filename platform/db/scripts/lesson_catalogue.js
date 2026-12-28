@@ -8,7 +8,8 @@
 //   ... --only u5-l1,u1-l3                                            just these
 //
 // Which unit a page belongs to, and its place in it, come from platform/db/units.json, never from reading its name. A page no
-// unit there claims is reported, not skipped.
+// unit there claims is reported, not skipped. Each lesson goes in under its id here, from platform/db/lesson_ids.json; the
+// pages and --only keep today's names. Every lesson on that list gets a row, published or not.
 //
 // DATABASE_URL: a platform_company login (or a local admin one). Needs Playwright with Chromium.
 import { createRequire } from "node:module";
@@ -17,12 +18,13 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
 import pg from "pg";
 import { readUnits, sortPages, saveUnits } from "./units.js";
+import { readNames, idFor, topicFor, saveListed } from "./names.js";
 
 const DIST = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "dist");
 
 export async function readLessons({ dist = DIST, only = null, atOnce = 6 } = {}) {
   const { chromium } = createRequire(import.meta.url)("playwright");
-  const files = JSON.parse(readFileSync(path.join(dist, "manifest.json"), "utf8")).files;
+  const files = JSON.parse(readFileSync(path.join(dist, "manifest.json"), "utf8")).files, names = readNames();
   const pages = sortPages(Object.keys(files)), of = new Map(pages.lessons.map((p) => [p.page, p]));
   const ids = [...of.keys()].filter((id) => !only || only.includes(id));
   const out = [];
@@ -79,7 +81,8 @@ export async function readLessons({ dist = DIST, only = null, atOnce = 6 } = {})
           if (new Set(got.content.questions).size !== got.content.questions.length) throw new Error("two questions share an id");
           const inParts = got.content.parts.flatMap((p) => p.questions);
           if ([...inParts].sort().join() !== [...got.content.questions].sort().join()) throw new Error("the sections don't hold exactly the page's own questions");
-          out.push({ id, unit: of.get(id).unit, place: of.get(id).place, version: files[id].v, title: got.title, unitTitle: got.unitTitle, build: got.build, content: got.content });
+          got.content.topics.donow = got.content.topics.donow.map((m) => m && [topicFor(names, m[0]), m[1]]); // the lessons its Do Now brings questions from
+          out.push({ id: idFor(names, got.lesson).toLowerCase(), page: id, unit: of.get(id).unit, place: of.get(id).place, version: files[id].v, title: got.title, unitTitle: got.unitTitle, build: got.build, content: got.content });
         } catch (e) {
           problems.push({ id, problem: String(e.message).split("\n")[0] });
         } finally {
@@ -98,6 +101,7 @@ export async function saveCatalogue(client, lessons) {
   const { units } = readUnits(), used = new Set(lessons.map((l) => l.unit));
   await client.query("begin");
   try {
+    await saveListed(client);
     await saveUnits(client, units.filter((u) => used.has(u.id)), Object.fromEntries(lessons.map((l) => [l.unit, l.unitTitle])));
     for (const l of lessons) {
       await client.query(

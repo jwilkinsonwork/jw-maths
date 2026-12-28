@@ -13,10 +13,11 @@ import { unitId, testId } from "./tests.js";
 
 const staffOnly = (t) => { if (t.ctx.kind !== "staff") throw new Refused(403, "staff-only"); };
 const n = (v) => (v === null ? null : Number(v)), percent = (r) => (Number(r.out_of) ? Math.round((Number(r.score) / Number(r.out_of)) * 100) : 0);
-const COLUMNS = "id, student_id, unit, unit_name, outcome, score, out_of, score_at_time_limit, seconds, calculator, steps, why_stopped, reached, answered, started_at, ended_at, (case when jsonb_typeof(details) = 'object' then details ->> 'questions' end)::int as questions";
+// a name for people to read, never the unit's id
+const COLUMNS = "id, student_id, unit, coalesce(unit_name, (select coalesce(u.title, 'Unit ' || u.place) from units u where u.id = unit_tests.unit)) as unit_name, outcome, score, out_of, score_at_time_limit, seconds, calculator, steps, why_stopped, reached, answered, started_at, ended_at, (case when jsonb_typeof(details) = 'object' then details ->> 'questions' end)::int as questions";
 // a test's subject: its unit's, or its class's if the unit isn't in the catalogue any more
 const SUBJECT = "coalesce((select u.subject from units u where u.id = unit_tests.unit), (select c.subject from classes c where c.id = unit_tests.class_id), subject_for(unit_tests.student_id, unit_tests.unit))";
-const latestName = (rows) => rows.findLast((r) => r.unit_name)?.unit_name || rows[0]?.unit || null;
+const latestName = (rows) => rows.findLast((r) => r.unit_name)?.unit_name || null;
 
 // Staff: { cls, unit (or none: the last one with tests) } -> {
 //   cls, units: [{ unit, name }] that anyone in the class has a test in, unit, taken: how many have finished one, attempts, stopped, average: percent, of each student's latest,

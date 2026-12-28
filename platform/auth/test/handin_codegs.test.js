@@ -2,6 +2,7 @@
 // real src/live/Code.gs (read, never changed; run here with pretend Google services) and to the new server, and the two
 // books must match for every student. The only differences allowed are the ones J agreed, each listed where it's checked.
 import { test, before, after } from "node:test";
+import { toToday, fromToday } from "./today.js";
 import assert from "node:assert/strict";
 import vm from "node:vm";
 import crypto from "node:crypto";
@@ -69,10 +70,10 @@ let seed = 20261221;
 const rand = () => { seed = (seed + 0x6d2b79f5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
 const upTo = (n) => Math.floor(rand() * n);
 const LESSONS = [
-  { lesson: "U1-L2", unit: "U1", unitTitle: "Place value", title: "Sum pyramids" },
-  { lesson: "U14-L9", unit: "U14", unitTitle: "3D shapes", title: "Faces, edges and vertices" },
-  { lesson: "U14-L10", unit: "U14", unitTitle: "3D shapes", title: "Cross-sections" },
-  { lesson: "U14-L2", unit: "U14", unitTitle: "3D shapes", title: "What might it be?" },
+  { lesson: "MA-Y8-U1-L2", unit: "MA-Y8-U1", unitTitle: "Place value", title: "Sum pyramids" },
+  { lesson: "MA-Y8-U14-L9", unit: "MA-Y8-U14", unitTitle: "3D shapes", title: "Faces, edges and vertices" },
+  { lesson: "MA-Y8-U14-L10", unit: "MA-Y8-U14", unitTitle: "3D shapes", title: "Cross-sections" },
+  { lesson: "MA-Y8-U14-L2", unit: "MA-Y8-U14", unitTitle: "3D shapes", title: "What might it be?" },
 ];
 const KEYS = ["dn0", "dn1", "cc0", "a0-green-0", "a0-green-1", "a0-yellow-0", "a1-red-0", "tp-bronze-0", "exA0"];
 function stats() {
@@ -116,7 +117,7 @@ async function both(s, L, st, { draft = false, summary = "Exit A 2-3" } = {}) {
   const html = `<h3>${L.title}</h3><p>${crypto.randomUUID()}</p>`;
   const chapter = { unit: L.unit, unitTitle: L.unitTitle, title: L.title, summary, html, stats: st };
   old.tick(5 * mins);
-  const d = { lesson: L.lesson, cls: CLASS, name: s.name, score: summary, html: "the PDF", chapter };
+  const d = toToday({ lesson: L.lesson, cls: CLASS, name: s.name, score: summary, html: "the PDF", chapter });
   if (draft) old.ctx.saveChapter(d, CLASS, s.name, true); else assert.equal(old.ctx.handin(d).ok, true);
   const base = s.no[L.lesson] || 0;
   if (draft) assert.equal((await post(s.token, "/api/lesson/in-progress", { lesson: L.lesson, version: "v1", base, chapter })).kept, true);
@@ -136,8 +137,8 @@ const shapeOf = (b, htmlOf) => ({
 
 async function compare(label) {
   let books = 0;
-  for (const s of students) for (const unit of ["U1", "U14"]) {
-    const theirs = old.ctx.readBook({ unit, cls: CLASS, name: s.name, key: "x" });
+  for (const s of students) for (const unit of ["MA-Y8-U1", "MA-Y8-U14"]) {
+    const theirs = fromToday(old.ctx.readBook({ unit: toToday(unit), cls: CLASS, name: s.name, key: "x" }));
     const ours = await post(teacher, "/api/book/unit", { unit, student: s.id });
     const html = new Map();
     for (const v of ours.chapters.flatMap((c) => c.versions)) html.set(v.id, (await post(teacher, "/api/book/page", { id: v.id })).html);
@@ -174,14 +175,14 @@ test("odd results: none sent, an empty question list, nothing tried, and a later
 });
 
 test("hand-ins from before results were kept: worked out from what was saved with them, as Code.gs does", async () => {
-  const L = { lesson: "U1-L7", unit: "U1", unitTitle: "Place value", title: "Older work" };
+  const L = { lesson: "MA-Y8-U1-L7", unit: "MA-Y8-U1", unitTitle: "Place value", title: "Older work" };
   LESSONS.push(L);
   for (const s of students.slice(0, 4)) {
     const st = stats(), id = crypto.randomUUID();
     old.tick(mins);
     // a row in the Books tab with nothing in Results; imported, it has no id, version or results
     const f = old.ctx.folderPath(["older"]).createFile({ text: "old page", name: id });
-    old.sheets.Books.appendRow([new Date(old.now()), L.unit, L.unitTitle, CLASS, s.name, L.lesson, L.title, f.getId(), "Older", JSON.stringify(st)]);
+    old.sheets.Books.appendRow([new Date(old.now()), toToday(L.unit), L.unitTitle, CLASS, s.name, toToday(L.lesson), L.title, f.getId(), "Older", JSON.stringify(st)]);
     const path = `testa/books/${s.id}/${L.lesson}/${id}.html`;
     await bucket.file(path).save("old page");
     await t.admin.query("insert into handins (school_id, student_id, lesson_id, unit, unit_title, lesson_title, summary, stats, book_path, handed_in_at) values ('testa', $1, $2, $3, $4, $5, 'Older', $6, $7, clock_timestamp())",

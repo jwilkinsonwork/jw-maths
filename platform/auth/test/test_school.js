@@ -37,12 +37,12 @@ export function testBank(unit, lessons) {
 
 export async function testSchool() {
   const s = await gapSchool();
-  const lessons = ["U9-L1", "U9-L2"];
+  const lessons = ["MA-Y8-U9-L1", "MA-Y8-U9-L2"];
   for (const l of lessons) await s.lesson(l);
   await s.t.admin.query("update units set title = 'Year 8 · Made up'");
   await s.t.admin.query("delete from unit_tests");
-  await saveBank(s.t.admin, testBank("U9", lessons));
-  await s.bank("U9", lessons);
+  await saveBank(s.t.admin, testBank("MA-Y8-U9", lessons));
+  await s.bank("MA-Y8-U9", lessons);
   await s.t.admin.query("delete from student_groups");
   Object.assign(s, {
     links: async (list, school = "testa") => {
@@ -52,7 +52,7 @@ export async function testSchool() {
     restBreaks: (n, on) => (on ? s.t.admin.query("insert into student_groups (school_id, student_id, group_name) values ('testa', $1, 'Rest breaks')", [s.id(n)]) : s.t.admin.query("delete from student_groups where student_id = $1", [s.id(n)])),
     page: () => crypto.randomUUID(),
     testRow: async (test) => (await s.rows("select * from unit_tests where id = $1", [test]))[0],
-    begin: async (n, x = {}) => { const page = x.page || s.page(), r = await s.ok(n, "/test/start", { unit: "U9", page, ...x }); return { ...r, page }; },
+    begin: async (n, x = {}) => { const page = x.page || s.page(), r = await s.ok(n, "/test/start", { unit: "MA-Y8-U9", page, ...x }); return { ...r, page }; },
     // the answers to a test: right where good(question, i) says so (or "half" for its first box only), wrong elsewhere, null for no answer
     answers: async (test, good = () => true) => (await s.testRow(test)).questions.map((q, i) => {
       const g = good(q, i);

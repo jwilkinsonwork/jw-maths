@@ -12,14 +12,14 @@ const NEXT_WED = "2027-01-20T10:00:00Z", NEXT_THU = "2027-01-21T10:00:00Z", NEXT
 const AVA = 1, BEN = 2, CAL = 3, SAM = 4;
 before(async () => {
   s = await gapSchool();
-  const lessons = Array.from({ length: 40 }, (_, i) => `U9-L${i + 1}`);
+  const lessons = Array.from({ length: 40 }, (_, i) => `MA-Y8-U9-L${i + 1}`);
   for (const l of lessons) await s.lesson(l);
-  await s.bank("U9", lessons);
+  await s.bank("MA-Y8-U9", lessons);
   for (let i = 1; i <= 6; i++) await s.levels(i, 2, 2);
 });
 after(async () => s && s.t.stop());
 beforeEach(async () => { // a lesson of its own for each test, on a Tuesday
-  L = `U9-L${++n}`;
+  L = `MA-Y8-U9-L${++n}`;
   s.at(TUE);
   for (const table of ["set_lessons", "taught", "absences", "lesson_checks", "gap", "excused", "not_counted"]) await s.t.admin.query(`delete from ${table}`);
 });
@@ -168,7 +168,7 @@ test("9. A student who joined the class after it was taught doesn't count as the
   try {
     assert.equal((await asked())[0][1].includes(s.id(SAM)), false);
     // homework set before they joined is the same (put to J: platform/DECISIONS.md, Open)
-    const homework = "U9-L38";
+    const homework = "MA-Y8-U9-L38";
     await s.set(s.c8, homework, MONDAY);
     s.at(AFTER);
     assert.deepEqual(await s.list(SAM), {});
@@ -230,11 +230,11 @@ test("no due date, a date taken off, a class with no deadline: never opened stil
   for (const who of [AVA, 7]) assert.deepEqual(await s.list(who), {});
   assert.deepEqual([await asked("admin", s.c8), await asked("admin", s.c7)], [[], []]);
   await s.t.admin.query("delete from settings where key = 'due' and class_id = $1", [s.c7]);
-  await s.no("teacher", "/taught/absent", { cls: s.c8, lesson: "U9-L39", marks: { [s.id(1)]: "absent" } }, 409, "not-taught-or-set");
+  await s.no("teacher", "/taught/absent", { cls: s.c8, lesson: "MA-Y8-U9-L39", marks: { [s.id(1)]: "absent" } }, 409, "not-taught-or-set");
 });
 
 test("set for homework and taught in a lesson: taught by the due date, the teacher is asked; taught after it, they're checked at the date", async () => {
-  const later = "U9-L37";
+  const later = "MA-Y8-U9-L37";
   await s.set(s.c8, L, MONDAY);
   await s.set(s.c8, later, "2027-01-13T08:00:00Z");
   await s.taughtLive(s.c8, L);
@@ -248,7 +248,7 @@ test("set for homework and taught in a lesson: taught by the due date, the teach
 });
 
 test("more than half the class handed in: homework with a date is homework; with no date set, it counts as taught, so the teacher is asked", async () => {
-  const set = "U9-L36";
+  const set = "MA-Y8-U9-L36";
   await s.set(s.c8, set, MONDAY);
   for (const who of [3, 4, 5, 6]) { await s.handIn(who, L, EXPECTED); await s.handIn(who, set, EXPECTED); }
   assert.deepEqual((await s.rows("select upper(lesson_id) as l, how from taught order by 1")).map((r) => [r.l, r.how]), [[L, "handed"], [set, "handed"]].sort());
@@ -320,7 +320,7 @@ test("homework with a date set, and Mark as taught by that date: it follows the 
   await mark({ [AVA]: "here" });
   assert.deepEqual(await s.list(AVA), all());
   // tapped only after the date: it was homework, and was checked then
-  const late = "U9-L33";
+  const late = "MA-Y8-U9-L33";
   s.at(TUE);
   await s.set(s.c8, late, MONDAY);
   s.at(NEXT_WED);
@@ -336,7 +336,7 @@ test("the teacher isn't asked where the answer would change nothing: excused, no
     assert.deepEqual(await asked(), [[L, [3, 4, 5, 6].map(s.id)]]);
     await s.t.admin.query("update schools set due_checks_from = '2027-02-01T00:00:00Z' where id = 'testa'");
     assert.deepEqual(await asked(), []);
-    await s.set(s.c8, "U9-L35", MONDAY);
+    await s.set(s.c8, "MA-Y8-U9-L35", MONDAY);
     s.at(AFTER);
     assert.deepEqual(await s.list(CAL), {}, "homework due before then isn't checked either");
     await s.t.admin.query("update schools set due_checks_from = null where id = 'testa'");
@@ -371,7 +371,7 @@ test("Mind the Gap off for a student: what's kept for later goes too, once they'
 });
 
 test("homework they never opened: they get questions on every one of its topics, until they've cleared them", async () => {
-  const opened = "U9-L32", from = async (body = {}) => { const q = await s.ok(AVA, "/gap/next", body); return [q.topic, q.recorded]; };
+  const opened = "MA-Y8-U9-L32", from = async (body = {}) => { const q = await s.ok(AVA, "/gap/next", body); return [q.topic, q.recorded]; };
   await s.t.admin.query("delete from handins where student_id = $1", [s.id(AVA)]);
   await s.handIn(AVA, opened, EXPECTED); // finished, so it puts nothing on the list
   await s.set(s.c8, L, MONDAY);
@@ -410,18 +410,18 @@ test("a check that never happened leaves no trace in the strengths record", asyn
 
 test("the teacher marking, students opening and saving, and three people looking, all at the same moment: nothing refused, nothing lost", async () => {
   await s.taughtLive(s.c8, L);
-  await s.set(s.c8, "U9-L34", MONDAY);
+  await s.set(s.c8, "MA-Y8-U9-L34", MONDAY);
   s.at(NEXT_WED);
   const work = [];
   for (let round = 0; round < 4; round++) {
     work.push(mark({ 1: round % 2 ? "absent" : "here", 2: "here", 3: "absent" }), mark({ 3: "absent", 2: "here", 1: "here" }, "admin"),
-      ...[1, 2, 3, 4, 5, 6].map((i) => s.open(i, "U9-L34")), ...[4, 5, 6].map((i) => s.open(i, L)),
+      ...[1, 2, 3, 4, 5, 6].map((i) => s.open(i, "MA-Y8-U9-L34")), ...[4, 5, 6].map((i) => s.open(i, L)),
       s.ok("teacher", "/gap/class", { cls: s.c8 }), s.ok("leader", "/taught/class", { cls: s.c8 }), s.ok("admin", "/strengths/class", { cls: s.c8 }));
   }
   await Promise.all(work);
   await mark({ 1: "absent" });
   assert.deepEqual(await s.list(1, L), {});
   assert.deepEqual(await s.list(2, L), all());
-  for (const i of [1, 2, 3, 4, 5, 6]) assert.deepEqual(await s.list(i, "U9-L34"), all("U9-L34"));
+  for (const i of [1, 2, 3, 4, 5, 6]) assert.deepEqual(await s.list(i, "MA-Y8-U9-L34"), all("MA-Y8-U9-L34"));
   assert.equal((await s.rows("select count(*)::int as n from errors where message like 'Work couldn''t be checked%'"))[0].n, 0);
 });

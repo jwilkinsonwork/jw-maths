@@ -86,7 +86,7 @@ export async function button(t) {
   const { ctx, db, input } = t;
   const cls = await classTaughtBy(t, input.cls), lesson = lessonId(input.lesson);
   if (typeof input.taught !== "boolean") throw new Refused(400, "taught");
-  if (!(await db.query("select 1 from lessons where id = lower($1)", [lesson])).rows.length) throw new Refused(404, "no-lesson");
+  if (!(await db.query("select 1 from lessons where id = lower($1) and version is not null", [lesson])).rows.length) throw new Refused(404, "no-lesson");
   if (input.taught) {
     await lockTaught(db, cls.id, lesson);
     await db.query(

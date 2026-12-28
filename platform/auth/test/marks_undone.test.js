@@ -14,7 +14,7 @@ const rand = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return see
 
 const fresh = () => ({ S: newRecord(), clearedAt: null, clearedLevel: null });
 const says = (r) => { const { was, ...S } = r.S; return structuredClone({ S, clearedAt: r.clearedAt?.getTime() ?? null, clearedLevel: r.clearedLevel }); };
-const A = "E:U5-L1:exA0", B = "E:U5-L1:exB0", OTHER = "E:U5-L1:exA1", H = "H:U5-L1#1";
+const A = "E:MA-Y8-U5-L1:exA0", B = "E:MA-Y8-U5-L1:exB0", OTHER = "E:MA-Y8-U5-L1:exA1", H = "H:MA-Y8-U5-L1#1";
 const mark = (t, ref, right) => ({ t, source: "exit", right, out: 1, ref, teacher: true });
 const work = (t, right) => ({ t, source: "lesson", right, out: 6, ref: H }), unitTest = (t, right) => ({ t, source: "test", right, out: 3, ref: `T:${t}` });
 const run = (r, ...events) => { for (const e of events) play(r, [e]); return r; };
@@ -38,8 +38,8 @@ test("J's case: Improving, then ✓ by mistake makes it Secure. Rubbed out, or c
 test("✗ by mistake: a topic that was Secure, by its work, by a judgement or cleared in Mind the Gap, is Secure again, with its level", () => {
   const ways = {
     work: [work(T0, 5)],
-    judgement: [work(T0, 1), { t: T0 + 1, source: "teacher", right: 1, out: 1, ref: "J:U5-L1#1" }],
-    cleared: [work(T0, 1), { t: T0 + 9 * DAY, clear: true, level: 1, topic: "U5-L1#1", addedAt: T0 }],
+    judgement: [work(T0, 1), { t: T0 + 1, source: "teacher", right: 1, out: 1, ref: "J:MA-Y8-U5-L1#1" }],
+    cleared: [work(T0, 1), { t: T0 + 9 * DAY, clear: true, level: 1, topic: "MA-Y8-U5-L1#1", addedAt: T0 }],
   };
   for (const [name, events] of Object.entries(ways)) {
     const r = run(fresh(), ...events), before = says(r);
@@ -62,7 +62,7 @@ test("only the mark that's changed goes: another question's stands, and one that
 });
 
 test("a Do Now answer that counted only because of a mark stops counting: one right answer doesn't make a new topic Secure", () => {
-  const r = run(fresh(), mark(T0, A, 0), { t: T0 + 9 * DAY, source: "donow", right: 1, out: 1, ref: "D:U5-L4:U5-L1|exA0" });
+  const r = run(fresh(), mark(T0, A, 0), { t: T0 + 9 * DAY, source: "donow", right: 1, out: 1, ref: "D:MA-Y8-U5-L4:MA-Y8-U5-L1|exA0" });
   to(r, A, null);
   assert.deepEqual([r.S.st, r.S.act], ["none", {}]);
 });
@@ -75,8 +75,8 @@ test("3,000 made-up topics: marks go on, change and are rubbed out among everyth
     const event = () => pick([
       () => work(t, Math.floor(rand() * 7)), () => unitTest(t, Math.floor(rand() * 4)),
       () => ({ t, source: "donow", right: pick([0, 0.5, 1]), out: 1, ref: `D:${t}` }),
-      () => ({ t, source: "teacher", right: pick([0, 1]), out: pick([0, 1]), ref: "J:U5-L1#1" }),
-      () => ({ t, clear: true, level: pick([1, 2, 3]), topic: "U5-L1#1", addedAt: t - Math.floor(rand() * 20 * DAY) }),
+      () => ({ t, source: "teacher", right: pick([0, 1]), out: pick([0, 1]), ref: "J:MA-Y8-U5-L1#1" }),
+      () => ({ t, clear: true, level: pick([1, 2, 3]), topic: "MA-Y8-U5-L1#1", addedAt: t - Math.floor(rand() * 20 * DAY) }),
       () => (log.some((e) => e.ref === OTHER) ? work(t, 6) : mark(t, OTHER, pick([0, 1]))), // another question's mark stands throughout
     ])();
     for (let i = 0; i < 12; i++) {
@@ -97,7 +97,7 @@ test("3,000 made-up topics: marks go on, change and are rubbed out among everyth
 
 // ---------- Mind the Gap ----------
 
-const person = { level: 2, gapLevel: 3, settings: { gapF: 70, doneYellow: 70, doneGreen: 70, doneRed: 70 } }, L = "U5-L1";
+const person = { level: 2, gapLevel: 3, settings: { gapF: 70, doneYellow: 70, doneGreen: 70, doneRed: 70 } }, L = "MA-Y8-U5-L1";
 // their lesson: Ticket A as marked, and whether Yellow went badly
 const lesson = (right, { yellow = 1, b = null } = {}) => {
   const q = (k, m) => ({ k, lo: 1, went: m === null ? 0 : m ? 1 : 3, submitted: true, teacher: m !== null, type: 0 });
@@ -145,10 +145,10 @@ test("Mind the Gap: a ✓ by mistake took a topic off. Taken back, it's on again
   // a Do Now put it back on in between: their progress from before still counts, and so does the new reason
   const g = newRow();
   press(g, null, 0, T0); answers(g, [true, true, true, true, true, true, true], T0 + 1); press(g, 0, 1, T0 + DAY);
-  bringUpToDate(g, { found: [doNowFinding(g, "U5-L4", [{ level: 1, up: [] }], 3)], own: false }, x(T0 + 2 * DAY));
+  bringUpToDate(g, { found: [doNowFinding(g, "MA-Y8-U5-L4", [{ level: 1, up: [] }], 3)], own: false }, x(T0 + 2 * DAY));
   assert.deepEqual([g.level, g.reached, g.s.run], [2, 0, 0]);
   press(g, 1, 0, T0 + 3 * DAY);
-  assert.deepEqual([g.level, g.reached, g.s.run, Object.keys(g.reasons).sort()], [3, 2, 2, ["donow:U5-L4", "exit-wrong"]]);
+  assert.deepEqual([g.level, g.reached, g.s.run, Object.keys(g.reasons).sort()], [3, 2, 2, ["donow:MA-Y8-U5-L4", "exit-wrong"]]);
 });
 
 test("Mind the Gap: ✗, then ✓, and weeks later ✗ again. It's the first ✗ back again, so they aren't sent back for it; rubbed out, nothing is left of it", () => {
@@ -177,11 +177,11 @@ test("Mind the Gap: what isn't the mark's doing stays as it is", () => {
   assert.deepEqual([h.listed, h.reasons], [false, {}]);
   // they dropped a level by their own answers, not because of the ✗
   const k = newRow();
-  bringUpToDate(k, { found: [{ why: "donow:U5-L3", level: 2, prov: true, up: [] }], own: false }, x(T0));
+  bringUpToDate(k, { found: [{ why: "donow:MA-Y8-U5-L3", level: 2, prov: true, up: [] }], own: false }, x(T0));
   press(k, null, 0, T0 + 1); answers(k, [false, false], T0 + 2);
   assert.equal(k.level, 1);
   press(k, 0, null, T0 + DAY);
-  assert.deepEqual([k.level, Object.keys(k.reasons)], [1, ["donow:U5-L3"]]);
+  assert.deepEqual([k.level, Object.keys(k.reasons)], [1, ["donow:MA-Y8-U5-L3"]]);
 });
 
 test("Mind the Gap, 3,000 made-up rows: marks go on and off, on and off the list, on or paused, and with none left the row is as it was", () => {

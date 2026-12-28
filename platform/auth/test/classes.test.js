@@ -111,7 +111,7 @@ test("work handed in for one class isn't counted as the other's: hand-ins, taugh
   await s.ok("admin", "/do-now/settings/change", { cls: s.c8, values: { dnMode: "mistakes" } });
   s.at("2027-01-28T10:00:00Z");
   const [forGroup, forClass] = [await s.ok("admin", "/do-now", { cls: group, lesson: M(5) }), await s.ok("teacher", "/do-now", { cls: s.c8, lesson: M(5) })];
-  assert.deepEqual([forGroup.qs[0]?.src, forGroup.qs[0]?.tag, forClass.qs[0]], [`${M(4)}|a0-green-0`, "OUR MISTAKES · U5 L4 Lesson 4", null]);
+  assert.deepEqual([forGroup.qs[0]?.src, forGroup.qs[0]?.tag, forClass.qs[0]], [`${M(4)}|a0-green-0`, "OUR MISTAKES · Unit 5, Lesson 4: Lesson 4", null]);
   // the student gets the Do Now of the class she's doing the lesson in
   await s.ok(AVA, "/lesson/load", { lesson: M(5), cls: group });
   const mine = await s.ok(AVA, "/do-now", { lesson: M(5) });
@@ -267,14 +267,14 @@ test("moving tier: from 11X1 Higher to 11X2 Foundation, everything they've done 
   assert.equal((await s.ok("admin", "/gap/class", { cls: x2 })).cls.tier, "foundation");
 });
 
-test("ids are only names: a long one, and a unit's questions can't be about another unit's lesson", async () => {
+test("one form of id for every subject, and today's names aren't one; a unit's questions can't be about another unit's lesson", async () => {
   s.at("2027-02-23T10:00:00Z");
-  const long = `ENG-Y10-LITERATURE-MODERN-TEXTS-U12-L3`.padEnd(40, "X").replace(/X+$/, "");
-  await addLesson(s.t.admin, long, "v1", { unit: "ENG-Y10-LITERATURE-MODERN-TEXTS-U12", place: 3 });
+  const long = "ENGLISHL-Y12-U14-L30"; // the longest there can be
+  await addLesson(s.t.admin, long, "v1", { unit: "ENGLISHL-Y12-U14", place: 30 });
   await s.save(CLEO, long, EMERGING);
   assert.ok((await s.open(CLEO, long)).work);
   await s.no(CLEO, "/lesson/load", { lesson: "A".repeat(41) }, 400, "lesson");
-  for (const bad of ["MA_Y8", "MA Y8 U5", "../U5-L1", "U5-L1#1"]) await s.no(CLEO, "/lesson/load", { lesson: bad }, 400, "lesson");
+  for (const bad of ["U5-L1", "Y7-U6-L1", "MA-Y8-U5", "MA-U5-L1", "MA-Y8-U5-L0", "MA_Y8", "MA Y8 U5", "../MA-Y8-U5-L1", "MA-Y8-U5-L1#1"]) await s.no(CLEO, "/lesson/load", { lesson: bad }, 400, "lesson");
   await assert.rejects(saveGap(s.t.admin, bankOf("MA-Y8-U5", [M(1), SCI(1)])), /MA-Y8-U5's questions are about SCI-Y7-U6-L1, a lesson in SCI-Y7-U6/);
   await assert.rejects(saveTests(s.t.admin, testBank("SCI-Y7-U6", [SCI(1), M(1)])), /a lesson in MA-Y8-U5/);
 });

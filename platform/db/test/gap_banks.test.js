@@ -14,7 +14,7 @@ const source = JSON.parse(readFileSync(new URL("../../../src/gap/u5.json", impor
 
 test("every published question and answer goes in, on the new 1-3 scale", async () => {
   await saveBank(db.company, u5);
-  assert.deepEqual([u5.unit, u5.topics.length], ["U5", 16], "8 lessons, two L.O.s each");
+  assert.deepEqual([u5.unit, u5.topics.length], ["MA-Y8-U5", 16], "8 lessons, two L.O.s each");
   const rows = (await db.company.query("select topic_id, level, count(*)::int as n from gap_questions group by 1, 2")).rows;
   assert.equal(rows.length, 48, "every topic has questions at all three levels");
   assert.equal(rows.reduce((n, r) => n + r.n, 0), u5.topics.reduce((n, t) => n + t.questions.length, 0));
@@ -24,7 +24,7 @@ test("every published question and answer goes in, on the new 1-3 scale", async 
     assert.ok(q.parts.length && q.parts.every((p) => p.v !== undefined), `${q.topic_id} ${q.id}: every part has its answer`);
     assert.ok(q.type === null || q.types[q.type] !== undefined, `${q.topic_id} ${q.id}: a kind the topic has`);
   }
-  assert.ok(source.subtopics.every((s) => u5.topics.some((t) => t.id === s.id && t.title === s.name)), "the topics the lessons chat wrote");
+  assert.ok(source.subtopics.every((s) => u5.topics.some((t) => t.id === `MA-Y8-${s.id}` && t.title === s.name)), "the topics the lessons chat wrote");
 });
 
 test("loading again changes nothing; a question or topic that's gone comes out; a bad page changes nothing", async () => {
@@ -42,11 +42,11 @@ test("loading again changes nothing; a question or topic that's gone comes out; 
   assert.equal(await picture(), was);
   const page = (b) => `<script type="application/json" id="bank">${JSON.stringify(b)}</script>`;
   const q = { k: "a", lv: 0, t: 0, q: "1 + 1", p: [{ t: "num", v: 2 }], a: "2", h: "Add." };
-  const s = { id: "U9-L1#1", lesson: "U9-L1", o: 1, name: "Adding", items: [q, { ...q, k: "b", lv: 1 }, { ...q, k: "c", lv: 2 }] };
-  assert.equal(readBank(page({ unit: "U9", subtopics: [s] })).topics[0].questions.length, 3);
-  assert.throws(() => readBank(page({ unit: "U9", subtopics: [{ ...s, items: [q, q] }] })), /share the id/);
-  assert.throws(() => readBank(page({ unit: "U9", subtopics: [{ ...s, items: [{ ...q, p: [{ t: "drawing" }] }] }] })), /can't mark/);
-  assert.throws(() => readBank(page({ unit: "U9", subtopics: [{ ...s, items: [q] }] })), /no questions at level 2/);
+  const s = { id: "MA-Y8-U9-L1#1", lesson: "MA-Y8-U9-L1", o: 1, name: "Adding", items: [q, { ...q, k: "b", lv: 1 }, { ...q, k: "c", lv: 2 }] };
+  assert.equal(readBank(page({ unit: "MA-Y8-U9", subtopics: [s] })).topics[0].questions.length, 3);
+  assert.throws(() => readBank(page({ unit: "MA-Y8-U9", subtopics: [{ ...s, items: [q, q] }] })), /share the id/);
+  assert.throws(() => readBank(page({ unit: "MA-Y8-U9", subtopics: [{ ...s, items: [{ ...q, p: [{ t: "drawing" }] }] }] })), /can't mark/);
+  assert.throws(() => readBank(page({ unit: "MA-Y8-U9", subtopics: [{ ...s, items: [q] }] })), /no questions at level 2/);
 });
 
 test("a school can read the questions and change none", async () => {

@@ -51,7 +51,7 @@ async function look({ students, screen, at = "2027-01-12T10:00:00Z", twice = fal
   const today = () => { if (screen) gs.noteTaught({ get: (k) => kept.get(k) ?? null, put: (k, v) => kept.set(k, v) }, "u5-l3", Object.fromEntries(ids.slice(0, students).map((id) => [`8X2|${id}`, {}]))); };
   const here = new Set(ids.slice(0, students)), made = [];
   const q = { query: async (sql) => ({ rowCount: 1, rows:
-    sql.includes("insert into taught") ? (made.push(1), []) : sql.includes("from lesson_visits") ? (made.length ? [] : [{ cls: "c", lesson: "U5-L3", opened: [...here], cant: [] }])
+    sql.includes("insert into taught") ? (made.push(1), []) : sql.includes("from lesson_visits") ? (made.length ? [] : [{ cls: "c", lesson: "MA-Y8-U5-L3", opened: [...here], cant: [] }])
       : sql.includes("from class_staff") ? [{ id: "mr", class_id: "c" }] : sql.includes("from students") ? ids.map((id) => ({ id, class_id: "c" }))
         : sql.includes("company_settings") ? [{ key: "hours", value: DEFAULT, locked: false }, ...Object.entries({ level: 2, doneGreen: 50, doneYellow: 50, doneRed: 50, doneExpectedRed: false, donePassMark: 0, doneDoNow: [1, 1, 1], gapF: 70, gapStays: false, due: "monday", dnMode: "spaced", dnThr: 30, leaderWalk: false, offtab: false }).map(([key, value]) => ({ key, value, locked: false }))] : [] }) };
   const run = () => noticeTaught({ now: () => Date.parse(at), db: { schoolsInLessons: async () => ["testa"], forSchool: (_, fn) => fn(q) }, live: { whosIn: async () => ({ students: here, screens: new Set(screen ? ["mr"] : []) }) } });

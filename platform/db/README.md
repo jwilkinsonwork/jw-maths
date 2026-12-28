@@ -27,6 +27,7 @@ The tests make a fresh database per test file (and drop it after), plus two loca
 ## Files
 - `migrations/`: numbered SQL files, forward only. Each runs once, in its own transaction, as `platform_owner` (a file whose first line is `-- run as: admin` runs as the admin). `schema_migrations` records each file's checksum; if an applied file changes, the run stops. To change a table, add a new file.
 - `units.json`: what each unit is for (subject, key stage, year group, specifications, tier) and which published pages are its lessons and questions. **A new unit needs an entry here before its pages are loaded;** a page no unit claims is reported. `scripts/units.js` reads it for the four loaders below.
+- `lesson_ids.json`: **the fixed list of today's lesson and unit names, and the ID each has here** (below).
 - `scripts/migrate.js`, `scripts/seed.js`: run the migrations; load the two made-up test schools.
 - `import/`: the importer from today's Google Sheet export (build step 2). `codegs.js` holds Code.gs's tabs, columns and matching rules; `read.js` reads the files; `plan.js` decides every row's outcome without touching the database; `importer.js` writes; `report.js` prints the report; `cli.js` runs it.
 - `test/`: separation, company access, deletion, structure and migration tests, and the importer's tests against a made-up export (`test/fixtures/export.js`; `node:test`).
@@ -63,7 +64,7 @@ IMPORT_APP_URL=postgres://platform_test_app:local-test-only@localhost:5432/platf
 If the permissions page was never saved, leave `PERMS` out or make it null. For `s1` (J's school) the import then gives teachers what `Code.gs` gives them: `students` and `set:gap` (`FIRST_SCHOOL_PERMS` in `import/codegs.js`, checked against `Code.gs` by a test). The report says when it has done this: if the page **has** been saved, the file is missing `PERMS` and needs exporting again. Other schools get none. With no properties.json at all, permissions are left as they are.
 
 **What a run does**
-1. Reads and plans every row before touching the database. A tab with the wrong columns, a bad setting or a key in properties.json stops it here.
+1. Reads and plans every row before touching the database. A tab with the wrong columns, a bad setting, a key in properties.json or **a lesson name that isn't on the list** stops it here.
 2. Each row gets one outcome: imported (into which table), archived, or rejected with a reason. Per tab, imported + archived + rejected must equal the rows in the tab, or the run stops.
 3. Writes the school's rows in one transaction. Ids come from the row's content (a UUID whose version digit is 5), so a second run updates rows in place and adds nothing. Students keep their Code.gs Student ID.
 4. Rows an earlier import made that this one didn't: removed only when their sheet row is gone, or now lands somewhere else (another table, archive, another student). If the sheet row is still there but rejected this time (e.g. it no longer matches a student), the row is kept and listed in the report. Students, classes and staff are never removed (listed instead), nor are errors. `import_sources` holds, for each row the import made, a hashed fingerprint of its sheet row (the tab and the cells that identify the row), which is how a run tells.
@@ -73,6 +74,18 @@ If the permissions page was never saved, leave `PERMS` out or make it null. For 
 Levels: `student_levels.level` comes from the Students tab "Level" as stored (blank = the class's level, left empty) and `student_levels.gap_level` from Gap targets as Target + 1 (no row = 2), both for maths. They are independent settings, so nothing is compared.
 
 Everything from today's platform is maths. A class's key stage comes from its year group, once, and the report lists the classes whose names give no year.
+
+## Lesson IDs
+Migration `0023`. Decisions: `platform/DECISIONS.md`, "Lesson IDs".
+- `lesson_ids.json` gives each of today's names its ID: `U5-L1` is `MA-Y8-U5-L1`, `Y7-U6-L1` is `MA-Y7-U6-L1`. The files in `dist/` and today's records keep today's names. An ID on the list never changes.
+- **A new lesson needs a line here before its page is loaded or its records are imported,** and a new unit an entry in `units.json` too. `lesson_catalogue.js` lists a page with no ID and leaves it out. The three question loaders stop at one, and change nothing.
+- `scripts/names.js` reads the list, for the four loaders and the import. It stops if two lessons share an ID, an ID is in the wrong form, or its unit isn't in `units.json`.
+- Every lesson on the list is in `lessons`, published or not, so work on one that was never published still has its unit and year. **A lesson is published when it has a `version`.**
+- The database refuses a unit, lesson, topic or question under one of today's names. Migration `0023` clears the company's lists that used them (the loaders put them back). It changes no school's rows: no real import had been run.
+- **The import** changes every name it brings in, wherever it is: the lesson and unit columns, topics, what evidence came from, and inside saved results, tests, Do Nows, Mind the Gap reasons and the lesson list (`import/names.js`). The names over old Do Now questions are reworded the same way.
+  - A name that isn't on the list stops it, with nothing saved. The message lists every such name, with its tab and rows, so one dry run finds them all.
+  - What people typed or read stays as it was: notes, error messages and the pages of books already handed in.
+  - Fingerprints of sheet rows are taken from the row as it is in the sheet, so a second run still finds them.
 
 ## Subjects, units and classes
 Migration `0021`. Decisions: `platform/DECISIONS.md`, "26 Dec 2026: subject-neutral platform".
@@ -149,7 +162,7 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/platform_dev node scrip
 - `unit_tests` now also holds a test while it's being taken (`running` or `paused`): its questions, the answers so far and the clock. A student has one open test in a unit and one running at a time.
 - `recorded_at` is when a test went into the strengths record and Mind the Gap. Imported tests don't have it, and are never counted again: the import brings the records themselves.
 - `attempt` is today's number, on imported tests only. Attempts are now counted when they're shown.
-- The import writes units as `U5` (today's sheet has `u5`), and the lesson list as the school setting `lessons`.
+- The import writes units by their ID, `MA-Y8-U5` (today's sheet has `u5`), and the lesson list as the school setting `lessons`.
 - `units.title`: the unit's name, from `scripts/lesson_catalogue.js`.
 
 ## Do Now for each class (build step 4, part 6)

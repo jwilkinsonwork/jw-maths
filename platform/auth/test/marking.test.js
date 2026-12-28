@@ -38,14 +38,14 @@ before(async () => {
   };
   pages = pagesOf({ p, open, joinLive, firebase });
   await s.ok("admin", "/live/settings/change", { values: { leaderWalk: true } });
-  const lessons = Array.from({ length: 40 }, (_, i) => `U9-L${i + 1}`);
+  const lessons = Array.from({ length: 40 }, (_, i) => `MA-Y8-U9-L${i + 1}`);
   for (const l of lessons) await s.lesson(l);
-  await s.bank("U9", lessons);
+  await s.bank("MA-Y8-U9", lessons);
   for (let i = 1; i <= 6; i++) await s.levels(i, 2, 2);
 });
 afterEach(async () => { for (const l of open.splice(0)) await l.leave(); await liveDb.ref().set(null); await t.admin.query("delete from live_passes"); });
 after(async () => { await closeBrowsers(); if (s) await s.t.stop(); });
-const lesson = () => (L = `U9-L${++n}`); // each test has its own
+const lesson = () => (L = `MA-Y8-U9-L${++n}`); // each test has its own
 
 const value = async (path) => (await liveDb.ref(path || undefined).get()).val();
 const rows = (n = ADA) => s.rows("select m.*, s.name from notepad_marking m left join staff s on s.id = m.by_staff_id where student_id = $1 and lesson_id = $2 order by place, m.created_at", [s.id(n), L]);
@@ -138,7 +138,7 @@ test("J's case: handed in at 10:50 and gone; ✗ pressed at 11:00 is in the reco
   const page = (await s.ok(ADA, "/book/marking", { lesson: L })).pages[0];
   assert.deepEqual([page.place, page.label, standing(page.marking).v, page.names], ["exA0", "Exit ticket A1", "wrong", undefined]);
   assert.equal((await s.ok("teacher", "/book/marking", { student: s.id(ADA), lesson: L })).pages[0].names[p.mo.id], "Mo Marker", "staff see who marked it");
-  const unit = await s.ok(ADA, "/book/unit", { unit: "U9" });
+  const unit = await s.ok(ADA, "/book/unit", { unit: "MA-Y8-U9" });
   assert.deepEqual(unit.chapters.filter((c) => c.marked).map((c) => c.lesson), [L]);
 });
 

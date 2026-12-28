@@ -10,14 +10,14 @@ import path from "node:path";
 import { readLessons } from "../../db/scripts/lesson_catalogue.js";
 import { readLesson, answeredIn } from "../src/reading.js";
 import { lessonEvidence } from "../src/strengths.js";
-import { codeGs } from "./today.js";
+import { codeGs, toToday, fromToday } from "./today.js";
 
 const DIST = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "dist");
 const LESSONS = ["u1-l4", "u5-l3", "u5-l8"]; // most lessons' shape; one that maps its questions for Mind the Gap; and one with 6 red practice questions
 const today = codeGs();
 let browser, pages, lessons;
 before(async () => {
-  lessons = Object.fromEntries((await readLessons({ only: LESSONS })).lessons.map((l) => [l.id, l.content]));
+  lessons = Object.fromEntries((await readLessons({ only: LESSONS })).lessons.map((l) => [l.page, l.content]));
   const { chromium } = createRequire(import.meta.url)("playwright");
   browser = await chromium.launch();
   const files = JSON.parse(readFileSync(path.join(DIST, "manifest.json"), "utf8")).files;
@@ -36,7 +36,7 @@ test("made-up work of every kind: the page and the server read every question, a
   const chance = (p) => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648 < p; };
   const NOW = Date.now();
   for (const id of LESSONS) {
-    const { parts, topics } = lessons[id], LESSON = id.toUpperCase();
+    const { parts, topics } = lessons[id], LESSON = fromToday(id.toUpperCase());
     const written = await pages[id].evaluate(() => ["bronze", "silver", "gold"].flatMap((t) => L.tiered[t].map((row, i) => (row[3]?.ms ? `tp-${t}-${i}` : null))).filter(Boolean));
     const questions = [...parts.flatMap((p) => p.questions.map((k) => [k, p.type])), ...Object.keys(topics.problems).map((k) => [k, "problem"]), ...topics.exitB.map((_, i) => [`exB${i}`, "exitB"])];
     // one, two or three checks, right or wrong, as the page logs them
@@ -74,7 +74,7 @@ test("made-up work of every kind: the page and the server read every question, a
       return out;
     }, states);
     states.forEach((s, i) => {
-      const mine = readLesson(s, parts, topics, {}, LESSON), theirs = page[i];
+      const mine = readLesson(s, parts, topics, {}, LESSON), theirs = fromToday(page[i]);
       const went = Object.fromEntries(theirs.qs.map((q) => [q.k, [q.o, q.r]]));
       for (const q of mine.work) { // questions they haven't touched aren't in the page's list
         assert.deepEqual(q.went ? [q.lo, q.went] : (went[q.k] || [q.lo, 0]), went[q.k] || [q.lo, 0], `${id} ${q.k}: ${JSON.stringify(s[q.k])}`);
@@ -86,7 +86,7 @@ test("made-up work of every kind: the page and the server read every question, a
       assert.deepEqual(mine.donow.map((q) => q.topic), theirs.dn.map((x) => x.o || null));
       const short = (e) => ({ topic: e.topic || e.obj, source: e.source || e.src, right: e.right, out: e.out, ref: e.ref, detail: e.detail.replace(/ \(confidence.*/, "") });
       const sort = (l) => [...l].map(short).sort((a, b) => (a.ref < b.ref ? -1 : 1));
-      const old = sort(today.mastFromStats("8X2", "Test, Person", LESSON, theirs, NOW)), now = sort(lessonEvidence(LESSON, mine, topics.objectives));
+      const old = sort(fromToday(JSON.parse(JSON.stringify(today.mastFromStats("8X2", "Test, Person", ...toToday([LESSON, theirs]), NOW))))), now = sort(lessonEvidence(LESSON, mine, topics.objectives));
       assert.deepEqual(now, old, `${id}, work ${i}`);
       evidence += now.length;
     });
@@ -96,22 +96,22 @@ test("made-up work of every kind: the page and the server read every question, a
 
 test("a check left blank isn't an attempt, and a class's own Do Now names where each question came from", () => {
   const { parts, topics } = lessons["u5-l3"];
-  const blank = readLesson({ "a0-green-0": { tries: 2, ok: true, log: [{ v: ["(left blank)"], ok: false }, { v: ["7"], ok: true }] }, "a0-green-1": { tries: 1, ok: false, log: [{ v: [""], ok: false }] } }, parts, topics, {}, "U5-L3");
+  const blank = readLesson({ "a0-green-0": { tries: 2, ok: true, log: [{ v: ["(left blank)"], ok: false }, { v: ["7"], ok: true }] }, "a0-green-1": { tries: 1, ok: false, log: [{ v: [""], ok: false }] } }, parts, topics, {}, "MA-Y8-U5-L3");
   assert.deepEqual(blank.work.slice(0, 2).map((q) => q.went), [1, 0]);
-  const s = { dnSet: { lesson: "U5-L3", qs: [{ src: "U5-L2|a1-green-2" }, { src: "U4-L1|exA0" }, { src: "U4-L1" }, {}] } };
-  const swapped = readLesson(s, parts, topics, {}, "U5-L3").donow;
-  assert.deepEqual(swapped.map((q) => [q.topic, q.up]), [["U5-L2#2", ["s:1-green-2"]], ["U4-L1#1", []], [null, []], [topics.donow[3]?.[0] ?? null, []]]);
+  const s = { dnSet: { lesson: "MA-Y8-U5-L3", qs: [{ src: "MA-Y8-U5-L2|a1-green-2" }, { src: "MA-Y8-U4-L1|exA0" }, { src: "MA-Y8-U4-L1" }, {}] } };
+  const swapped = readLesson(s, parts, topics, {}, "MA-Y8-U5-L3").donow;
+  assert.deepEqual(swapped.map((q) => [q.topic, q.up]), [["MA-Y8-U5-L2#2", ["s:1-green-2"]], ["MA-Y8-U4-L1#1", []], [null, []], [topics.donow[3]?.[0] ?? null, []]]);
   assert.deepEqual(swapped.map((q) => q.level), [1, null, null, null], "its level by its colour; an exit ticket question and the lesson's own have none");
   // practice names its L.O. through its own lesson's labels; a Year 7 lesson has its own name
-  const more = readLesson({ dnSet: { lesson: "U5-L3", qs: [{ src: "U5-L2|tp-gold-1" }, { src: "U5-L2|tp-silver-9" }, { src: "Y7-U6-L1|a0-red-0" }] }, dn0: { tries: 1, ok: true, log: [{ v: ["7"], ok: true }] } }, parts, topics, {}, "U5-L3", { "U5-L2": { "tp-gold-1": 2 } });
-  assert.deepEqual(more.donow.slice(0, 3).map((q) => [q.topic, q.level, q.went]), [["U5-L2#2", 3, 1], [null, 2, 0], ["Y7-U6-L1#1", 3, 0]]);
-  assert.deepEqual(answeredIn(more), ["dn0 U5-L2|tp-gold-1"], "when it was answered is kept by question, not by place");
-  assert.deepEqual(readLesson(s, parts, topics, {}, "U5-L4").donow[0].topic, topics.donow[0]?.[0] ?? null, "a set for another lesson is ignored");
+  const more = readLesson({ dnSet: { lesson: "MA-Y8-U5-L3", qs: [{ src: "MA-Y8-U5-L2|tp-gold-1" }, { src: "MA-Y8-U5-L2|tp-silver-9" }, { src: "MA-Y7-U6-L1|a0-red-0" }] }, dn0: { tries: 1, ok: true, log: [{ v: ["7"], ok: true }] } }, parts, topics, {}, "MA-Y8-U5-L3", { "MA-Y8-U5-L2": { "tp-gold-1": 2 } });
+  assert.deepEqual(more.donow.slice(0, 3).map((q) => [q.topic, q.level, q.went]), [["MA-Y8-U5-L2#2", 3, 1], [null, 2, 0], ["MA-Y7-U6-L1#1", 3, 0]]);
+  assert.deepEqual(answeredIn(more), ["dn0 MA-Y8-U5-L2|tp-gold-1"], "when it was answered is kept by question, not by place");
+  assert.deepEqual(readLesson(s, parts, topics, {}, "MA-Y8-U5-L4").donow[0].topic, topics.donow[0]?.[0] ?? null, "a set for another lesson is ignored");
 });
 
 test("a teacher's mark settles an exit ticket, written or not", () => {
   const { parts, topics } = lessons["u5-l3"];
-  const r = readLesson({ exA0: { sub: 9 }, exA1: { sub: 9 } }, parts, topics, { exA0: 1 }, "U5-L3");
+  const r = readLesson({ exA0: { sub: 9 }, exA1: { sub: 9 } }, parts, topics, { exA0: 1 }, "MA-Y8-U5-L3");
   assert.deepEqual(r.exitA.map((q) => [q.went, q.submitted, q.teacher]), [[1, true, true], [0, true, false]]);
-  assert.deepEqual(lessonEvidence("U5-L3", r).map((e) => [e.right, e.teacher, e.detail]), [[1, true, "Exit ticket A: marked by the teacher: pass"]]);
+  assert.deepEqual(lessonEvidence("MA-Y8-U5-L3", r).map((e) => [e.right, e.teacher, e.detail]), [[1, true, "Exit ticket A: marked by the teacher: pass"]]);
 });

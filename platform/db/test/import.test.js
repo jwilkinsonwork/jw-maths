@@ -109,7 +109,7 @@ test("Students tab, codes, groups; staff, permissions, settings from properties.
   assert.equal(await count(db.admin, "select count(*) as n from permissions where school_id = $1", [C]), 3);
   const keys = (await all("select scope, key from settings where school_id = $1 order by scope, key", [C])).map((s) => `${s.scope} ${s.key}`);
   assert.deepEqual(keys, ["class dnMode", "class level", "school gapF", "school holidays", "school hours", "school lessons", "school offtab"]);
-  assert.deepEqual((await one("select value from settings where school_id = $1 and key = 'lessons'", [C])).value.map((l) => l.id), ["U5-L1", "U5-L2"], "the lessons on students' pages, which unit tests are made from");
+  assert.deepEqual((await one("select value from settings where school_id = $1 and key = 'lessons'", [C])).value.map((l) => l.id), ["MA-Y8-U5-L1", "MA-Y8-U5-L2"], "the lessons on students' pages, which unit tests are made from");
   const err = await all("select staff_id is not null as linked, student_id from errors where school_id = $1 order by at", [C]);
   assert.deepEqual(err.map((e) => e.linked), [false, true, false]);
 });
@@ -136,19 +136,19 @@ test("Mind the Gap: levels go from 0-2 to 1-3, only 5 in a row counts as reached
   const gaps = Object.fromEntries((await all("select * from gap where school_id = $1", [C])).map((g) => [`${g.student_id} ${g.objective}`, g]));
   assert.equal(Object.keys(gaps).length, 4);
   // Eli's Mind the Gap level is Emerging. Today a wrong exit ticket counts Emerging as reached; from here on they need the 5
-  const eli = gaps[`${ID.eli} U5-L1#1`];
+  const eli = gaps[`${ID.eli} MA-Y8-U5-L1#1`];
   assert.deepEqual([eli.in_list, eli.level, eli.reached, eli.cleared_at, eli.waiting], [true, 2, 0, null, true]);
-  assert.deepEqual(eli.reasons, { "exit-wrong": { lesson: "U5-L1", at: 1796119200000 } });
+  assert.deepEqual(eli.reasons, { "exit-wrong": { lesson: "MA-Y8-U5-L1", at: 1796119200000 } });
   assert.deepEqual(eli.state, { prov: 1, tries: 1, run: 2, typ: { "2:0": [2, 1], "1:3": [0, 2] }, up: ["t:0"], seen: ["q1", "q2"], n: 4, ok: 2, last: null, cleared: false, hist: [[1796119200000, "in", "exit-wrong", 2]] });
   // Cal's is Exceeding, with 5 in a row at Expected and then Exceeding: cleared, and still there to remove
-  const cal = gaps[`${ID.cal} U5-L2#1`];
+  const cal = gaps[`${ID.cal} MA-Y8-U5-L2#1`];
   assert.deepEqual([cal.in_list, cal.level, cal.reached, cal.cleared_level, cal.cleared_at.getTime(), cal.state.cleared], [true, 3, 3, 3, 1796126400000, true]);
-  assert.deepEqual(Object.keys(cal.reasons), ["donow:U5-L4"]);
+  assert.deepEqual(Object.keys(cal.reasons), ["donow:MA-Y8-U5-L4"]);
   // Dot's went back to Emerging and off the list, removed by the student
-  const dot = gaps[`${ID.dot} U5-L1#1`];
+  const dot = gaps[`${ID.dot} MA-Y8-U5-L1#1`];
   assert.deepEqual([dot.in_list, dot.level, dot.reached, dot.reasons, dot.waiting, dot.removed_at.getTime()], [false, 1, 1, {}, false, 1796205600000]);
   // Bea's state was cut short: the columns are used, and nothing is made up
-  const bea = gaps[`${ID.bea} U5-L1#2`];
+  const bea = gaps[`${ID.bea} MA-Y8-U5-L1#2`];
   assert.deepEqual([bea.in_list, bea.level, bea.reached, Object.keys(bea.reasons).sort(), bea.added_at.toISOString()], [true, 2, 0, ["exit-wrong", "test"], "2026-12-01T10:00:00.000Z"]);
   assert.ok(first.notes.some((n) => /^3 Mind the Gap topic\(s\) have no questions/.test(n)));
   assert.ok(first.notes.some((n) => /^1 Mind the Gap topic\(s\) counted as reached without 5 in a row/.test(n)));
@@ -159,9 +159,9 @@ test("Mind the Gap: levels go from 0-2 to 1-3, only 5 in a row counts as reached
 
 test("Do Now: each class's Do Nows and the questions in its cycle come across, in the names the new server uses (step 4, part 6)", async () => {
   const sets = await all("select lesson_id, mode, questions, checked_at from do_now_sets where school_id = $1 order by lesson_id", [C]);
-  assert.deepEqual(sets.map((s) => [s.lesson_id, s.mode, s.questions.map((q) => q && q.src), s.checked_at]), [["U5-L2", "mistakes", ["U5-L1|a0-green-1", null, null, null], null], ["U5-L3", "mix", [], null]], "one cut short is the lesson's own four, as today");
+  assert.deepEqual(sets.map((s) => [s.lesson_id, s.mode, s.questions.map((q) => q && q.src), s.checked_at]), [["MA-Y8-U5-L2", "mistakes", ["MA-Y8-U5-L1|a0-green-1", null, null, null], null], ["MA-Y8-U5-L3", "mix", [], null]], "one cut short is the lesson's own four, as today");
   const cycle = await all("select question, status, times_shown, last_pct_wrong from do_now_cycle where school_id = $1 order by question", [C]);
-  assert.deepEqual(cycle.map((q) => [q.question, q.status, q.times_shown, Number(q.last_pct_wrong)]), [["U5-L1|a0-green-1", "Showing", 1, 40], ["U5-L1|a0-red-1", null, 0, 55]]);
+  assert.deepEqual(cycle.map((q) => [q.question, q.status, q.times_shown, Number(q.last_pct_wrong)]), [["MA-Y8-U5-L1|a0-green-1", "Showing", 1, 40], ["MA-Y8-U5-L1|a0-red-1", null, 0, 55]]);
   assert.deepEqual(first.rejected.filter((r) => /^Do Now/.test(r.tab)).map((r) => [r.tab, r.row, r.reason]), [["Do Now sets", 4, "unknown kind of Do Now"], ["Do Now cycle", 4, "unknown status"]]);
 });
 

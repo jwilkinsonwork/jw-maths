@@ -98,7 +98,7 @@ test("saving a lesson in two browsers: the older save is refused and kept, staff
     await p.fill("#code", "acode002xx");
     await p.click("text=Sign in with code");
     await says(p, "#out", "Signed in with a code");
-    await p.fill("#lesson", "U2-L1");
+    await p.fill("#lesson", "MA-Y8-U2-L1");
     return p;
   };
   const says = (p, sel, text) => p.waitForFunction(([s, x]) => document.querySelector(s).textContent.includes(x), [sel, text], { timeout: 30000 });
@@ -115,7 +115,7 @@ test("saving a lesson in two browsers: the older save is refused and kept, staff
   assert.equal(await one.inputValue("#work"), "typed on the second device", "the page really is showing that copy");
 
   const teacher = await signInWithProvider("google", googleClaims("smoke-google-1", "teacher.a@testa.example.invalid", "testa.example.invalid"));
-  const staff = async (p, body) => (await fetch(`${SITE}/api/lesson/${p}`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${teacher.idToken}` }, body: JSON.stringify({ student: "satest002", lesson: "U2-L1", ...body }) })).json();
+  const staff = async (p, body) => (await fetch(`${SITE}/api/lesson/${p}`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${teacher.idToken}` }, body: JSON.stringify({ student: "satest002", lesson: "MA-Y8-U2-L1", ...body }) })).json();
   const { kept } = await staff("copies", {});
   assert.equal(kept.length, 1);
   await one.click("#load");
@@ -132,7 +132,7 @@ test("work over 1 MB through the deployed function and the Storage emulator", as
     document.querySelector("#code").value = "acode002xx";
     document.querySelector("#code-form").requestSubmit();
     while (!document.querySelector("#out").textContent.includes("Signed in with a code")) await new Promise((r) => setTimeout(r, 100));
-    document.querySelector("#lesson").value = "U2-L2";
+    document.querySelector("#lesson").value = "MA-Y8-U2-L2";
     document.querySelector("#work").value = "big " + "x".repeat(1200000);
     document.querySelector("#save").click();
     while (!document.querySelector("#which").textContent.includes("Saved at")) await new Promise((r) => setTimeout(r, 100));
@@ -142,44 +142,44 @@ test("work over 1 MB through the deployed function and the Storage emulator", as
     return document.querySelector("#work").value.length;
   });
   assert.equal(s, 1200004);
-  const row = (await admin.query("select storage_path from lesson_progress where student_id = 'satest002' and lesson_id = 'U2-L2'")).rows[0];
-  assert.match(row.storage_path, /^testa\/saves\/satest002\/U2-L2\//);
+  const row = (await admin.query("select storage_path from lesson_progress where student_id = 'satest002' and lesson_id = 'MA-Y8-U2-L2'")).rows[0];
+  assert.match(row.storage_path, /^testa\/saves\/satest002\/MA-Y8-U2-L2\//);
 });
 
 test("handing in and opening the book, through the deployed function: the student, then a teacher for a student", async () => {
   const c = await (await fetch(`${SITE}/sign-in/code`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: "acode002xx" }) })).json();
   const me = await signInWithCustomToken(c.token);
   const mine = async (p, body) => (await fetch(`${SITE}/api${p}`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${me}` }, body: JSON.stringify(body) })).json();
-  const chapter = (html) => ({ unit: "U2", unitTitle: "Fractions", title: "Test lesson", summary: "", html, stats: { v: 5, qs: [{ k: "a0-green-0", s: "L.O.1", r: 1, n: 1 }] } });
-  const work = { lesson: "U2-L3", state: "mine", whiteboard: "", version: "v1", base: 0, page: "smoke-page-1", seq: 1 };
+  const chapter = (html) => ({ unit: "MA-Y8-U2", unitTitle: "Fractions", title: "Test lesson", summary: "", html, stats: { v: 5, qs: [{ k: "a0-green-0", s: "L.O.1", r: 1, n: 1 }] } });
+  const work = { lesson: "MA-Y8-U2-L3", state: "mine", whiteboard: "", version: "v1", base: 0, page: "smoke-page-1", seq: 1 };
   const first = await mine("/lesson/hand-in", { ...work, id: "smoke-hand-in-1", chapter: chapter("x".repeat(15_000_000)) }); // the biggest book page allowed
   assert.equal(first.handedIn, true, JSON.stringify(first));
   assert.equal((await mine("/lesson/hand-in", { ...work, id: "smoke-hand-in-1", chapter: chapter("x") })).id, first.id, "the retry isn't a second hand-in");
-  assert.deepEqual((await mine("/book/unit", { unit: "U2" })).chapters.map((x) => [x.lesson, x.times.length, x.by]), [["U2-L3", 1, null]]);
+  assert.deepEqual((await mine("/book/unit", { unit: "MA-Y8-U2" })).chapters.map((x) => [x.lesson, x.times.length, x.by]), [["MA-Y8-U2-L3", 1, null]]);
   assert.equal((await mine("/book/page", { id: first.id })).html.length, 15_000_000);
-  assert.equal((await mine("/lesson/save", { ...work, lesson: "U2-L4" })).saved, true);
+  assert.equal((await mine("/lesson/save", { ...work, lesson: "MA-Y8-U2-L4" })).saved, true);
 
   const teacher = await signInWithProvider("google", googleClaims("smoke-google-1", "teacher.a@testa.example.invalid", "testa.example.invalid"));
   const staff = async (p, body) => (await fetch(`${SITE}/api${p}`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${teacher.idToken}` }, body: JSON.stringify({ student: "satest002", ...body }) })).json();
-  const saved = await staff("/lesson/copy", { lesson: "U2-L4" });
-  const r = await staff("/lesson/hand-in-for", { lesson: "U2-L4", id: "smoke-hand-in-2", no: saved.no, version: "v1", chapter: { unit: "U2", unitTitle: "Fractions", title: "Test lesson", html: "<h3>drawn</h3>", stats: { qs: [] } } });
+  const saved = await staff("/lesson/copy", { lesson: "MA-Y8-U2-L4" });
+  const r = await staff("/lesson/hand-in-for", { lesson: "MA-Y8-U2-L4", id: "smoke-hand-in-2", no: saved.no, version: "v1", chapter: { unit: "MA-Y8-U2", unitTitle: "Fractions", title: "Test lesson", html: "<h3>drawn</h3>", stats: { qs: [] } } });
   assert.equal(r.handedIn, true, JSON.stringify(r));
-  const book = await staff("/book/unit", { unit: "U2" });
-  assert.deepEqual(book.chapters.map((c) => [c.lesson, c.times.length, c.by]), [["U2-L3", 1, null], ["U2-L4", 1, "Test Teacher A"]]);
+  const book = await staff("/book/unit", { unit: "MA-Y8-U2" });
+  assert.deepEqual(book.chapters.map((c) => [c.lesson, c.times.length, c.by]), [["MA-Y8-U2-L3", 1, null], ["MA-Y8-U2-L4", 1, "Test Teacher A"]]);
 });
 
 test("a real Unit 5 test, from the published questions, through the deployed function: started, saved, handed in and seen by a teacher", async () => {
   const [u5] = readBanks({ only: ["u5"] }), lessons = [...new Set(u5.questions.map((q) => q.lesson_id).filter(Boolean))];
   await saveBank(admin, u5);
-  await admin.query("update units set title = 'Year 8 · Unit 5' where id = 'U5'");
+  await admin.query("update units set title = 'Year 8 · Unit 5' where id = 'MA-Y8-U5'");
   for (const l of lessons) await addLesson(admin, l);
   await admin.query("insert into settings (school_id, scope, key, value) values ('testa', 'school', 'lessons', $1)", [JSON.stringify(lessons.map((id) => ({ id, year: "8" })))]);
   const c = await (await fetch(`${SITE}/sign-in/code`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: "acode002xx" }) })).json();
   const me = await signInWithCustomToken(c.token), teacher = await signInWithProvider("google", googleClaims("smoke-google-1", "teacher.a@testa.example.invalid", "testa.example.invalid"));
   const as = (token) => async (p, body = {}) => (await fetch(`${SITE}/api/test/${p}`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify(body) })).json();
   const mine = as(me), staff = as(teacher.idToken);
-  assert.equal((await mine("units")).units.find((u) => u.unit === "U5").lessons, 8);
-  const page = crypto.randomUUID(), t = await mine("start", { unit: "U5", page });
+  assert.equal((await mine("units")).units.find((u) => u.unit === "MA-Y8-U5").lessons, 8);
+  const page = crypto.randomUUID(), t = await mine("start", { unit: "MA-Y8-U5", page });
   assert.equal(t.questions?.length, 15, JSON.stringify(t).slice(0, 300));
   const answers = t.questions.map((q) => q.parts.map((p) => (p.t === "yn" ? true : p.t === "choice" ? 0 : "7")));
   assert.equal((await mine("save", { test: t.test, page, no: 1, answers, seconds: 1 })).saved, true);
@@ -198,7 +198,7 @@ test("a staff account used on four devices at once is flagged, through the deplo
 });
 
 // a new browser on the test page, signed in with a code, or as the staff member with this email
-async function visitor({ code, email, blocked, lesson = "U2-L6" }) {
+async function visitor({ code, email, blocked, lesson = "MA-Y8-U2-L6" }) {
   const p = await (await browser.newContext()).newPage(), asked = [];
   await p.route("https://www.gstatic.com/firebasejs/**", (route) => route.fulfill({ status: 200, contentType: "text/javascript",
     body: readFileSync(path.join(ROOT, "node_modules", "firebase", path.basename(new URL(route.request().url()).pathname))) }));
@@ -259,7 +259,7 @@ test("a live lesson in real browsers, through the deployed function: the teacher
   await blocked.until((s) => s.filter((x) => x.what === "shown").at(-1).details.q3, "Q3's answer, with the blocked student's next save");
   await control(({ cls }) => window.joined.show("q3", false, cls)); await told("shown", {}, "and hidden");
   // marking their notepad: the student has it at once, and PostgreSQL within seconds. It isn't handed in, so ✗ asks first
-  const marking = (s) => s.filter((x) => x.what === "marking").at(-1)?.details, stored = async () => (await admin.query("select ink, verdict from notepad_marking where student_id = 'satest003' and lesson_id = 'U2-L6'")).rows[0];
+  const marking = (s) => s.filter((x) => x.what === "marking").at(-1)?.details, stored = async () => (await admin.query("select ink, verdict from notepad_marking where student_id = 'satest003' and lesson_id = 'MA-Y8-U2-L6'")).rows[0];
   const asks = () => teacher.p.evaluate(() => { const e = new Event("beforeunload", { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented; });
   await teacher.p.evaluate(({ cls }) => new Promise((ok) => { window.pen = window.joined.mark({ cls, student: "satest003", notepad: "exA0", label: "Exit ticket A1" }, (x) => { window.penSays = x; ok(); }); }), { cls });
   const words = (text) => teacher.p.evaluate((s) => window.pen.write({ s: [], w: [{ x: 40, y: 60, s }] }), text);
@@ -289,9 +289,9 @@ test("a live lesson in real browsers, through the deployed function: the teacher
     await window.joined.onMyWay(alertsOf(studentsOf(c, told.filter((x) => x.what === "class" && x.details.cls === c.id).at(-1).details.value, window.joined.now()), [c])[0]);
   });
   await here.until((s) => s.some((x) => x.what === "seen"), "on my way");
-  await addLesson(admin, "U2-L6"); // only a published lesson has a Do Now
+  await addLesson(admin, "MA-Y8-U2-L6"); // only a published lesson has a Do Now
   const change = await signInWithProvider("google", googleClaims("smoke-admin.a@testa.example.invalid", "admin.a@testa.example.invalid", "testa.example.invalid"));
-  const made = await (await fetch(`${SITE}/api/do-now/change`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${change.idToken}` }, body: JSON.stringify({ cls, lesson: "U2-L6", mode: "mix" }) })).json();
+  const made = await (await fetch(`${SITE}/api/do-now/change`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${change.idToken}` }, body: JSON.stringify({ cls, lesson: "MA-Y8-U2-L6", mode: "mix" }) })).json();
   assert.ok(made.made, JSON.stringify(made)); await told("do-now", made.made, "the Do Now was switched");
   await new Promise((r) => setTimeout(r, 6000)); // more than twice as long as it waited before saying so
   assert.deepEqual(blocked.asked, ["/api/live/open", "/api/live/cant-connect"], "one call, and no polling");
@@ -319,9 +319,9 @@ test("a live lesson in real browsers, through the deployed function: the teacher
   await here.p.goto("about:blank"); // the page closes
   const gone = now(await teacher.until((s) => Object.values(now(s)?.here?.satest003 || {}).some((x) => x.gone), "the teacher sees they've gone"));
   assert.ok(gone.here.satest003);
-  const rows = async () => (await admin.query("select what, lesson_id, minutes from sign_ins where student_id = 'satest003' and lesson_id = 'U2-L6' order by at, what desc")).rows;
+  const rows = async () => (await admin.query("select what, lesson_id, minutes from sign_ins where student_id = 'satest003' and lesson_id = 'MA-Y8-U2-L6' order by at, what desc")).rows;
   for (let i = 0; i < 50 && (await rows()).length < 2; i++) await new Promise((r) => setTimeout(r, 100));
-  assert.deepEqual(await rows(), [{ what: "Opened lesson", lesson_id: "U2-L6", minutes: null }, { what: "Closed lesson", lesson_id: "U2-L6", minutes: 0 }]);
+  assert.deepEqual(await rows(), [{ what: "Opened lesson", lesson_id: "MA-Y8-U2-L6", minutes: null }, { what: "Closed lesson", lesson_id: "MA-Y8-U2-L6", minutes: 0 }]);
   for (const v of [teacher, here, blocked]) await v.p.context().close();
 
   // the school admin in a class they don't teach: the page puts their name up by itself

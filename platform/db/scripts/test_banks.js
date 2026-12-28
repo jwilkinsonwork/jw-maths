@@ -2,7 +2,8 @@
 // the server can pick each test and mark it. Run it every time a unit's test page is published: a unit has a test once it
 // has been loaded. It only reads the pages. Questions no longer in a unit's page are taken out; a test already being taken
 // keeps its own copy, so it isn't affected. Which page is which unit's, and what the unit is for (subject, key stage, year
-// group), come from platform/db/units.json.
+// group), come from platform/db/units.json. The unit and its lessons go in under their ids here, from
+// platform/db/lesson_ids.json.
 //
 //   DATABASE_URL=... node scripts/test_banks.js [--only u5]
 //
@@ -14,19 +15,19 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import pg from "pg";
 import { compile } from "../../auth/src/testMarking.js";
-import { claimedBy, onlyItsLessons, readUnits, saveUnits, PLAIN } from "./units.js";
+import { claimedBy, onlyItsLessons, readUnits, saveUnits } from "./units.js";
+import { readNames, idFor } from "./names.js";
 
 const DIST = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "dist");
 const ANSWERS = ["num", "yn", "choice", "ratio", "ex"]; // the kinds of answer the server can mark (platform/auth/src/gapMarking.js)
 const LEVELS = { easy: 1, medium: 2, hard: 3 };
 
 // one unit's page -> { unit, questions: [test_questions rows], noObjective: [kinds] }
-export function readBank(html) {
+export function readBank(html, names = readNames()) {
   const start = html.indexOf('id="bank">');
   if (start < 0) throw new Error("no question bank in the page");
   const b = JSON.parse(html.slice(start + 'id="bank">'.length, html.lastIndexOf("</script>")));
-  const unit = String(b.unit).toUpperCase();
-  if (!PLAIN.test(unit)) throw new Error(`a unit called ${b.unit}`);
+  const unit = idFor(names, b.unit, "unit");
   const questions = [], ids = new Map(), steps = new Map(), noObjective = new Set();
   const add = (q, lesson, level, objectives) => {
     const kind = `${lesson || "X"}|${q.s}`, bad = (why) => { throw new Error(`${unit} ${kind} "${String(q.q).slice(0, 60)}": ${why}`); };
@@ -53,13 +54,13 @@ export function readBank(html) {
     const hash = createHash("sha256").update(JSON.stringify([kind, level, q.m, content])).digest("hex").slice(0, 16), copies = ids.get(hash) || 0;
     ids.set(hash, copies + 1);
     questions.push({
-      id: copies ? `${hash}-${copies}` : hash, unit, place: questions.length, lesson_id: lesson, needs: lesson ? [] : q.needs || [], kind, level, lo, marks: q.m,
+      id: copies ? `${hash}-${copies}` : hash, unit, place: questions.length, lesson_id: lesson, needs: lesson ? [] : (q.needs || []).map((l) => idFor(names, l)), kind, level, lo, marks: q.m,
       skill: q.ao || null, worded: !!q.wd, cross_topic: !!q.xt, stepped: !!q.sp,
       calculator: !!q.calc || /calculator/i.test(`${q.q} ${q.p.map((p) => p.l || "").join(" ")}`), content,
     });
   };
-  for (const [id, L] of Object.entries(b.lessons)) {
-    if (!PLAIN.test(id)) throw new Error(`${unit}: a lesson called ${id}`);
+  for (const [called, L] of Object.entries(b.lessons)) {
+    const id = idFor(names, called);
     for (const level of Object.keys(LEVELS)) for (const q of L[level] || []) add(q, id, LEVELS[level], L.objectives || []);
   }
   for (const q of b.cross || []) {
@@ -71,8 +72,8 @@ export function readBank(html) {
 }
 
 export function readBanks({ dist = DIST, only = null } = {}) {
-  const files = JSON.parse(readFileSync(path.join(dist, "manifest.json"), "utf8")).files;
-  return claimedBy("test", files, only).map(({ page, unit }) => {
+  const files = JSON.parse(readFileSync(path.join(dist, "manifest.json"), "utf8")).files, names = readNames(); // only: units, by today's names or their ids
+  return claimedBy("test", files, only?.map((x) => names.unit(x) ?? x)).map(({ page, unit }) => {
     const b = readBank(readFileSync(path.join(dist, files[page].file), "utf8"));
     if (b.unit !== unit) throw new Error(`${page} holds ${b.unit}'s questions, but units.json says it's ${unit}'s`);
     return b;

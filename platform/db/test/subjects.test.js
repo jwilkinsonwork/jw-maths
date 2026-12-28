@@ -39,7 +39,7 @@ test("rows that were here before are labelled as Year 8 maths, and a class's key
       update students set level_set_by_staff_id = (select id from staff where username = 'teacherx'), level_set_at = '2026-12-01' where id = 'sxtest001';
       insert into lesson_completion (school_id, student_id, lesson_id, version, save_no, counts, completed_at, completed_level, completed_rules) values
         ('testx', 'sxtest001', 'U5-L12', 'v1', 4, '[]', '2026-12-02', 3, '{"doneYellow": 70}'), ('testx', 'sxtest002', 'U5-L12', 'v1', 2, '[]', null, null, null);`);
-    for (const f of readdirSync(from)) cpSync(path.join(from, f), path.join(dir, f));
+    for (const f of readdirSync(from).filter((f) => f < "0022")) cpSync(path.join(from, f), path.join(dir, f));
     assert.ok((await migrate(c, { dir })).length >= 1);
 
     assert.deepEqual(await rows(c, "select id, subject, key_stage, year_group, place, title from units order by place"), [
@@ -77,8 +77,8 @@ test("units.json claims every published page, says what each unit is for, and ne
     lessons: [{ page: "ma-y7-u6-l1", unit: "MA-Y7-U6", place: 1 }, { page: "sci-y7-u6-l1", unit: "SCI-Y7-U6", place: 1 }, { page: "sci-y7-u6-l12", unit: "SCI-Y7-U6", place: 12 }],
     gap: [], test: [{ page: "sci-y7-u6-test", unit: "SCI-Y7-U6" }], unknown: ["u6-l1", "home"],
   });
-  assert.throws(() => sortPages(["x-l1"], readUnits({ units: Object.fromEntries([unit("A", "maths", 7, "x-l#"), unit("B", "maths", 8, "x-l#")]) })), /both say x-l1/);
-  assert.throws(() => readUnits({ units: { A: { keyStage: 3, yearGroup: 7, place: 1, lessons: "a#" } } }), /no subject/);
+  assert.throws(() => sortPages(["x-l1"], readUnits({ units: Object.fromEntries([unit("MA-Y7-U1", "maths", 7, "x-l#"), unit("MA-Y8-U1", "maths", 8, "x-l#")]) })), /both say x-l1/);
+  assert.throws(() => readUnits({ units: { "MA-Y7-U1": { keyStage: 3, yearGroup: 7, place: 1, lessons: "a#" } } }), /no subject/);
 });
 
 test("a lesson can be for several exam boards, and has a tier of its own or its unit's", async () => {
@@ -137,15 +137,15 @@ test("a student in several classes: each lesson belongs to the classes in its su
     await db.admin.query("insert into student_levels (school_id, student_id, subject, gap_level) values ($1, $2, 'science', 1)", [A, id]);
     const classes = async (lesson) => (await rows(db.admin, "select class_id from lesson_classes($1, $2) order by n", [id, lesson])).map((r) => r.class_id);
     assert.deepEqual(await classes("SCI-Y8-U1-L1"), [sci]);
-    assert.deepEqual(await classes("U1-L2"), [extra, c8], "neither has set it or been taught it: the class joined last");
-    await db.admin.query("insert into set_lessons (school_id, class_id, lesson_id) values ($1, $2, 'U1-L2')", [A, c8]);
-    assert.deepEqual(await classes("U1-L2"), [c8, extra], "8X2 was set it");
-    await db.admin.query("insert into lesson_checks (school_id, student_id, lesson_id, class_id, opened_at) values ($1, $2, 'U1-L2', $3, now())", [A, id, extra]);
-    assert.deepEqual(await classes("U1-L2"), [extra, c8], "but they opened it for the other class");
+    assert.deepEqual(await classes("MA-Y8-U1-L2"), [extra, c8], "neither has set it or been taught it: the class joined last");
+    await db.admin.query("insert into set_lessons (school_id, class_id, lesson_id) values ($1, $2, 'MA-Y8-U1-L2')", [A, c8]);
+    assert.deepEqual(await classes("MA-Y8-U1-L2"), [c8, extra], "8X2 was set it");
+    await db.admin.query("insert into lesson_checks (school_id, student_id, lesson_id, class_id, opened_at) values ($1, $2, 'MA-Y8-U1-L2', $3, now())", [A, id, extra]);
+    assert.deepEqual(await classes("MA-Y8-U1-L2"), [extra, c8], "but they opened it for the other class");
     const gap = async (topic) => (await rows(db.admin, "select gap_level_for($1, $2) as l", [id, topic]))[0].l;
-    assert.deepEqual([await gap("SCI-Y8-U1-L1#2"), await gap("U1-L2#1"), await gap("U99-L1#1")], [1, 3, 3], "a lesson nobody knows is their first subject's");
+    assert.deepEqual([await gap("SCI-Y8-U1-L1#2"), await gap("MA-Y8-U1-L2#1"), await gap("MA-Y8-U99-L1#1")], [1, 3, 3], "a lesson nobody knows is their first subject's");
     await db.admin.query("update enrolments set until_at = now() where student_id = $1 and class_id = any($2)", [id, [c8, extra]]);
-    assert.deepEqual(await classes("U1-L2"), [null], "in no maths class now");
+    assert.deepEqual(await classes("MA-Y8-U1-L2"), [null], "in no maths class now");
   } finally {
     await db.admin.query("rollback");
   }
@@ -154,8 +154,8 @@ test("a student in several classes: each lesson belongs to the classes in its su
 test("a student in one class and in several: a school only ever sees its own", async () => {
   await inSchool(db.app, B, async () => {
     assert.deepEqual(await rows(db.app, "select distinct school_id from class_students"), [{ school_id: B }]);
-    assert.deepEqual(await rows(db.app, "select class_id from lesson_classes('satest001', 'U1-L1')"), [{ class_id: null }]);
-    assert.equal((await rows(db.app, "select gap_level_for('satest001', 'U1-L1#1') as l"))[0].l, 2, "the default: another school's row can't be read");
-    assert.equal((await rows(db.app, "select completed_for('satest001', 'U1-L1', null) as at"))[0].at, null);
+    assert.deepEqual(await rows(db.app, "select class_id from lesson_classes('satest001', 'MA-Y8-U1-L1')"), [{ class_id: null }]);
+    assert.equal((await rows(db.app, "select gap_level_for('satest001', 'MA-Y8-U1-L1#1') as l"))[0].l, 2, "the default: another school's row can't be read");
+    assert.equal((await rows(db.app, "select completed_for('satest001', 'MA-Y8-U1-L1', null) as at"))[0].at, null);
   });
 });

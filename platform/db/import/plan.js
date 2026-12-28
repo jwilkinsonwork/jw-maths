@@ -5,16 +5,12 @@
 import { createHash } from "node:crypto";
 import { TABS, HANDIN_LOG, LOAD_CLASS, GAP_LV, FIRST_SCHOOL, FIRST_SCHOOL_PERMS, clean, cleanCls, cleanName, nameKey, cleanUser, clsYear, STUDENT_ID } from "./codegs.js";
 import { gapRow, noteTeacherMarks } from "./gap.js";
+import { newNames } from "./names.js";
+import { readNames } from "../scripts/names.js";
 
 const SUBJECT = "maths"; // everything on today's platform (J, 27 Dec 2026)
 // a year's key stage, for today's classes only: new ones are told theirs
 const keyStage = (year) => (year >= 7 && year <= 9 ? 3 : year === 10 || year === 11 ? 4 : year === 12 || year === 13 ? 5 : null);
-// "Y8-U5-L1", "U5 L1" and "u5-l1" are the same lesson in today's lesson list. A Year 7 lesson keeps its "Y7-".
-export function lessonKey(id) {
-  const m = /(?:\by(\d+)[\s-]*)?u(\d+)[\s-]*l(\d+)/i.exec(String(id ?? ""));
-  return m ? `${m[1] && Number(m[1]) !== 8 ? `Y${Number(m[1])}-` : ""}U${Number(m[2])}-L${Number(m[3])}` : null;
-}
-
 export const DEFAULT_CONFIG = {
   retire: [], // features whose rows go to archive (open decision: J)
   academicYear: 2026, // today's classes go in 2026/27 (DECISIONS.md, 21 Dec 2026)
@@ -121,8 +117,8 @@ function handedInFrom(stats) {
   return { version, seen: saw && typeof saw === "object" ? { [version || "unknown"]: { tabs: names(saw.tabs), questions: names(saw.questions), slides: names(saw.slides) } } : {} };
 }
 
-export function plan({ school, exp, props = null, handinLog = null, config, blocked = new Map(), gapTopics = new Set() }) {
-  const cfg = checkConfig(config);
+export function plan({ school, exp, props = null, handinLog = null, config, blocked = new Map(), gapTopics = new Set(), names = readNames() }) {
+  const cfg = checkConfig(config), lessons = newNames(names); // every lesson and unit goes in under its id here (J, 27 Dec 2026)
   const yearStart = cfg.yearStart;
   const tables = {}; // table -> Map(id -> row)
   const companyLog = new Map();
@@ -204,6 +200,7 @@ export function plan({ school, exp, props = null, handinLog = null, config, bloc
       head.forEach((h, j) => { v[h] = cells[j] ?? ""; });
       rec.src = sourceOf(tab, v);
       if (v[head[0]] === "") return reject(rec, `"${head[0]}" is empty (Code.gs ignores these rows)`);
+      lessons.rename(rec, v); // after the row's fingerprint, which is of the sheet as it is
       out.push({ rec, v, cells: v });
     });
     return out;
@@ -232,7 +229,9 @@ export function plan({ school, exp, props = null, handinLog = null, config, bloc
   }
   function json(rec, v, col) {
     if (v[col] === "") return null;
-    try { return JSON.parse(v[col]); } catch { warn(rec, `"${col}" isn't readable JSON (cut short in the sheet?): kept as text`); return v[col]; }
+    let x;
+    try { x = JSON.parse(v[col]); } catch { warn(rec, `"${col}" isn't readable JSON (cut short in the sheet?): kept as text`); return v[col]; }
+    return lessons.inside(rec, v, col, x);
   }
   const drive = (id) => (id === "" ? null : `drive:${id}`);
   const U = (s) => String(s).toUpperCase();
@@ -330,9 +329,8 @@ export function plan({ school, exp, props = null, handinLog = null, config, bloc
     if (props.LESSON_LINKS === undefined) notes.push("properties.json has no lesson list (LESSON_LINKS), so students have no unit tests until it does.");
     else if (!Array.isArray(props.LESSON_LINKS)) reject(propRec("LESSON_LINKS"), "not a list");
     else {
-      // each lesson under its own name, so nothing after this has to read one out of "Y8-U5-L1" or "U5 L1". One that isn't a lesson keeps what it said
-      const value = props.LESSON_LINKS.map((x) => (x && typeof x === "object" && lessonKey(x.id) ? { ...x, id: lessonKey(x.id) } : x));
-      put(propRec("LESSON_LINKS"), "settings", ["school", "", "lessons"], { scope: "school", class_id: null, staff_id: null, key: "lessons", value });
+      const r = propRec("LESSON_LINKS"), value = props.LESSON_LINKS.map((x) => (x && typeof x === "object" ? { ...x, id: lessons.lesson(r, x.id) } : x));
+      put(r, "settings", ["school", "", "lessons"], { scope: "school", class_id: null, staff_id: null, key: "lessons", value });
     }
   }
 
@@ -813,6 +811,7 @@ export function plan({ school, exp, props = null, handinLog = null, config, bloc
       recs.push(rec);
       if (cells.every((c) => c === "")) return reject(rec, "blank row");
       const v = Object.fromEntries(HANDIN_LOG.map((h, j) => [h, cells[j] ?? ""]));
+      lessons.rename(rec, v);
       const at = need(rec, v, "Time"); if (!at) return; rec.at = at;
       const cls = cleanCls(v.Class); if (badClass(rec, cls)) return;
       const id = student(rec, v.Class, v.Name, at); if (!id) return;
@@ -830,6 +829,9 @@ export function plan({ school, exp, props = null, handinLog = null, config, bloc
     });
     notes.push(`"${tab}" isn't a tab Code.gs writes: its ${t.rows.length} row(s) are listed as rejected.`);
   }
+
+  const why = lessons.stop();
+  if (why) throw new StopError(why);
 
   // ----- the counts must add up -----
   const allRecs = [...recs, ...propRecs];

@@ -6,11 +6,11 @@ import { gapSchool } from "./gap_school.js";
 import { did, topicsOf, EMERGING, EXPECTED } from "./gap_fixture.js";
 
 let s;
-const L = (n) => `U9-L${n}`;
+const L = (n) => `MA-Y8-U9-L${n}`;
 before(async () => {
   s = await gapSchool();
   for (let i = 1; i <= 40; i++) await s.lesson(L(i));
-  await s.bank("U9", Array.from({ length: 40 }, (_, i) => L(i + 1)));
+  await s.bank("MA-Y8-U9", Array.from({ length: 40 }, (_, i) => L(i + 1)));
   for (let n = 1; n <= 10; n++) await s.levels(n, 2, 2);
 });
 after(async () => s && s.t.stop());
@@ -254,7 +254,7 @@ test("a date that has passed was acted on, even if a teacher moves it before any
 });
 
 test("a lesson version the server doesn't know yet: the work is safe, and checked as soon as it's loaded", async () => {
-  const work = { lesson: L(11), state: JSON.stringify(did(WEAK)), whiteboard: "", version: "v2", seen: {}, base: 0, id: crypto.randomUUID(), chapter: { unit: "U9", title: "x", html: "<p>page</p>" } };
+  const work = { lesson: L(11), state: JSON.stringify(did(WEAK)), whiteboard: "", version: "v2", seen: {}, base: 0, id: crypto.randomUUID(), chapter: { unit: "MA-Y8-U9", title: "x", html: "<p>page</p>" } };
   assert.equal((await s.ok(8, "/lesson/hand-in", work)).handedIn, true);
   assert.deepEqual(await s.list(8, L(11)), {});
   await s.lesson(L(11), { version: "v2" });
@@ -273,7 +273,7 @@ test("a problem while checking never stops a save or a hand-in; the company hear
 
 test("work a teacher hands in, or brings back, is checked too", async () => {
   await s.save(1, L(13), WEAK);
-  await s.ok("teacher", "/lesson/hand-in-for", { student: s.id(1), lesson: L(13), no: 1, id: crypto.randomUUID(), chapter: { unit: "U9", title: "x", html: "<p>page</p>" } });
+  await s.ok("teacher", "/lesson/hand-in-for", { student: s.id(1), lesson: L(13), no: 1, id: crypto.randomUUID(), chapter: { unit: "MA-Y8-U9", title: "x", html: "<p>page</p>" } });
   assert.deepEqual(await s.list(1, L(13)), { [`${L(13)}#1`]: "wrong-yellow" });
   // an old copy arrives and is kept; the teacher brings it back
   await s.handIn(1, L(14), EXPECTED);
@@ -354,7 +354,7 @@ test("the judgement: decides there and then, can be taken back, and later work c
   assert.ok((await s.ok("teacher", "/strengths/student", { student: s.id(5), evidence: true })).evidence.some((e) => e.detail === "Teacher: needs work · Couldn't explain it" && e.by));
   await judge(null);
   assert.equal((await s.strength(5, T)).status, "improving", "it was flagged, so it waits for something that confirms it");
-  for (const [topic, value, error] of [["U9", "secure", "topic"], [`${L(17)}#0`, "secure", "topic"], [T, "good", "value"]]) await s.no("teacher", "/strengths/judge", { student: s.id(5), topic, value }, 400, error);
+  for (const [topic, value, error] of [["MA-Y8-U9", "secure", "topic"], [`${L(17)}#0`, "secure", "topic"], [T, "good", "value"]]) await s.no("teacher", "/strengths/judge", { student: s.id(5), topic, value }, 400, error);
 });
 
 test("changes need a POST", async () => {

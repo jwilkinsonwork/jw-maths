@@ -252,7 +252,7 @@ test("marking on notepads: goes with the work it's written on, stays when whoeve
   await db.admin.query("begin");
   try {
     const { student_id: st, by_staff_id: by, class_id: cls } = (await db.admin.query("select * from notepad_marking where school_id = $1 limit 1", [A])).rows[0], n = (where) => count(db.admin, `select count(*) as n from notepad_marking where student_id = '${st}' and ${where}`);
-    const add = (more) => db.admin.query("savepoint s").then(() => db.admin.query(`insert into notepad_marking (school_id, student_id, class_id, lesson_id, place, by_staff_id, ink, ink_at, verdict, verdict_at) values ($1, $2, $3, 'U1-L1', $4, $5, $6, $7, $8, $9)`,
+    const add = (more) => db.admin.query("savepoint s").then(() => db.admin.query(`insert into notepad_marking (school_id, student_id, class_id, lesson_id, place, by_staff_id, ink, ink_at, verdict, verdict_at) values ($1, $2, $3, 'MA-Y8-U1-L1', $4, $5, $6, $7, $8, $9)`,
       [A, st, cls, more.place ?? "q1", by, more.ink ?? null, more.ink ? new Date() : null, more.verdict ?? null, more.verdict === undefined ? null : new Date()]));
     const refused = async (more, code) => { await rejects(add(more), code); await db.admin.query("rollback to s"); };
     await refused({ place: "exA1", ink: "{}" }, "23505"); // they have a row for that notepad already
@@ -262,7 +262,7 @@ test("marking on notepads: goes with the work it's written on, stays when whoeve
     await add({ ink: "x".repeat(98_000) });
     await db.admin.query("delete from staff where id = $1", [by]).catch(async () => { await db.admin.query("rollback to s"); await db.admin.query("update notepad_marking set by_staff_id = null where by_staff_id = $1", [by]); });
     assert.ok(await n("by_staff_id is null") > 0, "the marking stays on the student's work");
-    await db.admin.query("delete from lesson_progress where student_id = $1 and lesson_id = 'U1-L1'", [st]);
-    assert.equal(await n("lesson_id = 'U1-L1'"), 0, "and goes when the work does");
+    await db.admin.query("delete from lesson_progress where student_id = $1 and lesson_id = 'MA-Y8-U1-L1'", [st]);
+    assert.equal(await n("lesson_id = 'MA-Y8-U1-L1'"), 0, "and goes when the work does");
   } finally { await db.admin.query("rollback"); }
 });

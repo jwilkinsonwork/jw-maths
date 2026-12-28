@@ -10,7 +10,7 @@ import { start, auth, invoke, liveDb } from "./harness.js";
 import { peopleOf } from "./live_people.js";
 import { buildApp } from "../src/app.js";
 import { dayOf } from "../src/london.js";
-import { dice } from "./today.js";
+import { dice, toToday, fromToday } from "./today.js";
 
 const MIN = 60_000;
 let clock = Date.now(); // both servers', in made-up time from now on
@@ -39,7 +39,7 @@ function codeGs() {
   vm.createContext(ctx);
   vm.runInContext(readFileSync(new URL("../../../src/live/Code.gs", import.meta.url), "utf8"), ctx);
   ctx.sheetOf = (name) => { assert.equal(name, "Sign-ins"); return { appendRow: (r) => rows.push(r) }; };
-  return { rows, beat: (name, lesson, kind) => { const r = ctx.beat({ t: kind, lesson, cls: "8X2", name }); assert.equal(r.ok, true); } };
+  return { rows, beat: (name, lesson, kind) => { const r = ctx.beat({ t: kind, lesson: toToday(lesson), cls: "8X2", name }); assert.equal(r.ok, true); } };
 }
 
 test("60 made-up mornings of opening, closing, lids shut, refreshing and second Chromebooks: the same record as Code.gs", async () => {
@@ -47,7 +47,7 @@ test("60 made-up mornings of opening, closing, lids shut, refreshing and second 
   let n = 0, closed = 0, twoPages = 0;
   for (let seed = 1; seed <= 60; seed++) {
     const roll = dice(seed), upTo = (k) => Math.floor(roll() * k);
-    const who = ids[seed % ids.length], name = t.data.a.students.find((s) => s.id === who.id).name, lesson = `U${1 + seed}-L1`; // a fresh lesson each time
+    const who = ids[seed % ids.length], name = t.data.a.students.find((s) => s.id === who.id).name, lesson = `MA-Y8-U${1 + seed}-L1`; // a fresh lesson each time
     // a real clock's midnight mustn't fall in the middle: start at 9am tomorrow or later, by whole days
     clock = Date.parse(`${dayOf(Date.now() + 24 * 60 * MIN)}T09:00:00Z`) + seed * 1000;
     const pages = new Map(); // page id -> asleep since, or null
@@ -76,7 +76,7 @@ test("60 made-up mornings of opening, closing, lids shut, refreshing and second 
         await opens(page);
       }
     }
-    const today = old.rows.splice(0).map((r) => [r[3], r[4], r[5] === "" ? null : r[5], r[0].getTime()]);
+    const today = old.rows.splice(0).map((r) => [r[3], fromToday(r[4]), r[5] === "" ? null : r[5], r[0].getTime()]);
     const ours = (await t.admin.query("select what, lesson_id, minutes, at from sign_ins where student_id = $1 and lesson_id = $2 order by at, what desc", [who.id, lesson])).rows.map((r) => [r.what, r.lesson_id, r.minutes, r.at.getTime()]);
     const inOrder = (rows) => [...rows].sort((a, b) => a[3] - b[3] || (a[0] < b[0] ? 1 : a[0] > b[0] ? -1 : 0));
     assert.deepEqual(inOrder(ours), inOrder(today), `morning ${seed}`);

@@ -18,12 +18,12 @@ after(async () => t && t.stop());
 
 const rows = async (id) => (await t.admin.query("select what, lesson_id, class_id, minutes, school_id from sign_ins where student_id = $1 and what <> 'Signed in' order by at", [id])).rows;
 const value = async (path) => (await liveDb.ref(path).get()).val();
-const lesson = "U1-L1", page = "test-page-0001";
+const lesson = "MA-Y8-U1-L1", page = "test-page-0001";
 
 test("opening and closing a lesson is recorded in PostgreSQL (sign_ins), with the class and the minutes, and only once each", async () => {
   await p.ada.open();
   await p.ada.open({ page: "test-page-0002" });
-  assert.deepEqual(await rows("satest001"), [{ what: "Opened lesson", lesson_id: "U1-L1", class_id: c8, minutes: null, school_id: "testa" }]);
+  assert.deepEqual(await rows("satest001"), [{ what: "Opened lesson", lesson_id: "MA-Y8-U1-L1", class_id: c8, minutes: null, school_id: "testa" }]);
   await t.admin.query("update lesson_visits set started_at = started_at - interval '34 minutes 40 seconds' where student_id = 'satest001'");
   assert.deepEqual((await p.ada.api("/live/close", { lesson, page })).json, { ok: true, closed: true, minutes: 35 });
   assert.deepEqual((await p.ada.api("/live/close", { lesson, page })).json, { ok: true, closed: false }, "the same page saying so twice");
@@ -48,17 +48,17 @@ test("a page that can't reach the live database says so once: its teachers see w
   await p.teacher.open();
   const say = () => p.bram.api("/live/cant-connect", { lesson, student: "satest001", cls: c7 });
   assert.deepEqual((await say()).json, { ok: true, noted: true });
-  const at = await value(`${school}/live/${c8}/U1-L1/blocked`);
+  const at = await value(`${school}/live/${c8}/MA-Y8-U1-L1/blocked`);
   assert.deepEqual(Object.keys(at), ["satest002"], "them, whoever the request names");
   await say();
-  assert.deepEqual(await value(`${school}/live/${c8}/U1-L1/blocked`), at, "a second call changes nothing");
-  assert.equal(await p.teacher.read(`${school}/live/${c8}/U1-L1/blocked`), true);
+  assert.deepEqual(await value(`${school}/live/${c8}/MA-Y8-U1-L1/blocked`), at, "a second call changes nothing");
+  assert.equal(await p.teacher.read(`${school}/live/${c8}/MA-Y8-U1-L1/blocked`), true);
   // the teacher's own page is on the same network, so it may not connect either: one request gets the list
   const list = await p.teacher.api("/live/cant-connect", { lesson, classes: [c8] });
-  assert.deepEqual(list.json.students.map((s) => [s.id, s.cls, s.lesson]), [["satest002", c8, "U1-L1"]]);
+  assert.deepEqual(list.json.students.map((s) => [s.id, s.cls, s.lesson]), [["satest002", c8, "MA-Y8-U1-L1"]]);
   assert.equal((await p.teacher.api("/live/cant-connect", { lesson, classes: [c7] })).json.error, "not-your-class");
   await p.bram.open();
-  assert.equal(await value(`${school}/live/${c8}/U1-L1/blocked`), null);
+  assert.equal(await value(`${school}/live/${c8}/MA-Y8-U1-L1/blocked`), null);
   assert.deepEqual((await p.teacher.api("/live/cant-connect", { lesson })).json.students, []);
 });
 

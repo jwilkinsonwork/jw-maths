@@ -6,7 +6,7 @@ import { start, signInWithProvider, googleClaims, bucket } from "./harness.js";
 import { makeFiles } from "../src/files.js";
 
 let t, me, other, bStudent, teacher, leader, admin, parent;
-const L = "U1-L3"; // nobody has saved work for it in the test data
+const L = "MA-Y8-U1-L3"; // nobody has saved work for it in the test data
 const V = "test";
 
 const files = makeFiles(() => bucket);
@@ -43,14 +43,14 @@ after(async () => t && t.stop());
 test("nothing saved yet; then a save comes back exactly as sent, on any device", async () => {
   assert.deepEqual(await load(me, L), { ok: true, work: null, copy: null, otherCopies: [], redo: [], need: null, due: null, doNow: null, marking: {}, leaving: null });
   const state = JSON.stringify({ qs: [1, null], text: "½ × π ≈ 1.57 “quoted” \u0000 😀" });
-  const r = (await post(me, "/api/lesson/save", { lesson: "u1-l3", state, whiteboard: '[{"p":[1,2]}]', version: V, base: 0, page: page(1), seq: 1 })).json;
+  const r = (await post(me, "/api/lesson/save", { lesson: "ma-y8-u1-l3", state, whiteboard: '[{"p":[1,2]}]', version: V, base: 0, page: page(1), seq: 1 })).json;
   assert.deepEqual([r.saved, r.no], [true, 1]);
   const l = await load(me, L);
   assert.deepEqual([l.work.state, l.work.whiteboard, l.work.no, l.work.version, l.copy], [state, '[{"p":[1,2]}]', 1, V, "latest"]);
 });
 
 test("every version and everything seen is recorded, version by version, and only ever grows", async () => {
-  const lesson = "U1-L4";
+  const lesson = "MA-Y8-U1-L4";
   await save(me, lesson, "a", { base: 0, seen: { tabs: ["donow", "p1"], questions: ["dn0"], slides: ["s1", "s2"] } });
   await save(me, lesson, "ab", { base: 1, seen: { tabs: ["p1", "exit"], questions: ["dn1"], slides: [] } });
   await save(me, lesson, "abc", { base: 2, version: "newer1", seen: { tabs: ["p1"], questions: ["dn0"], slides: ["s9"] } });
@@ -63,7 +63,7 @@ test("every version and everything seen is recorded, version by version, and onl
 });
 
 test("a missing or unknown version, or a bad 'seen', never stops a save; an unknown version is logged once", async () => {
-  const lesson = "U1-L2";
+  const lesson = "MA-Y8-U1-L2";
   for (const [i, x] of [{ version: undefined, seen: "rubbish" }, { version: "__proto__", seen: { tabs: "x", questions: [1, null, {}], slides: [["s1"]] } }, { version: "constructor", seen: null }, { version: "constructor" }].entries()) {
     assert.equal((await save(other, lesson, `try ${i}`, { base: i, ...x })).saved, true, JSON.stringify(x));
   }
@@ -72,7 +72,7 @@ test("a missing or unknown version, or a bad 'seen', never stops a save; an unkn
 });
 
 test("an older save never replaces a newer one: it's kept, and the student is told which copy is which", async () => {
-  const lesson = "U2-L1";
+  const lesson = "MA-Y8-U2-L1";
   await save(me, lesson, "start", { base: 0, page: page("A"), seq: 1 });
   // two devices both open save 1
   const b = await save(me, lesson, "start, tablet", { base: 1, page: page("B"), seq: 1 });
@@ -90,7 +90,7 @@ test("an older save never replaces a newer one: it's kept, and the student is to
 });
 
 test("a page that never loaded the saved work can't blank it", async () => {
-  const lesson = "U2-L2";
+  const lesson = "MA-Y8-U2-L2";
   await save(me, lesson, "an hour of work", { base: 0 });
   assert.equal((await save(me, lesson, "", { base: 0, page: page("blank"), seq: 1 })).saved, false);
   assert.equal((await save(me, lesson, "", { base: undefined })).saved, false);
@@ -103,7 +103,7 @@ test("a page that never loaded the saved work can't blank it", async () => {
 });
 
 test("a lost reply: the retry counts once, and the same page carries on", async () => {
-  const lesson = "U2-L3", p = page("R");
+  const lesson = "MA-Y8-U2-L3", p = page("R");
   await save(me, lesson, "one", { base: 0, page: p, seq: 1 }); // the reply never arrives
   assert.deepEqual(pick(await save(me, lesson, "one", { base: 0, page: p, seq: 2 })), [true, 1], "the same work again");
   assert.deepEqual(pick(await save(me, lesson, "one two", { base: 0, page: p, seq: 3 })), [true, 2], "the same page, still on its old number");
@@ -116,7 +116,7 @@ test("a lost reply: the retry counts once, and the same page carries on", async 
 const pick = (r) => [r.saved, r.no];
 
 test("staff bring a kept copy back; the copy it replaces is kept too, and an open page can't undo it", async () => {
-  const lesson = "U2-L1"; // from the test above: saved "start, tablet", kept "start, chromebook, more"
+  const lesson = "MA-Y8-U2-L1"; // from the test above: saved "start, tablet", kept "start, chromebook, more"
   const list = (await post(teacher, "/api/lesson/copies", { student: "satest001", lesson })).json;
   assert.equal(list.kept.length, 1);
   const seen = (await post(teacher, "/api/lesson/copy", { student: "satest001", lesson, id: list.kept[0].id })).json;
@@ -137,7 +137,7 @@ test("staff bring a kept copy back; the copy it replaces is kept too, and an ope
 });
 
 test("who may do what", async () => {
-  const lesson = "U2-L1";
+  const lesson = "MA-Y8-U2-L1";
   const id = (await post(teacher, "/api/lesson/copies", { student: "satest001", lesson })).json.kept[0].id;
   const no = async (who, path, body, status, error) => {
     const r = await post(who, path, body);
@@ -163,12 +163,12 @@ test("who may do what", async () => {
   await no(teacher, "/api/lesson/recover", { student: "satest003", lesson, id }, 404, "no-copy"); // someone else's copy
   await no(teacher, "/api/lesson/recover", { student: "satest001", lesson, id: "x" }, 404, "no-copy");
   await no(me, "/api/lesson/save", { lesson: "../x", state: "{}" }, 400, "lesson");
-  assert.equal((await t.request("/api/lesson/save?lesson=U1-L1&state=x", { token: me })).status, 405, "a save must be a POST");
+  assert.equal((await t.request("/api/lesson/save?lesson=MA-Y8-U1-L1&state=x", { token: me })).status, 405, "a save must be a POST");
   assert.equal((await t.request("/api/lesson/load", { body: { lesson } })).status, 401);
 });
 
 test("a class change moves the right to bring work back with the student", async () => {
-  const q = { student: "satest003", lesson: "U2-L1" };
+  const q = { student: "satest003", lesson: "MA-Y8-U2-L1" };
   assert.equal((await post(teacher, "/api/lesson/copies", q)).status, 200);
   await t.admin.query("update enrolments set until_at = now() where student_id = 'satest003' and until_at is null");
   await t.admin.query("insert into enrolments (school_id, student_id, class_id, name_then, from_at) values ('testa', 'satest003', $1, 'x', now())", [t.data.a.classes.c7.id]);
@@ -179,7 +179,7 @@ test("a class change moves the right to bring work back with the student", async
 const big = (s) => s + "x".repeat(1_200_000);
 
 test("work over 1 MB goes to the school's own folder, comes back whole, and old files are tidied only when replaced", async () => {
-  const lesson = "U3-L1", dir = `testa/saves/satest001/${lesson}/`;
+  const lesson = "MA-Y8-U3-L1", dir = `testa/saves/satest001/${lesson}/`;
   assert.equal((await save(me, lesson, big("one "), { base: 0 })).saved, true);
   assert.equal((await save(me, lesson, big("two "), { base: 1 })).saved, true);
   assert.equal(textOf(await load(me, lesson)), big("two "));
@@ -207,7 +207,7 @@ test("work over 1 MB goes to the school's own folder, comes back whole, and old 
 });
 
 test("if the file can't be stored, the save fails and the last saved work is untouched", async () => {
-  const lesson = "U3-L2";
+  const lesson = "MA-Y8-U3-L2";
   await save(me, lesson, "safe", { base: 0 });
   const { buildApp } = await import("../src/app.js");
   const { auth, invoke } = await import("./harness.js");
@@ -225,7 +225,7 @@ test("if the file can't be stored, the save fails and the last saved work is unt
 });
 
 test("eight devices saving at the same instant from the same copy: exactly one is saved, the other seven are kept", async () => {
-  const lesson = "U3-L3";
+  const lesson = "MA-Y8-U3-L3";
   for (let round = 0; round < 6; round++) {
     const base = round; // each round starts from the last round's saved copy
     const all = await Promise.all(Array.from({ length: 8 }, (_, i) => save(me, lesson, `r${round} d${i}`, { base, page: page(`r${round}d${i}`), seq: 1 })));
@@ -245,7 +245,7 @@ for (const seed of RUNS) {
   test(`no work is ever lost, whatever order things arrive in (run ${seed})`, async () => {
     let s = seed * 7919;
     const rnd = (n) => { s = (s * 1103515245 + 12345) & 0x7fffffff; return (s >> 8) % n; };
-    const lesson = `U9-L${seed}`;
+    const lesson = `MA-Y8-U9-L${seed}`;
     const pages = [];
     const sent = new Set();
     let n = 0, reloads = 0;
@@ -310,19 +310,19 @@ test("those runs covered every case, many times", (c) => {
 });
 
 test("deleting a student, then a school, removes their files and nobody else's", async () => {
-  await save(other, "U3-L1", big("keep "), { base: 0 });
-  await save(bStudent, "U3-L1", big("b "), { base: 0 });
+  await save(other, "MA-Y8-U3-L1", big("keep "), { base: 0 });
+  await save(bStudent, "MA-Y8-U3-L1", big("b "), { base: 0 });
   for (const p of ["testa/books/satest001/u1.html", "testa/handwriting/satest001/q.png", "testa/books/satest003/u1.html"]) await bucket.file(p).save("made up", { resumable: false });
   assert.ok((await paths("testa/saves/satest001/")).length > 0);
   await t.admin.query("delete from students where id = 'satest001'");
   await files.deleteStudentFiles("testa", "satest001");
   assert.deepEqual((await paths()).filter((p) => p.includes("satest001")), []);
   assert.equal((await rows("select count(*)::int as n from lesson_save_backups where student_id = 'satest001'"))[0].n > 0, false);
-  assert.equal(textOf(await load(other, "U3-L1")), big("keep "));
+  assert.equal(textOf(await load(other, "MA-Y8-U3-L1")), big("keep "));
   assert.ok((await paths()).includes("testa/books/satest003/u1.html"));
   await files.deleteSchoolFiles("testa");
   assert.deepEqual((await paths()).filter((p) => p.startsWith("testa/")), []);
-  assert.equal(textOf(await load(bStudent, "U3-L1")), big("b "));
+  assert.equal(textOf(await load(bStudent, "MA-Y8-U3-L1")), big("b "));
   await assert.rejects(files.deleteStudentFiles("testa", ""), /Which student/);
   await assert.rejects(files.deleteSchoolFiles(""), /Which school/);
   await assert.rejects(files.getSave("testa", "testb/saves/x.json"), /outside the school/);

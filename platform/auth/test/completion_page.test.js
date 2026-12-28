@@ -15,7 +15,7 @@ const DIST = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..",
 const LESSONS = ["u1-l4", "u5-l8"]; // most lessons' shape; and the one with 6 red practice questions, one of them marked by the page
 let browser, pages, parts;
 before(async () => {
-  parts = Object.fromEntries((await readLessons({ only: LESSONS })).lessons.map((l) => [l.id, l.content.parts]));
+  parts = Object.fromEntries((await readLessons({ only: LESSONS })).lessons.map((l) => [l.page, l.content.parts]));
   const { chromium } = createRequire(import.meta.url)("playwright");
   browser = await chromium.launch();
   const files = JSON.parse(readFileSync(path.join(DIST, "manifest.json"), "utf8")).files;

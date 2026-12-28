@@ -9,6 +9,7 @@
 // page: which open page is taking the test, a random id the page makes. Every reply about a test has its state:
 //   running, paused, finished, stopped (with why), or elsewhere: another page has taken it over.
 import { Refused } from "./requests.js";
+import { UNIT } from "./lessonIds.js";
 import { lockStudent, settleChecks, recordTest } from "./checks.js";
 import { toClear } from "./gap.js";
 import { PLAN, LIMIT, CALCULATOR_YEAR, LEVEL_NAMES, lessonsFor, listedId, buildTest, planningPair } from "./testBuild.js";
@@ -25,7 +26,7 @@ const NEW_TEST = "Started a new test";
 const studentsOnly = (t) => { if (t.ctx.kind !== "student") throw new Refused(403, "students-only"); return t.ctx.personId; };
 export function unitId(v) {
   const id = typeof v === "string" ? v.trim().toUpperCase() : "";
-  if (!/^[A-Z0-9][A-Z0-9-]{0,39}$/.test(id)) throw new Refused(400, "unit");
+  if (!UNIT.test(id)) throw new Refused(400, "unit");
   return id;
 }
 export const testId = (v) => { if (typeof v !== "string" || !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(v)) throw new Refused(400, "test"); return v.toLowerCase(); };
@@ -41,15 +42,15 @@ async function about(db, id) {
     `select c.id, c.name, c.year_group as year, c.subject from class_students m join classes c on c.id = m.class_id join subjects s on s.id = c.subject
       where m.student_id = $1 order by s.place, m.joined desc, c.id`, [id])).rows;
   const named = Array.isArray(s.list) ? [...new Set(s.list.map(listedId).filter(Boolean))] : [];
-  const known = new Map((await db.query("select lesson_id, unit from lesson_info where lesson_id = any($1)", [named])).rows.map((r) => [r.lesson_id, r.unit]));
+  const known = new Map((await db.query("select lesson_id, unit from lesson_info where lesson_id = any($1) and version is not null", [named])).rows.map((r) => [r.lesson_id, r.unit]));
   // a unit has a test once questions from one of their lessons have been loaded
   const asked = new Map((await db.query("select distinct lesson_id, unit from test_questions where lesson_id = any($1)", [named])).rows.map((r) => [r.lesson_id, r.unit]));
-  const all = new Map((await db.query("select id, subject, title from units")).rows.map((u) => [u.id, u])), units = new Map();
+  const all = new Map((await db.query("select id, subject, title, place from units")).rows.map((u) => [u.id, u])), units = new Map();
   for (const c of classes.length ? classes : [null]) {
     for (const l of lessonsFor(s.list, c, known)) {
       const u = all.get(known.get(l) ?? asked.get(l));
       if (!u || (c && u.subject !== c.subject)) continue;
-      if (!units.has(u.id)) units.set(u.id, { unit: u.id, subject: u.subject, name: u.title || u.id, classId: c?.id ?? null, lessons: new Set() });
+      if (!units.has(u.id)) units.set(u.id, { unit: u.id, subject: u.subject, name: u.title || `Unit ${u.place}`, classId: c?.id ?? null, lessons: new Set() });
       units.get(u.id).lessons.add(l);
     }
   }

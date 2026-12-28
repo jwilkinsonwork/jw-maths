@@ -101,7 +101,7 @@ async function whoToAsk(db, cls, lessons) {
 const titles = async (db, lessons) => new Map((await db.query("select upper(id) as lesson, title from lessons where upper(id) = any($1)", [lessons])).rows.map((r) => [r.lesson, r.title]));
 
 // Staff: { cls } -> { cls, may (change it), asks: [{ lesson, title, taughtAt, due, students: [{ id, name }] }] }, newest first: the lessons that
-// were taught (by more than the teacher's own tap) and still have students who never opened them, whom nobody has marked ("3 students never opened U5-L3. Who
+// were taught (by more than the teacher's own tap) and still have students who never opened them, whom nobody has marked ("3 students never opened MA-Y8-U5-L3. Who
 // was absent?"). A lesson stays until every one of them is marked, or has opened it.
 export async function classView(t) {
   const { db } = t, cls = await classToRead(t, t.input.cls);
