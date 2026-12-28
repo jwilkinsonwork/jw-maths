@@ -149,6 +149,19 @@ A made-up class of 30, everyone writing and scrolling without stopping, through 
 - *Measured again once 4a was built,* one notepad with the teacher and student both writing, 8 a second: 12.6 writes a second and 4.4 KB a second downloaded, against 12.5 and 3.7 here. That's under £1 more a year for each school.
 - *Measured again once 4b was built,* everyone writing: 20 writes a second and 16.5 KB a second downloaded, against 20 and 13.6 here. With one opened large, 27 and 18.8, against 26 and 15.0. That's about £7 more a year for each school, and 29 classes at once for each database instead of 30.
 - *New in 4b:* when nobody is doing anything, each page still says "still here" every 1.5 seconds: 20 small writes a second and 5.9 KB a second for the class. That's about £12 a year for each school if classes are quiet for half of the time. It wasn't in the figures here.
+- *Measured again once 4c was built,* with the board code itself on 31 pages:
+
+  | A shared board | Writes a second | Downloaded by the whole class |
+  |---|---|---|
+  | The teacher writing, 30 watching | 27 | 55.7 KB/s |
+  | "I do, you do", all writing, one student's opened | 34 | 35.5 |
+  | "Work together", all 30 writing, and the teacher | 31 | 429 |
+  | "Work together", 5 writing, and the teacher | 43 | 211 |
+  | Nobody writing | 20 | 8.2 |
+
+  - The students stay within their 20 a second. The teacher's pen (about 8) and "still here" from each student who isn't writing (up to 20) come on top, and weren't in the figures here.
+  - **That's about £46 more a year for each school,** which makes the total about £320 instead of £252: £11 for the teacher's board, £21 for a board everyone writes on (the teacher is now counted too), and £14 for quiet times.
+  - **About 22 classes at once for each database,** if every one of them had a few students writing together on a board. That's when a lesson needs the most writes: 43 a second with 5 writing, and about 46 with 3 (a sum, not measured). 29 is still right for Live screens. If a teacher's page kept Live screens going behind an open board it would be 18, so the page closes them while a board is up.
 - *Assumed:* 30 classes, 3 live lessons a week, 39 weeks. In each lesson: Live screens open for 25 minutes, one student open for 10, the teacher's board 15, one notepad 10, a board everyone writes on 5. Everyone writing half of that time. £0.80 to the dollar. Check-ins and Google's free allowance aren't counted.
 - **The shared board is £159 of it,** from only 5 minutes a lesson. Few classes will have all 30 writing in every lesson, so the real figure should be lower.
 - Change any assumption in `measure/sums.js`.
