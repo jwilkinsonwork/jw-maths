@@ -35,7 +35,7 @@ Today's live sign-in (Code.gs) and the root `firebase.json` are untouched: this 
 - `src/marking.js`: teachers' marking on notepads, and ✓ and ✗ on exit tickets; `src/leaving.js`: leaving the lesson (step 5, part 3c; below).
 - `src/files.js`: Cloud Storage, one folder per school. `storage.rules` closes it to everyone but server code.
 - `public/index.html`: a plain test page that works on the emulator only. Its wording is a placeholder.
-- `public/live.js`: joining a live lesson from a page, for the lesson pages to copy. `public/liveClass.js`: what the Live class shows, worked out from the live data (statuses, counts, alerts). `public/marking.js`: what a notepad's marking adds up to; the server uses it too. `public/leaving.js`: noticing that a student has left.
+- `public/live.js`: joining a live lesson from a page, for the lesson pages to copy. `public/liveClass.js`: what the Live class shows, worked out from the live data (statuses, counts, alerts). `public/marking.js`: what a notepad's marking adds up to; `public/ink.js`: writing that travels and is drawn as it's written (step 5, part 4a; below). The server uses both. `public/leaving.js`: noticing that a student has left.
 - `test/`: the tests below.
 
 ## Classes and subjects
@@ -260,8 +260,8 @@ Decisions: `platform/DECISIONS.md`, "25 Dec 2026: build step 5".
 
 | Request | Who | Sends | Gets |
 |---|---|---|---|
-| `POST /api/live/open` | student | `lesson`, `page` (a random id, new each time the page opens), `cls` (optional) | `live`: `{ database, path, until, me }`, or null with `why` (`no-class`, `unavailable`). Records "Opened lesson". A student in more than one class for the subject who hasn't said which gets `which-class` and `classes`; nothing is recorded until they do |
-| `POST /api/live/open` | teachers, leaders, the school admin | `lesson`, `classes` (those picked; none: their own) | `live`: `{ database, until, me }`; `classes`: `{ id, name, subject, may, shown, path, students }`, where `may` is `run` or `view`; `viewers`: ids and names, for "Ms Reed is viewing" |
+| `POST /api/live/open` | student | `lesson`, `page` (a random id, new each time the page opens), `cls` (optional) | `live`: `{ database, path, until, me, speeds }`, or null with `why` (`no-class`, `unavailable`). Records "Opened lesson". A student in more than one class for the subject who hasn't said which gets `which-class` and `classes`; nothing is recorded until they do |
+| `POST /api/live/open` | teachers, leaders, the school admin | `lesson`, `classes` (those picked; none: their own) | `live`: `{ database, until, me, speeds }`; `classes`: `{ id, name, subject, may, shown, path, students }`, where `may` is `run` or `view`; `viewers`: ids and names, for "Ms Reed is viewing" |
 | `POST /api/live/close` | student | `lesson`, `page` | `closed`, `minutes`. Records "Closed lesson" |
 | `POST /api/live/cant-connect` | student | `lesson` | `noted`. Their teachers see it in the Live view |
 | `POST /api/live/cant-connect` | staff | `classes` | `students`: today's students who can't connect, for a teacher whose own page can't either |
@@ -270,7 +270,7 @@ Decisions: `platform/DECISIONS.md`, "25 Dec 2026: build step 5".
 | `/api/live/settings`, `POST /api/live/settings/change` | the school admin (the first: any staff) | `values: { leaderWalk, offtab }` | as the completion settings |
 
 - **The live database's address and paths come from the server.** Pages never build them, so schools can be spread over several databases later.
-- **The layout** is at the top of `src/liveRules.js`: `schools/<school>/<day>/live/<class>/<lesson>/`, with `here`, `doing`, `blocked`, `students`, `class`, `to`, `viewing` and `screen`. Anything not named there is refused.
+- **The layout** is at the top of `src/liveRules.js`: `schools/<school>/<day>/live/<class>/<lesson>/`, with `here`, `doing`, `blocked`, `students`, `open`, `class`, `to`, `marking`, `viewing` and `screen`. Anything not named there is refused.
 - **`shown: true`** means they don't teach that class: a leader on a learning walk, or the school admin. The page must put their id in `viewing` first (`public/live.js` does). Until it's there, the rules let them see and change nothing.
 - **A pass is removed before the reply goes out** when a request changes someone's access. This happens in `schoolRequest`, for every POST, so step 6's screens have nothing to do for it.
 - If the live database doesn't answer within 3 seconds, the server leaves it alone for 30 seconds, so saving and handing in aren't slowed.
@@ -294,14 +294,14 @@ Decisions: `platform/DECISIONS.md`, "How part 3 works" under build step 5. The c
 - It's for a student whose page can't connect, and for a notepad or answers too long to send live. A leader, or the school admin in a class they don't teach, must be showing as viewing. The student's sign-in code is taken out of old saves.
 - **`doing/<student>/<page>`** is a check-in: today's `payload()` without the name, class and answers. Only what has changed is sent. The rules check every field's kind and size, and refuse any other.
 - **`here/<student>/<page>/at`** is the heartbeat, every 15 seconds as today. **For the load test (step 8):** that's 4 writes a minute for each student, plus their changes.
-- **Answers and notepads** are `{ at, data }`, up to 95,000 characters, or `{ at, long: true }` over that. The rules let staff read them one student at a time only.
+- **Answers** are `{ at, data }`, up to 95,000 characters, or `{ at, long: true }` over that. **Notepads** go as they're written (part 4a, below), with the same limit. The rules let staff read both one student at a time only.
 - **`joinLive` does the work:** reconnecting, sending again what was missed, a student who moves class, and swapping between the live copy and the saved one. `liveClass.js` turns what it gives into cards and alerts. Both are tested, so copy them rather than writing them again.
 
 **What the lesson pages need** (lessons chat; for the new platform's pages, nothing on today's)
-- Student pages: give `joinLive` a `checkIn` function that returns what `payload()` returns now. Call `changed()` where the page calls `beatSoon()`, `answers(all)` when an answer changes, and `notepad(place, give, label)` where it sends a notepad.
+- Student pages: give `joinLive` a `checkIn` function that returns what `payload()` returns now. Call `changed()` where the page calls `beatSoon()`, `answers(all)` when an answer changes, and `notepad(place, give, label)` where it sends a notepad (and the pen: part 4a, below).
 - `give` returns the notepad as it's sent today, with `set`, but **not cut to 95,000 characters**. A cut one can't be opened.
 - When `on("cant-connect")` is called, "Ask my teacher" tells the student to put their hand up.
-- Teacher's page: use `studentsOf`, `countsOf` (with `blocked` for the "Live blocked" count), `alertsOf` and `viewersOf`. Open a student's work with `look()` or `notepads()`, and say "may be a little behind" when it comes back `saved`.
+- Teacher's page: use `studentsOf`, `countsOf` (with `blocked` for the "Live blocked" count), `alertsOf` and `viewersOf`. Open a student's work with `look()` (and `close()` it), or `notepads()`, and say "may be a little behind" when it comes back `saved`.
 - **Escape everything that comes from a student's page before showing it.** It's text they could have changed.
 
 ## The Live class: the controls (step 5, part 3b)
@@ -350,7 +350,7 @@ Decisions: `platform/DECISIONS.md`, "Part 3c".
 `/lesson/load` also gives `marking` and `leaving`; `/lesson/save` gives `leaving`.
 
 **How marking is saved**
-- The teacher's page writes to `marking/<student>/<notepad>/<staff id>` in the live lesson, and to `unsaved/...` in the same write. **The rules refuse one without the other,** so nothing can be written that isn't on the list of what's still to save.
+- The teacher's page writes to `marking/<student>/<notepad>/<staff id>` in the live lesson as they write (part 4a, below), and to `unsaved/...` in the same write, every time. **The rules refuse one without the other,** so nothing can be written that isn't on the list of what's still to save.
 - About 2 seconds later, or at once for ✓, ✗ and Finished, the page asks for it to be saved. Every minute `saveMarking` saves whatever is still on the list. It comes off only once it's in PostgreSQL, and only if nothing has been written on it since.
 - **At midnight** anything still on the list is copied to `kept/...` before the day is cleared. `saveMarking` saves it from there when the database is back.
 - An older copy never replaces a newer one. For ✓ and ✗ the time is when it was pressed; for writing, when it arrived.
@@ -363,10 +363,34 @@ Decisions: `platform/DECISIONS.md`, "Part 3c".
 **What the lesson pages need** (lessons chat; for the new platform's pages, nothing on today's)
 - Student pages: `on("marking", { place, label, fb })` is today's `got()`: put `fb` in `state.npFb[place]`. It has the ✓ or ✗ stamp on it, so `exVerdict` works as now. Call `joined.fromLoad(reply)` after loading, and send `marked: joined.marked()` with every save.
 - Stop sending the marking anywhere else (`fb`, `rtFb`, `pullFeedback`), and stop making the PDF.
-- Teacher's page: `joined.mark({ cls, student, notepad, label }, tell)` replaces `npTeacherOne`'s sending and `openExitMark`'s. Draw `others` as they are, and let the pen and the rubber change only `mine`. Show `say`. If `write()` gives `false`, undo that stroke.
+- Teacher's page: `joined.mark({ cls, student, notepad, label }, tell)` replaces `npTeacherOne`'s sending and `openExitMark`'s. Draw `others` as they are, and let the pen and the rubber change only `mine`. Show `say`, with an icon beside it in place of today's dot and tick. If `write()` gives `false`, undo that stroke.
 - `verdict("wrong")` fails with `why: "not-handed-in"` and `say`, the question to ask. If the answer is yes, call it again with `{ anyway: true }`.
 - **Leaving:** use `watchLeaving` in `public/leaving.js` in place of `OFF`. Give it every reply to load and save (`heed`). While `on(true)`, show `NOTICE` on the lesson.
 - **For step 6's screens:** the switch (`offtab`, in `/live/settings`) and the list. `lid` is shown apart and not counted, as today.
+
+## Writing as it's written (step 5, part 4a)
+Decisions: `platform/DECISIONS.md`, "Pen strokes use two speeds" and "How part 4a works". Notepads and marking use it now. Live screens (4b) and boards (4c) will use the same code.
+
+- **Two speeds,** from `/live/open` as `speeds: { near, far }`, in milliseconds. `near` is 125 (8 a second), for what somebody is watching. `far` is 1,500, for everything else (nothing uses it until 4b). They come from `schools.live_near` and `live_every_ms` (migration `0024`), which only the company console can change: 4 to 10 a second, and every 1 to 3 seconds.
+- **While a teacher has a student's notepad open,** their page says so in `open/<student>/<staff>/<look>`. The student's page then sends that notepad near real time, starting with whatever it hadn't sent. The entry goes when the notepad is closed or the teacher's page drops, and runs out after 2½ minutes if neither is noticed.
+- **While nobody has it open,** a notepad goes 1.8 seconds after the student stops, as today.
+- **Marking always goes near real time,** because the teacher has the notepad open.
+- **What's sent** (`public/ink.js`): the whole page once, then pieces holding only what's new. The top of that file has the format. A piece carries the time of each point. It names the page it adds to, and the rules refuse it on any other.
+- **If a piece is refused,** the whole page goes next. Two pages of one student's with the same notepad open put themselves right this way.
+- **Drawing it:** strokes are played back at the speed they were written, about a quarter of a second behind. Nothing is guessed. After a break in the wifi, what's missing is drawn at once.
+- **Joining late or reconnecting** gives the page as it is now, with the stroke being drawn so far, and then what follows.
+- **The server** puts the pieces together (`inOne` in `src/live.js`) before it saves marking, so what's in PostgreSQL is the same as before.
+
+**What the lesson pages need** (lessons chat; for the new platform's pages, nothing on today's)
+- Student pages:
+  - call `notepad(place, give, label)` **when a notepad is opened** as well as after each change, or a teacher who opens it won't see the strokes as they're drawn;
+  - where `RTS.stroke(key, cur)` is now, call `pen(key, cur)`, and `pen(key)` when the pen lifts. Do that in the same go as adding the stroke and calling `notepad()`;
+  - while a notepad is open, `const theirs = joined.writingOn(place)`, and draw what `theirs.frame(performance.now())` gives. `close()` it with the notepad. `on("marking")` still comes, once each stroke is finished: it's what goes in `state.npFb`.
+- Teacher's page:
+  - `look()` gives `{ frame, close }`. Draw the student's page from `frame()`. `tell` still comes, once each stroke is finished;
+  - `mark()` also gives `pen(line)`, used in the same way, and `frame()` for what other teachers write.
+- **Drawing with `frame()`:** call it on each frame of the screen. `changed: "all"` means clear and draw everything (`page` or `s` and `w`, then the line being drawn). `"ink"` means draw only `fresh` on top. `null` means nothing. Don't change what it gives.
+- Take out today's Smoothness settings, pen buffer and catching-up code for notepads: this replaces them.
 
 ## Taught and absent (step 5, part 2)
 Decisions: `platform/DECISIONS.md`, "How part 2 works" under build step 5. The screens and their wording come later (step 6).
@@ -509,6 +533,16 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm run smoke
   - Leaders, students, parents, other teachers and other schools can't write, change, remove or save any. Nobody can write marking that isn't on the list of what's still to save.
   - The once-a-minute job: one problem doesn't stop the rest, and an older copy never replaces a newer one.
   - A ✓ or ✗ changed or rubbed out (`marks_undone.test.js` too): Secure or Improving again, with the score, history and level; Mind the Gap as far on as they'd got; and a lesson that only the mark made complete is Incomplete again. The same for 3,000 made-up topics and 3,000 made-up Mind the Gap rows, with marks going on and off at random.
+- **Writing as it's written** (`ink`, `live_ink`, `live_rules`, all `.test.js`), with today's real pen.
+  - 200 made-up lessons of drawing, rubbing out, undoing, typing and marking: everyone else's page is exactly the same as the writer's, whoever opens it and whenever.
+  - Every point is drawn in order, never early, at the speed it was written, and about a quarter of a second behind. On uneven wifi a stroke never jumps: it catches up between strokes.
+  - Both ways at once, on real pages with the real rules: never more than 8 sendings a second, and the student and the teacher each see the other's line while it's still being drawn.
+  - The wifi drops part-way through a stroke, for the student and then for the teacher: nothing is lost, doubled or out of order.
+  - Joining late, part-way through a stroke; a refresh; two teachers at once; the same notepad open twice; moving class; a teacher's page that goes without closing.
+  - Marking that's still in pieces at midnight is saved in the morning, all of it.
+  - No student can write on another student's page, or on any marking. No leader can mark. Nobody can say they have a notepad open in someone else's name, or for a class they can't see.
+  - A page that has been tampered with is never drawn, and does no harm.
+  - No school login can change the speeds.
 - **Leaving the lesson** (`leaving`, `leaving_page`, both `.test.js`).
   - Side by side with today's: 40 days of made-up trips in the real `Code.gs`, and 300 made-up mornings on the real lesson page's code, come out the same.
   - J's case: a Chromebook 20 minutes fast. A lost reply: recorded once. Only the school admin can switch it on.
@@ -576,6 +610,7 @@ The set is **Lucide** (J, 28 Dec 2026). Decisions: `platform/DECISIONS.md`, "Dec
   - marking a notepad, marking exit tickets, the switch for recording leaving and its list (part 3c);
   - J's requirements for every screen (three ways of using it, phones, accessibility and SEND, line icons): `platform/DECISIONS.md`, "Requirements for later steps".
 - **Step 7:**
+  - the live speeds for a school (`schools.live_near` and `live_every_ms`), and who can change them: only J (part 4a);
   - exporting everything held about one student, files included;
   - the console's lock-clearing screen;
   - console changes that end access (switching a school off, or `leaderWalk` for every school) take live passes away within a minute, because `consoleRequest` doesn't do it itself;

@@ -7,6 +7,7 @@ import * as fb from "firebase/database";
 import { counter, TLS } from "./count.js";
 import { writing, between, PEN, scrolling } from "./writing.js";
 import { pack } from "./wire.js";
+import { inkWriter } from "../public/ink.js";
 
 const PORT = Number((process.env.FIREBASE_DATABASE_EMULATOR_HOST || "127.0.0.1:9000").split(":")[1]);
 delete process.env.FIREBASE_DATABASE_EMULATOR_HOST; // or Firebase's library goes straight there, past the counter
@@ -53,6 +54,23 @@ function batched(c, i, { path = "ink", scroll = "now", pen = pens[i], timing = t
   };
 }
 
+// as it was built (part 4a): public/ink.js, at the places in the live database that live.js uses. where: the notepad. stamp: also written each time
+function built(c, i, { where, stamp, pen = pens[i] }) {
+  const page = { s: [] }; let clock = 0, cur = null, first = true; const w = inkWriter({ now: () => clock });
+  return (a, b) => {
+    let changed = first; first = false;
+    for (const p of between(pen, a, b)) {
+      const pts = p.s.pts; cur ||= { c: p.s.c, w: p.s.w, p: [], q: [] };
+      for (let k = p.from; k < p.to; k++) { cur.p.push(pts[4 * k], pts[4 * k + 1]); cur.q.push(pts[4 * k + 2]); w.pen(cur, pts[4 * k + 3]); }
+      if (p.ended) { page.s.push(PEN.tidy(cur)); w.pen(null); cur = null; changed = true; }
+    }
+    clock = b;
+    const x = w.next(() => page, { changed }); if (!x) return;
+    const at = fb.serverTimestamp(), [to, v] = x.d ? [`${where}/more/${x.id}/${x.n}`, { at, d: x.d }] : [where, { id: x.id, at, data: x.data }];
+    if (stamp) c.update("", { [to]: v, [stamp]: at }); else c.set(to, v);
+  };
+}
+
 // runs a scene. people: [{ c, every, tick }]
 async function scene(name, make) {
   await fetch(`http://127.0.0.1:${PORT}/.json?ns=${NS}`, { method: "DELETE" });
@@ -91,6 +109,7 @@ const SCENES = {
   "the teacher's board to 30, 16 a second": (x) => oneToMany(x, hz(16)),
   "one notepad, teacher and student both writing, 4 a second": ({ kids, teacher }) => { teacher.hear(`ink/${student(0)}`); kids[0].hear(`ink/${student(30)}`); return [{ every: hz(4), tick: batched(kids[0], 0, { scroll: "now" }) }, { every: hz(4), tick: batched(teacher, 30, { scroll: false }) }]; },
   "one notepad, teacher and student both writing, 8 a second": ({ kids, teacher }) => { teacher.hear(`ink/${student(0)}`); kids[0].hear(`ink/${student(30)}`); return [{ every: hz(8), tick: batched(kids[0], 0, { scroll: "now" }) }, { every: hz(8), tick: batched(teacher, 30, { scroll: false }) }]; },
+  "as built: one notepad, teacher and student both writing, 8 a second": ({ kids, teacher }) => { const his = `students/${student(0)}/notepad/tp-gold-1`, marks = `marking/${student(0)}/tp-gold-1/${student(30)}/ink`; teacher.hear(his); kids[0].hear(marks); return [{ every: hz(8), tick: built(kids[0], 0, { where: his }) }, { every: hz(8), tick: built(teacher, 30, { where: marks, stamp: `unsaved/${student(0)}/tp-gold-1` }) }]; },
   "a board all 30 write on, every 1.5 s": (x) => together(x, SLOW),
   "a board all 30 write on, once a second": (x) => together(x, 1000),
   "a board all 30 write on, 4 a second": (x) => together(x, hz(4)),

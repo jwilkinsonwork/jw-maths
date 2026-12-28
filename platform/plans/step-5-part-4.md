@@ -146,6 +146,7 @@ A made-up class of 30, everyone writing and scrolling without stopping, through 
 | 4 a second, with no ceiling on a shared board | 566 | £453 |
 | Today's speeds | 3,131 | £2,505 |
 
+- *Measured again once 4a was built,* one notepad with the teacher and student both writing, 8 a second: 12.6 writes a second and 4.4 KB a second downloaded, against 12.5 and 3.7 here. That's under £1 more a year for each school.
 - *Assumed:* 30 classes, 3 live lessons a week, 39 weeks. In each lesson: Live screens open for 25 minutes, one student open for 10, the teacher's board 15, one notepad 10, a board everyone writes on 5. Everyone writing half of that time. £0.80 to the dollar. Check-ins and Google's free allowance aren't counted.
 - **The shared board is £159 of it,** from only 5 minutes a lesson. Few classes will have all 30 writing in every lesson, so the real figure should be lower.
 - Change any assumption in `measure/sums.js`.

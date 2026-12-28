@@ -460,7 +460,7 @@ Firebase Realtime Database in Belgium, tested on emulators only. Today's `jw-mat
   About £230 to £250 a year for each school's downloads. These are worst cases. Check-ins and answers also use some of the limit, and the load test (step 8) will measure it. Everything measured, and what was assumed, is in `platform/plans/step-5-part-4.md`.
 
 **Decided for part 4, before it's built** (J, 28 Dec 2026)
-- **An open notepad counts as watched.** While a teacher has a student's notepad open, both directions are near real time: the student's writing reaches the teacher, and the teacher's marking and feedback reach the student, as they write. (Parts 3a and 3c don't do this yet: a student's notepad is sent 1.8 seconds after they stop, and marking at most 2.5 times a second. Part 4 brings both in line.)
+- **An open notepad counts as watched.** While a teacher has a student's notepad open, both directions are near real time: the student's writing reaches the teacher, and the teacher's marking and feedback reach the student, as they write. (Built in 4a. Before it, a student's notepad was sent 1.8 seconds after they stopped, and marking at most 2.5 times a second.)
 - **Smooth movement on Live screens.** Everything is played back as it happened, slightly behind, and nothing is predicted.
   - *Scrolling and position on the page:* **the student's real path is played back,** in the thumbnails and when they're opened large. This replaces J's first decision the same day, dead reckoning. Measured against it, dead reckoning went past the right place in about 1 scroll in 5. The thumbnail is about 1.7 seconds behind.
   - *Pen strokes:* timed replay, like today's pen buffer. A stroke carries the time of each point, and the receiving screen redraws it at the speed it was written.
@@ -498,6 +498,17 @@ Firebase Realtime Database in Belgium, tested on emulators only. Today's `jw-mat
 15. **Icons: Lucide,** with its licence text kept with the code.
 
 It's built in four pull requests: 4a pen strokes, 4b Live screens, 4c shared boards, 4d saved boards and showing work.
+
+**How part 4a works: pen strokes** (built 28 Dec 2026; details in `platform/auth/README.md`, "Writing as it's written")
+- Writing is sent as the whole page once, then as small pieces holding only what's new, with the time of each point. The receiving screen plays it back at the speed it was written, about a quarter of a second behind.
+- When a teacher opens a student's notepad, the student's page is told and starts sending near real time, both ways, until it's closed. When nobody has it open, it's sent 1.8 seconds after the student stops, as today.
+- Joining late, refreshing or losing the wifi gives the page as it is now, then what follows. Nothing is lost or doubled.
+- The speeds come from the server for each school. No school login can change them. The screen for J to do it is step 7.
+- What's saved in PostgreSQL hasn't changed.
+- **Assumed, for J to confirm:**
+  - A notepad opened by a leader on a learning walk, or by a school admin who's shown as viewing, counts as watched too. They see it as it's drawn. A leader still can't mark.
+  - Marking is always sent near real time, even if the student has moved on to another question.
+  - "● Live on their screen" and "✓ Finished" lose their dot and tick. The screens put a Lucide icon there instead. "✓ Correct" and "✗ Not yet" on the student's page stay: they're marks, not decoration.
 
 **How part 1 works** (agreed with J as 4 questions, 25 Dec 2026, with J's changes to the plan)
 1. **Who opens the live view.** Teachers see their own classes. The school admin sees any class.
