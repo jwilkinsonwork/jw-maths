@@ -15,6 +15,7 @@ create table saved_boards (
   saved_by_staff_id uuid,
   read_at           timestamptz not null,
   finished          boolean not null default false,
+  empty             boolean not null,
   keep_until        date not null,
   created_at        timestamptz not null default now(),
   unique (school_id, id),
@@ -29,6 +30,7 @@ comment on column saved_boards.board is 'Its id in the live lesson, so that savi
 comment on column saved_boards.slide is 'The slide it was started from, if it was: the lesson shows it behind the board.';
 comment on column saved_boards.read_at is 'When this copy was read from the live lesson. An older copy never replaces a newer one.';
 comment on column saved_boards.finished is 'The board had ended, so this copy is all of it. Until then the once-a-minute check has it on its list.';
+comment on column saved_boards.empty is 'Nothing was on it when this copy was read. Students aren''t shown it, and it goes if there''s still nothing when it ends.';
 comment on column saved_boards.keep_until is 'The last day it can be opened: 31 August at the end of the school year it was made in.';
 
 create table saved_board_ink (
@@ -38,7 +40,7 @@ create table saved_board_ink (
   place          smallint not null,
   staff_id       uuid,
   student_id     text,
-  ink            text not null check (length(ink) <= 98000),
+  ink            text not null check (length(ink) <= 200000),
   created_at     timestamptz not null default now(),
   unique (saved_board_id, place),
   check (staff_id is null or student_id is null),

@@ -112,6 +112,7 @@ test("only the teacher starts, changes and ends a board. Not a student, a leader
   const start = (x, b = "board002", more = {}) => ({ [at("cls/a", b)]: c8, [at("about", b)]: { by: me(x), at: NOW, mode: "copy", ...more }, [at("who/satest001", b)]: { cls: c8, at: NOW }, [lesson(`boards/${b}`)]: { by: me(x), at: NOW }, [lesson("to/satest001/board")]: { id: b, at: NOW } });
   const cases = {
     "start a board for one student": (x) => start(x), "start one for the class": (x) => ({ ...start(x, "board002", { all: true, bg: "wedo", title: "Shares" }), [lesson("class/board")]: { id: "board002", at: NOW } }),
+    "say that it's only for one student": (x) => ({ ...start(x, "board002", { one: true }), [lesson("boards/board002")]: { by: me(x), at: NOW, one: true } }), "and that it isn't any more": () => ({ [at("about/one")]: null, [lesson(`boards/${B}/one`)]: null }),
     "add Cy": () => ({ [at("who/satest003")]: { cls: c8, at: NOW }, [lesson("to/satest003/board")]: { id: B, at: NOW } }), "take Ada off": () => ({ [at("who/satest001/off")]: true, [at("who/satest001/up")]: false, [lesson("to/satest001/board")]: { id: B, off: true, at: NOW } }),
     "call Ada up": () => ({ [at("who/satest001/up")]: NOW }), "send Ada back": () => ({ [at("who/satest001/up")]: false }), "change how it works": () => ({ [at("about/mode")]: "collab" }),
     "clear Ada's writing": () => ({ [at("who/satest001/wiped")]: NOW, [at("s/satest001")]: null }), "end it": () => ({ [at("about/ended")]: NOW, [lesson("boards/board001/ended")]: NOW, [lesson("to/satest001/board")]: null }),
@@ -194,7 +195,7 @@ test("a board with two classes: only someone who has the controls for both can w
 test("only what each place should hold, and by the database's own clock", async () => {
   const bad = {
     [`t/${p.teacher.id}`]: [ink("x".repeat(95_001)), { id: "aaaa11", at: 1, data: "A" }, { id: "aaaa11", at: NOW }, { ...ink(), more: 1 }, { ...ink(), final: true }, "A", { id: "aaaa11", at: NOW, long: true }], [`t/${p.teacher.id}/more/aaaa11/1`]: [piece("x".repeat(4001)), { at: 1, d: "A" }, "A"], [`t/${p.teacher.id}/more/bbbb22/0`]: [piece()],
-    "about/mode": ["both", 1, null], "about/bg": ["x".repeat(41), 1], "about/title": ["x".repeat(61)], "about/all": [false, "yes"], "about/ended": [5, true], "about/more": [1],
+    "about/mode": ["both", 1, null], "about/bg": ["x".repeat(41), 1], "about/title": ["x".repeat(61)], "about/all": [false, "yes"], "about/one": [false, "yes", 1], "about/ended": [5, true], "about/more": [1],
     "who/satest001": [true, { at: NOW }, { cls: c8 }, { cls: c8, at: NOW, name: "Ada" }], "who/satest001/up": [5, true, "now"], "who/satest001/off": ["yes"], "who/satest001/wiped": [5, true],
     [`on/${p.teacher.id}`]: [{ at: 1 }, true, { at: NOW, hidden: "yes" }, { at: NOW, name: "x" }], "eyes/test-look-0009": [{ at: NOW }, { by: p.teacher.id, at: 1 }], "eyes/x": [{ by: p.teacher.id, at: NOW }], "more": [1], "s/satest001/more": [1],
   };

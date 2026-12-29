@@ -22,7 +22,7 @@ async function as(kind, person, fn, school = A) {
 }
 // [the board, how many people's writing on it]
 const sees = async () => [await count(db.app, `select count(*) as n from saved_boards where id = '${one.id}'`), await count(db.app, `select count(*) as n from saved_board_ink where saved_board_id = '${one.id}'`)];
-const NEW = "insert into saved_boards (school_id, class_id, lesson_id, board, mode, started_at, read_at, keep_until) values ($1, $2, 'MA-Y8-U1-L1', $3, 'copy', now(), now(), '2027-08-31')";
+const NEW = "insert into saved_boards (school_id, class_id, lesson_id, board, mode, started_at, read_at, empty, keep_until) values ($1, $2, 'MA-Y8-U1-L1', $3, 'copy', now(), now(), false, '2027-08-31')";
 
 test("only the class's students and teachers can read one: no leader, school admin, parent, other class, or student who has moved", async () => {
   const { admin, leader, teacher } = db.data.a;

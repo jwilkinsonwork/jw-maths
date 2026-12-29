@@ -8,6 +8,7 @@ import { dayOf } from "./london.js";
 import { readInk } from "../public/ink.js";
 
 export const MANY = 500; // passes removed in one go
+const ON_BOARD = ["who", "here", "look", "p", "c", "s"]; // where a shared board has something of a student's
 
 // database(): the Admin SDK's handle. url: the address pages use. wait: how long to give one write or read. rest: once
 // it hasn't answered, how long to leave it alone, so that a problem there can't slow saving and handing in for everyone
@@ -61,6 +62,21 @@ export function makeLive({ database, url, wait = 3000, rest = 30_000 }) {
   // everything someone has in the live lessons they've been in that day: [the lesson's path]
   const placesOf = async (school, day, person) => Object.entries((await read(`${folder(school, day)}/places/${person}`)) || {})
     .flatMap(([cls, lessons]) => Object.keys(lessons).map((lesson) => lessonAt(school, day, cls, lesson)));
+
+  // A shared board a teacher has saved that hadn't ended then: which classes it's saved for, so that it can be saved again once it has. A class
+  // says "no" if somebody has deleted its copy since. x: { school, day, lesson, board }
+  const boardAt = (x) => `${folder(x.school, x.day)}/boards/${x.lesson}/${x.board}`, listOf = (x) => `${x.school}/${x.day}/${x.lesson}/${x.board}`;
+  const toSaveAt = (x) => `tosave/${listOf(x)}`, keptBoardAt = (x) => `keptboards/${listOf(x)}`;
+  const boardsIn = (v, school, day) => Object.entries(v || {}).flatMap(([lesson, boards]) => Object.entries(boards).map(([board, classes]) => ({ school, day, lesson, board, classes, at: Math.max(0, ...Object.values(classes).filter(Number.isFinite)) })));
+  // at midnight: the ones still on that list are kept aside until they're saved. Nobody can write on them any more
+  async function keepBoards(school, day) {
+    for (const x of boardsIn(await read(`tosave/${school}/${day}`), school, day)) {
+      const v = x.at ? await read(boardAt(x)) : null;
+      if (v === null) { await write({ [toSaveAt(x)]: null }); continue; }
+      await write({ [keptBoardAt(x)]: v }, 60_000);
+      if ((await read(toSaveAt(x))) === null) await write({ [keptBoardAt(x)]: null }); // it was saved in that moment
+    }
+  }
 
   // the shared boards a class has been on in that lesson today: [the board's path]. at: the lesson's path
   const boardsAt = async (at) => {
@@ -133,6 +149,21 @@ export function makeLive({ database, url, wait = 3000, rest = 30_000 }) {
       if (r.committed) await write({ [keptAt(x)]: null });
     },
 
+    // a shared board, all of it, or null. x: { school, day, lesson, board }
+    board: async (x) => (await read(boardAt(x))) ?? (await read(keptBoardAt(x))),
+    boardEnded: async (x) => (await read(`${boardAt(x)}/about/ended`)) !== null,
+    // the classes a board is to be saved for when it ends: { <class>: when it was asked for, or "no" }
+    boardList: async (x) => (await read(toSaveAt(x))) || {},
+    async saveBoardLater(x, classes, at) { await write(Object.fromEntries(classes.map((c) => [`${toSaveAt(x)}/${c}`, at]))); },
+    // every one of them, in every school: [{ school, day, lesson, board, classes, at }]
+    boardsToSave: async () => Object.entries((await read("tosave")) || {}).flatMap(([school, days]) => Object.entries(days).flatMap(([day, v]) => boardsIn(v, school, day))),
+    boardDone: (x) => write({ [toSaveAt(x)]: null, [keptBoardAt(x)]: null }),
+    // A class's saved boards for this lesson have changed: pages that have it open are told. gone: a board whose copy for this class has been deleted
+    async savedChanged({ school, cls, lesson, at, gone = null }) {
+      const day = dayOf(at);
+      await write({ [`days/${day}/${school}`]: true, [`${lessonAt(school, day, cls, lesson)}/class/saved`]: at, ...(gone ? { [`${toSaveAt({ school, day, lesson, board: gone })}/${cls}`]: "no" } : {}) });
+    },
+
     // whether this member of staff is shown as viewing the class's lesson now
     async isViewing({ school, cls, lesson, staff, at }) {
       return !!(await read(`${lessonAt(school, dayOf(at), cls, lesson)}/viewing/${staff}`));
@@ -152,7 +183,7 @@ export function makeLive({ database, url, wait = 3000, rest = 30_000 }) {
       if (Object.keys(out).length) await write(out);
     },
 
-    // everything from before today, in every school, but for marking that couldn't be saved. One school's failure doesn't stop the others, but is still reported
+    // everything from before today, in every school, but for marking and boards that are still to be saved. One school's failure doesn't stop the others, but is still reported
     async clearBefore(today) {
       const days = (await within(() => database().ref("days").orderByKey().endBefore(today).get())).val() || {};
       const cleared = [], failed = [];
@@ -161,6 +192,7 @@ export function makeLive({ database, url, wait = 3000, rest = 30_000 }) {
           try {
             await write({ [`${folder(school, day)}/pass`]: null }, 60_000);
             await keepUnsaved(school, day);
+            await keepBoards(school, day);
             await write({ [folder(school, day)]: null, [`days/${day}/${school}`]: null }, 60_000);
             cleared.push({ day, school });
           } catch (e) {
@@ -183,20 +215,21 @@ export function makeLive({ database, url, wait = 3000, rest = 30_000 }) {
         const places = await placesOf(school, day, student), boards = (await Promise.all(places.map(boardsAt))).flat();
         await write(Object.fromEntries([`${folder(school, day)}/pass/stu_${student}`, `${folder(school, day)}/places/${student}`,
           ...places.flatMap((at) => ["here", "doing", "blocked", "students", "to", "marking", "open"].map((what) => `${at}/${what}/${student}`)),
-          ...boards.flatMap((at) => ["who", "here", "look", "p", "c", "s"].map((what) => `${at}/${what}/${student}`))].map((at) => [at, null])));
+          ...boards.flatMap((at) => ON_BOARD.map((what) => `${at}/${what}/${student}`))].map((at) => [at, null])));
       }
-      await write({ [`unsaved/${school}/${student}`]: null, [`kept/${school}/${student}`]: null });
+      const kept = Object.entries((await read(`keptboards/${school}`)) || {}).flatMap(([day, lessons]) => Object.entries(lessons).flatMap(([lesson, boards]) => Object.keys(boards).map((board) => keptBoardAt({ school, day, lesson, board }))));
+      await write({ [`unsaved/${school}/${student}`]: null, [`kept/${school}/${student}`]: null, ...Object.fromEntries(kept.flatMap((at) => ON_BOARD.map((what) => [`${at}/${what}/${student}`, null]))) });
     },
     async deleteSchoolLive(school) {
       folder(school, "2000-01-01"); // a real school id
       const days = Object.keys((await read("days")) || {});
-      await write({ [`schools/${school}`]: null, [`unsaved/${school}`]: null, [`kept/${school}`]: null, ...Object.fromEntries(days.map((day) => [`days/${day}/${school}`, null])) });
+      await write({ ...Object.fromEntries(["schools", "unsaved", "kept", "tosave", "keptboards"].map((what) => [`${what}/${school}`, null])), ...Object.fromEntries(days.map((day) => [`days/${day}/${school}`, null])) });
     },
   };
 }
 
 // The nightly clearing (midnight in London): every pass and all live data from the days before, except marking that couldn't be
-// saved, which is kept until it is (marking.js, saveMissed). It needs nothing from PostgreSQL, and changes nothing there: "Opened lesson" and "Closed lesson" are in sign_ins.
+// saved and shared boards that a teacher saved but never closed, which are kept until they are (marking.js, saveMissed; boards.js, finishSaved). It needs nothing from PostgreSQL, and changes nothing there: "Opened lesson" and "Closed lesson" are in sign_ins.
 export const clearLive = ({ live, now = Date.now }) => live.clearBefore(dayOf(now()));
 
 // Removes the passes the database has marked, and any past their time. Run straight after a request that marked one, and

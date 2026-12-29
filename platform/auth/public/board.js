@@ -8,7 +8,8 @@
 //   layersOf        whose writing a screen shows, bottom to top
 //   sharing         how often each student sends, when several are writing on one board
 //   writingNow      "writing now", "has written", "nothing yet" and "closed it"
-//   boardsOf        the shared boards a class has open
+//   cleanWriting    somebody's writing, before the server saves it
+//   boardsOf        the shared boards a class has open. boardsToday: and those that have ended since midnight, which can still be saved
 //   pickFrom        who can be put on a board
 //   headingOf, viewLine, askTo, STATUS, LAG, MODES, PICK     the words. No icons in them: those are the page's own (Lucide)
 //
@@ -172,6 +173,18 @@ export function cleanObjects(list) {
   });
 }
 
+// One person's writing on a board, before it's saved: only what a board can draw. staff: a teacher's, with grids, tables and paper too
+export function cleanWriting(page, staff = false) {
+  const s = (Array.isArray(page?.s) ? page.s : []).flatMap((x) => {
+    if (!Array.isArray(x?.p) || x.p.length < 2 || !x.p.every(Number.isFinite)) return [];
+    const p = x.p.slice(0, x.p.length & ~1).map((v) => num(Math.round(2 * v) / 2, -WIDE, 2 * WIDE)), wide = Array.isArray(x.q) && 2 * x.q.length === p.length && x.q.every(Number.isFinite); // q: how wide the ink is at each point
+    return [{ c: /^#[0-9a-f]{6}$/i.test(x.c) ? x.c : "#111111", w: num(x.w, 1, 40, 4), p, ...(wide ? { q: x.q.map((v) => num(Math.round(v), 0, 100)) } : {}) }];
+  });
+  if (!staff) return { s };
+  const objs = cleanObjects(page?.objs), paper = PAPERS.some(([k]) => k === page?.paper?.is) && Number.isFinite(page.paper.at) ? { is: page.paper.is, at: page.paper.at } : null;
+  return { s, ...(objs.length ? { objs } : {}), ...(paper ? { paper } : {}) };
+}
+
 // ---------- whose writing is where ----------
 
 // have: the names of the layers there are. who: everyone on the board. me: a student's own id. view: the student whose board a teacher has
@@ -199,6 +212,9 @@ export const writingNow = ({ closed, wroteAt, has }, now) => (closed ? ["closed"
 // c: a class, as /live/open gave it. value: what's in it. -> [{ id, by, at, title, all, mine }], the newest first. me: this member of staff
 export const boardsOf = (value, me) => Object.entries(value?.boards || {}).filter(([, b]) => !b.ended).map(([id, b]) => ({ id, by: b.by, at: b.at, title: b.title ?? "", all: b.all === true, mine: b.by === me })).sort((a, b) => b.at - a.at);
 
+// Every board the class has been on today, for saving one after it has ended: [{ id, by, at, title, all, mine, ended }], the newest first. Not one
+// that was only ever for one student: those are never saved for the class
+export const boardsToday = (value, me) => Object.entries(value?.boards || {}).filter(([, b]) => !b.one).map(([id, b]) => ({ id, by: b.by, at: b.at, title: b.title ?? "", all: b.all === true, mine: b.by === me, ended: b.ended ?? null })).sort((a, b) => b.at - a.at);
 // Everyone in these classes who's in the lesson now, by name: classes: [{ c, value }]. on: those on the board already, who aren't listed.
 // -> [{ id, name, cls, can }]. can: false for "Live blocked", who are listed and can't be picked
 export const pickFrom = (classes, now, on = []) => classes.flatMap(({ c, value }) => studentsOf(c, value, now)).filter((s) => s.status !== "gone" && !on.includes(s.id))

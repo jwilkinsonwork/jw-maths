@@ -19,6 +19,7 @@ import * as liveLessons from "./liveLessons.js";
 import * as taught from "./taught.js";
 import * as attendance from "./attendance.js";
 import * as marking from "./marking.js";
+import * as boards from "./boards.js";
 import * as leaving from "./leaving.js";
 
 export function buildApp({ db, auth, files, live, config = {}, sleep, now }) {
@@ -90,6 +91,11 @@ export function buildApp({ db, auth, files, live, config = {}, sleep, now }) {
     "/live/connection": schoolRequest(school, liveLessons.connection, { post: true }),
     "/marking/save": schoolRequest(school, marking.save, { post: true }),
     "/marking/saved": schoolRequest(school, marking.saved),
+    "/board/save": schoolRequest(school, boards.save, { post: true }),
+    "/board/saved": schoolRequest(school, boards.saved),
+    "/board/open": schoolRequest(school, boards.open),
+    "/board/delete": schoolRequest(school, boards.remove, { post: true }),
+    "/board/always": schoolRequest(school, boards.always, { post: true }),
     "/live/settings": schoolRequest(school, settings.liveView),
     "/live/settings/change": schoolRequest(school, settings.liveChange, { post: true }),
   };
