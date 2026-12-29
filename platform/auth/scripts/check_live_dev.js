@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Two checks that the emulators can't do, on the testing project ks-learn-dev (build step 5, part 1):
-//   1. the live database refuses a forged sign-in;
+//   1. the live database refuses a forged sign-in, and its rules keep students' work and shared boards apart;
 //   2. Google runs the two scheduled jobs on time.
 //
 // J runs this in Google Cloud Shell, opened from the Firebase console, where Google's tools are already signed in as J:
@@ -45,6 +45,7 @@ const SECRETS = ["APP_DATABASE_URL", "COMPANY_DATABASE_URL"], STAND_IN = "postgr
 
 const SCHOOL = "livecheck", CLASS = "00000000-0000-4000-8000-000000000001", LESSON = "MA-Y8-U1-L1";
 const ONE = "scheck001", TWO = "scheck002"; // two made-up students
+const BOARD = "livecheck1", TEACHER = "00000000-0000-4000-8000-000000000002"; // a shared board they're both on, and whose it is
 
 const SERVICES = {
   firebase: "Firebase", firebasedatabase: "live database", identitytoolkit: "sign-in", apikeys: "API keys", iam: "accounts", iamcredentials: "accounts",
@@ -231,6 +232,9 @@ async function typedYes(question) {
 const b64 = (o) => Buffer.from(typeof o === "string" ? o : JSON.stringify(o)).toString("base64url");
 const unpack = (jwt) => jwt.split(".").slice(0, 2).map((p) => JSON.parse(Buffer.from(p, "base64url").toString("utf8")));
 
+const show = (rs) => rs.map((r, i) => `${i % 2 ? "write" : "read"} ${r.status}${r.problem ? ` "${r.problem}"` : ""}`).join(", ");
+const letIn = (rs) => rs.every((r) => r.status === 200), refused = (rs) => rs.every((r) => r.status === 401 || r.status === 403);
+
 // a real sign-in, as the server gives one to a student with a code
 async function signIn(student, key) {
   const now = Math.floor(Date.now() / 1000);
@@ -252,8 +256,6 @@ async function forgedSignIns(today, key, results) {
     "a real sign-in changed to say it's the other student": [`${b64(header)}.${b64(twos)}.${signature}`, TWO],
   };
   const tryBoth = async (token, student) => [await page("GET", answers(student), token), await page("PUT", answers(student), token, { data: "[2]", at: { ".sv": "timestamp" } })];
-  const show = (rs) => rs.map((r, i) => `${i ? "write" : "read"} ${r.status}${r.problem ? ` "${r.problem}"` : ""}`).join(", ");
-  const letIn = (rs) => rs.every((r) => r.status === 200), refused = (rs) => rs.every((r) => r.status === 401 || r.status === 403);
 
   // the real ones first: otherwise a refusal below would prove nothing
   for (const [token, student] of [[one, ONE], [two, TWO]]) {
@@ -267,6 +269,19 @@ async function forgedSignIns(today, key, results) {
     const rs = await tryBoth(token, student);
     results.push([refused(rs), `Forged sign-in, ${how}: ${refused(rs) ? "refused" : "NOT REFUSED"}. ${show(rs)}`]);
   }
+  await sharedBoard(today, one, results);
+}
+
+// The first student, on a board they're on with the second (step 5, parts 4c and 4d): "I do, you do", so neither may see the other's writing
+async function sharedBoard(today, one, results) {
+  const on = (where) => `schools/${SCHOOL}/${today}/boards/${LESSON}/${BOARD}/${where}`, writing = { id: "aaaa11", at: { ".sv": "timestamp" }, data: "A" }, list = `${SCHOOL}/${today}/${LESSON}/${BOARD}`;
+  const both = async (where, value = writing) => [await page("GET", where, one), await page("PUT", where, one, value)];
+  const own = [...await both(on(`s/${ONE}`)), await page("GET", on(`t/${TEACHER}`), one)];
+  results.push([letIn(own), `Shared board, their own writing, and reading the teacher's: ${letIn(own) ? "let in" : "NOT let in"}. ${show(own)}`]);
+  const others = [...await both(on(`s/${TWO}`)), await page("GET", on("s"), one), await page("PUT", on(`t/${TEACHER}`), one, writing)];
+  results.push([refused(others), `Shared board, another student's writing, and writing on the teacher's: ${refused(others) ? "refused" : "NOT REFUSED"}. ${show(others)}`]);
+  const lists = [...await both(`tosave/${list}/${CLASS}`, 5), ...await both(`keptboards/${list}`)];
+  results.push([refused(lists), `Boards waiting to be saved: ${refused(lists) ? "refused" : "NOT REFUSED"}. ${show(lists)}`]);
 }
 
 // ---------- check 2: the two jobs ----------
@@ -422,9 +437,11 @@ async function run({ account }, { db, off }, results) {
     [`schools/${SCHOOL}/${d}/live/${CLASS}/${LESSON}/students`]: Object.fromEntries([ONE, TWO].map((s) => [s, { answers: { data: "[1]", at: now } }])),
   });
   noData = false;
-  await owner("PATCH", "", { ...day(yesterday, lastMidnight(now)), ...day(today, nextMidnight(now)) });
+  const written = { id: "aaaa11", at: now, data: "A" };
+  await owner("PATCH", "", { ...day(yesterday, lastMidnight(now)), ...day(today, nextMidnight(now)),
+    [`schools/${SCHOOL}/${today}/boards/${LESSON}/${BOARD}`]: { about: { by: TEACHER, at: now, mode: "copy" }, cls: { a: CLASS }, who: Object.fromEntries([ONE, TWO].map((s) => [s, { cls: CLASS, at: now }])), t: { [TEACHER]: written }, s: { [ONE]: written, [TWO]: written } } });
 
-  say("5. Check 1: real and forged sign-ins");
+  say("5. Check 1: real and forged sign-ins, and a shared board");
   await gcloud(["services", "api-keys", "create", `--display-name=${KEY_NAME}`, `--api-target=service=${service("identitytoolkit")}`]);
   const key = await patiently("the API key", async () => {
     const [name] = (await look()).keys;

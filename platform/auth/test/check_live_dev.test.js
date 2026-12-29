@@ -52,7 +52,7 @@ test("all as expected: every check passes, everything temporary goes, and the li
   const r = await run();
   assert.equal(r.code, 0, r.out);
   const results = r.out.slice(r.out.indexOf("RESULTS"));
-  assert.equal((results.match(/^\[ok\]/gm) || []).length, 13, results);
+  assert.equal((results.match(/^\[ok\]/gm) || []).length, 16, results);
   assert.match(results, /All as expected\./);
   nothingLeft(r.state);
   assert.equal(r.state.db, LIVE);
