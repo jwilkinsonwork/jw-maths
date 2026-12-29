@@ -15,7 +15,8 @@ Today's live sign-in (Code.gs) and the root `firebase.json` are untouched: this 
   - `clearLiveLessons`: clears live data every night at midnight, UK time;
   - `removeLivePasses`: every minute, removes any live-lesson pass that should have gone (step 5; below);
   - `noticeTaughtLessons`: every minute, records lessons being taught now (step 5, part 2; below);
-  - `saveMarking`: every minute, saves any marking on notepads that a teacher's page didn't (step 5, part 3c; below).
+  - `saveMarking`: every minute, saves any marking on notepads that a teacher's page didn't (step 5, part 3c; below);
+  - `saveBoards`: every minute, finishes saving shared boards that have ended; `clearSavedBoards`: every night, deletes those from the last school year (step 5, part 4d; below).
 - `src/requests.js`: **the wrappers every later server function must use.**
   - `schoolRequest` checks the Firebase sign-in, then runs the handler in a transaction that starts with `start_request(account)`. The handler gets the school, role and person as `ctx`, and never a school from the request.
   - `consoleRequest` does the same for the console, and also needs the second step.
@@ -32,10 +33,11 @@ Today's live sign-in (Code.gs) and the root `firebase.json` are untouched: this 
 - `src/doNow.js`: each class's Do Now; `src/doNowRules.js`: choosing its questions and the re-check cycle (step 4, part 6; below).
 - `src/liveRules.js`: the live database's rules, written into `database.rules.json` by `npm run rules`; `src/live.js`: the only place that writes to it; `src/liveLessons.js`: opening and closing a lesson, and a student's last saved work for the Live class; `src/london.js`: midnight and school hours in UK time (step 5, parts 1 and 3; below).
 - `src/taught.js`: when a lesson counts as taught; `src/attendance.js`: who was absent, and students who never opened a lesson (step 5, part 2; below).
+- `src/boards.js`: saving, opening and deleting shared boards (step 5, part 4d; below).
 - `src/marking.js`: teachers' marking on notepads, and ✓ and ✗ on exit tickets; `src/leaving.js`: leaving the lesson (step 5, part 3c; below).
 - `src/files.js`: Cloud Storage, one folder per school. `storage.rules` closes it to everyone but server code.
 - `public/index.html`: a plain test page that works on the emulator only. Its wording is a placeholder.
-- `public/live.js`: joining a live lesson from a page, for the lesson pages to copy. `public/liveClass.js`: what the Live class shows, worked out from the live data (statuses, counts, alerts). `public/marking.js`: what a notepad's marking adds up to; `public/ink.js`: writing that travels and is drawn as it's written (step 5, part 4a; below). The server uses both. `public/liveScreens.js`: Live screens, the Grid and the notepads wall (part 4b; below). `public/liveBoards.js`: shared boards on a page, and `public/board.js`: their tools, layers and words (part 4c; below). `public/leaving.js`: noticing that a student has left.
+- `public/live.js`: joining a live lesson from a page, for the lesson pages to copy. `public/liveClass.js`: what the Live class shows, worked out from the live data (statuses, counts, alerts). `public/marking.js`: what a notepad's marking adds up to; `public/ink.js`: writing that travels and is drawn as it's written (step 5, part 4a; below). The server uses both. `public/liveScreens.js`: Live screens, the Grid and the notepads wall (part 4b; below). `public/liveBoards.js`: shared boards on a page, and `public/board.js`: their tools, layers and words (part 4c; below). `public/savedBoards.js`: boards that are kept, and drawing them; `public/showWork.js`: students' work on the board; `public/classAnswers.js`: the We do answers and multiple-choice votes (part 4d; below). `public/leaving.js`: noticing that a student has left.
 - `test/`: the tests below.
 
 ## Classes and subjects
@@ -431,7 +433,7 @@ Decisions: `platform/DECISIONS.md`, "Decided for part 4" and "How part 4c works"
 - **A student's page finds its board** from `class/board` or `to/<student>/board`. The newest counts. On a board for the whole class, a student who opens the lesson late puts themselves on it, unless they were taken off.
 - **How often:** `everyOf` in `public/liveBoards.js`. Students share 20 a second where everyone sees the writing (`sharing` in `public/board.js`).
 - **"Still here"** goes every 1.5 seconds if there's nothing else to say: a teacher's always, a student's only while a teacher has the board on their screen.
-- **When it ends** its writing stays until midnight, for part 4d. `deleteStudentLive` takes a deleted student's off every board.
+- **When it ends** its writing stays until midnight, so it can still be saved (part 4d, below). `deleteStudentLive` takes a deleted student's off every board.
 
 **What the lesson pages need** (lessons chat; for the new platform's pages, nothing on today's)
 - **Take out today's engine** (`SBOARD`, the teacher's board, its fallback on Apps Script). Keep the look of it: the toolbar, the panel at the side and the pop-ups. All the words come from `board.js`, with Lucide icons beside them.
@@ -449,7 +451,37 @@ Decisions: `platform/DECISIONS.md`, "Decided for part 4" and "How part 4c works"
   - call `B.hide()` when the teacher goes back to the Live class and leaves the board open, and `B.hide(false)` when they return. Students' pages send less while it's hidden;
   - **close Live screens and the notepads wall while a board covers them,** and open them again afterwards, or every student's page sends both;
   - `B.is.may` is "view" for a leader, and for a teacher who doesn't have all of its classes: show no tools.
-- The picture of the board in a student's book is part 4d. Don't carry today's over.
+- Boards in a student's work and book: part 4d, below. Don't carry today's pictures over.
+
+## Saved boards, and showing a student's work (step 5, part 4d)
+Decisions: `platform/DECISIONS.md`, "Decided for part 4" (5, 6 and 10) and "How part 4d works". Server: `src/boards.js`. Pages: `public/savedBoards.js`, `public/showWork.js` and `public/classAnswers.js`.
+
+| Request | Who | Sends | Gets |
+|---|---|---|---|
+| `POST /api/board/save` | staff who teach one of its classes | `lesson`, `board`, `auto` (the page is saving all of theirs) | `saved`: the classes. The server reads the board from the live database itself. 409 `gone`, `empty` or `one-student` |
+| `/api/board/saved` | the class's students and teachers | `lesson` | `boards`: `id`, `board`, `title`, `slide`, `mode`, `at`. Staff also get `cls`, `clsName`, `empty`, and `always` |
+| `/api/board/open` | the same | `id` | `board`, and `layers`: each person's writing, bottom to top, without saying whose. 404 `gone` for anybody else, and once it's deleted |
+| `POST /api/board/delete` | staff who teach the class | `id` | deletes that class's copy |
+| `POST /api/board/always` | staff | `on` | saves every board they start, or stops |
+
+`/live/open` also gives `savedBoards`, so a page has the list at once, even if it can't connect live.
+
+- **What's saved** is the teacher's own screen: their writing, grids, tables and paper, what a student wrote when they were called up, and everyone's writing in "Work together". Not what a teacher wrote on one student's board.
+- **Saved while it's open:** the board goes on a list in the live database (`tosave`), and `saveBoards` saves it again once it has ended, or once no teacher has it open. Anything still on the list at midnight is copied to `keptboards` before the day is cleared. No browser can read or write either.
+- **Pages hear about it** through `class/saved` in the live lesson, then ask for the list again. A class's pages ask over 1.5 seconds, not all at once.
+- **A board for one student** is marked `one`. It can't be saved for the class. Adding a second student takes the mark off.
+
+**What the lesson pages need** (lessons chat; for the new platform's pages, nothing on today's)
+- Student pages:
+  - `on("board-book", copy)`: `state.boards = keepBoard(state.boards, copy)`, and save if it changed. It replaces today's picture of the board;
+  - `on("saved-boards", { boards })`: show them in the lesson. `joined.savedBoard(id)` gives what to draw, as `B.frame()` does for a live board;
+  - in the book, `bookBoards(state.boards, joined.savedBoards().boards)` gives each board, its part of the lesson, the student's own copy and the teacher's. Draw the student's own with `boardSVG(ownScene(copy))`. A copy with `img` is from today's platform: show the picture;
+  - **never put a saved board's contents in a hand-in or the book's HTML.** Load it each time, because it goes when a teacher deletes it.
+- Teacher's page: "Save this board" (`B.save()`, while `B.is.canSave`), "Saved" (`B.is.saved`), the switch (`alwaysSave`), and in the Live class `boardsToday()` with `saveBoard(id)`, and `deleteSaved(id)`. The words are in `SAVING`. A request that fails has its words in `say`.
+- **Students' work on the board:** `showWork(...)` gives everything on it; the page draws it. For the notepads and the questions, open Live screens' `frame()` for each student, and `theirAnswers()` for the answers. Question HTML from a student's page goes through `cleanQuestion`, which `showWork` does by itself.
+- **The We do answers and the multiple-choice votes:** `weDo`, `workingOf`, `votes` and `verdict`, from the students `studentsOf` gives.
+  - A We do answer goes in the check-in as `wd[key] = [first answer, when, [[later answer, when]…]]`, as today, and its working in the notepads `key~s1`, `key~s2` and so on.
+  - "Write on it" (`joined.mark`) shows only while the name does.
 
 ## Taught and absent (step 5, part 2)
 Decisions: `platform/DECISIONS.md`, "How part 2 works" under build step 5. The screens and their wording come later (step 6).
@@ -621,6 +653,13 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm run smoke
   - Three students writing at once share 20 sends a second, and the teacher's pen isn't slowed.
   - No student can write on another student's board or the teacher's, on one they aren't on, on one they've been taken off, or at the front once they've been sent back. None can read another's in "I do, you do". No leader can write anywhere. Nothing crosses to another class or school. Nobody can write after it has ended.
   - A deleted student leaves nothing on any board, and everyone else's writing is still there.
+- **Saved boards, and showing a student's work** (`live_saved`, `saved_page`, both `.test.js`; the database's own rule is in `platform/db/test/saved_boards.test.js`).
+  - Present and absent students, and a colleague who teaches the class, open a saved board. A student or teacher of another class, a leader and a school admin who don't teach it, a parent and another school can't, and can't save or delete one.
+  - Saved while it's open, then written on: all of it is there after it ends, and within a minute or two if the teacher shuts the laptop without closing it. Two classes: a copy each. Deleted: gone, and not saved again, even with "Save all my boards" on.
+  - Nobody's name or id is in what a page gets. A deleted student's writing goes from every saved board. A student who moves class sees the new class's and not the old one's. Past 31 August it can't be opened, even before the nightly job runs.
+  - A student's own copy has their writing, and the teacher's on their board, and nobody else's. It isn't sent again unless it changes, and nothing is lost if the wifi is down when the page goes.
+  - Drawn as lines against today's real pen, point for point, with ink that varies.
+  - Showing work against today's own code, on 1,500 made-up classes: the pieces, numbers, order, question and shuffles. The We do answers on 1,000 made-up lessons, and which answers count as the same on 3,000.
 - **Leaving the lesson** (`leaving`, `leaving_page`, both `.test.js`).
   - Side by side with today's: 40 days of made-up trips in the real `Code.gs`, and 300 made-up mornings on the real lesson page's code, come out the same.
   - J's case: a Chromebook 20 minutes fast. A lost reply: recorded once. Only the school admin can switch it on.
@@ -644,7 +683,7 @@ These can only be tried on ks-learn-dev once it has a database (Cloud SQL, on th
 
 6. **The live database.** The emulator doesn't check a sign-in token's signature or its expiry; Firebase does. On ks-learn-dev, a forged token must be refused. `scripts/check_live_dev.js` tries this (below). **Passed, 26 Dec 2026.**
 7. **The two scheduled jobs.** The tests run the jobs and check their timetables, but only Google's scheduler can run them on time. `scripts/check_live_dev.js` tries both (below). **Passed, 26 Dec 2026**, except for the every-minute job's real work, which needs PostgreSQL. Check that once Cloud SQL is there, with `noticeTaughtLessons`, which came later.
-8. **The live database's rules changed in step 5, parts 2, 3a, 3b, 3c, 4a, 4b and 4c.** Deploy `database.rules.json` to ks-learn-dev again before trying any of them there: `platform/hosting/README.md` says how. They're 84 KB since 4c. Google gives no size limit, but the real database accepts them: J published 4c's there on 29 Dec 2026.
+8. **The live database's rules changed in step 5, parts 2, 3a, 3b, 3c, 4a, 4b, 4c and 4d.** Deploy `database.rules.json` to ks-learn-dev again before trying any of them there: `platform/hosting/README.md` says how. They're 84 KB since 4c. Google gives no size limit, but the real database accepts them: J published 4c's there on 29 Dec 2026. 4d's go on with the final check, `scripts/check_live_dev.js`, once it's merged.
 
 **Setting up the live database on ks-learn-dev:** `scripts/check_live_dev.js` does it. By hand: create it in Belgium (`europe-west1`), in locked mode, then deploy `database.rules.json` before anything else uses it.
 
@@ -657,6 +696,7 @@ git clone --depth 1 https://github.com/jwilkinsonwork/jw-maths.git live-check
 node live-check/platform/auth/scripts/check_live_dev.js
 ```
 - **It works on ks-learn-dev only.** The project is fixed in the script and named on every command. If Cloud Shell is set to any other project, it stops.
+- **What it tries on the real database:** real sign-ins, forged ones and none, on a student's answers; then a shared board, where a student may write on their own and read the teacher's, and may not read or write another student's or write on the teacher's; and the lists of boards waiting to be saved, which nobody may open (since part 4d). It also runs both jobs.
 - **It asks first.** It looks, lists everything it will create, and changes nothing unless you type `yes`. It stops if any of it is there already, or if the live database isn't empty.
 - **It removes** the test data, both jobs and their code, the two stand-in secrets, the API key, the test sign-ins and its helper account, whether the checks work or not, and after Ctrl-C.
 - **It leaves** the live database (in Belgium, empty, with our rules), the Google services it turned on, and what Google makes for itself when code goes up.

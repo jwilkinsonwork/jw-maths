@@ -207,6 +207,15 @@ Server code: `platform/auth/src/marking.js` and `leaving.js`. Migration `0022`.
 ## Live speeds (step 5, part 4a)
 Migration `0024`: `schools.live_near` (sends a second for what somebody is watching, 4 to 10) and `live_every_ms` (everything else, 1,000 to 3,000). Empty means the platform's own: 8, and 1,500. The database refuses anything outside J's limits. Only the company role can change `schools`.
 
+## Saved boards (step 5, part 4d)
+Migration `0025`. Decisions: `platform/DECISIONS.md`, "Decided for part 4" and "How part 4d works".
+- `saved_boards`: one row for each class a shared board was saved for. `saved_board_ink`: each person's writing on it, bottom to top, as strokes. It never says whose it is to a page.
+- **Only the class can read them:** besides the school rule, a second one (`only_the_class`, using `in_this_class`) needs the signed-in person to teach the class or be in it now. A leader or school admin who doesn't teach it sees no rows.
+- `staff.save_boards`: they save all the boards they start.
+- `keep_until`: 31 August. `clear_old_saved_boards()` deletes the ones past it, in every school, each night.
+- **`start_board_job(school, board)`** lets the once-a-minute job finish one saved board, with nobody signed in. Never from inside a request.
+- Deleting a student deletes their writing on every saved board. Deleting a member of staff leaves theirs, without a name.
+
 ## Adding a table
 1. Add a new migration file. Give the table `school_id text not null references schools (id) on delete cascade`.
 2. Link to people with the school included: `foreign key (school_id, student_id) references students (school_id, id) on delete cascade` (classes, staff and notes the same way).

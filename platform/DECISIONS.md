@@ -538,6 +538,19 @@ It's built in four pull requests: 4a pen strokes, 4b Live screens, 4c shared boa
   4. **"The rest of the class can't see it"** replaces "only your teacher can see it" on the student's board, and "only you can see it" for the teacher when choosing "I do, you do". A leader or school admin who's shown as viewing can look too (decision 9), so today's words wouldn't be true.
 - **The real database accepts the 84 KB of rules** (J, 29 Dec 2026). J put them on ks-learn-dev from `main`, and they published with no error. That was the first real test of their size.
 
+**How part 4d works: saved boards, and showing a student's work** (built 29 Dec 2026; details in `platform/auth/README.md`, "Saved boards")
+- **Saved boards** are as decided in point 6 above. They're in PostgreSQL as strokes, one copy for each class. The database's own rule lets only that class's students and teachers open one, so a mistake in our code couldn't show one to a leader, a school admin or another class.
+- A board saved while it's open is brought up to date about a minute after it ends. If the teacher shuts the laptop without closing it, that happens within a minute or two too, so the class has all of it that evening. One that's deleted isn't saved again.
+- **A student's own copy** (point 5) goes in their work as strokes. For a board that was only ever for one student, it has the teacher's writing too. Pictures of boards in work from today's platform stay as they are.
+- **Showing a student's work** (point 10) chooses, orders and shuffles the work exactly as today's code does. "Pupils had different numbers…" becomes "Students had…", to match the label.
+- **The two class answers panels** are as today: the We do answers, and the votes on a multiple-choice question. The second was missing from part 4's inventory. It's kept, with everything it does.
+- **To confirm with J** (built as recommended):
+  1. **A small group's saved board is seen by the whole class.** For example, a teacher works with 4 students on a board and saves it: the other 26 can open it in that lesson. Recommended: yes, because it holds only what the teacher wrote (and the group's writing, without names, if they worked together), and nothing is saved unless the teacher chooses.
+  2. **A student's own copy keeps the paper, grids and tables under their writing,** even if the teacher's board isn't saved. For example, Ada plots points on a grid the teacher put up: without the grid, her points mean nothing. Recommended: yes. None of the teacher's writing for the class goes with it.
+  3. **A student taken off a "Work together" board isn't on the saved copy.** For example, the teacher takes Ben off for drawing something silly, then saves: Ben's writing isn't there. Recommended: yes, it matches the teacher's own screen.
+  4. **"Live blocked" students in the We do answers** are listed under "Not answered yet", marked "Live blocked". For example, Cal's page can't connect, so his answer can't arrive: without the mark it looks as if he hasn't tried. Recommended: yes, as on the notepads wall and in the Grid.
+  5. **The words:** "Save this board", "Saved", "Save all my boards" (the switch) and "Delete". Under a saved board: "Only 8X2's students and teachers can open it, in this lesson, until 31 August." Recommended: yes.
+
 **How part 1 works** (agreed with J as 4 questions, 25 Dec 2026, with J's changes to the plan)
 1. **Who opens the live view.** Teachers see their own classes. The school admin sees any class.
    - **Leader learning walk** (agreed name): a school setting, off by default, that only the school admin can turn on. While it's on, leaders can look at any class's live lesson. **They can only view:** no lock, bring class, marking or showing answers.

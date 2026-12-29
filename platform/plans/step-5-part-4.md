@@ -256,6 +256,18 @@ Every feature of today's version that I found in `src/lesson.html` and `Code.gs`
 | Show names | Kept, off by default |
 | A student's working on the board: previous, next, Reveal who, Hide name, Write on it, "changed after sending" | Kept |
 
+### Votes on a multiple-choice question ("Tally the answers")
+Missing from this inventory when it was put to J, 28 Dec 2026. Added while building 4d.
+
+| Today | Then |
+|---|---|
+| Votes in: how many have answered; Live from class; class picker; Start fresh | Kept. The votes already arrive live (3a) |
+| Lock the answers, and unlock | Kept (3b) |
+| Hide the counts | Kept |
+| Who chose each answer | Kept |
+| Counting by hand: click a row, A to D keys, one fewer, Reset | Kept |
+| Show the verdict: Move on at 75% or more, otherwise Reteach; the two most common wrong answers and why; the teacher note; the answer shows on students' pages | Kept |
+
 ### Notepads wall, and a student's notepad
 | Today | Then |
 |---|---|
