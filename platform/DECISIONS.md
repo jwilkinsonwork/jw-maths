@@ -446,7 +446,7 @@ Firebase Realtime Database in Belgium, tested on emulators only. Today's `jw-mat
 **Build step 5 is complete** (J, 29 Dec 2026). J ran `platform/auth/scripts/check_live_dev.js` on ks-learn-dev with the final rules (script `c810914`), and **every check passed:** all 16 lines `[ok]`, "All as expected".
 - The real live database has the final rules on. It let real sign-ins in, and refused forged ones, none at all, and another student's answers.
 - On a shared board, a student could write on their own and read the teacher's. They were refused another student's writing, writing on the teacher's, and the lists of boards waiting to be saved.
-- The midnight job and the every-minute job ran as expected. The jobs' real work still needs PostgreSQL ("Open").
+- The midnight job cleared yesterday and kept today, and the every-minute job started on time. The every-minute job's real work still needs PostgreSQL ("Open").
 - Everything temporary was removed, including the API key, which J had to delete by hand on 26 December.
 - **Step 6 waits for the design direction** from the lessons chat, for J to approve ("Requirements for later steps").
 
