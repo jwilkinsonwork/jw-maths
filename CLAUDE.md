@@ -43,7 +43,7 @@ It starts with KS3 maths, but the long-term scope is maths, science and English 
 2. Import from today's export, with checks
 3. Sign-in (student codes, staff accounts, school Google/Microsoft, two-step for the company console)
 4. Server code for student work and lessons (save, load, hand-in, unit tests, Mind the Gap)
-5. Live lessons on RTDB with batched strokes
+5. Live lessons on RTDB with batched strokes. **Complete, 29 Dec 2026** (the server, database rules and page code; the finished staff screens are step 6)
 6. Staff site: classes, codes, settings, permissions, reporting
 7. Company console and the one front door
 8. Load test

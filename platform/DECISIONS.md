@@ -441,7 +441,14 @@ Firebase Realtime Database in Belgium, tested on emulators only. Today's `jw-mat
 1. **Who gets in and who's here:** the database's rules, "Opened lesson" and "Closed lesson", and clearing live data. Merged, and checked on ks-learn-dev, 26 Dec 2026.
 2. **Taught and absent:** noticing a lesson taught live, marking who's absent, and the attendance rule. Built 26 Dec 2026, on emulators.
 3. **The Live class view:** check-ins, answers, help, notepads and marking, leaving the lesson, screen lock, bring class, showing answers, Do Now switches. Built in three parts (J, 26 Dec 2026), all merged by 27 Dec 2026, on emulators.
-4. **Live screens and shared boards,** with pen strokes at two speeds (below). Built in four parts, 4a to 4d, 28–29 Dec 2026, on emulators. Its last check is `check_live_dev.js` on ks-learn-dev, with the final rules (`platform/hosting/README.md`).
+4. **Live screens and shared boards,** with pen strokes at two speeds (below). Built in four parts, 4a to 4d, 28–29 Dec 2026, on emulators, then checked on ks-learn-dev (below).
+
+**Build step 5 is complete** (J, 29 Dec 2026). J ran `platform/auth/scripts/check_live_dev.js` on ks-learn-dev with the final rules (script `c810914`), and **every check passed:** all 16 lines `[ok]`, "All as expected".
+- The real live database has the final rules on. It let real sign-ins in, and refused forged ones, none at all, and another student's answers.
+- On a shared board, a student could write on their own and read the teacher's. They were refused another student's writing, writing on the teacher's, and the lists of boards waiting to be saved.
+- The midnight job and the every-minute job ran as expected. The jobs' real work still needs PostgreSQL ("Open").
+- Everything temporary was removed, including the API key, which J had to delete by hand on 26 December.
+- **Step 6 waits for the design direction** from the lessons chat, for J to approve ("Requirements for later steps").
 
 **Pen strokes use two speeds** (J, 27 Dec 2026). This replaces "every 1–2 s for all".
 - **Near real time for what someone is actually watching:** the student the teacher has opened large, and the teacher's own board shown to the class.

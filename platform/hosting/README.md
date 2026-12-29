@@ -46,6 +46,6 @@ Pushing to `main` deploys the lessons only, not the rules. The rules changed in 
 Part 4c nearly doubled the rules, to 84 KB. Google gives no size limit for them, so this was the first real test of their size: **it accepts them.**
 
 **Part 4d changed the rules again** (29 Dec 2026): a small change, for saved boards.
-- [ ] Once part 4d is merged, run `platform/auth/scripts/check_live_dev.js` in Cloud Shell (steps in `platform/auth/README.md`). It puts the final rules on, and tries them on the real database. This is part 4's last check.
+- [x] Once part 4d is merged, run `platform/auth/scripts/check_live_dev.js` in Cloud Shell (steps in `platform/auth/README.md`). It puts the final rules on, and tries them on the real database. This is part 4's last check. **Passed, run by J, 29 Dec 2026** (script `c810914`): all 16 lines `[ok]`, "All as expected", and everything temporary was removed, including the API key. The final rules are on.
 
 This only changes `ks-learn-dev`. Today's `jw-maths-live` isn't touched.
