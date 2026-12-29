@@ -233,7 +233,7 @@ export const awayOf = (s, f) => (s.status === "blocked" ? `${s.name}'s page can'
 const byName = (a, b) => a.name.localeCompare(b.name);
 // their questions: { <question>: [how it went, wrong tries] }. How it went: 1 right first time, 2 right after a wrong try, 3 tried and still
 // wrong, 4 waiting for marking, 5 answered (no right or wrong), 0 not tried yet
-function cellsOf(s) {
+export function cellsOf(s) {
   const out = new Map();
   if (s.rk) s.rk.split(",").forEach((k, i) => { if (k) out.set(k, [Number(s.g[i]) || 0, Number(s.gw[i]) || 0]); });
   return out;
