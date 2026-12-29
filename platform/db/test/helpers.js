@@ -64,11 +64,12 @@ export async function setupDb() {
   };
 }
 
-// Runs fn in a transaction with the school set as server code will set it, then rolls back.
+// Runs fn in a transaction with the school set as server code will set it, then rolls back. As one of the server's own jobs, which
+// sees all of its school: saved boards are hidden from everyone but their class (saved_boards.test.js).
 export async function inSchool(client, school, fn) {
   await client.query("begin");
   try {
-    if (school) await client.query("select set_config('app.school_id', $1, true)", [school]);
+    if (school) await client.query("select set_config('app.school_id', $1, true), set_config('app.account_kind', 'job', true)", [school]);
     return await fn();
   } finally {
     await client.query("rollback");
