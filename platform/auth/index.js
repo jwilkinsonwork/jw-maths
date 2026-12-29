@@ -5,12 +5,14 @@
 //   api            school requests: saving, loading and handing in a lesson (/api/lesson/...), the student's book
 //                  (/api/book/...), what counts as complete, Mind the Gap, strengths, due dates, unit tests
 //                  (/api/test/...), live lessons (/api/live/...), and step 3's examples (/api/me ...)
-//   clearLiveLessons   midnight in London, every night: yesterday's live-lesson passes and data go, but for marking that
-//                  couldn't be saved
+//   clearLiveLessons   midnight in London, every night: yesterday's live-lesson passes and data go, but for marking and
+//                  boards that are still to be saved
 //   removeLivePasses   once a minute: live-lesson passes whose owner's access has changed, if the request that changed it
 //                  couldn't remove them itself
 //   noticeTaughtLessons   once a minute: in school hours, which lessons are being taught (step 5, part 2)
 //   saveMarking    once a minute: teachers' marking on notepads that their own page didn't get saved (step 5, part 3c)
+//   saveBoards     once a minute: shared boards that have ended since a teacher saved them (step 5, part 4d)
+//   clearSavedBoards   every night: saved boards from the last school year, once 31 August has passed
 //   consoleApi     example company console request (/console/me). Its own function with its own database login:
 //                  it gets COMPANY_DATABASE_URL only, and the school functions get APP_DATABASE_URL only.
 import { initializeApp } from "firebase-admin/app";
@@ -28,6 +30,7 @@ import { makeFiles } from "./src/files.js";
 import { makeLive, clearLive, removeMarked } from "./src/live.js";
 import { noticeTaught } from "./src/taught.js";
 import { saveMissed } from "./src/marking.js";
+import { finishSaved, clearOld } from "./src/boards.js";
 
 setGlobalOptions({ region: "europe-west2" });
 initializeApp();
@@ -61,3 +64,5 @@ export const clearLiveLessons = onSchedule({ schedule: "0 0 * * *", timeZone: "E
 export const removeLivePasses = onSchedule({ schedule: "every 1 minutes", secrets: [APP_DATABASE_URL], maxInstances: 1 }, () => removeMarked({ db: forSchools(), live }));
 export const noticeTaughtLessons = onSchedule({ schedule: "every 1 minutes", secrets: [APP_DATABASE_URL], maxInstances: 1 }, async () => { await noticeTaught({ db: forSchools(), live }); });
 export const saveMarking = onSchedule({ schedule: "every 1 minutes", secrets: [APP_DATABASE_URL], maxInstances: 1 }, async () => { await saveMissed({ db: forSchools(), live, files }); });
+export const saveBoards = onSchedule({ schedule: "every 1 minutes", secrets: [APP_DATABASE_URL], maxInstances: 1 }, async () => { await finishSaved({ db: forSchools(), live }); });
+export const clearSavedBoards = onSchedule({ schedule: "20 0 * * *", timeZone: "Europe/London", retryCount: 5, secrets: [APP_DATABASE_URL] }, async () => { await clearOld({ db: forSchools() }); });

@@ -209,9 +209,9 @@ test("opening a lesson while the live database is out of reach: still recorded, 
   const never = () => { tries++; return new Promise(() => {}); };
   const app = buildApp({ db: t.db, auth, live: makeLive({ database: () => ({ ref: () => ({ update: never, get: never }) }), url: LIVE_URL, wait: 200 }) });
   const open = (who) => invoke(app.api, { path: "/live/open", token: p[who].token, body: { lesson: "MA-Y8-U1-L2", page: "test-page-0001" } });
-  assert.deepEqual((await open("ada")).json, { ok: true, live: null, why: "unavailable" });
+  assert.deepEqual((await open("ada")).json, { ok: true, live: null, why: "unavailable", savedBoards: { boards: [] } });
   const from = Date.now();
-  assert.deepEqual((await open("bram")).json, { ok: true, live: null, why: "unavailable" });
+  assert.deepEqual((await open("bram")).json, { ok: true, live: null, why: "unavailable", savedBoards: { boards: [] } });
   assert.ok(Date.now() - from < 150, "after one try goes unanswered, the next people don't wait for it");
   assert.equal(tries, 1);
   assert.deepEqual((await sql("select student_id, what from sign_ins where lesson_id = 'MA-Y8-U1-L2' order by student_id")).rows.map((r) => [r.student_id, r.what]), [["satest001", "Opened lesson"], ["satest002", "Opened lesson"]]);

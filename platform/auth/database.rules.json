@@ -37,6 +37,9 @@
                   "all": {
                     ".validate": "newData.val() === true"
                   },
+                  "one": {
+                    ".validate": "newData.val() === true"
+                  },
                   "ended": {
                     ".validate": "newData.val() === now"
                   },
@@ -694,6 +697,9 @@
                       ".validate": "newData.isString() && newData.val().length <= 60"
                     },
                     "all": {
+                      ".validate": "newData.val() === true"
+                    },
+                    "one": {
                       ".validate": "newData.val() === true"
                     },
                     "ended": {

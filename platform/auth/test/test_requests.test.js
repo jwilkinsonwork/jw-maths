@@ -136,7 +136,11 @@ test("J's example: Exceeding, Mind the Gap at Emerging, a hard question wrong: i
   for (const topic of wrong) assert.ok(evidence.find((e) => e.topic === topic && e.right < e.out), topic);
   assert.deepEqual(await s.list(1), {}, "hard is above Emerging");
   // the same for an easy one, which does send them, at Emerging
-  await s.sit(1, (q) => q.kind !== "MA-Y8-U9-L1|0-green-0" && q.kind !== "MA-Y8-U9-L1|0-green-1" && q.level < 3);
+  const easy = (q) => q.kind === "MA-Y8-U9-L1|0-green-0" || q.kind === "MA-Y8-U9-L1|0-green-1";
+  for (let i = 0, asked = false; !asked; i++) { // the questions are picked at random, so sit another if neither came up
+    assert.ok(i < 20, "one of them comes up");
+    asked = (await s.testRow((await s.sit(1, (q) => !easy(q) && q.level < 3)).test)).questions.some(easy);
+  }
   const list = (await s.ok("admin", "/gap/list", { student: s.id(1) })).topics;
   assert.deepEqual(list.map((x) => [x.topic, x.level]), [["MA-Y8-U9-L1#1", 1]]);
 });

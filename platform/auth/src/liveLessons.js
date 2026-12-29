@@ -11,6 +11,7 @@ import { lessonId, contents } from "./lessons.js";
 import { opened } from "./checks.js";
 import { lessonClasses, theirClass } from "./classes.js";
 import { HAS_LEFT } from "./access.js";
+import { savedIn } from "./boards.js";
 import { settingsFor } from "./settings.js";
 import { holidaysOf } from "./due.js";
 import { dayOf, endOfSchoolDay, lastMidnight, nextMidnight } from "./london.js";
@@ -97,6 +98,7 @@ async function speedsOf(db) {
 //     open again with cls
 //   staff: { live: { database, until, ends, me, speeds }, or null with why; classes: [{ id, name, subject, may: "run" | "view", shown, path, students: [{ id, name }] }];
 //     viewers: [{ id, name }], for "Ms Reed is viewing" }
+//   both, once they're in: savedBoards: { boards, always }: this lesson's saved boards (boards.js, saved)
 //     shown: they don't teach this class, so the teacher is shown that they're viewing
 //     speeds: how often to send writing, in milliseconds: { near: while somebody is watching it, far: otherwise }
 //     ends: when school ends today, or null if it has ended or there's none. An answer that's shown stays until then (or until)
@@ -113,8 +115,8 @@ export async function open(t) {
   if (!cls) return { live: null, why: "no-class" };
   const left = (await db.query("select left_at from students where id = $1", [ctx.personId])).rows[0].left_at;
   const until = Math.min(nextMidnight(at), left ? left.getTime() : Infinity);
-  const ok = await give(t, { until, lesson, classes: [cls], pass: { until, in: [cls] } });
-  return ok ? { live: { database: live.url, path: live.lessonAt(ctx.schoolId, dayOf(at), cls, lesson), until, me: ctx.personId, speeds: await speedsOf(db) } } : { live: null, why: "unavailable" };
+  const ok = await give(t, { until, lesson, classes: [cls], pass: { until, in: [cls] } }), savedBoards = await savedIn(t, lesson);
+  return ok ? { live: { database: live.url, path: live.lessonAt(ctx.schoolId, dayOf(at), cls, lesson), until, me: ctx.personId, speeds: await speedsOf(db) }, savedBoards } : { live: null, why: "unavailable", savedBoards };
 }
 
 // The classes to open: [{ id, name, subject, may }]. A teacher's own; any for the school admin; a leader's own, and any to look at
@@ -145,6 +147,7 @@ async function openStaff(t, lesson, at) {
     pass: { until, ends, staff: ctx.personId, run: those((c) => c.may === "run"), watch: those((c) => c.shown) } });
   return {
     live: ok ? { database: live.url, until, ends, me: ctx.personId, speeds: await speedsOf(db) } : null,
+    savedBoards: await savedIn(t, lesson),
     ...(ok ? {} : { why: ids.length ? "unavailable" : "no-class" }),
     classes: classes.map((c) => ({
       ...c, path: live.lessonAt(ctx.schoolId, day, c.id, lesson), students: students.filter((s) => s.class_id === c.id).map((s) => ({ id: s.id, name: s.name })),

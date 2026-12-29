@@ -111,6 +111,16 @@ export function makeDb({ appUrl, companyUrl, audit } = {}) {
       }, fn);
     },
 
+    // the same, for finishing a shared board that a teacher saved (migration 0025). Only for a school that has a saved copy of it
+    forBoard(school, board, fn) {
+      return transaction(app(), async (client) => {
+        await client.query("select start_board_job($1, $2)", [school, board]);
+        return { kind: "job", schoolId: school };
+      }, (_, q) => fn(q));
+    },
+    // every night, in every school: saved boards past their last day. -> how many
+    async clearOldBoards() { return Number((await app().query("select clear_old_saved_boards() as n")).rows[0].n); },
+
     // account: { uid, authTime, secondStep } from a verified Firebase sign-in
     withConsole(account, fn) {
       return transaction(company(), async (client) => {

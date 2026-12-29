@@ -41,9 +41,11 @@ const SIGNIN_RULES = {
   settings: ["signin_reads:SELECT"],
   sign_in_orgs: ["signin_reads:SELECT"],
 };
+// Saved boards have a stricter rule on top of the school's: only the class (step 5, part 4d). And one that clears old ones each night
+const CLASS_RULES = { saved_boards: ["only_the_class:ALL", "owner_clears:ALL"], saved_board_ink: ["only_the_class:ALL"] };
 
 test("every ordinary school table has both school rules, the company change log, and school_id required", async () => {
-  const pol = (await db.admin.query(`select tablename, policyname, roles::text[] as roles, cmd from pg_policies where schemaname = 'public'`)).rows;
+  const pol = (await db.admin.query(`select tablename, policyname, permissive, roles::text[] as roles, cmd from pg_policies where schemaname = 'public'`)).rows;
   const trg = (await db.admin.query(`select c.relname from pg_trigger t join pg_class c on c.oid = t.tgrelid where t.tgname = 'log_company_changes'`)).rows.map((r) => r.relname);
   const notnull = (await db.admin.query(`select c.relname from pg_attribute a join pg_class c on c.oid = a.attrelid
     where a.attname = 'school_id' and a.attnotnull`)).rows.map((r) => r.relname);
@@ -54,9 +56,10 @@ test("every ordinary school table has both school rules, the company change log,
     assert.ok(app && app.roles.includes("platform_app") && app.cmd === "ALL", `${t}: app rule`);
     assert.ok(co && co.roles.includes("platform_company") && co.cmd === "ALL", `${t}: company rule`);
     const extra = p.filter((x) => !["app_own_school", "company_open_school"].includes(x.policyname));
-    assert.deepEqual(extra.map((x) => `${x.policyname}:${x.cmd}`).sort(), SIGNIN_RULES[t] || [],
+    assert.deepEqual(extra.map((x) => `${x.policyname}:${x.cmd}`).sort(), SIGNIN_RULES[t] || CLASS_RULES[t] || [],
       `${t}: only the two school rules, plus the agreed sign-in rules (found ${p.map((x) => x.policyname)})`);
-    for (const x of extra) assert.deepEqual(x.roles, ["platform_signin"], `${t}: ${x.policyname} must be for platform_signin only`);
+    if (CLASS_RULES[t]) assert.equal(p.find((x) => x.policyname === "only_the_class").permissive, "RESTRICTIVE", `${t}: its class rule narrows the school's`);
+    else for (const x of extra) assert.deepEqual(x.roles, ["platform_signin"], `${t}: ${x.policyname} must be for platform_signin only`);
     assert.ok(trg.includes(t), `${t}: company change log trigger`);
     assert.ok(notnull.includes(t), `${t}: school_id must be required`);
   }

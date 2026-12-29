@@ -440,8 +440,8 @@ What each level needs. Each rule belongs to a type of lesson section and is writ
 Firebase Realtime Database in Belgium, tested on emulators only. Today's `jw-maths-live` isn't touched. Built in four parts (J OKed part 1; each later part gets its own questions and plan first):
 1. **Who gets in and who's here:** the database's rules, "Opened lesson" and "Closed lesson", and clearing live data. Merged, and checked on ks-learn-dev, 26 Dec 2026.
 2. **Taught and absent:** noticing a lesson taught live, marking who's absent, and the attendance rule. Built 26 Dec 2026, on emulators.
-3. **The Live class view:** check-ins, answers, help, notepads and marking, leaving the lesson, screen lock, bring class, showing answers, Do Now switches. Built in three parts (J, 26 Dec 2026). 3a and 3b are merged.
-4. **Live screens and shared boards,** with pen strokes at two speeds (below).
+3. **The Live class view:** check-ins, answers, help, notepads and marking, leaving the lesson, screen lock, bring class, showing answers, Do Now switches. Built in three parts (J, 26 Dec 2026), all merged by 27 Dec 2026, on emulators.
+4. **Live screens and shared boards,** with pen strokes at two speeds (below). Built in four parts, 4a to 4d, 28–29 Dec 2026, on emulators. Its last check is `check_live_dev.js` on ks-learn-dev, with the final rules (`platform/hosting/README.md`).
 
 **Pen strokes use two speeds** (J, 27 Dec 2026). This replaces "every 1–2 s for all".
 - **Near real time for what someone is actually watching:** the student the teacher has opened large, and the teacher's own board shown to the class.
@@ -536,7 +536,20 @@ It's built in four pull requests: 4a pen strokes, 4b Live screens, 4c shared boa
   2. **A colleague who teaches the class can open the board, write on it and close it.** Neither can rub out the other's writing. Today only the page that started a board can go back to it. With two classes on the board, they need to teach both, or they can only look.
   3. **One board can have students from up to 4 classes.** Today there's no limit. The database's rules have to name each class.
   4. **"The rest of the class can't see it"** replaces "only your teacher can see it" on the student's board, and "only you can see it" for the teacher when choosing "I do, you do". A leader or school admin who's shown as viewing can look too (decision 9), so today's words wouldn't be true.
-- **4d waits** until J has put the new rules on ks-learn-dev and sent the result (J, 28 Dec 2026). They're 84 KB, and that's the first real test of their size.
+- **The real database accepts the 84 KB of rules** (J, 29 Dec 2026). J put them on ks-learn-dev from `main`, and they published with no error. That was the first real test of their size.
+
+**How part 4d works: saved boards, and showing a student's work** (built 29 Dec 2026; details in `platform/auth/README.md`, "Saved boards")
+- **Saved boards** are as decided in point 6 above. They're in PostgreSQL as strokes, one copy for each class. The database's own rule lets only that class's students and teachers open one, so a mistake in our code couldn't show one to a leader, a school admin or another class.
+- A board saved while it's open is brought up to date about a minute after it ends. If the teacher shuts the laptop without closing it, that happens within a minute or two too, so the class has all of it that evening. One that's deleted isn't saved again.
+- **A student's own copy** (point 5) goes in their work as strokes. For a board that was only ever for one student, it has the teacher's writing too. Pictures of boards in work from today's platform stay as they are.
+- **Showing a student's work** (point 10) chooses, orders and shuffles the work exactly as today's code does. "Pupils had different numbers…" becomes "Students had…", to match the label.
+- **The two class answers panels** are as today: the We do answers, and the votes on a multiple-choice question. The second was missing from part 4's inventory. It's kept, with everything it does.
+- **Agreed with J, 29 Dec 2026,** all five as recommended:
+  1. **A small group's saved board can be opened by the whole class.** For example, a teacher works with 4 students on a board and saves it: the other 26 can open it in that lesson. It holds only what the teacher wrote (and the group's writing, without names, if they worked together), and nothing is saved unless the teacher chooses.
+  2. **A student's own copy keeps the paper, grids and tables under their writing,** even if the teacher's board isn't saved. For example, Ada plots points on a grid the teacher put up: without the grid, her points mean nothing. None of the teacher's writing for the class goes with it.
+  3. **A student taken off a "Work together" board isn't on the saved copy.** For example, the teacher takes Ben off for drawing something silly, then saves: Ben's writing isn't there. It matches the teacher's own screen.
+  4. **"Live blocked" students in the We do answers** are listed under "Not answered yet", marked "Live blocked". For example, Cal's page can't connect, so his answer can't arrive: without the mark it looks as if he hasn't tried.
+  5. **The words:** "Save this board", "Saved", "Save all my boards" (the switch) and "Delete". Under a saved board: "Only 8X2's students and teachers can open it, in this lesson, until 31 August."
 
 **How part 1 works** (agreed with J as 4 questions, 25 Dec 2026, with J's changes to the plan)
 1. **Who opens the live view.** Teachers see their own classes. The school admin sees any class.
@@ -804,9 +817,10 @@ Open questions for J:
 4. Can adapted versions be shared within a school? (Across schools brings moderation and ownership problems, so not early on.)
 
 ## Open (not decided)
-- **Before the live project is used: an account for each scheduled job** (J, 26 Dec 2026). On ks-learn-dev the jobs ran as Google's default compute account, which has wide permissions over the project by default. Each job should get its own account, with only what it needs. Part 2 adds a third job, and part 3c a fourth.
-- **Once PostgreSQL is on ks-learn-dev: check the every-minute jobs' real work** (J, 26 Dec 2026). One removes the live passes of people whose access has changed. Another, from part 2, notices taught lessons. The third, from part 3c, saves any marking that a teacher's page didn't.
+- **Before the live project is used: an account for each scheduled job** (J, 26 Dec 2026). On ks-learn-dev the jobs ran as Google's default compute account, which has wide permissions over the project by default. Each job should get its own account, with only what it needs. There are six jobs now: part 2 added a third, part 3c a fourth, and part 4d two more.
+- **Once PostgreSQL is on ks-learn-dev: check the every-minute jobs' real work** (J, 26 Dec 2026). One removes the live passes of people whose access has changed. Another, from part 2, notices taught lessons. The third, from part 3c, saves any marking that a teacher's page didn't. The fourth, from part 4d, finishes saving shared boards. Part 4d's nightly job, which deletes last year's saved boards, needs the same check.
 - **"Catching up" for a school that J sets slower than every 1.5 seconds** (decide in step 7, with the screen that changes the speeds). At the slowest setting, every 3 seconds, one update that's a second late would show "Catching up" after the agreed 4 seconds. *Recommended:* the two times grow with the speed, so 8 and 16 seconds at every 3. No school is set slower now, so nothing shows it yet.
+- **When the testing site gets a server and a database** (raised 29 Dec 2026). The lessons chat's changes aren't enough by themselves to try step 5 there. Every page asks our server first, and ks-learn-dev has no server code and no PostgreSQL yet. Cloud SQL is agreed for about 3 months before launch, or earlier once ready for real data. *Recommended:* create a small one on ks-learn-dev, with made-up data only, when the first new lesson pages are ready. It's charged for as long as it's on. Until then everything is tried on emulators.
 - **Where the design system lives, and who builds it** (decide before step 6 builds any screens). The lessons chat builds the lesson pages and this repo's `platform/` holds the rest, so both have to use the same files.
 - **Teacher-adaptable lessons:** four questions for J, and the recommended approach to confirm. They're under "Ideas for later".
 - **How the old files leave Drive** (books, handwriting, lesson saves): to agree before that part is built.

@@ -34,6 +34,9 @@
 //     "notepad" student: the teacher has opened this notepad of theirs, so open it here: { k }
 //     "do-now"  student: the class's Do Now was switched: when it was made. Ask for it again if it isn't the one that's showing
 //     "board", "board-is"   student: a teacher has put them on a shared board, or it has changed. See liveBoards.js
+//     "board-book"     student: what's theirs on a shared board, to keep with their work. See liveBoards.js
+//     "saved-boards"   the shared boards that are saved in this lesson, for the classes they're in or teach: { boards, always }, as savedBoards()
+//               gives it. Told when the lesson opens, even if the page can't connect, and each time one is saved or deleted
 //     "marking" student: a teacher has written on one of their notepads, or marked it: { place, label, fb }. fb: { s, w, at, final }, as
 //               today's page keeps it in npFb, with the ✓ or ✗ on it. final 0: a teacher is writing on it now
 //     "connected"      true or false: whether this page can reach the live database now
@@ -42,6 +45,8 @@
 //     "closed"  not in any more, and not let back in
 //
 // -> { page, leave(), now() }, and
+//   everyone: savedBoards() -> { boards: [{ id, board, title, slide, mode, at, and for staff cls, clsName, empty }], always (staff) }, the oldest first. savedBoard(id) -> what
+//             to draw, as B.frame() of a live board gives it. It fails with why "gone" once it has been deleted
 //   students: changed(), answers(all of them), inClass(cls);
 //             notepad(place, a function giving the page, its label): when one is opened, and each time anything on it has changed;
 //             pen(place, line): the stroke being drawn, each time the pen moves, and pen(place) when it lifts. While a teacher has the
@@ -67,6 +72,9 @@
 //   picked. With none picked: the one class with 3 or more students in the lesson. If none has, or more than one, it fails with
 //   why "pick" and classes [{ id, name }]: ask which, then call it again with cls
 //             startBoard, openBoard, myBoard: shared boards, in liveBoards.js. A leader can open one and look
+//   staff, for the classes they teach. The school admin can't, unless they teach the class. A failure has say, the words for it
+//             saveBoard(id): a board that's open, or has ended today. boardsToday(): which those are: [{ id, at, title, ended, classes, saved }]
+//             deleteSaved(id): one class's copy, from savedBoards(). alwaysSave(on): save every board they start from now on
 //             lock(on, { cls, student }), bring({ sec, q, lab }, cls), show(question, on, cls), onMyWay(alert),
 //             openTheirs({ cls, student, k })
 import { cleanCheckIn, cantReach, inLesson, isLocked, locksOf, notSent, readCheckIn, shownOf, studentsOf, LIVE, LOCK, GO, PAD } from "./liveClass.js";
@@ -74,6 +82,8 @@ import { askAnyway, feedback, handedIn, markingReader, merge, read, standing, st
 import { inkReader, inkWriter, player, readInk, NEAR, FAR } from "./ink.js";
 import { marker, screenReader, screenWriter, WARN, DEAD } from "./liveScreens.js";
 import { makeBoards } from "./liveBoards.js";
+import { boardsToday } from "./board.js";
+import { savedScene, SAVING } from "./savedBoards.js";
 
 const TIMES = {
   away: 60_000,      // back after this long (a lid opened, the wifi back): tell the server, which knows whether it's a new visit
@@ -93,7 +103,8 @@ const TIMES = {
   warn: WARN,        // Live screens: this long without a word from a student's page is "Catching up"
   dead: DEAD,        // and this long "Not responding"
   saving: 2000,      // and the server is asked to save it this long after it has gone
-  spread: 1500,      // a class asks for its new Do Now over this long, not all at once
+  spread: 1500,      // a class asks for its new Do Now, or the boards that are saved, over this long, not all at once
+  book: 45_000,      // a student's writing on a shared board goes into their own work this often, as today
 };
 const TOO_LONG = 95_000; // characters: a notepad or answers over this aren't sent live. Staff are shown the last saved copy
 const MARKING = 110_000; // the same for a teacher's marking, which marking.js stops well before this
@@ -146,6 +157,7 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, cls,
     const r = await post("/api/live/open", ask).finally(() => { asking = false; });
     if (turn !== mine) return; // left, or picked other classes, while that was being answered
     on("open", r);
+    if (r.savedBoards) listed(r);
     if (!r.live && (r.why === "no-class" || r.why === "which-class")) heed({ cls: null, to: null });
     if (!r.live && r.why === "which-class") return on("which-class", r.classes);
     if (!r.live) return r.ok ? undefined : shut(r);
@@ -201,6 +213,7 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, cls,
         if (held.has(c.id) && !anyLock(c)) hold(c, false); // somebody has unlocked it
         if (c.other) { stillLocked(); return boards.changed(c); }
         on("class", { cls: c.id, value: c.value });
+        savedSince(c.id, c.value.class?.saved);
         if (["here", "blocked"].some((k) => Object.keys(value[k] || {}).some((id) => !c.students.some((s) => s.id === id)))) newNames();
         for (const l of looks) if (l.cls === c.id) l.attach(c);
         for (const w of walls) w.attach(c);
@@ -290,12 +303,59 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, cls,
     if (asked && to?.seen >= asked && from.seen !== asked) { from.seen = asked; tell("seen"); }
     if (cls?.doNow && cls.doNow !== from.doNow) setTimeout(() => tell("do-now", cls.doNow), Math.random() * T.spread);
     from.doNow = cls?.doNow;
+    if (student && places[0]) savedSince(places[0].path, cls?.saved);
     if (student) boards.pointed(cls?.board, to?.board);
     // look again when the next lock or shown answer runs out, whatever the live database does
     clearTimeout(from.timer);
     const ends = [cls?.lock?.at + LOCK, to?.lock?.at + LOCK, ...Object.values(cls?.shown || {}).map((x) => x.until)].filter((x) => x > t);
     if (ends.length) from.timer = setTimeout(heed, Math.min(T.check, ...ends.map((x) => x - t + 5)));
   }
+
+  // ---------- saved boards ----------
+
+  const saves = { boards: [], always: undefined, at: 0, seen: {} }; // at: when this page was last told. seen: when each class's last changed, as the live database has it
+  function listed(r) {
+    if (!r.savedBoards) return;
+    const { boards: those, always } = r.savedBoards; // always: staff only
+    Object.assign(saves, { boards: those, always, at: now() });
+    ofPage(() => on("saved-boards", savedOnes.savedBoards()));
+    boards.savedNow(); boards.autosave();
+  }
+  const list = async () => { const r = await post("/api/board/saved", { lesson }).catch(() => null); if (r?.ok) listed({ savedBoards: r }); };
+  // the server has saved or deleted one since. The first time this page hears, it may know already
+  function savedSince(where, at) {
+    if (!at || saves.seen[where] === at) return;
+    const first = !(where in saves.seen);
+    saves.seen[where] = at;
+    if (first && at < saves.at - 60_000) return;
+    clearTimeout(saves.timer);
+    saves.timer = setTimeout(list, student ? Math.random() * T.spread : 0);
+  }
+  const askBoard = async (path, body) => {
+    const r = await post(path, body).catch(() => ({ ok: false, error: "server" }));
+    if (!r.ok) throw no(r.error, { say: SAVING.failed[r.error] ?? SAVING.failed.server });
+    return r;
+  };
+  const isSaved = (id, cls) => saves.boards.some((b) => b.board === id && (cls === undefined || b.cls === cls));
+  const saveBoard = async (id, auto = false) => { const { saved: those } = await askBoard("/api/board/save", { lesson, board: id, ...(auto ? { auto } : {}) }); await list(); return those; };
+  const savedOnes = {
+    savedBoards: () => ({ boards: saves.boards, ...(saves.always === undefined ? {} : { always: saves.always }) }),
+    savedBoard: async (id) => savedScene(await askBoard("/api/board/open", { id })),
+  };
+  const saving = {
+    saveBoard: (id) => saveBoard(id),
+    boardsToday() {
+      const out = new Map();
+      for (const c of places.filter((x) => !x.shown)) for (const { id, at, title, ended } of boardsToday(latest(c), me)) {
+        const b = out.get(id) ?? { id, at, title, ended, classes: [], saved: true };
+        b.classes.push(c.id); b.saved &&= isSaved(id, c.id);
+        out.set(id, b);
+      }
+      return [...out.values()].sort((a, b) => b.at - a.at);
+    },
+    async deleteSaved(id) { await askBoard("/api/board/delete", { id }); await list(); },
+    async alwaysSave(yes) { await askBoard("/api/board/always", { on: yes }); saves.always = yes; await list(); },
+  };
 
   // ---------- a student: what their teachers have written ----------
 
@@ -738,7 +798,7 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, cls,
     db: () => db, me: () => me, student: () => student === true, connected: () => connected,
     classOf: (id) => (id === null ? places[0] : every().find((c) => c.id === id)) ?? null,
     nameOf: (cls, id) => every().find((c) => c.id === cls)?.students.find((s) => s.id === id)?.name,
-    names: () => askNames(),
+    names: () => askNames(), isSaved, always: () => saves.always === true, save: saveBoard,
     withBoard: (id) => places.find((c) => latest(c).boards?.[id] && !latest(c).boards[id].ended),
     // the whole of a control on a board, or none of it: { a place in the live database: value }, with when it was pressed in each of its classes
     async sendTo(p, those, what) {
@@ -1131,15 +1191,16 @@ export async function joinLive({ fire, app, post, leaving, lesson, classes, cls,
   ofPage(() => on("shown", {})); // before anything else: an answer in their saved work was shown to them once, and may not be now
   await open();
   return {
-    page, now, ...students, ...staff, ...controls, ...boards.staff,
+    page, now, ...students, ...staff, ...controls, ...boards.staff, ...savedOnes, ...saving,
     async leave() {
+      boards.book(); // first, and at once: a page that's closing may get no further
       if (student === false) { await boards.leave(); await takeDown(); }
       await gone();
-      stop();
+      stop(); boards.stop();
       for (const x of pens) x.shut();
       for (const w of walls) w.stop();
       looks.clear(); walls.clear();
-      clearTimeout(said.soon); clearTimeout(said.still); clearTimeout(said.screen?.timer); clearTimeout(said.screen?.look); clearTimeout(from.timer); clearTimeout(notes.timer);
+      clearTimeout(saves.timer); clearTimeout(said.soon); clearTimeout(said.still); clearTimeout(said.screen?.timer); clearTimeout(said.screen?.look); clearTimeout(from.timer); clearTimeout(notes.timer);
       for (const u of works.values()) clearTimeout(u.timer);
       for (const pad of said.pads.values()) clearTimeout(pad.timer);
       if (!leaving) return;

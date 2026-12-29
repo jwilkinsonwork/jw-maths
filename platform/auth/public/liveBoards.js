@@ -12,6 +12,9 @@
 //   B.layer()        that layer's name. Undo puts a step back on the layer it was on: B.write(strokes, layer)
 //   B.pen(line)      the stroke being drawn, each time the pen moves, and B.pen() when it lifts
 //   B.shut(yes)      they've closed it, or opened it again. It goes on by itself meanwhile
+// What's theirs on it goes in their own work, as strokes: on("board-book", copy) is told every 45 seconds if it has changed, when it ends or they
+// leave it, and when the page goes. keepBoard() in savedBoards.js puts it with the rest: { id, at, title, slide, ink }, ink null if there's nothing
+// of theirs. It's their own writing and what teachers wrote on their board. Never what a teacher wrote for everyone, or another student's writing.
 //
 // Staff: startBoard({ students: [{ cls, student }], mode, bg, title }, tell) -> B, or with no students (and cls or not, as with every
 // control) for the whole class, late joiners too. If this page has one open already, that one ends: ask first (board.js, askTo.start).
@@ -19,7 +22,9 @@
 //   myBoard()        the one this page started or went back to, or null
 // tell(B.is) each time it changes. As well as B.frame, strokes, write, layer and pen:
 //   B.is             { id, mode, bg, title, all, by, mine, may ("run", or "view": a leader, or somebody without all of its classes), who: [{ id, name, cls, clsName,
-//                      up, closed, lag, lagSay }], up: [ids, in order], view, pen ("everyone" or "theirs"), heading, status, say, over }
+//                      up, closed, lag, lagSay }], up: [ids, in order], view, pen ("everyone" or "theirs"), heading, status, say, over,
+//                      saved (it's saved for a class of theirs), canSave }
+//   B.save()         saves it for its classes (savedBoards.js). Whatever's written after that is saved too, when it ends
 //   B.tile(id)       one student's board as it is now, small -> { layers, paper, objs, doing: [which, the words] }. B.tiles(): whose have changed since it
 //                    was last asked: redraw those, at most twice a second
 //   B.view(id)       opens one student's board; none: back to their own. B.penOn("everyone" or "theirs"): where the pen writes while it's open
@@ -27,7 +32,7 @@
 //   B.hide(yes)      it isn't on the screen, but stays open for the students
 //   B.mode(m), add([{ cls, student }]), off(id), up(id, yes), wipe(id), end(): controls, as in live.js. Each arrives in a few seconds or fails
 //   B.close()        stops looking at it. It stays open for the students
-import { inkReader, inkWriter, player } from "./ink.js";
+import { inkReader, inkWriter, packInk, player } from "./ink.js";
 import { marker } from "./liveScreens.js";
 import { cleanObjects, headingOf, layersOf, sharing, stillWriting, writingNow, LAG, MOST_CLASSES, STATUS } from "./board.js";
 
@@ -42,11 +47,13 @@ export function makeBoards(x) {
   let from = { cls: null, to: null }, looks = 0;
   const at = (B, where) => ref(x.db(), `${B.path}/${where}`);
   const homeOf = (path) => { const [a, school, day, , , lesson] = path.split("/"); return `${a}/${school}/${day}/boards/${lesson}`; };
+  // one that isn't only for one student, and has a class this person teaches: the school admin and leaders can't save the others'
+  const canSave = (B) => !!B.about && !B.about.one && B.classes.some((c) => !c.shown);
   const recent = (v) => Object.values(v || {}).some((y) => x.now() - y.at < T.watching);
 
   function make(id, home, role, classes, tell) {
     const B = { id, home, path: `${home}/${id}`, role, classes, tell, over: false, attached: false, stops: [], came: new Set(), about: null, who: {}, here: {}, on: {}, eyes: null, look: null,
-      layers: new Map(), sheets: new Map(), marks: new Map(), dirty: new Set(), redraw: true, shown: "", view: null, theirs: true, hidden: false, shut: false, signed: null, beat: null, tick: null, said: "", gap: x.near(), lag: 0, retry: null, wiped: undefined, told: false };
+      layers: new Map(), auto: false, booked: undefined, book: null, sheets: new Map(), marks: new Map(), dirty: new Set(), redraw: true, shown: "", view: null, theirs: true, hidden: false, shut: false, signed: null, beat: null, tick: null, said: "", gap: x.near(), lag: 0, retry: null, wiped: undefined, told: false };
     B.teacher = marker({ warn: T.warn, dead: T.dead });
     all.set(id, B);
     return B;
@@ -80,7 +87,7 @@ export function makeBoards(x) {
 
   function layer(B, key) {
     let l = B.layers.get(key);
-    if (!l) B.layers.set(key, (l = { key, reader: inkReader(), show: player({ every: () => gapOf(B, key) }), heard: -Infinity, has: false, now: null, any: false }));
+    if (!l) B.layers.set(key, (l = { key, reader: inkReader(), show: player({ every: () => gapOf(B, key) }), heard: -Infinity, has: false, now: null, page: blankPage(), any: false }));
     return l;
   }
   // whose boards look different now
@@ -99,7 +106,7 @@ export function makeBoards(x) {
       const l = layer(B, key), r = l.reader.read((where) => y.child(where).val());
       if (!r?.page) return void (l.any && blank(B, l));
       if (!r.news.all && !r.news.ops.length) return;
-      l.any = true; l.has = r.page.s.length > 0 || !!r.line;
+      l.any = true; l.page = r.page; l.has = r.page.s.length > 0 || !!r.line;
       l.show.add(0, r.news, clock());
       if (first) return; // it may have been there for a while
       l.heard = clock();
@@ -109,7 +116,7 @@ export function makeBoards(x) {
     B.came.add(one ?? kind);
     for (const s of B.sheets.values()) if (s.waiting) soon(B, s);
   }
-  function blank(B, l) { l.any = l.has = false; l.show.set(0, blankPage()); }
+  function blank(B, l) { l.any = l.has = false; l.page = blankPage(); l.show.set(0, blankPage()); }
   const mark = (B, id) => { if (!B.marks.has(id)) B.marks.set(id, marker({ warn: T.warn, dead: T.dead })); return B.marks.get(id); };
 
   // ---------- what this page writes ----------
@@ -245,7 +252,7 @@ export function makeBoards(x) {
       if (B.came.has("about") && mode(B) !== was) { B.redraw = true; for (const [id] of whoOn(B)) B.dirty.add(id); }
       B.came.add("about");
       if (B.role === "student") everyones(B, listen);
-      speeds(B); say(B);
+      speeds(B); say(B); autosave(B);
     });
     listen("on", (v) => { kept("on")(v); B.teacher.heard(clock()); });
     for (const kind of ["t", "c"]) listen(kind, (v) => { heard(B, kind, v); say(B); });
@@ -331,7 +338,7 @@ export function makeBoards(x) {
       return { id, name: x.nameOf(w.cls, id) ?? "", cls: w.cls, clsName: c?.name ?? "", up: isUp(B, id), closed, lag, lagSay: LAG.student[lag] };
     }).sort((a, b) => a.name.localeCompare(b.name));
     return { ...base, all: about.all === true, by: about.by ?? null, mine: about.by === x.me(), may: B.role, who, up: who.filter((w) => w.up).sort((a, b) => B.who[a.id].up - B.who[b.id].up).map((w) => w.id), view: B.view, pen: B.view && B.theirs && who.length > 1 ? "theirs" : "everyone",
-      heading: headingOf({ teacher: true, bg: base.bg, title: base.title, who: who.map((w) => ({ name: w.name, cls: w.clsName })) }), say: STATUS[status]({ teacher: true, who }), over: B.over };
+      heading: headingOf({ teacher: true, bg: base.bg, title: base.title, who: who.map((w) => ({ name: w.name, cls: w.clsName })) }), say: STATUS[status]({ teacher: true, who }), over: B.over, saved: x.isSaved(B.id), canSave: canSave(B) };
   }
   // they've been put on another board since, or that one has ended too
   const newest = (cls, to) => [to && !to.off ? to : null, cls && !(to?.off && to.id === cls.id) ? cls : null].filter(Boolean).sort((a, b) => b.at - a.at)[0] ?? null;
@@ -352,8 +359,8 @@ export function makeBoards(x) {
   const names = (B, more) => layersOf([...B.sheets.keys(), ...B.layers.keys()], { teacher: B.role !== "student", mode: mode(B), who: whoOn(B).map(([id]) => id), me: x.me(), view: B.view, up: isUp(B), ...more });
   const drawn = (B, name) => ({ name, s: pageOf(B, name).s, line: B.sheets.has(name) ? null : B.layers.get(name)?.now?.line ?? null });
   // the paper that was chosen last, and every teacher's grids and tables
-  function scene(B) {
-    const ts = names(B).filter((n) => n[0] === "t").map((n) => [n, pageOf(B, n)]), last = ts.reduce((a, [, p]) => (p.paper?.at > (a?.at ?? 0) ? p.paper : a), null);
+  function scene(B, page = (n) => pageOf(B, n)) {
+    const ts = names(B).filter((n) => n[0] === "t").map((n) => [n, page(n)]), last = ts.reduce((a, [, p]) => (p.paper?.at > (a?.at ?? 0) ? p.paper : a), null);
     return { paper: last?.is ?? "squared", objs: ts.flatMap(([n, p]) => (B.sheets.has(n) ? p.objs ?? [] : cleaned(p.objs))) };
   }
   const clean = new WeakMap(), cleaned = (objs) => { if (!Array.isArray(objs)) return []; if (!clean.has(objs)) clean.set(objs, cleanObjects(objs)); return clean.get(objs); };
@@ -370,9 +377,29 @@ export function makeBoards(x) {
     return { layers: those.map((n) => drawn(B, n)), ...scene(B), changed: again ? "all" : fs.length ? "ink" : null, fresh: again ? [] : fs.flatMap((f) => f.fresh), more };
   }
 
+  // ---------- keeping it ----------
+
+  // a student: what's theirs on it, for their own work. All that has come, not only what has been drawn so far
+  function toBook(B) {
+    if (B.role !== "student" || !B.told) return;
+    const me = x.me(), one = B.about?.one === true, page = (n) => B.sheets.get(n)?.page ?? B.layers.get(n)?.page ?? blankPage();
+    const s = layersOf([...B.sheets.keys(), ...B.layers.keys()], { mode: "copy", me }).filter((n) => (n[0] === "t" ? one : n[0] === "c" ? n === `c:${me}` : true)).flatMap((n) => page(n).s), { paper, objs } = scene(B, page);
+    const mine = s.length || (one && objs.length) ? { s, ...(objs.length ? { objs } : {}), paper: { is: paper, at: 1 } } : null, is = JSON.stringify(mine);
+    if (is === (B.booked ?? "null")) return;
+    B.booked = is;
+    const ink = mine && packInk(mine);
+    ofPage(() => on("board-book", { id: B.id, at: Math.round(x.now()), title: B.about?.title ?? "", slide: B.about?.bg ?? "", ink }));
+  }
+  // a teacher who saves all of theirs: once for each board, so that one they delete afterwards stays deleted
+  function autosave(B) {
+    if (!B.ours || B.auto || B.over || !x.always() || !canSave(B) || x.isSaved(B.id)) return;
+    B.auto = true;
+    x.save(B.id, true).catch((e) => { if (e.why !== "gone") setTimeout(() => { B.auto = false; autosave(B); }, T.again); });
+  }
+
   // ---------- opening and closing ----------
 
-  function drop(B) { detach(B); clearTimeout(B.retry); for (const s of B.sheets.values()) clearTimeout(s.timer); all.delete(B.id); }
+  function drop(B) { toBook(B); detach(B); clearInterval(B.book); clearTimeout(B.retry); for (const s of B.sheets.values()) clearTimeout(s.timer); all.delete(B.id); }
   // A student isn't on it any more. If a teacher has started another in its place, word of that is a moment behind: their screen goes straight to it
   let closing = null;
   function leaveIt(B) {
@@ -403,6 +430,7 @@ export function makeBoards(x) {
     if (!is || has?.id === is.id || !x.db()) return;
     if (has) { has.over = true; drop(has); }
     const B = make(is.id, homeOf(x.classOf(null).path), "student", [x.classOf(null)], null);
+    B.book = setInterval(() => toBook(B), T.book);
     B.instead = !!(has?.told || has?.instead || closing); // the new one takes its place on the screen
     clearTimeout(closing); closing = null;
     B.handle = {
@@ -459,14 +487,16 @@ export function makeBoards(x) {
         if (classes.length > MOST_CLASSES) throw no("too-many-classes");
         const those = await connected(list, classes);
         if (!those.length) throw no("not-here");
-        await x.sendTo(p, classes, { ...joining(B, classes, B.classes.length), ...puttingOn(B, classes, those) });
+        const more = !!B.about.one && new Set([...Object.keys(B.who), ...those.map((s) => s.student)]).size > 1; // it was only for one student until now
+        await x.sendTo(p, classes, { ...joining(B, classes, B.classes.length, more), ...puttingOn(B, classes, those), ...(more ? Object.fromEntries([`${B.path}/about/one`, ...B.classes.map((c) => `${c.path}/boards/${B.id}/one`)].map((k) => [k, null])) : {}) });
         B.classes = classes;
         for (const c of classes) x.signIn(c);
       }),
       off: control("board-off", (who) => { const c = B.classes.find((y) => y.id === onIt(who).cls); return { [`${B.path}/who/${who}/off`]: true, [`${B.path}/who/${who}/up`]: false, ...(elsewhere(B, c, who) ? {} : { [`${c.path}/to/${who}/board`]: { id: B.id, off: true, at: serverTimestamp() } }) }; }),
       up: control("board-up", (who, yes = true) => { onIt(who); return { [`${B.path}/who/${who}/up`]: yes ? serverTimestamp() : false }; }),
       wipe: control("board-wipe", (who) => { onIt(who); return { [`${B.path}/who/${who}/wiped`]: serverTimestamp(), [`${B.path}/s/${who}`]: null }; }),
-      end: x.press(() => "board-end", async (p) => { may(); await x.sendTo(p, B.classes, ending(B)); finish(B); }),
+      save: () => x.save(id),
+      end: x.press(() => "board-end", async (p) => { may(); flush(B); await x.sendTo(p, B.classes, ending(B)); finish(B); }),
       close() { if (B.over) return; flush(B); stopLooking(B); B.over = true; drop(B); for (const c of B.classes) x.release(c); },
     };
     for (const c of classes) x.signIn(c);
@@ -474,9 +504,9 @@ export function makeBoards(x) {
     return B.handle;
   }
   const flush = (B) => { for (const s of B.sheets.values()) { if (s.w.midway) s.w.pen(null); if (s.changed || s.timer) send(B, s); } };
-  const about = ({ title, all: whole }) => ({ ...(title ? { title } : {}), ...(whole ? { all: true } : {}) });
+  const about = ({ title, all: whole, one }) => ({ ...(title ? { title } : {}), ...(whole ? { all: true } : {}), ...(one ? { one: true } : {}) });
   // a class's staff find it here
-  const joining = (B, classes, have = 0) => Object.fromEntries(classes.slice(have).flatMap((c, i) => [[`${B.path}/cls/${SLOTS[have + i]}`, c.id], [`${c.path}/boards/${B.id}`, { by: B.about?.by ?? x.me(), at: serverTimestamp(), ...about(B.about ?? {}) }]]));
+  const joining = (B, classes, have = 0, more = false) => Object.fromEntries(classes.slice(have).flatMap((c, i) => [[`${B.path}/cls/${SLOTS[have + i]}`, c.id], [`${c.path}/boards/${B.id}`, { by: B.about?.by ?? x.me(), at: serverTimestamp(), ...about({ ...B.about, ...(more ? { one: false } : {}) }) }]]));
   const puttingOn = (B, classes, those) => Object.fromEntries(those.flatMap(({ cls, student }) => { const time = serverTimestamp(); return [[`${B.path}/who/${student}`, { cls, at: time }], [`${classes.find((c) => c.id === cls).path}/to/${student}/board`, { id: B.id, at: time }]]; }));
   // nobody's screen is left pointing at it
   function ending(B) {
@@ -504,7 +534,7 @@ export function makeBoards(x) {
       if (classes.length > MOST_CLASSES) throw no("too-many-classes");
       const those = await connected(students, classes);
       if (students && !those.length) throw no("not-here");
-      const id = newId(), home = homeOf(classes[0].path), B = { id, path: `${home}/${id}`, about: { title: String(title).slice(0, 60), all: !students } }, time = serverTimestamp(), putOn = puttingOn(B, classes, those);
+      const id = newId(), home = homeOf(classes[0].path), B = { id, path: `${home}/${id}`, about: { title: String(title).slice(0, 60), all: !students, one: !!students && those.length === 1 } }, time = serverTimestamp(), putOn = puttingOn(B, classes, those);
       if (!students) for (const k of Object.keys(putOn)) if (k.endsWith("/board")) delete putOn[k]; // the class's own place says it
       if (was) flush(was);
       await x.sendTo(p, [...new Set([...classes, ...(was?.classes ?? [])])], { ...(was ? ending(was) : {}), ...joining(B, classes), ...putOn,
@@ -512,6 +542,7 @@ export function makeBoards(x) {
       if (was) finish(was);
       const handle = openIt(id, classes, "run", tell);
       all.get(id).ours = true;
+      autosave(all.get(id));
       return handle;
     }),
     async openBoard(id, tell = () => {}) {
@@ -523,12 +554,13 @@ export function makeBoards(x) {
       const classes = c.may === "run" ? await x.also(ids) : null, runs = classes?.length === ids.length && classes.every((y) => y.may === "run"); // only with all of its classes
       const handle = openIt(id, runs ? classes : [c], runs ? "run" : "view", tell);
       all.get(id).ours = runs && x.latest(c).boards?.[id]?.by === x.me();
+      autosave(all.get(id));
       return handle;
     },
     myBoard: () => myBoard()?.handle ?? null,
   };
 
-  if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { for (const B of all.values()) sayHere(B); });
+  if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { for (const B of all.values()) { sayHere(B); if (hidden()) toBook(B); } });
   return {
     staff, pointed: (cls = null, to = null) => pointed(cls, to),
     uses: (cls) => [...all.values()].some((B) => B.role === "run" && !B.over && B.classes.some((c) => c.id === cls)),
@@ -538,6 +570,8 @@ export function makeBoards(x) {
     down() { for (const B of all.values()) { B.signed = null; B.saying = null; if (B.classes.some((c) => c.shown)) detach(B); say(B); } },
     stop() { for (const B of all.values()) detach(B); },
     say() { for (const B of all.values()) sayLooking(B, true); }, // every minute
+    autosave() { for (const B of all.values()) autosave(B); },
+    savedNow() { for (const B of all.values()) if (B.role !== "student") say(B); }, // which are saved has changed
     // the page is going, or its student is leaving the class. What was written goes first
     async leave() {
       for (const B of all.values()) {
@@ -546,6 +580,8 @@ export function makeBoards(x) {
         else if (x.connected() && B.attached) { quietly(onDisconnect(at(B, sign(B))).cancel()); await quietly(update(at(B, sign(B)), { at: serverTimestamp(), gone: serverTimestamp() })); }
       }
     },
+    book() { for (const B of all.values()) toBook(B); }, // the page is going: even with no connection, what's theirs is kept
+    stop() { for (const B of [...all.values()]) drop(B); },
     closeAll() { for (const B of [...all.values()]) finish(B); },
   };
 }

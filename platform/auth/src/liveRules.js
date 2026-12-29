@@ -28,6 +28,7 @@
 //           go                              bring class: { sec or q, lab, at }
 //           shown/<question>                an answer that's shown, or voting that's closed: { at, until }
 //           doNow                           when the class's Do Now was last switched (written by the server only)
+//           saved                           when a shared board was last saved for this class, or deleted (written by the server only)
 //        to/<student>/                      from the teacher to one student, who can't see anyone else's
 //           lock                            locked on their own (on: true), or left unlocked while the class is locked: { on, at }
 //           seen                            "On my way": the time on the request for help that the teacher has seen
@@ -43,14 +44,15 @@
 //        viewing/<staff>/<page>             a leader on a learning walk, or the school admin, looking at a class they don't teach
 //        screen/<staff>/<page>              one of the class's own teachers has a live screen open (Live class, Live screens, live
 //                                           answers or a shared board)
-//        boards/<board>                     the shared boards this class has been on today: { by, at, title, all, ended }. Its staff find an open one here
+//        boards/<board>                     the shared boards this class has been on today: { by, at, title, all, one, ended }. Its staff find an open one here
 //        class/board, to/<student>/board    which board to open, for the whole class or one student: { id, at }. The newest counts. off: they've
 //                                           been taken off that one
 //     boards/<lesson>/<board>/              one shared board, for students in up to 4 classes. After it has ended nobody can write on it, only the
 //                                           classes' staff can read it, and it goes at midnight like everything else
 //        cls/a, b, c, d                     its classes. Rules can't go through a list, so each has a place
-//        about                              { by, at, mode, bg, title, all, ended }. mode: "copy" (I do, you do) or "collab" (Work together). bg: the
-//                                           slide behind it. all: it's for the whole class, so students who join late put themselves on it
+//        about                              { by, at, mode, bg, title, all, one, ended }. mode: "copy" (I do, you do) or "collab" (Work together). bg: the
+//                                           slide behind it. all: it's for the whole class, so students who join late put themselves on it.
+//                                           one: it has only ever been for one student, so what the teacher writes on it is on that student's board
 //        who/<student>                      who's on it: { cls, at }. off: taken off. up: when they were called to the board (false: sent back).
 //                                           wiped: when a teacher cleared their writing, so their page clears its copy
 //        t/<staff>                          what a teacher has written for everyone, and their grids, tables and paper, as public/ink.js writes it
@@ -66,6 +68,10 @@
 //                                           teacher's page has to write this with every piece of marking; the server takes it away once
 //                                           it's saved. Nobody reads it
 //   kept/<school>/<student>/<day>/...       the same places: marking that still wasn't saved at midnight, until it is (server only)
+//   tosave/<school>/<day>/<lesson>/<board>/<class>   a shared board that was saved before it had ended, so it's saved again when it does: when that was
+//                                           asked for, or "no" if its copy for this class has been deleted since. left: the teacher has gone without
+//                                           closing it, and it has been saved as it was then (server only)
+//   keptboards/<school>/<day>/<lesson>/<board>       one of those that still hadn't ended at midnight, until it's saved (server only)
 //
 // A class's staff read everything but students and marking whole. Answers and notepads can only be read one student at a time, so that no
 // page downloads a whole class's by mistake.
@@ -173,7 +179,7 @@ const boards = { $lesson: { $board: {
   about: { ".read": wasOn(1), ".validate": `newData.hasChildren(['by', 'at', 'mode']) && ${justNow(4, "newData.parent().child('cls/a').val()")}`,
     by: { ".validate": `data.exists() ? ${same} : newData.val() === ${staffId}` }, at: { ".validate": `data.exists() ? ${same} : ${now}` },
     mode: { ".validate": "newData.isString() && newData.val().matches(/^(copy|collab)$/)" },
-    bg: { ".validate": text(40) }, title: { ".validate": text(60) }, all: { ".validate": yes }, ended: { ".validate": now }, $other: no },
+    bg: { ".validate": text(40) }, title: { ".validate": text(60) }, all: { ".validate": yes }, one: { ".validate": yes }, ended: { ".validate": now }, $other: no },
   who: { $student: { ".read": `${good} && ${itsMe}`,
     // a student who joins late puts themselves on a board that's for the whole class, unless they've been taken off it
     ".write": `${good} && ${itsMe} && !data.exists() && ${board(2)}.child('about/all').val() === true && ${open(2)} && ${pass}.child('in/' + newData.child('cls').val()).val() === true`,
@@ -256,7 +262,7 @@ export const rules = {
       pad: control(3, { k: text(60), at: now }),
       board: control(3, { id: boardId, at: now, off: yes }, ["id", "at"]),
     } },
-    boards: { ".read": seen, $board: control(2, { by: `data.exists() ? ${same} : (newData.val() === ${staffId} || newData.val() === ${at}.child('boards/' + $lesson + '/' + $board + '/about/by').val())`, at: `${now} || newData.val() === data.val()`, title: text(60), all: yes, ended: now }, ["by", "at"]) },
+    boards: { ".read": seen, $board: control(2, { by: `data.exists() ? ${same} : (newData.val() === ${staffId} || newData.val() === ${at}.child('boards/' + $lesson + '/' + $board + '/about/by').val())`, at: `${now} || newData.val() === data.val()`, title: text(60), all: yes, one: yes, ended: now }, ["by", "at"]) },
     marking: { $student: { ".read": either(me, run, watching), $place: { $staff: {
       ".write": `${myMarking} && ${kept}`,
       ".validate": "$student.matches(/^s[a-z0-9]{8}$/) && $place.length <= 180",

@@ -305,6 +305,8 @@ export function inkReader() {
 export const readInk = (v) => inkReader().read((where) => where.split("/").reduce((x, k) => x?.[k], v) ?? null);
 // and the other way, for writing down a page that's finished
 export const packInk = (page) => inkWriter({ longest: Infinity }).next(() => page).data;
+// and back again: the page, or null if it isn't one
+export const unpackInk = (data) => { try { return readInk({ id: "packed", at: 0, data })?.page ?? null; } catch { return null; } };
 
 // ---------- drawing it ----------
 
