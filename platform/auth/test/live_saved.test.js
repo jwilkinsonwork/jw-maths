@@ -98,7 +98,7 @@ test("saved while it's open: what's written later is there too, a minute after i
   same([b.board, b.title, b.slide, b.mode, Object.keys(b).sort()], [B.id, "L.O.1 · Shares", "wedo1", "copy", ["at", "board", "id", "mode", "slide", "title"]]);
   same(drawn(await ada.savedBoard(b.id)), [[one]], "what the teacher wrote, as strokes, and none of Ada's");
   const two = await draw(B, { from: [100, 800] });
-  assert.equal(await finish(), 0, "nothing is finished while it's open"); same(strokes(await opened("ada", b.id)), [[one]]);
+  assert.equal(await finish(), 0, "nothing more is saved while it's open"); same(strokes(await opened("ada", b.id)), [[one]]);
   await B.end(); await until(() => !a.is || ada.last("board") === null, "it has closed");
   assert.equal(await finish(() => real() - 60_000), 0, "it waits a moment, for the last of the writing");
   assert.equal(await finish(), 1);
@@ -209,13 +209,18 @@ test("one that has ended can be saved until midnight, but not with nothing on it
   await mo.saveBoard(B.id); await until(() => mo.boardsToday()[1].saved, "saved"); same(strokes(await opened("ben", (await list("ben")).boards[0].id)), [[one]]); same(await value("tosave"), null);
   const X = await everyone(mo, [ada, ben]); await X.end(); assert.deepEqual(await mo.saveBoard(X.id).catch((e) => [e.why, e.say]), ["empty", SAVING.failed.empty]);
   const D = await everyone(mo, [ada, ben], { title: "Third" }); await opens(ada, D); const two = await draw(D); await there(D, "t", mo, 1); await D.save(); const three = await draw(D, { from: [100, 700] }); await there(D, "t", mo, 2);
-  for (const l of open.splice(0)) await l.leave(); // the laptop is shut
+  assert.equal(await finish(), 0, "a teacher still has it open");
+  for (const l of open.splice(0)) await l.leave(); // the laptop is shut, and nobody has closed the board
+  const copy = async () => strokes(await opened("ben", (await s.rows("select id from saved_boards where title = 'Third'"))[0].id));
+  same(await copy(), [[two]]); assert.equal(await finish(), 1, "all of it, that evening"); same(await copy(), [[two, three]]); assert.equal(await finish(), 0, "once, not every minute");
+  const back = await page("mo"), E = await back.openBoard(D.id); await until(() => E.strokes().length === 2, "their own writing"); const four = await draw(E, { from: [700, 200] }); await there(D, "t", mo, 3); assert.equal(await finish(), 0, "they're back");
+  for (const l of open.splice(0)) await l.leave(); assert.equal(await finish(), 1, "and gone again"); same(await copy(), [[two, three, four]]);
   const midnight = nextMidnight(real()), today = dayOf(real());
   await clearLive({ live: t.live, now: () => midnight + 1000 }); assert.equal(await value(`schools/testa/${today}`), null);
   assert.deepEqual(Object.keys(await value("keptboards/testa")), [today]); assert.equal(await p.mo.read(`keptboards/testa/${today}`), false);
   assert.equal(await finish(() => midnight + 60_000), 1);
   same([await value("keptboards"), await value("tosave")], [null, null]);
-  const third = (await s.rows("select id from saved_boards where title = 'Third' and finished"))[0]; same(strokes(await opened("ben", third.id)), [[two, three]]);
+  const third = (await s.rows("select id from saved_boards where title = 'Third' and finished"))[0]; same(strokes(await opened("ben", third.id)), [[two, three, four]]);
 });
 
 test("in a student's own work: what they wrote and what the teacher wrote on theirs, never the class's or anybody else's. It's kept up to date and goes when it's rubbed out", async () => {

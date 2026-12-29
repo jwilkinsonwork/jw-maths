@@ -2,8 +2,8 @@
 //
 //   A shared board is only in the live database, and goes at midnight, unless a teacher saves it. One who teaches the class can save it
 //   while it's open, and until midnight once it has ended (save), or save all of theirs (always). It's saved for each class that was on it, a copy each: what the class saw, as strokes, with nobody's name.
-//   Saved before it ended, it's on a list in the live database and is saved again when it does (finishSaved, once a minute). So a teacher
-//   who shuts their laptop without closing the board has all of it.
+//   Saved before it ended, it's on a list in the live database and is saved again when it does (finishSaved, once a minute). It's also saved again
+//   once no teacher has it open, so if one shuts their laptop without closing the board, the class has all of it within a minute or two.
 //   Who can see one: the class's students and teachers now, and nobody else. No leader or school admin, unless they teach the class. The
 //   database's own rule holds that too (migration 0025, in_this_class), so what's read here needs no check of its own.
 //   It goes when a teacher of the class deletes it, or after 31 August (clearOld).
@@ -84,25 +84,30 @@ export async function save(t) {
   return { saved: classes };
 }
 
-// Once a minute: the ones that have ended, or were still open at midnight. Each on its own, so that one problem doesn't stop the
-// rest. -> how many were finished
+// Once a minute: the ones that have ended, those that no teacher has open any more, and any still open at midnight. Each on its own, so that one
+// problem doesn't stop the rest. -> how many were saved
 export async function finishSaved({ db, live, now = Date.now }) {
   const list = (await live.boardsToSave()).filter((x) => x.at <= now() - SOON), today = dayOf(now()), failed = [];
   let done = 0;
   const one = async (x) => {
     try {
-      if (x.day === today && !(await live.boardEnded(x))) return;
+      const finished = x.day !== today || (await live.boardEnded(x));
+      if (!finished) {
+        const there = await live.boardStaffed(x, now());
+        if (there && x.classes.left) await live.boardLeft(x, false); // they're back
+        if (there || x.classes.left) return;
+      }
       const at = now(), value = await live.board(x);
       let classes = [];
       if (value?.about) {
-        const layers = whatTheySaw(value);
+        const layers = whatTheySaw(value), some = layers.some((l) => l.some);
         await db.forBoard(x.school, x.board, async (q) => {
-          classes = (await q.query("update saved_boards set mode = $2, read_at = $3, finished = true, empty = false where board = $1 and not finished returning id, class_id", [x.board, value.about.mode, date(at)])).rows;
-          if (layers.some((l) => l.some)) for (const c of classes) await fill(q, c.id, layers);
+          classes = (await q.query("update saved_boards set mode = $2, read_at = $3, finished = $4, empty = $5 where board = $1 and not finished returning id, class_id", [x.board, value.about.mode, date(at), finished, !some])).rows;
+          if (some || !finished) for (const c of classes) await fill(q, c.id, layers);
           else await q.query("delete from saved_boards where id = any($1)", [classes.map((c) => c.id)]); // nobody wrote anything on it
         }).catch((e) => { if (!(e instanceof NotSignedIn)) throw e; }); // every copy has been deleted since
       }
-      await live.boardDone(x);
+      if (finished) await live.boardDone(x); else await live.boardLeft(x, true);
       for (const c of classes) await live.savedChanged({ school: x.school, cls: c.class_id, lesson: x.lesson, at }).catch((e) => console.error("telling pages about a saved board:", e));
       done += classes.length ? 1 : 0;
     } catch (e) {

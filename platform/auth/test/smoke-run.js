@@ -283,6 +283,7 @@ test("a live lesson in real browsers, through the deployed function: the teacher
   const theirBoard = (s) => s.filter((x) => x.what === "board").at(-1)?.details;
   assert.equal(theirBoard(await here.until(theirBoard, "the board on their screen")).is.heading.title, "Your teacher's board");
   const midLine = (who) => who.p.evaluate(() => new Promise((ok, no) => { const t0 = performance.now(), go = (t) => { const l = window.board.frame(t).layers.find((x) => x.line); if (l) return ok(l.line.p); if (t - t0 > 5000) return no(new Error("never drawn")); requestAnimationFrame(go); }; requestAnimationFrame(go); }));
+  const midway = (who) => who.p.evaluate(() => new Promise((ok, no) => { const t0 = performance.now(), go = (t) => { const l = window.board.frame(t).layers.find((x) => x.s.length); if (l) return ok(l.s[0].p); if (t - t0 > 5000) return no(new Error("never came")); requestAnimationFrame(go); }; requestAnimationFrame(go); }));
   for (const [writer, watcher] of [[teacher, here], [here, teacher]]) {
     await writer.p.evaluate(() => { window.line = { c: "#0B5D2A", w: 4, p: [100, 200, 140, 260, 180, 300], q: [20, 21, 22] }; window.board.pen(window.line); });
     assert.deepEqual(await midLine(watcher), [100, 200, 140, 260, 180, 300]);
@@ -290,6 +291,25 @@ test("a live lesson in real browsers, through the deployed function: the teacher
   }
   await control(() => window.board.up("satest003")); await here.until((s) => s.filter((x) => x.what === "board-is").at(-1)?.details.up, "called to the board");
   await control(() => window.board.end()); await here.until((s) => theirBoard(s) === null, "and it closes");
+  // it was only for them, so what's on it goes in their own work, and it can't be saved for the class. One for everyone can, and is drawn as lines
+  const drawn = (who, id) => who.p.evaluate(async (id) => { const { boardSVG, ownScene } = await import("/savedBoards.js"), box = document.body.appendChild(document.createElement("div")); box.innerHTML = boardSVG(typeof id === "string" ? await window.joined.savedBoard(id) : ownScene(id)); const n = [...box.querySelectorAll("path")].filter((x) => x.getTotalLength() > 10).length; box.remove(); return n / 2; }, id); // this line is two widths, so two paths
+  const own = await here.until((s) => s.filter((x) => x.what === "board-book").at(-1)?.details.ink && s, "their own copy"); assert.equal(await drawn(here, own.filter((x) => x.what === "board-book").at(-1).details), 2, "their line and the teacher's");
+  assert.equal(await control(() => window.board.save().catch((e) => e.why)), "one-student");
+  await control(async ({ cls }) => { window.board = await window.joined.startBoard({ cls, title: "Everyone" }); }); await here.until((s) => theirBoard(s)?.is.title === "Everyone", "the class's board");
+  await teacher.p.evaluate(() => window.board.write([window.line])); assert.equal((await midway(here)).length, 6);
+  await control(() => window.board.save()); const kept = (await here.until((s) => s.filter((x) => x.what === "saved-boards").at(-1)?.details.boards.length === 1 && s, "saved, on the student's page")).filter((x) => x.what === "saved-boards").at(-1).details.boards[0];
+  for (const who of [here, blocked, teacher]) assert.equal(await drawn(who, kept.id), 1, "and the Live blocked student can open it");
+  await control(() => window.board.end()); await teacher.p.evaluate((id) => window.joined.deleteSaved(id), kept.id); await here.until((s) => s.filter((x) => x.what === "saved-boards").at(-1).details.boards.length === 0, "deleted"); assert.equal(await here.p.evaluate((id) => window.joined.savedBoard(id).catch((e) => e.why), kept.id), "gone");
+  // a question as a student's page sent it, before it's shown on the board: nothing in it runs, and otherwise it's as today's page has it
+  const lesson = readFileSync(new URL("../../../src/lesson.html", import.meta.url), "utf8"), from = lesson.indexOf("function anbClean(h)");
+  const cleaned = await teacher.p.evaluate(async (today) => {
+    const { cleanQuestion } = await import("/showWork.js"), was = new Function(`${today}; return anbClean;`)();
+    const fine = ['<p>Work out <b>3/4</b> of <span class="katex" style="top:-1em">20</span></p><table><tr><td>1</td></tr></table>', '<svg viewBox="0 0 9 9"><path d="M0 0L9 9" stroke="#111"/><text x="1">x &lt; 3</text></svg><img src="data:image/png;base64,AA=="><a href="#x">see</a>'];
+    const bad = '<img src=x onerror="hit=1"><svg onload="hit=1"><script>hit=1</' + 'script><animate onbegin="hit=1" attributeName="x" dur="1s"/><set attributeName="href" to="javascript:hit=1"/><a xlink:href="java\nscript:hit=1"><text>a</text></a></svg><iframe srcdoc="<script>parent.hit=1</' + 'script>"></iframe><form action="javascript:hit=1"><button formaction="x">b</button></form><style>*{display:none}</style><template><img src=x onerror="hit=1"></template><p>kept</p>';
+    const box = document.body.appendChild(document.createElement("div")); box.innerHTML = cleanQuestion(bad); await new Promise((r) => setTimeout(r, 300)); const left = box.innerHTML; box.remove();
+    return { same: fine.every((x) => cleanQuestion(x) === was(x)), left, hit: window.hit ?? null };
+  }, lesson.slice(from, lesson.indexOf("\n  }\n", from) + 4));
+  assert.deepEqual([cleaned.same, cleaned.hit], [true, null]); assert.match(cleaned.left, /<p>kept<\/p>/); assert.doesNotMatch(cleaned.left, /hit=1|<(script|iframe|form|button|style|template|animate|set)\b/i);
   // marking their notepad: the student has it at once, and PostgreSQL within seconds. It isn't handed in, so ✗ asks first
   const marking = (s) => s.filter((x) => x.what === "marking").at(-1)?.details, stored = async () => (await admin.query("select ink, verdict from notepad_marking where student_id = 'satest003' and lesson_id = 'MA-Y8-U2-L6'")).rows[0];
   const asks = () => teacher.p.evaluate(() => { const e = new Event("beforeunload", { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented; });

@@ -69,7 +69,8 @@
 //                                           it's saved. Nobody reads it
 //   kept/<school>/<student>/<day>/...       the same places: marking that still wasn't saved at midnight, until it is (server only)
 //   tosave/<school>/<day>/<lesson>/<board>/<class>   a shared board that was saved before it had ended, so it's saved again when it does: when that was
-//                                           asked for, or "no" if its copy for this class has been deleted since (server only)
+//                                           asked for, or "no" if its copy for this class has been deleted since. left: the teacher has gone without
+//                                           closing it, and it has been saved as it was then (server only)
 //   keptboards/<school>/<day>/<lesson>/<board>       one of those that still hadn't ended at midnight, until it's saved (server only)
 //
 // A class's staff read everything but students and marking whole. Answers and notepads can only be read one student at a time, so that no

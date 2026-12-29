@@ -151,6 +151,10 @@ export function makeLive({ database, url, wait = 3000, rest = 30_000 }) {
 
     // a shared board, all of it, or null. x: { school, day, lesson, board }
     board: async (x) => (await read(boardAt(x))) ?? (await read(keptBoardAt(x))),
+    // whether a teacher has it open: their page says so all the time (public/liveBoards.js)
+    boardStaffed: async (x, now) => Object.values((await read(`${boardAt(x)}/on`)) || {}).some((v) => now - v.at < 60_000),
+    // it's still open, but the teacher has gone, and what was on it then has been saved
+    boardLeft: (x, yes) => write({ [`${toSaveAt(x)}/left`]: yes || null }),
     boardEnded: async (x) => (await read(`${boardAt(x)}/about/ended`)) !== null,
     // the classes a board is to be saved for when it ends: { <class>: when it was asked for, or "no" }
     boardList: async (x) => (await read(toSaveAt(x))) || {},
