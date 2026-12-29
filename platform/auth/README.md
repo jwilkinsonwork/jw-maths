@@ -644,7 +644,7 @@ These can only be tried on ks-learn-dev once it has a database (Cloud SQL, on th
 
 6. **The live database.** The emulator doesn't check a sign-in token's signature or its expiry; Firebase does. On ks-learn-dev, a forged token must be refused. `scripts/check_live_dev.js` tries this (below). **Passed, 26 Dec 2026.**
 7. **The two scheduled jobs.** The tests run the jobs and check their timetables, but only Google's scheduler can run them on time. `scripts/check_live_dev.js` tries both (below). **Passed, 26 Dec 2026**, except for the every-minute job's real work, which needs PostgreSQL. Check that once Cloud SQL is there, with `noticeTaughtLessons`, which came later.
-8. **The live database's rules changed in step 5, parts 2, 3a, 3b, 3c, 4a, 4b and 4c.** Deploy `database.rules.json` to ks-learn-dev again before trying any of them there: `platform/hosting/README.md` says how. They're 84 KB since 4c. Google gives no size limit, so the first real deploy is the proof.
+8. **The live database's rules changed in step 5, parts 2, 3a, 3b, 3c, 4a, 4b and 4c.** Deploy `database.rules.json` to ks-learn-dev again before trying any of them there: `platform/hosting/README.md` says how. They're 84 KB since 4c. Google gives no size limit, but the real database accepts them: J published 4c's there on 29 Dec 2026.
 
 **Setting up the live database on ks-learn-dev:** `scripts/check_live_dev.js` does it. By hand: create it in Belgium (`europe-west1`), in locked mode, then deploy `database.rules.json` before anything else uses it.
 

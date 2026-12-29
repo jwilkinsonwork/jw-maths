@@ -536,7 +536,7 @@ It's built in four pull requests: 4a pen strokes, 4b Live screens, 4c shared boa
   2. **A colleague who teaches the class can open the board, write on it and close it.** Neither can rub out the other's writing. Today only the page that started a board can go back to it. With two classes on the board, they need to teach both, or they can only look.
   3. **One board can have students from up to 4 classes.** Today there's no limit. The database's rules have to name each class.
   4. **"The rest of the class can't see it"** replaces "only your teacher can see it" on the student's board, and "only you can see it" for the teacher when choosing "I do, you do". A leader or school admin who's shown as viewing can look too (decision 9), so today's words wouldn't be true.
-- **4d waits** until J has put the new rules on ks-learn-dev and sent the result (J, 28 Dec 2026). They're 84 KB, and that's the first real test of their size.
+- **The real database accepts the 84 KB of rules** (J, 29 Dec 2026). J put them on ks-learn-dev from `main`, and they published with no error. That was the first real test of their size.
 
 **How part 1 works** (agreed with J as 4 questions, 25 Dec 2026, with J's changes to the plan)
 1. **Who opens the live view.** Teachers see their own classes. The school admin sees any class.
