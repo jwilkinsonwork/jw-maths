@@ -243,7 +243,7 @@ Key: ✅ built in the engine · ◐ built in the old format, to rebuild · ☐ n
 | 139 | y7-u17-l7 | Percentages greater than 100% | ☐ |
 | 140 | y7-u17-l8 | Percentage increase and decrease | ☐ |
 
-## Year 8 (110 of 128 built)
+## Year 8 (111 of 128 built)
 
 ### Year 8 Unit 1: Sequences
 
@@ -277,7 +277,7 @@ Key: ✅ built in the engine · ◐ built in the old format, to rebuild · ☐ n
 |---|---|---|---|
 | 17 | u3-l1 | Describing sets of numbers | ✅ |
 | 18 | u3-l2 | Inequalities and substitution | ✅ |
-| 19 | u3-l3 | Further inequalities | ☐ |
+| 19 | u3-l3 | Further inequalities | ✅ |
 | 20 | u3-l4 | Solving inequalities | ☐ |
 | 21 | u3-l5 | Forming inequalities | ☐ |
 | 22 | u3-l6 | Forming and solving inequalities | ☐ |

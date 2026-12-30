@@ -24,4 +24,15 @@
 - Follow-along (BUILDUP key 1): find the solution set: the boundary, test just above it, which side, the symbol.
 - Tests: texC2 (explorer), tsimC2 (30 generators), tuC2 (marking; needs gassrv.js and the LIVE_URL build), plus a brute-force check of 3,600 generated questions against their wording (/home/claude/tools/simcheck_u3l2.py). All pass; 42 slides, no page errors.
 - pmap u3-l2, test_rules U3-L2, publish entry. Unit test bank u3 now U3-L1 and U3-L2 (U3-L2: easy 144, medium 216, hard 168).
-- Next: U3-L3 Further inequalities.
+
+## 30 Dec 2026 — U3-L3 Further inequalities
+- make_u3l3.py, u3-l3.lesson.js, u3-l3.checks.js. Key words added to u3lib/kw.py: transform, translate, scale factor, equivalent, conjecture.
+- L.O.1 translating (add or subtract at both ends, keep the symbols, same width; undo to get back to x). L.O.2 scaling by a positive number (multiply or divide both ends; the width is multiplied; scale then translate for 2x + 1; compare widths). Problem: the greenhouse (15 ≤ C ≤ 25, F = 1.8C + 32, so 59 ≤ F ≤ 77; 80 °F not safe; 10 °C wide is 18 °F wide).
+- Gold 3 is the trap of multiplying by −1 (Kim writes −1 < −x < −3): tested with a value, corrected to −3 < −x < −1. Multiplying by a negative is otherwise left for U3-L8.
+- Number lines with two labelled sets ("x" and "x + 3"): u3.common.js now widens the label margin for longer labels like "2x − 1" (single letters unchanged, so U3-L1 is the same).
+- Explorer "the transformer": two number lines (x and the transformed expression), a point sent across with a line joining it to its image; 4 guided steps (x + 3, x − 5, 2x, 2x + 1), then free play (x ± k, 2x, 3x, x ÷ 2 with a translation).
+- Lesson helpers: EXP3 writes a·x + b; TSET3 moves a set by a·x + b; answer boxes are the symbol and number for one boundary (ONE3), or the two ends for a double inequality (TWO3: the symbols don't change, so only the ends are asked).
+- Follow-along (BUILDUP key 1): transform a set: scale each end, translate each end, then the symbols stay the same.
+- Tests: texC3, tsimC3 (the only flag is the test's whole-number check on x ÷ 2 answers), tuC3, and a brute-force check of 4,500 generated questions (/home/claude/tools/simcheck_u3l3.py). All pass; 42 slides, no page errors.
+- pmap u3-l3, test_rules U3-L3, publish entry. Unit test bank u3: U3-L1, U3-L2 and U3-L3 (U3-L3: easy 212, medium 240, hard 192).
+- Next: U3-L4 Solving inequalities (bar models and written methods).

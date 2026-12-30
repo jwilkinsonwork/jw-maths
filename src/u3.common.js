@@ -937,7 +937,7 @@ const INTS3 = (s, lo = -1000, hi = 1000) => { const out = []; for (let k = lo; k
 Object.assign(EXTRA_GRAPHS, {
   inl(o, px = 300) {
     const sets = o.sets || [], n = Math.max(1, sets.length), W = px * 1.6, fs = Math.max(13, W / 26), gap = fs * 1.9, base = fs * 1.4 + n * gap, H = base + fs * 2.6;
-    const lab = sets.some((s) => s.label), pad = fs * (lab ? 3.4 : 1.3), padR = fs * 1.3, span = o.to - o.from, X = (v) => pad + ((v - o.from) / span) * (W - pad - padR);
+    const lab = sets.some((s) => s.label), pad = fs * (lab ? Math.max(3.4, 1 + 0.62 * Math.max(...sets.map((s) => String(s.label || "").length))) : 1.3), padR = fs * 1.3, span = o.to - o.from, X = (v) => pad + ((v - o.from) / span) * (W - pad - padR);
     const step = o.step || 1, minor = o.minor || 1, C = (c, i) => (c ? COL[c] || c : ["#0F9D8A", "#3E64E0", "#C26A12", "#8A4FC7"][i % 4]);
     let g = `<svg viewBox="0 0 ${W.toFixed(1)} ${H.toFixed(1)}" data-inl="1" role="img" aria-label="Number line from ${NEG3(o.from)} to ${NEG3(o.to)}${sets.length ? " showing " + sets.map((s) => INEQ3(s)).join(", ") : ""}" style="font-family:Nunito,sans-serif"><rect x="1" y="1" width="${(W - 2).toFixed(1)}" height="${(H - 2).toFixed(1)}" rx="${(fs * 0.6).toFixed(1)}" fill="#fff"/>`;
     g += `<line x1="${(pad - fs * 0.6).toFixed(1)}" y1="${base.toFixed(1)}" x2="${(W - padR + fs * 0.6).toFixed(1)}" y2="${base.toFixed(1)}" stroke="#23264A" stroke-width="${(W / 260).toFixed(2)}" stroke-linecap="round"/>`;
