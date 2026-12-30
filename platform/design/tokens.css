@@ -58,7 +58,7 @@
   --ds-on-button: #FFFFFF;
   --ds-accent: #3DD9A4;      /* the one main action on a band, counts, "live now" */
   --ds-on-accent: #0D1B2A;
-  --ds-done: #1A7656;
+  --ds-done: #197354;
   --ds-done-tint: #DCF3EA;
   --ds-due: #8F5A00;         /* due, and overdue */
   --ds-due-tint: #FBEFD9;
@@ -115,7 +115,7 @@
 
   /* ---------- Type. Sizes are in rem, so the text size setting changes all of them ---------- */
   --ds-font: "Lexend", system-ui, sans-serif;
-  --ds-font-maths: "STIX Two Text", var(--ds-font);  /* maths outside KaTeX, which keeps its own fonts */
+  --ds-font-maths: "STIX Two Text", var(--ds-font);  /* only for maths KaTeX can't draw: KaTeX has its own fonts, in katex/ */
   --ds-size-tiny: .6875rem;   /* 11: the phone's bottom bar only */
   --ds-size-small: .75rem;    /* 12: keys, chips, counts */
   --ds-size-detail: .8125rem; /* 13: second lines */
@@ -194,7 +194,7 @@
     --ds-on-button: #0E1022;
     --ds-accent: #4BE3B0;
     --ds-on-accent: #0D1B2A;
-    --ds-done: #5AAA87;
+    --ds-done: #66BC97;
     --ds-done-tint: #163629;
     --ds-due: #F0B85A;
     --ds-due-tint: #3A2C12;

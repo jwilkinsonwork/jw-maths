@@ -205,6 +205,11 @@ textarea.ds-input { min-height: 6rem; resize: vertical; }
 .ds-switch::after { content: ""; position: absolute; top: .1875rem; left: .1875rem; width: 1rem; height: 1rem; border-radius: 50%; background: var(--ds-edge); transition: transform var(--ds-speed); }
 .ds-switch:checked { border-color: var(--ds-button); background: var(--ds-button); }
 .ds-switch:checked::after { background: var(--ds-on-button); transform: translateX(1.125rem); }
+/* Maths, drawn by KaTeX (katex/) at the size and on the one line the lessons use, so a question looks the same everywhere.
+   ds-maths is only for maths KaTeX can't draw */
+.ds .katex { font-size: 1.05em; white-space: nowrap; }
+.ds-maths { font-family: var(--ds-font-maths); }
+
 /* A sign-in code: one box for each letter or number, or read out in a list */
 .ds-code { display: flex; gap: var(--ds-space-3); }
 .ds-code input { box-sizing: border-box; width: 2.75rem; min-height: 3.25rem; padding: 0; border: 1px solid var(--ds-edge); border-radius: var(--ds-radius-button); background: var(--ds-card); color: var(--ds-text); font: inherit; font-size: var(--ds-size-h2); font-weight: var(--ds-weight-heading); text-align: center; text-transform: uppercase; }

@@ -16,6 +16,9 @@ export function minify(css) {
 }
 export const css = () => minify(`${read("tokens.css")}\n${read("components.css")}`);
 
+/** KaTeX, the version the lessons use, from our own copy. */
+export const katex = (() => { const m = { exports: {} }; new Function("module", "exports", read("katex/katex.min.js"))(m, m.exports); return m.exports; })();
+
 /** A Lucide icon, ready to go in a page. The words beside it say what it means, so screen readers skip it. */
 export function icon(name, extra = "") {
   const svg = read(`icons/${name}.svg`).replace(/<!--[\s\S]*?-->/, "").replace(/\s+/g, " ").replace(/> </g, "><").trim();
@@ -49,7 +52,16 @@ export function sample() {
 <div class="ds-band"><div class="ds-topnav"><span class="ds-topnav-brand">[Name]</span><div class="ds-topnav-links"><a href="#bands" aria-current="page">Home</a><a href="#bands">Lessons</a><a href="#bands">My book</a></div></div>
 <div class="ds-band-body"><div class="ds-band-words"><p class="ds-band-greeting">Good morning, Alex</p><span class="ds-band-now"><i class="ds-dot"></i>Do next: your class is live</span><h3 class="ds-band-title">Unit 3, Lesson 2: Inequalities and substitution</h3><a class="ds-btn ds-btn--accent ds-btn--large" href="#bands">Join the lesson${icon("arrow-right")}</a></div></div></div>
 <div class="ds-bento"><section class="ds-tile"><span class="ds-muted">Learning streak</span><b class="ds-h2">6 school days</b></section><section class="ds-tile"><span class="ds-muted">Mind the Gap</span><b class="ds-h2">3 topics at target</b></section></div></div>`;
+  // drawn here, so the page needs only KaTeX's styles and fonts
+  const tex = (t) => katex.renderToString(t, { throwOnError: true });
+  const maths = (s, title) => `<div class="s-mode" style="${fixed(s)}"><h3 class="ds-h3">${title}</h3>
+<p class="ds-text">Work out the value of ${tex("3x^{2} - \\tfrac{2}{3}y")} when ${tex("x = 4")} and ${tex("y = 6")}.</p>
+<div class="ds-row"><span>${tex("3 \\times  4^{2} - \\tfrac{2}{3} \\times  6 = 44")}</span><span class="ds-mark ds-mark--correct">✓ Correct</span></div>
+<div class="ds-row"><span>${tex("3 \\times  4^{2} - \\tfrac{2}{3} \\times  6 = 140")}</span><span class="ds-mark ds-mark--not-yet">✗ Not yet</span></div>
+<p class="ds-muted">Formulas</p><div class="ds-row" style="gap:2rem">${tex("\\dfrac{2x + 1}{3} \\ge 5")}${tex("c = \\sqrt{a^2 + b^2}")}</div>
+<p class="ds-muted">When KaTeX can't draw it: <span class="ds-maths" style="color:var(--ds-text)">3x² − ⅔y</span></p></div>`;
   const made = {
+    maths: maths(light, "Light") + maths(dark, "Dark"),
     colours: NAMES.map(([k, what]) => `<tr><th scope="row">${what}</th><td><code>--ds-${k}</code></td>${swatch(light[k])}${swatch(dark[k])}</tr>`).join("\n"),
     levels: levels(light, "Light") + levels(dark, "Dark"),
     bands: band(dark.band, "Dark mode") + band(otherBand(), "The other dark mode (name to agree)"),

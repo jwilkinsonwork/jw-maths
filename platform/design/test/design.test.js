@@ -5,7 +5,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { read, here, plain, written, values, otherBand } from "../scripts/tokens.js";
 import { check, overlays } from "../scripts/contrast.js";
 import { contrast, difference, over } from "../scripts/colour.js";
-import { css, sample, iconNames, minify } from "../scripts/build.js";
+import { css, sample, iconNames, minify, katex } from "../scripts/build.js";
 import { TEXT, SHAPES, DECORATIVE, LEVELS, ALIKE } from "../scripts/pairs.js";
 
 const tokens = plain(read("tokens.css")), parts = plain(read("components.css"));
@@ -31,10 +31,15 @@ test("every pair passes in light, dark and the other dark mode, and only the lev
   for (const mode of ["dark", "dark, other band"]) for (const ink of ["on-band", "accent"]) assert.ok(has(mode, ink, "band"), `${mode}: ${ink}`);
 });
 
-test("the level names and the red stay readable under every reading overlay", () => {
-  const all = overlays().filter((o) => o.kind !== "the rest");
-  assert.equal(all.length, 2 * 5 * (LEVELS.length * 4 + 4));
+test("all text stays readable under every reading overlay", () => {
+  const all = overlays(), { light, dark } = values();
+  assert.equal(all.length, 2 * 5 * TEXT.length);
   assert.deepEqual(all.filter((o) => o.ratio < 4.5), []);
+  // the two shades of "done" J replaced for this on 30 Dec 2026
+  for (const [mode, sets] of [["light", { light: { ...light, done: "#1A7656" }, dark }], ["dark", { light, dark: { ...dark, done: "#5AAA87" } }]]) {
+    const { failed } = check(sets);
+    assert.ok(failed.length && failed.every((f) => f.ink === "done" && f.on === "done-tint" && f.mode.startsWith(mode) && f.mode.endsWith("overlay")), mode);
+  }
 });
 
 test("the check does fail: a colour that's too pale, a level that looks like a status, a band that's too light", () => {
@@ -107,7 +112,7 @@ test("loading it changes nothing on a page until the page uses it", () => {
 
 test("nothing comes from anyone else's server, and every font file is there with its licence", () => {
   for (const file of ["design.css", "sample.html"]) {
-    const s = read(file).replace(/\/\*![\s\S]*?\*\//, "");
+    const s = read(file).replace(/\/\*![\s\S]*?\*\//, "").replace(/ xmlns=["']http:\/\/www\.w3\.org\/(1998\/Math\/MathML|2000\/svg)["']/g, ""); // names, never requests
     assert.doesNotMatch(s, /https?:|@import|\ssrc="\/\/|googleapis|gstatic/, file);
   }
   const used = [...new Set([...css().matchAll(/url\("fonts\/([^"]+)"\)/g)].map((m) => m[1]))].sort();
@@ -117,6 +122,22 @@ test("nothing comes from anyone else's server, and every font file is there with
     assert.match(read(`fonts/${f}`), new RegExp(`${who}[\\s\\S]*SIL OPEN FONT LICENSE Version 1.1`));
     assert.match(css(), new RegExp(`/\\*![\\s\\S]*${who}[\\s\\S]*\\*/`), "the notice stays in the built file");
   }
+});
+
+test("maths is KaTeX, the version the lessons use, from our own files with its licence", () => {
+  const sheet = read("katex/katex.min.css"), lessons = [...new Set([...readFileSync(here("../../src/lesson.html"), "utf8").matchAll(/KaTeX\/([\d.]+)\/katex\.min/g)].map((m) => m[1]))];
+  assert.deepEqual(lessons, [katex.version], "a question must look the same in a lesson and on the sites");
+  assert.match(sheet, new RegExp(`^/\\*! KaTeX ${katex.version.replaceAll(".", "\\.")} \\| MIT`));
+  assert.match(read("katex/LICENSE"), /^The MIT License[\s\S]*Khan Academy/);
+  assert.doesNotMatch(sheet.replace(/\/\*![\s\S]*?\*\//, ""), /https?:|url\(\/\/|@import/);
+  const used = [...sheet.matchAll(/url\(([^)]+)\)/g)].map((m) => m[1]);
+  assert.equal(used.length, 20);
+  assert.deepEqual(readdirSync(here("katex/fonts/")).map((f) => `fonts/${f}`).sort(), used.sort());
+  for (const f of used) assert.equal(readFileSync(here(`katex/${f}`)).subarray(0, 4).toString("latin1"), "wOF2", f);
+  const html = read("sample.html");
+  assert.ok(html.indexOf("katex/katex.min.css") < html.indexOf("design.css?v="), "design.css comes second");
+  assert.equal((html.match(/class="katex"/g) ?? []).length, 14);
+  assert.doesNotMatch(html, /katex-error/);
 });
 
 test("the icons are Lucide's, with its licence, and they're the ones the inventory lists", () => {

@@ -1,5 +1,6 @@
 // The contrast check: npm run contrast. Fails if any pair in pairs.js is under 4.5:1 for text, or 3:1 for icons,
-// edges and shapes, in light or dark mode, and if a question level looks like a status, the red or another level.
+// edges and shapes, in light or dark mode, if any text is under 4.5:1 with a reading overlay on, and if a question
+// level looks like a status, the red or another level.
 import { pathToFileURL } from "node:url";
 import { contrast, difference, over, overlaid } from "./colour.js";
 import { read, plain, values, otherBand } from "./tokens.js";
@@ -26,11 +27,11 @@ export function check(sets = values(), bands = UNIT_BANDS, other = otherBand()) 
     for (const to of [...names, ...LEVELS.slice(i + 1).map((l) => `level-${l}${part}`)]) { const by = difference(set[`level-${level}${part}`], set[to]); if (by < APART) alike.push({ mode, pair: `level-${level}${part} and ${to}`, by, known: (ALIKE[mode] ?? []).includes(`level-${level}${part} and ${to}`) }); }
   });
   const gone = Object.entries(ALIKE).flatMap(([mode, list]) => list.filter((pair) => !alike.some((a) => a.mode === mode && a.pair === pair)).map((pair) => ({ mode, pair, gone: true })));
-  return { pairs, alike, failed: [...pairs.filter((p) => p.ratio < p.need), ...alike.filter((a) => !a.known), ...gone] };
+  return { pairs, alike, failed: [...pairs.filter((p) => p.ratio < p.need), ...overlays(sets).filter((o) => o.ratio < 4.5).map((o) => ({ ...o, mode: `${o.mode}, ${o.name} overlay`, need: 4.5 })), ...alike.filter((a) => !a.known), ...gone] };
 }
 
-/** Each reading overlay's lowest text contrast, for the level names, the red and everything else. For information:
- *  the overlays are today's own colours, and a pair under 4.5:1 is reported to J, not changed (J, 30 Dec 2026). */
+/** Each reading overlay's lowest text contrast, for the level names, the red and everything else.
+ *  The overlays are today's own colours. "Done" was changed so that every pair passes under all of them (J, 30 Dec 2026). */
 export const kind = (ink) => (ink.startsWith("level-") ? "level names" : /^(problem|not-yet)$/.test(ink) ? "the red" : "the rest");
 export function overlays(sets = values()) {
   const s = plain(read("tokens.css")), out = [];
@@ -50,10 +51,10 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   for (const a of alike) console.log(`  ${a.mode}: ${a.pair}, ${a.by.toFixed(1)}`);
   console.log("\nDecorative, so not checked:");
   for (const [ink, on, why] of DECORATIVE) console.log(`  ${ink} on ${on}: ${["light", "dark"].map((m) => n(contrast(over(sets[m][ink], sets[m][on]), sets[m][on]))).join(" and ")}. ${why}`);
-  console.log("\nLowest text contrast with a reading overlay on (for information):");
+  console.log("\nLowest text contrast with a reading overlay on (needs 4.5:1):");
   const all = overlays(sets);
   for (const mode of ["light", "dark"]) for (const name of [...new Set(all.map((o) => o.name))]) console.log(`  ${mode}, ${name}: ${["level names", "the red", "the rest"].map((k) => { const l = low(all.filter((o) => o.mode === mode && o.name === name && o.kind === k)); return `${k} ${n(l.ratio)} (${l.ink} on ${l.on})`; }).join("; ")}`);
   for (const f of failed) console.log(f.ink ? `FAIL ${f.mode}: ${f.ink} on ${f.on} is ${n(f.ratio)}:1, needs ${f.need}:1` : f.gone ? `FAIL ${f.mode}: ${f.pair} aren't alike any more, so take them out of ALIKE in pairs.js` : `FAIL ${f.mode}: ${f.pair} look alike (${f.by.toFixed(1)}, needs ${APART})`);
-  console.log(failed.length ? `\n${failed.length} failed` : `\nAll ${pairs.length} pairs pass`);
+  console.log(failed.length ? `\n${failed.length} failed` : `\nAll ${pairs.length} pairs pass, and all ${all.length} with a reading overlay on`);
   process.exitCode = failed.length ? 1 : 0;
 }

@@ -13,7 +13,8 @@ One set of colours, type, spaces, icons and base styles for every screen: the st
 | `tokens.css` | Every value: colours (light and dark), fonts, sizes, spaces, corners, and the reading settings |
 | `components.css` | The parts: buttons, cards, the student band and tiles, menus, tabs, to-do rows, fields, tables, messages and so on |
 | `design.css` | **The one file to use.** The two above, minified. Built, so never edited |
-| `fonts/` | Lexend, Atkinson Hyperlegible and STIX Two Text (maths), with their licences (OFL) |
+| `fonts/` | Lexend, Atkinson Hyperlegible and STIX Two Text (only for maths KaTeX can't draw), with their licences (OFL) |
+| `katex/` | KaTeX 0.16.9, which draws the maths: its styles, fonts, script and licence (MIT) |
 | `icons/` | The Lucide icons in use, with Lucide's licence |
 | `sample.html` | Every colour and part on one page. Built from `sample.template.html` |
 | `scripts/` | The build, the contrast check, and `pairs.js`, the list of colour pairs it checks |
@@ -36,7 +37,7 @@ Run all the tests, which include the contrast check:
 npm test
 ```
 
-**The contrast check fails** if any text is under 4.5:1 on its background, or any icon, edge or shape under 3:1, in light or dark mode. It checks both dark bands. It also fails if a question level looks like a status, the red or another level, apart from the few J knows about (`ALIKE` in `scripts/pairs.js`). At the end it lists the lowest contrast under each reading overlay, for information. A new pair of colours in `components.css` must be added to `scripts/pairs.js`, or the tests fail. A few pale colours can't reach 3:1 (the card border, mint on white). They're listed there as decorative, with what does their job instead.
+**The contrast check fails** if any text is under 4.5:1 on its background, or any icon, edge or shape under 3:1, in light or dark mode. It checks both dark bands. It also fails if a question level looks like a status, the red or another level, apart from the few J knows about (`ALIKE` in `scripts/pairs.js`). And it fails if any text drops under 4.5:1 with a reading overlay on. A new pair of colours in `components.css` must be added to `scripts/pairs.js`, or the tests fail. A few pale colours can't reach 3:1 (the card border, mint on white). They're listed there as decorative, with what does their job instead.
 
 **Rules the tests keep**
 - `components.css` never has a colour written in it, only names from `tokens.css`.
@@ -71,7 +72,17 @@ Put `design.css` and `fonts/` in the same folder of the site, then:
 
 Dark mode follows the person's own setting, not the device's, and is off when printing. J hasn't agreed what the other dark mode is called, so `jw-dark-band` is a name for the code only.
 
-**Maths:** `--ds-font-maths` is STIX Two Text, for maths outside KaTeX. KaTeX keeps its own fonts, because it's built around their measurements. STIX Two Text has no ≤, ≥, ≠, ≈, √ or ∞, so those come from the page's own font.
+**Maths** is drawn by KaTeX, exactly as the lessons draw it (J, 30 Dec 2026):
+- Put the `katex/` folder on the site, and load its styles **before** `design.css`:
+  ```html
+  <link rel="stylesheet" href="/katex/katex.min.css">
+  <link rel="stylesheet" href="/design.css">
+  ```
+- `design.css` sets the size and keeps each piece of maths on one line, as the lessons do. The maths takes the colour of the text around it, so dark mode needs nothing extra.
+- **The version must match the lessons'** (`src/lesson.html`). The tests fail if it doesn't.
+- `katex.min.js` and the fonts are KaTeX's own files, unchanged. `katex.min.css` has two changes: a licence notice at the top, and only the woff2 fonts listed, as in the lesson build. Every current browser uses woff2.
+- **When KaTeX can't draw something,** show the text in `class="ds-maths"`, which is STIX Two Text.
+- Turning a question's words into maths is the lessons' formatter. How the sites share it is settled in step 6b.
 
 **A unit's colour:** only the student band and its picture use it. Set `--ds-band` on the band. Until J chooses the unit colours it's the menu colour. When they're chosen, add them to `UNIT_BANDS` in `scripts/pairs.js`, light and dark, and the check covers them.
 
@@ -81,10 +92,11 @@ Lessons are single files, so `design.css` goes inside each page.
 1. Read `platform/design/design.css`. Don't change it, and keep the notice at the top (`/*! … */`): the fonts' licence asks for it.
 2. Put the fonts in it. For each `url("fonts/NAME.woff2")`, use `url("data:font/woff2;base64,…")` with that file. All sixteen add about 402 KB to a page. To save space, leave out the whole `@font-face` rule for any file you don't put in:
    - always: `lexend-latin` and `lexend-extra` (√, π, ≤, x³), and the same two for Atkinson, in both weights: about 98 KB;
-   - for maths outside KaTeX: `stix-latin` and `stix-latin-italic`, about 88 KB. Add the `stix-greek` files for π and θ, and the `stix-extra` files for raised and lowered numbers;
+   - for the fallback when KaTeX can't draw something: `stix-latin`, about 42 KB, and `stix-extra` for raised and lowered numbers, about 30 KB;
    - for names with accents: the `latin-ext` and `vietnamese` files. Without them those letters show in the device's own font.
 3. Put the result in one `<style>` at the start of the page's styles, and add `class="ds"` to `<body>`.
-4. Copy in the icons it uses, and add this once: `<!-- Icons: Lucide, ISC licence, https://lucide.dev/license -->`.
+4. Leave KaTeX as it is. The lesson build already puts the same version in each page, so don't add `katex/` as well.
+5. Copy in the icons it uses, and add this once: `<!-- Icons: Lucide, ISC licence, https://lucide.dev/license -->`.
 
 **Take out at the same time,** or the old and new rules fight:
 - the `html.jw-dark { filter: invert(1) … }` rules, except inside the lesson content (J, 30 Dec 2026);

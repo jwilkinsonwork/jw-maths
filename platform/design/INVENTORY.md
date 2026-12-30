@@ -20,7 +20,7 @@ This is about how things look. Step 6 still lists every *feature* of today's scr
 |---|---|---|---|
 | **Q1. "✗ Not yet", error messages and delete** | Red | One small red, #B4233C (dark #FF8C99), only for "✗ Not yet" marks, error messages and delete confirmations. Always with the sign and the words. Never a fill or a large area | `problem`, `not-yet`. A button that opens "Are you sure?" is plain; the one that deletes is red |
 | **Q2. Status colours used for something else on the canvas** | The streak was drawn in the overdue amber, "Lesson missed" in blue, "Asked for help" in the live mint | Streak: the "extra" purple. "Lesson missed": the missed amber. "Asked for help": the info blue | `ds-days`, `ds-iconbox--missed`, `ds-btn--missed`, `ds-chip--help` |
-| **Q3. "Done" and "live now" in dark mode** | (New.) #6FD3A8 and #4BE3B0 were nearly the same | Dark "done" is #5AAA87 | `done` |
+| **Q3. "Done" and "live now" in dark mode** | (New.) #6FD3A8 and #4BE3B0 were nearly the same | Dark "done" became #5AAA87, then #66BC97 the same day, so it also passes under every reading overlay. Light "done" became #197354 for the same reason | `done` |
 | **Q4. Results shown in red, amber and green** | Objectives (Needs work, Improving, Developing, Secure); percentages in the department tables; the top edge of number tiles; whole-class feedback groups; Mind the Gap's three levels in three teal shades; unit test questions edged blue, gold and red by difficulty; chart colours | **OPEN.** One small set of their own, agreed with J when Class analysis is designed | Nothing |
 | **Q5. Locked screens and "On another tab"** | Both red | Locked: the button colour. "On another tab": an amber tint | `ds-chip--locked`, `ds-chip--away`. The tiles themselves are built with Live class |
 | **Q6. When a timer runs out, and the lesson clock when you're behind** | The lesson timer goes red, a unit test's clock goes amber. Behind is red, ahead is green | Amber for time's up and behind. Ahead and on time stay plain | `ds-timer--over`, `ds-timer--behind` |
@@ -33,14 +33,14 @@ This is about how things look. Step 6 still lists every *feature* of today's scr
 |---|---|---|
 | **R1** | The short gold line under headings, and the gold underline on tabs | Retired |
 | **R2** | Dark mode by turning colours inside out, on everything except lesson content (Q8) | Retired. Real dark colours replace it. The setting itself is kept, with a second dark mode beside it |
-| **R3** | Nunito, Patrick Hand and STIX Two Text in the lesson pages | **Nunito and Patrick Hand: retired. STIX Two Text stays,** as the maths font |
+| **R3** | Nunito, Patrick Hand and STIX Two Text in the lesson pages | **Nunito and Patrick Hand: retired from the platform. STIX Two Text stays,** only as the fallback when KaTeX can't draw something. Maths is drawn by KaTeX |
 | **R4** | The older colours underneath the current theme in `src/lesson.html`: coral, blue, purple and pink for the page's own parts, black outlines and hard shadows | Retired. Where a diagram uses one, the diagram keeps it |
 
 IBM Plex Sans also goes: "Font: Lexend, everywhere" (J, 30 Dec 2026).
 
 **Correction to R3** (found 30 Dec 2026). The first version of this list said all three fonts were left from an older look. That was wrong:
 - **Nunito** is still the font of the labels in many lesson diagrams (303 of them in Unit 7, Lesson 1). Lexend is about 6% wider in words and the same in numbers, so the lessons chat needs to check the labels still fit.
-- **STIX Two Text** is used on graph axes and some labels. **Most lesson maths isn't in it:** the page draws italic letters and built fractions with KaTeX, in KaTeX's own fonts.
+- **STIX Two Text** is used on graph axes and some labels, and when KaTeX can't draw something. **Lesson maths isn't in it:** the page draws italic letters and built fractions with KaTeX, in KaTeX's own fonts.
 - **Patrick Hand** is only a stand-in for Kalam. Nothing shows it when Kalam loads.
 
 ## Found on the way
@@ -79,9 +79,9 @@ Today's pages use about 450 different colour codes, most of them small variation
 | Lexend 400, 600, 700 | Headings on Home and the staff area | **Kept,** now for everything |
 | Atkinson Hyperlegible 400, 700 | The easy-read setting, students only | **Kept:** the `a11y-font` switch |
 | Kalam | Worked examples, handwriting-style notepad text | **Changed (Q7):** stays with the lessons |
-| KaTeX's fonts | Maths | **Stays with the lessons** |
+| KaTeX's fonts | Maths | **Kept:** `katex/`, the same version (0.16.9), for the sites as well as the lessons (J, 30 Dec 2026) |
 | Consolas or the device's own fixed-width font | Sign-in codes, wrong answers in lists | Lexend, with wider spacing for codes (`ds-code`) |
-| STIX Two Text | Graph axes and some labels | **Kept (R3):** `font-maths` |
+| STIX Two Text | When KaTeX can't draw something; graph axes and some labels | **Kept (R3)** as the fallback: `font-maths`, `ds-maths`. Graph labels stay with the lessons |
 | Nunito | Labels in diagrams | **Retired (R3):** Lexend |
 | Patrick Hand | A stand-in for Kalam | **Retired (R3)** |
 
@@ -166,7 +166,7 @@ Today's pages use about 450 different colour codes, most of them small variation
 | Dark mode | Each person's own choice, kept on their device (`jw-dark`), shared by Home and lessons. Off when printing | **Kept:** the same setting and the same `jw-dark` class, with real dark colours. Still off when printing. **New:** a second dark mode with a brighter band, as its own setting beside it (`jw-dark-band`). Its name is open (J, 30 Dec 2026) |
 | Easy-read font | Students only, kept on the device (`jw-reading-help`). Wider letter, word and line spacing with it | **Kept:** `a11y-font`, with the same spacing |
 | Text size | Normal, Large (115%), Extra large (132%), students only | **Kept:** `a11y-l`, `a11y-xl`, the same sizes. Teachers get it too (J, 29–30 Dec 2026) |
-| Colour overlay | None, cream, blue, green, pink, yellow | **Kept:** `ov-…`, the same colours. It works in dark mode too. With an overlay on, "done" on its tint falls under 4.5:1: 4.43:1 in light mode (blue and green), 3.81:1 in dark mode (all five). Everything else stays at 4.5:1 or better |
+| Colour overlay | None, cream, blue, green, pink, yellow | **Kept:** `ov-…`, the same colours. It works in dark mode too. With an overlay on, all text stays at 4.5:1 or better, light and dark. The contrast check fails if any drops below |
 | Read aloud | A speaker button beside each question | **Kept:** `ds-btn--icon`. How it works stays with the lessons |
 | Big screens | A classroom screen over 115% of 1920 × 1080 grows the whole page | **Kept:** it's the page's own code (`--pz`), and the design system allows for it |
 | Less movement | Follows the device's setting | **Kept** |

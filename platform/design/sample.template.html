@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Design system (sample)</title>
+<link rel="stylesheet" href="katex/katex.min.css">
 <link rel="stylesheet" href="design.css?v={{version}}">
 <style>
 /* This page's own layout only. Everything else comes from design.css */
@@ -90,7 +91,6 @@
     <h3 class="ds-h3">Letters and signs</h3>
     <p class="ds-text">Il1 O0 rn m, 3 × 4 ÷ 2 − 1, √16 = 4, π, ≤ ≥ ≠ ≈ ∞, x² + y³, 25%, £5</p>
     <p class="ds-text">Łukasz, Zoë, Şeyma, Nguyễn, Adébáyọ̀, Čapek</p>
-    <p class="ds-text" style="font-family:var(--ds-font-maths);font-size:var(--ds-size-h2)">The maths font: <i>y</i> = 3<i>x</i> + 2, <span style="font-feature-settings:'frac'">3⁄4</span>, 2<i>π</i><i>r</i>, <i>x</i>² − 5, −4 × 7 = −28</p>
     <h3 class="ds-h3">Spaces, 1 to 11</h3>
     <div class="ds-row"><i class="s-space" style="width:var(--ds-space-1)"></i><i class="s-space" style="width:var(--ds-space-2)"></i><i class="s-space" style="width:var(--ds-space-3)"></i><i class="s-space" style="width:var(--ds-space-4)"></i><i class="s-space" style="width:var(--ds-space-5)"></i><i class="s-space" style="width:var(--ds-space-6)"></i><i class="s-space" style="width:var(--ds-space-7)"></i><i class="s-space" style="width:var(--ds-space-8)"></i><i class="s-space" style="width:var(--ds-space-9)"></i><i class="s-space" style="width:var(--ds-space-10)"></i><i class="s-space" style="width:var(--ds-space-11)"></i></div>
     <h3 class="ds-h3">Corners</h3>
@@ -233,6 +233,10 @@
     <div class="ds-row"><b class="ds-count">3</b><span class="ds-avatar">AT</span><span class="ds-avatar ds-avatar--accent">AT</span></div></div>
 </div>
 
+<h2 class="ds-h2">Maths</h2>
+<p>Drawn by KaTeX, as in the lessons, so a question looks the same in a lesson, in To mark and in Class answers.</p>
+<div class="s-modes" style="margin-top:1.25rem">{{maths}}</div>
+
 <h2 class="ds-h2">Form fields</h2>
 <div class="s-grid">
   <div class="ds-card ds-stack">
@@ -284,7 +288,7 @@
 <div class="ds-card s-icons">
 {{icons}}
 </div>
-<p class="ds-muted" style="margin-top:2rem">Icons: Lucide. Fonts: Lexend, Atkinson Hyperlegible and STIX Two Text. Their licences: <a class="ds-link" href="icons/LICENSE">Lucide</a>, <a class="ds-link" href="fonts/OFL-Lexend.txt">Lexend</a>, <a class="ds-link" href="fonts/OFL-Atkinson-Hyperlegible.txt">Atkinson Hyperlegible</a>, <a class="ds-link" href="fonts/OFL-STIX-Two-Text.txt">STIX Two Text</a>.</p>
+<p class="ds-muted" style="margin-top:2rem">Icons: Lucide. Maths: KaTeX. Fonts: Lexend, Atkinson Hyperlegible and STIX Two Text. Their licences: <a class="ds-link" href="icons/LICENSE">Lucide</a>, <a class="ds-link" href="katex/LICENSE">KaTeX</a>, <a class="ds-link" href="fonts/OFL-Lexend.txt">Lexend</a>, <a class="ds-link" href="fonts/OFL-Atkinson-Hyperlegible.txt">Atkinson Hyperlegible</a>, <a class="ds-link" href="fonts/OFL-STIX-Two-Text.txt">STIX Two Text</a>.</p>
 </main>
 
 <script>

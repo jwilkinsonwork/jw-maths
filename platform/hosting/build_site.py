@@ -53,6 +53,8 @@ def design():
     shutil.copyfile(os.path.join(DESIGN, "design.css"), os.path.join(to, "design.css"))
     shutil.copyfile(os.path.join(DESIGN, "icons", "LICENSE"), os.path.join(to, "icons", "LICENSE"))
     shutil.copytree(os.path.join(DESIGN, "fonts"), os.path.join(to, "fonts"))
+    # the sample's maths is already drawn, so it needs KaTeX's styles and fonts but not its script
+    shutil.copytree(os.path.join(DESIGN, "katex"), os.path.join(to, "katex"), ignore=shutil.ignore_patterns("*.js"))
 
 def main():
     shutil.rmtree(SITE, ignore_errors=True)
