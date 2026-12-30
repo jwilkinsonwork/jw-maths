@@ -10,11 +10,14 @@ difference from dist/, and dist/ itself isn't changed.
 
 A page that isn't on those lists yet keeps today's address and gets no id, so
 a new lesson can still be checked here. The index and the run both say so.
+
+The design system's sample page goes in too, at /design/ (platform/design).
 """
 import json, os, re, shutil, html
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DIST, SITE, DB = os.path.join(ROOT, "dist"), os.path.join(ROOT, "_site"), os.path.join(ROOT, "platform", "db")
+DESIGN = os.path.join(ROOT, "platform", "design")
 
 def load(*path):
     with open(os.path.join(*path), encoding="utf-8") as f:
@@ -42,9 +45,21 @@ def stamp(page, tags):
     assert n == 1, "no <head>"
     return out
 
+def design():
+    """The design system's sample page, with only the files it loads and their licences."""
+    to = os.path.join(SITE, "design")
+    os.makedirs(os.path.join(to, "icons"))
+    shutil.copyfile(os.path.join(DESIGN, "sample.html"), os.path.join(to, "index.html"))
+    shutil.copyfile(os.path.join(DESIGN, "design.css"), os.path.join(to, "design.css"))
+    shutil.copyfile(os.path.join(DESIGN, "icons", "LICENSE"), os.path.join(to, "icons", "LICENSE"))
+    shutil.copytree(os.path.join(DESIGN, "fonts"), os.path.join(to, "fonts"))
+    # the sample's maths is already drawn, so it needs KaTeX's styles and fonts but not its script
+    shutil.copytree(os.path.join(DESIGN, "katex"), os.path.join(to, "katex"), ignore=shutil.ignore_patterns("*.js"))
+
 def main():
     shutil.rmtree(SITE, ignore_errors=True)
     os.makedirs(os.path.join(SITE, "lessons"))
+    design()
     rows, unlisted = [], []
     for page, f in files.items():
         src = os.path.join(DIST, f["file"])
@@ -78,6 +93,7 @@ def main():
 li{{margin:.2rem 0}}a{{font-weight:700;color:#0F6E5C}}p{{color:#4B5563}}</style></head>
 <body><h1>Lessons (testing site)</h1>
 <p>Testing copy of the published lessons on ks-learn-dev. Saving and sign-in still use today's system.</p>
+<p><a href="/design/">Design system sample</a></p>
 <ul>
 {items}
 </ul></body></html>""")

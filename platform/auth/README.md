@@ -716,14 +716,19 @@ The set is **Lucide** (J, 28 Dec 2026). Decisions: `platform/DECISIONS.md`, "Dec
 - An icon with no words beside it needs a label for screen readers.
 
 ## The design system (for the lessons chat)
-Decisions: `platform/DECISIONS.md`, "Requirements for later steps" (J, 28 Dec 2026). Nothing here is built yet.
+Decisions: `platform/DECISIONS.md`, "Requirements for later steps" (J, 28 Dec 2026), "Design direction" and "Design system" (J, 29–30 Dec 2026).
 
-- **First, the design direction:** before step 6 builds any screens, draft the look and the main teacher and student screens, for J to approve. What the screens must allow for (three ways of using it, phones, accessibility and SEND, line icons) is in the same place.
+**It's built** (30 Dec 2026): `platform/design/`. How to copy it into a lesson page, and what to take out of the page at the same time: `platform/design/README.md`. Never edit that folder from the lessons chat; ask for changes through J.
+
+- **First, the design direction** (done, 29–30 Dec 2026)**:** before step 6 builds any screens, draft the look and the main teacher and student screens, for J to approve. What the screens must allow for (three ways of using it, phones, accessibility and SEND, line icons) is in the same place.
 
 **What the lesson pages need** (lessons chat; for the new platform's pages, nothing on today's)
 - **Use the same design system as the rest of the platform:** one central set of styles (colours, typography, spacing, Lucide icons) and reusable components (buttons, cards, menus, tiles).
 - **No styles of a page's own for anything the design system covers.** The whole platform must be able to be restyled by changing the design system alone, for example by a professional designer later.
-- Where it lives and who builds it isn't decided yet.
+- **Question levels:** `ds-chip--level-green` and the other five, always with the level's name. Only for levels (J, 30 Dec 2026).
+- **The small red** is only for "✗ Not yet", error messages and delete confirmations, never a fill (J, 30 Dec 2026).
+- **Fonts** (J, 30 Dec 2026): maths stays with KaTeX 0.16.9, in KaTeX's own fonts. The sites use the same version (`platform/design/katex/`), so tell J before changing it. STIX Two Text stays only as the fallback when KaTeX can't draw something (`--ds-font-maths`). Kalam stays for handwriting. Nunito and Patrick Hand are retired. Diagram labels move from Nunito to Lexend, which is about 6% wider in words, so check they still fit.
+- **Dark mode:** turn colours inside out only inside lesson content (J, 30 Dec 2026).
 
 ## Minified pages, copyright and terms (for the lessons chat)
 Decision: `platform/DECISIONS.md`, "Requirements for later steps" (J, 28 Dec 2026).
@@ -747,7 +752,7 @@ Decision: `platform/DECISIONS.md`, "Requirements for later steps" (J, 28 Dec 202
   - the prompt about students who never opened a taught lesson, marking them, the "Mark as taught" button, and changing school hours (`hours`);
   - marking a notepad, marking exit tickets, the switch for recording leaving and its list (part 3c);
   - J's requirements for every screen (the design direction approved first, one design system, three ways of using it, phones, accessibility and SEND, line icons): `platform/DECISIONS.md`, "Requirements for later steps";
-  - a shared board's grids, tables and paper have today's colours and font written into `public/board.js`: they need to come from the design system. (Pen colours are saved with each stroke, so changing those only changes new writing);
+  - a shared board's grids, tables and paper have today's colours and font written into `public/board.js`: they need to come from the design system (`platform/design/tokens.css`). (Pen colours are saved with each stroke, so changing those only changes new writing);
   - minifying the student and staff sites when they're built, and showing the copyright notice and terms of use (steps 6 and 7).
 - **Step 7:**
   - the live speeds for a school (`schools.live_near` and `live_every_ms`), and who can change them: only J (part 4a). Before a school can be set slower, decide what "Catching up" does there (`platform/DECISIONS.md`, "Open");

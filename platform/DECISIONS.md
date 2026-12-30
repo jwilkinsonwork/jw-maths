@@ -766,6 +766,10 @@ Nothing here is built yet. Each step's inventory and plan must cover its list.
 - **Built on a design system:** one central set of styles (colours, typography, spacing, Lucide icons) and reusable components (buttons, cards, menus, tiles). The whole platform can then be restyled later by changing the design system, not by editing every screen.
   - **The lesson pages must use the same design system.** It's on the lessons chat's list in `platform/auth/README.md`.
   - **A professional designer may refine the look later.** The design system must make that straightforward.
+  - *Built 30 Dec 2026 (step 6a):* see "Design system".
+- **Step 6b: maths on the sites uses the lessons' formatter and KaTeX** (J, 30 Dec 2026). How the formatter is shared between `src/` and `platform/` is settled in 6b. Platform sessions read `src/` files but don't edit them.
+  - *Found 30 Dec 2026 (facts for 6b):* the formatter has two parts. `MF.pieces` finds the maths, and `toTex` (in `src/lesson.html`) turns it into what KaTeX draws.
+  - *There are three versions of `MF.pieces`,* and `src/build.py` picks one by unit: `src/u11lib/mathfmt_u11.js` for units 1–4 and 11–14, `src/u7lib/mathfmt_u7.js` for units 7–10, and `src/shared/mathfmt.js` for the rest. They don't always agree: in "3n + 2", only the first draws the n as maths. So the sites need to use the version that question's lesson uses, or the lessons move to one version.
 - **The "groups" permission** is split into seeing and changing (labels to agree with J in step 6). Seeing defaults to the class's teachers and the school admin; changing stays with the school admin and staff they grant it to. PP, SEND and EAL get a school switch, off until the school admin turns it on, and the import skips them while it's off. Turning the switch off deletes the PP, SEND and EAL groups held, after a warning, asked twice and logged for the company. `student_groups` holds SEND's status: SEN support, EHCP or not set. Until step 6, the server keeps today's rule. (J, 30 Dec 2026)
 
 **Step 7: the company console**
@@ -861,9 +865,13 @@ Source: J's design canvas "SucceedEd design direction", page "Chosen direction" 
 
 - Calm and professional. The same brand on both sites with a different tone: the student site is bolder, the staff site quieter. Light mode, with a dark mode option.
 - Palette "E. Indigo and mint":
-  - light: ground #F5F6FC, card #FFFFFF, subtle #E9EBF7, border #DADDF0, text #111633, muted text #4B5174, menu/band/buttons #2F3A8F, accent #3DD9A4 (text on accent #0D1B2A), done #1A7656 (tint #DCF3EA), due and overdue #8F5A00 (tint #FBEFD9), info #2F5FB3 (tint #E4ECFA), extra #6246A8 (tint #EDE8FA);
-  - dark: ground #0E1022, card #161A33, subtle #22274A, border #2D3360, text #E8EAF7, muted text #A7ACCB, menu #0B0D1C, buttons #9AA6FF (text on them #0E1022), accent #4BE3B0 (text on accent #0D1B2A), done #6FD3A8 (tint #163629), due #F0B85A (tint #3A2C12), info #8AB4F8 (tint #1A2B4D), extra #C4BBF6 (tint #262245).
+  - light: ground #F5F6FC, card #FFFFFF, subtle #E9EBF7, border #DADDF0, text #111633, muted text #4B5174, menu/band/buttons #2F3A8F, accent #3DD9A4 (text on accent #0D1B2A), done #197354 (tint #DCF3EA), due and overdue #8F5A00 (tint #FBEFD9), info #2F5FB3 (tint #E4ECFA), extra #6246A8 (tint #EDE8FA);
+  - dark: ground #0E1022, card #161A33, subtle #22274A, border #2D3360, text #E8EAF7, muted text #A7ACCB, menu #0B0D1C, buttons #9AA6FF (text on them #0E1022), accent #4BE3B0 (text on accent #0D1B2A), done #66BC97 (tint #163629), due #F0B85A (tint #3A2C12), info #8AB4F8 (tint #1A2B4D), extra #C4BBF6 (tint #262245).
   - *Changed 30 Dec 2026:* light "done" was #1C7C5B, 4.42:1 on its tint. #1A7656 is 4.79:1 on the tint, and 5.57:1 for white text on it.
+  - *Changed 30 Dec 2026:* dark "done" was #6FD3A8, 1.12:1 against "live now", so the two looked the same. #5AAA87 is 6.13:1 on the dark card and 4.73:1 on its tint.
+  - *Changed again 30 Dec 2026,* so that "done" passes under every reading overlay. With an overlay on, #1A7656 fell to 4.43:1 on its tint and #5AAA87 to 3.81:1. The tints stay.
+    - Light "done" is #197354 (was #1A7656): 4.98:1 on its tint, and 5.8:1 for white text on it.
+    - Dark "done" is #66BC97 (was #5AAA87, which replaced #6FD3A8 earlier the same day): 5.78:1 on its tint, 7.49:1 for dark card text on it, and 1.4:1 against "live now" (status chips always show their words).
 - Lesson blocks and status chips, as drawn on the canvas (J, 30 Dec 2026):
   - done: the done colour with white text (dark mode: card-colour text);
   - missed: the due and overdue amber with white text (dark mode: card-colour text);
@@ -871,7 +879,7 @@ Source: J's design canvas "SucceedEd design direction", page "Chosen direction" 
   - coming up: the subtle colour with normal text.
 
   Every pair in the palette is 4.5:1 or better in light and dark mode.
-- Red is never a main colour. Overdue uses deep amber. The status colours (done, missed, live, due) never change from screen to screen.
+- Red is never a main colour. Overdue uses deep amber. (30 Dec 2026: there is one small red, for "✗ Not yet" marks, error messages and delete confirmations only. See "Design system".) The status colours (done, missed, live, due) never change from screen to screen.
 - Font: Lexend, everywhere. Atkinson Hyperlegible stays a student easy-read setting.
 - Icons: Lucide (already agreed, 28 Dec 2026).
 - The product name is shown as a placeholder until the trademark check.
@@ -898,6 +906,60 @@ Source: J's design canvas "SucceedEd design direction", page "Chosen direction" 
     4. A fourth tab, "Class answers": a bar for each answer with the correct one marked, right first time, the Certain / Fairly sure / Guessing split, "Show the answer", "Two wrong answers at random", "Pick a name", and who answered what.
 - Not designed yet: the class page, the student page, the lesson page, and the leader, school admin, parent and company console screens.
 - **The mock-ups set the direction; they are not inventories.** Step 6 still starts by listing every feature of today's screens. Nothing in today's Live class or staff area is dropped because a mock-up doesn't show it. Examples not drawn yet: call to board, the 1-to-1 board, putting a board on several students' screens, tallying the class's answers, the lesson clock against planned timings, translate, and Smoothness (company only).
+
+## Design system (J, 30 Dec 2026)
+Built in step 6a: `platform/design/`. How to use and change it: `platform/design/README.md`.
+
+- **Where it lives:** `platform/design/`, as plain CSS with no framework: colours, type, spacing, Lucide icons with their licence, and base styles for the parts every screen uses. The student, staff and company sites load it. The lesson build copies it into each lesson page, since lessons are single self-contained files.
+- **Who builds it:** platform sessions build and change it, starting with step 6a. The lessons chat then moves the lesson pages onto it, and never edits `platform/design/`; it asks for changes through J.
+- **The question-level colours are part of it, as their own set:** Green, Yellow and Red for activity questions, and Bronze, Silver and Gold for practice. They're kept separate from the status colours (done, missed, live, due) and checked so a level can't be mistaken for a status. Diagram and pen colours stay with the lessons.
+- **Fonts are our own files,** never Google Fonts, so no pupil's browser contacts Google for them.
+
+**Colours**
+- **One small red,** used only for "✗ Not yet" marks, error messages and delete confirmations. Light #B4233C (6.47:1 on white), dark #FF8C99 (7.7:1 on the dark card). The sign and the words stay with it. Never for fills or large areas; red is still never a main colour. Of the buttons, only the one that actually deletes is red; the one that opens "Are you sure?" and "Not yet: send it back" are plain.
+- **The streak** uses the "extra" purple, **"Lesson missed"** the missed amber, and **"Asked for help"** the info blue.
+- **"Done"** is #197354 in light mode and #66BC97 in dark mode, so it passes under every reading overlay (see "Design direction").
+- **Locked screens** use the button colour. **"On another tab"** uses an amber tint.
+- **Time's up, and behind on the lesson clock,** use amber. Ahead and on time stay plain.
+- **The search box** gets the darker thin edge.
+
+**The question-level colours: pale tints with dark names** (option B on J's design canvas)
+- A level always shows its name.
+- These colours are only for levels: never statuses, never the red above.
+
+| Level | Light: tint | Light: name | Dark: tint | Dark: name |
+|---|---|---|---|---|
+| Green | #DCF0C2 | #3C6410 | #2C3F12 | #B9E07A |
+| Yellow | #FFF0A0 | #6A5500 | #4A4300 | #FFEB7A |
+| Red | #FFDADF | #A1233A | #4D1A24 | #FF9AA6 |
+| Bronze | #F2D3C2 | #7B3D1F | #4A2818 | #EDA47F |
+| Silver | #E1E4EA | #46505E | #353B47 | #CDD3DC |
+| Gold | #F7E2A0 | #6C5000 | #4F3D00 | #F2C94C |
+
+- Light: the name is 5.72:1 or better on its tint, and 6.95:1 or better on white.
+- Dark: the name is 6.35:1 or better on its tint, and 8.31:1 or better on the dark card.
+- *Found when it was built (facts, not decisions):* Yellow and Gold look alike, Silver's tint is close to "coming up", and the Red level's name is close to the small red. The name, and the "✗" and words on a mark, tell them apart, so these pairs are fine (J, 30 Dec 2026). The contrast check still fails on any new close pair.
+
+**Dark mode**
+- Dark mode keeps today's band #0B0D1C as the default.
+- **An alternative dark mode uses band #2A3275** (1.62:1 against the page; white text 11.59:1; the mint button 7.13:1). It is the user's own setting, beside dark mode. Its name is open.
+
+**Maths and fonts** (corrected 30 Dec 2026)
+- **Maths is drawn by KaTeX,** in KaTeX's own fonts, exactly as the lessons draw it. A question then looks the same in a lesson, in To mark and in Class answers.
+- **KaTeX 0.16.9,** the version the lessons use, is kept in `platform/design/katex/` with its MIT licence. It never loads from anyone else's server.
+- **STIX Two Text is kept as the fallback only,** for when KaTeX can't draw something. STIX Two Math isn't added.
+- **Nunito and Patrick Hand are retired from the platform.** Kalam stays for handwriting in lesson content. The lessons chat checks the diagram labels fit when the lessons move from Nunito to Lexend.
+- *Corrected:* this section first said STIX Two Text was the maths font for every lesson. Lesson maths is drawn by KaTeX; STIX Two Text only shows when KaTeX can't draw something, and on a few graph labels.
+
+**The student menu** shows its words without icons below 1,400 pixels wide, so its nine items fit.
+
+**Retired:** the gold line under headings and the gold underline on tabs; dark mode by turning colours inside out, except inside lesson content; and the older colours underneath the current lesson theme (a diagram that uses one keeps it).
+
+**For the lessons chat:** handwriting fonts stay as lesson content, and colours turn inside out in dark mode only inside lesson content.
+
+**How the student and staff sites are built (step 6b): Preact with Vite.** Package versions are pinned, and there's a monthly check for updates and security fixes. Nothing is built for it yet.
+
+Every answer, item by item: `platform/design/INVENTORY.md`.
 
 ## Outstanding work (retired): where each part goes (J, 29–30 Dec 2026)
 Today's `src/outstanding.js` holds all of these:
@@ -958,12 +1020,14 @@ Open questions for J:
 - **Once PostgreSQL is on ks-learn-dev: check the every-minute jobs' real work** (J, 26 Dec 2026). One removes the live passes of people whose access has changed. Another, from part 2, notices taught lessons. The third, from part 3c, saves any marking that a teacher's page didn't. The fourth, from part 4d, finishes saving shared boards. Part 4d's nightly job, which deletes last year's saved boards, needs the same check.
 - **"Catching up" for a school that J sets slower than every 1.5 seconds** (decide in step 7, with the screen that changes the speeds). At the slowest setting, every 3 seconds, one update that's a second late would show "Catching up" after the agreed 4 seconds. *Recommended:* the two times grow with the speed, so 8 and 16 seconds at every 3. No school is set slower now, so nothing shows it yet.
 - **When the testing site gets a server and a database** (raised 29 Dec 2026). The lessons chat's changes aren't enough by themselves to try step 5 there. Every page asks our server first, and ks-learn-dev has no server code and no PostgreSQL yet. Cloud SQL is agreed for about 3 months before launch, or earlier once ready for real data. *Recommended:* create a small one on ks-learn-dev, with made-up data only, when the first new lesson pages are ready. It's charged for as long as it's on. Until then everything is tried on emulators.
-- **Where the design system lives, and who builds it** (decide before step 6 builds any screens). The lessons chat builds the lesson pages and this repo's `platform/` holds the rest, so both have to use the same files.
 - **Teacher-adaptable lessons:** four questions for J, and the recommended approach to confirm. They're under "Ideas for later".
 - **How the old files leave Drive** (books, handwriting, lesson saves): to agree before that part is built.
 - **Work from before the switch-over.** Nothing due before it is checked for Mind the Gap or strengths until J decides (J, 25 Dec 2026: leave for the switch-over planning). When the old lesson saves are moved, they'd be judged once by the new rules, at the level each student has then. Until they're moved, those lessons show as "unknown".
 - Product name and domain (FigurEd: trademark and domain check).
 - **The colour for each unit** (J, 29–30 Dec 2026): choose the colours, each keeping white text at 4.5:1 or better in light and dark mode.
+- **The results colours** (J, 30 Dec 2026): objectives, percentages, Mind the Gap levels and test difficulty get one small set of their own, agreed with J when Class analysis is designed.
+- **The name of the alternative dark mode setting** (J, 30 Dec 2026): J to agree.
+- **Today's lesson pages ask Google for fonts** (found 30 Dec 2026), so each pupil's browser contacts Google when a lesson opens. "Save as PDF" in My book does too. The lessons chat is storing the fonts inside those pages (J, 30 Dec 2026). This stays open until J says it's done.
 - **The "Classes" menu item** (J, 29–30 Dec 2026): open out to list classes (as drawn), or go to a page of all classes?
 - **The phone bottom bar** (J, 29–30 Dec 2026): Progress now sits under "More". J to confirm.
 - **"Lessons counted" and "Don't count it"** (J, 29–30 Dec 2026): where they go. See "Outstanding work (retired): where each part goes".
