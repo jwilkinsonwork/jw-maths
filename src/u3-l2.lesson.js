@@ -169,7 +169,7 @@ const SIM = (() => {
       "1-red-1": () => { const a = int(3, 9), b = int(1, 9), ans = int(2, 9), c = a * ans + b + int(1, a); return { q: `x is an integer. Find the largest x that satisfies ${a}x + ${b} < ${c}.`, a: NEG3(ans), parts: [N3(ans, "x")] }; },
       "1-red-2": () => { const a = int(2, 5), m = int(2, 7), k = pick([-1, 1]) * int(1, 9), c = a * m + k, sym = pick([">", "≥", "<", "≤"]); return { q: `The solution set of ${a}x ${k < 0 ? "−" : "+"} k ${sym} ${NEG3(c)} is x ${sym} ${m}. Find k.`, a: `k = ${Math.abs(k)}`, parts: [N3(Math.abs(k), "k")] }; },
       "1-red-3": () => { const a = int(2, 3), b = int(1, 7), c = int(1, 5), d = c + int(3, 9), L = INTS3(BTW(b / a, true, d - c, false)); if (!L.length) return null; return { q: `How many integers satisfy both ${a}x > ${b} and x + ${c} ≤ ${d}?`, a: CNT3(L), parts: [N3(L.length, "How many")] }; },
-      "1-red-4": () => { const nm = pick(NAMES3), f = int(2, 5), r = int(2, 4), M = f + r * int(4, 9) + int(0, r - 1), ans = Math.floor((M - f) / r); return { q: `A taxi costs £${f} plus £${r} a mile. ${nm} has £${M}. What is the greatest number of whole miles ${nm} can travel?`, a: `${ans} (${f} + ${r}m ≤ ${M})`, parts: [N3(ans, "Miles")] }; },
+      "1-red-4": () => { const nm = pick(NAMES3), f = int(2, 5), r = int(2, 4), M = f + r * int(4, 9) + int(0, r - 1), ans = Math.floor((M - f) / r); return { q: `A taxi costs £${f} plus £${r} a mile. ${nm} has £${M}. What is the greatest number of whole miles ${nm} can travel?`, a: `${ans}, because ${f} + ${r}m ≤ ${M}`, parts: [N3(ans, "Miles")] }; },
     };
     let out = null; for (let k = 0; k < 200 && !out; k++) out = (G[slot] || G["0-yellow-0"])() || null;
     return out;

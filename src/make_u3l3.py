@@ -185,7 +185,7 @@ Ld = {
        {"q": "x > 4. Write an inequality for 3x.", "a": "3x > 12"},
        {"q": "2x ≤ 10. Write the inequality for x.", "a": "x ≤ 5"},
        {"q": "0 < x < 5. Write an inequality for 2x.", "a": "0 < 2x < 10"},
-       {"q": "1 < x < 3. How wide is the set for 4x?", "a": "8 (4 < 4x < 12)"}],
+       {"q": "1 < x < 3. How wide is the set for 4x?", "a": "8: 4 < 4x < 12"}],
      "yellow": [
        {"q": "−3 < x ≤ 2. Write an inequality for 4x.", "a": "−12 < 4x ≤ 8"},
        {"q": "9 ≤ 3x < 21. Write the inequality for x.", "a": "3 ≤ x < 7"},
@@ -195,7 +195,7 @@ Ld = {
      "red": [
        {"q": "−1 ≤ x < 3 and y = 3x − 2. Write an inequality for y.", "a": "−5 ≤ y < 7"},
        {"q": "The set for x is 4 units wide. How wide is the set for 5x + 2?", "a": "20"},
-       {"q": "Which set is wider: 2x when 1 < x < 5, or x + 10 when 0 < x < 7? By how much?", "a": "2x (8 wide against 7), by 1"},
+       {"q": "Which set is wider: 2x when 1 < x < 5, or x + 10 when 0 < x < 7? By how much?", "a": "2x: 8 wide against 7, so by 1"},
        {"q": "4 < 2x + 2 ≤ 12. Write the inequality for x.", "a": "1 < x ≤ 5"},
        {"q": "k is positive, and 2 < x < 5 gives 6 < kx < 15. Find k.", "a": "3"}]},
     "graph": {"tier": "green", **NL2}},

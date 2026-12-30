@@ -35,4 +35,15 @@
 - Follow-along (BUILDUP key 1): transform a set: scale each end, translate each end, then the symbols stay the same.
 - Tests: texC3, tsimC3 (the only flag is the test's whole-number check on x ÷ 2 answers), tuC3, and a brute-force check of 4,500 generated questions (/home/claude/tools/simcheck_u3l3.py). All pass; 42 slides, no page errors.
 - pmap u3-l3, test_rules U3-L3, publish entry. Unit test bank u3: U3-L1, U3-L2 and U3-L3 (U3-L3: easy 212, medium 240, hard 192).
-- Next: U3-L4 Solving inequalities (bar models and written methods).
+
+## 30 Dec 2026 — U3-L4 Solving inequalities
+- make_u3l4.py, u3-l4.lesson.js, u3-l4.checks.js. Key words added to u3lib/kw.py: solve, bar model, inverse operation, coefficient, integer solution (bar model, inverse operation and coefficient reuse the Unit 2 translations).
+- L.O.1 bar models (take the same off both bars, share between the x bars). L.O.2 written methods (inverse operations in reverse order on both sides, brackets, x ÷ k, check a value). Problem: the coach trip (300 + 15s ≤ 900, at most 40; at £20 a student, at most 30).
+- Bar models for inequalities: Python `ibar(k, c, rhs, sym)` and JS `IBAR3`: the expression's bar over the number's bar, drawn shorter for < and ≤, longer for > and ≥, with the inequality on top.
+- Every step in this lesson keeps the symbol. Gold 3 (6 − 2x > 2, Ana gets x > 2) is solved by the boundary and a test value, as in U3-L2, not by dividing by a negative.
+- Explorer "the bar balancer": two bars; buttons take the number off both bars and share between the x bars (sharing first is refused with a reason); the steps are logged and the solution shown on a number line. 4 guided steps (x + 6 > 10, 3x ≤ 18, 3x + 2 < 17, 4x + 1 ≥ 11 with a decimal boundary), then free play.
+- Follow-along (BUILDUP key 1): solve and check: take off, divide, the symbol stays, check a value.
+- Answers no longer start a sentence with a number followed by a bracket ("53 (51 = …", "(a) 300 + …"): the formatter makes it one piece of maths and the space disappears. Fixed in U3-L1 to U3-L4 (answers and generators).
+- Tests: texC4, tsimC4 (flags only the test's whole-number check on decimal answers), tuC4, and a brute-force check of 4,500 generated questions (/home/claude/tools/simcheck_u3l4.py). All pass; 42 slides, no page errors.
+- pmap u3-l4, test_rules U3-L4, publish entry. Unit test bank u3: U3-L1 to U3-L4 (U3-L4: easy 154, medium 216, hard 192).
+- Next: U3-L5 Forming inequalities (perimeter, angle and length).

@@ -147,7 +147,7 @@ const SIM = (() => {
       "1-green-1": () => single(int(2, 5), 0, 1, 9),
       "1-green-2": () => back1(int(2, 6), 0),
       "1-green-3": () => double(dbl(0, 4, 2, 5), int(2, 4), 0),
-      "1-green-4": () => { const lo = int(-2, 4), w = int(1, 5), k = int(2, 6); return { q: `${NEG3(lo)} < x < ${NEG3(lo + w)}. How wide is the set for ${k}x?`, a: `${k * w} (${NEG3(k * lo)} < ${k}x < ${NEG3(k * (lo + w))})`, parts: [N3(k * w, "Width")] }; },
+      "1-green-4": () => { const lo = int(-2, 4), w = int(1, 5), k = int(2, 6); return { q: `${NEG3(lo)} < x < ${NEG3(lo + w)}. How wide is the set for ${k}x?`, a: `${k * w}: ${NEG3(k * lo)} < ${k}x < ${NEG3(k * (lo + w))}`, parts: [N3(k * w, "Width")] }; },
       "1-yellow-0": () => double(dbl(-4, 1), int(2, 5), 0),
       "1-yellow-1": () => back2(int(2, 5), 0),
       "1-yellow-2": () => double(dbl(-2, 3, 1, 4), int(2, 4), nz(-5, 6)),
@@ -156,7 +156,7 @@ const SIM = (() => {
       "1-red-0": () => { const s = dbl(-3, 2), k = int(2, 5), c = nz(-6, 6), t = TSET3(s, k, c); return { q: `${INEQ3(s)} and y = ${EXP3(k, c)}. Write an inequality for y.`, a: INEQ3(t, "y"), parts: ENDP3(t.a, t.b) }; },
       "1-red-1": () => { const w = int(2, 9), k = int(2, 6), c = nz(-9, 9); return { q: `The set for x is ${w} units wide. How wide is the set for ${EXP3(k, c)}?`, a: String(k * w), parts: [N3(k * w, "Width")] }; },
       "1-red-2": () => { const k = int(2, 3), a1 = int(0, 3), w1 = int(2, 5), c = int(2, 12), a2 = int(-3, 3), w2 = k * w1 + pick([-3, -2, -1, 1, 2, 3]); if (w2 <= 0) return null; const W1 = k * w1, first = W1 > w2;
-        return { q: `Which set is wider: ${k}x when ${NEG3(a1)} < x < ${NEG3(a1 + w1)}, or x + ${c} when ${NEG3(a2)} < x < ${NEG3(a2 + w2)}? By how much?`, a: `${first ? `${k}x` : `x + ${c}`} (${Math.max(W1, w2)} wide against ${Math.min(W1, w2)}), by ${Math.abs(W1 - w2)}`, parts: [PICK3([`${k}x`, `x + ${c}`], first ? 0 : 1, "Wider"), N3(Math.abs(W1 - w2), "By")] }; },
+        return { q: `Which set is wider: ${k}x when ${NEG3(a1)} < x < ${NEG3(a1 + w1)}, or x + ${c} when ${NEG3(a2)} < x < ${NEG3(a2 + w2)}? By how much?`, a: `${first ? `${k}x` : `x + ${c}`}: ${Math.max(W1, w2)} wide against ${Math.min(W1, w2)}, so by ${Math.abs(W1 - w2)}`, parts: [PICK3([`${k}x`, `x + ${c}`], first ? 0 : 1, "Wider"), N3(Math.abs(W1 - w2), "By")] }; },
       "1-red-3": () => back2(int(2, 4), nz(-6, 6)),
       "1-red-4": () => { const k = int(2, 6), s = dbl(-2, 4, 2, 5); return { q: `k is positive, and ${INEQ3(s)} gives ${INEQ3(TSET3(s, k, 0), "kx")}. Find k.`, a: String(k), parts: [N3(k, "k")] }; },
     };

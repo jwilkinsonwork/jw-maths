@@ -830,7 +830,7 @@
       },
       {
        "q": "1 < x < 3. How wide is the set for 4x?",
-       "a": "8 (4 < 4x < 12)"
+       "a": "8: 4 < 4x < 12"
       }
      ],
      "yellow": [
@@ -866,7 +866,7 @@
       },
       {
        "q": "Which set is wider: 2x when 1 < x < 5, or x + 10 when 0 < x < 7? By how much?",
-       "a": "2x (8 wide against 7), by 1"
+       "a": "2x: 8 wide against 7, so by 1"
       },
       {
        "q": "4 < 2x + 2 ≤ 12. Write the inequality for x.",

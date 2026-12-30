@@ -894,7 +894,7 @@
       },
       {
        "q": "A taxi costs £3 plus £2 a mile. Ella has £15. What is the greatest number of whole miles she can travel?",
-       "a": "6 (3 + 2m ≤ 15)"
+       "a": "6, because 3 + 2m ≤ 15"
       }
      ]
     },
@@ -956,7 +956,7 @@
     "answer": [
      "(a) The load is 90 + 35n ≤ 800.",
      "(b) No: 90 + 35 × 21 = 825, and 825 ≤ 800 is false.",
-     "(c) n = 20 gives 790 ≤ 800, but n = 21 gives 825: at most 20 boxes."
+     "(c) Test the values near the boundary: n = 20 gives 790 ≤ 800, but n = 21 gives 825. At most 20 boxes."
     ],
     "notes": "The boundary is between 20 and 21 (35n = 710 at n ≈ 20.3), so the answer is the largest whole number on the true side."
    },
