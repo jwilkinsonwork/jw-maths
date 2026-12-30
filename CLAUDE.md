@@ -53,6 +53,7 @@ It starts with KS3 maths, but the long-term scope is maths, science and English 
 **First milestone J wants:** serve the built lesson pages from Firebase Hosting on `ks-learn-dev`, so he can check lessons on the new set-up. Saving and sign-in still go to today's Apps Script until the new back end exists.
 
 ## Where to read more
+- `src/PLAN.md`: every KS3 lesson title (Years 7–9) and whether it's built. Check it, and the unit's `STATE.md`, before saying what's built or what comes next.
 - `platform/DECISIONS.md`: every platform decision J has agreed, dated, plus the open ones. **Read it at the start of every session and add each new decision J agrees.**
 - `platform/db/README.md`: running the database, the migrations and the separation tests locally.
 - `platform/auth/README.md`: the server code, its requests, and running its tests.
