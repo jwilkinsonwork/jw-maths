@@ -79,6 +79,7 @@ Everything from today's platform is maths. A class's key stage comes from its ye
 Migration `0023`. Decisions: `platform/DECISIONS.md`, "Lesson IDs".
 - `lesson_ids.json` gives each of today's names its ID: `U5-L1` is `MA-Y8-U5-L1`, `Y7-U6-L1` is `MA-Y7-U6-L1`. The files in `dist/` and today's records keep today's names. An ID on the list never changes.
 - **A new lesson needs a line here before its page is loaded or its records are imported,** and a new unit an entry in `units.json` too. `lesson_catalogue.js` lists a page with no ID and leaves it out. The three question loaders stop at one, and change nothing.
+- **`npm run lesson-ids` fails if a lesson in `dist/manifest.json` has no ID,** and says which line to add. It needs no database, and `npm test` runs it too.
 - `scripts/names.js` reads the list, for the four loaders and the import. It stops if two lessons share an ID, an ID is in the wrong form, or its unit isn't in `units.json`.
 - Every lesson on the list is in `lessons`, published or not, so work on one that was never published still has its unit and year. **A lesson is published when it has a `version`.**
 - The database refuses a unit, lesson, topic or question under one of today's names. Migration `0023` clears the company's lists that used them (the loaders put them back). It changes no school's rows: no real import had been run.

@@ -85,7 +85,7 @@ test("the testing site's pages are at their new addresses, carry their version a
     assert.ok(index.includes(`href="/lessons/${address}"`), page);
     if (id) lessons++;
   }
-  assert.equal(lessons, 108);
+  assert.equal(lessons, Object.keys(manifest).filter((p) => /u\d+-l\d+$/.test(p)).length);
   assert.ok(index.includes(">Year 8, Unit 5, Lesson 1: Rounding using a number line</a>"));
   // a Year 7 page takes its own id; one that isn't on the lists yet gets none, so it can still be checked
   const about = (page) => JSON.parse(execFileSync("python3", ["-c", "import sys, json; sys.path.insert(0, 'platform/hosting'); import build_site; print(json.dumps(build_site.about(sys.argv[1])))", page], { cwd: REPO, encoding: "utf8", env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1" } }));
