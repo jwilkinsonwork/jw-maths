@@ -33,6 +33,7 @@
        "last": null,
        "next": null,
        "set": null,
+       "overdue": 0,
        "support": {
         "unit": null,
         "count": 0
@@ -67,6 +68,7 @@
         "finished": 18,
         "of": 28
        },
+       "overdue": 0,
        "support": {
         "unit": "Unit 5",
         "count": 4
@@ -101,6 +103,7 @@
         "finished": 21,
         "of": 27
        },
+       "overdue": 1,
        "support": {
         "unit": "Unit 6",
         "count": 7
@@ -132,6 +135,7 @@
         "finished": 30,
         "of": 30
        },
+       "overdue": 0,
        "support": {
         "unit": "Unit 5",
         "count": 0
@@ -163,26 +167,17 @@
         "finished": 0,
         "of": 26
        },
+       "overdue": 0,
        "support": {
         "unit": "Unit 14",
         "count": 4
        }
       }
      ],
+     "newReplies": 2,
      "replies": [
       {
-       "student": {
-        "id": "shome0064",
-        "name": "Mosscroft, Isla"
-       },
-       "cls": {
-        "id": "00000000-0000-4000-8000-0000000006b2",
-        "name": "8C"
-       },
-       "answer": "Thank you, I'll use that method.",
-       "at": "2027-01-09T22:00:00.000Z"
-      },
-      {
+       "id": "00000000-0000-4000-8000-0000000006c2",
        "student": {
         "id": "shome0036",
         "name": "Kestrelmere, Milo"
@@ -191,10 +186,13 @@
         "id": "00000000-0000-4000-8000-0000000006b1",
         "name": "8B"
        },
+       "note": "Your ratio is upside down in question 5. Can you see why?",
        "answer": "I was mixing up the two units. I see it now.",
-       "at": "2027-01-09T10:00:00.000Z"
+       "at": "2027-01-09T10:00:00.000Z",
+       "new": true
       },
       {
+       "id": "00000000-0000-4000-8000-0000000006c1",
        "student": {
         "id": "shome0007",
         "name": "Hazelcombe, Jude"
@@ -203,8 +201,25 @@
         "id": "00000000-0000-4000-8000-0000000006b0",
         "name": "8A"
        },
+       "note": "Can you stay behind for ten minutes this week? I'd like to go over estimating with you.",
        "answer": "Yes, I can stay behind on Thursday.",
-       "at": "2027-01-08T22:00:00.000Z"
+       "at": "2027-01-08T22:00:00.000Z",
+       "new": true
+      },
+      {
+       "id": "00000000-0000-4000-8000-0000000006c3",
+       "student": {
+        "id": "shome0064",
+        "name": "Mosscroft, Isla"
+       },
+       "cls": {
+        "id": "00000000-0000-4000-8000-0000000006b2",
+        "name": "8C"
+       },
+       "note": "Try rounding each number first, then multiply.",
+       "answer": "Thank you, I'll use that method.",
+       "at": "2027-01-09T22:00:00.000Z",
+       "new": false
       }
      ]
     },
@@ -1677,12 +1692,14 @@
         "finished": 9,
         "of": 25
        },
+       "overdue": 0,
        "support": {
         "unit": "Unit 3",
-        "count": 6
+        "count": 2
        }
       }
      ],
+     "newReplies": 0,
      "replies": []
     },
     "/home/find": {
@@ -2331,6 +2348,7 @@
     "/home/teacher": {
      "ok": true,
      "classes": [],
+     "newReplies": 0,
      "replies": []
     },
     "/home/find": {

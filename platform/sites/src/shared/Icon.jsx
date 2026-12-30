@@ -3,10 +3,12 @@ import arrowRight from "#design/icons/arrow-right.svg?raw";
 import chartColumn from "#design/icons/chart-column.svg?raw";
 import chevronDown from "#design/icons/chevron-down.svg?raw";
 import circleQuestionMark from "#design/icons/circle-question-mark.svg?raw";
+import clock from "#design/icons/clock.svg?raw";
 import eye from "#design/icons/eye.svg?raw";
 import hand from "#design/icons/hand.svg?raw";
 import house from "#design/icons/house.svg?raw";
 import info from "#design/icons/info.svg?raw";
+import loaderCircle from "#design/icons/loader-circle.svg?raw";
 import logOut from "#design/icons/log-out.svg?raw";
 import menu from "#design/icons/menu.svg?raw";
 import messageSquare from "#design/icons/message-square.svg?raw";
@@ -19,7 +21,7 @@ import ticket from "#design/icons/ticket.svg?raw";
 import triangleAlert from "#design/icons/triangle-alert.svg?raw";
 import users from "#design/icons/users.svg?raw";
 
-const ICONS = { arrowRight, chartColumn, chevronDown, circleQuestionMark, eye, hand, house, info, logOut, menu, messageSquare, pencil, presentation, rotateCcw, search, settings, ticket, triangleAlert, users };
+const ICONS = { arrowRight, chartColumn, chevronDown, circleQuestionMark, clock, eye, hand, house, info, loaderCircle, logOut, menu, messageSquare, pencil, presentation, rotateCcw, search, settings, ticket, triangleAlert, users };
 // what's inside the <svg>, without Lucide's own size and colour: design.css sets those
 const inside = Object.fromEntries(Object.entries(ICONS).map(([name, svg]) => [name, svg.replace(/<!--[\s\S]*?-->/, "").replace(/^\s*<svg[^>]*>|<\/svg>\s*$/g, "").trim()]));
 

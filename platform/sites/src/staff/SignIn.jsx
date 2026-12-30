@@ -2,6 +2,7 @@
 import { useState } from "preact/hooks";
 import { about, signIn, ways } from "#accounts";
 import { Icon } from "../shared/Icon.jsx";
+import { Loading } from "../shared/Loading.jsx";
 import { NAME } from "../shared/name.js";
 import { useTitle } from "../shared/title.js";
 import { REFUSED } from "./refused.js";
@@ -24,7 +25,7 @@ export function SignIn({ note }) {
         <div role="alert">{refused && <div class="ds-msg ds-msg--problem"><Icon name="triangleAlert" /><span>{refused}</span></div>}</div>
         {ways.map((w) => (
           <button key={w.id} type="button" class="ds-btn ds-btn--wide site-way" aria-disabled={trying ? "true" : undefined} onClick={() => go(w.id)}>
-            <span><b>{w.label}</b>{w.detail && <span class="ds-muted">{w.detail}</span>}</span>{trying === w.id ? "Signing in" : <Icon name="arrowRight" />}
+            <span><b>{w.label}</b>{w.detail && <span class="ds-muted">{w.detail}</span>}</span>{trying === w.id ? <Loading /> : <Icon name="arrowRight" />}
           </button>
         ))}
       </div>

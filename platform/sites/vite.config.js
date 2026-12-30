@@ -5,6 +5,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
+import { icon } from "../design/scripts/build.js";
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url)), REPO = here("../../");
 export const TOTEX = `${REPO}src/shared/totex.js`, PIECES = `${REPO}src/u11lib/mathfmt_u11.js`;
@@ -17,6 +18,9 @@ const lessonMaths = (totex) => ({
   load: (id) => (id !== "\0lesson-maths" ? null
     : `import find from ${JSON.stringify(PIECES)};\nexport const pieces = find.pieces;\n${existsSync(totex) ? `import tex from ${JSON.stringify(totex)};\nexport const toTex = tex.toTex;` : "export const toTex = null;"}`),
 });
+
+// What's on the page until its code has arrived: the same as src/shared/Loading.jsx, so it carries on turning
+const LOADING = `<main class="site-narrow"><div class="ds-loading" role="status">${icon("loader-circle")}<span class="ds-sr">Loading</span></div></main>`;
 
 // A page may only load from our own site. Firebase's sign-in has to talk to Google, so a build that uses it may do that too.
 const OURS = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'"; // KaTeX places its symbols with style="…"
@@ -38,10 +42,13 @@ function pageHead(base, accounts) {
       for (const [name, path] of Object.entries(LICENCES)) this.emitFile({ type: "asset", fileName: `licences/${name}.txt`, source: readFileSync(here(`../design/${path}`)) });
       this.emitFile({ type: "asset", fileName: "licences/preact.txt", source: readFileSync(here("node_modules/preact/LICENSE")) });
     },
-    transformIndexHtml: () => [
-      { tag: "meta", attrs: { "http-equiv": "Content-Security-Policy", content: OURS + ALSO[accounts] }, injectTo: "head-prepend" },
-      { tag: "script", attrs: { src: base + file }, injectTo: "head-prepend" },
-    ],
+    transformIndexHtml: (html) => ({
+      html: html.replace('<div id="page"></div>', `<div id="page">${LOADING}</div>`),
+      tags: [
+        { tag: "meta", attrs: { "http-equiv": "Content-Security-Policy", content: OURS + ALSO[accounts] }, injectTo: "head-prepend" },
+        { tag: "script", attrs: { src: base + file }, injectTo: "head-prepend" },
+      ],
+    }),
   };
 }
 

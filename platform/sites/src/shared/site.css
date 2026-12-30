@@ -8,7 +8,13 @@
 .site-way { justify-content: space-between; text-align: left; }
 .site-way > span { display: flex; flex-direction: column; }
 .site-search { flex: 0 1 27rem; min-width: 0; }
-.site-cut { display: -webkit-box; margin: 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow-wrap: anywhere; }
+.site-reply { display: block; box-sizing: border-box; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.site-reply-when { display: flex; gap: var(--ds-space-2); align-items: center; }
+.site-reply .ds-icon { transition: transform var(--ds-speed); }
+.site-reply[aria-expanded="true"] .ds-icon { transform: rotate(180deg); }
+.site-reply-words { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.site-reply[aria-expanded="true"] .site-reply-words { overflow-wrap: anywhere; white-space: pre-line; }
+.site-reply-note { overflow-wrap: anywhere; }
 @media (max-width: 47.99em) {
   .site-search { flex-basis: 100%; }
 }

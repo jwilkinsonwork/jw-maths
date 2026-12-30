@@ -46,7 +46,7 @@ Who can sign in is chosen when the site is built:
 | `local` | The same three, through step 3's real sign-in and server, on the emulators | `npm run local` and `npm run test:server` |
 | `server` | Real Google and Microsoft accounts, with step 3's checks | ks-learn-dev, once it has the server and database |
 
-**Why the testing site doesn't use the real sign-in yet:** ks-learn-dev serves pages only. Step 3's checks run in our server code and look people up in the database, and neither is there (Cloud SQL waits until about 3 months before launch). So the testing build shows what the real server said to the made-up teachers, recorded in `testing/answers.json`. Only the dates move, by whole weeks.
+**Why the testing site doesn't use the real sign-in yet:** ks-learn-dev serves pages only. Step 3's checks run in our server code and look people up in the database, and neither is there (Cloud SQL waits until about 3 months before launch). So the testing build shows what the real server said to the made-up teachers, recorded in `testing/answers.json`. Only the dates move, by whole weeks. Opening a reply is remembered until the tab is closed.
 
 If a test says those answers are out of date, record them again:
 ```bash
@@ -80,10 +80,12 @@ The band it changes is on the student Home, so for now the difference only shows
 |---|---|
 | `staff/`, `student/`, `company/` | Each site's page and starting point |
 | `src/staff/` | The staff site: the menu, Home, search, signing in, and `planned.js` (what each unbuilt screen will hold) |
-| `src/shared/` | For all three: icons, maths, dates, settings, the product's name |
+| `src/shared/` | For all three: icons, maths, dates, settings, the loading circle, the product's name |
 | `src/accounts/` | The three ways to sign in |
 | `testing/answers.json` | What the server said to the made-up teachers. Recorded, never written by hand |
 | `scripts/` | Build, record, run locally |
+
+**Something still loading:** use `<Loading />` from `src/shared/Loading.jsx`, and nothing else. The same circle is in each page before its code arrives (`vite.config.js`).
 
 **A new screen:** add it to `src/staff/`, show it in `App.jsx`, and take its entry out of `planned.js`. The "Not built yet" pages are for the testing site only: none may be left when a school first uses the site.
 

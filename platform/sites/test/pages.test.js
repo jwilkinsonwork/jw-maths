@@ -68,7 +68,10 @@ test("Teacher Home with five classes: every figure is the one the server gave", 
   const card = async (n) => words(cards.nth(n));
   assert.equal(await card(1), "8A 28 students Open class 8A Next lesson Unit 5, Lesson 6: Rounding to one significant figure Last taught: Unit 5, Lesson 5: Significant figures Unit 5, Lesson 5 set 18 of 28 finished Due Monday Students to support 4 in Unit 5 Class analysis for 8A Teach for 8A Set work for 8A");
   assert.match(await card(0), /Next lesson Nothing taught yet Last work set Nothing set yet Students to support No work yet/);
-  assert.match(await card(2), /21 of 27 finished Was due Monday/);
+  assert.match(await card(2), /21 of 27 finished Was due Monday Students to support 7 in Unit 6 Class analysis for 8B 1 older lesson overdue for 8B Teach/);
+  assert.equal(await cards.nth(2).getByRole("link", { name: "1 older lesson overdue for 8B" }).getAttribute("href"), "#/class/00000000-0000-4000-8000-0000000006b1/set-work");
+  assert.equal(await p.getByText(/older lessons? overdue/).count(), 1, "only the class that has some");
+  assert.equal(await p.getByRole("link", { name: "Compare classes" }).getAttribute("href"), "#/reporting");
   assert.match(await card(3), /Unit 6, Lesson 1: .* 30 of 30 finished Students to support 0 in Unit 5/, "everyone has finished, so no date");
   assert.match(await card(4), /Next lesson No lesson after this one yet Last taught: Unit 14, Lesson 12/);
   assert.equal(await cards.nth(1).locator(".ds-progress > i").evaluate((i) => i.style.width), "64%");
@@ -76,7 +79,7 @@ test("Teacher Home with five classes: every figure is the one the server gave", 
   const boxes = await Promise.all([0, 1, 2].map((n) => cards.nth(n).boundingBox())), mark = await p.getByRole("region", { name: "To mark" }).boundingBox();
   assert.ok(boxes[0].y === boxes[1].y && boxes[2].y > boxes[0].y && boxes[2].x === boxes[0].x && mark.x > boxes[1].x + boxes[1].width && mark.y === boxes[0].y);
   assert.deepEqual(await p.getByRole("navigation").getByRole("link", { name: /^Class / }).allInnerTexts(), ["Class 7B", "Class 8A", "Class 8B", "Class 8C", "Class 8D"]);
-  assert.match(await words(p.getByRole("region", { name: "Replies from students" })), /^Replies from students Isla Mosscroft 8C, Saturday Thank you, I'll use that method\. .* Notes to students$/);
+  assert.equal(await words(p.getByRole("region", { name: "Replies from students" })), "Replies from students 2 new Milo Kestrelmere New 8B, Saturday I was mixing up the two units. I see it now. Jude Hazelcombe New 8A, Friday Yes, I can stay behind on Thursday. Isla Mosscroft 8C, Saturday Thank you, I'll use that method. Notes to students");
   // what the server can't count yet has no number, and says which step brings it
   assert.equal(await words(p.getByRole("region", { name: "To mark" })), "To mark Exit tickets Stuck on practice Redos How many of each comes with step 9. Start marking");
   assert.equal(await words(p.getByRole("link", { name: "To mark" })), "To mark");
@@ -87,7 +90,8 @@ test("Teacher Home with one class, and with none", async () => {
   const p = await site.page("/staff/", { at: NOW });
   await signIn(p, "Alex Brightwen");
   assert.equal(await p.getByRole("article").count(), 1);
-  assert.match(await words(p.getByRole("article")), /^8E 25 students .* 9 of 25 finished Due Monday Students to support 6 in Unit 3/);
+  assert.match(await words(p.getByRole("article")), /^8E 25 students .* 9 of 25 finished Due Monday Students to support 2 in Unit 3/);
+  assert.equal(await p.getByRole("link", { name: "Compare classes" }).count(), 0, "nothing to compare");
   assert.match(await words(p.getByRole("region", { name: "Replies from students" })), /No replies yet/);
   await p.getByRole("button", { name: "My settings" }).click(); await p.getByRole("button", { name: "Sign out" }).click();
   await signIn(p, "Kit Marlowby");
@@ -96,6 +100,36 @@ test("Teacher Home with one class, and with none", async () => {
   assert.match(await words(p.getByRole("navigation")), /Classes No classes yet Reporting/);
   assert.deepEqual(await spills(p), []);
   clean(p); await p.context().close();
+});
+
+test("a reply is new until it's opened: it opens where it is, with the note it answers, and is still opened after a reload", async () => {
+  const p = await site.page("/staff/", { at: NOW }), box = p.getByRole("region", { name: "Replies from students" }), reply = box.getByRole("button", { name: /^Milo Kestrelmere/ });
+  await signIn(p, "Robin Tallowmere");
+  assert.equal(await reply.getAttribute("aria-expanded"), "false");
+  assert.ok(!(await words(box)).includes("Your ratio is upside down"));
+  await reply.focus(); await p.keyboard.press("Enter");
+  await box.getByText("1 new", { exact: true }).waitFor();
+  assert.match(await words(box), /1 new Milo Kestrelmere 8B, Saturday I was mixing up the two units\. I see it now\. The note: Your ratio is upside down in question 5\. Can you see why\? Jude Hazelcombe New/);
+  assert.equal(await reply.getAttribute("aria-expanded"), "true"); assert.deepEqual(await spills(p), []);
+  await reply.click(); assert.equal(await reply.getAttribute("aria-expanded"), "false");
+  await box.getByRole("button", { name: /^Jude Hazelcombe/ }).click(); await box.getByText(/\d new/).waitFor({ state: "detached" });
+  await p.reload(); await p.getByRole("article").first().waitFor();
+  assert.equal(await box.getByText(/new$/i).count(), 0);
+  clean(p); await p.context().close();
+});
+
+test("while something is loading: a small circle that turns, \"Loading\" for screen readers, and nothing else. It keeps still for anyone who asked for less movement", async () => {
+  // from the first moment: it's on the page itself, before any of its code has arrived
+  for (const moves of [true, false]) {
+    const p = await site.page("/student/", { moves });
+    await p.route("**/*.js", (r) => (r.request().url().includes("early-") ? r.continue() : r.abort()));
+    await p.goto(`${site.url}/staff/`, { waitUntil: "domcontentloaded" });
+    const status = p.getByRole("status"), icon = status.locator("svg");
+    assert.equal(await status.count(), 1); assert.equal((await status.textContent()).trim(), "Loading");
+    assert.equal(await icon.evaluate((i) => getComputedStyle(i).animationName), moves ? "ds-turn" : "none");
+    const [width, height] = await icon.evaluate((i) => [getComputedStyle(i).width, getComputedStyle(i).height].map(parseFloat)); assert.ok(width === height && width > 12 && width <= 32, `${width} by ${height}`); // its own size: the box around it changes as it turns
+    await p.context().close();
+  }
 });
 
 test("the menu is in J's order, and every link and button on it and on Home opens a page that says what it will hold", async () => {
@@ -144,7 +178,7 @@ test("keyboard: everything on the menu and Home can be reached in order, and sho
     seen.push(on.name);
   }
   assert.deepEqual(seen.slice(0, 20), ["Skip the menu", "Home", "Teach a lesson", "To mark", "Notes to students", "Classes", "Class 7B", "Class 8A", "Class 8B", "Class 8C", "Class 8D", "Reporting", "Student demo view", "Help and updates", "My settings", "Search students, classes and lessons", "Open class 7B", "Class analysis for 7B", "Teach for 7B", "Set work for 7B"]);
-  assert.deepEqual(seen.slice(-3), ["Set work for 8D", "Start marking", "Notes to students"]);
+  assert.deepEqual(seen.slice(-7).map((s) => s.replace(/ (New )?8[A-D], .*/, "")), ["Set work for 8D", "Compare classes", "Start marking", "Milo Kestrelmere", "Jude Hazelcombe", "Isla Mosscroft", "Notes to students"]);
   assert.equal(await p.locator("a:visible, button:visible, input:visible").count(), seen.length, "nothing was missed");
 
   // the skip link goes past the menu, and the next Tab is on the page

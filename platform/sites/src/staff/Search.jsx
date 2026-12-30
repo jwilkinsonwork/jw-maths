@@ -3,6 +3,7 @@
 import { useRef, useState } from "preact/hooks";
 import { ask } from "#accounts";
 import { Icon } from "../shared/Icon.jsx";
+import { Loading } from "../shared/Loading.jsx";
 import { Maths } from "../shared/maths.jsx";
 import { firstLast } from "../shared/name.js";
 import { FEW, find } from "./find.js";
@@ -22,7 +23,7 @@ export function Search() {
     const links = [input.current, ...box.current.querySelectorAll("a")], to = links.indexOf(document.activeElement) + (e.key === "ArrowDown" ? 1 : -1);
     if (links[to]) { e.preventDefault(); links[to].focus(); }
   };
-  const words = failed ? "Search couldn't load. Try again in a moment." : !list ? "Loading" : count ? `${count} found` : "Nothing found";
+  const words = failed ? "Search couldn't load. Try again in a moment." : !list ? "" : count ? `${count} found` : "Nothing found";
   return (
     <form role="search" class="ds-find site-search" ref={box} onSubmit={(e) => { e.preventDefault(); box.current.querySelector("a")?.click(); }} onKeyDown={onKeyDown}
       onFocusOut={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setShut(true); }} onFocusIn={() => setShut(false)}>
@@ -31,7 +32,7 @@ export function Search() {
       <span class="ds-sr" role="status">{open ? words : ""}</span>
       {open && (
         <div class="ds-results" onMouseDown={(e) => e.preventDefault() /* Safari doesn't focus a link that's pressed, so the list would shut first */}>
-          {!count && <p class="ds-results-title">{words}</p>}
+          {!count && (words ? <p class="ds-results-title">{words}</p> : <Loading />)}
           {found.map((g) => (
             <div key={g.kind}><p class="ds-results-title">{g.kind}{g.more ? `: the first ${FEW}. Type more to narrow it down` : ""}</p>
               <ul class="ds-results-list">{g.shown.map((r) => <li key={r.id}><Found kind={g.kind} r={r} /></li>)}</ul></div>

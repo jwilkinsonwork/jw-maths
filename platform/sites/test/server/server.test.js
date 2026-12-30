@@ -30,6 +30,32 @@ test("a teacher signs in with their school account, sees their own classes, stay
   clean(p); await p.context().close();
 });
 
+test("Home while it's loading: the menu and Home are there, with the circle where the classes and replies will be", async () => {
+  const p = await site.page("/staff/", { at: clock.now }); let go; const wait = new Promise((r) => { go = r; });
+  await p.route("**/api/home/teacher", async (r) => { await wait; await r.continue(); });
+  await p.getByRole("button", { name: "Robin Tallowmere" }).click();
+  await p.getByRole("heading", { level: 1, name: "Good afternoon, Robin" }).waitFor();
+  assert.deepEqual(await p.locator(".ds-loading[role=status]").allTextContents(), ["Loading", "Loading"]);
+  assert.equal(await p.getByRole("article").count(), 0); assert.ok(await p.getByRole("link", { name: "Reporting" }).isVisible());
+  go(); await p.getByRole("article").first().waitFor();
+  assert.equal(await p.locator(".ds-loading").count(), 0);
+  clean(p); await p.context().close();
+});
+
+test("opening a reply is kept on the server. If it can't be, the reply is still new", async () => {
+  const p = await site.page("/staff/", { at: clock.now }), kept = async () => (await t.admin.query("select count(*)::int as n from note_replies_opened")).rows[0].n, before = await kept();
+  await signIn(p, "Robin Tallowmere");
+  const box = p.getByRole("region", { name: "Replies from students" }), reply = box.getByRole("button", { name: /^Milo Kestrelmere/ });
+  await p.route("**/api/notes/reply-opened", (r) => r.abort());
+  await reply.click(); await box.getByText("The note: Your ratio is upside down in question 5. Can you see why?").waitFor(); await p.waitForTimeout(150);
+  assert.ok(await box.getByText("2 new").isVisible()); assert.equal(await kept(), before);
+  await p.unroute("**/api/notes/reply-opened"); await reply.click(); await reply.click();
+  await box.getByText("1 new", { exact: true }).waitFor(); assert.equal(await kept(), before + 1);
+  await p.reload(); await box.getByText("1 new", { exact: true }).waitFor(); await reply.click(); await p.waitForTimeout(150);
+  assert.equal(await kept(), before + 1, "opening it again changes nothing");
+  await p.context().close();
+});
+
 test("an account that isn't the school's is refused, and says why", async () => {
   const p = await site.page();
   await p.getByRole("button", { name: "Robin's own Gmail account" }).click();
@@ -61,8 +87,14 @@ test("if the first load fails, it says so and can be tried again", async () => {
   const p = await site.page();
   await p.route("**/api/home/teacher", (r) => r.fulfill({ status: 500, json: { ok: false, error: "server" } }));
   await p.getByRole("button", { name: "Alex Brightwen" }).click();
-  await p.getByRole("heading", { name: "We couldn't load the page" }).waitFor();
+  await p.getByRole("alert").getByText("We couldn't load your classes.").waitFor(); // the menu is there, because it knows who they are
+  assert.equal(await p.locator(".ds-loading").count(), 0, "nothing still looks as if it's loading");
   await p.unroute("**/api/home/teacher"); await p.getByRole("button", { name: "Try again" }).click();
+  await p.getByRole("article").waitFor(); assert.equal(await p.getByRole("alert").count(), 0);
+  // and when it can't even find out who they are
+  await p.route("**/api/me", (r) => r.fulfill({ status: 500, json: { ok: false, error: "server" } })); await p.reload();
+  await p.getByRole("heading", { name: "We couldn't load the page" }).waitFor();
+  await p.unroute("**/api/me"); await p.getByRole("button", { name: "Try again" }).click();
   await p.getByRole("article").waitFor(); await p.context().close();
 });
 

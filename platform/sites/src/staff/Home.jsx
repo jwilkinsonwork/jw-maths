@@ -1,13 +1,15 @@
 // Teacher Home, "soft band, split" (platform/DECISIONS.md, "Design direction"). Everything on it comes from one request,
 // /home/teacher (platform/auth/src/home.js). Where a figure waits for a later step, the card says so.
+import { useState } from "preact/hooks";
 import { Icon } from "../shared/Icon.jsx";
+import { Loading } from "../shared/Loading.jsx";
 import { Maths } from "../shared/maths.jsx";
 import { firstLast } from "../shared/name.js";
 import { dueWords, greeting, longDate, when } from "../shared/time.js";
 import { useTitle } from "../shared/title.js";
 import { Search } from "./Search.jsx";
 
-export function Home({ me, home, failed, again, now, heading }) {
+export function Home({ me, home, failed, again, openReply, now, heading }) {
   useTitle("Home");
   return (
     <>
@@ -19,11 +21,12 @@ export function Home({ me, home, failed, again, now, heading }) {
         <div class="site-column">
           {failed && <CouldntLoad again={again} old={!!home} />}
           {me.role !== "teacher" && <div class="ds-msg ds-msg--info"><Icon name="info" /><span>These are the classes you teach. {me.role === "admin" ? "The school admin's" : "The leader's"} own Home isn't designed yet.</span></div>}
-          {!home ? !failed && <div class="ds-card"><div class="ds-loading" role="status">Loading your classes</div></div>
+          {!home ? !failed && <div class="ds-card"><Loading /></div>
             : home.classes.length ? <div class="ds-pairs">{home.classes.map((c) => <ClassCard key={c.id} c={c} now={now} />)}</div>
             : <div class="ds-card"><div class="ds-empty"><b>No classes yet</b><div>Your classes show here once your school admin has added you to them.</div></div></div>}
+          {home?.classes.length > 1 && <a class="ds-link" style="align-self:flex-start" href="#/reporting">Compare classes</a>}
         </div>
-        <div class="site-column"><ToMark /><Replies replies={home?.replies} now={now} /></div>
+        <div class="site-column"><ToMark /><Replies home={home} failed={failed} openReply={openReply} now={now} /></div>
       </div>
     </>
   );
@@ -48,6 +51,7 @@ function ClassCard({ c, now }) {
           {c.support.unit ? <div><b class="ds-h2">{c.support.count}</b> <span class="ds-muted">in {c.support.unit}</span></div> : <b class="ds-todo-detail">No work yet</b>}
           <a class="ds-link ds-link--small" href={`${page}/analysis`}>Class analysis{forClass}</a></div>
       </div>
+      {c.overdue > 0 && <div class="ds-row"><span class="ds-ink--due" style="display:flex"><Icon name="clock" small /></span><a class="ds-link ds-link--small" href={`${page}/set-work`}>{c.overdue} older lesson{c.overdue === 1 ? "" : "s"} overdue{forClass}</a></div>}
       <div class="ds-halves"><a class="ds-btn ds-btn--primary" href={`${page}/teach`}>Teach{forClass}</a><a class="ds-btn ds-btn--quiet" href={`${page}/set-work`}>Set work{forClass}</a></div>
     </article>
   );
@@ -65,7 +69,8 @@ function Work({ set, now }) {
   );
 }
 
-// Step 9 counts these (the To mark, Relearn and Redo rebuild). Nothing on the server does yet, so no number is shown
+// Counts only: the marking itself is in To mark (J, 30 Dec 2026). "Redos" are the ones waiting for the teacher. Step 9 counts
+// these (the To mark, Relearn and Redo rebuild). Nothing on the server does yet, so no number is shown
 const TO_MARK = [["Exit tickets", "ticket", "info"], ["Stuck on practice", "hand", "due"], ["Redos", "rotateCcw", "extra"]];
 const ToMark = () => (
   <section class="ds-card ds-stack" aria-labelledby="to-mark"><h2 class="ds-h3" id="to-mark">To mark</h2>
@@ -74,12 +79,26 @@ const ToMark = () => (
     <a class="ds-btn ds-btn--primary ds-btn--wide" href="#/to-mark">Start marking</a></section>
 );
 
-const Replies = ({ replies, now }) => (
-  <section class="ds-card ds-stack" aria-labelledby="replies"><div class="ds-row" style="flex-wrap:nowrap"><span class="ds-iconbox ds-iconbox--info"><Icon name="messageSquare" /></span><h2 class="ds-h3" id="replies">Replies from students</h2></div>
-    {replies?.map((r) => (
-      <div key={r.at + r.student.id}><div class="ds-row ds-row--apart"><b class="ds-todo-title">{firstLast(r.student.name)}</b><span class="ds-muted">{r.cls.name}, {when(r.at, now)}</span></div>
-        <p class="site-cut">{r.answer}</p></div>
-    ))}
-    {replies?.length === 0 && <p class="ds-muted">No replies yet</p>}
-    <a class="ds-link ds-link--small" style="align-self:flex-start" href="#/notes">Notes to students</a></section>
-);
+// New ones first. Each shows its first line, and opens where it is
+function Replies({ home, failed, openReply, now }) {
+  return (
+    <section class="ds-card ds-stack" aria-labelledby="replies"><div class="ds-row" style="flex-wrap:nowrap"><span class="ds-iconbox ds-iconbox--info"><Icon name="messageSquare" /></span><div><h2 class="ds-h3" id="replies">Replies from students</h2>
+      {home?.newReplies > 0 && <b class="ds-todo-detail ds-ink--info">{home.newReplies} new</b>}</div></div>
+      {!home && !failed && <Loading />}
+      {home?.replies.map((r) => <Reply key={r.id} r={r} openReply={openReply} now={now} />)}
+      {home?.replies.length === 0 && <p class="ds-muted">No replies yet</p>}
+      <a class="ds-link ds-link--small" style="align-self:flex-start" href="#/notes">Notes to students</a></section>
+  );
+}
+function Reply({ r, openReply, now }) {
+  const [open, setOpen] = useState(false);
+  const press = () => { if (!open && r.new) openReply(r.id); setOpen(!open); };
+  return (
+    <div>
+      <button type="button" class="site-reply" aria-expanded={open ? "true" : "false"} onClick={press}>
+        <span class="ds-row ds-row--apart"><span class="ds-row"><b class="ds-todo-title">{firstLast(r.student.name)}</b>{r.new && <span class="ds-chip ds-chip--info">New</span>}</span><span class="ds-muted site-reply-when">{r.cls.name}, {when(r.at, now)}<Icon name="chevronDown" small /></span></span>
+        <span class="site-reply-words">{r.answer}</span></button>
+      {open && <p class="ds-muted site-reply-note">The note: {r.note}</p>}
+    </div>
+  );
+}
