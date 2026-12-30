@@ -1,0 +1,23 @@
+{
+  "name": "platform-sites",
+  "private": true,
+  "type": "module",
+  "description": "The student site, the staff site and the company console: one codebase, Preact built with Vite.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.js",
+    "local": "npm run build -- --accounts local && cd ../auth && npx firebase emulators:exec --config firebase.json --project demo-succeeded --only auth,storage,database \"node ../sites/scripts/local.js\"",
+    "record": "cd ../auth && npx firebase emulators:exec --config firebase.json --project demo-succeeded --only auth,storage,database \"node ../sites/scripts/record.js\"",
+    "test": "npm run build && npm run build -- --accounts server && node --test \"test/*.test.js\"",
+    "test:server": "npm run build -- --accounts local && cd ../auth && npx firebase emulators:exec --config firebase.json --project demo-succeeded --only auth,storage,database \"node --test ../sites/test/server/server.test.js\""
+  },
+  "dependencies": {
+    "firebase": "13.5.1",
+    "preact": "11.3.0"
+  },
+  "devDependencies": {
+    "vite": "8.4.5"
+  }
+}

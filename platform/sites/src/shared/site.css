@@ -1,0 +1,14 @@
+/* Where things go on the sites' own pages. Colours, type and parts come from the design system, never from here. */
+.site-narrow { box-sizing: border-box; max-width: 32rem; margin: 0 auto; padding: 12vh 1.25rem 2rem; }
+.site-page { box-sizing: border-box; max-width: 52rem; padding: var(--ds-space-10) var(--ds-pad-page); }
+.site-page h1:focus { outline: 0; }
+.site-list { margin: 0; padding-left: 1.25rem; }
+.site-list li + li { margin-top: var(--ds-space-3); }
+.site-column { display: flex; flex-direction: column; gap: var(--ds-space-8); }
+.site-way { justify-content: space-between; text-align: left; }
+.site-way > span { display: flex; flex-direction: column; }
+.site-search { flex: 0 1 27rem; min-width: 0; }
+.site-cut { display: -webkit-box; margin: 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow-wrap: anywhere; }
+@media (max-width: 47.99em) {
+  .site-search { flex-basis: 100%; }
+}
