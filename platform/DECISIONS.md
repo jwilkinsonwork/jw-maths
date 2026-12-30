@@ -781,6 +781,118 @@ Nothing here is built yet. Each step's inventory and plan must cover its list.
   - GitHub Pages (`jwilkinsonwork.github.io/jw-maths/`);
   - the old Firebase copy of the lesson pages (`jw-maths-live.web.app/pages/`).
 
+## Pathway map: who goes where (J, 29–30 Dec 2026)
+Source: J's pathway map whiteboard (claude.ai artifact; J has the link).
+
+**Student site**
+- One "Do next" list on Home. A live or today's lesson goes at the top. Then work due, soonest and overdue first. Then To redo / Relearn. Then Mind the Gap. Unread notes from the teacher show as a banner above the list.
+- When the student's class is live, Home shows a Join button.
+- One page per lesson: the lesson, the student's work on it and its feedback, together. "My book" stays on the menu.
+- "Mind the Gap" is always on the student menu, including the phone's bottom bar (J, 30 Dec 2026).
+- Student menu: Home, Lessons, My book, My progress, Mind the Gap, Unit tests, My key words, Certificates, Help and updates. Settings sit in the profile.
+- Learning streak on Home. A day counts when the student answers at least one question. School days only: weekends and holidays don't break it, and work done then still counts.
+- Certificates. A student earns one when every lesson in a unit is complete at their own level. Students, parents and teachers can see them. They are printable.
+- Games in every lesson, long term. Leaderboards are for the games only:
+  - one for the class and one for the year group;
+  - first name and initial;
+  - students can opt out;
+  - they reset at the start of each academic year, and a high score stays on all year unless it's beaten.
+
+**Staff site**
+- Class cards on the teacher Home, with Teach and Set work. A class's "next lesson" is the one after the last lesson marked as taught.
+- "Set work" lives where the lesson is: on the class card, at the end of a live lesson, and on any lesson. Each class page has a "Set work" tab that lists what's set, where the deadline can be changed or the work unset. This replaces Set work inside Outstanding work, which is retired.
+- One page per class. Its tabs are Books, Students, Class analysis, Unit tests, Mind the Gap, Sign-ins, Leaving lessons, Set work and Settings.
+- Data can be compared across classes and within a class:
+  - each student against the class;
+  - group against group, using the groups teachers make;
+  - level against level;
+  - SEN, EAL and pupil premium (see below).
+- One page per student, reached by search from anywhere. It holds the student's book, progress, levels, codes, notes and analysis.
+- Class settings live in the class page's "Settings" tab, with a "Use for my other classes" button. Per class: Do Now mode, homework due day and Relearn's final harder question. Where the school admin grants it: the overridable settings.
+- Student levels (level and Mind the Gap level, per subject) are set on the class's Students tab and on the student page.
+- A teacher's own preferences (dark mode, text size) go in their profile menu.
+- "Ask them to finish this" (with "Ask all") and "Excuse" are kept. They move to the lesson status grid (step 9) and the student page.
+- Cover uses both routes:
+  - a teacher at the school is given the class for a lesson or a day, and the access ends by itself;
+  - agency supply get a one-day code for that class's live view only.
+
+  The school admin, or staff with a cover permission, assigns cover.
+- Three ways of using SucceedEd, set per class. "Homework only" hides Live. "Shared devices" adds quick sign-in and signs the student out when the lesson ends.
+- Reporting: department view, Excel export, trends over time, and incomplete work for the whole year.
+- Tools: student demo view, search everywhere, help and updates.
+- Planner / schemes of learning: after launch. Mark as taught and lesson order are recorded from now, so it can be added without a rebuild.
+- Leader Home shows their department, with a switch to every class their permissions allow. Lessons live now (the learning walk) sit above it.
+- School admin:
+  - a set-up checklist for a new school (classes, staff, codes, settings);
+  - holidays move to the school admin's Settings (today they sit inside Outstanding work);
+  - the school admin exports or deletes one student's data on request, the company sees the log, and deletion asks twice and can't be undone.
+- Parents:
+  - their own "Parent" button on the front door (Student, Staff, Parent);
+  - "Choose your child" is skipped when there is only one child;
+  - parents see certificates and the streak.
+
+**SEN, EAL and pupil premium**
+- Added, so they can be compared within a class. They can be removed later if J decides not to implement them.
+- Held as a separate part with its own tables, not mixed into the student record. It can then be switched off for a school, or removed.
+- SEN is held as a status only (SEN support or EHCP), never the need or diagnosis.
+- It stays off for each school until its school admin turns it on, once that school's DPIA covers it.
+- Who sees the labels is a permission the school admin grants by role or by person. By default: teachers for their own classes, the school admin, and leaders only if granted (for example a SENCo).
+- The labels never appear on anything shown to a class: Live screens, the board or "Show name". Students and parents never see them.
+
+**School systems (SIMS, Arbor, Bromcom)**
+- At launch: a CSV import of classes, students and staff, with SEN, EAL and pupil premium status columns, plus editing by hand. Each record keeps a space for the school system's own ID.
+- Before selling to trusts: one data provider (Wonde or Groupcall) for class lists, students, staff and those statuses.
+- Attendance: dropped. Timetables: later, if teachers want real lesson times on the class cards.
+
+**Other**
+- An AI assistant is an idea only, not agreed to build.
+
+## Design direction (J, 29–30 Dec 2026)
+Source: J's design canvas "SucceedEd design direction", page "Chosen direction" (claude.ai artifact; J has the link). The design system is built from this section.
+
+- Calm and professional. The same brand on both sites with a different tone: the student site is bolder, the staff site quieter. Light mode, with a dark mode option.
+- Palette "E. Indigo and mint":
+  - light: ground #F5F6FC, card #FFFFFF, subtle #E9EBF7, border #DADDF0, text #111633, muted text #4B5174, menu/band/buttons #2F3A8F, accent #3DD9A4 (text on accent #0D1B2A), done #1C7C5B (tint #DCF3EA), due and overdue #8F5A00 (tint #FBEFD9), info #2F5FB3 (tint #E4ECFA), extra #6246A8 (tint #EDE8FA);
+  - dark: ground #0E1022, card #161A33, subtle #22274A, border #2D3360, text #E8EAF7, muted text #A7ACCB, menu #0B0D1C, buttons #9AA6FF, accent #4BE3B0, done #6FD3A8, due #F0B85A, info #8AB4F8.
+- Red is never a main colour. Overdue uses deep amber. The status colours (done, missed, live, due) never change from screen to screen.
+- Font: Lexend, everywhere. Atkinson Hyperlegible stays a student easy-read setting.
+- Icons: Lucide (already agreed, 28 Dec 2026).
+- The product name is shown as a placeholder until the trademark check.
+
+**Student Home ("band with bento")**
+- The top menu sits in a coloured band. The band holds the greeting, "Do next: your class is live", the lesson title, and a large "Join the lesson" button, with a drawn picture for the unit.
+- A row of cards overlaps the band's lower edge: the streak, Mind the Gap (topics at target, Practise), and the unit's lessons as numbered blocks coloured done, missed, live now or coming up.
+- Below: "Also to do", feedback from the teacher, and the latest certificate.
+- Phone: the same band with a full-width Join button, then two tiles (streak, Mind the Gap), the unit blocks, the first "Also to do" items, and a bottom bar: Home, Lessons, Mind the Gap, My book, More.
+- A colour for each unit: only the band and its picture take the unit's colour. The menu, the mint accent and the status colours stay the same in every unit. Each unit colour must keep white text at 4.5:1 or better, in light and dark mode.
+
+**Staff site**
+- A side menu: Home, Teach a lesson, To mark (with its count), Notes to students, Classes (opens out to list the teacher's classes), Reporting, Student demo view, Help and updates. The profile and settings sit at the bottom.
+- Teacher Home ("soft band, split"):
+  - a pale tinted band with the date, the greeting, and search for students, classes and lessons;
+  - the class cards in a two-by-two grid, each with: next lesson; the last work set (how many have finished, and when it's due); "Students to support" (linked to Class analysis); Teach; Set work;
+  - a right-hand column with To mark (exit tickets, stuck on practice and redos, plus "Start marking") and "Replies from students".
+- Live class:
+  - a quiet light header with the class, lesson, connection count, slide controls, lesson clock and "Mark as taught";
+  - four views of the one screen:
+    1. "Live screens" grid (the default), with the class answers summary panel beside it.
+    2. One student opened large, with "Previous student", "Next student", "Write a note on their notepad", "Open their notepad" and "Work on the board".
+    3. "Board" tab: "I do, you do" or "Work together", a sign showing it's on the class's screens, pens, "Save this board", and the work queued to show next shown as "Student 3", name hidden, with "Show name".
+    4. A fourth tab, "Class answers": a bar for each answer with the correct one marked, right first time, the Certain / Fairly sure / Guessing split, "Show the answer", "Two wrong answers at random", "Pick a name", and who answered what.
+- Not designed yet: the class page, the student page, the lesson page, and the leader, school admin, parent and company console screens.
+- **The mock-ups set the direction; they are not inventories.** Step 6 still starts by listing every feature of today's screens. Nothing in today's Live class or staff area is dropped because a mock-up doesn't show it. Examples not drawn yet: call to board, the 1-to-1 board, putting a board on several students' screens, tallying the class's answers, the lesson clock against planned timings, translate, and Smoothness (company only).
+
+## Outstanding work (retired): where each part goes (J, 29–30 Dec 2026)
+Today's `src/outstanding.js` holds all of these:
+- Set work (lesson, deadline as a date, "Next Monday" or none, unset): the Set work button and the class page's Set work tab.
+- "Lessons counted" (lessons set, taught live, or handed in by more than half the class; "Don't count it"): **OPEN.** Show these in the class page's Set work tab, with "Don't count it"? J to decide.
+- Students who still need to do something (status, still to do, level): the lesson status grid (step 9) and the student page.
+- "Ask them to finish this", "Ask all", "Excuse": kept, in the grid and on the student page.
+- The "Mark questions" link: To mark.
+- "Auto-set unfinished work": retired (daily auto-set, 21 Dec 2026).
+- The Relearn class setting and the Do Now class setting: the class page's Settings tab.
+- Holidays: the school admin's Settings.
+
 ## Before the first school uses it (J, 28 Dec 2026)
 Not code. These are J's to arrange:
 - [ ] a data protection impact assessment (DPIA);
@@ -795,7 +907,7 @@ Not code. These are J's to arrange:
 | **Where it's held** | Records, files and server code: London. **Live lessons: Belgium,** because Google has no London option for that database. It holds ids and work, not names, and is cleared at midnight. Sign-in is Firebase Auth: where Google keeps those accounts must be checked and stated |
 | **How long each kind is kept** | Agreed so far: live data until midnight; "Opened lesson", absences and leaving the lesson, this academic year plus last; errors and sign-in logs 90 days; saved boards until the end of the school year; everything of a school's, 90 days after its subscription ends. **Still to agree:** a student's work, marks and strengths after they leave the school, and backups |
 | **Who can see what** | Built: students, parents, teachers, leaders, school admins and company accounts, each limited by database rules. To write up as one table |
-| **Which other companies handle it** (sub-processors) | Google Cloud and Firebase. Google or Microsoft for staff sign-in. Any added later must be listed first |
+| **Which other companies handle it** (sub-processors) | Google Cloud and Firebase. Google or Microsoft for staff sign-in. Wonde or Groupcall, once the school system link is built. Any added later must be listed first |
 | **Everything held about one student, exported** | Step 7. The export must also include their files |
 | **One student, or one school, deleted** | The parts exist (`deleteStudentFiles`, `deleteStudentLive`, `deleteSignInAccounts`, and the same for a school). The screen is step 7. Backups need a stated time by which they've gone too |
 | **Corrections:** a school can put a wrong record right | Names and classes: step 6. Marks: built (3c) |
@@ -806,8 +918,8 @@ Not code. These are J's to arrange:
 | **Accessibility** | Step 6. Schools often ask for a statement |
 
 ## Ideas for later (not agreed to build yet)
-- **A scheme of learning, or syllabus schedule** (J, 26 Dec 2026), so teachers can see whether they're ahead, on schedule or behind.
-- **For step 6: reading absences from the school's own register system** (Arbor, SIMS, Bromcom) (J, 26 Dec 2026), so teachers don't mark anything twice.
+- **A scheme of learning, or syllabus schedule** (J, 26 Dec 2026), so teachers can see whether they're ahead, on schedule or behind. **Planner after launch** (J, 29–30 Dec 2026): see "Pathway map: who goes where", Staff site.
+- **For step 6: reading absences from the school's own register system** (Arbor, SIMS, Bromcom) (J, 26 Dec 2026), so teachers don't mark anything twice. **Dropped for now** (J, 30 Dec 2026). The Wonde or Groupcall link before selling to trusts is in "Pathway map: who goes where", School systems.
 
 **Teacher-adaptable lessons** (J, 26 Dec 2026): post-launch feature, not before switch-over.
 - What it is: a bounded editor, not free editing. The pre-made lesson stays the base. Teachers adapt it from a side menu: reorder slides and questions, hide items, add questions from the banks, add MCQs, add their own questions (they must give the answer), and add plain text or image slides. A replacement for teachers making their own PowerPoints.
@@ -833,6 +945,7 @@ Open questions for J:
 - **How the old files leave Drive** (books, handwriting, lesson saves): to agree before that part is built.
 - **Work from before the switch-over.** Nothing due before it is checked for Mind the Gap or strengths until J decides (J, 25 Dec 2026: leave for the switch-over planning). When the old lesson saves are moved, they'd be judged once by the new rules, at the level each student has then. Until they're moved, those lessons show as "unknown".
 - Product name and domain (FigurEd: trademark and domain check).
-- **Cover teachers** (J, 26 Dec 2026; decide in step 6, build nothing before then). It replaces "supply staff without a school account" (21 Dec 2026). Today only staff with an account in the school's own Google Workspace or Microsoft tenant can sign in, and a teacher sees only their own classes. Two routes to decide:
-  - **Cover by a teacher already at the school:** the school admin, or staff with a cover permission, assigns a teacher to a class for one lesson or one day. Their access ends by itself.
-  - **One-day cover codes for agency supply teachers:** one class, one day, the live view only. No records and no settings.
+- **The colour for each unit** (J, 29–30 Dec 2026): choose the colours, each keeping white text at 4.5:1 or better in light and dark mode.
+- **The "Classes" menu item** (J, 29–30 Dec 2026): open out to list classes (as drawn), or go to a page of all classes?
+- **The phone bottom bar** (J, 29–30 Dec 2026): Progress now sits under "More". J to confirm.
+- **"Lessons counted" and "Don't count it"** (J, 29–30 Dec 2026): where they go. See "Outstanding work (retired): where each part goes".
