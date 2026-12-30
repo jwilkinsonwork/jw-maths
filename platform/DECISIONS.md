@@ -106,7 +106,7 @@ Agreed in chat with J (two rounds of review, then "Approved, with these changes"
 - A student's name is one field, as today.
 - Sign-in and parent codes are stored readable, in their own table (`student_codes`), unique across all schools (the one front door must find the school from the code alone). Only the school admin and staff granted "Manage students and sign-in codes" may see them (server code, steps 3 and 6).
 - **Step 3 requirement:** sign-in limits wrong guesses for every code, device and network (slow down, then lock, and log). Changed in step 3: per device and per network; per code is a flag, not a lock (see "21 Dec 2026: build step 3").
-- Student groups (PP, SEND, EAL, HA, Rest breaks) are sensitive. They live in their own table (`student_groups`), visible only to staff with a specific permission: key `groups`, shown as "See and change student groups (PP, SEND, EAL, HA, Rest breaks)" (agreed after the build).
+- Student groups (PP, SEND, EAL, HA, Rest breaks) are sensitive. They live in their own table (`student_groups`), visible only to staff with a specific permission: key `groups`, shown as "See and change student groups (PP, SEND, EAL, HA, Rest breaks)" (agreed after the build). Default changed 30 Dec 2026: teachers see their own classes' groups. See "Student groups" in "Pathway map: who goes where".
 - `students.email` is kept. Today it is used only for "Forgot my code" reset emails; teachers (own classes) and the school admin enter it.
 - Two independent settings per student, `level` and `gap_level` (corrected 21 Dec 2026; migration 0009), for each subject since 27 Dec 2026 (`student_levels`). See "Feature decisions" below.
 - "by" columns hold a staff id; when old text can't be matched to a staff account (or the student sent it), it is kept in a `…_label` column.
@@ -766,9 +766,13 @@ Nothing here is built yet. Each step's inventory and plan must cover its list.
 - **Built on a design system:** one central set of styles (colours, typography, spacing, Lucide icons) and reusable components (buttons, cards, menus, tiles). The whole platform can then be restyled later by changing the design system, not by editing every screen.
   - **The lesson pages must use the same design system.** It's on the lessons chat's list in `platform/auth/README.md`.
   - **A professional designer may refine the look later.** The design system must make that straightforward.
+- **The "groups" permission** defaults to the class's teachers and the school admin, and PP, SEND and EAL get a school switch, off until the school admin turns it on. Until step 6, the server keeps today's rule. (J, 30 Dec 2026)
 
 **Step 7: the company console**
 - **A school can export everything held about one student,** on request, as well as delete it. Families can ask for either under data protection law.
+
+**Step 7: the front door** (J, 30 Dec 2026)
+- The "Parent" button, and keeping several parent sign-ins on one device with "Choose your child".
 
 **Steps 6 and 7: protecting the code**
 - **The student and staff sites are minified when they're built,** so the page code sent to browsers isn't readable.
@@ -785,7 +789,7 @@ Nothing here is built yet. Each step's inventory and plan must cover its list.
 Source: J's pathway map whiteboard (claude.ai artifact; J has the link).
 
 **Student site**
-- One "Do next" list on Home. A live or today's lesson goes at the top. Then work due, soonest and overdue first. Then To redo / Relearn. Then Mind the Gap. Unread notes from the teacher show as a banner above the list.
+- One "Do next" list on Home. A live or today's lesson goes at the top. Then work due, soonest and overdue first. A lesson the teacher has asked them to finish ("Ask them to finish this") sits with work due, with a line saying their teacher asked them to finish it, and keeps the set work's deadline, as today. It doesn't go in To redo (unfinished work doesn't: 15–16 Dec 2026). The lesson page shows exactly what's left, as today. Then To redo / Relearn. Then Mind the Gap. Unread notes from the teacher show as a banner above the list.
 - When the student's class is live, Home shows a Join button.
 - One page per lesson: the lesson, the student's work on it and its feedback, together. "My book" stays on the menu.
 - "Mind the Gap" is always on the student menu, including the phone's bottom bar (J, 30 Dec 2026).
@@ -806,7 +810,7 @@ Source: J's pathway map whiteboard (claude.ai artifact; J has the link).
   - each student against the class;
   - group against group, using the groups teachers make;
   - level against level;
-  - SEN, EAL and pupil premium (see below).
+  - PP, SEND and EAL (see "Student groups").
 - One page per student, reached by search from anywhere. It holds the student's book, progress, levels, codes, notes and analysis.
 - Class settings live in the class page's "Settings" tab, with a "Use for my other classes" button. Per class: Do Now mode, homework due day and Relearn's final harder question. Where the school admin grants it: the overridable settings.
 - Student levels (level and Mind the Gap level, per subject) are set on the class's Students tab and on the student page.
@@ -814,7 +818,7 @@ Source: J's pathway map whiteboard (claude.ai artifact; J has the link).
 - "Ask them to finish this" (with "Ask all") and "Excuse" are kept. They move to the lesson status grid (step 9) and the student page.
 - Cover uses both routes:
   - a teacher at the school is given the class for a lesson or a day, and the access ends by itself;
-  - agency supply get a one-day code for that class's live view only.
+  - agency supply get a one-day code for that class's live view only. No records and no settings.
 
   The school admin, or staff with a cover permission, assigns cover.
 - Three ways of using SucceedEd, set per class. "Homework only" hides Live. "Shared devices" adds quick sign-in and signs the student out when the lesson ends.
@@ -826,21 +830,26 @@ Source: J's pathway map whiteboard (claude.ai artifact; J has the link).
   - a set-up checklist for a new school (classes, staff, codes, settings);
   - holidays move to the school admin's Settings (today they sit inside Outstanding work);
   - the school admin exports or deletes one student's data on request, the company sees the log, and deletion asks twice and can't be undone.
-- Parents:
-  - their own "Parent" button on the front door (Student, Staff, Parent);
-  - "Choose your child" is skipped when there is only one child;
-  - parents see certificates and the streak.
 
-**SEN, EAL and pupil premium**
-- Added, so they can be compared within a class. They can be removed later if J decides not to implement them.
-- Held as a separate part with its own tables, not mixed into the student record. It can then be switched off for a school, or removed.
-- SEN is held as a status only (SEN support or EHCP), never the need or diagnosis.
-- It stays off for each school until its school admin turns it on, once that school's DPIA covers it.
-- Who sees the labels is a permission the school admin grants by role or by person. By default: teachers for their own classes, the school admin, and leaders only if granted (for example a SENCo).
-- The labels never appear on anything shown to a class: Live screens, the board or "Show name". Students and parents never see them.
+**Parents** (J, 30 Dec 2026)
+- Their own "Parent" button on the front door: Student, Staff, Parent.
+- Sign-in stays as step 3: parent codes, each opening one child, and the code alone finds the school and the child. No parent accounts and no parent emails.
+- A parent with more than one child types each child's code once. The device keeps each sign-in (30 days, as step 3), and "Choose your child" switches between the children signed in on it. It's skipped when there is only one.
+- Changing a parent code signs out that child's parent sign-in everywhere, as step 3.
+- Parents see certificates and the streak.
+
+**Student groups: PP, SEND, EAL, HA and Rest breaks** (J, 30 Dec 2026)
+- One table for all five: step 1's `student_groups`. No second set of tables. It stays separate from the student record, so a group can be switched off for a school or removed.
+- SEND is held as a status only (SEN support or EHCP), never the need or diagnosis.
+- Who sees the groups: by default, teachers for their own classes and the school admin. Leaders only if granted (for example a SENCo). The school admin can change this by role or by person. This changes the default of step 1's "groups" permission.
+- PP, SEND and EAL stay off for each school until its school admin turns them on, once that school's DPIA covers them. HA and Rest breaks don't need that switch.
+- Rest breaks keeps working in unit tests either way, and staff are still never told that a test is paused rather than running.
+- The groups can be compared within a class and across classes.
+- They never appear on anything shown to a class: Live screens, the board or "Show name". Students and parents never see them.
+- They can be removed later if J decides not to use them.
 
 **School systems (SIMS, Arbor, Bromcom)**
-- At launch: a CSV import of classes, students and staff, with SEN, EAL and pupil premium status columns, plus editing by hand. Each record keeps a space for the school system's own ID.
+- At launch: a CSV import of classes, students and staff, with PP, SEND and EAL columns, plus editing by hand. Each record keeps a space for the school system's own ID.
 - Before selling to trusts: one data provider (Wonde or Groupcall) for class lists, students, staff and those statuses.
 - Attendance: dropped. Timetables: later, if teachers want real lesson times on the class cards.
 
@@ -852,8 +861,16 @@ Source: J's design canvas "SucceedEd design direction", page "Chosen direction" 
 
 - Calm and professional. The same brand on both sites with a different tone: the student site is bolder, the staff site quieter. Light mode, with a dark mode option.
 - Palette "E. Indigo and mint":
-  - light: ground #F5F6FC, card #FFFFFF, subtle #E9EBF7, border #DADDF0, text #111633, muted text #4B5174, menu/band/buttons #2F3A8F, accent #3DD9A4 (text on accent #0D1B2A), done #1C7C5B (tint #DCF3EA), due and overdue #8F5A00 (tint #FBEFD9), info #2F5FB3 (tint #E4ECFA), extra #6246A8 (tint #EDE8FA);
-  - dark: ground #0E1022, card #161A33, subtle #22274A, border #2D3360, text #E8EAF7, muted text #A7ACCB, menu #0B0D1C, buttons #9AA6FF, accent #4BE3B0, done #6FD3A8, due #F0B85A, info #8AB4F8.
+  - light: ground #F5F6FC, card #FFFFFF, subtle #E9EBF7, border #DADDF0, text #111633, muted text #4B5174, menu/band/buttons #2F3A8F, accent #3DD9A4 (text on accent #0D1B2A), done #1A7656 (tint #DCF3EA), due and overdue #8F5A00 (tint #FBEFD9), info #2F5FB3 (tint #E4ECFA), extra #6246A8 (tint #EDE8FA);
+  - dark: ground #0E1022, card #161A33, subtle #22274A, border #2D3360, text #E8EAF7, muted text #A7ACCB, menu #0B0D1C, buttons #9AA6FF (text on them #0E1022), accent #4BE3B0 (text on accent #0D1B2A), done #6FD3A8 (tint #163629), due #F0B85A (tint #3A2C12), info #8AB4F8 (tint #1A2B4D), extra #C4BBF6 (tint #262245).
+  - *Changed 30 Dec 2026:* light "done" was #1C7C5B, 4.42:1 on its tint. #1A7656 is 4.79:1 on the tint, and 5.57:1 for white text on it.
+- Lesson blocks and status chips, as drawn on the canvas (J, 30 Dec 2026):
+  - done: the done colour with white text (dark mode: card-colour text);
+  - missed: the due and overdue amber with white text (dark mode: card-colour text);
+  - live now: the mint accent with #0D1B2A text;
+  - coming up: the subtle colour with normal text.
+
+  Every pair in the palette is 4.5:1 or better in light and dark mode.
 - Red is never a main colour. Overdue uses deep amber. The status colours (done, missed, live, due) never change from screen to screen.
 - Font: Lexend, everywhere. Atkinson Hyperlegible stays a student easy-read setting.
 - Icons: Lucide (already agreed, 28 Dec 2026).
@@ -887,10 +904,11 @@ Today's `src/outstanding.js` holds all of these:
 - Set work (lesson, deadline as a date, "Next Monday" or none, unset): the Set work button and the class page's Set work tab.
 - "Lessons counted" (lessons set, taught live, or handed in by more than half the class; "Don't count it"): **OPEN.** Show these in the class page's Set work tab, with "Don't count it"? J to decide.
 - Students who still need to do something (status, still to do, level): the lesson status grid (step 9) and the student page.
-- "Ask them to finish this", "Ask all", "Excuse": kept, in the grid and on the student page.
+- "Ask them to finish this", "Ask all", "Excuse": kept, in the grid and on the student page. The student sees it in Do next, with work due (see Student site).
 - The "Mark questions" link: To mark.
 - "Auto-set unfinished work": retired (daily auto-set, 21 Dec 2026).
 - The Relearn class setting and the Do Now class setting: the class page's Settings tab.
+- The "Reteach, not recap" list (Do Now questions still wrong after 3 tries, with "I've retaught it", which brings the question back as a check a week later, as today): the class page's Class analysis tab. (J, 30 Dec 2026)
 - Holidays: the school admin's Settings.
 
 ## Before the first school uses it (J, 28 Dec 2026)
@@ -949,3 +967,7 @@ Open questions for J:
 - **The "Classes" menu item** (J, 29–30 Dec 2026): open out to list classes (as drawn), or go to a page of all classes?
 - **The phone bottom bar** (J, 29–30 Dec 2026): Progress now sits under "More". J to confirm.
 - **"Lessons counted" and "Don't count it"** (J, 29–30 Dec 2026): where they go. See "Outstanding work (retired): where each part goes".
+- **While a school's PP, SEND and EAL switch is off, does the import skip those groups?** (30 Dec 2026) Suggested: yes, so nothing is held that the school's DPIA doesn't cover. J to decide.
+- **"Ask them to finish this"** (30 Dec 2026):
+  - (a) The wording of the student's line. Today's note is "Please finish these by [date]" or "Please do this lesson by [date]. It's set for your class."
+  - (b) Today it also asks for "another go at the ones that weren't right". In the new system wrong practice answers go to Relearn and Redo is only for questions the teacher picks. Should the ask cover only what's unfinished? Suggested: yes. J to decide.

@@ -34,7 +34,7 @@ It starts with KS3 maths, but the long-term scope is maths, science and English 
 - **Live lessons:** Firebase Realtime Database only (Belgium; RTDB has no London option). Each school has its own path so schools can be spread across several databases. Pen strokes use two speeds: near real time (8 a second) for what someone is actually watching (the student the teacher has opened large, a notepad a teacher has open, and the teacher's own board shown to the class), and every 1.5 s for everything else, including the Live screens thumbnails (the RTDB limit is about 1,000 writes/s per database).
 - **Server code:** Cloud Functions (2nd gen) / Cloud Run in London.
 - **Sign-in:** Firebase Auth. Students use codes; staff use school Google or Microsoft sign-in. The company console uses two-step sign-in.
-- **Sites, from one codebase:** a student site, a staff site (teachers, leaders, school admins) and a company console (J only). One front door with Student / Staff login. Lesson pages are built into both the student and staff sites. Hosting deploys from GitHub on push.
+- **Sites, from one codebase:** a student site, a staff site (teachers, leaders, school admins) and a company console (J only). One front door with Student / Staff / Parent login. Lesson pages are built into both the student and staff sites. Hosting deploys from GitHub on push.
 - Load test with simulated schools before onboarding a second school.
 - **Retired at launch (J, 21 Dec 2026):** Fix my mistakes, skip requests, Practise a lesson, daily auto-set, Outstanding work, book questions, and Revise ("My mistakes"). Don't rebuild them; their history is archived, and features come back later as teachers ask. The move and the To mark / Relearn / Redo rebuild are one switch-over.
 
