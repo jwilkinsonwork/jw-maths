@@ -2,11 +2,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { read, here, plain, written, values } from "../scripts/tokens.js";
-import { check } from "../scripts/contrast.js";
+import { read, here, plain, written, values, otherBand } from "../scripts/tokens.js";
+import { check, overlays } from "../scripts/contrast.js";
 import { contrast, difference, over } from "../scripts/colour.js";
 import { css, sample, iconNames, minify } from "../scripts/build.js";
-import { TEXT, SHAPES, DECORATIVE, LEVELS } from "../scripts/pairs.js";
+import { TEXT, SHAPES, DECORATIVE, LEVELS, ALIKE } from "../scripts/pairs.js";
 
 const tokens = plain(read("tokens.css")), parts = plain(read("components.css"));
 /** Every rule in a stylesheet, including those inside @media: [selector, declarations]. */
@@ -21,17 +21,29 @@ test("the colour sums are right", () => {
   assert.ok(Math.abs(difference("#FF0000", "#00FF00") - 86.6) < 0.1 && Math.abs(difference("#FFFFFF", "#000000") - 100) < 0.1);
 });
 
-test("every pair passes in light and dark, and no level looks like a status", () => {
-  const { pairs, apart, failed } = check();
+test("every pair passes in light, dark and the other dark mode, and only the level colours J knows about look alike", () => {
+  const { pairs, alike, failed } = check(), has = (mode, ink, on) => pairs.some((p) => p.mode === mode && p.ink === ink && p.on === on);
   assert.deepEqual(failed, []);
-  assert.equal(pairs.length, 2 * (TEXT.length + SHAPES.length));
-  assert.equal(apart.length, 2 * LEVELS.length * 3);
+  assert.equal(pairs.length, 2 * (TEXT.length + SHAPES.length) + [...TEXT, ...SHAPES].filter(([, on]) => /band$/.test(on)).length);
+  assert.equal(alike.length, ALIKE.light.length + ALIKE.dark.length);
+  // the pairs J asked for by name (30 Dec 2026)
+  for (const mode of ["light", "dark"]) for (const [ink, on] of [["not-yet", "card"], ["problem", "card"], ["done", "card"], ["done", "done-tint"], ...LEVELS.flatMap((l) => [[`level-${l}`, `level-${l}-tint`], [`level-${l}`, "card"]])]) assert.ok(has(mode, ink, on), `${mode}: ${ink} on ${on}`);
+  for (const mode of ["dark", "dark, other band"]) for (const ink of ["on-band", "accent"]) assert.ok(has(mode, ink, "band"), `${mode}: ${ink}`);
 });
 
-test("the check does fail: a colour that's too pale, a level that looks like a status, a unit colour that's too light", () => {
+test("the level names and the red stay readable under every reading overlay", () => {
+  const all = overlays().filter((o) => o.kind !== "the rest");
+  assert.equal(all.length, 2 * 5 * (LEVELS.length * 4 + 4));
+  assert.deepEqual(all.filter((o) => o.ratio < 4.5), []);
+});
+
+test("the check does fail: a colour that's too pale, a level that looks like a status, a band that's too light", () => {
   const { light, dark } = values();
   assert.ok(check({ light: { ...light, done: "#1C7C5B" }, dark }).failed.some((f) => f.ink === "done" && f.on === "done-tint"), "the shade J replaced on 30 Dec 2026");
-  assert.ok(check({ light, dark: { ...dark, "level-gold": dark.due } }).failed.some((f) => f.level === "gold" && f.part === "fill"));
+  assert.ok(check({ light: { ...light, "level-green-tint": light["done-tint"] }, dark }).failed.some((f) => f.pair === "level-green-tint and done-tint"));
+  assert.ok(check({ light: { ...light, "level-red": "#7A1024" }, dark }).failed.some((f) => f.gone && f.pair === "level-red and problem"), "a pair that no longer looks alike has to come off the list");
+  assert.ok(check(undefined, undefined, "#7C9CF0").failed.every((f) => f.mode === "dark, other band"));
+  assert.ok(check(undefined, undefined, "#7C9CF0").failed.length > 0);
   assert.ok(check(undefined, { "Unit 5": { light: "#7C9CF0", dark: "#10204A" } }).failed.every((f) => f.mode === "light, Unit 5"));
   assert.ok(check(undefined, { "Unit 5": { light: "#7C9CF0", dark: "#10204A" } }).failed.length > 0);
 });
@@ -49,11 +61,18 @@ test("the palette is exactly DECISIONS.md's", () => {
   }
   assert.equal(v.light["on-done"], "#FFFFFF");
   assert.deepEqual(Object.keys(w.dark).filter((k) => !(k in w.light)), [], "nothing is dark only");
+  // the level table, the red and the two dark bands
+  for (const l of LEVELS) {
+    const [, ...c] = new RegExp(`^\\| ${l} \\| (#\\w{6}) \\| (#\\w{6}) \\| (#\\w{6}) \\| (#\\w{6}) \\|$`, "im").exec(doc);
+    assert.deepEqual([w.light[`level-${l}-tint`], w.light[`level-${l}`], w.dark[`level-${l}-tint`], w.dark[`level-${l}`]], c, l);
+  }
+  const [, red, darkRed] = /light (#\w{6}) \(6\.47:1 on white\), dark (#\w{6}) \(7\.7:1 on the dark card\)/i.exec(doc);
+  assert.deepEqual([w.light.problem, w.dark.problem, v.light["not-yet"], v.dark["not-yet"]], [red, darkRed, red, darkRed]);
+  assert.deepEqual([v.dark.band, otherBand()], [/today's band (#\w{6})/.exec(doc)[1], /alternative dark mode uses band (#\w{6})/i.exec(doc)[1]]);
 });
 
 test("components take every colour from a token, and only pairs that are checked", () => {
   assert.doesNotMatch(parts, /#[0-9a-f]{3,8}\b|\b(rgb|hsl)a?\(/i, "no colour written in components.css");
-  assert.doesNotMatch(parts, /--ds-level-/, "the proposed level colours aren't used until J agrees them");
   const known = values().light, listed = new Set([...TEXT, ...SHAPES, ...DECORATIVE].flatMap(([a, b]) => [a, ...b.split(" over ")])), both = new Set([...TEXT, ...SHAPES].map(([a, b]) => `${a} on ${b.split(" over ")[0]}`));
   for (const [, name] of parts.matchAll(/var\(--ds-([\w-]+)\)/g)) assert.ok(name in known, `--ds-${name} isn't in tokens.css`);
   const get = (d, prop) => new RegExp(`(?:^|[;\\s])${prop}:\\s*var\\(--ds-([\\w-]+)\\)`).exec(d)?.[1];
@@ -64,6 +83,16 @@ test("components take every colour from a token, and only pairs that are checked
     if (ink && on) { n++; assert.ok(both.has(`${ink} on ${on}`), `${selector}: ${ink} on ${on} isn't in pairs.js`); }
   }
   assert.ok(n > 30);
+});
+
+test("level colours are only for levels, and the red only for marks, errors and delete, never as a fill", () => {
+  const red = [".ds-btn--problem", ".ds-error", '.ds-input[aria-invalid="true"]', ".ds-msg--problem", ".ds-msg--problem > .ds-icon", ".ds-mark--not-yet"], seen = [];
+  for (const [selector, d] of rules(parts)) {
+    if (d.includes("--ds-level-")) { const l = /^\.ds-chip--level-(\w+)$/.exec(selector)?.[1]; assert.ok(LEVELS.includes(l) && [...d.matchAll(/--ds-level-(\w+)/g)].every((m) => m[1] === l), selector); }
+    if (/--ds-(problem|not-yet)\b/.test(d)) { seen.push(selector); assert.doesNotMatch(d, /(background|fill|box-shadow)[^;]*--ds-(problem|not-yet)/, selector); }
+  }
+  assert.deepEqual(seen.sort(), red.sort());
+  for (const [name, value] of Object.entries(written().light)) if (/var\(--ds-(level-|problem|not-yet)/.test(value)) assert.equal(name, "not-yet", "no other token borrows these colours");
 });
 
 test("loading it changes nothing on a page until the page uses it", () => {
@@ -84,7 +113,7 @@ test("nothing comes from anyone else's server, and every font file is there with
   const used = [...new Set([...css().matchAll(/url\("fonts\/([^"]+)"\)/g)].map((m) => m[1]))].sort();
   assert.deepEqual(readdirSync(here("fonts/")).filter((f) => f.endsWith(".woff2")).sort(), used);
   for (const f of used) assert.equal(readFileSync(here(`fonts/${f}`)).subarray(0, 4).toString("latin1"), "wOF2", f);
-  for (const [f, who] of [["OFL-Lexend.txt", "The Lexend Project Authors"], ["OFL-Atkinson-Hyperlegible.txt", "Braille Institute of America"]]) {
+  for (const [f, who] of [["OFL-Lexend.txt", "The Lexend Project Authors"], ["OFL-Atkinson-Hyperlegible.txt", "Braille Institute of America"], ["OFL-STIX-Two-Text.txt", "The STIX Fonts Project Authors"]]) {
     assert.match(read(`fonts/${f}`), new RegExp(`${who}[\\s\\S]*SIL OPEN FONT LICENSE Version 1.1`));
     assert.match(css(), new RegExp(`/\\*![\\s\\S]*${who}[\\s\\S]*\\*/`), "the notice stays in the built file");
   }

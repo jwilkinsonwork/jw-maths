@@ -17,8 +17,14 @@
 .s-swatch i{width:2.25rem;height:1.5rem;border-radius:.375rem;box-shadow:inset 0 0 0 1px var(--ds-edge)}
 .s-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));gap:1.25rem}
 .s-mode{display:flex;flex-direction:column;gap:.625rem;padding:1.375rem;border-radius:1.25rem;background:var(--ds-card);color:var(--ds-text);box-shadow:inset 0 0 0 1px var(--ds-border)}
-.s-level{display:grid;grid-template-columns:7rem 7rem 5rem auto;gap:.625rem;align-items:center}
-.s-fill{padding:.375rem .75rem;border-radius:.625rem;font-size:.875rem;font-weight:700;text-align:center}
+.s-level{display:grid;grid-template-columns:6rem 5rem auto;gap:.625rem;align-items:center}
+.s-level .ds-chip{justify-self:start}
+.s-band{overflow:hidden;border-radius:1.25rem;background:var(--ds-ground);color:var(--ds-text)}
+.s-band .ds-tile{min-height:8.5rem}
+.s-band .ds-bento{grid-template-columns:repeat(2,minmax(0,1fr));padding-bottom:1.25rem}
+/* the frame is narrower than 1,400 pixels, where the menu shows its words only */
+.s-frame .ds-topnav-links .ds-icon{display:none}
+.s-band-title{display:flex;flex-direction:column;gap:.25rem;margin:0;padding:.75rem 1.25rem;background:var(--ds-card)}
 .s-icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:.25rem}
 .s-icon{display:flex;gap:.5rem;align-items:center;padding:.375rem 0;font-size:.75rem;color:var(--ds-muted);overflow-wrap:anywhere}
 .s-icon .ds-icon{color:var(--ds-text)}
@@ -40,7 +46,7 @@
 <body class="ds">
 
 <div class="s-bar ds-row">
-  <div class="ds-tabs" role="group" aria-label="Light or dark"><button type="button" class="ds-tab" data-set="mode" data-to="" aria-pressed="true">Light</button><button type="button" class="ds-tab" data-set="mode" data-to="jw-dark" aria-pressed="false">Dark</button></div>
+  <div class="ds-tabs" role="group" aria-label="Light or dark"><button type="button" class="ds-tab" data-set="mode" data-to="" aria-pressed="true">Light</button><button type="button" class="ds-tab" data-set="mode" data-to="jw-dark" aria-pressed="false">Dark</button><button type="button" class="ds-tab" data-set="mode" data-to="jw-dark jw-dark-band" aria-pressed="false">Dark, other band</button></div>
   <div class="ds-tabs" role="group" aria-label="Font"><button type="button" class="ds-tab" data-set="font" data-to="" aria-pressed="true">Lexend</button><button type="button" class="ds-tab" data-set="font" data-to="a11y-font" aria-pressed="false">Easy-read</button></div>
   <div class="ds-tabs" role="group" aria-label="Text size"><button type="button" class="ds-tab" data-set="size" data-to="" aria-pressed="true">Normal</button><button type="button" class="ds-tab" data-set="size" data-to="a11y-l" aria-pressed="false">Large</button><button type="button" class="ds-tab" data-set="size" data-to="a11y-xl" aria-pressed="false">Extra large</button></div>
   <label class="ds-row"><span class="ds-label">Overlay</span><select class="ds-input" data-set="overlay" style="width:auto"><option value="">None</option><option value="ov-cream">Cream</option><option value="ov-blue">Blue</option><option value="ov-green">Green</option><option value="ov-pink">Pink</option><option value="ov-yellow">Yellow</option></select></label>
@@ -51,8 +57,12 @@
 <p>Every colour and part, for J to check. Use the bar above to switch between light and dark, Lexend and the easy-read font. All names are made up.</p>
 
 <h2 class="ds-h2">Question levels beside the statuses</h2>
-<div class="ds-msg ds-msg--due">{{icon:triangle-alert}}<span><b>Proposed: J to agree.</b> Nothing uses the level colours until then. A level always has its name with it, never the colour alone. The three numbers are the contrast of the text on the strong colour, on the pale one and on a card: each needs 4.5 or more.</span></div>
+<p>Green, Yellow and Red are for activity questions; Bronze, Silver and Gold are for practice. A level always shows its name. The numbers are contrast: each needs 4.5 or more.</p>
 <div class="s-modes" style="margin-top:1.25rem">{{levels}}</div>
+
+<h2 class="ds-h2" id="bands">The two dark modes</h2>
+<p>Only the student band is different. Which one is each person's own setting, beside dark mode. J hasn't agreed its name yet.</p>
+<div class="s-modes" style="margin-top:1.25rem">{{bands}}</div>
 
 <h2 class="ds-h2">Colours</h2>
 <div class="ds-card"><div class="ds-table-wrap" tabindex="0" role="region" aria-label="Colours"><table class="ds-table">
@@ -80,6 +90,7 @@
     <h3 class="ds-h3">Letters and signs</h3>
     <p class="ds-text">Il1 O0 rn m, 3 × 4 ÷ 2 − 1, √16 = 4, π, ≤ ≥ ≠ ≈ ∞, x² + y³, 25%, £5</p>
     <p class="ds-text">Łukasz, Zoë, Şeyma, Nguyễn, Adébáyọ̀, Čapek</p>
+    <p class="ds-text" style="font-family:var(--ds-font-maths);font-size:var(--ds-size-h2)">The maths font: <i>y</i> = 3<i>x</i> + 2, <span style="font-feature-settings:'frac'">3⁄4</span>, 2<i>π</i><i>r</i>, <i>x</i>² − 5, −4 × 7 = −28</p>
     <h3 class="ds-h3">Spaces, 1 to 11</h3>
     <div class="ds-row"><i class="s-space" style="width:var(--ds-space-1)"></i><i class="s-space" style="width:var(--ds-space-2)"></i><i class="s-space" style="width:var(--ds-space-3)"></i><i class="s-space" style="width:var(--ds-space-4)"></i><i class="s-space" style="width:var(--ds-space-5)"></i><i class="s-space" style="width:var(--ds-space-6)"></i><i class="s-space" style="width:var(--ds-space-7)"></i><i class="s-space" style="width:var(--ds-space-8)"></i><i class="s-space" style="width:var(--ds-space-9)"></i><i class="s-space" style="width:var(--ds-space-10)"></i><i class="s-space" style="width:var(--ds-space-11)"></i></div>
     <h3 class="ds-h3">Corners</h3>
@@ -118,7 +129,7 @@
 </header>
 <div class="ds-bento">
   <section class="ds-tile" aria-label="Learning streak">
-    <span class="ds-iconbox ds-iconbox--due">{{icon:flame}}</span>
+    <span class="ds-iconbox ds-iconbox--extra">{{icon:flame}}</span>
     <div class="ds-stat"><b>6</b> school days</div>
     <div class="ds-days" role="img" aria-label="Monday to Wednesday done, today not yet"><i class="ds-on"></i><i class="ds-on"></i><i class="ds-on"></i><i></i><i></i></div>
     <p class="ds-muted">Answer one question today to keep it going</p>
@@ -145,7 +156,7 @@
       <ul class="ds-todo">
         <li class="ds-todo-row"><span class="ds-iconbox ds-iconbox--due">{{icon:clock}}</span><span class="ds-todo-words"><span class="ds-todo-title">Unit 5, Lesson 5: Rounding to decimal places</span><span class="ds-todo-detail"><b class="ds-ink--due">Due tomorrow</b>. 6 questions left</span></span><a class="ds-btn ds-btn--due ds-btn--small" href="#student">Finish</a></li>
         <li class="ds-todo-row"><span class="ds-iconbox ds-iconbox--extra">{{icon:rotate-ccw}}</span><span class="ds-todo-words"><span class="ds-todo-title">Unit 4, Lesson 12: Area of a trapezium</span><span class="ds-todo-detail"><b class="ds-ink--extra">To redo</b>. 2 questions</span></span><a class="ds-btn ds-btn--extra ds-btn--small" href="#student">Redo</a></li>
-        <li class="ds-todo-row"><span class="ds-iconbox ds-iconbox--info">{{icon:book-open}}</span><span class="ds-todo-words"><span class="ds-todo-title">Unit 5, Lesson 3: Rounding whole numbers</span><span class="ds-todo-detail"><b class="ds-ink--info">Lesson missed</b></span></span><a class="ds-btn ds-btn--info ds-btn--small" href="#student">Catch up</a></li>
+        <li class="ds-todo-row"><span class="ds-iconbox ds-iconbox--missed">{{icon:book-open}}</span><span class="ds-todo-words"><span class="ds-todo-title">Unit 5, Lesson 3: Rounding whole numbers</span><span class="ds-todo-detail"><b class="ds-ink--missed">Lesson missed</b></span></span><a class="ds-btn ds-btn--missed ds-btn--small" href="#student">Catch up</a></li>
         <li class="ds-todo-row"><span class="ds-iconbox ds-iconbox--done">{{icon:target}}</span><span class="ds-todo-words"><span class="ds-todo-title">Estimation</span><span class="ds-todo-detail"><b class="ds-ink--done">Mind the Gap</b></span></span><a class="ds-btn ds-btn--done ds-btn--small" href="#student">Practise</a></li>
       </ul>
     </section>
@@ -200,7 +211,7 @@
       <section class="ds-card ds-stack"><div class="ds-row ds-row--apart"><h4 class="ds-h3">To mark</h4><b class="ds-h1">14</b></div>
         <div class="ds-row"><span class="ds-iconbox ds-iconbox--info">9</span>Exit tickets</div><div class="ds-row"><span class="ds-iconbox ds-iconbox--due">3</span>Stuck on practice</div><div class="ds-row"><span class="ds-iconbox ds-iconbox--extra">2</span>Redos</div>
         <a class="ds-btn ds-btn--primary ds-btn--wide" href="#staff">Start marking</a></section>
-      <section class="ds-card ds-stack"><div class="ds-row"><span class="ds-iconbox ds-iconbox--info">{{icon:message-square}}</span><h4 class="ds-h3">Replies from students</h4></div><p class="ds-muted">2 new</p><a class="ds-link ds-link--small" href="#staff">Notes to students</a></section>
+      <section class="ds-card ds-stack"><div class="ds-row"><span class="ds-iconbox ds-iconbox--info">{{icon:message-square}}</span><h4 class="ds-h3">Replies from students</h4></div><b class="ds-todo-detail ds-ink--info">2 new</b><a class="ds-link ds-link--small" href="#staff">Notes to students</a></section>
     </div>
   </div>
 </div>
@@ -210,7 +221,7 @@
 <div class="s-grid">
   <div class="ds-card"><h3 class="ds-h3">Buttons</h3>
     <div class="ds-row"><button type="button" class="ds-btn ds-btn--primary">Main</button><button type="button" class="ds-btn ds-btn--quiet">Second</button><button type="button" class="ds-btn">{{icon:shuffle}}Tool</button><button type="button" class="ds-btn" aria-pressed="true">{{icon:lock}}Switched on</button></div>
-    <div class="ds-row"><button type="button" class="ds-btn ds-btn--accent">Main on a band</button><button type="button" class="ds-btn ds-btn--problem">{{icon:trash-2}}Delete</button><button type="button" class="ds-btn ds-btn--primary" disabled>Can't press yet</button></div>
+    <div class="ds-row"><button type="button" class="ds-btn ds-btn--accent">Main on a band</button><button type="button" class="ds-btn ds-btn--info">Something to know</button><button type="button" class="ds-btn ds-btn--primary" disabled>Can't press yet</button></div>
     <div class="ds-row"><button type="button" class="ds-btn ds-btn--icon" aria-label="Previous">{{icon:chevron-left}}</button><button type="button" class="ds-btn ds-btn--icon" aria-label="Next">{{icon:chevron-right}}</button><button type="button" class="ds-btn ds-btn--small">Small</button><button type="button" class="ds-btn ds-btn--small" aria-pressed="true">Filter on</button><button type="button" class="ds-link">Like a link</button></div></div>
   <div class="ds-card"><h3 class="ds-h3">Tabs</h3>
     <div class="ds-row"><div class="ds-tabs" role="tablist" aria-label="View"><button type="button" class="ds-tab" role="tab" aria-selected="true">Live screens</button><button type="button" class="ds-tab" role="tab" aria-selected="false">Board</button><button type="button" class="ds-tab" role="tab" aria-selected="false">Class answers</button></div></div>
@@ -218,6 +229,7 @@
   <div class="ds-card"><h3 class="ds-h3">Chips, counts and dots</h3>
     <div class="ds-row"><span class="ds-chip ds-chip--done">Done</span><span class="ds-chip ds-chip--missed">Missed</span><span class="ds-chip ds-chip--live">Live now</span><span class="ds-chip ds-chip--upcoming">Coming up</span></div>
     <div class="ds-row"><span class="ds-chip ds-chip--due">Due Friday</span><span class="ds-chip ds-chip--info">New</span><span class="ds-chip ds-chip--extra">To redo</span><span class="ds-chip ds-chip--on">On the class's screens</span></div>
+    <div class="ds-row"><span class="ds-chip ds-chip--help">Asked for help</span><span class="ds-chip ds-chip--away">On another tab</span><span class="ds-chip ds-chip--locked">{{icon:lock ds-icon--small}}Locked</span></div>
     <div class="ds-row"><b class="ds-count">3</b><span class="ds-avatar">AT</span><span class="ds-avatar ds-avatar--accent">AT</span></div></div>
 </div>
 
@@ -256,23 +268,23 @@
     <div class="ds-msg ds-msg--problem" role="alert">{{icon:triangle-alert}}<span>That didn't save. Try again</span></div></div>
   <div class="ds-card ds-stack">
     <div class="ds-row"><span class="ds-mark ds-mark--correct">✓ Correct</span><span class="ds-mark ds-mark--not-yet">✗ Not yet</span></div>
-    <p class="ds-muted">"✗ Not yet" has no colour of its own until J chooses one.</p>
     <div class="ds-row"><span class="ds-timer">{{icon:timer ds-icon--small}}4:32</span><span class="ds-timer ds-timer--over">{{icon:timer ds-icon--small}}0:00 Time's up</span></div>
+    <div class="ds-row"><span class="ds-timer">On time</span><span class="ds-timer">2 min ahead</span><span class="ds-timer ds-timer--behind">3 min behind</span></div>
     <div class="ds-loading" role="status">Loading</div>
     <div class="ds-empty">Nothing here yet</div>
     <div class="ds-toast s-still" role="status">{{icon:check}}Set for 8A</div></div>
   <div class="ds-card ds-stack">
-    <button type="button" class="ds-btn" id="ask">Open a pop-up</button>
+    <button type="button" class="ds-btn" id="ask">{{icon:trash-2}}Delete</button>
     <div class="ds-popover"><label class="ds-check"><input type="checkbox" class="ds-switch" role="switch" checked>Dark mode</label><label class="ds-check"><input type="checkbox" class="ds-switch" role="switch">Easy-read font</label></div>
     <details class="ds-details" open><summary>A section that opens{{icon:chevron-down}}</summary><div class="ds-details-body">What's inside it</div></details></div>
 </div>
-<dialog class="ds-popup" id="popup" aria-labelledby="pt"><h2 class="ds-h2" id="pt">Clear your working?</h2><p>This can't be undone.</p><form method="dialog" class="ds-row"><button class="ds-btn ds-btn--problem">Clear it</button><button class="ds-btn ds-btn--primary" autofocus>Keep it</button></form></dialog>
+<dialog class="ds-popup" id="popup" aria-labelledby="pt"><h2 class="ds-h2" id="pt">Delete this note?</h2><p>This can't be undone.</p><form method="dialog" class="ds-row"><button class="ds-btn ds-btn--problem">Delete it</button><button class="ds-btn ds-btn--primary" autofocus>Keep it</button></form></dialog>
 
 <h2 class="ds-h2">Icons</h2>
 <div class="ds-card s-icons">
 {{icons}}
 </div>
-<p class="ds-muted" style="margin-top:2rem">Icons: Lucide. Fonts: Lexend and Atkinson Hyperlegible. Their licences: <a class="ds-link" href="icons/LICENSE">Lucide</a>, <a class="ds-link" href="fonts/OFL-Lexend.txt">Lexend</a>, <a class="ds-link" href="fonts/OFL-Atkinson-Hyperlegible.txt">Atkinson Hyperlegible</a>.</p>
+<p class="ds-muted" style="margin-top:2rem">Icons: Lucide. Fonts: Lexend, Atkinson Hyperlegible and STIX Two Text. Their licences: <a class="ds-link" href="icons/LICENSE">Lucide</a>, <a class="ds-link" href="fonts/OFL-Lexend.txt">Lexend</a>, <a class="ds-link" href="fonts/OFL-Atkinson-Hyperlegible.txt">Atkinson Hyperlegible</a>, <a class="ds-link" href="fonts/OFL-STIX-Two-Text.txt">STIX Two Text</a>.</p>
 </main>
 
 <script>

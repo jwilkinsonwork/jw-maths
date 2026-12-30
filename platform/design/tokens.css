@@ -1,8 +1,10 @@
 /*!
  * The design system (platform/design). Built into design.css: edit tokens.css and components.css, never design.css.
- * Fonts, both under the SIL Open Font License 1.1 (fonts/OFL-*.txt, https://openfontlicense.org):
+ * Fonts, all under the SIL Open Font License 1.1 (fonts/OFL-*.txt, https://openfontlicense.org):
  *   Lexend: Copyright 2018 The Lexend Project Authors, with Reserved Font Name "RevReading Lexend".
  *   Atkinson Hyperlegible: Copyright 2020 Braille Institute of America, Inc.
+ *   STIX Two Text: Copyright 2001-2021 The STIX Fonts Project Authors, with Reserved Font Name "TM Math". STIX Fonts is
+ *   a trademark of The Institute of Electrical and Electronics Engineers, Inc.
  */
 
 /* ---------- Fonts: our own files, never Google's. A browser only fetches the ones a page needs. ---------- */
@@ -28,6 +30,20 @@
   unicode-range: U+2D8-2D9, U+2DB, U+302, U+306-307, U+30A-30C, U+326-328, U+394, U+3A9, U+3BC, U+3C0, U+2021, U+2030, U+2074, U+212E, U+2202, U+220F, U+2211, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA; }
 @font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; font-display: swap; src: url("fonts/atkinson-extra-700.woff2") format("woff2");
   unicode-range: U+2D8-2D9, U+2DB, U+302, U+306-307, U+30A-30C, U+326-328, U+394, U+3A9, U+3BC, U+3C0, U+2021, U+2030, U+2074, U+212E, U+2202, U+220F, U+2211, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA; }
+
+/* Maths only: letters in italics, numbers and built fractions. It has no signs such as less than or equal, not equal or square root, so those come from Lexend */
+@font-face { font-family: "STIX Two Text"; font-weight: 400 700; font-style: normal; font-display: swap; src: url("fonts/stix-latin.woff2") format("woff2");
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+1DE-1DF, U+1FA-1FB, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-304, U+308-30A, U+323, U+327, U+329, U+1E08-1E09, U+1E2E-1E2F, U+1E4C-1E4F, U+1EA0-1EA1, U+1EA4-1EAD, U+1EB8-1EB9, U+1EBE-1EC7, U+1ECC-1ECD, U+1ED0-1ED9, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215; }
+@font-face { font-family: "STIX Two Text"; font-weight: 400 700; font-style: italic; font-display: swap; src: url("fonts/stix-latin-italic.woff2") format("woff2");
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+1DE-1DF, U+1FA-1FB, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-304, U+308-30A, U+323, U+327, U+329, U+1E08-1E09, U+1E2E-1E2F, U+1E4C-1E4F, U+1EA0-1EA1, U+1EA4-1EAD, U+1EB8-1EB9, U+1EBE-1EC7, U+1ECC-1ECD, U+1ED0-1ED9, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215; }
+@font-face { font-family: "STIX Two Text"; font-weight: 400 700; font-style: normal; font-display: swap; src: url("fonts/stix-greek.woff2") format("woff2");
+  unicode-range: U+37E, U+384-38A, U+38C, U+38E-3A1, U+3A3-3CE, U+3D0-3D2, U+3D5-3D6, U+3D8-3E1, U+3F0-3F1, U+3F4-3F6; }
+@font-face { font-family: "STIX Two Text"; font-weight: 400 700; font-style: italic; font-display: swap; src: url("fonts/stix-greek-italic.woff2") format("woff2");
+  unicode-range: U+37E, U+384-38A, U+38C, U+38E-3A1, U+3A3-3CE, U+3D0-3D2, U+3D5-3D6, U+3D8-3E1, U+3F0-3F1, U+3F4-3F6; }
+@font-face { font-family: "STIX Two Text"; font-weight: 400 700; font-style: normal; font-display: swap; src: url("fonts/stix-extra.woff2") format("woff2");
+  unicode-range: U+2CD, U+2D8-2D9, U+2DB, U+305, U+307, U+30B-31A, U+31C-322, U+324-326, U+328, U+32A-33F, U+346-347, U+34C, U+359, U+35C, U+360-362, U+2000-2001, U+2003-2008, U+200A, U+200C-200D, U+2010-2012, U+2015-2017, U+201B, U+201F, U+2021, U+2025, U+202F-2031, U+2034-2038, U+203B-203C, U+203E, U+2040, U+2043, U+2047, U+204B-2052, U+2057, U+205F, U+2070-2071, U+2074-208E, U+20D0-20D2, U+20D6-20D7, U+20DB-20DF, U+20E1, U+20E4-20F0, U+2100-2112, U+2114-2115, U+2117-2121, U+2123-214F, U+2153-215E, U+2423, U+25CC, U+FB00-FB04; }
+@font-face { font-family: "STIX Two Text"; font-weight: 400 700; font-style: italic; font-display: swap; src: url("fonts/stix-extra-italic.woff2") format("woff2");
+  unicode-range: U+2CD, U+2D8-2D9, U+2DB, U+305, U+307, U+30B-31A, U+31C-322, U+324-326, U+328, U+32A-33F, U+346-347, U+34C, U+359, U+35C, U+360-362, U+2000-2001, U+2003-2008, U+200A, U+200C-200D, U+2010-2012, U+2015-2017, U+201B, U+201F, U+2021, U+2025, U+202F-2031, U+2034-2038, U+203B-203C, U+203E, U+2040, U+2043, U+2047, U+204B-2052, U+2057, U+205F, U+2070-2071, U+2074-208E, U+20D0-20D2, U+20D6-20D7, U+20DB-20DF, U+20E1, U+20E4-20F0, U+2100-2112, U+2114-2115, U+2117-2121, U+2123-214F, U+2153-215E, U+2423, U+25CC, U+FB00-FB04; }
 
 :root {
   /* ---------- Colours, named by meaning. The values are J's palette "E. Indigo and mint" (DECISIONS.md, "Design direction") ---------- */
@@ -61,15 +77,17 @@
   /* Statuses. The same everywhere; never used for a question's level */
   --ds-on-done: var(--ds-card);
   --ds-missed: var(--ds-due);
+  --ds-missed-tint: var(--ds-due-tint);
   --ds-on-missed: var(--ds-card);
   --ds-live: var(--ds-accent);
   --ds-on-live: var(--ds-on-accent);
   --ds-upcoming: var(--ds-subtle);
   --ds-on-upcoming: var(--ds-text);
 
-  /* Waiting for J (INVENTORY.md, question 1): the normal text colour until a colour is chosen */
-  --ds-not-yet: var(--ds-text);
-  --ds-problem: var(--ds-text);
+  /* The one small red (J, 30 Dec 2026): only for "Not yet" marks, error messages and delete confirmations, always with
+     their sign and words. Never a fill or a large area */
+  --ds-problem: #B4233C;
+  --ds-not-yet: var(--ds-problem);
   --ds-correct: var(--ds-done);
 
   --ds-edge: var(--ds-muted);                 /* the edge of a form field, and of pale squares and dots: 3:1 or better */
@@ -79,36 +97,25 @@
   --ds-shadow-card: 0 10px 28px rgb(15 27 45 / .06);
   --ds-shadow-pop: 0 18px 48px rgb(15 27 45 / .24);
 
-  /* ---------- Question levels. PROPOSED: J TO AGREE. Don't use these anywhere until J has ----------
-     Green, Yellow and Red for activity questions; Bronze, Silver and Gold for practice. Always with the level's
-     name, never the colour alone. For each: the fill, the text on it, the level's name on a card, and its tint */
-  --ds-level-green: #557F00;
-  --ds-level-green-on: #FFFFFF;
-  --ds-level-green-text: #446700;
-  --ds-level-green-tint: #E3F4B8;
-  --ds-level-yellow: #978C00;
-  --ds-level-yellow-on: #111633;
-  --ds-level-yellow-text: #686400;
-  --ds-level-yellow-tint: #FFF27A;
-  --ds-level-red: #D22F45;
-  --ds-level-red-on: #FFFFFF;
-  --ds-level-red-text: #B4203A;
-  --ds-level-red-tint: #FFDCE1;
-  --ds-level-bronze: #B55A33;
-  --ds-level-bronze-on: #FFFFFF;
-  --ds-level-bronze-text: #8A4022;
-  --ds-level-bronze-tint: #F4D3C1;
-  --ds-level-silver: #6B7583;
-  --ds-level-silver-on: #FFFFFF;
-  --ds-level-silver-text: #4B535F;
-  --ds-level-silver-tint: #CBCDD2;
-  --ds-level-gold: #B78200;
-  --ds-level-gold-on: #111633;
-  --ds-level-gold-text: #684E00;
-  --ds-level-gold-tint: #FBD77E;
+  /* ---------- Question levels (J, 30 Dec 2026): Green, Yellow and Red for activity questions; Bronze, Silver and
+     Gold for practice. Each is its name's colour, and the pale colour behind it. Only for levels, and always with the
+     level's name: never for a status, and never the red above ---------- */
+  --ds-level-green: #3C6410;
+  --ds-level-green-tint: #DCF0C2;
+  --ds-level-yellow: #6A5500;
+  --ds-level-yellow-tint: #FFF0A0;
+  --ds-level-red: #A1233A;
+  --ds-level-red-tint: #FFDADF;
+  --ds-level-bronze: #7B3D1F;
+  --ds-level-bronze-tint: #F2D3C2;
+  --ds-level-silver: #46505E;
+  --ds-level-silver-tint: #E1E4EA;
+  --ds-level-gold: #6C5000;
+  --ds-level-gold-tint: #F7E2A0;
 
   /* ---------- Type. Sizes are in rem, so the text size setting changes all of them ---------- */
   --ds-font: "Lexend", system-ui, sans-serif;
+  --ds-font-maths: "STIX Two Text", var(--ds-font);  /* maths outside KaTeX, which keeps its own fonts */
   --ds-size-tiny: .6875rem;   /* 11: the phone's bottom bar only */
   --ds-size-small: .75rem;    /* 12: keys, chips, counts */
   --ds-size-detail: .8125rem; /* 13: second lines */
@@ -187,7 +194,7 @@
     --ds-on-button: #0E1022;
     --ds-accent: #4BE3B0;
     --ds-on-accent: #0D1B2A;
-    --ds-done: #6FD3A8;
+    --ds-done: #5AAA87;
     --ds-done-tint: #163629;
     --ds-due: #F0B85A;
     --ds-due-tint: #3A2C12;
@@ -195,33 +202,26 @@
     --ds-info-tint: #1A2B4D;
     --ds-extra: #C4BBF6;
     --ds-extra-tint: #262245;
+    --ds-problem: #FF8C99;
 
-    /* Question levels. PROPOSED: J TO AGREE */
-    --ds-level-green: #A6D84A;
-    --ds-level-green-on: #0E1022;
-    --ds-level-green-text: #B5E162;
-    --ds-level-green-tint: #2F400D;
-    --ds-level-yellow: #FFF06A;
-    --ds-level-yellow-on: #0E1022;
-    --ds-level-yellow-text: #FFF06A;
-    --ds-level-yellow-tint: #4A4600;
-    --ds-level-red: #FF7D8C;
-    --ds-level-red-on: #0E1022;
-    --ds-level-red-text: #FF97A3;
-    --ds-level-red-tint: #4F1822;
-    --ds-level-bronze: #D07A4E;
-    --ds-level-bronze-on: #0E1022;
-    --ds-level-bronze-text: #E89F7A;
-    --ds-level-bronze-tint: #4D2717;
-    --ds-level-silver: #AEB6C2;
-    --ds-level-silver-on: #0E1022;
-    --ds-level-silver-text: #CBD1DA;
-    --ds-level-silver-tint: #3B414C;
-    --ds-level-gold: #BE8E00;
-    --ds-level-gold-on: #0E1022;
-    --ds-level-gold-text: #DDB800;
-    --ds-level-gold-tint: #5C4400;
+    /* Question levels */
+    --ds-level-green: #B9E07A;
+    --ds-level-green-tint: #2C3F12;
+    --ds-level-yellow: #FFEB7A;
+    --ds-level-yellow-tint: #4A4300;
+    --ds-level-red: #FF9AA6;
+    --ds-level-red-tint: #4D1A24;
+    --ds-level-bronze: #EDA47F;
+    --ds-level-bronze-tint: #4A2818;
+    --ds-level-silver: #CDD3DC;
+    --ds-level-silver-tint: #353B47;
+    --ds-level-gold: #F2C94C;
+    --ds-level-gold-tint: #4F3D00;
   }
+
+  /* The other dark mode: the same, with a brighter band. Its own setting beside dark mode: the page adds "jw-dark-band"
+     too. J hasn't agreed what the setting is called (Open in DECISIONS.md) */
+  html.jw-dark.jw-dark-band { --ds-band: #2A3275; }
 }
 
 /* ---------- Reading settings, also classes on <html> ---------- */

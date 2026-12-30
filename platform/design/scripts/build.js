@@ -3,7 +3,7 @@
 import { readdirSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { pathToFileURL } from "node:url";
-import { read, here, values } from "./tokens.js";
+import { read, here, values, otherBand } from "./tokens.js";
 import { contrast } from "./colour.js";
 import { LEVELS } from "./pairs.js";
 
@@ -26,21 +26,33 @@ export function icon(name, extra = "") {
 const NAMES = [
   ["ground", "Page background"], ["card", "Cards"], ["subtle", "Quiet areas, coming up"], ["border", "Decorative lines"], ["text", "Text"], ["muted", "Muted text, field edges"],
   ["menu", "Top menu and band"], ["button", "Buttons and links"], ["accent", "Accent, live now"], ["done", "Done, correct"], ["done-tint", "Done, tint"], ["due", "Due, overdue, missed"], ["due-tint", "Due, tint"],
-  ["info", "Info"], ["info-tint", "Info, tint"], ["extra", "Extra"], ["extra-tint", "Extra, tint"],
+  ["info", "Info"], ["info-tint", "Info, tint"], ["extra", "Extra"], ["extra-tint", "Extra, tint"], ["problem", "The red: \"Not yet\" marks, errors, delete"],
 ];
 const swatch = (v) => `<td><span class="s-swatch"><i style="background:${v}"></i>${v}</span></td>`;
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 
 export function sample() {
   const { light, dark } = values(), sheet = css();
-  const both = (html) => ["light", "dark"].map((m) => { const s = m === "light" ? light : dark; return `<div class="s-mode" style="${Object.entries(s).filter(([k]) => !/^(font|size|weight|line|letter|word|space|pad|overlap|touch|radius|speed|shadow)/.test(k)).map(([k, v]) => `--ds-${k}:${v}`).join(";")}"><h3 class="ds-h3">${cap(m)}</h3>${html(s)}</div>`; }).join("");
+  // a part of the page that stays light or dark, whichever the page is in
+  const fixed = (set) => Object.entries(set).filter(([k]) => !/^(font|size|weight|line|letter|word|space|pad|overlap|touch|radius|speed|shadow)/.test(k)).map(([k, v]) => `--ds-${k}:${v}`).join(";");
+  const n = (a, b) => contrast(a, b).toFixed(2);
+  const levels = (s, title) => {
+    const chip = (kind, words) => `<span class="ds-chip ds-chip--${kind}">${words}</span>`;
+    const row = (l) => `<div class="s-level">${chip(`level-${l}`, cap(l))}<b style="color:var(--ds-level-${l})">${cap(l)}</b><span class="ds-muted">${n(s[`level-${l}`], s[`level-${l}-tint`])} and ${n(s[`level-${l}`], s.card)}</span></div>`;
+    return `<div class="s-mode" style="${fixed(s)}"><h3 class="ds-h3">${title}</h3>
+<p class="ds-muted">Statuses</p><div class="ds-row">${chip("done", "Done")}${chip("missed", "Missed")}${chip("live", "Live now")}${chip("upcoming", "Coming up")}${chip("due", "Due Friday")}</div>
+<p class="ds-muted">Levels</p><div class="ds-row">${LEVELS.map((l) => chip(`level-${l}`, cap(l))).join("")}</div>
+<p class="ds-muted">The red, for these only</p><div class="ds-row"><span class="ds-mark ds-mark--not-yet">✗ Not yet</span><span class="ds-error">${icon("triangle-alert", "ds-icon--small")}There's no 31 February</span></div>
+<p class="ds-muted">Each level: on its pale colour and on a card</p>${LEVELS.map(row).join("")}</div>`;
+  };
+  const band = (colour, title) => `<div class="s-band" style="${fixed({ ...dark, band: colour })}"><p class="s-band-title"><b>${title}</b><span class="ds-muted">${colour}. Against the page ${n(colour, dark.ground)}, white text ${n("#FFFFFF", colour)}, the button ${n(dark.accent, colour)}</span></p>
+<div class="ds-band"><div class="ds-topnav"><span class="ds-topnav-brand">[Name]</span><div class="ds-topnav-links"><a href="#bands" aria-current="page">Home</a><a href="#bands">Lessons</a><a href="#bands">My book</a></div></div>
+<div class="ds-band-body"><div class="ds-band-words"><p class="ds-band-greeting">Good morning, Alex</p><span class="ds-band-now"><i class="ds-dot"></i>Do next: your class is live</span><h3 class="ds-band-title">Unit 3, Lesson 2: Inequalities and substitution</h3><a class="ds-btn ds-btn--accent ds-btn--large" href="#bands">Join the lesson${icon("arrow-right")}</a></div></div></div>
+<div class="ds-bento"><section class="ds-tile"><span class="ds-muted">Learning streak</span><b class="ds-h2">6 school days</b></section><section class="ds-tile"><span class="ds-muted">Mind the Gap</span><b class="ds-h2">3 topics at target</b></section></div></div>`;
   const made = {
     colours: NAMES.map(([k, what]) => `<tr><th scope="row">${what}</th><td><code>--ds-${k}</code></td>${swatch(light[k])}${swatch(dark[k])}</tr>`).join("\n"),
-    levels: both((s) => {
-      const statuses = [["done", "Done"], ["missed", "Missed"], ["live", "Live now"], ["upcoming", "Coming up"]].map(([c, w]) => `<span class="ds-chip ds-chip--${c}">${w}</span>`).join("") + `<span class="ds-chip ds-chip--due">Due Friday</span>`;
-      const level = (l) => `<div class="s-level"><span class="s-fill" style="background:var(--ds-level-${l});color:var(--ds-level-${l}-on)">${cap(l)} 3</span><span class="s-fill" style="background:var(--ds-level-${l}-tint);color:var(--ds-level-${l}-text)">${cap(l)}</span><b style="color:var(--ds-level-${l}-text)">${cap(l)}</b><span class="ds-muted">${contrast(s[`level-${l}-on`], s[`level-${l}`]).toFixed(1)}, ${contrast(s[`level-${l}-text`], s[`level-${l}-tint`]).toFixed(1)}, ${contrast(s[`level-${l}-text`], s.card).toFixed(1)}</span></div>`;
-      return `<p class="ds-muted">Statuses (agreed)</p><div class="ds-row">${statuses}</div><p class="ds-muted">Activity questions (proposed)</p>${LEVELS.slice(0, 3).map(level).join("")}<p class="ds-muted">Practice (proposed)</p>${LEVELS.slice(3).map(level).join("")}`;
-    }),
+    levels: levels(light, "Light") + levels(dark, "Dark"),
+    bands: band(dark.band, "Dark mode") + band(otherBand(), "The other dark mode (name to agree)"),
     icons: iconNames().map((n) => `<span class="s-icon">${icon(n)}<span>${n}</span></span>`).join("\n"),
     version: createHash("sha256").update(sheet).digest("hex").slice(0, 10),
   };

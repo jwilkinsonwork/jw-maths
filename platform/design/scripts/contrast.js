@@ -1,58 +1,59 @@
 // The contrast check: npm run contrast. Fails if any pair in pairs.js is under 4.5:1 for text, or 3:1 for icons,
-// edges and shapes, in light or dark mode, and if a question level could be mistaken for a status.
+// edges and shapes, in light or dark mode, and if a question level looks like a status, the red or another level.
 import { pathToFileURL } from "node:url";
 import { contrast, difference, over, overlaid } from "./colour.js";
-import { read, plain, values } from "./tokens.js";
-import { TEXT, SHAPES, DECORATIVE, UNIT_BANDS, LEVELS } from "./pairs.js";
+import { read, plain, values, otherBand } from "./tokens.js";
+import { TEXT, SHAPES, DECORATIVE, UNIT_BANDS, LEVELS, ALIKE } from "./pairs.js";
 
-// How different a level must look from every status, and from every other level (about 10 is plainly different)
-export const APART = { fill: 12, tint: 7.5, text: 9.5 };
-const STATUS = { fill: ["done", "missed", "live", "due", "info", "extra"], tint: ["done-tint", "due-tint", "info-tint", "extra-tint", "upcoming"], text: ["done", "due", "info", "extra", "muted", "button"] };
+// Colours closer than this look alike side by side (about 10 is plainly different)
+export const APART = 9;
+// What a level's pale colour and its name are compared with, besides the other levels
+const NEAR = { "-tint": ["done", "missed", "live", "upcoming", "done-tint", "due-tint", "info-tint", "extra-tint"], "": ["done", "due", "info", "extra", "problem"] };
 
 const colour = (set, name) => { const [top, under] = name.split(" over "); if (!set[top]) throw new Error(`No token called --ds-${top}`); return under ? over(set[top], set[under]) : set[top]; };
 
-export function check(sets = values(), bands = UNIT_BANDS) {
+export function check(sets = values(), bands = UNIT_BANDS, other = otherBand()) {
   const pairs = [], one = (mode, set, kind, need) => ([ink, on]) => { const b = colour(set, on), a = over(colour(set, ink), b); pairs.push({ mode, ink, on, kind, need, ratio: contrast(a, b) }); };
+  const both = (mode, set, which = () => true) => { TEXT.filter(which).forEach(one(mode, set, "text", 4.5)); SHAPES.filter(which).forEach(one(mode, set, "shape", 3)); };
+  const withBand = (mode, set, band) => both(mode, { ...set, band }, ([, on]) => /band$/.test(on));
   for (const [mode, set] of Object.entries(sets)) {
-    TEXT.forEach(one(mode, set, "text", 4.5));
-    SHAPES.forEach(one(mode, set, "shape", 3));
-    for (const [unit, band] of Object.entries(bands)) {
-      const own = { ...set, band: band[mode] };
-      TEXT.filter(([, on]) => /band$/.test(on)).forEach(one(`${mode}, ${unit}`, own, "text", 4.5));
-      SHAPES.filter(([, on]) => /band$/.test(on)).forEach(one(`${mode}, ${unit}`, own, "shape", 3));
-    }
+    both(mode, set);
+    for (const [unit, band] of Object.entries(bands)) withBand(`${mode}, ${unit}`, set, band[mode]);
   }
-  const apart = [];
-  for (const [mode, set] of Object.entries(sets)) for (const level of LEVELS) for (const part of ["fill", "tint", "text"]) {
-    const name = (l) => `level-${l}${part === "fill" ? "" : `-${part}`}`, near = (names) => names.map((n) => ({ to: n, by: difference(set[name(level)], set[n]) })).sort((a, b) => a.by - b.by)[0];
-    apart.push({ mode, level, part, need: APART[part], status: near(STATUS[part]), other: near(LEVELS.filter((l) => l !== level).map(name)) });
-  }
-  return { pairs, apart, failed: [...pairs.filter((p) => p.ratio < p.need), ...apart.filter((a) => Math.min(a.status.by, a.other.by) < a.need)] };
+  withBand("dark, other band", sets.dark, other);
+  const alike = [];
+  for (const [mode, set] of Object.entries(sets)) for (const [part, names] of Object.entries(NEAR)) LEVELS.forEach((level, i) => {
+    for (const to of [...names, ...LEVELS.slice(i + 1).map((l) => `level-${l}${part}`)]) { const by = difference(set[`level-${level}${part}`], set[to]); if (by < APART) alike.push({ mode, pair: `level-${level}${part} and ${to}`, by, known: (ALIKE[mode] ?? []).includes(`level-${level}${part} and ${to}`) }); }
+  });
+  const gone = Object.entries(ALIKE).flatMap(([mode, list]) => list.filter((pair) => !alike.some((a) => a.mode === mode && a.pair === pair)).map((pair) => ({ mode, pair, gone: true })));
+  return { pairs, alike, failed: [...pairs.filter((p) => p.ratio < p.need), ...alike.filter((a) => !a.known), ...gone] };
 }
 
-/** The lowest text contrast with each reading overlay on. For information: the overlays are today's own colours. */
+/** Each reading overlay's lowest text contrast, for the level names, the red and everything else. For information:
+ *  the overlays are today's own colours, and a pair under 4.5:1 is reported to J, not changed (J, 30 Dec 2026). */
+export const kind = (ink) => (ink.startsWith("level-") ? "level names" : /^(problem|not-yet)$/.test(ink) ? "the red" : "the rest");
 export function overlays(sets = values()) {
   const s = plain(read("tokens.css")), out = [];
   for (const [, dark, name, tint] of s.matchAll(/html(\.jw-dark)?\.ov-(\w+) \{ --ds-overlay: (#\w+); \}/g)) {
-    const set = sets[dark ? "dark" : "light"];
-    const all = TEXT.map(([ink, on]) => { const b = colour(set, on); return { pair: `${ink} on ${on}`, ratio: contrast(overlaid(over(colour(set, ink), b), tint, !!dark), overlaid(b, tint, !!dark)) }; });
-    all.sort((a, b) => a.ratio - b.ratio);
-    out.push({ mode: dark ? "dark" : "light", name, ...all.find((a) => !a.pair.startsWith("level-")), level: all.find((a) => a.pair.startsWith("level-")) });
+    const mode = dark ? "dark" : "light", set = sets[mode];
+    for (const [ink, on] of TEXT) { const b = colour(set, on); out.push({ mode, name, ink, on, kind: kind(ink), ratio: contrast(overlaid(over(colour(set, ink), b), tint, !!dark), overlaid(b, tint, !!dark)) }); }
   }
   return out;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
-  const sets = values(), { pairs, apart, failed } = check(sets), n = (x) => (Math.floor(x * 100) / 100).toFixed(2);
+  const sets = values(), { pairs, alike, failed } = check(sets), n = (x) => x.toFixed(2), low = (list) => list.reduce((a, b) => (b.ratio < a.ratio ? b : a));
   if (process.argv.includes("--all")) for (const p of pairs) console.log(`${p.ratio < p.need ? "FAIL" : "ok  "} ${n(p.ratio).padStart(5)} (needs ${p.need})  ${p.mode}: ${p.ink} on ${p.on}`);
-  for (const mode of ["light", "dark"]) for (const kind of ["text", "shape"]) { const of = pairs.filter((p) => p.mode === mode && p.kind === kind), low = of.reduce((a, b) => (b.ratio < a.ratio ? b : a)); console.log(`${mode}, ${kind}: ${of.length} pairs, lowest ${n(low.ratio)}:1 (${low.ink} on ${low.on}), needs ${low.need}:1`); }
-  console.log("\nQuestion levels (proposed): the nearest status, and the nearest other level. 10 or more is plainly different");
-  for (const a of apart) console.log(`${a.mode.padEnd(5)} ${a.level.padEnd(6)} ${a.part.padEnd(4)}  ${a.status.by.toFixed(1).padStart(4)} from ${a.status.to.padEnd(10)}  ${a.other.by.toFixed(1).padStart(4)} from ${a.other.to}`);
+  const groups = { "text": (p) => p.kind === "text" && kind(p.ink) === "the rest", "level names": (p) => kind(p.ink) === "level names", "the red": (p) => p.kind === "text" && kind(p.ink) === "the red", "icons, edges and shapes": (p) => p.kind === "shape" };
+  for (const mode of [...new Set(pairs.map((p) => p.mode))]) for (const [name, fits] of Object.entries(groups)) { const of = pairs.filter((p) => p.mode === mode && fits(p)); if (of.length) { const l = low(of); console.log(`${mode}, ${name}: ${of.length} pairs, lowest ${n(l.ratio)}:1 (${l.ink} on ${l.on}), needs ${l.need}:1`); } }
+  console.log(`\nLevel colours that look alike (under ${APART}; 10 or more is plainly different). The level's name tells them apart:`);
+  for (const a of alike) console.log(`  ${a.mode}: ${a.pair}, ${a.by.toFixed(1)}`);
   console.log("\nDecorative, so not checked:");
   for (const [ink, on, why] of DECORATIVE) console.log(`  ${ink} on ${on}: ${["light", "dark"].map((m) => n(contrast(over(sets[m][ink], sets[m][on]), sets[m][on]))).join(" and ")}. ${why}`);
   console.log("\nLowest text contrast with a reading overlay on (for information):");
-  for (const o of overlays(sets)) console.log(`  ${o.mode}, ${o.name}: ${n(o.ratio)}:1 (${o.pair}); proposed levels ${n(o.level.ratio)}:1 (${o.level.pair})`);
-  for (const f of failed) console.log(f.ink ? `FAIL ${f.mode}: ${f.ink} on ${f.on} is ${n(f.ratio)}:1, needs ${f.need}:1` : `FAIL ${f.mode}: the ${f.part} for ${f.level} is too like another colour (${f.status.to} ${f.status.by.toFixed(1)}, ${f.other.to} ${f.other.by.toFixed(1)}, needs ${f.need})`);
+  const all = overlays(sets);
+  for (const mode of ["light", "dark"]) for (const name of [...new Set(all.map((o) => o.name))]) console.log(`  ${mode}, ${name}: ${["level names", "the red", "the rest"].map((k) => { const l = low(all.filter((o) => o.mode === mode && o.name === name && o.kind === k)); return `${k} ${n(l.ratio)} (${l.ink} on ${l.on})`; }).join("; ")}`);
+  for (const f of failed) console.log(f.ink ? `FAIL ${f.mode}: ${f.ink} on ${f.on} is ${n(f.ratio)}:1, needs ${f.need}:1` : f.gone ? `FAIL ${f.mode}: ${f.pair} aren't alike any more, so take them out of ALIKE in pairs.js` : `FAIL ${f.mode}: ${f.pair} look alike (${f.by.toFixed(1)}, needs ${APART})`);
   console.log(failed.length ? `\n${failed.length} failed` : `\nAll ${pairs.length} pairs pass`);
   process.exitCode = failed.length ? 1 : 0;
 }

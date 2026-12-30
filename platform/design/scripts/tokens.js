@@ -19,3 +19,6 @@ export function values(css) {
   const follow = (set) => { const one = (v, n = 0) => { if (n > 9) throw new Error(`A token points at itself: ${v}`); return v.replace(/var\(--ds-([\w-]+)\)/g, (_, k) => { if (!(k in set)) throw new Error(`No token called --ds-${k}`); return one(set[k], n + 1); }); }; return Object.fromEntries(Object.entries(set).map(([k, v]) => [k, one(v)])); };
   return { light: follow(light), dark: follow({ ...light, ...dark }) };
 }
+
+/** The other dark mode's band, as written. */
+export const otherBand = (css = read("tokens.css")) => /html\.jw-dark\.jw-dark-band \{ --ds-band: (#\w+); \}/.exec(plain(css))[1];
