@@ -725,7 +725,10 @@ Decisions: `platform/DECISIONS.md`, "Requirements for later steps" (J, 28 Dec 20
 **What the lesson pages need** (lessons chat; for the new platform's pages, nothing on today's)
 - **Use the same design system as the rest of the platform:** one central set of styles (colours, typography, spacing, Lucide icons) and reusable components (buttons, cards, menus, tiles).
 - **No styles of a page's own for anything the design system covers.** The whole platform must be able to be restyled by changing the design system alone, for example by a professional designer later.
-- The question-level colours in it are proposed. Don't use them until J agrees the shades.
+- **Question levels:** `ds-chip--level-green` and the other five, always with the level's name. Only for levels (J, 30 Dec 2026).
+- **The small red** is only for "✗ Not yet", error messages and delete confirmations, never a fill (J, 30 Dec 2026).
+- **Fonts** (J, 30 Dec 2026): STIX Two Text stays for maths (`--ds-font-maths`), and Kalam stays for handwriting. Nunito and Patrick Hand are retired. Diagram labels move from Nunito to Lexend, which is about 6% wider in words, so check they still fit.
+- **Dark mode:** turn colours inside out only inside lesson content (J, 30 Dec 2026).
 
 ## Minified pages, copyright and terms (for the lessons chat)
 Decision: `platform/DECISIONS.md`, "Requirements for later steps" (J, 28 Dec 2026).

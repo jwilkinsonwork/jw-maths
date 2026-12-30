@@ -863,8 +863,9 @@ Source: J's design canvas "SucceedEd design direction", page "Chosen direction" 
 - Calm and professional. The same brand on both sites with a different tone: the student site is bolder, the staff site quieter. Light mode, with a dark mode option.
 - Palette "E. Indigo and mint":
   - light: ground #F5F6FC, card #FFFFFF, subtle #E9EBF7, border #DADDF0, text #111633, muted text #4B5174, menu/band/buttons #2F3A8F, accent #3DD9A4 (text on accent #0D1B2A), done #1A7656 (tint #DCF3EA), due and overdue #8F5A00 (tint #FBEFD9), info #2F5FB3 (tint #E4ECFA), extra #6246A8 (tint #EDE8FA);
-  - dark: ground #0E1022, card #161A33, subtle #22274A, border #2D3360, text #E8EAF7, muted text #A7ACCB, menu #0B0D1C, buttons #9AA6FF (text on them #0E1022), accent #4BE3B0 (text on accent #0D1B2A), done #6FD3A8 (tint #163629), due #F0B85A (tint #3A2C12), info #8AB4F8 (tint #1A2B4D), extra #C4BBF6 (tint #262245).
+  - dark: ground #0E1022, card #161A33, subtle #22274A, border #2D3360, text #E8EAF7, muted text #A7ACCB, menu #0B0D1C, buttons #9AA6FF (text on them #0E1022), accent #4BE3B0 (text on accent #0D1B2A), done #5AAA87 (tint #163629), due #F0B85A (tint #3A2C12), info #8AB4F8 (tint #1A2B4D), extra #C4BBF6 (tint #262245).
   - *Changed 30 Dec 2026:* light "done" was #1C7C5B, 4.42:1 on its tint. #1A7656 is 4.79:1 on the tint, and 5.57:1 for white text on it.
+  - *Changed 30 Dec 2026:* dark "done" was #6FD3A8, 1.12:1 against "live now", so the two looked the same. #5AAA87 is 6.13:1 on the dark card and 4.73:1 on its tint.
 - Lesson blocks and status chips, as drawn on the canvas (J, 30 Dec 2026):
   - done: the done colour with white text (dark mode: card-colour text);
   - missed: the due and overdue amber with white text (dark mode: card-colour text);
@@ -872,7 +873,7 @@ Source: J's design canvas "SucceedEd design direction", page "Chosen direction" 
   - coming up: the subtle colour with normal text.
 
   Every pair in the palette is 4.5:1 or better in light and dark mode.
-- Red is never a main colour. Overdue uses deep amber. The status colours (done, missed, live, due) never change from screen to screen.
+- Red is never a main colour. Overdue uses deep amber. (30 Dec 2026: there is one small red, for "✗ Not yet" marks, error messages and delete confirmations only. See "Design system".) The status colours (done, missed, live, due) never change from screen to screen.
 - Font: Lexend, everywhere. Atkinson Hyperlegible stays a student easy-read setting.
 - Icons: Lucide (already agreed, 28 Dec 2026).
 - The product name is shown as a placeholder until the trademark check.
@@ -905,24 +906,51 @@ Built in step 6a: `platform/design/`. How to use and change it: `platform/design
 
 - **Where it lives:** `platform/design/`, as plain CSS with no framework: colours, type, spacing, Lucide icons with their licence, and base styles for the parts every screen uses. The student, staff and company sites load it. The lesson build copies it into each lesson page, since lessons are single self-contained files.
 - **Who builds it:** platform sessions build and change it, starting with step 6a. The lessons chat then moves the lesson pages onto it, and never edits `platform/design/`; it asks for changes through J.
-- **The question-level colours are part of it, as their own set:** Green, Yellow and Red for activity questions, and Bronze, Silver and Gold for practice. They're kept separate from the status colours (done, missed, live, due) and checked so a level can't be mistaken for a status. The shades are agreed with J before anything uses them. Diagram and pen colours stay with the lessons.
+- **The question-level colours are part of it, as their own set:** Green, Yellow and Red for activity questions, and Bronze, Silver and Gold for practice. They're kept separate from the status colours (done, missed, live, due) and checked so a level can't be mistaken for a status. Diagram and pen colours stay with the lessons.
 - **Fonts are our own files,** never Google Fonts, so no pupil's browser contacts Google for them.
 
-**The question-level shades. PROPOSED: J TO AGREE** (30 Dec 2026). Nothing uses them until then. Each is: strong colour / text on it / the level's name on a card / pale colour behind the name.
+**Colours**
+- **One small red,** used only for "✗ Not yet" marks, error messages and delete confirmations. Light #B4233C (6.47:1 on white), dark #FF8C99 (7.7:1 on the dark card). The sign and the words stay with it. Never for fills or large areas; red is still never a main colour.
+- **The streak** uses the "extra" purple, **"Lesson missed"** the missed amber, and **"Asked for help"** the info blue.
+- **Dark "done"** is #5AAA87 (see "Design direction").
+- **Locked screens** use the button colour. **"On another tab"** uses an amber tint.
+- **Time's up, and behind on the lesson clock,** use amber. Ahead and on time stay plain.
+- **The search box** gets the darker thin edge.
 
-| Level | Light | Dark |
-|---|---|---|
-| Green | #557F00 / #FFFFFF / #446700 / #E3F4B8 | #A6D84A / #0E1022 / #B5E162 / #2F400D |
-| Yellow | #978C00 / #111633 / #686400 / #FFF27A | #FFF06A / #0E1022 / #FFF06A / #4A4600 |
-| Red | #D22F45 / #FFFFFF / #B4203A / #FFDCE1 | #FF7D8C / #0E1022 / #FF97A3 / #4F1822 |
-| Bronze | #B55A33 / #FFFFFF / #8A4022 / #F4D3C1 | #D07A4E / #0E1022 / #E89F7A / #4D2717 |
-| Silver | #6B7583 / #FFFFFF / #4B535F / #CBCDD2 | #AEB6C2 / #0E1022 / #CBD1DA / #3B414C |
-| Gold | #B78200 / #111633 / #684E00 / #FBD77E | #BE8E00 / #0E1022 / #DDB800 / #5C4400 |
+**The question-level colours: pale tints with dark names** (option B on J's design canvas)
+- A level always shows its name.
+- These colours are only for levels: never statuses, never the red above.
 
-- *Checked:* text is 4.5:1 or better everywhere, and the strong colours are 3:1 or better on a card. Each was measured against every status: the strong colours and names are plainly different from all of them. The closest pair is Silver's pale colour and "coming up" in light mode, different but not by much. They're side by side at `/design/` on the testing site.
-- *Two limits (facts, not decisions):* a bright yellow or gold can't reach 3:1 on white, so in light mode the strong colour is darker and the bright one is behind the name. And for some colour-blind people green and amber look alike, whatever the shades, so **a level always shows its name, never the colour alone.**
+| Level | Light: tint | Light: name | Dark: tint | Dark: name |
+|---|---|---|---|---|
+| Green | #DCF0C2 | #3C6410 | #2C3F12 | #B9E07A |
+| Yellow | #FFF0A0 | #6A5500 | #4A4300 | #FFEB7A |
+| Red | #FFDADF | #A1233A | #4D1A24 | #FF9AA6 |
+| Bronze | #F2D3C2 | #7B3D1F | #4A2818 | #EDA47F |
+| Silver | #E1E4EA | #46505E | #353B47 | #CDD3DC |
+| Gold | #F7E2A0 | #6C5000 | #4F3D00 | #F2C94C |
 
-**From the inventory** (`platform/design/INVENTORY.md`): nine questions and four proposed retirements, for J. Until they're answered, each is built the way the inventory says.
+- Light: the name is 5.72:1 or better on its tint, and 6.95:1 or better on white.
+- Dark: the name is 6.35:1 or better on its tint, and 8.31:1 or better on the dark card.
+- *Found when it was built (facts, not decisions):* Yellow and Gold look alike, Silver's tint is close to "coming up", and the Red level's name is close to the small red. The name, and the "✗" and words on a mark, tell them apart.
+
+**Dark mode**
+- Dark mode keeps today's band #0B0D1C as the default.
+- **An alternative dark mode uses band #2A3275** (1.62:1 against the page; white text 11.59:1; the mint button 7.13:1). It is the user's own setting, beside dark mode. Its name is open.
+
+**Fonts**
+- **STIX Two Text stays as the maths font,** alongside Lexend. *Found when it was built (a fact, not a decision):* today's lesson pages draw most maths with KaTeX, in KaTeX's own fonts. STIX Two Text shows on graph axes and some labels.
+- **Nunito and Patrick Hand are retired.** Kalam stays for handwriting in lesson content.
+
+**The student menu** shows its words without icons below 1,400 pixels wide, so its nine items fit.
+
+**Retired:** the gold line under headings and the gold underline on tabs; dark mode by turning colours inside out, except inside lesson content; and the older colours underneath the current lesson theme (a diagram that uses one keeps it).
+
+**For the lessons chat:** handwriting fonts stay as lesson content, and colours turn inside out in dark mode only inside lesson content.
+
+**How the student and staff sites are built (step 6b): Preact with Vite.** Package versions are pinned, and there's a monthly check for updates and security fixes. Nothing is built for it yet.
+
+Every answer, item by item: `platform/design/INVENTORY.md`.
 
 ## Outstanding work (retired): where each part goes (J, 29–30 Dec 2026)
 Today's `src/outstanding.js` holds all of these:
@@ -988,10 +1016,9 @@ Open questions for J:
 - **Work from before the switch-over.** Nothing due before it is checked for Mind the Gap or strengths until J decides (J, 25 Dec 2026: leave for the switch-over planning). When the old lesson saves are moved, they'd be judged once by the new rules, at the level each student has then. Until they're moved, those lessons show as "unknown".
 - Product name and domain (FigurEd: trademark and domain check).
 - **The colour for each unit** (J, 29–30 Dec 2026): choose the colours, each keeping white text at 4.5:1 or better in light and dark mode.
-- **The question-level shades** (30 Dec 2026): proposed in "Design system". J to agree or change them.
-- **The design system's questions** (30 Dec 2026): the nine questions and four proposed retirements in `platform/design/INVENTORY.md`, the colour of "✗ Not yet" first.
-- **Today's lesson pages ask Google for fonts** (found 30 Dec 2026), so each pupil's browser contacts Google when a lesson opens. "Save as PDF" in My book does too. *Recommended:* the lessons chat takes the link out of today's pages now, without waiting for the new platform. J to decide.
-- **How the student and staff sites are built** (30 Dec 2026, decide before step 6b): plain JavaScript, or a framework and a build tool. J to decide.
+- **The results colours** (J, 30 Dec 2026): objectives, percentages, Mind the Gap levels and test difficulty get one small set of their own, agreed with J when Class analysis is designed.
+- **The name of the alternative dark mode setting** (J, 30 Dec 2026): J to agree.
+- **Today's lesson pages ask Google for fonts** (found 30 Dec 2026), so each pupil's browser contacts Google when a lesson opens. "Save as PDF" in My book does too. The lessons chat is storing the fonts inside those pages (J, 30 Dec 2026). This stays open until J says it's done.
 - **The "Classes" menu item** (J, 29–30 Dec 2026): open out to list classes (as drawn), or go to a page of all classes?
 - **The phone bottom bar** (J, 29–30 Dec 2026): Progress now sits under "More". J to confirm.
 - **"Lessons counted" and "Don't count it"** (J, 29–30 Dec 2026): where they go. See "Outstanding work (retired): where each part goes".
