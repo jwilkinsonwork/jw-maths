@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Design system (sample)</title>
 <link rel="stylesheet" href="katex/katex.min.css">
-<link rel="stylesheet" href="design.css?v=9af6d3f2b0">
+<link rel="stylesheet" href="design.css?v=b543fb34c0">
 <style>
 /* This page's own layout only. Everything else comes from design.css */
 .s-wrap{max-width:78rem;margin:0 auto;padding:2rem 1.25rem}
@@ -45,6 +45,7 @@
 </style>
 </head>
 <body class="ds">
+<a class="ds-skip" href="#staff">Skip to the page</a>
 
 <div class="s-bar ds-row">
   <div class="ds-tabs" role="group" aria-label="Light or dark"><button type="button" class="ds-tab" data-set="mode" data-to="" aria-pressed="true">Light</button><button type="button" class="ds-tab" data-set="mode" data-to="jw-dark" aria-pressed="false">Dark</button><button type="button" class="ds-tab" data-set="mode" data-to="jw-dark jw-dark-band" aria-pressed="false">Dark, other band</button></div>
@@ -248,6 +249,13 @@
 </div>
 </div></div>
 
+<h2 class="ds-h2">The staff menu on a phone, with Menu pressed</h2>
+<iframe class="s-phone" id="staff-phone" title="The staff menu on a phone"></iframe>
+<template id="staff-menu"><div class="ds-shell ds-shell--page"><nav class="ds-side" aria-label="Staff menu"><div class="ds-side-brand">[Name]<div class="ds-muted" style="font-weight:400">Staff</div></div>
+<button type="button" class="ds-btn ds-side-toggle" aria-expanded="true"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg>Menu</button>
+<div class="ds-side-items"><a class="ds-side-link" href="#staff" aria-current="page"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Home</span></a><a class="ds-side-link" href="#staff"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></svg><span>Teach a lesson</span></a><a class="ds-side-link" href="#staff"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span>To mark</span></a></div></nav>
+<main><div class="ds-softband"><h3 class="ds-h1">Good afternoon</h3></div><div></div></main></div></template>
+
 <h2 class="ds-h2">Buttons, tabs and chips</h2>
 <div class="s-grid">
   <div class="ds-card"><h3 class="ds-h3">Buttons</h3>
@@ -317,7 +325,8 @@ M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">â€
   <div class="ds-card ds-stack">
     <div><span class="ds-label">A code</span><div class="ds-code" role="group" aria-label="Code"><input type="text" maxlength="1" aria-label="Letter 1" value="K"><input type="text" maxlength="1" aria-label="Letter 2" value="7"><input type="text" maxlength="1" aria-label="Letter 3"><input type="text" maxlength="1" aria-label="Letter 4"></div></div>
     <div><span class="ds-label">A code in a list</span><div class="ds-code-text">K7QX-4M</div></div>
-    <label class="ds-search"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><span class="ds-sr">Search</span><input type="search" placeholder="Search students, classes and lessons"></label></div>
+    <div class="ds-find" style="margin-bottom:11rem"><label class="ds-search"><svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><span class="ds-sr">Search</span><input type="search" placeholder="Search students, classes and lessons" value="round"></label>
+      <div class="ds-results"><p class="ds-results-title">Lessons</p><ul class="ds-results-list"><li><a href="#staff">Year 8, Unit 5, Lesson 1: Rounding<span class="ds-muted">Lesson</span></a></li><li><a href="#staff">Year 8, Unit 5, Lesson 2: Rounding to decimal places</a></li></ul></div></div></div>
 </div>
 
 <h2 class="ds-h2">Table</h2>
@@ -447,15 +456,17 @@ M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">â€
 
 <script>
 (() => {
-  const root = document.documentElement, on = {}, phone = document.getElementById("phone");
-  const apply = () => { root.className = Object.values(on).filter(Boolean).join(" "); try { phone.contentDocument.documentElement.className = root.className; } catch (e) { /* not loaded yet */ } };
+  const root = document.documentElement, on = {}, phones = [...document.querySelectorAll(".s-phone")];
+  const apply = () => { root.className = Object.values(on).filter(Boolean).join(" "); phones.forEach((p) => { try { p.contentDocument.documentElement.className = root.className; } catch (e) { /* not loaded yet */ } }); };
   const set = (k, v) => { on[k] = v; document.querySelectorAll(`button[data-set="${k}"]`).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.to === v))); apply(); };
   document.addEventListener("click", (e) => { const b = e.target.closest("button[data-set]"); if (b) set(b.dataset.set, b.dataset.to); });
   document.querySelector("select[data-set]").addEventListener("change", (e) => set("overlay", e.target.value));
   document.getElementById("ask").addEventListener("click", () => document.getElementById("popup").showModal());
-  // the phone shows the same Home as above, in a narrow window, with the bottom bar
-  phone.addEventListener("load", apply);
-  phone.srcdoc = `<!DOCTYPE html><html lang="en"><head>${document.querySelector("link[rel=stylesheet]").outerHTML}<style>${document.querySelector("style").textContent}body{padding-bottom:5rem}</style></head><body class="ds">${document.getElementById("student").innerHTML}${document.getElementById("phone-bar").innerHTML}<script>document.addEventListener("click",(e)=>{if(e.target.closest("a"))e.preventDefault()})<\/script></body></html>`;
+  // the phones show the parts in a narrow window: the same student Home as above with the bottom bar, and the staff menu
+  phones.forEach((p) => p.addEventListener("load", apply));
+  const html = (id) => document.getElementById(id).innerHTML, page = (body, foot) => `<!DOCTYPE html><html lang="en"><head>${[...document.querySelectorAll("link[rel=stylesheet]")].map((l) => l.outerHTML).join("")}<style>${document.querySelector("style").textContent}body{padding-bottom:${foot}}</style></head><body class="ds">${body}<script>document.addEventListener("click",(e)=>{if(e.target.closest("a"))e.preventDefault()})<\/script></body></html>`;
+  phones[0].srcdoc = page(html("student") + html("phone-bar"), "5rem");
+  phones[1].srcdoc = page(html("staff-menu"), "0");
 })();
 </script>
 </body>
