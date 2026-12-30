@@ -957,9 +957,36 @@ Built in step 6a: `platform/design/`. How to use and change it: `platform/design
 
 **For the lessons chat:** handwriting fonts stay as lesson content, and colours turn inside out in dark mode only inside lesson content.
 
-**How the student and staff sites are built (step 6b): Preact with Vite.** Package versions are pinned, and there's a monthly check for updates and security fixes. Nothing is built for it yet.
+**How the student and staff sites are built (step 6b): Preact with Vite.** Package versions are pinned, and there's a monthly check for updates and security fixes. *Built 30 Dec 2026:* see "Step 6b".
 
 Every answer, item by item: `platform/design/INVENTORY.md`.
+
+## Step 6b: the sites, the staff menu and Teacher Home (built 30 Dec 2026)
+Built in `platform/sites/`. How to run, test and update it: `platform/sites/README.md`. Every feature of today's staff area and where it goes: `platform/sites/INVENTORY.md`.
+
+**What was built** (facts, not new decisions)
+- **One codebase, three sites:** staff, student and company, in Preact with Vite. Only staff has screens. Every package is pinned to one exact version, and the monthly check is in the README.
+- **Nothing loads from outside our own site.** Each page tells the browser to refuse it, and a test fails if a page asks. The one exception is the real sign-in, which has to talk to Google.
+- **Maths** sits behind one function that uses the lessons' own code, read when the site is built. `src/shared/totex.js` doesn't exist yet, so maths shows in the plain maths font for now, and one test fails and says so.
+- **The staff side menu** in J's order, with Classes opened out as drawn, and the profile menu at the bottom (dark mode, text size, sign out). The other dark mode is built but not offered.
+- **Teacher Home,** as designed. Its figures come from two new read-only server requests, `/api/home/teacher` and `/api/home/find` (`platform/auth/src/home.js`). Step 4 had no request for a class's last taught lesson, last set work or names to search.
+- **"Students to support" is today's rule,** checked against `src/analysis.js` on the same made-up work.
+- **"Not built yet" pages** for everything whose screen isn't designed. They're for the testing site only.
+- **The testing site shows the staff site at `/staff/`, with three made-up teachers and no real sign-in.** ks-learn-dev only serves pages: it has no server code or database, which step 3's sign-in needs. The pages show what the real server answered for those teachers, recorded. The real sign-in is built, and tested on the emulators.
+- **A lesson published without an ID now fails the database tests** (`npm run lesson-ids` in `platform/db`). Year 8 Unit 3 and its lessons already had their IDs (27 Dec 2026).
+
+**Placeholders, and what fills them**
+
+| On the page now | Filled by |
+|---|---|
+| To mark: the three kinds, with no numbers. The menu's To mark has no count | Step 9 |
+| "Start marking", and To mark | Step 9, once its screen is drawn |
+| Teach, Set work, Open class, Class analysis, and students and lessons found by search | Their screens, once designed |
+| Teach a lesson, Notes to students, Reporting, Student demo view, Help and updates | Their screens, once drawn |
+| The testing site's sign-in and figures | A server and database on ks-learn-dev |
+| Sign-in page | The front door (step 7) |
+| Leaders and school admins see the teacher Home, for the classes they teach, with a line saying theirs isn't designed | Leader Home and school admin |
+| "[Name]" | The product name |
 
 ## Outstanding work (retired): where each part goes (J, 29–30 Dec 2026)
 Today's `src/outstanding.js` holds all of these:
@@ -1032,3 +1059,34 @@ Open questions for J:
 - **The phone bottom bar** (J, 29–30 Dec 2026): Progress now sits under "More". J to confirm.
 - **"Lessons counted" and "Don't count it"** (J, 29–30 Dec 2026): where they go. See "Outstanding work (retired): where each part goes".
 - **"Ask them to finish this"** (30 Dec 2026): the wording of the student's line. Today's note is "Please finish these by [date]" or "Please do this lesson by [date]. It's set for your class."
+- **Step 6b: what changes from today's staff area** (30 Dec 2026). Suggestions and detail: `platform/sites/INVENTORY.md`, "Questions for J: changed".
+  - Q1. Practice answers to mark: does To mark need a fourth line for them?
+  - Q2. Marking on Home itself, or counts only with "Start marking"?
+  - Q3. "Redos" on Home: waiting for the teacher to mark, or not done yet by the student (as today)?
+  - Q4. Older set work that's overdue: one extra line on the class card?
+  - Q5. "Handed in" and "Right first time" on the class card: leave them off Home?
+  - Q6. "Compare classes" and Class analysis across classes: in Reporting?
+  - Q7. Groups from the last exit ticket, and Whole-class feedback: where do they go?
+  - Q8. The Lessons screen (which lessons show, their order and for which classes): a school admin screen?
+  - Q9. Health (problem reports, versions): the company console?
+  - Q10. No Refresh button, because Home refreshes itself. *Built this way.*
+  - Q11. "Students to support": keep today's rule exactly, or fix the three things found in it? *Today's rule is built.*
+  - Q12. When does a reply from a student stop being new? Nothing records it yet, so Home shows the three newest with no count.
+  - Q13. The staff menu on a phone: a bar with a "Menu" button. *Built this way.*
+  - Q14. "Next lesson": the rules for what J hasn't said. *Built as the inventory's "Next lesson" says.*
+- **Step 6b: proposed for retirement** (30 Dec 2026), only with J's agreement. Detail: the inventory, "Questions for J: proposed for retirement".
+  - R1. The opening progress bar and messages.
+  - R2. Lessons "pasted the old way", and "Other lessons (added by link)".
+  - R3. The load test in Health.
+  - R4. "Build the record from earlier work".
+  - R5. The page growing on big screens.
+  - R6. Code nobody can reach today, including "Answer matches", "Doesn't match" and "Check by hand" on Home.
+- **Six side-menu screens have never been drawn** (30 Dec 2026): Teach a lesson, To mark, Notes to students, Reporting, Student demo view, Help and updates. Add them to the canvas? The full list is in the inventory, "What the canvas needs next".
+- **Words on the staff site that J hasn't agreed** (30 Dec 2026):
+  - due dates: "Due today", "Due tomorrow", "Due Friday", "Due 19 January", "Was due Monday", "No deadline";
+  - empty cards: "Nothing taught yet", "No lesson after this one yet", "Nothing set yet", "No work yet", "No classes yet", "No replies yet";
+  - "My settings" for the profile menu, and "Skip the menu" (for keyboard users);
+  - the messages when a sign-in is refused (`platform/sites/src/staff/refused.js`) and "You've been signed out. Sign in to carry on."
+- **Dark mode and text size are kept in the browser,** as today, so they don't follow a teacher to another computer (30 Dec 2026). Keep them with the account instead?
+- **Should a published lesson with no ID turn the deploy red?** (30 Dec 2026) The check only runs with the database tests now, and nothing runs those by itself. *Recommended:* one more step at the end of the deploy workflow, so the lesson still goes up but the run shows a failure.
+- **Browsers may keep an old staff site for up to an hour** (30 Dec 2026), because the rule in `firebase.json` that stops this only covers addresses ending in `.html`. It's a one-line fix outside `platform/`. *Recommended:* yes, before teachers use it.

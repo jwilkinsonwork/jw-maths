@@ -8,6 +8,8 @@ A page that isn't in `platform/db/lesson_ids.json` yet keeps today's address and
 
 **The design system's sample page** is at `/design/` (30 Dec 2026): every colour and part, from `platform/design`. A change there deploys by itself once it's merged.
 
+**The staff site** is at `/staff/` (30 Dec 2026), from `platform/sites`. It has three made-up teachers and no real sign-in, because ks-learn-dev has no server or database yet. The workflow builds it before the lessons; to do the same on a computer, run `npm ci && npm run build` in `platform/sites` first.
+
 ## Checklist: restrict the web API key (J)
 Do this once the web app is registered in Firebase for `ks-learn-dev`. The key is public by design, because it's in every lesson page. Restricting it means it only works for our sites and for signing in.
 

@@ -3,7 +3,7 @@ name: Deploy lessons to the testing site (ks-learn-dev)
 on:
   push:
     branches: [main]
-    paths: ["dist/**", "platform/hosting/**", "platform/design/**", "firebase.json", ".github/workflows/deploy-dev.yml"]
+    paths: ["dist/**", "platform/hosting/**", "platform/design/**", "platform/sites/**", "src/u11lib/mathfmt_u11.js", "src/shared/totex.js", "firebase.json", ".github/workflows/deploy-dev.yml"]
   workflow_dispatch:
 
 jobs:
@@ -18,6 +18,16 @@ jobs:
           if [ -n "$SA" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; echo "No deploy key yet: add the FIREBASE_SERVICE_ACCOUNT_KS_LEARN_DEV secret. Skipping."; fi
       - uses: actions/checkout@v4
         if: steps.key.outputs.ok == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.key.outputs.ok == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: platform/sites/package-lock.json
+      - name: Build the staff site
+        if: steps.key.outputs.ok == 'true'
+        working-directory: platform/sites
+        run: npm ci && npm run build
       - name: Build the site
         if: steps.key.outputs.ok == 'true'
         run: python3 platform/hosting/build_site.py
