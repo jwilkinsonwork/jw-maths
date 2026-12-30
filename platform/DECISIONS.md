@@ -766,6 +766,7 @@ Nothing here is built yet. Each step's inventory and plan must cover its list.
 - **Built on a design system:** one central set of styles (colours, typography, spacing, Lucide icons) and reusable components (buttons, cards, menus, tiles). The whole platform can then be restyled later by changing the design system, not by editing every screen.
   - **The lesson pages must use the same design system.** It's on the lessons chat's list in `platform/auth/README.md`.
   - **A professional designer may refine the look later.** The design system must make that straightforward.
+  - *Built 30 Dec 2026 (step 6a):* see "Design system".
 - **The "groups" permission** is split into seeing and changing (labels to agree with J in step 6). Seeing defaults to the class's teachers and the school admin; changing stays with the school admin and staff they grant it to. PP, SEND and EAL get a school switch, off until the school admin turns it on, and the import skips them while it's off. Turning the switch off deletes the PP, SEND and EAL groups held, after a warning, asked twice and logged for the company. `student_groups` holds SEND's status: SEN support, EHCP or not set. Until step 6, the server keeps today's rule. (J, 30 Dec 2026)
 
 **Step 7: the company console**
@@ -899,6 +900,30 @@ Source: J's design canvas "SucceedEd design direction", page "Chosen direction" 
 - Not designed yet: the class page, the student page, the lesson page, and the leader, school admin, parent and company console screens.
 - **The mock-ups set the direction; they are not inventories.** Step 6 still starts by listing every feature of today's screens. Nothing in today's Live class or staff area is dropped because a mock-up doesn't show it. Examples not drawn yet: call to board, the 1-to-1 board, putting a board on several students' screens, tallying the class's answers, the lesson clock against planned timings, translate, and Smoothness (company only).
 
+## Design system (J, 30 Dec 2026)
+Built in step 6a: `platform/design/`. How to use and change it: `platform/design/README.md`.
+
+- **Where it lives:** `platform/design/`, as plain CSS with no framework: colours, type, spacing, Lucide icons with their licence, and base styles for the parts every screen uses. The student, staff and company sites load it. The lesson build copies it into each lesson page, since lessons are single self-contained files.
+- **Who builds it:** platform sessions build and change it, starting with step 6a. The lessons chat then moves the lesson pages onto it, and never edits `platform/design/`; it asks for changes through J.
+- **The question-level colours are part of it, as their own set:** Green, Yellow and Red for activity questions, and Bronze, Silver and Gold for practice. They're kept separate from the status colours (done, missed, live, due) and checked so a level can't be mistaken for a status. The shades are agreed with J before anything uses them. Diagram and pen colours stay with the lessons.
+- **Fonts are our own files,** never Google Fonts, so no pupil's browser contacts Google for them.
+
+**The question-level shades. PROPOSED: J TO AGREE** (30 Dec 2026). Nothing uses them until then. Each is: strong colour / text on it / the level's name on a card / pale colour behind the name.
+
+| Level | Light | Dark |
+|---|---|---|
+| Green | #557F00 / #FFFFFF / #446700 / #E3F4B8 | #A6D84A / #0E1022 / #B5E162 / #2F400D |
+| Yellow | #978C00 / #111633 / #686400 / #FFF27A | #FFF06A / #0E1022 / #FFF06A / #4A4600 |
+| Red | #D22F45 / #FFFFFF / #B4203A / #FFDCE1 | #FF7D8C / #0E1022 / #FF97A3 / #4F1822 |
+| Bronze | #B55A33 / #FFFFFF / #8A4022 / #F4D3C1 | #D07A4E / #0E1022 / #E89F7A / #4D2717 |
+| Silver | #6B7583 / #FFFFFF / #4B535F / #CBCDD2 | #AEB6C2 / #0E1022 / #CBD1DA / #3B414C |
+| Gold | #B78200 / #111633 / #684E00 / #FBD77E | #BE8E00 / #0E1022 / #DDB800 / #5C4400 |
+
+- *Checked:* text is 4.5:1 or better everywhere, and the strong colours are 3:1 or better on a card. Each was measured against every status: the strong colours and names are plainly different from all of them. The closest pair is Silver's pale colour and "coming up" in light mode, different but not by much. They're side by side at `/design/` on the testing site.
+- *Two limits (facts, not decisions):* a bright yellow or gold can't reach 3:1 on white, so in light mode the strong colour is darker and the bright one is behind the name. And for some colour-blind people green and amber look alike, whatever the shades, so **a level always shows its name, never the colour alone.**
+
+**From the inventory** (`platform/design/INVENTORY.md`): nine questions and four proposed retirements, for J. Until they're answered, each is built the way the inventory says.
+
 ## Outstanding work (retired): where each part goes (J, 29–30 Dec 2026)
 Today's `src/outstanding.js` holds all of these:
 - Set work (lesson, deadline as a date, "Next Monday" or none, unset): the Set work button and the class page's Set work tab.
@@ -958,12 +983,15 @@ Open questions for J:
 - **Once PostgreSQL is on ks-learn-dev: check the every-minute jobs' real work** (J, 26 Dec 2026). One removes the live passes of people whose access has changed. Another, from part 2, notices taught lessons. The third, from part 3c, saves any marking that a teacher's page didn't. The fourth, from part 4d, finishes saving shared boards. Part 4d's nightly job, which deletes last year's saved boards, needs the same check.
 - **"Catching up" for a school that J sets slower than every 1.5 seconds** (decide in step 7, with the screen that changes the speeds). At the slowest setting, every 3 seconds, one update that's a second late would show "Catching up" after the agreed 4 seconds. *Recommended:* the two times grow with the speed, so 8 and 16 seconds at every 3. No school is set slower now, so nothing shows it yet.
 - **When the testing site gets a server and a database** (raised 29 Dec 2026). The lessons chat's changes aren't enough by themselves to try step 5 there. Every page asks our server first, and ks-learn-dev has no server code and no PostgreSQL yet. Cloud SQL is agreed for about 3 months before launch, or earlier once ready for real data. *Recommended:* create a small one on ks-learn-dev, with made-up data only, when the first new lesson pages are ready. It's charged for as long as it's on. Until then everything is tried on emulators.
-- **Where the design system lives, and who builds it** (decide before step 6 builds any screens). The lessons chat builds the lesson pages and this repo's `platform/` holds the rest, so both have to use the same files.
 - **Teacher-adaptable lessons:** four questions for J, and the recommended approach to confirm. They're under "Ideas for later".
 - **How the old files leave Drive** (books, handwriting, lesson saves): to agree before that part is built.
 - **Work from before the switch-over.** Nothing due before it is checked for Mind the Gap or strengths until J decides (J, 25 Dec 2026: leave for the switch-over planning). When the old lesson saves are moved, they'd be judged once by the new rules, at the level each student has then. Until they're moved, those lessons show as "unknown".
 - Product name and domain (FigurEd: trademark and domain check).
 - **The colour for each unit** (J, 29–30 Dec 2026): choose the colours, each keeping white text at 4.5:1 or better in light and dark mode.
+- **The question-level shades** (30 Dec 2026): proposed in "Design system". J to agree or change them.
+- **The design system's questions** (30 Dec 2026): the nine questions and four proposed retirements in `platform/design/INVENTORY.md`, the colour of "✗ Not yet" first.
+- **Today's lesson pages ask Google for fonts** (found 30 Dec 2026), so each pupil's browser contacts Google when a lesson opens. "Save as PDF" in My book does too. *Recommended:* the lessons chat takes the link out of today's pages now, without waiting for the new platform. J to decide.
+- **How the student and staff sites are built** (30 Dec 2026, decide before step 6b): plain JavaScript, or a framework and a build tool. J to decide.
 - **The "Classes" menu item** (J, 29–30 Dec 2026): open out to list classes (as drawn), or go to a page of all classes?
 - **The phone bottom bar** (J, 29–30 Dec 2026): Progress now sits under "More". J to confirm.
 - **"Lessons counted" and "Don't count it"** (J, 29–30 Dec 2026): where they go. See "Outstanding work (retired): where each part goes".

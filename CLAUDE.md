@@ -18,6 +18,7 @@ It starts with KS3 maths, but the long-term scope is maths, science and English 
 ## Who works where (avoid clashes)
 - **Lessons** are built in a separate Claude chat, which pushes to `main`. Don't edit these unless J asks: `src/make_*.py`, `src/*.lesson.js`, `src/*.checks.js`, `src/u*lib/`, `src/*.common.js`, `src/tools/tests/test_rules.py`, `src/pmap.json`, `src/publish.py`, `src/recap_bank.json`, `dist/`.
 - **Platform move** work goes in a new top-level folder, `platform/`.
+- platform/design/ is the one design system. Platform sessions build and change it. The lessons chat copies its built design.css into lesson pages and never edits it; changes go through J.
 - Always `git pull` before starting and push when done. Small, clear commits.
 - **Big files: search, don't read whole.** `src/live/Code.gs`, `src/lesson.html` and `src/home.js` are thousands of lines each. Use grep to find the functions you need and read only those ranges, or a session's context fills up before the work starts.
 
